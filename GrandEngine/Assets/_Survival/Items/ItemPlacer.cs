@@ -1,0 +1,227 @@
+using System.Collections.Generic;
+using GE.Survival.Terrain;
+using UnityEngine;
+
+namespace GE.Survival.Items
+{
+    // one thing in the world, from the rules (step 2: data only; the grey shapes come in step 3)
+    public struct PlacedItem
+    {
+        public int Row, Cx, Cz, K, Member; public string Id; public Vector3 At; public float Yaw;
+        public Vector2 Tree; public bool HasTree; // tree things: the trunk they belong to (world xz)
+        // the stable name: placement cell + thing + spot + member. Step 5 keys "picked up" on it.
+        public string Key => $"{Cx}:{Cz}:{Id}:{K}.{Member}";
+    }
+
+    // ITEMS-1 step 2: placement from the seed and the position only. The world is cut in fixed cells (table.cellM, 64 m); each
+    // cell's things come from a hash of (seed, cell, thing id), so a cell gives the same things whatever was made before it and
+    // whatever page it loads in. Spacing without load order: every cell makes its candidate spots first (pure), and a spot is kept
+    // only if no spot of the same thing (and, for beat things, no beat spot) within the spacing has a higher random rank.
+    public sealed class ItemPlacer
+    {
+        public readonly ItemTable Table; public readonly ILandFacts Land; public readonly int Seed;
+        readonly Dictionary<(int, int, int), List<Cand>> cands = new Dictionary<(int, int, int), List<Cand>>();
+        readonly uint[] idHash; readonly List<TreeFact> treeBuf = new List<TreeFact>();
+        struct Cand { public Vector2 At; public float Rank; public int K; }
+
+        public ItemPlacer(ItemTable table, ILandFacts land, int seed)
+        {
+            Table = table; Land = land; Seed = seed; idHash = new uint[table.rows.Count];
+            for (int r = 0; r < idHash.Length; r++) idHash[r] = Fnv(table.rows[r].id);
+        }
+
+        public float CellM => Table.cellM;
+        public void CellOf(float x, float z, out int cx, out int cz) { cx = Mathf.FloorToInt(x / CellM); cz = Mathf.FloorToInt(z / CellM); }
+
+        // every thing whose spot lies in this cell
+        public List<PlacedItem> Cell(int cx, int cz, List<PlacedItem> into = null)
+        {
+            into ??= new List<PlacedItem>();
+            for (int r = 0; r < Table.rows.Count; r++)
+            {
+                var row = Table.rows[r];
+                foreach (var c in Cands(cx, cz, r))
+                {
+                    if (!Kept(cx, cz, r, c)) continue;
+                    Members(row, r, cx, cz, c, into);
+                }
+            }
+            return into;
+        }
+
+        // all cells touching a world rectangle
+        public List<PlacedItem> Area(Rect a)
+        {
+            var list = new List<PlacedItem>();
+            CellOf(a.xMin, a.yMin, out int x0, out int z0); CellOf(a.xMax, a.yMax, out int x1, out int z1);
+            for (int cz = z0; cz <= z1; cz++) for (int cx = x0; cx <= x1; cx++) Cell(cx, cz, list);
+            return list;
+        }
+
+        // ---- candidates (pure per cell) ----
+        List<Cand> Cands(int cx, int cz, int r)
+        {
+            var key = (cx, cz, r); if (cands.TryGetValue(key, out var got)) return got;
+            var row = Table.rows[r]; var list = new List<Cand>();
+            var rng = new Rng(Seed, cx, cz, idHash[r], 0);
+            if (row.TreeRow)
+            {
+                treeBuf.Clear(); Land.TreesIn(new Rect(cx * CellM, cz * CellM, CellM, CellM), treeBuf);
+                treeBuf.Sort((a, b) => a.Cz != b.Cz ? a.Cz.CompareTo(b.Cz) : a.Cx.CompareTo(b.Cx));
+                for (int t = 0; t < treeBuf.Count; t++)
+                {
+                    var tr = treeBuf[t]; float rank = rng.Next();
+                    if (tr.Kind != row.tree || !row.InSub(Land.Sub(tr.At.x, tr.At.y))) continue;
+                    list.Add(new Cand { At = tr.At, Rank = rank, K = t });
+                }
+            }
+            else if (row.BankRow && row.perBankM > 0f) BankCands(cx, cz, r, row, list);
+            else
+            {
+                float tries = row.perHa * CellM * CellM / 10000f; int n = Mathf.FloorToInt(tries); if (rng.Next() < tries - n) n++;
+                for (int k = 0; k < n; k++)
+                {
+                    var at = new Vector2((cx + rng.Next()) * CellM, (cz + rng.Next()) * CellM); float rank = rng.Next(); // 3 draws a try, always
+                    if (Fits(row, at)) list.Add(new Cand { At = at, Rank = rank, K = k });
+                }
+            }
+            if (cands.Count > 60000) cands.Clear(); // pure per (cell, row): forgetting only costs a remake
+            cands[key] = list; return list;
+        }
+
+        // Lead 12-15 (ruling 6): bank things by metres of bank. Samples sit every 1 / perBankM along each line's arc length (a phase
+        // per thing and seed, so the spacing runs on across line pieces and cells); each sample has its own draws (seed, piece,
+        // sample number), takes a bank (either side), finds the water's edge along the normal and is set into the row's band past
+        // it. Kept only if that spot is in this cell and the full land rule fits. No random tries far from water.
+        readonly List<RiverSeg> segBuf = new List<RiverSeg>();
+        public int LastBankSamples { get; private set; }
+        void BankCands(int cx, int cz, int r, ItemRule row, List<Cand> list)
+        {
+            var cell = new Rect(cx * CellM, cz * CellM, CellM, CellM); float step = 1f / row.perBankM; int k = 0;
+            // a spot can lie up to half width + 12 m (the edge search) + the band from its line: look that far round the cell
+            const float Margin = 48f;
+            segBuf.Clear(); Land.RiverIn(new Rect(cell.x - Margin, cell.y - Margin, cell.width + 2f * Margin, cell.height + 2f * Margin), segBuf);
+            float phase = new Rng(Seed, 0, 0, idHash[r], 1).Next() * step;
+            foreach (var sg in segBuf)
+            {
+                var ab = sg.B - sg.A; float len = ab.magnitude; if (len < 1e-3f) continue; var tan = ab / len; var nrm = new Vector2(-tan.y, tan.x);
+                long n0 = (long)System.Math.Ceiling((sg.ArcA - phase) / step);
+                for (long n = n0; ; n++)
+                {
+                    float s = (float)(n * step + phase - sg.ArcA); if (s >= len) break; if (s < 0f) continue;
+                    var sr = new Rng(Seed, sg.K, (int)n, idHash[r], 2);
+                    float side = sr.Next() < 0.5f ? -1f : 1f, u = sr.Next(), rank = sr.Next(); int kk = k++;
+                    var c = sg.A + tan * s; float out2 = sg.HalfWidth + 12f + Mathf.Max(Mathf.Abs(row.minM), Mathf.Abs(row.maxM)) + 1f;
+                    if (c.x < cell.xMin - out2 || c.x > cell.xMax + out2 || c.y < cell.yMin - out2 || c.y > cell.yMax + out2) continue; // its spot can't land here
+                    LastBankSamples++;
+                    if (!Land.IsWater(c.x, c.y)) continue;
+                    // the edge: out along the normal in 0.5 m steps, then halved twice
+                    float e = 0f, reach = sg.HalfWidth + 12f; var nv = nrm * side;
+                    while (e < reach && Land.IsWater(c.x + nv.x * (e + 0.5f), c.y + nv.y * (e + 0.5f))) e += 0.5f;
+                    if (e >= reach) continue;
+                    float lo = e, hi = e + 0.5f; for (int it = 0; it < 2; it++) { float m = (lo + hi) * 0.5f; if (Land.IsWater(c.x + nv.x * m, c.y + nv.y * m)) lo = m; else hi = m; }
+                    var at = c + nv * ((lo + hi) * 0.5f + Mathf.Lerp(row.minM, row.maxM, u));
+                    if (!cell.Contains(at)) continue;
+                    if (Fits(row, at)) list.Add(new Cand { At = at, Rank = rank, K = kk });
+                }
+            }
+        }
+
+        bool Kept(int cx, int cz, int r, Cand c)
+        {
+            var row = Table.rows[r];
+            if (row.spacingM > 0f && Beaten(cx, cz, r, c, row.spacingM)) return false;
+            if (row.beat && Table.beatM > 0f)
+                for (int o = 0; o < Table.rows.Count; o++) if (o != r && Table.rows[o].beat && Beaten(cx, cz, o, c, Table.beatM, r)) return false;
+            return true;
+        }
+        // is there a higher-ranked candidate of row `o` within `space` of c (c belongs to row `self`, cell cx,cz)?
+        bool Beaten(int cx, int cz, int o, Cand c, float space, int self = -1)
+        {
+            if (self < 0) self = o; int rr = Mathf.CeilToInt(space / CellM);
+            for (int dz = -rr; dz <= rr; dz++) for (int dx = -rr; dx <= rr; dx++)
+                foreach (var e in Cands(cx + dx, cz + dz, o))
+                {
+                    if (o == self && dx == 0 && dz == 0 && e.K == c.K) continue;
+                    if ((e.At - c.At).sqrMagnitude >= space * space) continue;
+                    if (e.Rank > c.Rank || (e.Rank == c.Rank && o < self)) return true;
+                }
+            return false;
+        }
+
+        // ---- the land rule of a row ----
+        public bool Fits(ItemRule row, Vector2 p)
+        {
+            var L = Land; float x = p.x, z = p.y;
+            if (!row.InSub(L.Sub(x, z)) || L.SlopeDeg(x, z) > row.maxSlopeDeg) return false;
+            switch (row.place)
+            {
+                case Place.GravelBar: { var w = L.Water(x, z, row.maxM + 2f); return w.Kind == WaterKind.Running && w.Bend < 0 && w.Edge >= row.minM && w.Edge <= row.maxM; }
+                case Place.WaterLine: { var w = L.Water(x, z, 3f); return w.Kind == WaterKind.Running && w.Edge >= row.minM && w.Edge <= row.maxM; }
+                case Place.OutsideBend: { var w = L.Water(x, z, row.maxM + 2f); return w.Kind == WaterKind.Running && w.Bend > 0 && w.Edge >= row.minM && w.Edge <= row.maxM; }
+                case Place.NearStill: { if (row.wetIsEnough && L.Sub(x, z) == SubBiome.Wet) return !L.IsWater(x, z); var w = L.Water(x, z, row.maxM + 1f); return w.Kind == WaterKind.Still && w.Edge >= row.minM && w.Edge <= row.maxM; }
+                case Place.Exposed:
+                {
+                    if (row.minM > 0f && L.WindShare(x, z) < row.minM) return false; // wind share at least minM (0 = no wind test)
+                    float h = L.Height(x, z), ring = 0f; for (int a = 0; a < 6; a++) { float t = a * Mathf.PI / 3f; ring += L.Height(x + 6f * Mathf.Cos(t), z + 6f * Mathf.Sin(t)); }
+                    return h - ring / 6f >= row.maxM; // STAND-IN for thin snow: a small rise in the wind
+                }
+                case Place.FarFromShelter:
+                {
+                    if ((p - L.Spawn).magnitude < row.maxM) return false; // the spawn's fire
+                    if (L.NearestTree(x, z, row.minM, out _)) return false;
+                    for (int a = 0; a < 8; a++)
+                    {
+                        float t = a * Mathf.PI / 4f;
+                        foreach (float d in new[] { row.minM * 0.5f, row.minM })
+                        { var s = L.Sub(x + d * Mathf.Cos(t), z + d * Mathf.Sin(t)); if (s == SubBiome.Spruce || s == SubBiome.Side) return false; }
+                    }
+                    return L.Water(x, z, 4f).Kind == WaterKind.None;
+                }
+                case Place.OpenFlat: return !L.NearestTree(x, z, row.minM, out _) && L.Water(x, z, 4f).Kind == WaterKind.None;
+                default: return true;
+            }
+        }
+
+        // ---- a kept spot becomes its members ----
+        void Members(ItemRule row, int r, int cx, int cz, Cand c, List<PlacedItem> into)
+        {
+            var rng = new Rng(Seed, cx, cz, idHash[r], c.K + 1);
+            int count;
+            if (row.TreeRow) { count = Mathf.FloorToInt(row.perTree); if (rng.Next() < row.perTree - count) count++; }
+            else count = row.patch.x + Mathf.FloorToInt(rng.Next() * (Mathf.Max(row.patch.y, row.patch.x) - row.patch.x + 1));
+            bool water = row.place == Place.GravelBar || row.place == Place.WaterLine || row.place == Place.OutsideBend || row.place == Place.NearStill;
+            for (int m = 0; m < count; m++)
+            {
+                float a = rng.Next() * Mathf.PI * 2f, u = rng.Next(), yaw = rng.Next() * 360f; Vector2 at;
+                switch (row.place)
+                {
+                    case Place.UnderTree: at = c.At + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Mathf.Lerp(row.minM, row.maxM, Mathf.Sqrt(u)); break;
+                    case Place.OnTree: at = c.At + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * Mathf.Lerp(row.minM, row.maxM, u); break;
+                    case Place.TreeItself: at = c.At; break;
+                    default: at = m == 0 ? c.At : c.At + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * row.patchR * Mathf.Sqrt(u); break;
+                }
+                if (m > 0 && !row.TreeRow)
+                {
+                    if (!row.InSub(Land.Sub(at.x, at.y)) || Land.SlopeDeg(at.x, at.y) > row.maxSlopeDeg) continue;
+                    if (water && row.place != Place.WaterLine && Land.IsWater(at.x, at.y)) continue; // members stay on land
+                }
+                into.Add(new PlacedItem { Row = r, Id = row.id, Cx = cx, Cz = cz, K = c.K, Member = m, At = new Vector3(at.x, Land.Height(at.x, at.y), at.y), Yaw = yaw, Tree = c.At, HasTree = row.TreeRow });
+            }
+        }
+
+        static uint Fnv(string s) { uint h = 2166136261; foreach (char ch in s) { h ^= ch; h *= 16777619; } return h; }
+
+        // a small counter-based random stream: the same inputs give the same numbers on every machine
+        struct Rng
+        {
+            ulong state;
+            public Rng(int seed, int cx, int cz, uint id, int sub)
+            {
+                state = Mix((ulong)(uint)seed * 0x9E3779B97F4A7C15UL ^ Mix((ulong)(uint)cx << 32 | (uint)cz) ^ Mix((ulong)id << 20 ^ (ulong)(uint)sub));
+            }
+            static ulong Mix(ulong z) { z += 0x9E3779B97F4A7C15UL; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL; z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL; return z ^ (z >> 31); }
+            public float Next() { state += 0x9E3779B97F4A7C15UL; return (Mix(state) >> 40) / (float)(1UL << 24); }
+        }
+    }
+}

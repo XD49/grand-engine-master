@@ -1,0 +1,31 @@
+using UnityEngine;
+
+namespace GE.Survival.Loop
+{
+    // LOOP-C (first loop, tier 0, Lead 12-17): hands only by a dying fire. All live.
+    [CreateAssetMenu(menuName = "Survival/Loop Settings")]
+    public sealed class LoopSettings : ScriptableObject
+    {
+        [Header("Breaking a thin burnt tree by hand (only WoodAxe.Standing.Burnt; thin dead and bigger: no)")]
+        [Tooltip("Strikes to bring a burnt tree down")] public int strikesToFell = 12;
+        [Tooltip("Stamina each strike costs")] public float staminaPerStrike = 4f;
+        [Tooltip("One strike takes this long, s (x the body's swing time share when exhausted)")] public float swingS = 1.6f;
+        [Tooltip("Reach to a tree, m (flat, from the body's centre to the bark)")] public float reachM = 1.4f;
+        [Tooltip("The tree must be within this angle of where the camera looks, deg")] public float aimDeg = 30f;
+        [Tooltip("A felled burnt tree breaks into pieces this long, m (it falls and breaks by itself)")] public float pieceLenM = 0.7f;
+        [Tooltip("The pieces' lengths vary by this share either way (0 = all equal)")] [Range(0f, 0.6f)] public float pieceLenJitter = 0.3f;
+        [Tooltip("Each piece turns up to this far off the fallen line, deg")] public float scatterDeg = 30f;
+        [Tooltip("Each piece is pushed up to this far off the fallen line, m")] public float scatterM = 0.25f;
+
+        [Header("The burnt patch (test scene; Coder 4's camp placer sets Burnt on the real land)")]
+        [Tooltip("Burnt trees planted by the test scene round the camp (0 = none: someone else places them)")] public int burntCount = 7;
+        [Tooltip("From / to this far from the fire, m")] public float burntFromM = 7f, burntToM = 26f;
+        [Tooltip("Spread either side of upwind, deg")] public float burntSpreadDeg = 80f;
+        [Tooltip("Butt / top thickness, cm; height, m")] public float burntButtCm = 9f, burntTopCm = 4f, burntH = 3.5f;
+        [Tooltip("The burnt look (bark colour)")] public Color burntColor = new Color(0.07f, 0.065f, 0.06f);
+
+        [Header("The run")]
+        [Tooltip("The starter fire dead (no flame, no ember within 1.6 m of the camp) ends the run. Off = easier mode: Night1's wake lays it again")] public bool runEndsWhenFireDies = true;
+        [Tooltip("Wait this long after a start before the fire can end the run, s")] public float graceS = 3f;
+    }
+}

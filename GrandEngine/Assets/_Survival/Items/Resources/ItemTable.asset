@@ -1,0 +1,261 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f779c5fe6f096a43bde68395c9394bc, type: 3}
+  m_Name: ItemTable
+  m_EditorClassIdentifier: GE.Survival.Items::GE.Survival.Items.ItemTable
+  beatM: 25
+  cellM: 64
+  rows:
+  - id: cobble
+    thing: Cobble
+    subs: 
+    place: 0
+    minM: 0
+    maxM: 3
+    maxSlopeDeg: 15
+    perHa: 0
+    perBankM: 0.06
+    perTree: 0
+    tree: 0
+    patch: {x: 3, y: 7}
+    patchR: 1.5
+    spacingM: 5
+    beat: 0
+    shape: 0
+    size: {x: 0.12, y: 0.08, z: 0.1}
+    grey: 0.25
+    carry: 1
+    seen: Bar is half bare; dark stones
+    gives: Hammer stone
+    note: 'perBankM: a guess (Lead 12-15: bank things per metre of bank)'
+  - id: edge_rock
+    thing: Edge rock
+    subs: 
+    place: 1
+    minM: -0.6
+    maxM: 0.4
+    maxSlopeDeg: 40
+    perHa: 0
+    perBankM: 0.05
+    perTree: 0
+    tree: 0
+    patch: {x: 1, y: 1}
+    patchR: 0
+    spacingM: 10
+    beat: 0
+    shape: 1
+    size: {x: 1.1, y: 0.7, z: 0.9}
+    grey: 0.2
+    carry: 3
+    seen: Dark ice ring around it
+    gives: 'Strike with a cobble: flake = first blade'
+    note: 'perBankM: a guess (Lead 12-15: bank things per metre of bank)'
+  - id: log_jam
+    thing: Log jam
+    subs: 
+    place: 2
+    minM: -1
+    maxM: 2
+    maxSlopeDeg: 40
+    perHa: 0
+    perBankM: 0.02
+    perTree: 0
+    tree: 0
+    patch: {x: 1, y: 1}
+    patchR: 0
+    spacingM: 150
+    beat: 0
+    shape: 2
+    size: {x: 6, y: 1.4, z: 3}
+    grey: 0.18
+    carry: 2
+    seen: Big dark pile, seen from far
+    gives: Wet trunks without an axe
+    note: 'perBankM: a guess (Lead 12-15: bank things per metre of bank)'
+  - id: reeds
+    thing: Reed heads
+    subs: 0201y
+    place: 3
+    minM: 0
+    maxM: 15
+    maxSlopeDeg: 6
+    perHa: 6
+    perBankM: 0
+    perTree: 0
+    tree: 0
+    patch: {x: 5, y: 12}
+    patchR: 3
+    spacingM: 12
+    beat: 0
+    shape: 3
+    size: {x: 0.3, y: 1.1, z: 0.3}
+    grey: 0.75
+    carry: 0
+    seen: Stand above the snow, pale yellow
+    gives: Kindling; stems for bedding
+    wetIsEnough: 1
+    note: "Lead 12-15: Wet ground counts by itself; River ground needs still water 0-15 m (the call names the nearest water only)"
+  - id: twigs
+    thing: Dead twigs
+    subs: 03y
+    place: 4
+    minM: 0.4
+    maxM: 2
+    maxSlopeDeg: 30
+    perHa: 0
+    perBankM: 0
+    perTree: 2.5
+    tree: 1
+    patch: {x: 1, y: 1}
+    patchR: 0
+    spacingM: 0
+    beat: 0
+    shape: 4
+    size: {x: 0.5, y: 0.08, z: 0.3}
+    grey: 0.3
+    carry: 0
+    seen: Lie on top of the snow
+    gives: Kindling
+    note: 
+  - id: boughs
+    thing: Spruce boughs
+    subs: 03y
+    place: 5
+    minM: 0.5
+    maxM: 1.2
+    maxSlopeDeg: 30
+    perHa: 0
+    perBankM: 0
+    perTree: 1
+    tree: 1
+    patch: {x: 1, y: 1}
+    patchR: 0
+    spacingM: 0
+    beat: 0
+    shape: 5
+    size: {x: 1.2, y: 0.3, z: 0.6}
+    grey: 0.35
+    carry: 1
+    seen: Green on white
+    gives: Bed, roof, wind wall
+    note: 
+  - id: dead_tree
+    thing: Dead trees
+    subs: 00y
+    place: 6
+    minM: 0
+    maxM: 0
+    maxSlopeDeg: 30
+    perHa: 0
+    perBankM: 0
+    perTree: 1
+    tree: 2
+    patch: {x: 1, y: 1}
+    patchR: 0
+    spacingM: 0
+    beat: 0
+    shape: 6
+    size: {x: 0.3, y: 7, z: 0.3}
+    grey: 0.1
+    carry: 2
+    seen: Black poles, seen from far
+    gives: Dry sticks, logs, trunks
+    note: 
+  - id: charred_bark
+    thing: Charred bark
+    subs: 00y
+    place: 5
+    minM: 0.15
+    maxM: 0.2
+    maxSlopeDeg: 30
+    perHa: 0
+    perBankM: 0
+    perTree: 0.6
+    tree: 2
+    patch: {x: 1, y: 1}
+    patchR: 0
+    spacingM: 0
+    beat: 0
+    shape: 7
+    size: {x: 0.25, y: 0.35, z: 0.04}
+    grey: 0.08
+    carry: 0
+    seen: Black flakes on the trunk
+    gives: Kindling
+    note: 
+  - id: grass
+    thing: Grass tufts
+    subs: 04y
+    place: 7
+    minM: 0
+    maxM: 0
+    maxSlopeDeg: 20
+    perHa: 10
+    perBankM: 0
+    perTree: 0
+    tree: 0
+    patch: {x: 3, y: 8}
+    patchR: 2
+    spacingM: 8
+    beat: 0
+    shape: 8
+    size: {x: 0.25, y: 0.3, z: 0.25}
+    grey: 0.7
+    carry: 0
+    seen: Yellow tufts through the snow
+    gives: Kindling
+    wetIsEnough: 0
+    note: "Lead 12-15: knoll >= 0 m (any rise; STAND-IN for thin snow); no wind test (wind >= 1.2 passed all Open ground)"
+  - id: machine
+    thing: Dead machine
+    subs: 04y
+    place: 8
+    minM: 15
+    maxM: 60
+    maxSlopeDeg: 8
+    perHa: 0.6
+    perBankM: 0
+    perTree: 0
+    tree: 0
+    patch: {x: 1, y: 1}
+    patchR: 0
+    spacingM: 120
+    beat: 1
+    shape: 9
+    size: {x: 3, y: 1.2, z: 2.2}
+    grey: 0.5
+    carry: 3
+    seen: A mound with one part sticking out
+    gives: First metal
+    note: 'LEAD PLACEHOLDER 12-15: at least 1 in each 1 km square round the spawn on all five maps (was ring 30 m, 0.15/ha)'
+  - id: boulder
+    thing: Lone boulder
+    subs: 0400y
+    place: 9
+    minM: 15
+    maxM: 0
+    maxSlopeDeg: 8
+    perHa: 1
+    perBankM: 0
+    perTree: 0
+    tree: 0
+    patch: {x: 1, y: 1}
+    patchR: 0
+    spacingM: 50
+    beat: 1
+    shape: 10
+    size: {x: 2.4, y: 2.2, z: 2}
+    grey: 0.22
+    carry: 3
+    seen: Tall dark shape, drift behind it
+    gives: Wind shelter for a camp; landmark
+    note: 'LEAD PLACEHOLDER 12-15: at least 3 in each 1 km square round the spawn on all five maps (was Open only, 20 m from trees, 0.3/ha)'

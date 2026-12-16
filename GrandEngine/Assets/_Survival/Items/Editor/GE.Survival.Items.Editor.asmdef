@@ -1,0 +1,21 @@
+{
+    "name": "GE.Survival.Items.Editor",
+    "rootNamespace": "GE.Survival.Items.EditorTools",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Terrain",
+        "GE.Survival.Items",
+        "GE.Survival.FireScene"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

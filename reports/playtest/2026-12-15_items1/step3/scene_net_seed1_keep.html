@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>ITEMS-1 step 3 stills</title><style>body{font:14px sans-serif;background:#222;color:#ddd;margin:20px}img{width:800px;border:1px solid #555;display:block;margin:4px 0 18px}pre{white-space:pre-wrap}</style></head><body><h2>ITEMS-1 step 3: grey shapes in the world, net_seed1_keep</h2><p>From the game camera at eye height (1.7 m over the walked surface), batch Play, no keys. Survival_Terrain1b.</p><h3>log</h3><pre>PASS the land is the river net, seed 1
+items: 245 things in 40 cells (asked 40); worker slowest cell 186.0 ms; point calls 136 (most in one cell 35); main thread most in a frame 2.02 ms at frame 2: asking 0.01 ms (dropped 0), made 4 things in 1.83 ms, slowest step 0.83 ms (edge_rock), new cell holder 0.03 ms, GC in the frame no
+main thread: busy frames 42, over 1 ms 21
+PASS main thread under 2.5 ms a frame for the items
+slowest single step (a thing&#39;s root, one part, or its body): 0.83 ms (edge_rock)
+PASS no single step over 2 ms (a thing is made across frames, part by part)
+trees in 289 TerrainTrees cells (radius 300 m): both 103, moved 0, scene only 0 (on frozen water 0), stand-in only 0; the start&#39;s own ruler trees (not in the stand-in) 20
+PASS no stand-in tree where the scene has none, inside the ground window (where the items are)
+tree things within 192 m of the spawn: 89, with no scene tree at them 0
+PASS every tree thing sits at a standing tree
+made round the spawn: cobble 61 edge_rock 9 log_jam 2 reeds 87 twigs 34 boughs 12 dead_tree 0 charred_bark 6 grass 29 machine 1 boulder 4 (dead trees are TerrainTrees&#39; own)
+real objects (boulder, edge rock, log jam): 15, mass 943..14376 kg (boulder 14376 kg, edge rock 943 kg, log jam 4138 kg); wrong 0
+PASS rocks and the jam: kinematic Rigidbody, collider, mass from volume
+PASS the items hook is on FireRig&#39;s F tap while the rig runs
+pick-up twigs: aim cost 3.0, took True, pack now: kindling 1
+PASS pick-up twigs: into &quot;kindling&quot; (+1), gone from the world, kept as taken
+pick-up reeds: aim cost 3.0, took True, pack now: kindling 2
+PASS pick-up reeds: into &quot;kindling&quot; (+1), gone from the world, kept as taken
+pick-up cobble: aim cost 3.0, took True, pack now: kindling 2, cobble 1
+PASS pick-up cobble: into &quot;cobble&quot; (+1), gone from the world, kept as taken
+PASS pick-up log_jam: stays in the world (physical), not taken
+step 5: 3 things taken (-2:1:twigs:0.0, -1:0:reeds:2.4, -2:-1:cobble:3.1); the window is 512 m, items made within 192 m
+PASS step 5: three things taken before leaving
+step 5: walked 904 m away; things written into leaving pages 3; made near the spot now 0
+PASS step 5: the taken things went with their pages when the window left
+step 5: back at the spot: 48 things made within 60 m, taken ones made again 0
+PASS step 5: back again, the taken things stay gone (and the rest are made again)
+step 5: saved 7 pages (353 KB), loaded: True ; things read back from pages 3, Taken now 3
+PASS step 5: the load emptied the rig&#39;s memory and its pages gave every taken thing back
+PASS step 5: after the load the taken things stay gone (48 others made within 60 m)
+VERDICT PASS: fails 0, errors 0 (done)</pre></body></html>

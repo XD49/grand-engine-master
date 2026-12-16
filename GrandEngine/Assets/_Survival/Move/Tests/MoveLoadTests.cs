@@ -74,10 +74,10 @@ namespace GE.Survival.Move.Tests
                 var b = go.AddComponent<MoveBody>(); b.Settings = s; b.Spec = s.player; b.Data = d;
                 float Top() { var st = new WalkStep(); b.Step(w, Vector3.forward, false, 0.02f, ref st); return st.Target.magnitude; }
                 float still = Top(); float snow = b.SnowShare;
-                Assert.Less(snow, 1f, "0.3 m of loose snow slows"); Assert.AreEqual(s.player.walkSpeed * snow, still, 1e-5f, "no wind, no load: the snow alone");
+                Assert.Less(snow, 1f, "0.3 m of loose snow slows"); Assert.AreEqual(s.player.walkSpeed * s.climb.walkSpeedMul * snow, still, 1e-5f, "no wind, no load: the snow alone");
                 Assert.AreEqual(1f, b.WindShare); Assert.AreEqual(1f, b.LoadShare); Assert.AreEqual(snow, b.SpeedShare, 1e-6f);
                 w.Wind = new Vector2(0f, -15f); w.SetLoad(this, 40f);
-                Assert.AreEqual(s.player.walkSpeed * snow * 0.7f * 0.625f, Top(), 1e-4f, "snow x headwind x load");
+                Assert.AreEqual(s.player.walkSpeed * s.climb.walkSpeedMul * snow * 0.7f * 0.625f, Top(), 1e-4f, "snow x headwind x load");
                 StringAssert.Contains("wind x0.70", w.MoveNote); StringAssert.Contains("load x0.63", w.MoveNote);
                 w.SetLoad(this, 0f); w.Wind = Vector2.zero; Assert.AreEqual(still, Top(), 1e-6f, "back to the old speed");
             }

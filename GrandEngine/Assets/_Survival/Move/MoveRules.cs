@@ -148,21 +148,37 @@ namespace GE.Survival.Move
         public static float StaminaStep(StaminaRules r, float stamina, float top, float effort, bool moving, bool running, float metres, float kg, bool working, bool nearFire, float dt, ref bool exhausted)
         { float wait = 0f; return StaminaStep(r, stamina, top, effort, moving, running, metres, kg, working, nearFire, dt, ref exhausted, ref wait); }
         // STAM-2 (director 12-14): `wait` = the refill delay left; any use (a drain, a swing) sets it to refillDelayS, the refill starts once it is spent
-        public static float StaminaStep(StaminaRules r, float stamina, float top, float effort, bool moving, bool running, float metres, float kg, bool working, bool nearFire, float dt, ref bool exhausted, ref float wait)
+        public static float StaminaStep(StaminaRules r, float stamina, float top, float effort, bool moving, bool running, float metres, float kg, bool working, bool nearFire, float dt, ref bool exhausted, ref float wait, float extraDrain = 0f, float refillMul = 1f)
         {
-            float m = moving ? Mathf.Max(0f, metres) : 0f, drain = 0f;
+            float m = moving ? Mathf.Max(0f, metres) : 0f, drain = Mathf.Max(0f, extraDrain); // PLAY-1: the height cost
             if (running) drain += r.runDrainPerS * dt;
             if (moving && effort > r.sustain) drain += (effort - r.sustain) * (r.drain * dt + r.drainPerMetre * m);
             if (moving && kg > r.freeKg) drain += (kg - r.freeKg) * r.loadPerKgM * m;
             if (drain > 0f || working) wait = r.refillDelayS;
             else if (wait > 0f) wait = Mathf.Max(0f, wait - dt);
             if (drain > 0f) stamina -= drain;
-            else if (!working && wait <= 0f) stamina += (moving ? r.refillMoving : r.refillRest) * (nearFire ? r.fireRefillMul : 1f) * dt;
+            else if (!working && wait <= 0f) stamina += (moving ? r.refillMoving : r.refillRest) * (nearFire ? r.fireRefillMul : 1f) * Mathf.Max(0f, refillMul) * dt;
             stamina = Mathf.Clamp(stamina, 0f, Mathf.Min(top, r.max));
             if (stamina <= 0f) exhausted = true;
             else if (exhausted && stamina >= r.recoverAt) exhausted = false;
             return stamina;
         }
+        // PLAY-1 step 2: hands on the ground. deg = the real uphill slope along the way. Hands when deg is in [from, to) on ground that
+        // takes hands; refused at to or over. speedShare = the share of the (sped-up) walk that climbs handsRate m/min of height.
+        public static bool Hands(ClimbRules c, float deg, bool handsGround, float walkSpeed, out float speedShare, out bool refused)
+        {
+            speedShare = 1f; refused = false;
+            if (c == null || c.handsFromDeg <= 0f || !handsGround || deg < c.handsFromDeg) return false;
+            if (deg >= c.handsToDeg) { refused = true; speedShare = 0f; return false; }
+            float rate = Mathf.Lerp(c.handsRateFrom, c.handsRateTo, Mathf.InverseLerp(c.handsFromDeg, Mathf.Max(c.handsFromDeg + 1f, c.handsRateToDeg), deg));
+            speedShare = rate / 60f / Mathf.Max(0.1f, Mathf.Sin(deg * Mathf.Deg2Rad)) / Mathf.Max(0.05f, walkSpeed * Mathf.Max(0.01f, c.walkSpeedMul));
+            return true;
+        }
+        // PLAY-1 step 2: stamina for this much height gained on a slope of deg. Free under freeDeg (the refill runs as on the flat),
+        // fading in to the full rate at fullCostDeg (director 12-16: going up a little must not be a chore); nothing going down
+        public static float ClimbShare(ClimbRules c, float deg) => c == null ? 0f : Mathf.Clamp01(Mathf.InverseLerp(c.freeDeg, Mathf.Max(c.freeDeg + 0.01f, c.fullCostDeg), deg));
+        public static float ClimbCost(ClimbRules c, float dy, float deg, bool hands) => c == null || dy <= 0f ? 0f : dy * c.staminaPerMetreUp * ClimbShare(c, deg) * (hands ? c.handsStaminaMul : 1f);
+
         // STAM-1: the top of the bar by warmth 0..100, a share of max
         public static float TopShare(StaminaRules r, float warmth) => r.topByWarmth == null || r.topByWarmth.length == 0 ? 1f : Mathf.Clamp01(r.topByWarmth.Evaluate(warmth));
         // STAM-1: stamina per m walking up this slope on firm ground, nothing carried
