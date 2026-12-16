@@ -103,7 +103,36 @@ namespace GE.Survival.Loop
                 if (craft && craft.Hint != "") t += "      " + craft.Hint;
                 if (HandHint != "") t += "      " + HandHint;
             }
-            HelpNow = t; one.Snow.SetHelp(t);
+            QHint = QSays(); if (QHint != "") t += "      " + QHint;
+            HelpNow = t; one.Snow.SetHelp(t); HelpSize();
+        }
+
+        // Lead 12-17: the help line was too small to read at 720p: scaled by helpScale (live) from the snow rig's own size; its box grows
+        // with it (bottom-left as before). The snow rig is not edited: its help Text is found once and sized from here.
+        static readonly System.Reflection.FieldInfo helpField = typeof(GE.Survival.Snow.SnowRig).GetField("help", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        UnityEngine.UI.Text helpText; int helpBase; Vector2 helpBox; float helpScaled = -1f;
+        void HelpSize()
+        {
+            if (!helpText) { helpText = helpField != null ? helpField.GetValue(one.Snow) as UnityEngine.UI.Text : null; if (!helpText) return; helpBase = helpText.fontSize; helpBox = helpText.rectTransform.sizeDelta; helpScaled = -1f; }
+            // lower-left above the stamina/warmth bars, wrapped to end before the inventory bar's left edge (bottom centre): more lines, never under it
+            var cv = helpText.canvas; float cw = cv ? cv.pixelRect.width / Mathf.Max(0.01f, cv.scaleFactor) : Screen.width;
+            var lin = GetComponent<LoopInventory>(); float barHalf = lin ? lin.BarHalfWidthPx : 0f;
+            float left = helpText.rectTransform.anchoredPosition.x, room = (barHalf > 0f ? cw * 0.5f - barHalf : cw * 0.5f) - settings.helpGapPx - left;
+            float k = Mathf.Max(0.5f, settings.helpScale), wide = Mathf.Clamp(room, 200f, helpBox.x * k);
+            if (Mathf.Approximately(k, helpScaled) && Mathf.Approximately(wide, helpText.rectTransform.sizeDelta.x)) return; helpScaled = k;
+            helpText.fontSize = Mathf.RoundToInt(helpBase * k); helpText.horizontalOverflow = UnityEngine.HorizontalWrapMode.Wrap; helpText.verticalOverflow = UnityEngine.VerticalWrapMode.Overflow;
+            helpText.rectTransform.sizeDelta = new Vector2(wide, helpBox.y * k);
+        }
+
+        // Lead 12-17 (Coder 4's bot missed the fire with Q): while he holds wood, the help says before he presses what Q will do, from the
+        // rig's own fire test (WoodFireRig.FireNearAim: a burning group within feedReachM of the crosshair point), not a copy of it
+        public string QHint { get; private set; } = "";
+        static readonly System.Reflection.MethodInfo fireNearAim = typeof(WoodFireRig).GetMethod("FireNearAim", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+        public bool QFeeds => rig && fireNearAim != null && rig.Dragged == null && fireNearAim.Invoke(rig, null) != null;
+        string QSays()
+        {
+            if (!rig || (rig.Hands.Count == 0 && rig.Dragged == null)) return "";
+            return QFeeds ? "hold Q: on the fire" : "hold Q: drop here";
         }
 
         // ---------------- the burnt patch (test scene) ----------------

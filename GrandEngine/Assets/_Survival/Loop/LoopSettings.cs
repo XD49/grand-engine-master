@@ -39,6 +39,9 @@ namespace GE.Survival.Loop
         [Tooltip("One hand: wood (with its water) no heavier than this, kg (heavier: hauled)")] public float oneHandMaxKg = 1.5f;
         [Tooltip("Coder 4 (river-land camp): true = this scene lays the frozen-stream stand-in and its stones (LOOP-C as before); false = none laid and ItemsRig.ClearByHand not called on start / R (the host's own by-hand stones stay; hook LoopCraft.Replanted to lay them again)")] public bool streamStandIn = true;
         [Tooltip("CAM-DROP: a piece in his hands, or let go this long ago, s, does not collide with his body, and the camera looks through it")] public float releaseGraceS = 1.5f;
+        [Tooltip("The help line's size, times the snow rig's own (12-17: 1.6, readable at 720p)")] public float helpScale = 1.6f;
+        [Tooltip("Gap between the help block's right end and the bar's left edge, px (the help wraps there: more lines, never under the bar)")] public float helpGapPx = 16f;
+        [Tooltip("The bar's bottom edge above the screen's, px (Lead 12-17: bottom centre, never on the character)")] public float barFromBottomPx = 64f;
         [Tooltip("CAM-DROP: the next piece from the bar is laid this far ahead of his centre for the two frames before the hand takes it (clear of his capsule: 0.43 m), m")] public float barSpawnM = 1.0f;
         [Tooltip("F held this long takes every one-hand thing of that kind in reach, s")] public float holdFS = 0.35f;
         [Tooltip("Hold F's reach, m (flat, from the body)")] public float gatherReachM = 2.5f;
