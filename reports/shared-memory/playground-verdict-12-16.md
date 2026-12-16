@@ -19,4 +19,4 @@ His three faults, in his order:
 
 **VERDICT after trying the snowshoes key (12-16 late):** "this is the right direction, already feel the relief from it". So: base (barefoot) numbers STAY as the harsh tier 0; relief comes from gear, each piece removing one penalty; the relief itself is the reward. Snowshoes test: depth x0.4, no help above 25 deg.
 
-**12-17:** director likes the walk/run multiplier he set himself on the laptop that night and wants it saved as the new default (value to be reported by Coder 2). He notes the faster base also helps now that the starter base has more slope (120 m flat start).
+**12-17:** director likes the walk/run multiplier he set himself on the laptop that night and wants it saved as the new default (value: x1.45 = walk 2.18, run 3.48 m/s on firm flat ground). He notes the faster base also helps now that the starter base has more slope (120 m flat start).

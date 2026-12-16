@@ -20,3 +20,5 @@ NOT agreed:
 **Why:** scarcity should arrive slowly and by the player's own use, never as a sudden wall; hidden items risk feeling like a chore.
 
 **How to apply:** tree counts in the bowl are a balance dial set generous; never propose regrowth. Related: [[inventory-direction-12-16]], [[crafting-mechanic-12-16]], [[exploration-design-talk-12-16]].
+
+**12-17, director, from his first LOOP-C play (tier 0):** branches and twigs must lie around the area GENERALLY, so "we can always walk a bit out and grab twigs and branches; it is always around you, just that there are many under the trees". Ordered: thin general scatter + denser under trees, live densities, both in the test scene (Coder 2) and the river-land camp (Coder 4).
