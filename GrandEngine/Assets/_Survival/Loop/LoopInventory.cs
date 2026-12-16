@@ -318,7 +318,7 @@ namespace GE.Survival.Loop
             var cs = hud.gameObject.AddComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(1280, 720); cs.matchWidthOrHeight = 1f;
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             const float U = 46f, G = 4f;
-            barRoot = Box(hud.transform, "bar", new Vector2(0.5f, 0f), new Vector2(0f, 64f), new Vector2(Inv.BarSlots * (U + G) - G, U), new Color(0, 0, 0, 0f));
+            barRoot = Box(hud.transform, "bar", new Vector2(0.5f, 0f), new Vector2(0f, settings ? settings.barFromBottomPx : 112f), new Vector2(Inv.BarSlots * (U + G) - G, U), new Color(0, 0, 0, 0f));
             int cols = 5, rows = Mathf.CeilToInt(Inv.PackSlots / (float)cols);
             packRoot = Box(hud.transform, "pack", new Vector2(0.5f, 0f), new Vector2(0f, 64f + U + 30f), new Vector2(cols * (U + G) - G + 16f, rows * (U + G) - G + 40f), new Color(0.12f, 0.12f, 0.12f, 0.85f));
             packTitle = Label(packRoot, font, 13, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(300f, 20f)); packTitle.text = "pack   (B closes; click two places to swap)";
