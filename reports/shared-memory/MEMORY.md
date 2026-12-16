@@ -179,3 +179,9 @@
 - [Gathering rules 12-16](gathering-rules-12-16.md) — trees never come back (plenty to spare), wind drops twigs, tap/hold pick-up; snow does NOT hide gatherables unless prototyped
 - [River walk feedback 12-16](river-walk-feedback-12-16.md) — nine notes from his laptop walk: soft banks, far snow colour, ice by water speed, flow carries things, downhill pull, waterfall, jump; discuss first
 - [Going up is the objective](going-up-is-the-objective.md) — 12-16: progression = climbing (higher = more dangerous); lowland is not the focus; walk to 50 deg; tune terrain fast and cheap
+- [Reach number](reach-number-12-16.md) — 12-16: tier materials placed by distance + height; one reach number = warmth cost of the round trip; reach map in the tuner awaits his yes
+- [Three giants endgame](three-giants-endgame-idea.md) — 12-16 DECIDED: three giants = three real types (back-door wall 600, horn 750, rock tower 1100 = the End); camp pockets + routes, real-mountain study in reports/research
+- [River source landmarks](river-source-landmarks.md) — 12-16: every river start is a landmark, rewards following rivers up; Lead: two sizes, warm machine as a source (pending)
+- [Two tracks: playground + world gen](two-tracks-playground-and-worldgen.md) — 12-16: climbing/locomotion playground in parallel with world gen; unlock steps = heat + climb; leans to a bigger map
+- [Map edge: 8 km + blizzard ring](island-world-idea.md) — 12-16 DECIDED: 8 km world, edge = deep snow + constant blizzard ring; island dropped; circle vs square pending (Lead: rough circle)
+- [Mountain legends (PARKED)](mountain-legends-direction.md) — 12-16: folklore experience first, machine-style spirits, goddess + offering, a boss per giant like Valheim?; parked until the mob/backstory/ecosystem talk
