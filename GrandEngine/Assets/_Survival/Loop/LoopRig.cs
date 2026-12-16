@@ -104,11 +104,19 @@ namespace GE.Survival.Loop
         }
 
         // ---------------- the burnt patch (test scene) ----------------
+        // LOOP-F: a new forest (the start, R), not the first tree felled: a felled tree leaves Trees at the end of its fall, which changed
+        // Trees[0] (LOOP-C planted its burnt trees again then: fixed here)
+        public static bool NewForest(WoodAxe axe, ref WoodAxe.Standing mark)
+        {
+            if (axe == null || axe.Trees.Count == 0) return false;
+            var first = axe.Trees[0]; if (first == mark) return false;
+            bool fresh = mark == null || !mark.Falling; mark = first; return fresh;
+        }
         void PlantBurnt()
         {
             if (settings.burntCount <= 0 || axe.Trees.Count == 0 || !ns) return;
-            var first = axe.Trees[0]; if (first == plantedFor) return; // planted for this forest (a restart plants a new one)
-            plantedFor = first; Burnt.Clear(); struck.Clear(); falling.Clear(); Working = null;
+            if (!NewForest(axe, ref plantedFor)) return; // planted for this forest (a restart plants a new one)
+            Burnt.Clear(); struck.Clear(); falling.Clear(); Working = null;
             var camp = ns.Camp; var up = ns.Upwind.sqrMagnitude > 0.01f ? ns.Upwind.normalized : Vector3.forward;
             var rng = new System.Random(ns.Settings ? ns.Settings.seed * 7 + 3 : 7);
             for (int i = 0; i < settings.burntCount; i++)

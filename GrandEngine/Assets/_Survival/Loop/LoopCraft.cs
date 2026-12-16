@@ -56,6 +56,7 @@ namespace GE.Survival.Loop
             Kit();
             Chop();
             if (Time.time > hintUntil) Hint = "";
+            FreeForList();
             if (ListShown && (TheBench == null || Vector3.Distance(Flat(one.Valley.Player.transform.position), Flat(TheBench.At)) > settings.benchReachM + 1.5f)) ListShown = false; // walked off: the list goes
             Placing();
         }
@@ -244,14 +245,41 @@ namespace GE.Survival.Loop
             Part(b.Root, PrimitiveType.Cube, new Vector3(-0.65f, 0.2f, 0f), new Vector3(0.12f, 0.4f, 0.45f), woodMat); Part(b.Root, PrimitiveType.Cube, new Vector3(0.65f, 0.2f, 0f), new Vector3(0.12f, 0.4f, 0.45f), woodMat);
             Note("the bench is built: F on it shows what it can make next", 6f); Debug.Log("LOOP-E bench built");
         }
-        void ClearBench() { if (TheBench != null && TheBench.Root) Destroy(TheBench.Root.gameObject); TheBench = null; PlacingBench = false; ListShown = false; }
+        void ClearBench() { if (TheBench != null && TheBench.Root) Destroy(TheBench.Root.gameObject); TheBench = null; PlacingBench = false; ListShown = false; SledgeMade = false; if (Haul) Haul.ClearSledge(); }
 
-        // the bench's list: the next tier only (a sign in E)
+        // the bench's list: the next tier only. LOOP-F: the sledge turns live with its logs by the bench and the cord; then nothing more yet
+        public bool SledgeMade;
+        LoopHaul Haul => haulC ? haulC : (haulC = GetComponent<LoopHaul>()); LoopHaul haulC;
+        public List<WoodPiece> LogsByBench()
+        {
+            var l = new List<WoodPiece>(); if (TheBench == null || !Haul) return l;
+            foreach (var p in rig.W.Pieces) if (!p.Held && !p.Carried && Haul.IsLog(p) && Vector3.Distance(Flat(p.Mid), Flat(TheBench.At)) <= settings.benchLogReachM) l.Add(p);
+            l.Sort((a, b) => Vector3.Distance(a.Mid, TheBench.At).CompareTo(Vector3.Distance(b.Mid, TheBench.At))); return l;
+        }
+        public bool SledgeReady => TheBench != null && TheBench.Built && !SledgeMade && Haul && LogsByBench().Count >= settings.sledgeLogs && inv.Inv.CountOf("reeds") >= settings.sledgeCord;
         public string BenchList()
         {
-            int logs = 0; foreach (var p in rig.W.Pieces) if (!p.AnyHot && p.Kind == "log" && Vector3.Distance(Flat(p.Mid), Flat(TheBench.At)) < 4f) logs++;
-            int cord = inv.Inv.CountOf("reeds");
-            return $"THE BENCH: next\n\nSLEDGE\n   big-wood logs by the bench   {logs} / {settings.sledgeLogs}\n   cord (reeds)   {cord} / {settings.sledgeCord}\n\nnot yet: big trees are felled and hauled in the next step\n\nF closes";
+            if (SledgeMade) return "THE BENCH: next\n\nnothing more yet\n\nF closes";
+            int logs = LogsByBench().Count, cord = inv.Inv.CountOf("reeds");
+            return $"THE BENCH: next\n\nSLEDGE\n   big-wood logs by the bench   {logs} / {settings.sledgeLogs}\n   cord (reeds)   {cord} / {settings.sledgeCord}\n\n" +
+                (SledgeReady ? "READY: click here to make it" : "fell a big tree with the axe, cut logs, bring them here") + "\n\nF closes";
+        }
+        public bool MakeSledge()
+        {
+            if (!SledgeReady) { Note("the sledge needs " + settings.sledgeLogs + " logs by the bench and " + settings.sledgeCord + " reeds"); return false; }
+            var logs = LogsByBench(); for (int i = 0; i < settings.sledgeLogs; i++) rig.W.Pieces.Remove(logs[i]); // used up
+            for (int i = 0; i < settings.sledgeCord; i++) inv.TakeOne("reeds");
+            var side = Quaternion.Euler(0f, TheBench.Yaw, 0f) * Vector3.right; var at = TheBench.At + side * 1.8f;
+            Haul.MakeSledge(at, TheBench.Yaw); SledgeMade = true;
+            Note("made the sledge: beside the bench. F on its front: the rope", 6f); Debug.Log($"LOOP-F sledge made at {at}");
+            return true;
+        }
+        bool listFreed;
+        void FreeForList()
+        {
+            bool want = ListShown && SledgeReady;
+            if (want && !listFreed) { listFreed = true; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            else if (!want && listFreed) { listFreed = false; if (!inv.PackShown) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; } }
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);

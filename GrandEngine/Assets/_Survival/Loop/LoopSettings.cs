@@ -39,7 +39,7 @@ namespace GE.Survival.Loop
         [Header("Step E: the stones, the axe, the bench (Lead 12-17)")]
         [Tooltip("The frozen stream stand-in: this far from the fire, m (crosswind)")] public float streamFromM = 70f;
         [Tooltip("... this long and this wide, m")] public Vector2 streamSize = new Vector2(40f, 3f);
-        [Tooltip("Edge rocks on its water line, cobbles on its bar, reed tufts beside it")] public int edgeRocks = 2, cobbles = 5, reedTufts = 3;
+        [Tooltip("Edge rocks on its water line, cobbles on its bar, reed tufts beside it")] public int edgeRocks = 2, cobbles = 5, reedTufts = 8;
         [Tooltip("Flakes one edge rock gives (struck with a cobble, F)")] public int flakesPerRock = 3;
         [Tooltip("The axe by hand: sticks and flakes it takes")] public int axeSticks = 1, axeFlakes = 1;
         [Tooltip("A burnt tree with the axe: strikes to fell it")] public int burntAxeStrikes = 3;
@@ -51,6 +51,20 @@ namespace GE.Survival.Loop
         [Tooltip("F reaches the bench (ghost or built) this far, m")] public float benchReachM = 2.8f;
         [Tooltip("The sledge (shown on the bench, not made in E): big-wood logs and cord (reeds) it needs")] public int sledgeLogs = 4, sledgeCord = 6;
         [Tooltip("The reach proof: fire sizes the gate measures, kW")] public float[] reachKw = { 5f, 25f, 60f };
+
+        [Header("Step F: big trees, logs, the sledge (LOOP-F)")]
+        [Tooltip("Big trees past the dead forest, upwind: how many, and how far from the fire (from, to), m")] public int bigTrees = 2;
+        public Vector2 bigFromM = new Vector2(125f, 145f);
+        [Tooltip("Their butt and top thickness (min, max), cm, and height (min, max), m")] public Vector2 bigButtCm = new Vector2(32f, 38f), bigTopCm = new Vector2(10f, 13f), bigH = new Vector2(12f, 14f);
+        [Tooltip("Axe strikes to fell a big tree (the axe's own count is mapped onto this; rests come from stamina)")] public int bigFellStrikes = 50;
+        [Tooltip("A log: cold, unburnt, at least this thick, cm")] public float logMinCm = 18f;
+        [Tooltip("... and about this long (the axe's cut ring offers it on a big stem), m")] public float logLenM = 1.0f;
+        [Tooltip("No run with a log in the arms or dragged, or the sledge's rope in the hand")] public bool haulNoRun = true;
+        [Tooltip("The bench counts logs this near it for the sledge, m")] public float benchLogReachM = 4.5f;
+        [Tooltip("The sledge: logs it carries, its own weight (kg), rope length (m), F reach (m)")] public int sledgeCap = 4;
+        public float sledgeKg = 15f, ropeM = 2.0f, sledgeReachM = 2.6f;
+        [Tooltip("The pull on the walker = (sledge + load kg) x (this friction + sledgeMuPerM x loose snow under it, m + the uphill share)")] public float sledgeMu = 0.06f, sledgeMuPerM = 0.3f;
+        [Tooltip("Let go on ground this steep or more, it slides back down, deg")] public float sledgeSlideDeg = 12f;
 
         [Header("The run")]
         [Tooltip("The starter fire dead (no flame, no ember within 1.6 m of the camp) ends the run. Off = easier mode: Night1's wake lays it again")] public bool runEndsWhenFireDies = true;
