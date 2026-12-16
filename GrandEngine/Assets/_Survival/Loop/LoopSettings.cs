@@ -35,6 +35,7 @@ namespace GE.Survival.Loop
         [Tooltip("Anything else one place holds (a branch, a burnt piece, a flake, a cobble)")] public int stackOther = 5;
         [Tooltip("One hand: wood no longer than this, m (longer: hauled)")] public float oneHandMaxLenM = 1.0f;
         [Tooltip("One hand: wood (with its water) no heavier than this, kg (heavier: hauled)")] public float oneHandMaxKg = 1.5f;
+        [Tooltip("Coder 4 (river-land camp): true = this scene lays the frozen-stream stand-in and its stones (LOOP-C as before); false = none laid and ItemsRig.ClearByHand not called on start / R (the host's own by-hand stones stay; hook LoopCraft.Replanted to lay them again)")] public bool streamStandIn = true;
         [Tooltip("F held this long takes every one-hand thing of that kind in reach, s")] public float holdFS = 0.35f;
         [Tooltip("Hold F's reach, m (flat, from the body)")] public float gatherReachM = 2.5f;
 
