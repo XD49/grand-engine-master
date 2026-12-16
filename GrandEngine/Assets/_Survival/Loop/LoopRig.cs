@@ -104,7 +104,22 @@ namespace GE.Survival.Loop
                 if (HandHint != "") t += "      " + HandHint;
             }
             QHint = QSays(); if (QHint != "") t += "      " + QHint;
-            HelpNow = t; one.Snow.SetHelp(t);
+            HelpNow = t; one.Snow.SetHelp(t); HelpSize();
+        }
+
+        // Lead 12-17: the help line was too small to read at 720p: scaled by helpScale (live) from the snow rig's own size; its box grows
+        // with it (bottom-left as before). The snow rig is not edited: its help Text is found once and sized from here.
+        static readonly System.Reflection.FieldInfo helpField = typeof(GE.Survival.Snow.SnowRig).GetField("help", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        UnityEngine.UI.Text helpText; int helpBase; Vector2 helpBox; float helpScaled = -1f;
+        void HelpSize()
+        {
+            if (!helpText) { helpText = helpField != null ? helpField.GetValue(one.Snow) as UnityEngine.UI.Text : null; if (!helpText) return; helpBase = helpText.fontSize; helpBox = helpText.rectTransform.sizeDelta; helpScaled = -1f; }
+            // wrapped to the room left of the fire rig's arms/matches line (600 px at the bottom right), so it grows up in lines, under the bar
+            var cv = helpText.canvas; float cw = cv ? cv.pixelRect.width / Mathf.Max(0.01f, cv.scaleFactor) : Screen.width;
+            float k = Mathf.Max(0.5f, settings.helpScale), wide = Mathf.Clamp(cw - 16f - settings.helpRightPx, 300f, helpBox.x * k);
+            if (Mathf.Approximately(k, helpScaled) && Mathf.Approximately(wide, helpText.rectTransform.sizeDelta.x)) return; helpScaled = k;
+            helpText.fontSize = Mathf.RoundToInt(helpBase * k); helpText.horizontalOverflow = UnityEngine.HorizontalWrapMode.Wrap; helpText.verticalOverflow = UnityEngine.VerticalWrapMode.Overflow;
+            helpText.rectTransform.sizeDelta = new Vector2(wide, helpBox.y * k);
         }
 
         // Lead 12-17 (Coder 4's bot missed the fire with Q): while he holds wood, the help says before he presses what Q will do, from the

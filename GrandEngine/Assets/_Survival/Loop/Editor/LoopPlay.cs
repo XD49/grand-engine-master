@@ -153,6 +153,30 @@ namespace GE.Survival.Loop.EditorTools
             }
             else fails.Add("tier 1: no thin dead tree");
             if (inv.Inv.Selected >= 0) yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected));
+            // the shake, frame by frame (Lead 12-17): sticks off the ground by F, then from the bar one Q put-down and one G throw, 30 frames each
+            for (int tries = 0; tries < 10 && inv.Inv.CountOf("stick") < 3; tries++)
+            {
+                WoodPiece s = null; float sd = float.MaxValue;
+                foreach (var p in rig.W.Pieces) if (p.Kind == "stick" && !p.Held) { float d = Flat(Mid(p) - pl.position).magnitude; if (d < sd) { sd = d; s = p; } }
+                if (s == null) break;
+                yield return Walk(Stop(Mid(s), 0.9f), 0.3f, 40f); yield return Look(Mid(s)); yield return GateInput.Tap(Key.F); yield return null;
+            }
+            int sp0 = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "stick") { sp0 = i; break; }
+            if (sp0 >= 0 && inv.Inv.Slots[sp0].Count >= 2)
+            {
+                yield return Look(pl.position + pl.forward * 6f + Vector3.up * 1.2f, 2f); // the horizon in the view
+                yield return GateInput.Tap(GateInput.Digit(sp0)); float w1 = Time.time; while (rig.Live == null && Time.time - w1 < 3f) yield return null; yield return Seconds(1f);
+                foreach (var key in new[] { Key.Q, Key.G })
+                {
+                    float w2 = Time.time; while (rig.Live == null && Time.time - w2 < 3f) yield return null; yield return Seconds(0.8f);
+                    var by = pl.position.y; rec.Burst(key == Key.Q ? "shake_Q_put_down_from_bar_30frames" : "shake_G_throw_from_bar_30frames");
+                    GateInput.Hold(key, true); yield return null; yield return null; GateInput.Hold(key, false);
+                    float bodyMax = 0f; while (rec.BurstBusy) { bodyMax = Mathf.Max(bodyMax, Mathf.Abs(pl.position.y - by)); yield return null; }
+                    Check(bodyMax < 0.01f, $"the {(key == Key.Q ? "Q put-down" : "G throw")} from the bar on the 30-frame sheet: the body moved {bodyMax * 100f:0.0} cm up/down");
+                }
+                if (inv.Inv.Selected >= 0) yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected));
+            }
+            else Check(false, $"the shake sheets: sticks on the bar for Q and G ({(sp0 >= 0 ? inv.Inv.Slots[sp0].Count : 0)})");
             yield return Look(fire + Vector3.up * 0.5f, 2f); yield return Seconds(2f);
             float secs = rec.Seconds; rec.End(); Object.Destroy(rec.gameObject);
             Debug.Log($"LOOPC clip: {ClipPath} ({secs:0} s, {new FileInfo(ClipPath).Length / 1048576f:0.0} MB)");
@@ -165,6 +189,24 @@ namespace GE.Survival.Loop.EditorTools
     public sealed class ClipRecorder : MonoBehaviour
     {
         MediaEncoder enc; RenderTexture full, small; Texture2D tex; int w, h; bool on; int frames; float fps;
+        // Lead 12-17: contact sheets (a frame every contactEvery frames, 480 px wide, 5x5) and bursts (n frames in a row, 640 px, 6x5)
+        public int contactEvery = 90; string sheetDir; Sheet contact; int contactN; Sheet burst; string burstName; int burstLeft;
+        public readonly List<string> Saved = new List<string>();
+        sealed class Sheet { public Texture2D T; public RenderTexture R; public int Cols, Rows, W, H, N; }
+        static Sheet NewSheet(int cols, int rows, int tw, int th) => new Sheet { Cols = cols, Rows = rows, W = tw, H = th, T = new Texture2D(cols * tw, rows * th, TextureFormat.RGB24, false), R = new RenderTexture(tw, th, 0, RenderTextureFormat.ARGB32) };
+        void Put(Sheet sh, RenderTexture src)
+        {
+            Graphics.Blit(src, sh.R); var prev = RenderTexture.active; RenderTexture.active = sh.R;
+            int c = sh.N % sh.Cols, r = sh.N / sh.Cols; sh.T.ReadPixels(new Rect(0, 0, sh.W, sh.H), c * sh.W, (sh.Rows - 1 - r) * sh.H, false); RenderTexture.active = prev; sh.N++;
+        }
+        void Save(Sheet sh, string name)
+        {
+            if (sh == null || sh.N == 0) return;
+            // the empty tiles stay black
+            sh.T.Apply(false); var path = Path.Combine(sheetDir, name + ".png"); File.WriteAllBytes(path, sh.T.EncodeToPNG()); Saved.Add(path); Debug.Log($"LOOPC sheet: {path} ({sh.N} frames)");
+        }
+        public void Burst(string name, int n = 30) { burstName = name; burstLeft = n; burst = NewSheet(6, 5, 640, 360); var black = new Color32[burst.T.width * burst.T.height]; burst.T.SetPixels32(black); }
+        public bool BurstBusy => burstLeft > 0;
         public float Seconds => frames / Mathf.Max(1f, fps);
         public void Begin(string path, int width, int height, int rate)
         {
@@ -172,6 +214,7 @@ namespace GE.Survival.Loop.EditorTools
             w = width; h = height; fps = rate;
             var a = new VideoTrackAttributes { frameRate = new MediaRational(rate), width = (uint)w, height = (uint)h, includeAlpha = false, bitRateMode = VideoBitrateMode.High };
             enc = new MediaEncoder(path, a); small = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32); tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            sheetDir = Path.GetDirectoryName(path); contact = null; contactN = 0;
             on = true; StartCoroutine(Grab());
         }
         IEnumerator Grab()
@@ -187,10 +230,16 @@ namespace GE.Survival.Loop.EditorTools
                 if (SystemInfo.graphicsUVStartsAtTop) Graphics.Blit(full, small, new Vector2(1f, -1f), new Vector2(0f, 1f)); else Graphics.Blit(full, small);
                 var prev = RenderTexture.active; RenderTexture.active = small; tex.ReadPixels(new Rect(0, 0, w, h), 0, 0, false); tex.Apply(false); RenderTexture.active = prev;
                 enc.AddFrame(tex); frames++;
+                if ((frames - 1) % contactEvery == 0)
+                {
+                    if (contact == null) { contact = NewSheet(5, 5, 480, 270); contact.T.SetPixels32(new Color32[contact.T.width * contact.T.height]); }
+                    Put(contact, small); if (contact.N == 25) { Save(contact, $"contact_{++contactN:00}_every3s"); contact = null; }
+                }
+                if (burstLeft > 0) { Put(burst, small); if (--burstLeft == 0) { Save(burst, burstName); burst = null; } }
                 if (frames == 30) File.WriteAllBytes(Path.ChangeExtension(LoopTools.ClipPath, ".frame30.png"), tex.EncodeToPNG());
             }
         }
-        public void End() { on = false; if (enc != null) { enc.Dispose(); enc = null; } if (full) full.Release(); if (small) small.Release(); }
+        public void End() { if (on && contact != null) { Save(contact, $"contact_{++contactN:00}_every3s"); contact = null; } on = false; if (enc != null) { enc.Dispose(); enc = null; } if (full) full.Release(); if (small) small.Release(); }
         void OnDestroy() => End();
     }
 }
