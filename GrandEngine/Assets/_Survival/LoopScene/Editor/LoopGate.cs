@@ -133,6 +133,7 @@ namespace GE.Survival.LoopScene.EditorTools
               { string path = r.name; for (var p = r.transform.parent; p != null; p = p.parent) path = p.name + "/" + path;
                 r.enabled = false; Debug.Log($"LOOPA blob probe {k:00}: {path} off"); Shot($"01p_{k:00}", null, null, $"without {path}"); r.enabled = true; k++; }
               foreach (var r in pss) r.enabled = false; Shot("01p_all", null, null, "no particle systems"); foreach (var r in pss) r.enabled = true; }
+            if (System.Environment.GetCommandLineArgs().Contains("-blobBisect")) BlobBisect();
             var side = Vector3.Cross(Vector3.up, ns.Upwind);
             Shot("02_camp_from_above", ns.Camp - ns.Upwind * 14f + side * 6f + Vector3.up * 16f, ns.Camp + ns.Upwind * 14f, $"seed {seed}: the camp, burnt patch upwind {nb:0}-{fb:0} m, snags out to {(ns.Snags.Count > 0 ? ns.Snags.Max(s => Flat(s.At - ns.Camp).magnitude) : 0):0} m");
 
@@ -327,6 +328,36 @@ namespace GE.Survival.LoopScene.EditorTools
             }
             if (clip) { recording = false; Time.captureFramerate = 0; Debug.Log($"LOOPA clip: {frameN} frames at 30 fps into {outDir}clip/"); }
             cold.Warmth = 100f;
+        }
+
+        // the blob (Lead 12-17): it is no particle; halve the drawn things until the dark disc at (928, 187) of the start still goes.
+        // "there" = the blob's patch is darker than the patch 70 px left of it by 0.08+
+        static void BlobBisect()
+        {
+            var fc = O.Valley.Camera; var cam = fc ? fc.GetComponent<Camera>() : Camera.main; const int Wd = 1280, Ht = 720;
+            float Patch(Texture2D t, int cx, int cy) { float s = 0f; for (int y = -3; y <= 3; y++) for (int x = -3; x <= 3; x++) s += t.GetPixel(cx + x, cy + y).grayscale; return s / 49f; }
+            float Dark()
+            {
+                var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+                var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
+                RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+                float d = Patch(tex, 928, Ht - 187) - Patch(tex, 858, Ht - 187); Object.DestroyImmediate(tex); return d;
+            }
+            var pl = O.Valley.Player.transform;
+            var cands = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r.enabled && !r.transform.IsChildOf(pl)).ToList();
+            float d0 = Dark(); Debug.Log($"LOOPA blob bisect: {cands.Count} drawn things, blob patch {d0:0.00} against its neighbour");
+            if (d0 > -0.08f) { Debug.Log("LOOPA blob bisect: no blob at the pixel; stopped"); return; }
+            int step = 0;
+            while (cands.Count > 1 && step < 30)
+            {
+                var half = cands.Take(cands.Count / 2).ToList(); foreach (var r in half) r.enabled = false; float d = Dark(); foreach (var r in half) r.enabled = true;
+                bool gone = d > -0.08f; cands = gone ? half : cands.Skip(half.Count).ToList(); step++;
+                Debug.Log($"LOOPA blob bisect {step}: {half.Count} off -> patch {d:0.00} ({(gone ? "gone" : "still there")}), {cands.Count} left");
+            }
+            foreach (var r in cands)
+            { string path = r.name; for (var p = r.transform.parent; p != null; p = p.parent) path = p.name + "/" + path; var b = r.bounds;
+              Debug.Log($"LOOPA blob IS: {path} [{r.GetType().Name}] mat {(r.sharedMaterial ? r.sharedMaterial.name : "-")} mesh {(r.GetComponent<MeshFilter>() && r.GetComponent<MeshFilter>().sharedMesh ? r.GetComponent<MeshFilter>().sharedMesh.name : "-")}, centre {b.center}, size {b.size}");
+              r.enabled = false; Shot("01q_blob_off", null, null, $"without {path}"); r.enabled = true; }
         }
 
         static void Shot(string name, Vector3? camAt, Vector3? lookAt, string note)
