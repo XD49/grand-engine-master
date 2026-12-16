@@ -236,11 +236,31 @@ namespace GE.Survival.LoopScene.EditorTools
             var atFire = ns.Camp + toward * 1.6f; atFire.y = O.Valley.Ground.SurfaceHeight(atFire.x, atFire.z);
             yield return Walk(atFire, "back to the fire");
             float kw0 = ns.CampKw(); int laid = 0;
-            yield return LookAt(ns.Camp, () => Flat(rig.AimPoint - ns.Camp).magnitude < 0.4f);
+            // the rig's own test for Q held (FireNearAim): a burning group's middle within feedReachM of the crosshair's point
+            float FireOff() { float bd = 99f; foreach (var g in rig.W.Groups) { if (g.Held || g.Kw <= 0f) continue; bd = Mathf.Min(bd, Flat(rig.AimPoint - g.At).magnitude); } return bd; }
+            yield return LookAt(ns.Camp, () => FireOff() < ArmfulSettings.Live.feedReachM * 0.5f);
+            { int ng = 0; foreach (var g in rig.W.Groups) if (!g.Held && g.Kw > 0f) ng++;
+              Debug.Log($"LOOPA feed: before Q the crosshair point is {FireOff():0.00} m from the nearest burning group's middle (Q feeds within {ArmfulSettings.Live.feedReachM:0.0} m; {ng} burning groups; pitch {O.Valley.Camera.Pitch:0}), {Flat(rig.AimPoint - ns.Camp).magnitude:0.00} m from the fire centre"); }
+            var held = new List<WoodPiece>(rig.Hands);
             if (rig.Hands.Count > 0) laid = rig.QAll();
-            yield return Rec(1f); yield return Level();
-            float peak = kw0; for (float tw = 0f; tw < 30f; tw += Time.deltaTime) { peak = Mathf.Max(peak, ns.CampKw()); Frame(); yield return null; }
-            Check(laid > 0 && peak > kw0 + 0.5f, $"PLAY: crosshair on the fire, Q held: {laid} pieces laid on it, the fire {kw0:0.0} -> peak {peak:0.0} kW in 30 s");
+            // FEED-LOG (Lead 12-17): numbers only. Where each piece landed against the bed, when (if) it caught, kW over 60 s, wind
+            float tl = Time.time; var caught = new Dictionary<WoodPiece, float>(); var marks = new[] { 0f, 5f, 10f, 20f, 30f, 60f }; int mi = 0; var kws = new List<string>();
+            foreach (var p in held)
+            {
+                float toBed = Flat(p.Mid - ns.Camp).magnitude, toHot = 99f;
+                foreach (var q in rig.W.Pieces) if (q != p && !held.Contains(q) && q.AnyHot) toHot = Mathf.Min(toHot, Flat(q.Mid - p.Mid).magnitude);
+                Debug.Log($"LOOPA feed: piece #{p.Id} {p.Kind} {p.Cm:0.0} cm x {p.Len:0.00} m, {p.Kg:0.00} kg, wet {p.Wet:0.00}: mid {toBed:0.00} m from the fire centre, {toHot:0.00} m from the nearest hot piece, {p.Mid.y - O.Valley.Ground.SurfaceHeight(p.Mid.x, p.Mid.z):0.00} m over the ground, hot at laying {p.AnyHot}");
+            }
+            float peak = kw0;
+            while (mi < marks.Length)
+            {
+                float el = Time.time - tl; peak = Mathf.Max(peak, ns.CampKw());
+                foreach (var p in held) if (!caught.ContainsKey(p) && p.AnyHot) caught[p] = el;
+                if (el >= marks[mi]) { kws.Add($"{marks[mi]:0}s {ns.CampKw():0.0}"); mi++; }
+                if (el > 1f && el < 2.5f) yield return Level(); else { Frame(); yield return null; }
+            }
+            Debug.Log($"LOOPA feed: kW {string.Join(", ", kws)} (before {kw0:0.0}); wind at the fire {rig.W.WindNow:0.0} m/s; caught: {string.Join(", ", held.Select(p => $"#{p.Id} " + (caught.TryGetValue(p, out var c) ? $"{c:0.0} s" : "no")))}");
+            Check(laid > 0 && peak > kw0 + 0.5f, $"PLAY: crosshair on the fire, Q held: {laid} pieces laid on it, the fire {kw0:0.0} -> peak {peak:0.0} kW in 60 s");
             // the stones and back
             ItemThing st = null; foreach (var s in camp.Stones) if (s && (st == null || Flat(s.transform.position - ns.Camp).magnitude < Flat(st.transform.position - ns.Camp).magnitude)) st = s;
             if (st)
