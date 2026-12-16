@@ -247,6 +247,26 @@ namespace GE.Survival.Items
             return best;
         }
 
+        // LOOP-D (hold F, ITEMS-1 step 6's hook): every placed thing going into the pack line `id` within reachM of body, nearest first
+        public List<ItemThing> InReach(Vector2 body, string id, float reach)
+        {
+            var list = new List<ItemThing>(); if (T == null || Table == null) return list;
+            var p = T.WorldPos(new Vector3(body.x, 0f, body.y)); float cm = Table.cellM;
+            int cx = Mathf.FloorToInt(p.x / cm), cz = Mathf.FloorToInt(p.z / cm);
+            for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+            {
+                if (!made.TryGetValue(new Vector2Int(cx + dx, cz + dz), out var h) || !h) continue;
+                foreach (Transform c in h)
+                {
+                    var th = c.GetComponent<ItemThing>(); if (!th || th.Row < 0 || th.Row >= Table.rows.Count) continue;
+                    if (ItemsPack.Into(Table.rows[th.Row]) != id) continue;
+                    if (Vector2.Distance(body, new Vector2(c.position.x, c.position.z)) <= reach) list.Add(th);
+                }
+            }
+            list.Sort((a, b) => Vector2.Distance(body, new Vector2(a.transform.position.x, a.transform.position.z)).CompareTo(Vector2.Distance(body, new Vector2(b.transform.position.x, b.transform.position.z))));
+            return list;
+        }
+
         // into the pack; gone from the world, and kept gone (Taken)
         public bool Take(ItemThing t)
         {

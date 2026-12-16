@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.Loop",
     "rootNamespace": "GE.Survival.Loop",
-    "references": ["GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.One", "GE.Survival.Dig2", "GE.Survival.Snow", "Unity.InputSystem"],
+    "references": ["GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.One", "GE.Survival.Dig2", "GE.Survival.Snow", "GE.Survival.Items", "GE.Survival.Terrain", "GE.Survival.Inventory", "Unity.InputSystem", "UnityEngine.UI"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

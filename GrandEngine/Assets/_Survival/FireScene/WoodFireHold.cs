@@ -151,6 +151,8 @@ namespace GE.Survival.FireScene
             var p = Live; if (p == null) { Say("nothing in the hands"); return false; }
             Hold.LetGo(); Off(p); Say(Hold.LastSay); NextUp(); return true;
         }
+        public bool TakeIntoHand(WoodPiece p) => p != null && !p.Held && TwinOf(p) != null && HoldTake(p, p.AnyHot); // LOOP-D: the bar's next piece comes up into the hand
+        public bool PutAway(WoodPiece p) { if (p == null || p != Live) return false; Hold.LetGo(); Hands.Remove(p); Live = null; p.Held = false; airborne.Remove(p); return true; } // LOOP-D
         // G: the top piece thrown at the crosshair (the bench's throw: the speed the arms give its mass)
         public bool ThrowTop()
         {

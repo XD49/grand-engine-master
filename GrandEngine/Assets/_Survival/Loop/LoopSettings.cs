@@ -24,6 +24,18 @@ namespace GE.Survival.Loop
         [Tooltip("Butt / top thickness, cm; height, m")] public float burntButtCm = 9f, burntTopCm = 4f, burntH = 3.5f;
         [Tooltip("The burnt look (bark colour)")] public Color burntColor = new Color(0.07f, 0.065f, 0.06f);
 
+        [Header("The inventory (step D): weightless, one-hand things only")]
+        [Tooltip("Places on the bar (keys 1-0)")] public int barSlots = 10;
+        [Tooltip("Places in the pack (B shows it)")] public int packSlots = 20;
+        [Tooltip("Twigs one place holds")] public int stackTwig = 20;
+        [Tooltip("Sticks one place holds")] public int stackStick = 10;
+        [Tooltip("Kindling one place holds")] public int stackKindling = 20;
+        [Tooltip("Anything else one place holds (a branch, a burnt piece, a flake, a cobble)")] public int stackOther = 5;
+        [Tooltip("One hand: wood no longer than this, m (longer: hauled)")] public float oneHandMaxLenM = 1.0f;
+        [Tooltip("One hand: wood (with its water) no heavier than this, kg (heavier: hauled)")] public float oneHandMaxKg = 1.5f;
+        [Tooltip("F held this long takes every one-hand thing of that kind in reach, s")] public float holdFS = 0.35f;
+        [Tooltip("Hold F's reach, m (flat, from the body)")] public float gatherReachM = 2.5f;
+
         [Header("The run")]
         [Tooltip("The starter fire dead (no flame, no ember within 1.6 m of the camp) ends the run. Off = easier mode: Night1's wake lays it again")] public bool runEndsWhenFireDies = true;
         [Tooltip("Wait this long after a start before the fire can end the run, s")] public float graceS = 3f;

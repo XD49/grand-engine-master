@@ -1,0 +1,83 @@
+using System.Collections.Generic;
+
+namespace GE.Survival.Inventory
+{
+    // LOOP-D (first loop, step D; Lead 12-17): the carried things, weightless. 30 places: the bar (the first barSlots, keys 1-0)
+    // and the pack. Only one-hand things go in (the caller decides what fits: Loop's rules); logs and big pieces stay hauled.
+    // A place holds one kind, up to that kind's stack. Each thing in it is kept as itself (a WoodPiece keeps its wood, water and
+    // char), so what comes out is what went in. Pure data: no Unity objects, tested on its own.
+    public sealed class Slot
+    {
+        public string Id;                                   // the kind ("stick", "twig", "kindling", ...); null = empty
+        public readonly List<object> Things = new List<object>();
+        public int Count => Things.Count;
+        public bool Empty => Id == null || Things.Count == 0;
+    }
+
+    public sealed class Inventory
+    {
+        public readonly int BarSlots, PackSlots;
+        public readonly Slot[] Slots;
+        public int Selected;                                // the bar place in the hand (0..BarSlots-1)
+        public System.Func<string, int> StackOf = _ => 10;  // how many of a kind one place holds
+        public int Version { get; private set; }            // bumps on every change (views redraw on it)
+
+        public Inventory(int barSlots = 10, int packSlots = 20)
+        {
+            BarSlots = barSlots < 1 ? 1 : barSlots; PackSlots = packSlots < 0 ? 0 : packSlots;
+            Slots = new Slot[BarSlots + PackSlots]; for (int i = 0; i < Slots.Length; i++) Slots[i] = new Slot();
+        }
+        public int Size => Slots.Length;
+        public Slot SelectedSlot => Slots[Selected];
+
+        // where one more of this kind would go: a place of the kind with room (bar first), else the first empty place (bar first); -1 full
+        public int RoomFor(string id)
+        {
+            int max = StackOf(id);
+            for (int i = 0; i < Slots.Length; i++) if (Slots[i].Id == id && Slots[i].Count > 0 && Slots[i].Count < max) return i;
+            for (int i = 0; i < Slots.Length; i++) if (Slots[i].Empty) return i;
+            return -1;
+        }
+        public bool HasRoom(string id) => RoomFor(id) >= 0;
+        // in: the place it went to, -1 when full
+        public int Add(string id, object thing)
+        {
+            if (string.IsNullOrEmpty(id)) return -1;
+            int i = RoomFor(id); if (i < 0) return -1;
+            var s = Slots[i]; if (s.Empty) { s.Id = id; s.Things.Clear(); }
+            s.Things.Add(thing); Version++; return i;
+        }
+        // out: the last one in a place (null when empty); an emptied place forgets its kind
+        public object TakeFrom(int i)
+        {
+            if (i < 0 || i >= Slots.Length || Slots[i].Empty) return null;
+            var s = Slots[i]; var t = s.Things[s.Count - 1]; s.Things.RemoveAt(s.Count - 1);
+            if (s.Count == 0) s.Id = null;
+            Version++; return t;
+        }
+        // a thing taken out some other way (burnt up, dropped by death) leaves its place
+        public bool Remove(object thing)
+        {
+            foreach (var s in Slots) if (s.Things.Remove(thing)) { if (s.Count == 0) s.Id = null; Version++; return true; }
+            return false;
+        }
+        public int CountOf(string id) { int n = 0; foreach (var s in Slots) if (s.Id == id) n += s.Count; return n; }
+        public int Total { get { int n = 0; foreach (var s in Slots) n += s.Count; return n; } }
+        // two places swap (the pack view's move); a kind into a place of the same kind tops it up instead
+        public void Swap(int a, int b)
+        {
+            if (a == b || a < 0 || b < 0 || a >= Slots.Length || b >= Slots.Length) return;
+            var A = Slots[a]; var B = Slots[b];
+            if (!A.Empty && A.Id == B.Id)
+            {
+                int max = StackOf(A.Id); while (A.Count > 0 && B.Count < max) { B.Things.Add(A.Things[A.Count - 1]); A.Things.RemoveAt(A.Count - 1); }
+                if (A.Count == 0) A.Id = null; Version++; return;
+            }
+            var id = A.Id; var tmp = new List<object>(A.Things);
+            A.Id = B.Id; A.Things.Clear(); A.Things.AddRange(B.Things);
+            B.Id = id; B.Things.Clear(); B.Things.AddRange(tmp);
+            if (A.Count == 0) A.Id = null; if (B.Count == 0) B.Id = null; Version++;
+        }
+        public List<object> Clear() { var all = new List<object>(); foreach (var s in Slots) { all.AddRange(s.Things); s.Things.Clear(); s.Id = null; } Version++; return all; }
+    }
+}

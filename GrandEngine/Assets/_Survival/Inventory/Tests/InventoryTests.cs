@@ -1,0 +1,50 @@
+using NUnit.Framework;
+
+namespace GE.Survival.Inventory.Tests
+{
+    public sealed class InventoryTests
+    {
+        static Inventory Make() { var v = new Inventory(10, 20); v.StackOf = id => id == "stick" ? 3 : 10; return v; }
+
+        [Test] public void ThirtyPlacesTenOnTheBar() { var v = Make(); Assert.AreEqual(30, v.Size); Assert.AreEqual(10, v.BarSlots); }
+
+        [Test] public void StacksFillTheBarFirstThenANewPlace()
+        {
+            var v = Make();
+            for (int i = 0; i < 4; i++) v.Add("stick", i);
+            Assert.AreEqual(3, v.Slots[0].Count); Assert.AreEqual(1, v.Slots[1].Count); Assert.AreEqual("stick", v.Slots[1].Id);
+            Assert.AreEqual(4, v.CountOf("stick"));
+        }
+
+        [Test] public void TakeGivesBackTheSameThingAndAnEmptyPlaceForgetsItsKind()
+        {
+            var v = Make(); var a = new object(); var b = new object();
+            v.Add("stick", a); v.Add("stick", b);
+            Assert.AreSame(b, v.TakeFrom(0)); Assert.AreSame(a, v.TakeFrom(0));
+            Assert.IsNull(v.Slots[0].Id); Assert.IsNull(v.TakeFrom(0));
+        }
+
+        [Test] public void FullRefuses()
+        {
+            var v = new Inventory(1, 1); v.StackOf = _ => 1;
+            Assert.AreEqual(0, v.Add("stick", 1)); Assert.AreEqual(1, v.Add("twig", 2)); Assert.AreEqual(-1, v.Add("stick", 3));
+            Assert.IsFalse(v.HasRoom("stick"));
+        }
+
+        [Test] public void SwapMovesAndSameKindTopsUp()
+        {
+            var v = Make(); v.Add("stick", 1); v.Add("stick", 2); v.Add("stick", 3); v.Add("twig", 4);
+            v.Swap(1, 15); Assert.AreEqual("twig", v.Slots[15].Id); Assert.IsTrue(v.Slots[1].Empty);
+            v.Add("stick", 5); // into place 1 (the first empty: place 0 is full)
+            v.TakeFrom(0); v.Swap(1, 0); // the one stick of place 1 tops up place 0
+            Assert.AreEqual(3, v.Slots[0].Count); Assert.IsTrue(v.Slots[1].Empty);
+        }
+
+        [Test] public void RemoveAndClear()
+        {
+            var v = Make(); var a = new object(); v.Add("twig", a); v.Add("stick", 9);
+            Assert.IsTrue(v.Remove(a)); Assert.IsTrue(v.Slots[0].Empty);
+            Assert.AreEqual(1, v.Clear().Count); Assert.AreEqual(0, v.Total);
+        }
+    }
+}

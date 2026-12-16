@@ -1,6 +1,8 @@
 01_start_dying_fire.png: the start: a dying fire (4.2 kW), no axe, no match; the burnt patch upwind 12-25 m
 02_breaking_burnt_tree.png: breaking a burnt tree by hand: strike 6 / 12, stamina 76
 03_burnt_tree_broken.png: down and broken: 9 pieces (longest 0.88 m)
-04_fire_fed.png: the fire fed with the burnt pieces: 23.4 kW
+04_fire_fed.png: the fire fed with the burnt pieces: 23.5 kW
+07_bar_stick_in_hand.png: the bar: 8 things; key 1 put one stick in the hand
+08_pack_grid.png: B: the pack (20) over the bar (10); the sticks moved into the pack
 05_fire_dead_run_over.png: the fire is cold ash: RUN OVER (the grey screen is drawn by OnGUI over the game; not in a camera still)
 06_woke_by_fire.png: woke by the fire after dying of cold (2.0 m from it)
