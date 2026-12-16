@@ -10,6 +10,7 @@ namespace GE.Survival.Terrain
     // Then a glacier rule by hand: valley floors widen and deepen with drainage area (U shape), so side valleys hang above the main one;
     // basins along the deepened floors become lakes. Outputs height, flow, area, lakes, the river graph with its junctions, a start spot.
     // Plain C# only (no engine types, no Pow/Exp/Sin): + - * / and sqrt give the same numbers on every machine (co-op, fixed coordinates).
+    [Serializable]
     public sealed class ValleyNetSettings
     {
         // every number a guess (VALLEY-NET-1 stage A)
@@ -65,6 +66,22 @@ namespace GE.Survival.Terrain
         public float startRiverM = 40f;       // at least this from a river, m
         public int startPondCells = 12;       // the pond: at least this many cells (about 1100 m2)
         public int maxTries = 8;
+        // MOUNTAIN-1 (12-16): giant mountains, a list (0-3); x, z as a share of the world side, height and radius in m. Every number a guess
+        [Serializable] public sealed class Giant { public float x = 0.5f, z = 0.5f, heightM = 600f, radiusM = 900f; }
+        public List<Giant> giants = new List<Giant> { new Giant() };
+        public float giantKeep = 3f;          // the giant keeps rising against the rivers: this x its height over the whole erosion time
+        public float giantHard = 0.7f;        // MOUNTAIN-1b: the upper giant is hard rock: rivers cut this much slower there (0-1)
+        public float giantOutletGapM = 1200f; // no giant within this of the river outlet (the rivers leave through a gap), m
+        public float giantWarp = 0.3f;        // MOUNTAIN-1c: the bell is drawn on ground warped by this x its radius (spurs, bays, an off-round top)
+        public float giantWarpM = 700f;       // the warp's feature size, m
+        public float shelfWobble = 1.5f;      // shelf lines wander up and down by this x shelfEveryM (rock bands, not drawn rings)
+        public float giantMaxSlope = 1.0355303f; // the hillside cap on a giant (tan; 1.036 = 46 deg), instead of maxSlope
+        public float shelfEveryM = 50f;       // a shelf every this much height on a giant, m (0 = none)
+        public float shelfWidthM = 70f;       // about this wide, m
+        public float startGiantMinM = 1000f;  // the start spot this far from the first giant at least, m
+        public float startGiantMaxM = 3000f;  // and at most, m
+        public float startAtX = -1f, startAtZ = -1f; // a placed start (share of the side; -1 = free): the land is not reseeded, the search circle grows
+        public float startAtR = 400f;         // the search circle around it, m
     }
 
     public sealed class ValleyNet
@@ -83,7 +100,8 @@ namespace GE.Survival.Terrain
         public float StartX, StartZ; public bool HasStart;
         public double BuildMs, ErodeMs;
 
-        float[] hf; int[] order; float[] upl; float[] kf, jit;
+        float[] hf; int[] order; float[] upl; float[] kf, jit; float[] capOf, gH, gTop, gPeak; float gb; int startGrow = 1, bSeed;
+        public static Action<string, float[]> Probe; // parity gate only: each stage's numbers (null in the game)
         static readonly int[] DX = { 1, -1, 0, 0, 1, 1, -1, -1 }, DZ = { 0, 0, 1, -1, 1, -1, 1, -1 };
         static readonly float[] DL = { 1f, 1f, 1f, 1f, 1.41421356f, 1.41421356f, 1.41421356f, 1.41421356f };
 
@@ -91,7 +109,12 @@ namespace GE.Survival.Terrain
         {
             S = s ?? new ValleyNetSettings(); N = S.cells; Cell = S.worldM / N; Seed = seed;
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            for (Tries = 1; Tries <= S.maxTries; Tries++)
+            if (S.startAtX >= 0f)
+            {
+                UsedSeed = seed; Build(seed);
+                for (Tries = 1; Tries <= S.maxTries; Tries++) { startGrow = Tries; if (!S.glacier || FindStart()) break; }
+            }
+            else for (Tries = 1; Tries <= S.maxTries; Tries++)
             {
                 UsedSeed = Tries == 1 ? seed : seed * 7919 + Tries * 104729;
                 Build(UsedSeed);
@@ -107,6 +130,7 @@ namespace GE.Survival.Terrain
 
         void Build(int seed)
         {
+            bSeed = seed;
             int n2 = N * N; H = new float[n2]; hf = new float[n2]; Water = new float[n2]; Area = new float[n2]; Recv = new int[n2]; order = new int[n2]; upl = new float[n2];
             Junctions.Clear(); Rivers.Clear(); HasStart = false;
             // the outlet: a cell on the edge, the side and place from the seed (not near a corner)
@@ -128,6 +152,8 @@ namespace GE.Survival.Terrain
                 kf[i] = Clamp(1f + S.rockVar * 2.5f * Noise.Fbm(seed + 41, x, z, 1f / S.rockSizeM, 3), 0.3f, 2f); // rock: soft cuts fast, hard holds (bends, bars)
                 H[i] = S.startTilt * dOut + S.startNoiseM * (Noise.Fbm(seed + 13, x, z, 1f / 120f, 4) + 1f);
             }
+            var pr = Probe; if (pr != null) { pr("upl", upl); pr("kf", kf); pr("H0", H); pr("jit", jit); }
+            GiantUplift();
             H[Outlet] = 0f;
             var ew = System.Diagnostics.Stopwatch.StartNew();
             float K = S.uplift / (S.slopeAt1km2 * 1000f);
@@ -143,12 +169,30 @@ namespace GE.Survival.Terrain
                     H[i] = (hf[i] + upl[i] * S.stepTime + F * H[r]) / (1f + F);
                 }
                 SlopeLimit();
+                if (gTop != null) for (int i = 0; i < n2; i++) if (H[i] > gTop[i]) H[i] = gTop[i];
+                if (pr != null && st == 0) { pr("area0", Area); pr("hf0", hf); pr("step0", H); }
             }
+            if (pr != null) pr("eroded", H);
             ErodeMs = ew.Elapsed.TotalMilliseconds;
             Route();
             Graph(); Smooth(Rivers);
             if (S.glacier) Glacier(seed);
+            if (pr != null) pr("glacier", H);
             Soften(S.softenPasses);
+            // MOUNTAIN-1b: the giant's top keeps its bell (the set height is the real top); gullies stay on the lower slopes
+            if (gPeak != null) for (int i = 0; i < n2; i++) if (H[i] < gPeak[i]) H[i] = gPeak[i];
+            Shelves();
+            // MOUNTAIN-1b: shelves cut after erosion leave closed hollows where they cross gullies: fill them to their spill height (no lakes on giants)
+            if (gH != null)
+            {
+                Route(); float W = S.worldM;
+                for (int i = 0; i < n2; i++)
+                {
+                    if (hf[i] <= H[i]) continue;
+                    // inside a giant's reach (radius x 1.3, the warp moves the bell): no lake
+                    foreach (var g in S.giants) { float dx = X(i) - g.x * W, dz = Z(i) - g.z * W, r = g.radiusM * 1.3f; if (dx * dx + dz * dz < r * r) { H[i] = hf[i]; break; } }
+                }
+            }
             Route();
             Junctions.Clear(); Rivers.Clear();
             for (int i = 0; i < n2; i++) { float d = hf[i] - H[i]; Water[i] = d >= S.lakeMinDepth ? d : 0f; }
@@ -192,17 +236,74 @@ namespace GE.Survival.Terrain
             for (int q = n2 - 1; q > 0; q--) { int i = order[q]; Area[Recv[i]] += Area[i]; }
         }
 
+        // MOUNTAIN-1: each giant is a bell (smoothstep of 1 - d / radius): it starts that high and keeps rising against the rivers,
+        // and inside it the hillside cap is giantMaxSlope (rock faces) instead of maxSlope. Mirrors the HTML tuner line by line (parity gate)
+        float GiantShape(float x, float z)
+        {
+            float W = S.worldM, best = 0f, fq = 1f / S.giantWarpM, wx = Noise.Fbm(bSeed + 91, x, z, fq, 3), wz = Noise.Fbm(bSeed + 92, x, z, fq, 3);
+            foreach (var g in S.giants)
+            {
+                // MOUNTAIN-1c: the bell is drawn on warped ground (spurs, bays, an off-round top; the top still reaches the set height)
+                float A = S.giantWarp * g.radiusM;
+                float dx = (x + A * wx) - g.x * W, dz = (z + A * wz) - g.z * W, d = (float)Math.Sqrt(dx * dx + dz * dz);
+                float c = 1f - d / g.radiusM; if (c <= 0f) continue; float b = c * c * (3f - 2f * c);
+                float v = b * g.heightM; if (v > best) { best = v; gb = b; }
+            }
+            return best;
+        }
+        void GiantUplift()
+        {
+            int n2 = N * N; capOf = null; gH = null; gTop = null; gPeak = null;
+            if (S.giants == null || S.giants.Count == 0) return;
+            var g = new float[n2]; var cap = new float[n2]; var top = new float[n2]; var peak = new float[n2]; float sm = S.maxSlope * Cell, gm = S.giantMaxSlope * Cell;
+            float per = S.giantKeep / (S.steps * S.stepTime), oxm = X(Outlet), ozm = Z(Outlet);
+            for (int i = 0; i < n2; i++)
+            {
+                gb = 0f; float v = GiantShape(X(i), Z(i)), b = gb; top[i] = float.MaxValue;
+                // the rivers leave through a gap: no giant within giantOutletGapM of the outlet (fading in from a quarter of it)
+                float ox = X(i) - oxm, oz = Z(i) - ozm, og = Smooth(S.giantOutletGapM * 0.25f, S.giantOutletGapM, (float)Math.Sqrt(ox * ox + oz * oz));
+                v = v * og; b = b * og; g[i] = v; cap[i] = sm;
+                if (v > 0f)
+                {
+                    H[i] = H[i] + v; upl[i] = upl[i] + v * per; float t = Smooth(0f, 30f, v); cap[i] = sm + t * (gm - sm);
+                    // hard rock on the upper giant (rivers cut slower), and the bell is the top: the set height is the real height (above the outlet, 0 m)
+                    float hd = Smooth(0.2f, 0.5f, b); kf[i] = kf[i] * (1f - S.giantHard * hd);
+                    float s = Smooth(0.3f, 0.6f, b); if (s > 0f) top[i] = v + (1f - s) * 100000f;
+                    peak[i] = v * Smooth(0.6f, 0.9f, b);
+                }
+            }
+            capOf = cap; gH = g; gTop = top; gPeak = peak;
+        }
+        // MOUNTAIN-1: shelves on the giants: every shelfEveryM of height a flat about shelfWidthM wide, the rise between at the local slope
+        void Shelves()
+        {
+            if (gH == null || S.shelfEveryM <= 0f) return;
+            float B = S.shelfEveryM, c2 = 2f * Cell; var o = (float[])H.Clone();
+            for (int z = 1; z < N - 1; z++) for (int x = 1; x < N - 1; x++)
+            {
+                int i = z * N + x; if (gH[i] < B * 0.5f) continue;
+                float gx = (H[i + 1] - H[i - 1]) / c2, gz = (H[i + N] - H[i - N]) / c2, s = (float)Math.Sqrt(gx * gx + gz * gz);
+                float r = 1f - S.shelfWidthM * s / B; r = Clamp(r, 0.15f, 0.9f);
+                // MOUNTAIN-1c: the shelf lines wander up and down (shelfWobble x the spacing), so they read as rock bands, not drawn rings
+                float wob = S.shelfWobble * B * Noise.Fbm(bSeed + 93, X(i), Z(i), 1f / 350f, 3);
+                float bas = H[i] - gH[i], t = (gH[i] + wob) / B; int k = (int)Math.Floor(t); float fr = t - k;
+                float ramp = Smooth(1f - r, 1f, fr), nh = bas + (k + ramp) * B;
+                float fade = Smooth(B * 0.5f, B, gH[i]); o[i] = H[i] + fade * (nh - H[i]);
+            }
+            H = o;
+        }
+
         // hillsides no steeper than maxSlope: lowest first, each cell at most its neighbours plus the limit
         void SlopeLimit()
         {
-            int n2 = N * N; float sm = S.maxSlope * Cell;
+            int n2 = N * N; float sm = S.maxSlope * Cell; var cap = capOf;
             for (int k = 0; k < n2; k++)
             {
-                int i = order[k], x = i % N, z = i / N; float h = H[i];
+                int i = order[k], x = i % N, z = i / N; float h = H[i]; float smi = cap != null ? cap[i] : sm;
                 for (int d = 0; d < 8; d++)
                 {
                     int nx = x + DX[d], nz = z + DZ[d]; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
-                    float lim = H[nz * N + nx] + sm * DL[d]; if (h > lim) h = lim;
+                    float lim = H[nz * N + nx] + smi * DL[d]; if (h > lim) h = lim;
                 }
                 H[i] = h;
             }
@@ -375,6 +476,8 @@ namespace GE.Survival.Terrain
             {
                 int i = z * N + x; float xm = X(i), zm = Z(i);
                 if (Math.Min(Math.Min(xm, S.worldM - xm), Math.Min(zm, S.worldM - zm)) < S.startEdgeM) continue;
+                if (S.startAtX >= 0f) { float ax = xm - S.startAtX * S.worldM, az = zm - S.startAtZ * S.worldM; if ((float)Math.Sqrt(ax * ax + az * az) > S.startAtR * startGrow) continue; }
+                else if (S.giants != null && S.giants.Count > 0) { var g0 = S.giants[0]; float gx = xm - g0.x * S.worldM, gz = zm - g0.z * S.worldM, gd = (float)Math.Sqrt(gx * gx + gz * gz); if (gd < S.startGiantMinM || gd > S.startGiantMaxM) continue; }
                 if (Water[i] > 0f || dLake[i] > S.startPondM || dLake[i] < 25f || dJunc[i] > S.startJunctionM || dRiver[i] < S.startRiverM) continue;
                 float lo = H[i], hi = H[i]; bool ok = true;
                 for (int dz = -fr; dz <= fr && ok; dz += 2) for (int dx = -fr; dx <= fr; dx += 2)

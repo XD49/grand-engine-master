@@ -52,10 +52,23 @@ namespace GE.Survival.Terrain
         public ValleyNet Net => net;
         float netBuildMs; bool pondOnCreek; float spawnFromMain; int[] lineOrder;
 
+        [System.Serializable] sealed class NetPaste { public ValleyNetSettings net = new ValleyNetSettings(); }
+        // MOUNTAIN-1: the tuner page's block ({"seed", "walkCapDeg", "net": {...}}) or just its net part; missing numbers keep their defaults
+        public static ValleyNetSettings NetSettingsOf(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return new ValleyNetSettings();
+            try
+            {
+                if (json.Contains("\"net\"")) { var p = new NetPaste(); JsonUtility.FromJsonOverwrite(json, p); return p.net ?? new ValleyNetSettings(); }
+                var s = new ValleyNetSettings(); JsonUtility.FromJsonOverwrite(json, s); return s;
+            }
+            catch (System.Exception e) { Debug.LogWarning($"VNET: the pasted numbers could not be read ({e.Message}); built-in numbers used"); return new ValleyNetSettings(); }
+        }
+
         void NetFrame()
         {
             float tn = Time.realtimeSinceStartup;
-            net = new ValleyNet(Seed); var ns = net.S;
+            net = new ValleyNet(Seed, NetSettingsOf(S.netJson)); var ns = net.S;
             netBuildMs = (Time.realtimeSinceStartup - tn) * 1000f;
             NetFillLakes();
             Cell = Mathf.Max(2f, S.mapCell); N = Mathf.Max(16, Mathf.RoundToInt(S.mapSize / Cell));

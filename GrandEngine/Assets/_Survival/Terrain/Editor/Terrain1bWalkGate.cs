@@ -344,7 +344,8 @@ namespace GE.Survival.Terrain.EditorTools
             dugAt = null; mouseLeft = false;
             if (!D || !D.Ready) { Check($"the dig tools are on the window ({where})", false); yield break; }
             float pitch0 = T.Camera.Pitch;
-            for (float p = 20f; p <= 70f && !(D.HasAim && D.AimInReach); p += 5f) { T.Camera.Pitch = p; yield return Frames(3); }
+            // aim well inside the reach (about 3 m), not at its edge: each scoop deepens the spot and moves the aim ~0.5 m further (walk-1 fault 12-16)
+            for (float p = 20f; p <= 80f && !AimNear(); p += 5f) { T.Camera.Pitch = p; yield return Frames(3); }
             if (!(D.HasAim && D.AimInReach)) { Check($"the crosshair finds ground in reach ({where})", false); T.Camera.Pitch = pitch0; yield break; }
             var aim = World(D.AimPoint); dugBefore = TopAt(aim);
             float snow0 = D.SnowMoved, soil0 = D.Soil; int sw0 = D.Swings;
@@ -359,7 +360,7 @@ namespace GE.Survival.Terrain.EditorTools
             float snowMoved = D.SnowMoved - snow0; int shovelSwings = D.Swings - sw0; float afterShovel = TopAt(aim);
             // pick: held 4 s (it keeps swinging while held)
             yield return Tap(Key.Digit2);
-            for (float p = 20f; p <= 70f && !(D.HasAim && D.AimInReach); p += 5f) { T.Camera.Pitch = p; yield return Frames(3); }
+            for (float p = 20f; p <= 80f && !AimNear(); p += 5f) { T.Camera.Pitch = p; yield return Frames(3); }
             string pickState = $"tool {D.Tool}, aim {D.HasAim}, in reach {D.AimInReach}";
             mouseLeft = true; yield return Seconds(4f); pickState += $", said '{D.Status}'"; mouseLeft = false; yield return Seconds(1f);
             float soil = D.Soil - soil0; int pickSwings = D.Swings - sw0 - shovelSwings;
@@ -368,6 +369,7 @@ namespace GE.Survival.Terrain.EditorTools
                 shovelSwings > 0 && snowMoved > 0f && afterShovel < dugBefore - 0.05f && pickSwings > 0 && soil > 0f && dugTop < afterShovel - 0.01f);
             yield return Tap(Key.Digit1);
         }
+        static bool AimNear() => D.HasAim && D.AimInReach && Vector3.Distance(T.Player.transform.position + Vector3.up * 1.2f, D.AimPoint) <= 3.1f;
         static float SnowHere(Vector3 world) { var l = Local(world); T.Ground.Nearest(l.x, l.z, out int i, out int j); return T.Ground.SnowAt(i, j); }
         static float DeepestPrint(Vector3 world, float r = 1.2f)
         {
