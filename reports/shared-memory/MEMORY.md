@@ -185,3 +185,4 @@
 - [Two tracks: playground + world gen](two-tracks-playground-and-worldgen.md) — 12-16: climbing/locomotion playground in parallel with world gen; unlock steps = heat + climb; leans to a bigger map
 - [Map edge: 8 km + blizzard ring](island-world-idea.md) — 12-16 DECIDED: 8 km world, edge = deep snow + constant blizzard ring; island dropped; circle vs square pending (Lead: rough circle)
 - [Mountain legends (PARKED)](mountain-legends-direction.md) — 12-16: folklore experience first, machine-style spirits, goddess + offering, a boss per giant like Valheim?; parked until the mob/backstory/ecosystem talk
+- [Giant scale verdict](giant-scale-verdict-12-16.md) — 12-16: scale overwhelming, liked; heavy walk + tools remove resistance; size the mountain by content we can fill; count/height open until the vehicle test

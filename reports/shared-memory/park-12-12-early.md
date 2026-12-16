@@ -656,3 +656,29 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 **Update 87 (16 Dec night).** Director walked three giants on the laptop. FINDING: the "frame drop" he felt is a jitter of body + camera at FAST WALK through snow (he suspects snow resolution / update interval); asks how vehicles avoid it. Sent to Coder 4 as a measured diagnosis after the land-moved push (no fix ordered). Lead told him the likely causes and the usual cure (mover rides smooth ground + computed sink, dent is visual, camera height filtered). Coder 2 batch on HOLD until the Lead says he is out of Play.
 
 **Update 88 (16 Dec night).** Director walk findings sent to Coder 4 (after the push): (1) hard-edged giant shadow on the ground in snowfall/fog: not wanted; rule proposed: shadow strength/softness follow the weather; (2) at +64.8 m the game shows air -31 / feels -44 (old coolPerM 0.25): Lead ORDERED the agreed scale as defaults with the next push (coolPerM 0.06, wind growth capped), live settings. Also seen in his shot: the giant reads through fog as a flat banded silhouette (placeholder).
+
+**Update 89 (16 Dec night).** Director's verdict on the giants: scale good, overwhelming, keep; fast movement on the map is the first need; likes skiing/gliding down. Lead proposed: sliding/ski test on the playground long slope after his hands play (NOT ordered, waits for his yes). Memory pushed 62aece36.
+
+**Update 90 (16 Dec night).** Director finished the giants walk. No skiing; wants faster UP by built lines (hanging monorail idea). Valleys too big high up: slider waits in the land-moved push. Coder 2 released to run table + suite and push the hands part.
+
+**Update 91 (16 Dec night).** Coder 4: land-moved NOT green (walk 1 single 50 ms frame third time = hunting the cause; walk 2 home hole floor rises 4.1 cm repeatedly; water-distance fix passes, suite 142/142); game push ~3 h at best. Lead ruled: publish the PAGE now apart from the game (sliders, then eight tiers), with a "page ahead of the game" line.
+
+**Update 92 (16 Dec night).** Land page live 1797433037-10d8: smooth floors, three width sliders ("Narrower high up" to 20), eight tiers + Equal areas, "page ahead of the game" line. Seed 1 + giants, flat land +100..+500 m: 1.77 km2 at 0, 1.30 at 10, 1.17 at 20. Lead ruled the walk gate: frame check at 15 m/s (planned vehicle speed), one 26 m/s leg logs only. Walks 3+4 rerun alone (page tests had slowed them). Game push still behind gates. Director shown a satellite fractal reference: width by river size, giants cut by own valleys -> giant v2 brief.
+
+**Update 93 (16 Dec night).** Director ORDERED a 15 m/s test vehicle for his next world-gen walk. Sent to Coder 4: grey box, ground-following mover on smooth ground + filtered camera, live settings, done with the jitter diagnosis (queue: push, weather shadows, jitter + vehicle, 8 km edge, Matterhorn costing). Lead gates it on screen first.
+
+**Update 94 (16 Dec night).** Director agreed the 2-day vehicle + jitter job (F7, no tracks at first). He stopped testing; Coder 2 released again (table 32 min + suite 10 min, then push hands part, leave the Playground ready in GE-coder2-t2).
+
+**Update 95 (16 Dec late).** PC load found: 200 leaked headless Edge test browsers from Coder 4's page tests (killed by the Lead; ComfyUI stopped on the director's word; three bash shells that had started ComfyUI died with it). Tonight's walk frame results were under that leak: rerun clean. Director: "Narrower high up" 15 (default page + game). Giant placement from the land ordered as a page experiment (see three-giants memory).
+
+**Update 96 (16 Dec late).** Director agreed the giant size/shape rule (30 deg average, 1100 m = 4 km base, big giant = map corner, wide base + steep top); added to Coder 4's page experiment.
+
+**Update 97 (16 Dec late).** "Narrower high up" 15 from the valley floor kills the start spot with his giants on seeds 1-4. Lead ruled: 15 with new live setting narrowFromM = 100 (pinch starts 100 m above the floor; starts found on all 8 cases; flat high land 1.42 km2). Coder 4 fixed its browser leak (script kills + deletes profiles; checks before walks).
+
+**Update 98 (16 Dec late).** Coder 4 placement prototype: suggestions 2/3/3/3 on seeds 1-4, radii 300-700 m; plain "grow" multiply = cliffs (rejected). Lead ordered: Suggest button (3 h page), proper grow mode (1 day page, lift before carving; game later). 15-pinch: Lead withdrew narrowFromM 100 (looks like 0), asked for "wide near lakes" test; blocks the push. Lead's error: director's dots were on a different map than default seed 1; asked him for Copy settings.
+
+**Update 99 (16 Dec late).** PLAY-1 hands part PUSHED e46cc321 (survival/playground): free under 15, full 0.5/m from 25, hands 42-50, walk x1.15; 30 deg = 50 per 100 m up at 23 m/min; table pass, Move tests 48/48, suite has the known ForestStand timing fail; walk gate NOT run; cons: sprint up 20-30 slower than walking, deep 80 at 50 stops. Playground open in GE-coder2-t2 editor for the director; NOT gated on screen by the Lead (told him). Coder 2 stopped: stumbling + gear wait for the Lead's word after his play. Room finding: gaps between rivers hold only 230-400 m at 30 deg; 600/750 giants must be placed before carving.
+
+**Update 100 (16 Dec late).** Director: maybe one giant, maybe lower; cannot judge before the vehicle. Coder 4 queue: lake-pinch test, walks, push, shadows, jitter + vehicle; Suggest button as filler; HOLD grow mode, 8 km edge, Matterhorn costing until his vehicle verdict.
+
+**Update 101 (16 Dec late).** Director agreed the stance on heavy walk vs giant mountain (see giant-scale-verdict). Owed by the Lead: a content plan per height band before 1100 m is locked. Playground waits for his play on the laptop.
