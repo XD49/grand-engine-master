@@ -94,6 +94,7 @@ namespace GE.Survival.Move
             LoadNoRun = MoveRules.Blocked(LoadNoRun, kg, wl.noRunKg, wl.runBackKg, false);
             bool wantsSprint = sprintAsked && Spec.canSprint && g.CanRun && WadeShare > 0.99f && !Exhausted && !Scramble && !WindNoRun && !LoadNoRun;
             float top = (wantsSprint ? Spec.sprintSpeed : Spec.walkSpeed) * share * slopeSpeed * (Exhausted ? Settings.stamina.exhaustedSpeed : 1f) * w.TestSpeedX;
+            if (w.TestTopSpeed > 0f) top = Mathf.Min(top, w.TestTopSpeed);
             var target = wantDir * top;
             if (Refused) // no way up: keep only the part of the move across the slope
             {

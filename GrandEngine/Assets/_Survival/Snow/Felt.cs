@@ -4,7 +4,7 @@ namespace GE.Survival.Snow
 {
     // The one cold number. Felt = wind chill of (air, wind) + nearby heat, where
     //   air  = the weather's floor temperature - coolPerM x height above the floor,
-    //   wind = the weather's wind x (1 + windPer10m per 10 m up) x (1 - shelterCut x shelter).
+    //   wind = the weather's wind x min(1 + windPer10m per 10 m up, windMaxGain) x (1 - shelterCut x shelter).
     // Wind chill is the North American index (Environment Canada / US NWS, 2001): real numbers, so the readings make sense to anyone
     // who has lived through a winter. Pure; the tests read it.
     public static class Felt
@@ -20,7 +20,9 @@ namespace GE.Survival.Snow
         // floorY: the height the cold is measured up from (NaN: the settings' floorY; CAP-A: a host's start ground)
         public static float Air(FeltSettings s, float floorAirC, float y, float floorY = float.NaN) => floorAirC - s.coolPerM * Mathf.Max(0f, y - Floor(s, floorY));
         public static float Wind(FeltSettings s, float openWindMs, float y, float shelter, float floorY = float.NaN) =>
-            Mathf.Max(0f, openWindMs * (1f + s.windPer10m * Mathf.Max(0f, y - Floor(s, floorY)) / 10f) * (1f - s.shelterCut * Mathf.Clamp01(shelter)));
+            Mathf.Max(0f, openWindMs * Gain(s, y, floorY) * (1f - s.shelterCut * Mathf.Clamp01(shelter)));
+        // COLD-H: wind growth with height, capped at windMaxGain
+        public static float Gain(FeltSettings s, float y, float floorY = float.NaN) { float g = 1f + s.windPer10m * Mathf.Max(0f, y - Floor(s, floorY)) / 10f; return s.windMaxGain > 0f ? Mathf.Min(g, s.windMaxGain) : g; }
         static float Floor(FeltSettings s, float floorY) => float.IsNaN(floorY) ? s.floorY : floorY;
         // heat from one fire at distance d (m): heatAt1m at 1 m, a little more closer in, falling to 0 at heatReach
         public static float FireHeat(FireSettings f, float d)

@@ -172,6 +172,7 @@ namespace GE.Survival.Terrain
         [Tooltip("The bank eases down to the water over this, m")] public float bankM = 14f;
         [Tooltip("VALLEY-NATURAL-1: by water the born snow thins to none at the waterline over this much rise of the bank, m (a lip, not a wall)")] public float shoreLipH = 0.3f;
         [Tooltip("The spawn stands this far out from the shore, m")] public float spawnFromShore = 12f;
+        [Tooltip("START-W (Lead 12-16): the spawn stands at least this high over the start pond's water (it steps further out along its bearing, up to 40 m), m; a home at the water's level loses its snow to the shore lip")] public float spawnAboveWaterM = 1.5f;
         [Tooltip("ICE-WET-1: the pond frozen over (director 12-15: ponds frozen, thin at the edge)")] public bool pondIce = true;
 
         [Header("Oxbows and the beaver pond (open water)")]

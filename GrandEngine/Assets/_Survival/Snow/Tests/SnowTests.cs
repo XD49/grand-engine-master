@@ -24,12 +24,24 @@ namespace GE.Survival.Snow.Tests
         }
 
         [Test]
+        public void WindGrowthWithHeightIsCapped()
+        {
+            // COLD-H (Lead 12-16): 0.033 per 10 m doubles the wind at about 300 m; above that it stays x2 (windMaxGain)
+            var s = new FeltSettings { floorY = 0f, coolPerM = 0.06f, windPer10m = 0.033f, windMaxGain = 2f, shelterCut = 0f };
+            Assert.AreEqual(4f * (1f + 0.033f * 15f), Felt.Wind(s, 4f, 150f, 0f), 1e-3f, "below the cap the wind grows with height");
+            Assert.AreEqual(8f, Felt.Wind(s, 4f, 600f, 0f), 1e-3f, "x2 at 600 m, not x2.98");
+            Assert.AreEqual(Felt.Wind(s, 4f, 400f, 0f), Felt.Wind(s, 4f, 1100f, 0f), 1e-3f, "flat above the cap");
+            s.windMaxGain = 0f; Assert.Greater(Felt.Wind(s, 4f, 600f, 0f), 11f, "0 = no cap");
+            Assert.AreEqual(-15f - 36f, Felt.Air(s, -15f, 600f), 1e-3f, "6 C per 100 m");
+        }
+
+        [Test]
         public void ShelterHeightAndFireMoveTheNumber()
         {
             var s = new FeltSettings(); var f = new FireSettings();
             var open = Felt.At(s, -15f, 10f, 0f, 0f, 0f);
             var sheltered = Felt.At(s, -15f, 10f, 0f, 1f, 0f);
-            var high = Felt.At(s, -15f, 10f, 18f, 0f, 0f);
+            var high = Felt.At(s, -15f, 10f, 100f, 0f, 0f); // COLD-H 12-16: 6 C per 100 m (was 18 m at the old 0.25 C/m)
             var warm = Felt.At(s, -15f, 10f, 0f, 0f, Felt.FireHeat(f, 1.5f));
             Assert.Greater(sheltered.FeltC, open.FeltC + 5f, "shelter takes the wind off");
             Assert.Less(high.FeltC, open.FeltC - 3f, "the rim is colder than the floor");

@@ -68,6 +68,7 @@ MonoBehaviour:
   felt:
     coolPerM: 0.25
     windPer10m: 0.25
+    windMaxGain: 0
     floorY: 0
     rays: 5
     raySpreadDeg: 40

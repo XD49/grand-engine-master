@@ -97,8 +97,9 @@ MonoBehaviour:
     heatReach: 7
     blockedShare: 0.25
   felt:
-    coolPerM: 0.25
-    windPer10m: 0.25
+    coolPerM: 0.06
+    windPer10m: 0.033
+    windMaxGain: 2
     floorY: 0
     rays: 5
     raySpreadDeg: 40

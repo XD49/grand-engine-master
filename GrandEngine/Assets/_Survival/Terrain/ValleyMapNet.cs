@@ -375,10 +375,14 @@ namespace GE.Survival.Terrain
                 float ang0 = prot + 1.9f + (a % 2 == 0 ? 1f : -1f) * ((a + 1) / 2) * (Mathf.PI / 8f);
                 var sdir = new Vector2(Mathf.Cos(ang0), Mathf.Sin(ang0)); float shore = 1f;
                 while (shore < 3f * Mathf.Max(prx, pry)) { Shape(pond, pc + sdir * shore, out float sq); if (sq >= 1f) break; shore += 0.5f; }
-                var cand = pc + sdir * (shore + S.spawnFromShore); float dm = MainDist(cand), da = DistRiver(cand.x, cand.y);
-                float score = Mathf.Min(dm, 40f) + Mathf.Min(da, 12f);
+                var cand = pc + sdir * (shore + S.spawnFromShore);
+                // START-W: step out along the bearing until the ground stands spawnAboveWaterM over the pond (at most 40 m more)
+                float rise = HeightM(cand.x, cand.y) - pond.Level;
+                for (float outM = 2f; outM <= 40f && rise < S.spawnAboveWaterM; outM += 2f) { cand = pc + sdir * (shore + S.spawnFromShore + outM); rise = HeightM(cand.x, cand.y) - pond.Level; }
+                float dm = MainDist(cand), da = DistRiver(cand.x, cand.y);
+                float score = Mathf.Min(dm, 40f) + Mathf.Min(da, 12f) + 40f * Mathf.Clamp01(rise / Mathf.Max(0.01f, S.spawnAboveWaterM));
                 if (score > spotD) { spotD = score; spot = cand; }
-                if (dm >= 40f && da >= 12f) break;
+                if (dm >= 40f && da >= 12f && rise >= S.spawnAboveWaterM) break;
             }
             SpawnM = spot; spawnFromMain = MainDist(spot); PondCentre = pc - SpawnM; Beaver = hasBeaver ? bp - SpawnM : new Vector2(float.NaN, float.NaN);
             for (int q = 0; q < Oxbows.Count; q++) Oxbows[q] -= SpawnM;

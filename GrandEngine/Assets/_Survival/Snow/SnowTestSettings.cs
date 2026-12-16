@@ -99,8 +99,9 @@ namespace GE.Survival.Snow
     [Serializable]
     public sealed class FeltSettings
     {
-        [Tooltip("Air cools this much per m above the valley floor, deg C (a game number, not the real lapse rate)")] public float coolPerM = 0.25f;
-        [Tooltip("Wind grows this share per 10 m above the floor")] public float windPer10m = 0.25f;
+        [Tooltip("Air cools this much per m above the valley floor, deg C (a game number; COLD-H 12-16: 0.06 = 6 C per 100 m, the scale the director agreed)")] public float coolPerM = 0.06f;
+        [Tooltip("Wind grows this share per 10 m above the floor (COLD-H: 0.033 = double at 300 m)")] public float windPer10m = 0.033f;
+        [Tooltip("COLD-H: the wind's growth with height stops at this many times the floor wind (0 or less = no cap)")] public float windMaxGain = 2f;
         [Tooltip("Valley floor height, m")] public float floorY = 0f;
         [Tooltip("Rays cast upwind for shelter")] [Range(1, 9)] public int rays = 5;
         [Tooltip("Their spread, deg")] public float raySpreadDeg = 40f;

@@ -636,8 +636,11 @@ namespace GE.Survival.Terrain
                     int k = NearestWetLine(m, out float d);
                     if (k >= 0 && d - WetReach(k) - 1f < best)
                     {
-                        float e = MarchTo(m, Foot(m, k), Mathf.Max(0f, d - WetReach(k) - 1f), out var q);
-                        if (e < best) { best = e; line = k; at = q; p.Water = rKind[k] == 0 ? PointWater.River : PointWater.Creek; }
+                        float e = MarchTo(m, Foot(m, k), Mathf.Max(0f, d - WetReach(k) - 1f), out var q); int ke = k;
+                        // LAND-W (12-16): near the shore, water off to the side (past the fanned rays: a bend, a wet pocket of the bank)
+                        // can be nearer than the way to the foot: full rings out to the marched edge (as few as the edge is near)
+                        if (e > 0.25f && e <= NearRingM) { float rr = NearRings(m, e, out var qr); if (rr < e) { int kr = NearestWetLine(qr, out _); if (kr >= 0) { e = rr; q = qr; ke = kr; } } }
+                        if (e < best) { best = e; line = ke; at = q; p.Water = rKind[ke] == 0 ? PointWater.River : PointWater.Creek; }
                     }
                     // SHORE-2: in a junction's disc the rounded water may lie off the way to the line's foot: rings out on Wet
                     if (InJunction(m))
@@ -684,6 +687,19 @@ namespace GE.Survival.Terrain
         // the first radius from start whose ring hits: 1 m steps to 8 m, then 2 m, then halved down to 0.25 m between the last miss and
         // the hit. When the start ring already hits it steps back in first (a start past the edge costs rings, never a wrong answer).
         // max when none hits. (Water narrower than a step between two rings can be stepped over: the lines are found by their own grid.)
+        const float NearRingM = 4f; // LAND-W: the shore distance up to which a point call also rings out on Wet (items, banks)
+        // LAND-W: rings every 0.25 m (samples 0.25 m apart) out to 'max': the first wet one, halved to ~3 cm; max if none
+        float NearRings(Vector2 m, float max, out Vector2 q)
+        {
+            q = m; float lo = 0f;
+            for (float r = 0.25f; r < max; r += 0.25f)
+            {
+                if (!Ring(m, r, Wet, out var qh)) { lo = r; continue; }
+                q = qh; for (int s = 0; s < 3; s++) { float mid = 0.5f * (lo + r); if (Ring(m, mid, Wet, out var qm)) { r = mid; q = qm; } else lo = mid; }
+                return Mathf.Max(0.25f, r);
+            }
+            return max;
+        }
         float RingOut(Vector2 m, float start, float max, System.Func<Vector2, bool> hit, out Vector2 q)
         {
             float r = Mathf.Max(0.5f, start), lo = 0f; q = m;
@@ -781,7 +797,8 @@ namespace GE.Survival.Terrain
         }
         bool Ring(Vector2 m, float r, System.Func<Vector2, bool> hit, out Vector2 q)
         {
-            int n = Mathf.Max(16, Mathf.CeilToInt(6.283f * r / 2f)); float a0 = Hash01(m) * 6.283f;
+            // LAND-W (12-16): within 4 m, samples 0.25 m apart (a thin wet tongue of the bank slipped between 16 samples); 2 m apart further out
+            int n = Mathf.Max(16, Mathf.CeilToInt(6.283f * r / (r < 4f ? 0.25f : 2f))); float a0 = Hash01(m) * 6.283f;
             for (int s = 0; s < n; s++) { float a = a0 + s * 6.283f / n; q = m + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; if (hit(q)) return true; }
             q = m; return false;
         }

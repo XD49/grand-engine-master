@@ -29,6 +29,14 @@ namespace GE.Survival.Terrain.EditorTools
                 var b = new byte[t.H.Length * 4]; Buffer.BlockCopy(t.H, 0, b, 0, b.Length); File.WriteAllBytes(Path.Combine(pd, $"three_s{s + 1}_H.bin"), b);
                 Debug.Log($"VNET THREE seed {s + 1}: tries {t.Tries} start {(t.HasStart ? $"{t.StartX:F0},{t.StartZ:F0}" : "NONE")} lake cells {wet} build {t.BuildMs:F0} ms giants {ts.giants.Count} startAt {ts.startAtX},{ts.startAtZ}");
             }
+            // PARITY-1: final heights for seeds 1-4 with no giant, the default giant and two pasted giants (node tuner/finalcmp.js)
+            string[] kinds = { "none", "default", "two" };
+            for (int s = 1; s <= 4; s++) for (int kd = 0; kd < 3; kd++)
+            {
+                var ks = kd == 0 ? new ValleyNetSettings { giants = new System.Collections.Generic.List<ValleyNetSettings.Giant>() } : kd == 1 ? new ValleyNetSettings() : ValleyMap.NetSettingsOf(paste);
+                var t = new ValleyNet(s, ks); var b = new byte[t.H.Length * 4]; Buffer.BlockCopy(t.H, 0, b, 0, b.Length); File.WriteAllBytes(Path.Combine(pd, $"{kinds[kd]}_s{s}_H.bin"), b);
+                Debug.Log($"VNET FINAL {kinds[kd]} seed {s}: used {t.UsedSeed} start {(t.HasStart ? $"{t.StartX:F0},{t.StartZ:F0}" : "NONE")} build {t.BuildMs:F0} ms");
+            }
             EditorApplication.Exit(0);
         }
 
