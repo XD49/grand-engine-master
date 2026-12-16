@@ -22,14 +22,53 @@ namespace GE.Survival.Terrain
     {
         ValleyNet net;
         List<int> lineOf; float[] rLevel, rW, rSlope, rHalf, rCarve, rWet, rRav; byte[] rKind; Vector2[] rTan;
+        // RAPIDS-1 (director 12-15 "Yes, rapids"): a stretch steeper than netDrySlope stays wet: narrower and shallower (rNarrow),
+        // open water, never frozen (rRapid). A stretch that drops RapidsFallDropM within RapidsFallRunM somewhere is a fall: dry
+        // as before (falls are not built)
+        bool[] rFall, rRapid; float[] rNarrow;
+        const float SheetFromSlope = 0.05f; // (guess) RAPIDS-1: steeper than this the water follows the bed
+        const float RapidsFallDropM = 3f, RapidsFallRunM = 10f;
+        const float RapidsNarrowMin = 0.5f, RapidsFullSlope = 0.3f; // (guesses) the share of the width and depth left at RapidsFullSlope and steeper
+        float WetReach(int k) => (rHalf[k] + Mathf.Min(6f, rHalf[k])) * rNarrow[k];
+        void Rapids()
+        {
+            int n = river.Length; rFall = new bool[n]; rRapid = new bool[n]; rNarrow = new float[n]; for (int k = 0; k < n; k++) rNarrow[k] = 1f;
+            int i = 0;
+            while (i < n)
+            {
+                if (rSlope[i] < S.netDrySlope) { i++; continue; }
+                int a = i; while (i < n && rSlope[i] >= S.netDrySlope) { bool brk = i + 1 < n && lineOf[i] != lineOf[i + 1]; i++; if (brk) break; }
+                int b = i - 1; bool fall = false;
+                for (int p = a; p <= b && !fall; p++) { float run = 0f; int q = p; while (q < b && run < RapidsFallRunM) { run += (river[q + 1] - river[q]).magnitude; q++; } if (rLevel[p] - rLevel[q] >= RapidsFallDropM) fall = true; }
+                for (int p = a; p <= b; p++)
+                {
+                    if (fall) { rFall[p] = true; continue; }
+                    if (rWet[p] <= 0.05f || rRav[p] >= 0.5f) continue; // no water on it anyway (a dry line, a ravine)
+                    rRapid[p] = true; rNarrow[p] = Mathf.Lerp(1f, RapidsNarrowMin, Mathf.InverseLerp(S.netDrySlope, RapidsFullSlope, rSlope[p])); rWet[p] *= rNarrow[p];
+                }
+            }
+        }
         float[] dMainC; Vector2[] mainPts;
         public ValleyNet Net => net;
         float netBuildMs; bool pondOnCreek; float spawnFromMain; int[] lineOrder;
 
+        [System.Serializable] sealed class NetPaste { public ValleyNetSettings net = new ValleyNetSettings(); }
+        // MOUNTAIN-1: the tuner page's block ({"seed", "walkCapDeg", "net": {...}}) or just its net part; missing numbers keep their defaults
+        public static ValleyNetSettings NetSettingsOf(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return new ValleyNetSettings();
+            try
+            {
+                if (json.Contains("\"net\"")) { var p = new NetPaste(); JsonUtility.FromJsonOverwrite(json, p); return p.net ?? new ValleyNetSettings(); }
+                var s = new ValleyNetSettings(); JsonUtility.FromJsonOverwrite(json, s); return s;
+            }
+            catch (System.Exception e) { Debug.LogWarning($"VNET: the pasted numbers could not be read ({e.Message}); built-in numbers used"); return new ValleyNetSettings(); }
+        }
+
         void NetFrame()
         {
             float tn = Time.realtimeSinceStartup;
-            net = new ValleyNet(Seed); var ns = net.S;
+            net = new ValleyNet(Seed, NetSettingsOf(S.netJson)); var ns = net.S;
             netBuildMs = (Time.realtimeSinceStartup - tn) * 1000f;
             NetFillLakes();
             Cell = Mathf.Max(2f, S.mapCell); N = Mathf.Max(16, Mathf.RoundToInt(S.mapSize / Cell));
@@ -295,7 +334,7 @@ namespace GE.Survival.Terrain
                 }
             }
             river = rl.ToArray(); rLevel = lvl.ToArray(); rW = wl.ToArray(); rSlope = sl.ToArray(); rTan = tl.ToArray();
-            rHalf = hl.ToArray(); rCarve = cl.ToArray(); rWet = wtl.ToArray(); rRav = rvl.ToArray(); rKind = kl.ToArray();
+            rHalf = hl.ToArray(); rCarve = cl.ToArray(); rWet = wtl.ToArray(); rRav = rvl.ToArray(); rKind = kl.ToArray(); Rapids(); BuildJunctions();
             nearRiver = Nearest(river, out dRiverC);
             // the creeks (their own list: the ravine sub-biome, the beaver pond) and the river alone (the river sub-biome, the spawn)
             creek.Clear(); creekOf.Clear(); var mp2 = new List<Vector2>(); int lastSeg = -1, run = 0;
@@ -581,6 +620,9 @@ namespace GE.Survival.Terrain
             h += NetRelief(m, k, dr, GridBil(tG, x, z));
             float ch = GridBil(chG, x, z);
             if (dr < rHalf[k] + 8f && rRav[k] < 0.5f) ch = Mathf.Min(ch, LineLevel(k, m) - rCarve[k] + S.bankRise * Mathf.Pow(Mathf.Max(dr - rHalf[k], 0f), S.bankPower));
+            // SHORE-2: a junction's one shape carved as an arm's channel is (its bed, then its bank past the bed)
+            if (JuncField(m, false, out float jd, out float jl, out float jw, out float jb))
+                ch = Mathf.Min(ch, jl - jw + S.bankRise * Mathf.Pow(Mathf.Max(jd + jb, 0f), S.bankPower));
             float hc = Mathf.Min(h, ch);
             if (rRav[k] > 0.001f && dr < S.netRavineHalfM)
             {
@@ -609,6 +651,24 @@ namespace GE.Survival.Terrain
         float NetRiverLevel(Vector2 m, ref float depthShare, ref float iceM, ref float snowShare)
         {
             NetNearest(m.x, m.y, out int k, out float dr);
+            // SHORE-2: inside a junction's shape its own level rules (the arms' levels eased between), past it the lines' as before
+            if (JuncField(m, true, out float jd, out float jl, out float jw, out _, out int jk) && jd < 0f)
+            {
+                float jlvl = jl;
+                if (NoHangCut) { depthShare = 1f; return jlvl; }
+                {
+                    float hg = HeightM(m.x, m.y), e = jlvl - hg; if (e <= 0f) return jlvl;
+                    float wd = Mathf.Max(0.05f, jw), depth = e <= wd ? e : wd * Mathf.Max(0f, 1f - (e - wd) / wd);
+                    float s = Mathf.Clamp01(-jd / HangFadeM); depth *= s * s * (3f - 2f * s);
+                    if (depth > 0.001f)
+                    {
+                        jlvl = hg + depth; depthShare = 1f;
+                        if (jk >= 0 || k >= 0) { bool jo = OpenAt(jk >= 0 ? jk : k, m);
+                            if (S.riverIce && !jo) { iceM = S.riverIceThickness * MouthShare(m); snowShare = IceSnow(m, 0.5f, iceM); } }
+                        return jlvl;
+                    }
+                }
+            }
             // B2 walk: the nearest line can be a dry one (a ravine, a steep stretch) beside a wet channel's bed (at a junction): the
             // nearest wet line round it then, a hole in the ice otherwise (seed 3, (298,-253): 0.6 m down to the bed, ice all round)
             // (a wet line is no nearer than the nearest line: past the widest wet reach there is none, and the search is skipped)
@@ -618,27 +678,171 @@ namespace GE.Survival.Terrain
             // only moves the cliff, so the depth runs out to nothing instead: in full to the line's own depth over the ground, then
             // thinning to none at twice that, and thinning to none over the reach's last HangFadeM. The surface then meets the ground.
             float lvl = LineLevel(k, m) - rCarve[k] + rWet[k];
+            // RAPIDS-1: on a rapid the bed under the line can lie metres under the line's smoothed level (the steep reach): the water is
+            // a thin sheet rWet over the bed at the line's middle, not the smoothed level (which the taper below would cut away). The same
+            // on the run-in and run-out (slope over SheetFromSlope): flat pools keep their depth
+            if (rRapid[k] || rSlope[k] > SheetFromSlope) { var f = Foot(m, k); lvl = Mathf.Min(lvl, HeightM(f.x, f.y) + rWet[k]); }
             if (!NoHangCut)
             {
                 float hg = HeightM(m.x, m.y), e = lvl - hg; if (e <= 0f) return lvl;
                 float wd = Mathf.Max(0.05f, rWet[k]), depth = e <= wd ? e : wd * Mathf.Max(0f, 1f - (e - wd) / wd);
-                float reach = rHalf[k] + Mathf.Min(6f, rHalf[k]), s = Mathf.Clamp01((reach - dr) / HangFadeM); depth *= s * s * (3f - 2f * s);
+                float reach = WetReach(k), s = Mathf.Clamp01((reach - dr) / HangFadeM); depth *= s * s * (3f - 2f * s);
                 if (depth <= 0.001f) return GroundData.NoWater;
                 lvl = hg + depth;
             }
             depthShare = 1f;
-            bool open = rKind[k] == 0 && (rSlope[k] >= S.riverOpenSlope || Mathf.Clamp01(Noise.Fbm(Seed + 101, river[k].x, river[k].y, 1f / Mathf.Max(5f, S.riffleSizeM), 2) * 1.5f + 0.5f) > 1f - S.riffleShare);
+            bool open = OpenAt(k, m);
             if (S.riverIce && !open) { iceM = S.riverIceThickness * MouthShare(m); snowShare = IceSnow(m, 0.5f, iceM); }
             return lvl;
+        }
+        // SHORE-2 (director's junction sketch 12-16): where a line ends into another the nearest line decided the water and the carve,
+        // so the banks met in straight seams on the lines' midway edges, and an end line that stopped short of the other left dry
+        // ground between (seed 1: ~15 m, flat wedges each side). In a disc round each junction the arms and a piece joining the end
+        // to the other line are one shape: a smooth union of their wet reaches (rounded by JuncBlendM: one curve from arm to arm, the
+        // wedges water, the point of land between two arms rounded), its level the arms' own eased between them. The rounding fades
+        // out over the disc's last JuncFadeM, where the shape is the lines' own again.
+        struct Junc { public Vector2 A, B, C; public int E, Q; public float R; }
+        Junc[] juncs = new Junc[0];
+        const float JuncBlendM = 12f; // (guess) the union's rounding
+        const float JuncDiscM = 30f, JuncFadeM = 10f; // (guess) the disc past the joining piece's middle, and its fading edge
+        const int JuncWin = 25; // line points (2 m) either way of the end and of the point it joins, to cover the disc
+        bool LineWet(int k) => rWet[k] > 0.05f && rRav[k] < 0.5f && !rFall[k];
+        void BuildJunctions()
+        {
+            var l = new List<Junc>();
+            for (int k = 0; k < river.Length; k++)
+            {
+                bool first = k == 0 || lineOf[k - 1] != lineOf[k], last = k == river.Length - 1 || lineOf[k + 1] != lineOf[k];
+                if (!first && !last || !LineWet(k)) continue;
+                int bi = -1; float bd = 25f;
+                for (int q = 0; q < river.Length; q++) { if (lineOf[q] == lineOf[k] || !LineWet(q)) continue; float d = (river[q] - river[k]).magnitude; if (d < bd) { bd = d; bi = q; } }
+                if (bi < 0) continue;
+                var c = (river[k] + river[bi]) * 0.5f;
+                l.Add(new Junc { A = river[k], B = river[bi], C = c, E = k, Q = bi, R = bd * 0.5f + JuncDiscM });
+            }
+            juncs = l.ToArray();
+        }
+        public int JunctionCount => juncs.Length;
+        [System.ThreadStatic] static List<(int line, int a, int b)> jWin;
+        // the union's distance past its wet edge (under 0 = inside), its level, its depth (rWet) and its reach past the bed (bw)
+        bool JuncField(Vector2 m, bool sheet, out float d, out float lvl, out float wet, out float bw) => JuncField(m, sheet, out d, out lvl, out wet, out bw, out _);
+        // kw: the arm's line point that decides open or frozen here (the nearest arm by a distance shaken by a noise of the place:
+        // the nearest line alone gave a straight seam on the arms' midway edge)
+        bool InJunction(Vector2 m) { if (ShoreBefore) return false; foreach (var j in juncs) if ((m - j.C).sqrMagnitude < j.R * j.R) return true; return false; }
+        bool JuncField(Vector2 m, bool sheet, out float d, out float lvl, out float wet, out float bw, out int kw)
+        {
+            kw = -1; d = 1e9f; lvl = 0f; wet = 0f; bw = 0f; if (juncs.Length == 0 || ShoreBefore) return false;
+            float fade = 0f; jWin ??= new List<(int, int, int)>(); jWin.Clear();
+            float dc = 1e9f, wc = 0f, bc = 0f, tc = 0f; bool anyCap = false; Junc jc = default;
+            foreach (var j in juncs)
+            {
+                float dist = (m - j.C).magnitude; if (dist >= j.R) continue;
+                fade = Mathf.Max(fade, Smooth(j.R, j.R - JuncFadeM, dist));
+                AddWin(j.E); AddWin(j.Q);
+                // the joining piece: from the end's reach to the other's
+                var ab = j.B - j.A; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(m - j.A, ab) / ab.sqrMagnitude) : 0f;
+                float ra = WetReach(j.E), rb = WetReach(j.Q), dd = (m - (j.A + ab * t)).magnitude - Mathf.Lerp(ra, rb, t);
+                if (dd < dc) { dc = dd; anyCap = true; jc = j; tc = t; wc = Mathf.Lerp(rWet[j.E], rWet[j.Q], t); bc = Mathf.Lerp(ra - rHalf[j.E], rb - rHalf[j.Q], t); }
+            }
+            if (fade <= 0f) return false;
+            float kk = JuncBlendM * fade, T = Mathf.Max(0.5f, kk * 0.5f);
+            // the components: the joining piece, and each line's window (the nearest wet segment)
+            System.Span<float> cd = stackalloc float[9], cl = stackalloc float[9], cw = stackalloc float[9], cb = stackalloc float[9];
+            System.Span<int> ck = stackalloc int[9]; int n = 0;
+            if (anyCap) { cd[n] = dc; ck[n] = -1; cw[n] = wc; cb[n] = bc; n++; }
+            foreach (var w in jWin)
+            {
+                if (n >= 9) break; float bd2 = 1e9f; int bk = -1;
+                for (int s = w.a; s < w.b; s++)
+                {
+                    if (lineOf[s] != lineOf[s + 1]) continue;
+                    var ab = river[s + 1] - river[s]; float l = ab.sqrMagnitude, t = l > 1e-6f ? Mathf.Clamp01(Vector2.Dot(m - river[s], ab) / l) : 0f;
+                    int ks = t < 0.5f ? s : s + 1; if (!LineWet(ks)) continue;
+                    float dd = (m - (river[s] + ab * t)).magnitude - WetReach(ks); if (dd < bd2) { bd2 = dd; bk = ks; }
+                }
+                if (bk < 0) continue;
+                cd[n] = bd2; ck[n] = bk; cw[n] = rWet[bk]; cb[n] = WetReach(bk) - rHalf[bk]; n++;
+            }
+            if (n == 0) return false;
+            // the levels last: the sheet's reads the ground, whose carve comes back here (jWin is spent by now)
+            { float bs = 1e9f; for (int i = 0; i < n; i++) { float sh = cd[i] + IceSeamShakeM * Noise.Fbm(Seed + 141 + 7 * i, m.x, m.y, 0.5f / IceSeamSizeM, 1); if (sh < bs) { bs = sh; kw = ck[i] >= 0 ? ck[i] : (tc < 0.5f ? jc.E : jc.Q); } } }
+            for (int i = 0; i < n; i++) cl[i] = ck[i] < 0 ? Mathf.Lerp(Lv(jc.E, jc.A, sheet), Lv(jc.Q, jc.B, sheet), tc) : Lv(ck[i], m, sheet);
+            float dmin = 1e9f; for (int i = 0; i < n; i++) dmin = Mathf.Min(dmin, cd[i]);
+            d = cd[0];
+            for (int i = 1; i < n; i++)
+            {
+                if (kk <= 1e-3f) { d = Mathf.Min(d, cd[i]); continue; }
+                float h = Mathf.Clamp01(0.5f + 0.5f * (cd[i] - d) / kk); d = Mathf.Lerp(cd[i], d, h) - kk * h * (1f - h);
+            }
+            float ws = 0f;
+            for (int i = 0; i < n; i++) { float w = Mathf.Exp(-(cd[i] - dmin) / T); ws += w; lvl += w * cl[i]; wet += w * cw[i]; bw += w * cb[i]; }
+            lvl /= ws; wet /= ws; bw /= ws;
+            return true;
+            void AddWin(int k0)
+            {
+                int ln = lineOf[k0], a = Mathf.Max(0, k0 - JuncWin), b = Mathf.Min(river.Length - 1, k0 + JuncWin);
+                for (int i = 0; i < jWin.Count; i++) if (jWin[i].line == ln) { jWin[i] = (ln, Mathf.Min(jWin[i].a, a), Mathf.Max(jWin[i].b, b)); return; }
+                jWin.Add((ln, a, b));
+            }
+        }
+        // a line point's water level at m (sheet: on a rapid or a steep run, a sheet rWet over the bed, as NetRiverLevel; the carve
+        // reads the line's level alone: the bed under it is the line's own)
+        float Lv(int k, Vector2 m, bool sheet)
+        {
+            float lvl = LineLevel(k, m) - rCarve[k] + rWet[k];
+            if (sheet && (rRapid[k] || rSlope[k] > SheetFromSlope)) { var f = Foot(m, k); lvl = Mathf.Min(lvl, HeightM(f.x, f.y) + rWet[k]); }
+            return lvl;
+        }
+        // SHORE-3 (Lead 12-16: the frozen reach met the open rapid in a hard straight cut across the river): the line point that
+        // decides open or frozen is moved along its line by a noise of the place (up to IceSeamJitter points, 2 m each, either way),
+        // so the ice ends in a ragged edge across the water, not a straight line
+        public static bool ShoreBefore = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shoreBefore") >= 0; // SHORE-2/3's before (no junction shape, straight ice seams), for the proof (editor tools only)
+        const int IceSeamJitter = 5; // (guess) +-10 m
+        const float IceSeamSizeM = 5f; // (guess) the ragged edge's bays
+        const float IceSeamShakeM = 6f; // (guess) at a junction: how far the arms' distances are shaken to pick which decides
+        const float IceSeamAlong = 0.03f; // (guess) the shift's change along the line, noise units a point: 5 x 2 x ~2 x 0.03 < 1 point
+        const float IcePoolMinM = 4f; // (guess) an open run shorter than this freezes over (the body is ~0.6 m)
+        bool OpenRawPoint(int k) => rRapid[k] || rKind[k] == 0 && (rSlope[k] >= S.riverOpenSlope || Mathf.Clamp01(Noise.Fbm(Seed + 101, river[k].x, river[k].y, 1f / Mathf.Max(5f, S.riffleSizeM), 2) * 1.5f + 0.5f) > 1f - S.riffleShare);
+        bool[] openPts;
+        bool OpenPoint(int k)
+        {
+            if (ShoreBefore || k < 0) return k >= 0 && OpenRawPoint(k);
+            if (openPts == null || openPts.Length != river.Length)
+            {
+                var o = new bool[river.Length]; for (int i = 0; i < o.Length; i++) o[i] = OpenRawPoint(i);
+                for (int i = 0; i < o.Length;)
+                {
+                    if (!o[i]) { i++; continue; }
+                    int j = i; float len = 0f; while (j + 1 < o.Length && o[j + 1] && lineOf[j + 1] == lineOf[i] && !RiverBreak(j)) { len += (river[j + 1] - river[j]).magnitude; j++; }
+                    if (len + 2f < IcePoolMinM) for (int q = i; q <= j; q++) o[q] = false;
+                    i = j + 1;
+                }
+                openPts = o;
+            }
+            return openPts[k];
+        }
+        // SHORE-3b (Lead 12-16: small open pools inside the ice are a walk trap, you drop to the bed): the shift is a noise of the place
+        // ACROSS the line (t) that changes only slowly ALONG it (under a point per point), so k + shift only grows along the line and each
+        // seam is one ragged line across the water (bays, no islands); open runs under IcePoolMinM freeze over (OpenPoint)
+        bool OpenAt(int k, Vector2 m)
+        {
+            if (ShoreBefore || k < 0) return OpenPoint(k);
+            var tg = rTan[k]; var o = m - river[k]; float t = tg.x * o.y - tg.y * o.x;
+            // the place's own position along the line (not the nearest point's: its 2 m steps cut the seam's peaks into specks)
+            int k1 = Mathf.Min(k + 1, river.Length - 1), k0 = k1 - 1; float sp = Mathf.Max(0.5f, (river[k1] - river[k0]).magnitude), along = k + Vector2.Dot(o, tg) / sp;
+            int kj = Mathf.RoundToInt(along + Mathf.Clamp(Noise.Fbm(Seed + 131, t, along * IceSeamAlong * IceSeamSizeM, 1f / IceSeamSizeM, 1) * 2f, -1f, 1f) * IceSeamJitter);
+            kj = Mathf.Clamp(kj, 0, river.Length - 1);
+            while (kj > k && lineOf[kj] != lineOf[k]) kj--; while (kj < k && lineOf[kj] != lineOf[k]) kj++;
+            return OpenPoint(kj);
         }
         float maxWetReach = -1f;
         float MaxWetReach()
         {
             if (maxWetReach >= 0f) return maxWetReach; float r = 0f;
-            for (int k = 0; k < rHalf.Length; k++) if (rWet[k] > 0.05f && rRav[k] < 0.5f) r = Mathf.Max(r, rHalf[k] + Mathf.Min(6f, rHalf[k]));
+            for (int k = 0; k < rHalf.Length; k++) if (rWet[k] > 0.05f && rRav[k] < 0.5f) r = Mathf.Max(r, WetReach(k));
             return maxWetReach = r;
         }
-        bool WetAt(int k, float dr) => k >= 0 && rWet[k] > 0.05f && rRav[k] < 0.5f && rSlope[k] < S.netDrySlope && dr < rHalf[k] + Mathf.Min(6f, rHalf[k]);
+        bool WetAt(int k, float dr) => k >= 0 && rWet[k] > 0.05f && rRav[k] < 0.5f && !rFall[k] && dr < WetReach(k);
         // the nearest line point that carries water here: every line point nearest a cell of the 4 x 4 round m, the exact distance to
         // its line's pieces 16 m either way
         int NetNearestWet(Vector2 p, out float dBest)

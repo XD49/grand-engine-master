@@ -1,0 +1,20 @@
+{
+    "name": "GE.Survival.Playground.Editor",
+    "rootNamespace": "GE.Survival.Playground.EditorTools",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Move",
+        "GE.Survival.Playground"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

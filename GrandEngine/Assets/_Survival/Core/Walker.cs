@@ -78,11 +78,13 @@ namespace GE.Survival.Core
         // how deep the feet are in loose snow here (0 when not sinking)
         public float SunkDepth => Sinks && Ground != null ? Mathf.Max(0f, Ground.SurfaceHeight(transform.position.x, transform.position.z) - transform.position.y) : 0f;
 
+        // SLOPE-50: the move rules may need a higher controller limit than the body settings give (0 = the settings' own)
+        public float MinSlopeLimitDeg;
         public void ApplyBody()
         {
             var c = Controller; var s = Settings; if (s == null) return;
             c.height = s.height; c.radius = s.radius; c.center = new Vector3(0f, s.height * 0.5f, 0f);
-            c.slopeLimit = s.slopeLimitDeg; c.stepOffset = s.stepOffset; c.skinWidth = 0.04f; c.minMoveDistance = 0f;
+            c.slopeLimit = Mathf.Max(s.slopeLimitDeg, MinSlopeLimitDeg); c.stepOffset = s.stepOffset; c.skinWidth = 0.04f; c.minMoveDistance = 0f;
         }
 
         // put the feet on the surface at (x, z), facing yaw

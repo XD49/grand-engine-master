@@ -94,6 +94,7 @@ namespace GE.Survival.Move
 
             var w = H.Player;
             PlayerBody = w.GetComponent<MoveBody>() ? w.GetComponent<MoveBody>() : w.gameObject.AddComponent<MoveBody>();
+            if (settings.slope.walkCapDeg > 0f) { w.MinSlopeLimitDeg = settings.slope.walkCapDeg + 5f; w.ApplyBody(); } // SLOPE-50: the rules refuse, not the controller
             Plug(PlayerBody, w, settings.player, 0); // the player's walk/sprint/body come from the valley's walker settings (same numbers)
             if (!OneScene)
             {
@@ -161,7 +162,7 @@ namespace GE.Survival.Move
             var go = new GameObject(spec.name); go.transform.SetParent(root, false);
             go.AddComponent<CharacterController>();
             var w = go.AddComponent<Walker>();
-            w.Settings = new WalkerSettings { walkSpeed = spec.walkSpeed, sprintSpeed = spec.sprintSpeed, height = spec.height, radius = spec.radius, slopeLimitDeg = 50f, stepOffset = Mathf.Min(0.4f, spec.height * 0.3f) };
+            w.Settings = new WalkerSettings { walkSpeed = spec.walkSpeed, sprintSpeed = spec.sprintSpeed, height = spec.height, radius = spec.radius, slopeLimitDeg = Mathf.Max(50f, settings && spec == settings.player ? settings.slope.walkCapDeg + 5f : 0f), stepOffset = Mathf.Min(0.4f, spec.height * 0.3f) };
             w.ApplyBody(); w.Ground = Host.Ground;
             var shape = GameObject.CreatePrimitive(id >= 2 ? PrimitiveType.Cube : PrimitiveType.Capsule); shape.name = "Body";
             Destroy(shape.GetComponent<Collider>()); shape.transform.SetParent(go.transform, false);

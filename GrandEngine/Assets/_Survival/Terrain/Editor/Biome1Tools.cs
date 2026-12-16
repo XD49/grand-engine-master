@@ -168,6 +168,60 @@ namespace GE.Survival.Terrain.EditorTools
         }
         // HANG-1 proof, counts only (light: no pictures): water-edge cells (1 m) whose level stands over 0.3 m above the dry land
         // beside them, and the wet ground, within 500 m of the spawn. -hangOld: before the cut; -widthClasses: the old width.
+        // STEEP-1 count (read-only): the dry stretches on the net lines per seed, why each is dry, how long, how far it drops, whether it
+        // cuts a wet line in two (and between which kinds), and the steep ones split rapids / falls. -batchmode -executeMethod ...StretchesAndQuit
+        public static void StretchesAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); var shape = t.shape; shape.valley.fromNet = true;
+                foreach (int seed in new[] { 1, 2, 3, 4 })
+                {
+                    var g = new TerrainGen(seed, shape); var v = g.Valley; int n = v.RiverPoints; const float Near = 500f;
+                    int[] cnt = new int[4]; float[] len = new float[4]; int cuts = 0, cutRC = 0, rapids = 0, falls = 0; float nearRapid = 1e9f, nearFall = 1e9f;
+                    var lines = new System.Text.StringBuilder(); var lens = new System.Collections.Generic.List<string>();
+                    int k = 0;
+                    while (k < n)
+                    {
+                        int why = v.RiverDryWhy(k); if (why == 0) { k++; continue; }
+                        int a = k; float L = 0f, maxS = 0f, dNear = 1e9f; bool mixed = false;
+                        while (k < n && v.RiverDryWhy(k) != 0) { if (v.RiverDryWhy(k) != why) mixed = true; maxS = Mathf.Max(maxS, v.RiverSlopeAt(k)); dNear = Mathf.Min(dNear, v.RiverWorld(k).magnitude); if (v.RiverBreak(k)) { k++; break; } if (k + 1 < n) L += (v.RiverWorld(k + 1) - v.RiverWorld(k)).magnitude; k++; }
+                        int b = k - 1; if (dNear > Near) continue;
+                        cnt[why]++; len[why] += L;
+                        bool wetBefore = a > 0 && !v.RiverBreak(a - 1) && v.RiverDryWhy(a - 1) == 0, wetAfter = k < n && !v.RiverBreak(b) && v.RiverDryWhy(k) == 0;
+                        float drop = v.RiverLevelAt(a) - v.RiverLevelAt(b);
+                        if (wetBefore && wetAfter) { cuts++; if (v.RiverKindAt(a - 1) != v.RiverKindAt(k)) cutRC++; }
+                        if (why == 3)
+                        {
+                            // a fall: 3 m or more down over 10 m of line somewhere in the stretch; else rapids
+                            bool fall = false;
+                            for (int p = a; p <= b && !fall; p++) { float s = 0f; int q = p; while (q < b && s < 10f) { s += (v.RiverWorld(q + 1) - v.RiverWorld(q)).magnitude; q++; } if (v.RiverLevelAt(p) - v.RiverLevelAt(q) >= 3f) fall = true; }
+                            if (fall) { falls++; nearFall = Mathf.Min(nearFall, dNear); } else { rapids++; nearRapid = Mathf.Min(nearRapid, dNear); }
+                            lens.Add($"{(fall ? "FALL" : "rapid")} {L:0} m drop {drop:0.0} m max slope {maxS:0.00} kind {v.RiverKindAt(a)}{(wetBefore && wetAfter ? " CUTS" : "")} {dNear:0} m from spawn{(mixed ? " (mixed)" : "")}");
+                        }
+                    }
+                    Debug.Log($"BIOME seed {seed}: STEEP within {Near} m: dry stretches no-water {cnt[1]} ({len[1]:0} m), ravine {cnt[2]} ({len[2]:0} m), too steep {cnt[3]} ({len[3]:0} m); {cuts} cut a wet line in two, {cutRC} of them between river and creek; steep ones: {rapids} rapids (nearest {nearRapid:0} m), {falls} falls (nearest {nearFall:0} m)");
+                    foreach (var s in lens) Debug.Log($"BIOME seed {seed}: STEEP {s}");
+                    // RAPIDS-1: the wet rapid stretches (steep, not a fall) within Near, the nearest one's middle for the stills
+                    int rn = 0; float rl = 0f, rBest = 1e9f; Vector2 rAt = default; int j = 0;
+                    while (j < n)
+                    {
+                        if (!v.RiverRapidAt(j)) { j++; continue; }
+                        int a = j; float L = 0f, dN = 1e9f, dr = 0f; int mid = j;
+                        while (j < n && v.RiverRapidAt(j)) { float d = v.RiverWorld(j).magnitude; if (d < dN) { dN = d; mid = j; } if (j + 1 < n && !v.RiverBreak(j)) L += (v.RiverWorld(j + 1) - v.RiverWorld(j)).magnitude; bool brk = v.RiverBreak(j); j++; if (brk) break; }
+                        dr = v.RiverLevelAt(a) - v.RiverLevelAt(j - 1);
+                        if (dN > Near) continue;
+                        rn++; rl += L; Debug.Log($"BIOME seed {seed}: RAPID {L:0} m drop {dr:0.0} m kind {v.RiverKindAt(a)} {dN:0} m from spawn, nearest point ({v.RiverWorld(mid).x:0.0}, {v.RiverWorld(mid).y:0.0})");
+                        if (dN < rBest) { rBest = dN; rAt = v.RiverWorld(mid); }
+                    }
+                    Debug.Log($"BIOME seed {seed}: RAPIDS within {Near} m: {rn} stretches, {rl:0} m; nearest {rBest:0} m at ({rAt.x:0.0}, {rAt.y:0.0})");
+                }
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+
         public static void HangAndQuit()
         {
             int code = 0;
@@ -223,6 +277,130 @@ namespace GE.Survival.Terrain.EditorTools
                 }
             }
             catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+        public static void RapidProbeAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); var shape = t.shape; shape.valley.fromNet = true;
+                foreach (int sd in new[] { 1, 2, 3, 4 })
+                {
+                    var gg = new TerrainGen(sd, shape); var vv = gg.Valley; int all = 0, yes = 0, inW = 0; var sw = new System.Diagnostics.Stopwatch(); string bad = "";
+                    for (int k = 0; k < vv.RiverPoints; k++)
+                    {
+                        if (!vv.RiverRapidAt(k)) continue; var w = vv.RiverWorld(k); if (w.magnitude > 500f) continue;
+                        sw.Start(); var pi = gg.Info(w.x, w.y); sw.Stop(); all++; if (pi.Rapids) yes++; if (pi.WaterDist < 0f) inW++;
+                        else if (bad.Length < 400) bad += $" k{k}({w.x:0},{w.y:0}) {pi.Water} {pi.WaterDist:0.0} m;";
+                    }
+                    Debug.Log($"BIOME RFLAG seed {sd}: {all} rapid line points within 500 m at scale 1: Rapids {yes}, in the water {inW}; {sw.Elapsed.TotalMilliseconds / Mathf.Max(1, all):0.00} ms a call; dry ones:{bad}");
+                }
+                var v = new TerrainGen(4, shape).Valley; int best = -1; float bd = 1e9f;
+                for (int k = 0; k < v.RiverPoints; k++) if (v.RiverRapidAt(k)) { float d = v.RiverWorld(k).magnitude; if (d < bd) { bd = d; best = k; } }
+                for (int k = Mathf.Max(0, best - 14); k < Mathf.Min(v.RiverPoints, best + 26); k++) Debug.Log("BIOME RPROBE " + v.RapidProbe(k));
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+        // SHORE-2: a top map round a junction: water blue (tinted by its line), dry within 10 m past the reach grey, the edges where
+        // the nearest line switches black, line points red. Seed 1 is centred on the director's still (its nearest rapid's steepest
+        // point); every seed also on its junction nearest the spawn. reports/playtest/biome1/junction_seed{s}_{still,near}.png
+        public static void JunctionMapAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); var shape = t.shape; shape.valley.fromNet = true;
+                foreach (int sd in new[] { 1, 2, 3, 4 })
+                {
+                    var v = new TerrainGen(sd, shape).Valley; var js = v.Junctions(); Vector2 near = Vector2.zero; float nd = 1e9f;
+                    foreach (var j in js) if (j.At.magnitude < nd) { nd = j.At.magnitude; near = j.At; }
+                    Debug.Log($"BIOME JUNC seed {sd}: {js.Count} line ends join another line; within 500 m {js.FindAll(j => j.At.magnitude < 500f).Count}; nearest at ({near.x:0},{near.y:0}) {nd:0} m");
+                    JunctionMap(v, near, $"junction_seed{sd}_near");
+                    if (sd == 1)
+                    {
+                        int best = -1; float bd = 1e9f;
+                        for (int k = 0; k < v.RiverPoints; k++) if (v.RiverRapidAt(k)) { float d = v.RiverWorld(k).magnitude; if (d < bd) { bd = d; best = k; } }
+                        int a0 = best, b0 = best; while (a0 > 0 && v.RiverRapidAt(a0 - 1) && !v.RiverBreak(a0 - 1)) a0--; while (b0 + 1 < v.RiverPoints && v.RiverRapidAt(b0 + 1) && !v.RiverBreak(b0)) b0++;
+                        for (int q = a0; q <= b0; q++) if (v.RiverSlopeAt(q) > v.RiverSlopeAt(best)) best = q;
+                        JunctionMap(v, v.RiverWorld(best), "junction_seed1_still");
+                    }
+                }
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+        static void JunctionMap(ValleyMap v, Vector2 c, string name)
+        {
+            const int W = 320; const float px = 0.5f; var tex = new Texture2D(W, W, TextureFormat.RGB24, false); var lines = new int[W * W];
+            int wetN = 0, wedgeN = 0;
+            for (int y = 0; y < W; y++) for (int x = 0; x < W; x++)
+            {
+                var w = c + new Vector2((x - W / 2) * px, (y - W / 2) * px);
+                v.JunctionDebug(w, out int line, out bool wet, out float dr, out float reach, out float lvl, out float gr); lines[y * W + x] = line;
+                bool water = lvl > gr + 0.01f; Color col;
+                if (water) { wetN++; float hue = (line * 0.137f) % 1f; col = Color.Lerp(new Color(0.15f, 0.3f, 0.45f), Color.HSVToRGB(hue, 0.6f, 0.8f), 0.35f); }
+                else if (line >= 0 && dr < reach + 10f) { wedgeN++; col = new Color(0.62f, 0.6f, 0.56f); }
+                else col = new Color(0.93f, 0.93f, 0.95f);
+                tex.SetPixel(x, y, col);
+            }
+            for (int y = 1; y < W; y++) for (int x = 1; x < W; x++) { int l = lines[y * W + x]; if (l != lines[y * W + x - 1] || l != lines[(y - 1) * W + x]) tex.SetPixel(x, y, Color.black); }
+            for (int k = 0; k < v.RiverPoints; k++)
+            {
+                var p = (v.RiverWorld(k) - c) / px + new Vector2(W / 2, W / 2); int x = Mathf.RoundToInt(p.x), y = Mathf.RoundToInt(p.y);
+                if (x >= 1 && y >= 1 && x < W - 1 && y < W - 1) for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) tex.SetPixel(x + dx, y + dy, v.RiverRapidAt(k) ? new Color(1f, 0.5f, 0f) : Color.red);
+            }
+            tex.Apply(); Directory.CreateDirectory("../reports/playtest/biome1");
+            File.WriteAllBytes($"../reports/playtest/biome1/{name}.png", tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+            Debug.Log($"BIOME JMAP {name}: centre ({c.x:0},{c.y:0}), 160 m square: water {wetN * px * px:0} m2, dry within 10 m past the reach {wedgeN * px * px:0} m2");
+        }
+        // SPRUCE-ISL: the LD map of seeds 1-2 with the spruce as today (off) and as islands (on), and per map: the islands (4-joined
+        // spruce cells) within the 1 km round the spawn, how many and how big, and the sub-biome shares there
+        public static void IslandsAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                var t = AssetDatabase.LoadAssetAtPath<TerrainSettings>(SettingsPath); var shape = t.shape; shape.valley.fromNet = true;
+                foreach (int seed in new[] { 1, 2 }) foreach (bool on in new[] { false, true })
+                {
+                    ValleyMap.SpruceIslands = on; var g = new TerrainGen(seed, shape); var v = g.Valley; int N = v.N; float c2 = v.Cell * v.Cell;
+                    var inMap = new bool[N * N]; var share = new int[16]; int cells = 0;
+                    for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { var w = v.CellWorld(i, j); if (Mathf.Abs(w.x) <= 500f && Mathf.Abs(w.y) <= 500f) { inMap[j * N + i] = true; cells++; share[(int)v.SubCell(i, j)]++; } }
+                    var seen = new bool[N * N]; var sizes = new System.Collections.Generic.List<float>(); var st = new System.Collections.Generic.Stack<int>(); int bankCells = 0, spruceCells = 0;
+                    for (int s0 = 0; s0 < N * N; s0++)
+                    {
+                        if (!inMap[s0] || seen[s0] || v.SubCell(s0 % N, s0 / N) != SubBiome.Spruce) continue;
+                        int n = 0; st.Push(s0); seen[s0] = true;
+                        while (st.Count > 0)
+                        {
+                            int c = st.Pop(); n++; int ci = c % N, cj = c / N;
+                            foreach (var (di, dj) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                            {
+                                int ii = ci + di, jj = cj + dj; if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue; int q = jj * N + ii;
+                                if (inMap[q] && !seen[q] && v.SubCell(ii, jj) == SubBiome.Spruce) { seen[q] = true; st.Push(q); }
+                            }
+                        }
+                        sizes.Add(n * c2);
+                    }
+                    for (int j = 1; j < N - 1; j++) for (int i = 1; i < N - 1; i++)
+                    {
+                        int k = j * N + i; if (!inMap[k] || v.SubCell(i, j) != SubBiome.Spruce) continue; spruceCells++;
+                        bool bank = false; for (int dj = -3; dj <= 3 && !bank; dj++) for (int di = -3; di <= 3 && !bank; di++) { int ii = i + di, jj = j + dj; if (ii >= 0 && jj >= 0 && ii < N && jj < N) { var sb = v.SubCell(ii, jj); if (sb == SubBiome.Water || sb == SubBiome.River) bank = true; } }
+                        if (bank) bankCells++;
+                    }
+                    sizes.Sort(); sizes.Reverse(); var big = sizes.FindAll(a => a >= 400f);
+                    string sh = ""; foreach (SubBiome sb in System.Enum.GetValues(typeof(SubBiome))) if ((int)sb < 16 && share[(int)sb] > 0) sh += $" {sb} {100f * share[(int)sb] / cells:0.0}%";
+                    float Dia(float a) => 2f * Mathf.Sqrt(a / Mathf.PI);
+                    Debug.Log($"BIOME ISL seed {seed} islands {(on ? "ON" : "off")}: {sizes.Count} spruce patches in the 1 km2 ({big.Count} of 400 m2 or more), " +
+                              $"largest {(sizes.Count > 0 ? Dia(sizes[0]) : 0f):0} m across, median of the 400+ ones {(big.Count > 0 ? Dia(big[big.Count / 2]) : 0f):0} m; spruce cells within ~{3 * v.Cell:0} m of water or river {100f * bankCells / Mathf.Max(1, spruceCells):0}%; shares:{sh}");
+                    string mp = TerrainMap.ValleyPath(seed).Replace(".png", on ? "_net_spruce_islands.png" : "_net_spruce_today.png");
+                    TerrainMap.Save(g, 1024f, 1024, 0f, mp);
+                }
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            ValleyMap.SpruceIslands = true; // back to the default
             EditorApplication.Exit(code);
         }
         public static void MapsAndQuit()

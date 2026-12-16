@@ -1,0 +1,85 @@
+angle_deg,ground,gait,length_m,rise_m,up_speed_mps,climb_m_per_min,down_speed_mps,stamina_per_10m_height,up_result,down_result,lowest_stamina_up,notes
+0,packed snow,walk,30,0.0,1.50,0.0,1.50,,up (walk),down (walk),100,
+0,packed snow,sprint,30,0.0,2.40,0.0,2.40,,up (walk),down (walk),0,exhausted 0 s up
+0,deep snow 20 cm loose,walk,30,0.0,1.17,0.0,1.35,,up (walk),down (walk),100,
+0,deep snow 20 cm loose,sprint,30,0.0,2.20,0.0,2.30,,up (walk),down (walk),0,exhausted 1 s up
+0,deep snow 45 cm loose,walk,30,0.0,0.69,0.0,1.17,,up (walk),down (walk),100,
+0,deep snow 45 cm loose,sprint,30,0.0,1.98,0.0,2.17,,up (walk),down (walk),0,exhausted 3 s up
+0,deep snow 80 cm loose,walk,30,0.0,0.28,0.0,0.90,,up (walk),down (walk),100,
+0,deep snow 80 cm loose,sprint,30,0.0,1.67,0.0,1.97,,up (walk),down (walk),0,exhausted 7 s up
+0,bare rock,walk,30,0.0,1.50,0.0,1.50,,up (walk),down (walk),100,
+0,bare rock,sprint,30,0.0,2.40,0.0,2.40,,up (walk),down (walk),0,exhausted 0 s up
+10,packed snow,walk,30,5.2,1.14,11.8,1.75,0.0,up (walk),down (walk),100,
+10,packed snow,sprint,30,5.2,1.59,16.5,2.80,159.2,up (walk),down (walk),0,exhausted 7 s up
+10,deep snow 20 cm loose,walk,30,5.2,0.90,9.3,1.55,0.0,up (walk),down (walk),100,
+10,deep snow 20 cm loose,sprint,30,5.2,1.48,15.4,2.74,156.2,up (walk),down (walk),0,exhausted 8 s up
+10,deep snow 45 cm loose,walk,30,5.2,0.54,5.6,1.32,0.0,up (walk),down (walk),100,
+10,deep snow 45 cm loose,sprint,30,5.2,1.36,14.1,2.65,151.6,up (walk),down (walk),0,exhausted 10 s up
+10,deep snow 80 cm loose,walk,30,5.2,0.23,2.4,0.99,0.0,up (walk),down (walk),100,
+10,deep snow 80 cm loose,sprint,30,5.2,1.18,12.3,2.44,139.6,up (walk),down (walk),0,exhausted 15 s up
+10,bare rock,walk,30,5.2,1.14,11.8,1.75,0.0,up (walk),down (walk),100,
+10,bare rock,sprint,30,5.2,1.59,16.5,2.80,159.2,up (walk),down (walk),0,exhausted 7 s up
+20,packed snow,walk,30,10.3,0.88,17.9,1.83,0.0,up (walk),down (walk),100,
+20,packed snow,sprint,30,10.3,1.13,22.9,2.94,81.0,up (walk),down (walk),0,exhausted 14 s up
+20,deep snow 20 cm loose,walk,30,10.3,0.69,14.1,1.62,0.0,up (walk),down (walk),100,
+20,deep snow 20 cm loose,sprint,30,10.3,1.06,21.6,2.87,79.4,up (walk),down (walk),0,exhausted 16 s up
+20,deep snow 45 cm loose,walk,30,10.3,0.41,8.5,1.38,0.0,up (walk),down (walk),100,
+20,deep snow 45 cm loose,sprint,30,10.3,1.00,20.4,2.78,85.1,up (walk),down (walk),0,exhausted 17 s up
+20,deep snow 80 cm loose,walk,30,10.3,0.19,3.9,1.44,0.0,up (walk),down (walk),100,
+20,deep snow 80 cm loose,sprint,30,10.3,1.01,20.6,2.81,82.7,up (walk),down (walk),0,exhausted 17 s up
+20,bare rock,walk,30,10.3,0.88,17.9,1.83,0.0,up (walk),down (walk),100,
+20,bare rock,sprint,30,10.3,1.13,22.9,2.94,81.0,up (walk),down (walk),0,exhausted 14 s up
+30,packed snow,walk,30,15.0,0.68,20.4,1.99,0.0,up (walk),down (walk),100,
+30,packed snow,sprint,30,15.0,0.89,26.5,3.19,74.9,up (walk),down (walk),0,exhausted 17 s up
+30,deep snow 20 cm loose,walk,30,15.0,0.54,16.1,1.76,0.0,up (walk),down (walk),100,
+30,deep snow 20 cm loose,sprint,30,15.0,0.84,25.0,3.11,74.1,up (walk),down (walk),0,exhausted 19 s up
+30,deep snow 45 cm loose,walk,30,15.0,0.32,9.6,1.50,0.0,up (walk),down (walk),100,
+30,deep snow 45 cm loose,sprint,30,15.0,0.77,23.0,3.02,72.5,up (walk),down (walk),0,exhausted 23 s up
+30,deep snow 80 cm loose,walk,30,15.0,0.15,4.4,1.57,0.0,up (walk),down (walk),100,
+30,deep snow 80 cm loose,sprint,30,15.0,0.78,23.2,3.05,68.5,up (walk),down (walk),0,exhausted 23 s up
+30,bare rock,walk,30,15.0,0.68,20.4,1.99,0.0,up (walk),down (walk),100,
+30,bare rock,sprint,30,15.0,0.89,26.5,3.19,74.9,up (walk),down (walk),0,exhausted 17 s up
+35,packed snow,walk,30,17.2,0.60,20.6,2.11,0.0,up (walk),down (walk),100,
+35,deep snow 20 cm loose,walk,30,17.2,0.47,16.1,1.86,0.0,up (walk),down (walk),100,
+35,deep snow 45 cm loose,walk,30,17.2,0.28,9.6,1.59,0.0,up (walk),down (walk),100,
+35,deep snow 80 cm loose,walk,30,17.2,0.13,4.6,1.87,0.0,up (walk),down (walk),100,
+35,bare rock,walk,30,17.2,0.60,20.6,2.11,0.0,up (walk),down (walk),100,
+40,packed snow,walk,30,19.3,,,8.07,,slid back at 0.8 m up (3% of the ramp),down (slid),100,slide top 9.4 m/s down; slid going up (top 0.4 m/s)
+40,deep snow 20 cm loose,walk,30,19.3,0.41,15.8,1.99,0.0,up (walk),down (walk),100,
+40,deep snow 45 cm loose,walk,30,19.3,0.26,9.8,1.97,0.0,up (walk),down (walk),100,
+40,deep snow 80 cm loose,walk,30,19.3,0.12,4.5,2.00,0.0,up (walk),down (walk),100,
+40,bare rock,walk,30,19.3,0.53,20.2,2.25,0.0,up (walk),down (walk),100,
+45,packed snow,walk,30,21.2,,,9.09,,slid back at 0.6 m up (3% of the ramp),down (slid),100,slide top 9.4 m/s down; slid going up (top 0.4 m/s)
+45,deep snow 20 cm loose,walk,30,21.2,0.36,15.1,2.16,0.0,up (scramble),down (walk),100,
+45,deep snow 45 cm loose,walk,30,21.2,0.22,9.3,2.14,0.0,up (scramble),down (walk),100,
+45,deep snow 80 cm loose,walk,30,21.2,,,2.11,,stopped at 19.7 m up (92% of the ramp),down (slid),100,slide top 1.8 m/s down
+45,bare rock,walk,30,21.2,0.46,19.3,2.44,0.0,up (scramble),down (walk),100,
+50,packed snow,walk,30,23.0,,,10.23,,slid back at 0.5 m up (2% of the ramp),down (slid),100,slide top 9.4 m/s down; slid going up (top 0.4 m/s)
+50,deep snow 20 cm loose,walk,30,23.0,0.31,14.2,2.53,0.0,up (scramble),down (walk),100,
+50,deep snow 45 cm loose,walk,30,23.0,0.19,8.6,2.35,0.0,up (scramble),down (walk),100,
+50,deep snow 80 cm loose,walk,30,23.0,,,2.23,,stopped at 18.1 m up (78% of the ramp),down (slid),100,slide top 9.4 m/s down
+50,bare rock,walk,30,23.0,,,3.78,,refused at 0.9 m up (3% of the ramp),down (slid),100,slide top 5.1 m/s down
+55,packed snow,walk,30,24.6,,,5.07,,stopped at the foot,down (slid),100,slide top 3.1 m/s down
+55,deep snow 20 cm loose,walk,30,24.6,,,2.36,,refused at 0.8 m up (2% of the ramp),down (slid),100,slide top 3.1 m/s down
+55,deep snow 45 cm loose,walk,30,24.6,,,1.35,,refused at 0.9 m up (3% of the ramp),down (slid),100,slide top 2.4 m/s down
+55,deep snow 80 cm loose,walk,30,24.6,,,0.55,,refused at 0.9 m up (4% of the ramp),down (walk),100,
+55,bare rock,walk,30,24.6,,,4.89,,stopped at the foot,down (slid),100,slide top 3.1 m/s down
+60,packed snow,walk,30,26.0,,,4.85,,stopped at the foot,down (slid),100,slide top 2.6 m/s down
+60,deep snow 20 cm loose,walk,30,26.0,,,4.55,,stopped at the foot,down (slid),100,slide top 2.6 m/s down
+60,deep snow 45 cm loose,walk,30,26.0,,,1.53,,stopped at the foot,down (slid),100,slide top 2.1 m/s down
+60,deep snow 80 cm loose,walk,30,26.0,,,0.62,,stopped at 0.1 m up (0% of the ramp),down (walk),100,
+60,bare rock,walk,30,26.0,,,4.76,,stopped at the foot,down (slid),100,slide top 2.6 m/s down
+70,packed snow,walk,30,28.2,,,5.25,,stopped at the foot,down (slid),100,slide top 3.1 m/s down
+70,deep snow 20 cm loose,walk,30,28.2,,,4.51,,stopped at the foot,down (slid),100,slide top 2.7 m/s down
+70,deep snow 45 cm loose,walk,30,28.2,,,4.47,,stopped at the foot,down (slid),100,slide top 1.7 m/s down
+70,deep snow 80 cm loose,walk,30,28.2,,,0.93,,stopped at the foot,down (slid),100,slide top 1.8 m/s down
+70,bare rock,walk,30,28.2,,,5.23,,stopped at the foot,down (slid),100,slide top 3.1 m/s down
+10,bare ice,walk,30,5.2,,,4.66,,slid back at 0.2 m up (4% of the ramp),down (slid),100,slide top 7.8 m/s down; slid going up (top 1.1 m/s)
+20,bare ice,walk,30,10.3,,,6.52,,slid back at 0.2 m up (1% of the ramp),down (slid),100,slide top 9.4 m/s down; slid going up (top 1.2 m/s)
+36,scree (rubble),walk,30,17.6,,,7.06,,slid back at 0.7 m up (4% of the ramp),down (slid),100,slide top 9.4 m/s down; slid going up (top 0.4 m/s)
+,ledge (rock step),walk,,0.5,,,,,up,down,100,
+,ledge (rock step),walk,,1.0,,,,,blocked (stopped 0.7 m short),down,100,
+,ledge (rock step),walk,,1.5,,,,,blocked (stopped 0.8 m short),down,100,
+,ledge (rock step),walk,,2.0,,,,,blocked (stopped 0.8 m short),down,100,
+,ledge (rock step),walk,,3.0,,,,,blocked (stopped 1.1 m short),down,100,slide top 3.5 m/s down
+30,packed snow,walk,300,150.0,0.68,20.3,1.99,0.0,up (walk),down (walk),100,

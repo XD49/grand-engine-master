@@ -9,6 +9,29 @@ namespace GE.Survival.Terrain.EditorTools
     // tools/level/valley_net_map.py (the whole world, and 1 km round the start next to the LD drawing). Batch: -executeMethod ...RunAndQuit
     public static class ValleyNetDump
     {
+        // MOUNTAIN-1 parity gate: the same fingerprints as the land tuner page (node tuner/parity.js) on seeds 1-4, with the default giant,
+        // with none, and with a pasted block of two giants. Batch: -executeMethod ...ValleyNetDump.ParityAndQuit
+        public static void ParityAndQuit()
+        {
+            const string paste = "{\"seed\":1,\"walkCapDeg\":50,\"net\":{\"shelfEveryM\":40,\"giants\":[{\"x\":0.3,\"z\":0.6,\"heightM\":800,\"radiusM\":1100},{\"x\":0.75,\"z\":0.3,\"heightM\":400,\"radiusM\":600}]}}";
+            for (int seed = 1; seed <= 4; seed++) { var v = new ValleyNet(seed); Debug.Log($"VNET PARITY default seed {seed}: used {v.UsedSeed} fp {v.Fingerprint()} start {v.StartX:F2},{v.StartZ:F2}"); }
+            string pd = Path.GetFullPath(Path.Combine(Application.dataPath, "../Logs/vnprobe")); Directory.CreateDirectory(pd);
+            ValleyNet.Probe = (nm, a) => { var b = new byte[a.Length * 4]; Buffer.BlockCopy(a, 0, b, 0, b.Length); File.WriteAllBytes(Path.Combine(pd, nm + ".bin"), b); };
+            var n = new ValleyNet(1, new ValleyNetSettings { giants = new System.Collections.Generic.List<ValleyNetSettings.Giant>() }); Debug.Log($"VNET PARITY none seed 1: used {n.UsedSeed} fp {n.Fingerprint()}");
+            ValleyNet.Probe = null;
+            var ps = ValleyMap.NetSettingsOf(paste); var p = new ValleyNet(1, ps);
+            Debug.Log($"VNET PARITY paste seed 1: used {p.UsedSeed} fp {p.Fingerprint()} (giants {ps.giants.Count}, maxSlope {ps.maxSlope}, steps {ps.steps}, shelf {ps.shelfEveryM})");
+            // MOUNTAIN-1b: the tuner's "Three giants" preset per seed: final heights + water to Logs/vnprobe for the page compare
+            string[] three = { "{\"seed\":1,\"net\":{\"giants\":[{\"x\":0.99,\"z\":0.5,\"heightM\":1100,\"radiusM\":1700},{\"x\":0.5,\"z\":0.01,\"heightM\":750,\"radiusM\":1100},{\"x\":0.55,\"z\":0.8,\"heightM\":600,\"radiusM\":900}],\"startAtX\":0.38,\"startAtZ\":0.5,\"startAtR\":600}}", "{\"seed\":2,\"net\":{\"giants\":[{\"x\":0.66,\"z\":0.96,\"heightM\":1100,\"radiusM\":1700},{\"x\":0.96,\"z\":0.34,\"heightM\":750,\"radiusM\":1100},{\"x\":0.23,\"z\":0.65,\"heightM\":600,\"radiusM\":900}],\"startAtX\":0.46,\"startAtZ\":0.39,\"startAtR\":600}}", "{\"seed\":3,\"net\":{\"giants\":[{\"x\":0.06,\"z\":0.71,\"heightM\":1100,\"radiusM\":1700},{\"x\":0.71,\"z\":0.94,\"heightM\":750,\"radiusM\":1100},{\"x\":0.33,\"z\":0.25,\"heightM\":600,\"radiusM\":900}],\"startAtX\":0.61,\"startAtZ\":0.45,\"startAtR\":600}}", "{\"seed\":4,\"net\":{\"giants\":[{\"x\":0.3,\"z\":0.95,\"heightM\":1100,\"radiusM\":1700},{\"x\":0.95,\"z\":0.7,\"heightM\":750,\"radiusM\":1100},{\"x\":0.21,\"z\":0.43,\"heightM\":600,\"radiusM\":900}],\"startAtX\":0.55,\"startAtZ\":0.39,\"startAtR\":600}}" };
+            for (int s = 0; s < three.Length; s++)
+            {
+                var ts = ValleyMap.NetSettingsOf(three[s]); var t = new ValleyNet(s + 1, ts); int wet = 0; foreach (var w in t.Water) if (w > 0f) wet++;
+                var b = new byte[t.H.Length * 4]; Buffer.BlockCopy(t.H, 0, b, 0, b.Length); File.WriteAllBytes(Path.Combine(pd, $"three_s{s + 1}_H.bin"), b);
+                Debug.Log($"VNET THREE seed {s + 1}: tries {t.Tries} start {(t.HasStart ? $"{t.StartX:F0},{t.StartZ:F0}" : "NONE")} lake cells {wet} build {t.BuildMs:F0} ms giants {ts.giants.Count} startAt {ts.startAtX},{ts.startAtZ}");
+            }
+            EditorApplication.Exit(0);
+        }
+
         [MenuItem("GE/Survival/Valley net: dump seeds 1-4")]
         public static void Run()
         {

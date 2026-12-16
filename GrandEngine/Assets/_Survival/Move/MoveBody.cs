@@ -24,20 +24,22 @@ namespace GE.Survival.Move
         public float SnowShare = 1f, WindShare = 1f, LoadShare = 1f, Headwind, WadeShare = 1f;
         public bool WindNoRun, LoadNoRun; // MOVE-LOAD: the run cutoffs, held until the wind or the load drops back (hysteresis) // MOVE-LOAD: the three factors (the HUD)
         public GroundKind Kind;
-        public bool OnIce, Refused, Scramble, Sliding, Sprinting;
+        public bool OnIce, Refused, Scramble, Sliding, Sprinting, Hands; // PLAY-1: Hands = on hands on steep rock or loose snow
         public float StaminaSpent; // since the last reset (the checks)
 
-        public void ResetStamina() { Stamina = Settings ? Settings.stamina.max : 100f; Exhausted = false; StaminaSpent = 0f; workHold = 0f; refillWait = 0f; Top = Stamina; }
+        public void ResetStamina() { lastY = float.NaN; Stamina = Settings ? Settings.stamina.max : 100f; Exhausted = false; StaminaSpent = 0f; workHold = 0f; refillWait = 0f; Top = Stamina; }
 
         // ---- STAM-1: IStamina ----
         public float Top = 100f;          // the most it refills to now (the cold's cap)
         public bool NearFire;             // the refill runs faster (read only)
-        float workHold, warmth = 100f, refillWait; // STAM-2: the refill delay left
+        float workHold, warmth = 100f, refillWait, lastY = float.NaN; // STAM-2: the refill delay left
         float IStamina.Value => Stamina;
         float IStamina.Max => Settings ? Settings.stamina.max : 100f;
         float IStamina.Top => Top;
         bool IStamina.Exhausted => Exhausted;
-        public float SlopeCost(float deg) => Settings && Spec != null ? MoveRules.SlopeCost(Settings.stamina, Settings.slope, Spec, deg) : 0f;
+        public float SlopeCost(float deg) => Settings && Spec != null ? MoveRules.SlopeCost(Settings.stamina, Settings.slope, Spec, deg / Stretch) : 0f;
+        // SLOPE-50: the player's slope rules read the angle divided by this (1 = the old rules; other movers always 1)
+        public float Stretch => Settings && Spec != null && Spec == Settings.player && Settings.slope.walkCapDeg > 0f && Spec.refuseUpDeg > 1f ? Settings.slope.walkCapDeg / Spec.refuseUpDeg : 1f;
         public void Swing(float seconds)
         {
             if (!Settings || Spec == null || !Spec.usesStamina) return;
@@ -79,7 +81,17 @@ namespace GE.Survival.Move
             System.Func<float, float, float> H = w.SupportHeight;
             float ahead = H(p.x + dir.x * ss.probe, p.z + dir.z * ss.probe), behind = H(p.x - dir.x * ss.probe, p.z - dir.z * ss.probe);
             SlopeDeg = Mathf.Atan2(ahead - behind, 2f * ss.probe) * Mathf.Rad2Deg;
-            MoveRules.Slope(ss, Spec, SlopeDeg, out float slopeSpeed, out float slopeEffort, out Refused, out Scramble);
+            // PLAY-1: refuse and hands read the steeper of the centred and the forward probe (the centred one straddles a slope's
+            // foot: it read 41 deg at the foot of a 60 ramp, so the controller stopped you there, not the rules)
+            float steep = Mathf.Max(SlopeDeg, Mathf.Atan2(ahead - H(p.x, p.z), ss.probe) * Mathf.Rad2Deg);
+            float k = Stretch; MoveRules.Slope(ss, Spec, steep / k, out float slopeSpeed, out float slopeEffort, out Refused, out Scramble);
+            bool isPlayer = Spec == Settings.player; var cl = Settings.climb;
+            if (isPlayer && ss.walkCapDeg > 0f) { float lim = Mathf.Max(ss.walkCapDeg, cl.handsToDeg) + 5f; if (w.MinSlopeLimitDeg != lim) { w.MinSlopeLimitDeg = lim; w.ApplyBody(); } } // the controller follows the live hands top
+            bool handsGround = isPlayer && (Loose >= gs.bareUnder ? Kind != GroundKind.Ice : Kind == GroundKind.Rock);
+            Hands = MoveRules.Hands(cl, steep, handsGround, Spec.walkSpeed, out float handsShare, out bool handsRefused);
+            if (Hands) { Refused = false; Scramble = false; slopeSpeed = handsShare; slopeEffort = 1f; }
+            else if (handsRefused) { Refused = true; Scramble = false; slopeSpeed = 0f; }
+            if (isPlayer && Exhausted && steep > 10f) slopeSpeed *= cl.exhaustedUpShare;
 
             // MOVE-LOAD: the wind along the way you go and what you carry multiply with the snow
             var wl = Settings.windLoad; float kg = w.CarriedKg;
@@ -91,7 +103,7 @@ namespace GE.Survival.Move
             WindNoRun = MoveRules.Blocked(WindNoRun, Headwind, wl.noRunHeadwindMs, wl.runBackHeadwindMs, true);
             LoadNoRun = MoveRules.Blocked(LoadNoRun, kg, wl.noRunKg, wl.runBackKg, false);
             bool wantsSprint = sprintAsked && Spec.canSprint && g.CanRun && WadeShare > 0.99f && !Exhausted && !Scramble && !WindNoRun && !LoadNoRun;
-            float top = (wantsSprint ? Spec.sprintSpeed : Spec.walkSpeed) * share * slopeSpeed * (Exhausted ? Settings.stamina.exhaustedSpeed : 1f) * w.TestSpeedX;
+            float top = (wantsSprint ? Spec.sprintSpeed : Spec.walkSpeed) * (isPlayer ? cl.walkSpeedMul : 1f) * share * slopeSpeed * (Exhausted ? Settings.stamina.exhaustedSpeed : 1f) * w.TestSpeedX;
             var target = wantDir * top;
             if (Refused) // no way up: keep only the part of the move across the slope
             {
@@ -102,6 +114,10 @@ namespace GE.Survival.Move
             float fp = ss.fallProbe;
             var nn = new Vector3(H(p.x - fp, p.z) - H(p.x + fp, p.z), 2f * fp, H(p.x, p.z - fp) - H(p.x, p.z + fp)).normalized; FallDeg = Mathf.Acos(Mathf.Clamp01(nn.y)) * Mathf.Rad2Deg;
             float slideFrom = MoveRules.SlideFrom(ss, Kind, Loose, gs.bareUnder);
+            if (!(Kind == GroundKind.Ice && Loose < gs.bareUnder)) slideFrom *= k;
+            // SLOPE-50b (director 12-16): snow = walkable, so on snow the slide starts at the walk cap itself (deep loose snow holds longer still)
+            if (k != 1f && Loose >= gs.bareUnder) slideFrom = Mathf.Max(slideFrom, ss.walkCapDeg + ss.slideHoldPer10cm * Loose * 10f);
+            if (handsGround && cl.handsFromDeg > 0f) slideFrom = Mathf.Max(slideFrom, cl.handsToDeg); // PLAY-1: hands hold you up to the hands top
             Sliding = FallDeg >= slideFrom && w.Grounded;
             float rate;
             if (Sliding)
@@ -135,7 +151,9 @@ namespace GE.Survival.Move
                 var sr = Settings.stamina; float before = Stamina;
                 Top = sr.max * MoveRules.TopShare(sr, warmth);
                 NearFire = w.Env.Fed && w.Env.HeatC >= sr.fireRefillFromC;
-                Stamina = MoveRules.StaminaStep(sr, Stamina, Top, walkEffort, moving, Sprinting && moving, speedNow * dt, kg, workHold > 0f, NearFire, dt, ref Exhausted, ref refillWait);
+                float dy = p.y - lastY; lastY = p.y; // PLAY-1: the height cost (a teleport is not a climb)
+                float climb = !Sliding && w.Grounded && dy < 2f ? MoveRules.ClimbCost(cl, dy, steep, Hands) : 0f;
+                Stamina = MoveRules.StaminaStep(sr, Stamina, Top, walkEffort, moving, Sprinting && moving, speedNow * dt, kg, workHold > 0f, NearFire, dt, ref Exhausted, ref refillWait, climb);
                 workHold = Mathf.Max(0f, workHold - dt);
                 if (Stamina < before) StaminaSpent += before - Stamina;
             }

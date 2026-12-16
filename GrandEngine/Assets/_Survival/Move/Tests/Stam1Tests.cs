@@ -148,7 +148,7 @@ namespace GE.Survival.Move.Tests
                 bool Runs(out float top) { var st = new WalkStep(); b.Step(w, Vector3.forward, true, 0.02f, ref st); top = st.Target.magnitude; return st.Sprinting; }
                 Assert.IsTrue(Runs(out _), "full: a run");
                 b.Stamina = 0f; b.Exhausted = true;
-                Assert.IsFalse(Runs(out float walkTop), "empty: no run"); Assert.AreEqual(s.player.walkSpeed, walkTop, 1e-3f, "empty: a normal walk");
+                Assert.IsFalse(Runs(out float walkTop), "empty: no run"); Assert.AreEqual(s.player.walkSpeed * s.climb.walkSpeedMul, walkTop, 1e-3f, "empty: a normal walk (PLAY-1: x walkSpeedMul)");
                 b.Stamina = s.stamina.recoverAt - 1f; Assert.IsFalse(Runs(out _), "under recoverAt: still no run");
                 IStamina stam = b; Assert.AreEqual(s.stamina.exhaustedSwingTimeMul, stam.SwingTimeMul, 1e-5f, "exhausted: swings slower");
                 b.Stamina = s.stamina.recoverAt + 1f; b.Exhausted = false; Assert.IsTrue(Runs(out _), "back over recoverAt: a run");

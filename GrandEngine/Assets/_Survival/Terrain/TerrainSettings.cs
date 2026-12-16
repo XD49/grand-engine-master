@@ -66,6 +66,8 @@ namespace GE.Survival.Terrain
         [Tooltip("Its cell, m")] public float mapCell = 4f;
         [Header("VALLEY-NET-1 stage B: the land from the river net (off = the hand-built valley; numbers are guesses)")]
         [Tooltip("Make the land from the river net (5 km, rivers cutting rising ground, then the glacier rule) instead of the hand-built valley")] public bool fromNet = false;
+        [Tooltip("MOUNTAIN-1: the numbers block copied from the land tuner page (Copy settings), pasted here; empty = the built-in numbers. Only the net part is read (the seed and walk cap stay where they are)")]
+        [TextArea(2, 8)] public string netJson = "";
         [Tooltip("The start pond's half length, m (the seed picks between)")] public Vector2 netPondLong = new Vector2(30f, 60f);
         [Tooltip("...its half width, m")] public Vector2 netPondShort = new Vector2(14f, 28f);
         [Tooltip("A river's meander, a share of its flat floor's half width")] public float netMeanderShare = 0.35f;

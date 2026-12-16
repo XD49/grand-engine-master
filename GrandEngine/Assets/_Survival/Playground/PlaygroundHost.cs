@@ -1,0 +1,157 @@
+using GE.Survival.Core;
+using GE.Survival.Move;
+using UnityEngine;
+
+namespace GE.Survival.Playground
+{
+    // PLAY-1: the ground host of Survival_Playground. Makes the camera, look, the game's own walker (ValleySettings.walker) and
+    // the bench ground; MoveRig (one-scene mode, the game's MoveSettings) puts the game's move rules on the walker untouched.
+    // Readout (top left): slope under the feet, speed along the ground, climb rate, stamina, state.
+    // Keys: WASD/Shift/mouse as the game; 1..9, 0 jump to a lane foot (next/prev lane with ] and [); Home = overview start.
+    public sealed class PlaygroundHost : MonoBehaviour, IGroundHost
+    {
+        [SerializeField] ValleySettings settings;
+        [SerializeField] MoveSettings move; // only for its review look (the bright daylight the move bench uses), when reviewLightOnStart
+#if UNITY_EDITOR
+        public void EditorSet(ValleySettings s, MoveSettings m) { settings = s; move = m; }
+#endif
+        LookSettings Look => move && move.reviewLightOnStart && move.reviewLook != null ? move.reviewLook : settings.look;
+        public ValleySettings Settings => settings;
+        public PlaygroundCourse Course { get; private set; }
+        public GroundData Ground { get; private set; }
+        public GroundChunks Chunks { get; private set; }
+        public Walker Player { get; private set; }
+        public FollowCamera Camera { get; private set; }
+        public WalkerInput Input { get; private set; }
+        public Vector3 StartPoint { get; private set; }
+        public bool Ready { get; private set; }
+        event System.Action IGroundHost.WindowMoved { add { } remove { } }
+        LookSettings IGroundHost.Look => settings ? Look : null;
+        Material IGroundHost.GroundMaterial => settings ? settings.groundMaterial : null;
+
+        public MoveBody Body => Player ? Player.GetComponent<MoveBody>() : null;
+        public int LaneAt { get; private set; }
+        public float ClimbRate { get; private set; }   // m/min, smoothed
+        public float GroundSpeed { get; private set; } // m/s along the ground (3D), smoothed
+        public bool ShowReadout = true;
+        float lastY, lastT; Vector3 lastP;
+
+        void Awake()
+        {
+            if (!settings) { Debug.LogError("PlaygroundHost: no ValleySettings asset"); enabled = false; return; }
+            var camGo = new GameObject("Camera"); camGo.transform.SetParent(transform, false); camGo.tag = "MainCamera";
+            var cam = camGo.AddComponent<UnityEngine.Camera>(); cam.farClipPlane = 1500f;
+            Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = settings.camera;
+            camGo.AddComponent<AudioListener>();
+            var look = new GameObject("Look").AddComponent<SurvivalLook>(); look.transform.SetParent(transform, false);
+            look.Settings = JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(Look)); look.Cam = cam; look.Sun = SurvivalLook.MakeSun(look.transform); look.Apply();
+
+            var body = new GameObject("Player"); body.transform.SetParent(transform, false);
+            body.AddComponent<CharacterController>();
+            Player = body.AddComponent<Walker>(); Player.Settings = settings.walker; Player.ApplyBody();
+            var shape = GameObject.CreatePrimitive(PrimitiveType.Capsule); shape.name = "Body";
+            Destroy(shape.GetComponent<Collider>()); shape.transform.SetParent(body.transform, false);
+            shape.transform.localPosition = new Vector3(0f, settings.walker.height * 0.5f, 0f);
+            shape.transform.localScale = new Vector3(settings.walker.radius * 2f, settings.walker.height * 0.5f, settings.walker.radius * 2f);
+            if (settings.bodyMaterial) shape.GetComponent<Renderer>().sharedMaterial = settings.bodyMaterial;
+            Camera.Target = Player;
+            Input = gameObject.AddComponent<WalkerInput>(); Input.Walker = Player; Input.Cam = Camera;
+
+            float t0 = Time.realtimeSinceStartup;
+            Course = new PlaygroundCourse(); Ground = Course.Build();
+            var root = new GameObject("World").transform; root.SetParent(transform, false);
+            Chunks = new GameObject("Ground").AddComponent<GroundChunks>(); Chunks.transform.SetParent(root, false);
+            Chunks.Build(Ground, settings.generation.chunkSize, Look, settings.groundMaterial);
+            Signs(root);
+            Player.Ground = Ground;
+            StartPoint = Course.At(Course.Lanes[0], -10f);
+            Player.Place(StartPoint, 0f); Camera.ResetView(0f);
+            Ready = true;
+            Debug.Log($"PLAY ground {Ground.Nx}x{Ground.Nz} points, {Course.Lanes.Count} lanes, built in {(Time.realtimeSinceStartup - t0) * 1000f:0} ms");
+        }
+
+        // big angle numbers and the ground name: a sign over each lane foot, and the number painted flat on the run-up.
+        // Legacy TextMesh's own font material does not draw in URP: the glyphs go through a URP Unlit material, alpha-clipped
+        Material signMat; Font font;
+        void Signs(Transform root)
+        {
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            signMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "PlaygroundSign" };
+            signMat.SetFloat("_AlphaClip", 1f); signMat.EnableKeyword("_ALPHATEST_ON"); signMat.SetFloat("_Cutoff", 0.4f);
+            signMat.SetFloat("_Cull", 0f); signMat.SetColor("_BaseColor", new Color(0.08f, 0.08f, 0.1f));
+            Font.textureRebuilt += OnFontRebuilt;
+            foreach (var l in Course.Lanes)
+            {
+                string big = l.Ground == Footing.Ledge ? $"{l.LedgeM:0.#} m" : $"{l.Deg:0}°";
+                string small = l.Ground == Footing.Ledge ? "ledge" : l.Ground == Footing.Deep ? $"deep {l.SnowM * 100f:0} cm" : l.LengthM > 30f ? $"packed {l.LengthM:0} m" : l.Ground switch
+                { Footing.Packed => "packed", Footing.Rock => "rock", Footing.Ice => "ICE", _ => "scree" };
+                Text(root, big, new Vector3(l.X, 4.6f, -3f), Quaternion.identity, 1.6f);
+                Text(root, small, new Vector3(l.X, 3.3f, -3f), Quaternion.identity, 0.6f);
+                Text(root, big, new Vector3(l.X, Ground.SurfaceHeight(l.X, -8f) + 0.03f, -8f), Quaternion.Euler(90f, 0f, 0f), 2.2f);
+            }
+            signMat.SetTexture("_BaseMap", font.material.mainTexture);
+        }
+        void OnFontRebuilt(Font f) { if (f == font && signMat) signMat.SetTexture("_BaseMap", f.material.mainTexture); }
+        void OnDestroy() { Font.textureRebuilt -= OnFontRebuilt; }
+        void Text(Transform root, string s, Vector3 at, Quaternion rot, float heightM)
+        {
+            var go = new GameObject("Sign " + s); go.transform.SetParent(root, false); go.transform.SetPositionAndRotation(at, rot);
+            var t = go.AddComponent<TextMesh>(); t.text = s; t.font = font; t.fontSize = 64; t.characterSize = heightM / 6.4f;
+            t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center; t.color = Color.white;
+            go.GetComponent<MeshRenderer>().sharedMaterial = signMat;
+        }
+
+        // ---------------- keys, readout numbers ----------------
+        public void GoToLane(int k, float z = -8f)
+        {
+            k = Mathf.Clamp(k, 0, Course.Lanes.Count - 1); LaneAt = k;
+            Player.Place(Course.At(Course.Lanes[k], z), 0f); Camera.ResetView(0f);
+            var b = Body; if (b) b.ResetStamina();
+        }
+
+        void Update()
+        {
+            if (!Ready) return;
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && Input.enabled)
+            {
+                if (kb.rightBracketKey.wasPressedThisFrame) GoToLane(LaneAt + 1);
+                if (kb.leftBracketKey.wasPressedThisFrame) GoToLane(LaneAt - 1);
+                if (kb.homeKey.wasPressedThisFrame) GoToLane(0);
+                for (int n = 1; n <= 9; n++) if (kb[UnityEngine.InputSystem.Key.Digit1 + (n - 1)].wasPressedThisFrame) GoToLane((n - 1) * PlaygroundCourse.PerAngle);
+                if (kb.digit0Key.wasPressedThisFrame) GoToLane(Course.Lanes.Count - PlaygroundCourse.LongAngles.Length);
+                if (kb.tabKey.wasPressedThisFrame) ShowReadout = !ShowReadout;
+            }
+            var p = Player.transform.position; float dt = Time.time - lastT;
+            if (dt > 0f && lastT > 0f)
+            {
+                float a = 1f - Mathf.Exp(-dt / 0.6f), dist = (p - lastP).magnitude;
+                if (dist < 3f) { ClimbRate = Mathf.Lerp(ClimbRate, (p.y - lastY) / dt * 60f, a); GroundSpeed = Mathf.Lerp(GroundSpeed, dist / dt, a); }
+            }
+            lastY = p.y; lastP = p; lastT = Time.time;
+        }
+
+        public string State(MoveBody b) => b == null ? "-" : b.Sliding ? "slide" : b.Refused ? "refused" : b.Hands ? "hands" : b.Scramble ? "scramble" : b.Exhausted ? "walk (exhausted)" : b.Sprinting ? "run" : "walk";
+
+        void OnGUI()
+        {
+            var b = Body; if (!ShowReadout || !Ready || b == null) return;
+            GUI.color = Color.white; GUI.Box(new Rect(10, 10, 400, 186), GUIContent.none);
+            float y = 14; void Line(string s) { GUI.Label(new Rect(18, y, 390, 20), s); y += 18; }
+            var l = Course.Lanes[Mathf.Clamp(Mathf.RoundToInt(Player.transform.position.x / PlaygroundCourse.Pitch), 0, Course.Lanes.Count - 1)];
+            Line($"lane {l.Name}   ({PlaygroundCourse.GroundName(l)})");
+            Line($"slope under the feet {b.FallDeg:0} deg   along the way {b.SlopeDeg:0} deg");
+            Line($"speed along the ground {GroundSpeed:0.00} m/s");
+            Line($"climb rate {ClimbRate:0} m/min");
+            Line($"stamina {b.Stamina:0} / {b.Top:0}{(b.Exhausted ? "  EXHAUSTED" : "")}");
+            Line($"state {State(b).ToUpperInvariant()}");
+            if (move)
+            {
+                var c = move.climb;
+                Line($"climb: free under {c.freeDeg:0} deg, full cost {c.staminaPerMetreUp:0.00}/m up from {c.fullCostDeg:0} deg");
+                Line($"hands {c.handsFromDeg:0}-{c.handsToDeg:0} deg (x{c.handsStaminaMul:0.#} cost)   walk x{c.walkSpeedMul:0.00}");
+            }
+            Line("] [ next/prev lane   1-9 angles 0..60   0 long slopes   Tab hide");
+        }
+    }
+}

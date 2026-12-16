@@ -406,11 +406,15 @@ namespace GE.Survival.Core
             float cx = Data.Origin.x + (t % tilesX + 0.5f) * span - Focus.x, cz = Data.Origin.y + (t / tilesX + 0.5f) * span - Focus.z;
             return cx * cx + cz * cz;
         }
+        public const int RebuiltSoonFrames = 10; public int RebuiltSoon { get; private set; }
+        readonly Dictionary<int, int> builtAt = new Dictionary<int, int>();
         void BuildOne(int t)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
             BuildTile(t % tilesX, t / tilesX); Rebuilds++;
             LastRebuildMs = (float)sw.Elapsed.TotalMilliseconds;
+            // PRINT-COST (profile): a tile built again within RebuiltSoonFrames of its last build (a foot still sinking)
+            int fr = Time.frameCount; if (builtAt.TryGetValue(t, out int was) && fr - was <= RebuiltSoonFrames) RebuiltSoon++; builtAt[t] = fr;
         }
         void LateUpdate() { using (pLate.Auto()) { if (Application.isPlaying) FlushBudget(); else Flush(); } }
         static readonly Unity.Profiling.ProfilerMarker pLate = new("GE.Prints.Late"), pHeights = new("GE.Prints.Heights"), pVerts = new("GE.Prints.Verts"), pUpload = new("GE.Prints.Upload");
