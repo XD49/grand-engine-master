@@ -14,6 +14,11 @@ namespace GE.Survival.Anim
         [SerializeField] AnimSettings settings;
         [SerializeField] SurvivalValley valley;
         public void EditorSet(AnimSettings s, SurvivalValley v) { settings = s; valley = v; }
+        // LOOP-A (12-17): a guest body on any ground host (the river land's TerrainOne): set before Start; the host's player may come
+        // later (the land builds first), the body goes on when it is there
+        [System.NonSerialized] IGroundHost guestHost; bool waitHost;
+        public void SetGuestHost(AnimSettings s, IGroundHost h) { settings = s; valley = null; guestHost = h; }
+        IGroundHost H => valley ? valley : guestHost;
 
         public AnimSettings Settings => settings;
         public SurvivalValley Valley => valley;
@@ -36,11 +41,16 @@ namespace GE.Survival.Anim
 
         void Start()
         {
-            if (!settings || !valley || !settings.bodyPrefab) { Debug.LogError("AnimRig: settings, valley or body prefab missing"); enabled = false; return; }
+            if (!settings || H == null || (!Guest && !valley) || !settings.bodyPrefab) { Debug.LogError("AnimRig: settings, valley or body prefab missing"); enabled = false; return; }
+            if (H.Player == null) { waitHost = true; return; } // a guest on a host still building: Update starts it
+            Begin();
+        }
+        void Begin()
+        {
             settings = Instantiate(settings); // a Play copy: the F-key switches never write into the asset (Play twice = same)
             baseRunClipSpeed = settings.stride.runClipSpeed;
-            var capsule = valley.Player.transform.Find("Body"); if (capsule) capsule.gameObject.SetActive(false);
-            look = valley.GetComponentInChildren<SurvivalLook>();
+            var capsule = H.Player.transform.Find("Body"); if (capsule) capsule.gameObject.SetActive(false);
+            look = H is Component hc ? hc.GetComponentInChildren<SurvivalLook>() : null;
             if (Guest) { ShowHud = false; SetBody(GuestIndex()); return; }
             SyncFirm();
             BindPrints();
@@ -56,12 +66,12 @@ namespace GE.Survival.Anim
             if (i < 0 || i >= BodyCount || !BodyPrefab(i)) { Debug.LogError($"AnimRig: no body {i}"); return; }
             if (Body) { Body.gameObject.SetActive(false); Destroy(Body.gameObject); }
             BodyIndex = i;
-            var player = valley.Player;
+            var player = H.Player;
             var body = Instantiate(BodyPrefab(i), player.transform, false); body.name = "Body: " + BodyName;
             body.transform.localPosition = Vector3.zero; body.transform.localRotation = Quaternion.identity;
             var a = body.GetComponent<Animator>(); if (!a) a = body.AddComponent<Animator>();
             a.runtimeAnimatorController = settings.controller; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            Body = body.AddComponent<BodyRig>(); Body.Settings = settings; Body.Walker = player; Body.Ground = valley.Ground;
+            Body = body.AddComponent<BodyRig>(); Body.Settings = settings; Body.Walker = player; Body.Ground = H.Ground;
             if (Guest) { Body.Pressed = (x, z) => false; Body.Press = (p, q) => { }; Body.PloughPress = (p, q, y) => { }; }
             else { Body.Pressed = Pressed; Body.Press = Press; Body.PloughPress = PloughPress; }
             ApplyTexture();
@@ -201,8 +211,9 @@ namespace GE.Survival.Anim
 
         void Update()
         {
+            if (waitHost) { if (H != null && H.Player != null) { waitHost = false; Begin(); } return; }
             if (!Body) return;
-            Body.Ground = valley.Ground; // a rebuilt valley is a new ground
+            Body.Ground = H.Ground; // a rebuilt valley is a new ground
             if (Guest) return;
             if (settings.snow.finePrints && (!Prints || Prints.Data != valley.Ground)) { pressed.Clear(); PrintCount = 0; BindPrints(); }
             SyncFirm(); SyncMove();
@@ -270,17 +281,17 @@ namespace GE.Survival.Anim
         {
             // review light: the sun from over the camera's shoulder, so the side we look at is lit (the look sets the sun every
             // frame before this runs)
-            if (ReviewLight && settings.reviewSunFromCamera && look && look.Sun && valley.Camera)
+            if (ReviewLight && settings.reviewSunFromCamera && look && look.Sun && H.Camera)
             {
-                var f = Vector3.ProjectOnPlane(valley.Camera.Cam.transform.forward, Vector3.up); if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
+                var f = Vector3.ProjectOnPlane(H.Camera.Cam.transform.forward, Vector3.up); if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
                 look.Sun.transform.rotation = Quaternion.Euler(settings.reviewSunPitch, Quaternion.LookRotation(f).eulerAngles.y + settings.reviewSunYaw, 0f);
             }
-            if (ViewStep > 0 && valley.Camera && valley.Player)
+            if (ViewStep > 0 && H != null && H.Camera && H.Player)
             {
-                var cam = valley.Camera.transform; float d = ViewStep == 1 ? settings.view.normalBack : settings.view.farBack;
-                cam.position = valley.Player.transform.position + Vector3.up * settings.view.aimHeight - cam.forward * d;
+                var cam = H.Camera.transform; float d = ViewStep == 1 ? settings.view.normalBack : settings.view.farBack;
+                cam.position = H.Player.transform.position + Vector3.up * settings.view.aimHeight - cam.forward * d;
             }
-            if (Body && valley.Ready && valley.Player.Speed > 0.3f) { Meter.Forward = valley.Player.transform.forward; Meter.Sample(SoleGround, Time.deltaTime); }
+            if (Body && H.Ready && H.Player.Speed > 0.3f) { Meter.Forward = H.Player.transform.forward; Meter.Sample(SoleGround, Time.deltaTime); }
         }
 
         void OnGUI()

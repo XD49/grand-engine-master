@@ -38,7 +38,7 @@ namespace GE.Survival.FireScene
         {
             one = FindAnyObjectByType<OneRig>();
             if (!On || !anim || !one) { if (On) Debug.LogWarning("ColdMannequin: anim settings or OneRig missing"); return; }
-            Rig = gameObject.AddComponent<AnimRig>(); Rig.Guest = true; Rig.GuestBody = body; Rig.EditorSet(anim, one.FixedValley);
+            Rig = gameObject.AddComponent<AnimRig>(); Rig.Guest = true; Rig.GuestBody = body; if (one.FixedValley) Rig.EditorSet(anim, one.FixedValley); else Rig.SetGuestHost(anim, one.Valley); // LOOP-A: the river land too
             if (!GetComponent<ColdBodyFrost>()) gameObject.AddComponent<ColdBodyFrost>(); // COLD-1 (5): body frost, the pack tube, the edge figure
             LookTest.HandLamp = () => Hand && Hand.HasLamp && LookTest.I && LookTest.I.Flashlight ? Hand.Lamp : (Pose?)null;
         }
