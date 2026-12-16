@@ -93,6 +93,7 @@ namespace GE.Survival.Move
         [Tooltip("Slide: acceleration down the fall line, m/s^2 per unit of sin(angle)")] public float slideAccel = 6f;
         [Tooltip("Slide: top speed, m/s")] public float slideTop = 9f;
         [Tooltip("Slide: how much of your asked-for move still counts")] public float slideControl = 0.25f;
+        [Tooltip("SLOPE-50 (director 12-16): the player's hard uphill cap, deg. Every slope rule of the player (speed curve, scramble, refuse, slide; not bare ice) is stretched by walkCapDeg / the player's refuseUpDeg, so the slowness he had at the old cap is what he gets here and flatter ground is faster. 0 = the old rules")] public float walkCapDeg = 50f;
         [Tooltip("Grade is measured over this many m ahead and behind")] public float probe = 0.75f;
         [Tooltip("The fall line (slides) is measured over this many m each side, so a trench wall is not a slope")] public float fallProbe = 1f;
     }

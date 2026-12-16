@@ -37,7 +37,9 @@ namespace GE.Survival.Move
         float IStamina.Max => Settings ? Settings.stamina.max : 100f;
         float IStamina.Top => Top;
         bool IStamina.Exhausted => Exhausted;
-        public float SlopeCost(float deg) => Settings && Spec != null ? MoveRules.SlopeCost(Settings.stamina, Settings.slope, Spec, deg) : 0f;
+        public float SlopeCost(float deg) => Settings && Spec != null ? MoveRules.SlopeCost(Settings.stamina, Settings.slope, Spec, deg / Stretch) : 0f;
+        // SLOPE-50: the player's slope rules read the angle divided by this (1 = the old rules; other movers always 1)
+        public float Stretch => Settings && Spec != null && Spec == Settings.player && Settings.slope.walkCapDeg > 0f && Spec.refuseUpDeg > 1f ? Settings.slope.walkCapDeg / Spec.refuseUpDeg : 1f;
         public void Swing(float seconds)
         {
             if (!Settings || Spec == null || !Spec.usesStamina) return;
@@ -79,7 +81,7 @@ namespace GE.Survival.Move
             System.Func<float, float, float> H = w.SupportHeight;
             float ahead = H(p.x + dir.x * ss.probe, p.z + dir.z * ss.probe), behind = H(p.x - dir.x * ss.probe, p.z - dir.z * ss.probe);
             SlopeDeg = Mathf.Atan2(ahead - behind, 2f * ss.probe) * Mathf.Rad2Deg;
-            MoveRules.Slope(ss, Spec, SlopeDeg, out float slopeSpeed, out float slopeEffort, out Refused, out Scramble);
+            float k = Stretch; MoveRules.Slope(ss, Spec, SlopeDeg / k, out float slopeSpeed, out float slopeEffort, out Refused, out Scramble);
 
             // MOVE-LOAD: the wind along the way you go and what you carry multiply with the snow
             var wl = Settings.windLoad; float kg = w.CarriedKg;
@@ -102,6 +104,9 @@ namespace GE.Survival.Move
             float fp = ss.fallProbe;
             var nn = new Vector3(H(p.x - fp, p.z) - H(p.x + fp, p.z), 2f * fp, H(p.x, p.z - fp) - H(p.x, p.z + fp)).normalized; FallDeg = Mathf.Acos(Mathf.Clamp01(nn.y)) * Mathf.Rad2Deg;
             float slideFrom = MoveRules.SlideFrom(ss, Kind, Loose, gs.bareUnder);
+            if (!(Kind == GroundKind.Ice && Loose < gs.bareUnder)) slideFrom *= k;
+            // SLOPE-50b (director 12-16): snow = walkable, so on snow the slide starts at the walk cap itself (deep loose snow holds longer still)
+            if (k != 1f && Loose >= gs.bareUnder) slideFrom = Mathf.Max(slideFrom, ss.walkCapDeg + ss.slideHoldPer10cm * Loose * 10f);
             Sliding = FallDeg >= slideFrom && w.Grounded;
             float rate;
             if (Sliding)
