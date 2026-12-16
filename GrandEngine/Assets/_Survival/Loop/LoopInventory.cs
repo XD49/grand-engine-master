@@ -31,7 +31,7 @@ namespace GE.Survival.Loop
         public string LastSay = "";
         public int Stored, Gathered, CameUp;              // counts for the gate
 
-        WoodFireRig rig; LoopRig loop; NightScene ns; ColdBody cold; OneRig one; ItemsRig items; LoopCraft craft;
+        WoodFireRig rig; LoopRig loop; NightScene ns; ColdBody cold; OneRig one; ItemsRig items; LoopCraft craft; LoopHaul haul;
         WoodPiece upNext; int upWait; float fDownAt = -1f, qDownAt = -1f; bool fHeld, qHeld; int deaths0 = -1, restarts0 = -1;
         Vector3 lastAlive; int pickA = -1; bool wasDying;
 
@@ -39,7 +39,7 @@ namespace GE.Survival.Loop
 
         void Update()
         {
-            if (!rig) { rig = GetComponent<WoodFireRig>(); loop = GetComponent<LoopRig>(); craft = GetComponent<LoopCraft>(); ns = GetComponent<NightScene>(); cold = GetComponent<ColdBody>(); one = FindAnyObjectByType<OneRig>(); }
+            if (!rig) { rig = GetComponent<WoodFireRig>(); loop = GetComponent<LoopRig>(); craft = GetComponent<LoopCraft>(); haul = GetComponent<LoopHaul>(); ns = GetComponent<NightScene>(); cold = GetComponent<ColdBody>(); one = FindAnyObjectByType<OneRig>(); }
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
             if (!items) items = FindAnyObjectByType<ItemsRig>();
@@ -96,6 +96,7 @@ namespace GE.Survival.Loop
             {
                 if (craft.PlacingBench) { craft.SetBench(); return; }
                 if (craft.ListShown) { craft.ListShown = false; return; } // F closes the bench's list wherever he looks
+                if (haul && haul.TapF()) return; // LOOP-F: the sledge (rope, a log laid on, one off)
                 if (craft.BenchAimed()) { craft.UseBench(); return; }
             }
             if (BundleAimed(out var bundle)) { TakeBundle(bundle); return; }
@@ -401,6 +402,9 @@ namespace GE.Survival.Loop
                 for (int i = 0; i < cells.Count; i++) if (RectTransformUtility.RectangleContainsScreenPoint(cells[i].rt, m, hit)) { Click(i); break; }
                 if (craft) for (int i = 0; i < byRows.Count; i++) if (RectTransformUtility.RectangleContainsScreenPoint(byRows[i].rt, m, hit)) { ByHand(i); break; }
             }
+            // LOOP-F: the bench's list, the sledge ready: a click on it makes the sledge (the cursor is free while it is ready)
+            if (craft && craft.ListShown && craft.SledgeReady && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && listRoot.gameObject.activeSelf)
+            { var hit2 = hud.renderMode == RenderMode.ScreenSpaceOverlay ? null : hud.worldCamera; if (RectTransformUtility.RectangleContainsScreenPoint(listRoot, Mouse.current.position.ReadValue(), hit2)) craft.MakeSledge(); }
             if (shownVersion == Inv.Version && shownSel == Inv.Selected && shownPick == pickA && shownPack == PackShown) return;
             shownVersion = Inv.Version; shownSel = Inv.Selected; shownPick = pickA; shownPack = PackShown;
             for (int i = 0; i < cells.Count; i++)

@@ -74,9 +74,10 @@ namespace GE.Survival.Loop.EditorTools
             var loop = fire.gameObject.AddComponent<LoopRig>(); loop.settings = ls;
             var inv = fire.gameObject.AddComponent<LoopInventory>(); inv.settings = ls;
             var craft = fire.gameObject.AddComponent<LoopCraft>(); craft.settings = ls;
+            var haul = fire.gameObject.AddComponent<LoopHaul>(); haul.settings = ls;
             var items = new GameObject("Items (LOOP-E: set by hand)").AddComponent<GE.Survival.Items.ItemsRig>();
             var mq = new GameObject("Mannequin").AddComponent<ColdMannequin>(); mq.EditorSet(anim);
-            foreach (var o in new Object[] { valley, move, dig, snow, one, fire, nsc, cb, loop, inv, craft, items, mq }) EditorUtility.SetDirty(o);
+            foreach (var o in new Object[] { valley, move, dig, snow, one, fire, nsc, cb, loop, inv, craft, haul, items, mq }) EditorUtility.SetDirty(o);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("LOOPC scene written: " + ScenePath);
@@ -202,7 +203,7 @@ namespace GE.Survival.Loop.EditorTools
         static void Step()
         {
             if (!running) return;
-            if (EditorApplication.timeSinceStartup - t0 > 1800) { fails.Add("timeout"); Done(); return; }
+            if (EditorApplication.timeSinceStartup - t0 > 3600) { fails.Add("timeout"); Done(); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return;
             GateInput.Tick();
             try { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
@@ -336,6 +337,8 @@ namespace GE.Survival.Loop.EditorTools
 
             yield return StepD();
             yield return StepE();
+            yield return StepF();
+            yield return BurnTable();
 
             // 4. the fire dies -> the run is over (the gate burns the camp to ash at once: the clock's own burn-down takes minutes)
             foreach (var p in rig.W.Pieces) if (!p.Held && Flat(p.Mid - ns.Camp).magnitude < 1.6f) for (int i = 0; i < p.S.Length; i++) { p.S[i].S = SegState.Ash; p.S[i].Heat = 0f; }
@@ -377,7 +380,7 @@ namespace GE.Survival.Loop.EditorTools
             // R resets all: the inventory, the axe, the bench, the stones taken
             var kR = K; var oldStream = kR.Stream; O.StartOver(); t = Time.time; while (Time.time - t < 20f && (kR.Stream == oldStream || kR.Stream == null)) yield return null; yield return Seconds(1f);
             int stones = 0; foreach (var s2 in kR.Items.ByHand) if (s2) stones++;
-            Check(invD.Inv.Total == 0 && !N.Has("axe") && kR.TheBench == null && kR.RockLeft.Count == 0 && kR.Items.Taken.Count == 0 && stones == ls0.edgeRocks + ls0.cobbles + ls0.reedTufts && invD.Bundles.Count == 0,
+            Check(invD.Inv.Total == 0 && !N.Has("axe") && kR.TheBench == null && H.TheSledge == null && kR.RockLeft.Count == 0 && kR.Items.Taken.Count == 0 && stones == ls0.edgeRocks + ls0.cobbles + ls0.reedTufts && invD.Bundles.Count == 0,
                 $"R resets all: inventory {invD.Inv.Total}, kit axe {N.Has("axe")}, bench {(kR.TheBench == null ? "gone" : "still there")}, stones laid again {stones}, bundles {invD.Bundles.Count}");
             // CAM-DROP (director 12-17): ten puts-down from the bar by Q, G and the bar key, through the real keys; the camera and body hold
             Time.captureFramerate = 60; GateInput.Begin(); yield return null; yield return null;
@@ -415,14 +418,159 @@ namespace GE.Survival.Loop.EditorTools
             return ray.GetPoint(3f);
         }
 
+        // ---------------- the burn-time table (Lead 12-17, with step F: "fire size = reach" is burn time) ----------------
+
+        // ---------------- step F: the big tree, logs, the sledge (LOOP-F) ----------------
+        static LoopHaul H => Object.FindAnyObjectByType<LoopHaul>();
+        public static string HaulTable = "";
+        static IEnumerator StepF()
+        {
+            var h = H; var k = K; var inv = I; var rig = W; var ns = N; var o = O; var ls = k.settings; var axe = rig.GetComponent<WoodAxe>(); var body = B; var fire = ns.Camp;
+            if (!h || h.Big.Count == 0 || k.TheBench == null || !k.TheBench.Built) { fails.Add($"LOOP-F: no big trees / bench (haul {h != null}, big {(h ? h.Big.Count : 0)}, bench {(k.TheBench != null)})"); yield break; }
+            // the gate keeps the camp fire alive through this long step (two thick sticks laid on): the loop's run-over is not this step's test
+            for (int i = 0; i < 2; i++) { var fd = Stick(fire + Quaternion.Euler(0f, 90f * i, 0f) * Vector3.right * 0.15f, 9f, 0.6f, 90f * i); }
+            var bench = k.TheBench.At; var home = bench + Flat(fire - bench).normalized * 1.5f + Vector3.Cross(Vector3.up, Flat(fire - bench).normalized) * 1.5f;
+            WoodAxe.Standing bt = null; foreach (var t in h.Big) if (bt == null || Flat(t.At - fire).magnitude < Flat(bt.At - fire).magnitude) bt = t;
+            float treeM = Flat(bt.At - fire).magnitude, felt = 0f;
+            Check(treeM >= 120f && treeM <= 150f && bt.ButtCm >= 30f && bt.H >= 12f, $"the big trees: {h.Big.Count}, the nearer {treeM:0} m from the fire ({bt.ButtCm:0} cm butt, {bt.H:0.0} m)");
+            // bare hands refuse it
+            int axeAt = -1; for (int i = 0; i < inv.Inv.Size; i++) if (inv.Inv.Slots[i].Id == "axe") { axeAt = i; break; }
+            if (axeAt < 0) { inv.Inv.Add("axe", "axe"); for (int i = 0; i < inv.Inv.Size; i++) if (inv.Inv.Slots[i].Id == "axe") { axeAt = i; break; } }
+            // 1. the walk out (empty)
+            var toFire = Flat(fire - bt.At).normalized; var side = Vector3.Cross(Vector3.up, toFire);
+            yield return WalkTo(bt.At + toFire * 1.1f, "to the big tree", 200f); var walkOut = LastRun; float walkOutDrain = LastDrain;
+            Check(Flat(o.Valley.Player.transform.position - bt.At).magnitude < 3f, $"walked out to the big tree: {walkOut.Dist:0} m in {walkOut.Time:0} s ({walkOut.Dist / Mathf.Max(1f, walkOut.Time):0.00} m/s), stamina spent {walkOut.Spent:0}");
+            if (Flat(o.Valley.Player.transform.position - bt.At).magnitude >= 3f) Face(bt.At + toFire * 1.1f, bt.At);
+            // 2. fell it with the axe
+            Face(bt.At + toFire * 1.1f, bt.At); yield return null;
+            if (inv.Inv.Selected != axeAt) inv.Select(axeAt); yield return null; yield return null;
+            int burnt0 = L.BurntIds.Count; float st0 = body.Stamina, stMin = body.Stamina, exT = 0f, tc = Time.time; float drain = 0f;
+            axe.GateTree = bt; k.GateChop = true;
+            while (!bt.Falling && Time.time - tc < 400f) { stMin = Mathf.Min(stMin, body.Stamina); if (body.Exhausted) exT += Time.deltaTime; drain += Mathf.Min(0f, C.RateNow) * Time.deltaTime; Warm(); yield return null; }
+            k.GateChop = false; axe.GateTree = null; float fellS = Time.time - tc; felt = -drain;
+            Check(bt.Falling && h.StrikesOn(bt) >= ls.bigFellStrikes && fellS >= 60f && fellS <= 180f, $"the big tree felled with the axe: {h.StrikesOn(bt)} strikes (bigFellStrikes {ls.bigFellStrikes}; the axe's own count {bt.Need}), {fellS:0} s of chopping, stamina {st0:0} -> lowest {stMin:0}, exhausted {exT:0} s (the rests)");
+            for (float w = 0f; w < 4f; w += Time.deltaTime) { Warm(); yield return null; }
+            var stem = axe.LastStem;
+            Check(stem != null && rig.W.Pieces.Contains(stem) && stem.Cm >= ls.logMinCm && stem.Len >= 8f && L.BurntIds.Count == burnt0, $"it did not shatter: one stem {(stem != null ? $"{stem.Len:0.0} m, {stem.Cm:0} cm" : "none")} on the ground");
+            Shot("15_big_tree_felled", bt.At + toFire * 4f + side * 6f + Vector3.up * 2.6f, stem != null ? stem.Mid : bt.At, $"the big tree ({bt.ButtCm:0} cm, {bt.H:0} m) down after {fellS:0} s of chopping: one stem, not shattered");
+            // 3. cut it into logs (the axe's cut ring offered logLenM)
+            int Logs(out List<WoodPiece> l) { l = new List<WoodPiece>(); foreach (var p in rig.W.Pieces) if (!p.Held && h.IsLog(p) && Flat(p.Mid - bt.At).magnitude < 20f) l.Add(p); return l.Count; }
+            int cuts = 0; float cutT0 = Time.time, cutSt = 0f; var cutLens = new List<float>();
+            for (int guard = 0; guard < 14 && Logs(out _) < 8; guard++)
+            {
+                WoodPiece s2 = null; foreach (var p in rig.W.Pieces) if (!p.Held && p.Cm >= ls.logMinCm && p.Len > ls.logLenM + 0.3f && Flat(p.Mid - bt.At).magnitude < 20f && (s2 == null || p.Len > s2.Len)) s2 = p;
+                if (s2 == null) break;
+                var at = s2.A + (s2.B - s2.A).normalized * ls.logLenM; var ax = Flat(s2.B - s2.A).normalized; var perp = Vector3.Cross(Vector3.up, ax);
+                Face(at + perp * 1.0f, at); o.Valley.Camera.Pitch = 30f; yield return null; yield return null;
+                int n0 = rig.W.Pieces.Count; axe.GateTarget = s2; k.GateChop = true; float t1 = Time.time; float sA = body.StaminaSpent;
+                while (rig.W.Pieces.Count == n0 && Time.time - t1 < 90f) { Warm(); yield return null; }
+                k.GateChop = false; axe.GateTarget = null; cutSt += body.StaminaSpent - sA; cuts++;
+                yield return null;
+            }
+            int nl = Logs(out var logs); foreach (var p in logs) cutLens.Add(p.Len);
+            string lens = ""; foreach (var p in logs) lens += $"{p.Len:0.00}m/{p.Cm:0}cm/{p.Kg:0}kg ";
+            Check(nl >= 8, $"cut into logs with the axe: {cuts} cuts in {Time.time - cutT0:0} s, {nl} logs ({lens})");
+            Shot("16_logs_cut", bt.At + toFire * 3f + side * 5f + Vector3.up * 2.4f, logs.Count > 0 ? logs[logs.Count / 2].Mid : bt.At, $"the stem cut into {nl} logs of about {ls.logLenM:0.0} m");
+            if (inv.Inv.Selected == axeAt) inv.Select(axeAt); yield return null; // the axe away: empty hands
+            // 4. one log home by the arms (or dragged, over the hands' weight line)
+            logs.Sort((a, b) => a.Kg.CompareTo(b.Kg)); var log = logs[logs.Count / 2];
+            var ldir = Flat(log.B - log.A).normalized; var lp = Vector3.Cross(Vector3.up, ldir);
+            Face(log.Mid + lp * 0.9f, log.Mid); o.Valley.Camera.Pitch = 35f; yield return null; yield return null;
+            int bagBefore = inv.Inv.Total; inv.TapF(); yield return null; yield return null;
+            bool dragged = rig.Dragged == log, inArms = rig.Hands.Contains(log);
+            Check((dragged || inArms) && inv.Inv.Total == bagBefore && h.NoRun, $"F on a log ({log.Kg:0} kg, {log.Cm:0} cm, {log.Len:0.0} m): {(dragged ? "dragged by one end (over the hands' line)" : "in the arms, alone")}, not in the inventory; no run");
+            yield return WalkTo(home, "a log home", 400f); var armHome = LastRun; float armDrain = LastDrain;
+            Shot("17_log_home", home + side * 3f + Vector3.up * 2f - toFire * 2f, o.Valley.Player.transform.position + Vector3.up * 0.6f, $"a log home {(dragged ? "dragged" : "in the arms")}: {armHome.Dist:0} m in {armHome.Time:0} s");
+            if (rig.Dragged == log) rig.FTap(); else rig.QAll(); yield return Seconds(1f);
+            Check(Flat(log.Mid - bench).magnitude <= ls.benchLogReachM && armHome.Dist > 100f, $"the log home by {(dragged ? "drag" : "arms")}: {armHome.Dist:0} m in {armHome.Time:0} s ({armHome.Dist / Mathf.Max(1f, armHome.Time):0.00} m/s), stamina spent {armHome.Spent:0}, lowest {armHome.MinStamina:0}; it lies {Flat(log.Mid - bench).magnitude:0.0} m from the bench");
+            // the walk back out, empty (the arm trip's second half)
+            yield return WalkTo(bt.At + toFire * 3f, "back out for the next log", 200f); var armBack = LastRun; float backDrain = LastDrain;
+            // 5. the other three logs for the sledge: the gate lays them by the bench (the same trip three more times; measured once above)
+            int moved = 0; foreach (var p in logs) { if (p == log || moved >= ls.sledgeLogs - 1) continue; var at = bench + Quaternion.Euler(0f, 40f * moved, 0f) * Vector3.right * 2.2f; rig.PlaceAt(p, at, Vector3.forward); moved++; }
+            Face(bench + Flat(fire - bench).normalized * 2f, bench); yield return null;
+            int reeds0 = inv.Inv.CountOf("reeds"), byBench0 = k.LogsByBench().Count;
+            Check(byBench0 >= ls.sledgeLogs && reeds0 >= ls.sledgeCord && k.SledgeReady, $"by the bench: {byBench0} logs (one carried, {moved} laid there by the gate), reeds {reeds0}: the sledge line is live");
+            // 6. the bench: the sledge
+            o.Valley.Camera.Pitch = 30f; yield return null; inv.TapF(); yield return null; yield return null;
+            Check(k.ListShown && k.BenchList().Contains("READY"), $"F on the bench: {k.BenchList().Replace("\n", " | ")}");
+            var uiCam = new GameObject("still UI camera").AddComponent<Camera>(); uiCam.enabled = false; uiCam.cullingMask = 1 << 5; uiCam.clearFlags = CameraClearFlags.Nothing;
+            uiCam.nearClipPlane = 0.1f; LoopInventory.StillCam = uiCam; LoopInventory.StillMode = true; uiShotCam = uiCam; yield return null;
+            var pl = o.Valley.Player.transform; Vector3 StillAt() => pl.position + pl.right * 1.6f + pl.forward * 1.3f + Vector3.up * 1.4f; Vector3 StillLook() => pl.position + Vector3.up * 1.1f + pl.forward * 0.2f;
+            Shot("18_bench_sledge_ready", StillAt(), StillLook(), "F on the bench: 4 logs by it and 6 reeds: the sledge line is live (click it)");
+            bool made = k.MakeSledge(); yield return null; yield return null; // the list's click calls this
+            var sl = h.TheSledge;
+            Check(made && sl != null && k.LogsByBench().Count == byBench0 - ls.sledgeLogs && inv.Inv.CountOf("reeds") == reeds0 - ls.sledgeCord && k.BenchList().Contains("nothing more yet"),
+                $"the sledge made beside the bench ({(sl != null ? Flat(sl.At - bench).magnitude : -1f):0.0} m off): logs by the bench {byBench0} -> {k.LogsByBench().Count}, reeds {reeds0} -> {inv.Inv.CountOf("reeds")}; the list: nothing more yet");
+            Shot("19_sledge_made", bench + side * 3.5f + Vector3.up * 2.2f + toFire * 2.5f, bench + Vector3.up * 0.3f, "the sledge (grey), made beside the bench");
+            inv.TapF(); yield return null;
+            LoopInventory.StillMode = false; LoopInventory.StillCam = null; uiShotCam = null; Object.DestroyImmediate(uiCam.gameObject);
+            if (sl == null) yield break;
+            // 7. the rope; out to the logs with the empty sledge
+            var sf = Quaternion.Euler(0f, sl.Yaw, 0f) * Vector3.forward;
+            Face(sl.Front.position + sf * 1.0f, sl.At); o.Valley.Camera.Pitch = 25f; yield return null; yield return null;
+            inv.TapF(); yield return null;
+            Check(h.Roped && h.NoRun, "F on the sledge's front: the rope in the hand (no run)");
+            yield return WalkTo(bt.At + toFire * 5f, "the sledge out", 300f); var slOut = LastRun; float slOutDrain = LastDrain;
+            Check(Flat(sl.At - o.Valley.Player.transform.position).magnitude < ls.ropeM + 1.5f && sl.TravelM > 100f, $"the empty sledge pulled out: {slOut.Dist:0} m in {slOut.Time:0} s, stamina spent {slOut.Spent:0}; it followed {sl.TravelM:0} m on the rope");
+            inv.TapF(); yield return null; Check(!h.Roped, "F: let the rope go");
+            // 8. four logs on it
+            int laid = 0;
+            for (int guard = 0; guard < 10 && sl.Load.Count < ls.sledgeCap; guard++)
+            {
+                Logs(out var left); left.RemoveAll(p => p.Carried || p.Held); if (left.Count == 0) break;
+                left.Sort((a, b) => Flat(a.Mid - sl.At).magnitude.CompareTo(Flat(b.Mid - sl.At).magnitude)); var lg = left[0];
+                var d2 = Vector3.Cross(Vector3.up, Flat(lg.B - lg.A).normalized);
+                Face(lg.Mid + d2 * 0.9f, lg.Mid); o.Valley.Camera.Pitch = 35f; yield return null; yield return null;
+                inv.TapF(); yield return null; yield return null;
+                if (rig.Dragged != lg && !rig.Hands.Contains(lg)) { Debug.Log($"LOOPC F: could not take log #{lg.Id}"); continue; }
+                var sledgeSide = sl.At + Quaternion.Euler(0f, sl.Yaw, 0f) * Vector3.right * 1.6f;
+                yield return WalkTo(sledgeSide, "a log to the sledge", 40f);
+                Face(sledgeSide, sl.At); o.Valley.Camera.Pitch = 30f; yield return null; yield return null;
+                inv.TapF(); yield return null; if (sl.Load.Count > laid) laid = sl.Load.Count;
+            }
+            Check(sl.Load.Count == ls.sledgeCap, $"F with a log at the sledge: laid on ({sl.Load.Count} / {ls.sledgeCap}, {h.LoadKg:0} kg)");
+            // 9. home with four logs in one trip
+            sf = Quaternion.Euler(0f, sl.Yaw, 0f) * Vector3.forward; Face(sl.Front.position + sf * 1.0f, sl.At); o.Valley.Camera.Pitch = 25f; yield return null; yield return null;
+            inv.TapF(); yield return null;
+            Shot("20_sledge_loaded", sl.At + Quaternion.Euler(0f, sl.Yaw, 0f) * Vector3.right * 3.2f + Vector3.up * 2.0f - sf * 1.5f, sl.At + sf * 1.5f + Vector3.up * 0.3f, $"the sledge with {sl.Load.Count} logs ({h.LoadKg:0} kg), the rope in his hand");
+            float pullSum = 0f; int pullN = 0; var hrun = O.Move.Drive("four logs home on the sledge", new[] { home }, false, 600f); float slDrain = 0f;
+            while (!hrun.Done) { pullSum += h.PullKg; pullN++; slDrain += Mathf.Min(0f, C.RateNow) * Time.deltaTime; Warm(); yield return null; }
+            O.Move.StopDriving(); yield return null; var slHome = hrun; slDrain = -slDrain;
+            Check(h.Roped && Flat(sl.At - home).magnitude < 6f && sl.Load.Count == ls.sledgeCap, $"four logs home on the sledge in one trip: {slHome.Dist:0} m in {slHome.Time:0} s ({slHome.Dist / Mathf.Max(1f, slHome.Time):0.00} m/s), stamina spent {slHome.Spent:0}, lowest {slHome.MinStamina:0}, pull {pullSum / Mathf.Max(1, pullN):0} kg on the walker");
+            inv.TapF(); yield return null;
+            Shot("21_sledge_home", sl.At + Quaternion.Euler(0f, sl.Yaw, 0f) * Vector3.right * 3.5f + Vector3.up * 2.2f + sf * 2.5f, sl.At + Vector3.up * 0.3f, "home: the sledge and its four logs by the camp");
+            // one off at home (F on its back with empty hands)
+            var back = sl.At - sf * 2.0f; Face(back, sl.At); o.Valley.Camera.Pitch = 30f; yield return null; yield return null; inv.TapF(); yield return null;
+            Check(sl.Load.Count == ls.sledgeCap - 1, $"F on the sledge's back: one log off beside it ({sl.Load.Count} left)");
+            // the table: four logs by the arms (one trip measured, x4) against the sledge (one trip)
+            float armT = walkOut.Time + 4f * armHome.Time + 3f * armBack.Time, armS = walkOut.Spent + 4f * armHome.Spent + 3f * armBack.Spent, armW = walkOutDrain + 4f * armDrain + 3f * backDrain;
+            float slT = walkOut.Time + slOut.Time + slHome.Time, slS = walkOut.Spent + slOut.Spent + slHome.Spent, slW = walkOutDrain + slOutDrain + slDrain;
+            HaulTable = $"the big tree {treeM:0} m from the fire; walk {walkOut.Dist / Mathf.Max(1f, walkOut.Time):0.00} m/s empty\n" +
+                "| leg | distance | time | stamina spent | lowest stamina | warmth it costs (held in the gate) |\n|---|---|---|---|---|---|\n" +
+                $"| out, empty hands | {walkOut.Dist:0} m | {walkOut.Time:0} s | {walkOut.Spent:0} | {walkOut.MinStamina:0} | {walkOutDrain:0} |\n" +
+                $"| home with 1 log ({log.Kg:0} kg, {(dragged ? "dragged" : "arms")}) | {armHome.Dist:0} m | {armHome.Time:0} s | {armHome.Spent:0} | {armHome.MinStamina:0} | {armDrain:0} |\n" +
+                $"| back out, empty | {armBack.Dist:0} m | {armBack.Time:0} s | {armBack.Spent:0} | {armBack.MinStamina:0} | {backDrain:0} |\n" +
+                $"| out with the empty sledge | {slOut.Dist:0} m | {slOut.Time:0} s | {slOut.Spent:0} | {slOut.MinStamina:0} | {slOutDrain:0} |\n" +
+                $"| home with the sledge, 4 logs ({h.LoadKg + log.Kg:0} kg) | {slHome.Dist:0} m | {slHome.Time:0} s | {slHome.Spent:0} | {slHome.MinStamina:0} | {slDrain:0} |\n\n" +
+                "| 4 logs home | time | stamina spent | warmth it costs |\n|---|---|---|---|\n" +
+                $"| by arms: out + 4 x home + 3 x back | {armT / 60f:0.0} min | {armS:0} | {armW:0} |\n" +
+                $"| by sledge (once made): out + out with the sledge + home | {slT / 60f:0.0} min | {slS:0} | {slW:0} |\n\n" +
+                $"felling: {fellS:0} s of chopping, {h.StrikesOn(bt)} strikes, warmth it costs {felt:0}; cutting: {cuts} cuts";
+            File.WriteAllText(Out + "haul.md", HaulTable); Debug.Log("LOOPC F haul table:\n" + HaulTable);
+            Check(slT < armT, $"the sledge beats the arms for 4 logs: {slT / 60f:0.0} min against {armT / 60f:0.0} min");
+            Face(fire - ns.Upwind * 3f, fire); o.Valley.Camera.Pitch = 12f;
+        }
+
         // ---------------- step E: the stones, the axe, the bench (LOOP-E) ----------------
         static LoopCraft K => Object.FindAnyObjectByType<LoopCraft>();
         static void Warm() { var c = C; c.Warmth = 100f; c.Health = 100f; } // the beats away from the fire are not about the cold
         static IEnumerator WalkTo(Vector3 to, string name, float maxS = 120f)
         {
-            var run = O.Move.Drive(name, new[] { to }, false, maxS); while (!run.Done) { Warm(); yield return null; }
-            O.Move.StopDriving(); yield return null;
+            var run = O.Move.Drive(name, new[] { to }, false, maxS); float drain = 0f;
+            while (!run.Done) { drain += Mathf.Min(0f, C.RateNow) * Time.deltaTime; Warm(); yield return null; }
+            O.Move.StopDriving(); LastRun = run; LastDrain = -drain; yield return null;
         }
+        static MoveRig.Run LastRun; static float LastDrain; // the last walk: its time, distance, stamina spent; the warmth it would have cost
         static IEnumerator StepE()
         {
             var k = K; var inv = I; var rig = W; var ns = N; var o = O; var ls = k ? k.settings : null; var axe = rig.GetComponent<WoodAxe>();
@@ -455,8 +603,11 @@ namespace GE.Survival.Loop.EditorTools
             for (int i = 0; i < ls.flakesPerRock + 1; i++) { inv.TapF(); yield return null; }
             Check(inv.Inv.CountOf("flake") == ls.flakesPerRock && inv.Inv.CountOf("cobble") == 1 && k.LeftOn(rock) == 0 && k.Hint.Contains("no good edge"), $"F on the edge rock with the cobble: {inv.Inv.CountOf("flake")} flakes ({ls.flakesPerRock} a rock), the cobble kept, the next strike: \"{k.Hint}\"");
             // 5. reeds stay reeds (cord for the sledge)
-            var reed = Nearest("reeds", o.Valley.Player.transform.position);
-            if (reed) { Face(reed.transform.position + Flat(fire - reed.transform.position).normalized * 1.0f, reed.transform.position); o.Valley.Camera.Pitch = 35f; yield return null; yield return null; inv.TapF(); yield return null; }
+            for (int r = 0; r < ls.reedTufts; r++) // every tuft (the sledge's cord)
+            {
+                var reed = Nearest("reeds", o.Valley.Player.transform.position); if (!reed) break;
+                Face(reed.transform.position + Flat(fire - reed.transform.position).normalized * 1.0f, reed.transform.position); o.Valley.Camera.Pitch = 35f; yield return null; yield return null; inv.TapF(); yield return null;
+            }
             Check(inv.Inv.CountOf("reeds") >= 1 && inv.Inv.CountOf("kindling") == 0, $"F on reeds: stored as reeds ({inv.Inv.CountOf("reeds")}), not kindling");
             // 6. by hand: the axe (a stick + a flake), onto the first free bar place
             if (inv.Inv.CountOf("stick") < ls.axeSticks) for (int i = 0; i < ls.axeSticks; i++) { var sp = Stick(o.Valley.Player.transform.position + Vector3.right * 0.6f, 2f, 0.6f); yield return null; inv.Store(sp); }
