@@ -382,6 +382,21 @@ namespace GE.Survival.Loop.EditorTools
             // CAM-DROP (director 12-17): ten puts-down from the bar by Q, G and the bar key, through the real keys; the camera and body hold
             Time.captureFramerate = 60; GateInput.Begin(); yield return null; yield return null;
             yield return DropBeat("bar drop", true);
+            // the Q hint (Lead 12-17): with a stick in the hand, aimed at the fire / away, the help says which Q it is before the press
+            {
+                var lp = L; var invQ = I; var rq = W; var fireQ = N.Camp; var plq = O.Valley.Player.transform;
+                for (int k = 0; k < 3; k++) { var sp = Stick(plq.position + plq.right * 2f + Vector3.forward * (0.1f * k), 2f, 0.7f); yield return null; invQ.Store(sp); }
+                int pq = -1; for (int i = 0; i < invQ.Inv.BarSlots; i++) if (invQ.Inv.Slots[i].Id == "stick") { pq = i; break; }
+                if (pq >= 0 && invQ.Inv.Selected != pq) yield return GateInput.Tap(GateInput.Digit(pq));
+                float wq = Time.time; while (rq.Live == null && Time.time - wq < 3f) yield return null;
+                Face(fireQ - N.Upwind * 2.2f, fireQ); O.Valley.Camera.Pitch = 35f; yield return Seconds(0.6f);
+                string onFire = lp.QHint; bool feeds = lp.QFeeds; float campKw = N.CampKw();
+                Face(fireQ - N.Upwind * 2.2f, fireQ - N.Upwind * 8f); O.Valley.Camera.Pitch = 35f; yield return Seconds(0.6f);
+                string awayQ = lp.QHint;
+                Check(rq.Live != null && (campKw <= 0f || (feeds && onFire == "hold Q: on the fire")) && awayQ == "hold Q: drop here" && Shown().Contains(awayQ),
+                    $"Q hint with a stick in the hand: aimed at the fire ({campKw:0.0} kW) \"{onFire}\", aimed away \"{awayQ}\" (in the help line: {Shown().Contains(awayQ)})");
+                if (invQ.Inv.Selected >= 0) yield return GateInput.Tap(GateInput.Digit(invQ.Inv.Selected));
+            }
             GateInput.End(); Time.captureFramerate = 0;
             Done();
         }

@@ -103,7 +103,19 @@ namespace GE.Survival.Loop
                 if (craft && craft.Hint != "") t += "      " + craft.Hint;
                 if (HandHint != "") t += "      " + HandHint;
             }
+            QHint = QSays(); if (QHint != "") t += "      " + QHint;
             HelpNow = t; one.Snow.SetHelp(t);
+        }
+
+        // Lead 12-17 (Coder 4's bot missed the fire with Q): while he holds wood, the help says before he presses what Q will do, from the
+        // rig's own fire test (WoodFireRig.FireNearAim: a burning group within feedReachM of the crosshair point), not a copy of it
+        public string QHint { get; private set; } = "";
+        static readonly System.Reflection.MethodInfo fireNearAim = typeof(WoodFireRig).GetMethod("FireNearAim", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+        public bool QFeeds => rig && fireNearAim != null && rig.Dragged == null && fireNearAim.Invoke(rig, null) != null;
+        string QSays()
+        {
+            if (!rig || (rig.Hands.Count == 0 && rig.Dragged == null)) return "";
+            return QFeeds ? "hold Q: on the fire" : "hold Q: drop here";
         }
 
         // ---------------- the burnt patch (test scene) ----------------
