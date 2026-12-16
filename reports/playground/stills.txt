@@ -1,4 +1,4 @@
 01_overview.png: overview
-02_on_40_rock_ramp.png: slope under the feet 40 deg (along 40), speed 0.56 m/s, climb 21 m/min, stamina 96, state walk
-03_refused_at_50_rock.png: slope under the feet 31 deg (along 31), speed 0.04 m/s, climb 1 m/min, stamina 100, state refused
+02_on_40_rock_ramp.png: slope under the feet 40 deg (along 40), speed 0.71 m/s, climb 27 m/min, stamina 96, state walk
+03_refused_at_50_rock.png: slope under the feet 31 deg (along 31), speed 0.05 m/s, climb 1 m/min, stamina 100, state refused
 04_lane_signs.png: signs: angle and ground over each lane foot, the angle painted on the run-up

@@ -85,6 +85,21 @@ MonoBehaviour:
     exhaustedSwingTimeMul: 1.4
     fireRefillMul: 2
     fireRefillFromC: 5
+  climb:
+    walkSpeedMul: 1.45
+    staminaPerMetreUp: 0.5
+    freeDeg: 15
+    fullCostDeg: 25
+    exhaustedUpShare: 0.35
+    handsFromDeg: 42
+    handsToDeg: 50
+    handsRateFrom: 12
+    handsRateTo: 3
+    handsRateToDeg: 60
+    handsStaminaMul: 2
+    handsRestRegen: 0.3
+    snowshoeDepthMul: 0.4
+    snowshoeSlopeMaxDeg: 25
   pack:
     passShare: 0.55
     density: 0.4

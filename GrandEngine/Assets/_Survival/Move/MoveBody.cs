@@ -24,6 +24,7 @@ namespace GE.Survival.Move
         public float SnowShare = 1f, WindShare = 1f, LoadShare = 1f, Headwind, WadeShare = 1f;
         public bool WindNoRun, LoadNoRun; // MOVE-LOAD: the run cutoffs, held until the wind or the load drops back (hysteresis) // MOVE-LOAD: the three factors (the HUD)
         public GroundKind Kind;
+        public bool Snowshoes, SnowshoesHelp; // PLAY-1 bench key G: on, and helping on this slope
         public bool OnIce, Refused, Scramble, Sliding, Sprinting, Hands; // PLAY-1: Hands = on hands on steep rock or loose snow
         public float StaminaSpent; // since the last reset (the checks)
 
@@ -76,7 +77,8 @@ namespace GE.Survival.Move
             Loose = Mathf.Max(here, next) * SinkShare; // what the body pushes through: all of it for walkers and wheels, a skin for a sledge
             Packed = Pack != null ? Pack.PackedDepth(p.x, p.z) : 0f;
             Ratio = Loose / Mathf.Max(0.05f, Spec.leg);
-            var g = MoveRules.Ground(gs, Spec, Loose, Kind); OnIce = g.Ice; Plough = g.Plough;
+            var c0 = Settings.climb; SnowshoesHelp = Snowshoes && c0 != null && Mathf.Abs(SlopeDeg) <= c0.snowshoeSlopeMaxDeg; // PLAY-1 bench: SlopeDeg of the last step
+            var g = MoveRules.Ground(gs, Spec, SnowshoesHelp ? Loose * c0.snowshoeDepthMul : Loose, Kind); OnIce = g.Ice; Plough = g.Plough;
             // heights are what the feet stand on: the firm support when the walker sinks (a drift edge is not a slope), else the surface
             System.Func<float, float, float> H = w.SupportHeight;
             float ahead = H(p.x + dir.x * ss.probe, p.z + dir.z * ss.probe), behind = H(p.x - dir.x * ss.probe, p.z - dir.z * ss.probe);
@@ -102,7 +104,7 @@ namespace GE.Survival.Move
             w.MoveNote = $"snow x{SnowShare:0.00}  wind x{WindShare:0.00}  load x{LoadShare:0.00}";
             WindNoRun = MoveRules.Blocked(WindNoRun, Headwind, wl.noRunHeadwindMs, wl.runBackHeadwindMs, true);
             LoadNoRun = MoveRules.Blocked(LoadNoRun, kg, wl.noRunKg, wl.runBackKg, false);
-            bool wantsSprint = sprintAsked && Spec.canSprint && g.CanRun && WadeShare > 0.99f && !Exhausted && !Scramble && !WindNoRun && !LoadNoRun;
+            bool wantsSprint = sprintAsked && Spec.canSprint && g.CanRun && WadeShare > 0.99f && !Exhausted && !Scramble && !Hands && !Refused && !WindNoRun && !LoadNoRun; // PLAY-1: no run (zoom, drain) on hands or refused
             float top = (wantsSprint ? Spec.sprintSpeed : Spec.walkSpeed) * (isPlayer ? cl.walkSpeedMul : 1f) * share * slopeSpeed * (Exhausted ? Settings.stamina.exhaustedSpeed : 1f) * w.TestSpeedX;
             var target = wantDir * top;
             if (Refused) // no way up: keep only the part of the move across the slope
@@ -151,9 +153,14 @@ namespace GE.Survival.Move
                 var sr = Settings.stamina; float before = Stamina;
                 Top = sr.max * MoveRules.TopShare(sr, warmth);
                 NearFire = w.Env.Fed && w.Env.HeatC >= sr.fireRefillFromC;
-                float dy = p.y - lastY; lastY = p.y; // PLAY-1: the height cost (a teleport is not a climb)
-                float climb = !Sliding && w.Grounded && dy < 2f ? MoveRules.ClimbCost(cl, dy, steep, Hands) : 0f;
-                Stamina = MoveRules.StaminaStep(sr, Stamina, Top, walkEffort, moving, Sprinting && moving, speedNow * dt, kg, workHold > 0f, NearFire, dt, ref Exhausted, ref refillWait, climb);
+                // PLAY-1: the height cost, for metres actually gained. A ratchet: the mark follows you down at once, and only a rise of
+                // 5 cm over it is charged, so standing still or crossing level (controller and snow jitter) costs nothing and refills
+                if (float.IsNaN(lastY) || Mathf.Abs(p.y - lastY) > 2f || Sliding || !w.Grounded) lastY = p.y; // a teleport or a slide is not a climb
+                float climb = 0f;
+                if (p.y < lastY) lastY = p.y;
+                else if (p.y > lastY + 0.05f) { climb = MoveRules.ClimbCost(cl, p.y - lastY, steep, Hands); lastY = p.y; }
+                float refillMul = Hands && !moving ? cl.handsRestRegen : 1f; // holding still on hands refills at a share
+                Stamina = MoveRules.StaminaStep(sr, Stamina, Top, walkEffort, moving, Sprinting && moving, speedNow * dt, kg, workHold > 0f, NearFire, dt, ref Exhausted, ref refillWait, climb, refillMul);
                 workHold = Mathf.Max(0f, workHold - dt);
                 if (Stamina < before) StaminaSpent += before - Stamina;
             }

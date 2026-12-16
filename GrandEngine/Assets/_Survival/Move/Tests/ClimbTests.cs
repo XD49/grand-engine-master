@@ -55,6 +55,15 @@ namespace GE.Survival.Move.Tests
         }
 
         [Test]
+        public void RefillShareScalesTheRest()
+        {
+            var r = new StaminaRules(); bool ex = false; float wait = 0f;
+            float full = MoveRules.StaminaStep(r, 50f, 100f, 1f, false, false, 0f, 0f, false, false, 1f, ref ex, ref wait);
+            wait = 0f; float part = MoveRules.StaminaStep(r, 50f, 100f, 1f, false, false, 0f, 0f, false, false, 1f, ref ex, ref wait, 0f, 0.3f);
+            Assert.AreEqual(0.3f * (full - 50f), part - 50f, 1e-3f);
+        }
+
+        [Test]
         public void ExtraDrainSpendsAndHoldsTheRefill()
         {
             var r = new StaminaRules(); bool ex = false; float wait = 0f;

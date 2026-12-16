@@ -119,7 +119,8 @@ namespace GE.Survival.Playground
                 if (kb.leftBracketKey.wasPressedThisFrame) GoToLane(LaneAt - 1);
                 if (kb.homeKey.wasPressedThisFrame) GoToLane(0);
                 for (int n = 1; n <= 9; n++) if (kb[UnityEngine.InputSystem.Key.Digit1 + (n - 1)].wasPressedThisFrame) GoToLane((n - 1) * PlaygroundCourse.PerAngle);
-                if (kb.digit0Key.wasPressedThisFrame) GoToLane(Course.Lanes.Count - PlaygroundCourse.LongAngles.Length);
+                if (kb.gKey.wasPressedThisFrame && Body) Body.Snowshoes = !Body.Snowshoes; // PLAY-1: snowshoes test key
+            if (kb.digit0Key.wasPressedThisFrame) GoToLane(Course.Lanes.Count - PlaygroundCourse.LongAngles.Length);
                 if (kb.tabKey.wasPressedThisFrame) ShowReadout = !ShowReadout;
             }
             var p = Player.transform.position; float dt = Time.time - lastT;
@@ -136,7 +137,7 @@ namespace GE.Survival.Playground
         void OnGUI()
         {
             var b = Body; if (!ShowReadout || !Ready || b == null) return;
-            GUI.color = Color.white; GUI.Box(new Rect(10, 10, 400, 186), GUIContent.none);
+            GUI.color = Color.white; GUI.Box(new Rect(10, 10, 400, 204), GUIContent.none);
             float y = 14; void Line(string s) { GUI.Label(new Rect(18, y, 390, 20), s); y += 18; }
             var l = Course.Lanes[Mathf.Clamp(Mathf.RoundToInt(Player.transform.position.x / PlaygroundCourse.Pitch), 0, Course.Lanes.Count - 1)];
             Line($"lane {l.Name}   ({PlaygroundCourse.GroundName(l)})");
@@ -150,8 +151,9 @@ namespace GE.Survival.Playground
                 var c = move.climb;
                 Line($"climb: free under {c.freeDeg:0} deg, full cost {c.staminaPerMetreUp:0.00}/m up from {c.fullCostDeg:0} deg");
                 Line($"hands {c.handsFromDeg:0}-{c.handsToDeg:0} deg (x{c.handsStaminaMul:0.#} cost)   walk x{c.walkSpeedMul:0.00}");
+                Line(b == null || !b.Snowshoes ? $"snowshoes OFF (G)" : $"snowshoes ON (G): snow depth x{c.snowshoeDepthMul:0.##} up to {c.snowshoeSlopeMaxDeg:0} deg" + (b.SnowshoesHelp ? "" : "  - too steep, no help"));
             }
-            Line("] [ next/prev lane   1-9 angles 0..60   0 long slopes   Tab hide");
+            Line("] [ next/prev lane   1-9 angles 0..60   0 long slopes   G snowshoes   Tab hide");
         }
     }
 }
