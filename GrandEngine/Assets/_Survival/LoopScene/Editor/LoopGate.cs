@@ -126,6 +126,13 @@ namespace GE.Survival.LoopScene.EditorTools
                 { string path = r.name; for (var p = r.transform.parent; p != null; p = p.parent) path = p.name + "/" + path; var b = r.bounds;
                   Debug.Log($"LOOPA probe ray: {path} [{r.GetType().Name}] mat {(r.sharedMaterial ? r.sharedMaterial.name : "-")} at {Mathf.Sqrt(b.SqrDistance(ray.origin)):0} m, size {b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0}, centre {b.center}"); } } }
             Shot("01_start", null, null, $"seed {seed}: the start, a dying fire ({ns.CampKw():0.0} kW), hands only");
+            if (System.Environment.GetCommandLineArgs().Contains("-blobProbe"))
+            { // the blob: each particle system off in turn, the start still again (Lead 12-17)
+              var pss = Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None).Where(r => r.enabled).ToList(); int k = 0;
+              foreach (var r in pss)
+              { string path = r.name; for (var p = r.transform.parent; p != null; p = p.parent) path = p.name + "/" + path;
+                r.enabled = false; Debug.Log($"LOOPA blob probe {k:00}: {path} off"); Shot($"01p_{k:00}", null, null, $"without {path}"); r.enabled = true; k++; }
+              foreach (var r in pss) r.enabled = false; Shot("01p_all", null, null, "no particle systems"); foreach (var r in pss) r.enabled = true; }
             var side = Vector3.Cross(Vector3.up, ns.Upwind);
             Shot("02_camp_from_above", ns.Camp - ns.Upwind * 14f + side * 6f + Vector3.up * 16f, ns.Camp + ns.Upwind * 14f, $"seed {seed}: the camp, burnt patch upwind {nb:0}-{fb:0} m, snags out to {(ns.Snags.Count > 0 ? ns.Snags.Max(s => Flat(s.At - ns.Camp).magnitude) : 0):0} m");
 
@@ -268,7 +275,8 @@ namespace GE.Survival.LoopScene.EditorTools
                 var near = p.Mid - Flat(p.Mid - O.Valley.Player.transform.position).normalized * 1.1f; near.y = O.Valley.Ground.SurfaceHeight(near.x, near.z);
                 if (Flat(near - O.Valley.Player.transform.position).magnitude > 0.6f) yield return Walk(near, "to a piece", 15f);
                 yield return LookAt(p.Mid, () => rig.Aimed == p);
-                if (rig.Aimed == p && rig.FTap()) took++;
+                bool aimed = rig.Aimed == p, tapped = aimed && rig.FTap(); if (tapped) took++;
+                Debug.Log($"LOOPA pick: #{p.Id} {p.Kind} {p.Cm:0.0} cm x {p.Len:0.00} m, {p.Kg:0.00} kg, {Flat(p.Mid - O.Valley.Player.transform.position).magnitude:0.0} m from him: aimed {aimed}, F took {tapped}, arms {rig.Hands.Count} ({rig.Hands.Sum(h => h.Kg):0.0} kg), aimed at {(rig.Aimed != null ? "#" + rig.Aimed.Id : "none")}");
                 yield return Rec(0.6f); yield return Level();
             }
             Check(took > 0, $"PLAY: {took} of {bits.Count} broken pieces taken into the arms by crosshair + F");
@@ -281,6 +289,11 @@ namespace GE.Survival.LoopScene.EditorTools
             yield return LookAt(ns.Camp, () => FireOff() < ArmfulSettings.Live.feedReachM * 0.5f);
             { int ng = 0; foreach (var g in rig.W.Groups) if (!g.Held && g.Kw > 0f) ng++;
               Debug.Log($"LOOPA feed: before Q the crosshair point is {FireOff():0.00} m from the nearest burning group's middle (Q feeds within {ArmfulSettings.Live.feedReachM:0.0} m; {ng} burning groups; pitch {O.Valley.Camera.Pitch:0}), {Flat(rig.AimPoint - ns.Camp).magnitude:0.00} m from the fire centre"); }
+            { // the fire's own state and its spot (Lead 12-17: seed 3's weak feed)
+              int n = 0, hot = 0; float kg = 0f; foreach (var q in rig.W.Pieces) { if (q.Held || Flat(q.Mid - ns.Camp).magnitude > 1.0f) continue; n++; kg += q.Kg; if (q.AnyHot) hot++; }
+              var gd = O.Valley.Ground; float e = 1f, sx = gd.SurfaceHeight(ns.Camp.x + e, ns.Camp.z) - gd.SurfaceHeight(ns.Camp.x - e, ns.Camp.z), sz = gd.SurfaceHeight(ns.Camp.x, ns.Camp.z + e) - gd.SurfaceHeight(ns.Camp.x, ns.Camp.z - e);
+              float slope = Mathf.Atan(Mathf.Sqrt(sx * sx + sz * sz) / (2f * e)) * Mathf.Rad2Deg; var wt = rig.WindToward; var fwd = Flat(rig.AimPoint - ns.Camp);
+              Debug.Log($"LOOPA feed: fire at feeding: {n} pieces within 1 m ({hot} hot), {kg:0.00} kg; slope {slope:0} deg, snow {gd.SnowDepth(ns.Camp.x, ns.Camp.z) * 100f:0} cm; wind toward ({wt.x:0.00},{wt.y:0.00}) {rig.W.WindNow:0.0} m/s, the lay point is {(fwd.sqrMagnitude > 0.0001f ? Vector2.SignedAngle(wt, new Vector2(fwd.x, fwd.z)) : 0f):0} deg off downwind of the centre ({fwd.magnitude:0.00} m)"); }
             var held = new List<WoodPiece>(rig.Hands);
             if (rig.Hands.Count > 0) laid = rig.QAll();
             // FEED-LOG (Lead 12-17): numbers only. Where each piece landed against the bed, when (if) it caught, kW over 60 s, wind
