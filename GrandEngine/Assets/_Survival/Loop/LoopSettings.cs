@@ -36,6 +36,22 @@ namespace GE.Survival.Loop
         [Tooltip("F held this long takes every one-hand thing of that kind in reach, s")] public float holdFS = 0.35f;
         [Tooltip("Hold F's reach, m (flat, from the body)")] public float gatherReachM = 2.5f;
 
+        [Header("Step E: the stones, the axe, the bench (Lead 12-17)")]
+        [Tooltip("The frozen stream stand-in: this far from the fire, m (crosswind)")] public float streamFromM = 70f;
+        [Tooltip("... this long and this wide, m")] public Vector2 streamSize = new Vector2(40f, 3f);
+        [Tooltip("Edge rocks on its water line, cobbles on its bar, reed tufts beside it")] public int edgeRocks = 2, cobbles = 5, reedTufts = 3;
+        [Tooltip("Flakes one edge rock gives (struck with a cobble, F)")] public int flakesPerRock = 3;
+        [Tooltip("The axe by hand: sticks and flakes it takes")] public int axeSticks = 1, axeFlakes = 1;
+        [Tooltip("A burnt tree with the axe: strikes to fell it")] public int burntAxeStrikes = 3;
+        [Tooltip("The bench: pieces of thin dead wood it needs")] public int benchPieces = 8;
+        [Tooltip("A bench piece: cold dead wood (not burnt) this thick, cm (min, max)")] public Vector2 benchPieceCm = new Vector2(4f, 18f);
+        [Tooltip("... and at least this long, m")] public float benchPieceMinLenM = 0.6f;
+        [Tooltip("The bench ghost guides the axe's cut to this length, m")] public float benchPieceLenM = 1.0f;
+        [Tooltip("The bench ghost goes this far ahead, m")] public float benchPlaceM = 2.6f;
+        [Tooltip("F reaches the bench (ghost or built) this far, m")] public float benchReachM = 2.8f;
+        [Tooltip("The sledge (shown on the bench, not made in E): big-wood logs and cord (reeds) it needs")] public int sledgeLogs = 4, sledgeCord = 6;
+        [Tooltip("The reach proof: fire sizes the gate measures, kW")] public float[] reachKw = { 5f, 25f, 60f };
+
         [Header("The run")]
         [Tooltip("The starter fire dead (no flame, no ember within 1.6 m of the camp) ends the run. Off = easier mode: Night1's wake lays it again")] public bool runEndsWhenFireDies = true;
         [Tooltip("Wait this long after a start before the fire can end the run, s")] public float graceS = 3f;

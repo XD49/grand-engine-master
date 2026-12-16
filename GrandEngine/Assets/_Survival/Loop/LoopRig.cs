@@ -29,10 +29,11 @@ namespace GE.Survival.Loop
         public WoodAxe.Standing Working { get; private set; }  // the tree the hands are on (burnt or not)
         public string Note { get; private set; } = "";
         public readonly List<WoodAxe.Standing> Burnt = new List<WoodAxe.Standing>();
+        public readonly HashSet<int> BurntIds = new HashSet<int>(); // LOOP-E: pieces of burnt trees (the bench refuses them)
         [System.NonSerialized] public bool GateHold;          // the gate holds the strike instead of the mouse
         [System.NonSerialized] public WoodAxe.Standing GateTree; // the gate: the hands work this tree (no aim)
 
-        WoodFireRig rig; WoodAxe axe; NightScene ns; OneRig one; MoveBody body;
+        WoodFireRig rig; WoodAxe axe; NightScene ns; OneRig one; MoveBody body; LoopCraft craft;
         WoodAxe.Standing plantedFor; float swingT, startedAt = -1f, noteUntil; int paintedN = -1;
         readonly Dictionary<WoodAxe.Standing, int> struck = new Dictionary<WoodAxe.Standing, int>();
         readonly Dictionary<WoodAxe.Standing, int> falling = new Dictionary<WoodAxe.Standing, int>(); // tree -> the last piece id before it fell
@@ -42,7 +43,7 @@ namespace GE.Survival.Loop
 
         void Update()
         {
-            if (!rig) { rig = GetComponent<WoodFireRig>(); ns = GetComponent<NightScene>(); one = FindAnyObjectByType<OneRig>(); }
+            if (!rig) { rig = GetComponent<WoodFireRig>(); ns = GetComponent<NightScene>(); craft = GetComponent<LoopCraft>(); one = FindAnyObjectByType<OneRig>(); }
             if (!axe) axe = GetComponent<WoodAxe>();
             if (!settings || !rig || !rig.Ready || !axe || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (!body) body = one.Valley.Player.GetComponent<MoveBody>();
@@ -55,7 +56,9 @@ namespace GE.Survival.Loop
             int nb = 0; foreach (var t in axe.Trees) if (t.Burnt) nb++; if (nb != paintedN) { paintedN = nb; Look(); } // burnt trees placed by anyone get the look
             Run();
             if (RunOver) return;
-            Hands();
+            if (craft && craft.AxeInHand) { Working = null; swingT = 0f; } else Hands();
+            // LOOP-E: a burnt tree felled any way (the axe too) shatters
+            foreach (var t in axe.Trees) if (t.Burnt && t.Falling && !falling.ContainsKey(t)) { int mx = 0; foreach (var pc in rig.W.Pieces) mx = Mathf.Max(mx, pc.Id); falling[t] = mx; struck.Remove(t); BurntFelled++; }
             Broken();
         }
 
@@ -65,8 +68,8 @@ namespace GE.Survival.Loop
         {
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             Help();
-            if (!HandsOnly) return;
-            foreach (Transform c in one.Valley.Player.transform) if ((c.name == "Pick" || c.name == "Shovel") && c.gameObject.activeSelf) c.gameObject.SetActive(false);
+            // the pick and the shovel are not in this loop (the axe is made by hand: LOOP-E)
+            foreach (Transform c in one.Valley.Player.transform) if ((c.name == "Pick" && !ns.Has("pick") || c.name == "Shovel" && !ns.Has("shovel")) && c.gameObject.activeSelf) c.gameObject.SetActive(false);
         }
 
         // the key hints: only keys for what the player has (Lead 12-17). Written after the fire rig's and One's own (they rewrite it
@@ -76,7 +79,9 @@ namespace GE.Survival.Loop
         {
             if (one.Snow == null || !one.Snow.HelpReady) return;
             bool hands = HandsOnly, m = HasMatches;
-            if (hands) { var ex = rig.ExtraHelpText(); if (ex.Contains("to chop")) rig.SetExtraHelp("axe", null); if (ex.Contains("the tool bar")) rig.SetExtraHelp("tools", null); } // WoodAxe adds them once
+            { var ex = rig.ExtraHelpText(); if (ex.Contains("to chop")) rig.SetExtraHelp("axe", null); if (ex.Contains("the tool bar")) rig.SetExtraHelp("tools", null); } // WoodAxe adds them once (its 5 key is off here)
+            rig.SetExtraHelp("loopaxe", hands ? null : "the axe: its bar key puts it in the hand, hold left mouse to chop (thin dead trees fall; a burnt one in a few strikes)");
+            if (craft) rig.SetExtraHelp("byhand", "B: the pack, and BY HAND: the axe (a stick + a flake), the bench (a ghost, then thin dead wood carried to it)   F on an edge rock with a cobble: a flake");
             rig.SetExtraHelp("loop", $"hold left mouse on a burnt tree: break it by hand ({settings.strikesToFell} strikes)");
             bool inv = GetComponent<LoopInventory>();
             if (inv) rig.SetExtraHelp("inventory", "F: a one-hand thing into the inventory (bigger: into the arms)   hold F: all of that kind in reach   1-0: one from the bar in the hand   B: the pack");
@@ -84,7 +89,7 @@ namespace GE.Survival.Loop
             if (rig.FullHelp)
             {
                 var lines = OneRig.Help.Replace("F fire here", "").Replace("5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind", one.DebugKeysNeedAlt ? "Alt+5..8 weather   Alt+[ ] wind" : "5 calm  6 snowfall  7 blizzard  8 clear   [ ] turn the wind").Split('\n');
-                if (hands && lines.Length > 0) { int bar = lines[0].IndexOf('|'); if (bar > 0) lines[0] = lines[0].Substring(0, bar).TrimEnd(); }
+                if (lines.Length > 0) { int bar = lines[0].IndexOf('|'); if (bar > 0) lines[0] = lines[0].Substring(0, bar).TrimEnd(); } // the dig keys are off in the loop
                 var keys = WoodFireRig.KeysHelp; if (!m) keys = keys.Replace("     C match", "");
                 t = string.Join("\n", lines) + "\n" + keys + "     F3 weather rows" + rig.ExtraHelpText();
             }
@@ -92,7 +97,8 @@ namespace GE.Survival.Loop
             {
                 t = WoodFireRig.ShortHelp; if (!m) t = t.Replace("    C match", "");
                 if (inv) t = t.Replace("    H help", "    hold F all    1-0 bar    B pack    H help");
-                t = t.Replace("    H help", "    hold left mouse: break a burnt tree    H help");
+                t = t.Replace("    H help", craft && craft.AxeInHand ? "    hold left mouse: chop    H help" : "    hold left mouse: break a burnt tree    H help");
+                if (craft && craft.Hint != "") t += "      " + craft.Hint;
             }
             HelpNow = t; one.Snow.SetHelp(t);
         }
@@ -159,8 +165,9 @@ namespace GE.Survival.Loop
             if (n < settings.strikesToFell) { Say($"burnt tree: {n} / {settings.strikesToFell}"); return; }
             // down: the axe's own fall (one swing short of its need, then the hit)
             int maxId = 0; foreach (var pc in rig.W.Pieces) maxId = Mathf.Max(maxId, pc.Id);
+            falling[t] = maxId; struck.Remove(t); BurntFelled++;
             t.Swings = Mathf.Max(0, t.Need - 1); axe.GateTree = t; axe.Hit(t.At + Vector3.up); axe.GateTree = null;
-            falling[t] = maxId; struck.Remove(t); BurntFelled++; Say("the burnt tree cracks and falls");
+            Say("the burnt tree cracks and falls");
         }
 
         // a felled burnt tree breaks into pieces by itself (the long parts the fall left)
@@ -193,7 +200,7 @@ namespace GE.Survival.Loop
                     }
                 }
             }
-            foreach (var t in done) falling.Remove(t);
+            foreach (var t in done) { int from = falling[t]; foreach (var p in rig.W.Pieces) if (p.Id > from) BurntIds.Add(p.Id); falling.Remove(t); }
         }
 
         // ---------------- the run ----------------

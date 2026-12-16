@@ -6,6 +6,7 @@ using GE.Survival.Dig2;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.FireScene.EditorTools;
+using GE.Survival.Items;
 using GE.Survival.Move;
 using GE.Survival.One;
 using GE.Survival.Snow;
@@ -72,8 +73,10 @@ namespace GE.Survival.Loop.EditorTools
             var cb = fire.gameObject.AddComponent<ColdBody>(); cb.Cold = ns.cold;
             var loop = fire.gameObject.AddComponent<LoopRig>(); loop.settings = ls;
             var inv = fire.gameObject.AddComponent<LoopInventory>(); inv.settings = ls;
+            var craft = fire.gameObject.AddComponent<LoopCraft>(); craft.settings = ls;
+            var items = new GameObject("Items (LOOP-E: set by hand)").AddComponent<GE.Survival.Items.ItemsRig>();
             var mq = new GameObject("Mannequin").AddComponent<ColdMannequin>(); mq.EditorSet(anim);
-            foreach (var o in new Object[] { valley, move, dig, snow, one, fire, nsc, cb, loop, inv, mq }) EditorUtility.SetDirty(o);
+            foreach (var o in new Object[] { valley, move, dig, snow, one, fire, nsc, cb, loop, inv, craft, items, mq }) EditorUtility.SetDirty(o);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("LOOPC scene written: " + ScenePath);
@@ -229,6 +232,7 @@ namespace GE.Survival.Loop.EditorTools
             Shot("04_fire_fed", ns.Camp + side4 * 2.6f - toward * 1.2f + Vector3.up * 1.5f, ns.Camp, $"the fire fed with the burnt pieces: {kw1:0.0} kW");
 
             yield return StepD();
+            yield return StepE();
 
             // 4. the fire dies -> the run is over (the gate burns the camp to ash at once: the clock's own burn-down takes minutes)
             foreach (var p in rig.W.Pieces) if (!p.Held && Flat(p.Mid - ns.Camp).magnitude < 1.6f) for (int i = 0; i < p.S.Length; i++) { p.S[i].S = SegState.Ash; p.S[i].Heat = 0f; }
@@ -247,7 +251,8 @@ namespace GE.Survival.Loop.EditorTools
             // 5. die of cold -> wake by the fire (Night1's rule: the clock runs, what you carried lies where you fell)
             var cold = C; var away = ns.Camp + ns.Upwind * 20f; away.y = O.Valley.Ground.SurfaceHeight(away.x, away.z); Face(away, ns.Camp); yield return Seconds(1f);
             var invD = I; for (int k = 0; k < 3; k++) { var sp = Stick(away + Quaternion.Euler(0f, k * 40f, 0f) * Vector3.forward * 0.8f, 2f, 0.6f); yield return null; invD.Store(sp); }
-            int carried = invD.Inv.Total;
+            invD.Inv.Add("axe", "axe"); invD.Inv.Add("flake", "flake"); yield return null; bool axeKit = N.Has("axe");
+            int carried = invD.Inv.CountOf("stick");
             int deaths0 = cold.Deaths; float clock0 = Time.time;
             cold.Warmth = 0f; cold.Health = 0f;
             t = Time.time; while (cold.Deaths == deaths0 && Time.time - t < 30f) yield return null;
@@ -257,6 +262,20 @@ namespace GE.Survival.Loop.EditorTools
             int nearFall = 0; foreach (var p in W.W.Pieces) if (Flat(p.Mid - away).magnitude < 2.5f) nearFall++;
             Check(carried >= 3 && invD.Inv.Total == 0 && nearFall >= carried, $"death drops the inventory where he fell: {carried} carried, {nearFall} pieces now within 2.5 m of that spot, inventory {invD.Inv.Total}");
             Shot("06_woke_by_fire", null, null, $"woke by the fire after dying of cold ({fromFire:0.0} m from it)");
+            // LOOP-E: the axe went with the inventory, as a grey bundle where he fell; F takes it back
+            var bun = invD.Bundles.Count > 0 ? invD.Bundles[invD.Bundles.Count - 1] : null;
+            Check(axeKit && !N.Has("axe") && bun != null && bun.Things.Contains("axe") && bun.Things.Contains("flake") && Flat(bun.Go.position - away).magnitude < 2.5f, $"death drops the axe: a bundle where he fell ({(bun != null ? string.Join(", ", bun.Things) : "none")}), the kit has no axe");
+            if (bun != null)
+            {
+                Face(bun.Go.position + Flat(ns.Camp - bun.Go.position).normalized * 1.2f, bun.Go.position); O.Valley.Camera.Pitch = 35f; yield return null; yield return null;
+                invD.TapF(); yield return null; yield return null;
+                Check(invD.Inv.CountOf("axe") == 1 && invD.Bundles.Count == 0 && N.Has("axe"), $"F on the bundle: the axe back (axes {invD.Inv.CountOf("axe")}, kit axe {N.Has("axe")})");
+            }
+            // R resets all: the inventory, the axe, the bench, the stones taken
+            var kR = K; var oldStream = kR.Stream; O.StartOver(); t = Time.time; while (Time.time - t < 20f && (kR.Stream == oldStream || kR.Stream == null)) yield return null; yield return Seconds(1f);
+            int stones = 0; foreach (var s2 in kR.Items.ByHand) if (s2) stones++;
+            Check(invD.Inv.Total == 0 && !N.Has("axe") && kR.TheBench == null && kR.RockLeft.Count == 0 && kR.Items.Taken.Count == 0 && stones == ls0.edgeRocks + ls0.cobbles + ls0.reedTufts && invD.Bundles.Count == 0,
+                $"R resets all: inventory {invD.Inv.Total}, kit axe {N.Has("axe")}, bench {(kR.TheBench == null ? "gone" : "still there")}, stones laid again {stones}, bundles {invD.Bundles.Count}");
             Done();
         }
 
@@ -273,6 +292,213 @@ namespace GE.Survival.Loop.EditorTools
             for (float t = 0.5f; t < 30f; t += 0.05f) { var q = ray.GetPoint(t); if (q.y <= g.SurfaceHeight(q.x, q.z)) return q; }
             return ray.GetPoint(3f);
         }
+
+        // ---------------- step E: the stones, the axe, the bench (LOOP-E) ----------------
+        static LoopCraft K => Object.FindAnyObjectByType<LoopCraft>();
+        static void Warm() { var c = C; c.Warmth = 100f; c.Health = 100f; } // the beats away from the fire are not about the cold
+        static IEnumerator WalkTo(Vector3 to, string name, float maxS = 120f)
+        {
+            var run = O.Move.Drive(name, new[] { to }, false, maxS); while (!run.Done) { Warm(); yield return null; }
+            O.Move.StopDriving(); yield return null;
+        }
+        static IEnumerator StepE()
+        {
+            var k = K; var inv = I; var rig = W; var ns = N; var o = O; var ls = k ? k.settings : null; var axe = rig.GetComponent<WoodAxe>();
+            if (!k || !k.Items || k.Stream == null) { fails.Add($"LOOP-E: no craft/items/stream (craft {k != null}, items {(k ? k.Items != null : false)}, stream {(k ? k.Stream != null : false)})"); yield break; }
+            var items = k.Items; var fire = ns.Camp;
+            ItemThing Nearest(string id, Vector3 from) { ItemThing b = null; float bd = float.MaxValue; foreach (var t in items.ByHand) if (t && t.Id == id) { float d = Flat(t.transform.position - from).magnitude; if (d < bd) { bd = d; b = t; } } return b; }
+            // 1. the walk to the stones (the walker's own autopilot, walk speed)
+            Face(fire - ns.Upwind * 2.5f, k.StreamAt); yield return null;
+            var cob = Nearest("cobble", fire); var startP = o.Valley.Player.transform.position;
+            var stand = cob.transform.position + Flat(fire - cob.transform.position).normalized * 1.3f;
+            float t0 = Time.time; yield return WalkTo(stand, "to the stones"); float walkS = Time.time - t0;
+            float walked = Flat(o.Valley.Player.transform.position - startP).magnitude, streamM = Flat(k.StreamAt - fire).magnitude;
+            WalkMs = walked / Mathf.Max(0.1f, walkS);
+            Check(streamM >= 60f && streamM <= 80f && Flat(o.Valley.Player.transform.position - stand).magnitude < 1.5f, $"the walk to the stones: the stream {streamM:0} m from the fire, walked {walked:0} m in {walkS:0} s ({WalkMs:0.00} m/s)");
+            // 2. F on an edge rock with no cobble: the help line says what is missing
+            var rock = Nearest("edge_rock", o.Valley.Player.transform.position);
+            Face(rock.transform.position + Flat(fire - rock.transform.position).normalized * 1.2f, rock.transform.position); o.Valley.Camera.Pitch = 35f; yield return null; yield return null;
+            Warm(); inv.TapF(); yield return null; yield return null;
+            var shown = Shown();
+            Check(k.Hint.Contains("hammer stone") && shown.Contains("hammer stone") && inv.Inv.CountOf("flake") == 0, $"F on the edge rock, no cobble: no flake, the help line says \"{k.Hint}\"");
+            var toFire = Flat(fire - k.StreamAt).normalized;
+            Shot("09_stones_edge_rock", k.StreamAt + toFire * 11f + ns.Upwind * 5f + Vector3.up * 3.2f, k.StreamAt + toFire * 2f, "the stones: the frozen stream stand-in (grey ice), edge rocks on its line, cobbles on the bar");
+            // 3. a cobble (the ItemsRig F path)
+            cob = Nearest("cobble", o.Valley.Player.transform.position);
+            Face(cob.transform.position + Flat(fire - cob.transform.position).normalized * 1.0f, cob.transform.position); o.Valley.Camera.Pitch = 35f; yield return null; yield return null;
+            int taken0 = items.TakenCount; inv.TapF(); yield return null;
+            Check(inv.Inv.CountOf("cobble") == 1 && items.TakenCount > taken0 && !items.ByHand.Contains(cob), $"F on a cobble: into the inventory by the items' own F path (cobbles {inv.Inv.CountOf("cobble")}, items taken {items.TakenCount})");
+            // 4. flakes: one a strike, flakesPerRock a rock, the cobble kept
+            Face(rock.transform.position + Flat(fire - rock.transform.position).normalized * 1.2f, rock.transform.position); o.Valley.Camera.Pitch = 35f; yield return null; yield return null;
+            for (int i = 0; i < ls.flakesPerRock + 1; i++) { inv.TapF(); yield return null; }
+            Check(inv.Inv.CountOf("flake") == ls.flakesPerRock && inv.Inv.CountOf("cobble") == 1 && k.LeftOn(rock) == 0 && k.Hint.Contains("no good edge"), $"F on the edge rock with the cobble: {inv.Inv.CountOf("flake")} flakes ({ls.flakesPerRock} a rock), the cobble kept, the next strike: \"{k.Hint}\"");
+            // 5. reeds stay reeds (cord for the sledge)
+            var reed = Nearest("reeds", o.Valley.Player.transform.position);
+            if (reed) { Face(reed.transform.position + Flat(fire - reed.transform.position).normalized * 1.0f, reed.transform.position); o.Valley.Camera.Pitch = 35f; yield return null; yield return null; inv.TapF(); yield return null; }
+            Check(inv.Inv.CountOf("reeds") >= 1 && inv.Inv.CountOf("kindling") == 0, $"F on reeds: stored as reeds ({inv.Inv.CountOf("reeds")}), not kindling");
+            // 6. by hand: the axe (a stick + a flake), onto the first free bar place
+            if (inv.Inv.CountOf("stick") < ls.axeSticks) for (int i = 0; i < ls.axeSticks; i++) { var sp = Stick(o.Valley.Player.transform.position + Vector3.right * 0.6f, 2f, 0.6f); yield return null; inv.Store(sp); }
+            int firstFree = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Empty) { firstFree = i; break; }
+            int sticks0 = inv.Inv.CountOf("stick"), flakes0 = inv.Inv.CountOf("flake");
+            var uiCam = new GameObject("still UI camera").AddComponent<Camera>(); uiCam.enabled = false; uiCam.cullingMask = 1 << 5; uiCam.clearFlags = CameraClearFlags.Nothing;
+            uiCam.nearClipPlane = 0.1f; LoopInventory.StillCam = uiCam; LoopInventory.StillMode = true; uiShotCam = uiCam;
+            inv.PackShown = true; yield return null; yield return null;
+            var pl = o.Valley.Player.transform; Vector3 StillAt() => pl.position + pl.right * 1.6f + pl.forward * 1.3f + Vector3.up * 1.4f; Vector3 StillLook() => pl.position + Vector3.up * 1.1f + pl.forward * 0.2f;
+            Check(k.CanAxe, $"by hand: the axe line is lit ({k.AxeNeeds})");
+            Shot("10_by_hand_list", StillAt(), StillLook(), $"B: the pack with BY HAND: the axe ({k.AxeNeeds}) lit, the bench");
+            inv.ByHand(0); yield return null; yield return null;
+            int axeAt = -1; for (int i = 0; i < inv.Inv.Size; i++) if (inv.Inv.Slots[i].Id == "axe") { axeAt = i; break; }
+            Check(axeAt == firstFree && axeAt >= 0 && axeAt < inv.Inv.BarSlots && inv.Inv.CountOf("stick") == sticks0 - ls.axeSticks && inv.Inv.CountOf("flake") == flakes0 - ls.axeFlakes && ns.Has("axe") && !k.CanAxe == (inv.Inv.CountOf("flake") < ls.axeFlakes || inv.Inv.CountOf("stick") < ls.axeSticks),
+                $"made the axe: place {axeAt + 1} (first free bar place {firstFree + 1}), sticks {sticks0} -> {inv.Inv.CountOf("stick")}, flakes {flakes0} -> {inv.Inv.CountOf("flake")}, kit has axe {ns.Has("axe")}");
+            inv.PackShown = false; yield return null;
+            // back to the fire
+            yield return WalkTo(fire - ns.Upwind * 4f, "back to the fire");
+            // 7. fell a thin dead tree with the axe, by the axe's own numbers
+            WoodAxe.Standing thin = null; foreach (var t in axe.Trees) if (!t.Burnt && !t.Falling && t.Swings == 0 && (thin == null || t.ButtCm < thin.ButtCm) && Flat(t.At - fire).magnitude < 60f) thin = t;
+            if (thin == null) { fails.Add("LOOP-E: no thin dead tree standing"); }
+            else
+            {
+                Face(thin.At + Flat(fire - thin.At).normalized * 1.0f, thin.At); yield return null;
+                inv.Select(axeAt); yield return null; yield return null;
+                Check(k.AxeInHand && o.Dig.Tool == GE.Survival.Dig2.Dig2Tool.Axe, $"the axe's bar key: the axe in the hand (dig tool {o.Dig.Tool}, stowed {o.Dig.Stowed})");
+                Shot("11_axe_in_hand", StillAt(), StillLook(), "the axe made by hand, in the hand from its bar place");
+                axe.GateTree = thin; k.GateChop = true; int need = thin.Need; float tc = Time.time;
+                while (!thin.Falling && Time.time - tc < 90f) { Warm(); yield return null; }
+                k.GateChop = false; axe.GateTree = null; int swung = thin.Swings;
+                Check(thin.Falling, $"a thin dead tree ({thin.ButtCm:0} cm butt, {thin.H:0.0} m) felled with the axe: {swung} strikes, the axe's own need {need}, {Time.time - tc:0} s");
+                yield return Seconds(3f);
+            }
+            // 8. a burnt tree with the axe: burntAxeStrikes
+            WoodAxe.Standing bt = null; foreach (var t in L.Burnt) if (!t.Falling) { bt = t; break; }
+            if (bt == null) Debug.Log("LOOPC E: no burnt tree left standing for the axe beat");
+            else
+            {
+                Face(bt.At + Flat(fire - bt.At).normalized * 1.0f, bt.At); yield return null;
+                int needB = WoodCut.FellSwings(axe.Cut, bt.ButtCm * 0.01f); int sw0 = axe.SwingsFell, felled0 = L.BurntFelled;
+                axe.GateTree = bt; k.GateChop = true; float tc = Time.time;
+                while (!bt.Falling && Time.time - tc < 60f) { Warm(); yield return null; }
+                k.GateChop = false; axe.GateTree = null; int strikes = axe.SwingsFell - sw0;
+                Check(bt.Falling && strikes <= ls.burntAxeStrikes && L.BurntFelled > felled0, $"a burnt tree ({bt.ButtCm:0} cm) with the axe: down in {strikes} strikes (burntAxeStrikes {ls.burntAxeStrikes}; sound wood that thick needs {needB})");
+                yield return Seconds(4f);
+                int bpieces = 0; foreach (var p in rig.W.Pieces) if (L.BurntIds.Contains(p.Id)) bpieces++;
+                Check(bpieces > 0, $"it shattered into {bpieces} burnt pieces (marked burnt: the bench refuses them)");
+            }
+            inv.Select(axeAt); yield return null; // the axe back in its place
+            // 9. the bench: a ghost at the aim point, F sets it, thin dead wood carried to it
+            var benchFrom = fire - ns.Upwind * 4f + Vector3.Cross(Vector3.up, ns.Upwind) * 4f; Face(benchFrom, benchFrom + Vector3.Cross(Vector3.up, ns.Upwind) * 3f); yield return null;
+            inv.PackShown = true; yield return null; inv.ByHand(1); yield return null; yield return null;
+            Check(k.PlacingBench && k.TheBench != null && !inv.PackShown, "by hand: the bench line -> a ghost at the aim point");
+            inv.TapF(); yield return null;
+            var b = k.TheBench;
+            Check(!k.PlacingBench && b != null && !b.Built && Flat(b.At - o.Valley.Player.transform.position).magnitude > 2f, $"F: the ghost set {Flat(b.At - o.Valley.Player.transform.position).magnitude:0.0} m ahead");
+            Vector3 benchStand = b.At - Flat(b.At - o.Valley.Player.transform.position).normalized * 1.6f;
+            // a short piece and a burnt piece are refused, with the reason in the help line
+            var shortP = Stick(benchStand + Vector3.Cross(Vector3.up, ns.Upwind) * 0.5f, 6f, 0.4f); yield return null; yield return null;
+            rig.TakeIntoHand(shortP); Face(benchStand, b.At); o.Valley.Camera.Pitch = 30f; yield return null; yield return null;
+            inv.TapF(); yield return null;
+            Check(b.Filled == 0 && k.Hint.Contains("short"), $"a 0.4 m piece at the bench: refused (\"{k.Hint}\")");
+            rig.QAll(); yield return Seconds(0.5f);
+            WoodPiece burntP = null; foreach (var p in rig.W.Pieces) if (L.BurntIds.Contains(p.Id) && !p.AnyHot && !p.Held && p.Cm >= ls.benchPieceCm.x && p.Cm <= ls.benchPieceCm.y && p.Len >= ls.benchPieceMinLenM && ArmfulSettings.KgOf(p) < 12f) { burntP = p; break; }
+            if (burntP != null)
+            {
+                rig.PlaceAt(burntP, benchStand + Vector3.Cross(Vector3.up, ns.Upwind) * 0.6f, Vector3.right); yield return null; yield return null;
+                if (rig.TakeIntoHand(burntP)) { Face(benchStand, b.At); o.Valley.Camera.Pitch = 30f; yield return null; inv.TapF(); yield return null; Check(b.Filled == 0 && k.Hint.Contains("burnt"), $"a burnt piece at the bench: refused (\"{k.Hint}\")"); rig.QAll(); yield return Seconds(0.5f); }
+            }
+            int fills = 0;
+            for (int i = 0; i < ls.benchPieces; i++)
+            {
+                // a cold dead piece lying 3 m off; he takes it into the hands, walks it to the bench, F on the ghost
+                var lie = benchStand - Flat(b.At - benchStand).normalized * 3f + Vector3.Cross(Vector3.up, ns.Upwind) * (0.3f * (i - 4));
+                var piece = Stick(lie, Mathf.Lerp(ls.benchPieceCm.x + 1f, 8f, i / 8f), 1.0f, 90f); yield return null;
+                Face(lie + Flat(benchStand - lie).normalized * 0.8f, lie); yield return null; yield return null;
+                rig.TakeIntoHand(piece); yield return null;
+                yield return WalkTo(benchStand, "to the bench", 20f);
+                Face(benchStand, b.At); o.Valley.Camera.Pitch = 30f; yield return null; yield return null;
+                if (i == ls.benchPieces / 2 - 1) { o.Valley.Camera.Pitch = 12f; yield return null; yield return null; yield return null; }
+                if (i == ls.benchPieces / 2 - 1) Shot("12_bench_ghost_carrying", benchStand + Vector3.Cross(Vector3.up, ns.Upwind) * 3.2f + Vector3.up * 2.0f - Flat(b.At - benchStand).normalized * 2.0f, b.At + Vector3.up * 0.3f, $"the bench ghost: a piece of thin dead wood carried to it ({b.Filled} / {ls.benchPieces} set)");
+                o.Valley.Camera.Pitch = 30f; yield return null;
+                inv.TapF(); yield return null; if (b.Filled > fills) fills = b.Filled;
+            }
+            Check(b.Built && fills == ls.benchPieces, $"the bench built from {fills} pieces of thin dead wood carried to it (benchPieces {ls.benchPieces})");
+            // 10. F on the bench: the sledge's needs only
+            inv.TapF(); yield return null; yield return null;
+            var list = k.TheBench != null && k.TheBench.Built ? k.BenchList() : "";
+            Check(k.ListShown && list.Contains("SLEDGE") && list.Contains($"/ {ls.sledgeLogs}") && list.Contains($"{inv.Inv.CountOf("reeds")} / {ls.sledgeCord}") && !list.Contains("AXE"), $"F on the bench: the list shows only the sledge: {list.Replace("\n", " | ")}");
+            Shot("13_bench_list_sledge", StillAt(), StillLook(), "F on the bench: the next tier only, the SLEDGE, and what it needs");
+            inv.TapF(); yield return null;
+            Check(!k.ListShown, "F again closes the list");
+            Shot("14_bench_built", b.At + Vector3.Cross(Vector3.up, ns.Upwind) * 2.4f + Vector3.up * 1.5f - Flat(b.At - benchStand).normalized * 1.0f, b.At + Vector3.up * 0.3f, "the bench, built where it was set (fixed, not carried)");
+            LoopInventory.StillMode = false; LoopInventory.StillCam = null; uiShotCam = null; Object.DestroyImmediate(uiCam.gameObject);
+            yield return ReachProof();
+            Face(fire - ns.Upwind * 3f, fire); o.Valley.Camera.Pitch = 12f;
+        }
+        public static float WalkMs = 2.2f;
+
+        // FIRE SIZE = REACH (Lead step E, 4): at 5, 25 and 60 kW, the warm radius (where his warmth stops falling, standing) and how far past
+        // it he can walk out and back before the cold takes him (full warmth and health at the start, walking both ways at the measured
+        // walk speed). The live model: the snow's own reading (air, wind, shelter) with the fire's heat put in by the fire rig's own law
+        // (feltCPerKw kW / d^2, the felt cap, the wind's strip), and ColdBody's own rate and health numbers.
+        static IEnumerator ReachProof()
+        {
+            var ns = N; var rig = W; var cold = C; var snow = O.Snow; var fire = ns.Camp;
+            var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var view = typeof(WoodFireRig).GetField("view", bf)?.GetValue(rig) as FireSceneSettings; float cap = view ? view.feltFireMaxC : 35f;
+            var windKeep = typeof(WoodFireRig).GetMethod("WindKeep", bf);
+            float perKw = rig.W.Set.feltCPerKw;
+            var hook = snow.ExtraHeat; float kwNow = ns.CampKw();
+            // the camp fire's own heat field (its groups, flame caps, feltCPerKw kW / d^2) scaled to `kw` (the law is linear in kW under the cap)
+            System.Func<Vector3, float> Law(float kw) => chest => { float wk = windKeep != null ? (float)windKeep.Invoke(rig, new object[] { chest }) : 1f; return FireRig.FeltCap(rig.W.FeltC(chest) * kw / Mathf.Max(0.1f, kwNow), cap) * wk; };
+            // the law against the live fire (the camp fire now: its own groups, flame caps)
+            var lee = -ns.Upwind; string spot = ""; float worst = 0f;
+            foreach (float d in new[] { 2f, 4f }) { var c = fire + lee * d; c.y = O.Valley.Ground.SurfaceHeight(c.x, c.z) + 1.2f; float a = hook(c), b = Law(kwNow)(c); worst = Mathf.Max(worst, Mathf.Abs(a - b)); spot += $"{d:0} m lee: live {a:0.0} C, law {b:0.0} C; "; }
+            Check(worst < 0.2f, $"the reach law matches the live fire's heat at its own kW ({spot})");
+            Debug.Log($"LOOPC E reach: the law against the live camp fire ({kwNow:0.0} kW): {spot}");
+            var cs = cold.Cold; float light = O.Clock != null ? O.Clock.Light : 1f; var wk2 = snow.Weather.Kind; float sun = wk2 == WeatherKind.Blizzard ? 0.2f : wk2 == WeatherKind.Snowfall ? 0.5f : 1f;
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"| fire kW | warm radius (lee / crosswind) | out-and-back past it, walking | furthest from the fire | rewarm 0 -> 100 standing 1.2 m lee |");
+            sb.AppendLine("|---|---|---|---|---|");
+            var cross = Vector3.Cross(Vector3.up, ns.Upwind).normalized;
+            foreach (float kw in ls0.reachKw)
+            {
+                snow.ExtraHeat = Law(kw);
+                float Rate(Vector3 feet, bool walking, out float heat)
+                {
+                    var r = snow.ReadingAt(feet); heat = r.HeatC;
+                    if (cs.zeroRule) return GE.Survival.Fire.Cold.ZeroRate(cs, r.FeltC);
+                    float eff = GE.Survival.Fire.Cold.Effective(cs, r.FeltC, light, sun, walking, false);
+                    return cs.healthOn ? GE.Survival.Fire.Cold.Rate(cs, eff, false, false, r.HeatC) : GE.Survival.Fire.Cold.Rate(cs, eff);
+                }
+                Vector3 At(Vector3 dir, float d) { var p = fire + dir * d; p.y = O.Valley.Ground.SurfaceHeight(p.x, p.z); return p; }
+                float Radius(Vector3 dir) { float last = 0f; for (float d = 0.6f; d < 80f; d += 0.1f) { if (Rate(At(dir, d), false, out _) >= 0f) last = d; else if (d > last + 1f) break; } return last; }
+                float rLee = Radius(lee), rX = Radius(cross);
+                // out along the lee line from the warm radius and back at walk speed: the furthest turn point he comes back from alive
+                bool Back(float turn)
+                {
+                    float w = 100f, h = 100f, dt = 0.1f, pos = rLee; bool outward = true;
+                    for (int i = 0; i < 20000; i++)
+                    {
+                        pos += (outward ? 1f : -1f) * WalkMs * dt; if (outward && pos >= rLee + turn) outward = false; if (!outward && pos <= rLee) return true;
+                        float rt = Rate(At(lee, pos), true, out _); float hr = cs.healthOn ? GE.Survival.Fire.Cold.HealthRate(cs, w, rt) : 0f;
+                        w = Mathf.Clamp(w + rt * dt, 0f, 100f); h = Mathf.Clamp(h + hr * dt, 0f, 100f); if (cs.healthOn ? h <= 0f : w <= 0f) return false;
+                    }
+                    return false;
+                }
+                float lo = 0f, hi = 600f; if (Back(hi)) lo = hi; else for (int it = 0; it < 22; it++) { float m = (lo + hi) * 0.5f; if (Back(m)) lo = m; else hi = m; }
+                Reach.Add((kw, rLee, rX, lo));
+                float rw = Rate(At(lee, 1.2f), false, out float h12), rewarm = 0f; { float w = 0f; while (w < 100f && rewarm < 3600f) { w += Rate(At(lee, 1.2f), false, out _) * 0.5f; rewarm += 0.5f; if (rw <= 0f) { rewarm = -1f; break; } } }
+                sb.AppendLine($"| {kw:0} | {rLee:0.0} m / {rX:0.0} m | {lo:0} m out ({2f * lo / WalkMs:0} s there and back) | {rLee + lo:0} m | {(rewarm < 0f ? "never (losing)" : rewarm >= 3600f ? "> 1 h" : $"{rewarm:0} s")} (fire heat {h12:0.0} C) |");
+                yield return null;
+            }
+            snow.ExtraHeat = hook;
+            ReachTable = $"air {snow.AirC:0.0} C, wind {snow.Weather.WindMs:0.0} m/s ({wk2}), light {light:0.00}; walk {WalkMs:0.00} m/s (measured on the walk to the stones); felt fire law: {perKw} C a kW at 1 m, cap {cap} C, the wind's strip\n" + sb +
+                $"\nThe law against the live camp fire ({kwNow:0.0} kW): {spot}";
+            Debug.Log("LOOPC E reach table:\n" + ReachTable); File.WriteAllText(Out + "reach.md", ReachTable);
+            bool grows = Reach.Count == 3 && Reach[0].lee < Reach[1].lee && Reach[1].lee < Reach[2].lee && Reach[0].far < Reach[2].far;
+            Check(grows, $"fire size = reach: the warm radius {Reach[0].lee:0.0} / {Reach[1].lee:0.0} / {Reach[2].lee:0.0} m and the furthest out and back {Reach[0].lee + Reach[0].far:0} / {Reach[1].lee + Reach[1].far:0} / {Reach[2].lee + Reach[2].far:0} m at 5 / 25 / 60 kW");
+        }
+        static LoopSettings ls0 => K.settings;
+        public static readonly List<(float kw, float lee, float cross, float far)> Reach = new List<(float, float, float, float)>();
+        public static string ReachTable = "";
 
         // ---------------- step D: the inventory ----------------
         static IEnumerator StepD()

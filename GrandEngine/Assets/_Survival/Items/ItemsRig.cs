@@ -228,9 +228,53 @@ namespace GE.Survival.Items
         public float AimedCost(Vector2 aim, Vector2 eye, Vector2 body) { if (!this) return float.MaxValue; looked = Pickable(aim, eye, body, out float c); return c; }
         public bool TakeAimed() { if (!this) return false; var t = looked; looked = null; return t && Take(t); }
 
+        // LOOP-E (Lead 12-17): things set by hand at a world position (a scene with no TerrainOne land: the loop's test scene). Searched
+        // with the cells by Pickable / InReach / Aimed, taken by Take, all in Unity world xz.
+        public readonly List<ItemThing> ByHand = new List<ItemThing>(); Transform byHandRoot;
+        public ItemThing SetByHand(string id, Vector3 world, float yawDeg, int member)
+        {
+            int row = Table.rows.FindIndex(r => r.id == id); if (row < 0) { Debug.LogError($"ITEMS: no row {id}"); return null; }
+            if (!byHandRoot) { ItemShapes.Warm(Table); byHandRoot = new GameObject("items set by hand").transform; byHandRoot.SetParent(transform, false); }
+            var it = new PlacedItem { Row = row, Id = id, At = world, Yaw = yawDeg, Cx = -999999, Cz = -999999, K = 0, Member = member };
+            var go = ItemShapes.Make(Table.rows[row], it, world.y, world); go.transform.SetParent(byHandRoot, true);
+            var th = go.GetComponent<ItemThing>(); ByHand.Add(th); Things++; return th;
+        }
+        public void ClearByHand() { foreach (var t in ByHand) if (t) { Taken.Remove(t.Key); Destroy(t.gameObject); } Things -= ByHand.Count; ByHand.Clear(); }
+        IEnumerable<ItemThing> Near(Vector2 body)
+        {
+            foreach (var t in ByHand) if (t) yield return t;
+            if (T == null || gen == null || Table == null) yield break;
+            var p = T.WorldPos(new Vector3(body.x, 0f, body.y)); float cm = Table.cellM;
+            int cx = Mathf.FloorToInt(p.x / cm), cz = Mathf.FloorToInt(p.z / cm);
+            for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+            {
+                if (!made.TryGetValue(new Vector2Int(cx + dx, cz + dz), out var h) || !h) continue;
+                foreach (Transform c in h) { var th = c.GetComponent<ItemThing>(); if (th) yield return th; }
+            }
+        }
+        // the aimed placed thing of row `id` (a fixed one too: the edge rock) within reach; null: none
+        public ItemThing Aimed(string id, Vector2 aim, Vector2 eye, Vector2 body, float reach, out float cost)
+        {
+            cost = float.MaxValue; ItemThing best = null; if (Table == null) return null;
+            foreach (var th in Near(body))
+            {
+                if (th.Row < 0 || th.Row >= Table.rows.Count || Table.rows[th.Row].id != id) continue;
+                var at = new Vector2(th.transform.position.x, th.transform.position.z); if (Vector2.Distance(body, at) > reach) continue;
+                float k = FireScene.FireRig.AimCostOf(aim, eye, body, at); if (k < cost) { cost = k; best = th; }
+            }
+            return best;
+        }
+
         public ItemThing Pickable(Vector2 aim, Vector2 eye, Vector2 body, out float cost)
         {
-            cost = float.MaxValue; ItemThing best = null; if (T == null || gen == null || Table == null) return null;
+            cost = float.MaxValue; ItemThing best = null; if (Table == null) return null;
+            foreach (var th in ByHand)
+            {
+                if (!th || th.Row < 0 || th.Row >= Table.rows.Count || ItemsPack.Into(Table.rows[th.Row]) == null) continue;
+                var at = new Vector2(th.transform.position.x, th.transform.position.z); if (Vector2.Distance(body, at) > reachM) continue;
+                float k = FireScene.FireRig.AimCostOf(aim, eye, body, at); if (k < cost) { cost = k; best = th; }
+            }
+            if (T == null || gen == null) return best;
             var p = T.WorldPos(new Vector3(body.x, 0f, body.y)); float cm = Table.cellM;
             int cx = Mathf.FloorToInt(p.x / cm), cz = Mathf.FloorToInt(p.z / cm);
             for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
@@ -250,18 +294,12 @@ namespace GE.Survival.Items
         // LOOP-D (hold F, ITEMS-1 step 6's hook): every placed thing going into the pack line `id` within reachM of body, nearest first
         public List<ItemThing> InReach(Vector2 body, string id, float reach)
         {
-            var list = new List<ItemThing>(); if (T == null || Table == null) return list;
-            var p = T.WorldPos(new Vector3(body.x, 0f, body.y)); float cm = Table.cellM;
-            int cx = Mathf.FloorToInt(p.x / cm), cz = Mathf.FloorToInt(p.z / cm);
-            for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+            var list = new List<ItemThing>(); if (Table == null) return list;
+            foreach (var th in Near(body))
             {
-                if (!made.TryGetValue(new Vector2Int(cx + dx, cz + dz), out var h) || !h) continue;
-                foreach (Transform c in h)
-                {
-                    var th = c.GetComponent<ItemThing>(); if (!th || th.Row < 0 || th.Row >= Table.rows.Count) continue;
-                    if (ItemsPack.Into(Table.rows[th.Row]) != id) continue;
-                    if (Vector2.Distance(body, new Vector2(c.position.x, c.position.z)) <= reach) list.Add(th);
-                }
+                if (th.Row < 0 || th.Row >= Table.rows.Count) continue;
+                var row = Table.rows[th.Row]; if (ItemsPack.Into(row) != id && row.id != id) continue;
+                if (Vector2.Distance(body, new Vector2(th.transform.position.x, th.transform.position.z)) <= reach) list.Add(th);
             }
             list.Sort((a, b) => Vector2.Distance(body, new Vector2(a.transform.position.x, a.transform.position.z)).CompareTo(Vector2.Distance(body, new Vector2(b.transform.position.x, b.transform.position.z))));
             return list;
@@ -272,7 +310,7 @@ namespace GE.Survival.Items
         {
             if (!t || t.Row < 0 || t.Row >= Table.rows.Count) return false;
             var row = Table.rows[t.Row]; if (!Pack.Add(row)) return false;
-            Remember(t); TakenCount++; Things--; Destroy(t.gameObject);
+            Remember(t); TakenCount++; Things--; ByHand.Remove(t); Destroy(t.gameObject);
             Debug.Log($"ITEMS took {row.thing} -> {ItemsPack.Into(row)} (pack: {Pack})");
             return true;
         }
