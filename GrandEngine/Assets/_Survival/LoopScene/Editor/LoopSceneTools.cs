@@ -43,6 +43,8 @@ namespace GE.Survival.LoopScene.EditorTools
                 t.shape.valley.fromNet = true; t.seed = 1; t.newSeedEachPlay = false;
                 EditorUtility.SetDirty(t); AssetDatabase.SaveAssets();
             }
+            // HOME-A (Lead 12-17): the game home is the page dot
+            if (!t.shape.valley.netHomeAtStart) { t.shape.valley.netHomeAtStart = true; EditorUtility.SetDirty(t); AssetDatabase.SaveAssets(); }
             return t;
         }
 

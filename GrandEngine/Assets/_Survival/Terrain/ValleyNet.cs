@@ -69,6 +69,8 @@ namespace GE.Survival.Terrain
         public float startJunctionM = 900f;   // a junction within this, m
         public float startEdgeM = 900f;       // away from the world edge, m
         public float startRiverM = 40f;       // at least this from a river, m
+        public float startLineDropM = 0.5f;    // HOME-A: the game's water on a line sits this far under the net's ground there (a creek's channel 0.8 less its water 0.3; the river's 1.5 - 0.6), m
+        public float startAboveWaterM = 1.5f; // HOME-A 12-17: the start stands at least this over its water (the nearest big lake's surface, or the main river's ground), m (0 = off)
         public float startRiverBesideM = 150f; // START-R 12-16: no lake spot found -> a spot at most this far from a main river (0 = off), m
         public int startPondCells = 12;       // the pond: at least this many cells (about 1100 m2)
         public int maxTries = 8;
@@ -539,11 +541,27 @@ namespace GE.Survival.Terrain
                 }
                 if (!ok || (float)(hi - lo) > S.startFlatM) continue;
                 float score = (float)((float)((float)((float)(hi - lo) / S.startFlatM) + (float)(dJunc[i] / S.startJunctionM)) + (pass == 0 ? (float)((float)(0.5f * dLake[i]) / S.startPondM) : (float)((float)(0.5f * dRiver[i]) / S.startRiverBesideM)));
-                if (score < best) { best = score; bi = i; }
+                if (score >= best) continue;
+                if (S.startAboveWaterM > 0f && !AboveWater(x, z, Math.Min(dLake[i], dRiver[i]))) continue;
+                best = score; bi = i;
             }
             }
             if (bi < 0) return false;
             StartX = X(bi); StartZ = Z(bi); HasStart = true; return true;
+        }
+
+        // HOME-A: the start's ground stands startAboveWaterM over its nearest water: the nearest cell that is a lake (its surface) or on a
+        // line (the net's ground there); among cells equally near, the lowest
+        bool AboveWater(int x, int z, float d)
+        {
+            int r = (int)(float)(d / Cell) + 2; int bd = int.MaxValue; float lo = float.MaxValue; float rma = S.riverMinArea;
+            for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++)
+            {
+                int d2 = dx * dx + dz * dz; if (d2 > r * r || d2 > bd) continue; int xx = x + dx, zz = z + dz; if (xx < 0 || zz < 0 || xx >= N || zz >= N) continue; int j = zz * N + xx;
+                float lv; if (Water[j] > 0f) lv = (float)(H[j] + Water[j]); else if (Area[j] >= rma) lv = (float)(H[j] - S.startLineDropM); else continue;
+                if (d2 < bd) { bd = d2; lo = lv; } else if (lv < lo) lo = lv;
+            }
+            return lo == float.MaxValue || (float)(H[z * N + x] - lo) >= S.startAboveWaterM;
         }
 
         // lakes of at least startPondCells (4-connected pieces of water)

@@ -19,6 +19,7 @@ namespace GE.Survival.Terrain.EditorTools
             ValleyNet.Probe = (nm, a) => { var b = new byte[a.Length * 4]; Buffer.BlockCopy(a, 0, b, 0, b.Length); File.WriteAllBytes(Path.Combine(pd, nm + ".bin"), b); };
             var n = new ValleyNet(1, new ValleyNetSettings { giants = new System.Collections.Generic.List<ValleyNetSettings.Giant>() }); Debug.Log($"VNET PARITY none seed 1: used {n.UsedSeed} fp {n.Fingerprint()}");
             ValleyNet.Probe = null;
+            for (int seed = 1; seed <= 8; seed++) { var h = new ValleyNet(seed, new ValleyNetSettings { giants = new System.Collections.Generic.List<ValleyNetSettings.Giant>() }); Debug.Log($"VNET PARITY home seed {seed}: used {h.UsedSeed} fp {h.Fingerprint()} start {(h.HasStart ? $"{h.StartX:F2},{h.StartZ:F2}" : "NONE")}"); }
             var ps = ValleyMap.NetSettingsOf(paste); var p = new ValleyNet(1, ps);
             Debug.Log($"VNET PARITY paste seed 1: used {p.UsedSeed} fp {p.Fingerprint()} (giants {ps.giants.Count}, maxSlope {ps.maxSlope}, steps {ps.steps}, shelf {ps.shelfEveryM})");
             // MOUNTAIN-1b: the tuner's "Three giants" preset per seed: final heights + water to Logs/vnprobe for the page compare

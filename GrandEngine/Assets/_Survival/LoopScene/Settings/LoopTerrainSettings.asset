@@ -127,6 +127,7 @@ MonoBehaviour:
       shoreLipH: 0.3
       spawnFromShore: 12
       spawnAboveWaterM: 1.5
+      netHomeAtStart: 1
       pondIce: 1
       oxbows: 2
       oxbowRadius: 26

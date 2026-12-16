@@ -50,7 +50,7 @@ namespace GE.Survival.Terrain
         }
         float[] dMainC; Vector2[] mainPts;
         public ValleyNet Net => net;
-        float netBuildMs; bool pondOnCreek; float spawnFromMain; int[] lineOrder;
+        float netBuildMs; bool pondOnCreek; float reliefR; float spawnFromMain; int[] lineOrder;
 
         [System.Serializable] sealed class NetPaste { public ValleyNetSettings net = new ValleyNetSettings(); }
         // MOUNTAIN-1: the tuner page's block ({"seed", "walkCapDeg", "net": {...}}) or just its net part; missing numbers keep their defaults
@@ -179,7 +179,7 @@ namespace GE.Survival.Terrain
             var mainNear = new List<Vector2>();
             for (int li = 0; li < L; li++) { var P = LP[li]; if (P == null) continue; for (int q = 0; q < P.Length; q += 3) if (LK[li][q] == 0 && (P[q] - st).sqrMagnitude < 2500f * 2500f) mainNear.Add(P[q]); }
             float clearMain = Mathf.Max(prx, pry) + S.netPondFromRiverM, bestC = float.MaxValue; var pc0 = st; Vector2 pondTan = Vector2.up; pondOnCreek = false;
-            for (int li = 0; li < L; li++)
+            if (!S.netHomeAtStart) for (int li = 0; li < L; li++)
             {
                 var P = LP[li]; if (P == null) continue; var kd = LK[li]; var lv0 = LV0[li]; int cnt = P.Length;
                 int span = Mathf.CeilToInt((prx + 40f) / 2f);
@@ -204,7 +204,7 @@ namespace GE.Survival.Terrain
                 if (bl >= 0)
                 {
                     var P = LP[bl]; pondTan = (P[bq - 5] - P[bq + 5]).normalized; var nrm = new Vector2(-pondTan.y, pondTan.x); float off = pry + S.netPondFromRiverM * 0.5f;
-                    var a = P[bq] + nrm * off; var b = P[bq] - nrm * off; pc0 = net.HeightAt(a.x, a.y) <= net.HeightAt(b.x, b.y) ? a : b;
+                    var a = P[bq] + nrm * off; var b = P[bq] - nrm * off; if (!S.netHomeAtStart) pc0 = net.HeightAt(a.x, a.y) <= net.HeightAt(b.x, b.y) ? a : b;
                 }
             }
 
@@ -356,7 +356,8 @@ namespace GE.Survival.Terrain
             // 6. the start pond: its outline its own (any resolution), long along its line; on a creek at the creek's water level (the
             // creek runs through it), as a cut-off a little under the floor
             float prot = Mathf.Atan2(Up.y, Up.x) + (R(11) * 2f - 1f) * 0.1f;
-            pcM = pc; clearR = Mathf.Max(prx, pry) + 40f;
+            pcM = pc; clearR = Mathf.Max(prx, pry) + 40f; reliefR = clearR;
+            if (S.netHomeAtStart) { HomeAtStart(pc, kr, net.S.startFlatR); return; }
             var pond = new Water { Kind = WaterKind.Pond, C = pc, Rx = prx, Ry = pry, Rot = prot, Depth = S.pondDepth, Bank = S.bankM, Ice = S.pondIce };
             pond.Level = pondOnCreek && river.Length > 0 ? rLevel[kr] - rCarve[kr] + rWet[kr] : net.HeightAt(pc.x, pc.y) - S.pondBelowFloor; pondLevel = pond.Level;
             // its bank reaches past it along the long axis (q is in short-axis units)
@@ -387,6 +388,24 @@ namespace GE.Survival.Terrain
             SpawnM = spot; spawnFromMain = MainDist(spot); PondCentre = pc - SpawnM; Beaver = hasBeaver ? bp - SpawnM : new Vector2(float.NaN, float.NaN);
             for (int q = 0; q < Oxbows.Count; q++) Oxbows[q] -= SpawnM;
             var away = (SpawnM - pc).normalized; float ang = Mathf.Atan2(away.y, away.x) + (R(12) * 2f - 1f) * 0.9f;
+            firstM = SpawnM + S.subs.firstIslandM * new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)); FirstIsland = firstM - SpawnM;
+        }
+        // HOME-A (Lead 12-17): no start pond; the spawn is the net's start itself (the page dot). No lake is dropped round it (clearR 0), the
+        // floor's relief stays off the flat home circle; PondCentre names the nearest water (a lake's centre or the nearest line point)
+        void HomeAtStart(Vector2 st, int kr, float flatR)
+        {
+            clearR = 0f; reliefR = flatR;
+            NetLakes();
+            NetOxbows();
+            var bp = NetBeaver(out bool hasBeaver);
+            foreach (var w in waters)
+                for (int k = 0; k + 1 < river.Length; k++) if (!RiverBreak(k) && rWet[k] > 0.05f && (Shape(w, river[k], out _) > 0.02f) != (Shape(w, river[k + 1], out _) > 0.02f)) mouths.Add(river[k]);
+            Vector2 near = river.Length > 0 ? river[kr] : st + Up * 100f; float nd = (near - st).sqrMagnitude;
+            foreach (var w in waters) { float d = (w.C - st).sqrMagnitude; if (d < nd) { nd = d; near = w.C; } }
+            pondLevel = river.Length > 0 ? rLevel[kr] - rCarve[kr] + rWet[kr] : net.HeightAt(st.x, st.y);
+            SpawnM = st; spawnFromMain = MainDist(st); PondCentre = near - SpawnM; Beaver = hasBeaver ? bp - SpawnM : new Vector2(float.NaN, float.NaN);
+            for (int q = 0; q < Oxbows.Count; q++) Oxbows[q] -= SpawnM;
+            var away = PondCentre.sqrMagnitude > 1f ? -PondCentre.normalized : Up; float ang = Mathf.Atan2(away.y, away.x) + (R(12) * 2f - 1f) * 0.9f;
             firstM = SpawnM + S.subs.firstIslandM * new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)); FirstIsland = firstM - SpawnM;
         }
         static float[] RunMean(float[] v, int r)
@@ -639,7 +658,7 @@ namespace GE.Survival.Terrain
         // the walls and into the net's lakes
         float NetRelief(Vector2 m, int k, float dr, float t)
         {
-            float clear = Smooth(clearR, clearR + S.reliefClearM, (m - pcM).magnitude) * Smooth(60f, 0f, t);
+            float clear = Smooth(reliefR, reliefR + S.reliefClearM, (m - pcM).magnitude) * Smooth(60f, 0f, t);
             if (clear <= 0.001f) return 0f;
             float lake = net.WaterAt(m.x, m.y); if (lake > 0f) clear *= Smooth(0.3f, 0f, lake); if (clear <= 0.001f) return 0f;
             float n = Noise.Fbm(Seed + 21, m.x, m.y, 1f / Mathf.Max(10f, S.knollSizeM), 2) * 1.5f + 0.5f;
@@ -1007,7 +1026,7 @@ namespace GE.Survival.Terrain
             float rk = 0f, ck = 0f, vk = 0f; for (int k = 0; k + 1 < river.Length; k++) { if (RiverBreak(k)) continue; float l = (river[k + 1] - river[k]).magnitude; if (rKind[k] == 0) rk += l; else if (rKind[k] == 1) ck += l; else vk += l; }
             int lakes = 0; foreach (var w in waters) if (w.Kind == WaterKind.NetLake) lakes++;
             return $"net seed {Seed} (used {net.UsedSeed}, tries {net.Tries}): built {netBuildMs:0} ms, {net.Rivers.Count} lines; in the map river {rk / 1000f:0.0} km, creeks {ck / 1000f:0.0} km, ravines {vk / 1000f:0.0} km; " +
-                   $"{lakes} net lakes, {Oxbows.Count} oxbows, beaver {(float.IsNaN(Beaver.x) ? "none" : "yes")}; pond {waters[0].Rx * 2f:0} x {waters[0].Ry * 2f:0} m {(pondOnCreek ? "on a creek" : "a cut-off")}, spawn {spawnFromMain:0} m from the river; {mouths.Count} mouths";
+                   $"{lakes} net lakes, {Oxbows.Count} oxbows, beaver {(float.IsNaN(Beaver.x) ? "none" : "yes")}; {(S.netHomeAtStart ? "no pond (home at the start)" : $"pond {waters[0].Rx * 2f:0} x {waters[0].Ry * 2f:0} m {(pondOnCreek ? "on a creek" : "a cut-off")}")}, spawn {spawnFromMain:0} m from the river; {mouths.Count} mouths";
         }
     }
 }

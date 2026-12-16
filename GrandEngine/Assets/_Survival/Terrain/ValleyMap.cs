@@ -952,7 +952,7 @@ namespace GE.Survival.Terrain
         {
             int[] c = new int[8]; foreach (var b in subC) c[b]++;
             float tot = subC.Length; string Sh(SubBiome b) => $"{b} {100f * c[(int)b] / tot:0}%";
-            return $"valley seed {Seed}: axis {Mathf.Atan2(Up.x, Up.y) * Mathf.Rad2Deg:0} deg, pond {waters[0].Rx * 2f:0} x {waters[0].Ry * 2f:0} m, " +
+            return $"valley seed {Seed}: axis {Mathf.Atan2(Up.x, Up.y) * Mathf.Rad2Deg:0} deg, {(waters.Count > 0 && waters[0].Kind == WaterKind.Pond ? $"pond {waters[0].Rx * 2f:0} x {waters[0].Ry * 2f:0} m" : "no pond")}, " +
                    $"{Oxbows.Count} oxbows, beaver {(float.IsNaN(Beaver.x) ? "none" : "yes")}, wind {regionalDeg:0} deg; map {N}x{N} at {Cell:0} m in {BuildMs:0} ms; " +
                    $"{Sh(SubBiome.Burned)}, {Sh(SubBiome.Side)}, {Sh(SubBiome.Spruce)}, {Sh(SubBiome.Open)}, {Sh(SubBiome.Wet)}, {Sh(SubBiome.River)}, {Sh(SubBiome.Ravine)}, {Sh(SubBiome.Water)}";
         }
