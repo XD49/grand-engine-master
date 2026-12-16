@@ -47,7 +47,7 @@ namespace GE.Survival.Loop
             Life();
             if (loop && loop.RunOver) return;
             Keys();
-            BarHand();
+            BarHand(); Grace();
         }
 
         int StackOf(string id) => id == "twig" ? settings.stackTwig : id == "stick" ? settings.stackStick : id == "kindling" ? settings.stackKindling : settings.stackOther;
@@ -197,11 +197,48 @@ namespace GE.Survival.Loop
             if (Inv.Selected < 0 || FromBar != null || rig.Live != null || rig.Dragged != null || rig.Hands.Count > 0) return;
             var s = Inv.Slots[Inv.Selected]; if (s.Empty || !(s.Things[s.Count - 1] is WoodPiece)) return;
             var w = (WoodPiece)Inv.TakeFrom(Inv.Selected);
-            var pl = one.Valley.Player.transform; var at = pl.position + Vector3.up * 1.0f + pl.forward * 0.45f;
+            var pl = one.Valley.Player.transform; var at = pl.position + Vector3.up * 1.0f + pl.forward * (OldBarSpawn ? 0.45f : (settings ? settings.barSpawnM : 1.0f));
             var d = pl.right * (w.Len * 0.5f); w.A = at - d; w.B = at + d; w.Held = false;
-            rig.W.Pieces.Add(w); rig.PlaceAt(w, at, pl.right, false); upNext = w; upWait = 0;
+            // CAM-DROP fix (director's play 12-17): the next bar piece is laid at rest on the ground (PlaceAt) for the two frames
+            // before the hand takes it. It was laid 0.45 m ahead of his centre: inside the walker's capsule and skin (0.35 + 0.08 m), so
+            // after every Q (and G, and taking a piece from the bar) the controller climbed onto it and the camera jumped with him.
+            // Now it is laid barSpawnM ahead, clear of him, and graced at once (no collision with his body, the camera looks through).
+            rig.W.Pieces.Add(w); rig.PlaceAt(w, at, pl.right, false); Graced(w); upNext = w; upWait = 0;
+            if (!OldBarSpawn) { Physics.SyncTransforms(); Grace(); }
         }
         bool HandTake(WoodPiece p) => rig.TakeIntoHand(p);
+        [System.NonSerialized] public static bool OldBarSpawn; // the gate only: the old spawn, to show the fault against the fix
+
+        // CAM-DROP: what he holds, and what he has let go of in the last releaseGraceS, does not collide with his body, and the camera's
+        // keep-out casts look through it (a release never moves the camera)
+        readonly Dictionary<WoodPiece, float> graced = new Dictionary<WoodPiece, float>();
+        readonly HashSet<WoodPiece> heldLast = new HashSet<WoodPiece>(), heldNow = new HashSet<WoodPiece>();
+        readonly HashSet<string> gracedNames = new HashSet<string>(); readonly Collider[] near = new Collider[64];
+        System.Func<Collider, bool> seeThroughBefore, seeThroughMine;
+        void Graced(WoodPiece p) { if (p != null) graced[p] = Time.time; }
+        public bool IsGraced(WoodPiece p) => p != null && graced.ContainsKey(p);
+        void Grace()
+        {
+            if (OldBarSpawn) return;
+            heldNow.Clear(); foreach (var p in rig.Hands) heldNow.Add(p); if (rig.Dragged != null) heldNow.Add(rig.Dragged); if (upNext != null) heldNow.Add(upNext);
+            foreach (var p in heldLast) if (!heldNow.Contains(p)) graced[p] = Time.time; // let go now: the grace runs from here
+            foreach (var p in heldNow) graced[p] = Time.time;
+            heldLast.Clear(); foreach (var p in heldNow) heldLast.Add(p);
+            float g = settings ? settings.releaseGraceS : 1.5f; var gone = new List<WoodPiece>();
+            foreach (var kv in graced) if (Time.time - kv.Value > g) gone.Add(kv.Key);
+            foreach (var p in gone) graced.Remove(p);
+            gracedNames.Clear(); foreach (var p in graced.Keys) gracedNames.Add(p.Kind + " " + p.Id);
+            var player = one.Valley.Player; var cc = player.GetComponent<CharacterController>();
+            if (cc && graced.Count > 0)
+            {
+                var c = player.transform.position; float h = cc.height, r = cc.radius + 0.6f;
+                int n = Physics.OverlapCapsuleNonAlloc(c + Vector3.up * r, c + Vector3.up * Mathf.Max(r, h - r), r, near, ~0, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++) if (Wood(near[i])) Physics.IgnoreCollision(cc, near[i], true);
+            }
+            var fc = one.Valley.Camera;
+            if (fc && fc.SeeThrough != null && fc.SeeThrough != seeThroughMine) { seeThroughBefore = fc.SeeThrough; seeThroughMine = col => (seeThroughBefore != null && seeThroughBefore(col)) || Wood(col); fc.SeeThrough = seeThroughMine; }
+        }
+        bool Wood(Collider c) { var rb = c ? c.attachedRigidbody : null; return rb && gracedNames.Contains(rb.gameObject.name); }
 
         // ---------------- death and a new run ----------------
         void Life()

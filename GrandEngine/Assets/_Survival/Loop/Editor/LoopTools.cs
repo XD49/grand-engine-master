@@ -100,6 +100,91 @@ namespace GE.Survival.Loop.EditorTools
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
+        // a short run: the virtual input path, and the bar drop's camera (CAM-DROP) old against new
+        public static void Probe()
+        {
+            running = true; errors = 0; firstError = ""; fails.Clear();
+            Directory.CreateDirectory(Out);
+            Application.logMessageReceived += OnLog;
+            Make(); EditorSceneManager.OpenScene(ScenePath);
+            jobs.Clear(); jobs.Push(ProbeRun()); t0 = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Step;
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        static IEnumerator ProbeRun()
+        {
+            float t = Time.time; while ((L == null || L.Burnt.Count == 0 || W == null || !W.Ready || N == null) && Time.time - t < 60f) yield return null;
+            yield return Seconds(2f);
+            Time.captureFramerate = 60; // real-play frames: 1/60 s each, physics steps as in play
+            GateInput.Begin(); yield return null; yield return null;
+            var o = O; var fc = o.Valley.Camera; var pl = o.Valley.Player.transform;
+            Debug.Log($"LOOPC probe: cursor {Cursor.lockState}, CursorGate.Locked {CursorGate.Locked}, focused {Application.isFocused}, keyboard {UnityEngine.InputSystem.Keyboard.current?.name}, mouse {UnityEngine.InputSystem.Mouse.current?.name}");
+            yield return GateInput.Click();
+            Debug.Log($"LOOPC probe: after a click: cursor {Cursor.lockState}, CursorGate.Locked {CursorGate.Locked}");
+            float y0 = fc.Yaw; GateInput.MoveDelta(new Vector2(100f, 0f)); yield return null; yield return null; yield return null;
+            Debug.Log($"LOOPC probe: mouse delta 100 px: yaw {y0:0.0} -> {fc.Yaw:0.0}");
+            var p0 = pl.position; yield return GateInput.HoldFor(UnityEngine.InputSystem.Key.W, 2f);
+            Debug.Log($"LOOPC probe: W held 2 s: walked {Flat(pl.position - p0).magnitude:0.00} m");
+            var inv = I; bool b0 = inv.PackShown; yield return GateInput.Tap(UnityEngine.InputSystem.Key.B); bool b1 = inv.PackShown; yield return GateInput.Tap(UnityEngine.InputSystem.Key.B);
+            Debug.Log($"LOOPC probe: B: pack {b0} -> {b1} -> {inv.PackShown}, cursor {Cursor.lockState}");
+            LoopInventory.OldBarSpawn = true; yield return DropBeat("OLD spawn (PlaceAt)", false);
+            LoopInventory.OldBarSpawn = false; yield return DropBeat("NEW spawn + grace", true);
+            GateInput.End(); Done();
+        }
+        // CAM-DROP beat: put down from the bar ten times by Q, then G (throw), then the bar key (back to the bar): the camera and the body
+        // must not move (the body stands still; the camera follows it)
+        static readonly System.Reflection.FieldInfo swY = typeof(ColdBody).GetField("swayYaw", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance),
+            swP = typeof(ColdBody).GetField("swayPitch", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        // the camera's turn and boom pose without the cold's aim sway (ColdBody adds it to Yaw / Pitch and takes it back each frame)
+        static Quaternion NoSway(FollowCamera fc) { var cb = C; float y = cb && swY != null ? (float)swY.GetValue(cb) : 0f, p = cb && swP != null ? (float)swP.GetValue(cb) : 0f; return Quaternion.Euler(fc.Pitch - p, fc.Yaw - y, 0f); }
+        // the camera's position with the sway's turn taken out: the boom's end turned back about the pivot by the sway (close enough)
+        static Vector3 NoSwayPos(FollowCamera fc, Transform body) { var r = NoSway(fc); var back = Quaternion.Inverse(fc.transform.rotation) * (fc.transform.position - body.position); return body.position + r * back; }
+        static IEnumerator DropBeat(string label, bool check)
+        {
+            var o = O; var fc = o.Valley.Camera; var pl = o.Valley.Player.transform; var inv = I; var rig = W; var ns = N;
+            var spot = ns.Camp - ns.Upwind * 9f + Vector3.Cross(Vector3.up, ns.Upwind) * 6f; spot.y = o.Valley.Ground.SurfaceHeight(spot.x, spot.z);
+            Face(spot, spot - ns.Upwind * 5f); yield return Seconds(1f);
+            yield return GateInput.LookAt(fc, spot - ns.Upwind * 2.2f + Vector3.up * 0.2f);
+            foreach (var key in new[] { UnityEngine.InputSystem.Key.Q, UnityEngine.InputSystem.Key.G, UnityEngine.InputSystem.Key.None })
+            {
+                // the bar: twelve sticks in place 1
+                int place = -1;
+                for (int k = 0; k < 12; k++) { var sp = Stick(pl.position + pl.right * 3f + Vector3.forward * (0.1f * k), 2f, 0.7f); yield return null; inv.Store(sp); }
+                for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "stick") { place = i; break; }
+                if (place < 0) { Check(false, $"{label}: no sticks on the bar"); yield break; }
+                int have = inv.Inv.Slots[place].Count; // the place's stack holds what it holds: the beat drops what there is in it, up to ten
+                if (inv.Inv.Selected != place) yield return GateInput.Tap(GateInput.Digit(place));
+                float worstPos = 0f, worstRot = 0f, worstBody = 0f; int n = 0; string hits = "";
+                // the baseline: the same 90 frames standing with the piece in the hand, no key (the cold's sway turns the view a little)
+                float basePos = 0f, baseRot = 0f; { float w1 = Time.time; while (rig.Live == null && Time.time - w1 < 3f) yield return null; for (int f = 0; f < 10; f++) yield return null;
+                    var bp = NoSwayPos(fc, pl); var br = NoSway(fc); for (int f = 0; f < 90; f++) { basePos = Mathf.Max(basePos, (NoSwayPos(fc, pl) - bp).magnitude); baseRot = Mathf.Max(baseRot, Quaternion.Angle(NoSway(fc), br)); yield return null; } }
+                for (int i = 0; i < 10; i++)
+                {
+                    float w0 = Time.time; while (rig.Live == null && Time.time - w0 < 3f) yield return null; // the next from the bar in the hand
+                    if (key == UnityEngine.InputSystem.Key.None && rig.Live == null) { yield return GateInput.Tap(GateInput.Digit(place)); w0 = Time.time; while (rig.Live == null && Time.time - w0 < 3f) yield return null; }
+                    if (rig.Live == null) break;
+                    for (int f = 0; f < 10; f++) yield return null;
+                    var cp = NoSwayPos(fc, pl); var cr = NoSway(fc); float by = pl.position.y; var bxz = Flat(pl.position); var last = fc.LastHit;
+                    if (key != UnityEngine.InputSystem.Key.None) yield return GateInput.Tap(key); else yield return GateInput.Tap(GateInput.Digit(place));
+                    string trace = ""; float tq = Time.time;
+                    for (int f = 0; f < 90; f++)
+                    {
+                        if (i == 0 && f % 3 == 0) trace += $" {f}:{(NoSwayPos(fc, pl) - cp).magnitude * 100f:0.0}cm/{pl.position.y - by:+0.000;-0.000}/{(fc.LastHit ? fc.LastHit.name : "-")}";
+                        worstPos = Mathf.Max(worstPos, (NoSwayPos(fc, pl) - cp).magnitude); worstRot = Mathf.Max(worstRot, Quaternion.Angle(NoSway(fc), cr));
+                        worstBody = Mathf.Max(worstBody, Mathf.Abs(pl.position.y - by), (Flat(pl.position) - bxz).magnitude);
+                        if (fc.LastHit != last && fc.LastHit) { last = fc.LastHit; if (!hits.Contains(last.name)) hits += last.name + ";"; }
+                        yield return null;
+                    }
+                    if (i == 0) Debug.Log($"LOOPC trace {label} {key}: dt {Time.deltaTime:0.000}{trace}");
+                    n++;
+                }
+                string kn = key == UnityEngine.InputSystem.Key.None ? "the bar key (back to the bar)" : key == UnityEngine.InputSystem.Key.Q ? "Q (put down)" : "G (throw)";
+                string what = $"{label}: {n} x {kn} from the bar ({have} sticks in the place): camera moved up to {worstPos * 100f:0.0} cm, turned up to {worstRot:0.00} deg (without the cold's sway; standing still: {basePos * 100f:0.0} cm, {baseRot:0.00} deg); body moved up to {worstBody * 100f:0.0} cm; camera cast hits [{hits}]";
+                if (check) Check(n >= Mathf.Min(10, have) && n >= 4 && worstPos < basePos + 0.02f && worstRot < baseRot + 0.3f && worstBody < 0.01f, what); else Debug.Log("LOOPC measure " + what);
+                if (inv.Inv.Selected >= 0) yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); // hands empty
+                rig.QAll(); yield return null;
+            }
+        }
         static void OnLog(string msg, string stack, LogType type)
         {
             if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
@@ -107,7 +192,7 @@ namespace GE.Survival.Loop.EditorTools
         }
         static void Done()
         {
-            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog;
+            running = false; EditorApplication.update -= Step; GateInput.End(); LoopInventory.OldBarSpawn = false; Application.logMessageReceived -= OnLog;
             Debug.Log($"LOOPC errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
             foreach (var f in fails) Debug.Log("LOOPC FAIL " + f);
             bool ok = errors == 0 && fails.Count == 0;
@@ -119,6 +204,7 @@ namespace GE.Survival.Loop.EditorTools
             if (!running) return;
             if (EditorApplication.timeSinceStartup - t0 > 1800) { fails.Add("timeout"); Done(); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return;
+            GateInput.Tick();
             try { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
             catch (System.Exception e) { Debug.Log("LOOPC exception " + e); fails.Add("exception"); Done(); }
         }
@@ -286,6 +372,10 @@ namespace GE.Survival.Loop.EditorTools
             int stones = 0; foreach (var s2 in kR.Items.ByHand) if (s2) stones++;
             Check(invD.Inv.Total == 0 && !N.Has("axe") && kR.TheBench == null && kR.RockLeft.Count == 0 && kR.Items.Taken.Count == 0 && stones == ls0.edgeRocks + ls0.cobbles + ls0.reedTufts && invD.Bundles.Count == 0,
                 $"R resets all: inventory {invD.Inv.Total}, kit axe {N.Has("axe")}, bench {(kR.TheBench == null ? "gone" : "still there")}, stones laid again {stones}, bundles {invD.Bundles.Count}");
+            // CAM-DROP (director 12-17): ten puts-down from the bar by Q, G and the bar key, through the real keys; the camera and body hold
+            Time.captureFramerate = 60; GateInput.Begin(); yield return null; yield return null;
+            yield return DropBeat("bar drop", true);
+            GateInput.End(); Time.captureFramerate = 0;
             Done();
         }
 
