@@ -25,3 +25,8 @@ Lead's position given the same day (not yet agreed): bank profile by bend side; 
 
 **Why:** first full walk of the river-net terrain; these set Coder 4's next queue.
 **How to apply:** wait for his yes on the order before briefing Coder 4. See [[terrain-direction-12-14]], [[low-biome-geyser-idea]], [[ice-and-wet-decisions-12-15]], [[discuss-before-fixing]].
+
+**Director's answers, same day:** order AGREED (1 far snow colour + banks, 2 river-speed family: ice by speed, smooth slow water, rapids, 3 jump, 4 current carries things then waterfall).
+- Snow must be a clear TELL: where there is snow you can always walk; no snow = too steep. Fine-tune toward this.
+- Jump's main purpose: get unstuck in a procedural world; note it as the solution for stuck spots.
+- New terrain wish (discussion, not ordered): now only flat land + unclimbable mountains. Wants highland and mountain ranges further out, height number = danger (higher = more dangerous, opposite of Subnautica), mountains with climb / flat rest step / climb, and a few very big mountains as their own biome and goal. Look and feel of mountains are right; walking up is not fun yet.
