@@ -29,6 +29,7 @@ namespace GE.Survival.Playground
         public static readonly float[] DeepM = { 0.2f, 0.45f, 0.8f }; // shin, knee, thigh (loose)
         public const int PerAngle = 5; // packed, deep 20/45/80, rock
         public static readonly float[] Angles = { 0f, 10f, 20f, 30f, 35f, 40f, 45f, 50f, 55f, 60f, 70f };
+        public static readonly float[] LongAngles = { 10f, 20f, 30f };
         public static readonly float[] Ledges = { 0.5f, 1f, 1.5f, 2f, 3f };
 
         public readonly List<Lane> Lanes = new List<Lane>();
@@ -47,7 +48,7 @@ namespace GE.Survival.Playground
             Add("10 ice", Footing.Ice, 10f); Add("20 ice", Footing.Ice, 20f);
             Add("36 scree", Footing.Scree, 36f);
             foreach (var h in Ledges) Add($"ledge {h:0.0} m", Footing.Ledge, 90f, 0f, h);
-            Add("30 packed long 300 m", Footing.Packed, 30f, 300f);
+            foreach (var a in LongAngles) Add($"{a:0} packed long 300 m", Footing.Packed, a, 300f); // director 12-16: free, part cost, full cost
         }
 
         public static string GroundName(Lane l) => l.Ground == Footing.Deep ? $"deep snow {l.SnowM * 100f:0} cm loose" : GroundName(l.Ground);

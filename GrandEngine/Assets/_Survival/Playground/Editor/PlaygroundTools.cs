@@ -88,7 +88,7 @@ namespace GE.Survival.Playground.EditorTools
         sealed class Pass
         {
             public float T0 = -1f, T1 = -1f, S0, S1, Y0, Y1, MaxY = float.MinValue, BestZ, LowStamina = 999f, ExhaustedS, MaxSlide, Time;
-            public bool Refused, Scramble, Slid, Done, Stuck, Sprinted; public Vector3 End; public List<string> Long;
+            public bool Refused, Scramble, Slid, Done, Stuck, Sprinted, Hands; public Vector3 End; public List<string> Long;
             public float Secs => T1 >= 0f && T0 >= 0f ? T1 - T0 : -1f;
         }
 
@@ -110,9 +110,10 @@ namespace GE.Survival.Playground.EditorTools
                 if (gained) { r.BestZ = p.z; bestAt = r.Time; }
                 bool inside = up ? p.z >= zIn : p.z <= zIn;
                 if (inside && r.T0 < 0f) { r.T0 = r.Time; r.S0 = b.StaminaSpent; r.Y0 = p.y; }
+                if (up && r.T0 < 0f && p.z > zIn - 2f) r.Refused |= b.Refused; // refused at the foot (the forward probe reads the ramp ahead)
                 if (r.T0 >= 0f && r.T1 < 0f)
                 {
-                    r.Refused |= b.Refused; r.Scramble |= b.Scramble; if (b.Sliding) { r.Slid = true; r.MaxSlide = Mathf.Max(r.MaxSlide, w.FlatVelocity.magnitude); }
+                    r.Refused |= b.Refused; r.Scramble |= b.Scramble; r.Hands |= b.Hands; if (b.Sliding) { r.Slid = true; r.MaxSlide = Mathf.Max(r.MaxSlide, w.FlatVelocity.magnitude); }
                     r.MaxY = Mathf.Max(r.MaxY, p.y); r.LowStamina = Mathf.Min(r.LowStamina, b.Stamina); if (b.Exhausted) r.ExhaustedS += Time.deltaTime;
                     if (r.Long != null && p.y - r.Y0 >= nextLog)
                     { r.Long.Add(Inv($"{nextLog:0},{r.Time - r.T0:0.0},{b.Stamina:0.0},{b.StaminaSpent - r.S0:0.0},{(b.Exhausted ? 1 : 0)}")); nextLog += 25f; }
@@ -148,10 +149,11 @@ namespace GE.Survival.Playground.EditorTools
             yield return Shots();
 
             // ---- the table ----
-            var csv = new StringBuilder("angle_deg,ground,gait,length_m,rise_m,up_speed_mps,climb_m_per_min,down_speed_mps,stamina_per_10m_height,up_result,down_result,lowest_stamina_up,notes\n");
+            var csv = new StringBuilder("angle_deg,ground,gait,length_m,rise_m,up_speed_mps,climb_m_per_min,down_speed_mps,stamina_per_10m_height,refills_going_up,up_result,down_result,lowest_stamina_up,before_up_speed_mps,before_climb_m_per_min,before_stamina_per_10m,before_up_result,notes\n");
+            var before = Before();
             var txt = new StringBuilder();
             txt.AppendLine($"{"lane",-22} {"gait",-6} {"up m/s",7} {"m/min",6} {"down m/s",8} {"stam/10m",8}  up / down");
-            var longCsv = new StringBuilder("height_m,seconds,stamina,spent,exhausted\n");
+            var longCsv = new StringBuilder("slope_deg,height_m,seconds,stamina,spent,exhausted\n");
             var realT = Time.realtimeSinceStartup;
             foreach (var l in c.Lanes) for (int gait = 0; gait < 2; gait++)
             {
@@ -161,7 +163,7 @@ namespace GE.Survival.Playground.EditorTools
                 yield return Drive(l, true, u, isLong ? 1200f : 300f, sprint);
                 var d = new Pass();
                 yield return Drive(l, false, d, isLong ? 1200f : 300f, sprint);
-                if (u.Long != null) foreach (var s in u.Long) longCsv.AppendLine(s);
+                if (u.Long != null) foreach (var s in u.Long) longCsv.AppendLine(F(l.Deg, "0") + "," + s);
 
                 float upS = u.Secs, dnS = d.Secs, rise = u.Y1 - u.Y0;
                 string upSpeed = !ledge && upS > 0f ? F(l.LengthM / upS) : "", climb = !ledge && upS > 0f ? F(rise / upS * 60f, "0.0") : "";
@@ -169,9 +171,11 @@ namespace GE.Survival.Playground.EditorTools
                 string per10 = upS > 0f && rise > 0.5f ? F((u.S1 - u.S0) / rise * 10f, "0.0") : "";
                 string upRes = UpResult(l, u), dnRes = DownResult(l, d);
                 string notes = (u.ExhaustedS > 0f ? $"exhausted {u.ExhaustedS:0} s up; " : "") + (d.Slid ? $"slide top {d.MaxSlide:0.0} m/s down; " : "") + (u.Slid ? $"slid going up (top {u.MaxSlide:0.0} m/s); " : "");
+                string refills = upS > 0f ? (u.S1 - u.S0 <= 0.01f ? "yes" : "no") : "";
+                before.TryGetValue(Key(ledge ? "L" + F(l.LedgeM, "0.0") : F(l.Deg, "0"), PlaygroundCourse.GroundName(l).Replace(",", ";"), sprint) + (isLong ? "|long" : ""), out string bf); bf ??= ",,,";
                 string g8 = sprint ? (u.Sprinted ? "sprint" : "sprint (no run)") : "walk";
                 csv.AppendLine(string.Join(",", ledge ? "" : F(l.Deg, "0"), PlaygroundCourse.GroundName(l).Replace(",", ";"), g8, ledge ? "" : F(l.LengthM, "0"), F(ledge ? l.LedgeM : l.Rise, "0.0"),
-                    upSpeed, climb, dnSpeed, per10, upRes, dnRes, F(u.LowStamina >= 999f ? 100f : u.LowStamina, "0"), notes.TrimEnd(' ', ';')));
+                    upSpeed, climb, dnSpeed, per10, refills, upRes, dnRes, F(u.LowStamina >= 999f ? 100f : u.LowStamina, "0"), bf, notes.TrimEnd(' ', ';')));
                 txt.AppendLine($"{l.Name,-22} {(sprint ? "sprint" : "walk"),-6} {upSpeed,7} {climb,6} {dnSpeed,8} {per10,8}  {upRes} / {dnRes}{(notes.Length > 0 ? "  (" + notes.TrimEnd(' ', ';') + ")" : "")}");
                 Debug.Log($"PLAY {l.Name} {(sprint ? "sprint" : "walk")}: up {upSpeed} m/s ({climb} m/min), down {dnSpeed} m/s, stamina/10 m {per10}; {upRes} / {dnRes}; {notes}");
             }
@@ -182,11 +186,27 @@ namespace GE.Survival.Playground.EditorTools
             Done(0);
         }
 
+        // the table of the commit before the hands part (table_before.csv): up speed, climb, stamina/10 m, up result by angle + ground + gait
+        static string Key(string deg, string ground, bool sprint) => deg + "|" + ground + "|" + (sprint ? "s" : "w");
+        static Dictionary<string, string> Before()
+        {
+            var d = new Dictionary<string, string>(); string path = Out + "table_before.csv"; if (!File.Exists(path)) return d;
+            var lines = File.ReadAllLines(path);
+            for (int i = 1; i < lines.Length; i++)
+            {
+                var c = lines[i].Split(','); if (c.Length < 11) continue;
+                bool sp = c[2].StartsWith("sprint"); string k = Key(c[0] == "" ? "L" + c[4] : c[0], c[1], sp);
+                if (c[3] == "300") k += "|long";
+                if (!d.ContainsKey(k)) d[k] = $"{c[5]},{c[6]},{c[8]},{c[9]}";
+            }
+            return d;
+        }
+
         static string UpResult(PlaygroundCourse.Lane l, Pass u)
         {
             if (l.Ground == Footing.Ledge)
                 return u.End.z > 0.5f && u.End.y >= l.LedgeM - 0.15f ? "up" : $"blocked (stopped {-u.End.z:0.0} m short)";
-            if (u.T1 >= 0f) return u.Scramble ? "up (scramble)" : u.Slid ? "up (slid on the way)" : "up (walk)";
+            if (u.T1 >= 0f) return u.Hands ? "up (hands)" : u.Scramble ? "up (scramble)" : u.Slid ? "up (slid on the way)" : "up (walk)";
             float h = Mathf.Max(0f, u.MaxY - u.Y0);
             string why = u.Refused ? "refused" : u.Slid ? "slid back" : "stopped";
             return u.T0 < 0f ? $"{why} at the foot" : $"{why} at {h:0.0} m up ({Mathf.Max(0f, u.BestZ) / Mathf.Max(0.01f, l.Run) * 100f:0}% of the ramp)";

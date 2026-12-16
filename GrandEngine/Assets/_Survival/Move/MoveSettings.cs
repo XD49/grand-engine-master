@@ -98,6 +98,23 @@ namespace GE.Survival.Move
         [Tooltip("The fall line (slides) is measured over this many m each side, so a trench wall is not a slope")] public float fallProbe = 1f;
     }
 
+    // PLAY-1 step 2 (director 12-16): climbing costs stamina by the height gained (flat stays free); the player walks a bit faster
+    // to even out the rests; hands on steep rock and loose snow from handsFromDeg to handsToDeg (real degrees, not stretched).
+    // Packed snow, ice and scree get no hands (packed snow keeps sliding from 39: spikes fix it later).
+    [Serializable]
+    public sealed class ClimbRules
+    {
+        [Tooltip("The player's walk and run speed x this (evens out the time lost resting)")] public float walkSpeedMul = 1.15f;
+        [Tooltip("Stamina per metre of height gained (walking, scrambling); 0 = off. 0.5: 100 m up = half the bar")] public float staminaPerMetreUp = 0.5f;
+        [Tooltip("Director 12-16: going up gentler than this is free (stamina refills as on the flat), deg")] public float freeDeg = 15f;
+        [Tooltip("The height cost fades in from freeDeg (nothing) to this slope (the full staminaPerMetreUp), deg")] public float fullCostDeg = 25f;
+        [Tooltip("Exhausted: uphill speed share on slopes over 10 deg (exhaustedSpeed covers the rest)")] public float exhaustedUpShare = 0.35f;
+        [Tooltip("Hands on the ground from this slope, deg (real); 0 = no hands state")] public float handsFromDeg = 42f;
+        [Tooltip("Hands top, deg (real): steeper is refused. Bare hands 50 (the land's no-gear cap); climbing gear raises it to 60")] public float handsToDeg = 50f;
+        [Tooltip("Height gained on hands, m/min: handsRateFrom at handsFromDeg, falling to handsRateTo at handsRateToDeg")] public float handsRateFrom = 12f, handsRateTo = 3f, handsRateToDeg = 60f;
+        [Tooltip("Stamina per metre of height on hands = staminaPerMetreUp x this")] public float handsStaminaMul = 2f;
+    }
+
     [Serializable]
     public sealed class StaminaRules
     {
@@ -156,6 +173,7 @@ namespace GE.Survival.Move
         public GroundRules ground = new GroundRules();
         public SlopeRules slope = new SlopeRules();
         public StaminaRules stamina = new StaminaRules();
+        public ClimbRules climb = new ClimbRules(); // PLAY-1 step 2
         public PackRules pack = new PackRules();
         public BearingRules bearing = new BearingRules();
         public MoverSpec player = new MoverSpec();
