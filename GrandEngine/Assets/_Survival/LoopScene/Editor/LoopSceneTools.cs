@@ -48,6 +48,14 @@ namespace GE.Survival.LoopScene.EditorTools
             return t;
         }
 
+        public const string CampPath = Root + "/Camp/Settings/CampSettings.asset";
+        public static GE.Survival.Camp.CampSettings Camp()
+        {
+            var c = AssetDatabase.LoadAssetAtPath<GE.Survival.Camp.CampSettings>(CampPath);
+            if (!c) { Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(CampPath))); c = ScriptableObject.CreateInstance<GE.Survival.Camp.CampSettings>(); AssetDatabase.CreateAsset(c, CampPath); AssetDatabase.SaveAssets(); }
+            return c;
+        }
+
         [MenuItem("Survival/Loop/Make Survival_Loop (river land)")]
         public static void Make()
         {
@@ -73,8 +81,10 @@ namespace GE.Survival.LoopScene.EditorTools
             var nsc = fire.gameObject.AddComponent<NightScene>(); nsc.settings = ns;
             var cb = fire.gameObject.AddComponent<ColdBody>(); cb.Cold = ns.cold;
             var loop = fire.gameObject.AddComponent<LoopRig>(); loop.settings = ls;
+            var inv = fire.gameObject.AddComponent<LoopInventory>(); inv.settings = ls; // LOOP-D: the inventory + bar (LoopCraft waits for its stream switch)
+            var camp = fire.gameObject.AddComponent<GE.Survival.Camp.CampRig>(); camp.settings = Camp(); // CAMP-B: the camp round home (per-run copies of the night's and the loop's settings)
             var mq = new GameObject("Mannequin").AddComponent<ColdMannequin>(); mq.EditorSet(anim); // the body + its frost (AnimRig on the host, 12-17)
-            foreach (var o in new Object[] { root, move, snow, dig, one, fire, nsc, cb, loop, mq }) EditorUtility.SetDirty(o);
+            foreach (var o in new Object[] { root, move, snow, dig, one, fire, nsc, cb, loop, inv, camp, mq }) EditorUtility.SetDirty(o);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("LOOPA scene written: " + ScenePath);

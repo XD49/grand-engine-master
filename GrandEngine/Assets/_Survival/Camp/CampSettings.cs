@@ -1,0 +1,36 @@
+using UnityEngine;
+
+namespace GE.Survival.Camp
+{
+    // CAMP-B (Lead 12-17): the camp round home on the river land, all live. Distances from the fire unless said.
+    [CreateAssetMenu(menuName = "GE/Survival/Camp Settings")]
+    public sealed class CampSettings : ScriptableObject
+    {
+        [Header("The land side (the camp never across the water)")]
+        [Tooltip("Bearings tried round home for the land side")] public int bearings = 36;
+        [Tooltip("Each bearing is walked this far out for water, m")] public float landLookM = 160f;
+        [Tooltip("Ground steeper than this along a bearing ends it, deg")] public float landSteepDeg = 25f;
+
+        [Header("The burnt patch (hands-only tier 0)")]
+        public int burntCount = 7;
+        [Tooltip("Past the fire, from / to, m")] public float burntFromM = 6f, burntToM = 15f;
+        [Tooltip("Spread either side of the land side, deg")] public float burntSpreadDeg = 50f;
+
+        [Header("The thin dead trees (the night's snags), from the fire, m (Lead 12-17: from 30 m)")]
+        public float[] thinDeadM = { 31f, 36f, 42f, 48f, 54f, 60f };
+
+        [Header("The big tree (step F: the first log trip at the edge of range)")]
+        [Tooltip("From / to, m")] public float bigFromM = 120f, bigToM = 150f;
+        [Tooltip("Spread either side of the land side, deg")] public float bigSpreadDeg = 60f;
+        [Tooltip("Butt / top thickness, cm; height, m (guess)")] public float bigButtCm = 30f, bigTopCm = 8f, bigH = 14f;
+
+        [Header("The stones by home (set by hand through ItemsRig)")]
+        [Tooltip("From / to home, m")] public float stonesFromM = 18f, stonesToM = 38f;
+        public int cobbles = 3, edgeRocks = 1, reedTufts = 3;
+        [Tooltip("Item rows")] public string cobbleId = "cobble", edgeRockId = "edge_rock", reedsId = "reeds";
+        [Tooltip("Kept this far from water, m")] public float stonesDryM = 3f;
+
+        [Header("The first frame")]
+        [Tooltip("Camera pitch at the start (down, deg; the usual start is the camera's own startPitchDeg)")] public float startPitchDeg = 22f;
+    }
+}

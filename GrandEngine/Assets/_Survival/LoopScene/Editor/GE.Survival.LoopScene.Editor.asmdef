@@ -3,7 +3,7 @@
     "rootNamespace": "GE.Survival.LoopScene.EditorTools",
     "references": [
         "GE.Survival.Loop",
-        "GE.Survival.Loop.Editor",
+        "GE.Survival.Loop.Editor", "GE.Survival.Camp",
         "GE.Survival.Items",
         "GE.Survival.Core",
         "GE.Survival.Move",

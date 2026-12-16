@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 467d04dc22e7d044c8a052888a62abf5, type: 3}
+  m_Name: CampSettings
+  m_EditorClassIdentifier: GE.Survival.Camp::GE.Survival.Camp.CampSettings
+  bearings: 36
+  landLookM: 160
+  landSteepDeg: 25
+  burntCount: 7
+  burntFromM: 6
+  burntToM: 15
+  burntSpreadDeg: 50
+  thinDeadM:
+  - 31
+  - 36
+  - 42
+  - 48
+  - 54
+  - 60
+  bigFromM: 120
+  bigToM: 150
+  bigSpreadDeg: 60
+  bigButtCm: 30
+  bigTopCm: 8
+  bigH: 14
+  stonesFromM: 18
+  stonesToM: 38
+  cobbles: 3
+  edgeRocks: 1
+  reedTufts: 3
+  cobbleId: cobble
+  edgeRockId: edge_rock
+  reedsId: reeds
+  stonesDryM: 3
+  startPitchDeg: 22

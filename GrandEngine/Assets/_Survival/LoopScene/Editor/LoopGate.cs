@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Items;
 using GE.Survival.Loop;
@@ -22,11 +23,13 @@ namespace GE.Survival.LoopScene.EditorTools
     {
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static int errors; static string firstError = ""; static double t0;
         static readonly List<string> fails = new List<string>(); static int seed = 1, seedWas = 1; static string outDir;
+        static bool clip, recording; static int frameN; // -loopClip: the play beat's frames into seedN/clip/ (ffmpeg makes the mp4 outside)
 
         public static void RunAndQuit()
         {
             var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-loopSeed");
             if (ai >= 0 && ai + 1 < args.Length && int.TryParse(args[ai + 1], out int sd)) seed = sd;
+            clip = System.Array.IndexOf(args, "-loopClip") >= 0; frameN = 0;
             outDir = Path.GetFullPath(Path.Combine(Application.dataPath, $"../../reports/loopscene/seed{seed}/")); Directory.CreateDirectory(outDir); File.Delete(outDir + "stills.txt");
             running = true; errors = 0; firstError = ""; fails.Clear();
             Application.logMessageReceived += OnLog;
@@ -79,7 +82,7 @@ namespace GE.Survival.LoopScene.EditorTools
         static IEnumerator Run()
         {
             float t = Time.time;
-            while ((T == null || !T.Ready || O == null || !O.Ready || W == null || !W.Ready || N == null || L == null || L.Burnt.Count == 0) && Time.time - t < 120f) yield return null;
+            while ((T == null || !T.Ready || O == null || !O.Ready || W == null || !W.Ready || N == null || L == null || Object.FindAnyObjectByType<GE.Survival.Camp.CampRig>() == null || Object.FindAnyObjectByType<GE.Survival.Camp.CampRig>().Planted == 0) && Time.time - t < 120f) yield return null;
             Check(T != null && T.Ready && O != null && O.Ready && W != null && W.Ready, $"the scene is ready in {Time.time - t:0} s (land, rigs, fire)");
             if (fails.Count > 0) { Done(); yield break; }
             var ns = N; var loop = L; var rig = W; var cold = C; var g = T.Gen; var ls = loop.settings;
@@ -91,21 +94,38 @@ namespace GE.Survival.LoopScene.EditorTools
 
             // 1. the land: the river net, seed N, the home over its water
             Check(g.Valley != null && T.Seed == seed, $"the land is the river net, seed {T.Seed}");
-            var pc = g.Valley.PondCentre; float pond = g.WaterLevel(pc.x, pc.y, out _, out _), home = g.Height(0f, 0f);
-            Check(home - pond >= 1.4f, $"home {home - pond:0.00} m over the start pond's water (pond centre {pc.magnitude:0} m away)");
+            { float home = g.Height(0f, 0f), bd = float.MaxValue, lvl = 0f;
+              for (int j = -200; j <= 200; j++) for (int i = -200; i <= 200; i++) { float x = i * 2f, z = j * 2f, d = x * x + z * z; if (d >= bd) continue; float wl = g.WaterLevel(x, z); if (wl > g.Height(x, z) + 0.05f) { bd = d; lvl = wl; } }
+              Check(bd < float.MaxValue && home - lvl >= 1.4f, $"home (= the page dot) {home - lvl:0.00} m over its nearest water, {Mathf.Sqrt(bd):0} m away"); }
 
             // 2. the start: a dying fire, hands only, the burnt patch, the snags and the stand
             Check(ns.Settings.startKit.Count == 0 && rig.Matches == 0, $"hands only: kit [{string.Join(",", ns.Settings.startKit)}], matches {rig.Matches}");
             Check(!loop.CampDead(), $"the starter fire is alive: {ns.CampKw():0.0} kW");
             float fireFromHome = Flat(ns.Camp - O.Valley.Player.transform.position).magnitude;
-            Check(loop.Burnt.Count == ls.burntCount, $"burnt trees planted {loop.Burnt.Count} of {ls.burntCount}");
-            Check(ns.Snags.Count == ns.Settings.snagM.Length, $"thin dead trees (snags) {ns.Snags.Count} of {ns.Settings.snagM.Length}");
+            var camp = Object.FindAnyObjectByType<GE.Survival.Camp.CampRig>(); var cs = camp.settings; var homeP = camp.HomeAt;
+            Check(ls.burntCount == 0 && loop.Burnt.Count == 0, $"the loop's own burnt patch is off in this scene (burntCount {ls.burntCount}); the camp places it");
+            float bMin = camp.Burnt.Count > 0 ? camp.Burnt.Min(b => Flat(b.At - ns.Camp).magnitude) : -1f, bMax = camp.Burnt.Count > 0 ? camp.Burnt.Max(b => Flat(b.At - ns.Camp).magnitude) : -1f;
+            Check(camp.Burnt.Count == cs.burntCount && camp.Burnt.All(b => b.Burnt) && bMin >= cs.burntFromM - 1f && bMax <= cs.burntToM + 1f, $"burnt patch {camp.Burnt.Count} of {cs.burntCount}, flagged, {bMin:0.0}-{bMax:0.0} m past the fire (asked {cs.burntFromM:0}-{cs.burntToM:0})");
+            int burntInForest = rig.GetComponent<WoodAxe>().Trees.Count(x => x.Burnt);
+            Check(burntInForest == cs.burntCount, $"the forest holds {burntInForest} burnt trees (no leftover from an earlier plant; camp planted {camp.Planted}x)");
+            float sMin = ns.Snags.Count > 0 ? ns.Snags.Min(s => Flat(s.At - ns.Camp).magnitude) : -1f;
+            Check(ns.Snags.Count == cs.thinDeadM.Length && sMin >= 29f, $"thin dead trees {ns.Snags.Count} of {cs.thinDeadM.Length}, nearest {sMin:0} m from the fire");
+            float bigD = camp.Big != null ? Flat(camp.Big.At - homeP).magnitude : -1f;
+            Check(camp.Big != null && bigD >= cs.bigFromM - 1f && bigD <= cs.bigToM + 1f, $"the big tree {bigD:0} m from home ({cs.bigButtCm:0} cm butt)");
+            float stMax = camp.Stones.Count > 0 ? camp.Stones.Where(s => s).Max(s => Flat(s.transform.position - homeP).magnitude) : -1f;
+            Check(camp.Stones.Count == cs.cobbles + cs.edgeRocks + cs.reedTufts && stMax <= 40f, $"by home: {camp.Stones.Count} stones/reeds, furthest {stMax:0} m from home");
+            var campThings = new List<Vector3>(); campThings.Add(ns.Camp); campThings.AddRange(camp.Burnt.Select(b => b.At)); campThings.AddRange(ns.Snags.Select(s => s.At)); if (camp.Big != null) campThings.Add(camp.Big.At); campThings.AddRange(camp.Stones.Where(s => s).Select(s => s.transform.position));
+            int across = campThings.Count(p => !camp.Reachable(p, 0f));
+            Check(across == 0, $"the camp on the land side: {campThings.Count - across} of {campThings.Count} things reached from home with no water crossed (land side {Mathf.Atan2(camp.LandDir.x, camp.LandDir.z) * Mathf.Rad2Deg:0} deg, dry {camp.LandReachM:0} m)");
             Check(ns.Stand.Count >= ns.Settings.standTrees * 0.8f, $"dead stand trees {ns.Stand.Count} of {ns.Settings.standTrees}");
-            float nb = loop.Burnt.Count > 0 ? loop.Burnt.Min(b => Flat(b.At - ns.Camp).magnitude) : -1f, fb = loop.Burnt.Count > 0 ? loop.Burnt.Max(b => Flat(b.At - ns.Camp).magnitude) : -1f;
+            float nb = bMin, fb = bMax;
             Debug.Log($"LOOPA camp: fire {fireFromHome:0.0} m from the player, burnt {nb:0}-{fb:0} m, snags {string.Join(",", ns.Snags.Select(s => Flat(s.At - ns.Camp).magnitude.ToString("0")))} m, stand {ns.Stand.Count}");
             Shot("01_start", null, null, $"seed {seed}: the start, a dying fire ({ns.CampKw():0.0} kW), hands only");
             var side = Vector3.Cross(Vector3.up, ns.Upwind);
             Shot("02_camp_from_above", ns.Camp - ns.Upwind * 14f + side * 6f + Vector3.up * 16f, ns.Camp + ns.Upwind * 14f, $"seed {seed}: the camp, burnt patch upwind {nb:0}-{fb:0} m, snags out to {(ns.Snags.Count > 0 ? ns.Snags.Max(s => Flat(s.At - ns.Camp).magnitude) : 0):0} m");
+
+            // the play beat (Lead 12-17): by the real input path only: aim, reach, the keys' own calls, the walker's autopilot
+            yield return Play(ns, loop, rig, camp);
 
             // 3. the placed items near home
             yield return Seconds(8f);
@@ -145,6 +165,95 @@ namespace GE.Survival.LoopScene.EditorTools
             Debug.Log($"LOOPA night: fire {kwN:0.0} -> {ns.CampKw():0.0} kW, warmth {cold.Warmth:0} (felt {cold.FeltNow:0} C), air {O.Clock.Air:0} C, run over {loop.RunOver}");
             Shot("04_night_at_fire", null, null, $"seed {seed}: night at {O.Clock.Face}, fire {ns.CampKw():0.0} kW, warmth {cold.Warmth:0}");
             Done();
+        }
+
+        // ---------------- the play beat ----------------
+        static void Frame()
+        {
+            if (!recording) return;
+            var cam = O.Valley.Camera.Cam; const int Wd = 1280, Ht = 720;
+            var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
+            RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(outDir + $"clip/f{frameN++:00000}.jpg", tex.EncodeToJPG(88)); Object.DestroyImmediate(tex);
+        }
+        static IEnumerator Rec(float s) { float until = Time.time + s; while (Time.time < until) { Frame(); yield return null; } }
+        static IEnumerator Walk(Vector3 to, string name, float maxS = 90f)
+        {
+            var d = Flat(to - O.Valley.Player.transform.position); if (d.sqrMagnitude > 0.01f) O.Valley.Camera.Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            // the walker's own stick, as MoveRig's autopilot does it (its Drive still reads the old valley field, null on the One host)
+            var w = O.Valley.Player; var inp = Object.FindAnyObjectByType<GE.Survival.Core.WalkerInput>(); if (inp) inp.enabled = false; float t0 = Time.time;
+            while (Time.time - t0 < maxS)
+            {
+                var v = Flat(to - w.transform.position); if (v.magnitude < 0.8f) break;
+                float yaw = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; w.Yaw = yaw; w.Move = new Vector2(0f, 1f); w.Sprint = false;
+                if (v.sqrMagnitude > 1f) O.Valley.Camera.Yaw = Mathf.MoveTowardsAngle(O.Valley.Camera.Yaw, yaw, 90f * Time.deltaTime);
+                Frame(); yield return null;
+            }
+            w.Move = Vector2.zero; if (inp) inp.enabled = true; Frame(); yield return null;
+        }
+        // turn the view (mouse) onto `at`: yaw at once, pitch swept down until `hit` says the crosshair is on it
+        static IEnumerator LookAt(Vector3 at, System.Func<bool> hit)
+        {
+            var fc = O.Valley.Camera; var d = Flat(at - O.Valley.Player.transform.position); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            for (int k = 0; k < 20; k++) { fc.Yaw = Mathf.MoveTowardsAngle(fc.Yaw, yaw, 12f); Frame(); yield return null; }
+            for (float p = Mathf.Max(5f, fc.Pitch); p <= 60f && !hit(); p += 1.5f) { fc.Pitch = p; Frame(); yield return null; yield return null; }
+        }
+        static IEnumerator Level() { var fc = O.Valley.Camera; while (Mathf.Abs(fc.Pitch - 15f) > 0.5f) { fc.Pitch = Mathf.MoveTowards(fc.Pitch, 15f, 40f * Time.deltaTime); Frame(); yield return null; } }
+        static IEnumerator Play(NightScene ns, LoopRig loop, WoodFireRig rig, GE.Survival.Camp.CampRig camp)
+        {
+            if (clip) { Directory.CreateDirectory(outDir + "clip"); foreach (var f in Directory.GetFiles(outDir + "clip", "*.jpg")) File.Delete(f); Time.captureFramerate = 30; recording = true; }
+            var cold = C;
+            yield return Rec(3f); // the start view as he gets it
+            // the nearest burnt tree: walk up, hold the strike (the gate holds the button; the rig's own aim picks the tree)
+            WoodAxe.Standing bt = null; foreach (var b in camp.Burnt) if (bt == null || Flat(b.At - ns.Camp).magnitude < Flat(bt.At - ns.Camp).magnitude) bt = b;
+            var toward = Flat(bt.At - ns.Camp).normalized; float barkR = bt.ButtCm * 0.005f;
+            var stand = bt.At - toward * (0.9f + barkR); stand.y = O.Valley.Ground.SurfaceHeight(stand.x, stand.z);
+            yield return Walk(stand, "to the burnt tree");
+            Debug.Log($"LOOPA play: at the burnt tree, {Flat(bt.At - O.Valley.Player.transform.position).magnitude - barkR:0.00} m from the bark");
+            yield return LookAt(bt.At, () => true); O.Valley.Camera.Pitch = 12f;
+            int maxId = 0; foreach (var p in rig.W.Pieces) maxId = Mathf.Max(maxId, p.Id);
+            int felled0 = loop.BurntFelled; float t0 = Time.time; loop.GateHold = true;
+            while (loop.BurntFelled == felled0 && Time.time - t0 < 90f) { Frame(); cold.Warmth = Mathf.Max(cold.Warmth, 60f); yield return null; }
+            if (loop.BurntFelled == felled0) Debug.Log($"LOOPA play: no fell; working {(loop.Working != null ? "a tree" : "none")}, help \"{loop.HandHint}\"");
+            loop.GateHold = false;
+            Check(loop.BurntFelled > felled0, $"PLAY: a burnt tree of the camp broken by the held strike through the aim ({Time.time - t0:0} s, {loop.Strikes} strikes)");
+            yield return Rec(3f);
+            // pick the pieces up: crosshair on each, F (the arms)
+            var bits = new List<WoodPiece>(); foreach (var p in rig.W.Pieces) if (p.Id > maxId && !p.Held && p.Kind != "twig") bits.Add(p);
+            int took = 0;
+            foreach (var p in bits)
+            {
+                if (took >= 3) break;
+                var near = p.Mid - Flat(p.Mid - O.Valley.Player.transform.position).normalized * 1.1f; near.y = O.Valley.Ground.SurfaceHeight(near.x, near.z);
+                if (Flat(near - O.Valley.Player.transform.position).magnitude > 0.6f) yield return Walk(near, "to a piece", 15f);
+                yield return LookAt(p.Mid, () => rig.Aimed == p);
+                if (rig.Aimed == p && rig.FTap()) took++;
+                yield return Rec(0.6f); yield return Level();
+            }
+            Check(took > 0, $"PLAY: {took} of {bits.Count} broken pieces taken into the arms by crosshair + F");
+            // back to the fire, crosshair on it, hold Q: the armful laid on the fire
+            var atFire = ns.Camp + toward * 1.6f; atFire.y = O.Valley.Ground.SurfaceHeight(atFire.x, atFire.z);
+            yield return Walk(atFire, "back to the fire");
+            float kw0 = ns.CampKw(); int laid = 0;
+            yield return LookAt(ns.Camp, () => Flat(rig.AimPoint - ns.Camp).magnitude < 0.4f);
+            if (rig.Hands.Count > 0) laid = rig.QAll();
+            yield return Rec(1f); yield return Level();
+            float peak = kw0; for (float tw = 0f; tw < 30f; tw += Time.deltaTime) { peak = Mathf.Max(peak, ns.CampKw()); Frame(); yield return null; }
+            Check(laid > 0 && peak > kw0 + 0.5f, $"PLAY: crosshair on the fire, Q held: {laid} pieces laid on it, the fire {kw0:0.0} -> peak {peak:0.0} kW in 30 s");
+            // the stones and back
+            ItemThing st = null; foreach (var s in camp.Stones) if (s && (st == null || Flat(s.transform.position - ns.Camp).magnitude < Flat(st.transform.position - ns.Camp).magnitude)) st = s;
+            if (st)
+            {
+                var sp = st.transform.position; var by = sp + Flat(ns.Camp - sp).normalized * 1.5f; by.y = O.Valley.Ground.SurfaceHeight(by.x, by.z);
+                float w0 = Time.time; yield return Walk(by, "to the stones", 120f);
+                yield return LookAt(sp, () => O.Valley.Camera.Pitch >= 30f); yield return Rec(2f); yield return Level();
+                bool there = Flat(O.Valley.Player.transform.position - sp).magnitude < 3f;
+                yield return Walk(atFire, "back to the fire", 120f); yield return LookAt(ns.Camp, () => true); yield return Rec(3f);
+                Check(there && Flat(O.Valley.Player.transform.position - ns.Camp).magnitude < 4f, $"PLAY: walked to the stones ({Flat(sp - ns.Camp).magnitude:0} m from the fire) and back in {Time.time - w0:0} s");
+            }
+            if (clip) { recording = false; Time.captureFramerate = 0; Debug.Log($"LOOPA clip: {frameN} frames at 30 fps into {outDir}clip/"); }
+            cold.Warmth = 100f;
         }
 
         static void Shot(string name, Vector3? camAt, Vector3? lookAt, string note)
