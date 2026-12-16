@@ -1,11 +1,11 @@
 01_start_dying_fire.png: the start: a dying fire (4.2 kW), no axe, no match; the burnt patch upwind 12-25 m
 02_breaking_burnt_tree.png: breaking a burnt tree by hand: strike 6 / 12, stamina 76
-03_burnt_tree_broken.png: down and broken: 9 pieces (longest 0.88 m)
-04_fire_fed.png: the fire fed with the burnt pieces: 23.5 kW
-07_bar_stick_in_hand.png: the bar: 8 things; key 1 put one stick in the hand
+03_burnt_tree_broken.png: down and broken: 9 pieces (longest 0.83 m)
+04_fire_fed.png: the fire fed with the burnt pieces: 21.7 kW
+07_bar_stick_in_hand.png: the bar: 9 things; key 1 put one stick in the hand
 08_pack_grid.png: B: the pack (20) over the bar (10); the sticks moved into the pack
 09_stones_edge_rock.png: the stones: the frozen stream stand-in (grey ice), edge rocks on its line, cobbles on the bar
-10_by_hand_list.png: B: the pack with BY HAND: the axe (1 stick (7)  +  1 flake (3)) lit, the bench
+10_by_hand_list.png: B: the pack with BY HAND: the axe (1 stick (8)  +  1 flake (3)) lit, the bench
 11_axe_in_hand.png: the axe made by hand, in the hand from its bar place
 12_bench_ghost_carrying.png: the bench ghost: a piece of thin dead wood carried to it (3 / 8 set)
 13_bench_list_sledge.png: F on the bench: the next tier only, the SLEDGE, and what it needs

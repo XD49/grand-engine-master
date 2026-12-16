@@ -53,6 +53,7 @@ namespace GE.Survival.Loop
             if (HandsOnly) one.Dig.UseInput = false;
 
             PlantBurnt();
+            Scatter();
             int nb = 0; foreach (var t in axe.Trees) if (t.Burnt) nb++; if (nb != paintedN) { paintedN = nb; Look(); } // burnt trees placed by anyone get the look
             Run();
             if (RunOver) return;
@@ -113,6 +114,16 @@ namespace GE.Survival.Loop
             if (axe == null || axe.Trees.Count == 0) return false;
             var first = axe.Trees[0]; if (first == mark) return false;
             bool fresh = mark == null || !mark.Falling; mark = first; return fresh;
+        }
+        // the general scatter (Items/WoodScatter, any ground host): the land here, the trees of the forest (burnt ones too), bare round the fire
+        public GE.Survival.Items.WoodScatter TheScatter { get; private set; }
+        void Scatter()
+        {
+            if (settings.scatter == null || !settings.scatter.on || !ns) return;
+            if (TheScatter == null) { var g = one.Valley.Ground; TheScatter = new GE.Survival.Items.WoodScatter(settings.scatter, rig, (x, z) => g.SurfaceHeight(x, z), ns.Settings ? ns.Settings.seed * 31 + 11 : 31); }
+            TheScatter.Bare = ns.Camp; TheScatter.Under.Clear();
+            foreach (var t in axe.Trees) if (!t.Falling) TheScatter.Under.Add((t.At, t.ButtCm / 200f));
+            TheScatter.Tick(one.Valley.Player.transform.position);
         }
         void PlantBurnt()
         {

@@ -19,6 +19,8 @@ namespace GE.Survival.Loop
         [Tooltip("Each piece turns up to this far off the fallen line, deg")] public float scatterDeg = 30f;
         [Tooltip("Each piece is pushed up to this far off the fallen line, m")] public float scatterM = 0.25f;
 
+        [Header("Dead wood lying about in general (director 12-17: always some near him, many more under trees; Items/WoodScatter)")]
+        public GE.Survival.Items.WoodScatterSettings scatter = new GE.Survival.Items.WoodScatterSettings();
         [Header("The burnt patch (test scene; Coder 4's camp placer sets Burnt on the real land)")]
         [Tooltip("Burnt trees planted by the test scene round the camp (0 = none: someone else places them)")] public int burntCount = 7;
         [Tooltip("From / to this far from the fire, m")] public float burntFromM = 7f, burntToM = 26f;
@@ -35,6 +37,9 @@ namespace GE.Survival.Loop
         [Tooltip("Anything else one place holds (a branch, a burnt piece, a flake, a cobble)")] public int stackOther = 5;
         [Tooltip("One hand: wood no longer than this, m (longer: hauled)")] public float oneHandMaxLenM = 1.0f;
         [Tooltip("One hand: wood (with its water) no heavier than this, kg (heavier: hauled)")] public float oneHandMaxKg = 1.5f;
+        [Tooltip("Coder 4 (river-land camp): true = this scene lays the frozen-stream stand-in and its stones (LOOP-C as before); false = none laid and ItemsRig.ClearByHand not called on start / R (the host's own by-hand stones stay; hook LoopCraft.Replanted to lay them again)")] public bool streamStandIn = true;
+        [Tooltip("CAM-DROP: a piece in his hands, or let go this long ago, s, does not collide with his body, and the camera looks through it")] public float releaseGraceS = 1.5f;
+        [Tooltip("CAM-DROP: the next piece from the bar is laid this far ahead of his centre for the two frames before the hand takes it (clear of his capsule: 0.43 m), m")] public float barSpawnM = 1.0f;
         [Tooltip("F held this long takes every one-hand thing of that kind in reach, s")] public float holdFS = 0.35f;
         [Tooltip("Hold F's reach, m (flat, from the body)")] public float gatherReachM = 2.5f;
 

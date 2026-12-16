@@ -248,7 +248,7 @@ namespace GE.Survival.Move
         public Run Drive(string name, Vector3[] points, bool sprint = false, float maxSeconds = 600f, bool measureStop = false)
         {
             route = points; next = 0; sprintRun = sprint; limit = maxSeconds; stopPhase = false; measuringStop = measureStop;
-            var w = valley.Player; valley.Input.enabled = false; PlayerBody.ResetStamina();
+            var w = DriveWalker; var inp = DriveInput; if (inp) inp.enabled = false; PlayerBody.ResetStamina();
             lastPos = w.transform.position; topWanted = (sprint ? settings.player.sprintSpeed : settings.player.walkSpeed);
             Current = new Run { Name = name, From = lastPos };
             return Current;
@@ -258,7 +258,7 @@ namespace GE.Survival.Move
         void Autopilot()
         {
             var r = Current; if (r == null || r.Done) return;
-            var w = valley.Player; var p = w.transform.position; var b = PlayerBody;
+            var w = DriveWalker; if (!w) return; var p = w.transform.position; var b = PlayerBody;
             float dt = Time.deltaTime; r.Time += dt;
             var d = p - lastPos; d.y = 0f; if (d.magnitude < 3f) r.Dist += d.magnitude; lastPos = p;
             float sp = w.FlatVelocity.magnitude; r.MaxSpeed = Mathf.Max(r.MaxSpeed, sp);
@@ -293,10 +293,26 @@ namespace GE.Survival.Move
             }
             var t = route[next] - p; t.y = 0f;
             w.Yaw = Mathf.Atan2(t.x, t.z) * Mathf.Rad2Deg; w.Move = new Vector2(0f, 1f); w.Sprint = sprintRun;
-            valley.Camera.Yaw = Mathf.LerpAngle(valley.Camera.Yaw, w.Yaw, 0.1f);
+            var cam = DriveCamera; if (cam) cam.Yaw = Mathf.LerpAngle(cam.Yaw, w.Yaw, 0.1f);
         }
-        void Finish(Run r, Vector3 p) { r.Done = true; r.EndAt = p; var w = valley.Player; w.Move = Vector2.zero; w.Sprint = false; }
-        public void StopDriving() { if (Current != null) Current.Done = true; valley.Player.Move = Vector2.zero; valley.Input.enabled = true; }
+        void Finish(Run r, Vector3 p) { r.Done = true; r.EndAt = p; var w = DriveWalker; if (w) { w.Move = Vector2.zero; w.Sprint = false; } }
+        public void StopDriving() { if (Current != null) Current.Done = true; var w = DriveWalker; if (w) w.Move = Vector2.zero; var inp = DriveInput; if (inp) inp.enabled = true; }
+        // Coder 4 (12-17): Drive on any ground host (the river-land scene has no old valley rig): the walker and camera are the host's,
+        // the input the WalkerInput that drives that walker (the valley's when on the valley)
+        Walker DriveWalker => Host != null ? Host.Player : null;
+        FollowCamera DriveCamera => Host != null ? Host.Camera : null;
+        WalkerInput driveInput;
+        WalkerInput DriveInput
+        {
+            get
+            {
+                var w = DriveWalker; if (!w) return null;
+                if (driveInput && driveInput.Walker == w) return driveInput;
+                if (OnValley && valley.Input) return driveInput = valley.Input;
+                foreach (var i in FindObjectsByType<WalkerInput>(FindObjectsInactive.Include)) if (i.Walker == w) return driveInput = i;
+                return null;
+            }
+        }
 
         // ---------------- HUD (test only) ----------------
         void OnGUI()

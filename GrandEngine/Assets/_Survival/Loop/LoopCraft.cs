@@ -61,10 +61,23 @@ namespace GE.Survival.Loop
         }
 
         // ---------------- the stones ----------------
+        // the start and each R, after the run's state is reset (and, with streamStandIn on, the stand-in stones laid). With
+        // streamStandIn off a host that lays its own by-hand stones hooks here: a stone picked up was destroyed (ItemsRig.Pick), so
+        // the host lays its set again (its own ClearByHand-and-SetByHand of what it owns, or SetByHand of the missing ones). The edge
+        // rocks are back at flakesPerRock by themselves (RockLeft is cleared, keyed on the rock's Key: same id and member = same key).
+        public event System.Action<LoopCraft> Replanted;
         void Plant()
         {
             if (!Items || axe.Trees.Count == 0 || ns.Restarts == plantedFor) return;
             plantedFor = ns.Restarts; // the start and each R: the stones laid again (not keyed on the forest's trees: felling one changes that list)
+            // streamStandIn off (Coder 4's river-land camp lays its stones on the real bank by SetByHand): the run's state is reset
+            // (taken, the rocks' flakes, the bench, the bundles) but the by-hand stones are the host's: not cleared, none laid here.
+            // Replanted fires after the reset, at the start and on each R: the host lays its stones again there (see Replanted).
+            if (!settings.streamStandIn)
+            {
+                Items.Taken.Clear(); RockLeft.Clear(); ClearBench(); inv.ClearBundles(); if (Stream) Destroy(Stream.gameObject);
+                Replanted?.Invoke(this); return;
+            }
             Items.ClearByHand(); Items.Taken.Clear(); RockLeft.Clear(); ClearBench(); inv.ClearBundles();
             if (Stream) Destroy(Stream.gameObject);
             var up = ns.Upwind.sqrMagnitude > 0.01f ? ns.Upwind.normalized : Vector3.forward; var across = Vector3.Cross(Vector3.up, up).normalized;
@@ -84,6 +97,7 @@ namespace GE.Survival.Loop
             for (int i = 0; i < settings.cobbles; i++) Items.SetByHand("cobble", On(R() * len * 0.2f, -half - 0.8f - 1.2f * (float)rng.NextDouble()), 360f * (float)rng.NextDouble(), i);
             for (int i = 0; i < settings.reedTufts; i++) Items.SetByHand("reeds", On(R() * len * 0.3f, -half - 3.5f - 2f * (float)rng.NextDouble()), 360f * (float)rng.NextDouble(), i);
             Debug.Log($"LOOP-E the stream: {Vector3.Distance(Flat(c), Flat(ns.Camp)):0} m from the fire, {settings.edgeRocks} edge rocks, {settings.cobbles} cobbles, {settings.reedTufts} reed tufts");
+            Replanted?.Invoke(this);
         }
 
         // F on an edge rock: aimed, in reach (the items' own reach)
