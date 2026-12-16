@@ -629,6 +629,7 @@ namespace GE.Survival.Terrain.EditorTools
             var g = T.Gen; var v = g.Valley; int sd = T.Gen.Seed;
             Check($"SHORE seed {sd}: river surface has no hole beside the bank (wet nodes not drawn {WaterSurfaces.LastRiverHoles})", WaterSurfaces.LastRiverHoles == 0);
             Check($"SHORE seed {sd}: no sheet edge over dry ground (vertices {WaterSurfaces.LastRiverFloating})", WaterSurfaces.LastRiverFloating == 0);
+            Check($"SHORE seed {sd}: no open pool under 4 m inside the ice (pools {WaterSurfaces.LastRiverSmallPools}; shore slivers {WaterSurfaces.LastRiverShoreSlivers}, deepest {WaterSurfaces.LastRiverShoreSliverDeep:0.00} m)", WaterSurfaces.LastRiverSmallPools == 0);
             // the nearest straight-ish wet point (not a rapid, not by a junction) that is frozen to walk on / open
             int Find(bool frozen)
             {

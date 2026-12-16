@@ -16,6 +16,8 @@ namespace GE.Survival.Terrain
         // every wet line) instead of a strip per line at the line's level: the strips ended square where lines meet (straight edges,
         // dry wedges) and drew neither the rapids' sheet nor the narrowing. RiverStrip = the old strip (comparisons).
         public static bool RiverStrip = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shoreBefore") >= 0;
+        public static int LastRiverSmallPools { get; private set; }
+        public static int LastRiverShoreSlivers { get; private set; } public static float LastRiverShoreSliverDeep { get; private set; }
         public static int LastRiverHoles { get; private set; } public static int LastRiverFloating { get; private set; }
         public static int LastRiverCells { get; private set; } public static float LastRiverMs { get; private set; }
 
@@ -94,7 +96,7 @@ namespace GE.Survival.Terrain
                     if ((di * di + dj * dj) * step * step <= r * r) set.Add(Key(ci + di, cj + dj));
             }
             var keys = new long[set.Count]; set.CopyTo(keys);
-            var lvl = new float[keys.Length]; var wet = new bool[keys.Length]; var gnd = new float[keys.Length];
+            var lvl = new float[keys.Length]; var wet = new bool[keys.Length]; var gnd = new float[keys.Length]; var openW = new bool[keys.Length];
             // a lake's or a pond's own water is drawn by its sheet above (the same level: the two would fight)
             int nb = v.WaterBodies; var bBox = new Rect[nb]; var bLvl = new float[nb]; for (int k = 0; k < nb; k++) { bBox[k] = v.WaterBox(k); bLvl[k] = v.WaterLevelOf(k); }
             System.Threading.Tasks.Parallel.For(0, keys.Length, n =>
@@ -103,7 +105,7 @@ namespace GE.Survival.Terrain
                 float l = v.WaterLevel(x, z, out float iceM, out _);
                 gnd[n] = v.Height(x, z); wet[n] = l != GroundData.NoWater && l > gnd[n] + 0.005f;
                 if (wet[n]) for (int k = 0; k < nb; k++) if (bBox[k].Contains(new Vector2(x, z)) && Mathf.Abs(l - bLvl[k]) < 0.01f) { wet[n] = false; break; }
-                lvl[n] = l + (iceM > 0f ? -0.04f : 0.02f);
+                lvl[n] = l + (iceM > 0f ? -0.04f : 0.02f); openW[n] = wet[n] && iceM < GroundData.MinWalkIce;
             });
             var at = new Dictionary<long, int>(keys.Length); for (int n = 0; n < keys.Length; n++) at[keys[n]] = n;
             // past the shore the sheet runs on and dives under the bank: a dry node next to water takes its wet neighbours' level,
@@ -149,7 +151,29 @@ namespace GE.Survival.Terrain
                 if (over > 0.05f) { floating++; worstFloat = Mathf.Max(worstFloat, over); }
             }
             LastRiverHoles = holes; LastRiverFloating = floating;
-            Debug.Log($"WATER river surface from the field: {keys.Length} nodes sampled, {cells} cells drawn, {LastRiverMs:0} ms; wet nodes not drawn {holes}; edge vertices over dry ground by 5 cm+ {floating} (worst {worstFloat:0.00} m)");
+            // SHORE-3b gate: open pools under 4 m across with ice beside them (the patch's box under 4 m both ways: a pool you fall into whole;
+            // a narrow creek's open reach is under 4 m wide but runs on)
+            int small = 0, shore = 0; float shoreDeep = 0f; var seen = new bool[keys.Length]; var stack = new Stack<int>();
+            for (int n0 = 0; n0 < keys.Length; n0++)
+            {
+                if (!openW[n0] || seen[n0]) continue;
+                int cnt = 0, i0 = int.MaxValue, i1 = int.MinValue, j0 = int.MaxValue, j1 = int.MinValue; bool iceBy = false, dryBy = false; float deep = 0f; seen[n0] = true; stack.Push(n0);
+                while (stack.Count > 0)
+                {
+                    int n = stack.Pop(); cnt++; int i = (int)(keys[n] >> 32), j = (int)(uint)(keys[n] & 0xffffffffL);
+                    deep = Mathf.Max(deep, lvl[n] - gnd[n]); i0 = Mathf.Min(i0, i); i1 = Mathf.Max(i1, i); j0 = Mathf.Min(j0, j); j1 = Mathf.Max(j1, j);
+                    for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
+                    {
+                        if (di == 0 && dj == 0 || !at.TryGetValue(Key(i + di, j + dj), out int q)) continue;
+                        if (openW[q]) { if (!seen[q]) { seen[q] = true; stack.Push(q); } } else if (wet[q]) iceBy = true; else dryBy = true;
+                    }
+                }
+                if (!iceBy || (i1 - i0 + 1) * step >= 4f || (j1 - j0 + 1) * step >= 4f) continue;
+                if (dryBy) { shore++; shoreDeep = Mathf.Max(shoreDeep, deep); continue; }
+                { small++; if (small <= 3) Debug.Log($"WATER small open pool in the ice at ({i0 * step:0},{j0 * step:0}): {cnt} nodes, {(i1 - i0 + 1) * step:0} x {(j1 - j0 + 1) * step:0} m"); }
+            }
+            LastRiverSmallPools = small; LastRiverShoreSlivers = shore; LastRiverShoreSliverDeep = shoreDeep;
+            Debug.Log($"WATER river surface from the field: {keys.Length} nodes sampled, {cells} cells drawn, {LastRiverMs:0} ms; open pools in the ice under 4 m {LastRiverSmallPools} (8-way, ice all round; slivers under 4 m where a seam meets the bank {LastRiverShoreSlivers}, deepest {LastRiverShoreSliverDeep:0.00} m); wet nodes not drawn {holes}; edge vertices over dry ground by 5 cm+ {floating} (worst {worstFloat:0.00} m)");
             if (tris.Count == 0) return false;
             var mesh = new Mesh { name = "River stand-in", indexFormat = vs.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.SetVertices(vs); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
