@@ -65,6 +65,8 @@ namespace GE.Survival.Loop
         [Header("Step F: big trees, logs, the sledge (LOOP-F)")]
         [Tooltip("Big trees past the dead forest, upwind: how many, and how far from the fire (from, to), m")] public int bigTrees = 2;
         public Vector2 bigFromM = new Vector2(125f, 145f);
+        [Tooltip("Big trees only on ground he can walk to: this far inside the edge walls, m")] public float bigEdgeM = 12f;
+        [Tooltip("... and no steeper than this on the straight line from the fire, deg")] public float bigWalkDeg = 22f;
         [Tooltip("Their butt and top thickness (min, max), cm, and height (min, max), m")] public Vector2 bigButtCm = new Vector2(32f, 38f), bigTopCm = new Vector2(10f, 13f), bigH = new Vector2(12f, 14f);
         [Tooltip("Axe strikes to fell a big tree (the axe's own count is mapped onto this; rests come from stamina)")] public int bigFellStrikes = 50;
         [Tooltip("A log: cold, unburnt, at least this thick, cm")] public float logMinCm = 18f;

@@ -62,10 +62,31 @@ namespace GE.Survival.Loop
             var up = ns.Upwind.sqrMagnitude > 0.01f ? ns.Upwind.normalized : Vector3.forward; var g = one.Valley.Ground;
             var rng = new System.Random(ns.Settings ? ns.Settings.seed * 17 + 11 : 17);
             float R() => (float)rng.NextDouble();
+            // 12-17: only where he can walk to and back: on the ground (inside the edge walls, bigEdgeM in), the straight line from the fire
+            // no steeper than bigWalkDeg anywhere; the angle searched out from upwind both ways, the distance shortened only if nothing fits
+            float camp0 = g.SurfaceHeight(ns.Camp.x, ns.Camp.z);
+            bool Inside(Vector3 p) => p.x >= g.Origin.x + settings.bigEdgeM && p.z >= g.Origin.y + settings.bigEdgeM && p.x <= g.Origin.x + g.SizeX - settings.bigEdgeM && p.z <= g.Origin.y + g.SizeZ - settings.bigEdgeM;
+            bool Walkable(Vector3 to)
+            {
+                if (!Inside(to)) return false; var a0 = ns.Camp; float last = g.SurfaceHeight(a0.x, a0.z); float len = Flat(to - a0).magnitude; float tan = Mathf.Tan(settings.bigWalkDeg * Mathf.Deg2Rad);
+                for (float m = 2f; m <= len; m += 2f) { var p = a0 + Flat(to - a0).normalized * m; if (!Inside(p)) return false; float y = g.SurfaceHeight(p.x, p.z); if (Mathf.Abs(y - last) > 2f * tan) return false; last = y; }
+                return true;
+            }
+            Vector3 Spot(float dist, float jitter)
+            {
+                for (float shrink = 1f; shrink > 0.4f; shrink -= 0.1f)
+                    for (int a = 0; a <= 36; a++)
+                    {
+                        float ang = (a % 2 == 0 ? 1f : -1f) * ((a + 1) / 2) * 10f + jitter;
+                        var p = ns.Camp + (Quaternion.Euler(0f, ang, 0f) * up) * dist * shrink;
+                        bool taken = false; foreach (var t in Big) if (Flat(t.At - p).magnitude < 8f) taken = true;
+                        if (!taken && Walkable(p)) { if (shrink < 1f || a > 0) Debug.Log($"LOOP-F big tree: {ang:0} deg off upwind, {dist * shrink:0} m (asked {dist:0} m)"); return p; }
+                    }
+                Debug.LogWarning("LOOP-F big tree: no walkable spot found; planted upwind as asked"); return ns.Camp + up * dist;
+            }
             for (int i = 0; i < settings.bigTrees; i++)
             {
-                var d = Quaternion.Euler(0f, (i % 2 == 0 ? 1f : -1f) * (6f + 6f * R()), 0f) * up;
-                var at = ns.Camp + d * Mathf.Lerp(settings.bigFromM.x, settings.bigFromM.y, settings.bigTrees > 1 ? i / (settings.bigTrees - 1f) : 0.5f); at.y = g.SurfaceHeight(at.x, at.z);
+                var at = Spot(Mathf.Lerp(settings.bigFromM.x, settings.bigFromM.y, settings.bigTrees > 1 ? i / (settings.bigTrees - 1f) : 0.5f), (i % 2 == 0 ? 1f : -1f) * (6f + 6f * R())); at.y = g.SurfaceHeight(at.x, at.z);
                 var t = axe.PlantAt(at, Mathf.Lerp(settings.bigButtCm.x, settings.bigButtCm.y, R()), Mathf.Lerp(settings.bigTopCm.x, settings.bigTopCm.y, R()), Mathf.Lerp(settings.bigH.x, settings.bigH.y, R()), "big tree");
                 Big.Add(t);
             }
@@ -80,8 +101,9 @@ namespace GE.Survival.Loop
             int n = Mathf.Max(2, settings.bigFellStrikes);
             foreach (var t in Big)
             {
-                if (t.Falling) { if (!seen.ContainsKey(t) || seen[t] >= 0) { seen[t] = -1; BigFelled++; craft?.Note("timber: the big tree is down. Cut it into logs with the axe", 6f); } continue; }
                 if (!seen.TryGetValue(t, out var was)) was = 0;
+                // the swing that fells it (the axe's own, the same frame) is counted too: it was the bigFellStrikes-th
+                if (t.Falling) { if (was >= 0) { hits[t] = (hits.TryGetValue(t, out var k0) ? k0 : 0) + 1; seen[t] = -1; BigFelled++; craft?.Note("timber: the big tree is down. Cut it into logs with the axe", 6f); } continue; }
                 if (t.Swings > was)
                 {
                     int h = (hits.TryGetValue(t, out var k) ? k : 0) + (t.Swings - was); hits[t] = h;

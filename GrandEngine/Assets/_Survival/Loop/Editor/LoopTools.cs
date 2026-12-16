@@ -478,8 +478,9 @@ namespace GE.Survival.Loop.EditorTools
             Face(log.Mid + lp * 0.9f, log.Mid); o.Valley.Camera.Pitch = 35f; yield return null; yield return null;
             int bagBefore = inv.Inv.Total; inv.TapF(); yield return null; yield return null;
             bool dragged = rig.Dragged == log, inArms = rig.Hands.Contains(log);
-            Check((dragged || inArms) && inv.Inv.Total == bagBefore && h.NoRun, $"F on a log ({log.Kg:0} kg, {log.Cm:0} cm, {log.Len:0.0} m): {(dragged ? "dragged by one end (over the hands' line)" : "in the arms, alone")}, not in the inventory; no run");
+            Check((dragged || inArms) && inv.Inv.Total == bagBefore && h.NoRun, $"F on a log ({log.Kg:0} kg, {log.Cm:0} cm, {log.Len:0.0} m): {(dragged ? "dragged by one end (over the hands' line)" : inArms ? "in the arms, alone" : "NOT taken")}, inventory {bagBefore} -> {inv.Inv.Total}; NoRun {h.NoRun} (log in hands {(h.LogInHands != null)}, hands {rig.Hands.Count}, live {(rig.Live != null ? rig.Live.Kind : "none")})");
             yield return WalkTo(home, "a log home", 400f); var armHome = LastRun; float armDrain = LastDrain;
+            Debug.Log($"LOOPC log home: after the walk the log is {(rig.Hands.Contains(log) ? "in the arms" : rig.Dragged == log ? "dragged" : "NOT held")}, {Flat(log.Mid - o.Valley.Player.transform.position).magnitude:0.0} m from him, held flag {log.Held}, hands {rig.Hands.Count}");
             Shot("17_log_home", home + side * 3f + Vector3.up * 2f - toFire * 2f, o.Valley.Player.transform.position + Vector3.up * 0.6f, $"a log home {(dragged ? "dragged" : "in the arms")}: {armHome.Dist:0} m in {armHome.Time:0} s");
             if (rig.Dragged == log) rig.FTap(); else rig.QAll(); yield return Seconds(1f);
             Check(Flat(log.Mid - bench).magnitude <= ls.benchLogReachM && armHome.Dist > 100f, $"the log home by {(dragged ? "drag" : "arms")}: {armHome.Dist:0} m in {armHome.Time:0} s ({armHome.Dist / Mathf.Max(1f, armHome.Time):0.00} m/s), stamina spent {armHome.Spent:0}, lowest {armHome.MinStamina:0}; it lies {Flat(log.Mid - bench).magnitude:0.0} m from the bench");
@@ -567,7 +568,19 @@ namespace GE.Survival.Loop.EditorTools
         static IEnumerator WalkTo(Vector3 to, string name, float maxS = 120f)
         {
             var run = O.Move.Drive(name, new[] { to }, false, maxS); float drain = 0f;
-            while (!run.Done) { drain += Mathf.Min(0f, C.RateNow) * Time.deltaTime; Warm(); yield return null; }
+            var pl = O.Valley.Player.transform; float nextLog = Time.time + 10f; var lastP = pl.position;
+            while (!run.Done)
+            {
+                drain += Mathf.Min(0f, C.RateNow) * Time.deltaTime; Warm();
+                if (Time.time >= nextLog) // LOOP-F diagnosis: where the walk is and what is in front of him
+                {
+                    nextLog = Time.time + 10f; var fwd = Flat(to - pl.position).normalized; string ahead = "nothing";
+                    if (Physics.SphereCast(pl.position + Vector3.up * 0.9f, 0.3f, fwd, out var hit, 2f, ~0, QueryTriggerInteraction.Ignore)) ahead = $"{hit.collider.name} ({hit.distance:0.0} m, layer {LayerMask.LayerToName(hit.collider.gameObject.layer)})";
+                    Debug.Log($"LOOPC walk '{name}': at {pl.position.x:0.0},{pl.position.y:0.0},{pl.position.z:0.0}, {Flat(to - pl.position).magnitude:0.0} m to go, moved {Flat(pl.position - lastP).magnitude:0.0} m in 10 s, ahead: {ahead}, stamina {B.Stamina:0}, exhausted {B.Exhausted}");
+                    lastP = pl.position;
+                }
+                yield return null;
+            }
             O.Move.StopDriving(); LastRun = run; LastDrain = -drain; yield return null;
         }
         static MoveRig.Run LastRun; static float LastDrain; // the last walk: its time, distance, stamina spent; the warmth it would have cost
