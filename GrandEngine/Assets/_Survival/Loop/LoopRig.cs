@@ -78,6 +78,8 @@ namespace GE.Survival.Loop
             bool hands = HandsOnly, m = HasMatches;
             if (hands) { var ex = rig.ExtraHelpText(); if (ex.Contains("to chop")) rig.SetExtraHelp("axe", null); if (ex.Contains("the tool bar")) rig.SetExtraHelp("tools", null); } // WoodAxe adds them once
             rig.SetExtraHelp("loop", $"hold left mouse on a burnt tree: break it by hand ({settings.strikesToFell} strikes)");
+            bool inv = GetComponent<LoopInventory>();
+            if (inv) rig.SetExtraHelp("inventory", "F: a one-hand thing into the inventory (bigger: into the arms)   hold F: all of that kind in reach   1-0: one from the bar in the hand   B: the pack");
             string t;
             if (rig.FullHelp)
             {
@@ -89,6 +91,7 @@ namespace GE.Survival.Loop
             else
             {
                 t = WoodFireRig.ShortHelp; if (!m) t = t.Replace("    C match", "");
+                if (inv) t = t.Replace("    H help", "    hold F all    1-0 bar    B pack    H help");
                 t = t.Replace("    H help", "    hold left mouse: break a burnt tree    H help");
             }
             HelpNow = t; one.Snow.SetHelp(t);

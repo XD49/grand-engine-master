@@ -1,0 +1,300 @@
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using GE.Survival.FireScene;
+using GE.Survival.Items;
+using GE.Survival.One;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using Inv = GE.Survival.Inventory.Inventory;
+
+namespace GE.Survival.Loop
+{
+    // LOOP-D (first loop, step D; Lead 12-17): the inventory in play. 30 places, weightless (10 on the bar, keys 1-0; 20 in the
+    // pack, B shows it). Only one-hand things: cold wood no longer than oneHandMaxLenM and no heavier than oneHandMaxKg (twigs,
+    // sticks, light burnt pieces), and the ground things of ITEMS-1 (kindling, flake, cobble...) where the land has them. Logs and
+    // big pieces stay hauled (the fire rig's hands and drag, unchanged).
+    //   tap F: the aimed one-hand thing into the inventory (anything else: the fire rig's own F, the hands / drag / set down);
+    //   hold F: every one-hand thing of that kind within gatherReachM;
+    //   1-0: that bar place in the hand, ONE at a time (press it again: empty hands). After a throw (G) or a set-down (Q / F) the next
+    //   comes up from the same place;
+    //   death: the inventory is dropped where he fell (Night1's rule for carried things); R (a new run): it is emptied.
+    // The fire rig's other keys run here too (its own key reader is off, so F is ours): Q tap / hold, G, Tab, C (only with
+    // matches), I, F3, H.
+    [DefaultExecutionOrder(9000)]
+    public sealed class LoopInventory : MonoBehaviour
+    {
+        public LoopSettings settings;
+        public Inv Inv { get; private set; }
+        public WoodPiece FromBar { get; private set; }   // the piece in the hand that came from the bar
+        public bool PackShown;
+        public string LastSay = "";
+        public int Stored, Gathered, CameUp;              // counts for the gate
+
+        WoodFireRig rig; LoopRig loop; NightScene ns; ColdBody cold; OneRig one; ItemsRig items;
+        WoodPiece upNext; int upWait; float fDownAt = -1f, qDownAt = -1f; bool fHeld, qHeld; int deaths0 = -1, restarts0 = -1;
+        Vector3 lastAlive; int pickA = -1; bool wasDying;
+
+        public bool Ready => Inv != null && rig && rig.Ready && one != null && one.Valley != null && one.Valley.Player != null;
+
+        void Update()
+        {
+            if (!rig) { rig = GetComponent<WoodFireRig>(); loop = GetComponent<LoopRig>(); ns = GetComponent<NightScene>(); cold = GetComponent<ColdBody>(); one = FindAnyObjectByType<OneRig>(); }
+            if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
+            if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
+            if (!items) items = FindAnyObjectByType<ItemsRig>();
+            rig.InputOn = false; // F is ours; the rest of its keys are read below
+            Life();
+            if (loop && loop.RunOver) return;
+            Keys();
+            BarHand();
+        }
+
+        int StackOf(string id) => id == "twig" ? settings.stackTwig : id == "stick" ? settings.stackStick : id == "kindling" ? settings.stackKindling : settings.stackOther;
+
+        // ---------------- what fits ----------------
+        public bool OneHand(WoodPiece p, out string why)
+        {
+            why = "";
+            if (p == null) { why = "nothing under the crosshair"; return false; }
+            if (p.Held || p.Carried) { why = $"the {p.Kind} is in the hands"; return false; }
+            if (p.AnyHot) { why = $"the {p.Kind} is burning: no fire in the pack"; return false; }
+            if (p.AllAsh) { why = "ash"; return false; }
+            if (p.Len > settings.oneHandMaxLenM) { why = $"the {p.Kind} is too long for one hand ({p.Len:0.0} m): haul it"; return false; }
+            if (ArmfulSettings.KgOf(p) > settings.oneHandMaxKg) { why = $"the {p.Kind} is too heavy for one hand ({ArmfulSettings.KgOf(p):0.0} kg): haul it"; return false; }
+            return true;
+        }
+        public static string IdOf(WoodPiece p) => p.Kind;
+
+        // ---------------- keys ----------------
+        void Keys()
+        {
+            var kb = Keyboard.current; if (kb == null) return;
+            // F: tap = one into the inventory, hold = all of that kind in reach
+            if (kb.fKey.wasPressedThisFrame) { fDownAt = Time.time; fHeld = false; }
+            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && Time.time - fDownAt >= settings.holdFS) { fHeld = true; GatherAll(); }
+            if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fHeld) TapF(); fDownAt = -1f; }
+            // Q: tap one down, hold the armful (the fire rig's own timing)
+            if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }
+            if (kb.qKey.isPressed && qDownAt >= 0f && !qHeld && Time.time - qDownAt >= ArmfulSettings.Live.allHoldS && (rig.Hands.Count > 0 || rig.Dragged != null)) { qHeld = true; rig.QAll(); }
+            if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld) rig.QTap(); qDownAt = -1f; }
+            if (kb.gKey.wasPressedThisFrame) rig.ThrowTop();
+            if (kb.tabKey.wasPressedThisFrame) rig.SwapHands();
+            if (kb.cKey.wasPressedThisFrame && loop && loop.HasMatches) rig.Strike();
+            if (kb.iKey.wasPressedThisFrame) rig.DebugShown = !rig.DebugShown;
+            if (kb.f3Key.wasPressedThisFrame) one.Snow.InfoRowsShown = !one.Snow.InfoRowsShown;
+            if (kb.hKey.wasPressedThisFrame) { rig.FullHelp = !rig.FullHelp; if (one.Dig) one.Dig.HideHud = !rig.FullHelp; }
+            if (kb.bKey.wasPressedThisFrame) { PackShown = !PackShown; pickA = -1; Cursor.lockState = PackShown ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = PackShown; }
+            for (int i = 0; i < Mathf.Min(10, Inv.BarSlots); i++) if (kb[DigitKey(i)].wasPressedThisFrame) Select(i);
+        }
+        static Key DigitKey(int i) => i == 9 ? Key.Digit0 : Key.Digit1 + i;
+
+        public void TapF()
+        {
+            var a = rig.Aimed; var it = ItemAimed(out float itemCost);
+            // a ground thing of the land (ITEMS-1) wins when it is the nearer aim; wood is FireRig-scored by the fire rig's own aim
+            if (it && (a == null || itemCost < WoodCost(a))) { StoreItem(it); return; }
+            if (a != null && OneHand(a, out _) && Inv.HasRoom(IdOf(a)) && Store(a)) return;
+            rig.FTap(); // no dead press (Lead 12-17): what will not go into the pack (too thick, too long, burning, the pack full) is the
+                        // fire rig's own F: the arms take it, the drag, or the hand's piece set down
+        }
+
+        public bool Store(WoodPiece p)
+        {
+            if (!OneHand(p, out var why)) { Say(why); return false; }
+            if (Inv.Add(IdOf(p), p) < 0) { Say("the inventory is full"); return false; }
+            rig.W.Pieces.Remove(p); Stored++; Say($"{p.Kind} into the inventory ({Inv.CountOf(IdOf(p))})"); return true;
+        }
+
+        // hold F: every one-hand thing of the aimed kind within reach
+        public int GatherAll()
+        {
+            var a = rig.Aimed; var it = ItemAimed(out float itemCost); int n = 0;
+            if (it && (a == null || itemCost < WoodCost(a)))
+            {
+                var id = ItemsPack.Into(items.Table.rows[it.Row]); var body = Flat2(one.Valley.Player.transform.position);
+                foreach (var t in items.InReach(body, id, settings.gatherReachM)) { if (!Inv.HasRoom(id)) break; if (StoreItem(t, quiet: true)) n++; }
+                Say(n > 0 ? $"took {n} {id}" : "nothing to take"); Gathered += n; return n;
+            }
+            if (a == null) { Say("nothing under the crosshair"); return 0; }
+            if (!OneHand(a, out var why)) { Say(why); return 0; }
+            string kind = a.Kind; var me = Flat2(one.Valley.Player.transform.position);
+            var all = new List<WoodPiece>();
+            foreach (var p in rig.W.Pieces) if (p.Kind == kind && Vector2.Distance(Flat2(p.Mid), me) <= settings.gatherReachM && OneHand(p, out _)) all.Add(p);
+            all.Sort((x, y) => Vector2.Distance(Flat2(x.Mid), me).CompareTo(Vector2.Distance(Flat2(y.Mid), me)));
+            foreach (var p in all) { if (Inv.Add(kind, p) < 0) break; rig.W.Pieces.Remove(p); n++; }
+            Stored += n; Gathered += n;
+            Say(n == all.Count ? $"took all {n} {kind}{(n == 1 ? "" : "s")} in reach" : $"took {n} of {all.Count} {kind}s: the inventory is full");
+            return n;
+        }
+
+        ItemThing ItemAimed(out float cost)
+        {
+            cost = float.MaxValue; if (!items || items.Table == null) return null;
+            var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; if (!cam) return null;
+            var p = one.Valley.Player.transform.position; var f = cam.transform.forward;
+            return items.Pickable(new Vector2(f.x, f.z).normalized, Flat2(cam.transform.position), Flat2(p), out cost);
+        }
+        float WoodCost(WoodPiece a)
+        {
+            var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; var f = cam.transform.forward;
+            return FireRig.AimCostOf(new Vector2(f.x, f.z).normalized, Flat2(cam.transform.position), Flat2(one.Valley.Player.transform.position), Flat2(a.Mid));
+        }
+        bool StoreItem(ItemThing t, bool quiet = false)
+        {
+            var row = items.Table.rows[t.Row]; var id = ItemsPack.Into(row); if (id == null) return false;
+            if (!Inv.HasRoom(id)) { if (!quiet) Say("the inventory is full"); return false; }
+            if (!items.Take(t)) return false;
+            int c = Mathf.Max(1, row.count); for (int i = 0; i < c && Inv.Add(id, id) >= 0; i++) { }
+            items.Pack.Use(id, c); // the rig's own pack count stays the land's record only; the inventory holds them
+            Stored++; if (!quiet) Say($"{id} into the inventory ({Inv.CountOf(id)})"); return true;
+        }
+
+        // ---------------- the bar in the hand ----------------
+        public void Select(int i)
+        {
+            if (Inv.Selected == i) { Inv.Selected = -1; StowHand(); Say("hands empty"); return; }
+            StowHand(); Inv.Selected = i;
+            var s = Inv.Slots[i]; Say(s.Empty ? $"place {i + 1} is empty" : $"{s.Id} in the hand ({s.Count})");
+        }
+        // the bar's piece back into its place (cold, still in the hand)
+        void StowHand()
+        {
+            if (FromBar == null || rig.Live != FromBar) { FromBar = null; return; }
+            var p = FromBar; FromBar = null;
+            rig.PutAway(p); rig.W.Pieces.Remove(p); // out of the hand; its twin goes with it (the rig's sync)
+            if (Inv.Add(IdOf(p), p) < 0) { rig.W.Pieces.Add(p); rig.PlaceAt(p, one.Valley.Player.transform.position + one.Valley.Player.transform.forward * 0.6f, one.Valley.Player.transform.right); }
+        }
+        void BarHand()
+        {
+            if (FromBar != null && !rig.Hands.Contains(FromBar)) FromBar = null; // thrown, set down, or laid on a fire
+            if (upNext != null)
+            {
+                if (++upWait < 2) return; // the rig makes its twin on the frame after
+                var p = upNext; upNext = null;
+                if (HandTake(p)) { FromBar = p; CameUp++; }
+                else { Inv.Add(IdOf(p), p); rig.W.Pieces.Remove(p); }
+                return;
+            }
+            if (Inv.Selected < 0 || FromBar != null || rig.Live != null || rig.Dragged != null || rig.Hands.Count > 0) return;
+            var s = Inv.Slots[Inv.Selected]; if (s.Empty || !(s.Things[s.Count - 1] is WoodPiece)) return;
+            var w = (WoodPiece)Inv.TakeFrom(Inv.Selected);
+            var pl = one.Valley.Player.transform; var at = pl.position + Vector3.up * 1.0f + pl.forward * 0.45f;
+            var d = pl.right * (w.Len * 0.5f); w.A = at - d; w.B = at + d; w.Held = false;
+            rig.W.Pieces.Add(w); rig.PlaceAt(w, at, pl.right, false); upNext = w; upWait = 0;
+        }
+        bool HandTake(WoodPiece p) => rig.TakeIntoHand(p);
+
+        // ---------------- death and a new run ----------------
+        void Life()
+        {
+            if (cold)
+            {
+                if (!cold.Dying) lastAlive = one.Valley.Player.transform.position;
+                if (deaths0 < 0) deaths0 = cold.Deaths;
+                if (cold.Dying && !wasDying) DropAll(lastAlive);
+                wasDying = cold.Dying;
+                deaths0 = cold.Deaths;
+            }
+            if (ns)
+            {
+                if (restarts0 < 0) restarts0 = ns.Restarts;
+                if (ns.Restarts != restarts0) { restarts0 = ns.Restarts; Inv.Clear(); FromBar = null; upNext = null; Inv.Selected = -1; Say("a new run: the inventory is empty"); }
+            }
+        }
+        // everything carried lies where he fell (wood as itself; land things as grey nothing: they are counts)
+        public int DropAll(Vector3 at)
+        {
+            int n = 0; var fwd = one.Valley.Player.transform.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 1e-3f ? fwd.normalized : Vector3.forward;
+            var side = Vector3.Cross(Vector3.up, fwd);
+            if (FromBar != null) { StowHand(); }
+            foreach (var t in Inv.Clear())
+            {
+                if (!(t is WoodPiece p)) continue;
+                var pos = at + fwd * (0.5f + 0.15f * (n / 4)) + side * (((n % 4) - 1.5f) * 0.2f); pos.y = one.Valley.Ground.SurfaceHeight(pos.x, pos.z);
+                p.Held = false; rig.W.Pieces.Add(p); rig.PlaceAt(p, pos, side); n++;
+            }
+            Inv.Selected = -1; upNext = null;
+            if (n > 0) Debug.Log($"LOOP-D dropped the inventory where he fell: {n} pieces");
+            return n;
+        }
+
+        void Say(string s) { LastSay = s; rig.Say(s); }
+        static Vector2 Flat2(Vector3 v) => new Vector2(v.x, v.z);
+
+        // ---------------- the grey view (uGUI) ----------------
+        // In play an overlay canvas: always over the world (a camera-space canvas sorts under his frost shell, a transparent body).
+        // A camera still (the gate's) cannot see an overlay: StillMode draws it with the view camera for the still.
+        public static bool StillMode; public static Camera StillCam; // the gate's UI-only camera, drawn after the world
+        Canvas hud; RectTransform barRoot, packRoot; readonly List<(Image box, Text txt, Text key, RectTransform rt)> cells = new List<(Image, Text, Text, RectTransform)>();
+        Text packTitle; int shownVersion = -1, shownSel = -2, shownPick = -2; bool shownPack;
+        void MakeView()
+        {
+            hud = new GameObject("Inventory HUD (LOOP-D)").AddComponent<Canvas>(); hud.gameObject.layer = 5; hud.transform.SetParent(transform, false);
+            hud.renderMode = RenderMode.ScreenSpaceOverlay; hud.sortingOrder = 40;
+            var cs = hud.gameObject.AddComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(1280, 720); cs.matchWidthOrHeight = 1f;
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            const float U = 46f, G = 4f;
+            barRoot = Box(hud.transform, "bar", new Vector2(0.5f, 0f), new Vector2(0f, 64f), new Vector2(Inv.BarSlots * (U + G) - G, U), new Color(0, 0, 0, 0f));
+            int cols = 5, rows = Mathf.CeilToInt(Inv.PackSlots / (float)cols);
+            packRoot = Box(hud.transform, "pack", new Vector2(0.5f, 0f), new Vector2(0f, 64f + U + 30f), new Vector2(cols * (U + G) - G + 16f, rows * (U + G) - G + 40f), new Color(0.12f, 0.12f, 0.12f, 0.85f));
+            packTitle = Label(packRoot, font, 13, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(300f, 20f)); packTitle.text = "pack   (B closes; click two places to swap)";
+            for (int i = 0; i < Inv.Size; i++)
+            {
+                bool bar = i < Inv.BarSlots; int k = bar ? i : i - Inv.BarSlots;
+                var at = bar ? new Vector2(k * (U + G), 0f) : new Vector2(8f + (k % cols) * (U + G), -(28f + (k / cols) * (U + G)));
+                var rt = Box(bar ? barRoot : packRoot, "place " + (i + 1), new Vector2(0f, bar ? 0f : 1f), at, new Vector2(U, U), Color.grey);
+                var txt = Label(rt, font, 13, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(U, U));
+                var key = Label(rt, font, 10, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(3f, -1f), new Vector2(16f, 14f)); key.text = bar ? ((i + 1) % 10).ToString() : "";
+                cells.Add((rt.GetComponent<Image>(), txt, key, rt));
+            }
+        }
+        // drawn over the world whatever is nearer the camera (his body when the camera pulls in, a stick in the hand)
+        static Material onTop;
+        static Material OnTop { get { if (!onTop) { onTop = new Material(Canvas.GetDefaultCanvasMaterial()) { name = "inventory on top" }; onTop.SetInt("unity_GUIZTestMode", (int)UnityEngine.Rendering.CompareFunction.Always); onTop.renderQueue = 4000; } return onTop; } }
+        static RectTransform Box(Transform parent, string name, Vector2 pivot, Vector2 pos, Vector2 size, Color c)
+        {
+            var g = new GameObject(name).AddComponent<Image>(); g.gameObject.layer = 5; g.transform.SetParent(parent, false); g.color = c; g.raycastTarget = false; g.material = OnTop;
+            var r = g.rectTransform; r.anchorMin = r.anchorMax = r.pivot = pivot; r.anchoredPosition = pos; r.sizeDelta = size; return r;
+        }
+        static Text Label(Transform parent, Font font, int size, TextAnchor anchor, Vector2 pivot, Vector2 pos, Vector2 box)
+        {
+            var t = new GameObject("Text").AddComponent<Text>(); t.gameObject.layer = 5; t.transform.SetParent(parent, false); t.font = font; t.fontSize = size; t.alignment = anchor; t.material = OnTop;
+            t.color = new Color(0.95f, 0.95f, 0.95f, 0.95f); t.raycastTarget = false; t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var sh = t.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            var r = t.rectTransform; r.anchorMin = r.anchorMax = r.pivot = pivot; r.anchoredPosition = pos; r.sizeDelta = box; return t;
+        }
+        void LateUpdate()
+        {
+            if (Inv == null || one == null || one.Valley == null) return;
+            if (!hud) MakeView();
+            var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; var drawBy = StillMode && StillCam ? StillCam : cam; if (drawBy && hud.worldCamera != drawBy) hud.worldCamera = drawBy;
+            var mode = StillMode ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay; if (hud.renderMode != mode) hud.renderMode = mode;
+            if (drawBy) hud.planeDistance = drawBy.nearClipPlane * 1.05f;
+            bool off = loop && loop.RunOver; hud.enabled = !off;
+            packRoot.gameObject.SetActive(PackShown);
+            if (PackShown && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                var m = Mouse.current.position.ReadValue();
+                for (int i = 0; i < cells.Count; i++) if (RectTransformUtility.RectangleContainsScreenPoint(cells[i].rt, m, cam)) { Click(i); break; }
+            }
+            if (shownVersion == Inv.Version && shownSel == Inv.Selected && shownPick == pickA && shownPack == PackShown) return;
+            shownVersion = Inv.Version; shownSel = Inv.Selected; shownPick = pickA; shownPack = PackShown;
+            for (int i = 0; i < cells.Count; i++)
+            {
+                var s = Inv.Slots[i]; var c = cells[i];
+                c.box.color = i == pickA ? new Color(0.55f, 0.52f, 0.3f, 0.95f) : i == Inv.Selected ? new Color(0.58f, 0.58f, 0.58f, 0.95f) : new Color(0.3f, 0.3f, 0.3f, 0.9f);
+                c.rt.localScale = i == Inv.Selected ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
+                c.txt.text = s.Empty ? "" : $"{s.Id}\n{s.Count}";
+            }
+        }
+        // the pack view: the first click picks a place, the second swaps the two (a same kind tops up)
+        public void Click(int i)
+        {
+            if (i < 0 || i >= Inv.Size) return;
+            if (pickA < 0) { pickA = i; return; }
+            if (pickA == Inv.Selected || i == Inv.Selected) StowHand();
+            Inv.Swap(pickA, i); pickA = -1;
+        }
+    }
+}
