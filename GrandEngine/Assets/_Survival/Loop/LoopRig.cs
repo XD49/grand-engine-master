@@ -114,9 +114,11 @@ namespace GE.Survival.Loop
         void HelpSize()
         {
             if (!helpText) { helpText = helpField != null ? helpField.GetValue(one.Snow) as UnityEngine.UI.Text : null; if (!helpText) return; helpBase = helpText.fontSize; helpBox = helpText.rectTransform.sizeDelta; helpScaled = -1f; }
-            // wrapped to the room left of the fire rig's arms/matches line (600 px at the bottom right), so it grows up in lines, under the bar
+            // lower-left above the stamina/warmth bars, wrapped to end before the inventory bar's left edge (bottom centre): more lines, never under it
             var cv = helpText.canvas; float cw = cv ? cv.pixelRect.width / Mathf.Max(0.01f, cv.scaleFactor) : Screen.width;
-            float k = Mathf.Max(0.5f, settings.helpScale), wide = Mathf.Clamp(cw - 16f - settings.helpRightPx, 300f, helpBox.x * k);
+            var lin = GetComponent<LoopInventory>(); float barHalf = lin ? lin.BarHalfWidthPx : 0f;
+            float left = helpText.rectTransform.anchoredPosition.x, room = (barHalf > 0f ? cw * 0.5f - barHalf : cw * 0.5f) - settings.helpGapPx - left;
+            float k = Mathf.Max(0.5f, settings.helpScale), wide = Mathf.Clamp(room, 200f, helpBox.x * k);
             if (Mathf.Approximately(k, helpScaled) && Mathf.Approximately(wide, helpText.rectTransform.sizeDelta.x)) return; helpScaled = k;
             helpText.fontSize = Mathf.RoundToInt(helpBase * k); helpText.horizontalOverflow = UnityEngine.HorizontalWrapMode.Wrap; helpText.verticalOverflow = UnityEngine.VerticalWrapMode.Overflow;
             helpText.rectTransform.sizeDelta = new Vector2(wide, helpBox.y * k);

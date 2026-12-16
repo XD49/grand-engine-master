@@ -309,7 +309,8 @@ namespace GE.Survival.Loop
         // In play an overlay canvas: always over the world (a camera-space canvas sorts under his frost shell, a transparent body).
         // A camera still (the gate's) cannot see an overlay: StillMode draws it with the view camera for the still.
         public static bool StillMode; public static Camera StillCam; // the gate's UI-only camera, drawn after the world
-        float BarY => settings ? settings.barFromBottomPx : 180f;
+        float BarY => settings ? settings.barFromBottomPx : 64f;
+        public float BarHalfWidthPx => barRoot ? barRoot.sizeDelta.x * 0.5f : 0f;
         Canvas hud; RectTransform barRoot, packRoot; readonly List<(Image box, Text txt, Text key, RectTransform rt)> cells = new List<(Image, Text, Text, RectTransform)>();
         Text packTitle; int shownVersion = -1, shownSel = -2, shownPick = -2; bool shownPack;
         void MakeView()
