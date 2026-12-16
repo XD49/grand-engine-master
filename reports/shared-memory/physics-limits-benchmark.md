@@ -22,3 +22,5 @@ Director, Tue 15 Dec 2026 ~05:45: "we have a lot of physics for the item... a lo
 - His decision: "we can update it every 1 second except kindling.. since kindling is the only fire need to be responsive.. or we lose the match and die".
 - Briefed to Coder 4 inside PHYS-BENCH-1: cold wood free until an event; burning wood steps ~1 s (live); kindling / lighting and anything the player just acted on stay fast; visuals interpolate. Measure before/after. The full rework is a separate job after the numbers.
 - Director agreed (15 Dec ~06:50): any piece the player just acted on also stays on the fast step for a few seconds, not only kindling.
+
+**12-17, director decided:** do NOT use Jolt physics for this project (he asked after hearing it is free; Lead explained Unity = PhysX, a swap costs weeks). Do not raise Jolt again; stay on Unity's physics and measure its limits as planned.

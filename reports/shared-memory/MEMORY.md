@@ -188,3 +188,5 @@
 - [Giant scale verdict](giant-scale-verdict-12-16.md) — 12-16: scale overwhelming, liked; heavy walk + tools remove resistance; size the mountain by content we can fill; count/height open until the vehicle test
 - [Playground verdict](playground-verdict-12-16.md) — 12-16: barefoot is harsh on purpose and STAYS; gear removes one penalty each (snowshoes tried: "right direction, relief"); penalties stack, show the stacked case
 - [First loop before the big map](first-loop-before-big-map.md) — 12-16: drifted into terrain/giants/locomotion; park them until the first loop is tested fun; stage 3 build plan is next
+- [Biomes are a system](biomes-are-a-system.md) — 12-17: biomes = reusable rule sets; start area may be a one-off; after the first loop
+- [Mountains look nice by nature](mountains-look-nice-by-nature.md) — 12-17: far mountains must look good by real rules; fog is a stopgap
