@@ -28,13 +28,19 @@ namespace GE.Survival.Camp
         public WoodAxe.Standing Big { get; private set; }
         public readonly List<ItemThing> Stones = new List<ItemThing>();
         public int Planted { get; private set; }
+        LoopCraft craft; bool stonesDue;
 
         void Awake()
         {
             ns = GetComponent<NightScene>(); loop = GetComponent<LoopRig>(); rig = GetComponent<WoodFireRig>();
             if (!settings) { Debug.LogError("CAMP: CampSettings missing"); enabled = false; return; }
             if (ns && ns.settings) { ns.settings = Instantiate(ns.settings); ns.settings.snagM = (float[])settings.thinDeadM.Clone(); }
-            if (loop && loop.settings) { loop.settings = Instantiate(loop.settings); loop.settings.burntCount = 0; }
+            if (loop && loop.settings)
+            {
+                loop.settings = Instantiate(loop.settings); loop.settings.burntCount = 0; loop.settings.streamStandIn = false; // the stones are this camp's, on the real bank
+                var inv = GetComponent<LoopInventory>(); if (inv) inv.settings = loop.settings;
+                craft = GetComponent<LoopCraft>(); if (craft) { craft.settings = loop.settings; craft.Replanted += _ => stonesDue = true; } // start and each R: lay them again
+            }
         }
 
         void Update()
@@ -51,8 +57,8 @@ namespace GE.Survival.Camp
             if (!ns || !ns.Done || !rig || rig.W == null) return;
             if (!axe) axe = GetComponent<WoodAxe>(); if (!axe || axe.Trees.Count == 0) return;
             if (!items) items = FindAnyObjectByType<ItemsRig>();
-            if (!LoopRig.NewForest(axe, ref plantedFor)) return; // a new forest (start or restart), not its first tree falling
-            Plant(); Planted++;
+            if (LoopRig.NewForest(axe, ref plantedFor)) { Plant(); Planted++; if (!craft) stonesDue = true; } // a new forest (start or restart), not its first tree falling
+            if (stonesDue && plantedFor != null) { stonesDue = false; LayStones(); }
         }
 
         bool Wet(float x, float z) => T.Gen.WaterLevel(x, z) > T.Gen.Height(x, z) + 0.05f;
@@ -114,7 +120,17 @@ namespace GE.Survival.Camp
                 if (!Reachable(at, 2f)) continue;
                 Big = axe.PlantAt(at, settings.bigButtCm, settings.bigTopCm, settings.bigH, "big tree");
             }
-            // the stones by home
+            // the first frame: the camera a little higher, looking down at the fire
+            if (Planted == 0 && one.Valley.Camera) one.Valley.Camera.Pitch = settings.startPitchDeg;
+            Debug.Log($"CAMP planted: land side {Mathf.Atan2(LandDir.x, LandDir.z) * Mathf.Rad2Deg:0} deg, burnt {Burnt.Count}/{settings.burntCount}, big tree {(Big != null ? $"{Vector3.Distance(HomeAt, Big.At):0} m" : "NONE")}");
+        }
+
+        // the stones by home: the same places each time (seeded), so an edge rock keeps its key and its flakes come back on R
+        void LayStones()
+        {
+            if (!items) items = FindAnyObjectByType<ItemsRig>();
+            var rng = new System.Random(T.Seed * 977 + 3); float R() => (float)rng.NextDouble(); var camp = ns.Camp;
+            Vector3 OnGround(Vector3 p) { p.y = H(p.x, p.z); return p; }
             Stones.Clear();
             if (items)
             {
@@ -130,9 +146,7 @@ namespace GE.Survival.Camp
                     }
                 }
             }
-            // the first frame: the camera a little higher, looking down at the fire
-            if (Planted == 0 && one.Valley.Camera) one.Valley.Camera.Pitch = settings.startPitchDeg;
-            Debug.Log($"CAMP planted: land side {Mathf.Atan2(LandDir.x, LandDir.z) * Mathf.Rad2Deg:0} deg, burnt {Burnt.Count}/{settings.burntCount}, big tree {(Big != null ? $"{Vector3.Distance(HomeAt, Big.At):0} m" : "NONE")}, stones {Stones.Count}");
+            Debug.Log($"CAMP stones: {Stones.Count} laid by home");
         }
     }
 }

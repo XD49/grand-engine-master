@@ -81,10 +81,11 @@ namespace GE.Survival.LoopScene.EditorTools
             var nsc = fire.gameObject.AddComponent<NightScene>(); nsc.settings = ns;
             var cb = fire.gameObject.AddComponent<ColdBody>(); cb.Cold = ns.cold;
             var loop = fire.gameObject.AddComponent<LoopRig>(); loop.settings = ls;
-            var inv = fire.gameObject.AddComponent<LoopInventory>(); inv.settings = ls; // LOOP-D: the inventory + bar (LoopCraft waits for its stream switch)
+            var inv = fire.gameObject.AddComponent<LoopInventory>(); inv.settings = ls; // LOOP-D: the inventory + bar
+            var craft = fire.gameObject.AddComponent<LoopCraft>(); craft.settings = ls; // LOOP-E: axe, bench (the camp turns its stream stand-in off and lays the stones on Replanted)
             var camp = fire.gameObject.AddComponent<GE.Survival.Camp.CampRig>(); camp.settings = Camp(); // CAMP-B: the camp round home (per-run copies of the night's and the loop's settings)
             var mq = new GameObject("Mannequin").AddComponent<ColdMannequin>(); mq.EditorSet(anim); // the body + its frost (AnimRig on the host, 12-17)
-            foreach (var o in new Object[] { root, move, snow, dig, one, fire, nsc, cb, loop, inv, camp, mq }) EditorUtility.SetDirty(o);
+            foreach (var o in new Object[] { root, move, snow, dig, one, fire, nsc, cb, loop, inv, craft, camp, mq }) EditorUtility.SetDirty(o);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("LOOPA scene written: " + ScenePath);
