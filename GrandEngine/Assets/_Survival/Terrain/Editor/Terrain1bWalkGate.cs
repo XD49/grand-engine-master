@@ -136,7 +136,7 @@ namespace GE.Survival.Terrain.EditorTools
         static TerrainOne T; static MoveRig M; static SnowRig S; static Dig2Rig D; static bool mouseLeft;
         static Vector3 World(Vector3 local) => T.WorldPos(local);
         static Vector3 Local(Vector3 world) => world - (T.WorldPos(Vector3.zero) - Vector3.zero);
-        static bool fastLeg; static int fastSlow; static float fastWorst;
+        static bool fastLeg; static int fastSlow; static float fastWorst, fastTop;
         static int slowFrames, framesWatched, shiftFrames, liftLogs; static float lastGround = float.NaN, lastSurf = float.NaN, shiftGround; static float worstFrame, worstJump, calmLift, shiftLift; static Vector3 lastWorld; static float lastOver; static int lastShifts; static bool watching;
         static float Over(Vector3 local) => local.y - T.Ground.GroundHeight(local.x, local.z); // over the bare ground (bilinear)
         static readonly List<float> frameMs = new List<float>();
@@ -180,7 +180,8 @@ namespace GE.Survival.Terrain.EditorTools
             {
                 framesWatched++; worstFrame = Mathf.Max(worstFrame, dt * 1000f); if (!shifted && frameMs.Count < 200000) frameMs.Add(dt * 1000f);
                 if (recs == null) SlowWhy();
-                if (dt > 0.05f && fastLeg) { fastSlow++; fastWorst = Mathf.Max(fastWorst, dt * 1000f); if (fastSlow <= 10) Log(SlowWhy() + $" <- fast leg (logged only): {dt * 1000f:0} ms at speed {T.Player.Speed:0.0}"); }
+                if (fastLeg) { fastWorst = Mathf.Max(fastWorst, dt * 1000f); fastTop = Mathf.Max(fastTop, T.Player.Speed); } // every fast-leg frame (the log said 'worst 0' when none was slow)
+                if (dt > 0.05f && fastLeg) { fastSlow++; if (fastSlow <= 10) Log(SlowWhy() + $" <- fast leg (logged only): {dt * 1000f:0} ms at speed {T.Player.Speed:0.0}"); }
                 else if (dt > 0.05f) { slowFrames++; if (slowFrames <= 30) Log(SlowWhy() + $" <- slow frame {dt * 1000f:0} ms at {Flat(w).magnitude:0} m, world ({w.x:0}, {w.z:0}), speed {T.Player.Speed:0.0}{(shifted ? $" (a shift: {T.Window.LastShiftMs:0.0} ms = keep {T.Window.LastKeepMs:0.0} + move {T.Window.LastMoveMs:0.0} + fill {T.Window.LastFillMs:0.0}; world {T.LastShiftWorldMs:0.0}, sync {T.LastShiftSyncMs:0.0})" : "")}"); }
                 if (shifted)
                 {
@@ -802,7 +803,7 @@ namespace GE.Survival.Terrain.EditorTools
             watching = false; yield return DigHere("at home"); var homeHole = dugAt; var homeRef = dugAt.HasValue ? dugAt.Value + T.Camera.transform.right * 3f : Vector3.zero; float homeDepth = dugAt.HasValue ? TopAt(homeRef) - dugTop : 0f; float homeRef0 = dugAt.HasValue ? TopAt(homeRef) : 0f, homeHole0 = dugAt.HasValue ? TopAt(dugAt.Value) : 0f, homeGround0 = dugAt.HasValue ? GroundAt(dugAt.Value) : 0f; lastWorld = World(T.Player.transform.position); lastShifts = T.Window.Shifts;
 
             // 2. 3 km out and back at ~15 m/s
-            var sp0 = World(T.Player.transform.position); float tS = Time.time; fastSlow = 0; fastWorst = 0f;
+            var sp0 = World(T.Player.transform.position); float tS = Time.time; fastSlow = 0; fastWorst = 0f; fastTop = 0f;
             yield return WalkTo(home + axis * 300f, 3f, 60f);
             float measured = Flat(World(T.Player.transform.position) - sp0).magnitude / Mathf.Max(0.1f, Time.time - tS);
             Log($"F4 speed in 0.3 m of loose snow: {measured:0.0} m/s");
@@ -861,7 +862,7 @@ namespace GE.Survival.Terrain.EditorTools
             watching = false;
             int ws = T.Window.Shifts;
             Check($"no frame over 50 ms while walking ({slowFrames} of {framesWatched}; worst {worstFrame:0} ms; worst shift {T.Window.WorstShiftMs:0.0} ms{FrameNote()}; pages made late {T.Window.PagesMadeLate})", slowFrames == 0);
-            Log($"fast leg (first 600 m out, uncapped, logged only): {fastSlow} frames over 50 ms, worst {fastWorst:0} ms; the rest capped at {Wanted:0} m/s");
+            Log($"fast leg (first 600 m out, uncapped, logged only): {fastSlow} frames over 50 ms, worst {fastWorst:0} ms, top speed {fastTop:0.0} m/s; the rest capped at {Wanted:0} m/s");
             Check($"no jump at a shift ({shiftFrames} shift frames; worst extra step {worstJump:0.00} m; height over the ground changed by {shiftLift * 100f:0.0} cm at a shift vs {calmLift * 100f:0.0} cm in calm frames)", worstJump <= 0f && shiftGround <= 0.01f); // LAND-W: the walker's own lift is told (it steps off a pile on a shift frame too); the ground under it must not move
             Log($"the ground at the same world point across a shift moved at most {shiftGround * 100f:0.00} cm (limit 1 cm)");
             Check($"never through the ground collider (lowest {lowestOverCollider:0.00} m over it, {lowestWhere}; {stuckCount} stuck, {retriesGivenUp} route points given up)", lowestOverCollider > -0.05f);

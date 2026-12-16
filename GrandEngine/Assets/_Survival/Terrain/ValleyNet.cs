@@ -63,8 +63,8 @@ namespace GE.Survival.Terrain
         public float junctionMinArea = 6e5f;  // a junction counts where two arms each drain this
         public float lakeMinDepth = 0.4f;     // m
         // start spot
-        public float startFlatR = 100f;       // flat within this radius, m
-        public float startFlatM = 8f;         // height range allowed in it, m (START-R 12-16: 5 -> 8, Lead yes; 15 narrowing left no 5 m flat on seeds 1/3)
+        public float startFlatR = 60f;        // the flat circle round the start, radius m (director 12-17: 120 m across, was 200)
+        public float startFlatM = 5f;         // height range allowed in it, m (12-17: back to 5 with the 60 m circle; 8 was needed only for the 100 m one)
         public float startPondM = 300f;       // a lake within this, m
         public float startJunctionM = 900f;   // a junction within this, m
         public float startEdgeM = 900f;       // away from the world edge, m
