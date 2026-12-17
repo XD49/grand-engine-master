@@ -45,3 +45,5 @@ MonoBehaviour:
   reedsId: reeds
   stonesDryM: 3
   startPitchDeg: 22
+  scorchShade: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+  scorchInsetM: 0.1

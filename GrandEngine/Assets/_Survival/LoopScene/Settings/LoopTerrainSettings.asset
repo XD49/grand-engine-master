@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GE.Survival.Terrain::GE.Survival.Terrain.TerrainSettings
   seed: 1
   newSeedEachPlay: 0
-  bareSoil: {r: 0.22, g: 0.21, b: 0.2, a: 1}
+  bareSoil: {r: 0.34, g: 0.32, b: 0.3, a: 1}
   dayFogStartM: 10
   dayFogEndM: 90
   patchSize: 1024
