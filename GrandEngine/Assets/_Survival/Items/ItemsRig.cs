@@ -50,6 +50,15 @@ namespace GE.Survival.Items
         public int BusyFrames { get; private set; }      // frames the rig spent over 0.05 ms in
         public int FramesOver1Ms { get; private set; }
 
+        // OPEN-SPEED (Lead 12-17): ids kept out of the world (their rows are skipped when a cell is made, so they cost nothing).
+        // Set by the host scene (the camp: the cobbles it lays by hand); a change remakes the cells round the player
+        public IReadOnlyCollection<string> Hidden => hidden;
+        public void Hide(params string[] ids)
+        {
+            var h = new HashSet<string>(ids ?? new string[0]); if (h.SetEquals(hidden)) return;
+            hidden = h; if (gen != null) gen = null; // Update remakes on the next frame with the new list (a fresh placer)
+        }
+        HashSet<string> hidden = new HashSet<string>(), workHidden;
         TerrainGen gen; int epoch;
         readonly Dictionary<Vector2Int, Transform> made = new Dictionary<Vector2Int, Transform>();
         readonly HashSet<Vector2Int> asked = new HashSet<Vector2Int>();
@@ -96,7 +105,7 @@ namespace GE.Survival.Items
         void ClearAll()
         {
             foreach (var h in made.Values) if (h) Destroy(h.gameObject);
-            made.Clear(); asked.Clear(); Things = 0; building = null; steps.Clear(); stepAt = 0; if (buildHolder) Destroy(buildHolder.gameObject); buildHolder = null;
+            made.Clear(); asked.Clear(); Things = ByHand.Count; // the things set by hand stay building = null; steps.Clear(); stepAt = 0; if (buildHolder) Destroy(buildHolder.gameObject); buildHolder = null;
             while (done.TryDequeue(out _)) { }
             lock (gate) pending.Clear();
         }
@@ -107,19 +116,19 @@ namespace GE.Survival.Items
             ItemPlacer placer = null; ValleyLandFacts land = null; int placerEpoch = -1;
             while (true)
             {
-                Vector2Int cell; int ep; TerrainGen g; int sd;
+                Vector2Int cell; int ep; TerrainGen g; int sd; HashSet<string> hid;
                 lock (gate)
                 {
                     while (!stop && pending.Count == 0) Monitor.Wait(gate);
                     if (stop) return;
                     int best = 0; float bd = float.MaxValue;
                     for (int i = 0; i < pending.Count; i++) { var c = pending[i]; float d = (new Vector2((c.x + 0.5f) * Table.cellM, (c.y + 0.5f) * Table.cellM) - focus).sqrMagnitude; if (d < bd) { bd = d; best = i; } }
-                    cell = pending[best]; pending.RemoveAt(best); ep = workEpoch; g = workGen; sd = seed; working = true;
+                    cell = pending[best]; pending.RemoveAt(best); ep = workEpoch; g = workGen; sd = seed; hid = workHidden; working = true;
                 }
                 try
                 {
                     var sw = System.Diagnostics.Stopwatch.StartNew();
-                    if (placer == null || placerEpoch != ep) { land = new ValleyLandFacts(g); placer = new ItemPlacer(Table, land, sd); placerEpoch = ep; }
+                    if (placer == null || placerEpoch != ep) { land = new ValleyLandFacts(g); placer = new ItemPlacer(Table, land, sd) { Hidden = hid }; placerEpoch = ep; }
                     int c0 = land.InfoCalls; var items = placer.Cell(cell.x, cell.y); int calls = land.InfoCalls - c0;
                     CallsAll += calls; if (calls > CallsMax) CallsMax = calls;
                     float ms = (float)sw.Elapsed.TotalMilliseconds; WorkerMsLast = ms; if (ms > WorkerMsMax) WorkerMsMax = ms;
@@ -138,7 +147,7 @@ namespace GE.Survival.Items
                 ClearAll(); gen = T.Gen; epoch++;
                 if (gen.Valley == null) return;
                 ItemShapes.Warm(Table); BuildMsMax = 0f; // the land is (re)made: not a walking frame
-                lock (gate) { workGen = gen; workEpoch = epoch; seed = T.Seed; }
+                lock (gate) { workGen = gen; workEpoch = epoch; seed = T.Seed; workHidden = hidden; }
                 if (worker == null) { worker = new Thread(Work) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal, Name = "ITEMS-1 placer" }; worker.Start(); }
             }
             if (gen.Valley == null) return;

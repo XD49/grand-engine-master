@@ -43,15 +43,16 @@ namespace GE.Survival.Items.EditorTools
 
         public static void Run()
         {
-            var args = System.Environment.GetCommandLineArgs(); int seed = 1; float open = -1f, area = 1000f; string tag = "now";
+            var args = System.Environment.GetCommandLineArgs(); int seed = 1; float open = -1f, area = 1000f; string tag = "now", terrain = TerrainSettingsPath;
             for (int k = 0; k < args.Length - 1; k++)
             {
                 if (args[k] == "-speedSeed") int.TryParse(args[k + 1], out seed);
                 if (args[k] == "-speedOpen") float.TryParse(args[k + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out open);
                 if (args[k] == "-speedArea") float.TryParse(args[k + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out area);
                 if (args[k] == "-speedTag") tag = args[k + 1];
+                if (args[k] == "-speedTerrain") terrain = args[k + 1]; // e.g. Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset
             }
-            var ts = AssetDatabase.LoadAssetAtPath<TerrainSettings>(TerrainSettingsPath);
+            var ts = AssetDatabase.LoadAssetAtPath<TerrainSettings>(terrain); if (!ts) { Debug.LogError($"ITEMS speed: no TerrainSettings at {terrain}"); EditorApplication.Exit(1); return; }
             var table = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ItemTable>(ItemsTools.TablePath)); // a copy: nothing saved
             var cob = table.Row("cobble"); if (open >= 0f) cob.openPerHa = open;
             var shape = JsonUtility.FromJson<TerrainShape>(JsonUtility.ToJson(ts.shape));
@@ -67,8 +68,8 @@ namespace GE.Survival.Items.EditorTools
             }
             double all = sw.Elapsed.TotalMilliseconds;
             // a fresh placer, one lone cell (cold: it also fills its eight neighbours): the worst case of the streaming rig
-            var lone = new ItemPlacer(table, valley, seed); var swl = System.Diagnostics.Stopwatch.StartNew(); lone.Cell(slowX, slowZ); float loneMs = (float)swl.Elapsed.TotalMilliseconds;
-            swl.Restart(); var lone2 = new ItemPlacer(table, valley, seed); lone2.Cell(0, 0); float spawnMs = (float)swl.Elapsed.TotalMilliseconds;
+            var land1 = new ValleyLandFacts(gen); var lone = new ItemPlacer(table, land1, seed); /* a fresh land too: its water squares cold */ var swl = System.Diagnostics.Stopwatch.StartNew(); lone.Cell(slowX, slowZ); float loneMs = (float)swl.Elapsed.TotalMilliseconds;
+            var land2 = new ValleyLandFacts(gen); swl.Restart(); var lone2 = new ItemPlacer(table, land2, seed); lone2.Cell(0, 0); float spawnMs = (float)swl.Elapsed.TotalMilliseconds;
             cellMs.Sort();
             int openAll = 0, openNear = 0, bank = 0; const float R = 80f; int[] rows = new int[table.rows.Count];
             foreach (var it in items)
@@ -78,7 +79,7 @@ namespace GE.Survival.Items.EditorTools
                 openAll++; if (new Vector2(it.At.x, it.At.z).magnitude <= R) openNear++;
             }
             float discHa = Mathf.PI * R * R / 100f, squareHa = (x1 - x0 + 1) * (z1 - z0 + 1) * table.cellM * table.cellM / 100f;
-            Debug.Log($"ITEMS speed {tag}: seed {seed}, cobble openPerHa {cob.openPerHa}, openSpacingM {cob.openSpacingM}, {cells} cells of {table.cellM} m, all {all:0} ms; " +
+            Debug.Log($"ITEMS speed {tag}: {System.IO.Path.GetFileNameWithoutExtension(terrain)}, seed {seed}, cobble openPerHa {cob.openPerHa}, openSpacingM {cob.openSpacingM}, {cells} cells of {table.cellM} m, all {all:0} ms; " +
                       $"slowest cell {slowest:0.0} ms (cell {slowX},{slowZ}; alone on a fresh placer {loneMs:0.0} ms; the spawn's cell alone {spawnMs:0.0} ms), " +
                       $"p50 {cellMs[cellMs.Count / 2]:0.0} p90 {cellMs[cellMs.Count * 9 / 10]:0.0} ms");
             var calls = new StringBuilder(); for (int i = 0; i < TimedLand.Names.Length; i++) if (land.N[i] > 0) calls.Append($"{TimedLand.Names[i]} {land.N[i]} calls {land.Ms[i]:0} ms ({land.Ms[i] * 1000.0 / land.N[i]:0.0} us); ");

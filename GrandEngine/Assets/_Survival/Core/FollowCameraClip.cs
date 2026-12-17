@@ -1,0 +1,279 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GE.Survival.Core
+{
+    // CAM-CLIP (director 12-17, Lead's order; Coder 2): the third-person camera against the world, opt-in (FollowCamera.Clip; null =
+    // exactly as before). The calm boom, the aim ray and the framing numbers are not changed; only how the boom gives way:
+    //   1 fast in, slow out: the boom shortens quickly when something comes between (inS, at most inMaxMS unless the camera would
+    //     otherwise sit inside a solid) and lets out slowly (outS); the side shift and the rise do the same; nothing pops.
+    //   2 thin things never move it: a collider thinner than thinM across (a trunk under ~25 cm, a stick), a loose body (wood,
+    //     a carried or dragged piece, a cobble) or what SeeThrough names; the renderers of such things between the camera and the
+    //     head are dithered out (FadeShader), never the character.
+    //   3 the lens: the casts are as wide as the near plane's corners (with nearM brought down), so the picture's corners stay out too.
+    //   4 side feelers: while the player walks and does not turn the view, the boom is tried a few angles round (feelDeg); a blocker
+    //     that would shorten it swings the camera gently round instead (orbitDegS); the mouse always wins (a turn folds the swing in).
+    //   5 the snow top (SnowTop, when the host gives one) under the camera.
+    //   The body: the camera never comes nearer the body's axis than bodyClearM; in a tight spot (the boom under minBoomM) the pivot
+    //   rises (riseM) over the shoulder instead of the camera going in.
+    [System.Serializable]
+    public sealed class CamClip
+    {
+        [Tooltip("1: the boom shortens with this time constant, s")] public float inS = 0.05f;
+        [Tooltip("1: ... but at most this fast, m/s, unless the camera would sit inside a solid (then at once)")] public float inMaxMS = 2.8f;
+        [Tooltip("1: looked ahead this far along the turn and the walk, s: a blocker the view is turning or walking into is met in time at inMaxMS (no late snap)")] public float leadS = 0.6f;
+        [Tooltip("1: the boom lets out with this time constant, s")] public float outS = 0.6f;
+        [Tooltip("2: things thinner than this across never block, m (a trunk under 25 cm, a stick)")] public float thinM = 0.25f;
+        [Tooltip("2: a body that moves (not kinematic) never blocks: loose wood, carried and dragged pieces, cobbles")] public bool looseSeeThrough = true;
+        [Tooltip("2: a thin thing between the camera and the head is dithered to this share gone")] public float fadeMax = 0.85f;
+        [Tooltip("2: ... over this time, s")] public float fadeS = 0.15f;
+        [Tooltip("3: the near clip, m (far is 45 m: depth is fine)")] public float nearM = 0.03f;
+        [Tooltip("3: the casts are at least this wide, m (the near plane's corners and a margin)")] public float minRadiusM = 0.1f;
+        [Tooltip("4: the angles the boom is tried round, deg (each side)")] public float[] feelDeg = { 15f, 30f, 45f };
+        [Tooltip("4: the swing goes at most this fast, deg/s")] public float orbitDegS = 35f;
+        [Tooltip("4: only while the body moves faster than this, m/s")] public float moveMS = 0.3f;
+        [Tooltip("4: ... and the mouse has been still this long, s")] public float lookQuietS = 0.35f;
+        [Tooltip("4: a swing only for a boom at least this much longer, m")] public float orbitGainM = 0.35f;
+        [Tooltip("Body: the camera keeps this far from the body's axis, m")] public float bodyClearM = 0.5f;
+        [Tooltip("Body: under this boom the pivot starts to rise, m")] public float minBoomM = 1.0f;
+        [Tooltip("Body: the pivot rises at most this much in a tight spot, m")] public float riseM = 0.6f;
+        [Tooltip("5: the camera keeps this far above the snow top, m")] public float snowClearM = 0.15f;
+        public static CamClip Default => new CamClip();
+    }
+
+    public sealed partial class FollowCamera
+    {
+        // CAM-CLIP opt-in (null = as before)
+        [System.NonSerialized] public CamClip Clip;
+        // the shader thin things are dithered with (Hold/Resources/CamDither.shader); null = no fade
+        public static Shader FadeShader;
+        public float OrbitNow => orbitNow;
+        public float DistNow => distNow;
+        public float RiseNow => riseNow;
+        public float SideM { get; private set; } // how far the pivot sits out from the head now, m
+        public float WantDist { get; private set; }
+        public int Faded => fades.Count;
+
+        float distNow = -1f, sideNow = 1f, riseNow, orbitNow, lastLookT = -9f; Vector3 lastBody; bool haveBody;
+        float rNow, lastYaw, yawVel; Vector3 bodyVel; bool haveYaw;
+
+        void ClipLook(Vector2 d)
+        {
+            if (d.sqrMagnitude < 0.25f) return;
+            lastLookT = Time.time;
+            if (orbitNow != 0f) { Yaw += orbitNow; orbitNow = 0f; } // the swing becomes the view: no jump, the mouse goes on from it
+        }
+
+        // ---- what blocks ----
+        readonly Dictionary<Collider, bool> thinCache = new Dictionary<Collider, bool>();
+        public bool Thin(Collider c)
+        {
+            if (!c) return true;
+            if (SeeThrough != null && SeeThrough(c)) return true;
+            var rb = c.attachedRigidbody; if (Clip.looseSeeThrough && rb && !rb.isKinematic) return true;
+            if (thinCache.TryGetValue(c, out bool t)) return t;
+            if (thinCache.Count > 4096) thinCache.Clear();
+            float across = float.MaxValue; var sc = c.transform.lossyScale;
+            switch (c)
+            {
+                case CapsuleCollider cc:
+                {
+                    float a = cc.direction == 0 ? Mathf.Max(Mathf.Abs(sc.y), Mathf.Abs(sc.z)) : cc.direction == 1 ? Mathf.Max(Mathf.Abs(sc.x), Mathf.Abs(sc.z)) : Mathf.Max(Mathf.Abs(sc.x), Mathf.Abs(sc.y));
+                    across = 2f * cc.radius * a; break;
+                }
+                case SphereCollider sp: across = 2f * sp.radius * Mathf.Max(Mathf.Abs(sc.x), Mathf.Max(Mathf.Abs(sc.y), Mathf.Abs(sc.z))); break;
+                case BoxCollider bx: { var z = Vector3.Scale(bx.size, sc); across = Mid(Mathf.Abs(z.x), Mathf.Abs(z.y), Mathf.Abs(z.z)); break; }
+                case MeshCollider mc when mc.convex && mc.sharedMesh: { var z = Vector3.Scale(mc.sharedMesh.bounds.size, sc); across = Mid(Mathf.Abs(z.x), Mathf.Abs(z.y), Mathf.Abs(z.z)); break; }
+            }
+            t = across < Clip.thinM; thinCache[c] = t; return t;
+        }
+        static float Mid(float a, float b, float c) => Mathf.Max(Mathf.Min(a, b), Mathf.Min(Mathf.Max(a, b), c));
+        bool Mine(Collider c) => Target && c.transform.IsChildOf(Target.transform);
+        bool Blocks(Collider c) => c && !Mine(c) && !Thin(c);
+
+        // the nearest blocking hit along a sphere cast (thin things, the body and what is carried skipped)
+        bool ClipCast(Vector3 from, float r, Vector3 dir, float len, out RaycastHit hit)
+        {
+            int n = Physics.SphereCastNonAlloc(from, r, dir, castHits, len, ~0, QueryTriggerInteraction.Ignore);
+            hit = default; float best = float.MaxValue;
+            for (int i = 0; i < n; i++) { var h = castHits[i]; if (h.distance >= best || !Blocks(h.collider)) continue; if (h.distance <= 0f && h.point == Vector3.zero) continue; best = h.distance; hit = h; }
+            return best < float.MaxValue;
+        }
+        static readonly Collider[] overlap = new Collider[16];
+        bool InsideSolid(Vector3 p, float r)
+        {
+            int n = Physics.OverlapSphereNonAlloc(p, r * 0.8f, overlap, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (Blocks(overlap[i])) return true; return false;
+        }
+        float Radius()
+        {
+            float near = Clip.nearM, hh = near * Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad), hw = hh * Mathf.Max(1f, Cam.aspect);
+            return Mathf.Max(Clip.minRadiusM, Mathf.Sqrt(hh * hh + hw * hw + near * near) + 0.02f);
+        }
+        // how far back the boom may go from the pivot along the facing `rot`
+        float BoomRoom(Vector3 pivot, Quaternion rot, float back, float r)
+        {
+            var dir = rot * Vector3.back; return ClipCast(pivot, r, dir, back, out var h) ? Mathf.Max(0f, h.distance - 0.03f) : back;
+        }
+
+        Vector3 ClipPose(float k, float run, CameraSettings s, out Quaternion rotC)
+        {
+            var c = Clip; float dt = Mathf.Max(1e-4f, Time.deltaTime);
+            Cam.nearClipPlane = c.nearM; float r = rNow = Radius();
+            // 3: the look sets near 0.1 each frame (SurvivalLook); ours goes in right before this camera draws
+            if (!nearHooked) { nearHooked = true; UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += NearHook; }
+            float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k);
+            float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run);
+            var body = Target.transform.position;
+            // the turn and the walk now, for the look ahead (1)
+            if (haveYaw) { yawVel = Mathf.Lerp(yawVel, Mathf.DeltaAngle(lastYaw, Yaw + orbitNow) / dt, 1f - Mathf.Exp(-dt / 0.06f)); } lastYaw = Yaw + orbitNow; haveYaw = true;
+            if (haveBody) bodyVel = Vector3.Lerp(bodyVel, (body - lastBody) / dt, 1f - Mathf.Exp(-dt / 0.1f));
+            float h = Target.Settings != null ? Target.Settings.height : 1.8f, br = Target.Settings != null ? Target.Settings.radius : 0.3f;
+            var head = body + Vector3.up * Mathf.Min(up, h * 0.9f);
+
+            // 4: the side feelers (the boom tried round), only while walking and the mouse still
+            float speed = haveBody ? new Vector2(body.x - lastBody.x, body.z - lastBody.z).magnitude / dt : 0f; lastBody = body; haveBody = true;
+            bool steer = speed > c.moveMS && Time.time - lastLookT > c.lookQuietS;
+            if (steer)
+            {
+                float roomNow = Room(orbitNow), goal = orbitNow;
+                if (Room(0f) >= back * 0.97f) goal = 0f;
+                else
+                {
+                    float best = roomNow;
+                    foreach (var a in c.feelDeg) foreach (var sgn in new[] { -1f, 1f })
+                    {
+                        float o = sgn * a, room = Room(o);
+                        if (room > best + c.orbitGainM || (room >= best - 0.05f && Mathf.Abs(o) < Mathf.Abs(goal) && room >= roomNow)) { best = room; goal = o; }
+                    }
+                }
+                orbitNow = Mathf.MoveTowards(orbitNow, goal, c.orbitDegS * dt);
+            }
+            rotC = Quaternion.Euler(Pitch, Yaw + orbitNow, 0f); var yawC = Quaternion.Euler(0f, Yaw + orbitNow, 0f);
+
+            // the pivot: up and over the shoulder, risen in a tight spot; the way from the head to it may be cut (fast in, slow out)
+            var pivotFull = body + Vector3.up * (up + riseNow) + yawC * Vector3.right * right;
+            var toP = pivotFull - head; float lenP = toP.magnitude, sideWant = 1f;
+            if (lenP > 0.01f && ClipCast(head, r, toP / lenP, lenP, out var hp)) { sideWant = Mathf.Clamp01((hp.distance - 0.03f) / lenP); LastHit = hp.collider; }
+            sideNow = Ease(sideNow, sideWant, dt, 1f);
+            var pivot = head + toP * sideNow; SideM = lenP * sideNow;
+
+            // the boom's room behind the pivot
+            float room0 = BoomRoom(pivot, rotC, back, r), wantD = room0;
+            // 1 ahead: where the turn and the walk will put the boom in t; to be there in time at inMaxMS, start now
+            // (the turn's arc is tried at least every 6 deg, up to 90 deg ahead, so a narrow trunk is not stepped over in a quick turn)
+            if (c.leadS > 0f && (Mathf.Abs(yawVel) > 5f || bodyVel.sqrMagnitude > 0.04f))
+            {
+                float aw = Mathf.Abs(yawVel), arc = Mathf.Min(aw * c.leadS, 90f), tEnd = aw > 1e-3f ? Mathf.Min(c.leadS, arc / aw) : c.leadS;
+                int n = Mathf.Clamp(Mathf.CeilToInt(arc / 6f), 8, 16);
+                for (int i = 1; i <= n; i++)
+                {
+                    float t = tEnd * i / n, yA = Yaw + orbitNow + yawVel * t; var bA = body + new Vector3(bodyVel.x, 0f, bodyVel.z) * t;
+                    var rA = Quaternion.Euler(Pitch, yA, 0f); var pvA = bA + Vector3.up * (up + riseNow) + Quaternion.Euler(0f, yA, 0f) * Vector3.right * right * sideNow;
+                    wantD = Mathf.Min(wantD, BoomRoom(pvA, rA, back, r) + c.inMaxMS * t);
+                }
+            }
+            WantDist = wantD;
+            if (room0 < back - 0.01f && ClipCast(pivot, r, rotC * Vector3.back, back, out var hb)) LastHit = hb.collider;
+            // tight: rise (fast in, slow out like the boom)
+            float riseWant = room0 < c.minBoomM ? c.riseM * Mathf.Clamp01(1f - room0 / Mathf.Max(0.01f, c.minBoomM)) : 0f;
+            riseNow = Mathf.Max(0f, Ease(riseNow, riseWant, dt, c.riseM, true));
+            if (distNow < 0f) distNow = room0;
+            distNow = Ease(distNow, wantD, dt, back);
+            // never inside a solid: in at once if the eased spot would be
+            var want = pivot + rotC * Vector3.back * distNow;
+            if (distNow > room0 + 0.02f && InsideSolid(want, r)) { distNow = room0; want = pivot + rotC * Vector3.back * distNow; }
+
+            // the body: never nearer its axis than bodyClearM (up and to the side, not through it)
+            var a0 = body + Vector3.up * br; var a1 = body + Vector3.up * Mathf.Max(br, h - br);
+            var q = ClosestOnSeg(want, a0, a1); var off = want - q; float clear = Mathf.Max(c.bodyClearM, br + 0.1f);
+            if (off.magnitude < clear)
+            {
+                var flat = new Vector3(off.x, 0f, off.z); if (flat.sqrMagnitude < 1e-4f) flat = yawC * Vector3.right;
+                want = q + (off.sqrMagnitude > 1e-6f ? off.normalized : flat.normalized) * clear;
+            }
+            // 5: the snow top
+            if (SnowTop != null) want.y = Mathf.Max(want.y, SnowTop(want.x, want.z) + r + c.snowClearM);
+            return want;
+
+            float Room(float o) { var rr = Quaternion.Euler(Pitch, Yaw + o, 0f); var yr = Quaternion.Euler(0f, Yaw + o, 0f); var pv = body + Vector3.up * (up + riseNow) + yr * Vector3.right * right; return BoomRoom(pv, rr, back, r); }
+        }
+
+        // fast in (down), slow out (up); `span` scales the speed cap
+        float Ease(float now, float goal, float dt, float span, bool _ = false)
+        {
+            var c = Clip;
+            if (goal < now)
+            {
+                float next = Mathf.Lerp(now, goal, 1f - Mathf.Exp(-dt / Mathf.Max(1e-3f, c.inS)));
+                float cap = c.inMaxMS * dt * Mathf.Clamp01(span / Mathf.Max(0.01f, Settings != null ? Settings.back : 1.85f) + 0.5f);
+                return Mathf.Max(next, now - cap);
+            }
+            return Mathf.Lerp(now, goal, 1f - Mathf.Exp(-dt / Mathf.Max(1e-3f, c.outS)));
+        }
+        static Vector3 ClosestOnSeg(Vector3 p, Vector3 a, Vector3 b) { var ab = b - a; float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude)); return a + ab * t; }
+
+        // ---- 2: thin things between the camera and the head, dithered out ----
+        sealed class Fade { public Material[] Orig; public Material[] Dith; public float F; public bool On; }
+        readonly Dictionary<Renderer, Fade> fades = new Dictionary<Renderer, Fade>();
+        readonly Dictionary<Material, Material> dithOf = new Dictionary<Material, Material>();
+        readonly HashSet<Renderer> seen = new HashSet<Renderer>(); readonly List<Renderer> drop = new List<Renderer>();
+        static readonly List<Renderer> rs = new List<Renderer>();
+        MaterialPropertyBlock mpb; static readonly int FadeId = Shader.PropertyToID("_Fade");
+
+        void ClipAfter(Vector3 camAt)
+        {
+            if (FadeShader == null) FadeShader = Shader.Find("GE/Survival/CamDither");
+            if (FadeShader == null || Clip.fadeMax <= 0f) return;
+            seen.Clear();
+            var head = Target.transform.position + Vector3.up * (Target.Settings != null ? Target.Settings.height * 0.75f : 1.35f);
+            var d = head - camAt; float len = d.magnitude;
+            if (len > 0.05f)
+            {
+                int n = Physics.SphereCastNonAlloc(camAt, 0.12f, d / len, castHits, len, ~0, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    var col = castHits[i].collider; if (!col || Mine(col) || !Thin(col)) continue;
+                    var root = col.attachedRigidbody ? col.attachedRigidbody.transform : col.transform;
+                    root.GetComponentsInChildren(false, rs);
+                    foreach (var rd in rs) if (rd is MeshRenderer && !rd.transform.IsChildOf(Target.transform)) seen.Add(rd);
+                }
+            }
+            float step = Time.deltaTime / Mathf.Max(1e-3f, Clip.fadeS);
+            foreach (var rd in seen) if (!fades.ContainsKey(rd)) fades[rd] = new Fade();
+            drop.Clear();
+            foreach (var kv in fades)
+            {
+                var rd = kv.Key; var f = kv.Value; if (!rd) { drop.Add(rd); continue; }
+                f.F = Mathf.MoveTowards(f.F, seen.Contains(rd) ? 1f : 0f, step);
+                if (f.F > 0f && !f.On)
+                {
+                    f.Orig = rd.sharedMaterials; f.Dith = new Material[f.Orig.Length];
+                    for (int i = 0; i < f.Orig.Length; i++) f.Dith[i] = DithOf(f.Orig[i]);
+                    rd.sharedMaterials = f.Dith; f.On = true;
+                }
+                if (f.On)
+                {
+                    mpb ??= new MaterialPropertyBlock(); rd.GetPropertyBlock(mpb); mpb.SetFloat(FadeId, f.F * Clip.fadeMax); rd.SetPropertyBlock(mpb);
+                    if (f.F <= 0f) { if (SameAs(rd.sharedMaterials, f.Dith)) rd.sharedMaterials = f.Orig; mpb.SetFloat(FadeId, 0f); rd.SetPropertyBlock(mpb); f.On = false; drop.Add(rd); }
+                }
+            }
+            foreach (var rd in drop) fades.Remove(rd);
+        }
+        static bool SameAs(Material[] a, Material[] b) { if (a.Length != b.Length) return false; for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false; return true; }
+        Material DithOf(Material m)
+        {
+            if (!m) return m; if (dithOf.TryGetValue(m, out var d) && d) return d;
+            d = new Material(FadeShader) { name = m.name + " (CAM-CLIP dither)" };
+            if (m.HasProperty("_BaseColor")) d.SetColor("_BaseColor", m.GetColor("_BaseColor")); else if (m.HasProperty("_Color")) d.SetColor("_BaseColor", m.GetColor("_Color"));
+            if (m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap")) { d.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); d.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); d.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); }
+            if (m.HasProperty("_Smoothness")) d.SetFloat("_Smoothness", m.GetFloat("_Smoothness"));
+            if (m.HasProperty("_EmissionColor") && m.IsKeywordEnabled("_EMISSION")) d.SetColor("_EmissionColor", m.GetColor("_EmissionColor"));
+            dithOf[m] = d; return d;
+        }
+        bool nearHooked;
+        void NearHook(UnityEngine.Rendering.ScriptableRenderContext _, Camera cam) { if (this && cam == Cam && Clip != null) { cam.nearClipPlane = Clip.nearM; NearDrawn = cam.nearClipPlane; } }
+        public float NearDrawn { get; private set; } = -1f;
+        void OnDisable() { if (nearHooked) { nearHooked = false; UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= NearHook; } foreach (var kv in fades) if (kv.Key && kv.Value.On && SameAs(kv.Key.sharedMaterials, kv.Value.Dith)) kv.Key.sharedMaterials = kv.Value.Orig; fades.Clear(); }
+    }
+}

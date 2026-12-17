@@ -5,7 +5,7 @@ namespace GE.Survival.Core
     // A third-person camera behind and a little right of the walker (the old CAM-1 framing by value). Yaw and pitch come from
     // Look (the mouse); a sphere cast keeps it out of the ground. A sprint pulls it back and opens the view a little.
     [RequireComponent(typeof(Camera))]
-    public sealed class FollowCamera : MonoBehaviour
+    public sealed partial class FollowCamera : MonoBehaviour
     {
         public CameraSettings Settings;
         public Walker Target;
@@ -31,6 +31,7 @@ namespace GE.Survival.Core
         public void Look(Vector2 mouseDelta)
         {
             if (Settings == null) return;
+            if (Clip != null) ClipLook(mouseDelta); // CAM-CLIP: the side swing folds into the view when the mouse turns it
             Yaw += mouseDelta.x * Settings.mouseSens;
             Pitch = Mathf.Clamp(Pitch - mouseDelta.y * Settings.mouseSens, Settings.minPitchDeg, Mathf.Min(Settings.maxPitchDeg, Mathf.Max(Cap, Pitch)));
         }
@@ -50,12 +51,13 @@ namespace GE.Survival.Core
             // whip the camera's position (the view still turns at once)
             if (Boom != null && Boom.smoothS > 0f && haveK) k = Mathf.Lerp(kNow, k, 1f - Mathf.Exp(-Time.deltaTime / Boom.smoothS));
             kNow = k; haveK = true;
-            var want = PoseFor(k, rot, run, s);
-            transform.SetPositionAndRotation(want, rot);
+            Vector3 want;
+            if (Clip != null) { want = ClipPose(k, run, s, out var rotC); transform.SetPositionAndRotation(want, rotC); ClipAfter(want); }
+            else { want = PoseFor(k, rot, run, s); transform.SetPositionAndRotation(want, rot); }
             Cam.fieldOfView = s.fov + s.sprintFov * run;
             // HOLD-FEEL 8b: the aim ray from where the damped boom is heading (it lands there within SmoothS): what F takes is named
             // by the crosshair as it will rest, not mid-settle. The camera itself moves exactly as before.
-            AimRay = Mathf.Abs(kGoal - k) > 1e-4f ? new Ray(PoseFor(kGoal, rot, run, s), rot * Vector3.forward) : new Ray(want, rot * Vector3.forward);
+            AimRay = Mathf.Abs(kGoal - k) > 1e-4f ? new Ray(PoseFor(kGoal, rot, run, s), rot * Vector3.forward) : new Ray(want, transform.forward); // (the camera's own facing: the same as rot unless CAM-CLIP swings it aside)
         }
         public Ray AimRay { get; private set; }
         // the last collider a cast pulled the camera in for (probes: what made it jump)

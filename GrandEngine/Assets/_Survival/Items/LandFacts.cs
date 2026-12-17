@@ -61,7 +61,9 @@ namespace GE.Survival.Items
         public float WindShare(float x, float z) { v.Wind(x, z, out float s); return s; }
         bool Wet(float x, float z) { float wl = v.WaterLevel(x, z); return wl != GroundData.NoWater && wl > v.Height(x, z); }
         public bool IsWater(float x, float z) => Wet(x, z);
-        public bool WaterWithin(float x, float z, float reach) => Water(x, z, reach).Kind != WaterKind.None;
+        // OPEN-SPEED: the valley's own water search alone (the point call also reads height, slope and wind: about half its time on
+        // the new land; on the loop land the search itself is most of it, ~0.9 ms)
+        public bool WaterWithin(float x, float z, float reach) { var p = new PointInfo(); v.WaterNear(x, z, reach, ref p); return p.Water != PointWater.None; }
         public int InfoCalls; // diag
 
         // Lead 12-15: the point call. Bank = WaterDist within the row's metres while Running.

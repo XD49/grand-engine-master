@@ -6,6 +6,9 @@ namespace GE.Survival.Loop
     [CreateAssetMenu(menuName = "Survival/Loop Settings")]
     public sealed class LoopSettings : ScriptableObject
     {
+        [Header("CAM-CLIP (director 12-17): the camera against the world (fast in, slow out; thin things see-through and dithered; the lens corners; side feelers; never in the body; the snow top)")]
+        [Tooltip("On in Survival_Loop (off = the camera as before)")] public bool camClip = true;
+        public GE.Survival.Core.CamClip camClipSettings = new GE.Survival.Core.CamClip();
         [Header("TIER-0 (Lead 12-17): a thin dead or burnt tree punched down falls WHOLE, as the axe fells it (no shattering)")]
         [Tooltip("Bare hands take this many times the axe's own time on the same tree (its swings x the axe's swing time); one strike every swingS")] public float fistAxeTimeX = 3f;
         [Tooltip("Bare hands only on a tree this thick at the butt or thinner, cm (thicker: too strong)")] public float fistMaxButtCm = 16f;
