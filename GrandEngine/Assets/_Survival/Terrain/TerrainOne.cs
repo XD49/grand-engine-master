@@ -76,7 +76,7 @@ namespace GE.Survival.Terrain
             var input = gameObject.AddComponent<WalkerInput>(); input.Walker = Player; input.Cam = Camera;
 
             Seed = settings.newSeedEachPlay ? Random.Range(1, 1000000) : settings.seed;
-            ViewOptions.Reset(); SetFogStep(0); gameObject.AddComponent<DayFogHold>().Land = this;
+            ViewOptions.Reset(); SetFogStep(0);
             Trees = new GameObject("Ruler trees").AddComponent<TerrainTrees>(); Trees.transform.SetParent(transform, false); Trees.Bind(this);
             Rebuild(true);
             SetFog(0);
@@ -100,16 +100,16 @@ namespace GE.Survival.Terrain
         public TerrainTrees Trees { get; private set; }
         int fogStep, flakeStep;
         public void SetScaleStep(int k) { scaleStep = ((k % Scales.Length) + Scales.Length) % Scales.Length; Rebuild(true); }
-        // FOG-DAY (Lead 12-17): a set day sight (dayFogEndM > 0) is the start; F8 then swaps it with Night1's 4-38 m only
-        bool DayFog => settings != null && settings.dayFogEndM > 0f;
-        public bool DayFogOn => DayFog && FogMode != 2; // F1 "no fog" (2) still clears it
-        public Vector2 DayFogNow => fogStep == 0 ? new Vector2(Mathf.Clamp(settings.dayFogStartM, 0f, settings.dayFogEndM - 1f), settings.dayFogEndM) : new Vector2(4f, 38f);
+        // FOG-DAY 2 (director 12-17): with the two-part day fog on (Camp/DayFog draws it), F8 swaps it with Night1's 4-38 m only
+        bool DayFog => settings != null && settings.dayFogOn;
+        public bool DayFogSet => DayFog && FogMode != 2; // F1 "no fog" (2) still clears it
+        public int FogStepNow => fogStep;
         public void SetFogStep(int k)
         {
             if (DayFog) { fogStep = k % 2; ApplyDayFog(); return; }
             fogStep = k % FogSteps.Length; ViewOptions.FogEndM = FogSteps[fogStep]; ViewOptions.FogStartM = fogStep == 0 ? 4f : -1f;
         }
-        void ApplyDayFog() { ViewOptions.FogEndM = fogStep == 0 ? settings.dayFogEndM : 38f; ViewOptions.FogStartM = fogStep == 0 ? Mathf.Clamp(settings.dayFogStartM, 0f, settings.dayFogEndM - 1f) : 4f; }
+        void ApplyDayFog() { ViewOptions.FogEndM = fogStep == 0 ? Mathf.Max(settings.fogKneeM + 1f, settings.tailFarM) : 38f; ViewOptions.FogStartM = fogStep == 0 ? settings.fogKneeM : 4f; }
         public void SetFlakeStep(int k) { flakeStep = k % FlakeSteps.Length; ViewOptions.FlakeMul = FlakeSteps[flakeStep]; }
         static string Curve(AnimationCurve c)
         {
@@ -356,7 +356,7 @@ namespace GE.Survival.Terrain
             DrawMap();
             if (ViewOptions.HelpShown) {
             GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map {(MapShown ? "on" : "off")}   F4 fast {(Fast ? "on" : "off")}   hold End new land   hold Home start");
-            string fogD = DayFog ? (fogStep == 0 ? $"day {settings.dayFogStartM:0}-{settings.dayFogEndM:0} m" : "Night1's 4-38 m") : fogStep == 0 ? "Night1's 4-38 m" : FogSteps[fogStep] > 0f ? $"{FogSteps[fogStep]:0} m" : "weather's", snowD = FlakeSteps[flakeStep] >= 1f ? "weather's" : FlakeSteps[flakeStep] > 0f ? "light" : "off";
+            string fogD = DayFog ? (fogStep == 0 ? $"day: near {settings.fogClearM:0}-{settings.fogNinetyM:0} m, tail to {settings.tailNearM:0}-{settings.tailFarM:0} m" : "Night1's 4-38 m") : fogStep == 0 ? "Night1's 4-38 m" : FogSteps[fogStep] > 0f ? $"{FogSteps[fogStep]:0} m" : "weather's", snowD = FlakeSteps[flakeStep] >= 1f ? "weather's" : FlakeSteps[flakeStep] > 0f ? "light" : "off";
             GUI.Label(new Rect(10, 50, 900, 22), $"hold F6 land width {ScaleName} (now; sideways only)   F8 fog {fogD}   F9 falling snow {snowD}   trees: Night1 spacing at the start (snags 8-28 m, stand 40-52 m), never scaled");
             }
             var big = new GUIStyle(GUI.skin.label) { fontSize = 22 };
