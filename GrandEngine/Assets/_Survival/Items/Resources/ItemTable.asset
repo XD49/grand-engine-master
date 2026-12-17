@@ -259,3 +259,25 @@ MonoBehaviour:
     seen: Tall dark shape, drift behind it
     gives: Wind shelter for a camp; landmark
     note: 'LEAD PLACEHOLDER 12-15: at least 3 in each 1 km square round the spawn on all five maps (was Open only, 20 m from trees, 0.3/ha)'
+  - id: flake
+    thing: Flake
+    subs: 
+    place: 0
+    minM: 0
+    maxM: 0
+    maxSlopeDeg: 0
+    perHa: 0
+    perBankM: 0
+    perTree: 0
+    tree: 0
+    patch: {x: 1, y: 1}
+    patchR: 0
+    spacingM: 0
+    beat: 0
+    shape: 0
+    size: {x: 0.09, y: 0.03, z: 0.06}
+    grey: 0.3
+    carry: 1
+    seen: A sharp dark chip
+    gives: 'Struck off an edge rock with a cobble; the axe''s blade'
+    note: 'LOOP (12-17): never placed by the land (all densities 0); only laid by Q from the inventory'
