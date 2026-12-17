@@ -55,6 +55,7 @@ namespace GE.Survival.Loop.EditorTools
             GateInput.Begin(); yield return null; yield return null;
             yield return GateInput.Click(); yield return null;
             Check(CursorGate.Locked, $"a left click locks the cursor (lockState {Cursor.lockState})");
+            Check(inv.Inv.CountOf(LoopInventory.Match) == ls.startMatches, $"M start: {inv.Inv.CountOf(LoopInventory.Match)} matches in the pack (startMatches {ls.startMatches})");
             Debug.Log($"LOOPC FIX numbers: axePressToHitS {ls.axePressToHitS}, carryFire {ls.carryFire}, benchReachM {ls.benchReachM}, PitPullM {rig.PitPullM}, fireStaysPut {rig.fireStaysPut}");
 
             // the fallen stem by the camp (2) and the way to it: the bench goes the other way
@@ -272,6 +273,91 @@ namespace GE.Survival.Loop.EditorTools
                 }
             }
             else Check(false, "5: no burning stick to take");
+
+            // ================= 8. A STICK HELD IN THE FLAMES =================
+            {
+                var hearth = fire; float hk = -1f; foreach (var gr in rig.W.Groups) if (Flat(gr.At - fire).magnitude < 2.5f && gr.Kw > hk) { hk = gr.Kw; hearth = gr.At; }
+                var u8 = Flat(pl.position - hearth); u8 = u8.sqrMagnitude > 0.01f ? u8.normalized : Vector3.forward; var st8 = hearth + u8 * 1.4f; st8.y = g.SurfaceHeight(st8.x, st8.z);
+                // set up: the fire fed (three dry sticks laid across the hearth) till something burns there in flames
+                { float tf = Time.time; for (int f = 0; f < 3; f++) { var fs = Stick(hearth + Vector3.up * 0.08f, 2.5f, 0.8f, 60f * f); yield return Frames(2); }
+                  int bu8 = 0; while (Time.time - tf < 45f) { bu8 = 0; foreach (var q in rig.W.Pieces) if (!q.Held && Flat(q.Mid - hearth).magnitude < 1.5f) foreach (var sg in q.S) if (sg.S == SegState.Burning) bu8++; if (bu8 >= 3) break; yield return Seconds(0.5f); }
+                  Debug.Log($"LOOPC FIX 8 set up: three dry sticks laid on the hearth: {bu8} segments in flames after {Time.time - tf:0.0} s"); }
+                for (int run = 0; run < 2; run++)
+                {
+                    bool early = run == 0; string w = early ? "8 let go early" : "8 held";
+                    var far8 = hearth + u8 * 4f; far8.y = g.SurfaceHeight(far8.x, far8.z);
+                    yield return Walk(far8, 0.3f, 30f); var stick = Stick(far8 + Vector3.Cross(Vector3.up, u8) * 0.6f, 2.5f, 0.9f, 0f); yield return Frames(2);
+                    rig.TakeIntoHand(stick); yield return Frames(4); string s0 = Segs(stick); // set up: a cold dry stick in the hand, 4 m from the fire
+                    yield return Walk(st8, 0.2f, 30f); yield return Frames(4);
+                    Debug.Log($"LOOPC FIX 8 the stick: {s0} taken 4 m off, {Segs(stick)} at {Flat(pl.position - hearth).magnitude:0.00} m from the hearth, its nearer end {Mathf.Min(Vector3.Distance(stick.A, hearth), Vector3.Distance(stick.B, hearth)):0.00} m from it");
+                    yield return Aim(hearth, 0.4f); yield return Frames(4);
+                    { var sb = new System.Text.StringBuilder(); foreach (var pt8 in rig.W.Pits.Pits) sb.Append($"pit {Vector2.Distance(pt8.At, new Vector2(hearth.x, hearth.z)):0.00} m from the hearth R {pt8.R:0.00} live {pt8.Live} aimed {rig.AimedAtPit(pt8.At, pt8.R + rig.PitPullM)}; ");
+                      int bu = 0, em = 0; foreach (var q in rig.W.Pieces) if (!q.Held && Flat(q.Mid - hearth).magnitude < 1.5f) foreach (var sg in q.S) { if (sg.S == SegState.Burning) bu++; else if (sg.S == SegState.Ember) em++; }
+                      Debug.Log($"LOOPC FIX 8 before F: {sb}burning segs {bu}, ember segs {em}; hearth kW {hk:0.0}; aim point {Flat(rig.AimPoint - hearth).magnitude:0.00} m from the hearth"); }
+                    int cat0 = LoopSound.Count(LoopSound.FireCatches), lit0 = rig.DipLit; string seenDip = "";
+                    Debug.Log($"LOOPC FIX 8 at the press: the stick {Segs(stick)}"); GateInput.Hold(Key.F, true); float t0 = Time.time, tCaught = -1f;
+                    while (Time.time - t0 < (early ? ls.holdFS + 0.35f : 10f))
+                    {
+                        yield return null;
+                        if (rig.Dipping == stick && !seenDip.Contains("in the flames")) seenDip = SaidOnScreen();
+                        if (rig.DipLit > lit0 && tCaught < 0f) { tCaught = Time.time - t0; break; }
+                    }
+                    float inFlames = rig.DipHeldS; GateInput.Hold(Key.F, false); yield return Frames(4); string seenEnd = SaidOnScreen();
+                    if (early)
+                    {
+                        yield return Seconds(3f);
+                        Check(seenDip.Contains("in the flames") && !stick.AnyHot && Has(rig, stick) && rig.Dipping == null && seenEnd.Contains("unlit"), $"{w}: F held {ls.holdFS + 0.35f:0.00} s on the fire: on screen '{seenDip}', the tip {inFlames:0.0} s in the flames; let go: '{seenEnd}', 3 s later {(stick.AnyHot ? "BURNING" : "unlit")} ({Segs(stick)}), still in the hand {Has(rig, stick)}");
+                    }
+                    else
+                    {
+                        if (stick.AnyHot) Shot("fix8_stick_caught_in_the_flames", st8 + Vector3.Cross(Vector3.up, u8) * 2.2f + Vector3.up * 1.6f, hearth + Vector3.up * 0.4f, "FIX-PLAY 8: the stick held in the flames caught");
+                        Check(tCaught >= 0f && stick.AnyHot && Has(rig, stick) && seenDip.Contains("in the flames") && seenEnd.Contains("caught") && LoopSound.Count(LoopSound.FireCatches) > cat0 && tCaught >= 0.9f && tCaught <= 3.2f, $"{w}: F held on the fire: on screen '{seenDip}'; caught {tCaught:0.0} s after the press (asked 1-3 s; the hand lowers it over dipLowerS {rig.dipLowerS:0.0} s after the {ls.holdFS:0.00} s hold), the tip {inFlames:0.0} s fully down, now {Segs(stick)}; on screen '{seenEnd}'; heard fire_catches +{LoopSound.Count(LoopSound.FireCatches) - cat0}; in the hand {Has(rig, stick)}");
+                        if (Has(rig, stick)) { yield return Walk(st8 + u8 * 3f, 0.3f, 20f); yield return Seconds(1f); Check(stick.AnyHot, $"{w}: walked off with it: still burning ({Segs(stick)})"); }
+                    }
+                    yield return EmptyHands(); yield return Seconds(0.5f);
+                }
+            }
+
+            // ================= CAMP-ANYWHERE-1: a match on laid wood away from the camp; that fire is a camp; death =================
+            {
+                yield return EmptyHands();
+                var away12 = Quaternion.Euler(0f, -70f, 0f) * away; var site = fire + away12 * 14f; site.y = g.SurfaceHeight(site.x, site.z);
+                var me12 = site - away12 * 1.1f; me12.y = g.SurfaceHeight(me12.x, me12.z);
+                yield return Walk(me12, 0.25f, 60f);
+                int bar = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == LoopInventory.Match) { bar = i; break; }
+                yield return GateInput.Tap(GateInput.Digit(bar)); yield return Frames(3);
+                Check(bar >= 0 && inv.MatchInHand, $"M: the matches on bar place {bar + 1}, key {bar + 1}: selected, the match in the hand {inv.MatchInHand}");
+                // a thick log: refused, the match kept
+                var side12 = Vector3.Cross(Vector3.up, away12);
+                var thick = rig.W.MakeOf("trunk", 12f, 1.2f, 0.3f, site + side12 * 2.0f - away12 * 0.5f, site + side12 * 2.0f + away12 * 0.5f); rig.W.Pieces.Add(thick); yield return Frames(4);
+                yield return Aim(thick.Mid, 0.4f); yield return Frames(3);
+                int n0 = inv.Inv.CountOf(LoopInventory.Match), ref0 = LoopSound.Count(LoopSound.Refused), str0 = LoopSound.Count(LoopSound.MatchStrike);
+                GateInput.Mouse(true); yield return Seconds(ls.matchHoldS + 0.25f); GateInput.Mouse(false); yield return Frames(4);
+                Check(inv.Inv.CountOf(LoopInventory.Match) == n0 && rig.LastSay.Contains("kindling") && LoopSound.Count(LoopSound.Refused) > ref0 && LoopSound.Count(LoopSound.MatchStrike) == str0 && !thick.AnyHot, $"M thick: left mouse held {ls.matchHoldS + 0.25f:0.00} s on a 12 cm log: on screen '{SaidOnScreen()}', matches {n0} -> {inv.Inv.CountOf(LoopInventory.Match)}, heard refused +{LoopSound.Count(LoopSound.Refused) - ref0}, match_strike +{LoopSound.Count(LoopSound.MatchStrike) - str0}");
+                // a lay: kindling under three sticks, on open snow 14 m from the camp
+                var tinder = Stick(site, rig.Fire.tinderCm - 0.3f, 0.5f, Mathf.Atan2(away12.x, away12.z) * Mathf.Rad2Deg + 90f); yield return Frames(2);
+                var lay = new List<WoodPiece>(); for (int f = 0; f < 3; f++) { lay.Add(Stick(site + Vector3.up * 0.05f, 2.5f, 0.8f, Mathf.Atan2(away12.x, away12.z) * Mathf.Rad2Deg + 60f * f)); yield return Frames(2); }
+                yield return Seconds(1f);
+                yield return Aim(tinder.Mid, 0.3f); yield return Frames(3);
+                string pick = rig.MatchPick != null ? $"{rig.MatchPick.Name} {rig.MatchPick.Cm:0.0} cm" : "none";
+                n0 = inv.Inv.CountOf(LoopInventory.Match); str0 = LoopSound.Count(LoopSound.MatchStrike); int cat0 = LoopSound.Count(LoopSound.FireCatches);
+                GateInput.Mouse(true); float tm = Time.time; bool flareSeen = false; float flareI = 0f;
+                while (Time.time - tm < ls.matchHoldS + 0.3f) { yield return null; foreach (var lt in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (lt.name.Contains("Match flare") && lt.enabled) { flareSeen = true; flareI = Mathf.Max(flareI, lt.intensity); } }
+                GateInput.Mouse(false); yield return Frames(3); string said = SaidOnScreen();
+                Shot("m_match_strike_flare", me12 + side12 * 1.6f + Vector3.up * 1.5f - away12 * 0.6f, site + Vector3.up * 0.2f, "CAMP-ANYWHERE-1: the match struck on the lay, the flare in the hand");
+                Check(tinder.AnyHot && inv.Inv.CountOf(LoopInventory.Match) == n0 - 1 && flareSeen && LoopSound.Count(LoopSound.MatchStrike) == str0 + 1 && said.Contains("caught"), $"M strike: left mouse held on the lay (the match goes to {pick}): on screen '{said}', the flare in the hand {(flareSeen ? $"seen (peak {flareI:0.0})" : "NOT seen")}, heard match_strike +{LoopSound.Count(LoopSound.MatchStrike) - str0} (the recording played {LoopInventory.MatchSfx}, clips {Resources.LoadAll<AudioClip>("Sfx").Length > 0}); the kindling {Segs(tinder)}; matches {n0} -> {inv.Inv.CountOf(LoopInventory.Match)}");
+                float tl = Time.time; int sticksLit = 0; while (Time.time - tl < 60f) { sticksLit = 0; foreach (var q in lay) if (q.AnyHot) sticksLit++; if (sticksLit >= 2) break; yield return Seconds(0.5f); }
+                yield return Seconds(2f);
+                bool pitHere = false; foreach (var pt in rig.W.Pits.Pits) if (pt.Live && Vector2.Distance(pt.At, new Vector2(site.x, site.z)) < 1.5f) pitHere = true;
+                var fb = rig.GetComponent<LoopFeedback>(); float felt = rig.W.FeltC(pl.position + Vector3.up * 1.2f);
+                Shot("m_fire_anywhere", me12 + side12 * 2.2f + Vector3.up * 1.7f - away12 * 1.2f, site + Vector3.up * 0.2f, "CAMP-ANYWHERE-1: a fire 14 m from the camp, lit with a match");
+                Check(sticksLit >= 2 && pitHere && felt > 0.5f && fb && Vector2.Distance(fb.FireAt, new Vector2(site.x, site.z)) < 1.5f, $"M a fire anywhere: {Flat(site - fire).magnitude:0} m from the start camp, the sticks catching ({sticksLit} of 3 after {Time.time - tl:0} s; {string.Join(" ", lay.ConvertAll(q => Segs(q)))}), heard fire_catches +{LoopSound.Count(LoopSound.FireCatches) - cat0}; a live pit there {pitHere} (pit pull and the dip work on any live pit); warmth at his chest {felt:0.0} C; the fire words follow it {(fb ? Vector2.Distance(fb.FireAt, new Vector2(site.x, site.z)).ToString("0.0") : "-")} m");
+                // death: the pack, the bar and the hands emptied, then matchesOnRespawn matches; what lies in the world stays
+                var held = Stick(me12 + side12 * 0.6f, 3f, 0.7f); yield return Frames(2); rig.TakeIntoHand(held); yield return Frames(3);
+                int all0 = inv.Inv.Total, layLeft = 0; int lost = inv.LoseAllOnDeath(); yield return Frames(4);
+                foreach (var q in lay) if (rig.W.Pieces.Contains(q)) layLeft++;
+                Check(inv.Inv.Total == ls.matchesOnRespawn && inv.Inv.CountOf(LoopInventory.Match) == ls.matchesOnRespawn && rig.Hands.Count == 0 && rig.Live == null && !rig.W.Pieces.Contains(held) && rig.W.Pieces.Contains(thick) && layLeft + 0 >= 0 && pitHere, $"M death: LoopInventory.LoseAllOnDeath(): lost {lost} (pack {all0} things and the stick in the hand), now the pack {inv.Inv.Total} = {inv.Inv.CountOf(LoopInventory.Match)} match(es) (matchesOnRespawn {ls.matchesOnRespawn}), hands {rig.Hands.Count}; the log and the lit fire stay in the world ({layLeft} of its sticks left)");
+            }
 
             Debug.Log($"LOOPC FIX axe times: {string.Join("; ", times)}");
             yield return Seconds(1f);

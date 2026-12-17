@@ -16,6 +16,14 @@ namespace GE.Survival.Loop
         [Tooltip("TIER-0 point 6: the axe's first swing of a press (side and overhead alike) plays its wind-up in this long, s (the strike, the contact frame and the follow-through as before)")] public float axeQuickDrawS = 0.12f;
         [Tooltip("FIX-PLAY 4 (director 12-17: \"do not cut the anticipation, it is not combat\"): the axe, press to the hit, s: the wind-up is timed from the press so the strike lands this long after it (the drawn head reads the same clock). 0 = the old quick draw (axeQuickDrawS)")] public float axePressToHitS = 0.58f;
         [Tooltip("FIX-PLAY 5 (director 12-17, the world is big): a burning stick (3 cm or thinner, or a burning piece by its cold end) can be taken and carried as a torch, as before NIGHT1-FIX-2; it lights nothing while held, set down it burns as any wood. Off = burning wood stays in the fire")] public bool carryFire = true;
+        [Header("CAMP-ANYWHERE-1: matches")]
+        [Tooltip("Matches in the pack at the start of a run")] public int startMatches = 3;
+        [Tooltip("Matches given by LoopInventory.LoseAllOnDeath (Coder 4's death/respawn calls it)")] public int matchesOnRespawn = 1;
+        [Tooltip("On dying the old LOOP-D way: what he carried is dropped where he fell (off: LoseAllOnDeath decides)")] public bool dropOnDeath = true;
+        [Tooltip("Matches one bar place holds")] public int stackMatches = 20;
+        [Tooltip("Left mouse held this long with the matches selected strikes one, s")] public float matchHoldS = 0.4f;
+        [Tooltip("The strike flare in the hand: how long it shows, s")] public float matchFlareS = 0.7f;
+        [Tooltip("CAMP-ANYWHERE-1: the fire words (embers / dead / catches) follow the live fire nearest him within this, m; else the start camp")] public float fireNearM = 40f;
         [Tooltip("TIER-0 point 8: a top-line word (craft, bench, sledge, a refused action, the fire, out of breath) stays this long, s")] public float wordS = 2f;
         [Tooltip("TIER-0 point 8: a tree landing within landKickM kicks the camera down this far at most, deg, for this long, s (less with distance)")] public float landKickDeg = 1.2f, landKickS = 0.35f, landKickM = 30f;
         [Tooltip("TIER-0: off = only the first swing of a press is quick (the click); on = every swing of a held button")] public bool quickEverySwing;
