@@ -196,3 +196,4 @@
 - [Combat formula note](combat-formula-note.md) — 12-18 for later: X/(X+K) diminishing-returns shape for armour/hit chance when combat starts
 - [Every action answers](every-action-answers.md) — 12-18: each player action needs a seen or heard response; part of done
 - [Camera clipping research](camera-clipping-research.md) — 12-19: causes in FollowCamera + 6 fixes proposed, awaiting his yes
+- [Mocap webcam setup](mocap-webcam-setup.md) — 12-19: FreeMoCap + 4 webcams kit proposed; he buys cameras + external drive
