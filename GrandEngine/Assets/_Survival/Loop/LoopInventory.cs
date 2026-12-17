@@ -40,6 +40,7 @@ namespace GE.Survival.Loop
         void Update()
         {
             if (!rig) { rig = GetComponent<WoodFireRig>(); loop = GetComponent<LoopRig>(); craft = GetComponent<LoopCraft>(); haul = GetComponent<LoopHaul>(); ns = GetComponent<NightScene>(); cold = GetComponent<ColdBody>(); one = FindAnyObjectByType<OneRig>(); }
+            if (!haul) haul = GetComponent<LoopHaul>(); // LoopRig adds it at run time where a scene has none
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
             if (!items) items = FindAnyObjectByType<ItemsRig>();
@@ -381,6 +382,7 @@ namespace GE.Survival.Loop
             listText = Label(listRoot, font, 15, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(18f, -14f), new Vector2(390f, 200f)); listText.horizontalOverflow = HorizontalWrapMode.Wrap;
         }
         public RectTransform ByHandRect(int i) => i >= 0 && i < byRows.Count ? byRows[i].rt : null; // the gate's real click (screen space overlay)
+        public RectTransform ListRect => listRoot; // the bench's list (the gate clicks it at its screen point)
         RectTransform byRoot, listRoot; Text listText; readonly List<(Image box, Text txt, RectTransform rt)> byRows = new List<(Image, Text, RectTransform)>();
         public void ByHand(int i)
         {

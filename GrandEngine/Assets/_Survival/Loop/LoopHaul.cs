@@ -49,16 +49,26 @@ namespace GE.Survival.Loop
             if (!rig) { rig = GetComponent<WoodFireRig>(); loop = GetComponent<LoopRig>(); craft = GetComponent<LoopCraft>(); inv = GetComponent<LoopInventory>(); ns = GetComponent<NightScene>(); axe = GetComponent<WoodAxe>(); one = FindAnyObjectByType<OneRig>(); }
             if (!settings || !rig || !rig.Ready || !ns || !axe || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (LoopRig.NewForest(axe, ref plantedFor)) Plant();
+            Adopt();
             Strikes();
             Pull();
             Runless();
         }
 
         // ---------------- the big trees ----------------
+        // the new world (Survival_Loop, 12-17): the camp (Coder 4's CampRig, Camp/) plants the big trees itself; then they are taken as
+        // they are ("big tree" stands of the axe) and none planted here. A scene with no such host (LOOP-C's flat valley) plants its own.
+        bool Hosted => hosted ??= GetComponent("CampRig") != null; bool? hosted;
+        void Adopt()
+        {
+            if (!Hosted) return;
+            foreach (var t in axe.Trees) if (t.Name == "big tree" && !t.Falling && !Big.Contains(t)) { Big.Add(t); Debug.Log($"LOOP-F big tree from the camp: {Vector3.Distance(Flat(t.At), Flat(ns.Camp)):0} m ({t.ButtCm:0} cm, {t.H:0.0} m)"); }
+        }
         void Plant()
         {
             Big.Clear(); hits.Clear(); seen.Clear(); BigFelled = 0;
             if (TheSledge != null) { Destroy(TheSledge.Root.gameObject); TheSledge = null; }
+            if (Hosted) return;
             var up = ns.Upwind.sqrMagnitude > 0.01f ? ns.Upwind.normalized : Vector3.forward; var g = one.Valley.Ground;
             var rng = new System.Random(ns.Settings ? ns.Settings.seed * 17 + 11 : 17);
             float R() => (float)rng.NextDouble();
