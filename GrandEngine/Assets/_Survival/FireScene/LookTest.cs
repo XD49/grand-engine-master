@@ -19,6 +19,7 @@ namespace GE.Survival.FireScene
     [DefaultExecutionOrder(6200)] // NIGHT-BLEND-1: after the snow ladder (6100), so the night look blends over the fog it wrote this frame
     public sealed class LookTest : MonoBehaviour
     {
+        public static float StreakHush; // POST-WALL-1: 0..1, the share of wind streaks a shelter takes away (Camp's PostWall sets it from the body's shelter)
         [System.Serializable]
         public sealed class LookTestSettings
         {
@@ -376,7 +377,7 @@ namespace GE.Survival.FireScene
                 // the box round the camera (from 5.5 m under the eye to 8.5 m over it), set back upwind by the distance a streak
                 // drifts in half its life, so the view volume is full near, mid and low (the scene's flakes start 8 m up: a band at the top)
                 streaks.transform.position = cam.transform.position + Vector3.up * 1.5f - wind3 * 0.8f;
-                streakEm.rateOverTime = W * s.streakRate * Mathf.Lerp(s.calmShare, 1f, Mathf.Clamp01(windMs / 15f)) * Mathf.Lerp(1f, s.blizStreakMul, B);
+                streakEm.rateOverTime = (1f - Mathf.Clamp01(StreakHush)) * W * s.streakRate * Mathf.Lerp(s.calmShare, 1f, Mathf.Clamp01(windMs / 15f)) * Mathf.Lerp(1f, s.blizStreakMul, B);
                 streakVel.x = new ParticleSystem.MinMaxCurve(wind3.x * 0.85f - 0.6f, wind3.x * 1.15f + 0.6f); streakVel.z = new ParticleSystem.MinMaxCurve(wind3.z * 0.85f - 0.6f, wind3.z * 1.15f + 0.6f);
                 streakVel.y = new ParticleSystem.MinMaxCurve(-1.6f, windMs > 4f ? 0.4f : -0.7f);
                 var want = LitFlakes && flakeMat ? flakeMat : streakMat;
