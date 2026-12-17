@@ -38,6 +38,25 @@ namespace GE.Survival.Loop.EditorTools
         static Vector3 Mid(WoodPiece p) => (p.A + p.B) * 0.5f;
         static Vector3 Stop(Vector3 target, float m) { var pl = O.Valley.Player.transform.position; var d = Flat(pl - target); d = d.sqrMagnitude > 1e-4f ? d.normalized : Vector3.back; var s = target + d * m; s.y = O.Valley.Ground.SurfaceHeight(s.x, s.z); return s; }
 
+        // the body's swing (director 12-17): the 30-frame sheet starts so the next contact falls about frame 22
+        static bool SwingBurstDue(LoopSwing sw, int c0, float period)
+        {
+            if (!sw || sw.Contacts.Count <= c0 || period <= 0f) return false;
+            return Time.time - sw.Contacts[sw.Contacts.Count - 1].At >= Mathf.Max(0f, period - 22f / 30f);
+        }
+        static void SwingCheck(LoopSwing sw, int c0, bool axe, string what)
+        {
+            if (!sw) { Check(false, $"{what}: no LoopSwing on the rig"); return; }
+            int n = 0, good = 0; float travel = 0f, worst = 999f; string poses = "";
+            for (int i = c0 + 1; i < sw.Contacts.Count; i++) // the first contact's window holds the walk up: left out
+            {
+                var c = sw.Contacts[i]; if (c.Axe != axe) continue; n++; travel += c.HandTravel; worst = Mathf.Min(worst, c.HandTravel);
+                bool ok = axe ? Mathf.Abs(c.Pose - sw.axeHit) < 3f && c.MaxPose >= sw.axeTop * 0.95f && c.HandTravel >= 0.4f
+                              : c.Pose >= sw.fistOut * 0.97f && c.Pose >= c.MaxPose - 0.5f && c.HandTravel >= 0.25f;
+                if (ok) good++; if (n <= 4) poses += $"{c.Pose:0}/{c.MaxPose:0}deg {c.HandTravel:0.00}m  ";
+            }
+            Check(n >= 2 && good == n, $"{what}: the body swings: {good} of {n} contacts with the {(axe ? $"arms at the hit pose ({sw.axeHit:0} deg) after the top ({sw.axeTop:0})" : $"fist fully out ({sw.fistOut:0} deg)")} on the contact frame; hand travel {(n > 0 ? travel / n : 0f):0.00} m a swing (least {worst:0.00}); pose at contact / most: {poses}");
+        }
         static IEnumerator PlayRun()
         {
             float t = Time.time; while ((L == null || L.Burnt.Count == 0 || W == null || !W.Ready || N == null || K == null || K.Stream == null) && Time.time - t < 60f) yield return null;
@@ -64,9 +83,17 @@ namespace GE.Survival.Loop.EditorTools
             yield return Look(bt.At + Vector3.up * 1.2f);
             int maxId = 0; foreach (var p in rig.W.Pieces) maxId = Mathf.Max(maxId, p.Id);
             int felled0 = loop.BurntFelled; float th = Time.time;
+            var sw = rig.GetComponent<LoopSwing>(); int fc0 = sw ? sw.Contacts.Count : 0; bool fb = false;
             GateInput.Mouse(true);
-            while (loop.BurntFelled == felled0 && Time.time - th < 120f) { Warm(); yield return null; }
-            GateInput.Mouse(false); yield return null;
+            float trT = Time.time;
+            while (loop.BurntFelled == felled0 && Time.time - th < 120f)
+            {
+                Warm(); if (!fb && SwingBurstDue(sw, fc0, loop.FistNeed)) { fb = true; rec.Burst("swing_fist_30frames"); }
+                if (Time.time - trT >= 1f && Time.time - th < 8f) { trT = Time.time; Debug.Log($"LOOPC fist trace: mouse {Mouse.current?.name} pressed {Mouse.current?.leftButton.isPressed}, cursor {Cursor.lockState}, focused {Application.isFocused}, hint '{loop.HandHint}', phase {loop.FistPhase:0.00} need {loop.FistNeed:0.00}, working {(loop.Working != null ? loop.Working.Name : "none")}, dt {Time.deltaTime:0.000}, pack {inv.PackShown}, list {k.ListShown}"); }
+                yield return null;
+            }
+            GateInput.Mouse(false); yield return null; while (rec.BurstBusy) yield return null;
+            SwingCheck(sw, fc0, false, "tier 0: the fist on the burnt tree");
             Check(loop.BurntFelled > felled0, $"tier 0: the burnt tree broken by hand by holding the left mouse on it: {loop.StrikesAll} strikes, {Time.time - th:0} s");
             yield return Seconds(3f);
             // 2. pick up its pieces: walk to each, look at it, F
@@ -145,9 +172,12 @@ namespace GE.Survival.Loop.EditorTools
             if (thin != null)
             {
                 yield return Walk(Stop(thin.At, 1.0f + thin.ButtCm * 0.005f), 0.3f); yield return Look(thin.At + Vector3.up * 1.0f);
-                float tc = Time.time; GateInput.Mouse(true);
-                while (!thin.Falling && Time.time - tc < 120f) { Warm(); yield return null; }
-                GateInput.Mouse(false);
+                float tc = Time.time; var sw2 = rig.GetComponent<LoopSwing>(); int ac0 = sw2 ? sw2.Contacts.Count : 0; bool ab = false;
+                float axeS = o.Dig ? o.Dig.SwingSeconds(GE.Survival.Dig2.Dig2Tool.Axe) : 1f;
+                GateInput.Mouse(true);
+                while (!thin.Falling && Time.time - tc < 120f) { Warm(); if (!ab && SwingBurstDue(sw2, ac0, axeS)) { ab = true; rec.Burst("swing_axe_30frames"); } yield return null; }
+                GateInput.Mouse(false); while (rec.BurstBusy) yield return null;
+                SwingCheck(sw2, ac0, true, "tier 1: the axe on the thin dead tree");
                 Check(thin.Falling, $"tier 1: a thin dead tree ({thin.ButtCm:0} cm) felled with the axe by holding the left mouse: {thin.Swings} swings, {Time.time - tc:0} s");
                 yield return Seconds(4f);
             }
@@ -177,6 +207,31 @@ namespace GE.Survival.Loop.EditorTools
                 if (inv.Inv.Selected >= 0) yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected));
             }
             else Check(false, $"the shake sheets: sticks on the bar for Q and G ({(sp0 >= 0 ? inv.Inv.Slots[sp0].Count : 0)})");
+            // stones out with Q (director 12-17): a cobble and a flake on the bar, Q lays one where aimed on the snow top, F takes it back
+            foreach (var sid in LoopInventory.StoneIds)
+            {
+                inv.Inv.Add(sid, sid); // setup: one in the inventory
+                int si = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == sid) { si = i; break; }
+                if (si < 0) { Check(false, $"stones: a {sid} on the bar"); continue; }
+                if (inv.Inv.Selected != si) yield return GateInput.Tap(GateInput.Digit(si)); yield return Seconds(0.3f);
+                var fw = pl.forward; fw.y = 0f; fw.Normalize(); var aimAt = pl.position + fw * 1.6f; aimAt.y = o.Valley.Ground.SurfaceHeight(aimAt.x, aimAt.z);
+                yield return Look(aimAt, 1f); yield return Seconds(0.3f);
+                int n0 = inv.Inv.CountOf(sid), d0 = inv.StonesDown;
+                Debug.Log($"LOOPC stone trace: {sid} at bar place {si}, selected {inv.Inv.Selected}, stone in hand {inv.StoneInHand(out var sh)} ({sh}), live {(rig.Live != null ? rig.Live.Kind : "none")}, hands {rig.Hands.Count}, dragged {rig.Dragged != null}, keyboard {Keyboard.current?.name}");
+                if (sid == "cobble") rec.Burst("stone_Q_put_down_cobble_30frames");
+                yield return GateInput.Tap(Key.Q); yield return Seconds(0.4f); while (rec.BurstBusy) yield return null;
+                var st = inv.LastStone; float sy = 0f, bot = 0f, top = 0f, dist = 0f; bool shown = false;
+                if (st && inv.StonesDown == d0 + 1)
+                {
+                    var b = new Bounds(st.transform.position, Vector3.zero); bool any = false;
+                    foreach (var r in st.GetComponentsInChildren<Renderer>()) { if (!r.enabled) continue; if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+                    shown = any; var c = b.center; sy = o.Valley.Ground.SurfaceHeight(c.x, c.z); bot = b.min.y - sy; top = b.max.y - sy; dist = Flat(c - pl.position).magnitude;
+                }
+                Check(st && inv.StonesDown == d0 + 1 && inv.Inv.CountOf(sid) == n0 - 1 && shown && bot >= -0.03f && bot <= 0.03f && top >= 0.015f && dist >= 0.6f && dist <= 2.1f && rig.Live == null,
+                    $"tap Q with a {sid} in the hand: one put down {dist:0.00} m ahead where aimed, bottom {bot * 100f:+0.0;-0.0} cm / top {top * 100f:+0.0;-0.0} cm against the snow top, {inv.Inv.CountOf(sid)} left (was {n0})");
+                if (st) { yield return Look(st.transform.position, 1f); int b0 = inv.Inv.CountOf(sid); yield return GateInput.Tap(Key.F); yield return Seconds(0.3f); Check(inv.Inv.CountOf(sid) == b0 + 1, $"F takes the put-down {sid} back ({b0} -> {inv.Inv.CountOf(sid)})"); }
+                if (inv.Inv.Selected >= 0) yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected));
+            }
             yield return Look(fire + Vector3.up * 0.5f, 2f); yield return Seconds(2f);
             float secs = rec.Seconds; rec.End(); Object.Destroy(rec.gameObject);
             Debug.Log($"LOOPC clip: {ClipPath} ({secs:0} s, {new FileInfo(ClipPath).Length / 1048576f:0.0} MB)");

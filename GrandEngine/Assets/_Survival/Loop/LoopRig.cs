@@ -43,7 +43,7 @@ namespace GE.Survival.Loop
 
         void Update()
         {
-            if (!rig) { rig = GetComponent<WoodFireRig>(); ns = GetComponent<NightScene>(); craft = GetComponent<LoopCraft>(); one = FindAnyObjectByType<OneRig>(); }
+            if (!rig) { rig = GetComponent<WoodFireRig>(); ns = GetComponent<NightScene>(); craft = GetComponent<LoopCraft>(); one = FindAnyObjectByType<OneRig>(); if (!GetComponent<LoopSwing>()) gameObject.AddComponent<LoopSwing>(); }
             if (!axe) axe = GetComponent<WoodAxe>();
             if (!settings || !rig || !rig.Ready || !axe || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (!body) body = one.Valley.Player.GetComponent<MoveBody>();
@@ -226,6 +226,10 @@ namespace GE.Survival.Loop
             foreach (var t in shakeDone) { if (t != null && t.Go && !t.Falling && shakes.TryGetValue(t, out var v)) t.Go.transform.rotation = v.rest; shakes.Remove(t); }
         }
 
+        // LoopSwing (the body's fist swing): how far into this swing (0..1, 1 = the contact), and when the last one landed
+        public float FistPhase => FistNeed > 0f && Working != null && swingT > 0f ? Mathf.Clamp01(swingT / FistNeed) : 0f;
+        public float FistNeed { get; private set; }
+        public float FistHitAt { get; private set; } = -10f;
         void Hands()
         {
             var t = GateTree != null && !GateTree.Falling && axe.Trees.Contains(GateTree) ? GateTree : InReach(); Working = t;
@@ -244,11 +248,11 @@ namespace GE.Survival.Loop
             }
             saidCloser = false;
             Strikes = struck.TryGetValue(t, out var n) ? n : 0;
-            if (!t.Burnt) { HandHint = "too strong for bare hands"; if (swingT == 0f) Say("too strong for bare hands"); swingT += Time.deltaTime; return; }
+            float need = settings.swingS * (body ? body.SwingTimeMul : 1f); FistNeed = need;
+            if (!t.Burnt) { HandHint = "too strong for bare hands"; if (swingT == 0f) Say("too strong for bare hands"); swingT += Time.deltaTime; if (swingT >= need) { swingT -= need; FistHitAt = Time.time; } return; }
             HandHint = $"burnt tree: {n} / {settings.strikesToFell}";
-            float need = settings.swingS * (body ? body.SwingTimeMul : 1f);
             swingT += Time.deltaTime; if (swingT < need) return;
-            swingT = 0f;
+            swingT = 0f; FistHitAt = Time.time; // the contact frame (LoopSwing lands the fist here)
             if (body && body.Stamina < settings.staminaPerStrike) { Say("too tired to strike"); return; }
             if (body)
             {

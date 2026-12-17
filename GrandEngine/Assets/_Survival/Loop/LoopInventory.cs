@@ -31,7 +31,7 @@ namespace GE.Survival.Loop
         public string LastSay = "";
         public int Stored, Gathered, CameUp;              // counts for the gate
 
-        WoodFireRig rig; LoopRig loop; NightScene ns; ColdBody cold; OneRig one; ItemsRig items; LoopCraft craft;
+        WoodFireRig rig; LoopRig loop; NightScene ns; ColdBody cold; OneRig one; ItemsRig items; LoopCraft craft; LoopHaul haul;
         WoodPiece upNext; int upWait; float fDownAt = -1f, qDownAt = -1f; bool fHeld, qHeld; int deaths0 = -1, restarts0 = -1;
         Vector3 lastAlive; int pickA = -1; bool wasDying;
 
@@ -39,7 +39,7 @@ namespace GE.Survival.Loop
 
         void Update()
         {
-            if (!rig) { rig = GetComponent<WoodFireRig>(); loop = GetComponent<LoopRig>(); craft = GetComponent<LoopCraft>(); ns = GetComponent<NightScene>(); cold = GetComponent<ColdBody>(); one = FindAnyObjectByType<OneRig>(); }
+            if (!rig) { rig = GetComponent<WoodFireRig>(); loop = GetComponent<LoopRig>(); craft = GetComponent<LoopCraft>(); haul = GetComponent<LoopHaul>(); ns = GetComponent<NightScene>(); cold = GetComponent<ColdBody>(); one = FindAnyObjectByType<OneRig>(); }
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
             if (!items) items = FindAnyObjectByType<ItemsRig>();
@@ -77,7 +77,7 @@ namespace GE.Survival.Loop
             // Q: tap one down, hold the armful (the fire rig's own timing)
             if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }
             if (kb.qKey.isPressed && qDownAt >= 0f && !qHeld && Time.time - qDownAt >= ArmfulSettings.Live.allHoldS && (rig.Hands.Count > 0 || rig.Dragged != null)) { qHeld = true; rig.QAll(); }
-            if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld) rig.QTap(); qDownAt = -1f; }
+            if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld && !PutStone()) rig.QTap(); qDownAt = -1f; }
             if (kb.gKey.wasPressedThisFrame) rig.ThrowTop();
             if (kb.tabKey.wasPressedThisFrame) rig.SwapHands();
             if (kb.cKey.wasPressedThisFrame && loop && loop.HasMatches) rig.Strike();
@@ -96,6 +96,7 @@ namespace GE.Survival.Loop
             {
                 if (craft.PlacingBench) { craft.SetBench(); return; }
                 if (craft.ListShown) { craft.ListShown = false; return; } // F closes the bench's list wherever he looks
+                if (haul && haul.TapF()) return; // LOOP-F: the sledge (rope, a log laid on, one off)
                 if (craft.BenchAimed()) { craft.UseBench(); return; }
             }
             if (BundleAimed(out var bundle)) { TakeBundle(bundle); return; }
@@ -106,6 +107,30 @@ namespace GE.Survival.Loop
             if (a != null && OneHand(a, out _) && Inv.HasRoom(IdOf(a)) && Store(a)) return;
             rig.FTap(); // no dead press (Lead 12-17): what will not go into the pack (too thick, too long, burning, the pack full) is the
                         // fire rig's own F: the arms take it, the drag, or the hand's piece set down
+        }
+
+        // ---------------- stones out with Q (director 12-17): like wood ----------------
+        // a cobble or a flake on the bar in the hand (nothing else held): tap Q lays one where the crosshair points (within reach, never
+        // under his feet) on the snow top, as a land thing again (F takes it back). Kept by ItemsRig's hand-set list.
+        public static readonly string[] StoneIds = { "cobble", "flake" };
+        public int StonesDown { get; private set; }
+        public ItemThing LastStone { get; private set; }
+        public bool StoneInHand(out string id)
+        {
+            id = null; if (Inv.Selected < 0 || rig.Live != null || rig.Hands.Count > 0 || rig.Dragged != null) return false;
+            var s = Inv.Slots[Inv.Selected]; if (s.Empty) return false; id = s.Id; return System.Array.IndexOf(StoneIds, id) >= 0;
+        }
+        public bool PutStone()
+        {
+            if (!items || items.Table == null || !StoneInHand(out var id)) return false;
+            int row = items.Table.rows.FindIndex(r => r.id == id); if (row < 0) { Say($"no shape for a {id} (ItemTable)"); return true; }
+            var pl = one.Valley.Player.transform; var me = pl.position; var d = rig.AimPoint - me; d.y = 0f;
+            float reach = Mathf.Min(rig.pickReachM, settings ? settings.stoneDownM : 2f), near = 0.7f;
+            if (d.sqrMagnitude < 1e-4f) { d = pl.forward; d.y = 0f; }
+            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].size.y * 0.2f; // the pebble's sphere sits 0.2 of its height low: lifted onto the top
+            Inv.TakeFrom(Inv.Selected); StonesDown++;
+            LastStone = items.SetByHand(id, at, Random.Range(0f, 360f), 100000 + StonesDown);
+            Say($"{id} put down ({Inv.CountOf(id)} left)"); return true;
         }
 
         public bool Store(WoodPiece p)
@@ -143,6 +168,15 @@ namespace GE.Survival.Loop
             var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; if (!cam) return null;
             var p = one.Valley.Player.transform.position; var f = cam.transform.forward;
             return items.Pickable(new Vector2(f.x, f.z).normalized, Flat2(cam.transform.position), Flat2(p), out cost);
+        }
+        // gates only: what F would act on now, in words
+        public string AimNote()
+        {
+            var a = rig.Aimed; var it = ItemAimed(out float ic);
+            string w = a == null ? "no wood" : $"wood {a.Kind} {a.Cm:0}cm {a.Len:0.00}m id {a.Id} direct {rig.AimedDirect} cost {WoodCost(a):0.000}";
+            string i = it ? $"item row {it.Row} cost {ic:0.000}" : "no item";
+            string r = "no rock"; if (craft) { var rock = craft.RockAimed(out float rc); if (rock) r = $"rock cost {rc:0.000}"; }
+            return $"{w}; {i}; {r}; bundle {BundleAimed(out _)}";
         }
         float WoodCost(WoodPiece a)
         {
@@ -401,6 +435,9 @@ namespace GE.Survival.Loop
                 for (int i = 0; i < cells.Count; i++) if (RectTransformUtility.RectangleContainsScreenPoint(cells[i].rt, m, hit)) { Click(i); break; }
                 if (craft) for (int i = 0; i < byRows.Count; i++) if (RectTransformUtility.RectangleContainsScreenPoint(byRows[i].rt, m, hit)) { ByHand(i); break; }
             }
+            // LOOP-F: the bench's list, the sledge ready: a click on it makes the sledge (the cursor is free while it is ready)
+            if (craft && craft.ListShown && craft.SledgeReady && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && listRoot.gameObject.activeSelf)
+            { var hit2 = hud.renderMode == RenderMode.ScreenSpaceOverlay ? null : hud.worldCamera; if (RectTransformUtility.RectangleContainsScreenPoint(listRoot, Mouse.current.position.ReadValue(), hit2)) craft.MakeSledge(); }
             if (shownVersion == Inv.Version && shownSel == Inv.Selected && shownPick == pickA && shownPack == PackShown) return;
             shownVersion = Inv.Version; shownSel = Inv.Selected; shownPick = pickA; shownPack = PackShown;
             for (int i = 0; i < cells.Count; i++)
