@@ -870,3 +870,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 2: BUILD-PLAY-1 day 1 running; shave = hold V (R restarts the run); granted 2 SplitHook lines in WoodAxe.cs; told to read PostWall at ccbab994.
 - Director: read crafting video (memory crafting-video-reference), "agree with all" to stamina / sledge / few materials. New idea in discussion: cold start + first heater as the fast unlock of the free day (memory first-heater-unlock-idea). Lead answered with a position; waiting for his yes before any order. FREE-DAY values are settings, so the change is cheap.
 - Next is Update 194.
+
+## Update 194 (12-18)
+- Coder 4 READY: coder4/pull1-wip @ 891b52a1 (FAR-1 1 km, WIND-1, curved rock bank, STAM-2 1f5fcca3+5f214178, play-log events, all debug keys behind Alt, fast = Alt+F10). Lead gated stills only. Sheltered reach ~3.3 m (not 4): chest ray 1.3 m clears a 1.2 m bank; left as is. Open night bar 85/52/43 s. Not merged to oneworld; not on the laptop.
+- Coder 2: BUILD-PLAY-1 day 1 accepted (loop-g 756f6e66: pad scene, end-split with ring, V shave, 12-stick bench, logs out of pack). Director is playing Survival_BuildPlay on the laptop NOW: Coder 2 is hands off until the Lead says done. R still restarts there. Then: FixPlay 4 fails (30 min triage), day 2.
+- Director discussion open: first unlock = clothes not heater; start near naked at -4; box too hard to find; Lead proposed plant clothes first (bark from splitting + dry grass/reeds on banks and ridges), machine wrapping second layer from small dead machines. Awaiting his answer.
+- Next is Update 195.
