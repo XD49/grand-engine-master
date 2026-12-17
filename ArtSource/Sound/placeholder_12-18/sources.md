@@ -28,3 +28,5 @@ footstep_ice_01..04 | hard ice: steps on snow-covered gravel and ice, cut to 0.4
 footstep_packed_01..04 | packed trail: steps on snow-covered gravel (no squeak in the source) | https://opengameart.org/content/42-snow-and-gravel-footsteps | CC0
 effort_breath_01 | loaded-climb effort breath: 1.1-2.5 s of tired breathing | https://opengameart.org/content/breathing-tired | CC0
 grunt_ledge_01, _02 | short male effort sound for pulling up a ledge (takes 2 and 8 of the pack; may be too shouty, not heard) | https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds | CC0
+hum_buried_loop | low machine hum, generator loop low-passed 350 Hz to sound muffled, 9.5 s seamless (crossfaded), peak -6 dBFS (not heard) | https://opengameart.org/content/generator-loop | CC0
+lamp_on, lamp_off | light switch clicks, 0.22 s, peak -6 dBFS (lamp_on source clipped slightly) | https://opengameart.org/content/light-switch-turn-on-and-off-sfx-0 | CC0
