@@ -85,7 +85,7 @@ namespace GE.Survival.FireScene
         bool Instanced => drawInstanced && draw != null && draw.Ok;
         Transform root; Material woodMat; MaterialPropertyBlock mpb;
         readonly Dictionary<WoodPiece, Transform[]> shown = new Dictionary<WoodPiece, Transform[]>();
-        readonly List<FireView> views = new List<FireView>();
+        readonly List<FireView> views = new List<FireView>(); int kickedFed;
         Text cross, sayText, aimText, handsText, debugText, noteText; float sayUntil; bool helpSet; System.Random rng;
         static readonly int BaseId = Shader.PropertyToID("_BaseColor"), EmisId = Shader.PropertyToID("_EmissionColor");
 
@@ -525,6 +525,12 @@ namespace GE.Survival.FireScene
                 v.Show(look, g.Kw * vis, 0, wet, g.WoodKg, g.Held ? g.At : OnSurface(g.At), WindToward, WindMs, dt, g.Burning, Fading.None, g.WaterKg);
             }
             for (int k = W.Groups.Count; k < views.Count; k++) if (views[k].gameObject.activeSelf) views[k].gameObject.SetActive(false);
+            if (Fed != kickedFed) // AUDIT 12-17: wood laid on a fire answers at once: sparks and a jump of light on the nearest burning fire
+            {
+                int n = Fed - kickedFed; kickedFed = Fed; FireView best = null; float bd = 1.5f * 1.5f;
+                for (int k = 0; k < W.Groups.Count && k < views.Count; k++) { float d = (W.Groups[k].At - FedAt).sqrMagnitude; if (d < bd && views[k].gameObject.activeSelf) { bd = d; best = views[k]; } }
+                if (best && n > 0) best.Kick(n);
+            }
         }
         public static Burn.Look LookOf(WoodGroup g)
         {
@@ -564,7 +570,8 @@ namespace GE.Survival.FireScene
             ApplyHelp();
         }
         public string ExtraHelpText() { var sb = new System.Text.StringBuilder(); foreach (var e in extraHelp) sb.Append('\n').Append(e.Line); return sb.ToString(); }
-        public void Say(string m) { LastSay = m; sayUntil = Time.unscaledTime + 4f; Debug.Log("WOODFIRE " + m); }
+        public void Say(string m) => Say(m, 4f);
+        public void Say(string m, float sec) { LastSay = m; sayUntil = Time.unscaledTime + sec; Debug.Log("WOODFIRE " + m); }
 
         void MakeHud()
         {

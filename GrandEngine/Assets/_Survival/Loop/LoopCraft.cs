@@ -120,7 +120,7 @@ namespace GE.Survival.Loop
             Note($"struck a flake ({left - 1} more on this rock)"); Debug.Log($"LOOP-E flake struck: {inv.Inv.CountOf("flake")} flakes, {left - 1} left on the rock");
             return true;
         }
-        public void Note(string s, float sec = 4f) { Hint = s; hintUntil = Time.time + sec; }
+        public void Note(string s, float sec = 4f) { if (s != Hint && rig) rig.Say(s, 2.5f); Hint = s; hintUntil = Time.time + sec; } // AUDIT 12-17 (Lead): the note on the top line too, not only the help line
 
         // ---------------- by hand ----------------
         public bool CanAxe => inv.Inv.CountOf("stick") >= settings.axeSticks && inv.Inv.CountOf("flake") >= settings.axeFlakes;

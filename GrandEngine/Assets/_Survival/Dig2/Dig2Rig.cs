@@ -874,7 +874,8 @@ namespace GE.Survival.Dig2
         }
 
         // ---------------- HUD ----------------
-        void Say(string s) { Status = s; statusLeft = 1.8f; }
+        void Say(string s) { Status = s; statusLeft = 1.8f; if (HideHud) Echo?.Invoke(s); }
+        public System.Action<string> Echo; // AUDIT 12-17: with the dig panel hidden, its words (an axe miss, "too far") go to the host's top line
         public static string OptionName(GroundOption o) => o == GroundOption.A ? "A  0.5 m grid, rounded brush" : o == GroundOption.B ? "B  0.25 m grid everywhere" : "C  0.5 m grid + fine edit layer";
 
         GUIStyle st, hi, big;

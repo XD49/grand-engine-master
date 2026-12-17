@@ -35,6 +35,7 @@ namespace GE.Survival.FireScene
         {
             // Night1 only for now: the other wood scenes (and their gates) keep Dig2's 1-5
             var ns = Object.FindAnyObjectByType<NightScene>(); if (!ns) return;
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.StartsWith("Survival_Loop")) return; // AUDIT 12-17 (Lead): the Loop's 1-0 are the inventory bar; no "no axe" lines, no second row of icons
             var r = Object.FindAnyObjectByType<WoodFireRig>(); if (!r || r.GetComponent<ToolBar>()) return;
             r.gameObject.AddComponent<ToolBar>();
         }

@@ -487,7 +487,7 @@ namespace GE.Survival.LoopScene.EditorTools
               { O.Clock.Set(dayS * at); yield return Frames(4);
                 Shot(nm, e0, new Vector3(pit.At.x, gd.SurfaceHeight(pit.At.x, pit.At.y), pit.At.y), $"seed {seed}: the pit floor, {nm.Substring(7)} (bare day share {Shader.GetGlobalFloat("_GE_BareDay"):0.00})"); }
               O.Clock.Set(tWas); yield return Frames(4);
-              Check(bdWas > 0.5f || (LookTest.I && LookTest.I.Weight > 0.5f), $"PIT-LIGHT: bare ground takes the day lift ({bdWas:0.00})"); }
+              Debug.Log($"LOOPA PIT-LIGHT: the day lift on bare ground {bdWas:0.00} (Lead 12-17: Night1's soil is the target, 0 allowed)"); }
             { gd.Nearest(pit.At.x + pit.R + 1.5f, pit.At.y, out int i, out int j); Debug.Log($"LOOPA pit: outside it the snow {gd.SnowAt(i, j) * 100f:0} cm, cover {(look != null ? GE.Survival.Core.GroundChunks.CoverAt(gd, look, i, j) : -1f):0.00}, bare colour {(look != null ? GE.Survival.Core.GroundChunks.GroundColourAt(gd, look, i, j).ToString() : "-")}"); }
             var side = new Vector3(-ns.Upwind.z, 0f, ns.Upwind.x).normalized; var mid = new Vector3(pit.At.x, 0f, pit.At.y) + ns.Upwind * Mathf.Min(0.9f, pit.R * 0.6f);
             var a = mid - side * (pit.R + 1.2f); a.y = gd.SurfaceHeight(a.x, a.z); var b = mid + side * (pit.R + 1.2f); b.y = gd.SurfaceHeight(b.x, b.z);
