@@ -127,6 +127,8 @@ namespace GE.Survival.Terrain
             if (made.TryRemove(key, out var m)) PagesFromAhead++;
             else { m = Make(key.Item1, key.Item2); PagesMadeLate++; }
             Data.SetGeneratedBlock(i0, j0, Page, Page, m.H, m.FK, m.FS, m.FI);
+            float ps = gen.PackedShare; // SNOW-N1: the born crust (land only, as TerrainGen.SetPoint)
+            if (ps > 0f) for (int j = 0; j < Page; j++) for (int i = 0; i < Page; i++) { int k = j * Page + i; if (m.FK[k] != GroundKind.Ice && m.FS[k] > 0f) Data.SetGeneratedPacked(i0 + i, j0 + j, m.FS[k] * ps); }
             if (m.W != null)
                 for (int j = 0; j < Page; j++) for (int i = 0; i < Page; i++) { int k = j * Page + i; if (m.W[k] > m.H[k]) Data.SetWater(i0 + i, j0 + j, m.W[k]); }
         }
