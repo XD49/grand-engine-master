@@ -21,6 +21,13 @@ namespace GE.Survival.FireScene
         [Header("COLD-ZERO-1 (director 12-13): the starter area's own fixed weather, mild; wilder weather belongs to farther areas")]
         [Tooltip("Off: the starter area's mild weather below. On: HARD-1's weather (start wind, gusts, snowfall, air shift: kept for a later area)")] public bool hardWeather;
         public AreaWeather mild = new AreaWeather();
+        [Header("FREE-DAY-1 (director 12-17: no rope by day; the night is the thing to survive; height is the cold gate)")]
+        [Tooltip("On: the day is the mild weather above; dusk is calm and clear for duskCalmMin; then the night weather with its wind rising")] public bool freeDay = true;
+        [Tooltip("Dusk: minutes of calm, clear air after the light turns, so the far light is seen (guess)")] public float duskCalmMin = 3f;
+        [Tooltip("Dusk's weather kind and wind, m/s")] public GE.Survival.Snow.WeatherKind duskKind = GE.Survival.Snow.WeatherKind.Clear; public float duskWindMs = 0.5f;
+        [Tooltip("Night's weather kind, its wind (m/s) and how long the wind takes to rise, s (guesses)")] public GE.Survival.Snow.WeatherKind nightKind = GE.Survival.Snow.WeatherKind.Blizzard; public float nightWindMs = 6f, windRiseS = 32f; // Lead 12-17: the open night bar lasts ~2 min (felt ~-8 at air -2); the rise = the wind_rise_night sound
+        [Tooltip("Night's snowfall, cm per game hour (the blizzard preset's 8 would bury the camp each night; guess)")] public float nightFallCmH = 1.5f;
+        [Tooltip("Death: what the hands carry is lost (off: it drops where he fell)")] public bool deathLosesCarried = true;
         [Header("HARD-1 start weather, OFF by default since COLD-ZERO-1 (director 12-13: \"no wind, no snowfall, the visibility is clear... it is just too easy\")")]
         [Tooltip("The weather from the first second (until Coder 3's weather sim drives it)")] public GE.Survival.Snow.WeatherKind startWeather = GE.Survival.Snow.WeatherKind.Snowfall;
         [Tooltip("Gusts: up to this many m/s over and under the wind")] public float gustMs = 3f;

@@ -43,13 +43,28 @@ namespace GE.Survival.Camp
             if (!one || !T || !T.Ready || T.Ground == null || !ns.Done || one.Valley == null || !one.Valley.Player) return;
             if (!T.Settings || !T.Settings.startSiteOn) { if (root) Destroy(root.gameObject); return; } // the one switch: off = the old camp, no expedition
             // the director (12-17): snow keeps falling, always, at the new site (to show the cold): no clear or calm weather
-            if (one.Snow != null && one.Snow.Weather != null && (one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Clear || one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Calm)) one.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Snowfall);
+            if (!ns.Settings.freeDay && one.Snow != null && one.Snow.Weather != null && (one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Clear || one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Calm)) one.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Snowfall);
             if (camp.StonesLaid != laidFor && camp.StonesLaid > 0) { laidFor = camp.StonesLaid; Lay(); }
             if (!root) return;
             if (ns.House && ns.House.gameObject.activeSelf) ns.House.gameObject.SetActive(false); // the one far light is this one
             Glow(); Hum(); Dig(); Lamp();
         }
 
+        // FREE-DAY-1 landmark rule (director 12-17): every landmark gives something visible on arrival: a few things lie on the snow by
+        // the box, and the snow over it is scooped about (disturbed), so the spot reads as dug at before; digging gives more
+        void Landmark(Vector3 fromCamp)
+        {
+            var away = fromCamp; away.y = 0f; away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward; var side = Vector3.Cross(Vector3.up, away);
+            for (int k = 0; k < 5; k++) { float a = k * 72f * Mathf.Deg2Rad; var at = BoxAt + (side * Mathf.Cos(a) + away * Mathf.Sin(a)) * 0.6f; ScoopAt(at, side * (k % 2 == 0 ? 1f : -1f)); }
+            Scoops = 0; // the player's own digging counts from here
+            if (!items || settings.landmarkItems == null) return;
+            for (int k = 0; k < settings.landmarkItems.Length; k++)
+            {
+                var at = BoxAt + side * ((k - 1) * 1.1f) - away * 2.2f + away * (k % 2) * 0.5f; at.y = Surf(at.x, at.z);
+                var th = items.SetByHand(settings.landmarkItems[k], at, Random.Range(0f, 360f), 0); if (th) LandmarkItems++;
+            }
+        }
+        public int LandmarkItems { get; private set; }
         float H(float x, float z) => T.Gen.Height(x, z);
         float Surf(float x, float z) => T.Ground.SurfaceHeight(x, z);
         static Vector3 Dir(float deg) => new Vector3(Mathf.Sin(deg * Mathf.Deg2Rad), 0f, Mathf.Cos(deg * Mathf.Deg2Rad));
@@ -198,6 +213,7 @@ namespace GE.Survival.Camp
             // one small warm glowing slit on its side: it reads as a machine, not a rock (Lead 12-17)
             var slit = GameObject.CreatePrimitive(PrimitiveType.Cube); slit.name = "warm slit"; Destroy(slit.GetComponent<Collider>()); slit.transform.SetParent(box.transform, false);
             slit.transform.localPosition = new Vector3(0f, 0.505f, -0.15f); slit.transform.localScale = new Vector3(0.45f, 0.02f, 0.06f); // on the top face: the part a dig uncovers
+            Landmark(best - c);
             var sm = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "box slit" }; sm.SetColor("_BaseColor", new Color(1f, 0.62f, 0.28f) * 1.6f);
             var sr = slit.GetComponent<MeshRenderer>(); sr.sharedMaterial = sm; sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             // the hump: the box's height + buryM over it, feathered out to the snow as it lies

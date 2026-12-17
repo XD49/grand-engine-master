@@ -21,10 +21,10 @@ MonoBehaviour:
   hardWeather: 0
   mild:
     kind: 1
-    windMs: 2
+    windMs: 1.2
     fallCmH: 0.2
-    dayAirC: -4.7
-    nightAirC: -17.6
+    dayAirC: 0.5
+    nightAirC: -2
     gustMs: 0
     gustPeriodS: 7
     nearSnow: 0
@@ -36,7 +36,7 @@ MonoBehaviour:
   gustPeriodS: 7
   fog: {x: 3, y: 27}
   airShiftC: -5
-  fireWindStripPerMs: 0.07
+  fireWindStripPerMs: 0.03
   fireWindKeepMin: 0.3
   footPrints: 1
   freshFromM: 2.5

@@ -39,7 +39,7 @@ namespace GE.Survival.Camp
             if (id == LoopSound.Refused) refusedT = Time.time;
             Voiced++; if (m.flat) Sfx.Play2D(m.clip, m.vol, m.pitch); else Sfx.Play(m.clip, at, m.vol, m.pitch);
         }
-        AudioSource fireS, fireB, windL, windB, drag;
+        AudioSource fireS, fireB, windL, windB, drag; bool wasBliz; float blizFrom = -99f;
         static readonly string[] refuse = { "too heavy", "is full", "too strong", "too thin", "too hot", "needs ", "nothing ", "too far", "only wood", "too tired", "will not", "cannot", "can't", "no room" };
 
         void LateUpdate()
@@ -75,7 +75,10 @@ namespace GE.Survival.Camp
             Sfx.SetLoop(fireB, Mathf.InverseLerp(6f, 20f, kw) * 0.6f, fat);
             var dg = rig.Dragged; Sfx.SetLoop(drag, dg != null && flat > 0.01f ? 0.45f : 0f, dg != null ? (dg.A + dg.B) * 0.5f : me);
             var w = one.Snow != null ? one.Snow.Weather : null; bool bliz = w != null && w.Kind == GE.Survival.Snow.WeatherKind.Blizzard; float wms = rig.WindMs;
-            Sfx.SetLoop(windL, bliz ? 0f : Mathf.Clamp01(wms / 10f) * 0.35f + 0.05f, me); Sfx.SetLoop(windB, bliz ? 0.5f : 0f, me);
+            // FREE-DAY-1: the night's wind comes in with the recorded rise (32 s, it builds), the blizzard loop fading in under its end
+            if (bliz && !wasBliz) { blizFrom = Time.time; Sfx.Play2D("wind_rise_night", 0.8f); } wasBliz = bliz;
+            float blizIn = bliz ? Mathf.Clamp01((Time.time - blizFrom - 22f) / 10f) : 0f;
+            Sfx.SetLoop(windL, bliz ? 0.4f * (1f - blizIn) : Mathf.Clamp01(wms / 10f) * 0.35f + 0.05f, me); Sfx.SetLoop(windB, 0.5f * blizIn, me);
         }
         void Sync()
         {

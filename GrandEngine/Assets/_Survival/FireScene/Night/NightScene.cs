@@ -38,7 +38,7 @@ namespace GE.Survival.FireScene
             one = FindAnyObjectByType<OneRig>(); rig = GetComponent<WoodFireRig>(); body = GetComponent<ColdBody>();
             if (rig) rig.fireStaysPut = true; // NIGHT1-FIX-2 (2): burning wood stays in the camp
             if (!settings) { Debug.LogError("NIGHT-1: NightSettings missing"); enabled = false; return; }
-            if (body) { body.Cold = settings.cold; body.WakeCamp = WakeCamp; body.WakeAt = () => (StartAt, StartYaw); body.Woke = Woke; }
+            if (body) { body.Cold = settings.cold; body.WakeCamp = WakeCamp; body.LoseCarried = settings.freeDay && settings.deathLosesCarried; body.WakeAt = () => (StartAt, StartYaw); body.Woke = Woke; }
             look = FindAnyObjectByType<LookTest>(); if (!look) look = new GameObject("Look test (L)").AddComponent<LookTest>();
             if (!GetComponent<FireLampShadows>()) gameObject.AddComponent<FireLampShadows>();
             if (!GetComponent<NightHealth>()) gameObject.AddComponent<NightHealth>();
@@ -158,16 +158,29 @@ namespace GE.Survival.FireScene
         void MildWeather(SnowRig snow)
         {
             var m = settings.mild;
+            var kindNow = m.kind; float windNow = m.windMs;
+            if (settings.freeDay && one.Clock != null)
+            {
+                // FREE-DAY-1: day = the mild weather; dusk = calm and clear a few minutes; night = the night weather, its wind rising
+                bool night = one.Clock.Night; if (night && !wasNight) nightFrom = Time.time; wasNight = night;
+                float into = Time.time - nightFrom;
+                if (night && into < settings.duskCalmMin * 60f) { kindNow = settings.duskKind; windNow = settings.duskWindMs; Phase = "dusk"; }
+                else if (night) { kindNow = settings.nightKind; windNow = Mathf.Lerp(settings.duskWindMs, settings.nightWindMs, Mathf.Clamp01((into - settings.duskCalmMin * 60f) / Mathf.Max(1f, settings.windRiseS))); Phase = "night"; }
+                else Phase = "day";
+                if (snow.Weather.Kind != kindNow && (snow.Weather.Kind == m.kind || snow.Weather.Kind == settings.duskKind || snow.Weather.Kind == settings.nightKind)) snow.Weather.Set(snow.Settings.weather, kindNow);
+            }
             // a debug weather key (Alt) or a gate changed the kind: that weather's own snowfall, its wind as set, the area's air kept
-            if (snow.Weather.Kind != m.kind) { snow.Weather.FallSet = -1f; return; }
-            var p = snow.Settings.weather.Get(m.kind);
-            snow.Weather.WindAdd = m.windMs - p.windMs + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f);
-            snow.Weather.FallSet = m.fallCmH;
+            if (snow.Weather.Kind != kindNow) { snow.Weather.FallSet = -1f; return; }
+            var p = snow.Settings.weather.Get(kindNow);
+            snow.Weather.WindAdd = windNow - p.windMs + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f);
+            snow.Weather.FallSet = kindNow == m.kind ? m.fallCmH : kindNow == settings.nightKind ? settings.nightFallCmH : 0f; // dusk: none
             if (one.Clock == null) { one.AirShiftC = m.dayAirC - p.airC; return; }
             // the air the rig will give (the weather's air + the clock's cooling) moved onto the area's own day/night air
             float want = Mathf.Lerp(m.nightAirC, m.dayAirC, m.flatAir ? DayClock.Daylight(one.Clock.S, one.Clock.T) : DayClock.Warmth(one.Clock.S, one.Clock.T));
             one.AirShiftC = want - (p.airC + DayClock.Offset(snow.Settings.weather.calm.airC, one.Clock.Air, p.nightSwing));
         }
+        bool wasNight; float nightFrom = -9999f;
+        public string Phase { get; private set; } = "day";
         static float GustNow(float gustMs, float periodS)
         {
             float t = Time.time / Mathf.Max(0.5f, periodS);
@@ -267,7 +280,18 @@ namespace GE.Survival.FireScene
             if (body) { body.Warmth = 100f; body.Health = 100f; }
             bool laid = CampDead();
             if (laid) DyingFire();
+            // TODO FREE-DAY-1 (Lead 12-17): on respawn call Coder 2's LoopRig.GiveMatches(LoopSettings.matchesOnRespawn) instead of this, once loop-g's push is merged
             rig.Matches = Mathf.Max(rig.Matches, settings.startMatches);
+            // TODO FREE-DAY-1 (Lead 12-17): empty the pack / hotbar on death through Coder 2's public call (asked for), once it exists
+            if (settings.freeDay && one.Clock != null)
+            {
+                // FREE-DAY-1: you wake at the first camp in the morning; what you carried is gone
+                one.Clock.Set(DayClock.StartT(one.Clock.S)); wasNight = false; Phase = "day";
+                if (one.Snow != null && one.Snow.Weather != null) one.Snow.SetWeatherNow(settings.mild.kind);
+                GE.Survival.Core.Sfx.Play("cold_breath", StartAt + Vector3.up * 1.5f, 1f);
+                rig.Say("you froze. you wake at the first camp, in the morning; what you carried is gone", 6f);
+                return;
+            }
             rig.Say(laid ? "you wake where you started: the camp was dead, its embers laid again" : "you wake where you started; the fire is as you left it");
         }
     }

@@ -38,6 +38,7 @@ namespace GE.Survival.FireScene
         public float FrostShown { get; private set; } = 100f;
         public float LegsShown { get; private set; } = 100f;
         public int Deaths { get; private set; }
+        [System.NonSerialized] public bool LoseCarried; // FREE-DAY-1: death loses what the hands carry
         public bool Dying => dieT >= 0f;
 
         OneRig one; WoodFireRig rig; Walker walker; Transform body; Vector3 bodyBase; int swings0; float lastSwingT = -99f;
@@ -186,7 +187,7 @@ namespace GE.Survival.FireScene
         public void Kill(string say)
         {
             if (Dying || Hold) return;
-            Health = 0f; dieT = 0f; fellAt = walker.transform.position; rig.Say(say);
+            Health = 0f; dieT = 0f; fellAt = walker.transform.position; rig.Say(say); Sfx.Play2D("death_cold", 1f); // FREE-DAY-1: the recorded death sound (quiet: full gain)
         }
         // PLACEHOLDER death: 2.5 s down and fading, the carried wood drops where you fell, then the camp fire, warmth 30, fade back
         void DieStep(float dt)
@@ -196,6 +197,7 @@ namespace GE.Survival.FireScene
             {
                 var fwd = walker.transform.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 1e-3f ? fwd.normalized : Vector3.forward; int i = 0;
                 if (rig.Dragged != null) rig.QAll();
+                if (LoseCarried) foreach (var p in rig.Hands.ToArray()) { p.Held = false; rig.Hands.Remove(p); rig.W.Pieces.Remove(p); } // FREE-DAY-1: lost
                 foreach (var p in rig.Hands.ToArray()) { p.Held = false; rig.Hands.Remove(p); var at = fellAt + fwd * 0.6f + Vector3.Cross(Vector3.up, fwd) * ((i++ % 3) - 1) * 0.25f; rig.PlaceAt(p, at, Vector3.Cross(Vector3.up, fwd)); }
                 if (WakeAt != null) { var (wa, wy) = WakeAt(); wa.y = one.Valley.Ground.SurfaceHeight(wa.x, wa.z); one.Move.Place(wa, wy); }
                 else
