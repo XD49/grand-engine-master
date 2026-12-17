@@ -104,6 +104,7 @@ namespace GE.Survival.Camp
                 var th = items.SetByHand("boulder", p, yaw, 970000 + placed.Count); if (!th) return;
                 th.transform.localScale = Vector3.Scale(th.transform.localScale, new Vector3(k * sx, k * sy, k * sz));
                 th.transform.rotation = Quaternion.Euler(Mathf.Lerp(-14f, 14f, R()), yaw, Mathf.Lerp(-14f, 14f, R()));
+                Cap(th.gameObject);
                 placed.Add((p, r));
             }
             float K() => Mathf.Lerp(settings.mazeScale.x, settings.mazeScale.y, R());
@@ -124,6 +125,22 @@ namespace GE.Survival.Camp
             // the rest: loose boulders round the pockets, keeping the gaps
             for (int tries = 0; placed.Count < settings.mazeCount && tries < 600; tries++) Put(centre + Dir(R() * 360f) * Mathf.Lerp(2f, settings.mazeAcrossM * 0.5f, R()), K());
             MazeN = placed.Count;
+        }
+        // the Lead (12-17): boulders in the rock's grey family with a snow cap on top, not black eggs (the maze's own; the world's boulders are Coder 2's)
+        Material greyMat, capMat;
+        void Cap(GameObject b)
+        {
+            var mr = b.GetComponentInChildren<MeshRenderer>(); var mf = mr ? mr.GetComponent<MeshFilter>() : null; if (!mr || !mf || !mf.sharedMesh) return;
+            if (!greyMat) { greyMat = new Material(mr.sharedMaterial) { name = "maze boulder grey" }; greyMat.SetColor("_BaseColor", settings.boulderGrey); if (greyMat.HasProperty("_Color")) greyMat.SetColor("_Color", settings.boulderGrey); }
+            if (!capMat) { capMat = new Material(mr.sharedMaterial) { name = "maze boulder snow cap" }; capMat.SetColor("_BaseColor", new Color(0.92f, 0.93f, 0.96f)); if (capMat.HasProperty("_Color")) capMat.SetColor("_Color", new Color(0.92f, 0.93f, 0.96f)); if (capMat.HasProperty("_Smoothness")) capMat.SetFloat("_Smoothness", 0.15f); }
+            // the ground's snow is lifted toward the day air by its own shader; a Lit boulder is not, so it read near-black: a flat lift as emission
+            greyMat.EnableKeyword("_EMISSION"); greyMat.SetColor("_EmissionColor", settings.boulderGrey * settings.boulderLift);
+            capMat.EnableKeyword("_EMISSION"); capMat.SetColor("_EmissionColor", new Color(0.92f, 0.93f, 0.96f) * settings.boulderLift * 1.3f);
+            mr.sharedMaterial = greyMat;
+            var cap = new GameObject("snow cap"); cap.transform.SetParent(mr.transform, false);
+            var bb = mf.sharedMesh.bounds; cap.transform.localScale = new Vector3(0.86f, settings.capShare, 0.86f);
+            cap.transform.localPosition = new Vector3(bb.center.x * 0.14f, (1f - settings.capShare) * (bb.center.y + bb.extents.y) + bb.extents.y * 0.04f, bb.center.z * 0.14f);
+            cap.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh; var cr = cap.AddComponent<MeshRenderer>(); cr.sharedMaterial = capMat; cr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
         static Vector2 Mid(Vector3 a, Vector3 b) => new Vector2((a.x + b.x) * 0.5f, (a.z + b.z) * 0.5f);
 

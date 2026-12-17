@@ -110,9 +110,11 @@ Shader "GE/Survival/GroundVertexLit"
                 {
                     float ny = normalize(i.normalWS).y;
                     half rk = saturate((_GE_Rock.x - ny) / max(1e-3, _GE_Rock.x - _GE_Rock.y));
-                    float nzR = ValueNoise(i.positionWS.xz * 0.45 + i.positionWS.y * 0.3) * 0.6 + ValueNoise(i.positionWS.xz * 1.9 + 5.1) * 0.4;
-                    rk = smoothstep(0.2, 0.8, saturate(rk + (nzR - 0.5) * 0.7));
-                    half strata = 0.8 + 0.35 * ValueNoise(float2(i.positionWS.y * 1.6, (i.positionWS.x + i.positionWS.z) * 0.12));
+                    // big patches (6-15 m) with a finer break, not streaks; snow stays where the face eases (a ledge: the slope drops back under the start)
+                    float3 pw = i.positionWS;
+                    float nzR = ValueNoise(pw.xz * 0.07 + pw.y * 0.05) * 0.65 + ValueNoise(pw.xz * 0.31 + pw.y * 0.2 + 7.7) * 0.35;
+                    rk = smoothstep(0.3, 0.7, saturate(rk + (nzR - 0.5) * 0.55));
+                    half strata = 0.88 + 0.2 * ValueNoise(pw.xz * 0.12 + float2(pw.y * 0.09, 3.3));
                     baseCol = lerp(baseCol, _GE_RockCol.rgb * strata, rk); bare = max(bare, rk); rockK = rk;
                 }
                 float3 n = normalize(i.normalWS);

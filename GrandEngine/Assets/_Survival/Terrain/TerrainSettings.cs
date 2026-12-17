@@ -25,7 +25,7 @@ namespace GE.Survival.Terrain
         [Header("PULL-1 (director 12-17): the start at a scouted site, the fog it starts with")]
         [Tooltip("THE PULL-1 SWITCH (menu Survival/Loop/Start: ...): on = the new site at startSiteM with its rock, fog step, clear-day look and expedition; off = the old camp at the world's middle, the e12f993e game")] public bool startSiteOn;
         public Vector2 startSiteM = new Vector2(-264f, -128f);
-        [Tooltip("New site only, the LOW fog: its floor over the start's ground height, m (full below), and the metres over that it thins to nothing; guesses")] public float siteFogFloorM = -6f, siteFogThinM = 45f;
+        [Tooltip("New site only, the LOW fog: its floor over the start's ground height, m (full below), and the metres over that it thins to nothing; guesses")] public float siteFogFloorM = -10f, siteFogThinM = 110f;
         [Tooltip("New site only: Unity's distance haze start / end, m (far ridges tint toward the sky colour by distance, still a shape at 3 km); guess")] public Vector2 siteHazeM = new Vector2(150f, 5200f);
         [Tooltip("New site only: the day fog's distances times this (Lead 12-17: clear day = a thin haze growing with distance, no close fog); guess")] public float siteSightMul = 3f;
         [Tooltip("The fog step at the start (F8 still steps it): 0 = the day fog below, 1 = the plain fog of stepFogM")] public int fogStepAtStart;

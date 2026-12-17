@@ -46,8 +46,8 @@ MonoBehaviour:
   rockOn: 1
   rockFromDeg: 36
   rockFullDeg: 46
-  rockColour: {r: 0.27, g: 0.26, b: 0.25, a: 1}
-  rockKeepDark: 0.85
+  rockColour: {r: 0.4, g: 0.39, b: 0.38, a: 1}
+  rockKeepDark: 0.55
   dayFogOn: 1
   fogClearM: 0
   fogLowM: 10

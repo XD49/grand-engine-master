@@ -54,13 +54,16 @@ namespace GE.Survival.Camp
 
         [Header("PULL-1 (Lead 12-17): the expedition test round the camp (Expedition.cs); guesses unless said")]
         public bool expedition = true;
-        [Tooltip("Boulders in the maze (Lead: 12-20)")] public int mazeCount = 18;
+        [Tooltip("Boulders in the maze (Lead: 12-20)")] public int mazeCount = 16;
+        [Tooltip("The maze boulders' grey (the rock's family) and how tall their snow cap is, share of the boulder's height; guesses")] public Color boulderGrey = new Color(0.45f, 0.445f, 0.44f);
+        [Range(0.1f, 0.9f)] public float capShare = 0.45f;
+        [Tooltip("Their flat light lift (emission share of the colour), so they sit in the grey day like the ground; guess")] public float boulderLift = 0.55f;
         [Tooltip("The maze's middle from the fire, toward the nearest wall, m")] public float mazeAtM = 22f;
         [Tooltip("Gap between neighbours, min / max, m (Lead: 0.8-1.5)")] public Vector2 mazeGapM = new Vector2(0.8f, 1.5f);
         [Tooltip("Each boulder's scale on top of the x2.5 row (Lead: x1.5-x3.5 = 0.6-1.4); each is also squashed / stretched and tilted")] public Vector2 mazeScale = new Vector2(0.6f, 1.4f);
         [Tooltip("A x2.5 boulder's half width before that, m (its collider: 4.8 x 4.4)")] public float mazeHalfM = 2.3f;
         [Tooltip("Dead-end pockets, their distance from the maze middle and their floor's half width, m; the cluster's width, m (Lead: 15-20)")] public int mazePockets = 3;
-        public float mazePocketM = 5.5f, mazeFloorM = 1.0f, mazeAcrossM = 18f;
+        public float mazePocketM = 8f, mazeFloorM = 1.0f, mazeAcrossM = 26f;
         [Tooltip("The far light: nearest / wanted / farthest from the fire, m (Lead: 150-250)")] public Vector3 lightM = new Vector3(150f, 200f, 250f);
         [Tooltip("Its pole, m")] public float lightPoleM = 6f;
         [Tooltip("One slow swell and dark again, s")] public float blinkS = 4f;
