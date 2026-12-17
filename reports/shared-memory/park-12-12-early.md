@@ -895,3 +895,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director: stage 1 thaw approved (ask pending: add "strike the wet seam" to stage 1?); stage 2 needs a brainstorm (scrap = one unit, thaw tool from first scrap); traps parked. Video-mocap reference saved for Art after reset.
 - Both coders stopped or stopping; first play after reset = home PC, branch coder4/pull1-wip.
 - Next is Update 198.
+
+## Update 198 (12-18, studio quiet until the 12-19 reset)
+- Coder 4 STOPPED: coder4/pull1-wip @ d791650e (FROZEN-1b: near corpse downwind/side of the fire, in-sight check counts the bank; NOT probed). Handover coder4-handover-12-18.md. f4's -3 = height (group 166 m out); flat camp ground by day reads +0.5 clothed.
+- Coder 2 STOPPED: loop-g @ 145688bc.
+- First after reset: (1) Lead has Coder 4 run one windowed check of d791650e (near corpse seen, search, clothes, death clears clothes) before READY; (2) director plays on the home PC; (3) Coder 2: GATHER-PLAY stage 1 thaw; (4) stage 2 brainstorm; (5) shorten MEMORY.md (not done, no tokens).
+- Next is Update 199.
