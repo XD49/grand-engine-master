@@ -18,7 +18,7 @@ namespace GE.Survival.Camp
     {
         public CampSettings settings;
         CampRig camp; NightScene ns; WoodFireRig rig; OneRig one; TerrainOne T; ItemsRig items;
-        int laidFor = -1; Transform root; Material glowMat, boxMat; Transform glow; Light farLamp; AudioSource hum; AudioLowPassFilter muffle;
+        Vector3 glowAt; int laidFor = -1; Transform root; Material glowMat, boxMat; Transform glow; Light farLamp; AudioSource hum; AudioLowPassFilter muffle;
         Light lamp; Transform lampBody; float scoopT, saidT = -99f;
         // what a gate / probe reads
         public int MazeN { get; private set; }
@@ -168,7 +168,7 @@ namespace GE.Survival.Camp
             var head = GameObject.CreatePrimitive(PrimitiveType.Cube); head.name = "lamp box"; Destroy(head.GetComponent<Collider>()); head.transform.SetParent(g.transform, false);
             head.transform.localPosition = Vector3.up * (settings.lightPoleM + 0.2f); head.transform.localScale = Vector3.one * 0.45f; head.GetComponent<MeshRenderer>().sharedMaterial = pm;
             var q2 = GameObject.CreatePrimitive(PrimitiveType.Quad); q2.name = "glow (no fog)"; Destroy(q2.GetComponent<Collider>()); glow = q2.transform; glow.SetParent(g.transform, false);
-            glow.localPosition = Vector3.up * (settings.lightPoleM + 0.45f);
+            glow.localPosition = Vector3.up * (settings.lightPoleM + 0.45f); glowAt = glow.position; glow.SetParent(root, true); // drawn along its line of sight (below)
             if (!glowMat) { var sh = Shader.Find("GE/NoFogGlow"); glowMat = sh ? new Material(sh) { name = "far light glow" } : null; }
             var mr = q2.GetComponent<MeshRenderer>(); mr.sharedMaterial = glowMat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
             var lg = new GameObject("light"); lg.transform.SetParent(g.transform, false); lg.transform.localPosition = Vector3.up * (settings.lightPoleM + 0.2f);
@@ -220,7 +220,13 @@ namespace GE.Survival.Camp
             GlowA = night * Mathf.Lerp(0.08f, 1f, on);
             var col = settings.lightColour; col.a = settings.glowAlpha * GlowA; glowMat.SetColor("_Color", col);
             glow.gameObject.SetActive(GlowA > 0.01f);
-            if (cam) { float dist = Vector3.Distance(cam.transform.position, glow.position); glow.rotation = Quaternion.LookRotation(glow.position - cam.transform.position); glow.localScale = Vector3.one * Mathf.Max(1.2f, dist * settings.glowSizePerM); }
+            if (cam)
+            {
+                // the night camera's far clip can be short (the night fog): draw the glow on the same line of sight inside it, its size kept by angle
+                var c = cam.transform.position; var d = glowAt - c; float dist = d.magnitude, put = Mathf.Min(dist, cam.farClipPlane * 0.85f);
+                glow.position = c + d / Mathf.Max(0.01f, dist) * put; glow.rotation = Quaternion.LookRotation(d);
+                glow.localScale = Vector3.one * Mathf.Max(1.2f, dist * settings.glowSizePerM) * (put / Mathf.Max(0.01f, dist));
+            }
             farLamp.intensity = settings.lightIntensity * GlowA; farLamp.enabled = GlowA > 0.02f;
         }
 
