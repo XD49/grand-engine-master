@@ -197,7 +197,7 @@ namespace GE.Survival.Camp
             box.GetComponent<MeshRenderer>().sharedMaterial = boxMat;
             // one small warm glowing slit on its side: it reads as a machine, not a rock (Lead 12-17)
             var slit = GameObject.CreatePrimitive(PrimitiveType.Cube); slit.name = "warm slit"; Destroy(slit.GetComponent<Collider>()); slit.transform.SetParent(box.transform, false);
-            slit.transform.localPosition = new Vector3(0f, 0.18f, -0.505f); slit.transform.localScale = new Vector3(0.45f, 0.06f, 0.02f);
+            slit.transform.localPosition = new Vector3(0f, 0.505f, -0.15f); slit.transform.localScale = new Vector3(0.45f, 0.02f, 0.06f); // on the top face: the part a dig uncovers
             var sm = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "box slit" }; sm.SetColor("_BaseColor", new Color(1f, 0.62f, 0.28f) * 1.6f);
             var sr = slit.GetComponent<MeshRenderer>(); sr.sharedMaterial = sm; sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             // the hump: the box's height + buryM over it, feathered out to the snow as it lies

@@ -67,7 +67,7 @@ namespace GE.Survival.Camp
         [Tooltip("The far light: nearest / wanted / farthest from the fire, m (Lead: 150-250)")] public Vector3 lightM = new Vector3(150f, 200f, 250f);
         [Tooltip("Its pole, m")] public float lightPoleM = 6f;
         [Tooltip("The blink: on, then off, s (Lead 12-17: ~2 on / 3 off)")] public float blinkOnS = 2f, blinkOffS = 3f;
-        [Tooltip("The glow's strength and size (world m per m away: it keeps about the same size on screen)")] public float glowAlpha = 0.9f, glowSizePerM = 0.036f; // x3 (Lead 12-17)
+        [Tooltip("The glow's strength and size (world m per m away: it keeps about the same size on screen)")] public float glowAlpha = 0.9f, glowSizePerM = 0.06f; // x5 (Lead 12-17)
         public Color lightColour = new Color(1f, 0.78f, 0.5f);
         [Tooltip("Its point light at night (lights the pole's foot)")] public float lightIntensity = 4f;
         [Tooltip("The buried box: nearest / wanted / farthest from the fire, m (Lead: 60-100)")] public Vector3 boxM = new Vector3(60f, 80f, 100f);

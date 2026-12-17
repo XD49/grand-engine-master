@@ -163,12 +163,15 @@ namespace GE.Survival.LoopScene.EditorTools
               var far = c0 + dir * 120f; far.y = T.Ground.SurfaceHeight(far.x, far.z);
               GE.Survival.Camp.DayFog.ForceDrift = 0f; yield return Frames(3);
               Debug.Log("LOOPA fog " + Read("low drift"));
-              if (df != null) { Check(Mathf.Abs(df.ShareAt(30f) - 0.5f) < 0.08f && Mathf.Abs(df.ShareAt(45f) - 0.9f) < 0.05f, $"FOG: the near fade (half at 30 m, 90 % at 45 m): {df.ShareAt(30f) * 100f:0} % / {df.ShareAt(45f) * 100f:0} % (weather scale {df.Scale:0.00})");
+              bool site = T.Settings.startSiteOn; // PULL-1 (Lead 12-17): the new site has its own fog targets: near things readable to 60 m, far ridges tinted, not gone
+              if (site && df != null) { Check(df.ShareAt(60f) < 0.4f, $"FOG (site): near things readable to 60 m ({df.ShareAt(60f) * 100f:0} % at 60 m)");
+                                Check(df.ShareAt(1500f) < 0.99f, $"FOG (site): far ridges tinted, not gone ({df.ShareAt(1500f) * 100f:0.0} % at 1.5 km)"); }
+              if (!site && df != null) { Check(Mathf.Abs(df.ShareAt(30f) - 0.5f) < 0.08f && Mathf.Abs(df.ShareAt(45f) - 0.9f) < 0.05f, $"FOG: the near fade (half at 30 m, 90 % at 45 m): {df.ShareAt(30f) * 100f:0} % / {df.ShareAt(45f) * 100f:0} % (weather scale {df.Scale:0.00})");
                                 Check(df.ShareAt(100f) >= 0.999f, $"FOG: low drift: gone by 100 m ({df.ShareAt(100f) * 100f:0.0} %)");  Check(df.ShareAt(3f) > 0.015f && df.ShareAt(3f) < 0.05f && Mathf.Abs(df.ShareAt(10f) - 0.10f) < 0.03f, $"FOG: the body keeps a light fog: {df.ShareAt(3f) * 100f:0.0} % at 3 m, {df.ShareAt(10f) * 100f:0.0} % at 10 m (fogLowShare {df.LowShare:0.00} at {df.LowM:0} m)"); }
               Shot("01f_fog_low_drift", eye, eye + dir * 60f, $"seed {seed}: day fog, the tail at its nearest ({(df ? df.TailEndM : 0f):0} m)");
               GE.Survival.Camp.DayFog.ForceDrift = 1f; yield return Frames(3);
               Debug.Log("LOOPA fog " + Read("high drift"));
-              if (df != null) Check(df.ShareAt(100f) > 0.97f && df.ShareAt(100f) < 0.995f && df.ShareAt(200f) < 1f, $"FOG: high drift: a faint tail at 100 / 200 m ({df.ShareAt(100f) * 100f:0.0} / {df.ShareAt(200f) * 100f:0.0} %)");
+              if (!site && df != null) Check(df.ShareAt(100f) > 0.97f && df.ShareAt(100f) < 0.995f && df.ShareAt(200f) < 1f, $"FOG: high drift: a faint tail at 100 / 200 m ({df.ShareAt(100f) * 100f:0.0} / {df.ShareAt(200f) * 100f:0.0} %)");
               Shot("01g_fog_tail_far", eye, eye + dir * 60f, $"seed {seed}: day fog, the tail far out ({(df ? df.TailEndM : 0f):0} m)");
               GE.Survival.Camp.DayFog.ForceLift = 1f; yield return Frames(3);
               Debug.Log("LOOPA fog " + Read("forced lift"));
@@ -336,7 +339,7 @@ namespace GE.Survival.LoopScene.EditorTools
             Check(loop.BurntFelled > felled0, $"PLAY: a burnt tree of the camp broken by the held strike through the aim ({Time.time - t0:0} s, {loop.Strikes} strikes)");
             yield return Rec(3f);
             // pick the pieces up: crosshair on each, F (the arms)
-            var bits = new List<WoodPiece>(); foreach (var p in rig.W.Pieces) if (p.Id > maxId && !p.Held && p.Kind != "twig") bits.Add(p);
+            var bits = new List<WoodPiece>(); foreach (var p in rig.W.Pieces) if (p.Id > maxId && !p.Held && p.Kind != "twig" && rig.ArmOk(p)) bits.Add(p); // arm pieces only: F on a trunk drags it, and the next F lets it go
             int took = 0;
             foreach (var p in bits)
             {
@@ -557,6 +560,24 @@ namespace GE.Survival.LoopScene.EditorTools
             float onGround = b != null ? b.At.y - gd.SurfaceHeight(b.At.x, b.At.z) : 99f;
             Check(set && Mathf.Abs(onGround) < 0.05f, $"REAL: the bench ghost set by {(setByClick ? "the click" : "F")} ({(b != null ? $"{Flat(b.At - O.Valley.Player.transform.position).magnitude:0.0} m ahead, {onGround * 100f:0} cm off the snow top" : "none")})");
             Shot("05_bench_ghost", null, null, $"seed {seed}: the bench ghost set by real input");
+            // FEED-REAL (Lead 12-17): a stick into the hand, the crosshair on the fire, Q held by the keyboard: laid on it and the fire takes it
+            {
+                WoodPiece fs = null; var me0 = O.Valley.Player.transform.position;
+                foreach (var p in rig.W.Pieces) if (!p.Held && !p.AnyHot && !p.AllAsh && rig.ArmOk(p) && p.Kind == "stick" && Flat(p.Mid - ns.Camp).magnitude > 2f && (fs == null || Flat(p.Mid - me0).magnitude < Flat(fs.Mid - me0).magnitude)) fs = p;
+                if (fs == null || !rig.TakeIntoHand(fs)) Check(false, "REAL: a stick into the hand to feed the fire");
+                else
+                {
+                    float Off() { float bd = 99f; foreach (var g in rig.W.Groups) { if (g.Held || g.Kw <= 0f) continue; bd = Mathf.Min(bd, Flat(rig.AimPoint - g.At).magnitude); } return bd; }
+                    yield return LookAt(ns.Camp, () => Off() < ArmfulSettings.Live.feedReachM * 0.5f);
+                    int fed0 = rig.Fed; float kwA = ns.CampKw(), pk = kwA;
+                    var s = new KeyboardState(); s.Set(Key.Q, true); InputSystem.QueueStateEvent(kb, s); yield return Seconds(ArmfulSettings.Live.allHoldS + 0.4f);
+                    InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return Frames(3);
+                    int fedN = rig.Fed - fed0; float tf = Time.time; while (Time.time - tf < 45f) { pk = Mathf.Max(pk, ns.CampKw()); Frame(); yield return null; }
+                    Debug.Log($"LOOPA real feed: {fs.Kind} #{fs.Id} {fs.Cm:0.0} cm in the hand, crosshair {Off():0.00} m from the fire, Q held by the keyboard: fed {fedN}, held {fs.Held}, {Flat(fs.Mid - ns.Camp).magnitude:0.00} m from the fire centre, hot {fs.AnyHot}; fire {kwA:0.0} -> peak {pk:0.0} kW in 45 s");
+                    Check(fedN > 0 && !fs.Held && fs.AnyHot, $"REAL: a stick laid on the fire by Q held on the keyboard, and it caught (fed {fedN}, hot {fs.AnyHot}, {kwA:0.0} -> {pk:0.0} kW)");
+                    Shot("05b_real_feed", null, null, $"seed {seed}: a stick fed by Q held (real keys)");
+                }
+            }
             // a stick: into the hand, Q sets it down; another, G throws it. Rest against the snow top after 5 s
             var tried = new HashSet<WoodPiece>();
             foreach (var (key, what) in new[] { (Key.Q, "set down (Q)"), (Key.G, "thrown (G)") })
