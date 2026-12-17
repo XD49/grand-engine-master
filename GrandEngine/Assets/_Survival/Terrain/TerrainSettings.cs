@@ -17,6 +17,16 @@ namespace GE.Survival.Terrain
         [Tooltip("Standing trees' height x (drawn + collided; 1 = the fall matches the wood it leaves, Lead 12-17; the felled wood keeps the sim's length)")] public float sizeCTall = 1f;
         [Tooltip("Edge rocks + boulders x (drawn + collided; cobbles stay)")] public float sizeCRock = 2.5f;
         [Header("The ground's look")]
+        [Header("ROCK-1 (Lead 12-17, PULL-1 ruling 1): steep ground draws as dark bare rock (the ground shader, by slope); guesses")]
+        public bool rockOn;
+        [Tooltip("Bare rock starts at / is full at this slope, deg (Lead: above ~40)")] public float rockFromDeg = 36f, rockFullDeg = 46f;
+        public Color rockColour = new Color(0.27f, 0.26f, 0.25f);
+        [Tooltip("How much of the day air's lift the rock keeps off (1 = stays its own dark)")] [Range(0f, 1f)] public float rockKeepDark = 0.85f;
+        [Header("PULL-1 (director 12-17): the start at a scouted site, the fog it starts with")]
+        [Tooltip("On: the walker starts at startSiteM (world x, z), not at the world's middle; the ground window is laid round it")] public bool startSiteOn;
+        public Vector2 startSiteM = new Vector2(-264f, -128f);
+        [Tooltip("The fog step at the start (F8 still steps it): 0 = the day fog below, 1 = the plain fog of stepFogM")] public int fogStepAtStart;
+        [Tooltip("F8's second step: a plain linear fog, start / full white, m (Night1's was 4-38; Lead 12-17 PULL-1: full white at ~90-120 m)")] public Vector2 stepFogM = new Vector2(4f, 38f);
         [Header("Day fog (FOG-DAY 2, director 12-17; Camp/DayFog draws it; all live)")]
         [Tooltip("On: the two-part day fog below (off = the weather's own sight)")] public bool dayFogOn;
         [Tooltip("Near fade: the fog starts here, m (0 = at the eye: the body keeps a light fog)")] public float fogClearM = 0f;

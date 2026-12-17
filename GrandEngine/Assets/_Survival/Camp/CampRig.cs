@@ -31,6 +31,7 @@ namespace GE.Survival.Camp
         public readonly List<ItemThing> Stones = new List<ItemThing>();
         public WoodPiece Lying { get; private set; } // TIER-0: the thin dead tree lying whole by the fire
         public int Planted { get; private set; }
+        public int StonesLaid { get; private set; } // PULL-1: the expedition lays its boulders after (ClearByHand clears them)
         LoopCraft craft; bool stonesDue;
 
         void Awake()
@@ -41,6 +42,7 @@ namespace GE.Survival.Camp
             // PLAIN-BODY: the body is chosen in ColdMannequin.Start (after every Awake): set its name here
             if (settings.plainBody) foreach (var mq in FindObjectsByType<ColdMannequin>(FindObjectsSortMode.None)) mq.body = settings.plainBodyName;
             if (!GetComponent<LoopSfx>()) gameObject.AddComponent<LoopSfx>(); // SFX-1 (Lead 12-17): placeholder sounds
+            if (settings.expedition && !GetComponent<Expedition>()) gameObject.AddComponent<Expedition>().settings = settings; // PULL-1 (Lead 12-17)
             if (!GetComponent<DayFog>()) gameObject.AddComponent<DayFog>(); // FOG-DAY 2 (director 12-17): the near fade + the drifting tail
             if (ns && ns.settings) { ns.settings = Instantiate(ns.settings); ns.settings.snagM = (float[])settings.thinDeadM.Clone(); if (T0 && T0.Settings && T0.Settings.dayFogOn) ns.settings.fog = Vector2.zero; } // FOG-DAY: the land's day sight, not the night scene's 3-27 m
             if (loop && loop.settings)
@@ -127,8 +129,8 @@ namespace GE.Survival.Camp
             int nb = Mathf.Max(8, settings.bearings); var reach = new float[nb];
             for (int b = 0; b < nb; b++)
             {
-                float a = b * 2f * Mathf.PI / nb; var d = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var prev = Vector3.zero; float r = 0f;
-                for (float m = 2f; m <= settings.landLookM; m += 2f) { var p = d * m; if (Wet(p.x, p.z) || Steep(prev, p)) break; r = m; prev = p; }
+                float a = b * 2f * Mathf.PI / nb; var d = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); var o = T.StartSite; var prev = o; float r = 0f; // PULL-1: round the start site
+                for (float m = 2f; m <= settings.landLookM; m += 2f) { var p = o + d * m; if (Wet(p.x, p.z) || Steep(prev, p)) break; r = m; prev = p; }
                 reach[b] = r;
             }
             int best = 0; float bs = -1f;
@@ -238,7 +240,7 @@ namespace GE.Survival.Camp
                     }
                 }
             }
-            Debug.Log($"CAMP stones: {Stones.Count} laid by home");
+            Debug.Log($"CAMP stones: {Stones.Count} laid by home"); StonesLaid++;
         }
     }
 }

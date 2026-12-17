@@ -40,7 +40,7 @@ namespace GE.Survival.Camp
             if (!T) { T = FindAnyObjectByType<TerrainOne>(); one = FindAnyObjectByType<OneRig>(); }
             var s = T ? T.Settings : null;
             if (!T || !T.Ready || s == null || !s.dayFogOn || !T.DayFogSet || !RenderSettings.fog) { Veil(false); On = false; return; }
-            if (T.FogStepNow != 0) { RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 4f; RenderSettings.fogEndDistance = 38f; Veil(false); On = false; return; } // F8: Night1
+            if (T.FogStepNow != 0) { RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = s.stepFogM.x; RenderSettings.fogEndDistance = Mathf.Max(s.stepFogM.x + 1f, s.stepFogM.y); Veil(false); On = false; return; } // F8: the plain step (Night1's 4-38 m unless set)
             On = true; float dt = Time.deltaTime;
 
             // the weather's pull: its own day sight (written this frame by the day look or the snow ladder)

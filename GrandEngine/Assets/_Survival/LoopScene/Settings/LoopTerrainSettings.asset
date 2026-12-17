@@ -39,6 +39,15 @@ MonoBehaviour:
   bornPackedM: 0.15
   bareDayShare: 0
   bareSoil: {r: 0.66, g: 0.6, b: 0.53, a: 1}
+  startSiteOn: 1
+  startSiteM: {x: -264, y: -128}
+  fogStepAtStart: 1
+  stepFogM: {x: 4, y: 110}
+  rockOn: 1
+  rockFromDeg: 36
+  rockFullDeg: 46
+  rockColour: {r: 0.27, g: 0.26, b: 0.25, a: 1}
+  rockKeepDark: 0.85
   dayFogOn: 1
   fogClearM: 0
   fogLowM: 10

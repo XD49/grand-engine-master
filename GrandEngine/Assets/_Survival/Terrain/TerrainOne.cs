@@ -77,7 +77,7 @@ namespace GE.Survival.Terrain
             var input = gameObject.AddComponent<WalkerInput>(); input.Walker = Player; input.Cam = Camera;
 
             Seed = settings.newSeedEachPlay ? Random.Range(1, 1000000) : settings.seed;
-            ViewOptions.Reset(); SetFogStep(0);
+            ViewOptions.Reset(); SetFogStep(settings.fogStepAtStart); // PULL-1: Night1's fog by default where the settings say
             Trees = new GameObject("Ruler trees").AddComponent<TerrainTrees>(); Trees.transform.SetParent(transform, false); Trees.Bind(this);
             Rebuild(true);
             SetFog(0);
@@ -105,12 +105,14 @@ namespace GE.Survival.Terrain
         bool DayFog => settings != null && settings.dayFogOn;
         public bool DayFogSet => DayFog && FogMode != 2; // F1 "no fog" (2) still clears it
         public int FogStepNow => fogStep;
+        // PULL-1: where a fresh land puts the walker (the world's middle unless a site is set)
+        public Vector3 StartSite => settings && settings.startSiteOn ? new Vector3(settings.startSiteM.x, 0f, settings.startSiteM.y) : Vector3.zero;
         public void SetFogStep(int k)
         {
             if (DayFog) { fogStep = k % 2; ApplyDayFog(); return; }
             fogStep = k % FogSteps.Length; ViewOptions.FogEndM = FogSteps[fogStep]; ViewOptions.FogStartM = fogStep == 0 ? 4f : -1f;
         }
-        void ApplyDayFog() { ViewOptions.FogEndM = fogStep == 0 ? Mathf.Max(settings.fogKneeM + 1f, settings.tailFarM) : 38f; ViewOptions.FogStartM = fogStep == 0 ? settings.fogKneeM : 4f; }
+        void ApplyDayFog() { ViewOptions.FogEndM = fogStep == 0 ? Mathf.Max(settings.fogKneeM + 1f, settings.tailFarM) : settings.stepFogM.y; ViewOptions.FogStartM = fogStep == 0 ? settings.fogKneeM : settings.stepFogM.x; }
         public void SetFlakeStep(int k) { flakeStep = k % FlakeSteps.Length; ViewOptions.FlakeMul = FlakeSteps[flakeStep]; }
         static string Curve(AnimationCurve c)
         {
@@ -136,9 +138,15 @@ namespace GE.Survival.Terrain
                 Window = new GroundWindow(Gen, page, Mathf.Max(8, settings.windowChunks), settings.cellSize); Ground = Window.Data;
             }
             else { Window = null; Ground = Gen.Fill(Vector2.zero, settings.patchSize, settings.cellSize); }
+            // PULL-1: a start away from the middle: the window is moved round it before anything stands on it (whole pages)
+            if (Window != null && toStart && StartSite != Vector3.zero)
+            {
+                float pm = Window.Page * settings.cellSize; int si = Mathf.RoundToInt(StartSite.x / pm), sj = Mathf.RoundToInt(StartSite.z / pm);
+                if (si != 0 || sj != 0) Window.Shift(si * Window.Page, sj * Window.Page);
+            }
             GenerateMs = (Time.realtimeSinceStartup - t0) * 1000f;
 
-            var at = toStart ? Vector3.zero : keep; at.y = Ground.SurfaceHeight(at.x, at.z);
+            var at = toStart ? StartSite : keep; at.y = Ground.SurfaceHeight(at.x, at.z);
             t0 = Time.realtimeSinceStartup;
             Chunks = new GameObject("Ground").AddComponent<GroundChunks>(); Chunks.transform.SetParent(worldRoot, false);
             Chunks.RingNear = settings.drawRadius; Chunks.RingFar = settings.dropRadius; Chunks.Focus = at; Chunks.MaxRebuildsPerFrame = 4;
@@ -154,7 +162,7 @@ namespace GE.Survival.Terrain
             float axisYaw = Mathf.Atan2(Gen.Axis.x, Gen.Axis.y) * Mathf.Rad2Deg; // look up the valley
             Player.Place(at, toStart ? axisYaw : Player.transform.eulerAngles.y);
             if (toStart) Camera.ResetView(axisYaw);
-            ColdFloorY = Gen.Valley != null && settings.shape.valley.fromNet ? Gen.Height(0f, 0f) : float.NaN;
+            ColdFloorY = Gen.Valley != null && settings.shape.valley.fromNet ? Gen.Height(StartSite.x, StartSite.z) : float.NaN; // PULL-1: the cold floor at the start (the camp feels as before)
             builtKey = Key(); pendingKey = null; Builds++; Ready = true;
             if (Gen.Valley != null) Debug.Log("BIOME " + Gen.Valley.Describe());
             Debug.Log($"TERRAIN seed {Seed}: {Ground.Nx}x{Ground.Nz} points ({settings.patchSize:0} m at {settings.cellSize} m) generated in {GenerateMs:0} ms; " +
@@ -290,7 +298,7 @@ namespace GE.Survival.Terrain
             if (mapTex != null) Destroy(mapTex);
             mapTex = TerrainMap.Save(Gen, MapMetres, 1024, settings.patchSize, Gen.Valley != null ? TerrainMap.ValleyPath(Seed) : TerrainMap.DefaultPath(Seed), true); mapKey = builtKey;
         }
-        void OnDestroy() { if (mapTex != null) Destroy(mapTex); Window?.Dispose(); GE.Survival.Core.ViewOptions.FarClipMinM = 0f; }
+        void OnDestroy() { Shader.SetGlobalVector(idRock, Vector4.zero); if (mapTex != null) Destroy(mapTex); Window?.Dispose(); GE.Survival.Core.ViewOptions.FarClipMinM = 0f; }
 
         void DrawMap()
         {
@@ -340,8 +348,11 @@ namespace GE.Survival.Terrain
         }
 
         public void SetHighView(bool on) { HighView = on; Camera.enabled = !on; }
+        static readonly int idRock = Shader.PropertyToID("_GE_Rock"), idRockCol = Shader.PropertyToID("_GE_RockCol");
         void LateUpdate()
         {
+            // ROCK-1: the ground shader's bare rock on steep ground (globals: off unless this land says so)
+            if (settings) { Shader.SetGlobalVector(idRock, settings.rockOn ? new Vector4(Mathf.Cos(settings.rockFromDeg * Mathf.Deg2Rad), Mathf.Cos(settings.rockFullDeg * Mathf.Deg2Rad), 1f, settings.rockKeepDark) : Vector4.zero); Shader.SetGlobalColor(idRockCol, settings.rockColour); }
             if (!HighView || !Ready) return;
             // above and behind the walker, 900 m out, looking down at it; the mouse turns it (FollowCamera's yaw)
             var p = Player.transform.position; var yaw = Quaternion.Euler(0f, Camera.Yaw, 0f);

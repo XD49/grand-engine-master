@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.Camp",
     "rootNamespace": "GE.Survival.Camp",
-    "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Items", "GE.Survival.Loop", "GE.Survival.Move", "GE.Survival.WeatherLook"],
+    "references": ["GE.Survival.Core", "GE.Survival.Terrain", "GE.Survival.One", "GE.Survival.Snow", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Items", "GE.Survival.Loop", "GE.Survival.Move", "GE.Survival.WeatherLook", "Unity.InputSystem"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

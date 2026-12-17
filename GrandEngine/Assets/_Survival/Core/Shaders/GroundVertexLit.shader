@@ -51,6 +51,7 @@ Shader "GE/Survival/GroundVertexLit"
             CBUFFER_END
             half4 _GE_WxPk; // the BAND fix: x = share of the packed tint kept by day (0 = none, 1 = all), y = day feather of the packed edge 0..1
             half _GE_BareDay; // PIT-LIGHT (director 12-17): by day bare ground takes this share of the air-colour lift (0 = off, night 0)
+            half4 _GE_Rock; half4 _GE_RockCol; // ROCK-1 (PULL-1, Lead 12-17): x/y = cos of the slope where bare rock starts / is full, z = on (0 = off: as before), w = how much of the day air lift the rock keeps off
             half4 _GE_Wx; // WX-DAY (the WX-0 port): rgb = the day air, a = how far flat open snow goes to it (0 = off: the look as before)
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; float2 uv1 : TEXCOORD1; };
@@ -102,6 +103,18 @@ Shader "GE/Survival/GroundVertexLit"
                     pkShow = pk * t;
                     baseCol = lerp(baseCol, _SnowColor.rgb * _Tint.rgb * lerp(half3(1, 1, 1), _PackedTint.rgb, pk), t); bare = 1 - t;
                 }
+                // ROCK-1 (Lead 12-17 ruling 1): steep ground draws as dark bare rock (the snow does not hold there), so a wall reads as a
+                // wall: by the slope, its line broken by noise, faint strata along the height
+                half rockK = 0;
+                if (_GE_Rock.z > 0)
+                {
+                    float ny = normalize(i.normalWS).y;
+                    half rk = saturate((_GE_Rock.x - ny) / max(1e-3, _GE_Rock.x - _GE_Rock.y));
+                    float nzR = ValueNoise(i.positionWS.xz * 0.45 + i.positionWS.y * 0.3) * 0.6 + ValueNoise(i.positionWS.xz * 1.9 + 5.1) * 0.4;
+                    rk = smoothstep(0.2, 0.8, saturate(rk + (nzR - 0.5) * 0.7));
+                    half strata = 0.8 + 0.35 * ValueNoise(float2(i.positionWS.y * 1.6, (i.positionWS.x + i.positionWS.z) * 0.12));
+                    baseCol = lerp(baseCol, _GE_RockCol.rgb * strata, rk); bare = max(bare, rk); rockK = rk;
+                }
                 float3 n = normalize(i.normalWS);
                 // with the world position URP fades the sun's shadow out at the shadow distance (as Lit does); without it, ground past
                 // the distance sampled a junk cascade: thin dark lines up far walls (TERRAIN-1)
@@ -144,7 +157,7 @@ Shader "GE/Survival/GroundVertexLit"
                     half rel = clamp(dot(col, half3(0.2126, 0.7152, 0.0722)) / max(1e-3, dot(flatLit, half3(0.2126, 0.7152, 0.0722))), 0, 1.25);
                     // PIT-LIGHT: bare ground goes too, by bd: it keeps its own ratio against flat snow (soil stays darker) but rises
                     // with the day like the snow round it, so a bare pit floor no longer reads black against the air-white snow
-                    col = lerp(col, _GE_Wx.rgb * rel, _GE_Wx.a * saturate(snowK + bare * bd));
+                    col = lerp(col, _GE_Wx.rgb * rel, _GE_Wx.a * saturate(snowK + bare * bd) * (1 - rockK * _GE_Rock.w));
                 }
                 return half4(lerp(col, MixFog(col, i.fog), _FogMax), 1);
             }

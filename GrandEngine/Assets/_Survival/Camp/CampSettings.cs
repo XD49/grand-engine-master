@@ -52,6 +52,31 @@ namespace GE.Survival.Camp
         [Tooltip("... and this far to the side, so the fire shows beside his body, m")] public float startSideM = 1.3f;
         [Tooltip("Items of these ids are hidden in this scene (boughs hang on spruces the land draws as bare poles: a floating blob; the boulder stand-in, a flat grey sphere, reads as a disc in the air until its art comes)")] public string[] hideItemIds = { "boughs" }; // the boulder shows since SIZE-C (Lead 12-17): x2.5, sunk a third
 
+        [Header("PULL-1 (Lead 12-17): the expedition test round the camp (Expedition.cs); guesses unless said")]
+        public bool expedition = true;
+        [Tooltip("Boulders in the maze (Lead: 12-20)")] public int mazeCount = 18;
+        [Tooltip("The maze's middle from the fire, toward the nearest wall, m")] public float mazeAtM = 22f;
+        [Tooltip("Gap between neighbours, min / max, m (Lead: 0.8-1.5)")] public Vector2 mazeGapM = new Vector2(0.8f, 1.5f);
+        [Tooltip("Each boulder's scale on top of the x2.5 row (Lead: x1.5-x3.5 = 0.6-1.4); each is also squashed / stretched and tilted")] public Vector2 mazeScale = new Vector2(0.6f, 1.4f);
+        [Tooltip("A x2.5 boulder's half width before that, m (its collider: 4.8 x 4.4)")] public float mazeHalfM = 2.3f;
+        [Tooltip("Dead-end pockets, their distance from the maze middle and their floor's half width, m; the cluster's width, m (Lead: 15-20)")] public int mazePockets = 3;
+        public float mazePocketM = 5.5f, mazeFloorM = 1.0f, mazeAcrossM = 18f;
+        [Tooltip("The far light: nearest / wanted / farthest from the fire, m (Lead: 150-250)")] public Vector3 lightM = new Vector3(150f, 200f, 250f);
+        [Tooltip("Its pole, m")] public float lightPoleM = 6f;
+        [Tooltip("One slow swell and dark again, s")] public float blinkS = 4f;
+        [Tooltip("The glow's strength and size (world m per m away: it keeps about the same size on screen)")] public float glowAlpha = 0.9f, glowSizePerM = 0.012f;
+        public Color lightColour = new Color(1f, 0.78f, 0.5f);
+        [Tooltip("Its point light at night (lights the pole's foot)")] public float lightIntensity = 4f;
+        [Tooltip("The buried box: nearest / wanted / farthest from the fire, m (Lead: 60-100)")] public Vector3 boxM = new Vector3(60f, 80f, 100f);
+        public Vector3 boxSize = new Vector3(1.0f, 0.45f, 0.7f);
+        [Tooltip("Snow over its top, m (Lead: 0.4-0.6); the hump feathers out over this, m")] public float buryM = 0.5f, humpFeatherM = 2f;
+        [Tooltip("The hum: Sound's clip id (Resources/Sfx), and the stand-in until it lands (a real recording, pitched)")] public string humClip = "hum_buried_loop", humStandIn = "wind_light_loop";
+        public float humStandInPitch = 0.45f, humVol = 0.9f;
+        [Tooltip("Heard out to, m (Lead: ~40); muffled to this low-pass while buried, Hz")] public float humHeardM = 40f, humBuriedHz = 700f;
+        [Tooltip("Hand dig (hold Z): one scoop every s, this deep, over this radius, m")] public float scoopS = 0.35f, scoopM = 0.07f, scoopRadiusM = 0.6f;
+        [Tooltip("The lamp: range m (Lead: 8-10), intensity, colour")] public float lampRangeM = 9f, lampIntensity = 3f;
+        public Color lampColour = new Color(1f, 0.86f, 0.62f);
+
         [Header("The scorch in a fire's melt pit (PitScorch, drawing only)")]
         [Tooltip("The pit's middle is darkened to this (multiplied; white = none) (guess)")] public Color scorchShade = new Color(0.55f, 0.53f, 0.5f);
         [Tooltip("The scorch stops this far inside the pit's edge, m")] public float scorchInsetM = 0.1f;
