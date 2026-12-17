@@ -609,6 +609,41 @@ namespace GE.Survival.Terrain
         // halved to 0.25 m), started at the nearer of the lines' bound (net: the nearest wet line point less its full wet reach;
         // hand-built: the river less its) and the still waters' boxes: most land returns at once. POINT-2: the edge is Wet's own,
         // so the sign flips exactly where the water is drawn. In the water: rings out to the first dry point (negative).
+        // WATER-W (Lead 12-17, for the item placer): is any water within reach of a world point? WaterNear's own stages and tests,
+        // so the same answer as WaterNear(x, z, reach).Water != None, but it stops at the first water found, skips a stage whose
+        // bound is past the reach and does none of WaterNear's after-work (surface, flow, bend)
+        public bool WaterWithin(float x, float z, float reach)
+        {
+            var m = new Vector2(x + SpawnM.x, z + SpawnM.y);
+            if (Wet(m)) return true;
+            float best = reach;
+            if (net != null)
+            {
+                int k = NearestWetLine(m, out float d);
+                if (k >= 0 && d - WetReach(k) - 1f < best)
+                {
+                    float e = MarchTo(m, Foot(m, k), Mathf.Max(0f, d - WetReach(k) - 1f), out _);
+                    if (e < best) return true;
+                    if (e > 0.25f && e <= NearRingM) { float rr = NearRings(m, e, out var qr); if (rr < best && NearestWetLine(qr, out _) >= 0) return true; }
+                }
+                if (InJunction(m)) { float r = RingOut(m, 0.5f, best + 1f, Wet, out var qj); if (r < best && NearestWetLine(qj, out _) >= 0) return true; }
+            }
+            else if (river != null && river.Length > 1)
+            {
+                int k = NearestRiverIndex(m); float d = (river[k] - m).magnitude;
+                if (d - S.channelFlatM - 7f < best && MarchTo(m, Foot(m, k), Mathf.Max(0f, d - S.channelFlatM - 7f), out _) < best) return true;
+            }
+            float bound = float.MaxValue;
+            foreach (var w in waters)
+            {
+                var b = w.Box; float dx = Mathf.Max(0f, Mathf.Max(b.xMin - m.x, m.x - b.xMax)), dz = Mathf.Max(0f, Mathf.Max(b.yMin - m.y, m.y - b.yMax));
+                if (dx >= best || dz >= best) continue; float bd = Mathf.Sqrt(dx * dx + dz * dz);
+                if (bd <= 0f) { Shape(w, m, out float q); bd = Mathf.Max(0f, (q - 1f) * w.QM * EdgeSafe - 2f); }
+                bound = Mathf.Min(bound, bd);
+            }
+            if (bound < best) { float r = RingOut(m, Mathf.Max(1f, bound), best, StillWet, out var q); if (r < best && WaterKindAt(q) != PointWater.None) return true; }
+            return false;
+        }
         public const float BendRefM = 30f;  // (guess) a bend this tight or tighter is strength 1; past ~200 m radius it reads straight
         public void WaterNear(float x, float z, float maxM, ref PointInfo p)
         {

@@ -100,6 +100,15 @@ namespace GE.Survival.LoopScene.EditorTools
               for (int j = -200; j <= 200; j++) for (int i = -200; i <= 200; i++) { float x = i * 2f, z = j * 2f, d = x * x + z * z; if (d >= bd) continue; float wl = g.WaterLevel(x, z); if (wl > g.Height(x, z) + 0.05f) { bd = d; lvl = wl; } }
               Check(bd < float.MaxValue && home - lvl >= 1.4f, $"home (= the page dot) {home - lvl:0.00} m over its nearest water, {Mathf.Sqrt(bd):0} m away"); }
 
+            {   // WATER-W: ValleyMap.WaterWithin = WaterNear(..).Water != None, faster (Lead: ~46 us vs ~0.9 ms)
+                var vm = g.Valley; var rnd = new System.Random(7); int same = 0, n = 3000, wet = 0; var pi = new PointInfo();
+                var xs = new float[n]; var zs = new float[n]; var rs = new float[n]; for (int i = 0; i < n; i++) { xs[i] = (float)(rnd.NextDouble() * 400 - 200); zs[i] = (float)(rnd.NextDouble() * 400 - 200); rs[i] = i % 3 == 0 ? 4f : i % 3 == 1 ? 1.5f : 12f; }
+                var sw = System.Diagnostics.Stopwatch.StartNew(); var a = new bool[n]; for (int i = 0; i < n; i++) { pi = new PointInfo(); vm.WaterNear(xs[i], zs[i], rs[i], ref pi); a[i] = pi.Water != PointWater.None; }
+                double tOld = sw.Elapsed.TotalMilliseconds * 1000.0 / n; sw.Restart();
+                for (int i = 0; i < n; i++) { bool b = vm.WaterWithin(xs[i], zs[i], rs[i]); if (b == a[i]) same++; if (b) wet++; }
+                double tNew = sw.Elapsed.TotalMilliseconds * 1000.0 / n;
+                Check(same == n, $"WATER-W: ValleyMap.WaterWithin agrees with WaterNear at {same} / {n} points ({wet} with water in reach 1.5/4/12 m); {tNew:0} us a call vs {tOld:0} us");
+            }
             // 2. the start: a dying fire, hands only, the burnt patch, the snags and the stand
             Check(ns.Settings.startKit.Count == 0 && rig.Matches == 0, $"hands only: kit [{string.Join(",", ns.Settings.startKit)}], matches {rig.Matches}");
             Check(!loop.CampDead(), $"the starter fire is alive: {ns.CampKw():0.0} kW");
@@ -435,7 +444,7 @@ namespace GE.Survival.LoopScene.EditorTools
             var dying = typeof(NightScene).GetMethod("DyingFire", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             var c = ns.Camp; int caught = 0, tries = 0;
             var cb = rig.GetComponent<ColdBody>(); bool hold0 = cb && cb.Hold; if (cb) { cb.Warmth = 100f; cb.Hold = true; } // the trials test the fire, not the cold (the long gate froze him once)
-            { var pp = O.Valley.Player.transform.position; var eye = pp + Flat(pp - c).normalized * 2.6f + Vector3.up * 1.6f; Shot("01p_plain_body", eye, pp + Vector3.up * 0.9f, "PLAIN-BODY: the player's body by the fire (its grey 0.45, matte)");
+            { var pp = O.Valley.Player.transform.position; var eye = pp + Flat(pp - c).normalized * 2.6f + Vector3.up * 1.6f; Shot("01p_plain_body", eye, pp + Vector3.up * 0.9f, "PLAIN-BODY: the player's body by the fire (its grey 0.8, matte: the Lead's pick)");
               // the same at a lighter grey (0.8), for the Lead to compare: instance materials, put back after
               Transform bd = null; foreach (Transform ch in O.Valley.Player.transform) if (ch.name.StartsWith("Body: ") && ch.gameObject.activeInHierarchy) bd = ch;
               var rs = bd ? bd.GetComponentsInChildren<Renderer>() : new Renderer[0]; var keep = new Material[rs.Length][];

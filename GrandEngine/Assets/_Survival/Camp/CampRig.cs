@@ -60,11 +60,13 @@ namespace GE.Survival.Camp
             if (plantedFor == null) one.Snow.WindDeg = Mathf.Repeat(Mathf.Atan2(LandDir.x, LandDir.z) * Mathf.Rad2Deg + 180f, 360f);
         }
 
-        float hideAt;
+        // OPEN-SPEED (Lead 12-17): the hidden ids go to ItemsRig.Hide once: their rows are skipped when a cell is made (no search each second)
+        bool hideSet;
         void HideItems()
         {
-            if (Time.time < hideAt || settings.hideItemIds == null || settings.hideItemIds.Length == 0) return; hideAt = Time.time + 1f;
-            foreach (var it in FindObjectsByType<ItemThing>(FindObjectsSortMode.None)) if (it.gameObject.activeSelf && System.Array.IndexOf(settings.hideItemIds, it.Id) >= 0) it.gameObject.SetActive(false);
+            if (hideSet || settings.hideItemIds == null || settings.hideItemIds.Length == 0) return;
+            if (!items) items = FindAnyObjectByType<ItemsRig>(); if (!items) return;
+            items.Hide(settings.hideItemIds); hideSet = true;
         }
 
         void LateUpdate()
