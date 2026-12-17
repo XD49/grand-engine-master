@@ -205,3 +205,5 @@
 - [Free day, hard night](free-day-hard-night.md) — 12-19 APPROVED: no cold by day on low ground, cold by height/night/storm, camp anywhere + matches, death = first spawn + lose carried; places give materials
 - [Sandbox + building talk 12-19](sandbox-building-direction-12-19.md) — loves GTA/Minecraft/Factorio; generous wood, fence-post wall building on a grid, radar map craftable, fog days, sniper enemies; UI is NOT banned (only the comic smelter dial)
 - [Play 3 verdict 12-18](play3-newsite-verdict-12-18.md) — free day works ("I want to explore"), night did nothing; wind steals heat/eats wood approved; view 1 km + fog; building ideas pending
+- [Playground standard](playground-standard.md) — 12-18 rule: playground = one world minus the world, same code + settings, no copies; integration = switching on
+- [Wood + building rules 12-18](wood-and-building-rules-12-18.md) — APPROVED: log/stick/kindling only, split logs to sticks, 1 m self-shaping stick walls, log columns, floor/roof; BUILD-PLAY-1
