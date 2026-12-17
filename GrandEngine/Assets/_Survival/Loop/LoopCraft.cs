@@ -193,7 +193,7 @@ namespace GE.Survival.Loop
                 var w = inv.Inv.WornAt(inv.Inv.Selected);
                 if (w != null && inv.Inv.Wear(w, all - swingsSeen))
                 {
-                    AxesBroken++; LoopSound.Play(LoopSound.ToolBreaks, Me); dig.Hold = false; dig.Stowed = true;
+                    AxesBroken++; LoopSound.Play(LoopSound.ToolBreaks, Me); GE.Survival.Core.Sfx.Play("tool_break", Me); dig.Hold = false; dig.Stowed = true; // the sound: Coder 4's Sfx (no such clip yet = silent)
                     Note("the axe breaks: make a new one (1 stick + 1 stone)", 5f); Debug.Log($"TIER-0 the axe broke after {w.Max} strikes");
                 }
             }

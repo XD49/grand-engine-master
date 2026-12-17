@@ -87,39 +87,12 @@ namespace GE.Survival.Loop.EditorTools
             yield return GateInput.Click(); yield return Frames(3);
             Check(tabOpen && bSame && tabShut && CursorGate.Locked, $"Tab opens the pack ({tabOpen}), B does nothing ({bSame}), Tab closes it ({tabShut}); the cursor locked again");
 
-            // ---------------- 1. the dying fire fed (sticks lying by the camp: F, the bar, hold Q on the fire) ----------------
             Debug.Log($"LOOPC T0 the camp fire at wake: {ns.CampKw():0.00} kW");
-            {
-                var taken = new HashSet<WoodPiece>();
-                for (int i = 0; i < 5; i++)
-                {
-                    WoodPiece s = null; float sd = float.MaxValue;
-                    foreach (var p in rig.W.Pieces) if ((p.Kind == "stick" || p.Kind == "twig") && !p.Held && !p.Carried && !p.AnyHot && !taken.Contains(p) && Flat(p.Mid - fire).magnitude > 1.2f) { float d = Flat(p.Mid - fire).magnitude; if (d < sd) { sd = d; s = p; } }
-                    if (s == null) break; taken.Add(s); yield return TakeThing(s.Mid);
-                }
-                yield return Walk(Stop(fire, 1.4f), 0.35f); int fed = 0; float kwF = ns.CampKw();
-                for (int round = 0; round < 8; round++)
-                {
-                    if (rig.Hands.Count == 0)
-                    {
-                        int place = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (!inv.Inv.Slots[i].Empty && inv.Inv.Slots[i].Things[inv.Inv.Slots[i].Count - 1] is WoodPiece) { place = i; break; }
-                        if (place < 0) break;
-                        if (inv.Inv.Selected != place) yield return GateInput.Tap(GateInput.Digit(place));
-                        float w0 = Time.time; while (rig.Live == null && Time.time - w0 < 3f) yield return null;
-                        if (rig.Live == null) break;
-                    }
-                    yield return Look(fire + Vector3.up * 0.1f, 0.8f); yield return Seconds(0.3f);
-                    int n0 = rig.Hands.Count; yield return GateInput.HoldFor(Key.Q, 0.8f); yield return Seconds(0.4f); if (rig.Hands.Count < n0) fed += n0 - rig.Hands.Count;
-                }
-                if (inv.Inv.Selected >= 0) yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected));
-                yield return Seconds(6f);
-                Check(fed >= 1 && !loop.RunOver, $"the dying fire fed by hand: {fed} sticks / kindling laid on by hold Q, {kwF:0.00} -> {ns.CampKw():0.00} kW");
-            }
 
             // ---------------- 2. the fallen thin tree: dragged to the fire by one end, pushed in, it burns ----------------
             WoodPiece tree = null;
             foreach (var p in rig.W.Pieces) if (p.Name == "thin tree" && Flat(p.Mid - fire).magnitude < ls.fallenToM + ls.fallenH + 2f && (tree == null || p.Len > tree.Len)) tree = p;
-            Check(tree != null && loop.Fallen.Count == ls.fallenCount, $"the fallen thin tree lies by the camp: {(tree != null ? $"'{tree.Name}' #{tree.Id} {tree.Len:0.0} m, {tree.Cm:0.0} cm eq, {tree.Kg:0.0} kg, {Flat(tree.Mid - fire).magnitude:0.0} m from the fire" : "none")}");
+            Check(tree != null, $"the fallen thin tree lies by the camp ({(loop.Fallen.Count > 0 ? "the loop's stand-in" : "the camp's own, Coder 4")}): {(tree != null ? $"'{tree.Name}' #{tree.Id} {tree.Len:0.0} m, {tree.Cm:0.0} cm eq, {tree.Kg:0.0} kg, {Flat(tree.Mid - fire).magnitude:0.0} m from the fire" : "none")}");
             float catchS = -1f;
             if (tree != null)
             {
@@ -139,29 +112,70 @@ namespace GE.Survival.Loop.EditorTools
                     Check(tookEnd, "F on its far end: taken to push it in");
                     if (tookEnd)
                     {
-                        float Inner() => Mathf.Min(Flat(tree.A - fire).magnitude, Flat(tree.B - fire).magnitude);
+                        // the flames' middle: the burning pile nearest the camp (it is not the camp mark: the pit, the feeding)
+                        var hearth = fire; float hk = -1f; foreach (var gr in rig.W.Groups) if (Flat(gr.At - fire).magnitude < 2.5f && gr.Kw > hk) { hk = gr.Kw; hearth = gr.At; }
+                        Debug.Log($"LOOPC T0 the flames' middle: {Flat(hearth - fire).magnitude:0.00} m off the camp mark ({hk:0.0} kW)");
+                        float Inner() => Mathf.Min(Flat(tree.A - hearth).magnitude, Flat(tree.B - hearth).magnitude);
                         // as a player steers it: swing the held end sideways (about the end on the ground) till the tree points at the
-                        // fire, then walk in along it; twice over
+                        // hearth, then walk in along it; twice over
                         for (int pass = 0; pass < 3 && Inner() > 0.3f; pass++)
                         {
-                            bool aIn = Flat(tree.A - fire).magnitude < Flat(tree.B - fire).magnitude; var inner = Flat(aIn ? tree.A : tree.B); var grip = Flat(aIn ? tree.B : tree.A);
-                            var radial = (inner - Flat(fire)).sqrMagnitude > 0.01f ? (inner - Flat(fire)).normalized : (grip - inner).normalized;
+                            bool aIn = Flat(tree.A - hearth).magnitude < Flat(tree.B - hearth).magnitude; var inner = Flat(aIn ? tree.A : tree.B); var grip = Flat(aIn ? tree.B : tree.A);
+                            var radial = (inner - Flat(hearth)).sqrMagnitude > 0.01f ? (inner - Flat(hearth)).normalized : (grip - inner).normalized;
                             float L2 = Flat(grip - inner).magnitude, reach = Flat(grip - pl.position).magnitude;
                             var swingTo = inner + radial * (L2 + reach); swingTo.y = g.SurfaceHeight(swingTo.x, swingTo.z);
                             yield return Walk(swingTo, 0.2f, 30f); yield return Frames(8);
-                            float miss = Vector3.Cross(Flat(grip - inner).normalized, Flat(fire) - inner).magnitude;
-                            Debug.Log($"LOOPC T0 push pass {pass}: swung: the line misses the fire's middle by {miss:0.00} m, inner end {Inner():0.00} m");
-                            // walk in along the line, a step at a time, till the inner end is in the fire's middle
-                            for (float step = 0f; step < 4f && Inner() > 0.3f && Flat(pl.position - fire).magnitude > 1.3f; step += 0.35f)
+                            float miss = Vector3.Cross(Flat(grip - inner).normalized, Flat(hearth) - inner).magnitude;
+                            Debug.Log($"LOOPC T0 push pass {pass}: swung: the line misses the hearth's middle by {miss:0.00} m, inner end {Inner():0.00} m");
+                            // walk in along the line, a step at a time, till the inner end is in the hearth's middle
+                            for (float step = 0f; step < 4f && Inner() > 0.3f && Flat(pl.position - hearth).magnitude > 1.3f; step += 0.35f)
                             {
                                 var inTo = Flat(pl.position) - radial * Mathf.Min(0.35f, Inner()); inTo.y = g.SurfaceHeight(inTo.x, inTo.z);
                                 yield return Walk(inTo, 0.12f, 10f); yield return Frames(6);
                             }
-                            Debug.Log($"LOOPC T0 push pass {pass}: walked in: body {Flat(pl.position - fire).magnitude:0.00} m from the fire's middle, inner end {Inner():0.00} m, dragged {rig.Dragged == tree}");
+                            Debug.Log($"LOOPC T0 push pass {pass}: walked in: body {Flat(pl.position - hearth).magnitude:0.00} m from the hearth's middle, inner end {Inner():0.00} m, dragged {rig.Dragged == tree}");
                         }
                         yield return GateInput.Tap(Key.F); yield return Frames(4);
-                        Check(rig.Dragged == null && Inner() < 0.6f, $"walked into the fire: pushed in, its inner end {Inner():0.00} m from the fire's middle; F let go");
-                        float tb = Time.time; while (!Burning(tree) && Time.time - tb < 240f) { Warm(); yield return null; }
+                        Check(rig.Dragged == null && Inner() < 0.6f, $"walked into the hearth: pushed in, its inner end {Inner():0.00} m from the hearth's middle; F let go");
+            // ---------------- 1b. the tree in, the dying fire fed onto it (sticks lying by the camp: F, the bar, hold Q on the fire) ----------------
+            {
+                var taken = new HashSet<WoodPiece>();
+                for (int i = 0; i < 5; i++)
+                {
+                    WoodPiece s = null; float sd = float.MaxValue;
+                    foreach (var p in rig.W.Pieces) if ((p.Kind == "stick" || p.Kind == "twig") && !p.Held && !p.Carried && !p.AnyHot && !taken.Contains(p) && Flat(p.Mid - fire).magnitude > 1.2f) { float d = Flat(p.Mid - fire).magnitude; if (d < sd) { sd = d; s = p; } }
+                    if (s == null) break; taken.Add(s); yield return TakeThing(s.Mid);
+                }
+                yield return Walk(Stop(hearth, 1.4f), 0.35f); int fed = 0; float kwF = ns.CampKw();
+                for (int round = 0; round < 8; round++)
+                {
+                    if (rig.Hands.Count == 0)
+                    {
+                        int place = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (!inv.Inv.Slots[i].Empty && inv.Inv.Slots[i].Things[inv.Inv.Slots[i].Count - 1] is WoodPiece) { place = i; break; }
+                        if (place < 0) break;
+                        if (inv.Inv.Selected != place) yield return GateInput.Tap(GateInput.Digit(place));
+                        float w0 = Time.time; while (rig.Live == null && Time.time - w0 < 3f) yield return null;
+                        if (rig.Live == null) break;
+                    }
+                    yield return Look(hearth + Vector3.up * 0.1f, 0.8f); yield return Seconds(0.3f);
+                    int n0 = rig.Hands.Count; yield return GateInput.HoldFor(Key.Q, 0.8f); yield return Seconds(0.4f); if (rig.Hands.Count < n0) fed += n0 - rig.Hands.Count;
+                }
+                if (inv.Inv.Selected >= 0) yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected));
+                yield return Seconds(6f);
+                Check(fed >= 1 && !loop.RunOver, $"the dying fire fed by hand: {fed} sticks / kindling laid on by hold Q, {kwF:0.00} -> {ns.CampKw():0.00} kW");
+            }
+                        float tb = Time.time, nextLog = 0f;
+                        while (!Burning(tree) && Time.time - tb < 240f)
+                        {
+                            Warm();
+                            if (Time.time - tb >= nextLog)
+                            {
+                                nextLog += 20f; int hi = 0; for (int q = 1; q < tree.S.Length; q++) if (tree.S[q].Heat > tree.S[hi].Heat) hi = q; var sg = tree.S[hi];
+                                string gs = ""; foreach (var gr in rig.W.Groups) if (Flat(gr.At - fire).magnitude < 3f) gs += $"[{gr.Kw:0.0} kW, {gr.Burning} burning, flame {gr.FlameM:0.00} m, {Flat(gr.At - sg.At).magnitude:0.00} m off, dy {sg.At.y - gr.At.y:+0.00;-0.00}] ";
+                                Debug.Log($"LOOPC T0 wait {Time.time - tb:0}s: the tree's hottest seg #{hi} heat {sg.Heat:0.00} Q {sg.Q:0.0} kW water {sg.Water:0.00} kg, {Flat(sg.At - fire).magnitude:0.00} m from the middle; inner end {Inner():0.00} m; fire groups {gs}");
+                            }
+                            yield return null;
+                        }
                         catchS = Burning(tree) ? Time.time - tb : -1f;
                         Check(catchS >= 0f, $"the whole tree burns on the fire: flame on it {catchS:0} s after it went in [{Segs(tree)}], the camp {ns.CampKw():0.0} kW");
                     }

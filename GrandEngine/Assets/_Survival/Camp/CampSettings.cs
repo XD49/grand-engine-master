@@ -26,7 +26,16 @@ namespace GE.Survival.Camp
         [Tooltip("No closer than this to a burnt tree, a thin dead tree or the other big tree, m (guess)")] public float bigClearM = 4f;
         [Tooltip("Butt / top thickness, cm; height, m (guess)")] public float bigButtCm = 30f, bigTopCm = 8f, bigH = 14f;
 
-        [Header("The stones by home (set by hand through ItemsRig)")]
+        [Header("Tier 0 (director 12-17): one thin dead tree lying whole by the fire, the first haul")]
+        public bool lyingTree = true;
+        [Tooltip("The whole lying tree keeps between these distances from the fire, m")] public float lyingFromM = 5f, lyingToM = 8f;
+        [Tooltip("Its size: the night's thin dead tree (a snag) when there is one, else these: butt / top cm, length m (guess)")] public float lyingButtCm = 15f, lyingTopCm = 5f, lyingLenM = 7f;
+        [Tooltip("No closer than this to a burnt tree's foot, m")] public float lyingClearM = 1.5f;
+
+        [Header("Tier 0: the cobbles by the fire (the first is 2-3 m from it, the rest within cobblesNearM)")]
+        public float firstCobbleFromM = 2f, firstCobbleToM = 3f, cobblesNearM = 10f;
+
+        [Header("The stones by home (set by hand through ItemsRig; the cobbles go by the fire, above)")]
         [Tooltip("From / to home, m")] public float stonesFromM = 18f, stonesToM = 38f;
         public int cobbles = 3, edgeRocks = 1, reedTufts = 3;
         [Tooltip("Item rows")] public string cobbleId = "cobble", edgeRockId = "edge_rock", reedsId = "reeds";

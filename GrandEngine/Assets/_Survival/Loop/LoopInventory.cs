@@ -93,6 +93,8 @@ namespace GE.Survival.Loop
 
         public void TapF()
         {
+            // TIER-0: dragging a tree, F lets it go, whatever the crosshair is on (a cobble by the fire took the F before)
+            if (rig.Dragged != null) { rig.FTap(); return; }
             // LOOP-E first: setting the bench ghost, the bench looked at, a dropped bundle, an edge rock
             if (craft)
             {
@@ -128,7 +130,7 @@ namespace GE.Survival.Loop
             var pl = one.Valley.Player.transform; var me = pl.position; var d = rig.AimPoint - me; d.y = 0f;
             float reach = Mathf.Min(rig.pickReachM, settings ? settings.stoneDownM : 2f), near = 0.7f;
             if (d.sqrMagnitude < 1e-4f) { d = pl.forward; d.y = 0f; }
-            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].size.y * 0.2f; // the pebble's sphere sits 0.2 of its height low: lifted onto the top
+            float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
             Inv.TakeFrom(Inv.Selected); StonesDown++;
             LastStone = items.SetByHand(id, at, Random.Range(0f, 360f), 100000 + StonesDown);
             Say($"{id} put down ({Inv.CountOf(id)} left)"); return true;

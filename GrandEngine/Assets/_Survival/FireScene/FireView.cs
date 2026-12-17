@@ -59,6 +59,7 @@ namespace GE.Survival.FireScene
         // TEEPEE: licks of flame on pieces just put on, a jump in light; the draw of the pile (1 a flat heap .. 1.5 an upright
         // open teepee: its height over its breadth), the one number proposed to the rules; here it only stands the flame taller
         readonly Transform[] lick = new Transform[FirePieces.MaxLicks]; readonly Renderer[] lickR = new Renderer[FirePieces.MaxLicks];
+        public void Kick(int n) { if (sparks) sparks.Emit(6 + 5 * Mathf.Clamp(n, 1, 4)); bump = 1f; } // AUDIT 12-17: wood laid on (the wood fire's view gets no pieces)
         float bump, lastT; public float Draw { get; private set; } = 1f;
         public static float DrawOf(float top, float radius) => 1f + 0.5f * Mathf.Clamp01((top / Mathf.Max(0.12f, radius) - 0.5f) / 1.5f);   // PILE-1: the pile as drawn (its extent, where each piece is)
         // the burn this view shows (each piece drawn from it); found once in FireRig.Fires by its view, or set by a tool

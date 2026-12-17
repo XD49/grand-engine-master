@@ -190,7 +190,7 @@ namespace GE.Survival.Terrain
         // one generated point: dry ground with its born snow; open water (no snow); or frozen water (ice, its snow on top)
         public void SetPoint(GroundData d, int i, int j, float h, GroundKind kd, float wl, float iceM, float snowShare)
         {
-            if (!(wl > h)) { d.SetGenerated(i, j, h, BornSnow(kd) * snowShare, kd); return; } // snowShare on land: the shore's snow lip
+            if (!(wl > h)) { float s = BornSnow(kd) * snowShare; d.SetGenerated(i, j, h, s, kd); if (BornPackedM > 0f) d.SetGeneratedPacked(i, j, s * PackedShare); return; } // snowShare on land: the shore's snow lip
             if (iceM >= GroundData.MinWalkIce) d.SetGenerated(i, j, h, BornSnow(kd) * snowShare, GroundKind.Ice, iceM); else d.SetGenerated(i, j, h, 0f, kd);
             d.SetWater(i, j, wl);
         }
@@ -336,6 +336,8 @@ namespace GE.Survival.Terrain
         }
         // TERRAIN-1b test layer: loose snow made with the land (0 = the bare grey shape of step 1); none on rock faces
         public float BornSnowM;
+        public float BornPackedM; // SNOW-N1 (Lead 12-17): the crust under the loose, m (Night1's make-up); a shore's thinner snow keeps the same share
+        public float PackedShare => BornSnowM > 0f ? Mathf.Clamp01(BornPackedM / BornSnowM) : 0f;
         public float BornSnow(GroundKind k) => k == GroundKind.Rock ? 0f : BornSnowM;
         public GroundKind KindFor(float slopeDeg) => slopeDeg >= Shape.rockFromDeg ? GroundKind.Rock : slopeDeg >= Shape.rubbleFromDeg ? GroundKind.Rubble : GroundKind.FrozenSoil;
 
