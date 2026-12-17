@@ -6,18 +6,25 @@ namespace GE.Survival.Loop
     [CreateAssetMenu(menuName = "Survival/Loop Settings")]
     public sealed class LoopSettings : ScriptableObject
     {
-        [Header("Breaking a thin burnt tree by hand (only WoodAxe.Standing.Burnt; thin dead and bigger: no)")]
-        [Tooltip("Strikes to bring a burnt tree down")] public int strikesToFell = 12;
+        [Header("TIER-0 (Lead 12-17): a thin dead or burnt tree punched down falls WHOLE, as the axe fells it (no shattering)")]
+        [Tooltip("Bare hands take this many times the axe's own time on the same tree (its swings x the axe's swing time); one strike every swingS")] public float fistAxeTimeX = 3f;
+        [Tooltip("Bare hands only on a tree this thick at the butt or thinner, cm (thicker: too strong)")] public float fistMaxButtCm = 16f;
+        [Tooltip("The first strike of a hold starts near the peak of the draw: the draw-back is played in this long, s (the punch and the follow-through as before)")] public float fistQuickDrawS = 0.12f;
+        [Tooltip("TIER-0 point 6: the axe's first swing of a press (side and overhead alike) plays its wind-up in this long, s (the strike, the contact frame and the follow-through as before)")] public float axeQuickDrawS = 0.12f;
+        [Tooltip("TIER-0 point 8: a top-line word (craft, bench, sledge, a refused action, the fire, out of breath) stays this long, s")] public float wordS = 2f;
+        [Tooltip("TIER-0 point 8: a tree landing within landKickM kicks the camera down this far at most, deg, for this long, s (less with distance)")] public float landKickDeg = 1.2f, landKickS = 0.35f, landKickM = 30f;
+        [Tooltip("TIER-0: off = only the first swing of a press is quick (the click); on = every swing of a held button")] public bool quickEverySwing;
         [Tooltip("Stamina each strike costs")] public float staminaPerStrike = 4f;
         [Tooltip("One strike takes this long, s (x the body's swing time share when exhausted)")] public float swingS = 1.6f;
         [Tooltip("Reach to a tree, m (flat, from the body's centre to the bark)")] public float reachM = 2.0f;
         [Tooltip("The tree must be within this angle of where the camera looks, deg (from the camera; the trunk's width adds to it)")] public float aimDeg = 30f;
         [Tooltip("Holding the mouse on a tree in view out of reach but within this, m: \"closer\" in the help line")] public float closerM = 10f;
         [Tooltip("A strike that lands shakes the trunk: this far, deg, for this long, s")] public float shakeDeg = 1.0f, shakeS = 0.45f; // 2.5 -> 1.0 (Lead 12-17: at night the trunk's shadow swung in the flashlight and read as the picture shaking; the body's swing carries the feedback)
-        [Tooltip("A felled burnt tree breaks into pieces this long, m (it falls and breaks by itself)")] public float pieceLenM = 0.7f;
-        [Tooltip("The pieces' lengths vary by this share either way (0 = all equal)")] [Range(0f, 0.6f)] public float pieceLenJitter = 0.3f;
-        [Tooltip("Each piece turns up to this far off the fallen line, deg")] public float scatterDeg = 30f;
-        [Tooltip("Each piece is pushed up to this far off the fallen line, m")] public float scatterM = 0.25f;
+        [Tooltip("Wood of a felled thin tree longer than this reads \"thin tree\" on screen (dragged whole, burnt whole, or cut by length), m")] public float wholeTreeMinM = 2f;
+        [Header("TIER-0: the fallen thin dead tree by the camp (a stand-in: 0 when the host lays its own with LoopRig.LayFallen)")]
+        [Tooltip("How many lie round the camp at the start and on R")] public int fallenCount = 1;
+        [Tooltip("From / to this far from the fire, m")] public float fallenFromM = 9f, fallenToM = 14f;
+        [Tooltip("Its butt and top thickness, cm, and height, m (Night1's snag: 15, 6, 4)")] public float fallenButtCm = 15f, fallenTopCm = 6f, fallenH = 4f;
 
         [Header("Dead wood lying about in general (director 12-17: always some near him, many more under trees; Items/WoodScatter)")]
         public GE.Survival.Items.WoodScatterSettings scatter = new GE.Survival.Items.WoodScatterSettings();
@@ -30,11 +37,11 @@ namespace GE.Survival.Loop
 
         [Header("The inventory (step D): weightless, one-hand things only")]
         [Tooltip("Places on the bar (keys 1-0)")] public int barSlots = 10;
-        [Tooltip("Places in the pack (B shows it)")] public int packSlots = 20;
+        [Tooltip("Places in the pack (Tab shows it)")] public int packSlots = 20;
         [Tooltip("Twigs one place holds")] public int stackTwig = 20;
         [Tooltip("Sticks one place holds")] public int stackStick = 10;
         [Tooltip("Kindling one place holds")] public int stackKindling = 20;
-        [Tooltip("Anything else one place holds (a branch, a burnt piece, a flake, a cobble)")] public int stackOther = 5;
+        [Tooltip("Anything else one place holds (a burnt piece, a cobble)")] public int stackOther = 5;
         [Tooltip("One hand: wood no longer than this, m (longer: hauled)")] public float oneHandMaxLenM = 1.0f;
         [Tooltip("One hand: wood (with its water) no heavier than this, kg (heavier: hauled)")] public float oneHandMaxKg = 1.5f;
         [Tooltip("Coder 4 (river-land camp): true = this scene lays the frozen-stream stand-in and its stones (LOOP-C as before); false = none laid and ItemsRig.ClearByHand not called on start / R (the host's own by-hand stones stay; hook LoopCraft.Replanted to lay them again)")] public bool streamStandIn = true;
@@ -51,9 +58,8 @@ namespace GE.Survival.Loop
         [Tooltip("The frozen stream stand-in: this far from the fire, m (crosswind)")] public float streamFromM = 70f;
         [Tooltip("... this long and this wide, m")] public Vector2 streamSize = new Vector2(40f, 3f);
         [Tooltip("Edge rocks on its water line, cobbles on its bar, reed tufts beside it")] public int edgeRocks = 2, cobbles = 5, reedTufts = 8;
-        [Tooltip("Flakes one edge rock gives (struck with a cobble, F)")] public int flakesPerRock = 3;
-        [Tooltip("The axe by hand: sticks and flakes it takes")] public int axeSticks = 1, axeFlakes = 1;
-        [Tooltip("A burnt tree with the axe: strikes to fell it")] public int burntAxeStrikes = 3;
+        [Tooltip("TIER-0: the axe by hand, one step: sticks and stones (cobbles) it takes; no flake")] public int axeSticks = 1, axeStones = 1;
+        [Tooltip("TIER-0 point 7: a new tool's strikes before it breaks (each landed strike costs 1; the fist has none): the stone axe")] public int axeDurability = 120;
         [Tooltip("The bench: pieces of thin dead wood it needs")] public int benchPieces = 8;
         [Tooltip("A bench piece: cold dead wood (not burnt) this thick, cm (min, max)")] public Vector2 benchPieceCm = new Vector2(4f, 18f);
         [Tooltip("... and at least this long, m")] public float benchPieceMinLenM = 0.6f;

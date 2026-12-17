@@ -106,15 +106,15 @@ namespace GE.Survival.Loop.EditorTools
                     while (Time.time - tf < 120f && !(fp && !rec.BurstBusy && loop.BurntFelled > bf0)) { Warm(); if (!fp && fsw && fsw.Contacts.Count > f0 + 1 && PlayDue(fsw, loop.FistNeed, 4)) { fp = true; rec.BurstPlay("fist_play_size_3x3", 4); } yield return null; }
                     GateInput.Mouse(false); yield return Frames(10);
                     SwingCheck(fsw, f0, false, "the fist at a burnt tree (hands only), from his camera");
-                    yield return Seconds(4f); // it falls and breaks by itself
+                    yield return Seconds(4f); // it falls (TIER-0: whole)
                     var bk = new Dictionary<string, int>(); foreach (var p in rig.W.Pieces) if (p.Id > maxId && Flat(p.Mid - ft.At).magnitude < ft.H + 2f) { bk.TryGetValue(p.Name, out int c); bk[p.Name] = c + 1; }
                     string bs = ""; foreach (var kv in bk) bs += $"{kv.Value} {kv.Key}, ";
-                    Check(loop.BurntFelled > bf0 && bk.Count > 0 && bk.Keys.All(n => n == "stick" || n == "kindling"), $"WOOD-4: the burnt tree broken by the fist breaks into sticks: {bs.TrimEnd(' ', ',')}");
+                    Check(loop.BurntFelled > bf0 && bk.ContainsKey("thin tree"), $"TIER-0: the burnt tree punched down lies whole: {bs.TrimEnd(' ', ',')}");
                 }
             }
 
             // ---------------- SET UP (earlier steps) ----------------
-            if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", "axe");
+            if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", ls.axeDurability));
             while (inv.Inv.CountOf("reeds") < ls.sledgeCord) if (inv.Inv.Add("reeds", "reeds") < 0) break;
             var toFire0 = Flat(fire - pl.position); var landSide = Flat(pl.position - fire).sqrMagnitude > 1f ? Flat(pl.position - fire).normalized : Vector3.forward;
             WoodAxe.Standing bt = null; foreach (var b in h.Big) if (!b.Falling && (bt == null || Flat(b.At - fire).magnitude < Flat(bt.At - fire).magnitude)) bt = b;

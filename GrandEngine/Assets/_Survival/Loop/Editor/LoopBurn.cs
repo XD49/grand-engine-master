@@ -66,6 +66,9 @@ namespace GE.Survival.Loop.EditorTools
         // WOOD-4 (12-12 list): the pieces as the loop makes them. stick = ground scatter's 2 cm x 0.7 m; round = a 1 m cut off the
         // big tree's stem (25 cm, ~25 kg); split log = a sixth of that round (the axe's split), 1 m; kindling lights (the starter)
         public const float RoundCm = 25f, RoundLenM = 1f;
+        // TIER-0 (Lead 12-17): one whole thin tree as the axe's fall leaves it (fallenButtCm -> fallenTopCm, fallenH: one top pole of
+        // that taper, its equal-weight thickness), lying across the starter fire, middle on the flame
+        public static float ThinCm = 10f, ThinLenM = 4f;
         public static float SplitCm => 2f * 100f * Mathf.Sqrt(RoundCm * RoundCm / 40000f / 6f);
         static void Spec(string load, float wet0, out float cm, out float len, out float wet, out string kind)
         {
@@ -73,6 +76,7 @@ namespace GE.Survival.Loop.EditorTools
             {
                 case "stick": cm = 2f; len = 0.7f; wet = wet0 * 0.5f; kind = "stick"; break;
                 case "split": cm = SplitCm; len = RoundLenM; wet = wet0; kind = "log"; break;
+                case "thintree": cm = ThinCm; len = ThinLenM; wet = wet0; kind = "log"; break; // TIER-0: the felled thin tree, whole
                 default: cm = RoundCm; len = RoundLenM; wet = wet0; kind = "round"; break;
             }
         }
@@ -96,8 +100,13 @@ namespace GE.Survival.Loop.EditorTools
             o.Clock.Set(tNow); o.Clock.Paused = paused;
             bool same = Mathf.Approximately(wx[0].wind, wx[1].wind) && Mathf.Approximately(wx[0].fall, wx[1].fall);
             var loads = new (string load, int n, string label)[] { ("stick", 4, "4 sticks"), ("stick", 8, "8 sticks"), ("stick", 16, "16 sticks"),
-                ("split", 4, "4 split logs"), ("split", 8, "8 split logs"), ("round", 1, "1 round"), ("round", 2, "2 rounds"), ("round", 4, "4 rounds"), ("none", 0, "the kindling starter alone") };
+                ("split", 4, "4 split logs"), ("split", 8, "8 split logs"), ("round", 1, "1 round"), ("round", 2, "2 rounds"), ("round", 4, "4 rounds"), ("thintree", 1, "1 whole thin tree (TIER-0)"), ("none", 0, "the kindling starter alone") };
             float wet0 = rig.startWet;
+            {
+                var ls = L.settings; var cut = rig.GetComponent<WoodAxe>().Cut; float stemLen = WoodCut.StemLenM(cut, ls.fallenButtCm, ls.fallenTopCm, ls.fallenH);
+                ThinLenM = ls.fallenH; ThinCm = WoodCut.EqCm(cut, WoodCut.FrustumKg(cut, ls.fallenButtCm, ls.fallenTopCm, ls.fallenH), ls.fallenH);
+                Debug.Log($"TIER-0 burn row: a thin tree {ls.fallenButtCm:0}/{ls.fallenTopCm:0} cm x {ls.fallenH:0.0} m = one piece {ThinCm:0.0} cm eq, {WoodCut.FrustumKg(cut, ls.fallenButtCm, ls.fallenTopCm, ls.fallenH):0.0} kg (the axe's stem part {stemLen:0.00} m: {(stemLen >= 0.3f ? "it would fall as stem + top" : "it falls as one top pole")})");
+            }
             // Lead 12-17 recheck: what goes in later is laid ON TOP of the pile at its hottest spot, as a player would
             Vector3 Hottest(WoodFire w) { Vector3 b = at; float bh = -1f; foreach (var p in w.Pieces) foreach (var sg in p.S) { float h = sg.S == SegState.Burning ? 2f : sg.S == SegState.Ember ? 1f + sg.Heat * 0.5f : -1f; if (h > bh) { bh = h; b = sg.At; } } return b; }
             float TopAt(WoodFire w, Vector3 c) { float y = w.Snow.SurfaceAt(new Vector2(c.x, c.z)); foreach (var p in w.Pieces) foreach (var sg in p.S) if (sg.S != SegState.Ash && Vector2.Distance(new Vector2(sg.At.x, sg.At.z), new Vector2(c.x, c.z)) < 0.3f) y = Mathf.Max(y, sg.At.y + p.Cm * 0.005f); return y; }
@@ -138,6 +147,7 @@ namespace GE.Survival.Loop.EditorTools
             sb.Append($"The camp fire's own model (WoodFire, the scene's WoodFireSettings), run off the clock in 0.1 s steps beside the camp (its snow, its shelter). Each load is lit by the same starter (6 dry sticks 2 cm x 0.7 m, a flame at one end) with the load laid over it; times are from the flame.\n\n");
             float Kg(float cm, float len) => Mathf.PI * cm * cm / 40000f * len * 500f;
             sb.Append($"- kindling = the starter: 6 dry sticks 2 cm x 0.7 m crossed (the scene lights its kindling the same way)\n- stick = 2 cm x 0.7 m, water {wet0 * 0.5f:0.00} ({Kg(2f, 0.7f):0.00} kg; ground scatter, a burnt tree's break)\n- split log = a sixth of a round, {SplitCm:0.0} cm x {RoundLenM:0.0} m, water {wet0:0.00} ({Kg(SplitCm, RoundLenM):0.0} kg)\n- round = a {RoundLenM:0.0} m cut off the big tree's stem, {RoundCm:0} cm, water {wet0:0.00} ({Kg(RoundCm, RoundLenM):0} kg)\n");
+            sb.Append($"- whole thin tree (TIER-0) = the fallen thin dead tree as the axe's fall leaves it, {L.settings.fallenButtCm:0} -> {L.settings.fallenTopCm:0} cm x {ThinLenM:0.0} m: one piece {ThinCm:0.0} cm eq ({Kg(ThinCm, ThinLenM):0.0} kg), water {wet0:0.00}, lying across the starter, its middle on the flame\n");
             for (int k = 0; k < 2; k++) sb.Append($"- {wx[k].name} (clock {wx[k].t:0} s): wind {wx[k].wind:0.0} m/s, snowfall {wx[k].fall:0.0} cm/h, air {wx[k].air:0.0} C\n");
             sb.Append("\nThe fire model has no air temperature in it (the air works on him, not on the wood); only wind and snowfall reach the burn. " + (same ? "The start area's mild weather has the same wind and snowfall by day and by night, so the two columns are the same run.\n" : "\n"));
             sb.Append("\nRevives = one dry stick (2 cm x 0.7 m) laid on top of the pile at its hottest spot catches flame within 120 s: tested halfway through the embers, and 2 min before cold ash.\n\n");

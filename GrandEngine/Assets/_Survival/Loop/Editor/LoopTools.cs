@@ -126,7 +126,7 @@ namespace GE.Survival.Loop.EditorTools
             Debug.Log($"LOOPC probe: mouse delta 100 px: yaw {y0:0.0} -> {fc.Yaw:0.0}");
             var p0 = pl.position; yield return GateInput.HoldFor(UnityEngine.InputSystem.Key.W, 2f);
             Debug.Log($"LOOPC probe: W held 2 s: walked {Flat(pl.position - p0).magnitude:0.00} m");
-            var inv = I; bool b0 = inv.PackShown; yield return GateInput.Tap(UnityEngine.InputSystem.Key.B); bool b1 = inv.PackShown; yield return GateInput.Tap(UnityEngine.InputSystem.Key.B);
+            var inv = I; bool b0 = inv.PackShown; yield return GateInput.Tap(UnityEngine.InputSystem.Key.Tab); bool b1 = inv.PackShown; yield return GateInput.Tap(UnityEngine.InputSystem.Key.Tab);
             Debug.Log($"LOOPC probe: B: pack {b0} -> {b1} -> {inv.PackShown}, cursor {Cursor.lockState}");
             LoopInventory.OldBarSpawn = true; yield return DropBeat("OLD spawn (PlaceAt)", false);
             LoopInventory.OldBarSpawn = false; yield return DropBeat("NEW spawn + grace", true);
@@ -298,18 +298,18 @@ namespace GE.Survival.Loop.EditorTools
             Check(loop.Strikes == 1 && loop.Shakes > shakes0 && loop.HandHint.Contains("1 /"), $"the first strike lands by the aim path after {loop.settings.swingS:0.0} s of holding: the trunk shakes ({loop.Shakes - shakes0}), help \"{loop.HandHint}\"");
             while (loop.BurntFelled == felledBefore && Time.time - tt0 < 90f)
             {
-                if (!shotMid && loop.Strikes >= loop.settings.strikesToFell / 2) { shotMid = true; Shot("02_breaking_burnt_tree", null, null, $"breaking a burnt tree by hand: strike {loop.Strikes} / {loop.settings.strikesToFell}, stamina {body.Stamina:0}"); }
+                if (!shotMid && loop.Strikes >= loop.FistStrikes(bt) / 2) { shotMid = true; Shot("02_breaking_burnt_tree", null, null, $"breaking a burnt tree by hand: strike {loop.Strikes} / {loop.FistStrikes(bt)}, stamina {body.Stamina:0}"); }
                 yield return null;
             }
             loop.GateHold = false; loop.GateTree = null;
             float spent = st0 - body.Stamina, took = Time.time - tt0;
-            Check(loop.BurntFelled > felledBefore, $"the burnt tree came down by hand: {loop.settings.strikesToFell} strikes in {took:0.0} s, stamina {st0:0} -> {body.Stamina:0} (net of refill)");
+            Check(loop.BurntFelled > felledBefore, $"the burnt tree came down by hand: {loop.FistStrikes(bt)} strikes in {took:0.0} s, stamina {st0:0} -> {body.Stamina:0} (net of refill)");
             yield return Seconds(3f); // the fall, then the break
             var bits = new List<WoodPiece>(); foreach (var p in rig.W.Pieces) if (p.Id > maxId && !p.Held) bits.Add(p);
             float longest = 0f; foreach (var p in bits) longest = Mathf.Max(longest, p.Len);
             float shortest = 9f, maxTurn = 0f; Vector3 fallDir = Vector3.zero;
             foreach (var p in bits) { shortest = Mathf.Min(shortest, p.Len); if (p.Len > 0.3f) { var d = Flat(p.B - p.A).normalized; if (fallDir == Vector3.zero) fallDir = d; else maxTurn = Mathf.Max(maxTurn, Mathf.Min(Vector3.Angle(fallDir, d), Vector3.Angle(fallDir, -d))); } }
-            Check(bits.Count >= 2 && longest <= loop.settings.pieceLenM * (1f + loop.settings.pieceLenJitter) * 1.15f + 0.01f, $"it broke into pieces by itself: {bits.Count} pieces, {shortest:0.00}-{longest:0.00} m, up to {maxTurn:0} deg off the line");
+            Check(longest >= loop.settings.wholeTreeMinM, $"TIER-0: it lies whole (no shattering): {bits.Count} pieces, {shortest:0.00}-{longest:0.00} m, up to {maxTurn:0} deg off the line");
             var side = Vector3.Cross(Vector3.up, toward); var camAt = bt.At + toward * 1.2f + side * 3.2f + Vector3.up * 1.7f;
             Shot("03_burnt_tree_broken", camAt, bt.At + toward * 1.2f, $"down and broken: {bits.Count} pieces (longest {longest:0.00} m)");
 
@@ -357,7 +357,7 @@ namespace GE.Survival.Loop.EditorTools
             // 5. die of cold -> wake by the fire (Night1's rule: the clock runs, what you carried lies where you fell)
             var cold = C; var away = ns.Camp + ns.Upwind * 20f; away.y = O.Valley.Ground.SurfaceHeight(away.x, away.z); Face(away, ns.Camp); yield return Seconds(1f);
             var invD = I; for (int k = 0; k < 3; k++) { var sp = Stick(away + Quaternion.Euler(0f, k * 40f, 0f) * Vector3.forward * 0.8f, 2f, 0.6f); yield return null; invD.Store(sp); }
-            invD.Inv.Add("axe", "axe"); invD.Inv.Add("flake", "flake"); yield return null; bool axeKit = N.Has("axe");
+            var wornAxe = new GE.Survival.Inventory.Worn("axe", ls0.axeDurability) { Left = ls0.axeDurability - 7 }; invD.Inv.Add("axe", wornAxe); invD.Inv.Add("cobble", "cobble"); yield return null; bool axeKit = N.Has("axe");
             int carried = invD.Inv.CountOf("stick");
             int deaths0 = cold.Deaths; float clock0 = Time.time;
             cold.Warmth = 0f; cold.Health = 0f;
@@ -370,12 +370,12 @@ namespace GE.Survival.Loop.EditorTools
             Shot("06_woke_by_fire", null, null, $"woke by the fire after dying of cold ({fromFire:0.0} m from it)");
             // LOOP-E: the axe went with the inventory, as a grey bundle where he fell; F takes it back
             var bun = invD.Bundles.Count > 0 ? invD.Bundles[invD.Bundles.Count - 1] : null;
-            Check(axeKit && !N.Has("axe") && bun != null && bun.Things.Contains("axe") && bun.Things.Contains("flake") && Flat(bun.Go.position - away).magnitude < 2.5f, $"death drops the axe: a bundle where he fell ({(bun != null ? string.Join(", ", bun.Things) : "none")}), the kit has no axe");
+            Check(axeKit && !N.Has("axe") && bun != null && bun.Things.Contains(wornAxe) && bun.Things.Contains("cobble") && Flat(bun.Go.position - away).magnitude < 2.5f, $"death drops the axe: a bundle where he fell ({(bun != null ? string.Join(", ", bun.Things) : "none")}), the kit has no axe");
             if (bun != null)
             {
                 Face(bun.Go.position + Flat(ns.Camp - bun.Go.position).normalized * 1.2f, bun.Go.position); O.Valley.Camera.Pitch = 35f; yield return null; yield return null;
                 invD.TapF(); yield return null; yield return null;
-                Check(invD.Inv.CountOf("axe") == 1 && invD.Bundles.Count == 0 && N.Has("axe"), $"F on the bundle: the axe back (axes {invD.Inv.CountOf("axe")}, kit axe {N.Has("axe")})");
+                Check(invD.Inv.CountOf("axe") == 1 && invD.Bundles.Count == 0 && N.Has("axe") && wornAxe.Left == ls0.axeDurability - 7, $"F on the bundle: the axe back, its wear kept (axes {invD.Inv.CountOf("axe")}, kit axe {N.Has("axe")}, left {wornAxe.Left} / {wornAxe.Max})");
             }
             // R resets all: the inventory, the axe, the bench, the stones taken
             var kR = K; var oldStream = kR.Stream; O.StartOver(); t = Time.time; while (Time.time - t < 20f && (kR.Stream == oldStream || kR.Stream == null)) yield return null; yield return Seconds(1f);
@@ -599,12 +599,7 @@ namespace GE.Survival.Loop.EditorTools
             float walked = Flat(o.Valley.Player.transform.position - startP).magnitude, streamM = Flat(k.StreamAt - fire).magnitude;
             WalkMs = walked / Mathf.Max(0.1f, walkS);
             Check(streamM >= 60f && streamM <= 80f && Flat(o.Valley.Player.transform.position - stand).magnitude < 1.5f, $"the walk to the stones: the stream {streamM:0} m from the fire, walked {walked:0} m in {walkS:0} s ({WalkMs:0.00} m/s)");
-            // 2. F on an edge rock with no cobble: the help line says what is missing
-            var rock = Nearest("edge_rock", o.Valley.Player.transform.position);
-            Face(rock.transform.position + Flat(fire - rock.transform.position).normalized * 1.2f, rock.transform.position); o.Valley.Camera.Pitch = 35f; yield return null; yield return null;
-            Warm(); inv.TapF(); yield return null; yield return null;
-            var shown = Shown();
-            Check(k.Hint.Contains("hammer stone") && shown.Contains("hammer stone") && inv.Inv.CountOf("flake") == 0, $"F on the edge rock, no cobble: no flake, the help line says \"{k.Hint}\"");
+            // 2. (TIER-0: no flake: the edge rocks are not struck)
             var toFire = Flat(fire - k.StreamAt).normalized;
             Shot("09_stones_edge_rock", k.StreamAt + toFire * 11f + ns.Upwind * 5f + Vector3.up * 3.2f, k.StreamAt + toFire * 2f, "the stones: the frozen stream stand-in (grey ice), edge rocks on its line, cobbles on the bar");
             // 3. a cobble (the ItemsRig F path)
@@ -612,10 +607,7 @@ namespace GE.Survival.Loop.EditorTools
             Face(cob.transform.position + Flat(fire - cob.transform.position).normalized * 1.0f, cob.transform.position); o.Valley.Camera.Pitch = 35f; yield return null; yield return null;
             int taken0 = items.TakenCount; inv.TapF(); yield return null;
             Check(inv.Inv.CountOf("cobble") == 1 && items.TakenCount > taken0 && !items.ByHand.Contains(cob), $"F on a cobble: into the inventory by the items' own F path (cobbles {inv.Inv.CountOf("cobble")}, items taken {items.TakenCount})");
-            // 4. flakes: one a strike, flakesPerRock a rock, the cobble kept
-            Face(rock.transform.position + Flat(fire - rock.transform.position).normalized * 1.2f, rock.transform.position); o.Valley.Camera.Pitch = 35f; yield return null; yield return null;
-            for (int i = 0; i < ls.flakesPerRock + 1; i++) { inv.TapF(); yield return null; }
-            Check(inv.Inv.CountOf("flake") == ls.flakesPerRock && inv.Inv.CountOf("cobble") == 1 && k.LeftOn(rock) == 0 && k.Hint.Contains("no good edge"), $"F on the edge rock with the cobble: {inv.Inv.CountOf("flake")} flakes ({ls.flakesPerRock} a rock), the cobble kept, the next strike: \"{k.Hint}\"");
+            // 4. (TIER-0: no flakes)
             // 5. reeds stay reeds (cord for the sledge)
             for (int r = 0; r < ls.reedTufts; r++) // every tuft (the sledge's cord)
             {
@@ -623,20 +615,20 @@ namespace GE.Survival.Loop.EditorTools
                 Face(reed.transform.position + Flat(fire - reed.transform.position).normalized * 1.0f, reed.transform.position); o.Valley.Camera.Pitch = 35f; yield return null; yield return null; inv.TapF(); yield return null;
             }
             Check(inv.Inv.CountOf("reeds") >= 1 && inv.Inv.CountOf("kindling") == 0, $"F on reeds: stored as reeds ({inv.Inv.CountOf("reeds")}), not kindling");
-            // 6. by hand: the axe (a stick + a flake), onto the first free bar place
+            // 6. by hand: the axe (a stick + a stone), onto the first free bar place
             if (inv.Inv.CountOf("stick") < ls.axeSticks) for (int i = 0; i < ls.axeSticks; i++) { var sp = Stick(o.Valley.Player.transform.position + Vector3.right * 0.6f, 2f, 0.6f); yield return null; inv.Store(sp); }
             int firstFree = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Empty) { firstFree = i; break; }
-            int sticks0 = inv.Inv.CountOf("stick"), flakes0 = inv.Inv.CountOf("flake");
+            int sticks0 = inv.Inv.CountOf("stick"), flakes0 = inv.Inv.CountOf("cobble");
             var uiCam = new GameObject("still UI camera").AddComponent<Camera>(); uiCam.enabled = false; uiCam.cullingMask = 1 << 5; uiCam.clearFlags = CameraClearFlags.Nothing;
             uiCam.nearClipPlane = 0.1f; LoopInventory.StillCam = uiCam; LoopInventory.StillMode = true; uiShotCam = uiCam;
             inv.PackShown = true; yield return null; yield return null;
             var pl = o.Valley.Player.transform; Vector3 StillAt() => pl.position + pl.right * 1.6f + pl.forward * 1.3f + Vector3.up * 1.4f; Vector3 StillLook() => pl.position + Vector3.up * 1.1f + pl.forward * 0.2f;
             Check(k.CanAxe, $"by hand: the axe line is lit ({k.AxeNeeds})");
-            Shot("10_by_hand_list", StillAt(), StillLook(), $"B: the pack with BY HAND: the axe ({k.AxeNeeds}) lit, the bench");
+            Shot("10_by_hand_list", StillAt(), StillLook(), $"Tab: the pack with BY HAND: the axe ({k.AxeNeeds}) lit, the bench");
             inv.ByHand(0); yield return null; yield return null;
             int axeAt = -1; for (int i = 0; i < inv.Inv.Size; i++) if (inv.Inv.Slots[i].Id == "axe") { axeAt = i; break; }
-            Check(axeAt == firstFree && axeAt >= 0 && axeAt < inv.Inv.BarSlots && inv.Inv.CountOf("stick") == sticks0 - ls.axeSticks && inv.Inv.CountOf("flake") == flakes0 - ls.axeFlakes && ns.Has("axe") && !k.CanAxe == (inv.Inv.CountOf("flake") < ls.axeFlakes || inv.Inv.CountOf("stick") < ls.axeSticks),
-                $"made the axe: place {axeAt + 1} (first free bar place {firstFree + 1}), sticks {sticks0} -> {inv.Inv.CountOf("stick")}, flakes {flakes0} -> {inv.Inv.CountOf("flake")}, kit has axe {ns.Has("axe")}");
+            Check(axeAt == firstFree && axeAt >= 0 && axeAt < inv.Inv.BarSlots && inv.Inv.CountOf("stick") == sticks0 - ls.axeSticks && inv.Inv.CountOf("cobble") == flakes0 - ls.axeStones && ns.Has("axe") && inv.Inv.WornAt(axeAt) != null && inv.Inv.WornAt(axeAt).Full && !k.CanAxe == (inv.Inv.CountOf("cobble") < ls.axeStones || inv.Inv.CountOf("stick") < ls.axeSticks),
+                $"made the axe: place {axeAt + 1} (first free bar place {firstFree + 1}), sticks {sticks0} -> {inv.Inv.CountOf("stick")}, stones {flakes0} -> {inv.Inv.CountOf("cobble")}, kit has axe {ns.Has("axe")}");
             inv.PackShown = false; yield return null;
             // back to the fire
             yield return WalkTo(fire - ns.Upwind * 4f, "back to the fire");
@@ -655,7 +647,7 @@ namespace GE.Survival.Loop.EditorTools
                 Check(thin.Falling, $"a thin dead tree ({thin.ButtCm:0} cm butt, {thin.H:0.0} m) felled with the axe: {swung} strikes, the axe's own need {need}, {Time.time - tc:0} s");
                 yield return Seconds(3f);
             }
-            // 8. a burnt tree with the axe: burntAxeStrikes
+            // 8. a burnt tree with the axe: Night1's own numbers (TIER-0: no burnt override)
             WoodAxe.Standing bt = null; foreach (var t in L.Burnt) if (!t.Falling) { bt = t; break; }
             if (bt == null) Debug.Log("LOOPC E: no burnt tree left standing for the axe beat");
             else
@@ -665,10 +657,10 @@ namespace GE.Survival.Loop.EditorTools
                 axe.GateTree = bt; k.GateChop = true; float tc = Time.time;
                 while (!bt.Falling && Time.time - tc < 60f) { Warm(); yield return null; }
                 k.GateChop = false; axe.GateTree = null; int strikes = axe.SwingsFell - sw0;
-                Check(bt.Falling && strikes <= ls.burntAxeStrikes && L.BurntFelled > felled0, $"a burnt tree ({bt.ButtCm:0} cm) with the axe: down in {strikes} strikes (burntAxeStrikes {ls.burntAxeStrikes}; sound wood that thick needs {needB})");
+                Check(bt.Falling && L.BurntFelled > felled0, $"a burnt tree ({bt.ButtCm:0} cm) with the axe: down in {strikes} strikes (its need {bt.Need}; by the cut table {needB})");
                 yield return Seconds(4f);
                 int bpieces = 0; foreach (var p in rig.W.Pieces) if (L.BurntIds.Contains(p.Id)) bpieces++;
-                Check(bpieces > 0, $"it shattered into {bpieces} burnt pieces (marked burnt: the bench refuses them)");
+                Check(bpieces > 0, $"it lies in {bpieces} burnt pieces (marked burnt: the bench refuses them)");
             }
             inv.Select(axeAt); yield return null; // the axe back in its place
             // 9. the bench: a ghost at the aim point, F sets it, thin dead wood carried to it

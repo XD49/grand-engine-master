@@ -44,7 +44,7 @@ namespace GE.Survival.Fire
 
     public sealed class WoodPiece
     {
-        public string Kind; public float Cm, Len; public string Name => WoodFire.NameOf(Kind); public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
+        public string Kind; public float Cm, Len; public string Name => WoodFire.NameHook?.Invoke(this) ?? WoodFire.NameOf(Kind); public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
         public bool Fixed; // LEAN-TO 1 (Coder 4): held in a structure by rule (frozen where it was put; the rest rule never moves it)
         internal bool WasHeld; // DRY-1: picking it up shakes the snow off once
         // CARRY-1 (Lead 12-13): dragged by the player (Held stays false: it lies on the ground); its heat warms the body as hands only
@@ -224,6 +224,7 @@ namespace GE.Survival.Fire
         // stays only for the old FireScene gates that lay one by name (shown as "stick"). A 2-5 cm piece is a stick. Thickness still sets the burn.
         public static string KindOf(float cm) => cm < 1.6f ? "twig" : cm < 5f ? "stick" : cm < 16f ? "log" : cm < 20f ? "trunk" : "round";
         // the words on screen (exactly the four; ids stay as they were so the fire model and its gates do not change)
+        public static System.Func<WoodPiece, string> NameHook; // TIER-0: a host may name a piece by more than its kind (null: by kind)
         public static string NameOf(string kind) => kind == "twig" ? "kindling" : kind == "branch" ? "stick" : kind == "log" ? "split log" : kind;
 
         // real-life seconds the piece burns away in (from full)

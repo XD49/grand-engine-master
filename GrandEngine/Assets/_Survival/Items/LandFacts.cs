@@ -32,6 +32,7 @@ namespace GE.Survival.Items
         float WindShare(float x, float z);                 // 1 = the open floor
         WaterFact Water(float x, float z, float reach);    // the costly one (~0.3 ms): call it last
         bool IsWater(float x, float z);                    // open or frozen water over the ground here
+        bool WaterWithin(float x, float z, float reach);   // any water within reach (Water(..).Kind != None, without the rest of the point call)
         void RiverIn(Rect area, List<RiverSeg> into);      // every wet river line piece touching the area, by K (where to look for banks)
         void TreesIn(Rect area, List<TreeFact> into);      // every tree standing in the area (world xz)
         bool NearestTree(float x, float z, float reach, out TreeFact tree);
@@ -60,6 +61,7 @@ namespace GE.Survival.Items
         public float WindShare(float x, float z) { v.Wind(x, z, out float s); return s; }
         bool Wet(float x, float z) { float wl = v.WaterLevel(x, z); return wl != GroundData.NoWater && wl > v.Height(x, z); }
         public bool IsWater(float x, float z) => Wet(x, z);
+        public bool WaterWithin(float x, float z, float reach) => Water(x, z, reach).Kind != WaterKind.None;
         public int InfoCalls; // diag
 
         // Lead 12-15: the point call. Bank = WaterDist within the row's metres while Running.

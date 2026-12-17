@@ -51,7 +51,7 @@ namespace GE.Survival.Loop
             BarHand(); Grace();
         }
 
-        int StackOf(string id) => id == "twig" ? settings.stackTwig : id == "stick" ? settings.stackStick : id == "kindling" ? settings.stackKindling : settings.stackOther;
+        int StackOf(string id) => id == "axe" ? 1 : id == "twig" ? settings.stackTwig : id == "stick" ? settings.stackStick : id == "kindling" ? settings.stackKindling : settings.stackOther;
 
         // ---------------- what fits ----------------
         public bool OneHand(WoodPiece p, out string why)
@@ -79,19 +79,22 @@ namespace GE.Survival.Loop
             if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }
             if (kb.qKey.isPressed && qDownAt >= 0f && !qHeld && Time.time - qDownAt >= ArmfulSettings.Live.allHoldS && (rig.Hands.Count > 0 || rig.Dragged != null)) { qHeld = true; rig.QAll(); }
             if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld && !PutStone()) rig.QTap(); qDownAt = -1f; }
-            if (kb.gKey.wasPressedThisFrame) rig.ThrowTop();
-            if (kb.tabKey.wasPressedThisFrame) rig.SwapHands();
+            if (kb.gKey.wasPressedThisFrame) { int h0 = rig.Hands.Count; rig.ThrowTop(); if (rig.Hands.Count < h0) { LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.Throw, one.Valley.Player.transform.position + Vector3.up); } }
             if (kb.cKey.wasPressedThisFrame && loop && loop.HasMatches) rig.Strike();
             if (kb.iKey.wasPressedThisFrame) rig.DebugShown = !rig.DebugShown;
             if (kb.f3Key.wasPressedThisFrame) one.Snow.InfoRowsShown = !one.Snow.InfoRowsShown;
             if (kb.hKey.wasPressedThisFrame) { rig.FullHelp = !rig.FullHelp; if (one.Dig) one.Dig.HideHud = !rig.FullHelp; }
-            if (kb.bKey.wasPressedThisFrame) { PackShown = !PackShown; pickA = -1; Cursor.lockState = PackShown ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = PackShown; }
+            // TIER-0 point 5: Tab opens and closes the pack (B no longer does; Tab no longer swaps the hold mode: the mover is picked by
+            // the weight, and the hold bench keeps its own debug override, F3 then Tab, there only)
+            if (kb.tabKey.wasPressedThisFrame) { PackShown = !PackShown; pickA = -1; Cursor.lockState = PackShown ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = PackShown; }
             for (int i = 0; i < Mathf.Min(10, Inv.BarSlots); i++) if (kb[DigitKey(i)].wasPressedThisFrame) Select(i);
         }
         static Key DigitKey(int i) => i == 9 ? Key.Digit0 : Key.Digit1 + i;
 
         public void TapF()
         {
+            // TIER-0: dragging a tree, F lets it go, whatever the crosshair is on (a cobble by the fire took the F before)
+            if (rig.Dragged != null) { rig.FTap(); return; }
             // LOOP-E first: setting the bench ghost, the bench looked at, a dropped bundle, an edge rock
             if (craft)
             {
@@ -102,7 +105,6 @@ namespace GE.Survival.Loop
             }
             if (BundleAimed(out var bundle)) { TakeBundle(bundle); return; }
             var a = rig.Aimed; var it = ItemAimed(out float itemCost);
-            if (craft) { var rock = craft.RockAimed(out float rockCost); if (rock && rockCost < itemCost && (a == null || rockCost < WoodCost(a))) { craft.Strike(rock); return; } }
             // a ground thing of the land (ITEMS-1) wins when it is the nearer aim; wood is FireRig-scored by the fire rig's own aim
             if (it && (a == null || itemCost < WoodCost(a))) { StoreItem(it); return; }
             if (a != null && OneHand(a, out _) && Inv.HasRoom(IdOf(a)) && Store(a)) return;
@@ -111,9 +113,9 @@ namespace GE.Survival.Loop
         }
 
         // ---------------- stones out with Q (director 12-17): like wood ----------------
-        // a cobble or a flake on the bar in the hand (nothing else held): tap Q lays one where the crosshair points (within reach, never
+        // a cobble on the bar in the hand (nothing else held): tap Q lays one where the crosshair points (within reach, never
         // under his feet) on the snow top, as a land thing again (F takes it back). Kept by ItemsRig's hand-set list.
-        public static readonly string[] StoneIds = { "cobble", "flake" };
+        public static readonly string[] StoneIds = { "cobble" }; // TIER-0: no flake
         public int StonesDown { get; private set; }
         public ItemThing LastStone { get; private set; }
         public bool StoneInHand(out string id)
@@ -176,8 +178,7 @@ namespace GE.Survival.Loop
             var a = rig.Aimed; var it = ItemAimed(out float ic);
             string w = a == null ? "no wood" : $"wood {a.Name} {a.Cm:0}cm {a.Len:0.00}m id {a.Id} direct {rig.AimedDirect} cost {WoodCost(a):0.000}";
             string i = it ? $"item row {it.Row} cost {ic:0.000}" : "no item";
-            string r = "no rock"; if (craft) { var rock = craft.RockAimed(out float rc); if (rock) r = $"rock cost {rc:0.000}"; }
-            return $"{w}; {i}; {r}; bundle {BundleAimed(out _)}";
+            return $"{w}; {i}; bundle {BundleAimed(out _)}";
         }
         float WoodCost(WoodPiece a)
         {
@@ -198,6 +199,7 @@ namespace GE.Survival.Loop
         // the inventory's id for a land thing: the pack's, but reeds stay reeds (LOOP-E: cord for the sledge)
         public static string InvId(ItemRule row) => row == null ? null : row.id == "reeds" ? "reeds" : ItemsPack.Into(row);
         // one thing of `id` out (used up by hand: the axe); taken from the last place that has it
+        public bool BarMoving => upNext != null; // TIER-0 point 8: a bar piece on its way to the hand
         public object TakeOne(string id)
         {
             for (int i = Inv.Size - 1; i >= 0; i--) if (Inv.Slots[i].Id == id && !Inv.Slots[i].Empty) { if (i == Inv.Selected) StowHand(); return Inv.TakeFrom(i); }
@@ -298,10 +300,10 @@ namespace GE.Survival.Loop
             int n = 0; var fwd = one.Valley.Player.transform.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 1e-3f ? fwd.normalized : Vector3.forward;
             var side = Vector3.Cross(Vector3.up, fwd);
             if (FromBar != null) { StowHand(); }
-            var rest = new List<string>();
+            var rest = new List<object>();
             foreach (var t in Inv.Clear())
             {
-                if (!(t is WoodPiece p)) { if (t is string sid) rest.Add(sid); continue; }
+                if (!(t is WoodPiece p)) { if (t != null) rest.Add(t); continue; }
                 var pos = at + fwd * (0.5f + 0.15f * (n / 4)) + side * (((n % 4) - 1.5f) * 0.2f); pos.y = one.Valley.Ground.SurfaceHeight(pos.x, pos.z);
                 p.Held = false; rig.W.Pieces.Add(p); rig.PlaceAt(p, pos, side); n++;
             }
@@ -311,12 +313,12 @@ namespace GE.Survival.Loop
             return n;
         }
 
-        void Say(string s) { LastSay = s; rig.Say(s); }
+        void Say(string s) { LastSay = s; rig.Say(s, settings ? settings.wordS : 2f); if (s.Contains("inventory is full") || s.Contains("nothing to take") || s.Contains("nothing under")) LoopSound.Play(LoopSound.Refused, rig.AimPoint); }
 
         // ---------------- LOOP-E: the bundle a death leaves (the axe, flakes, cobbles, reeds...) ----------------
-        public sealed class Bundle { public Transform Go; public List<string> Things; }
+        public sealed class Bundle { public Transform Go; public List<object> Things; }
         public readonly List<Bundle> Bundles = new List<Bundle>();
-        void MakeBundle(Vector3 at, List<string> things)
+        void MakeBundle(Vector3 at, List<object> things)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "Dropped bundle (LOOP-E)"; Destroy(g.GetComponent<Collider>());
             g.transform.position = at + Vector3.up * 0.12f; g.transform.localScale = new Vector3(0.4f, 0.24f, 0.3f); g.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
@@ -332,8 +334,8 @@ namespace GE.Survival.Loop
         }
         public int TakeBundle(Bundle b)
         {
-            int n = 0; var left = new List<string>();
-            foreach (var id in b.Things) { if (Inv.Add(id, id) >= 0) n++; else left.Add(id); }
+            int n = 0; var left = new List<object>();
+            foreach (var t in b.Things) { if (Inv.Add(t.ToString(), t) >= 0) n++; else left.Add(t); }
             b.Things = left; if (left.Count == 0) { Destroy(b.Go.gameObject); Bundles.Remove(b); }
             Say(left.Count == 0 ? $"took the bundle back ({n})" : $"took {n}; the inventory is full"); return n;
         }
@@ -347,6 +349,8 @@ namespace GE.Survival.Loop
         float BarY => settings ? settings.barFromBottomPx : 64f;
         public float BarHalfWidthPx => barRoot ? barRoot.sizeDelta.x * 0.5f : 0f;
         Canvas hud; RectTransform barRoot, packRoot; readonly List<(Image box, Text txt, Text key, RectTransform rt)> cells = new List<(Image, Text, Text, RectTransform)>();
+        const float WearPx = 3f; readonly List<(RectTransform back, RectTransform fill)> wears = new List<(RectTransform, RectTransform)>();
+        public float WearShown(int i) => i >= 0 && i < wears.Count && wears[i].back.gameObject.activeSelf ? wears[i].fill.sizeDelta.x / wears[i].back.sizeDelta.x : -1f; // gates: the bar as drawn (-1: none)
         Text packTitle; int shownVersion = -1, shownSel = -2, shownPick = -2; bool shownPack;
         void MakeView()
         {
@@ -358,7 +362,7 @@ namespace GE.Survival.Loop
             barRoot = Box(hud.transform, "bar", new Vector2(0.5f, 0f), new Vector2(0f, BarY), new Vector2(Inv.BarSlots * (U + G) - G, U), new Color(0, 0, 0, 0f));
             int cols = 5, rows = Mathf.CeilToInt(Inv.PackSlots / (float)cols);
             packRoot = Box(hud.transform, "pack", new Vector2(0.5f, 0f), new Vector2(0f, BarY + U + 30f), new Vector2(cols * (U + G) - G + 16f, rows * (U + G) - G + 40f), new Color(0.12f, 0.12f, 0.12f, 0.85f));
-            packTitle = Label(packRoot, font, 13, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(300f, 20f)); packTitle.text = "pack   (B closes; click two places to swap)";
+            packTitle = Label(packRoot, font, 13, TextAnchor.UpperCenter, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(300f, 20f)); packTitle.text = "pack   (Tab closes; click two places to swap)";
             for (int i = 0; i < Inv.Size; i++)
             {
                 bool bar = i < Inv.BarSlots; int k = bar ? i : i - Inv.BarSlots;
@@ -367,6 +371,10 @@ namespace GE.Survival.Loop
                 var txt = Label(rt, font, 13, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(U, U));
                 var key = Label(rt, font, 10, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(3f, -1f), new Vector2(16f, 14f)); key.text = bar ? ((i + 1) % 10).ToString() : "";
                 cells.Add((rt.GetComponent<Image>(), txt, key, rt));
+                // TIER-0 point 7: a worn tool's thin bar along the bottom of its place (the bar and the pack alike); a full tool shows none
+                var back = Box(rt, "wear", new Vector2(0f, 0f), new Vector2(4f, 3f), new Vector2(U - 8f, WearPx), new Color(0.08f, 0.08f, 0.08f, 0.9f));
+                var fill = Box(back, "left", new Vector2(0f, 0f), Vector2.zero, new Vector2(U - 8f, WearPx), new Color(0.85f, 0.85f, 0.85f, 0.95f));
+                wears.Add((back, fill));
             }
             // LOOP-E: BY HAND beside the pack (two lines: the axe, the bench), and the bench's list
             float pw = cols * (U + G) - G + 16f;
@@ -448,6 +456,8 @@ namespace GE.Survival.Loop
                 c.box.color = i == pickA ? new Color(0.55f, 0.52f, 0.3f, 0.95f) : i == Inv.Selected ? new Color(0.58f, 0.58f, 0.58f, 0.95f) : new Color(0.3f, 0.3f, 0.3f, 0.9f);
                 c.rt.localScale = i == Inv.Selected ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
                 c.txt.text = s.Empty ? "" : $"{WoodFire.NameOf(s.Id)}\n{s.Count}";
+                var w = Inv.WornAt(i); bool worn = w != null && !w.Full; wears[i].back.gameObject.SetActive(worn);
+                if (worn) wears[i].fill.sizeDelta = new Vector2(wears[i].back.sizeDelta.x * w.Share, WearPx);
             }
         }
         // the pack view: the first click picks a place, the second swaps the two (a same kind tops up)

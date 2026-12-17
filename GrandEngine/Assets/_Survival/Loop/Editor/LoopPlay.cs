@@ -144,11 +144,7 @@ namespace GE.Survival.Loop.EditorTools
             yield return Walk(Stop(cob.transform.position, 0.9f), 0.3f);
             yield return Look(cob.transform.position); yield return GateInput.Tap(Key.F); yield return null;
             Check(inv.Inv.CountOf("cobble") >= 1, $"tier 1: walked {Time.time - tw:0} s to the stones, F on a cobble: cobbles {inv.Inv.CountOf("cobble")}");
-            // 5. flakes off an edge rock
-            var rock = Nearest("edge_rock");
-            yield return Walk(Stop(rock.transform.position, 1.1f), 0.3f); yield return Look(rock.transform.position);
-            for (int i = 0; i < ls.flakesPerRock; i++) { yield return GateInput.Tap(Key.F); yield return Seconds(0.3f); }
-            Check(inv.Inv.CountOf("flake") >= ls.axeFlakes, $"tier 1: F on the edge rock with the cobble: flakes {inv.Inv.CountOf("flake")}");
+            // 5. (TIER-0: no flakes)
             // 6. sticks for the axe: the nearest lying sticks (the scatter), F
             for (int tries = 0; tries < 8 && inv.Inv.CountOf("stick") < ls.axeSticks; tries++)
             {
@@ -159,13 +155,13 @@ namespace GE.Survival.Loop.EditorTools
             }
             Check(inv.Inv.CountOf("stick") >= ls.axeSticks, $"tier 1: sticks from the ground by F: {inv.Inv.CountOf("stick")} (the axe needs {ls.axeSticks})");
             // 7. B: the pack; click the axe line of BY HAND; B again
-            yield return GateInput.Tap(Key.B); yield return Seconds(0.3f);
+            yield return GateInput.Tap(Key.Tab); yield return Seconds(0.3f);
             var row = inv.ByHandRect(0); bool packOpen = inv.PackShown;
             if (row) yield return GateInput.ClickOn(row, null);
             yield return Seconds(0.5f);
             int axeAt = -1; for (int i = 0; i < inv.Inv.Size; i++) if (inv.Inv.Slots[i].Id == "axe") { axeAt = i; break; }
             Check(packOpen && axeAt >= 0 && ns.Has("axe"), $"tier 1: B opens the pack ({packOpen}), a click on BY HAND: the axe makes it: bar place {axeAt + 1}");
-            yield return GateInput.Tap(Key.B); yield return Seconds(0.3f);
+            yield return GateInput.Tap(Key.Tab); yield return Seconds(0.3f);
             if (!CursorGate.Locked) { yield return GateInput.Click(); yield return null; }
             Check(!inv.PackShown && CursorGate.Locked, $"tier 1: B closes the pack, the cursor locked again ({Cursor.lockState})");
             // 8. the axe in the hand by its bar key; a thin dead tree felled by holding the left mouse on it
