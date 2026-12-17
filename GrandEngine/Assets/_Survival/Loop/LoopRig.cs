@@ -48,7 +48,7 @@ namespace GE.Survival.Loop
 
         void Update()
         {
-            if (!rig) { rig = GetComponent<WoodFireRig>(); ns = GetComponent<NightScene>(); craft = GetComponent<LoopCraft>(); one = FindAnyObjectByType<OneRig>(); if (!GetComponent<LoopSwing>()) gameObject.AddComponent<LoopSwing>(); if (!GetComponent<LoopFeedback>()) gameObject.AddComponent<LoopFeedback>(); if (!GetComponent<LoopHaul>()) { var hl = gameObject.AddComponent<LoopHaul>(); hl.settings = settings; } } // step F's haul in any loop scene
+            if (!rig) { rig = GetComponent<WoodFireRig>(); ns = GetComponent<NightScene>(); craft = GetComponent<LoopCraft>(); one = FindAnyObjectByType<OneRig>(); if (!GetComponent<LoopSwing>()) gameObject.AddComponent<LoopSwing>(); if (!GetComponent<LoopGrip>()) gameObject.AddComponent<LoopGrip>(); if (!GetComponent<LoopFeedback>()) gameObject.AddComponent<LoopFeedback>(); if (!GetComponent<LoopHaul>()) { var hl = gameObject.AddComponent<LoopHaul>(); hl.settings = settings; } } // step F's haul in any loop scene
             if (!axe) axe = GetComponent<WoodAxe>();
             if (!dig2Echo && one != null) { var d2 = FindAnyObjectByType<GE.Survival.Dig2.Dig2Rig>(); if (d2) { d2.Echo = s => { if (rig) rig.Say(s, 2f); }; dig2Echo = true; } } // AUDIT 12-17 (Lead): the hidden dig panel's words (an axe miss, "too far") on the top line
             if (!settings || !rig || !rig.Ready || !axe || one == null || one.Valley == null || one.Valley.Player == null) return;
@@ -87,8 +87,9 @@ namespace GE.Survival.Loop
         {
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             Help();
-            // the pick and the shovel are not in this loop (the axe is made by hand: LOOP-E)
-            foreach (Transform c in one.Valley.Player.transform) if ((c.name == "Pick" && !ns.Has("pick") || c.name == "Shovel" && !ns.Has("shovel")) && c.gameObject.activeSelf) c.gameObject.SetActive(false);
+            // the pick and the shovel are not in this loop (the axe is made by hand: LOOP-E); HAND-HOLD: the "Pick" box is drawn as
+            // that axe while it is the bar's selected thing (LoopGrip puts it in the right hand)
+            foreach (Transform c in one.Valley.Player.transform) if ((c.name == "Pick" && !ns.Has("pick") && !(craft && craft.AxeInHand) || c.name == "Shovel" && !ns.Has("shovel")) && c.gameObject.activeSelf) c.gameObject.SetActive(false);
         }
 
         // the key hints: only keys for what the player has (Lead 12-17). Written after the fire rig's and One's own (they rewrite it
