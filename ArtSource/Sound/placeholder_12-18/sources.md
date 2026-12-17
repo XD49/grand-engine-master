@@ -30,3 +30,9 @@ effort_breath_01 | loaded-climb effort breath: 1.1-2.5 s of tired breathing | ht
 grunt_ledge_01, _02 | short male effort sound for pulling up a ledge (takes 2 and 8 of the pack; may be too shouty, not heard) | https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds | CC0
 hum_buried_loop | low machine hum, generator loop low-passed 350 Hz to sound muffled, 9.5 s seamless (crossfaded), peak -6 dBFS (not heard) | https://opengameart.org/content/generator-loop | CC0
 lamp_on, lamp_off | light switch clicks, 0.22 s, peak -6 dBFS (lamp_on source clipped slightly) | https://opengameart.org/content/light-switch-turn-on-and-off-sfx-0 | CC0
+match_strike_01 | wooden match struck and flaring, 1.4 s (from 9 s clip, mp3 preview of the original) | https://freesound.org/people/kingsrow/sounds/181571/ | CC0
+match_strike_02 | match strike, 1.2 s | https://freesound.org/people/kingsrow/sounds/181581/ | CC0
+match_strike_03 | match strike, 1.4 s (shortest source) | https://freesound.org/people/scalywhale/sounds/423811/ | CC0
+wind_rise_night | 32 s arctic wind (8-40 s of a 59 s recording) with a gain ramp from -20 dB to full so it builds; not loopable, loop wind_blizzard_loop after it (not heard) | https://freesound.org/people/cobratronik/sounds/117136/ | CC0
+death_cold | 2.2 s long breath out (loudest part of a long breathing clip) with wind from 117136 rising over it and swallowing it, 3.8 s (not heard) | https://freesound.org/people/thomasXkiteXforXlife/sounds/410865/ + https://freesound.org/people/cobratronik/sounds/117136/ | CC0
+(freesound files are the site's preview mp3 renditions, so lossy; pages checked as Creative Commons 0 on 12-17.)
