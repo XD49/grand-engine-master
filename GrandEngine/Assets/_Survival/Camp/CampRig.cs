@@ -43,6 +43,8 @@ namespace GE.Survival.Camp
             if (settings.plainBody) foreach (var mq in FindObjectsByType<ColdMannequin>(FindObjectsSortMode.None)) mq.body = settings.plainBodyName;
             if (!GetComponent<LoopSfx>()) gameObject.AddComponent<LoopSfx>(); // SFX-1 (Lead 12-17): placeholder sounds
             if (settings.expedition && !GetComponent<Expedition>()) gameObject.AddComponent<Expedition>().settings = settings; // PULL-1 (Lead 12-17)
+            // FREE-DAY-1 (Lead 12-17): a death loses what he carried (LoopSettings.dropOnDeath off: lost, not dropped), matches given back
+            if (ns) ns.Respawned += () => { var inv = GetComponent<GE.Survival.Loop.LoopInventory>() ?? FindAnyObjectByType<GE.Survival.Loop.LoopInventory>(); if (inv && !(loop && loop.settings && loop.settings.dropOnDeath)) inv.LoseAllOnDeath(); };
             if (PlayLog.Human && !GetComponent<PlayLog>()) gameObject.AddComponent<PlayLog>(); // PLAYLOG-1 + PAUSE-1 (Lead 12-17): human play only
             if (!GetComponent<DayFog>()) gameObject.AddComponent<DayFog>(); // FOG-DAY 2 (director 12-17): the near fade + the drifting tail
             if (ns && ns.settings) { ns.settings = Instantiate(ns.settings); ns.settings.snagM = (float[])settings.thinDeadM.Clone(); ns.settings.deadfall.snagPieces *= Mathf.Max(1, settings.piecesMul); ns.settings.deadfall.standPieces *= Mathf.Max(1, settings.piecesMul); if (T0 && T0.Settings && T0.Settings.dayFogOn) ns.settings.fog = Vector2.zero; } // FOG-DAY: the land's day sight, not the night scene's 3-27 m

@@ -48,7 +48,7 @@ namespace GE.Survival.Camp
             if (camp.StonesLaid != laidFor && camp.StonesLaid > 0) { laidFor = camp.StonesLaid; Lay(); }
             if (!root) return;
             if (ns.House && ns.House.gameObject.activeSelf) ns.House.gameObject.SetActive(false); // the one far light is this one
-            Glow(); Hum(); Dig(); Lamp();
+            Glow(); Hum(); Dig(); Lamp(); SteamTick();
         }
 
         // FREE-DAY-1 landmark rule (director 12-17): every landmark gives something visible on arrival: a few things lie on the snow by
@@ -104,6 +104,42 @@ namespace GE.Survival.Camp
             }
         }
         Material patchMat, clodMat;
+        // Lead 12-17: a thin steam wisp from the warm slit, 2-3 m, leaning with the wind; seen by day from 30-60 m, faintly lit by the
+        // slit at night; it stops once the lamp is taken
+        ParticleSystem steam; ParticleSystem.VelocityOverLifetimeModule steamVel; Light slitLight;
+        void Steam(Transform slit)
+        {
+            var go = new GameObject("Box steam"); go.transform.SetParent(root, false); go.transform.position = slit.position + Vector3.up * 0.05f;
+            steam = go.AddComponent<ParticleSystem>(); steam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var m = steam.main; m.loop = true; m.playOnAwake = false; m.startLifetime = new ParticleSystem.MinMaxCurve(3.4f, 4.4f); m.startSpeed = 0f;
+            m.startSize = new ParticleSystem.MinMaxCurve(0.3f, 0.45f); m.startColor = settings.steamColour; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 200;
+            var e = steam.emission; e.rateOverTime = settings.steamRate; var sh = steam.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.06f;
+            steamVel = steam.velocityOverLifetime; steamVel.enabled = true; steamVel.space = ParticleSystemSimulationSpace.World;
+            steamVel.x = new ParticleSystem.MinMaxCurve(0f, 0f); steamVel.y = new ParticleSystem.MinMaxCurve(0.6f, 0.85f); steamVel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+            var sz = steam.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 4.5f));
+            var col = steam.colorOverLifetime; col.enabled = true; var gr = new Gradient();
+            gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0.75f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            col.color = gr;
+            var r = go.GetComponent<ParticleSystemRenderer>(); var sd = Shader.Find("Universal Render Pipeline/Particles/Simple Lit");
+            var tex = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+            for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) { float d = new Vector2(x - 15.5f, y - 15.5f).magnitude / 15.5f; tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(1f - d) * Mathf.Clamp01(1f - d))); }
+            tex.Apply();
+            if (sd) { var mat = new Material(sd) { name = "box steam" }; mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f); mat.SetOverrideTag("RenderType", "Transparent");
+                mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); mat.SetInt("_ZWrite", 0);
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); mat.renderQueue = 3000; mat.SetTexture("_BaseMap", tex); mat.SetColor("_BaseColor", Color.white); r.sharedMaterial = mat; }
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            slitLight = new GameObject("slit light").AddComponent<Light>(); slitLight.transform.SetParent(go.transform, false); slitLight.transform.localPosition = Vector3.up * 0.4f;
+            slitLight.type = LightType.Point; slitLight.range = 3f; slitLight.color = new Color(1f, 0.62f, 0.3f); slitLight.intensity = 0f; slitLight.shadows = LightShadows.None;
+            steam.Play();
+        }
+        void SteamTick()
+        {
+            if (!steam) return;
+            if (HasLamp) { if (steam.isEmitting) steam.Stop(true, ParticleSystemStopBehavior.StopEmitting); if (slitLight) slitLight.enabled = false; return; }
+            var w = one && one.Snow ? one.Snow.WindToward * (one.Snow.Weather != null ? one.Snow.Weather.WindMs : 0f) : Vector2.zero; float k = settings.steamWindShare;
+            steamVel.x = new ParticleSystem.MinMaxCurve(w.x * k * 0.8f, w.x * k * 1.2f); steamVel.z = new ParticleSystem.MinMaxCurve(w.y * k * 0.8f, w.y * k * 1.2f);
+            if (slitLight) slitLight.intensity = settings.slitNightLight * (one && one.Clock != null ? 1f - one.Clock.Light : 0f);
+        }
         Material ClodMat() { var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "snow clod" }; m.SetColor("_BaseColor", Color.Lerp(settings.patchColour, Color.white, 0.45f)); m.SetFloat("_Smoothness", 0.05f); return m; }
         public int LandmarkItems { get; private set; }
         float H(float x, float z) => T.Gen.Height(x, z);
@@ -270,6 +306,7 @@ namespace GE.Survival.Camp
             var tip = box.transform.TransformPoint(new Vector3(0.5f, 0.5f, 0f)); float outBy = g.SurfaceHeight(tip.x, tip.z) + settings.boxOutM - tip.y;
             box.transform.position += Vector3.up * outBy;
             Landmark(best - c, box.transform.TransformPoint(new Vector3(0.5f, 0f, 0f)));
+            Steam(slit.transform);
             // the hum
             var clip = Resources.Load<AudioClip>("Sfx/" + settings.humClip); bool own = clip; if (!clip) clip = Resources.Load<AudioClip>("Sfx/" + settings.humStandIn);
             hum = box.AddComponent<AudioSource>(); hum.clip = clip; hum.loop = true; hum.spatialBlend = 1f; hum.rolloffMode = AudioRolloffMode.Linear;

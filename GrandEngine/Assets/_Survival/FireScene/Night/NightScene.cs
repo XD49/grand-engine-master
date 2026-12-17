@@ -183,6 +183,7 @@ namespace GE.Survival.FireScene
             one.AirShiftC = want - (p.airC + DayClock.Offset(snow.Settings.weather.calm.airC, one.Clock.Air, p.nightSwing));
         }
         bool wasNight; float nightFrom = -9999f;
+        public event System.Action Respawned; // FREE-DAY-1: after a death, once he wakes at the first camp
         public string Phase { get; private set; } = "day";
         static float GustNow(float gustMs, float periodS)
         {
@@ -283,16 +284,15 @@ namespace GE.Survival.FireScene
             if (body) { body.Warmth = 100f; body.Health = 100f; }
             bool laid = CampDead();
             if (laid) DyingFire();
-            // TODO FREE-DAY-1 (Lead 12-17): on respawn call Coder 2's LoopRig.GiveMatches(LoopSettings.matchesOnRespawn) instead of this, once loop-g's push is merged
             rig.Matches = Mathf.Max(rig.Matches, settings.startMatches);
-            // TODO FREE-DAY-1 (Lead 12-17): empty the pack / hotbar on death through Coder 2's public call (asked for), once it exists
             if (settings.freeDay && one.Clock != null)
             {
                 // FREE-DAY-1: you wake at the first camp in the morning; what you carried is gone
                 one.Clock.Set(DayClock.StartT(one.Clock.S)); wasNight = false; Phase = "day";
                 if (one.Snow != null && one.Snow.Weather != null) one.Snow.SetWeatherNow(settings.mild.kind);
                 GE.Survival.Core.Sfx.Play("cold_breath", StartAt + Vector3.up * 1.5f, 1f);
-                rig.Say("you froze. you wake at the first camp, in the morning; what you carried is gone", 6f);
+                rig.Say("you froze. you wake at the first camp, in the morning", 6f);
+                Respawned?.Invoke(); // FREE-DAY-1: the Loop inventory (CampRig hooks it) loses everything carried and gives matchesOnRespawn
                 return;
             }
             rig.Say(laid ? "you wake where you started: the camp was dead, its embers laid again" : "you wake where you started; the fire is as you left it");
