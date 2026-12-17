@@ -192,8 +192,14 @@ namespace GE.Survival.Camp
             BoxAt = new Vector3(best.x, bare, best.z);
             var box = GameObject.CreatePrimitive(PrimitiveType.Cube); box.name = "Buried box"; box.transform.SetParent(root, false);
             box.transform.position = BoxAt + Vector3.up * (settings.boxSize.y * 0.5f - BoxSink); box.transform.rotation = Quaternion.Euler(0f, Deg(best - c) + 20f, 0f); box.transform.localScale = settings.boxSize;
-            if (!boxMat) { boxMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "buried box" }; boxMat.SetColor("_BaseColor", new Color(0.42f, 0.43f, 0.44f)); boxMat.SetFloat("_Smoothness", 0.35f); boxMat.SetFloat("_Metallic", 0.6f); }
+            if (!boxMat) { boxMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "buried box" }; boxMat.SetColor("_BaseColor", new Color(0.46f, 0.465f, 0.47f)); boxMat.SetFloat("_Smoothness", 0.3f); boxMat.SetFloat("_Metallic", 0.1f);
+                boxMat.EnableKeyword("_EMISSION"); boxMat.SetColor("_EmissionColor", new Color(0.46f, 0.465f, 0.47f) * settings.boulderLift); } // mid grey in the grey day (Lead 12-17)
             box.GetComponent<MeshRenderer>().sharedMaterial = boxMat;
+            // one small warm glowing slit on its side: it reads as a machine, not a rock (Lead 12-17)
+            var slit = GameObject.CreatePrimitive(PrimitiveType.Cube); slit.name = "warm slit"; Destroy(slit.GetComponent<Collider>()); slit.transform.SetParent(box.transform, false);
+            slit.transform.localPosition = new Vector3(0f, 0.18f, -0.505f); slit.transform.localScale = new Vector3(0.45f, 0.06f, 0.02f);
+            var sm = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "box slit" }; sm.SetColor("_BaseColor", new Color(1f, 0.62f, 0.28f) * 1.6f);
+            var sr = slit.GetComponent<MeshRenderer>(); sr.sharedMaterial = sm; sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             // the hump: the box's height + buryM over it, feathered out to the snow as it lies
             float want = settings.boxSize.y + settings.buryM, rIn = Mathf.Max(settings.boxSize.x, settings.boxSize.z) * 0.6f, rOut = rIn + settings.humpFeatherM;
             g.Nearest(BoxAt.x, BoxAt.z, out int ci, out int cj); int n = Mathf.CeilToInt(rOut / g.Cell);
@@ -216,7 +222,8 @@ namespace GE.Survival.Camp
         {
             if (!glow || !glowMat) return; var cam = Camera.main; float dark = one.Clock != null ? 1f - one.Clock.Light : 1f;
             float night = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.85f, dark));
-            float ph = Mathf.Repeat(Time.time / Mathf.Max(0.5f, settings.blinkS), 1f), on = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(1f - Mathf.Abs(ph - 0.25f) / 0.22f)); // a slow swell, then dark
+            float cyc = Mathf.Max(0.5f, settings.blinkOnS + settings.blinkOffS), t = Mathf.Repeat(Time.time, cyc), e = 0.35f; // on blinkOnS with soft 0.35 s edges, then off
+            float on = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Mathf.Min(t / e, (settings.blinkOnS - t) / e + 1f)));
             GlowA = night * Mathf.Lerp(0.08f, 1f, on);
             var col = settings.lightColour; col.a = settings.glowAlpha * GlowA; glowMat.SetColor("_Color", col);
             glow.gameObject.SetActive(GlowA > 0.01f);
