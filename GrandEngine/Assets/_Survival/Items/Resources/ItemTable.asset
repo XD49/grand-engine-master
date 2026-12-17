@@ -26,6 +26,7 @@ MonoBehaviour:
     perBankM: 0.06
     openPerHa: 100
     openTreeM: 2
+    openSpacingM: 3
     perTree: 0
     tree: 0
     patch: {x: 3, y: 7}

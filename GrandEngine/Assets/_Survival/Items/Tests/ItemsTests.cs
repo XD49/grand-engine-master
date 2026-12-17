@@ -98,6 +98,41 @@ namespace GE.Survival.Items.Tests
         }
 
         [Test]
+        public void OpenPiecesKeepTheirSpacingAndGiveWayToTheRowsOwnSpots()
+        {
+            // OPEN-SPEED: open cobbles keep openSpacingM from each other and from the row's own (bank) spots; the bank spots are
+            // the same with or without the open pieces
+            var land = new FakeLand { Trees = false }; var area = new Rect(-128f, -40f, 256f, 160f);
+            var t0 = Table(); var c0 = t0.Row("cobble"); c0.openPerHa = 0f;
+            var bankOnly = new ItemPlacer(t0, land, 3).Area(area).FindAll(i => i.Id == "cobble");
+            var t = Table(); var c = t.Row("cobble"); c.openPerHa = 450f; c.openSpacingM = 3f;
+            var all = new ItemPlacer(t, land, 3).Area(area).FindAll(i => i.Id == "cobble");
+            var open = all.FindAll(i => i.K >= 1 << 20); var bank = all.FindAll(i => i.K < 1 << 20);
+            Assert.Greater(open.Count, 100); Assert.Greater(bank.Count, 0);
+            CollectionAssert.AreEquivalent(bankOnly.ConvertAll(i => i.Key), bank.ConvertAll(i => i.Key), "the bank spots are unchanged by the open pieces");
+            string near = null; float least = 999f;
+            foreach (var o in open)
+                foreach (var e in all)
+                {
+                    if (e.Key == o.Key || (e.K < 1 << 20 && e.Member > 0)) continue; // a bank patch's spread members are not spots
+                    float dx = o.At.x - e.At.x, dz = o.At.z - e.At.z, d2 = dx * dx + dz * dz;
+                    if (d2 < least * least) { least = Mathf.Sqrt(d2); if (least < 3f) near = $"{o.Key} vs {e.Key}"; }
+                }
+            Assert.IsNull(near, $"open pieces closer than 3 m: {near} ({least:0.00} m)");
+        }
+
+        [Test]
+        public void HiddenIdsMakeNothingAndChangeNothingElse()
+        {
+            var land = new FakeLand(); var area = new Rect(-200f, -40f, 400f, 300f);
+            var all = new ItemPlacer(Table(), land, 4).Area(area);
+            var hid = new ItemPlacer(Table(), land, 4) { Hidden = new HashSet<string> { "cobble" } }.Area(area);
+            Assert.Greater(all.FindAll(i => i.Id == "cobble").Count, 0);
+            Assert.AreEqual(0, hid.FindAll(i => i.Id == "cobble").Count);
+            CollectionAssert.AreEquivalent(all.FindAll(i => i.Id != "cobble").ConvertAll(i => i.Key), hid.ConvertAll(i => i.Key));
+        }
+
+        [Test]
         public void BankThingsKeepToTheirSideOfTheBend()
         {
             var t = Table(); var land = new FakeLand { Everywhere = SubBiome.River };

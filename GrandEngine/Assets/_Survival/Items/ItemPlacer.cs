@@ -31,6 +31,10 @@ namespace GE.Survival.Items
         }
 
         public float CellM => Table.cellM;
+        // OPEN-SPEED (Lead 12-17): ids the host hides (ItemsRig.Hidden): their rows make no candidates and no things. Set before the
+        // first cell (a change needs a fresh placer: the candidates are kept per cell)
+        public System.Collections.Generic.ICollection<string> Hidden;
+        bool Hid(int r) => Hidden != null && Hidden.Count > 0 && Hidden.Contains(Table.rows[r].id);
         public void CellOf(float x, float z, out int cx, out int cz) { cx = Mathf.FloorToInt(x / CellM); cz = Mathf.FloorToInt(z / CellM); }
 
         // every thing whose spot lies in this cell
@@ -39,7 +43,7 @@ namespace GE.Survival.Items
             into ??= new List<PlacedItem>();
             for (int r = 0; r < Table.rows.Count; r++)
             {
-                var row = Table.rows[r];
+                var row = Table.rows[r]; if (Hid(r)) continue;
                 foreach (var c in Cands(cx, cz, r))
                 {
                     if (!Kept(cx, cz, r, c)) continue;
@@ -63,6 +67,7 @@ namespace GE.Survival.Items
         {
             var key = (cx, cz, r); if (cands.TryGetValue(key, out var got)) return got;
             var row = Table.rows[r]; var list = new List<Cand>();
+            if (Hid(r)) { cands[key] = list; return list; } // hidden: nothing, and nothing it would beat
             var rng = new Rng(Seed, cx, cz, idHash[r], 0);
             if (row.TreeRow)
             {
@@ -140,21 +145,45 @@ namespace GE.Survival.Items
         bool Kept(int cx, int cz, int r, Cand c)
         {
             var row = Table.rows[r];
-            if (row.spacingM > 0f && Beaten(cx, cz, r, c, row.spacingM)) return false;
+            if (c.K >= OpenK)
+            {
+                // OPEN-SPEED: an open piece keeps openSpacingM (0 = the row's spacingM) from the other open pieces (the higher rank
+                // stays) and gives way to every one of the row's own spots within it; the row's own spots never see the open ones
+                float os = row.openSpacingM > 0f ? row.openSpacingM : row.spacingM;
+                if (os > 0f && OpenBeaten(cx, cz, r, c, os)) return false;
+            }
+            else if (row.spacingM > 0f && Beaten(cx, cz, r, c, row.spacingM, -1, true)) return false;
             if (row.beat && Table.beatM > 0f)
                 for (int o = 0; o < Table.rows.Count; o++) if (o != r && Table.rows[o].beat && Beaten(cx, cz, o, c, Table.beatM, r)) return false;
             return true;
         }
         // is there a higher-ranked candidate of row `o` within `space` of c (c belongs to row `self`, cell cx,cz)?
-        bool Beaten(int cx, int cz, int o, Cand c, float space, int self = -1)
+        // ownOnly: the row's own spots only (the open pieces left out)
+        bool Beaten(int cx, int cz, int o, Cand c, float space, int self = -1, bool ownOnly = false)
         {
             if (self < 0) self = o; int rr = Mathf.CeilToInt(space / CellM);
             for (int dz = -rr; dz <= rr; dz++) for (int dx = -rr; dx <= rr; dx++)
                 foreach (var e in Cands(cx + dx, cz + dz, o))
                 {
+                    if (ownOnly && e.K >= OpenK) continue;
                     if (o == self && dx == 0 && dz == 0 && e.K == c.K) continue;
                     if ((e.At - c.At).sqrMagnitude >= space * space) continue;
                     if (e.Rank > c.Rank || (e.Rank == c.Rank && o < self)) return true;
+                }
+            return false;
+        }
+
+        bool OpenBeaten(int cx, int cz, int r, Cand c, float space)
+        {
+            // only the cells the disc touches (space is a few metres: mostly this cell alone)
+            float x0 = c.At.x - space, x1 = c.At.x + space, z0 = c.At.y - space, z1 = c.At.y + space;
+            int ax = Mathf.FloorToInt(x0 / CellM), bx = Mathf.FloorToInt(x1 / CellM), az = Mathf.FloorToInt(z0 / CellM), bz = Mathf.FloorToInt(z1 / CellM);
+            for (int qz = az; qz <= bz; qz++) for (int qx = ax; qx <= bx; qx++)
+                foreach (var e in Cands(qx, qz, r))
+                {
+                    if (qx == cx && qz == cz && e.K == c.K) continue;
+                    if ((e.At - c.At).sqrMagnitude >= space * space) continue;
+                    if (e.K < OpenK || e.Rank > c.Rank) return true;
                 }
             return false;
         }
@@ -164,7 +193,8 @@ namespace GE.Survival.Items
         public bool FitsOpen(ItemRule row, Vector2 p)
         {
             var L = Land; float x = p.x, z = p.y;
-            return L.SlopeDeg(x, z) <= row.maxSlopeDeg && !L.NearestTree(x, z, row.openTreeM, out _) && L.Water(x, z, 4f).Kind == WaterKind.None;
+            // the cheapest test first (the answer is the same in any order)
+            return !L.NearestTree(x, z, row.openTreeM, out _) && L.SlopeDeg(x, z) <= row.maxSlopeDeg && !L.WaterWithin(x, z, 4f);
         }
         public bool Fits(ItemRule row, Vector2 p)
         {
@@ -192,9 +222,9 @@ namespace GE.Survival.Items
                         foreach (float d in new[] { row.minM * 0.5f, row.minM })
                         { var s = L.Sub(x + d * Mathf.Cos(t), z + d * Mathf.Sin(t)); if (s == SubBiome.Spruce || s == SubBiome.Side) return false; }
                     }
-                    return L.Water(x, z, 4f).Kind == WaterKind.None;
+                    return !L.WaterWithin(x, z, 4f);
                 }
-                case Place.OpenFlat: return !L.NearestTree(x, z, row.minM, out _) && L.Water(x, z, 4f).Kind == WaterKind.None;
+                case Place.OpenFlat: return !L.NearestTree(x, z, row.minM, out _) && !L.WaterWithin(x, z, 4f);
                 default: return true;
             }
         }
