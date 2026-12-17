@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GE.Survival.Fire;
 using GE.Survival.FireScene;
 using GE.Survival.Items;
 using GE.Survival.Loop;
@@ -28,6 +29,7 @@ namespace GE.Survival.Camp
         public WoodAxe.Standing Big => Bigs.Count > 0 ? Bigs[0] : null;
         public readonly List<WoodAxe.Standing> Bigs = new List<WoodAxe.Standing>();
         public readonly List<ItemThing> Stones = new List<ItemThing>();
+        public WoodPiece Lying { get; private set; } // TIER-0: the thin dead tree lying whole by the fire
         public int Planted { get; private set; }
         LoopCraft craft; bool stonesDue;
 
@@ -139,6 +141,29 @@ namespace GE.Survival.Camp
                     Bigs.Add(axe.PlantAt(at, settings.bigButtCm, settings.bigTopCm, settings.bigH, "big tree")); break;
                 }
             }
+            // TIER-0 (director 12-17): one thin dead tree lying whole on the snow lyingFromM-lyingToM from the fire, across the line out
+            // (every point of it in the band), clear of the pit, the burnt trees and water: the first act is a haul. The felled-tree piece
+            // of Night1 as it is (one "trunk" piece, the snag's size)
+            if (Lying != null) { rig.W.Pieces.Remove(Lying); Lying = null; }
+            if (settings.lyingTree && rig)
+            {
+                var sn = ns.Snags.Count > 0 ? ns.Snags[0] : null; float bc = sn != null ? sn.ButtCm : settings.lyingButtCm, tc = sn != null ? sn.TopCm : settings.lyingTopCm;
+                float len = Mathf.Min(sn != null ? sn.H : settings.lyingLenM, 2f * Mathf.Sqrt(Mathf.Max(0f, settings.lyingToM * settings.lyingToM - settings.lyingFromM * settings.lyingFromM)) - 0.2f);
+                float mid = Mathf.Max(settings.lyingFromM + 0.3f, Mathf.Sqrt(Mathf.Max(0f, settings.lyingToM * settings.lyingToM - len * len * 0.25f)) - 0.2f);
+                foreach (float deg in new[] { 90f, -90f, 120f, -120f, 150f, -150f, 180f, 60f, -60f })
+                {
+                    var outw = Quaternion.Euler(0f, deg, 0f) * up; var across = Vector3.Cross(Vector3.up, outw).normalized;
+                    var m = OnGround(camp + outw * mid); var a = OnGround(m - across * len * 0.5f); var b = OnGround(m + across * len * 0.5f);
+                    bool ok = Reachable(a, 1f) && Reachable(b, 1f) && Reachable(m, 1f);
+                    foreach (var o in Burnt) { var f = new Vector2(o.At.x, o.At.z); if (DistSeg(f, a, b) < settings.lyingClearM) ok = false; }
+                    if (!ok) continue;
+                    var cut = axe.Cut; float kg = WoodCut.FrustumKg(cut, bc, tc, len), cm = WoodCut.EqCm(cut, kg, len);
+                    var p = rig.W.MakeOf("trunk", cm, len, rig.startWet, a, b); rig.W.Pieces.Add(p); rig.PlaceAt(p, m, across); Lying = p;
+                    Debug.Log($"CAMP lying tree: {bc:0}/{tc:0} cm x {len:0.0} m ({kg:0} kg, as {cm:0} cm), {Vector2.Distance(new Vector2(m.x, m.z), new Vector2(camp.x, camp.z)):0.0} m from the fire at {deg:0} deg off upwind");
+                    break;
+                }
+                if (Lying == null) Debug.LogWarning("CAMP lying tree: no place found");
+            }
             // the first frame: the camera a little higher, looking down at the fire
             if (Planted == 0 && one.Valley.Camera) one.Valley.Camera.Pitch = settings.startPitchDeg;
             // the start view (Lead 12-17): to one side of the camera -> fire line, ~2.5 m from it, facing upwind: the fire beside his body
@@ -153,6 +178,7 @@ namespace GE.Survival.Camp
             Debug.Log($"CAMP planted: land side {Mathf.Atan2(LandDir.x, LandDir.z) * Mathf.Rad2Deg:0} deg, burnt {Burnt.Count}/{settings.burntCount}, big trees {Bigs.Count}/{settings.bigAtM.Length} at {string.Join(", ", Bigs.ConvertAll(b => $"{Vector2.Distance(new Vector2(camp.x, camp.z), new Vector2(b.At.x, b.At.z)):0} m"))} from the fire");
         }
 
+        static float DistSeg(Vector2 p, Vector3 a3, Vector3 b3) { var a = new Vector2(a3.x, a3.z); var ab = new Vector2(b3.x, b3.z) - a; float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f; return Vector2.Distance(p, a + ab * t); }
         // the stones by home: the same places each time (seeded), so an edge rock keeps its key and its flakes come back on R
         void LayStones()
         {
@@ -168,8 +194,11 @@ namespace GE.Survival.Camp
                     string id = k < settings.edgeRocks ? settings.edgeRockId : k < settings.edgeRocks + settings.cobbles ? settings.cobbleId : settings.reedsId;
                     for (int tr = 0; tr < 60; tr++)
                     {
-                        float a = R() * 360f; var at = OnGround(HomeAt + Quaternion.Euler(0f, a, 0f) * Vector3.forward * Mathf.Lerp(settings.stonesFromM, settings.stonesToM, R()));
-                        if (Vector2.Distance(new Vector2(at.x, at.z), new Vector2(camp.x, camp.z)) < 4f || !Reachable(at, settings.stonesDryM)) continue;
+                        float a = R() * 360f; bool cob = id == settings.cobbleId; int ci = k - settings.edgeRocks; // TIER-0: the cobbles by the fire
+                        float r = cob ? (ci == 0 ? Mathf.Lerp(settings.firstCobbleFromM, settings.firstCobbleToM, R()) : Mathf.Lerp(settings.firstCobbleToM + 1f, settings.cobblesNearM, R())) : Mathf.Lerp(settings.stonesFromM, settings.stonesToM, R());
+                        var at = OnGround((cob ? camp : HomeAt) + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r);
+                        if ((!cob && Vector2.Distance(new Vector2(at.x, at.z), new Vector2(camp.x, camp.z)) < 4f) || !Reachable(at, cob ? 0.5f : settings.stonesDryM)) continue;
+                        if (cob && Lying != null && DistSeg(new Vector2(at.x, at.z), Lying.A, Lying.B) < 0.6f) continue;
                         var th = items.SetByHand(id, at, R() * 360f, k); if (th) Stones.Add(th); break;
                     }
                 }

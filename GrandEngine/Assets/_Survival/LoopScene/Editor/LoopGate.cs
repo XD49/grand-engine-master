@@ -121,6 +121,15 @@ namespace GE.Survival.LoopScene.EditorTools
             int across = campThings.Count(p => !camp.Reachable(p, 0f));
             Check(across == 0, $"the camp on the land side: {campThings.Count - across} of {campThings.Count} things reached from home with no water crossed (land side {Mathf.Atan2(camp.LandDir.x, camp.LandDir.z) * Mathf.Rad2Deg:0} deg, dry {camp.LandReachM:0} m)");
             Check(ns.Stand.Count >= ns.Settings.standTrees * 0.8f, $"dead stand trees {ns.Stand.Count} of {ns.Settings.standTrees}");
+            { // TIER-0 (director 12-17): one thin dead tree lying whole 5-8 m from the fire; a cobble 2-3 m from it and more within 10 m
+              var ly = camp.Lying; float lo = 1e9f, hi = 0f;
+              if (ly != null) for (int q = 0; q <= 10; q++) { float d = Flat(Vector3.Lerp(ly.A, ly.B, q / 10f) - ns.Camp).magnitude; lo = Mathf.Min(lo, d); hi = Mathf.Max(hi, d); }
+              Check(ly != null && rig.W.Pieces.Contains(ly) && lo >= cs.lyingFromM - 0.3f && hi <= cs.lyingToM + 0.3f, $"TIER-0: a thin dead tree lies whole by the fire: {(ly != null ? $"{ly.Kind} {ly.Cm:0} cm x {ly.Len:0.0} m, {ly.Kg:0} kg, {lo:0.0}-{hi:0.0} m from the fire" : "none")}");
+              var cobs = camp.Stones.Where(s => s && s.Id == cs.cobbleId).Select(s => Flat(s.transform.position - ns.Camp).magnitude).OrderBy(d => d).ToList();
+              Check(cobs.Count >= 3 && cobs[0] >= cs.firstCobbleFromM - 0.2f && cobs[0] <= cs.firstCobbleToM + 0.2f && cobs.All(d => d <= cs.cobblesNearM + 0.2f), $"TIER-0: cobbles by the fire at {string.Join(" / ", cobs.Select(d => d.ToString("0.0")))} m");
+              int sticks = rig.W.Pieces.Count(p => !p.Held && (p.Kind == "stick" || p.Kind == "twig") && Flat(p.Mid - ns.Camp).magnitude <= 10f);
+              Debug.Log($"LOOPA tier 0: {sticks} sticks and kindling pieces within 10 m of the fire");
+              if (ly != null) { var lm = (ly.A + ly.B) * 0.5f; var eye = ns.Camp + Flat(ns.Camp - lm).normalized * 3f; eye.y = O.Valley.Ground.SurfaceHeight(eye.x, eye.z) + 2.2f; Shot("01t_tier0_lying_tree", eye, lm, $"seed {seed}: the thin dead tree lying by the fire, cobbles near"); } }
             float nb = bMin, fb = bMax;
             Debug.Log($"LOOPA camp: fire {fireFromHome:0.0} m from the player, burnt {nb:0}-{fb:0} m, snags {string.Join(",", ns.Snags.Select(s => Flat(s.At - ns.Camp).magnitude.ToString("0")))} m, stand {ns.Stand.Count}");
             { // probe: what lies under the dark blob's pixel in the start still (928, 187 of 1280 x 720)
