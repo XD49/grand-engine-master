@@ -193,3 +193,4 @@
 - [First loop play 12-18](first-loop-play-12-18.md) — 3 burnt trees, big tree close, scatter 1/3, slow movement back, sticks on snow, bench ghost bug
 - [Build in the one world](build-in-the-one-world.md) — 12-18: mechanics built + gated in the new-world scene, no flat test scene joins; fog distance from the weather
 - [Drifting fog design](drifting-fog-design.md) — 12-18 approved: Night1 near fade + faint 98% tail, end drifts with wind, rare lifts show peaks, no steady horizon
+- [Combat formula note](combat-formula-note.md) — 12-18 for later: X/(X+K) diminishing-returns shape for armour/hit chance when combat starts
