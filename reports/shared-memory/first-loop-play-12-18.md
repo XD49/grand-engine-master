@@ -26,3 +26,10 @@ Second batch (same morning, after he stopped):
 - Bench is set with F, not click (hint shown only 6 s): Lead ordered click also sets it, hint stays.
 - Visibility must be less: maybe further than Night1, but the mountain peaks must not be seen; the long view loses the old feel a lot (fits [[fog-and-crt-map]], [[mood-beyond-the-fog]]). Lead set a first try: gone by ~90 m by day, far land fully hidden.
 - Third test: walk at the old 1.5 m/s is "too slow now lol": meet halfway (walkSpeedMul 1.2 = walk 1.8, run 2.9). Rocks must lie on the ground around like sticks (ordered ~1 per 100 m2).
+
+**Verdict after the third test (18 Dec afternoon, before he left for work):**
+- "Overall the first feel is not there yet.. first night was better... I think Tier 0 ruin it a bit. Let's regroup and discuss a bit before we order any fix." All discussion until he is back tonight.
+- Punch: remove the anticipation, it feels unresponsive; jump to almost the peak of the wind-up and strike.
+- "A really bad question": can we try first person too?
+- Remove Tab as the hold-mode switch (he keeps pressing it expecting the inventory); inventory can be on Tab, not B.
+These three are NOT ordered yet (his rule: discuss first). Already-approved queue continues (Tier 2 merge, cobbles, pit/smoke fixes, wood types).
