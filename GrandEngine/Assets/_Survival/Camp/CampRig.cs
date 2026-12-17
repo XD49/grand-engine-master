@@ -69,9 +69,26 @@ namespace GE.Survival.Camp
             items.Hide(settings.hideItemIds); hideSet = true;
         }
 
+        // SIZE-C boulders (Lead 12-17): a x2.5 boulder (6 m) streamed in by Items must not land on the camp: any within the fire's clearance
+        // (4 m + its half width), on the lying tree or on a camp tree is not drawn. A cheap physics look once a second round the camp
+        float boulderLookT; readonly Collider[] boulderHits = new Collider[32];
+        void KeepBouldersOff()
+        {
+            if (!items || ns == null || !ns.Done || Time.time < boulderLookT) return; boulderLookT = Time.time + 1f;
+            var c = ns.Camp; int n = Physics.OverlapSphereNonAlloc(c, 4f + 3.2f + (Lying != null ? Vector3.Distance(Lying.A, Lying.B) + 3f : 0f), boulderHits, ~0, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < n; i++)
+            {
+                var th = boulderHits[i] ? boulderHits[i].GetComponentInParent<ItemThing>() : null; if (!th || th.Id != "boulder" || !th.gameObject.activeSelf) continue;
+                var f = new Vector2(th.transform.position.x, th.transform.position.z); float rr = 1.25f * GE.Survival.Core.SizeLook.Rock;
+                bool bad = Vector2.Distance(f, new Vector2(c.x, c.z)) < 4f + rr || (Lying != null && DistSeg(f, Lying.A, Lying.B) < rr + 0.8f);
+                if (!bad && axe) foreach (var t in axe.Trees) if (Vector2.Distance(f, new Vector2(t.At.x, t.At.z)) < rr + WoodAxe.TrunkR(t) + 0.3f) { bad = true; break; }
+                if (bad) { th.gameObject.SetActive(false); BouldersKept++; }
+            }
+        }
+        public int BouldersKept { get; private set; }
         void LateUpdate()
         {
-            HideItems();
+            HideItems(); KeepBouldersOff();
             if (!ns || !ns.Done || !rig || rig.W == null) return;
             rig.PitPullM = settings.pitPullM; // CATCH-3: the lying tree's end let go over the pit slides onto the hot wood
             if (!axe) axe = GetComponent<WoodAxe>(); if (!axe || axe.Trees.Count == 0) return;
@@ -217,7 +234,7 @@ namespace GE.Survival.Camp
                         if (cob && Lying != null && DistSeg(new Vector2(at.x, at.z), Lying.A, Lying.B) < 0.6f) continue;
                         bool rock = id == settings.edgeRockId; float rk = GE.Survival.Core.SizeLook.Rock, rr = 0.6f * rk; // SIZE-C: an edge rock's half width, scaled
                         if (rock && rk != 1f && !RockRoom(at, rr)) continue;
-                        var th = items.SetByHand(id, at, R() * 360f, k); if (th) { if (rock && rk != 1f) th.transform.localScale *= rk; Stones.Add(th); } break;
+                        var th = items.SetByHand(id, at, R() * 360f, k); if (th) Stones.Add(th); break; // ItemShapes scales the rock (d87bdc4c)
                     }
                 }
             }

@@ -176,8 +176,8 @@ namespace GE.Survival.FireScene
         Vector3? TargetPoint()
         {
             Target(out var tr, out var p);
-            if (tr != null) { var f = tr.Swings > 0 ? tr.Face : Flat(one.Valley.Player.transform.position - tr.At).normalized; return tr.At + Vector3.up * notchY + f * RadiusAt(tr, notchY); }
-            if (p != null) { if (p.Kind == "round") return p.Mid + Vector3.up * p.R; var st = StemOf(p); float m = CutM(p, st); return (m > 0f ? p.A + (p.B - p.A).normalized * m : p.Mid) + Vector3.up * p.R; }
+            if (tr != null) { var f = tr.Swings > 0 ? tr.Face : Flat(one.Valley.Player.transform.position - tr.At).normalized; return tr.At + Vector3.up * notchY + f * RadiusAt(tr, notchY) * GE.Survival.Core.SizeLook.Wood; } // SIZE-C: on the drawn bark
+            if (p != null) { float up = p.R * GE.Survival.Core.SizeLook.Wood; if (p.Kind == "round") return p.Mid + Vector3.up * up; var st = StemOf(p); float m = CutM(p, st); return (m > 0f ? p.A + (p.B - p.A).normalized * m : p.Mid) + Vector3.up * up; }
             return null;
         }
         // ---------------- CUT-1b: the chosen cut length ----------------

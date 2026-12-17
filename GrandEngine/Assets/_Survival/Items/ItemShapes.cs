@@ -105,7 +105,7 @@ namespace GE.Survival.Items
             {
                 case GreyShape.Pebble: Part(tr, PrimitiveType.Sphere, new Vector3(0f, s.y * 0.3f, 0f), Quaternion.Euler(f * 30f, 0f, 0f), s, mat, !small); break;
                 case GreyShape.HalfSunkRock: Part(tr, PrimitiveType.Sphere, Vector3.zero, Quaternion.Euler(0f, 0f, f * 12f - 6f), new Vector3(s.x, s.y * 1.4f, s.z), mat, true); break;
-                case GreyShape.Boulder: Part(tr, PrimitiveType.Sphere, new Vector3(0f, s.y * 0.42f, 0f), Quaternion.Euler(f * 14f - 7f, 0f, f * 10f - 5f), s, mat, true); break;
+                case GreyShape.Boulder: Part(tr, PrimitiveType.Sphere, new Vector3(0f, s.y * 0.17f, 0f), Quaternion.Euler(f * 14f - 7f, 0f, f * 10f - 5f), s, mat, true); break;
                 case GreyShape.LogPile:
                 {
                     float d = s.y / 2.5f;
@@ -154,7 +154,7 @@ namespace GE.Survival.Items
                 {
                     case GreyShape.HalfSunkRock: box.center = new Vector3(0f, s.y * 0.2f, 0f); box.size = new Vector3(s.x * 0.8f, s.y * 0.8f, s.z * 0.8f); break;
                     case GreyShape.Mound: box.center = new Vector3(0f, s.y * 0.4f, 0f); box.size = new Vector3(s.x * 0.85f, s.y * 0.8f, s.z * 0.85f); break;
-                    case GreyShape.Boulder: box.center = new Vector3(0f, s.y * 0.42f, 0f); box.size = s * 0.8f; break;
+                    case GreyShape.Boulder: box.center = new Vector3(0f, s.y * 0.17f, 0f); box.size = s * 0.8f; break;
                     default: box.center = new Vector3(0f, s.y * 0.5f, 0f); box.size = s; break;
                 }
                 float kg = MassKg(row);
