@@ -1,0 +1,26 @@
+---
+name: first-loop-play-12-18
+description: 12-18 director's first play of Survival_Loop on the new world: eight notes (fewer burnt trees, big tree close, scatter 1/3, bench ghost bug, sticks sink in snow, slower movement, more cold drain)
+metadata:
+  type: feedback
+---
+
+Director's notes from his first play of Survival_Loop (home PC, seed 1, 18 Dec morning), his words condensed:
+- Thin burnt trees by the fire: only 2-3 is enough (was 7).
+- Big tree closer; it can replace some burnt trees, so the player learns they need tools. Now it is both too hard and too far: "I won't go to the big tree at all if I still can access the fire."
+- Branches and sticks on the ground: reduce to about 1/3, now too much (he asked for twigs everywhere the day before; this is the amount correction).
+- Bug: cannot click to place the bench ghost.
+- Asked if the snow melt pit at the fire (bare crater, steep wall) is correct.
+- Thrown/put-down sticks go beneath the snow; they must land on the snow and stay visible.
+- Walking is a lot faster now, so the cold drain can be a bit more; "now far away" (things feel too reachable).
+- Wants to try the old movement multiplier: walking and running too fast makes the mood and vibe go away.
+
+**Why:** the start must teach the need for tools early, and slow heavy movement carries the mood (see [[character-motion-heavy-loaded]], [[realistic-movement-greybox-body]]).
+**How to apply:** tier goals must sit close enough that the player wants them while the fire still works; keep movement slow; scatter is a little everywhere, not a carpet. Lead's own call (not his): old movement first, cold drain raised only after he feels the slower walk.
+
+Second batch (same morning, after he stopped):
+- Melt pit: he asked because it does not look like Night1: no bare floor, looks like packed snow, walking there still packs snow; maybe not burnt long enough, he is not sure.
+- Wants a little animation when punching and cutting: he did not know he could cut the tree because the player did not move.
+- Wants to put rocks down.
+- Bug: at night with the light on, every cut on a burnt tree shakes the camera. Put-down and pick-up shake are fixed (confirmed by him).
+- Bench is set with F, not click (hint shown only 6 s): Lead ordered click also sets it, hint stays.

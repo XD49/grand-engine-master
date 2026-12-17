@@ -190,3 +190,4 @@
 - [First loop before the big map](first-loop-before-big-map.md) — 12-16: drifted into terrain/giants/locomotion; park them until the first loop is tested fun; stage 3 build plan is next
 - [Biomes are a system](biomes-are-a-system.md) — 12-17: biomes = reusable rule sets; start area may be a one-off; after the first loop
 - [Mountains look nice by nature](mountains-look-nice-by-nature.md) — 12-17: far mountains must look good by real rules; fog is a stopgap
+- [First loop play 12-18](first-loop-play-12-18.md) — 3 burnt trees, big tree close, scatter 1/3, slow movement back, sticks on snow, bench ghost bug
