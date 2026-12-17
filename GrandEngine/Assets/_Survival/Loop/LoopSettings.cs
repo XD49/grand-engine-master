@@ -13,7 +13,7 @@ namespace GE.Survival.Loop
         [Tooltip("Reach to a tree, m (flat, from the body's centre to the bark)")] public float reachM = 2.0f;
         [Tooltip("The tree must be within this angle of where the camera looks, deg (from the camera; the trunk's width adds to it)")] public float aimDeg = 30f;
         [Tooltip("Holding the mouse on a tree in view out of reach but within this, m: \"closer\" in the help line")] public float closerM = 10f;
-        [Tooltip("A strike that lands shakes the trunk: this far, deg, for this long, s")] public float shakeDeg = 2.5f, shakeS = 0.45f;
+        [Tooltip("A strike that lands shakes the trunk: this far, deg, for this long, s")] public float shakeDeg = 1.0f, shakeS = 0.45f; // 2.5 -> 1.0 (Lead 12-17: at night the trunk's shadow swung in the flashlight and read as the picture shaking; the body's swing carries the feedback)
         [Tooltip("A felled burnt tree breaks into pieces this long, m (it falls and breaks by itself)")] public float pieceLenM = 0.7f;
         [Tooltip("The pieces' lengths vary by this share either way (0 = all equal)")] [Range(0f, 0.6f)] public float pieceLenJitter = 0.3f;
         [Tooltip("Each piece turns up to this far off the fallen line, deg")] public float scatterDeg = 30f;
@@ -42,6 +42,7 @@ namespace GE.Survival.Loop
         [Tooltip("The help line's size, times the snow rig's own (12-17: 1.6, readable at 720p)")] public float helpScale = 1.6f;
         [Tooltip("Gap between the help block's right end and the bar's left edge, px (the help wraps there: more lines, never under the bar)")] public float helpGapPx = 16f;
         [Tooltip("The bar's bottom edge above the screen's, px (Lead 12-17: bottom centre, never on the character)")] public float barFromBottomPx = 64f;
+        [Tooltip("Q with a stone (cobble, flake) in the hand: laid this far at most along the crosshair, m")] public float stoneDownM = 2f;
         [Tooltip("CAM-DROP: the next piece from the bar is laid this far ahead of his centre for the two frames before the hand takes it (clear of his capsule: 0.43 m), m")] public float barSpawnM = 1.0f;
         [Tooltip("F held this long takes every one-hand thing of that kind in reach, s")] public float holdFS = 0.35f;
         [Tooltip("Hold F's reach, m (flat, from the body)")] public float gatherReachM = 2.5f;

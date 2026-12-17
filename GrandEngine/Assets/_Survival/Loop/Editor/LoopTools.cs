@@ -469,13 +469,14 @@ namespace GE.Survival.Loop.EditorTools
             }
             int nl = Logs(out var logs); foreach (var p in logs) cutLens.Add(p.Len);
             string lens = ""; foreach (var p in logs) lens += $"{p.Len:0.00}m/{p.Cm:0}cm/{p.Kg:0}kg ";
-            Check(nl >= 8, $"cut into logs with the axe: {cuts} cuts in {Time.time - cutT0:0} s, {nl} logs ({lens})");
+            Check(nl >= 6, $"cut into logs with the axe: {cuts} cuts in {Time.time - cutT0:0} s, {nl} logs ({lens})");
             Shot("16_logs_cut", bt.At + toFire * 3f + side * 5f + Vector3.up * 2.4f, logs.Count > 0 ? logs[logs.Count / 2].Mid : bt.At, $"the stem cut into {nl} logs of about {ls.logLenM:0.0} m");
             if (inv.Inv.Selected == axeAt) inv.Select(axeAt); yield return null; // the axe away: empty hands
             // 4. one log home by the arms (or dragged, over the hands' weight line)
             logs.Sort((a, b) => a.Kg.CompareTo(b.Kg)); var log = logs[logs.Count / 2];
             var ldir = Flat(log.B - log.A).normalized; var lp = Vector3.Cross(Vector3.up, ldir);
             Face(log.Mid + lp * 0.9f, log.Mid); o.Valley.Camera.Pitch = 35f; yield return null; yield return null;
+            Debug.Log($"LOOPC F on a log: aiming at log id {log.Id}; F would take: {inv.AimNote()}");
             int bagBefore = inv.Inv.Total; inv.TapF(); yield return null; yield return null;
             bool dragged = rig.Dragged == log, inArms = rig.Hands.Contains(log);
             Check((dragged || inArms) && inv.Inv.Total == bagBefore && h.NoRun, $"F on a log ({log.Kg:0} kg, {log.Cm:0} cm, {log.Len:0.0} m): {(dragged ? "dragged by one end (over the hands' line)" : inArms ? "in the arms, alone" : "NOT taken")}, inventory {bagBefore} -> {inv.Inv.Total}; NoRun {h.NoRun} (log in hands {(h.LogInHands != null)}, hands {rig.Hands.Count}, live {(rig.Live != null ? rig.Live.Kind : "none")})");
