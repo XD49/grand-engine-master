@@ -25,6 +25,10 @@ namespace GE.Survival.Hold
     {
         [Tooltip("the hands' strongest pull, N (both hands leaning into it). A 120 kg trunk needs ~590 N up at one end plus ~220 N along to drag it on frozen ground; ~1180 N in the middle")]
         public float maxPullN = 900f;
+        [Tooltip("HAND-HOLD: on = the held piece's hand point sits handForwardM ahead of the body, where the arm reaches it (the wood in the palm); off = the old 0.75 m (the arm short of it)")]
+        public bool handInReach = true;
+        [Tooltip("HAND-HOLD: with handInReach, the hand point this far ahead of the body, m (the old point: 0.75)")]
+        public float handForwardM = 0.5f;
         [Tooltip("spring natural frequency, Hz: how stiffly the grabbed point follows the hand")]
         public float springHz = 2.2f;
         [Tooltip("damping ratio of the spring (1 = critical)")]

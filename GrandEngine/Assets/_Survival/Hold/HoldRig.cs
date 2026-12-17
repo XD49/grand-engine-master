@@ -287,7 +287,7 @@ namespace GE.Survival.Hold
             // dragging: both hands low at the left hip, a little behind, so the piece trails beside the walker, not through it
             if (Dragging) return p + Quaternion.Euler(0f, dragYaw, 0f) * DragHand;
             float bend = Mathf.Clamp01((cam.Pitch - 20f) / 35f);
-            var h = p + rot * new Vector3(0.15f, Mathf.Lerp(1.05f, 0.4f, bend), 0.75f);
+            var h = p + rot * new Vector3(0.15f, Mathf.Lerp(1.05f, 0.4f, bend), Hold.handInReach ? Hold.handForwardM : 0.75f); // HAND-HOLD: in arm reach (Hold.handInReach; off = the old 0.75 m)
             // HOLD-FEEL 5: pointing, the arm reaches toward the crosshair (up to PointReachM) so the tip lands on it when it can
             if (Pointing && Mover.Piece)
             {

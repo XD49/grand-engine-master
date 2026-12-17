@@ -35,6 +35,7 @@ namespace GE.Survival.Loop
         public float AxePose { get; private set; }  // gates: both arms' angle this frame
         public bool AxeSwing { get; private set; }
         public bool SideSwing { get; private set; } // this swing is the sideways one (a standing tree)
+        public float SwingT { get; private set; } = -1f; public float SwingUp { get; private set; } public float SwingStrike { get; private set; } public float SwingBack { get; private set; } // HAND-HOLD: the axe swing's clock this frame (-1: none), for LoopGrip
         WoodAxe axeC; bool side;
         // gates: one line a contact: the pose then, against the swing's most (did the hit land at the swing's far end), and how far the
         // hand travelled (body-local, m) since the last contact
@@ -68,12 +69,13 @@ namespace GE.Survival.Loop
 
         void LateUpdate()
         {
-            FistPose = AxePose = 0f; AxeSwing = false;
+            FistPose = AxePose = 0f; AxeSwing = false; SwingT = -1f;
             if (!loop || !Bones()) return;
             var right = body.right; var upAx = body.up;
             // the axe (the dig rig's swing)
             if (one.Dig && AxeClock(one.Dig, out float t, out float up, out float strike, out float back))
             {
+                SwingT = t; SwingUp = up; SwingStrike = strike; SwingBack = back;
                 if (lastAxeT < 0f || t < lastAxeT) // a new swing: standing tree or lying wood
                     side = axeC && ((axeC.GateTree != null && !axeC.GateTree.Falling) || (axeC.OnTree != null && !axeC.OnTree.Falling));
                 SideSwing = side;
