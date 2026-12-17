@@ -14,6 +14,18 @@ namespace GE.Survival.Inventory
         public bool Empty => Id == null || Things.Count == 0;
     }
 
+    // TIER-0 point 7 (Lead 12-17): a thing that wears. Each landed strike costs 1 (the caller says what lands); at 0 it breaks and
+    // the caller takes it out. Generic: any tool put in as a Worn has it (Left out of Max); a thing that is not a Worn never wears.
+    public sealed class Worn
+    {
+        public readonly string Id; public readonly int Max; public int Left;
+        public Worn(string id, int max) { Id = id; Max = max < 1 ? 1 : max; Left = Max; }
+        public float Share => Left / (float)Max;
+        public bool Full => Left >= Max;
+        public bool Use(int n = 1) { Left = Left - n < 0 ? 0 : Left - n; return Left <= 0; } // true: broken
+        public override string ToString() => Id;
+    }
+
     public sealed class Inventory
     {
         public readonly int BarSlots, PackSlots;
@@ -63,6 +75,10 @@ namespace GE.Survival.Inventory
         }
         public int CountOf(string id) { int n = 0; foreach (var s in Slots) if (s.Id == id) n += s.Count; return n; }
         public int Total { get { int n = 0; foreach (var s in Slots) n += s.Count; return n; } }
+        // the worn thing on top of a place (null: none, or it does not wear)
+        public Worn WornAt(int i) => i < 0 || i >= Slots.Length || Slots[i].Empty ? null : Slots[i].Things[Slots[i].Count - 1] as Worn;
+        // a worn thing used: in: the uses; out: true when it broke (it is gone from its place)
+        public bool Wear(Worn w, int n = 1) { if (w == null) return false; bool broke = w.Use(n); if (broke) Remove(w); else Version++; return broke; }
         // two places swap (the pack view's move); a kind into a place of the same kind tops it up instead
         public void Swap(int a, int b)
         {

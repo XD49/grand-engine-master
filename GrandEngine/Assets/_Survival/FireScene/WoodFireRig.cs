@@ -564,7 +564,8 @@ namespace GE.Survival.FireScene
             ApplyHelp();
         }
         public string ExtraHelpText() { var sb = new System.Text.StringBuilder(); foreach (var e in extraHelp) sb.Append('\n').Append(e.Line); return sb.ToString(); }
-        public void Say(string m) { LastSay = m; sayUntil = Time.unscaledTime + 4f; Debug.Log("WOODFIRE " + m); }
+        public void Say(string m) => Say(m, 4f);
+        public void Say(string m, float sec) { LastSay = m; sayUntil = Time.unscaledTime + sec; Debug.Log("WOODFIRE " + m); } // TIER-0: a host's short top-line word
 
         void MakeHud()
         {

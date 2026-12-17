@@ -12,9 +12,12 @@ namespace GE.Survival.Loop
     // Burnt flag (WoodAxe.Standing.Burnt):
     //   hands only: while the kit has no axe the dig rig takes no input and shows no tool (it stays on: the valley's restart and the
     //     cold body wait on it being bound);
-    //   a thin BURNT tree breaks by hand: hold the left mouse on one in reach, a strike every swingS, each costs staminaPerStrike;
-    //     after strikesToFell the axe's own fall brings it down, then it breaks into pieceLenM pieces by itself. A tree that is not
-    //     burnt says "too strong for bare hands";
+    //   TIER-0 (Lead 12-17): a THIN dead or burnt tree (butt fistMaxButtCm or thinner) comes down by hand: hold the left mouse on
+    //     one in reach, a strike every swingS (the first of a hold draws back in fistQuickDrawS), each costs staminaPerStrike; after
+    //     FistStrikes (fistAxeTimeX x the axe's own time on that tree) the axe's own fall brings it down WHOLE, as a felled Night1
+    //     tree (no shattering). A thicker tree says "too strong for bare hands". Wood of a felled tree wholeTreeMinM or longer reads
+    //     "thin tree": dragged home whole (the fire rig's drag), burnt whole, or cut by length with the axe;
+    //   the fallen thin dead tree by the camp (fallenCount, a stand-in for the host's own: LayFallen);
     //   the run: the starter fire dead (no flame, no ember near the camp: NightScene's CampDead test) = a grey screen; R starts
     //     again (OneRig's restart). Death is Night1's own: you wake by the fire, the clock runs, what you carried lies where you fell;
     //   the test scene plants the burnt patch (burntCount > 0) round the camp, upwind, inside the snags.
@@ -26,6 +29,8 @@ namespace GE.Survival.Loop
         public int Strikes { get; private set; }             // on the tree being worked
         public int StrikesAll { get; private set; }
         public int BurntFelled { get; private set; }
+        public int HandFelled { get; private set; }          // TIER-0: thin trees brought down by the fist
+        public readonly List<WoodAxe.Standing> Fallen = new List<WoodAxe.Standing>(); // TIER-0: the fallen thin trees laid round the camp
         public WoodAxe.Standing Working { get; private set; }  // the tree the hands are on (burnt or not)
         public string Note { get; private set; } = "";
         public readonly List<WoodAxe.Standing> Burnt = new List<WoodAxe.Standing>();
@@ -39,29 +44,31 @@ namespace GE.Survival.Loop
         readonly Dictionary<WoodAxe.Standing, int> falling = new Dictionary<WoodAxe.Standing, int>(); // tree -> the last piece id before it fell
         Material burntMat;
 
-        void Say(string s) { Note = s; noteUntil = Time.unscaledTime + 3f; if (rig) rig.Say(s); }
+        void Say(string s) { Note = s; noteUntil = Time.unscaledTime + 3f; if (rig) rig.Say(s, settings ? settings.wordS : 2f); }
 
         void Update()
         {
-            if (!rig) { rig = GetComponent<WoodFireRig>(); ns = GetComponent<NightScene>(); craft = GetComponent<LoopCraft>(); one = FindAnyObjectByType<OneRig>(); if (!GetComponent<LoopSwing>()) gameObject.AddComponent<LoopSwing>(); if (!GetComponent<LoopHaul>()) { var hl = gameObject.AddComponent<LoopHaul>(); hl.settings = settings; } } // step F's haul in any loop scene
+            if (!rig) { rig = GetComponent<WoodFireRig>(); ns = GetComponent<NightScene>(); craft = GetComponent<LoopCraft>(); one = FindAnyObjectByType<OneRig>(); if (!GetComponent<LoopSwing>()) gameObject.AddComponent<LoopSwing>(); if (!GetComponent<LoopFeedback>()) gameObject.AddComponent<LoopFeedback>(); if (!GetComponent<LoopHaul>()) { var hl = gameObject.AddComponent<LoopHaul>(); hl.settings = settings; } } // step F's haul in any loop scene
             if (!axe) axe = GetComponent<WoodAxe>();
             if (!settings || !rig || !rig.Ready || !axe || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (!body) body = one.Valley.Player.GetComponent<MoveBody>();
             // WOOD-4: the four names on screen; the big stem's cuts (logLenM) are rounds, so the axe splits them into split logs
             GE.Survival.Hold.HoldPiece.Words = WoodFire.NameOf; axe.RoundMaxM = settings.logLenM * 1.6f;
+            WoodFire.NameHook = WholeName;
             if (startedAt < 0f) startedAt = Time.time;
 
             // hands only: no tool swings without an axe in the kit
             if (HandsOnly) one.Dig.UseInput = false;
 
             PlantBurnt();
+            LayFallenStandIn();
             Scatter();
             int nb = 0; foreach (var t in axe.Trees) if (t.Burnt) nb++; if (nb != paintedN) { paintedN = nb; Look(); } // burnt trees placed by anyone get the look
             Run();
             if (RunOver) return;
             if (craft && craft.AxeInHand) { Working = null; swingT = 0f; HandHint = ""; } else Hands();
             Shaking();
-            // LOOP-E: a burnt tree felled any way (the axe too) shatters
+            // a burnt tree felled any way (the axe too): its wood is marked burnt (the bench refuses it). TIER-0: nothing shatters
             foreach (var t in axe.Trees) if (t.Burnt && t.Falling && !falling.ContainsKey(t)) { int mx = 0; foreach (var pc in rig.W.Pieces) mx = Mathf.Max(mx, pc.Id); falling[t] = mx; struck.Remove(t); BurntFelled++; }
             Broken();
         }
@@ -85,10 +92,10 @@ namespace GE.Survival.Loop
             bool hands = HandsOnly, m = HasMatches;
             { var ex = rig.ExtraHelpText(); if (ex.Contains("to chop")) rig.SetExtraHelp("axe", null); if (ex.Contains("the tool bar")) rig.SetExtraHelp("tools", null); } // WoodAxe adds them once (its 5 key is off here)
             rig.SetExtraHelp("loopaxe", hands ? null : "the axe: its bar key puts it in the hand, hold left mouse to chop (thin dead trees fall; a burnt one in a few strikes)");
-            if (craft) rig.SetExtraHelp("byhand", "B: the pack, and BY HAND: the axe (a stick + a flake), the bench (a ghost, then thin dead wood carried to it)   F on an edge rock with a cobble: a flake");
-            rig.SetExtraHelp("loop", $"hold left mouse on a burnt tree: break it by hand ({settings.strikesToFell} strikes)");
+            if (craft) rig.SetExtraHelp("byhand", "Tab: the pack, and BY HAND: the axe (a stick + a stone), the bench (a ghost, then thin dead wood carried to it)");
+            rig.SetExtraHelp("loop", "hold left mouse on a thin dead or burnt tree: punch it down by hand (it falls whole: drag it home by one end, F)");
             bool inv = GetComponent<LoopInventory>();
-            if (inv) rig.SetExtraHelp("inventory", "F: a one-hand thing into the inventory (bigger: into the arms)   hold F: all of that kind in reach   1-0: one from the bar in the hand   B: the pack");
+            if (inv) rig.SetExtraHelp("inventory", "F: a one-hand thing into the inventory (bigger: into the arms)   hold F: all of that kind in reach   1-0: one from the bar in the hand   Tab: the pack");
             string t;
             if (rig.FullHelp)
             {
@@ -100,8 +107,8 @@ namespace GE.Survival.Loop
             else
             {
                 t = WoodFireRig.ShortHelp; if (!m) t = t.Replace("    C match", "");
-                if (inv) t = t.Replace("    H help", "    hold F all    1-0 bar    B pack    H help");
-                t = t.Replace("    H help", craft && craft.AxeInHand ? "    hold left mouse: chop    H help" : "    hold left mouse: break a burnt tree    H help");
+                if (inv) t = t.Replace("    H help", "    hold F all    1-0 bar    Tab pack    H help");
+                t = t.Replace("    H help", craft && craft.AxeInHand ? "    hold left mouse: chop    H help" : "    hold left mouse: punch a thin tree down    H help");
                 if (craft && craft.Hint != "") t += "      " + craft.Hint;
                 if (HandHint != "") t += "      " + HandHint;
             }
@@ -208,7 +215,7 @@ namespace GE.Survival.Loop
         readonly Dictionary<WoodAxe.Standing, (Quaternion rest, float t)> shakes = new Dictionary<WoodAxe.Standing, (Quaternion, float)>();
         readonly List<WoodAxe.Standing> shakeDone = new List<WoodAxe.Standing>();
         public int Shakes { get; private set; }
-        void Shake(WoodAxe.Standing t)
+        internal void Shake(WoodAxe.Standing t)
         {
             if (t == null || !t.Go) return; Shakes++;
             var rest = shakes.TryGetValue(t, out var was) ? was.rest : t.Go.transform.rotation; shakes[t] = (rest, Time.time);
@@ -232,6 +239,16 @@ namespace GE.Survival.Loop
         public float FistPhase => FistNeed > 0f && Working != null && swingT > 0f ? Mathf.Clamp01(swingT / FistNeed) : 0f;
         public float FistNeed { get; private set; }
         public float FistHitAt { get; private set; } = -10f;
+        // TIER-0: what bare hands can bring down, and how many strikes it takes: fistAxeTimeX x the axe's own time on that tree
+        // (its fell swings x the axe's swing time), in strikes of swingS
+        public bool Thin(WoodAxe.Standing t) => t != null && t.ButtCm <= settings.fistMaxButtCm + 1e-3f;
+        public float AxeSwingS => one != null && one.Dig ? one.Dig.SwingSeconds(GE.Survival.Dig2.Dig2Tool.Axe) : 1.5f;
+        public int FistStrikes(WoodAxe.Standing t) => t == null ? 0 : Mathf.Max(1, Mathf.CeilToInt(settings.fistAxeTimeX * t.Need * AxeSwingS / Mathf.Max(0.05f, settings.swingS)));
+        public static string TreeWord(WoodAxe.Standing t) => t != null && t.Burnt ? "burnt tree" : "dead tree";
+        // TIER-0: wood of a felled tree wholeTreeMinM or longer (not a round or a big stem) reads "thin tree"
+        string WholeName(WoodPiece p) => settings && p != null && p.Len >= settings.wholeTreeMinM && p.Kind != "round" && p.Cm <= settings.fistMaxButtCm + 0.5f ? "thin tree" : null;
+
+        bool held; bool quickDraw; LoopSwing swingC;
         void Hands()
         {
             var t = GateTree != null && !GateTree.Falling && axe.Trees.Contains(GateTree) ? GateTree : InReach(); Working = t;
@@ -240,21 +257,27 @@ namespace GE.Survival.Loop
             var inv = GetComponent<LoopInventory>();
             bool free = !(inv && inv.PackShown) && !(craft && craft.ListShown && Cursor.lockState != CursorLockMode.Locked);
             bool hold = GateHold || (Mouse.current != null && Mouse.current.leftButton.isPressed && free && (Application.isFocused || Application.isBatchMode));
+            bool fresh = hold && !held; if (fresh) quickDraw = true; held = hold; // a new hold: its first strike starts near the peak of the draw
             if (!hold) { swingT = 0f; HandHint = ""; Strikes = t != null && struck.TryGetValue(t, out var k) ? k : 0; return; }
             if (t == null)
             {
                 swingT = 0f; Strikes = 0;
-                HandHint = Seen != null ? $"closer: the {(Seen.Burnt ? "burnt tree" : "tree")} is {SeenM:0.0} m away (reach {settings.reachM:0.0} m)" : "";
-                if (Seen != null && Seen.Burnt && !saidCloser) { saidCloser = true; Say(HandHint); }
+                if (fresh && Seen == null) { Say("nothing to strike in reach"); LoopSound.Play(LoopSound.Refused, one.Valley.Player.transform.position); } // TIER-0 point 8
+                HandHint = Seen != null ? $"closer: the {(Thin(Seen) ? TreeWord(Seen) : "tree")} is {SeenM:0.0} m away (reach {settings.reachM:0.0} m)" : "";
+                if (Seen != null && Thin(Seen) && !saidCloser) { saidCloser = true; Say(HandHint); }
                 return;
             }
             saidCloser = false;
             Strikes = struck.TryGetValue(t, out var n) ? n : 0;
             float need = settings.swingS * (body ? body.SwingTimeMul : 1f); FistNeed = need;
-            if (!t.Burnt) { HandHint = "too strong for bare hands"; if (swingT == 0f) Say("too strong for bare hands"); swingT += Time.deltaTime; if (swingT >= need) { swingT -= need; FistHitAt = Time.time; } return; }
-            HandHint = $"burnt tree: {n} / {settings.strikesToFell}";
-            swingT += Time.deltaTime; if (swingT < need) return;
-            swingT = 0f; FistHitAt = Time.time; // the contact frame (LoopSwing lands the fist here)
+            // TIER-0 point 4: the first strike of a hold plays its draw-back in fistQuickDrawS (the punch and the follow-through as before)
+            if (!swingC) swingC = GetComponent<LoopSwing>(); float draw = need * (swingC ? swingC.fistDraw : 0.75f);
+            float dt = Time.deltaTime; if (quickDraw && swingT < draw) dt *= draw / Mathf.Max(0.02f, settings.fistQuickDrawS);
+            int strikes = FistStrikes(t);
+            if (!Thin(t)) { HandHint = "too strong for bare hands"; if (swingT == 0f) Say("too strong for bare hands"); swingT += dt; if (swingT >= need) { swingT -= need; FistHitAt = Time.time; quickDraw = settings.quickEverySwing; Shake(t); LoopSound.Play(LoopSound.PunchHit, t.At + Vector3.up * 1.2f); LoopSound.Play(LoopSound.Refused, t.At); } return; }
+            HandHint = $"{TreeWord(t)}: {n} / {strikes}";
+            swingT += dt; if (swingT < need) return;
+            swingT = 0f; FistHitAt = Time.time; quickDraw = settings.quickEverySwing; // the contact frame (LoopSwing lands the fist here)
             if (body && body.Stamina < settings.staminaPerStrike) { Say("too tired to strike"); return; }
             if (body)
             {
@@ -262,47 +285,51 @@ namespace GE.Survival.Loop
                 body.Stamina = Mathf.Max(0f, before - settings.staminaPerStrike); body.StaminaSpent = spent0 + (before - body.Stamina); // the cost: staminaPerStrike, not the tools' swingCost
                 if (body.Stamina <= 0f) body.Exhausted = true;
             }
-            n++; struck[t] = n; Strikes = n; StrikesAll++; Shake(t); HandHint = $"burnt tree: {n} / {settings.strikesToFell}";
-            if (n < settings.strikesToFell) { Say($"burnt tree: {n} / {settings.strikesToFell}"); return; }
-            // down: the axe's own fall (one swing short of its need, then the hit)
-            int maxId = 0; foreach (var pc in rig.W.Pieces) maxId = Mathf.Max(maxId, pc.Id);
-            falling[t] = maxId; struck.Remove(t); BurntFelled++;
+            n++; struck[t] = n; Strikes = n; StrikesAll++; Shake(t); LoopSound.Play(LoopSound.PunchHit, t.At + Vector3.up * 1.2f); HandHint = $"{TreeWord(t)}: {n} / {strikes}";
+            if (n < strikes) { Say($"{TreeWord(t)}: {n} / {strikes}"); return; }
+            // down WHOLE: the axe's own fall (one swing short of its need, then the hit)
+            struck.Remove(t); HandFelled++; LastHandFelledS = Time.time;
             t.Swings = Mathf.Max(0, t.Need - 1); axe.GateTree = t; axe.Hit(t.At + Vector3.up); axe.GateTree = null;
-            Say("the burnt tree cracks and falls");
+            Say($"the {TreeWord(t)} cracks and falls whole: take it by one end (F) and drag it home");
         }
+        public float LastHandFelledS { get; private set; } = -1f;
 
-        // a felled burnt tree breaks into pieces by itself (the long parts the fall left)
+        // a felled burnt tree: its wood is marked burnt once it lies (TIER-0: it lies whole, as any felled tree)
         readonly List<WoodAxe.Standing> done = new List<WoodAxe.Standing>();
         void Broken()
         {
             done.Clear();
-            foreach (var kv in falling)
-            {
-                if (axe.Trees.Contains(kv.Key)) continue; // still falling
-                done.Add(kv.Key);
-                var ps = rig.W.Pieces; var longOnes = new List<WoodPiece>();
-                foreach (var p in ps) if (p.Id > kv.Value && !p.Held && p.Len > settings.pieceLenM * (1f + settings.pieceLenJitter)) longOnes.Add(p);
-                var rng = new System.Random(kv.Value * 31 + BurntFelled);
-                float R() => (float)rng.NextDouble() * 2f - 1f; // -1..1
-                foreach (var p in longOnes)
-                {
-                    // shattered, not sawn: uneven lengths round pieceLenM, each piece turned and pushed off the line a little
-                    int n = Mathf.Max(2, Mathf.CeilToInt(p.Len / settings.pieceLenM));
-                    var w = new float[n]; float sum = 0f; for (int i = 0; i < n; i++) { w[i] = 1f + settings.pieceLenJitter * R(); sum += w[i]; }
-                    var dir = (p.B - p.A).normalized; var side = Vector3.Cross(Vector3.up, dir); if (side.sqrMagnitude < 1e-4f) side = Vector3.right; side.Normalize();
-                    ps.Remove(p); float along = 0f;
-                    for (int i = 0; i < n; i++)
-                    {
-                        float len = p.Len * w[i] / sum;
-                        var mid = p.A + dir * (along + len * 0.5f) + side * (settings.scatterM * R()) + dir * (settings.scatterM * 0.5f * R());
-                        along += len + 0.03f;
-                        var d = Quaternion.AngleAxis(settings.scatterDeg * R(), Vector3.up) * dir;
-                        var pc = rig.W.MakeOf("stick", p.Cm, len, // WOOD-4: a burnt tree breaks into sticks (its own thickness burns as it is)
-                             rig.startWet * 0.5f, mid - d * len * 0.5f, mid + d * len * 0.5f); ps.Add(pc); rig.PlaceAt(pc, mid, d);
-                    }
-                }
-            }
+            foreach (var kv in falling) if (!axe.Trees.Contains(kv.Key)) done.Add(kv.Key);
             foreach (var t in done) { int from = falling[t]; foreach (var p in rig.W.Pieces) if (p.Id > from) BurntIds.Add(p.Id); falling.Remove(t); }
+        }
+
+        // ---------------- TIER-0: the fallen thin dead tree ----------------
+        // lays a thin tree as if it had just been felled (the axe's own fall, finished at once): the same pieces a Night1 felled tree
+        // leaves (its stem or top pole whole, the snapped-off sticks and kindling). A host lays its own with this; the stand-in lays
+        // fallenCount round the camp at the start and on R
+        public WoodAxe.Standing LayFallen(Vector3 at, Vector3 dir, float buttCm, float topCm, float h)
+        {
+            var t = axe.PlantAt(at, buttCm, topCm, h, "fallen tree"); dir.y = 0f; t.FallDir = dir.sqrMagnitude > 1e-4f ? dir.normalized : Vector3.forward;
+            t.Need = 1; t.Swings = 1; t.Falling = true; t.FallT = axe.fallS; Fallen.Add(t); return t;
+        }
+        WoodAxe.Standing fallenFor;
+        void LayFallenStandIn()
+        {
+            if (settings.fallenCount <= 0 || axe.Trees.Count == 0 || !ns) return;
+            if (!NewForest(axe, ref fallenFor)) return;
+            Fallen.Clear();
+            var camp = ns.Camp; var up = ns.Upwind.sqrMagnitude > 0.01f ? ns.Upwind.normalized : Vector3.forward;
+            var rng = new System.Random(ns.Settings ? ns.Settings.seed * 17 + 9 : 17);
+            for (int i = 0; i < settings.fallenCount; i++)
+            {
+                // crosswind of the camp (away from the burnt patch upwind), lying across the way home
+                var across = Vector3.Cross(Vector3.up, up).normalized * (i % 2 == 0 ? 1f : -1f);
+                float m = Mathf.Lerp(settings.fallenFromM, settings.fallenToM, (float)rng.NextDouble());
+                var at = camp + Quaternion.Euler(0f, ((float)rng.NextDouble() - 0.5f) * 40f, 0f) * across * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z);
+                var dir = Quaternion.Euler(0f, 90f + ((float)rng.NextDouble() - 0.5f) * 60f, 0f) * across;
+                LayFallen(at, dir, settings.fallenButtCm, settings.fallenTopCm, settings.fallenH);
+            }
+            Debug.Log($"TIER-0 fallen thin tree(s) laid: {settings.fallenCount}, {settings.fallenButtCm:0}/{settings.fallenTopCm:0} cm, {settings.fallenH:0.0} m");
         }
 
         // ---------------- the run ----------------
@@ -335,7 +362,7 @@ namespace GE.Survival.Loop
             }
             if (Working != null)
             {
-                string s = Working.Burnt ? $"burnt tree  {Strikes} / {settings.strikesToFell}   hold left mouse" : "too strong for bare hands";
+                string s = Thin(Working) ? $"{TreeWord(Working)}  {Strikes} / {FistStrikes(Working)}   hold left mouse" : "too strong for bare hands";
                 var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(13, Screen.height / 48) };
                 GUI.Label(new Rect(0, Screen.height * 0.56f, Screen.width, 30), s, st);
             }

@@ -12,13 +12,13 @@ namespace GE.Survival.Loop
     // LOOP-E (first loop, step E; Lead 12-17). Sits beside LoopRig and LoopInventory on the fire rig object.
     //   the stones: a frozen stream stand-in (a grey ice band) streamFromM from the fire, crosswind, with edge rocks on its water line,
     //     cobbles on its bar and reed tufts beside it, set by hand through ItemsRig (this land is not TerrainOne);
-    //   the flake: F on an edge rock with a cobble in the inventory strikes one flake off (flakesPerRock a rock; the cobble is kept);
-    //   by hand (the B pack screen): the AXE (axeSticks sticks + axeFlakes flakes, no binding: it lands on the first free bar place) and
+    //   TIER-0 (Lead 12-17): no flake. By hand (the Tab pack screen): the AXE (axeSticks sticks + axeStones stones, no binding: it
+    //     lands on the first free bar place, a Worn at axeDurability: each landed strike costs 1, at 0 it breaks and is gone) and
     //     the BENCH (a ghost at the aim point, F sets it; benchPieces pieces of thin dead wood carried to it in the hands, F on it with
     //     one in the hand sets each; fixed where built);
     //   the axe in the kit: the axe is an inventory thing; while it is in the inventory the kit has "axe" (a per-run copy of the night
     //     settings, never the asset). The dig rig keeps its keys off (they clash with the bar); with the axe the thing in the hand, the
-    //     left mouse is passed to it and WoodAxe chops by its own numbers. A burnt tree with the axe falls in burntAxeStrikes;
+    //     left mouse is passed to it and WoodAxe chops by its own numbers. A burnt tree with the axe falls by Night1's numbers;
     //   F on the built bench: the next tier only, the SLEDGE (logs + cord): a sign, it cannot be made in E;
     //   death drops the rest of the inventory as a grey bundle (F takes it back); R resets the stones, the bench and the bundles.
     [DefaultExecutionOrder(9500)]
@@ -37,7 +37,7 @@ namespace GE.Survival.Loop
         public ItemsRig Items { get; private set; }
         public Transform Stream { get; private set; }
         public Vector3 StreamAt { get; private set; }
-        public int FlakesStruck, AxesMade, BenchFills;
+        public int AxesMade, BenchFills;
         public bool AxeInHand => inv && inv.Inv != null && inv.Inv.Selected >= 0 && inv.Inv.Slots[inv.Inv.Selected].Id == "axe";
         [System.NonSerialized] public bool GateChop;          // the gate holds the chop instead of the mouse
         public string Hint { get; private set; } = "";         // a help-line note (Lead: "needs a hammer stone" in the help line, no popup)
@@ -65,7 +65,7 @@ namespace GE.Survival.Loop
         // the start and each R, after the run's state is reset (and, with streamStandIn on, the stand-in stones laid). With
         // streamStandIn off a host that lays its own by-hand stones hooks here: a stone picked up was destroyed (ItemsRig.Pick), so
         // the host lays its set again (its own ClearByHand-and-SetByHand of what it owns, or SetByHand of the missing ones). The edge
-        // rocks are back at flakesPerRock by themselves (RockLeft is cleared, keyed on the rock's Key: same id and member = same key).
+        // (LOOP-E: rocks were struck for flakes; TIER-0 has none: RockLeft stays empty) (RockLeft is cleared, keyed on the rock's Key: same id and member = same key).
         public event System.Action<LoopCraft> Replanted;
         void Plant()
         {
@@ -109,30 +109,29 @@ namespace GE.Survival.Loop
             var f = cam.transform.forward;
             return Items.Aimed("edge_rock", new Vector2(f.x, f.z).normalized, Flat2(cam.transform.position), Flat2(one.Valley.Player.transform.position), Items.reachM + 0.6f, out cost);
         }
-        public int LeftOn(ItemThing rock) => RockLeft.TryGetValue(rock.Key, out var n) ? n : settings.flakesPerRock;
-        public bool Strike(ItemThing rock)
+        // the help-line note, and (TIER-0 point 8) the same words on the top line for wordS; top false: the help line only (a note
+        // repeated every frame, the bench ghost's)
+        public void Note(string s, float sec = 4f, bool top = true)
         {
-            if (!rock) return false;
-            if (inv.Inv.CountOf("cobble") <= 0) { Note("edge rock: needs a hammer stone (a cobble from the bar)"); return false; }
-            int left = LeftOn(rock); if (left <= 0) { Note("edge rock: no good edge left"); return false; }
-            if (!inv.Inv.HasRoom("flake")) { Note("the inventory is full"); return false; }
-            inv.Inv.Add("flake", "flake"); RockLeft[rock.Key] = left - 1; FlakesStruck++;
-            Note($"struck a flake ({left - 1} more on this rock)"); Debug.Log($"LOOP-E flake struck: {inv.Inv.CountOf("flake")} flakes, {left - 1} left on the rock");
-            return true;
+            Hint = s; hintUntil = Time.time + sec;
+            if (top && rig && settings && (s != lastTop || Time.time - lastTopT > settings.wordS)) { lastTop = s; lastTopT = Time.time; rig.Say(s, settings.wordS); }
         }
-        public void Note(string s, float sec = 4f) { Hint = s; hintUntil = Time.time + sec; }
+        string lastTop = ""; float lastTopT = -9f;
+        void Refuse(string s) { Note(s); LoopSound.Play(LoopSound.Refused, one != null && one.Valley != null ? one.Valley.Player.transform.position : Vector3.zero); }
+        Vector3 Me => one != null && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : transform.position;
 
         // ---------------- by hand ----------------
-        public bool CanAxe => inv.Inv.CountOf("stick") >= settings.axeSticks && inv.Inv.CountOf("flake") >= settings.axeFlakes;
-        public string AxeNeeds => $"{settings.axeSticks} stick ({inv.Inv.CountOf("stick")})  +  {settings.axeFlakes} flake ({inv.Inv.CountOf("flake")})";
+        // TIER-0 point 3: one step, no flake: axeSticks stick + axeStones stone (a cobble), made by hand where it always was
+        public bool CanAxe => inv.Inv.CountOf("stick") >= settings.axeSticks && inv.Inv.CountOf("cobble") >= settings.axeStones;
+        public string AxeNeeds => $"{settings.axeSticks} stick ({inv.Inv.CountOf("stick")})  +  {settings.axeStones} stone ({inv.Inv.CountOf("cobble")})";
         public bool MakeAxe()
         {
-            if (!CanAxe) { Note("the axe needs " + AxeNeeds); return false; }
+            if (!CanAxe) { Refuse("the axe needs " + AxeNeeds); return false; }
             for (int i = 0; i < settings.axeSticks; i++) inv.TakeOne("stick");
-            for (int i = 0; i < settings.axeFlakes; i++) inv.TakeOne("flake");
-            int at = inv.Inv.Add("axe", "axe"); // the first free bar place (the bar fills first)
-            if (at < 0) { Note("no place for the axe"); return false; }
-            AxesMade++; Note($"made an axe: place {(at < inv.Inv.BarSlots ? ((at + 1) % 10).ToString() : "in the pack")}"); Debug.Log($"LOOP-E axe made, place {at + 1}");
+            for (int i = 0; i < settings.axeStones; i++) inv.TakeOne("cobble");
+            int at = inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", settings.axeDurability)); // the first free bar place (the bar fills first); a new axe is at full
+            if (at < 0) { Refuse("no place for the axe"); return false; }
+            AxesMade++; LoopSound.Play(LoopSound.CraftAxe, Me); Note($"made an axe: place {(at < inv.Inv.BarSlots ? ((at + 1) % 10).ToString() : "in the pack")}"); Debug.Log($"LOOP-E axe made, place {at + 1}");
             return true;
         }
 
@@ -143,8 +142,38 @@ namespace GE.Survival.Loop
         }
 
         // the axe in the hand: the left mouse to the dig rig (its own keys stay off: they clash with the bar and the pack)
-        readonly Dictionary<WoodAxe.Standing, int> burntHits = new Dictionary<WoodAxe.Standing, int>();
-        readonly Dictionary<WoodAxe.Standing, int> burntSeen = new Dictionary<WoodAxe.Standing, int>();
+        int swingsSeen; public int AxesBroken;
+
+        // TIER-0 point 6: the axe's wind-up cut, as the fist's: the first swing of a press plays its wind-up in axeQuickDrawS, so the
+        // strike starts near the top of it and the click feels instant; the strike (the contact frame) and the recover are untouched.
+        // Both swings (the side swing at a standing tree, the overhead one at lying wood) run on the dig rig's one clock (Dig2 is
+        // read only: its clock is advanced by reflection, never its settings)
+        static System.Reflection.FieldInfo fSwingT, fSwingTool; static System.Reflection.MethodInfo mTiming;
+        bool axePressed; int axeSwings0 = -1; bool axeQuick; int quickCounted = -1, pressSwings, pressFrame = -1; public int QuickAxeSwings;
+        void QuickAxe(Dig2Rig dig)
+        {
+            if (fSwingT == null)
+            {
+                var ty = typeof(Dig2Rig); const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                fSwingT = ty.GetField("swingT", F); fSwingTool = ty.GetField("swingTool", F); mTiming = ty.GetMethod("Timing", F);
+                if (fSwingT == null || fSwingTool == null || mTiming == null) { Debug.LogWarning("TIER-0: the dig rig's swing clock was not found (no quick axe)"); fSwingT = null; return; }
+            }
+            if (fSwingT == null) return;
+            bool press = dig.Hold; bool newPress = press && !axePressed; axePressed = press;
+            if (newPress) { axeQuick = true; pressSwings = dig.Swings; pressFrame = Time.frameCount; }
+            if (pressFrame >= 0 && Time.frameCount - pressFrame >= 4) { if (dig.Swings == pressSwings && press) Refuse("nothing to cut there"); pressFrame = -1; } // TIER-0 point 8: a press that swings at nothing
+            if (axeSwings0 < 0) axeSwings0 = dig.Swings;
+            bool started = dig.Swings != axeSwings0; axeSwings0 = dig.Swings;
+            if (started && settings.quickEverySwing) axeQuick = true;
+            float t = (float)fSwingT.GetValue(dig);
+            if (t < 0f || (Dig2Tool)fSwingTool.GetValue(dig) != Dig2Tool.Axe) { if (!press) axeQuick = false; return; }
+            if (!axeQuick) return;
+            var args = new object[] { Dig2Tool.Axe, 0f, 0f, 0f }; mTiming.Invoke(dig, args); float up = (float)args[1];
+            if (t >= up) { axeQuick = false; return; }
+            if (quickCounted != dig.Swings) { quickCounted = dig.Swings; QuickAxeSwings++; }
+            float q = Mathf.Max(0.02f, settings.axeQuickDrawS); if (q >= up) return;
+            fSwingT.SetValue(dig, Mathf.Min(up, t + Time.deltaTime * (up / q - 1f))); // the rest of the wind-up at up/q the speed
+        }
         void Chop()
         {
             var dig = one.Dig; if (!dig) return;
@@ -156,20 +185,20 @@ namespace GE.Survival.Loop
                 dig.Hold = (GateChop || mouse) && !dig.Stowed;
             }
             else { dig.Hold = false; dig.Stowed = true; }
-            // a burnt tree with the axe: burntAxeStrikes (the axe's own count is for sound wood)
-            foreach (var t in axe.Trees)
+            // TIER-0 point 7: the axe in the hand wears: each strike that lands on wood (a notch, a cut, a split: the axe's own count)
+            // costs 1; at 0 it breaks and is gone. A swing at nothing costs nothing; the fist has no wear
+            int all = axe.SwingsAll;
+            if (AxeInHand && all > swingsSeen)
             {
-                if (!t.Burnt || t.Falling) continue;
-                if (!burntSeen.TryGetValue(t, out var seen)) seen = 0;
-                if (t.Swings > seen)
+                var w = inv.Inv.WornAt(inv.Inv.Selected);
+                if (w != null && inv.Inv.Wear(w, all - swingsSeen))
                 {
-                    int h = (burntHits.TryGetValue(t, out var k) ? k : 0) + 1; burntHits[t] = h;
-                    int n = Mathf.Max(1, settings.burntAxeStrikes);
-                    t.Swings = h >= n ? t.Need : Mathf.Min(t.Need - 1, Mathf.FloorToInt((float)h * (t.Need - 1) / Mathf.Max(1, n - 1)));
-                    if (h >= n && !t.Falling) { axe.GateTree = t; t.Swings = t.Need - 1; axe.Hit(t.At + Vector3.up); axe.GateTree = null; }
+                    AxesBroken++; LoopSound.Play(LoopSound.ToolBreaks, Me); dig.Hold = false; dig.Stowed = true;
+                    Note("the axe breaks: make a new one (1 stick + 1 stone)", 5f); Debug.Log($"TIER-0 the axe broke after {w.Max} strikes");
                 }
-                burntSeen[t] = t.Swings;
             }
+            swingsSeen = all;
+            QuickAxe(dig);
         }
 
         // ---------------- the bench ----------------
@@ -189,7 +218,7 @@ namespace GE.Survival.Loop
         void Placing()
         {
             if (!PlacingBench) return;
-            Note(PlaceNote, 0.5f); // on screen the whole time the ghost is up (Lead 12-17)
+            Note(PlaceNote, 0.5f, false); // on screen the whole time the ghost is up (Lead 12-17)
             // a left click sets it too (director 12-17), not the click on the BENCH row that started it
             if (TheBench != null && Time.frameCount > placedFrom + 1 && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && !inv.PackShown) { SetBench(); return; }
             var pl = one.Valley.Player.transform; var fwd = Flat(pl.forward).normalized; if (fwd.sqrMagnitude < 0.5f) fwd = Vector3.forward;
@@ -197,7 +226,7 @@ namespace GE.Survival.Loop
             if (TheBench == null) TheBench = MakeBench();
             TheBench.At = at; TheBench.Yaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg; Pose(TheBench);
         }
-        public void SetBench() { if (!PlacingBench) return; PlacingBench = false; Note($"the bench: carry {settings.benchPieces} pieces of thin dead wood to it (F on it)", 6f); Debug.Log($"LOOP-E bench ghost set at {TheBench.At}"); }
+        public void SetBench() { if (!PlacingBench) return; PlacingBench = false; LoopSound.Play(LoopSound.BenchSet, TheBench != null ? TheBench.At : Me); Note($"the bench: carry {settings.benchPieces} pieces of thin dead wood to it (F on it)", 6f); Debug.Log($"LOOP-E bench ghost set at {TheBench.At}"); }
 
         Bench MakeBench()
         {
@@ -245,7 +274,8 @@ namespace GE.Survival.Loop
             if (ListShown) { ListShown = false; return; }
             if (b.Built) { ListShown = !ListShown; return; }
             WoodPiece p = rig.Live ?? (rig.Hands.Count > 0 ? rig.Hands[rig.Hands.Count - 1] : null);
-            if (!BenchPiece(p, out var why)) { Note(why); return; }
+            if (!BenchPiece(p, out var why)) { Refuse(why); return; }
+            LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.BenchPiece, b.At);
             if (p == rig.Live) rig.PutAway(p); else { rig.Hands.Remove(p); p.Held = false; }
             rig.W.Pieces.Remove(p);
             // laid on it: a grey rod across the seat, one a piece
@@ -258,7 +288,7 @@ namespace GE.Survival.Loop
         }
         void Build(Bench b)
         {
-            b.Built = true; foreach (var t in b.Laid) if (t) Destroy(t.gameObject); b.Laid.Clear(); if (b.Ghost) Destroy(b.Ghost.gameObject);
+            b.Built = true; LoopSound.Play(LoopSound.BenchBuilt, b.At); foreach (var t in b.Laid) if (t) Destroy(t.gameObject); b.Laid.Clear(); if (b.Ghost) Destroy(b.Ghost.gameObject);
             b.Seat = Part(b.Root, PrimitiveType.Cube, new Vector3(0f, 0.45f, 0f), new Vector3(1.6f, 0.1f, 0.5f), woodMat).transform;
             Part(b.Root, PrimitiveType.Cube, new Vector3(-0.65f, 0.2f, 0f), new Vector3(0.12f, 0.4f, 0.45f), woodMat); Part(b.Root, PrimitiveType.Cube, new Vector3(0.65f, 0.2f, 0f), new Vector3(0.12f, 0.4f, 0.45f), woodMat);
             Note("the bench is built: F on it shows what it can make next", 6f); Debug.Log("LOOP-E bench built");
@@ -284,11 +314,11 @@ namespace GE.Survival.Loop
         }
         public bool MakeSledge()
         {
-            if (!SledgeReady) { Note("the sledge needs " + settings.sledgeLogs + " logs by the bench and " + settings.sledgeCord + " reeds"); return false; }
+            if (!SledgeReady) { Refuse("the sledge needs " + settings.sledgeLogs + " logs by the bench and " + settings.sledgeCord + " reeds"); return false; }
             var logs = LogsByBench(); for (int i = 0; i < settings.sledgeLogs; i++) rig.W.Pieces.Remove(logs[i]); // used up
             for (int i = 0; i < settings.sledgeCord; i++) inv.TakeOne("reeds");
             var side = Quaternion.Euler(0f, TheBench.Yaw, 0f) * Vector3.right; var at = TheBench.At + side * 1.8f;
-            Haul.MakeSledge(at, TheBench.Yaw); SledgeMade = true;
+            Haul.MakeSledge(at, TheBench.Yaw); SledgeMade = true; LoopSound.Play(LoopSound.SledgeMade, at);
             Note("made the sledge: beside the bench. F on its front: the rope", 6f); Debug.Log($"LOOP-F sledge made at {at}");
             return true;
         }
