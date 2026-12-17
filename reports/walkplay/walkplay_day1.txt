@@ -1,0 +1,26 @@
+bound: 32 sliders (game values (no preset saved)); body Mannequin; CAM-CLIP on; cursor Locked; boulders 2
+still reports/walkplay/walkplay_course.png
+lane 1 10 cm loose snow: walk 1.59 m/s, walked 11.5 m, loose 10 cm, slope -1 deg, stamina 100, steps 15 last 'snow', state stand
+lane 2 35 cm loose snow: walk 1.07 m/s, walked 9.4 m, loose 35 cm, slope -3 deg, stamina 100, steps 13 last 'deep', state stand
+lane 3 70 cm loose snow: walk 0.41 m/s, walked 6.7 m, loose 70 cm, slope -5 deg, stamina 100, steps 9 last 'deep', state stand
+still reports/walkplay/walkplay_walk_lane3.png
+lane 4 ridge wind-packed: walk 1.76 m/s, walked 12.2 m, loose 2 cm, slope 0 deg, stamina 100, steps 16 last 'crust', state stand
+lane 5 drift to 90 cm: walk 1.29 m/s, walked 10.3 m, loose 32 cm, slope -2 deg, stamina 100, steps 14 last 'deep', state stand
+still reports/walkplay/walkplay_walk_lane5.png
+lane 6 15° downhill: walk 1.55 m/s, walked 10.1 m, loose 20 cm, slope -16 deg, stamina 100, steps 14 last 'snow', state stand
+lane 7 25° downhill: walk 1.56 m/s, walked 10.2 m, loose 20 cm, slope -26 deg, stamina 100, steps 14 last 'snow', state stand
+lane 8 35° downhill: walk 1.56 m/s, walked 10.2 m, loose 20 cm, slope -36 deg, stamina 100, steps 13 last 'snow', state stand
+lane 9 ledges 0.6  0.9  1.2 m: walk 1.74 m/s, walked 12.2 m, loose 3 cm, slope 0 deg, stamina 100, steps 17 last 'crust', state stand
+lane 10 boulders x2.5: walk 1.40 m/s, walked 10.7 m, loose 20 cm, slope -1 deg, stamina 100, steps 14 last 'snow', state stand
+trail 70 cm: pass A 0.53 m/s (loose 70 cm), next pass in the own track 0.69 m/s (loose 70 cm, step 'deep')
+run on 10 cm: 2.67 m/s, stamina 67, breath 'effort_breath'
+stop from 1.65 m/s (game): 0.17 s
+stop from 1.65 m/s (stop time 0.6 s): 0.43 s
+ledges lane: stopped at z 7.6 (first ledge face at z 8), height 0.10 m: no mantle yet (day 2)
+35 cm with 35 kg: 0.93 m/s, breath 'effort_breath'
+panel open True, cursor None, input off
+still reports/walkplay/walkplay_panel.png
+panel closed True, cursor Locked
+footstep clips: crust real, deep real, ice real, packed real, snow real; effort_breath real
+errors 0
+GATE PASSED

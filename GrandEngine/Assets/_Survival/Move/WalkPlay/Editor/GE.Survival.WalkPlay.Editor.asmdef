@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.WalkPlay.Editor",
+    "rootNamespace": "GE.Survival.WalkPlay.EditorTools",
+    "references": ["GE.Survival.WalkPlay", "GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Anim", "GE.Survival.Loop.Editor", "Unity.InputSystem"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
