@@ -401,9 +401,11 @@ namespace GE.Survival.Fire
                 {
                     var (lp, li) = live[ix];
                     if (lp == p && li == i) continue; if (lp.Held != p.Held && !p.Held) continue;
-                    var src = lp.S[li]; if ((g.At - src.At).sqrMagnitude > (s.reachM + 0.5f) * (s.reachM + 0.5f)) continue;
+                    // SIZE-C: wood drawn thicker rests further apart; the extra drawn radius comes off the distance, so the heat sees the gaps it saw
+                    float ex = lp == p ? 0f : (GE.Survival.Core.SizeLook.Wood - 1f) * (p.R + lp.R);
+                    var src = lp.S[li]; if ((g.At - src.At).sqrMagnitude > (s.reachM + 0.5f + ex) * (s.reachM + 0.5f + ex)) continue;
                     SegEnds(lp, li, out var a0, out var a1); Closest(a0, a1, b0, b1, out var ca, out var cb);
-                    var d3 = cb - ca; float dist = d3.magnitude, gap = Mathf.Max(0f, dist - p.R - lp.R);
+                    var d3 = cb - ca; float dist = Mathf.Max(1e-4f, d3.magnitude - ex), gap = Mathf.Max(0f, dist - p.R - lp.R);
                     if (gap > s.reachM) continue;
                     float up = dist > 1e-4f ? Mathf.Clamp01(d3.y / dist) : 0f, reach = s.flameM * (1f + s.upReach * up);
                     float wind = 1f; if (windF > 0f && dist > 1e-3f) { var h = new Vector2(d3.x, d3.z); float hm = h.magnitude; if (hm > 1e-3f) wind = Mathf.Max(0.2f, 1f + s.windPush * windF * Vector2.Dot(h / hm, windToward)); }
@@ -557,7 +559,7 @@ namespace GE.Survival.Fire
                     {
                         if (hot[a].p == hot[b].p) { parent[Find(a)] = Find(b); continue; }
                         if (hot[a].p.Held != hot[b].p.Held) continue;
-                        float gap = Vector3.Distance(hot[a].p.S[hot[a].i].At, hot[b].p.S[hot[b].i].At) - hot[a].p.R - hot[b].p.R;
+                        float gap = Vector3.Distance(hot[a].p.S[hot[a].i].At, hot[b].p.S[hot[b].i].At) - (hot[a].p.R + hot[b].p.R) * GE.Survival.Core.SizeLook.Wood;
                         if (gap < Set.groupM) parent[Find(a)] = Find(b);
                     }
             }
@@ -566,7 +568,7 @@ namespace GE.Survival.Fire
                 // PERF-1: the same joins on a grid. A piece's hot segments sit together in the list: each joins the one before (the same
                 // partition as joining every pair of them); other pieces only within groupM + both radii, so cells of groupM + 2 x the
                 // thickest radius hold every pair that can join. The groups come out the same (only the roots' numbers differ)
-                float maxR = 0f; foreach (var h in hot) maxR = Mathf.Max(maxR, h.p.R);
+                float maxR = 0f; foreach (var h in hot) maxR = Mathf.Max(maxR, h.p.R * GE.Survival.Core.SizeLook.Wood);
                 for (int a = 1; a < hot.Count; a++) if (hot[a].p == hot[a - 1].p) parent[Find(a)] = Find(a - 1);
                 GridClear(); cellInv = 1f / Mathf.Max(0.05f, Set.groupM + 2f * maxR + 1e-3f);
                 for (int a = 0; a < hot.Count; a++) GridAdd(hot[a].p.S[hot[a].i].At, a);
@@ -576,7 +578,7 @@ namespace GE.Survival.Fire
                     foreach (int b in cand)
                     {
                         if (b <= a || hot[b].p == pa || hot[b].p.Held != pa.Held) continue;
-                        float gap = Vector3.Distance(at, hot[b].p.S[hot[b].i].At) - pa.R - hot[b].p.R;
+                        float gap = Vector3.Distance(at, hot[b].p.S[hot[b].i].At) - (pa.R + hot[b].p.R) * GE.Survival.Core.SizeLook.Wood;
                         if (gap < Set.groupM) parent[Find(a)] = Find(b);
                     }
                 }

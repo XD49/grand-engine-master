@@ -62,7 +62,7 @@ namespace GE.Survival.FireScene
         {
             var r = t.Rng;
             float ang = (float)r.NextDouble() * Mathf.PI * 2f, rr = t.Radius * Mathf.Sqrt((float)r.NextDouble());
-            rr = Mathf.Max(rr, t.Stand != null ? t.Stand.ButtCm * 0.006f + 0.15f : 0.3f);
+            rr = Mathf.Max(rr, t.Stand != null ? t.Stand.ButtCm * 0.006f * GE.Survival.Core.SizeLook.Wood + 0.15f : 0.3f);
             var at = t.At + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * rr;
             if (downwind) at += new Vector3(windToward.x, 0f, windToward.y) * t.Radius * 0.4f;
             if (g != null) at.y = g.SurfaceHeight(at.x, at.z);

@@ -84,6 +84,16 @@ namespace GE.Survival.Camp
         float H(float x, float z) => T.Gen.Height(x, z);
         bool Steep(Vector3 a, Vector3 b) { float d = Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z)); return d > 0.01f && Mathf.Atan2(Mathf.Abs(H(b.x, b.z) - H(a.x, a.z)), d) * Mathf.Rad2Deg > settings.landSteepDeg; }
         // dry and walkable from home to `to` (no water crossed, no step steeper than landSteepDeg), and `clear` m from any water there
+        // SIZE-C: a scaled rock keeps off the camp, the lying tree, the stones already laid and the planted trees (its half width rr + a gap)
+        bool RockRoom(Vector3 at, float rr)
+        {
+            var f = new Vector2(at.x, at.z);
+            var camp = ns.Camp; if (Vector2.Distance(f, new Vector2(camp.x, camp.z)) < 4f + rr) return false;
+            if (Lying != null && DistSeg(f, Lying.A, Lying.B) < rr + 0.8f) return false;
+            foreach (var s in Stones) if (s && Vector2.Distance(f, new Vector2(s.transform.position.x, s.transform.position.z)) < rr + 0.6f * s.transform.localScale.x + 0.5f) return false;
+            if (axe) foreach (var t in axe.Trees) if (Vector2.Distance(f, new Vector2(t.At.x, t.At.z)) < rr + WoodAxe.TrunkR(t) + 0.5f) return false;
+            return true;
+        }
         public bool Reachable(Vector3 to, float clear)
         {
             var home = HomeAt; float len = Vector2.Distance(new Vector2(home.x, home.z), new Vector2(to.x, to.z)); int n = Mathf.Max(1, Mathf.CeilToInt(len / 2f));
@@ -205,7 +215,9 @@ namespace GE.Survival.Camp
                         var at = OnGround((cob ? camp : HomeAt) + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r);
                         if ((!cob && Vector2.Distance(new Vector2(at.x, at.z), new Vector2(camp.x, camp.z)) < 4f) || !Reachable(at, cob ? 0.5f : settings.stonesDryM)) continue;
                         if (cob && Lying != null && DistSeg(new Vector2(at.x, at.z), Lying.A, Lying.B) < 0.6f) continue;
-                        var th = items.SetByHand(id, at, R() * 360f, k); if (th) Stones.Add(th); break;
+                        bool rock = id == settings.edgeRockId; float rk = GE.Survival.Core.SizeLook.Rock, rr = 0.6f * rk; // SIZE-C: an edge rock's half width, scaled
+                        if (rock && rk != 1f && !RockRoom(at, rr)) continue;
+                        var th = items.SetByHand(id, at, R() * 360f, k); if (th) { if (rock && rk != 1f) th.transform.localScale *= rk; Stones.Add(th); } break;
                     }
                 }
             }

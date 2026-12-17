@@ -54,6 +54,7 @@ namespace GE.Survival.Terrain
         void Awake()
         {
             if (!settings || !body) { Debug.LogError("TerrainOne: settings missing"); enabled = false; return; }
+            GE.Survival.Core.SizeLook.Set(settings.sizeC, settings.sizeCWood, settings.sizeCTall, settings.sizeCRock); // SIZE-C
             var camGo = new GameObject("Camera"); camGo.transform.SetParent(transform, false); camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<UnityEngine.Camera>();
             Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = body.camera;
