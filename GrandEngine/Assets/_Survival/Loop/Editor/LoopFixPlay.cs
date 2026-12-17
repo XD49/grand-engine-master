@@ -37,6 +37,7 @@ namespace GE.Survival.Loop.EditorTools
         }
 
         static string Held(WoodFireRig rig, WoodPiece p) => rig.Dragged == p ? "dragged" : rig.Live == p ? "in the hand" : rig.Hands.Contains(p) ? "in the arms" : p.Held || p.Carried ? "held" : "on the ground";
+        static string SaidOnScreen() { var f = typeof(WoodFireRig).GetField("sayText", BindingFlags.NonPublic | BindingFlags.Instance); var t = f != null ? f.GetValue(W) as UnityEngine.UI.Text : null; return t ? t.text : "(no say text)"; }
         static bool Has(WoodFireRig rig, WoodPiece p) => rig.Dragged == p || rig.Live == p || rig.Hands.Contains(p);
         static IEnumerator EmptyHands()
         {
@@ -80,8 +81,26 @@ namespace GE.Survival.Loop.EditorTools
                 foreach (bool built in new[] { false, true })
                 {
                     string b = built ? "the built bench" : "the ghost";
-                    if (built) { typeof(LoopCraft).GetMethod("Build", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(k, new object[] { k.TheBench }); yield return Frames(4); }
-                    yield return Walk(stand, 0.25f, 60f); yield return Aim(log.Mid, 0.4f); yield return Frames(4);
+                    if (built)
+                    {
+                        // FIX-PLAY 6: the bench needs benchPieces (4) pieces of thin dead wood: each laid in the hands (set up), walked to it, F (real key) on the ghost
+                        var bstand = benchAt + toMe * 1.6f; bstand.y = g.SurfaceHeight(bstand.x, bstand.z); log.Held = false;
+                        rig.PlaceAt(log, benchAt - toMe * 3f + Vector3.up * 0.3f, along); yield return Frames(6); // out of the way for the fill
+                        int piece0 = LoopSound.Count(LoopSound.BenchPiece), built0 = LoopSound.Count(LoopSound.BenchBuilt); var notes = new System.Text.StringBuilder();
+                        for (int i = 0; i < ls.benchPieces && !k.TheBench.Built; i++)
+                        {
+                            var pc = Stick(bstand + along * 0.6f, 4f, 1.0f, 90f); yield return Frames(2); rig.TakeIntoHand(pc); yield return Frames(2);
+                            yield return Walk(bstand, 0.25f, 30f); yield return Aim(benchAt + Vector3.up * 0.3f, 0.4f); yield return Frames(3);
+                            yield return GateInput.Tap(Key.F); yield return Frames(6); notes.Append($"F {i + 1}: {k.TheBench.Filled} / {ls.benchPieces}{(k.TheBench.Built ? " BUILT" : "")}; ");
+                        }
+                        Check(k.TheBench.Built && k.TheBench.Filled == ls.benchPieces && ls.benchPieces == 4, $"6 the bench: benchPieces {ls.benchPieces}: {notes}heard bench_piece +{LoopSound.Count(LoopSound.BenchPiece) - piece0}, bench_built +{LoopSound.Count(LoopSound.BenchBuilt) - built0}");
+                        if (!k.TheBench.Built) typeof(LoopCraft).GetMethod("Build", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(k, new object[] { k.TheBench });
+                        yield return Frames(4); Shot("fix6_bench_built_of_4", bstand + along * 2.5f + Vector3.up * 1.8f, benchAt + Vector3.up * 0.3f, "FIX-PLAY 6: the bench built of 4 pieces");
+                        yield return EmptyHands(); yield return Frames(4);
+                        var logAt2 = benchAt + toMe * 0.8f; logAt2.y = g.SurfaceHeight(logAt2.x, logAt2.z) + log.R; rig.PlaceAt(log, logAt2, along); yield return Frames(10);
+                    }
+                    var byLog = log.Mid + toMe * 1.0f; byLog.y = g.SurfaceHeight(byLog.x, byLog.z); // a step from the log, the bench beyond it
+                    yield return Walk(byLog, 0.2f, 60f); yield return Aim(log.Mid, 0.4f); yield return Frames(4);
                     bool coneOld = k.BenchAimed(); int pick0 = LoopSound.Count(LoopSound.PickUp), drag0 = LoopSound.Count(LoopSound.DragStart);
                     string aimed = rig.Aimed == log ? $"the log (direct {rig.AimedDirect})" : rig.Aimed != null ? rig.Aimed.Name : "nothing";
                     yield return GateInput.Tap(Key.F); yield return Frames(6);
@@ -97,11 +116,58 @@ namespace GE.Survival.Loop.EditorTools
                     if (k.ListShown) { yield return GateInput.Tap(Key.F); yield return Frames(4); Check(!k.ListShown, $"1 {b}: F again shuts the list"); }
                     if (!CursorGate.Locked) { yield return GateInput.Click(); yield return Frames(3); }
                     // the log again after the bench was used: never un-pickable
+                    byLog = log.Mid + toMe * 1.0f; byLog.y = g.SurfaceHeight(byLog.x, byLog.z); yield return Walk(byLog, 0.2f, 60f);
                     yield return Aim(log.Mid, 0.4f); yield return Frames(4); inv.BenchWhy = "(not asked)";
                     yield return GateInput.Tap(Key.F); yield return Frames(6);
                     Check(Has(rig, log), $"1 {b}: and the log once more ({Flat(log.Mid - benchAt).magnitude:0.0} m from the bench, aimed {(rig.Aimed == log ? $"the log, direct {rig.AimedDirect}" : rig.Aimed != null ? rig.Aimed.Name : "nothing")}): F on it, it is {Held(rig, log)}, why '{inv.BenchWhy}', the list {(k.ListShown ? "open" : "shut")}, said '{rig.LastSay}'");
                     yield return EmptyHands(); yield return Frames(6);
                     if (k.ListShown) { yield return GateInput.Tap(Key.F); yield return Frames(4); } if (!CursorGate.Locked) { yield return GateInput.Click(); yield return Frames(3); }
+                }
+            }
+
+            // ================= 3. THE HAND GOES TO THE LOG =================
+            if (stem != null)
+            {
+                var g3 = g; Vector3 OnLine(Vector3 end, Vector3 other, float m) { var u3 = Flat(end - other).normalized; var at3 = end + u3 * m; at3.y = g3.SurfaceHeight(at3.x, at3.z); return at3; }
+                // the stem laid clear of the camp (6 m out on the bench's far side), cold
+                var lay = fire - Quaternion.Euler(0f, 40f, 0f) * away * 6f; var ax3 = Vector3.Cross(Vector3.up, Flat(lay - fire)).normalized; lay.y = g.SurfaceHeight(lay.x, lay.z) + stem.R; rig.PlaceAt(stem, lay, ax3); yield return Frames(10);
+                bool aNear = Flat(stem.A - pl.position).magnitude < Flat(stem.B - pl.position).magnitude;
+                Vector3 End() => aNear ? stem.A : stem.B; Vector3 Other() => aNear ? stem.B : stem.A;
+                // a: from 2 m off its end: out of reach, said and heard, nothing moves
+                yield return Walk(OnLine(End(), Other(), 2.0f), 0.2f, 60f); yield return Aim(Vector3.Lerp(End(), Other(), 0.05f), 0.4f); yield return Frames(4);
+                var e0 = End(); int ref0 = LoopSound.Count(LoopSound.Refused), oor0 = rig.OutOfReach;
+                yield return GateInput.Tap(Key.F); yield return Frames(6);
+                Check(rig.Dragged == null && rig.OutOfReach == oor0 + 1 && LoopSound.Count(LoopSound.Refused) > ref0 && Flat(End() - e0).magnitude < 0.01f && SaidOnScreen().Contains("walk to its end"),
+                    $"3 far: F on the stem's end from {Flat(e0 - pl.position).magnitude:0.0} m (aimed {(rig.Aimed == stem)}): {Held(rig, stem)}, said '{rig.LastSay}', on screen '{SaidOnScreen()}', heard refused +{LoopSound.Count(LoopSound.Refused) - ref0}, the end moved {Flat(End() - e0).magnitude:0.00} m");
+                // b: walk up to 0.85 m: taken; the end does not jump (it is lifted in place), then comes in as he drags
+                yield return Walk(OnLine(End(), Other(), 0.85f), 0.15f, 60f); yield return Aim(Vector3.Lerp(End(), Other(), 0.05f), 0.4f); yield return Frames(4);
+                e0 = End(); float reach = Flat(e0 - pl.position).magnitude; int ds0 = LoopSound.Count(LoopSound.DragStart);
+                yield return GateInput.Tap(Key.F); yield return Frames(2);
+                float j1 = Flat(End() - e0).magnitude; yield return Frames(12); float j2 = Flat(End() - e0).magnitude, up = End().y - e0.y;
+                Shot("fix3_reach_the_end", null, null, $"FIX-PLAY 3: the stem taken by its end {reach:0.00} m from the body: the hand reaches to it, the end lifted in place");
+                Check(rig.Dragged == stem && j1 < 0.05f && j2 < 0.08f, $"3 near: F from {reach:0.00} m: {Held(rig, stem)}, heard drag_start +{LoopSound.Count(LoopSound.DragStart) - ds0}; the end moved {j1:0.000} m on the take, {j2:0.000} m flat after 14 frames (lifted {up:0.00} m), said '{rig.LastSay}'");
+                // c: dragged 4 m: the end comes in to the drag reach as he walks
+                var from3 = pl.position; var to3 = pl.position + Flat(pl.position - Other()).normalized * 4f; to3.y = g.SurfaceHeight(to3.x, to3.z);
+                float tw3 = Time.time; yield return Walk(to3, 0.3f, 60f); float dragM = Flat(pl.position - from3).magnitude, dragS = Time.time - tw3;
+                Check(rig.Dragged == stem, $"3 drag: {dragM:0.0} m in {dragS:0.0} s ({dragM / Mathf.Max(0.1f, dragS):0.00} m/s); the end now {Flat(End() - pl.position).magnitude:0.00} m from the body (taken at {reach:0.00}, drag reach {rig.dragReachM:0.00})");
+                // d: the old cheat: let go, take again: the end stays where it lies (no free metres)
+                yield return GateInput.Tap(Key.F); yield return Frames(6); var lie = End(); var mid0 = stem.Mid;
+                yield return Aim(Vector3.Lerp(End(), Other(), 0.05f), 0.4f); yield return Frames(3);
+                yield return GateInput.Tap(Key.F); yield return Frames(14);
+                Check(rig.Dragged == stem && Flat(End() - lie).magnitude < 0.08f && Flat(stem.Mid - mid0).magnitude < 0.08f, $"3 cheat: let go and taken again: the end moved {Flat(End() - lie).magnitude:0.000} m, the stem's middle {Flat(stem.Mid - mid0).magnitude:0.000} m (before FIX-PLAY 3 the end jumped to 0.55 m from the body)");
+                yield return GateInput.Tap(Key.F); yield return Frames(6);
+                // e: the log for the arms: 2 m off, refused; 1 m off, taken
+                if (log != null)
+                {
+                    var lside = Vector3.Cross(Vector3.up, Flat(log.B - log.A)).normalized; var l2 = log.Mid + lside * 2.0f; l2.y = g.SurfaceHeight(l2.x, l2.z);
+                    yield return Walk(l2, 0.2f, 90f); yield return Aim(log.Mid, 0.4f); yield return Frames(4);
+                    int oor1 = rig.OutOfReach; yield return GateInput.Tap(Key.F); yield return Frames(6);
+                    Check(!Has(rig, log) && rig.OutOfReach == oor1 + 1, $"3 log far: F on the {log.Kg:0} kg log from {Flat(log.Mid - pl.position).magnitude:0.0} m: {Held(rig, log)}, said '{rig.LastSay}'");
+                    var l1 = log.Mid + lside * 0.95f; l1.y = g.SurfaceHeight(l1.x, l1.z);
+                    yield return Walk(l1, 0.15f, 30f); yield return Aim(log.Mid, 0.4f); yield return Frames(4);
+                    yield return GateInput.Tap(Key.F); yield return Frames(10);
+                    Check(Has(rig, log), $"3 log near: F from {Flat(log.Mid - pl.position).magnitude:0.0} m: {Held(rig, log)}, said '{rig.LastSay}'");
+                    yield return EmptyHands(); yield return Frames(6);
                 }
             }
 

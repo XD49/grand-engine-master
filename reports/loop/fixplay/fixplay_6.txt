@@ -1,0 +1,5 @@
+FIX-PLAY 6 proof: LoopTools.FixPlay windowed run fx13, real cursor lock, real F key (GateInput). Pieces are laid in the hands by the gate; F on the ghost is the key.
+LOOPC ok: 6 the bench: benchPieces 4: F 1: 1 / 4; F 2: 2 / 4; F 3: 3 / 4; F 4: 4 / 4 BUILT; heard bench_piece +4, bench_built +1
+LOOPC still fix6_bench_built_of_4: FIX-PLAY 6: the bench built of 4 pieces
+LOOPC errors logged: 0
+LOOPC GATE PASSED

@@ -41,7 +41,7 @@ namespace GE.Survival.Loop
         LoopRig loop; LoopCraft craft; LoopInventory inv; WoodFireRig rig; NightScene ns; WoodAxe axe; OneRig one; MoveBody body;
         int fell0 = -1, cut0 = -1, split0 = -1; readonly HashSet<WoodAxe.Standing> falling = new HashSet<WoodAxe.Standing>(), gone = new HashSet<WoodAxe.Standing>();
         readonly Dictionary<WoodAxe.Standing, Vector3> landAt = new Dictionary<WoodAxe.Standing, Vector3>();
-        int fireState = -1; bool breathless; int hands0 = -1, invTotal0 = -1; WoodPiece dragged0;
+        int fireState = -1; bool breathless; int hands0 = -1, invTotal0 = -1, reach0 = -1; WoodPiece dragged0;
         float kickT = -1f, kickDeg, kickApplied;
         public int Kicks { get; private set; }
         public string FireWord { get; private set; } = "";
@@ -95,6 +95,7 @@ namespace GE.Survival.Loop
             if (b && !breathless) Word("out of breath", LoopSound.OutOfBreath, me);
             breathless = b;
 
+            if (reach0 >= 0 && rig.OutOfReach != reach0) LoopSound.Play(LoopSound.Refused, rig.AimPoint); reach0 = rig.OutOfReach; // FIX-PLAY 3: F on wood out of reach
             // the hands and the inventory
             int hn = rig.Hands.Count, it = inv && inv.Inv != null ? inv.Inv.Total : 0;
             if (inv && inv.BarMoving) return; // a piece on its way from the bar to the hand (two frames): not a pick up nor a put down

@@ -31,6 +31,10 @@ namespace GE.Survival.FireScene
         [Tooltip("Of a dragged piece's weight, this share is on the hand (the rest on the ground)")] public float dragLoad = 0.5f;
         [Tooltip("The dragged end stays this far from the body, on whatever side it is (turning on the spot does not swing it), m")] public float dragReachM = 0.55f;
         [Tooltip("The hands carry this much at most, kg")] public float handsMaxKg = 25f;
+        [Tooltip("FIX-PLAY 3 (director 12-17: the log's end jumped to the hand): the hand reaches a dragged piece's end this far from the body, m (further: walk to it); nothing moves at the grip")] public float takeReachM = 0.95f;
+        [Tooltip("FIX-PLAY 3: a log (this heavy or more, kg) carried in the arms is taken only where the crosshair meets it within this far from the body, m (sticks: pickReachM as before)")] public float logReachKg = 5f, logReachM = 1.5f;
+        [Tooltip("FIX-PLAY 3: a dragged end taken further out than dragReachM comes in only as he drags: this much per m walked")] public float dragSettle = 0.5f;
+        [Tooltip("FIX-PLAY 3: the dragged end is lifted to dragGripM over this long, s (the hand lifting it, not a jump)")] public float dragLiftS = 0.35f;
         [Tooltip("Dead wood's water / wood at the start")] public float startWet = 0.12f;
         [Tooltip("The tinder lay this far ahead of the player at the start, m")] public float layAhead = 2f;
         [Tooltip("Wind at the start, m/s (added to the calm preset)")] public float windStartMs = 0f;
@@ -50,7 +54,9 @@ namespace GE.Survival.FireScene
         public WoodPiece Aimed { get; private set; }
         public bool AimedDirect { get; private set; } // FIRE2-HOLD: the crosshair is on it (not only the piece nearest the aim line)
         public WoodPiece Dragged { get; private set; } // FIRE-WOOD-1 step 3: a trunk dragged by one end (it stays on the ground, in the fire, Held false)
-        bool dragByA;
+        bool dragByA; float dragHoldM, dragLiftK = 1f; Vector3 dragBody0;
+        public int OutOfReach { get; private set; } // FIX-PLAY 3: F on wood out of the hand's reach (the loop says it and plays refused)
+        void TooFar(string why) { OutOfReach++; Say(why); }
         public Vector3 AimPoint { get; private set; }
         // MATCH-AIM (the Lead 12-13): what C lights with a match: the thinnest dry unburnt piece whose surface is within matchLineM of the
         // crosshair line (camera to the first ground hit), within matchReachM of the body. The label names this same piece, so they never disagree.
@@ -318,7 +324,20 @@ namespace GE.Survival.FireScene
             {
                 // dragged by the end nearest the crosshair (by the cold end if it burns)
                 int e = ColdEnd(p); dragByA = hot ? e == 0 : Vector3.Distance(p.A, AimPoint) <= Vector3.Distance(p.B, AimPoint);
+                // FIX-PLAY 3: the hand goes to the end, the end never comes to the hand: the aimed end if in reach, else the other one
+                // if that is (not a burning piece's hot end), else walk to it
+                var body = one.Valley.Player.transform.position; float Reach(Vector3 end) => Vector2.Distance(new Vector2(end.x, end.z), new Vector2(body.x, body.z));
+                float rA = Reach(dragByA ? p.A : p.B), rB = Reach(dragByA ? p.B : p.A);
+                if (rA > takeReachM) { if (!hot && rB <= takeReachM) dragByA = !dragByA; else { TooFar($"the {p.Name}'s end is out of reach ({Mathf.Min(rA, hot ? rA : rB):0.0} m): walk to its end"); return false; } }
+                dragHoldM = Mathf.Max(0.05f, Reach(dragByA ? p.A : p.B)); dragLiftK = 0f; dragBody0 = body;
                 Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Name} by its cold end" : $"took the {p.Name} by one end: drag it, walk into the fire to push it in, F let go"); return true;
+            }
+            if (p.Kg >= logReachKg)
+            {
+                // FIX-PLAY 3: a log in the arms is taken where the crosshair meets it, within the arms' reach (the hold then brings it the last bit)
+                var ray = one.Valley.Camera.Cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)); GE.Survival.Hold.HoldRig.ClosestRaySegment(ray, p.A, p.B, out _, out var at, out _);
+                var body = one.Valley.Player.transform.position; float d = Vector2.Distance(new Vector2(at.x, at.z), new Vector2(body.x, body.z));
+                if (d > logReachM) { TooFar($"the {p.Name} is out of reach ({d:0.0} m): step up to it"); return false; }
             }
             return HoldTake(p, hot);
         }
@@ -337,7 +356,13 @@ namespace GE.Survival.FireScene
         void HoldInHands()
         {
             var t = one.Valley.Player.transform; var fwd = Flat(t.forward).normalized;
-            if (Dragged != null) { var ge = Flat((dragByA ? Dragged.A : Dragged.B) - t.position); Drag(t.position + (ge.sqrMagnitude > 1e-4f ? ge.normalized : fwd) * dragReachM); }
+            if (Dragged != null)
+            {
+                // FIX-PLAY 3: held where it was taken; it comes in to dragReachM only as he walks (dragSettle per m), lifted over dragLiftS
+                float walked = Vector2.Distance(new Vector2(t.position.x, t.position.z), new Vector2(dragBody0.x, dragBody0.z)); dragBody0 = t.position;
+                dragHoldM = Mathf.MoveTowards(dragHoldM, dragReachM, walked * dragSettle); dragLiftK = Mathf.MoveTowards(dragLiftK, 1f, Time.deltaTime / Mathf.Max(0.01f, dragLiftS));
+                var ge = Flat((dragByA ? Dragged.A : Dragged.B) - t.position); Drag(t.position + (ge.sqrMagnitude > 1e-4f ? ge.normalized : fwd) * dragHoldM);
+            }
             for (int k = 0; k < Hands.Count; k++)
             {
                 var p = Hands[k]; if (p == Live) continue; // FIRE2-HOLD: the top piece is in the mover's hand
@@ -361,7 +386,7 @@ namespace GE.Survival.FireScene
             var p = Dragged; if (p == null) return;
             if (p.AllAsh || !W.Pieces.Contains(p)) { p.Carried = false; Dragged = null; return; }
             Vector3 grip = dragByA ? p.A : p.B, far = dragByA ? p.B : p.A;
-            float L = p.Len, r = VisR(p), lift = Mathf.Min(dragGripM, L * 0.5f), lf = Mathf.Sqrt(Mathf.Max(0.01f, L * L - lift * lift));
+            float L = p.Len, r = VisR(p), lift = Mathf.Min(dragGripM, L * 0.5f) * dragLiftK, lf = Mathf.Sqrt(Mathf.Max(0.01f, L * L - lift * lift));
             var g = Flat(hand); var f = Flat(far); var v = f - g; var d0 = f - Flat(grip); d0 = d0.sqrMagnitude > 1e-6f ? d0.normalized : Flat(one.Valley.Player.transform.forward).normalized;
             if (v.magnitude >= lf) f = g + v.normalized * lf;
             else { float vd = Vector3.Dot(v, d0); f += d0 * (-vd + Mathf.Sqrt(Mathf.Max(0f, vd * vd - v.sqrMagnitude + lf * lf))); }
