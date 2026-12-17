@@ -77,7 +77,7 @@ namespace GE.Survival.Terrain
             var input = gameObject.AddComponent<WalkerInput>(); input.Walker = Player; input.Cam = Camera;
 
             Seed = settings.newSeedEachPlay ? Random.Range(1, 1000000) : settings.seed;
-            ViewOptions.Reset(); SetFogStep(settings.fogStepAtStart); // PULL-1: Night1's fog by default where the settings say
+            ViewOptions.Reset(); SetFogStep(settings.startSiteOn ? settings.fogStepAtStart : 0); // PULL-1: Night1's fog by default where the settings say
             Trees = new GameObject("Ruler trees").AddComponent<TerrainTrees>(); Trees.transform.SetParent(transform, false); Trees.Bind(this);
             Rebuild(true);
             SetFog(0);
@@ -352,7 +352,7 @@ namespace GE.Survival.Terrain
         void LateUpdate()
         {
             // ROCK-1: the ground shader's bare rock on steep ground (globals: off unless this land says so)
-            if (settings) { Shader.SetGlobalVector(idRock, settings.rockOn ? new Vector4(Mathf.Cos(settings.rockFromDeg * Mathf.Deg2Rad), Mathf.Cos(settings.rockFullDeg * Mathf.Deg2Rad), 1f, settings.rockKeepDark) : Vector4.zero); Shader.SetGlobalColor(idRockCol, settings.rockColour); }
+            if (settings) { Shader.SetGlobalVector(idRock, settings.rockOn && settings.startSiteOn ? new Vector4(Mathf.Cos(settings.rockFromDeg * Mathf.Deg2Rad), Mathf.Cos(settings.rockFullDeg * Mathf.Deg2Rad), 1f, settings.rockKeepDark) : Vector4.zero); Shader.SetGlobalColor(idRockCol, settings.rockColour); }
             if (!HighView || !Ready) return;
             // above and behind the walker, 900 m out, looking down at it; the mouse turns it (FollowCamera's yaw)
             var p = Player.transform.position; var yaw = Quaternion.Euler(0f, Camera.Yaw, 0f);

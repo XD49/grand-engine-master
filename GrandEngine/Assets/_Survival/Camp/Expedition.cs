@@ -41,6 +41,9 @@ namespace GE.Survival.Camp
             if (!settings || !camp || !ns) return;
             if (!one) { one = FindAnyObjectByType<OneRig>(); T = FindAnyObjectByType<TerrainOne>(); items = FindAnyObjectByType<ItemsRig>(); }
             if (!one || !T || !T.Ready || T.Ground == null || !ns.Done || one.Valley == null || !one.Valley.Player) return;
+            if (!T.Settings || !T.Settings.startSiteOn) { if (root) Destroy(root.gameObject); return; } // the one switch: off = the old camp, no expedition
+            // the director (12-17): snow keeps falling, always, at the new site (to show the cold): no clear or calm weather
+            if (one.Snow != null && one.Snow.Weather != null && (one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Clear || one.Snow.Weather.Kind == GE.Survival.Snow.WeatherKind.Calm)) one.Snow.SetWeatherNow(GE.Survival.Snow.WeatherKind.Snowfall);
             if (camp.StonesLaid != laidFor && camp.StonesLaid > 0) { laidFor = camp.StonesLaid; Lay(); }
             if (!root) return;
             if (ns.House && ns.House.gameObject.activeSelf) ns.House.gameObject.SetActive(false); // the one far light is this one
@@ -230,7 +233,26 @@ namespace GE.Survival.Camp
             if (took <= 0.0005f) return 0f;
             var to = at + side * 1.8f; g.Nearest(to.x, to.z, out int ti, out int tj); int cells = 0; for (int j = tj - 1; j <= tj + 1; j++) for (int i = ti - 1; i <= ti + 1; i++) if (g.InRange(i, j)) cells++;
             for (int j = tj - 1; j <= tj + 1; j++) for (int i = ti - 1; i <= ti + 1; i++) if (g.InRange(i, j)) g.AddSnow(i, j, took / Mathf.Max(1, cells));
-            Scoops++; Sfx.Play("footstep_snow", at, 0.55f, 0.75f); return took;
+            Scoops++; Sfx.Play("footstep_deep", at, 0.7f, Random.Range(0.85f, 1.05f)); Throw(at, to); return took;
+        }
+        // DIG seen (Lead ruling 5): a puff of snow clumps lifts from the scoop and arcs onto the pile
+        ParticleSystem puff;
+        void Throw(Vector3 from, Vector3 to)
+        {
+            if (!puff)
+            {
+                var go = new GameObject("Dig snow puff"); go.transform.SetParent(transform, false); puff = go.AddComponent<ParticleSystem>();
+                puff.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var m = puff.main; m.playOnAwake = false; m.loop = false; m.startLifetime = new ParticleSystem.MinMaxCurve(0.55f, 0.8f); m.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.14f);
+                m.startColor = new Color(0.93f, 0.94f, 0.97f, 1f); m.gravityModifier = 1f; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 400;
+                var e = puff.emission; e.rateOverTime = 0f; var sh = puff.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.25f;
+                var r = go.GetComponent<ParticleSystemRenderer>(); var sd = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                if (sd) { var mat = new Material(sd); mat.SetColor("_BaseColor", Color.white); r.sharedMaterial = mat; }
+            }
+            // throw speed for a 0.7 s arc onto the pile (flat distance / time, plus the lift to fall back in that time)
+            var d = to - from; float tt = 0.7f; var v = new Vector3(d.x / tt, 0.5f * 9.81f * tt + d.y / tt, d.z / tt);
+            var ep = new ParticleSystem.EmitParams { applyShapeToPosition = true };
+            for (int k = 0; k < 28; k++) { ep.position = from + Vector3.up * 0.1f; ep.velocity = v * Random.Range(0.75f, 1.1f) + Random.insideUnitSphere * 0.8f; puff.Emit(ep, 1); }
         }
         public AudioSource HumSource => hum;
         public float HumCutoff => muffle ? muffle.cutoffFrequency : 0f;

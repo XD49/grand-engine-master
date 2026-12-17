@@ -20,6 +20,7 @@ Shader "GE/DayFogVeil"
             float4 _VeilV;     // x the low share, y the cap (the tail's level), z the clear distance
             float4 _VeilM;     // the curve's slopes at low, half, ninety (per m); 0 at the knee
             float _VeilCap;
+            float4 _VeilH;     // PULL-1 low fog (director 12-17): x = the layer's floor height (full), y = metres over it to thin out, z = 1 on (0 = off: as before)
             struct A { float4 p : POSITION; };
             struct V { float4 p : SV_POSITION; float4 s : TEXCOORD0; };
             V vert(A i)
@@ -46,7 +47,20 @@ Shader "GE/DayFogVeil"
                 float2 uv = GetNormalizedScreenSpaceUV(i.p);
                 float raw = SampleSceneDepth(uv);
                 float d = LinearEyeDepth(raw, _ZBufferParams);
-                return half4(_VeilCol.rgb, min(Share(d), _VeilCap) * _VeilCol.a);
+                float share = min(Share(d), _VeilCap);
+                if (_VeilH.z > 0)
+                {
+                    // the fog lies LOW: full at the floor, thinning with height, so far ridges and peaks stand out above it; the open sky is not veiled
+                #if UNITY_REVERSED_Z
+                    bool sky = raw <= 1e-6;
+                #else
+                    bool sky = raw >= 1 - 1e-6;
+                #endif
+                    if (sky) return half4(0, 0, 0, 0);
+                    float3 wp = ComputeWorldSpacePosition(uv, raw, UNITY_MATRIX_I_VP);
+                    float k = saturate(1 - (wp.y - _VeilH.x) / max(1, _VeilH.y)); share *= k * k * (3 - 2 * k);
+                }
+                return half4(_VeilCol.rgb, share * _VeilCol.a);
             }
             ENDHLSL
         }

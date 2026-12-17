@@ -23,8 +23,11 @@ namespace GE.Survival.Terrain
         public Color rockColour = new Color(0.27f, 0.26f, 0.25f);
         [Tooltip("How much of the day air's lift the rock keeps off (1 = stays its own dark)")] [Range(0f, 1f)] public float rockKeepDark = 0.85f;
         [Header("PULL-1 (director 12-17): the start at a scouted site, the fog it starts with")]
-        [Tooltip("On: the walker starts at startSiteM (world x, z), not at the world's middle; the ground window is laid round it")] public bool startSiteOn;
+        [Tooltip("THE PULL-1 SWITCH (menu Survival/Loop/Start: ...): on = the new site at startSiteM with its rock, fog step, clear-day look and expedition; off = the old camp at the world's middle, the e12f993e game")] public bool startSiteOn;
         public Vector2 startSiteM = new Vector2(-264f, -128f);
+        [Tooltip("New site only, the LOW fog: its floor over the start's ground height, m (full below), and the metres over that it thins to nothing; guesses")] public float siteFogFloorM = -6f, siteFogThinM = 45f;
+        [Tooltip("New site only: Unity's distance haze start / end, m (far ridges tint toward the sky colour by distance, still a shape at 3 km); guess")] public Vector2 siteHazeM = new Vector2(150f, 5200f);
+        [Tooltip("New site only: the day fog's distances times this (Lead 12-17: clear day = a thin haze growing with distance, no close fog); guess")] public float siteSightMul = 3f;
         [Tooltip("The fog step at the start (F8 still steps it): 0 = the day fog below, 1 = the plain fog of stepFogM")] public int fogStepAtStart;
         [Tooltip("F8's second step: a plain linear fog, start / full white, m (Night1's was 4-38; Lead 12-17 PULL-1: full white at ~90-120 m)")] public Vector2 stepFogM = new Vector2(4f, 38f);
         [Header("Day fog (FOG-DAY 2, director 12-17; Camp/DayFog draws it; all live)")]

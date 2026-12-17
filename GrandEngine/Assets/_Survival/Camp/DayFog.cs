@@ -61,7 +61,7 @@ namespace GE.Survival.Camp
             Lift = ForceLift >= 0f ? Mathf.Clamp01(ForceLift) : LiftNow(s);
 
             NightW = FireScene.LookTest.I ? Mathf.Clamp01(FireScene.LookTest.I.Weight) : 0f;
-            float k = Scale;
+            float k = Scale * (s.startSiteOn ? Mathf.Max(1f, s.siteSightMul) : 1f); // PULL-1 new site: a thin haze growing with distance, no close fog
             Points = new Vector4(s.fogClearM * k, s.fogHalfM * k, s.fogNinetyM * k, s.fogKneeM * k);
             LowM = Mathf.Max(Points.x + 0.1f, s.fogLowM * k); LowShare = Mathf.Clamp(s.fogLowShare, 0f, 0.45f);
             float tail = Mathf.Lerp(s.tailNearM, s.tailFarM, Drift) * k;
@@ -72,6 +72,7 @@ namespace GE.Survival.Camp
             // Unity's own fog: the tail (from the knee to the tail end); toward the night, toward the near fade's linear match, so the
             // night look's blend starts from a sight like the veil's (no brighter gap at dusk)
             float st = Mathf.Lerp(Points.w, Points.x + (Points.y - Points.x) * 0.2f, NightW), en = Mathf.Lerp(TailEndM, Points.z * 1.08f, NightW);
+            if (s.startSiteOn) { st = Mathf.Max(st, s.siteHazeM.x); en = Mathf.Max(en, s.siteHazeM.y); } // PULL-1: the far ridges tint toward the sky, layered by distance, never gone
             RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = st; RenderSettings.fogEndDistance = Mathf.Max(st + 1f, en);
             var cam = Camera.main; if (cam) cam.farClipPlane = Mathf.Max(cam.farClipPlane, RenderSettings.fogEndDistance + 5f);
             // the curve's slopes: the low start's own at fogLowM (no kink), the mean of the two sides' at half and ninety, flat at the knee
@@ -130,6 +131,7 @@ namespace GE.Survival.Camp
             mr.enabled = true;
             var fc = RenderSettings.fogColor; mat.SetVector("_VeilCol", new Vector4(fc.r, fc.g, fc.b, 1f - NightW));
             mat.SetVector("_VeilD", new Vector4(LowM, Points.y, Points.z, Points.w)); mat.SetFloat("_VeilCap", Cap);
+            mat.SetVector("_VeilH", T.Settings.startSiteOn ? new Vector4(T.Gen.Height(T.StartSite.x, T.StartSite.z) + T.Settings.siteFogFloorM, Mathf.Max(1f, T.Settings.siteFogThinM), 1f, 0f) : Vector4.zero); // PULL-1: the low fog (new site only)
             mat.SetVector("_VeilV", new Vector4(LowShare, Cap, Points.x, 0f)); mat.SetVector("_VeilM", new Vector4(Slopes.x, Slopes.y, Slopes.z, 0f));
             Shader.SetGlobalVector(idVD, new Vector4(LowM, Points.y, Points.z, Points.w)); Shader.SetGlobalVector(idVV, new Vector4(LowShare, Cap, Points.x, 0f));
             Shader.SetGlobalVector(idVM, new Vector4(Slopes.x, Slopes.y, Slopes.z, 0f));

@@ -92,6 +92,16 @@ namespace GE.Survival.LoopScene.EditorTools
         }
         public static void MakeAndQuit() { int code = 0; try { Make(); } catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code); }
 
+        // PULL-1 (Lead 12-17): the one switch between the old camp (the e12f993e game) and the new site (expedition test); no recompile
+        [MenuItem("Survival/Loop/Start: new site (PULL-1) on-off")]
+        public static void ToggleNewSite()
+        {
+            var land = Land(); land.startSiteOn = !land.startSiteOn; EditorUtility.SetDirty(land); AssetDatabase.SaveAssets();
+            Debug.Log($"LOOP start: {(land.startSiteOn ? $"NEW SITE at ({land.startSiteM.x:0}, {land.startSiteM.y:0}) with rock, fog step, clear-day look, expedition" : "OLD CAMP (the e12f993e game)")}");
+        }
+        [MenuItem("Survival/Loop/Start: new site (PULL-1) on-off", true)]
+        static bool ToggleNewSiteCheck() { Menu.SetChecked("Survival/Loop/Start: new site (PULL-1) on-off", Land() && Land().startSiteOn); return true; }
+
         [MenuItem("Survival/Loop/Open Survival_Loop")]
         public static void Open() { if (!File.Exists(Path.GetFullPath(ScenePath))) Make(); EditorSceneManager.OpenScene(ScenePath); }
     }
