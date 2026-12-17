@@ -33,6 +33,7 @@ namespace GE.Survival.One
         public void EditorSetHost(MonoBehaviour h, MoveRig m, Dig2Rig d, SnowRig s, OneDaySettings ds) { valley = null; hostRef = h; move = m; dig = d; snow = s; day = ds; }
         public OneDaySettings DaySettings => day;
         public DayClock Clock { get; private set; }
+        public static bool PKeyTaken; // PAUSE-1: the Camp's play pause owns P in a human play
 
         // TERRAIN-1b: the ground host the rigs stand on: the one fixed valley, or another host (the window that follows the player)
         public IGroundHost Valley => valley ? valley : (hostRef ? hostRef as IGroundHost : null);
@@ -179,7 +180,7 @@ namespace GE.Survival.One
             {
                 bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
                 if (kb.nKey.wasPressedThisFrame) { if (shift) Clock.JumpToNextTurn(); else Clock.Jump(day.clock.jumpMin * 60f); }
-                if (kb.pKey.wasPressedThisFrame) Clock.Paused = !Clock.Paused;
+                if (kb.pKey.wasPressedThisFrame && !PKeyTaken) Clock.Paused = !Clock.Paused;
             }
             if (Valley is IWindowSave hw) hw.SaveKeysTaken = true; // F5 saves here: the terrain's own F5 (a new seed) stays off
             if (kb.f5Key.wasPressedThisFrame) Say(SaveDebug(OneSave.Path));

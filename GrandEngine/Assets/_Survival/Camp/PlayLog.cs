@@ -1,0 +1,139 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using GE.Survival.FireScene;
+using GE.Survival.Loop;
+using GE.Survival.Move;
+using GE.Survival.One;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.Camp
+{
+    // PLAYLOG-1 + PAUSE-1 (Lead 12-17, the director: "can we get the numbers from the play itself"; he stops to type during a play).
+    // Human play of Survival_Loop only (off under -batchmode and in the LoopGate probes / gates):
+    //  - PAUSE: the game freezes (time scale 0, sounds lowered) when the game window loses focus and on P; "paused" on screen.
+    //  - LOG: one csv per play in reports/playlog/ (date_time): a row every 10 s of play, event rows as they happen, totals at the end.
+    // Reads the others' state; changes nothing of theirs (the pause sets Time.timeScale and the listener's volume only).
+    public sealed class PlayLog : MonoBehaviour
+    {
+        public static bool Human => Test || (!Application.isBatchMode && !System.Environment.CommandLine.Contains("LoopGate."));
+        static bool Test => System.Environment.GetEnvironmentVariable("GE_PLAYLOG_TEST") == "1"; // a probe checks the log (no focus pause then)
+        const float RowS = 10f, IdleS = 20f;
+
+        NightScene ns; WoodFireRig rig; OneRig one; Expedition ex; ColdBody cold; MoveBody move;
+        StreamWriter w; string path; float nextRow, playT, pausedT, idleT, idleFrom = -1f, lastInput, metres, maxD, nearFireT, nightT;
+        Vector3 lastPos; bool hasPos, paused, focusPaused, wasNight, was0Stam, wasCold25, wasCold0, wasDead, beyond30, wasUncovered, wasLamp, wasHand, wasLampOn, fireUnder1, fireOut, dug;
+        readonly bool[] past = new bool[4]; static readonly float[] Rings = { 30f, 60f, 100f, 200f };
+        int fed0 = -1, scoops0; bool fireSeen;
+        readonly Dictionary<string, int> counts = new Dictionary<string, int>();
+        float scaleWas = 1f, volWas = 1f;
+
+        void Start()
+        {
+            if (!Human) { enabled = false; return; }
+            ns = GetComponent<NightScene>(); rig = GetComponent<WoodFireRig>(); ex = GetComponent<Expedition>();
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playlog/")); Directory.CreateDirectory(dir);
+            path = dir + System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture) + "_Survival_Loop.csv";
+            w = new StreamWriter(path, false, new UTF8Encoding(false)) { AutoFlush = true };
+            w.WriteLine("kind,play_s,clock,x,z,fire_m,feels_c,cold_reserve,stamina,fire_kw,carried_kg,light,event");
+            LoopSound.Played += OnSound; lastInput = Time.unscaledTime; OneRig.PKeyTaken = true;
+            Event("play start" + (ex && ex.enabled ? "" : " (no expedition)"));
+        }
+
+        void OnDestroy()
+        {
+            LoopSound.Played -= OnSound; OneRig.PKeyTaken = false;
+            if (paused) Resume("play stop");
+            if (w == null) return;
+            Event("play stop"); if (idleFrom >= 0f) idleT += Time.unscaledTime - idleFrom;
+            w.WriteLine($"total,{playT:0},,,,,,,,,,,minutes played {playT / 60f:0.0}; active {(playT - idleT) / 60f:0.0}; idle {idleT / 60f:0.0}; paused {pausedT / 60f:0.0}; metres walked {metres:0}; max distance {maxD:0} m; within 10 m of the fire {nearFireT / 60f:0.0} min; by night {nightT / 60f:0.0} min");
+            foreach (var kv in counts) w.WriteLine($"count,,,,,,,,,,,,{kv.Key} x{kv.Value}");
+            w.Close(); w = null; Debug.Log("PLAYLOG written: " + path);
+        }
+
+        void OnApplicationFocus(bool has) { if (Test || !enabled || w == null) return; if (!has && !paused) { focusPaused = true; Pause("window lost focus"); } else if (has && paused && focusPaused) Resume("window focus back"); }
+
+        void Pause(string why) { if (paused) return; paused = true; scaleWas = Time.timeScale > 0f ? Time.timeScale : 1f; volWas = AudioListener.volume; Time.timeScale = 0f; AudioListener.volume = volWas * 0.15f; Event("pause (" + why + ")"); }
+        void Resume(string why) { if (!paused) return; paused = false; focusPaused = false; Time.timeScale = scaleWas; AudioListener.volume = volWas; Event("resume (" + why + ")"); }
+
+        void OnGUI()
+        {
+            if (!paused) return;
+            var st = new GUIStyle(GUI.skin.label) { fontSize = 42, alignment = TextAnchor.MiddleCenter }; st.normal.textColor = Color.white;
+            GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, 80), "paused", st);
+            st.fontSize = 18; GUI.Label(new Rect(0, Screen.height * 0.4f + 60, Screen.width, 40), "P to go on", st);
+        }
+
+        void Update()
+        {
+            if (w == null) return;
+            var kb = Keyboard.current; var ms = Mouse.current;
+            if (kb != null && kb.pKey.wasPressedThisFrame) { if (paused) Resume("P"); else { focusPaused = false; Pause("P"); } }
+            bool input = (kb != null && kb.anyKey.isPressed) || (ms != null && (ms.leftButton.isPressed || ms.rightButton.isPressed || ms.delta.ReadValue().sqrMagnitude > 0.5f));
+            float dt = Time.unscaledDeltaTime;
+            if (paused) { pausedT += dt; return; }
+            if (input) { if (idleFrom >= 0f) { float s = Time.unscaledTime - idleFrom; idleT += s; Event($"idle end ({s:0} s)"); idleFrom = -1f; } lastInput = Time.unscaledTime; }
+            else if (idleFrom < 0f && Time.unscaledTime - lastInput > IdleS) { idleFrom = lastInput; Event("idle start (no input 20 s)"); }
+
+            if (!one) { one = FindAnyObjectByType<OneRig>(); cold = FindAnyObjectByType<ColdBody>(); move = FindAnyObjectByType<MoveBody>(); }
+            if (!one || one.Valley == null || !one.Valley.Player || ns == null || !ns.Done) return;
+            playT += Time.deltaTime;
+            var p = one.Valley.Player.transform.position; var c = ns.Camp; float d = Flat(p - c);
+            if (hasPos) { float step = Flat(p - lastPos); if (step > 20f) Event($"jump {step:0} m (a wake or a teleport)"); else metres += step; }
+            lastPos = p; hasPos = true; maxD = Mathf.Max(maxD, d);
+            if (d < 10f) nearFireT += Time.deltaTime;
+            bool night = one.Clock != null && one.Clock.Night; if (night) nightT += Time.deltaTime;
+            if (night != wasNight) { Event(night ? "night start" : "night end"); wasNight = night; }
+            for (int i = 0; i < Rings.Length; i++) if (!past[i] && d > Rings[i]) { past[i] = true; Event($"first time beyond {Rings[i]:0} m from the fire"); }
+            if (d > 30f) beyond30 = true; else if (beyond30 && d < 10f) { beyond30 = false; Event("back within 10 m of the fire"); }
+            float stam = move ? move.Stamina : -1f;
+            if (stam >= 0f) { bool z = stam <= 0.01f; if (z && !was0Stam) Event("stamina hit 0"); was0Stam = z; }
+            if (cold)
+            {
+                float r = cold.Warmth;
+                if (r < 25f && !wasCold25) Event("cold reserve under 25 %"); wasCold25 = r < 25f;
+                if (r <= 0f && !wasCold0) Event("cold reserve at 0"); wasCold0 = r <= 0f;
+            }
+            if (rig != null) { if (fed0 < 0) fed0 = rig.Fed; else if (rig.Fed > fed0) { Event($"fed the fire ({rig.Fed - fed0} piece{(rig.Fed - fed0 > 1 ? "s" : "")})"); fed0 = rig.Fed; } }
+            float kw = ns.CampKw(); if (kw >= 1f) fireSeen = true;
+            if (fireSeen && kw < 1f && !fireUnder1) Event($"fire under 1 kW ({kw:0.0})"); fireUnder1 = kw < 1f;
+            if (fireSeen && kw <= 0.01f && !fireOut) Event("fire out"); fireOut = kw <= 0.01f;
+            if (ex)
+            {
+                if (ex.Scoops > scoops0 && !dug) { dug = true; Event("dig started"); } scoops0 = ex.Scoops;
+                if (ex.Uncovered && !wasUncovered) Event("box uncovered"); wasUncovered = ex.Uncovered;
+                if (ex.HasLamp && !wasLamp) Event("lamp taken"); wasLamp = ex.HasLamp;
+                if (ex.HandOn != wasHand) { Event(ex.HandOn ? "hand light on" : "hand light off"); wasHand = ex.HandOn; }
+                if (ex.LampOn != wasLampOn) { Event(ex.LampOn ? "lamp on" : "lamp off"); wasLampOn = ex.LampOn; }
+            }
+            if (playT >= nextRow) { nextRow = playT + RowS; Row("row", ""); }
+        }
+
+        void OnSound(string id, Vector3 at)
+        {
+            string e = id switch
+            {
+                LoopSound.TreeFalls => "tree felled", LoopSound.AxeCut => "piece cut", LoopSound.CraftAxe => "axe made", LoopSound.BenchSet => "bench ghost placed",
+                LoopSound.BenchBuilt => "bench built", LoopSound.SledgeMade => "sledge made", LoopSound.FireDies => "fire dies (sound)", LoopSound.FireCatches => "fire catches (sound)",
+                LoopSound.OutOfBreath => "out of breath", LoopSound.ToolBreaks => "tool breaks", LoopSound.BenchPiece => "bench piece laid", _ => null
+            };
+            if (e != null && !paused) Event(e);
+        }
+
+        void Event(string e) { counts.TryGetValue(e.Split('(')[0].Trim(), out int n); counts[e.Split('(')[0].Trim()] = n + 1; Row("event", e); }
+
+        void Row(string kind, string e)
+        {
+            if (w == null) return;
+            Vector3 p = one && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : Vector3.zero;
+            float d = ns != null ? Flat(p - ns.Camp) : 0f;
+            string clock = one != null && one.Clock != null ? $"{one.Clock.T:0}" : "";
+            float kg = 0f; if (rig != null) { foreach (var h in rig.Hands) kg += h.Kg; kg += rig.DragKg; }
+            bool light = ex && (ex.HandOn || ex.LampOn);
+            w.WriteLine($"{kind},{playT:0},{clock},{p.x:0.0},{p.z:0.0},{d:0.0},{(cold ? cold.FeltNow : 0f):0.0},{(cold ? cold.Warmth : 0f):0},{(move ? move.Stamina : 0f):0},{(ns != null && ns.Done ? ns.CampKw() : 0f):0.0},{kg:0.0},{(light ? "on" : "off")},{e.Replace(',', ';')}");
+        }
+
+        static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
+    }
+}
