@@ -41,6 +41,21 @@ namespace GE.Survival.Loop
 
         [Header("Dead wood lying about in general (director 12-17: always some near him, many more under trees; Items/WoodScatter)")]
         public GE.Survival.Items.WoodScatterSettings scatter = new GE.Survival.Items.WoodScatterSettings();
+        [Header("BUILD-PLAY-1: the wood rules (director 12-18: LOG, STICK, KINDLING)")]
+        [Tooltip("Split: the axe strike counts as a split when the crosshair is this near a log's END, m (along the middle: cut across)")] public float splitEndM = 0.25f;
+        [Tooltip("Split: sticks from one metre of log")] public float sticksPerM = 8f;
+        [Tooltip("Split: one strike opens this many cm of the log's thickness (strikes = cm / this, 1..8)")] public float splitCmPerStrike = 6f;
+        [Tooltip("Split: logs thinner than this are not split, cm")] public float splitMinCm = 5f;
+        [Tooltip("Split: logs shorter than this are not split, m")] public float splitMinLenM = 0.4f;
+        [Tooltip("Split: the two halves falling apart, s")] public float splitOpenS = 0.35f;
+        [Tooltip("A split stick: thickness, cm (a stick is 2-5 cm)")] public float stickCm = 2.5f;
+        [Tooltip("A split stick: length, m (no longer than the log)")] public float stickLenM = 1.0f;
+        [Tooltip("Shave: the key held on a stick (R restarts the run)")] public string shaveKey = "V";
+        [Tooltip("Shave: hold this long, s")] public float shaveHoldS = 0.6f;
+        [Tooltip("Shave: kindling from one stick")] public int shaveKindling = 3;
+        [Tooltip("Shave: the sound when no 'shave' recording is in a Resources/Sfx folder (pitched up)")] public string shaveFallbackSfx = "pickup_rustle";
+        [Tooltip("The bench costs this many sticks, F on its ghost with sticks in the pack or the hand (0: the old pieces of thin wood)")] public int benchSticks = 12;
+        [Tooltip("BUILD-PLAY-1: the scatter waits until the trees have stood unchanged this many frames (a new forest, a host swapping trees)")] [Min(1)] public int scatterWaitFrames = 3;
         [Header("The burnt patch (test scene; Coder 4's camp placer sets Burnt on the real land)")]
         [Tooltip("Burnt trees planted by the test scene round the camp (0 = none: someone else places them)")] public int burntCount = 7;
         [Tooltip("From / to this far from the fire, m")] public float burntFromM = 7f, burntToM = 26f;
@@ -53,6 +68,7 @@ namespace GE.Survival.Loop
         [Tooltip("Places in the pack (Tab shows it)")] public int packSlots = 20;
         [Tooltip("Twigs one place holds")] public int stackTwig = 20;
         [Tooltip("Sticks one place holds")] public int stackStick = 10;
+        [Tooltip("BUILD-PLAY-1: sticks one place holds where the wood rules are on (the building unit)")] public int stackStickBuild = 50;
         [Tooltip("Kindling one place holds")] public int stackKindling = 20;
         [Tooltip("Anything else one place holds (a burnt piece, a cobble)")] public int stackOther = 5;
         [Tooltip("One hand: wood no longer than this, m (longer: hauled)")] public float oneHandMaxLenM = 1.0f;
