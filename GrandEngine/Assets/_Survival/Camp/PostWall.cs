@@ -53,7 +53,6 @@ namespace GE.Survival.Camp
         public bool Building { get; private set; }
         public int Placed, Joined, Refused, Caught; public string LastRefusal = "";
         public Vector2Int Aimed { get; private set; } public bool AimOk { get; private set; }
-        public static float BodyShelter, Quiet; // the body's shelter now (0..1), for the wind sound and the streaks
 
         OneRig one; WoodFireRig rig; LoopInventory inv; TerrainOne T; Transform root, ghost; Material wood, ghostOk, ghostNo;
         readonly List<BoxCollider> runs = new List<BoxCollider>(); readonly List<(Transform t, Vector3 to, float t0, bool panel)> settling = new List<(Transform, Vector3, float, bool)>();
@@ -81,8 +80,6 @@ namespace GE.Survival.Camp
                 if (kb.eKey.wasReleasedThisFrame) { eDownAt = -1f; eHeld = false; }
             }
             Settle(); Fire();
-            BodyShelter = one.Snow != null ? Mathf.Clamp01(one.Snow.Now.Shelter) : 0f;
-            Quiet = settings.windQuiet * BodyShelter; LookTest.StreakHush = settings.streakQuiet * BodyShelter;
         }
 
         void Mats()
@@ -279,6 +276,6 @@ namespace GE.Survival.Camp
             if (one != null && one.Snow != null) foreach (var b in runs) if (b) { one.Snow.ExtraWalls.Remove(b); one.Snow.ExtraShare.Remove(b); }
             runs.Clear(); Posts.Clear(); Joins.Clear(); settling.Clear(); if (root) { Destroy(root.gameObject); root = null; } ghost = null;
         }
-        void OnDestroy() { ClearAll(); BodyShelter = 0f; Quiet = 0f; LookTest.StreakHush = 0f; }
+        void OnDestroy() { ClearAll(); }
     }
 }

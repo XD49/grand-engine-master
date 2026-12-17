@@ -40,6 +40,7 @@ namespace GE.Survival.Camp
             if (!settings) { Debug.LogError("CAMP: CampSettings missing"); enabled = false; return; }
             if (rig) rig.Fire.fuelLastsMul = settings.fuelLastsMul; // WOOD-PLENTY-1 (director 12-17)
             if (!GetComponent<PitScorch>()) gameObject.AddComponent<PitScorch>().settings = settings;
+            if (!GetComponent<WindShelter>()) gameObject.AddComponent<WindShelter>().settings = settings; // WIND-1
             // PLAIN-BODY: the body is chosen in ColdMannequin.Start (after every Awake): set its name here
             if (settings.plainBody) foreach (var mq in FindObjectsByType<ColdMannequin>(FindObjectsSortMode.None)) mq.body = settings.plainBodyName;
             if (!GetComponent<PostWall>()) gameObject.AddComponent<PostWall>(); // POST-WALL-1 (Lead 12-17): B wall mode, E sets a post

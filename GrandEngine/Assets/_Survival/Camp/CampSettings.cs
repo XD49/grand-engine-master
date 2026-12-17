@@ -21,6 +21,8 @@ namespace GE.Survival.Camp
         [Tooltip("FAST-1: the pieces lying under each snag and stand tree, times this")] public int piecesMul = 2;
         [Tooltip("WOOD-PLENTY-1 (director 12-17): wood lasts x this in the fire for the same warmth (WoodFireSettings.fuelLastsMul; 1 = the fire model as measured 12-12)")] public float fuelLastsMul = 3f;
 
+        [Tooltip("WIND-1 (director 12-18): wind steals the fire's heat and eats its wood unless blocked; the start's rock bank; heard/seen shelter")] public WindSettings wind = new WindSettings();
+
         [Header("The big trees (director 12-17: two near, the way the burnt arc goes)")]
         [Tooltip("One big tree at each of these distances from the fire, m")] public float[] bigAtM = { 20f, 35f };
         [Tooltip("Each one's distance may be off by up to this, m")] public float bigBandM = 3f;

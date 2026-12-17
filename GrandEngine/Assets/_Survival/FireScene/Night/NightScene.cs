@@ -179,12 +179,15 @@ namespace GE.Survival.FireScene
             snow.Weather.FallSet = kindNow == m.kind ? m.fallCmH : kindNow == settings.nightKind ? settings.nightFallCmH : 0f; // dusk: none
             if (one.Clock == null) { one.AirShiftC = m.dayAirC - p.airC; return; }
             // the air the rig will give (the weather's air + the clock's cooling) moved onto the area's own day/night air
-            float want = Mathf.Lerp(m.nightAirC, m.dayAirC, m.flatAir ? DayClock.Daylight(one.Clock.S, one.Clock.T) : DayClock.Warmth(one.Clock.S, one.Clock.T));
+            float nightC = m.nightAirC;
+            if (m.flatAir && m.nightArc) { var cs = one.Clock.S; float tn = Mathf.Repeat(one.Clock.T, DayClock.CycleS(cs)) - DayClock.DayS(cs); nightC = Mathf.Lerp(m.nightDuskC, m.nightDawnC, tn < 0f ? 0f : Mathf.Clamp01(tn / Mathf.Max(1f, DayClock.NightS(cs) - DayClock.TurnS(cs)))); NightAirNow = nightC; } // WIND-1 night arc: the coldest at the dawn turn's start
+            float want = Mathf.Lerp(nightC, m.dayAirC, m.flatAir ? DayClock.Daylight(one.Clock.S, one.Clock.T) : DayClock.Warmth(one.Clock.S, one.Clock.T));
             one.AirShiftC = want - (p.airC + DayClock.Offset(snow.Settings.weather.calm.airC, one.Clock.Air, p.nightSwing));
         }
         bool wasNight; float nightFrom = -9999f;
         public event System.Action Respawned; // FREE-DAY-1: after a death, once he wakes at the first camp
         public string Phase { get; private set; } = "day";
+        public float NightAirNow { get; private set; } // WIND-1: the night arc's air now (for gates and the play log)
         static float GustNow(float gustMs, float periodS)
         {
             float t = Time.time / Mathf.Max(0.5f, periodS);

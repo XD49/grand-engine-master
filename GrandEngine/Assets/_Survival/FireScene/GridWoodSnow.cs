@@ -57,7 +57,19 @@ namespace GE.Survival.FireScene
         {
             var d = field.Drift; if (d == null) return 0f; float c = field.Data.Cell;
             int lx = Mathf.FloorToInt((xz.x - field.Data.Origin.x + c * 0.5f) / d.Cell) - field.WinX0, lz = Mathf.FloorToInt((xz.y - field.Data.Origin.y + c * 0.5f) / d.Cell) - field.WinZ0;
-            return lx >= 0 && lz >= 0 && lx < d.Nx && lz < d.Nz ? d.Shelter[d.Index(lx, lz)] : 0f;
+            float sh = lx >= 0 && lz >= 0 && lx < d.Nx && lz < d.Nz ? d.Shelter[d.Index(lx, lz)] : 0f;
+            return RayShelter == null ? sh : Mathf.Max(sh, RayCached(xz));
+        }
+        // WIND-1 (director 12-18): walls (the lean-to, the start's rock bank, a snow wall) shelter the burning wood too: the snow rig's
+        // fire rays, cached per 1 m cell for 2 s (set by WindShelter; null = the drift's shelter alone, as before)
+        public System.Func<Vector3, float> RayShelter;
+        readonly System.Collections.Generic.Dictionary<long, (float t, float v)> rayCache = new System.Collections.Generic.Dictionary<long, (float, float)>();
+        float RayCached(Vector2 xz)
+        {
+            int cx = Mathf.FloorToInt(xz.x), cz = Mathf.FloorToInt(xz.y); long k = ((long)cx << 32) ^ (uint)cz; float now = Time.time;
+            if (rayCache.TryGetValue(k, out var e) && now - e.t < 2f) return e.v;
+            if (rayCache.Count > 4096) rayCache.Clear();
+            float v = Mathf.Clamp01(RayShelter(new Vector3(cx + 0.5f, SurfaceAt(new Vector2(cx + 0.5f, cz + 0.5f)), cz + 0.5f))); rayCache[k] = (now, v); return v;
         }
     }
 }

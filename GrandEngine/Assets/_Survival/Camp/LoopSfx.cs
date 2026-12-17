@@ -78,7 +78,7 @@ namespace GE.Survival.Camp
             // FREE-DAY-1: the night's wind comes in with the recorded rise (32 s, it builds), the blizzard loop fading in under its end
             if (bliz && !wasBliz) { blizFrom = Time.time; Sfx.Play2D("wind_rise_night", 0.8f); } wasBliz = bliz;
             float blizIn = bliz ? Mathf.Clamp01((Time.time - blizFrom - 22f) / 10f) : 0f;
-            float hush = 1f - PostWall.Quiet; // POST-WALL-1: behind a wall (any shelter) the wind is heard less
+            float hush = 1f - WindShelter.Quiet; // POST-WALL-1: behind a wall (any shelter) the wind is heard less
             Sfx.SetLoop(windL, hush * (bliz ? 0.4f * (1f - blizIn) : Mathf.Clamp01(wms / 10f) * 0.35f + 0.05f), me); Sfx.SetLoop(windB, hush * 0.5f * blizIn, me);
         }
         void Sync()

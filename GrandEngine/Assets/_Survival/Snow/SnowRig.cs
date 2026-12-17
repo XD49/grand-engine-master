@@ -457,8 +457,11 @@ namespace GE.Survival.Snow
         // PERF-1 (e): each line is rebuilt only when something it shows has changed (it allocated ~62 KB a frame). The keys are
         // conservative: a number shown rounded to whole units keys on floor(x * 2), which steps at every point where any
         // rounding could flip, so the text is always what the old code would have written this frame.
-        (int, int, bool, int, int, bool, string) bigKey; (int, int, int) signsKey; (int, bool, int, int, string, float, int, int, string, bool) infoKey;
+        (int, int, bool, int, int, bool, string, string) bigKey; (int, int, int) signsKey; (int, bool, int, int, string, float, int, int, string, bool) infoKey;
         bool hudBuilt; static int K2(float x) => Mathf.FloorToInt(x * 2f);
+        // WIND-1 (Lead 12-18): the HUD line names the body's shelter in a wind (set by the camp's WindShelter; off = as before)
+        public static bool ShelterWord;
+        string Word(float openMs, float shelter) => !ShelterWord || openMs < settings.hud.calmMs ? null : shelter >= 0.5f ? "sheltered" : "in the wind";
         void Hud()
         {
             if (!big) return;
@@ -468,11 +471,11 @@ namespace GE.Survival.Snow
             var cam = Host.Camera ? Host.Camera.Cam : null; float view = cam ? cam.transform.eulerAngles.y : Host.Player.transform.eulerAngles.y;
             float open = avgOpen.Value, here = avgHere.Value; string from = hs.showWind ? SnowHud.From(WindDeg, view) : null; // From returns literals
             var bk = (shownFelt, tr > th ? 1 : tr < -th ? -1 : 0, hs.showWind, open < hs.calmMs ? int.MinValue : K2(open), K2(here),
-                      open - here >= Mathf.Max(hs.shelterShowMs, hs.shelterShowShare * open), from);
+                      open - here >= Mathf.Max(hs.shelterShowMs, hs.shelterShowShare * open), from, Word(open, r.Shelter));
             if (!hudBuilt || !bk.Equals(bigKey))
             {
                 bigKey = bk;
-                string wind = hs.showWind ? "   <size=20>" + SnowHud.Wind(hs, open, here, from) + "</size>" : "";
+                string wind = hs.showWind ? "   <size=20>" + SnowHud.Wind(hs, open, here, from) + (bk.Item8 != null ? "  ·  " + bk.Item8 : "") + "</size>" : "";
                 big.text = "feels like " + Deg(shownFelt) + (tr > th ? "  ↑" : tr < -th ? "  ↓" : "") + wind;
             }
             var sk = (r.ChillC > 1f ? K2(r.ChillC) : int.MinValue, r.HeatC > 0.5f ? K2(r.HeatC) : int.MinValue, r.WetC >= 0.5f ? K2(r.WetC) : int.MinValue);

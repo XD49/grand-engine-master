@@ -67,6 +67,7 @@ namespace GE.Survival.Fire
     {
         [Tooltip("Burn-down speed against real life (x3; measured 12-12 on a 16 kW campfire, dry pieces: a stick flames 1.3 play-min, ash at 2.5; a split log 11 cm flames 19, ash at 38; a round 25 cm flames 71, ash at 140)")] public float burnSpeed = 3f;
         [Tooltip("WOOD-PLENTY-1 (director 12-17): wood lasts this many times longer in the fire for the same warmth: only the wood burnt away (flame and ember) slows; heat out, catching, drying and spread unchanged")] public float fuelLastsMul = 1f;
+        [Tooltip("WIND-1 (director 12-18): the wood burnt away (flame and ember) x (1 + this x the wind at the piece after its shelter, m/s); heat out, catching and spread unchanged; 0 = off")] public float windEatPerMs = 0f;
         [Tooltip("Real-life seconds a 1 cm piece burns away in, s (a twig about 2 min)")] public float lifeS = 120f;
         [Tooltip("Thicker burns longer: life x cm^this (a 9 cm log: about 67 real-life min)")] public float lifePow = 1.6f;
         [Tooltip("Heat given off as flame per kg burned, kJ (of wood's 15 MJ; the rest leaves in the smoke): a campfire 8-20 kW")] public float kjPerKg = 5000f;
@@ -316,6 +317,8 @@ namespace GE.Survival.Fire
             {
                 bool noCatch = HeldNeverCatch && (p.Held || p.Carried);
                 float wMs = pw[++pk], coolW = s.coolKw * (1f + s.windCool * Mathf.Min(wMs, s.windCoolMaxMs)), keepW = 1f + s.windKeep * wMs;
+                float eat = 1f + Mathf.Max(0f, s.windEatPerMs) * Mathf.Min(wMs, 12f); // WIND-1 (director 12-18): unsheltered wind eats the wood faster (burn-away only);
+                // with it on, wind no longer blows the flame off wood inside an established fire (a group of 1 kW or more, last step's); a fire under 1 kW is still blown out as before
                 float life = LifeS(p.Cm), emberLife = Mathf.Max(1f, life * s.emberLifeShare), need = KeepNeed(p.Cm) * keepW;
                 float side = p.Cm / 100f * p.Len / p.S.Length, snowKgS0 = p.Held ? 0f : snowM2 * side;
                 bool shake = p.Held && !p.WasHeld; p.WasHeld = p.Held;
@@ -372,13 +375,13 @@ namespace GE.Survival.Fire
                             break;
                         case SegState.Burning:
                             g.Heat = 1f;
-                            { float c = 2f * Mathf.Sqrt(g.Kg0) / life, was = g.Kg; g.Kg = Mathf.Max(0f, g.Kg - c * Mathf.Sqrt(g.Kg) * dt * s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) * rate); if (was > 0f) { float lost = g.Water * (1f - g.Kg / was); g.Water -= lost; g.DryKgS += lost / dt; } }
-                            if (g.Kg <= s.emberShare * g.Kg0 || g.QOther + self - snowKw < need || g.Wet >= s.smotherWet || smothered) g.S = SegState.Ember;
+                            { float c = 2f * Mathf.Sqrt(g.Kg0) / life, was = g.Kg; g.Kg = Mathf.Max(0f, g.Kg - c * Mathf.Sqrt(g.Kg) * dt * s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) * rate * eat); if (was > 0f) { float lost = g.Water * (1f - g.Kg / was); g.Water -= lost; g.DryKgS += lost / dt; } }
+                            if (g.Kg <= s.emberShare * g.Kg0 || g.QOther + self - snowKw < (s.windEatPerMs > 0f && InBigFire(g.At) ? need / keepW : need) || g.Wet >= s.smotherWet || smothered) g.S = SegState.Ember;
                             break;
                         case SegState.Ember:
                             if (g.Buried) self = 0f; // no air: the glow dies
                             g.Heat = Mathf.Max(0f, g.Heat + (g.Q + self - cool * g.Heat - snowKw * s.emberSnowShare - coverKw) * dt / cap);
-                            g.Kg = Mathf.Max(0f, g.Kg - Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * dt * s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) * rate);
+                            g.Kg = Mathf.Max(0f, g.Kg - Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * dt * s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) * rate * eat);
                             if (g.Kg <= 0.02f * g.Kg0) { g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; }
                             else if (g.Heat < 0.3f) g.S = SegState.Cold; // out: charred wood, it can catch again
                             else if (g.Kg > s.emberShare * g.Kg0 && g.QOther + self - snowKw >= need * 1.2f && g.Wet < s.smotherWet && !smothered) g.S = SegState.Burning;
@@ -631,6 +634,7 @@ namespace GE.Survival.Fire
         // the flame over burning wood: Heskestad's height for a fire of this many kW (the bed's own term left out: wood, not a pool)
         public float FlameHeight(float flamingKw) => flamingKw > 0f ? Mathf.Max(0.08f, Set.flameK * Mathf.Pow(flamingKw, Set.flamePow)) : 0f;
         // how fast a fire of this size heats the wood on it, x takeMaxKw; the wind feeds a big fire and strips a small one
+        bool InBigFire(Vector3 at) { foreach (var q in Groups) { if (q.Held || q.Kw < 1f) continue; float r = q.Radius + 0.5f; if ((q.At - at).sqrMagnitude <= r * r) return true; } return false; } // WIND-1
         public float SizeFactor(float kw, float windMs)
         {
             var s = Set; float f = Mathf.Clamp(Mathf.Pow(Mathf.Max(1e-3f, kw) / s.sizeRefKw, s.sizePow), s.sizeMin, s.sizeMax), wf = Mathf.Clamp01(windMs / 8f);
