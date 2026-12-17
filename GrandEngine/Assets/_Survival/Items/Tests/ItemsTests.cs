@@ -22,6 +22,7 @@ namespace GE.Survival.Items.Tests
                 return new WaterFact { Kind = WaterKind.Running, Edge = z, Level = 0f, Bend = x < 0f ? -1 : +1 };
             }
             public bool IsWater(float x, float z) => z < 0f;
+            public bool WaterWithin(float x, float z, float reach) => Water(x, z, reach).Kind != WaterKind.None;
             // the river's line: z = -5 (half width 5), in 20 m pieces, K = the piece's number from x = -10000
             public void RiverIn(Rect a, List<RiverSeg> into)
             {

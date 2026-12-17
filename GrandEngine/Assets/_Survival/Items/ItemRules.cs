@@ -40,6 +40,7 @@ namespace GE.Survival.Items
         [Tooltip("Bank rows (Lead 12-15): tries per metre of river line, sampled along the line and set into the row's band from the water's edge (either bank). Used instead of perHa when > 0")] public float perBankM;
         [Tooltip("COBBLE-OPEN (director 12-17): also this many single pieces per hectare lying on open flat ground (no water within 4 m, no tree within openTreeM), besides the row's own place. 0 = none")] public float openPerHa;
         [Tooltip("COBBLE-OPEN: open pieces keep this far from a tree, m")] public float openTreeM = 2f;
+        [Tooltip("OPEN-SPEED: open pieces keep this far from each other and from the row's own spots, m (0 = the row's spacingM)")] public float openSpacingM;
         [Tooltip("Tree rows: things per fitting tree (fraction = a chance)")] public float perTree;
         public TreeKind tree;
         [Tooltip("A placed spot holds this many (min..max); members spread within patchR")] public Vector2Int patch = new Vector2Int(1, 1);
