@@ -883,3 +883,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Token plan approved: last 2% = Coder 4 FROZEN-1 first; Lead gates stills, keeps notes, shortens MEMORY.md; no Art/Sound/research; no trunk merge. Stop rule: commit + push + handover before the limit.
 - After reset: director plays the joined build (wind + cold start + clothes) on the home PC; then the gather-verb talk (memory gather-verb-question, Lead proposed thaw-with-fire); Art for soldier, marker, rock bank; materials per place from what a soldier carries.
 - Next is Update 196.
+
+## Update 196 (12-18)
+- Coder 2 STOPPED until the reset: loop-g @ 145688bc, handover reports/loop/buildplay/handover_12-18.md (notes 1-4 done at 66e86aab: thick sticks, kindling handful, split line, stick bundles 35 -> 21 ms p95; waiting: FeetOf flame hook (fire, discuss-first), WoodAxe reflection debt, shave recording, FixPlay not run, day 2/3).
+- Coder 4: joined branch pushed f75b7491 (BuildPlay not play-checked on the desktop, Unity hung twice); building FROZEN-1 now. Stop rule given.
+- After reset, order to send to Coder 2 FIRST: GATHER-PLAY stage 1 = thaw with fire on a standard playground pad (memory gather-play-plan); building day 2/3 after it. Stage 2 (scrap unit + thaw tool) needs a brainstorm with the director; traps parked.
+- Next is Update 197.

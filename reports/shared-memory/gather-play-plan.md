@@ -14,3 +14,9 @@ Lead's plan presented (awaiting approval; no building before the reset). Playgro
 - Stage 3 BAIT + TRAP (about 2 days, Coder 4, in parallel after FROZEN-1): one grey-box machine creature with one drive: go to the strongest heat it senses ([[enemy-ai-method]]); slow in snow; pit dug with the shovel, log deadfall; trapped = finish it with axe/pistol, take warm parts. It hits what blocks it ([[enemy-must-be-aggressive]]). Question: is luring fun; does wanting heat become a real choice ([[heat-dilemma]])?
 
 Cost named: Coder 2's building day 2-3 slips behind this by about 3 days. Lead's picks to confirm: engine is hauled not worn; crank = rhythm taps on one key; creature goes for heat first, the player second.
+
+**Director's answer, same day (supersedes the 3-stage plan above where they differ):**
+- Stage 1 thaw with a fire nearby: APPROVED to build first after the reset ("we can do it right away"); the test is fun vs chore.
+- Stage 2 engine: NOT approved as written; needs brainstorming on the exact mechanic ("or else it can be a different mechanic; we can call it engine anyway"). His idea: dead machines give SCRAP, one universal unit ("scrap machine"), late game "advanced scrap" = a higher tier of the same thing. From the first scrap got from an enemy, craft a machine tool used to thaw, and design the thawing on it as fun gameplay, not a chore.
+- Stage 3 bait + traps: PARKED; he likes it and wants to think later. Do not raise.
+Lead's seeds offered for the stage-2 talk (mine, undecided): A aim a heat tool along the ice seams, too long on a spot scorches the loot; B rhythm crank keeps the rev in a band; C heat a seam until it runs wet then strike it with the axe (reuses the split-line guide). Lead's lean: C with A; and add "strike the wet seam" to stage 1 so the fire-only thaw is already active. One-unit scrap agreed (same logic as sticks = gold standard); rare named parts on top keep finds special.
