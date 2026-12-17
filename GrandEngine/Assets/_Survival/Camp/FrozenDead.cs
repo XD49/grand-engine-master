@@ -153,7 +153,7 @@ namespace GE.Survival.Camp
         bool Seen(Vector3 eye, Vector3 at)
         {
             var d = at - eye; float n = d.magnitude; for (float s = 1f; s < n - 0.5f; s += 1f) { var q = eye + d * (s / n); if (H(q.x, q.z) > q.y) return false; }
-            return true;
+            return !Physics.Linecast(eye, at, ~0, QueryTriggerInteraction.Ignore); // the rock bank (and anything solid) blocks it too
         }
 
         void Lay()
@@ -163,11 +163,12 @@ namespace GE.Survival.Camp
             if (!dark) { dark = Mat(new Color(0.11f, 0.11f, 0.12f)); searched = Mat(new Color(0.22f, 0.19f, 0.16f)); snowMat = Mat(new Color(0.86f, 0.88f, 0.92f)); stone = Mat(new Color(0.25f, 0.25f, 0.26f)); charred = Mat(new Color(0.05f, 0.04f, 0.04f)); }
             if (!lieMesh) { lieMesh = Bake(false); sitMesh = Bake(true); }
             var start = one.Valley.Player.transform; var c = ns.Camp;
-            // (a) one in sight of the start: the way he faces first, then wider
-            var eye = start.position + Vector3.up * 1.6f; float yaw0 = start.eulerAngles.y; bool near = false;
+            var wind = one.Snow != null ? new Vector3(one.Snow.WindToward.x, 0f, one.Snow.WindToward.y).normalized : Vector3.forward; if (wind.sqrMagnitude < 0.5f) wind = Vector3.forward;
+            // (a) one in sight of the start: downwind of the fire first, then to the sides; never upwind (the rock bank is there)
+            var eye = start.position + Vector3.up * 1.6f; float yaw0 = Mathf.Atan2(wind.x, wind.z) * Mathf.Rad2Deg; bool near = false;
             for (int k = 0; k < 40 && !near; k++)
             {
-                float a = yaw0 + (k % 2 == 0 ? 1f : -1f) * (k / 2) * 9f, m = R(S.nearM.x, S.nearM.y); var p = start.position + Dir(a) * m; p.y = H(p.x, p.z);
+                float a = yaw0 + (k % 2 == 0 ? 1f : -1f) * (k / 2) * 9f; if (Mathf.Abs(Mathf.DeltaAngle(a, yaw0)) > 100f) continue; float m = R(S.nearM.x, S.nearM.y); var p = start.position + Dir(a) * m; p.y = H(p.x, p.z);
                 if (!Dry(p, 22f) || !Seen(eye, p + Vector3.up * 0.9f)) continue;
                 Places.Add(("near", p, 1)); Add(p, Dir(a + 100f), false, "near", 0.12f); near = true;
             }
@@ -203,7 +204,6 @@ namespace GE.Survival.Camp
                 r++;
             }
             // (d) in the lee of a boulder (those laid near) or a bank (ground at least 0.8 m higher just upwind)
-            var wind = one.Snow != null ? new Vector3(one.Snow.WindToward.x, 0f, one.Snow.WindToward.y).normalized : Vector3.forward; if (wind.sqrMagnitude < 0.5f) wind = Vector3.forward;
             var leeAt = new List<Vector3>();
             foreach (var th in FindObjectsByType<GE.Survival.Items.ItemThing>(FindObjectsSortMode.None)) if (th && th.Id == "boulder" && th.gameObject.activeInHierarchy) { var q = th.transform.position + wind * (1.4f * SizeLook.Rock); q.y = H(q.x, q.z); if (Dry(q, 20f) && (q - c).magnitude > 40f) leeAt.Add(q); }
             for (int tries = 0; tries < 600 && leeAt.Count < S.leePlaces * 3; tries++)
