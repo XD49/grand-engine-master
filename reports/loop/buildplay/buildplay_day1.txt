@@ -1,0 +1,41 @@
+BUILD-PLAY-1 day 1 gate (windowed, real input), bp3, 2026-12-18
+BUILDPLAY scene written: Assets/_Survival/Loop/BuildPlay/Scenes/Survival_BuildPlay.unity
+BUILDPLAY pad 261x241 points, pad 40 m, slopes 15/30 deg, built in 211 ms
+BUILDPLAY start: camp (-2.00, 0.30, -5.50), piles: logs (-3.00, 0.34, -0.50), sticks (0.50, 0.34, -0.50), kindling (2.50, 0.34, -2.50); axe given; day held at noon, cold held
+LOOPC ok: 0: a left click locks the cursor (Locked)
+LOOPC ok: 0: the wood rules on (LoopWood True); the rigs read the Play copy of LoopSettings ('LoopSettings (Play copy)'), the asset untouched until Save
+LOOPC ok: 0: the pad flat (0.34 / 0.34 m), the slopes 15.0 and 30.0 deg; the player on 'the flat pad'
+LOOPC ok: 0: the day held (light 1.00 -> 1.00), the cold held (warmth 100.0 -> 100.0 over 3 s)
+LOOPC still bp_0_the_pad: BUILD-PLAY-1: the pad: the camp fire, the piles of logs, sticks and kindling; the slopes behind
+LOOPC ok: 0: the piles: 3 logs, 9 sticks, 10 kindling (each refilled every 3 s)
+BUILDPLAY wind 6 m/s
+BUILDPLAY wind 0 m/s
+LOOPC ok: 0: the wind switch: 0.0 -> on 6.0 -> off 0.0 m/s
+LOOPC ok: 1: a twig piece reads 'kindling', its pack id 'kindling'
+LOOPC ok: 2: a log in the pack: refused ('a log is hauled, never in the pack (split a log at its end into sticks)'); it reads 'log'
+LOOPC ok: 2: a round in the pack: refused ('a round is hauled, never in the pack (split a log at its end into sticks)')
+LOOPC ok: 3: the axe in the hand (place 2, given by the playground)
+LOOPC ok: 3: aimed at the middle: no end mark, the hint 'strike: cut across (aim at an END to split it)'
+LOOPC still bp_3_split_end_mark: BUILD-PLAY-1: the axe aimed within 0.25 m of the log's end: the end ring lights and the hint reads 'strike the end: SPLIT into 16 sticks (3 strikes)'
+LOOPC ok: 3: aimed 0.10 m from the end: the end mark on (EndAimed True), the hint 'strike the end: SPLIT into 16 sticks (3 strikes)'
+LOOPC BP strike 1: split strikes 1, progress 1/3, said 'the log cracks open (1 / 3)'
+LOOPC still bp_3_split_crack: BUILD-PLAY-1: the first strike at the end: the crack opens along the log (1 / 3)
+LOOPC BP strike 2: split strikes 1, progress 2/3, said 'the log cracks open (2 / 3)'
+LOOPC BP strike 3: split strikes 1, progress 0/3, said 'the log cracks open (2 / 3)'
+BUILDPLAY split: a log 2.00 m 18 cm -> 16 sticks
+LOOPC still bp_3_split_sticks: BUILD-PLAY-1: the 2.0 m log split lengthwise: 16 sticks lie where it was
+LOOPC ok: 3: 3 strikes at the end split the 2.0 m log: 16 new sticks (asked 16 = 2.0 m x 8; the stick pile may refill too), said 'the log splits into 16 sticks', heard split strikes +3, log_split +1
+LOOPC ok: 4: a stick selected (place 3): the hint 'hold V: shave into 3 kindling'
+LOOPC still bp_4_shave_chips: BUILD-PLAY-1: V held on a stick: shavings fall from the hand
+LOOPC ok: 4: V held 0.63 s (asked 0.6): kindling 0 -> 3 (pack + hand: the selected place now holds kindling, one comes to the hand), sticks 1 -> 0, said 'took the kindling'
+LOOPC ok: 4: V let go at 0.24 s: no kindling, said 'stopped shaving: the stick is whole'
+LOOPC still bp_5_bench_of_12_sticks: BUILD-PLAY-1: the bench built of 12 sticks
+LOOPC ok: 5: F on the bench ghost with 13 sticks: built True, sticks in 12 (asked 12), 1 left; said 'the bench is built: F on it shows what it can make next'
+LOOPC errors logged: 0
+LOOPC GATE PASSED
+
+FixPlay on Survival_Loop after the a621ee9c merge (new start site on): fx22 with day 1 and fx23 WITHOUT day 1 (stashed) fail the same 4 items (3 cheat, 8 early, 8 held, M fire anywhere) -> from the new site, not day 1:
+LOOPC NOT: 3 cheat: let go and taken again: the end moved 0.000 m, the stem's middle 0.000 m (before FIX-PLAY 3 the end jumped to 0.55 m from the body)
+LOOPC NOT: 8 let go early: F held 0.70 s on the fire: on screen '', the tip 0.0 s in the flames; let go: 'step closer to the fire to hold the stick in it (1.7 m)', 3 s later BURNING (BBC), still in the hand True
+LOOPC NOT: 8 held: F held on the fire: on screen ''; caught -1.0 s after the press (asked 1-3 s; the hand lowers it over dipLowerS 2.0 s after the 0.35 s hold), the tip 0.0 s fully down, now BBB; on screen ''; heard fire_catches +0; in the hand True
+LOOPC NOT: M a fire anywhere: 14 m from the start camp, the sticks catching (0 of 3 after 62 s; CCC CCC CCC), heard fire_catches +1 (new fires heard +1, the start camp still burning True); a live pit there True (pit pull and the dip work on any live pit); warmth at his chest 5.1 C; the fire words fo

@@ -25,6 +25,7 @@ namespace GE.Survival.Loop
     public sealed class LoopRig : MonoBehaviour
     {
         public LoopSettings settings;
+        [Tooltip("BUILD-PLAY-1: the director's wood rules (split a log at its end into sticks, shave a stick into kindling, the bench of sticks) and building: on in Survival_BuildPlay first, then here")] public bool buildPlayRules;
         public bool RunOver { get; private set; }
         public int Strikes { get; private set; }             // on the tree being worked
         public int StrikesAll { get; private set; }
@@ -64,6 +65,8 @@ namespace GE.Survival.Loop
             // WOOD-4: the four names on screen; the big stem's cuts (logLenM) are rounds, so the axe splits them into split logs
             GE.Survival.Hold.HoldPiece.Words = WoodFire.NameOf; axe.RoundMaxM = settings.logLenM * 1.6f;
             WoodFire.NameHook = WholeName;
+            LoopInventory.WoodRules = buildPlayRules;
+            if (buildPlayRules && !GetComponent<LoopWood>()) gameObject.AddComponent<LoopWood>().settings = settings; // BUILD-PLAY-1
             if (startedAt < 0f) startedAt = Time.time;
 
             // hands only: no tool swings without an axe in the kit
@@ -121,6 +124,7 @@ namespace GE.Survival.Loop
                 var liM = GetComponent<LoopInventory>(); // CAMP-ANYWHERE-1 follow-up (a): the left mouse says what it does with the matches selected
                 t = t.Replace("    H help", liM && liM.MatchInHand ? "    hold left mouse: strike a match on laid kindling    H help" : craft && craft.AxeInHand ? "    hold left mouse: chop    H help" : "    hold left mouse: punch a thin tree down    H help");
                 if (craft && craft.Hint != "") t += "      " + craft.Hint;
+                { var lw = GetComponent<LoopWood>(); if (lw && lw.Hint != "") t += "      " + lw.Hint; } // BUILD-PLAY-1: split / shave
                 if (HandHint != "") t += "      " + HandHint;
             }
             QHint = QSays(); if (QHint != "") t += "      " + QHint;
@@ -169,10 +173,23 @@ namespace GE.Survival.Loop
         void Scatter()
         {
             if (settings.scatter == null || !settings.scatter.on || !ns) return;
+            if (!TreesSettled()) return; // BUILD-PLAY-1 (Coder 4's apron bug): no wood is laid until the trees have stood unchanged for a few frames
             if (TheScatter == null) { var g = one.Valley.Ground; TheScatter = new GE.Survival.Items.WoodScatter(settings.scatter, rig, (x, z) => g.SurfaceHeight(x, z), ns.Settings ? ns.Settings.seed * 31 + 11 : 31); }
             TheScatter.Bare = ns.Camp; TheScatter.Under.Clear();
             foreach (var t in axe.Trees) if (!t.Falling) TheScatter.Under.Add((t.At, WoodAxe.TrunkR(t))); // SIZE-C: the drawn trunk
             TheScatter.Tick(one.Valley.Player.transform.position);
+        }
+        // the forest's fingerprint (count, positions, sizes); a new forest or a host replacing trees changes it, and the scatter waits
+        // scatterWaitFrames frames of no change before it lays under the trees (Coder 4: the camp swaps 20 trees on frame 3)
+        long treeSig = long.MinValue; int treeSame;
+        public int ScatterWaits { get; private set; }
+        bool TreesSettled()
+        {
+            long sig = axe.Trees.Count * 1000003L;
+            foreach (var t in axe.Trees) sig = sig * 31 + Mathf.RoundToInt(t.At.x * 10f) * 7919 + Mathf.RoundToInt(t.At.z * 10f) * 104729 + Mathf.RoundToInt(t.ButtCm) + (t.Go ? 1 : 0);
+            if (sig != treeSig) { treeSig = sig; treeSame = 0; ScatterWaits++; }
+            else if (treeSame < 1000) treeSame++;
+            return treeSame >= Mathf.Max(1, settings.scatterWaitFrames);
         }
         void PlantBurnt()
         {
@@ -257,7 +274,7 @@ namespace GE.Survival.Loop
         public int FistStrikes(WoodAxe.Standing t) => t == null ? 0 : Mathf.Max(1, Mathf.CeilToInt(settings.fistAxeTimeX * t.Need * AxeSwingS / Mathf.Max(0.05f, settings.swingS)));
         public static string TreeWord(WoodAxe.Standing t) => t != null && t.Burnt ? "burnt tree" : "dead tree";
         // TIER-0: wood of a felled tree wholeTreeMinM or longer (not a round or a big stem) reads "thin tree"
-        string WholeName(WoodPiece p) => settings && p != null && p.Len >= settings.wholeTreeMinM && p.Kind != "round" && p.Cm <= settings.fistMaxButtCm + 0.5f ? "thin tree" : null;
+        string WholeName(WoodPiece p) => settings && p != null && p.Len >= settings.wholeTreeMinM && p.Kind != "round" && p.Cm <= settings.fistMaxButtCm + 0.5f ? "thin tree" : buildPlayRules && p != null && p.Kind == "trunk" ? "log" : null; // BUILD-PLAY-1: a hauled length is a LOG
 
         bool held; bool quickDraw; LoopSwing swingC;
         void Hands()

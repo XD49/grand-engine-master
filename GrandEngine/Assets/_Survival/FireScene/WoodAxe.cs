@@ -37,6 +37,7 @@ namespace GE.Survival.FireScene
         [Tooltip("CUT-1b: a building ghost this near (m) guides the cut: the ring starts on a length it needs and shows it (a wide band)")] public float guideReach = 10f;
         // CUT-1b: the building ghosts that guide the cut (they add themselves; see Fire.ICutGuide)
         public static readonly List<ICutGuide> Guides = new List<ICutGuide>();
+        public static System.Func<WoodPiece, Vector3, bool> SplitHook; // BUILD-PLAY-1 (Lead 12-18): a game rule may take a strike on a lying piece first (Coder 2's log split); true = taken
         readonly List<NeededPiece> needs = new List<NeededPiece>();
         // by piece id: the length the crosshair snapped the ring to, the length a cut in progress goes at; + m off the butt end (A), - m off the top end (B)
         readonly Dictionary<int, float> picked = new Dictionary<int, float>(), locked = new Dictionary<int, float>();
@@ -319,6 +320,7 @@ namespace GE.Survival.FireScene
                 SwingsSplit++; Spit(p.Mid + Vector3.up * p.R, 2); if (Bump(p) < need) return true;
                 SplitRound(p); return true;
             }
+            if (SplitHook != null && SplitHook(p, at)) return true; // BUILD-PLAY-1: no hook set = as before
             var st = StemOf(p); float l = CutL(p, st), m = PosOf(st, l);
             if (l == 0f || p.Kind == "twig" || p.Kind == "stick") { rig.Say(p.Kind == "twig" || p.Kind == "stick" ? "too thin for the axe: burn it as it is" : "short enough: carry or burn it"); return true; }
             var axis = (p.B - p.A).normalized; SwingsCut++; Spit(p.A + axis * m + Vector3.up * p.R, 2); locked[p.Id] = l;

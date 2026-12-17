@@ -53,7 +53,7 @@ namespace GE.Survival.Loop
             BarHand(); Grace();
         }
 
-        int StackOf(string id) => id == Match ? settings.stackMatches : id == "axe" ? 1 : id == "twig" ? settings.stackTwig : id == "stick" ? settings.stackStick : id == "kindling" ? settings.stackKindling : settings.stackOther;
+        int StackOf(string id) => id == Match ? settings.stackMatches : id == "axe" ? 1 : id == "twig" ? settings.stackTwig : id == "stick" ? (WoodRules ? settings.stackStickBuild : settings.stackStick) : id == "kindling" ? settings.stackKindling : settings.stackOther;
 
         // ---------------- what fits ----------------
         public bool OneHand(WoodPiece p, out string why)
@@ -63,11 +63,13 @@ namespace GE.Survival.Loop
             if (p.Held || p.Carried) { why = $"the {p.Name} is in the hands"; return false; }
             if (p.AnyHot) { why = $"the {p.Name} is burning: no fire in the pack"; return false; }
             if (p.AllAsh) { why = "ash"; return false; }
+            if (WoodRules && (p.Kind == "round" || p.Kind == "log" || p.Kind == "trunk")) { why = $"a {p.Name} is hauled, never in the pack (split a log at its end into sticks)"; return false; } // BUILD-PLAY-1 rule 2 (the closing paren above)
             if (p.Len > settings.oneHandMaxLenM) { why = $"the {p.Name} is too long for one hand ({p.Len:0.0} m): haul it"; return false; }
             if (ArmfulSettings.KgOf(p) > settings.oneHandMaxKg) { why = $"the {p.Name} is too heavy for one hand ({ArmfulSettings.KgOf(p):0.0} kg): haul it"; return false; }
             return true;
         }
-        public static string IdOf(WoodPiece p) => p.Kind;
+        public static bool WoodRules; // BUILD-PLAY-1: the director's wood rules on (LoopRig.buildPlayRules: the playground first, then Survival_Loop)
+        public static string IdOf(WoodPiece p) => WoodRules && p.Kind == "twig" ? "kindling" : p.Kind; // BUILD-PLAY-1: kindling by name (the piece stays a "twig" to the fire)
 
         // ---------------- keys ----------------
         void Keys()
@@ -212,11 +214,13 @@ namespace GE.Survival.Loop
             var row = items.Table.rows[t.Row]; var id = InvId(row); if (id == null) return false;
             if (!Inv.HasRoom(id)) { if (!quiet) Say("the inventory is full"); return false; }
             if (!items.Take(t)) return false;
-            int c = Mathf.Max(1, row.count); for (int i = 0; i < c && Inv.Add(id, id) >= 0; i++) { }
+            int c = Mathf.Max(1, row.count); for (int i = 0; i < c && Inv.Add(id, WoodRules && id == "kindling" ? (object)Kindling() : id) >= 0; i++) { } // BUILD-PLAY-1: land kindling is the same piece as a shaved one
             items.Pack.Use(ItemsPack.Into(row), c); // the rig's own pack count stays the land's record only; the inventory holds them
             Stored++; if (!quiet) Say($"{id} into the inventory ({Inv.CountOf(id)})"); return true;
         }
 
+        // a kindling piece as the wood world makes it (the "twig" row: its thickness and length; dry)
+        WoodPiece Kindling() { float cm = 1f, len = 0.5f; foreach (var kd in GE.Survival.Fire.WoodFire.Kinds) if (kd.kind == "twig") { cm = kd.cm; len = kd.len; } var at = one.Valley.Player.transform.position; return rig.W.MakeOf("twig", cm, len, 0.1f, at, at + Vector3.right * len); }
         // ---------------- the bar in the hand ----------------
         // the inventory's id for a land thing: the pack's, but reeds stay reeds (LOOP-E: cord for the sledge)
         public static string InvId(ItemRule row) => row == null ? null : row.id == "reeds" ? "reeds" : ItemsPack.Into(row);
@@ -485,7 +489,7 @@ namespace GE.Survival.Loop
                 byRows[0].txt.text = "AXE    " + craft.AxeNeeds;
                 byRows[1].box.color = benchOk ? new Color(0.5f, 0.5f, 0.5f, 0.95f) : new Color(0.26f, 0.26f, 0.26f, 0.9f);
                 byRows[1].txt.color = benchOk ? Color.white : new Color(0.62f, 0.62f, 0.62f);
-                byRows[1].txt.text = "BENCH    a ghost, then " + settings.benchPieces + " thin dead wood carried to it" + (craft.TheBench != null ? (craft.TheBench.Built ? "  (built)" : $"  ({craft.TheBench.Filled} / {settings.benchPieces})") : "");
+                byRows[1].txt.text = "BENCH    a ghost, then " + (craft.SticksBench ? settings.benchSticks + " sticks (F on it)" : settings.benchPieces + " thin dead wood carried to it") + (craft.TheBench != null ? (craft.TheBench.Built ? "  (built)" : $"  ({craft.TheBench.Filled} / {craft.BenchNeed})") : "");
             }
             bool list = craft && craft.ListShown && craft.TheBench != null && craft.TheBench.Built; listRoot.gameObject.SetActive(list);
             if (list) listText.text = craft.BenchList();

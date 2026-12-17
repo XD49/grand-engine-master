@@ -21,9 +21,10 @@ namespace GE.Survival.Loop
         public const string PunchHit = "punch_hit", AxeHit = "axe_hit", AxeCut = "axe_cut", TreeFalls = "tree_falls", TreeLands = "tree_lands",
             ToolBreaks = "tool_break", CraftAxe = "craft_axe", BenchSet = "bench_set", BenchPiece = "bench_piece", BenchBuilt = "bench_built", SledgeMade = "sledge_made",
             PickUp = "pick_up", PutDown = "put_down", DragStart = "drag_start", DragEnd = "drag_end", Throw = "throw",
-            FireEmbers = "fire_embers", FireDies = "fire_dies", FireCatches = "fire_catches", OutOfBreath = "out_of_breath", Refused = "refused", MatchStrike = "match_strike";
+            FireEmbers = "fire_embers", FireDies = "fire_dies", FireCatches = "fire_catches", OutOfBreath = "out_of_breath", Refused = "refused", MatchStrike = "match_strike",
+            SplitStrike = "split_strike", LogSplit = "log_split", Shave = "shave", BuildSet = "build_set", BuildRemove = "build_remove"; // BUILD-PLAY-1
         public static readonly string[] All = { PunchHit, AxeHit, AxeCut, TreeFalls, TreeLands, ToolBreaks, CraftAxe, BenchSet, BenchPiece, BenchBuilt, SledgeMade,
-            PickUp, PutDown, DragStart, DragEnd, Throw, FireEmbers, FireDies, FireCatches, OutOfBreath, Refused, MatchStrike };
+            PickUp, PutDown, DragStart, DragEnd, Throw, FireEmbers, FireDies, FireCatches, OutOfBreath, Refused, MatchStrike, SplitStrike, LogSplit, Shave, BuildSet, BuildRemove };
         // the hook: (event name, where in the world). Null until the sound player subscribes
         public static event System.Action<string, Vector3> Played;
         public static readonly Dictionary<string, int> Counts = new Dictionary<string, int>(); // the gates read these

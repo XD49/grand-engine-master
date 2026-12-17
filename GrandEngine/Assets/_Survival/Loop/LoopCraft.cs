@@ -29,7 +29,7 @@ namespace GE.Survival.Loop
         void OnDisable() => WoodAxe.Guides.Remove(this);
         public void Needed(Vector3 near, float radiusM, List<NeededPiece> into)
         {
-            var b = TheBench; if (b == null || b.Built || PlacingBench || !settings) return;
+            var b = TheBench; if (b == null || b.Built || PlacingBench || !settings || SticksBench) return; // BUILD-PLAY-1: a bench of sticks guides no cuts
             if (Vector3.Distance(Flat(near), Flat(b.At)) > radiusM) return;
             into.Add(new NeededPiece(settings.benchPieceLenM, settings.benchPieceCm.x));
         }
@@ -232,7 +232,7 @@ namespace GE.Survival.Loop
             if (TheBench == null) TheBench = MakeBench();
             TheBench.At = at; TheBench.Yaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg; Pose(TheBench);
         }
-        public void SetBench() { if (!PlacingBench) return; PlacingBench = false; LoopSound.Play(LoopSound.BenchSet, TheBench != null ? TheBench.At : Me); Note($"the bench: carry {settings.benchPieces} pieces of thin dead wood to it (F on it)", 6f); Debug.Log($"LOOP-E bench ghost set at {TheBench.At}"); }
+        public void SetBench() { if (!PlacingBench) return; PlacingBench = false; LoopSound.Play(LoopSound.BenchSet, TheBench != null ? TheBench.At : Me); Note(SticksBench ? $"the bench: {settings.benchSticks} sticks (F on it with sticks in the pack or the hand; split a log at its end for sticks)" : $"the bench: carry {settings.benchPieces} pieces of thin dead wood to it (F on it)", 6f); Debug.Log($"LOOP-E bench ghost set at {TheBench.At}"); }
 
         Bench MakeBench()
         {
@@ -297,6 +297,7 @@ namespace GE.Survival.Loop
             var b = TheBench;
             if (ListShown) { ListShown = false; return; }
             if (b.Built) { ListShown = !ListShown; return; }
+            if (SticksBench) { BenchSticks(b); return; } // BUILD-PLAY-1 (Lead 12-18): the bench costs sticks
             WoodPiece p = rig.Live ?? (rig.Hands.Count > 0 ? rig.Hands[rig.Hands.Count - 1] : null);
             if (!BenchPiece(p, out var why)) { Refuse(why); return; }
             LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.BenchPiece, b.At);
@@ -309,6 +310,29 @@ namespace GE.Survival.Loop
             b.Filled++; BenchFills++;
             if (b.Filled >= settings.benchPieces) { Build(b); return; }
             Note($"the bench: {b.Filled} / {settings.benchPieces}");
+        }
+        public bool SticksBench => settings && settings.benchSticks > 0 && GetComponent<LoopWood>(); // BUILD-PLAY-1: only where the wood rules are on (sticks can be made)
+        public int BenchNeed => SticksBench ? settings.benchSticks : settings.benchPieces;
+        public int BenchSticksIn { get; private set; }
+        // F on the ghost: every stick he has (the one in the hand first, then the pack) up to what it still needs; one rod a stick
+        void BenchSticks(Bench b)
+        {
+            int need = settings.benchSticks - b.Filled, took = 0;
+            while (took < need)
+            {
+                WoodPiece p = null;
+                if (rig.Live != null && rig.Live.Kind == "stick" && !rig.Live.AnyHot) { p = rig.Live; rig.PutAway(p); rig.W.Pieces.Remove(p); }
+                else if (inv.Inv.CountOf("stick") > 0) p = inv.TakeOne("stick") as WoodPiece;
+                if (p == null) break;
+                float x = Mathf.Lerp(-0.6f, 0.6f, settings.benchSticks > 1 ? b.Filled / (settings.benchSticks - 1f) : 0.5f);
+                var rod = Part(b.Root, PrimitiveType.Cylinder, new Vector3(x * 0.95f, 0.04f + 0.05f * (b.Filled % 3), 0f), new Vector3(0.035f, 0.28f, 0.035f), woodMat);
+                rod.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); b.Laid.Add(rod.transform);
+                b.Filled++; BenchFills++; BenchSticksIn++; took++;
+            }
+            if (took == 0) { Refuse($"the bench needs sticks ({b.Filled} / {settings.benchSticks}): split a log at its end with the axe"); return; }
+            LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.BenchPiece, b.At);
+            if (b.Filled >= settings.benchSticks) { Build(b); return; }
+            Note($"the bench: {b.Filled} / {settings.benchSticks} sticks");
         }
         void Build(Bench b)
         {
