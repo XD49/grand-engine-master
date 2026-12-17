@@ -16,7 +16,7 @@ MonoBehaviour:
   newSeedEachPlay: 0
   sizeC: 1
   sizeCWood: 2
-  sizeCTall: 1.4
+  sizeCTall: 1
   sizeCRock: 2.5
   gameLook: 1
   look:

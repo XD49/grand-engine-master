@@ -50,7 +50,7 @@ Shader "GE/Survival/LitAir"
             Cull Off
             HLSLPROGRAM
             #pragma vertex vert
-            #pragma fragment frag
+            #pragma fragment fragVeil
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _LIGHT_LAYERS
@@ -114,6 +114,34 @@ Shader "GE/Survival/LitAir"
                 }
                 half a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * i.col.a;
                 return half4(_Tint.rgb * (lit + _Lift), a * lerp(0.35, 1, fogT));
+            }
+
+            // DAY-VEIL (Lead 12-17): by day the flakes take the day fog's near fade at their own eye depth (DayFog's _GE_Veil*), like the
+            // ground under the veil; the output is premultiplied, so the fog colour goes in times the alpha. Weight 0 (night, F8, day fog
+            // off): the result above untouched
+            float4 _GE_VeilD, _GE_VeilV, _GE_VeilM, _GE_VeilC;
+            float VeilH(float d, float xa, float xb, float va, float vb, float ma, float mb)
+            {
+                float h = max(0.01, xb - xa), t = saturate((d - xa) / h), t2 = t * t, t3 = t2 * t;
+                return (2 * t3 - 3 * t2 + 1) * va + (t3 - 2 * t2 + t) * h * ma + (-2 * t3 + 3 * t2) * vb + (t3 - t2) * h * mb;
+            }
+            float VeilShare(float d)
+            {
+                float4 D = _GE_VeilD, V = _GE_VeilV, M = _GE_VeilM;
+                if (d <= V.z) return 0.0;
+                if (d <= D.x) return V.x * (d - V.z) / max(0.01, D.x - V.z);
+                if (d <= D.y) return VeilH(d, D.x, D.y, V.x, 0.5, M.x, M.y);
+                if (d <= D.z) return VeilH(d, D.y, D.z, 0.5, 0.9, M.y, M.z);
+                if (d <= D.w) return VeilH(d, D.z, D.w, 0.9, V.y, M.z, 0.0);
+                return V.y;
+            }
+            half4 fragVeil(V i) : SV_Target
+            {
+                half4 c = frag(i);
+                if (_GE_VeilC.a <= 0.0) return c;
+                float d = -mul(UNITY_MATRIX_V, float4(i.ws, 1.0)).z;
+                c.rgb = lerp(c.rgb, _GE_VeilC.rgb * c.a, saturate(min(VeilShare(d), _GE_VeilV.y) * _GE_VeilC.a));
+                return c;
             }
             ENDHLSL
         }

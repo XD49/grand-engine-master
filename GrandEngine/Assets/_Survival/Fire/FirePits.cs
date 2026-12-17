@@ -9,6 +9,9 @@ namespace GE.Survival.Fire
     // refill a pit only once its fire is out. Snow piles in reach (a lean-to's snow wall) go the same way. Runs on play time (not the burn clock).
     // a snow grid that can clear a ring (FireScene's GridWoodSnow); without it the pit edge is kept but clears nothing
     public interface IWoodSnowRing { void ClearRing(Vector2 xz, float r0, float r1); }
+    // SOFT-RIM (Lead 12-17): a snow grid that can feather the snow round a pit edge (r .. r + rimM) down toward the edge, so the 0.5 m
+    // cells do not show as blocks. Only ever lowers; the slope is set against the snow just outside the band (the same call twice = no change)
+    public interface IWoodSnowRim { void FeatherRim(Vector2 xz, float r, float rimM); }
 
     public sealed class FirePits
     {
@@ -55,6 +58,7 @@ namespace GE.Survival.Fire
                 // the edge clears the band it moved through (hard edge: the grid is 0.5 m, so it steps). Snow inside the pit (fallen in,
                 // shovelled onto the fire) is the wood's own melt's business, not the edge's: the smother still works
                 if (w.Snow is IWoodSnowRing ring) ring.ClearRing(p.At, Mathf.Max(0f, r0 - 0.05f), p.R);
+                if (s.pitRimM > 0f && w.Snow is IWoodSnowRim rim) rim.FeatherRim(p.At, p.R, s.pitRimM);
             }
         }
         public Pit Near(Vector2 xz) { Pit best = null; float bd = float.MaxValue; foreach (var p in Pits) { float d = Vector2.Distance(p.At, xz); if (d < bd) { bd = d; best = p; } } return best; }

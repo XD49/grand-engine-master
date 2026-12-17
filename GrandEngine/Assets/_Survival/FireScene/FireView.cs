@@ -166,7 +166,10 @@ namespace GE.Survival.FireScene
 
         static Material ParticleMat(Texture2D tex, bool additive)
         {
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            // DAY-VEIL (Lead 12-17): alpha-blended puffs (the smoke) take the day fog's near fade (GE/ParticleVeil: the stock shader at night);
+            // additive ones (sparks, the glow) stay stock
+            var veil = additive ? null : Shader.Find("GE/ParticleVeil");
+            var mat = new Material(veil ? veil : Shader.Find("Universal Render Pipeline/Particles/Unlit"));
             mat.SetTexture("_BaseMap", tex); mat.mainTexture = tex;
             mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f); mat.SetOverrideTag("RenderType", "Transparent");
             mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);

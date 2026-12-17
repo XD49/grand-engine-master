@@ -14,7 +14,7 @@ namespace GE.Survival.Terrain
         [Header("SIZE-C (director 12-17: the 2.5 look; drawn + collided only, the play numbers unchanged; read at Play start)")]
         [Tooltip("On: trees, wood and rocks drawn and collided at the factors below (off = as before)")] public bool sizeC;
         [Tooltip("Wood thickness x (standing trees, every wood piece: drawn, rested, collided)")] public float sizeCWood = 2f;
-        [Tooltip("Standing trees' height x (drawn + collided; the felled wood keeps the sim's length)")] public float sizeCTall = 1.4f;
+        [Tooltip("Standing trees' height x (drawn + collided; 1 = the fall matches the wood it leaves, Lead 12-17; the felled wood keeps the sim's length)")] public float sizeCTall = 1f;
         [Tooltip("Edge rocks + boulders x (drawn + collided; cobbles stay)")] public float sizeCRock = 2.5f;
         [Header("The ground's look")]
         [Header("Day fog (FOG-DAY 2, director 12-17; Camp/DayFog draws it; all live)")]

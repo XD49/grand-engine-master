@@ -602,6 +602,18 @@ namespace GE.Survival.LoopScene.EditorTools
             }
             Debug.Log("LOOPA pit " + Cells("before walking"));
             Check(Cells("").Contains(" 0 with snow over 1 cm"), "PIT: no snow left in the pit's middle");
+            { // SOFT-RIM (Lead 12-17): out from the edge in 0.5 m steps along 16 bearings: the biggest step between neighbours against the snow outside
+              float rimM = rig.W != null ? rig.W.Set.pitRimM : 0f, worst = 0f, outsum = 0f; int nb = 16;
+              for (int bi = 0; bi < nb; bi++)
+              {
+                  var dir = new Vector2(Mathf.Cos(bi * Mathf.PI * 2f / nb), Mathf.Sin(bi * Mathf.PI * 2f / nb)); float prev = -1f;
+                  for (float d = pit.R - 0.5f; d <= pit.R + rimM + 1.01f; d += 0.5f)
+                  { var q = pit.At + dir * d; gd.Nearest(q.x, q.y, out int i, out int j); float s = gd.SnowAt(i, j); if (prev >= 0f) worst = Mathf.Max(worst, Mathf.Abs(s - prev)); prev = s; }
+                  outsum += prev;
+              }
+              float outside = outsum / nb;
+              Debug.Log($"LOOPA rim: pitRimM {rimM:0.0} m, snow outside {outside * 100f:0} cm, biggest step between 0.5 m neighbours {worst * 100f:0} cm ({(outside > 0.01f ? worst / outside * 100f : 0f):0} % of it)");
+              Check(rimM <= 0f || outside < 0.03f || worst <= outside * 0.8f, $"SOFT-RIM: no full-depth step at the pit edge: biggest {worst * 100f:0} cm of {outside * 100f:0} cm"); }
             { var pc = new Vector3(pit.At.x, 0f, pit.At.y); var pl = O.Valley.Player.transform.position; var aw = pc - new Vector3(pl.x, 0f, pl.z); aw = aw.sqrMagnitude > 0.01f ? aw.normalized : ns.Upwind; var e0 = pc + aw * (pit.R + 1.6f); e0.y = gd.SurfaceHeight(e0.x, e0.z) + 2.2f; // from the far side of the pit (the player not in front)
               Shot("08a_melt_pit_3min", e0, new Vector3(pit.At.x, gd.SurfaceHeight(pit.At.x, pit.At.y), pit.At.y), $"seed {seed}: the melt pit after {pit.BurnS:0} s at {pit.Kw:0.0} kW, r {pit.R:0.00} m");
               // PIT-LIGHT (Lead 12-17): the pit floor at noon and at a low sun (the clock put back after)

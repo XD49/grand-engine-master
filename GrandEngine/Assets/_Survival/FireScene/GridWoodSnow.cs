@@ -6,7 +6,7 @@ namespace GE.Survival.FireScene
 {
     // FIRE step 4: the one snow grid behind the wood fire's IWoodSnow. The snow that falls and drifts onto the fire is the same layer
     // the walker sinks into and the chunks draw; the fire melts it there, so a pit shows round a strong fire and a weak one is covered.
-    public sealed class GridWoodSnow : IWoodSnow, IWoodSnowRing
+    public sealed class GridWoodSnow : IWoodSnow, IWoodSnowRing, IWoodSnowRim
     {
         readonly SnowField field;
         public GridWoodSnow(SnowField f) { field = f; }
@@ -24,6 +24,31 @@ namespace GE.Survival.FireScene
                 if (d <= r0 || d > r1) continue;
                 float t = field.DepthOf(D.Index(i, j)); if (t <= 0f) continue;
                 D.AddSnowQuiet(i, j, -t); if (i < a0) a0 = i; if (j < b0) b0 = j; if (i > a1) a1 = i; if (j > b1) b1 = j;
+            }
+            if (a1 >= 0) D.MarkSnowChanged(a0, b0, a1, b1);
+        }
+        // SOFT-RIM (Lead 12-17): grid points in r < d <= r + rimM are lowered (never raised) to the snow just outside the band (the mean
+        // of the points in r + rimM < d <= r + rimM + one cell) x smoothstep over the band; the pit's own clear (ClearRing) is untouched
+        public void FeatherRim(Vector2 xz, float r, float rimM)
+        {
+            var D = field.Data; float c = D.Cell, r2 = r + rimM, r3 = r2 + c * 1.01f;
+            int i0 = Mathf.Max(0, Mathf.FloorToInt((xz.x - r3 - D.Origin.x) / c)), i1 = Mathf.Min(D.Nx - 1, Mathf.CeilToInt((xz.x + r3 - D.Origin.x) / c));
+            int j0 = Mathf.Max(0, Mathf.FloorToInt((xz.y - r3 - D.Origin.y) / c)), j1 = Mathf.Min(D.Nz - 1, Mathf.CeilToInt((xz.y + r3 - D.Origin.y) / c));
+            float sum = 0f; int n = 0;
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+            {
+                float dx = D.Origin.x + i * c - xz.x, dz = D.Origin.y + j * c - xz.y, d = Mathf.Sqrt(dx * dx + dz * dz);
+                if (d > r2 && d <= r3) { sum += field.DepthOf(D.Index(i, j)); n++; }
+            }
+            if (n == 0) return; float outside = sum / n; if (outside <= 0.005f) return;
+            int a0 = int.MaxValue, b0 = int.MaxValue, a1 = -1, b1 = -1;
+            for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
+            {
+                float dx = D.Origin.x + i * c - xz.x, dz = D.Origin.y + j * c - xz.y, d = Mathf.Sqrt(dx * dx + dz * dz);
+                if (d <= r || d > r2) continue;
+                float t = field.DepthOf(D.Index(i, j)), want = outside * Mathf.SmoothStep(0f, 1f, (d - r) / rimM);
+                if (t <= want + 0.002f) continue;
+                D.AddSnowQuiet(i, j, want - t); if (i < a0) a0 = i; if (j < b0) b0 = j; if (i > a1) a1 = i; if (j > b1) b1 = j;
             }
             if (a1 >= 0) D.MarkSnowChanged(a0, b0, a1, b1);
         }

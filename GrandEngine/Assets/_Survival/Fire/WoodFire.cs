@@ -126,6 +126,7 @@ namespace GE.Survival.Fire
         [Tooltip("The melt is written into the grid every this many seconds")] public float snowEveryS = 0.5f;
         [Header("MELT-REACH (director 12-13): the pit widens with the fire's size and burn time (FirePits)")]
         [Tooltip("A new fire's pit edge starts here, m")] public float pitStartM = 0.5f;
+        [Tooltip("SOFT-RIM (Lead 12-17): the snow round a pit slopes down to its edge over this band, m (0 = the hard 0.5 m cell step)")] public float pitRimM = 1f;
         [Tooltip("Heat the cold takes off a snow face, kW/m2: the edge stops where radShare x kW / (4 pi d^2) falls to this (1 kW ~0.8 m, 5 kW ~1.7 m, 10 kW ~2.4 m)")] public float pitLossKwM2 = 0.08f;
         [Tooltip("Game speed-up of the edge over plain physics (play time, not the burn clock or the day clock; 0 = no pit growth)")] public float pitSpeedUp = 150f;
         [Tooltip("A burning segment this much under the snow has no air: it drops to embers and cannot flare again")] [Range(0f, 1f)] public float coverOutShare = 0.6f;

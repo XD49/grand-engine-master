@@ -31,7 +31,8 @@ namespace GE.Survival.Camp
         public bool On { get; private set; }
         public float LiftAtS { get; private set; } = -1f;         // this game day's lift start (clock seconds into the cycle)
 
-        static readonly int idBareDay = Shader.PropertyToID("_GE_BareDay");
+        static readonly int idBareDay = Shader.PropertyToID("_GE_BareDay"), idVD = Shader.PropertyToID("_GE_VeilD"), idVV = Shader.PropertyToID("_GE_VeilV"),
+            idVM = Shader.PropertyToID("_GE_VeilM"), idVC = Shader.PropertyToID("_GE_VeilC");
         FarLand far; TerrainOne T; OneRig one; Material mat; MeshRenderer mr; Vector2 windOff; int liftDay = int.MinValue, dayCount; float lastClockT = -1f;
 
         void LateUpdate()
@@ -113,6 +114,7 @@ namespace GE.Survival.Camp
         {
             var cam = Camera.main;
             Shader.SetGlobalFloat(idBareDay, on && T && T.Settings ? T.Settings.bareDayShare * (1f - NightW) : 0f);
+            Shader.SetGlobalVector(idVC, on && cam ? new Vector4(RenderSettings.fogColor.r, RenderSettings.fogColor.g, RenderSettings.fogColor.b, 1f - NightW) : Vector4.zero); // DAY-VEIL: particles (GE/ParticleVeil)
             if (!on || !cam) { if (mr) mr.enabled = false; if (far && T && T.Settings) far.SetFogMax(T.Settings.shape.valley.farHazeMax); return; }
             if (!mr)
             {
@@ -129,6 +131,8 @@ namespace GE.Survival.Camp
             var fc = RenderSettings.fogColor; mat.SetVector("_VeilCol", new Vector4(fc.r, fc.g, fc.b, 1f - NightW));
             mat.SetVector("_VeilD", new Vector4(LowM, Points.y, Points.z, Points.w)); mat.SetFloat("_VeilCap", Cap);
             mat.SetVector("_VeilV", new Vector4(LowShare, Cap, Points.x, 0f)); mat.SetVector("_VeilM", new Vector4(Slopes.x, Slopes.y, Slopes.z, 0f));
+            Shader.SetGlobalVector(idVD, new Vector4(LowM, Points.y, Points.z, Points.w)); Shader.SetGlobalVector(idVV, new Vector4(LowShare, Cap, Points.x, 0f));
+            Shader.SetGlobalVector(idVM, new Vector4(Slopes.x, Slopes.y, Slopes.z, 0f));
         }
 
         // the fog share at a distance as drawn (the veil, then Unity's linear fog), for the gate
@@ -156,7 +160,7 @@ namespace GE.Survival.Camp
             if (d <= D.w) return H(d, D.z, D.w, 0.9f, Cap, Slopes.z, 0f);
             return Cap;
         }
-        void OnDisable() => Shader.SetGlobalFloat(idBareDay, 0f);
+        void OnDisable() { Shader.SetGlobalFloat(idBareDay, 0f); Shader.SetGlobalVector(idVC, Vector4.zero); }
         void OnDestroy() { if (mat) Destroy(mat); if (mr) Destroy(mr.gameObject); }
     }
 }
