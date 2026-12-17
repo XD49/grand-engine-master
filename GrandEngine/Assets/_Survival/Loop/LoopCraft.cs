@@ -151,7 +151,7 @@ namespace GE.Survival.Loop
             if (AxeInHand)
             {
                 if (dig.Tool != Dig2Tool.Axe) dig.SelectTool(Dig2Tool.Axe);
-                bool mouse = Mouse.current != null && Mouse.current.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked && !inv.PackShown;
+                bool mouse = Mouse.current != null && Mouse.current.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked && !inv.PackShown && !PlacingBench;
                 dig.Hold = (GateChop || mouse) && !dig.Stowed;
             }
             else { dig.Hold = false; dig.Stowed = true; }
@@ -175,6 +175,7 @@ namespace GE.Survival.Loop
         public sealed class Bench { public Vector3 At; public float Yaw; public int Filled; public bool Built; public Transform Root, Ghost, Seat; public readonly List<Transform> Laid = new List<Transform>(); }
         public Bench TheBench { get; private set; }
         public bool PlacingBench { get; private set; }
+        const string PlaceNote = "left mouse or F: set the bench here"; int placedFrom;
         public bool ListShown;
         Material ghostMat, woodMat;
 
@@ -182,11 +183,14 @@ namespace GE.Survival.Loop
         {
             if (TheBench != null && TheBench.Built) { Note("the bench is built"); return; }
             if (TheBench != null) { Note("the bench ghost is set: carry thin dead wood to it"); return; }
-            PlacingBench = true; Note("F: set the bench here", 6f);
+            PlacingBench = true; placedFrom = Time.frameCount; Note(PlaceNote, 1f);
         }
         void Placing()
         {
             if (!PlacingBench) return;
+            Note(PlaceNote, 0.5f); // on screen the whole time the ghost is up (Lead 12-17)
+            // a left click sets it too (director 12-17), not the click on the BENCH row that started it
+            if (TheBench != null && Time.frameCount > placedFrom + 1 && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && !inv.PackShown) { SetBench(); return; }
             var pl = one.Valley.Player.transform; var fwd = Flat(pl.forward).normalized; if (fwd.sqrMagnitude < 0.5f) fwd = Vector3.forward;
             var at = pl.position + fwd * settings.benchPlaceM; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z);
             if (TheBench == null) TheBench = MakeBench();

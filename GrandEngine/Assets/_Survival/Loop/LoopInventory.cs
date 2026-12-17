@@ -72,7 +72,7 @@ namespace GE.Survival.Loop
             var kb = Keyboard.current; if (kb == null) return;
             // F: tap = one into the inventory, hold = all of that kind in reach
             if (kb.fKey.wasPressedThisFrame) { fDownAt = Time.time; fHeld = false; }
-            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && Time.time - fDownAt >= settings.holdFS) { fHeld = true; GatherAll(); }
+            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; GatherAll(); }
             if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fHeld) TapF(); fDownAt = -1f; }
             // Q: tap one down, hold the armful (the fire rig's own timing)
             if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }
