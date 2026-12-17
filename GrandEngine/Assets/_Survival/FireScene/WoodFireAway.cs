@@ -41,7 +41,7 @@ namespace GE.Survival.FireScene
         // one segment moved on by h game seconds with the heat reaching it held: q (all), qo (from other pieces)
         void SegStep(ref WoodSeg g, float cm, float h, float q, float qo)
         {
-            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed);
+            var s = W.Set; float life = W.LifeS(cm), eLife = Mathf.Max(1f, life * s.emberLifeShare), bs = Mathf.Max(1e-4f, s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul)); // WOOD-PLENTY-1: as the near fire
             float k0 = Mathf.Max(1e-6f, g.Kg0), eKg = s.emberShare * k0, rate = Mathf.Max(1e-3f, g.Rate), was = g.Kg;
             float need = W.KeepNeed(cm) * (1f + s.windKeep * W.WindNow);
             if (g.S == SegState.Burning)

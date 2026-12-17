@@ -19,6 +19,7 @@ namespace GE.Survival.Camp
         [Header("The thin dead trees (the night's snags), from the fire, m (Lead 12-17: from 30 m)")]
         public float[] thinDeadM = { 31f, 36f, 42f, 48f, 54f, 60f, 68f, 78f, 90f, 104f, 120f, 138f }; // FAST-1 (director 12-17): x2 thin trees within 150 m
         [Tooltip("FAST-1: the pieces lying under each snag and stand tree, times this")] public int piecesMul = 2;
+        [Tooltip("WOOD-PLENTY-1 (director 12-17): wood lasts x this in the fire for the same warmth (WoodFireSettings.fuelLastsMul; 1 = the fire model as measured 12-12)")] public float fuelLastsMul = 3f;
 
         [Header("The big trees (director 12-17: two near, the way the burnt arc goes)")]
         [Tooltip("One big tree at each of these distances from the fire, m")] public float[] bigAtM = { 20f, 35f };

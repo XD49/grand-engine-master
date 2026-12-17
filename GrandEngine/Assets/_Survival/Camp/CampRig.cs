@@ -38,6 +38,7 @@ namespace GE.Survival.Camp
         {
             ns = GetComponent<NightScene>(); loop = GetComponent<LoopRig>(); rig = GetComponent<WoodFireRig>(); var T0 = FindAnyObjectByType<TerrainOne>();
             if (!settings) { Debug.LogError("CAMP: CampSettings missing"); enabled = false; return; }
+            if (rig) rig.Fire.fuelLastsMul = settings.fuelLastsMul; // WOOD-PLENTY-1 (director 12-17)
             if (!GetComponent<PitScorch>()) gameObject.AddComponent<PitScorch>().settings = settings;
             // PLAIN-BODY: the body is chosen in ColdMannequin.Start (after every Awake): set its name here
             if (settings.plainBody) foreach (var mq in FindObjectsByType<ColdMannequin>(FindObjectsSortMode.None)) mq.body = settings.plainBodyName;

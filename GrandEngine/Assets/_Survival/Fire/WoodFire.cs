@@ -66,6 +66,7 @@ namespace GE.Survival.Fire
     public sealed class WoodFireSettings
     {
         [Tooltip("Burn-down speed against real life (x3; measured 12-12 on a 16 kW campfire, dry pieces: a stick flames 1.3 play-min, ash at 2.5; a split log 11 cm flames 19, ash at 38; a round 25 cm flames 71, ash at 140)")] public float burnSpeed = 3f;
+        [Tooltip("WOOD-PLENTY-1 (director 12-17): wood lasts this many times longer in the fire for the same warmth: only the wood burnt away (flame and ember) slows; heat out, catching, drying and spread unchanged")] public float fuelLastsMul = 1f;
         [Tooltip("Real-life seconds a 1 cm piece burns away in, s (a twig about 2 min)")] public float lifeS = 120f;
         [Tooltip("Thicker burns longer: life x cm^this (a 9 cm log: about 67 real-life min)")] public float lifePow = 1.6f;
         [Tooltip("Heat given off as flame per kg burned, kJ (of wood's 15 MJ; the rest leaves in the smoke): a campfire 8-20 kW")] public float kjPerKg = 5000f;
@@ -371,13 +372,13 @@ namespace GE.Survival.Fire
                             break;
                         case SegState.Burning:
                             g.Heat = 1f;
-                            { float c = 2f * Mathf.Sqrt(g.Kg0) / life, was = g.Kg; g.Kg = Mathf.Max(0f, g.Kg - c * Mathf.Sqrt(g.Kg) * dt * s.burnSpeed * rate); if (was > 0f) { float lost = g.Water * (1f - g.Kg / was); g.Water -= lost; g.DryKgS += lost / dt; } }
+                            { float c = 2f * Mathf.Sqrt(g.Kg0) / life, was = g.Kg; g.Kg = Mathf.Max(0f, g.Kg - c * Mathf.Sqrt(g.Kg) * dt * s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) * rate); if (was > 0f) { float lost = g.Water * (1f - g.Kg / was); g.Water -= lost; g.DryKgS += lost / dt; } }
                             if (g.Kg <= s.emberShare * g.Kg0 || g.QOther + self - snowKw < need || g.Wet >= s.smotherWet || smothered) g.S = SegState.Ember;
                             break;
                         case SegState.Ember:
                             if (g.Buried) self = 0f; // no air: the glow dies
                             g.Heat = Mathf.Max(0f, g.Heat + (g.Q + self - cool * g.Heat - snowKw * s.emberSnowShare - coverKw) * dt / cap);
-                            g.Kg = Mathf.Max(0f, g.Kg - Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * dt * s.burnSpeed * rate);
+                            g.Kg = Mathf.Max(0f, g.Kg - Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * dt * s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) * rate);
                             if (g.Kg <= 0.02f * g.Kg0) { g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; }
                             else if (g.Heat < 0.3f) g.S = SegState.Cold; // out: charred wood, it can catch again
                             else if (g.Kg > s.emberShare * g.Kg0 && g.QOther + self - snowKw >= need * 1.2f && g.Wet < s.smotherWet && !smothered) g.S = SegState.Burning;

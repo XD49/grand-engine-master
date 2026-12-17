@@ -23,8 +23,8 @@ MonoBehaviour:
     maxM: 3
     maxSlopeDeg: 15
     perHa: 0
-    perBankM: 0.06
-    openPerHa: 450
+    perBankM: 0.18
+    openPerHa: 0
     openTreeM: 2
     openSpacingM: 3
     perTree: 0

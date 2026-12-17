@@ -30,5 +30,6 @@ MonoBehaviour:
   dropOnDeath: 0
   graceS: 3
   scatter:
-    openPer100: 1.7
-    underPer100: 10
+    openPer100: 0
+    underPer100: 30
+    underM: 3.5
