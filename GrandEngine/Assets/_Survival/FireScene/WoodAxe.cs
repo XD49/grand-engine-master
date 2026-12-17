@@ -149,9 +149,10 @@ namespace GE.Survival.FireScene
         void Plant(Vector3 at, float buttCm, float topCm, float h, string name)
         {
             var go = new GameObject($"{name} {buttCm:0} cm x {h:0.0} m").transform; go.SetParent(root, false); go.position = at;
-            var mesh = new GameObject("stem").AddComponent<MeshFilter>(); mesh.transform.SetParent(go, false); mesh.sharedMesh = Cone(buttCm * 0.005f, topCm * 0.005f, h);
+            float wk = GE.Survival.Core.SizeLook.Wood, hk = GE.Survival.Core.SizeLook.Tall; // SIZE-C: drawn + collided; ButtCm/TopCm/H stay the sim's (strikes, kg, the felled wood)
+            var mesh = new GameObject("stem").AddComponent<MeshFilter>(); mesh.transform.SetParent(go, false); mesh.sharedMesh = Cone(buttCm * 0.005f * wk, topCm * 0.005f * wk, h * hk);
             mesh.gameObject.AddComponent<MeshRenderer>().sharedMaterial = bark;
-            var col = go.gameObject.AddComponent<CapsuleCollider>(); col.radius = buttCm * 0.005f * 0.85f; col.height = h; col.center = Vector3.up * h * 0.5f;
+            var col = go.gameObject.AddComponent<CapsuleCollider>(); col.radius = buttCm * 0.005f * wk * 0.85f; col.height = h * hk; col.center = Vector3.up * h * hk * 0.5f;
             var t = new Standing { At = at, ButtCm = buttCm, TopCm = topCm, H = h, Need = WoodCut.FellSwings(Cut, buttCm * 0.01f), Go = go, Name = name };
             Trees.Add(t);
         }
@@ -290,6 +291,8 @@ namespace GE.Survival.FireScene
             return null;
         }
         Vector3 Chest => one.Valley.Player.transform.position + Vector3.up * 1.2f;
+        // SIZE-C: a standing tree's drawn + collided butt radius, m (the Loop's aim and fist reach should read this, not ButtCm)
+        public static float TrunkR(Standing t) => t == null ? 0f : t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood;
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
         // ---------------- a strike ----------------
@@ -298,7 +301,7 @@ namespace GE.Survival.FireScene
             if (!rig || !rig.Ready) return false;
             Target(out var tr, out var held); var th = at;
             if (tr == null && held == null) tr = AimedTree(out _);
-            if (tr == null && held == null) foreach (var t in Trees) if (!t.Falling && Flat(t.At - at).magnitude <= t.ButtCm * 0.005f + 0.4f && at.y < t.At.y + t.H) { tr = t; th = at; break; }
+            if (tr == null && held == null) foreach (var t in Trees) if (!t.Falling && Flat(t.At - at).magnitude <= TrunkR(t) + 0.4f && at.y < t.At.y + t.H * GE.Survival.Core.SizeLook.Tall) { tr = t; th = at; break; }
             if (tr != null && tr.Falling) return true;
             if (tr != null)
             {

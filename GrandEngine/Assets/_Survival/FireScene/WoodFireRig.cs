@@ -152,7 +152,7 @@ namespace GE.Survival.FireScene
         // ---------------- where a piece rests ----------------
         // FIRE2-GATE (Coder 4): the crosshair takes a thin piece it passes within this of (a twig in a pile is pickable), m
         public const float PickMinR = 0.04f;
-        public static float VisR(WoodPiece p, int i) { var s = p.S[i]; return p.R * Mathf.Sqrt(Mathf.Clamp(s.Kg0 > 0f ? s.Kg / s.Kg0 : 0f, 0.2f, 1f)); }
+        public static float VisR(WoodPiece p, int i) { var s = p.S[i]; return p.R * GE.Survival.Core.SizeLook.Wood * Mathf.Sqrt(Mathf.Clamp(s.Kg0 > 0f ? s.Kg / s.Kg0 : 0f, 0.2f, 1f)); }
         public static float VisR(WoodPiece p) { float r = 0f; for (int i = 0; i < p.S.Length; i++) r = Mathf.Max(r, VisR(p, i)); return r; }
         // the height of the axis of a level piece a..b of radius r: on the ground, or on the pieces under it (touching, never inside)
         public float RestY(Vector3 a, Vector3 b, float r, WoodPiece self, float below = float.MaxValue)

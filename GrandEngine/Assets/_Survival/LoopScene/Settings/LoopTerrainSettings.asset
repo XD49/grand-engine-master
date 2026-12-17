@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: GE.Survival.Terrain::GE.Survival.Terrain.TerrainSettings
   seed: 1
   newSeedEachPlay: 0
+  sizeC: 1
+  sizeCWood: 2
+  sizeCTall: 1.4
+  sizeCRock: 2.5
   gameLook: 1
   look:
     sky: {r: 0.16, g: 0.19, b: 0.24, a: 1}

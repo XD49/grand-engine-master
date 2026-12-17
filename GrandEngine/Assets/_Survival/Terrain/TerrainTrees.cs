@@ -109,8 +109,10 @@ namespace GE.Survival.Terrain
             world.y = GroundY(world);
             if (T.Gen.WaterLevel(world.x, world.z) > world.y) return; // BIOME-1: none stands in open water
             var go = new GameObject(name).transform; go.SetParent(parent, false); go.localPosition = Local(world) - parent.localPosition;
-            var mf = go.gameObject.AddComponent<MeshFilter>(); mf.sharedMesh = Cone(buttCm * 0.005f, topCm * 0.005f, h);
+            float wk = GE.Survival.Core.SizeLook.Wood, hk = GE.Survival.Core.SizeLook.Tall; // SIZE-C: drawn bigger, and then they also stop the body
+            var mf = go.gameObject.AddComponent<MeshFilter>(); mf.sharedMesh = Cone(buttCm * 0.005f * wk, topCm * 0.005f * wk, h * hk);
             go.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Bark(); Count++;
+            if (GE.Survival.Core.SizeLook.On) { var col = go.gameObject.AddComponent<CapsuleCollider>(); col.radius = buttCm * 0.005f * wk * 0.85f; col.height = h * hk; col.center = Vector3.up * h * hk * 0.5f; }
         }
         Mesh Cone(float r0, float r1, float h)
         {
