@@ -86,7 +86,7 @@ MonoBehaviour:
     fireRefillMul: 2
     fireRefillFromC: 5
   climb:
-    walkSpeedMul: 1
+    walkSpeedMul: 1.2
     staminaPerMetreUp: 0.5
     freeDeg: 15
     fullCostDeg: 25
