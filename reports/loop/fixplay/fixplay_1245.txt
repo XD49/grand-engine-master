@@ -1,0 +1,46 @@
+FIX-PLAY items 1, 2, 4, 5: LoopTools.FixPlay, windowed, real input (GateInput), 30 fps capture. Run fx9, 2026-12-17.
+LOOPC ok: a left click locks the cursor (lockState Locked)
+LOOPC FIX numbers: axePressToHitS 0.58, carryFire True, benchReachM 2.8, PitPullM 0.5, fireStaysPut False
+LOOPC FIX set up: no log lies by the camp at wake: a 1.6 m 14 cm log made (12 kg)
+LOOPC ok: set up: the bench ghost 5.0 m from the fire; a log 'trunk' #173 1.6 m 14 cm 12 kg laid along its front, 0.8 m out (as he put his down)
+WOODFIRE took the trunk
+LOOPC ok: 1 the ghost: crosshair on the log (the log (direct True); the bench's old 22-degree cone WAS on it: F went to the bench before), F: the log in the hand, the list shut, why 'the crosshair is on wood (2.96 m; the bench 2.91 m)', said 'took the trunk', heard pick_up +1 drag_start +0
+LOOPC ok: 1 the ghost: Q set the log down again (0.7 m from the bench)
+LOOPC FIX 1 the ghost: crosshair on the ghost (True, 3.8 m), empty hands, F: the bench answers ('the crosshair is on the bench (3.84 m)'), hint 'the bench needs thin dead wood carried to it (0 / 8)'
+WOODFIRE took the trunk
+LOOPC ok: 1 the ghost: and the log once more (1.5 m from the bench, aimed nothing): F on it, it is in the hand, why 'the crosshair is on wood (3.13 m; the bench 2.92 m)', the list shut, said 'took the trunk'
+WOODFIRE took the trunk
+LOOPC ok: 1 the built bench: crosshair on the log (the log (direct True); the bench's old 22-degree cone WAS on it: F went to the bench before), F: the log in the hand, the list shut, why 'the crosshair is on wood (3.30 m; the bench 3.06 m)', said 'took the trunk', heard pick_up +1 drag_start +0
+LOOPC ok: 1 the built bench: Q set the log down again (0.5 m from the bench)
+LOOPC ok: 1 the built bench: crosshair on the bench (True, 3.8 m), F: the list open, why 'the crosshair is on the bench (3.83 m)'
+LOOPC ok: 1 the built bench: F again shuts the list
+WOODFIRE took the trunk
+LOOPC ok: 1 the built bench: and the log once more (1.3 m from the bench, aimed nothing): F on it, it is in the hand, why 'the crosshair is on wood (3.49 m; the bench 2.95 m)', the list shut, said 'took the trunk'
+LOOPC ok: set up: the stem 'thin tree' #172 4.0 m 18 kg, a live pit R 0.55 m, 5.3 kW, PitPullM 0.5
+LOOPC T0 take end [0]: aimed trunk #173
+WOODFIRE took the thin tree by one end: drag it, walk into the fire to push it in, F let go
+LOOPC ok: 2 aimed elsewhere: F on its far end: dragged (dragged)
+LOOPC FIX 2 before F: frame 1024, aim point 7.22 m, on the pit False
+WOODFIRE pit pull: not aimed at the pit (R 0.57 m; the crosshair's point 7.37 m from it, frame 1032): the thin tree lies where it was let go
+WOODFIRE pit pull: no end of the thin tree within the pull reach of hot wood
+WOODFIRE let the thin tree go
+LOOPC ok: 2 aimed elsewhere: inner end 0.87 m from the pit centre (pull reach 1.07), the crosshair's point 7.22 m from it (its ray on the pit's ground: False); F let go: 'let the thin tree go', heard drag_end +1; the stem moved 0.01 m, inner end now 0.85 m; pulls +0, not aimed +1: it lies where it was let go
+WOODFIRE took the thin tree by one end: drag it, walk into the fire to push it in, F let go
+LOOPC ok: 2 aimed AT the fire: F on its far end: dragged (dragged)
+LOOPC FIX 2 before F: frame 1235, aim point 1.02 m, on the pit True
+WOODFIRE pit drop: the thin tree's end down 0.44 m into the pit
+WOODFIRE pit pull: the thin tree's end 0.93 m onto the hot wood in the pit
+WOODFIRE let the thin tree go
+LOOPC ok: 2 aimed AT the fire: inner end 0.94 m from the pit centre (pull reach 1.07), the crosshair's point 1.02 m from it (its ray on the pit's ground: True); F let go: 'let the thin tree go', heard drag_end +1; the stem moved 1.08 m, inner end now 0.16 m; pulls +1, not aimed +0: fed in
+LOOPC ok: 4: the axe in the hand by its number (1)
+LOOPC ok: 4 press 1: press to the tree's hit 0.633 s (asked 0.58), the drawn head's arrival 0.633 s, axe_hit/cut heard 1
+LOOPC ok: 4 press 2: press to the tree's hit 0.633 s (asked 0.58), the drawn head's arrival 0.633 s, axe_hit/cut heard 1
+LOOPC ok: 4 press 3: press to the tree's hit 0.633 s (asked 0.58), the drawn head's arrival 0.633 s, axe_hit/cut heard 1
+LOOPC ok: 5: carryFire True: fireStaysPut False, HeldNeverCatch False
+LOOPC FIX 5 [0]: aimed nothing
+WOODFIRE took the burning stick out
+LOOPC ok: 5: F on the burning stick #44 (2.0 cm, aimed False): in the hand, said 'the fire is down to embers: feed it', heard pick_up +1
+LOOPC ok: 5: carried 7.8 m from the fire, still burning (BE), its lamp range 1.9 m
+LOOPC FIX axe times: press 1: hit 0.633 s, head 0.633 s, heard 1; press 2: hit 0.633 s, head 0.633 s, heard 1; press 3: hit 0.633 s, head 0.633 s, heard 1
+LOOPC errors logged: 0
+LOOPC GATE PASSED

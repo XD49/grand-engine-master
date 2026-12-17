@@ -101,7 +101,7 @@ namespace GE.Survival.Loop
                 if (craft.PlacingBench) { craft.SetBench(); return; }
                 if (craft.ListShown) { craft.ListShown = false; return; } // F closes the bench's list wherever he looks
                 if (haul && haul.TapF()) return; // LOOP-F: the sledge (rope, a log laid on, one off)
-                if (craft.BenchAimed()) { craft.UseBench(); return; }
+                if (craft.BenchAimed() && BenchWins()) { craft.UseBench(); return; }
             }
             if (BundleAimed(out var bundle)) { TakeBundle(bundle); return; }
             var a = rig.Aimed; var it = ItemAimed(out float itemCost);
@@ -110,6 +110,25 @@ namespace GE.Survival.Loop
             if (a != null && OneHand(a, out _) && Inv.HasRoom(IdOf(a)) && Store(a)) return;
             rig.FTap(); // no dead press (Lead 12-17): what will not go into the pack (too thick, too long, burning, the pack full) is the
                         // fire rig's own F: the arms take it, the drag, or the hand's piece set down
+        }
+
+        // FIX-PLAY 1 (director 12-17: a log put down by the bench could never be taken again): F takes what the crosshair is on.
+        // The bench answers F when the crosshair is on it (and no wood is hit nearer) or when nothing else is
+        // aimed; a piece, an item or a bundle the aim picks wins otherwise.
+        public string BenchWhy = "";
+        bool BenchWins()
+        {
+            bool on = craft.BenchOnCrosshair(out float benchD);
+            var a = rig.Aimed; var fc = one.Valley.Camera;
+            if (a != null && rig.AimedDirect && fc)
+            {
+                float woodD = Vector3.Dot(rig.AimPoint - fc.AimRay.origin, fc.AimRay.direction);
+                bool byBench = Vector2.Distance(new Vector2(a.Mid.x, a.Mid.z), new Vector2(craft.TheBench.At.x, craft.TheBench.At.z)) < 1.0f; // against or under the bench: the bench never hides it
+                if (!on || byBench || woodD < benchD + 0.3f) { BenchWhy = $"the crosshair is on wood ({woodD:0.00} m; the bench {benchD:0.00} m)"; return false; } // the bench wins only clearly in front of the piece
+            }
+            if (on) { BenchWhy = $"the crosshair is on the bench ({benchD:0.00} m)"; return true; }
+            if (a != null || BundleAimed(out _) || ItemAimed(out _)) { BenchWhy = "something else is aimed"; return false; }
+            BenchWhy = "nothing else aimed"; return true;
         }
 
         // ---------------- stones out with Q (director 12-17): like wood ----------------

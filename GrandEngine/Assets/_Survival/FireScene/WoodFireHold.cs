@@ -187,7 +187,17 @@ namespace GE.Survival.FireScene
         // pit's side never caught. Off (0) in every scene but the ones that set it (Survival_Loop's camp): m past the pit's edge
         [System.NonSerialized] public float PitPullM;
         public int PitPulls { get; private set; }
+        public int PitPullsNotAimed { get; private set; } // FIX-PLAY 2: let-goes by a live pit not pulled in (aimed elsewhere)
         public float PitPullLastM { get; private set; } = -1f;
+        public bool AimedAtPit(Vector2 at, float within)
+        {
+            var cam = one.Valley.Camera.Cam.transform; Vector3 o = cam.position, f = cam.forward;
+            if (Vector2.Distance(new Vector2(AimPoint.x, AimPoint.z), at) <= within) return true;
+            // the ray's nearest pass over the pit's centre (seen from above), low over it (not looking across it at something beyond)
+            var o2 = new Vector2(o.x, o.z); var f2 = new Vector2(f.x, f.z); float l2 = f2.sqrMagnitude; if (l2 < 1e-6f) return false;
+            float t = Mathf.Clamp(Vector2.Dot(at - o2, f2) / l2, 0f, 14f); var q = o + f * t;
+            return Vector2.Distance(new Vector2(q.x, q.z), at) <= within && q.y <= bound.SurfaceHeight(at.x, at.y) + 1.2f;
+        }
         void PitPull(WoodPiece p)
         {
             // the hot wood nearest the pit's centre (the outer embers are the weakest), the end laid just past it so the stem lies across them
@@ -195,6 +205,10 @@ namespace GE.Survival.FireScene
             foreach (var pit in W.Pits.Pits)
             {
                 if (!pit.Live) continue;
+                // FIX-PLAY 2 (director 12-17: a big log let go near the fire, aimed elsewhere, went into it): only a let-go AIMED at the
+                // fire feeds it (the crosshair's point inside the pit + PitPullM); else the stem lies where it was let go
+                // (the crosshair's ray where it meets the pit's ground: the dragged stem itself lies across the ray to the fire)
+                if (!AimedAtPit(pit.At, pit.R + PitPullM)) { PitPullsNotAimed++; Debug.Log($"WOODFIRE pit pull: not aimed at the pit (R {pit.R:0.00} m; the crosshair's point {Vector2.Distance(new Vector2(AimPoint.x, AimPoint.z), pit.At):0.00} m from it, frame {Time.frameCount}): the {p.Name} lies where it was let go"); continue; }
                 for (int e = 0; e < 2; e++)
                 {
                     var E = e == 0 ? p.A : p.B; var ef = new Vector2(E.x, E.z); if (Vector2.Distance(ef, pit.At) > pit.R + PitPullM) continue;
@@ -210,7 +224,7 @@ namespace GE.Survival.FireScene
                     }
                 }
             }
-            if (bd == float.MaxValue) { DropEndInPit(p); return; }
+            if (bd == float.MaxValue) { Debug.Log($"WOODFIRE pit pull: no end of the {p.Name} within the pull reach of hot wood"); DropEndInPit(p); return; }
             var other = aEnd ? p.B : p.A; var dir = new Vector3(best.x - other.x, 0f, best.z - other.z); if (dir.sqrMagnitude < 1e-4f) return; dir.Normalize();
             var mid = new Vector3(best.x, 0f, best.z) + dir * (0.15f - p.Len * 0.5f); mid.y = (p.A.y + p.B.y) * 0.5f;
             PlaceAt(p, mid, aEnd ? -dir : dir); PitPulls++; PitPullLastM = bd; DropEndInPit(p);

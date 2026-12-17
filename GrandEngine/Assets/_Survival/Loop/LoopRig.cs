@@ -49,6 +49,7 @@ namespace GE.Survival.Loop
         void Update()
         {
             if (!rig) { rig = GetComponent<WoodFireRig>(); ns = GetComponent<NightScene>(); craft = GetComponent<LoopCraft>(); one = FindAnyObjectByType<OneRig>(); if (!GetComponent<LoopSwing>()) gameObject.AddComponent<LoopSwing>(); if (!GetComponent<LoopGrip>()) gameObject.AddComponent<LoopGrip>(); if (!GetComponent<LoopFeedback>()) gameObject.AddComponent<LoopFeedback>(); if (!GetComponent<LoopHaul>()) { var hl = gameObject.AddComponent<LoopHaul>(); hl.settings = settings; } } // step F's haul in any loop scene
+            if (rig && settings) rig.fireStaysPut = !settings.carryFire; // FIX-PLAY 5: the torch back (NightScene turned it off at Start)
             if (!axe) axe = GetComponent<WoodAxe>();
             if (!dig2Echo && one != null) { var d2 = FindAnyObjectByType<GE.Survival.Dig2.Dig2Rig>(); if (d2) { d2.Echo = s => { if (rig) rig.Say(s, 2f); }; dig2Echo = true; } } // AUDIT 12-17 (Lead): the hidden dig panel's words (an axe miss, "too far") on the top line
             if (!settings || !rig || !rig.Ready || !axe || one == null || one.Valley == null || one.Valley.Player == null) return;
