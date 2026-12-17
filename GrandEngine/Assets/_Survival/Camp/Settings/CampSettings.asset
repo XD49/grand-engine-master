@@ -15,7 +15,7 @@ MonoBehaviour:
   bearings: 36
   landLookM: 160
   landSteepDeg: 25
-  burntCount: 7
+  burntCount: 3
   burntFromM: 6
   burntToM: 15
   burntSpreadDeg: 50
@@ -26,9 +26,12 @@ MonoBehaviour:
   - 48
   - 54
   - 60
-  bigFromM: 120
-  bigToM: 150
-  bigSpreadDeg: 60
+  bigAtM:
+  - 20
+  - 35
+  bigBandM: 3
+  bigSpreadDeg: 25
+  bigClearM: 4
   bigButtCm: 30
   bigTopCm: 8
   bigH: 14

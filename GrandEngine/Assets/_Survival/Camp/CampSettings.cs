@@ -19,9 +19,11 @@ namespace GE.Survival.Camp
         [Header("The thin dead trees (the night's snags), from the fire, m (Lead 12-17: from 30 m)")]
         public float[] thinDeadM = { 31f, 36f, 42f, 48f, 54f, 60f };
 
-        [Header("The big tree (step F: the first log trip at the edge of range)")]
-        [Tooltip("From / to, m")] public float bigFromM = 120f, bigToM = 150f;
-        [Tooltip("Spread either side of the land side, deg")] public float bigSpreadDeg = 60f;
+        [Header("The big trees (director 12-17: two near, the way the burnt arc goes)")]
+        [Tooltip("One big tree at each of these distances from the fire, m")] public float[] bigAtM = { 20f, 35f };
+        [Tooltip("Each one's distance may be off by up to this, m")] public float bigBandM = 3f;
+        [Tooltip("Spread either side of the burnt arc's middle (upwind), deg")] public float bigSpreadDeg = 25f;
+        [Tooltip("No closer than this to a burnt tree, a thin dead tree or the other big tree, m (guess)")] public float bigClearM = 4f;
         [Tooltip("Butt / top thickness, cm; height, m (guess)")] public float bigButtCm = 30f, bigTopCm = 8f, bigH = 14f;
 
         [Header("The stones by home (set by hand through ItemsRig)")]

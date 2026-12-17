@@ -12,6 +12,8 @@ using GE.Survival.Terrain;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace GE.Survival.LoopScene.EditorTools
 {
@@ -110,11 +112,12 @@ namespace GE.Survival.LoopScene.EditorTools
             Check(burntInForest == cs.burntCount, $"the forest holds {burntInForest} burnt trees (no leftover from an earlier plant; camp planted {camp.Planted}x)");
             float sMin = ns.Snags.Count > 0 ? ns.Snags.Min(s => Flat(s.At - ns.Camp).magnitude) : -1f;
             Check(ns.Snags.Count == cs.thinDeadM.Length && sMin >= 29f, $"thin dead trees {ns.Snags.Count} of {cs.thinDeadM.Length}, nearest {sMin:0} m from the fire");
-            float bigD = camp.Big != null ? Flat(camp.Big.At - homeP).magnitude : -1f;
-            Check(camp.Big != null && bigD >= cs.bigFromM - 1f && bigD <= cs.bigToM + 1f, $"the big tree {bigD:0} m from home ({cs.bigButtCm:0} cm butt)");
+            var bigDs = camp.Bigs.Select(b => Flat(b.At - ns.Camp).magnitude).ToList(); bool bigsOk = camp.Bigs.Count == cs.bigAtM.Length;
+            for (int k = 0; k < camp.Bigs.Count && k < cs.bigAtM.Length; k++) bigsOk &= Mathf.Abs(bigDs[k] - cs.bigAtM[k]) <= cs.bigBandM + 1f;
+            Check(bigsOk, $"big trees {camp.Bigs.Count} of {cs.bigAtM.Length}, {string.Join(" / ", bigDs.Select(d => d.ToString("0")))} m from the fire (asked {string.Join(" / ", cs.bigAtM)} +-{cs.bigBandM:0}; {cs.bigButtCm:0} cm butt)");
             float stMax = camp.Stones.Count > 0 ? camp.Stones.Where(s => s).Max(s => Flat(s.transform.position - homeP).magnitude) : -1f;
             Check(camp.Stones.Count == cs.cobbles + cs.edgeRocks + cs.reedTufts && stMax <= 40f, $"by home: {camp.Stones.Count} stones/reeds, furthest {stMax:0} m from home");
-            var campThings = new List<Vector3>(); campThings.Add(ns.Camp); campThings.AddRange(camp.Burnt.Select(b => b.At)); campThings.AddRange(ns.Snags.Select(s => s.At)); if (camp.Big != null) campThings.Add(camp.Big.At); campThings.AddRange(camp.Stones.Where(s => s).Select(s => s.transform.position));
+            var campThings = new List<Vector3>(); campThings.Add(ns.Camp); campThings.AddRange(camp.Burnt.Select(b => b.At)); campThings.AddRange(ns.Snags.Select(s => s.At)); campThings.AddRange(camp.Bigs.Select(b => b.At)); campThings.AddRange(camp.Stones.Where(s => s).Select(s => s.transform.position));
             int across = campThings.Count(p => !camp.Reachable(p, 0f));
             Check(across == 0, $"the camp on the land side: {campThings.Count - across} of {campThings.Count} things reached from home with no water crossed (land side {Mathf.Atan2(camp.LandDir.x, camp.LandDir.z) * Mathf.Rad2Deg:0} deg, dry {camp.LandReachM:0} m)");
             Check(ns.Stand.Count >= ns.Settings.standTrees * 0.8f, $"dead stand trees {ns.Stand.Count} of {ns.Settings.standTrees}");
@@ -161,6 +164,8 @@ namespace GE.Survival.LoopScene.EditorTools
 
             // the play beat (Lead 12-17): by the real input path only: aim, reach, the keys' own calls, the walker's autopilot
             yield return Play(ns, loop, rig, camp);
+            yield return RealInput(ns, rig, camp);
+            yield return PitProbe(ns, rig);
 
             // 3. the placed items near home
             yield return Seconds(8f);
@@ -212,6 +217,7 @@ namespace GE.Survival.LoopScene.EditorTools
             Check(over == 0, $"45 s of night at the fire: {over} of {frames} frames over 50 ms (worst {worst:0} ms)");
             Debug.Log($"LOOPA night: fire {kwN:0.0} -> {ns.CampKw():0.0} kW, warmth {cold.Warmth:0} (felt {cold.FeltNow:0} C), air {O.Clock.Air:0} C, run over {loop.RunOver}");
             Shot("04_night_at_fire", null, null, $"seed {seed}: night at {O.Clock.Face}, fire {ns.CampKw():0.0} kW, warmth {cold.Warmth:0}");
+            yield return NightShake(ns, loop, rig, camp);
             Done();
         }
 
@@ -328,6 +334,129 @@ namespace GE.Survival.LoopScene.EditorTools
             }
             if (clip) { recording = false; Time.captureFramerate = 0; Debug.Log($"LOOPA clip: {frameN} frames at 30 fps into {outDir}clip/"); }
             cold.Warmth = 100f;
+        }
+
+        // REAL-INPUT (Lead 12-17, the director's play): the keys and the mouse as he presses them, queued into the Input System's own
+        // keyboard and mouse: B opens the pack, a left click on the BENCH row, F sets the ghost; a stick in the hand, Q sets it
+        // down, G throws one: where each comes to rest against the snow top
+        static Keyboard kb; static Mouse ms;
+        static IEnumerator Frames(int n) { int f = Time.frameCount + n; while (Time.frameCount < f) yield return null; }
+        static IEnumerator Press(Key k, int frames = 3)
+        {
+            var s = new KeyboardState(); s.Set(k, true); InputSystem.QueueStateEvent(kb, s); yield return Frames(frames);
+            InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return Frames(3);
+        }
+        static IEnumerator Click(Vector2 at)
+        {
+            InputSystem.QueueStateEvent(ms, new MouseState { position = at }); yield return Frames(2);
+            InputSystem.QueueStateEvent(ms, new MouseState { position = at }.WithButton(MouseButton.Left, true)); yield return Frames(2);
+            InputSystem.QueueStateEvent(ms, new MouseState { position = at }); yield return Frames(3);
+        }
+        static IEnumerator RealInput(NightScene ns, WoodFireRig rig, GE.Survival.Camp.CampRig camp)
+        {
+            var inv = Object.FindAnyObjectByType<LoopInventory>(); var craft = Object.FindAnyObjectByType<LoopCraft>();
+            if (!inv || !craft) { Check(false, "REAL: the inventory and the craft are on the fire rig"); yield break; }
+            kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>(); ms = Mouse.current ?? InputSystem.AddDevice<Mouse>();
+            InputSystem.EnableDevice(kb); InputSystem.EnableDevice(ms);
+            var mine = Object.Instantiate(InputSystem.settings);
+            mine.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            mine.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings = mine;
+            var gd = O.Valley.Ground; var firm = gd as GE.Survival.Core.IFirmGround;
+            var by = ns.Camp - ns.Upwind * 3f; by.y = gd.SurfaceHeight(by.x, by.z); yield return Walk(by, "to the bench spot", 30f);
+            O.Valley.Camera.Yaw = Mathf.Atan2(-ns.Upwind.x, -ns.Upwind.z) * Mathf.Rad2Deg; O.Valley.Camera.Pitch = 15f; yield return Frames(5);
+            // the bench: B, click BENCH, (a click on the world), F
+            if (inv.PackShown) yield return Press(Key.B);
+            yield return Press(Key.B); bool packOpen = inv.PackShown;
+            var row = inv.ByHandRect(1); Vector2 at = row ? RectTransformUtility.WorldToScreenPoint(null, row.TransformPoint(row.rect.center)) : Vector2.zero;
+            Debug.Log($"LOOPA real: B -> pack {(packOpen ? "open" : "SHUT")}, cursor {Cursor.lockState}; the BENCH row at ({at.x:0},{at.y:0}) of {Screen.width}x{Screen.height}");
+            yield return Click(at); bool placing = craft.PlacingBench;
+            Debug.Log($"LOOPA real: click on BENCH -> placing {placing}, pack {(inv.PackShown ? "open" : "shut")}, cursor {Cursor.lockState}, note \"{craft.Hint}\"");
+            Check(packOpen && placing, "REAL: B opens the pack and a left click on the BENCH row starts the ghost");
+            yield return Frames(10); float noteS = 0f; float tn = Time.time; while (Time.time - tn < 8f) { if (craft.Hint.Contains("left mouse or F")) noteS += Time.deltaTime; yield return null; }
+            Check(craft.PlacingBench && noteS > 7.5f, $"REAL: the note \"{craft.Hint}\" on screen while the ghost is up ({noteS:0.0} of 8 s)");
+            yield return Click(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)); bool setByClick = craft.TheBench != null && !craft.PlacingBench;
+            Debug.Log($"LOOPA real: a left click on the world while placing -> set {setByClick} (the ghost {(craft.TheBench != null ? $"at {Flat(craft.TheBench.At - O.Valley.Player.transform.position).magnitude:0.0} m" : "none")})");
+            Check(setByClick, "REAL: a left click on the world sets the bench ghost");
+            var b = craft.TheBench; bool set = b != null && !craft.PlacingBench;
+            float onGround = b != null ? b.At.y - gd.SurfaceHeight(b.At.x, b.At.z) : 99f;
+            Check(set && Mathf.Abs(onGround) < 0.05f, $"REAL: the bench ghost set by {(setByClick ? "the click" : "F")} ({(b != null ? $"{Flat(b.At - O.Valley.Player.transform.position).magnitude:0.0} m ahead, {onGround * 100f:0} cm off the snow top" : "none")})");
+            Shot("05_bench_ghost", null, null, $"seed {seed}: the bench ghost set by real input");
+            // a stick: into the hand, Q sets it down; another, G throws it. Rest against the snow top after 5 s
+            var tried = new HashSet<WoodPiece>();
+            foreach (var (key, what) in new[] { (Key.Q, "set down (Q)"), (Key.G, "thrown (G)") })
+            {
+                WoodPiece st = null; var me = O.Valley.Player.transform.position;
+                foreach (var p in rig.W.Pieces) if (!tried.Contains(p) && !p.Held && !p.AnyHot && !p.AllAsh && p.Len < 1.2f && p.Kg < 1.5f && Flat(p.Mid - ns.Camp).magnitude > 2f && (st == null || Flat(p.Mid - me).magnitude < Flat(st.Mid - me).magnitude)) st = p;
+                if (st == null) { Check(false, $"REAL: a stick to be {what}"); continue; } tried.Add(st);
+                if (!rig.TakeIntoHand(st)) { Check(false, $"REAL: the {st.Kind} #{st.Id} into the hand"); continue; }
+                yield return Frames(10); yield return Press(key, 2);
+                float t0 = Time.time; while (Time.time - t0 < 5f) { Frame(); yield return null; }
+                var m = st.Mid; float top = gd.SurfaceHeight(m.x, m.z), fm = firm != null ? firm.FirmHeight(m.x, m.z) : top, low = Mathf.Min(st.A.y, st.B.y) - st.R, high = Mathf.Max(st.A.y, st.B.y) + st.R;
+                Debug.Log($"LOOPA real: {st.Kind} #{st.Id} {st.Cm:0.0} cm x {st.Len:0.00} m {what}: held {st.Held}, its bottom {(low - top) * 100f:0} cm and its top {(high - top) * 100f:0} cm against the snow top (snow {gd.SnowDepth(m.x, m.z) * 100f:0} cm, firm under it at {(fm - top) * 100f:0} cm)");
+                Check(!st.Held && low >= top - 0.03f, $"REAL: the {st.Kind} {what} rests on the snow top (its bottom {(low - top) * 100f:0} cm against it)");
+                var eye = m + Flat(me - m).normalized * 1.6f; eye.y = top + 1.1f; Shot(key == Key.Q ? "06_stick_set_down" : "07_stick_thrown", eye, m, $"seed {seed}: the {st.Kind} {what}, bottom {(low - top) * 100f:0} cm against the snow top");
+            }
+        }
+
+        // PIT (Lead 12-17, A): the melt pit's floor: its snow by the grid, the cover and the colour the ground draws there, and
+        // whether walking through it packs or brings snow back
+        static IEnumerator PitProbe(NightScene ns, WoodFireRig rig)
+        {
+            var gd = (GE.Survival.Core.GroundData)O.Valley.Ground; var ch = T.Chunks; var look = ch ? ch.Look : null;
+            var xz = new Vector2(ns.Camp.x, ns.Camp.z); var pit = rig.W.Pits.Near(xz);
+            if (pit == null) { Debug.Log("LOOPA pit: no pit"); yield break; }
+            string Cells(string tag)
+            {
+                int n = 0, snowy = 0; float most = 0f, loose = 0f, packed = 0f, cov = 0f; Color col = Color.black; float c = gd.Cell;
+                for (float dz = -pit.R; dz <= pit.R; dz += c) for (float dx = -pit.R; dx <= pit.R; dx += c)
+                {
+                    if (dx * dx + dz * dz > pit.R * pit.R) continue; gd.Nearest(pit.At.x + dx, pit.At.y + dz, out int i, out int j); n++;
+                    float s = gd.SnowAt(i, j); if (s > 0.01f) snowy++; most = Mathf.Max(most, s); loose += gd.LooseAt(i, j); packed += gd.PackedAt(i, j);
+                    if (look != null) { cov += GE.Survival.Core.GroundChunks.CoverAt(gd, look, i, j); col += GE.Survival.Core.GroundChunks.GroundColourAt(gd, look, i, j); }
+                }
+                n = Mathf.Max(1, n);
+                return $"{tag}: pit r {pit.R:0.00} m ({pit.Kw:0.0} kW, {pit.BurnS:0} s): {n} cells, {snowy} with snow over 1 cm (most {most * 100f:0.0} cm; mean loose {loose / n * 100f:0.0} cm, packed {packed / n * 100f:0.0} cm); drawn cover {cov / n:0.00} (0 = bare ground look), bare colour ({col.r / n:0.00},{col.g / n:0.00},{col.b / n:0.00})";
+            }
+            Debug.Log("LOOPA pit " + Cells("before walking"));
+            { gd.Nearest(pit.At.x + pit.R + 1.5f, pit.At.y, out int i, out int j); Debug.Log($"LOOPA pit: outside it the snow {gd.SnowAt(i, j) * 100f:0} cm, cover {(look != null ? GE.Survival.Core.GroundChunks.CoverAt(gd, look, i, j) : -1f):0.00}, bare colour {(look != null ? GE.Survival.Core.GroundChunks.GroundColourAt(gd, look, i, j).ToString() : "-")}"); }
+            var side = new Vector3(-ns.Upwind.z, 0f, ns.Upwind.x).normalized; var mid = new Vector3(pit.At.x, 0f, pit.At.y) + ns.Upwind * Mathf.Min(0.9f, pit.R * 0.6f);
+            var a = mid - side * (pit.R + 1.2f); a.y = gd.SurfaceHeight(a.x, a.z); var b = mid + side * (pit.R + 1.2f); b.y = gd.SurfaceHeight(b.x, b.z);
+            var snowRig = O.Snow; int fp0 = snowRig ? snowRig.Footprints : -1;
+            yield return Walk(a, "to the pit's side", 30f); yield return Walk(b, "through the pit", 30f); yield return Walk(a, "back through the pit", 30f);
+            Debug.Log($"LOOPA pit " + Cells("after walking through it twice") + $"; footprints pressed {(snowRig ? snowRig.Footprints - fp0 : -1)}");
+            var eye = new Vector3(pit.At.x, 0f, pit.At.y) - ns.Upwind * (pit.R + 2.5f); eye.y = gd.SurfaceHeight(eye.x, eye.z) + 2.2f;
+            Shot("08_melt_pit", eye, new Vector3(pit.At.x, gd.SurfaceHeight(pit.At.x, pit.At.y), pit.At.y), $"seed {seed}: the melt pit, r {pit.R:0.0} m");
+        }
+        // SHAKE (Lead 12-17, B): strikes on a burnt tree at night, the flashlight on and off: per frame, how far the camera, the
+        // held lamp and the struck trunk move
+        static IEnumerator NightShake(NightScene ns, LoopRig loop, WoodFireRig rig, GE.Survival.Camp.CampRig camp)
+        {
+            var axe = Object.FindAnyObjectByType<WoodAxe>(); var lt = GE.Survival.FireScene.LookTest.I;
+            WoodAxe.Standing bt = null; foreach (var t in camp.Burnt) if (t != null && t.Go && !t.Falling && axe.Trees.Contains(t) && (bt == null || Flat(t.At - ns.Camp).magnitude < Flat(bt.At - ns.Camp).magnitude)) bt = t;
+            if (bt == null || lt == null) { Debug.Log($"LOOPA shake: no standing burnt tree ({bt != null}) or no look test ({lt != null})"); yield break; }
+            var toward = Flat(bt.At - ns.Camp).normalized; var stand = bt.At - toward * (0.9f + bt.ButtCm * 0.005f); stand.y = O.Valley.Ground.SurfaceHeight(stand.x, stand.z);
+            yield return Walk(stand, "to a burnt tree at night"); yield return LookAt(bt.At, () => true); O.Valley.Camera.Pitch = 12f;
+            if (kb == null) kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+            foreach (bool on in new[] { true, false })
+            {
+                if (lt.Flashlight != on) { var s = new KeyboardState(); s.Set(Key.LeftAlt, true); s.Set(Key.J, true); InputSystem.QueueStateEvent(kb, s); yield return Frames(3); InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return Frames(3); }
+                Debug.Log($"LOOPA shake: Alt+J -> flashlight {lt.Flashlight} (wanted {on})");
+                var cam = O.Valley.Camera.Cam.transform; Vector3 cp = cam.position, lp = default, tp = bt.Go.position; Quaternion cr = cam.rotation, lr = default, tr = bt.Go.rotation; bool hadLamp = false;
+                float camM = 0f, camDeg = 0f, lampM = 0f, lampDeg = 0f, trunkDeg = 0f; int frames = 0, s0 = loop.StrikesAll; float t0 = Time.time;
+                loop.GateHold = true;
+                while (Time.time - t0 < 6f && !bt.Falling)
+                {
+                    yield return null; frames++;
+                    camM = Mathf.Max(camM, (cam.position - cp).magnitude); camDeg = Mathf.Max(camDeg, Quaternion.Angle(cam.rotation, cr)); cp = cam.position; cr = cam.rotation;
+                    trunkDeg = Mathf.Max(trunkDeg, Quaternion.Angle(bt.Go.rotation, tr)); tr = bt.Go.rotation;
+                    var hp = GE.Survival.FireScene.LookTest.HandLamp != null ? GE.Survival.FireScene.LookTest.HandLamp() : null;
+                    if (hp.HasValue) { if (hadLamp) { lampM = Mathf.Max(lampM, (hp.Value.position - lp).magnitude); lampDeg = Mathf.Max(lampDeg, Quaternion.Angle(hp.Value.rotation, lr)); } lp = hp.Value.position; lr = hp.Value.rotation; hadLamp = true; }
+                }
+                loop.GateHold = false;
+                Debug.Log($"LOOPA shake: flashlight {(lt.Flashlight ? "ON" : "off")}: {loop.StrikesAll - s0} strikes in {frames} frames; worst frame-to-frame: camera {camM * 100f:0.0} cm / {camDeg:0.00} deg, held lamp {(hadLamp ? $"{lampM * 100f:0.0} cm / {lampDeg:0.00} deg" : "none")}, trunk {trunkDeg:0.00} deg");
+                yield return Frames(30);
+            }
         }
 
         // the blob (Lead 12-17): it is no particle; halve the drawn things until the dark disc at (928, 187) of the start still goes.

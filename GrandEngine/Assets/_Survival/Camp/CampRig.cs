@@ -25,7 +25,8 @@ namespace GE.Survival.Camp
         public Vector3 LandDir { get; private set; } = Vector3.forward;
         public float LandReachM { get; private set; }
         public readonly List<WoodAxe.Standing> Burnt = new List<WoodAxe.Standing>();
-        public WoodAxe.Standing Big { get; private set; }
+        public WoodAxe.Standing Big => Bigs.Count > 0 ? Bigs[0] : null;
+        public readonly List<WoodAxe.Standing> Bigs = new List<WoodAxe.Standing>();
         public readonly List<ItemThing> Stones = new List<ItemThing>();
         public int Planted { get; private set; }
         LoopCraft craft; bool stonesDue;
@@ -119,14 +120,22 @@ namespace GE.Survival.Camp
                     var t = axe.PlantAt(at, butt, top, h, "burnt"); t.Burnt = true; Burnt.Add(t); break;
                 }
             }
-            // the big tree, at the edge of range on the land side
-            Big = null;
-            for (int tr = 0; tr < 80 && Big == null; tr++)
+            // the big trees (director 12-17): one at each distance of bigAtM from the fire, the way the burnt arc goes (upwind), on
+            // ground walked to from home with no water or steep step crossed, clear of the burnt trees and the thin dead ones
+            Bigs.Clear();
+            foreach (float dist in settings.bigAtM)
             {
-                float deg = (R() * 2f - 1f) * settings.bigSpreadDeg * (tr < 40 ? 1f : 2f);
-                var at = OnGround(HomeAt + Quaternion.Euler(0f, deg, 0f) * LandDir * Mathf.Lerp(settings.bigFromM, settings.bigToM, R()));
-                if (!Reachable(at, 2f)) continue;
-                Big = axe.PlantAt(at, settings.bigButtCm, settings.bigTopCm, settings.bigH, "big tree");
+                for (int tr = 0; tr < 80; tr++)
+                {
+                    float deg = (R() * 2f - 1f) * settings.bigSpreadDeg * (tr < 40 ? 1f : 2f);
+                    var at = OnGround(camp + Quaternion.Euler(0f, deg, 0f) * up * (dist + (R() * 2f - 1f) * settings.bigBandM));
+                    bool near = false; var a2 = new Vector2(at.x, at.z);
+                    foreach (var o in Burnt) if (Vector2.Distance(new Vector2(o.At.x, o.At.z), a2) < settings.bigClearM) near = true;
+                    foreach (var o in Bigs) if (Vector2.Distance(new Vector2(o.At.x, o.At.z), a2) < settings.bigClearM) near = true;
+                    foreach (var o in ns.Snags) if (Vector2.Distance(new Vector2(o.At.x, o.At.z), a2) < settings.bigClearM) near = true;
+                    if (near || !Reachable(at, 2f)) continue;
+                    Bigs.Add(axe.PlantAt(at, settings.bigButtCm, settings.bigTopCm, settings.bigH, "big tree")); break;
+                }
             }
             // the first frame: the camera a little higher, looking down at the fire
             if (Planted == 0 && one.Valley.Camera) one.Valley.Camera.Pitch = settings.startPitchDeg;
@@ -139,7 +148,7 @@ namespace GE.Survival.Camp
                 var st = OnGround(camp - up * settings.startBackM - side * settings.startSideM); float yaw = Mathf.Atan2(up.x, up.z) * Mathf.Rad2Deg;
                 one.Move.Place(st, yaw); if (one.Valley.Camera) { one.Valley.Camera.Yaw = yaw; one.Valley.Camera.Pitch = settings.startPitchDeg; }
             }
-            Debug.Log($"CAMP planted: land side {Mathf.Atan2(LandDir.x, LandDir.z) * Mathf.Rad2Deg:0} deg, burnt {Burnt.Count}/{settings.burntCount}, big tree {(Big != null ? $"{Vector3.Distance(HomeAt, Big.At):0} m" : "NONE")}");
+            Debug.Log($"CAMP planted: land side {Mathf.Atan2(LandDir.x, LandDir.z) * Mathf.Rad2Deg:0} deg, burnt {Burnt.Count}/{settings.burntCount}, big trees {Bigs.Count}/{settings.bigAtM.Length} at {string.Join(", ", Bigs.ConvertAll(b => $"{Vector2.Distance(new Vector2(camp.x, camp.z), new Vector2(b.At.x, b.At.z)):0} m"))} from the fire");
         }
 
         // the stones by home: the same places each time (seeded), so an edge rock keeps its key and its flakes come back on R
