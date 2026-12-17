@@ -17,3 +17,5 @@ Director, 19 Dec 2026 late night, discussion (ideas, Lead to answer; nothing ord
 - **Enemy idea:** some enemies are snipers; heavy fog lets you cross their area.
 
 Lead's position given: sandbox = abundance + consistent rules + own goals + permanent marks + growing leverage; so scarcity should sit in daylight and height, not in material. Proposed order: generous wood + post/wall building that blocks the night wind first (gives the night a job), then materials per place, radar later, enemies after the enemy talk.
+
+**Correction the same night:** "plentiful" is NOT wood on every metre. Trees stay where the map generation / biome design puts them; stands are rich, open snow between. He finds the evenly scattered small rocks and sticks ugly and unnatural: place by cause (under trees, on banks), fix the even scatter later.
