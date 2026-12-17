@@ -471,7 +471,14 @@ namespace GE.Survival.LoopScene.EditorTools
             Debug.Log("LOOPA pit " + Cells("before walking"));
             Check(Cells("").Contains(" 0 with snow over 1 cm"), "PIT: no snow left in the pit's middle");
             { var pc = new Vector3(pit.At.x, 0f, pit.At.y); var pl = O.Valley.Player.transform.position; var aw = pc - new Vector3(pl.x, 0f, pl.z); aw = aw.sqrMagnitude > 0.01f ? aw.normalized : ns.Upwind; var e0 = pc + aw * (pit.R + 1.6f); e0.y = gd.SurfaceHeight(e0.x, e0.z) + 2.2f; // from the far side of the pit (the player not in front)
-              Shot("08a_melt_pit_3min", e0, new Vector3(pit.At.x, gd.SurfaceHeight(pit.At.x, pit.At.y), pit.At.y), $"seed {seed}: the melt pit after {pit.BurnS:0} s at {pit.Kw:0.0} kW, r {pit.R:0.00} m"); }
+              Shot("08a_melt_pit_3min", e0, new Vector3(pit.At.x, gd.SurfaceHeight(pit.At.x, pit.At.y), pit.At.y), $"seed {seed}: the melt pit after {pit.BurnS:0} s at {pit.Kw:0.0} kW, r {pit.R:0.00} m");
+              // PIT-LIGHT (Lead 12-17): the pit floor at noon and at a low sun (the clock put back after)
+              float tWas = O.Clock.T, dayS = DayClock.DayS(O.Clock.S), bdWas = Shader.GetGlobalFloat("_GE_BareDay");
+              foreach (var (nm, at) in new[] { ("08b_pit_noon", 0.5f), ("08c_pit_low_sun", 0.06f) })
+              { O.Clock.Set(dayS * at); yield return Frames(4);
+                Shot(nm, e0, new Vector3(pit.At.x, gd.SurfaceHeight(pit.At.x, pit.At.y), pit.At.y), $"seed {seed}: the pit floor, {nm.Substring(7)} (bare day share {Shader.GetGlobalFloat("_GE_BareDay"):0.00})"); }
+              O.Clock.Set(tWas); yield return Frames(4);
+              Check(bdWas > 0.5f || (LookTest.I && LookTest.I.Weight > 0.5f), $"PIT-LIGHT: bare ground takes the day lift ({bdWas:0.00})"); }
             { gd.Nearest(pit.At.x + pit.R + 1.5f, pit.At.y, out int i, out int j); Debug.Log($"LOOPA pit: outside it the snow {gd.SnowAt(i, j) * 100f:0} cm, cover {(look != null ? GE.Survival.Core.GroundChunks.CoverAt(gd, look, i, j) : -1f):0.00}, bare colour {(look != null ? GE.Survival.Core.GroundChunks.GroundColourAt(gd, look, i, j).ToString() : "-")}"); }
             var side = new Vector3(-ns.Upwind.z, 0f, ns.Upwind.x).normalized; var mid = new Vector3(pit.At.x, 0f, pit.At.y) + ns.Upwind * Mathf.Min(0.9f, pit.R * 0.6f);
             var a = mid - side * (pit.R + 1.2f); a.y = gd.SurfaceHeight(a.x, a.z); var b = mid + side * (pit.R + 1.2f); b.y = gd.SurfaceHeight(b.x, b.z);

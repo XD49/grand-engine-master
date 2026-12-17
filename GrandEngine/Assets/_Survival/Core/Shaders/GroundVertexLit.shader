@@ -23,6 +23,7 @@ Shader "GE/Survival/GroundVertexLit"
         _FootDark ("SNOW-EDGE: a concave foot this much darker at full bend (a soft hollow, not a black line)", Float) = 0.22
         _BendFull ("SNOW-EDGE: bend (m per m) that counts as full", Float) = 0.8
         _WallWrap ("SNOW-EDGE: snow walls wrap the light this much (snow scatters: no flat grey wall)", Float) = 0.35
+        _BareDayMul ("PIT-LIGHT: this material's share of the day lift on bare ground (the far land sets 0)", Float) = 1
         _FogMax ("BIOME-1: at most this share of fog (the far land sets it under 1: its walls stay as shapes through the haze)", Float) = 1
     }
     SubShader
@@ -45,10 +46,11 @@ Shader "GE/Survival/GroundVertexLit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-            float _NoShadows;
+            float _NoShadows; float _BareDayMul;
                 half4 _Tint; half4 _SnowColor; half4 _PackedTint; float _PackedGloss; float _PackedNear; float _PackedFar; float _EdgeNoise; float _EdgeScale; float _EdgeSoft; float _BareShadeFloor; float _LipLight; float _FootDark; float _BendFull; float _WallWrap; float _FogMax;
             CBUFFER_END
             half4 _GE_WxPk; // the BAND fix: x = share of the packed tint kept by day (0 = none, 1 = all), y = day feather of the packed edge 0..1
+            half _GE_BareDay; // PIT-LIGHT (director 12-17): by day bare ground takes this share of the air-colour lift (0 = off, night 0)
             half4 _GE_Wx; // WX-DAY (the WX-0 port): rgb = the day air, a = how far flat open snow goes to it (0 = off: the look as before)
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; float2 uv1 : TEXCOORD1; };
@@ -119,7 +121,9 @@ Shader "GE/Survival/GroundVertexLit"
             #endif
                 // SMOOTH-1: bare ground facing away from the sun and sky went near-black; it keeps a share of what flat open ground
                 // gets now (so it follows day and night). Snow is shaded as before.
-                half3 litUp = l.color * saturate(l.direction.y) * l.shadowAttenuation + SampleSH(half3(0, 1, 0));
+                half bd = saturate(_GE_BareDay * _BareDayMul);
+                // PIT-LIGHT: by day the bare floor's least light ignores the sun's shadow (a pit wall shaded it to ambient only)
+                half3 litUp = l.color * saturate(l.direction.y) * lerp(l.shadowAttenuation, 1, bd) + SampleSH(half3(0, 1, 0));
                 lit = lerp(lit, max(lit, litUp * _BareShadeFloor), bare);
                 half3 col = baseCol * lit;
                 // SNOW-EDGE: the lip a touch brighter, the foot of a wall a touch darker, blended across the wall by the vertices
@@ -138,7 +142,9 @@ Shader "GE/Survival/GroundVertexLit"
                     // the tint (a trodden path stays readable); slopes, walls and lips still shade
                     half3 flatLit = _SnowColor.rgb * _Tint.rgb * lerp(half3(1, 1, 1), _PackedTint.rgb, pkShow * (1 - _GE_WxPk.x)) * (l.color * saturate(l.direction.y) + SampleSH(half3(0, 1, 0)));
                     half rel = clamp(dot(col, half3(0.2126, 0.7152, 0.0722)) / max(1e-3, dot(flatLit, half3(0.2126, 0.7152, 0.0722))), 0, 1.25);
-                    col = lerp(col, _GE_Wx.rgb * rel, _GE_Wx.a * snowK);
+                    // PIT-LIGHT: bare ground goes too, by bd: it keeps its own ratio against flat snow (soil stays darker) but rises
+                    // with the day like the snow round it, so a bare pit floor no longer reads black against the air-white snow
+                    col = lerp(col, _GE_Wx.rgb * rel, _GE_Wx.a * saturate(snowK + bare * bd));
                 }
                 return half4(lerp(col, MixFog(col, i.fog), _FogMax), 1);
             }

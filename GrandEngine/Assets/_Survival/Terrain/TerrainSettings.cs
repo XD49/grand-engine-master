@@ -32,6 +32,7 @@ namespace GE.Survival.Terrain
         [Tooltip("Weather: the weather's own day sight at which the curve is as set, m (the start's snowfall)")] public float weatherRefSightM = 35f;
         [Tooltip("Weather: at this sight (the worst blizzard) the curve is worstScale and there is no tail, m")] public float weatherWorstSightM = 15f;
         [Tooltip("Weather: the curve's scale at the worst (0.31: gone by about 15 m)")] [Range(0.1f, 1f)] public float worstScale = 0.31f;
+        [Tooltip("PIT-LIGHT (director 12-17): by day bare ground takes this share of the snow's air-colour lift (0 = the old dark soil)")] [Range(0f, 1f)] public float bareDayShare = 0.7f;
         [Tooltip("Bare frozen soil's colour, where no snow covers it (Lead 12-17: dark cold grey-brown, was a judging pale 0.76); read when the land is drawn")] public Color bareSoil = new Color(0.22f, 0.21f, 0.20f);
 
         [Header("The patch held in the grid (not live)")]

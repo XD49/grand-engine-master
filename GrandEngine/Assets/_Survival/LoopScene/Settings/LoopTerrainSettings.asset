@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GE.Survival.Terrain::GE.Survival.Terrain.TerrainSettings
   seed: 1
   newSeedEachPlay: 0
+  bareDayShare: 0.7
   bareSoil: {r: 0.34, g: 0.32, b: 0.3, a: 1}
   dayFogOn: 1
   fogClearM: 0

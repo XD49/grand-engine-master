@@ -31,6 +31,7 @@ namespace GE.Survival.Camp
         public bool On { get; private set; }
         public float LiftAtS { get; private set; } = -1f;         // this game day's lift start (clock seconds into the cycle)
 
+        static readonly int idBareDay = Shader.PropertyToID("_GE_BareDay");
         FarLand far; TerrainOne T; OneRig one; Material mat; MeshRenderer mr; Vector2 windOff; int liftDay = int.MinValue, dayCount; float lastClockT = -1f;
 
         void LateUpdate()
@@ -111,6 +112,7 @@ namespace GE.Survival.Camp
         void Veil(bool on)
         {
             var cam = Camera.main;
+            Shader.SetGlobalFloat(idBareDay, on && T && T.Settings ? T.Settings.bareDayShare * (1f - NightW) : 0f);
             if (!on || !cam) { if (mr) mr.enabled = false; if (far && T && T.Settings) far.SetFogMax(T.Settings.shape.valley.farHazeMax); return; }
             if (!mr)
             {
@@ -154,6 +156,7 @@ namespace GE.Survival.Camp
             if (d <= D.w) return H(d, D.z, D.w, 0.9f, Cap, Slopes.z, 0f);
             return Cap;
         }
+        void OnDisable() => Shader.SetGlobalFloat(idBareDay, 0f);
         void OnDestroy() { if (mat) Destroy(mat); if (mr) Destroy(mr.gameObject); }
     }
 }
