@@ -67,7 +67,7 @@ namespace GE.Survival.FireScene
         void DyingFire()
         {
             var side = Vector3.Cross(Vector3.up, Upwind);
-            EmberBed = Make("branch", Camp, side, 0.03f);
+            EmberBed = Make("stick", Camp, side, 0.03f, 4f, 1f); // WOOD-4: a stick, the old branch's 4 cm x 1 m (its burn unchanged)
             for (int i = 0; i < EmberBed.S.Length; i++)
             {
                 var s = EmberBed.S[i]; s.Kg *= settings.emberKgShare; s.Water = 0f; s.S = SegState.Ember; s.Heat = settings.emberHeat; s.Charred = true; EmberBed.S[i] = s;
@@ -188,9 +188,10 @@ namespace GE.Survival.FireScene
             if (settings && settings.fog.y > 0f && RenderSettings.fog) { RenderSettings.fogStartDistance = settings.fog.x; RenderSettings.fogEndDistance = Mathf.Max(settings.fog.x + 1f, settings.fog.y); }
         }
 
-        WoodPiece Make(string kind, Vector3 at, Vector3 dir, float up, float cm = 0f)
+        WoodPiece Make(string kind, Vector3 at, Vector3 dir, float up, float cm = 0f, float lenM = 0f)
         {
             float len = 0.5f, kcm = 2f; foreach (var kd in WoodFire.Kinds) if (kd.kind == kind) { len = kd.len; kcm = kd.cm; }
+            if (lenM > 0f) len = lenM;
             var d = dir.normalized * (len * 0.5f); var pc = rig.W.MakeOf(kind, cm > 0f ? cm : kcm, len, settings.deadfall.wet, at - d, at + d); rig.W.Pieces.Add(pc);
             rig.PlaceAt(pc, at + Vector3.up * up, dir); return pc;
         }

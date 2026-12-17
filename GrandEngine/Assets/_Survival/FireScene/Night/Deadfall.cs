@@ -21,7 +21,7 @@ namespace GE.Survival.FireScene
         public readonly List<Tree> Trees = new List<Tree>();
         public int Made, Refilled, Waiting;
         readonly DeadfallSettings s; readonly WoodFireRig rig; readonly int seed; readonly GE.Survival.Core.GroundData g;
-        static readonly string[] Kinds = { "twig", "stick", "branch" };
+        static readonly string[] Kinds = { "twig", "stick", "stick" }; // WOOD-4: no branches
 
         public Deadfall(DeadfallSettings settings, WoodFireRig rig, GE.Survival.Core.GroundData ground, int seed) { s = settings; this.rig = rig; g = ground; this.seed = seed; }
 

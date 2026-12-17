@@ -20,12 +20,14 @@ namespace GE.Survival.Loop
     [DefaultExecutionOrder(30000)] // after the animator, BodyRig (0), AnimRig (100), HandAim (200), LoopRig (10000)
     public sealed class LoopSwing : MonoBehaviour
     {
-        [Tooltip("The fist: the arm drawn back (deg), punched forward (deg), the chest's wind (deg)")] public float fistBack = 60f, fistOut = 95f, fistWind = 40f;
-        [Tooltip("The fist: the chest leans into the hit (deg); the right shoulder comes forward (deg)")] public float fistLean = 10f, fistShoulder = 15f;
+        [Tooltip("The fist: the arm drawn back (deg), punched forward (deg), the chest's wind (deg)")] public float fistBack = 75f, fistOut = 95f, fistWind = 55f;
+        [Tooltip("The fist: the chest leans into the hit (deg); the right shoulder comes forward (deg)")] public float fistLean = 12f, fistShoulder = 25f;
         [Tooltip("The fist: the share of the swing spent drawing back (the rest is the punch)")] [Range(0.3f, 0.95f)] public float fistDraw = 0.75f;
-        [Tooltip("The fist: seconds to ease back after the contact")] public float fistRecover = 0.22f;
+        [Tooltip("The fist: seconds to ease back after the contact")] public float fistRecover = 0.35f;
         [Tooltip("The axe: the arms over the head (deg), at the hit (deg); the chest back (deg) and forward at the hit (deg)")] public float axeTop = 150f, axeHit = 70f, axeLeanBack = 10f, axeLeanIn = 22f;
-        [Tooltip("The axe at a standing tree: the arms raised to level (deg), the torso wound right (deg), across the body at the hit (deg); the arms' own share of the turn")] public float sideArm = 80f, sideWind = 60f, sideHit = 25f, sideArmShare = 0.6f;
+        [Tooltip("The axe at a standing tree: the arms raised to level (deg), the torso wound right (deg), across the body at the hit (deg); the arms' own share of the turn")] public float sideArm = 80f, sideWind = 90f, sideHit = 25f, sideArmShare = 0.6f;
+        // LOOP-G (the Lead 12-17: it read small from his camera behind): the swing carries on through the trunk after the contact, and the chest leans in
+        [Tooltip("The axe at a standing tree: the follow-through past the hit (deg, across the body) and the share of the way back it takes; the chest's lean into the hit (deg)")] public float sideFollow = 55f, sideFollowShare = 0.35f, sideLean = 12f;
 
         LoopRig loop; OneRig one; Animator anim; Transform chest, spine, shR, uaL, uaR, body;
         static FieldInfo fT, fTool; static MethodInfo mTiming;
@@ -80,9 +82,15 @@ namespace GE.Survival.Loop
                     float y, arm2;
                     if (t < up) { float k = Mathf.SmoothStep(0f, 1f, t / Mathf.Max(0.01f, up)); y = sideWind * k; arm2 = sideArm * Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, k * 1.6f)); }
                     else if (t < up + strike) { float k = (t - up) / Mathf.Max(0.01f, strike); k *= k; y = Mathf.Lerp(sideWind, -sideHit, k); arm2 = sideArm; }
-                    else { float k = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, (t - up - strike) / Mathf.Max(0.01f, back))); y = Mathf.Lerp(-sideHit, 0f, k); arm2 = Mathf.Lerp(sideArm, 0f, k); }
+                    else
+                    {
+                        float u = Mathf.Min(1f, (t - up - strike) / Mathf.Max(0.01f, back));
+                        if (u < sideFollowShare) { float k = Mathf.SmoothStep(0f, 1f, u / sideFollowShare); y = Mathf.Lerp(-sideHit, -sideFollow, k); /* eases out of the contact pose */ arm2 = sideArm; }
+                        else { float k = Mathf.SmoothStep(0f, 1f, (u - sideFollowShare) / (1f - sideFollowShare)); y = Mathf.Lerp(-sideFollow, 0f, k); arm2 = Mathf.Lerp(sideArm, 0f, k); }
+                    }
                     AxeSwing = true; AxePose = y;
                     float ty = y * (1f - sideArmShare);
+                    Turn(chest, right, Mathf.Clamp01(-y / sideFollow) * sideLean);
                     if (spine) Turn(spine, upAx, ty * 0.45f); Turn(chest, upAx, spine ? ty * 0.55f : ty);
                     Turn(uaR, right, -arm2); if (uaL) Turn(uaL, right, -arm2);
                     Turn(uaR, upAx, y * sideArmShare); if (uaL) Turn(uaL, upAx, y * sideArmShare);

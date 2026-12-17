@@ -58,11 +58,11 @@ namespace GE.Survival.Loop
         {
             why = "";
             if (p == null) { why = "nothing under the crosshair"; return false; }
-            if (p.Held || p.Carried) { why = $"the {p.Kind} is in the hands"; return false; }
-            if (p.AnyHot) { why = $"the {p.Kind} is burning: no fire in the pack"; return false; }
+            if (p.Held || p.Carried) { why = $"the {p.Name} is in the hands"; return false; }
+            if (p.AnyHot) { why = $"the {p.Name} is burning: no fire in the pack"; return false; }
             if (p.AllAsh) { why = "ash"; return false; }
-            if (p.Len > settings.oneHandMaxLenM) { why = $"the {p.Kind} is too long for one hand ({p.Len:0.0} m): haul it"; return false; }
-            if (ArmfulSettings.KgOf(p) > settings.oneHandMaxKg) { why = $"the {p.Kind} is too heavy for one hand ({ArmfulSettings.KgOf(p):0.0} kg): haul it"; return false; }
+            if (p.Len > settings.oneHandMaxLenM) { why = $"the {p.Name} is too long for one hand ({p.Len:0.0} m): haul it"; return false; }
+            if (ArmfulSettings.KgOf(p) > settings.oneHandMaxKg) { why = $"the {p.Name} is too heavy for one hand ({ArmfulSettings.KgOf(p):0.0} kg): haul it"; return false; }
             return true;
         }
         public static string IdOf(WoodPiece p) => p.Kind;
@@ -138,7 +138,7 @@ namespace GE.Survival.Loop
         {
             if (!OneHand(p, out var why)) { Say(why); return false; }
             if (Inv.Add(IdOf(p), p) < 0) { Say("the inventory is full"); return false; }
-            rig.W.Pieces.Remove(p); Stored++; Say($"{p.Kind} into the inventory ({Inv.CountOf(IdOf(p))})"); return true;
+            rig.W.Pieces.Remove(p); Stored++; Say($"{p.Name} into the inventory ({Inv.CountOf(IdOf(p))})"); return true;
         }
 
         // hold F: every one-hand thing of the aimed kind within reach
@@ -174,7 +174,7 @@ namespace GE.Survival.Loop
         public string AimNote()
         {
             var a = rig.Aimed; var it = ItemAimed(out float ic);
-            string w = a == null ? "no wood" : $"wood {a.Kind} {a.Cm:0}cm {a.Len:0.00}m id {a.Id} direct {rig.AimedDirect} cost {WoodCost(a):0.000}";
+            string w = a == null ? "no wood" : $"wood {a.Name} {a.Cm:0}cm {a.Len:0.00}m id {a.Id} direct {rig.AimedDirect} cost {WoodCost(a):0.000}";
             string i = it ? $"item row {it.Row} cost {ic:0.000}" : "no item";
             string r = "no rock"; if (craft) { var rock = craft.RockAimed(out float rc); if (rock) r = $"rock cost {rc:0.000}"; }
             return $"{w}; {i}; {r}; bundle {BundleAimed(out _)}";
@@ -447,7 +447,7 @@ namespace GE.Survival.Loop
                 var s = Inv.Slots[i]; var c = cells[i];
                 c.box.color = i == pickA ? new Color(0.55f, 0.52f, 0.3f, 0.95f) : i == Inv.Selected ? new Color(0.58f, 0.58f, 0.58f, 0.95f) : new Color(0.3f, 0.3f, 0.3f, 0.9f);
                 c.rt.localScale = i == Inv.Selected ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
-                c.txt.text = s.Empty ? "" : $"{s.Id}\n{s.Count}";
+                c.txt.text = s.Empty ? "" : $"{WoodFire.NameOf(s.Id)}\n{s.Count}";
             }
         }
         // the pack view: the first click picks a place, the second swaps the two (a same kind tops up)

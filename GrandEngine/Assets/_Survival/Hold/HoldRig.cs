@@ -300,7 +300,8 @@ namespace GE.Survival.Hold
         // dragging, the hands turn with the view only as fast as the trunk can follow (a 4 m trunk does not swing round in a
         // flick of the mouse): at most DragTurnDeg a second, and not while the grip already lags
         float dragYaw; public const float DragTurnDeg = 50f;
-        public bool Dragging => Mover != null && Mover.Piece && Mover.Piece.Mass > Hold.dragFromKg;
+        public bool Dragging => Mover != null && Mover.Piece && Mover.Piece.Mass > Hold.dragFromKg && !Across(Mover.Piece);
+        bool Across(HoldPiece p) => AcrossArms != null && p && AcrossArms(p); // LOOP-G: carried across the arms, never dragged
         // the drag now: its pull, N, and the walk's share (the take reads them)
         public float DragN { get; private set; }
         public float DragWalkShare { get; private set; } = 1f;
@@ -346,7 +347,7 @@ namespace GE.Survival.Hold
             { if (h.collider == Player.Controller || h.collider == shieldCol || h.distance >= fd) continue; fd = h.distance; first = $"{h.collider.name} at {h.distance:0.00} m"; }
             if (!want) return "ray meets " + first;
             ClosestRaySegment(ray, want.A, want.B, out float t, out var onAxis, out var onRay);
-            return $"ray meets {first}; the {want.Kind}: ray passes {Vector3.Distance(onAxis, onRay):0.00} m from its axis at {t:0.00} m ({Vector3.Angle(ray.direction, onAxis - ray.origin):0} deg off, cone {ConeDeg}), that point {Vector3.Distance(onAxis, Chest):0.00} m from the chest (reach {ReachM})";
+            return $"ray meets {first}; the {want.Name}: ray passes {Vector3.Distance(onAxis, onRay):0.00} m from its axis at {t:0.00} m ({Vector3.Angle(ray.direction, onAxis - ray.origin):0} deg off, cone {ConeDeg}), that point {Vector3.Distance(onAxis, Chest):0.00} m from the chest (reach {ReachM})";
         }
 
         // the closest points of a ray and a segment (t along the ray)
@@ -386,12 +387,13 @@ namespace GE.Survival.Hold
                 Physics.IgnoreCollision(p.Col, q.Col, true); apart.Add((p, q)); TakeThrough++;
             }
             StartTakeWatch(p, near);
-            moverIx = MoverOverride >= 0 ? MoverOverride : AutoMoverFor(p, at);
-            PhysicsMover.HandYaw = p.Mass > Hold.dragFromKg ? float.NaN : one.Valley.Camera.Yaw;
+            bool across = Across(p);
+            moverIx = MoverOverride >= 0 ? MoverOverride : across ? 0 : AutoMoverFor(p, at);
+            PhysicsMover.HandYaw = p.Mass > Hold.dragFromKg && !across ? float.NaN : one.Valley.Camera.Yaw;
             SlideMover.HandYaw = PhysicsMover.HandYaw; { var sg = one.Valley.Ground as IFirmGround; SlideMover.GroundY = sg != null ? (System.Func<float, float, float>)sg.FirmHeight : one.Valley.Ground.SurfaceHeight; }
             if (!Mover.Grab(p, at)) return false;
             // a heavy piece taken within a quarter of its length from an end: the end is pinned to the hands, the rest drags
-            if (Mover == PhysicsMover && p.Mass > Hold.dragFromKg && Mathf.Min(Vector3.Distance(at, p.A), Vector3.Distance(at, p.B)) < p.LengthM * 0.25f)
+            if (Mover == PhysicsMover && !across && p.Mass > Hold.dragFromKg && Mathf.Min(Vector3.Distance(at, p.A), Vector3.Distance(at, p.B)) < p.LengthM * 0.25f)
             {
                 dragYaw = one.Valley.Camera.Yaw;
                 if (!handBody) { var hb = new GameObject("hands (drag pin)"); hb.transform.SetParent(root, false); handBody = hb.AddComponent<Rigidbody>(); handBody.isKinematic = true; }
@@ -407,7 +409,7 @@ namespace GE.Survival.Hold
             }
             Physics.IgnoreCollision(p.Col, Player.Controller, true); Physics.IgnoreCollision(p.Col, shieldCol, false);
             letGo.Remove(p); gliding.Remove(p); p.StopSettling(); p.Flying = false; haveHand = false; SetDownYawDeg = 0f; wheelAcc = 0f; snapKeep = Vector3.zero;
-            Say($"took the {p.Kind} ({p.Mass:0.##} kg) {(Vector3.Distance(at, p.A) < p.LengthM * 0.25f || Vector3.Distance(at, p.B) < p.LengthM * 0.25f ? "by its end" : "in the middle")}");
+            Say($"took the {p.Name} ({p.Mass:0.##} kg) {(Vector3.Distance(at, p.A) < p.LengthM * 0.25f || Vector3.Distance(at, p.B) < p.LengthM * 0.25f ? "by its end" : "in the middle")}");
             return true;
         }
         void Unpin() { if (PhysicsMover != null && PhysicsMover.Pin) { Destroy(PhysicsMover.Pin); PhysicsMover.Pin = null; } }
@@ -433,9 +435,9 @@ namespace GE.Survival.Hold
             {
                 var b = p.Body; b.isKinematic = false; p.transform.SetPositionAndRotation(pos, rot); b.position = pos; b.rotation = rot;
                 b.linearVelocity = Vector3.zero; b.angularVelocity = Vector3.zero; p.Settle(); SoftDrops++;
-                Say($"set the {p.Kind} down: let go {DropM * 100f:0} cm up ({ghostWhy}{(GhostSnapped ? ", squared" : ", as aimed")}), it settles");
+                Say($"set the {p.Name} down: let go {DropM * 100f:0} cm up ({ghostWhy}{(GhostSnapped ? ", squared" : ", as aimed")}), it settles");
             }
-            else Say($"let go of the {p.Kind} at {v.magnitude:0.0} m/s");
+            else Say($"let go of the {p.Name} at {v.magnitude:0.0} m/s");
             CapOverlaps(p);
         }
         public const float DropM = 0.03f;
@@ -464,7 +466,7 @@ namespace GE.Survival.Hold
             Mover.Release(Vector3.zero); letGo.Add(p); p.Flying = true;
             var b = p.Body; b.isKinematic = false; b.linearVelocity = tossV; b.angularVelocity = Vector3.zero;
             LastThrowV = tossV; Tosses++;
-            Say($"tossed the {p.Kind} ({p.Mass:0.##} kg) at {tossV.magnitude:0.0} m/s{(TossShortM > 0.05f ? $", {TossShortM:0.0} m short of the crosshair (as hard as the arms throw it)" : ", onto the crosshair")}");
+            Say($"tossed the {p.Name} ({p.Mass:0.##} kg) at {tossV.magnitude:0.0} m/s{(TossShortM > 0.05f ? $", {TossShortM:0.0} m short of the crosshair (as hard as the arms throw it)" : ", onto the crosshair")}");
         }
         // FIRE2-HOLD: the host's throw (WoodFireRig G -> ThrowTop): the HOLD-FEEL 8 toss onto the crosshair point whatever the
         // reach, on the lowest-energy arc, capped by the arm's throw. The bench has no G (HOLD-FEEL 8: F is the only let-go key)
@@ -614,6 +616,25 @@ namespace GE.Survival.Hold
             UpdateAim();
         }
 
+        // LOOP-F (the Lead 12-17): a log is carried the way a person carries one: level, across both arms in front of the chest,
+        // turning with the body; not hung from one hand. The host says which pieces (null: none). Driven by velocity each physics
+        // step (it still collides on its way; gravity is held by the arms).
+        public System.Func<HoldPiece, bool> AcrossArms;
+        [Tooltip("A piece carried across the arms: its axis at this height of the body (share of the walker's height)")] public float acrossHeightShare = 0.55f;
+        public bool CarryingAcross { get; private set; }
+        void CarryAcross(HoldPiece p, float dt)
+        {
+            var b = p.Body; if (!b) return; CarryingAcross = true;
+            float yaw = one.Valley.Camera.Yaw; var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var right = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
+            float d = Player.Settings.radius + 0.08f + p.RadiusM + 0.12f;
+            var want = Player.transform.position + Vector3.up * (Player.Settings.height * acrossHeightShare) + fwd * d;
+            b.linearVelocity = Vector3.ClampMagnitude((want - b.worldCenterOfMass) * (0.5f / dt), 12f);
+            var ax = p.Axis; var wantAx = Vector3.Dot(ax, right) >= 0f ? right : -right;
+            (Quaternion.FromToRotation(ax, wantAx)).ToAngleAxis(out float ang, out var rAx);
+            if (ang > 180f) ang -= 360f;
+            b.angularVelocity = float.IsNaN(rAx.x) || Mathf.Abs(ang) < 0.01f ? Vector3.zero : Vector3.ClampMagnitude(rAx * (ang * Mathf.Deg2Rad * 0.5f / dt), 20f);
+        }
+
         // physics by hand (the perf numbers time Physics.Simulate): off = Unity steps it as always
         public bool TimePhysics; public float LastSimMs { get; private set; }
         readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
@@ -625,6 +646,7 @@ namespace GE.Survival.Hold
             var h = HandTarget();
             Hand = h;
             shield.MovePosition(Player.transform.position);
+            CarryingAcross = false;
             if (Mover.Piece)
             {
                 var held = Mover.Piece;
@@ -633,8 +655,8 @@ namespace GE.Survival.Hold
                 SlideMover.HandYaw = PhysicsMover.HandYaw; SlideMover.TorchBend = PhysicsMover.TorchBend;
                 SlideMover.Pointing = Pointing; SlideMover.PointAt = PointAt;
                 if (handBody) handBody.MovePosition(h);
-                Mover.Carry(h, handVel, dt);
-                if (!Mover.Piece) { Unpin(); Physics.IgnoreCollision(held.Col, shieldCol, true); letGo.Add(held); Say($"the grip slipped off the {held.Kind}"); }
+                if (Across(held)) CarryAcross(held, dt); else Mover.Carry(h, handVel, dt);
+                if (!Mover.Piece) { Unpin(); Physics.IgnoreCollision(held.Col, shieldCol, true); letGo.Add(held); Say($"the grip slipped off the {held.Name}"); }
                 else
                 {
                     if (Pointing) Poke(held);
@@ -801,7 +823,7 @@ namespace GE.Survival.Hold
                 if (h.distance < best) { best = h.distance; hitQ = hq; hit = true; }
             }
             if (!hit) return false;
-            pos.y = top.y - best + DropM; why = hitQ ? $"onto the {hitQ.Kind}" : "onto the ground";
+            pos.y = top.y - best + DropM; why = hitQ ? $"onto the {hitQ.Name}" : "onto the ground";
             return true;
         }
         public float PointErrDeg => SlideMover.PointErrDeg;
@@ -1154,7 +1176,7 @@ namespace GE.Survival.Hold
             if (Time.time < takeUntil) return;
             takeUntil = -1f;
             LastTakeFastTouched = takeFast && takeTouch.Contains(takeFast); LastTakeFastDeepM = takeFast && takeDeep.TryGetValue(takeFast, out var dp) ? dp : 0f;
-            LastTake = takeFast ? $"take of the {takeWhat}: fastest other piece the {takeFast.Kind} at {LastTakeFastMS:0.00} m/s (sideways or up); it {(LastTakeFastTouched ? "touched" : "did not touch")} the taken piece at the take; it overlapped a piece by {LastTakeFastDeepM * 100f:0.0} cm then; {takeNear.Count} pieces near, {takeTouch.Count} touching"
+            LastTake = takeFast ? $"take of the {takeWhat}: fastest other piece the {takeFast.Name} at {LastTakeFastMS:0.00} m/s (sideways or up); it {(LastTakeFastTouched ? "touched" : "did not touch")} the taken piece at the take; it overlapped a piece by {LastTakeFastDeepM * 100f:0.0} cm then; {takeNear.Count} pieces near, {takeTouch.Count} touching"
                                 : $"take of the {takeWhat}: nothing near moved ({takeNear.Count} pieces near)";
             Debug.Log("HOLD " + LastTake);
         }
@@ -1196,7 +1218,7 @@ namespace GE.Survival.Hold
             // debug lines, shown only with F3; the player sees what the hands do and the keys for it
             string dbg = DebugOn ? (held ? $"<b>mover {Mover.Name}</b>   " : "") + $"{(MoverOverride >= 0 ? "[Tab] override on" : "by weight   [Tab] override")}\nrest {(RuleRest ? "(b) physics until asleep, then a rule pose" : "(a) full physics")}   [M]      shrink resting [K]\n" : "";
             string s = dbg +
-                       (held ? (Dragging ? $"dragging the {held.Kind} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Kind} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F let go") : aimed ? $"F: take the {aimed.Kind} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
+                       (held ? (Dragging ? $"dragging the {held.Name} {held.Mass:0} kg: lifting {Mover.LiftKg:0} kg, pulling {DragN:0} N, walk x{DragWalkShare:0.00}   F let go" : $"holding the {held.Name} {held.Mass:0.##} kg, lifting {Mover.LiftKg:0} kg   F let go") : aimed ? $"F: take the {aimed.Name} ({aimed.Mass:0.##} kg)" : "F: take what is lit (nothing in reach)") +
                        (held && !Dragging ? "   wheel: turn" : "") +
                        (held && !Dragging && (Pointing || Mover == (IHoldMover)SlideMover && SlideMover.Torch) ? (Pointing ? "   pointing (right mouse)" : "   right mouse point it") : "") +
                        (DebugOn ? $"\npieces {Pieces.Count}: awake {Awake}, frozen {FrozenCount}" + (Time.time < sayUntil ? "\n" + LastSay : "") : "");

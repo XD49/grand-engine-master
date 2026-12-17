@@ -139,10 +139,10 @@ namespace GE.Survival.FireScene
             if (!Hold.GrabAt(t, grip))
             {
                 if (prev != null) { var pt = TwinOf(prev); pt.Col.enabled = true; pt.Held = false; Hold.GrabAt(pt, prevGrip); }
-                Say($"the hand could not take the {p.Kind}"); return false;
+                Say($"the hand could not take the {p.Name}"); return false;
             }
             p.Held = true; Hands.Add(p); Live = p; PlacedAt.Remove(p.Id);
-            Say(hot ? $"took the burning {p.Kind} out" : prev != null ? $"took the {p.Kind} too ({Hands.Count} in the arms)" : $"took the {p.Kind}");
+            Say(hot ? $"took the burning {p.Name} out" : prev != null ? $"took the {p.Name} too ({Hands.Count} in the arms)" : $"took the {p.Name}");
             return true;
         }
 
@@ -158,7 +158,7 @@ namespace GE.Survival.FireScene
         public bool ThrowTop()
         {
             if (Hold == null || !Hold.Ready) return false;
-            if (Dragged != null) { Say($"the {Dragged.Kind} is too heavy to throw: F lets it go"); return false; }
+            if (Dragged != null) { Say($"the {Dragged.Name} is too heavy to throw: F lets it go"); return false; }
             var p = Live; if (p == null) { Say("nothing in the hands"); return false; }
             Hold.Throw(); Off(p); Say(Hold.LastSay); NextUp(); return true;
         }
@@ -178,7 +178,7 @@ namespace GE.Survival.FireScene
         bool LetGoDragged()
         {
             var p = Dragged; Dragged = null; p.Carried = false; var mid = (p.A + p.B) * 0.5f; PlaceAt(p, mid, p.B - p.A);
-            if (p.AnyHot) CaughtAfter[p.Id] = 0f; Say($"let the {p.Kind} go"); return true;
+            if (p.AnyHot) CaughtAfter[p.Id] = 0f; Say($"let the {p.Name} go"); return true;
         }
         // out of the hands and into the air (it stays Held, a torch, until it is down)
         void Off(WoodPiece p) { Hands.Remove(p); if (Live == p) Live = null; airborne[p] = SceneS; }
@@ -187,7 +187,7 @@ namespace GE.Survival.FireScene
         {
             if (Hands.Count == 0) return; var p = Hands[Hands.Count - 1]; var t = TwinOf(p); if (t == null) return;
             Pose(t, p); t.Col.enabled = true; t.Held = false;
-            if (Hold.GrabAt(t, t.transform.position)) Live = p; else { Debug.Log($"WOODFIRE the hand could not take the {p.Kind} up from the arms: it falls"); Hands.Remove(p); Hold.LetFall(t, Vector3.zero); airborne[p] = SceneS; NextUp(); }
+            if (Hold.GrabAt(t, t.transform.position)) Live = p; else { Debug.Log($"WOODFIRE the hand could not take the {p.Name} up from the arms: it falls"); Hands.Remove(p); Hold.LetFall(t, Vector3.zero); airborne[p] = SceneS; NextUp(); }
         }
 
         // the hold rests a let-go piece on the firm ground (its colliders): loose snow over it then buried it (director 12-17: a
@@ -224,7 +224,7 @@ namespace GE.Survival.FireScene
             // NIGHT1-FIX-2 bug 2: the camera looks through wood (a stick set down behind you pulled it in for a frame) and the body keep-out
             var fc = one.Valley != null ? one.Valley.Camera : null; if (fc && fc.SeeThrough == null) fc.SeeThrough = c => c && (c == Hold.KeepOut || c.GetComponent<HoldPiece>() != null);
             // the grip slipped (the mover dropped it)
-            if (Live != null && Hold.Mover.Piece != TwinOf(Live)) { var p = Live; Off(p); Say($"the grip slipped off the {p.Kind}"); NextUp(); }
+            if (Live != null && Hold.Mover.Piece != TwinOf(Live)) { var p = Live; Off(p); Say($"the grip slipped off the {p.Name}"); NextUp(); }
             foreach (var kv in twin)
             {
                 var p = kv.Key; var t = kv.Value;
@@ -240,7 +240,7 @@ namespace GE.Survival.FireScene
             {
                 var p = kv.Key; var t = TwinOf(p); if (t == null) { landed.Add(p); continue; }
                 if (t.Frozen && !Hold.IsGliding(t)) { p.A = t.A; p.B = t.B; Rested++; }
-                else if (SceneS - kv.Value > AirMaxS) { var m = (t.A + t.B) * 0.5f; PlaceAt(p, m, t.B - t.A); t.Thaw(); Pose(t, p); t.Freeze(); ForcedRests++; Debug.Log($"WOODFIRE the {p.Kind} did not come to rest in {AirMaxS:0} s: laid down level"); }
+                else if (SceneS - kv.Value > AirMaxS) { var m = (t.A + t.B) * 0.5f; PlaceAt(p, m, t.B - t.A); t.Thaw(); Pose(t, p); t.Freeze(); ForcedRests++; Debug.Log($"WOODFIRE the {p.Name} did not come to rest in {AirMaxS:0} s: laid down level"); }
                 else continue;
                 OnSnowTop(p, t);
                 p.Held = false; p.Layout(); PlacedAt[p.Id] = SceneS; if (p.AnyHot) CaughtAfter[p.Id] = 0f; else CaughtAfter.Remove(p.Id); landed.Add(p);

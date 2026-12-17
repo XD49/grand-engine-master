@@ -72,6 +72,7 @@ namespace GE.Survival.Loop
         [Tooltip("Axe strikes to fell a big tree (the axe's own count is mapped onto this; rests come from stamina)")] public int bigFellStrikes = 50;
         [Tooltip("A log: cold, unburnt, at least this thick, cm")] public float logMinCm = 18f;
         [Tooltip("... and about this long (the axe's cut ring offers it on a big stem), m")] public float logLenM = 1.0f;
+        [Tooltip("WOOD-4: the arms carry a round up to this, kg with its water (the rig's handsMaxKg in the loop; a round is carried or sledged, not dragged)")] public float carryMaxKg = 40f;
         [Tooltip("No run with a log in the arms or dragged, or the sledge's rope in the hand")] public bool haulNoRun = true;
         [Tooltip("The bench counts logs this near it for the sledge, m")] public float benchLogReachM = 4.5f;
         [Tooltip("The sledge: logs it carries, its own weight (kg), rope length (m), F reach (m)")] public int sledgeCap = 4;

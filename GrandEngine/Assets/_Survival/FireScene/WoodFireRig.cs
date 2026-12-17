@@ -124,7 +124,7 @@ namespace GE.Survival.FireScene
             Lay("stick", CampAt + fwd * 0.04f, 25f); Lay("stick", CampAt - fwd * 0.04f, 110f);
             // the wood store to one side: a heap of each kind
             StoreAt = OnSurface(CampAt + side * 1.8f - fwd * 0.6f);
-            var kinds = new[] { ("twig", 10), ("stick", 8), ("branch", 8), ("log", 8), ("round", 2) };
+            var kinds = new[] { ("twig", 10), ("stick", 8), ("stick", 8), ("log", 8), ("round", 2) };
             for (int k = 0; k < kinds.Length; k++)
             {
                 var heap = OnSurface(StoreAt + fwd * (k - 2) * 0.85f);
@@ -208,7 +208,7 @@ namespace GE.Survival.FireScene
             // the model steps at a fixed 0.1 s (what its tests are tuned on), at most maxStepsPerFrame steps a frame (the rest of a slow frame is dropped)
             stepAcc = Mathf.Min(stepAcc + dt, Mathf.Max(1, maxStepsPerFrame) * StepS + 1e-4f); CostFrames++;
             while (stepAcc >= StepS) { stepAcc -= StepS; W.Step(StepS, WindToward, WindMs, FallCmH); bodies?.AfterModelStep(); CostMs += W.StepMs; CostSteps++; if (W.StepGcs > 0) CostGc++; if (W.StepMs > 1.0 && SceneS > 2f) { CostSlow++; if (W.StepGcs > 0) CostSlowGc++; } if (W.StepMs > CostWorstMs && SceneS > 2f) { CostWorstMs = W.StepMs; CostWorstParts = $"give {W.PartMs[0]:0.00} / reach {W.PartMs[1]:0.00} / move {W.PartMs[2]:0.00} / fires {W.PartMs[3]:0.00} ms, {W.Pieces.Count} pieces, {W.LiveSegs} live, {W.HotSegs} hot, {W.StepGcs} GC in it, at {SceneS:0} s, frame {Time.frameCount}"; } }
-            foreach (var p in W.Pieces) if (!CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Kind} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
+            foreach (var p in W.Pieces) if (!CaughtAfter.ContainsKey(p.Id) && p.AnyBurning && PlacedAt.TryGetValue(p.Id, out var t0)) { CaughtAfter[p.Id] = SceneS - t0; Debug.Log($"WOODFIRE caught: {p.Name} {p.Cm:0} cm after {SceneS - t0:0.0} s"); }
             ShowWood(); ShowFires(dt); Hud();
             if (!Quench) Quench = gameObject.AddComponent<QuenchView>(); Quench.Show(W, dt); // SNOW-SMOTHER: steam and hiss where snow buries hot wood
         }
@@ -290,13 +290,13 @@ namespace GE.Survival.FireScene
         public bool CanTake(WoodPiece p, out string why)
         {
             why = ""; if (p == null) { why = "nothing under the crosshair in reach"; return false; }
-            if (Dragged != null) { why = $"dragging the {Dragged.Kind}: F lets it go"; return false; }
+            if (Dragged != null) { why = $"dragging the {Dragged.Name}: F lets it go"; return false; }
             if (HotRefused(p, out why)) return false;
-            if (Live != null && !ArmOk(Live)) { why = $"the hands hold the {Live.Kind}: Q sets it down"; return false; }
-            if (Live != null && !ArmOk(p)) { why = p.AnyHot ? "a burning piece never goes in the arms" : $"the {p.Kind} is carried alone: Q set down first"; return false; }
+            if (Live != null && !ArmOk(Live)) { why = $"the hands hold the {Live.Name}: Q sets it down"; return false; }
+            if (Live != null && !ArmOk(p)) { why = p.AnyHot ? "a burning piece never goes in the arms" : $"the {p.Name} is carried alone: Q set down first"; return false; }
             if (Live != null && !ArmFits(p)) { why = $"the arms are full ({ArmLoad}/{ArmfulSettings.Live.budget}): Q set down, hold Q all"; return false; }
-            if (p.AnyHot && p.Cm > brandMaxCm && ColdEnd(p) < 0) { why = $"the {p.Kind} is burning: no cold end to take it by"; return false; }
-            if (Heavy(p)) { if (Hands.Count > 0) { why = $"the {p.Kind} needs both hands: put the rest down"; return false; } return true; }
+            if (p.AnyHot && p.Cm > brandMaxCm && ColdEnd(p) < 0) { why = $"the {p.Name} is burning: no cold end to take it by"; return false; }
+            if (Heavy(p)) { if (Hands.Count > 0) { why = $"the {p.Name} needs both hands: put the rest down"; return false; } return true; }
             if (HandsKg + p.Kg > handsMaxKg) { why = "the hands are full"; return false; }
             return true;
         }
@@ -318,7 +318,7 @@ namespace GE.Survival.FireScene
             {
                 // dragged by the end nearest the crosshair (by the cold end if it burns)
                 int e = ColdEnd(p); dragByA = hot ? e == 0 : Vector3.Distance(p.A, AimPoint) <= Vector3.Distance(p.B, AimPoint);
-                Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Kind} by its cold end" : $"took the {p.Kind} by one end: drag it, walk into the fire to push it in, F let go"); return true;
+                Dragged = p; p.Carried = true; PlacedAt.Remove(p.Id); Say(hot ? $"took the {p.Name} by its cold end" : $"took the {p.Name} by one end: drag it, walk into the fire to push it in, F let go"); return true;
             }
             return HoldTake(p, hot);
         }
@@ -330,9 +330,9 @@ namespace GE.Survival.FireScene
             if (p == null) { Say("nothing to light under the crosshair"); return false; }
             if (Matches <= 0) { Say("no matches left"); return false; }
             var r = W.Light(p, near, true);
-            if (r == WoodFire.LightResult.TooThick) { Say($"a match will not light a {p.Kind}: put twigs under it"); return false; }
-            Matches--; if (r == WoodFire.LightResult.TooWet) { Say($"the {p.Kind} is too wet: the match went out"); return false; }
-            Say($"the {p.Kind} caught ({Matches} matches left)"); if (!CaughtAfter.ContainsKey(p.Id)) CaughtAfter[p.Id] = 0f; return true;
+            if (r == WoodFire.LightResult.TooThick) { Say($"a match will not light a {p.Name}: put kindling under it"); return false; }
+            Matches--; if (r == WoodFire.LightResult.TooWet) { Say($"the {p.Name} is too wet: the match went out"); return false; }
+            Say($"the {p.Name} caught ({Matches} matches left)"); if (!CaughtAfter.ContainsKey(p.Id)) CaughtAfter[p.Id] = 0f; return true;
         }
         void HoldInHands()
         {
@@ -537,8 +537,8 @@ namespace GE.Survival.FireScene
         public string ArmWords()
         {
             var n = new Dictionary<string, int>(); var order = new List<string>();
-            foreach (var h in Hands) { string k = h.Kind + (h.AnyBurning ? " (burning)" : ""); if (!n.ContainsKey(k)) { n[k] = 0; order.Add(k); } n[k]++; }
-            var sb = new System.Text.StringBuilder(); foreach (var k in order) sb.Append(n[k] == 1 ? k : $"{n[k]} {k}s").Append(", ");
+            foreach (var h in Hands) { string k = h.Name + (h.AnyBurning ? " (burning)" : ""); if (!n.ContainsKey(k)) { n[k] = 0; order.Add(k); } n[k]++; }
+            var sb = new System.Text.StringBuilder(); foreach (var k in order) sb.Append(n[k] == 1 ? k : k.StartsWith("kindling") ? $"{n[k]} {k}" : $"{n[k]} {k}s").Append(", ");
             return sb.ToString().TrimEnd(' ', ',');
         }
         // HANDS-1 (12-13): the bottom line is keys only and short; the sentences live behind H
@@ -598,8 +598,8 @@ namespace GE.Survival.FireScene
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : ""; noteText.text = Note;
             // FIRE2-HOLD: with a piece in the hand F sets it down (beyond the hands' reach: a toss onto the crosshair), Z adds a light piece to the armful
             var a = Aimed; var m = Matches > 0 ? MatchPick : null; string held = Live != null ? (StackAimed ? "     F add to armful" : "") + "     Q set down" + (Hands.Count > 1 ? (FireNearAim() != null ? "     hold Q lay all on the fire" : "     hold Q drop all") : "") : "";
-            if (m != null) aimText.text = $"{m.Kind}, {State(m)}" + (Live == null && a == m && CanTake(a, out _) ? "     F take" : "") + "     C match" + (Live == null && a != null && a != m && CanTake(a, out _) ? $"     F take {a.Kind}" : "") + held;
-            else aimText.text = a == null ? held.TrimStart() : $"{a.Kind}, {State(a)}" + (Matches > 0 ? NoMatch(a) : "") + (Live == null ? (CanTake(a, out _) ? "     F take" : "") : held);
+            if (m != null) aimText.text = $"{m.Name}, {State(m)}" + (Live == null && a == m && CanTake(a, out _) ? "     F take" : "") + "     C match" + (Live == null && a != null && a != m && CanTake(a, out _) ? $"     F take {a.Name}" : "") + held;
+            else aimText.text = a == null ? held.TrimStart() : $"{a.Name}, {State(a)}" + (Matches > 0 ? NoMatch(a) : "") + (Live == null ? (CanTake(a, out _) ? "     F take" : "") : held);
             if (Hands.Count == 0) handsText.text = $"matches {Matches}";
             else { handsText.text = (Hands.Count > 1 || ArmOk(Hands[0]) ? $"arms {ArmLoad}/{ArmfulSettings.Live.budget}, " : "") + $"{KgWords(HandsKg)}: {ArmWords()}     matches {Matches}"; }
             if (!DebugShown) { debugText.text = ""; return; }
@@ -607,7 +607,7 @@ namespace GE.Survival.FireScene
             foreach (var g in W.Groups) o.Append(g.Held ? "torch: " : "fire: ").Append($"{g.Kw:0.0} kW  flame {g.FlameM:0.00} m  {g.Pieces} pieces, {g.Burning}/{g.Segs} burning  wood {g.WoodKg:0.0} kg  r {g.Radius:0.00} m\n");
             if (a != null)
             {
-                o.Append($"aimed: {a.Kind} {a.Cm:0} cm {a.Kg:0.00} kg  water {a.Wet * 100f:0}%"); if (CaughtAfter.TryGetValue(a.Id, out var ca)) o.Append($"  caught after {ca:0.0} s"); o.Append('\n');
+                o.Append($"aimed: {a.Name} {a.Cm:0} cm {a.Kg:0.00} kg  water {a.Wet * 100f:0}%"); if (CaughtAfter.TryGetValue(a.Id, out var ca)) o.Append($"  caught after {ca:0.0} s"); o.Append('\n');
                 foreach (var s in a.S) o.Append($"  {s.S} heat {s.Heat * 100f:0}%  in {s.Q:0.00} kW  out {s.Kw:0.00} kW  {s.Kg:0.000} kg\n");
             }
             o.Append($"felt at the chest {HeatAtChest(one.Valley.Player.transform.position + Vector3.up * 1.3f):0} C");

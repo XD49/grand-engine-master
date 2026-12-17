@@ -50,6 +50,8 @@ namespace GE.Survival.Loop
             if (!settings || !rig || !rig.Ready || !ns || !axe || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (LoopRig.NewForest(axe, ref plantedFor)) Plant();
             Adopt();
+            rig.handsMaxKg = Mathf.Max(rig.handsMaxKg, settings.carryMaxKg);
+            if (rig.Hold != null && rig.Hold.AcrossArms == null) rig.Hold.AcrossArms = t => { if (t == acT && Time.frameCount == acF) return acWas; acT = t; acF = Time.frameCount; acWas = false; foreach (var p in rig.W.Pieces) if (rig.TwinOf(p) == t) { acWas = IsLog(p); break; } return acWas; }; // logs across the arms
             Strikes();
             Pull();
             Runless();
@@ -125,6 +127,7 @@ namespace GE.Survival.Loop
         }
 
         // ---------------- logs ----------------
+        GE.Survival.Hold.HoldPiece acT; bool acWas; int acF = -1;
         public bool IsLog(WoodPiece p) => p != null && !p.AnyHot && !p.AllAsh && p.Cm >= settings.logMinCm && p.Len >= settings.logLenM * 0.6f && p.Len <= settings.logLenM * 1.6f && !(loop && loop.BurntIds.Contains(p.Id));
         public WoodPiece LogInHands => rig.Dragged != null && IsLog(rig.Dragged) ? rig.Dragged : rig.Live != null && IsLog(rig.Live) ? rig.Live : FirstLog();
         WoodPiece FirstLog() { foreach (var p in rig.Hands) if (IsLog(p)) return p; return null; }

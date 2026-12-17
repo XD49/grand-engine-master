@@ -44,7 +44,7 @@ namespace GE.Survival.Fire
 
     public sealed class WoodPiece
     {
-        public string Kind; public float Cm, Len; public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
+        public string Kind; public float Cm, Len; public string Name => WoodFire.NameOf(Kind); public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
         public bool Fixed; // LEAN-TO 1 (Coder 4): held in a structure by rule (frozen where it was put; the rest rule never moves it)
         internal bool WasHeld; // DRY-1: picking it up shakes the snow off once
         // CARRY-1 (Lead 12-13): dragged by the player (Held stays false: it lies on the ground); its heat warms the body as hands only
@@ -219,7 +219,12 @@ namespace GE.Survival.Fire
             for (int i = 0; i < n; i++) p.S[i] = new WoodSeg { Kg = kg / n, Kg0 = kg / n, Water = kg / n * wet };
             p.Layout(); return p;
         }
-        public static string KindOf(float cm) { string best = "twig"; foreach (var k in Kinds) if (cm >= k.cm * 0.8f) best = k.kind; return best; }
+        // WOOD-4 (the director 12-12, yes 12-17): four pieces. kindling (id "twig"), stick, split log (id "log", ~2 kg), round (15-30 kg);
+        // the trunk is the stem, cut, not carried. "branch" is gone from play: KindOf never gives it, nothing in the game makes it, the row
+        // stays only for the old FireScene gates that lay one by name (shown as "stick"). A 2-5 cm piece is a stick. Thickness still sets the burn.
+        public static string KindOf(float cm) => cm < 1.6f ? "twig" : cm < 5f ? "stick" : cm < 16f ? "log" : cm < 20f ? "trunk" : "round";
+        // the words on screen (exactly the four; ids stay as they were so the fire model and its gates do not change)
+        public static string NameOf(string kind) => kind == "twig" ? "kindling" : kind == "branch" ? "stick" : kind == "log" ? "split log" : kind;
 
         // real-life seconds the piece burns away in (from full)
         public float LifeS(float cm) => Set.lifeS * Mathf.Pow(Mathf.Max(0.2f, cm), Set.lifePow);

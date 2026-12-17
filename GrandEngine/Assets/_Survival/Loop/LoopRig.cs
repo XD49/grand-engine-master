@@ -47,6 +47,8 @@ namespace GE.Survival.Loop
             if (!axe) axe = GetComponent<WoodAxe>();
             if (!settings || !rig || !rig.Ready || !axe || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (!body) body = one.Valley.Player.GetComponent<MoveBody>();
+            // WOOD-4: the four names on screen; the big stem's cuts (logLenM) are rounds, so the axe splits them into split logs
+            GE.Survival.Hold.HoldPiece.Words = WoodFire.NameOf; axe.RoundMaxM = settings.logLenM * 1.6f;
             if (startedAt < 0f) startedAt = Time.time;
 
             // hands only: no tool swings without an axe in the kit
@@ -295,7 +297,8 @@ namespace GE.Survival.Loop
                         var mid = p.A + dir * (along + len * 0.5f) + side * (settings.scatterM * R()) + dir * (settings.scatterM * 0.5f * R());
                         along += len + 0.03f;
                         var d = Quaternion.AngleAxis(settings.scatterDeg * R(), Vector3.up) * dir;
-                        var pc = rig.W.MakeOf(WoodFire.KindOf(p.Cm), p.Cm, len, rig.startWet * 0.5f, mid - d * len * 0.5f, mid + d * len * 0.5f); ps.Add(pc); rig.PlaceAt(pc, mid, d);
+                        var pc = rig.W.MakeOf("stick", p.Cm, len, // WOOD-4: a burnt tree breaks into sticks (its own thickness burns as it is)
+                             rig.startWet * 0.5f, mid - d * len * 0.5f, mid + d * len * 0.5f); ps.Add(pc); rig.PlaceAt(pc, mid, d);
                     }
                 }
             }

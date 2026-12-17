@@ -67,6 +67,12 @@ namespace GE.Survival.Loop.EditorTools
             }
         }
 
+        // a play-size burst (9 tiles, one every `every` frames) due so the contact falls two thirds of the way in (the follow-through shows)
+        static bool PlayDue(LoopSwing sw, float period, int every)
+        {
+            if (!sw || sw.Contacts.Count == 0 || period <= 0f) return false;
+            return Time.time - sw.Contacts[sw.Contacts.Count - 1].At >= Mathf.Max(0f, period - 6f * every / 30f);
+        }
         static void FeedFire()
         {
             var f = N.Camp; for (int i = 0; i < 2; i++) Stick(f + Quaternion.Euler(0f, 90f * i, 0f) * Vector3.right * 0.15f, 9f, 0.6f, 90f * i);
@@ -85,6 +91,27 @@ namespace GE.Survival.Loop.EditorTools
             GateInput.Begin(); yield return null; yield return null;
             yield return GateInput.Click(); yield return null;
             Check(CursorGate.Locked, $"a left click locks the cursor (lockState {Cursor.lockState}, focused {Application.isFocused})");
+
+            // ---------------- 0. the fist at play size (hands only: before the axe is in the kit) ----------------
+            {
+                var loop = rig.GetComponent<LoopRig>(); WoodAxe.Standing ft = null;
+                if (loop && inv.Inv.CountOf("axe") == 0) foreach (var b in axe.Trees) if (b.Burnt && !b.Falling && (ft == null || Flat(b.At - pl.position).magnitude < Flat(ft.At - pl.position).magnitude)) ft = b;
+                if (ft == null) Check(false, "the fist: no burnt tree standing (or the axe already in the kit)");
+                else
+                {
+                    yield return Walk(Stop(ft.At, 1.4f + ft.ButtCm * 0.005f), 0.35f, 120f); yield return Aim(ft.At + Vector3.up * 1.2f);
+                    var fsw = rig.GetComponent<LoopSwing>(); int f0 = fsw ? fsw.Contacts.Count : 0; float tf = Time.time; bool fp = false;
+                    GateInput.Mouse(true);
+                    int maxId = 0; foreach (var p in rig.W.Pieces) maxId = Mathf.Max(maxId, p.Id); int bf0 = loop.BurntFelled;
+                    while (Time.time - tf < 120f && !(fp && !rec.BurstBusy && loop.BurntFelled > bf0)) { Warm(); if (!fp && fsw && fsw.Contacts.Count > f0 + 1 && PlayDue(fsw, loop.FistNeed, 4)) { fp = true; rec.BurstPlay("fist_play_size_3x3", 4); } yield return null; }
+                    GateInput.Mouse(false); yield return Frames(10);
+                    SwingCheck(fsw, f0, false, "the fist at a burnt tree (hands only), from his camera");
+                    yield return Seconds(4f); // it falls and breaks by itself
+                    var bk = new Dictionary<string, int>(); foreach (var p in rig.W.Pieces) if (p.Id > maxId && Flat(p.Mid - ft.At).magnitude < ft.H + 2f) { bk.TryGetValue(p.Name, out int c); bk[p.Name] = c + 1; }
+                    string bs = ""; foreach (var kv in bk) bs += $"{kv.Value} {kv.Key}, ";
+                    Check(loop.BurntFelled > bf0 && bk.Count > 0 && bk.Keys.All(n => n == "stick" || n == "kindling"), $"WOOD-4: the burnt tree broken by the fist breaks into sticks: {bs.TrimEnd(' ', ',')}");
+                }
+            }
 
             // ---------------- SET UP (earlier steps) ----------------
             if (inv.Inv.CountOf("axe") == 0) inv.Inv.Add("axe", "axe");
@@ -113,10 +140,11 @@ namespace GE.Survival.Loop.EditorTools
             yield return GateInput.Tap(GateInput.Digit(axeAt)); yield return Seconds(0.6f);
             yield return Aim(bt.At + Vector3.up * 1.5f);
             var sw = Object.FindAnyObjectByType<LoopSwing>(); int c0 = sw ? sw.Contacts.Count : 0;
-            float tc = Time.time; GateInput.Mouse(true); bool burst = false;
+            float tc = Time.time; GateInput.Mouse(true); bool burst = false, sidePlay = false;
             while (!bt.Falling && Time.time - tc < 400f)
             {
                 Warm(); if (!burst && Time.time - tc > 8f && SwingBurstDue(sw, c0, AxePeriod())) { burst = true; rec.Burst("axe_side_standing_tree_30frames"); }
+                else if (burst && !sidePlay && !rec.BurstBusy && Time.time - tc > 16f && PlayDue(sw, AxePeriod(), 4)) { sidePlay = true; rec.BurstPlay("axe_side_play_size_3x3", 4); }
                 if ((int)(Time.time - tc) % 20 == 0 && Time.frameCount % 30 == 0) yield return Aim(bt.At + Vector3.up * 1.5f, 1.5f); // he keeps it under the crosshair
                 yield return null;
             }
@@ -153,7 +181,7 @@ namespace GE.Survival.Loop.EditorTools
             // ---------------- 3. logs home by the arms, to the bench ----------------
             FeedFire();
             var by = new List<WoodPiece>(); float armT = 0f, armM = 0f; int bagBefore = inv.Inv.Total; bool noRunSeen = true, everInv = false;
-            var skip = new HashSet<WoodPiece>();
+            var skip = new HashSet<WoodPiece>(); int carriedArms = 0;
             for (int trip = 0; by.Count < ls.sledgeLogs && trip < 8; trip++)
             {
                 Logs(out var left); left.RemoveAll(skip.Contains); if (left.Count == 0) break;
@@ -165,8 +193,22 @@ namespace GE.Survival.Loop.EditorTools
                 if (trip == 0) Check(held && inv.Inv.Total == bagBefore && h.NoRun, $"F on a log ({lg.Kg:0} kg, {lg.Cm:0} cm, {lg.Len:0.0} m), the crosshair on it: {(rig.Dragged == lg ? "dragged by one end" : rig.Hands.Contains(lg) ? "in the arms, alone" : "NOT taken: " + inv.AimNote())}; the inventory {bagBefore} -> {inv.Inv.Total} (a log never goes in); no run {h.NoRun}");
                 if (!held) { skip.Add(lg); continue; }
                 var drop = bench + Quaternion.Euler(0f, 50f * trip - 60f, 0f) * Flat(fire - bench).normalized * -2.0f; drop.y = g.SurfaceHeight(drop.x, drop.z);
-                float ta = Time.time; var p0 = pl.position; if (trip == 0) rec.Burst("log_home_by_arms_30frames");
-                yield return Walk(drop, 0.5f, 300f); noRunSeen &= h.NoRun;
+                float ta = Time.time; var p0 = pl.position; if (trip == 0) rec.Burst("log_across_arms_30frames"); else if (trip == 1) rec.BurstPlay("log_across_arms_play_size_3x3", 8);
+                bool inArms = rig.Hands.Contains(lg); float tiltMax = 0f, offMax = 0f, hMin = 9f, hMax = -9f; int smp = 0;
+                var wkA = Walk(drop, 0.5f, 300f);
+                while (wkA.MoveNext())
+                {
+                    if (inArms && rig.Hands.Contains(lg) && Time.time - ta > 1.5f) // after the lift
+                    {
+                        var ax = (lg.B - lg.A).normalized; var fw = Quaternion.Euler(0f, cam.Yaw, 0f) * Vector3.forward;
+                        tiltMax = Mathf.Max(tiltMax, Mathf.Asin(Mathf.Clamp01(Mathf.Abs(ax.y))) * Mathf.Rad2Deg);
+                        offMax = Mathf.Max(offMax, Mathf.Asin(Mathf.Clamp01(Mathf.Abs(Vector3.Dot(Flat(ax).normalized, fw)))) * Mathf.Rad2Deg);
+                        float hy = lg.Mid.y - pl.position.y; hMin = Mathf.Min(hMin, hy); hMax = Mathf.Max(hMax, hy); smp++;
+                    }
+                    yield return wkA.Current;
+                }
+                noRunSeen &= h.NoRun;
+                if (inArms) { carriedArms++; Check(smp > 30 && tiltMax < 10f && offMax < 15f && hMin > 0.7f && hMax < 1.4f, $"log #{lg.Id} ({lg.Kg:0} kg) carried across the arms: at most {tiltMax:0} deg off level, {offMax:0} deg off across the body, its middle {hMin:0.00}-{hMax:0.00} m over his feet ({smp} frames)"); }
                 armT += Time.time - ta; armM += Flat(pl.position - p0).magnitude; while (rec.BurstBusy) yield return null;
                 yield return Aim(drop + Flat(drop - pl.position).normalized * 0.8f);
                 if (rig.Dragged == lg) yield return GateInput.Tap(Key.F); else yield return GateInput.Tap(Key.Q);
@@ -174,6 +216,7 @@ namespace GE.Survival.Loop.EditorTools
                 if (!lg.Held && !lg.Carried && Flat(lg.Mid - bench).magnitude <= ls.benchLogReachM) by.Add(lg); else Debug.Log($"LOOPC F trip {trip}: the log is {Flat(lg.Mid - bench).magnitude:0.0} m from the bench, held {lg.Held}, carried {lg.Carried}");
                 if (by.Count < ls.sledgeLogs) yield return Walk(bt.At - toTree * 3f, 1.0f, 200f);
             }
+            Check(carriedArms >= ls.sledgeLogs, $"every log home in the arms, across them (none dragged): {carriedArms} of {ls.sledgeLogs}");
             Check(by.Count >= ls.sledgeLogs && !everInv && noRunSeen, $"logs home by the arms: {by.Count} by the bench (asked {ls.sledgeLogs}), {armM:0} m in {armT:0} s loaded ({armM / Mathf.Max(1f, armT):0.00} m/s), never in the inventory, no run while carried");
 
             // ---------------- 4. the bench: the sledge ----------------
@@ -227,6 +270,38 @@ namespace GE.Survival.Loop.EditorTools
             var back = sl.At - SF() * 1.6f; yield return Walk(back, 0.3f, 60f); yield return Aim(sl.At + Vector3.up * 0.2f);
             int ld0 = sl.Load.Count; yield return GateInput.Tap(Key.F); yield return Frames(4);
             Check(sl.Load.Count == ld0 - 1, $"F on the sledge's back, empty hands: one log off beside it ({sl.Load.Count} left)");
+
+            // ---------------- 7. WOOD-4: a round + the axe = 6 split logs; the four names on screen ----------------
+            {
+                WoodPiece rd = null; foreach (var p in rig.W.Pieces) if (p.Kind == "round" && !p.Held && !p.Carried && !p.AnyHot && !sl.Load.Contains(p) && (rd == null || Flat(p.Mid - pl.position).magnitude < Flat(rd.Mid - pl.position).magnitude)) rd = p;
+                Check(rd != null, $"the big tree's 1 m cuts are rounds: {(rd != null ? $"#{rd.Id} {rd.Cm:0} cm x {rd.Len:0.0} m, {rd.Kg:0} kg, shown as '{rd.Name}'" : "none lying")}");
+                if (rd != null)
+                {
+                    yield return Walk(Beside(rd, 1.0f), 0.3f, 60f);
+                    if (!k.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeAt)); yield return Seconds(0.6f); }
+                    yield return Aim(rd.Mid + Vector3.up * rd.R); yield return Frames(3);
+                    string label = axe.Label; float rkg = rd.Kg; int sp0 = axe.Splits, n0 = axe.LogsMade.Count; float tsp = Time.time;
+                    GateInput.Mouse(true);
+                    while (axe.Splits == sp0 && Time.time - tsp < 90f) { Warm(); yield return null; }
+                    GateInput.Mouse(false); yield return Frames(10);
+                    var made = new List<WoodPiece>(); for (int i = n0; i < axe.LogsMade.Count; i++) made.Add(axe.LogsMade[i]);
+                    float kgs = 0f; bool allSplit = made.Count > 0; foreach (var m in made) { kgs += m.Kg; allSplit &= m.Kind == "log" && m.Name == "split log"; }
+                    Check(axe.Splits > sp0 && made.Count == 6 && allSplit, $"the axe on the round (the axe's label '{label}', held left mouse): split into {made.Count} split logs in {Time.time - tsp:0} s, {kgs / Mathf.Max(1, made.Count):0.0} kg each ({rkg:0} kg round)");
+                    if (made.Count > 0)
+                    {
+                        if (k.AxeInHand) { yield return GateInput.Tap(GateInput.Digit(axeAt)); yield return Seconds(0.4f); }
+                        yield return Aim(made[0].Mid); yield return Frames(4);
+                        Check(rig.AimLabel.StartsWith("split log"), $"on screen, the crosshair on one: '{rig.AimLabel.Split('\n')[0]}'");
+                    }
+                }
+                var kinds = new Dictionary<string, int>(); int scat = 0;
+                foreach (var p in rig.W.Pieces) { kinds.TryGetValue(p.Name, out int c); kinds[p.Name] = c + 1; }
+                string all = ""; foreach (var kv in kinds) all += $"{kv.Value} {kv.Key}, ";
+                bool noBranch = true; foreach (var p in rig.W.Pieces) if (p.Kind == "branch") noBranch = false;
+                var loop = rig.GetComponent<LoopRig>(); var sc = loop ? loop.TheScatter : null;
+                bool scatOk = true; if (sc != null) foreach (var p in sc.Pieces) { scat++; scatOk &= p.Kind == "twig" || p.Kind == "stick"; }
+                Check(noBranch && scatOk, $"no branch anywhere; the ground scatter only kindling and sticks ({scat} laid{(sc == null ? ", scatter not found" : "")}); in the world: {all.TrimEnd(' ', ',')}");
+            }
 
             yield return Seconds(1f);
             float secs = rec.Seconds; rec.End(); Object.Destroy(rec.gameObject);

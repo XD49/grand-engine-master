@@ -18,6 +18,7 @@ namespace GE.Survival.FireScene
     public sealed class WoodAxe : MonoBehaviour
     {
         public WoodCutSettings Cut = new WoodCutSettings();
+        [System.NonSerialized] public float RoundMaxM; // WOOD-4: a cut this long or shorter off a thick stem is a round (0: Cut.roundM)
         [Tooltip("Thin poles near the camp (count, from, to m)")] public Vector3 poles = new Vector3(10f, 5f, 16f);
         [Tooltip("Snags, farther (count, from, to m)")] public Vector3 snags = new Vector3(3f, 18f, 26f);
         [Tooltip("Thick 40 cm trees, far out (count, from, to m)")] public Vector3 thick = new Vector3(2f, 32f, 44f);
@@ -104,7 +105,7 @@ namespace GE.Survival.FireScene
             Target(out var tr, out var p);
             if (tr != null) { Label = tr.ButtCm < Cut.oneSwingDiaM * 100f ? "pole" : "tree"; return; }
             if (p == null) return;
-            Label = p.Kind == "trunk" ? "trunk" : p.Kind;
+            Label = p.Name;
         }
 
         // ---------------- the stand ----------------
@@ -363,7 +364,7 @@ namespace GE.Survival.FireScene
                     var pc = rig.W.Make(kind, wet, at - dir * len * 0.5f, at + dir * len * 0.5f); rig.W.Pieces.Add(pc); rig.PlaceAt(pc, at, dir);
                 }
             }
-            Drop("branch", cr.x); Drop("stick", cr.y); Drop("twig", cr.z);
+            Drop("stick", cr.x + cr.y); Drop("twig", cr.z); // WOOD-4: no branches
             Spit(t.At + Vector3.up * 0.3f, 8);
         }
 
@@ -380,7 +381,7 @@ namespace GE.Survival.FireScene
             float restKg = WoodCut.FrustumKg(Cut, rest.ButtCm, rest.TopCm, rest.Len), restCm = WoodCut.EqCm(Cut, restKg, rest.Len);
             bool thick = ps.ButtCm >= Cut.oneSwingDiaM * 100f;
             // CUT-1b: a long cut off a thick stem lies as a trunk (a beam): cut it shorter before it splits
-            bool round = thick && ps.Len <= Cut.roundM + 0.05f;
+            bool round = thick && ps.Len <= Mathf.Max(Cut.roundM, RoundMaxM) + 0.05f;
             var piece = rig.W.MakeOf(round ? "round" : thick ? "trunk" : WoodFire.KindOf(rc), rc, ps.Len, wet, pa, pb);
             var stem = rig.W.MakeOf(rest.ButtCm >= Cut.oneSwingDiaM * 100f ? "trunk" : WoodFire.KindOf(restCm), restCm, rest.Len, wet, ra, rb);
             rig.W.Pieces.Remove(p); Stems.Remove(p.Id); Progress.Remove(p.Id); locked.Remove(p.Id); picked.Remove(p.Id);
@@ -408,7 +409,7 @@ namespace GE.Survival.FireScene
                 var la = Quaternion.AngleAxis(((float)rnd.NextDouble() - 0.5f) * 80f, Vector3.up) * axis;
                 var lg = rig.W.MakeOf("log", cm, len, wet, at - la * len * 0.5f, at + la * len * 0.5f); rig.W.Pieces.Add(lg); rig.PlaceAt(lg, at, la); LogsMade.Add(lg);
             }
-            Splits++; Spit(mid + Vector3.up * 0.2f, 5); rig.Say($"it splits into {n} logs");
+            Splits++; Spit(mid + Vector3.up * 0.2f, 5); rig.Say($"it splits into {n} split logs");
         }
 
         // ---------------- what it looks like ----------------

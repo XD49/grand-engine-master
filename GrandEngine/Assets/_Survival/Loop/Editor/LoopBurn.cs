@@ -54,15 +54,27 @@ namespace GE.Survival.Loop.EditorTools
                 var d = Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward; var mid = new Vector3(at.x, y0 + 0.02f + 0.02f * (i % 2), at.z);
                 var p = w.MakeOf("stick", 2f, 0.7f, wet0 * 0.5f, mid - d * 0.35f, mid + d * 0.35f); w.Pieces.Add(p); if (i == 0) starter = p;
             }
-            float cm, len, wet; string kind;
-            switch (load) { case "burnt": cm = 6.5f; len = 0.7f; wet = wet0 * 0.5f; kind = "branch"; break; case "thin": cm = 8f; len = 1.0f; wet = wet0; kind = "branch"; break; default: cm = 35f; len = 1.0f; wet = wet0; kind = "round"; break; }
+            Spec(load, wet0, out float cm, out float len, out float wet, out string kind);
             for (int i = 0; i < n; i++)
             {
                 int layer = i / 4; var d = Quaternion.Euler(0f, (layer % 2 == 0 ? 0f : 90f) + (i % 4) * 22f, 0f) * Vector3.forward; var off = Quaternion.Euler(0f, i * 137.5f, 0f) * Vector3.forward * (0.05f + 0.03f * (i % 4));
                 var mid = new Vector3(at.x, y0 + 0.06f + layer * cm * 0.009f + cm * 0.005f, at.z) + off;
-                var p = w.MakeOf(kind, cm, len, wet, mid - d * len * 0.5f, mid + d * len * 0.5f); if (load == "burnt") for (int j = 0; j < p.S.Length; j++) { var sg = p.S[j]; sg.Charred = true; p.S[j] = sg; } w.Pieces.Add(p);
+                var p = w.MakeOf(kind, cm, len, wet, mid - d * len * 0.5f, mid + d * len * 0.5f); w.Pieces.Add(p);
             }
             return w;
+        }
+        // WOOD-4 (12-12 list): the pieces as the loop makes them. stick = ground scatter's 2 cm x 0.7 m; round = a 1 m cut off the
+        // big tree's stem (25 cm, ~25 kg); split log = a sixth of that round (the axe's split), 1 m; kindling lights (the starter)
+        public const float RoundCm = 25f, RoundLenM = 1f;
+        public static float SplitCm => 2f * 100f * Mathf.Sqrt(RoundCm * RoundCm / 40000f / 6f);
+        static void Spec(string load, float wet0, out float cm, out float len, out float wet, out string kind)
+        {
+            switch (load)
+            {
+                case "stick": cm = 2f; len = 0.7f; wet = wet0 * 0.5f; kind = "stick"; break;
+                case "split": cm = SplitCm; len = RoundLenM; wet = wet0; kind = "log"; break;
+                default: cm = RoundCm; len = RoundLenM; wet = wet0; kind = "round"; break;
+            }
         }
         static bool Flame(WoodFire w) { foreach (var p in w.Pieces) foreach (var sg in p.S) if (sg.S == SegState.Burning) return true; return false; }
         static bool Hot(WoodFire w) { foreach (var p in w.Pieces) if (p.AnyHot) return true; return false; }
@@ -83,8 +95,8 @@ namespace GE.Survival.Loop.EditorTools
             }
             o.Clock.Set(tNow); o.Clock.Paused = paused;
             bool same = Mathf.Approximately(wx[0].wind, wx[1].wind) && Mathf.Approximately(wx[0].fall, wx[1].fall);
-            var loads = new (string load, int n, string label)[] { ("burnt", 4, "4 burnt pieces"), ("burnt", 8, "8 burnt pieces"), ("burnt", 16, "16 burnt pieces"), ("burnt", 32, "32 burnt pieces"),
-                ("thin", 4, "4 thin dead pieces"), ("thin", 8, "8 thin dead pieces"), ("big", 1, "1 big-tree log"), ("big", 2, "2 big-tree logs"), ("big", 4, "4 big-tree logs"), ("none", 0, "the starter alone") };
+            var loads = new (string load, int n, string label)[] { ("stick", 4, "4 sticks"), ("stick", 8, "8 sticks"), ("stick", 16, "16 sticks"),
+                ("split", 4, "4 split logs"), ("split", 8, "8 split logs"), ("round", 1, "1 round"), ("round", 2, "2 rounds"), ("round", 4, "4 rounds"), ("none", 0, "the kindling starter alone") };
             float wet0 = rig.startWet;
             // Lead 12-17 recheck: what goes in later is laid ON TOP of the pile at its hottest spot, as a player would
             Vector3 Hottest(WoodFire w) { Vector3 b = at; float bh = -1f; foreach (var p in w.Pieces) foreach (var sg in p.S) { float h = sg.S == SegState.Burning ? 2f : sg.S == SegState.Ember ? 1f + sg.Heat * 0.5f : -1f; if (h > bh) { bh = h; b = sg.At; } } return b; }
@@ -94,9 +106,9 @@ namespace GE.Survival.Loop.EditorTools
                 var c = Hottest(w); var made = new List<WoodPiece>();
                 for (int i = 0; i < n; i++)
                 {
-                    float cm, len, wet; string kind; switch (load) { case "burnt": cm = 6.5f; len = 0.7f; wet = wet0 * 0.5f; kind = "branch"; break; case "stick": cm = 2f; len = 0.7f; wet = wet0 * 0.5f; kind = "stick"; break; default: cm = 35f; len = 1.0f; wet = wet0; kind = "round"; break; }
+                    Spec(load, wet0, out float cm, out float len, out float wet, out string kind);
                     var d = Quaternion.Euler(0f, 30f + i * 57f, 0f) * Vector3.forward; var mid = new Vector3(c.x, TopAt(w, c) + cm * 0.005f, c.z);
-                    var p = w.MakeOf(kind, cm, len, wet, mid - d * len * 0.5f, mid + d * len * 0.5f); if (load == "burnt") for (int j = 0; j < p.S.Length; j++) { var sg = p.S[j]; sg.Charred = true; p.S[j] = sg; }
+                    var p = w.MakeOf(kind, cm, len, wet, mid - d * len * 0.5f, mid + d * len * 0.5f);
                     w.Pieces.Add(p); made.Add(p);
                 }
                 return made;
@@ -122,9 +134,10 @@ namespace GE.Survival.Loop.EditorTools
                 r.Capped = t >= capS; res[0] = r;
             }
             var sb = new System.Text.StringBuilder();
-            sb.Append("# Burn times on the LoopC fire (Lead 12-17)\n\n");
+            sb.Append("# Burn times on the LoopC fire, the four pieces (Lead 12-17, WOOD-4)\n\n");
             sb.Append($"The camp fire's own model (WoodFire, the scene's WoodFireSettings), run off the clock in 0.1 s steps beside the camp (its snow, its shelter). Each load is lit by the same starter (6 dry sticks 2 cm x 0.7 m, a flame at one end) with the load laid over it; times are from the flame.\n\n");
-            sb.Append($"- burnt piece = a shattered burnt-tree piece, 6.5 cm x 0.7 m, water {wet0 * 0.5f:0.00} (as LoopRig makes them)\n- thin dead piece = 8 cm x 1.0 m, water {wet0:0.00} (dead wood's start water)\n- big-tree log = 35 cm x 1.0 m, water {wet0:0.00} (about {Mathf.PI * 0.175f * 0.175f * 500f:0} kg)\n");
+            float Kg(float cm, float len) => Mathf.PI * cm * cm / 40000f * len * 500f;
+            sb.Append($"- kindling = the starter: 6 dry sticks 2 cm x 0.7 m crossed (the scene lights its kindling the same way)\n- stick = 2 cm x 0.7 m, water {wet0 * 0.5f:0.00} ({Kg(2f, 0.7f):0.00} kg; ground scatter, a burnt tree's break)\n- split log = a sixth of a round, {SplitCm:0.0} cm x {RoundLenM:0.0} m, water {wet0:0.00} ({Kg(SplitCm, RoundLenM):0.0} kg)\n- round = a {RoundLenM:0.0} m cut off the big tree's stem, {RoundCm:0} cm, water {wet0:0.00} ({Kg(RoundCm, RoundLenM):0} kg)\n");
             for (int k = 0; k < 2; k++) sb.Append($"- {wx[k].name} (clock {wx[k].t:0} s): wind {wx[k].wind:0.0} m/s, snowfall {wx[k].fall:0.0} cm/h, air {wx[k].air:0.0} C\n");
             sb.Append("\nThe fire model has no air temperature in it (the air works on him, not on the wood); only wind and snowfall reach the burn. " + (same ? "The start area's mild weather has the same wind and snowfall by day and by night, so the two columns are the same run.\n" : "\n"));
             sb.Append("\nRevives = one dry stick (2 cm x 0.7 m) laid on top of the pile at its hottest spot catches flame within 120 s: tested halfway through the embers, and 2 min before cold ash.\n\n");
@@ -153,22 +166,22 @@ namespace GE.Survival.Loop.EditorTools
             sb.Append("\nFed in turns (times from the first flame; the second load laid on top at the hottest spot):\n\n| load | peak kW (at min) | min until only embers | min until cold ash | what caught |\n|---|---|---|---|---|\n");
             {
                 var res = new BurnOut[1]; var rv = new bool[1]; float fedAt = -1f; List<WoodPiece> second = null;
-                yield return Burn(wx[0].wind, wx[0].fall, wx[0].toward, "burnt", 4, -1f, -1f, res, rv, (w, t, kw, fl) => { if (fl || t < 10f) return false; second = LayOn(w, "burnt", 4); fedAt = t; return true; });
+                yield return Burn(wx[0].wind, wx[0].fall, wx[0].toward, "split", 4, -1f, -1f, res, rv, (w, t, kw, fl) => { if (fl || t < 10f) return false; second = LayOn(w, "split", 4); fedAt = t; return true; });
                 var r = res[0]; bool caught = false; if (second != null) foreach (var p in second) foreach (var sg in p.S) if (sg.S != SegState.Cold) caught = true;
-                string row = $"| 8 burnt pieces: 4, then 4 more when only embers are left ({fedAt / 60f:0.0} min) | {r.PeakKw:0.0} ({r.PeakAtS / 60f:0.0}) | {(r.EmbersS > 0f ? (r.EmbersS / 60f).ToString("0.0") : "-")} | {(r.Capped ? "> cap" : (r.AshS / 60f).ToString("0.0"))} | the second 4 {(caught ? "caught" : "did not catch")} |\n";
+                string row = $"| 8 split logs: 4, then 4 more when only embers are left ({fedAt / 60f:0.0} min) | {r.PeakKw:0.0} ({r.PeakAtS / 60f:0.0}) | {(r.EmbersS > 0f ? (r.EmbersS / 60f).ToString("0.0") : "-")} | {(r.Capped ? "> cap" : (r.AshS / 60f).ToString("0.0"))} | the second 4 {(caught ? "caught" : "did not catch")} |\n";
                 sb.Append(row); Debug.Log("LOOPC burn " + row);
             }
             {
                 var res = new BurnOut[1]; var rv = new bool[1]; float fedAt = -1f, fedKw = 0f; List<WoodPiece> logs = null, bits = null;
-                yield return Burn(wx[0].wind, wx[0].fall, wx[0].toward, "burnt", 4, -1f, -1f, res, rv, (w, t, kw, fl) => { if (!fl || t < 30f || kw > 15f) return false; bits = LayOn(w, "burnt", 2); logs = LayOn(w, "big", 1); fedAt = t; fedKw = kw; return true; });
+                yield return Burn(wx[0].wind, wx[0].fall, wx[0].toward, "stick", 8, -1f, -1f, res, rv, (w, t, kw, fl) => { if (!fl || t < 30f || kw > 15f) return false; bits = LayOn(w, "split", 2); logs = LayOn(w, "round", 1); fedAt = t; fedKw = kw; return true; });
                 var r = res[0]; bool logLit = false; float logLeft = 0f, log0 = 0f;
                 if (logs != null) foreach (var sg in logs[0].S) { if (sg.Charred || sg.S != SegState.Cold) logLit = true; logLeft += sg.Kg; log0 += sg.Kg0; }
-                string row = $"| 4 burnt pieces going; at {fedKw:0.0} kW ({fedAt / 60f:0.0} min) 2 burnt pieces + 1 big-tree log on top | {r.PeakKw:0.0} ({r.PeakAtS / 60f:0.0}) | {(r.EmbersS > 0f ? (r.EmbersS / 60f).ToString("0.0") : "-")} | {(r.Capped ? "> cap" : (r.AshS / 60f).ToString("0.0"))} | the log {(logLit ? "caught" : "did not catch")}: {100f * (1f - logLeft / Mathf.Max(1e-4f, log0)):0}% of it burnt |\n";
+                string row = $"| 8 sticks going; at {fedKw:0.0} kW ({fedAt / 60f:0.0} min) 2 split logs + 1 round on top | {r.PeakKw:0.0} ({r.PeakAtS / 60f:0.0}) | {(r.EmbersS > 0f ? (r.EmbersS / 60f).ToString("0.0") : "-")} | {(r.Capped ? "> cap" : (r.AshS / 60f).ToString("0.0"))} | the round {(logLit ? "caught" : "did not catch")}: {100f * (1f - logLeft / Mathf.Max(1e-4f, log0)):0}% of it burnt |\n";
                 sb.Append(row); Debug.Log("LOOPC burn " + row);
             }
             sb.Append($"\n(the table took {real.Elapsed.TotalSeconds:0} s of real time to run)\n");
             BurnTableMd = sb.ToString(); File.WriteAllText(Out + "burn-times.md", BurnTableMd);
-            Check(BurnTableMd.Contains("32 burnt pieces") && BurnTableMd.Contains("4 big-tree logs"), "the burn-time table written: reports/loop/burn-times.md");
+            Check(BurnTableMd.Contains("16 sticks") && BurnTableMd.Contains("4 rounds"), "the burn-time table written: reports/loop/burn-times.md");
         }
     }
 }

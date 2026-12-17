@@ -36,7 +36,7 @@ namespace GE.Survival.Items
         public readonly List<WoodPiece> Pieces = new List<WoodPiece>(); // what it laid (the gate; taken or burnt ones stay listed)
         public int Cells => done.Count;
         readonly HashSet<long> done = new HashSet<long>(); WoodFire builtFor;
-        static readonly string[] Kinds = { "twig", "stick", "branch" };
+        static readonly string[] Kinds = { "twig", "stick", "stick" }; // WOOD-4: no branches
 
         public WoodScatter(WoodScatterSettings s, WoodFireRig rig, System.Func<float, float, float> height, int seed) { S = s ?? new WoodScatterSettings(); this.rig = rig; this.height = height; this.seed = seed; }
 

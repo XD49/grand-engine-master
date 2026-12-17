@@ -263,7 +263,10 @@ namespace GE.Survival.Loop.EditorTools
             // the empty tiles stay black
             sh.T.Apply(false); var path = Path.Combine(sheetDir, name + ".png"); File.WriteAllBytes(path, sh.T.EncodeToPNG()); Saved.Add(path); Debug.Log($"LOOPC sheet: {path} ({sh.N} frames)");
         }
-        public void Burst(string name, int n = 30) { burstName = name; burstLeft = n; burst = NewSheet(6, 5, 640, 360); var black = new Color32[burst.T.width * burst.T.height]; burst.T.SetPixels32(black); }
+        // LOOP-G (the Lead 12-17: "at play size"): the frames whole, as the game window shows them (1280 x 720), 3 x 3, every 3rd frame
+        int burstEvery = 1, burstTick;
+        public void BurstPlay(string name, int every = 3) { burstName = name; burstLeft = 9; burstEvery = Mathf.Max(1, every); burstTick = 0; burst = NewSheet(3, 3, w, h); var black = new Color32[burst.T.width * burst.T.height]; burst.T.SetPixels32(black); }
+        public void Burst(string name, int n = 30) { burstEvery = 1; burstTick = 0; burstName = name; burstLeft = n; burst = NewSheet(6, 5, 640, 360); var black = new Color32[burst.T.width * burst.T.height]; burst.T.SetPixels32(black); }
         public bool BurstBusy => burstLeft > 0;
         public float Seconds => frames / Mathf.Max(1f, fps);
         public void Begin(string path, int width, int height, int rate)
@@ -293,7 +296,7 @@ namespace GE.Survival.Loop.EditorTools
                     if (contact == null) { contact = NewSheet(5, 5, 480, 270); contact.T.SetPixels32(new Color32[contact.T.width * contact.T.height]); }
                     Put(contact, small); if (contact.N == 25) { Save(contact, $"contact_{++contactN:00}_every3s"); contact = null; }
                 }
-                if (burstLeft > 0) { Put(burst, small); if (--burstLeft == 0) { Save(burst, burstName); burst = null; } }
+                if (burstLeft > 0 && burstTick++ % burstEvery == 0) { Put(burst, small); if (--burstLeft == 0) { Save(burst, burstName); burst = null; } }
                 if (frames == 30) File.WriteAllBytes(Path.ChangeExtension(LoopTools.ClipPath, ".frame30.png"), tex.EncodeToPNG());
             }
         }

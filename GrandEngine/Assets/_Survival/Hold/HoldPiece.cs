@@ -32,6 +32,9 @@ namespace GE.Survival.Hold
         public Vector3 A => transform.TransformPoint(new Vector3(0f, -LengthM * 0.5f, 0f));
         public Vector3 B => transform.TransformPoint(new Vector3(0f, LengthM * 0.5f, 0f));
         public Vector3 Axis => transform.up;
+        // WOOD-4: the word on screen for a kind (the host sets it: the wood's four names); identity by default
+        public static System.Func<string, string> Words = k => k;
+        public string Name => Words(Kind);
         public float Mass => Body ? Body.mass : StartMassKg;
         public bool Asleep => Frozen || (Body && Body.IsSleeping());
         // FIRE2-REST: the shared rest rule's view of it
