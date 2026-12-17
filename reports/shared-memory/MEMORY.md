@@ -209,3 +209,4 @@
 - [Wood + building rules 12-18](wood-and-building-rules-12-18.md) — APPROVED: log/stick/kindling only, split logs to sticks, 1 m self-shaping stick walls, log columns, floor/roof; BUILD-PLAY-1
 - [Crafting video reference](crafting-video-reference.md) — 12-18 director's reference: collect/make/use must tie into the game; Lead's seven readings for us
 - [First heater unlock idea](first-heater-unlock-idea.md) — 12-18 in discussion: cold start again, first heater crafted fast unlocks the free flatland day; + stamina/sledge/materials approvals
+- [Frozen soldiers, first clothes](frozen-soldiers-first-clothes.md) — 12-18 DECIDED: cold start -4, first clothes from frozen dead soldiers placed by cause make the flat day free
