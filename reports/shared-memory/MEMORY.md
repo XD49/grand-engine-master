@@ -212,3 +212,4 @@
 - [Frozen soldiers, first clothes](frozen-soldiers-first-clothes.md) — 12-18 DECIDED: cold start -4, first clothes from frozen dead soldiers placed by cause make the flat day free
 - [Gather verb question](gather-verb-question.md) — 12-18 OPEN, first topic after reset: our way to gather uncommon resources; he leans gun hunting or own mechanic; Lead proposed thaw-with-fire
 - [Gather playground plan](gather-play-plan.md) — 12-18: thaw, carried rev engine, heat-bait traps as the first playground after the reset; 3-stage plan awaiting his yes
+- [Video mocap reference](video-mocap-reference.md) — 12-18: phone video -> RGBMocap -> Blender retarget (Instagram alainbui); possible for our character motions; check after reset
