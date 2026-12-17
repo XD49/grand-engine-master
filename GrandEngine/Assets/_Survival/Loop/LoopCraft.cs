@@ -149,7 +149,7 @@ namespace GE.Survival.Loop
         // Both swings (the side swing at a standing tree, the overhead one at lying wood) run on the dig rig's one clock (Dig2 is
         // read only: its clock is advanced by reflection, never its settings)
         static System.Reflection.FieldInfo fSwingT, fSwingTool; static System.Reflection.MethodInfo mTiming;
-        bool axePressed; int axeSwings0 = -1; bool axeQuick; int quickCounted = -1, pressSwings, pressFrame = -1; public int QuickAxeSwings;
+        bool axePressed; int axeSwings0 = -1; bool axeQuick; float axeFromT; int quickCounted = -1, pressSwings, pressFrame = -1; public int QuickAxeSwings;
         void QuickAxe(Dig2Rig dig)
         {
             if (fSwingT == null)
@@ -160,17 +160,23 @@ namespace GE.Survival.Loop
             }
             if (fSwingT == null) return;
             bool press = dig.Hold; bool newPress = press && !axePressed; axePressed = press;
-            if (newPress) { axeQuick = true; pressSwings = dig.Swings; pressFrame = Time.frameCount; }
+            if (newPress) { axeQuick = true; axeFromT = Time.time; pressSwings = dig.Swings; pressFrame = Time.frameCount; }
             if (pressFrame >= 0 && Time.frameCount - pressFrame >= 4) { if (dig.Swings == pressSwings && press) Refuse("nothing to cut there"); pressFrame = -1; } // TIER-0 point 8: a press that swings at nothing
             if (axeSwings0 < 0) axeSwings0 = dig.Swings;
             bool started = dig.Swings != axeSwings0; axeSwings0 = dig.Swings;
-            if (started && settings.quickEverySwing) axeQuick = true;
+            if (started && settings.quickEverySwing) { axeQuick = true; axeFromT = Time.time; }
             float t = (float)fSwingT.GetValue(dig);
             if (t < 0f || (Dig2Tool)fSwingTool.GetValue(dig) != Dig2Tool.Axe) { if (!press) axeQuick = false; return; }
             if (!axeQuick) return;
-            var args = new object[] { Dig2Tool.Axe, 0f, 0f, 0f }; mTiming.Invoke(dig, args); float up = (float)args[1];
-            if (t >= up) { axeQuick = false; return; }
+            var args = new object[] { Dig2Tool.Axe, 0f, 0f, 0f }; mTiming.Invoke(dig, args); float up = (float)args[1], strike = (float)args[2];
+            float hitAt = up + strike; bool pressTimed = settings.axePressToHitS > 0f && settings.axePressToHitS < hitAt;
+            if (t >= (pressTimed ? hitAt : up)) { axeQuick = false; return; }
             if (quickCounted != dig.Swings) { quickCounted = dig.Swings; QuickAxeSwings++; }
+            if (pressTimed) // FIX-PLAY 4: the clock (wind-up and strike, one pace) reaches the hit axePressToHitS after the press, wherever it started
+            {
+                fSwingT.SetValue(dig, Mathf.Clamp(hitAt * (Time.time - axeFromT + Time.deltaTime) / settings.axePressToHitS, t, hitAt)); return;
+            }
+            if (settings.axePressToHitS > 0f) return; // slower than the swing's own: as it is
             float q = Mathf.Max(0.02f, settings.axeQuickDrawS); if (q >= up) return;
             fSwingT.SetValue(dig, Mathf.Min(up, t + Time.deltaTime * (up / q - 1f))); // the rest of the wind-up at up/q the speed
         }
@@ -256,6 +262,24 @@ namespace GE.Survival.Loop
             var me = one.Valley.Player.transform.position; var mid = TheBench.At + Vector3.up * 0.35f;
             if (Vector3.Distance(Flat(me), Flat(mid)) > settings.benchReachM) return false;
             return Vector3.Angle(cam.transform.forward, mid - cam.transform.position) < 22f;
+        }
+        // FIX-PLAY 1 (director 12-17): the crosshair itself on the bench (the ghost box or the built bench), in reach; dist = along the aim ray
+        public bool BenchOnCrosshair(out float dist)
+        {
+            dist = float.PositiveInfinity;
+            if (TheBench == null || PlacingBench || !TheBench.Root) return false;
+            var me = one.Valley.Player.transform.position; var mid = TheBench.At + Vector3.up * 0.35f;
+            if (Vector3.Distance(Flat(me), Flat(mid)) > settings.benchReachM) return false;
+            var fc = one.Valley.Camera; var ray = fc ? fc.AimRay : new Ray(Camera.main.transform.position, Camera.main.transform.forward);
+            foreach (var r in TheBench.Root.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                // the part's own (turned) box, not the world-axis one: that one reaches out past the bench's front at a slant
+                var tr = r.transform; var lb = r.localBounds; lb.Expand(new Vector3(0.1f / Mathf.Max(1e-3f, tr.lossyScale.x), 0.1f / Mathf.Max(1e-3f, tr.lossyScale.y), 0.1f / Mathf.Max(1e-3f, tr.lossyScale.z)));
+                var lr = new Ray(tr.InverseTransformPoint(ray.origin), tr.InverseTransformVector(ray.direction));
+                if (lb.IntersectRay(lr, out float ld)) { float d = Vector3.Distance(ray.origin, tr.TransformPoint(lr.GetPoint(ld))); if (d < dist) dist = d; }
+            }
+            return dist < float.PositiveInfinity;
         }
         public bool BenchPiece(WoodPiece p, out string why)
         {

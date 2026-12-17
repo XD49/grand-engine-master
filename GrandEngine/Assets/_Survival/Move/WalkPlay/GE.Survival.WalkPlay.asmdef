@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.WalkPlay",
+    "rootNamespace": "GE.Survival.WalkPlay",
+    "references": ["GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Anim", "GE.Survival.Items", "Unity.InputSystem"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
