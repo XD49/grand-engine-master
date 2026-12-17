@@ -53,6 +53,13 @@ namespace GE.Survival.Loop
             if (!dig2Echo && one != null) { var d2 = FindAnyObjectByType<GE.Survival.Dig2.Dig2Rig>(); if (d2) { d2.Echo = s => { if (rig) rig.Say(s, 2f); }; dig2Echo = true; } } // AUDIT 12-17 (Lead): the hidden dig panel's words (an axe miss, "too far") on the top line
             if (!settings || !rig || !rig.Ready || !axe || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (!body) body = one.Valley.Player.GetComponent<MoveBody>();
+            // CAM-CLIP: the camera's clip rules and the snow top under it, always on here
+            var fcam = one.Valley.Camera;
+            if (fcam)
+            {
+                var want = settings.camClip ? settings.camClipSettings ?? new GE.Survival.Core.CamClip() : null; if (fcam.Clip != want) fcam.Clip = want;
+                if (settings.camClip && fcam.SnowTop == null && one.Valley.Ground != null) { var gr = one.Valley.Ground; fcam.SnowTop = (x, z) => gr.SurfaceHeight(x, z); }
+            }
             // WOOD-4: the four names on screen; the big stem's cuts (logLenM) are rounds, so the axe splits them into split logs
             GE.Survival.Hold.HoldPiece.Words = WoodFire.NameOf; axe.RoundMaxM = settings.logLenM * 1.6f;
             WoodFire.NameHook = WholeName;

@@ -32,6 +32,7 @@ namespace GE.Survival.Hold
         // place change, no keys, no HUD, no load on the walker (the host reads the keys, sums the load and draws its own strip);
         // the host makes its own pieces (NewPiece) and drives the hold with GrabAt / LetGo / Throw / Stow / LetFall / SwapMoverKeep
         public bool Bench = true;
+        public static bool CamClipOn = true; // CAM-CLIP (director 12-17): tuned on the bench first
         public readonly List<HoldPiece> Pieces = new List<HoldPiece>();
         public IHoldMover Mover => movers[moverIx];
         public PhysicsHold PhysicsMover { get; private set; }
@@ -152,7 +153,7 @@ namespace GE.Survival.Hold
             var cam = one.Valley.Camera; if (cam.Settings != null) { var cs = JsonUtility.FromJson<CameraSettings>(JsonUtility.ToJson(cam.Settings)); cs.right = CameraRight; cs.back = Mathf.Max(cs.back, CameraBack); cam.Settings = cs; }
             if (one.Dig) one.Dig.HideHud = true;
             if (one.Snow) { one.Snow.SetHelp(""); one.Snow.InfoRowsShown = DebugOn; }
-            Player.Place(StartAt, 0f); cam.ResetView(0f); cam.LookDownMin = 70f; cam.Boom = BenchBoom(cam.Settings); lastHand = HandTarget(); haveHand = false;
+            Player.Place(StartAt, 0f); cam.ResetView(0f); cam.LookDownMin = 70f; cam.Boom = BenchBoom(cam.Settings); if (CamClipOn) cam.Clip = new CamClip(); lastHand = HandTarget(); haveHand = false;
             // (FIRE2-GATE, Coder 4: the boom drops looking down; HOLD-FEEL 2: the bench's own, gentler boom)
             BuildMarks();
             Debug.Log($"HOLD bench stamped: pad y {PadY:0.00}, ramp {RampDeg} deg up {RampRise} m over {RampRun:0.0} m, snow {SnowDepth} m over z {SnowZ0:0.0}..{SnowZ1:0.0}; {touched} cells; {Pieces.Count} pieces");
