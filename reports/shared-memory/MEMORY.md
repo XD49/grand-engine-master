@@ -201,3 +201,4 @@
 - [Expedition test week](expedition-test-week.md) — 12-19 APPROVED: freeze features, one-week 'do I want to go out again' test; world too plain, no mystery; 3D exploration ideas wanted
 - [Interesting without fog](interesting-without-fog.md) — 12-19: world must hold up on a clear day; fog is weather, not cover; judge clear stills first
 - [PULL-1 play verdict](pull1-play-verdict-12-19.md) — 12-19: far light intrigues, a lot better but rough; never explored (41 min to bench); fix list; wishes: cooking at night, forecast, camp blizzard
+- [Night loop + matches idea](night-loop-and-matches-idea.md) — 12-19: night always wind+fog to survive, blizzard big loop, matches/movable fire OK, freeze = lose all + respawn with one match; replaces permadeath fire; not ordered yet
