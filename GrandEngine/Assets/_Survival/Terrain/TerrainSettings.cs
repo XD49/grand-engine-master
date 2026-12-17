@@ -12,8 +12,26 @@ namespace GE.Survival.Terrain
         [Tooltip("The land's seed. The same seed always makes the same land (gates and his A/B walks use fixed seeds)")] public int seed = 1;
         [Tooltip("Play: a new seed each time Play starts (off = the seed above)")] public bool newSeedEachPlay;
         [Header("The ground's look")]
-        [Tooltip("The day's sight: the fog starts to thicken here, m (live; 0 with the end 0 = the old start, Night1's 4-38 m)")] public float dayFogStartM = 0f;
-        [Tooltip("... and everything is gone by here, m (live; 0 = off). F8 swaps it with Night1's 4-38 m. The night's own fog (the night look) is shorter")] public float dayFogEndM = 0f;
+        [Header("Day fog (FOG-DAY 2, director 12-17; Camp/DayFog draws it; all live)")]
+        [Tooltip("On: the two-part day fog below (off = the weather's own sight)")] public bool dayFogOn;
+        [Tooltip("Near fade: the fog starts here, m (0 = at the eye: the body keeps a light fog)")] public float fogClearM = 0f;
+        [Tooltip("Near fade: the low start reaches fogLowShare here, m (straight from fogClearM)")] public float fogLowM = 10f;
+        [Tooltip("Near fade: the share at fogLowM (0.10 = 10 %; about 3 % at the body, 3 m)")] [Range(0f, 0.45f)] public float fogLowShare = 0.10f;
+        [Tooltip("Near fade: half gone here, m")] public float fogHalfM = 30f;
+        [Tooltip("Near fade: 90 % gone here, m")] public float fogNinetyM = 45f;
+        [Tooltip("Near fade: the tail's level is reached here, m (the tail starts)")] public float fogKneeM = 60f;
+        [Tooltip("The tail's fog share (0.98 = shapes you are not sure of)")] [Range(0.9f, 1f)] public float tailFog = 0.98f;
+        [Tooltip("The tail end drifts between this ...")] public float tailNearM = 60f;
+        [Tooltip("... and this, m (fully gone past it)")] public float tailFarM = 250f;
+        [Tooltip("The drifting banks' size, m (the wind carries them over the player: banks come from windward)")] public float tailDriftM = 600f;
+        [Tooltip("The banks' own slow change with no wind, s (a full change takes about this x 2-3)")] public float tailDriftS = 100f;
+        [Tooltip("Lifts a game day (1 = one; below 1 = that chance a day)")] public float liftsPerDay = 1f;
+        [Tooltip("A lift lasts this long, s (ramps included)")] public float liftS = 50f;
+        [Tooltip("... ramping in and out over this, s")] public float liftRampS = 12f;
+        [Tooltip("In a lift the far land shows through this fog share (never a clear horizon)")] [Range(0.9f, 1f)] public float liftHaze = 0.975f;
+        [Tooltip("Weather: the weather's own day sight at which the curve is as set, m (the start's snowfall)")] public float weatherRefSightM = 35f;
+        [Tooltip("Weather: at this sight (the worst blizzard) the curve is worstScale and there is no tail, m")] public float weatherWorstSightM = 15f;
+        [Tooltip("Weather: the curve's scale at the worst (0.31: gone by about 15 m)")] [Range(0.1f, 1f)] public float worstScale = 0.31f;
         [Tooltip("Bare frozen soil's colour, where no snow covers it (Lead 12-17: dark cold grey-brown, was a judging pale 0.76); read when the land is drawn")] public Color bareSoil = new Color(0.22f, 0.21f, 0.20f);
 
         [Header("The patch held in the grid (not live)")]

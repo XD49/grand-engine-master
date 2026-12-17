@@ -98,6 +98,14 @@ namespace GE.Survival.Terrain
             t.mesh.SetTriangles(Triangles(t), 0, false); t.mesh.RecalculateBounds();
         }
 
+        // FOG-DAY 2 (director 12-17): a day-fog lift lowers the far land's own fog share (else its haze cap keeps the peaks hidden)
+        public float FogMax { get; private set; } = -1f;
+        public void SetFogMax(float v)
+        {
+            if (Mathf.Abs(v - FogMax) < 0.002f) return; FogMax = v;
+            var b = new MaterialPropertyBlock();
+            foreach (var r in GetComponentsInChildren<MeshRenderer>(true)) { r.GetPropertyBlock(b); b.SetFloat("_FogMax", v); r.SetPropertyBlock(b); }
+        }
         public static bool FarSnow = true; // FAR-SNOW off = the old bare far land (A/B)
         float SnowCover(LookSettings look, float x, float z, float deg)
         {

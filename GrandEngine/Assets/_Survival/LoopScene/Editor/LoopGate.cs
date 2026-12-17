@@ -129,15 +129,36 @@ namespace GE.Survival.LoopScene.EditorTools
                 { string path = r.name; for (var p = r.transform.parent; p != null; p = p.parent) path = p.name + "/" + path; var b = r.bounds;
                   Debug.Log($"LOOPA probe ray: {path} [{r.GetType().Name}] mat {(r.sharedMaterial ? r.sharedMaterial.name : "-")} at {Mathf.Sqrt(b.SqrDistance(ray.origin)):0} m, size {b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0}, centre {b.center}"); } } }
             Shot("01_start", null, null, $"seed {seed}: the start, a dying fire ({ns.CampKw():0.0} kW), hands only");
-            { // FOG-DAY (Lead 12-17): the day's sight, and a look toward the highest far land (the mountains must be gone)
-              float fs = RenderSettings.fogStartDistance, fe = RenderSettings.fogEndDistance; var ts = T.Settings;
-              Debug.Log($"LOOPA fog day: {RenderSettings.fogMode} {fs:0}-{fe:0} m (set {ts.dayFogStartM:0}-{ts.dayFogEndM:0}), far haze cap {ts.shape.valley.farHazeMax:0.00}, far clip {(Camera.main ? Camera.main.farClipPlane : 0f):0} m");
-              Check(RenderSettings.fogMode == FogMode.Linear && Mathf.Abs(fe - ts.dayFogEndM) < 1f && Mathf.Abs(fs - ts.dayFogStartM) < 1f, $"FOG: the day's fog is the set {ts.dayFogStartM:0}-{ts.dayFogEndM:0} m: {fs:0}-{fe:0}");
-              Check(ts.shape.valley.farHazeMax >= 0.999f, "FOG: the far land fogs out all the way");
+            { // FOG-DAY 2 (director 12-17): the two-part day fog, read at 30 / 45 / 100 / 200 m at low drift, high drift and a forced lift
+              var df = Object.FindAnyObjectByType<GE.Survival.Camp.DayFog>(); var ts = T.Settings;
+              Check(df != null && df.On, $"FOG: the two-part day fog is on ({(df != null ? "found" : "missing")})");
+              Check(ts.shape.valley.farHazeMax >= 0.999f, "FOG: the far land fogs out all the way outside a lift");
+              string Read(string tag)
+              {
+                  if (df == null) return tag + ": no day fog";
+                  return $"{tag}: drift {df.Drift:0.00}, lift {df.Lift:0.00}, weather scale {df.Scale:0.00} (tail {df.TailShare:0.00}), near {df.Points.x:0}/{df.Points.y:0}/{df.Points.z:0}/{df.Points.w:0} m, tail end {df.TailEndM:0} m, cap {df.Cap:0.000}; Unity fog {RenderSettings.fogStartDistance:0}-{RenderSettings.fogEndDistance:0} m; gone at 30 m {df.ShareAt(30f) * 100f:0.0} %, 45 m {df.ShareAt(45f) * 100f:0.0} %, 100 m {df.ShareAt(100f) * 100f:0.0} %, 200 m {df.ShareAt(200f) * 100f:0.0} %";
+              }
+              Debug.Log("LOOPA fog live " + Read("now"));
               float bestH = float.MinValue, bestA = 0f; var c0 = ns.Camp;
               for (int a = 0; a < 36; a++) { float an = a * 10f * Mathf.Deg2Rad; var q = c0 + new Vector3(Mathf.Sin(an), 0f, Mathf.Cos(an)) * 1500f; float h = T.Gen.Height(q.x, q.z); if (h > bestH) { bestH = h; bestA = an; } }
               var dir = new Vector3(Mathf.Sin(bestA), 0f, Mathf.Cos(bestA)); var eye = c0 - dir * 3f; eye.y = T.Ground.SurfaceHeight(eye.x, eye.z) + 1.7f;
-              Shot("01m_toward_mountains", eye, eye + dir * 200f + Vector3.up * 25f, $"seed {seed}: toward the highest far land ({bestA * Mathf.Rad2Deg:0} deg, {bestH - c0.y:0} m above the camp at 1.5 km), fog {fs:0}-{fe:0} m"); }
+              var far = c0 + dir * 120f; far.y = T.Ground.SurfaceHeight(far.x, far.z);
+              GE.Survival.Camp.DayFog.ForceDrift = 0f; yield return Frames(3);
+              Debug.Log("LOOPA fog " + Read("low drift"));
+              if (df != null) { Check(Mathf.Abs(df.ShareAt(30f) - 0.5f) < 0.08f && Mathf.Abs(df.ShareAt(45f) - 0.9f) < 0.05f, $"FOG: the near fade (half at 30 m, 90 % at 45 m): {df.ShareAt(30f) * 100f:0} % / {df.ShareAt(45f) * 100f:0} % (weather scale {df.Scale:0.00})");
+                                Check(df.ShareAt(100f) >= 0.999f, $"FOG: low drift: gone by 100 m ({df.ShareAt(100f) * 100f:0.0} %)");  Check(df.ShareAt(3f) > 0.015f && df.ShareAt(3f) < 0.05f && Mathf.Abs(df.ShareAt(10f) - 0.10f) < 0.03f, $"FOG: the body keeps a light fog: {df.ShareAt(3f) * 100f:0.0} % at 3 m, {df.ShareAt(10f) * 100f:0.0} % at 10 m (fogLowShare {df.LowShare:0.00} at {df.LowM:0} m)"); }
+              Shot("01f_fog_low_drift", eye, eye + dir * 60f, $"seed {seed}: day fog, the tail at its nearest ({(df ? df.TailEndM : 0f):0} m)");
+              GE.Survival.Camp.DayFog.ForceDrift = 1f; yield return Frames(3);
+              Debug.Log("LOOPA fog " + Read("high drift"));
+              if (df != null) Check(df.ShareAt(100f) > 0.97f && df.ShareAt(100f) < 0.995f && df.ShareAt(200f) < 1f, $"FOG: high drift: a faint tail at 100 / 200 m ({df.ShareAt(100f) * 100f:0.0} / {df.ShareAt(200f) * 100f:0.0} %)");
+              Shot("01g_fog_tail_far", eye, eye + dir * 60f, $"seed {seed}: day fog, the tail far out ({(df ? df.TailEndM : 0f):0} m)");
+              GE.Survival.Camp.DayFog.ForceLift = 1f; yield return Frames(3);
+              Debug.Log("LOOPA fog " + Read("forced lift"));
+              if (df != null) { var fl = Object.FindAnyObjectByType<FarLand>(); Check(df.Cap < 0.99f && df.TailEndM > ts.farRadius && fl != null && fl.FogMax < 0.05f, $"FOG: a lift runs the tail past the far land ({df.TailEndM:0} m, cap {df.Cap:0.000}, far land fog share {(fl ? fl.FogMax : -1f):0.00})"); }
+              Shot("01m_toward_mountains", eye, eye + dir * 200f + Vector3.up * 25f, $"seed {seed}: a lift toward the highest far land ({bestA * Mathf.Rad2Deg:0} deg, {bestH - c0.y:0} m above the camp at 1.5 km)");
+              GE.Survival.Camp.DayFog.ForceLift = -1f; GE.Survival.Camp.DayFog.ForceDrift = -1f; yield return Frames(3);
+              if (df != null) Debug.Log($"LOOPA fog: this day's lift at {df.LiftAtS:0} s into the cycle");
+              Shot("01h_fog_normal", null, null, $"seed {seed}: day fog as it is now (drift {(df ? df.Drift : 0f):0.00})"); }
             if (System.Environment.GetCommandLineArgs().Contains("-blobProbe"))
             { // the blob: each particle system off in turn, the start still again (Lead 12-17)
               var pss = Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None).Where(r => r.enabled).ToList(); int k = 0;
@@ -174,6 +195,7 @@ namespace GE.Survival.LoopScene.EditorTools
             // the play beat (Lead 12-17): by the real input path only: aim, reach, the keys' own calls, the walker's autopilot
             yield return Play(ns, loop, rig, camp);
             yield return RealInput(ns, rig, camp);
+            yield return SwingAndStones(ns, loop, rig, camp);
             yield return PitProbe(ns, rig);
 
             // 3. the placed items near home
@@ -449,13 +471,99 @@ namespace GE.Survival.LoopScene.EditorTools
         }
         // SHAKE (Lead 12-17, B): strikes on a burnt tree at night, the flashlight on and off: per frame, how far the camera, the
         // held lamp and the struck trunk move
+        // LOOP-F in the new world (Lead 12-17): the body's swing (LoopSwing) for the fist and the axe, and Q putting a stone down on the
+        // snow top, by real input. A held mouse needs the editor focused (LoopRig: Application.isFocused): the beat logs the frames it was
+        // not, and only then holds the strike itself (Coder 2 saw one run where the held mouse was not counted for 120 s)
+        static IEnumerator SwingAndStones(NightScene ns, LoopRig loop, WoodFireRig rig, GE.Survival.Camp.CampRig camp)
+        {
+            var sw = rig.GetComponent<LoopSwing>(); var inv = rig.GetComponent<LoopInventory>(); var craft = rig.GetComponent<LoopCraft>(); var axe = Object.FindAnyObjectByType<WoodAxe>();
+            if (kb == null) kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>(); if (ms == null) ms = Mouse.current ?? InputSystem.AddDevice<Mouse>();
+            Check(sw != null && inv != null && craft != null && axe != null, $"SWING: the swing, the pack, the bench and the trees are on the rig ({sw != null}/{inv != null}/{craft != null}/{axe != null})");
+            if (sw == null || inv == null || craft == null || axe == null) yield break;
+            var pl = O.Valley.Player.transform; var mid = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            IEnumerator HoldMouse(float s, System.Func<bool> stop, System.Action<int, int> done)
+            {
+                float t0 = Time.time; int frames = 0, unfocused = 0;
+                while (Time.time - t0 < s && !stop()) { InputSystem.QueueStateEvent(ms, new MouseState { position = mid }.WithButton(MouseButton.Left, true)); yield return null; frames++; if (!Application.isFocused) unfocused++; }
+                InputSystem.QueueStateEvent(ms, new MouseState { position = mid }); yield return Frames(3); done(frames, unfocused);
+            }
+            void SwingCheck(int c0, bool isAxe, string what)
+            {
+                int n = 0, good = 0; string poses = "";
+                for (int i = c0 + 1; i < sw.Contacts.Count; i++) // the first contact's window holds the walk up: left out
+                {
+                    var c = sw.Contacts[i]; if (c.Axe != isAxe) continue; n++;
+                    bool ok = isAxe ? Mathf.Abs(c.Pose - sw.axeHit) < 3f && c.MaxPose >= sw.axeTop * 0.95f && c.HandTravel >= 0.4f
+                                    : c.Pose >= sw.fistOut * 0.97f && c.Pose >= c.MaxPose - 0.5f && c.HandTravel >= 0.25f;
+                    if (ok) good++; if (n <= 4) poses += $" {c.Pose:0}/{c.MaxPose:0}deg {c.HandTravel:0.00}m";
+                }
+                Check(n >= 2 && good == n, $"SWING {what}: {good} of {n} contacts at the {(isAxe ? $"hit pose ({sw.axeHit:0} deg after the top {sw.axeTop:0})" : $"fist fully out ({sw.fistOut:0} deg)")}:{poses}");
+            }
+
+            // 1. the fist on the nearest standing burnt tree
+            WoodAxe.Standing bt = null; foreach (var t in camp.Burnt) if (t != null && t.Go && !t.Falling && axe.Trees.Contains(t) && (bt == null || Flat(t.At - pl.position).magnitude < Flat(bt.At - pl.position).magnitude)) bt = t;
+            if (bt == null) Check(false, "SWING fist: no standing burnt tree");
+            else
+            {
+                var to = Flat(bt.At - pl.position).normalized; var stand = bt.At - to * (0.9f + bt.ButtCm * 0.005f); stand.y = O.Valley.Ground.SurfaceHeight(stand.x, stand.z);
+                yield return Walk(stand, "to a burnt tree for the fist"); yield return LookAt(bt.At, () => true); O.Valley.Camera.Pitch = 12f;
+                int c0 = sw.Contacts.Count, s0 = loop.StrikesAll, fr = 0, un = 0;
+                yield return HoldMouse(5f, () => bt.Falling, (f, u) => { fr = f; un = u; });
+                int real = sw.Contacts.Count - c0;
+                Debug.Log($"LOOPA swing fist, real mouse held 5 s: {loop.StrikesAll - s0} strikes, {real} contacts; the editor unfocused {un} of {fr} frames");
+                if (real < 2)
+                {
+                    Debug.Log("LOOPA swing: the held mouse was NOT counted (LoopRig needs the editor focused): the gate holds the strike instead, for the pose check");
+                    loop.GateHold = true; float tg = Time.time; while (Time.time - tg < 5f && !bt.Falling) yield return null; loop.GateHold = false;
+                }
+                Check(real >= 2 || un > 0, $"SWING fist: a held real mouse swings ({real} contacts) or the editor was unfocused ({un} frames)");
+                SwingCheck(c0, false, "fist on a burnt tree");
+            }
+
+            // 2. the axe (given: the craft path is the old world's gate) on the nearest thin dead tree
+            inv.Inv.Add("axe", "axe"); int ax = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "axe") { ax = i; break; }
+            if (ax >= 0) yield return Press(ax == 9 ? Key.Digit0 : Key.Digit1 + ax); yield return Seconds(0.4f);
+            Check(craft.AxeInHand, $"SWING axe: given and picked by its bar key ({ax + 1}): in the hand");
+            WoodAxe.Standing thin = null; foreach (var t in axe.Trees) if (!t.Burnt && !t.Falling && t.ButtCm < 16f && (thin == null || Flat(t.At - pl.position).magnitude < Flat(thin.At - pl.position).magnitude)) thin = t;
+            if (thin == null || !craft.AxeInHand) Debug.Log($"LOOPA swing axe: skipped (thin tree {thin != null}, axe in hand {craft.AxeInHand})");
+            else
+            {
+                var to = Flat(thin.At - pl.position).normalized; var stand = thin.At - to * (1.0f + thin.ButtCm * 0.005f); stand.y = O.Valley.Ground.SurfaceHeight(stand.x, stand.z);
+                yield return Walk(stand, "to a thin dead tree for the axe"); yield return LookAt(thin.At + Vector3.up, () => true);
+                int c0 = sw.Contacts.Count, fr = 0, un = 0;
+                yield return HoldMouse(8f, () => thin.Falling, (f, u) => { fr = f; un = u; });
+                Debug.Log($"LOOPA swing axe, real mouse held: {sw.Contacts.Count - c0} contacts, tree {thin.ButtCm:0} cm falling {thin.Falling}; unfocused {un} of {fr} frames");
+                SwingCheck(c0, true, "axe on a thin dead tree");
+            }
+            if (craft.AxeInHand) { yield return Press(ax == 9 ? Key.Digit0 : Key.Digit1 + ax); yield return Seconds(0.3f); } // the hand empty again
+
+            // 3. Q puts a cobble down on the snow top where aimed
+            inv.Inv.Add("cobble", "cobble"); int si = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "cobble") { si = i; break; }
+            if (si >= 0 && inv.Inv.Selected != si) yield return Press(si == 9 ? Key.Digit0 : Key.Digit1 + si); yield return Seconds(0.3f);
+            var fw = pl.forward; fw.y = 0f; fw.Normalize(); var aim = pl.position + fw * 1.6f; aim.y = O.Valley.Ground.SurfaceHeight(aim.x, aim.z);
+            yield return LookAt(aim, () => true); yield return Seconds(0.3f);
+            int n0 = inv.Inv.CountOf("cobble"), d0 = inv.StonesDown;
+            yield return Press(Key.Q); yield return Seconds(0.4f);
+            var st = inv.LastStone; float bot = 0f, top = 0f, dist = 0f; bool shown = false;
+            if (st && inv.StonesDown == d0 + 1)
+            {
+                var b = new Bounds(st.transform.position, Vector3.zero); bool any = false;
+                foreach (var r in st.GetComponentsInChildren<Renderer>()) { if (!r.enabled) continue; if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+                shown = any; var c = b.center; float sy = O.Valley.Ground.SurfaceHeight(c.x, c.z); bot = b.min.y - sy; top = b.max.y - sy; dist = Flat(c - pl.position).magnitude;
+            }
+            Check(st && inv.StonesDown == d0 + 1 && inv.Inv.CountOf("cobble") == n0 - 1 && shown && bot >= -0.03f && bot <= 0.03f && top >= 0.015f && dist >= 0.6f && dist <= 2.1f,
+                $"STONE: tap Q with a cobble in the hand puts one down {dist:0.00} m ahead, bottom {bot * 100f:+0.0;-0.0} cm / top {top * 100f:+0.0;-0.0} cm against the snow top, {inv.Inv.CountOf("cobble")} left (was {n0})");
+            if (st) Shot("09_stone_put_down", null, null, $"seed {seed}: a cobble put down with Q on the snow top");
+        }
+
         static IEnumerator NightShake(NightScene ns, LoopRig loop, WoodFireRig rig, GE.Survival.Camp.CampRig camp)
         {
             var axe = Object.FindAnyObjectByType<WoodAxe>(); var lt = GE.Survival.FireScene.LookTest.I;
             WoodAxe.Standing bt = null; foreach (var t in camp.Burnt) if (t != null && t.Go && !t.Falling && axe.Trees.Contains(t) && (bt == null || Flat(t.At - ns.Camp).magnitude < Flat(bt.At - ns.Camp).magnitude)) bt = t;
             { float m = RenderSettings.fogMode == FogMode.Linear ? RenderSettings.fogEndDistance : Mathf.Sqrt(3f) / Mathf.Max(1e-4f, RenderSettings.fogDensity); // where 95 % is gone
-              Debug.Log($"LOOPA fog night: {RenderSettings.fogMode}, start {RenderSettings.fogStartDistance:0} end {RenderSettings.fogEndDistance:0} density {RenderSettings.fogDensity:0.000}: 95 % gone by {m:0} m (day {T.Settings.dayFogEndM:0} m)");
-              Check(m <= T.Settings.dayFogEndM + 1f, $"FOG: the night's sight ({m:0} m) is no longer than the day's ({T.Settings.dayFogEndM:0} m)"); }
+              var dfn = Object.FindAnyObjectByType<GE.Survival.Camp.DayFog>();
+              Debug.Log($"LOOPA fog night: {RenderSettings.fogMode}, start {RenderSettings.fogStartDistance:0} end {RenderSettings.fogEndDistance:0} density {RenderSettings.fogDensity:0.000}: 95 % gone by {m:0} m; day veil weight {(dfn ? 1f - dfn.NightW : -1f):0.00}");
+              Check(m <= 45f && (dfn == null || dfn.NightW > 0.99f), $"FOG: the night is unchanged (exp2, 95 % gone by {m:0} m) with no day tail"); }
             if (bt == null || lt == null) { Debug.Log($"LOOPA shake: no standing burnt tree ({bt != null}) or no look test ({lt != null})"); yield break; }
             var toward = Flat(bt.At - ns.Camp).normalized; var stand = bt.At - toward * (0.9f + bt.ButtCm * 0.005f); stand.y = O.Valley.Ground.SurfaceHeight(stand.x, stand.z);
             yield return Walk(stand, "to a burnt tree at night"); yield return LookAt(bt.At, () => true); O.Valley.Camera.Pitch = 12f;

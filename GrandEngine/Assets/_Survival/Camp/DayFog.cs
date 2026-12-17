@@ -1,0 +1,159 @@
+using GE.Survival.One;
+using GE.Survival.Terrain;
+using UnityEngine;
+
+namespace GE.Survival.Camp
+{
+    // FOG-DAY 2 (director 12-17). The day's sight in two parts:
+    //   the NEAR FADE (from fogClearM (0: at the eye) a light low start, fogLowShare at fogLowM, so the body keeps a light fog; then a
+    //   smooth curve: half at fogHalfM, 90 % at fogNinetyM, tailFog by fogKneeM): a veil drawn from
+    //   the depth texture over the opaque scene (DayFogVeil);
+    //   the TAIL: past the knee the veil holds tailFog (98 %): shapes you are not sure of, out to the tail end, where Unity's own
+    //   linear fog (start the knee, end the tail end) takes the rest. The tail end drifts all the time between tailNearM and tailFarM:
+    //   a slow noise field the wind carries over the player (banks arrive from windward).
+    //   A LIFT, about liftsPerDay a game day for liftS: the tail runs out past the far land and the peaks show faintly (liftHaze).
+    //   WEATHER pulls the whole curve in: the weather's own day sight (DayLook / the snow ladder) against weatherRefSightM; at
+    //   weatherWorstSightM the curve is worstScale and there is no tail. NIGHT: the veil fades out with the night look (LookTest),
+    //   whose own fog is unchanged. F8's Night1 step: plain 4-38 m, no veil.
+    // Runs after the weather's day look (6000, 6100) and before the night look (6200), which blends from what this writes.
+    [DefaultExecutionOrder(6150)]
+    public sealed class DayFog : MonoBehaviour
+    {
+        public static float ForceDrift = -1f, ForceLift = -1f;   // gates: 0..1 (-1 = live)
+        public float Drift { get; private set; }                  // 0 = the tail at tailNearM, 1 = at tailFarM
+        public float Lift { get; private set; }
+        public float Scale { get; private set; } = 1f;           // the weather's pull (1 = the set curve)
+        public float TailShare { get; private set; } = 1f;       // 0 = no tail (the worst blizzard)
+        public float TailEndM { get; private set; }
+        public float NightW { get; private set; }
+        public Vector4 Points { get; private set; }               // clear, half, ninety, knee, m (scaled)
+        public float Cap { get; private set; }
+        public bool On { get; private set; }
+        public float LiftAtS { get; private set; } = -1f;         // this game day's lift start (clock seconds into the cycle)
+
+        FarLand far; TerrainOne T; OneRig one; Material mat; MeshRenderer mr; Vector2 windOff; int liftDay = int.MinValue, dayCount; float lastClockT = -1f;
+
+        void LateUpdate()
+        {
+            if (!T) { T = FindAnyObjectByType<TerrainOne>(); one = FindAnyObjectByType<OneRig>(); }
+            var s = T ? T.Settings : null;
+            if (!T || !T.Ready || s == null || !s.dayFogOn || !T.DayFogSet || !RenderSettings.fog) { Veil(false); On = false; return; }
+            if (T.FogStepNow != 0) { RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 4f; RenderSettings.fogEndDistance = 38f; Veil(false); On = false; return; } // F8: Night1
+            On = true; float dt = Time.deltaTime;
+
+            // the weather's pull: its own day sight (written this frame by the day look or the snow ladder)
+            float sight = WeatherSight(s);
+            float w = sight < 0f ? 1f : Mathf.Clamp01(Mathf.InverseLerp(s.weatherWorstSightM, s.weatherRefSightM, sight));
+            Scale = Mathf.Lerp(s.worstScale, 1f, w); TailShare = w;
+
+            // the drift: a slow noise field the wind moves over the player, plus its own slow change
+            var wind = one && one.Snow ? one.Snow.WindToward * (one.Snow.Weather != null ? one.Snow.Weather.WindMs : 0f) : Vector2.zero;
+            windOff += wind * dt;
+            var p = one && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : Vector3.zero;
+            float L = Mathf.Max(10f, s.tailDriftM), tt = Time.time / Mathf.Max(1f, s.tailDriftS);
+            float n = Mathf.PerlinNoise((p.x - windOff.x) / L + 17.3f + tt * 0.37f, (p.z - windOff.y) / L + 5.1f + tt * 0.21f);
+            n = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.7f, n)); // Perlin sits round 0.5: spread it over the range
+            Drift = ForceDrift >= 0f ? Mathf.Clamp01(ForceDrift) : n;
+
+            // the lift: one window a game day, at a time the day's number picks, by full day only
+            Lift = ForceLift >= 0f ? Mathf.Clamp01(ForceLift) : LiftNow(s);
+
+            NightW = FireScene.LookTest.I ? Mathf.Clamp01(FireScene.LookTest.I.Weight) : 0f;
+            float k = Scale;
+            Points = new Vector4(s.fogClearM * k, s.fogHalfM * k, s.fogNinetyM * k, s.fogKneeM * k);
+            LowM = Mathf.Max(Points.x + 0.1f, s.fogLowM * k); LowShare = Mathf.Clamp(s.fogLowShare, 0f, 0.45f);
+            float tail = Mathf.Lerp(s.tailNearM, s.tailFarM, Drift) * k;
+            tail = Mathf.Lerp(Points.w + 1f, tail, TailShare);                                     // no tail in the worst
+            TailEndM = Mathf.Lerp(tail, Mathf.Max(tail, (T.Settings.farRadius + 500f) * 3f), Lift * Lift);
+            Cap = Mathf.Lerp(s.tailFog, s.liftHaze, Lift);
+
+            // Unity's own fog: the tail (from the knee to the tail end); toward the night, toward the near fade's linear match, so the
+            // night look's blend starts from a sight like the veil's (no brighter gap at dusk)
+            float st = Mathf.Lerp(Points.w, Points.x + (Points.y - Points.x) * 0.2f, NightW), en = Mathf.Lerp(TailEndM, Points.z * 1.08f, NightW);
+            RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = st; RenderSettings.fogEndDistance = Mathf.Max(st + 1f, en);
+            var cam = Camera.main; if (cam) cam.farClipPlane = Mathf.Max(cam.farClipPlane, RenderSettings.fogEndDistance + 5f);
+            // the curve's slopes: the low start's own at fogLowM (no kink), the mean of the two sides' at half and ninety, flat at the knee
+            float s0 = LowShare / Mathf.Max(0.01f, LowM - Points.x), s1 = (0.5f - LowShare) / Mathf.Max(0.01f, Points.y - LowM),
+                  s2 = 0.4f / Mathf.Max(0.01f, Points.z - Points.y), s3 = (Cap - 0.9f) / Mathf.Max(0.01f, Points.w - Points.z);
+            Slopes = new Vector3(Mathf.Min(s0, 3f * s1), 0.5f * (s1 + s2), Mathf.Min(0.5f * (s2 + s3), 3f * Mathf.Max(0f, s3)));
+            Veil(true);
+            // the far land: its own fog share falls with the lift, so the peaks show through the veil's liftHaze alone
+            if (!far) far = FindAnyObjectByType<FarLand>();
+            if (far) far.SetFogMax(Mathf.Lerp(T.Settings.shape.valley.farHazeMax, 0f, Lift));
+        }
+
+        float WeatherSight(TerrainSettings s)
+        {
+            var dl = one ? one.GetComponent<WeatherLook.DayLook>() : null;
+            if (dl && dl.isActiveAndEnabled && dl.SightM >= 0f) return dl.SightM;
+            var si = one ? one.GetComponent<WeatherLook.SnowIntensity>() : null;
+            if (si && si.isActiveAndEnabled && si.Settings) return WeatherLook.SnowIntensity.Sample(si.Settings.daySightM, si.FogValue >= 0f ? si.FogValue : si.Value);
+            return -1f;
+        }
+
+        float LiftNow(TerrainSettings s)
+        {
+            if (one == null || one.Clock == null || s.liftsPerDay <= 0f || s.liftS <= 0f) return 0f;
+            var c = one.Clock; float cyc = DayClock.CycleS(c.S), day = DayClock.DayS(c.S);
+            float ct = Mathf.Repeat(c.T, cyc); if (lastClockT >= 0f && ct < lastClockT - cyc * 0.5f) dayCount++; lastClockT = ct; // a new day: the clock rolled over
+            int dayN = dayCount;
+            if (dayN != liftDay)
+            {
+                liftDay = dayN; var r = new System.Random(dayN * 7919 + (T ? T.Seed : 0));
+                LiftAtS = r.NextDouble() < Mathf.Clamp01(s.liftsPerDay) ? Mathf.Lerp(0.2f, 0.75f, (float)r.NextDouble()) * day : -1f;
+            }
+            if (LiftAtS < 0f) return 0f;
+            float t = Mathf.Repeat(c.T, cyc) - LiftAtS, ramp = Mathf.Clamp(s.liftRampS, 0.1f, s.liftS * 0.5f);
+            if (t < 0f || t > s.liftS) return 0f;
+            return Mathf.SmoothStep(0f, 1f, Mathf.Min(t / ramp, (s.liftS - t) / ramp));
+        }
+
+        void Veil(bool on)
+        {
+            var cam = Camera.main;
+            if (!on || !cam) { if (mr) mr.enabled = false; if (far && T && T.Settings) far.SetFogMax(T.Settings.shape.valley.farHazeMax); return; }
+            if (!mr)
+            {
+                var sh = Shader.Find("GE/DayFogVeil"); if (!sh) { Debug.LogError("FOG: GE/DayFogVeil shader missing"); enabled = false; return; }
+                mat = new Material(sh) { name = "day fog veil" };
+                var go = new GameObject("day fog veil"); go.layer = cam.gameObject.layer;
+                var mf = go.AddComponent<MeshFilter>(); var m = new Mesh { name = "day fog veil" };
+                m.vertices = new[] { new Vector3(-1f, -1f, 0f), new Vector3(-1f, 1f, 0f), new Vector3(1f, 1f, 0f), new Vector3(1f, -1f, 0f) };
+                m.triangles = new[] { 0, 1, 2, 0, 2, 3 }; m.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f); mf.sharedMesh = m;
+                mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
+            }
+            if (mr.transform.parent != cam.transform) { mr.transform.SetParent(cam.transform, false); mr.transform.localPosition = Vector3.forward; }
+            mr.enabled = true;
+            var fc = RenderSettings.fogColor; mat.SetVector("_VeilCol", new Vector4(fc.r, fc.g, fc.b, 1f - NightW));
+            mat.SetVector("_VeilD", new Vector4(LowM, Points.y, Points.z, Points.w)); mat.SetFloat("_VeilCap", Cap);
+            mat.SetVector("_VeilV", new Vector4(LowShare, Cap, Points.x, 0f)); mat.SetVector("_VeilM", new Vector4(Slopes.x, Slopes.y, Slopes.z, 0f));
+        }
+
+        // the fog share at a distance as drawn (the veil, then Unity's linear fog), for the gate
+        public float ShareAt(float d)
+        {
+            float v = Mathf.Min(VeilShare(d), Cap) * (1f - NightW);
+            float st = RenderSettings.fogStartDistance, en = RenderSettings.fogEndDistance, b = Mathf.Clamp01((d - st) / Mathf.Max(0.01f, en - st));
+            return 1f - (1f - v) * (1f - b);
+        }
+        public float LowM { get; private set; }
+        public float LowShare { get; private set; }
+        public Vector3 Slopes { get; private set; }
+        static float H(float d, float xa, float xb, float va, float vb, float ma, float mb) // as the shader's
+        {
+            float h = Mathf.Max(0.01f, xb - xa), t = Mathf.Clamp01((d - xa) / h), t2 = t * t, t3 = t2 * t;
+            return (2 * t3 - 3 * t2 + 1) * va + (t3 - 2 * t2 + t) * h * ma + (-2 * t3 + 3 * t2) * vb + (t3 - t2) * h * mb;
+        }
+        float VeilShare(float d)
+        {
+            var D = Points;
+            if (d <= D.x) return 0f;
+            if (d <= LowM) return LowShare * (d - D.x) / Mathf.Max(0.01f, LowM - D.x);
+            if (d <= D.y) return H(d, LowM, D.y, LowShare, 0.5f, Slopes.x, Slopes.y);
+            if (d <= D.z) return H(d, D.y, D.z, 0.5f, 0.9f, Slopes.y, Slopes.z);
+            if (d <= D.w) return H(d, D.z, D.w, 0.9f, Cap, Slopes.z, 0f);
+            return Cap;
+        }
+        void OnDestroy() { if (mat) Destroy(mat); if (mr) Destroy(mr.gameObject); }
+    }
+}

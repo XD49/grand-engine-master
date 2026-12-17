@@ -15,8 +15,25 @@ MonoBehaviour:
   seed: 1
   newSeedEachPlay: 0
   bareSoil: {r: 0.34, g: 0.32, b: 0.3, a: 1}
-  dayFogStartM: 10
-  dayFogEndM: 90
+  dayFogOn: 1
+  fogClearM: 0
+  fogLowM: 10
+  fogLowShare: 0.1
+  fogHalfM: 30
+  fogNinetyM: 45
+  fogKneeM: 60
+  tailFog: 0.98
+  tailNearM: 60
+  tailFarM: 250
+  tailDriftM: 600
+  tailDriftS: 100
+  liftsPerDay: 1
+  liftS: 50
+  liftRampS: 12
+  liftHaze: 0.975
+  weatherRefSightM: 35
+  weatherWorstSightM: 15
+  worstScale: 0.31
   patchSize: 1024
   cellSize: 0.5
   chunkSize: 32
