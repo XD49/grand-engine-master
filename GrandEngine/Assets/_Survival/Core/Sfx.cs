@@ -35,13 +35,13 @@ namespace GE.Survival.Core
             var s = new GameObject(name).AddComponent<AudioSource>(); s.transform.SetParent(parent, false);
             s.playOnAwake = false; s.rolloffMode = AudioRolloffMode.Linear; s.minDistance = 2f; s.maxDistance = 45f; s.dopplerLevel = 0f; return s;
         }
-        public static void Play(string id, Vector3 at, float vol = 1f) => Shot(id, at, vol, 1f);
-        public static void Play2D(string id, float vol = 1f) => Shot(id, Vector3.zero, vol, 0f);
-        static void Shot(string id, Vector3 at, float vol, float blend)
+        public static void Play(string id, Vector3 at, float vol = 1f, float pitch = 1f) => Shot(id, at, vol, 1f, pitch);
+        public static void Play2D(string id, float vol = 1f, float pitch = 1f) => Shot(id, Vector3.zero, vol, 0f, pitch);
+        static void Shot(string id, Vector3 at, float vol, float blend, float pitch = 1f)
         {
             var a = Get(id); if (a.Length == 0) return; Root();
             var s = pool[next]; next = (next + 1) % pool.Count; if (!s) return;
-            s.transform.position = at; s.spatialBlend = blend; s.pitch = Random.Range(0.94f, 1.06f); s.volume = Mathf.Clamp01(vol * Master);
+            s.transform.position = at; s.spatialBlend = blend; s.pitch = pitch * Random.Range(0.94f, 1.06f); s.volume = Mathf.Clamp01(vol * Master);
             s.clip = a[Random.Range(0, a.Length)]; s.loop = false; s.Play();
         }
         // a looping source by key (made once); the caller moves it (3D) and sets its volume each frame; vol 0 pauses it

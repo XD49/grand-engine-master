@@ -178,9 +178,64 @@ namespace GE.Survival.FireScene
         }
         bool LetGoDragged()
         {
-            var p = Dragged; Dragged = null; p.Carried = false; var mid = (p.A + p.B) * 0.5f; PlaceAt(p, mid, p.B - p.A);
+            var p = Dragged; Dragged = null; p.Carried = false; var mid = (p.A + p.B) * 0.5f; PlaceAt(p, mid, p.B - p.A); if (PitPullM > 0f) PitPull(p);
             if (p.AnyHot) CaughtAfter[p.Id] = 0f; Say($"let the {p.Name} go"); return true;
         }
+        // CATCH-3 (Lead 12-17: the lying tree must catch dependably, "fire is easy"): a dragged stem let go with an end over a live fire
+        // pit slides into the hollow: that end comes to rest on the hot wood there (the nearest burning or ember segment in the pit),
+        // the stem along the line from its other end. A flame reaches 0.12 m sideways but 0.48 m straight up, so an end left at the
+        // pit's side never caught. Off (0) in every scene but the ones that set it (Survival_Loop's camp): m past the pit's edge
+        [System.NonSerialized] public float PitPullM;
+        public int PitPulls { get; private set; }
+        public float PitPullLastM { get; private set; } = -1f;
+        void PitPull(WoodPiece p)
+        {
+            // the hot wood nearest the pit's centre (the outer embers are the weakest), the end laid just past it so the stem lies across them
+            Vector3 best = default; float bd = float.MaxValue, bs = float.MaxValue; bool aEnd = true;
+            foreach (var pit in W.Pits.Pits)
+            {
+                if (!pit.Live) continue;
+                for (int e = 0; e < 2; e++)
+                {
+                    var E = e == 0 ? p.A : p.B; var ef = new Vector2(E.x, E.z); if (Vector2.Distance(ef, pit.At) > pit.R + PitPullM) continue;
+                    foreach (var q in W.Pieces)
+                    {
+                        if (q == p || q.Held) continue;
+                        foreach (var sg in q.S)
+                        {
+                            if (sg.S != SegState.Burning && sg.S != SegState.Ember) continue;
+                            var sf = new Vector2(sg.At.x, sg.At.z); if (Vector2.Distance(sf, pit.At) > pit.R + 0.3f) continue;
+                            float sc = Vector2.Distance(sf, pit.At) + 0.25f * Vector2.Distance(ef, sf); if (sc < bs) { bs = sc; bd = Vector2.Distance(ef, sf); best = sg.At; aEnd = e == 0; }
+                        }
+                    }
+                }
+            }
+            if (bd == float.MaxValue) { DropEndInPit(p); return; }
+            var other = aEnd ? p.B : p.A; var dir = new Vector3(best.x - other.x, 0f, best.z - other.z); if (dir.sqrMagnitude < 1e-4f) return; dir.Normalize();
+            var mid = new Vector3(best.x, 0f, best.z) + dir * (0.15f - p.Len * 0.5f); mid.y = (p.A.y + p.B.y) * 0.5f;
+            PlaceAt(p, mid, aEnd ? -dir : dir); PitPulls++; PitPullLastM = bd; DropEndInPit(p);
+            Debug.Log($"WOODFIRE pit pull: the {p.Name}'s end {bd:0.00} m onto the hot wood in the pit");
+        }
+
+        // SNOW-MARK (director 12-17): at the pit's edge a stem's end goes down into the pit, not bridging over it: an end inside a live pit
+        // drops to the pit floor (onto the wood there), the other end stays; the stem is left there still (the bodies would lift it out)
+        public int PitDrops { get; private set; }
+        void DropEndInPit(WoodPiece p)
+        {
+            float r = VisR(p);
+            for (int e = 0; e < 2; e++)
+            {
+                var E = e == 0 ? p.A : p.B; bool inPit = false;
+                foreach (var pit in W.Pits.Pits) if (pit.Live && Vector2.Distance(new Vector2(E.x, E.z), pit.At) < pit.R - 0.05f) inPit = true;
+                if (!inPit) continue;
+                float floor = bound.SurfaceHeight(E.x, E.z) + r;
+                foreach (var q in W.Pieces) { if (q == p || q.Held) continue; foreach (var sg in q.S) if (Vector2.Distance(new Vector2(sg.At.x, sg.At.z), new Vector2(E.x, E.z)) < 0.25f) floor = Mathf.Max(floor, sg.At.y + q.R + r); }
+                if (E.y - floor < 0.03f) continue;
+                if (e == 0) p.A.y = floor; else p.B.y = floor; p.Layout(); bodies?.Put(p, false); PitDrops++;
+                Debug.Log($"WOODFIRE pit drop: the {p.Name}'s end down {E.y - floor:0.00} m into the pit");
+            }
+        }
+
         // out of the hands and into the air (it stays Held, a torch, until it is down)
         void Off(WoodPiece p) { Hands.Remove(p); if (Live == p) Live = null; airborne[p] = SceneS; }
         // the armful's next piece comes up into the hand
@@ -205,6 +260,41 @@ namespace GE.Survival.FireScene
             for (int k = 0; k <= 4; k++) { var q = Vector3.Lerp(p.A, p.B, k / 4f); need = Mathf.Max(need, g.SurfaceHeight(q.x, q.z) + r - q.y); }
             if (need <= 0.005f) return;
             p.A += Vector3.up * need; p.B += Vector3.up * need; if (t != null) { t.Thaw(); Pose(t, p); t.Freeze(); } SnowLifts++;
+        }
+        // SNOW-MARK (director 12-17): wood the player drops, sets down or throws presses a dent the piece's own shape into the loose snow
+        // (the footprints' stamp), by its weight per metre and its fall; it rests in it. Guesses: under DentMinKg (kindling, sticks) no dent;
+        // a split log a few cm, a round more; never deeper than the loose snow. The born scatter never comes through here (it was snowed on)
+        [System.NonSerialized] public float DentMinKg = 3f, DentBaseM = 0.006f, DentPerKgM = 0.0035f, DentMaxM = 0.1f, DentFallShare = 0.6f;
+        public int Dents { get; private set; }
+        public float DentLastM { get; private set; }
+        GE.Survival.Core.SnowPrints dentPrints;
+        void Dent(WoodPiece p, HoldPiece t, float airS)
+        {
+            if (!dentPrints) dentPrints = one.Move && one.Move.Prints ? one.Move.Prints : one.HostObject.GetComponent<GE.Survival.Core.SnowPrints>(); if (!dentPrints || dentPrints.Data == null) return;
+            var m = (p.A + p.B) * 0.5f; var ax = p.B - p.A; ax.y = 0f; if (ax.sqrMagnitude < 1e-6f) ax = Vector3.forward;
+            float kg = p.Kg + p.S[0].Water * p.S.Length; if (kg < DentMinKg) return; // director 12-17: only heavy pieces (3 kg up) dent
+            float kgm = kg / Mathf.Max(0.1f, p.Len), r = VisR(p);
+            float top = dentPrints.UntouchedTop(m.x, m.z), loose = one.Valley.Ground is GE.Survival.Core.IFirmGround fg ? fg.LooseDepth(m.x, m.z) : 0f;
+            float depth = Mathf.Min(Mathf.Clamp((DentBaseM + DentPerKgM * kgm) * (1f + DentFallShare * Mathf.Clamp01(airS)), 0.005f, DentMaxM), loose);
+            if (depth < 0.005f) return;
+            if (dentPrints.PressBox(m, ax, Mathf.Max(0.05f, ax.magnitude * 0.5f + r * 0.5f), Mathf.Max(0.03f, r), top - depth) <= 0) return;
+            Dents++; DentLastM = depth;
+            // it rests in its dent: down by the depth, no lower than its own rest on the firm ground
+            p.A += Vector3.down * depth; p.B += Vector3.down * depth; if (t != null) { t.Thaw(); Pose(t, p); t.Freeze(); }
+        }
+        // the cobble put down (LoopInventory, one-off OK 12-17): the same dent, an oval its size (a stone of 2600 kg/m3), it sits in it;
+        // returns the depth. Set, not thrown: no fall share
+        [System.NonSerialized] public float DentStoneMaxM = 0.06f;
+        public float StoneDent(Vector3 at, Vector3 size, float yawDeg)
+        {
+            if (!dentPrints) dentPrints = one.Move && one.Move.Prints ? one.Move.Prints : one.HostObject.GetComponent<GE.Survival.Core.SnowPrints>(); if (!dentPrints || dentPrints.Data == null) return 0f;
+            float kg = 2600f * 4f / 3f * Mathf.PI * size.x * size.y * size.z / 8f; if (kg < DentMinKg) return 0f;
+            float top = dentPrints.UntouchedTop(at.x, at.z), loose = one.Valley.Ground is GE.Survival.Core.IFirmGround fg ? fg.LooseDepth(at.x, at.z) : 0f;
+            float depth = Mathf.Min(Mathf.Clamp(DentBaseM + DentPerKgM * kg / Mathf.Max(0.05f, size.x), 0.005f, DentStoneMaxM), loose);
+            if (depth < 0.005f) return 0f;
+            var f = Quaternion.Euler(0f, yawDeg, 0f) * Vector3.forward;
+            if (dentPrints.PressBox(at, f, size.z * 0.5f, size.x * 0.5f, top - depth) <= 0) return 0f;
+            Dents++; DentLastM = depth; return depth;
         }
         static void Pose(HoldPiece t, WoodPiece p)
         {
@@ -253,7 +343,7 @@ namespace GE.Survival.FireScene
                 else if (SceneS - kv.Value > 0.1f && InLooseSnow(p, t)) { p.A = t.A; p.B = t.B; t.Freeze(); SnowCatches++; }
                 else if (SceneS - kv.Value > AirMaxS) { var m = (t.A + t.B) * 0.5f; PlaceAt(p, m, t.B - t.A); t.Thaw(); Pose(t, p); t.Freeze(); ForcedRests++; Debug.Log($"WOODFIRE the {p.Name} did not come to rest in {AirMaxS:0} s: laid down level"); }
                 else continue;
-                OnSnowTop(p, t);
+                OnSnowTop(p, t); Dent(p, t, SceneS - kv.Value);
                 GE.Survival.Core.Sfx.Play("log_drop_snow", (p.A + p.B) * 0.5f, Mathf.Clamp(0.3f + 0.1f * p.Kg, 0.3f, 0.8f)); // SFX-1: it lands (thrown, dropped, set down)
                 p.Held = false; p.Layout(); PlacedAt[p.Id] = SceneS; if (p.AnyHot) CaughtAfter[p.Id] = 0f; else CaughtAfter.Remove(p.Id); landed.Add(p);
             }

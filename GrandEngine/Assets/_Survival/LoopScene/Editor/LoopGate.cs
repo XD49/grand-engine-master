@@ -206,6 +206,7 @@ namespace GE.Survival.LoopScene.EditorTools
             yield return RealInput(ns, rig, camp);
             yield return SwingAndStones(ns, loop, rig, camp);
             yield return PitProbe(ns, rig);
+            yield return LyingCatch(ns, rig, camp);
 
             // 3. the placed items near home
             yield return Seconds(8f);
@@ -404,6 +405,97 @@ namespace GE.Survival.LoopScene.EditorTools
             InputSystem.QueueStateEvent(ms, new MouseState { position = at }.WithButton(MouseButton.Left, true)); yield return Frames(2);
             InputSystem.QueueStateEvent(ms, new MouseState { position = at }); yield return Frames(3);
         }
+        // CATCH-3 (Lead 12-17: the lying tree must catch dependably, the game's first act): from three bearings, by the keys (F on an end,
+        // the walk dragging it, F to let go, F on the far end, the walk pushing it in, F), a tree as the camp lays it goes into the dying
+        // fire as the camp lays it again (the wood near the mark cleared, the dying fire laid anew, no feeding): it catches each time
+        static void AimAt(Vector3 at)
+        {
+            var cam = O.Valley.Camera; var c = cam.transform.position; var d = at - c; var fl = Flat(d);
+            cam.Yaw = Mathf.Atan2(fl.x, fl.z) * Mathf.Rad2Deg; cam.Pitch = Mathf.Atan2(-d.y, Mathf.Max(0.05f, fl.magnitude)) * Mathf.Rad2Deg;
+        }
+        static IEnumerator TakeEndOf(WoodFireRig rig, WoodPiece p, bool endA, float back)
+        {
+            foreach (float ang in new[] { 0f, 30f, -30f, 60f, -60f, 90f, -90f })
+            {
+                Vector3 end = endA ? p.A : p.B, other = endA ? p.B : p.A; var out1 = Flat(end - other).normalized;
+                var at = end + Quaternion.Euler(0f, ang, 0f) * out1 * (back + 0.8f); at.y = O.Valley.Ground.SurfaceHeight(at.x, at.z); // Walk stops 0.8 m short
+                yield return Walk(at, "to an end", 40f);
+                for (int k = 0; k < 6; k++) { AimAt(end - out1 * 0.25f + Vector3.up * 0.05f); yield return Frames(2); }
+                Debug.Log($"LOOPA catch take [{ang:0}]: body {Flat(O.Valley.Player.transform.position - end).magnitude:0.00} m from the end, aimed {(rig.Aimed != null ? rig.Aimed.Name + (rig.Aimed == p ? " (it)" : "") : "nothing")}, hands {rig.Hands.Count}, dragged {(rig.Dragged != null ? rig.Dragged.Name : "-")}");
+                if (rig.Aimed != p) continue;
+                yield return Press(Key.F); yield return Frames(4);
+                if (rig.Dragged == p) yield break;
+                if (rig.Dragged != null || rig.Hands.Count > 0) { yield return Press(Key.Q); yield return Frames(4); }
+            }
+        }
+        static IEnumerator LyingCatch(NightScene ns, WoodFireRig rig, GE.Survival.Camp.CampRig camp)
+        {
+            var src = camp.Lying; float cm = src != null ? src.Cm : 10f, len = src != null ? src.Len : 4f; var gd = O.Valley.Ground;
+            var dying = typeof(NightScene).GetMethod("DyingFire", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var c = ns.Camp; int caught = 0, tries = 0;
+            var cb = rig.GetComponent<ColdBody>(); bool hold0 = cb && cb.Hold; if (cb) { cb.Warmth = 100f; cb.Hold = true; } // the trials test the fire, not the cold (the long gate froze him once)
+            { var pp = O.Valley.Player.transform.position; var eye = pp + Flat(pp - c).normalized * 2.6f + Vector3.up * 1.6f; Shot("01p_plain_body", eye, pp + Vector3.up * 0.9f, "PLAIN-BODY: the player's body by the fire"); }
+            for (int k = 0; k < 6 && (rig.Hands.Count > 0 || rig.Dragged != null); k++) { yield return Press(Key.Q); yield return Frames(4); }
+            foreach (float off in new[] { 0f, 110f, -110f })
+            {
+                // the bearing: off the land side, nudged till the tree's place is dry and walkable
+                Vector3 u = Vector3.zero, m = Vector3.zero; bool found = false;
+                for (int n = 0; n < 8 && !found; n++) { u = Quaternion.Euler(0f, off + (n % 2 == 0 ? 1 : -1) * 15f * ((n + 1) / 2), 0f) * camp.LandDir; m = c + u * 6f; m.y = gd.SurfaceHeight(m.x, m.z); found = camp.Reachable(m, 1.5f); }
+                if (!found) { Debug.Log($"LOOPA catch [{off:0}]: no dry walkable place"); continue; }
+                tries++;
+                // the camp as at the wake: no wood within 3 m of the mark, the dying fire laid anew
+                rig.W.Pieces.RemoveAll(q => !q.Held && !q.Carried && Flat(q.Mid - c).magnitude < 3f + q.Len * 0.5f);
+                dying?.Invoke(ns, null); yield return Seconds(1f);
+                var across = Vector3.Cross(Vector3.up, u).normalized; var tree = rig.W.MakeOf("trunk", cm, len, rig.startWet, m - across * len * 0.5f, m + across * len * 0.5f);
+                rig.W.Pieces.Add(tree); rig.PlaceAt(tree, m, across); yield return Seconds(1f);
+                string hot = ""; foreach (var q in rig.W.Pieces) foreach (var sg in q.S) if (sg.S == SegState.Burning || sg.S == SegState.Ember) { hot += $"{q.Name} {sg.S.ToString()[0]} {Flat(sg.At - c).magnitude:0.00} m dy {sg.At.y - gd.SurfaceHeight(c.x, c.z):+0.00;-0.00}; "; }
+                var pit = rig.W.Pits.Near(new Vector2(c.x, c.z));
+                Debug.Log($"LOOPA catch [{off:0}]: tree {cm:0} cm x {len:0.0} m at {Flat(m - c).magnitude:0.0} m, bearing {Mathf.Atan2(u.x, u.z) * Mathf.Rad2Deg:0}; pit r {(pit != null ? pit.R : 0f):0.00}; camp {ns.CampKw():0.00} kW; hot wood: {hot}");
+                // F on its near end, the walk home drags it (it trails), F lets go
+                bool aNear = Flat(tree.A - c).magnitude < Flat(tree.B - c).magnitude;
+                yield return TakeEndOf(rig, tree, aNear, 0.8f);
+                if (rig.Dragged != tree) { Check(false, $"CATCH [{off:0}]: F on the tree's end takes it to drag"); continue; }
+                var home = c + u * 1.8f; home.y = gd.SurfaceHeight(home.x, home.z); yield return Walk(home, "drag home", 60f);
+                yield return Press(Key.F); yield return Frames(4);
+                // F on its far end, walk it in along its line, the inner end into the pit; F lets go
+                bool aFar = Flat(tree.A - c).magnitude > Flat(tree.B - c).magnitude;
+                yield return TakeEndOf(rig, tree, aFar, 0.75f);
+                if (rig.Dragged != tree) { Check(false, $"CATCH [{off:0}]: F on the far end takes it to push"); continue; }
+                float Inner() => Mathf.Min(Flat(tree.A - c).magnitude, Flat(tree.B - c).magnitude);
+                {   // swing it to point at the mark (sideways about its end on the ground), then walk in along it
+                    bool aIn = Flat(tree.A - c).magnitude < Flat(tree.B - c).magnitude; var inner = Flat(aIn ? tree.A : tree.B); var grip = Flat(aIn ? tree.B : tree.A);
+                    var radial = (inner - Flat(c)).sqrMagnitude > 0.01f ? (inner - Flat(c)).normalized : (grip - inner).normalized;
+                    var swing = inner + radial * (Flat(grip - inner).magnitude + Flat(grip - O.Valley.Player.transform.position).magnitude); swing.y = gd.SurfaceHeight(swing.x, swing.z);
+                    yield return Walk(swing, "swing it", 20f);
+                    // walk in along its line (the walker's stick, as Walk does) till the inner end is in the pit or the body at its edge
+                    var w = O.Valley.Player; var inp = Object.FindAnyObjectByType<GE.Survival.Core.WalkerInput>(); if (inp) inp.enabled = false; float tp = Time.time;
+                    var pitR = rig.W.Pits.Near(new Vector2(c.x, c.z)); float stopIn = pitR != null ? Mathf.Max(0.25f, pitR.R * 0.6f) : 0.3f;
+                    // steered as a player does: toward where the held end must be for the inner end to sit on the mark (the stem's line
+                    // now, from the mark back), so a sideways step swings it onto the mark as it goes in
+                    while (Time.time - tp < 25f && Inner() > stopIn && rig.Dragged == tree)
+                    {
+                        bool ai = Flat(tree.A - c).magnitude < Flat(tree.B - c).magnitude; var inE = Flat(ai ? tree.A : tree.B); var grE = Flat(ai ? tree.B : tree.A);
+                        var want = Flat(c) + (grE - inE).normalized * Flat(grE - inE).magnitude + (Flat(w.transform.position) - grE);
+                        var v = want - Flat(w.transform.position); if (v.magnitude < 0.05f) v = Flat(c) - Flat(w.transform.position);
+                        float yaw = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; w.Yaw = yaw; O.Valley.Camera.Yaw = yaw; w.Move = new Vector2(0f, Mathf.Clamp01(v.magnitude * 2f + 0.3f)); w.Sprint = false; Frame(); yield return null;
+                    }
+                    w.Move = Vector2.zero; if (inp) inp.enabled = true; yield return Frames(4);
+                    Debug.Log($"LOOPA catch push: {Time.time - tp:0.0} s, inner end {Inner():0.00} m from the mark (stop at {stopIn:0.00}), body {Flat(w.transform.position - c).magnitude:0.00} m, still dragged {rig.Dragged == tree}");
+                }
+                float inner0 = Inner(); int pulls0 = rig.PitPulls;
+                yield return Press(Key.F); yield return Frames(6);
+                float inner1 = Inner(), t0 = Time.time; bool burns = false;
+                while (Time.time - t0 < 120f && !burns) { foreach (var sg in tree.S) if (sg.S == SegState.Burning) burns = true; yield return null; }
+                int hi = 0; for (int q = 1; q < tree.S.Length; q++) if (tree.S[q].Heat > tree.S[hi].Heat) hi = q;
+                if (burns) caught++;
+                Check(burns, $"CATCH [{off:0}]: dragged in and let go, the dying fire alone lights it: {(burns ? $"flame {Time.time - t0:0} s after the let-go" : $"not in 120 s (hottest seg heat {tree.S[hi].Heat:0.00})")}; inner end {inner0:0.00} m from the mark at the let-go, {inner1:0.00} m after{(rig.PitPulls > pulls0 ? $" (slid {rig.PitPullLastM:0.00} m onto the hot wood)" : " (no slide)")}, camp {ns.CampKw():0.00} kW");
+                for (int k = 0; k < 4 && (rig.Hands.Count > 0 || rig.Dragged != null); k++) { yield return Press(Key.Q); yield return Frames(4); }
+            }
+            if (cb) cb.Hold = hold0;
+            Check(tries == 3 && caught == 3, $"CATCH: the lying tree catches {caught} / {tries} bearings (Lead: three of three)");
+            Check(rig.GroovePresses > 0 && rig.GrooveDeepest >= 0.01f && rig.GrooveDeepest <= 0.05f, $"SNOW-MARK: the dragged thin tree ploughs a groove a few cm deep: {rig.GroovePresses} presses, deepest {rig.GrooveDeepest * 100f:0.0} cm ({rig.GrooveWhy})");
+            Debug.Log($"LOOPA snow marks: dents {rig.Dents} (last {rig.DentLastM * 100f:0.0} cm), pit drops {rig.PitDrops}, pit pulls {rig.PitPulls}");
+        }
         static IEnumerator RealInput(NightScene ns, WoodFireRig rig, GE.Survival.Camp.CampRig camp)
         {
             var inv = Object.FindAnyObjectByType<LoopInventory>(); var craft = Object.FindAnyObjectByType<LoopCraft>();
@@ -418,8 +510,8 @@ namespace GE.Survival.LoopScene.EditorTools
             var by = ns.Camp - ns.Upwind * 3f; by.y = gd.SurfaceHeight(by.x, by.z); yield return Walk(by, "to the bench spot", 30f);
             O.Valley.Camera.Yaw = Mathf.Atan2(-ns.Upwind.x, -ns.Upwind.z) * Mathf.Rad2Deg; O.Valley.Camera.Pitch = 15f; yield return Frames(5);
             // the bench: B, click BENCH, (a click on the world), F
-            if (inv.PackShown) yield return Press(Key.B);
-            yield return Press(Key.B); bool packOpen = inv.PackShown;
+            if (inv.PackShown) yield return Press(Key.Tab);
+            yield return Press(Key.Tab); bool packOpen = inv.PackShown;
             var row = inv.ByHandRect(1); Vector2 at = row ? RectTransformUtility.WorldToScreenPoint(null, row.TransformPoint(row.rect.center)) : Vector2.zero;
             Debug.Log($"LOOPA real: B -> pack {(packOpen ? "open" : "SHUT")}, cursor {Cursor.lockState}; the BENCH row at ({at.x:0},{at.y:0}) of {Screen.width}x{Screen.height}");
             yield return Click(at); bool placing = craft.PlacingBench;
@@ -581,8 +673,8 @@ namespace GE.Survival.LoopScene.EditorTools
                 foreach (var r in st.GetComponentsInChildren<Renderer>()) { if (!r.enabled) continue; if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
                 shown = any; var c = b.center; float sy = O.Valley.Ground.SurfaceHeight(c.x, c.z); bot = b.min.y - sy; top = b.max.y - sy; dist = Flat(c - pl.position).magnitude;
             }
-            Check(st && inv.StonesDown == d0 + 1 && inv.Inv.CountOf("cobble") == n0 - 1 && shown && bot >= -0.03f && bot <= 0.03f && top >= 0.015f && dist >= 0.6f && dist <= 2.1f,
-                $"STONE: tap Q with a cobble in the hand puts one down {dist:0.00} m ahead, bottom {bot * 100f:+0.0;-0.0} cm / top {top * 100f:+0.0;-0.0} cm against the snow top, {inv.Inv.CountOf("cobble")} left (was {n0})");
+            Check(st && inv.StonesDown == d0 + 1 && inv.Inv.CountOf("cobble") == n0 - 1 && shown && bot >= -0.03f - rig.DentLastM && bot <= 0.03f && top >= 0.015f && dist >= 0.6f && dist <= 2.1f,
+                $"STONE: tap Q with a cobble in the hand puts one down {dist:0.00} m ahead, bottom {bot * 100f:+0.0;-0.0} cm / top {top * 100f:+0.0;-0.0} cm against the (undented) snow top, sat in a {rig.DentLastM * 100f:0.0} cm dent, {inv.Inv.CountOf("cobble")} left (was {n0})");
             if (st) Shot("09_stone_put_down", null, null, $"seed {seed}: a cobble put down with Q on the snow top");
         }
 

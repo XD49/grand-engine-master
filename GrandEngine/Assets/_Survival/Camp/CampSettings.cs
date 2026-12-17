@@ -28,6 +28,11 @@ namespace GE.Survival.Camp
 
         [Header("Tier 0 (director 12-17): one thin dead tree lying whole by the fire, the first haul")]
         public bool lyingTree = true;
+        [Tooltip("PLAIN-BODY (director 12-17): the player drawn as the plain grey mannequin (AnimSettings' \"Mannequin\": no hood, no pack mesh, one flat grey material; the same skeleton, clips and code), not the hooded figure. Off = AnimSettings.defaultBody")]
+        public bool plainBody = true;
+        public string plainBodyName = "Mannequin";
+        [Tooltip("CATCH-3 (Lead 12-17): a dragged stem let go with an end this far past a live fire pit's edge (or nearer) slides its end onto the hot wood in the pit, m (0 off)")]
+        public float pitPullM = 0.5f;
         [Tooltip("The whole lying tree keeps between these distances from the fire, m")] public float lyingFromM = 5f, lyingToM = 8f;
         [Tooltip("Its size: the night's thin dead tree (a snag) when there is one, else these: butt / top cm, length m (guess)")] public float lyingButtCm = 15f, lyingTopCm = 5f, lyingLenM = 7f;
         [Tooltip("No closer than this to a burnt tree's foot, m")] public float lyingClearM = 1.5f;

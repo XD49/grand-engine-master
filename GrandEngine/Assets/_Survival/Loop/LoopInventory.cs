@@ -131,8 +131,9 @@ namespace GE.Survival.Loop
             float reach = Mathf.Min(rig.pickReachM, settings ? settings.stoneDownM : 2f), near = 0.7f;
             if (d.sqrMagnitude < 1e-4f) { d = pl.forward; d.y = 0f; }
             float m = Mathf.Clamp(d.magnitude, near, reach); var at = me + d.normalized * m; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + items.Table.rows[row].size.y * 0.35f; // the pebble's sphere sits 0.2 of its height low (+0.15 so a big, tilted stone rests on the top: Coder 4 12-17)
+            float yaw = Random.Range(0f, 360f); at.y -= rig.StoneDent(at, items.Table.rows[row].size, yaw); // SNOW-MARK (Coder 4, Lead one-off 12-17): it sits in its dent
             Inv.TakeFrom(Inv.Selected); StonesDown++;
-            LastStone = items.SetByHand(id, at, Random.Range(0f, 360f), 100000 + StonesDown);
+            LastStone = items.SetByHand(id, at, yaw, 100000 + StonesDown);
             Say($"{id} put down ({Inv.CountOf(id)} left)"); return true;
         }
 

@@ -17,6 +17,8 @@ namespace GE.Survival.FireScene
         public float DragShareNow { get; private set; } = 1f;
         [System.NonSerialized] public int GrooveCalls, GroovePresses; [System.NonSerialized] public string GrooveWhy = "-"; [System.NonSerialized] public Vector3 GrooveAt; [System.NonSerialized] public float GrooveDeepest;
         SnowPrints dragPrints; ColdMannequin dragFeet; Vector3 lastGroove; bool grooveSet;
+        // SNOW-MARK (director 12-17, guesses): groove depth = base + per (kg per metre of length), capped
+        [System.NonSerialized] public float GrooveBaseM = 0.01f, GroovePerKgM = 0.004f, GrooveMaxM = 0.12f;
 
         void DragFeel()
         {
@@ -49,7 +51,10 @@ namespace GE.Survival.FireScene
             if (!dragFeet) dragFeet = FindAnyObjectByType<ColdMannequin>();
             float top = dragPrints.UntouchedTop(c.x, c.z);
             float loose = dragFeet && dragFeet.Rig && dragFeet.Rig.Body ? Mathf.Max(0f, top - dragFeet.Rig.Body.SoleY(c.x, c.z)) : bound != null ? bound.LooseDepth(c.x, c.z) : 0.08f;
-            float depth = Mathf.Min(Mathf.Max(0.02f, r), 0.08f, loose);
+            // SNOW-MARK (director 12-17): the groove's depth by the stem's kg per metre (18 kg x 5 m thin tree about 2.5 cm, rounds and big
+            // stems deeper), never deeper than the loose snow (the crust and firm ground under it stay)
+            float kgm = (p.Kg + p.S[0].Water * p.S.Length) / Mathf.Max(0.3f, p.Len);
+            float depth = Mathf.Min(Mathf.Clamp(GrooveBaseM + GroovePerKgM * kgm, 0.01f, GrooveMaxM), loose);
             GrooveWhy = $"loose {loose * 100f:0.0} cm, depth {depth * 100f:0.0} cm, top {top:0.00}, feet {(dragFeet ? "yes" : "no")}";
             if (depth <= 0.005f) return;
             if (dragPrints.PressBox(c, along, seg * 0.5f, Mathf.Max(0.05f, r), top - depth) > 0) { GroovePresses++; GrooveAt = c; GrooveDeepest = Mathf.Max(GrooveDeepest, depth); }
