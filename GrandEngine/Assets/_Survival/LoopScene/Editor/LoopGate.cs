@@ -493,11 +493,13 @@ namespace GE.Survival.LoopScene.EditorTools
                 for (int i = c0 + 1; i < sw.Contacts.Count; i++) // the first contact's window holds the walk up: left out
                 {
                     var c = sw.Contacts[i]; if (c.Axe != isAxe) continue; n++;
-                    bool ok = isAxe ? Mathf.Abs(c.Pose - sw.axeHit) < 3f && c.MaxPose >= sw.axeTop * 0.95f && c.HandTravel >= 0.4f
+                    // LOOP-G: at a standing tree the axe swings sideways (the torso wound to sideWind, across to -sideHit at the hit)
+                    bool ok = isAxe ? (c.Side ? Mathf.Abs(c.Pose + sw.sideHit) < 3f && c.MaxPose >= sw.sideWind * 0.95f && c.HandTravel >= 0.4f
+                                              : Mathf.Abs(c.Pose - sw.axeHit) < 3f && c.MaxPose >= sw.axeTop * 0.95f && c.HandTravel >= 0.4f)
                                     : c.Pose >= sw.fistOut * 0.97f && c.Pose >= c.MaxPose - 0.5f && c.HandTravel >= 0.25f;
-                    if (ok) good++; if (n <= 4) poses += $" {c.Pose:0}/{c.MaxPose:0}deg {c.HandTravel:0.00}m";
+                    if (ok) good++; if (n <= 4) poses += $" {(c.Side ? "side " : "")}{c.Pose:0}/{c.MaxPose:0}deg {c.HandTravel:0.00}m";
                 }
-                Check(n >= 2 && good == n, $"SWING {what}: {good} of {n} contacts at the {(isAxe ? $"hit pose ({sw.axeHit:0} deg after the top {sw.axeTop:0})" : $"fist fully out ({sw.fistOut:0} deg)")}:{poses}");
+                Check(n >= 2 && good == n, $"SWING {what}: {good} of {n} contacts at the {(isAxe ? $"hit pose (overhead {sw.axeHit:0} deg after the top {sw.axeTop:0}, or sideways -{sw.sideHit:0} deg after the wind {sw.sideWind:0})" : $"fist fully out ({sw.fistOut:0} deg)")}:{poses}");
             }
 
             // 1. the fist on the nearest standing burnt tree
