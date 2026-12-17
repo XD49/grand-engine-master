@@ -40,3 +40,10 @@ These three are NOT ordered yet (his rule: discuss first). Already-approved queu
 - Seeing further in the first zone but not being able to walk there is annoying, not scary: "something is dragging me back", annoyance not fear.
 - Rocks are too hard to get: on the river bank, far away, a whole stamina bar for one rock. Rocks should be as common as sticks.
 **How to apply (Lead's reading, not his words):** focus comes from few choices and short sight; a visible but unreachable goal must feel dangerous, not leashed; base materials must never be a chore.
+
+**Regroup talk, second batch (18 Dec, from work; ideas, not yet decided):**
+- No flake step: breaking rock into flakes to craft is a chore, not gameplay; "rock and wood into X is already enough... It is a game."
+- His first instinct was to put rocks around the campfire to make a real one: wants a benefit (protects the wood a bit; rocks as collision so dropped wood does not spread, it follows the ring's shape).
+- The joy of hauling was the first thin tree in Night1: easy, near weightless, break it and get a lot of wood. Punching burnt trees that just break stole that feeling.
+- Idea: wake up with an axe, no crafting it. Asked the Lead's opinion.
+Lead's opinion given: agree on all three; wake with a worn axe that fells thin trees only, drag the whole tree home and break it at the fire (Night1 flow); the first craft (rock + wood) becomes the better axe for the big tree; stone ring works by physics (holds the wood, breaks the wind low, stones store heat). Awaiting his answer.
