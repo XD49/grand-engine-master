@@ -876,3 +876,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 2: BUILD-PLAY-1 day 1 accepted (loop-g 756f6e66: pad scene, end-split with ring, V shave, 12-stick bench, logs out of pack). Director is playing Survival_BuildPlay on the laptop NOW: Coder 2 is hands off until the Lead says done. R still restarts there. Then: FixPlay 4 fails (30 min triage), day 2.
 - Director discussion open: first unlock = clothes not heater; start near naked at -4; box too hard to find; Lead proposed plant clothes first (bark from splitting + dry grass/reeds on banks and ridges), machine wrapping second layer from small dead machines. Awaiting his answer.
 - Next is Update 195.
+
+## Update 195 (12-18, last talk before the 12-19 token reset; director away until then)
+- DECIDED: frozen soldiers = source of the first clothes; cold start -4, clothes +4 at all hours, world 4 colder (memory frozen-soldiers-first-clothes). Coder 4 builds FROZEN-1 on the joined branch (loop-g 756f6e66 merged clean into coder4/pull1-wip, compile clean, 535/546 tests, 2 old WarmNearest fails; BuildPlay gate hung once on the desktop, one retry allowed). Grants: 4 LoopCraft lines + ItemTable scrap row.
+- Coder 2: building PAUSED by the director until after the reset; told to commit, push, hand over. Waiting after reset: notes 1-3 (sticks 2x thick, kindling handful, split line along the log; RadiusHook 2 lines granted in WoodFireRig), note 4 (50 burning sticks drop the frame rate: measure, then bundle; director agrees), FixPlay 4 fails, day 2, day 3.
+- Token plan approved: last 2% = Coder 4 FROZEN-1 first; Lead gates stills, keeps notes, shortens MEMORY.md; no Art/Sound/research; no trunk merge. Stop rule: commit + push + handover before the limit.
+- After reset: director plays the joined build (wind + cold start + clothes) on the home PC; then the gather-verb talk (memory gather-verb-question, Lead proposed thaw-with-fire); Art for soldier, marker, rock bank; materials per place from what a soldier carries.
+- Next is Update 196.

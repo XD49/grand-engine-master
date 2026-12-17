@@ -210,3 +210,4 @@
 - [Crafting video reference](crafting-video-reference.md) — 12-18 director's reference: collect/make/use must tie into the game; Lead's seven readings for us
 - [First heater unlock idea](first-heater-unlock-idea.md) — 12-18 in discussion: cold start again, first heater crafted fast unlocks the free flatland day; + stamina/sledge/materials approvals
 - [Frozen soldiers, first clothes](frozen-soldiers-first-clothes.md) — 12-18 DECIDED: cold start -4, first clothes from frozen dead soldiers placed by cause make the flat day free
+- [Gather verb question](gather-verb-question.md) — 12-18 OPEN, first topic after reset: our way to gather uncommon resources; he leans gun hunting or own mechanic; Lead proposed thaw-with-fire
