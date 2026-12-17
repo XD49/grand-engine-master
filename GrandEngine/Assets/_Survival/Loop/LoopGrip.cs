@@ -27,13 +27,14 @@ namespace GE.Survival.Loop
         public sealed class GripSettings
         {
             [Tooltip("The fist holds the handle this far from its butt, m (the Pick's handle is 0.9 m)")] public float gripAlong = 0.12f;
-            [Tooltip("The forearm turns the hand at most this much about its own line, deg; then the wrist bends at most wristMax, deg")] public float twistMax = 150f, wristMax = 60f;
-            [Tooltip("Over the strike the upper body leans toward the aimed point at most this much, deg (reach)")] public float leanMax = 30f;
+            [Tooltip("The forearm turns the hand at most this much about its own line, deg; then the wrist bends at most wristMax, deg")] public float twistMax = 180f, wristMax = 70f;
+            [Tooltip("Over the strike the upper body leans toward the aimed point at most this much, deg (reach)")] public float leanMax = 38f;
             [Tooltip("The shoulder steers at most this much toward the aimed point over the strike, deg")] public float steerMax = 45f;
             [Tooltip("The wind-up cocks the head back by this much at the top: overhead, sideways, deg")] public float cockTop = 70f, cockSide = 55f;
             [Tooltip("At rest the handle points forward, this far up and this far out to the right, deg (the head up, off the body)")] public float restUp = 55f, restOut = 35f;
             [Tooltip("Hand to back (and back to hand) over this long, s")] public float backBlendS = 0.25f;
             [Tooltip("Held wood: the arm reaches to it (IK weight 0..1) and eases in/out over this long, s")] public float woodIK = 1f, woodEaseS = 0.2f;
+            [Tooltip("HAND-HOLD 3: the pick box drawn as an axe (a one-sided head from primitives on the same handle); off = Dig2Rig's own box")] public bool axeLook = true;
         }
         public GripSettings settings = new GripSettings();
         [Tooltip("Off: the old look (the Pick body-local, empty hands)")] public bool On = true;
@@ -57,7 +58,7 @@ namespace GE.Survival.Loop
         public float WoodLeftCm { get; private set; } = -1f;   // across: the left palm to the piece, cm
 
         // the Pick's own shape (Dig2Rig.MakePick): the handle along local z 0..0.9, the head at z 0.9, its edge (the point) at y -0.3
-        static readonly Vector3 HeadLocal = new Vector3(0f, -0.02f, 0.9f), EdgeLocal = new Vector3(0f, -0.3f, 0.86f);
+        static readonly Vector3 HeadLocal = new Vector3(0f, -0.11f, 0.9f), EdgeLocal = new Vector3(0f, -0.2f, 0.9f); // the blade's middle and its edge (AxeLook)
         static readonly Vector3 BackPos = new Vector3(-0.12f, 0.62f, -0.4f); static readonly Quaternion BackRot = Quaternion.Euler(-90f, 0f, -22f); // Dig2Rig's back pose
 
         OneRig one; LoopSwing sw; WoodFireRig rig; Animator anim; Transform body;
@@ -110,6 +111,26 @@ namespace GE.Survival.Loop
         }
 
         // ---------------- the axe ----------------
+        // HAND-HOLD 3: Dig2Rig's pick (a handle and a double bar across it) is drawn as an axe from primitives: its handle kept (same
+        // length and grip), the bar and the point hidden, a one-sided head put on the handle's end: an eye, a cheek and a flared bit
+        // toward the old point's side. Visual only: no colliders; Dig2Rig's transform and timings untouched
+        Transform looked;
+        public int DigStrikes => one != null && one.Dig ? one.Dig.Strikes : 0; // the gate's press-to-hit clock
+        void AxeLook()
+        {
+            looked = pick; if (!settings.axeLook || pick.childCount < 3) return;
+            Material m = null; for (int i = 0; i < pick.childCount; i++) { var r = pick.GetChild(i).GetComponent<Renderer>(); if (r) { m = r.sharedMaterial; if (i > 0) r.enabled = false; } }
+            void Box(string n, Vector3 at, Vector3 size)
+            {
+                var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = n; Destroy(g.GetComponent<Collider>());
+                g.transform.SetParent(pick, false); g.transform.localPosition = at; g.transform.localScale = size;
+                if (m) g.GetComponent<Renderer>().sharedMaterial = m;
+            }
+            Box("AxeEye", new Vector3(0f, 0.01f, 0.9f), new Vector3(0.06f, 0.075f, 0.1f));
+            Box("AxeCheek", new Vector3(0f, -0.08f, 0.9f), new Vector3(0.035f, 0.1f, 0.12f));
+            Box("AxeBit", new Vector3(0f, -0.165f, 0.9f), new Vector3(0.018f, 0.075f, 0.21f));
+        }
+
         void Axe()
         {
             var dig = one.Dig; if (!dig || !dig.Ready) return;
@@ -118,6 +139,7 @@ namespace GE.Survival.Loop
                 if (fPick == null) fPick = typeof(Dig2Rig).GetField("pick", BindingFlags.NonPublic | BindingFlags.Instance);
                 pick = fPick != null ? fPick.GetValue(dig) as Transform : null; if (!pick) return;
             }
+            if (looked != pick) AxeLook();
             if (!craft) craft = GetComponent<LoopCraft>(); bool drawn = craft && craft.AxeInHand; if (drawn && !wasDrawn) drawnAt = Time.time; wasDrawn = drawn; // tracked while hidden too
             if (!pick.gameObject.activeSelf) { handW = 0f; lastT = -1f; return; } // the shovel, or nothing: Dig2Rig's own
             // drawn from the bar it is in the hand for Dig2Rig's rest time too (Dig2Rig alone would hang it straight on the back: no
@@ -167,7 +189,14 @@ namespace GE.Survival.Loop
                 var Qw = Quaternion.Slerp(Quaternion.identity, Q, steer * hw);
                 Turn(uaR, Qw); if (uaL) Turn(uaL, Qw);
                 Frame(laR, hR, idxR, midR, litR, true, out fdir, out across, out _); F = Fist(laR, hR, midR, idxR);
-                Dfree = Vector3.Slerp(Dfree, (AimAt - F).normalized, steer);
+                // the head (off the handle's line by HeadLocal.y) on the aimed point, not the handle's line through it
+                var axb0 = Vector3.Slerp(body.right, ax, e).normalized; var Da = (AimAt - F).normalized; float along = HeadLocal.z - settings.gripAlong;
+                for (int it = 0; it < 3; it++)
+                {
+                    var yu = Vector3.Cross(Da, axb0); if (yu.sqrMagnitude < 1e-4f) break; yu.Normalize();
+                    var head = F + Da * along + yu * HeadLocal.y; Da = (Da + Vector3.ProjectOnPlane(AimAt - head, Da) / along).normalized;
+                }
+                Dfree = Vector3.Slerp(Dfree, Da, steer);
             }
             // the wrist lays the handle (the across-the-palm line) toward the wanted way, as far as it bends
             var wr = Quaternion.Slerp(Quaternion.identity, Lay(across, fdir, Dfree, out float twist, out float bend), hw);

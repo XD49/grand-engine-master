@@ -72,11 +72,14 @@ namespace GE.Survival.Loop.EditorTools
         static IEnumerator SwingShots(string what, int swingN, System.Func<bool> stop)
         {
             var sw = L.GetComponent<LoopSwing>(); var grip = L.GetComponent<LoopGrip>(); int seen = 0; float last = -1f, tp = Time.time; bool topShot = false, hitShot = false;
+            int st0 = grip.DigStrikes; float tHit = -1f, tHead = -1f, headAtHit = -1f; // FOLLOW-UP 1: the press to the tree's hit and to the drawn head's arrival, the first swing
             GateInput.Mouse(true);
             while (Time.time - tp < 40f && !(topShot && hitShot) && !stop())
             {
                 Warm(); yield return null;
                 float t = sw.SwingT; if (t >= 0f && (last < 0f || t < last)) seen++;
+                if (tHit < 0f && grip.DigStrikes != st0) { tHit = Time.time - tp; headAtHit = grip.HasAim ? Vector3.Distance(grip.HeadAt, grip.AimAt) * 100f : -1f; }
+                if (tHead < 0f && seen == 1 && t >= 0f && t >= sw.SwingUp + sw.SwingStrike) tHead = Time.time - tp;
                 if (seen == swingN && t >= 0f)
                 {
                     if (!topShot && last >= 0f && last < sw.SwingUp && t >= sw.SwingUp) { topShot = true; GripShot($"{what}: the top"); }
@@ -85,6 +88,8 @@ namespace GE.Survival.Loop.EditorTools
                 last = t;
             }
             GateInput.Mouse(false); yield return Frames(4);
+            Debug.Log($"GRIP TIMING {what}: press to the tree's hit {tHit:0.000} s, press to the drawn head's arrival (the swing clock at the strike) {tHead:0.000} s, the head {headAtHit:0.0} cm from the aim on the hit frame");
+            if (tHit >= 0f && tHead >= 0f) Check(Mathf.Abs(tHit - tHead) <= 0.04f, $"{what}: the drawn head arrives on the hit (press to hit {tHit:0.000} s, head {tHead:0.000} s)");
             Check(topShot && hitShot, $"{what}: the top and the hit shot (swing {swingN})");
         }
 
