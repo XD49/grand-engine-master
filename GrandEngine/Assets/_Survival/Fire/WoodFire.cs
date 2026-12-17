@@ -407,6 +407,9 @@ namespace GE.Survival.Fire
                     if (gap > s.reachM) continue;
                     float up = dist > 1e-4f ? Mathf.Clamp01(d3.y / dist) : 0f, reach = s.flameM * (1f + s.upReach * up);
                     float wind = 1f; if (windF > 0f && dist > 1e-3f) { var h = new Vector2(d3.x, d3.z); float hm = h.magnitude; if (hm > 1e-3f) wind = Mathf.Max(0.2f, 1f + s.windPush * windF * Vector2.Dot(h / hm, windToward)); }
+                    // EMBER-BED (director 12-17): wood lying on the ember bed takes its heat whatever the wind (no upwind cut; the ember's own kW,
+                    // which falls with its heat, still decides: a dying bed stays too weak)
+                    if (src.S == SegState.Ember && gap <= s.contactGapM) wind = Mathf.Max(wind, 1f);
                     float touch = s.contactShare / (1f + (gap / reach) * (gap / reach));
                     if (lp == p || gap <= s.contactGapM * (1f + s.upReach * up) || (src.P >= s.throwP && Thrown(d3, gap, wMs, windToward))) can = true;
                     float d = Mathf.Max(0.1f, dist), rad = s.radShare * side / (4f * Mathf.PI * d * d);
