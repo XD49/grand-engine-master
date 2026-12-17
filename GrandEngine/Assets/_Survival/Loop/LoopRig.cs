@@ -118,7 +118,8 @@ namespace GE.Survival.Loop
             {
                 t = WoodFireRig.ShortHelp; if (!m) t = t.Replace("    C match", "");
                 if (inv) t = t.Replace("    H help", "    hold F all    1-0 bar    Tab pack    H help");
-                t = t.Replace("    H help", craft && craft.AxeInHand ? "    hold left mouse: chop    H help" : "    hold left mouse: punch a thin tree down    H help");
+                var liM = GetComponent<LoopInventory>(); // CAMP-ANYWHERE-1 follow-up (a): the left mouse says what it does with the matches selected
+                t = t.Replace("    H help", liM && liM.MatchInHand ? "    hold left mouse: strike a match on laid kindling    H help" : craft && craft.AxeInHand ? "    hold left mouse: chop    H help" : "    hold left mouse: punch a thin tree down    H help");
                 if (craft && craft.Hint != "") t += "      " + craft.Hint;
                 if (HandHint != "") t += "      " + HandHint;
             }

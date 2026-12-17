@@ -83,6 +83,14 @@ namespace GE.Survival.Loop
             // the camp fire: 2 flame, 1 embers, 0 dead
             // CAMP-ANYWHERE-1: "the fire" is the live fire nearest him (any fire he lit anywhere), else the start camp; when that changes to
             // another fire the words start over (no word for the switch itself)
+            // CAMP-ANYWHERE-1 follow-up (b): every fire that newly takes (a pit turning live anywhere: a match on a lay, a dropped torch)
+            // is heard at its place, whichever fire is nearer or already burning; the first look at the world only notes the live ones
+            foreach (var pt in rig.W.Pits.Pits)
+            {
+                if (pt.Live && livePits.Add(pt)) { if (pitsSeen) { NewFires++; var y = one.Valley.Ground.SurfaceHeight(pt.At.x, pt.At.y); LoopSound.Play(LoopSound.FireCatches, new Vector3(pt.At.x, y, pt.At.y)); } }
+                else if (!pt.Live) livePits.Remove(pt);
+            }
+            pitsSeen = true;
             var fc = FireCentre(me); if (Vector2.Distance(fc, fireAt) > 2f) { fireAt = fc; fireState = -1; }
             int st = FireState();
             if (fireState >= 0 && st != fireState)
@@ -137,6 +145,8 @@ namespace GE.Survival.Loop
             return hot || (Vector2.Distance(c, new Vector2(ns.Camp.x, ns.Camp.z)) < 0.5f && ns.CampKw() > 0.05f) ? 1 : 0;
         }
         public Vector2 FireAt => fireAt;
+        public int NewFires { get; private set; }
+        readonly HashSet<FirePits.Pit> livePits = new HashSet<FirePits.Pit>(); bool pitsSeen;
         Vector2 fireAt = new Vector2(1e9f, 1e9f);
         Vector2 FireCentre(Vector3 me)
         {

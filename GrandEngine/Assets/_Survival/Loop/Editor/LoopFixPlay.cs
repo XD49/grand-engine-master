@@ -326,7 +326,8 @@ namespace GE.Survival.Loop.EditorTools
                 yield return Walk(me12, 0.25f, 60f);
                 int bar = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == LoopInventory.Match) { bar = i; break; }
                 yield return GateInput.Tap(GateInput.Digit(bar)); yield return Frames(3);
-                Check(bar >= 0 && inv.MatchInHand, $"M: the matches on bar place {bar + 1}, key {bar + 1}: selected, the match in the hand {inv.MatchInHand}");
+                yield return Frames(3); bool helpM = loop.HelpNow.Contains("hold left mouse: strike a match on laid kindling");
+                Check(bar >= 0 && inv.MatchInHand && helpM, $"M: the matches on bar place {bar + 1}, key {bar + 1}: selected, the match in the hand {inv.MatchInHand}; the help line says {(helpM ? "'hold left mouse: strike a match on laid kindling'" : "NOT the strike")}");
                 // a thick log: refused, the match kept
                 var side12 = Vector3.Cross(Vector3.up, away12);
                 var thick = rig.W.MakeOf("trunk", 12f, 1.2f, 0.3f, site + side12 * 2.0f - away12 * 0.5f, site + side12 * 2.0f + away12 * 0.5f); rig.W.Pieces.Add(thick); yield return Frames(4);
@@ -340,7 +341,7 @@ namespace GE.Survival.Loop.EditorTools
                 yield return Seconds(1f);
                 yield return Aim(tinder.Mid, 0.3f); yield return Frames(3);
                 string pick = rig.MatchPick != null ? $"{rig.MatchPick.Name} {rig.MatchPick.Cm:0.0} cm" : "none";
-                n0 = inv.Inv.CountOf(LoopInventory.Match); str0 = LoopSound.Count(LoopSound.MatchStrike); int cat0 = LoopSound.Count(LoopSound.FireCatches);
+                n0 = inv.Inv.CountOf(LoopInventory.Match); str0 = LoopSound.Count(LoopSound.MatchStrike); int cat0 = LoopSound.Count(LoopSound.FireCatches); var fb0 = rig.GetComponent<LoopFeedback>(); int nf0 = fb0 ? fb0.NewFires : 0;
                 GateInput.Mouse(true); float tm = Time.time; bool flareSeen = false; float flareI = 0f;
                 while (Time.time - tm < ls.matchHoldS + 0.3f) { yield return null; foreach (var lt in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (lt.name.Contains("Match flare") && lt.enabled) { flareSeen = true; flareI = Mathf.Max(flareI, lt.intensity); } }
                 GateInput.Mouse(false); yield return Frames(3); string said = SaidOnScreen();
@@ -351,7 +352,7 @@ namespace GE.Survival.Loop.EditorTools
                 bool pitHere = false; foreach (var pt in rig.W.Pits.Pits) if (pt.Live && Vector2.Distance(pt.At, new Vector2(site.x, site.z)) < 1.5f) pitHere = true;
                 var fb = rig.GetComponent<LoopFeedback>(); float felt = rig.W.FeltC(pl.position + Vector3.up * 1.2f);
                 Shot("m_fire_anywhere", me12 + side12 * 2.2f + Vector3.up * 1.7f - away12 * 1.2f, site + Vector3.up * 0.2f, "CAMP-ANYWHERE-1: a fire 14 m from the camp, lit with a match");
-                Check(sticksLit >= 2 && pitHere && felt > 0.5f && fb && Vector2.Distance(fb.FireAt, new Vector2(site.x, site.z)) < 1.5f, $"M a fire anywhere: {Flat(site - fire).magnitude:0} m from the start camp, the sticks catching ({sticksLit} of 3 after {Time.time - tl:0} s; {string.Join(" ", lay.ConvertAll(q => Segs(q)))}), heard fire_catches +{LoopSound.Count(LoopSound.FireCatches) - cat0}; a live pit there {pitHere} (pit pull and the dip work on any live pit); warmth at his chest {felt:0.0} C; the fire words follow it {(fb ? Vector2.Distance(fb.FireAt, new Vector2(site.x, site.z)).ToString("0.0") : "-")} m");
+                Check(sticksLit >= 2 && pitHere && felt > 0.5f && fb && fb.NewFires > nf0 && LoopSound.Count(LoopSound.FireCatches) > cat0 && Vector2.Distance(fb.FireAt, new Vector2(site.x, site.z)) < 1.5f, $"M a fire anywhere: {Flat(site - fire).magnitude:0} m from the start camp, the sticks catching ({sticksLit} of 3 after {Time.time - tl:0} s; {string.Join(" ", lay.ConvertAll(q => Segs(q)))}), heard fire_catches +{LoopSound.Count(LoopSound.FireCatches) - cat0} (new fires heard +{(fb ? fb.NewFires - nf0 : 0)}, the start camp still burning {loop.CampDead() == false}); a live pit there {pitHere} (pit pull and the dip work on any live pit); warmth at his chest {felt:0.0} C; the fire words follow it {(fb ? Vector2.Distance(fb.FireAt, new Vector2(site.x, site.z)).ToString("0.0") : "-")} m");
                 // death: the pack, the bar and the hands emptied, then matchesOnRespawn matches; what lies in the world stays
                 var held = Stick(me12 + side12 * 0.6f, 3f, 0.7f); yield return Frames(2); rig.TakeIntoHand(held); yield return Frames(3);
                 int all0 = inv.Inv.Total, layLeft = 0; int lost = inv.LoseAllOnDeath(); yield return Frames(4);
