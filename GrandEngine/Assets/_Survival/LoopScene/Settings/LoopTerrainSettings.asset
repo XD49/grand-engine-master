@@ -14,6 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: GE.Survival.Terrain::GE.Survival.Terrain.TerrainSettings
   seed: 1
   newSeedEachPlay: 0
+  gameLook: 1
+  look:
+    sky: {r: 0.16, g: 0.19, b: 0.24, a: 1}
+    fogStart: 11
+    fogEnd: 77
+    sunColor: {r: 0.72, g: 0.8, b: 1, a: 1}
+    sunIntensity: 0.35
+    sunAngles: {x: 40, y: -30}
+    ambient: 1.2
+    bloom: 1.2
+    exposure: 0.55
+    snow: {r: 0.9, g: 0.91, b: 0.94, a: 1}
+    frozenSoil: {r: 0.66, g: 0.6, b: 0.53, a: 1}
+    rubble: {r: 0.67, g: 0.64, b: 0.6, a: 1}
+    rock: {r: 0.6, g: 0.58, b: 0.55, a: 1}
+    ice: {r: 0.6, g: 0.66, b: 0.72, a: 1}
+    snowCoverDepth: 0.2
   bornSnowM: 0.35
   bornPackedM: 0.15
   bareDayShare: 0

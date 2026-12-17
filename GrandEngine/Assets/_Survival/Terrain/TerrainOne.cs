@@ -321,7 +321,8 @@ namespace GE.Survival.Terrain
         // 0 = with a far haze, 2 = no fog at all; 1 = the game's own dusk look and fog (the ground stays the judging grey)
         LookSettings JudgeLook(bool clear)
         {
-            var l = JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(body.look));
+            var l = JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(settings.gameLook ? settings.look : body.look));
+            if (settings.gameLook) { l.fogStart = clear ? settings.farRadius * 3f : 350f; l.fogEnd = clear ? settings.farRadius * 3f + 1f : settings.farRadius * 1.5f; return l; } // LOOK-N1: Night1's look, the judging fog distances
             l.sky = new Color(0.8f, 0.82f, 0.85f);
             l.fogStart = clear ? settings.farRadius * 3f : 350f; l.fogEnd = clear ? settings.farRadius * 3f + 1f : settings.farRadius * 1.5f;
             l.sunColor = new Color(1f, 0.98f, 0.95f); l.sunIntensity = 1.0f; l.sunAngles = new Vector2(38f, 135f);
