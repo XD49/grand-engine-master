@@ -22,7 +22,7 @@ namespace GE.Survival.Camp
     [System.Serializable]
     public sealed class PostWallSettings
     {
-        [Tooltip("Off: no wall mode")] public bool on = true;
+        [Tooltip("Off: no wall mode (B does nothing). Off by default: the director is redesigning walls (Lead 12-18)")] public bool on = false;
         [Tooltip("The grid's cell, m (world-fixed)")] public float cellM = 0.5f;
         [Tooltip("A post's height over its ground, m (the wall's too: it shelters a standing body)")] public float postH = 1.55f;
         [Tooltip("Sunk into the ground, m")] public float sinkM = 0.2f;

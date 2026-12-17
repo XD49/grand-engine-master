@@ -73,6 +73,7 @@ namespace GE.Survival.Camp
             // night look's blend starts from a sight like the veil's (no brighter gap at dusk)
             float st = Mathf.Lerp(Points.w, Points.x + (Points.y - Points.x) * 0.2f, NightW), en = Mathf.Lerp(TailEndM, Points.z * 1.08f, NightW);
             if (s.startSiteOn) { st = Mathf.Max(st, s.siteHazeM.x); en = Mathf.Max(en, s.siteHazeM.y); } // PULL-1: the far ridges tint toward the sky, layered by distance, never gone
+            float shut = T.Settings.farRadius * s.farFogShut; en = Mathf.Min(en, shut); st = Mathf.Min(st, en * 0.6f); // FAR-1 (director 12-18): the haze closes before the far land's edge: nothing pops in
             RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = st; RenderSettings.fogEndDistance = Mathf.Max(st + 1f, en);
             var cam = Camera.main; if (cam) cam.farClipPlane = Mathf.Max(cam.farClipPlane, RenderSettings.fogEndDistance + 5f);
             // the curve's slopes: the low start's own at fogLowM (no kink), the mean of the two sides' at half and ninety, flat at the knee
