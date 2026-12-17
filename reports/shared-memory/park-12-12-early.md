@@ -889,3 +889,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 4: joined branch pushed f75b7491 (BuildPlay not play-checked on the desktop, Unity hung twice); building FROZEN-1 now. Stop rule given.
 - After reset, order to send to Coder 2 FIRST: GATHER-PLAY stage 1 = thaw with fire on a standard playground pad (memory gather-play-plan); building day 2/3 after it. Stage 2 (scrap unit + thaw tool) needs a brainstorm with the director; traps parked.
 - Next is Update 197.
+
+## Update 197 (12-18)
+- Coder 4: FROZEN-1 pushed 08e5af1b on coder4/pull1-wip (on top of the loop-g join f75b7491): 34 dead in 12 places (near 1 at 29.8 m, fire ring 3x3, low route 6+8, lee 10), upright markers, hold F 1.5 s search -> 1-2 scraps, F at bench with 3 scraps = clothes +4, world 4 colder. Bars: day unclothed ~275 s (worked out, not measured) / clothed refills; dusk 58 / 76 s; coldest 35 / 41 s. Lead gated stills f2, f4 only. Ordered two small fixes (near corpse hidden behind the bank; f4 read -3 with clothes by day: explain or fix), then handover and stop. Not verified: searched look still, death clears clothes, BuildPlay on desktop.
+- Director: stage 1 thaw approved (ask pending: add "strike the wet seam" to stage 1?); stage 2 needs a brainstorm (scrap = one unit, thaw tool from first scrap); traps parked. Video-mocap reference saved for Art after reset.
+- Both coders stopped or stopping; first play after reset = home PC, branch coder4/pull1-wip.
+- Next is Update 198.
