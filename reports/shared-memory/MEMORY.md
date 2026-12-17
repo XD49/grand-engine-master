@@ -200,3 +200,4 @@
 - [Live tuning in playground](live-tuning-in-playground.md) — 12-19: live sliders go in playground/bench scenes, not the one-world loop; head-turn IK later
 - [Expedition test week](expedition-test-week.md) — 12-19 APPROVED: freeze features, one-week 'do I want to go out again' test; world too plain, no mystery; 3D exploration ideas wanted
 - [Interesting without fog](interesting-without-fog.md) — 12-19: world must hold up on a clear day; fog is weather, not cover; judge clear stills first
+- [PULL-1 play verdict](pull1-play-verdict-12-19.md) — 12-19: far light intrigues, a lot better but rough; never explored (41 min to bench); fix list; wishes: cooking at night, forecast, camp blizzard
