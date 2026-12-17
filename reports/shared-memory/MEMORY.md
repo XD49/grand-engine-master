@@ -202,3 +202,4 @@
 - [Interesting without fog](interesting-without-fog.md) — 12-19: world must hold up on a clear day; fog is weather, not cover; judge clear stills first
 - [PULL-1 play verdict](pull1-play-verdict-12-19.md) — 12-19: far light intrigues, a lot better but rough; never explored (41 min to bench); fix list; wishes: cooking at night, forecast, camp blizzard
 - [Night loop + matches idea](night-loop-and-matches-idea.md) — 12-19: night always wind+fog to survive, blizzard big loop, matches/movable fire OK, freeze = lose all + respawn with one match; replaces permadeath fire; not ordered yet
+- [Free day, hard night](free-day-hard-night.md) — 12-19 APPROVED: no cold by day on low ground, cold by height/night/storm, camp anywhere + matches, death = first spawn + lose carried; places give materials
