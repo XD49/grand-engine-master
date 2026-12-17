@@ -33,7 +33,7 @@ MonoBehaviour:
     spacingM: 5
     beat: 0
     shape: 0
-    size: {x: 0.18, y: 0.11, z: 0.15}
+    size: {x: 0.288, y: 0.176, z: 0.24}
     grey: 0.62
     carry: 1
     seen: Bar is half bare; dark stones
