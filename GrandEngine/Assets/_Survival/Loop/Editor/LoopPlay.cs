@@ -44,18 +44,21 @@ namespace GE.Survival.Loop.EditorTools
             if (!sw || sw.Contacts.Count <= c0 || period <= 0f) return false;
             return Time.time - sw.Contacts[sw.Contacts.Count - 1].At >= Mathf.Max(0f, period - 22f / 30f);
         }
-        static void SwingCheck(LoopSwing sw, int c0, bool axe, string what)
+        static void SwingCheck(LoopSwing sw, int c0, bool axe, string what) => SwingCheck(sw, c0, axe, null, what);
+        // side: null any axe swing, true only the sideways (standing tree), false only the overhead (wood on the ground)
+        static void SwingCheck(LoopSwing sw, int c0, bool axe, bool? side, string what)
         {
             if (!sw) { Check(false, $"{what}: no LoopSwing on the rig"); return; }
             int n = 0, good = 0; float travel = 0f, worst = 999f; string poses = "";
             for (int i = c0 + 1; i < sw.Contacts.Count; i++) // the first contact's window holds the walk up: left out
             {
-                var c = sw.Contacts[i]; if (c.Axe != axe) continue; n++; travel += c.HandTravel; worst = Mathf.Min(worst, c.HandTravel);
-                bool ok = axe ? Mathf.Abs(c.Pose - sw.axeHit) < 3f && c.MaxPose >= sw.axeTop * 0.95f && c.HandTravel >= 0.4f
+                var c = sw.Contacts[i]; if (c.Axe != axe || (side.HasValue && c.Side != side.Value)) continue; n++; travel += c.HandTravel; worst = Mathf.Min(worst, c.HandTravel);
+                bool ok = axe && c.Side ? Mathf.Abs(c.Pose + sw.sideHit) < 3f && c.MaxPose >= sw.sideWind * 0.95f && c.HandTravel >= 0.4f
+                        : axe ? Mathf.Abs(c.Pose - sw.axeHit) < 3f && c.MaxPose >= sw.axeTop * 0.95f && c.HandTravel >= 0.4f
                               : c.Pose >= sw.fistOut * 0.97f && c.Pose >= c.MaxPose - 0.5f && c.HandTravel >= 0.25f;
                 if (ok) good++; if (n <= 4) poses += $"{c.Pose:0}/{c.MaxPose:0}deg {c.HandTravel:0.00}m  ";
             }
-            Check(n >= 2 && good == n, $"{what}: the body swings: {good} of {n} contacts with the {(axe ? $"arms at the hit pose ({sw.axeHit:0} deg) after the top ({sw.axeTop:0})" : $"fist fully out ({sw.fistOut:0} deg)")} on the contact frame; hand travel {(n > 0 ? travel / n : 0f):0.00} m a swing (least {worst:0.00}); pose at contact / most: {poses}");
+            Check(n >= 2 && good == n, $"{what}: the body swings: {good} of {n} contacts with the {(axe && side == true ? $"torso + arms swung across into the trunk ({-sw.sideHit:0} deg) after the wind to the side ({sw.sideWind:0})" : axe ? $"arms at the hit pose ({sw.axeHit:0} deg) after the top ({sw.axeTop:0})" : $"fist fully out ({sw.fistOut:0} deg)")} on the contact frame; hand travel {(n > 0 ? travel / n : 0f):0.00} m a swing (least {worst:0.00}); pose at contact / most: {poses}");
         }
         static IEnumerator PlayRun()
         {
