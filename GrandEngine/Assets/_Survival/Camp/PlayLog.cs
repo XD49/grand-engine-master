@@ -32,6 +32,7 @@ namespace GE.Survival.Camp
         void Start()
         {
             if (!Human) { enabled = false; return; }
+            live = this;
             ns = GetComponent<NightScene>(); rig = GetComponent<WoodFireRig>(); ex = GetComponent<Expedition>();
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/playlog/")); Directory.CreateDirectory(dir);
             path = dir + System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture) + "_Survival_Loop.csv";
@@ -144,6 +145,8 @@ namespace GE.Survival.Camp
             if (e != null && !paused) Event(e);
         }
 
+        static PlayLog live; // FROZEN-1: events from other camp parts
+        public static void Note(string e) { if (live) live.Event(e); }
         void Event(string e) { counts.TryGetValue(e.Split('(')[0].Trim(), out int n); counts[e.Split('(')[0].Trim()] = n + 1; Row("event", e); }
 
         void Row(string kind, string e)
