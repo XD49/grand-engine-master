@@ -32,6 +32,9 @@ namespace GE.Survival.FireScene
             [Tooltip("Pass 3b: how bright the night is (1 = pass 3; default 0.513 = step v09, the director's pick 12-12). Scales the haze, the ambient and the moon together, so the hue and the haze-over-silhouette ratio stay; local lights are not touched")] [Range(0.1f, 1f)] public float night = 0.513f;
             [Tooltip("Exponential-squared fog density: 0.07 = 90% at 10 m clear, about 5% left at 25 m")] public float fogDensity = 0.05f;
             [Tooltip("Far clip while the test is on, m (exp2 fog at 0.07 leaves 0.005% at 45 m)")] public float farClip = 45f;
+            [Tooltip("FREE-DAY-1 (Lead 12-17): at the full night blizzard (BlizzardShare 1) the fog density goes to this (0.1: ~10% left at 15 m, gone by 25 m)")] public float blizFogDensity = 0.1f;
+            [Tooltip("FREE-DAY-1: at the full blizzard the streak rate x this, and each streak's largest size x blizSizeMul")] public float blizStreakMul = 3.5f, blizSizeMul = 1.8f;
+            [Tooltip("FREE-DAY-1: at the full blizzard the fog colour x this (air full of snow scatters what light there is: a grey wall, not plain dark)")] public float blizFogLift = 1.7f;
             [Tooltip("Shadows pulled toward slate (shadows/midtones/highlights)")] public Vector4 shadowsTint = new Vector4(0.96f, 1.0f, 1.03f, 0f);
             public Vector4 midtonesTint = new Vector4(0.99f, 1.0f, 1.01f, 0f);
             public float bloom = 0.55f;
@@ -135,6 +138,8 @@ namespace GE.Survival.FireScene
         }
         // pass 2 parts, each its own switch for the cost table: lit flakes (else the pass-1 streaks), lit smoke, the fires' longer lamps
         public bool LitFlakes = true, LitSmoke = true, BigLamps = true;
+        // FREE-DAY-1 (Lead 12-17): 0..1, how far into the night blizzard (NightScene sets it as the wind rises; 0 = the plain night look)
+        public static float BlizzardShare;
         [System.NonSerialized] public float HouseYaw = float.NaN; // the gate's hand on the lighthouse (NaN = it sweeps)
         public int Bounces => bounces.Count;
 
@@ -154,7 +159,7 @@ namespace GE.Survival.FireScene
         }
         void Awake() { I = this; }
         void Start() { if (FindAnyObjectByType<NightScene>()) AutoNight = true; }
-        void OnDestroy() { if (I == this) I = null; Set(false); if (profile) Destroy(profile); foreach (var o in new Object[] { streakMat, flakeMat, smokeMat, dot, beamMatF, beamMatH, haloMat, cone }) if (o) Destroy(o); }
+        void OnDestroy() { if (I == this) I = null; BlizzardShare = 0f; Set(false); if (profile) Destroy(profile); foreach (var o in new Object[] { streakMat, flakeMat, smokeMat, dot, beamMatF, beamMatH, haloMat, cone }) if (o) Destroy(o); }
 
         public void Set(bool on)
         {
@@ -337,20 +342,22 @@ namespace GE.Survival.FireScene
             float st0 = RenderSettings.fogStartDistance, en0 = RenderSettings.fogEndDistance, far0 = cam ? cam.farClipPlane : s.farClip;
             // the fog: exp2 always, its density set so the sight at 20 m matches the scene's linear fog at W 0 and the approved at W 1
             float tLin = Mathf.Clamp01((en0 - 20f) / Mathf.Max(0.01f, en0 - st0)); // the scene rigs write linear start/end every frame
-            float tApp = Mathf.Exp(-Mathf.Pow(s.fogDensity * 20f, 2f)), t20 = Mathf.Clamp(Mathf.Lerp(tLin, tApp, W), 0.005f, 0.999f);
+            float B = Mathf.Clamp01(BlizzardShare), dens = Mathf.Lerp(s.fogDensity, s.blizFogDensity, B); // FREE-DAY-1: the night blizzard closes the fog in
+            float tApp = Mathf.Exp(-Mathf.Pow(dens * 20f, 2f)), t20 = Mathf.Clamp(Mathf.Lerp(tLin, tApp, W), 0.005f, 0.999f);
             // NIGHT-BLEND-1: the fog KIND changed at once when the look came on (the scene's linear fog -> exp2 matched only at 20 m:
             // the far land showed up again for a moment). Now it stays linear through the blend, its start and end moving to the
             // approved fog's equivalent (the same 95% and 50% points: the fire's surroundings read the same), and turns exp2 only at the full night, where the two read the same.
             RenderSettings.fog = true;
-            if (W >= 0.999f) { RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = s.fogDensity; }
+            if (W >= 0.999f) { RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = dens; }
             else
             {
-                float dn = Mathf.Max(0.001f, s.fogDensity), linSt = Mathf.Sqrt(-Mathf.Log(0.95f)) / dn, half = Mathf.Sqrt(Mathf.Log(2f)) / dn, linEn = 2f * half - linSt;
+                float dn = Mathf.Max(0.001f, dens), linSt = Mathf.Sqrt(-Mathf.Log(0.95f)) / dn, half = Mathf.Sqrt(Mathf.Log(2f)) / dn, linEn = 2f * half - linSt;
                 RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = Mathf.Lerp(st0, linSt, W); RenderSettings.fogEndDistance = Mathf.Lerp(en0, linEn, W);
                 RenderSettings.fogDensity = Mathf.Sqrt(-Mathf.Log(t20)) / 20f;
             }
             // night scales the sRGB colours by k and the moon's (linear) intensity by k^2.2: every unlit pixel scales by about k
             float k = Mathf.Clamp(s.night, 0.05f, 1f); var airK = new Color(s.air.r * k, s.air.g * k, s.air.b * k, 1f);
+            airK *= Mathf.Lerp(1f, s.blizFogLift, B); airK.a = 1f;
             var air = Color.Lerp(fog0, airK, W); air.a = 1f;
             RenderSettings.fogColor = air; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = Color.Lerp(amb0, new Color(s.ambient.r * k, s.ambient.g * k, s.ambient.b * k, 1f), W);
             if (cam) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = air; cam.farClipPlane = Mathf.Lerp(Mathf.Max(s.farClip, far0), s.farClip, W); }
@@ -369,13 +376,13 @@ namespace GE.Survival.FireScene
                 // the box round the camera (from 5.5 m under the eye to 8.5 m over it), set back upwind by the distance a streak
                 // drifts in half its life, so the view volume is full near, mid and low (the scene's flakes start 8 m up: a band at the top)
                 streaks.transform.position = cam.transform.position + Vector3.up * 1.5f - wind3 * 0.8f;
-                streakEm.rateOverTime = W * s.streakRate * Mathf.Lerp(s.calmShare, 1f, Mathf.Clamp01(windMs / 15f));
+                streakEm.rateOverTime = W * s.streakRate * Mathf.Lerp(s.calmShare, 1f, Mathf.Clamp01(windMs / 15f)) * Mathf.Lerp(1f, s.blizStreakMul, B);
                 streakVel.x = new ParticleSystem.MinMaxCurve(wind3.x * 0.85f - 0.6f, wind3.x * 1.15f + 0.6f); streakVel.z = new ParticleSystem.MinMaxCurve(wind3.z * 0.85f - 0.6f, wind3.z * 1.15f + 0.6f);
                 streakVel.y = new ParticleSystem.MinMaxCurve(-1.6f, windMs > 4f ? 0.4f : -0.7f);
                 var want = LitFlakes && flakeMat ? flakeMat : streakMat;
                 if (streakR && streakR.sharedMaterial != want) streakR.sharedMaterial = want;
                 if (flakeMat) { flakeMat.SetFloat("_Gain", s.flakeGain); flakeMat.SetFloat("_Forward", s.flakeForward); flakeMat.SetFloat("_Colour", s.flakeColour); }
-                if (streakR) streakR.maxParticleSize = s.flakeMaxScreen;
+                if (streakR) streakR.maxParticleSize = s.flakeMaxScreen * Mathf.Lerp(1f, s.blizSizeMul, B);
             }
             if (flakesR) flakesR.enabled = !s.hideFlakes;
             Shader.SetGlobalVector(WindId, new Vector4(wind3.x, 0f, wind3.z, s.airNoise));

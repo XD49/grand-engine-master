@@ -80,7 +80,10 @@ namespace GE.Survival.Camp
         [Tooltip("Hand dig (hold Z): one scoop every s, this deep, over this radius, m")] public float scoopS = 0.35f, scoopM = 0.07f, scoopRadiusM = 0.6f;
         [Tooltip("The lamp: range m (Lead: 8-10), intensity, colour")] public float lampRangeM = 9f, lampIntensity = 3f;
         public Color lampColour = new Color(1f, 0.86f, 0.62f);
-        [Tooltip("FREE-DAY-1: the things lying on the snow by the buried box on arrival (item ids)")] public string[] landmarkItems = { "charred_bark", "edge_rock", "cobble" };
+        [Tooltip("FREE-DAY-1: the things lying on the snow by the buried box on arrival (item ids)")] public string[] landmarkItems = { "cobble", "cobble", "cobble" };
+        [Tooltip("FREE-DAY-1 (Lead 12-17): the box's end stands this far out of the snow, m, tilted by boxTiltDeg")] public float boxOutM = 0.25f, boxTiltDeg = 18f;
+        [Tooltip("FREE-DAY-1: the churned patch over the box: width, m, and colour (darker, cooler than fresh snow)")] public float patchM = 2.2f, patchLiftM = 0.07f;
+        public Color patchColour = new Color(0.64f, 0.67f, 0.72f); // Lead 12-17: light, small, a tight group (the edge rock read as a black ball)
         [Tooltip("FAST-1 (director 12-17): the weak hand light owned from the start (U): range m, cone deg, intensity; the box lamp is the better one; guesses")] public float handRangeM = 7f, handConeDeg = 32f, handIntensity = 2.2f;
 
         [Header("The scorch in a fire's melt pit (PitScorch, drawing only)")]

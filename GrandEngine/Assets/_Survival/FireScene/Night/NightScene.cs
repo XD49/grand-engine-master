@@ -167,6 +167,9 @@ namespace GE.Survival.FireScene
                 if (night && into < settings.duskCalmMin * 60f) { kindNow = settings.duskKind; windNow = settings.duskWindMs; Phase = "dusk"; }
                 else if (night) { kindNow = settings.nightKind; windNow = Mathf.Lerp(settings.duskWindMs, settings.nightWindMs, Mathf.Clamp01((into - settings.duskCalmMin * 60f) / Mathf.Max(1f, settings.windRiseS))); Phase = "night"; }
                 else Phase = "day";
+                one.PhaseWord = Phase;
+                // the night look's blizzard (fog in, streaks thick) comes with the wind
+                GE.Survival.FireScene.LookTest.BlizzardShare = Phase == "night" && kindNow == WeatherKind.Blizzard ? Mathf.Clamp01((into - settings.duskCalmMin * 60f) / Mathf.Max(1f, settings.windRiseS)) : 0f;
                 if (snow.Weather.Kind != kindNow && (snow.Weather.Kind == m.kind || snow.Weather.Kind == settings.duskKind || snow.Weather.Kind == settings.nightKind)) snow.Weather.Set(snow.Settings.weather, kindNow);
             }
             // a debug weather key (Alt) or a gate changed the kind: that weather's own snowfall, its wind as set, the area's air kept

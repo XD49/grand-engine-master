@@ -45,6 +45,7 @@ namespace GE.Survival.One
         public Dig2Rig Dig => dig;
         public SnowRig Snow => snow;
         [System.NonSerialized] public float AirShiftC;
+        [System.NonSerialized] public string PhaseWord; // FREE-DAY-1: the clock label's word (NightScene: "day" / "dusk" / "night"); null = day/night by the clock
         bool sunKept; Quaternion keptSun; // HARD-1: a scene's colder (or warmer) air on top of the clock's, deg C (Night1)
         public bool InputOn = true;      // the play check turns the keys off
         public bool ShowHelp = true;
@@ -83,7 +84,7 @@ namespace GE.Survival.One
             Clock.S = day.clock;
             Clock.Advance(rdt * snow.TimeScale);
             snow.AirOffsetC = DayClock.Offset(snow.Settings.weather.calm.airC, Clock.Air, snow.Weather.NightSwing) + AirShiftC;
-            snow.ExtraInfo = $"{Clock.Face} {(Clock.Night ? "night" : "day")}{(Clock.Paused ? "  (clock paused)" : "")}" + (Time.unscaledTime < sayUntil ? "   " + LastSay : "");
+            snow.ExtraInfo = $"{Clock.Face} {(PhaseWord ?? (Clock.Night ? "night" : "day"))}{(Clock.Paused ? "  (clock paused)" : "")}" + (Time.unscaledTime < sayUntil ? "   " + LastSay : "");
         }
 
         SurvivalLook look;

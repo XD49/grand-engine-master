@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.FireScene;
 using GE.Survival.Items;
@@ -52,18 +53,58 @@ namespace GE.Survival.Camp
 
         // FREE-DAY-1 landmark rule (director 12-17): every landmark gives something visible on arrival: a few things lie on the snow by
         // the box, and the snow over it is scooped about (disturbed), so the spot reads as dug at before; digging gives more
-        void Landmark(Vector3 fromCamp)
+        // Lead 12-17: laid AFTER the hump (it buried the first scoops and items); the churned patch is darker and ~2 m wide, a few
+        // thrown clods on it; the items lie in a tight group on the snow right by the box's end, on the camp side
+        void Landmark(Vector3 fromCamp, Vector3 tipAt)
         {
             var away = fromCamp; away.y = 0f; away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward; var side = Vector3.Cross(Vector3.up, away);
             for (int k = 0; k < 5; k++) { float a = k * 72f * Mathf.Deg2Rad; var at = BoxAt + (side * Mathf.Cos(a) + away * Mathf.Sin(a)) * 0.6f; ScoopAt(at, side * (k % 2 == 0 ? 1f : -1f)); }
             Scoops = 0; // the player's own digging counts from here
+            Patch(BoxAt - away * 0.3f);
             if (!items || settings.landmarkItems == null) return;
+            var near = tipAt - away * 0.9f; near.y = 0f;
             for (int k = 0; k < settings.landmarkItems.Length; k++)
             {
-                var at = BoxAt + side * ((k - 1) * 1.1f) - away * 2.2f + away * (k % 2) * 0.5f; at.y = Surf(at.x, at.z);
+                var at = new Vector3(near.x, 0f, near.z) + side * ((k - 1) * 0.45f) - away * ((k % 2) * 0.35f); at.y = Surf(at.x, at.z) + settings.patchLiftM;
                 var th = items.SetByHand(settings.landmarkItems[k], at, Random.Range(0f, 360f), 0); if (th) LandmarkItems++;
             }
         }
+        GameObject patch;
+        // the churned snow: a ragged disc laid on the surface as it is now, cooler and darker than the fresh snow, with thrown clods;
+        // gone once the player digs here (the real dig shows then)
+        void Patch(Vector3 at)
+        {
+            patch = new GameObject("Dug-at patch"); patch.transform.SetParent(root, false);
+            int rings = 6, segs = 28; float R = settings.patchM * 0.5f; var v = new List<Vector3>(); var tri = new List<int>();
+            float lift = settings.patchLiftM; // over the far (coarser) ground mesh too, so it reads from ~30 m
+            v.Add(new Vector3(at.x, Surf(at.x, at.z) + lift, at.z));
+            for (int r = 1; r <= rings; r++) for (int s = 0; s < segs; s++)
+            {
+                float a = s * Mathf.PI * 2f / segs, rag = r == rings ? 0.75f + 0.45f * Mathf.PerlinNoise(s * 0.61f, 3.3f) : 1f, rr = R * r / rings * rag;
+                float x = at.x + Mathf.Cos(a) * rr, z = at.z + Mathf.Sin(a) * rr; v.Add(new Vector3(x, Surf(x, z) + (r == rings ? lift * 0.4f : lift), z));
+            }
+            for (int s = 0; s < segs; s++) { tri.Add(0); tri.Add(1 + (s + 1) % segs); tri.Add(1 + s); }
+            for (int r = 1; r < rings; r++) for (int s = 0; s < segs; s++)
+            {
+                int a0 = 1 + (r - 1) * segs + s, a1 = 1 + (r - 1) * segs + (s + 1) % segs, b0 = a0 + segs, b1 = a1 + segs;
+                tri.Add(a0); tri.Add(a1); tri.Add(b0); tri.Add(a1); tri.Add(b1); tri.Add(b0);
+            }
+            for (int i = 0; i < v.Count; i++) v[i] -= at; patch.transform.position = at;
+            var mesh = new Mesh { name = "dug-at patch" }; mesh.SetVertices(v); mesh.SetTriangles(tri, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            if (!patchMat) { patchMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "churned snow" }; patchMat.SetColor("_BaseColor", settings.patchColour); patchMat.SetFloat("_Smoothness", 0.05f); }
+            patch.AddComponent<MeshFilter>().sharedMesh = mesh; var mr = patch.AddComponent<MeshRenderer>(); mr.sharedMaterial = patchMat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var rnd = new System.Random(Mathf.RoundToInt(at.x * 7f + at.z * 13f));
+            for (int k = 0; k < 9; k++)
+            {
+                float a = (float)rnd.NextDouble() * Mathf.PI * 2f, rr = R * (0.55f + 0.5f * (float)rnd.NextDouble()), sz = 0.14f + 0.16f * (float)rnd.NextDouble();
+                var p = at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * rr; p.y = Surf(p.x, p.z) + settings.patchLiftM + sz * 0.2f;
+                var cl = GameObject.CreatePrimitive(PrimitiveType.Sphere); cl.name = "clod"; Destroy(cl.GetComponent<Collider>()); cl.transform.SetParent(patch.transform, true);
+                cl.transform.position = p; cl.transform.localScale = new Vector3(sz, sz * 0.55f, sz * 0.8f); cl.transform.rotation = Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f);
+                cl.GetComponent<MeshRenderer>().sharedMaterial = clodMat ? clodMat : (clodMat = ClodMat());
+            }
+        }
+        Material patchMat, clodMat;
+        Material ClodMat() { var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "snow clod" }; m.SetColor("_BaseColor", Color.Lerp(settings.patchColour, Color.white, 0.45f)); m.SetFloat("_Smoothness", 0.05f); return m; }
         public int LandmarkItems { get; private set; }
         float H(float x, float z) => T.Gen.Height(x, z);
         float Surf(float x, float z) => T.Ground.SurfaceHeight(x, z);
@@ -199,7 +240,7 @@ namespace GE.Survival.Camp
                 float deg = b * 5f; if (Off(deg, lightDeg) < 90f || Off(deg, mazeDeg) < 40f) continue; var d = Dir(deg);
                 for (float m = settings.boxM.x; m <= settings.boxM.z; m += 5f)
                 {
-                    var p = c + d * m; p.y = H(p.x, p.z); if (Wet(p.x, p.z) || SlopeDeg(p.x, p.z) > 15f || !camp.Reachable(p, 2f)) continue;
+                    var p = c + d * m; p.y = H(p.x, p.z); if (Wet(p.x, p.z) || (T.Gen.Valley != null && T.Gen.Valley.WaterWithin(p.x, p.z, 10f)) || SlopeDeg(p.x, p.z) > 15f || !camp.Reachable(p, 2f)) continue;
                     float s = Mathf.Abs(m - settings.boxM.y) + Off(deg, lightDeg + 180f) * 0.1f; if (s < bestS) { bestS = s; best = p; }
                 }
             }
@@ -212,8 +253,7 @@ namespace GE.Survival.Camp
             box.GetComponent<MeshRenderer>().sharedMaterial = boxMat;
             // one small warm glowing slit on its side: it reads as a machine, not a rock (Lead 12-17)
             var slit = GameObject.CreatePrimitive(PrimitiveType.Cube); slit.name = "warm slit"; Destroy(slit.GetComponent<Collider>()); slit.transform.SetParent(box.transform, false);
-            slit.transform.localPosition = new Vector3(0f, 0.505f, -0.15f); slit.transform.localScale = new Vector3(0.45f, 0.02f, 0.06f); // on the top face: the part a dig uncovers
-            Landmark(best - c);
+            slit.transform.localPosition = new Vector3(0.3f, 0.505f, 0f); slit.transform.localScale = new Vector3(0.3f, 0.02f, 0.09f); // on the top face, at the end that stands out (Lead 12-17)
             var sm = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "box slit" }; sm.SetColor("_BaseColor", new Color(1f, 0.62f, 0.28f) * 1.6f);
             var sr = slit.GetComponent<MeshRenderer>(); sr.sharedMaterial = sm; sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             // the hump: the box's height + buryM over it, feathered out to the snow as it lies
@@ -225,6 +265,11 @@ namespace GE.Survival.Camp
                 float cur = g.SnowAt(i, j), tgt = Mathf.Lerp(want, cur, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rIn, rOut, r)));
                 if (tgt > cur) g.AddSnow(i, j, tgt - cur);
             }
+            // Lead 12-17: one end of the box stands 20-30 cm out of the snow (its slit with it), the rest under the hump
+            box.transform.rotation = box.transform.rotation * Quaternion.Euler(0f, 0f, settings.boxTiltDeg);
+            var tip = box.transform.TransformPoint(new Vector3(0.5f, 0.5f, 0f)); float outBy = g.SurfaceHeight(tip.x, tip.z) + settings.boxOutM - tip.y;
+            box.transform.position += Vector3.up * outBy;
+            Landmark(best - c, box.transform.TransformPoint(new Vector3(0.5f, 0f, 0f)));
             // the hum
             var clip = Resources.Load<AudioClip>("Sfx/" + settings.humClip); bool own = clip; if (!clip) clip = Resources.Load<AudioClip>("Sfx/" + settings.humStandIn);
             hum = box.AddComponent<AudioSource>(); hum.clip = clip; hum.loop = true; hum.spatialBlend = 1f; hum.rolloffMode = AudioRolloffMode.Linear;
@@ -264,7 +309,8 @@ namespace GE.Survival.Camp
         void Dig()
         {
             var kb = Keyboard.current; if (kb == null || !kb.zKey.isPressed || Time.time < scoopT) return; scoopT = Time.time + settings.scoopS;
-            var p = one.Valley.Player.transform; ScoopAt(p.position + p.forward * 1.1f, p.right);
+            var p = one.Valley.Player.transform; var at = p.position + p.forward * 1.1f; ScoopAt(at, p.right);
+            if (patch && Flat(at - BoxAt) < settings.patchM) { Destroy(patch); patch = null; } // the real dig shows from here
         }
         // one scoop at `at`, thrown 1.8 m toward `side` (a probe calls it too). Returns the snow taken, m3-ish (sum of metres)
         public float ScoopAt(Vector3 at, Vector3 side)
