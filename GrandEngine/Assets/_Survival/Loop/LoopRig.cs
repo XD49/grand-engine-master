@@ -169,7 +169,7 @@ namespace GE.Survival.Loop
             if (settings.scatter == null || !settings.scatter.on || !ns) return;
             if (TheScatter == null) { var g = one.Valley.Ground; TheScatter = new GE.Survival.Items.WoodScatter(settings.scatter, rig, (x, z) => g.SurfaceHeight(x, z), ns.Settings ? ns.Settings.seed * 31 + 11 : 31); }
             TheScatter.Bare = ns.Camp; TheScatter.Under.Clear();
-            foreach (var t in axe.Trees) if (!t.Falling) TheScatter.Under.Add((t.At, t.ButtCm / 200f));
+            foreach (var t in axe.Trees) if (!t.Falling) TheScatter.Under.Add((t.At, WoodAxe.TrunkR(t))); // SIZE-C: the drawn trunk
             TheScatter.Tick(one.Valley.Player.transform.position);
         }
         void PlantBurnt()
@@ -210,10 +210,10 @@ namespace GE.Survival.Loop
             foreach (var t in axe.Trees)
             {
                 if (t.Falling) continue;
-                var d = t.At - p; d.y = 0f; float dist = d.magnitude - t.ButtCm * 0.005f;
+                var d = t.At - p; d.y = 0f; float dist = d.magnitude - WoodAxe.TrunkR(t); // SIZE-C: to the drawn bark
                 var dc = t.At - c; dc.y = 0f; float ang = dc.sqrMagnitude < 1e-4f ? 0f : Vector3.Angle(f, dc);
                 // the trunk's own width widens the cone a little when near (a 30 cm trunk at 1 m is 8 deg either side)
-                float half = settings.aimDeg + Mathf.Atan2(t.ButtCm * 0.005f, Mathf.Max(0.3f, dc.magnitude)) * Mathf.Rad2Deg;
+                float half = settings.aimDeg + Mathf.Atan2(WoodAxe.TrunkR(t), Mathf.Max(0.3f, dc.magnitude)) * Mathf.Rad2Deg;
                 if (ang > half) continue;
                 if (dist <= settings.reachM) { if (ang < ba) { ba = ang; best = t; } }
                 else if (dist <= settings.closerM && ang < sa) { sa = ang; Seen = t; SeenM = dist; }
