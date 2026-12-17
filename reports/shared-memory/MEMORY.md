@@ -199,3 +199,4 @@
 - [Mocap webcam setup](mocap-webcam-setup.md) — 12-19: FreeMoCap + 4 webcams kit proposed; he buys cameras + external drive
 - [Live tuning in playground](live-tuning-in-playground.md) — 12-19: live sliders go in playground/bench scenes, not the one-world loop; head-turn IK later
 - [Expedition test week](expedition-test-week.md) — 12-19 APPROVED: freeze features, one-week 'do I want to go out again' test; world too plain, no mystery; 3D exploration ideas wanted
+- [Interesting without fog](interesting-without-fog.md) — 12-19: world must hold up on a clear day; fog is weather, not cover; judge clear stills first
