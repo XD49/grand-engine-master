@@ -22,3 +22,9 @@ cant_thud_01 | wood impact low-passed 500 Hz, dull | https://opengameart.org/con
 cold_breath_01 | first 1.3 s of tired breathing | https://opengameart.org/content/breathing-tired | CC0
 shiver_01 | rustle used as a shiver (no real shiver found; weak) | https://opengameart.org/content/20-rustles-dry-leaves (rustle12) | CC0
 heavy_breathing_01 | tired breathing (3.2 s, quiet source, gain raised) | https://opengameart.org/content/breathing-tired | CC0
+footstep_crust_01..04 | wind-packed crust: dry snow step recordings, single steps | https://opengameart.org/content/4-dry-snow-steps | CC0
+footstep_deep_01..04 | deep loose snow: steps in snow shoes, low-passed 2.5 kHz for a softer whump | https://opengameart.org/content/41-snow-shoe-steps | CC0
+footstep_ice_01..04 | hard ice: steps on snow-covered gravel and ice, cut to 0.4 s | https://opengameart.org/content/42-snow-and-gravel-footsteps | CC0
+footstep_packed_01..04 | packed trail: steps on snow-covered gravel (no squeak in the source) | https://opengameart.org/content/42-snow-and-gravel-footsteps | CC0
+effort_breath_01 | loaded-climb effort breath: 1.1-2.5 s of tired breathing | https://opengameart.org/content/breathing-tired | CC0
+grunt_ledge_01, _02 | short male effort sound for pulling up a ledge (takes 2 and 8 of the pack; may be too shouty, not heard) | https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds | CC0
