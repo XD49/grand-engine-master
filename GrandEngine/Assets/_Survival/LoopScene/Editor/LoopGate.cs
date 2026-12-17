@@ -21,7 +21,7 @@ namespace GE.Survival.LoopScene.EditorTools
     // the first loop is there and alive on the river land: the land, the home over its water, the dying fire and empty kit,
     // the burnt patch, the snags and the stand (NightScene), the placed items near home, the cold working away from the
     // fire, a night by the fire with no frame over 50 ms; stills into reports/loopscene/seedN/. Exit 0 = passed.
-    public static class LoopGate
+    public static partial class LoopGate
     {
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static int errors; static string firstError = ""; static double t0;
         static readonly List<string> fails = new List<string>(); static int seed = 1, seedWas = 1; static string outDir;
@@ -60,7 +60,7 @@ namespace GE.Survival.LoopScene.EditorTools
         static void Step()
         {
             if (!running) return;
-            if (EditorApplication.timeSinceStartup - t0 > 1500) { fails.Add("timeout"); Done(); return; }
+            if (EditorApplication.timeSinceStartup - t0 > (sweepMode ? 5400 : 1500)) { fails.Add("timeout"); Done(); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return;
             try { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
             catch (System.Exception e) { Debug.Log("LOOPA exception " + e); fails.Add("exception"); Done(); }
@@ -428,13 +428,32 @@ namespace GE.Survival.LoopScene.EditorTools
                 if (rig.Dragged != null || rig.Hands.Count > 0) { yield return Press(Key.Q); yield return Frames(4); }
             }
         }
+        const int CatchFeed = 4; // CATCH-4 sweep 12-17: 0-3 sticks never light the stem; 4 light it from 2 of 3 bearings (the upwind one not)
         static IEnumerator LyingCatch(NightScene ns, WoodFireRig rig, GE.Survival.Camp.CampRig camp)
         {
             var src = camp.Lying; float cm = src != null ? src.Cm : 10f, len = src != null ? src.Len : 4f; var gd = O.Valley.Ground;
             var dying = typeof(NightScene).GetMethod("DyingFire", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             var c = ns.Camp; int caught = 0, tries = 0;
             var cb = rig.GetComponent<ColdBody>(); bool hold0 = cb && cb.Hold; if (cb) { cb.Warmth = 100f; cb.Hold = true; } // the trials test the fire, not the cold (the long gate froze him once)
-            { var pp = O.Valley.Player.transform.position; var eye = pp + Flat(pp - c).normalized * 2.6f + Vector3.up * 1.6f; Shot("01p_plain_body", eye, pp + Vector3.up * 0.9f, "PLAIN-BODY: the player's body by the fire"); }
+            { var pp = O.Valley.Player.transform.position; var eye = pp + Flat(pp - c).normalized * 2.6f + Vector3.up * 1.6f; Shot("01p_plain_body", eye, pp + Vector3.up * 0.9f, "PLAIN-BODY: the player's body by the fire (its grey 0.45, matte)");
+              // the same at a lighter grey (0.8), for the Lead to compare: instance materials, put back after
+              Transform bd = null; foreach (Transform ch in O.Valley.Player.transform) if (ch.name.StartsWith("Body: ") && ch.gameObject.activeInHierarchy) bd = ch;
+              var rs = bd ? bd.GetComponentsInChildren<Renderer>() : new Renderer[0]; var keep = new Material[rs.Length][];
+              for (int i = 0; i < rs.Length; i++) { keep[i] = rs[i].sharedMaterials; var ms = rs[i].materials; foreach (var mm in ms) if (mm.HasProperty("_BaseColor") && mm.name.StartsWith("Mannequin")) mm.SetColor("_BaseColor", new Color(0.8f, 0.8f, 0.8f)); }
+              Shot("01q_plain_body_light", eye, pp + Vector3.up * 0.9f, "PLAIN-BODY at grey 0.8 (compare)");
+              for (int i = 0; i < rs.Length; i++) rs[i].sharedMaterials = keep[i]; }
+            // CATCH (director 12-17): the weak start fire alone does not light the thin stem: that is right. Logged once (the stem laid
+            // as the pit pull leaves it, no walk): expected "does not catch"
+            {
+                rig.W.Pieces.RemoveAll(q => !q.Held && !q.Carried && Flat(q.Mid - c).magnitude < 3f + q.Len * 0.5f);
+                dying?.Invoke(ns, null); yield return Seconds(60f); float kw = ns.CampKw();
+                var u0 = camp.LandDir; u0.y = 0f; u0.Normalize(); var pr = rig.W.Pits.Near(new Vector2(c.x, c.z)); float r0 = pr != null ? pr.R : 0.6f;
+                var i0 = c + u0 * (r0 + 0.25f); var o0 = i0 + u0 * len; i0.y = gd.SurfaceHeight(i0.x, i0.z); o0.y = gd.SurfaceHeight(o0.x, o0.z);
+                var tz = rig.W.MakeOf("trunk", cm, len, rig.startWet, i0, o0); rig.W.Pieces.Add(tz); rig.PlaceAt(tz, (i0 + o0) * 0.5f, u0);
+                typeof(WoodFireRig).GetMethod("PitPull", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(rig, new object[] { tz });
+                float tl = Time.time; bool lit0 = false; while (Time.time - tl < 120f && !lit0) { foreach (var sg in tz.S) if (sg.S == SegState.Burning) lit0 = true; yield return null; }
+                Debug.Log($"LOOPA catch, no sticks fed: {(lit0 ? $"CATCHES in {Time.time - tl:0} s (not expected)" : "does not catch in 120 s (expected: feed it sticks first)")}; {kw:0.0} kW at the push");
+            }
             for (int k = 0; k < 6 && (rig.Hands.Count > 0 || rig.Dragged != null); k++) { yield return Press(Key.Q); yield return Frames(4); }
             foreach (float off in new[] { 0f, 110f, -110f })
             {
@@ -446,6 +465,9 @@ namespace GE.Survival.LoopScene.EditorTools
                 // the camp as at the wake: no wood within 3 m of the mark, the dying fire laid anew
                 rig.W.Pieces.RemoveAll(q => !q.Held && !q.Carried && Flat(q.Mid - c).magnitude < 3f + q.Len * 0.5f);
                 dying?.Invoke(ns, null); yield return Seconds(1f);
+                // fed first (director 12-17): CatchFeed sticks laid across the embers, each turned from the last
+                { var sd = Vector3.Cross(Vector3.up, camp.LandDir).normalized;
+                  for (int k = 0; k < CatchFeed; k++) { var d = Quaternion.Euler(0f, 50f * k, 0f) * sd; var at = c + Vector3.up * (0.06f + 0.03f * k); var sk = rig.W.MakeOf("stick", 2f, 0.7f, rig.startWet, at - d * 0.35f, at + d * 0.35f); rig.W.Pieces.Add(sk); rig.PlaceAt(sk, at, d); } }
                 var across = Vector3.Cross(Vector3.up, u).normalized; var tree = rig.W.MakeOf("trunk", cm, len, rig.startWet, m - across * len * 0.5f, m + across * len * 0.5f);
                 rig.W.Pieces.Add(tree); rig.PlaceAt(tree, m, across); yield return Seconds(1f);
                 string hot = ""; foreach (var q in rig.W.Pieces) foreach (var sg in q.S) if (sg.S == SegState.Burning || sg.S == SegState.Ember) { hot += $"{q.Name} {sg.S.ToString()[0]} {Flat(sg.At - c).magnitude:0.00} m dy {sg.At.y - gd.SurfaceHeight(c.x, c.z):+0.00;-0.00}; "; }
@@ -482,13 +504,13 @@ namespace GE.Survival.LoopScene.EditorTools
                     w.Move = Vector2.zero; if (inp) inp.enabled = true; yield return Frames(4);
                     Debug.Log($"LOOPA catch push: {Time.time - tp:0.0} s, inner end {Inner():0.00} m from the mark (stop at {stopIn:0.00}), body {Flat(w.transform.position - c).magnitude:0.00} m, still dragged {rig.Dragged == tree}");
                 }
-                float inner0 = Inner(); int pulls0 = rig.PitPulls;
+                float inner0 = Inner(), kwGo = ns.CampKw(); int pulls0 = rig.PitPulls;
                 yield return Press(Key.F); yield return Frames(6);
                 float inner1 = Inner(), t0 = Time.time; bool burns = false;
                 while (Time.time - t0 < 120f && !burns) { foreach (var sg in tree.S) if (sg.S == SegState.Burning) burns = true; yield return null; }
                 int hi = 0; for (int q = 1; q < tree.S.Length; q++) if (tree.S[q].Heat > tree.S[hi].Heat) hi = q;
                 if (burns) caught++;
-                Check(burns, $"CATCH [{off:0}]: dragged in and let go, the dying fire alone lights it: {(burns ? $"flame {Time.time - t0:0} s after the let-go" : $"not in 120 s (hottest seg heat {tree.S[hi].Heat:0.00})")}; inner end {inner0:0.00} m from the mark at the let-go, {inner1:0.00} m after{(rig.PitPulls > pulls0 ? $" (slid {rig.PitPullLastM:0.00} m onto the hot wood)" : " (no slide)")}, camp {ns.CampKw():0.00} kW");
+                Check(burns, $"CATCH [{off:0}]: {CatchFeed} sticks fed first ({kwGo:0.0} kW at the let-go), dragged in and let go, it lights: {(burns ? $"flame {Time.time - t0:0} s after the let-go" : $"not in 120 s (hottest seg heat {tree.S[hi].Heat:0.00})")}; inner end {inner0:0.00} m from the mark at the let-go, {inner1:0.00} m after{(rig.PitPulls > pulls0 ? $" (slid {rig.PitPullLastM:0.00} m onto the hot wood)" : " (no slide)")}, camp {ns.CampKw():0.00} kW");
                 for (int k = 0; k < 4 && (rig.Hands.Count > 0 || rig.Dragged != null); k++) { yield return Press(Key.Q); yield return Frames(4); }
             }
             if (cb) cb.Hold = hold0;
