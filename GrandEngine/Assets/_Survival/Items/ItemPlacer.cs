@@ -85,6 +85,16 @@ namespace GE.Survival.Items
                     if (Fits(row, at)) list.Add(new Cand { At = at, Rank = rank, K = k });
                 }
             }
+            if (row.openPerHa > 0f && !row.TreeRow) // COBBLE-OPEN: single pieces on open flat ground too, on their own draws (the row's own spots unchanged)
+            {
+                var ro = new Rng(Seed, cx, cz, idHash[r], 3);
+                float tries = row.openPerHa * CellM * CellM / 10000f; int n = Mathf.FloorToInt(tries); if (ro.Next() < tries - n) n++;
+                for (int k = 0; k < n; k++)
+                {
+                    var at = new Vector2((cx + ro.Next()) * CellM, (cz + ro.Next()) * CellM); float rank = ro.Next();
+                    if (FitsOpen(row, at)) list.Add(new Cand { At = at, Rank = rank, K = OpenK + k });
+                }
+            }
             if (cands.Count > 60000) cands.Clear(); // pure per (cell, row): forgetting only costs a remake
             cands[key] = list; return list;
         }
@@ -150,6 +160,12 @@ namespace GE.Survival.Items
         }
 
         // ---- the land rule of a row ----
+        const int OpenK = 1 << 20; // candidate numbers from here up are COBBLE-OPEN pieces (one each, no patch)
+        public bool FitsOpen(ItemRule row, Vector2 p)
+        {
+            var L = Land; float x = p.x, z = p.y;
+            return L.SlopeDeg(x, z) <= row.maxSlopeDeg && !L.NearestTree(x, z, row.openTreeM, out _) && L.Water(x, z, 4f).Kind == WaterKind.None;
+        }
         public bool Fits(ItemRule row, Vector2 p)
         {
             var L = Land; float x = p.x, z = p.y;
@@ -189,6 +205,7 @@ namespace GE.Survival.Items
             var rng = new Rng(Seed, cx, cz, idHash[r], c.K + 1);
             int count;
             if (row.TreeRow) { count = Mathf.FloorToInt(row.perTree); if (rng.Next() < row.perTree - count) count++; }
+            else if (c.K >= OpenK) count = 1;
             else count = row.patch.x + Mathf.FloorToInt(rng.Next() * (Mathf.Max(row.patch.y, row.patch.x) - row.patch.x + 1));
             bool water = row.place == Place.GravelBar || row.place == Place.WaterLine || row.place == Place.OutsideBend || row.place == Place.NearStill;
             for (int m = 0; m < count; m++)

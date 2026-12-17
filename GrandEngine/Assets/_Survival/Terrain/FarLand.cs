@@ -41,7 +41,7 @@ namespace GE.Survival.Terrain
                 for (int j = 0; j < w; j++) for (int i = 0; i < w; i++) t.h[j * w + i] = g.Height(t.o.x + (i - 1) * t.cell, t.o.y + (j - 1) * t.cell);
             });
             var block = new MaterialPropertyBlock(); block.SetFloat("_NoShadows", 1f); if (look != null) block.SetColor("_SnowColor", look.snow);
-            block.SetFloat("_FogMax", g.Valley != null ? g.Shape.valley.farHazeMax : 1f); // BIOME-1: the walls read through the haze
+            block.SetFloat("_BareDayMul", 0f); block.SetFloat("_FogMax", g.Valley != null ? g.Shape.valley.farHazeMax : 1f); // BIOME-1: the walls read through the haze
             foreach (var t in tiles)
             {
                 var go = new GameObject(t.inner ? "Far in" : "Far out"); go.transform.SetParent(transform, false);
@@ -104,7 +104,7 @@ namespace GE.Survival.Terrain
         {
             if (Mathf.Abs(v - FogMax) < 0.002f) return; FogMax = v;
             var b = new MaterialPropertyBlock();
-            foreach (var r in GetComponentsInChildren<MeshRenderer>(true)) { r.GetPropertyBlock(b); b.SetFloat("_FogMax", v); r.SetPropertyBlock(b); }
+            foreach (var r in GetComponentsInChildren<MeshRenderer>(true)) { r.GetPropertyBlock(b); b.SetFloat("_FogMax", v); b.SetFloat("_BareDayMul", 0f); r.SetPropertyBlock(b); }
         }
         public static bool FarSnow = true; // FAR-SNOW off = the old bare far land (A/B)
         float SnowCover(LookSettings look, float x, float z, float deg)

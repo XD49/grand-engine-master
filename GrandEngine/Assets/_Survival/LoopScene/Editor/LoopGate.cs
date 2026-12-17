@@ -209,9 +209,21 @@ namespace GE.Survival.LoopScene.EditorTools
             foreach (var it in Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None))
             {
                 var kp = (it.Key ?? "").Split(':'); var kd = kp.Length > 2 ? kp[2] : ""; if (kd != "cobble" && kd != "edge_rock") continue;
+                if (it.K >= 1 << 20) continue; // COBBLE-OPEN pieces are not the bank's
                 float dd = Flat(it.transform.position - p0).magnitude; if (dd < sd2) { sd2 = dd; stone = it; }
             }
             Check(stone != null, $"stones on a bank near home: nearest {(stone ? sd2.ToString("0") + " m" : "none")}");
+            { // COBBLE-OPEN (director 12-17): single cobbles lying on open ground round the start, about one per 100 m2 of fitting land
+              int open = 0, openNear = 0; ItemThing oc = null; float od = 1e9f, R = 80f;
+              foreach (var it in Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None))
+              {
+                  if (it.Id != "cobble" || it.K < 1 << 20) continue; float dd = Flat(it.transform.position - p0).magnitude; open++;
+                  if (dd <= R) openNear++; if (dd < od) { od = dd; oc = it; }
+              }
+              Debug.Log($"LOOPA cobbles on open ground: {openNear} within {R:0} m of home ({openNear / (Mathf.PI * R * R / 100f):0.00} per 100 m2 of the disc), {open} in all, nearest {od:0} m");
+              Check(openNear >= 10, $"COBBLE-OPEN: cobbles lie on open ground round the start: {openNear} within {R:0} m, nearest {od:0} m");
+              if (oc) { var sp = oc.transform.position; var back = Flat(p0 - sp); back = back.sqrMagnitude > 1e-3f ? back.normalized : Vector3.back;
+                        var eye = sp + back * 3f; eye.y = O.Valley.Ground.SurfaceHeight(eye.x, eye.z) + 1.6f; Shot("03d_cobble_open_ground", eye, sp, $"seed {seed}: the nearest cobble on open ground, {od:0} m from home"); } }
             if (stone)
             {
                 var sp = stone.transform.position; var back = Flat(p0 - sp); back = back.sqrMagnitude > 1e-3f ? back.normalized : Vector3.back;
@@ -459,7 +471,14 @@ namespace GE.Survival.LoopScene.EditorTools
             Debug.Log("LOOPA pit " + Cells("before walking"));
             Check(Cells("").Contains(" 0 with snow over 1 cm"), "PIT: no snow left in the pit's middle");
             { var pc = new Vector3(pit.At.x, 0f, pit.At.y); var pl = O.Valley.Player.transform.position; var aw = pc - new Vector3(pl.x, 0f, pl.z); aw = aw.sqrMagnitude > 0.01f ? aw.normalized : ns.Upwind; var e0 = pc + aw * (pit.R + 1.6f); e0.y = gd.SurfaceHeight(e0.x, e0.z) + 2.2f; // from the far side of the pit (the player not in front)
-              Shot("08a_melt_pit_3min", e0, new Vector3(pit.At.x, gd.SurfaceHeight(pit.At.x, pit.At.y), pit.At.y), $"seed {seed}: the melt pit after {pit.BurnS:0} s at {pit.Kw:0.0} kW, r {pit.R:0.00} m"); }
+              Shot("08a_melt_pit_3min", e0, new Vector3(pit.At.x, gd.SurfaceHeight(pit.At.x, pit.At.y), pit.At.y), $"seed {seed}: the melt pit after {pit.BurnS:0} s at {pit.Kw:0.0} kW, r {pit.R:0.00} m");
+              // PIT-LIGHT (Lead 12-17): the pit floor at noon and at a low sun (the clock put back after)
+              float tWas = O.Clock.T, dayS = DayClock.DayS(O.Clock.S), bdWas = Shader.GetGlobalFloat("_GE_BareDay");
+              foreach (var (nm, at) in new[] { ("08b_pit_noon", 0.5f), ("08c_pit_low_sun", 0.06f) })
+              { O.Clock.Set(dayS * at); yield return Frames(4);
+                Shot(nm, e0, new Vector3(pit.At.x, gd.SurfaceHeight(pit.At.x, pit.At.y), pit.At.y), $"seed {seed}: the pit floor, {nm.Substring(7)} (bare day share {Shader.GetGlobalFloat("_GE_BareDay"):0.00})"); }
+              O.Clock.Set(tWas); yield return Frames(4);
+              Check(bdWas > 0.5f || (LookTest.I && LookTest.I.Weight > 0.5f), $"PIT-LIGHT: bare ground takes the day lift ({bdWas:0.00})"); }
             { gd.Nearest(pit.At.x + pit.R + 1.5f, pit.At.y, out int i, out int j); Debug.Log($"LOOPA pit: outside it the snow {gd.SnowAt(i, j) * 100f:0} cm, cover {(look != null ? GE.Survival.Core.GroundChunks.CoverAt(gd, look, i, j) : -1f):0.00}, bare colour {(look != null ? GE.Survival.Core.GroundChunks.GroundColourAt(gd, look, i, j).ToString() : "-")}"); }
             var side = new Vector3(-ns.Upwind.z, 0f, ns.Upwind.x).normalized; var mid = new Vector3(pit.At.x, 0f, pit.At.y) + ns.Upwind * Mathf.Min(0.9f, pit.R * 0.6f);
             var a = mid - side * (pit.R + 1.2f); a.y = gd.SurfaceHeight(a.x, a.z); var b = mid + side * (pit.R + 1.2f); b.y = gd.SurfaceHeight(b.x, b.z);
@@ -493,11 +512,13 @@ namespace GE.Survival.LoopScene.EditorTools
                 for (int i = c0 + 1; i < sw.Contacts.Count; i++) // the first contact's window holds the walk up: left out
                 {
                     var c = sw.Contacts[i]; if (c.Axe != isAxe) continue; n++;
-                    bool ok = isAxe ? Mathf.Abs(c.Pose - sw.axeHit) < 3f && c.MaxPose >= sw.axeTop * 0.95f && c.HandTravel >= 0.4f
+                    // LOOP-G: at a standing tree the axe swings sideways (the torso wound to sideWind, across to -sideHit at the hit)
+                    bool ok = isAxe ? (c.Side ? Mathf.Abs(c.Pose + sw.sideHit) < 3f && c.MaxPose >= sw.sideWind * 0.95f && c.HandTravel >= 0.4f
+                                              : Mathf.Abs(c.Pose - sw.axeHit) < 3f && c.MaxPose >= sw.axeTop * 0.95f && c.HandTravel >= 0.4f)
                                     : c.Pose >= sw.fistOut * 0.97f && c.Pose >= c.MaxPose - 0.5f && c.HandTravel >= 0.25f;
-                    if (ok) good++; if (n <= 4) poses += $" {c.Pose:0}/{c.MaxPose:0}deg {c.HandTravel:0.00}m";
+                    if (ok) good++; if (n <= 4) poses += $" {(c.Side ? "side " : "")}{c.Pose:0}/{c.MaxPose:0}deg {c.HandTravel:0.00}m";
                 }
-                Check(n >= 2 && good == n, $"SWING {what}: {good} of {n} contacts at the {(isAxe ? $"hit pose ({sw.axeHit:0} deg after the top {sw.axeTop:0})" : $"fist fully out ({sw.fistOut:0} deg)")}:{poses}");
+                Check(n >= 2 && good == n, $"SWING {what}: {good} of {n} contacts at the {(isAxe ? $"hit pose (overhead {sw.axeHit:0} deg after the top {sw.axeTop:0}, or sideways -{sw.sideHit:0} deg after the wind {sw.sideWind:0})" : $"fist fully out ({sw.fistOut:0} deg)")}:{poses}");
             }
 
             // 1. the fist on the nearest standing burnt tree
