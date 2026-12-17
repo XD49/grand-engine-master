@@ -31,7 +31,7 @@ namespace GE.Survival.Loop
         public bool Opening { get; private set; }        // the two halves falling apart (a moment, then the sticks)
         readonly Dictionary<int, int> prog = new Dictionary<int, int>();
         readonly Dictionary<int, Transform> cracks = new Dictionary<int, Transform>();
-        Transform endMark; Material markMat, crackMat, chipMat, halfMat;
+        Material crackMat, chipMat, halfMat;
         readonly List<(Transform t, Vector3 v, float until)> chips = new List<(Transform, Vector3, float)>();
         float chipT; bool shaving;
 
@@ -41,8 +41,17 @@ namespace GE.Survival.Loop
             if (!settings) { var lr = GetComponent<LoopRig>(); if (lr) settings = lr.settings; }
             return settings && rig && rig.Ready && inv && inv.Inv != null && one != null && one.Valley != null && one.Valley.Player;
         }
-        void OnEnable() => WoodAxe.SplitHook = Strike;
-        void OnDisable() { if (WoodAxe.SplitHook == Strike) WoodAxe.SplitHook = null; }
+        void OnEnable() { WoodAxe.SplitHook = Strike; WoodFireRig.RadiusHook = Radius; }
+        void OnDisable() { if (WoodAxe.SplitHook == Strike) WoodAxe.SplitHook = null; if (WoodFireRig.RadiusHook == Radius) WoodFireRig.RadiusHook = null; }
+        // the director 12-18: sticks drawn (and so rested, pushed, picked) stickLookK times thicker; a kindling item is a handful
+        // kindlingBundleCm thick. Kg, the burn and the stacks read Cm, not this (WoodFireRig.RadiusHook, 2 lines granted 12-18)
+        float Radius(WoodPiece p)
+        {
+            if (!settings || p == null) return 1f;
+            if (p.Kind == "stick") return Mathf.Max(0.1f, settings.stickLookK) * (BundleN.TryGetValue(p.Id, out int bn) && bn > 1 ? Mathf.Max(1f, settings.bundleLookK * Mathf.Sqrt(bn)) : 1f);
+            if (p.Kind == "twig") return Mathf.Max(1f, settings.kindlingBundleCm / Mathf.Max(0.1f, p.Cm));
+            return 1f;
+        }
         Vector3 Me => one.Valley.Player.transform.position;
         Vector3 Hand() { var t = one.Valley.Player.transform; return t.position + Vector3.up * 1.0f + t.forward * 0.4f + t.right * 0.15f; }
 
@@ -84,7 +93,7 @@ namespace GE.Survival.Loop
             if (!crackMat) crackMat = Mat("Split crack (BUILD-PLAY-1)", new Color(0.06f, 0.04f, 0.03f));
             if (!cracks.TryGetValue(p.Id, out var c) || !c) { c = GameObject.CreatePrimitive(PrimitiveType.Cube).transform; c.name = "Split crack"; Destroy(c.GetComponent<Collider>()); c.GetComponent<Renderer>().sharedMaterial = crackMat; cracks[p.Id] = c; }
             var e0 = fromA ? p.A : p.B; var dir = ((fromA ? p.B : p.A) - e0).normalized; float l = Mathf.Max(0.08f, p.Len * Mathf.Clamp01(share));
-            c.position = e0 + dir * (l * 0.5f) + Vector3.up * (p.R * 0.97f); c.rotation = Quaternion.LookRotation(dir, Vector3.up);
+            c.position = e0 + dir * (l * 0.5f) + Vector3.up * (WoodFireRig.VisR(p) + 0.006f); c.rotation = Quaternion.LookRotation(dir, Vector3.up);
             c.localScale = new Vector3(Mathf.Max(0.012f, p.R * 0.18f), 0.012f, l);
         }
         // the last strike: the log opens in two halves that fall apart, then they are the sticks
@@ -185,7 +194,7 @@ namespace GE.Survival.Loop
         {
             if (!Ready()) return;
             var kb = Keyboard.current;
-            Shave(kb); Chips();
+            Shave(kb); Chips(); JoinBundles();
             EndAimed = null; Hint = "";
             if (craft && craft.AxeInHand && !Opening)
             {
@@ -193,26 +202,140 @@ namespace GE.Survival.Loop
                 if (Splittable(p))
                 {
                     Along(p, rig.AimPoint, out float d, out bool nearA);
-                    if (d <= settings.splitEndM) { EndAimed = p; EndAt = rig.AimPoint; int left = StrikesOf(p) - Progress(p); Hint = $"strike the end: SPLIT into {SticksOf(p)} sticks ({left} strike{(left == 1 ? "" : "s")})"; }
+                    if (d <= settings.splitEndM) { EndAimed = p; EndAt = rig.AimPoint; int left = StrikesOf(p) - Progress(p); Hint = Progress(p) > 0 ? $"strike the end: SPLIT into {SticksOf(p)} sticks" : $"strike the end: SPLIT into {SticksOf(p)} sticks ({left} strike{(left == 1 ? "" : "s")})"; }
                     else Hint = "strike: cut across (aim at an END to split it)";
                 }
             }
             else if (StickInHand && !inv.PackShown) Hint = $"hold {settings.shaveKey}: shave into {settings.shaveKindling} kindling";
-            Mark();
         }
-        void Mark()
+        // ---------------- the split guide (the director 12-18: no ring at the end; a thin line along the log where it will split,
+        // in the cut guide's own materials; WoodAxe's cut-across guide on that log is hidden while the end is aimed). DEBT (Lead 12-18):
+        // WoodAxe's aim materials and its piece marks are read by reflection; replace with an accessor at the merge.
+        public bool LineShown { get; private set; }
+        Transform line, lineX; Material lineMat, lineXMat; bool reflTried;
+        System.Reflection.FieldInfo fMarks, fAimMat, fAimX, fRoot;
+        void Reflect()
         {
-            if (EndAimed == null) { if (endMark) endMark.gameObject.SetActive(false); return; }
-            if (!endMark)
-            {
-                markMat = Mat("Split end mark (BUILD-PLAY-1)", new Color(1f, 0.55f, 0.1f)); markMat.EnableKeyword("_EMISSION"); markMat.SetColor("_EmissionColor", new Color(1f, 0.45f, 0.05f) * 1.5f);
-                endMark = GameObject.CreatePrimitive(PrimitiveType.Cylinder).transform; endMark.name = "Split end (BUILD-PLAY-1)"; Destroy(endMark.GetComponent<Collider>()); endMark.GetComponent<Renderer>().sharedMaterial = markMat;
-            }
-            var p = EndAimed; Along(p, EndAt, out _, out bool nearA); var e = nearA ? p.A : p.B; var outDir = (nearA ? p.A - p.B : p.B - p.A).normalized;
-            endMark.gameObject.SetActive(true); endMark.position = e + outDir * 0.012f; endMark.rotation = Quaternion.FromToRotation(Vector3.up, outDir);
-            float pulse = 1f + 0.08f * Mathf.Sin(Time.time * 8f); endMark.localScale = new Vector3(p.R * 2.25f * pulse, 0.01f, p.R * 2.25f * pulse);
+            if (reflTried) return; reflTried = true; var bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            fMarks = typeof(WoodAxe).GetField("pieceMarks", bf); fAimMat = typeof(WoodAxe).GetField("aimMat", bf); fAimX = typeof(WoodAxe).GetField("aimXray", bf);
+            var mt = typeof(WoodAxe).GetNestedType("Mark", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public); fRoot = mt?.GetField("Root");
+            if (fMarks == null || fAimMat == null || fRoot == null) Debug.LogWarning("BUILDPLAY split line: WoodAxe's marks were not found by reflection (the debt: give WoodAxe an accessor)");
         }
+        void HideAxeMark(WoodPiece p)
+        {
+            if (!axe || fMarks == null || fRoot == null) return;
+            if (fMarks.GetValue(axe) is System.Collections.IDictionary d && d.Contains(p.Id) && fRoot.GetValue(d[p.Id]) is Transform t && t) t.gameObject.SetActive(false);
+        }
+        Transform Bar(string n, Material m) { var t = GameObject.CreatePrimitive(PrimitiveType.Cube).transform; t.name = n; Destroy(t.GetComponent<Collider>()); var r = t.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return t; }
+        void SplitLine()
+        {
+            LineShown = false;
+            if (EndAimed == null) { if (line) { line.gameObject.SetActive(false); lineX.gameObject.SetActive(false); } return; }
+            Reflect(); var p = EndAimed; HideAxeMark(p);
+            if (!line)
+            {
+                lineMat = axe && fAimMat != null ? fAimMat.GetValue(axe) as Material : null; lineXMat = axe && fAimX != null ? fAimX.GetValue(axe) as Material : null;
+                if (!lineMat) lineMat = Mat("Split guide (BUILD-PLAY-1)", new Color(1f, 0.85f, 0.3f)); if (!lineXMat) lineXMat = lineMat;
+                line = Bar("Split guide (BUILD-PLAY-1)", lineMat); lineX = Bar("Split guide, seen through (BUILD-PLAY-1)", lineXMat);
+            }
+            Along(p, EndAt, out _, out bool nearA); var e0 = nearA ? p.A : p.B; var dir = ((nearA ? p.B : p.A) - e0).normalized;
+            float len = p.Len, w = (axe ? axe.aimWidthM : 0.045f) * 0.45f, up = WoodFireRig.VisR(p) + (axe ? axe.aimOffM : 0.015f) * 0.3f;
+            var rot = Quaternion.LookRotation(dir, Mathf.Abs(dir.y) > 0.95f ? Vector3.forward : Vector3.up);
+            foreach (var t in new[] { line, lineX }) { t.gameObject.SetActive(true); t.position = e0 + dir * (len * 0.5f) + Vector3.up * up; t.rotation = rot; t.localScale = new Vector3(w, 0.004f, len * 0.98f); }
+            LineShown = true;
+        }
+
+        // ---------------- the kindling handful (the director 12-18): a small bundle of rods drawn round each kindling item, on the
+        // ground and in the hand, while it is cold (burning, the rig's own wood look takes it: the glow and the char)
+        readonly Dictionary<int, Transform> bundles = new Dictionary<int, Transform>(); readonly HashSet<int> seenB = new HashSet<int>();
+        Mesh bundleMesh; Material bundleMat;
+        Mesh BundleMesh()
+        {
+            // 1 + 8 rods round a unit radius bundle along z (-0.5..0.5 m, each a little longer or shorter); the outer ring covers r = 1
+            var v = new List<Vector3>(); var tri = new List<int>(); var rnd = new System.Random(7);
+            void Rod(Vector2 c, float r, float z0, float z1)
+            {
+                int b = v.Count, n = 6;
+                for (int k = 0; k < n; k++) { float a = k * Mathf.PI * 2f / n; var o = new Vector3(c.x + Mathf.Cos(a) * r, c.y + Mathf.Sin(a) * r, 0f); v.Add(o + Vector3.forward * z0); v.Add(o + Vector3.forward * z1); }
+                for (int k = 0; k < n; k++) { int a = b + 2 * k, c2 = b + 2 * ((k + 1) % n); tri.AddRange(new[] { a, c2, a + 1, c2, c2 + 1, a + 1 }); }
+                int e0 = v.Count; v.Add(new Vector3(c.x, c.y, z0)); int e1 = v.Count; v.Add(new Vector3(c.x, c.y, z1));
+                for (int k = 0; k < n; k++) { int a = b + 2 * k, c2 = b + 2 * ((k + 1) % n); tri.AddRange(new[] { e0, c2, a, e1, a + 1, c2 + 1 }); }
+            }
+            float J() => (float)rnd.NextDouble();
+            Rod(Vector2.zero, 0.45f, -0.5f, 0.5f);
+            for (int i = 0; i < 8; i++) { float a = (i + 0.3f * J()) * Mathf.PI * 2f / 8f; Rod(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.8f, 0.4f, -0.5f + 0.06f * J() - 0.03f, 0.5f - 0.06f * J() + 0.03f); }
+            var m = new Mesh { name = "kindling bundle (BUILD-PLAY-1)" }; m.SetVertices(v); m.SetTriangles(tri, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        }
+        void Bundles()
+        {
+            seenB.Clear();
+            foreach (var p in rig.W.Pieces)
+            {
+                if ((p.Kind != "twig" && !BundleN.ContainsKey(p.Id)) || p.AnyHot || p.AllAsh) continue;
+                if (!bundles.TryGetValue(p.Id, out var t) || !t)
+                {
+                    if (!bundleMesh) bundleMesh = BundleMesh(); if (!bundleMat) bundleMat = Mat("Kindling bundle (BUILD-PLAY-1)", new Color(0.66f, 0.55f, 0.4f));
+                    var go = new GameObject("Kindling bundle " + p.Id); go.AddComponent<MeshFilter>().sharedMesh = bundleMesh; go.AddComponent<MeshRenderer>().sharedMaterial = bundleMat; t = go.transform; bundles[p.Id] = t;
+                }
+                seenB.Add(p.Id); var ax = p.B - p.A; float r = WoodFireRig.VisR(p);
+                t.SetPositionAndRotation(p.Mid, Quaternion.LookRotation(ax.sqrMagnitude > 1e-8f ? ax : Vector3.forward, Mathf.Abs(ax.normalized.y) > 0.95f ? Vector3.forward : Vector3.up));
+                t.localScale = new Vector3(r, r, Mathf.Max(0.05f, ax.magnitude));
+            }
+            if (bundles.Count > seenB.Count) { var drop = new List<int>(); foreach (var kv in bundles) if (!seenB.Contains(kv.Key)) drop.Add(kv.Key); foreach (var id in drop) { if (bundles[id]) Destroy(bundles[id].gameObject); bundles.Remove(id); } }
+        }
+        public int BundlesShown => bundles.Count;
+        void LateUpdate() { if (!Ready()) return; SplitLine(); Bundles(); }
+
+        // ---------------- the stick bundle in the fire (BUILD-PLAY-1 note 4, the director 12-18; measured first: 50 loose sticks
+        // burning = 150 burning segments, the fire model 15 ms a step and 50 bodies). Loose sticks lying in a burning hearth become ONE
+        // piece: a stick's thickness (so it catches, flames and burns down like a stick), its segments carrying the sum of their kg,
+        // water and snow (the fire's power is the sum: Kw goes with the kg at one thickness), the hottest state of what went in.
+        // Each join makes the piece anew (a fresh body with the bundle's radius). Out of the fire it stays a bundle (it lies as one).
+        public readonly Dictionary<int, int> BundleN = new Dictionary<int, int>(); // piece id -> sticks in it
+        public int BundleOf(WoodPiece p) => p != null && BundleN.TryGetValue(p.Id, out int n) ? n : p != null && p.Kind == "stick" ? 1 : 0;
+        public int Bundled; float bundleT;
+        readonly List<WoodPiece> inHearth = new List<WoodPiece>();
+        bool Loose(WoodPiece p) => p.Kind == "stick" && !p.Held && !p.Carried && !p.Fixed && p != rig.Dragged && p != rig.Live && !p.AllAsh && !rig.Hands.Contains(p);
+        void JoinBundles()
+        {
+            if (!settings.stickBundles || (bundleT -= Time.deltaTime) > 0f) return; bundleT = 0.25f;
+            foreach (var g in rig.W.Groups)
+            {
+                if (g.Held || g.Burning == 0) continue;
+                float reach = Mathf.Max(settings.bundleHearthM, g.Radius); inHearth.Clear();
+                foreach (var p in rig.W.Pieces) if (Loose(p)) { var d = p.Mid - g.At; if (new Vector2(d.x, d.z).magnitude <= reach && Mathf.Abs(d.y) < 1f) inHearth.Add(p); }
+                int keep = Mathf.Max(1, settings.bundlesPerFire); if (inHearth.Count <= keep) continue;
+                // the pieces shared out over `keep` bundles (the biggest first, each to the lightest bundle): the bundles feed each other
+                inHearth.Sort((a, b) => BundleOf(b).CompareTo(BundleOf(a)));
+                var buckets = new List<List<WoodPiece>>(); var sums = new List<int>();
+                foreach (var p in inHearth)
+                {
+                    if (buckets.Count < keep) { buckets.Add(new List<WoodPiece> { p }); sums.Add(BundleOf(p)); continue; }
+                    int lo = 0; for (int b = 1; b < sums.Count; b++) if (sums[b] < sums[lo]) lo = b; buckets[lo].Add(p); sums[lo] += BundleOf(p);
+                }
+                int joined = 0; foreach (var bk in buckets) if (bk.Count > 1) { Join(bk); joined += bk.Count - 1; }
+                Bundled += joined; Debug.Log($"BUILDPLAY bundle: {inHearth.Count} pieces in the fire -> {buckets.Count} bundles of {string.Join(", ", sums)} sticks");
+                return; // the groups list changes with the pieces: one join a tick
+            }
+        }
+        void Join(List<WoodPiece> parts)
+        {
+            WoodPiece host = parts[0]; int n = 0; float kg = 0f, kg0 = 0f, water = 0f, snow = 0f, heat = 0f; var st = SegState.Cold; bool canCatch = false;
+            foreach (var p in parts)
+            {
+                n += BundleOf(p);
+                foreach (var sg in p.S) { kg += sg.Kg; kg0 += sg.Kg0; water += sg.Water; snow += sg.SnowKg; if (sg.S != SegState.Ash) { heat = Mathf.Max(heat, sg.Heat); canCatch |= sg.CanCatch; if (Hotter(sg.S, st)) st = sg.S; } }
+            }
+            // the new piece: the host's place and length, a stick's thickness, the sum spread over its segments
+            var np = rig.W.MakeOf("stick", host.Cm, host.Len, 0f, host.A, host.B); int k = np.S.Length;
+            for (int i = 0; i < k; i++) { var s = np.S[i]; s.Kg = kg / k; s.Kg0 = Mathf.Max(kg0, kg) / k; s.Water = water / k; s.SnowKg = snow / k; s.Heat = heat; s.CanCatch = canCatch; s.S = st; if (st == SegState.Burning) s.Charred = true; np.S[i] = s; }
+            foreach (var p in parts) { rig.W.Pieces.Remove(p); BundleN.Remove(p.Id); }
+            rig.W.Pieces.Add(np); BundleN[np.Id] = n;
+            var dir = host.B - host.A; dir.y = 0f; rig.PlaceAt(np, host.Mid, dir.sqrMagnitude > 1e-6f ? dir.normalized : Vector3.forward);
+        }
+        static bool Hotter(SegState a, SegState b) => Rank(a) > Rank(b);
+        static int Rank(SegState s) => s == SegState.Burning ? 2 : s == SegState.Ember ? 1 : 0;
         static Material Mat(string name, Color c) { var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name }; m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", 0.1f); return m; }
-        void OnDestroy() { foreach (var c in cracks.Values) if (c) Destroy(c.gameObject); foreach (var ch in chips) if (ch.t) Destroy(ch.t.gameObject); if (endMark) Destroy(endMark.gameObject); }
+        void OnDestroy() { foreach (var c in cracks.Values) if (c) Destroy(c.gameObject); foreach (var ch in chips) if (ch.t) Destroy(ch.t.gameObject); if (line) Destroy(line.gameObject); if (lineX) Destroy(lineX.gameObject); foreach (var b in bundles.Values) if (b) Destroy(b.gameObject); if (bundleMesh) Destroy(bundleMesh); }
     }
 }
