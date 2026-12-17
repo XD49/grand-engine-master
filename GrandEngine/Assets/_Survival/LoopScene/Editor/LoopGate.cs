@@ -209,9 +209,21 @@ namespace GE.Survival.LoopScene.EditorTools
             foreach (var it in Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None))
             {
                 var kp = (it.Key ?? "").Split(':'); var kd = kp.Length > 2 ? kp[2] : ""; if (kd != "cobble" && kd != "edge_rock") continue;
+                if (it.K >= 1 << 20) continue; // COBBLE-OPEN pieces are not the bank's
                 float dd = Flat(it.transform.position - p0).magnitude; if (dd < sd2) { sd2 = dd; stone = it; }
             }
             Check(stone != null, $"stones on a bank near home: nearest {(stone ? sd2.ToString("0") + " m" : "none")}");
+            { // COBBLE-OPEN (director 12-17): single cobbles lying on open ground round the start, about one per 100 m2 of fitting land
+              int open = 0, openNear = 0; ItemThing oc = null; float od = 1e9f, R = 80f;
+              foreach (var it in Object.FindObjectsByType<ItemThing>(FindObjectsSortMode.None))
+              {
+                  if (it.Id != "cobble" || it.K < 1 << 20) continue; float dd = Flat(it.transform.position - p0).magnitude; open++;
+                  if (dd <= R) openNear++; if (dd < od) { od = dd; oc = it; }
+              }
+              Debug.Log($"LOOPA cobbles on open ground: {openNear} within {R:0} m of home ({openNear / (Mathf.PI * R * R / 100f):0.00} per 100 m2 of the disc), {open} in all, nearest {od:0} m");
+              Check(openNear >= 10, $"COBBLE-OPEN: cobbles lie on open ground round the start: {openNear} within {R:0} m, nearest {od:0} m");
+              if (oc) { var sp = oc.transform.position; var back = Flat(p0 - sp); back = back.sqrMagnitude > 1e-3f ? back.normalized : Vector3.back;
+                        var eye = sp + back * 3f; eye.y = O.Valley.Ground.SurfaceHeight(eye.x, eye.z) + 1.6f; Shot("03d_cobble_open_ground", eye, sp, $"seed {seed}: the nearest cobble on open ground, {od:0} m from home"); } }
             if (stone)
             {
                 var sp = stone.transform.position; var back = Flat(p0 - sp); back = back.sqrMagnitude > 1e-3f ? back.normalized : Vector3.back;

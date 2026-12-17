@@ -24,6 +24,8 @@ MonoBehaviour:
     maxSlopeDeg: 15
     perHa: 0
     perBankM: 0.06
+    openPerHa: 100
+    openTreeM: 2
     perTree: 0
     tree: 0
     patch: {x: 3, y: 7}
