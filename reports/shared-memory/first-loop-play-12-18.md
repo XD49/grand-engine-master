@@ -33,3 +33,10 @@ Second batch (same morning, after he stopped):
 - "A really bad question": can we try first person too?
 - Remove Tab as the hold-mode switch (he keeps pressing it expecting the inventory); inventory can be on Tab, not B.
 These three are NOT ordered yet (his rule: discuss first). Already-approved queue continues (Tier 2 merge, cobbles, pit/smoke fixes, wood types).
+
+**Regroup talk, his first answers (18 Dec, from work; more to come, he asked me to wait):**
+- Best of Night1: clear and focused; only one direction to go; the closer fog made it clearer what to do.
+- Punching a tree does not feel good, and takes so long: "that's why tier 0 is bad for me".
+- Seeing further in the first zone but not being able to walk there is annoying, not scary: "something is dragging me back", annoyance not fear.
+- Rocks are too hard to get: on the river bank, far away, a whole stamina bar for one rock. Rocks should be as common as sticks.
+**How to apply (Lead's reading, not his words):** focus comes from few choices and short sight; a visible but unreachable goal must feel dangerous, not leashed; base materials must never be a chore.
