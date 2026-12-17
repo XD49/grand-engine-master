@@ -195,3 +195,4 @@
 - [Drifting fog design](drifting-fog-design.md) — 12-18 approved: Night1 near fade + faint 98% tail, end drifts with wind, rare lifts show peaks, no steady horizon
 - [Combat formula note](combat-formula-note.md) — 12-18 for later: X/(X+K) diminishing-returns shape for armour/hit chance when combat starts
 - [Every action answers](every-action-answers.md) — 12-18: each player action needs a seen or heard response; part of done
+- [Camera clipping research](camera-clipping-research.md) — 12-19: causes in FollowCamera + 6 fixes proposed, awaiting his yes
