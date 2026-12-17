@@ -88,7 +88,7 @@ namespace GE.Survival.Camp
             if (night != wasNight) { Event(night ? "night start" : "night end"); wasNight = night; }
             for (int i = 0; i < Rings.Length; i++) if (!past[i] && d > Rings[i]) { past[i] = true; Event($"first time beyond {Rings[i]:0} m from the fire"); }
             if (d > 30f) beyond30 = true; else if (beyond30 && d < 10f) { beyond30 = false; Event("back within 10 m of the fire"); }
-            if (cold && cold.Deaths > deaths0) { deaths0 = cold.Deaths; Event("died (cold); woke at the first camp"); }
+            if (cold && cold.Deaths > deaths0) { deaths0 = cold.Deaths; Event("death (cold; woke at the first camp)"); }
             if (cold && cold.Dying && !wasDead) Event("dying (health 0)"); wasDead = cold && cold.Dying;
             if (ns.Phase != phase0) { if (phase0 != "") Event("weather phase: " + ns.Phase); phase0 = ns.Phase; }
             float stam = move ? move.Stamina : -1f;
@@ -111,7 +111,26 @@ namespace GE.Survival.Camp
                 if (ex.HandOn != wasHand) { Event(ex.HandOn ? "hand light on" : "hand light off"); wasHand = ex.HandOn; }
                 if (ex.LampOn != wasLampOn) { Event(ex.LampOn ? "lamp on" : "lamp off"); wasLampOn = ex.LampOn; }
             }
+            Fires();
             if (playT >= nextRow) { nextRow = playT + RowS; Row("row", ""); }
+        }
+
+        // PLAYLOG-2 (Lead 12-18): every fire on the ground, lit and out, where (a held torch is not one)
+        readonly List<Vector3> fires = new List<Vector3>(); float fireCheckT;
+        void Fires()
+        {
+            if (rig == null || rig.W == null || Time.time < fireCheckT) return; fireCheckT = Time.time + 1f;
+            for (int i = fires.Count - 1; i >= 0; i--)
+            {
+                bool still = false; foreach (var g in rig.W.Groups) if (!g.Held && g.Kw > 0.1f && Flat(g.At - fires[i]) < 1.5f) { still = true; break; }
+                if (!still) { Event($"fire out at {fires[i].x:0.0},{fires[i].z:0.0}"); fires.RemoveAt(i); }
+            }
+            foreach (var g in rig.W.Groups)
+            {
+                if (g.Held || g.Kw <= 0.1f) continue; bool known = false;
+                for (int i = 0; i < fires.Count; i++) if (Flat(g.At - fires[i]) < 1.5f) { known = true; fires[i] = g.At; break; }
+                if (!known) { fires.Add(g.At); Event($"fire lit at {g.At.x:0.0},{g.At.z:0.0}"); }
+            }
         }
 
         void OnSound(string id, Vector3 at)
@@ -120,7 +139,7 @@ namespace GE.Survival.Camp
             {
                 LoopSound.TreeFalls => "tree felled", LoopSound.AxeCut => "piece cut", LoopSound.CraftAxe => "axe made", LoopSound.BenchSet => "bench ghost placed",
                 LoopSound.BenchBuilt => "bench built", LoopSound.SledgeMade => "sledge made", LoopSound.FireDies => "fire dies (sound)", LoopSound.FireCatches => "fire catches (sound)",
-                LoopSound.OutOfBreath => "out of breath", LoopSound.ToolBreaks => "tool breaks", LoopSound.BenchPiece => "bench piece laid", _ => null
+                LoopSound.OutOfBreath => "out of breath", LoopSound.ToolBreaks => "tool breaks", LoopSound.BenchPiece => "bench piece laid", LoopSound.MatchStrike => "match struck", _ => null
             };
             if (e != null && !paused) Event(e);
         }

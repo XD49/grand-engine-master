@@ -173,19 +173,19 @@ namespace GE.Survival.One
             if (dbg && kb.digit8Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Clear);
             if (dbg && kb.leftBracketKey.wasPressedThisFrame) TurnWind(-45f);
             if (dbg && kb.rightBracketKey.wasPressedThisFrame) TurnWind(45f);
-            if (kb.yKey.wasPressedThisFrame) NextTime();
+            if (dbg && kb.yKey.wasPressedThisFrame) NextTime(); // KEYS-2 (Lead 12-18): the bare debug keys need Alt in play (the key 9 lesson)
             if (OwnFireKey && kb.fKey.wasPressedThisFrame) { var w = Valley.Player.transform; snow.PlaceFire(w.position + w.forward * 1.8f); }
-            if (kb.rKey.wasPressedThisFrame) StartOver();
+            if (dbg && kb.rKey.wasPressedThisFrame) StartOver();
             if (kb.hKey.wasPressedThisFrame) { ShowHelp = !ShowHelp; snow.HelpShown = ShowHelp; }
             if (Clock != null)
             {
                 bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
-                if (kb.nKey.wasPressedThisFrame) { if (shift) Clock.JumpToNextTurn(); else Clock.Jump(day.clock.jumpMin * 60f); }
+                if (dbg && kb.nKey.wasPressedThisFrame) { if (shift) Clock.JumpToNextTurn(); else Clock.Jump(day.clock.jumpMin * 60f); }
                 if (kb.pKey.wasPressedThisFrame && !PKeyTaken) Clock.Paused = !Clock.Paused;
             }
             if (Valley is IWindowSave hw) hw.SaveKeysTaken = true; // F5 saves here: the terrain's own F5 (a new seed) stays off
-            if (kb.f5Key.wasPressedThisFrame) Say(SaveDebug(OneSave.Path));
-            if (kb.f9Key.wasPressedThisFrame) Say(LoadDebug(OneSave.Path));
+            if (dbg && kb.f5Key.wasPressedThisFrame) Say(SaveDebug(OneSave.Path));
+            if (dbg && kb.f9Key.wasPressedThisFrame) Say(LoadDebug(OneSave.Path));
         }
 
         // ---- the debug save (F5 / F9): the grid's changes + the snow layer + where things are; see OneSave ----
