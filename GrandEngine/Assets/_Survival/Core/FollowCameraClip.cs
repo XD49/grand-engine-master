@@ -26,6 +26,7 @@ namespace GE.Survival.Core
         [Tooltip("2: things thinner than this across never block, m (a trunk under 25 cm, a stick)")] public float thinM = 0.25f;
         [Tooltip("2: a body that moves (not kinematic) never blocks: loose wood, carried and dragged pieces, cobbles")] public bool looseSeeThrough = true;
         [Tooltip("2: a thin thing between the camera and the head is dithered to this share gone")] public float fadeMax = 0.85f;
+        [Tooltip("2: a smooth see-through fade (else the old 4x4 dither, which reads as a checker)")] public bool fadeSoft = true;
         [Tooltip("2: ... over this time, s")] public float fadeS = 0.15f;
         [Tooltip("3: the near clip, m (far is 45 m: depth is fine)")] public float nearM = 0.03f;
         [Tooltip("3: the casts are at least this wide, m (the near plane's corners and a margin)")] public float minRadiusM = 0.1f;
@@ -170,7 +171,7 @@ namespace GE.Survival.Core
                 {
                     float t = tEnd * i / n, yA = Yaw + orbitNow + yawVel * t; var bA = body + new Vector3(bodyVel.x, 0f, bodyVel.z) * t;
                     var rA = Quaternion.Euler(Pitch, yA, 0f); var pvA = bA + Vector3.up * (up + riseNow) + Quaternion.Euler(0f, yA, 0f) * Vector3.right * right * sideNow;
-                    wantD = Mathf.Min(wantD, BoomRoom(pvA, rA, back, r) + c.inMaxMS * t);
+                    wantD = Mathf.Min(wantD, BoomRoom(pvA, rA, back, r) + c.inMaxMS * 0.7f * t); // (0.7: room for a turn that speeds up)
                 }
             }
             WantDist = wantD;
@@ -269,7 +270,17 @@ namespace GE.Survival.Core
             if (m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap")) { d.SetTexture("_BaseMap", m.GetTexture("_BaseMap")); d.SetTextureScale("_BaseMap", m.GetTextureScale("_BaseMap")); d.SetTextureOffset("_BaseMap", m.GetTextureOffset("_BaseMap")); }
             if (m.HasProperty("_Smoothness")) d.SetFloat("_Smoothness", m.GetFloat("_Smoothness"));
             if (m.HasProperty("_EmissionColor") && m.IsKeywordEnabled("_EMISSION")) d.SetColor("_EmissionColor", m.GetColor("_EmissionColor"));
+            // the smooth fade (transparent, blended, no depth) or the old screen dither (opaque, clipped)
+            bool soft = Clip == null || Clip.fadeSoft;
+            d.SetFloat("_Soft", soft ? 1f : 0f); d.SetFloat("_SrcBlend", soft ? 5f : 1f); d.SetFloat("_DstBlend", soft ? 10f : 0f); d.SetFloat("_ZWrite", soft ? 0f : 1f);
+            d.renderQueue = soft ? 3000 : 2450;
             dithOf[m] = d; return d;
+        }
+        // every faded renderer back to its own materials and the fade materials dropped (they are made again on the next fade)
+        public void ResetFades()
+        {
+            foreach (var kv in fades) if (kv.Key && kv.Value.On && SameAs(kv.Key.sharedMaterials, kv.Value.Dith)) kv.Key.sharedMaterials = kv.Value.Orig;
+            fades.Clear(); dithOf.Clear();
         }
         bool nearHooked;
         void NearHook(UnityEngine.Rendering.ScriptableRenderContext _, Camera cam) { if (this && cam == Cam && Clip != null) { cam.nearClipPlane = Clip.nearM; NearDrawn = cam.nearClipPlane; } }
