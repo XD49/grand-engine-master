@@ -19,7 +19,7 @@ namespace GE.Survival.Camp
         public CampSettings settings;
         CampRig camp; NightScene ns; WoodFireRig rig; OneRig one; TerrainOne T; ItemsRig items;
         Vector3 glowAt; int laidFor = -1; Transform root; Material glowMat, boxMat; Transform glow; Light farLamp; AudioSource hum; AudioLowPassFilter muffle;
-        Light lamp; Transform lampBody; float scoopT, saidT = -99f;
+        Light lamp, hand; Transform lampBody; float scoopT, saidT = -99f;
         // what a gate / probe reads
         public int MazeN { get; private set; }
         public Vector3 MazeAt { get; private set; }
@@ -61,7 +61,7 @@ namespace GE.Survival.Camp
         {
             if (root) Destroy(root.gameObject);
             root = new GameObject("Expedition (PULL-1)").transform; HasLamp = false; LampOn = false; Uncovered = false; Scoops = 0;
-            if (lamp) Destroy(lamp.gameObject); if (lampBody) Destroy(lampBody.gameObject);
+            if (lamp) Destroy(lamp.gameObject); if (lampBody) Destroy(lampBody.gameObject); if (hand) Destroy(hand.gameObject);
             var c = ns.Camp;
             // the nearest wall: the bearing whose land rises most within 40 m
             float bestV = -1f; for (int b = 0; b < 32; b++) { var d = Dir(b * 11.25f); float v = 0f; for (float r = 4f; r <= 40f; r += 4f) v = Mathf.Max(v, (H(c.x + d.x * r, c.z + d.z * r) - c.y) / r); if (v > bestV) { bestV = v; WallDeg = b * 11.25f; } }
@@ -297,7 +297,24 @@ namespace GE.Survival.Camp
                 if (kb != null && kb.fKey.wasPressedThisFrame) TakeLamp();
             }
             if (HasLamp && kb != null && kb.uKey.wasPressedThisFrame) SetLamp(!LampOn);
+            // FAST-1 (director 12-17): a weak narrow hand light from minute 0 on U, so the night by the fire is not dead time; the box lamp replaces it
+            var cam = Camera.main;
+            if (!hand && cam)
+            {
+                hand = new GameObject("Hand light (FAST-1)").AddComponent<Light>(); hand.transform.SetParent(p, false); hand.transform.localPosition = new Vector3(0.2f, 1.3f, 0.25f); // in his hand, aimed where the camera looks (below)
+                hand.type = LightType.Spot; hand.range = settings.handRangeM; hand.spotAngle = settings.handConeDeg; hand.innerSpotAngle = settings.handConeDeg * 0.5f;
+                hand.intensity = settings.handIntensity; hand.color = settings.lampColour; hand.shadows = LightShadows.None; hand.enabled = false;
+            }
+            if (hand)
+            {
+                var f = cam ? cam.transform.forward : p.forward; hand.transform.rotation = Quaternion.LookRotation(Vector3.Lerp(f, Vector3.down, 0.25f).normalized);
+                if (TestHand) hand.enabled = true; // probes only
+                else if (HasLamp) hand.enabled = false;
+                else if (kb != null && kb.uKey.wasPressedThisFrame) { HandOn = !HandOn; hand.enabled = HandOn; Sfx.Play(HandOn ? "lamp_on" : "lamp_off", p.position + Vector3.up, 0.4f); if (HandOn && !handSaid && rig) { rig.Say("the hand light: U on / off", 4f); handSaid = true; } }
+            }
         }
+        public bool HandOn { get; private set; } bool handSaid; public static bool TestHand;
+        public Light HandLight => hand;
         public void TakeLamp()
         {
             if (HasLamp) return; HasLamp = true; var p = one.Valley.Player.transform;

@@ -41,6 +41,7 @@ namespace GE.Survival.Terrain
             var at = new Vector2((c.x + (float)rng.NextDouble()) * r.CellM, (c.y + (float)rng.NextDouble()) * r.CellM);
             if (at.magnitude < r.ClearM || gen.SlopeDeg(at.x, at.y) > r.MaxSlopeDeg) return false;
             if (gen.WaterLevel(at.x, at.y) > gen.Height(at.x, at.y)) return false;
+            if (gen.Valley != null && gen.Valley.WaterWithin(at.x, at.y, 2f)) return false; // FAST-1: none on the ice either
             float k = (float)rng.NextDouble();
             t = new TreeSpot { Pos = at, Kind = "dead tree", ButtCm = Mathf.Lerp(r.ButtCm.x, r.ButtCm.y, k), TopCm = Mathf.Lerp(r.TopCm.x, r.TopCm.y, k), HeightM = Mathf.Lerp(r.HeightM.x, r.HeightM.y, (float)rng.NextDouble()) };
             return true;
@@ -108,6 +109,7 @@ namespace GE.Survival.Terrain
         {
             world.y = GroundY(world);
             if (T.Gen.WaterLevel(world.x, world.z) > world.y) return; // BIOME-1: none stands in open water
+            if (T.Gen.Valley != null && T.Gen.Valley.WaterWithin(world.x, world.z, 2f)) return; // FAST-1: nor on the ice
             var go = new GameObject(name).transform; go.SetParent(parent, false); go.localPosition = Local(world) - parent.localPosition;
             float wk = GE.Survival.Core.SizeLook.Wood, hk = GE.Survival.Core.SizeLook.Tall; // SIZE-C: drawn bigger, and then they also stop the body
             var mf = go.gameObject.AddComponent<MeshFilter>(); mf.sharedMesh = Cone(buttCm * 0.005f * wk, topCm * 0.005f * wk, h * hk);

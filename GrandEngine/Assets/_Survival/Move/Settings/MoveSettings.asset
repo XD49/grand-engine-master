@@ -78,16 +78,16 @@ MonoBehaviour:
     sprintEffort: 3
     exhaustedSpeed: 1
     recoverAt: 30
-    runDrainPerS: 6.666
+    runDrainPerS: 3.333
     freeKg: 10
-    loadPerKgM: 0.09
-    swingCost: 9
+    loadPerKgM: 0.045
+    swingCost: 4.5
     exhaustedSwingTimeMul: 1.4
     fireRefillMul: 2
     fireRefillFromC: 5
   climb:
     walkSpeedMul: 1.2
-    staminaPerMetreUp: 0.5
+    staminaPerMetreUp: 0.25
     freeDeg: 15
     fullCostDeg: 25
     exhaustedUpShare: 0.35

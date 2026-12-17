@@ -110,6 +110,10 @@ Shader "GE/Survival/GroundVertexLit"
                 {
                     float ny = normalize(i.normalWS).y;
                     half rk = saturate((_GE_Rock.x - ny) / max(1e-3, _GE_Rock.x - _GE_Rock.y));
+                    // FAST-1 (director 12-17: black footprints): a footprint's or a dug hole's wall is steep but tight (high bend) and close:
+                    // no rock there, only on broad faces
+                    rk *= 1 - saturate(abs(i.bend) / max(1e-3, _BendFull * 0.3));
+                    rk *= smoothstep(8.0, 22.0, distance(i.positionWS, _WorldSpaceCameraPos));
                     // big patches (6-15 m) with a finer break, not streaks; snow stays where the face eases (a ledge: the slope drops back under the start)
                     float3 pw = i.positionWS;
                     float nzR = ValueNoise(pw.xz * 0.07 + pw.y * 0.05) * 0.65 + ValueNoise(pw.xz * 0.31 + pw.y * 0.2 + 7.7) * 0.35;
@@ -117,6 +121,8 @@ Shader "GE/Survival/GroundVertexLit"
                     half strata = 0.88 + 0.2 * ValueNoise(pw.xz * 0.12 + float2(pw.y * 0.09, 3.3));
                     baseCol = lerp(baseCol, _GE_RockCol.rgb * strata, rk); bare = max(bare, rk); rockK = rk;
                 }
+                // FAST-1: trodden snow down to the ground keeps a pressed film: a soft grey-blue, not the dark soil
+                if (_GE_Rock.z > 0) { half trod = bare * (1 - rockK) * 0.85 * (1 - smoothstep(30.0, 60.0, distance(i.positionWS, _WorldSpaceCameraPos))); baseCol = lerp(baseCol, _SnowColor.rgb * half3(0.74, 0.79, 0.88), trod); bare *= 1 - trod; }
                 float3 n = normalize(i.normalWS);
                 // with the world position URP fades the sun's shadow out at the shadow distance (as Lit does); without it, ground past
                 // the distance sampled a junk cascade: thin dark lines up far walls (TERRAIN-1)

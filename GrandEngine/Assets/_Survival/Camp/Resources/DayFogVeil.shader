@@ -20,6 +20,7 @@ Shader "GE/DayFogVeil"
             float4 _VeilV;     // x the low share, y the cap (the tail's level), z the clear distance
             float4 _VeilM;     // the curve's slopes at low, half, ninety (per m); 0 at the knee
             float _VeilCap;
+            float _VeilRidge;  // FAST-1: the least share the fog keeps high up (ridges paler, still silhouettes)
             float4 _VeilH;     // PULL-1 low fog (director 12-17): x = the layer's floor height (full), y = metres over it to thin out, z = 1 on (0 = off: as before)
             struct A { float4 p : POSITION; };
             struct V { float4 p : SV_POSITION; float4 s : TEXCOORD0; };
@@ -56,9 +57,9 @@ Shader "GE/DayFogVeil"
                 #else
                     bool sky = raw >= 1 - 1e-6;
                 #endif
-                    if (sky) return half4(0, 0, 0, 0);
+                    if (sky) return half4(_VeilCol.rgb, _VeilH.w * _VeilCol.a); // FAST-1: the sky gets its own veil (w)
                     float3 wp = ComputeWorldSpacePosition(uv, raw, UNITY_MATRIX_I_VP);
-                    float k = saturate(1 - (wp.y - _VeilH.x) / max(1, _VeilH.y)); share *= k * k * (3 - 2 * k);
+                    float k = saturate(1 - (wp.y - _VeilH.x) / max(1, _VeilH.y)); share *= lerp(_VeilRidge, 1, k * k * (3 - 2 * k));
                 }
                 return half4(_VeilCol.rgb, share * _VeilCol.a);
             }

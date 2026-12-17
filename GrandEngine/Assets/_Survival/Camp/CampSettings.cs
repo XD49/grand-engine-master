@@ -17,7 +17,8 @@ namespace GE.Survival.Camp
         [Tooltip("Spread either side of the land side, deg")] public float burntSpreadDeg = 50f;
 
         [Header("The thin dead trees (the night's snags), from the fire, m (Lead 12-17: from 30 m)")]
-        public float[] thinDeadM = { 31f, 36f, 42f, 48f, 54f, 60f };
+        public float[] thinDeadM = { 31f, 36f, 42f, 48f, 54f, 60f, 68f, 78f, 90f, 104f, 120f, 138f }; // FAST-1 (director 12-17): x2 thin trees within 150 m
+        [Tooltip("FAST-1: the pieces lying under each snag and stand tree, times this")] public int piecesMul = 2;
 
         [Header("The big trees (director 12-17: two near, the way the burnt arc goes)")]
         [Tooltip("One big tree at each of these distances from the fire, m")] public float[] bigAtM = { 20f, 35f };
@@ -79,6 +80,7 @@ namespace GE.Survival.Camp
         [Tooltip("Hand dig (hold Z): one scoop every s, this deep, over this radius, m")] public float scoopS = 0.35f, scoopM = 0.07f, scoopRadiusM = 0.6f;
         [Tooltip("The lamp: range m (Lead: 8-10), intensity, colour")] public float lampRangeM = 9f, lampIntensity = 3f;
         public Color lampColour = new Color(1f, 0.86f, 0.62f);
+        [Tooltip("FAST-1 (director 12-17): the weak hand light owned from the start (U): range m, cone deg, intensity; the box lamp is the better one; guesses")] public float handRangeM = 7f, handConeDeg = 32f, handIntensity = 2.2f;
 
         [Header("The scorch in a fire's melt pit (PitScorch, drawing only)")]
         [Tooltip("The pit's middle is darkened to this (multiplied; white = none) (guess)")] public Color scorchShade = new Color(0.55f, 0.53f, 0.5f);

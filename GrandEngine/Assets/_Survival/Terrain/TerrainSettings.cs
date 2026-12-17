@@ -28,6 +28,7 @@ namespace GE.Survival.Terrain
         [Tooltip("New site only, the LOW fog: its floor over the start's ground height, m (full below), and the metres over that it thins to nothing; guesses")] public float siteFogFloorM = -10f, siteFogThinM = 110f;
         [Tooltip("New site only: Unity's distance haze start / end, m (far ridges tint toward the sky colour by distance, still a shape at 3 km); guess")] public Vector2 siteHazeM = new Vector2(150f, 5200f);
         [Tooltip("New site only: the day fog's distances times this (Lead 12-17: clear day = a thin haze growing with distance, no close fog); guess")] public float siteSightMul = 3f;
+        [Tooltip("FAST-1 (director 12-17: more fog up high, on the sky too): the sky's veil share; the least share the low fog keeps high up (ridges paler); guesses")] public float siteSkyVeil = 0.45f, siteRidgeVeil = 0.35f;
         [Tooltip("The fog step at the start (F8 still steps it): 0 = the day fog below, 1 = the plain fog of stepFogM")] public int fogStepAtStart;
         [Tooltip("F8's second step: a plain linear fog, start / full white, m (Night1's was 4-38; Lead 12-17 PULL-1: full white at ~90-120 m)")] public Vector2 stepFogM = new Vector2(4f, 38f);
         [Header("Day fog (FOG-DAY 2, director 12-17; Camp/DayFog draws it; all live)")]

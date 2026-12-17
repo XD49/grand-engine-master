@@ -96,6 +96,7 @@ namespace GE.Survival.Fire
         [Tooltip("A match lights wood up to this thick, cm")] public float tinderCm = 1.5f;
         [Tooltip("Burning segments closer than this are one fire, m")] public float groupM = 0.5f;
         [Tooltip("Felt warmth: degrees per kW at 1 m")] public float feltCPerKw = 2.75f;
+        [Tooltip("FAST-1 (director 12-17): the felt warmth reaches this many times farther (the same peak at the fire, a slower fall-off)")] public float feltReachMul = 2.5f;
         [Tooltip("CARRY-1 (Lead 12-13): a held or dragged burning piece warms the body as hands only: its felt warmth is capped at this, deg C (a campfire is not)")] public float handsFeltMaxC = 5f;
         [Header("1b: flame height, catching by fire size")]
         [Tooltip("Flame height = this x kW^flamePow, m (Heskestad's 0.235 Q^0.4 without the bed term: 16 kW 0.7 m, 25 kW 0.85 m, 60 kW 1.2 m)")] public float flameK = 0.235f;
@@ -643,7 +644,7 @@ namespace GE.Survival.Fire
             // WARM-1 (Lead 12-14, the BURN-2 fault): the distance is to the group's nearest hot segment (its surface, the flame 0.3 m
             // over it, at the group's one height as before; embers only when nothing flames), not to the edge of its circle (a long pole or a stick end stretched the circle over the body). A compact fire
             // reads as before (its nearest segment is its edge); the whole group's kW still counts
-            foreach (var g in Groups) { float d = Mathf.Max(0.5f, NearestCap(g, at)), per = Set.feltCPerKw / (d * d); h += per * Mathf.Max(0f, g.Kw - g.CarriedKw); hands += per * g.CarriedKw; }
+            foreach (var g in Groups) { float d = Mathf.Max(0.5f, NearestCap(g, at) / Mathf.Max(1f, Set.feltReachMul)), per = Set.feltCPerKw / (d * d); h += per * Mathf.Max(0f, g.Kw - g.CarriedKw); hands += per * g.CarriedKw; }
             return h + Mathf.Min(hands, Set.handsFeltMaxC);
         }
         static float NearestCap(WoodGroup g, Vector3 at)
