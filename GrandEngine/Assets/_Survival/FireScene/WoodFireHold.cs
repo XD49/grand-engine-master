@@ -192,6 +192,12 @@ namespace GE.Survival.FireScene
 
         // the hold rests a let-go piece on the firm ground (its colliders): loose snow over it then buried it (director 12-17: a
         // stick put down or thrown sank under the snow). Wood that small stays on the snow top: lifted onto it, its twin with it
+        public int SnowCatches { get; private set; }
+        bool InLooseSnow(WoodPiece p, HoldPiece t)
+        {
+            if (!(one.Valley.Ground is GE.Survival.Core.IFirmGround fg) || (t.Body && t.Body.linearVelocity.y > 0.2f)) return false;
+            var m = (t.A + t.B) * 0.5f; return fg.LooseDepth(m.x, m.z) > 0.03f && m.y < one.Valley.Ground.SurfaceHeight(m.x, m.z);
+        }
         void OnSnowTop(WoodPiece p, HoldPiece t)
         {
             var g = one.Valley.Ground; float r = VisR(p), need = 0f;
@@ -240,6 +246,10 @@ namespace GE.Survival.FireScene
             {
                 var p = kv.Key; var t = TwinOf(p); if (t == null) { landed.Add(p); continue; }
                 if (t.Frozen && !Hold.IsGliding(t)) { p.A = t.A; p.B = t.B; Rested++; }
+                // STICK-TOP 2 (Lead 12-17): the hold's colliders are the firm ground under the loose snow, so a piece falling into loose
+                // snow (a thin fast stick most of all) rolls and slides on the firm ground beneath the top and never rests: loose snow
+                // stops it where it goes in. Falling (not rising) with its middle under the snow top where there is loose snow: landed
+                else if (SceneS - kv.Value > 0.1f && InLooseSnow(p, t)) { p.A = t.A; p.B = t.B; t.Freeze(); SnowCatches++; }
                 else if (SceneS - kv.Value > AirMaxS) { var m = (t.A + t.B) * 0.5f; PlaceAt(p, m, t.B - t.A); t.Thaw(); Pose(t, p); t.Freeze(); ForcedRests++; Debug.Log($"WOODFIRE the {p.Name} did not come to rest in {AirMaxS:0} s: laid down level"); }
                 else continue;
                 OnSnowTop(p, t);
