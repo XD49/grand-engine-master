@@ -214,3 +214,4 @@
 - [Gather playground plan](gather-play-plan.md) — 12-18: thaw, carried rev engine, heat-bait traps as the first playground after the reset; 3-stage plan awaiting his yes
 - [Video mocap reference](video-mocap-reference.md) — 12-18: phone video -> RGBMocap -> Blender retarget (Instagram alainbui); possible for our character motions; check after reset
 - [After-reset list](after-reset-list-12-19.md) — READ after the 12-19 reset: every item moved to after the reset, in order; tick off there
+- [Thaw siege design](thaw-siege-design.md) — 12-18 late: protect a big fire while it thaws; enemies take fire + attack us, many + colossal, fail = die/return, kills give scrap, thaw gives the important thing (Lead: Cores)
