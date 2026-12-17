@@ -100,6 +100,14 @@ namespace GE.Survival.Loop.EditorTools
             RenderTexture.active = prev; RenderTexture.ReleaseTemporary(small); sheetN++; sheetNames.Add(name);
             Debug.Log($"CAMP sheet tile {sheetN}: {name}");
         }
+        // a whole still from the play camera (1280 x 720), for the before / after of the fade
+        static void Still(string name)
+        {
+            var cam = O.Valley.Camera.Cam; const int w = 1280, h = 720; var rt = RenderTexture.GetTemporary(w, h, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = old;
+            var prev = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/camclip")); Directory.CreateDirectory(dir);
+            var p = Path.Combine(dir, name + ".png"); File.WriteAllBytes(p, t.EncodeToPNG()); Object.DestroyImmediate(t); Debug.Log($"CAMP still: {p}");
+        }
         static void SaveSheet()
         {
             if (sheet == null) return; sheet.Apply(false);
@@ -179,7 +187,15 @@ namespace GE.Survival.Loop.EditorTools
                     float u = (Time.time - tq) / 3f; GateInput.MoveDelta(new Vector2(Mathf.Sin(u * Mathf.PI * 2f) * 1.2f, 0f) / sens);
                     yield return null; Watch("stand-behind", null); minBoom = Mathf.Min(minBoom, fc.DistNow);
                     if (fc.Faded > maxFaded) maxFaded = fc.Faded;
-                    if (!shot && fc.Faded > 0) { shot = true; yield return Snap($"thin trunk ({thinOne.ButtCm:0} cm) behind: dithered"); }
+                    if (!shot && fc.Faded > 0)
+                    {
+                        // the view held still with the trunk on the line: the old dither, then the smooth fade (Lead 12-17)
+                        shot = true; yield return Frames(8);
+                        fc.Clip.fadeSoft = false; fc.ResetFades(); yield return Frames(10); Still("fade_before_dither"); Debug.Log($"CAMP fade before (dither): faded {fc.Faded}");
+                        fc.Clip.fadeSoft = true; fc.ResetFades(); yield return Frames(10); Still("fade_after_soft"); Debug.Log($"CAMP fade after (soft): faded {fc.Faded}");
+                        maxFaded = Mathf.Max(maxFaded, fc.Faded);
+                        yield return Snap($"thin trunk ({thinOne.ButtCm:0} cm) behind: faded"); tq = Time.time - 3f;
+                    }
                 }
                 Debug.Log($"CAMP stand: {thinOne.Name} ({thinOne.ButtCm:0} cm) behind, boom {boomAt:0.00} at the start, least {minBoom:0.00}; faded at most {maxFaded}");
                 Check(maxFaded > 0 && minBoom > boomAt - 0.1f, $"a thin trunk ({thinOne.ButtCm:0} cm) between the camera and the head is dithered ({maxFaded} renderers) and does not move the camera (boom {boomAt:0.00} -> least {minBoom:0.00} m)");
@@ -215,23 +231,6 @@ namespace GE.Survival.Loop.EditorTools
             }
             else Debug.Log("CAMP rock: none within 80 m");
 
-            // 4. a steep bank: the steepest 2 m rise within 40 m of the fire
-            Vector3 foot = Vector3.zero, upDir = Vector3.zero; float steep = 0f;
-            for (float x = -40f; x <= 40f; x += 2f) for (float z = -40f; z <= 40f; z += 2f)
-            {
-                var p = fire + new Vector3(x, 0f, z); float h0 = g.SurfaceHeight(p.x, p.z);
-                for (int k = 0; k < 8; k++) { var dd = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward; float h1 = g.SurfaceHeight(p.x + dd.x * 2f, p.z + dd.z * 2f); if (h1 - h0 > steep) { steep = h1 - h0; foot = new Vector3(p.x, h0, p.z); upDir = dd; } }
-            }
-            if (steep > 0.8f)
-            {
-                Debug.Log($"CAMP bank: {Mathf.Atan2(steep, 2f) * Mathf.Rad2Deg:0} deg over 2 m at {Flat(foot - fire).magnitude:0} m from the fire");
-                yield return WalkW("bank-to", foot - upDir * 2.5f, 0.3f, 120f); yield return FaceAway("bank-look", foot + upDir * 3f);
-                yield return Watched("bank-back", null, 2.5f, u => Vector2.zero, Key.S);
-                yield return Snap($"back to a steep bank ({Mathf.Atan2(steep, 2f) * Mathf.Rad2Deg:0} deg)");
-                yield return Watched("bank-lookup", null, 2.0f, u => new Vector2(0f, u < 0.5f ? 4f : 0f)); // look up: the camera swings down toward the slope
-                yield return Snap("bank: looking up");
-            }
-            else Debug.Log($"CAMP bank: nothing steep within 40 m (most {steep:0.00} m rise over 2 m)");
 
             // 5. a tree dragged, 6. a round carried
             thin = null; foreach (var p in rig.W.Pieces) if (p.Name == "thin tree" && (thin == null || p.Len > thin.Len)) thin = p;
@@ -244,24 +243,49 @@ namespace GE.Survival.Loop.EditorTools
                 yield return Watched("drag-turn", null, 3.0f, u => new Vector2(Mathf.Sin(u * Mathf.PI * 2f) * 4f, 0f));
                 if (rig.Dragged != null) yield return GateInput.Tap(Key.F); yield return Frames(5);
             }
-            WoodPiece carry = null; float cd = 60f;
-            foreach (var p in rig.W.Pieces) { if (p.Held || p.AnyHot) continue; bool rnd = p.Kind == "round"; float d = Flat(p.Mid - pl.position).magnitude - (rnd ? 100f : 0f); if (d < cd && (rnd || p.Len < 1.6f)) { cd = d; carry = p; } }
-            if (carry != null)
+            // a round (the big tree's 1 m cut, 25 cm) laid 3 m ahead: none lie on the land at the start (they come from felling)
+            WoodPiece carry;
             {
-                Debug.Log($"CAMP carry: {carry.Name} ({carry.Kind}, {carry.Len:0.0} m)");
-                yield return WalkW("carry-to", Stop(carry.Mid, 0.9f), 0.3f, 90f); yield return LookW("carry-look", carry.Mid); yield return GateInput.Tap(Key.F); yield return Frames(5);
+                var fwd = Flat(Quaternion.Euler(0f, fc.Yaw, 0f) * Vector3.forward).normalized; var mid = pl.position + fwd * 3f; mid.y = g.SurfaceHeight(mid.x, mid.z) + 0.13f;
+                var ax = Vector3.Cross(Vector3.up, fwd) * 0.5f; carry = rig.W.MakeOf("round", 25f, 1f, 0.3f, mid - ax, mid + ax); rig.W.Pieces.Add(carry); rig.PlaceAt(carry, mid, ax.normalized);
+                yield return Frames(10);
+            }
+            {
+                Debug.Log($"CAMP carry: {carry.Name} ({carry.Kind}, {carry.Cm:0} cm x {carry.Len:0.0} m, {carry.Kg:0} kg)");
+                yield return WalkW("carry-to", Beside(carry, 0.9f), 0.25f, 60f); yield return Aim(carry.Mid + Vector3.up * carry.R, 0.5f); yield return Frames(3);
+                Debug.Log($"CAMP carry: aimed {(rig.Aimed != null ? rig.Aimed.Name + " #" + rig.Aimed.Id : "nothing")} (the round is #{carry.Id})");
+                yield return GateInput.Tap(Key.F); yield return Frames(6);
                 Debug.Log($"CAMP carry: hands {rig.Hands.Count}, dragged {(rig.Dragged != null ? rig.Dragged.Name : "-")}");
+                Check(rig.Hands.Contains(carry) || rig.Dragged == carry, $"the round is taken by F ({(rig.Hands.Contains(carry) ? "in the hands" : rig.Dragged == carry ? "dragged" : "not taken")})");
                 var to = pl.position + Flat(fire - pl.position).normalized * 4f; to.y = g.SurfaceHeight(to.x, to.z);
                 yield return WalkW("carry", to, 0.3f, 30f); yield return Snap($"carrying {carry.Name}");
                 yield return Watched("carry-look", null, 2.0f, u => new Vector2(Mathf.Sin(u * Mathf.PI * 2f) * 3f, u < 0.5f ? -2f : 2f));
             }
-            else Debug.Log("CAMP carry: nothing to carry nearby");
 
             // 7. straight down at the fire
             yield return WalkW("fire-to", Stop(fire, 1.4f), 0.3f, 90f); yield return LookW("fire-look", fire);
             yield return Watched("fire-down", null, 2.0f, u => new Vector2(0f, -6f));
             yield return Snap("straight down at the fire");
 
+            // 8 (last: the walker stays down in the gorge). a steep bank: the steepest 3 m rise within 80 m of the fire (the play area: further out is the land's rim)
+            Vector3 foot = Vector3.zero, upDir = Vector3.zero; float steep = 0f;
+            for (float x = -80f; x <= 80f; x += 2f) for (float z = -80f; z <= 80f; z += 2f)
+            {
+                if (x * x + z * z > 80f * 80f) continue;
+                var p = fire + new Vector3(x, 0f, z); float h0 = g.SurfaceHeight(p.x, p.z);
+                for (int k = 0; k < 8; k++) { var dd = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward; float h1 = g.SurfaceHeight(p.x + dd.x * 3f, p.z + dd.z * 3f); if (h1 - h0 > steep) { steep = h1 - h0; foot = new Vector3(p.x, h0, p.z); upDir = dd; } }
+            }
+            if (steep > 0.6f)
+            {
+                Debug.Log($"CAMP bank: {Mathf.Atan2(steep, 3f) * Mathf.Rad2Deg:0} deg over 3 m at {Flat(foot - fire).magnitude:0} m from the fire");
+                yield return WalkW("bank-to", foot - upDir * 2.5f, 0.3f, 120f); yield return FaceAway("bank-look", foot + upDir * 3f);
+                yield return Watched("bank-back", null, 2.5f, u => Vector2.zero, Key.S);
+                Debug.Log($"CAMP bank: the body {Flat(pl.position - foot).magnitude:0.0} m from the bank's foot, {pl.position.y - foot.y:+0.00;-0.00} m above it; boom {fc.DistNow:0.00}/{fc.WantDist:0.00}, rise {fc.RiseNow:0.00}");
+                yield return Snap($"back to a steep bank ({Mathf.Atan2(steep, 3f) * Mathf.Rad2Deg:0} deg)");
+                yield return Watched("bank-lookup", null, 2.0f, u => new Vector2(0f, u < 0.5f ? 4f : 0f)); // look up: the camera swings down toward the slope
+                yield return Snap("bank: looking up");
+            }
+            else Check(false, $"a steep bank within 80 m of the fire (the most: {steep:0.00} m rise over 3 m)");
             SaveSheet();
             foreach (var kv in jumpBy) Debug.Log($"CAMP worst jump in {kv.Key}: {kv.Value.V:0.000} m");
             Debug.Log($"CAMP the camera's distance from the head (the calm boom's travel with the pitch included): worst change in a frame {headWorst.V:0.000} m ({headWorst.Note})");
