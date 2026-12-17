@@ -25,3 +25,4 @@ Second batch (same morning, after he stopped):
 - Bug: at night with the light on, every cut on a burnt tree shakes the camera. Put-down and pick-up shake are fixed (confirmed by him).
 - Bench is set with F, not click (hint shown only 6 s): Lead ordered click also sets it, hint stays.
 - Visibility must be less: maybe further than Night1, but the mountain peaks must not be seen; the long view loses the old feel a lot (fits [[fog-and-crt-map]], [[mood-beyond-the-fog]]). Lead set a first try: gone by ~90 m by day, far land fully hidden.
+- Third test: walk at the old 1.5 m/s is "too slow now lol": meet halfway (walkSpeedMul 1.2 = walk 1.8, run 2.9). Rocks must lie on the ground around like sticks (ordered ~1 per 100 m2).
