@@ -1,0 +1,24 @@
+# Placeholder sounds for the first loop (12-18). Real recordings, CC0, from OpenGameArt (no account used). Not heard, picked by name and length; mono 44.1 kHz WAV, peak -3 dBFS (game sets level); trimmed and faded, a few low-passed.
+file | what | source URL | licence
+axe_chop_wood_01, _02 | wood impact, first 0.8 s (stands in for an axe chop) | https://opengameart.org/content/35-wooden-crackshitsdestructions (impactwood02, 03) | CC0
+fist_thud_wood_01, _02 | wood thud | https://opengameart.org/content/80-cc0-rpg-sfx (item_wood_01, item_wood_03) | CC0
+wood_crack_01 | wood crack | https://opengameart.org/content/35-wooden-crackshitsdestructions (crack05) | CC0
+tree_fall_snow_01 | chop then tree fall thud (1.9 s, not on snow) | https://opengameart.org/content/tree-chop-fall-thud | CC0
+log_drop_snow_01, _02 | wood drop, low-passed 1.5 kHz to sound muffled | https://opengameart.org/content/80-cc0-rpg-sfx (wood_04, item_wood_02) | CC0
+stone_drop_snow_01, _02 | stone drop, low-passed 1.8 kHz | https://opengameart.org/content/80-cc0-rpg-sfx (item_stone_01, item_stone_03) | CC0
+stone_clack_01, _02 | stone on stone | https://opengameart.org/content/80-cc0-rpg-sfx (stones_04, stones_01) | CC0
+pickup_rustle_01, _02 | hand/leaf rustle (dry leaves, no cloth pack found) | https://opengameart.org/content/20-rustles-dry-leaves (rustle01, 02) | CC0
+cloth_pack_open_01 | rustle used as pack/cloth open | https://opengameart.org/content/20-rustles-dry-leaves (rustle05) | CC0
+footstep_snow_01..04 | snow steps: 2 recorded steps + the same two pitched (+7%, -6%) | https://opengameart.org/content/walking-on-snow-sound | CC0
+drag_wood_snow_loop | loop (6.9 s) joined from 6 leaf rustles, low-passed (weak stand-in for a drag) | https://opengameart.org/content/20-rustles-dry-leaves (rustle06-11) | CC0
+fire_small_loop | loop, small fire (3.1 s) | https://opengameart.org/content/fire-crackling | CC0
+fire_big_loop | loop, bigger fire (4.4 s, 5-10 s of the source) | https://opengameart.org/content/fireplace-sound-loop | CC0
+wood_catch_fire | short flame whoosh (0.45 s) | https://opengameart.org/content/catching-fire | CC0
+wood_split_axe_01 | wood crack, 1 s | https://opengameart.org/content/35-wooden-crackshitsdestructions (crack04) | CC0
+tool_break_01 | wood crack + rock break mixed | https://opengameart.org/content/35-wooden-crackshitsdestructions (crack02) + https://opengameart.org/content/breaking-rock | CC0
+wind_light_loop | loop (5.2 s) | https://opengameart.org/content/wind-whoosh-loop | CC0
+wind_blizzard_loop | loop (7 s, 30-38 s of the source) | https://opengameart.org/content/storm-arwen-2022 | CC0
+cant_thud_01 | wood impact low-passed 500 Hz, dull | https://opengameart.org/content/35-wooden-crackshitsdestructions (impactwood05) | CC0
+cold_breath_01 | first 1.3 s of tired breathing | https://opengameart.org/content/breathing-tired | CC0
+shiver_01 | rustle used as a shiver (no real shiver found; weak) | https://opengameart.org/content/20-rustles-dry-leaves (rustle12) | CC0
+heavy_breathing_01 | tired breathing (3.2 s, quiet source, gain raised) | https://opengameart.org/content/breathing-tired | CC0
