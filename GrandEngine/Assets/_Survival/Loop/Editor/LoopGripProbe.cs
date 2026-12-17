@@ -185,6 +185,7 @@ namespace GE.Survival.Loop.EditorTools
                 Check(rig.Hands.Contains(stick), $"a stick taken in the hand ({rig.Hands.Count} in the hands)");
                 Debug.Log($"GRIP stick in the hand: pose '{grip.WoodPose}', palm to the held stick {grip.WoodHandCm:0.0} cm (its physics twin), to the fire model's stick {grip.WoodModelCm:0.0} cm; the shoulder to the hold's grip point {grip.WoodReachM:0.00} m, the arm {grip.ArmM:0.00} m; the grip point {grip.WoodTargetLocal} (body-local)");
                 GripShot("a stick in the hand (looking down at where it lay)");
+                Debug.Log($"GRIP SIZE-C: the drawn wood radius x {LoopGrip.WoodLook:0.00} (SizeLook.Wood; 1 = off or not merged yet): the hands go on the drawn surface");
                 yield return Aim(pl.position + Flat(pl.forward).normalized * 6f + Vector3.up * 1.5f, 1f); yield return Seconds(0.6f);
                 Debug.Log($"GRIP stick, the view level: palm to the held stick {grip.WoodHandCm:0.0} cm ({(grip.WoodLeftHand ? "left" : "right")} hand); the shoulder to the grip point {grip.WoodReachM:0.00} m, the arm {grip.ArmM:0.00} m; the grip point {grip.WoodTargetLocal} (body-local)");
                 GripShot("a stick in the hand (the view level)");

@@ -261,26 +261,50 @@ namespace GE.Survival.Loop
         }
 
         // ---------------- held wood ----------------
+        // SIZE-C: wood is drawn thicker than it is simulated (GE.Survival.Core.SizeLook.Wood: drawn radius = sim radius x this; 1 when
+        // off). The hands go on the drawn surface. Read by reflection until Coder 4's SizeLook is merged here (then 1 when absent)
+        static System.Func<float> sizeLook; static bool sizeLookTried;
+        public static float WoodLook
+        {
+            get
+            {
+                if (!sizeLookTried)
+                {
+                    sizeLookTried = true;
+                    foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        var t = asm.GetType("GE.Survival.Core.SizeLook"); if (t == null) continue;
+                        const BindingFlags F = BindingFlags.Public | BindingFlags.Static;
+                        var pr = t.GetProperty("Wood", F); var fi = pr == null ? t.GetField("Wood", F) : null;
+                        if (pr != null) sizeLook = () => System.Convert.ToSingle(pr.GetValue(null)); else if (fi != null) sizeLook = () => System.Convert.ToSingle(fi.GetValue(null));
+                        break;
+                    }
+                }
+                float k = sizeLook != null ? sizeLook() : 1f; return k > 0f ? k : 1f;
+            }
+        }
+
         void Wood()
         {
             WoodPose = ""; WoodLeftHand = false; WoodHandCm = WoodModelCm = WoodLeftCm = -1f;
             if (!rig) rig = GetComponent<WoodFireRig>(); if (!rig || rig.Hold == null) { woodW = 0f; return; }
             var hold = rig.Hold; var hp = hold.Mover != null ? hold.Mover.Piece : null;
-            Vector3 tR = default, tL = default, axis = default; bool both = false, any = true, alongAxis = false; WoodPiece model = null;
+            Vector3 tR = default, tL = default, axis = default; bool both = false, any = true, alongAxis = false; WoodPiece model = null; float look = WoodLook;
             if (hp && hold.CarryingAcross)
             {   // across the arms: both forearms under it, a hand's width each side of its middle
-                var c = hp.transform.position; axis = hp.Axis.normalized; var under = Vector3.up * (hp.RadiusM + 0.04f);
+                var c = hp.transform.position; axis = hp.Axis.normalized; var under = Vector3.up * (hp.RadiusM * look + 0.04f); // under the drawn surface
                 if (Vector3.Dot(axis, body.right) < 0f) axis = -axis;
                 tR = c + axis * 0.2f - under; tL = c - axis * 0.2f - under; both = true; WoodPose = "across";
             }
             else if (hp)
             {   // in the hand: the hand at the grabbed point, the stick through the fist
                 tR = hold.Mover.GripPoint; axis = hp.Axis.normalized; alongAxis = true; WoodPose = hold.Dragging ? "drag" : "hand";
+                float rd = hp.RadiusM * look; if (rd > 0.035f) tR -= Vector3.ProjectOnPlane(Vector3.up, axis).normalized * (rd - 0.035f); // too thick for the fist: the hand under it
                 model = rig.Live;
             }
             else if (rig.Dragged != null)
             {   // a trunk dragged by its end: the hand on that end
-                var d = rig.Dragged; tR = Flat(d.A - body.position).sqrMagnitude <= Flat(d.B - body.position).sqrMagnitude ? d.A : d.B; WoodPose = "drag"; model = d;
+                var d = rig.Dragged; tR = Flat(d.A - body.position).sqrMagnitude <= Flat(d.B - body.position).sqrMagnitude ? d.A : d.B; tR += Vector3.up * d.R * look; WoodPose = "drag"; model = d; // on top of the drawn end
             }
             else if (rig.Hands.Count > 0)
             {   // an armful laid across the forearms (WoodFireRig.HoldInHands: its middle 0.95 m up, 0.45 m out)
@@ -311,9 +335,9 @@ namespace GE.Survival.Loop
             }
             // gates: the right palm to the piece
             Vector3 palm; if (WoodLeftHand) Frame(laL, hL, idxL, midL, litL, false, out _, out _, out palm); else Frame(laR, hR, idxR, midR, litR, true, out _, out _, out palm);
-            if (hp) WoodHandCm = DistToSeg(palm, hp.A, hp.B) * 100f - hp.RadiusM * 100f;
-            if (model != null) WoodModelCm = DistToSeg(palm, model.A, model.B) * 100f;
-            if (both && hp && hL) { Frame(laL, hL, idxL, midL, litL, false, out _, out _, out var pl); WoodLeftCm = DistToSeg(pl, hp.A, hp.B) * 100f - hp.RadiusM * 100f; }
+            if (hp) WoodHandCm = DistToSeg(palm, hp.A, hp.B) * 100f - hp.RadiusM * look * 100f; // to the drawn surface
+            if (model != null) WoodModelCm = DistToSeg(palm, model.A, model.B) * 100f - (hp ? 0f : model.R * look * 100f);
+            if (both && hp && hL) { Frame(laL, hL, idxL, midL, litL, false, out _, out _, out var pl); WoodLeftCm = DistToSeg(pl, hp.A, hp.B) * 100f - hp.RadiusM * look * 100f; }
             if (!hp && model != null) WoodHandCm = WoodModelCm;
         }
 
