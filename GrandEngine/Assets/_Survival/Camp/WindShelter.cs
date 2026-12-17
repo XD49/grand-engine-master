@@ -24,8 +24,12 @@ namespace GE.Survival.Camp
         [Tooltip("Heard: the wind loops x (1 - this x the body's shelter)")] [Range(0f, 1f)] public float windQuiet = 0.75f;
         [Tooltip("Seen: the snow streaks x (1 - this x the body's shelter)")] [Range(0f, 1f)] public float streakQuiet = 0.8f;
         [Tooltip("START: one rock bank upwind of the start fire")] public bool startBank = true;
-        [Tooltip("START: the bank's length, height and depth, m")] public Vector3 bankSizeM = new Vector3(4.5f, 1.4f, 1.6f);
-        [Tooltip("START: its middle this far upwind of the fire, m")] public float bankUpwindM = 2.4f;
+        [Tooltip("START (Lead 12-18): the bank's length along its curve, m")] public float bankLengthM = 6f;
+        [Tooltip("START: its height (the shelter wall), m")] public float bankHeightM = 1.2f;
+        [Tooltip("START: its thickness, m")] public float bankDepthM = 1.2f;
+        [Tooltip("START: a shallow curve, open downwind: the radius it bends on, m (larger = straighter)")] public float bankCurveR = 5f;
+        [Tooltip("START: pieces it is made of (grey box)")] [Range(3, 12)] public int bankPieces = 7;
+        [Tooltip("START: its middle this far upwind of the fire, m")] public float bankUpwindM = 1.6f;
     }
 
     public sealed class WindShelter : MonoBehaviour
@@ -37,7 +41,7 @@ namespace GE.Survival.Camp
         public Transform Bank { get; private set; }
         WindSettings S => settings.wind;
         OneRig one; NightScene ns; WoodFireRig rig; CampRig camp;
-        System.Func<Vector3, float> inner, mine; Vector3 bankFor = new Vector3(1e9f, 0f, 0f); Collider bankCol;
+        System.Func<Vector3, float> inner, mine; Vector3 bankFor = new Vector3(1e9f, 0f, 0f); readonly System.Collections.Generic.List<Collider> bankCols = new System.Collections.Generic.List<Collider>();
 
         void Awake() { I = this; }
         void OnDestroy() { if (I == this) I = null; BodyShelter = Quiet = 0f; LookTest.StreakHush = 0f; GE.Survival.Snow.SnowRig.ShelterWord = false; }
@@ -80,23 +84,35 @@ namespace GE.Survival.Camp
             return KeepNow = Mathf.Max(S.heatKeepMin, Mathf.Exp(-w / Mathf.Max(0.1f, S.heatFallMs)));
         }
 
-        // one low rock bank upwind of the start fire: grey, half sunk, a solid wall for the shelter rays
+        // one low rock bank upwind of the start fire, a shallow curve open downwind (Lead 12-18: ~6 m, 1.2 m high): grey pieces, half
+        // sunk, each a solid wall for the shelter rays
         void PlaceBank(Vector3 fire)
         {
             bankFor = fire; var snow = one.Snow; var gd = one.Valley != null ? one.Valley.Ground : null;
-            if (Bank) { if (bankCol) { snow.ExtraWalls.Remove(bankCol); snow.ExtraShare.Remove(bankCol); } Destroy(Bank.gameObject); }
-            var up = new Vector3(-snow.WindToward.x, 0f, -snow.WindToward.y).normalized; var at = fire + up * S.bankUpwindM;
-            float y = gd != null ? gd.SurfaceHeight(at.x, at.z) : fire.y; var sz = S.bankSizeM;
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere); go.name = "start rock bank (WIND-1)"; Destroy(go.GetComponent<Collider>());
-            go.transform.position = new Vector3(at.x, y + sz.y * 0.3f, at.z); go.transform.rotation = Quaternion.LookRotation(up, Vector3.up);
-            go.transform.localScale = new Vector3(sz.x, sz.y * 1.4f, sz.z);
-            var mr = go.GetComponent<MeshRenderer>(); var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "rock bank" };
-            m.SetColor("_BaseColor", new Color(0.42f, 0.42f, 0.43f)); m.SetFloat("_Smoothness", 0.1f); mr.sharedMaterial = m;
-            var col = new GameObject("bank wall").AddComponent<BoxCollider>(); col.transform.SetParent(go.transform, false);
-            col.transform.localScale = new Vector3(1f / sz.x, 1f / (sz.y * 1.4f), 1f / sz.z);
-            col.size = new Vector3(sz.x * 0.9f, sz.y, sz.z * 0.7f); col.center = new Vector3(0f, sz.y * 0.5f - sz.y * 0.3f + 0.0f, 0f);
-            col.transform.localPosition = Vector3.zero; col.transform.localRotation = Quaternion.identity;
-            Bank = go.transform; bankCol = col; snow.ExtraWalls.Add(col); snow.ExtraShare[col] = 1f;
+            foreach (var c in bankCols) if (c) { snow.ExtraWalls.Remove(c); snow.ExtraShare.Remove(c); }
+            bankCols.Clear(); if (Bank) Destroy(Bank.gameObject);
+            var up = new Vector3(-snow.WindToward.x, 0f, -snow.WindToward.y).normalized; var across = Vector3.Cross(Vector3.up, up);
+            float R = Mathf.Max(S.bankLengthM * 0.35f, S.bankCurveR), span = S.bankLengthM / R, h = S.bankHeightM; int n = Mathf.Max(3, S.bankPieces);
+            var mid = fire + up * S.bankUpwindM; var centre = mid - up * R; // the curve's centre lies downwind: the ends bend toward the fire
+            var root = new GameObject("start rock bank (WIND-1)").transform; root.position = mid; Bank = root;
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "rock bank" };
+            m.SetColor("_BaseColor", new Color(0.42f, 0.42f, 0.43f)); m.SetFloat("_Smoothness", 0.1f);
+            float seg = S.bankLengthM / n;
+            for (int k = 0; k < n; k++)
+            {
+                float a = (k + 0.5f) / n * span - span * 0.5f;
+                var dir = up * Mathf.Cos(a) + across * Mathf.Sin(a); var at = centre + dir * R;
+                float y = gd != null ? gd.SurfaceHeight(at.x, at.z) : fire.y;
+                var go = GameObject.CreatePrimitive(PrimitiveType.Sphere); go.name = "bank piece " + k; Destroy(go.GetComponent<Collider>());
+                go.transform.SetParent(root, true);
+                go.transform.position = new Vector3(at.x, y + h * 0.15f, at.z); go.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+                go.transform.localScale = new Vector3(seg * 1.45f, h * 1.7f, S.bankDepthM);
+                go.GetComponent<MeshRenderer>().sharedMaterial = m;
+                var col = new GameObject("bank wall " + k).AddComponent<BoxCollider>(); col.transform.SetParent(root, false);
+                col.transform.position = new Vector3(at.x, y + h * 0.5f - 0.15f, at.z); col.transform.rotation = go.transform.rotation;
+                col.size = new Vector3(seg * 1.1f, h + 0.3f, S.bankDepthM * 0.7f);
+                bankCols.Add(col); snow.ExtraWalls.Add(col); snow.ExtraShare[col] = 1f;
+            }
         }
     }
 }

@@ -166,7 +166,7 @@ namespace GE.Survival.One
         {
             var kb = Keyboard.current; if (kb == null || !snow || snow.Weather == null) return;
             var ws = snow.Settings.weather;
-            bool dbg = !DebugKeysNeedAlt || kb.leftAltKey.isPressed || kb.rightAltKey.isPressed;
+            GE.Survival.Core.ViewOptions.DebugKeysNeedAlt = DebugKeysNeedAlt; bool dbg = GE.Survival.Core.ViewOptions.DebugOk(kb);
             if (dbg && kb.digit5Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Calm);
             if (dbg && kb.digit6Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Snowfall);
             if (dbg && kb.digit7Key.wasPressedThisFrame) snow.Weather.Set(ws, WeatherKind.Blizzard);
@@ -181,7 +181,7 @@ namespace GE.Survival.One
             {
                 bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
                 if (dbg && kb.nKey.wasPressedThisFrame) { if (shift) Clock.JumpToNextTurn(); else Clock.Jump(day.clock.jumpMin * 60f); }
-                if (kb.pKey.wasPressedThisFrame && !PKeyTaken) Clock.Paused = !Clock.Paused;
+                if (dbg && kb.pKey.wasPressedThisFrame && !PKeyTaken) Clock.Paused = !Clock.Paused;
             }
             if (Valley is IWindowSave hw) hw.SaveKeysTaken = true; // F5 saves here: the terrain's own F5 (a new seed) stays off
             if (dbg && kb.f5Key.wasPressedThisFrame) Say(SaveDebug(OneSave.Path));

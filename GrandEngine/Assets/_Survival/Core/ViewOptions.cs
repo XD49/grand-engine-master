@@ -8,6 +8,9 @@ namespace GE.Survival.Core
         public static float FlakeMul = 1f;
         // BIOME-1: the camera sees at least this far (0 = to the fog's end): the valley's far land draws past the fog, capped by its _FogMax
         public static float FarClipMinM = 0f;
+        // KEYS-2 (Lead 12-18, the key 9 lesson): in play the debug keys need Alt held (OneRig sets it from DebugKeysNeedAlt)
+        public static bool DebugKeysNeedAlt;
+        public static bool DebugOk(UnityEngine.InputSystem.Keyboard kb) => kb != null && (!DebugKeysNeedAlt || kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
         public static bool HelpShown = true; // KEYS-1: H (the snow rig's key) shows or hides every help line in the scene
         public static void Reset() { FogEndM = 0f; FogStartM = -1f; FlakeMul = 1f; HelpShown = true; FarClipMinM = 0f; }
     }

@@ -186,12 +186,12 @@ namespace GE.Survival.Terrain
             if (!Ready) return;
             if (DayFog) ApplyDayFog(); // live
             var kb = Keyboard.current;
-            if (kb != null)
+            if (kb != null && GE.Survival.Core.ViewOptions.DebugOk(kb)) // KEYS-2: Alt in play; fast is Alt+F10 there (Alt+F4 closes the window)
             {
                 if (kb.f1Key.wasPressedThisFrame) SetFog((FogMode + 1) % 3);
                 if (kb.f2Key.wasPressedThisFrame) SetHighView(!HighView);
                 if (kb.f3Key.wasPressedThisFrame) SetMapShown(!MapShown);
-                if (kb.f4Key.wasPressedThisFrame) SetFast(!Fast);
+                if ((GE.Survival.Core.ViewOptions.DebugKeysNeedAlt ? kb.f10Key : kb.f4Key).wasPressedThisFrame) SetFast(!Fast);
                 HoldKeys(kb);
                 if (kb.f8Key.wasPressedThisFrame) SetFogStep(fogStep + 1);
                 if (kb.f9Key.wasPressedThisFrame) SetFlakeStep(flakeStep + 1);
