@@ -39,9 +39,12 @@ namespace GE.Survival.Haul
             if (best) return best; foreach (var r in All) if (r) return r; return null;
         }
 
+        public static bool DebugKey = true; // the 9 key (spawn / drop / pick up an end); off in Survival_Loop
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Attach()
         {
+            DebugKey = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Survival_Loop"; // FAST-1 (director 12-17): 9 is the hotbar there; no debug trunk
+            if (!DebugKey) return;
             var one = FindAnyObjectByType<OneRig>(); if (!one || FindAnyObjectByType<TrunkRig>()) return;
             var go = new GameObject("Trunk (TRUNK-1 debug)"); go.AddComponent<TrunkRig>().One = one;
         }
@@ -51,7 +54,7 @@ namespace GE.Survival.Haul
         void Update()
         {
             if (!One || !One.Ready || !One.InputOn) return;
-            var kb = Keyboard.current; if (kb == null || !kb.digit9Key.wasPressedThisFrame) return;
+            var kb = Keyboard.current; if (!DebugKey || kb == null || !kb.digit9Key.wasPressedThisFrame) return;
             var aimed = Aimed != null ? Aimed() : Body ? Nearest(Body.transform.position) : this; if (aimed && aimed != this) return; // CUT-1: one trunk per key
             if (kb.shiftKey.isPressed) { Remove(); return; }
             if (!Has) { SpawnHeld(); return; }

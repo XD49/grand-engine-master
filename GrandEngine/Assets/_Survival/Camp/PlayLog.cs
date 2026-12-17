@@ -37,13 +37,13 @@ namespace GE.Survival.Camp
             path = dir + System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture) + "_Survival_Loop.csv";
             w = new StreamWriter(path, false, new UTF8Encoding(false)) { AutoFlush = true };
             w.WriteLine("kind,play_s,clock,x,z,fire_m,feels_c,cold_reserve,stamina,fire_kw,carried_kg,light,event");
-            LoopSound.Played += OnSound; lastInput = Time.unscaledTime; OneRig.PKeyTaken = true;
+            LoopSound.Played += OnSound; lastInput = Time.unscaledTime; OneRig.PKeyTaken = true; GE.Survival.Terrain.TerrainOne.DebugHud = Test;
             Event("play start" + (ex && ex.enabled ? "" : " (no expedition)"));
         }
 
         void OnDestroy()
         {
-            LoopSound.Played -= OnSound; OneRig.PKeyTaken = false;
+            LoopSound.Played -= OnSound; OneRig.PKeyTaken = false; GE.Survival.Terrain.TerrainOne.DebugHud = true;
             if (paused) Resume("play stop");
             if (w == null) return;
             Event("play stop"); if (idleFrom >= 0f) idleT += Time.unscaledTime - idleFrom;
@@ -69,6 +69,7 @@ namespace GE.Survival.Camp
         {
             if (w == null) return;
             var kb = Keyboard.current; var ms = Mouse.current;
+            if (kb != null && kb.insertKey.wasPressedThisFrame) GE.Survival.Terrain.TerrainOne.DebugHud = !GE.Survival.Terrain.TerrainOne.DebugHud;
             if (kb != null && kb.pKey.wasPressedThisFrame) { if (paused) Resume("P"); else { focusPaused = false; Pause("P"); } }
             bool input = (kb != null && kb.anyKey.isPressed) || (ms != null && (ms.leftButton.isPressed || ms.rightButton.isPressed || ms.delta.ReadValue().sqrMagnitude > 0.5f));
             float dt = Time.unscaledDeltaTime;
