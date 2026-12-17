@@ -33,7 +33,7 @@ namespace GE.Survival.Loop
         [System.NonSerialized] public bool GateHold;          // the gate holds the strike instead of the mouse
         [System.NonSerialized] public WoodAxe.Standing GateTree; // the gate: the hands work this tree (no aim)
 
-        WoodFireRig rig; WoodAxe axe; NightScene ns; OneRig one; MoveBody body; LoopCraft craft;
+        bool dig2Echo; WoodFireRig rig; WoodAxe axe; NightScene ns; OneRig one; MoveBody body; LoopCraft craft;
         bool saidCloser; WoodAxe.Standing plantedFor; float swingT, startedAt = -1f, noteUntil; int paintedN = -1;
         readonly Dictionary<WoodAxe.Standing, int> struck = new Dictionary<WoodAxe.Standing, int>();
         readonly Dictionary<WoodAxe.Standing, int> falling = new Dictionary<WoodAxe.Standing, int>(); // tree -> the last piece id before it fell
@@ -45,6 +45,7 @@ namespace GE.Survival.Loop
         {
             if (!rig) { rig = GetComponent<WoodFireRig>(); ns = GetComponent<NightScene>(); craft = GetComponent<LoopCraft>(); one = FindAnyObjectByType<OneRig>(); if (!GetComponent<LoopSwing>()) gameObject.AddComponent<LoopSwing>(); if (!GetComponent<LoopHaul>()) { var hl = gameObject.AddComponent<LoopHaul>(); hl.settings = settings; } } // step F's haul in any loop scene
             if (!axe) axe = GetComponent<WoodAxe>();
+            if (!dig2Echo && one != null) { var d2 = FindAnyObjectByType<GE.Survival.Dig2.Dig2Rig>(); if (d2) { d2.Echo = s => { if (rig) rig.Say(s, 2f); }; dig2Echo = true; } } // AUDIT 12-17 (Lead): the hidden dig panel's words (an axe miss, "too far") on the top line
             if (!settings || !rig || !rig.Ready || !axe || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (!body) body = one.Valley.Player.GetComponent<MoveBody>();
             // WOOD-4: the four names on screen; the big stem's cuts (logLenM) are rounds, so the axe splits them into split logs
@@ -246,6 +247,7 @@ namespace GE.Survival.Loop
                 swingT = 0f; Strikes = 0;
                 HandHint = Seen != null ? $"closer: the {(Seen.Burnt ? "burnt tree" : "tree")} is {SeenM:0.0} m away (reach {settings.reachM:0.0} m)" : "";
                 if (Seen != null && Seen.Burnt && !saidCloser) { saidCloser = true; Say(HandHint); }
+                else if (Seen == null && !saidCloser) { saidCloser = true; Say("nothing to strike in reach"); } // AUDIT 12-17: a punch at nothing answers
                 return;
             }
             saidCloser = false;

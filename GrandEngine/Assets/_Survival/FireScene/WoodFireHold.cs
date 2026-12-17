@@ -41,6 +41,7 @@ namespace GE.Survival.FireScene
         public bool ArmOk(WoodPiece p) => p != null && !p.AnyHot && ArmfulSettings.Live.CostOf(p) > 0;
         public int ArmLoad { get { int n = 0; foreach (var h in Hands) n += ArmfulSettings.Live.CostOf(h); return n; } }
         public bool ArmFits(WoodPiece p) => ArmLoad + ArmfulSettings.Live.CostOf(p) <= ArmfulSettings.Live.budget;
+        public Vector3 FedAt { get; private set; }
         public int Fed { get; private set; }   // pieces laid on a fire by hold-Q (all trips)
 
         // HANDS-1 keys (director 12-13): F takes, and with a piece in the hand adds the aimed light piece to the armful (with nothing
@@ -97,7 +98,7 @@ namespace GE.Survival.FireScene
                 }
                 i += per; layer++;
             }
-            Fed += n; Say($"laid the armful on the fire ({n}, {layer} layer{(layer == 1 ? "" : "s")})"); return n;
+            Fed += n; FedAt = g.At; Say($"laid the armful on the fire ({n}, {layer} layer{(layer == 1 ? "" : "s")})"); return n;
         }
 
         // F tap: a dragged trunk is let go; with a piece in the hand: the hand sets its piece down at the ghost; empty hands: take
@@ -150,7 +151,7 @@ namespace GE.Survival.FireScene
         public bool SetDown()
         {
             var p = Live; if (p == null) { Say("nothing in the hands"); return false; }
-            Hold.LetGo(); Off(p); Say(Hold.LastSay); NextUp(); return true;
+            var fg = FireNearAim(); bool onFire = fg != null; if (onFire) { Fed++; FedAt = fg.At; } Hold.LetGo(); Off(p); Debug.Log(Hold.LastSay); Say(onFire ? $"the {p.Name} on the fire" : $"set the {p.Name} down"); NextUp(); return true; // AUDIT 12-17: plain words on screen, the hold's numbers to the log
         }
         public bool TakeIntoHand(WoodPiece p) => p != null && !p.Held && TwinOf(p) != null && HoldTake(p, p.AnyHot); // LOOP-D: the bar's next piece comes up into the hand
         public bool PutAway(WoodPiece p) { if (p == null || p != Live) return false; Hold.LetGo(); Hands.Remove(p); Live = null; p.Held = false; airborne.Remove(p); return true; } // LOOP-D
@@ -160,7 +161,7 @@ namespace GE.Survival.FireScene
             if (Hold == null || !Hold.Ready) return false;
             if (Dragged != null) { Say($"the {Dragged.Name} is too heavy to throw: F lets it go"); return false; }
             var p = Live; if (p == null) { Say("nothing in the hands"); return false; }
-            Hold.Throw(); Off(p); Say(Hold.LastSay); NextUp(); return true;
+            Hold.Throw(); Off(p); Debug.Log(Hold.LastSay); Say($"threw the {p.Name}"); NextUp(); return true; // AUDIT 12-17
         }
         // hold F: the whole armful falls from the arms, each a physics piece, then laid to rest by the rule
         public int DropAll()
@@ -253,6 +254,7 @@ namespace GE.Survival.FireScene
                 else if (SceneS - kv.Value > AirMaxS) { var m = (t.A + t.B) * 0.5f; PlaceAt(p, m, t.B - t.A); t.Thaw(); Pose(t, p); t.Freeze(); ForcedRests++; Debug.Log($"WOODFIRE the {p.Name} did not come to rest in {AirMaxS:0} s: laid down level"); }
                 else continue;
                 OnSnowTop(p, t);
+                GE.Survival.Core.Sfx.Play("log_drop_snow", (p.A + p.B) * 0.5f, Mathf.Clamp(0.3f + 0.1f * p.Kg, 0.3f, 0.8f)); // SFX-1: it lands (thrown, dropped, set down)
                 p.Held = false; p.Layout(); PlacedAt[p.Id] = SceneS; if (p.AnyHot) CaughtAfter[p.Id] = 0f; else CaughtAfter.Remove(p.Id); landed.Add(p);
             }
             foreach (var p in landed) airborne.Remove(p);

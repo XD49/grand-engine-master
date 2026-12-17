@@ -38,6 +38,7 @@ namespace GE.Survival.Camp
             ns = GetComponent<NightScene>(); loop = GetComponent<LoopRig>(); rig = GetComponent<WoodFireRig>(); var T0 = FindAnyObjectByType<TerrainOne>();
             if (!settings) { Debug.LogError("CAMP: CampSettings missing"); enabled = false; return; }
             if (!GetComponent<PitScorch>()) gameObject.AddComponent<PitScorch>().settings = settings;
+            if (!GetComponent<LoopSfx>()) gameObject.AddComponent<LoopSfx>(); // SFX-1 (Lead 12-17): placeholder sounds
             if (!GetComponent<DayFog>()) gameObject.AddComponent<DayFog>(); // FOG-DAY 2 (director 12-17): the near fade + the drifting tail
             if (ns && ns.settings) { ns.settings = Instantiate(ns.settings); ns.settings.snagM = (float[])settings.thinDeadM.Clone(); if (T0 && T0.Settings && T0.Settings.dayFogOn) ns.settings.fog = Vector2.zero; } // FOG-DAY: the land's day sight, not the night scene's 3-27 m
             if (loop && loop.settings)
