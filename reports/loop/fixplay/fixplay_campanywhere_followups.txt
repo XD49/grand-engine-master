@@ -1,0 +1,23 @@
+CAMP-ANYWHERE-1 follow-ups (a) help line, (b) a new fire heard, (c) dip 2.0 s kept: LoopTools.FixPlay windowed fx21, real input.
+LOOPC ok: M start: 3 matches in the pack (startMatches 3)
+LOOPC FIX numbers: axePressToHitS 0.58, carryFire True, benchReachM 2.8, PitPullM 0.5, fireStaysPut False
+LOOPC ok: set up: the stem 'thin tree' #172 4.0 m 18 kg, a live pit R 0.60 m, 2.4 kW, PitPullM 0.5
+LOOPC FIX 8 set up: three dry sticks laid on the hearth: 7 segments in flames after 12.3 s
+LOOPC FIX 8 the stick: CCC taken 4 m off, CCC at 1.32 m from the hearth, its nearer end 1.49 m from it
+LOOPC FIX 8 before F: pit 0.40 m from the hearth R 0.66 live True aimed True; pit 16.08 m from the hearth R 0.50 live True aimed False; burning segs 9, ember segs 3; hearth kW 1.2; aim point 0.05 m from the hearth
+LOOPC FIX 8 at the press: the stick CCC
+LOOPC ok: 8 let go early: F held 0.70 s on the fire: on screen 'holding the stick in the flames...', the tip 0.0 s in the flames; let go: 'pulled the stick out unlit (0.0 s in the flames)', 3 s later unlit (CCC), still in the hand True
+LOOPC FIX 8 the stick: CCC taken 4 m off, CCC at 1.32 m from the hearth, its nearer end 1.48 m from it
+LOOPC FIX 8 before F: pit 0.40 m from the hearth R 0.72 live True aimed True; pit 16.08 m from the hearth R 0.50 live True aimed False; burning segs 12, ember segs 3; hearth kW 1.2; aim point 0.05 m from the hearth
+LOOPC FIX 8 at the press: the stick CCC
+LOOPC ok: 8 held: F held on the fire: on screen 'holding the stick in the flames...'; caught 2.0 s after the press (asked 1-3 s; the hand lowers it over dipLowerS 2.0 s after the 0.35 s hold), the tip 0.0 s fully down, now BBB; on screen 'the stick caught: carry it'; heard fire_catches +1; in the hand True
+LOOPC ok: 8 held: walked off with it: still burning (BBB)
+LOOPC ok: M: the matches on bar place 1, key 1: selected, the match in the hand True; the help line says 'hold left mouse: strike a match on laid kindling'
+LOOPC ok: M thick: left mouse held 0.65 s on a 12 cm log: on screen 'a match will not light a trunk: put kindling under it', matches 3 -> 3, heard refused +1, match_strike +0
+LOOPC ok: M strike: left mouse held on the lay (the match goes to kindling 1.2 cm): on screen 'the kindling caught (2 matches left)', the flare in the hand seen (peak 2.7), heard match_strike +1 (the recording played 1, clips True); the kindling BC; matches 3 -> 2
+LOOPC ok: M a fire anywhere: 14 m from the start camp, the sticks catching (2 of 3 after 15 s; BBC BBB BBB), heard fire_catches +1 (new fires heard +1, the start camp still burning True); a live pit there True (pit pull and the dip work on any live pit); warmth at his chest 16.2 C; the fire words follow it 0.1 m
+LOOPC ok: M death: LoopInventory.LoseAllOnDeath(): lost 4 (pack 3 things and the stick in the hand), now the pack 1 = 1 match(es) (matchesOnRespawn 1), hands 0; the log and the lit fire stay in the world (3 of its sticks left)
+LOOPC errors logged: 0
+LOOPC GATE PASSED
+
+[exited with code 0]

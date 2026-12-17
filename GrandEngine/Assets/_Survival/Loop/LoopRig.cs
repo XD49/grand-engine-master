@@ -83,7 +83,7 @@ namespace GE.Survival.Loop
         }
 
         public bool HandsOnly => one != null && one.Dig && ns && !ns.Has("axe");
-        public bool HasMatches => rig && (rig.Matches > 0 || (ns && ns.Has("matches")));
+        public bool HasMatches => rig && (rig.Matches > 0 || (ns && ns.Has("matches")) || (GetComponent<LoopInventory>() is LoopInventory li && li.Inv != null && li.Inv.CountOf(LoopInventory.Match) > 0));
         void LateUpdate()
         {
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
@@ -118,7 +118,8 @@ namespace GE.Survival.Loop
             {
                 t = WoodFireRig.ShortHelp; if (!m) t = t.Replace("    C match", "");
                 if (inv) t = t.Replace("    H help", "    hold F all    1-0 bar    Tab pack    H help");
-                t = t.Replace("    H help", craft && craft.AxeInHand ? "    hold left mouse: chop    H help" : "    hold left mouse: punch a thin tree down    H help");
+                var liM = GetComponent<LoopInventory>(); // CAMP-ANYWHERE-1 follow-up (a): the left mouse says what it does with the matches selected
+                t = t.Replace("    H help", liM && liM.MatchInHand ? "    hold left mouse: strike a match on laid kindling    H help" : craft && craft.AxeInHand ? "    hold left mouse: chop    H help" : "    hold left mouse: punch a thin tree down    H help");
                 if (craft && craft.Hint != "") t += "      " + craft.Hint;
                 if (HandHint != "") t += "      " + HandHint;
             }
@@ -267,6 +268,7 @@ namespace GE.Survival.Loop
             var inv = GetComponent<LoopInventory>();
             bool free = !(inv && inv.PackShown) && !(craft && craft.ListShown && Cursor.lockState != CursorLockMode.Locked);
             bool hold = GateHold || (Mouse.current != null && Mouse.current.leftButton.isPressed && free && (Application.isFocused || Application.isBatchMode));
+            if (inv && inv.MatchInHand) { inv.MatchHold(hold); held = hold; swingT = 0f; HandHint = ""; return; } // CAMP-ANYWHERE-1: the match, not the fist
             bool fresh = hold && !held; if (fresh) quickDraw = true; held = hold; // a new hold: its first strike starts near the peak of the draw
             if (!hold) { swingT = 0f; HandHint = ""; Strikes = t != null && struck.TryGetValue(t, out var k) ? k : 0; return; }
             if (t == null)

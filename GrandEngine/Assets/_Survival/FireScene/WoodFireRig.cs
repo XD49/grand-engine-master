@@ -55,6 +55,54 @@ namespace GE.Survival.FireScene
         public bool AimedDirect { get; private set; } // FIRE2-HOLD: the crosshair is on it (not only the piece nearest the aim line)
         public WoodPiece Dragged { get; private set; } // FIRE-WOOD-1 step 3: a trunk dragged by one end (it stays on the ground, in the fire, Held false)
         bool dragByA; float dragHoldM, dragLiftK = 1f; Vector3 dragBody0;
+        // FIX-PLAY 8 (Lead 12-17): a stick in the hand, F held on the fire: the hand lowers its tip into the flames (the fire model lights it
+        // or not, untouched); F let go before it catches: pulled out unlit. DipLit / DipRefused count for the loop's sound
+        public WoodPiece Dipping { get; private set; }
+        public int DipLit { get; private set; }
+        public int DipRefused { get; private set; }
+        public float DipHeldS { get; private set; }
+        [Tooltip("FIX-PLAY 8: s for the tip to go down into the flames")] public float dipLowerS = 2.0f;
+        [Tooltip("FIX-PLAY 8: the tip this far above the burning wood's middle, m")] public float dipAboveM = 0.05f;
+        Vector3 dipTo, dipTip0; bool dipByA; float dipK;
+        public bool DipStart()
+        {
+            var p = Live; if (p == null) return false;
+            bool aimed = false; foreach (var pit in W.Pits.Pits) if (pit.Live && AimedAtPit(pit.At, pit.R + PitPullM)) aimed = true;
+            if (!aimed) return false; // not at a fire: F held is the armful gather, as before
+            if (p.AnyHot) { DipRefused++; Say($"the {p.Name} burns already"); return false; }
+            Vector3 best = default; float bd = float.MaxValue;
+            foreach (var pit in W.Pits.Pits)
+            {
+                if (!pit.Live || !AimedAtPit(pit.At, pit.R + PitPullM)) continue;
+                foreach (var q in W.Pieces)
+                {
+                    if (q.Held || q.Carried || q == p) continue;
+                    for (int i = 0; i < q.S.Length; i++) { if (q.S[i].S != SegState.Burning && q.S[i].S != SegState.Ember) continue; float d = Vector2.Distance(new Vector2(q.S[i].At.x, q.S[i].At.z), pit.At) + (q.S[i].S == SegState.Ember ? 5f : 0f); if (d < bd) { bd = d; best = q.S[i].At + Vector3.up * (q.R + dipAboveM); } }
+                }
+            }
+            if (bd == float.MaxValue) { DipRefused++; Say($"no flames or embers where you aim to hold the {p.Name} in"); return false; }
+            var body = one.Valley.Player.transform.position; float far = Vector2.Distance(new Vector2(best.x, best.z), new Vector2(body.x, body.z));
+            if (far > p.Len + 0.6f) { DipRefused++; Say($"step closer to the fire to hold the {p.Name} in it ({far:0.0} m)"); return false; }
+            Dipping = p; dipTo = best; dipK = 0f; DipHeldS = 0f; dipByA = Vector3.Distance(p.A, best) <= Vector3.Distance(p.B, best); dipTip0 = dipByA ? p.A : p.B;
+            Say($"holding the {p.Name} in the flames..."); return true;
+        }
+        public void DipStop()
+        {
+            if (Dipping == null) return; var p = Dipping; Dipping = null;
+            Say(p.AnyHot ? $"the {p.Name} caught: carry it" : $"pulled the {p.Name} out unlit ({DipHeldS:0.0} s in the flames)");
+        }
+        void DipPose()
+        {
+            var p = Dipping; if (p == null) return;
+            if (p != Live || p.AllAsh || !W.Pieces.Contains(p)) { Dipping = null; return; }
+            if (p.AnyHot) { DipLit++; DipStop(); return; }
+            var t = one.Valley.Player.transform; var fwd = Flat(t.forward).normalized;
+            dipK = Mathf.MoveTowards(dipK, 1f, Time.deltaTime / Mathf.Max(0.01f, dipLowerS)); if (dipK >= 1f) DipHeldS += Time.deltaTime;
+            var hand = t.position + Vector3.up * 0.9f + fwd * 0.35f + t.right * 0.2f; var tip = Vector3.Lerp(dipTip0, dipTo, dipK);
+            var dir = hand - tip; dir = dir.sqrMagnitude > 1e-4f ? dir.normalized : -fwd; var other = tip + dir * p.Len;
+            if (dipByA) { p.A = tip; p.B = other; } else { p.A = other; p.B = tip; } p.Layout();
+            var tw = TwinOf(p); if (tw != null) Pose(tw, p);
+        }
         public int OutOfReach { get; private set; } // FIX-PLAY 3: F on wood out of the hand's reach (the loop says it and plays refused)
         void TooFar(string why) { OutOfReach++; Say(why); }
         public Vector3 AimPoint { get; private set; }
@@ -363,6 +411,7 @@ namespace GE.Survival.FireScene
                 dragHoldM = Mathf.MoveTowards(dragHoldM, dragReachM, walked * dragSettle); dragLiftK = Mathf.MoveTowards(dragLiftK, 1f, Time.deltaTime / Mathf.Max(0.01f, dragLiftS));
                 var ge = Flat((dragByA ? Dragged.A : Dragged.B) - t.position); Drag(t.position + (ge.sqrMagnitude > 1e-4f ? ge.normalized : fwd) * dragHoldM);
             }
+            DipPose(); // FIX-PLAY 8
             for (int k = 0; k < Hands.Count; k++)
             {
                 var p = Hands[k]; if (p == Live) continue; // FIRE2-HOLD: the top piece is in the mover's hand

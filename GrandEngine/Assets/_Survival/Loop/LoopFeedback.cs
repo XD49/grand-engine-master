@@ -21,9 +21,9 @@ namespace GE.Survival.Loop
         public const string PunchHit = "punch_hit", AxeHit = "axe_hit", AxeCut = "axe_cut", TreeFalls = "tree_falls", TreeLands = "tree_lands",
             ToolBreaks = "tool_break", CraftAxe = "craft_axe", BenchSet = "bench_set", BenchPiece = "bench_piece", BenchBuilt = "bench_built", SledgeMade = "sledge_made",
             PickUp = "pick_up", PutDown = "put_down", DragStart = "drag_start", DragEnd = "drag_end", Throw = "throw",
-            FireEmbers = "fire_embers", FireDies = "fire_dies", FireCatches = "fire_catches", OutOfBreath = "out_of_breath", Refused = "refused";
+            FireEmbers = "fire_embers", FireDies = "fire_dies", FireCatches = "fire_catches", OutOfBreath = "out_of_breath", Refused = "refused", MatchStrike = "match_strike";
         public static readonly string[] All = { PunchHit, AxeHit, AxeCut, TreeFalls, TreeLands, ToolBreaks, CraftAxe, BenchSet, BenchPiece, BenchBuilt, SledgeMade,
-            PickUp, PutDown, DragStart, DragEnd, Throw, FireEmbers, FireDies, FireCatches, OutOfBreath, Refused };
+            PickUp, PutDown, DragStart, DragEnd, Throw, FireEmbers, FireDies, FireCatches, OutOfBreath, Refused, MatchStrike };
         // the hook: (event name, where in the world). Null until the sound player subscribes
         public static event System.Action<string, Vector3> Played;
         public static readonly Dictionary<string, int> Counts = new Dictionary<string, int>(); // the gates read these
@@ -41,7 +41,7 @@ namespace GE.Survival.Loop
         LoopRig loop; LoopCraft craft; LoopInventory inv; WoodFireRig rig; NightScene ns; WoodAxe axe; OneRig one; MoveBody body;
         int fell0 = -1, cut0 = -1, split0 = -1; readonly HashSet<WoodAxe.Standing> falling = new HashSet<WoodAxe.Standing>(), gone = new HashSet<WoodAxe.Standing>();
         readonly Dictionary<WoodAxe.Standing, Vector3> landAt = new Dictionary<WoodAxe.Standing, Vector3>();
-        int fireState = -1; bool breathless; int hands0 = -1, invTotal0 = -1, reach0 = -1; WoodPiece dragged0;
+        int fireState = -1; bool breathless; int hands0 = -1, invTotal0 = -1, reach0 = -1, dipLit0 = -1, dipRef0 = -1; WoodPiece dragged0;
         float kickT = -1f, kickDeg, kickApplied;
         public int Kicks { get; private set; }
         public string FireWord { get; private set; } = "";
@@ -81,6 +81,17 @@ namespace GE.Survival.Loop
             }
 
             // the camp fire: 2 flame, 1 embers, 0 dead
+            // CAMP-ANYWHERE-1: "the fire" is the live fire nearest him (any fire he lit anywhere), else the start camp; when that changes to
+            // another fire the words start over (no word for the switch itself)
+            // CAMP-ANYWHERE-1 follow-up (b): every fire that newly takes (a pit turning live anywhere: a match on a lay, a dropped torch)
+            // is heard at its place, whichever fire is nearer or already burning; the first look at the world only notes the live ones
+            foreach (var pt in rig.W.Pits.Pits)
+            {
+                if (pt.Live && livePits.Add(pt)) { if (pitsSeen) { NewFires++; var y = one.Valley.Ground.SurfaceHeight(pt.At.x, pt.At.y); LoopSound.Play(LoopSound.FireCatches, new Vector3(pt.At.x, y, pt.At.y)); } }
+                else if (!pt.Live) livePits.Remove(pt);
+            }
+            pitsSeen = true;
+            var fc = FireCentre(me); if (Vector2.Distance(fc, fireAt) > 2f) { fireAt = fc; fireState = -1; }
             int st = FireState();
             if (fireState >= 0 && st != fireState)
             {
@@ -95,7 +106,10 @@ namespace GE.Survival.Loop
             if (b && !breathless) Word("out of breath", LoopSound.OutOfBreath, me);
             breathless = b;
 
-            if (reach0 >= 0 && rig.OutOfReach != reach0) LoopSound.Play(LoopSound.Refused, rig.AimPoint); reach0 = rig.OutOfReach; // FIX-PLAY 3: F on wood out of reach
+            if (reach0 >= 0 && rig.OutOfReach != reach0) LoopSound.Play(LoopSound.Refused, rig.AimPoint); reach0 = rig.OutOfReach;
+            // FIX-PLAY 8: the stick held in the flames catches (the fire's own catch sound at its tip); a dip refused
+            if (dipLit0 >= 0 && rig.DipLit != dipLit0 && rig.Live != null) LoopSound.Play(LoopSound.FireCatches, rig.Live.Mid); dipLit0 = rig.DipLit;
+            if (dipRef0 >= 0 && rig.DipRefused != dipRef0) LoopSound.Play(LoopSound.Refused, rig.AimPoint); dipRef0 = rig.DipRefused; // FIX-PLAY 3: F on wood out of reach
             // the hands and the inventory
             int hn = rig.Hands.Count, it = inv && inv.Inv != null ? inv.Inv.Total : 0;
             if (inv && inv.BarMoving) return; // a piece on its way from the bar to the hand (two frames): not a pick up nor a put down
@@ -121,18 +135,28 @@ namespace GE.Survival.Loop
         int FireState()
         {
             if (!ns) return 2;
-            var c = new Vector2(ns.Camp.x, ns.Camp.z); bool hot = false;
+            var c = fireAt; bool hot = false;
             foreach (var p in rig.W.Pieces)
             {
                 if (p.Held || Vector2.Distance(new Vector2(p.Mid.x, p.Mid.z), c) > p.Len * 0.5f + 1.6f) continue;
                 foreach (var sg in p.S) { if (sg.S == SegState.Burning && Vector2.Distance(new Vector2(sg.At.x, sg.At.z), c) < 1.6f) return 2; }
                 if (p.AnyHot) hot = true;
             }
-            return hot || ns.CampKw() > 0.05f ? 1 : 0;
+            return hot || (Vector2.Distance(c, new Vector2(ns.Camp.x, ns.Camp.z)) < 0.5f && ns.CampKw() > 0.05f) ? 1 : 0;
+        }
+        public Vector2 FireAt => fireAt;
+        public int NewFires { get; private set; }
+        readonly HashSet<FirePits.Pit> livePits = new HashSet<FirePits.Pit>(); bool pitsSeen;
+        Vector2 fireAt = new Vector2(1e9f, 1e9f);
+        Vector2 FireCentre(Vector3 me)
+        {
+            var m = new Vector2(me.x, me.z); Vector2 best = ns ? new Vector2(ns.Camp.x, ns.Camp.z) : m; float bd = float.MaxValue;
+            foreach (var pit in rig.W.Pits.Pits) { if (!pit.Live) continue; float d = Vector2.Distance(pit.At, m); if (d < bd && d < loop.settings.fireNearM) { bd = d; best = pit.At; } }
+            return best;
         }
         void Word(string w, string sound, Vector3? at = null)
         {
-            FireWord = w; rig.Say(w, loop.settings.wordS); LoopSound.Play(sound, at ?? (ns ? ns.Camp : Vector3.zero));
+            FireWord = w; rig.Say(w, loop.settings.wordS); LoopSound.Play(sound, at ?? new Vector3(fireAt.x, ns ? ns.Camp.y : 0f, fireAt.y));
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
     }

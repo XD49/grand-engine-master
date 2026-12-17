@@ -32,7 +32,7 @@ namespace GE.Survival.Loop
         public int Stored, Gathered, CameUp;              // counts for the gate
 
         WoodFireRig rig; LoopRig loop; NightScene ns; ColdBody cold; OneRig one; ItemsRig items; LoopCraft craft; LoopHaul haul;
-        WoodPiece upNext; int upWait; float fDownAt = -1f, qDownAt = -1f; bool fHeld, qHeld; int deaths0 = -1, restarts0 = -1;
+        WoodPiece upNext; int upWait; float fDownAt = -1f, qDownAt = -1f; bool fHeld, qHeld; int dipRef0; int deaths0 = -1, restarts0 = -1;
         Vector3 lastAlive; int pickA = -1; bool wasDying;
 
         public bool Ready => Inv != null && rig && rig.Ready && one != null && one.Valley != null && one.Valley.Player != null;
@@ -43,6 +43,8 @@ namespace GE.Survival.Loop
             if (!haul) haul = GetComponent<LoopHaul>(); // LoopRig adds it at run time where a scene has none
             if (!settings || !rig || !rig.Ready || one == null || one.Valley == null || one.Valley.Player == null) return;
             if (Inv == null) { Inv = new Inv(settings.barSlots, settings.packSlots) { StackOf = StackOf }; Inv.Selected = -1; }
+            if (!startGiven) { startGiven = true; GiveMatches(settings.startMatches); } // CAMP-ANYWHERE-1: the start kit's matches, in the pack
+            rig.Matches = Inv.CountOf(Match); Flare();
             if (!items) items = FindAnyObjectByType<ItemsRig>();
             rig.InputOn = false; // F is ours; the rest of its keys are read below
             Life();
@@ -51,7 +53,7 @@ namespace GE.Survival.Loop
             BarHand(); Grace();
         }
 
-        int StackOf(string id) => id == "axe" ? 1 : id == "twig" ? settings.stackTwig : id == "stick" ? settings.stackStick : id == "kindling" ? settings.stackKindling : settings.stackOther;
+        int StackOf(string id) => id == Match ? settings.stackMatches : id == "axe" ? 1 : id == "twig" ? settings.stackTwig : id == "stick" ? settings.stackStick : id == "kindling" ? settings.stackKindling : settings.stackOther;
 
         // ---------------- what fits ----------------
         public bool OneHand(WoodPiece p, out string why)
@@ -73,14 +75,14 @@ namespace GE.Survival.Loop
             var kb = Keyboard.current; if (kb == null) return;
             // F: tap = one into the inventory, hold = all of that kind in reach
             if (kb.fKey.wasPressedThisFrame) { fDownAt = Time.time; fHeld = false; }
-            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; GatherAll(); }
-            if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fHeld) TapF(); fDownAt = -1f; }
+            if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; if (!(rig.Live != null && rig.DipStart()) && !(rig.Live != null && rig.DipRefused > dipRef0)) GatherAll(); dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
+            if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fHeld) TapF(); fDownAt = -1f; rig.DipStop(); }
             // Q: tap one down, hold the armful (the fire rig's own timing)
             if (kb.qKey.wasPressedThisFrame) { qDownAt = Time.time; qHeld = false; }
             if (kb.qKey.isPressed && qDownAt >= 0f && !qHeld && Time.time - qDownAt >= ArmfulSettings.Live.allHoldS && (rig.Hands.Count > 0 || rig.Dragged != null)) { qHeld = true; rig.QAll(); }
             if (kb.qKey.wasReleasedThisFrame) { if (qDownAt >= 0f && !qHeld && !PutStone()) rig.QTap(); qDownAt = -1f; }
             if (kb.gKey.wasPressedThisFrame) { int h0 = rig.Hands.Count; rig.ThrowTop(); if (rig.Hands.Count < h0) { LoopSound.VoicedFrame = Time.frameCount; LoopSound.Play(LoopSound.Throw, one.Valley.Player.transform.position + Vector3.up); } }
-            if (kb.cKey.wasPressedThisFrame && loop && loop.HasMatches) rig.Strike();
+            if (kb.cKey.wasPressedThisFrame && Inv.CountOf(Match) > 0) StrikeMatch();
             if (kb.iKey.wasPressedThisFrame) rig.DebugShown = !rig.DebugShown;
             if (kb.f3Key.wasPressedThisFrame) one.Snow.InfoRowsShown = !one.Snow.InfoRowsShown;
             if (kb.hKey.wasPressedThisFrame) { rig.FullHelp = !rig.FullHelp; if (one.Dig) one.Dig.HideHud = !rig.FullHelp; }
@@ -297,6 +299,60 @@ namespace GE.Survival.Loop
         }
         bool Wood(Collider c) { var rb = c ? c.attachedRigidbody : null; return rb && gracedNames.Contains(rb.gameObject.name); }
 
+        // ---------------- CAMP-ANYWHERE-1: matches, a pack item ----------------
+        // "matches" in the inventory (each one the string "matches", so a death bundle gives them back). The bar place selected and the
+        // left mouse held matchHoldS on laid thin wood strikes one (C too, from anywhere in the bar): WoodFireRig.Strike() lights the
+        // thinnest wood by the crosshair with the fire model's own Light (thick: refused, the match kept; wet: the match goes out).
+        // Seen: the flare in the hand (a point light, matchFlareS) and the say line, then the wood catching; heard: match_strike.
+        public const string Match = "matches";
+        public int MatchesStruck { get; private set; }
+        public static int MatchSfx; // the gate reads it: the match_strike recording played
+        public float FlareUntil { get; private set; } = -1f;
+        public bool MatchInHand => Inv != null && Inv.Selected >= 0 && Inv.Slots[Inv.Selected].Id == Match && rig.Live == null && rig.Hands.Count == 0 && rig.Dragged == null;
+        public void GiveMatches(int n) { for (int i = 0; i < n; i++) if (Inv.Add(Match, Match) < 0) break; }
+        float matchHoldT; bool matchDone;
+        public void MatchHold(bool hold)
+        {
+            if (!hold) { matchHoldT = 0f; matchDone = false; return; }
+            matchHoldT += Time.deltaTime; if (matchDone || matchHoldT < settings.matchHoldS) return;
+            matchDone = true; StrikeMatch();
+        }
+        public bool StrikeMatch()
+        {
+            int have = Inv.CountOf(Match); if (have <= 0) { Say("no matches left"); LoopSound.Play(LoopSound.Refused, one.Valley.Player.transform.position); return false; }
+            rig.Matches = have; bool lit = rig.Strike();
+            if (rig.Matches < have)
+            {
+                for (int i = Inv.Size - 1; i >= 0; i--) if (Inv.Slots[i].Id == Match && !Inv.Slots[i].Empty) { Inv.TakeFrom(i); break; }
+                MatchesStruck++; FlareUntil = Time.time + settings.matchFlareS;
+                LoopSound.Play(LoopSound.MatchStrike, Hand()); MatchSfx++; GE.Survival.Core.Sfx.Play("match_strike", Hand(), 0.7f); // the recording (Loop/Resources/Sfx/match_strike_01..03; Camp/LoopSfx does not map this hook, so it sounds once)
+            }
+            else LoopSound.Play(LoopSound.Refused, rig.AimPoint);
+            rig.Matches = Inv.CountOf(Match); return lit;
+        }
+        public Vector3 Hand() { var t = one.Valley.Player.transform; return t.position + Vector3.up * 1.0f + t.forward * 0.4f + t.right * 0.2f; }
+        Light flare;
+        void Flare()
+        {
+            bool on = Time.time < FlareUntil;
+            if (on && !flare) { var g = new GameObject("Match flare (CAMP-ANYWHERE-1)"); flare = g.AddComponent<Light>(); flare.type = LightType.Point; flare.color = new Color(1f, 0.72f, 0.38f); flare.range = 3.5f; flare.shadows = LightShadows.None; }
+            if (flare) { flare.enabled = on; if (on) { float k = Mathf.Clamp01((FlareUntil - Time.time) / settings.matchFlareS); flare.intensity = 3f * Mathf.Sqrt(k) * (0.85f + 0.15f * Mathf.PerlinNoise(Time.time * 18f, 0f)); flare.transform.position = Hand(); } }
+        }
+        bool startGiven;
+        // CAMP-ANYWHERE-1 (Lead 12-17): Coder 4's death/respawn calls this: the pack, the bar and the hands emptied (the wood in the hands
+        // is gone; a dragged log is let go where it lies; what lies in the world or is built stays), then matchesOnRespawn matches
+        public int LoseAllOnDeath()
+        {
+            int n = 0; FromBar = null; upNext = null;
+            if (rig.Dragged != null) { typeof(WoodFireRig).GetMethod("LetGoDragged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(rig, null); n++; }
+            foreach (var p in rig.Hands.ToArray()) { if (p == rig.Live) rig.PutAway(p); p.Held = false; rig.W.Pieces.Remove(p); n++; }
+            n += Inv.Clear().Count; Inv.Selected = -1; rig.DipStop();
+            GiveMatches(settings.matchesOnRespawn); rig.Matches = Inv.CountOf(Match); Deaths++;
+            Debug.Log($"LOOP death: lost {n} things from the pack, bar and hands; {Inv.CountOf(Match)} matches given");
+            Say($"you lost what you carried; {settings.matchesOnRespawn} match{(settings.matchesOnRespawn == 1 ? "" : "es")} left"); return n;
+        }
+        public int Deaths { get; private set; }
+
         // ---------------- death and a new run ----------------
         void Life()
         {
@@ -304,14 +360,14 @@ namespace GE.Survival.Loop
             {
                 if (!cold.Dying) lastAlive = one.Valley.Player.transform.position;
                 if (deaths0 < 0) deaths0 = cold.Deaths;
-                if (cold.Dying && !wasDying) DropAll(lastAlive);
+                if (cold.Dying && !wasDying && settings.dropOnDeath) DropAll(lastAlive);
                 wasDying = cold.Dying;
                 deaths0 = cold.Deaths;
             }
             if (ns)
             {
                 if (restarts0 < 0) restarts0 = ns.Restarts;
-                if (ns.Restarts != restarts0) { restarts0 = ns.Restarts; Inv.Clear(); ClearBundles(); FromBar = null; upNext = null; Inv.Selected = -1; Say("a new run: the inventory is empty"); }
+                if (ns.Restarts != restarts0) { restarts0 = ns.Restarts; Inv.Clear(); ClearBundles(); FromBar = null; upNext = null; Inv.Selected = -1; GiveMatches(settings.startMatches); Say($"a new run: the inventory is empty but {settings.startMatches} matches"); }
             }
         }
         // everything carried lies where he fell (wood as itself; land things as grey nothing: they are counts)
