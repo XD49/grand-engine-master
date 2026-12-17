@@ -24,6 +24,7 @@ namespace GE.Survival.FireScene
         float fDownAt = -1f; bool fDropped;
         public int Rested { get; private set; }
         public int ForcedRests { get; private set; }
+        public int SnowLifts { get; private set; }
         public int InAir => airborne.Count;
         public HoldPiece TwinOf(WoodPiece p) => p != null && twin.TryGetValue(p, out var t) ? t : null;
 
@@ -189,6 +190,15 @@ namespace GE.Survival.FireScene
             if (Hold.GrabAt(t, t.transform.position)) Live = p; else { Debug.Log($"WOODFIRE the hand could not take the {p.Kind} up from the arms: it falls"); Hands.Remove(p); Hold.LetFall(t, Vector3.zero); airborne[p] = SceneS; NextUp(); }
         }
 
+        // the hold rests a let-go piece on the firm ground (its colliders): loose snow over it then buried it (director 12-17: a
+        // stick put down or thrown sank under the snow). Wood that small stays on the snow top: lifted onto it, its twin with it
+        void OnSnowTop(WoodPiece p, HoldPiece t)
+        {
+            var g = one.Valley.Ground; float r = VisR(p), need = 0f;
+            for (int k = 0; k <= 4; k++) { var q = Vector3.Lerp(p.A, p.B, k / 4f); need = Mathf.Max(need, g.SurfaceHeight(q.x, q.z) + r - q.y); }
+            if (need <= 0.005f) return;
+            p.A += Vector3.up * need; p.B += Vector3.up * need; if (t != null) { t.Thaw(); Pose(t, p); t.Freeze(); } SnowLifts++;
+        }
         static void Pose(HoldPiece t, WoodPiece p)
         {
             var ax = p.B - p.A; var pos = (p.A + p.B) * 0.5f; var rot = Quaternion.FromToRotation(Vector3.up, ax.sqrMagnitude > 1e-8f ? ax : Vector3.right);
@@ -232,6 +242,7 @@ namespace GE.Survival.FireScene
                 if (t.Frozen && !Hold.IsGliding(t)) { p.A = t.A; p.B = t.B; Rested++; }
                 else if (SceneS - kv.Value > AirMaxS) { var m = (t.A + t.B) * 0.5f; PlaceAt(p, m, t.B - t.A); t.Thaw(); Pose(t, p); t.Freeze(); ForcedRests++; Debug.Log($"WOODFIRE the {p.Kind} did not come to rest in {AirMaxS:0} s: laid down level"); }
                 else continue;
+                OnSnowTop(p, t);
                 p.Held = false; p.Layout(); PlacedAt[p.Id] = SceneS; if (p.AnyHot) CaughtAfter[p.Id] = 0f; else CaughtAfter.Remove(p.Id); landed.Add(p);
             }
             foreach (var p in landed) airborne.Remove(p);
