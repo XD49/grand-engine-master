@@ -260,7 +260,7 @@ namespace GE.Survival.Loop
             if (p == rig.Dragged) rig.FTap(); // the fire rig's own let-go of a dragged piece
             else if (p == rig.Live) rig.PutAway(p); else { rig.Hands.Remove(p); p.Held = false; }
             rig.W.Pieces.Remove(p); p.Carried = false; s.Load.Add(p);
-            int i = s.Load.Count - 1; float r = Mathf.Clamp(p.Cm * 0.005f, 0.08f, 0.22f);
+            int i = s.Load.Count - 1; float wk = GE.Survival.Core.SizeLook.Wood, r = Mathf.Clamp(p.Cm * 0.005f * wk, 0.08f, 0.22f * wk); // SIZE-C: the load drawn as thick as the wood
             var c = Part(s.Root, PrimitiveType.Cylinder, new Vector3((i % 2 == 0 ? -0.17f : 0.17f), 0.24f + r + (i / 2) * r * 1.8f, -0.1f), new Vector3(r * 2f, Mathf.Min(0.9f, p.Len * 0.5f), r * 2f), dark);
             c.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); s.Shown.Add(c.transform);
             craft?.Note($"a log on the sledge ({s.Load.Count} / {settings.sledgeCap})"); return true;

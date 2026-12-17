@@ -105,7 +105,7 @@ namespace GE.Survival.Items
         void ClearAll()
         {
             foreach (var h in made.Values) if (h) Destroy(h.gameObject);
-            made.Clear(); asked.Clear(); Things = ByHand.Count; // the things set by hand stay building = null; steps.Clear(); stepAt = 0; if (buildHolder) Destroy(buildHolder.gameObject); buildHolder = null;
+            made.Clear(); asked.Clear(); rocksBy.Clear(); Things = ByHand.Count; // the things set by hand stay building = null; steps.Clear(); stepAt = 0; if (buildHolder) Destroy(buildHolder.gameObject); buildHolder = null;
             while (done.TryDequeue(out _)) { }
             lock (gate) pending.Clear();
         }
@@ -161,7 +161,7 @@ namespace GE.Survival.Items
             if (drop != null)
             {
                 lock (gate) foreach (var c in drop) pending.Remove(c);
-                foreach (var c in drop) { asked.Remove(c); if (made.TryGetValue(c, out var h)) { if (h) { Things -= h.childCount; Destroy(h.gameObject); } made.Remove(c); } }
+                foreach (var c in drop) { asked.Remove(c); if (made.TryGetValue(c, out var h)) { if (h) { Things -= h.childCount; Destroy(h.gameObject); } made.Remove(c); } rocksBy.Remove(c); }
             }
             // ask for the cells within reach
             bool more = false;
@@ -210,11 +210,44 @@ namespace GE.Survival.Items
             return T.Ground != null && T.Ground.Contains(l.x, l.z) ? T.Ground.SurfaceHeight(l.x, l.z) : T.Gen.Height(x, z);
         }
 
+        // SIZE-C: the scaled rocks made so far, by cell; a thing whose spot is inside one is not drawn (either made first: a rock
+        // hides the things already made inside it). Placement and keys are untouched. On by default (SizeLook.Rock 1 = off)
+        public static bool HideInRocks = true;
+        public int HiddenInRock { get; private set; }
+        readonly Dictionary<Vector2Int, List<PlacedItem>> rocksBy = new Dictionary<Vector2Int, List<PlacedItem>>();
+        bool InRock(PlacedItem it, float k)
+        {
+            foreach (var kv in rocksBy) foreach (var r in kv.Value)
+                if (ItemShapes.InsideRock(Table.rows[r.Row], r.At, r.Yaw, k, it.At)) return true;
+            return false;
+        }
+        void HideUnder(PlacedItem rock, float k, Transform h)
+        {
+            if (!h) return; var row = Table.rows[rock.Row];
+            for (int i = 0; i < h.childCount; i++)
+            {
+                var c = h.GetChild(i); if (!c.gameObject.activeSelf) continue; var th = c.GetComponent<ItemThing>();
+                if (!th || ItemShapes.IsRock(th.Id) || !ItemShapes.InsideRock(row, rock.At, rock.Yaw, k, new Vector3(th.At.x, 0f, th.At.y))) continue;
+                c.gameObject.SetActive(false); HiddenInRock++;
+            }
+        }
+
         bool Make(PlacedItem it, Transform holder)
         {
             var row = Table.rows[it.Row];
             if (Taken.Contains(it.Key)) return false; // picked up already
             if (row.place == Place.TreeItself) return false; // the tree standing there is the thing (TerrainTrees draws it)
+            float rk = GE.Survival.Core.SizeLook.Rock;
+            if (HideInRocks && rk != 1f)
+            {
+                if (ItemShapes.IsRock(row.id))
+                {
+                    var cell = building.HasValue ? building.Value.Cell : Vector2Int.zero;
+                    if (!rocksBy.TryGetValue(cell, out var l)) rocksBy[cell] = l = new List<PlacedItem>(); l.Add(it);
+                    HideUnder(it, rk, holder); foreach (var h in made.Values) HideUnder(it, rk, h);
+                }
+                else if (InRock(it, rk)) { HiddenInRock++; return false; }
+            }
             float y = SurfaceY(it.At.x, it.At.z);
             var go = ItemShapes.Make(row, it, y, T.LocalPos(new Vector3(it.At.x, y, it.At.z)), steps);
             go.transform.SetParent(holder, true);

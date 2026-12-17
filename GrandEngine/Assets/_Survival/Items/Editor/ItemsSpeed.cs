@@ -86,6 +86,17 @@ namespace GE.Survival.Items.EditorTools
             Debug.Log($"ITEMS speed {tag} land calls: {calls}");
             Debug.Log($"ITEMS speed {tag} open cobbles: {openNear} within {R:0} m of the spawn = {openNear / discHa:0.00} per 100 m2; {openAll} in the {(x1 - x0 + 1) * table.cellM:0} m square = {openAll / squareHa:0.00} per 100 m2; bank cobbles {bank}");
             var rl = new StringBuilder(); for (int r = 0; r < rows.Length; r++) rl.Append($"{table.rows[r].id} {rows[r]}  "); Debug.Log($"ITEMS speed {tag} counts: {rl}");
+            {   // SIZE-C: things whose spot is inside an edge rock / boulder drawn x the land's sizeCRock (ItemsRig skips drawing them)
+                float rk = ts.sizeCRock; var rocks = new List<PlacedItem>(); foreach (var it in items) if (ItemShapes.IsRock(it.Id)) rocks.Add(it);
+                var inside = new Dictionary<string, int>(); int nIn = 0; var swr = System.Diagnostics.Stopwatch.StartNew();
+                foreach (var it in items)
+                {
+                    if (ItemShapes.IsRock(it.Id)) continue;
+                    foreach (var r in rocks) if (ItemShapes.InsideRock(table.rows[r.Row], r.At, r.Yaw, rk, it.At)) { inside.TryGetValue(it.Id, out int c); inside[it.Id] = c + 1; nIn++; break; }
+                }
+                var sb = new StringBuilder(); foreach (var kv in inside) sb.Append($"{kv.Key} {kv.Value}  ");
+                Debug.Log($"ITEMS speed {tag} SIZE-C: {rocks.Count} rocks at x{rk} (sizeC {(ts.sizeC ? "on" : "off")} in this land): {nIn} things inside one, not drawn: {sb}(counted in {swr.Elapsed.TotalMilliseconds:0} ms after placement: the placement time is not touched)");
+            }
             Directory.CreateDirectory(Out);
             var keys = new List<string>(); foreach (var it in items) keys.Add($"{it.Key} {it.At.x:F3} {it.At.y:F3} {it.At.z:F3}"); keys.Sort(System.StringComparer.Ordinal);
             File.WriteAllLines(Path.Combine(Out, $"{tag}_seed{seed}_keys.txt"), keys);

@@ -12,6 +12,18 @@ namespace GE.Survival.Items
         public const float RockKgM3 = 2600f;          // granite-ish (Lead 12-15: ~2600)
         public const float FrozenLogKgM3 = 700f;      // a guess: wet, frozen spruce
         public const float TrunkRadiusM = 0.14f;      // TerrainTrees' stand trees: 24-40 cm at the butt (radius 0.12-0.2), cones
+        // SIZE-C (Lead 12-17): edge rocks and boulders drawn and collided x SizeLook.Rock (the root scaled: its parts and its box
+        // with it). Their spots, spacing and keys stay; a thing whose spot falls inside a scaled rock is not drawn (ItemsRig)
+        public static readonly string[] RockIds = { "edge_rock", "boulder" };
+        public static bool IsRock(string id) => System.Array.IndexOf(RockIds, id) >= 0;
+        public static float SizeOf(ItemRule row) => row != null && IsRock(row.id) ? GE.Survival.Core.SizeLook.Rock : 1f;
+        // the rock's footprint at k: the ellipse of its size's x and z (turned by its yaw), world xz
+        public static bool InsideRock(ItemRule rockRow, Vector3 rockAt, float rockYaw, float k, Vector3 p)
+        {
+            var d = Quaternion.Euler(0f, -rockYaw, 0f) * new Vector3(p.x - rockAt.x, 0f, p.z - rockAt.z);
+            float ax = Mathf.Max(0.05f, rockRow.size.x * 0.5f * k), az = Mathf.Max(0.05f, rockRow.size.z * 0.5f * k);
+            return (d.x / ax) * (d.x / ax) + (d.z / az) * (d.z / az) < 1f;
+        }
         static Mesh sphere, cylinder, cube; static readonly Dictionary<int, Material> mats = new Dictionary<int, Material>();
 
         static Mesh Prim(ref Mesh m, PrimitiveType t)
@@ -81,10 +93,11 @@ namespace GE.Survival.Items
             if (row.place == Place.OnTree && it.HasTree)
             {
                 var d = new Vector2(it.At.x, it.At.z) - it.Tree; if (d.sqrMagnitude < 1e-6f) d = Vector2.up; d.Normalize();
-                float outM = row.shape == GreyShape.BoughSpray ? row.size.x * 0.5f + 0.08f : TrunkRadiusM + row.size.z * 0.5f;
+                float outM = row.shape == GreyShape.BoughSpray ? row.size.x * 0.5f + 0.08f : TrunkRadiusM * GE.Survival.Core.SizeLook.Wood + row.size.z * 0.5f; // SIZE-C: out of the drawn bark
                 var w = it.Tree + d * outM; tr.localPosition = local + new Vector3(w.x - it.At.x, 0f, w.y - it.At.z);
                 tr.localRotation = Quaternion.LookRotation(new Vector3(d.x, 0f, d.y));
             }
+            float rk = SizeOf(row); if (rk != 1f) tr.localScale = Vector3.one * rk; // SIZE-C
             var th = go.AddComponent<ItemThing>(); th.Key = it.Key; th.Id = row.id; th.Row = it.Row; th.Cx = it.Cx; th.Cz = it.Cz; th.K = it.K; th.Member = it.Member; th.At = new Vector2(it.At.x, it.At.z);
             var s = row.size; var mat = Grey(row.grey); float f = Frac(it.Yaw * 7.31f); // a second number from the yaw (no new draws: keys stay)
             bool small = s.y < 0.2f && s.x < 0.6f;

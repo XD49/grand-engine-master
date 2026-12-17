@@ -61,7 +61,7 @@ namespace GE.Survival.Loop
                 if (byAxe)
                 {
                     WoodAxe.Standing t = axe.GateTree ?? axe.OnTree; float bd = 3.5f;
-                    if (t == null) foreach (var x in axe.Trees) { float d = Flat(x.At - me).magnitude - x.ButtCm * 0.005f; if (d < bd) { bd = d; t = x; } }
+                    if (t == null) foreach (var x in axe.Trees) { float d = Flat(x.At - me).magnitude - WoodAxe.TrunkR(x); /* SIZE-C: the drawn bark */ if (d < bd) { bd = d; t = x; } }
                     if (t != null) loop.Shake(t);
                     LoopSound.Play(LoopSound.AxeHit, t != null ? t.At + Vector3.up * 1f : me);
                 }
