@@ -33,9 +33,10 @@ namespace GE.Survival.Camp
 
         void Awake()
         {
-            ns = GetComponent<NightScene>(); loop = GetComponent<LoopRig>(); rig = GetComponent<WoodFireRig>();
+            ns = GetComponent<NightScene>(); loop = GetComponent<LoopRig>(); rig = GetComponent<WoodFireRig>(); var T0 = FindAnyObjectByType<TerrainOne>();
             if (!settings) { Debug.LogError("CAMP: CampSettings missing"); enabled = false; return; }
-            if (ns && ns.settings) { ns.settings = Instantiate(ns.settings); ns.settings.snagM = (float[])settings.thinDeadM.Clone(); }
+            if (!GetComponent<PitScorch>()) gameObject.AddComponent<PitScorch>().settings = settings;
+            if (ns && ns.settings) { ns.settings = Instantiate(ns.settings); ns.settings.snagM = (float[])settings.thinDeadM.Clone(); if (T0 && T0.Settings && T0.Settings.dayFogEndM > 0f) ns.settings.fog = Vector2.zero; } // FOG-DAY: the land's day sight, not the night scene's 3-27 m
             if (loop && loop.settings)
             {
                 loop.settings = Instantiate(loop.settings); loop.settings.burntCount = 0; loop.settings.streamStandIn = false; // the stones are this camp's, on the real bank

@@ -12,7 +12,7 @@ namespace GE.Survival.Fire
 
     public sealed class FirePits
     {
-        public sealed class Pit { public Vector2 At; public float R, Kw, BurnS; public bool Live; }
+        public sealed class Pit { public Vector2 At; public float R, Kw, BurnS; public bool Live, Inner; }
         public readonly List<Pit> Pits = new List<Pit>();
         float acc;
 
@@ -48,6 +48,9 @@ namespace GE.Survival.Fire
             foreach (var p in Pits)
             {
                 if (!p.Live) { p.Kw = 0f; continue; }
+                // a new pit clears its middle once (Lead 12-17: a snow lump in the middle of a fire is a bug; the edge only clears
+                // outward from pitStartM). Snow put on the fire later stays: the smother is the wood's own melt's business
+                if (!p.Inner && w.Snow is IWoodSnowRing r00) { r00.ClearRing(p.At, -1f, p.R); p.Inner = true; }
                 p.BurnS += st; float r0 = p.R; p.R += EdgeSpeed(s, p.Kw, p.R) * st;
                 // the edge clears the band it moved through (hard edge: the grid is 0.5 m, so it steps). Snow inside the pit (fallen in,
                 // shovelled onto the fire) is the wood's own melt's business, not the edge's: the smother still works

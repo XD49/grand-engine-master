@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: GE.Survival.Terrain::GE.Survival.Terrain.TerrainSettings
   seed: 1
   newSeedEachPlay: 0
+  bareSoil: {r: 0.22, g: 0.21, b: 0.2, a: 1}
+  dayFogStartM: 10
+  dayFogEndM: 90
   patchSize: 1024
   cellSize: 0.5
   chunkSize: 32
@@ -168,7 +171,7 @@ MonoBehaviour:
       windBlendM: 60
       windGainPer100m: 0.5
       windBend: 0.7
-      farHazeMax: 0.95
+      farHazeMax: 1
       farSideTone: 0.6
       farSpruceTone: 0.45
       farBurnedTone: 0.8

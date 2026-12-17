@@ -37,5 +37,9 @@ namespace GE.Survival.Camp
         [Tooltip("The start: he stands this far back from the fire along the wind line, m")] public float startBackM = 2.3f;
         [Tooltip("... and this far to the side, so the fire shows beside his body, m")] public float startSideM = 1.3f;
         [Tooltip("Items of these ids are hidden in this scene (boughs hang on spruces the land draws as bare poles: a floating blob; the boulder stand-in, a flat grey sphere, reads as a disc in the air until its art comes)")] public string[] hideItemIds = { "boughs", "boulder" };
+
+        [Header("The scorch in a fire's melt pit (PitScorch, drawing only)")]
+        [Tooltip("The pit's middle is darkened to this (multiplied; white = none) (guess)")] public Color scorchShade = new Color(0.55f, 0.53f, 0.5f);
+        [Tooltip("The scorch stops this far inside the pit's edge, m")] public float scorchInsetM = 0.1f;
     }
 }

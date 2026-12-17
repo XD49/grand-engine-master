@@ -129,6 +129,15 @@ namespace GE.Survival.LoopScene.EditorTools
                 { string path = r.name; for (var p = r.transform.parent; p != null; p = p.parent) path = p.name + "/" + path; var b = r.bounds;
                   Debug.Log($"LOOPA probe ray: {path} [{r.GetType().Name}] mat {(r.sharedMaterial ? r.sharedMaterial.name : "-")} at {Mathf.Sqrt(b.SqrDistance(ray.origin)):0} m, size {b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0}, centre {b.center}"); } } }
             Shot("01_start", null, null, $"seed {seed}: the start, a dying fire ({ns.CampKw():0.0} kW), hands only");
+            { // FOG-DAY (Lead 12-17): the day's sight, and a look toward the highest far land (the mountains must be gone)
+              float fs = RenderSettings.fogStartDistance, fe = RenderSettings.fogEndDistance; var ts = T.Settings;
+              Debug.Log($"LOOPA fog day: {RenderSettings.fogMode} {fs:0}-{fe:0} m (set {ts.dayFogStartM:0}-{ts.dayFogEndM:0}), far haze cap {ts.shape.valley.farHazeMax:0.00}, far clip {(Camera.main ? Camera.main.farClipPlane : 0f):0} m");
+              Check(RenderSettings.fogMode == FogMode.Linear && Mathf.Abs(fe - ts.dayFogEndM) < 1f && Mathf.Abs(fs - ts.dayFogStartM) < 1f, $"FOG: the day's fog is the set {ts.dayFogStartM:0}-{ts.dayFogEndM:0} m: {fs:0}-{fe:0}");
+              Check(ts.shape.valley.farHazeMax >= 0.999f, "FOG: the far land fogs out all the way");
+              float bestH = float.MinValue, bestA = 0f; var c0 = ns.Camp;
+              for (int a = 0; a < 36; a++) { float an = a * 10f * Mathf.Deg2Rad; var q = c0 + new Vector3(Mathf.Sin(an), 0f, Mathf.Cos(an)) * 1500f; float h = T.Gen.Height(q.x, q.z); if (h > bestH) { bestH = h; bestA = an; } }
+              var dir = new Vector3(Mathf.Sin(bestA), 0f, Mathf.Cos(bestA)); var eye = c0 - dir * 3f; eye.y = T.Ground.SurfaceHeight(eye.x, eye.z) + 1.7f;
+              Shot("01m_toward_mountains", eye, eye + dir * 200f + Vector3.up * 25f, $"seed {seed}: toward the highest far land ({bestA * Mathf.Rad2Deg:0} deg, {bestH - c0.y:0} m above the camp at 1.5 km), fog {fs:0}-{fe:0} m"); }
             if (System.Environment.GetCommandLineArgs().Contains("-blobProbe"))
             { // the blob: each particle system off in turn, the start still again (Lead 12-17)
               var pss = Object.FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None).Where(r => r.enabled).ToList(); int k = 0;
@@ -406,19 +415,29 @@ namespace GE.Survival.LoopScene.EditorTools
             var gd = (GE.Survival.Core.GroundData)O.Valley.Ground; var ch = T.Chunks; var look = ch ? ch.Look : null;
             var xz = new Vector2(ns.Camp.x, ns.Camp.z); var pit = rig.W.Pits.Near(xz);
             if (pit == null) { Debug.Log("LOOPA pit: no pit"); yield break; }
+            { float tw = Time.time; while (pit.BurnS < 180f && Time.time - tw < 150f) { Frame(); yield return null; } } // Lead 12-17: the pit after 3 min
             string Cells(string tag)
             {
                 int n = 0, snowy = 0; float most = 0f, loose = 0f, packed = 0f, cov = 0f; Color col = Color.black; float c = gd.Cell;
-                for (float dz = -pit.R; dz <= pit.R; dz += c) for (float dx = -pit.R; dx <= pit.R; dx += c)
+                // the grid's own nodes inside the pit's radius (the old walk sampled every 0.5 m from -R and took the nearest node: at the
+                // edge that node can lie OUTSIDE the pit, born snow the pit never reached, read as a lump in its middle)
+                int i0 = Mathf.FloorToInt((pit.At.x - pit.R - gd.Origin.x) / c), i1 = Mathf.CeilToInt((pit.At.x + pit.R - gd.Origin.x) / c);
+                int j0 = Mathf.FloorToInt((pit.At.y - pit.R - gd.Origin.y) / c), j1 = Mathf.CeilToInt((pit.At.y + pit.R - gd.Origin.y) / c);
+                string where = "";
+                for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
                 {
-                    if (dx * dx + dz * dz > pit.R * pit.R) continue; gd.Nearest(pit.At.x + dx, pit.At.y + dz, out int i, out int j); n++;
-                    float s = gd.SnowAt(i, j); if (s > 0.01f) snowy++; most = Mathf.Max(most, s); loose += gd.LooseAt(i, j); packed += gd.PackedAt(i, j);
+                    float ndx = gd.Origin.x + i * c - pit.At.x, ndz = gd.Origin.y + j * c - pit.At.y, nd = Mathf.Sqrt(ndx * ndx + ndz * ndz);
+                    if (nd > pit.R) continue; n++;
+                    float s = gd.SnowAt(i, j); if (s > 0.01f) { snowy++; where += $" {s * 100f:0}cm@{nd:0.00}m"; } most = Mathf.Max(most, s); loose += gd.LooseAt(i, j); packed += gd.PackedAt(i, j);
                     if (look != null) { cov += GE.Survival.Core.GroundChunks.CoverAt(gd, look, i, j); col += GE.Survival.Core.GroundChunks.GroundColourAt(gd, look, i, j); }
                 }
                 n = Mathf.Max(1, n);
-                return $"{tag}: pit r {pit.R:0.00} m ({pit.Kw:0.0} kW, {pit.BurnS:0} s): {n} cells, {snowy} with snow over 1 cm (most {most * 100f:0.0} cm; mean loose {loose / n * 100f:0.0} cm, packed {packed / n * 100f:0.0} cm); drawn cover {cov / n:0.00} (0 = bare ground look), bare colour ({col.r / n:0.00},{col.g / n:0.00},{col.b / n:0.00})";
+                return $"{tag}: pit r {pit.R:0.00} m ({pit.Kw:0.0} kW, {pit.BurnS:0} s): {n} cells, {snowy} with snow over 1 cm (most {most * 100f:0.0} cm; mean loose {loose / n * 100f:0.0} cm, packed {packed / n * 100f:0.0} cm); snowy nodes:{where}; drawn cover {cov / n:0.00} (0 = bare ground look), bare colour ({col.r / n:0.00},{col.g / n:0.00},{col.b / n:0.00})";
             }
             Debug.Log("LOOPA pit " + Cells("before walking"));
+            Check(Cells("").Contains(" 0 with snow over 1 cm"), "PIT: no snow left in the pit's middle");
+            { var pc = new Vector3(pit.At.x, 0f, pit.At.y); var pl = O.Valley.Player.transform.position; var aw = pc - new Vector3(pl.x, 0f, pl.z); aw = aw.sqrMagnitude > 0.01f ? aw.normalized : ns.Upwind; var e0 = pc + aw * (pit.R + 1.6f); e0.y = gd.SurfaceHeight(e0.x, e0.z) + 2.2f; // from the far side of the pit (the player not in front)
+              Shot("08a_melt_pit_3min", e0, new Vector3(pit.At.x, gd.SurfaceHeight(pit.At.x, pit.At.y), pit.At.y), $"seed {seed}: the melt pit after {pit.BurnS:0} s at {pit.Kw:0.0} kW, r {pit.R:0.00} m"); }
             { gd.Nearest(pit.At.x + pit.R + 1.5f, pit.At.y, out int i, out int j); Debug.Log($"LOOPA pit: outside it the snow {gd.SnowAt(i, j) * 100f:0} cm, cover {(look != null ? GE.Survival.Core.GroundChunks.CoverAt(gd, look, i, j) : -1f):0.00}, bare colour {(look != null ? GE.Survival.Core.GroundChunks.GroundColourAt(gd, look, i, j).ToString() : "-")}"); }
             var side = new Vector3(-ns.Upwind.z, 0f, ns.Upwind.x).normalized; var mid = new Vector3(pit.At.x, 0f, pit.At.y) + ns.Upwind * Mathf.Min(0.9f, pit.R * 0.6f);
             var a = mid - side * (pit.R + 1.2f); a.y = gd.SurfaceHeight(a.x, a.z); var b = mid + side * (pit.R + 1.2f); b.y = gd.SurfaceHeight(b.x, b.z);
@@ -434,6 +453,9 @@ namespace GE.Survival.LoopScene.EditorTools
         {
             var axe = Object.FindAnyObjectByType<WoodAxe>(); var lt = GE.Survival.FireScene.LookTest.I;
             WoodAxe.Standing bt = null; foreach (var t in camp.Burnt) if (t != null && t.Go && !t.Falling && axe.Trees.Contains(t) && (bt == null || Flat(t.At - ns.Camp).magnitude < Flat(bt.At - ns.Camp).magnitude)) bt = t;
+            { float m = RenderSettings.fogMode == FogMode.Linear ? RenderSettings.fogEndDistance : Mathf.Sqrt(3f) / Mathf.Max(1e-4f, RenderSettings.fogDensity); // where 95 % is gone
+              Debug.Log($"LOOPA fog night: {RenderSettings.fogMode}, start {RenderSettings.fogStartDistance:0} end {RenderSettings.fogEndDistance:0} density {RenderSettings.fogDensity:0.000}: 95 % gone by {m:0} m (day {T.Settings.dayFogEndM:0} m)");
+              Check(m <= T.Settings.dayFogEndM + 1f, $"FOG: the night's sight ({m:0} m) is no longer than the day's ({T.Settings.dayFogEndM:0} m)"); }
             if (bt == null || lt == null) { Debug.Log($"LOOPA shake: no standing burnt tree ({bt != null}) or no look test ({lt != null})"); yield break; }
             var toward = Flat(bt.At - ns.Camp).normalized; var stand = bt.At - toward * (0.9f + bt.ButtCm * 0.005f); stand.y = O.Valley.Ground.SurfaceHeight(stand.x, stand.z);
             yield return Walk(stand, "to a burnt tree at night"); yield return LookAt(bt.At, () => true); O.Valley.Camera.Pitch = 12f;

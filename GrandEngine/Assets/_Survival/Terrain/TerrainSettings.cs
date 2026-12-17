@@ -11,6 +11,10 @@ namespace GE.Survival.Terrain
         [Header("Seed")]
         [Tooltip("The land's seed. The same seed always makes the same land (gates and his A/B walks use fixed seeds)")] public int seed = 1;
         [Tooltip("Play: a new seed each time Play starts (off = the seed above)")] public bool newSeedEachPlay;
+        [Header("The ground's look")]
+        [Tooltip("The day's sight: the fog starts to thicken here, m (live; 0 with the end 0 = the old start, Night1's 4-38 m)")] public float dayFogStartM = 0f;
+        [Tooltip("... and everything is gone by here, m (live; 0 = off). F8 swaps it with Night1's 4-38 m. The night's own fog (the night look) is shorter")] public float dayFogEndM = 0f;
+        [Tooltip("Bare frozen soil's colour, where no snow covers it (Lead 12-17: dark cold grey-brown, was a judging pale 0.76); read when the land is drawn")] public Color bareSoil = new Color(0.22f, 0.21f, 0.20f);
 
         [Header("The patch held in the grid (not live)")]
         [Tooltip("Metres across, centred on the start; the walkable land (the grid). The far land goes on past it")] public float patchSize = 1024f;

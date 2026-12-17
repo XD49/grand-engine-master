@@ -76,7 +76,7 @@ namespace GE.Survival.Terrain
             var input = gameObject.AddComponent<WalkerInput>(); input.Walker = Player; input.Cam = Camera;
 
             Seed = settings.newSeedEachPlay ? Random.Range(1, 1000000) : settings.seed;
-            ViewOptions.Reset(); SetFogStep(0);
+            ViewOptions.Reset(); SetFogStep(0); gameObject.AddComponent<DayFogHold>().Land = this;
             Trees = new GameObject("Ruler trees").AddComponent<TerrainTrees>(); Trees.transform.SetParent(transform, false); Trees.Bind(this);
             Rebuild(true);
             SetFog(0);
@@ -100,7 +100,16 @@ namespace GE.Survival.Terrain
         public TerrainTrees Trees { get; private set; }
         int fogStep, flakeStep;
         public void SetScaleStep(int k) { scaleStep = ((k % Scales.Length) + Scales.Length) % Scales.Length; Rebuild(true); }
-        public void SetFogStep(int k) { fogStep = k % FogSteps.Length; ViewOptions.FogEndM = FogSteps[fogStep]; ViewOptions.FogStartM = fogStep == 0 ? 4f : -1f; }
+        // FOG-DAY (Lead 12-17): a set day sight (dayFogEndM > 0) is the start; F8 then swaps it with Night1's 4-38 m only
+        bool DayFog => settings != null && settings.dayFogEndM > 0f;
+        public bool DayFogOn => DayFog && FogMode != 2; // F1 "no fog" (2) still clears it
+        public Vector2 DayFogNow => fogStep == 0 ? new Vector2(Mathf.Clamp(settings.dayFogStartM, 0f, settings.dayFogEndM - 1f), settings.dayFogEndM) : new Vector2(4f, 38f);
+        public void SetFogStep(int k)
+        {
+            if (DayFog) { fogStep = k % 2; ApplyDayFog(); return; }
+            fogStep = k % FogSteps.Length; ViewOptions.FogEndM = FogSteps[fogStep]; ViewOptions.FogStartM = fogStep == 0 ? 4f : -1f;
+        }
+        void ApplyDayFog() { ViewOptions.FogEndM = fogStep == 0 ? settings.dayFogEndM : 38f; ViewOptions.FogStartM = fogStep == 0 ? Mathf.Clamp(settings.dayFogStartM, 0f, settings.dayFogEndM - 1f) : 4f; }
         public void SetFlakeStep(int k) { flakeStep = k % FlakeSteps.Length; ViewOptions.FlakeMul = FlakeSteps[flakeStep]; }
         static string Curve(AnimationCurve c)
         {
@@ -166,6 +175,7 @@ namespace GE.Survival.Terrain
         void Update()
         {
             if (!Ready) return;
+            if (DayFog) ApplyDayFog(); // live
             var kb = Keyboard.current;
             if (kb != null)
             {
@@ -316,7 +326,7 @@ namespace GE.Survival.Terrain
             l.fogStart = clear ? settings.farRadius * 3f : 350f; l.fogEnd = clear ? settings.farRadius * 3f + 1f : settings.farRadius * 1.5f;
             l.sunColor = new Color(1f, 0.98f, 0.95f); l.sunIntensity = 1.0f; l.sunAngles = new Vector2(38f, 135f);
             l.ambient = 0.75f; l.bloom = 0.05f; l.exposure = 0.1f;
-            l.frozenSoil = new Color(0.76f, 0.75f, 0.73f); l.rubble = new Color(0.68f, 0.67f, 0.65f); l.rock = new Color(0.56f, 0.55f, 0.54f);
+            l.frozenSoil = settings.bareSoil; l.rubble = new Color(0.68f, 0.67f, 0.65f); l.rock = new Color(0.56f, 0.55f, 0.54f);
             return l;
         }
 
@@ -346,7 +356,7 @@ namespace GE.Survival.Terrain
             DrawMap();
             if (ViewOptions.HelpShown) {
             GUI.Label(new Rect(10, 30, 900, 22), $"F1 {fog}   F2 high view   F3 map {(MapShown ? "on" : "off")}   F4 fast {(Fast ? "on" : "off")}   hold End new land   hold Home start");
-            string fogD = fogStep == 0 ? "Night1's 4-38 m" : FogSteps[fogStep] > 0f ? $"{FogSteps[fogStep]:0} m" : "weather's", snowD = FlakeSteps[flakeStep] >= 1f ? "weather's" : FlakeSteps[flakeStep] > 0f ? "light" : "off";
+            string fogD = DayFog ? (fogStep == 0 ? $"day {settings.dayFogStartM:0}-{settings.dayFogEndM:0} m" : "Night1's 4-38 m") : fogStep == 0 ? "Night1's 4-38 m" : FogSteps[fogStep] > 0f ? $"{FogSteps[fogStep]:0} m" : "weather's", snowD = FlakeSteps[flakeStep] >= 1f ? "weather's" : FlakeSteps[flakeStep] > 0f ? "light" : "off";
             GUI.Label(new Rect(10, 50, 900, 22), $"hold F6 land width {ScaleName} (now; sideways only)   F8 fog {fogD}   F9 falling snow {snowD}   trees: Night1 spacing at the start (snags 8-28 m, stand 40-52 m), never scaled");
             }
             var big = new GUIStyle(GUI.skin.label) { fontSize = 22 };
