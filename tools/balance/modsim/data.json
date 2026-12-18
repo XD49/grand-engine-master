@@ -1,0 +1,94 @@
+{
+  "_note": "Every number is tunable. 'code' = copied from LoopGun.cs / GunDummy.cs on origin/survival/loop-g (12-19). 'assumed' = the simulator's own assumption, not in the game.",
+
+  "player": {
+    "hp": 100, "regen_wait_s": 3.0, "regen_per_s": 10.0, "self_x": 0.6,
+    "_code": "playerHp, regenS, regenPerS, selfX"
+  },
+
+  "frames": {
+    "pistol": {
+      "types": ["projectile"],
+      "damage": 10, "weak_x": 2.0, "mag": 14, "reload_s": 1.4, "min_shot_s": 0.12, "range_m": 90,
+      "mags_start": 6, "pile_every_s": 5.0,
+      "pull_s": 0.25,
+      "_code": "damage, weakX, pistolMag, pistolReloadS, minShotS, rangeM, magsStart, pileEveryS",
+      "_assumed": "pull_s: a person's steady semi-auto pull with re-aim, 4 a second. The code only has the 0.12 s floor."
+    },
+    "launcher": {
+      "types": ["projectile", "blast"],
+      "blast_dmg": 30, "blast_r": 3.0, "reload_s": 2.6, "shell_speed": 24, "shell_hit_dmg": 10, "shell_r": 0.12,
+      "second_r": 1.3, "second_spread_m": 2.6, "second_per_burst": 3, "second_delay_s": [0.12, 0.4],
+      "hop_s": 0.45, "skip_min_x": 0.8,
+      "shells_start": 8, "pile_every_s": 5.0,
+      "approach_m": 3.0, "aim_height_m": 1.9, "range_err_cap": 0.35,
+      "_code": "blastDmg, blastR, launcherReloadS, shellSpeed, shellHitDmg, shellR, secondR, secondSpreadM, 3 seconds per burst, hopS, 0.8 x blast radius skip minimum, shellsStart",
+      "_assumed": "approach_m: the last metres of the arc where the shell can touch a body. aim_height_m and range_err_cap: ground-aim depth error = sigma * d^2 / height, capped at 35% of d."
+    },
+    "axe": {
+      "types": ["slash"],
+      "damage": 20, "reach_m": 2.6, "cone_deg": 70, "cone_max_deg": 300, "swing_s": 1.5, "hit_at": 0.7,
+      "behind_m": 2.0, "behind_deg": 40,
+      "_code": "axeDmg, axeReachM, axeConeDeg, axeSwingS (hit at 70%), axeBehindM, 40 deg pierce cone"
+    }
+  },
+
+  "mods": {
+    "spread":  {"fits": ["projectile"],                  "dmg": 0.55, "per": 2, "deg": 3.0, "shell_deg": 7.0},
+    "pierce":  {"fits": ["projectile", "slash"],         "cost": 0.20},
+    "bounce":  {"fits": ["projectile", "slash"],         "carry": 0.65, "range_m": 10.0},
+    "burst":   {"fits": ["projectile", "slash"],         "hit": 0.80, "blast": 0.45, "r": 1.5, "r_per": 0.5},
+    "area":    {"fits": ["blast", "slash"], "rides": true, "area": 1.5, "dmg": 0.70}
+  },
+
+  "mods_extended": {
+    "_note": "DRAFT candidates, not in the game. 'rides': also fits any frame that has a burst or a kill blast slotted (it then changes that small blast).",
+    "kill_blast":  {"fits": ["projectile", "blast", "slash"], "life": 0.10, "r": 2.0, "hit": 1.0, "slow": 1.15},
+    "heavy":       {"fits": ["projectile", "blast"],          "dmg": 2.00, "interval": 1.75},
+    "rapid":       {"fits": ["projectile", "blast", "slash"], "interval": 0.80, "dmg": 1.0, "wild": 1.5},
+    "focus":       {"fits": ["blast", "slash"], "rides": true, "area": 0.75, "dmg": 1.35},
+    "fork":        {"fits": ["projectile"],                   "dmg": 0.60, "deg": 30.0, "range_m": 10.0, "hit": 1.0, "slow": 1.15, "launcher_m": 4.0},
+    "point_blank": {"fits": ["projectile"],                   "near": 2.00, "near_m": 5.0, "far": 0.50, "far_m": 15.0},
+    "long_shot":   {"fits": ["projectile"],                   "near": 0.60, "near_m": 6.0, "far": 1.60, "far_m": 18.0},
+    "cull":        {"fits": ["projectile", "blast", "slash"], "share": 0.15, "hit": 1.0, "slow": 1.10},
+    "linger":      {"fits": ["blast"], "rides": true,         "dps": 0.25, "dur_s": 3.0, "tick_s": 0.5, "dmg": 0.75, "max_patches": 6},
+    "frenzy":      {"fits": ["projectile", "blast", "slash"], "per_kill": 0.05, "dur_s": 4.0, "max": 10, "base_interval": 1.15}
+  },
+
+  "rules": {
+    "slots": 6,
+    "burst_once_per_shot": false, "pull_shared_hits": false, "axe_sweeps_bare": false,
+    "_note": "All three false = the code today. burst_once_per_shot: an enemy takes a burst's blast at most once from one trigger pull (the director's 'not hit twice by one shot's chain', applied to the burst's blasts and the launcher's burst seconds; the launcher's main blasts are not counted). pull_shared_hits: the pellets of one pull share one hit list, so an enemy takes one direct hit per pull (Path of Exile's shotgun rule). axe_sweeps_bare: the plain axe hits every body in its arc, not only the nearest."
+  },
+
+  "enemies": {
+    "swarm":   {"hp": 20,   "rad": 0.25, "speed": [3.24, 3.6], "contact_m": 1.0, "bite": 8,  "stays": false,
+                "_code": "GunDummy maxHp 20, capsule 0.5 m wide, rushMs 3.6 x jitter 0.9-1.0, reached at 1.0 m, rushHurt 8"},
+    "breaker": {"hp": 300,  "rad": 0.6,  "speed": [3.0, 3.0],  "contact_m": 1.4, "bite": 15, "stays": true, "bite_s": 1.5,
+                "_assumed": "not in the game yet: size, speed and bite are placeholders"},
+    "big":     {"hp": 1000, "rad": 1.2,  "speed": [1.2, 1.2],  "contact_m": 2.0, "bite": 30, "stays": true, "bite_s": 1.5,
+                "_assumed": "not in the game yet: size, speed and bite are placeholders"}
+  },
+
+  "scenarios": {
+    "S1": {"name": "ring of 40 from 30 m",            "kind": "ring",  "n": 40, "r": 30.0, "cap_s": 60},
+    "S2": {"name": "clumps of 12 every 6 s, 60 s",    "kind": "rush",  "n": 12, "every_s": 6.0, "waves": 10, "r": 24.0, "dir_sd": 0.4, "cap_s": 90,
+           "_code": "rushers 12, rushGapS 6, rushFromM 24, clump = 0.45*sqrt(i+0.5) spiral"},
+    "S3": {"name": "line of 20 abreast",               "kind": "line",  "n": 20, "r": 24.0, "gap_m": 1.0, "cap_s": 60},
+    "S4": {"name": "one big enemy, 1000 health",       "kind": "big",   "r": 25.0, "cap_s": 240},
+    "S5": {"name": "siege: 120 swarm, 3 sides, 60 s + breaker 300", "kind": "siege", "n": 120, "over_s": 60.0, "file": 4, "file_gap_m": 1.0, "r": 30.0,
+           "side_sd": 0.25, "breaker_t": 20.0, "cap_s": 110},
+    "S5b": {"name": "siege, 140 swarm", "kind": "siege", "n": 140, "over_s": 60.0, "file": 4, "file_gap_m": 1.0, "r": 30.0, "side_sd": 0.25, "breaker_t": 20.0, "cap_s": 110},
+    "S5c": {"name": "siege, 180 swarm", "kind": "siege", "n": 180, "over_s": 60.0, "file": 4, "file_gap_m": 1.0, "r": 30.0, "side_sd": 0.25, "breaker_t": 20.0, "cap_s": 110}
+  },
+
+  "skills": {
+    "s60": {"on_target": 0.60, "eye": 0.04, "aim_s_per_rad": 0.20, "react_s": 0.40, "swing_err_s": 0.25, "lead": 0.6},
+    "s90": {"on_target": 0.90, "eye": 0.10, "aim_s_per_rad": 0.10, "react_s": 0.25, "swing_err_s": 0.08, "lead": 0.9},
+    "_assumed": "on_target = chance to hit one swarm body (0.5 m wide) at ref_m with one pistol shot; the angular error is a normal curve sized to give that. eye = share of direct hits that land on the eye. aim_s_per_rad = time to swing the aim to a new direction. react_s = time to react to a fresh wave. swing_err_s = how late the axe swing lands. lead = share of the target's movement the launcher aim allows for.",
+    "ref_m": 12.0, "ref_half_width_m": 0.25
+  },
+
+  "sim": {"turn_free_rad": 0.10, "axe_face_x": 4.0, "axe_meet_x": 0.9, "turn_w_m_per_rad": 4.0, "big_priority_m": 12.0,
+          "_assumed": "turn_free_rad: a turn smaller than this costs no time. axe_face_x: the axe's facing error = aim error x this. axe_meet_x: the swing is timed to land when the first enemy is at this share of the reach. turn_w_m_per_rad: the player prefers a target 4 m further over turning one radian. big_priority_m: a big enemy is shot first unless a small one is this much nearer."}
+}
