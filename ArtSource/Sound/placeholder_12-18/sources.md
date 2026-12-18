@@ -45,3 +45,14 @@ rifle_empty_01 | rifle dry-fire click, 0.13 s | https://freesound.org/people/ser
 bullet_hit_01..03 | bullet hits on metal, three hits cut from one 20 s clip, 0.55 s each | https://freesound.org/people/martian/sounds/182263/ | CC0
 blast_small_01 | small explosion, 0.37 s | https://freesound.org/people/ReadeOnly/sounds/186955/ | CC0
 (Skipped on purpose: OpenGameArt "gunshot-sounds" sounds.zip (cz, mosin, sks, shotty) and ak47.ogg: the page says CC0 but the zip's own text says CC-BY 3.0, so I left it out.)
+## SOUND-3 batch B (siege sprint)
+core_pulse_knock_01 | heavy metal knock/bang slowed to 70% speed (lower, heavier), 3.0 s | https://freesound.org/people/kyles/sounds/637480/ | CC0
+core_pulse_knock_02 | one heavy turn of an old car engine (starter failure clip) slowed to 80%, 3.0 s | https://freesound.org/people/nissse/sounds/322974/ | CC0
+core_whine_rise_01 | electric wheel start-up whine, 2.8 s; measured pitch centre rises 440 to 720 Hz but the level falls toward the end (not a clean rise) | https://freesound.org/people/Archos/sounds/462934/ | CC0
+ice_crack_big_01 | ice cracking, 2.35 s | https://freesound.org/people/timbreknight/sounds/342546/ | CC0
+ice_crack_big_02 | short ice crack slowed to 80% to sound bigger, 1.4 s | https://freesound.org/people/j_p_higgins/sounds/262635/ | CC0
+swarm_bed_loop_01 | skittering bugs, looped with a 0.5 s crossfade, 3.5 s, peak -6 dBFS (insects, not metal legs) | https://freesound.org/people/Mendenhall02/sounds/521869/ | CC0
+machine_die_01 | impact on metal, 1.3 s | https://freesound.org/people/JoMungus/sounds/726486/ | CC0
+machine_die_02 | metal clang, 1.4 s | https://freesound.org/people/TrygveN/sounds/235440/ | CC0
+breaker_windup_01 | machine start-up, first 1.5 s; level and pitch (184 to 240 Hz) rise | https://freesound.org/people/Taylor_Pro_Sounds/sounds/210333/ | CC0
+wall_smash_wood_01 | smashing a wooden container, 1.7 s (clipped source) | https://freesound.org/people/Kreastricon62/sounds/241601/ | CC0
