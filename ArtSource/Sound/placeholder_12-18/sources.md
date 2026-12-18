@@ -56,3 +56,11 @@ machine_die_01 | impact on metal, 1.3 s | https://freesound.org/people/JoMungus/
 machine_die_02 | metal clang, 1.4 s | https://freesound.org/people/TrygveN/sounds/235440/ | CC0
 breaker_windup_01 | machine start-up, first 1.5 s; level and pitch (184 to 240 Hz) rise | https://freesound.org/people/Taylor_Pro_Sounds/sounds/210333/ | CC0
 wall_smash_wood_01 | smashing a wooden container, 1.7 s (clipped source) | https://freesound.org/people/Kreastricon62/sounds/241601/ | CC0
+
+## SOUND-4 (12-19)
+Freesound preview mp3 renditions, each page checked as Creative Commons 0 on 12-19.
+axe_whoosh_01.wav | bamboo swoosh through air, first 0.48 s | https://freesound.org/s/719636/ (zapsplat.com, "Fast whoosh, bamboo swoosh through air, v1") | CC0
+axe_whoosh_02.wav | same pack, version 2, 0.46 s | https://freesound.org/s/719637/ (zapsplat.com) | CC0
+axe_whoosh_03.wav | fantasy sword swing whoosh, 0.43 s (brighter, sword-like) | https://freesound.org/s/876166/ (Assetsmith) | CC0
+swarm_legs_loop_01.wav | hail on rock/ground, 14 s steady slice, 1 s crossfade loop (13 s) | https://freesound.org/s/456916/ (wielkimi, "Hail Nepal 3500 m") | CC0
+swarm_legs_loop_02.wav | hail storm, 14 s steady slice, 1 s crossfade loop (13 s) | https://freesound.org/s/393864/ (JonnyThePonny, "Hail Storm") | CC0
