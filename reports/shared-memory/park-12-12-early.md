@@ -918,3 +918,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - ORDERED 01:30: Coder 4 (home, coder4/pull1-wip): job 1 windowed check of d791650e then READY; job 2 SWARM-1 (measure 50-400 first, plain swarm, Sleeper + pulse + core + escape, day 3 wall breaker); creates IHit + IBreakCell in Core/ and sends me the lines to pass to Coder 2. Coder 2 (laptop, loop-g; delivery over Remote Control not confirmed): job 1 GUN-PLAY (rifle, 6 slots, 4 mods, ammo switch, 30 dummies), job 2 GRID-1 (stone slab grid block, flat cells, breakable stick walls), job 3 day 4 join into Survival_SiegePlay; also repeat the swarm benchmark on the laptop.
 - Waiting: Coder 4's interface lines (pass to Coder 2), job 1 READY, benchmark numbers; Coder 2's first reply (confirms delivery).
 - Next is Update 202.
+
+## Update 202 (12-19 ~03:00, BOTH machines READY for the director, both coders HANDS OFF until he says "done")
+- Laptop: Survival_GunPlay open (Coder 2, NOT committed yet; commits after "done"): rifle, 6 slots, 4 stacking mods (K panel), Alt+M ammo switch, 30 dummies. Rough: floating grey rifle, eye weak point unproven, sounds unheard. Not gated by the Lead.
+- Home PC: Survival_Loop open, coder4/pull1-wip @ 9c68404b (FROZEN checked in play: search, clothes, death clears, unclothed day bar 278 s; near soldier now to the side of the start, NOT re-probed). Also holds SWARM-1a: 400 alive = 8.2 ms on the desktop (0 alive 5.0), local 128 m flow map on real ground, 1 of 400 stuck on a ledge, 5 ms re-plan spike; no hits/bites/tracks yet.
+- Sound SOUND-3 done: main 81556124 (gun) + bff8da2f (siege), ArtSource/Sound/placeholder_12-18/, all unheard; swarm bed = insects (weak), no metal legs found.
+- Shared interfaces IHit + IBreakCell/BreakCells in Core/ on coder4/pull1-wip, passed to Coder 2.
+- After his "done": release both coders; Coder 2 commits, runs the swarm measure on the laptop (Survival/Swarm/Make Survival_Swarm, -executeMethod GE.Survival.Swarm.EditorTools.SwarmTools.MeasureGate), then GRID-1; Coder 4 continues SWARM-1 b/c. Ask his word on merging to survival/oneworld after the home PC play.
+- Next is Update 203.
