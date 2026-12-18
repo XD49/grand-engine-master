@@ -20,3 +20,10 @@ Lead's proposal for us (awaiting his answer):
 
 **12-19: frames + mods AGREED, enemy part = mod AGREED, no PoE passive tree AGREED.** But director wants a long-term build layer OF OUR OWN: PoE is fun because we become a bit broken, and then enemies can be extremely hard to counter that.
 Lead's proposal (awaiting answer): the layer is HEAT ROUTING in the pack ([[pack-is-a-kin-corpse]], [[modular-character-equipment]]). Cores socket into the pack (3 slots growing to ~6); each socketed core is one strong rule about where heat goes between body, weapon and core, each with a drawback. Examples: weapon heat warms the body; cold air speeds the fire rate; an overheated gun vents as a blast; body warmth feeds the gun. Broken builds = closed heat loops. Tension: a core is spent to unlock a machine OR worn for power. Small list (~12 rules), not a tree. Hard enemies by tier with traits that punish one-trick builds (armoured vs many small shots, fast swarm vs slow big shots, heat-eaters that feed on hot guns); the player picks difficulty by picking a bigger Sleeper. Cons told: far beyond next week's sprint (note only), balance, co-op, and the fight is growing into the game's largest pillar.
+
+**12-19: heat routing NOT YET ("go step by step").** Do not raise it again until gun + mods have been played. Director's steps:
+- Start with ONLY the gun and the mods, then see.
+- Idea: allow 6 mods on a gun that influence each other; that alone can make broken weapons and may REMOVE the need for a passive tree.
+- Ammunition: not sure. It could be our difference from PoE (the choice comes from managing/crafting/carrying it, and it fits Factorio-style crafting + logistics), but it may be a pain players do not want (Minecraft's Infinity bow). Try it in play, then decide how we get it.
+- Still unsolved, for later: what kind of enemy; what passive layer of our own, if any.
+Lead's sprint reading (told to him): one gun, 6 slots, 4 mods chosen to combine (three at once, pierce, bounce, burst on hit), ammo behind an on/off switch so he can feel both in the playground.
