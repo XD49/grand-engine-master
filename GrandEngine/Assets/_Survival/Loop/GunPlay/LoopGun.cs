@@ -489,7 +489,7 @@ namespace GE.Survival.Loop.GunPlay
             t.Hit(hit, p, weak); Hits++; HitLog.Add(hit); if (HitLog.Count > 4000) HitLog.RemoveRange(0, 2000);
             float loud = Mathf.Clamp01(hit / damage);
             Spark(p, back, Mathf.RoundToInt(Mathf.Lerp(3f, weak ? 16f : 10f, loud)));
-            if (Time.time - hitSndT > 0.03f) { hitSndT = Time.time; if (FrameNow == GunFrame.Axe) Snd("axe_chop_wood", "axe_chop_wood", p, 0.3f + 0.4f * loud, 1.15f); else Snd("bullet_hit", "stone_clack", p, 0.15f + 0.35f * loud, weak ? 1.25f : 1f); }
+            if (Time.time - hitSndT > 0.03f) { hitSndT = Time.time; if (FrameNow == GunFrame.Axe) Snd("axe_chop_wood", "axe_chop_wood", p, 0.3f + 0.4f * loud, 1.15f); else if (!(t is GunDummy)) Snd("bullet_hit_metal", "bullet_hit", p, 0.2f + 0.35f * loud, Random.Range(0.92f, 1.08f)); /* SIEGE-JOIN: a machine of the swarm: metal */ else Snd("bullet_hit", "stone_clack", p, 0.15f + 0.35f * loud, weak ? 1.25f : 1f); }
             if (burst > 0) Blow(p, (burstR + (burst - 1) * burstRPer) * Pow(GunMod.BiggerArea), hit * B(GunMod.Burst) * Pow(GunMod.BiggerArea, true), false, 1.3f, t);
             if (bouncesLeft <= 0) return;
             if (!NextTarget(p, pelletHit, bounceM, out var best, out var bestC, out var bp)) return;
@@ -497,14 +497,29 @@ namespace GE.Survival.Loop.GunPlay
             if (FrameNow != GunFrame.Axe) Snd("bullet_hit", "stone_clack", bp, 0.25f, 1.4f); else Snd("stone_clack", "stone_clack", bp, 0.35f, 1.6f);
             Land(best, bestC, bp, (p - bp).normalized, bouncesLeft - 1, dmg * A(GunMod.Bounce), burst);
         }
-        bool NextTarget(Vector3 p, HashSet<IHit> not, float within, out IHit best, out Collider bestC, out Vector3 bp)
+        // SIEGE-JOIN: a target is any standing IHit: a dummy's "body" collider, or a collider that carries the IHit itself (the
+        // swarm's pooled machine colliders; their "eye" child maps to the same IHit, so one machine = one target)
+        public struct Tgt { public IHit H; public Collider C; public Vector3 Centre; public Vector3 Flat => new Vector3(Centre.x, 0f, Centre.z); }
+        readonly List<Tgt> tgts = new List<Tgt>(); readonly HashSet<IHit> tgtSeen = new HashSet<IHit>();
+        public List<Tgt> TargetsNear(Vector3 p, float r)
         {
-            int k = Physics.OverlapSphereNonAlloc(p, within, overlap, ~0, QueryTriggerInteraction.Ignore);
-            best = null; bestC = null; float bd = float.MaxValue; bp = p;
+            tgts.Clear(); tgtSeen.Clear();
+            int k = Physics.OverlapSphereNonAlloc(p, r, overlap, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < k; i++)
             {
-                var o = overlap[i]; if (o.name != "body") continue; var h = o.GetComponentInParent<IHit>(); if (h == null || not.Contains(h)) continue;
-                var q = o.bounds.center; float d = (q - p).sqrMagnitude; if (d < 0.04f) continue; if (d < bd) { bd = d; best = h; bestC = o; bp = q; }
+                var o = overlap[i]; var h = o.GetComponent<IHit>(); if (h == null && o.name == "body") h = o.GetComponentInParent<IHit>(); if (h == null) continue;
+                if (h is GunDummy gd && (gd.Down || gd.Parked)) continue; if (h is MonoBehaviour mb && !mb.isActiveAndEnabled) continue;
+                if (!tgtSeen.Add(h)) continue; tgts.Add(new Tgt { H = h, C = o, Centre = o.bounds.center });
+            }
+            return tgts;
+        }
+        bool NextTarget(Vector3 p, HashSet<IHit> not, float within, out IHit best, out Collider bestC, out Vector3 bp)
+        {
+            best = null; bestC = null; float bd = float.MaxValue; bp = p;
+            foreach (var o in TargetsNear(p, within))
+            {
+                if (not.Contains(o.H)) continue;
+                var q = o.Centre; float d = (q - p).sqrMagnitude; if (d < 0.04f) continue; if (d < bd) { bd = d; best = o.H; bestC = o.C; bp = q; }
             }
             return best != null;
         }
@@ -593,9 +608,9 @@ namespace GE.Survival.Loop.GunPlay
             }
             if (sh.Bounce <= 0) return;
             // the skip: on to the nearest dummy still standing, past this blast, carrying A of the last
-            GunDummy best = null; float bd = float.MaxValue;
-            foreach (var d in GunDummy.All) { if (d.Down || d.Parked) continue; float m = (d.Centre - p).magnitude; if (m < blastR * area * 0.8f || m > bounceM) continue; if (m < bd) { bd = m; best = d; } }
-            if (best == null) return;
+            Tgt best = default; float bd = float.MaxValue;
+            foreach (var d in TargetsNear(p, bounceM)) { float m = (d.Centre - p).magnitude; if (m < blastR * area * 0.8f || m > bounceM) continue; if (m < bd) { bd = m; best = d; } }
+            if (best.H == null) return;
             Skips++; Bounces++; Snd("bullet_hit", "stone_clack", p, 0.4f, 0.6f);
             var from = p + Vector3.up * 0.4f; var to = best.Centre; float T = hopS * Mathf.Clamp(bd / 6f, 0.7f, 1.6f);
             var v = (to - from) / T + Vector3.up * (0.5f * shellG * T);
@@ -628,7 +643,7 @@ namespace GE.Survival.Loop.GunPlay
         Vector3? AxeTarget()
         {
             if (FrameNow != GunFrame.Axe) return axeTargetOrig?.Invoke();
-            var d = InFront(); if (d != null) return d.Centre;
+            var d = InFront(); if (d != null) return d.Value.Centre;
             var w = axeTargetOrig?.Invoke(); if (w != null) return w;
             var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; return Me + f * (Reach * 0.8f) + Vector3.up * 1.1f;
         }
@@ -650,45 +665,41 @@ namespace GE.Survival.Loop.GunPlay
             if (axeBaseS < 0f) { var fl = dig.Settings.feel; axeBaseS = Mathf.Max(0.05f, fl.axeWindUp + fl.axeStrike + fl.axeRecover); }
             if (FrameNow == GunFrame.Axe) dig.AxeTimeMul = axeSwingS / axeBaseS;
         }
-        GunDummy InFront()
+        List<Tgt> InArc()
         {
-            var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; GunDummy best = null; float bd = float.MaxValue;
-            foreach (var d in GunDummy.All)
+            var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; var r = new List<Tgt>();
+            foreach (var d in TargetsNear(Me + Vector3.up * 0.8f, Reach + 1f))
             {
-                if (d.Down || d.Parked) continue;
-                var to = d.transform.position - Me; to.y = 0f; float m = to.magnitude; if (m > Reach || m < 1e-3f) continue;
-                if (Vector3.Angle(f, to) > Cone * 0.5f) continue; if (m < bd) { bd = m; best = d; }
+                var to = d.Flat - new Vector3(Me.x, 0f, Me.z); float m = to.magnitude; if (m > Reach || m < 1e-3f) continue;
+                if (Vector3.Angle(f, to) > Cone * 0.5f) continue; r.Add(d);
             }
-            return best;
+            r.Sort((a, b) => (a.Flat - new Vector3(Me.x, 0f, Me.z)).sqrMagnitude.CompareTo((b.Flat - new Vector3(Me.x, 0f, Me.z)).sqrMagnitude));
+            return r;
         }
+        Tgt? InFront() { var r = InArc(); return r.Count > 0 ? r[0] : (Tgt?)null; }
         bool Melee()
         {
             int pierce = Count(GunMod.Pierce), bounce = Count(GunMod.Bounce), burst = Count(GunMod.Burst), wide = Count(GunMod.BiggerArea);
             var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; var chest = Me + Vector3.up * 1.1f;
-            var first = new List<GunDummy>();
-            if (wide == 0) { var d = InFront(); if (d != null) first.Add(d); }
-            else
-            {
-                // bigger area: the sweep hits every dummy in the wider, longer arc
-                foreach (var d in GunDummy.All) { if (d.Down || d.Parked) continue; var to = d.transform.position - Me; to.y = 0f; if (to.magnitude <= Reach && Vector3.Angle(f, to) <= Cone * 0.5f) first.Add(d); }
-                if (first.Count > 0) { Sweeps++; Arc(chest, f, Reach, Cone); Snd("pickup_rustle", "pickup_rustle", chest, 0.5f, 0.7f); }
-            }
+            var first = InArc();
+            if (wide == 0) { if (first.Count > 1) first.RemoveRange(1, first.Count - 1); }
+            else if (first.Count > 0) { Sweeps++; Arc(chest, f, Reach, Cone); Snd("pickup_rustle", "pickup_rustle", chest, 0.5f, 0.7f); } // bigger area: the sweep hits every one in the wider, longer arc
             if (first.Count == 0) return false;
             Swings++; pelletHit.Clear(); blastSndN = 0; float sw = axeDmg * Pow(GunMod.BiggerArea, true);
             foreach (var d in first)
             {
-                if (pelletHit.Contains(d)) continue;
-                var c = d.GetComponentInChildren<Collider>(); var p = d.Centre - (d.Centre - chest).normalized * 0.25f;
-                Land(d, c, p, (chest - p).normalized, bounce, sw, burst);
+                if (pelletHit.Contains(d.H)) continue;
+                var p = d.Centre - (d.Centre - chest).normalized * 0.25f;
+                Land(d.H, d.C, p, (chest - p).normalized, bounce, sw, burst);
                 // pierce: on into the ones behind, along the swing, each body costing A
-                var dir = d.transform.position - Me; dir.y = 0f; dir.Normalize(); var last = d.transform.position; float dmg = sw;
+                var dir = d.Flat - new Vector3(Me.x, 0f, Me.z); dir.Normalize(); var last = d.Flat; float dmg = sw;
                 for (int k = 0; k < pierce; k++)
                 {
-                    GunDummy nb = null; float nd = float.MaxValue;
-                    foreach (var o in GunDummy.All) { if (o.Down || o.Parked || pelletHit.Contains(o)) continue; var to = o.transform.position - last; to.y = 0f; float m = to.magnitude; if (m > axeBehindM || m < 1e-3f || Vector3.Angle(dir, to) > 40f) continue; if (m < nd) { nd = m; nb = o; } }
-                    if (nb == null) break;
+                    Tgt nb = default; float nd = float.MaxValue;
+                    foreach (var o in TargetsNear(last + Vector3.up * 0.8f, axeBehindM + 1f)) { if (pelletHit.Contains(o.H)) continue; var to = o.Flat - last; float m = to.magnitude; if (m > axeBehindM || m < 1e-3f || Vector3.Angle(dir, to) > 40f) continue; if (m < nd) { nd = m; nb = o; } }
+                    if (nb.H == null) break;
                     dmg *= 1f - A(GunMod.Pierce); PassedThrough++; Trace(last + Vector3.up * 1.1f, nb.Centre, 0.05f, 0.18f);
-                    Land(nb, nb.GetComponentInChildren<Collider>(), nb.Centre, -dir, 0, dmg, burst); last = nb.transform.position;
+                    Land(nb.H, nb.C, nb.Centre, -dir, 0, dmg, burst); last = nb.Flat;
                 }
             }
             return true;

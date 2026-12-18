@@ -53,7 +53,7 @@ namespace GE.Survival.Loop
             BarHand(); Grace();
         }
 
-        int StackOf(string id) => id == Match ? settings.stackMatches : id == "axe" ? 1 : id == "twig" ? settings.stackTwig : id == "stick" ? (WoodRules ? settings.stackStickBuild : settings.stackStick) : id == "kindling" ? settings.stackKindling : settings.stackOther;
+        int StackOf(string id) => id == Match ? settings.stackMatches : id == "axe" || id == "core" ? 1 : id == "twig" ? settings.stackTwig : id == "stick" ? (WoodRules ? settings.stackStickBuild : settings.stackStick) : id == "kindling" ? settings.stackKindling : settings.stackOther;
 
         // ---------------- what fits ----------------
         public bool OneHand(WoodPiece p, out string why)

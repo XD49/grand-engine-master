@@ -1,0 +1,282 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GE.Survival.Core;
+using GE.Survival.Dig2;
+using GE.Survival.Fire;
+using GE.Survival.FireScene;
+using GE.Survival.FireScene.EditorTools;
+using GE.Survival.Loop.Grid;
+using GE.Survival.Loop.GunPlay;
+using GE.Survival.Loop.Siege;
+using GE.Survival.Move;
+using GE.Survival.One;
+using GE.Survival.Snow;
+using GE.Survival.Swarm;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.Loop.EditorTools
+{
+    // SIEGE-JOIN (JOB 3, Lead 12-19): Survival_SiegePlay = Coder 4's swarm field (the one world with the world taken out) with the
+    // standard rig list, the gun (three frames + mods, no dummy range: the swarm is the only enemy), the grid (slab, walls, ammo box,
+    // the start pack), two sleepers (A with its back to the rock face, B on the open flat 60 m off), each with its own unlit fire and
+    // log pile, and SiegeRules (the start, the lit one owns the swarm, the core into the pack, death = wake at the start).
+    // SiegeGate (WINDOWED): the bot plays one thaw siege from the start, no auto-defence: walk to A, slab + 6 walls + a filled ammo
+    // box, light the fire with a match, feed it, shoot what comes, take the core, run the 150 m.
+    public static partial class LoopTools
+    {
+        public const string SiegePlayScenePath = Root + "/Loop/Siege/Scenes/Survival_SiegePlay.unity";
+
+        [MenuItem("Survival/Loop/Make Survival_SiegePlay")]
+        public static void MakeSiegePlay()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(SiegePlayScenePath)));
+            var v = AssetDatabase.LoadAssetAtPath<ValleySettings>(Root + "/Settings/ValleySettings.asset");
+            var m = AssetDatabase.LoadAssetAtPath<MoveSettings>(Root + "/Move/Settings/MoveSettings.asset");
+            var s = AssetDatabase.LoadAssetAtPath<SnowTestSettings>(Root + "/One/Settings/OneSnowSettings.asset");
+            var d = AssetDatabase.LoadAssetAtPath<Dig2Settings>(Root + "/Dig2/Settings/Dig3Settings.asset");
+            var fs = AssetDatabase.LoadAssetAtPath<FireSceneSettings>(Root + "/FireScene/Settings/FireSceneSettings.asset");
+            var anim = AssetDatabase.LoadAssetAtPath<GE.Survival.Anim.AnimSettings>(Root + "/Anim/Settings/AnimSettings.asset");
+            var day = NightSceneTools.Day(); var ns = Night(); var ls = Settings();
+            if (!v || !m || !s || !d || !fs || !day || !ns || !ls || !anim) { Debug.LogError("SIEGE scene: missing settings"); return; }
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var root = new GameObject("Swarm field").AddComponent<SwarmHost>(); root.EditorSet(v);
+            var move = new GameObject("MoveRig").AddComponent<MoveRig>(); move.EditorSetHost(root, m);
+            var snow = new GameObject("SnowRig").AddComponent<SnowRig>(); snow.EditorSetHost(root, s);
+            snow.InputOn = false; snow.OwnTracks = false; snow.OwnWall = false; snow.OwnFire = false;
+            var dig = new GameObject("Dig2Rig").AddComponent<Dig2Rig>(); dig.EditorSetHost(d, root); dig.ShowHelp = false;
+            var one = new GameObject("OneRig").AddComponent<OneRig>(); one.EditorSetHost(root, move, dig, snow, day); one.OwnFireKey = false;
+            var fire = new GameObject("WoodFireRig").AddComponent<WoodFireRig>(); fire.EditorSet(one, fs);
+            var nsc = fire.gameObject.AddComponent<NightScene>(); nsc.settings = ns;
+            var cb = fire.gameObject.AddComponent<ColdBody>(); cb.Cold = ns.cold;
+            var loop = fire.gameObject.AddComponent<LoopRig>(); loop.settings = ls;
+            var inv = fire.gameObject.AddComponent<LoopInventory>(); inv.settings = ls;
+            var craft = fire.gameObject.AddComponent<LoopCraft>(); craft.settings = ls;
+            var sfx = System.Type.GetType("GE.Survival.Camp.LoopSfx, GE.Survival.Camp"); if (sfx != null) fire.gameObject.AddComponent(sfx);
+            var mq = new GameObject("Mannequin").AddComponent<ColdMannequin>(); mq.EditorSet(anim);
+            var sw = new GameObject("SwarmRig").AddComponent<SwarmRig>(); var life = sw.gameObject.AddComponent<SwarmLife>();
+            one.InputOn = false; dig.UseInput = false; dig.Stowed = true;
+            var gun = fire.gameObject.AddComponent<LoopGun>(); gun.makeRange = false; // the swarm is the only enemy: no dummies, no rushers
+            var grid = fire.gameObject.AddComponent<GridBuild>();
+            var a = new GameObject("Sleeper A (bank)").AddComponent<SwarmSleeper>(); a.transform.SetPositionAndRotation(new Vector3(0f, 0f, 26f), Quaternion.Euler(0f, 180f, 0f));
+            var b = new GameObject("Sleeper B (open)").AddComponent<SwarmSleeper>(); b.transform.SetPositionAndRotation(new Vector3(0f, 0f, -34f), Quaternion.Euler(0f, 0f, 0f));
+            var rules = new GameObject("SiegeRules").AddComponent<SiegeRules>(); rules.A = a; rules.B = b;
+            foreach (var o in new Object[] { root, move, snow, dig, one, fire, nsc, cb, loop, inv, craft, mq, sw, life, gun, grid, a, b, rules }) EditorUtility.SetDirty(o);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, SiegePlayScenePath);
+            Debug.Log("SIEGE scene written: " + SiegePlayScenePath);
+        }
+        [MenuItem("Survival/Loop/Open Survival_SiegePlay")]
+        public static void OpenSiegePlay() { MakeSiegePlay(); EditorSceneManager.OpenScene(SiegePlayScenePath); }
+
+        public static void SiegeGate()
+        {
+            running = true; errors = 0; firstError = ""; fails.Clear();
+            Application.logMessageReceived += OnLog;
+            MakeSiegePlay(); EditorSceneManager.OpenScene(SiegePlayScenePath);
+            jobs.Clear(); jobs.Push(SiegeRun()); t0 = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Step;
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+
+        // the bot's aim, one frame: turn the camera toward a point (the walker faces where the camera faces); true = on it
+        static bool AimStep(FollowCamera cam, Vector3 at, float tolDeg)
+        {
+            float sens = Mathf.Max(1e-4f, cam.Settings.mouseSens);
+            var c = cam.transform.position; var d = at - c; var flat = new Vector3(d.x, 0f, d.z);
+            float yawWant = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg, pitchWant = Mathf.Atan2(-d.y, Mathf.Max(0.05f, flat.magnitude)) * Mathf.Rad2Deg;
+            float ey = Mathf.DeltaAngle(cam.Yaw, yawWant), ep = pitchWant - cam.Pitch;
+            GateInput.MoveDelta(new Vector2(Mathf.Clamp(ey * 0.6f, -25f, 25f) / sens, -Mathf.Clamp(ep * 0.6f, -15f, 15f) / sens));
+            return Mathf.Abs(ey) < tolDeg && Mathf.Abs(ep) < tolDeg * 1.5f;
+        }
+        static float FlatD(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
+
+        static IEnumerator SiegeRun()
+        {
+            float t = Time.time; LoopGun gun = null; GridBuild g = null; SiegeRules rules = null; SwarmRig rig = null; SwarmLife life = null;
+            while ((W == null || !W.Ready || I == null || I.Inv == null || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready || (g = Object.FindAnyObjectByType<GridBuild>()) == null || (rules = Object.FindAnyObjectByType<SiegeRules>()) == null || rules.StartAt == Vector3.zero || (rig = Object.FindAnyObjectByType<SwarmRig>()) == null || g.LooseStonesLaid == 0) && Time.time - t < 90f) yield return null;
+            if (rules == null || g == null || rig == null) { Check(false, "the siege scene did not come up"); Done(); yield break; }
+            life = rig.GetComponent<SwarmLife>();
+            var o = O; var cam = o.Valley.Camera; var pl = o.Valley.Player; var inv = I; var cb = Object.FindAnyObjectByType<ColdBody>();
+            var A = rules.A; var B = rules.B; var spot = A.FireSpot; spot.y = o.Valley.Ground.SurfaceHeight(spot.x, spot.z);
+            Time.captureFramerate = 30;
+            GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
+            var realMs = new List<float>(); var bigMs = new List<float>(); float lastReal = Time.realtimeSinceStartup;
+            int GridWalls() => g.Slabs.Sum(s => s.Walls.Count);
+
+            // ===== 0. the start =====
+            float dA = FlatD(pl.transform.position, A.transform.position), dB = FlatD(pl.transform.position, B.transform.position);
+            Check(inv.Inv.CountOf("cobble") >= 12 && inv.Inv.CountOf("stick") >= 60 && gun.Mags >= gun.magsMax && Mathf.Abs(dA - dB) < 3f && dA >= 30f && dA <= 40f,
+                $"0: the start: {dA:0} m from sleeper A (bank), {dB:0} m from sleeper B (open); pack {inv.Inv.CountOf("cobble")} stones, {inv.Inv.CountOf("stick")} sticks, {gun.Mags} magazines, {gun.Shells} shells; {g.LooseStonesLaid} loose stones, {g.LooseSticksLaid} loose sticks by the start");
+            Check(rig.Alive == 0 && A.Pulses == 0 && B.Pulses == 0 && A.Thaw == 0f && B.Thaw == 0f, $"0: both asleep, nothing alive ({rig.Alive}); fires laid unlit");
+            Debug.Log($"LOOPC SIEGE hint: '{(LoopRig.MouseHint != null ? LoopRig.MouseHint() : "")}'");
+            Shot("siege_0_start", pl.transform.position + new Vector3(-4f, 3f, -4f), pl.transform.position + new Vector3(6f, 0f, 8f), "SIEGE: the start, the pack and the loose piles; the two sleepers far off");
+            Shot("siege_0_sleepers", new Vector3(-30f, 22f, -4f), new Vector3(0f, 0f, -4f), "SIEGE: sleeper A against the rock face (top), sleeper B on the open flat (bottom), the start between");
+
+            // ===== 1. walk to sleeper A =====
+            var stand = spot + (spot - A.transform.position).normalized * 3.2f; float tw = Time.time;
+            yield return GateInput.WalkTo(cam, pl.transform, stand, 0.8f, 40f);
+            Check(FlatD(pl.transform.position, stand) < 1.2f, $"1: walked {dA:0} m to sleeper A's fire in {Time.time - tw:0} s");
+
+            // ===== 2. the slab, 6 walls on the open side, the ammo box, all from the pack =====
+            var away = (spot - A.transform.position); away.y = 0f; away.Normalize(); var side = Vector3.Cross(Vector3.up, away);
+            var slabAt = spot + away * 1.5f; slabAt.y = o.Valley.Ground.SurfaceHeight(slabAt.x, slabAt.z);
+            g.Hold(GridBuild.Piece.Slab); yield return GateInput.LookAt(cam, slabAt, 1.5f); yield return Frames(4);
+            int st0 = inv.Inv.CountOf("cobble"); GridBuild.GateLeft = true; yield return Frames(4);
+            var slab = g.Slabs.FirstOrDefault();
+            Check(slab != null && inv.Inv.CountOf("cobble") == st0 - g.slabStones, $"2: the slab set in front of the fire: {slab?.Cells.Count} cells ({slab?.ValidN} flat); stones {st0} -> {inv.Inv.CountOf("cobble")}");
+            if (slab == null) { Done(); yield break; }
+            // the 6 edges: about 2.6 m out from the fire, on the open side (away from the sleeper and the rock face)
+            var edges = new List<Vector3>();
+            for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) foreach (var off in new[] { new Vector2(0.5f, 0f), new Vector2(0f, 0.5f) })
+                    {
+                        var mid = g.CellWorld(slab, new Vector2(i, j) + off); var r = mid - spot; r.y = 0f; float dd = r.magnitude;
+                        if (dd < 2.0f || dd > 3.4f || Vector3.Dot(r.normalized, away) < 0f) continue;
+                        // facing out: the edge's own line crosses the radius (an edge along the radius is a spoke, not a wall)
+                        var along = off.x != 0f ? g.CellWorld(slab, new Vector2(i, j) + off + new Vector2(0f, 0.5f)) - mid : g.CellWorld(slab, new Vector2(i, j) + off + new Vector2(0.5f, 0f)) - mid;
+                        along.y = 0f; if (Mathf.Abs(Vector3.Dot(along.normalized, r.normalized)) > 0.6f) continue;
+                        edges.Add(mid);
+                    }
+            // the 6 most in front (smallest angle off the open side), then set from one end of the arc to the other
+            edges = edges.OrderBy(e => Mathf.Abs(Vector3.SignedAngle(away, e - spot, Vector3.up))).Take(6).OrderBy(e => Vector3.SignedAngle(away, e - spot, Vector3.up)).ToList();
+            g.Hold(GridBuild.Piece.Wall); var inside = spot + away * 1.2f; inside.y = o.Valley.Ground.SurfaceHeight(inside.x, inside.z);
+            pl.Place(inside + Vector3.up * 0.2f, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg); yield return Frames(6); // a step: he stands inside the ring to set it
+            int sk0 = inv.Inv.CountOf("stick");
+            foreach (var e in edges)
+            {
+                var ea = e; ea.y = o.Valley.Ground.SurfaceHeight(e.x, e.z) + 0.05f; int w0 = GridWalls();
+                yield return GateInput.LookAt(cam, ea, 1f); yield return Frames(3); GridBuild.GateLeft = true; yield return Frames(4);
+                if (GridWalls() == w0) Debug.Log($"LOOPC SIEGE wall refused at {e}: '{g.LastLine}'");
+            }
+            Check(GridWalls() >= 6 && inv.Inv.CountOf("stick") == sk0 - GridWalls() * g.wallSticks, $"2: {GridWalls()} stick walls set on the open side ({edges.Count} edges chosen), sticks {sk0} -> {inv.Inv.CountOf("stick")}");
+            // the ammo box: a cell inside the ring, beside the fire
+            g.Hold(GridBuild.Piece.Box); var boxAt = spot + away * 1.3f + side * 1.2f; boxAt.y = o.Valley.Ground.SurfaceHeight(boxAt.x, boxAt.z);
+            yield return GateInput.LookAt(cam, boxAt, 1f); yield return Frames(3); GridBuild.GateLeft = true; yield return Frames(4);
+            var box = g.Boxes.FirstOrDefault();
+            if (box != null) { yield return GateInput.LookAt(cam, box.Root.position + Vector3.up * 0.25f, 1f); yield return Frames(3); GridBuild.GateLeft = true; yield return Frames(4); }
+            Check(box != null && box.Mags > 0, $"2: the ammo box set inside the ring and filled from the pack: it holds {box?.Mags} magazines, {box?.Shells} shells; '{g.LastLine}'");
+            g.Hold(GridBuild.Piece.None); yield return Frames(3);
+            Shot("siege_2_built", spot + away * 7f + Vector3.up * 5f + side * 3f, spot, "SIEGE: the slab, six stick walls on the open side, the ammo box, the laid fire, sleeper A against the rock");
+
+            // ===== 3. light the fire: a match (C) at the lay =====
+            var fireStand = spot + away * 1.1f - side * 0.4f; fireStand.y = o.Valley.Ground.SurfaceHeight(fireStand.x, fireStand.z);
+            pl.Place(fireStand + Vector3.up * 0.2f, Mathf.Atan2(-away.x, -away.z) * Mathf.Rad2Deg); yield return Frames(6);
+            float Kw() { float k = 0f; foreach (var gr in W.W.Groups) if (FlatD(gr.At, spot) < 1.5f) k += gr.Kw; return k; }
+            int m0 = inv.Inv.CountOf(LoopInventory.Match);
+            m0 = inv.Inv.CountOf(LoopInventory.Match);
+            var tinder = W.W.Pieces.Where(p => p.Kind == "twig" && FlatD(p.Mid, spot) < 0.5f).OrderBy(p => FlatD(p.Mid, pl.transform.position)).ToList();
+            for (int tries = 0; tries < 9 && Kw() < 0.05f; tries++)
+            {
+                var tw2 = tinder.Count > 0 ? tinder[tries % tinder.Count] : null; float along = (tries / Mathf.Max(1, tinder.Count)) switch { 0 => 0.5f, 1 => 0.3f, _ => 0.7f };
+                var at = tw2 != null ? Vector3.Lerp(tw2.A, tw2.B, along) : spot;
+                if (tw2 != null) { float wet = 0f; foreach (var sg in tw2.S) wet = Mathf.Max(wet, sg.Wet); Debug.Log($"LOOPC SIEGE the twig: {tw2.Name} {tw2.Cm:0.0} cm, wet {wet:0.00}, hot {tw2.AnyHot}, held {tw2.Held}"); }
+                if (tries == 4) { var st2 = spot + away * 1.8f + side * 0.6f; st2.y = o.Valley.Ground.SurfaceHeight(st2.x, st2.z); pl.Place(st2 + Vector3.up * 0.2f, Mathf.Atan2(-away.x, -away.z) * Mathf.Rad2Deg); yield return Frames(8); }
+                yield return GateInput.LookAt(cam, at, 0.8f); yield return Seconds(0.6f); yield return GateInput.LookAt(cam, at, 0.8f); yield return Frames(3);
+                Debug.Log($"LOOPC SIEGE match try {tries}: aim {W.AimPoint}, match pick {(W.MatchPick != null ? W.MatchPick.Name : "none")}, aimed {(W.Aimed != null ? W.Aimed.Name : "none")}, the twig at {at}, body {FlatD(pl.transform.position, at):0.00} m off, cam {cam.transform.position}");
+                yield return GateInput.Tap(Key.C); yield return Seconds(3f);
+            }
+            Check(Kw() > 0.05f, $"3: a match (C) at the lay lights the fire: {Kw():0.0} kW after {m0 - inv.Inv.CountOf(LoopInventory.Match)} matches; heard match_strike");
+
+            // ===== 4. hold through the thaw: shoot what comes, keep the fire fed, stand by the box =====
+            var boxStand = box != null ? box.Root.position - away * 0.9f : inside; boxStand.y = o.Valley.Ground.SurfaceHeight(boxStand.x, boxStand.z);
+            pl.Place(boxStand + Vector3.up * 0.2f, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg); yield return Frames(6);
+            float th0 = Time.time, feedT = Time.time, faceSum = 0f; int faceN = 0, fed = 0, feedFail = 0, deaths0 = cb.Deaths, kills0 = rig.Kills, shotsHeld = 0, maxAlive = 0;
+            int bites0 = life ? life.Bites : 0, drags0 = life ? life.Drags : 0, gnaws0 = life ? life.Gnaws : 0;
+            bool firstWaveShot = false, midShot = false, breachShot = false, endShot = false; float lastAimLog = 0f;
+            while (!A.Thawed && Time.time - th0 < 600f)
+            {
+                float now = Time.realtimeSinceStartup; realMs.Add((now - lastReal) * 1000f); if (rig.Alive >= 15) bigMs.Add((now - lastReal) * 1000f); lastReal = now;
+                maxAlive = Mathf.Max(maxAlive, rig.Alive); faceSum += A.FaceC; faceN++;
+                if (cb.Dying) { GateInput.Mouse(false); yield return null; continue; }
+                if (FlatD(pl.transform.position, boxStand) > 3f && !cb.Dying)
+                {
+                    // woke at the start (or shoved off): back to the box
+                    GateInput.Mouse(false); yield return GateInput.WalkTo(cam, pl.transform, boxStand, 0.8f, 40f); continue;
+                }
+                // the nearest one alive within 26 m, aimed at its body; hold the trigger when on it
+                int best = -1; float bd = 26f; var me = pl.transform.position;
+                for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; float dk = FlatD(rig.Pos[k], me); if (dk < bd) { bd = dk; best = k; } }
+                bool dry = gun.InMag == 0 && gun.Mags == 0 && box != null && box.Mags > 0;
+                if (dry)
+                {
+                    // out of ammo: a step off the box and back onto it (the box tops you up as you arrive)
+                    GateInput.Mouse(false); var off = boxStand + away * 2.4f; off.y = o.Valley.Ground.SurfaceHeight(off.x, off.z);
+                    yield return GateInput.WalkTo(cam, pl.transform, off, 0.5f, 4f); yield return GateInput.WalkTo(cam, pl.transform, box.Root.position, 0.7f, 4f); yield return Frames(4);
+                    Debug.Log($"LOOPC SIEGE to the box: {FlatD(pl.transform.position, box.Root.position):0.00} m off it, now {gun.InMag}+{gun.Mags}, the box {box.Mags}/{box.Shells}, takes {g.BoxTakes}; '{g.LastLine}'");
+                    continue;
+                }
+                if (best >= 0 && !(bd > 9f && A.FaceC < A.settings.fullC && Time.time - feedT > 20f && feedFail < 3))
+                {
+                    var tgt = rig.Pos[best] + Vector3.up * (rig.settings.bellyM + rig.settings.bodyM.z * 0.5f);
+                    bool on = AimStep(cam, tgt, bd < 4f ? 6f : 3f); GateInput.Mouse(on && Time.frameCount % 6 < 3); if (on) shotsHeld++; // the pistol fires on the press: click, not hold
+                    if (!firstWaveShot && bd < 18f) { firstWaveShot = true; Shot("siege_4_first_wave", me + away * -2f + Vector3.up * 3.5f + side * 2f, rig.Pos[best], "SIEGE: the first wave comes at the lit sleeper"); }
+                }
+                else
+                {
+                    GateInput.Mouse(false);
+                    // quiet: feed the fire when it is under full warmth (a log from the pile, F, then Q at the fire)
+                    if (A.FaceC < A.settings.fullC && Time.time - feedT > 20f && feedFail < 3 && bd > 9f)
+                    {
+                        feedT = Time.time;
+                        var log = W.W.Pieces.Where(p => p.Kind == "log" && !p.AnyHot && FlatD(p.Mid, spot) > 1.2f && FlatD(p.Mid, spot) < 4f).OrderBy(p => FlatD(p.Mid, me)).FirstOrDefault();
+                        if (log != null)
+                        {
+                            var by = log.Mid + (spot - log.Mid).normalized * 0.9f; by.y = o.Valley.Ground.SurfaceHeight(by.x, by.z);
+                            yield return GateInput.WalkTo(cam, pl.transform, by, 0.5f, 8f);
+                            yield return GateInput.LookAt(cam, log.Mid, 1.5f); yield return GateInput.Tap(Key.F); yield return Frames(6);
+                            bool inHands = log.Held || log.Carried || W.Hands.Contains(log);
+                            yield return GateInput.LookAt(cam, spot + Vector3.up * 0.1f, 1.5f); yield return GateInput.Tap(Key.Q); yield return Frames(10);
+                            if (FlatD(log.Mid, spot) < 0.9f) fed++; else { feedFail++; Debug.Log($"LOOPC SIEGE feed failed: in hands {inHands}, the log {FlatD(log.Mid, spot):0.0} m from the fire; '{W.LastSay}'"); }
+                            yield return GateInput.WalkTo(cam, pl.transform, boxStand, 0.8f, 8f);
+                        }
+                    }
+                }
+                if (!midShot && A.Thaw > 0.5f) { midShot = true; Shot("siege_4_mid_thaw", spot + away * 6f + Vector3.up * 4f - side * 3f, A.transform.position + Vector3.up, $"SIEGE: half thawed: {rig.Alive} alive, the walls, the fire"); }
+                if (!breachShot) { var br = Object.FindObjectsByType<GridWall>().FirstOrDefault(w => w.Stage >= 3); if (br) { breachShot = true; Shot("siege_4_breach", br.Mid + away * 3f + Vector3.up * 2.5f, br.Mid, "SIEGE: a wall gnawed through"); } }
+                if (!endShot && A.Thaw > 0.85f && rig.Alive >= 10) { endShot = true; Shot("siege_4_end_waves", spot + away * 10f + Vector3.up * 7f, spot, $"SIEGE: the end waves: {rig.Alive} alive"); }
+                if (Time.time - lastAimLog > 30f) { lastAimLog = Time.time; Debug.Log($"LOOPC SIEGE t {Time.time - th0:0} s: thaw {A.Thaw:0.00}, face {A.FaceC:0} C, fire {Kw():0.0} kW, alive {rig.Alive}, killed {rig.Kills - kills0}, pulses {A.Pulses}, deaths {cb.Deaths - deaths0}, health {cb.Health:0}, ammo {gun.InMag}+{gun.Mags} (box {(box != null ? box.Mags : -1)}, {(box != null ? FlatD(pl.transform.position, box.Root.position) : -1f):0.0} m off it, takes {g.BoxTakes}), walls standing {Object.FindObjectsByType<GridWall>().Count(w => w.Blocking)}"); }
+                yield return null;
+            }
+            GateInput.Mouse(false);
+            var walls = Object.FindObjectsByType<GridWall>();
+            Check(A.Thawed, $"4: the thaw: {(A.Thawed ? "thawed" : "NOT thawed")} after {Time.time - th0:0} s (game); face {(faceN > 0 ? faceSum / faceN : 0f):0} C average; fed {fed} logs ({feedFail} feeds failed); {A.Pulses} pulses, waves {string.Join(" ", A.WaveSizes)}; spawned {A.Spawned}, most alive {maxAlive}");
+            Check(B.Pulses == 0 && B.Thaw == 0f && rules.Lit == A, $"4: sleeper B stayed asleep (pulses {B.Pulses}, thaw {B.Thaw:0.00}); the swarm answered {rules.Lit?.name}");
+            Debug.Log($"LOOPC SIEGE fight: killed {rig.Kills - kills0}, shots {gun.Shots}, hits {gun.Hits}, deaths {cb.Deaths - deaths0}, bites {(life ? life.Bites - bites0 : 0)}, drags off the fire {(life ? life.Drags - drags0 : 0)}, gnaws {(life ? life.Gnaws - gnaws0 : 0)}, walls broken {walls.Count(w => !w.Blocking)}/{walls.Length}, box takes {g.BoxTakes}, box left {box?.Mags}/{box?.Shells}");
+
+            // ===== 5. take the core (hold F), run the 150 m =====
+            if (A.Thawed)
+            {
+                var core = A.Front + Vector3.up * (A.settings.blockM.y * 0.55f);
+                var coreStand = A.Front + away * 1.4f; coreStand.y = o.Valley.Ground.SurfaceHeight(coreStand.x, coreStand.z);
+                yield return GateInput.WalkTo(cam, pl.transform, coreStand, 0.6f, 15f);
+                yield return GateInput.LookAt(cam, core, 2f);
+                float tt = Time.time; GateInput.Hold(Key.F, true); while (!A.Taken && Time.time - tt < 5f) { AimStep(cam, core, 2f); yield return null; } GateInput.Hold(Key.F, false);
+                Check(A.Taken && inv.Inv.CountOf("core") == 1, $"5: hold F takes the core: taken {A.Taken}, in the pack {inv.Inv.CountOf("core")}");
+                Shot("siege_5_core_taken", pl.transform.position - away * -3f + Vector3.up * 2.2f + side * 1.5f, pl.transform.position + Vector3.up * 1.2f, "SIEGE: the core on his back, glowing");
+                var goal = A.transform.position + new Vector3(170f, 0f, -40f); goal.y = o.Valley.Ground.SurfaceHeight(goal.x, goal.z);
+                float tr = Time.time; int deathsRun = cb.Deaths;
+                GateInput.Hold(Key.LeftShift, true);
+                while (!A.Escaped && Time.time - tr < 120f && cb.Deaths == deathsRun)
+                {
+                    float now = Time.realtimeSinceStartup; realMs.Add((now - lastReal) * 1000f); lastReal = now;
+                    var d = goal - pl.transform.position; d.y = 0f; AimStep(cam, pl.transform.position + d.normalized * 20f + Vector3.up * 1.2f, 30f); GateInput.Hold(Key.W, true);
+                    yield return null;
+                }
+                GateInput.Hold(Key.W, false); GateInput.Hold(Key.LeftShift, false);
+                Check(A.Escaped, $"5: the run: escaped {A.Escaped} in {Time.time - tr:0} s, {FlatD(pl.transform.position, A.transform.position):0} m from the sleeper; died on the way {cb.Deaths - deathsRun}");
+                yield return Seconds(2f);
+                Shot("siege_5_escaped", pl.transform.position + new Vector3(-6f, 4f, -4f), pl.transform.position + Vector3.up, "SIEGE: escaped: the core dark, the swarm loses him");
+            }
+            realMs.Sort(); bigMs.Sort();
+            string Ms(List<float> l) { var k = l.Where(x => x < 1000f).ToList(); return k.Count == 0 ? "none" : $"{k.Average():0.0} ms mean, {k[(int)(k.Count * 0.95f)]:0.0} p95, {k[k.Count - 1]:0.0} max over {k.Count} frames ({l.Count - k.Count} hitches over 1 s left out: the stills and the wake)"; }
+            Debug.Log($"LOOPC SIEGE BENCH (real frame time, windowed): the whole siege {Ms(realMs)}; with 15+ alive {Ms(bigMs)}; most alive {maxAlive}");
+            Time.captureFramerate = 0;
+            Done();
+        }
+    }
+}

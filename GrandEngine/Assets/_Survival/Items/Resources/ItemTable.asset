@@ -65,6 +65,31 @@ MonoBehaviour:
     seen: On the frozen dead soldiers (FROZEN-1)
     gives: Clothes at the bench
     note: 'FROZEN-1 (Coder 4, Lead grant 12-18): never scattered (all rates 0); the row is for Q down'
+  - id: core
+    thing: Sleeper core
+    subs: 
+    place: 0
+    minM: 0
+    maxM: 3
+    maxSlopeDeg: 15
+    perHa: 0
+    perBankM: 0
+    openPerHa: 0
+    openTreeM: 2
+    openSpacingM: 3
+    perTree: 0
+    tree: 0
+    patch: {x: 3, y: 7}
+    patchR: 1.5
+    spacingM: 5
+    beat: 0
+    shape: 0
+    size: {x: 0.32, y: 0.32, z: 0.32}
+    grey: 0.35
+    carry: 1
+    seen: In the thawed sleeper (SWARM-1c)
+    gives: The siege's prize; it pulses and calls the swarm while carried
+    note: 'SIEGE-JOIN (Lead 12-19): never scattered (all rates 0); 1 per slot; given by SwarmSleeper.GiveCore'
   - id: edge_rock
     thing: Edge rock
     subs: 
