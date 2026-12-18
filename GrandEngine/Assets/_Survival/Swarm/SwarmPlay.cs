@@ -63,7 +63,8 @@ namespace GE.Survival.Swarm
         public float hp = 30f; float hp0; Bounds b; bool down; Vector3 home; float shakeT = -9f;
         public bool Blocking => !down;
         public Bounds Bounds => b;
-        void OnEnable() { var c = GetComponent<Collider>(); b = c ? c.bounds : new Bounds(transform.position, transform.lossyScale); home = transform.position; hp0 = hp; BreakCells.Register(this); }
+        // the collider's bounds lag a just-moved transform until physics syncs
+        void OnEnable() { var c = GetComponent<Collider>(); if (c) Physics.SyncTransforms(); b = c ? c.bounds : new Bounds(transform.position, transform.lossyScale); home = transform.position; hp0 = hp; BreakCells.Register(this); }
         void OnDisable() => BreakCells.Unregister(this);
         public void Damage(float d)
         {

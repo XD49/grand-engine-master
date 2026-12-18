@@ -153,15 +153,19 @@ namespace GE.Survival.Swarm.EditorTools
             // ===== 5. gnawing the wall row =====
             rig.Clear(); var start = OnGround(rig, 0f, -8f); pl.Place(start + Vector3.up * 0.1f, 180f); yield return Frames(10);
             int g0 = life.Gnaws; int broken0 = Broken(); rig.SpawnGroup(OnGround(rig, 0f, -45f), Vector3.forward, 10, SwarmRig.Shape.Clump);
-            float tg = Time.time, firstBreak = -1f; bool gShot = false;
+            float tg = Time.time, firstBreak = -1f; bool gShot = false; var crossX = new List<float>(); var lastZ = new Dictionary<int, float>();
+            { var cells = Object.FindObjectsByType<SwarmWallCell>(FindObjectsSortMode.None); Log($"5: {cells.Length} wall cells; first bounds {(cells.Length > 0 ? cells[0].Bounds.ToString() : "-")}"); }
+            Log($"5: wall at (0,-16) {rig.WallAt(new Vector3(0f, start.y, -16f))}, at (0.5,-16) {rig.WallAt(new Vector3(0.5f, start.y, -16f))}, at (0,-15.6) {rig.WallAt(new Vector3(0f, start.y, -15.6f))}, at (0,-16.4) {rig.WallAt(new Vector3(0f, start.y, -16.4f))}");
             while (Time.time - tg < 30f)
             {
+                for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { float z = rig.Pos[k].z; if (lastZ.TryGetValue(k, out float lz) && lz <= -16f && z > -16f) crossX.Add(rig.Pos[k].x); lastZ[k] = z; }
                 if (firstBreak < 0f && Broken() > broken0) firstBreak = Time.time - tg;
                 if (!gShot && life.Gnaws - g0 > 30) { gShot = true; yield return Shot("b5_gnaw_side", new Vector3(7f, start.y + 3.5f, -10f), new Vector3(0f, start.y, -16f)); }
                 if (firstBreak >= 0f && Time.time - tg > firstBreak + 4f) break;
                 yield return null;
             }
             int through = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Pos[k].z > -15f) through++;
+            Log($"5: crossed z=-16 at x: {string.Join(", ", crossX.ConvertAll(x => x.ToString("0.0")))}");
             Check(life.Gnaws - g0 > 0 && Broken() > broken0, $"5: the wall row: gnawed {life.Gnaws - g0} frames, cells broken {Broken() - broken0}, first after {firstBreak:0.0} s; {through} of {rig.Alive} through");
 
             // ===== 6. ledges and pockets: a ring of 120, none left unreachable =====
