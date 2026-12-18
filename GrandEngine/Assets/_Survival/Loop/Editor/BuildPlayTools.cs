@@ -27,9 +27,12 @@ namespace GE.Survival.Loop.EditorTools
         public const string BuildPlayScenePath = Root + "/Loop/BuildPlay/Scenes/Survival_BuildPlay.unity";
 
         [MenuItem("Survival/Loop/Make Survival_BuildPlay (BUILD-PLAY-1)")]
-        public static void MakeBuildPlay()
+        public static void MakeBuildPlay() => MakePad(BuildPlayScenePath, false);
+        // the pad playground; gun = Survival_GunPlay (GUN-PLAY-1): + the rifle and its range; the one-world keys (R = start over) and the
+        // dig tool's own input off, so R reloads and the left button is the trigger
+        static void MakePad(string path, bool gun)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(BuildPlayScenePath)));
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
             var v = AssetDatabase.LoadAssetAtPath<ValleySettings>(Root + "/Settings/ValleySettings.asset");
             var m = AssetDatabase.LoadAssetAtPath<MoveSettings>(Root + "/Move/Settings/MoveSettings.asset");
             var s = AssetDatabase.LoadAssetAtPath<SnowTestSettings>(Root + "/One/Settings/OneSnowSettings.asset");
@@ -56,10 +59,11 @@ namespace GE.Survival.Loop.EditorTools
             // the game's placeholder sounds (Coder 4's Camp/LoopSfx, which the CampRig adds in Survival_Loop): the same map here, by name (no reference to Camp)
             var sfx = System.Type.GetType("GE.Survival.Camp.LoopSfx, GE.Survival.Camp"); if (sfx != null) fire.gameObject.AddComponent(sfx); else Debug.LogWarning("BUILDPLAY: Camp's LoopSfx not found: no placeholder sounds");
             var mq = new GameObject("Mannequin").AddComponent<ColdMannequin>(); mq.EditorSet(anim);
+            if (gun) { one.InputOn = false; dig.UseInput = false; dig.Stowed = true; EditorUtility.SetDirty(fire.gameObject.AddComponent<GE.Survival.Loop.GunPlay.LoopGun>()); }
             foreach (var o in new Object[] { root, move, snow, dig, one, fire, nsc, cb, loop, inv, craft, bp, mq }) EditorUtility.SetDirty(o);
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, BuildPlayScenePath);
-            Debug.Log("BUILDPLAY scene written: " + BuildPlayScenePath);
+            EditorSceneManager.SaveScene(scene, path);
+            Debug.Log("BUILDPLAY scene written: " + path);
         }
         [MenuItem("Survival/Loop/Open Survival_BuildPlay")]
         public static void OpenBuildPlay() { MakeBuildPlay(); EditorSceneManager.OpenScene(BuildPlayScenePath); }
