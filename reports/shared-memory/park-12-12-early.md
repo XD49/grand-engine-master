@@ -940,3 +940,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Laptop: Unity open on Survival_GunPlay c885ae32 (GUN-PLAY 2), waiting for the director; Coder 2 hands off until "done", then F-only-takes fix, then GRID-1.
 - Waiting on the director: play GUN-PLAY 2; two weapon slots (X swap, G grenade); ammo on/off; burst on launcher.
 - Clothed night at the coldest hour lasts only 66 s in the open: tell him, his call.
+
+## Update 205 (12-19)
+- Director played GUN-PLAY 2 and likes it (see gun-play-2-verdict-12-19). Coder 2 told "done": F fix, then GUN-PLAY 3 (axe always swings, rusher sliders, bigger carry + refill feedback, hint removed), then GRID-1 + ammo box block.
+- Coder 4: re-running the PLAY-FIX gate in a window to prove the box hint and frost by eye; then the 2 tests, then SWARM-1b.
+- Owed to the director: gun-mechanic brainstorm (he asked); sequence-mods talk later.

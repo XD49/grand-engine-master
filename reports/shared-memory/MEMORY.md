@@ -218,3 +218,4 @@
 - [Build grid block idea](build-grid-block-idea.md) — 12-19 not decided: placed block makes a build grid in a radius, flat ground only?; many blocks, player fine-tunes
 - [Weapon slots direction](weapon-slots-direction.md) — 12-19: craftable weapons with slotted mods like PoE support gems, strange guns, player designs own fight; no passive tree
 - [Loop play verdict 12-19](loop-play-verdict-12-19.md) — home PC play: came a long way; fire warmth = the light pool, F never throws, night cold sooner, night scarier later, box needs an open hint
+- [Gun play 2 verdict](gun-play-2-verdict-12-19.md) — 12-19: liked; mod-sequence idea (not decided), axe always swings, rushers too fast, ammo box = prepared auto-refill block
