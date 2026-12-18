@@ -298,6 +298,7 @@ namespace GE.Survival.Swarm.EditorTools
             // C2b. the crowd: frozen again, NO defence; the warmth at the face held at full (a real crowd tears the fire apart, so the
             // fire cannot carry this run); the thaw at x3 till 2/3, then the last minute in real time, measured
             yield return Crowd(rig, slp, pl, stand);
+            yield return Approach(rig, slp, pl, stand, false); yield return Approach(rig, slp, pl, stand, true);
 
             // C3. the take: aimed at the core, the word, hold F
             rig.Clear(); var core = slp.transform.position + Vector3.up * S.blockM.y * 0.55f + slp.transform.forward * (S.blockM.z * 0.5f);
@@ -336,6 +337,38 @@ namespace GE.Survival.Swarm.EditorTools
             float t = Time.time; while (slp.RingR > 9f && Time.time - t < 25f) yield return null;
             t = Time.time; while (slp.RingR < 13f && Time.time - t < 30f) yield return null;
             Log($"ring still at radius {slp.RingR:0.0} m");
+        }
+        // C2c (Lead 12-19): can he SEE a mass coming? From the fire at eye level, looking out: a wave of 35 walks in from 60 m while 70 more come
+        // from three other sides (105+ alive); stills as the wave's middle passes 60, 45, 30, 20, 15, 10 and 5 m; the fog numbers logged
+        static IEnumerator Approach(SwarmRig rig, SwarmSleeper slp, Walker pl, Vector3 stand, bool night)
+        {
+            var one = Object.FindAnyObjectByType<GE.Survival.One.OneRig>(); float keepT = one && one.Clock != null ? one.Clock.T : 0f;
+            if (night && one && one.Clock != null) { var ds = one.DaySettings.clock; one.Clock.Set(GE.Survival.One.DayClock.DayS(ds) + GE.Survival.One.DayClock.NightS(ds) * 0.5f); }
+            rig.Clear(); foreach (var br in SwarmBreaker.All.ToArray()) Object.Destroy(br.gameObject);
+            bool slpOn = slp.enabled; slp.enabled = false; // no pulse waves in the frame: only the counted ones
+            var fw = slp.transform.forward; fw.y = 0f; fw.Normalize(); var at = stand; pl.Place(at + Vector3.up * 0.1f, Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg);
+            rig.FollowPlayer = true; holdHealth = true; Time.timeScale = 1f; yield return Seconds(1.5f);
+            var side = Vector3.Cross(Vector3.up, fw);
+            foreach (var d in new[] { -fw, side, -side }) { var c = OnGround(rig, at.x + d.x * 45f, at.z + d.z * 45f); rig.SpawnGroup(c, at - c, 24, SwarmRig.Shape.Clump); }
+            var before = new bool[rig.Count + 64]; for (int k = 0; k < rig.Count; k++) before[k] = rig.IsAlive(k);
+            var wc = OnGround(rig, at.x + fw.x * 62f, at.z + fw.z * 62f); rig.SpawnGroup(wc, at - wc, 35, SwarmRig.Shape.Clump);
+            var wave = new List<int>(); for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && (k >= before.Length || !before[k])) wave.Add(k);
+            string tag = night ? "night" : "day";
+            Log($"C2c {tag}: fog {(RenderSettings.fog ? "on" : "off")} {RenderSettings.fogMode} start {RenderSettings.fogStartDistance:0} m end {RenderSettings.fogEndDistance:0} m colour {RenderSettings.fogColor}; alive {rig.Alive}, the wave {wave.Count}");
+            var eye = at + Vector3.up * 1.75f + fw * 0.5f; var look = at + fw * 40f + Vector3.up * 0.3f;
+            var marks = new List<float> { 60f, 45f, 30f, 20f, 15f, 10f, 5f }; float t0 = Time.time;
+            while (marks.Count > 0 && Time.time - t0 < 40f)
+            {
+                Vector3 mid = Vector3.zero; int n = 0; float nearest = 999f;
+                foreach (var k in wave) if (rig.IsAlive(k)) { mid += rig.Pos[k]; n++; nearest = Mathf.Min(nearest, Flat(rig.Pos[k] - at)); }
+                if (n == 0) break; mid /= n; float dm = Flat(mid - at);
+                if (dm <= marks[0]) { int m = Mathf.RoundToInt(marks[0]); marks.RemoveAt(0); yield return Shot($"c9_{tag}_{m:00}m", eye, look); Log($"C2c {tag} {m} m: the wave's middle {dm:0.0} m, nearest {nearest:0.0} m, alive {rig.Alive}"); }
+                yield return null;
+            }
+            // the wave may stop short on the crowd already at him (the night run 12-19 stopped at about 10 m): 30 m and 15 m are the ones that count
+            Check(!marks.Contains(30f) && !marks.Contains(15f), $"C2c {tag}: approach stills taken ({7 - marks.Count} of 7; 30 m and 15 m needed)");
+            if (night && one && one.Clock != null) one.Clock.Set(keepT);
+            rig.Clear(); slp.enabled = slpOn; yield return Frames(2);
         }
         static IEnumerator Crowd(SwarmRig rig, SwarmSleeper slp, Walker pl, Vector3 stand)
         {
