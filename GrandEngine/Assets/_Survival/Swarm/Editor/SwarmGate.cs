@@ -32,7 +32,7 @@ namespace GE.Survival.Swarm.EditorTools
         static void Step()
         {
             if (!running) return;
-            if (EditorApplication.timeSinceStartup - t0 > 1200) { fails.Add("timeout"); Done(); return; }
+            if (EditorApplication.timeSinceStartup - t0 > 2000) { fails.Add("timeout"); Done(); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return;
             if (holdCold) { var cb = Object.FindAnyObjectByType<ColdBody>(); if (cb) { cb.Hold = true; cb.Warmth = 100f; if (holdHealth) cb.Health = 100f; } }
             GateInput.Tick();
@@ -215,9 +215,27 @@ namespace GE.Survival.Swarm.EditorTools
             yield return Shot("b7_tracks", start + new Vector3(0f, 14f, -12f), start + new Vector3(0f, 0f, -20f));
 
             // ===== heard =====
-            foreach (var id in new[] { "machine_die_01", "swarm_legs_loop_01", "wall_smash_wood_01", "stone_clack_01", "bullet_hit_01" }) Log($"heard: {id} {(Resources.Load<AudioClip>("Sfx/" + id) ? "clip found (unjudged placeholder)" : "MISSING")}");
+            foreach (var id in new[] { "machine_die_01", "swarm_legs_loop_01", "swarm_bed_loop_02", "wall_smash_wood_03", "stone_clack_01", "bullet_hit_01" }) Log($"heard: {id} {(Resources.Load<AudioClip>("Sfx/" + id) ? "clip found (unjudged placeholder)" : "MISSING")}");
             rig.Clear();
             if (slp) yield return Sleeper(rig, slp, W, cb, life);
+            yield return Breaker(rig, cb);
+            yield return TwoSleepers(rig);
+        }
+
+        // E. two sleepers in one scene (SiegePlay): only the lit one thaws, pulses and leads the swarm; both blocks stay closed to the flow
+        static IEnumerator TwoSleepers(SwarmRig rig)
+        {
+            var a = Object.FindAnyObjectByType<SwarmSleeper>(); if (!a) { Check(false, "E: no sleeper"); yield break; }
+            var start = rig.Host.StartPoint; var bp = OnGround(rig, start.x + 45f, start.z + 30f);
+            var b = new GameObject("Sleeper B").AddComponent<SwarmSleeper>(); b.transform.SetPositionAndRotation(bp, Quaternion.Euler(0f, 200f, 0f)); b.layFire = false;
+            a.enabled = true; a.Refreeze(); a.GateFaceC = 0f; yield return Frames(5);
+            float t = Time.time; while (!b.Leads && b.Thaw < 0.001f && Time.time - t < 3f) yield return null; // b armed
+            b.GateFaceC = a.settings.fullC; Time.timeScale = 3f; int aP = a.Pulses;
+            t = Time.time; while (b.Pulses < 3 && Time.time - t < 200f) yield return null; Time.timeScale = 1f;
+            bool blocksA = rig.Blocked != null && rig.Blocked(a.transform.position.x, a.transform.position.z), blocksB = rig.Blocked != null && rig.Blocked(bp.x, bp.z);
+            Check(b.Pulses >= 3 && a.Pulses == aP && b.Leads && !a.Leads && a.Thaw < 0.001f && blocksA && blocksB,
+                $"E: two sleepers {Flat(bp - a.transform.position):0} m apart, B lit: B pulses {b.Pulses}, thaw {b.Thaw:0.00}, leads {b.Leads}; A (unlit) pulses {a.Pulses - aP}, thaw {a.Thaw:0.000}, leads {a.Leads}; both blocks closed to the flow {blocksA} {blocksB}; B spawned {b.Spawned}");
+            Object.Destroy(b.gameObject); a.GateFaceC = -1f; yield return Frames(2);
         }
 
         // ===== SWARM-1c: the sleeper: stall, thaw + pulses + waves, the take, the carry and the escape =====
@@ -226,9 +244,12 @@ namespace GE.Survival.Swarm.EditorTools
         {
             var host = rig.Host; var pl = host.Player; var fc = host.Camera; var S = slp.settings;
             slp.enabled = true; slp.Arm(); holdHealth = true; yield return Frames(5);
+            { float tl = Time.time; while (slp.LaidPieces == 0 && Time.time - tl < 4f) yield return null; } // it lays the fire once it finds the fire rig (looked for once a second)
             var spot = slp.FireSpot; spot.y = host.Ground.SurfaceHeight(spot.x, spot.z); var side = slp.transform.right;
             var stand = spot + side * -2.6f; pl.Place(stand + Vector3.up * 0.1f, 0f); yield return Frames(5);
-            int laid = 0; foreach (var p in W.W.Pieces) if (Flat(p.Mid - spot) < 0.7f) laid++;
+            int laid = 0; float near = 999f; foreach (var p in W.W.Pieces) { float f = Flat(p.Mid - spot); near = Mathf.Min(near, f); if (f < 0.7f) laid++; }
+            Log($"C0 pieces in the wood fire {W.W.Pieces.Count}, the nearest to the spot {near:0.0} m; the sleeper laid {slp.LaidPieces}");
+            if (laid < 6) { float gone = slp.RelayFire(); yield return Frames(10); laid = 0; foreach (var p in W.W.Pieces) if (Flat(p.Mid - spot) < 0.7f) laid++; Log($"C0 the laid fire had been moved {gone:0.0} m on average by the checks before it; laid again: {laid} pieces"); }
             Log($"C0: the sleeper at {slp.transform.position.x:0},{slp.transform.position.z:0}, fire spot {spot.x:0.0},{spot.z:0.0}, laid fire {laid} pieces; flow site moved to the sleeper; thaw {slp.Thaw:0.00}");
             yield return Shot("c0_sleeper_cold", spot + side * -5f + Vector3.up * 2.5f - slp.transform.forward * -6f, slp.transform.position + Vector3.up * 1f);
 
@@ -242,16 +263,27 @@ namespace GE.Survival.Swarm.EditorTools
             // C2. light the laid fire; the thaw runs, the pulses quicken, waves come (the gate defends the fire: any within 9 m of it dies)
             foreach (var p in W.W.Pieces) if (Flat(p.Mid - spot) < 0.7f && p.Kind == "twig") W.W.Light(p, p.Mid, false);
             float t0 = Time.time; Time.timeScale = 3f; int defended = 0, fed = 0; float feedT = -99f, faceSum = 0f; int faceN = 0; bool ringShot = false, midShot = false; int heardKnock = 0, pulsesSeen = slp.Pulses;
+            int brGone = 0; bool eyeShot = false, nightShot = false; var one = Object.FindAnyObjectByType<GE.Survival.One.OneRig>();
             var pile = new List<GE.Survival.Fire.WoodPiece>(); foreach (var p in W.W.Pieces) if (Flat(p.Mid - (spot + slp.transform.right * 2.4f)) < 1f && !p.AnyBurning) pile.Add(p);
             while (!slp.Thawed && Time.time - t0 < 420f)
             {
                 faceSum += slp.FaceC; faceN++;
                 for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && Flat(rig.Pos[k] - spot) < 9f) { rig.HitAgent(k, 10f, rig.Pos[k] + Vector3.up * 0.5f, true); defended++; }
+                foreach (var br in SwarmBreaker.All.ToArray()) if (Flat(br.transform.position - spot) < 24f) { Object.Destroy(br.gameObject); brGone++; }
                 if (slp.FaceC < S.fullC && Time.time - feedT > 25f && pile.Count > 0 && Time.time - t0 > 20f) { feedT = Time.time; var lg = pile[pile.Count - 1]; pile.RemoveAt(pile.Count - 1); W.PlaceAt(lg, spot + Vector3.up * 0.2f + Random.insideUnitSphere * 0.1f, Quaternion.Euler(0f, Random.value * 180f, 0f) * Vector3.right, true); fed++; }
                 if (slp.Pulses > pulsesSeen)
                 {
                     pulsesSeen = slp.Pulses; yield return null;
                     foreach (var src in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None)) if (src.isPlaying && src.clip && src.clip.name.StartsWith("core_pulse_knock")) { heardKnock++; break; }
+                    if (ringShot && !eyeShot && slp.Thaw > 0.36f) { eyeShot = true; Time.timeScale = 1f; yield return RingNear(slp); yield return Shot("c2b_ring_eye_day", spot + side * -3f + Vector3.up * 1.8f - slp.transform.forward * -1f, spot + side * -3f + Vector3.up * 0.2f + side * -30f); Time.timeScale = 3f; }
+                    else if (eyeShot && !nightShot && slp.Thaw > 0.42f && one && one.Clock != null)
+                    {
+                        nightShot = true; Time.timeScale = 1f; float keepT = one.Clock.T; var ds = one.DaySettings.clock;
+                        one.Clock.Set(GE.Survival.One.DayClock.DayS(ds) + GE.Survival.One.DayClock.NightS(ds) * 0.5f); yield return RingNear(slp);
+                        yield return Shot("c2c_ring_eye_night", spot + side * -3f + Vector3.up * 1.8f - slp.transform.forward * -1f, spot + side * -3f + Vector3.up * 0.2f + side * -30f);
+                        yield return Shot("c2d_ring_high_night", slp.transform.position + new Vector3(-14f, 16f, -26f), slp.transform.position + new Vector3(8f, 0f, 0f));
+                        one.Clock.Set(keepT); Time.timeScale = 3f;
+                    }
                     if (!ringShot && slp.Thaw > 0.3f) { ringShot = true; Time.timeScale = 1f; yield return Seconds(0.7f); yield return Shot("c2_pulse_ring", slp.transform.position + new Vector3(-14f, 16f, -26f), slp.transform.position + new Vector3(8f, 0f, 0f)); Time.timeScale = 3f; }
                 }
                 if (!midShot && slp.Thaw > 0.55f) { midShot = true; Time.timeScale = 1f; yield return Shot("c3_ice_half", spot + side * -2.2f + Vector3.up * 1.6f + slp.transform.forward * 1.2f, slp.transform.position + Vector3.up * 1.2f); Time.timeScale = 3f; }
@@ -260,8 +292,12 @@ namespace GE.Survival.Swarm.EditorTools
             Time.timeScale = 1f; float thawGame = Time.time - t0;
             var iv = new List<string>(); for (int i = 1; i < slp.PulseTimes.Count; i++) iv.Add((slp.PulseTimes[i] - slp.PulseTimes[i - 1]).ToString("0.0"));
             Check(slp.Thawed && slp.Pulses >= 5 && slp.Spawned > 0 && slp.MaxAliveSeen <= S.maxAlive && slp.Spawned <= S.totalMax,
-                $"C2: thawed {slp.Thawed} after {thawGame:0} s (game); face warmth avg {(faceN > 0 ? faceSum / faceN : 0f):0} C; {slp.Pulses} pulses, gaps {string.Join(" ", iv)} s; waves {string.Join(" ", slp.WaveSizes)}; spawned {slp.Spawned} (max {S.totalMax}), most alive at once {slp.MaxAliveSeen} (max {S.maxAlive}); the gate killed {defended} at the fire and fed {fed} logs; knock heard at {heardKnock} of the pulses");
+                $"C2: thawed {slp.Thawed} after {thawGame:0} s (game); face warmth avg {(faceN > 0 ? faceSum / faceN : 0f):0} C; {slp.Pulses} pulses, gaps {string.Join(" ", iv)} s; waves {string.Join(" ", slp.WaveSizes)}; spawned {slp.Spawned} (max {S.totalMax}), most alive at once {slp.MaxAliveSeen} (max {S.maxAlive}); the gate killed {defended} at the fire, removed {brGone} breakers and fed {fed} logs; knock heard at {heardKnock} of the pulses; breakers sent {slp.Breakers}");
             yield return Shot("c4_thawed", spot + side * -2.4f + Vector3.up * 1.7f + slp.transform.forward * 1.6f, slp.transform.position + Vector3.up * 1.2f);
+
+            // C2b. the crowd: frozen again, NO defence; the warmth at the face held at full (a real crowd tears the fire apart, so the
+            // fire cannot carry this run); the thaw at x3 till 2/3, then the last minute in real time, measured
+            yield return Crowd(rig, slp, pl, stand);
 
             // C3. the take: aimed at the core, the word, hold F
             rig.Clear(); var core = slp.transform.position + Vector3.up * S.blockM.y * 0.55f + slp.transform.forward * (S.blockM.z * 0.5f);
@@ -291,8 +327,127 @@ namespace GE.Survival.Swarm.EditorTools
             Check(slp.Escaped && slp.Pulses == pAfter && rig.Chasers == 0 && (alive1 == 0 || d1 > d0),
                 $"C4: the carry: {slp.Pulses - p0} carried pulses, gaps {string.Join(" ", civ)} s (slowing toward {S.carryEveryS.y:0}); most chasing at once {chasersMax}; escaped {slp.Escaped} at {distAtEscape:0} m from the sleeper after {Time.time - tc - 9f:0} s; after: no more pulses ({slp.Pulses == pAfter}), chasing {rig.Chasers}, the swarm {d0:0} -> {d1:0} m from him ({alive1} alive)");
             yield return Shot("c7_escaped", pl.transform.position + new Vector3(-6f, 4f, -6f), pl.transform.position + Vector3.left * 20f);
-            Log($"heard: core_pulse_knock {(Resources.Load<AudioClip>("Sfx/core_pulse_knock_01") ? "found" : "MISSING")}, core_whine_rise {(Resources.Load<AudioClip>("Sfx/core_whine_rise_01") ? "found" : "MISSING")}, ice_crack_big {(Resources.Load<AudioClip>("Sfx/ice_crack_big_01") ? "found" : "MISSING")} (unjudged placeholders)");
+            Log($"heard: core_pulse_knock {(Resources.Load<AudioClip>("Sfx/core_pulse_knock_01") ? "found" : "MISSING")}, core_whine_rise {(Resources.Load<AudioClip>("Sfx/core_whine_rise_02") ? "found" : "MISSING")}, ice_crack_big {(Resources.Load<AudioClip>("Sfx/ice_crack_big_01") ? "found" : "MISSING")} (unjudged placeholders)");
             holdHealth = false; rig.Clear();
+        }
+        // eye-level ring stills: the next ring, caught as it passes about 12-14 m out (looking out from beside the fire)
+        static IEnumerator RingNear(SwarmSleeper slp)
+        {
+            float t = Time.time; while (slp.RingR > 9f && Time.time - t < 25f) yield return null;
+            t = Time.time; while (slp.RingR < 13f && Time.time - t < 30f) yield return null;
+            Log($"ring still at radius {slp.RingR:0.0} m");
+        }
+        static IEnumerator Crowd(SwarmRig rig, SwarmSleeper slp, Walker pl, Vector3 stand)
+        {
+            var S = slp.settings; rig.Clear(); foreach (var br in SwarmBreaker.All.ToArray()) Object.Destroy(br.gameObject); yield return Frames(2);
+            slp.Refreeze(); slp.GateFaceC = S.fullC; holdHealth = true; pl.Place(stand + Vector3.up * 0.1f, 0f); yield return Frames(3);
+            float t0 = Time.time, thawedT = -1f; Time.timeScale = 3f; var frame = new List<float>(); var cpu = new List<float>(); int peak = 0; bool shot = false;
+            int lastMinFrom = -1; var aliveAt = new List<string>(); float nextNote = 0f;
+            while (Time.time - t0 < 420f && (thawedT < 0f || Time.time - thawedT < 12f))
+            {
+                if (slp.Thawed && thawedT < 0f) thawedT = Time.time;
+                if (Time.timeScale > 1f && slp.Thaw > 0.66f) { Time.timeScale = 1f; lastMinFrom = slp.WaveSizes.Count; }
+                if (Time.timeScale == 1f) { frame.Add(Time.unscaledDeltaTime * 1000f); cpu.Add(rig.UpdateMs); }
+                peak = Mathf.Max(peak, rig.Alive);
+                if (Time.time >= nextNote) { nextNote = Time.time + 20f; aliveAt.Add($"{Time.time - t0:0}s:{rig.Alive}"); }
+                if (!shot && rig.Alive >= 100) { shot = true; float ts = Time.timeScale; Time.timeScale = 1f; yield return Shot("c8_crowd_high", slp.FireSpot + new Vector3(-22f, 20f, -22f), slp.FireSpot); yield return Shot("c8b_crowd_eye", stand + Vector3.up * 1.8f - slp.transform.right * 2f, stand + slp.transform.right * -20f + Vector3.up * 0.5f); Time.timeScale = ts; }
+                yield return null;
+            }
+            Time.timeScale = 1f; slp.GateFaceC = -1f;
+            frame.Sort(); cpu.Sort(); float Avg(List<float> l) { float a = 0f; foreach (var v in l) a += v; return l.Count > 0 ? a / l.Count : 0f; }
+            float P(List<float> l, float q) => l.Count > 0 ? l[Mathf.Min(l.Count - 1, (int)(q * l.Count))] : 0f;
+            var last = new List<int>(); for (int i = Mathf.Max(0, lastMinFrom); i < slp.WaveSizes.Count; i++) last.Add(slp.WaveSizes[i]);
+            Check(slp.Thawed && peak >= 100 && peak <= 200,
+                $"C2b: the crowd, no defence: thawed {slp.Thawed}; waves {string.Join(" ", slp.WaveSizes)} (the last minute: {string.Join(" ", last)}); spawned {slp.Spawned}; most alive at once {peak} (cap {S.maxAlive}); alive by time {string.Join(" ", aliveAt)}; breakers sent {slp.Breakers}");
+            Log($"C2b frame cost over the last minute (real time, windowed editor, {frame.Count} frames): frame avg {Avg(frame):0.0} ms, 95% under {P(frame, 0.95f):0.0} ms, worst {P(frame, 1f):0.0} ms; the swarm's own cpu avg {Avg(cpu):0.00} ms, 95% under {P(cpu, 0.95f):0.00} ms, worst {P(cpu, 1f):0.00} ms");
+            rig.Clear(); foreach (var br in SwarmBreaker.All.ToArray()) Object.Destroy(br.gameObject); yield return Frames(2);
+        }
+
+        // D. the wall breaker: wind-up (seen, heard), the charge (straight, turns badly), a hit on the player (knock-down, heavy
+        // damage), the first wall cell smashed, killable only in the wind-up
+        static IEnumerator Breaker(SwarmRig rig, ColdBody cb)
+        {
+            var host = rig.Host; var pl = host.Player; var fc = host.Camera; var slp = Object.FindAnyObjectByType<SwarmSleeper>(); if (slp) slp.enabled = false;
+            rig.Clear(); foreach (var b0 in SwarmBreaker.All.ToArray()) Object.Destroy(b0.gameObject); holdHealth = false; yield return Frames(2);
+            var start = host.StartPoint; Vector3 G(float x, float z) => OnGround(rig, start.x + x, start.z + z);
+
+            // D1. stand still: wind-up, charge, the hit
+            var A = G(30f, 25f); pl.Place(A + Vector3.up * 0.1f, 180f); cb.Health = 100f; yield return Frames(3);
+            var br = SwarmBreaker.Make(G(30f, 52f), Vector3.back); yield return Frames(2);
+            float t = Time.time; bool wound = false, heard = false, wShot = false; float lowMax = 0f, glowMax = 0f;
+            while (br && br.PlayerHits == 0 && Time.time - t < 20f)
+            {
+                if (br.Now == SwarmBreaker.State.WindUp) { wound = true; lowMax = Mathf.Max(lowMax, br.Lowered); glowMax = Mathf.Max(glowMax, br.Glow); if (br.Whine && br.Whine.isPlaying && br.Whine.clip && br.Whine.clip.name.StartsWith("breaker_windup")) heard = true;
+                    if (!wShot && br.Lowered > 0.7f) { wShot = true; yield return Shot("d1_windup", br.transform.position + br.transform.right * 6f + br.transform.forward * 7f + Vector3.up * 2.2f, br.transform.position + Vector3.up * 1f); } }
+                yield return null;
+            }
+            float hp1 = cb.Health; var kd = pl.GetComponent<KnockDown>(); yield return Seconds(0.5f);
+            bool down = kd && kd.Down; float thrown = kd ? kd.Thrown : 0f, share = pl.HeldSpeedShare;
+            yield return Shot("d2_knocked_down", pl.transform.position + new Vector3(5f, 2.5f, 4f), pl.transform.position + Vector3.up * 0.4f);
+            Check(wound && heard && br && br.PlayerHits == 1 && 100f - hp1 >= 40f && down && thrown > 2f && share < 0.01f,
+                $"D1: stood still: wound up {wound} (crouched to {lowMax:0.00}, vent glow {glowMax:0.00}), the whine heard {heard}; charged {(br ? br.ChargeRan : 0f):0.0} m and hit him: health 100 -> {hp1:0}; knocked down {down}, thrown {thrown:0.0} m, walking share {share:0.00} while down");
+            yield return Seconds(1.6f); cb.Health = 100f; yield return Frames(3); // health back to full: the hurt walk slows him on its own
+            Check(kd && !kd.Down && pl.HeldSpeedShare > 0.99f, $"D1b: up again after {br.settings.downS:0.0} s: down {kd && kd.Down}, walking share {pl.HeldSpeedShare:0.00} (health reset to 100 first)");
+            if (br) Object.Destroy(br.gameObject); cb.Health = 100f; yield return Frames(2);
+
+            // D2. side-step as it charges: it turns badly and misses
+            pl.Place(A + Vector3.up * 0.1f, 180f); yield return Frames(2);
+            br = SwarmBreaker.Make(G(30f, 52f), Vector3.back); t = Time.time;
+            while (br && br.Now != SwarmBreaker.State.Charge && Time.time - t < 15f) yield return null;
+            float tc = Time.time, chargeS = 0f; while (br && br.Now == SwarmBreaker.State.Charge && Time.time - tc < 6f)
+            { var p = pl.transform.position + Vector3.right * 5.5f * Time.deltaTime; p.y = host.Ground.SurfaceHeight(p.x, p.z); pl.Place(p + Vector3.up * 0.05f, 90f); yield return null; chargeS = Time.time - tc; }
+            Check(br && br.PlayerHits == 0 && br.ChargeTurned <= br.settings.turnDeg * chargeS + 1f && br.ChargeRan > 20f,
+                $"D2: side-stepped at 5.5 m/s as it charged: missed {br && br.PlayerHits == 0}; the charge ran {(br ? br.ChargeRan : 0f):0.0} m in {chargeS:0.0} s and turned only {(br ? br.ChargeTurned : 0f):0.0} deg (turn rate {(br ? br.settings.turnDeg : 0f):0} deg/s; a man running across at 18 m needs about 17 deg/s)");
+            yield return Shot("d2b_missed", pl.transform.position + new Vector3(-4f, 5f, -10f), br ? br.transform.position : pl.transform.position);
+            if (br) Object.Destroy(br.gameObject); yield return Frames(2);
+
+            // D3. behind the wall row: it smashes the first cell it runs into
+            IBreakCell cell = null; foreach (var c in BreakCells.All) if (c.Blocking && Mathf.Abs(c.Bounds.center.x) < 14f && Mathf.Abs(c.Bounds.center.x - 6f) < 3f) { cell = c; break; }
+            if (cell == null) foreach (var c in BreakCells.All) if (c.Blocking) { cell = c; break; }
+            float wx = cell != null ? cell.Bounds.center.x : 0f, wz = cell != null ? cell.Bounds.center.z : -16f;
+            var behind = OnGround(rig, wx, wz - 5f); pl.Place(behind + Vector3.up * 0.1f, 0f); yield return Frames(2);
+            int broke0 = Broken(); br = SwarmBreaker.Make(OnGround(rig, wx, wz + 26f), Vector3.back); t = Time.time; bool sShot = false; int brokeAtSmash = -1; float zAtSmash = 0f;
+            while (br && Time.time - t < 25f)
+            {
+                if (br.Smashed > 0 && brokeAtSmash < 0) { brokeAtSmash = Broken() - broke0; zAtSmash = br.transform.position.z; yield return Seconds(0.4f); sShot = true; yield return Shot("d3_wall_smashed", new Vector3(wx + 7f, behind.y + 3f, wz + 6f), new Vector3(wx, behind.y + 0.5f, wz)); break; }
+                yield return null;
+            }
+            Check(br && br.Smashed == 1 && brokeAtSmash == 1 && br.PlayerHits == 0 && zAtSmash > wz,
+                $"D3: him behind the wall row: the breaker smashed {(br ? br.Smashed : 0)} cell (wall cells broken by the charge {brokeAtSmash}), stopped at z {zAtSmash:0.0} (wall at {wz:0.0}), him not hit {(br && br.PlayerHits == 0)}; still {sShot}");
+            if (br) Object.Destroy(br.gameObject); yield return Frames(2);
+
+            // D4. killable only in the wind-up: the gun's own numbers (10 a shot, x2.5 on the eye), the ray from the camera
+            const float dmg = 10f, weakX = 2.5f; pl.Place(A + Vector3.up * 0.1f, 180f); yield return Frames(2);
+            // put it in his sight: ahead of the camera, closer until the ground no longer hides its body
+            { var fw = fc.transform.forward; fw.y = 0f; fw.Normalize(); Vector3 at = A; for (float d = 26f; d >= 12f; d -= 2f) { at = OnGround(rig, A.x + fw.x * d, A.z + fw.z * d); var o = fc.transform.position; var to = at + Vector3.up * 1.25f - o;
+                bool clear = true; foreach (var h in Physics.RaycastAll(o, to.normalized, to.magnitude, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(pl.transform) && h.distance > 0.3f) { clear = false; break; } if (clear) break; }
+              br = SwarmBreaker.Make(at, -fw); Log($"D4: the breaker set {Flat(at - A):0.0} m ahead of him"); }
+            yield return Frames(3);
+            int armHits = 0; for (int i = 0; i < 6; i++) { if (Shoot(fc, br.transform.position + Vector3.up * 1.25f, dmg, weakX, out _)) armHits++; yield return Frames(2); }
+            float hpWalk = br.Hp; var stateWalk = br.Now;
+            t = Time.time; while (br.Now != SwarmBreaker.State.WindUp && Time.time - t < 20f) yield return null;
+            float tw = Time.time; int eyeHits = 0;
+            while (br.Now == SwarmBreaker.State.WindUp && Time.time - tw < 4f)
+            {
+                var eye = br.transform.Find("breaker body/eye"); if (eye && Shoot(fc, eye.position, dmg, weakX, out bool weak) && weak) eyeHits++;
+                yield return Seconds(0.15f);
+            }
+            bool dead = br.Now == SwarmBreaker.State.Dead; float inWind = Time.time - tw;
+            if (dead) yield return Shot("d4_dead", br.transform.position + new Vector3(5f, 3f, -6f), br.transform.position + Vector3.up * 0.6f);
+            Check(stateWalk == SwarmBreaker.State.Walk && armHits >= 4 && hpWalk > 95f && dead && inWind <= br.settings.windS,
+                $"D4: walking, {armHits} of 6 shots hit the shell: health 100 -> {hpWalk:0.0} (armour x{br.settings.armourX}); in the wind-up {eyeHits} vent hits killed it after {inWind:0.0} s of its {br.settings.windS:0.0} s wind-up (dead {dead})");
+            Log($"heard: breaker_windup {(Resources.Load<AudioClip>("Sfx/breaker_windup_01") ? "found" : "MISSING")}, breaker_hit {(Resources.Load<AudioClip>("Sfx/breaker_hit_01") ? "found" : "MISSING")}, breaker_step {(Resources.Load<AudioClip>("Sfx/breaker_step_01") ? "found" : "MISSING")} (unjudged placeholders)");
+            if (br) Object.Destroy(br.gameObject); holdHealth = false;
+        }
+        // one shot as the gun takes it: the first collider on the camera's ray to the point, its IHit, the eye = weak
+        static bool Shoot(FollowCamera fc, Vector3 at, float dmg, float weakX, out bool weak)
+        {
+            weak = false; var o = fc.transform.position; var d = at - o; var me = R.Host.Player.transform; // as the gun: his own colliders never stop the shot
+            var hits = Physics.RaycastAll(o, d.normalized, 90f, ~0, QueryTriggerInteraction.Ignore); System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+            RaycastHit hit = default; bool any = false; foreach (var hh in hits) { if (hh.collider.transform.IsChildOf(me) || hh.distance < 0.3f) continue; hit = hh; any = true; break; }
+            if (!any) return false;
+            var h = hit.collider.GetComponentInParent<IHit>(); if (h == null) { Log($"shot: the ray to {at.x:0.0},{at.y:0.0},{at.z:0.0} stopped on {hit.collider.name} at {hit.distance:0.0} m"); return false; }
+            weak = hit.collider.name == "eye"; h.Hit(dmg * (weak ? weakX : 1f), hit.point, weak); return true;
         }
         static float Flat(Vector3 d) { d.y = 0f; return d.magnitude; }
         static int Broken() { int n = 0; foreach (var c in BreakCells.All) if (!c.Blocking) n++; return n; }

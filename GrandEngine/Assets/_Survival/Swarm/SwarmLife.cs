@@ -28,6 +28,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Chance a kill leaves a scrap; at most this many lie about; taken within this, m")] [Range(0f, 1f)] public float scrapChance = 0.2f; public int scrapsMax = 40; public float scrapTakeM = 1.3f;
         [Tooltip("Footprints per frame at most; one every this many metres walked")] public int stampsPerFrame = 40; public float stampEveryM = 0.7f;
         [Tooltip("The swarm bed: full loudness at this many near ones, within this, m")] public float bedFullAt = 20f, bedNearM = 45f, bedVol = 0.9f;
+        [Tooltip("Under the legs: the insect bed, quietly, this share of the legs' loudness (Sound 12-19: layered)")] public float bedUnderX = 0.3f;
     }
 
     public sealed class SwarmLife : MonoBehaviour
@@ -38,7 +39,7 @@ namespace GE.Survival.Swarm
         readonly Vector3[] lastStep = new Vector3[SwarmRig.Max];
         readonly WoodPiece[] dragging = new WoodPiece[SwarmRig.Max]; readonly float[] dragT = new float[SwarmRig.Max];
         readonly HashSet<WoodPiece> taken = new HashSet<WoodPiece>();
-        int sightNext, stampNext; AudioSource bed; float gnawSndT, hurtFlashT = -9f;
+        int sightNext, stampNext; AudioSource bed, bedUnder; float gnawSndT, hurtFlashT = -9f;
         public int Bites { get; private set; } public int Drags { get; private set; } public int Gnaws { get; private set; } public int ScrapsDropped { get; private set; } public int ScrapsTaken { get; private set; }
         public int Footprints { get; private set; }
         readonly List<GameObject> scraps = new List<GameObject>(); Material scrapMat;
@@ -248,10 +249,11 @@ namespace GE.Survival.Swarm
         void Bed(Vector3 me)
         {
             if (!bed) bed = Sfx.Loop("swarm_legs_loop", "swarm bed"); // hail on hard ground (Sound 12-19: better than the insect bed, no short repeat)
+            if (!bedUnder) bedUnder = Sfx.Loop("swarm_bed_loop", "swarm bed under"); // the insect bed 02, layered quietly under it
             var S = settings; float r2 = S.bedNearM * S.bedNearM; int c = 0; Vector3 mid = Vector3.zero;
             for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; var p = rig.Pos[k]; if ((p - me).sqrMagnitude > r2) continue; c++; mid += p; }
             if (c > 0) mid /= c; else mid = me;
-            Sfx.SetLoop(bed, S.bedVol * Mathf.Clamp01(c / Mathf.Max(1f, S.bedFullAt)), mid);
+            float v = S.bedVol * Mathf.Clamp01(c / Mathf.Max(1f, S.bedFullAt)); Sfx.SetLoop(bed, v, mid); Sfx.SetLoop(bedUnder, v * S.bedUnderX, mid);
         }
         public int ScrapsLying => scraps.Count;
     }

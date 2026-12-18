@@ -499,14 +499,14 @@ namespace GE.Survival.Swarm
         }
         public System.Action<int, Vector3, bool, bool> OnHit; // agent, point, weak point, killed (the swarm's own seen/heard hook)
         public int Kills { get; private set; }
-        float dieSndT, hitSndT;
+        float dieSndT;
         public void HitAgent(int k, float dmg, Vector3 point, bool weak)
         {
             if (!IsAlive(k)) return; Hp[k] = weak ? 0f : Hp[k] - 1f; bool dead = Hp[k] <= 0f; hitT[k] = Time.time;
             if (!dead) { var away = Pos[k] - point; away.y = 0f; if (away.sqrMagnitude > 1e-4f) Vel[k] += away.normalized * settings.knockMs; }
             // many die at once: one die sound per 50 ms (the shared pool has 16 voices), each a little apart in pitch
             if (dead && Time.time - dieSndT > 0.05f) { dieSndT = Time.time; Sfx.Play("machine_die", point, 1f, Random.Range(0.85f, 1.2f)); }
-            else if (!dead && Time.time - hitSndT > 0.03f) { hitSndT = Time.time; Sfx.Play("bullet_hit", point, 0.5f, Random.Range(0.8f, 0.95f)); }
+            // a hit that does not kill is voiced by the gun (bullet_hit_b, Coder 2), not here (Lead 12-19: no double hit sound)
             if (dead) { Kills++; Kill(k); }
             OnHit?.Invoke(k, point, weak, dead);
         }

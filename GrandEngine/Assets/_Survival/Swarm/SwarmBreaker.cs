@@ -1,0 +1,247 @@
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.FireScene;
+using UnityEngine;
+
+namespace GE.Survival.Swarm
+{
+    // SWARM-1d (Lead 12-19 sprint): the wall breaker. One big machine (grey box), not part of the swarm's arrays.
+    //   walk: plods at the player. Within chargeFromM it stops and winds up.
+    //   wind-up (windS): it lowers on its legs, the vent on its brow opens and glows brighter and brighter, a rising whine
+    //     (breaker_windup). Only now is the vent open: a hit there ("eye" collider) does full damage, ventHits kill it. The shell
+    //     shrugs off almost everything (armourX of a hit).
+    //   charge: a straight run at where the player was, chargeMs fast, turning only turnDeg a second (it turns badly). The first
+    //     standing wall cell it runs into is smashed (whatever its strength) and the charge ends there; a hit on the player =
+    //     a hard knock-down (thrown back, on the ground downS, no walking) and heavy damage. Past chargeM it skids to a stop.
+    //   recover (recoverS): it stands, then walks again.
+    // Every number is a start value.
+    [System.Serializable]
+    public sealed class BreakerSettings
+    {
+        [Tooltip("Walk speed, m/s; it winds up when the player is within this, m")] public float walkMs = 2.2f, chargeFromM = 20f;
+        [Tooltip("Wind-up time, s (killable only now: the vent is open)")] public float windS = 2.4f;
+        [Tooltip("Charge speed, m/s; turn rate in the charge, deg/s (it turns badly); the charge ends after this far, m")] public float chargeMs = 12f, turnDeg = 14f, chargeM = 34f;
+        [Tooltip("After the charge (or a smash) it stands this long, s")] public float recoverS = 2.2f;
+        [Tooltip("Health; a shot on the shell does this share of its damage (the vent: all)")] public float hp = 100f, armourX = 0.08f;
+        [Tooltip("A hit on the player: health (or warmth) points; thrown back this far, m; down for this long, s")] public float hurt = 45f, throwM = 4f, downS = 1.8f;
+        [Tooltip("The body (x across, y up, z long), m")] public Vector3 bodyM = new Vector3(2.0f, 1.3f, 3.0f);
+    }
+
+    public sealed class SwarmBreaker : MonoBehaviour, IHit
+    {
+        public BreakerSettings settings = new BreakerSettings();
+        public enum State { Walk, WindUp, Charge, Recover, Dead }
+        public State Now { get; private set; } = State.Walk;
+        public float Hp { get; private set; }
+        public int Smashed { get; private set; }          // wall cells smashed
+        public int PlayerHits { get; private set; }
+        public float ChargeTurned { get; private set; }   // how far the last charge turned, deg
+        public float ChargeRan { get; private set; }      // how far the last charge ran, m
+        public Vector3 ChargeFrom { get; private set; }
+        public float WindT { get; private set; } = -1f;   // Time.time the last wind-up began
+        public float Lowered { get; private set; }        // 0..1 how low it crouches (seen)
+        public float Glow { get; private set; }           // 0..1 the vent's glow (seen)
+        public AudioSource Whine { get; private set; }    // the wind-up whine (heard)
+        public static readonly List<SwarmBreaker> All = new List<SwarmBreaker>();
+        public static System.Action<SwarmBreaker> Died;
+
+        IGroundHost host; Transform body, vent; Collider ventCol; Material shellMat, ventMat; Light ventLight;
+        readonly List<Transform> legs = new List<Transform>();
+        float stateT, yaw, stepT, gait; Vector3 chargeDir; float chargeYaw0;
+        static readonly Color glowC = new Color(1f, 0.38f, 0.1f);
+
+        public static SwarmBreaker Make(Vector3 at, Vector3 face)
+        {
+            var go = new GameObject("wall breaker"); go.transform.position = at;
+            var b = go.AddComponent<SwarmBreaker>(); face.y = 0f; b.yaw = face.sqrMagnitude > 1e-4f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : 0f; return b;
+        }
+
+        void OnEnable() => All.Add(this);
+        void OnDisable() => All.Remove(this);
+
+        void Start()
+        {
+            var S = settings; var b = S.bodyM; Hp = S.hp; gait = Random.value * 10f;
+            var bc = gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 0.6f + b.y * 0.5f, 0f); bc.size = b;
+            body = new GameObject("breaker body").transform; body.SetParent(transform, false);
+            shellMat = Mat(new Color(0.2f, 0.2f, 0.21f), Color.black, 0.3f);
+            var legMat = Mat(new Color(0.12f, 0.12f, 0.13f), Color.black, 0.2f);
+            Box(body, "shell", new Vector3(0f, b.y * 0.5f, 0f), b, shellMat);
+            Box(body, "ram", new Vector3(0f, b.y * 0.42f, b.z * 0.5f + 0.18f), new Vector3(b.x * 1.1f, b.y * 0.8f, 0.36f), shellMat); // the ram plate
+            Box(body, "hump", new Vector3(0f, b.y + 0.2f, -0.3f), new Vector3(b.x * 0.6f, 0.4f, b.z * 0.5f), shellMat);
+            // the vent on the brow: shut (dark) while walking, open and glowing in the wind-up
+            vent = GameObject.CreatePrimitive(PrimitiveType.Sphere).transform; vent.name = "eye"; vent.SetParent(body, false);
+            vent.localPosition = new Vector3(0f, b.y * 0.9f, b.z * 0.5f + 0.2f); vent.localScale = new Vector3(0.6f, 0.36f, 0.3f);
+            ventMat = Mat(new Color(0.25f, 0.12f, 0.06f), Color.black, 0.6f); vent.GetComponent<Renderer>().sharedMaterial = ventMat;
+            ventCol = vent.GetComponent<Collider>(); ventCol.enabled = false;
+            ventLight = new GameObject("vent light").AddComponent<Light>(); ventLight.transform.SetParent(vent, false); ventLight.transform.localPosition = Vector3.forward * 1.5f;
+            ventLight.type = LightType.Point; ventLight.color = glowC; ventLight.range = 10f; ventLight.intensity = 0f; ventLight.shadows = LightShadows.None;
+            for (int i = 0; i < 4; i++)
+            {
+                float sx = i % 2 == 0 ? -1f : 1f, sz = i < 2 ? 1f : -1f;
+                legs.Add(Box(transform, "leg", new Vector3(sx * (b.x * 0.5f + 0.1f), 0.45f, sz * b.z * 0.32f), new Vector3(0.28f, 1.1f, 0.28f), legMat));
+            }
+            Whine = gameObject.AddComponent<AudioSource>(); Whine.playOnAwake = false; Whine.spatialBlend = 1f; Whine.rolloffMode = AudioRolloffMode.Linear; Whine.maxDistance = 70f; Whine.minDistance = 4f;
+            Whine.clip = Resources.Load<AudioClip>("Sfx/breaker_windup_01");
+        }
+
+        void Update()
+        {
+            if (Now == State.Dead) return;
+            if (host == null) { var r = SwarmRig.I; if (r) host = r.Host; else { var h = FindAnyObjectByType<SwarmHost>(); if (h) host = h; } }
+            if (host == null || !host.Ready || !host.Player) return;
+            var S = settings; float dt = Time.deltaTime, now = Time.time; var pl = host.Player.transform;
+            var to = pl.position - transform.position; to.y = 0f; float dist = to.magnitude;
+            switch (Now)
+            {
+                case State.Walk:
+                    {
+                        Lowered = Mathf.MoveTowards(Lowered, 0f, dt * 2f); Glow = Mathf.MoveTowards(Glow, 0f, dt * 2f);
+                        float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, 60f * dt);
+                        if (dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
+                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * dt;
+                        if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { Move(next); Steps(S.walkMs * dt, 0.55f); }
+                        else if (dist <= S.chargeFromM * 1.6f) { Go(State.WindUp); WindT = now; if (Whine.clip) Whine.Play(); } // a wall in the way: it winds up to smash it
+                        break;
+                    }
+                case State.WindUp:
+                    {
+                        float u = Mathf.Clamp01((now - stateT) / S.windS);
+                        Lowered = u; Glow = u * u; ventCol.enabled = true;
+                        float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, 90f * dt); // it aims while it winds up
+                        if (u >= 1f)
+                        {
+                            ventCol.enabled = false; Go(State.Charge); chargeDir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; chargeYaw0 = yaw;
+                            ChargeFrom = transform.position; ChargeRan = 0f; ChargeTurned = 0f; Sfx.Play("breaker_step", transform.position, 1f, 0.7f);
+                        }
+                        break;
+                    }
+                case State.Charge:
+                    {
+                        Lowered = Mathf.MoveTowards(Lowered, 0.5f, dt * 3f); Glow = Mathf.MoveTowards(Glow, 0.6f, dt);
+                        float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, S.turnDeg * dt);
+                        ChargeTurned = Mathf.Abs(Mathf.DeltaAngle(chargeYaw0, yaw));
+                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float step = S.chargeMs * dt;
+                        var nose = transform.position + fwd * (S.bodyM.z * 0.5f + 0.4f + step);
+                        var cell = CellAt(nose);
+                        if (cell != null)
+                        {
+                            Bounds cb = cell.Bounds; cell.Damage(1e6f); Smashed++; Sfx.Play("breaker_hit", cb.center, 1f, 0.85f); Sfx.Play("wall_smash_wood", cb.center, 1f, 0.8f);
+                            if (SwarmRig.I) SwarmRig.I.Debris(cb.center, 10, fwd * 4f + Vector3.up * 2f, 3f);
+                            Debug.Log($"BREAKER smashed a wall cell at {cb.center.x:0.0},{cb.center.z:0.0} after a {ChargeRan:0.0} m charge");
+                            Go(State.Recover); break;
+                        }
+                        Move(transform.position + fwd * step); ChargeRan += step; Steps(step, 1f);
+                        var toP = pl.position - transform.position; toP.y = 0f;
+                        if (toP.magnitude < S.bodyM.z * 0.5f + 0.7f && Vector3.Dot(toP.normalized, fwd) > 0.2f) { HitPlayer(fwd); Go(State.Recover); break; }
+                        if (ChargeRan >= S.chargeM) { Sfx.Play("breaker_step", transform.position, 0.9f, 0.6f); Go(State.Recover); }
+                        break;
+                    }
+                case State.Recover:
+                    Lowered = Mathf.MoveTowards(Lowered, 0f, dt); Glow = Mathf.MoveTowards(Glow, 0f, dt * 1.5f);
+                    if (now - stateT >= S.recoverS) Go(State.Walk);
+                    break;
+            }
+            // seen: it crouches, the vent glows; heard: the whine rises with the wind-up
+            body.localPosition = new Vector3(0f, 0.6f - 0.35f * Lowered, 0f); body.localRotation = Quaternion.Euler(6f * Lowered, 0f, 0f);
+            ventMat.SetColor("_EmissionColor", glowC * (Glow * 9f)); ventLight.intensity = Glow * 10f;
+            vent.localScale = new Vector3(0.6f, Mathf.Lerp(0.12f, 0.36f, Now == State.WindUp ? 1f : Glow), 0.3f);
+            if (Whine.isPlaying && Now != State.WindUp) Whine.volume = Mathf.MoveTowards(Whine.volume, 0f, dt * 2f);
+            if (Whine.isPlaying && Now == State.WindUp) Whine.pitch = 0.8f + 0.5f * Lowered;
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        void Go(State s) { Now = s; stateT = Time.time; }
+        void Move(Vector3 p) { if (host.Ground != null) p.y = host.Ground.SurfaceHeight(p.x, p.z); transform.position = p; }
+        void Steps(float m, float loud)
+        {
+            gait += m * 1.4f; for (int i = 0; i < legs.Count; i++) { var l = legs[i]; var lp = l.localPosition; lp.y = 0.45f + Mathf.Max(0f, Mathf.Sin(gait * Mathf.PI + (i == 0 || i == 3 ? 0f : Mathf.PI))) * 0.25f; l.localPosition = lp; }
+            stepT += m; if (stepT > 1.6f) { stepT = 0f; Sfx.Play("breaker_step", transform.position, loud, Random.Range(0.8f, 0.95f)); }
+        }
+        // the first standing wall cell the point (grown by the body's half width) is in
+        IBreakCell CellAt(Vector3 p)
+        {
+            float half = settings.bodyM.x * 0.5f; var all = BreakCells.All; IBreakCell best = null; float bd = float.MaxValue;
+            for (int i = 0; i < all.Count; i++)
+            {
+                var c = all[i]; if (c == null || !c.Blocking) continue; var b = c.Bounds; b.Expand(new Vector3(half * 2f, 4f, 0.2f));
+                if (!b.Contains(new Vector3(p.x, b.center.y, p.z))) continue;
+                var d = c.Bounds.center - p; d.y = 0f; if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = c; } // the one dead ahead of the ram
+            }
+            return best;
+        }
+        void HitPlayer(Vector3 fwd)
+        {
+            var S = settings; PlayerHits++;
+            var cb = FindAnyObjectByType<ColdBody>();
+            if (cb)
+            {
+                if (cb.Cold.healthOn) { cb.Health = Mathf.Max(0f, cb.Health - S.hurt); if (cb.Health <= 0f) cb.Kill("a breaker ran you down"); }
+                else { cb.Warmth = Mathf.Max(0f, cb.Warmth - S.hurt); if (cb.Warmth <= 0f) cb.Kill("a breaker ran you down"); }
+            }
+            Sfx.Play("breaker_hit", host.Player.transform.position + Vector3.up, 1f, 1f);
+            var kd = host.Player.GetComponent<KnockDown>() ?? host.Player.gameObject.AddComponent<KnockDown>();
+            kd.Begin(fwd, S.throwM, S.downS);
+            Debug.Log($"BREAKER hit the player: -{S.hurt:0}, thrown {S.throwM:0} m, down {S.downS:0.0} s");
+        }
+
+        public void Hit(float dmg, Vector3 point, bool weakPoint)
+        {
+            if (Now == State.Dead) return; var S = settings;
+            bool open = weakPoint && Now == State.WindUp;
+            Hp -= open ? dmg : dmg * S.armourX;
+            // the hit sound is the gun's (bullet_hit_b); the breaker adds none (Lead 12-19)
+            if (Hp <= 0f) Die();
+        }
+        void Die()
+        {
+            Now = State.Dead; ventCol.enabled = false; Glow = 0f; ventMat.SetColor("_EmissionColor", Color.black); ventLight.intensity = 0f; if (Whine) Whine.Stop();
+            Sfx.Play("machine_die", transform.position + Vector3.up, 1f, 0.6f);
+            if (SwarmRig.I) SwarmRig.I.Debris(transform.position + Vector3.up, 16, Vector3.up * 3f, 4f);
+            shellMat.SetColor("_BaseColor", new Color(0.09f, 0.09f, 0.09f)); body.localPosition = new Vector3(0f, 0.1f, 0f); body.localRotation = Quaternion.Euler(4f, 0f, 8f);
+            foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+            Died?.Invoke(this); Debug.Log("BREAKER died");
+            Destroy(gameObject, 12f);
+        }
+
+        static Transform Box(Transform parent, string name, Vector3 at, Vector3 size, Material m)
+        {
+            var t = GameObject.CreatePrimitive(PrimitiveType.Cube).transform; t.name = name; t.SetParent(parent, false); t.localPosition = at; t.localScale = size;
+            Destroy(t.GetComponent<Collider>()); t.GetComponent<Renderer>().sharedMaterial = m; return t;
+        }
+        static Material Mat(Color c, Color glow, float smooth)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth);
+            m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", glow); return m;
+        }
+    }
+
+    // the player run down: thrown back along the hit, flat on the ground for a while (the body tips over), no walking till he is up
+    public sealed class KnockDown : MonoBehaviour
+    {
+        public bool Down => Time.time < until;
+        public float DownUntil => until;
+        public float Thrown { get; private set; }
+        float until = -1f, t0, throwM, downS; Vector3 dir, from; Walker w; CharacterController cc; Transform look;
+        public void Begin(Vector3 along, float m, float s)
+        {
+            w = GetComponent<Walker>(); cc = GetComponent<CharacterController>();
+            if (!look) { var an = GetComponentInChildren<Animator>(); look = an ? an.transform : null; }
+            along.y = 0f; dir = along.normalized; throwM = m; downS = s; t0 = Time.time; until = t0 + s; from = transform.position; Thrown = 0f;
+            if (w) w.SetSpeedShare(this, 0f);
+        }
+        void Update()
+        {
+            if (until < 0f) return; float u = Time.time - t0;
+            if (u < 0.35f) { var step = dir * (throwM / 0.35f) * Time.deltaTime + Vector3.down * 2f * Time.deltaTime; if (cc && cc.enabled) cc.Move(step); else transform.position += step; }
+            var d = transform.position - from; d.y = 0f; Thrown = d.magnitude;
+            if (!Down) { if (w) w.SetSpeedShare(this, 1f); until = -1f; }
+        }
+        void LateUpdate()
+        {
+            if (!look || until < 0f) return; float u = (Time.time - t0) / downS;
+            float tip = u < 0.15f ? u / 0.15f : u > 0.75f ? Mathf.Clamp01((1f - u) / 0.25f) : 1f;
+            var side = Vector3.Cross(Vector3.up, dir); look.rotation = Quaternion.AngleAxis(80f * tip, side) * look.rotation; // after the animator: he lies back
+        }
+    }
+}
