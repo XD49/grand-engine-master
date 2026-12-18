@@ -308,7 +308,21 @@ namespace GE.Survival.Swarm.EditorTools
                 if (!ok) notes.Add($"round {round} not clean");
             }
             Check(clean == 4, $"G: core dropped at a death: {clean} of 4 rounds clean (3 carrying, 1 not){(notes.Count > 0 ? "; " + string.Join("; ", notes) : "")}");
-            yield return Shot("g_core_on_the_snow", slp.DropAt + side * -8f + Vector3.up * 3f, slp.DropAt);
+            {   // the dropped core seen: nothing in front of the camera (the swarm, the breaker and he cleared away), day and night, 10 m and 30 m
+                if (br) Object.Destroy(br.gameObject); br = null; rig.Clear(); var away = OnGround(rig, slp.DropAt.x + side.x * 45f, slp.DropAt.z + side.z * 45f); pl.Place(away + Vector3.up * 0.1f, 0f);
+                yield return Frames(10); var one = Object.FindAnyObjectByType<GE.Survival.One.OneRig>(); float keepT = one && one.Clock != null ? one.Clock.T : 0f;
+                foreach (var night in new[] { false, true })
+                {
+                    if (night && one && one.Clock != null) { var ds = one.DaySettings.clock; one.Clock.Set(GE.Survival.One.DayClock.DayS(ds) + GE.Survival.One.DayClock.NightS(ds) * 0.5f); yield return Frames(20); }
+                    foreach (var m in new[] { 10f, 30f })
+                    {
+                        var e = OnGround(rig, slp.DropAt.x - side.x * m, slp.DropAt.z - side.z * m) + Vector3.up * 1.7f;
+                        yield return Shot($"g_core_{(night ? "night" : "day")}_{m:00}m", e, slp.DropAt + Vector3.up * 0.3f);
+                    }
+                }
+                if (one && one.Clock != null) one.Clock.Set(keepT);
+                Log($"G core stills: dropped {slp.Dropped}, shown {slp.CoreShown}, at {slp.CorePos.x:0.0},{slp.CorePos.z:0.0}");
+            }
             cb.WakeAt = oldWake; holdCold = true; cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; slp.GateFaceC = -1f; slp.Refreeze();
             if (br) Object.Destroy(br.gameObject); rig.Clear(); yield return Frames(2);
         }

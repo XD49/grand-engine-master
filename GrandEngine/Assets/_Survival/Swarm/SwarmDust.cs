@@ -10,6 +10,7 @@ namespace GE.Survival.Swarm
     public sealed class SwarmDustSettings
     {
         [Tooltip("Snow dust: puffs a second per runner at full amount (0 = none)")] [Range(0f, 3f)] public float amount = 1f;
+        [Tooltip("Share of the amount by day (0 = none by day, Lead 12-20: it does not read in the day fog); full by night")] [Range(0f, 1f)] public float byDay = 0f;
         [Tooltip("Puffs a second per runner at amount 1")] public float perS = 5f;
         [Tooltip("Only when running faster than this, m/s")] public float fromMs = 1.5f;
         [Tooltip("A puff lives this long, s (min, max)")] public Vector2 lifeS = new Vector2(2f, 3.2f);
@@ -26,6 +27,8 @@ namespace GE.Survival.Swarm
         public int Emitted { get; private set; }  // read-outs (gates)
         public int Live => ps ? ps.particleCount : 0;
         public float Ms { get; private set; }     // this frame's CPU for the dust, ms
+        public float Share { get; private set; } = 1f; // the amount now: byDay by day, 1 by night (no day clock in the scene = 1)
+        GE.Survival.One.OneRig one; float lookT = -9f;
 
         void Awake() { rig = GetComponent<SwarmRig>(); }
         public void Remake() { if (ps) Destroy(ps.gameObject); ps = null; } // after a size or life change (gates, tuning)
@@ -78,7 +81,10 @@ namespace GE.Survival.Swarm
             if (S.amount <= 0f) { Ms = 0f; return; }
             var sw = System.Diagnostics.Stopwatch.StartNew();
             if (!ps) Make();
-            float dt = Time.deltaTime, rate = S.perS * S.amount, from2 = S.fromMs * S.fromMs; int left = S.perFrameMax;
+            if (!one && Time.unscaledTime - lookT > 1f) { lookT = Time.unscaledTime; one = FindAnyObjectByType<GE.Survival.One.OneRig>(); }
+            Share = one && one.Clock != null ? Mathf.Lerp(S.byDay, 1f, Mathf.InverseLerp(0.65f, 0.35f, one.Clock.Light)) : 1f;
+            if (Share <= 0f) { Ms = (float)sw.Elapsed.TotalMilliseconds; return; } // by day: none new; the last puffs fade out
+            float dt = Time.deltaTime, rate = S.perS * S.amount * Share, from2 = S.fromMs * S.fromMs; int left = S.perFrameMax;
             var ep = new ParticleSystem.EmitParams { applyShapeToPosition = false };
             for (int k = 0; k < rig.Count && left > 0; k++)
             {
