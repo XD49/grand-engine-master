@@ -31,6 +31,12 @@ namespace GE.Survival.Swarm
         [Tooltip("A wall cell in the way costs this many open cells (they go round if it is shorter, else gnaw through)")] public int wallCost = 25;
         [Tooltip("Stop this far from the target, m")] public float reachM = 1.1f;
         [Tooltip("Corpses lie this long, s, then sink away")] public float corpseS = 8f;
+        // SWARM-1e (Lead 12-19): a wave fans out in the open instead of one file down the flow line. Each one keeps a lane (-1..1, from
+        // where it stood in its group: a line keeps its whole width, a clump about two thirds, each group its own share) and steers that
+        // share sideways off the flow; none where the side is closed (a wall, a rock face: they squeeze), fading out near the target.
+        [Tooltip("Fan-out: how far each steers sideways off the flow line (0 = one file down the flow)")] [Range(0f, 1f)] public float fanShare = 0.4f;
+        [Tooltip("Fan-out: the most a lane turns off the straight line at share 1, deg")] public float fanDeg = 60f;
+        [Tooltip("Fan-out fades from full beyond the far, to none inside the near, m from the target")] public Vector2 fanFadeM = new Vector2(5f, 14f);
     }
 
     public sealed class SwarmRig : MonoBehaviour
@@ -51,6 +57,7 @@ namespace GE.Survival.Swarm
         public enum Mode : byte { Run, Chase, Go, Drag }
         public readonly Mode[] Doing = new Mode[Max];
         public readonly Vector3[] Goal = new Vector3[Max];
+        public readonly float[] Lane = new float[Max]; // fan-out lane, -1..1 (SpawnGroup sets it; a lone one gets a small random one)
         readonly byte[] alive = new byte[Max];
         public int Alive { get; private set; }
         public float UpdateMs { get; private set; }   // the swarm's own CPU time this frame (move + flow slices + draw lists)
@@ -72,7 +79,7 @@ namespace GE.Survival.Swarm
             int k = -1; for (int i = 0; i < Count; i++) if (alive[i] == 0) { k = i; break; }
             if (k < 0) { if (Count >= Max) return -1; k = Count++; }
             Pos[k] = at; Vel[k] = Vector3.zero; yaw[k] = yawDeg; gait[k] = Random.value * 10f; speed[k] = Random.Range(settings.speedMs.x, settings.speedMs.y);
-            Hp[k] = Mathf.Max(1, settings.hits); hitT[k] = -9f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++;
+            Hp[k] = Mathf.Max(1, settings.hits); hitT[k] = -9f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++; Lane[k] = Random.Range(-0.5f, 0.5f);
             return k;
         }
         public enum Shape { Clump, Line }
@@ -81,6 +88,7 @@ namespace GE.Survival.Swarm
         {
             toward.y = 0f; toward = toward.sqrMagnitude > 1e-4f ? toward.normalized : Vector3.forward; var side = Vector3.Cross(Vector3.up, toward);
             float sp = Random.Range(settings.speedMs.x, settings.speedMs.y), yw = Mathf.Atan2(toward.x, toward.z) * Mathf.Rad2Deg, a = settings.apartM; int made = 0;
+            float gm = Random.Range(0.6f, 1.3f), rMax = a * 0.62f * Mathf.Sqrt(Mathf.Max(1, n - 1)); // this group's own fan share; the clump's radius
             for (int i = 0; i < n; i++)
             {
                 Vector3 p;
@@ -88,6 +96,9 @@ namespace GE.Survival.Swarm
                 else { float r = a * 0.62f * Mathf.Sqrt(i), ang = i * 2.39996f; p = at + side * (Mathf.Cos(ang) * r) + toward * (Mathf.Sin(ang) * r); }
                 if (Host != null && Host.Ground != null) { if (!Host.Ground.Contains(p.x, p.z)) continue; p.y = Host.Ground.SurfaceHeight(p.x, p.z); }
                 int k = Spawn(p, yw); if (k < 0) break; speed[k] = sp * Random.Range(0.97f, 1.03f); made++;
+                float lat = Vector3.Dot(p - at, side); // where it stands across the group
+                Lane[k] = shape == Shape.Line ? Mathf.Clamp(lat / Mathf.Max(0.5f, (n - 1) * 0.5f * a * 1.15f), -1f, 1f) * gm
+                                              : Mathf.Clamp(lat / Mathf.Max(0.5f, rMax) * 0.7f + Random.Range(-0.15f, 0.15f), -1f, 1f) * gm;
             }
             return made;
         }
@@ -298,6 +309,7 @@ namespace GE.Survival.Swarm
                         if (fl.Cost[c0] == int.MaxValue) { f = Escape(fl, p); scramble = true; if (f == Vector2.zero) stuck++; } // on a ledge or in a pocket: to the nearest reachable cell
                     }
                 }
+                if (S.fanShare > 0f && (m == Mode.Run || m == Mode.Chase) && dist > S.fanFadeM.x && f != Vector2.zero && !scramble) f = Fan(k, p, f, new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist), dist, S);
                 float run = speed[k] * (m == Mode.Drag ? 0.45f : 1f);
                 Vector3 want = new Vector3(f.x, 0f, f.y) * (dist > stopAt ? run : 0f);
                 // keep apart: the 3x3 cells round it
@@ -337,6 +349,43 @@ namespace GE.Survival.Swarm
             Dead(dt);
             Draw();
             UpdateMs = (float)sw.Elapsed.TotalMilliseconds;
+        }
+        // fan-out: steer the lane's share sideways off the flow line, only where the side is open (else it squeezes back into the file)
+        public int FanTried, FanShut, FanOut; // read-outs (gates)
+        readonly float[] fanHold = new float[Max];
+        // In the open the 8-way flow cells bend every one back onto the same line (seen 12-19: a 6 m clump closed to a 1 m file), so
+        // where the flow agrees with the straight line to the target it runs that line turned by its lane's angle (a slow curve in:
+        // wide far out, closing near); where the flow bends round something it keeps the flow, only nudged.
+        Vector2 Fan(int k, Vector3 p, Vector2 f, Vector2 straight, float dist, SwarmSettings S)
+        {
+            FanTried++; float w = S.fanShare * Lane[k] * Mathf.Clamp01((dist - S.fanFadeM.x) / Mathf.Max(0.1f, S.fanFadeM.y - S.fanFadeM.x)); if (Mathf.Abs(w) < 0.01f) return f;
+            // seen again 12-19: even on open snow the cheapest flow route is one line (climb costs), so every one joins it. Now: run the
+            // straight line turned by its lane's angle while a step 3 m that way is walkable and still lowers the flow cost (progress,
+            // not a dead end); else the flow, and stay on it 2 s (no jitter along a rock face)
+            float ang = Mathf.Clamp(w, -1f, 1f) * S.fanDeg * Mathf.Deg2Rad, cs = Mathf.Cos(ang), sn = Mathf.Sin(ang);
+            var turned = new Vector2(straight.x * cs + straight.y * sn, -straight.x * sn + straight.y * cs); // toward its lane's side (side = (y, -x))
+            bool open1 = Time.time >= fanHold[k];
+            if (open1 && InWindow(p))
+            {
+                var fl = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; int a0 = Idx(p);
+                for (int st = 1; st <= 2 && open1; st++)
+                {
+                    var q = p + new Vector3(turned.x, 0f, turned.y) * (1.5f * st); if (!InWindow(q)) break;
+                    int a = Idx(p + new Vector3(turned.x, 0f, turned.y) * (1.5f * (st - 1))), b = Idx(q);
+                    if (open[b] == 0 || wall[b] != 0 || (a != b && StepCost(a, b) < 0)) open1 = false;
+                    else if (st == 2 && fl.Ready && fl.Cost[b] >= fl.Cost[a0]) open1 = false;
+                }
+                if (!open1) { fanHold[k] = Time.time + 2f; FanShut++; }
+            }
+            if (open1) return turned;
+            var side = new Vector2(f.y, -f.x);
+            if (InWindow(p))
+            {
+                var q = p + new Vector3(side.x, 0f, side.y) * (Mathf.Sign(w) * 1.5f);
+                if (!InWindow(q)) { FanOut++; return f; } int a = Idx(p), b = Idx(q);
+                if (open[b] == 0 || wall[b] != 0 || (a != b && StepCost(a, b) < 0)) { FanShut++; return f; }
+            }
+            return (f + side * w).normalized;
         }
         // the nearest reachable cell within 6 cells, any step allowed (they scramble and jump): its direction, or zero
         Vector2 Escape(Flow fl, Vector3 p)

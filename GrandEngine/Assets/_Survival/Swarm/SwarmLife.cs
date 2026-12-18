@@ -29,6 +29,10 @@ namespace GE.Survival.Swarm
         [Tooltip("Footprints per frame at most; one every this many metres walked")] public int stampsPerFrame = 40; public float stampEveryM = 0.7f;
         [Tooltip("The swarm bed: full loudness at this many near ones, within this, m")] public float bedFullAt = 20f, bedNearM = 45f, bedVol = 0.9f;
         [Tooltip("Under the legs: the insect bed, quietly, this share of the legs' loudness (Sound 12-19: layered)")] public float bedUnderX = 0.3f;
+        // SWARM-1e (Lead 12-19): heard before seen. The far ones (beyond the near bed, out to farM) are heard from their bearing: four
+        // quarters round him, each a legs loop placed toward the middle of that quarter's far ones, muffled, louder with more and nearer.
+        [Tooltip("The far legs: heard out to this, m; full loudness at this many in a quarter; loudness (0 = off)")] public float farM = 80f, farFullAt = 25f; [Range(0f, 1.5f)] public float farVol = 0.7f;
+        [Tooltip("The far legs: muffled below this, Hz")] public float farLowHz = 1400f;
     }
 
     public sealed class SwarmLife : MonoBehaviour
@@ -45,7 +49,7 @@ namespace GE.Survival.Swarm
         readonly List<GameObject> scraps = new List<GameObject>(); Material scrapMat;
         readonly RaycastHit[] rh = new RaycastHit[16];
 
-        void Awake() { rig = GetComponent<SwarmRig>(); rig.Died += OnDied; }
+        void Awake() { rig = GetComponent<SwarmRig>(); rig.Died += OnDied; if (!GetComponent<SwarmDust>()) gameObject.AddComponent<SwarmDust>(); }
         void OnDestroy() { if (rig) rig.Died -= OnDied; }
         void Find()
         {
@@ -254,6 +258,29 @@ namespace GE.Survival.Swarm
             for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; var p = rig.Pos[k]; if ((p - me).sqrMagnitude > r2) continue; c++; mid += p; }
             if (c > 0) mid /= c; else mid = me;
             float v = S.bedVol * Mathf.Clamp01(c / Mathf.Max(1f, S.bedFullAt)); Sfx.SetLoop(bed, v, mid); Sfx.SetLoop(bedUnder, v * S.bedUnderX, mid);
+            Far(me);
+        }
+        readonly AudioSource[] far = new AudioSource[4]; readonly Vector3[] farSum = new Vector3[4]; readonly int[] farN = new int[4]; readonly float[] farNear = new float[4];
+        public float[] FarLoud { get; } = new float[4]; // read-outs (gates): each quarter's loudness now
+        void Far(Vector3 me)
+        {
+            var S = settings; float n2 = S.bedNearM * S.bedNearM, f2 = S.farM * S.farM;
+            for (int q = 0; q < 4; q++) { farSum[q] = Vector3.zero; farN[q] = 0; farNear[q] = S.farM; }
+            if (S.farVol > 0f)
+                for (int k = 0; k < rig.Count; k++)
+                {
+                    if (!rig.IsAlive(k)) continue; var d = rig.Pos[k] - me; d.y = 0f; float d2 = d.sqrMagnitude; if (d2 <= n2 || d2 > f2) continue;
+                    float dd = Mathf.Sqrt(d2); var u = d / dd; int q = Mathf.Abs(u.x) > Mathf.Abs(u.z) ? (u.x > 0f ? 1 : 3) : (u.z > 0f ? 0 : 2);
+                    farSum[q] += u; farN[q]++; farNear[q] = Mathf.Min(farNear[q], dd);
+                }
+            for (int q = 0; q < 4; q++)
+            {
+                if (!far[q]) { far[q] = Sfx.Loop("swarm_legs_loop", "swarm far " + q); if (far[q]) { var lp = far[q].gameObject.AddComponent<AudioLowPassFilter>(); lp.cutoffFrequency = S.farLowHz; } }
+                if (!far[q]) continue;
+                float near = 1f - 0.6f * Mathf.InverseLerp(S.bedNearM, S.farM, farNear[q]); // nearer = louder
+                float v = farN[q] == 0 ? 0f : S.farVol * Mathf.Clamp01(farN[q] / Mathf.Max(1f, S.farFullAt)) * near; FarLoud[q] = v;
+                var dir = farN[q] > 0 ? farSum[q].normalized : Vector3.forward; Sfx.SetLoop(far[q], v, me + dir * 6f + Vector3.up * 0.5f); // 6 m out on its bearing: the pan carries the bearing
+            }
         }
         public int ScrapsLying => scraps.Count;
     }
