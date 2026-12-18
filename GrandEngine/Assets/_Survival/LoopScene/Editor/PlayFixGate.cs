@@ -87,9 +87,9 @@ namespace GE.Survival.LoopScene.EditorTools
             PF($"box look after: dist {ex.BoxDistNow:0.00} m (reach {ex.settings.boxReachM}), aim off {ex.BoxAimDegNow:0.0} deg (cone {ex.settings.boxAimDeg}), cam yaw {fc.Yaw:0} pitch {fc.Pitch:0}");
             PF($"box: snow over its top {ex.SnowOverBoxM * 100f:0} cm, aimed {ex.BoxAimed}, hint '{W.LastSay}'");
             Check(ex.BoxAimed && W.LastSay.Contains("hold F to dig"), "PLAYFIX box aimed (buried): 'hold F to dig it out' shown");
-            Shot("b1_box_aimed_buried", null, null, $"PLAY-FIX: aiming at the buried box (hint '{W.LastSay}')");
+            yield return Grab("b1_box_aimed_buried", $"PLAY-FIX: aiming at the buried box (hint '{W.LastSay}')");
             float td = Time.time; GateInput.Hold(Key.F, true); bool shotDig = false;
-            while (!ex.Uncovered && Time.time - td < 60f) { if (!shotDig && ex.FScoops >= 3) { shotDig = true; Shot("b2_box_digging", null, null, $"PLAY-FIX: hold F digs: snow thrown off ({ex.FScoops} scoops)"); } yield return null; }
+            while (!ex.Uncovered && Time.time - td < 60f) { if (!shotDig && ex.FScoops >= 3) { shotDig = true; yield return Grab("b2_box_digging", $"PLAY-FIX: hold F digs: snow thrown off ({ex.FScoops} scoops)"); } yield return null; }
             GateInput.Hold(Key.F, false); yield return Frames(4);
             PF($"box dig: hold F {Time.time - td:0.0} s, {ex.FScoops} scoops, uncovered {ex.Uncovered}, snow over {ex.SnowOverBoxM * 100f:0} cm");
             Check(ex.Uncovered, "PLAYFIX hold F digs the box out");
@@ -97,7 +97,7 @@ namespace GE.Survival.LoopScene.EditorTools
             PF($"box dug look: dist {ex.BoxDistNow:0.00} m, aim off {ex.BoxAimDegNow:0.0} deg");
             PF($"box dug: aimed {ex.BoxAimed}, hint '{W.LastSay}'");
             Check(ex.BoxAimed && W.LastSay.Contains("hold F to open"), "PLAYFIX box dug out: 'hold F to open it' shown");
-            Shot("b3_box_aimed_dug", null, null, $"PLAY-FIX: the dug-out box aimed (hint '{W.LastSay}')");
+            yield return Grab("b3_box_aimed_dug", $"PLAY-FIX: the dug-out box aimed (hint '{W.LastSay}')");
             float to = Time.time; GateInput.Hold(Key.F, true); while (!ex.HasLamp && Time.time - to < 5f) yield return null;
             float held = Time.time - to; yield return Seconds(0.25f);
             Shot("b4_box_opening", box - fromFire * 3.2f + side * 1.4f + Vector3.up * 1.9f, box + Vector3.up * 0.3f, "PLAY-FIX: the box opening: the lid swings up, a warm light from inside");
@@ -112,14 +112,41 @@ namespace GE.Survival.LoopScene.EditorTools
                 clk.Set(TAt(12f)); var openAt = G(fire - fromFire * 40f); O.Move.Place(openAt, 0f); yield return Seconds(5f);
                 bool wasClothes = GE.Survival.Camp.FrozenDead.ClothesOn; if (GE.Survival.Camp.FrozenDead.I) GE.Survival.Camp.FrozenDead.I.SetClothes(false);
                 cb.Warmth = 100f; cb.Hold = false; float tc = Time.time; int at = 0; float[] marks = { 60f, 35f, 15f };
+                var heardT = new Dictionary<AudioSource, float>(); string lastStage = "";
                 while (at < marks.Length && Time.time - tc < 300f && !cb.Dying)
                 {
-                    if (cb.Warmth <= marks[at]) { PF($"cold open day: bar {cb.Warmth:0} after {Time.time - tc:0} s, felt {cb.FeltNow:0.0}, rate {cb.RateNow:0.00}/s, stage {cb.Stage}, frost {cb.IceAmount:0.00}, health {cb.Health:0}"); Shot($"c_open_day_bar{marks[at]:0}", null, null, $"PLAY-FIX item 5: unclothed, flat day, in the open, bar {cb.Warmth:0} after {Time.time - tc:0} s"); at++; }
+                    if (cb.Stage.ToString() != lastStage) { lastStage = cb.Stage.ToString(); PF($"cold open day: stage {lastStage} at bar {cb.Warmth:0} after {Time.time - tc:0} s"); }
+                    foreach (var src in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+                    {
+                        if (!src.isPlaying || !src.clip) { heardT.Remove(src); continue; }
+                        bool fresh = !heardT.TryGetValue(src, out float was) || src.time < was; heardT[src] = src.time;
+                        if (fresh && !src.loop) PF($"cold open day: heard '{src.clip.name}' at bar {cb.Warmth:0} ({cb.Stage}), vol {src.volume:0.00}");
+                    }
+                    if (cb.Warmth <= marks[at]) { PF($"cold open day: bar {cb.Warmth:0} after {Time.time - tc:0} s, felt {cb.FeltNow:0.0}, rate {cb.RateNow:0.00}/s, stage {cb.Stage}, frost {cb.IceAmount:0.00}, health {cb.Health:0}"); yield return Grab($"c_open_day_bar{marks[at]:0}", $"PLAY-FIX item 5: unclothed, flat day, in the open, bar {cb.Warmth:0} after {Time.time - tc:0} s"); at++; }
                     yield return null;
                 }
                 float rate = cb.RateNow; cb.Hold = true; cb.Warmth = 100f; cb.Health = 100f;
                 PF($"cold open day: a full bar would last {(rate < 0f ? 100f / -rate : 0f):0} s at {rate:0.00}/s");
                 if (GE.Survival.Camp.FrozenDead.I && wasClothes) GE.Survival.Camp.FrozenDead.I.SetClothes(true);
+            }
+
+            // ---- the key list's "hold left mouse: punch a thin tree down": true here? ----
+            {
+                var loop = Object.FindAnyObjectByType<GE.Survival.Loop.LoopRig>(); var axe = Object.FindAnyObjectByType<WoodAxe>();
+                WoodAxe.Standing thin = null; int nThin = 0; float bd = 1e9f;
+                if (loop && axe) foreach (var t in axe.Trees) if (!t.Falling && t.Go && loop.Thin(t)) { nThin++; float d = Flat(t.At - fire).magnitude; if (d < bd) { bd = d; thin = t; } }
+                PF($"punch: {nThin} thin standing trees in the scene, nearest {(thin != null ? $"{bd:0} m from the fire, butt {thin.ButtCm:0} cm{(thin.Burnt ? " burnt" : "")}" : "none")}");
+                if (thin != null)
+                {
+                    var tf = Flat(thin.At - fire).normalized; O.Move.Place(G(thin.At - tf * (1.3f + thin.ButtCm * 0.005f)), Mathf.Atan2(tf.x, tf.z) * Mathf.Rad2Deg); yield return Seconds(1f);
+                    var fcp = O.Valley.Camera; var dd = thin.At - O.Valley.Player.transform.position; fcp.Yaw = Mathf.Atan2(dd.x, dd.z) * Mathf.Rad2Deg; fcp.Pitch = 5f; yield return Frames(6);
+                    int hf0 = loop.HandFelled; float tp = Time.time; loop.GateTree = thin; GateInput.Mouse(true);
+                    while (loop.HandFelled == hf0 && Time.time - tp < 120f) { cb.Warmth = 100f; yield return null; }
+                    GateInput.Mouse(false); loop.GateTree = null; yield return Frames(4);
+                    PF($"punch: held left mouse {Time.time - tp:0.0} s, felled by hand {loop.HandFelled - hf0}");
+                    Check(loop.HandFelled > hf0, "PLAYFIX the key list's punch is true here: a thin tree came down by hand");
+                }
+                else Check(false, "PLAYFIX a thin tree to punch stands in this scene");
             }
 
             // ---- 1. the warm zone = the lit pool (night) ----
@@ -136,6 +163,30 @@ namespace GE.Survival.LoopScene.EditorTools
             clk.Paused = false;
             GateInput.End(); EditorApplication.update -= GateInput.Tick;
             sweepMode = false; Done();
+        }
+
+        // a still of the whole game view (OnGUI included: the hint line, the frost, the back gauge), as the player sees it
+        static string grabName; static bool grabbed;
+        sealed class Grabber : MonoBehaviour
+        {
+            void OnEnable() => StartCoroutine(Loop());
+            IEnumerator Loop()
+            {
+                var w = new WaitForEndOfFrame();
+                while (true)
+                {
+                    yield return w; if (grabName == null) continue;
+                    var tex = ScreenCapture.CaptureScreenshotAsTexture(); if (!tex) continue;
+                    File.WriteAllBytes(outDir + grabName + ".png", tex.EncodeToPNG()); Debug.Log($"LOOPA still {grabName}: {tex.width}x{tex.height} game view"); Object.Destroy(tex); grabName = null; grabbed = true;
+                }
+            }
+        }
+        static IEnumerator Grab(string name, string note)
+        {
+            if (!Object.FindAnyObjectByType<Grabber>()) new GameObject("PlayFix grabber").AddComponent<Grabber>();
+            grabbed = false; grabName = name; int k = 0; while (!grabbed && k++ < 30) yield return null;
+            if (!grabbed) { grabName = null; Shot(name, null, null, note + " (camera only: the game view grab failed)"); yield break; }
+            File.AppendAllText(outDir + "stills.txt", $"{name}.png: {note} (the game view, overlays included)\n");
         }
 
         // the camera turned to the box as a player would (heading on it, looking down at it)

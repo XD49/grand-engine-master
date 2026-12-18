@@ -4,9 +4,8 @@ using UnityEngine;
 
 namespace GE.Survival.Fire.Tests
 {
-    // WARM-1 (Lead 12-14, the BURN-2 fault in the felt heat): the felt fire heat is measured from the group's nearest flaming
-    // segment, not from the edge of its circle. A compact fire reads as before; a long pole burning away from the body no longer
-    // stretches the circle over him.
+    // WARM-1 (Lead 12-14, the BURN-2 fault in the felt heat): a compact fire reads as designed; a long pole burning away from
+    // the body no longer stretches the warm zone over him. PLAY-FIX 12-19: rewritten against the pool rule (WoodFire.warmPool).
     public class WarmNearestTests
     {
         const float Dt = 0.1f;
@@ -24,25 +23,37 @@ namespace GE.Survival.Fire.Tests
             return h;
         }
 
+        // PLAY-FIX 12-19 (director): the felt warmth is the lit pool: strong and flat near the fire, nothing past its warm edge
+        // (WoodFire.WarmEdgeM, which grows with the fire's kW). The two WARM-1 intents, rewritten against it.
+        static Vector3 Flat(float x, float z) => new Vector3(x, 1.3f, z);
+        static float Edge(WoodFire f) { float e = 0f; foreach (var g in f.Groups) e = Mathf.Max(e, f.WarmEdgeM(g)); return e; }
+        static Vector3 Mid(WoodFire f) { Vector3 m = default; float k = 0f; foreach (var g in f.Groups) { m += g.At * g.Kw; k += g.Kw; } return k > 0f ? m / k : m; }
+
         [Test] public void ACompactFireReadsAsBefore()
         {
             var f = Bundle(); for (int k = 0; k < 5; k++) f.Step(Dt, Vector2.right, 0f);
-            foreach (var at in new[] { new Vector3(1.5f, 1.3f, 0f), new Vector3(0f, 1.3f, -2f), new Vector3(-1f, 1.3f, 0.5f) })
-            {
-                float now = f.FeltC(at), old = Old(f, at);
-                Debug.Log($"WARM1 compact fire, chest at {at}: felt +{now:0.0} C (circle rule +{old:0.0} C)");
-                Assert.AreEqual(old, now, old * 0.3f + 0.5f, "a compact fire: within 30 % of the old reading");
-            }
+            Assert.IsTrue(f.Set.warmPool, "the pool rule is on by default");
+            float edge = Edge(f), near = f.FeltC(Flat(0.5f, 0f));
+            Debug.Log($"POOL compact fire: edge {edge:0.00} m, felt at 0.5 m +{near:0.0} C, 1 m +{f.FeltC(Flat(1f, 0f)):0.0}, half edge +{f.FeltC(Flat(edge * 0.5f, 0f)):0.0}, 0.9 edge +{f.FeltC(Flat(edge * 0.9f, 0f)):0.0}, past the edge +{f.FeltC(Flat(edge + 0.3f, 0f)):0.0}");
+            Assert.Greater(near, 15f, "a compact fire warms strongly close by");
+            foreach (var at in new[] { Flat(1f, 0f), Flat(0f, -1f), Flat(-0.7f, 0.7f) })
+                Assert.GreaterOrEqual(f.FeltC(at), near * 0.85f, "flat near the fire: about as warm at 1 m as at 0.5 m, any side");
+            Assert.Greater(f.FeltC(Flat(edge * 0.5f, 0f)), near * 0.6f, "still warm half way to the edge");
+            Assert.Less(f.FeltC(Flat(edge * 0.9f, 0f)), near * 0.5f, "it drops fast near the edge");
+            foreach (var at in new[] { Flat(edge + 0.3f, 0f), Flat(0f, -(edge + 0.3f)), Flat(8f, 0f), Flat(15f, 0f) })
+                Assert.AreEqual(0f, f.FeltC(at), 1e-3f, "nothing past the warm edge (the old rule still gave a degree at 15 m)");
         }
 
         [Test] public void ALongPoleBurningAwayNoLongerWarmsTheOtherSide()
         {
+            var b = Bundle(); for (int k = 0; k < 5; k++) b.Step(Dt, Vector2.right, 0f);
+            float bundleEdge = Edge(b);
             var f = Bundle(); var pole = f.Make("branch", 0.1f, new Vector3(0.3f, 0.05f, 0f), new Vector3(3.8f, 0.05f, 0f)); f.Pieces.Add(pole); Lit(pole, pole.S.Length / 2);
             for (int k = 0; k < 5; k++) f.Step(Dt, Vector2.right, 0f);
-            var him = new Vector3(-2f, 1.3f, 0f); float now = f.FeltC(him), old = Old(f, him), radius = 0f; foreach (var g in f.Groups) radius = Mathf.Max(radius, g.Radius);
-            Debug.Log($"WARM1 bundle + pole burning away, chest 2 m from the centre on the far side: felt +{now:0.0} C (circle rule +{old:0.0} C, circle {radius:0.00} m)");
-            Assert.Less(now, old * 0.7f, "measured from the nearest flame, not the stretched circle");
-            var atTip = new Vector3(2.2f, 1.3f, 0.8f); Assert.Greater(f.FeltC(atTip), f.FeltC(him), "by the pole's flames it is warmer");
+            var him = Flat(-(bundleEdge + 0.4f), 0f); float now = f.FeltC(him), old = Old(f, him);
+            Debug.Log($"POOL bundle + pole burning away: bundle edge {bundleEdge:0.00} m, with the pole edge {Edge(f):0.00} m about {Mid(f)}; chest {-him.x:0.00} m out on the far side: felt +{now:0.0} C (circle rule +{old:0.0} C)");
+            Assert.Less(now, Mathf.Max(1f, old * 0.3f), "the pole burning the other way does not stretch the warm zone over him");
+            var atPole = Flat(2.2f, 0.8f); Assert.Greater(f.FeltC(atPole), now + 5f, "by the pole's flames it is warm");
         }
     }
 }
