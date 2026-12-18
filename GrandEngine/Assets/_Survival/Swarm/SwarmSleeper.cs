@@ -65,6 +65,8 @@ namespace GE.Survival.Swarm
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
         void OnDisable() { All.Remove(this); if (claimant == this) claimant = null; }
         public bool Leads => claimant == this;
+        // SIEGE-DEATH: where the breakers go back to when they lose him: the leading (lit, thawing) sleeper's fire spot
+        public static Vector3? LitSite() { var l = Leader(); return l ? l.FireSpot : (Vector3?)null; }
         static SwarmSleeper Leader()
         {
             SwarmSleeper best = null; float bt = 0f;

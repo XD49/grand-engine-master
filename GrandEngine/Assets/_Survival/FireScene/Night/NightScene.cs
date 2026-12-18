@@ -296,7 +296,8 @@ namespace GE.Survival.FireScene
                 one.Clock.Set(DayClock.StartT(one.Clock.S)); wasNight = false; Phase = "day";
                 if (one.Snow != null && one.Snow.Weather != null) one.Snow.SetWeatherNow(settings.mild.kind);
                 GE.Survival.Core.Sfx.Play("cold_breath", StartAt + Vector3.up * 1.5f, 1f);
-                rig.Say("you froze. you wake at the first camp, in the morning", 6f);
+                var why = body ? body.Cause : null; // SIEGE-DEATH (Lead 12-20): the wake line follows the real cause; the cause was said when he fell
+                rig.Say(string.IsNullOrEmpty(why) || why.StartsWith("you froze") ? "you froze. you wake at the first camp, in the morning" : "you wake at the first camp, in the morning", 6f);
                 Respawned?.Invoke(); // FREE-DAY-1: the Loop inventory (CampRig hooks it) loses everything carried and gives matchesOnRespawn
                 return;
             }

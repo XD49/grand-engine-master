@@ -184,10 +184,11 @@ namespace GE.Survival.FireScene
         }
 
         // death from any cause (the cold here; a burn from NightHealth): health 0, down and fading, then the wake (NIGHT1-FIX-2 bug 1)
+        public string Cause { get; private set; } // the last death's line (SIEGE-DEATH 12-20: the wake line names this cause, not always the cold)
         public void Kill(string say)
         {
             if (Dying || Hold) return;
-            Health = 0f; dieT = 0f; fellAt = walker.transform.position; rig.Say(say); Sfx.Play2D("death_cold", 1f); // FREE-DAY-1: the recorded death sound (quiet: full gain)
+            Health = 0f; dieT = 0f; fellAt = walker.transform.position; Cause = say; rig.Say(say); Sfx.Play2D("death_cold", 1f); // FREE-DAY-1: the recorded death sound (quiet: full gain)
         }
         // PLACEHOLDER death: 2.5 s down and fading, the carried wood drops where you fell, then the camp fire, warmth 30, fade back
         void DieStep(float dt)

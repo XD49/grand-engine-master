@@ -24,6 +24,7 @@ namespace GE.Survival.Swarm
         [Tooltip("After the charge (or a smash) it stands this long, s")] public float recoverS = 2.2f;
         [Tooltip("Health; a shot on the shell does this share of its damage (the vent: all)")] public float hp = 100f, armourX = 0.08f;
         [Tooltip("A hit on the player: health (or warmth) points; thrown back this far, m; down for this long, s")] public float hurt = 45f, throwM = 4f, downS = 1.8f;
+        [Tooltip("SIEGE-DEATH: after it lost him (he went down) it picks him up again within this, m, or when shot; it never winds up on him for this long after he wakes, s; it stands this near the lit fire, m")] public float noticeM = 20f, wokeGraceS = 8f, homeM = 8f;
         [Tooltip("The body (x across, y up, z long), m")] public Vector3 bodyM = new Vector3(2.0f, 1.3f, 3.0f);
     }
 
@@ -42,7 +43,10 @@ namespace GE.Survival.Swarm
         public float Lowered { get; private set; }        // 0..1 how low it crouches (seen)
         public float Glow { get; private set; }           // 0..1 the vent's glow (seen)
         public AudioSource Whine { get; private set; }    // the wind-up whine (heard)
+        public bool Hunting { get; private set; } = true;  // false: it lost him (he went down) and walks back to the lit fire
+        public int LostHim { get; private set; }           // read-outs (gates)
         public static readonly List<SwarmBreaker> All = new List<SwarmBreaker>();
+        ColdBody cbody; int deathsSeen = -1; float wokeT = -99f;
         public static System.Action<SwarmBreaker> Died;
 
         IGroundHost host; Transform body, vent; Collider ventCol; Material shellMat, ventMat; Light ventLight;
@@ -92,16 +96,32 @@ namespace GE.Survival.Swarm
             if (host == null || !host.Ready || !host.Player) return;
             var S = settings; float dt = Time.deltaTime, now = Time.time; var pl = host.Player.transform;
             var to = pl.position - transform.position; to.y = 0f; float dist = to.magnitude;
+            // SIEGE-DEATH (Lead 12-20): it came for the heat, not for him. When he goes down it loses him (a wind-up or charge stops) and
+            // walks back to the lit sleeper's fire; it picks him up again only inside noticeM or when shot, and never winds up on him
+            // in the first wokeGraceS after he wakes
+            if (!cbody) cbody = FindAnyObjectByType<ColdBody>();
+            bool down = cbody && cbody.Dying;
+            if (cbody) { if (deathsSeen < 0) deathsSeen = cbody.Deaths; if (cbody.Deaths != deathsSeen) { deathsSeen = cbody.Deaths; wokeT = now; } }
+            if (down && Hunting) { Hunting = false; LostHim++; if (Now == State.WindUp || Now == State.Charge) Go(State.Recover); }
+            var home = SwarmSleeper.LitSite() ?? transform.position; var toHome = home - transform.position; toHome.y = 0f;
+            if (!Hunting && !down && toHome.magnitude <= S.homeM + 0.5f && dist <= S.noticeM) Hunting = true; // back by the heat, he comes near
+            bool fresh = now - wokeT < S.wokeGraceS || down;
+            if (!Hunting)
+            {
+                to = toHome; dist = to.magnitude;
+                if (Now == State.Walk && dist <= S.homeM) to = Vector3.zero; // there: it stands by the heat
+            }
             switch (Now)
             {
                 case State.Walk:
                     {
                         Lowered = Mathf.MoveTowards(Lowered, 0f, dt * 2f); Glow = Mathf.MoveTowards(Glow, 0f, dt * 2f);
+                        if (to == Vector3.zero) break;
                         float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, 60f * dt);
-                        if (dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
+                        if (Hunting && !fresh && dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
                         var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * dt;
                         if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { Move(next); Steps(S.walkMs * dt, 0.55f); }
-                        else if (dist <= S.chargeFromM * 1.6f) { Go(State.WindUp); WindT = now; if (Whine.clip) Whine.Play(); } // a wall in the way: it winds up to smash it
+                        else if (Hunting && !fresh && dist <= S.chargeFromM * 1.6f) { Go(State.WindUp); WindT = now; if (Whine.clip) Whine.Play(); } // a wall in the way: it winds up to smash it
                         break;
                     }
                 case State.WindUp:
@@ -188,7 +208,7 @@ namespace GE.Survival.Swarm
         public void Hit(float dmg, Vector3 point, bool weakPoint)
         {
             if (Now == State.Dead) return; var S = settings;
-            bool open = weakPoint && Now == State.WindUp;
+            bool open = weakPoint && Now == State.WindUp; Hunting = true; // shot: it has him again
             Hp -= open ? dmg : dmg * S.armourX;
             // the hit sound is the gun's (bullet_hit_b); the breaker adds none (Lead 12-19)
             if (Hp <= 0f) Die();
