@@ -926,3 +926,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Shared interfaces IHit + IBreakCell/BreakCells in Core/ on coder4/pull1-wip, passed to Coder 2.
 - After his "done": release both coders; Coder 2 commits, runs the swarm measure on the laptop (Survival/Swarm/Make Survival_Swarm, -executeMethod GE.Survival.Swarm.EditorTools.SwarmTools.MeasureGate), then GRID-1; Coder 4 continues SWARM-1 b/c. Ask his word on merging to survival/oneworld after the home PC play.
 - Next is Update 203.
+
+## Update 203 (12-19 ~04:00)
+- Director played GunPlay on the laptop: loves it (verdict in weapon-slots-direction). Agreed frames: pistol, launcher, axe. Has NOT played the home PC build yet (9c68404b); merge to trunk waits for that + his word.
+- ORDERED: Coder 2 GUN-PLAY 2 (commit first; pistol look, mag 14, 2 hits / eye 1, launcher + axe frames with the same 4 mods, aim pose, rushing clump; then the swarm measure on the laptop; GRID-1 slips a day). Coder 4 released (check Play first; reopen Survival_Loop when he comes): SWARM-1 b/c, 2 hits / eye 1, waves in clumps and lines, ledge fix, spread the flow rebuild.
+- Siege day may slip from Wed 23 to Thu 24, told to him and accepted in passing.
+- Next is Update 204.
