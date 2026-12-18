@@ -84,7 +84,9 @@ namespace GE.Survival.Swarm
         void Sight(Vector3 me, float now)
         {
             var S = settings; int n = rig.Count; if (n == 0) return; float r2 = S.sightM * S.sightM;
-            if (Lost) { for (int k = 0; k < n; k++) { seenT[k] = 0f; if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run; } return; }
+            // SIEGE-DEATH (Lead 12-20): while he is down they lose him and go back to the run (to the heat); after the wake only sight
+            // (inside sightM) or a shot picks him up again
+            if (Lost || (cb && cb.Dying)) { for (int k = 0; k < n; k++) { seenT[k] = 0f; if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run; } return; }
             for (int j = 0; j < S.sightChecks && j < n; j++)
             {
                 int k = sightNext = (sightNext + 1) % n; if (!rig.IsAlive(k)) continue;

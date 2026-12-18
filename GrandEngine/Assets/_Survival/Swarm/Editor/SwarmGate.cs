@@ -81,6 +81,7 @@ namespace GE.Survival.Swarm.EditorTools
             var slp = Object.FindAnyObjectByType<SwarmSleeper>(); if (slp) slp.enabled = false; rig.SetSite(host.StartPoint); rig.FollowPlayer = true; yield return Frames(3);
             int burning0 = 0; foreach (var p in W.W.Pieces) if (p.AnyBurning) burning0++;
             Log($"0: ready: wall cells {BreakCells.All.Count}, burning pieces {burning0}, gun mods free; flow window {rig.Nx}x{rig.Nz}");
+            if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "F") { yield return DeathLoop(rig); yield break; } // a quick run of F alone
 
             // ===== 1. a clump and a line hold together on the run =====
             // SWARM-1e: with the fan off (a group's own cohesion); 1b below checks the shapes still differ with it on
@@ -227,6 +228,60 @@ namespace GE.Survival.Swarm.EditorTools
             if (slp) yield return Sleeper(rig, slp, W, cb, life);
             yield return Breaker(rig, cb);
             yield return TwoSleepers(rig);
+            yield return DeathLoop(rig);
+        }
+
+        // F. SIEGE-DEATH (Lead 12-20, Coder 2's joined scene): three deaths in a row to a breaker, two sleepers, the wake spot 35 m from
+        // both. At each death the breaker is alive; when he goes down the breaker and the swarm lose him; after the wake the breaker
+        // goes back to the lit fire and does not wind up on him; one cause, one line (no "you froze" for a breaker death)
+        static IEnumerator DeathLoop(SwarmRig rig)
+        {
+            var a = Object.FindAnyObjectByType<SwarmSleeper>(); var cb = Object.FindAnyObjectByType<ColdBody>(); var W = Object.FindAnyObjectByType<WoodFireRig>();
+            if (!a || !cb) { Check(false, "F: no sleeper or no cold body"); yield break; }
+            var host = rig.Host; var pl = host.Player; var start = host.StartPoint;
+            rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) Object.Destroy(o.gameObject);
+            var bp = OnGround(rig, start.x + 45f, start.z + 30f);
+            var b = new GameObject("Sleeper B").AddComponent<SwarmSleeper>(); b.transform.SetPositionAndRotation(bp, Quaternion.Euler(0f, 200f, 0f)); b.layFire = false;
+            a.enabled = true; a.Refreeze(); a.GateFaceC = 0f; yield return Frames(5);
+            float t = Time.time; while (b.Thaw < 0.001f && Time.time - t < 3f) yield return null;
+            b.GateFaceC = a.settings.fullC; t = Time.time; while (!b.Leads && Time.time - t < 10f) yield return null; // B is lit and leads
+            // the wake spot: 35 m from both
+            var ap = a.transform.position; var ab = bp - ap; ab.y = 0f; float half = ab.magnitude * 0.5f; var mid = ap + ab * 0.5f;
+            var perp = Vector3.Cross(Vector3.up, ab.normalized); float h = half < 35f ? Mathf.Sqrt(35f * 35f - half * half) : 0f;
+            var wake = OnGround(rig, mid.x + perp.x * h, mid.z + perp.z * h);
+            var oldWake = cb.WakeAt; cb.WakeAt = () => (wake, 0f);
+            holdCold = false; holdHealth = false; cb.Hold = false; cb.Warmth = 100f; cb.Health = 100f; yield return Frames(2);
+            Log($"F: sleepers {Flat(ab):0} m apart (B lit, leads {b.Leads}); the wake spot {Flat(wake - ap):0} m from A, {Flat(wake - bp):0} m from B; health on {cb.Cold.healthOn}");
+            var fw = (b.FireSpot - wake); fw.y = 0f; fw.Normalize();
+            var br = SwarmBreaker.Make(OnGround(rig, wake.x + fw.x * 14f, wake.z + fw.z * 14f), -fw); yield return Frames(3);
+            int deaths = 0; bool allOk = true; var lines = new List<string>();
+            for (int round = 1; round <= 3; round++)
+            {
+                // him 14 m in front of the breaker, weak: one hit kills
+                var bpos = br.transform.position; var toB = wake - bpos; toB.y = 0f; toB = toB.sqrMagnitude > 0.01f ? toB.normalized : -fw;
+                if (round > 1) { var at = OnGround(rig, bpos.x + toB.x * 14f, bpos.z + toB.z * 14f); pl.Place(at + Vector3.up * 0.1f, Mathf.Atan2(-toB.x, -toB.z) * Mathf.Rad2Deg); }
+                else pl.Place(wake + Vector3.up * 0.1f, Mathf.Atan2(-toB.x, -toB.z) * Mathf.Rad2Deg);
+                yield return Frames(2); cb.Warmth = 100f; if (cb.Cold.healthOn) cb.Health = 30f; else cb.Warmth = 30f;
+                int d0 = cb.Deaths, hits0 = br.PlayerHits; string said0 = W ? W.LastSay : "";
+                t = Time.time; while (!cb.Dying && Time.time - t < 30f) { if (cb.Cold.healthOn) cb.Warmth = 100f; yield return null; }
+                bool killedByIt = cb.Dying && br && br.Now != SwarmBreaker.State.Dead && cb.Cause == "a breaker ran you down";
+                yield return Frames(3);
+                bool lostHim = br && !br.Hunting; int chasers = rig.Chasers;
+                t = Time.time; while (cb.Deaths == d0 && Time.time - t < 10f) yield return null; // the wake
+                float wokeAt = Time.time; var woke = pl.transform.position; bool woken = cb.Deaths > d0;
+                // 14 s after the wake: it must not wind up, charge or hit him; it walks back toward the lit fire
+                float d0Fire = br ? Flat(br.transform.position - b.FireSpot) : 0f; bool wound = false; int hitsAfter = br ? br.PlayerHits : 0;
+                while (Time.time - wokeAt < 14f) { if (cb.Cold.healthOn) cb.Warmth = 100f; if (br && (br.Now == SwarmBreaker.State.WindUp || br.Now == SwarmBreaker.State.Charge)) wound = true; if (W && W.LastSay != said0 && !lines.Contains(W.LastSay)) lines.Add(W.LastSay); yield return null; }
+                float d1Fire = br ? Flat(br.transform.position - b.FireSpot) : 0f; bool safe = !wound && br && br.PlayerHits == hitsAfter && cb.Deaths == d0 + 1 && !cb.Dying;
+                bool ok = killedByIt && lostHim && chasers == 0 && woken && safe && (d1Fire < d0Fire - 3f || d1Fire <= br.settings.homeM + 1f);
+                if (ok) deaths++; else allOk = false;
+                Log($"F round {round}: killed by the breaker {killedByIt} (cause \"{cb.Cause}\", breaker alive {br && br.Now != SwarmBreaker.State.Dead}); at the fall it lost him {lostHim}, swarm chasing {chasers}; woke {woken} {Flat(woke - bp):0} m from B; the next 14 s: wound up {wound}, hits {(br ? br.PlayerHits - hitsAfter : -1)}, deaths {cb.Deaths - d0}; breaker to the lit fire {d0Fire:0} -> {d1Fire:0} m");
+            }
+            bool oneLine = !lines.Exists(l => l.Contains("froze"));
+            Check(allOk && deaths == 3 && oneLine, $"F: three breaker deaths in a row, two sleepers: {deaths} of 3 clean; lines said after the wakes: {string.Join(" / ", lines)}");
+            yield return Shot("f_after_three_deaths", null, null);
+            cb.WakeAt = oldWake; holdCold = true; cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f;
+            if (br) Object.Destroy(br.gameObject); Object.Destroy(b.gameObject); a.GateFaceC = -1f; rig.Clear(); yield return Frames(2);
         }
 
         // E. two sleepers in one scene (SiegePlay): only the lit one thaws, pulses and leads the swarm; both blocks stay closed to the flow
