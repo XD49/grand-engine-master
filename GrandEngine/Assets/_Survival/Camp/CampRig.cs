@@ -38,9 +38,13 @@ namespace GE.Survival.Camp
         {
             ns = GetComponent<NightScene>(); loop = GetComponent<LoopRig>(); rig = GetComponent<WoodFireRig>(); var T0 = FindAnyObjectByType<TerrainOne>();
             if (!settings) { Debug.LogError("CAMP: CampSettings missing"); enabled = false; return; }
+            if (rig) rig.Fire.fuelLastsMul = settings.fuelLastsMul; // WOOD-PLENTY-1 (director 12-17)
             if (!GetComponent<PitScorch>()) gameObject.AddComponent<PitScorch>().settings = settings;
+            if (!GetComponent<WindShelter>()) gameObject.AddComponent<WindShelter>().settings = settings; // WIND-1
+            if (!GetComponent<FrozenDead>()) gameObject.AddComponent<FrozenDead>().settings = settings; // FROZEN-1
             // PLAIN-BODY: the body is chosen in ColdMannequin.Start (after every Awake): set its name here
             if (settings.plainBody) foreach (var mq in FindObjectsByType<ColdMannequin>(FindObjectsSortMode.None)) mq.body = settings.plainBodyName;
+            if (!GetComponent<PostWall>()) gameObject.AddComponent<PostWall>(); // POST-WALL-1 (Lead 12-17): B wall mode, E sets a post
             if (!GetComponent<LoopSfx>()) gameObject.AddComponent<LoopSfx>(); // SFX-1 (Lead 12-17): placeholder sounds
             if (settings.expedition && !GetComponent<Expedition>()) gameObject.AddComponent<Expedition>().settings = settings; // PULL-1 (Lead 12-17)
             // FREE-DAY-1 (Lead 12-17): a death loses what he carried (LoopSettings.dropOnDeath off: lost, not dropped), matches given back

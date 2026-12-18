@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LoopSettings
   m_EditorClassIdentifier: GE.Survival.Loop::GE.Survival.Loop.LoopSettings
   strikesToFell: 12
-  staminaPerStrike: 4
+  staminaPerStrike: 2
   swingS: 1.6
   reachM: 2
   aimDeg: 30
@@ -30,5 +30,6 @@ MonoBehaviour:
   dropOnDeath: 0
   graceS: 3
   scatter:
-    openPer100: 1.7
-    underPer100: 10
+    openPer100: 0
+    underPer100: 30
+    underM: 3.5

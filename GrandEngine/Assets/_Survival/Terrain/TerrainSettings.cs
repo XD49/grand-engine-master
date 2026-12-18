@@ -66,6 +66,7 @@ namespace GE.Survival.Terrain
         [Tooltip("Ground chunks are drawn and collided within this distance of the player, m")] public float drawRadius = 128f;
         [Tooltip("...and dropped past this distance, m")] public float dropRadius = 176f;
         [Tooltip("The far land is drawn to this distance from the start, m")] public float farRadius = 3000f;
+        [Tooltip("FAR-1: by day the haze is total at farRadius x this (the far land's edge never shows; under 1 for a walker away from the start)")] [Range(0.5f, 1f)] public float farFogShut = 0.85f;
         [Tooltip("TERRAIN-1b: the ground is a window that follows the player (any distance; changes kept when you leave and come back). Off = the one patch above")] public bool streamWindow;
         [Tooltip("TERRAIN-1b: the window is this many chunks a side (16 x 32 m = 512 m)")] public int windowChunks = 16;
 

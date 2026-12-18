@@ -1,0 +1,1069 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 0
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 0}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 1
+    m_EnableRealtimeLightmaps: 0
+  m_LightmapEditorSettings:
+    serializedVersion: 12
+    m_Resolution: 2
+    m_BakeResolution: 40
+    m_AtlasSize: 1024
+    m_AO: 0
+    m_AOMaxDistance: 1
+    m_CompAOExponent: 1
+    m_CompAOExponentDirect: 0
+    m_ExtractAmbientOcclusion: 0
+    m_Padding: 2
+    m_LightmapParameters: {fileID: 0}
+    m_LightmapsBakeMode: 1
+    m_TextureCompression: 1
+    m_ReflectionCompression: 2
+    m_MixedBakeMode: 2
+    m_BakeBackend: 2
+    m_PVRSampling: 1
+    m_PVRDirectSampleCount: 32
+    m_PVRSampleCount: 512
+    m_PVRBounces: 2
+    m_PVREnvironmentSampleCount: 256
+    m_PVREnvironmentReferencePointCount: 2048
+    m_PVRFilteringMode: 1
+    m_PVRDenoiserTypeDirect: 2
+    m_PVRDenoiserTypeIndirect: 2
+    m_PVRDenoiserTypeAO: 2
+    m_PVRFilterTypeDirect: 0
+    m_PVRFilterTypeIndirect: 0
+    m_PVRFilterTypeAO: 0
+    m_PVREnvironmentMIS: 1
+    m_PVRCulling: 1
+    m_PVRFilteringGaussRadiusDirect: 1
+    m_PVRFilteringGaussRadiusIndirect: 1
+    m_PVRFilteringGaussRadiusAO: 1
+    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
+    m_PVRFilteringAtrousPositionSigmaIndirect: 2
+    m_PVRFilteringAtrousPositionSigmaAO: 1
+    m_ExportTrainingData: 0
+    m_TrainingDataDestination: TrainingData
+    m_LightProbeSampleCountMultiplier: 4
+  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &169659399
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 169659401}
+  - component: {fileID: 169659400}
+  m_Layer: 0
+  m_Name: SnowRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &169659400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 169659399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ea8d1766d36135469ef5725fdcfa0a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Snow::GE.Survival.Snow.SnowRig
+  settings: {fileID: 11400000, guid: 857c364caeef33e4dbbc6e62c1f53b85, type: 2}
+  valley: {fileID: 0}
+  hostRef: {fileID: 774689966}
+  InputOn: 0
+  OwnTracks: 0
+  OwnWall: 0
+  OwnFire: 0
+  AirOffsetC: 0
+  ExtraInfo: 
+  InfoRowsShown: 1
+  TimeScale: 0
+  WindDeg: 0
+--- !u!4 &169659401
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 169659399}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &187932604
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 187932606}
+  - component: {fileID: 187932605}
+  m_Layer: 0
+  m_Name: Mannequin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &187932605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 187932604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dd96342fa5a06c4684e6916d74f4273, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.FireScene::GE.Survival.FireScene.ColdMannequin
+  anim: {fileID: 11400000, guid: eeea73505740b6e4db54695e0ad884ef, type: 2}
+  body: 
+  On: 1
+  aim:
+    handIK: 0
+    headYawMax: 75
+    headPitchUp: 35
+    headPitchDown: 55
+    headLag: 0.07
+    armLag: 0.16
+    spineLag: 0.35
+    spineShare: 0.3
+    reach: 0.8
+    handDrop: 0.12
+    armYawMax: 80
+    turnFromDeg: 70
+    turnStopDeg: 15
+    turnSpeed: 220
+    turnEase: 0.18
+    bodyRadius: 0.28
+    lampClear: 0.08
+    lampPastWrist: 0.12
+  heelShare: 0.45
+  tipShare: 0.55
+  widthShare: 0.42
+  runLonger: 1.3
+  dragTrace: 1
+  traceDepthShare: 0.2
+  traceMaxM: 0.1
+  traceWidthShare: 0.3
+  rimM: 0.08
+--- !u!4 &187932606
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 187932604}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &208248974
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 208248976}
+  - component: {fileID: 208248975}
+  m_Layer: 0
+  m_Name: Sleeper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &208248975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 208248974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a1b291be864c9344a91777bcc50a643, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Swarm::GE.Survival.Swarm.SwarmSleeper
+  settings:
+    thawS: 180
+    stallC: 10
+    fullC: 40
+    pulseFrom: 0.08
+    firstEveryS: 22
+    lastEveryS: 3.5
+    pulsePow: 1.5
+    wave: {x: 2, y: 5}
+    maxAlive: 20
+    totalMax: 50
+    spawnM: {x: 40, y: 55}
+    notNearPlayerM: 25
+    takeM: 2.8
+    takeDeg: 22
+    takeHoldS: 1.2
+    carryEveryS: {x: 6, y: 20}
+    carrySlowS: 60
+    callM: 120
+    escapeM: 150
+    ringM: 70
+    ringS: 3
+    blockM: {x: 3.2, y: 2.2, z: 2.4}
+    fireSpotM: 2.2
+  layFire: 1
+--- !u!4 &208248976
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 208248974}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -15, y: 0, z: 5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &325935030
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 325935032}
+  - component: {fileID: 325935031}
+  m_Layer: 0
+  m_Name: OneRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &325935031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 325935030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e4e94a04046a0b4d857ae5dda91b7a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.One::GE.Survival.One.OneRig
+  valley: {fileID: 0}
+  hostRef: {fileID: 774689966}
+  move: {fileID: 1464185117}
+  dig: {fileID: 499482237}
+  snow: {fileID: 169659400}
+  day: {fileID: 11400000, guid: cc376a4759ea23a498977adf420201bf, type: 2}
+  InputOn: 0
+  ShowHelp: 1
+  DebugKeysNeedAlt: 0
+  OwnFireKey: 0
+--- !u!4 &325935032
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 325935030}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &499482236
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 499482238}
+  - component: {fileID: 499482237}
+  m_Layer: 0
+  m_Name: Dig2Rig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &499482237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 499482236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c79d7e6e5576ac4fac5f19dfa7ba1e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Dig2::GE.Survival.Dig2.Dig2Rig
+  settings: {fileID: 11400000, guid: 20e910a7e536ba44397806445392b889, type: 2}
+  valley: {fileID: 0}
+  hostRef: {fileID: 774689966}
+  Option: 0
+  Tool: 1
+  ShapeRadius: 0
+  UseInput: 0
+  Hold: 0
+  ShowHelp: 0
+  DigitKeysOff: 0
+  Stowed: 1
+  BigKeyOff: 0
+  StowIdle: 0
+  HideHud: 0
+  OneGrid: 1
+  HasAimOverride: 0
+  AimOverride: {x: 0, y: 0, z: 0}
+  AxeTimeMul: 1
+  Soil: 0
+  SnowMoved: 0
+  Swings: 0
+  Strikes: 0
+  HasAim: 0
+  AimInReach: 0
+  AimPoint: {x: 0, y: 0, z: 0}
+  LevelSet: 0
+  LevelTarget: 0
+  Big: 0
+  Mode: 0
+  LargeBrush: 0
+  Stake:
+    Planted: 0
+    At: {x: 0, y: 0}
+    Base: 0
+    Offset: 0
+  Load: 0
+  LastImpact: {x: 0, y: 0, z: 0}
+  LevelCut: 0
+  LevelFill: 0
+  LevelFlat: 0
+  LevelOk: 0
+  LevelWhy: 
+  Status: 
+  LastRulesMs: 0
+  LastChunkMs: 0
+  LastFineMs: 0
+  LastStrikeMs: 0
+  WorstStrikeMs: 0
+  LastTris: 0
+  LastChunksRebuilt: 0
+  WorstFrameMs: 0
+--- !u!4 &499482238
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 499482236}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &774689965
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 774689967}
+  - component: {fileID: 774689966}
+  m_Layer: 0
+  m_Name: Swarm field
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &774689966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 774689965}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c178f0e1c2fe4954b8f719953f1e53ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Swarm::GE.Survival.Swarm.SwarmHost
+  settings: {fileID: 11400000, guid: 9b8dbdb4606410c44930643aaee190e5, type: 2}
+--- !u!4 &774689967
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 774689965}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1376486834
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1376486838}
+  - component: {fileID: 1376486837}
+  - component: {fileID: 1376486836}
+  - component: {fileID: 1376486835}
+  m_Layer: 0
+  m_Name: SwarmRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1376486835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1376486834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 054de3b43f734c242a97e5c173c024f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Swarm::GE.Survival.Swarm.SwarmPlay
+  wallRow: 1
+  wallZ: -16
+  wallHalfX: 20
+  sendM: 45
+--- !u!114 &1376486836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1376486834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9885666e9f5894440a35134551bf6bf3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Swarm::GE.Survival.Swarm.SwarmLife
+  settings:
+    sightM: 24
+    chaseS: 8
+    sightChecks: 24
+    meleeM: 1.35
+    biteEveryS: 1.1
+    biteHurt: 7
+    biterEvery: 3
+    fireNoticeM: 14
+    dragM: 4.5
+    dragsMax: 4
+    biteRestS: 10
+    gnawDps: 6
+    scrapChance: 0.2
+    scrapsMax: 40
+    scrapTakeM: 1.3
+    stampsPerFrame: 40
+    stampEveryM: 0.7
+    bedFullAt: 20
+    bedNearM: 45
+    bedVol: 0.9
+  Lost: 0
+--- !u!114 &1376486837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1376486834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a28ffa11cb59cae45955ec9e3c3b2b61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Swarm::GE.Survival.Swarm.SwarmRig
+  settings:
+    speedMs: {x: 4.2, y: 5.4}
+    turnDeg: 360
+    apartM: 0.9
+    apartPush: 6
+    bodyM: {x: 0.7, y: 0.42, z: 0.22}
+    bellyM: 0.42
+    strideM: 0.32
+    liftM: 0.12
+    stepsPerM: 1.6
+    hits: 2
+    knockMs: 3
+    colliders: 96
+    colliderRangeM: 150
+    colliderCloseM: 4
+    flowCellM: 1
+    flowEveryS: 0.2
+    flowBudgetMs: 0.8
+    windowM: 128
+    maxStepM: 0.9
+    dropM: 2.5
+    climbCost: 4
+    climbSlow: 0.8
+    wallCost: 25
+    reachM: 1.1
+    corpseS: 8
+  Target: {x: 0, y: 0, z: 0}
+  FollowPlayer: 1
+  Site: {x: 0, y: 0, z: 0}
+  Frozen: 0
+--- !u!4 &1376486838
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1376486834}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1380055200
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1380055209}
+  - component: {fileID: 1380055208}
+  - component: {fileID: 1380055207}
+  - component: {fileID: 1380055206}
+  - component: {fileID: 1380055205}
+  - component: {fileID: 1380055204}
+  - component: {fileID: 1380055203}
+  - component: {fileID: 1380055202}
+  - component: {fileID: 1380055201}
+  m_Layer: 0
+  m_Name: WoodFireRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1380055201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380055200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc4ab5a8e008bf144a3f78e72c3305d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Loop::GE.Survival.Loop.GunPlay.LoopGun
+  magSize: 10
+  reloadS: 1.8
+  minShotS: 0.12
+  rangeM: 90
+  damage: 10
+  weakX: 2.5
+  spreadDeg: 3
+  bounceM: 10
+  burstR: 1.5
+  burstRPer: 0.5
+  burstDmg: 8
+  stockEach: 6
+  ammoOn: 1
+  magsStart: 2
+  magsMax: 6
+  pileKept: 4
+  pileEveryS: 6
+  pileTakeM: 1.4
+  aimFovX: 0.7
+  aimS: 0.1
+  makeRange: 0
+  Shots: 0
+  Pellets: 0
+  Hits: 0
+  Bounces: 0
+  Blasts: 0
+  Empties: 0
+  Reloads: 0
+  PileTakes: 0
+--- !u!114 &1380055202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380055200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a25c45a30c58bf47ae6aa735506a77f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Camp::GE.Survival.Camp.LoopSfx
+--- !u!114 &1380055203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380055200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c98b168271b647e408b28ef5d00e4c0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Loop::GE.Survival.Loop.LoopCraft
+  settings: {fileID: 11400000, guid: 96ca0d9a8c389104e8713dd0e65b0fc2, type: 2}
+  AxesMade: 0
+  BenchFills: 0
+  AxesBroken: 0
+  QuickAxeSwings: 0
+  ListShown: 0
+  SledgeMade: 0
+--- !u!114 &1380055204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380055200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd1b078c43edaf74888d85a8c89d374e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Loop::GE.Survival.Loop.LoopInventory
+  settings: {fileID: 11400000, guid: 96ca0d9a8c389104e8713dd0e65b0fc2, type: 2}
+  PackShown: 0
+  LastSay: 
+  Stored: 0
+  Gathered: 0
+  CameUp: 0
+  BenchWhy: 
+--- !u!114 &1380055205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380055200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ea1c28a436fd2844a063a42f6d73ea8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Loop::GE.Survival.Loop.LoopRig
+  settings: {fileID: 11400000, guid: 96ca0d9a8c389104e8713dd0e65b0fc2, type: 2}
+  buildPlayRules: 0
+--- !u!114 &1380055206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380055200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4a9ef0859e245849bbff4bd5bed5b8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.FireScene::GE.Survival.FireScene.ColdBody
+  Cold:
+    neutralC: 10
+    k: 0.0627
+    pow: 0.9
+    gainX: 5
+    walkC: 5
+    workC: 0
+    sunC: 2
+    walkMs: 0.6
+    heavyKg: 10
+    coldAt: 70
+    shiverAt: 45
+    freezeAt: 25
+    collapseAt: 10
+    freezeSpeed: 0.7
+    collapseSpeed: 0.3
+    aimSway: 1
+    swayDeg: 0.45
+    wakeWarmth: 30
+    frostMeltPerS: 5
+    legsBackPerS: 10
+    healthOn: 1
+    healthDrainX: 1.5
+    healthBackPerS: 0.67
+    healthBackFromW: 50
+    workDrainX: 0.5
+    rewarmPerS: 6
+    fullRewarmC: 14
+    insulation: 1
+    carriedHeatC: 0
+    firstFrostAt: 83
+    stumbleHealth: 60
+    crawlHealth: 25
+    wakeHealth: 50
+    rewarmAlways: 1
+    runDrainX: 1.25
+    runMs: 2.2
+    zeroRule: 1
+    zeroK: 0.104
+  Warmth: 100
+  Health: 100
+  frostLook: 0
+  frostArt: {fileID: 0}
+  frostMask: {fileID: 0}
+  iceAtFullCover: 0.8
+  iceSoft: 0.06
+  overlaySoft: 0.5
+  speckDensity: 0.5
+--- !u!114 &1380055207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380055200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85b61b8c5dcd29c488029ce08df95994, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.FireScene::GE.Survival.FireScene.NightScene
+  settings: {fileID: 11400000, guid: cc6b1b1f9a0503d4ea767e7bed9545e3, type: 2}
+--- !u!114 &1380055208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380055200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f6dba1c8590c9040b2a377488b33c75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.FireScene::GE.Survival.FireScene.WoodFireRig
+  fireStaysPut: 0
+  one: {fileID: 325935031}
+  view: {fileID: 11400000, guid: 24300bcf296cf014a987f4214e497b8f, type: 2}
+  Fire:
+    burnSpeed: 3
+    fuelLastsMul: 1
+    windEatPerMs: 0
+    lifeS: 120
+    lifePow: 1.6
+    kjPerKg: 5000
+    emberShare: 0.15
+    emberLifeShare: 0.3
+    contactShare: 2
+    flameM: 0.04
+    radShare: 0.6
+    upReach: 3
+    takeMaxKw: 2.5
+    reachM: 2
+    selfShare: 0.2
+    windPush: 0.8
+    catchKjPerCm: 2.25
+    catchCapCm: 20
+    coolKw: 0.12
+    windCool: 0.05
+    windCoolMaxMs: 8
+    keepKw: 0.04
+    keepPow: 1.5
+    keepCapCm: 9
+    alongFullCm: 4
+    alongPow: 1.5
+    dryKjPerKg: 2600
+    dryBoost: 3
+    wetSlow: 4
+    smotherWet: 0.7
+    tinderCm: 1.5
+    groupM: 0.5
+    feltCPerKw: 2.75
+    feltReachMul: 2.5
+    handsFeltMaxC: 5
+    warmPool: 1
+    warmEdgeM: {x: 2.4, y: 0.74}
+    warmPoolPow: 4
+    warmGroupMaxC: 70
+    flameK: 0.235
+    flamePow: 0.4
+    sizeRefKw: 15
+    sizePow: 0.6
+    sizeMin: 0.25
+    sizeMax: 2.5
+    emberSizeShare: 0.5
+    farEvery: 8
+    aloneBurn: 0.4
+    windFeed: 0.6
+    windStrip: 0.85
+    windStripFromMs: 5
+    windStripFullMs: 10
+    hotStripMaxMs: 9
+    windKeep: 0.15
+    emberFan: 0.8
+    snowWet: 3
+    emberSnowShare: 0.12
+    snowKjPerKg: 2950
+    meltShare: 0.3
+    meltKjPerKg: 360
+    snowRho: 150
+    meltRadiusM: 0.5
+    snowEveryS: 0.5
+    pitStartM: 0.5
+    pitRimM: 1
+    pitLossKwM2: 0.08
+    pitSpeedUp: 150
+    coverOutShare: 0.6
+    coverKwM2: 12
+    meltWetShare: 0.5
+    coverMinM: 0.02
+    buryOverM: 0.01
+    quenchS: 10
+    quenchRecoverS: 40
+    quenchWet: 0.6
+    soakMaxWet: 1
+    throwWindMs: 5
+    throwP: 200
+    throwConeDeg: 30
+    throwSideM: 1
+    throwCalmMs: 1
+    contactGapM: 0.12
+    noContactHeatMax: 0.95
+    snowCapKgM2: 20
+    shakeShare: 0.8
+    dryAwayBoost: 6.5
+    dryMinKwM2: 0.5
+    dryAwayTo: 0.12
+    roofDryPerS: 0.00011
+    roofDryTo: 0.12
+  startMatches: 10
+  throwReachM: 3
+  layReachM: 1.6
+  pickReachM: 2.6
+  brandMaxCm: 3
+  coldEndMax: 0.4
+  dragGripM: 0.6
+  dragLoad: 0.5
+  dragReachM: 0.55
+  handsMaxKg: 25
+  takeReachM: 0.95
+  logReachKg: 5
+  logReachM: 1.5
+  dragSettle: 0.5
+  dragLiftS: 0.35
+  startWet: 0.12
+  layAhead: 2
+  windStartMs: 0
+  drawInstanced: 1
+  rebuildAllWood: 0
+  maxStepsPerFrame: 2
+  Matches: 0
+  InputOn: 1
+  DebugShown: 0
+  FullHelp: 0
+  dipLowerS: 2
+  dipAboveM: 0.05
+  Note: 
+  CostMs: 0
+  CostWorstMs: 0
+  CostFrames: 0
+  CostSteps: 0
+  CostSlow: 0
+  CostSlowGc: 0
+  CostGc: 0
+  CostWorstParts: 
+--- !u!4 &1380055209
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380055200}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1464185116
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1464185118}
+  - component: {fileID: 1464185117}
+  m_Layer: 0
+  m_Name: MoveRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1464185117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1464185116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5c4785b51395554697a695c804759ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Move::GE.Survival.Move.MoveRig
+  settings: {fileID: 11400000, guid: 4825caef674435747855c473926e4602, type: 2}
+  valley: {fileID: 0}
+  hostRef: {fileID: 774689966}
+  WorstPrintsMs: 0
+  WorstFlushMs: 0
+  MinCamClear: Infinity
+  Snowing: 0
+  ShowHelp: 1
+  TimeScale: 1
+  OneScene: 1
+  WorstFrameMs: 0
+  WorstRebuildMs: 0
+--- !u!4 &1464185118
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1464185116}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 774689967}
+  - {fileID: 1464185118}
+  - {fileID: 169659401}
+  - {fileID: 499482238}
+  - {fileID: 325935032}
+  - {fileID: 1380055209}
+  - {fileID: 187932606}
+  - {fileID: 1376486838}
+  - {fileID: 208248976}

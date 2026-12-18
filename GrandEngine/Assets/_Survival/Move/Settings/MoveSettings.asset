@@ -78,10 +78,10 @@ MonoBehaviour:
     sprintEffort: 3
     exhaustedSpeed: 1
     recoverAt: 30
-    runDrainPerS: 3.333
-    freeKg: 10
+    runDrainPerS: 1.667
+    freeKg: 20
     loadPerKgM: 0.045
-    swingCost: 4.5
+    swingCost: 2.25
     exhaustedSwingTimeMul: 1.4
     fireRefillMul: 2
     fireRefillFromC: 5

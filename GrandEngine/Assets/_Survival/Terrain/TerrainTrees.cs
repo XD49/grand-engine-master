@@ -68,7 +68,7 @@ namespace GE.Survival.Terrain
         public void Clear()
         {
             foreach (var c in cells.Values) if (c) Destroy(c.gameObject); cells.Clear();
-            if (start) Destroy(start.gameObject); start = null; Count = 0; StartTrees = 0;
+            if (start) Destroy(start.gameObject); start = null; Count = 0; StartTrees = 0; startSpots.Clear();
         }
 
         Material Bark()
@@ -105,6 +105,19 @@ namespace GE.Survival.Terrain
             }
         }
 
+        // WOOD-PLENTY-1 (Lead 12-17): the trees standing near a scene point, as (scene position, drawn trunk radius m): the start's
+        // snags and stand, and the map's scatter (the same cells and rule as drawn). For the dead-wood scatter (Items/WoodScatter.Under)
+        public void StandingNear(Vector3 scenePos, float radiusM, List<(Vector3 at, float r)> into)
+        {
+            if (T == null || !T.Ready || into == null) return; float r2 = radiusM * radiusM;
+            foreach (var s in startSpots) if ((new Vector2(s.at.x - scenePos.x, s.at.z - scenePos.z)).sqrMagnitude <= r2) into.Add(s);
+            var w = T.WorldPos(scenePos); var rule = Rule; var lo = CellOf(w.x - radiusM, w.z - radiusM, rule.CellM); var hi = CellOf(w.x + radiusM, w.z + radiusM, rule.CellM);
+            for (int cz = lo.y; cz <= hi.y; cz++) for (int cx = lo.x; cx <= hi.x; cx++)
+                if (TreeInCell(T.Gen, new Vector2Int(cx, cz), out var t, rule) && (t.Pos - new Vector2(w.x, w.z)).sqrMagnitude <= r2)
+                    into.Add((T.LocalPos(new Vector3(t.Pos.x, 0f, t.Pos.y)), t.ButtCm * 0.005f * GE.Survival.Core.SizeLook.Wood));
+        }
+        readonly List<(Vector3 at, float r)> startSpots = new List<(Vector3, float)>();
+
         void Plant(Transform parent, Vector3 world, float buttCm, float topCm, float h, string name)
         {
             world.y = GroundY(world);
@@ -114,6 +127,7 @@ namespace GE.Survival.Terrain
             float wk = GE.Survival.Core.SizeLook.Wood, hk = GE.Survival.Core.SizeLook.Tall; // SIZE-C: drawn bigger, and then they also stop the body
             var mf = go.gameObject.AddComponent<MeshFilter>(); mf.sharedMesh = Cone(buttCm * 0.005f * wk, topCm * 0.005f * wk, h * hk);
             go.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Bark(); Count++;
+            if (parent == start) startSpots.Add((go.position, buttCm * 0.005f * wk));
             if (GE.Survival.Core.SizeLook.On) { var col = go.gameObject.AddComponent<CapsuleCollider>(); col.radius = buttCm * 0.005f * wk * 0.85f; col.height = h * hk; col.center = Vector3.up * h * hk * 0.5f; }
         }
         Mesh Cone(float r0, float r1, float h)

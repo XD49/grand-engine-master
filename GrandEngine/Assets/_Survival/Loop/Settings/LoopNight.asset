@@ -31,6 +31,9 @@ MonoBehaviour:
     fogFallCmH: 3
     fogWindMs: 8
     flatAir: 1
+    nightArc: 1
+    nightDuskC: -4
+    nightDawnC: -14
   startWeather: 1
   gustMs: 3
   gustPeriodS: 7

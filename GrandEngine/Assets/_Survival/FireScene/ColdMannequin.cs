@@ -83,7 +83,7 @@ namespace GE.Survival.FireScene
             if (!Rig || !Rig.Body) return;
             // NIGHT1-TOUCH (Lead 12-14): F7 puts the next body of AnimSettings' list on (the same mover, clips and feet)
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb != null && kb.f7Key.wasPressedThisFrame) { Rig.SetBody((Rig.BodyIndex + 1) % Rig.BodyCount); if (!Rig.Body) return; }
+            if (GE.Survival.Core.ViewOptions.DebugOk(kb) && kb.f7Key.wasPressedThisFrame) { Rig.SetBody((Rig.BodyIndex + 1) % Rig.BodyCount); if (!Rig.Body) return; }
             if (!Hand || Hand.gameObject != Rig.Body.gameObject) { Hand = Rig.Body.gameObject.AddComponent<HandAim>(); Hand.Settings = aim; }
             if (FootPrints) { if (printPress == null) printPress = PressFoot; if (Rig.Body.Press != printPress) Rig.Body.Press = printPress; }
             var v = one.Valley; var cam = v.Camera ? v.Camera.Cam : null; if (!cam) return;

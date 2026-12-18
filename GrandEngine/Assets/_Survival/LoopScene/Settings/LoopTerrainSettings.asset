@@ -72,7 +72,7 @@ MonoBehaviour:
   chunkSize: 32
   drawRadius: 128
   dropRadius: 176
-  farRadius: 3000
+  farRadius: 1000
   streamWindow: 0
   windowChunks: 16
   shape:

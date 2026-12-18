@@ -23,8 +23,8 @@ MonoBehaviour:
     maxM: 3
     maxSlopeDeg: 15
     perHa: 0
-    perBankM: 0.06
-    openPerHa: 450
+    perBankM: 0.18
+    openPerHa: 0
     openTreeM: 2
     openSpacingM: 3
     perTree: 0
@@ -40,6 +40,31 @@ MonoBehaviour:
     seen: Bar is half bare; dark stones
     gives: Hammer stone
     note: 'perBankM: a guess (Lead 12-15: bank things per metre of bank)'
+  - id: scrap
+    thing: Cloth scrap
+    subs: 
+    place: 0
+    minM: 0
+    maxM: 3
+    maxSlopeDeg: 15
+    perHa: 0
+    perBankM: 0
+    openPerHa: 0
+    openTreeM: 2
+    openSpacingM: 3
+    perTree: 0
+    tree: 0
+    patch: {x: 3, y: 7}
+    patchR: 1.5
+    spacingM: 5
+    beat: 0
+    shape: 0
+    size: {x: 0.25, y: 0.04, z: 0.2}
+    grey: 0.3
+    carry: 1
+    seen: On the frozen dead soldiers (FROZEN-1)
+    gives: Clothes at the bench
+    note: 'FROZEN-1 (Coder 4, Lead grant 12-18): never scattered (all rates 0); the row is for Q down'
   - id: edge_rock
     thing: Edge rock
     subs: 

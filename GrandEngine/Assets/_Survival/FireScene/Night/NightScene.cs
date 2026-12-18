@@ -177,14 +177,19 @@ namespace GE.Survival.FireScene
             var p = snow.Settings.weather.Get(kindNow);
             snow.Weather.WindAdd = windNow - p.windMs + (m.gustMs > 0f ? GustNow(m.gustMs, m.gustPeriodS) : 0f);
             snow.Weather.FallSet = kindNow == m.kind ? m.fallCmH : kindNow == settings.nightKind ? settings.nightFallCmH : 0f; // dusk: none
-            if (one.Clock == null) { one.AirShiftC = m.dayAirC - p.airC; return; }
+            if (one.Clock == null) { one.AirShiftC = m.dayAirC + ColdShiftC - p.airC; return; }
             // the air the rig will give (the weather's air + the clock's cooling) moved onto the area's own day/night air
-            float want = Mathf.Lerp(m.nightAirC, m.dayAirC, m.flatAir ? DayClock.Daylight(one.Clock.S, one.Clock.T) : DayClock.Warmth(one.Clock.S, one.Clock.T));
+            float nightC = m.nightAirC;
+            if (m.flatAir && m.nightArc) { var cs = one.Clock.S; float tn = Mathf.Repeat(one.Clock.T, DayClock.CycleS(cs)) - DayClock.DayS(cs); float arc = tn < 0f ? 0f : Mathf.Clamp01(tn / Mathf.Max(1f, DayClock.NightS(cs) - DayClock.TurnS(cs))); nightC = Mathf.Lerp(m.nightDuskC, m.nightDawnC, 1f - Mathf.Pow(1f - arc, Mathf.Max(1f, m.nightArcPow))); NightAirNow = nightC; } // WIND-1 night arc: the coldest at the dawn turn's start
+            float want = Mathf.Lerp(nightC, m.dayAirC, m.flatAir ? DayClock.Daylight(one.Clock.S, one.Clock.T) : DayClock.Warmth(one.Clock.S, one.Clock.T));
+            want += ColdShiftC; // FROZEN-1: the whole world colder, day and night
             one.AirShiftC = want - (p.airC + DayClock.Offset(snow.Settings.weather.calm.airC, one.Clock.Air, p.nightSwing));
         }
         bool wasNight; float nightFrom = -9999f;
         public event System.Action Respawned; // FREE-DAY-1: after a death, once he wakes at the first camp
         public string Phase { get; private set; } = "day";
+        public static float ColdShiftC; // FROZEN-1 (Camp/FrozenDead sets it): added to the area air, day and night, deg C
+        public float NightAirNow { get; private set; } // WIND-1: the night arc's air now (for gates and the play log)
         static float GustNow(float gustMs, float periodS)
         {
             float t = Time.time / Mathf.Max(0.5f, periodS);

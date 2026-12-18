@@ -14,7 +14,7 @@ namespace GE.Survival.Camp
     {
         WoodFireRig rig; WoodAxe axe; LoopRig loop; LoopInventory inv; LoopCraft craft; OneRig one; ColdBody cold; MoveBody body;
         int rounds, splits, burning = -1; bool pack, ready, hooked; string said = "";
-        Vector3 lastFeet; float stepM, shiverT, catchT, refusedT = -9f;
+        Vector3 lastFeet; float stepM, shiverT, catchT, refusedT = -9f, coldBreathT;
         // LoopSound id -> (clip, volume, pitch, 2D). Clips with no own recording take the nearest one (a guess); tool_break is played by
         // LoopCraft itself through Sfx, so it is not mapped here (it would sound twice)
         static readonly System.Collections.Generic.Dictionary<string, (string clip, float vol, float pitch, bool flat)> map =
@@ -69,6 +69,8 @@ namespace GE.Survival.Camp
             if (flat < 2f && Mathf.Abs(d.y) < 0.3f) { stepM += flat; if (stepM >= 0.75f) { stepM = 0f; Sfx.Play("footstep_snow", me, 0.35f); } }
             // the body: shivering, out of breath
             if (cold && cold.Warmth < cold.Cold.shiverAt && Time.time > shiverT) { shiverT = Time.time + 6f; Sfx.Play2D("shiver", 0.4f); }
+            // PLAY-FIX (Lead 12-19): the Cold stage was silent: a quiet cold breath every ~10 s from coldAt down to the shiver
+            else if (cold && cold.Warmth < cold.Cold.coldAt && cold.Warmth >= cold.Cold.shiverAt && Time.time > coldBreathT) { coldBreathT = Time.time + Random.Range(9f, 11f); Sfx.Play2D("cold_breath", 0.3f); }
             // loops: the nearest fire (small and big by kW), a dragged log, the wind
             float kw = NearFire(me, out var fat);
             Sfx.SetLoop(fireS, kw > 0.3f ? Mathf.Clamp01(kw / 3f) * (1f - 0.6f * Mathf.InverseLerp(6f, 20f, kw)) * 0.6f : 0f, fat);
@@ -78,7 +80,8 @@ namespace GE.Survival.Camp
             // FREE-DAY-1: the night's wind comes in with the recorded rise (32 s, it builds), the blizzard loop fading in under its end
             if (bliz && !wasBliz) { blizFrom = Time.time; Sfx.Play2D("wind_rise_night", 0.8f); } wasBliz = bliz;
             float blizIn = bliz ? Mathf.Clamp01((Time.time - blizFrom - 22f) / 10f) : 0f;
-            Sfx.SetLoop(windL, bliz ? 0.4f * (1f - blizIn) : Mathf.Clamp01(wms / 10f) * 0.35f + 0.05f, me); Sfx.SetLoop(windB, 0.5f * blizIn, me);
+            float hush = 1f - WindShelter.Quiet; // POST-WALL-1: behind a wall (any shelter) the wind is heard less
+            Sfx.SetLoop(windL, hush * (bliz ? 0.4f * (1f - blizIn) : Mathf.Clamp01(wms / 10f) * 0.35f + 0.05f), me); Sfx.SetLoop(windB, hush * 0.5f * blizIn, me);
         }
         void Sync()
         {

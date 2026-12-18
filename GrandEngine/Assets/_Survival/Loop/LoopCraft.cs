@@ -214,6 +214,7 @@ namespace GE.Survival.Loop
         public static int ExtraStrikes; // GUN-PLAY-3b: landed axe strikes that are not the wood rule's (an enemy hit): they wear the axe too
         const string PlaceNote = "left mouse or F: set the bench here"; int placedFrom;
         public bool ListShown;
+        public static System.Func<bool> BenchHook; public static System.Func<string> BenchLine; // FROZEN-1 (Coder 4, Lead grant 12-18): the clothes at the bench
         Material ghostMat, woodMat;
 
         public void StartBench()
@@ -297,6 +298,7 @@ namespace GE.Survival.Loop
         {
             var b = TheBench;
             if (ListShown) { ListShown = false; return; }
+            if (b.Built && BenchHook != null && BenchHook()) return; // FROZEN-1: F on the built bench with enough scraps makes the clothes
             if (b.Built) { ListShown = !ListShown; return; }
             if (SticksBench) { BenchSticks(b); return; } // BUILD-PLAY-1 (Lead 12-18): the bench costs sticks
             WoodPiece p = rig.Live ?? (rig.Hands.Count > 0 ? rig.Hands[rig.Hands.Count - 1] : null);
@@ -356,9 +358,9 @@ namespace GE.Survival.Loop
         public bool SledgeReady => TheBench != null && TheBench.Built && !SledgeMade && Haul && LogsByBench().Count >= settings.sledgeLogs && inv.Inv.CountOf("reeds") >= settings.sledgeCord;
         public string BenchList()
         {
-            if (SledgeMade) return "THE BENCH: next\n\nnothing more yet\n\nF closes";
+            if (SledgeMade) return (BenchLine?.Invoke() ?? "") + "THE BENCH: next\n\nnothing more yet\n\nF closes";
             int logs = LogsByBench().Count, cord = inv.Inv.CountOf("reeds");
-            return $"THE BENCH: next\n\nSLEDGE\n   big-wood logs by the bench   {logs} / {settings.sledgeLogs}\n   cord (reeds)   {cord} / {settings.sledgeCord}\n\n" +
+            return (BenchLine?.Invoke() ?? "") + $"THE BENCH: next\n\nSLEDGE\n   big-wood logs by the bench   {logs} / {settings.sledgeLogs}\n   cord (reeds)   {cord} / {settings.sledgeCord}\n\n" +
                 (SledgeReady ? "READY: click here to make it" : "fell a big tree with the axe, cut logs, bring them here") + "\n\nF closes";
         }
         public bool MakeSledge()

@@ -170,7 +170,7 @@ namespace GE.Survival.Loop
             bool fresh = mark == null || !mark.Falling; mark = first; return fresh;
         }
         // the general scatter (Items/WoodScatter, any ground host): the land here, the trees of the forest (burnt ones too), bare round the fire
-        public GE.Survival.Items.WoodScatter TheScatter { get; private set; }
+        public GE.Survival.Items.WoodScatter TheScatter { get; private set; } GE.Survival.Terrain.TerrainOne terr;
         void Scatter()
         {
             if (settings.scatter == null || !settings.scatter.on || !ns) return;
@@ -178,6 +178,7 @@ namespace GE.Survival.Loop
             if (TheScatter == null) { var g = one.Valley.Ground; TheScatter = new GE.Survival.Items.WoodScatter(settings.scatter, rig, (x, z) => g.SurfaceHeight(x, z), ns.Settings ? ns.Settings.seed * 31 + 11 : 31); }
             TheScatter.Bare = ns.Camp; TheScatter.Under.Clear();
             foreach (var t in axe.Trees) if (!t.Falling) TheScatter.Under.Add((t.At, WoodAxe.TrunkR(t))); // SIZE-C: the drawn trunk
+            if (!terr) terr = FindAnyObjectByType<GE.Survival.Terrain.TerrainOne>(); if (terr && terr.Trees) terr.Trees.StandingNear(one.Valley.Player.transform.position, settings.scatter.realM + settings.scatter.cellM * 1.5f, TheScatter.Under); // WOOD-PLENTY-1 (Coder 4, the Lead's one-off grant 12-17): the start's and the map's own trees get under-tree wood too
             TheScatter.Tick(one.Valley.Player.transform.position);
         }
         // the forest's fingerprint (count, positions, sizes); a new forest or a host replacing trees changes it, and the scatter waits

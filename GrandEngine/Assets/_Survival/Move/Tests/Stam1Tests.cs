@@ -130,8 +130,8 @@ namespace GE.Survival.Move.Tests
         {
             var s = S();
             var free = Go(s, _ => 0f, 100f, false, s.stamina.freeKg, false);
-            var round = Go(s, _ => 0f, 100f, false, 15f, false);
-            Debug.Log($"STAM1 100 m flat firm: carrying {s.stamina.freeKg} kg spent {free.Spent:0.0}; carrying 15 kg spent {round.Spent:0.0} ({round.Time:0} s)");
+            var round = Go(s, _ => 0f, 100f, false, s.stamina.freeKg + 5f, false); // STAM-2 12-18: freeKg 10 -> 20, so 5 kg over it (was 15 kg flat)
+            Debug.Log($"STAM1 100 m flat firm: carrying {s.stamina.freeKg} kg spent {free.Spent:0.0}; carrying {s.stamina.freeKg + 5f} kg spent {round.Spent:0.0} ({round.Time:0} s)");
             Assert.AreEqual(0f, free.Spent, 1e-4f); Assert.Greater(round.Spent, 10f, "noticeable");
         }
 

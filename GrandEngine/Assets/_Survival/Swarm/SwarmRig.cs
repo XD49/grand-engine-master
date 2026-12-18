@@ -1,0 +1,514 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+using GE.Survival.Core;
+using UnityEngine;
+using Debug = UnityEngine.Debug;
+
+namespace GE.Survival.Swarm
+{
+    // SWARM-1 (Lead 12-19): many cheap swarm machines. No per-enemy pathfinding, Animator, rigidbody or GameObject: plain arrays,
+    // shared flow maps (to the target; to the player for the ones that saw him) built a slice per frame, a spatial hash for keeping
+    // apart, procedural spike-leg motion, all drawn instanced (body, legs, the eye; corpses and debris). Only some get a
+    // pooled collider (body + an "eye" child; the close ones and those along the aim line) so the gun hits them through IHit. Grey box; every number is a start value.
+    // SWARM-1b (Lead 12-19, after the gun play): 2 body hits or 1 eye hit; waves come in clumps and lines (SpawnGroup); a body on a
+    // ledge jumps down (drops allowed) and an unreachable one scrambles to the nearest reachable cell.
+    [System.Serializable]
+    public sealed class SwarmSettings
+    {
+        [Tooltip("Run speed on the snow, m/s (min, max); a group shares one speed so clumps and lines hold together")] public Vector2 speedMs = new Vector2(4.2f, 5.4f);
+        [Tooltip("Turn rate toward the flow, deg/s")] public float turnDeg = 360f;
+        [Tooltip("Keep this far apart, m, and how hard")] public float apartM = 0.9f, apartPush = 6f;
+        [Tooltip("Body: length, width, height of the shell, m; its belly above the snow, m")] public Vector3 bodyM = new Vector3(0.7f, 0.42f, 0.22f); public float bellyM = 0.42f;
+        [Tooltip("Spike legs: stride, lift, steps per metre")] public float strideM = 0.32f, liftM = 0.12f, stepsPerM = 1.6f;
+        [Tooltip("Body hits that kill (director 12-19: 2); an eye hit always kills")] public int hits = 2;
+        [Tooltip("A body hit shoves it back, m/s")] public float knockMs = 3f;
+        [Tooltip("Colliders for this many (the gun's targets), within this range, m: every one within closeM first, then the ones nearest the camera's aim line (by angle), so any one you can see and aim at answers a shot")] public int colliders = 96; public float colliderRangeM = 150f, colliderCloseM = 4f;
+        [Tooltip("Flow map: cell size, m; rebuilt at most this often, s; CPU per frame for a rebuild in progress, ms")] public float flowCellM = 1f, flowEveryS = 0.2f, flowBudgetMs = 0.8f;
+        [Tooltip("Flow map: a local window this wide round the site (the sleeper), m; outside it they run straight at the window")] public float windowM = 128f;
+        [Tooltip("A climb higher than this between neighbouring cells blocks (a rock face), m per cell (0.9 at 1 m = 42 deg)")] public float maxStepM = 0.9f;
+        [Tooltip("A drop down higher than this between neighbouring cells blocks; lower ones they jump down, m")] public float dropM = 2.5f;
+        [Tooltip("Uphill: each metre of rise adds this many cells' cost; speed x (1 - this x the slope) going up")] public float climbCost = 4f, climbSlow = 0.8f;
+        [Tooltip("A wall cell in the way costs this many open cells (they go round if it is shorter, else gnaw through)")] public int wallCost = 25;
+        [Tooltip("Stop this far from the target, m")] public float reachM = 1.1f;
+        [Tooltip("Corpses lie this long, s, then sink away")] public float corpseS = 8f;
+    }
+
+    public sealed class SwarmRig : MonoBehaviour
+    {
+        public SwarmSettings settings = new SwarmSettings();
+        public static SwarmRig I { get; private set; }
+        public IGroundHost Host;
+
+        // ---------------- the agents (struct of arrays) ----------------
+        public const int Max = 1024;
+        public int Count { get; private set; }
+        public readonly Vector3[] Pos = new Vector3[Max];
+        public readonly Vector3[] Vel = new Vector3[Max];
+        readonly float[] yaw = new float[Max], gait = new float[Max], speed = new float[Max], hitT = new float[Max];
+        public readonly float[] Hp = new float[Max], LungeT = new float[Max];
+        // what each one is doing (SwarmLife sets it): Run = the flow to the target; Chase = the flow to the player; Go = straight at
+        // Goal (a burning piece); Drag = straight at Goal, slower, carrying the wood
+        public enum Mode : byte { Run, Chase, Go, Drag }
+        public readonly Mode[] Doing = new Mode[Max];
+        public readonly Vector3[] Goal = new Vector3[Max];
+        readonly byte[] alive = new byte[Max];
+        public int Alive { get; private set; }
+        public float UpdateMs { get; private set; }   // the swarm's own CPU time this frame (move + flow slices + draw lists)
+        public float FlowMs => main != null ? (float)main.BuildMs : 0f;          // one whole rebuild, ms (spread over frames)
+        public float FlowSliceMs => main != null ? (float)main.SliceMaxMs : 0f;  // the most one frame spent on it, ms
+        int stuck; public int StuckNow => stuck; // agents in the window with no reachable cell near them
+        public Vector3 Target;                         // where the flow leads (the player, the pulse source)
+        public bool FollowPlayer = true;
+        public Vector3 Site;              // the flow window's centre (the sleeper); unset = the player's start
+        bool siteSet; public void SetSite(Vector3 p) { Site = p; siteSet = true; main = null; hgt = null; }
+        // the world's own blocks the flat ground cannot see (the one world: open water; rocks): true = no way through
+        public System.Func<float, float, bool> Blocked;
+
+        void Awake() { I = this; }
+        void OnDestroy() { if (I == this) I = null; }
+
+        public int Spawn(Vector3 at, float yawDeg)
+        {
+            int k = -1; for (int i = 0; i < Count; i++) if (alive[i] == 0) { k = i; break; }
+            if (k < 0) { if (Count >= Max) return -1; k = Count++; }
+            Pos[k] = at; Vel[k] = Vector3.zero; yaw[k] = yawDeg; gait[k] = Random.value * 10f; speed[k] = Random.Range(settings.speedMs.x, settings.speedMs.y);
+            Hp[k] = Mathf.Max(1, settings.hits); hitT[k] = -9f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++;
+            return k;
+        }
+        public enum Shape { Clump, Line }
+        // a wave group: a tight clump (a disc packed at the keep-apart distance) or a line abreast, all at one speed
+        public int SpawnGroup(Vector3 at, Vector3 toward, int n, Shape shape)
+        {
+            toward.y = 0f; toward = toward.sqrMagnitude > 1e-4f ? toward.normalized : Vector3.forward; var side = Vector3.Cross(Vector3.up, toward);
+            float sp = Random.Range(settings.speedMs.x, settings.speedMs.y), yw = Mathf.Atan2(toward.x, toward.z) * Mathf.Rad2Deg, a = settings.apartM; int made = 0;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 p;
+                if (shape == Shape.Line) p = at + side * ((i - (n - 1) * 0.5f) * a * 1.15f) + toward * Random.Range(-0.25f, 0.25f);
+                else { float r = a * 0.62f * Mathf.Sqrt(i), ang = i * 2.39996f; p = at + side * (Mathf.Cos(ang) * r) + toward * (Mathf.Sin(ang) * r); }
+                if (Host != null && Host.Ground != null) { if (!Host.Ground.Contains(p.x, p.z)) continue; p.y = Host.Ground.SurfaceHeight(p.x, p.z); }
+                int k = Spawn(p, yw); if (k < 0) break; speed[k] = sp * Random.Range(0.97f, 1.03f); made++;
+            }
+            return made;
+        }
+        public void Kill(int k)
+        {
+            if (k < 0 || k >= Count || alive[k] == 0) return; alive[k] = 0; Alive--;
+            Died?.Invoke(k, Pos[k]);
+            Corpse(k);
+        }
+        public event System.Action<int, Vector3> Died; // agent, where (SwarmLife: scrap drops, a dragged piece let go)
+        public void Clear() { for (int i = 0; i < Count; i++) alive[i] = 0; Count = 0; Alive = 0; corpseN = 0; debrisN = 0; }
+        public bool IsAlive(int k) => k >= 0 && k < Count && alive[k] != 0;
+        public float Yaw(int k) => yaw[k];
+
+        // ---------------- the ground grid (the flow window) ----------------
+        int fnx, fnz; Vector2 fo; float fc; float[] hgt; byte[] open; byte[] wall; int[] wallId; int wallsVer = -1;
+        IBreakCell[] wallCells = new IBreakCell[0];
+        public int Nx => fnx; public int Nz => fnz;
+        void GridSetup()
+        {
+            if (!siteSet) Site = Host.StartPoint;
+            fc = settings.flowCellM; fnx = fnz = Mathf.Max(8, Mathf.RoundToInt(settings.windowM / fc)); fo = new Vector2(Site.x - fnx * fc * 0.5f, Site.z - fnz * fc * 0.5f);
+            int n = fnx * fnz; hgt = new float[n]; open = new byte[n]; wall = new byte[n]; wallId = new int[n]; wallsVer = -1;
+            ReadGround(); Walls();
+            hashHead = new int[n]; hashNext = new int[Max];
+            main = new Flow(this); toPlayer = new Flow(this);
+        }
+        public bool InWindow(Vector3 p) => hgt != null && p.x >= fo.x && p.z >= fo.y && p.x < fo.x + fnx * fc && p.z < fo.y + fnz * fc;
+        // the same ground the one world reads (the host's GroundData: firm ground + snow); off its grid or blocked by the world = closed
+        public void ReadGround()
+        {
+            var g = Host.Ground;
+            for (int z = 0; z < fnz; z++)
+                for (int x = 0; x < fnx; x++)
+                {
+                    float wx = fo.x + (x + 0.5f) * fc, wz = fo.y + (z + 0.5f) * fc; int c = z * fnx + x;
+                    bool on = g.Contains(wx, wz) && (Blocked == null || !Blocked(wx, wz));
+                    open[c] = (byte)(on ? 1 : 0); hgt[c] = on ? g.SurfaceHeight(wx, wz) : 0f;
+                }
+            if (main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); }
+        }
+        // a step from cell a to its neighbour b: -1 = no way (a rock face up, a drop too high, closed ground), else its cost
+        internal int StepCost(int a, int b)
+        {
+            if (open[b] == 0) return -1; float rise = hgt[b] - hgt[a];
+            if (rise > settings.maxStepM * fc || rise < -settings.dropM) return -1;
+            return 1 + Mathf.RoundToInt(Mathf.Max(0f, rise) * settings.climbCost) + (wall[b] != 0 ? settings.wallCost : 0);
+        }
+        Vector2Int CellOf(Vector3 p) => new Vector2Int(Mathf.Clamp(Mathf.FloorToInt((p.x - fo.x) / fc), 0, fnx - 1), Mathf.Clamp(Mathf.FloorToInt((p.z - fo.y) / fc), 0, fnz - 1));
+        int Idx(Vector3 p) { var c = CellOf(p); return c.y * fnx + c.x; }
+        void Walls()
+        {
+            System.Array.Clear(wall, 0, wall.Length); var all = BreakCells.All; if (wallCells.Length < all.Count) wallCells = new IBreakCell[all.Count];
+            for (int w = 0; w < all.Count; w++)
+            {
+                var c = all[w]; wallCells[w] = c; if (c == null || !c.Blocking) continue; var b = c.Bounds; if (!InWindow(b.max) && !InWindow(b.min)) continue; var a0 = CellOf(b.min); var a1 = CellOf(b.max);
+                for (int j = a0.y; j <= a1.y; j++) for (int i = a0.x; i <= a1.x; i++) { wall[j * fnx + i] = 1; wallId[j * fnx + i] = w; }
+            }
+            wallsVer = BreakCells.Version;
+        }
+        // the wall cell the flow leads it into next (it gnaws that), or null
+        public IBreakCell WallAhead(int k, out Vector3 at)
+        {
+            at = Vector3.zero; if (!IsAlive(k) || !InWindow(Pos[k])) return null; var f = FlowOf(k); if (f == Vector2.zero) return null;
+            var ahead = Pos[k] + new Vector3(f.x, 0f, f.y) * (fc * 0.9f); if (!InWindow(ahead)) return null; int c = Idx(ahead);
+            if (wall[c] == 0) return null; var w = wallCells[wallId[c]]; if (w == null || !w.Blocking) return null;
+            at = w.Bounds.ClosestPoint(Pos[k] + Vector3.up * 0.5f); return (at - Pos[k]).sqrMagnitude < 1.4f * 1.4f ? w : null;
+        }
+
+        // ---------------- the flow maps (built in slices) ----------------
+        // Dijkstra on the grid with small integer costs (a bucket queue, 4 neighbours), then each cell points at its cheapest of 8
+        // neighbours (smooth diagonals). One rebuild runs over several frames (flowBudgetMs each) into spare arrays, then swaps in, so
+        // no frame pays for a whole one.
+        internal sealed class Flow
+        {
+            readonly SwarmRig g; public int[] Cost; public Vector2[] Dir; int[] work; Vector2[] dwork;
+            readonly List<int>[] buckets = new List<int>[64]; int cur, left, bi, row, phase; // phase 0 idle, 1 costs, 2 directions
+            public Vector2Int Built = new Vector2Int(int.MinValue, 0), Doing; public int WallsVer = -1; public float T = -9f;
+            public double BuildMs, SliceMaxMs; double acc;
+            public bool Busy => phase != 0; public bool Ready => Built.x != int.MinValue || everBuilt; bool everBuilt;
+            public Flow(SwarmRig g)
+            {
+                this.g = g; int n = g.fnx * g.fnz; Cost = new int[n]; work = new int[n]; Dir = new Vector2[n]; dwork = new Vector2[n];
+                for (int i = 0; i < n; i++) Cost[i] = int.MaxValue; for (int i = 0; i < buckets.Length; i++) buckets[i] = new List<int>(256);
+            }
+            public void Begin(Vector2Int t)
+            {
+                Doing = t; WallsVer = g.wallsVer; for (int i = 0; i < work.Length; i++) work[i] = int.MaxValue; foreach (var b in buckets) b.Clear();
+                int t0 = t.y * g.fnx + t.x; work[t0] = 0; buckets[0].Add(t0); cur = 0; left = 1; bi = 0; row = 0; phase = 1; acc = 0; SliceMaxMs = 0;
+            }
+            public void Step(double budgetMs)
+            {
+                var sw = Stopwatch.StartNew(); int nb = buckets.Length, fnx = g.fnx, fnz = g.fnz;
+                while (phase == 1)
+                {
+                    if (left <= 0) { phase = 2; break; }
+                    var bk = buckets[cur % nb]; bool outOfTime = false;
+                    for (; bi < bk.Count; bi++)
+                    {
+                        if ((bi & 127) == 127 && sw.Elapsed.TotalMilliseconds > budgetMs) { outOfTime = true; break; }
+                        int c = bk[bi]; left--; if (work[c] != cur) continue;
+                        int cx = c % fnx, cz = c / fnx;
+                        for (int d = 0; d < 4; d++)
+                        {
+                            int x = cx + (d == 0 ? 1 : d == 1 ? -1 : 0), z = cz + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                            if (x < 0 || z < 0 || x >= fnx || z >= fnz) continue;
+                            int n = z * fnx + x, w = g.StepCost(n, c); if (w < 0) continue; w = Mathf.Clamp(w, 1, nb - 1); int nc = cur + w;
+                            if (nc < work[n]) { work[n] = nc; buckets[nc % nb].Add(n); left++; }
+                        }
+                    }
+                    if (outOfTime) break;
+                    bk.Clear(); bi = 0; cur++;
+                    if (sw.Elapsed.TotalMilliseconds > budgetMs) break;
+                }
+                while (phase == 2 && row < fnz)
+                {
+                    int z = row++;
+                    for (int x = 0; x < fnx; x++)
+                    {
+                        int c = z * fnx + x, best = work[c]; Vector2 dir = Vector2.zero;
+                        for (int dz = -1; dz <= 1; dz++)
+                            for (int dx = -1; dx <= 1; dx++)
+                            {
+                                if (dx == 0 && dz == 0) continue; int xx = x + dx, zz = z + dz; if (xx < 0 || zz < 0 || xx >= fnx || zz >= fnz) continue;
+                                int v = work[zz * fnx + xx]; if (v >= best) continue; if (g.StepCost(c, zz * fnx + xx) < 0) continue;
+                                if (dx != 0 && dz != 0 && (g.StepCost(c, z * fnx + xx) < 0 || g.StepCost(c, zz * fnx + x) < 0)) continue;
+                                best = v; dir = new Vector2(dx, dz);
+                            }
+                        dwork[c] = dir.normalized;
+                    }
+                    if (sw.Elapsed.TotalMilliseconds > budgetMs) break;
+                }
+                if (phase == 2 && row >= fnz)
+                {
+                    var t = Cost; Cost = work; work = t; var d = Dir; Dir = dwork; dwork = d; Built = Doing; everBuilt = true; phase = 0;
+                }
+                double ms = sw.Elapsed.TotalMilliseconds; acc += ms; SliceMaxMs = System.Math.Max(SliceMaxMs, ms); if (phase == 0) BuildMs = acc;
+            }
+        }
+        Flow main, toPlayer;
+        void Keep(Flow f, Vector3 to)
+        {
+            var tc = CellOf(to);
+            if (!f.Busy && (tc != f.Built || f.WallsVer != wallsVer) && Time.time - f.T >= settings.flowEveryS) { f.T = Time.time; f.Begin(tc); }
+            if (f.Busy) f.Step(settings.flowBudgetMs);
+        }
+        Vector2 FlowOf(int k) { var f = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; return f.Ready ? f.Dir[Idx(Pos[k])] : Vector2.zero; }
+        public Vector2 FlowAt(Vector3 p) => main != null && main.Ready ? main.Dir[Idx(p)] : Vector2.zero;
+        public bool Reachable(Vector3 p) => main != null && main.Ready && InWindow(p) && main.Cost[Idx(p)] != int.MaxValue; // the flow to the target reaches here
+        public bool WallAt(Vector3 p) => wall != null && InWindow(p) && wall[Idx(p)] != 0;
+
+        // ---------------- the spatial hash (keeping apart) ----------------
+        int[] hashHead, hashNext;
+        void Hash()
+        {
+            for (int i = 0; i < hashHead.Length; i++) hashHead[i] = -1;
+            for (int k = 0; k < Count; k++) { if (alive[k] == 0 || !InWindow(Pos[k])) continue; int h = Idx(Pos[k]); hashNext[k] = hashHead[h]; hashHead[h] = k; }
+        }
+        // the live ones within r of p (the hash: inside the window only)
+        public int Near(Vector3 p, float r, List<int> into)
+        {
+            into.Clear(); if (hashHead == null || !InWindow(p)) return 0; var c = CellOf(p); int n = Mathf.CeilToInt(r / fc); float r2 = r * r;
+            for (int z = Mathf.Max(0, c.y - n); z <= Mathf.Min(fnz - 1, c.y + n); z++)
+                for (int x = Mathf.Max(0, c.x - n); x <= Mathf.Min(fnx - 1, c.x + n); x++)
+                    for (int o = hashHead[z * fnx + x]; o >= 0; o = hashNext[o]) if (alive[o] != 0 && (Pos[o] - p).sqrMagnitude <= r2) into.Add(o);
+            return into.Count;
+        }
+
+        // ---------------- update ----------------
+        float hostLookT = -9f;
+        void FindHost()
+        {
+            if (Time.time - hostLookT < 1f) return; hostLookT = Time.time;
+            Host = FindAnyObjectByType<SwarmHost>();
+            if (Host == null) foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb is IGroundHost h && h.Ready) { Host = h; break; }
+        }
+        public int Chasers { get; private set; }
+        public bool Frozen; // gates: hold every one where it stands (the hit pool, the hash and the drawing still run)
+        void Update()
+        {
+            if (Host == null) FindHost();
+            if (Host == null || !Host.Ready || Host.Ground == null) return;
+            if (hgt == null || main == null) GridSetup();
+            var sw = Stopwatch.StartNew(); float dt = Mathf.Min(Time.deltaTime, 0.05f); var S = settings; var g = Host.Ground;
+            var me = Host.Player ? Host.Player.transform.position : Target;
+            if (FollowPlayer && Host.Player) Target = me;
+            if (BreakCells.Version != wallsVer) Walls();
+            Keep(main, Target);
+            Chasers = 0; for (int k = 0; k < Count; k++) if (alive[k] != 0 && Doing[k] == Mode.Chase) Chasers++;
+            if (!FollowPlayer && Chasers > 0 && Host.Player) Keep(toPlayer, me);
+            Hash(); stuck = 0;
+            float apart2 = S.apartM * S.apartM, turn = S.turnDeg * dt;
+            for (int k = 0; k < Count; k++)
+            {
+                if (alive[k] == 0 || Frozen) continue;
+                var p = Pos[k]; var m = Doing[k]; var tgt = m == Mode.Chase ? me : m == Mode.Go || m == Mode.Drag ? Goal[k] : Target;
+                var to = tgt - p; to.y = 0f; float dist = to.magnitude;
+                Vector2 f; bool scramble = false; float stopAt = m == Mode.Run || m == Mode.Chase ? S.reachM : 0.2f;
+                if (!InWindow(p)) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist); // off the flow window (a carried core far away): straight at the target
+                else if (m == Mode.Go || m == Mode.Drag || (dist < 6f && Mathf.Abs(tgt.y - p.y) < 1f)) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
+                else
+                {
+                    var fl = m == Mode.Chase && !FollowPlayer ? toPlayer : main;
+                    if (!fl.Ready) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
+                    else
+                    {
+                        int c0 = Idx(p); f = fl.Dir[c0];
+                        if (fl.Cost[c0] == int.MaxValue) { f = Escape(fl, p); scramble = true; if (f == Vector2.zero) stuck++; } // on a ledge or in a pocket: to the nearest reachable cell
+                    }
+                }
+                float run = speed[k] * (m == Mode.Drag ? 0.45f : 1f);
+                Vector3 want = new Vector3(f.x, 0f, f.y) * (dist > stopAt ? run : 0f);
+                // keep apart: the 3x3 cells round it
+                Vector3 push = Vector3.zero;
+                if (InWindow(p))
+                {
+                    var c = CellOf(p);
+                    for (int dz = -1; dz <= 1; dz++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            int x = c.x + dx, z = c.y + dz; if (x < 0 || z < 0 || x >= fnx || z >= fnz) continue;
+                            for (int o = hashHead[z * fnx + x]; o >= 0; o = hashNext[o])
+                            {
+                                if (o == k) continue; var d = p - Pos[o]; d.y = 0f; float d2 = d.sqrMagnitude;
+                                if (d2 < apart2 && d2 > 1e-6f) { float dd = Mathf.Sqrt(d2); push += d / dd * (S.apartM - dd); }
+                            }
+                        }
+                }
+                var v = Vector3.MoveTowards(Vel[k], want + push * S.apartPush, 18f * dt);
+                var np = p + v * dt;
+                if (!scramble && InWindow(p) && InWindow(np))
+                {
+                    int a = Idx(p), b = Idx(np);
+                    if (a != b && (StepCost(a, b) < 0 || wall[b] != 0)) { v = Vector3.zero; np = p; } // a rock face up / a drop too high / a standing wall cell (gnawed till it falls): no way here
+                    else if (a != b) { float rise = hgt[b] - hgt[a]; if (rise > 0f) { float slow = Mathf.Clamp(1f - S.climbSlow * rise / fc, 0.4f, 1f); v *= slow; np = p + v * dt; } }
+                }
+                Vel[k] = v; p = np;
+                if (!g.Contains(p.x, p.z)) { p.x = Mathf.Clamp(p.x, g.Origin.x + 0.5f, g.Origin.x + g.SizeX - 0.5f); p.z = Mathf.Clamp(p.z, g.Origin.y + 0.5f, g.Origin.y + g.SizeZ - 0.5f); }
+                p.y = g.SurfaceHeight(p.x, p.z); Pos[k] = p;
+                float hs = new Vector2(v.x, v.z).magnitude;
+                if (m == Mode.Drag && hs > 0.2f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(-v.x, -v.z) * Mathf.Rad2Deg, turn); // backs away, the wood in its jaws
+                else if (hs > 0.2f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, turn);
+                else if (m == Mode.Chase && dist > 0.1f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, turn);
+                gait[k] += hs * dt * S.stepsPerM * Mathf.PI * 2f;
+            }
+            Colliders();
+            Dead(dt);
+            Draw();
+            UpdateMs = (float)sw.Elapsed.TotalMilliseconds;
+        }
+        // the nearest reachable cell within 6 cells, any step allowed (they scramble and jump): its direction, or zero
+        Vector2 Escape(Flow fl, Vector3 p)
+        {
+            var c = CellOf(p); int best = -1; float bd = float.MaxValue;
+            for (int r = 1; r <= 6 && best < 0; r++)
+                for (int z = c.y - r; z <= c.y + r; z++)
+                    for (int x = c.x - r; x <= c.x + r; x++)
+                    {
+                        if (x < 0 || z < 0 || x >= fnx || z >= fnz || (Mathf.Abs(x - c.x) != r && Mathf.Abs(z - c.y) != r)) continue;
+                        int i = z * fnx + x; if (open[i] == 0 || fl.Cost[i] == int.MaxValue) continue; float d = (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y);
+                        if (d < bd) { bd = d; best = i; }
+                    }
+            if (best < 0) return Vector2.zero;
+            return new Vector2(best % fnx - c.x, best / fnx - c.y).normalized;
+        }
+
+        // ---------------- corpses and debris (seen: a kill flips it over, bits fly, it lies, then sinks) ----------------
+        const int MaxCorpse = 384, MaxDebris = 1536;
+        readonly Vector3[] cPos = new Vector3[MaxCorpse]; readonly float[] cYaw = new float[MaxCorpse], cT = new float[MaxCorpse], cRoll = new float[MaxCorpse]; int corpseN, corpseNext;
+        readonly Vector3[] dPos = new Vector3[MaxDebris], dVel = new Vector3[MaxDebris], dSpin = new Vector3[MaxDebris]; readonly float[] dT = new float[MaxDebris]; int debrisN, debrisNext;
+        void Corpse(int k)
+        {
+            int i = corpseNext; corpseNext = (corpseNext + 1) % MaxCorpse; corpseN = Mathf.Min(MaxCorpse, corpseN + 1);
+            cPos[i] = Pos[k]; cYaw[i] = yaw[k]; cT[i] = 0f; cRoll[i] = Random.value < 0.5f ? 1f : -1f;
+            Debris(Pos[k] + Vector3.up * (settings.bellyM + 0.1f), 5, Vel[k] * 0.4f + Vector3.up * 1.5f, 3.5f);
+        }
+        public void Debris(Vector3 at, int n, Vector3 baseVel, float spread)
+        {
+            for (int j = 0; j < n; j++)
+            {
+                int i = debrisNext; debrisNext = (debrisNext + 1) % MaxDebris; debrisN = Mathf.Min(MaxDebris, debrisN + 1);
+                dPos[i] = at; dVel[i] = baseVel + Random.insideUnitSphere * spread + Vector3.up * Random.Range(0.5f, 2.5f); dT[i] = 0f; dSpin[i] = Random.insideUnitSphere * 720f;
+            }
+        }
+        void Dead(float dt)
+        {
+            var g = Host.Ground;
+            for (int i = 0; i < corpseN; i++) cT[i] += dt;
+            for (int i = 0; i < debrisN; i++)
+            {
+                if (dT[i] > 3f) continue; dT[i] += dt; dVel[i] += Vector3.down * 9.8f * dt; var p = dPos[i] + dVel[i] * dt;
+                if (g.Contains(p.x, p.z)) { float y = g.SurfaceHeight(p.x, p.z); if (p.y < y) { p.y = y; dVel[i] = Vector3.zero; } }
+                dPos[i] = p;
+            }
+        }
+
+        // ---------------- drawing (instanced) ----------------
+        Mesh cube, ball; Material bodyMat, legMat, eyeMat, flashMat, deadMat; RenderParams rpBody, rpLeg, rpEye, rpFlash, rpDead;
+        readonly List<Matrix4x4> mBody = new List<Matrix4x4>(Max), mLeg = new List<Matrix4x4>(Max * 8), mEye = new List<Matrix4x4>(Max), mFlash = new List<Matrix4x4>(64), mDead = new List<Matrix4x4>(MaxCorpse + MaxDebris);
+        static readonly Vector3[] hips = { new Vector3(-0.5f, 0f, 0.38f), new Vector3(0.5f, 0f, 0.38f), new Vector3(-0.5f, 0f, -0.38f), new Vector3(0.5f, 0f, -0.38f) };
+        void Draw()
+        {
+            if (!cube)
+            {
+                var a = GameObject.CreatePrimitive(PrimitiveType.Cube); cube = a.GetComponent<MeshFilter>().sharedMesh; Destroy(a);
+                var b = GameObject.CreatePrimitive(PrimitiveType.Sphere); ball = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b);
+                bodyMat = Mat(new Color(0.16f, 0.16f, 0.17f), Color.black); legMat = Mat(new Color(0.10f, 0.10f, 0.11f), Color.black); eyeMat = Mat(new Color(1f, 0.45f, 0.15f), new Color(4f, 1.4f, 0.4f));
+                flashMat = Mat(new Color(0.85f, 0.85f, 0.82f), new Color(1.2f, 1.1f, 1f)); deadMat = Mat(new Color(0.09f, 0.09f, 0.095f), Color.black);
+                var wb = new Bounds(Vector3.zero, Vector3.one * 20000f);
+                rpBody = new RenderParams(bodyMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, receiveShadows = true, worldBounds = wb };
+                rpLeg = new RenderParams(legMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, worldBounds = wb };
+                rpEye = new RenderParams(eyeMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, worldBounds = wb };
+                rpFlash = new RenderParams(flashMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, worldBounds = wb };
+                rpDead = new RenderParams(deadMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, receiveShadows = true, worldBounds = wb };
+            }
+            mBody.Clear(); mLeg.Clear(); mEye.Clear(); mFlash.Clear(); mDead.Clear(); var S = settings; var bm = S.bodyM; float now = Time.time;
+            for (int k = 0; k < Count; k++)
+            {
+                if (alive[k] == 0) continue;
+                float bob = Mathf.Abs(Mathf.Sin(gait[k])) * 0.04f, lunge = Mathf.Clamp01(1f - (now - LungeT[k]) / 0.35f), l2 = Mathf.Sin(lunge * Mathf.PI);
+                var rot = Quaternion.Euler(-l2 * 25f + (Doing[k] == Mode.Drag ? 12f : 0f), yaw[k], 0f); var c = Pos[k] + Vector3.up * (S.bellyM + bm.z * 0.5f + bob) + rot * Vector3.forward * (l2 * 0.35f);
+                bool flash = now - hitT[k] < 0.09f;
+                (flash ? mFlash : mBody).Add(Matrix4x4.TRS(c, rot, new Vector3(bm.y, bm.z, bm.x)));
+                mEye.Add(Matrix4x4.TRS(c + rot * new Vector3(0f, bm.z * 0.25f, bm.x * 0.5f), rot, Vector3.one * 0.13f));
+                for (int l = 0; l < 4; l++)
+                {
+                    var h = hips[l]; var hip = c + rot * new Vector3(h.x * bm.y, -bm.z * 0.3f, h.z * bm.x);
+                    float ph = gait[k] + (l == 0 || l == 3 ? 0f : Mathf.PI); float sw = Mathf.Sin(ph), up = Mathf.Max(0f, Mathf.Cos(ph));
+                    var ry = Quaternion.Euler(0f, yaw[k], 0f);
+                    var foot = Pos[k] + ry * new Vector3(h.x * bm.y * 1.7f, 0f, h.z * bm.x * 1.25f + sw * S.strideM * 0.5f) + Vector3.up * up * S.liftM;
+                    // a knee: the spike bends up and out (two segments)
+                    var knee = (hip + foot) * 0.5f + Vector3.up * 0.16f + ry * new Vector3(Mathf.Sign(h.x) * 0.12f, 0f, 0f);
+                    Seg(mLeg, hip, knee, 0.05f); Seg(mLeg, knee, foot, 0.035f);
+                }
+            }
+            // corpses: flipped onto the back in 0.3 s, legs curled up, sink into the snow over the last 2 s
+            for (int i = 0; i < corpseN; i++)
+            {
+                float t = cT[i]; if (t > S.corpseS) continue; float flip = Mathf.SmoothStep(0f, 1f, t / 0.3f), sink = Mathf.Clamp01((t - (S.corpseS - 2f)) / 2f);
+                var rot = Quaternion.Euler(0f, cYaw[i], 0f) * Quaternion.Euler(0f, 0f, 170f * flip * cRoll[i]);
+                var c = cPos[i] + Vector3.up * (bm.z * 0.5f + 0.05f - sink * 0.4f);
+                mDead.Add(Matrix4x4.TRS(c, rot, new Vector3(bm.y, bm.z, bm.x)));
+                for (int l = 0; l < 4; l++) { var h = hips[l]; var hip = c + rot * new Vector3(h.x * bm.y, -bm.z * 0.5f, h.z * bm.x); var tip = hip + rot * new Vector3(h.x * 0.25f, -0.3f, h.z * 0.12f); Seg(mDead, hip, tip, 0.04f); }
+            }
+            for (int i = 0; i < debrisN; i++) { if (dT[i] > 3f) continue; float s = 0.07f * Mathf.Clamp01((3f - dT[i]) / 0.5f); mDead.Add(Matrix4x4.TRS(dPos[i], Quaternion.Euler(dSpin[i] * dT[i]), new Vector3(s, s * 0.6f, s * 1.4f))); }
+            if (mBody.Count > 0) Graphics.RenderMeshInstanced(rpBody, cube, 0, mBody);
+            if (mFlash.Count > 0) Graphics.RenderMeshInstanced(rpFlash, cube, 0, mFlash);
+            if (mLeg.Count > 0) Graphics.RenderMeshInstanced(rpLeg, cube, 0, mLeg);
+            if (mEye.Count > 0) Graphics.RenderMeshInstanced(rpEye, ball, 0, mEye);
+            if (mDead.Count > 0) Graphics.RenderMeshInstanced(rpDead, cube, 0, mDead);
+        }
+        static void Seg(List<Matrix4x4> into, Vector3 a, Vector3 b, float w) { var d = b - a; float n = d.magnitude; if (n < 1e-4f) return; into.Add(Matrix4x4.TRS((a + b) * 0.5f, Quaternion.FromToRotation(Vector3.up, d / n), new Vector3(w, n, w))); }
+        static Material Mat(Color c, Color glow)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { enableInstancing = true }; m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", 0.15f);
+            if (glow.maxColorComponent > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", glow); }
+            return m;
+        }
+
+        // ---------------- hit colliders (pooled: the close ones, then the ones along the aim line) ----------------
+        // The body carries the IHit; the eye is a child collider named "eye" with none of its own, so the gun finds the body's IHit from
+        // either (one target per machine for pierce and bounce) and reads the weak point from the collider's name.
+        sealed class Proxy : MonoBehaviour, IHit
+        {
+            public SwarmRig Rig; public int K = -1;
+            public void Hit(float dmg, Vector3 point, bool weakPoint) { if (Rig) Rig.HitAgent(K, dmg, point, weakPoint); }
+        }
+        readonly List<Proxy> pool = new List<Proxy>(); readonly List<int> near = new List<int>(); float[] nearD;
+        public int CollidersOn { get; private set; }
+        public float PoolMs { get; private set; } // choosing the pool this frame, ms
+        public bool HasCollider(int k) { for (int i = 0; i < pool.Count && i < CollidersOn; i++) if (pool[i].K == k) return true; return false; }
+        public static int AgentOf(Collider c) { var p = c ? c.GetComponentInParent<Proxy>() : null; return p ? p.K : -1; }
+        void Colliders()
+        {
+            var S = settings; if (S.colliders <= 0 || !Host.Player) return;
+            while (pool.Count < S.colliders)
+            {
+                var go = new GameObject("swarm hit " + pool.Count); go.transform.SetParent(transform, false); go.layer = gameObject.layer;
+                go.AddComponent<BoxCollider>(); var pb = go.AddComponent<Proxy>(); pb.Rig = this;
+                var ego = new GameObject("eye"); ego.transform.SetParent(go.transform, false); ego.AddComponent<SphereCollider>().radius = 0.5f;
+                var rb = go.AddComponent<Rigidbody>(); rb.isKinematic = true;
+                pool.Add(pb);
+            }
+            var sw = Stopwatch.StartNew();
+            var me = Host.Player.transform.position; float r2 = S.colliderRangeM * S.colliderRangeM, close2 = S.colliderCloseM * S.colliderCloseM; near.Clear();
+            if (nearD == null || nearD.Length < Max) nearD = new float[Max];
+            // the aim line: the camera's ray (the gun's aim point comes from it); key = the angle off it (close ones first, key -1)
+            var camT = Host.Camera ? Host.Camera.transform : null; var camAt = camT ? camT.position : me + Vector3.up * 1.6f; var fwd = camT ? camT.forward : Host.Player.transform.forward;
+            float mid = S.bellyM + S.bodyM.z * 0.5f;
+            for (int k = 0; k < Count; k++)
+            {
+                if (alive[k] == 0) continue; float d = (Pos[k] - me).sqrMagnitude; if (d > r2) continue;
+                if (d <= close2) { near.Add(k); nearD[k] = -1f; continue; }
+                var to = Pos[k] + Vector3.up * mid - camAt; float n = to.magnitude; nearD[k] = n > 1e-3f ? 1f - Vector3.Dot(to / n, fwd) : 0f; near.Add(k);
+            }
+            if (near.Count > pool.Count) near.Sort((a, b) => nearD[a].CompareTo(nearD[b]));
+            PoolMs = (float)sw.Elapsed.TotalMilliseconds;
+            var bm = S.bodyM; CollidersOn = Mathf.Min(near.Count, pool.Count);
+            for (int i = 0; i < pool.Count; i++)
+            {
+                var pb = pool[i]; bool on = i < near.Count;
+                if (pb.gameObject.activeSelf != on) pb.gameObject.SetActive(on);
+                if (!on) { pb.K = -1; continue; }
+                int k = near[i]; pb.K = k; var rot = Quaternion.Euler(0f, yaw[k], 0f);
+                var c = Pos[k] + Vector3.up * (S.bellyM + bm.z * 0.5f);
+                pb.transform.SetPositionAndRotation(c, rot); pb.transform.localScale = new Vector3(bm.y, bm.z * 1.6f, bm.x);
+                var eye = pb.transform.GetChild(0); eye.localPosition = new Vector3(0f, 0.25f, 0.5f); eye.localScale = new Vector3(0.15f / bm.y, 0.15f / (bm.z * 1.6f), 0.15f / bm.x);
+            }
+        }
+        public System.Action<int, Vector3, bool, bool> OnHit; // agent, point, weak point, killed (the swarm's own seen/heard hook)
+        public int Kills { get; private set; }
+        float dieSndT, hitSndT;
+        public void HitAgent(int k, float dmg, Vector3 point, bool weak)
+        {
+            if (!IsAlive(k)) return; Hp[k] = weak ? 0f : Hp[k] - 1f; bool dead = Hp[k] <= 0f; hitT[k] = Time.time;
+            if (!dead) { var away = Pos[k] - point; away.y = 0f; if (away.sqrMagnitude > 1e-4f) Vel[k] += away.normalized * settings.knockMs; }
+            // many die at once: one die sound per 50 ms (the shared pool has 16 voices), each a little apart in pitch
+            if (dead && Time.time - dieSndT > 0.05f) { dieSndT = Time.time; Sfx.Play("machine_die", point, 1f, Random.Range(0.85f, 1.2f)); }
+            else if (!dead && Time.time - hitSndT > 0.03f) { hitSndT = Time.time; Sfx.Play("bullet_hit", point, 0.5f, Random.Range(0.8f, 0.95f)); }
+            if (dead) { Kills++; Kill(k); }
+            OnHit?.Invoke(k, point, weak, dead);
+        }
+    }
+}

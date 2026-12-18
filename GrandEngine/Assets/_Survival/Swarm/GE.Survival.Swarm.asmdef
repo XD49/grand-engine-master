@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.Swarm",
+    "rootNamespace": "GE.Survival.Swarm",
+    "references": ["GE.Survival.Core", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Snow", "GE.Survival.Loop", "GE.Survival.Inventory", "GE.Survival.Items", "GE.Survival.One", "GE.Survival.Terrain", "GE.Survival.Move", "GE.Survival.WeatherLook", "Unity.InputSystem"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
