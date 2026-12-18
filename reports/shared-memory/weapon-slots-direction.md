@@ -27,3 +27,5 @@ Lead's proposal (awaiting answer): the layer is HEAT ROUTING in the pack ([[pack
 - Ammunition: not sure. It could be our difference from PoE (the choice comes from managing/crafting/carrying it, and it fits Factorio-style crafting + logistics), but it may be a pain players do not want (Minecraft's Infinity bow). Try it in play, then decide how we get it.
 - Still unsolved, for later: what kind of enemy; what passive layer of our own, if any.
 Lead's sprint reading (told to him): one gun, 6 slots, 4 mods chosen to combine (three at once, pierce, bounce, burst on hit), ammo behind an on/off switch so he can feel both in the playground.
+
+**12-19 ~03:30 VERDICT after playing Survival_GunPlay on the laptop (first play): "I love the gun idea. It is fun and enjoyable to see a lot of enemies die at once. It is satisfying with mods. Since the beginning it is also very hard to choose all."** Gun + stacking mods = proven fun, keep and build on it. Lead's reading of the last sentence (unconfirmed): choosing which mods to slot already feels like a real, hard choice with only four. Ammo on/off verdict not given yet.
