@@ -21,7 +21,31 @@ namespace GE.Survival.Swarm
             if (kb.digit1Key.wasPressedThisFrame) Send(SwarmRig.Shape.Clump, 12, 0f);
             if (kb.digit2Key.wasPressedThisFrame) Send(SwarmRig.Shape.Line, 10, 0f);
             if (kb.digit3Key.wasPressedThisFrame) Wave();
-            if (kb.digit0Key.wasPressedThisFrame) rig.Clear();
+            if (kb.digit0Key.wasPressedThisFrame) { rig.Clear(); foreach (var b in SwarmBreaker.All.ToArray()) Destroy(b.gameObject); }
+            if (kb.digit4Key.wasPressedThisFrame) { var at = Ahead(0f, 35f); at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z); SwarmBreaker.Make(at, rig.Host.Player.transform.position - at); }
+            if (kb.tKey.wasPressedThisFrame) Tune = !Tune;
+        }
+        // SWARM-1d (Lead 12-19): the siege sliders (Alt+T): the wave at the start and at the end, the thaw length, the most alive.
+        // They change the Play copy of the sleeper's settings only; balance is the director's.
+        public bool Tune;
+        void LateUpdate() { if (Tune) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
+        void Sliders()
+        {
+            if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
+            float w = 430f, x = Screen.width - w - 12f, y = 60f;
+            GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 214f), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 214f), GUIContent.none);
+            GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
+            S.wave.x = Mathf.Round(Row(ref y, x, w, "wave at the start", S.wave.x, 1f, 30f, "0"));
+            S.wave.y = Mathf.Round(Row(ref y, x, w, "wave at the end", S.wave.y, 2f, 80f, "0"));
+            S.thawS = Mathf.Round(Row(ref y, x, w, "thaw length, s", S.thawS, 60f, 600f, "0") / 10f) * 10f;
+            S.maxAlive = Mathf.RoundToInt(Row(ref y, x, w, "most alive at once", S.maxAlive, 20f, 200f, "0"));
+            S.breakersMax = Mathf.RoundToInt(Row(ref y, x, w, "wall breakers at once", S.breakersMax, 0f, 4f, "0"));
+            foreach (var o in SwarmSleeper.All) if (o != slp) { var T = o.settings; T.wave = S.wave; T.thawS = S.thawS; T.maxAlive = S.maxAlive; T.breakersMax = S.breakersMax; }
+        }
+        float Row(ref float y, float x, float w, string name, float v, float min, float max, string fmt)
+        {
+            GUI.Label(new Rect(x, y, 190f, 24f), name, st); float nv = GUI.HorizontalSlider(new Rect(x + 195f, y + 8f, 170f, 20f), v, min, max);
+            GUI.Label(new Rect(x + 375f, y, 60f, 24f), nv.ToString(fmt), st); y += 30f; return nv;
         }
         Vector3 Ahead(float offDeg, float m)
         {
@@ -51,7 +75,8 @@ namespace GE.Survival.Swarm
         void OnGUI()
         {
             if (!rig) return; if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15 };
-            string l = $"Alt+1 clump   Alt+2 line   Alt+3 wave   Alt+0 clear      alive {rig.Alive}   killed {rig.Kills}";
+            if (Tune) Sliders();
+            string l = $"Alt+1 clump   Alt+2 line   Alt+3 wave   Alt+4 breaker   Alt+T siege sliders   Alt+0 clear      alive {rig.Alive}   killed {rig.Kills}";
             if (life) l += $"   bites {life.Bites}   drags {life.Drags}   scrap {life.ScrapsTaken}";
             GUI.color = new Color(1f, 1f, 1f, 0.75f); GUI.Label(new Rect(16f, Screen.height - 34f, Screen.width - 32f, 26f), l, st); GUI.color = Color.white;
         }
