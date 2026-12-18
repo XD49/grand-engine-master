@@ -945,3 +945,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director played GUN-PLAY 2 and likes it (see gun-play-2-verdict-12-19). Coder 2 told "done": F fix, then GUN-PLAY 3 (axe always swings, rusher sliders, bigger carry + refill feedback, hint removed), then GRID-1 + ammo box block.
 - Coder 4: re-running the PLAY-FIX gate in a window to prove the box hint and frost by eye; then the 2 tests, then SWARM-1b.
 - Owed to the director: gun-mechanic brainstorm (he asked); sequence-mods talk later.
+
+## Update 206 (12-19 evening)
+- Coder 4 coder4/pull1-wip 406fb827: PLAY-FIX b (hint + frost proven, cold breath sound), SWARM-1b and SWARM-1c PASSED (sleeper thaw 181 s, 14 pulses 22 -> 4.4 s, core on the back, escape at 150 m; far bodies hittable by aim-line pool; walls now stop bodies). Now on d = wall breaker + bigger end waves (30-40, 100+ alive) + pulse ring readable by day. Core is a carried flag; Coder 2 adds the ItemTable row at the day-4 join. Hook LoopInventory.FClaimed (3eb61915) to wire to the buried box at the join.
+- Coder 2 survival/loop-g 3eb61915 = GUN-PLAY 3 (played, "better; proof of concept only"). Now: combined axe swing (enemy first, else wood; director's yes), then GRID-1 + ammo box block.
+- Sound: SOUND-4 on main f42a83fc (axe_whoosh x3, swarm_legs_loop x2, weak).
+- Research in reports/research: poe-support-gems-study, poe-balance-method-study (committed); poe-loops-and-builds-study RUNNING (verify "burst never triggers burst": it was the researcher's suggestion, NOT a PoE rule; Lead mis-presented it and told the director). Discuss with him after it lands. Baseline numbers NOT approved. Kills-per-second table: "not yet".
+- Ideas noted, not decided: mod sequence by slot order; leagues (leagues-idea.md).
+- Owed: gun-mechanic brainstorm; plan for the real weapon build (his approval first); two weapon slots answer still open; tell him the laid fire alone carries the whole thaw (too easy?).
