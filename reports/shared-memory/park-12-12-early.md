@@ -911,3 +911,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Decided: one named part per enemy type. Whole building system = grid block (memory build-grid-block-idea): stone slab hearth first, fire on top, base = grid radius, top = heat radius, one centre, upgraded separately; flat ground only, terraces OK; bench = second home block; numbers for fine-tuners.
 - Building day 2 order rewritten in after-reset-list-12-19. Coder 2 still paused; nothing ordered yet.
 - Next is Update 201.
+
+## Update 201 (12-19 01:30, token reset passed: weekly 0%, next reset Fri 25 Dec 22:00)
+- SPRINT 19-25 Dec, goal agreed: director plays ONE THAW SIEGE start to finish in a playground by day 5 (Wed 23 Dec). His trip starts 28 Dec.
+- Design decided tonight (memories thaw-siege-design, weapon-slots-direction, build-grid-block-idea): Sleeper + pulse; wreck causes the siege, camp calm; escape with the pulsing core; sites by playtest (one back wall + open); breakable walls, material by height; fight = SHOOTING, gun frame + up to 6 combining mods (enemy part = mod), ammo to be tried both ways; plain swarm now, leader later, charging wall breaker; heat routing NOT YET (do not raise); what the enemies are = later.
+- ORDERED 01:30: Coder 4 (home, coder4/pull1-wip): job 1 windowed check of d791650e then READY; job 2 SWARM-1 (measure 50-400 first, plain swarm, Sleeper + pulse + core + escape, day 3 wall breaker); creates IHit + IBreakCell in Core/ and sends me the lines to pass to Coder 2. Coder 2 (laptop, loop-g; delivery over Remote Control not confirmed): job 1 GUN-PLAY (rifle, 6 slots, 4 mods, ammo switch, 30 dummies), job 2 GRID-1 (stone slab grid block, flat cells, breakable stick walls), job 3 day 4 join into Survival_SiegePlay; also repeat the swarm benchmark on the laptop.
+- Waiting: Coder 4's interface lines (pass to Coder 2), job 1 READY, benchmark numbers; Coder 2's first reply (confirms delivery).
+- Next is Update 202.
