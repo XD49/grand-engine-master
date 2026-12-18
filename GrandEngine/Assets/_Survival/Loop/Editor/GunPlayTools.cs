@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using GE.Survival.Core;
+using GE.Survival.Fire;
 using GE.Survival.Loop.BuildPlay;
 using GE.Survival.Loop.GunPlay;
 using UnityEditor;
@@ -54,6 +55,26 @@ namespace GE.Survival.Loop.EditorTools
             var mid = gun.ClumpAt[1];
             Shot("gp2_0_range", pl.transform.position + Vector3.up * 4f - pl.transform.forward * 5f, mid + Vector3.up * 1f, "GUN-PLAY-2: the range: three clumps and two lines of dummies, the ammo pile right of the start");
 
+            // ===== 0b. F-TAKE-ONLY: F with a stick in the hand and nothing aimed keeps the stick; Q puts it down =====
+            {
+                var rig = W; WoodPiece st = null; foreach (var p in rig.W.Pieces) if ((p.Kind == "stick" || p.Kind == "twig") && !p.Held && !p.AnyHot) { st = p; break; }
+                if (st == null) Check(false, "0b: no stick in the scene for the F check");
+                else
+                {
+                    yield return GateInput.LookAt(cam, pl.transform.position + Vector3.up * 30f, 3f); yield return Frames(2);
+                    bool took = rig.TakeIntoHand(st); yield return Frames(4);
+                    int n0 = rig.Hands.Count; var live0 = rig.Live;
+                    I.TapF(); yield return Frames(6);
+                    string said = I.LastSay; int n1 = rig.Hands.Count;
+                    Check(took && n0 >= 1 && n1 == n0 && rig.Live == live0 && live0 != null && live0.Held, $"0b: F with a stick in the hand, the crosshair on the sky: the stick stays ({n0} -> {n1} in the hands), says '{said}'");
+                    rig.QTap(); yield return Frames(6);
+                    Check(rig.Hands.Count == n1 - 1, $"0b: Q puts it down ({n1} -> {rig.Hands.Count})");
+                    while (rig.Hands.Count > 0) { rig.QTap(); yield return Frames(3); }
+                }
+                LoopInventory.FClaimed = () => true; int hf0 = W.Hands.Count; GateInput.Hold(Key.F, true); yield return Seconds(1.2f); GateInput.Hold(Key.F, false); yield return Frames(4);
+                Check(W.Hands.Count == hf0, $"0b: FClaimed set: hold F gathers nothing ({hf0} -> {W.Hands.Count})"); LoopInventory.FClaimed = null;
+            }
+
             // ===== 1. the pistol: one shot per pull; a dummy falls in 2 plain hits; the eye kills in 1 =====
             var line0 = GunDummy.All.Where(d => d.name.Contains("line 0")).OrderBy(d => Mathf.Abs(d.Home.x)).ToArray();
             foreach (var d in line0) d.PathM = 0f;
@@ -89,6 +110,11 @@ namespace GE.Survival.Loop.EditorTools
             Heard(gun, "rifle_empty", "2");
             pl.Place(gun.PilePos - pl.transform.forward * 0.3f + Vector3.up * 0.1f, 0f); yield return Frames(8);
             Check(gun.Mags > 0 && gun.PileTakes >= 1, $"2: walking over the pile takes ammo: {gun.Mags} magazines, {gun.Shells} shells ('{gun.LastLine}')");
+            Shot("gp3_2_refill", gun.PilePos + Vector3.up * 1.6f + pl.transform.right * 2.2f - pl.transform.forward * 1.5f, gun.PilePos + Vector3.up * 0.6f, "GUN-PLAY-3: the refill: the magazines fly off the crate to you");
+            Heard(gun, "pickup_rustle", "2");
+            pl.Place(gun.PilePos - pl.transform.forward * 4f + Vector3.up * 0.1f, 0f); yield return Frames(6);
+            pl.Place(gun.PilePos - pl.transform.forward * 0.3f + Vector3.up * 0.1f, 0f); yield return Frames(6);
+            Check(gun.PileEmptyVisits >= 1 || gun.LastLine.Contains("carrying all"), $"2: back at the emptied pile: answers '{gun.LastLine}' (empty visits {gun.PileEmptyVisits})");
             GateInput.Hold(Key.LeftAlt, true); yield return GateInput.Tap(Key.M); GateInput.Hold(Key.LeftAlt, false); yield return Frames(3);
             int magsOff = gun.Mags; gun.GateEmpty();
             yield return GateInput.Tap(Key.R); yield return Seconds(gun.reloadS + 0.3f);
@@ -201,6 +227,17 @@ namespace GE.Survival.Loop.EditorTools
                 Check(ok, $"5: axe {(m == GunMod.None ? "plain" : "+ " + m.ToString().ToLowerInvariant())} ('{gun.EffectLine()}'): {gun.Swings - sw0} swings on dummies, hits [{string.Join(", ", hits.Select(x => x.ToString("0.0")))}], {gun.PassedThrough - pt0} behind, {gun.Bounces - b0} jumps, {gun.Blasts - bl0} shocks, {gun.Sweeps - swp0} sweeps; heard axe_chop_wood x{ch1 - ch0}");
             }
 
+            // ===== 5b. GUN-PLAY-3: the axe always swings: at the open air too, a whoosh, no refusal =====
+            {
+                gun.ClearMods(); yield return Seconds(1.6f);
+                pl.Place(new Vector3(0f, 0f, -14f) + Vector3.up * 0.3f, 180f); yield return Frames(6);
+                yield return GateInput.LookAt(cam, pl.transform.position + new Vector3(0f, 1.2f, -6f), 3f);
+                int ms0 = gun.Misses, ds0 = O.Dig.Swings; gun.Heard.TryGetValue("axe_whoosh", out int wh0); float t0s = Time.time;
+                GateInput.Mouse(true); yield return Seconds(3.2f); GateInput.Mouse(false); yield return Frames(30);
+                gun.Heard.TryGetValue("axe_whoosh", out int wh1);
+                Check(gun.Misses - ms0 >= 2 && O.Dig.Swings - ds0 >= 2 && wh1 - wh0 >= 2, $"5b: the axe at the air, held 3.2 s: {O.Dig.Swings - ds0} full swings, {gun.Misses - ms0} misses, {wh1 - wh0} whooshes{(LoopGun.Has("axe_whoosh") ? "" : " (no whoosh recording: the stand-in rustle)")}; swing {gun.axeSwingS:0.00} s, reach {gun.axeReachM:0.0} m");
+            }
+
             // ===== 6. the rush: a dense clump runs at you, then resets =====
             yield return GateInput.Tap(Key.Digit1); gun.ClearMods(); gun.GateHeal();
             pl.Place(new Vector3(0f, 0f, -8f) + Vector3.up * 0.3f, 0f); yield return Frames(6);
@@ -211,10 +248,12 @@ namespace GE.Survival.Loop.EditorTools
             yield return Seconds(1.5f);
             float dist1 = live.Count > 0 ? live.Average(r => Vector3.Distance(r.transform.position, pl.transform.position)) : 0f;
             Shot("gp2_6_rush", pl.transform.position + Vector3.up * 3f - pl.transform.forward * 3f + pl.transform.right * 3f, pl.transform.position + pl.transform.forward * 10f, "GUN-PLAY-2: the rushing clump runs at you");
-            Check(gun.rushOn && gun.RushWaves >= 1 && live.Count == gun.Rushers.Count && dist1 < dist0 - 3f, $"6: Alt+R: a rush of {live.Count}, they close in ({dist0:0.0} m -> {dist1:0.0} m), '{gun.LastLine}'");
+            float vMax = live.Count > 0 ? live.Max(r => r.SpeedMs) : 0f;
+            Check(vMax <= gun.rushMs + 0.01f && vMax < 4.8f, $"6: the rushers run at most {vMax:0.00} m/s (slider {gun.rushMs:0.0}; the player walks 1.8, runs 4.8)");
+            Check(gun.rushOn && gun.RushWaves >= 1 && live.Count == gun.rushers && dist1 < dist0 - 3f, $"6: Alt+R: a rush of {live.Count}, they close in ({dist0:0.0} m -> {dist1:0.0} m), '{gun.LastLine}'");
             yield return GateInput.LookAt(cam, live[0].Centre, 3f);
             int kk = GunDummy.Kills; for (int i = 0; i < 6; i++) { gun.GateFill(); yield return GateInput.Click(); }
-            yield return Seconds(8f);
+            yield return Seconds(8f + gun.rushGapS);
             Check(GunDummy.Kills > kk && gun.RushWaves >= 2, $"6: shot {GunDummy.Kills - kk} of the rush; {gun.RushReached} reached you (hurt {gun.rushHurt:0} each, the red edge); then a new rush (waves {gun.RushWaves})");
             gun.SetRush(false);
 

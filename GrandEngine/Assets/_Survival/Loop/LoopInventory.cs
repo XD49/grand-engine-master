@@ -69,6 +69,9 @@ namespace GE.Survival.Loop
             if (ArmfulSettings.KgOf(p) > settings.oneHandMaxKg) { why = $"the {p.Name} is too heavy for one hand ({ArmfulSettings.KgOf(p):0.0} kg): haul it"; return false; }
             return true;
         }
+        // F-CLAIM (Lead 12-19, for Coder 4's buried box "hold F to dig"): an aimed object sets this; while it returns true, tap F
+        // and hold-F (gather all, dip) do nothing here, so the object owns F
+        public static System.Func<bool> FClaimed;
         public static bool DigitsTaken; // GUN-PLAY-2: set by LoopGun (GunPlay): the number keys pick the weapon frame, not the bar
         public static bool WoodRules; // BUILD-PLAY-1: the director's wood rules on (LoopRig.buildPlayRules: the playground first, then Survival_Loop)
         public static string IdOf(WoodPiece p) => WoodRules && p.Kind == "twig" ? "kindling" : p.Kind; // BUILD-PLAY-1: kindling by name (the piece stays a "twig" to the fire)
@@ -78,7 +81,8 @@ namespace GE.Survival.Loop
         {
             var kb = Keyboard.current; if (kb == null) return;
             // F: tap = one into the inventory, hold = all of that kind in reach
-            if (kb.fKey.wasPressedThisFrame) { fDownAt = Time.time; fHeld = false; }
+            if (FClaimed != null && FClaimed()) { if (fDownAt >= 0f) rig.DipStop(); fDownAt = -1f; fHeld = false; } // F-CLAIM: someone else owns F now
+            else if (kb.fKey.wasPressedThisFrame) { fDownAt = Time.time; fHeld = false; }
             if (kb.fKey.isPressed && fDownAt >= 0f && !fHeld && !(craft && craft.PlacingBench) && Time.time - fDownAt >= settings.holdFS) { fHeld = true; if (!(rig.Live != null && rig.DipStart()) && !(rig.Live != null && rig.DipRefused > dipRef0)) GatherAll(); dipRef0 = rig.DipRefused; } // FIX-PLAY 8: at a fire, a stick in the hand dips
             if (kb.fKey.wasReleasedThisFrame) { if (fDownAt >= 0f && !fHeld) TapF(); fDownAt = -1f; rig.DipStop(); }
             // Q: tap one down, hold the armful (the fire rig's own timing)
@@ -99,8 +103,8 @@ namespace GE.Survival.Loop
 
         public void TapF()
         {
-            // TIER-0: dragging a tree, F lets it go, whatever the crosshair is on (a cobble by the fire took the F before)
-            if (rig.Dragged != null) { rig.FTap(); return; }
+            // F-TAKE-ONLY (director 12-19): F never lets go of, sets down or throws what is held; Q alone does (a dragged tree: Q)
+            if (rig.Dragged != null) { NothingThere("Q lets the tree go"); return; }
             // LOOP-E first: setting the bench ghost, the bench looked at, a dropped bundle, an edge rock
             if (craft)
             {
@@ -114,8 +118,21 @@ namespace GE.Survival.Loop
             // a ground thing of the land (ITEMS-1) wins when it is the nearer aim; wood is FireRig-scored by the fire rig's own aim
             if (it && (a == null || itemCost < WoodCost(a))) { StoreItem(it); return; }
             if (a != null && OneHand(a, out _) && Inv.HasRoom(IdOf(a)) && Store(a)) return;
-            rig.FTap(); // no dead press (Lead 12-17): what will not go into the pack (too thick, too long, burning, the pack full) is the
-                        // fire rig's own F: the arms take it, the drag, or the hand's piece set down
+            // what will not go into the pack (too thick, too long, burning, the pack full) the arms take, or the drag (the fire rig's own
+            // F) — but only a take: with a piece in the hands its F set that piece down when nothing takeable was aimed (F-TAKE-ONLY)
+            if (a == null) { NothingThere(""); return; }
+            if (rig.Live != null)
+            {
+                if (a == rig.Live || rig.Hands.Contains(a) || a.Held) { NothingThere(""); return; }
+                if (!rig.StackAimed) { rig.CanTake(a, out var why); NothingThere(string.IsNullOrEmpty(why) ? "" : why); return; }
+            }
+            rig.FTap();
+        }
+        // F with nothing to take: a soft tick and a short line, the hands keep what they hold
+        void NothingThere(string why)
+        {
+            Say(string.IsNullOrEmpty(why) ? "nothing there to take" : why);
+            LoopSound.Play(LoopSound.Refused, one.Valley.Player.transform.position);
         }
 
         // FIX-PLAY 1 (director 12-17: a log put down by the bench could never be taken again): F takes what the crosshair is on.

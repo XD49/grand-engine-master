@@ -122,6 +122,7 @@ namespace GE.Survival.Loop
                 t = WoodFireRig.ShortHelp; if (!m) t = t.Replace("    C match", "");
                 if (inv) t = t.Replace("    H help", "    hold F all    1-0 bar    Tab pack    H help");
                 var liM = GetComponent<LoopInventory>(); // CAMP-ANYWHERE-1 follow-up (a): the left mouse says what it does with the matches selected
+                if (MouseHint != null) t = t.Replace("    H help", "    " + MouseHint() + "    H help"); else // GUN-PLAY-3: the playground's own words (no "punch a thin tree")
                 t = t.Replace("    H help", liM && liM.MatchInHand ? "    hold left mouse: strike a match on laid kindling    H help" : craft && craft.AxeInHand ? "    hold left mouse: chop    H help" : "    hold left mouse: punch a thin tree down    H help");
                 if (craft && craft.Hint != "") t += "      " + craft.Hint;
                 { var lw = GetComponent<LoopWood>(); if (lw && lw.Hint != "") t += "      " + lw.Hint; } // BUILD-PLAY-1: split / shave
@@ -276,6 +277,7 @@ namespace GE.Survival.Loop
         // TIER-0: wood of a felled tree wholeTreeMinM or longer (not a round or a big stem) reads "thin tree"
         string WholeName(WoodPiece p) => buildPlayRules && p != null && p.Kind == "stick" && TryGetComponent<LoopWood>(out var lw) && lw.BundleOf(p) > 1 ? $"bundle of {lw.BundleOf(p)} sticks" : settings && p != null && p.Len >= settings.wholeTreeMinM && p.Kind != "round" && p.Cm <= settings.fistMaxButtCm + 0.5f ? "thin tree" : buildPlayRules && p != null && p.Kind == "trunk" ? "log" : null; // BUILD-PLAY-1: a hauled length is a LOG
 
+        public static System.Func<string> MouseHint; // GUN-PLAY-3: set by LoopGun: what the left mouse does there
         public static System.Func<bool> HandsTaken; // GUN-PLAY-1: true = something else in the hands owns the left button (the rifle): no fist
         bool held; bool quickDraw; LoopSwing swingC;
         void Hands()
