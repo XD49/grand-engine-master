@@ -35,7 +35,7 @@ namespace GE.Survival.Loop.Siege
             }
             // death = wake at the start: the swarm loses him there for its chase memory and a little more (else the chasers follow him
             // the 35 m and tear him down again as he wakes: a death loop). Only while no core is carried.
-            if (cb && life)
+            if (false && cb && life) // SWARM-1d fix 51fb34c1 (Coder 4) loses him on a fall itself: this stays off
             {
                 if (deaths < 0) deaths = cb.Deaths;
                 bool carried = (A && A.Taken && !A.Escaped) || (B && B.Taken && !B.Escaped);
