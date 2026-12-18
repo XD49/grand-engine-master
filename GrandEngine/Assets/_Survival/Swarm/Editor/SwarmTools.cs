@@ -51,8 +51,11 @@ namespace GE.Survival.Swarm.EditorTools
             var craft = fire.gameObject.AddComponent<LoopCraft>(); craft.settings = ls;
             var sfx = System.Type.GetType("GE.Survival.Camp.LoopSfx, GE.Survival.Camp"); if (sfx != null) fire.gameObject.AddComponent(sfx);
             var mq = new GameObject("Mannequin").AddComponent<ColdMannequin>(); mq.EditorSet(anim);
-            var sw = new GameObject("SwarmRig").AddComponent<SwarmRig>();
-            foreach (var o in new Object[] { root, move, snow, dig, one, fire, nsc, cb, loop, inv, craft, mq, sw }) EditorUtility.SetDirty(o);
+            var sw = new GameObject("SwarmRig").AddComponent<SwarmRig>(); var life = sw.gameObject.AddComponent<SwarmLife>(); var play = sw.gameObject.AddComponent<SwarmPlay>();
+            // SWARM-1b: the rifle in hand (as GUN-PLAY-1's pad: the mouse fires, the dig tool stowed), without its dummy range
+            one.InputOn = false; dig.UseInput = false; dig.Stowed = true;
+            var gun = fire.gameObject.AddComponent<GE.Survival.Loop.GunPlay.LoopGun>(); gun.makeRange = false;
+            foreach (var o in new Object[] { root, move, snow, dig, one, fire, nsc, cb, loop, inv, craft, mq, sw, life, play, gun }) EditorUtility.SetDirty(o);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("SWARM scene written: " + ScenePath);

@@ -1,0 +1,248 @@
+using System.Collections.Generic;
+using GE.Survival.Core;
+using GE.Survival.Fire;
+using GE.Survival.FireScene;
+using GE.Survival.Snow;
+using UnityEngine;
+
+namespace GE.Survival.Swarm
+{
+    // SWARM-1b (Lead 12-19): what the plain swarm machine does besides running, on the SwarmRig's arrays.
+    //   sight + melee: one that sees the player (in range, a clear line) chases him; in reach it lunges and bites (seen: the lunge,
+    //     the hurt dark; heard: a bite clack, placeholder)
+    //   the fire: some of them (biters) go to a burning piece nobody holds, grab its end and back away with it, dragging it off the
+    //     fire, then drop it. Only the wood is moved (WoodFireRig.PlaceAt): no fire rule changes; the fire goes with the wood.
+    //   walls: one the flow leads into a wall cell gnaws it (IBreakCell.Damage), bits fly, a gnaw sound now and then
+    //   scrap: a kill sometimes leaves a scrap on the snow; walking over it takes it into the pack
+    //   tracks: their feet stamp the snow (SnowRig.Footprint), a budget per frame
+    //   heard: one swarm bed loop at the middle of the near ones, louder with more of them (unjudged placeholder)
+    [System.Serializable]
+    public sealed class SwarmLifeSettings
+    {
+        [Tooltip("Sees the player within this, m (a clear line from its eye); keeps chasing this long after, s")] public float sightM = 24f, chaseS = 8f;
+        [Tooltip("Sight checks per frame (round-robin)")] public int sightChecks = 24;
+        [Tooltip("Bites in this reach, m; once per this, s; health (or warmth) points a bite takes")] public float meleeM = 1.35f, biteEveryS = 1.1f, biteHurt = 7f;
+        [Tooltip("One in this many is a biter (goes for the fire); notices a burning piece within this, m")] public int biterEvery = 3; public float fireNoticeM = 14f;
+        [Tooltip("Drags a piece this far from the fire, m; at most this many dragged at once; a biter rests this long after, s")] public float dragM = 4.5f; public int dragsMax = 4; public float biteRestS = 10f;
+        [Tooltip("Gnaw damage per second on a wall cell")] public float gnawDps = 6f;
+        [Tooltip("Chance a kill leaves a scrap; at most this many lie about; taken within this, m")] [Range(0f, 1f)] public float scrapChance = 0.2f; public int scrapsMax = 40; public float scrapTakeM = 1.3f;
+        [Tooltip("Footprints per frame at most; one every this many metres walked")] public int stampsPerFrame = 40; public float stampEveryM = 0.7f;
+        [Tooltip("The swarm bed: full loudness at this many near ones, within this, m")] public float bedFullAt = 20f, bedNearM = 45f, bedVol = 0.9f;
+    }
+
+    public sealed class SwarmLife : MonoBehaviour
+    {
+        public SwarmLifeSettings settings = new SwarmLifeSettings();
+        SwarmRig rig; ColdBody cb; SnowRig snow; WoodFireRig fire; GE.Survival.Loop.LoopInventory inv; float lookT = -9f;
+        readonly float[] seenT = new float[SwarmRig.Max], biteT = new float[SwarmRig.Max], restT = new float[SwarmRig.Max], stampAt = new float[SwarmRig.Max];
+        readonly Vector3[] lastStep = new Vector3[SwarmRig.Max];
+        readonly WoodPiece[] dragging = new WoodPiece[SwarmRig.Max]; readonly float[] dragT = new float[SwarmRig.Max];
+        readonly HashSet<WoodPiece> taken = new HashSet<WoodPiece>();
+        int sightNext, stampNext; AudioSource bed; float gnawSndT, hurtFlashT = -9f;
+        public int Bites { get; private set; } public int Drags { get; private set; } public int Gnaws { get; private set; } public int ScrapsDropped { get; private set; } public int ScrapsTaken { get; private set; }
+        public int Footprints { get; private set; }
+        readonly List<GameObject> scraps = new List<GameObject>(); Material scrapMat;
+        readonly RaycastHit[] rh = new RaycastHit[16];
+
+        void Awake() { rig = GetComponent<SwarmRig>(); rig.Died += OnDied; }
+        void OnDestroy() { if (rig) rig.Died -= OnDied; }
+        void Find()
+        {
+            if (Time.time - lookT < 1f) return; lookT = Time.time;
+            if (!cb) cb = FindAnyObjectByType<ColdBody>(); if (!snow) snow = FindAnyObjectByType<SnowRig>(); if (!fire) fire = FindAnyObjectByType<WoodFireRig>();
+            if (!inv) inv = FindAnyObjectByType<GE.Survival.Loop.LoopInventory>();
+        }
+
+        void Update()
+        {
+            if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
+            Find(); var S = settings; float now = Time.time, dt = Time.deltaTime; var me = rig.Host.Player.transform.position;
+            Sight(me, now);
+            Melee(me, now);
+            Fire(now, dt);
+            Gnaw(dt);
+            Scraps(me);
+            Tracks();
+            Bed(me);
+        }
+
+        // ---- sight: a clear line from its eye to the player's chest, round-robin; chase while seen lately ----
+        void Sight(Vector3 me, float now)
+        {
+            var S = settings; int n = rig.Count; if (n == 0) return; float r2 = S.sightM * S.sightM;
+            for (int j = 0; j < S.sightChecks && j < n; j++)
+            {
+                int k = sightNext = (sightNext + 1) % n; if (!rig.IsAlive(k)) continue;
+                var eye = rig.Pos[k] + Vector3.up * 0.6f; var chest = me + Vector3.up * 1.3f; var d = chest - eye;
+                if (d.sqrMagnitude > r2) continue;
+                if (Clear(eye, chest)) seenT[k] = now;
+            }
+            for (int k = 0; k < n; k++)
+            {
+                if (!rig.IsAlive(k)) continue; var m = rig.Doing[k];
+                bool chase = now - seenT[k] < S.chaseS && seenT[k] > 0f;
+                if (chase && m == SwarmRig.Mode.Run) rig.Doing[k] = SwarmRig.Mode.Chase;
+                else if (!chase && m == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run;
+            }
+        }
+        bool Clear(Vector3 a, Vector3 b)
+        {
+            var d = b - a; float len = d.magnitude; if (len < 0.01f) return true;
+            int h = Physics.RaycastNonAlloc(a, d / len, rh, len, ~0, QueryTriggerInteraction.Ignore);
+            var pl = rig.Host.Player.transform;
+            for (int i = 0; i < h; i++) { var t = rh[i].collider.transform; if (t.IsChildOf(transform) || t.IsChildOf(pl)) continue; if (rh[i].collider.attachedRigidbody && !rh[i].collider.attachedRigidbody.isKinematic) continue; return false; }
+            return true;
+        }
+
+        // ---- melee: a lunge and a bite in reach ----
+        void Melee(Vector3 me, float now)
+        {
+            var S = settings; float r2 = S.meleeM * S.meleeM;
+            for (int k = 0; k < rig.Count; k++)
+            {
+                if (!rig.IsAlive(k) || rig.Doing[k] == SwarmRig.Mode.Drag) continue; var d = me - rig.Pos[k]; d.y = 0f;
+                if (d.sqrMagnitude > r2 || Mathf.Abs(me.y - rig.Pos[k].y) > 1.5f || now - biteT[k] < S.biteEveryS) continue;
+                biteT[k] = now + Random.Range(0f, 0.25f); rig.LungeT[k] = now; seenT[k] = now; Bites++;
+                Sfx.Play("stone_clack", me + Vector3.up, 0.9f, Random.Range(0.55f, 0.7f)); // placeholder bite
+                hurtFlashT = now;
+                if (cb && !cb.Dying && !cb.Hold)
+                {
+                    if (cb.Cold.healthOn) { cb.Health = Mathf.Max(0f, cb.Health - S.biteHurt); if (cb.Health <= 0f) cb.Kill("the machines tore you down"); }
+                    else { cb.Warmth = Mathf.Max(0f, cb.Warmth - S.biteHurt); if (cb.Warmth <= 0f) cb.Kill("the machines tore you down"); }
+                }
+            }
+        }
+        // seen: a short dark flash on a bite (no red: the hurt read is dark)
+        static Texture2D dark;
+        void OnGUI()
+        {
+            float a = Mathf.Clamp01(1f - (Time.time - hurtFlashT) / 0.25f) * 0.45f; if (a <= 0.01f) return;
+            if (!dark) { dark = new Texture2D(1, 1); dark.SetPixel(0, 0, new Color(0.02f, 0.015f, 0.02f, 1f)); dark.Apply(); }
+            var old = GUI.color; GUI.color = new Color(1f, 1f, 1f, a); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), dark); GUI.color = old;
+        }
+
+        // ---- the fire: biters drag burning wood off it ----
+        float fireScanT;
+        readonly List<WoodPiece> burning = new List<WoodPiece>();
+        void Fire(float now, float dt)
+        {
+            var S = settings; if (!fire || !fire.Ready || fire.W == null) return;
+            if (now - fireScanT > 0.25f)
+            {
+                fireScanT = now; burning.Clear();
+                foreach (var p in fire.W.Pieces) if (p != null && p.AnyBurning && !p.Held && !p.Carried && !p.Fixed && !taken.Contains(p)) burning.Add(p);
+                if (taken.Count < S.dragsMax && burning.Count > 0)
+                    for (int k = 0; k < rig.Count; k++)
+                    {
+                        if (!rig.IsAlive(k) || k % Mathf.Max(1, S.biterEvery) != 0 || rig.Doing[k] != SwarmRig.Mode.Run || now < restT[k]) continue;
+                        WoodPiece best = null; float bd = S.fireNoticeM * S.fireNoticeM;
+                        foreach (var p in burning) { float d = (End(p, rig.Pos[k]) - rig.Pos[k]).sqrMagnitude; if (d < bd) { bd = d; best = p; } }
+                        if (best == null) continue;
+                        rig.Doing[k] = SwarmRig.Mode.Go; dragging[k] = best; taken.Add(best); burning.Remove(best);
+                        if (taken.Count >= S.dragsMax || burning.Count == 0) break;
+                    }
+            }
+            for (int k = 0; k < rig.Count; k++)
+            {
+                var p = dragging[k]; if (p == null) continue;
+                if (!rig.IsAlive(k) || p.Held || p.Carried || p.AllAsh) { Let(k); continue; }
+                var m = rig.Doing[k];
+                if (m == SwarmRig.Mode.Go)
+                {
+                    var end = End(p, rig.Pos[k]); rig.Goal[k] = end;
+                    var d = end - rig.Pos[k]; d.y = 0f;
+                    if (d.sqrMagnitude < 0.7f * 0.7f)
+                    {
+                        var away = p.Mid - FireAt(p.Mid); away.y = 0f; if (away.sqrMagnitude < 0.01f) away = -(p.Mid - rig.Pos[k]); away.y = 0f;
+                        rig.Doing[k] = SwarmRig.Mode.Drag; rig.Goal[k] = rig.Pos[k] + away.normalized * S.dragM; dragT[k] = now; Drags++; rig.LungeT[k] = now;
+                        Sfx.Play("stone_clack", end, 0.7f, 0.8f); // placeholder grab
+                    }
+                }
+                else if (m == SwarmRig.Mode.Drag)
+                {
+                    // the piece hangs from its jaws, trailing behind it (it backs away facing the fire)
+                    var fwd = Quaternion.Euler(0f, rig.Yaw(k), 0f) * Vector3.forward;
+                    var mouth = rig.Pos[k] + fwd * 0.45f; var mid = mouth + fwd * (p.Len * 0.5f);
+                    fire.PlaceAt(p, mid, fwd, false);
+                    var d = rig.Goal[k] - rig.Pos[k]; d.y = 0f;
+                    if (d.sqrMagnitude < 0.4f * 0.4f || now - dragT[k] > 6f) { fire.PlaceAt(p, mid, fwd, true); Let(k); }
+                }
+            }
+        }
+        Vector3 End(WoodPiece p, Vector3 from) => (p.A - from).sqrMagnitude < (p.B - from).sqrMagnitude ? p.A : p.B;
+        Vector3 FireAt(Vector3 near)
+        {
+            Vector3 best = near; float bd = float.MaxValue;
+            foreach (var g in fire.W.Groups) { if (g.Kw <= 0f) continue; float d = (g.At - near).sqrMagnitude; if (d < bd) { bd = d; best = g.At; } }
+            return best;
+        }
+        void Let(int k)
+        {
+            var p = dragging[k]; dragging[k] = null; if (p != null) taken.Remove(p);
+            restT[k] = Time.time + settings.biteRestS; if (rig.IsAlive(k) && (rig.Doing[k] == SwarmRig.Mode.Go || rig.Doing[k] == SwarmRig.Mode.Drag)) rig.Doing[k] = SwarmRig.Mode.Run;
+        }
+
+        // ---- walls: gnaw the cell the flow leads into ----
+        void Gnaw(float dt)
+        {
+            if (BreakCellsEmpty()) return;
+            for (int k = 0; k < rig.Count; k++)
+            {
+                if (!rig.IsAlive(k) || rig.Doing[k] == SwarmRig.Mode.Drag) continue;
+                var w = rig.WallAhead(k, out var at); if (w == null) continue;
+                w.Damage(settings.gnawDps * dt); Gnaws++;
+                if (Random.value < dt * 2f) rig.Debris(at, 1, Vector3.zero, 1.2f);
+                if (Time.time - gnawSndT > 0.45f) { gnawSndT = Time.time; Sfx.Play("wall_smash_wood", at, 0.25f, Random.Range(1.6f, 2f)); } // placeholder gnaw
+            }
+        }
+        static bool BreakCellsEmpty() => GE.Survival.Core.BreakCells.All.Count == 0;
+
+        // ---- scrap: a kill sometimes leaves one; walking over it takes it ----
+        void OnDied(int k, Vector3 at)
+        {
+            if (dragging[k] != null) { var p = dragging[k]; if (fire) fire.PlaceAt(p, p.Mid, p.B - p.A, true); Let(k); }
+            if (Random.value >= settings.scrapChance || scraps.Count >= settings.scrapsMax) return;
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "scrap (swarm)"; Destroy(go.GetComponent<Collider>());
+            if (!scrapMat) { scrapMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); scrapMat.SetColor("_BaseColor", new Color(0.30f, 0.29f, 0.27f)); scrapMat.SetFloat("_Metallic", 0.6f); scrapMat.SetFloat("_Smoothness", 0.45f); }
+            go.GetComponent<MeshRenderer>().sharedMaterial = scrapMat;
+            go.transform.SetParent(transform, false); go.transform.position = at + Vector3.up * 0.05f; go.transform.rotation = Quaternion.Euler(Random.Range(-20f, 20f), Random.value * 360f, Random.Range(-20f, 20f));
+            go.transform.localScale = new Vector3(0.22f, 0.05f, 0.14f); scraps.Add(go); ScrapsDropped++;
+        }
+        void Scraps(Vector3 me)
+        {
+            float r2 = settings.scrapTakeM * settings.scrapTakeM;
+            for (int i = scraps.Count - 1; i >= 0; i--)
+            {
+                var s = scraps[i]; if (!s) { scraps.RemoveAt(i); continue; }
+                var d = s.transform.position - me; d.y = 0f; if (d.sqrMagnitude > r2) continue;
+                if (!inv || inv.Inv == null || inv.Inv.Add("scrap", "scrap") < 0) { if (fire) fire.Say("no room in the pack for the scrap", 1f); continue; }
+                Sfx.Play("stone_clack", s.transform.position, 0.6f, 1.4f); if (fire) fire.Say("scrap", 1.5f);
+                Destroy(s); scraps.RemoveAt(i); ScrapsTaken++;
+            }
+        }
+
+        // ---- tracks: their feet stamp the snow, a few per frame ----
+        void Tracks()
+        {
+            if (!snow) return; int n = rig.Count; if (n == 0) return; var S = settings; int done = 0, looked = 0;
+            while (done < S.stampsPerFrame && looked < n)
+            {
+                int k = stampNext = (stampNext + 1) % n; looked++; if (!rig.IsAlive(k)) continue;
+                var p = rig.Pos[k]; var d = p - lastStep[k]; d.y = 0f; if (d.sqrMagnitude < S.stampEveryM * S.stampEveryM) continue;
+                lastStep[k] = p; snow.Footprint(p); done++; Footprints++;
+            }
+        }
+
+        // ---- heard: one bed loop, louder with more near ----
+        readonly List<int> nearL = new List<int>();
+        void Bed(Vector3 me)
+        {
+            if (!bed) bed = Sfx.Loop("swarm_bed_loop", "swarm bed");
+            var S = settings; float r2 = S.bedNearM * S.bedNearM; int c = 0; Vector3 mid = Vector3.zero;
+            for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; var p = rig.Pos[k]; if ((p - me).sqrMagnitude > r2) continue; c++; mid += p; }
+            if (c > 0) mid /= c; else mid = me;
+            Sfx.SetLoop(bed, S.bedVol * Mathf.Clamp01(c / Mathf.Max(1f, S.bedFullAt)), mid);
+        }
+        public int ScrapsLying => scraps.Count;
+    }
+}
