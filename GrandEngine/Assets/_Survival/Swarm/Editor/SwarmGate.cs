@@ -83,6 +83,8 @@ namespace GE.Survival.Swarm.EditorTools
             Log($"0: ready: wall cells {BreakCells.All.Count}, burning pieces {burning0}, gun mods free; flow window {rig.Nx}x{rig.Nz}");
 
             // ===== 1. a clump and a line hold together on the run =====
+            // SWARM-1e: with the fan off (a group's own cohesion); 1b below checks the shapes still differ with it on
+            float fan0 = rig.settings.fanShare; rig.settings.fanShare = 0f;
             rig.Clear(); var me = OnGround(rig, 40f, 0f); pl.Place(me + Vector3.up * 0.1f, 90f); yield return Frames(10);
             int a0 = rig.Count; rig.SpawnGroup(OnGround(rig, 95f, -7f), Vector3.left, 12, SwarmRig.Shape.Clump); int a1 = rig.Count;
             rig.SpawnGroup(OnGround(rig, 92f, 9f), Vector3.left, 10, SwarmRig.Shape.Line); int a2 = rig.Count;
@@ -90,6 +92,11 @@ namespace GE.Survival.Swarm.EditorTools
             yield return Seconds(3.5f);
             float c1 = Spread(rig, a0, a1), l1 = Spread(rig, a1, a2);
             Check(c1 < c0 * 1.8f + 1f && l1 < l0 * 1.6f + 1f, $"1: groups hold on the run: clump of 12 radius {c0:0.0} -> {c1:0.0} m after 3.5 s; line of 10 half-width {l0:0.0} -> {l1:0.0} m");
+            rig.settings.fanShare = fan0; rig.Clear(); yield return Frames(3);
+            { int fanG0 = rig.Count; rig.SpawnGroup(OnGround(rig, 95f, -7f), Vector3.left, 12, SwarmRig.Shape.Clump); int fanG1 = rig.Count;
+              rig.SpawnGroup(OnGround(rig, 92f, 9f), Vector3.left, 10, SwarmRig.Shape.Line); int fanG2 = rig.Count; yield return Seconds(3.5f);
+              float fanC1 = Spread(rig, fanG0, fanG1), fanL1 = Spread(rig, fanG1, fanG2);
+              Check(fanL1 > fanC1 * 1.2f, $"1b: with the fan on ({fan0:0.00}) a line still spreads wider than a clump: clump of 12 radius {fanC1:0.0} m, line of 10 half-width {fanL1:0.0} m after 3.5 s"); }
             var mid = Mid(rig, out _); yield return GateInput.LookAt(fc, mid + Vector3.up * 0.5f);
             yield return Shot("b1_clump_and_line_player_view", null, null);
             yield return Shot("b1_clump_and_line_side", me + new Vector3(10f, 7f, -22f), mid);
@@ -298,6 +305,7 @@ namespace GE.Survival.Swarm.EditorTools
             // C2b. the crowd: frozen again, NO defence; the warmth at the face held at full (a real crowd tears the fire apart, so the
             // fire cannot carry this run); the thaw at x3 till 2/3, then the last minute in real time, measured
             yield return Crowd(rig, slp, pl, stand);
+            yield return Approach(rig, slp, pl, stand, false); yield return Approach(rig, slp, pl, stand, true);
 
             // C3. the take: aimed at the core, the word, hold F
             rig.Clear(); var core = slp.transform.position + Vector3.up * S.blockM.y * 0.55f + slp.transform.forward * (S.blockM.z * 0.5f);
@@ -337,29 +345,67 @@ namespace GE.Survival.Swarm.EditorTools
             t = Time.time; while (slp.RingR < 13f && Time.time - t < 30f) yield return null;
             Log($"ring still at radius {slp.RingR:0.0} m");
         }
+        // C2c (Lead 12-19): can he SEE a mass coming? From the fire at eye level, looking out: a wave of 35 walks in from 60 m while 70 more come
+        // from three other sides (105+ alive); stills as the wave's middle passes 60, 45, 30, 20, 15, 10 and 5 m; the fog numbers logged
+        static IEnumerator Approach(SwarmRig rig, SwarmSleeper slp, Walker pl, Vector3 stand, bool night)
+        {
+            var one = Object.FindAnyObjectByType<GE.Survival.One.OneRig>(); float keepT = one && one.Clock != null ? one.Clock.T : 0f;
+            if (night && one && one.Clock != null) { var ds = one.DaySettings.clock; one.Clock.Set(GE.Survival.One.DayClock.DayS(ds) + GE.Survival.One.DayClock.NightS(ds) * 0.5f); }
+            rig.Clear(); foreach (var br in SwarmBreaker.All.ToArray()) Object.Destroy(br.gameObject);
+            bool slpOn = slp.enabled; slp.enabled = false; // no pulse waves in the frame: only the counted ones
+            var fw = slp.transform.forward; fw.y = 0f; fw.Normalize(); var at = stand; pl.Place(at + Vector3.up * 0.1f, Mathf.Atan2(fw.x, fw.z) * Mathf.Rad2Deg);
+            rig.FollowPlayer = true; holdHealth = true; Time.timeScale = 1f; yield return Seconds(1.5f);
+            var side = Vector3.Cross(Vector3.up, fw);
+            foreach (var d in new[] { -fw, side, -side }) { var c = OnGround(rig, at.x + d.x * 45f, at.z + d.z * 45f); rig.SpawnGroup(c, at - c, 24, SwarmRig.Shape.Clump); }
+            var before = new bool[rig.Count + 64]; for (int k = 0; k < rig.Count; k++) before[k] = rig.IsAlive(k);
+            var wc = OnGround(rig, at.x + fw.x * 62f, at.z + fw.z * 62f); rig.SpawnGroup(wc, at - wc, 35, SwarmRig.Shape.Clump);
+            var wave = new List<int>(); for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && (k >= before.Length || !before[k])) wave.Add(k);
+            string tag = night ? "night" : "day";
+            Log($"C2c {tag}: fog {(RenderSettings.fog ? "on" : "off")} {RenderSettings.fogMode} start {RenderSettings.fogStartDistance:0} m end {RenderSettings.fogEndDistance:0} m colour {RenderSettings.fogColor}; alive {rig.Alive}, the wave {wave.Count}");
+            var eye = at + Vector3.up * 1.75f + fw * 0.5f; var look = at + fw * 40f + Vector3.up * 0.3f;
+            var marks = new List<float> { 60f, 45f, 30f, 20f, 15f, 10f, 5f }; float t0 = Time.time;
+            var life = rig.GetComponent<SwarmLife>(); var dust = rig.GetComponent<SwarmDust>(); float heardAt = -1f; var lats = new List<float>();
+            int wq = Mathf.Abs(fw.x) > Mathf.Abs(fw.z) ? (fw.x > 0f ? 1 : 3) : (fw.z > 0f ? 0 : 2); // the wave's quarter for the far legs
+            while (marks.Count > 0 && Time.time - t0 < 40f)
+            {
+                Vector3 mid = Vector3.zero; int n = 0; float nearest = 999f;
+                foreach (var k in wave) if (rig.IsAlive(k)) { mid += rig.Pos[k]; n++; nearest = Mathf.Min(nearest, Flat(rig.Pos[k] - at)); }
+                if (n == 0) break; mid /= n; float dm = Flat(mid - at);
+                if (heardAt < 0f && life && life.FarLoud[wq] > 0.05f) { heardAt = dm; Log($"C2c {tag}: the far legs heard from the wave's quarter at {dm:0} m (loudness {life.FarLoud[wq]:0.00})"); }
+                if (dm <= marks[0]) { int m = Mathf.RoundToInt(marks[0]); marks.RemoveAt(0); yield return Shot($"c9_{tag}_{m:00}m", eye, look); lats.Clear(); foreach (var k in wave) if (rig.IsAlive(k)) lats.Add(Vector3.Dot(rig.Pos[k] - at, side)); lats.Sort();
+                    float wide = lats.Count > 3 ? lats[(int)(lats.Count * 0.9f)] - lats[(int)(lats.Count * 0.1f)] : 0f, all = lats.Count > 0 ? lats[lats.Count - 1] - lats[0] : 0f;
+                    Log($"C2c {tag} {m} m: the wave's middle {dm:0.0} m, nearest {nearest:0.0} m, alive {rig.Alive}; wide {wide:0.0} m (80% of it), {all:0.0} m all; dust puffs {(dust ? dust.Live : 0)}; far legs {(life ? string.Join(" ", System.Array.ConvertAll(life.FarLoud, f => f.ToString("0.00"))) : "-")} (its quarter {wq})"); Log($"C2c {tag} fan: share {rig.settings.fanShare:0.00}, tried {rig.FanTried}, side shut {rig.FanShut}, off window {rig.FanOut}; lanes {string.Join(" ", wave.ConvertAll(k => rig.Lane[k].ToString("0.0")).GetRange(0, Mathf.Min(10, wave.Count)))}"); rig.FanTried = rig.FanShut = rig.FanOut = 0; }
+                yield return null;
+            }
+            // the wave may stop short on the crowd already at him (the night run 12-19 stopped at about 10 m): 30 m and 15 m are the ones that count
+            Check(!marks.Contains(30f) && !marks.Contains(15f), $"C2c {tag}: approach stills taken ({7 - marks.Count} of 7; 30 m and 15 m needed)");
+            if (night && one && one.Clock != null) one.Clock.Set(keepT);
+            rig.Clear(); slp.enabled = slpOn; yield return Frames(2);
+        }
         static IEnumerator Crowd(SwarmRig rig, SwarmSleeper slp, Walker pl, Vector3 stand)
         {
             var S = slp.settings; rig.Clear(); foreach (var br in SwarmBreaker.All.ToArray()) Object.Destroy(br.gameObject); yield return Frames(2);
             slp.Refreeze(); slp.GateFaceC = S.fullC; holdHealth = true; pl.Place(stand + Vector3.up * 0.1f, 0f); yield return Frames(3);
             float t0 = Time.time, thawedT = -1f; Time.timeScale = 3f; var frame = new List<float>(); var cpu = new List<float>(); int peak = 0; bool shot = false;
-            int lastMinFrom = -1; var aliveAt = new List<string>(); float nextNote = 0f;
+            int lastMinFrom = -1; var aliveAt = new List<string>(); float nextNote = 0f; var dustMs = new List<float>(); int dustLive = 0;
             while (Time.time - t0 < 420f && (thawedT < 0f || Time.time - thawedT < 12f))
             {
                 if (slp.Thawed && thawedT < 0f) thawedT = Time.time;
                 if (Time.timeScale > 1f && slp.Thaw > 0.66f) { Time.timeScale = 1f; lastMinFrom = slp.WaveSizes.Count; }
-                if (Time.timeScale == 1f) { frame.Add(Time.unscaledDeltaTime * 1000f); cpu.Add(rig.UpdateMs); }
+                if (Time.timeScale == 1f) { frame.Add(Time.unscaledDeltaTime * 1000f); cpu.Add(rig.UpdateMs); var du = rig.GetComponent<SwarmDust>(); if (du) { dustMs.Add(du.Ms); dustLive = Mathf.Max(dustLive, du.Live); } }
                 peak = Mathf.Max(peak, rig.Alive);
                 if (Time.time >= nextNote) { nextNote = Time.time + 20f; aliveAt.Add($"{Time.time - t0:0}s:{rig.Alive}"); }
                 if (!shot && rig.Alive >= 100) { shot = true; float ts = Time.timeScale; Time.timeScale = 1f; yield return Shot("c8_crowd_high", slp.FireSpot + new Vector3(-22f, 20f, -22f), slp.FireSpot); yield return Shot("c8b_crowd_eye", stand + Vector3.up * 1.8f - slp.transform.right * 2f, stand + slp.transform.right * -20f + Vector3.up * 0.5f); Time.timeScale = ts; }
                 yield return null;
             }
             Time.timeScale = 1f; slp.GateFaceC = -1f;
-            frame.Sort(); cpu.Sort(); float Avg(List<float> l) { float a = 0f; foreach (var v in l) a += v; return l.Count > 0 ? a / l.Count : 0f; }
+            frame.Sort(); cpu.Sort(); dustMs.Sort(); float Avg(List<float> l) { float a = 0f; foreach (var v in l) a += v; return l.Count > 0 ? a / l.Count : 0f; }
             float P(List<float> l, float q) => l.Count > 0 ? l[Mathf.Min(l.Count - 1, (int)(q * l.Count))] : 0f;
             var last = new List<int>(); for (int i = Mathf.Max(0, lastMinFrom); i < slp.WaveSizes.Count; i++) last.Add(slp.WaveSizes[i]);
             Check(slp.Thawed && peak >= 100 && peak <= 200,
                 $"C2b: the crowd, no defence: thawed {slp.Thawed}; waves {string.Join(" ", slp.WaveSizes)} (the last minute: {string.Join(" ", last)}); spawned {slp.Spawned}; most alive at once {peak} (cap {S.maxAlive}); alive by time {string.Join(" ", aliveAt)}; breakers sent {slp.Breakers}");
             Log($"C2b frame cost over the last minute (real time, windowed editor, {frame.Count} frames): frame avg {Avg(frame):0.0} ms, 95% under {P(frame, 0.95f):0.0} ms, worst {P(frame, 1f):0.0} ms; the swarm's own cpu avg {Avg(cpu):0.00} ms, 95% under {P(cpu, 0.95f):0.00} ms, worst {P(cpu, 1f):0.00} ms");
+            Log($"C2b snow dust over the same minute: cpu avg {Avg(dustMs):0.00} ms, worst {P(dustMs, 1f):0.00} ms; most puffs alive {dustLive}");
             rig.Clear(); foreach (var br in SwarmBreaker.All.ToArray()) Object.Destroy(br.gameObject); yield return Frames(2);
         }
 
