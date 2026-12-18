@@ -1,6 +1,6 @@
 ---
 name: build-grid-block-idea
-description: 12-19 director idea (not decided): a placeable block turns the ground in a radius into a build grid, Minecraft-style sandbox for fortress design; maybe only flat ground counts; goal = many blocks, player fine-tunes (PoE/Factorio addiction)
+description: 12-19 DECIDED the whole building system is the grid block (was an idea): a placeable block turns the ground in a radius into a build grid, Minecraft-style sandbox for fortress design; maybe only flat ground counts; goal = many blocks, player fine-tunes (PoE/Factorio addiction)
 metadata:
   type: project
 ---
@@ -13,3 +13,6 @@ Lead's position given (awaiting his answer):
 - Proposal: the block IS the thing we protect (fire, later the thaw machine) so the grid = the fortress site ([[thaw-siege-design]]).
 - Cons told: blocky look vs realistic world; two grids at different angles do not join; piece count vs frame rate ([[physics-limits-benchmark]]); options alone do not make fine-tuning, it needs a measured result (wind let through, heat kept, how long the wall held) shown after each siege.
 - Fits building day 2 (grid was already planned there); cell size proposed 1 m.
+
+**12-19 director's answer: AGREED, and wider.** The WHOLE building system is the grid block: one system for the camp and for the thaw machine/fortress, because one system is easier to understand. Before placing the first camp the player needs the first grid block. Stepped land (terraces) agreed. Building a fortress costs resources, so it must be prepared. Numbers agreed: nerdy players who fine-tune must get the chance.
+Lead's follow-up proposal (awaiting answer): the first grid block = a stone hearth made from river rocks (cheap, minutes in), small radius (~4 m); loose fire by match stays possible anywhere but nothing can be built around it; later blocks = bigger radius, the thaw machine is one. Not on the grid: dropped wood, stacks, hauled logs. Building day 2 order changes to: grid block first, flat-cell check, then stick walls on cells.
