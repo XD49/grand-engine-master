@@ -1,116 +1,239 @@
 using System.Collections.Generic;
 using GE.Survival.Core;
+using GE.Survival.Dig2;
 using GE.Survival.One;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace GE.Survival.Loop.GunPlay
 {
-    public enum GunMod { None, Spread, Pierce, Bounce, Burst }
+    [System.Flags] public enum AttackType { None = 0, Projectile = 1, Blast = 2, Slash = 4 }
+    public enum GunMod { None, Spread, Pierce, Bounce, Burst, BiggerArea }
+    public enum GunFrame { Pistol = 0, Launcher = 1, Axe = 2 }
 
-    // GUN-PLAY-1 (Lead 12-19): one rifle frame in the playground Survival_GunPlay.
-    //   left click: one shot per pull (a hit-scan pellet from the muzzle to where the camera's centre looks)
-    //   right mouse: aim (the view narrows; the existing over-the-shoulder camera)
-    //   R: reload (reloadS); Alt+M: ammo ON (magazines from the pile, walked over) / OFF (endless, reload only)
-    //   K: the mod panel (the cursor is free): click a mod to slot it, click a slot to take it out; six slots
-    // The four mods stack with each other and with themselves, applied to every pellet:
-    //   spread n: 1 + 2n pellets fanned spreadDeg apart          pierce n: a pellet goes on through n more targets
-    //   bounce n: after each target hit, jumps to the nearest unhit target in bounceM, n times
-    //   burst n: every target hit (pierced and bounced ones too) blasts burstR + (n-1) burstRPer round it, burstDmg x n
-    // Seen: muzzle flash + light, tracers (bounces too), a spark at every hit, the blast ball; the dummies flash, lean, fall.
-    // Heard: Sfx ids rifle_shot / rifle_reload / rifle_empty / bullet_hit / blast_small (Sound's real CC0 clips into Loop/Resources/Sfx);
-    //   until a clip exists the game's existing real recordings stand in (see StandIn), and HeardStandIn says so.
+    // GUN-PLAY-2 (Lead + director 12-19): the weapon FRAMES of the playground Survival_GunPlay.
+    // Attacks have TYPES (Path of Exile tags); a frame is a row with its types, a mod is a row with the types it fits and its drawback
+    // numbers (two sliders each in the K panel). A mod fits a frame when they share a type; one that does not is greyed with its reason.
+    // Drawbacks multiply when the same mod is stacked (n in the slots = the number to the power n).
+    //   1 PISTOL (projectile): one shot per pull, 14 rounds. Plain: a dummy falls in 2 hits, the eye in 1.
+    //   2 LAUNCHER (projectile + blast): an arcing shell, an area blast that hurts you too, 1 in the tube, a long reload (starts by itself)
+    //   3 AXE (slash): the game's own axe swing (Dig2 + LoopCraft; a strike with no dummy in front goes to the wood as before)
+    //   spread (projectile): 1+2n projectiles, each at A^n damage          pierce (projectile, slash): through n more, each body costs A
+    //   bounce (projectile, slash): n jumps, each at A of the last hit     burst (projectile, slash): the hit at A^n, a blast of B x the hit to others
+    //   bigger area (blast, slash, and the burst's small blast when burst is slotted too): area x A^n (blast radius, sweep arc and reach:
+    //     the axe then hits every dummy in its arc, not only the nearest), damage of those area hits x B^n
+    // Keys: left click fires (the axe: hold to keep swinging), right mouse aims, R reload, 1/2/3 the frame, K the mod panel (+ sliders),
+    // Alt+M ammo ON/OFF, Alt+R the rushing clump ON/OFF.
+    // Seen: flash + light, tracers, sparks, shells in flight, blast balls, the sweep arc; dummies flash and lean by the damage, darken as hurt, fall;
+    // a red edge when you are hurt. Heard: Sound's real CC0 placeholders (rifle_shot / rifle_reload / rifle_empty / bullet_hit / blast_small,
+    // unjudged) and the game's real recordings for the rest (axe_chop_wood, grunt_ledge, pickup_rustle, stone_clack, cloth_pack_open). No synth.
     [DefaultExecutionOrder(1000)]
     public sealed class LoopGun : MonoBehaviour
     {
-        [Header("the frame")] public int magSize = 10; public float reloadS = 1.8f, minShotS = 0.12f, rangeM = 90f, damage = 10f, weakX = 2.5f;
-        [Header("mods")] public float spreadDeg = 3f, bounceM = 10f, burstR = 1.5f, burstRPer = 0.5f, burstDmg = 8f; public int stockEach = 6;
-        [Header("ammo")] public bool ammoOn = true; public int magsStart = 2, magsMax = 6, pileKept = 4; public float pileEveryS = 6f, pileTakeM = 1.4f;
+        [System.Serializable] public sealed class FrameRow { public GunFrame Kind; public string Name; public AttackType Types; }
+        [System.Serializable] public sealed class ModRow
+        {
+            public GunMod Mod; public string Name; public AttackType Fits; public string Only;
+            public string ALabel; public float A, AMin, AMax; public string BLabel; public float B, BMin, BMax; // B unused when BLabel is empty
+        }
+        public FrameRow[] FrameRows =
+        {
+            new FrameRow { Kind = GunFrame.Pistol, Name = "pistol", Types = AttackType.Projectile },
+            new FrameRow { Kind = GunFrame.Launcher, Name = "launcher", Types = AttackType.Projectile | AttackType.Blast },
+            new FrameRow { Kind = GunFrame.Axe, Name = "axe", Types = AttackType.Slash },
+        };
+        public ModRow[] ModRows =
+        {
+            new ModRow { Mod = GunMod.Spread, Name = "spread", Fits = AttackType.Projectile, Only = "projectile only", ALabel = "damage each", A = 0.55f, AMin = 0.1f, AMax = 1f, BLabel = "" },
+            new ModRow { Mod = GunMod.Pierce, Name = "pierce", Fits = AttackType.Projectile | AttackType.Slash, Only = "projectile or slash", ALabel = "cost per body", A = 0.2f, AMin = 0f, AMax = 0.8f, BLabel = "" },
+            new ModRow { Mod = GunMod.Bounce, Name = "bounce", Fits = AttackType.Projectile | AttackType.Slash, Only = "projectile or slash", ALabel = "carried per jump", A = 0.65f, AMin = 0.1f, AMax = 1f, BLabel = "" },
+            new ModRow { Mod = GunMod.Burst, Name = "burst", Fits = AttackType.Projectile | AttackType.Slash, Only = "projectile or slash (not on a blast)", ALabel = "direct hit", A = 0.8f, AMin = 0.1f, AMax = 1f, BLabel = "blast to others", B = 0.45f, BMin = 0.05f, BMax = 1f },
+            new ModRow { Mod = GunMod.BiggerArea, Name = "bigger area", Fits = AttackType.Blast | AttackType.Slash, Only = "an area only: blast, slash, or with burst", ALabel = "area x", A = 1.5f, AMin = 1f, AMax = 3f, BLabel = "damage", B = 0.7f, BMin = 0.1f, BMax = 1f },
+        };
+        [Header("pistol")] public int pistolMag = 14; public float pistolReloadS = 1.4f, minShotS = 0.12f, rangeM = 90f, damage = 10f, weakX = 2f;
+        [Header("launcher")] public float shellSpeed = 24f, shellG = 9.81f, shellR = 0.12f, blastR = 3f, blastDmg = 30f, launcherReloadS = 2.6f, hopS = 0.45f, secondR = 1.3f, secondSpreadM = 2.6f, shellHitDmg = 10f, shellSpreadDeg = 7f;
+        [Header("axe")] public float axeReachM = 2.6f, axeConeDeg = 70f, axeDmg = 20f, axeBehindM = 2f;
+        [Header("mods")] public float spreadDeg = 3f, bounceM = 10f, burstR = 1.5f, burstRPer = 0.5f; public int stockEach = 6;
+        [Header("ammo")] public bool ammoOn = true; public int magsStart = 3, magsMax = 8, shellsStart = 4, shellsMax = 10, pileKept = 4; public float pileEveryS = 5f, pileTakeM = 1.4f;
+        [Header("the player")] public float playerHp = 100f, selfX = 0.6f, rushHurt = 8f, regenS = 3f, regenPerS = 10f;
+        [Header("the rush")] public bool rushOn = true; public int rushers = 12; public float rushMs = 4.2f, rushGapS = 4f, rushFromM = 24f;
         [Header("aim")] public float aimFovX = 0.7f, aimS = 0.1f;
         [Header("the range")] public bool makeRange = true;
 
-        public readonly GunMod[] Slots = new GunMod[6];
+        public sealed class Frame { public GunFrame Kind; public readonly GunMod[] Slots = new GunMod[6]; public int Mag, MagSize; public float ReloadS; }
+        public readonly Frame[] Frames = new Frame[3];
+        public Frame Cur => Frames[(int)FrameNow];
+        public GunFrame FrameNow { get; private set; } = GunFrame.Pistol;
+        public FrameRow CurRow => FrameRows[(int)FrameNow];
+        public GunMod[] Slots => Cur.Slots;
         public readonly Dictionary<GunMod, int> Stock = new Dictionary<GunMod, int>();
-        public int InMag { get; private set; }
+        public int InMag => Cur.Mag;
+        public int magSize => Cur.MagSize;
+        public float reloadS => Cur.ReloadS;
         public int Mags { get; private set; }
+        public int Shells { get; private set; }
         public int PileMags { get; private set; }
+        public float Hp { get; private set; }
         public bool Reloading => reloadT >= 0f;
         public bool PanelOpen { get; private set; }
         public bool Aiming { get; private set; }
         public Vector3 PilePos { get; private set; }
-        public int Shots, Pellets, Hits, Bounces, Blasts, Empties, Reloads, PileTakes;
+        public int Shots, Pellets, Hits, Bounces, Blasts, Empties, Reloads, PileTakes, ShellsFired, Skips, Seconds, PassedThrough, Swings, Sweeps, SelfHurts, Downs, RushWaves, RushReached, Refused;
+        public float SelfHurtSum;
+        public readonly List<float> HitLog = new List<float>(); // the damage of every hit (the gate reads the drawbacks off it)
         public string LastLine { get; private set; } = "";
         public readonly Dictionary<string, int> Heard = new Dictionary<string, int>();
         public readonly HashSet<string> HeardStandIn = new HashSet<string>();
         public static bool GateTrigger, GateAim, GateReload; // the gate's pull / aim / reload (the real input path is the mouse and R)
         public bool Ready { get; private set; }
         public readonly List<Vector3> ClumpAt = new List<Vector3>();
+        public readonly List<GunDummy> Rushers = new List<GunDummy>();
 
-        OneRig one; Transform player; Camera cam; Transform gun, muzzle, magMesh; GameObject flash; Light flashLight; float flashT = -9f, reloadT = -1f, lastShotT = -9f, pileT;
-        Material matGun, matDummy, matEye, matTracer, matBlast, matMag; ParticleSystem sparks; float fov0 = -1f, aimK; Transform pileRoot; readonly List<GameObject> pileShown = new List<GameObject>();
-        sealed class Tracer { public LineRenderer L; public float T; public float W; }
+        OneRig one; LoopInventory inv; Transform player; Camera cam; Dig2Rig dig; float flashT = -9f, reloadT = -1f, lastShotT = -9f, pileT, hurtT = -9f, rushT; bool rushLive;
+        Transform pistol, launcher, muzzleP, muzzleL, magMesh, shellInTube; GameObject flashP, flashL;
+        Material matGun, matDummy, matEye, matTracer, matBlast, matMag, matShell; ParticleSystem sparks; float fov0 = -1f, aimK; Transform pileRoot; readonly List<GameObject> pileShown = new List<GameObject>();
+        sealed class Tracer { public LineRenderer L; public float T; public float W; public float Life = 0.08f; }
         readonly List<Tracer> tracers = new List<Tracer>();
         sealed class Blast { public Transform T; public float At, R; }
         readonly List<Blast> blasts = new List<Blast>(); readonly List<Light> blastLights = new List<Light>(); int blastLightNext;
-        static readonly RaycastHit[] buf = new RaycastHit[64]; static readonly Collider[] overlap = new Collider[128];
+        sealed class Shell { public Vector3 P, V; public int Bounce, Pierce, Burst; public float K, Born; public Transform Vis; public readonly HashSet<IHit> Passed = new HashSet<IHit>(); }
+        readonly List<Shell> shells = new List<Shell>(); readonly Stack<Transform> shellPool = new Stack<Transform>();
+        struct Later { public float At, Dmg, R; public Vector3 P; }
+        readonly List<Later> seconds = new List<Later>();
+        static readonly RaycastHit[] buf = new RaycastHit[64]; static readonly Collider[] overlap = new Collider[256];
         readonly HashSet<IHit> pelletHit = new HashSet<IHit>(); readonly HashSet<IHit> blastHit = new HashSet<IHit>();
         float hitSndT, blastSndT; int blastSndN;
+        System.Func<Vector3, bool> axeHitOrig, axeHitMine; System.Func<Vector3?> axeTargetOrig, axeTargetMine;
+        GE.Survival.FireScene.ColdMannequin mq; GE.Survival.Anim.HandAim handAim; GE.Survival.Anim.HandAim.HandAimSettings aimOrig, aimMine; Transform handBone;
+        System.Func<float, float, float> ground;
 
-        public int Count(GunMod m) { int n = 0; foreach (var s in Slots) if (s == m) n++; return n; }
-        public string ModLine() { var l = new List<string>(); foreach (var s in Slots) l.Add(s == GunMod.None ? "-" : s.ToString().ToLowerInvariant()); return string.Join(" ", l); }
+        // ---------------- the tables ----------------
+        public ModRow Row(GunMod m) { foreach (var r in ModRows) if (r.Mod == m) return r; return null; }
+        public bool Fits(GunMod m) { var r = Row(m); return r != null && ((r.Fits & CurRow.Types) != 0 || m == GunMod.BiggerArea && Count(GunMod.Burst) > 0); }
+        public int Count(GunMod m) { int n = 0; foreach (var s in Cur.Slots) if (s == m) n++; return n; }
+        float A(GunMod m) => Row(m).A; float B(GunMod m) => Row(m).B;
+        float Pow(GunMod m, bool b = false) { int n = Count(m); return n == 0 ? 1f : Mathf.Pow(b ? B(m) : A(m), n); }
+        public string ModLine() { var l = new List<string>(); foreach (var s in Cur.Slots) l.Add(s == GunMod.None ? "-" : Row(s).Name); return string.Join(" ", l); }
+        static string Pct(float k) => $"{Mathf.RoundToInt(k * 100f)}%";
+        // the one text line: what the slotted mods do now, drawbacks included (e.g. 'spread x3 55% | bounce 65%')
+        public string EffectLine()
+        {
+            var l = new List<string>();
+            foreach (var r in ModRows)
+            {
+                int n = Count(r.Mod); if (n == 0) continue;
+                switch (r.Mod)
+                {
+                    case GunMod.Spread: l.Add($"spread x{1 + 2 * n} {Pct(Mathf.Pow(r.A, n))}"); break;
+                    case GunMod.Pierce: l.Add(n == 1 ? $"pierce -{Pct(r.A)}/body" : $"pierce x{n} -{Pct(r.A)}/body"); break;
+                    case GunMod.Bounce: l.Add(n == 1 ? $"bounce {Pct(r.A)}" : $"bounce x{n} {Pct(r.A)}"); break;
+                    case GunMod.Burst: l.Add($"burst hit {Pct(Mathf.Pow(r.A, n))} blast {Pct(r.B)}"); break;
+                    case GunMod.BiggerArea: l.Add($"area x{Mathf.Pow(r.A, n):0.0} {Pct(Mathf.Pow(r.B, n))}"); break;
+                }
+            }
+            return l.Count == 0 ? "plain" : string.Join(" | ", l);
+        }
         public bool SlotMod(GunMod m)
         {
             if (m == GunMod.None || !Stock.TryGetValue(m, out int n) || n <= 0) return false;
-            for (int i = 0; i < Slots.Length; i++) if (Slots[i] == GunMod.None) { Slots[i] = m; Stock[m] = n - 1; Snd("stone_clack", "stone_clack", player ? player.position : Vector3.zero, 0.35f, 1.4f); return true; }
+            if (!Fits(m)) { Refused++; Snd("rifle_empty", "cant_thud", Me, 0.3f); Say($"{Row(m).Name}: {Row(m).Only}"); return false; }
+            for (int i = 0; i < Cur.Slots.Length; i++) if (Cur.Slots[i] == GunMod.None) { Cur.Slots[i] = m; Stock[m] = n - 1; Snd("stone_clack", "stone_clack", Me, 0.35f, 1.4f); return true; }
             return false;
         }
-        public void UnslotAt(int i) { if (i < 0 || i >= Slots.Length || Slots[i] == GunMod.None) return; Stock[Slots[i]]++; Slots[i] = GunMod.None; Snd("stone_clack", "stone_clack", player ? player.position : Vector3.zero, 0.3f, 1.2f); }
-        public void ClearMods() { for (int i = 0; i < Slots.Length; i++) UnslotAt(i); }
-        public void GateEmpty() { InMag = 0; reloadT = -1f; } // the gate: skip shooting a magazine out
-        public void GateFill() { InMag = magSize; reloadT = -1f; }
-        public void SetAmmo(bool on) { ammoOn = on; Say(on ? $"ammo ON: magazines from the pile ({Mags} carried)" : "ammo OFF: endless magazines, reload only"); }
+        public void UnslotAt(int i)
+        {
+            if (i < 0 || i >= Cur.Slots.Length || Cur.Slots[i] == GunMod.None) return; Stock[Cur.Slots[i]]++; Cur.Slots[i] = GunMod.None; Snd("stone_clack", "stone_clack", Me, 0.3f, 1.2f);
+            // bigger area rode on the burst's blast here: with the last burst out it no longer fits, so it comes out too
+            for (int j = 0; j < Cur.Slots.Length; j++) if (Cur.Slots[j] != GunMod.None && !Fits(Cur.Slots[j])) { Stock[Cur.Slots[j]]++; Cur.Slots[j] = GunMod.None; }
+        }
+        public void ClearMods() { for (int i = 0; i < Cur.Slots.Length; i++) UnslotAt(i); }
+        public void SetAmmo(bool on) { ammoOn = on; Say(on ? $"ammo ON: from the pile ({Mags} magazines, {Shells} shells)" : "ammo OFF: endless, reload only"); }
+        public void SetRush(bool on) { rushOn = on; foreach (var r in Rushers) r.Park(true); rushLive = false; rushT = 0f; Say(on ? "the rush: ON (a clump runs at you)" : "the rush: OFF"); }
+        public void GateRushNow() { rushT = rushGapS; }
+        public void GateEmpty() { Cur.Mag = 0; reloadT = -1f; }
+        public void GateFill() { Cur.Mag = Cur.MagSize; reloadT = -1f; }
+        public void GateHeal() { Hp = playerHp; }
+        Vector3 Me => player ? player.position : Vector3.zero;
 
-        void Awake() { foreach (GunMod m in System.Enum.GetValues(typeof(GunMod))) if (m != GunMod.None) Stock[m] = stockEach; }
-        void OnEnable() { LoopRig.HandsTaken = () => Ready; }
-        void OnDisable() { if (LoopRig.HandsTaken != null) LoopRig.HandsTaken = null; if (cam && fov0 > 0f) cam.fieldOfView = fov0; }
+        void Awake()
+        {
+            foreach (GunMod m in System.Enum.GetValues(typeof(GunMod))) if (m != GunMod.None) Stock[m] = stockEach;
+            Frames[0] = new Frame { Kind = GunFrame.Pistol, MagSize = pistolMag, Mag = pistolMag, ReloadS = pistolReloadS };
+            Frames[1] = new Frame { Kind = GunFrame.Launcher, MagSize = 1, Mag = 1, ReloadS = launcherReloadS };
+            Frames[2] = new Frame { Kind = GunFrame.Axe, MagSize = 0, Mag = 0, ReloadS = 0f };
+            Hp = playerHp;
+        }
+        void OnEnable() { LoopRig.HandsTaken = () => Ready && FrameNow != GunFrame.Axe; LoopInventory.DigitsTaken = true; GunDummy.PlayerAt = () => Me; }
+        void OnDisable()
+        {
+            LoopRig.HandsTaken = null; LoopInventory.DigitsTaken = false; GunDummy.PlayerAt = null;
+            if (cam && fov0 > 0f) cam.fieldOfView = fov0;
+            if (handAim && aimOrig != null) handAim.Settings = aimOrig;
+            if (dig) { if (dig.AxeHit == axeHitMine) dig.AxeHit = axeHitOrig; if (dig.AxeTarget == axeTargetMine) dig.AxeTarget = axeTargetOrig; }
+        }
 
         bool Find()
         {
             if (one == null) one = FindAnyObjectByType<OneRig>();
-            if (one == null || one.Valley == null || !one.Valley.Player || one.Valley.Camera == null) return false;
-            player = one.Valley.Player.transform; cam = one.Valley.Camera.Cam; return cam;
+            if (one == null || one.Valley == null || !one.Valley.Player || one.Valley.Camera == null || !one.Dig) return false;
+            inv = GetComponent<LoopInventory>(); if (!inv || inv.Inv == null) return false;
+            player = one.Valley.Player.transform; cam = one.Valley.Camera.Cam; dig = one.Dig; return cam;
         }
 
         void Begin()
         {
             Ready = true;
+            var host = FindAnyObjectByType<GE.Survival.Loop.BuildPlay.BuildPlayHost>();
+            ground = (x, z) => host ? host.Ground.SurfaceHeight(x, z) : player.position.y;
             matGun = Mat("Universal Render Pipeline/Lit", new Color(0.16f, 0.16f, 0.17f)); matMag = Mat("Universal Render Pipeline/Lit", new Color(0.3f, 0.27f, 0.2f));
+            matShell = Mat("Universal Render Pipeline/Lit", new Color(0.36f, 0.4f, 0.22f));
             matDummy = Mat("Universal Render Pipeline/Lit", new Color(0.46f, 0.45f, 0.43f)); matEye = Mat("Universal Render Pipeline/Unlit", new Color(1f, 0.55f, 0.1f));
             matTracer = Mat("Universal Render Pipeline/Unlit", new Color(1f, 0.85f, 0.45f)); matBlast = Mat("Universal Render Pipeline/Unlit", new Color(1f, 0.5f, 0.15f));
-            MakeGun(); MakeFx();
-            InMag = magSize; Mags = magsStart;
+            MakePistol(); MakeLauncher(); MakeFx();
+            Mags = magsStart; Shells = shellsStart;
             if (makeRange) MakeRange();
-            Debug.Log($"GUNPLAY start: rifle {magSize} rounds, reload {reloadS:0.0} s; ammo {(ammoOn ? "ON" : "OFF")}; {GunDummy.All.Count} dummies; the pile at {PilePos}");
+            SetFrame(GunFrame.Pistol, true);
+            Debug.Log($"GUNPLAY start: pistol {pistolMag} rounds, launcher 1 in the tube, the axe; ammo {(ammoOn ? "ON" : "OFF")}; {GunDummy.All.Count} dummies ({Rushers.Count} rushers); the pile at {PilePos}");
         }
         static Material Mat(string shader, Color c) { var m = new Material(Shader.Find(shader)); m.SetColor("_BaseColor", c); m.color = c; return m; }
 
-        // ---------------- the rifle (grey box) ----------------
-        void MakeGun()
+        // ---------------- the frames' grey-box models ----------------
+        void MakePistol()
         {
-            gun = new GameObject("rifle").transform;
-            Box(gun, "receiver", new Vector3(0f, 0f, 0.05f), new Vector3(0.07f, 0.09f, 0.42f), matGun);
-            Box(gun, "stock", new Vector3(0f, -0.03f, -0.3f), new Vector3(0.05f, 0.11f, 0.3f), matGun);
-            Box(gun, "grip", new Vector3(0f, -0.09f, -0.06f), new Vector3(0.04f, 0.1f, 0.05f), matGun);
-            Box(gun, "scope", new Vector3(0f, 0.075f, 0.05f), new Vector3(0.04f, 0.04f, 0.2f), matGun);
-            magMesh = Box(gun, "magazine", new Vector3(0f, -0.11f, 0.08f), new Vector3(0.045f, 0.13f, 0.07f), matMag);
-            var b = Box(gun, "barrel", new Vector3(0f, 0.01f, 0.5f), new Vector3(0.025f, 0.025f, 0.5f), matGun);
-            muzzle = new GameObject("muzzle").transform; muzzle.SetParent(gun, false); muzzle.localPosition = new Vector3(0f, 0.01f, 0.76f);
-            // the flash: two crossed quads and a light
-            flash = new GameObject("flash"); flash.transform.SetParent(muzzle, false);
+            pistol = new GameObject("pistol").transform;
+            Box(pistol, "slide", new Vector3(0f, 0.035f, 0.06f), new Vector3(0.035f, 0.035f, 0.19f), matGun);
+            Box(pistol, "frame", new Vector3(0f, 0.005f, 0.05f), new Vector3(0.032f, 0.025f, 0.16f), matGun);
+            Box(pistol, "grip", new Vector3(0f, -0.05f, -0.015f), new Vector3(0.03f, 0.1f, 0.045f), matGun).localRotation = Quaternion.Euler(-14f, 0f, 0f);
+            magMesh = Box(pistol, "magazine", new Vector3(0f, -0.1f, -0.025f), new Vector3(0.024f, 0.03f, 0.035f), matMag);
+            Box(pistol, "guard", new Vector3(0f, -0.022f, 0.035f), new Vector3(0.008f, 0.02f, 0.05f), matGun);
+            muzzleP = new GameObject("muzzle").transform; muzzleP.SetParent(pistol, false); muzzleP.localPosition = new Vector3(0f, 0.035f, 0.16f);
+            flashP = MakeFlash(muzzleP, 0.7f);
+        }
+        void MakeLauncher()
+        {
+            launcher = new GameObject("launcher").transform;
+            var tube = GameObject.CreatePrimitive(PrimitiveType.Cylinder); tube.name = "tube"; Object.Destroy(tube.GetComponent<Collider>()); tube.transform.SetParent(launcher, false);
+            tube.transform.localPosition = new Vector3(0f, 0.06f, 0.12f); tube.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); tube.transform.localScale = new Vector3(0.11f, 0.42f, 0.11f); tube.GetComponent<Renderer>().sharedMaterial = matGun;
+            Box(launcher, "grip", new Vector3(0f, -0.04f, 0f), new Vector3(0.03f, 0.1f, 0.045f), matGun);
+            Box(launcher, "front grip", new Vector3(0f, -0.02f, 0.3f), new Vector3(0.03f, 0.08f, 0.04f), matGun);
+            Box(launcher, "sight", new Vector3(0.06f, 0.1f, 0.18f), new Vector3(0.02f, 0.05f, 0.05f), matGun);
+            shellInTube = Box(launcher, "shell", new Vector3(0f, 0.06f, 0.52f), new Vector3(0.07f, 0.07f, 0.06f), matShell);
+            muzzleL = new GameObject("muzzle").transform; muzzleL.SetParent(launcher, false); muzzleL.localPosition = new Vector3(0f, 0.06f, 0.56f);
+            flashL = MakeFlash(muzzleL, 1.4f);
+        }
+        GameObject MakeFlash(Transform at, float k)
+        {
+            var flash = new GameObject("flash"); flash.transform.SetParent(at, false);
             var fm = Mat("Universal Render Pipeline/Unlit", new Color(1f, 0.9f, 0.6f));
-            for (int k = 0; k < 3; k++) { var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.Destroy(q.GetComponent<Collider>()); q.transform.SetParent(flash.transform, false); q.transform.localRotation = k == 2 ? Quaternion.identity : Quaternion.Euler(0f, 90f, k * 90f); q.transform.localScale = k == 2 ? new Vector3(0.16f, 0.16f, 1f) : new Vector3(0.12f, 0.3f, 1f); q.transform.localPosition = k == 2 ? Vector3.zero : new Vector3(0f, 0f, 0.13f); q.GetComponent<Renderer>().sharedMaterial = fm; q.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
-            flashLight = flash.AddComponent<Light>(); flashLight.type = LightType.Point; flashLight.range = 5f; flashLight.intensity = 4f; flashLight.color = new Color(1f, 0.8f, 0.5f); flashLight.shadows = LightShadows.None;
-            flash.SetActive(false);
+            for (int i = 0; i < 3; i++)
+            {
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.Destroy(q.GetComponent<Collider>()); q.transform.SetParent(flash.transform, false);
+                q.transform.localRotation = i == 2 ? Quaternion.identity : Quaternion.Euler(0f, 90f, i * 90f);
+                q.transform.localScale = (i == 2 ? new Vector3(0.13f, 0.13f, 1f) : new Vector3(0.09f, 0.22f, 1f)) * k; q.transform.localPosition = i == 2 ? Vector3.zero : new Vector3(0f, 0f, 0.1f * k);
+                q.GetComponent<Renderer>().sharedMaterial = fm; q.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            var l = flash.AddComponent<Light>(); l.type = LightType.Point; l.range = 5f * k; l.intensity = 4f; l.color = new Color(1f, 0.8f, 0.5f); l.shadows = LightShadows.None;
+            flash.SetActive(false); return flash;
         }
         static Transform Box(Transform p, string n, Vector3 at, Vector3 s, Material m)
         {
@@ -121,13 +244,13 @@ namespace GE.Survival.Loop.GunPlay
         void MakeFx()
         {
             var root = new GameObject("gun fx").transform;
-            for (int i = 0; i < 64; i++)
+            for (int i = 0; i < 96; i++)
             {
                 var l = new GameObject("tracer").AddComponent<LineRenderer>(); l.transform.SetParent(root, false);
                 l.sharedMaterial = matTracer; l.positionCount = 2; l.useWorldSpace = true; l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; l.enabled = false;
                 tracers.Add(new Tracer { L = l, T = -9f });
             }
-            for (int i = 0; i < 24; i++)
+            for (int i = 0; i < 48; i++)
             {
                 var g = GameObject.CreatePrimitive(PrimitiveType.Sphere); g.name = "blast"; Object.Destroy(g.GetComponent<Collider>()); g.transform.SetParent(root, false);
                 g.GetComponent<Renderer>().sharedMaterial = matBlast; g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; g.SetActive(false);
@@ -136,19 +259,18 @@ namespace GE.Survival.Loop.GunPlay
             for (int i = 0; i < 4; i++) { var l = new GameObject("blast light").AddComponent<Light>(); l.transform.SetParent(root, false); l.type = LightType.Point; l.range = 6f; l.color = new Color(1f, 0.6f, 0.3f); l.shadows = LightShadows.None; l.enabled = false; blastLights.Add(l); }
             sparks = new GameObject("sparks").AddComponent<ParticleSystem>(); sparks.transform.SetParent(root, false);
             sparks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = sparks.main; main.loop = false; main.playOnAwake = false; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 3000; main.gravityModifier = 1.2f; main.startLifetime = 0.3f;
+            var main = sparks.main; main.loop = false; main.playOnAwake = false; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 4000; main.gravityModifier = 1.2f; main.startLifetime = 0.3f;
             var em = sparks.emission; em.enabled = false; var sh = sparks.shape; sh.enabled = false;
             var pr = sparks.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = Mat("Universal Render Pipeline/Particles/Unlit", new Color(1f, 0.8f, 0.4f)); pr.renderMode = ParticleSystemRenderMode.Stretch; pr.velocityScale = 0.04f; pr.lengthScale = 1f;
             sparks.Play();
+            // warm the blast's first use (the 12-19 bench's one 84 ms frame was the first blast)
+            var b0 = blasts[0]; b0.T.gameObject.SetActive(true); b0.T.position = Vector3.down * 500f; b0.At = Time.time; b0.R = 0.1f;
         }
 
-        // ---------------- the range: 30 dummies in clumps and lines, the magazine pile ----------------
+        // ---------------- the range: 30 dummies in clumps and lines, a rushing clump, the pile ----------------
         void MakeRange()
         {
-            var host = FindAnyObjectByType<GE.Survival.Loop.BuildPlay.BuildPlayHost>();
-            System.Func<float, float, float> ground = (x, z) => host ? host.Ground.SurfaceHeight(x, z) : player.position.y;
             var root = new GameObject("GunPlay range").transform;
-            // three clumps of 6 (circling), two lines of 6 (walking side to side)
             Vector3[] clumps = { new Vector3(-10f, 0f, 11f), new Vector3(0f, 0f, 13f), new Vector3(10f, 0f, 11f) };
             int id = 0;
             foreach (var c in clumps)
@@ -167,12 +289,22 @@ namespace GE.Survival.Loop.GunPlay
                     var h = new Vector3(-7.5f + i * 3f, 0f, lineZ[r]); h.y = ground(h.x, h.z);
                     var d = GunDummy.Make(root, h, matDummy, matEye); d.name = $"dummy {id++} (line {r})"; d.PathKind = 1; d.PathM = 2.5f; d.SpeedMs = 1.2f; d.Phase = r * 1.5f; d.PathAxis = Vector3.right; d.GroundAt = ground;
                 }
-            // the pile of magazines: a crate on the right of the start
+            for (int i = 0; i < rushers; i++)
+            {
+                var d = GunDummy.Make(root, Vector3.down * 50f, matDummy, matEye); d.name = $"rusher {i}"; d.PathKind = 2; d.SpeedMs = rushMs * Random.Range(0.85f, 1.1f); d.GroundAt = ground; d.respawnS = 9999f;
+                Rushers.Add(d);
+            }
+            foreach (var r in Rushers) r.Park(true);
             var pp = player.position + player.right * 3.5f + player.forward * 1f; PilePos = new Vector3(pp.x, ground(pp.x, pp.z), pp.z);
-            pileRoot = new GameObject("magazine pile").transform; pileRoot.position = PilePos;
+            pileRoot = new GameObject("ammo pile").transform; pileRoot.position = PilePos;
             var crate = GameObject.CreatePrimitive(PrimitiveType.Cube); crate.name = "crate"; crate.transform.SetParent(pileRoot, false); crate.transform.localPosition = new Vector3(0f, 0.25f, 0f); crate.transform.localScale = new Vector3(0.8f, 0.5f, 0.5f);
             crate.GetComponent<Renderer>().sharedMaterial = Mat("Universal Render Pipeline/Lit", new Color(0.35f, 0.3f, 0.22f));
-            for (int i = 0; i < pileKept; i++) { var m = Box(pileRoot, "mag", new Vector3(-0.27f + i * 0.18f, 0.57f, 0f), new Vector3(0.07f, 0.14f, 0.09f), matMag).gameObject; pileShown.Add(m); }
+            for (int i = 0; i < pileKept; i++)
+            {
+                var m = new GameObject("ammo").transform; m.SetParent(pileRoot, false); m.localPosition = new Vector3(-0.27f + i * 0.18f, 0.5f, 0f);
+                Box(m, "mag", new Vector3(-0.03f, 0.07f, 0f), new Vector3(0.05f, 0.14f, 0.08f), matMag); Box(m, "shell", new Vector3(0.04f, 0.06f, 0f), new Vector3(0.06f, 0.12f, 0.06f), matShell);
+                pileShown.Add(m.gameObject);
+            }
             PileMags = pileKept;
         }
 
@@ -182,77 +314,137 @@ namespace GE.Survival.Loop.GunPlay
             if (!Ready) { if (Find()) Begin(); else return; }
             var kb = Keyboard.current; var ms = Mouse.current;
             bool alt = kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
-            if (kb != null && kb.kKey.wasPressedThisFrame && !alt) { PanelOpen = !PanelOpen; CursorFree(PanelOpen); Snd("cloth_pack_open", "cloth_pack_open", player.position, 0.35f); }
+            if (kb != null && kb.kKey.wasPressedThisFrame && !alt) { PanelOpen = !PanelOpen; CursorFree(PanelOpen); Snd("cloth_pack_open", "cloth_pack_open", Me, 0.35f); }
             if (kb != null && alt && kb.mKey.wasPressedThisFrame) SetAmmo(!ammoOn);
-            bool locked = CursorGate.Locked && !PanelOpen;
+            if (kb != null && alt && kb.rKey.wasPressedThisFrame) SetRush(!rushOn);
+            if (kb != null && !alt) { if (kb.digit1Key.wasPressedThisFrame) SetFrame(GunFrame.Pistol); if (kb.digit2Key.wasPressedThisFrame) SetFrame(GunFrame.Launcher); if (kb.digit3Key.wasPressedThisFrame) SetFrame(GunFrame.Axe); }
+            bool locked = Cursor.lockState == CursorLockMode.Locked && !PanelOpen;
             Aiming = GateAim || (ms != null && ms.rightButton.isPressed && locked);
             bool pull = GateTrigger || (ms != null && ms.leftButton.wasPressedThisFrame && locked && lockedBefore); GateTrigger = false;
             lockedBefore = locked;
             if ((kb != null && kb.rKey.wasPressedThisFrame && !alt && !PanelOpen) || GateReload) { GateReload = false; StartReload(); }
-            if (Reloading && Time.time - reloadT >= reloadS) FinishReload();
-            if (pull) Pull();
+            if (Reloading && Time.time - reloadT >= Cur.ReloadS) FinishReload();
+            if (FrameNow == GunFrame.Axe) AxeFrame(); else if (pull) Pull();
+            Hook();
+            Shells_();
+            Seconds_();
             Pile();
+            Rush();
+            if (Time.time - hurtT > regenS && Hp < playerHp) Hp = Mathf.Min(playerHp, Hp + regenPerS * Time.deltaTime);
         }
         bool lockedBefore;
         void CursorFree(bool free) { Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = free; }
+
+        public void SetFrame(GunFrame f, bool quiet = false)
+        {
+            if (FrameNow == f && !quiet) return;
+            reloadT = -1f; FrameNow = f;
+            // the axe frame = the pack's axe in the hand (LoopCraft swings it); the guns = hands free of the bar
+            if (f == GunFrame.Axe) inv.Inv.Selected = AxeSlot(true);
+            else inv.Inv.Selected = -1;
+            if (!quiet) { Snd("pickup_rustle", "pickup_rustle", Me, 0.45f, f == GunFrame.Launcher ? 0.8f : 1.1f); Say(CurRow.Name); }
+            if (f == GunFrame.Launcher && Cur.Mag == 0) StartReload();
+        }
+        int AxeSlot(bool give)
+        {
+            for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == "axe") return i;
+            if (!give) return -1;
+            inv.Inv.Add("axe", new GE.Survival.Inventory.Worn("axe", inv.settings.axeDurability));
+            return AxeSlot(false);
+        }
 
         void LateUpdate()
         {
             if (!Ready) return;
             // aim: the view narrows (after the follow camera set its own field of view this frame)
             if (fov0 < 0f || !Aiming && aimK <= 0f) fov0 = cam.fieldOfView;
-            aimK = Mathf.MoveTowards(aimK, Aiming ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, aimS));
+            aimK = Mathf.MoveTowards(aimK, Aiming && FrameNow != GunFrame.Axe ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, aimS));
             cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, cam.fieldOfView * aimFovX, aimK);
-            // the rifle: at the right of the chest, pointing where the centre of the view lands
-            var aimPt = AimPoint(out _);
-            var yawF = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; if (yawF.sqrMagnitude < 1e-4f) yawF = player.forward;
-            var right = Vector3.Cross(Vector3.up, yawF);
-            var at = player.position + Vector3.up * (1.38f + 0.04f * aimK) + right * Mathf.Lerp(0.3f, 0.22f, aimK) + yawF * 0.3f;
-            var dir = (aimPt - at); if (dir.sqrMagnitude < 0.25f) dir = cam.transform.forward;
-            var rot = Quaternion.LookRotation(dir.normalized, Vector3.up);
-            float rk = Reloading ? Mathf.Sin(Mathf.Clamp01((Time.time - reloadT) / reloadS) * Mathf.PI) : 0f;
-            float kick = Mathf.Clamp01(1f - (Time.time - lastShotT) / 0.1f);
-            gun.SetPositionAndRotation(at - rot * Vector3.forward * (0.05f * kick), rot * Quaternion.Euler(30f * rk - 4f * kick, 0f, -20f * rk));
-            magMesh.gameObject.SetActive(!(Reloading && Mathf.Abs(Time.time - reloadT - reloadS * 0.5f) < reloadS * 0.25f));
-            flash.SetActive(Time.time - flashT < 0.05f);
-            if (flash.activeSelf) flash.transform.localRotation = Quaternion.Euler(0f, 0f, (Time.frameCount * 47) % 360);
-            // the fx
-            foreach (var t in tracers) if (t.L.enabled) { float k = (Time.time - t.T) / 0.08f; if (k >= 1f) t.L.enabled = false; else t.L.widthMultiplier = t.W * (1f - k); }
+            HoldPose();
+            flashP.SetActive(Time.time - flashT < 0.05f && FrameNow == GunFrame.Pistol); flashL.SetActive(Time.time - flashT < 0.07f && FrameNow == GunFrame.Launcher);
+            foreach (var t in tracers) if (t.L.enabled) { float k = (Time.time - t.T) / t.Life; if (k >= 1f) t.L.enabled = false; else t.L.widthMultiplier = t.W * (1f - k); }
             foreach (var b in blasts) if (b.T.gameObject.activeSelf)
                 {
-                    float k = (Time.time - b.At) / 0.28f; if (k >= 1f) { b.T.gameObject.SetActive(false); continue; }
+                    float k = (Time.time - b.At) / 0.3f; if (k >= 1f) { b.T.gameObject.SetActive(false); continue; }
                     float s = k < 0.35f ? Mathf.Lerp(0.2f, 2f * b.R, k / 0.35f) : 2f * b.R * (1f - (k - 0.35f) / 0.65f); b.T.localScale = Vector3.one * Mathf.Max(0.01f, s);
                 }
             foreach (var l in blastLights) if (l.enabled) { l.intensity -= Time.deltaTime * 40f; if (l.intensity <= 0f) l.enabled = false; }
+        }
+
+        // the body holds the gun: the mannequin's own HandAim (Anim) with its hand IK on (a copy of its settings), the gun in the right fist
+        public bool InHand { get; private set; }
+        public Transform HandBone => handBone; public Transform Held => FrameNow == GunFrame.Pistol ? pistol : FrameNow == GunFrame.Launcher ? launcher : null;
+        void HoldPose()
+        {
+            if (!mq) mq = FindAnyObjectByType<GE.Survival.FireScene.ColdMannequin>();
+            var ha = mq ? mq.Hand : null;
+            if (ha != handAim) { handAim = ha; aimOrig = ha ? ha.Settings : null; aimMine = null; handBone = null; }
+            bool gunUp = FrameNow != GunFrame.Axe;
+            if (handAim)
+            {
+                if (aimMine == null && aimOrig != null) { aimMine = JsonUtility.FromJson<GE.Survival.Anim.HandAim.HandAimSettings>(JsonUtility.ToJson(aimOrig)); aimMine.handIK = true; }
+                var want = gunUp ? aimMine : aimOrig; if (want != null && handAim.Settings != want) handAim.Settings = want;
+                if (!handBone) { var a = handAim.GetComponent<Animator>(); if (a && a.isHuman) handBone = a.GetBoneTransform(HumanBodyBones.RightHand); }
+            }
+            var aimPt = AimPoint(out _);
+            pistol.gameObject.SetActive(FrameNow == GunFrame.Pistol); launcher.gameObject.SetActive(FrameNow == GunFrame.Launcher);
+            if (!gunUp) return;
+            var g = FrameNow == GunFrame.Pistol ? pistol : launcher;
+            Vector3 at; InHand = handBone;
+            if (handBone) at = handBone.position;
+            else { var yawF = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; at = player.position + Vector3.up * 1.38f + Vector3.Cross(Vector3.up, yawF) * 0.3f + yawF * 0.3f; }
+            var dir = aimPt - at; if (dir.sqrMagnitude < 0.25f) dir = cam.transform.forward;
+            var rot = Quaternion.LookRotation(dir.normalized, Vector3.up);
+            float rk = Reloading ? Mathf.Sin(Mathf.Clamp01((Time.time - reloadT) / Cur.ReloadS) * Mathf.PI) : 0f;
+            float kick = Mathf.Clamp01(1f - (Time.time - lastShotT) / (FrameNow == GunFrame.Launcher ? 0.25f : 0.1f)) * (FrameNow == GunFrame.Launcher ? 2.5f : 1f);
+            var grip = new Vector3(0f, -0.04f, FrameNow == GunFrame.Pistol ? -0.01f : 0f); // the grip sits in the fist
+            g.SetPositionAndRotation(at - rot * grip - rot * Vector3.forward * (0.04f * kick), rot * Quaternion.Euler(30f * rk - 6f * kick, 0f, -20f * rk));
+            magMesh.gameObject.SetActive(!(FrameNow == GunFrame.Pistol && Reloading && Mathf.Abs(Time.time - reloadT - Cur.ReloadS * 0.5f) < Cur.ReloadS * 0.25f));
+            shellInTube.gameObject.SetActive(Frames[1].Mag > 0);
         }
 
         Vector3 AimPoint(out Collider hitC)
         {
             hitC = null; var r = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             int n = Physics.RaycastNonAlloc(r, buf, rangeM, ~0, QueryTriggerInteraction.Ignore); float best = float.MaxValue; var p = r.GetPoint(rangeM);
-            for (int i = 0; i < n; i++) { var h = buf[i]; if (h.collider.transform.IsChildOf(player) || (gun && h.collider.transform.IsChildOf(gun))) continue; if (h.distance < best && h.distance > 0.3f) { best = h.distance; p = h.point; hitC = h.collider; } }
+            for (int i = 0; i < n; i++) { var h = buf[i]; if (Mine(h.collider)) continue; if (h.distance < best && h.distance > 0.3f) { best = h.distance; p = h.point; hitC = h.collider; } }
             return p;
         }
+        bool Mine(Collider c) => c.transform.IsChildOf(player) || (mq && c.transform.IsChildOf(mq.transform));
 
-        // ---------------- the trigger ----------------
+        // ---------------- the trigger: pistol and launcher ----------------
         void Pull()
         {
             if (Reloading) return;
             if (Time.time - lastShotT < minShotS) return;
-            if (InMag <= 0) { Empties++; Snd("rifle_empty", "cant_thud", muzzle.position, 0.4f, 1.6f); Say(ammoOn && Mags == 0 ? "empty, and no magazines: walk over the pile" : "empty: R reloads"); return; }
-            InMag--; Shots++; lastShotT = Time.time; flashT = Time.time; flashLight.intensity = 4f;
-            Snd("rifle_shot", "tool_break", muzzle.position, 0.8f, 0.7f);
-            var aimPt = AimPoint(out _); var o = muzzle.position; var d0 = (aimPt - o).normalized;
-            int pellets = 1 + 2 * Count(GunMod.Spread); blastSndN = 0;
-            for (int i = 0; i < pellets; i++)
+            var f = Cur;
+            if (f.Mag <= 0)
             {
-                float a = (i - (pellets - 1) * 0.5f) * spreadDeg;
-                Pellet(o, Quaternion.AngleAxis(a, Vector3.up) * d0);
+                if (CanReload()) { StartReload(); return; }
+                Empties++; Snd("rifle_empty", "cant_thud", Muzzle, 0.45f); Say(f.Kind == GunFrame.Launcher ? "no shells: walk over the pile" : "empty, and no magazines: walk over the pile"); return;
             }
-            if (InMag == 0) Say(ammoOn && Mags == 0 ? "last round: no magazines left" : "last round: R reloads");
+            f.Mag--; Shots++; lastShotT = Time.time; flashT = Time.time;
+            var aimPt = AimPoint(out _); var o = Muzzle; var d0 = (aimPt - o).normalized;
+            int many = 1 + 2 * Count(GunMod.Spread); float k = Pow(GunMod.Spread); blastSndN = 0;
+            if (f.Kind == GunFrame.Pistol)
+            {
+                Snd("rifle_shot", "tool_break", o, 0.7f, 1.12f);
+                for (int i = 0; i < many; i++) Pellet(o, Quaternion.AngleAxis((i - (many - 1) * 0.5f) * spreadDeg, Vector3.up) * d0, damage * k);
+                if (f.Mag == 0) { if (CanReload()) StartReload(); else Say("last round: no magazines left"); }
+            }
+            else
+            {
+                Snd("rifle_shot", "tool_break", o, 0.95f, 0.55f); // the launcher's thump: the same recorded shot pitched down (a stand-in until a launcher clip)
+                // the shell flies where the view's centre is, lifted for its fall over the distance
+                float dist = Vector3.Distance(o, aimPt), tof = dist / shellSpeed; var v0 = (aimPt - o) / Mathf.Max(0.05f, tof) + Vector3.up * (0.5f * shellG * tof);
+                if (v0.magnitude > shellSpeed * 1.6f) v0 = v0.normalized * shellSpeed * 1.6f;
+                for (int i = 0; i < many; i++) Launch(o, Quaternion.AngleAxis((i - (many - 1) * 0.5f) * shellSpreadDeg, Vector3.up) * v0, Count(GunMod.Bounce), Count(GunMod.Pierce), Count(GunMod.Burst), k);
+                if (CanReload()) StartReload(); else Say("no shells left: walk over the pile");
+            }
         }
+        Vector3 Muzzle => FrameNow == GunFrame.Launcher ? muzzleL.position : muzzleP.position;
 
-        void Pellet(Vector3 o, Vector3 dir)
+        void Pellet(Vector3 o, Vector3 dir, float dmg)
         {
             Pellets++; pelletHit.Clear();
             int n = Physics.RaycastNonAlloc(o, dir, buf, rangeM, ~0, QueryTriggerInteraction.Ignore);
@@ -260,83 +452,231 @@ namespace GE.Survival.Loop.GunPlay
             int pierce = Count(GunMod.Pierce), bounce = Count(GunMod.Bounce); var end = o + dir * rangeM;
             for (int i = 0; i < n; i++)
             {
-                var h = buf[i]; if (h.collider.transform.IsChildOf(player) || h.collider.transform.IsChildOf(gun)) continue;
+                var h = buf[i]; if (Mine(h.collider)) continue;
                 var t = h.collider.GetComponentInParent<IHit>();
                 if (t == null) { end = h.point; Spark(h.point, h.normal, 6); break; }
                 if (pelletHit.Contains(t)) continue;
-                var hp = h.point; var hc = h.collider;
-                Land(t, hc, hp, -dir, bounce);
-                end = hp;
+                Land(t, h.collider, h.point, -dir, bounce, dmg, Count(GunMod.Burst));
+                end = h.point;
                 if (pierce-- <= 0) break;
+                PassedThrough++; dmg *= 1f - A(GunMod.Pierce);
             }
-            Trace(o, end, 0.028f);
+            Trace(o, end, 0.022f);
         }
         sealed class Near : IComparer<RaycastHit> { public static readonly Near I = new Near(); public int Compare(RaycastHit a, RaycastHit b) => a.distance.CompareTo(b.distance); }
 
-        void Land(IHit t, Collider c, Vector3 p, Vector3 back, int bouncesLeft)
+        // a hit on a target, then its bounces (pistol and axe). dmg = before the burst's cut
+        void Land(IHit t, Collider c, Vector3 p, Vector3 back, int bouncesLeft, float dmg, int burst)
         {
             pelletHit.Add(t); bool weak = c && c.name == "eye";
-            t.Hit(damage * (weak ? weakX : 1f), p, weak); Hits++;
-            Spark(p, back, weak ? 14 : 9);
-            if (Time.time - hitSndT > 0.03f) { hitSndT = Time.time; Snd("bullet_hit", "stone_clack", p, weak ? 0.55f : 0.4f, weak ? 1.25f : 0.9f); }
-            int burst = Count(GunMod.Burst); if (burst > 0) Blow(p, burst);
+            float hit = dmg * (burst > 0 ? Mathf.Pow(A(GunMod.Burst), burst) : 1f) * (weak ? weakX : 1f);
+            t.Hit(hit, p, weak); Hits++; HitLog.Add(hit); if (HitLog.Count > 4000) HitLog.RemoveRange(0, 2000);
+            float loud = Mathf.Clamp01(hit / damage);
+            Spark(p, back, Mathf.RoundToInt(Mathf.Lerp(3f, weak ? 16f : 10f, loud)));
+            if (Time.time - hitSndT > 0.03f) { hitSndT = Time.time; if (FrameNow == GunFrame.Axe) Snd("axe_chop_wood", "axe_chop_wood", p, 0.3f + 0.4f * loud, 1.15f); else Snd("bullet_hit", "stone_clack", p, 0.15f + 0.35f * loud, weak ? 1.25f : 1f); }
+            if (burst > 0) Blow(p, (burstR + (burst - 1) * burstRPer) * Pow(GunMod.BiggerArea), hit * B(GunMod.Burst) * Pow(GunMod.BiggerArea, true), false, 1.3f, t);
             if (bouncesLeft <= 0) return;
-            // bounce: the nearest live target not yet hit by this pellet
-            int k = Physics.OverlapSphereNonAlloc(p, bounceM, overlap, ~0, QueryTriggerInteraction.Ignore);
-            IHit best = null; Collider bestC = null; float bd = float.MaxValue; Vector3 bp = p;
+            if (!NextTarget(p, pelletHit, bounceM, out var best, out var bestC, out var bp)) return;
+            Bounces++; Trace(p, bp, 0.02f, 0.14f);
+            if (FrameNow != GunFrame.Axe) Snd("bullet_hit", "stone_clack", bp, 0.25f, 1.4f); else Snd("stone_clack", "stone_clack", bp, 0.35f, 1.6f);
+            Land(best, bestC, bp, (p - bp).normalized, bouncesLeft - 1, dmg * A(GunMod.Bounce), burst);
+        }
+        bool NextTarget(Vector3 p, HashSet<IHit> not, float within, out IHit best, out Collider bestC, out Vector3 bp)
+        {
+            int k = Physics.OverlapSphereNonAlloc(p, within, overlap, ~0, QueryTriggerInteraction.Ignore);
+            best = null; bestC = null; float bd = float.MaxValue; bp = p;
             for (int i = 0; i < k; i++)
             {
-                var o = overlap[i]; if (o.name == "eye") continue; var h = o.GetComponentInParent<IHit>(); if (h == null || pelletHit.Contains(h)) continue;
-                var q = o.bounds.center; float d = (q - p).sqrMagnitude; if (d < bd) { bd = d; best = h; bestC = o; bp = q; }
+                var o = overlap[i]; if (o.name != "body") continue; var h = o.GetComponentInParent<IHit>(); if (h == null || not.Contains(h)) continue;
+                var q = o.bounds.center; float d = (q - p).sqrMagnitude; if (d < 0.04f) continue; if (d < bd) { bd = d; best = h; bestC = o; bp = q; }
             }
-            if (best == null) return;
-            Bounces++; Trace(p, bp, 0.022f);
-            Land(best, bestC, bp, (p - bp).normalized, bouncesLeft - 1);
+            return best != null;
         }
 
-        void Blow(Vector3 p, int n)
+        // a blast: every target in r takes dmg (not 'not': the burst's first target); the player too when hurtsMe (the launcher's)
+        void Blow(Vector3 p, float r, float dmg, bool hurtsMe, float pitch, IHit not = null)
         {
-            Blasts++; float r = burstR + (n - 1) * burstRPer; blastHit.Clear();
+            Blasts++; blastHit.Clear(); if (not != null) blastHit.Add(not);
             foreach (var b in blasts) if (!b.T.gameObject.activeSelf) { b.T.gameObject.SetActive(true); b.T.position = p; b.At = Time.time; b.R = r; break; }
             var l = blastLights[blastLightNext]; blastLightNext = (blastLightNext + 1) % blastLights.Count; l.transform.position = p; l.intensity = 5f; l.range = r * 3f; l.enabled = true;
-            if (blastSndN < 3 && Time.time - blastSndT > 0.02f) { blastSndN++; blastSndT = Time.time; Snd("blast_small", "log_drop_snow", p, 0.5f, 0.6f); }
+            if (blastSndN < 4 && Time.time - blastSndT > 0.02f) { blastSndN++; blastSndT = Time.time; Snd("blast_small", "log_drop_snow", p, Mathf.Clamp01(0.3f + r * 0.12f), pitch); }
             int k = Physics.OverlapSphereNonAlloc(p, r, overlap, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < k; i++)
             {
                 var h = overlap[i].GetComponentInParent<IHit>(); if (h == null || blastHit.Contains(h)) continue; blastHit.Add(h);
-                h.Hit(burstDmg * n, overlap[i].ClosestPoint(p), false);
+                h.Hit(dmg, overlap[i].ClosestPoint(p), false); HitLog.Add(dmg);
             }
-            Spark(p, Vector3.up, 18);
-        }
-
-        void Trace(Vector3 a, Vector3 b, float w)
-        {
-            Tracer t = null; foreach (var x in tracers) if (!x.L.enabled) { t = x; break; } if (t == null) t = tracers[Shots % tracers.Count];
-            t.L.SetPosition(0, a); t.L.SetPosition(1, b); t.L.enabled = true; t.T = Time.time; t.W = w; t.L.widthMultiplier = w;
-        }
-
-        void Spark(Vector3 p, Vector3 n, int count)
-        {
-            var ep = new ParticleSystem.EmitParams();
-            for (int i = 0; i < count; i++)
+            Spark(p, Vector3.up, Mathf.RoundToInt(10 + r * 6));
+            if (hurtsMe)
             {
-                ep.position = p; ep.velocity = (n.normalized + Random.insideUnitSphere * 0.9f).normalized * Random.Range(3f, 8f);
-                ep.startSize = Random.Range(0.02f, 0.045f); ep.startLifetime = Random.Range(0.12f, 0.3f); ep.startColor = new Color(1f, Random.Range(0.6f, 0.9f), 0.35f);
-                sparks.Emit(ep, 1);
+                float d = Vector3.Distance(p, Me + Vector3.up * 0.9f), reach = r + 0.5f;
+                if (d < reach) Hurt(dmg * selfX * (1f - d / reach), "your own blast");
             }
         }
 
-        // ---------------- reload and the pile ----------------
+        void Hurt(float h, string why)
+        {
+            if (h <= 0.5f) return;
+            Hp -= h; hurtT = Time.time; bool mine = why.StartsWith("your"); if (mine) { SelfHurts++; SelfHurtSum += h; }
+            Snd("grunt_ledge", "grunt_ledge", Me + Vector3.up * 1.6f, Mathf.Clamp01(0.35f + h * 0.02f));
+            Say($"{why}: -{h:0} ({Mathf.Max(0f, Hp):0} left)");
+            if (Hp <= 0f) { Downs++; Hp = playerHp; Say($"knocked down by {why}: back up (the playground does not end the run)"); }
+        }
+
+        // ---------------- the launcher's shells ----------------
+        void Launch(Vector3 o, Vector3 v, int bounce, int pierce, int burst, float k)
+        {
+            ShellsFired++;
+            var vis = shellPool.Count > 0 ? shellPool.Pop() : Box(null, "shell", Vector3.zero, new Vector3(0.09f, 0.09f, 0.2f), matShell);
+            vis.gameObject.SetActive(true); vis.position = o;
+            shells.Add(new Shell { P = o, V = v, Bounce = bounce, Pierce = pierce, Burst = burst, K = k, Born = Time.time, Vis = vis });
+        }
+        void Shells_()
+        {
+            float dt = Time.deltaTime;
+            for (int s = shells.Count - 1; s >= 0; s--)
+            {
+                var sh = shells[s]; var v = sh.V - Vector3.up * shellG * dt; var step = (sh.V + v) * 0.5f * dt; sh.V = v;
+                float len = step.magnitude; bool boom = false; Vector3 at = sh.P + step;
+                if (len > 1e-5f)
+                {
+                    int n = Physics.SphereCastNonAlloc(sh.P, shellR, step / len, buf, len, ~0, QueryTriggerInteraction.Ignore);
+                    System.Array.Sort(buf, 0, n, Near.I);
+                    for (int i = 0; i < n; i++)
+                    {
+                        var h = buf[i]; if (Mine(h.collider)) continue;
+                        var t = h.collider.GetComponentInParent<IHit>();
+                        if (t != null && sh.Passed.Contains(t)) continue;
+                        var hp = h.distance <= 0f ? sh.P : h.point;
+                        if (t != null && sh.Pierce > 0)
+                        {
+                            // pierce: through this body (a hit on the way), the shell loses A of what it carries
+                            sh.Pierce--; sh.Passed.Add(t); PassedThrough++; float d = shellHitDmg * sh.K; t.Hit(d, hp, h.collider.name == "eye"); HitLog.Add(d); Hits++;
+                            sh.K *= 1f - A(GunMod.Pierce); Spark(hp, -step, 10); Snd("bullet_hit", "stone_clack", hp, 0.45f, 0.75f); continue;
+                        }
+                        at = hp; boom = true; break;
+                    }
+                }
+                if (!boom && at.y <= ground(at.x, at.z)) { at.y = ground(at.x, at.z); boom = true; }
+                if (!boom && Time.time - sh.Born > 6f) boom = true;
+                sh.P = at; sh.Vis.position = at; if (sh.V.sqrMagnitude > 1e-4f) sh.Vis.rotation = Quaternion.LookRotation(sh.V);
+                if (!boom) continue;
+                shells.RemoveAt(s); sh.Vis.gameObject.SetActive(false); shellPool.Push(sh.Vis);
+                Detonate(sh, at);
+            }
+        }
+        void Detonate(Shell sh, Vector3 p)
+        {
+            float area = Pow(GunMod.BiggerArea), wide = Pow(GunMod.BiggerArea, true);
+            float main = blastDmg * sh.K * wide * (sh.Burst > 0 ? Mathf.Pow(A(GunMod.Burst), sh.Burst) : 1f);
+            Blow(p, blastR * area, main, true, 0.8f);
+            for (int i = 0; i < 3 * sh.Burst; i++)
+            {
+                var r = Random.insideUnitCircle * secondSpreadM * area; var q = p + new Vector3(r.x, 0f, r.y); q.y = Mathf.Max(q.y, ground(q.x, q.z) + 0.2f);
+                seconds.Add(new Later { At = Time.time + Random.Range(0.12f, 0.4f), P = q, Dmg = main * B(GunMod.Burst), R = secondR * area });
+            }
+            if (sh.Bounce <= 0) return;
+            // the skip: on to the nearest dummy still standing, past this blast, carrying A of the last
+            GunDummy best = null; float bd = float.MaxValue;
+            foreach (var d in GunDummy.All) { if (d.Down || d.Parked) continue; float m = (d.Centre - p).magnitude; if (m < blastR * area * 0.8f || m > bounceM) continue; if (m < bd) { bd = m; best = d; } }
+            if (best == null) return;
+            Skips++; Bounces++; Snd("bullet_hit", "stone_clack", p, 0.4f, 0.6f);
+            var from = p + Vector3.up * 0.4f; var to = best.Centre; float T = hopS * Mathf.Clamp(bd / 6f, 0.7f, 1.6f);
+            var v = (to - from) / T + Vector3.up * (0.5f * shellG * T);
+            Launch(from, v, sh.Bounce - 1, 0, sh.Burst, sh.K * A(GunMod.Bounce)); ShellsFired--; // a skip is the same shell
+        }
+        void Seconds_()
+        {
+            for (int i = seconds.Count - 1; i >= 0; i--) if (Time.time >= seconds[i].At) { var s = seconds[i]; seconds.RemoveAt(i); Seconds++; Blow(s.P, s.R, s.Dmg, true, 1.35f); }
+        }
+
+        // ---------------- the axe frame: the game's own swing, the mods on dummies ----------------
+        void AxeFrame()
+        {
+            // LoopCraft drives the swing from the mouse while the axe is in the hand (as in the game); keep the axe there
+            int s = inv.Inv.Selected; if (s < 0 || s >= inv.Inv.BarSlots || inv.Inv.Slots[s].Id != "axe") inv.Inv.Selected = AxeSlot(true);
+        }
+        void Hook()
+        {
+            if (dig.AxeHit != axeHitMine) { axeHitOrig = dig.AxeHit; axeHitMine = AxeHit; dig.AxeHit = axeHitMine; }
+            if (dig.AxeTarget != axeTargetMine) { axeTargetOrig = dig.AxeTarget; axeTargetMine = AxeTarget; dig.AxeTarget = axeTargetMine; }
+        }
+        float Reach => axeReachM * Pow(GunMod.BiggerArea);
+        float Cone => Mathf.Min(300f, axeConeDeg * Pow(GunMod.BiggerArea));
+        // a dummy in front within reach takes the swing; else the wood, as before
+        Vector3? AxeTarget()
+        {
+            if (FrameNow == GunFrame.Axe) { var d = InFront(); if (d != null) return d.Centre; }
+            return axeTargetOrig?.Invoke();
+        }
+        bool AxeHit(Vector3 at)
+        {
+            if (FrameNow == GunFrame.Axe && Melee()) return true;
+            return axeHitOrig != null && axeHitOrig(at);
+        }
+        GunDummy InFront()
+        {
+            var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; GunDummy best = null; float bd = float.MaxValue;
+            foreach (var d in GunDummy.All)
+            {
+                if (d.Down || d.Parked) continue;
+                var to = d.transform.position - Me; to.y = 0f; float m = to.magnitude; if (m > Reach || m < 1e-3f) continue;
+                if (Vector3.Angle(f, to) > Cone * 0.5f) continue; if (m < bd) { bd = m; best = d; }
+            }
+            return best;
+        }
+        bool Melee()
+        {
+            int pierce = Count(GunMod.Pierce), bounce = Count(GunMod.Bounce), burst = Count(GunMod.Burst), wide = Count(GunMod.BiggerArea);
+            var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; var chest = Me + Vector3.up * 1.1f;
+            var first = new List<GunDummy>();
+            if (wide == 0) { var d = InFront(); if (d != null) first.Add(d); }
+            else
+            {
+                // bigger area: the sweep hits every dummy in the wider, longer arc
+                foreach (var d in GunDummy.All) { if (d.Down || d.Parked) continue; var to = d.transform.position - Me; to.y = 0f; if (to.magnitude <= Reach && Vector3.Angle(f, to) <= Cone * 0.5f) first.Add(d); }
+                if (first.Count > 0) { Sweeps++; Arc(chest, f, Reach, Cone); Snd("pickup_rustle", "pickup_rustle", chest, 0.5f, 0.7f); }
+            }
+            if (first.Count == 0) return false;
+            Swings++; pelletHit.Clear(); blastSndN = 0; float sw = axeDmg * Pow(GunMod.BiggerArea, true);
+            foreach (var d in first)
+            {
+                if (pelletHit.Contains(d)) continue;
+                var c = d.GetComponentInChildren<Collider>(); var p = d.Centre - (d.Centre - chest).normalized * 0.25f;
+                Land(d, c, p, (chest - p).normalized, bounce, sw, burst);
+                // pierce: on into the ones behind, along the swing, each body costing A
+                var dir = d.transform.position - Me; dir.y = 0f; dir.Normalize(); var last = d.transform.position; float dmg = sw;
+                for (int k = 0; k < pierce; k++)
+                {
+                    GunDummy nb = null; float nd = float.MaxValue;
+                    foreach (var o in GunDummy.All) { if (o.Down || o.Parked || pelletHit.Contains(o)) continue; var to = o.transform.position - last; to.y = 0f; float m = to.magnitude; if (m > axeBehindM || m < 1e-3f || Vector3.Angle(dir, to) > 40f) continue; if (m < nd) { nd = m; nb = o; } }
+                    if (nb == null) break;
+                    dmg *= 1f - A(GunMod.Pierce); PassedThrough++; Trace(last + Vector3.up * 1.1f, nb.Centre, 0.05f, 0.18f);
+                    Land(nb, nb.GetComponentInChildren<Collider>(), nb.Centre, -dir, 0, dmg, burst); last = nb.transform.position;
+                }
+            }
+            return true;
+        }
+        void Arc(Vector3 c, Vector3 f, float r, float deg)
+        {
+            // the sweep's arc: a fan of short tracers at chest height
+            int n = 9; Vector3 prev = c + Quaternion.AngleAxis(-deg * 0.5f, Vector3.up) * f * r;
+            for (int i = 1; i <= n; i++) { var q = c + Quaternion.AngleAxis(-deg * 0.5f + deg * i / n, Vector3.up) * f * r; Trace(prev, q, 0.05f, 0.2f); prev = q; }
+        }
+
+        // ---------------- reload, the pile, the rush ----------------
+        bool CanReload() => Cur.Kind != GunFrame.Axe && Cur.Mag < Cur.MagSize && (!ammoOn || (Cur.Kind == GunFrame.Pistol ? Mags > 0 : Shells > 0));
         void StartReload()
         {
-            if (Reloading || InMag >= magSize) return;
-            if (ammoOn && Mags <= 0) { Snd("rifle_empty", "cant_thud", muzzle.position, 0.35f, 1.6f); Say("no magazines: walk over the pile"); return; }
-            reloadT = Time.time; Snd("rifle_reload", "pickup_rustle", muzzle.position, 0.6f, 0.85f); Say("reloading");
+            if (Reloading || Cur.Kind == GunFrame.Axe || Cur.Mag >= Cur.MagSize) return;
+            if (!CanReload()) { Snd("rifle_empty", "cant_thud", Muzzle, 0.35f); Say(Cur.Kind == GunFrame.Pistol ? "no magazines: walk over the pile" : "no shells: walk over the pile"); return; }
+            reloadT = Time.time; Snd("rifle_reload", "pickup_rustle", Muzzle, 0.6f, Cur.Kind == GunFrame.Launcher ? 0.8f : 1.05f); Say("reloading");
         }
         void FinishReload()
         {
-            reloadT = -1f; Reloads++; if (ammoOn) Mags--; InMag = magSize;
-            Say(ammoOn ? $"loaded: {InMag} rounds, {Mags} magazines left" : $"loaded: {InMag} rounds");
+            reloadT = -1f; Reloads++;
+            if (Cur.Kind == GunFrame.Pistol) { if (ammoOn) Mags--; Cur.Mag = Cur.MagSize; Say(ammoOn ? $"loaded: {Cur.Mag} rounds, {Mags} magazines left" : $"loaded: {Cur.Mag} rounds"); }
+            else { if (ammoOn) Shells--; Cur.Mag = 1; Snd("stone_clack", "stone_clack", Muzzle, 0.4f, 0.8f); Say(ammoOn ? $"a shell in the tube, {Shells} left" : "a shell in the tube"); }
         }
         void Pile()
         {
@@ -344,12 +684,38 @@ namespace GE.Survival.Loop.GunPlay
             if (PileMags < pileKept && (pileT += Time.deltaTime) >= pileEveryS) { pileT = 0f; PileMags++; }
             for (int i = 0; i < pileShown.Count; i++) pileShown[i].SetActive(i < PileMags);
             if (!ammoOn) return;
-            var d = player.position - PilePos; d.y = 0f;
-            if (d.magnitude < pileTakeM && PileMags > 0 && Mags < magsMax)
+            var d = Me - PilePos; d.y = 0f;
+            if (d.magnitude < pileTakeM && PileMags > 0 && (Mags < magsMax || Shells < shellsMax))
             {
-                int take = Mathf.Min(PileMags, magsMax - Mags); Mags += take; PileMags -= take; PileTakes++;
-                Snd("pickup_rustle", "pickup_rustle", PilePos, 0.5f); Say($"+{take} magazine{(take > 1 ? "s" : "")}: {Mags} carried");
+                int take = PileMags; PileMags = 0; Mags = Mathf.Min(magsMax, Mags + take); Shells = Mathf.Min(shellsMax, Shells + take); PileTakes++;
+                Snd("pickup_rustle", "pickup_rustle", PilePos, 0.5f); Say($"ammo taken: {Mags} magazines, {Shells} shells");
+                if (Cur.Mag == 0 && CanReload()) StartReload();
             }
+        }
+        void Rush()
+        {
+            if (!rushOn || Rushers.Count == 0) return;
+            if (!rushLive)
+            {
+                if ((rushT += Time.deltaTime) < rushGapS) return;
+                rushT = 0f; rushLive = true; RushWaves++;
+                // from ahead of the view, a dense clump
+                var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; var c = Me + f * rushFromM;
+                c.x = Mathf.Clamp(c.x, -18f, 18f); c.z = Mathf.Clamp(c.z, -18f, 18f);
+                for (int i = 0; i < Rushers.Count; i++) { float a = i * 2.39996f, r = 0.45f * Mathf.Sqrt(i + 0.5f); var p = c + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); p.y = ground(p.x, p.z); Rushers[i].Rush(p); }
+                Say("a rush is coming"); Snd("grunt_ledge", "grunt_ledge", c, 0.6f, 0.7f);
+                return;
+            }
+            int live = 0;
+            foreach (var r in Rushers)
+            {
+                if (r.Parked) continue;
+                if (r.Down) { if (Time.time - r.DownAt > 1.6f) r.Park(true); else live++; continue; }
+                live++;
+                var d = r.transform.position - Me; d.y = 0f;
+                if (d.magnitude < 1.0f) { RushReached++; Hurt(rushHurt, "a rusher"); r.Park(true); }
+            }
+            if (live == 0) rushLive = false;
         }
 
         // ---------------- words and sounds ----------------
@@ -364,39 +730,74 @@ namespace GE.Survival.Loop.GunPlay
         void Snd(string id, string standIn, Vector3 at, float vol, float pitch = 1f)
         {
             Heard.TryGetValue(id, out int n); Heard[id] = n + 1;
-            if (Has(id)) Sfx.Play(id, at, vol); else { HeardStandIn.Add(id); Sfx.Play(standIn, at, vol, pitch); }
+            if (Has(id)) Sfx.Play(id, at, vol, pitch); else { HeardStandIn.Add(id); Sfx.Play(standIn, at, vol, pitch); }
+        }
+        void Trace(Vector3 a, Vector3 b, float w, float life = 0.08f)
+        {
+            Tracer t = null; foreach (var x in tracers) if (!x.L.enabled) { t = x; break; }
+            if (t == null) t = tracers[(Shots + Hits) % tracers.Count];
+            t.L.SetPosition(0, a); t.L.SetPosition(1, b); t.L.enabled = true; t.T = Time.time; t.W = w; t.Life = life; t.L.widthMultiplier = w;
+        }
+        void Spark(Vector3 p, Vector3 n, int count)
+        {
+            var ep = new ParticleSystem.EmitParams();
+            for (int i = 0; i < count; i++)
+            {
+                ep.position = p; ep.velocity = (n.normalized + Random.insideUnitSphere * 0.9f).normalized * Random.Range(3f, 8f);
+                ep.startSize = Random.Range(0.02f, 0.045f); ep.startLifetime = Random.Range(0.12f, 0.3f); ep.startColor = new Color(1f, Random.Range(0.6f, 0.9f), 0.35f);
+                sparks.Emit(ep, 1);
+            }
         }
 
-        // ---------------- the HUD: one line, the crosshair, the panel ----------------
-        GUIStyle line, big, btn;
+        // ---------------- the HUD: the lines, the crosshair, the hurt edge, the panel ----------------
+        GUIStyle line, big, btn, small;
         void OnGUI()
         {
             if (!Ready) return;
-            if (line == null) { line = new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter }; line.normal.textColor = new Color(0.92f, 0.92f, 0.9f); big = new GUIStyle(line) { fontSize = 22 }; btn = new GUIStyle(GUI.skin.button) { fontSize = 17 }; }
+            if (line == null)
+            {
+                line = new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter }; line.normal.textColor = new Color(0.92f, 0.92f, 0.9f);
+                big = new GUIStyle(line) { fontSize = 22 }; btn = new GUIStyle(GUI.skin.button) { fontSize = 16 }; small = new GUIStyle(line) { fontSize = 14, alignment = TextAnchor.MiddleLeft };
+            }
             float w = Screen.width, h = Screen.height;
-            // the crosshair: a small ring of four ticks, tighter while aiming
-            float g = Mathf.Lerp(9f, 5f, aimK), L = 6f; var c = GUI.color; GUI.color = new Color(1f, 1f, 1f, 0.85f);
-            GUI.DrawTexture(new Rect(w * 0.5f - g - L, h * 0.5f - 1f, L, 2f), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(w * 0.5f + g, h * 0.5f - 1f, L, 2f), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(w * 0.5f - 1f, h * 0.5f - g - L, 2f, L), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(w * 0.5f - 1f, h * 0.5f + g, 2f, L), Texture2D.whiteTexture);
-            GUI.color = c;
-            string ammo = Reloading ? "reloading" : $"{InMag}/{magSize}";
-            string mags = ammoOn ? $"{Mags} mags" : "endless";
-            GUI.Label(new Rect(0f, h - 92f, w, 26f), $"rifle {ammo}   {mags}   mods: {ModLine()}   (K mods, R reload, Alt+M ammo {(ammoOn ? "ON" : "OFF")})", line);
+            float hk = Mathf.Clamp01(1f - (Time.time - hurtT) / 0.5f);
+            if (hk > 0f) { var c0 = GUI.color; GUI.color = new Color(0.8f, 0.05f, 0.02f, 0.35f * hk); float e = 60f; GUI.DrawTexture(new Rect(0, 0, w, e), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, h - e, w, e), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, 0, e, h), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(w - e, 0, e, h), Texture2D.whiteTexture); GUI.color = c0; }
+            if (FrameNow != GunFrame.Axe)
+            {
+                float g = Mathf.Lerp(9f, 5f, aimK), L = 6f; var c = GUI.color; GUI.color = new Color(1f, 1f, 1f, 0.85f);
+                GUI.DrawTexture(new Rect(w * 0.5f - g - L, h * 0.5f - 1f, L, 2f), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(w * 0.5f + g, h * 0.5f - 1f, L, 2f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(w * 0.5f - 1f, h * 0.5f - g - L, 2f, L), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(w * 0.5f - 1f, h * 0.5f + g, 2f, L), Texture2D.whiteTexture);
+                GUI.color = c;
+            }
+            string ammo = FrameNow == GunFrame.Axe ? "axe" : Reloading ? $"{CurRow.Name} reloading" : FrameNow == GunFrame.Pistol ? $"pistol {Cur.Mag}/{Cur.MagSize}" : $"launcher {Cur.Mag}/1";
+            string carried = !ammoOn ? "endless" : FrameNow == GunFrame.Pistol ? $"{Mags} mags" : FrameNow == GunFrame.Launcher ? $"{Shells} shells" : "";
+            GUI.Label(new Rect(0f, h - 92f, w, 26f), $"{ammo}   {carried}   {EffectLine()}   hp {Hp:0}", line);
+            GUI.Label(new Rect(0f, h - 66f, w, 24f), $"1 pistol  2 launcher  3 axe   K mods   R reload   Alt+M ammo {(ammoOn ? "ON" : "OFF")}   Alt+R rush {(rushOn ? "ON" : "OFF")}", line);
             if (Time.time - lineT < 2.5f) GUI.Label(new Rect(0f, h * 0.5f + 40f, w, 28f), LastLine, big);
             if (!PanelOpen) return;
-            float pw = 560f, ph = 230f, x = (w - pw) * 0.5f, y = h * 0.2f;
-            GUI.Box(new Rect(x, y, pw, ph), "");
-            GUI.Label(new Rect(x, y + 6f, pw, 26f), "the rifle's six slots (click a slot to take its mod out)", line);
-            for (int i = 0; i < Slots.Length; i++) if (GUI.Button(new Rect(x + 14f + i * 89f, y + 40f, 84f, 44f), Slots[i] == GunMod.None ? "-" : Slots[i].ToString().ToLowerInvariant(), btn)) UnslotAt(i);
-            GUI.Label(new Rect(x, y + 98f, pw, 26f), "the mods you have (click one to slot it)", line);
-            int j = 0;
-            foreach (GunMod m in System.Enum.GetValues(typeof(GunMod)))
+            float pw = 820f, ph = 470f, x = (w - pw) * 0.5f, y = h * 0.1f;
+            GUI.Box(new Rect(x, y, pw, ph), ""); GUI.Box(new Rect(x, y, pw, ph), "");
+            GUI.Label(new Rect(x, y + 6f, pw, 26f), $"the {CurRow.Name} ({CurRow.Types.ToString().ToLowerInvariant()}): six slots, click one to take its mod out", line);
+            for (int i = 0; i < Cur.Slots.Length; i++) if (GUI.Button(new Rect(x + 14f + i * 133f, y + 36f, 127f, 40f), Cur.Slots[i] == GunMod.None ? "-" : Row(Cur.Slots[i]).Name, btn)) UnslotAt(i);
+            GUI.Label(new Rect(x, y + 82f, pw, 24f), EffectLine(), line);
+            GUI.Label(new Rect(x, y + 108f, pw, 24f), "the mods (click to slot; grey = does not fit this frame)   the sliders set each mod's drawback, live", line);
+            for (int j = 0; j < ModRows.Length; j++)
             {
-                if (m == GunMod.None) continue;
-                if (GUI.Button(new Rect(x + 14f + j * 134f, y + 130f, 128f, 44f), $"{m.ToString().ToLowerInvariant()} x{Stock[m]}", btn)) SlotMod(m);
-                j++;
+                var r = ModRows[j]; float ry = y + 138f + j * 52f; bool fit = Fits(r.Mod);
+                var was = GUI.enabled; GUI.enabled = fit && Stock[r.Mod] > 0;
+                if (GUI.Button(new Rect(x + 14f, ry, 170f, 40f), fit ? $"{r.Name} x{Stock[r.Mod]}" : r.Name, btn)) SlotMod(r.Mod);
+                GUI.enabled = was;
+                if (!fit) { GUI.Label(new Rect(x + 190f, ry, 220f, 40f), r.Only, small); }
+                float sx = fit ? x + 190f : x + 420f;
+                GUI.Label(new Rect(sx, ry - 2f, 200f, 22f), $"{r.ALabel} {(r.ALabel.EndsWith("x") ? r.A.ToString("0.00") : Pct(r.A))}", small);
+                r.A = GUI.HorizontalSlider(new Rect(sx, ry + 22f, 190f, 16f), r.A, r.AMin, r.AMax);
+                if (!string.IsNullOrEmpty(r.BLabel) && fit)
+                {
+                    GUI.Label(new Rect(sx + 210f, ry - 2f, 200f, 22f), $"{r.BLabel} {(r.BLabel.EndsWith("x") ? r.B.ToString("0.00") : Pct(r.B))}", small);
+                    r.B = GUI.HorizontalSlider(new Rect(sx + 210f, ry + 22f, 190f, 16f), r.B, r.BMin, r.BMax);
+                }
             }
-            GUI.Label(new Rect(x, y + 186f, pw, 26f), "spread: 3 pellets   pierce: through one more   bounce: to the next   burst: a blast   (K closes)", line);
+            GUI.Label(new Rect(x, y + ph - 30f, pw, 26f), "each frame keeps its own slots: 1 / 2 / 3 switch (K closes)", line);
         }
     }
 }
