@@ -340,6 +340,8 @@ namespace GE.Survival.Loop.Grid
                 if (inside)
                 {
                     int toM = b.MarkMags < 0 ? -1 : b.MarkMags, toS = b.MarkShells < 0 ? -1 : b.MarkShells;
+                    // SIEGE-JOIN: dry (no spare left for the frame in hand) = a full top-up, whatever he left here when he filled it
+                    if (gun.Mags == 0 && gun.Shells == 0 && gun.InMag == 0 && b.MarkMags >= 0 && b.Mags + b.Shells > 0) { b.MarkMags = -1; b.MarkShells = -1; toM = -1; toS = -1; }
                     bool want = (b.MarkMags < 0 ? gun.Mags < gun.magsMax : gun.Mags < b.MarkMags) || (b.MarkShells < 0 ? gun.Shells < gun.shellsMax : gun.Shells < b.MarkShells);
                     if (want && b.Mags + b.Shells > 0)
                     {

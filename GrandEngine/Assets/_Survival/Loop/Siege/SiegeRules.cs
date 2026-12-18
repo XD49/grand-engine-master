@@ -19,11 +19,12 @@ namespace GE.Survival.Loop.Siege
         public SwarmSleeper Lit { get; private set; }
         public int Switches { get; private set; }
         public Vector3 StartAt { get; private set; }
-        SwarmHost host; OneRig one; ColdBody cb; LoopInventory inv; bool placed;
+        SwarmHost host; OneRig one; ColdBody cb; LoopInventory inv; SwarmLife life; bool placed; int deaths = -1; float lostUntil = -1f;
+        public int LostAfterWake { get; private set; }
 
         void Update()
         {
-            if (!host) { host = FindAnyObjectByType<SwarmHost>(); one = FindAnyObjectByType<OneRig>(); cb = FindAnyObjectByType<ColdBody>(); inv = FindAnyObjectByType<LoopInventory>(); }
+            if (!host) { host = FindAnyObjectByType<SwarmHost>(); one = FindAnyObjectByType<OneRig>(); cb = FindAnyObjectByType<ColdBody>(); inv = FindAnyObjectByType<LoopInventory>(); life = FindAnyObjectByType<SwarmLife>(); }
             if (!host || !host.Ready || !host.Player || one == null || one.Move == null) return;
             if (!placed)
             {
@@ -32,13 +33,21 @@ namespace GE.Survival.Loop.Siege
                 if (cb) cb.WakeAt = () => (StartAt, startYaw); // death = wake at the start
                 Debug.Log($"SIEGE start {p}: sleeper A (bank) {Flat(p - A.transform.position):0} m, sleeper B (open) {Flat(p - B.transform.position):0} m");
             }
+            // death = wake at the start: the swarm loses him there for its chase memory and a little more (else the chasers follow him
+            // the 35 m and tear him down again as he wakes: a death loop). Only while no core is carried.
+            if (cb && life)
+            {
+                if (deaths < 0) deaths = cb.Deaths;
+                bool carried = (A && A.Taken && !A.Escaped) || (B && B.Taken && !B.Escaped);
+                if (cb.Deaths != deaths) { deaths = cb.Deaths; if (!carried) { lostUntil = Time.time + life.settings.chaseS + 2f; life.Lost = true; LostAfterWake++; Debug.Log("SIEGE woke at the start: the swarm loses him for " + (life.settings.chaseS + 2f).ToString("0") + " s"); } }
+                if (lostUntil > 0f && Time.time > lostUntil) { lostUntil = -1f; if (!carried && !(A && A.Escaped) && !(B && B.Escaped)) life.Lost = false; }
+            }
             foreach (var s in new[] { A, B })
             {
                 if (!s) continue;
-                if (s.GiveCore == null && inv && inv.Inv != null) s.GiveCore = () => inv.Inv.Add("core", null) >= 0;
-                // the lit one owns the swarm: its face is warm (or it has thawed some) and it is ahead of the one that owns it now
-                bool warm = s.FaceC > s.settings.stallC || s.Thaw > 0f;
-                if (warm && s != Lit && (!Lit || s.Thaw > Lit.Thaw + 0.01f || (Lit.FaceC <= Lit.settings.stallC && Lit.Thaw <= 0f))) { Lit = s; Switches++; s.Arm(); Debug.Log($"SIEGE the swarm now answers {s.name} (face {s.FaceC:0} C)"); }
+                if (s.GiveCore == null && inv && inv.Inv != null) s.GiveCore = () => inv.Inv.Add("core", "core") >= 0;
+                // SWARM-1d: the sleepers pick their leader themselves (SwarmSleeper.All: the most thawed leads); this only watches it
+                if (s.Leads && s != Lit && (s.Thaw > 0f || s.Taken)) { Lit = s; Switches++; Debug.Log($"SIEGE the swarm now answers {s.name} (face {s.FaceC:0} C)"); }
             }
         }
         static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
