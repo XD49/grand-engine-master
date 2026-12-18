@@ -48,8 +48,16 @@ namespace GE.Survival.Loop.EditorTools
             yield return GateInput.Click(); yield return null;
             Vector3 On(float x, float z) => new Vector3(x, o.Valley.Ground.SurfaceHeight(x, z), z);
             float Gd(Vector3 p) => dig.Fine != null ? dig.Fine.SurfaceHeight(p.x, p.z) : o.Valley.Ground.SurfaceHeight(p.x, p.z);
-            for (int i = 0; i < 9; i++) inv.Inv.Add("cobble", null);
-            for (int i = 0; i < 40; i++) inv.Inv.Add("stick", rig.W.MakeOf("stick", 3f, 0.9f, 0f, pl.transform.position, pl.transform.position + Vector3.right));
+            // ===== 0. GRID-1b: the scene itself gives the stuff (nothing from the gate) =====
+            Check(inv.Inv.CountOf("cobble") >= 12 && inv.Inv.CountOf("stick") >= 60 && gun.Mags >= gun.magsMax && g.LooseStonesLaid >= 6 && g.LooseSticksLaid >= 20,
+                $"0: the playground starts with {inv.Inv.CountOf("cobble")} stones and {inv.Inv.CountOf("stick")} sticks in the pack, {gun.Mags}/{gun.magsMax} magazines, {gun.Shells}/{gun.shellsMax} shells; {g.LooseStonesLaid} loose stones and {g.LooseSticksLaid} loose sticks beside the start");
+            Check(RigHint().Contains("B: build"), $"0: the hint line names B: '{RigHint()}'");
+            {
+                var st = g.Loose.FirstOrDefault(x => x); int c0 = inv.Inv.CountOf("cobble");
+                if (st) { pl.Place(st.transform.position + new Vector3(-1.2f, 0.2f, 0f), 90f); yield return Frames(6); yield return GateInput.LookAt(cam, st.transform.position, 1.5f); yield return Frames(3); Debug.Log($"LOOPC GRID F aim: '{inv.AimNote()}' stone at {st.transform.position} me {pl.transform.position} lock {Cursor.lockState}"); yield return GateInput.Tap(Key.F); yield return Frames(4); }
+                Check(inv.Inv.CountOf("cobble") == c0 + 1, $"0: F on a loose stone beside the start takes it: {c0} -> {inv.Inv.CountOf("cobble")} stones");
+                Shot("grid1b_0_start_piles", g.LooseAt + new Vector3(-2.5f, 2.2f, -2.5f), g.LooseAt + new Vector3(0.8f, 0f, 0f), "GRID-1b: loose stones and sticks beside the start");
+            }
             int stones0 = inv.Inv.CountOf("cobble"), sticks0 = inv.Inv.CountOf("stick");
 
             // ===== 1. the slab: B, aim, left mouse: a grid of 1 m cells round it =====
@@ -57,6 +65,7 @@ namespace GE.Survival.Loop.EditorTools
             pl.Place(site + new Vector3(0f, 0.2f, -3.5f), 0f); yield return Frames(6);
             GridBuild.GateB = true; yield return Frames(3);
             Check(g.Holding == GridBuild.Piece.Slab, $"1: B with no slab yet holds the STONE SLAB ('{g.LastLine}')");
+            Check(RigHint().Contains("B next piece") && RigHint().Contains("left mouse: set") && RigHint().Contains("right mouse: take back") && !RigHint().Contains("fire"), $"1: the hint line in build mode: '{RigHint()}'");
             yield return GateInput.LookAt(cam, site, 1.5f); yield return Frames(4);
             GridBuild.GateLeft = true; yield return Frames(4);
             var slab = g.Slabs.FirstOrDefault();
@@ -192,6 +201,7 @@ namespace GE.Survival.Loop.EditorTools
             Debug.Log($"LOOPC GRID BENCH: {g.Slabs.Count} slabs ({g.Slabs.Sum(s => s.Cells.Count)} cells drawn), {g.Slabs.Sum(s => s.Walls.Count)} walls, the rush on: {ms.Average():0.0} ms mean, {ms[(int)(ms.Count * 0.95f)]:0.0} p95, {ms[ms.Count - 1]:0.0} max");
             Done();
         }
+        static string RigHint() => LoopRig.MouseHint != null ? LoopRig.MouseHint() : "";
         static Vector3 Flat3(Vector3 v) => new Vector3(v.x, 0f, v.z);
     }
 }

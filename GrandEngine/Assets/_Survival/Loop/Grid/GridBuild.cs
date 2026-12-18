@@ -51,9 +51,55 @@ namespace GE.Survival.Loop.Grid
             if (!rig || !rig.Ready || !inv || inv.Inv == null || one == null || one.Valley == null || !one.Valley.Player) return;
             if (!root) Make();
             if (gun) LoopGun.TriggerTaken = () => Holding != Piece.None;
+            if (!stocked && (!gun || gun.Ready)) Stock();
+            if (stonesDueT > 0f && Time.time >= stonesDueT) { stonesDueT = 0f; LayStones(); }
+            if (LoopRig.MouseHint != hintMine) { hintPrev = LoopRig.MouseHint; hintMine = Hint; LoopRig.MouseHint = hintMine; }
             Keys();
             if ((readT += Time.deltaTime) >= reReadS) { readT = 0f; foreach (var s in Slabs) Read(s); }
             Aim(); Ghost(); Views(); BoxesTick();
+        }
+
+        // ---------------- GRID-1b: the playground never blocks on gathering (director 12-19 "no stone") ----------------
+        // the pack starts with stones for 3 slabs + the big slab, sticks for 20 walls, full ammo; loose stones and sticks lie
+        // beside the start (F takes them, as anywhere)
+        [Header("start pack (playground)")] public int startStones = 12, startSticks = 60, looseStones = 6, looseSticks = 20;
+        bool stocked; float stonesDueT; System.Func<string> hintPrev, hintMine;
+        public int StockedStones, StockedSticks, LooseStonesLaid, LooseSticksLaid; public Vector3 LooseAt;
+        public readonly List<GE.Survival.Items.ItemThing> Loose = new List<GE.Survival.Items.ItemThing>();
+        void Stock()
+        {
+            stocked = true; var pl = one.Valley.Player.transform; var me = pl.position;
+            for (int i = 0; i < startStones; i++) if (inv.Inv.Add("cobble", null) >= 0) StockedStones++;
+            for (int i = 0; i < startSticks; i++) if (inv.Inv.Add("stick", rig.W.MakeOf("stick", 3f, 0.9f, 0f, me, me + Vector3.right)) >= 0) StockedSticks++;
+            if (gun) gun.TopUp(999, 999);
+            var right = Vector3.ProjectOnPlane(pl.right, Vector3.up).normalized; var fwd = Vector3.ProjectOnPlane(pl.forward, Vector3.up).normalized;
+            LooseAt = me + right * 2.5f + fwd * 1f;
+            if (!FindAnyObjectByType<GE.Survival.Items.ItemsRig>()) gameObject.AddComponent<GE.Survival.Items.ItemsRig>(); // the pad has no land items: one rig for the stones set by hand (F takes them, Q lays them)
+            stonesDueT = Time.time + 1.5f; // after LoopCraft's first Plant (it clears the stones set by hand, then lays its stream's)
+            var sp = LooseAt + right * 1.5f;
+            for (int i = 0; i < looseSticks; i++)
+            {
+                var a = sp + new Vector3(Random.Range(-0.3f, 0.3f), 0f, Random.Range(-0.3f, 0.3f)); a.y = one.Valley.Ground.SurfaceHeight(a.x, a.z) + 0.06f + (i / 5) * 0.06f;
+                var dir = Quaternion.Euler(0f, Random.Range(-20f, 20f), 0f) * fwd;
+                var p = rig.W.MakeOf("stick", 3f, 0.9f, 0f, a - dir * 0.45f, a + dir * 0.45f); rig.W.Pieces.Add(p); rig.PlaceAt(p, a, dir); LooseSticksLaid++;
+            }
+            Say($"the playground pack: {StockedStones} stones, {StockedSticks} sticks, full ammo; more stones and sticks lie to your right. B: build");
+            Debug.Log($"GRID start pack: {StockedStones}/{startStones} stones, {StockedSticks}/{startSticks} sticks in the pack; {LooseStonesLaid} loose stones, {LooseSticksLaid} loose sticks at {LooseAt}");
+        }
+        void LayStones()
+        {
+            var items = FindAnyObjectByType<GE.Survival.Items.ItemsRig>(); if (!items || items.Table == null) return;
+            for (int i = 0; i < looseStones; i++)
+            {
+                var at = LooseAt + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 0.45f; at.y = one.Valley.Ground.SurfaceHeight(at.x, at.z) + 0.05f;
+                var th = items.SetByHand("cobble", at, Random.Range(0f, 360f), 300000 + i); if (th != null) { Loose.Add(th); LooseStonesLaid++; }
+            }
+            Debug.Log($"GRID loose stones: {LooseStonesLaid} at {LooseAt}");
+        }
+        string Hint()
+        {
+            if (Holding != Piece.None) return $"BUILD {Name(Holding)}: B next piece   left mouse: set   right mouse: take back";
+            var h = hintPrev?.Invoke(); return (string.IsNullOrEmpty(h) ? "" : h + "    ") + "B: build";
         }
 
         // ---------------- input ----------------
@@ -349,7 +395,7 @@ namespace GE.Survival.Loop.Grid
             g.transform.SetParent(parent, false); g.transform.localPosition = local; g.transform.localScale = scale; g.GetComponent<MeshRenderer>().sharedMaterial = m; return g;
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        void OnDisable() { LoopGun.TriggerTaken = null; }
+        void OnDisable() { LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
 
         void OnGUI()
         {
