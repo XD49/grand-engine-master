@@ -16,3 +16,7 @@ Director played GUN-PLAY 2 (laptop, c885ae32) on 2026-12-19: "I play it and I li
 - Wants a brainstorm: many gun varieties, gun mechanics not seen in other games.
 
 **How to apply:** ammo box = a grid block ([[build-grid-block-idea]]); mods see [[weapon-slots-direction]]; do not raise the sequence idea as decided.
+
+**Research done 12-19 (director asked for a preliminary baseline):** reports/research/poe-support-gems-study.md (226 PoE1 supports, numbers, order rules, baseline suggestions) and reports/research/poe-balance-method-study.md (why GGG churns; lesson for us: copy the discovery, not the churn; no wipe = nerfs feel like theft). Director said "not yet" to a kills-per-second measuring table from Coder 2. Baseline numbers presented to him, NOT approved, NOT ordered.
+
+**GUN-PLAY 3 played 12-19 (3eb61915):** "better, but a lot of tuning later." The gun + mods are a PROOF OF CONCEPT for him: not started for real, plan the real build carefully, later. Open question he raised: always-swinging axe no longer cuts wood; one combined axe (tool + weapon) or a separate melee weapon? Lead's position: one swing, resolved by what is in the arc (enemy first, else wood); dedicated melee frames later can fight better. Not decided.
