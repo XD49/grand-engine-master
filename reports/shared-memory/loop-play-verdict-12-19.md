@@ -16,3 +16,6 @@ His notes:
 4. The night is not hard/scary enough yet; needs tuning, LATER.
 5. He did not know how to open the buried box. (Ordered to Coder 4: hint on aim.)
 Not said: whether the clothes gave the relief he wanted; whether the near soldier was easy to find. Merge to survival/oneworld: asked, awaiting his word.
+
+**Follow-up answers (same day):** making clothes gave NO relief, because the starting cold did not make him suffer or restrict where he could walk ("I just realised there is some cold in this world"); even the walk to three bodies and back hurt only a little (he allows he may be too practised). The start cold must be more, and the clothes must solve more. Nearest soldier: easy to find, fine. He also saw the other three bodies from far because nothing blocks the view; later: work on how things are seen, and put more things on the way so he is torn between "too cold" and "so much to explore"; today the trip is straight there and back, so no real problem.
+Lead ordered (own numbers, told to him): unclothed flat day -8 (was -3.5), clothes +8 (was +4), day bar about 2 min unclothed so he hops between fires.
