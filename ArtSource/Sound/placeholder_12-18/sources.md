@@ -64,3 +64,13 @@ axe_whoosh_02.wav | same pack, version 2, 0.46 s | https://freesound.org/s/71963
 axe_whoosh_03.wav | fantasy sword swing whoosh, 0.43 s (brighter, sword-like) | https://freesound.org/s/876166/ (Assetsmith) | CC0
 swarm_legs_loop_01.wav | hail on rock/ground, 14 s steady slice, 1 s crossfade loop (13 s) | https://freesound.org/s/456916/ (wielkimi, "Hail Nepal 3500 m") | CC0
 swarm_legs_loop_02.wav | hail storm, 14 s steady slice, 1 s crossfade loop (13 s) | https://freesound.org/s/393864/ (JonnyThePonny, "Hail Storm") | CC0
+
+## SOUND-5 (12-19) replacements for weak SOUND-3 clips (old files kept)
+Freesound preview mp3 renditions, each page checked as Creative Commons 0 on 12-19.
+core_whine_rise_02.wav | air raid siren winding up 200 to 520 Hz over ~5 s, then holds level, 8.4 s | https://freesound.org/s/882919/ (Qvantor) | CC0
+swarm_bed_loop_02.wav | insect swarm, steadiest 10 s slice, 2 s crossfade loop (8 s) | https://freesound.org/s/732883/ (shatterstars, "Bug Insect Swarm") | CC0
+bullet_hit_b_01.wav | heavy bullet ping on metal, 0.42 s | https://freesound.org/s/351371/ (wilhellboy) | CC0
+bullet_hit_b_02.wav | bullet hits a car, first hit, 0.7 s | https://freesound.org/s/399550/ (BorekPL) | CC0
+bullet_hit_b_03.wav | bullet ricochet, second hit, 0.66 s | https://freesound.org/s/30932/ (aust_paul) | CC0
+wall_smash_wood_02.wav | box smash, unclipped, 0.98 s | https://freesound.org/s/562189/ (gristi) | CC0
+wall_smash_wood_03.wav | table smash, 0.61 s (peak 0.99 in source, 0.007% samples at clip) | https://freesound.org/s/434146/ (NeoSpica) | CC0
