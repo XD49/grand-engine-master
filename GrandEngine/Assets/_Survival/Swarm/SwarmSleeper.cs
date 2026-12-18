@@ -31,6 +31,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Wall breakers: from this thaw, one every this many pulses, at most this many alive (0 = none)")] public float breakerFrom = 0.5f; public int breakerEvery = 4, breakersMax = 2;
         [Tooltip("Waves come from this far out round the site, m; never nearer the player than this, m")] public Vector2 spawnM = new Vector2(40f, 55f); public float notNearPlayerM = 25f;
         [Tooltip("Take: within this, m, aimed within this flat angle, deg; hold F this long, s")] public float takeM = 2.8f, takeDeg = 22f, takeHoldS = 1.2f;
+        [Tooltip("CORE-DROP: the swarm and the breakers on a dropped core guard it: they go for him only inside this of it, m (or when shot)")] public float dropGuardM = 8f;
         [Tooltip("Carried: seconds between pulses from the take to carrySlowS later (then stays)")] public Vector2 carryEveryS = new Vector2(6f, 20f); public float carrySlowS = 60f;
         [Tooltip("A carried pulse calls every live one within this, m")] public float callM = 120f;
         [Tooltip("Escaped at this flat distance from the sleeper, m (Lead: 150)")] public float escapeM = 150f;
@@ -48,6 +49,12 @@ namespace GE.Survival.Swarm
         public bool Thawed => Thaw >= 1f;
         public bool Taken { get; private set; }
         public bool Escaped { get; private set; }
+        // CORE-DROP (Lead 12-20): he fell carrying it: the core lies where he fell (glowing, still pulsing), the swarm gathers on IT;
+        // taken again by holding F on it. One core always: in its window, on his back, or on the snow, never two, never none.
+        public bool Dropped { get; private set; }
+        public Vector3 DropAt { get; private set; }
+        public int Drops { get; private set; }
+        public System.Action LoseCore; // the inventory: take the core row out of the pack (he dropped it); Coder 2 wires it with GiveCore
         public int Pulses { get; private set; }
         public int Spawned { get; private set; }
         public int MaxAliveSeen { get; private set; }
@@ -66,16 +73,18 @@ namespace GE.Survival.Swarm
         void OnDisable() { All.Remove(this); if (claimant == this) claimant = null; }
         public bool Leads => claimant == this;
         // SIEGE-DEATH: where the breakers go back to when they lose him: the leading (lit, thawing) sleeper's fire spot
-        public static Vector3? LitSite() { var l = Leader(); return l ? l.FireSpot : (Vector3?)null; }
+        // CORE-DROP: they sit on the dropped core and leave him be unless he comes this near it (no death loop at a wake spot near it)
+        public static bool Guarding(Vector3 me) { var l = Leader(); if (!l || !l.Dropped || l.Escaped) return false; var d = me - l.DropAt; d.y = 0f; return d.magnitude > l.settings.dropGuardM; }
+        public static Vector3? LitSite() { var l = Leader(); return l ? (l.Dropped ? l.DropAt : l.FireSpot) : (Vector3?)null; }
         static SwarmSleeper Leader()
         {
             SwarmSleeper best = null; float bt = 0f;
-            foreach (var s in All) { if (!s.setUp) continue; if (s.Taken && !s.Escaped) return s; if (s.Thaw > bt) { bt = s.Thaw; best = s; } }
+            foreach (var s in All) { if (!s.setUp) continue; if ((s.Taken || s.Dropped) && !s.Escaped) return s; if (s.Thaw > bt) { bt = s.Thaw; best = s; } }
             return best;
         }
         void Claim()
         {
-            claimant = this; rig.SetSite(transform.position); rig.FollowPlayer = Taken && !Escaped; rig.Target = FireSpot;
+            claimant = this; rig.SetSite(Dropped ? DropAt : transform.position); rig.FollowPlayer = Taken && !Escaped; rig.Target = Dropped ? DropAt : FireSpot;
         }
         bool Inside(float x, float z)
         {
@@ -86,7 +95,7 @@ namespace GE.Survival.Swarm
         public float GateFaceC = -1f;      // gates: hold the warmth at the face at this, C (-1 = the fire's own)
         public int Breakers { get; private set; }
 
-        SwarmRig rig; SwarmLife life; WoodFireRig fire;
+        SwarmRig rig; SwarmLife life; WoodFireRig fire; GE.Survival.FireScene.ColdBody cbody; Vector3 coreHome; bool coreHomeSet;
         Transform block, ice, core, carried; Light coreLight; Material iceMat, coreMat, ringMat; Color coreGlow = new Color(1f, 0.42f, 0.12f);
         float nextPulse = -1f, flash, lookT = -9f; bool laid, setUp, blockedSet;
         readonly List<(float t0, Vector3 at)> rings = new List<(float, Vector3)>();
@@ -138,6 +147,7 @@ namespace GE.Survival.Swarm
             if (Time.time - lookT < 1f) return; lookT = Time.time;
             if (!rig) { rig = FindAnyObjectByType<SwarmRig>(); if (rig) life = rig.GetComponent<SwarmLife>(); }
             if (!fire) fire = FindAnyObjectByType<WoodFireRig>();
+            if (!cbody) cbody = FindAnyObjectByType<GE.Survival.FireScene.ColdBody>();
         }
 
         void Update()
@@ -148,7 +158,18 @@ namespace GE.Survival.Swarm
             { var ld = Leader(); if (ld == this && claimant != this) Claim(); }
             // lay it once; again if the wood fire was set up anew (a new piece pool loses the laid fire: seen in the gate 12-19)
             if (layFire && fire && fire.Ready && (!laid || laidW != fire.W)) { laid = true; laidW = fire.W; laidSet.Clear(); LayFire(); }
+            if (Taken && !Escaped && cbody && cbody.Dying) Drop(pl.position); // he fell with it
             Live(pl, now, dt);
+        }
+        void Drop(Vector3 at)
+        {
+            Taken = false; Dropped = true; Drops++; at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z); DropAt = at;
+            if (carried) Destroy(carried.gameObject); carried = null; LoseCore?.Invoke();
+            if (!coreHomeSet) { coreHome = core.localPosition; coreHomeSet = true; }
+            core.SetParent(null, true); core.position = at + Vector3.up * 0.3f; core.gameObject.SetActive(true); // on the snow
+            if (Leads || Leader() == this) Claim(); // the flow, the site and the breakers' home: the core on the snow
+            Sfx.Play("core_pulse_knock", core.position, 1f, 0.9f);
+            Debug.Log($"SLEEPER the core dropped where he fell ({at.x:0.0},{at.z:0.0}); the swarm goes to it");
         }
         // the swarm's flow window round the sleeper, the block closed to it, the flow to the fire spot (a gate may call it again)
         public void Arm()
@@ -166,7 +187,7 @@ namespace GE.Survival.Swarm
             var S = settings;
 
             // ---- thaw ----
-            if (!Thawed && !Taken)
+            if (!Thawed && !Taken && !Dropped)
             {
                 FaceC = GateFaceC >= 0f ? GateFaceC : fire && fire.W != null ? fire.W.FeltC(Front + Vector3.up * (S.blockM.y * 0.45f)) : 0f;
                 float rate = Mathf.Clamp01((FaceC - S.stallC) / Mathf.Max(0.1f, S.fullC - S.stallC)) / Mathf.Max(1f, S.thawS);
@@ -177,25 +198,26 @@ namespace GE.Survival.Swarm
             // ---- pulses ----
             if (!Escaped)
             {
-                bool go = Taken || Thaw >= S.pulseFrom;
+                bool go = Taken || Dropped || Thaw >= S.pulseFrom;
                 if (go && nextPulse < 0f) nextPulse = now;
                 if (go && now >= nextPulse) { Pulse(pl); nextPulse = now + Every(now); }
             }
             if (rig.Alive > MaxAliveSeen) MaxAliveSeen = rig.Alive;
             // ---- the take ----
-            if (Thawed && !Taken) TakeIt(pl);
+            if ((Thawed || Dropped) && !Taken && !(cbody && cbody.Dying)) TakeIt(pl);
             // ---- carried: the escape line ----
             if (Taken && !Escaped) { var d = pl.position - transform.position; d.y = 0f; if (d.magnitude >= S.escapeM) Escape(); }
             // ---- seen: the core's glow (brighter with the thaw), the flash of a pulse ----
             flash = Mathf.Max(0f, flash - dt / 0.8f);
-            float glow = Escaped ? 0f : (Taken ? 0.5f : Thaw) * 0.6f + flash * 2.4f;
-            coreMat.SetColor("_EmissionColor", coreGlow * (glow * 6f)); coreLight.intensity = Escaped ? 0f : (Taken ? 0f : Thaw * 2f + flash * 14f);
+            float glow = Escaped ? 0f : (Taken ? 0.5f : Dropped ? 1f : Thaw) * 0.6f + flash * 2.4f;
+            coreMat.SetColor("_EmissionColor", coreGlow * (glow * 6f)); coreLight.intensity = Escaped ? 0f : (Taken ? 0f : (Dropped ? 1f : Thaw) * 2f + flash * 14f);
             if (carried) { var cm = carried.GetComponent<Renderer>().sharedMaterial; cm.SetColor("_EmissionColor", coreGlow * (Escaped ? 0f : 1.5f + flash * 10f)); var cl = carried.GetComponentInChildren<Light>(); if (cl) cl.intensity = Escaped ? 0f : 0.4f + flash * 8f; }
             Rings(now);
         }
         float Every(float now)
         {
             var S = settings;
+            if (Dropped) return S.carryEveryS.y; // on the snow: the slow carried beat
             if (!Taken) { float x = Mathf.InverseLerp(S.pulseFrom, 1f, Thaw); return Mathf.Lerp(S.firstEveryS, S.lastEveryS, Mathf.Pow(x, S.pulsePow)); }
             return Mathf.Lerp(S.carryEveryS.x, S.carryEveryS.y, Mathf.Clamp01((now - TakenT) / Mathf.Max(1f, S.carrySlowS)));
         }
@@ -203,14 +225,15 @@ namespace GE.Survival.Swarm
         void Pulse(Transform pl)
         {
             var S = settings; Pulses++; PulseTimes.Add(Time.time); flash = 1f;
-            var at = Taken ? pl.position : transform.position; at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z) + 0.25f;
+            var at = Taken ? pl.position : Dropped ? DropAt : transform.position; at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z) + 0.25f;
             rings.Add((Time.time, at));
             // heard: the knock and the whine, 3D near, flat (and quieter) far, so the far player still hears it call
-            var src = Taken ? pl.position + Vector3.up : core.position; float far = Vector3.Distance(src, rig.Host.Camera ? rig.Host.Camera.transform.position : pl.position);
+            var src = Taken ? pl.position + Vector3.up : core.position; /* dropped: the core on the snow */ float far = Vector3.Distance(src, rig.Host.Camera ? rig.Host.Camera.transform.position : pl.position);
             if (far < 40f) { Sfx.Play("core_pulse_knock", src, 1f, Random.Range(0.9f, 1f)); Sfx.Play("core_whine_rise", src, 0.55f, 0.9f + 0.25f * Thaw); }
             else { float v = Mathf.Lerp(0.8f, 0.25f, Mathf.InverseLerp(40f, 160f, far)); Sfx.Play2D("core_pulse_knock", v, 0.9f); Sfx.Play2D("core_whine_rise", v * 0.5f, 0.9f + 0.25f * Thaw); }
             int wave = 0;
             if (Taken) { if (life) life.Call(pl.position, S.callM); }
+            else if (Dropped) { } // no call to him and no wave: they are already gathering on the core
             else
             {
                 float x = Mathf.InverseLerp(S.pulseFrom, 1f, Thaw); wave = Mathf.RoundToInt(Mathf.Lerp(S.wave.x, S.wave.y, Mathf.Pow(x, S.wavePow)));
@@ -258,6 +281,8 @@ namespace GE.Survival.Swarm
         // gates: freeze it again (the thaw, the ice, the core back in its window; the counts from zero)
         public void Refreeze()
         {
+            if (Dropped || core.parent != transform) { core.SetParent(transform, false); if (coreHomeSet) core.localPosition = coreHome; core.localRotation = Quaternion.identity; }
+            Dropped = false; Drops = 0;
             Thaw = 0f; Taken = false; Escaped = false; Pulses = 0; Spawned = 0; MaxAliveSeen = 0; Breakers = 0; nextPulse = -1f; flash = 0f; TakenT = -1f;
             PulseTimes.Clear(); WaveSizes.Clear(); rings.Clear(); if (carried) Destroy(carried.gameObject); carried = null;
             core.gameObject.SetActive(true); ice.gameObject.SetActive(true); Ice(); if (life) life.Lost = false; if (Leads) { rig.FollowPlayer = false; rig.Target = FireSpot; }
@@ -278,7 +303,7 @@ namespace GE.Survival.Swarm
         public static bool GateTake;
         public void TakeNow(Transform pl)
         {
-            if (Taken) return; Taken = true; TakenT = Time.time; TakeHold = 0f; nextPulse = Time.time + settings.carryEveryS.x;
+            if (Taken) return; Taken = true; Dropped = false; TakenT = Time.time; TakeHold = 0f; nextPulse = Time.time + settings.carryEveryS.x;
             bool inPack = GiveCore != null && GiveCore();
             Sfx.Play("ice_crack_big", core.position, 0.9f, 0.8f); Sfx.Play("core_pulse_knock", core.position, 1f, 1.1f);
             core.gameObject.SetActive(false); coreLight.intensity = 0f;
@@ -306,6 +331,10 @@ namespace GE.Survival.Swarm
             ice.localPosition = new Vector3(0f, (b.y + th) * 0.5f, 0f); ice.localScale = new Vector3(b.x + th * 2f, b.y + th, b.z + th * 2f);
             var c = iceMat.GetColor("_BaseColor"); c.a = Mathf.Lerp(0.6f, 0.18f, Thaw); iceMat.SetColor("_BaseColor", c);
         }
+        public Vector3 CorePos => core.position;           // gates
+        public bool CarriedShown => carried != null;       // gates: the core on his back
+        public bool CoreShown => core.gameObject.activeSelf; // gates: the core in its window or on the snow
+        public void GateThaw() { if (Thawed) return; Thaw = 1f; IceOff(); Ice(); } // gates: thawed at once
         void IceOff()
         {
             ice.gameObject.SetActive(false); Sfx.Play("ice_crack_big", core.position, 1f, 1f);
