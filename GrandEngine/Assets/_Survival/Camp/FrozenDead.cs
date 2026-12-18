@@ -49,7 +49,7 @@ namespace GE.Survival.Camp
         public float SearchT { get; private set; }
 
         CampRig camp; NightScene ns; WoodFireRig rig; OneRig one; TerrainOne T; GE.Survival.Loop.LoopInventory inv;
-        Transform root, wrap; int laidFor = -1; Material dark, searched, snowMat, stone, charred; Mesh lieMesh, sitMesh; System.Random rnd;
+        Transform root, wrap; int laidFor = -1; float bankT0; Material dark, searched, snowMat, stone, charred; Mesh lieMesh, sitMesh; System.Random rnd;
 
         void Awake() { I = this; }
         void OnDestroy()
@@ -59,7 +59,7 @@ namespace GE.Survival.Camp
         }
         void Start()
         {
-            camp = GetComponent<CampRig>(); ns = GetComponent<NightScene>(); rig = GetComponent<WoodFireRig>();
+            camp = GetComponent<CampRig>(); ns = GetComponent<NightScene>(); rig = GetComponent<WoodFireRig>(); bankT0 = Time.time;
             if (ns) ns.Respawned += () => SetClothes(false); // FREE-DAY-1: a death loses everything carried; the clothes too
         }
 
@@ -75,7 +75,8 @@ namespace GE.Survival.Camp
             if (!one) { one = FindAnyObjectByType<OneRig>(); T = FindAnyObjectByType<TerrainOne>(); }
             if (!inv) inv = GetComponent<GE.Survival.Loop.LoopInventory>() ?? FindAnyObjectByType<GE.Survival.Loop.LoopInventory>();
             if (!one || !T || !T.Ready || T.Ground == null || !camp || !ns || !ns.Done || one.Valley == null || !one.Valley.Player) return;
-            if (camp.StonesLaid != laidFor && camp.StonesLaid > 0) { laidFor = camp.StonesLaid; Lay(); }
+            var wsh = GetComponent<WindShelter>(); bool bankWait = wsh && settings.wind != null && settings.wind.on && settings.wind.startBank && !wsh.Bank && Time.time - bankT0 < 30f; // the bank first (the near one keeps off it)
+            if (camp.StonesLaid != laidFor && camp.StonesLaid > 0 && !bankWait) { laidFor = camp.StonesLaid; Lay(); }
             Search(); Wrap();
         }
 
@@ -153,24 +154,35 @@ namespace GE.Survival.Camp
         bool Seen(Vector3 eye, Vector3 at)
         {
             var d = at - eye; float n = d.magnitude; for (float s = 1f; s < n - 0.5f; s += 1f) { var q = eye + d * (s / n); if (H(q.x, q.z) > q.y) return false; }
-            return !Physics.Linecast(eye, at, ~0, QueryTriggerInteraction.Ignore); // the rock bank (and anything solid) blocks it too
+            // the start's rock bank blocks it too (only the bank: the camp's own wood, stones and the player do not count)
+            foreach (var h in Physics.RaycastAll(eye, d / n, n, ~0, QueryTriggerInteraction.Ignore)) if (h.collider && h.collider.transform.root.name.StartsWith("start rock bank")) return false;
+            return true;
         }
 
+        // the searched look: clearly lighter than the dark unsearched (cloth torn off, frost brushed)
         void Lay()
         {
             if (root) Destroy(root.gameObject); Bodies.Clear(); Places.Clear();
             root = new GameObject("frozen dead (FROZEN-1)").transform; rnd = new System.Random(9137 + laidFor * 31);
-            if (!dark) { dark = Mat(new Color(0.11f, 0.11f, 0.12f)); searched = Mat(new Color(0.22f, 0.19f, 0.16f)); snowMat = Mat(new Color(0.86f, 0.88f, 0.92f)); stone = Mat(new Color(0.25f, 0.25f, 0.26f)); charred = Mat(new Color(0.05f, 0.04f, 0.04f)); }
+            if (!dark) { dark = Mat(new Color(0.11f, 0.11f, 0.12f)); searched = Mat(new Color(0.42f, 0.36f, 0.28f)); snowMat = Mat(new Color(0.86f, 0.88f, 0.92f)); stone = Mat(new Color(0.25f, 0.25f, 0.26f)); charred = Mat(new Color(0.05f, 0.04f, 0.04f)); }
             if (!lieMesh) { lieMesh = Bake(false); sitMesh = Bake(true); }
             var start = one.Valley.Player.transform; var c = ns.Camp;
             var wind = one.Snow != null ? new Vector3(one.Snow.WindToward.x, 0f, one.Snow.WindToward.y).normalized : Vector3.forward; if (wind.sqrMagnitude < 0.5f) wind = Vector3.forward;
-            // (a) one in sight of the start: downwind of the fire first, then to the sides; never upwind (the rock bank is there)
-            var eye = start.position + Vector3.up * 1.6f; float yaw0 = Mathf.Atan2(wind.x, wind.z) * Mathf.Rad2Deg; bool near = false;
+            // (a) one in sight of the start: away from the rock bank first, then to the sides; never behind the bank
+            var eye = start.position + Vector3.up * 1.6f; float yaw0 = Mathf.Atan2(wind.x, wind.z) * Mathf.Rad2Deg + 90f; bool near = false; // to the side: the bank lies along the wind line from the start
+            // away from the start's rock bank when there is one (the bank is the thing that must never hide it)
+            var ws = GetComponent<WindShelter>(); if (ws && ws.Bank) { var away = start.position - ws.Bank.position; away.y = 0f; if (away.sqrMagnitude > 0.01f) yaw0 = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg; }
             for (int k = 0; k < 40 && !near; k++)
             {
                 float a = yaw0 + (k % 2 == 0 ? 1f : -1f) * (k / 2) * 9f; if (Mathf.Abs(Mathf.DeltaAngle(a, yaw0)) > 100f) continue; float m = R(S.nearM.x, S.nearM.y); var p = start.position + Dir(a) * m; p.y = H(p.x, p.z);
                 if (!Dry(p, 22f) || !Seen(eye, p + Vector3.up * 0.9f)) continue;
                 Places.Add(("near", p, 1)); Add(p, Dir(a + 100f), false, "near", 0.12f); near = true;
+            }
+            // never none: if no spot passed (steep or wet all round), the first dry one downwind, unseen or not
+            for (int k = 0; k < 40 && !near; k++)
+            {
+                float a = yaw0 + (k % 2 == 0 ? 1f : -1f) * (k / 2) * 9f; var p = start.position + Dir(a) * S.nearM.x; p.y = H(p.x, p.z);
+                if (Wet(p.x, p.z)) continue; Places.Add(("near", p, 1)); Add(p, Dir(a + 100f), false, "near", 0.12f); near = true; Debug.Log("FROZEN-1 near one: no spot in sight passed; laid downwind anyway");
             }
             // (b) groups round a dead fire ring
             for (int g = 0, tries = 0; g < S.fireGroups && tries < 300; tries++)
