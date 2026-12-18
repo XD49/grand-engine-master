@@ -1,0 +1,19 @@
+---
+name: weapon-slots-direction
+description: 12-19 director direction: siege fight = craftable, combinable weapons with slotted modifiers like Path of Exile's support gems (e.g. slot = fire 3 at once), strange guns not only bullets, player designs their own way to fight; no complicated passive tree
+metadata:
+  type: project
+---
+
+Director, 19 Dec 2026 (after rejecting weight/snow and plain rifles): the fight should be craftable weapons that combine, with different fight mechanics; not only bullets but strange guns. Like Path of Exile "skill within a skill": a grenade launcher with a slot so it fires 3 grenades at once, or a normal gun slotted to fire 3 bullets. PoE's passive tree is too complicated to copy, but he likes that the player designs their own way of fighting: "everything for everyone". Asked the Lead to look at how PoE did it.
+
+How PoE does it (Lead, from knowledge, not a fresh lookup): an active skill gem (the attack) is linked to support gems that change it (more projectiles, pierce, chain, fork, faster, added element, bigger area). Each support has a COST (more mana, less damage per hit), tags decide which supports fit which skills (projectile / area / melee), and the number of links is the power limit. Triggers put a skill inside another delivery (totem fires it for you, cast when hit). PoE2 moved the slots onto the skill itself.
+
+Lead's proposal for us (awaiting his answer):
+- FRAME = the weapon (what it throws: bullets, grenades, bolts, something stranger). MOD = a slotted part that changes how (three at once, pierce, bounce to the next, burst on hit, faster).
+- Each enemy type's ONE NAMED PART is a mod ([[thaw-siege-design]]): new enemy -> new part -> new builds. Cores raise slot count / open new frames. Scrap makes ammo.
+- Every mod has a cost; proposed cost = weapon HEAT (guns run hot, hot gun must cool, the cold air cools it faster), or ammo use.
+- Tags keep it sane: a mod says which frames it fits.
+- "Skill within a skill" = the same modded gun mounted on a grid gun block/turret, so fort design and weapon design are one system.
+- No passive tree.
+- Cons told: every mod must work on every frame it fits (testing grows fast), balance is hard, swarm x many projectiles costs frame rate. Start tiny: sprint = one gun, one slot, two mods (three at once, pierce).
