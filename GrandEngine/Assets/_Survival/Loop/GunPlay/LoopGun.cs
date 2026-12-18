@@ -70,6 +70,16 @@ namespace GE.Survival.Loop.GunPlay
         public int InMag => Cur.Mag;
         public int magSize => Cur.MagSize;
         public float reloadS => Cur.ReloadS;
+        public static System.Func<bool> TriggerTaken; // GRID-1: set by the grid build: while it returns true the mouse places and removes, it does not fire or aim
+        public bool AmmoOn => ammoOn;
+        // GRID-1: the ammo box: top up from a stock (returns what was taken) / hand over the spare (what is carried, not what is loaded)
+        public (int mags, int shells) TopUp(int mags, int shells, int toMags = -1, int toShells = -1)
+        {
+            int wm = Mathf.Min(mags, Mathf.Max(0, (toMags < 0 ? magsMax : Mathf.Min(magsMax, toMags)) - Mags)), ws = Mathf.Min(shells, Mathf.Max(0, (toShells < 0 ? shellsMax : Mathf.Min(shellsMax, toShells)) - Shells));
+            Mags += wm; Shells += ws; if (wm + ws > 0 && Cur.Mag == 0 && CanReload()) StartReload(); return (wm, ws);
+        }
+        public (int mags, int shells) HandOver() { var r = (Mags, Shells); Mags = 0; Shells = 0; return r; }
+        public void Line(string s) => Say(s);
         public int Mags { get; private set; }
         public int Shells { get; private set; }
         public int PileMags { get; private set; }
@@ -166,7 +176,7 @@ namespace GE.Survival.Loop.GunPlay
         void OnEnable() { LoopRig.MouseHint = () => FrameNow == GunFrame.Axe ? "left mouse: swing (hold: keep swinging)" : "left mouse: fire   right mouse: aim"; LoopRig.HandsTaken = () => Ready && FrameNow != GunFrame.Axe; LoopInventory.DigitsTaken = true; GunDummy.PlayerAt = () => Me; }
         void OnDisable()
         {
-            LoopRig.HandsTaken = null; LoopRig.MouseHint = null; LoopInventory.DigitsTaken = false; GunDummy.PlayerAt = null;
+            LoopRig.HandsTaken = null; LoopRig.MouseHint = null; LoopInventory.DigitsTaken = false; TriggerTaken = null; GunDummy.PlayerAt = null;
             if (cam && fov0 > 0f) cam.fieldOfView = fov0;
             if (handAim && aimOrig != null) handAim.Settings = aimOrig;
             if (dig) { if (dig.AxeHit == axeHitMine) dig.AxeHit = axeHitOrig; if (dig.AxeTarget == axeTargetMine) dig.AxeTarget = axeTargetOrig; }
@@ -324,8 +334,9 @@ namespace GE.Survival.Loop.GunPlay
             if (kb != null && alt && kb.rKey.wasPressedThisFrame) SetRush(!rushOn);
             if (kb != null && !alt) { if (kb.digit1Key.wasPressedThisFrame) SetFrame(GunFrame.Pistol); if (kb.digit2Key.wasPressedThisFrame) SetFrame(GunFrame.Launcher); if (kb.digit3Key.wasPressedThisFrame) SetFrame(GunFrame.Axe); }
             bool locked = Cursor.lockState == CursorLockMode.Locked && !PanelOpen;
-            Aiming = GateAim || (ms != null && ms.rightButton.isPressed && locked);
-            bool pull = GateTrigger || (ms != null && ms.leftButton.wasPressedThisFrame && locked && lockedBefore); GateTrigger = false;
+            bool mouseFree = TriggerTaken == null || !TriggerTaken(); // GRID-1: building owns the mouse
+            Aiming = GateAim || (ms != null && ms.rightButton.isPressed && locked && mouseFree);
+            bool pull = GateTrigger || (ms != null && ms.leftButton.wasPressedThisFrame && locked && lockedBefore && mouseFree); GateTrigger = false;
             lockedBefore = locked;
             if ((kb != null && kb.rKey.wasPressedThisFrame && !alt && !PanelOpen) || GateReload) { GateReload = false; StartReload(); }
             if (Reloading && Time.time - reloadT >= Cur.ReloadS) FinishReload();
@@ -611,15 +622,24 @@ namespace GE.Survival.Loop.GunPlay
         // a dummy in front within reach takes the swing; else the wood, as before
         // GUN-PLAY-3: the axe frame always has a target (the nearest dummy in the arc, else the air in front), so every press swings
         // in full; at the hit moment it lands on what is in the arc then, or whooshes through the air. No wood in this frame.
+        // GUN-PLAY-3b (director 12-19 "make axe do 2 things"): one swing, decided at the hit moment: an enemy in the arc takes it (it
+        // wins when a tree is there too); else the wood rule's own target and Hit (WoodAxe: its point asked for again at the hit);
+        // else the air: a whoosh. Every swing is a full swing (the air target when nothing else is there).
         Vector3? AxeTarget()
         {
-            if (FrameNow == GunFrame.Axe) { var d = InFront(); if (d != null) return d.Centre; var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; return Me + f * (Reach * 0.8f) + Vector3.up * 1.1f; }
-            return axeTargetOrig?.Invoke();
+            if (FrameNow != GunFrame.Axe) return axeTargetOrig?.Invoke();
+            var d = InFront(); if (d != null) return d.Centre;
+            var w = axeTargetOrig?.Invoke(); if (w != null) return w;
+            var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; return Me + f * (Reach * 0.8f) + Vector3.up * 1.1f;
         }
+        public int WoodChops, EnemySwings;
         bool AxeHit(Vector3 at)
         {
             if (FrameNow != GunFrame.Axe) return axeHitOrig != null && axeHitOrig(at);
-            if (!Melee()) { Misses++; Snd("axe_whoosh", "pickup_rustle", Me + Vector3.up * 1.2f, 0.45f, 1.6f); var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; Arc(Me + Vector3.up * 1.1f, f, Reach, Cone); }
+            if (Melee()) { EnemySwings++; LoopCraft.ExtraStrikes++; return true; } // an enemy hit wears the axe like a wood strike (Lead 12-19)
+            var wood = axeTargetOrig?.Invoke();
+            if (wood is Vector3 wp && axeHitOrig != null) { WoodChops++; axeHitOrig(wp); return true; } // the wood rule as it is (its own sounds, wear, refusals)
+            Misses++; Snd("axe_whoosh", "pickup_rustle", Me + Vector3.up * 1.2f, 0.5f, Random.Range(0.82f, 0.92f)); var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; Arc(Me + Vector3.up * 1.1f, f, Reach, Cone);
             return true;
         }
         float axeBaseS = -1f;

@@ -30,7 +30,7 @@ namespace GE.Survival.Loop.EditorTools
         public static void MakeBuildPlay() => MakePad(BuildPlayScenePath, false);
         // the pad playground; gun = Survival_GunPlay (GUN-PLAY-1): + the rifle and its range; the one-world keys (R = start over) and the
         // dig tool's own input off, so R reloads and the left button is the trigger
-        static void MakePad(string path, bool gun)
+        static void MakePad(string path, bool gun, bool grid = false)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
             var v = AssetDatabase.LoadAssetAtPath<ValleySettings>(Root + "/Settings/ValleySettings.asset");
@@ -60,6 +60,7 @@ namespace GE.Survival.Loop.EditorTools
             var sfx = System.Type.GetType("GE.Survival.Camp.LoopSfx, GE.Survival.Camp"); if (sfx != null) fire.gameObject.AddComponent(sfx); else Debug.LogWarning("BUILDPLAY: Camp's LoopSfx not found: no placeholder sounds");
             var mq = new GameObject("Mannequin").AddComponent<ColdMannequin>(); mq.EditorSet(anim);
             if (gun) { one.InputOn = false; dig.UseInput = false; dig.Stowed = true; EditorUtility.SetDirty(fire.gameObject.AddComponent<GE.Survival.Loop.GunPlay.LoopGun>()); }
+            if (grid) EditorUtility.SetDirty(fire.gameObject.AddComponent<GE.Survival.Loop.Grid.GridBuild>()); // GRID-1
             foreach (var o in new Object[] { root, move, snow, dig, one, fire, nsc, cb, loop, inv, craft, bp, mq }) EditorUtility.SetDirty(o);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, path);

@@ -193,7 +193,7 @@ namespace GE.Survival.Loop
             else { dig.Hold = false; dig.Stowed = true; }
             // TIER-0 point 7: the axe in the hand wears: each strike that lands on wood (a notch, a cut, a split: the axe's own count)
             // costs 1; at 0 it breaks and is gone. A swing at nothing costs nothing; the fist has no wear
-            int all = axe.SwingsAll;
+            int all = axe.SwingsAll + ExtraStrikes; // GUN-PLAY-3b: + the strikes that landed on enemies (LoopGun)
             if (AxeInHand && all > swingsSeen)
             {
                 var w = inv.Inv.WornAt(inv.Inv.Selected);
@@ -211,6 +211,7 @@ namespace GE.Survival.Loop
         public sealed class Bench { public Vector3 At; public float Yaw; public int Filled; public bool Built; public Transform Root, Ghost, Seat; public readonly List<Transform> Laid = new List<Transform>(); }
         public Bench TheBench { get; private set; }
         public bool PlacingBench { get; private set; }
+        public static int ExtraStrikes; // GUN-PLAY-3b: landed axe strikes that are not the wood rule's (an enemy hit): they wear the axe too
         const string PlaceNote = "left mouse or F: set the bench here"; int placedFrom;
         public bool ListShown;
         Material ghostMat, woodMat;

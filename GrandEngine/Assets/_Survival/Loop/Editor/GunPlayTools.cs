@@ -235,7 +235,33 @@ namespace GE.Survival.Loop.EditorTools
                 int ms0 = gun.Misses, ds0 = O.Dig.Swings; gun.Heard.TryGetValue("axe_whoosh", out int wh0); float t0s = Time.time;
                 GateInput.Mouse(true); yield return Seconds(3.2f); GateInput.Mouse(false); yield return Frames(30);
                 gun.Heard.TryGetValue("axe_whoosh", out int wh1);
+                Check(LoopGun.Has("axe_whoosh") && !gun.HeardStandIn.Contains("axe_whoosh"), "5b: heard: the real axe_whoosh (CC0 sword swing, 0.43 s, pitched 0.82-0.92)");
                 Check(gun.Misses - ms0 >= 2 && O.Dig.Swings - ds0 >= 2 && wh1 - wh0 >= 2, $"5b: the axe at the air, held 3.2 s: {O.Dig.Swings - ds0} full swings, {gun.Misses - ms0} misses, {wh1 - wh0} whooshes{(LoopGun.Has("axe_whoosh") ? "" : " (no whoosh recording: the stand-in rustle)")}; swing {gun.axeSwingS:0.00} s, reach {gun.axeReachM:0.0} m");
+            }
+
+            // ===== 5c. GUN-PLAY-3b: one swing, two things: a tree beside him is chopped down by the axe frame; an enemy wins =====
+            {
+                var wa = Object.FindAnyObjectByType<GE.Survival.FireScene.WoodAxe>();
+                pl.Place(new Vector3(6f, 0f, -16f) + Vector3.up * 0.3f, 180f); yield return Frames(6);
+                var at = pl.transform.position + new Vector3(0f, 0f, -0.9f); at.y = O.Valley.Ground.SurfaceHeight(at.x, at.z);
+                var tree = wa.PlantAt(at, 8f, 3f, 4f, "gate tree (GUN-PLAY-3b)"); int fell0 = wa.Felled, ch0 = gun.WoodChops, es0 = gun.EnemySwings, ex0 = LoopCraft.ExtraStrikes;
+                yield return GateInput.LookAt(cam, at + Vector3.up * 0.6f, 2f);
+                float tt = Time.time; GateInput.Mouse(true);
+                while (wa.Felled == fell0 && Time.time - tt < 60f) { yield return GateInput.LookAt(cam, at + Vector3.up * 0.6f, 4f, 3); yield return null; }
+                GateInput.Mouse(false); yield return Seconds(1.5f);
+                Shot("gp3b_5c_tree_down", at + new Vector3(2.5f, 1.8f, 1.5f), at, "GUN-PLAY-3b: the axe frame fells a tree (the wood rule, unchanged)");
+                Check(wa.Felled == fell0 + 1 && gun.WoodChops - ch0 >= 1 && gun.EnemySwings == es0, $"5c: the axe frame fells a tree in {Time.time - tt:0} s: {gun.WoodChops - ch0} chops through WoodAxe's own Hit (its point asked again at the hit), no enemy hit");
+                Heard(gun, "axe_chop_wood", "5c");
+                // an enemy in the arc beside wood: the enemy takes it
+                var d0 = GunDummy.All.FirstOrDefault(x => !x.Rusher && !x.Down);
+                var at2 = pl.transform.position + new Vector3(0.6f, 0f, -0.9f); at2.y = O.Valley.Ground.SurfaceHeight(at2.x, at2.z); wa.PlantAt(at2, 8f, 3f, 4f, "gate tree 2");
+                var home0 = d0.Home; d0.Home = pl.transform.position + new Vector3(-0.3f, 0f, -1.4f); d0.PathM = 0f; yield return Seconds(1.5f);
+                int kc0 = GunDummy.Kills; es0 = gun.EnemySwings; ch0 = gun.WoodChops;
+                yield return GateInput.LookAt(cam, d0.Centre, 2f); GateInput.Mouse(true);
+                float t5 = Time.time; while (gun.EnemySwings == es0 && gun.WoodChops == ch0 && Time.time - t5 < 3f) yield return null; // the first swing's hit
+                int chAtHit = gun.WoodChops; GateInput.Mouse(false); yield return Seconds(1.5f);
+                Check(GunDummy.Kills > kc0 && gun.EnemySwings > es0 && chAtHit == ch0 && LoopCraft.ExtraStrikes > ex0, $"5c: an enemy and a tree both in the arc: the enemy takes it (down: {GunDummy.Kills - kc0}, chops {gun.WoodChops - ch0}); enemy strikes wear the axe ({LoopCraft.ExtraStrikes - ex0} counted)");
+                d0.Home = home0;
             }
 
             // ===== 6. the rush: a dense clump runs at you, then resets =====

@@ -61,6 +61,17 @@ namespace GE.Survival.Loop.GunPlay
             if (Hp <= 0f) { downT = Time.time; fallK = 0f; Kills++; foreach (var c in cols) c.enabled = false; }
         }
 
+        public static float GnawDps = 4f, Gnaws; // GRID-1: one rusher's damage a second on a wall; the seconds spent gnawing (all)
+        const float BodyR = 0.35f;
+        static GE.Survival.Core.IBreakCell WallAt(Vector3 p)
+        {
+            foreach (var c in GE.Survival.Core.BreakCells.All)
+            {
+                if (c == null || !c.Blocking) continue; var b = c.Bounds; b.Expand(new Vector3(BodyR * 2f, 4f, BodyR * 2f));
+                if (b.Contains(new Vector3(p.x, b.center.y, p.z))) return c;
+            }
+            return null;
+        }
         public Vector3 Centre => transform.position + Vector3.up * 1.0f;
 
         void FixedUpdate()
@@ -82,6 +93,8 @@ namespace GE.Survival.Loop.GunPlay
                     // a dense crowd, not one body: a small push from the other rushers
                     foreach (var o in All) if (o != this && o.Rusher && !o.Down && !o.Parked) { var d = rb.position - o.rb.position; d.y = 0f; float m = d.magnitude; if (m < 0.75f && m > 1e-3f) step += d / m * (0.75f - m) * 0.5f; }
                     p = rb.position + step;
+                    // GRID-1: a standing wall cell (Core.BreakCells) stops a rusher; it gnaws it (Damage) until it breaks
+                    var wall = WallAt(p); if (wall != null) { p = rb.position; wall.Damage(GnawDps * dt); Gnaws += dt; }
                 }
                 else
                 {
