@@ -932,3 +932,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - ORDERED: Coder 2 GUN-PLAY 2 (commit first; pistol look, mag 14, 2 hits / eye 1, launcher + axe frames with the same 4 mods, aim pose, rushing clump; then the swarm measure on the laptop; GRID-1 slips a day). Coder 4 released (check Play first; reopen Survival_Loop when he comes): SWARM-1 b/c, 2 hits / eye 1, waves in clumps and lines, ledge fix, spread the flow rebuild.
 - Siege day may slip from Wed 23 to Thu 24, told to him and accepted in passing.
 - Next is Update 204.
+
+## Update 204 (12-19, after compaction)
+- TRUNK: survival/oneworld fast-forwarded e12f993e -> 9c68404b (director's word 12-19). 546 tests: 535 pass, 2 fail (WarmNearestTests x2, old felt rule, to rewrite), 9 skipped.
+- Coder 4 PLAY-FIX done on coder4/pull1-wip d34a4ee3 (NOT on trunk, director has not played it): warm zone = lit pool (edge 2.4 + 0.74*sqrt(kW) m; flat inside, 0 outside), night air half way by 20:00 (coldest -20.5), buried box "hold F to dig / hold F to open", cold start -6 unclothed / clothes +6 (director's numbers; day bar 160 s, dusk 116 s, coldest 47 s unclothed / 66 s clothed).
+- Lead's look at the stills (reports/loopscene/playfix in GE-merge-12-13): pool reads well; box hint text NOT visible in the still, frost + shake NOT visible at bar 15, no bar on screen. Ordered Coder 4 to prove those by eye, rewrite the 2 tests, then SWARM-1b gate.
+- Laptop: Unity open on Survival_GunPlay c885ae32 (GUN-PLAY 2), waiting for the director; Coder 2 hands off until "done", then F-only-takes fix, then GRID-1.
+- Waiting on the director: play GUN-PLAY 2; two weapon slots (X swap, G grenade); ammo on/off; burst on launcher.
+- Clothed night at the coldest hour lasts only 66 s in the open: tell him, his call.
