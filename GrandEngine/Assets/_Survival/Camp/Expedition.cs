@@ -21,6 +21,11 @@ namespace GE.Survival.Camp
         CampRig camp; NightScene ns; WoodFireRig rig; OneRig one; TerrainOne T; ItemsRig items;
         Vector3 glowAt; int laidFor = -1; Transform root; Material glowMat, boxMat; Transform glow; Light farLamp; AudioSource hum; AudioLowPassFilter muffle;
         Light lamp, hand; Transform lampBody; float scoopT, saidT = -99f;
+        Transform boxT, lid; Light inner; float openT = -1f; // PLAY-FIX 12-19: the box's lid swings up on opening, a warm light from inside
+        public bool BoxAimed { get; private set; }
+        public float BoxAimDegNow { get; private set; } = 999f; public float BoxDistNow { get; private set; } = 999f; // for gates
+        public float OpenHold { get; private set; }
+        public int FScoops { get; private set; }
         // what a gate / probe reads
         public int MazeN { get; private set; }
         public Vector3 MazeAt { get; private set; }
@@ -65,7 +70,8 @@ namespace GE.Survival.Camp
             var near = tipAt - away * 0.9f; near.y = 0f;
             for (int k = 0; k < settings.landmarkItems.Length; k++)
             {
-                var at = new Vector3(near.x, 0f, near.z) + side * ((k - 1) * 0.45f) - away * ((k % 2) * 0.35f); at.y = Surf(at.x, at.z) + settings.patchLiftM;
+                // PLAY-FIX: beside the box, not in front of it (aimed at the box, hold F took the cobbles)
+                var at = new Vector3(near.x, 0f, near.z) + side * ((k % 2 == 0 ? 1f : -1f) * (settings.landmarkSideM + 0.4f * (k / 2))) - away * ((k % 2) * 0.35f); at.y = Surf(at.x, at.z) + settings.patchLiftM;
                 var th = items.SetByHand(settings.landmarkItems[k], at, Random.Range(0f, 360f), 0); if (th) LandmarkItems++;
             }
         }
@@ -282,7 +288,7 @@ namespace GE.Survival.Camp
             }
             var g = T.Ground; float bare = g.SurfaceHeight(best.x, best.z) - g.SnowDepth(best.x, best.z);
             BoxAt = new Vector3(best.x, bare, best.z);
-            var box = GameObject.CreatePrimitive(PrimitiveType.Cube); box.name = "Buried box"; box.transform.SetParent(root, false);
+            var box = GameObject.CreatePrimitive(PrimitiveType.Cube); box.name = "Buried box"; box.transform.SetParent(root, false); boxT = box.transform; lid = null; inner = null; openT = -1f;
             box.transform.position = BoxAt + Vector3.up * (settings.boxSize.y * 0.5f - BoxSink); box.transform.rotation = Quaternion.Euler(0f, Deg(best - c) + 20f, 0f); box.transform.localScale = settings.boxSize;
             if (!boxMat) { boxMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "buried box" }; boxMat.SetColor("_BaseColor", new Color(0.46f, 0.465f, 0.47f)); boxMat.SetFloat("_Smoothness", 0.3f); boxMat.SetFloat("_Metallic", 0.1f);
                 boxMat.EnableKeyword("_EMISSION"); boxMat.SetColor("_EmissionColor", new Color(0.46f, 0.465f, 0.47f) * settings.boulderLift); } // mid grey in the grey day (Lead 12-17)
@@ -390,11 +396,7 @@ namespace GE.Survival.Camp
         {
             var kb = Keyboard.current; var p = one.Valley.Player.transform;
             float near = Flat(p.position - BoxAt);
-            if (!HasLamp && Uncovered && near < 2.6f)
-            {
-                if (Time.time - saidT > 5f && rig) { rig.Say("a lamp in the box: F to take it"); saidT = Time.time; }
-                if (kb != null && kb.fKey.wasPressedThisFrame) TakeLamp();
-            }
+            OpenBox(kb, p); LidSwing();
             if (HasLamp && kb != null && kb.uKey.wasPressedThisFrame) SetLamp(!LampOn);
             // FAST-1 (director 12-17): a weak narrow hand light from minute 0 on U, so the night by the fire is not dead time; the box lamp replaces it
             var cam = Camera.main;
@@ -411,6 +413,52 @@ namespace GE.Survival.Camp
                 else if (HasLamp) hand.enabled = false;
                 else if (kb != null && kb.uKey.wasPressedThisFrame) { HandOn = !HandOn; hand.enabled = HandOn; Sfx.Play(HandOn ? "lamp_on" : "lamp_off", p.position + Vector3.up, 0.4f); if (HandOn && !handSaid && rig) { rig.Say("the hand light: U on / off", 4f); handSaid = true; } }
             }
+        }
+        // PLAY-FIX (Lead 12-19, the director found the box by its smoke but did not know how to open it: the dig was hold Z with no
+        // hint, then F within 2.6 m). Now aiming at it shows the action like the frozen soldier: buried, "hold F to dig it out" (each
+        // scoop throws snow off it, heard as the deep footstep crunch); dug out, "hold F to open it": the lid swings up with a clunk,
+        // a warm light spills out and the lamp comes to the hands. Hold Z still digs anywhere.
+        void OpenBox(Keyboard kb, Transform p)
+        {
+            BoxAimed = false; if (HasLamp || !boxT) { OpenHold = 0f; return; }
+            var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; if (!cam) return;
+            var top = BoxAt + Vector3.up * settings.boxSize.y;
+            BoxDistNow = Flat(p.position - BoxAt); var cf = cam.transform.forward; cf.y = 0f; var tc = top - cam.transform.position; tc.y = 0f;
+            BoxAimDegNow = Vector3.Angle(cf, tc); // flat, like the items' aim: the third-person camera looks over the shoulder, so the box at the feet is below its line
+            if (BoxDistNow > settings.boxReachM || BoxAimDegNow > settings.boxAimDeg) { OpenHold = 0f; return; }
+            BoxAimed = true; bool hold = kb != null && kb.fKey.isPressed;
+            if (!Uncovered)
+            {
+                OpenHold = 0f;
+                if (!hold) { if (rig) rig.Say("a buried box: hold F to dig it out", 0.3f); return; }
+                if (rig) rig.Say("digging...", 0.3f);
+                if (Time.time >= scoopT) { scoopT = Time.time + settings.scoopS; var side = Vector3.Cross(Vector3.up, (BoxAt - p.position).normalized); if (ScoopAt(BoxAt, Random.value < 0.5f ? side : -side) > 0f) FScoops++; }
+                if (patch && Flat(p.position - BoxAt) < settings.patchM + 3f) { Destroy(patch); patch = null; }
+                return;
+            }
+            if (!hold) { OpenHold = 0f; if (rig) rig.Say("the box: hold F to open it", 0.3f); return; }
+            OpenHold += Time.deltaTime; if (rig) rig.Say("opening...", 0.3f);
+            if (OpenHold >= settings.boxOpenHoldS) OpenNow();
+        }
+        public void OpenNow()
+        {
+            if (HasLamp || !boxT) return; OpenHold = 0f; openT = Time.time;
+            // the lid: a slab on the box's top, hinged on the buried end, swings up ~110 deg over 0.4 s (LidSwing)
+            var hinge = new GameObject("Box lid hinge").transform; hinge.SetParent(boxT, false); hinge.localPosition = new Vector3(-0.5f, 0.5f, 0f);
+            lid = GameObject.CreatePrimitive(PrimitiveType.Cube).transform; lid.name = "Box lid"; Destroy(lid.GetComponent<Collider>()); lid.SetParent(hinge, false);
+            lid.localPosition = new Vector3(0.5f, 0.04f, 0f); lid.localScale = new Vector3(1.02f, 0.08f, 1.02f); lid.GetComponent<MeshRenderer>().sharedMaterial = boxMat;
+            inner = new GameObject("Box inner light").AddComponent<Light>(); inner.transform.SetParent(boxT, false); inner.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            inner.type = LightType.Point; inner.color = new Color(1f, 0.62f, 0.3f); inner.range = 3f; inner.intensity = 3f; inner.shadows = LightShadows.None;
+            if (steam) steam.Emit(30);
+            Sfx.Play("stone_clack", boxT.position, 1f, 0.55f); Sfx.Play("lamp_on", boxT.position, 0.5f, 0.8f); // a heavy lid clunk, then the lamp's click
+            PlayLog.Note($"box opened at {BoxAt.x:0},{BoxAt.z:0}");
+            TakeLamp();
+        }
+        void LidSwing()
+        {
+            if (openT < 0f || !lid) return; float t = Time.time - openT;
+            lid.parent.localRotation = Quaternion.Euler(0f, 0f, 110f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.4f)));
+            if (inner) { inner.intensity = 3f * Mathf.Clamp01(1f - (t - 0.3f) / 2.5f); if (inner.intensity <= 0f) { Destroy(inner.gameObject); inner = null; } }
         }
         public bool HandOn { get; private set; } bool handSaid; public static bool TestHand;
         public Light HandLight => hand;

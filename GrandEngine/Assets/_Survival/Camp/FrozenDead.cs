@@ -18,8 +18,8 @@ namespace GE.Survival.Camp
     public sealed class FrozenSettings
     {
         [Tooltip("Off: FREE-DAY-1's warm day, no dead, no clothes")] public bool on = true;
-        [Tooltip("The whole world's air, day and night, moved by this, deg C (the cold start)")] public float coldShiftC = -4f;
-        [Tooltip("Clothes worn: feels-like + this at all hours, deg C")] public float clothesC = 4f;
+        [Tooltip("The whole world's air, day and night, moved by this, deg C (the cold start). PLAY-FIX 12-19 (director): -6.5, so the unclothed flat day by the camp feels about -6 (was -4: -3.5)")] public float coldShiftC = -6.5f;
+        [Tooltip("Clothes worn: feels-like + this at all hours, deg C. PLAY-FIX 12-19 (director): +6 (was +4), so the clothed flat day is about 0")] public float clothesC = 6f;
         [Tooltip("Scraps the bench takes for the clothes")] public int scrapsForClothes = 3;
         [Tooltip("Scraps one dead soldier gives (min, max)")] public Vector2Int scrapsPerBody = new Vector2Int(1, 2);
         [Tooltip("Hold F this long on a dead soldier to search it, s")] public float searchHoldS = 1.5f;

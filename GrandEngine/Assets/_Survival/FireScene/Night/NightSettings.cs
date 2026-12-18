@@ -98,6 +98,7 @@ namespace GE.Survival.FireScene
         [Tooltip("Air at its coldest (the end of the night), deg C; between the two it follows the day clock's warmth curve")] public float nightAirC = -17.6f;
         [Tooltip("WIND-1 night arc (director 12-18): with flat air on, the night air falls from nightDuskC at dusk to nightDawnC at the night's end (the coldest hour), instead of nightAirC all night")] public bool nightArc;
         [Tooltip("WIND-1 night arc: the air at dusk and at the night's end, deg C (guesses)")] public float nightDuskC = -4f, nightDawnC = -14f;
+        [Tooltip("PLAY-FIX (director 12-19): the night arc's shape: 1 = a straight line dusk -> night's end; 3 = cold soon (about half way from the day to the coldest by 20:00), then deepening slowly to the coldest hour")] [Min(1f)] public float nightArcPow = 3f;
         [Tooltip("Gusts: up to this many m/s over and under the wind (0 = none)")] public float gustMs = 0f;
         [Tooltip("Gusts: about one every this many s")] public float gustPeriodS = 7f;
         [Tooltip("The snow look's near layer (fast streaks and soft flakes close to the camera)")] public bool nearSnow = false;

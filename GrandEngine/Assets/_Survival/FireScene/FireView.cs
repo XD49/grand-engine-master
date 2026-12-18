@@ -614,6 +614,9 @@ namespace GE.Survival.FireScene
 
         // firelight: a warm light that follows the fire's output; it flickers more as the fire dies or sputters; a faint red at ember.
         public Light Lamp => lamp;
+        // PLAY-FIX (director 12-19): over 0, the flame light's pool ends here on the snow (m from the fire): the warm zone's edge.
+        // PLAY-FIX 12-19: the warm edge of this fire, m (info for gates; the warm edge is fitted to where this light on the snow fades out)
+        [System.NonSerialized] public float PoolM = -1f;
         // by day the pool on the snow is lost in the sun: brighten it with the sun (Lead: the pool must show a little by day too)
         float DayBoost() { var sun = RenderSettings.sun; return sun && sun.enabled ? 1f + 1.6f * Mathf.Clamp01(sun.intensity) : 1f; }
         void ShowLight(Burn.Look look, float kw, float H, float dying, float sputter, bool dead)

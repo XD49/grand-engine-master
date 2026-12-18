@@ -82,6 +82,9 @@ namespace GE.Survival.Camp
         public float humStandInPitch = 0.45f, humVol = 0.9f;
         [Tooltip("Heard out to, m (Lead: ~40); muffled to this low-pass while buried, Hz")] public float humHeardM = 40f, humBuriedHz = 700f;
         [Tooltip("Hand dig (hold Z): one scoop every s, this deep, over this radius, m")] public float scoopS = 0.35f, scoopM = 0.07f, scoopRadiusM = 0.6f;
+        [Tooltip("PLAY-FIX 12-19: aim at the box within this many degrees of the camera's flat heading and this many m (flat) to get its hint; hold F digs it out, then opens it")] public float boxAimDeg = 16f; public float boxReachM = 2.6f;
+        [Tooltip("PLAY-FIX: the cobbles lie this far to the box's sides, m (not in its aim)")] public float landmarkSideM = 1.9f;
+        [Tooltip("PLAY-FIX 12-19: hold F this long on the dug-out box to open it (the lid swings up, the lamp comes to the hands), s")] public float boxOpenHoldS = 0.8f;
         [Tooltip("The lamp: range m (Lead: 8-10), intensity, colour")] public float lampRangeM = 9f, lampIntensity = 3f;
         public Color lampColour = new Color(1f, 0.86f, 0.62f);
         [Tooltip("FREE-DAY-1: the things lying on the snow by the buried box on arrival (item ids)")] public string[] landmarkItems = { "cobble", "cobble", "cobble" };

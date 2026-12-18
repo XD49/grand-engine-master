@@ -180,7 +180,7 @@ namespace GE.Survival.FireScene
             if (one.Clock == null) { one.AirShiftC = m.dayAirC + ColdShiftC - p.airC; return; }
             // the air the rig will give (the weather's air + the clock's cooling) moved onto the area's own day/night air
             float nightC = m.nightAirC;
-            if (m.flatAir && m.nightArc) { var cs = one.Clock.S; float tn = Mathf.Repeat(one.Clock.T, DayClock.CycleS(cs)) - DayClock.DayS(cs); nightC = Mathf.Lerp(m.nightDuskC, m.nightDawnC, tn < 0f ? 0f : Mathf.Clamp01(tn / Mathf.Max(1f, DayClock.NightS(cs) - DayClock.TurnS(cs)))); NightAirNow = nightC; } // WIND-1 night arc: the coldest at the dawn turn's start
+            if (m.flatAir && m.nightArc) { var cs = one.Clock.S; float tn = Mathf.Repeat(one.Clock.T, DayClock.CycleS(cs)) - DayClock.DayS(cs); float arc = tn < 0f ? 0f : Mathf.Clamp01(tn / Mathf.Max(1f, DayClock.NightS(cs) - DayClock.TurnS(cs))); nightC = Mathf.Lerp(m.nightDuskC, m.nightDawnC, 1f - Mathf.Pow(1f - arc, Mathf.Max(1f, m.nightArcPow))); NightAirNow = nightC; } // WIND-1 night arc: the coldest at the dawn turn's start
             float want = Mathf.Lerp(nightC, m.dayAirC, m.flatAir ? DayClock.Daylight(one.Clock.S, one.Clock.T) : DayClock.Warmth(one.Clock.S, one.Clock.T));
             want += ColdShiftC; // FROZEN-1: the whole world colder, day and night
             one.AirShiftC = want - (p.airC + DayClock.Offset(snow.Settings.weather.calm.airC, one.Clock.Air, p.nightSwing));

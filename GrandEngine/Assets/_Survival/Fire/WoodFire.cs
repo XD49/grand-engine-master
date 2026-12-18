@@ -100,6 +100,11 @@ namespace GE.Survival.Fire
         [Tooltip("Felt warmth: degrees per kW at 1 m")] public float feltCPerKw = 2.75f;
         [Tooltip("FAST-1 (director 12-17): the felt warmth reaches this many times farther (the same peak at the fire, a slower fall-off)")] public float feltReachMul = 2.5f;
         [Tooltip("CARRY-1 (Lead 12-13): a held or dragged burning piece warms the body as hands only: its felt warmth is capped at this, deg C (a campfire is not)")] public float handsFeltMaxC = 5f;
+        [Header("PLAY-FIX 12-19: the warm zone is the lit pool (director)")]
+        [Tooltip("PLAY-FIX (director 12-19): on, a fire's felt warmth is strong and fairly flat near it and ends fast at its edge, the same edge as its light pool on the snow; off = the old fall-off (degrees per kW over distance squared, feltReachMul)")] public bool warmPool = true;
+        [Tooltip("The warm edge (= the lit pool's edge), m from the fire's middle: base + per kW^0.5 (2.5 kW about 3.9 m, 20 kW about 6.5 m)")] public Vector2 warmEdgeM = new Vector2(2.4f, 0.74f); // fitted to where the fire light on the snow fades into the dark (5% above it), PLAY-FIX gate 12-19
+        [Tooltip("The shape inside the edge: felt x (1 - (d / edge)^this); higher = flatter near, a sharper drop at the edge")] [Min(1f)] public float warmPoolPow = 4f;
+        [Tooltip("One fire's warmth near it, before the body's cap: degrees per kW x 4 (the old 1 m value), softly capped at this, deg C")] public float warmGroupMaxC = 70f;
         [Header("1b: flame height, catching by fire size")]
         [Tooltip("Flame height = this x kW^flamePow, m (Heskestad's 0.235 Q^0.4 without the bed term: 16 kW 0.7 m, 25 kW 0.85 m, 60 kW 1.2 m)")] public float flameK = 0.235f;
         [Tooltip("Flame height grows as kW to this")] public float flamePow = 0.4f;
@@ -649,8 +654,29 @@ namespace GE.Survival.Fire
             // WARM-1 (Lead 12-14, the BURN-2 fault): the distance is to the group's nearest hot segment (its surface, the flame 0.3 m
             // over it, at the group's one height as before; embers only when nothing flames), not to the edge of its circle (a long pole or a stick end stretched the circle over the body). A compact fire
             // reads as before (its nearest segment is its edge); the whole group's kW still counts
-            foreach (var g in Groups) { float d = Mathf.Max(0.5f, NearestCap(g, at) / Mathf.Max(1f, Set.feltReachMul)), per = Set.feltCPerKw / (d * d); h += per * Mathf.Max(0f, g.Kw - g.CarriedKw); hands += per * g.CarriedKw; }
+            foreach (var g in Groups)
+            {
+                float d = Mathf.Max(0.5f, NearestCap(g, at) / Mathf.Max(1f, Set.feltReachMul)), per = Set.feltCPerKw / (d * d); hands += per * g.CarriedKw;
+                if (Set.warmPool) h += PoolFeltC(g, at); else h += per * Mathf.Max(0f, g.Kw - g.CarriedKw);
+            }
             return h + Mathf.Min(hands, Set.handsFeltMaxC);
+        }
+        // PLAY-FIX (director 12-19): the lit pool IS the warm zone. One edge from the fire's free output (the light pool's
+        // range comes from the same number: WoodFlames sets it on the fire's light); strong and fairly flat inside, ends at the edge
+        public float WarmEdgeM(WoodGroup g) => WarmEdgeM(Set, Mathf.Max(0f, g.Kw - g.CarriedKw));
+        public static float WarmEdgeM(WoodFireSettings s, float kw) => kw <= 0.01f ? 0f : s.warmEdgeM.x + s.warmEdgeM.y * Mathf.Sqrt(kw);
+        public static float PoolFeltC(WoodFireSettings s, float kw, float dM)
+        {
+            float edge = WarmEdgeM(s, kw); if (edge <= 0f || dM >= edge) return 0f;
+            float near = SoftCap(s.feltCPerKw * 4f * kw, s.warmGroupMaxC);
+            return near * (1f - Mathf.Pow(Mathf.Clamp01(dM / edge), Mathf.Max(1f, s.warmPoolPow)));
+        }
+        float PoolFeltC(WoodGroup g, Vector3 at) { var d = at - g.At; return PoolFeltC(Set, Mathf.Max(0f, g.Kw - g.CarriedKw), new Vector2(d.x, d.z).magnitude); }
+        static float SoftCap(float h, float cap)
+        {
+            if (cap <= 0f || h <= 0f) return Mathf.Max(0f, h);
+            float knee = cap * 0.5f; if (h <= knee) return h;
+            float room = cap - knee; return knee + room * (1f - Mathf.Exp(-(h - knee) / room));
         }
         static float NearestCap(WoodGroup g, Vector3 at)
         {

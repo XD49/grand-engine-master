@@ -44,6 +44,7 @@ namespace GE.Survival.FireScene
         public static void FeetOf(WoodFire w, WoodGroup g, FireView v)
         {
             v.OnWood = true; v.Feet.Clear();
+            v.PoolM = g.Held || !w.Set.warmPool ? -1f : w.WarmEdgeM(g); // PLAY-FIX 12-19: the warm edge, for gates
             foreach (var p in w.Pieces)
             {
                 if (p.Held != g.Held) continue;
