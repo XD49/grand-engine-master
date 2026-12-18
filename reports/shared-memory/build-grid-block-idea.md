@@ -1,0 +1,15 @@
+---
+name: build-grid-block-idea
+description: 12-19 director idea (not decided): a placeable block turns the ground in a radius into a build grid, Minecraft-style sandbox for fortress design; maybe only flat ground counts; goal = many blocks, player fine-tunes (PoE/Factorio addiction)
+metadata:
+  type: project
+---
+
+Director, 19 Dec 2026: a machine / placeable block that, placed, makes the ground within a radius a GRID, so fortress building is one cell size and sandbox like Minecraft, not many odd-sized pieces. Open in his mind: the grid must work on any land incl. the mountain, OR only where the land is flat (10 m radius but only 5 m flat = you can build only on that; the limit is the point). Aim: give many blocks and options, the player fine-tunes what is best; "that's what makes the game addictive", like Path of Exile and Factorio.
+
+Lead's position given (awaiting his answer):
+- Agree with the grid; pick "only ground you have made flat counts", because we already have dig/level ([[foundation-terrain-decisions]]) and it makes a mountain site real work and site choice matter.
+- The block sets the grid's direction; radius grows by tier; small steps allowed (terraces) rather than one flat plane.
+- Proposal: the block IS the thing we protect (fire, later the thaw machine) so the grid = the fortress site ([[thaw-siege-design]]).
+- Cons told: blocky look vs realistic world; two grids at different angles do not join; piece count vs frame rate ([[physics-limits-benchmark]]); options alone do not make fine-tuning, it needs a measured result (wind let through, heat kept, how long the wall held) shown after each siege.
+- Fits building day 2 (grid was already planned there); cell size proposed 1 m.

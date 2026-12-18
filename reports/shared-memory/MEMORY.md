@@ -215,3 +215,4 @@
 - [Video mocap reference](video-mocap-reference.md) — 12-18: phone video -> RGBMocap -> Blender retarget (Instagram alainbui); possible for our character motions; check after reset
 - [After-reset list](after-reset-list-12-19.md) — READ after the 12-19 reset: every item moved to after the reset, in order; tick off there
 - [Thaw siege design](thaw-siege-design.md) — 12-18 late: protect a big fire while it thaws; enemies take fire + attack us, many + colossal, fail = die/return, kills give scrap, thaw gives the important thing (Lead: Cores)
+- [Build grid block idea](build-grid-block-idea.md) — 12-19 not decided: placed block makes a build grid in a radius, flat ground only?; many blocks, player fine-tunes
