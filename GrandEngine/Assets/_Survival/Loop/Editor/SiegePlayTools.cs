@@ -74,10 +74,13 @@ namespace GE.Survival.Loop.EditorTools
         [MenuItem("Survival/Loop/Open Survival_SiegePlay")]
         public static void OpenSiegePlay() { MakeSiegePlay(); EditorSceneManager.OpenScene(SiegePlayScenePath); }
 
-        static bool siegeEasy;
+        static bool siegeEasy, siegeKeep;
+        // THE ENDING proof (Lead 12-19 06:15): sliders down AND a gate-only helper that keeps him alive (health and warmth held full) and
+        // tops up his spare ammo when he is dry. Not a play result: it proves the thaw end, the take, the core in the pack and on his back, the run, the escape
+        public static void SiegeGateEnding() { siegeEasy = true; siegeKeep = true; SiegeGateGo(); }
         // the same gate with the director's Alt+T sliders turned down (waves 2 -> 8, at most 20 alive, no wall breaker): shows the take and the run
-        public static void SiegeGateEasy() { siegeEasy = true; SiegeGateGo(); }
-        public static void SiegeGate() { siegeEasy = false; SiegeGateGo(); }
+        public static void SiegeGateEasy() { siegeEasy = true; siegeKeep = false; SiegeGateGo(); }
+        public static void SiegeGate() { siegeEasy = false; siegeKeep = false; SiegeGateGo(); }
         static void SiegeGateGo()
         {
             running = true; errors = 0; firstError = ""; fails.Clear();
@@ -98,6 +101,11 @@ namespace GE.Survival.Loop.EditorTools
             GateInput.MoveDelta(new Vector2(Mathf.Clamp(ey * 0.6f, -25f, 25f) / sens, -Mathf.Clamp(ep * 0.6f, -15f, 15f) / sens));
             return Mathf.Abs(ey) < tolDeg && Mathf.Abs(ep) < tolDeg * 1.5f;
         }
+        static void LogStuck(Vector3 at, Vector3 goal, GridBuild g)
+        {
+            var hits = Physics.OverlapSphere(at + Vector3.up * 0.9f, 0.9f, ~0, QueryTriggerInteraction.Ignore).Where(c => !c.transform.IsChildOf(O.Valley.Player.transform)).Select(c => c.name + (c.GetComponentInParent<GridWall>() ? " (a grid wall)" : "")).Distinct().Take(6);
+            Debug.Log($"LOOPC SIEGE STUCK at {at} heading for {goal} ({FlatD(at, goal):0.0} m): touching [{string.Join(", ", hits)}]; ground {O.Valley.Ground.SurfaceHeight(at.x, at.z):0.00} m, the body at {at.y:0.00} m");
+        }
         static readonly Collider[] eyeBuf = new Collider[16];
         static float FlatD(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
 
@@ -110,7 +118,7 @@ namespace GE.Survival.Loop.EditorTools
             var o = O; var cam = o.Valley.Camera; var pl = o.Valley.Player; var inv = I; var cb = Object.FindAnyObjectByType<ColdBody>();
             var A = rules.A; var B = rules.B;
             if (siegeEasy) foreach (var sl in new[] { A, B }) { sl.settings.wave = new Vector2(2f, 8f); sl.settings.maxAlive = 20; sl.settings.breakersMax = 0; }
-            Debug.Log($"LOOPC SIEGE settings ({(siegeEasy ? "the sliders turned DOWN" : "Coder 4's defaults")}): waves {A.settings.wave.x:0} -> {A.settings.wave.y:0}, thaw {A.settings.thawS:0} s, most alive {A.settings.maxAlive}, breakers {A.settings.breakersMax}"); var spot = A.FireSpot; spot.y = o.Valley.Ground.SurfaceHeight(spot.x, spot.z);
+            Debug.Log($"LOOPC SIEGE settings ({(siegeEasy ? "the sliders turned DOWN" : "Coder 4's defaults")}{(siegeKeep ? " + the GATE-ONLY HELPER: he is kept alive and his ammo topped up" : "")}): waves {A.settings.wave.x:0} -> {A.settings.wave.y:0}, thaw {A.settings.thawS:0} s, most alive {A.settings.maxAlive}, breakers {A.settings.breakersMax}"); var spot = A.FireSpot; spot.y = o.Valley.Ground.SurfaceHeight(spot.x, spot.z);
             Time.captureFramerate = 30;
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             var realMs = new List<float>(); var bigMs = new List<float>(); float lastReal = Time.realtimeSinceStartup;
@@ -192,25 +200,29 @@ namespace GE.Survival.Loop.EditorTools
             // ===== 4. hold through the thaw: shoot what comes, keep the fire fed, stand by the box =====
             var boxStand = box != null ? box.Root.position - away * 0.9f : inside; boxStand.y = o.Valley.Ground.SurfaceHeight(boxStand.x, boxStand.z);
             pl.Place(boxStand + Vector3.up * 0.2f, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg); yield return Frames(6);
-            float th0 = Time.time, feedT = Time.time, faceSum = 0f; int faceN = 0, deathsSeen = cb.Deaths, fed = 0, feedFail = 0, deaths0 = cb.Deaths, kills0 = rig.Kills, shotsHeld = 0, maxAlive = 0;
+            float stuckT = -1f; Vector3 stuckAt = Vector3.zero; var bucketMs = new[] { new List<float>(), new List<float>(), new List<float>(), new List<float>() }; float th0 = Time.time, feedT = Time.time, faceSum = 0f; var deathWords = new List<string>(); int faceN = 0, stuckN = 0, helperAmmo = 0, deathsSeen = cb.Deaths, fed = 0, feedFail = 0, deaths0 = cb.Deaths, kills0 = rig.Kills, shotsHeld = 0, maxAlive = 0;
             int bites0 = life ? life.Bites : 0, drags0 = life ? life.Drags : 0, gnaws0 = life ? life.Gnaws : 0;
             bool firstWaveShot = false, midShot = false, breachShot = false, endShot = false; float lastAimLog = 0f;
             while (!A.Thawed && Time.time - th0 < 600f)
             {
-                float now = Time.realtimeSinceStartup; realMs.Add((now - lastReal) * 1000f); if (rig.Alive >= 15) bigMs.Add((now - lastReal) * 1000f); lastReal = now;
+                float now = Time.realtimeSinceStartup, lastReal0 = lastReal; realMs.Add((now - lastReal) * 1000f); if (rig.Alive >= 15) bigMs.Add((now - lastReal) * 1000f); lastReal = now;
                 maxAlive = Mathf.Max(maxAlive, rig.Alive); faceSum += A.FaceC; faceN++;
+                { int bk = rig.Alive >= 200 ? 3 : rig.Alive >= 150 ? 2 : rig.Alive >= 100 ? 1 : 0; if (bk > 0) bucketMs[bk].Add((now - lastReal0) * 1000f); }
+                if (siegeKeep) { cb.Health = 100f; cb.Warmth = 100f; if (gun.Mags == 0 && gun.InMag == 0 && (box == null || box.Mags == 0)) { gun.TopUp(4, 4); helperAmmo += 4; } }
+                // stuck: wanting to walk (W held) and not 0.3 m moved in 3 s
+                if (GateInput.Down(Key.W)) { if (stuckT < 0f) { stuckT = Time.time; stuckAt = pl.transform.position; } else if (Time.time - stuckT > 3f) { if (FlatD(pl.transform.position, stuckAt) < 0.3f) { stuckN++; LogStuck(pl.transform.position, boxStand, g); if (stuckN == 1) Shot("siege_stuck", pl.transform.position + Vector3.up * 3f - pl.transform.forward * 3f, pl.transform.position, "SIEGE: where the bot got stuck"); GateInput.Hold(Key.W, false); yield return GateInput.HoldFor(stuckN % 2 == 0 ? Key.A : Key.D, 1.2f); } stuckT = -1f; } } else stuckT = -1f;
                 if (Time.time - lastAimLog > 30f) { lastAimLog = Time.time; Debug.Log($"LOOPC SIEGE t {Time.time - th0:0} s: thaw {A.Thaw:0.00}, face {A.FaceC:0} C, fire {Kw():0.0} kW, alive {rig.Alive}, killed {rig.Kills - kills0}, pulses {A.Pulses}, deaths {cb.Deaths - deaths0}, health {cb.Health:0}, ammo {gun.InMag}+{gun.Mags} (box {(box != null ? box.Mags : -1)}, {(box != null ? FlatD(pl.transform.position, box.Root.position) : -1f):0.0} m off it, takes {g.BoxTakes}), walls standing {Object.FindObjectsByType<GridWall>().Count(w => w.Blocking)}"); }
                 if (cb.Dying) { GateInput.Mouse(false); GateInput.Hold(Key.W, false); yield return null; continue; }
                 if (cb.Deaths != deathsSeen)
                 {
                     // woke at the start: a click into the window takes the cursor back (as he would), then on
-                    deathsSeen = cb.Deaths; var lk0 = Cursor.lockState; yield return Seconds(0.5f); if (Cursor.lockState != CursorLockMode.Locked) yield return GateInput.Click();
+                    deathsSeen = cb.Deaths; deathWords.Add(W.LastSay); var lk0 = Cursor.lockState; yield return Seconds(0.5f); if (Cursor.lockState != CursorLockMode.Locked) yield return GateInput.Click();
                     Debug.Log($"LOOPC SIEGE woke ({cb.Deaths - deaths0}): at {FlatD(pl.transform.position, rules.StartAt):0.0} m from the start, cursor {lk0} -> {Cursor.lockState}, ammo {gun.InMag}+{gun.Mags}, health {cb.Health:0}");
                 }
                 // the nearest one alive within 26 m
                 int best = -1; float bd = 26f; var me = pl.transform.position;
                 for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; float dk = FlatD(rig.Pos[k], me); if (dk < bd) { bd = dk; best = k; } }
-                if (FlatD(me, boxStand) > 2.5f && !(best >= 0 && bd < 12f))
+                if (FlatD(me, boxStand) > 2.5f && (siegeKeep || !(best >= 0 && bd < 12f)))
                 {
                     // woke at the start (or shoved off): back to the box, a step a frame (he stops to shoot what comes within 12 m)
                     GateInput.Mouse(false); var dw = boxStand - me; dw.y = 0f; AimStep(cam, me + dw.normalized * 20f + Vector3.up * 1.2f, 25f); GateInput.Hold(Key.W, true); yield return null; continue;
@@ -225,7 +237,7 @@ namespace GE.Survival.Loop.EditorTools
                     Debug.Log($"LOOPC SIEGE to the box: {FlatD(pl.transform.position, box.Root.position):0.00} m off it, now {gun.InMag}+{gun.Mags}, the box {box.Mags}/{box.Shells}, takes {g.BoxTakes}; '{g.LastLine}'");
                     continue;
                 }
-                bool feedNow = FlatD(me, boxStand) < 4f && A.FaceC < A.settings.fullC && Time.time - feedT > 20f && feedFail < 3 && (bd > 6f || Kw() < 6f);
+                bool feedNow = FlatD(me, boxStand) < 4f && A.FaceC < A.settings.fullC && Time.time - feedT > 20f && feedFail < 3 && (bd > 6f || Kw() < 6f || siegeKeep);
                 if (best >= 0 && !feedNow)
                 {
                     var tgt = rig.Pos[best] + Vector3.up * (rig.settings.bellyM + rig.settings.bodyM.z * 0.5f);
@@ -267,6 +279,7 @@ namespace GE.Survival.Loop.EditorTools
             var walls = Object.FindObjectsByType<GridWall>();
             Check(A.Thawed, $"4: the thaw: {(A.Thawed ? "thawed" : "NOT thawed")} after {Time.time - th0:0} s (game); face {(faceN > 0 ? faceSum / faceN : 0f):0} C average; fed {fed} logs ({feedFail} feeds failed); {A.Pulses} pulses, waves {string.Join(" ", A.WaveSizes)}; spawned {A.Spawned}, most alive {maxAlive}");
             Check(B.Pulses == 0 && B.Thaw == 0f && rules.Lit == A, $"4: sleeper B stayed asleep (pulses {B.Pulses}, thaw {B.Thaw:0.00}); the swarm answered {rules.Lit?.name}");
+            Debug.Log($"LOOPC SIEGE stuck {stuckN} times; the helper gave {helperAmmo} magazines; deaths: {string.Join(", ", deathWords.GroupBy(x => x).Select(x => x.Count() + "x '" + x.Key + "'"))}");
             Debug.Log($"LOOPC SIEGE fight: killed {rig.Kills - kills0}, shots {gun.Shots}, hits {gun.Hits}, deaths {cb.Deaths - deaths0}, bites {(life ? life.Bites - bites0 : 0)}, drags off the fire {(life ? life.Drags - drags0 : 0)}, gnaws {(life ? life.Gnaws - gnaws0 : 0)}, walls broken {walls.Count(w => !w.Blocking)}/{walls.Length}, box takes {g.BoxTakes}, box left {box?.Mags}/{box?.Shells}");
 
             // ===== 5. take the core (hold F), run the 150 m =====
@@ -284,7 +297,7 @@ namespace GE.Survival.Loop.EditorTools
                 GateInput.Hold(Key.LeftShift, true);
                 while (!A.Escaped && Time.time - tr < 120f && cb.Deaths == deathsRun)
                 {
-                    float now = Time.realtimeSinceStartup; realMs.Add((now - lastReal) * 1000f); lastReal = now;
+                    float now = Time.realtimeSinceStartup; realMs.Add((now - lastReal) * 1000f); lastReal = now; if (siegeKeep) { cb.Health = 100f; cb.Warmth = 100f; }
                     var d = goal - pl.transform.position; d.y = 0f; AimStep(cam, pl.transform.position + d.normalized * 20f + Vector3.up * 1.2f, 30f); GateInput.Hold(Key.W, true);
                     yield return null;
                 }
@@ -295,6 +308,8 @@ namespace GE.Survival.Loop.EditorTools
             }
             realMs.Sort(); bigMs.Sort();
             string Ms(List<float> l) { var k = l.Where(x => x < 1000f).ToList(); return k.Count == 0 ? "none" : $"{k.Average():0.0} ms mean, {k[(int)(k.Count * 0.95f)]:0.0} p95, {k[k.Count - 1]:0.0} max over {k.Count} frames ({l.Count - k.Count} hitches over 1 s left out: the stills and the wake)"; }
+            foreach (var bl in bucketMs) bl.Sort();
+            Debug.Log($"LOOPC SIEGE BENCH by swarm size (hold only): 100-149 alive {Ms(bucketMs[1])}; 150-199 alive {Ms(bucketMs[2])}; 200 alive {Ms(bucketMs[3])}");
             Debug.Log($"LOOPC SIEGE BENCH (real frame time, windowed): the whole siege {Ms(realMs)}; with 15+ alive {Ms(bigMs)}; most alive {maxAlive}");
             Time.captureFramerate = 0;
             Done();
