@@ -15,7 +15,7 @@ namespace GE.Survival.Swarm
     //   walls: one the flow leads into a wall cell gnaws it (IBreakCell.Damage), bits fly, a gnaw sound now and then
     //   scrap: a kill sometimes leaves a scrap on the snow; walking over it takes it into the pack
     //   tracks: their feet stamp the snow (SnowRig.Footprint), a budget per frame
-    //   heard: one swarm bed loop at the middle of the near ones, louder with more of them (unjudged placeholder)
+    //   heard: one swarm bed loop (many spike legs: hail on hard ground) at the middle of the near ones, louder with more of them (unjudged placeholder)
     [System.Serializable]
     public sealed class SwarmLifeSettings
     {
@@ -67,9 +67,19 @@ namespace GE.Survival.Swarm
         }
 
         // ---- sight: a clear line from its eye to the player's chest, round-robin; chase while seen lately ----
+        // SWARM-1c: the core's pulse calls every live one within r to the player (as if it saw him); Lost (the core escaped) = none sees
+        // or chases him any more, they go back to the run
+        public bool Lost;
+        public int Call(Vector3 at, float r)
+        {
+            float r2 = r * r, now = Time.time; int n = 0;
+            for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && (rig.Pos[k] - at).sqrMagnitude <= r2) { seenT[k] = now; n++; }
+            return n;
+        }
         void Sight(Vector3 me, float now)
         {
             var S = settings; int n = rig.Count; if (n == 0) return; float r2 = S.sightM * S.sightM;
+            if (Lost) { for (int k = 0; k < n; k++) { seenT[k] = 0f; if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run; } return; }
             for (int j = 0; j < S.sightChecks && j < n; j++)
             {
                 int k = sightNext = (sightNext + 1) % n; if (!rig.IsAlive(k)) continue;
@@ -237,7 +247,7 @@ namespace GE.Survival.Swarm
         readonly List<int> nearL = new List<int>();
         void Bed(Vector3 me)
         {
-            if (!bed) bed = Sfx.Loop("swarm_bed_loop", "swarm bed");
+            if (!bed) bed = Sfx.Loop("swarm_legs_loop", "swarm bed"); // hail on hard ground (Sound 12-19: better than the insect bed, no short repeat)
             var S = settings; float r2 = S.bedNearM * S.bedNearM; int c = 0; Vector3 mid = Vector3.zero;
             for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; var p = rig.Pos[k]; if ((p - me).sqrMagnitude > r2) continue; c++; mid += p; }
             if (c > 0) mid /= c; else mid = me;

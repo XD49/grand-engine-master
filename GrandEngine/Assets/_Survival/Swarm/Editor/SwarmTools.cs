@@ -55,7 +55,9 @@ namespace GE.Survival.Swarm.EditorTools
             // SWARM-1b: the rifle in hand (as GUN-PLAY-1's pad: the mouse fires, the dig tool stowed), without its dummy range
             one.InputOn = false; dig.UseInput = false; dig.Stowed = true;
             var gun = fire.gameObject.AddComponent<GE.Survival.Loop.GunPlay.LoopGun>(); gun.makeRange = false;
-            foreach (var o in new Object[] { root, move, snow, dig, one, fire, nsc, cb, loop, inv, craft, mq, sw, life, play, gun }) EditorUtility.SetDirty(o);
+            // SWARM-1c: the sleeper west of the start, its face (and the fire spot) to the east; the escape line 150 m east of it
+            var slp = new GameObject("Sleeper").AddComponent<SwarmSleeper>(); slp.transform.SetPositionAndRotation(new Vector3(-15f, 0f, 5f), Quaternion.Euler(0f, 90f, 0f));
+            foreach (var o in new Object[] { root, move, snow, dig, one, fire, nsc, cb, loop, inv, craft, mq, sw, life, play, gun, slp }) EditorUtility.SetDirty(o);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("SWARM scene written: " + ScenePath);

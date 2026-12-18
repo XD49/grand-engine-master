@@ -8,8 +8,8 @@ namespace GE.Survival.Swarm
 {
     // SWARM-1 (Lead 12-19): many cheap swarm machines. No per-enemy pathfinding, Animator, rigidbody or GameObject: plain arrays,
     // shared flow maps (to the target; to the player for the ones that saw him) built a slice per frame, a spatial hash for keeping
-    // apart, procedural spike-leg motion, all drawn instanced (body, legs, the eye; corpses and debris). Only the nearest few get a
-    // pooled collider (body + an "eye" child) so the gun hits them through IHit. Grey box; every number is a start value.
+    // apart, procedural spike-leg motion, all drawn instanced (body, legs, the eye; corpses and debris). Only some get a
+    // pooled collider (body + an "eye" child; the close ones and those along the aim line) so the gun hits them through IHit. Grey box; every number is a start value.
     // SWARM-1b (Lead 12-19, after the gun play): 2 body hits or 1 eye hit; waves come in clumps and lines (SpawnGroup); a body on a
     // ledge jumps down (drops allowed) and an unreachable one scrambles to the nearest reachable cell.
     [System.Serializable]
@@ -22,7 +22,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Spike legs: stride, lift, steps per metre")] public float strideM = 0.32f, liftM = 0.12f, stepsPerM = 1.6f;
         [Tooltip("Body hits that kill (director 12-19: 2); an eye hit always kills")] public int hits = 2;
         [Tooltip("A body hit shoves it back, m/s")] public float knockMs = 3f;
-        [Tooltip("Colliders for the nearest this many (the gun's targets), within this range, m")] public int colliders = 96; public float colliderRangeM = 90f;
+        [Tooltip("Colliders for this many (the gun's targets), within this range, m: every one within closeM first, then the ones nearest the camera's aim line (by angle), so any one you can see and aim at answers a shot")] public int colliders = 96; public float colliderRangeM = 150f, colliderCloseM = 4f;
         [Tooltip("Flow map: cell size, m; rebuilt at most this often, s; CPU per frame for a rebuild in progress, ms")] public float flowCellM = 1f, flowEveryS = 0.2f, flowBudgetMs = 0.8f;
         [Tooltip("Flow map: a local window this wide round the site (the sleeper), m; outside it they run straight at the window")] public float windowM = 128f;
         [Tooltip("A climb higher than this between neighbouring cells blocks (a rock face), m per cell (0.9 at 1 m = 42 deg)")] public float maxStepM = 0.9f;
@@ -236,6 +236,7 @@ namespace GE.Survival.Swarm
         }
         Vector2 FlowOf(int k) { var f = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; return f.Ready ? f.Dir[Idx(Pos[k])] : Vector2.zero; }
         public Vector2 FlowAt(Vector3 p) => main != null && main.Ready ? main.Dir[Idx(p)] : Vector2.zero;
+        public bool Reachable(Vector3 p) => main != null && main.Ready && InWindow(p) && main.Cost[Idx(p)] != int.MaxValue; // the flow to the target reaches here
         public bool WallAt(Vector3 p) => wall != null && InWindow(p) && wall[Idx(p)] != 0;
 
         // ---------------- the spatial hash (keeping apart) ----------------
@@ -264,6 +265,7 @@ namespace GE.Survival.Swarm
             if (Host == null) foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (mb is IGroundHost h && h.Ready) { Host = h; break; }
         }
         public int Chasers { get; private set; }
+        public bool Frozen; // gates: hold every one where it stands (the hit pool, the hash and the drawing still run)
         void Update()
         {
             if (Host == null) FindHost();
@@ -280,11 +282,11 @@ namespace GE.Survival.Swarm
             float apart2 = S.apartM * S.apartM, turn = S.turnDeg * dt;
             for (int k = 0; k < Count; k++)
             {
-                if (alive[k] == 0) continue;
+                if (alive[k] == 0 || Frozen) continue;
                 var p = Pos[k]; var m = Doing[k]; var tgt = m == Mode.Chase ? me : m == Mode.Go || m == Mode.Drag ? Goal[k] : Target;
                 var to = tgt - p; to.y = 0f; float dist = to.magnitude;
                 Vector2 f; bool scramble = false; float stopAt = m == Mode.Run || m == Mode.Chase ? S.reachM : 0.2f;
-                if (!InWindow(p)) { var tw = Site - p; tw.y = 0f; f = new Vector2(tw.x, tw.z).normalized; }
+                if (!InWindow(p)) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist); // off the flow window (a carried core far away): straight at the target
                 else if (m == Mode.Go || m == Mode.Drag || (dist < 6f && Mathf.Abs(tgt.y - p.y) < 1f)) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else
                 {
@@ -319,7 +321,7 @@ namespace GE.Survival.Swarm
                 if (!scramble && InWindow(p) && InWindow(np))
                 {
                     int a = Idx(p), b = Idx(np);
-                    if (a != b && StepCost(a, b) < 0) { v = Vector3.zero; np = p; } // a rock face up / a drop too high: no way here
+                    if (a != b && (StepCost(a, b) < 0 || wall[b] != 0)) { v = Vector3.zero; np = p; } // a rock face up / a drop too high / a standing wall cell (gnawed till it falls): no way here
                     else if (a != b) { float rise = hgt[b] - hgt[a]; if (rise > 0f) { float slow = Mathf.Clamp(1f - S.climbSlow * rise / fc, 0.4f, 1f); v *= slow; np = p + v * dt; } }
                 }
                 Vel[k] = v; p = np;
@@ -445,7 +447,7 @@ namespace GE.Survival.Swarm
             return m;
         }
 
-        // ---------------- hit colliders (pooled, the nearest only) ----------------
+        // ---------------- hit colliders (pooled: the close ones, then the ones along the aim line) ----------------
         // The body carries the IHit; the eye is a child collider named "eye" with none of its own, so the gun finds the body's IHit from
         // either (one target per machine for pierce and bounce) and reads the weak point from the collider's name.
         sealed class Proxy : MonoBehaviour, IHit
@@ -455,6 +457,9 @@ namespace GE.Survival.Swarm
         }
         readonly List<Proxy> pool = new List<Proxy>(); readonly List<int> near = new List<int>(); float[] nearD;
         public int CollidersOn { get; private set; }
+        public float PoolMs { get; private set; } // choosing the pool this frame, ms
+        public bool HasCollider(int k) { for (int i = 0; i < pool.Count && i < CollidersOn; i++) if (pool[i].K == k) return true; return false; }
+        public static int AgentOf(Collider c) { var p = c ? c.GetComponentInParent<Proxy>() : null; return p ? p.K : -1; }
         void Colliders()
         {
             var S = settings; if (S.colliders <= 0 || !Host.Player) return;
@@ -466,10 +471,20 @@ namespace GE.Survival.Swarm
                 var rb = go.AddComponent<Rigidbody>(); rb.isKinematic = true;
                 pool.Add(pb);
             }
-            var me = Host.Player.transform.position; float r2 = S.colliderRangeM * S.colliderRangeM; near.Clear();
+            var sw = Stopwatch.StartNew();
+            var me = Host.Player.transform.position; float r2 = S.colliderRangeM * S.colliderRangeM, close2 = S.colliderCloseM * S.colliderCloseM; near.Clear();
             if (nearD == null || nearD.Length < Max) nearD = new float[Max];
-            for (int k = 0; k < Count; k++) { if (alive[k] == 0) continue; float d = (Pos[k] - me).sqrMagnitude; if (d <= r2) { near.Add(k); nearD[k] = d; } }
+            // the aim line: the camera's ray (the gun's aim point comes from it); key = the angle off it (close ones first, key -1)
+            var camT = Host.Camera ? Host.Camera.transform : null; var camAt = camT ? camT.position : me + Vector3.up * 1.6f; var fwd = camT ? camT.forward : Host.Player.transform.forward;
+            float mid = S.bellyM + S.bodyM.z * 0.5f;
+            for (int k = 0; k < Count; k++)
+            {
+                if (alive[k] == 0) continue; float d = (Pos[k] - me).sqrMagnitude; if (d > r2) continue;
+                if (d <= close2) { near.Add(k); nearD[k] = -1f; continue; }
+                var to = Pos[k] + Vector3.up * mid - camAt; float n = to.magnitude; nearD[k] = n > 1e-3f ? 1f - Vector3.Dot(to / n, fwd) : 0f; near.Add(k);
+            }
             if (near.Count > pool.Count) near.Sort((a, b) => nearD[a].CompareTo(nearD[b]));
+            PoolMs = (float)sw.Elapsed.TotalMilliseconds;
             var bm = S.bodyM; CollidersOn = Mathf.Min(near.Count, pool.Count);
             for (int i = 0; i < pool.Count; i++)
             {
