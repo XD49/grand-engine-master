@@ -43,3 +43,7 @@ Director, 18 Dec 2026: "Please keep the list of all the things we move to do aft
 25. Replace the WoodAxe reflection with a proper accessor at the merge; 2 old WarmNearest tests fail since FAST-1 (update the tests).
 26. Shorten MEMORY.md (over its size limit).
 27. BuildPlay scene never play-checked on the home PC (Unity hung twice at start-up).
+
+**Added 12-19 (decided with the director):**
+- B5 changes: building day 2 = stone slab grid block (first, from river rocks, ~4 m radius, 1 m cells, flat ground only, steps allowed, block sets grid direction), fire burns on the slab, then stick walls on cells; lean-to and bench redone to sit on the grid; numbers shown for fine-tuning. See [[build-grid-block-idea]].
+- One named part per enemy type: decided ([[thaw-siege-design]]).

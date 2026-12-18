@@ -906,3 +906,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Design talk done tonight (memories thaw-siege-design, gather-play-plan, after-reset-list-12-19): thaw = protect a big fire / later a machine in a dangerous place; enemies take the fire and attack on sight, many + colossal later; fail = die, come back, loot stays; scrap from kills, named part per enemy type (he raised it; "one per type" not yet answered), core per tier from thaws; tier = height (agreed); blizzard renews sites, sticks, rocks, trees regrow (agreed); mining + hauling, automation/monorail late; scope lock of six pillars; ending open (not confident of Engine as last thaw); scrap maybe the tech-tree currency (to discuss).
 - Nothing running. Start after reset from after-reset-list-12-19, item A1.
 - Next is Update 200.
+
+## Update 200 (12-19, design talk; nothing running)
+- Decided: one named part per enemy type. Whole building system = grid block (memory build-grid-block-idea): stone slab hearth first, fire on top, base = grid radius, top = heat radius, one centre, upgraded separately; flat ground only, terraces OK; bench = second home block; numbers for fine-tuners.
+- Building day 2 order rewritten in after-reset-list-12-19. Coder 2 still paused; nothing ordered yet.
+- Next is Update 201.
