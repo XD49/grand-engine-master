@@ -36,3 +36,5 @@ Lead's position given (awaiting answer): not only guns. A frame earns its place 
 **12-19: first three frames AGREED: pistol, launcher, axe**, all taking the same four mods.
 
 **12-19: mods need drawbacks NOW.** Director: plain pistol was painful, but once mods stacked it became too easy; copy PoE a bit: spreading one shot into 3 reduces the damage of each. Ordered to Coder 2 with sliders (Lead's start values): spread 3 x 55%; pierce -20% per body; bounce 65% per bounce; burst direct 80% + blast 45%; drawbacks multiply; shown on the text line.
+
+**12-19: mods do NOT fit every attack.** Director: there should be different attack types, e.g. pierce, slash, AOE; a mod need not fit all. Ordered to Coder 2: types projectile / blast / slash; spread = projectile; pierce, bounce, burst = projectile + slash; new type-only mods wide blast (blast) and wide sweep (slash); unfit mods greyed with a reason; frames and mods as data rows.
