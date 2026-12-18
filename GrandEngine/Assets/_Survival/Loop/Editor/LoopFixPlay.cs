@@ -155,6 +155,7 @@ namespace GE.Survival.Loop.EditorTools
                 yield return GateInput.Tap(Key.F); yield return Frames(6); var lie = End(); var mid0 = stem.Mid;
                 yield return Aim(Vector3.Lerp(End(), Other(), 0.05f), 0.4f); yield return Frames(3);
                 yield return GateInput.Tap(Key.F); yield return Frames(14);
+                Debug.Log($"LOOPC FIX 3 cheat: after the retake {Held(rig, stem)}, said '{rig.LastSay}', aimed {(rig.Aimed == stem ? "the stem" : rig.Aimed != null ? rig.Aimed.Name : "nothing")}, the end {Flat(End() - pl.position).magnitude:0.00} m from the body");
                 Check(rig.Dragged == stem && Flat(End() - lie).magnitude < 0.08f && Flat(stem.Mid - mid0).magnitude < 0.08f, $"3 cheat: let go and taken again: the end moved {Flat(End() - lie).magnitude:0.000} m, the stem's middle {Flat(stem.Mid - mid0).magnitude:0.000} m (before FIX-PLAY 3 the end jumped to 0.55 m from the body)");
                 yield return GateInput.Tap(Key.F); yield return Frames(6);
                 // e: the log for the arms: 2 m off, refused; 1 m off, taken
@@ -282,6 +283,24 @@ namespace GE.Survival.Loop.EditorTools
                 { float tf = Time.time; for (int f = 0; f < 3; f++) { var fs = Stick(hearth + Vector3.up * 0.08f, 2.5f, 0.8f, 60f * f); yield return Frames(2); }
                   int bu8 = 0; while (Time.time - tf < 45f) { bu8 = 0; foreach (var q in rig.W.Pieces) if (!q.Held && Flat(q.Mid - hearth).magnitude < 1.5f) foreach (var sg in q.S) if (sg.S == SegState.Burning) bu8++; if (bu8 >= 3) break; yield return Seconds(0.5f); }
                   Debug.Log($"LOOPC FIX 8 set up: three dry sticks laid on the hearth: {bu8} segments in flames after {Time.time - tf:0.0} s"); }
+                // the stand: from the flame the dip will use (WoodFireRig.DipStart: the burning segment nearest the live pit's centre; the body
+                // within the stick's length + 0.6 of it), on the side whose stand is farthest from any other hot wood (the new site's camp
+                // lays its wood differently from the old camp's: the stand 1.4 m from the strongest group was 1.7 m from that flame)
+                {
+                    Vector2 pc = new Vector2(hearth.x, hearth.z); float pd = float.MaxValue; foreach (var pt in rig.W.Pits.Pits) if (pt.Live && Vector2.Distance(pt.At, pc) < pd) { pd = Vector2.Distance(pt.At, pc); pc = pt.At; }
+                    Vector3 flame = hearth; float fd = float.MaxValue;
+                    foreach (var q in rig.W.Pieces) if (!q.Held && !q.Carried) foreach (var sg in q.S) if (sg.S == SegState.Burning) { float d = Vector2.Distance(new Vector2(sg.At.x, sg.At.z), pc); if (d < fd) { fd = d; flame = sg.At; } }
+                    float bestScore = -1f; Vector3 bestU = u8;
+                    for (int a = 0; a < 16; a++)
+                    {
+                        var u = Quaternion.Euler(0f, a * 22.5f, 0f) * Vector3.forward; var st = flame + u * 1.15f; float near = float.MaxValue;
+                        foreach (var q in rig.W.Pieces) if (!q.Held) foreach (var sg in q.S) if (sg.S == SegState.Burning || sg.S == SegState.Ember) near = Mathf.Min(near, Flat(sg.At - st).magnitude);
+                        float slope = Mathf.Abs(g.SurfaceHeight(st.x, st.z) - g.SurfaceHeight(flame.x, flame.z));
+                        float score = near - slope; if (score > bestScore) { bestScore = score; bestU = u; }
+                    }
+                    u8 = bestU; st8 = flame + u8 * 1.15f; st8.y = g.SurfaceHeight(st8.x, st8.z); hearth = new Vector3(flame.x, hearth.y, flame.z);
+                    Debug.Log($"LOOPC FIX 8 stand: the dip's flame {fd:0.00} m from the pit centre; the stand 1.15 m from it at {Mathf.Atan2(u8.x, u8.z) * Mathf.Rad2Deg:0} deg, {bestScore:0.00} m clear of other hot wood");
+                }
                 for (int run = 0; run < 2; run++)
                 {
                     bool early = run == 0; string w = early ? "8 let go early" : "8 held";
@@ -339,6 +358,9 @@ namespace GE.Survival.Loop.EditorTools
                 var tinder = Stick(site, rig.Fire.tinderCm - 0.3f, 0.5f, Mathf.Atan2(away12.x, away12.z) * Mathf.Rad2Deg + 90f); yield return Frames(2);
                 var lay = new List<WoodPiece>(); for (int f = 0; f < 3; f++) { lay.Add(Stick(site + Vector3.up * 0.05f, 2.5f, 0.8f, Mathf.Atan2(away12.x, away12.z) * Mathf.Rad2Deg + 60f * f)); yield return Frames(2); }
                 yield return Seconds(1f);
+                { var sb = new System.Text.StringBuilder(); foreach (var q in lay) sb.Append($"{(q.Mid - tinder.Mid).magnitude:0.00} m / {q.Mid.y - tinder.Mid.y:+0.00;-0.00} up; ");
+                  var wx = o.Snow != null ? o.Snow.Weather : null; float sl = Mathf.Atan(Mathf.Abs(g.SurfaceHeight(site.x + 1f, site.z) - g.SurfaceHeight(site.x - 1f, site.z)) / 2f) * Mathf.Rad2Deg;
+                  Debug.Log($"LOOPC FIX M lay: the sticks from the kindling {sb}site height {site.y:0.0} m (camp {fire.y:0.0}), slope about {sl:0} deg, wind {(wx != null ? wx.WindMs : -1f):0.0} m/s ({(wx != null ? wx.Kind.ToString() : "-")}), air {(wx != null ? wx.AirC : 0f):0.0} C, felt here {rig.W.FeltC(site + Vector3.up * 0.3f):0.0} C"); }
                 yield return Aim(tinder.Mid, 0.3f); yield return Frames(3);
                 string pick = rig.MatchPick != null ? $"{rig.MatchPick.Name} {rig.MatchPick.Cm:0.0} cm" : "none";
                 n0 = inv.Inv.CountOf(LoopInventory.Match); str0 = LoopSound.Count(LoopSound.MatchStrike); int cat0 = LoopSound.Count(LoopSound.FireCatches); var fb0 = rig.GetComponent<LoopFeedback>(); int nf0 = fb0 ? fb0.NewFires : 0;

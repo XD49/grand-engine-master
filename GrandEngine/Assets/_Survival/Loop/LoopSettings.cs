@@ -69,6 +69,12 @@ namespace GE.Survival.Loop
         [Tooltip("Twigs one place holds")] public int stackTwig = 20;
         [Tooltip("Sticks one place holds")] public int stackStick = 10;
         [Tooltip("BUILD-PLAY-1: sticks one place holds where the wood rules are on (the building unit)")] public int stackStickBuild = 50;
+        [Tooltip("BUILD-PLAY-1 (director 12-18): a stick is drawn and collided this many times its wood thickness (look only: kg, burn, stacks as they are)")] public float stickLookK = 2f;
+        [Tooltip("BUILD-PLAY-1 (director 12-18): a kindling item is a handful: drawn and collided as a bundle this thick, cm (its kg and burn as they are)")] public float kindlingBundleCm = 4f;
+        [Tooltip("BUILD-PLAY-1 note 4 (director 12-18): loose sticks lying in a burning hearth become one bundle piece (one body, one fire; its kg the sum, a stick's thickness for the burn): 50 sticks cost what one does")] public bool stickBundles = true;
+        [Tooltip("BUILD-PLAY-1 note 4: a stick within this of a burning fire's middle (flat, m; or the fire's own radius if larger) joins its bundle")] public float bundleHearthM = 0.6f;
+        [Tooltip("BUILD-PLAY-1 note 4: the bundle is drawn (and collided) this x a drawn stick x the root of the sticks in it")] public float bundleLookK = 0.75f;
+        [Tooltip("BUILD-PLAY-1 note 4: bundles kept in one fire (2+ feed each other's flames: a lone piece burns at the fire model's aloneBurn rate)")] public int bundlesPerFire = 3;
         [Tooltip("Kindling one place holds")] public int stackKindling = 20;
         [Tooltip("Anything else one place holds (a burnt piece, a cobble)")] public int stackOther = 5;
         [Tooltip("One hand: wood no longer than this, m (longer: hauled)")] public float oneHandMaxLenM = 1.0f;

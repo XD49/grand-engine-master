@@ -1,0 +1,47 @@
+# Placeholder sounds for the first loop (12-18). Real recordings, CC0, from OpenGameArt (no account used). Not heard, picked by name and length; mono 44.1 kHz WAV, peak -3 dBFS (game sets level); trimmed and faded, a few low-passed.
+file | what | source URL | licence
+axe_chop_wood_01, _02 | wood impact, first 0.8 s (stands in for an axe chop) | https://opengameart.org/content/35-wooden-crackshitsdestructions (impactwood02, 03) | CC0
+fist_thud_wood_01, _02 | wood thud | https://opengameart.org/content/80-cc0-rpg-sfx (item_wood_01, item_wood_03) | CC0
+wood_crack_01 | wood crack | https://opengameart.org/content/35-wooden-crackshitsdestructions (crack05) | CC0
+tree_fall_snow_01 | chop then tree fall thud (1.9 s, not on snow) | https://opengameart.org/content/tree-chop-fall-thud | CC0
+log_drop_snow_01, _02 | wood drop, low-passed 1.5 kHz to sound muffled | https://opengameart.org/content/80-cc0-rpg-sfx (wood_04, item_wood_02) | CC0
+stone_drop_snow_01, _02 | stone drop, low-passed 1.8 kHz | https://opengameart.org/content/80-cc0-rpg-sfx (item_stone_01, item_stone_03) | CC0
+stone_clack_01, _02 | stone on stone | https://opengameart.org/content/80-cc0-rpg-sfx (stones_04, stones_01) | CC0
+pickup_rustle_01, _02 | hand/leaf rustle (dry leaves, no cloth pack found) | https://opengameart.org/content/20-rustles-dry-leaves (rustle01, 02) | CC0
+cloth_pack_open_01 | rustle used as pack/cloth open | https://opengameart.org/content/20-rustles-dry-leaves (rustle05) | CC0
+footstep_snow_01..04 | snow steps: 2 recorded steps + the same two pitched (+7%, -6%) | https://opengameart.org/content/walking-on-snow-sound | CC0
+drag_wood_snow_loop | loop (6.9 s) joined from 6 leaf rustles, low-passed (weak stand-in for a drag) | https://opengameart.org/content/20-rustles-dry-leaves (rustle06-11) | CC0
+fire_small_loop | loop, small fire (3.1 s) | https://opengameart.org/content/fire-crackling | CC0
+fire_big_loop | loop, bigger fire (4.4 s, 5-10 s of the source) | https://opengameart.org/content/fireplace-sound-loop | CC0
+wood_catch_fire | short flame whoosh (0.45 s) | https://opengameart.org/content/catching-fire | CC0
+wood_split_axe_01 | wood crack, 1 s | https://opengameart.org/content/35-wooden-crackshitsdestructions (crack04) | CC0
+tool_break_01 | wood crack + rock break mixed | https://opengameart.org/content/35-wooden-crackshitsdestructions (crack02) + https://opengameart.org/content/breaking-rock | CC0
+wind_light_loop | loop (5.2 s) | https://opengameart.org/content/wind-whoosh-loop | CC0
+wind_blizzard_loop | loop (7 s, 30-38 s of the source) | https://opengameart.org/content/storm-arwen-2022 | CC0
+cant_thud_01 | wood impact low-passed 500 Hz, dull | https://opengameart.org/content/35-wooden-crackshitsdestructions (impactwood05) | CC0
+cold_breath_01 | first 1.3 s of tired breathing | https://opengameart.org/content/breathing-tired | CC0
+shiver_01 | rustle used as a shiver (no real shiver found; weak) | https://opengameart.org/content/20-rustles-dry-leaves (rustle12) | CC0
+heavy_breathing_01 | tired breathing (3.2 s, quiet source, gain raised) | https://opengameart.org/content/breathing-tired | CC0
+footstep_crust_01..04 | wind-packed crust: dry snow step recordings, single steps | https://opengameart.org/content/4-dry-snow-steps | CC0
+footstep_deep_01..04 | deep loose snow: steps in snow shoes, low-passed 2.5 kHz for a softer whump | https://opengameart.org/content/41-snow-shoe-steps | CC0
+footstep_ice_01..04 | hard ice: steps on snow-covered gravel and ice, cut to 0.4 s | https://opengameart.org/content/42-snow-and-gravel-footsteps | CC0
+footstep_packed_01..04 | packed trail: steps on snow-covered gravel (no squeak in the source) | https://opengameart.org/content/42-snow-and-gravel-footsteps | CC0
+effort_breath_01 | loaded-climb effort breath: 1.1-2.5 s of tired breathing | https://opengameart.org/content/breathing-tired | CC0
+grunt_ledge_01, _02 | short male effort sound for pulling up a ledge (takes 2 and 8 of the pack; may be too shouty, not heard) | https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds | CC0
+hum_buried_loop | low machine hum, generator loop low-passed 350 Hz to sound muffled, 9.5 s seamless (crossfaded), peak -6 dBFS (not heard) | https://opengameart.org/content/generator-loop | CC0
+lamp_on, lamp_off | light switch clicks, 0.22 s, peak -6 dBFS (lamp_on source clipped slightly) | https://opengameart.org/content/light-switch-turn-on-and-off-sfx-0 | CC0
+match_strike_01 | wooden match struck and flaring, 1.4 s (from 9 s clip, mp3 preview of the original) | https://freesound.org/people/kingsrow/sounds/181571/ | CC0
+match_strike_02 | match strike, 1.2 s | https://freesound.org/people/kingsrow/sounds/181581/ | CC0
+match_strike_03 | match strike, 1.4 s (shortest source) | https://freesound.org/people/scalywhale/sounds/423811/ | CC0
+wind_rise_night | 32 s arctic wind (8-40 s of a 59 s recording) with a gain ramp from -20 dB to full so it builds; not loopable, loop wind_blizzard_loop after it (not heard) | https://freesound.org/people/cobratronik/sounds/117136/ | CC0
+death_cold | 2.2 s long breath out (loudest part of a long breathing clip) with wind from 117136 rising over it and swallowing it, 3.8 s (not heard) | https://freesound.org/people/thomasXkiteXforXlife/sounds/410865/ + https://freesound.org/people/cobratronik/sounds/117136/ | CC0
+(freesound files are the site's preview mp3 renditions, so lossy; pages checked as Creative Commons 0 on 12-17.)
+## SOUND-3 batch A (siege sprint)
+rifle_shot_01 | Lee-Enfield .303 shot, 0.6 s (mp3 preview) | https://freesound.org/people/kyles/sounds/450852/ | CC0
+rifle_shot_02 | one rifle shot with outdoor tail, 1.4 s | https://freesound.org/people/felix.blume/sounds/710084/ | CC0
+rifle_shot_03 | M16 single shot, 1.5 s (slightly clipped source) | https://freesound.org/people/serøutōnin--deprivəd/sounds/882374/ | CC0
+rifle_reload_01 | assault rifle reload (mag out/in, bolt), 1.5 s | https://opengameart.org/content/gun-reload-sounds (assaultriflereload1) | CC0
+rifle_empty_01 | rifle dry-fire click, 0.13 s | https://freesound.org/people/serøutōnin--deprivəd/sounds/725402/ | CC0
+bullet_hit_01..03 | bullet hits on metal, three hits cut from one 20 s clip, 0.55 s each | https://freesound.org/people/martian/sounds/182263/ | CC0
+blast_small_01 | small explosion, 0.37 s | https://freesound.org/people/ReadeOnly/sounds/186955/ | CC0
+(Skipped on purpose: OpenGameArt "gunshot-sounds" sounds.zip (cz, mosin, sks, shotty) and ak47.ogg: the page says CC0 but the zip's own text says CC-BY 3.0, so I left it out.)

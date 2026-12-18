@@ -275,12 +275,14 @@ namespace GE.Survival.Loop
         public int FistStrikes(WoodAxe.Standing t) => t == null ? 0 : Mathf.Max(1, Mathf.CeilToInt(settings.fistAxeTimeX * t.Need * AxeSwingS / Mathf.Max(0.05f, settings.swingS)));
         public static string TreeWord(WoodAxe.Standing t) => t != null && t.Burnt ? "burnt tree" : "dead tree";
         // TIER-0: wood of a felled tree wholeTreeMinM or longer (not a round or a big stem) reads "thin tree"
-        string WholeName(WoodPiece p) => settings && p != null && p.Len >= settings.wholeTreeMinM && p.Kind != "round" && p.Cm <= settings.fistMaxButtCm + 0.5f ? "thin tree" : buildPlayRules && p != null && p.Kind == "trunk" ? "log" : null; // BUILD-PLAY-1: a hauled length is a LOG
+        string WholeName(WoodPiece p) => buildPlayRules && p != null && p.Kind == "stick" && TryGetComponent<LoopWood>(out var lw) && lw.BundleOf(p) > 1 ? $"bundle of {lw.BundleOf(p)} sticks" : settings && p != null && p.Len >= settings.wholeTreeMinM && p.Kind != "round" && p.Cm <= settings.fistMaxButtCm + 0.5f ? "thin tree" : buildPlayRules && p != null && p.Kind == "trunk" ? "log" : null; // BUILD-PLAY-1: a hauled length is a LOG
 
+        public static System.Func<bool> HandsTaken; // GUN-PLAY-1: true = something else in the hands owns the left button (the rifle): no fist
         bool held; bool quickDraw; LoopSwing swingC;
         void Hands()
         {
             var t = GateTree != null && !GateTree.Falling && axe.Trees.Contains(GateTree) ? GateTree : InReach(); Working = t;
+            if (HandsTaken != null && HandsTaken()) { held = false; swingT = 0f; HandHint = ""; return; } // GUN-PLAY-1: the gun owns the left button
             // the hold counts from the press that locks the cursor (WalkerInput locks it on that press); not while the pack or the
             // bench's list has the cursor
             var inv = GetComponent<LoopInventory>();
