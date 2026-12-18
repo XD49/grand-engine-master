@@ -22,6 +22,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Sees the player within this, m (a clear line from its eye); keeps chasing this long after, s")] public float sightM = 24f, chaseS = 8f;
         [Tooltip("Sight checks per frame (round-robin)")] public int sightChecks = 24;
         [Tooltip("Bites in this reach, m; once per this, s; health (or warmth) points a bite takes")] public float meleeM = 1.35f, biteEveryS = 1.1f, biteHurt = 7f;
+        [Tooltip("CORE-DROP: after he wakes they neither pick him up nor bite for this long, s")] public float wokeGraceS = 8f;
         [Tooltip("One in this many is a biter (goes for the fire); notices a burning piece within this, m")] public int biterEvery = 3; public float fireNoticeM = 14f;
         [Tooltip("Drags a piece this far from the fire, m; at most this many dragged at once; a biter rests this long after, s")] public float dragM = 4.5f; public int dragsMax = 4; public float biteRestS = 10f;
         [Tooltip("Gnaw damage per second on a wall cell")] public float gnawDps = 6f;
@@ -75,6 +76,7 @@ namespace GE.Survival.Swarm
         // SWARM-1c: the core's pulse calls every live one within r to the player (as if it saw him); Lost (the core escaped) = none sees
         // or chases him any more, they go back to the run
         public bool Lost;
+        int lastDeaths = -1; float wokeT = -99f;
         public int Call(Vector3 at, float r)
         {
             float r2 = r * r, now = Time.time; int n = 0;
@@ -86,7 +88,9 @@ namespace GE.Survival.Swarm
             var S = settings; int n = rig.Count; if (n == 0) return; float r2 = S.sightM * S.sightM;
             // SIEGE-DEATH (Lead 12-20): while he is down they lose him and go back to the run (to the heat); after the wake only sight
             // (inside sightM) or a shot picks him up again
-            if (Lost || (cb && cb.Dying)) { for (int k = 0; k < n; k++) { seenT[k] = 0f; if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run; } return; }
+            if (cb && cb.Deaths != lastDeaths) { if (lastDeaths >= 0) wokeT = now; lastDeaths = cb.Deaths; }
+            bool fresh = now - wokeT < S.wokeGraceS; // CORE-DROP: just woken, they do not pick him up
+            if (Lost || (cb && cb.Dying) || fresh || SwarmSleeper.Guarding(me)) { for (int k = 0; k < n; k++) { seenT[k] = 0f; if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run; } return; }
             for (int j = 0; j < S.sightChecks && j < n; j++)
             {
                 int k = sightNext = (sightNext + 1) % n; if (!rig.IsAlive(k)) continue;
@@ -122,7 +126,7 @@ namespace GE.Survival.Swarm
                 biteT[k] = now + Random.Range(0f, 0.25f); rig.LungeT[k] = now; seenT[k] = now; Bites++;
                 Sfx.Play("stone_clack", me + Vector3.up, 0.9f, Random.Range(0.55f, 0.7f)); // placeholder bite
                 hurtFlashT = now;
-                if (cb && !cb.Dying && !cb.Hold)
+                if (cb && !cb.Dying && !cb.Hold && now - wokeT >= S.wokeGraceS)
                 {
                     if (cb.Cold.healthOn) { cb.Health = Mathf.Max(0f, cb.Health - S.biteHurt); if (cb.Health <= 0f) cb.Kill("the machines tore you down"); }
                     else { cb.Warmth = Mathf.Max(0f, cb.Warmth - S.biteHurt); if (cb.Warmth <= 0f) cb.Kill("the machines tore you down"); }

@@ -104,7 +104,7 @@ namespace GE.Survival.Swarm
             if (cbody) { if (deathsSeen < 0) deathsSeen = cbody.Deaths; if (cbody.Deaths != deathsSeen) { deathsSeen = cbody.Deaths; wokeT = now; } }
             if (down && Hunting) { Hunting = false; LostHim++; if (Now == State.WindUp || Now == State.Charge) Go(State.Recover); }
             var home = SwarmSleeper.LitSite() ?? transform.position; var toHome = home - transform.position; toHome.y = 0f;
-            if (!Hunting && !down && toHome.magnitude <= S.homeM + 0.5f && dist <= S.noticeM) Hunting = true; // back by the heat, he comes near
+            if (!Hunting && !down && toHome.magnitude <= S.homeM + 0.5f && dist <= S.noticeM && !SwarmSleeper.Guarding(pl.position)) Hunting = true; // back by the heat, he comes near
             bool fresh = now - wokeT < S.wokeGraceS || down;
             if (!Hunting)
             {

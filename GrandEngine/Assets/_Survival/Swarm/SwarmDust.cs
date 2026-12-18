@@ -28,6 +28,7 @@ namespace GE.Survival.Swarm
         public float Ms { get; private set; }     // this frame's CPU for the dust, ms
 
         void Awake() { rig = GetComponent<SwarmRig>(); }
+        public void Remake() { if (ps) Destroy(ps.gameObject); ps = null; } // after a size or life change (gates, tuning)
 
         void Make()
         {

@@ -82,6 +82,22 @@ namespace GE.Survival.Swarm.EditorTools
             int burning0 = 0; foreach (var p in W.W.Pieces) if (p.AnyBurning) burning0++;
             Log($"0: ready: wall cells {BreakCells.All.Count}, burning pieces {burning0}, gun mods free; flow window {rig.Nx}x{rig.Nz}");
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "F") { yield return DeathLoop(rig); yield break; } // a quick run of F alone
+            if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "G")
+            {   // a quick run: the dust by day (two looks) and G, the core dropped at a death
+                var gSlp = Object.FindAnyObjectByType<SwarmSleeper>(); var gDust = rig.GetComponent<SwarmDust>();
+                if (gSlp && gDust && System.Environment.GetEnvironmentVariable("SWARM_GATE_DUST") == "1")
+                {
+                    var gStand = gSlp.FireSpot + gSlp.transform.right * -2.6f; gStand.y = host.Ground.SurfaceHeight(gStand.x, gStand.z);
+                    foreach (var gLook in new[] { "white", "grey" })
+                    {
+                        var GS = gDust.settings; GS.amount = 1f; GS.lifeS = new Vector2(3f, 4.5f); GS.sizeM = new Vector2(1.4f, 2.4f); GS.growX = 3.5f; GS.riseMs = new Vector2(1.0f, 2.0f);
+                        GS.colour = gLook == "white" ? new Color(1f, 1f, 1f, 0.55f) : new Color(0.52f, 0.54f, 0.57f, 0.5f); gDust.Remake();
+                        Log($"G dust gLook {gLook}: colour {GS.colour}, life {GS.lifeS}, size {GS.sizeM} x{GS.growX}, rise {GS.riseMs}");
+                        yield return Approach(rig, gSlp, pl, gStand, false, "_" + gLook);
+                    }
+                }
+                yield return CoreDrop(rig); yield break;
+            }
 
             // ===== 1. a clump and a line hold together on the run =====
             // SWARM-1e: with the fan off (a group's own cohesion); 1b below checks the shapes still differ with it on
@@ -234,6 +250,69 @@ namespace GE.Survival.Swarm.EditorTools
         // F. SIEGE-DEATH (Lead 12-20, Coder 2's joined scene): three deaths in a row to a breaker, two sleepers, the wake spot 35 m from
         // both. At each death the breaker is alive; when he goes down the breaker and the swarm lose him; after the wake the breaker
         // goes back to the lit fire and does not wind up on him; one cause, one line (no "you froze" for a breaker death)
+        // G. CORE-DROP (Lead 12-20): three deaths in a row while carrying the core, 30+ swarm and a breaker alive: the core lies where he
+        // fell (one core, never two or none), the swarm gathers on it, he wakes away from it and takes it again (hold F); then one
+        // death NOT carrying, the swarm alive (F ran on an empty field)
+        static IEnumerator CoreDrop(SwarmRig rig)
+        {
+            var slp = Object.FindAnyObjectByType<SwarmSleeper>(); var cb = Object.FindAnyObjectByType<ColdBody>(); var host = rig.Host; var pl = host.Player; var fc = host.Camera;
+            if (!slp || !cb) { Check(false, "G: no sleeper or no cold body"); yield break; }
+            rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) Object.Destroy(o.gameObject);
+            slp.enabled = true; slp.Refreeze(); slp.Arm(); slp.GateFaceC = slp.settings.fullC; yield return Frames(5); slp.GateThaw(); yield return Frames(3);
+            var fs = slp.FireSpot; var fw = slp.transform.forward; fw.y = 0f; fw.Normalize(); var side = Vector3.Cross(Vector3.up, fw);
+            var wake = OnGround(rig, fs.x - side.x * 55f + fw.x * 10f, fs.z - side.z * 55f + fw.z * 10f);
+            var oldWake = cb.WakeAt; cb.WakeAt = () => (wake, 0f);
+            holdCold = false; holdHealth = false; cb.Hold = false; cb.Warmth = 100f; cb.Health = 100f;
+            var sp = OnGround(rig, fs.x + side.x * 30f, fs.z + side.z * 30f); rig.SpawnGroup(sp, fs - sp, 36, SwarmRig.Shape.Clump); yield return Frames(3);
+            Log($"G: the sleeper thawed {slp.Thawed}; swarm alive {rig.Alive}; the wake spot {Flat(wake - fs):0} m from the fire spot");
+            SwarmBreaker br = null; int clean = 0; var notes = new List<string>();
+            for (int round = 1; round <= 4; round++)
+            {
+                bool carry = round <= 3;
+                if (carry)
+                {
+                    // he takes the core (hold F, aimed): health held while he does (the swarm may be on it)
+                    var cp = slp.CorePos; var away = cp - fs; away.y = 0f; var from = round == 1 ? fs : cp - (away.sqrMagnitude > 0.01f ? away.normalized : fw) * 1.0f;
+                    if (round == 1) from = cp + fw * 1.0f;
+                    from = OnGround(rig, from.x, from.z); var face = cp - from; face.y = 0f; pl.Place(from + Vector3.up * 0.1f, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg);
+                    cb.Hold = true; // the swarm sits on the core: the gate tests the take, not the fight through them
+                    yield return GateInput.LookAt(fc, cp); SwarmSleeper.GateTake = true; float tt = Time.time;
+                    while (!slp.Taken && Time.time - tt < 8f) { cb.Health = 100f; cb.Warmth = 100f; yield return null; }
+                    SwarmSleeper.GateTake = false; cb.Hold = false;
+                    bool one = slp.Taken && slp.CarriedShown && !slp.CoreShown && !slp.Dropped;
+                    if (!one) { notes.Add($"round {round}: the take failed (taken {slp.Taken}, on his back {slp.CarriedShown}, core shown {slp.CoreShown}, dropped {slp.Dropped})"); break; }
+                    // he walks off with it; a breaker 14 m ahead; weak
+                    var go = OnGround(rig, cp.x - side.x * 25f, cp.z - side.z * 25f); pl.Place(go + Vector3.up * 0.1f, 0f); yield return Frames(2);
+                    if (!br || br.Now == SwarmBreaker.State.Dead) { var bp = OnGround(rig, go.x - side.x * 14f, go.z - side.z * 14f); br = SwarmBreaker.Make(bp, go - bp); }
+                }
+                else
+                {   // not carrying: he walks into the swarm gathered on the dropped core
+                    var cp = slp.CorePos; var go = OnGround(rig, cp.x - side.x * 6f, cp.z - side.z * 6f); pl.Place(go + Vector3.up * 0.1f, 0f); yield return Frames(2);
+                }
+                cb.Health = 30f; int d0 = cb.Deaths; float t = Time.time;
+                while (!cb.Dying && Time.time - t < 40f) { cb.Warmth = 100f; yield return null; }
+                bool died = cb.Dying; bool brAlive = br && br.Now != SwarmBreaker.State.Dead; var fell = pl.transform.position; int alive = rig.Alive;
+                yield return Frames(3);
+                bool dropped = !carry || (slp.Dropped && !slp.Taken && !slp.CarriedShown && slp.CoreShown && Flat(slp.CorePos - fell) < 2.5f);
+                bool targetOk = slp.Dropped && Flat(rig.Target - slp.DropAt) < 1f && !rig.FollowPlayer; int chasers = rig.Chasers;
+                t = Time.time; while (cb.Deaths == d0 && Time.time - t < 10f) yield return null;
+                float wokeAt = Time.time; var woke = pl.transform.position; bool woken = cb.Deaths == d0 + 1;
+                int near0 = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && Flat(rig.Pos[k] - slp.DropAt) < 15f) near0++;
+                bool wound = false;
+                while (Time.time - wokeAt < 14f) { cb.Warmth = 100f; if (br && (br.Now == SwarmBreaker.State.WindUp || br.Now == SwarmBreaker.State.Charge)) wound = true; yield return null; }
+                int near1 = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && Flat(rig.Pos[k] - slp.DropAt) < 15f) near1++;
+                bool safe = !cb.Dying && cb.Deaths == d0 + 1 && !wound && rig.Chasers == 0 && !slp.Taken && slp.Dropped && slp.CoreShown && !slp.CarriedShown;
+                bool ok = died && (!carry || brAlive) && alive >= 30 && dropped && targetOk && chasers == 0 && woken && safe && (!carry || near1 >= near0);
+                if (ok) clean++;
+                Log($"G round {round} ({(carry ? "carrying" : "NOT carrying")}): died {died} (cause \"{cb.Cause}\"), swarm alive {alive}, breaker alive {brAlive}; the core on the snow {dropped} ({Flat(slp.CorePos - fell):0.0} m from the fall), one core (on back {slp.CarriedShown}, shown {slp.CoreShown}); the swarm's target the core {targetOk}, chasing at the fall {chasers}; woke {woken} {Flat(woke - slp.DropAt):0} m from the core; the next 14 s: deaths {cb.Deaths - d0}, wound up {wound}, chasing {rig.Chasers}, by the core {near0} -> {near1}");
+                if (!ok) notes.Add($"round {round} not clean");
+            }
+            Check(clean == 4, $"G: core dropped at a death: {clean} of 4 rounds clean (3 carrying, 1 not){(notes.Count > 0 ? "; " + string.Join("; ", notes) : "")}");
+            yield return Shot("g_core_on_the_snow", slp.DropAt + side * -8f + Vector3.up * 3f, slp.DropAt);
+            cb.WakeAt = oldWake; holdCold = true; cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; slp.GateFaceC = -1f; slp.Refreeze();
+            if (br) Object.Destroy(br.gameObject); rig.Clear(); yield return Frames(2);
+        }
+
         static IEnumerator DeathLoop(SwarmRig rig)
         {
             var a = Object.FindAnyObjectByType<SwarmSleeper>(); var cb = Object.FindAnyObjectByType<ColdBody>(); var W = Object.FindAnyObjectByType<WoodFireRig>();
@@ -402,7 +481,7 @@ namespace GE.Survival.Swarm.EditorTools
         }
         // C2c (Lead 12-19): can he SEE a mass coming? From the fire at eye level, looking out: a wave of 35 walks in from 60 m while 70 more come
         // from three other sides (105+ alive); stills as the wave's middle passes 60, 45, 30, 20, 15, 10 and 5 m; the fog numbers logged
-        static IEnumerator Approach(SwarmRig rig, SwarmSleeper slp, Walker pl, Vector3 stand, bool night)
+        static IEnumerator Approach(SwarmRig rig, SwarmSleeper slp, Walker pl, Vector3 stand, bool night, string suffix = "")
         {
             var one = Object.FindAnyObjectByType<GE.Survival.One.OneRig>(); float keepT = one && one.Clock != null ? one.Clock.T : 0f;
             if (night && one && one.Clock != null) { var ds = one.DaySettings.clock; one.Clock.Set(GE.Survival.One.DayClock.DayS(ds) + GE.Survival.One.DayClock.NightS(ds) * 0.5f); }
@@ -427,7 +506,7 @@ namespace GE.Survival.Swarm.EditorTools
                 foreach (var k in wave) if (rig.IsAlive(k)) { mid += rig.Pos[k]; n++; nearest = Mathf.Min(nearest, Flat(rig.Pos[k] - at)); }
                 if (n == 0) break; mid /= n; float dm = Flat(mid - at);
                 if (heardAt < 0f && life && life.FarLoud[wq] > 0.05f) { heardAt = dm; Log($"C2c {tag}: the far legs heard from the wave's quarter at {dm:0} m (loudness {life.FarLoud[wq]:0.00})"); }
-                if (dm <= marks[0]) { int m = Mathf.RoundToInt(marks[0]); marks.RemoveAt(0); yield return Shot($"c9_{tag}_{m:00}m", eye, look); lats.Clear(); foreach (var k in wave) if (rig.IsAlive(k)) lats.Add(Vector3.Dot(rig.Pos[k] - at, side)); lats.Sort();
+                if (dm <= marks[0]) { int m = Mathf.RoundToInt(marks[0]); marks.RemoveAt(0); yield return Shot($"c9_{tag}_{m:00}m{suffix}", eye, look); lats.Clear(); foreach (var k in wave) if (rig.IsAlive(k)) lats.Add(Vector3.Dot(rig.Pos[k] - at, side)); lats.Sort();
                     float wide = lats.Count > 3 ? lats[(int)(lats.Count * 0.9f)] - lats[(int)(lats.Count * 0.1f)] : 0f, all = lats.Count > 0 ? lats[lats.Count - 1] - lats[0] : 0f;
                     Log($"C2c {tag} {m} m: the wave's middle {dm:0.0} m, nearest {nearest:0.0} m, alive {rig.Alive}; wide {wide:0.0} m (80% of it), {all:0.0} m all; dust puffs {(dust ? dust.Live : 0)}; far legs {(life ? string.Join(" ", System.Array.ConvertAll(life.FarLoud, f => f.ToString("0.00"))) : "-")} (its quarter {wq})"); Log($"C2c {tag} fan: share {rig.settings.fanShare:0.00}, tried {rig.FanTried}, side shut {rig.FanShut}, off window {rig.FanOut}; lanes {string.Join(" ", wave.ConvertAll(k => rig.Lane[k].ToString("0.0")).GetRange(0, Mathf.Min(10, wave.Count)))}"); rig.FanTried = rig.FanShut = rig.FanOut = 0; }
                 yield return null;
