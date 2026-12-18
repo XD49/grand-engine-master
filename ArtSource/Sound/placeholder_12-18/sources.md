@@ -36,3 +36,12 @@ match_strike_03 | match strike, 1.4 s (shortest source) | https://freesound.org/
 wind_rise_night | 32 s arctic wind (8-40 s of a 59 s recording) with a gain ramp from -20 dB to full so it builds; not loopable, loop wind_blizzard_loop after it (not heard) | https://freesound.org/people/cobratronik/sounds/117136/ | CC0
 death_cold | 2.2 s long breath out (loudest part of a long breathing clip) with wind from 117136 rising over it and swallowing it, 3.8 s (not heard) | https://freesound.org/people/thomasXkiteXforXlife/sounds/410865/ + https://freesound.org/people/cobratronik/sounds/117136/ | CC0
 (freesound files are the site's preview mp3 renditions, so lossy; pages checked as Creative Commons 0 on 12-17.)
+## SOUND-3 batch A (siege sprint)
+rifle_shot_01 | Lee-Enfield .303 shot, 0.6 s (mp3 preview) | https://freesound.org/people/kyles/sounds/450852/ | CC0
+rifle_shot_02 | one rifle shot with outdoor tail, 1.4 s | https://freesound.org/people/felix.blume/sounds/710084/ | CC0
+rifle_shot_03 | M16 single shot, 1.5 s (slightly clipped source) | https://freesound.org/people/serøutōnin--deprivəd/sounds/882374/ | CC0
+rifle_reload_01 | assault rifle reload (mag out/in, bolt), 1.5 s | https://opengameart.org/content/gun-reload-sounds (assaultriflereload1) | CC0
+rifle_empty_01 | rifle dry-fire click, 0.13 s | https://freesound.org/people/serøutōnin--deprivəd/sounds/725402/ | CC0
+bullet_hit_01..03 | bullet hits on metal, three hits cut from one 20 s clip, 0.55 s each | https://freesound.org/people/martian/sounds/182263/ | CC0
+blast_small_01 | small explosion, 0.37 s | https://freesound.org/people/ReadeOnly/sounds/186955/ | CC0
+(Skipped on purpose: OpenGameArt "gunshot-sounds" sounds.zip (cz, mosin, sks, shotty) and ak47.ogg: the page says CC0 but the zip's own text says CC-BY 3.0, so I left it out.)
