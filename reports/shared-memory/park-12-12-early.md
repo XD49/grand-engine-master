@@ -970,3 +970,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - **Lead's own calls to tell the director:** two sleepers in the scene; fan-out on by default; core drops on death; breakers in the siege were Coder 4's own addition (slider).
 - **Weapon draft:** reports/research/weapon-system-draft-1.md + simulator (tools/balance/modsim) committed; eight questions await him; nothing in the game.
 - **Morning report owed:** laptop = joined siege (steps proven, fight unproven, defaults very hard); home PC = coder4 branch with the five loop fixes and -6 cold start; grid playground fixed (12 stones); weapon draft questions; SOUND-5 unheard.
+
+## Update 209 (12-19, after the director's first siege play)
+- Director played Survival_SiegePlay on the laptop (survival/siege-join 26b4e86d): likes it, "great proof of concept", too hard. Full notes: [[siege-play-1-verdict-12-19]].
+- HE SAID DISCUSS FIRST: no orders to anyone until he answers. Lead's position is given; waiting for his answers (building: full cell blocks vs Valheim; dodge; swarm share on him; rifle + Helldivers ammo; mods per frame).
+- Coder 2 told "done" (hands back on the laptop), no new work. Coder 4 standing by at c0f3c54a.
+- Still open from before: the 8 questions in reports/research/weapon-system-draft-1.md; nothing from the night is on trunk.

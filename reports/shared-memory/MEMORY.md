@@ -220,3 +220,4 @@
 - [Loop play verdict 12-19](loop-play-verdict-12-19.md) — home PC play: came a long way; fire warmth = the light pool, F never throws, night cold sooner, night scarier later, box needs an open hint
 - [Gun play 2 verdict](gun-play-2-verdict-12-19.md) — 12-19: liked; mod-sequence idea (not decided), axe always swings, rushers too fast, ammo box = prepared auto-refill block
 - [Leagues idea](leagues-idea.md) — 12-19 NOT decided: new content/balance only in a new league (fresh start), old leagues stay playable
+- [Siege play 1 verdict](siege-play-1-verdict-12-19.md) — 12-19: likes the siege, too hard; edge walls not as briefed, non-stop shooting, rifle, dodge, swarm on him; discuss first

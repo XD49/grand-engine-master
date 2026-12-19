@@ -1,0 +1,26 @@
+---
+name: siege-play-1-verdict-12-19
+description: "12-19 director played the joined thaw siege (laptop) - likes it, \"great proof of concept\", too hard; building not as briefed (edge walls), wants non-stop shooting, auto rifle, Helldivers ammo baseline, dodge for the charger, swarm must also come for him; DISCUSS before any order"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 26302bd7-326b-494a-aaae-f592ccd27b61
+  modified: 2026-12-19T02:58:57.150Z
+---
+
+Director, 19 Dec 2026, after playing `Survival_SiegePlay` (branch survival/siege-join) on the laptop. In general he likes it: "a great proof of concept". A bit too hard; go through it one by one. **Discuss first, order nobody until he says.**
+
+His points:
+- **Building is not what he briefed** ([[build-grid-block-idea]]). Walls sit on the cell EDGE, 1 wide by 2 high, which feels weird. Fences normally sit in the middle of the cell. Choose: edge, cell (Minecraft), or "the same as Valheim instead". Fact: the brief said Minecraft-style, one cell size; the Lead let Coder 2 build thin edge walls (GridBuild.cs "on a cell edge") - Lead's miss.
+- Guns are not good enough for a horde this big; lots of balancing needed.
+- Wants to try an **automatic rifle**.
+- Some mods should not cross frames (pierce on the launcher is strange); balance later.
+- **The fun = shooting almost non-stop, pausing only to reload**, while the enemy keeps coming.
+- Carried ammo: use **Helldivers 2 as the baseline**.
+- Small swarm pathfinding is bad: gets stuck behind the sleeper, he must walk out to kill it and stands exposed.
+- **Likes the charger (wall breaker) a lot**, but there is no way to dodge it; wants to dodge while fighting the swarm.
+- Some of the swarm must come for HIM; now the swarm is too easy and the charger too hard.
+
+Helldivers 2 numbers found (patch-dependent): assault rifle 45 rounds x ~6-8 spare magazines (~300-400 rounds); pistol 15 x 5-8; machine gun 175-round belt + 2-3 spare; 4 grenades; a resupply box gives most of it back.
+
+Lead's position given the same day (awaiting his answers): keep the grid, walls become full cell blocks (Minecraft), not Valheim free-snap; mods allowed per frame by tag; dodge = a heavy side dive, charger crashes if it misses; a share of the swarm drawn to gunfire ([[systemic-game]]); order = path bug, dodge + swarm on him, rifle + ammo, then the building rework. See [[thaw-siege-design]], [[weapon-slots-direction]].
