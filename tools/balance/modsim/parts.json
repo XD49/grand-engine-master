@@ -1,0 +1,115 @@
+{
+  "_note": "GUN PARTS, DRAFT 1 (paper only, nothing in the game). Read by parts_sim.py / run_parts.py. A gun = one Shape x one Action x one Round + Guidance + Element, then up to 3 effect mods. Every number under a part is a MULTIPLIER on the base gun unless its name says otherwise. All numbers are the simulator's own proposals.",
+
+  "base": {"dmg": 40, "rate": 3.2, "mag": 12, "reload": 1.5, "range": 45, "aim": 1.0, "carried": 126, "eye": 1.0, "vent": 1.0, "turn": 1.0,
+           "_note": "the pistol. dmg 40 = one body hit kills a 40 hp swarm body. carried 126 x the automatic action's 2.5 = the 315 rifle rounds of the baseline."},
+
+  "mult_keys": ["dmg", "rate", "mag", "reload", "range", "aim", "carried", "eye", "vent", "turn"],
+
+  "shape": {
+    "bullet":  {"n": 1},
+    "pellets": {"n": 8, "dmg": 0.25, "rate": 0.65, "mag": 0.5, "reload": 1.5, "carried": 0.5, "range": 0.45, "cone_deg": 3.5, "full_m": 7.0, "zero_m": 20.0, "far_x": 0.15, "eng_m": 11.0,
+                "_note": "8 pellets, each 25% of the round (200% together). Full damage to 7 m, down to 15% at 20 m."},
+    "lob":     {"n": 1, "dmg": 3.0, "rate": 0.45, "mag": 0.34, "reload": 1.6, "carried": 0.2, "range": 0.9, "speed_ms": 20.0, "min_m": 4.0, "touch_m": 0.7, "eye": 0.0, "vent": 0.0,
+                "_note": "one arcing shell, 3 x the round. It lands on the ground (side and depth error). No eye, no vent."},
+    "sky":     {"n": 6, "dmg": 1.0, "rate": 0.24, "mag": 0.34, "reload": 1.6, "carried": 0.2, "range": 1.35, "delay_s": 2.2, "zone_m": 6.0, "hit_p": 0.75, "min_m": 7.0, "eye": 0.0, "vent": 0.0,
+                "_note": "one shot up; after delay_s it splits into 6 pieces that fall on enemies inside zone_m of the aim point, different enemies first. Each piece is a full round; 3 in 4 land."}
+  },
+
+  "action": {
+    "semi": {},
+    "bolt": {"dmg": 3.0, "rate": 0.36, "mag": 0.42, "reload": 1.6, "range": 2.0, "aim": 0.5, "carried": 0.32, "eye": 3.0, "vent": 1.8, "turn": 1.6, "pierce_free": 2,
+             "_note": "single heavy. The heavy round goes through two bodies for free."},
+    "auto": {"dmg": 0.50, "rate": 3.1, "mag": 3.75, "reload": 1.33, "aim": 1.25, "carried": 2.5, "eye": 0.75},
+    "belt": {"dmg": 0.50, "rate": 4.2, "mag": 10.0, "reload": 3.4, "aim": 1.6, "carried": 4.0, "eye": 0.5, "turn": 2.0, "spin_s": 0.6,
+             "_note": "spin_s: a wind-up before the first round after any pause."}
+  },
+
+  "round": {
+    "solid": {},
+    "explosive": {"direct": 0.5, "blast": 0.5, "r0_m": 1.6, "rate": 0.65, "mag": 0.5, "carried": 0.5, "eye": 0.0, "vent": 0.0, "self_x": 0.6,
+                  "_note": "the body hit takes 50%; every OTHER body inside the blast takes 50%. Blast radius = r0_m x (round damage / 40)^(1/3). Hurts its user. No eye, no vent."},
+    "timed": {"direct": 0.25, "blast": 1.0, "r0_m": 1.6, "r_x": 1.3, "fuse_s": 2.5, "rate": 0.65, "mag": 0.5, "carried": 0.5, "eye": 0.0, "vent": 0.0, "self_x": 0.6,
+              "_note": "sticks to the body it hits, or lies where it lands; goes off after fuse_s. 100% in a 30% wider blast, the carrier included."}
+  },
+
+  "guide": {
+    "none": {},
+    "seek":  {"homing": true, "eye": 0.0, "vent": 0.0, "_note": "control: homing with no cost but 'no eye, no vent' (it flies to the body's middle)."},
+    "weak":  {"homing": true, "eye": 0.0, "vent": 0.0, "dmg": 0.70, "_note": "option A1: the seeker takes the place of powder: 30% less damage."},
+    "bulky": {"homing": true, "eye": 0.0, "vent": 0.0, "mag": 0.6, "carried": 0.6, "_note": "option A2: a seeker round is bigger: 40% fewer in the magazine and carried."},
+    "lock":  {"homing": true, "eye": 0.0, "vent": 0.0, "lock_s": 0.3, "_note": "option B: every new target needs lock_s of held aim before the first round."},
+    "slow":  {"homing": true, "eye": 0.0, "vent": 0.0, "fly_ms": 12.0, "range": 0.6, "retarget_m": 8.0, "_note": "option C: a slow round (12 m/s) with 60% of the range. If its target dies on the way it turns to another inside 8 m, else it is lost."}
+  },
+
+  "status": {
+    "none": {},
+    "heat": {"dmg": 0.60, "per_dmg": 1.7, "_note": "the round does 60% damage and adds 1.7% heat per point of the round's full damage (pistol 68%, rifle 34%, sniper 100%+, a pellet 17%)."},
+    "cold": {"mag": 0.75, "per_dmg": 2.5, "splash_m": 2.0, "splash_x": 0.5, "_note": "full damage, 25% fewer rounds in the magazine; adds 2.5% cold per point of damage, and half of that to every body within splash_m."},
+    "oil":  {"mag": 0.75, "soak_s": 8.0, "splash_m": 2.0, "_note": "full damage, 25% fewer rounds in the magazine; the body hit and every body within splash_m is soaked for soak_s."}
+  },
+  "status_rules": {
+    "heat_hold_s": 3.0, "heat_decay_per_s": 20.0, "burst_dmg": 18.0, "burst_r_m": 2.0, "burst_heat": 35.0,
+    "cold_hold_s": 3.0, "cold_decay_per_s": 20.0, "cold_slow_max": 0.5, "brittle_s": 4.0, "brittle_x": 1.5, "brittle_after": 50.0,
+    "oil_heat_x": 2.0, "oil_burst_r_x": 1.4, "oil_burst_heat_x": 1.5, "oil_blast_heat": 50.0,
+    "blast_status_x": 0.5,
+    "_note": "Heat: at 100% the body bursts once in its life: burst_dmg to every body inside burst_r_m (itself too) and burst_heat% heat to each. A body takes one burst blast per trigger pull. Heat and cold cancel one for one. Cold: slows up to cold_slow_max; at 100% the body is brittle for brittle_s (takes brittle_x damage), then drops to brittle_after%. Oil: a soaked body takes oil_heat_x heat; its own burst is wider and hands on more heat; any explosive blast adds oil_blast_heat% heat to a soaked body. An explosive blast hands on blast_status_x of the round's status."
+  },
+
+  "mods": {
+    "spread": {"dmg": 0.55, "per": 2, "deg": 3.0, "shell_deg": 7.0, "cone_x": 1.5, "zone_x": 1.3, "fits": "all"},
+    "pierce": {"cost": 0.20, "fits": "direct"},
+    "bounce": {"carry": 0.55, "range_m": 10.0, "fits": "direct"},
+    "area":   {"r": 1.5, "dmg": 0.70, "fits": "blast", "_note": "from the played five mods: every blast of the gun (round blast, heat burst) 50% wider, 30% weaker."},
+    "_note": "fits: direct = a solid round on a bullet or pellets; blast = the gun makes any blast (explosive or timed round, or heat). 3 mod slots."
+  },
+  "mod_slots": 3,
+
+  "named": {
+    "pistol":         {"shape": "bullet",  "action": "semi", "round": "solid"},
+    "rifle":          {"shape": "bullet",  "action": "auto", "round": "solid"},
+    "machine gun":    {"shape": "bullet",  "action": "belt", "round": "solid"},
+    "sniper":         {"shape": "bullet",  "action": "bolt", "round": "solid"},
+    "shotgun":        {"shape": "pellets", "action": "semi", "round": "solid"},
+    "auto shotgun":   {"shape": "pellets", "action": "auto", "round": "solid"},
+    "launcher":       {"shape": "lob",     "action": "semi", "round": "explosive"},
+    "time bomb":      {"shape": "lob",     "action": "semi", "round": "timed"},
+    "sky rain":       {"shape": "sky",     "action": "semi", "round": "solid"},
+    "homing rifle":   {"shape": "bullet",  "action": "auto", "round": "solid",     "guide": "slow"},
+    "homing missile": {"shape": "lob",     "action": "bolt", "round": "explosive", "guide": "lock"}
+  },
+  "homing_pick": {"bullet": "slow", "pellets": "slow", "lob": "lock", "sky": "lock"},
+
+  "player": {"hp": 100, "regen_wait_s": 3.0, "regen_per_s": 10.0, "box_s": 6.0,
+             "_assumed": "box_s: when the carried rounds are gone the player spends box_s at the ammo box and has a full load again. Any number of trips."},
+
+  "skills": {
+    "ref_m": 12.0, "ref_half_width_m": 0.25,
+    "s60": {"on_target": 0.60, "eye": 0.04, "vent": 0.25, "aim_s_per_rad": 0.20, "react_s": 0.40, "lead": 0.6},
+    "s90": {"on_target": 0.90, "eye": 0.10, "vent": 0.45, "aim_s_per_rad": 0.10, "react_s": 0.25, "lead": 0.9},
+    "engage_p": 0.35,
+    "_assumed": "as in data.json. engage_p: the player opens fire on a body once one aimed round would hit it this often."
+  },
+
+  "enemies": {
+    "swarm":   {"hp": 40, "rad": 0.25, "speed": [2.25, 2.75], "contact_m": 1.1, "bite": 14, "bite_s": 1.1,
+                "_given": "the new swarm: 40 hp, bite 14 every 1.1 s, about the player's walk speed (assumed 2.5 m/s, +-10% per group), an eye hit kills."},
+    "breaker": {"hp": 100, "armour": 0.08, "rad": 1.0, "walk_ms": 2.2, "stand_m": 20.0, "wind_s": 2.4, "charge_ms": 12.0, "hurt": 45, "recover_s": 2.2, "crash_s": 2.5, "dodge": 0.6,
+                "back_ms": 4.0, "crash_m": 3.0, "crash_vent_x": 2.0, "wall_hurt": 150,
+                "_given": "100 hp, the shell takes 8%, full damage only on the vent in the wind-up or for 2.5 s after a crash; the player dodges 60% of the charges.",
+                "_assumed": "walk 2.2, wind-up 2.4 s at 20 m, charge 12 m/s, hit 45, rest 2.2 s (the old code numbers). After a crash it lies 3 m from the player and its vent is twice as easy to hit. It walks back out at 4 m/s. Each charge also does wall_hurt to the walls."}
+  },
+
+  "rules": {"hunters_max": 20, "biters_max": 5, "wall_m": 6.5, "max_alive": 80, "turn_w_m_per_rad": 4.0, "turn_free_rad": 0.10, "dt": 0.1,
+            "_assumed": "The player stands still in the middle of the camp. The 20 nearest are hunters and walk to him; 5 of those at him may bite. The others stop at the wall ring (wall_m) and gnaw it with their bite. Past max_alive a wave waits."},
+
+  "scenarios": {
+    "T2": {"name": "the new siege: 180 s, about 240 swarm in growing waves, 2 breakers", "kind": "thaw",
+           "thaw_s": 180.0, "pulse_from": 0.08, "first_every_s": 22.0, "last_every_s": 3.5, "pulse_pow": 1.5,
+           "wave": [3, 29], "wave_pow": 1.5, "group_max": 12, "sides_max": 4, "spawn_m": [40.0, 55.0], "apart_m": 0.9,
+           "breaker_at_s": [95.0, 140.0], "cap_s": 215},
+    "C1": {"name": "clumps of 12 every 8 s, 8 waves, from 30 m", "kind": "rush", "n": 12, "every_s": 8.0, "waves": 8, "r": 30.0, "dir_sd": 0.6, "cap_s": 110},
+    "B1": {"name": "one breaker alone, from 30 m", "kind": "duel", "r": 30.0, "cap_s": 120},
+    "K1": {"name": "pressure: 80 swarm alive at all times for 90 s (a killed one is replaced at 40-55 m)", "kind": "endless", "n": 900, "group": 12, "spawn_m": [40.0, 55.0], "apart_m": 0.9, "cap_s": 90}
+  }
+}
