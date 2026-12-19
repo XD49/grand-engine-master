@@ -34,7 +34,7 @@ namespace GE.Survival.Swarm
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            float hgt = 874f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
+            float hgt = 934f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             S.wave.x = Mathf.Round(Row(ref y, x, w, "wave at the start", S.wave.x, 1f, 30f, "0"));
             S.wave.y = Mathf.Round(Row(ref y, x, w, "wave at the end", S.wave.y, 2f, 80f, "0"));
@@ -56,6 +56,8 @@ namespace GE.Survival.Swarm
                 if (lf) lf.settings.behindWaitS = Mathf.Round(Row(ref y, x, w, "bite from behind waits, s", lf.settings.behindWaitS, 0f, 5f, "0.0") * 4f) / 4f;
                 if (lf) { var L = lf.settings; L.fireW = Mathf.Round(Row(ref y, x, w, $"raid the fire share ({lf.RoleCount[0]})", L.fireW, 0f, 1f, "0.00") * 20f) / 20f; L.wallW = Mathf.Round(Row(ref y, x, w, $"gnaw walls share ({lf.RoleCount[1]})", L.wallW, 0f, 1f, "0.00") * 20f) / 20f; L.guardW = Mathf.Round(Row(ref y, x, w, $"guard the site share ({lf.RoleCount[2]})", L.guardW, 0f, 1f, "0.00") * 20f) / 20f; }
                 if (lf) lf.settings.keepOutM = Mathf.Round(Row(ref y, x, w, "keep-out round him (only biters inside), m", lf.settings.keepOutM, 0f, 6f, "0.0") * 10f) / 10f;
+                rg.settings.climbWallS = Mathf.Round(Row(ref y, x, w, "climb over a low wall, s", rg.settings.climbWallS, 0.3f, 5f, "0.0") * 10f) / 10f;
+                rg.settings.climbWallM = Mathf.Round(Row(ref y, x, w, "climb walls up to, m (a piece 1.2)", rg.settings.climbWallM, 0f, 3f, "0.0") * 10f) / 10f;
                 Overlay = GUI.Toggle(new Rect(x, y, w, 24f), Overlay, "  show H over hunters, B over biters", st); y += 30f;
                 rg.settings.size = Mathf.Round(Row(ref y, x, w, "body size x", rg.settings.size, 0.5f, 3f, "0.00") * 20f) / 20f;
                 { var sp = rg.settings.speedMs; float mid = (sp.x + sp.y) * 0.5f, half = (sp.y - sp.x) * 0.5f; float nm = Mathf.Round(Row(ref y, x, w, $"body speed, m/s (his walk {rg.WalkMs:0.0})", mid, 0.5f, 8f, "0.0") * 10f) / 10f; if (Mathf.Abs(nm - mid) > 0.01f) { rg.settings.speedMs = new Vector2(nm - half, nm + half); rg.Respeed(); } }

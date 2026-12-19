@@ -193,13 +193,18 @@ namespace GE.Survival.Swarm.EditorTools
             yield return Seconds(4f);
             int burn = 0; foreach (var m in made) if (m.piece.AnyBurning) burn++;
             Log($"4: the test fire: {burn} of {made.Count} sticks burning at {F.x:0},{F.z:0}");
+            /* SWARM-5: the fire role runs to the site; the site is this fire (as in the siege), not him */
+            rig.SetSite(F); rig.FollowPlayer = false; rig.Target = F; yield return Frames(3);
             int d0 = life.Drags; rig.SpawnGroup(F + new Vector3(32f, 0f, 2f), Vector3.left, 12, SwarmRig.Shape.Clump);
             bool dShot = false; float tf = Time.time;
-            while (Time.time - tf < 16f) { if (!dShot && life.Drags > d0) { dShot = true; yield return Seconds(1.2f); yield return Shot("b4_drag_side", F + new Vector3(-2f, 3.5f, -7f), F + Vector3.up * 0.3f); } yield return null; }
+            float trT = 0f;
+            while (Time.time - tf < 26f) { if (Time.time - trT > 4f) { trT = Time.time; int[] rc = new int[3]; var md = new System.Collections.Generic.Dictionary<string, int>(); float nd = 999f; for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; rc[life.RoleOf(k)]++; string mk = rig.Doing[k] + "/L" + rig.Look[k]; md[mk] = md.TryGetValue(mk, out var c) ? c + 1 : 1; nd = Mathf.Min(nd, Flat(rig.Pos[k] - F)); } Log($"4 trace t {Time.time - tf:0}: roles fire/wall/guard {rc[0]}/{rc[1]}/{rc[2]}; {string.Join(" ", md)}; nearest to the fire {nd:0.0} m; target {rig.Target.x:0},{rig.Target.z:0}"); }
+                if (!dShot && life.Drags > d0) { dShot = true; yield return Seconds(1.2f); yield return Shot("b4_drag_side", F + new Vector3(-2f, 3.5f, -7f), F + Vector3.up * 0.3f); } yield return null; }
             int moved = 0; float far = 0f; foreach (var m in made) { float d = Vector3.Distance(m.piece.Mid, m.at0); if (d > 1.5f) moved++; far = Mathf.Max(far, d); }
             int burnNow = 0; foreach (var m in made) if (m.piece.AnyBurning || m.piece.AnyHot) burnNow++;
             Check(life.Drags - d0 > 0 && moved > 0, $"4: biters at the fire: {life.Drags - d0} drags; {moved} of {made.Count} sticks moved over 1.5 m (farthest {far:0.0} m); hot now {burnNow}");
             yield return Shot("b4b_after", F + new Vector3(-3f, 6f, -9f), F);
+            rig.SetSite(host.StartPoint); rig.FollowPlayer = true;
 
             // ===== 5. gnawing the wall row =====
             rig.Clear(); Log($"5: wall cells already down from the earlier steps: {MendWalls()} (mended)"); var start = OnGround(rig, 0f, -8f); pl.Place(start + Vector3.up * 0.1f, 180f); yield return Frames(10);
@@ -360,6 +365,90 @@ namespace GE.Survival.Swarm.EditorTools
             if (only == "" || only.Contains("S")) yield return Stuck(rig, A, B);
             if (only == "" || only.Contains("M")) yield return MoveOne(rig);
             if (only == "" || only.Contains("P")) yield return Tickets(rig, A, B);
+            if (only == "" || only.Contains("C")) yield return ClimbWalls(rig, A, B);
+        }
+        // ---- C: SWARM-3, a wall one piece high they climb over (slowed); two pieces high they go round or gnaw; him up on a 2-high block ----
+        static GameObject Piece(Vector3 foot, Vector3 fwd, int level, string name)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = name;
+            go.transform.SetPositionAndRotation(foot + Vector3.up * (0.6f + 1.2f * level), Quaternion.LookRotation(fwd)); go.transform.localScale = new Vector3(1f, 1.2f, 0.3f);
+            go.AddComponent<SwarmWallCell>(); return go;
+        }
+        static IEnumerator ClimbWalls(SwarmRig rig, SwarmSleeper A, SwarmSleeper B)
+        {
+            var host = rig.Host; var pl = host.Player; var life = rig.GetComponent<SwarmLife>(); var cb = Object.FindAnyObjectByType<ColdBody>(); var RS = rig.settings;
+            rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) Object.Destroy(o.gameObject); yield return Frames(2);
+            Lead(rig, B, A); yield return Seconds(1f);
+            var fs = B.FireSpot; var fw = B.transform.forward; fw.y = 0f; fw.Normalize(); var side = Vector3.Cross(Vector3.up, fw);
+            if (cb) { cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; }
+            bool clips = Resources.Load<AudioClip>("Sfx/swarm_scrabble_wood_01") && Resources.Load<AudioClip>("Sfx/swarm_scrabble_wood_02") && Resources.Load<AudioClip>("Sfx/swarm_scrabble_wood_03");
+            Log($"C: body x{RS.size:0.00}: {rig.BodyM.x:0.00} long, back at {rig.BellyM + rig.BodyM.z:0.00} m; a piece 1.2 m; climbs walls up to {RS.climbWallM:0.0} m in {RS.climbWallS:0.0} s (flow cost {RS.climbWallCost} cells, gnaw {RS.wallCost})");
+            var made = new List<GameObject>();
+            void Gone() { foreach (var g in made) if (g) Object.Destroy(g); made.Clear(); BreakCells.Changed(); }
+            float SideOf(Vector3 p, Vector3 me) => Vector3.Dot(p - me, side);
+
+            // C1: a row of 20 pieces one high, 4 m in front of him (across the line from them); 10 come from 18 m the far side
+            var me = OnGround(rig, fs.x + side.x * 9f + fw.x * 3f, fs.z + side.z * 9f + fw.z * 3f);
+            pl.Place(me + Vector3.up * 0.1f, Quaternion.LookRotation(side).eulerAngles.y); yield return Frames(3); me = pl.transform.position;
+            for (int i = 0; i < 20; i++) made.Add(Piece(OnGround(rig, me.x + side.x * 4f + fw.x * (i - 9.5f), me.z + side.z * 4f + fw.z * (i - 9.5f)), side, 0, "GateLow" + i));
+            Physics.SyncTransforms(); BreakCells.Changed(); yield return Frames(3);
+            int c0 = rig.Climbs, cd0 = rig.ClimbsDone, g0 = life.Gnaws; rig.ClimbSMin = 99f; rig.ClimbSMax = 0f;
+            var sp = OnGround(rig, me.x + side.x * 18f, me.z + side.z * 18f); rig.SpawnGroup(sp, me - sp, 10, SwarmRig.Shape.Clump);
+            float t = Time.time; bool s1 = false, s2 = false, s3 = false; int through = 0; float firstOver = -1f;
+            while (Time.time - t < 20f)
+            {
+                int climbing = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climbing(k)) climbing++;
+                if (climbing > 0 && !s1 && rig.Climbs - c0 > 0) { yield return Seconds(0.45f); s1 = true; var ct = host.Camera.transform; yield return Shot("c1_his_camera_climb_1_high", ct.position, me + side * 4f + Vector3.up * 0.8f); } /* his camera's place, turned to the fence */
+                if (s1 && !s2 && climbing > 0) { s2 = true; var wallMid = me + side * 4f; yield return Shot("c1_side_eye_level_climb", wallMid + fw * 5.5f + side * 0.6f + Vector3.up * 1.7f, wallMid + Vector3.up * 0.9f); }
+                if (firstOver < 0f && rig.ClimbsDone - cd0 > 0) firstOver = Time.time - t;
+                yield return null;
+            }
+            for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && SideOf(rig.Pos[k], me) < 3.6f) through++;
+            int alive1 = rig.Alive, climbs1 = rig.Climbs - c0, done1 = rig.ClimbsDone - cd0, gn1 = life.Gnaws - g0; int down1 = 0; foreach (var g in made) if (g && g.GetComponent<SwarmWallCell>().Down) down1++;
+            Check(climbs1 > 0 && done1 > 0 && through >= alive1 / 2 && rig.ClimbSMin > RS.climbWallS * 0.9f && rig.ClimbSMax < RS.climbWallS * 1.2f && clips,
+                $"C1: a fence one piece high (20 pieces, 1.2 m) between him and 10: climbs started {climbs1}, over {done1}, first over after {firstOver:0.0} s; one climb took {rig.ClimbSMin:0.00}-{rig.ClimbSMax:0.00} s (slider {RS.climbWallS:0.0}); on his side now {through} of {alive1}; gnaw frames {gn1}, pieces down {down1}; clips swarm_scrabble_wood_01..03 {clips}; stills {s1}/{s2}");
+            Gone(); rig.Clear(); yield return Frames(3);
+
+            // C2: a row of 10 two high (stacked), ends open, 4 m in front of him: no climbs; round the ends (or gnaw)
+            for (int i = 0; i < 10; i++) for (int lv = 0; lv < 2; lv++) made.Add(Piece(OnGround(rig, me.x + side.x * 4f + fw.x * (i - 4.5f), me.z + side.z * 4f + fw.z * (i - 4.5f)), side, lv, $"GateHigh{i}_{lv}"));
+            Physics.SyncTransforms(); BreakCells.Changed(); yield return Frames(3);
+            c0 = rig.Climbs; g0 = life.Gnaws; rig.SpawnGroup(sp, me - sp, 10, SwarmRig.Shape.Clump); t = Time.time; float reachT = -1f; float nearMin = 99f;
+            while (Time.time - t < 22f)
+            {
+                for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { float d = Flat(rig.Pos[k] - me); if (SideOf(rig.Pos[k], me) < 3.6f) nearMin = Mathf.Min(nearMin, d); }
+                if (reachT < 0f && nearMin < 4f) reachT = Time.time - t;
+                if (!s3 && Time.time - t > 9f) { s3 = true; var wallMid = me + side * 4f; yield return Shot("c2_side_eye_level_two_high", wallMid + side * -1.5f + fw * 9f + Vector3.up * 1.7f, wallMid + side * 3f + Vector3.up * 0.6f); }
+                yield return null;
+            }
+            int down2 = 0; foreach (var g in made) if (g && g.GetComponent<SwarmWallCell>().Down) down2++;
+            Check(rig.Climbs - c0 == 0 && reachT >= 0f, $"C2: a fence two pieces high (10 x 2, 2.4 m, ends open): climbs {rig.Climbs - c0}; came round to him (on his side within 4 m) after {reachT:0.0} s (nearest {nearMin:0.0} m); gnaw frames {life.Gnaws - g0}, pieces down {down2}");
+            Gone(); rig.Clear(); yield return Frames(3);
+
+            // C3: him up on a block two pieces high (3 x 3 stacks, 2.4 m): none climbs up, no bite reaches him; they surround it
+            var bc = OnGround(rig, me.x, me.z);
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) for (int lv = 0; lv < 2; lv++)
+                    {
+                        var go = Piece(OnGround(rig, bc.x + side.x * x + fw.x * z, bc.z + side.z * x + fw.z * z), side, lv, $"GateBlock{x}{z}{lv}"); go.transform.localScale = new Vector3(1f, 1.2f, 1f); made.Add(go);
+                    }
+            Physics.SyncTransforms(); BreakCells.Changed(); yield return Frames(2);
+            pl.Teleport(bc + Vector3.up * 2.55f, Quaternion.LookRotation(side).eulerAngles.y); yield return Seconds(0.8f); /* Place snaps to the ground under the block */
+            float hy0 = pl.transform.position.y - bc.y;
+            c0 = rig.Climbs; g0 = life.Gnaws; int b0 = life.Bites; rig.SpawnGroup(sp, me - sp, 10, SwarmRig.Shape.Clump); t = Time.time;
+            float firstDown = -1f; int bitesStanding = 0, climbsStanding = 0, round4Max = 0; bool s4 = false, s5 = false; float hyMin = 99f;
+            while (Time.time - t < 25f)
+            {
+                bool standing = true; foreach (var g in made) if (g && g.GetComponent<SwarmWallCell>().Down) standing = false;
+                if (!standing && firstDown < 0f) { firstDown = Time.time - t; bitesStanding = life.Bites - b0; climbsStanding = rig.Climbs - c0; }
+                hyMin = Mathf.Min(hyMin, pl.transform.position.y - bc.y);
+                int round = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && Flat(rig.Pos[k] - bc) < 4f) round++; round4Max = Mathf.Max(round4Max, round);
+                if (!s4 && Time.time - t > 8f) { s4 = true; var ct = host.Camera.transform; yield return Shot("c3_his_camera_on_the_block", ct.position, bc + side * 4f); }
+                if (!s5 && Time.time - t > 8.5f) { s5 = true; yield return Shot("c3_side_eye_level_block", bc + side * -7f + fw * 3f + Vector3.up * 1.7f, bc + Vector3.up * 1.4f); }
+                yield return null;
+            }
+            if (firstDown < 0f) { bitesStanding = life.Bites - b0; climbsStanding = rig.Climbs - c0; }
+            Check(hy0 > 2f && bitesStanding == 0 && climbsStanding == 0 && round4Max >= 5,
+                $"C3: him up on a block two pieces high (he stood {hy0:0.00} m up, lowest {hyMin:0.00}): while it all stood: climbs {climbsStanding}, bites {bitesStanding}; round the block (within 4 m) at most {round4Max} of 10; first piece gnawed down {(firstDown < 0f ? "never (25 s)" : $"after {firstDown:0.0} s")}; after: climbs {rig.Climbs - c0}, bites {life.Bites - b0}; gnaw frames {life.Gnaws - g0}");
+            Gone(); rig.Clear(); pl.Place(me + Vector3.up * 0.1f, 0f); yield return Frames(3);
         }
         // ---- M: MOVE-1, climb a 1 m ledge (refuse 2 m), dive both bindings on flat and in deep snow, the "no", dodge 5 breaker charges ----
         static GameObject Block(string name, Vector3 foot, Vector3 fwd, Vector3 size)
