@@ -33,7 +33,7 @@ namespace GE.Survival.Move
         // ---- STAM-1: IStamina ----
         public float Top = 100f;          // the most it refills to now (the cold's cap)
         public bool NearFire;             // the refill runs faster (read only)
-        float fallTop = float.NaN; Vector3 fallLastP = new Vector3(float.NaN, 0f, 0f);
+        float fallTop = float.NaN, fallGround = float.NaN; Vector3 fallLastP = new Vector3(float.NaN, 0f, 0f);
         /* FALL-1: a drop landed: the drop, m; the loose snow under the landing, m; the hurt by the fall rules */
         public event System.Action<float, float, float> Fell; public float LastDropM { get; private set; } public float LastFallHurt { get; private set; } public int Falls { get; private set; }
         float workHold, warmth = 100f, refillWait, lastY = float.NaN; // STAM-2: the refill delay left
@@ -205,8 +205,11 @@ namespace GE.Survival.Move
         void FallStep(Walker w, Vector3 p)
         {
             bool jump = !float.IsNaN(fallLastP.x) && (p - fallLastP).sqrMagnitude > 9f; fallLastP = p;
-            if (jump || MoveAct.Busy) { fallTop = float.NaN; return; }
-            if (!w.Grounded) { fallTop = float.IsNaN(fallTop) ? p.y : Mathf.Max(fallTop, p.y); return; }
+            if (jump || MoveAct.Busy) { fallTop = fallGround = float.NaN; return; }
+            // FALL-1b (Coder 2's gate: a 2 m floor read 1.85): the drop starts at the last height he stood at, not at his first frame in the
+            // air (the walker's push down onto the ground has already taken him ~0.12 m lower by then)
+            if (!w.Grounded) { float top0 = float.IsNaN(fallGround) ? p.y : Mathf.Max(p.y, fallGround); fallTop = float.IsNaN(fallTop) ? top0 : Mathf.Max(fallTop, p.y); return; }
+            fallGround = p.y;
             if (float.IsNaN(fallTop)) return;
             float drop = fallTop - p.y; fallTop = float.NaN; if (drop < 0.5f || Settings == null) return;
             float loose = LooseUnder(p.x, p.z), hurt = Settings.fall.Hurt(drop, loose);

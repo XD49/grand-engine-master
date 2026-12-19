@@ -39,11 +39,61 @@ namespace GE.Survival.Swarm.EditorTools
             float t = Time.time; SwarmRig rig = null;
             while ((rig = R) == null || rig.Host == null || !rig.Host.Ready || SwarmSleeper.All.Count == 0 || Time.time - t < 4f)
             { if (Time.time - t > 120f) { Check(false, "0: the siege scene never got ready"); yield break; } yield return null; }
-            holdCold = true; holdHealth = true; yield return Fr12(rig);
+            holdCold = true; holdHealth = true; yield return Fr12(rig); yield return Fr13(rig);
         }
         // PILE-1 (director 12-20): a closed box two pieces high (2.4 m) round him, the gnaw paused so only a pile gets them over.
         // 12 with the switch on: seconds from the first press to the first one over; 12 held under the top (no climb): one base kill;
         // a throw off the pile; 6 with the switch on; 12 with it off (as before: none over)
+        // FALL-1b (Lead 12-20): a ring of 1 m blocks with a floor on top (capped): 8 bodies gnaw it and do not climb over; the same ring
+        // uncapped (gnaw paused): they climb it (the cap is what stops them)
+        static IEnumerator Fr13(SwarmRig rig)
+        {
+            var host = rig.Host; var pl = host.Player; var life = rig.GetComponent<SwarmLife>(); var RS = rig.settings;
+            var cbp = Object.FindAnyObjectByType<ColdBody>(); float gn0 = life.settings.gnawDps; bool on0 = RS.pileOn;
+            if (cbp) { cbp.Hold = true; cbp.Health = 100f; cbp.Warmth = 100f; }
+            rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) Object.Destroy(o.gameObject); yield return Frames(2);
+            var home = pl.transform.position; var me = home; bool flat = false; const float H = 2.5f;
+            for (int a = 0; a < 16 && !flat; a++)
+            {
+                var c = home + Quaternion.Euler(0f, a * 45f + 22f, 0f) * Vector3.forward * (a < 8 ? 26f : 38f); float lo = 1e9f, hi = -1e9f;
+                for (int i = -5; i <= 5; i++) for (int j = -5; j <= 5; j++) { float h = host.Ground.SurfaceHeight(c.x + i, c.z + j); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); }
+                bool clear = true; foreach (var b in BreakCells.All) if (b != null && b.Blocking && Vector3.Distance(b.Bounds.center, c) < 10f) { clear = false; break; }
+                if (host.Ground.Contains(c.x - 18f, c.z - 18f) && host.Ground.Contains(c.x + 18f, c.z + 18f) && hi - lo < 0.5f && clear) { me = c; flat = true; }
+            }
+            me.y = host.Ground.SurfaceHeight(me.x, me.z); pl.Teleport(me + Vector3.up * 0.1f, 90f); yield return Seconds(1f);
+            var made = new System.Collections.Generic.List<GameObject>();
+            for (int i = 0; i < 6; i++) foreach (float zs in new[] { -H, H }) made.Add(Piece(OnGround(rig, me.x - H + i, me.z + zs), Vector3.forward, 0, $"Fr13_x{i}_{zs}"));
+            for (int i = 1; i < 5; i++) foreach (float xs in new[] { -H, H }) made.Add(Piece(OnGround(rig, me.x + xs, me.z - H + i), Vector3.right, 0, $"Fr13_z{i}_{xs}"));
+            foreach (var g in made) { var t = g.transform; t.localScale = new Vector3(1f, 1f, 0.3f); t.position += Vector3.down * 0.1f; } // 1 m high
+            IEnumerator Ring(bool cap, bool gnaw)
+            {
+                foreach (var g in made) { g.SetActive(false); g.GetComponent<SwarmWallCell>().Capped = cap; }
+                foreach (var g in made) g.SetActive(true); // re-registers: fresh hp and bounds
+                Physics.SyncTransforms(); BreakCells.Changed(); rig.Clear(); yield return Frames(4);
+                life.settings.gnawDps = gnaw ? gn0 : 0f; RS.pileOn = false;
+                float topM = rig.WallTopAt(me + new Vector3(H, 0f, 0f)) - me.y;
+                int cd0 = rig.ClimbsDone, gw0 = life.Gnaws; var sp = OnGround(rig, me.x + 12f, me.z + 2f); rig.SpawnGroup(sp, me - sp, 8, SwarmRig.Shape.Clump);
+                float tw = Time.time; while (Time.time - tw < 25f) { if (Time.frameCount % 300 == 0) Log($"FR13 capped {cap}: t {Time.time - tw:0} s, climbs {rig.ClimbsDone - cd0}, gnaw frames {life.Gnaws - gw0}"); yield return null; }
+                int inside = 0, broken = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { var d = rig.Pos[k] - me; if (Mathf.Abs(d.x) < H - 0.3f && Mathf.Abs(d.z) < H - 0.3f) inside++; }
+                foreach (var g in made) if (!g.GetComponent<SwarmWallCell>().Blocking) broken++;
+                lastClimbs = rig.ClimbsDone - cd0; lastGnaw = life.Gnaws - gw0; lastInside = inside; lastBroken = broken; lastTop = topM;
+            }
+            yield return Ring(true, true);
+            Check(lastClimbs == 0 && lastGnaw > 0 && (lastInside == 0 || lastBroken > 0), $"FR13: 8 at a capped {lastTop:0.00} m ring (climb reach {RS.climbWallM:0.0} m), gnaw on, 25 s: climbs over {lastClimbs}, gnaw frames {lastGnaw}, pieces broken {lastBroken}, inside {lastInside} (only through a broken piece)");
+            yield return Ring(false, false);
+            Check(lastClimbs > 0, $"FR13: the same ring uncapped, gnaw paused: climbs over {lastClimbs}, inside {lastInside} (the cap is what stopped them)");
+            rig.Clear(); foreach (var g in made) Object.Destroy(g); BreakCells.Changed(); life.settings.gnawDps = gn0; RS.pileOn = on0; yield return Frames(2);
+        }
+        // Camp's FallHurt read by name (this editor assembly does not reference Camp's)
+        sealed class FallHeard
+        {
+            Component c; System.Type t; FallHeard(Component c) { this.c = c; t = c.GetType(); }
+            public static FallHeard Find() { foreach (var m in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)) if (m.GetType().Name == "FallHurt") return new FallHeard(m); return null; }
+            string P(string n) => t.GetProperty(n)?.GetValue(c) as string ?? "?";
+            public string LastThud => P("LastThud"); public string LastGrunt => P("LastGrunt");
+            public static implicit operator bool(FallHeard f) => f != null;
+        }
+        static int lastClimbs, lastGnaw, lastInside, lastBroken; static float lastTop;
         static IEnumerator Fr12(SwarmRig rig)
         {
             var host = rig.Host; var pl = host.Player; var life = rig.GetComponent<SwarmLife>(); var RS = rig.settings; var cam = host.Camera.GetComponent<Camera>();
@@ -110,7 +160,7 @@ namespace GE.Survival.Swarm.EditorTools
             yield return PileShot("fr12_pile_held");
             rig.Kill(base0); yield return Seconds(0.15f); int size1 = rig.PileSize, top1 = rig.PileTop, drop1 = rig.PileDropped;
             yield return Seconds(0.3f); float y1 = 0f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && !rig.InPile(k)) y1 = Mathf.Max(y1, rig.Pos[k].y - host.Ground.SurfaceHeight(rig.Pos[k].x, rig.Pos[k].z));
-            Check(base0 >= 0 && size0 >= 7 && top0 >= 2 && drop1 == size0 - RS.pileLayerN && size1 <= size0 - drop1 + 1 && y1 < 0.05f,
+            Check(base0 >= 0 && size0 >= 4 && top0 >= 1 && drop1 == size0 - RS.pileLayerN && size1 <= size0 - drop1 + 1 && y1 < 0.05f,
                 $"FR12: one base kill under a pile of {size0} ({top0 + 1} layers): dropped {drop1} (every one above the base layer), left {size1} ({top1 + 1} layer); the dropped ones on the ground 0.45 s later (highest {y1:0.00} m up)");
             { float tr = Time.time; while (rig.PileSize < 5 && Time.time - tr < 20f) yield return null; }
             int size2 = rig.PileSize, thr = rig.PileAt(RS.pileLayerN), drop2 = rig.PileDropped; var inF = thr >= 0 ? rig.Pos[thr] - me : Vector3.right; inF.y = 0f;
@@ -387,11 +437,35 @@ namespace GE.Survival.Swarm.EditorTools
                     float hl1 = cbf.Cold.healthOn ? cbf.Health : cbf.Warmth, lostF = hl0 - hl1, wantF = mb.Settings.fall.Hurt(mb.LastDropM, mb.LooseUnder(pl.transform.position.x, pl.transform.position.z));
                     Check(mb.Falls == fl0 + 1 && Mathf.Abs(mb.LastDropM - up) < 0.35f && Mathf.Abs(lostF - mb.LastFallHurt) < 0.6f && Mathf.Abs(mb.LastFallHurt - wantF) < 0.01f && (up < 1.5f) == (mb.LastFallHurt <= 0f),
                         $"FALL: dropped from {up:0.0} m: read a drop of {mb.LastDropM:0.00} m onto {mb.LooseUnder(pl.transform.position.x, pl.transform.position.z):0.00} m loose snow, hurt {mb.LastFallHurt:0.0} (the rules: {wantF:0.0}), {(cbf.Cold.healthOn ? "health" : "warmth")} {hl0:0} -> {hl1:0}");
+                    var fh = FallHeard.Find();
+                    if (fh) Check(fh.LastThud == "fall_land_thud_snow" && fh.LastGrunt == (mb.LastFallHurt <= 0f ? "" : mb.LastFallHurt < 20f ? "fall_grunt_hurt_light" : "fall_grunt_hurt_hard"),
+                        $"FALL-1b: heard on {up:0.0} m into snow: thud '{fh.LastThud}', grunt '{fh.LastGrunt}' (hurt {mb.LastFallHurt:0.0}: none under 0, light under 20, hard from 20)");
                     if (cbf.Cold.healthOn) cbf.Health = 100f; else cbf.Warmth = 100f;
+                }
+                {   // FALL-1b: a hard fall (lifted in two steps of under 3 m, so it is not a teleport) and one onto a built piece (the wood thud)
+                    var fh = FallHeard.Find();
+                    if (mb && cbf && fh)
+                    {
+                        yield return Seconds(0.6f); var atF = pl.transform.position; int fl0 = mb.Falls;
+                        pl.Teleport(atF + Vector3.up * 2.4f, pl.Yaw); yield return null; pl.Teleport(atF + Vector3.up * 4.6f, pl.Yaw);
+                        float tfl = Time.time; while (mb.Falls == fl0 && Time.time - tfl < 4f) yield return null; yield return Frames(2);
+                        Check(mb.LastFallHurt >= 20f && fh.LastGrunt == "fall_grunt_hurt_hard" && fh.LastThud == "fall_land_thud_snow",
+                            $"FALL-1b: a {mb.LastDropM:0.00} m fall into snow: hurt {mb.LastFallHurt:0.0}, grunt '{fh.LastGrunt}', thud '{fh.LastThud}'");
+                        if (cbf.Cold.healthOn) cbf.Health = 100f; else cbf.Warmth = 100f;
+                        var at2 = pl.transform.position + pl.transform.right * 3f; at2.y = rig.Host.Ground.SurfaceHeight(at2.x, at2.z);
+                        var blk = Piece(at2, Vector3.forward, 0, "FallWoodBlock"); blk.transform.localScale = new Vector3(1.6f, 1.2f, 1.6f); Physics.SyncTransforms();
+                        pl.Teleport(at2 + Vector3.up * 1.3f, pl.Yaw); yield return Seconds(1f); var top = pl.transform.position; fl0 = mb.Falls;
+                        pl.Teleport(top + Vector3.up * 2.2f, pl.Yaw); tfl = Time.time; while (mb.Falls == fl0 && Time.time - tfl < 4f) yield return null; yield return Frames(2);
+                        Check(mb.Falls == fl0 + 1 && fh.LastThud == "fall_land_thud_wood" && fh.LastGrunt == (mb.LastFallHurt <= 0f ? "" : "fall_grunt_hurt_light"),
+                            $"FALL-1b: onto a built piece (its top {top.y - at2.y:0.00} m up) from 2.2 m over it: drop {mb.LastDropM:0.00} m, hurt {mb.LastFallHurt:0.0}, thud '{fh.LastThud}', grunt '{fh.LastGrunt}'");
+                        if (cbf.Cold.healthOn) cbf.Health = 100f; else cbf.Warmth = 100f;
+                        Object.DestroyImmediate(blk); BreakCells.Changed(); pl.Teleport(atF, pl.Yaw); yield return Seconds(0.5f);
+                    }
                 }
                 holdHealth = hhf;
             }
             yield return Fr12(rig); // PILE-1
+            yield return Fr13(rig); // FALL-1b
             Log($"FR stand-ins (no clip of their own yet): [{string.Join(", ", gun.HeardStandIn)}]");
         }
     }

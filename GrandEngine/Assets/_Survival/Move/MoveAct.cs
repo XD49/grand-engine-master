@@ -97,7 +97,7 @@ namespace GE.Survival.Move
                 if (Physics.Raycast(feet + Vector3.up * y, d, out var hf, rad + S.climbReachM, ~0, QueryTriggerInteraction.Ignore) && hf.collider != cc && !hf.collider.attachedRigidbody && Vector3.Dot(hf.normal, Vector3.up) < 0.6f) { face = hf; hitFace = true; break; }
             if (!hitFace) { LedgeNote = "no face within reach"; return false; }
             var over = face.point + d * 0.3f; over.y = feet.y + S.climbMaxM + 2f;
-            if (!Physics.Raycast(over, Vector3.down, out var hTop, S.climbMaxM + 2f + 0.5f, ~0, QueryTriggerInteraction.Ignore) || hTop.collider == cc) { LedgeNote = $"face {face.collider.name} at {face.distance:0.00} m: no top"; return false; }
+            if (!Physics.Raycast(over, Vector3.down, out var hTop, S.climbMaxM + 2f + 0.5f, ~0, QueryTriggerInteraction.Ignore) || hTop.collider == cc) { LedgeNote = $"face {face.collider.name} at {face.distance:0.00} m (y {face.point.y - feet.y:0.00} over his feet, normal {face.normal}): no top ({NoTopWhy(over, S.climbMaxM + 2.5f, feet.y)})"; return false; }
             r = hTop.point.y - feet.y;
             if (r > S.climbMaxM + 0.02f) { tooHigh = true; LedgeNote = $"face {face.collider.name}: top {r:0.00} m, too high"; return false; }
             if (r < S.climbMinM) { LedgeNote = $"face {face.collider.name}: top {r:0.00} m, a step"; return false; }
@@ -108,6 +108,14 @@ namespace GE.Survival.Move
             top = stand; LedgeNote = "ok"; return true;
         }
 
+        // FALL-1b: what the top ray met (all hits, his own capsule marked), for the ledge note
+        string NoTopWhy(Vector3 o, float len, float feetY)
+        {
+            var hs = Physics.RaycastAll(o, Vector3.down, len, ~0, QueryTriggerInteraction.Ignore); System.Array.Sort(hs, (x, y) => x.distance.CompareTo(y.distance));
+            var sb = new System.Text.StringBuilder($"from {o.y - feetY:0.00} m over his feet, {hs.Length} hits:");
+            foreach (var h in hs) sb.Append($" {h.collider.name}{(h.collider == cc ? " (his own)" : "")} at {h.point.y - feetY:0.00}");
+            return sb.ToString();
+        }
         bool Pay(float cost)
         {
             if (!body || body.Spec == null || !body.Spec.usesStamina) return true;

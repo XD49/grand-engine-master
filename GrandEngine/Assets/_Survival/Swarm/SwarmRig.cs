@@ -188,7 +188,7 @@ namespace GE.Survival.Swarm
         int Idx(Vector3 p) { var c = CellOf(p); return c.y * fnx + c.x; }
         void Walls()
         {
-            System.Array.Clear(wall, 0, wall.Length); for (int q = 0; q < topAll.Length; q++) topAll[q] = -1e9f; var all = BreakCells.All; if (wallCells.Length < all.Count) wallCells = new IBreakCell[all.Count];
+            System.Array.Clear(wall, 0, wall.Length); for (int q = 0; q < topAll.Length; q++) topAll[q] = -1e9f; var all = BreakCells.All; if (capped == null || capped.Length != wall.Length) capped = new byte[wall.Length]; else System.Array.Clear(capped, 0, capped.Length); if (wallCells.Length < all.Count) wallCells = new IBreakCell[all.Count];
             for (int w = 0; w < all.Count; w++)
             {
                 var c = all[w]; wallCells[w] = c; if (c == null || !c.Blocking) continue; var b = c.Bounds; if (!InWindow(b.max) && !InWindow(b.min)) continue; var a0 = CellOf(b.min); var a1 = CellOf(b.max);
@@ -197,13 +197,14 @@ namespace GE.Survival.Swarm
                     // when the top is out of reach: 3+ high, Lead 12-19). A piece starting above wallBandM over the ground blocks nothing:
                     // the bodies walk under it (a piece left hanging when the one under it broke: Grid has no support rule)
                     int c2 = j * fnx + i; if (b.max.y > topAll[c2]) { topAll[c2] = b.max.y; wallId[c2] = w; }
+                    if (c is ICapped cp && cp.Capped) capped[c2] = 1; // FALL-1b: a capped top (a floor over it): gnawed, piled to bite height, never climbed onto
                     if (b.min.y > hgt[c2] + settings.wallBandM) continue;
                     if (wall[c2] == 0 || b.max.y > wallTop[c2]) wallTop[c2] = b.max.y;
                     if (wall[c2] == 0 || b.min.y < lowMin[c2]) { lowMin[c2] = b.min.y; wallLow[c2] = w; }
                     wall[c2] = 1;
                 }
             }
-            for (int c2 = 0; c2 < wall.Length; c2++) if (wall[c2] != 0) { wallTop[c2] = Mathf.Max(wallTop[c2], topAll[c2]); if (wallTop[c2] - hgt[c2] <= settings.climbWallM) wall[c2] = 2; }
+            for (int c2 = 0; c2 < wall.Length; c2++) if (wall[c2] != 0) { wallTop[c2] = Mathf.Max(wallTop[c2], topAll[c2]); if (wallTop[c2] - hgt[c2] <= settings.climbWallM && capped[c2] == 0) wall[c2] = 2; }
             wallCol.Clear(); wallsSeen = BreakCells.Version; wallsClimbM = settings.climbWallM; wallsVer++; // the flow rebuilds when the walls or the climb height (slider) change
         }
         // the wall cell the flow leads it into next (it gnaws that), or null
@@ -618,7 +619,7 @@ namespace GE.Survival.Swarm
         readonly List<Pile> piles = new List<Pile>(); readonly Pile[] pileOf = new Pile[Max];
         readonly float[] pressFrom = new float[Max], pressSeen = new float[Max], pileT = new float[Max], pileDur = new float[Max], pileDropTo = new float[Max];
         readonly Vector3[] pileFrom = new Vector3[Max]; readonly byte[] pileRise = new byte[Max];
-        byte[] capped; // FALL-1 capped tops (ICapped): set in Walls() once Core has the interface; none yet
+        byte[] capped; // FALL-1b capped tops (ICapped), set in Walls()
         bool Capped(int c) => capped != null && c >= 0 && c < capped.Length && capped[c] != 0;
         public int PileJoins, PileClimbs, PileCollapses, PileDropped, PileLayerMost; public float FirstPressT = -1f, RiseSMin = 99f; // read-outs (gates)
         public int Piles => piles.Count; public static bool PileWhy; float pileWhyT;

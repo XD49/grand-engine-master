@@ -161,8 +161,9 @@ namespace GE.Survival.Swarm
     }
 
     // one gnawable wall cell for the playground (Coder 2's real walls implement IBreakCell the same way)
-    public sealed class SwarmWallCell : MonoBehaviour, IBreakCell
+    public sealed class SwarmWallCell : MonoBehaviour, IBreakCell, ICapped
     {
+        public bool Capped { get; set; } // FALL-1b gate: stands in for a floor on its top (Grid sets it on its own walls)
         public float hp = 30f; float hp0; Bounds b; bool down; Vector3 home; Quaternion rot0; float shakeT = -9f;
         public bool Blocking => !down;
         public Bounds Bounds => b;
