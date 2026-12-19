@@ -911,6 +911,7 @@ namespace GE.Survival.Swarm.EditorTools
             float th2 = A.Thaw; int p2 = A.Pulses;
             { // H2 flake hunt (12-19): every frame the fire reads lit again in the out window, say what burns and where
                 float tq = Time.time; int litLogs = 0, litFrames = 0, pw = A.Pulses;
+                var atDouse = new Dictionary<GE.Survival.Fire.WoodPiece, Vector3>(); foreach (var pc in W.W.Pieces) atDouse[pc] = pc.Mid;
                 while (Time.time - tq < 12f)
                 {
                     if (A.Pulses != pw) { pw = A.Pulses; Log($"H2 pulse at {Time.time - tq:0.00} s in the out window; lit {A.FireLit}; face {A.FaceC:0.0} C; alive {rig.Alive}"); }
@@ -923,6 +924,8 @@ namespace GE.Survival.Swarm.EditorTools
                             foreach (var g in W.W.Groups) if (g.Burning > 0) sb.Append($"[at {Flat(g.At - spot):0.00} m, burning {g.Burning}, kw {g.Kw:0.00}, carried {g.CarriedKw:0.00}, held {g.Held}, r {g.Radius:0.00}] ");
                             int nb = 0, ne = 0, nbFar = 0; foreach (var pc in W.W.Pieces) for (int i = 0; i < pc.S.Length; i++) { bool far = Flat(pc.Mid - spot) > 8f; if (pc.S[i].S == GE.Survival.Fire.SegState.Burning) { if (far) nbFar++; else nb++; } if (pc.S[i].S == GE.Survival.Fire.SegState.Ember && !far) ne++; }
                             Log($"H2 lit again at {Time.time - tq:0.00} s (frame {Time.frameCount}): segs burning {nb} (beyond 8 m {nbFar}), ember {ne}; groups {sb}; face {A.FaceC:0.0} C; alive {rig.Alive}");
+                            foreach (var pc in W.W.Pieces) { if (!pc.AnyBurning || Flat(pc.Mid - spot) > 8f) continue; bool known = atDouse.TryGetValue(pc, out var m0);
+                                Log($"H2 burning piece {pc.Kind} {pc.Cm:0.0} cm, {Vector3.Distance(pc.A, pc.B):0.00} m, mid {Flat(pc.Mid - spot):0.00} m from the spot; {(known ? $"there at the douse, moved {Vector3.Distance(pc.Mid, m0):0.00} m (from {Flat(m0 - spot):0.00} m)" : "NEW since the douse")}; carried {pc.Carried}, held {pc.Held}"); }
                         }
                     }
                     yield return null;
