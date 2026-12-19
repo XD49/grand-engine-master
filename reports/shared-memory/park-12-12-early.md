@@ -1128,3 +1128,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 2 asked to fast-forward survival/siege-join to 78e2b791 (isPlaying check first; delivery over Remote Control NOT confirmed) and to fix GridPlayTools' empty-box check afterwards. Until its report the laptop is still 4cb486f6.
 - Coder 4 standing by; parked small notes: magazines dark on a dark crate, refill line shown twice.
 - Director asked about the body: one world and siege both use AnimSettings default "B no pack" (hooded man) since 12-14; he remembered a grey low-poly body. No change asked yet (F7 cycles bodies).
+
+## Update 245 (12-20 ~03:05) BOX-1 + x1.45 READY ON THE LAPTOP
+- Coder 2 merged: survival/siege-join = 1ee9fd5a (78e2b791 fast-forward + its GridPlayTools follow-up: new box comes full). Compile 0 errors; editor open on Survival_SiegePlay, not in Play. GridPlayGate NOT run (waits for the Lead to say the laptop is free). Awaiting the director's play and verdict; Coder 4 standing by.
