@@ -1086,3 +1086,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 233 (12-20 evening)
 - DECIDED: start at night 20:00, fully dark, no last light; fallen trees to drag to fires; wreck procedural later (hand-placed first). CRASH-1 v02 ordered to the Level Designer (ArtSource/Levels/CrashSite/v02). Coder 4 still finishing FIRST-RAID-1 (regression run); crash-site + Watcher import to the Coder not ordered yet.
+
+## Update 234 (12-20 evening)
+- Coder 4 delivered FIRST-RAID-1: coder4/pull1-wip @ 1872284a (includes siege-join merge fa500548). Preset on: rifle only, health 20, 40 alive, breaker from thaw 0.75, thaw 120 s, 12 spare mags. Bot finishes: 36 kills of 76, 0 bites, 360 rounds (20% hits), 40 alive at the thaw = too safe. Gates FR0-FR8, SiegeGate, SiegeTwo ok.
+- Lead gate: NOT to the laptop yet. Ordered FIRST-RAID-1b (muzzle flash at the hip, rifle reads as a pistol, status line still lists other weapons, breaker glow in fog, name the lever for "never bitten"). Ordered SND-RAID-1 to Sound (snow hit, wood hit, reload end, bite, casings, wave cue; CC0). Still sent to the director.
+- After 1b passes: Coder 2 merges into survival/siege-join on the laptop (isPlaying check first). CRASH-1 v02 with the Level Designer still running.
