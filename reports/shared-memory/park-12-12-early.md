@@ -1204,3 +1204,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director: Watcher 1000 m, stays ~2.2 km out, no land-hiding rule, day fog hides it, bright gaze beam always seen. WORLD-CW-2 ordered from Coder 3 (local_99a8599c...), same branch, not merged.
 - Animation: plan yes, all clips redone from Mixamo, order confirmed. Base mesh = CGTrader link (in animation-redo-mixamo). Download blocked by CGTrader login; Mixamo needs his Adobe sign-in too. Nothing ordered from coders/Art yet.
 - Coder 2: siege-join @ 0992e718 (FALL-1a merged) on the laptop. Coder 4: PILE-1 + FALL-1b in progress (fall measure from last grounded height; 1 m -> 2 m floor climb fix).
+
+## Update 259 (12-20 late morning) mannequin rigged, rifle clips in, PILE-1 passed
+- Animation: Mannequin_v02 (Art 2c91507b) rigged by the Lead in Mixamo via the director's Chrome; rigged body + 49 rifle clips on main 34ba8b46 (ArtSource/Characters/BaseMesh/v01/mixamo/). Art has MANNEQUIN-2b (re-mark zones on the rigged body, split, test 5 clips), queued. No coder has the in-game animation job yet: asked the director (Coder 3 after the Watcher test, or a new coder).
+- Standing OK: Lead fetches free assets through his Chrome, asks only when money is involved (memory chrome-downloads-standing-ok).
+- Coder 4: PILE-1 cfd27ec2 on coder4/pull1-wip PASSED as a try, switch off. Gaps for the director: camera wedge stops a pile behind him, 12 bodies take ~19 s and 1 gets over, 6 never get over 2.4 m, piles split. Now on FALL-1b, then H2.
+- Coder 3: WORLD-CW-2 four seeds running. Fog finding: 90% at 135 m, 99% at 515 m, total at 820 m; Clear weather does not change it, so the Watcher body is never seen from the spawn today.
