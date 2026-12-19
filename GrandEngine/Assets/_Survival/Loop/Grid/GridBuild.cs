@@ -30,6 +30,13 @@ namespace GE.Survival.Loop.Grid
     //     kind); standing within boxTakeM tops the spares up one magazine a beat (boxBeatS) while below the maximum, every time
     //     (no leave-and-return or only-when-dry rule). Seen: a magazine leaves its stack, the count ticks; heard: reload_end a
     //     magazine; empty: the stack is gone and one dry click as you step up. Filling it from the pack still works.
+    //   FLOOR-1 (director 12-20): a FLOOR unit, one cell, on a wall top of ANY height (systemic: the player decides), its top flush
+    //     with that level's top. A unit is HELD when a path of at most floorReachN floor units (4 ways, same level) leads to a
+    //     CAPPED unit (a standing wall piece, held down to the ground, right under it). Placing: on a wall top, or beside a held
+    //     floor within the reach. After every break or take-back the units that lost their hold are booked to fall one at a
+    //     time outward from the change: each creaks floorCreakS first (a shake, a tilt toward the gap, a low crack), then
+    //     falls (its collider off at once: he and the ammo box on it drop with it), lands on what is under it, splits into
+    //     planks with no colliders. A support set back before a unit's turn saves it. floorSticks sticks a unit.
     [DefaultExecutionOrder(9600)]
     public sealed class GridBuild : MonoBehaviour, IWallStack
     {
@@ -39,19 +46,24 @@ namespace GE.Survival.Loop.Grid
         [Tooltip("BOX-1: magazines (of the gun in hand's kind) a new ammo box holds")] public int boxFullMags = 10;
         [Tooltip("BOX-1: one magazine from the box to his spares every this many s while he stands by it")] public float boxBeatS = 0.4f;
         public int BoxBeats, BoxDryClicks; // BOX-1 read-outs (gates)
+        [Header("the floor (FLOOR-1)")] public int floorSticks = 2;
+        [Tooltip("FLOOR-1: a floor unit holds while a path of at most this many floor units leads to a capped unit (one right on a wall top)")] public int floorReachN = 3;
+        [Tooltip("FLOOR-1: a unit that lost its hold creaks this long, then falls, s")] public float floorCreakS = 0.6f;
+        [Tooltip("FLOOR-1: the next unit of a crumble falls this much later, s (one at a time, outward)")] public float floorStepS = 0.3f;
+        public int FloorsLaid, FloorsFallen, FloorCrumbles; // read-outs (gates)
 
-        public enum Piece { None, Wall, Box, Slab, BigSlab }
+        public enum Piece { None, Wall, Box, Slab, BigSlab, Floor }
         public Piece Holding { get; private set; }
         public sealed class Cell { public Vector2Int K; public Vector3 At; public bool Valid; public float Spread; public AmmoBox Box; }
-        public sealed class Slab { public Vector3 At; public float Yaw, R; public Transform Root; public readonly Dictionary<Vector2Int, Cell> Cells = new Dictionary<Vector2Int, Cell>(); public readonly List<GridWall> Walls = new List<GridWall>(); public int ValidN; public MeshFilter View; }
-        public sealed class AmmoBox { public Slab S; public Cell C; public Transform Root; public int Mags, Shells, Rifle; /* GUN-4: rifle magazines */ public readonly List<GameObject> Shown = new List<GameObject>(); public bool In; public int MarkMags = -1, MarkShells = -1, MarkRifle = -1; public float FlyT = -9f, BeatT = -9f; }
+        public sealed class Slab { public Vector3 At; public float Yaw, R; public Transform Root; public readonly Dictionary<Vector2Int, Cell> Cells = new Dictionary<Vector2Int, Cell>(); public readonly List<GridWall> Walls = new List<GridWall>(); public readonly List<GridFloor> Floors = new List<GridFloor>(); public int ValidN; public MeshFilter View; }
+        public sealed class AmmoBox { public Slab S; public Cell C; public Transform Root; public int Mags, Shells, Rifle; /* GUN-4: rifle magazines */ public readonly List<GameObject> Shown = new List<GameObject>(); public bool In; public int MarkMags = -1, MarkShells = -1, MarkRifle = -1; public float FlyT = -9f, BeatT = -9f; public GridFloor On; /* FLOOR-1: set on a floor unit */ }
         public readonly List<Slab> Slabs = new List<Slab>();
         public readonly List<AmmoBox> Boxes = new List<AmmoBox>();
         public int Placed, Removed, Refused, BoxTakes, BoxFills, BoxEmptyVisits, WallStages; public string LastLine = "";
 
         WoodFireRig rig; LoopInventory inv; OneRig one; LoopGun gun;
-        Material stoneMat, woodMat, darkMat, ghostOk, ghostNo, cellMat, crateMat, magMat;
-        Transform root, ghost, ghostPole; readonly Transform[] ghostArms = new Transform[4]; GameObject ghostWall, ghostBox, ghostSlab; float readT;
+        Material floorMat, stoneMat, woodMat, darkMat, ghostOk, ghostNo, cellMat, crateMat, magMat;
+        Transform root, ghost, ghostPole; readonly Transform[] ghostArms = new Transform[4]; GameObject ghostWall, ghostBox, ghostSlab, ghostFloor; GridFloor aimFloor; float aimTopY; float readT;
         bool aimOk; string aimWhy = ""; Slab aimSlab; Cell aimCell; Vector2Int aimK; int aimLv; Vector3 aimAt; bool aimHas;
         public Vector2Int AimK => aimK; public int AimLevel => aimLv; public bool AimOk => aimOk; public string AimWhy => aimWhy; public bool GhostPole => ghostPole && ghostPole.gameObject.activeSelf;
         public static bool GateB, GateLeft, GateRight; // the gate's presses (real input is read too)
@@ -67,7 +79,7 @@ namespace GE.Survival.Loop.Grid
             if (LoopRig.MouseHint != hintMine) { hintPrev = LoopRig.MouseHint; hintMine = Hint; LoopRig.MouseHint = hintMine; }
             Keys();
             if ((readT += Time.deltaTime) >= reReadS) { readT = 0f; foreach (var s in Slabs) Read(s); }
-            Aim(); Ghost(); Views(); BoxesTick();
+            Aim(); Ghost(); Views(); BoxesTick(); FloorsTick();
         }
 
         // ---------------- GRID-1b: the playground never blocks on gathering (director 12-19 "no stone") ----------------
@@ -124,21 +136,21 @@ namespace GE.Survival.Loop.Grid
         }
         public void Cycle()
         {
-            Holding = Holding == Piece.None ? (Slabs.Count == 0 ? Piece.Slab : Piece.Wall) : Holding == Piece.Wall ? Piece.Box : Holding == Piece.Box ? Piece.Slab : Holding == Piece.Slab ? Piece.BigSlab : Piece.None;
+            Holding = Holding == Piece.None ? (Slabs.Count == 0 ? Piece.Slab : Piece.Wall) : Holding == Piece.Wall ? Piece.Floor : Holding == Piece.Floor ? Piece.Box : Holding == Piece.Box ? Piece.Slab : Holding == Piece.Slab ? Piece.BigSlab : Piece.None;
             Say(Holding == Piece.None ? "build mode off" : $"build: {Name(Holding)} ({Cost(Holding)})   left mouse: set   right mouse: take back   B: next piece");
             Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f);
         }
         public void Hold(Piece p) { Holding = p; }
-        static string Name(Piece p) => p == Piece.Wall ? "WOOD WALL" : p == Piece.Box ? "AMMO BOX" : p == Piece.Slab ? "STONE SLAB" : p == Piece.BigSlab ? "BIG SLAB (8 m, test)" : "";
-        string Cost(Piece p) => p == Piece.Wall ? $"{wallSticks} sticks, you have {inv.Inv.CountOf("stick")}" : p == Piece.Box ? $"{boxSticks} sticks, you have {inv.Inv.CountOf("stick")}" : $"{slabStones} stones, you have {inv.Inv.CountOf("cobble")}";
-        string Need(Piece p) => p == Piece.Wall || p == Piece.Box ? "stick" : "cobble";
-        int NeedN(Piece p) => p == Piece.Wall ? wallSticks : p == Piece.Box ? boxSticks : slabStones;
+        static string Name(Piece p) => p == Piece.Wall ? "WOOD WALL" : p == Piece.Floor ? "FLOOR" : p == Piece.Box ? "AMMO BOX" : p == Piece.Slab ? "STONE SLAB" : p == Piece.BigSlab ? "BIG SLAB (8 m, test)" : "";
+        string Cost(Piece p) => p == Piece.Wall ? $"{wallSticks} sticks, you have {inv.Inv.CountOf("stick")}" : p == Piece.Floor ? $"{floorSticks} sticks, you have {inv.Inv.CountOf("stick")}" : p == Piece.Box ? $"{boxSticks} sticks, you have {inv.Inv.CountOf("stick")}" : $"{slabStones} stones, you have {inv.Inv.CountOf("cobble")}";
+        string Need(Piece p) => p == Piece.Wall || p == Piece.Box || p == Piece.Floor ? "stick" : "cobble";
+        int NeedN(Piece p) => p == Piece.Wall ? wallSticks : p == Piece.Box ? boxSticks : p == Piece.Floor ? floorSticks : slabStones;
 
         void Left()
         {
             // a box under the crosshair takes your carried ammo, whatever piece is held
             var box = AimedBox(); if (box != null) { Fill(box); return; }
-            if (!aimHas || !aimOk) { Refuse(aimHas ? aimWhy : "aim at the ground within reach"); return; }
+            if (!aimHas || !aimOk) { Refuse(aimHas || aimWhy != "" ? aimWhy : "aim at the ground within reach"); return; }
             if (inv.Inv.CountOf(Need(Holding)) < NeedN(Holding)) { Refuse($"the {Name(Holding).ToLowerInvariant()} needs {Cost(Holding)}"); return; }
             var took = new List<object>(); for (int i = 0; i < NeedN(Holding); i++) took.Add(inv.TakeOne(Need(Holding)));
             Object made = null;
@@ -146,7 +158,8 @@ namespace GE.Survival.Loop.Grid
             {
                 case Piece.Slab: case Piece.BigSlab: made = SetSlab(aimAt, CamYaw(), Holding == Piece.BigSlab ? bigSlabR : slabR).Root; break;
                 case Piece.Wall: made = SetWall(aimSlab, aimK, aimLv); break;
-                case Piece.Box: made = SetBox(aimSlab, aimCell).Root; break;
+                case Piece.Box: made = (aimFloor ? SetBox(aimSlab, aimCell, aimFloor) : SetBox(aimSlab, aimCell)).Root; break;
+                case Piece.Floor: made = SetFloor(aimSlab, aimK, aimLv, aimTopY); break;
             }
             paid[made] = took;
             Placed++;
@@ -154,19 +167,26 @@ namespace GE.Survival.Loop.Grid
         void Right()
         {
             var box = AimedBox();
-            if (box != null) { Give(box.Root, Piece.Box); if (gun && box.Mags + box.Shells > 0) gun.TopUp(box.Mags, box.Shells, 999, 999); if (gun && box.Rifle > 0) gun.TopUpRifle(box.Rifle, 999); box.C.Box = null; Boxes.Remove(box); Destroy(box.Root.gameObject); Removed++; Say("the ammo box taken back (its ammo to you, what fits)"); Sfx.Play("pickup_rustle", Me, 0.5f); return; }
-            var w = AimedWall();
+            if (box != null) { Give(box.Root, Piece.Box); if (gun && box.Mags + box.Shells > 0) gun.TopUp(box.Mags, box.Shells, 999, 999); if (gun && box.Rifle > 0) gun.TopUpRifle(box.Rifle, 999); if (box.C != null && box.C.Box == box) box.C.Box = null; if (box.On) box.On.Unride(box.Root); Boxes.Remove(box); Destroy(box.Root.gameObject); Removed++; Say("the ammo box taken back (its ammo to you, what fits)"); Sfx.Play("pickup_rustle", Me, 0.5f); return; }
+            var fl = AimedFloor(out float fd);
+            var w = AimedWall(fd);
+            if (fl != null && w == null)
+            {
+                if (!CanTakeFloor(fl, out var whyF)) { Refuse(whyF); return; }
+                fl.S.Floors.Remove(fl); Give(fl, Piece.Floor); var fat = fl.transform.position; Destroy(fl.gameObject); Removed++;
+                Reshape(fl.S, fl.K, fl.Level - 1); Support(fl.S, fat); Say($"the floor unit taken up: its sticks back ({inv.Inv.CountOf("stick")} sticks)"); Sfx.Play("log_drop_snow", fat, 0.4f, 1.2f); Sfx.Play("pickup_rustle", Me, 0.35f, 1.1f); return;
+            }
             if (w != null)
             {
                 if (w.Blocking && !CanTake(w, out var why)) { Refuse(why); return; }
                 foreach (var s in Slabs) s.Walls.Remove(w); if (w.Stage < 3) Give(w, Piece.Wall); Destroy(w.gameObject); Removed++;
-                ReshapeAround(w.S, w.K, w.Level); WindDrop(w);
+                ReshapeAround(w.S, w.K, w.Level); WindDrop(w); Support(w.S, w.transform.position);
                 Say(w.Stage < 3 ? $"the wall piece taken down: its sticks back ({inv.Inv.CountOf("stick")} sticks)" : "the broken piece cleared"); Sfx.Play("log_drop_snow", w.Mid, 0.5f); Sfx.Play("pickup_rustle", Me, 0.35f, 1.1f); return;
             }
             var sl = AimedSlab();
             if (sl != null)
             {
-                bool used = sl.Walls.Count > 0; foreach (var b in Boxes) if (b.S == sl) used = true;
+                bool used = sl.Walls.Count > 0 || sl.Floors.Count > 0; foreach (var b in Boxes) if (b.S == sl) used = true;
                 if (used) { Refuse("take its walls and boxes back first"); return; }
                 Give(sl.Root, sl.R > slabR + 0.01f ? Piece.BigSlab : Piece.Slab); Slabs.Remove(sl); Destroy(sl.Root.gameObject); Removed++; Say("the slab taken up"); Sfx.Play("stone_clack", Me, 0.5f); return;
             }
@@ -234,7 +254,7 @@ namespace GE.Survival.Loop.Grid
             for (int i = 0; i < 4; i++) { var q = PieceAt(s, k + GridWall.D4[i], lv); nb[i] = q != null && q != without; }
             return nb;
         }
-        bool Above(Slab s, Vector2Int k, int lv) => PieceAt(s, k, lv + 1) != null;
+        bool Above(Slab s, Vector2Int k, int lv) => PieceAt(s, k, lv + 1) != null || FloorAt(s, k, lv + 1) != null; // FLOOR-1: a floor on it: full-height arms (flush with the pole)
         void Reshape(Slab s, Vector2Int k, int lv) { var w = PieceAt(s, k, lv); if (w) w.Shape(Nb(s, k, lv), Above(s, k, lv)); }
         public void ReshapeAround(Slab s, Vector2Int k, int lv)
         {
@@ -248,6 +268,7 @@ namespace GE.Survival.Loop.Grid
             var any = PieceAt(s, k, lv, false);
             if (any && !any.Blocking) { why = "a broken piece lies there: clear it first (right mouse)"; return false; }
             if (any) { why = "a piece stands there: aim at its top to stack, or at its side to set one beside it"; return false; }
+            if (FloorAt(s, k, lv) != null) { why = "a floor is there"; return false; }
             if (lv == 0)
             {
                 if (!c.Valid) { why = $"not flat here (a spread of {c.Spread:0.00} m; under {flatSpreadM:0.00}): level it with the dig"; return false; }
@@ -269,6 +290,7 @@ namespace GE.Survival.Loop.Grid
         public bool CanTake(GridWall w, out string why)
         {
             why = ""; var s = w.S; if (s == null) return true;
+            if (FloorAt(s, w.K, w.Level + 1) != null) { why = "a floor rests on it: take the floor up first"; LastRefusedAt = w; return false; }
             var before = Held(s, null); var after = Held(s, w);
             GridWall loose = null; float ld = float.MaxValue;
             foreach (var kv in before) if (kv.Value != w && !after.ContainsKey(kv.Key)) { float d = (kv.Value.transform.position - w.transform.position).sqrMagnitude; if (d < ld) { ld = d; loose = kv.Value; } }
@@ -294,9 +316,9 @@ namespace GE.Survival.Loop.Grid
         public GridWall SetWall(Slab s, Vector2Int k, int lv)
         {
             var at = PieceBase(s, k, lv);
-            var w = GridWall.Make(s.Root, at, s.Yaw, woodMat, darkMat, (wl, st) => { WallStages++; if (st >= 3) { Say("a wall piece is broken: a gap"); ReshapeAround(wl.S, wl.K, wl.Level); WindDrop(wl); } });
+            var w = GridWall.Make(s.Root, at, s.Yaw, woodMat, darkMat, (wl, st) => { WallStages++; if (st >= 3) { Say("a wall piece is broken: a gap"); ReshapeAround(wl.S, wl.K, wl.Level); WindDrop(wl); Support(wl.S, wl.transform.position); } });
             w.S = s; w.K = k; w.Level = lv; w.MaxHp = wallHp; w.Damage(0f); s.Walls.Add(w);
-            ReshapeAround(s, k, lv); WindIn(w);
+            ReshapeAround(s, k, lv); WindIn(w); Support(s, w.transform.position);
             Sfx.Play("log_drop_snow", w.Mid, 0.6f); Sfx.Play("wood_crack", w.Mid, 0.15f, 1.4f);
             Say($"a wood wall piece set{(lv > 0 ? $" (level {lv + 1})" : "")}: {w.ShapeName} ({inv.Inv.CountOf("stick")} sticks left)");
             return w;
@@ -333,25 +355,192 @@ namespace GE.Survival.Loop.Grid
                 }
             sn.ExtraWalls.RemoveAll(c => c == null); windMine.RemoveWhere(c => c == null);
         }
-        public AmmoBox SetBox(Slab s, Cell c)
+        public AmmoBox SetBox(Slab s, Cell c, GridFloor on = null)
         {
             var b = new AmmoBox { S = s, C = c, Root = new GameObject("ammo box (GRID-1)").transform }; b.Root.SetParent(s.Root, false);
-            b.Root.SetPositionAndRotation(c.At, Quaternion.Euler(0f, s.Yaw, 0f));
+            var bAt = on ? new Vector3(on.transform.position.x, on.TopY, on.transform.position.z) : c.At;
+            b.Root.SetPositionAndRotation(bAt, Quaternion.Euler(0f, s.Yaw, 0f));
             Part(b.Root, PrimitiveType.Cube, new Vector3(0f, 0.22f, 0f), new Vector3(0.7f, 0.44f, 0.45f), crateMat).name = "crate";
             var col = b.Root.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0f, 0.22f, 0f); col.size = new Vector3(0.7f, 0.44f, 0.45f);
             for (int i = 0; i < 12; i++) { var m = Part(b.Root, PrimitiveType.Cube, new Vector3(-0.27f + (i % 6) * 0.11f, 0.5f + (i / 6) * 0.13f, -0.1f + (i / 6) * 0.08f), new Vector3(0.07f, 0.12f, 0.04f), magMat); m.SetActive(false); b.Shown.Add(m); }
-            c.Box = b; Boxes.Add(b);
+            if (on) { b.On = on; on.Ride(b.Root); } else c.Box = b;
+            Boxes.Add(b);
             // BOX-1: it comes full, of the gun in hand's kind
             var kind = gun ? gun.FrameNow : GunFrame.Rifle; int full = Mathf.Max(0, boxFullMags);
             if (kind == GunFrame.Pistol) b.Mags = full; else if (kind == GunFrame.Launcher) b.Shells = full; else b.Rifle = full;
-            Say($"the ammo box is set: {full} {(kind == GunFrame.Pistol ? "magazines" : kind == GunFrame.Launcher ? "shells" : "rifle magazines")} in it. Stand by it to refill your spares"); Sfx.Play("log_drop_snow", c.At, 0.5f, 1.2f);
+            Say($"the ammo box is set: {full} {(kind == GunFrame.Pistol ? "magazines" : kind == GunFrame.Launcher ? "shells" : "rifle magazines")} in it. Stand by it to refill your spares"); Sfx.Play("log_drop_snow", bAt, 0.5f, 1.2f);
             return b;
+        }
+
+        // ---------------- the floor (FLOOR-1) ----------------
+        public GridFloor FloorAt(Slab s, Vector2Int k, int lv) { if (s == null) return null; foreach (var f in s.Floors) if (f && f.Standing && f.K == k && f.Level == lv) return f; return null; }
+        public GridFloor SetFloor(Slab s, Vector2Int k, int lv, float topY)
+        {
+            var f = GridFloor.Make(s.Root, CellWorld(s, k), topY, s.Yaw, cellM, floorMat); f.S = s; f.K = k; f.Level = lv; s.Floors.Add(f); FloorsLaid++;
+            Reshape(s, k, lv - 1); Support(s, f.transform.position);
+            float up = topY - (s.Cells.TryGetValue(k, out var c) ? c.At.y : G(f.transform.position.x, f.transform.position.z));
+            Sfx.Play("log_drop_snow", f.transform.position, 0.55f, 1.3f); Sfx.Play("wood_crack", f.transform.position, 0.12f, 1.6f);
+            Say($"a floor unit set, {up:0.0} m up: {(f.Dist == 0 ? "on a wall top" : $"{f.Dist} from a wall top ({floorReachN} at most)")} ({inv.Inv.CountOf("stick")} sticks left)");
+            return f;
+        }
+        // the floor steps from a capped unit a new unit at k would have (0: on a held wall top), -1: none in reach
+        public int FloorDistIf(Slab s, Vector2Int k, int lv, float top)
+        {
+            var w = PieceAt(s, k, lv - 1); if (w && Held(s, null).ContainsValue(w)) return 0;
+            int best = -1;
+            foreach (var d in GridWall.D4) { var f = FloorAt(s, k + d, lv); if (f && f.Dist >= 0 && f.FallAt < 0f && Mathf.Abs(f.TopY - top) < 0.3f && f.Dist + 1 <= floorReachN && (best < 0 || f.Dist + 1 < best)) best = f.Dist + 1; }
+            return best;
+        }
+        public bool FloorOk(Slab s, Vector2Int k, int lv, float top, out string why)
+        {
+            why = "";
+            if (lv < 1) { why = "a floor goes on a wall top"; return false; }
+            if (!s.Cells.ContainsKey(k)) { why = "outside the slab's grid"; return false; }
+            if (FloorAt(s, k, lv) != null) { why = "a floor is there"; return false; }
+            var any = PieceAt(s, k, lv, false); if (any) { why = any.Blocking ? "a wall piece stands there" : "a broken piece lies there: clear it first (right mouse)"; return false; }
+            if (FloorDistIf(s, k, lv, top) < 0) { why = $"nothing holds it: a floor reaches {floorReachN} units from a wall top"; return false; }
+            var lp = ToLocal(s, Me); float r = 0.35f / cellM, py = Me.y;
+            if (Mathf.Abs(lp.x - k.x) < 0.5f + r && Mathf.Abs(lp.y - k.y) < 0.5f + r && py < top - 0.05f && py + 1.8f > top - GridFloor.Thick) { why = "you stand there"; return false; }
+            return true;
+        }
+        // taking a unit up: a box on it first; and no other unit may lose its hold by it
+        public bool CanTakeFloor(GridFloor f, out string why)
+        {
+            why = "";
+            foreach (var b in Boxes) if (b.On == f) { why = "an ammo box stands on it: take the box first"; return false; }
+            var s = f.S; var before = FloorHold(s, null); var after = FloorHold(s, f);
+            foreach (var kv in before) if (kv.Key != f && kv.Value >= 0 && (!after.TryGetValue(kv.Key, out int d) || d < 0)) { why = "can't take it up: the floor beyond it would lose its hold: take that up first"; return false; }
+            return true;
+        }
+        // every standing unit's floor steps to a capped unit (-1: none within floorReachN); caps: a held wall right under it
+        Dictionary<GridFloor, int> FloorHold(Slab s, GridFloor without)
+        {
+            var res = new Dictionary<GridFloor, int>(); var held = Held(s, null);
+            var at = new Dictionary<Vector3Int, GridFloor>();
+            foreach (var f in s.Floors) if (f && f.Standing && f != without) { at[new Vector3Int(f.K.x, f.Level, f.K.y)] = f; res[f] = -1; }
+            var open = new Queue<Vector3Int>();
+            foreach (var kv in at) { var w = PieceAt(s, kv.Value.K, kv.Value.Level - 1); if (w && held.ContainsValue(w)) { res[kv.Value] = 0; open.Enqueue(kv.Key); } }
+            while (open.Count > 0)
+            {
+                var c = open.Dequeue(); var fc = at[c]; int dc = res[fc]; if (dc >= floorReachN) continue;
+                foreach (var d in GridWall.D4) { var n = new Vector3Int(c.x + d.x, c.y, c.z + d.y); if (at.TryGetValue(n, out var fn) && res[fn] < 0 && Mathf.Abs(fn.TopY - fc.TopY) < 0.3f) { res[fn] = dc + 1; open.Enqueue(n); } }
+            }
+            return res;
+        }
+        // after any change of the grid: which units hold; the ones that lost it are booked to fall one at a time, outward from
+        // the change (the nearest first), each creaking floorCreakS first; a unit held again before its turn is saved
+        public int FloorsSaved;
+        public void Support(Slab s, Vector3 from)
+        {
+            if (s == null) return;
+            var hold = FloorHold(s, null); var lost = new List<GridFloor>(); int saved = 0;
+            foreach (var q in s.Walls) if (q) q.Capped = false;
+            foreach (var kv in hold)
+            {
+                var f = kv.Key; f.Dist = kv.Value;
+                if (f.Dist == 0) { var w = PieceAt(s, f.K, f.Level - 1); if (w) w.Capped = true; }
+                if (f.Dist >= 0 && f.FallAt >= 0f) { f.Uncreak(); saved++; }
+                else if (f.Dist < 0 && f.FallAt < 0f) lost.Add(f);
+            }
+            if (saved > 0) { FloorsSaved += saved; Say($"the floor holds again: {saved} unit{(saved > 1 ? "s" : "")} saved"); Sfx.Play("log_drop_snow", from, 0.3f, 1.4f); }
+            if (lost.Count == 0) return;
+            lost.Sort((a, b) => Flat(a.transform.position - from).sqrMagnitude.CompareTo(Flat(b.transform.position - from).sqrMagnitude));
+            for (int i = 0; i < lost.Count; i++)
+            {
+                var f = lost[i]; f.FallAt = Time.time + floorCreakS + i * floorStepS; f.CreakFrom = f.FallAt - floorCreakS; f.GapDir = Flat(from - f.transform.position);
+            }
+            FloorCrumbles++; Say($"the floor creaks: {lost.Count} unit{(lost.Count > 1 ? "s" : "")} lost {(lost.Count > 1 ? "their" : "its")} hold");
+            Debug.Log($"GRID FLOOR crumble: {lost.Count} units booked, from {from}, the first in {floorCreakS:0.00} s, one every {floorStepS:0.00} s");
+        }
+        // where a falling unit comes to rest: the top of what stands under it (a wall piece, a lower floor), else the ground
+        public float LandY(Slab s, GridFloor f)
+        {
+            var held = Held(s, null); // a piece left hanging (its column broke under it) is no landing
+            for (int lv = f.Level - 1; lv >= 0; lv--)
+            {
+                var lf = lv >= 1 ? FloorAt(s, f.K, lv) : null; if (lf && lf.Dist >= 0 && lf.FallAt < 0f) return lf.TopY + GridFloor.Thick;
+                var w = PieceAt(s, f.K, lv); if (w && held.ContainsValue(w)) return w.Top.y + GridFloor.Thick;
+            }
+            var m = f.transform.position; return (s.Cells.TryGetValue(f.K, out var c) ? c.At.y : G(m.x, m.z)) + GridFloor.Thick;
+        }
+        public int BoxesRodeDown;
+        void FloorsTick()
+        {
+            foreach (var s in Slabs)
+            {
+                s.Floors.RemoveAll(f => f == null);
+                foreach (var f in s.Floors)
+                {
+                    if (f.Down) { foreach (var b in Boxes) if (b.On == f) { b.On = null; BoxesRodeDown++; if (b.C != null && b.C.Box == null && Mathf.Abs(b.Root.position.y - b.C.At.y) < 0.3f) b.C.Box = b; } continue; }
+                    if (f.Falling || f.FallAt < 0f) continue;
+                    if (f.CreakedAtT < 0f && Time.time >= f.CreakFrom) f.Creak(f.GapDir);
+                    if (Time.time >= f.FallAt) { f.Fall(LandY(s, f)); FloorsFallen++; Reshape(s, f.K, f.Level - 1); }
+                }
+            }
+        }
+        void AimFloorPiece(Ray ray, float groundD)
+        {
+            float lim = Mathf.Min(groundD, reachM + 6f);
+            GridWall hw = null; GridFloor hf = null; RaycastHit best = default; float bd = lim;
+            foreach (var h in Physics.RaycastAll(ray, lim, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.distance >= bd) continue;
+                var f = h.collider.GetComponent<GridFloor>(); if (f && f.Standing && f.S != null) { bd = h.distance; best = h; hf = f; hw = null; continue; }
+                var w = h.collider.GetComponentInParent<GridWall>(); if (w && w.Blocking && w.S != null) { bd = h.distance; best = h; hw = w; hf = null; }
+            }
+            Slab s = null; Vector2Int k = default; int lv = 0; float top = 0f; Vector3 at = best.point;
+            if (hw)
+            {
+                if (best.normal.y <= 0.6f) { aimHas = true; aimAt = best.point; aimSlab = hw.S; aimWhy = "aim at the top of a wall piece, or past a floor's edge"; return; }
+                s = hw.S; k = hw.K; lv = hw.Level + 1; top = BaseY(s, k, lv);
+            }
+            else if (hf)
+            {
+                s = hf.S; lv = hf.Level; top = hf.TopY; var l = ToLocal(s, best.point) - (Vector2)hf.K;
+                if (Mathf.Max(Mathf.Abs(l.x), Mathf.Abs(l.y)) < 0.3f) { aimHas = true; aimAt = best.point; aimSlab = s; aimWhy = "a floor is there: aim near its edge to set one beside it"; return; }
+                k = hf.K + (Mathf.Abs(l.x) > Mathf.Abs(l.y) ? new Vector2Int(l.x > 0f ? 1 : -1, 0) : new Vector2Int(0, l.y > 0f ? 1 : -1));
+            }
+            else
+            {   // past a floor's edge: the plane of each floor in reach, the empty cell beside a unit
+                float bt = lim; if (Mathf.Abs(ray.direction.y) > 1e-3f)
+                    foreach (var sl in Slabs) foreach (var f in sl.Floors)
+                        {
+                            if (!f || !f.Standing || Vector3.Distance(Flat(f.transform.position), Flat(Me)) > reachM + 2f) continue;
+                            float t = (f.TopY - ray.origin.y) / ray.direction.y; if (t <= 0f || t >= bt) continue;
+                            var p = ray.GetPoint(t); var l = ToLocal(sl, p); var kk = new Vector2Int(Mathf.RoundToInt(l.x), Mathf.RoundToInt(l.y));
+                            if (Mathf.Abs(kk.x - f.K.x) + Mathf.Abs(kk.y - f.K.y) != 1) continue;
+                            bt = t; s = sl; k = kk; lv = f.Level; top = f.TopY; at = p;
+                        }
+                if (s == null) { aimWhy = "aim at the top of a wall piece, or past a floor's edge"; return; }
+            }
+            if (PieceAt(s, k, lv - 1)) top = BaseY(s, k, lv); // a wall right under it: on its top
+            aimHas = true; aimAt = at; aimSlab = s; aimK = k; aimLv = lv; aimTopY = top;
+            if (Vector3.Distance(Flat(CellWorld(s, k)), Flat(Me)) > reachM) { aimWhy = $"too far (within {reachM:0} m)"; return; }
+            aimOk = FloorOk(s, k, lv, top, out aimWhy);
+        }
+        bool AimBoxOnFloor(Ray ray, float groundD)
+        {
+            GridFloor hf = null; RaycastHit best = default; float bd = Mathf.Min(groundD, reachM + 6f);
+            foreach (var h in Physics.RaycastAll(ray, bd, ~0, QueryTriggerInteraction.Ignore)) { var f = h.collider.GetComponent<GridFloor>(); if (f && f.Standing && f.S != null && h.distance < bd) { bd = h.distance; best = h; hf = f; } }
+            if (hf == null) return false;
+            aimHas = true; aimAt = best.point; aimSlab = hf.S; aimFloor = hf; hf.S.Cells.TryGetValue(hf.K, out aimCell);
+            if (best.normal.y <= 0.6f) { aimWhy = "aim at the floor's top"; return true; }
+            if (Vector3.Distance(Flat(aimAt), Flat(Me)) > reachM) { aimWhy = $"too far (within {reachM:0} m)"; return true; }
+            foreach (var b in Boxes) if (b.On == hf) { aimWhy = "a box is there"; return true; }
+            if (aimCell == null) { aimWhy = "outside the slab's grid"; return true; }
+            aimOk = true; return true;
+        }
+        public GridFloor AimedFloor(out float dist)
+        {
+            GridFloor best = null; dist = float.MaxValue; var ray = AimRay;
+            foreach (var s in Slabs) foreach (var f in s.Floors) if (f && f.Standing && f.Col.Raycast(ray, out var h, reachM + 4f) && h.distance < dist) { dist = h.distance; best = f; }
+            return best;
         }
 
         // ---------------- the aim and the ghost ----------------
         void Aim()
         {
-            aimHas = false; aimOk = false; aimWhy = ""; aimSlab = null; aimCell = null;
+            aimHas = false; aimOk = false; aimWhy = ""; aimSlab = null; aimCell = null; aimFloor = null;
             if (Holding == Piece.None) return;
             var cam = one.Valley.Camera; var ray = cam ? cam.AimRay : new Ray(Camera.main.transform.position, Camera.main.transform.forward);
             // the ground under the crosshair: march, then halve
@@ -360,6 +549,9 @@ namespace GE.Survival.Loop.Grid
             if (hi >= 0f) for (int k = 0; k < 6; k++) { float m = (lo + hi) * 0.5f; var q = ray.GetPoint(m); if (q.y > G(q.x, q.z)) lo = m; else hi = m; }
             // GRID-2: a wall piece under the crosshair nearer than the ground: its top = stack on it, its side = beside it, same level
             if (Holding == Piece.Wall && AimPiece(ray, hi < 0f ? float.MaxValue : hi)) return;
+            aimFloor = null;
+            if (Holding == Piece.Floor) { AimFloorPiece(ray, hi < 0f ? float.MaxValue : hi); return; }
+            if (Holding == Piece.Box && AimBoxOnFloor(ray, hi < 0f ? float.MaxValue : hi)) return;
             if (hi < 0f) { aimWhy = "aim at the ground"; return; }
             aimAt = ray.GetPoint(hi); aimHas = true;
             if (Vector3.Distance(Flat(aimAt), Flat(Me)) > reachM) { aimWhy = $"too far (within {reachM:0} m)"; return; }
@@ -404,7 +596,7 @@ namespace GE.Survival.Loop.Grid
         }
         void Ghost()
         {
-            ghostWall.SetActive(false); ghostBox.SetActive(false); ghostSlab.SetActive(false);
+            ghostWall.SetActive(false); ghostBox.SetActive(false); ghostSlab.SetActive(false); ghostFloor.SetActive(false);
             if (Holding == Piece.None || !aimHas) return;
             var mat = aimOk ? ghostOk : ghostNo;
             if (Holding == Piece.Wall && aimSlab != null)
@@ -413,6 +605,14 @@ namespace GE.Survival.Loop.Grid
                 ghost.SetPositionAndRotation(PieceBase(aimSlab, aimK, aimLv), Quaternion.Euler(0f, aimSlab.Yaw, 0f)); ghostWall.SetActive(true);
                 GridWall.Lay(ghostPole, ghostArms, Nb(aimSlab, aimK, aimLv), Above(aimSlab, aimK, aimLv));
                 foreach (var r in ghostWall.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = mat;
+            }
+            else if (Holding == Piece.Floor && aimSlab != null)
+            {
+                var m = CellWorld(aimSlab, aimK); ghost.SetPositionAndRotation(new Vector3(m.x, aimTopY, m.z), Quaternion.Euler(0f, aimSlab.Yaw, 0f)); ghostFloor.SetActive(true); ghostFloor.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            }
+            else if (Holding == Piece.Box && aimSlab != null && aimFloor)
+            {
+                ghost.SetPositionAndRotation(new Vector3(aimFloor.transform.position.x, aimFloor.TopY, aimFloor.transform.position.z), Quaternion.Euler(0f, aimSlab.Yaw, 0f)); ghostBox.SetActive(true); ghostBox.GetComponent<MeshRenderer>().sharedMaterial = mat;
             }
             else if (Holding == Piece.Box && aimSlab != null)
             {
@@ -426,7 +626,7 @@ namespace GE.Survival.Loop.Grid
         {
             foreach (var s in Slabs)
             {
-                bool show = Holding == Piece.Wall || Holding == Piece.Box ? (aimSlab == s || (aimSlab == null && Vector3.Distance(Flat(s.At), Flat(Me)) < s.R + 4f)) : Holding != Piece.None;
+                bool show = Holding == Piece.Wall || Holding == Piece.Box || Holding == Piece.Floor ? (aimSlab == s || (aimSlab == null && Vector3.Distance(Flat(s.At), Flat(Me)) < s.R + 4f)) : Holding != Piece.None;
                 s.View.gameObject.SetActive(show); if (!show) continue;
                 var vs = new List<Vector3>(); var ts = new List<int>(); var rot = Quaternion.Euler(0f, s.Yaw, 0f);
                 foreach (var c in s.Cells.Values)
@@ -462,7 +662,7 @@ namespace GE.Survival.Loop.Grid
             {
                 int shown = Mathf.Min(b.Shown.Count, b.Mags + b.Shells + b.Rifle); for (int i = 0; i < b.Shown.Count; i++) b.Shown[i].SetActive(i < shown);
                 if (!gun || !gun.AmmoOn) continue;
-                var d = Flat(Me - b.Root.position); bool inside = d.magnitude < boxTakeM;
+                var d = Flat(Me - b.Root.position); bool inside = d.magnitude < boxTakeM && Mathf.Abs(Me.y - b.Root.position.y) < 1.2f; // FLOOR-1: a box on a floor serves him up there, not under it
                 if (inside)
                 {
                     // BOX-1: one magazine a beat, the kind in his hand first, while he is below his maximum and the box has it
@@ -486,9 +686,9 @@ namespace GE.Survival.Loop.Grid
         // ---------------- what the crosshair is on ----------------
         Ray AimRay => one.Valley.Camera ? one.Valley.Camera.AimRay : new Ray(Camera.main.transform.position, Camera.main.transform.forward);
         public AmmoBox AimedBox() { foreach (var b in Boxes) { var c = b.Root.GetComponent<BoxCollider>(); if (c && c.Raycast(AimRay, out var h, reachM + 4f)) return b; } return null; }
-        public GridWall AimedWall()
+        public GridWall AimedWall(float nearer = float.MaxValue)
         {
-            GridWall best = null; float bd = float.MaxValue; var ray = AimRay;
+            GridWall best = null; float bd = nearer; var ray = AimRay;
             foreach (var s in Slabs) foreach (var w in s.Walls)
             {
                 if (!w) continue; float d = float.MaxValue;
@@ -519,6 +719,8 @@ namespace GE.Survival.Loop.Grid
             for (int i = 0; i < 4; i++) ghostArms[i] = Part(ghostWall.transform, PrimitiveType.Cube, Vector3.zero, Vector3.one, ghostOk).transform;
             ghostBox = Part(ghost, PrimitiveType.Cube, new Vector3(0f, 0.22f, 0f), new Vector3(0.7f, 0.44f, 0.45f), ghostOk);
             ghostSlab = Part(ghost, PrimitiveType.Cube, new Vector3(0f, 0.02f, 0f), new Vector3(0.8f, 0.09f, 0.8f), ghostOk);
+            ghostFloor = Part(ghost, PrimitiveType.Cube, new Vector3(0f, -GridFloor.Thick * 0.5f, 0f), new Vector3(cellM, GridFloor.Thick, cellM), ghostOk);
+            floorMat = Lit("floor wood (grey box)", new Color(0.6f, 0.47f, 0.3f));
         }
         static GameObject Part(Transform parent, PrimitiveType t, Vector3 local, Vector3 scale, Material m)
         {

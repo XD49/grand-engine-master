@@ -21,6 +21,7 @@ namespace GE.Survival.Loop.Grid
         public float Hp { get; private set; }
         public int Stage { get; private set; } // 0 whole, 1 leaning, 2 cracked, 3 broken
         public GridBuild.Slab S; public Vector2Int K; public int Level;
+        public bool Capped { get; set; } // FLOOR-1: a standing floor unit rests on its top (GridBuild.Support sets it)
         public float DamageTaken { get; private set; }
         public bool HasPole { get; private set; }
         public int Arms { get; private set; }  // how many arms show
