@@ -8,3 +8,9 @@ Built from the director's base mesh: "Male and Female Low Poly Base Mesh PS1 sty
 - Added: one mid edge loop in each elbow and each knee (each had only two rings).
 - Hands: a mitten (two segments) plus a two-segment thumb, from the source. No separate fingers.
 - `review/`: front, side, back, beside Mannequin_v01, and a bend test (`bend_test_*`) made with a quick Blender auto-weighted rig, not Mixamo.
+
+## Zoned upload file (use this one for Mixamo)
+- `Mannequin_v02_zoned.fbx` / `.obj` / `.blend`: the same joined watertight mesh (604 tris, 1 piece), now with 15 zone material slots `Zone_Head, Zone_Torso, Zone_Hips, Zone_UpperArm_L/R, Zone_ForeArm_L/R, Zone_Hand_L/R, Zone_UpperLeg_L/R, Zone_LowerLeg_L/R, Zone_Foot_L/R` (all the same grey). L = the character's left (+X in Blender, it faces -Y). The .blend also has same-named vertex groups.
+- Material slots are the marks because they survive the Mixamo round trip (Mixamo replaces vertex groups with its own skin weights).
+- Cuts follow existing edge loops: neck (head seam), shoulder (arm seam), elbow (added mid loop), wrist (hand seam), waist, crotch, knee (added mid loop), ankle (foot seam). Face counts in `zones.txt`; coloured stills `review/zones_front|back|34.png`.
+- After rigging: split the rigged body by material into one object per zone, all on the unchanged Mixamo armature.
