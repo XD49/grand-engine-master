@@ -1167,3 +1167,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - FOR THE DIRECTOR (his call): at reach 3, a 6x6 on 4 poles loses only 3 units when one pole breaks, not a quarter. Reach 2 with the poles in a pinwheel loses 9 (a quarter); reach 2 with poles at quarter middles loses 7. Slider floorReachN.
 - Stick facts (Coder 2): stack 10 in siege / 50 with wood rules; 30 slots; wall 3, box 2, floor unit 2; start 60 + 20 loose. 2x2 tower with floor = 37 sticks; 6x6 on 4 poles = 96. OWED: Lead's stick/cost proposal, 8-tier table, weapon scope v2.
 - OPEN with him, asked ~05:10, no answer yet: is the night plan a yes; Coder 3 on the crash site + Watcher grey-box import tonight or after the siege week; blast radius.
+
+## Update 253 (12-20 ~05:45) night plan YES; director asleep
+- Director: "Yes to the plan". He asked for the crash site + Watcher on the REAL world generation (to check the giant against generated mountains). Lead agreed: scale test in the real world; playground only later for the eye-turn sliders.
+- Started Coder 3 = local_99a8599c-640a-40e5-9dc4-ef5a215360db (name coder3-crash-watcher, own worktree, job WORLD-CW-1: Watcher grey-box at 300/600/1000 m on the highest mountain + crash site with 8 fires at spawn, 20:00 start, one switch OFF by default, stills in reports/world/crash-watcher/, 3 seeds). Gate its stills when it reports.
+- Night duties: gate PULSE-1b / FALL-1 / PILE-1 (Coder 4), FLOOR-1 merge + FLOOR-1b + stair sketch (Coder 2), WORLD-CW-1 (Coder 3); write stick/cost proposal, 8-tier table, weapon scope v2 for his morning.
