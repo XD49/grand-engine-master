@@ -992,3 +992,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director answered all 8 weapon-draft questions: all yes, fixed order first, siege size as played this morning ([[weapon-slots-direction]]).
 - Queued for Coder 2 after GRID-2: GUN-3 = Draft 1 rules in the game. Lead re-runs the simulator with an automatic rifle (subagent) before rifle numbers are proposed.
 - Coder 4: SWARM-2 gate still running (stuck-fix still being retaken), SWARM-3 queued.
+
+## Update 213 (12-19)
+- Director yes: side dive + Space climb (1 m), two dive bindings to compare. MOVE-1 queued for Coder 4: SWARM-2 (gate running) -> MOVE-1 -> SWARM-3.
+- Coder 2: GRID-2 building, GUN-3 queued. Lead subagent: rifle simulator run in progress (report -> reports/research/weapon-rifle-sim-results.md, uncommitted).
