@@ -74,3 +74,21 @@ bullet_hit_b_02.wav | bullet hits a car, first hit, 0.7 s | https://freesound.or
 bullet_hit_b_03.wav | bullet ricochet, second hit, 0.66 s | https://freesound.org/s/30932/ (aust_paul) | CC0
 wall_smash_wood_02.wav | box smash, unclipped, 0.98 s | https://freesound.org/s/562189/ (gristi) | CC0
 wall_smash_wood_03.wav | table smash, 0.61 s (peak 0.99 in source, 0.007% samples at clip) | https://freesound.org/s/434146/ (NeoSpica) | CC0
+
+## SOUND-6 (12-19)
+Freesound preview mp3 renditions, each page checked as Creative Commons 0 on 12-19. Mixed files layer real recordings (no synthesis). Titles as on freesound.
+rifle_auto_loop_01.wav | 10 shots of a machine-gun burst, cut on the shot period (0.0994 s, ~10/s), 0.99 s seamless loop body | https://freesound.org/s/482121/ (qubodup, "Machine Gun Burst") | CC0
+rifle_auto_tail_01.wav | last shot ring-out of the same burst, 0.29 s, for release | https://freesound.org/s/482121/ | CC0
+rifle_auto_shot_01..03.wav | single shots (one period, 0.1 s) cut from the same burst | https://freesound.org/s/482121/ | CC0
+rifle_auto_loop_02.wav | toy AK-74 full-auto loop, 0.5 s tiled x4 = 2.0 s (a toy gun, not a real weapon) | https://freesound.org/s/448945/ (qubodup) | CC0
+swarm_scrabble_wood_01.wav | scratching wood, 1.6 s | https://freesound.org/s/464126/ (takeabeat, "Scratching wood") | CC0
+swarm_scrabble_wood_02.wav | dog claws skittering on floor, sped up 15%, 1.5 s | https://freesound.org/s/199919/ (sittingmonkeyanim, "Skittering Dog") | CC0
+swarm_scrabble_wood_03.wav | scratching wood (other slice), sped up 20%, 1.3 s | https://freesound.org/s/464126/ | CC0
+climb_ledge_01.wav | boot scuffs on solid wood + cloth rustle + effort noise, 1.1 s | https://freesound.org/s/150444/ (SpliceSound), https://freesound.org/s/435296/ (zazz.sound.design), https://freesound.org/s/507730/ (Keskaowl) | CC0
+climb_ledge_02.wav | boot scuffs (other slice) + cloth rustle + grunt_ledge_02 (see FOOT-SNOW lines above), 1.1 s | https://freesound.org/s/150444/, https://freesound.org/s/435296/ | CC0
+dive_snow_01.wav | body falls in hard snow + effort_breath_01 exhale layered, 1.3 s | https://freesound.org/s/675895/ (craigsmith, "S29-30 Body falls in hard snow") | CC0
+dive_snow_02.wav | same source, other fall, 1.3 s | https://freesound.org/s/675895/ | CC0
+getup_snow_rustle_01.wav | bed sheet fabric rustle slice, 1.2 s | https://freesound.org/s/150445/ (SpliceSound) | CC0
+getup_snow_rustle_02.wav | person rolling on floor, clothing rustle (quiet source), 1.7 s | https://freesound.org/s/872226/ (KoimeMatsuchiya) | CC0
+breaker_crash_01.wav | iron-wood slam + heavy metallic rattle + chain dropping on wood, 2.7 s | https://freesound.org/s/372877/ (Hakren), https://freesound.org/s/340574/ and https://freesound.org/s/340534/ (mickyman5000) | CC0
+breaker_crash_02.wav | concrete smash + metallic hit + slowed rattle, 3.4 s | https://freesound.org/s/522099/ (magnuswaker), https://freesound.org/s/406561/ (Anthousai), https://freesound.org/s/340574/ | CC0
