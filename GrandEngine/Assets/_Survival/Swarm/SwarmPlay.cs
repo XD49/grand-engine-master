@@ -9,6 +9,7 @@ namespace GE.Survival.Swarm
     // waves at you (Alt+1 a clump, Alt+2 a line, Alt+3 a wave of three clumps and two lines, Alt+0 clears); a small line of numbers.
     public sealed class SwarmPlay : MonoBehaviour
     {
+        GE.Survival.Loop.Grid.GridBuild grid; // BOX-1
         public bool wallRow = true; public float wallZ = -16f, wallHalfX = 20f;
         public float sendM = 45f;
         SwarmRig rig; SwarmLife life; bool built;
@@ -35,7 +36,7 @@ namespace GE.Survival.Swarm
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            float hgt = 1110f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
+            float hgt = 1170f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             // FIRST-RAID-1 (director 12-20): the first raid on (the rifle, an easier raid) or off (the scene's full setup back)
             if (FirstRaid.I) { bool fr = GUI.Toggle(new Rect(x, y, w, 24f), FirstRaid.I.On, "  first raid: the rifle only, easier (off = the full setup)", st); if (fr != FirstRaid.I.On) FirstRaid.I.Set(fr); y += 30f; }
@@ -59,6 +60,10 @@ namespace GE.Survival.Swarm
                 { float c = (rg.settings.walkShare.x + rg.settings.walkShare.y) * 0.5f, c2 = Mathf.Round(Row(ref y, x, w, $"run speed x his walk ({rg.settings.speedMs.x:0.0}-{rg.settings.speedMs.y:0.0} m/s)", c, 0.5f, 2.5f, "0.00") * 20f) / 20f;
                   if (Mathf.Abs(c2 - c) > 1e-4f) { float hw = (rg.settings.walkShare.y - rg.settings.walkShare.x) * 0.5f; rg.settings.walkShare = new Vector2(c2 - hw, c2 + hw); if (rg.WalkMs > 0f) rg.settings.speedMs = rg.WalkMs * rg.settings.walkShare; } }
                 { float n0 = S.spawnM.x, n1 = Mathf.Round(Row(ref y, x, w, "waves start this far out, m", n0, 15f, 80f, "0")); if (n1 != n0) { float span = S.spawnM.y - S.spawnM.x; S.spawnM = new Vector2(n1, n1 + span); } }
+                // BOX-1: the ammo box (comes full; refills his spares a magazine a beat while he stands by it)
+                if (!grid) grid = FindAnyObjectByType<GE.Survival.Loop.Grid.GridBuild>();
+                if (grid) { grid.boxFullMags = Mathf.RoundToInt(Row(ref y, x, w, "magazines in a new ammo box", grid.boxFullMags, 0f, 30f, "0"));
+                            grid.boxBeatS = Mathf.Round(Row(ref y, x, w, "ammo box: one magazine every, s", grid.boxBeatS, 0.1f, 2f, "0.00") * 20f) / 20f; }
                 // FIRST-RAID-1b: the sound switches (Sound's clips, SND-RAID-1)
                 LoopGun.HeavyShot = GUI.Toggle(new Rect(x, y, w, 24f), LoopGun.HeavyShot, "  rifle: the heavy shot (off = the old thin shot)", st); y += 28f;
                 SwarmSleeper.WaveHorn = GUI.Toggle(new Rect(x, y, w, 24f), SwarmSleeper.WaveHorn, "  wave cue: the horn (off = the legs)", st); y += 28f;

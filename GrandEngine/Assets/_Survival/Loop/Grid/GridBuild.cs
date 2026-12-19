@@ -26,18 +26,25 @@ namespace GE.Survival.Loop.Grid
     //   THE AMMO BOX: on a cell: boxSticks sticks. Left mouse on a box in the build mode (any piece) puts every carried
     //     magazine and shell into it. Walking within boxTakeM: it tops you up from its stock (the pile's rule, but finite: what
     //     you put in is all there is). Seen: the magazines on its lid, the line; heard: pickup_rustle; empty: says so.
+    //   BOX-1 (director 12-20, Coder 4 under the Lead's grant): a new box comes FULL (boxFullMags magazines of the gun in hand's
+    //     kind); standing within boxTakeM tops the spares up one magazine a beat (boxBeatS) while below the maximum, every time
+    //     (no leave-and-return or only-when-dry rule). Seen: a magazine leaves its stack, the count ticks; heard: reload_end a
+    //     magazine; empty: the stack is gone and one dry click as you step up. Filling it from the pack still works.
     [DefaultExecutionOrder(9600)]
     public sealed class GridBuild : MonoBehaviour, IWallStack
     {
         [Header("the slab")] public float slabR = 4f, bigSlabR = 8f, cellM = 1f, flatSpreadM = 0.25f, reReadS = 0.5f; public int slabStones = 3;
         [Header("the pieces")] public int wallSticks = 3, boxSticks = 2; public float reachM = 9f, wallHp = 60f;
         [Header("the ammo box")] public float boxTakeM = 1.4f;
+        [Tooltip("BOX-1: magazines (of the gun in hand's kind) a new ammo box holds")] public int boxFullMags = 10;
+        [Tooltip("BOX-1: one magazine from the box to his spares every this many s while he stands by it")] public float boxBeatS = 0.4f;
+        public int BoxBeats, BoxDryClicks; // BOX-1 read-outs (gates)
 
         public enum Piece { None, Wall, Box, Slab, BigSlab }
         public Piece Holding { get; private set; }
         public sealed class Cell { public Vector2Int K; public Vector3 At; public bool Valid; public float Spread; public AmmoBox Box; }
         public sealed class Slab { public Vector3 At; public float Yaw, R; public Transform Root; public readonly Dictionary<Vector2Int, Cell> Cells = new Dictionary<Vector2Int, Cell>(); public readonly List<GridWall> Walls = new List<GridWall>(); public int ValidN; public MeshFilter View; }
-        public sealed class AmmoBox { public Slab S; public Cell C; public Transform Root; public int Mags, Shells, Rifle; /* GUN-4: rifle magazines */ public readonly List<GameObject> Shown = new List<GameObject>(); public bool In; public int MarkMags = -1, MarkShells = -1, MarkRifle = -1; public float FlyT = -9f; }
+        public sealed class AmmoBox { public Slab S; public Cell C; public Transform Root; public int Mags, Shells, Rifle; /* GUN-4: rifle magazines */ public readonly List<GameObject> Shown = new List<GameObject>(); public bool In; public int MarkMags = -1, MarkShells = -1, MarkRifle = -1; public float FlyT = -9f, BeatT = -9f; }
         public readonly List<Slab> Slabs = new List<Slab>();
         public readonly List<AmmoBox> Boxes = new List<AmmoBox>();
         public int Placed, Removed, Refused, BoxTakes, BoxFills, BoxEmptyVisits, WallStages; public string LastLine = "";
@@ -334,7 +341,10 @@ namespace GE.Survival.Loop.Grid
             var col = b.Root.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0f, 0.22f, 0f); col.size = new Vector3(0.7f, 0.44f, 0.45f);
             for (int i = 0; i < 12; i++) { var m = Part(b.Root, PrimitiveType.Cube, new Vector3(-0.27f + (i % 6) * 0.11f, 0.5f + (i / 6) * 0.13f, -0.1f + (i / 6) * 0.08f), new Vector3(0.07f, 0.12f, 0.04f), magMat); m.SetActive(false); b.Shown.Add(m); }
             c.Box = b; Boxes.Add(b);
-            Say("the ammo box is set: empty. Left mouse on it (build mode) puts your carried ammo in"); Sfx.Play("log_drop_snow", c.At, 0.5f, 1.2f);
+            // BOX-1: it comes full, of the gun in hand's kind
+            var kind = gun ? gun.FrameNow : GunFrame.Rifle; int full = Mathf.Max(0, boxFullMags);
+            if (kind == GunFrame.Pistol) b.Mags = full; else if (kind == GunFrame.Launcher) b.Shells = full; else b.Rifle = full;
+            Say($"the ammo box is set: {full} {(kind == GunFrame.Pistol ? "magazines" : kind == GunFrame.Launcher ? "shells" : "rifle magazines")} in it. Stand by it to refill your spares"); Sfx.Play("log_drop_snow", c.At, 0.5f, 1.2f);
             return b;
         }
 
@@ -453,22 +463,21 @@ namespace GE.Survival.Loop.Grid
                 int shown = Mathf.Min(b.Shown.Count, b.Mags + b.Shells + b.Rifle); for (int i = 0; i < b.Shown.Count; i++) b.Shown[i].SetActive(i < shown);
                 if (!gun || !gun.AmmoOn) continue;
                 var d = Flat(Me - b.Root.position); bool inside = d.magnitude < boxTakeM;
-                if (inside && !b.In) { b.MarkMags = -1; b.MarkShells = -1; b.MarkRifle = -1; } // arrived: a top-up as far as the stock goes
                 if (inside)
                 {
-                    int toM = b.MarkMags < 0 ? -1 : b.MarkMags, toS = b.MarkShells < 0 ? -1 : b.MarkShells, toR = b.MarkRifle < 0 ? -1 : b.MarkRifle;
-                    // SIEGE-JOIN: dry (no spare left for the frame in hand) = a full top-up, whatever he left here when he filled it
-                    if (gun.Mags == 0 && gun.Shells == 0 && gun.InMag == 0 && b.MarkMags >= 0 && b.Mags + b.Shells > 0) { b.MarkMags = -1; b.MarkShells = -1; toM = -1; toS = -1; }
-                    if (gun.RifleMags == 0 && gun.FrameNow == GunFrame.Rifle && gun.InMag == 0 && b.MarkRifle >= 0 && b.Rifle > 0) { b.MarkRifle = -1; toR = -1; } // GUN-4: the same for the rifle
-                    bool want = (b.MarkMags < 0 ? gun.Mags < gun.magsMax : gun.Mags < b.MarkMags) || (b.MarkShells < 0 ? gun.Shells < gun.shellsMax : gun.Shells < b.MarkShells)
-                        || (b.MarkRifle < 0 ? gun.RifleMags < gun.rifleSpareMax : gun.RifleMags < b.MarkRifle);
-                    if (want && b.Mags + b.Shells + b.Rifle > 0)
+                    // BOX-1: one magazine a beat, the kind in his hand first, while he is below his maximum and the box has it
+                    bool hR = b.Rifle > 0 && gun.RifleMags < gun.rifleSpareMax, hM = b.Mags > 0 && gun.Mags < gun.magsMax, hS = b.Shells > 0 && gun.Shells < gun.shellsMax;
+                    if (!b.In) { b.BeatT = Time.time - boxBeatS * 0.5f; if (b.Mags + b.Shells + b.Rifle == 0) { BoxEmptyVisits++; BoxDryClicks++; Say("the ammo box is empty"); Sfx.Play("rifle_empty", b.Root.position + Vector3.up * 0.4f, 0.6f, 0.8f); } }
+                    if ((hR || hM || hS) && Time.time - b.BeatT >= boxBeatS)
                     {
-                        var (tm, ts) = gun.TopUp(b.Mags, b.Shells, toM, toS); b.Mags -= tm; b.Shells -= ts; int tr = gun.TopUpRifle(b.Rifle, toR); b.Rifle -= tr;
-                        if (tm + ts + tr > 0) { BoxTakes++; Say($"from the box: +{tm} magazines, +{ts} shells, +{tr} rifle magazines (it has {b.Mags} / {b.Shells} / {b.Rifle} left)"); Sfx.Play("pickup_rustle", b.Root.position, 0.6f); gun.Line(LastLine); }
+                        b.BeatT = Time.time; var k = gun.FrameNow;
+                        int pick = k == GunFrame.Rifle && hR ? 0 : k == GunFrame.Pistol && hM ? 1 : k == GunFrame.Launcher && hS ? 2 : hR ? 0 : hM ? 1 : 2;
+                        int got = 0; string what;
+                        if (pick == 0) { got = gun.TopUpRifle(1); b.Rifle -= got; what = $"+1 rifle magazine ({gun.RifleMags} / {gun.rifleSpareMax})"; }
+                        else if (pick == 1) { got = gun.TopUp(1, 0).mags; b.Mags -= got; what = $"+1 magazine ({gun.Mags} / {gun.magsMax})"; }
+                        else { got = gun.TopUp(0, 1).shells; b.Shells -= got; what = $"+1 shell ({gun.Shells} / {gun.shellsMax})"; }
+                        if (got > 0) { BoxTakes++; BoxBeats++; Say($"from the box: {what}; it has {b.Mags + b.Shells + b.Rifle} left"); Sfx.Play("reload_end", b.Root.position + Vector3.up * 0.4f, 0.55f); gun.Line(LastLine); }
                     }
-                    else if (want && !b.In) { BoxEmptyVisits++; Say("the ammo box is empty: fill it before the siege (build mode, left mouse on it)"); Sfx.Play("rifle_empty", b.Root.position, 0.25f, 0.8f); }
-                    if (b.MarkMags < 0) { b.MarkMags = gun.Mags; b.MarkShells = gun.Shells; } if (b.MarkRifle < 0) b.MarkRifle = gun.RifleMags; // what to top back up to while you stand here
                 }
                 b.In = inside;
             }

@@ -157,6 +157,49 @@ namespace GE.Survival.Swarm.EditorTools
             yield return GateInput.LookAt(fc, A.transform.position + Vector3.up * 1.2f, 3f); yield return FrShot("fr_8_thaw_done");
             Check(A.Thawed, $"FR8: the thaw done after {Time.time - tt:0.0} s (ice_crack_big + knock, the ice off the core)");
             A.GateLit = -1; A.GateFaceC = -1f;
+
+            // 9. BOX-1: the ammo box comes full and refills his spares a magazine a beat while he stands by it; empty gives nothing
+            var g = Object.FindAnyObjectByType<GE.Survival.Loop.Grid.GridBuild>();
+            if (!g) { Check(false, "FR9: no GridBuild in the scene"); yield break; }
+            var side = Vector3.Cross(Vector3.up, fwd).normalized; var home = pl.transform.position;
+            var slab = g.SetSlab(home + side * 7f, Quaternion.LookRotation(fwd).eulerAngles.y, 4f); yield return Frames(3);
+            GE.Survival.Loop.Grid.GridBuild.Cell Near(Vector2Int k0) { GE.Survival.Loop.Grid.GridBuild.Cell best = null; float bd = 99f; foreach (var c in slab.Cells.Values) if (c.Valid && c.Box == null) { float d = (c.K - k0).magnitude; if (d < bd) { bd = d; best = c; } } return best; }
+            int max = gun.rifleSpareMax; gun.HandOverRifle(); int beats0 = g.BoxBeats;
+            var b1 = g.SetBox(slab, Near(new Vector2Int(-2, 0))); int held1 = b1.Rifle; string setLine = g.LastLine;
+            Check(held1 == g.boxFullMags && g.boxFullMags == 10, $"FR9: a placed ammo box holds {held1} rifle magazines (slider {g.boxFullMags}); '{setLine}'");
+            Vector3 By(GE.Survival.Loop.Grid.GridBuild.AmmoBox b) { var d = home - b.Root.position; d.y = 0f; return b.Root.position + d.normalized * 0.8f; }
+            var rises = new System.Collections.Generic.List<float>(); int last = gun.RifleMags; bool shot9 = false;
+            pl.Teleport(By(b1), Quaternion.LookRotation(b1.Root.position - By(b1)).eulerAngles.y); float t9 = Time.time;
+            while (Time.time - t9 < 10f && b1.Rifle > 0) { if (gun.RifleMags != last) { if (gun.RifleMags - last != 1) rises.Add(-1f); else rises.Add(Time.time); last = gun.RifleMags; } if (!shot9 && b1.Rifle == 6) { shot9 = true; yield return FrShotAt("fr_9_ammo_box_refill", fc.GetComponent<Camera>(), fc, b1.Root.position - b1.Root.forward * 1.3f + b1.Root.right * 0.35f + Vector3.up * 1.15f, b1.Root.position + Vector3.up * 0.45f); } yield return null; }
+            yield return Seconds(0.6f); if (gun.RifleMags != last) { rises.Add(gun.RifleMags - last == 1 ? Time.time : -1f); last = gun.RifleMags; }
+            float gapMin = 99f, gapMax = 0f; for (int i = 1; i < rises.Count; i++) { float d = rises[i] - rises[i - 1]; gapMin = Mathf.Min(gapMin, d); gapMax = Mathf.Max(gapMax, d); }
+            Check(!rises.Contains(-1f) && rises.Count == held1 && b1.Rifle == 0 && gun.RifleMags == held1 && gapMin > g.boxBeatS * 0.6f,
+                $"FR9: by the box with 0 of {max}: the spares rose one by one {rises.Count} times ({gapMin:0.00}-{gapMax:0.00} s apart, beat {g.boxBeatS:0.00}) to {gun.RifleMags}; the box ends at {b1.Rifle}, its stack shows {b1.Shown.Count(m => m.activeSelf)}; heard reload_end x{g.BoxBeats - beats0}; '{g.LastLine}'");
+            var b2 = g.SetBox(slab, Near(new Vector2Int(2, 0))); yield return Frames(4); /* the stack shows the stock (BoxesTick) */
+            yield return FrShotAt("fr_9b_ammo_box_full", fc.GetComponent<Camera>(), fc, b2.Root.position - b2.Root.forward * 1.3f + b2.Root.right * 0.35f + Vector3.up * 1.15f, b2.Root.position + Vector3.up * 0.45f);
+            pl.Teleport(By(b2), Quaternion.LookRotation(b2.Root.position - By(b2)).eulerAngles.y); t9 = Time.time;
+            while (Time.time - t9 < 6f && gun.RifleMags < max) yield return null; yield return Seconds(1f);
+            Check(gun.RifleMags == max && b2.Rifle == 10 - (max - held1), $"FR9: a second box: the spares topped up to the most {gun.RifleMags} of {max} and stopped; the box ends at {b2.Rifle} (10 - {max - held1})");
+            gun.HandOverRifle(); pl.Teleport(home, Quaternion.LookRotation(fwd).eulerAngles.y); yield return Seconds(0.5f); int dry0 = g.BoxDryClicks;
+            pl.Teleport(By(b1), Quaternion.LookRotation(b1.Root.position - By(b1)).eulerAngles.y); yield return Seconds(2f);
+            Check(gun.RifleMags == 0 && g.BoxDryClicks == dry0 + 1, $"FR9: an empty box gives nothing: spares {gun.RifleMags} after 2 s by it, its stack shows {b1.Shown.Count(m => m.activeSelf)}; dry clicks on stepping up {g.BoxDryClicks - dry0} (rifle_empty); '{g.LastLine}'");
+            // 10. BOX-1b: his run (Shift) with the shared settings (director 12-20: walk x1.45): the speed reached and the planted feet's slide (the anim rig's meter)
+            {
+                var ar = Object.FindAnyObjectByType<GE.Survival.Anim.AnimRig>(); var mv = pl.GetComponent<GE.Survival.Move.MoveBody>();
+                pl.Teleport(home, Quaternion.LookRotation(-side).eulerAngles.y); yield return Seconds(0.6f); yield return GateInput.LookAt(fc, home - side * 20f + Vector3.up * 1.5f, 0.5f);
+                var res = new System.Collections.Generic.List<string>(); var vs = new System.Collections.Generic.List<float>();
+                {
+                    pl.Teleport(home, Quaternion.LookRotation(-side).eulerAngles.y); yield return Seconds(0.5f);
+                    GateInput.Hold(Key.W, true); GateInput.Hold(Key.LeftShift, true); yield return Seconds(0.8f); if (ar != null && ar.Meter != null) ar.Meter.Reset();
+                    float vSum = 0f; int vn = 0; float tr = Time.time; var q0 = pl.transform.position;
+                    while (Time.time - tr < 2f) { var q1 = pl.transform.position; if (Time.deltaTime > 0f) { vSum += Vector3.ProjectOnPlane(q1 - q0, Vector3.up).magnitude / Time.deltaTime; vn++; } q0 = q1; yield return null; }
+                    GateInput.Hold(Key.W, false); GateInput.Hold(Key.LeftShift, false); yield return Seconds(0.6f);
+                    float mean = vn > 0 ? vSum / vn : 0f; vs.Add(mean); float mul = mv && mv.Settings && mv.Settings.climb != null ? mv.Settings.climb.walkSpeedMul : 1f;
+                    res.Add($"set {(mv && mv.Spec != null ? mv.Spec.sprintSpeed * mul : 0f):0.00} (run {(mv && mv.Spec != null ? mv.Spec.sprintSpeed : 0f):0.00} x {mul:0.00}): ran {mean:0.00} m/s mean{(mv ? $" (snow x{mv.SnowShare:0.00})" : "")}, feet slide {(ar != null && ar.Meter != null ? $"{ar.Meter.MeanSlide:0.000} mean / {ar.Meter.SlideMax:0.000} max m a frame over {ar.Meter.ContactFrames} planted frames, forward {ar.Meter.MeanSlideForward:+0.000;-0.000}" : "(no anim rig)")}");
+                }
+                pl.Teleport(home, Quaternion.LookRotation(fwd).eulerAngles.y); yield return Seconds(0.3f);
+                Check(vs.Count == 1 && vs[0] > 2f, $"FR10: his run (the shared settings): {string.Join(" | ", res)}; the bodies walk {rig.settings.speedMs.x:0.00}-{rig.settings.speedMs.y:0.00} (his walk {rig.WalkMs:0.00} x the share)");
+            }
             Log($"FR stand-ins (no clip of their own yet): [{string.Join(", ", gun.HeardStandIn)}]");
         }
     }
