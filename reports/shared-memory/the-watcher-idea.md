@@ -15,3 +15,9 @@ Lead's proposal given the same night (his answer pending): "wrong" = a systemic 
 **12-19 later, DECIDED direction (director):** the Watcher guards the Dome shield that covers the whole area (bigger than 8 km). It looks for anyone trying to climb the mountain. The mission is to climb slowly and avoid its attention. It sits ON the mountain itself (his sketch: ArtSource/Concepts/Watcher/v02/director_sketch.jpg), the peak as its backrest. Art direction liked from Codex pictures: ArtSource/Concepts/Watcher/v03/ (1_front_day, 2_night_stare). Image route he chose: Codex (codex.exe exec, prompt on stdin), not ComfyUI/Tripo. Story frame: [[story-v5-rebel-crash]] ("God of AI" naming now fits; the Engine God is superseded).
 
 **12-20 FACE DECIDED:** the one-eye face of v03/1_front_day.png (smooth closed steel mask, one glowing eye, thin halo). Not the human mask, not the lens.
+
+**12-20 DECIDED after the first real-world scale test (Coder 3, WORLD-CW-1, stills at 300/600/1000 m):**
+- "I like the Watcher 1000 m."
+- "The Watcher shouldn't be visible during the starting game. We only see the light beam of its gaze all the time. We only see its face when we start going nearer and higher into the mountain. So the mystery unveils with the progression of climbing."
+- So: at the start only the gaze beam shows, always; the body and face are revealed by climbing ([[going-up-is-the-objective]]). This REPLACES the earlier "eye is a small pale point seen from the crash site" and the Lead's idea of a generator rule keeping the head visible from the spawn.
+- Test facts to remember: at 1000 m and 2.2 km it stands 24 degrees tall from the spawn; on seeds 2, 3, 7 near ground already hid a 300 m figure; generated peaks are gentle (114 m drop per 200 m).
