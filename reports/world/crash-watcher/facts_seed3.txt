@@ -1,0 +1,13 @@
+=== seed 3 ===
+clock at the start 20:06 (wanted 20:00); start fog mode 0; wood pieces 80
+mountain: highest ground within 4000 m is 569 m above the spawn, 3089 m away at (-2952, 579, 752); Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+peak shape: mean drop 114 m at 200 m out, 185 m at 400 m out (the concept's seat wall is about 63 deg = 390 m drop per 200 m)
+crash site: yaw 195 (flattest of 24), ground under its fires and hulls +0.4 .. +4.0 m about the spawn, steepest under a part 15 deg; 8 fires
+fire hops (each fire to the nearest earlier one or the spawn): 7.6 9.8 17.3 14.6 14.2 17.1 18.0 28.5 m; longest 28.5 m (limit 30)
+H 300: seat 274 m below the peak (wanted 290), 2489 m from the spawn; head top +26 m against the peak; stands 6.9 deg tall from the spawn; line of sight over the generator's ground: eye BLOCKED at 239 m, head top BLOCKED at 239 m, seat BLOCKED at 192 m
+fires still burning after the stills (33 s of play): 8 of 8
+ms fog: a drawn frame at 1280x720 from the spawn toward the Watcher: all on 4.14 ms (far clip 7000), Watcher + far land away 2.01 ms (far clip 1010) -> the Watcher costs +2.12 ms
+ms night: a drawn frame at 1280x720 from the spawn toward the Watcher: all on 3.59 ms (far clip 7000), Watcher + far land away 2.88 ms (far clip 45) -> the Watcher costs +0.71 ms
+ms night, looking at the crash site from the spawn: all on 6.79 ms, Watcher away 3.72 ms; the whole game loop (no drawing, batch) 3.81 ms a frame with the site's fires
+1 km stills: taken 1000 m from the seat, 45 deg off the line to the spawn, ground there +228 m against the spawn
+ms crash site (night, from the spawn, Watcher away): with the site 6.33 ms a drawn frame, without 3.97 ms -> the site + fires cost +2.35 ms drawn; game loop 3.85 -> 2.76 ms a frame (batch, no drawing)

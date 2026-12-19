@@ -1,0 +1,54 @@
+seed1_h300_clear.png: from the spawn, Watcher 300 m, clear day 13:00; body show 1.00, far clip 7000
+seed1_h300_clear_artseat.png: from the spawn, Watcher 300 m, clear day, WITH the concept's own mountain (Art's seat + backrest) scaled with it
+seed1_h300_fog.png: from the spawn, Watcher 300 m, fog day 13:00; body show 0.30, far clip 7000
+seed1_h300_fog_eyeonly.png: from the spawn, Watcher 300 m, fog: body show 0 = the fog's own rule, only the eye cuts through
+seed1_h300_night.png: from the spawn, Watcher 300 m, night 20:00; body show 0.10, far clip 7000
+seed1_h300_night_eyeonly.png: from the spawn, Watcher 300 m, night: body show 0 = the fog's own rule, only the eye cuts through
+seed1_h600_clear.png: from the spawn, Watcher 600 m, clear day 13:00; body show 1.00, far clip 7000
+seed1_h600_clear_artseat.png: from the spawn, Watcher 600 m, clear day, WITH the concept's own mountain (Art's seat + backrest) scaled with it
+seed1_h600_fog.png: from the spawn, Watcher 600 m, fog day 13:00; body show 0.30, far clip 7000
+seed1_h600_night.png: from the spawn, Watcher 600 m, night 20:00; body show 0.10, far clip 7000
+seed1_h1000_clear.png: from the spawn, Watcher 1000 m, clear day 13:00; body show 1.00, far clip 7000
+seed1_h1000_fog.png: from the spawn, Watcher 1000 m, fog day 13:00; body show 0.30, far clip 7000
+seed1_h1000_night.png: from the spawn, Watcher 1000 m, night 20:00; body show 0.10, far clip 7000
+seed1_crash_2000_from_fire1.png: the crash site at 20:00, standing by the first fire, looking down the trail
+seed1_crash_2000_from_spawn.png: the crash site at 20:00, from the spawn toward the first fire
+seed1_crash_2000_above.png: the crash site at 20:00 from 70 m up (how many of the fires read)
+seed1_crash_day_above.png: the crash site by day from 70 m up (the layout on the generator's ground)
+seed1_crash_day_from_spawn.png: the crash site by day, from the spawn toward the first fire
+seed1_1km_h300_clear.png: from 1 km in front of the seat, Watcher 300 m, clear day 
+seed1_1km_h300_fog.png: from 1 km in front of the seat, Watcher 300 m, fog day; body show 0.30
+seed1_1km_h300_night.png: from 1 km, Watcher 300 m, night 20:00
+seed1_1km_h600_clear.png: from 1 km in front of the seat, Watcher 600 m, clear day 
+seed1_1km_h600_fog.png: from 1 km in front of the seat, Watcher 600 m, fog day; body show 0.30
+seed2_h300_clear.png: from the spawn, Watcher 300 m, clear day 13:00; body show 1.00, far clip 7000
+seed2_h300_fog.png: from the spawn, Watcher 300 m, fog day 13:00; body show 0.30, far clip 7000
+seed2_h300_night.png: from the spawn, Watcher 300 m, night 20:00; body show 0.10, far clip 7000
+seed2_crash_2000_from_fire1.png: the crash site at 20:00, standing by the first fire, looking down the trail
+seed2_crash_2000_from_spawn.png: the crash site at 20:00, from the spawn toward the first fire
+seed2_crash_2000_above.png: the crash site at 20:00 from 70 m up (how many of the fires read)
+seed2_crash_day_above.png: the crash site by day from 70 m up (the layout on the generator's ground)
+seed2_crash_day_from_spawn.png: the crash site by day, from the spawn toward the first fire
+seed2_1km_h300_clear.png: from 1 km in front of the seat, Watcher 300 m, clear day 
+seed2_1km_h300_fog.png: from 1 km in front of the seat, Watcher 300 m, fog day; body show 0.30
+seed3_h300_clear.png: from the spawn, Watcher 300 m, clear day 13:00; body show 1.00, far clip 7000
+seed3_h300_fog.png: from the spawn, Watcher 300 m, fog day 13:00; body show 0.30, far clip 7000
+seed3_h300_night.png: from the spawn, Watcher 300 m, night 20:00; body show 0.10, far clip 7000
+seed3_crash_2000_from_fire1.png: the crash site at 20:00, standing by the first fire, looking down the trail
+seed3_crash_2000_from_spawn.png: the crash site at 20:00, from the spawn toward the first fire
+seed3_crash_2000_above.png: the crash site at 20:00 from 70 m up (how many of the fires read)
+seed3_crash_day_above.png: the crash site by day from 70 m up (the layout on the generator's ground)
+seed3_crash_day_from_spawn.png: the crash site by day, from the spawn toward the first fire
+seed3_1km_h300_clear.png: from 1 km in front of the seat, Watcher 300 m, clear day 
+seed3_1km_h300_fog.png: from 1 km in front of the seat, Watcher 300 m, fog day; body show 0.30
+seed7_h300_clear.png: from the spawn, Watcher 300 m, clear day 13:00; body show 1.00, far clip 7000
+seed7_h300_fog.png: from the spawn, Watcher 300 m, fog day 13:00; body show 0.30, far clip 7000
+seed7_h300_night.png: from the spawn, Watcher 300 m, night 20:00; body show 0.10, far clip 7000
+seed7_crash_2000_from_fire1.png: the crash site at 20:00, standing by the first fire, looking down the trail
+seed7_crash_2000_from_spawn.png: the crash site at 20:00, from the spawn toward the first fire
+seed7_crash_2000_above.png: the crash site at 20:00 from 70 m up (how many of the fires read)
+seed7_crash_day_above.png: the crash site by day from 70 m up (the layout on the generator's ground)
+seed7_crash_day_from_spawn.png: the crash site by day, from the spawn toward the first fire
+seed7_1km_h300_clear.png: from 1 km in front of the seat, Watcher 300 m, clear day 
+seed7_1km_h300_fog.png: from 1 km in front of the seat, Watcher 300 m, fog day; body show 0.30
+seed1_off_spawn.png: switch OFF: the start as before

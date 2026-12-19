@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66aef230042e79f43a0b6db63811da0c, type: 3}
+  m_Name: CrashWatchSettings
+  m_EditorClassIdentifier: GE.Survival.CrashWatch::GE.Survival.CrashWatch.CrashWatchSettings
+  on: 0
+  startHour: 20
+  crashOn: 1
+  crashYawDeg: -1
+  fires: 8
+  hullSinkM: 0.25
+  watcherOn: 1
+  heightM: 300
+  searchRadiusM: 4000
+  seatDrop: 0.965
+  artSeat: 0
+  farCellM: 64
+  farClipM: 7000
+  bodyShowClear: 1
+  bodyShowFog: 0.3
+  bodyShowNight: 0.1
+  landShowMul: 0.6
+  aerialM: 9000
+  bodyColour: {r: 0.34, g: 0.35, b: 0.37, a: 1}
+  haloColour: {r: 0.5, g: 0.51, b: 0.53, a: 1}
+  eyeColour: {r: 0.86, g: 0.93, b: 1, a: 1}
+  eyeGlowMul: 6
+  eyeMinDeg: 0.35
+  eyeDay: 0.55
+  eyeNight: 1
