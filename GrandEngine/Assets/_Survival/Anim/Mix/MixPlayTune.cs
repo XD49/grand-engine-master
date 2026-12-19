@@ -40,6 +40,9 @@ namespace GE.Survival.AnimMix
             Add("aim", "aim in / out, s", 0.02f, 0.6f, () => x.aimS, v => x.aimS = v);
             Add("aim", "aiming: spine turn onto the aim, deg", -40f, 40f, () => x.aimYawFix, v => x.aimYawFix = v, "0.0");
             Add("rifle", "left hand held on the fore-end", 0f, 1f, () => x.leftHand, v => x.leftHand = v);
+            Add("rifle", "finger poses (0 = the clip's open hand)", 0f, 1f, () => x.handPose, v => x.handPose = v);
+            Add("rifle", "fingers close / open in, s", 0.02f, 0.6f, () => x.gripS, v => x.gripS = v);
+            Add("rifle", "left hand lower under the fore-end, m", -0.03f, 0.06f, () => x.leftDown, v => x.leftDown = v, "0.000");
             Add("bench", "crouch: share of the walk speed", 0.2f, 1f, () => x.crouchShare, v => x.crouchShare = v);
             Add("bench", "hop height, m", 0f, 1f, () => x.hopM, v => x.hopM = v);
             Add("bench", "hop time, s", 0.3f, 1.2f, () => x.hopS, v => x.hopS = v);

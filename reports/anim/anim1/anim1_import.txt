@@ -1,8 +1,9 @@
-body: Humanoid avatar valid, 34 bones mapped of 34 skin bones; mesh 870 tris, 15 material slots
+body: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03_zoned.fbx: Humanoid avatar valid, 34 bones mapped; 41 rig bones, 41 of them carry skin; 15 skinned zone meshes (Foot_L, Foot_R, ForeArm_L, ForeArm_R, Hand_L, Hand_R, Head, Hips, LowerLeg_L, LowerLeg_R, Torso, UpperArm_L, UpperArm_R, UpperLeg_L, UpperLeg_R), 870 tris
   why Humanoid: the clips and the body are the same Mixamo skeleton either way, but Humanoid gives in-place playback from the clip's own root (no hip drift), named bones for the IK and the aim (HumanBodyBones), a body-part mask for the upper-body aim layer, and the zone mesh or a later body with other proportions can take the same clips.
   bone map: Hips=Hips, LeftUpperLeg=LeftUpLeg, RightUpperLeg=RightUpLeg, LeftLowerLeg=LeftLeg, RightLowerLeg=RightLeg, LeftFoot=LeftFoot, RightFoot=RightFoot, Spine=Spine, Chest=Spine1, Neck=Neck, Head=Head, LeftShoulder=LeftShoulder, RightShoulder=RightShoulder, LeftUpperArm=LeftArm, RightUpperArm=RightArm, LeftLowerArm=LeftForeArm, RightLowerArm=RightForeArm, LeftHand=LeftHand, RightHand=RightHand, LeftToes=LeftToeBase, RightToes=RightToeBase, Left Thumb Proximal=LeftHandThumb1, Left Thumb Intermediate=LeftHandThumb2, Left Thumb Distal=LeftHandThumb3, Left Index Proximal=LeftHandIndex1, Left Index Intermediate=LeftHandIndex2, Left Index Distal=LeftHandIndex3, Right Thumb Proximal=RightHandThumb1, Right Thumb Intermediate=RightHandThumb2, Right Thumb Distal=RightHandThumb3, Right Index Proximal=RightHandIndex1, Right Index Intermediate=RightHandIndex2, Right Index Distal=RightHandIndex3, UpperChest=Spine2
   fingers: 12 mapped: Left Thumb Proximal=LeftHandThumb1, Left Thumb Intermediate=LeftHandThumb2, Left Thumb Distal=LeftHandThumb3, Left Index Proximal=LeftHandIndex1, Left Index Intermediate=LeftHandIndex2, Left Index Distal=LeftHandIndex3, Right Thumb Proximal=RightHandThumb1, Right Thumb Intermediate=RightHandThumb2, Right Thumb Distal=RightHandThumb3, Right Index Proximal=RightHandIndex1, Right Index Intermediate=RightHandIndex2, Right Index Distal=RightHandIndex3
-  skin bones not in the Humanoid map (still animated only if a clip is Generic; here they hold their bind pose): 
+  skin bones not in the Humanoid map (they hold their bind pose): HeadTop_End, LeftHandThumb4, LeftHandIndex4, RightHandThumb4, RightHandIndex4, LeftToe_End, RightToe_End
+clip rig: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03.fbx (Mixamo's own T-pose file): the 49 clips copy its avatar; the zoned body has an 'Armature' node above the Hips, so its avatar cannot be copied onto the Mixamo files. The clips reach the zoned body by Humanoid retargeting.
 clips: 49 of 49 imported as Humanoid (49 on the body's avatar, 0 on their own avatar); looping: 37; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
 measure: humanScale 1.038; speed = how fast the stance foot goes back under the body, in place
   crouching turn 90 left           1.27 s  once
@@ -54,9 +55,13 @@ measure: humanScale 1.038; speed = how fast the stance foot goes back under the 
   walk forward right               1.00 s  speed 1.88 m/s  going +45 deg  (stance foot 1.88, root travel 1.85 m/s)
   walk left                        1.00 s  speed 1.89 m/s  going -90 deg  (stance foot 1.89, root travel 1.89 m/s)
   walk right                       1.00 s  speed 1.85 m/s  going +90 deg  (stance foot 1.85, root travel 1.88 m/s)
+hand poses: 4 of 4 imported as Humanoid on the clip rig's avatar: Grip_L_foreend, Grip_R_pistolgrip, Hand_relaxed_L, Hand_relaxed_R
+controller: 2 hand layers (fingers and thumb of one hand each: relaxed .. grip)
 controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 17 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 49 clips
-prefab: Assets/_Survival/Anim/Mix/Mannequin_v03.prefab (a variant of the FBX: a new mesh on the same 41 bones drops in), grey material on
-rifle: from 'idle aiming': palms 0.26 m apart; the line points -16 deg from the body's front, +5 deg up; right palm 1.30 m high, head 1.49 m; right-hand bone scale 1
+prefab: Assets/_Survival/Anim/Mix/Mannequin_v03.prefab (a variant of the FBX: the 15 zone meshes are its children; a garment hides a zone by turning its renderer off), grey material on
+rifle fit, right: the rifle moved 5.8 cm so the pistol grip stands in the closed fist; the fingers' curl axis is 12 deg off the rifle's upright (the grip box leans 18)
+rifle fit, left: the wrist's place moved 4.8 cm and turned 27 deg from the clip's own hand, so the fore-end lies in the cupped fingers, 24 cm ahead of the grip hand
+rifle: from 'idle aiming': palms 0.26 m apart; the line points -16 deg from the body's front, +5 deg up; right palm 1.30 m high, head 1.57 m; right-hand bone scale 1
 natural speed (playback 1) by gait and direction, m/s:
   walk            forward 1.91  forward right 1.88  right 1.85  backward right 1.91  backward 1.98  backward left 1.91  left 1.89  forward left 1.91
   run             forward 4.74  forward right 4.97  right 4.87  backward right 4.72  backward 4.73  backward left 4.71  left 4.68  forward left 4.64

@@ -39,6 +39,9 @@ namespace GE.Survival.AnimMix
         public Vector3 leftPos; public Quaternion leftRot = Quaternion.identity;   // the left wrist in the rifle's frame
         [Tooltip("Left hand held on the fore-end by this much")] public float leftHand = 1f;
         public float rifleLength = 0.9f;
+        [Tooltip("Art's finger poses over the clips' open hands: 0 the clip's own fingers, 1 the grip (rifle) or relaxed (no rifle) pose")] public float handPose = 1f;
+        [Tooltip("Fingers close and open in, s")] public float gripS = 0.15f;
+        [Tooltip("The left wrist's place is lowered by this under the fore-end, m (the cupped fingers must not sink into it)")] public float leftDown = 0f;
         [Tooltip("Aiming: the spine turns by this, deg, so the rifle's line is on the aim (the pose stands bladed)")] public float aimYawFix;
 
         [Header("Bench only")]

@@ -39,13 +39,14 @@ namespace GE.Survival.AnimMix
         public GE.Survival.Anim.FootSlideMeter Meter; public System.Func<float, float, float> MeterGround; // sampled after the pose is final
         public void Snap(float yaw) { BodyYaw = yaw; turnT = -1f; haveY = false; dir = new Vector2(0f, 1f); transform.rotation = Quaternion.Euler(0f, yaw, 0f); }
 
-        static readonly int pDirX = Animator.StringToHash("DirX"), pDirY = Animator.StringToHash("DirY"), pGait = Animator.StringToHash("Gait"), pRate = Animator.StringToHash("Rate"), pAim = Animator.StringToHash("Aim");
+        static readonly int pDirX = Animator.StringToHash("DirX"), pDirY = Animator.StringToHash("DirY"), pGait = Animator.StringToHash("Gait"), pRate = Animator.StringToHash("Rate"), pAim = Animator.StringToHash("Aim"), pGripL = Animator.StringToHash("GripL"), pGripR = Animator.StringToHash("GripR");
         Transform spine, chest, upper, handR, handL, armL, foreL;
         Vector2 dir = new Vector2(0f, 1f); float gaitNow, smoothY; bool haveY, wasBusy;
         string aimState = "";
         float turnT = -1f, turnDur, turnFrom, settleT; int turnSign;
         float airT, hopT = -1f, landUntil = -1f; bool falling;
-        float ikW;
+        float ikW, gripL, gripR; int layerL = -1, layerR = -1;
+        public float GripL => gripL; public float GripR => gripR; public bool HandLayers => layerL >= 0 && layerR >= 0;
         object deadKey = new object();
 
         public void Bind(MixSettings s, Walker w, FollowCamera cam, Material rifleMat)
@@ -56,6 +57,7 @@ namespace GE.Survival.AnimMix
             handR = Anim.GetBoneTransform(HumanBodyBones.RightHand); handL = Anim.GetBoneTransform(HumanBodyBones.LeftHand);
             armL = Anim.GetBoneTransform(HumanBodyBones.LeftUpperArm); foreL = Anim.GetBoneTransform(HumanBodyBones.LeftLowerArm);
             Rifle = BuildRifle(s.rifleLength, rifleMat).transform; Rifle.SetParent(transform, false);
+            layerL = Anim.GetLayerIndex("Hand L (fingers)"); layerR = Anim.GetLayerIndex("Hand R (fingers)");
             BodyYaw = cam ? cam.Yaw : w.transform.eulerAngles.y;
             State = "Idle";
         }
@@ -166,6 +168,12 @@ namespace GE.Survival.AnimMix
             bool legsOnly = State == "Move" || State == "CrouchMove" || State == "Fall" || State == "Land" || State == "JumpUp";
             Anim.SetLayerWeight(1, Dead ? 0f : AimW * (legsOnly ? s.aimLayer : 1f));
 
+            // ---- fingers: the right hand grips while it holds the rifle; the left while it is held on the fore-end; else relaxed ----
+            float gs = dt / Mathf.Max(0.02f, s.gripS);
+            gripR = Mathf.MoveTowards(gripR, RifleOn ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && !busy && s.leftHand > 0.5f ? 1f : 0f, gs);
+            if (layerL >= 0) { Anim.SetFloat(pGripL, gripL); Anim.SetLayerWeight(layerL, s.handPose); }
+            if (layerR >= 0) { Anim.SetFloat(pGripR, gripR); Anim.SetLayerWeight(layerR, s.handPose); }
+
             // ---- height: the capsule snaps up a step; the body follows it softly ----
             float wy = Walker.transform.position.y;
             if (!haveY) { smoothY = wy; haveY = true; }
@@ -197,12 +205,12 @@ namespace GE.Survival.AnimMix
             ikW = Mathf.MoveTowards(ikW, off || !RifleOn ? 0f : s.leftHand, Time.deltaTime / 0.2f);
             if (Rifle && handL && armL && foreL && ikW > 0.001f)
             {
-                var goal = Rifle.TransformPoint(s.leftPos); var rot = Rifle.rotation * s.leftRot;
+                var goal = Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown); var rot = Rifle.rotation * s.leftRot;
                 TwoBone(armL, foreL, handL, Vector3.Lerp(handL.position, goal, ikW));
                 handL.rotation = Quaternion.Slerp(handL.rotation, rot, ikW);
                 LeftHandError = Vector3.Distance(handL.position, goal);
             }
-            else LeftHandError = Rifle && handL ? Vector3.Distance(handL.position, Rifle.TransformPoint(s.leftPos)) : 0f;
+            else LeftHandError = Rifle && handL ? Vector3.Distance(handL.position, Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown)) : 0f;
             if (Meter != null && MeterGround != null) { var f = Walker.Controller.velocity; f.y = 0f; if (f.sqrMagnitude > 1e-4f) Meter.Forward = f; Meter.Sample(MeterGround, Time.deltaTime); }
         }
 

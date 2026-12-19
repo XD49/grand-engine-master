@@ -1,38 +1,41 @@
-bench: 29 sliders (asset values (no preset saved)); CAM-CLIP on; game speeds: walk 2.18 m/s, run 3.48 m/s; playback limits x0.55..x1.35
+bench: 32 sliders (asset values (no preset saved)); CAM-CLIP on; game speeds: walk 2.18 m/s, run 3.48 m/s; playback limits x0.55..x1.35
 idle aiming: left wrist 0.0 cm off its place on the fore-end (IK on), aim 100%
+fingers (idle aiming; grip L 1.0 R 1.0, hand layers on), degrees off the bind pose: right index 62/88/62, right thumb 26/11/8, left index 70/70/35, left thumb 14/8/4; left fingers: no joint inside a box, tip at x -5.3 y +9.2 z +24.0 cm in the rifle's frame; right fingers: no joint inside a box, tip at x -3.2 y -3.2 z -6.4 cm in the rifle's frame
+fingers (the clip's own fingers (finger poses 0); grip L 1.0 R 1.0, hand layers on), degrees off the bind pose: right index 8/8/44, right thumb 34/31/27, left index 23/20/45, left thumb 32/29/27; left fingers: no joint inside a box, tip at x +9.6 y +13.6 z +24.9 cm in the rifle's frame; right fingers: joint 4 is 6 mm inside the magazine, tip at x +0.8 y -0.4 z +10.7 cm in the rifle's frame
+fingers (no rifle; grip L 0.0 R 0.0, hand layers on), degrees off the bind pose: right index 14/20/14, right thumb 11/7/4, left index 14/20/14, left thumb 11/8/4; left fingers: no rifle; right fingers: no rifle
 aim up: camera pitch -33 deg, rifle line +37 deg up, left wrist 0.0 cm off
 aim down: camera pitch 40 deg, rifle line -34 deg up, left wrist 0.0 cm off
 foot slide (the planted foot's speed over the ground / the body's speed), 2.2 s each after 1.4 s to settle:
   row                      speed  gait  playback  clips cover  slide m/s  slide %  (along the way)  planted frames
-  walk forward                         2.18   0.00  x1.14     1.91        0.30       14%    (-0.06)        76
-  walk forward right                   2.18   0.00  x1.15     1.88        0.27       12%    (+0.05)        108
-  walk right                           2.18   0.00  x1.17     1.85        0.29       13%    (-0.08)        20
-  walk backward right                  2.18   0.00  x1.14     1.91        0.26       12%    (+0.00)        51
-  walk backward                        2.18   0.00  x1.10     1.98        0.32       15%    (+0.06)        82
-  walk backward left                   2.18   0.00  x1.14     1.91        0.20       9%    (+0.01)        113
-  walk left                            2.18   0.00  x1.15     1.89        0.25       12%    (-0.03)        24
-  walk forward left                    2.18   0.00  x1.14     1.91        0.27       12%    (-0.02)        56
-  run forward                          3.48   0.64  x1.07     3.25        0.33       10%    (+0.07)        70
-  run forward right                    3.48   0.61  x1.08     3.23        0.26       7%    (+0.15)        82
-  run right                            2.18   0.00  x1.17     1.85        0.26       12%    (-0.05)        30
-  run backward right                   2.18   0.00  x1.14     1.91        0.26       12%    (+0.03)        62
-  run backward                         2.18   0.00  x1.10     1.98        0.31       14%    (+0.07)        93
-  run backward left                    2.18   0.00  x1.14     1.91        0.18       8%    (-0.15)        3
-  run left                             2.18   0.00  x1.15     1.89        0.22       10%    (+0.01)        34
-  run forward left                     3.48   0.66  x1.07     3.26        0.42       12%    (+0.05)        44
-  REF walk clip's own speed forward    1.91   0.00  x1.00     1.91        0.24       13%    (+0.03)        96
-  REF run clip's own speed forward     4.74   1.00  x1.00     4.74        1.06       22%    (-0.13)        3
-  sprint (5.6 m/s set) forward         5.60   1.39  x1.00     5.60        0.40       7%    (+0.10)        24
-  sprint (5.6 m/s set) forward right   5.60   1.30  x1.00     5.60        0.23       4%    (+0.04)        35
-  sprint (5.6 m/s set) forward left    5.60   1.42  x1.00     5.60        0.49       9%    (+0.12)        52
-  crouch forward                       1.74   0.00  x0.94     1.84        0.54       31%    (+0.02)        55
-  crouch forward right                 1.74   0.00  x1.00     1.73        0.52       30%    (-0.10)        86
-  crouch right                         1.74   0.00  x0.87     2.00        0.13       7%    (-0.02)        118
-  crouch backward right                1.74   0.00  x0.96     1.81        0.72       41%    (+0.07)        28
-  crouch backward                      1.74   0.00  x1.07     1.63        0.86       49%    (-0.05)        59
-  crouch backward left                 1.74   0.00  x0.88     1.98        0.21       12%    (+0.02)        90
-  crouch left                          1.74   0.00  x0.89     1.96        0.00       0%    (+0.00)        0
-  crouch forward left                  1.74   0.00  x0.95     1.84        0.23       13%    (-0.17)        31
+  walk forward                         2.18   0.00  x1.14     1.91        0.32       15%    (-0.07)        66
+  walk forward right                   2.18   0.00  x1.15     1.88        0.28       13%    (+0.05)        97
+  walk right                           2.18   0.00  x1.17     1.85        0.41       19%    (-0.37)        8
+  walk backward right                  2.18   0.00  x1.14     1.91        0.21       10%    (+0.10)        39
+  walk backward                        2.18   0.00  x1.10     1.98        0.38       18%    (+0.00)        71
+  walk backward left                   2.18   0.00  x1.14     1.91        0.20       9%    (+0.02)        102
+  walk left                            2.18   0.00  x1.15     1.89        0.30       14%    (-0.17)        12
+  walk forward left                    2.18   0.00  x1.14     1.91        0.25       11%    (-0.05)        43
+  run forward                          3.48   0.64  x1.07     3.25        0.35       10%    (+0.06)        61
+  run forward right                    3.48   0.61  x1.08     3.23        0.26       8%    (+0.16)        73
+  run right                            2.18   0.00  x1.17     1.85        0.29       14%    (-0.05)        17
+  run backward right                   2.18   0.00  x1.14     1.91        0.24       11%    (+0.03)        48
+  run backward                         2.18   0.00  x1.10     1.98        0.36       16%    (+0.01)        80
+  run backward left                    2.18   0.00  x1.14     1.91        0.20       9%    (+0.01)        111
+  run left                             2.18   0.00  x1.15     1.89        0.27       12%    (-0.04)        22
+  run forward left                     3.48   0.66  x1.07     3.26        0.40       11%    (+0.10)        36
+  REF walk clip's own speed forward    1.91   0.00  x1.00     1.91        0.23       12%    (+0.05)        85
+  REF run clip's own speed forward     4.74   1.00  x1.00     4.74        0.46       10%    (+0.00)        88
+  sprint (5.6 m/s set) forward         5.60   1.39  x1.00     5.60        0.39       7%    (+0.12)        15
+  sprint (5.6 m/s set) forward right   5.60   1.30  x1.00     5.60        0.24       4%    (+0.05)        30
+  sprint (5.6 m/s set) forward left    5.60   1.42  x1.00     5.60        0.48       9%    (+0.11)        47
+  crouch forward                       1.74   0.00  x0.94     1.84        0.32       18%    (-0.22)        43
+  crouch forward right                 1.74   0.00  x1.00     1.73        0.56       32%    (-0.07)        74
+  crouch right                         1.74   0.00  x0.87     2.00        0.14       8%    (-0.01)        105
+  crouch backward right                1.74   0.00  x0.96     1.81        0.60       35%    (+0.36)        16
+  crouch backward                      1.74   0.00  x1.07     1.63        0.99       57%    (+0.03)        47
+  crouch backward left                 1.74   0.00  x0.88     1.98        0.23       13%    (+0.01)        78
+  crouch left                          1.74   0.00  x0.89     1.96        0.19       11%    (+0.03)        109
+  crouch forward left                  1.74   0.00  x0.95     1.84        0.17       10%    (-0.08)        19
 walk aiming: left wrist 0.0 cm off, speed 2.18
 turn in place: camera turned 150 deg in 2.5 s: 2 turn steps, most twist 59 deg, left over 0 deg, state Idle
 hop: lift 0.45 m at the still, state Fall
@@ -50,5 +53,5 @@ death 5: state Death 5, walker held yes
 up again: state Idle, dead False
 panel open True, input off
 errors 0
-foot slide OVER 10%: walk forward 14%; walk forward right 12%; walk right 13%; walk backward right 12%; walk backward 15%; walk left 12%; walk forward left 12%; run right 12%; run backward right 12%; run backward 14%; run left 10%; run forward left 12%
+foot slide OVER 10%: walk forward 15%; walk forward right 13%; walk right 19%; walk backward 18%; walk left 14%; walk forward left 11%; run right 14%; run backward right 11%; run backward 16%; run left 12%; run forward left 11%
 GATE PASSED

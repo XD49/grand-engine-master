@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using GE.Survival.Core;
 using GE.Survival.Loop.EditorTools;
@@ -108,6 +109,9 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return GateInput.Tap(Key.V); yield return Seconds(0.8f);
             yield return Shot("02_idle_aiming"); yield return Shot("02_idle_aiming_side", 1); yield return Shot("02_idle_aiming_front", 2);
             Log($"idle aiming: left wrist {M.LeftHandError * 100f:0.0} cm off its place on the fore-end (IK on), aim {M.AimW * 100f:0}%");
+            Log(Fingers("idle aiming")); yield return Shot("02_hands_close", 3); yield return Shot("02_hands_below", 4);
+            { float keep = H.MixCopy.handPose; H.MixCopy.handPose = 0f; yield return Seconds(0.3f); Log(Fingers("the clip's own fingers (finger poses 0)")); yield return Shot("02_hands_close_clip_only", 3); H.MixCopy.handPose = keep; yield return Seconds(0.3f); }
+            yield return GateInput.Tap(Key.G); yield return Seconds(0.5f); Log(Fingers("no rifle")); yield return Shot("02_hands_no_rifle", 3); yield return GateInput.Tap(Key.G); yield return Seconds(0.5f);
             yield return Pitch(-32f); yield return Seconds(0.4f); yield return Shot("03_aim_up"); yield return Shot("03_aim_up_side", 1);
             Log($"aim up: camera pitch {H.Camera.Pitch:0} deg, rifle line {RifleUp():+0;-0;0} deg up, left wrist {M.LeftHandError * 100f:0.0} cm off");
             yield return Pitch(38f); yield return Seconds(0.4f); yield return Shot("04_aim_down"); yield return Shot("04_aim_down_side", 1);
@@ -192,6 +196,31 @@ namespace GE.Survival.AnimMix.EditorTools
         }
 
         static IEnumerator Home() { GateInput.Hold(Key.LeftShift, false); yield return GateInput.Tap(Key.Home); yield return Seconds(0.35f); }
+        // the fingers as they are posed now: each joint's angle off the body's bind pose, and how deep the left fingertip is in the fore-end
+        static string Fingers(string label)
+        {
+            var an = M.Anim; var bind = H.MixCopy.body.GetComponentsInChildren<Transform>(true).ToDictionary(t => t.name, t => t.localRotation);
+            string Chain(HumanBodyBones a, HumanBodyBones b, HumanBodyBones c) => string.Join("/", new[] { a, b, c }.Select(h => { var t = an.GetBoneTransform(h); return t && bind.TryGetValue(t.name, out var q) ? Quaternion.Angle(q, t.localRotation).ToString("0") : "-"; }));
+            string s = $"fingers ({label}; grip L {M.GripL:0.0} R {M.GripR:0.0}, hand layers {(M.HandLayers ? "on" : "MISSING")}), degrees off the bind pose: right index {Chain(HumanBodyBones.RightIndexProximal, HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightIndexDistal)}, right thumb {Chain(HumanBodyBones.RightThumbProximal, HumanBodyBones.RightThumbIntermediate, HumanBodyBones.RightThumbDistal)}, left index {Chain(HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftIndexIntermediate, HumanBodyBones.LeftIndexDistal)}, left thumb {Chain(HumanBodyBones.LeftThumbProximal, HumanBodyBones.LeftThumbIntermediate, HumanBodyBones.LeftThumbDistal)}";
+            // the finger bones' centre lines against the rifle's boxes: a joint inside a box is a finger through the rifle
+            string Sink(bool left)
+            {
+                if (!M.Rifle || !M.Rifle.gameObject.activeSelf) return "no rifle";
+                var b3 = an.GetBoneTransform(left ? HumanBodyBones.LeftIndexDistal : HumanBodyBones.RightIndexDistal);
+                var pts = new List<Vector3> { an.GetBoneTransform(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal).position, an.GetBoneTransform(left ? HumanBodyBones.LeftIndexIntermediate : HumanBodyBones.RightIndexIntermediate).position, b3.position };
+                if (b3.childCount > 0) pts.Add(b3.GetChild(0).position);
+                float worst = 0f; string where = ""; int at = 0;
+                for (int i = 0; i < pts.Count; i++) foreach (Transform box in M.Rifle)
+                {
+                    var p = box.InverseTransformPoint(pts[i]); var sc = box.lossyScale;
+                    float inside = Mathf.Min((0.5f - Mathf.Abs(p.x)) * sc.x, Mathf.Min((0.5f - Mathf.Abs(p.y)) * sc.y, (0.5f - Mathf.Abs(p.z)) * sc.z));
+                    if (inside > worst) { worst = inside; where = box.name; at = i + 1; }
+                }
+                var tip = M.Rifle.InverseTransformPoint(pts[pts.Count - 1]);
+                return (worst > 0f ? $"joint {at} is {worst * 1000f:0} mm inside the {where}" : "no joint inside a box") + $", tip at x {tip.x * 100f:+0.0;-0.0} y {tip.y * 100f:+0.0;-0.0} z {tip.z * 100f:+0.0;-0.0} cm in the rifle's frame";
+            }
+            return s + $"; left fingers: {Sink(true)}; right fingers: {Sink(false)}";
+        }
         static float RifleUp() => M.Rifle ? Mathf.Asin(Mathf.Clamp(M.Rifle.forward.y, -1f, 1f)) * Mathf.Rad2Deg : 0f;
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 
@@ -245,6 +274,12 @@ namespace GE.Survival.AnimMix.EditorTools
                 var body = M.transform; var at = body.position + Vector3.up * 1.0f;
                 var dir = view == 1 ? body.right : body.forward;
                 temp.transform.position = at + dir * 3.6f + Vector3.up * 0.25f; temp.transform.LookAt(at);
+                if (view >= 3) // the hands, close: 3 from the front left and above, 4 from below
+                {
+                    var hl = M.Anim.GetBoneTransform(HumanBodyBones.LeftHand).position; var hr = M.Anim.GetBoneTransform(HumanBodyBones.RightHand).position; at = (hl + hr) * 0.5f;
+                    cam.fieldOfView = 30f; cam.nearClipPlane = 0.05f;
+                    temp.transform.position = at + (view == 3 ? body.forward * 0.55f - body.right * 0.75f + Vector3.up * 0.25f : body.forward * 0.25f - body.right * 0.45f - Vector3.up * 0.7f); temp.transform.LookAt(at);
+                }
             }
             var rt = RenderTexture.GetTemporary(W, Ht, 24); var keep = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = keep;
             var prev = RenderTexture.active; RenderTexture.active = rt;
