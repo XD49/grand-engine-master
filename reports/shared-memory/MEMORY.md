@@ -224,3 +224,4 @@
 - [Gun building idea](gun-building-idea-12-19.md) — 12-19 NOT decided: build the gun from parts; heat build-up explosion, homing, sky rain, auto shotgun, time bomb, elements
 - [Full scope first](gun-building-idea-12-19.md) — 12-19: guns are FOUND (levels, rarity, some random lines, mob drops too); lay out full scope before more mechanics, do not minimize
 - [Balance: tiers + co-op](balance-tiers-coop-decisions.md) — 12-19 six rules to try: x1.3 health per tier, gun x1.7 steps, one breaker first, co-op count x players, no world scaling
+- [Weapon + loot decisions](weapon-loot-decisions-12-19.md) — 12-19: 6 gun types, 8 levels, Worn/Normal/Rare/Special/Unique, marked-body drops, 2 guns carried, character level caps weapons
