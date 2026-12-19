@@ -188,7 +188,7 @@ namespace GE.Survival.Loop
             {
                 if (dig.Tool != Dig2Tool.Axe) dig.SelectTool(Dig2Tool.Axe);
                 bool mouse = Mouse.current != null && Mouse.current.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked && !inv.PackShown && !PlacingBench;
-                dig.Hold = (GateChop || mouse) && !dig.Stowed;
+                dig.Hold = (GateChop || mouse) && !dig.Stowed && !GE.Survival.Move.MoveAct.Busy; // MOVE-1: no swing while he climbs, dives or is down
             }
             else { dig.Hold = false; dig.Stowed = true; }
             // TIER-0 point 7: the axe in the hand wears: each strike that lands on wood (a notch, a cut, a split: the axe's own count)

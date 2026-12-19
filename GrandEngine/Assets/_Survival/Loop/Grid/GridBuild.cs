@@ -18,12 +18,16 @@ namespace GE.Survival.Loop.Grid
     //     it starts on SLAB). While a grid piece is held the valid cells of the grid under the crosshair are drawn faintly.
     //     Left mouse sets the ghost's piece (green: it fits; red: why not, said); right mouse takes the aimed piece back (its cost
     //     returns). The gun does not fire or aim in the build mode (LoopGun.TriggerTaken).
-    //   THE WALL: on a cell edge (GridWall): wallSticks sticks; blocks bodies, the wind and the swarm, breaks by damage.
+    //   THE WALL (GRID-2): a piece in the MIDDLE of a cell (GridWall: the stone-wall-style joining in wood), wallSticks sticks;
+    //     it joins the pieces beside it on its own level and re-shapes them at once. Pieces stack: aim at a piece's top to set one
+    //     on it, at its side to set one beside it on the same level (a piece may hang off a side neighbour: windows). Taking one
+    //     back that would leave another with no support (no ground, nothing below, nothing beside) is refused. Blocks bodies (he
+    //     can stand on top), the wind and the swarm, breaks by damage. The swarm's height query: BreakCells.PiecesHigh.
     //   THE AMMO BOX: on a cell: boxSticks sticks. Left mouse on a box in the build mode (any piece) puts every carried
     //     magazine and shell into it. Walking within boxTakeM: it tops you up from its stock (the pile's rule, but finite: what
     //     you put in is all there is). Seen: the magazines on its lid, the line; heard: pickup_rustle; empty: says so.
     [DefaultExecutionOrder(9600)]
-    public sealed class GridBuild : MonoBehaviour
+    public sealed class GridBuild : MonoBehaviour, IWallStack
     {
         [Header("the slab")] public float slabR = 4f, bigSlabR = 8f, cellM = 1f, flatSpreadM = 0.25f, reReadS = 0.5f; public int slabStones = 3;
         [Header("the pieces")] public int wallSticks = 3, boxSticks = 2; public float reachM = 9f, wallHp = 60f;
@@ -32,17 +36,17 @@ namespace GE.Survival.Loop.Grid
         public enum Piece { None, Wall, Box, Slab, BigSlab }
         public Piece Holding { get; private set; }
         public sealed class Cell { public Vector2Int K; public Vector3 At; public bool Valid; public float Spread; public AmmoBox Box; }
-        public struct Edge { public Vector2Int K; public int Dir; } // the +x (Dir 0) or +z (Dir 1) side of cell K
         public sealed class Slab { public Vector3 At; public float Yaw, R; public Transform Root; public readonly Dictionary<Vector2Int, Cell> Cells = new Dictionary<Vector2Int, Cell>(); public readonly List<GridWall> Walls = new List<GridWall>(); public int ValidN; public MeshFilter View; }
-        public sealed class AmmoBox { public Slab S; public Cell C; public Transform Root; public int Mags, Shells; public readonly List<GameObject> Shown = new List<GameObject>(); public bool In; public int MarkMags = -1, MarkShells = -1; public float FlyT = -9f; }
+        public sealed class AmmoBox { public Slab S; public Cell C; public Transform Root; public int Mags, Shells, Rifle; /* GUN-4: rifle magazines */ public readonly List<GameObject> Shown = new List<GameObject>(); public bool In; public int MarkMags = -1, MarkShells = -1, MarkRifle = -1; public float FlyT = -9f; }
         public readonly List<Slab> Slabs = new List<Slab>();
         public readonly List<AmmoBox> Boxes = new List<AmmoBox>();
         public int Placed, Removed, Refused, BoxTakes, BoxFills, BoxEmptyVisits, WallStages; public string LastLine = "";
 
         WoodFireRig rig; LoopInventory inv; OneRig one; LoopGun gun;
         Material stoneMat, woodMat, darkMat, ghostOk, ghostNo, cellMat, crateMat, magMat;
-        Transform root, ghost; GameObject ghostWall, ghostBox, ghostSlab; float readT;
-        bool aimOk; string aimWhy = ""; Slab aimSlab; Cell aimCell; Edge aimEdge; Vector3 aimAt; bool aimHas;
+        Transform root, ghost, ghostPole; readonly Transform[] ghostArms = new Transform[4]; GameObject ghostWall, ghostBox, ghostSlab; float readT;
+        bool aimOk; string aimWhy = ""; Slab aimSlab; Cell aimCell; Vector2Int aimK; int aimLv; Vector3 aimAt; bool aimHas;
+        public Vector2Int AimK => aimK; public int AimLevel => aimLv; public bool AimOk => aimOk; public string AimWhy => aimWhy; public bool GhostPole => ghostPole && ghostPole.gameObject.activeSelf;
         public static bool GateB, GateLeft, GateRight; // the gate's presses (real input is read too)
 
         void Update()
@@ -71,7 +75,7 @@ namespace GE.Survival.Loop.Grid
             stocked = true; var pl = one.Valley.Player.transform; var me = pl.position;
             for (int i = 0; i < startStones; i++) if (inv.Inv.Add("cobble", null) >= 0) StockedStones++;
             for (int i = 0; i < startSticks; i++) if (inv.Inv.Add("stick", rig.W.MakeOf("stick", 3f, 0.9f, 0f, me, me + Vector3.right)) >= 0) StockedSticks++;
-            if (gun) gun.TopUp(999, 999);
+            if (gun) { gun.TopUp(999, 999); gun.TopUpRifle(999); }
             var right = Vector3.ProjectOnPlane(pl.right, Vector3.up).normalized; var fwd = Vector3.ProjectOnPlane(pl.forward, Vector3.up).normalized;
             LooseAt = me + right * 2.5f + fwd * 1f;
             if (!FindAnyObjectByType<GE.Survival.Items.ItemsRig>()) gameObject.AddComponent<GE.Survival.Items.ItemsRig>(); // the pad has no land items: one rig for the stones set by hand (F takes them, Q lays them)
@@ -118,7 +122,7 @@ namespace GE.Survival.Loop.Grid
             Sfx.Play("pickup_rustle", Me, 0.25f, 1.3f);
         }
         public void Hold(Piece p) { Holding = p; }
-        static string Name(Piece p) => p == Piece.Wall ? "STICK WALL" : p == Piece.Box ? "AMMO BOX" : p == Piece.Slab ? "STONE SLAB" : p == Piece.BigSlab ? "BIG SLAB (8 m, test)" : "";
+        static string Name(Piece p) => p == Piece.Wall ? "WOOD WALL" : p == Piece.Box ? "AMMO BOX" : p == Piece.Slab ? "STONE SLAB" : p == Piece.BigSlab ? "BIG SLAB (8 m, test)" : "";
         string Cost(Piece p) => p == Piece.Wall ? $"{wallSticks} sticks, you have {inv.Inv.CountOf("stick")}" : p == Piece.Box ? $"{boxSticks} sticks, you have {inv.Inv.CountOf("stick")}" : $"{slabStones} stones, you have {inv.Inv.CountOf("cobble")}";
         string Need(Piece p) => p == Piece.Wall || p == Piece.Box ? "stick" : "cobble";
         int NeedN(Piece p) => p == Piece.Wall ? wallSticks : p == Piece.Box ? boxSticks : slabStones;
@@ -134,7 +138,7 @@ namespace GE.Survival.Loop.Grid
             switch (Holding)
             {
                 case Piece.Slab: case Piece.BigSlab: made = SetSlab(aimAt, CamYaw(), Holding == Piece.BigSlab ? bigSlabR : slabR).Root; break;
-                case Piece.Wall: made = SetWall(aimSlab, aimEdge); break;
+                case Piece.Wall: made = SetWall(aimSlab, aimK, aimLv); break;
                 case Piece.Box: made = SetBox(aimSlab, aimCell).Root; break;
             }
             paid[made] = took;
@@ -143,9 +147,15 @@ namespace GE.Survival.Loop.Grid
         void Right()
         {
             var box = AimedBox();
-            if (box != null) { Give(box.Root, Piece.Box); if (gun && box.Mags + box.Shells > 0) gun.TopUp(box.Mags, box.Shells, 999, 999); box.C.Box = null; Boxes.Remove(box); Destroy(box.Root.gameObject); Removed++; Say("the ammo box taken back (its ammo to you, what fits)"); Sfx.Play("pickup_rustle", Me, 0.5f); return; }
+            if (box != null) { Give(box.Root, Piece.Box); if (gun && box.Mags + box.Shells > 0) gun.TopUp(box.Mags, box.Shells, 999, 999); if (gun && box.Rifle > 0) gun.TopUpRifle(box.Rifle, 999); box.C.Box = null; Boxes.Remove(box); Destroy(box.Root.gameObject); Removed++; Say("the ammo box taken back (its ammo to you, what fits)"); Sfx.Play("pickup_rustle", Me, 0.5f); return; }
             var w = AimedWall();
-            if (w != null) { foreach (var s in Slabs) s.Walls.Remove(w); if (w.Stage < 3) Give(w, Piece.Wall); Destroy(w.gameObject); Removed++; Say(w.Stage < 3 ? "the wall taken down: its sticks back" : "the broken wall cleared"); Sfx.Play("log_drop_snow", w.Mid, 0.5f); return; }
+            if (w != null)
+            {
+                if (w.Blocking && !CanTake(w, out var why)) { Refuse(why); return; }
+                foreach (var s in Slabs) s.Walls.Remove(w); if (w.Stage < 3) Give(w, Piece.Wall); Destroy(w.gameObject); Removed++;
+                ReshapeAround(w.S, w.K, w.Level); WindDrop(w);
+                Say(w.Stage < 3 ? $"the wall piece taken down: its sticks back ({inv.Inv.CountOf("stick")} sticks)" : "the broken piece cleared"); Sfx.Play("log_drop_snow", w.Mid, 0.5f); Sfx.Play("pickup_rustle", Me, 0.35f, 1.1f); return;
+            }
             var sl = AimedSlab();
             if (sl != null)
             {
@@ -196,37 +206,125 @@ namespace GE.Survival.Loop.Grid
             }
             s.ValidN = valid;
         }
-        public bool EdgeFree(Slab s, Edge e) { foreach (var w in s.Walls) if (w && w.Edge.K == e.K && w.Edge.Dir == e.Dir) return false; return true; }
-        public bool EdgeOk(Slab s, Edge e, out string why)
+        // ---------------- the wall pieces (GRID-2) ----------------
+        public GridWall PieceAt(Slab s, Vector2Int k, int lv, bool standingOnly = true)
+        {
+            if (s == null || lv < 0) return null;
+            foreach (var w in s.Walls) if (w && w.K == k && w.Level == lv && (!standingOnly || w.Blocking)) return w;
+            return null;
+        }
+        // the foot of a level in a cell: the column's ground piece sets it (so a stack is straight), else the cell's ground
+        public float BaseY(Slab s, Vector2Int k, int lv)
+        {
+            var g0 = PieceAt(s, k, 0, false); if (g0) return g0.transform.position.y + lv * GridWall.LevelH;
+            float gy; if (s.Cells.TryGetValue(k, out var c)) gy = c.At.y; else { var m = CellWorld(s, k); gy = G(m.x, m.z); }
+            return gy - 0.03f + lv * GridWall.LevelH;
+        }
+        public Vector3 PieceBase(Slab s, Vector2Int k, int lv) { var m = CellWorld(s, k); m.y = BaseY(s, k, lv); return m; }
+        bool[] Nb(Slab s, Vector2Int k, int lv, GridWall without = null)
+        {
+            var nb = new bool[4];
+            for (int i = 0; i < 4; i++) { var q = PieceAt(s, k + GridWall.D4[i], lv); nb[i] = q != null && q != without; }
+            return nb;
+        }
+        bool Above(Slab s, Vector2Int k, int lv) => PieceAt(s, k, lv + 1) != null;
+        void Reshape(Slab s, Vector2Int k, int lv) { var w = PieceAt(s, k, lv); if (w) w.Shape(Nb(s, k, lv), Above(s, k, lv)); }
+        public void ReshapeAround(Slab s, Vector2Int k, int lv)
+        {
+            if (s == null) return;
+            Reshape(s, k, lv); Reshape(s, k, lv - 1); foreach (var d in GridWall.D4) Reshape(s, k + d, lv);
+        }
+        public bool PieceOk(Slab s, Vector2Int k, int lv, out string why)
         {
             why = "";
-            var other = e.K + (e.Dir == 0 ? Vector2Int.right : Vector2Int.up);
-            bool a = s.Cells.TryGetValue(e.K, out var ca) && ca.Valid, b = s.Cells.TryGetValue(other, out var cb) && cb.Valid;
-            if (!s.Cells.ContainsKey(e.K) && !s.Cells.ContainsKey(other)) { why = "outside the slab's grid"; return false; }
-            if (!a && !b) { why = $"not flat here (a spread of {Mathf.Max(ca != null ? ca.Spread : 0f, cb != null ? cb.Spread : 0f):0.00} m; under {flatSpreadM:0.00}): level it with the dig"; return false; }
-            if (!EdgeFree(s, e)) { why = "a wall stands there"; return false; }
+            if (!s.Cells.TryGetValue(k, out var c)) { why = "outside the slab's grid"; return false; }
+            var any = PieceAt(s, k, lv, false);
+            if (any && !any.Blocking) { why = "a broken piece lies there: clear it first (right mouse)"; return false; }
+            if (any) { why = "a piece stands there: aim at its top to stack, or at its side to set one beside it"; return false; }
+            if (lv == 0)
+            {
+                if (!c.Valid) { why = $"not flat here (a spread of {c.Spread:0.00} m; under {flatSpreadM:0.00}): level it with the dig"; return false; }
+                if (c.Box != null) { why = "a box is there"; return false; }
+                if (k == Vector2Int.zero) { why = "the slab itself: the next cell"; return false; }
+            }
+            else
+            {
+                bool held = PieceAt(s, k, lv - 1) != null; foreach (var d in GridWall.D4) if (PieceAt(s, k + d, lv) != null) held = true;
+                if (!held) { why = "nothing holds it up: set it on a piece, or beside one on the same level"; return false; }
+            }
+            // not on him: his body in the cell at this level
+            var lp = ToLocal(s, Me); float r = 0.35f / cellM, y0 = BaseY(s, k, lv), py = Me.y;
+            if (Mathf.Abs(lp.x - k.x) < 0.5f + r && Mathf.Abs(lp.y - k.y) < 0.5f + r && py < y0 + GridWall.LevelH && py + 1.8f > y0) { why = "you stand there"; return false; }
             return true;
         }
-        void EdgeEnds(Slab s, Edge e, out Vector3 a, out Vector3 b)
+        // taking w back: every other standing piece must still hang together down to the ground (a piece on the ground, a piece
+        // below, a piece beside on its level, all the way down); else refused with the piece that would be left in the air
+        public bool CanTake(GridWall w, out string why)
         {
-            var k = (Vector2)e.K; a = e.Dir == 0 ? CellWorld(s, k + new Vector2(0.5f, -0.5f)) : CellWorld(s, k + new Vector2(-0.5f, 0.5f)); b = CellWorld(s, k + new Vector2(0.5f, 0.5f));
-            a.y = G(a.x, a.z); b.y = G(b.x, b.z);
+            why = ""; var s = w.S; if (s == null) return true;
+            var before = Held(s, null); var after = Held(s, w);
+            GridWall loose = null; float ld = float.MaxValue;
+            foreach (var kv in before) if (kv.Value != w && !after.ContainsKey(kv.Key)) { float d = (kv.Value.transform.position - w.transform.position).sqrMagnitude; if (d < ld) { ld = d; loose = kv.Value; } }
+            if (loose == null) return true;
+            var off = loose.K - w.K; int up = loose.Level - w.Level;
+            string where = up > 0 && off == Vector2Int.zero ? "the piece above it" : up == 0 && Mathf.Abs(off.x) + Mathf.Abs(off.y) == 1 ? "the piece beside it" : $"a piece {(loose.Level + 1)} high nearby";
+            why = $"can't take it down: {where} would be left hanging in the air (no ground, nothing below, nothing beside): take that one down first";
+            LastRefusedAt = loose; return false;
         }
-        public GridWall SetWall(Slab s, Edge e)
+        public GridWall LastRefusedAt { get; private set; }
+        // the standing pieces that hang together down to the ground (without one taken out); a swarm break can leave some in the air
+        Dictionary<Vector3Int, GridWall> Held(Slab s, GridWall without)
         {
-            EdgeEnds(s, e, out var a, out var b); var mid = (a + b) * 0.5f; mid.y = Mathf.Min(a.y, b.y) - 0.05f;
-            var w = GridWall.Make(s.Root, mid, s.Yaw + (e.Dir == 0 ? 90f : 0f), woodMat, darkMat, (wl, st) => { WallStages++; if (st >= 3) Say("a wall is broken through: a gap"); });
-            w.MaxHp = wallHp; w.Damage(0f); w.Edge = e; s.Walls.Add(w);
-            WindIn(w); Sfx.Play("log_drop_snow", mid, 0.6f); Sfx.Play("wood_crack", mid, 0.15f, 1.4f);
-            Say($"a stick wall set ({inv.Inv.CountOf("stick")} sticks left)");
+            var at = new Dictionary<Vector3Int, GridWall>();
+            foreach (var q in s.Walls) if (q && q != without && q.Blocking) at[new Vector3Int(q.K.x, q.Level, q.K.y)] = q;
+            var held = new Dictionary<Vector3Int, GridWall>(); var open = new Queue<Vector3Int>();
+            foreach (var kv in at) if (kv.Key.y == 0) { held[kv.Key] = kv.Value; open.Enqueue(kv.Key); }
+            while (open.Count > 0) { var c = open.Dequeue(); foreach (var d in Steps6) { var n = c + d; if (at.TryGetValue(n, out var q) && !held.ContainsKey(n)) { held[n] = q; open.Enqueue(n); } } }
+            return held;
+        }
+        static readonly Vector3Int[] Steps6 = { Vector3Int.up, Vector3Int.down, Vector3Int.right, Vector3Int.left, new Vector3Int(0, 0, 1), new Vector3Int(0, 0, -1) };
+        public int Hanging(Slab s) { int n = 0; var h = Held(s, null); foreach (var q in s.Walls) if (q && q.Blocking && !h.ContainsValue(q)) n++; return n; }
+        public GridWall SetWall(Slab s, Vector2Int k, int lv)
+        {
+            var at = PieceBase(s, k, lv);
+            var w = GridWall.Make(s.Root, at, s.Yaw, woodMat, darkMat, (wl, st) => { WallStages++; if (st >= 3) { Say("a wall piece is broken: a gap"); ReshapeAround(wl.S, wl.K, wl.Level); WindDrop(wl); } });
+            w.S = s; w.K = k; w.Level = lv; w.MaxHp = wallHp; w.Damage(0f); s.Walls.Add(w);
+            ReshapeAround(s, k, lv); WindIn(w);
+            Sfx.Play("log_drop_snow", w.Mid, 0.6f); Sfx.Play("wood_crack", w.Mid, 0.15f, 1.4f);
+            Say($"a wood wall piece set{(lv > 0 ? $" (level {lv + 1})" : "")}: {w.ShapeName} ({inv.Inv.CountOf("stick")} sticks left)");
             return w;
         }
-        void WindIn(GridWall w) { var sn = one.Snow; if (!sn || !w.Box) return; if (!sn.ExtraWalls.Contains(w.Box)) sn.ExtraWalls.Add(w.Box); sn.ExtraShare[w.Box] = 1f; }
+        // the swarm's question (BreakCells.PiecesHigh): standing pieces rising unbroken from the ground in the cell at this point
+        public int PiecesHigh(Vector3 world, out IBreakCell top)
+        {
+            top = null;
+            foreach (var s in Slabs)
+            {
+                var l = ToLocal(s, world); var k = new Vector2Int(Mathf.RoundToInt(l.x), Mathf.RoundToInt(l.y)); if (!s.Cells.ContainsKey(k)) continue;
+                int n = 0; GridWall t = null, q; while ((q = PieceAt(s, k, n)) != null) { t = q; n++; }
+                if (n > 0) { top = t; return n; }
+            }
+            return 0;
+        }
+        void OnEnable() => BreakCells.RegisterStack(this);
+        // the wind: every standing box of a piece blocks it (share 1); a piece's shape changes which boxes are on
+        readonly HashSet<Collider> windMine = new HashSet<Collider>();
+        void WindIn(GridWall w) { var sn = one.Snow; if (!sn) return; foreach (var c in w.Colliders) { windMine.Add(c); if (!sn.ExtraWalls.Contains(c)) sn.ExtraWalls.Add(c); sn.ExtraShare[c] = 1f; } }
+        void WindDrop(GridWall w) { var sn = one.Snow; if (!sn) return; foreach (var c in w.Colliders) { sn.ExtraWalls.Remove(c); sn.ExtraShare.Remove(c); windMine.Remove(c); } }
         void WindTick()
         {
             var sn = one.Snow; if (!sn) return;
-            foreach (var s in Slabs) foreach (var w in s.Walls) if (w && w.Box && !w.Blocking && sn.ExtraWalls.Contains(w.Box)) { sn.ExtraWalls.Remove(w.Box); sn.ExtraShare.Remove(w.Box); }
-            sn.ExtraWalls.RemoveAll(c => c == null);
+            foreach (var s in Slabs) foreach (var w in s.Walls)
+                {
+                    if (!w) continue;
+                    foreach (var c in w.Colliders)
+                    {
+                        bool on = w.Blocking && c.enabled, inList = sn.ExtraWalls.Contains(c);
+                        if (on && !inList) { sn.ExtraWalls.Add(c); sn.ExtraShare[c] = 1f; windMine.Add(c); }
+                        else if (!on && inList) { sn.ExtraWalls.Remove(c); sn.ExtraShare.Remove(c); }
+                    }
+                }
+            sn.ExtraWalls.RemoveAll(c => c == null); windMine.RemoveWhere(c => c == null);
         }
         public AmmoBox SetBox(Slab s, Cell c)
         {
@@ -249,8 +347,10 @@ namespace GE.Survival.Loop.Grid
             // the ground under the crosshair: march, then halve
             float lo = 0f, hi = -1f, step = 0.25f;
             for (float d = 0.5f; d < 40f; d += step) { var q = ray.GetPoint(d); if (q.y <= G(q.x, q.z)) { hi = d; lo = d - step; break; } }
+            if (hi >= 0f) for (int k = 0; k < 6; k++) { float m = (lo + hi) * 0.5f; var q = ray.GetPoint(m); if (q.y > G(q.x, q.z)) lo = m; else hi = m; }
+            // GRID-2: a wall piece under the crosshair nearer than the ground: its top = stack on it, its side = beside it, same level
+            if (Holding == Piece.Wall && AimPiece(ray, hi < 0f ? float.MaxValue : hi)) return;
             if (hi < 0f) { aimWhy = "aim at the ground"; return; }
-            for (int k = 0; k < 6; k++) { float m = (lo + hi) * 0.5f; var q = ray.GetPoint(m); if (q.y > G(q.x, q.z)) lo = m; else hi = m; }
             aimAt = ray.GetPoint(hi); aimHas = true;
             if (Vector3.Distance(Flat(aimAt), Flat(Me)) > reachM) { aimWhy = $"too far (within {reachM:0} m)"; return; }
             if (Holding == Piece.Slab || Holding == Piece.BigSlab)
@@ -268,14 +368,29 @@ namespace GE.Survival.Loop.Grid
                 if (!aimSlab.Cells.TryGetValue(k0, out aimCell)) { aimWhy = "outside the slab's grid"; return; }
                 if (!aimCell.Valid) { aimWhy = $"not flat here (a spread of {aimCell.Spread:0.00} m; under {flatSpreadM:0.00}): level it with the dig"; return; }
                 if (aimCell.Box != null) { aimWhy = "a box is there"; return; }
+                if (PieceAt(aimSlab, k0, 0, false) != null) { aimWhy = "a wall piece is there"; return; }
                 if (k0 == Vector2Int.zero) { aimWhy = "the slab itself: the next cell"; return; }
                 aimOk = true; return;
             }
-            // the wall: the nearest edge of the cell the point is in
-            var f = l - (Vector2)k0; Edge e;
-            if (Mathf.Abs(f.x) > Mathf.Abs(f.y)) e = new Edge { K = f.x > 0f ? k0 : k0 - Vector2Int.right, Dir = 0 };
-            else e = new Edge { K = f.y > 0f ? k0 : k0 - Vector2Int.up, Dir = 1 };
-            aimEdge = e; aimOk = EdgeOk(aimSlab, e, out aimWhy);
+            // the wall: the cell the point is in, on the ground
+            aimK = k0; aimLv = 0; aimOk = PieceOk(aimSlab, k0, 0, out aimWhy);
+        }
+        bool AimPiece(Ray ray, float groundD)
+        {
+            GridWall hw = null; RaycastHit best = default; float bd = Mathf.Min(groundD, reachM + 6f);
+            foreach (var h in Physics.RaycastAll(ray, bd, ~0, QueryTriggerInteraction.Ignore))
+            {
+                var w = h.collider.GetComponentInParent<GridWall>(); if (!w || !w.Blocking || w.S == null) continue;
+                if (h.distance < bd) { bd = h.distance; best = h; hw = w; }
+            }
+            if (hw == null) return false;
+            aimAt = best.point; aimHas = true; aimSlab = hw.S;
+            var n = Quaternion.Euler(0f, -hw.S.Yaw, 0f) * best.normal;
+            if (n.y > 0.6f) { aimK = hw.K; aimLv = hw.Level + 1; }
+            else { aimK = hw.K + (Mathf.Abs(n.x) > Mathf.Abs(n.z) ? new Vector2Int(n.x > 0f ? 1 : -1, 0) : new Vector2Int(0, n.z > 0f ? 1 : -1)); aimLv = hw.Level; }
+            if (Vector3.Distance(Flat(aimAt), Flat(Me)) > reachM) { aimWhy = $"too far (within {reachM:0} m)"; return true; }
+            aimOk = PieceOk(aimSlab, aimK, aimLv, out aimWhy);
+            return true;
         }
         void Ghost()
         {
@@ -284,8 +399,10 @@ namespace GE.Survival.Loop.Grid
             var mat = aimOk ? ghostOk : ghostNo;
             if (Holding == Piece.Wall && aimSlab != null)
             {
-                EdgeEnds(aimSlab, aimEdge, out var a, out var b); var mid = (a + b) * 0.5f; mid.y = Mathf.Min(a.y, b.y);
-                ghost.SetPositionAndRotation(mid, Quaternion.Euler(0f, aimSlab.Yaw + (aimEdge.Dir == 0 ? 90f : 0f), 0f)); ghostWall.SetActive(true); ghostWall.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                // the ghost in the true joined shape it will take (its neighbours on its level, a piece above)
+                ghost.SetPositionAndRotation(PieceBase(aimSlab, aimK, aimLv), Quaternion.Euler(0f, aimSlab.Yaw, 0f)); ghostWall.SetActive(true);
+                GridWall.Lay(ghostPole, ghostArms, Nb(aimSlab, aimK, aimLv), Above(aimSlab, aimK, aimLv));
+                foreach (var r in ghostWall.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = mat;
             }
             else if (Holding == Piece.Box && aimSlab != null)
             {
@@ -324,32 +441,34 @@ namespace GE.Survival.Loop.Grid
         void Fill(AmmoBox b)
         {
             if (!gun) { Refuse("no gun here"); return; }
-            var (m, s) = gun.HandOver();
-            if (m + s == 0) { Refuse("you carry no spare ammo: fill up at the pile first"); return; }
-            b.Mags += m; b.Shells += s; b.MarkMags = 0; b.MarkShells = 0; BoxFills++;
-            Say($"into the box: {m} magazines, {s} shells (it holds {b.Mags} / {b.Shells})"); Sfx.Play("pickup_rustle", b.Root.position, 0.6f, 0.9f);
+            var (m, s) = gun.HandOver(); int r = gun.HandOverRifle();
+            if (m + s + r == 0) { Refuse("you carry no spare ammo: fill up at the pile first"); return; }
+            b.Mags += m; b.Shells += s; b.Rifle += r; b.MarkMags = 0; b.MarkShells = 0; b.MarkRifle = 0; BoxFills++;
+            Say($"into the box: {m} magazines, {s} shells, {r} rifle magazines (it holds {b.Mags} / {b.Shells} / {b.Rifle})"); Sfx.Play("pickup_rustle", b.Root.position, 0.6f, 0.9f);
         }
         void BoxesTick()
         {
             foreach (var b in Boxes)
             {
-                int shown = Mathf.Min(b.Shown.Count, b.Mags + b.Shells); for (int i = 0; i < b.Shown.Count; i++) b.Shown[i].SetActive(i < shown);
+                int shown = Mathf.Min(b.Shown.Count, b.Mags + b.Shells + b.Rifle); for (int i = 0; i < b.Shown.Count; i++) b.Shown[i].SetActive(i < shown);
                 if (!gun || !gun.AmmoOn) continue;
                 var d = Flat(Me - b.Root.position); bool inside = d.magnitude < boxTakeM;
-                if (inside && !b.In) { b.MarkMags = -1; b.MarkShells = -1; } // arrived: a top-up as far as the stock goes
+                if (inside && !b.In) { b.MarkMags = -1; b.MarkShells = -1; b.MarkRifle = -1; } // arrived: a top-up as far as the stock goes
                 if (inside)
                 {
-                    int toM = b.MarkMags < 0 ? -1 : b.MarkMags, toS = b.MarkShells < 0 ? -1 : b.MarkShells;
+                    int toM = b.MarkMags < 0 ? -1 : b.MarkMags, toS = b.MarkShells < 0 ? -1 : b.MarkShells, toR = b.MarkRifle < 0 ? -1 : b.MarkRifle;
                     // SIEGE-JOIN: dry (no spare left for the frame in hand) = a full top-up, whatever he left here when he filled it
                     if (gun.Mags == 0 && gun.Shells == 0 && gun.InMag == 0 && b.MarkMags >= 0 && b.Mags + b.Shells > 0) { b.MarkMags = -1; b.MarkShells = -1; toM = -1; toS = -1; }
-                    bool want = (b.MarkMags < 0 ? gun.Mags < gun.magsMax : gun.Mags < b.MarkMags) || (b.MarkShells < 0 ? gun.Shells < gun.shellsMax : gun.Shells < b.MarkShells);
-                    if (want && b.Mags + b.Shells > 0)
+                    if (gun.RifleMags == 0 && gun.FrameNow == GunFrame.Rifle && gun.InMag == 0 && b.MarkRifle >= 0 && b.Rifle > 0) { b.MarkRifle = -1; toR = -1; } // GUN-4: the same for the rifle
+                    bool want = (b.MarkMags < 0 ? gun.Mags < gun.magsMax : gun.Mags < b.MarkMags) || (b.MarkShells < 0 ? gun.Shells < gun.shellsMax : gun.Shells < b.MarkShells)
+                        || (b.MarkRifle < 0 ? gun.RifleMags < gun.rifleSpareMax : gun.RifleMags < b.MarkRifle);
+                    if (want && b.Mags + b.Shells + b.Rifle > 0)
                     {
-                        var (tm, ts) = gun.TopUp(b.Mags, b.Shells, toM, toS); b.Mags -= tm; b.Shells -= ts;
-                        if (tm + ts > 0) { BoxTakes++; Say($"from the box: +{tm} magazines, +{ts} shells (it has {b.Mags} / {b.Shells} left)"); Sfx.Play("pickup_rustle", b.Root.position, 0.6f); gun.Line(LastLine); }
+                        var (tm, ts) = gun.TopUp(b.Mags, b.Shells, toM, toS); b.Mags -= tm; b.Shells -= ts; int tr = gun.TopUpRifle(b.Rifle, toR); b.Rifle -= tr;
+                        if (tm + ts + tr > 0) { BoxTakes++; Say($"from the box: +{tm} magazines, +{ts} shells, +{tr} rifle magazines (it has {b.Mags} / {b.Shells} / {b.Rifle} left)"); Sfx.Play("pickup_rustle", b.Root.position, 0.6f); gun.Line(LastLine); }
                     }
                     else if (want && !b.In) { BoxEmptyVisits++; Say("the ammo box is empty: fill it before the siege (build mode, left mouse on it)"); Sfx.Play("rifle_empty", b.Root.position, 0.25f, 0.8f); }
-                    if (b.MarkMags < 0) { b.MarkMags = gun.Mags; b.MarkShells = gun.Shells; } // what to top back up to while you stand here
+                    if (b.MarkMags < 0) { b.MarkMags = gun.Mags; b.MarkShells = gun.Shells; } if (b.MarkRifle < 0) b.MarkRifle = gun.RifleMags; // what to top back up to while you stand here
                 }
                 b.In = inside;
             }
@@ -363,10 +482,9 @@ namespace GE.Survival.Loop.Grid
             GridWall best = null; float bd = float.MaxValue; var ray = AimRay;
             foreach (var s in Slabs) foreach (var w in s.Walls)
             {
-                if (!w) continue; var bb = new Bounds(w.transform.position + Vector3.up, Vector3.zero); bb.Encapsulate(w.Bounds); bb.Expand(0.1f);
-                var col = w.Box; float d;
-                if (col && col.enabled) { if (col.Raycast(ray, out var h, reachM + 4f)) d = h.distance; else continue; }
-                else if (bb.IntersectRay(ray, out d)) { if (d > reachM + 4f) continue; } else continue;
+                if (!w) continue; float d = float.MaxValue;
+                if (w.Blocking) { foreach (var col in w.Colliders) if (col.enabled && col.Raycast(ray, out var h, reachM + 4f) && h.distance < d) d = h.distance; if (d == float.MaxValue) continue; }
+                else { var bb = w.StumpBounds; bb.Expand(0.1f); if (!bb.IntersectRay(ray, out d) || d > reachM + 4f) continue; }
                 if (d < bd) { bd = d; best = w; }
             }
             return best;
@@ -383,11 +501,13 @@ namespace GE.Survival.Loop.Grid
                 if (see) { m.SetFloat("_Surface", 1f); m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); m.SetInt("_ZWrite", 0); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = 3000; }
                 return m;
             }
-            stoneMat = Lit("slab stone (grey)", new Color(0.42f, 0.42f, 0.44f)); woodMat = Lit("wall sticks (grey)", new Color(0.36f, 0.31f, 0.26f)); darkMat = Lit("cracks", new Color(0.05f, 0.04f, 0.03f));
+            stoneMat = Lit("slab stone (grey)", new Color(0.42f, 0.42f, 0.44f)); woodMat = Lit("wall wood (grey box, the mock-up's wood)", new Color(0.55f, 0.42f, 0.26f)); darkMat = Lit("cracks", new Color(0.05f, 0.04f, 0.03f));
             crateMat = Lit("ammo box (grey)", new Color(0.3f, 0.32f, 0.27f)); magMat = Lit("magazine", new Color(0.14f, 0.16f, 0.13f));
             ghostOk = Lit("ghost fits", new Color(0.55f, 0.95f, 0.55f, 0.35f), true); ghostNo = Lit("ghost no", new Color(1f, 0.35f, 0.3f, 0.35f), true); cellMat = Lit("valid cells", new Color(0.85f, 0.95f, 1f, 0.28f), true);
             ghost = new GameObject("ghost").transform; ghost.SetParent(root, false);
-            ghostWall = Part(ghost, PrimitiveType.Cube, new Vector3(0f, GridWall.H * 0.5f, 0f), new Vector3(GridWall.W, GridWall.H, GridWall.Thick), ghostOk);
+            ghostWall = new GameObject("ghost wall piece"); ghostWall.transform.SetParent(ghost, false);
+            ghostPole = Part(ghostWall.transform, PrimitiveType.Cube, Vector3.zero, Vector3.one, ghostOk).transform;
+            for (int i = 0; i < 4; i++) ghostArms[i] = Part(ghostWall.transform, PrimitiveType.Cube, Vector3.zero, Vector3.one, ghostOk).transform;
             ghostBox = Part(ghost, PrimitiveType.Cube, new Vector3(0f, 0.22f, 0f), new Vector3(0.7f, 0.44f, 0.45f), ghostOk);
             ghostSlab = Part(ghost, PrimitiveType.Cube, new Vector3(0f, 0.02f, 0f), new Vector3(0.8f, 0.09f, 0.8f), ghostOk);
         }
@@ -397,7 +517,7 @@ namespace GE.Survival.Loop.Grid
             g.transform.SetParent(parent, false); g.transform.localPosition = local; g.transform.localScale = scale; g.GetComponent<MeshRenderer>().sharedMaterial = m; return g;
         }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        void OnDisable() { LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
+        void OnDisable() { BreakCells.UnregisterStack(this); LoopGun.TriggerTaken = null; if (LoopRig.MouseHint == hintMine) LoopRig.MouseHint = hintPrev; }
 
         void OnGUI()
         {

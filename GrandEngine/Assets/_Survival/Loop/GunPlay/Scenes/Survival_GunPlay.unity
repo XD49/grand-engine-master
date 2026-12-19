@@ -521,7 +521,7 @@ MonoBehaviour:
     Fits: 5
     Only: projectile or slash
     ALabel: carried per jump
-    A: 0.65
+    A: 0.55
     AMin: 0.1
     AMax: 1
     BLabel: 
@@ -571,7 +571,7 @@ MonoBehaviour:
   shellSpreadDeg: 7
   axeReachM: 2.6
   axeConeDeg: 70
-  axeDmg: 20
+  axeDmg: 30
   axeBehindM: 2
   spreadDeg: 3
   bounceM: 10
@@ -587,7 +587,7 @@ MonoBehaviour:
   pileEveryS: 5
   pileTakeM: 1.4
   playerHp: 100
-  selfX: 0.6
+  selfX: 0.5
   rushHurt: 8
   regenS: 3
   regenPerS: 10

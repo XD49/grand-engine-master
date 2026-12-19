@@ -21,5 +21,25 @@ namespace GE.Survival.Core
         public static void Register(IBreakCell c) { if (c != null && !all.Contains(c)) { all.Add(c); Version++; } }
         public static void Unregister(IBreakCell c) { if (all.Remove(c)) Version++; }
         public static void Changed() => Version++; // a cell broke or was rebuilt (Blocking flipped)
+
+        // GRID-2 (Lead 12-19): the wall's height where a body stands. Walls are stacked pieces, 1 m a piece. PiecesHigh = how many
+        // standing pieces rise unbroken from the ground in the cell at this world point (0 = none); top = the highest of them.
+        // A gap (a window's empty middle, a broken piece) ends the count: a piece hanging above a gap does not add to it.
+        static readonly List<IWallStack> stacks = new List<IWallStack>();
+        public static void RegisterStack(IWallStack s) { if (s != null && !stacks.Contains(s)) stacks.Add(s); }
+        public static void UnregisterStack(IWallStack s) => stacks.Remove(s);
+        public static int PiecesHigh(Vector3 world) => PiecesHigh(world, out _);
+        public static int PiecesHigh(Vector3 world, out IBreakCell top)
+        {
+            top = null; int best = 0;
+            foreach (var s in stacks) { int n = s.PiecesHigh(world, out var t); if (n > best) { best = n; top = t; } }
+            return best;
+        }
+    }
+
+    // whoever builds walls answers the height query (GridBuild); registered in BreakCells
+    public interface IWallStack
+    {
+        int PiecesHigh(Vector3 world, out IBreakCell top);
     }
 }

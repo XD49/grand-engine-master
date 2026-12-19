@@ -148,7 +148,7 @@ namespace GE.Survival.Loop.EditorTools
             gun.ClearMods(); gun.SlotMod(GunMod.Bounce); yield return Seconds(4.5f);
             yield return GateInput.LookAt(cam, gun.ClumpAt[1] + Vector3.up * 1.0f);
             int b0 = gun.Bounces; hl = gun.HitLog.Count; yield return GateInput.Click(); dm = gun.HitLog.Skip(hl).ToList();
-            Check(gun.Bounces - b0 >= 1 && dm.Any(x => Mathf.Abs(x - 6.5f) < 0.01f), $"3: bounce: {gun.Bounces - b0} jump, hits [{string.Join(", ", dm.Select(x => x.ToString("0.0")))}] (the jump 65%)");
+            Check(gun.Bounces - b0 >= 1 && dm.Any(x => Mathf.Abs(x - 5.5f) < 0.01f), $"3: bounce: {gun.Bounces - b0} jump, hits [{string.Join(", ", dm.Select(x => x.ToString("0.0")))}] (the jump 55%, GUN-3)");
             // burst: the hit 80%, the blast 45% of it to others, not the first
             gun.ClearMods(); gun.SlotMod(GunMod.Burst); yield return Seconds(4.5f);
             int bl0 = gun.Blasts; hl = gun.HitLog.Count; yield return GateInput.Click(); dm = gun.HitLog.Skip(hl).ToList();
@@ -162,10 +162,10 @@ namespace GE.Survival.Loop.EditorTools
             yield return GateInput.LookAt(cam, gun.ClumpAt[1] + Vector3.up * 1.0f);
             b0 = gun.Bounces; bl0 = gun.Blasts; int h0 = gun.Hits; p0 = gun.Pellets;
             GateInput.Mouse(true); yield return Frames(2);
-            Shot("gp2_3_spread_bounce_burst", pl.transform.position + Vector3.up * 3.5f + pl.transform.right * 4f, gun.ClumpAt[1] + Vector3.up * 0.8f, "GUN-PLAY-2: pistol spread + bounce + burst, every hit weaker (55%, the jump 65%, the hit 80%)");
+            Shot("gp2_3_spread_bounce_burst", pl.transform.position + Vector3.up * 3.5f + pl.transform.right * 4f, gun.ClumpAt[1] + Vector3.up * 0.8f, "GUN-PLAY-2: pistol spread + bounce + burst, every hit weaker (55%, the jump 55%, the hit 80%)");
             GateInput.Mouse(false); yield return Frames(3);
             Check(gun.Pellets - p0 == 3 && gun.Bounces - b0 >= 1 && gun.Blasts - bl0 == gun.Hits - h0, $"3: they stack (a pellet that misses the clump hits nothing): {gun.Pellets - p0} pellets, {gun.Bounces - b0} bounces, {gun.Hits - h0} hits, {gun.Blasts - bl0} blasts");
-            Check(gun.EffectLine() == "spread x3 55% | bounce 65% | burst hit 80% blast 45%", $"3: the one line reads '{gun.EffectLine()}'");
+            Check(gun.EffectLine() == "spread x3 55% | bounce 55% | burst hit 80% blast 45%", $"3: the one line reads '{gun.EffectLine()}'");
 
             // ===== 4. frames: 2 = the launcher, its own slots =====
             string pistolSlots = gun.ModLine();
@@ -174,7 +174,7 @@ namespace GE.Survival.Loop.EditorTools
             yield return GateInput.Tap(Key.Digit1);
             Check(gun.FrameNow == GunFrame.Pistol && gun.ModLine() == pistolSlots, $"4: 1 back to the pistol, its slots kept ('{gun.ModLine()}')");
             yield return GateInput.Tap(Key.Digit2);
-            Check(gun.Fits(GunMod.Spread) && gun.Fits(GunMod.BiggerArea), "4: the launcher (projectile + blast) takes spread and bigger area");
+            Check(gun.Fits(GunMod.Spread) && gun.Fits(GunMod.BiggerArea) && !gun.Fits(GunMod.Pierce) && !gun.Fits(GunMod.Bounce), $"4: the launcher (projectile + blast) takes spread and bigger area; pierce and bounce greyed: '{gun.WhyNot(GunMod.Bounce)}' (GUN-3)");
             // a plain shell into the clump: arcs, blasts
             yield return Seconds(3f);
             gun.GateFill(); int sf0 = gun.ShellsFired; bl0 = gun.Blasts; k0 = GunDummy.Kills; h0 = gun.HitLog.Count;
@@ -189,7 +189,7 @@ namespace GE.Survival.Loop.EditorTools
             Check(gun.Hp < me0 && gun.SelfHurts >= 1, $"4: a shell at your feet hurts you: hp {me0:0} -> {gun.Hp:0} ('{gun.LastLine}'; seen the red edge, heard grunt_ledge)");
             gun.GateHeal();
             // each launcher mod
-            foreach (var m in new[] { GunMod.Spread, GunMod.Pierce, GunMod.Bounce, GunMod.Burst, GunMod.BiggerArea })
+            foreach (var m in new[] { GunMod.Spread, GunMod.Burst, GunMod.BiggerArea }) // GUN-3: pierce and bounce are bullet mods, not on the launcher
             {
                 gun.ClearMods(); gun.SlotMod(m); yield return Seconds(4.5f);
                 var aim = m == GunMod.Pierce ? two[0].Centre : gun.ClumpAt[1] + Vector3.up * 0.5f;
@@ -223,7 +223,7 @@ namespace GE.Survival.Loop.EditorTools
                 GateInput.Mouse(false); yield return Frames(10);
                 gun.Heard.TryGetValue("axe_chop_wood", out int ch1);
                 var hits = gun.HitLog.Skip(h0).ToList();
-                bool ok = gun.Swings > sw0 && ch1 > ch0 && (m == GunMod.None ? hits.Count > 0 && Mathf.Abs(hits[0] - 20f) < 0.01f : m == GunMod.Pierce ? gun.PassedThrough > pt0 : m == GunMod.Bounce ? gun.Bounces > b0 : m == GunMod.Burst ? gun.Blasts > bl0 : gun.Sweeps > swp0);
+                bool ok = gun.Swings > sw0 && ch1 > ch0 && (m == GunMod.None ? hits.Count > 0 && Mathf.Abs(hits[0] - gun.axeDmg) < 0.01f : m == GunMod.Pierce ? gun.PassedThrough > pt0 : m == GunMod.Bounce ? gun.Bounces > b0 : m == GunMod.Burst ? gun.Blasts > bl0 : gun.Sweeps > swp0);
                 Check(ok, $"5: axe {(m == GunMod.None ? "plain" : "+ " + m.ToString().ToLowerInvariant())} ('{gun.EffectLine()}'): {gun.Swings - sw0} swings on dummies, hits [{string.Join(", ", hits.Select(x => x.ToString("0.0")))}], {gun.PassedThrough - pt0} behind, {gun.Bounces - b0} jumps, {gun.Blasts - bl0} shocks, {gun.Sweeps - swp0} sweeps; heard axe_chop_wood x{ch1 - ch0}");
             }
 
@@ -314,7 +314,7 @@ namespace GE.Survival.Loop.EditorTools
             var loads = new (GunFrame f, GunMod[] mods)[]
             {
                 (GunFrame.Pistol, new[] { GunMod.Spread, GunMod.Spread, GunMod.Bounce, GunMod.Bounce, GunMod.Burst, GunMod.Burst }),
-                (GunFrame.Launcher, new[] { GunMod.Spread, GunMod.Spread, GunMod.Bounce, GunMod.Burst, GunMod.Burst, GunMod.BiggerArea }),
+                (GunFrame.Launcher, new[] { GunMod.Spread, GunMod.Spread, GunMod.BiggerArea, GunMod.Burst, GunMod.Burst, GunMod.BiggerArea }), // GUN-3: no bounce on the launcher
                 (GunFrame.Axe, new[] { GunMod.BiggerArea, GunMod.BiggerArea, GunMod.Bounce, GunMod.Bounce, GunMod.Burst, GunMod.Burst }),
             };
             foreach (var (f, mods) in loads)

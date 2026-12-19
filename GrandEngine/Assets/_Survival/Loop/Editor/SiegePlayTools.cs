@@ -84,7 +84,10 @@ namespace GE.Survival.Loop.EditorTools
         static bool siegeCoreDeath;
         // the same gate with the director's Alt+T sliders turned down (waves 2 -> 8, at most 20 alive, no wall breaker): shows the take and the run
         public static void SiegeGateEasy() { siegeEasy = true; siegeKeep = false; SiegeGateGo(); }
-        public static void SiegeGate() { siegeEasy = false; siegeKeep = false; SiegeGateGo(); }
+        public static void SiegeGate() { siegeEasy = false; siegeKeep = false; siegeClimbOff = false; SiegeGateGo(); }
+        // SWARM-3b (Lead 12-19): the same bot siege with the Alt+T slider "climb walls up to, m" at 0 (they go round or gnaw, as before SWARM-3)
+        public static void SiegeGateClimbOff() { siegeEasy = false; siegeKeep = false; siegeClimbOff = true; SiegeGateGo(); }
+        static bool siegeClimbOff;
         static void SiegeGateGo()
         {
             running = true; errors = 0; firstError = ""; fails.Clear();
@@ -121,6 +124,8 @@ namespace GE.Survival.Loop.EditorTools
             life = rig.GetComponent<SwarmLife>();
             var o = O; var cam = o.Valley.Camera; var pl = o.Valley.Player; var inv = I; var cb = Object.FindAnyObjectByType<ColdBody>();
             var A = rules.A; var B = rules.B;
+            if (siegeClimbOff) rig.settings.climbWallM = 0f;
+            Debug.Log($"LOOPC SIEGE climbing {(rig.settings.climbWallM > 0f ? "ON" : "OFF")}: climb walls up to {rig.settings.climbWallM:0.0} m, {rig.settings.climbWallS:0.0} s");
             if (siegeEasy) foreach (var sl in new[] { A, B }) { sl.settings.wave = new Vector2(2f, 8f); sl.settings.maxAlive = 20; sl.settings.breakersMax = 0; if (siegeCoreDeath) sl.settings.thawS = 60f; /* the probe is about the dropped core: a short thaw (the thaw slider) gets there */ }
             Debug.Log($"LOOPC SIEGE settings ({(siegeEasy ? "the sliders turned DOWN" : "Coder 4's defaults")}{(siegeKeep ? " + the GATE-ONLY HELPER: he is kept alive and his ammo topped up" : "")}): waves {A.settings.wave.x:0} -> {A.settings.wave.y:0}, thaw {A.settings.thawS:0} s, most alive {A.settings.maxAlive}, breakers {A.settings.breakersMax}"); var spot = A.FireSpot; spot.y = o.Valley.Ground.SurfaceHeight(spot.x, spot.z);
             Time.captureFramerate = 30;
@@ -150,17 +155,14 @@ namespace GE.Survival.Loop.EditorTools
             var slab = g.Slabs.FirstOrDefault();
             Check(slab != null && inv.Inv.CountOf("cobble") == st0 - g.slabStones, $"2: the slab set in front of the fire: {slab?.Cells.Count} cells ({slab?.ValidN} flat); stones {st0} -> {inv.Inv.CountOf("cobble")}");
             if (slab == null) { Done(); yield break; }
-            // the 6 edges: about 2.6 m out from the fire, on the open side (away from the sleeper and the rock face)
+            // GRID-2: 6 wall pieces in the middle of cells about 2.6 m out from the fire, on the open side (they join into a run)
             var edges = new List<Vector3>();
-            for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) foreach (var off in new[] { new Vector2(0.5f, 0f), new Vector2(0f, 0.5f) })
-                    {
-                        var mid = g.CellWorld(slab, new Vector2(i, j) + off); var r = mid - spot; r.y = 0f; float dd = r.magnitude;
-                        if (dd < 2.0f || dd > 3.4f || Vector3.Dot(r.normalized, away) < 0f) continue;
-                        // facing out: the edge's own line crosses the radius (an edge along the radius is a spoke, not a wall)
-                        var along = off.x != 0f ? g.CellWorld(slab, new Vector2(i, j) + off + new Vector2(0f, 0.5f)) - mid : g.CellWorld(slab, new Vector2(i, j) + off + new Vector2(0.5f, 0f)) - mid;
-                        along.y = 0f; if (Mathf.Abs(Vector3.Dot(along.normalized, r.normalized)) > 0.6f) continue;
-                        edges.Add(mid);
-                    }
+            for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++)
+                {
+                    var mid = g.CellWorld(slab, new Vector2(i, j)); var r = mid - spot; r.y = 0f; float dd = r.magnitude;
+                    if (dd < 2.1f || dd > 3.2f || Vector3.Dot(r.normalized, away) < 0f || FlatD(mid, spot + away * 1.2f) < 1.35f /* not on him where he stands to set them */ || !slab.Cells.TryGetValue(new Vector2Int(i, j), out var cc) || !cc.Valid) continue;
+                    edges.Add(mid);
+                }
             // the 6 most in front (smallest angle off the open side), then set from one end of the arc to the other
             edges = edges.OrderBy(e => Mathf.Abs(Vector3.SignedAngle(away, e - spot, Vector3.up))).Take(6).OrderBy(e => Vector3.SignedAngle(away, e - spot, Vector3.up)).ToList();
             g.Hold(GridBuild.Piece.Wall); var inside = spot + away * 1.2f; inside.y = o.Valley.Ground.SurfaceHeight(inside.x, inside.z);
@@ -180,7 +182,7 @@ namespace GE.Survival.Loop.EditorTools
             if (box != null) { yield return GateInput.LookAt(cam, box.Root.position + Vector3.up * 0.25f, 1f); yield return Frames(3); GridBuild.GateLeft = true; yield return Frames(4); }
             Check(box != null && box.Mags > 0, $"2: the ammo box set inside the ring and filled from the pack: it holds {box?.Mags} magazines, {box?.Shells} shells; '{g.LastLine}'");
             g.Hold(GridBuild.Piece.None); yield return Frames(3);
-            Shot("siege_2_built", spot + away * 7f + Vector3.up * 5f + side * 3f, spot, "SIEGE: the slab, six stick walls on the open side, the ammo box, the laid fire, sleeper A against the rock");
+            Shot("siege_2_built", spot + away * 7f + Vector3.up * 5f + side * 3f, spot, "SIEGE: the slab, six wood wall pieces on the open side, the ammo box, the laid fire, sleeper A against the rock");
 
             // ===== 3. light the fire: a match (C) at the lay =====
             var fireStand = spot + away * 1.1f - side * 0.4f; fireStand.y = o.Valley.Ground.SurfaceHeight(fireStand.x, fireStand.z);
@@ -206,6 +208,7 @@ namespace GE.Survival.Loop.EditorTools
             pl.Place(boxStand + Vector3.up * 0.2f, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg); yield return Frames(6);
             float stuckT = -1f, helperFeedT = -99f; Vector3 stuckAt = Vector3.zero; var bucketMs = new[] { new List<float>(), new List<float>(), new List<float>(), new List<float>() }; float th0 = Time.time, feedT = Time.time, faceSum = 0f; var deathWords = new List<string>(); int faceN = 0, stuckN = 0, helperAmmo = 0, helperLogs = 0, deathsSeen = cb.Deaths, fed = 0, feedFail = 0, deaths0 = cb.Deaths, kills0 = rig.Kills, shotsHeld = 0, maxAlive = 0;
             int bites0 = life ? life.Bites : 0, drags0 = life ? life.Drags : 0, gnaws0 = life ? life.Gnaws : 0;
+            const float botFeedKw = 12f; // the bot feeds under this
             bool firstWaveShot = false, midShot = false, breachShot = false, endShot = false; float lastAimLog = 0f;
             while (!A.Thawed && Time.time - th0 < 600f)
             {
@@ -246,7 +249,7 @@ namespace GE.Survival.Loop.EditorTools
                     Debug.Log($"LOOPC SIEGE to the box: {FlatD(pl.transform.position, box.Root.position):0.00} m off it, now {gun.InMag}+{gun.Mags}, the box {box.Mags}/{box.Shells}, takes {g.BoxTakes}; '{g.LastLine}'");
                     continue;
                 }
-                bool feedNow = FlatD(me, boxStand) < 4f && A.FaceC < A.settings.fullC && Time.time - feedT > 20f && feedFail < 3 && (bd > 6f || Kw() < 6f || siegeKeep);
+                bool feedNow = FlatD(me, boxStand) < 4f && Kw() > 0f && (Kw() < botFeedKw || A.FaceC < A.settings.fullC) && Time.time - feedT > 15f && feedFail < 6 && (bd > 6f || Kw() < 6f || siegeKeep); // the fire's own heat, not the face (the face lags: 60 C on a 6 kW fire)
                 if (best >= 0 && !feedNow)
                 {
                     var tgt = rig.Pos[best] + Vector3.up * (rig.settings.bellyM + rig.settings.bodyM.z * 0.5f);
@@ -266,7 +269,8 @@ namespace GE.Survival.Loop.EditorTools
                     if (feedNow)
                     {
                         feedT = Time.time;
-                        var log = W.W.Pieces.Where(p => p.Kind == "log" && !p.AnyHot && FlatD(p.Mid, spot) > 1.2f && FlatD(p.Mid, spot) < 4f).OrderBy(p => FlatD(p.Mid, me)).FirstOrDefault();
+                        var log = W.W.Pieces.Where(p => p.Kind == "log" && !p.AnyHot && !p.Held && FlatD(p.Mid, spot) > 1.2f && FlatD(p.Mid, spot) < 8f).OrderBy(p => FlatD(p.Mid, me)).FirstOrDefault();
+                        if (log == null) Debug.Log($"LOOPC SIEGE no cold log within 8 m of the fire to feed ({Kw():0.0} kW)");
                         if (log != null)
                         {
                             var by = log.Mid + (spot - log.Mid).normalized * 0.9f; by.y = o.Valley.Ground.SurfaceHeight(by.x, by.z);
@@ -280,16 +284,17 @@ namespace GE.Survival.Loop.EditorTools
                     }
                 }
                 if (!midShot && A.Thaw > 0.5f) { midShot = true; Shot("siege_4_mid_thaw", spot + away * 6f + Vector3.up * 4f - side * 3f, A.transform.position + Vector3.up, $"SIEGE: half thawed: {rig.Alive} alive, the walls, the fire"); }
-                if (!breachShot) { var br = Object.FindObjectsByType<GridWall>().FirstOrDefault(w => w.Stage >= 3); if (br) { breachShot = true; Shot("siege_4_breach", br.Mid + away * 3f + Vector3.up * 2.5f, br.Mid, "SIEGE: a wall gnawed through"); } }
+                if (!breachShot) { var br = Object.FindObjectsByType<GridWall>().FirstOrDefault(w => w.Stage >= 3); if (br) { breachShot = true; Debug.Log($"LOOPC SIEGE a piece gnawed out at ({br.K.x},{br.K.y}): its neighbours now [{string.Join(", ", GridWall.D4.Select(d => g.PieceAt(br.S, br.K + d, 0)).Where(q => q).Select(q => q.ShapeName + (q.HasPole ? "+pole" : "")))}]"); Shot("siege_4_breach", br.Mid + away * 3f + Vector3.up * 2.5f, br.Mid, "SIEGE: a wall gnawed through"); } }
                 if (!endShot && A.Thaw > 0.85f && rig.Alive >= 10) { endShot = true; Shot("siege_4_end_waves", spot + away * 10f + Vector3.up * 7f, spot, $"SIEGE: the end waves: {rig.Alive} alive"); }
                 yield return null;
             }
             GateInput.Mouse(false);
+            Debug.Log($"LOOPC SIEGE at the thaw ({Time.time - th0:0} s): {rig.Alive} alive, his ammo {gun.InMag}+{gun.Mags} (the box {(box != null ? box.Mags : 0)}), health {cb.Health:0}, the fire {Kw():0.0} kW, breakers {Object.FindObjectsByType<SwarmBreaker>(FindObjectsSortMode.None).Length}");
             var walls = Object.FindObjectsByType<GridWall>();
             Check(A.Thawed, $"4: the thaw: {(A.Thawed ? "thawed" : "NOT thawed")} after {Time.time - th0:0} s (game); face {(faceN > 0 ? faceSum / faceN : 0f):0} C average; fed {fed} logs ({feedFail} feeds failed); {A.Pulses} pulses, waves {string.Join(" ", A.WaveSizes)}; spawned {A.Spawned}, most alive {maxAlive}");
             Check(B.Pulses == 0 && B.Thaw == 0f && rules.Lit == A, $"4: sleeper B stayed asleep (pulses {B.Pulses}, thaw {B.Thaw:0.00}); the swarm answered {rules.Lit?.name}");
             Debug.Log($"LOOPC SIEGE stuck {stuckN} times; the helper gave {helperAmmo} magazines and laid {helperLogs} logs on the fire; deaths: {string.Join(", ", deathWords.GroupBy(x => x).Select(x => x.Count() + "x '" + x.Key + "'"))}");
-            Debug.Log($"LOOPC SIEGE fight: killed {rig.Kills - kills0}, shots {gun.Shots}, hits {gun.Hits}, deaths {cb.Deaths - deaths0}, bites {(life ? life.Bites - bites0 : 0)}, drags off the fire {(life ? life.Drags - drags0 : 0)}, gnaws {(life ? life.Gnaws - gnaws0 : 0)}, walls broken {walls.Count(w => !w.Blocking)}/{walls.Length}, box takes {g.BoxTakes}, box left {box?.Mags}/{box?.Shells}");
+            Debug.Log($"LOOPC SIEGE fight: climbs over walls {rig.ClimbsDone}, cascade breaks {(life ? life.CascadeBreaks : 0)}; killed {rig.Kills - kills0}, shots {gun.Shots}, hits {gun.Hits}, deaths {cb.Deaths - deaths0}, bites {(life ? life.Bites - bites0 : 0)}, drags off the fire {(life ? life.Drags - drags0 : 0)}, gnaws {(life ? life.Gnaws - gnaws0 : 0)}, walls broken {walls.Count(w => !w.Blocking)}/{walls.Length}, box takes {g.BoxTakes}, box left {box?.Mags}/{box?.Shells}");
 
             // ===== 5. take the core (hold F), run the 150 m =====
             if (A.Thawed)
@@ -297,8 +302,23 @@ namespace GE.Survival.Loop.EditorTools
                 var core = A.Front + Vector3.up * (A.settings.blockM.y * 0.55f);
                 var coreStand = A.Front + away * 1.4f; coreStand.y = o.Valley.Ground.SurfaceHeight(coreStand.x, coreStand.z);
                 yield return GateInput.WalkTo(cam, pl.transform, coreStand, 0.6f, 60f);
+                Debug.Log($"LOOPC SIEGE take walk: {FlatD(pl.transform.position, coreStand):0.00} m off the stand after the walk; dying {cb.Dying}, health {cb.Health:0}, deaths {cb.Deaths}, F held already {GateInput.Down(Key.F)}");
                 yield return GateInput.LookAt(cam, core, 2f);
-                float tt = Time.time; GateInput.Hold(Key.F, true); while (!A.Taken && Time.time - tt < 5f) { AimStep(cam, core, 2f); yield return null; } GateInput.Hold(Key.F, false);
+                float tt = Time.time; GateInput.Hold(Key.F, true); float tkD0 = 99f, tkD1 = 0f, tkHold = 0f; int tkAimed = 0, tkF = 0, tkFrames = 0, tkNear = 0, tkClimb = 0, tkBites0 = life ? life.Bites : 0;
+                while (!A.Taken && Time.time - tt < 5f)
+                {
+                    AimStep(cam, core, 2f); yield return null;
+                    {   // SWARM-3 trial (Lead 12-19): why a take misses, every frame
+                        var cpos = A.Front + Vector3.up * (A.settings.blockM.y * 0.55f); var camT = cam.transform; var cfw = camT.forward; cfw.y = 0f; var tcv = cpos - camT.position; tcv.y = 0f;
+                        int onCore = 0, climbN = 0; float nearB = 99f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { float dk = FlatD(rig.Pos[k], pl.transform.position); nearB = Mathf.Min(nearB, dk); if (FlatD(rig.Pos[k], cpos) < 1.2f) onCore++; if (rig.Climbing(k) && dk < 4f) climbN++; }
+                        var kbc = Keyboard.current; float gy = o.Valley.Ground.SurfaceHeight(cpos.x, cpos.z);
+                        Debug.Log($"LOOPC SIEGE take f{tkFrames}: d {FlatD(pl.transform.position, cpos):0.00} ang {Vector3.Angle(cfw, tcv):0.0} aimed {A.Aimed} hold {A.TakeHold:0.00} F[{(kbc != null ? kbc.name : "none")}] {(kbc != null && kbc.fKey.isPressed)} gateDown {GateInput.Down(Key.F)} dying {cb.Dying} hp {cb.Health:0} bites {(life ? life.Bites - tkBites0 : 0)} nearest {nearB:0.0} onCore {onCore} climbing<4m {climbN} coreWallTop {rig.WallTopAt(cpos) - gy:0.00} him y+{pl.transform.position.y - o.Valley.Ground.SurfaceHeight(pl.transform.position.x, pl.transform.position.z):0.00} thawed {A.Thawed} taken {A.Taken}");
+                    }
+                    float dd = FlatD(pl.transform.position, core); tkD0 = Mathf.Min(tkD0, dd); tkD1 = Mathf.Max(tkD1, dd); tkHold = Mathf.Max(tkHold, A.TakeHold); tkFrames++; if (A.Aimed) tkAimed++; if (Keyboard.current != null && Keyboard.current.fKey.isPressed) tkF++;
+                    for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { if (FlatD(rig.Pos[k], pl.transform.position) < 2f) tkNear++; if (rig.Climbing(k)) tkClimb++; }
+                }
+                GateInput.Hold(Key.F, false);
+                Debug.Log($"LOOPC SIEGE take: {tkFrames} frames holding F: him to the core {tkD0:0.00}-{tkD1:0.00} m (reach {A.settings.takeM}), aimed {tkAimed} frames, the hold reached {tkHold:0.00} of {A.settings.takeHoldS} s; bodies within 2 m of him {tkNear} body-frames, climbing {tkClimb}; bites {(life ? life.Bites - tkBites0 : 0)}; health {cb.Health:0}; F seen pressed {tkF} frames");
                 Check(A.Taken && inv.Inv.CountOf("core") == 1, $"5: hold F takes the core: taken {A.Taken}, in the pack {inv.Inv.CountOf("core")}");
                 if (siegeCoreDeath)
                 {
