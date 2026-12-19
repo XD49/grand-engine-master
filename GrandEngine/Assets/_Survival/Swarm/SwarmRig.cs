@@ -37,6 +37,14 @@ namespace GE.Survival.Swarm
         [Tooltip("SWARM-3: a climbable wall cell costs this many open cells in the flow (going round is taken if it is shorter)")] public int climbWallCost = 8;
         [Tooltip("SWARM-3b: a busy climb cell: the next one goes over at a free one within this, m (along the wall)")] public float climbSpreadM = 3f;
         [Tooltip("SWARM-3b: how far ahead a body claims the low wall cell it heads for, m")] public float climbLookM = 2.5f;
+        // PILE-1 (director 12-20, Lead approved): at a wall too high to climb, the ones pressing one face pile up on each other, a ramp
+        // leaning on the wall (widest at the foot); the top one goes over when its feet + the climb reach the wall top. Off: as before
+        [Tooltip("PILE-1: the swarm climbs over each other at a wall too high to climb (off = as before)")] public bool pileOn = false;
+        [Tooltip("PILE-1: bodies a layer (this many pressing one wall face make one layer)")] public int pileLayerN = 3;
+        [Tooltip("PILE-1: one layer of bodies is this high, m")] public float pileLayerM = 0.64f;
+        [Tooltip("PILE-1: a pile up to this high (the top one's feet), m")] public float pileMaxM = 2.4f;
+        [Tooltip("PILE-1: pressing the wall this long joins the pile, s; rising into a place takes this long, s; a kill under them drops the ones above in this, s")] public float pilePressS = 0.3f, pileRiseS = 0.4f, pileDropS = 0.25f;
+        [Tooltip("PILE-1: one pressing the same wall face within this of a pile (along the wall) joins it (the biggest in reach), scrambling along the wall to its place, m")] public float pileFaceM = 3f;
         [Tooltip("A wall piece blocks a cell only if it starts within this over the ground, m (the body's back is at 0.96: above it they walk under)")] public float wallBandM = 0.95f;
         [Tooltip("Corpses lie this long, s, then sink away")] public float corpseS = 8f;
         // SWARM-1e (Lead 12-19): a wave fans out in the open instead of one file down the flow line. Each one keeps a lane (-1..1, from
@@ -98,13 +106,14 @@ namespace GE.Survival.Swarm
         // the world's own blocks the flat ground cannot see (the one world: open water; rocks): true = no way through
         public System.Func<float, float, bool> Blocked;
 
-        void Awake() { I = this; }
-        void OnDestroy() { if (I == this) I = null; }
+        void Awake() { I = this; if (System.Environment.GetEnvironmentVariable("SWARM_PILE") == "1") settings.pileOn = true; } // PILE-1: gates may switch it on (the bot siege, a curiosity)
+        void OnDestroy() { PileLog(); if (I == this) I = null; }
 
         public int Spawn(Vector3 at, float yawDeg)
         {
             int k = -1; for (int i = 0; i < Count; i++) if (alive[i] == 0) { k = i; break; }
             if (k < 0) { if (Count >= Max) return -1; k = Count++; }
+            PileReset(k);
             Pos[k] = at; Vel[k] = Vector3.zero; yaw[k] = yawDeg; gait[k] = Random.value * 10f; speed[k] = Random.Range(settings.speedMs.x, settings.speedMs.y);
             Hp[k] = Mathf.Max(1f, settings.hp); DownUntil[k] = 0f; Gen[k]++; climbT0[k] = 0f; climbPitch[k] = 0f; aimCell[k] = -1; Ring[k] = 0f; Look[k] = 0; Wind[k] = 0f; BackUntil[k] = 0f; HasRunTo[k] = 0; snowK[k] = 1f; RingDir[k] = (sbyte)(Random.value < 0.5f ? -1 : 1); hitT[k] = -9f; flinchK[k] = 0f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++; Lane[k] = Random.Range(-0.5f, 0.5f);
             return k;
@@ -131,12 +140,12 @@ namespace GE.Survival.Swarm
         }
         public void Kill(int k)
         {
-            if (k < 0 || k >= Count || alive[k] == 0) return; alive[k] = 0; Alive--;
+            if (k < 0 || k >= Count || alive[k] == 0) return; PileLeave(k, true); alive[k] = 0; Alive--;
             Died?.Invoke(k, Pos[k]);
             Corpse(k);
         }
         public event System.Action<int, Vector3> Died; // agent, where (SwarmLife: scrap drops, a dragged piece let go)
-        public void Clear() { for (int i = 0; i < Count; i++) alive[i] = 0; Count = 0; Alive = 0; corpseN = 0; debrisN = 0; }
+        public void Clear() { piles.Clear(); for (int i = 0; i < Max; i++) PileReset(i); for (int i = 0; i < Count; i++) alive[i] = 0; Count = 0; Alive = 0; corpseN = 0; debrisN = 0; }
         public bool IsAlive(int k) => k >= 0 && k < Count && alive[k] != 0;
         public float Yaw(int k) => yaw[k];
 
@@ -200,7 +209,7 @@ namespace GE.Survival.Swarm
         // the wall cell the flow leads it into next (it gnaws that), or null
         public IBreakCell WallAhead(int k, out Vector3 at)
         {
-            at = Vector3.zero; if (!IsAlive(k) || !InWindow(Pos[k])) return null; var f = FlowOf(k); if (f == Vector2.zero) return null;
+            at = Vector3.zero; if (!IsAlive(k) || !InWindow(Pos[k])) return null; if (pileOf[k] != null && pileOf[k].M.IndexOf(k) >= PileN) return null; /* PILE-1: up on the pile: no gnaw */ var f = FlowOf(k); if (f == Vector2.zero) return null;
             var ahead = Pos[k] + new Vector3(f.x, 0f, f.y) * (fc * 0.9f); if (!InWindow(ahead)) return null; int c = Idx(ahead);
             if (wall[c] != 1) return null; var mouth = Pos[k] + Vector3.up * 0.5f;
             var w = wallCells[wallId[c]];
@@ -429,6 +438,7 @@ namespace GE.Survival.Swarm
                 if (alive[k] == 0 || Frozen) continue;
                 if (ThrowStep(k)) continue;
                 if (ClimbStep(k, dt)) continue;
+                if (PileStep(k, dt)) continue;
                 var p = Pos[k]; var m = Doing[k]; var tgt = m == Mode.Chase ? me : m == Mode.Go || m == Mode.Drag ? Goal[k] : HasRunTo[k] != 0 ? RunTo[k] : Target;
                 bool back = m == Mode.Chase && Time.time < BackUntil[k]; // SWARM-5: hit and alive: it backs off a few metres, facing him, then comes again
                 bool ring = m == Mode.Chase && Ring[k] > 0f && !back; // SWARM-5: a hunter with no bite ticket: its place on the ring, which turns (it circles)
@@ -512,6 +522,7 @@ namespace GE.Survival.Swarm
                 if (!scramble && InWindow(p) && InWindow(np))
                 {
                     int a = Idx(p), b = Idx(np);
+                    if (S.pileOn && a != b && wall[b] == 1 && m != Mode.Drag && Press(k, p, a, b)) continue; // PILE-1: pressing a wall too high: it joins the pile there
                     if (a != b && wall[b] == 2 && open[b] != 0 && m != Mode.Drag && !(own && dist < 1.5f))
                     {
                         if (climbBusy[b] < Time.time && (climbClaim[b] < Time.time || claimBy[b] == k) && StartClimb(k, p, v, b)) { Vel[k] = Vector3.zero; continue; }
@@ -597,6 +608,115 @@ namespace GE.Survival.Swarm
         }
         public static bool GateOldMove; // gates: the movement before SWARM-2 (to show the stuck cause)
         public int Slides; // read-out (gates): moves turned into a slide along a closed cell
+        // ---------------- PILE-1 (director 12-20, Lead approved): the swarm climbs over each other ----------------
+        // One pressing a wall cell too high to climb (wall 1) for pilePressS joins the pile of that face (a new one if none within
+        // pileFaceM): place s is layer s / N, across s % N. A place is a ramp leaning on the wall: the top layer against it, each lower
+        // one further back and wider. Rising into a place takes pileRiseS (legs running, the scrabble louder with the layer). The top
+        // one, risen, goes over (the climb, climbWallS) when its feet + climbWallM reach the wall top, never onto a capped top.
+        // A kill or a throw takes it off its place and drops every one in the layers above it (pileDropS); they press again to rejoin.
+        sealed class Pile { public int Cell; public Vector3 In, Side, Face; public readonly List<int> M = new List<int>(); }
+        readonly List<Pile> piles = new List<Pile>(); readonly Pile[] pileOf = new Pile[Max];
+        readonly float[] pressFrom = new float[Max], pressSeen = new float[Max], pileT = new float[Max], pileDur = new float[Max], pileDropTo = new float[Max];
+        readonly Vector3[] pileFrom = new Vector3[Max]; readonly byte[] pileRise = new byte[Max];
+        byte[] capped; // FALL-1 capped tops (ICapped): set in Walls() once Core has the interface; none yet
+        bool Capped(int c) => capped != null && c >= 0 && c < capped.Length && capped[c] != 0;
+        public int PileJoins, PileClimbs, PileCollapses, PileDropped, PileLayerMost; public float FirstPressT = -1f, RiseSMin = 99f; // read-outs (gates)
+        public int Piles => piles.Count; public static bool PileWhy; float pileWhyT;
+        public string PileList { get { var sb = new System.Text.StringBuilder(); foreach (var q in piles) sb.Append(q.M.Count).Append(q.M.Count > 0 ? "@" + q.Cell : "").Append(' '); return sb.ToString(); } } // read-out (gates): each pile's size and cell
+        public bool InPile(int k) => k >= 0 && k < Max && pileOf[k] != null;
+        // the biggest pile: its size, its top layer, the body at a place (-1 if none)
+        public int PileSize => Biggest()?.M.Count ?? 0;
+        public int PileTop => Biggest() is Pile b && b.M.Count > 0 ? (b.M.Count - 1) / PileN : -1;
+        public Vector3 PileFaceOf(out Vector3 inDir) { var b = Biggest(); inDir = b != null ? b.In : Vector3.forward; return b != null ? b.Face : Vector3.zero; } // the biggest pile: its wall face, the way in
+        public int PileAt(int s) { var b = Biggest(); return b != null && s >= 0 && s < b.M.Count ? b.M[s] : -1; }
+        Pile Biggest() { Pile b = null; foreach (var q in piles) if (b == null || q.M.Count > b.M.Count) b = q; return b; }
+        int PileN => Mathf.Max(1, settings.pileLayerN);
+        int PileCap => (Mathf.FloorToInt(settings.pileMaxM / Mathf.Max(0.1f, settings.pileLayerM) + 1e-3f) + 1) * PileN;
+        void PileReset(int k) { pileOf[k] = null; pressFrom[k] = -1f; pressSeen[k] = -9f; pileDropTo[k] = 0f; pileRise[k] = 0; }
+        bool Press(int k, Vector3 p, int a, int b)
+        {
+            float now = Time.time; if (Downed(k)) return false;
+            if (now - pressSeen[k] > 0.25f) pressFrom[k] = now; pressSeen[k] = now; if (FirstPressT < 0f) FirstPressT = now;
+            if (now - pressFrom[k] < settings.pilePressS) return false;
+            // the face it presses: from the open side cell of b (4 round it) nearest to it, into b (not its step: at a corner that runs along the wall)
+            int bx = b % fnx, bz = b / fnx, best = -1; float bd = float.MaxValue;
+            for (int n = 0; n < 4; n++) { int nx = bx + (n == 0 ? 1 : n == 1 ? -1 : 0), nz = bz + (n == 2 ? 1 : n == 3 ? -1 : 0); if (nx < 0 || nz < 0 || nx >= fnx || nz >= fnz) continue; int nc = nz * fnx + nx; if (wall[nc] != 0 || open[nc] == 0 || !Crosses(bx, bz, bx - nx, bz - nz)) continue; var dd = CellMid(nc) - p; dd.y = 0f; if (dd.sqrMagnitude < bd) { bd = dd.sqrMagnitude; best = nc; } }
+            if (best < 0) return false; var ab = new Vector3(bx - best % fnx, 0f, bz - best / fnx); ab.Normalize();
+            Pile P = null; var bm = CellMid(b);
+            foreach (var q in piles) { var d = CellMid(q.Cell) - bm; d.y = 0f; if (q.M.Count < PileCap && d.magnitude <= settings.pileFaceM && Vector3.Dot(q.In, ab) > 0.5f && (P == null || q.M.Count > P.M.Count)) P = q; }
+            if (P == null)
+            {
+                var w = wallId[b] >= 0 && wallId[b] < wallCells.Length ? wallCells[wallId[b]] : null; var face = w != null ? w.Bounds.ClosestPoint(p) : bm - ab * (fc * 0.5f);
+                var fd = face - bm; fd.y = 0f; face = bm + ab * Mathf.Min(0f, Vector3.Dot(fd, ab)); face.y = p.y; // on the pressed cell's middle line, at the wall's near face
+                P = new Pile { Cell = b, In = ab, Side = Vector3.Cross(Vector3.up, ab), Face = face }; piles.Add(P);
+            }
+            P.M.Add(k); pileOf[k] = P; pileFrom[k] = p; pileT[k] = now; int L = (P.M.Count - 1) / PileN;
+            var go = PileSlot(P, P.M.Count - 1) - p; go.y = 0f; pileDur[k] = Mathf.Max(L > 0 ? Mathf.Max(0.05f, settings.pileRiseS) : 0.3f, go.magnitude / 2.5f); /* sideways to its place along the wall at 2.5 m/s */ pileRise[k] = (byte)(L > 0 ? 1 : 0); PileJoins++; PileLayerMost = Mathf.Max(PileLayerMost, L);
+            if (L > 0) Sfx.Play("swarm_scrabble_wood", p, Mathf.Min(1f, 0.45f + 0.18f * L), Random.Range(0.9f, 1.1f));
+            Settle(P, k); Vel[k] = Vector3.zero; return true;
+        }
+        // from wall cell (x, z) on along (dx, dz): open ground within 3 cells (a face to go over, not a wall's end, where it runs on)
+        bool Crosses(int x, int z, int dx, int dz)
+        {
+            for (int i = 1; i <= 3; i++) { int cx = x + dx * i, cz = z + dz * i; if (cx < 0 || cz < 0 || cx >= fnx || cz >= fnz) return false; int c = cz * fnx + cx; if (open[c] == 0) return false; if (wall[c] == 0) return true; }
+            return false;
+        }
+        Vector3 PileSlot(Pile P, int s)
+        {
+            int N = PileN, L = s / N, i = s % N, top = (P.M.Count - 1) / N;
+            float back = BodyM.x * 0.5f + 0.1f + (top - L) * 0.45f, across = (i - (N - 1) * 0.5f) * 0.6f * (1f + 0.3f * (top - L));
+            var q = P.Face - P.In * back + P.Side * across; q.y = Host.Ground.SurfaceHeight(q.x, q.z) + L * settings.pileLayerM; return q;
+        }
+        // the ones already in place ease to their new places (the ramp shifts back as it grows or shrinks); one still rising keeps its rise
+        void Settle(Pile P, int except)
+        {
+            float now = Time.time;
+            foreach (int o in P.M) if (o != except && now - pileT[o] >= pileDur[o]) { pileFrom[o] = Pos[o]; pileT[o] = now; pileDur[o] = Mathf.Max(0.05f, settings.pileDropS); pileRise[o] = 0; }
+        }
+        void PileFall(int o) { pileOf[o] = null; climbPitch[o] = 0f; pileFrom[o] = Pos[o]; pileDropTo[o] = Time.time + Mathf.Max(0.05f, settings.pileDropS); pressFrom[o] = -1f; pressSeen[o] = -9f; }
+        void PileLeave(int k, bool collapse)
+        {
+            var P = pileOf[k]; if (P == null) return; int s = P.M.IndexOf(k); P.M.RemoveAt(s); pileOf[k] = null; climbPitch[k] = 0f;
+            if (collapse)
+            {
+                int L = s / PileN, dropped = 0;
+                for (int j = P.M.Count - 1; j >= s; j--) if ((j + 1) / PileN > L) { int o = P.M[j]; P.M.RemoveAt(j); PileFall(o); dropped++; }
+                if (dropped > 0) { PileCollapses++; PileDropped += dropped; }
+            }
+            if (P.M.Count == 0) piles.Remove(P); else Settle(P, -1);
+        }
+        Vector3 PileLine(Pile P, Vector3 q) { var c = P.Face - P.In * 0.35f; c.y = q.y; return c; }
+        void PileBreak(Pile P) { foreach (int o in P.M) PileFall(o); P.M.Clear(); piles.Remove(P); }
+        bool PileStep(int k, float dt)
+        {
+            float now = Time.time; var P = pileOf[k];
+            if (P == null)
+            {   // dropped off a pile: falls to the ground where it is
+                if (now >= pileDropTo[k]) return false;
+                float u0 = 1f - (pileDropTo[k] - now) / Mathf.Max(0.05f, settings.pileDropS); var p0 = Pos[k];
+                p0.y = Mathf.Lerp(pileFrom[k].y, Host.Ground.SurfaceHeight(p0.x, p0.z), u0 * u0); Pos[k] = p0; Vel[k] = Vector3.zero; gait[k] += dt * 20f; return true;
+            }
+            if (!settings.pileOn || !InWindow(Pos[k]) || wall[P.Cell] != 1) { PileBreak(P); return true; } // switched off, or the wall is down: all drop
+            int s = P.M.IndexOf(k), L = s / PileN; var to = PileSlot(P, s);
+            float u = Mathf.Clamp01((now - pileT[k]) / Mathf.Max(0.05f, pileDur[k])); var q = u >= 1f ? to : Vector3.Lerp(pileFrom[k], to, Mathf.SmoothStep(0f, 1f, u));
+            if (u >= 1f && pileRise[k] != 0) { pileRise[k] = 0; RiseSMin = Mathf.Min(RiseSMin, now - pileT[k]); }
+            Pos[k] = q; Vel[k] = Vector3.zero; yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(P.In.x, P.In.z) * Mathf.Rad2Deg, settings.turnDeg * dt * 2f);
+            climbPitch[k] = L > 0 ? 28f : 12f; gait[k] += dt * Mathf.PI * 2f * (u < 1f ? 4.5f : 2.5f); // the legs keep running
+            if (u < 1f && L > 0 && Random.value < dt * 2.2f) Sfx.Play("swarm_scrabble_wood", q, Mathf.Min(1f, 0.35f + 0.15f * L), Random.Range(0.9f, 1.15f));
+            // the top one, in place, over the wall when its feet + the climb reach the top (never onto a capped top)
+            if (u >= 1f && s == P.M.Count - 1 && L > 0 && !Capped(P.Cell) && wallTop[P.Cell] - q.y <= settings.climbWallM && climbBusy[P.Cell] < now && StartClimb(k, PileLine(P, q), P.In, P.Cell, true))
+            {   // the way over is found from the pile's middle line (a place off to the side may be in line with a corner's other wall); it climbs from where it is
+                climbA[k] = q; P.M.RemoveAt(s); pileOf[k] = null; PileClimbs++; if (P.M.Count == 0) piles.Remove(P); else Settle(P, -1); return true;
+            }
+            if (PileWhy && u >= 1f && s == P.M.Count - 1 && L > 0 && Time.time - pileWhyT > 2f)
+            {   // gates: why the top one does not go over
+                pileWhyT = Time.time; var sb = new System.Text.StringBuilder(); var dir = P.In; var q0 = q; q = PileLine(P, q0); int a0 = Idx(q);
+                for (float z = fc * 0.5f; z <= 4f; z += fc * 0.25f) { var qq = q + dir * z; if (!InWindow(qq)) { sb.Append("out "); break; } int qb = Idx(qq); if (qb == a0) continue; sb.Append($"{z:0.0}:{qb} w{wall[qb]} o{open[qb]} h{hgt[qb] - hgt[P.Cell]:0.0} "); if (wall[qb] == 0) break; }
+                Debug.Log($"PILE why: top {k} at layer {L}, feet {q0.y - Host.Ground.SurfaceHeight(q.x, q.z):0.00}, wall top over feet {wallTop[P.Cell] - q.y:0.00} (reach {settings.climbWallM:0.0}), capped {Capped(P.Cell)}, busy {climbBusy[P.Cell] >= now}, cell {P.Cell} w{wall[P.Cell]}, in {P.In}, slot cell {a0}: {sb}");
+            }
+            return true;
+        }
+        void PileLog() { if (settings.pileOn) Debug.Log($"PILE joins {PileJoins}, over from a pile {PileClimbs}, collapses {PileCollapses} (dropped {PileDropped}), most layers {PileLayerMost + 1}, rise min {RiseSMin:0.00} s"); }
         // SWARM-3: one over a low wall: from A up to the top, down to B, in climbWallS
         readonly float[] climbT0 = new float[Max], climbTop = new float[Max]; readonly Vector3[] climbA = new Vector3[Max], climbB = new Vector3[Max];
         public int Climbs, ClimbsDone; public float ClimbSMin = 99f, ClimbSMax; // read-outs (gates)
@@ -607,10 +727,11 @@ namespace GE.Survival.Swarm
         public readonly float[] DownUntil = new float[Max]; readonly float[] throwT0 = new float[Max]; readonly Vector3[] throwA = new Vector3[Max], throwB = new Vector3[Max];
         public int Thrown { get; private set; } float landSndT = -9f; // read-out (gates)
         public bool Downed(int k) => Time.time < DownUntil[k];
-        bool Air(int k) => climbT0[k] > 0f || Time.time < DownUntil[k];
+        bool Air(int k) => climbT0[k] > 0f || Time.time < DownUntil[k] || pileOf[k] != null || Time.time < pileDropTo[k]; /* PILE-1: on a pile or dropping off one */
         public void Throw(int k, Vector3 dir, float distM, float downS)
         {
-            if (!IsAlive(k)) return; dir.y = 0f; if (dir.sqrMagnitude < 1e-4f) dir = Quaternion.Euler(0f, yaw[k], 0f) * Vector3.back; dir.Normalize();
+            if (!IsAlive(k)) return; PileLeave(k, true); pileDropTo[k] = 0f; /* PILE-1: thrown off its place; the ones above it drop */
+            dir.y = 0f; if (dir.sqrMagnitude < 1e-4f) dir = Quaternion.Euler(0f, yaw[k], 0f) * Vector3.back; dir.Normalize();
             var a = Pos[k]; var b = a + dir * distM; var g = Host.Ground;
             if (g != null && !g.Contains(b.x, b.z)) { b.x = Mathf.Clamp(b.x, g.Origin.x + 0.5f, g.Origin.x + g.SizeX - 0.5f); b.z = Mathf.Clamp(b.z, g.Origin.y + 0.5f, g.Origin.y + g.SizeZ - 0.5f); }
             /* never lands inside a wall or a closed cell: it falls short of it */
@@ -634,13 +755,13 @@ namespace GE.Survival.Swarm
             return Mathf.Lerp(0f, 70f, Mathf.Clamp01((DownUntil[k] - now) / 0.3f));
         }
         public float WallTopAt(Vector3 p) => wall != null && InWindow(p) && wall[Idx(p)] != 0 ? wallTop[Idx(p)] : float.NegativeInfinity;
-        bool StartClimb(int k, Vector3 p, Vector3 dir, int b)
+        bool StartClimb(int k, Vector3 p, Vector3 dir, int b, bool over = false)
         {
             var S = settings; dir.y = 0f; if (dir.sqrMagnitude < 1e-4f) return false; dir.Normalize(); int a = Idx(p);
             for (float s = fc * 0.5f; s <= 4f; s += fc * 0.25f)
             {   // the far side: the first open cell past the wall along the way it was going
                 var q = p + dir * s; if (!InWindow(q)) return false; int qb = Idx(q); if (qb == a) continue;
-                if (wall[qb] == 1 || open[qb] == 0) return false; if (wall[qb] == 2) continue;
+                if ((wall[qb] == 1 && !over) || open[qb] == 0) return false; if (wall[qb] != 0) continue; /* PILE-1 over: from a pile, across the high wall cells */
                 if (Mathf.Abs(hgt[qb] - hgt[b]) > S.climbWallM + 0.5f) return false;
                 climbA[k] = p; climbB[k] = q + dir * (BodyM.x * 0.5f); climbB[k].y = Host.Ground.SurfaceHeight(climbB[k].x, climbB[k].z);
                 climbTop[k] = wallTop[b]; climbT0[k] = Time.time; Climbs++; climbBusy[b] = Time.time + settings.climbWallS * 0.8f; aimCell[k] = -1;

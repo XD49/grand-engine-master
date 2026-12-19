@@ -36,7 +36,7 @@ namespace GE.Survival.Swarm
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            float hgt = 1370f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
+            float hgt = 1460f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             // FIRST-RAID-1 (director 12-20): the first raid on (the rifle, an easier raid) or off (the scene's full setup back)
             if (FirstRaid.I) { bool fr = GUI.Toggle(new Rect(x, y, w, 24f), FirstRaid.I.On, "  first raid: the rifle only, easier (off = the full setup)", st); if (fr != FirstRaid.I.On) FirstRaid.I.Set(fr); y += 30f; }
@@ -83,6 +83,10 @@ namespace GE.Survival.Swarm
                 if (lf) lf.settings.keepOutM = Mathf.Round(Row(ref y, x, w, "keep-out round him (only biters inside), m", lf.settings.keepOutM, 0f, 6f, "0.0") * 10f) / 10f;
                 rg.settings.climbWallS = Mathf.Round(Row(ref y, x, w, "climb over a low wall, s", rg.settings.climbWallS, 0.3f, 5f, "0.0") * 10f) / 10f;
                 rg.settings.climbWallM = Mathf.Round(Row(ref y, x, w, "climb walls up to, m (0 = off: go round or gnaw)", rg.settings.climbWallM, 0f, 3f, "0.0") * 10f) / 10f;
+                // PILE-1 (director 12-20): at a wall too high to climb they pile up on each other (off = as before)
+                rg.settings.pileOn = GUI.Toggle(new Rect(x, y, w, 24f), rg.settings.pileOn, $"  swarm climbs over each other (off = as before; {rg.Piles} piles, {rg.PileClimbs} over)", st); y += 28f;
+                rg.settings.pileLayerN = Mathf.RoundToInt(Row(ref y, x, w, "pile: bodies a layer", rg.settings.pileLayerN, 1f, 8f, "0"));
+                rg.settings.pileMaxM = Mathf.Round(Row(ref y, x, w, "pile up to, m", rg.settings.pileMaxM, 0.6f, 4f, "0.0") * 10f) / 10f;
                 Overlay = GUI.Toggle(new Rect(x, y, w, 24f), Overlay, "  show H over hunters, B over biters", st); y += 30f;
                 rg.settings.size = Mathf.Round(Row(ref y, x, w, "body size x", rg.settings.size, 0.5f, 3f, "0.00") * 20f) / 20f;
                 { var sp = rg.settings.speedMs; float mid = (sp.x + sp.y) * 0.5f, half = (sp.y - sp.x) * 0.5f; float nm = Mathf.Round(Row(ref y, x, w, $"body speed, m/s (his walk {rg.WalkMs:0.0})", mid, 0.5f, 8f, "0.0") * 10f) / 10f; if (Mathf.Abs(nm - mid) > 0.01f) { rg.settings.speedMs = new Vector2(nm - half, nm + half); rg.Respeed(); } }
