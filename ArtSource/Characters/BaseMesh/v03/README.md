@@ -10,3 +10,4 @@
 ## Rules for whoever makes clothes and armour
 - Bind every garment to the Mixamo armature this body gets. Never rename, add, remove or re-proportion bones.
 - A garment hides the zones it covers and must reach 1-2 cm past each cut it ends at. Shoulder cut = arm-to-torso seam (not a sleeve line). Hips is a narrow band: trousers cover Hips + both UpperLegs.
+- Bare feet stay the size they are (director, 20 Dec). Boots are a garment: they replace the Foot zone (hide Foot_L/R) and must be clearly bigger than the bare foot, about 30 cm long and chunky, reaching 1-2 cm above the ankle cut.
