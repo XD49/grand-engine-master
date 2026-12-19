@@ -1013,3 +1013,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 4: MOVE-1 (dive + climb, no jump) on its last regression run, then SWARM-4 (real 20 hp), SWARM-3 (climb 1-high walls). Coder 2 standing by to merge them + MoveAct.Busy line.
 - Sound: SOUND-6 ordered (auto rifle, scrabble, climb, dive, breaker crash).
 - OPEN with the director: draft + simulate the gun-parts system (3 slots x 3 parts = 27 guns) yes/no; fire-out pauses waves (exploit?) to judge in play.
+
+## Update 217 (12-19 afternoon)
+- Director played siege-join 7280ef20: "a bit better". Bug: breaker knock-down / wake death loop (Coder 4 fixing, gates K+W running). He left the laptop in Play; he allowed Coder 2 to stop Play.
+- DECIDED: fewer (80), bigger, harder swarm with roles + hunt/bite tickets ([[siege-play-1-verdict-12-19]]). Coder 4 queue: knock-down fix -> SWARM-4 (health, default now 40) -> SWARM-5 -> SWARM-3.
+- Coder 2: merge MOVE-1 (33d3cd05) + MoveAct.Busy + rifle sound (SOUND-6 99d46684) into siege-join.
+- OPEN with him: gun-building discussion ([[gun-building-idea-12-19]]) three questions (elements heat/cold/oil; heat build-up replaces chance burst; homing soft curve); fire-out pauses waves.
