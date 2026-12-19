@@ -38,11 +38,15 @@ namespace GE.Survival.Loop.Grid
         {
             get
             {
-                bool any = false; var b = new Bounds(transform.position + Vector3.up * 0.15f, new Vector3(0.45f, 0.3f, 0.45f));
+                bool any = false; var b = StumpBounds;
                 foreach (var c in Colliders) if (c.enabled) { if (!any) { b = c.bounds; any = true; } else b.Encapsulate(c.bounds); }
-                return b;
+                if (any) { lastLive = b; hasLive = true; return b; }
+                // broken (SWARM-3b): the box it stood in, so what rested on it can be found (the swarm's cascade); the stump's own box is StumpBounds
+                return hasLive ? lastLive : b;
             }
         }
+        Bounds lastLive; bool hasLive;
+        public Bounds StumpBounds => new Bounds(transform.position + Vector3.up * 0.15f, new Vector3(0.45f, 0.3f, 0.45f));
         public Vector3 Mid => transform.position + Vector3.up * 0.5f;
         public Vector3 Top => transform.position + Vector3.up * (HasPole ? PoleH : Tall ? PoleH : ArmH);
 
@@ -107,6 +111,7 @@ namespace GE.Survival.Loop.Grid
         public void Damage(float d)
         {
             if (d <= 0f || Stage >= 3) return;
+            _ = Bounds; // keeps the standing box for after it breaks
             Hp = Mathf.Max(0f, Hp - d); DamageTaken += d;
             if (Time.time - hitSndT > 0.9f) { hitSndT = Time.time; Sfx.Play("fist_thud_wood", Mid, 0.35f, Random.Range(0.85f, 1.1f)); }
             int s = Hp <= 0f ? 3 : Hp < MaxHp * 0.4f ? 2 : Hp < MaxHp * 0.7f ? 1 : 0;
@@ -119,7 +124,7 @@ namespace GE.Survival.Loop.Grid
             if (s >= 3)
             {
                 // it falls apart: a stump, nothing to stop a body or the wind
-                body.gameObject.SetActive(false); stump.SetActive(true);
+                body.gameObject.SetActive(false); stump.SetActive(Level == 0); // a piece up a stack leaves no stump in the air (SWARM-3b cascade)
                 foreach (var c in Colliders) c.enabled = false;
                 BreakCells.Changed();
                 Sfx.Play("wood_crack", Mid, 0.9f, 0.85f); Sfx.Play("log_drop_snow", Mid, 0.7f);

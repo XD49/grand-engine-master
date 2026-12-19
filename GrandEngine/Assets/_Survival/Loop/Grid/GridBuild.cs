@@ -484,7 +484,7 @@ namespace GE.Survival.Loop.Grid
             {
                 if (!w) continue; float d = float.MaxValue;
                 if (w.Blocking) { foreach (var col in w.Colliders) if (col.enabled && col.Raycast(ray, out var h, reachM + 4f) && h.distance < d) d = h.distance; if (d == float.MaxValue) continue; }
-                else { var bb = w.Bounds; bb.Expand(0.1f); if (!bb.IntersectRay(ray, out d) || d > reachM + 4f) continue; }
+                else { var bb = w.StumpBounds; bb.Expand(0.1f); if (!bb.IntersectRay(ray, out d) || d > reachM + 4f) continue; }
                 if (d < bd) { bd = d; best = w; }
             }
             return best;

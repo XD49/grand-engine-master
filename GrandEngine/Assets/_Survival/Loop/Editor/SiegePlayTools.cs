@@ -84,7 +84,10 @@ namespace GE.Survival.Loop.EditorTools
         static bool siegeCoreDeath;
         // the same gate with the director's Alt+T sliders turned down (waves 2 -> 8, at most 20 alive, no wall breaker): shows the take and the run
         public static void SiegeGateEasy() { siegeEasy = true; siegeKeep = false; SiegeGateGo(); }
-        public static void SiegeGate() { siegeEasy = false; siegeKeep = false; SiegeGateGo(); }
+        public static void SiegeGate() { siegeEasy = false; siegeKeep = false; siegeClimbOff = false; SiegeGateGo(); }
+        // SWARM-3b (Lead 12-19): the same bot siege with the Alt+T slider "climb walls up to, m" at 0 (they go round or gnaw, as before SWARM-3)
+        public static void SiegeGateClimbOff() { siegeEasy = false; siegeKeep = false; siegeClimbOff = true; SiegeGateGo(); }
+        static bool siegeClimbOff;
         static void SiegeGateGo()
         {
             running = true; errors = 0; firstError = ""; fails.Clear();
@@ -121,6 +124,8 @@ namespace GE.Survival.Loop.EditorTools
             life = rig.GetComponent<SwarmLife>();
             var o = O; var cam = o.Valley.Camera; var pl = o.Valley.Player; var inv = I; var cb = Object.FindAnyObjectByType<ColdBody>();
             var A = rules.A; var B = rules.B;
+            if (siegeClimbOff) rig.settings.climbWallM = 0f;
+            Debug.Log($"LOOPC SIEGE climbing {(rig.settings.climbWallM > 0f ? "ON" : "OFF")}: climb walls up to {rig.settings.climbWallM:0.0} m, {rig.settings.climbWallS:0.0} s");
             if (siegeEasy) foreach (var sl in new[] { A, B }) { sl.settings.wave = new Vector2(2f, 8f); sl.settings.maxAlive = 20; sl.settings.breakersMax = 0; if (siegeCoreDeath) sl.settings.thawS = 60f; /* the probe is about the dropped core: a short thaw (the thaw slider) gets there */ }
             Debug.Log($"LOOPC SIEGE settings ({(siegeEasy ? "the sliders turned DOWN" : "Coder 4's defaults")}{(siegeKeep ? " + the GATE-ONLY HELPER: he is kept alive and his ammo topped up" : "")}): waves {A.settings.wave.x:0} -> {A.settings.wave.y:0}, thaw {A.settings.thawS:0} s, most alive {A.settings.maxAlive}, breakers {A.settings.breakersMax}"); var spot = A.FireSpot; spot.y = o.Valley.Ground.SurfaceHeight(spot.x, spot.z);
             Time.captureFramerate = 30;
@@ -289,7 +294,7 @@ namespace GE.Survival.Loop.EditorTools
             Check(A.Thawed, $"4: the thaw: {(A.Thawed ? "thawed" : "NOT thawed")} after {Time.time - th0:0} s (game); face {(faceN > 0 ? faceSum / faceN : 0f):0} C average; fed {fed} logs ({feedFail} feeds failed); {A.Pulses} pulses, waves {string.Join(" ", A.WaveSizes)}; spawned {A.Spawned}, most alive {maxAlive}");
             Check(B.Pulses == 0 && B.Thaw == 0f && rules.Lit == A, $"4: sleeper B stayed asleep (pulses {B.Pulses}, thaw {B.Thaw:0.00}); the swarm answered {rules.Lit?.name}");
             Debug.Log($"LOOPC SIEGE stuck {stuckN} times; the helper gave {helperAmmo} magazines and laid {helperLogs} logs on the fire; deaths: {string.Join(", ", deathWords.GroupBy(x => x).Select(x => x.Count() + "x '" + x.Key + "'"))}");
-            Debug.Log($"LOOPC SIEGE fight: killed {rig.Kills - kills0}, shots {gun.Shots}, hits {gun.Hits}, deaths {cb.Deaths - deaths0}, bites {(life ? life.Bites - bites0 : 0)}, drags off the fire {(life ? life.Drags - drags0 : 0)}, gnaws {(life ? life.Gnaws - gnaws0 : 0)}, walls broken {walls.Count(w => !w.Blocking)}/{walls.Length}, box takes {g.BoxTakes}, box left {box?.Mags}/{box?.Shells}");
+            Debug.Log($"LOOPC SIEGE fight: climbs over walls {rig.ClimbsDone}, cascade breaks {(life ? life.CascadeBreaks : 0)}; killed {rig.Kills - kills0}, shots {gun.Shots}, hits {gun.Hits}, deaths {cb.Deaths - deaths0}, bites {(life ? life.Bites - bites0 : 0)}, drags off the fire {(life ? life.Drags - drags0 : 0)}, gnaws {(life ? life.Gnaws - gnaws0 : 0)}, walls broken {walls.Count(w => !w.Blocking)}/{walls.Length}, box takes {g.BoxTakes}, box left {box?.Mags}/{box?.Shells}");
 
             // ===== 5. take the core (hold F), run the 150 m =====
             if (A.Thawed)

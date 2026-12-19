@@ -63,7 +63,7 @@ namespace GE.Survival.Loop.EditorTools
             {
                 var p = rig.Pos[k]; float gy = G.SurfaceHeight(p.x, p.z);
                 if (p.y - gy > 0.35f) return $"feet {p.y - gy:0.00} m up";
-                foreach (var w in walls) { if (!w || !w.Blocking) continue; var b = w.Bounds; b.Expand(new Vector3(-0.05f, 0f, -0.05f)); var q = new Vector3(p.x, b.center.y, p.z); if (b.Contains(q)) return $"inside the {w.ShapeName} piece at ({w.K.x},{w.K.y}) level {w.Level}"; }
+                foreach (var w in walls) { if (!w || !w.Blocking) continue; var b = w.Bounds; b.Expand(new Vector3(-0.05f, 0f, -0.05f)); var q = new Vector3(p.x, b.center.y, p.z); if (b.Contains(q)) { var lp = Quaternion.Euler(0f, -slab.Yaw, 0f) * (p - w.transform.position); return $"inside the {w.ShapeName} piece at ({w.K.x},{w.K.y}) level {w.Level} (its box {b.size.x:0.00} x {b.size.z:0.00}; the body {lp.x:+0.00;-0.00} / {lp.z:+0.00;-0.00} m off its middle, mode {rig.Doing[k]}, hunt {(life ? life.HuntOf(k) : -9)}, climbing {rig.Climbing(k)})"; } }
                 return null;
             }
             int Scrabbling() { int n = 0; foreach (var s in Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None)) if (s.isPlaying && s.clip && s.clip.name.StartsWith("swarm_scrabble_wood")) n++; return n; }
@@ -110,6 +110,20 @@ namespace GE.Survival.Loop.EditorTools
                     if (near != null) { if (near.HasPole) pole++; else arm++; }
                 }
             }
+            // a piece left in the air: standing, level > 0, nothing standing under it in its cell
+            int Floaters() { int n = 0; foreach (var w in walls) if (w && w.Blocking && w.Level > 0 && g.PieceAt(slab, w.K, w.Level - 1) == null) n++; return n; }
+            // where they go over: the pen cell nearest each climb's start (SWARM-3b: spread along the fence)
+            var spots = new HashSet<Vector2Int>(); var seenS = new HashSet<int>(); float spreadM = 0f; var spotPos = new List<Vector3>();
+            void Spots()
+            {
+                for (int k = 0; k < rig.Count; k++)
+                {
+                    if (!rig.IsAlive(k) || !rig.Climbing(k)) { seenS.Remove(k); continue; }
+                    if (!seenS.Add(k)) continue;
+                    GridWall near = null; float nd = 9f; foreach (var w in walls) { if (!w) continue; float d = FlatD(w.transform.position, rig.Pos[k]); if (d < nd) { nd = d; near = w; } }
+                    if (near != null && spots.Add(near.K)) { foreach (var q in spotPos) spreadM = Mathf.Max(spreadM, FlatD(q, near.transform.position)); spotPos.Add(near.transform.position); }
+                }
+            }
             pl.Place(mid + Vector3.up * 0.2f, 0f); yield return Frames(10);
 
             // ===== a + f: 1 high, a closed pen 5 cells round him; 8 bodies from the north =====
@@ -118,13 +132,16 @@ namespace GE.Survival.Loop.EditorTools
             int lowCells = walls.Count; float topMax = walls.Max(w => w.Bounds.max.y - G.SurfaceHeight(w.Mid.x, w.Mid.z));
             Debug.Log($"LOOPC SWARM3 a: the 1-high pen: {walls.Count} pieces (ring of 40 cells), the highest top {topMax:0.00} m over the ground; the swarm reads {walls.Count(w => rig.WallTopAt(w.Mid) - G.SurfaceHeight(w.Mid.x, w.Mid.z) <= rig.settings.climbWallM)} as low");
             var A = new S3Watch(); bool stillA = false; int aPole = 0, aArm = 0; seenC.Clear();
-            yield return Send(8, 0f);
-            yield return Watch(A, 30f, 5, null, () => Kinds(ref aPole, ref aArm));
-            // the eye still: his camera, level, toward where they came over
-            yield return EyeStills("swarm3_a_1high_over", $"SWARM-3 on our fence: 1 high ({topMax:0.00} m): they came over ({A.climbs} climbs); his camera, level");
-            stillA = true;
-            Debug.Log($"LOOPC SWARM3 a: 30 s, 8 sent: {A.climbs} climbs started, {A.done} done, each {A.tMin:0.00}-{A.tMax:0.00} s; scrabble heard {A.scrabbleFrames} frames; inside the pen most {A.insideMost} (first at {A.firstIn:0.0} s); gnaws {A.gnaws}, pieces broken {A.broken}; on top / inside a piece most {A.onTopMost} ({A.onTopFrames} frames) {A.onTopWho}; over a pole piece {aPole}, over a plank-arm piece {aArm} (the pen: {walls.Count(w => w.HasPole)} with a pole, {walls.Count(w => !w.HasPole)} arm only)");
-            Check(lowCells >= 36 && A.done >= 4 && A.tMin >= 1.2f && A.tMax <= 2.0f && A.scrabbleFrames > 0 && A.insideMost >= 4, $"a: 1-high fence ({topMax:0.00} m): {A.done} climbed over in {A.tMin:0.00}-{A.tMax:0.00} s, scrabble heard ({A.scrabbleFrames} frames), {A.insideMost} inside");
+            yield return Send(16, 0f);
+            {   // the eye still while they go over: his camera, level, toward them (SWARM-3b: spread along the fence)
+                float tw = Time.time; while (Time.time - tw < 25f) { Hold(); Spots(); int cl = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climbing(k)) cl++; if (cl >= 3) break; yield return null; }
+                yield return EyeStills("swarm3_a_1high_over", $"SWARM-3b on our fence: 1 high ({topMax:0.00} m): going over at {spots.Count} places so far; his camera, level");
+                stillA = true;
+            }
+            yield return Watch(A, 30f, 5, null, () => { Kinds(ref aPole, ref aArm); Spots(); });
+            Debug.Log($"LOOPC SWARM3 a: 30 s, 16 sent: went over at {spots.Count} cells, {spreadM:0.0} m apart at most; {A.climbs} climbs started, {A.done} done, each {A.tMin:0.00}-{A.tMax:0.00} s; scrabble heard {A.scrabbleFrames} frames; inside the pen most {A.insideMost} (first at {A.firstIn:0.0} s); gnaws {A.gnaws}, pieces broken {A.broken}; on top / inside a piece most {A.onTopMost} ({A.onTopFrames} frames) {A.onTopWho}; over a pole piece {aPole}, over a plank-arm piece {aArm} (the pen: {walls.Count(w => w.HasPole)} with a pole, {walls.Count(w => !w.HasPole)} arm only)");
+            Check(lowCells >= 36 && A.done >= 8 && A.tMin >= rig.settings.climbWallS - 0.2f && A.tMax <= rig.settings.climbWallS + 0.5f && A.scrabbleFrames > 0 && A.insideMost >= 8, $"a: 1-high fence ({topMax:0.00} m): {A.done} climbed over in {A.tMin:0.00}-{A.tMax:0.00} s (slider {rig.settings.climbWallS:0.0}), scrabble heard ({A.scrabbleFrames} frames), {A.insideMost} inside");
+            Check(spots.Count >= 4, $"a: spread: over at {spots.Count} cells, {spreadM:0.0} m apart at most");
             Check(A.onTopMost == 0, $"f: x{rig.SizeK:0.00} bodies standing on top of / inside a 1-high piece: {A.onTopMost} ({A.onTopWho})");
 
             // ===== d: pole vs plank arm: stubs out on every other piece of the north side put a pole there =====
@@ -181,10 +198,27 @@ namespace GE.Survival.Loop.EditorTools
             pl.Place(mid + Vector3.up * 0.2f, 0f); yield return Frames(10);
             foreach (var k in Ring(5)) for (int lv = 0; lv < 3; lv++) Put(k, lv);
             yield return Frames(30);
-            var E0 = new S3Watch();
+            var E0 = new S3Watch(); int floatMost = 0, cas0 = life ? life.CascadeBreaks : 0; bool e0Still = false; float gapAt = -1f;
             yield return Send(8, 0f);
-            yield return Watch(E0, 45f, 5, () => E0.firstGap >= 0f);
-            Debug.Log($"LOOPC SWARM3 e0: the 3-high pen, no window ({walls.Count} pieces): up to 45 s: climbs {E0.climbs}; gnaws {E0.gnaws}, first gap at {E0.firstGap:0.0} s; bites {E0.bites}; inside most {E0.insideMost}");
+            float t0e = Time.time; int g0e = life ? life.Gnaws : 0;
+            while (Time.time - t0e < 90f)
+            {
+                Hold(); floatMost = Mathf.Max(floatMost, Floaters());
+                if (gapAt < 0f && walls.Any(w => !w || !w.Blocking)) gapAt = Time.time - t0e;
+                int inside = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && Inside(rig.Pos[k], 5) && !rig.Climbing(k)) inside++;
+                E0.insideMost = Mathf.Max(E0.insideMost, inside); if (inside > 0 && E0.firstIn < 0f) E0.firstIn = Time.time - t0e;
+                if (!e0Still && gapAt >= 0f && Time.time - t0e > gapAt + 2f)
+                {   // the column dropped: his camera, level, at the gap
+                    e0Still = true; var gw = walls.FirstOrDefault(w => !w || !w.Blocking); var gp = gw ? gw.transform.position : mid + Vector3.forward * 5f;
+                    yield return GateInput.LookAt(cam, pl.transform.position + Vector3.up * 1.4f + Vector3.ProjectOnPlane(gp - pl.transform.position, Vector3.up).normalized * 10f, 1.5f); yield return Frames(3);
+                    yield return ScreenStill("swarm3/swarm3_e0_3high_column_down", $"SWARM-3b: a 3-high pen of our pieces: the column gnawed out at {gapAt:0.0} s, nothing left hanging ({Floaters()} in the air); his camera, level");
+                }
+                if (E0.firstIn >= 0f && Time.time - t0e > E0.firstIn + 5f) break;
+                yield return null;
+            }
+            E0.gnaws = (life ? life.Gnaws : 0) - g0e; int brokenE0 = walls.Count(w => !w || !w.Blocking);
+            Debug.Log($"LOOPC SWARM3 e0: the 3-high pen, no window ({walls.Count} pieces): {Time.time - t0e:0} s: gnaws {E0.gnaws}, first gap at {gapAt:0.0} s, broken {brokenE0} (cascade breaks {(life ? life.CascadeBreaks - cas0 : 0)}); pieces in the air most {floatMost}, Grid's hanging count now {g.Hanging(slab)}; first inside at {E0.firstIn:0.0} s, most {E0.insideMost}");
+            Check(gapAt >= 0f && E0.insideMost >= 1 && floatMost == 0, $"e0: a 3-high pen of our pieces gnawed in: gap at {gapAt:0.0} s, {E0.insideMost} inside, pieces left in the air {floatMost}");
 
             // ===== e: a window (3 wide x 3 high, the middle empty) in the north side of a 3-high pen =====
             Clear(); yield return Frames(4);
