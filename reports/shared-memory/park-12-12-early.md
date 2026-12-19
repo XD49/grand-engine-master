@@ -1119,3 +1119,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - BOX-1 NOT delivered yet: Coder 4 (works in D:/Game Dev/GE-merge-12-13, branch coder4/pull1-wip, tip still 4cb486f6) has GridBuild.cs / SwarmPlay.cs / SwarmGateFirstRaid.cs uncommitted, siege gate running since 02:14 (GrandEngine/Logs/sg.log). Speeds (his run = highest tried, horde walk = his walk) wait for the gate chain to end; Coder 4 will set run speed at runtime for the siege scene only (shared mover settings untouched).
 - Laptop survival/siege-join still 4cb486f6. Next unchanged: Coder 4's report -> Lead gate -> Coder 2 merges when he is not playing.
 - MEMORY.md shortened to 195 lines: 33 old pointers moved to index-archive.md (files kept). Still owed: 8-tier balance table, weapon scope v2.
+
+## Update 243 (12-20 ~02:40)
+- DECIDED: player speed x1.45 (walk 2.18, run 3.48), horde = his walk; siege uses the same settings as the one world, no siege-only values. Ordered BOX-1b to Coder 4: shared MoveSettings climb.walkSpeedMul 1.2 -> 1.45 (one-off grant in Coder 2's file), drop the runtime siege-only speed, report any siege/one-world player difference and which body each scene loads (director noticed the hooded man). BOX-1 gate chain was still running. Told the director the one world gets x1.45 too (run distance per stamina bar grows ~20%); he may object.
