@@ -17,3 +17,9 @@ His ideas, in his words made plain:
 - Elemental / status effects so builds can work on an element.
 
 Lead's position given (awaiting his answers): balanceable if parts are slots with trade-offs, not sliders; group as shape (bullet / pellets / lob / sky shot) + round (solid / explosive) + tuning parts + effect mods + status. Heat build-up is the strongest idea because heat is already the world's one currency ([[systemic-game]]); elements should come from our world (heat, cold, oil - see [[fire-realistic-oil-weapon]]), not a generic list. Homing needs a real cost (soft curve, not full tracking) or the rifle plays itself. The real cost is feel work per shape (sound, kick, visuals), not balance. Not before the siege playtest of the sprint.
+
+**12-19 director's answers (direction set, system still a draft):**
+1. Elements come from our world: HEAT, COLD, OIL - yes.
+2. Heat build-up (rounds add heat, body bursts at 100%) REPLACES the chance-based burst mod - yes.
+3. Homing: FULL homing is allowed, but with a drawback (not the Lead's soft curve). Drawback to be proposed (Lead's candidates: lower damage, slower round, needs a short lock, costs magazine).
+Next: Lead drafts the gun-parts system on paper + simulator (no coder time), then presents; nothing built before his yes and not before the sprint's siege playtest.
