@@ -1,0 +1,12 @@
+Grip_R_pistolgrip: 4 cm grip proxy at the centre of the curl; finger surface from the grip: closest -3 mm (negative = sinks in), 10/30 finger verts within 12 mm
+  FBX round trip: index + thumb tips within 0.0 mm of the Blender pose
+  keyed bones: RightHandIndex1, RightHandIndex2, RightHandIndex3, RightHandThumb1, RightHandThumb2, RightHandThumb3
+Grip_L_foreend: 5 x 5 cm fore-end proxy at the centre of the curl; finger surface from the box: closest -13 mm (negative = sinks in), 9/31 finger verts within 12 mm
+  FBX round trip: index + thumb tips within 0.0 mm of the Blender pose
+  keyed bones: LeftHandIndex1, LeftHandIndex2, LeftHandIndex3, LeftHandThumb1, LeftHandThumb2, LeftHandThumb3
+Hand_relaxed_L: no proxy
+  FBX round trip: index + thumb tips within 0.0 mm of the Blender pose
+  keyed bones: LeftHandIndex1, LeftHandIndex2, LeftHandIndex3, LeftHandThumb1, LeftHandThumb2, LeftHandThumb3
+Hand_relaxed_R: no proxy
+  FBX round trip: index + thumb tips within 0.0 mm of the Blender pose
+  keyed bones: RightHandIndex1, RightHandIndex2, RightHandIndex3, RightHandThumb1, RightHandThumb2, RightHandThumb3
