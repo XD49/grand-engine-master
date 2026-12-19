@@ -236,6 +236,22 @@ namespace GE.Survival.Loop.EditorTools
                 var pp = pl.transform.position; var onU = g.FloorAt(slab, sk, 1); float off = onU ? pp.y - onU.TopY : 99f;
                 Check(MoveAct.I && MoveAct.I.Climbs > c0 && Mathf.Abs(off) < 0.15f, $"b: the real Space climb onto a floor on 1-high walls ({(onU ? onU.TopY - Gy(onU.transform.position) : 0f):0.00} m up): climbs {(MoveAct.I ? MoveAct.I.Climbs - c0 : -1)}, he stands {off:+0.00;-0.00} m off the floor top (ledge: {(MoveAct.I ? MoveAct.I.LedgeNote : "?")})");
             }
+            {   // b2 (facts only, FALL-1a's climbMaxM): from the 1 m floor, the real Space at a 2 m floor beside it (a 2-high column north
+                // of the block, a floor unit on it): does he climb the 1 m up from a floor? Taken down after, so d sees the block alone
+                var ck = new Vector2Int(-3, -1); var w0 = Put(ck, 0); var w1 = Put(ck, 1); var up = Lay(ck, 2); yield return Frames(4);
+                var fromU = g.FloorAt(slab, new Vector2Int(-3, -3), 1);
+                pl.Teleport(fromU.transform.position + Vector3.up * 0.05f, 0f); yield return Frames(10);
+                yield return GateInput.LookAt(cam, Cell(ck) + Vector3.up * 2.0f, 1f);
+                int c0 = MoveAct.I ? MoveAct.I.Climbs : 0, tooHigh0 = MoveAct.I ? MoveAct.I.ClimbTooHigh : 0;
+                GateInput.Hold(Key.W, true); yield return Seconds(0.6f); yield return GateInput.Tap(Key.Space);
+                float tw = Time.time; while (Time.time - tw < 1f && MoveAct.I && MoveAct.I.Now == MoveAct.Act.None) yield return null;
+                GateInput.Hold(Key.W, false); yield return Seconds(2f);
+                var pp = pl.transform.position; float off2 = up ? pp.y - up.TopY : 99f, rise = up && fromU ? up.TopY - fromU.TopY : 0f;
+                Debug.Log($"LOOPC FLOOR b2 (facts): Space from a 1 m floor at a 2 m floor beside it ({rise:0.00} m up; climbMaxM {(MoveAct.I ? MoveAct.I.settings.climbMaxM : 0f):0.00}): climbs {(MoveAct.I ? MoveAct.I.Climbs - c0 : -1)}, too high {(MoveAct.I ? MoveAct.I.ClimbTooHigh - tooHigh0 : -1)}, he stands {off2:+0.00;-0.00} m off the 2 m top (ledge: {(MoveAct.I ? MoveAct.I.LedgeNote : "?")})");
+                if (up) { slab.Floors.Remove(up); Object.DestroyImmediate(up.gameObject); }
+                foreach (var w in new[] { w1, w0 }) if (w) { slab.Walls.Remove(w); Object.DestroyImmediate(w.gameObject); }
+                yield return Frames(4);
+            }
             {   // d: he stands on the middle; 8 bodies sent from the south
                 var midU = g.FloorAt(slab, new Vector2Int(-3, -3), 1); pl.Teleport(midU.transform.position + Vector3.up * 0.05f, 0f); yield return Frames(10);
                 var capped = slab.Walls.Count(w => w is ICapped ic && ic.Capped); var me = pl.transform.position;
