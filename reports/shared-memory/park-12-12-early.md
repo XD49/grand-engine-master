@@ -1040,3 +1040,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 221 (12-19 late afternoon)
 - Laptop survival/siege-join pushed @ ed9443a1 = SWARM-5 + fix (84f18adc) + bot feed fix + ammo-box sliders (K with the rifle out). Gates passed by Coder 2's report; no editor open. READY for the director's next play (not yet opened for him). All logged spikes were the gates' own still captures.
 - Coder 4: LifeGate all ok on 81685d4c; now on SWARM-3 (wall climb).
+
+## Update 222 (12-19 evening)
+- SWARM-3 (swarm climbs walls 1 piece high) fd7b8ee7: worked on the real fence on the laptop but NOT pushed (bot siege failed step 5 3/3). Coder 2's frame log closed step 5 as BALANCE (pry never reset by bites; bot dies with an empty gun; 1-high walls no longer hold). Trial branches survival/swarm3-try @ 8e7bda40.
+- SWARM-3b = coder4/pull1-wip @ 0281013e: climbers spread along the fence (6-8 places), climb 1.0 s, "climb walls up to, m (0 = off)" on Alt+T = the on/off switch, 3-high pen gnawed at the lowest piece + pieces resting on a broken one break with it, ring yields to a backing hunter, gate tolerances on P8 (stated). Coder 4's gate 2/2. Open flakes: P3 (2 fails in 9, now logs), H2 once in 5.
+- Coder 2 told to gate 0281013e and push survival/siege-join if gates pass + slider 0 behaves like ed9443a1; bot siege reported both ways. Until then laptop scene = ed9443a1.
+- Open with the director: "they gnaw you off high ground" yes/no (Lead: yes); wall climbing makes 1-high walls nearly worthless (his balance call, slider); five league/skill questions.
