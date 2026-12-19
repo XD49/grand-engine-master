@@ -439,6 +439,7 @@ esources\codex.exe` (not on PATH; nothing installed) | Input: `_codex/input_gb_v
 | 2026-12-20 | MANNEQUIN-2 zones: Mannequin_v02_zoned (15 zone material slots on the joined mesh, for hiding under clothes after Mixamo rigging) | own work on Mannequin_v02; script tools/art/mannequin_v02/mark_zones_v02.py | ArtSource/Characters/BaseMesh/v01/ (Mannequin_v02_zoned.*, zones.txt, review/zones_*.png) | free |
 | 2026-12-20 | MANNEQUIN-2b: Mannequin_v02_zoned (15 skinned zone meshes on the frozen Mixamo armature) + 5-clip seam test + stills | own work on the Lead's Mixamo-rigged Mannequin_v02; script tools/art/mannequin_v02/split_zones_v02b.py | ArtSource/Characters/BaseMesh/v02_zones/ | free |
 | 2026-12-20 | MANNEQUIN-3: Mannequin_v03 (fist-capable mitten hands, shoulder + hip loops, 15 zone slots; 870 tris) for a second Mixamo rig | own work on Mannequin_v02 (CGTrader hikkigami890 base); script tools/art/mannequin_v03/build_mannequin_v03.py | ArtSource/Characters/BaseMesh/v03/ | free |
+| 2026-12-20 | MANNEQUIN-3b: Mannequin_v03_zoned (finger loops onto Mixamo joints + finger re-weight, 15 skinned zones, 5-clip seam test, rifle-proxy stills) | own work on the Lead's Mixamo-rigged Mannequin_v03; script tools/art/mannequin_v03/split_zones_v03b.py | ArtSource/Characters/BaseMesh/v03_zones/ | free |
 
 ## Prompts too long for the table (as sent, word for word)
 
