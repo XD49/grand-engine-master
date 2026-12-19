@@ -16,7 +16,7 @@ namespace GE.Survival.Swarm.EditorTools
     // groups (clump + line hold together), the rifle with pierce/bounce/burst into a clump (kills per shot), the collider limit,
     // melee (bites take health), the fire (biters drag burning sticks off), gnawing the wall row, ledges (none left unreachable),
     // tracks and scrap, the flow rebuild spread over frames. Logs "SWARMB" lines; stills to reports/swarm/b.
-    public static class SwarmGate
+    public static partial class SwarmGate
     {
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static double t0; static bool running, holdCold = true;
         static readonly List<string> fails = new List<string>();

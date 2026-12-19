@@ -375,11 +375,14 @@ namespace GE.Survival.Swarm
         }
         public int WindUps { get; private set; } // read-out (gates)
         void Wind(int k) { WindUps++; }
+        GE.Survival.Loop.GunPlay.LoopGun gunJ;
         void Bite(Vector3 me, float now)
         {
             var S = settings; Bites++;
             Sfx.Play("stone_clack", me + Vector3.up, 0.9f, Random.Range(0.55f, 0.7f)); // placeholder bite
             hurtFlashT = now;
+            // FIRST-RAID-1: a bite jolts his view (the gun's own jolt, the strength of a near blast's)
+            if (!gunJ) gunJ = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>(); if (gunJ) gunJ.Jolt(0.55f);
             if (cb && !cb.Dying && !cb.Hold && now - wokeT >= S.wokeGraceS)
             {
                 if (cb.Cold.healthOn) { cb.Health = Mathf.Max(0f, cb.Health - S.biteHurt); if (cb.Health <= 0f) cb.Kill("the machines tore you down"); }

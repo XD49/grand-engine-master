@@ -124,6 +124,10 @@ namespace GE.Survival.Loop.EditorTools
             life = rig.GetComponent<SwarmLife>();
             var o = O; var cam = o.Valley.Camera; var pl = o.Valley.Player; var inv = I; var cb = Object.FindAnyObjectByType<ColdBody>();
             var A = rules.A; var B = rules.B;
+            // FIRST-RAID-1 (Coder 4, Lead grant 12-20): the first raid arms itself in this scene (on by default): wait until the rifle is in his hands
+            { float tf = Time.time; while (FirstRaid.I != null && FirstRaid.I.On && !LoopGun.RifleOnly && Time.time - tf < 10f) yield return null; }
+            bool fr = LoopGun.RifleOnly; int rounds0 = gun.RifleShots, rifleAmmo0 = gun.RifleRounds, frKills0 = rig.Kills;
+            Debug.Log($"LOOPC SIEGE first raid {(fr ? "ON: the rifle only" : "OFF: the full setup")}: body health {rig.settings.hp:0}, rifle {gun.InMag} in the magazine + {gun.RifleMags} spare magazines");
             if (siegeClimbOff) rig.settings.climbWallM = 0f;
             Debug.Log($"LOOPC SIEGE climbing {(rig.settings.climbWallM > 0f ? "ON" : "OFF")}: climb walls up to {rig.settings.climbWallM:0.0} m, {rig.settings.climbWallS:0.0} s");
             if (siegeEasy) foreach (var sl in new[] { A, B }) { sl.settings.wave = new Vector2(2f, 8f); sl.settings.maxAlive = 20; sl.settings.breakersMax = 0; if (siegeCoreDeath) sl.settings.thawS = 60f; /* the probe is about the dropped core: a short thaw (the thaw slider) gets there */ }
@@ -220,7 +224,7 @@ namespace GE.Survival.Loop.EditorTools
                     helperFeedT = Time.time; var hl = W.W.Pieces.Where(p => p.Kind == "log" && !p.AnyHot && !p.Held && FlatD(p.Mid, spot) > 1.2f && FlatD(p.Mid, spot) < 20f).OrderBy(p => FlatD(p.Mid, spot)).FirstOrDefault();
                     if (hl != null) { W.PlaceAt(hl, spot + Vector3.up * 0.15f, Quaternion.Euler(0f, helperLogs * 60f, 0f) * Vector3.forward); helperLogs++; }
                 }
-                if (siegeKeep) { cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; if (gun.Mags == 0 && gun.InMag == 0 && (box == null || box.Mags == 0)) { gun.TopUp(4, 4); helperAmmo += 4; } }
+                if (siegeKeep) { cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; if (!fr && gun.Mags == 0 && gun.InMag == 0 && (box == null || box.Mags == 0)) { gun.TopUp(4, 4); helperAmmo += 4; } if (fr && gun.RifleMags == 0 && gun.InMag == 0 && (box == null || box.Rifle == 0)) { gun.TopUpRifle(4); helperAmmo += 4; } }
                 // stuck: wanting to walk (W held) and not 0.3 m moved in 3 s
                 if (GateInput.Down(Key.W)) { if (stuckT < 0f) { stuckT = Time.time; stuckAt = pl.transform.position; } else if (Time.time - stuckT > 3f) { if (FlatD(pl.transform.position, stuckAt) < 0.3f) { stuckN++; LogStuck(pl.transform.position, boxStand, g); if (stuckN == 1) Shot("siege_stuck", pl.transform.position + Vector3.up * 3f - pl.transform.forward * 3f, pl.transform.position, "SIEGE: where the bot got stuck"); GateInput.Hold(Key.W, false); yield return GateInput.HoldFor(stuckN % 2 == 0 ? Key.A : Key.D, 1.2f); } stuckT = -1f; } } else stuckT = -1f;
                 if (Time.time - lastAimLog > 30f) { lastAimLog = Time.time; Debug.Log($"LOOPC SIEGE t {Time.time - th0:0} s: thaw {A.Thaw:0.00}, face {A.FaceC:0} C, fire {Kw():0.0} kW, alive {rig.Alive}, killed {rig.Kills - kills0}, pulses {A.Pulses}, deaths {cb.Deaths - deaths0}, health {cb.Health:0}, ammo {gun.InMag}+{gun.Mags} (box {(box != null ? box.Mags : -1)}, {(box != null ? FlatD(pl.transform.position, box.Root.position) : -1f):0.0} m off it, takes {g.BoxTakes}), walls standing {Object.FindObjectsByType<GridWall>().Count(w => w.Blocking)}"); }
@@ -240,7 +244,7 @@ namespace GE.Survival.Loop.EditorTools
                     GateInput.Mouse(false); var dw = boxStand - me; dw.y = 0f; AimStep(cam, me + dw.normalized * 20f + Vector3.up * 1.2f, 25f); GateInput.Hold(Key.W, true); yield return null; continue;
                 }
                 GateInput.Hold(Key.W, false);
-                bool dry = gun.InMag == 0 && gun.Mags == 0 && box != null && box.Mags > 0;
+                bool dry = fr ? gun.InMag == 0 && gun.RifleMags == 0 && box != null && box.Rifle > 0 : gun.InMag == 0 && gun.Mags == 0 && box != null && box.Mags > 0;
                 if (dry)
                 {
                     // out of ammo: a step off the box and back onto it (the box tops you up as you arrive)
@@ -256,10 +260,11 @@ namespace GE.Survival.Loop.EditorTools
                     // the eye (the weak point: one hit kills) when its collider is up, else the body
                     int nh = Physics.OverlapSphereNonAlloc(tgt, 1.0f, eyeBuf, ~0, QueryTriggerInteraction.Collide); float eb = 9f;
                     for (int q = 0; q < nh; q++) if (eyeBuf[q].name == "eye") { float de = (eyeBuf[q].bounds.center - tgt).sqrMagnitude; if (de < eb) { eb = de; tgt = Vector3.Lerp(tgt, eyeBuf[q].bounds.center, 0.7f); } }
-                    bool outOfAll = gun.InMag == 0 && gun.Mags == 0 && (box == null || box.Mags == 0);
-                    if (outOfAll && gun.FrameNow != GunFrame.Axe) { yield return GateInput.Tap(Key.Digit3); Debug.Log($"LOOPC SIEGE out of ammo, the box empty: the axe ({gun.FrameNow})"); }
+                    bool outOfAll = fr ? gun.InMag == 0 && gun.RifleMags == 0 && (box == null || box.Rifle == 0) : gun.InMag == 0 && gun.Mags == 0 && (box == null || box.Mags == 0);
+                    if (outOfAll && fr && Time.frameCount % 300 == 0) Debug.Log("LOOPC SIEGE first raid: out of rifle rounds, the box empty");
+                    if (outOfAll && !fr && gun.FrameNow != GunFrame.Axe) { yield return GateInput.Tap(Key.Digit3); Debug.Log($"LOOPC SIEGE out of ammo, the box empty: the axe ({gun.FrameNow})"); }
                     bool on = AimStep(cam, tgt, bd < 4f ? 6f : 3f);
-                    if (gun.FrameNow == GunFrame.Axe) GateInput.Mouse(on && bd < 2.6f); else GateInput.Mouse(on && Time.frameCount % 6 < 3); if (on) shotsHeld++; // the pistol fires on the press: click, not hold
+                    if (gun.FrameNow == GunFrame.Axe) GateInput.Mouse(on && bd < 2.6f); else if (fr) GateInput.Mouse(on); /* FIRST-RAID-1: the rifle: held while on target */ else GateInput.Mouse(on && Time.frameCount % 6 < 3); if (on) shotsHeld++; // the pistol fires on the press: click, not hold
                     if (!firstWaveShot && bd < 18f) { firstWaveShot = true; Shot("siege_4_first_wave", me + away * -2f + Vector3.up * 3.5f + side * 2f, rig.Pos[best], "SIEGE: the first wave comes at the lit sleeper"); }
                 }
                 else
@@ -290,6 +295,7 @@ namespace GE.Survival.Loop.EditorTools
             }
             GateInput.Mouse(false);
             Debug.Log($"LOOPC SIEGE at the thaw ({Time.time - th0:0} s): {rig.Alive} alive, his ammo {gun.InMag}+{gun.Mags} (the box {(box != null ? box.Mags : 0)}), health {cb.Health:0}, the fire {Kw():0.0} kW, breakers {Object.FindObjectsByType<SwarmBreaker>(FindObjectsSortMode.None).Length}");
+            if (fr) { int fired = gun.RifleShots - rounds0, kld = rig.Kills - frKills0; Debug.Log($"LOOPC SIEGE first raid ammo used: {fired} rounds ({fired / (float)Mathf.Max(1, gun.rifleMag):0.0} magazines of {gun.rifleMag}), killed {kld}, {(kld > 0 ? fired / (float)kld : 0f):0.0} rounds a kill; carried at the start {rifleAmmo0} rounds, now {gun.RifleRounds}; the box {(box != null ? box.Rifle : 0)} rifle magazines left; the helper gave {helperAmmo} magazines"); }
             var walls = Object.FindObjectsByType<GridWall>();
             Check(A.Thawed, $"4: the thaw: {(A.Thawed ? "thawed" : "NOT thawed")} after {Time.time - th0:0} s (game); face {(faceN > 0 ? faceSum / faceN : 0f):0} C average; fed {fed} logs ({feedFail} feeds failed); {A.Pulses} pulses, waves {string.Join(" ", A.WaveSizes)}; spawned {A.Spawned}, most alive {maxAlive}");
             Check(B.Pulses == 0 && B.Thaw == 0f && rules.Lit == A, $"4: sleeper B stayed asleep (pulses {B.Pulses}, thaw {B.Thaw:0.00}); the swarm answered {rules.Lit?.name}");

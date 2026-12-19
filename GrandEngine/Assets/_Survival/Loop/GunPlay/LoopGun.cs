@@ -104,6 +104,12 @@ namespace GE.Survival.Loop.GunPlay
         [Tooltip("The rifle's sound: on = Sound's recorded automatic burst as a loop while rounds go (rifle_auto_loop_01, its rate matched to the rate slider) and its tail on release; off = one recorded shot a round (rifle_auto_shot_01..03)")] public bool rifleLoopSound = true;
         AudioSource autoSrc; bool autoOn; public bool AutoOn => autoOn; public static bool GateHold; // the gate's held trigger (the real path is the mouse)
         public void Line(string s) => Say(s);
+        // FIRST-RAID-1 (Coder 4, Lead grant 12-20): the first raid's switch (Swarm/FirstRaid sets it): the rifle only; the other frames
+        // (keys 1-3) and the mods panel (K) are out of the way, not deleted; off = everything as before
+        public static bool RifleOnly;
+        // FIRST-RAID-1: a hit on him from outside the gun (a swarm bite): the same jolt as his own blast's, this strong (0..1)
+        public void Jolt(float k) { if (!Ready) return; shakeK = Mathf.Max(ShakeNow, Mathf.Clamp01(k)); shakeT = Time.time; }
+        public int Casings, MissSnow, MissWood, MissHard; // read-outs (gates)
         public int Mags { get; private set; }
         public int Shells { get; private set; }
         public int PileMags { get; private set; }
@@ -398,10 +404,11 @@ namespace GE.Survival.Loop.GunPlay
             if (!Ready) { if (Find()) Begin(); else return; }
             var kb = Keyboard.current; var ms = Mouse.current;
             bool alt = kb != null && (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed);
-            if (kb != null && kb.kKey.wasPressedThisFrame && !alt) { PanelOpen = !PanelOpen; CursorFree(PanelOpen); Snd("cloth_pack_open", "cloth_pack_open", Me, 0.35f); }
+            if (kb != null && kb.kKey.wasPressedThisFrame && !alt && !RifleOnly) { PanelOpen = !PanelOpen; CursorFree(PanelOpen); Snd("cloth_pack_open", "cloth_pack_open", Me, 0.35f); }
             if (kb != null && alt && kb.mKey.wasPressedThisFrame) SetAmmo(!ammoOn);
             if (kb != null && alt && kb.rKey.wasPressedThisFrame) SetRush(!rushOn);
-            if (kb != null && !alt) { if (kb.digit1Key.wasPressedThisFrame) SetFrame(GunFrame.Pistol); if (kb.digit2Key.wasPressedThisFrame) SetFrame(GunFrame.Launcher); if (kb.digit3Key.wasPressedThisFrame) SetFrame(GunFrame.Axe); if (kb.digit4Key.wasPressedThisFrame) SetFrame(GunFrame.Rifle); }
+            if (RifleOnly) { if (FrameNow != GunFrame.Rifle) SetFrame(GunFrame.Rifle, true); if (PanelOpen) { PanelOpen = false; CursorFree(false); } } // FIRST-RAID-1
+            if (kb != null && !alt && !RifleOnly) { if (kb.digit1Key.wasPressedThisFrame) SetFrame(GunFrame.Pistol); if (kb.digit2Key.wasPressedThisFrame) SetFrame(GunFrame.Launcher); if (kb.digit3Key.wasPressedThisFrame) SetFrame(GunFrame.Axe); if (kb.digit4Key.wasPressedThisFrame) SetFrame(GunFrame.Rifle); }
             RifleNumbers();
             bool locked = Cursor.lockState == CursorLockMode.Locked && !PanelOpen;
             bool mouseFree = TriggerTaken == null || !TriggerTaken(); // GRID-1: building owns the mouse
@@ -492,6 +499,7 @@ namespace GE.Survival.Loop.GunPlay
             HoldPose();
             flashP.SetActive(Time.time - flashT < 0.05f && FrameNow == GunFrame.Pistol); flashL.SetActive(Time.time - flashT < 0.07f && FrameNow == GunFrame.Launcher);
             flashR.SetActive(Time.time - flashT < 0.04f && FrameNow == GunFrame.Rifle); // a flash each round (10 a second: it flickers)
+            CasingsMove(); // FIRST-RAID-1
             foreach (var t in tracers) if (t.L.enabled) { float k = (Time.time - t.T) / t.Life; if (k >= 1f) t.L.enabled = false; else t.L.widthMultiplier = t.W * (1f - k); }
             foreach (var b in blasts) if (b.T.gameObject.activeSelf)
                 {
@@ -613,6 +621,7 @@ namespace GE.Survival.Loop.GunPlay
             for (int i = 0; i < many; i++) Pellet(o, Quaternion.AngleAxis((i - (many - 1) * 0.5f) * spreadDeg, Vector3.up) * d, rifleDamage * k);
             Bloom = Mathf.Min(rifleBloomMaxDeg, Bloom + rifleBloomPerShot); BloomMaxSeen = Mathf.Max(BloomMaxSeen, Bloom);
             kickK = Mathf.Min(1.5f, kickK + 1f); kickSide = Random.Range(-1f, 1f);
+            Casing(); // FIRST-RAID-1
         }
         static Vector3 RifleCone(Vector3 d, float deg)
         {
@@ -631,7 +640,7 @@ namespace GE.Survival.Loop.GunPlay
             {
                 var h = buf[i]; if (Mine(h.collider)) continue;
                 var t = h.collider.GetComponentInParent<IHit>();
-                if (t == null) { end = h.point; Spark(h.point, h.normal, 6); break; }
+                if (t == null) { end = h.point; Miss(h); break; } // FIRST-RAID-1: by what it hit (snow, wood, hard)
                 if (pelletHit.Contains(t)) continue;
                 Land(t, h.collider, h.point, -dir, bounce, dmg, Count(GunMod.Burst));
                 end = h.point;
@@ -980,6 +989,83 @@ namespace GE.Survival.Loop.GunPlay
             if (t == null) t = tracers[(Shots + Hits) % tracers.Count];
             t.L.SetPosition(0, a); t.L.SetPosition(1, b); t.L.enabled = true; t.T = Time.time; t.W = w; t.Life = life; t.L.widthMultiplier = w;
         }
+        // ---------------- FIRST-RAID-1 (Coder 4, Lead grant 12-20): casings and misses by surface ----------------
+        // A brass casing out of the rifle's right side each round: it arcs, drops, lies 3 s in the snow (pooled, no physics bodies).
+        sealed class Case { public Transform T; public Vector3 V, Spin; public float Born, FloorY; public bool Down; }
+        readonly List<Case> cases = new List<Case>(); int caseNext; Material matCase;
+        void Casing()
+        {
+            if (!rifle || !rifle.gameObject.activeInHierarchy) return;
+            if (cases.Count == 0)
+            {
+                matCase = Mat("Universal Render Pipeline/Lit", new Color(0.62f, 0.48f, 0.22f)); matCase.SetFloat("_Metallic", 0.8f); matCase.SetFloat("_Smoothness", 0.55f);
+                var root = new GameObject("casings").transform;
+                for (int i = 0; i < 40; i++) { var b = Box(root, "casing", Vector3.zero, new Vector3(0.009f, 0.009f, 0.026f), matCase); b.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; b.gameObject.SetActive(false); cases.Add(new Case { T = b }); }
+            }
+            var c = cases[caseNext]; caseNext = (caseNext + 1) % cases.Count; Casings++;
+            var at = rifle.TransformPoint(new Vector3(0.03f, 0.05f, 0.12f));
+            c.T.gameObject.SetActive(true); c.T.SetPositionAndRotation(at, rifle.rotation); c.Born = Time.time; c.Down = false;
+            c.V = rifle.right * Random.Range(1.8f, 2.6f) + Vector3.up * Random.Range(1.2f, 2f) - rifle.forward * Random.Range(0.2f, 0.6f);
+            c.Spin = Random.insideUnitSphere * 1400f;
+            c.FloorY = Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out var fh, 4f, ~0, QueryTriggerInteraction.Ignore) && !Mine(fh.collider) ? fh.point.y : at.y - 1.3f;
+        }
+        void CasingsMove()
+        {
+            float dt = Time.deltaTime;
+            foreach (var c in cases)
+            {
+                if (!c.T.gameObject.activeSelf) continue;
+                if (Time.time - c.Born > 3f) { c.T.gameObject.SetActive(false); continue; }
+                if (c.Down) continue;
+                c.V += Vector3.down * 9.81f * dt; var p = c.T.position + c.V * dt; c.T.rotation *= Quaternion.Euler(c.Spin * dt);
+                if (p.y <= c.FloorY + 0.005f) { p.y = c.FloorY + 0.005f; c.Down = true; c.T.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 90f); }
+                c.T.position = p;
+            }
+        }
+        // a round that hits no target: snow (white puff, soft thud), wood (brown chips, a knock), else hard (the old sparks, a ping)
+        ParticleSystem puffs; float missSndT = -9f;
+        void Miss(RaycastHit h)
+        {
+            var c = h.collider; string n = c.name.ToLowerInvariant(); var cell = c.GetComponentInParent<IBreakCell>();
+            bool wood = cell != null || n.Contains("wood") || n.Contains("log") || n.Contains("stick") || n.Contains("plank") || n.Contains("wall") || n.Contains("trunk") || n.Contains("tree");
+            bool snow = !wood && (c is TerrainCollider || n.Contains("snow") || n.Contains("ground") || n.Contains("terrain") || n.Contains("field") || h.normal.y > 0.75f);
+            if (!puffs)
+            {
+                puffs = new GameObject("puffs").AddComponent<ParticleSystem>(); puffs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = puffs.main; main.loop = false; main.playOnAwake = false; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 2000; main.gravityModifier = 0.6f;
+                var em = puffs.emission; em.enabled = false; var sh = puffs.shape; sh.enabled = false;
+                var pr = puffs.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = PuffMat(); pr.renderMode = ParticleSystemRenderMode.Billboard;
+                puffs.Play();
+            }
+            var ep = new ParticleSystem.EmitParams(); bool snd = Time.time - missSndT > 0.04f; if (snd) missSndT = Time.time;
+            if (snow)
+            {
+                MissSnow++;
+                for (int i = 0; i < 8; i++) { ep.position = h.point + h.normal * 0.03f; ep.velocity = (h.normal + Random.insideUnitSphere * 0.7f).normalized * Random.Range(0.6f, 2.2f); ep.startSize = Random.Range(0.05f, 0.14f); ep.startLifetime = Random.Range(0.35f, 0.7f); ep.startColor = new Color(0.92f, 0.94f, 0.97f, 0.85f); puffs.Emit(ep, 1); }
+                if (snd) Snd("bullet_hit_snow", "footstep_snow", h.point, 0.3f, Random.Range(1.5f, 1.8f));
+            }
+            else if (wood)
+            {
+                MissWood++;
+                for (int i = 0; i < 7; i++) { ep.position = h.point + h.normal * 0.02f; ep.velocity = (h.normal + Random.insideUnitSphere * 0.8f).normalized * Random.Range(1.5f, 4f); ep.startSize = Random.Range(0.02f, 0.05f); ep.startLifetime = Random.Range(0.3f, 0.6f); ep.startColor = new Color(0.42f, 0.31f, 0.2f); puffs.Emit(ep, 1); }
+                if (snd) Snd("bullet_hit_wood", "fist_thud_wood", h.point, 0.35f, Random.Range(1.3f, 1.5f));
+            }
+            else
+            {
+                MissHard++; Spark(h.point, h.normal, 6);
+                if (snd) Snd("bullet_hit_metal", "bullet_hit", h.point, 0.22f, Random.Range(1.05f, 1.2f));
+            }
+        }
+        // a soft round dot, see-through at its edge (snow puffs and wood chips)
+        static Material PuffMat()
+        {
+            var tex = new Texture2D(32, 32, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) { float d = new Vector2(x - 15.5f, y - 15.5f).magnitude / 15.5f; tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(1f - d) * Mathf.Clamp01(1f - d))); }
+            tex.Apply();
+            var m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")); m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent; return m;
+        }
         void Spark(Vector3 p, Vector3 n, int count)
         {
             var ep = new ParticleSystem.EmitParams();
@@ -1031,7 +1117,7 @@ namespace GE.Survival.Loop.GunPlay
             string carried = !ammoOn ? "endless" : FrameNow == GunFrame.Pistol ? $"{Mags} mags" : FrameNow == GunFrame.Launcher ? $"{Shells} shells" : FrameNow == GunFrame.Rifle ? $"{RifleMags} mags ({RifleRounds} rounds)" : "";
             if (FrameNow == GunFrame.Rifle) RifleCounter(w, h);
             GUI.Label(new Rect(0f, h - 92f, w, 26f), $"{ammo}   {carried}   {EffectLine()}   hp {Hp:0}", line);
-            GUI.Label(new Rect(0f, h - 66f, w, 24f), $"1 pistol  2 launcher  3 axe  4 rifle   K mods   R reload   Alt+M ammo {(ammoOn ? "ON" : "OFF")}   Alt+R rush {(rushOn ? "ON" : "OFF")}", line);
+            GUI.Label(new Rect(0f, h - 66f, w, 24f), $"{(RifleOnly ? "the rifle only (first raid)" : "1 pistol  2 launcher  3 axe  4 rifle   K mods")}   R reload   Alt+M ammo {(ammoOn ? "ON" : "OFF")}   Alt+R rush {(rushOn ? "ON" : "OFF")}", line);
             if (Time.time - lineT < 2.5f) GUI.Label(new Rect(0f, h * 0.5f + 40f, w, 28f), LastLine, big);
             if (!PanelOpen) return;
             float pw = 820f, ph = FrameNow == GunFrame.Rifle ? 750f : 650f, x = (w - pw) * 0.5f, y = h * 0.06f;
