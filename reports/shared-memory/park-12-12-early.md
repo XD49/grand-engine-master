@@ -1111,3 +1111,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 240 (12-20 night)
 - Director is playing the first raid on the laptop (nothing runs there). Note 1: ammo box must auto-refill by standing near, about 10 magazines per box. Ordered BOX-1 to Coder 4 (may edit Grid/GridBuild.cs; Coder 2 holds it). After the gate: Coder 2 merges into survival/siege-join when he is not playing.
+
+## Update 241 (12-20 night)
+- Director still playing the first raid on the laptop. Note 2: his run speed up to the highest we have tried; horde walk speed = his walk speed. Sent to Coder 4 as an addition to BOX-1 (BOX-1b if the gate chain was already running). BOX-1 compiled clean, gates were running (~30 min). Next: Coder 4's report -> Lead gate -> Coder 2 merges into survival/siege-join when he is not playing (Coder 2 holds Grid/GridBuild.cs).
