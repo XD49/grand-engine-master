@@ -1199,3 +1199,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - FOR THE DIRECTOR: pick the height (Lead leans 600 m); needs a generator rule "the Watcher's head is visible from the spawn".
 - Also open with him: animation plan (Mixamo rifle set on the Mannequin, ~1.5 days, he downloads the clips), 3 questions asked.
 - NOTE: my Bash cwd drifted into Coder 3's worktree; always start with cd "D:/Game Dev/Dopamine Factory".
+
+## Update 258 (12-20 morning) Watcher 1000 m + beam ordered; base mesh waits on login
+- Director: Watcher 1000 m, stays ~2.2 km out, no land-hiding rule, day fog hides it, bright gaze beam always seen. WORLD-CW-2 ordered from Coder 3 (local_99a8599c...), same branch, not merged.
+- Animation: plan yes, all clips redone from Mixamo, order confirmed. Base mesh = CGTrader link (in animation-redo-mixamo). Download blocked by CGTrader login; Mixamo needs his Adobe sign-in too. Nothing ordered from coders/Art yet.
+- Coder 2: siege-join @ 0992e718 (FALL-1a merged) on the laptop. Coder 4: PILE-1 + FALL-1b in progress (fall measure from last grounded height; 1 m -> 2 m floor climb fix).
