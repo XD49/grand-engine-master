@@ -976,3 +976,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - HE SAID DISCUSS FIRST: no orders to anyone until he answers. Lead's position is given; waiting for his answers (building: full cell blocks vs Valheim; dodge; swarm share on him; rifle + Helldivers ammo; mods per frame).
 - Coder 2 told "done" (hands back on the laptop), no new work. Coder 4 standing by at c0f3c54a.
 - Still open from before: the 8 questions in reports/research/weapon-system-draft-1.md; nothing from the night is on trunk.
+
+## Update 210 (12-19)
+- Director: try player-first targeting; fence = exactly the Minecraft stone wall shape in wood (see [[siege-play-1-verdict-12-19]]). Mock-up shown in chat, waiting for his yes + wall height answer.
+- SWARM-2 ordered to Coder 4: player-first targeting, thaw stops when the fire is out, stuck fix. When it passes: Coder 2 merges into survival/siege-join for the laptop.
+- Not ordered yet: wall rework (after his yes on the mock-up), dodge, rifle, Helldivers ammo baseline, mods per frame.

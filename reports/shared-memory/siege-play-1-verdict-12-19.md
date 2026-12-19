@@ -24,3 +24,9 @@ His points:
 Helldivers 2 numbers found (patch-dependent): assault rifle 45 rounds x ~6-8 spare magazines (~300-400 rounds); pistol 15 x 5-8; machine gun 175-round belt + 2-3 spare; 4 grenades; a resupply box gives most of it back.
 
 Lead's position given the same day (awaiting his answers): keep the grid, walls become full cell blocks (Minecraft), not Valheim free-snap; mods allowed per frame by tag; dodge = a heavy side dive, charger crashes if it misses; a share of the swarm drawn to gunfire ([[systemic-game]]); order = path bug, dodge + swarm on him, rifle + ammo, then the building rework. See [[thaw-siege-design]], [[weapon-slots-direction]].
+
+**12-19 later, director's answers:**
+- **Targeting, TRY IT:** the mob always targets the player first (any player in co-op); if the player runs away they go for the fire next. Reason: walking around must be dangerous, the player must protect himself. He will say if it is not good.
+- **Thaw:** he saw the fire out while the thaw kept going; asked if fire out should stop the thaw. Lead: yes (held, not lost).
+- **Fence, his brief restated (do not deviate):** exactly the Minecraft STONE WALL shape, in wood. 1 x 1 cell, sits in the MIDDLE of the cell, about 1/3 of a cell thick; one piece alone = one pole; joined pieces become an opaque wood wall (not see-through sticks). He likes this thickness more than a full block. Lead drew a mock-up (pole 0.5 m, arms 0.375 m thick x 0.875 m high, straight runs lose the middle poles, corners keep the pole); awaiting his yes on the shape and on the height (1 m = waist high; Minecraft stops jumping over it with an invisible 1.5 m).
+- Ordered SWARM-2 to Coder 4 (coder4/pull1-wip): player-first targeting (reach slider 25 m, hold 3 s), thaw stops with the fire, stuck-behind-sleeper fix. Wall rework NOT ordered yet.
