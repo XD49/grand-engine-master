@@ -1019,3 +1019,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - DECIDED: fewer (80), bigger, harder swarm with roles + hunt/bite tickets ([[siege-play-1-verdict-12-19]]). Coder 4 queue: knock-down fix -> SWARM-4 (health, default now 40) -> SWARM-5 -> SWARM-3.
 - Coder 2: merge MOVE-1 (33d3cd05) + MoveAct.Busy + rifle sound (SOUND-6 99d46684) into siege-join.
 - OPEN with him: gun-building discussion ([[gun-building-idea-12-19]]) three questions (elements heat/cold/oil; heat build-up replaces chance burst; homing soft curve); fire-out pauses waves.
+
+## Update 218 (12-19 afternoon, director away)
+- Coder 4 pushed 92ded762 (coder4/pull1-wip): MOVE-1 + knock-down fix (cause: tilt piled up each frame, pose never reset) + wake-loop fix (grace from on-feet, breaker walks off 10 m past reach) + SWARM-4 real health (slider, default 20 until SWARM-5 sets 40). All gates ok by its report. Now on SWARM-5 (80 bodies x1.5, hp 40, walk speed, hunt 20 / bite 5 tickets), then SWARM-3.
+- Coder 2 told to merge 92ded762 into siege-join + MoveAct.Busy in LoopGun + rifle sound; NO reply since "editor still in Play" (director allowed it to stop Play). Axe 20 in LoopGun vs 30 in draft: asked.
+- Director answers: elements heat/cold/oil yes; heat build-up replaces chance burst yes; FULL homing with a drawback. Gun-parts draft + sim running as a subagent (reports/research/gun-parts-draft-1.md when done).
+- PoE scaling study done (reports/research/poe-enemy-scaling-study.md, on main). Director said yes to a tier + co-op balance draft on paper + simulator: subagent running (reports/research/balance-tiers-coop-draft-1.md, tools/balance/tiersim/).
+- Owed on his return: gated siege scene, both drafts summarised, MEMORY.md shortened.
