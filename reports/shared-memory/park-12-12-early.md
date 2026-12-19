@@ -1191,3 +1191,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - FALL-1a (coder4/pull1-wip e4b06588) PASSED: fall hurt + climbMaxM 1.1 (code default, all scenes). Coder 2 asked to merge it into siege-join (not confirmed). Coder 4: PILE-1 now, FALL-1b (capped lines + SND-FALL-1 clips, main 85a284df) when it merges siege-join; then 1 h logging grant in Fire/WoodFire.cs for the H2 relight bug (doused twig relit with no flame within 8 m).
 - Stair gaps for him: he never stands flat on a 1-unit landing in the turn; level-2 stair on a thin pole; step slider changes walk only; swarm hops the stair like a 1 m wall (21 climbs / 11 bites in 25 s).
 - Coder 3: 5 world runs chained (seeds 1,2,3,7 + switch-off proof), no report yet.
+
+## Update 257 (12-20 ~07:00) WORLD-CW-1 delivered
+- Coder 3: branch claude/coder3-crash-watcher-460f05 @ e2af01ec (worktree .claude/worktrees/coder3-crash-watcher-460f05), NOT merged, switch off by default. Stills + facts in its reports/world/crash-watcher/. Lead viewed 4 stills: PASSED as a scale test.
+- Facts seed 1: highest ground within 4 km is 528 m above spawn, 3 km away; Watcher 2.2-2.6 km from spawn; stands 6.6 / 13.9 / 24.2 degrees tall at 300 / 600 / 1000 m; seat hidden by near ground, head + eye clear. Cost: Watcher +0.9 ms day, +1.6 ms night; crash site + 8 fires +1.1 ms drawn, game loop 4.1 -> 5.8 ms. Fire hops 7.6-28.5 m. Night: only the eye point shows.
+- GAPS: seeds 2, 3, 7: near ground hides the Watcher from the spawn (generator has no rule for it). Generated peaks are gentle (114 m drop per 200 m vs the concept's 390), so no real seat wall: the figure sits against the sky. Watcher FBX head/halo/eye on the wrong axis (turned in code; Art to fix the file). Seed 2 crash strip on 48 deg ground. Clock starts 20:06 not 20:00. No windowed play.
+- FOR THE DIRECTOR: pick the height (Lead leans 600 m); needs a generator rule "the Watcher's head is visible from the spawn".
+- Also open with him: animation plan (Mixamo rifle set on the Mannequin, ~1.5 days, he downloads the clips), 3 questions asked.
+- NOTE: my Bash cwd drifted into Coder 3's worktree; always start with cd "D:/Game Dev/Dopamine Factory".
