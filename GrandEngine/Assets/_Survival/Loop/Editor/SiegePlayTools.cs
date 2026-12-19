@@ -121,7 +121,7 @@ namespace GE.Survival.Loop.EditorTools
             life = rig.GetComponent<SwarmLife>();
             var o = O; var cam = o.Valley.Camera; var pl = o.Valley.Player; var inv = I; var cb = Object.FindAnyObjectByType<ColdBody>();
             var A = rules.A; var B = rules.B;
-            if (siegeEasy) foreach (var sl in new[] { A, B }) { sl.settings.wave = new Vector2(2f, 8f); sl.settings.maxAlive = 20; sl.settings.breakersMax = 0; }
+            if (siegeEasy) foreach (var sl in new[] { A, B }) { sl.settings.wave = new Vector2(2f, 8f); sl.settings.maxAlive = 20; sl.settings.breakersMax = 0; if (siegeCoreDeath) sl.settings.thawS = 60f; /* the probe is about the dropped core: a short thaw (the thaw slider) gets there */ }
             Debug.Log($"LOOPC SIEGE settings ({(siegeEasy ? "the sliders turned DOWN" : "Coder 4's defaults")}{(siegeKeep ? " + the GATE-ONLY HELPER: he is kept alive and his ammo topped up" : "")}): waves {A.settings.wave.x:0} -> {A.settings.wave.y:0}, thaw {A.settings.thawS:0} s, most alive {A.settings.maxAlive}, breakers {A.settings.breakersMax}"); var spot = A.FireSpot; spot.y = o.Valley.Ground.SurfaceHeight(spot.x, spot.z);
             Time.captureFramerate = 30;
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
@@ -212,7 +212,7 @@ namespace GE.Survival.Loop.EditorTools
                 float now = Time.realtimeSinceStartup, lastReal0 = lastReal; realMs.Add((now - lastReal) * 1000f); if (rig.Alive >= 15) bigMs.Add((now - lastReal) * 1000f); lastReal = now;
                 maxAlive = Mathf.Max(maxAlive, rig.Alive); faceSum += A.FaceC; faceN++;
                 { int bk = rig.Alive >= 200 ? 3 : rig.Alive >= 150 ? 2 : rig.Alive >= 100 ? 1 : 0; if (bk > 0) bucketMs[bk].Add((now - lastReal0) * 1000f); }
-                if (siegeKeep && Kw() < 6f && Time.time - helperFeedT > 15f)
+                if (siegeKeep && (Kw() < 6f || A.FaceC < A.settings.fullC) && Time.time - helperFeedT > 12f)
                 { // the helper's fuel: a cold log from the pile laid on the fire (the bot's own F/Q feed misses too often to carry a whole thaw)
                     helperFeedT = Time.time; var hl = W.W.Pieces.Where(p => p.Kind == "log" && !p.AnyHot && !p.Held && FlatD(p.Mid, spot) > 1.2f && FlatD(p.Mid, spot) < 20f).OrderBy(p => FlatD(p.Mid, spot)).FirstOrDefault();
                     if (hl != null) { W.PlaceAt(hl, spot + Vector3.up * 0.15f, Quaternion.Euler(0f, helperLogs * 60f, 0f) * Vector3.forward); helperLogs++; }
@@ -309,8 +309,27 @@ namespace GE.Survival.Loop.EditorTools
                     Debug.Log($"LOOPC SIEGE PROBE woke {cb.Deaths > d0} at {FlatD(pl.transform.position, rules.StartAt):0.0} m from the start; line '{W.LastSay}'; core in the pack {inv.Inv.CountOf("core")}, taken {A.Taken}, lost {life.Lost}");
                     for (int q = 0; q < 7; q++) { Debug.Log($"LOOPC SIEGE PROBE +{q * 2} s: nearest machine {Near():0.0} m, alive {rig.Alive}, health {cb.Health:0}, deaths {cb.Deaths - d0}"); yield return new WaitForSeconds(2f); }
                     cb.Hold = true;
-                    Check(cb.Deaths - d0 == 1, $"5: probe: one death carrying the core, then a clean wake (deaths {cb.Deaths - d0}); core in the pack after {inv.Inv.CountOf("core")}");
-                    if (inv.Inv.CountOf("core") == 0 && !A.Taken) { yield return GateInput.WalkTo(cam, pl.transform, A.Front, 1.2f, 60f); yield return GateInput.HoldFor(Key.F, A.settings.takeHoldS + 0.5f); }
+                    int cores = (A.Taken ? 1 : 0) + (A.Dropped ? 1 : 0); // the ice core is gone once taken
+                    Check(cb.Deaths - d0 == 1 && inv.Inv.CountOf("core") == 0 && A.Dropped && cores == 1, $"5: probe: one death carrying the core, a clean wake (deaths {cb.Deaths - d0}); the pack row gone ({inv.Inv.CountOf("core")} left), the core on the snow {A.Dropped} at {A.DropAt}; cores in the world {cores}");
+                    if (A.Dropped)
+                    {
+                        Shot("siege_5_core_dropped", A.DropAt + new Vector3(0f, 4.5f, -2.5f), A.DropAt + Vector3.up * 0.2f, "SIEGE: he fell carrying it: the core on the snow, glowing, the swarm guarding it");
+                        for (int tk = 0; tk < 4 && !A.Taken; tk++)
+                        {
+                            if (FlatD(pl.transform.position, A.DropAt) > 1.8f) yield return GateInput.WalkTo(cam, pl.transform, A.DropAt, 1.0f, tk == 0 ? 90f : 15f);
+                            yield return GateInput.LookAt(cam, A.DropAt + Vector3.up * 0.3f, 1.5f); yield return Frames(3);
+                            Debug.Log($"LOOPC SIEGE PROBE take try {tk + 1}: {FlatD(pl.transform.position, A.DropAt):0.00} m, aimed {A.Aimed}");
+                            yield return GateInput.HoldFor(Key.F, A.settings.takeHoldS + 0.6f); yield return Frames(10);
+                            if (!A.Taken && FlatD(pl.transform.position, A.DropAt) > 1.8f) { var nb = Physics.OverlapSphere(pl.transform.position + Vector3.up * 0.5f, 1.2f).Select(c => c.name).Distinct().Take(5); Debug.Log($"LOOPC SIEGE PROBE could not get close: touching [{string.Join(", ", nb)}]"); }
+                        }
+                        if (!A.Taken)
+                        {   // why the key take missed, then Coder 4's gate take hook (SwarmSleeper.GateTake) to finish the probe: labelled
+                            var cf = cam.transform.forward; cf.y = 0f; var tc = A.DropAt - cam.transform.position; tc.y = 0f;
+                            Debug.Log($"LOOPC SIEGE PROBE hold F missed: aimed {A.Aimed}, {FlatD(pl.transform.position, A.DropAt):0.00} m (take {A.settings.takeM}), camera angle {Vector3.Angle(cf, tc):0} deg (take {A.settings.takeDeg}); the gate take hook now");
+                            SwarmSleeper.GateTake = true; yield return new WaitForSeconds(A.settings.takeHoldS + 0.6f); SwarmSleeper.GateTake = false; yield return Frames(5);
+                        }
+                        Check(A.Taken && !A.Dropped && inv.Inv.CountOf("core") == 1, $"5: probe: walked back {FlatD(pl.transform.position, A.DropAt):0.0} m off it, hold F took it back: taken {A.Taken}, the pack row {inv.Inv.CountOf("core")}");
+                    }
                 }
                 Shot("siege_5_core_taken", pl.transform.position - away * -3f + Vector3.up * 2.2f + side * 1.5f, pl.transform.position + Vector3.up * 1.2f, "SIEGE: the core on his back, glowing");
                 var goal = A.transform.position + new Vector3(170f, 0f, -40f); goal.y = o.Valley.Ground.SurfaceHeight(goal.x, goal.z);

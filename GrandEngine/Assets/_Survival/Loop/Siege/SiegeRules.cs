@@ -46,6 +46,8 @@ namespace GE.Survival.Loop.Siege
             {
                 if (!s) continue;
                 if (s.GiveCore == null && inv && inv.Inv != null) s.GiveCore = () => inv.Inv.Add("core", "core") >= 0;
+                // CORE-DROP (f027c1c4): the core fell with him: its pack row goes (exactly one core: ice, back/pack, or snow)
+                if (s.LoseCore == null && inv && inv.Inv != null) s.LoseCore = () => { while (inv.Inv.CountOf("core") > 0 && inv.TakeOne("core") != null) { } };
                 // SWARM-1d: the sleepers pick their leader themselves (SwarmSleeper.All: the most thawed leads); this only watches it
                 if (s.Leads && s != Lit && (s.Thaw > 0f || s.Taken)) { Lit = s; Switches++; Debug.Log($"SIEGE the swarm now answers {s.name} (face {s.FaceC:0} C)"); }
             }
