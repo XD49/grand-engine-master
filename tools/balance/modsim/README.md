@@ -32,6 +32,21 @@ Time: about 7 minutes on 10 cores, printed at the end. `python run_all.py --quic
 | `tune.py` | the search (not in the one command): `python tune.py variants` (rule switches), `python tune.py search [start.json]` (coordinate descent, about 25 minutes) |
 | `out\` | saved runs (`*.pkl`), `tables.md`, `run_all.log` |
 
+## The automatic rifle and the played siege (DRAFT 2)
+
+```
+python run_rifle.py
+```
+
+About 15 minutes on 10 cores (`--quick`: about 5). It is not part of `run_all.py`. It writes `out\rifle.pkl` and `out\rifle_tables.md`. `python run_rifle.py --tables` rebuilds the tables alone.
+
+| file | what |
+|---|---|
+| `draft2.json` | on top of `draft1.json`: the limit by kind (`not_on`: pierce and bounce are not for the launcher), the rifle frame and its grid, the played siege `T1` (numbers read from `origin/survival/siege-join`) and `T1s` (the same without breakers), its two enemies |
+| `run_rifle.py` | every rifle candidate x every build, then the best ones again on more seeds; the pistol, launcher and axe under the same rules |
+
+New in `sim.py` (the old scenarios give the same numbers as before): a frame can say `"model": "pistol"` to run the pistol's code; a mod can say `"not_on": [kind]`; scenario kind `thaw`; an enemy can have `armour` and a wind-up round (`wind_s`). The report: `reports\research\weapon-rifle-sim-results.md`.
+
 ## To try a number
 
 Change it in `draft1.json` (or `data.json` for a candidate mod), then `python run_all.py --only draft1-fixed,draft1-extended,siege`.

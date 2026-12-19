@@ -51,9 +51,16 @@ def load_data(overrides=None, path=None):
 def fits(D, frame, mod, slots):
     """A mod fits a frame when they share an attack type; a 'rides' mod also fits when a burst or a kill blast is slotted."""
     m = D["M"][mod]
+    if frame_kind(D, frame) in m.get("not_on", ()):  # limit by KIND: e.g. pierce and bounce are bullet mods, not for the launcher
+        return False
     if set(m["fits"]) & set(D["frames"][frame]["types"]):
         return True
     return bool(m.get("rides")) and ("burst" in slots or "kill_blast" in slots)
+
+
+def frame_kind(D, frame):
+    """the code path a frame uses: 'pistol' (any magazine gun, the rifle too), 'launcher' or 'axe'"""
+    return D["frames"][frame].get("model", frame)
 
 
 def wrap(a):
@@ -100,16 +107,55 @@ def layout(D, scen, seed):
                 r0 = S["r"] + k * S["file_gap_m"]
                 rows.append((base + rng.gauss(0.0, 0.3) / r0, r0, "swarm", g * S["over_s"] / groups))
         rows.append((rng.gauss(0.0, S["side_sd"]), S["r"], "breaker", S["breaker_t"]))
+    elif kind == "thaw":
+        # the played siege (SwarmSleeper.cs, origin/survival/siege-join): a thaw at full warmth; pulses from pulse_from, faster and
+        # bigger with the thaw; a wave splits into groups from up to 'sides' sides; clumps and lines by turns; a group shares a speed
+        lerp = lambda a, b, u: a + (b - a) * u
+        t, pulses, spawned = S["pulse_from"] * S["thaw_s"], 0, 0
+        while t <= S["thaw_s"] + 1e-9:  # at thaw 1 the core is taken: the waves stop
+            thaw = t / S["thaw_s"]
+            x = min(1.0, max(0.0, (thaw - S["pulse_from"]) / (1.0 - S["pulse_from"])))
+            pulses += 1
+            wave = min(int(round(lerp(S["wave"][0], S["wave"][1], x ** S["wave_pow"]))), S["total_max"] - spawned)
+            if wave > 0:
+                groups = max(1, -(-wave // S["group_max"])); sides = min(groups, S["sides_max"])
+                a0, left = rng.uniform(0.0, TWO_PI), wave
+                for gi in range(groups):
+                    size = -(-left // (groups - gi)); left -= size
+                    side = a0 + (gi % sides) * TWO_PI / sides + math.radians(rng.uniform(-18.0, 18.0))
+                    r = rng.uniform(*S["spawn_m"]) + (gi // sides) * 7.0
+                    cx, cy = r * math.cos(side), r * math.sin(side)
+                    ux, uy = -math.cos(side), -math.sin(side)   # toward the player
+                    sx, sy = -uy, ux                              # across
+                    sp = rng.uniform(*D["enemies"][S["swarm"]]["speed"])
+                    line = (pulses + gi) % 3 == 0
+                    for i in range(size):
+                        if line:
+                            lat, lon = (i - (size - 1) * 0.5) * S["apart_m"] * 1.15, rng.uniform(-0.25, 0.25)
+                        else:
+                            rr, ang = S["apart_m"] * 0.62 * math.sqrt(i), i * 2.39996
+                            lat, lon = math.cos(ang) * rr, math.sin(ang) * rr
+                        px, py = cx + sx * lat + ux * lon, cy + sy * lat + uy * lon
+                        rows.append((math.atan2(py, px), math.hypot(px, py), S["swarm"], t, sp * rng.uniform(0.97, 1.03)))
+                spawned += wave
+            if S["breakers_max"] > 0 and thaw >= S["breaker_from"] and pulses % S["breaker_every"] == 0:
+                side = rng.uniform(0.0, TWO_PI)  # drawn after the wave, so the swarm is the same with and without breakers
+                rows.append((side, rng.uniform(*S["spawn_m"]) + 8.0, S["breaker"], t + 1e-4 * pulses))
+            t += lerp(S["first_every_s"], S["last_every_s"], x ** S["pulse_pow"])
     E = D["enemies"]
+    small = lambda k: E[k].get("small", k == "swarm")
     th = np.array([r[0] for r in rows])
     out = dict(
         TH=th, CX=np.cos(th), CY=np.sin(th), R0=np.array([r[1] for r in rows]),
-        SPD=np.array([rng.uniform(*E[r[2]]["speed"]) for r in rows]), T0=np.array([r[3] for r in rows]),
+        SPD=np.array([r[4] if len(r) > 4 else rng.uniform(*E[r[2]]["speed"]) for r in rows]), T0=np.array([r[3] for r in rows]),
         RAD=np.array([E[r[2]]["rad"] for r in rows]), CON=np.array([E[r[2]]["contact_m"] for r in rows]),
         hp=[float(E[r[2]]["hp"]) for r in rows], bite=[E[r[2]]["bite"] for r in rows],
         stays=[E[r[2]]["stays"] for r in rows], bite_s=[E[r[2]].get("bite_s", 1.0) for r in rows],
-        big=[i for i, r in enumerate(rows) if r[2] != "swarm"], n=len(rows), cap=S["cap_s"],
-        PRI=np.array([1.0 if E[r[2]]["stays"] else 0.0 for r in rows]),
+        big=[i for i, r in enumerate(rows) if not small(r[2])], n=len(rows), cap=S["cap_s"],
+        PRI=np.array([1.0 if E[r[2]].get("pri", E[r[2]]["stays"]) else 0.0 for r in rows]),
+        arm=[E[r[2]].get("armour", 1.0) for r in rows],
+        cyc=[E[r[2]] if E[r[2]].get("wind_s") else None for r in rows],  # a breaker that winds up and charges (the played siege)
+        big_max=S.get("breakers_max", 0),
     )
     _layouts[key] = out
     return out
@@ -120,6 +166,7 @@ class Sim:
     def __init__(s, D, frame, slots, mode, scen, skill, seed):
         s.D, s.frame, s.mode = D, frame, mode
         M, F, P = D["M"], D["frames"][frame], D["player"]
+        s.kind = F.get("model", frame)
         s.F, s.M = F, M
         n = Counter(slots)
         g = lambda k: n.get(k, 0)
@@ -150,6 +197,8 @@ class Sim:
         # skill
         K = D["skills"][skill]
         s.sigma, s.eye, s.aim_rad, s.react, s.swing_err, s.lead_k = K["sigma"], K["eye"], K["aim_s_per_rad"], K["react_s"], K["swing_err_s"], K["lead"]
+        s.sigma *= F.get("aim_x", 1.0)  # a frame's own aim error (automatic fire walks)
+        s.vent_p = K.get("vent", 0.0)
         for m in set(slots):  # two plain drawbacks any mod may carry: "slow" (fire interval x) and "wild" (aim error x)
             s.iv *= M[m].get("slow", 1.0) ** g(m)
             s.sigma *= M[m].get("wild", 1.0) ** g(m)
@@ -160,6 +209,11 @@ class Sim:
         s.N = L["n"]
         s.hp = list(L["hp"]); s.maxhp = L["hp"]; s.bite, s.stays, s.bite_s = L["bite"], L["stays"], L["bite_s"]
         s.big = L["big"][0] if L["big"] else -1
+        s.bigs = set(L["big"]); s.big_kills = 0; s.big_max = L["big_max"]; s.big_live = 0
+        s.ARM, s.CYC = L["arm"], L["cyc"]
+        s.armoured = any(a < 1.0 for a in s.ARM)
+        s.vent = {}
+        s.rng2 = random.Random(seed * 104729 + 17)  # the vent and the dodge: their own stream
         s.PRI = L["PRI"] * s.big_pri
         s.cap = L["cap"]
         s.alive = [True] * s.N
@@ -180,9 +234,11 @@ class Sim:
         s.dealt_big = 0.0; s.big_dead_t = -1.0; s.big_first_t = -1.0; s.touched = 0
         s.idle = False; s.ready_t = 0.0; s.face = 0.0
         s.used = 0
-        if frame == "pistol":
+        s.reload_t = 0.0; s.first_down = -1.0; s.max_active = 0; s.taken = 0.0; s.hits_taken = 0
+        s.carried = F.get("carried", 0); s.carried_t = -1.0
+        if s.kind == "pistol":
             s.mag = F["mag"]; s.interval0 = F["pull_s"]; s.stock0 = F["mags_start"]
-        elif frame == "launcher":
+        elif s.kind == "launcher":
             s.interval0 = F["reload_s"]; s.stock0 = F["shells_start"]
         else:
             s.interval0 = F["swing_s"]
@@ -227,8 +283,12 @@ class Sim:
         s.php -= h; s.last_hurt = t
         if own:
             s.self_hurt += h
+        else:
+            s.taken += h; s.hits_taken += 1
         if s.php <= 0.0:
             s.downs += 1; s.php = s.pmax
+            if s.first_down < 0:
+                s.first_down = t
 
     def gone(s, i):
         s.alive[i] = False; s.ALIVE[i] = False
@@ -236,9 +296,13 @@ class Sim:
         if s.n_active == 0:
             s.busy += s.t - s.busy_since
 
-    def dmg(s, i, d):
+    def dmg(s, i, d, direct=False):
         if not s.alive[i]:
             return
+        if s.armoured and s.ARM[i] < 1.0:
+            # the shell takes a share; only a bullet on the open vent (in the wind-up) does it all
+            if not (direct and s.vent.get(i) and s.rng2.random() < s.vent_p):
+                d *= s.ARM[i]
         h = s.hp[i] - d
         dead = h <= s.cull * s.maxhp[i] + 1e-9
         if i == s.big:
@@ -249,6 +313,10 @@ class Sim:
             s.kills += 1
             if i == s.big:
                 s.big_dead_t = s.t
+            if i in s.bigs:
+                s.big_kills += 1
+                if s.CYC[i]:
+                    s.big_live -= 1
             s.gone(i)
             if s.n_frenzy:
                 s.frz.append(s.t + s.M["frenzy"]["dur_s"])
@@ -328,9 +396,9 @@ class Sim:
         return int(np.where(m, d, 1e18).argmin())
 
     # ------------------------------------------------ fixed order (today's code)
-    def land(s, i, bounces, dmg, nb, weak):
+    def land(s, i, bounces, dmg, nb, weak, bullet=False):
         """a hit on a body, its burst, then its bounces (LoopGun.Land). dmg = before the burst's cut."""
-        direct = s.dist_on and s.frame == "pistol"
+        direct = s.dist_on and s.kind == "pistol"
         while True:
             s.H[i] = True; s.fx += 1
             hit = dmg
@@ -340,7 +408,7 @@ class Sim:
                 hit *= s.F["weak_x"]
             if direct:
                 hit *= s.dist_mult(float(s.R[i]))
-            s.dmg(i, hit)
+            s.dmg(i, hit, bullet)
             if nb:
                 s.blow(float(s.X[i]), float(s.Y[i]), (s.b_r + (nb - 1) * s.b_rper) * s.area_mult, hit * s.b_blast * s.area_dmg * s.ling_mult, i, burst=s.pull_id)
             if bounces <= 0:
@@ -348,7 +416,7 @@ class Sim:
             j = s.nearest(float(s.X[i]), float(s.Y[i]))
             if j < 0:
                 return
-            i = j; bounces -= 1; dmg *= s.bo_carry; weak = False
+            i = j; bounces -= 1; dmg *= s.bo_carry; weak = False; bullet = False
 
     # ------------------------------------------------ slot sequence
     def impact(s, b, ux, uy, dmg, ptr, nb, weak, axe):
@@ -447,7 +515,7 @@ class Sim:
             for b in lst:
                 if s.H[b]:
                     continue
-                s.land(b, s.n_bounce, dmg, nb, weak); weak = False
+                s.land(b, s.n_bounce, dmg, nb, weak, True); weak = False
                 last = b
                 if pierce <= 0:
                     break
@@ -465,6 +533,8 @@ class Sim:
         s.drain()
         s.mag -= 1
         t = s.t
+        if s.carried and s.shots == s.carried:
+            s.carried_t = t
         if s.mag <= 0:
             s.ready_t = s.reload(t)
         else:
@@ -478,8 +548,10 @@ class Sim:
         if t_have > t:
             s.dry += t_have - t; t = t_have
         s.reloads += 1
-        if s.frame == "pistol":
+        if s.kind == "pistol":
             s.mag = F["mag"]
+            if s.n_active > 0:
+                s.reload_t += F["reload_s"]
             return t + F["reload_s"]
         return t + F["reload_s"] * s.iv / s.frenzy()
 
@@ -642,16 +714,16 @@ class Sim:
     def fire(s, aimed):
         if s.n_active == 0:
             s.idle = True
-            if s.frame == "pistol" and s.mag < s.F["mag"]:
+            if s.kind == "pistol" and s.mag < s.F["mag"]:
                 s.ready_t = s.reload(s.t)  # a quiet moment: a fresh magazine
             return
         t = s.t
         s.positions(t)
-        if s.frame == "launcher":
+        if s.kind == "launcher":
             tgt = s.pick_dense()
         else:
             tgt = s.pick()
-        if s.frame == "axe":
+        if s.kind == "axe":
             tgt = int(np.where(s.ALIVE & s.SP, s.R - s.RAD, 1e18).argmin())
             reach = s.F["reach_m"] * s.area_mult
             gap = float(s.R[tgt] - s.RAD[tgt]) + 0.25
@@ -670,9 +742,9 @@ class Sim:
             s.fx_max = s.fx
         s.fx_sum += s.fx; s.fx = 0
         s.pull_id += 1; s.shots += 1
-        if s.frame == "pistol":
+        if s.kind == "pistol":
             s.fire_pistol(tgt)
-        elif s.frame == "launcher":
+        elif s.kind == "launcher":
             s.fire_launcher(tgt)
         else:
             s.fire_axe(tgt)
@@ -685,7 +757,9 @@ class Sim:
         arr = (s.T0 + (s.R0 - s.CON) / s.SPD).tolist()
         for i in range(s.N):
             s.push(arr[i], 1, i)
-        first = s.F["swing_s"] * s.F["hit_at"] * s.iv if s.frame == "axe" else 0.0
+            if s.CYC[i]:
+                s.push(float(s.T0[i]), 6, i)
+        first = s.F["swing_s"] * s.F["hit_at"] * s.iv if s.kind == "axe" else 0.0
         s.idle = True; s.ready_t = first
         hq = s.hq
         while hq:
@@ -696,7 +770,10 @@ class Sim:
             if typ == 2:
                 s.fire(a)
             elif typ == 1:
-                if s.alive[a]:
+                if s.alive[a] and s.CYC[a]:
+                    s.vent[a] = True; s.PRI[a] = s.CYC[a].get("vent_pri_m", s.big_pri)  # it stops and winds up: the vent is open
+                    s.push(t + s.CYC[a]["wind_s"], 7, (a, 1))
+                elif s.alive[a]:
                     s.hurt(s.bite[a]); s.touched = 1
                     if s.stays[a]:
                         s.push(t + s.bite_s[a], 1, a)
@@ -706,6 +783,8 @@ class Sim:
                 if s.n_active == 0:
                     s.busy_since = t
                 s.n_active += a
+                if s.n_active > s.max_active:
+                    s.max_active = s.n_active
                 if s.idle:
                     s.idle = False
                     s.push(max(s.ready_t, t + s.react), 2, False)
@@ -715,6 +794,25 @@ class Sim:
                 s.positions(t)
                 s.blow(a[0], a[1], a[3], a[2], -1, True, burst=a[4])
                 s.drain()
+            elif typ == 6:  # a breaker comes: only if fewer than the most alive at once
+                if s.big_live >= s.big_max:
+                    s.bigs.discard(a); s.gone(a)
+                else:
+                    s.big_live += 1
+            elif typ == 7:  # the breaker's round: wind-up (vent open) -> charge -> hit (or dodged) -> recover -> wind-up
+                i, ph = a
+                if s.alive[i]:
+                    c = s.CYC[i]
+                    if ph == 0:
+                        s.vent[i] = True; s.PRI[i] = c.get("vent_pri_m", s.big_pri)
+                        s.push(t + c["wind_s"], 7, (i, 1))
+                    elif ph == 1:
+                        s.vent[i] = False; s.PRI[i] = 0.0
+                        s.push(t + float(s.CON[i]) / c["charge_ms"], 7, (i, 2))
+                    else:
+                        if s.rng2.random() >= c["dodge"]:
+                            s.hurt(s.bite[i]); s.touched = 1
+                        s.push(t + c["recover_s"], 7, (i, 0))
             elif typ == 5:
                 p = s.patches.get(a)
                 if p is not None:
@@ -745,6 +843,8 @@ class Sim:
             reloads=s.reloads, dry=s.dry, busy=max(s.busy, 0.25), big_dps=big_dps, fx_max=s.fx_max,
             fx_mean=s.fx_sum / max(1, s.shots), self_hurt=s.self_hurt, n=s.N, touched=s.touched,
             big_t=(s.big_dead_t if s.big_dead_t >= 0 else s.cap) if s.big >= 0 else 0.0,
+            reload_t=s.reload_t, first_down=s.first_down, max_active=s.max_active, taken=s.taken, hits_taken=s.hits_taken,
+            carried_t=s.carried_t, big_kills=s.big_kills, bigs=len(s.bigs), left=s.remaining,
         )
 
 
