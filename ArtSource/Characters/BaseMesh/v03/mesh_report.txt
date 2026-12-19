@@ -1,0 +1,20 @@
+verts 437, tris 870, islands 1, open edges 0, non-manifold edges 0, height 1.800 m
+
+zone faces:
+ 0 Zone_Head: 101
+ 1 Zone_Torso: 105
+ 2 Zone_Hips: 16
+ 3 Zone_UpperArm_L: 19
+ 4 Zone_UpperArm_R: 20
+ 5 Zone_ForeArm_L: 8
+ 6 Zone_ForeArm_R: 8
+ 7 Zone_Hand_L: 88
+ 8 Zone_Hand_R: 88
+ 9 Zone_UpperLeg_L: 13
+10 Zone_UpperLeg_R: 13
+11 Zone_LowerLeg_L: 8
+12 Zone_LowerLeg_R: 8
+13 Zone_Foot_L: 24
+14 Zone_Foot_R: 24
+
+curl test (still only, not in the file): finger block bent 70/90/50 deg at the knuckle/middle/tip loops round a 4 cm grip; closest finger surface -14.0 mm from the grip, 23/28 finger verts within 15 mm

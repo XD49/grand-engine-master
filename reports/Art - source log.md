@@ -438,6 +438,7 @@ esources\codex.exe` (not on PATH; nothing installed) | Input: `_codex/input_gb_v
 | 2026-12-20 | MANNEQUIN-2: Mannequin_v02 one-piece body for Mixamo (604 tris, 1.80 m, T-pose, elbow/knee loops) | Built from CGTrader 'Male and Female Low Poly Base Mesh PS1 style' by hikkigami890 (free, Royalty Free License 'no AI', credit the author); script tools/art/mannequin_v02/build_mannequin_v02.py | ArtSource/Characters/BaseMesh/v01/ (blend, FBX, OBJ, review stills) | free |
 | 2026-12-20 | MANNEQUIN-2 zones: Mannequin_v02_zoned (15 zone material slots on the joined mesh, for hiding under clothes after Mixamo rigging) | own work on Mannequin_v02; script tools/art/mannequin_v02/mark_zones_v02.py | ArtSource/Characters/BaseMesh/v01/ (Mannequin_v02_zoned.*, zones.txt, review/zones_*.png) | free |
 | 2026-12-20 | MANNEQUIN-2b: Mannequin_v02_zoned (15 skinned zone meshes on the frozen Mixamo armature) + 5-clip seam test + stills | own work on the Lead's Mixamo-rigged Mannequin_v02; script tools/art/mannequin_v02/split_zones_v02b.py | ArtSource/Characters/BaseMesh/v02_zones/ | free |
+| 2026-12-20 | MANNEQUIN-3: Mannequin_v03 (fist-capable mitten hands, shoulder + hip loops, 15 zone slots; 870 tris) for a second Mixamo rig | own work on Mannequin_v02 (CGTrader hikkigami890 base); script tools/art/mannequin_v03/build_mannequin_v03.py | ArtSource/Characters/BaseMesh/v03/ | free |
 
 ## Prompts too long for the table (as sent, word for word)
 
