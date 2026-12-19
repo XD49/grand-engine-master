@@ -996,3 +996,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 213 (12-19)
 - Director yes: side dive + Space climb (1 m), two dive bindings to compare. MOVE-1 queued for Coder 4: SWARM-2 (gate running) -> MOVE-1 -> SWARM-3.
 - Coder 2: GRID-2 building, GUN-3 queued. Lead subagent: rifle simulator run in progress (report -> reports/research/weapon-rifle-sim-results.md, uncommitted).
+
+## Update 214 (12-19 midday)
+- PASSED: GRID-2 fence (siege-join 5f7eab9e), GUN-3 Draft 1 gun rules (merged, siege-join fcb21eed, siege gate FAILED twice on it - Coder 2 checking luck vs merge), SWARM-2 (coder4/pull1-wip bfac5333: player first within 25 m + 3 s hold, thaw/pulses/waves stop when the fire is out, stuck fix 0/200).
+- In work: Coder 2 merges bfac5333 into siege-join, then GUN-4 automatic rifle (10 dmg, 10/s, 45 mag, 2.0 s, 315 carried). Coder 4: MOVE-1 (dive + climb, owns Move/), then SWARM-3 (climb 1-high walls).
+- Rifle sim done: reports/research/weapon-rifle-sim-results.md (2dfcd312).
+- OPEN with the director: swarm dies from 2 hits of any damage (SwarmRig.cs:554, hits=2) - Lead asked yes/no on real 20 hp. Also to raise: fire out now stops new waves (possible exploit: douse the fire to pause the siege).
+- Director has not played anything new since the morning.
