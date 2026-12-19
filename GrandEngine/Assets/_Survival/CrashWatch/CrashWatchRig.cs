@@ -48,6 +48,7 @@ namespace GE.Survival.CrashWatch
         // ---- facts for the probe ----
         public bool Built { get; private set; }             // the Watcher is seated
         public bool CrashLaid { get; private set; }
+        public string StartFace { get; private set; } = "-";  // the clock's face as the start was laid
         public Vector3 SpawnAt { get; private set; }
         public Vector3 PeakAt { get; private set; }         // the highest ground within the search radius
         public float PeakAbove => PeakAt.y - SpawnAt.y;
@@ -96,6 +97,7 @@ namespace GE.Survival.CrashWatch
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
             if (S.crashOn) LayCrash();
+            StartFace = one.Clock != null ? one.Clock.Face : "-";
             Debug.Log($"CW start: the clock {(one.Clock != null ? one.Clock.Face : "-")}, spawn {SpawnAt:0.0}, crash {(CrashLaid ? $"laid at yaw {CrashYaw:0}, {FirePoints.Count} fires" : "not laid")}");
         }
 
@@ -347,37 +349,102 @@ namespace GE.Survival.CrashWatch
         // a probe: take the Watcher (and my far land and far clip) or the crash site (and its fires) away, to weigh each in ms
         public void Hide(bool watcher, bool crash)
         {
-            hideWatcher = watcher; if (watcherRoot) watcherRoot.gameObject.SetActive(!watcher); if (farLand) farLand.SetActive(!watcher); if (glow) glow.gameObject.SetActive(!watcher);
+            hideWatcher = watcher; if (watcherRoot) watcherRoot.gameObject.SetActive(!watcher); if (beamGo && watcher) beamGo.SetActive(false); if (farLand) farLand.SetActive(!watcher); if (glow) glow.gameObject.SetActive(!watcher);
             if (crash) { if (crashRoot) crashRoot.gameObject.SetActive(false); if (fire && fire.W != null) foreach (var p in myWood) fire.W.Pieces.Remove(p); myWood.Clear(); }
         }
-        public float ShowNow { get; private set; }
+        public float ShowNow { get; private set; }   // the body's extra show share through the fog (0 = the fog's own rule)
+        public static bool HideBeam;                 // a probe: the beam away, to weigh it
+        public Vector3 BeamDir { get; private set; }
+        GE.Survival.Camp.DayFog dayFog; Texture2D fogLut; Color32[] lutPx; const int LutN = 256; const float LutMaxM = 8000f;
+        Mesh beamMesh; Material beamMat; GameObject beamGo; Vector3[] beamV; const int BeamSegs = 24;
+
+        // the fog share (0 clear .. 1 gone) the world draws at a distance right now: the day fog's own curve, else Unity's fog
+        public float FogShare(float d)
+        {
+            if (!RenderSettings.fog) return 0f;
+            if (!dayFog) dayFog = FindAnyObjectByType<GE.Survival.Camp.DayFog>();
+            if (RenderSettings.fogMode == FogMode.Linear)
+            {
+                if (dayFog && dayFog.On) return Mathf.Clamp01(dayFog.ShareAt(d));
+                return Mathf.Clamp01((d - RenderSettings.fogStartDistance) / Mathf.Max(0.01f, RenderSettings.fogEndDistance - RenderSettings.fogStartDistance));
+            }
+            float k = RenderSettings.fogDensity * d;
+            return 1f - (RenderSettings.fogMode == FogMode.ExponentialSquared ? Mathf.Exp(-k * k) : Mathf.Exp(-k));
+        }
+        // the nearest distance at which the fog share reaches `share` (-1: never within 8 km)
+        public float FogReach(float share) { for (float d = 5f; d <= LutMaxM; d += 5f) if (FogShare(d) >= share) return d; return -1f; }
 
         void LateUpdate()
         {
             if (ProbeClearAir) { RenderSettings.fogStartDistance = 4000f; RenderSettings.fogEndDistance = 30000f; }
             if (!Built || hideWatcher) return;
             float day = one && one.Clock != null ? one.Clock.Light : 1f;
-            float show = ShowOverride >= 0f ? ShowOverride : Mathf.Lerp(S.bodyShowNight, T.FogMode == 2 ? S.bodyShowClear : S.bodyShowFog, day); ShowNow = show;
+            float show = ShowOverride >= 0f ? ShowOverride : Mathf.Lerp(S.bodyShowNight, S.bodyShowFog, day); ShowNow = show;
             var cam = T.Camera ? T.Camera.Cam : Camera.main;
             Color air = cam && cam.clearFlags == CameraClearFlags.SolidColor ? cam.backgroundColor : RenderSettings.fogColor;
+            // the fog as the world draws it, by distance, for the body and my far land (they are drawn after the fog veil)
+            if (!fogLut) { fogLut = new Texture2D(LutN, 1, TextureFormat.RGBA32, false, true) { name = "CW fog by distance", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; lutPx = new Color32[LutN]; }
+            for (int i = 0; i < LutN; i++) { byte b = (byte)Mathf.RoundToInt(255f * FogShare((i + 0.5f) / LutN * LutMaxM)); lutPx[i] = new Color32(b, b, b, 255); }
+            fogLut.SetPixels32(lutPx); fogLut.Apply(false);
             float lit = Mathf.Lerp(0.07f, 1f, day); var sun = RenderSettings.sun; Vector4 sd = sun ? -sun.transform.forward : new Vector3(0.3f, 0.8f, 0.3f);
-            void Set(Material m, Color c, float sh, float li, float aerial) { if (!m) return; m.SetColor("_Color", c); m.SetColor("_Air", air); m.SetFloat("_Show", sh); m.SetFloat("_Lit", li); m.SetFloat("_Aerial", aerial); m.SetVector("_SunDir", sd); }
-            Set(bodyMat, S.bodyColour, show, lit, S.aerialM); Set(haloMat, S.haloColour, show, lit, S.aerialM);
-            Set(landMat, Color.white, show * S.landShowMul, lit, S.aerialM); Set(eyeMat, S.eyeColour, 1f, 1f, 1e7f);
+            void Set(Material m, Color c, float sh, float li) { if (!m) return; m.SetColor("_Color", c); m.SetColor("_Air", air); m.SetFloat("_Show", sh); m.SetFloat("_Lit", li); m.SetVector("_SunDir", sd); m.SetTexture("_FogLut", fogLut); m.SetFloat("_LutMax", LutMaxM); }
+            Set(bodyMat, S.bodyColour, show, lit); Set(haloMat, S.haloColour, show, lit);
+            Set(landMat, Color.white, show * S.landShowMul, lit); Set(eyeMat, S.eyeColour, 1f, 1f);
             if (eyeMat) eyeMat.SetFloat("_Dark", 1f);
             if (glowMat) { var c = S.eyeColour; c.a = Mathf.Lerp(S.eyeNight, S.eyeDay, day); glowMat.SetColor("_Color", c); }
             if (cam) cam.farClipPlane = Mathf.Max(cam.farClipPlane, S.farClipM);
+
+            // the gaze: a slow search over the land in front of it (about the line to the spawn)
+            bool beam = S.beamOn && !HideBeam; if (beam && !beamGo) MakeBeam(); if (beamGo) beamGo.SetActive(beam);
+            if (beam && beamGo)
+            {
+                float t = Time.time / Mathf.Max(1f, S.beamSweepS) * Mathf.PI * 2f;
+                var to = SpawnAt - EyeAt; float reach = Flat(to).magnitude * (1f + S.beamReachSwing * Mathf.Sin(t * 0.37f + 1.3f));
+                var flat = Quaternion.Euler(0f, S.beamSweepDeg * Mathf.Sin(t), 0f) * Flat(to).normalized;
+                BeamDir = (new Vector3(flat.x * reach, to.y, flat.z * reach)).normalized;
+                var c = S.beamColour; c.a = Mathf.Lerp(S.beamNight, S.beamDay, day); beamMat.SetColor("_Color", c);
+            }
         }
-        // just before each game camera draws: the far clip (others set it short, the night look to 45 m) and the eye's glow facing it
+        void MakeBeam()
+        {
+            var sh = Shader.Find("GE/WatcherBeam"); if (!sh) { Debug.LogError("CW: GE/WatcherBeam shader missing"); S.beamOn = false; return; }
+            beamMat = new Material(sh) { name = "CW Watcher gaze beam" };
+            beamGo = new GameObject("Watcher gaze beam (no fog, no light)"); beamGo.transform.SetParent(transform, false);
+            beamMesh = new Mesh { name = "CW gaze beam" }; beamMesh.MarkDynamic(); int n = BeamSegs + 1; beamV = new Vector3[n * 2]; var uv = new Vector2[n * 2]; var tri = new int[BeamSegs * 6];
+            for (int i = 0; i < n; i++) { uv[i * 2] = new Vector2(0f, (float)i / BeamSegs); uv[i * 2 + 1] = new Vector2(1f, (float)i / BeamSegs); }
+            for (int i = 0; i < BeamSegs; i++) { int a = i * 2, k = i * 6; tri[k] = a; tri[k + 1] = a + 2; tri[k + 2] = a + 1; tri[k + 3] = a + 1; tri[k + 4] = a + 2; tri[k + 5] = a + 3; }
+            beamMesh.vertices = beamV; beamMesh.uv = uv; beamMesh.triangles = tri; beamMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 40000f);
+            beamGo.AddComponent<MeshFilter>().sharedMesh = beamMesh; var mr = beamGo.AddComponent<MeshRenderer>(); mr.sharedMaterial = beamMat; mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+        }
+        // just before each game camera draws: the far clip (others set it short, the night look to 45 m), the eye's glow and the beam's ribbon facing it
         void OnCam(ScriptableRenderContext ctx, Camera cam)
         {
             if (!Built || hideWatcher || !cam || cam.cameraType != CameraType.Game) return;
             cam.farClipPlane = Mathf.Max(cam.farClipPlane, S.farClipM);
-            if (!glow) return;
-            var c = cam.transform.position; var d = EyeAt - c; float dist = d.magnitude; if (dist < 1f) return;
-            float size = Mathf.Max(eyeD0 * watcherRoot.localScale.x * S.eyeGlowMul, 2f * dist * Mathf.Tan(S.eyeMinDeg * 0.5f * Mathf.Deg2Rad));
-            float put = Mathf.Min(Mathf.Max(1f, dist - size * 0.25f), cam.farClipPlane * 0.9f);
-            glow.position = c + d / dist * put; glow.rotation = Quaternion.LookRotation(d); glow.localScale = Vector3.one * size * (put / dist);
+            var c = cam.transform.position;
+            if (glow)
+            {
+                var d = EyeAt - c; float dist = d.magnitude;
+                if (dist >= 1f)
+                {
+                    float size = Mathf.Max(eyeD0 * watcherRoot.localScale.x * S.eyeGlowMul, 2f * dist * Mathf.Tan(S.eyeMinDeg * 0.5f * Mathf.Deg2Rad));
+                    float put = Mathf.Min(Mathf.Max(1f, dist - size * 0.25f), cam.farClipPlane * 0.9f);
+                    glow.position = c + d / dist * put; glow.rotation = Quaternion.LookRotation(d); glow.localScale = Vector3.one * size * (put / dist);
+                }
+            }
+            if (beamGo && beamGo.activeSelf && beamV != null && BeamDir != Vector3.zero)
+            {
+                // one ribbon along the gaze, turned about its own line to face this camera; never thinner than a set angle on screen
+                float L = Mathf.Max(10f, S.beamLengthM);
+                for (int i = 0; i <= BeamSegs; i++)
+                {
+                    float u = (float)i / BeamSegs; var p = EyeAt + BeamDir * (L * u); var toCam = c - p; var side = Vector3.Cross(BeamDir, toCam);
+                    side = side.sqrMagnitude > 1e-6f ? side.normalized : Vector3.up;
+                    float w = Mathf.Max(Mathf.Lerp(S.beamWidthM, S.beamEndWidthM, u), 2f * toCam.magnitude * Mathf.Tan(S.beamMinDeg * 0.5f * Mathf.Deg2Rad)) * 0.5f;
+                    beamV[i * 2] = p - side * w; beamV[i * 2 + 1] = p + side * w;
+                }
+                beamMesh.vertices = beamV;
+            }
         }
     }
 }

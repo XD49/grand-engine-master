@@ -52,3 +52,108 @@ seed7_crash_day_from_spawn.png: the crash site by day, from the spawn toward the
 seed7_1km_h300_clear.png: from 1 km in front of the seat, Watcher 300 m, clear day 
 seed7_1km_h300_fog.png: from 1 km in front of the seat, Watcher 300 m, fog day; body show 0.30
 seed1_off_spawn.png: switch OFF: the start as before
+cw2_seed1_spawn_day_fog.png: from the spawn, normal day fog 13:00, Watcher 1000 m; fog at the seat 100 %
+cw2_seed1_spawn_day_fog_wide.png: from the spawn, normal day fog, aimed half way down the gaze (the beam's length in frame)
+cw2_seed1_spawn_day_fog_sweep2.png: from the spawn, normal day fog, a quarter swing later (the beam has moved)
+cw2_seed1_spawn_clear_spell_game.png: from the spawn, the game's own Clear weather 13:00; fog at the seat 100 %
+cw2_seed1_spawn_fog_lift.png: from the spawn, the day fog's own lift at full; fog at the seat 100 %
+cw2_seed1_spawn_clear_forced.png: from the spawn, a forced clear day (probe only), Watcher 1000 m
+cw2_seed1_spawn_night.png: from the spawn, night 20:00, Watcher 1000 m (body by the fog's own rule)
+cw2_seed1_spawn_night_wide.png: from the spawn, night, aimed half way down the gaze
+cw2_seed1_crash_2000_from_spawn.png: the crash site at 20:00 from the spawn
+cw2_seed1_closer500_day_fog.png: 500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed1_closer500_day_fog_body.png: 500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed1_closer500_clear_forced.png: 500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed1_closer500_night.png: 500 m closer, night 20:00, aimed at the head
+cw2_seed1_closer1000_day_fog.png: 1000 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed1_closer1000_day_fog_body.png: 1000 m closer, normal day fog, aimed at the middle of the body
+cw2_seed1_closer1000_clear_forced.png: 1000 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed1_closer1000_night.png: 1000 m closer, night 20:00, aimed at the head
+cw2_seed1_closer1500_day_fog.png: 1500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed1_closer1500_day_fog_body.png: 1500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed1_closer1500_clear_forced.png: 1500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed1_closer1500_night.png: 1500 m closer, night 20:00, aimed at the head
+cw2_seed1_spawn_day_fog.png: from the spawn, normal day fog 13:00, Watcher 1000 m; fog at the seat 100 %
+cw2_seed1_spawn_day_fog_wide.png: from the spawn, normal day fog, aimed half way down the gaze (the beam's length in frame)
+cw2_seed1_spawn_day_fog_sweep2.png: from the spawn, normal day fog, a quarter swing later (the beam has moved)
+cw2_seed1_spawn_clear_spell_game.png: from the spawn, the game's own Clear weather 13:00; fog at the seat 100 %
+cw2_seed1_spawn_fog_lift.png: from the spawn, the day fog's own lift at full; fog at the seat 100 %
+cw2_seed1_spawn_clear_forced.png: from the spawn, a forced clear day (probe only), Watcher 1000 m
+cw2_seed1_spawn_night.png: from the spawn, night 20:00, Watcher 1000 m (body by the fog's own rule)
+cw2_seed1_spawn_night_wide.png: from the spawn, night, aimed half way down the gaze
+cw2_seed1_crash_2000_from_spawn.png: the crash site at 20:00 from the spawn
+cw2_seed1_closer500_day_fog.png: 500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed1_closer500_day_fog_body.png: 500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed1_closer500_clear_forced.png: 500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed1_closer500_night.png: 500 m closer, night 20:00, aimed at the head
+cw2_seed1_closer1000_day_fog.png: 1000 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed1_closer1000_day_fog_body.png: 1000 m closer, normal day fog, aimed at the middle of the body
+cw2_seed1_closer1000_clear_forced.png: 1000 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed1_closer1000_night.png: 1000 m closer, night 20:00, aimed at the head
+cw2_seed1_closer1500_day_fog.png: 1500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed1_closer1500_day_fog_body.png: 1500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed1_closer1500_clear_forced.png: 1500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed1_closer1500_night.png: 1500 m closer, night 20:00, aimed at the head
+cw2_seed2_spawn_day_fog.png: from the spawn, normal day fog 13:00, Watcher 1000 m; fog at the seat 100 %
+cw2_seed2_spawn_day_fog_wide.png: from the spawn, normal day fog, aimed half way down the gaze (the beam's length in frame)
+cw2_seed2_spawn_day_fog_sweep2.png: from the spawn, normal day fog, a quarter swing later (the beam has moved)
+cw2_seed2_spawn_clear_spell_game.png: from the spawn, the game's own Clear weather 13:00; fog at the seat 100 %
+cw2_seed2_spawn_fog_lift.png: from the spawn, the day fog's own lift at full; fog at the seat 100 %
+cw2_seed2_spawn_clear_forced.png: from the spawn, a forced clear day (probe only), Watcher 1000 m
+cw2_seed2_spawn_night.png: from the spawn, night 20:00, Watcher 1000 m (body by the fog's own rule)
+cw2_seed2_spawn_night_wide.png: from the spawn, night, aimed half way down the gaze
+cw2_seed2_crash_2000_from_spawn.png: the crash site at 20:00 from the spawn
+cw2_seed2_closer500_day_fog.png: 500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed2_closer500_day_fog_body.png: 500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed2_closer500_clear_forced.png: 500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed2_closer500_night.png: 500 m closer, night 20:00, aimed at the head
+cw2_seed2_closer1000_day_fog.png: 1000 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed2_closer1000_day_fog_body.png: 1000 m closer, normal day fog, aimed at the middle of the body
+cw2_seed2_closer1000_clear_forced.png: 1000 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed2_closer1000_night.png: 1000 m closer, night 20:00, aimed at the head
+cw2_seed2_closer1500_day_fog.png: 1500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed2_closer1500_day_fog_body.png: 1500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed2_closer1500_clear_forced.png: 1500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed2_closer1500_night.png: 1500 m closer, night 20:00, aimed at the head
+cw2_seed3_spawn_day_fog.png: from the spawn, normal day fog 13:00, Watcher 1000 m; fog at the seat 100 %
+cw2_seed3_spawn_day_fog_wide.png: from the spawn, normal day fog, aimed half way down the gaze (the beam's length in frame)
+cw2_seed3_spawn_day_fog_sweep2.png: from the spawn, normal day fog, a quarter swing later (the beam has moved)
+cw2_seed3_spawn_clear_spell_game.png: from the spawn, the game's own Clear weather 13:00; fog at the seat 100 %
+cw2_seed3_spawn_fog_lift.png: from the spawn, the day fog's own lift at full; fog at the seat 100 %
+cw2_seed3_spawn_clear_forced.png: from the spawn, a forced clear day (probe only), Watcher 1000 m
+cw2_seed3_spawn_night.png: from the spawn, night 20:00, Watcher 1000 m (body by the fog's own rule)
+cw2_seed3_spawn_night_wide.png: from the spawn, night, aimed half way down the gaze
+cw2_seed3_crash_2000_from_spawn.png: the crash site at 20:00 from the spawn
+cw2_seed3_closer500_day_fog.png: 500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed3_closer500_day_fog_body.png: 500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed3_closer500_clear_forced.png: 500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed3_closer500_night.png: 500 m closer, night 20:00, aimed at the head
+cw2_seed3_closer1000_day_fog.png: 1000 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed3_closer1000_day_fog_body.png: 1000 m closer, normal day fog, aimed at the middle of the body
+cw2_seed3_closer1000_clear_forced.png: 1000 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed3_closer1000_night.png: 1000 m closer, night 20:00, aimed at the head
+cw2_seed3_closer1500_day_fog.png: 1500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed3_closer1500_day_fog_body.png: 1500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed3_closer1500_clear_forced.png: 1500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed3_closer1500_night.png: 1500 m closer, night 20:00, aimed at the head
+cw2_seed7_spawn_day_fog.png: from the spawn, normal day fog 13:00, Watcher 1000 m; fog at the seat 100 %
+cw2_seed7_spawn_day_fog_wide.png: from the spawn, normal day fog, aimed half way down the gaze (the beam's length in frame)
+cw2_seed7_spawn_day_fog_sweep2.png: from the spawn, normal day fog, a quarter swing later (the beam has moved)
+cw2_seed7_spawn_clear_spell_game.png: from the spawn, the game's own Clear weather 13:00; fog at the seat 100 %
+cw2_seed7_spawn_fog_lift.png: from the spawn, the day fog's own lift at full; fog at the seat 100 %
+cw2_seed7_spawn_clear_forced.png: from the spawn, a forced clear day (probe only), Watcher 1000 m
+cw2_seed7_spawn_night.png: from the spawn, night 20:00, Watcher 1000 m (body by the fog's own rule)
+cw2_seed7_spawn_night_wide.png: from the spawn, night, aimed half way down the gaze
+cw2_seed7_crash_2000_from_spawn.png: the crash site at 20:00 from the spawn
+cw2_seed7_closer500_day_fog.png: 500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed7_closer500_day_fog_body.png: 500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed7_closer500_clear_forced.png: 500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed7_closer500_night.png: 500 m closer, night 20:00, aimed at the head
+cw2_seed7_closer1000_day_fog.png: 1000 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed7_closer1000_day_fog_body.png: 1000 m closer, normal day fog, aimed at the middle of the body
+cw2_seed7_closer1000_clear_forced.png: 1000 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed7_closer1000_night.png: 1000 m closer, night 20:00, aimed at the head
+cw2_seed7_closer1500_day_fog.png: 1500 m closer, normal day fog, aimed at the head; fog at the head 100 %
+cw2_seed7_closer1500_day_fog_body.png: 1500 m closer, normal day fog, aimed at the middle of the body
+cw2_seed7_closer1500_clear_forced.png: 1500 m closer, forced clear day (probe only), aimed at the head: what the face would be without fog
+cw2_seed7_closer1500_night.png: 1500 m closer, night 20:00, aimed at the head

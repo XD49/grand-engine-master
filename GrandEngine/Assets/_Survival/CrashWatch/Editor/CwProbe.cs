@@ -26,7 +26,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-cwSeed");
             if (ai >= 0 && ai + 1 < args.Length && int.TryParse(args[ai + 1], out int sd)) seed = sd;
             lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0;
-            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = $"seed{seed}_";
+            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = $"cw2_seed{seed}_";
             set = CwTools.Prepare(); h0 = set.heightM; art0 = set.artSeat;
             CrashWatchRig.ForceOn = !off; CrashWatchRig.ShowOverride = -1f;
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; // in memory only
@@ -38,7 +38,7 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void Done(int code)
         {
             running = false; EditorApplication.update -= Step; LoopSceneTools.Land().seed = seedWas; if (set) { set.heightM = h0; set.artSeat = art0; }
-            CrashWatchRig.ForceOn = false; CrashWatchRig.ShowOverride = -1f; CrashWatchRig.ProbeClearAir = false;
+            CrashWatchRig.ForceOn = false; CrashWatchRig.ShowOverride = -1f; CrashWatchRig.ProbeClearAir = false; CrashWatchRig.HideBeam = false; GE.Survival.Camp.DayFog.ForceLift = -1f;
             Debug.Log($"CWPROBE seed {seed} done, exit {code}"); EditorApplication.Exit(code);
         }
         static void Step()
@@ -50,7 +50,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
-        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
+        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts2_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
 
         static TerrainOne T => Object.FindAnyObjectByType<TerrainOne>();
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
@@ -108,116 +108,77 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 int roots = UnityEngine.SceneManagement.SceneManager.GetActiveScene().rootCount;
                 Say($"OFF run, seed {T.Seed}: CrashWatchRig in the scene: {(Object.FindAnyObjectByType<CrashWatchRig>() ? "YES (WRONG)" : "none")}; objects named CW/Crash/Watcher: {CountMine()}; clock {O.Clock.Face}; far clip {cam.farClipPlane:0} m; fog mode {T.FogMode}; wood pieces {W.W.Pieces.Count}; scene roots {roots}; player {T.Player.transform.position:0.00}");
-                var p = T.Player.transform.position; Shot("off_spawn", p + Vector3.up * 2.3f - T.Player.transform.forward * 1.8f, p + T.Player.transform.forward * 30f + Vector3.up * 2f, "switch OFF: the start as before");
-                Say($"OFF draw {DrawMs():0.00} ms a frame at 1280x720 (the start, as it comes up)");
                 Done(Object.FindAnyObjectByType<CrashWatchRig>() ? 1 : 0); yield break;
             }
             var r = CrashWatchRig.I; t = Time.time;
             while ((r == null || !r.Built || !r.CrashLaid) && Time.time - t < 240f) { r = CrashWatchRig.I; yield return null; }
             if (r == null || !r.Built) { Say("the Watcher did not build"); Done(2); yield break; }
             yield return Seconds(2f);
-            var g = T.Gen; var sp = r.SpawnAt;
-            Say($"=== seed {T.Seed} ===");
-            Say($"clock at the start {O.Clock.Face} (wanted {set.startHour:0}:00); start fog mode {fog0}; wood pieces {W.W.Pieces.Count}");
-            Say($"mountain: highest ground within {set.searchRadiusM:0} m is {r.PeakAbove:0} m above the spawn, {r.PeakDist:0} m away at {r.PeakAt:0}; {r.ModelNote}");
-            { // how sharp the peak is: the mean drop 200 m and 400 m out
-                float d2 = 0f, d4 = 0f; for (int k = 0; k < 16; k++) { float a = k * Mathf.PI / 8f; var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); d2 += r.PeakAt.y - g.Height(r.PeakAt.x + dir.x * 200f, r.PeakAt.z + dir.z * 200f); d4 += r.PeakAt.y - g.Height(r.PeakAt.x + dir.x * 400f, r.PeakAt.z + dir.z * 400f); }
-                Say($"peak shape: mean drop {d2 / 16f:0} m at 200 m out, {d4 / 16f:0} m at 400 m out (the concept's seat wall is about 63 deg = 390 m drop per 200 m)");
-            }
-            Say($"crash site: yaw {r.CrashYaw:0} (flattest of 24), ground under its fires and hulls {r.CrashGround.x:+0.0;-0.0} .. {r.CrashGround.y:+0.0;-0.0} m about the spawn, steepest under a part {r.CrashSteepest:0} deg; {r.FirePoints.Count} fires");
-            { float far = 0f; var prev = sp; string hops = ""; for (int i = 0; i < r.FirePoints.Count; i++) { float best = Flat(r.FirePoints[i] - sp).magnitude; for (int j = 0; j < i; j++) best = Mathf.Min(best, Flat(r.FirePoints[i] - r.FirePoints[j]).magnitude); far = Mathf.Max(far, best); hops += $"{best:0.0} "; }
-              Say($"fire hops (each fire to the nearest earlier one or the spawn): {hops}m; longest {far:0.0} m (limit 30)"); }
+            var g = T.Gen; var sp = r.SpawnAt; float H = set.heightM; var eye = sp + Vector3.up * 1.7f;
+            Say($"=== WORLD-CW-2, seed {T.Seed} ===");
+            Say($"the clock as the start was laid: {r.StartFace} (wanted {set.startHour:0}:00); read {Time.time - t:0} s of play later: {O.Clock.Face} (the night runs 12 clock hours in {O.DaySettings.clock.nightMin:0} min, so 5 s of play = 6 clock minutes: CW-1's '20:06' was the late reading, not a late start)");
+            Say($"mountain: highest ground within {set.searchRadiusM:0} m is {r.PeakAbove:0} m above the spawn, {r.PeakDist:0} m away");
+            float dist0 = Flat(r.SeatAt - sp).magnitude;
+            bool seeEye = r.Sight(eye, r.EyeAt, out float be);
+            Say($"Watcher {H:0} m: seat {dist0:0} m from the spawn, {r.SeatDropGot:0} m below the peak; head top {r.HeadTopY - sp.y:0} m above the spawn, {r.HeadTopY - r.PeakAt.y:+0;-0} m against the peak; stands {Mathf.Atan2(H, dist0) * Mathf.Rad2Deg:0.0} deg tall from the spawn; eye {Vector3.Distance(eye, r.EyeAt):0} m from the spawn's eye, line over the generator's ground {(seeEye ? "clear" : $"BLOCKED at {be:0} m")}");
 
-            var heights = lite ? new[] { 300f } : new[] { 300f, 600f, 1000f };
-            var eye = sp + Vector3.up * 1.7f;
-            foreach (float H in heights)
-            {
-                set.heightM = H; set.artSeat = false; r.Seat();
-                bool seeEye = r.Sight(eye, r.EyeAt, out float be), seeTop = r.Sight(eye, new Vector3(r.SeatAt.x, r.HeadTopY, r.SeatAt.z), out float bt), seeSeat = r.Sight(eye, r.SeatAt + Vector3.up * 5f, out float bs);
-                float dist = Flat(r.SeatAt - sp).magnitude;
-                Say($"H {H:0}: seat {r.SeatDropGot:0} m below the peak (wanted {r.SeatDropWanted:0}), {dist:0} m from the spawn; head top {r.HeadTopY - r.PeakAt.y:+0;-0} m against the peak; stands {Mathf.Atan2(H, dist) * Mathf.Rad2Deg:0.0} deg tall from the spawn; line of sight over the generator's ground: eye {(seeEye ? "clear" : $"BLOCKED at {be:0} m")}, head top {(seeTop ? "clear" : $"BLOCKED at {bt:0} m")}, seat {(seeSeat ? "clear" : $"BLOCKED at {bs:0} m")}");
-                foreach (var kind in new[] { "clear", "fog", "night" })
-                {
-                    yield return Cond(kind);
-                    Shot($"h{H:0}_{kind}", EyeCam(r, sp), r.MidAt, $"from the spawn, Watcher {H:0} m, {kind}{(kind == "night" ? " 20:00" : " day 13:00")}; body show {r.ShowNow:0.00}, far clip {Cam().farClipPlane:0}");
-                    if (!lite && H == 300f && kind != "clear")
-                    {
-                        CrashWatchRig.ShowOverride = 0f; yield return Seconds(0.3f);
-                        Shot($"h{H:0}_{kind}_eyeonly", EyeCam(r, sp), r.MidAt, $"from the spawn, Watcher {H:0} m, {kind}: body show 0 = the fog's own rule, only the eye cuts through");
-                        CrashWatchRig.ShowOverride = -1f; yield return Seconds(0.3f);
-                    }
-                    if (!lite && kind == "clear" && H <= 600f)
-                    {
-                        set.artSeat = true; r.Seat(); yield return Seconds(0.3f);
-                        Shot($"h{H:0}_clear_artseat", EyeCam(r, sp), r.MidAt, $"from the spawn, Watcher {H:0} m, clear day, WITH the concept's own mountain (Art's seat + backrest) scaled with it");
-                        set.artSeat = false; r.Seat(); yield return Seconds(0.3f);
-                    }
-                }
-            }
-            set.heightM = 300f; r.Seat();
+            // 3. the day fog as the one world really draws it
+            string Fog() => $"half gone at {r.FogReach(0.5f):0} m, 90% at {r.FogReach(0.9f):0} m, 99% at {r.FogReach(0.99f):0} m, total at {r.FogReach(0.999f):0} m; share at 250 m {r.FogShare(250f):P0}, 500 m {r.FogShare(500f):P0}, 1000 m {r.FogShare(1000f):P0}, the Watcher's seat ({dist0:0} m) {r.FogShare(dist0):P0}; Unity fog {RenderSettings.fogMode} {RenderSettings.fogStartDistance:0}-{RenderSettings.fogEndDistance:0} m, density {RenderSettings.fogDensity:0.000}";
+            var df = Object.FindAnyObjectByType<GE.Survival.Camp.DayFog>(); var ts = T.Settings;
+            yield return Cond("fog");
+            Say($"DAY FOG (normal day, calm, 13:00): {Fog()}");
+            if (df) Say($"  its parts: day fog {(df.On ? "on" : "OFF")}; near fade clear/half/ninety/knee {df.Points.x:0}/{df.Points.y:0}/{df.Points.z:0}/{df.Points.w:0} m (x the start site's sight {ts.siteSightMul:0.0}); tail ends {df.TailEndM:0} m, its level {df.Cap:P0}; the distance haze {ts.siteHazeM.x:0}-{ts.siteHazeM.y:0} m is CUT at far land {ts.farRadius:0} m x {ts.farFogShut:0.00} = {ts.farRadius * ts.farFogShut:0} m: that cut is what makes the day total");
+            Shot("spawn_day_fog", EyeCam(r, sp), r.MidAt, $"from the spawn, normal day fog 13:00, Watcher {H:0} m; fog at the seat {r.FogShare(dist0):P0}");
+            Shot("spawn_day_fog_wide", EyeCam(r, sp), Vector3.Lerp(r.EyeAt, sp, 0.5f), "from the spawn, normal day fog, aimed half way down the gaze (the beam's length in frame)");
+            // the sweep: the same view a quarter and a half swing later
+            yield return Seconds(set.beamSweepS * 0.25f); O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f));
+            Shot("spawn_day_fog_sweep2", EyeCam(r, sp), r.MidAt, "from the spawn, normal day fog, a quarter swing later (the beam has moved)");
+            O.Snow.SetWeatherNow(WeatherKind.Clear); yield return Seconds(6f); O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 13f)); yield return Seconds(1f);
+            Say($"CLEAR SPELL (the game's own Clear weather, same fog mode): {Fog()}");
+            Shot("spawn_clear_spell_game", EyeCam(r, sp), r.MidAt, $"from the spawn, the game's own Clear weather 13:00; fog at the seat {r.FogShare(dist0):P0}");
+            if (df) { GE.Survival.Camp.DayFog.ForceLift = 1f; yield return Seconds(2f); Say($"FOG LIFT (the day fog's own once-a-day lift, forced full): {Fog()}"); Shot("spawn_fog_lift", EyeCam(r, sp), r.MidAt, $"from the spawn, the day fog's own lift at full; fog at the seat {r.FogShare(dist0):P0}"); GE.Survival.Camp.DayFog.ForceLift = -1f; }
+            yield return Cond("clear");
+            Say($"FORCED CLEAR (probe only: fog mode 2 and the land's fog pushed out; the game has no weather that does this): {Fog()}");
+            Shot("spawn_clear_forced", EyeCam(r, sp), r.MidAt, $"from the spawn, a forced clear day (probe only), Watcher {H:0} m");
+            yield return Cond("night");
+            Say($"NIGHT 20:00: {Fog()}");
+            Shot("spawn_night", EyeCam(r, sp), r.MidAt, $"from the spawn, night 20:00, Watcher {H:0} m (body by the fog's own rule)");
+            Shot("spawn_night_wide", EyeCam(r, sp), Vector3.Lerp(r.EyeAt, sp, 0.5f), "from the spawn, night, aimed half way down the gaze");
+            if (r.FirePoints.Count > 0) Shot("crash_2000_from_spawn", sp + Vector3.up * 1.8f - Flat(r.FirePoints[0] - sp).normalized * 2.5f, r.FirePoints[0] + Vector3.up, "the crash site at 20:00 from the spawn");
 
-            // the crash site at 20:00 from the first fire, and from above
-            if (r.FirePoints.Count > 0)
-            {
-                var f1 = r.FirePoints[0]; Vector3 mid = Vector3.zero; foreach (var f in r.FirePoints) mid += f; mid /= r.FirePoints.Count;
-                var away = Flat(f1 - mid).normalized; if (away.sqrMagnitude < 0.1f) away = Flat(sp - f1).normalized;
-                yield return Cond("night");
-                Shot("crash_2000_from_fire1", f1 + away * 3.5f + Vector3.up * 1.8f, mid + Vector3.up * 1.2f, "the crash site at 20:00, standing by the first fire, looking down the trail");
-                Shot("crash_2000_from_spawn", sp + Vector3.up * 1.8f - Flat(f1 - sp).normalized * 2.5f, f1 + Vector3.up * 1f, "the crash site at 20:00, from the spawn toward the first fire");
-                Shot("crash_2000_above", mid + Vector3.up * 70f + away * 30f, mid, "the crash site at 20:00 from 70 m up (how many of the fires read)");
-                yield return Cond("fog");
-                Shot("crash_day_above", mid + Vector3.up * 70f + away * 30f, mid, "the crash site by day from 70 m up (the layout on the generator's ground)");
-                Shot("crash_day_from_spawn", sp + Vector3.up * 1.8f - Flat(f1 - sp).normalized * 2.5f, f1 + Vector3.up * 1f, "the crash site by day, from the spawn toward the first fire");
-                int alight = 0; foreach (var f in r.FirePoints) { bool hot = false; foreach (var p in W.W.Pieces) { if (Vector3.Distance(p.Mid, f) > 1.5f) continue; foreach (var s in p.S) if (s.S == GE.Survival.Fire.SegState.Burning) hot = true; } if (hot) alight++; }
-                Say($"fires still burning after the stills ({Time.time - t:0} s of play): {alight} of {r.FirePoints.Count}");
-            }
-
-            // ms: all on / the Watcher away (and its far land, glow, far clip) / the crash site away too
+            // the beam's cost
             foreach (var kind in new[] { "fog", "night" })
             {
-                yield return Cond(kind); var fc = T.Camera; if (fc) fc.enabled = false; var c2 = Cam(); c2.transform.position = EyeCam(r, sp); c2.transform.LookAt(r.MidAt);
-                float all = DrawMs(), far1 = c2.farClipPlane; r.Hide(true, false); yield return Seconds(1f); c2.transform.position = EyeCam(r, sp); c2.transform.LookAt(r.MidAt);
-                float noW = DrawMs(), far2 = c2.farClipPlane; r.Hide(false, false); yield return Seconds(0.5f);
-                Say($"ms {kind}: a drawn frame at 1280x720 from the spawn toward the Watcher: all on {all:0.00} ms (far clip {far1:0}), Watcher + far land away {noW:0.00} ms (far clip {far2:0}) -> the Watcher costs {all - noW:+0.00;-0.00} ms");
+                yield return Cond(kind); var fc = T.Camera; if (fc) fc.enabled = false; var c2 = Cam();
+                void Aim() { c2.transform.position = EyeCam(r, sp); c2.transform.LookAt(r.MidAt); }
+                Aim(); float all = DrawMs(60); CrashWatchRig.HideBeam = true; yield return Seconds(0.5f); Aim(); float noBeam = DrawMs(60); CrashWatchRig.HideBeam = false; yield return Seconds(0.5f); Aim(); float all2 = DrawMs(60);
+                r.Hide(true, false); yield return Seconds(1f); Aim(); float noW = DrawMs(60); r.Hide(false, false); yield return Seconds(0.5f);
+                Say($"ms {kind}: a drawn frame 1280x720 from the spawn toward the Watcher: all on {all:0.00} / {all2:0.00} ms (twice), beam away {noBeam:0.00} ms -> the beam costs {(all + all2) * 0.5f - noBeam:+0.00;-0.00} ms; Watcher + far land + far clip away {noW:0.00} ms -> all of it costs {(all + all2) * 0.5f - noW:+0.00;-0.00} ms. The beam is one ribbon of 48 triangles, additive, no light.");
                 if (fc) fc.enabled = true;
-            }
-            {
-                yield return Cond("night"); var fc = T.Camera; if (fc) fc.enabled = false; var c2 = Cam(); var f1 = r.FirePoints.Count > 0 ? r.FirePoints[0] : sp + Vector3.forward * 8f;
-                void Aim() { c2.transform.position = sp + Vector3.up * 1.8f - Flat(f1 - sp).normalized * 2.5f; c2.transform.LookAt(f1 + Vector3.up); }
-                Aim(); float withW = DrawMs(); var swU = System.Diagnostics.Stopwatch.StartNew(); int f0 = Time.frameCount; yield return Seconds(3f); float upd1 = (float)swU.Elapsed.TotalMilliseconds / Mathf.Max(1, Time.frameCount - f0);
-                r.Hide(true, false); yield return Seconds(1f); Aim(); float noW = DrawMs();
-                // the 1 km stills need the Watcher back: take them before the crash site goes
-                r.Hide(false, false); if (fc) fc.enabled = true;
-                Say($"ms night, looking at the crash site from the spawn: all on {withW:0.00} ms, Watcher away {noW:0.00} ms; the whole game loop (no drawing, batch) {upd1:0.00} ms a frame with the site's fires");
             }
 
-            // one from 1 km
+            // walking toward it: 500, 1000, 1500 m closer along the straight line to the seat
+            float headM = 52f * H / 304f;
+            foreach (float closer in new[] { 500f, 1000f, 1500f })
             {
-                var dir0 = Flat(sp - r.SeatAt).normalized; var dir = dir0; var at = r.SeatAt + dir * 1000f; at.y = g.Height(at.x, at.z); float turned = 0f;
-                // a place 1 km from the seat that can see it: the spawn's side first, then turned 10 degrees at a time
-                foreach (float da in new[] { 0f, 10f, -10f, 20f, -20f, 30f, -30f, 45f, -45f, 60f, -60f, 80f, -80f })
-                { var d2 = Quaternion.Euler(0f, da, 0f) * dir0; var p2 = r.SeatAt + d2 * 1000f; p2.y = g.Height(p2.x, p2.z); if (r.Sight(p2 + Vector3.up * 2.6f, r.MidAt, out _)) { dir = d2; at = p2; turned = da; break; } }
-                Say($"1 km stills: taken {Flat(at - r.SeatAt).magnitude:0} m from the seat, {turned:0} deg off the line to the spawn, ground there {at.y - sp.y:+0;-0} m against the spawn");
-                float yaw = Mathf.Atan2(-dir.x, -dir.z) * Mathf.Rad2Deg; O.Move.Place(at, yaw); if (T.Camera) T.Camera.Yaw = yaw;
-                yield return Seconds(12f); var feet = T.Player.transform.position;
-                foreach (float H in heights)
-                {
-                    set.heightM = H; r.Seat(); if (H > 600f) continue;
-                    yield return Cond("clear"); Shot($"1km_h{H:0}_clear", EyeCam(r, feet), r.MidAt, $"from 1 km in front of the seat, Watcher {H:0} m, clear day ");
-                    yield return Cond("fog"); Shot($"1km_h{H:0}_fog", EyeCam(r, feet), r.MidAt, $"from 1 km in front of the seat, Watcher {H:0} m, fog day; body show {r.ShowNow:0.00}");
-                    if (!lite && H == 300f) { yield return Cond("night"); Shot($"1km_h{H:0}_night", EyeCam(r, feet), r.MidAt, $"from 1 km, Watcher {H:0} m, night 20:00"); }
-                }
-                set.heightM = 300f; r.Seat();
+                if (closer > dist0 - 200f) { Say($"approach {closer:0} m closer: skipped, the seat is only {dist0:0} m away"); continue; }
+                var dir = Flat(r.SeatAt - sp).normalized; var at = sp + dir * closer; at.y = g.Height(at.x, at.z);
+                float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; O.Move.Place(at, yaw); if (T.Camera) T.Camera.Yaw = yaw;
+                yield return Seconds(12f); var feet = T.Player.transform.position; var e2 = feet + Vector3.up * 1.7f;
+                float dEye = Vector3.Distance(e2, r.EyeAt), dSeat = Flat(r.SeatAt - feet).magnitude; bool see = r.Sight(e2, r.EyeAt, out float bl);
+                yield return Cond("fog");
+                Say($"approach {closer:0} m closer: ground {feet.y - sp.y:+0;-0} m against the spawn; {dSeat:0} m from the seat, {dEye:0} m from the eye; it stands {Mathf.Atan2(H, dSeat) * Mathf.Rad2Deg:0} deg tall, the head {2f * Mathf.Atan2(headM * 0.5f, dEye) * Mathf.Rad2Deg:0.0} deg across, the eye looked up at {Mathf.Asin(Mathf.Clamp((r.EyeAt.y - e2.y) / dEye, -1f, 1f)) * Mathf.Rad2Deg:0} deg; line to the eye {(see ? "clear" : $"BLOCKED at {bl:0} m")}; normal day fog at the head {r.FogShare(dEye):P0}, at its feet {r.FogShare(dSeat):P0}");
+                Shot($"closer{closer:0}_day_fog", EyeCam(r, feet), r.EyeAt, $"{closer:0} m closer, normal day fog, aimed at the head; fog at the head {r.FogShare(dEye):P0}");
+                Shot($"closer{closer:0}_day_fog_body", EyeCam(r, feet), r.MidAt, $"{closer:0} m closer, normal day fog, aimed at the middle of the body");
+                yield return Cond("clear");
+                Shot($"closer{closer:0}_clear_forced", EyeCam(r, feet), r.EyeAt, $"{closer:0} m closer, forced clear day (probe only), aimed at the head: what the face would be without fog");
+                yield return Cond("night");
+                Shot($"closer{closer:0}_night", EyeCam(r, feet), r.EyeAt, $"{closer:0} m closer, night 20:00, aimed at the head");
             }
-            // last: the crash site away, to weigh it
-            {
-                O.Move.Place(sp, 0f); yield return Seconds(8f); yield return Cond("night"); var fc = T.Camera; if (fc) fc.enabled = false; var c2 = Cam(); var f1 = r.FirePoints.Count > 0 ? r.FirePoints[0] : sp + Vector3.forward * 8f;
-                void Aim() { c2.transform.position = sp + Vector3.up * 1.8f - Flat(f1 - sp).normalized * 2.5f; c2.transform.LookAt(f1 + Vector3.up); }
-                r.Hide(true, false); yield return Seconds(1f); Aim(); float withSite = DrawMs(); var swU = System.Diagnostics.Stopwatch.StartNew(); int f0 = Time.frameCount; yield return Seconds(3f); float upd1 = (float)swU.Elapsed.TotalMilliseconds / Mathf.Max(1, Time.frameCount - f0);
-                r.Hide(true, true); yield return Seconds(2f); Aim(); float noSite = DrawMs(); swU.Restart(); f0 = Time.frameCount; yield return Seconds(3f); float upd2 = (float)swU.Elapsed.TotalMilliseconds / Mathf.Max(1, Time.frameCount - f0);
-                Say($"ms crash site (night, from the spawn, Watcher away): with the site {withSite:0.00} ms a drawn frame, without {noSite:0.00} ms -> the site + fires cost {withSite - noSite:+0.00;-0.00} ms drawn; game loop {upd1:0.00} -> {upd2:0.00} ms a frame (batch, no drawing)");
-                if (fc) fc.enabled = true;
-            }
+            // where the face first reads in normal day fog, by the fog's own numbers: the head's fog share along the walk
+            { yield return Cond("fog"); string line = ""; var dir = Flat(r.SeatAt - sp).normalized;
+              for (float c = 0f; c < dist0 - 100f; c += 250f) { var p = sp + dir * c; p.y = g.Height(p.x, p.z) + 1.7f; float d = Vector3.Distance(p, r.EyeAt); line += $"{c:0} m: {1f - r.FogShare(d):P0} left ({d:0} m to the eye, ground {p.y - 1.7f - sp.y:+0;-0}); "; }
+              Say("the head through normal day fog along the straight walk (share of it left): " + line); }
             Done(0);
         }
         static int CountMine() { int n = 0; foreach (var go in Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None)) if (go.name.StartsWith("CW ") || go.name.StartsWith("Crash site") || go.name.StartsWith("Watcher") || go.name.StartsWith("CrashWatch")) n++; return n; }
