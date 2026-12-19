@@ -1007,3 +1007,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 215 (12-19)
 - Director yes: swarm gets real health (default 20, eye hit still kills). SWARM-4 queued for Coder 4: MOVE-1 (gate running; NO jump in the game - Space = climb only, double Space / Left Ctrl + direction = dive) -> SWARM-4 -> SWARM-3.
 - Coder 2: merging SWARM-2 (bfac5333) into siege-join, then GUN-4 rifle; must add MoveAct.Busy to the gun fire check when MOVE-1 lands.
+
+## Update 216 (12-19 afternoon)
+- Laptop survival/siege-join @ 7280ef20 = fence (GRID-2) + Draft 1 gun rules (GUN-3) + automatic rifle key 4 (GUN-4) + SWARM-2 (player first, thaw stops with fire, stuck fix). Gates pass; bot loses on defaults (attacked at the fire, no relight step) - balance is the director's. NOT played by him; Lead accepted from reports + stills only.
+- Coder 4: MOVE-1 (dive + climb, no jump) on its last regression run, then SWARM-4 (real 20 hp), SWARM-3 (climb 1-high walls). Coder 2 standing by to merge them + MoveAct.Busy line.
+- Sound: SOUND-6 ordered (auto rifle, scrabble, climb, dive, breaker crash).
+- OPEN with the director: draft + simulate the gun-parts system (3 slots x 3 parts = 27 guns) yes/no; fire-out pauses waves (exploit?) to judge in play.
