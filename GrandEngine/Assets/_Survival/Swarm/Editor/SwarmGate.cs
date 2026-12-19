@@ -359,6 +359,7 @@ namespace GE.Survival.Swarm.EditorTools
             if (only == "" || only.Contains("H")) yield return ThawFire(rig, A, B);
             if (only == "" || only.Contains("S")) yield return Stuck(rig, A, B);
             if (only == "" || only.Contains("M")) yield return MoveOne(rig);
+            if (only == "" || only.Contains("P")) yield return Tickets(rig, A, B);
         }
         // ---- M: MOVE-1, climb a 1 m ledge (refuse 2 m), dive both bindings on flat and in deep snow, the "no", dodge 5 breaker charges ----
         static GameObject Block(string name, Vector3 foot, Vector3 fwd, Vector3 size)
@@ -435,8 +436,9 @@ namespace GE.Survival.Swarm.EditorTools
                     if (!shotProne && act.Now == GE.Survival.Move.MoveAct.Act.Prone && Time.time - t > 0.5f) { shotProne = true; yield return Shot("m2b_prone_snow_puff", pl.transform.position + camR * 3.5f + Vector3.up * 1.6f - camF * 2f, pl.transform.position + Vector3.up * 0.3f); }
                     yield return null;
                 }
+                // the cap is on the dive itself (LastDiveM): the double-tap's walk-in before it is not the dive
                 var mv = pl.transform.position - p0; mv.y = 0f; float along = Vector3.Dot(mv, want);
-                bool ok = act.Dives == d0 + 1 && along > M.diveM * 0.75f && mv.magnitude < M.diveM * 1.15f && busy && proneSeen && act.LastProneS >= M.getUpS - 0.05f && body.Stamina < st0;
+                bool ok = act.Dives == d0 + 1 && along > M.diveM * 0.75f && act.LastDiveM < M.diveM * 1.15f && busy && proneSeen && act.LastProneS >= M.getUpS - 0.05f && body.Stamina < st0;
                 if (ok) good++; else bad += $" [{names[i]} {(b == 0 ? "double-tap" : "Ctrl")}: dives {act.Dives - d0}, along {along:0.00} m, moved {mv.magnitude:0.00}, prone {proneSeen} {act.LastProneS:0.00} s]";
                 minM = Mathf.Min(minM, along); maxM = Mathf.Max(maxM, along); minProne = Mathf.Min(minProne, act.LastProneS);
                 yield return Seconds(0.2f);
@@ -543,6 +545,7 @@ namespace GE.Survival.Swarm.EditorTools
             rig.SetSite(x.transform.position); rig.Target = x.FireSpot; rig.FollowPlayer = false;
         }
         static Vector3 WaveMid(SwarmRig rig) { return Mid(rig, out _); }
+        static Vector3 ChaseMid(SwarmRig r, out int n) { Vector3 m = Vector3.zero; n = 0; for (int k = 0; k < r.Count; k++) if (r.IsAlive(k) && r.Doing[k] == SwarmRig.Mode.Chase) { m += r.Pos[k]; n++; } return n > 0 ? m / n : m; }
 
         // ---- T: the player first ----
         static IEnumerator Targeting(SwarmRig rig, SwarmSleeper A, SwarmSleeper B)
@@ -557,16 +560,17 @@ namespace GE.Survival.Swarm.EditorTools
             int made = rig.SpawnGroup(w0, fs - w0, 30, SwarmRig.Shape.Line); float tt = Time.time; float near0 = Flat(WaveMid(rig) - me0);
             Log($"T: reach {L.reachM:0} m, hold {L.reachHoldS:0.0} s; the wave of {made} {near0:0} m from him, he is {Flat(me0 - fs):0} m from the fire");
             int most = 0; float closest = 999f, bed0 = -1f, bedD0 = 0f, bedD1 = 0f; bool shot = false;
-            while (Time.time - tt < 14f)
+            while (Time.time - tt < 30f) // SWARM-5: they walk at his walk speed now (was 14 s at 4.2-5.4 m/s)
             {
-                most = Mathf.Max(most, rig.Chasers); var mid = WaveMid(rig); float d = Flat(mid - pl.transform.position); closest = Mathf.Min(closest, d);
+                most = Mathf.Max(most, rig.Chasers); var mid = WaveMid(rig); var hm = ChaseMid(rig, out int hn); float d = Flat((hn > 0 ? hm : mid) - pl.transform.position); closest = Mathf.Min(closest, d); // SWARM-5: the hunters' middle (the rest go to the fire)
                 if (bed0 < 0f && life.BedLoud > 0.05f) { bed0 = life.BedLoud; bedD0 = Flat(life.BedAt - pl.transform.position); }
                 if (!shot && rig.Chasers >= 10 && d < 18f) { shot = true; var eye = pl.transform.position + Vector3.up * 1.65f; yield return Shot("t_bends_to_him_day", eye - (mid - eye).normalized * 0.5f, mid + Vector3.up * 0.4f); }
                 if (d < 3f && Time.time - tt > 4f) break;
                 yield return null;
             }
             bedD1 = Flat(life.BedAt - pl.transform.position);
-            Check(most >= 25 && closest < 8f, $"T1: the wave went for him: chasing {most} of {made}, came to {closest:0.0} m of him (it started {near0:0} m off, running at the fire)");
+            int want = Mathf.Min(made, L.huntTickets); // SWARM-5: only the hunt-ticket holders chase
+            Check(most >= want - 2 && most <= want && closest < 8f, $"T1: the wave went for him (tickets {L.huntTickets}): chasing {most} of {made}, came to {closest:0.0} m of him (it started {near0:0} m off, running at the fire)");
             Log($"T1 heard: the legs bed loudness {life.BedLoud:0.00}, it sounded {bedD0:0} m from him at first, {bedD1:0} m now");
             // he runs out of reach: they keep on him the hold, then turn to the fire
             var far = OnGround(rig, fs.x - side.x * 40f + fw.x * 60f, fs.z - side.z * 40f + fw.z * 60f); pl.Place(far + Vector3.up * 0.1f, 0f);
@@ -574,12 +578,12 @@ namespace GE.Survival.Swarm.EditorTools
             while (Time.time - tl < L.reachHoldS + 3f) { if (rig.Chasers > 0) heldUntil = Time.time - tl; yield return null; }
             var m1 = WaveMid(rig); float toFire1 = Flat(m1 - fs); yield return Seconds(3f); var m2 = WaveMid(rig); float toFire2 = Flat(m2 - fs);
             yield return Shot("t_turns_to_the_fire_day", fs + side * -6f + fw * 3f + Vector3.up * 1.65f, m2 + Vector3.up * 0.4f);
-            Check(rig.Chasers == 0 && heldUntil > L.reachHoldS - 1f && heldUntil < L.reachHoldS + 1.2f && toFire2 < toFire1 - 3f,
+            Check(rig.Chasers == 0 && heldUntil > L.reachHoldS - 1f && heldUntil < L.reachHoldS + 1.2f && toFire2 < toFire1 - 2f,
                 $"T2: out of reach ({Flat(far - m1):0} m): kept on him {heldUntil:0.0} s (hold {L.reachHoldS:0.0}), then none chasing; to the fire {toFire1:0} -> {toFire2:0} m in 3 s");
             // back inside reach: they turn on him again
             var back = OnGround(rig, m2.x + side.x * 15f, m2.z + side.z * 15f); pl.Place(back + Vector3.up * 0.1f, 0f); float tb = Time.time; int ch = 0;
             while (Time.time - tb < 2f) { ch = Mathf.Max(ch, rig.Chasers); yield return null; }
-            Check(ch >= 20, $"T3: back within reach ({Flat(back - m2):0} m): {ch} on him again within 2 s");
+            Check(ch >= Mathf.Min(L.huntTickets, 20) - 2, $"T3: back within reach ({Flat(back - m2):0} m): {ch} on him again within 2 s");
             // the breaker: hunts him in reach, walks back to the fire out of it
             rig.Clear(); var bp = OnGround(rig, fs.x + side.x * 12f, fs.z + side.z * 12f); var br = SwarmBreaker.Make(bp, fs - bp); pl.Place(far + Vector3.up * 0.1f, 0f); yield return Seconds(1f);
             bool farHunt = br.Hunting; var nearB = OnGround(rig, bp.x + side.x * 18f, bp.z + side.z * 18f); pl.Place(nearB + Vector3.up * 0.1f, 0f); yield return Seconds(0.5f);
@@ -589,6 +593,100 @@ namespace GE.Survival.Swarm.EditorTools
             Check(!farHunt && nearHunt && lostAt > 0f && lostAt < L.reachHoldS + 1.2f && bh1 <= Mathf.Max(bh0 - 1f, 8.5f),
                 $"T4: the breaker: hunting out of reach {farHunt}, in reach {nearHunt}; let him go {lostAt:0.0} s after he left; to the fire {bh0:0} -> {bh1:0} m");
             Object.Destroy(br.gameObject); rig.Clear(); yield return Frames(2);
+        }
+
+        // ---- P: SWARM-5 tickets. 80 alive round him (all in reach), he stands 60 s and kills 30 hunters (one each 2 s; each kill
+        // is made up by a fresh one 34 m out so 80 stay alive): 20 +-2 hunt, never over 5 bite, none stuck, the rest at the fire.
+        // Then two breakers in reach: one hunts him, the other goes home ----
+        static IEnumerator Tickets(SwarmRig rig, SwarmSleeper A, SwarmSleeper B)
+        {
+            var host = rig.Host; var pl = host.Player; var life = rig.GetComponent<SwarmLife>(); var L = life.settings; var cb = Object.FindAnyObjectByType<ColdBody>();
+            rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) Object.Destroy(o.gameObject); yield return Frames(2);
+            Lead(rig, B, A); yield return Seconds(1f);
+            var fs = B.FireSpot; var fw = B.transform.forward; fw.y = 0f; fw.Normalize(); var side = Vector3.Cross(Vector3.up, fw);
+            var me = OnGround(rig, fs.x + side.x * 9f + fw.x * 3f, fs.z + side.z * 9f + fw.z * 3f); var want = me; // 9.5 m from the fire: the crowd there stays in reach (the refills come from it)
+            pl.Place(me + Vector3.up * 0.1f, 0f); yield return Frames(3); me = pl.transform.position;
+            Log($"P: he stands at {me.x:0.0},{me.z:0.0} (asked {want.x:0.0},{want.z:0.0}), {Flat(me - fs):0.0} m from the fire spot {fs.x:0.0},{fs.z:0.0}; guarding {SwarmSleeper.Guarding(me)}; lost {life.Lost}");
+            if (cb) { cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; }
+            int made = 0; for (int q = 0; q < 4; q++) { float a = q * 90f + 45f; var dir = Quaternion.Euler(0f, a, 0f) * side; var at = OnGround(rig, me.x + dir.x * 20f, me.z + dir.z * 20f); made += rig.SpawnGroup(at, me - at, 20, q % 2 == 0 ? SwarmRig.Shape.Clump : SwarmRig.Shape.Line); }
+            Log($"P: {made} bodies 20 m round him (all in reach {L.reachM:0} m); hunt tickets {L.huntTickets}, refill {L.refillS:0.0} s, bite tickets {L.biteTickets}, behind waits {L.behindWaitS:0.0} s; body size x{rig.settings.size:0.00}, health {rig.settings.hp:0}, bite {L.biteHurt:0}; his walk {rig.WalkMs:0.00} m/s, bodies {rig.settings.speedMs.x:0.00}-{rig.settings.speedMs.y:0.00} m/s");
+            yield return Seconds(1f); life.ResetMaxBiting(); int b0 = life.Bites, w0 = life.WindUps, r0 = life.Refills, k0 = rig.Kills;
+            float t = Time.time, nextKill = t + 2f; int kills = 0, hMin = 999, hMax = 0, samples = 0, stuckMax = 0; float hSum = 0f, msSum = 0f, msMax = 0f, lifeSum = 0f, lifeMax = 0f, ringSum = 0f; int ringN = 0, frames = 0;
+            bool shot = false, shotHigh = false; var lastP = new Vector3[SwarmRig.Max]; var lastT = new float[SwarmRig.Max]; int stuckBodies = 0; float stuckCheck = t + 10f;
+            for (int k = 0; k < rig.Count; k++) { lastP[k] = rig.Pos[k]; lastT[k] = t; }
+            int boK = -1, boGen = 0; float boD0 = 0f, boD1 = 0f, boD2 = -1f; bool boSet = false;
+            while (Time.time - t < 60f)
+            {
+                if (frames % 600 == 0) Log($"P t {Time.time - t:0}: he at {pl.transform.position.x:0.0},{pl.transform.position.z:0.0}, hunters {life.Hunters}, biting {life.Biting}, chasers {rig.Chasers}, lost {life.Lost}, guarding {SwarmSleeper.Guarding(pl.transform.position)}, dying {(cb && cb.Dying)}");
+                frames++; msSum += rig.UpdateMs; msMax = Mathf.Max(msMax, rig.UpdateMs); lifeSum += life.LifeMs; lifeMax = Mathf.Max(lifeMax, life.LifeMs); stuckMax = Mathf.Max(stuckMax, rig.StuckNow);
+                if (Time.time - t > 4f) { samples++; hSum += life.Hunters; hMin = Mathf.Min(hMin, life.Hunters); hMax = Mathf.Max(hMax, life.Hunters); }
+                if (Time.time >= nextKill && kills < 30)
+                {   // he kills the nearest hunter; a fresh one comes from 34 m out on the far side of the fire, so 80 stay alive
+                    int best = -1; float bd = float.MaxValue; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && life.HuntOf(k) >= 0) { float d = Flat(rig.Pos[k] - me); if (d < bd) { bd = d; best = k; } }
+                    if (best >= 0) { rig.HitAgent(best, 999f, rig.Pos[best] + Vector3.up * 0.5f, false); kills++; var sp = OnGround(rig, fs.x - side.x * 34f + Random.Range(-6f, 6f), fs.z - side.z * 34f + Random.Range(-6f, 6f)); int nk = rig.Spawn(sp, 0f); if (nk >= 0) { lastP[nk] = rig.Pos[nk]; lastT[nk] = Time.time; } }
+                    nextKill += 2f;
+                }
+                if (Time.time - t > 20f && !shot) { shot = true; var eye = me + Vector3.up * 1.65f; var cam = eye + (fw * 0.8f + side * 0.6f).normalized * 7f; yield return Shot("p_ring_round_him_eye_level_day", cam, me + Vector3.up * 0.5f); }
+                if (Time.time - t > 30f && boK < 0)
+                {   // SWARM-5 back-off: a hunter hit and alive backs away from him, facing him, then comes again
+                    for (int k = 0; k < rig.Count && boK < 0; k++) if (rig.IsAlive(k) && life.HuntOf(k) >= 0 && Flat(rig.Pos[k] - me) < 6f) boK = k;
+                    if (boK >= 0)
+                    {
+                        boGen = rig.Gen[boK]; boD0 = Flat(rig.Pos[boK] - me); int bo0 = life.BackOffs; rig.HitAgent(boK, 4f, rig.Pos[boK] + Vector3.up * 0.5f, false); boSet = life.BackOffs > bo0;
+                        float tb0 = Time.time; bool boShot = false;
+                        while (Time.time - tb0 < 1.4f && rig.IsAlive(boK) && rig.Gen[boK] == boGen)
+                        {
+                            boD1 = Mathf.Max(boD1, Flat(rig.Pos[boK] - me));
+                            if (!boShot && Time.time - tb0 > 0.7f) { boShot = true; var bp = rig.Pos[boK]; var sd = Vector3.Cross(Vector3.up, (bp - me).normalized); yield return Shot("p_back_off_eye_level_day", bp + sd * 4.5f + Vector3.up * 1.5f, (bp + me) * 0.5f + Vector3.up * 0.4f); }
+                            yield return null;
+                        }
+                        yield return Seconds(2.5f); if (rig.IsAlive(boK) && rig.Gen[boK] == boGen) boD2 = Flat(rig.Pos[boK] - me);
+                    }
+                }
+                if (Time.time - t > 21f && !shotHigh) { shotHigh = true; yield return Shot("p_ring_and_fire_high_day", me + side * 9f + fw * -12f + Vector3.up * 9f, (me + fs) * 0.5f); }
+                // ring: the hunters without a bite ticket, how far from him
+                if (Time.time - t > 15f) for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && life.HuntOf(k) >= 0 && life.BiteOf(k) < 0) { ringSum += Flat(rig.Pos[k] - me); ringN++; }
+                // stuck: a body not a hunter, more than 4 m from the fire, that moved under 0.5 m in 10 s
+                if (Time.time >= stuckCheck)
+                {
+                    stuckCheck += 10f;
+                    for (int k = 0; k < rig.Count; k++)
+                    {
+                        if (!rig.IsAlive(k)) continue;
+                        bool still = Flat(rig.Pos[k] - lastP[k]) < 0.5f && Time.time - lastT[k] >= 9.5f;
+                        if (still && life.HuntOf(k) < 0 && Flat(rig.Pos[k] - fs) > 4f + rig.ApartM * 4f && rig.Doing[k] == SwarmRig.Mode.Run) stuckBodies++;
+                        lastP[k] = rig.Pos[k]; lastT[k] = Time.time;
+                    }
+                }
+                yield return null;
+            }
+            Check(boSet && boD1 > boD0 + 0.5f && boD2 >= 0f && boD2 < boD1, $"P7: back-off: a hunter hit for 4 (alive) {boD0:0.0} m from him backed off to {boD1:0.0} m, then came again to {boD2:0.0} m; back-offs {life.BackOffs}; calls on refill {life.Calls}");
+            float hAvg = samples > 0 ? hSum / samples : 0f; int atFire = 0, rest = 0, going = 0, atOwn = 0;
+            for (int k = 0; k < rig.Count; k++)
+            {
+                if (!rig.IsAlive(k) || life.HuntOf(k) >= 0) continue; rest++;
+                if (rig.HasRunTo[k] != 0 && Flat(rig.Pos[k] - rig.RunTo[k]) < 3f * rig.SizeK) atOwn++; // a gnawer at its wall, a guard on its round
+                else if (Flat(rig.Pos[k] - fs) < 8f + rig.ApartM * 3f) atFire++; else if (rig.Doing[k] == SwarmRig.Mode.Run || rig.Doing[k] == SwarmRig.Mode.Go || rig.Doing[k] == SwarmRig.Mode.Drag) going++;
+            }
+            Check(hMin >= L.huntTickets - 2 && hMax <= L.huntTickets + 2, $"P1: hunters with {rig.Alive} alive while he stood 60 s and killed {kills}: {hMin}-{hMax}, mean {hAvg:0.0} (tickets {L.huntTickets}, refill {L.refillS:0.0} s; refills taken {life.Refills - r0})");
+            Check(life.MaxBiting <= L.biteTickets && life.Bites - b0 > 0, $"P2: biting at once at most {life.MaxBiting} (tickets {L.biteTickets}); bites {life.Bites - b0}, wind-ups {life.WindUps - w0}");
+            Check(stuckMax == 0 && stuckBodies == 0, $"P3: stuck: flow-stuck most {stuckMax}, bodies standing 10 s away from the fire {stuckBodies}");
+            Check(atFire + atOwn + going == rest && atFire + atOwn >= rest / 2, $"P4: the rest ({rest} not hunting; roles now fire {life.RoleCount[0]}, walls {life.RoleCount[1]}, guard {life.RoleCount[2]}): {atFire} at the fire, {atOwn} at their wall or guard round, {going} on the way, {rest - atFire - atOwn - going} elsewhere; gnaws {life.Gnaws}, drags {life.Drags}");
+            Log($"P5 cost at {rig.Alive} alive: swarm rig {msSum / Mathf.Max(1, frames):0.00} ms mean, {msMax:0.00} max; tickets+life {lifeSum / Mathf.Max(1, frames):0.00} ms mean, {lifeMax:0.00} max; the ring holds {(ringN > 0 ? ringSum / ringN : 0f):0.0} m from him (press {rig.settings.pressM:0.0})");
+            // two breakers in reach: only one hunts him
+            rig.Clear(); yield return Frames(2);
+            var b1 = SwarmBreaker.Make(OnGround(rig, me.x + side.x * 14f, me.z + side.z * 14f), -side); var b2 = SwarmBreaker.Make(OnGround(rig, me.x - side.x * 14f, me.z - side.z * 14f), side);
+            float tb = Time.time; int both = 0, one = 0; SwarmBreaker.Deferred = 0;
+            bool logged = false;
+            while (Time.time - tb < 8f)
+            {
+                if (Time.time - tb > 0.1f) { if (b1.Hunting && b2.Hunting) both++; else if (b1.Hunting || b2.Hunting) one++; } // after their first update (both start out hunting)
+                if (!logged && Time.time - tb > 1f) { logged = true; foreach (var x in new[] { b1, b2 }) Log($"P6 state: {x.name} hunting {x.Hunting}, {x.Now}, {Flat(x.transform.position - pl.transform.position):0.0} m from him, lost him {x.LostHim}, wakes {x.Wakes}, clear of wake {x.ClearOfWake}, holder {(SwarmBreaker.HuntsHim ? SwarmBreaker.HuntsHim.name : "none")}"); }
+                yield return null;
+            }
+            var other = b1.Hunting ? b2 : b1; float oh = Flat(other.transform.position - fs);
+            Check(both == 0 && one > 0, $"P6: two breakers in reach for 8 s: both hunting {both} frames, one hunting {one} frames; the other {oh:0} m from the fire (deferred {SwarmBreaker.Deferred} frames)");
+            Object.Destroy(b1.gameObject); Object.Destroy(b2.gameObject); rig.Clear(); if (cb) { cb.Health = 100f; cb.Warmth = 100f; } yield return Frames(2);
         }
 
         // ---- H: the thaw and the fire ----
