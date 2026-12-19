@@ -1072,3 +1072,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 229 (12-20 after midnight)
 - Build plan written: reports/design/story-v5-build-plan.md (six pieces, one attention level, 30-minute play). AWAITING the director's yes; nothing ordered. Open: Watcher face, first-craft list, whether the crash site grey-box starts this week.
+
+## Update 230 (12-20 after midnight) PLAN APPROVED, THREE ORDERS OUT
+- Director approved reports/design/story-v5-build-plan.md. First craft = a weapon. Watcher face = v03/1_front_day (one eye). His focus (memory first-raid-one-fun): prove rifle + first raid fun first, no mods, lower difficulty.
+- Ordered: Coder 4 FIRST-RAID-1 (preset rifle only, defaults health 20 / 40 alive / late breaker / thaw 120 s / hunt 12 bite 3, action-seen-heard table + close gaps, bot gate, stills); Art Watcher grey-box v04 (ArtSource/Concepts/Watcher/v04, head/eye/halo separate); Level Designer CRASH-1 wreck grey-box (ArtSource/Levels/CrashSite/v01). All three delivered and started.
+- Next for the Lead: gate FIRST-RAID-1, send it to the laptop via Coder 2 (survival/siege-join) only when he is not playing; order missing rifle sounds from Sound once Coder 4 lists them.
