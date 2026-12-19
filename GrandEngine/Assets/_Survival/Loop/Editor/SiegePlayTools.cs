@@ -298,7 +298,15 @@ namespace GE.Survival.Loop.EditorTools
                 var coreStand = A.Front + away * 1.4f; coreStand.y = o.Valley.Ground.SurfaceHeight(coreStand.x, coreStand.z);
                 yield return GateInput.WalkTo(cam, pl.transform, coreStand, 0.6f, 60f);
                 yield return GateInput.LookAt(cam, core, 2f);
-                float tt = Time.time; GateInput.Hold(Key.F, true); while (!A.Taken && Time.time - tt < 5f) { AimStep(cam, core, 2f); yield return null; } GateInput.Hold(Key.F, false);
+                float tt = Time.time; GateInput.Hold(Key.F, true); float tkD0 = 99f, tkD1 = 0f, tkHold = 0f; int tkAimed = 0, tkF = 0, tkFrames = 0, tkNear = 0, tkClimb = 0, tkBites0 = life ? life.Bites : 0;
+                while (!A.Taken && Time.time - tt < 5f)
+                {
+                    AimStep(cam, core, 2f); yield return null;
+                    float dd = FlatD(pl.transform.position, core); tkD0 = Mathf.Min(tkD0, dd); tkD1 = Mathf.Max(tkD1, dd); tkHold = Mathf.Max(tkHold, A.TakeHold); tkFrames++; if (A.Aimed) tkAimed++; if (Keyboard.current != null && Keyboard.current.fKey.isPressed) tkF++;
+                    for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { if (FlatD(rig.Pos[k], pl.transform.position) < 2f) tkNear++; if (rig.Climbing(k)) tkClimb++; }
+                }
+                GateInput.Hold(Key.F, false);
+                Debug.Log($"LOOPC SIEGE take: {tkFrames} frames holding F: him to the core {tkD0:0.00}-{tkD1:0.00} m (reach {A.settings.takeM}), aimed {tkAimed} frames, the hold reached {tkHold:0.00} of {A.settings.takeHoldS} s; bodies within 2 m of him {tkNear} body-frames, climbing {tkClimb}; bites {(life ? life.Bites - tkBites0 : 0)}; health {cb.Health:0}; F seen pressed {tkF} frames");
                 Check(A.Taken && inv.Inv.CountOf("core") == 1, $"5: hold F takes the core: taken {A.Taken}, in the pack {inv.Inv.CountOf("core")}");
                 if (siegeCoreDeath)
                 {
