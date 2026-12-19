@@ -128,7 +128,14 @@ namespace GE.Survival.Loop.EditorTools
             }
             yield return Build6(3);
             Check(slab.Floors.Count(f => f && f.Standing) == 36, $"6x6: N = 3, 4 single columns at the quarters' middles (cells (1,1) (1,4) (4,1) (4,4) of the 6x6): {slab.Floors.Count(f => f && f.Standing)} of 36 units hold");
-            yield return Eye(Cell(Q(3, -4)), Cell(Q(3, 3)) + Vector3.up * 1.2f, "floor_6x6_on_4_poles", "FLOOR-1: the director's 6x6 floor on 4 single 2-high columns (the quarters' middles), N = 3; his camera from the ground");
+            {   // FLOOR-1b: from above: he stands on a 3-high column by the corner, looking down across the floor
+                var vk = Q(-2, -2); Put(vk, 0); Put(vk, 1); var vtop = Put(vk, 2); yield return Frames(4);
+                pl.Teleport(vtop.Top + Vector3.up * 0.05f, 45f); yield return Frames(10);
+                yield return GateInput.LookAt(cam, Cell(Q(3, 3)) + Vector3.up * 1.5f, 1.5f); yield return Frames(4);
+                yield return ScreenStill("floor/floor_6x6_on_4_poles", "FLOOR-1b: the director's 6x6 floor on 4 single 2-high columns (the quarters' middles), N = 3; his camera from a 3-high column by its corner");
+                foreach (var w in slab.Walls.Where(w => w && w.K == vk).ToList()) { slab.Walls.Remove(w); Object.DestroyImmediate(w.gameObject); }
+                pl.Place(Cell(new Vector2Int(-3, -5)) + Vector3.up * 0.2f, 0f); yield return Frames(6);
+            }
             // he stands on the corner unit (0,0), the box on (1,0); break the column at (1,1)
             var box6 = g.SetBox(slab, slab.Cells[Q(1, 0)], g.FloorAt(slab, Q(1, 0), 2)); int boxStock = box6.Mags + box6.Shells + box6.Rifle;
             var corner = g.FloorAt(slab, Q(0, 0), 2);
@@ -147,8 +154,10 @@ namespace GE.Survival.Loop.EditorTools
             {
                 var col0 = g.PieceAt(slab, poles[0], 0); var col1 = g.PieceAt(slab, poles[0], 1); var at = col0.transform.position;
                 int fallen0 = g.FloorsFallen; var units = slab.Floors.Where(f => f && f.Standing).ToList();
-                col0.Damage(col0.MaxHp * 10f); yield return Frames(2);
-                bool byHand = false; if (col1 && col1.Blocking) { byHand = true; col1.Damage(col1.MaxHp * 10f); } // Coder 4's cascade runs on swarm breaks; by hand here
+                int sag0 = g.SagDrops; col0.Damage(col0.MaxHp * 10f); yield return Frames(3);
+                bool byHand = false; string hud = g.LastLine; // FLOOR-1b: Grid drops the piece left hanging (no hand)
+                Check(col1 && !col1.Blocking && g.SagDrops > sag0, $"{tag}: the column's top piece, left with no hold, dropped by Grid's own rule: {(col1 && !col1.Blocking ? "broken" : "STILL STANDING")} (drops {g.SagDrops - sag0})");
+                Check(hud.Contains("the floor creaks"), $"{tag}: the HUD keeps the creak line after the top piece broke too: \"{hud}\"");
                 var snap = new Dictionary<GridFloor, (Vector2Int k, float cr, float ft)>();
                 float tb = Time.time, heMin = pl.transform.position.y, heDropT = -1f; bool midDone = stillMid == null, boxDone = stillBox == null; float boxMinY = bx != null ? bx.Root.position.y : 0f;
                 while (Time.time - tb < 9f)
@@ -167,7 +176,7 @@ namespace GE.Survival.Loop.EditorTools
                 for (int i = 1; i < booked.Count; i++) if (booked[i].d + 0.01f < booked[i - 1].d) outward = false;
                 float creakMin = booked.Count > 0 ? booked.Min(x => x.cr) : 0f;
                 int inAir = slab.Floors.Count(f => f && f.Standing && f.Dist < 0);
-                Debug.Log($"LOOPC FLOOR {tag}: the column broke ({(byHand ? "its top piece broken by hand: the cascade is Coder 4's, on swarm breaks" : "the top piece went with it")}); {gone.Count} units fell: " + string.Join(", ", booked.Select(x => $"({x.k.x - 1},{x.k.y + 3}) {x.d:0.0} m, creak {x.cr:0.00} s, fell at {x.ft:0.00} s")));
+                Debug.Log($"LOOPC FLOOR {tag}: the column broke ({(byHand ? "its top piece broken by hand" : "the top piece dropped by Grid's rule")}); {gone.Count} units fell: " + string.Join(", ", booked.Select(x => $"({x.k.x - 1},{x.k.y + 3}) {x.d:0.0} m, creak {x.cr:0.00} s, fell at {x.ft:0.00} s")));
                 Check(goneK.SetEquals(expect) && gone.Count == expect.Count && g.FloorsFallen - fallen0 == expect.Count, $"{tag}: the units that fell = the ones out of reach of every other column: {gone.Count} (expected {expect.Count}: {string.Join(" ", expect.Select(k => $"({k.x - 1},{k.y + 3})"))}); {units.Count - gone.Count} stand");
                 Check(creakMin >= 0.5f && outward, $"e {tag}: each creaks >= 0.5 s (least {creakMin:0.00}), one at a time outward from the broken column: {(outward ? "yes" : "NO")}");
                 Check(inAir == 0, $"e {tag}: units standing with no hold: {inAir}");
@@ -229,7 +238,9 @@ namespace GE.Survival.Loop.EditorTools
             }
             {   // d: he stands on the middle; 8 bodies sent from the south
                 var midU = g.FloorAt(slab, new Vector2Int(-3, -3), 1); pl.Teleport(midU.transform.position + Vector3.up * 0.05f, 0f); yield return Frames(10);
-                var capped = slab.Walls.Count(w => w && w.Capped); var me = pl.transform.position;
+                var capped = slab.Walls.Count(w => w is ICapped ic && ic.Capped); var me = pl.transform.position;
+                Check(capped == 9, $"d: the 9 block pieces read capped through Core's ICapped: {capped}");
+                Check(Object.FindAnyObjectByType<FloorTune>() != null, "the floor sliders (Alt+T, beside the siege panel) are in the scene");
                 var swarmTop = rig.WallTopAt(Cell(new Vector2Int(-3, -4))) - Gy(Cell(new Vector2Int(-3, -4)));
                 Debug.Log($"LOOPC FLOOR d: the block: 9 wall pieces 1 high, {capN} floor units on them, {capped} pieces read Capped; the swarm reads its top {swarmTop:0.00} m over the ground (climbs up to {rig.settings.climbWallM:0.00})");
                 var at = me + Vector3.back * 22f; at.y = Gy(at); rig.SpawnGroup(at, me - at, 8, SwarmRig.Shape.Clump);

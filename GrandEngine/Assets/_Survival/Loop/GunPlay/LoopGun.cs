@@ -430,7 +430,7 @@ namespace GE.Survival.Loop.GunPlay
                 if (pull) { BusyNos++; Say(BusyLine = BusyWhy()); Snd("cant_thud", "stone_clack", Me + Vector3.up * 1.1f, 0.4f, 0.95f); }
                 pull = false; held = false;
             }
-            if ((kb != null && kb.rKey.wasPressedThisFrame && !alt && !PanelOpen) || GateReload) { GateReload = false; StartReload(); }
+            if ((kb != null && kb.rKey.wasPressedThisFrame && !alt && !PanelOpen && (TriggerTaken == null || !TriggerTaken())) || GateReload) // STAIR-1: in the build mode R turns the stair, no reload { GateReload = false; StartReload(); }
             if (Reloading && Time.time - reloadT >= Cur.ReloadS) FinishReload();
             if (FrameNow == GunFrame.Axe) AxeFrame(); else if (FrameNow == GunFrame.Rifle) Auto(held || pull, pull); else if (pull) Pull();
             AutoSound();
