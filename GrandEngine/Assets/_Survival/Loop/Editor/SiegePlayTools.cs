@@ -203,6 +203,7 @@ namespace GE.Survival.Loop.EditorTools
             pl.Place(boxStand + Vector3.up * 0.2f, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg); yield return Frames(6);
             float stuckT = -1f, helperFeedT = -99f; Vector3 stuckAt = Vector3.zero; var bucketMs = new[] { new List<float>(), new List<float>(), new List<float>(), new List<float>() }; float th0 = Time.time, feedT = Time.time, faceSum = 0f; var deathWords = new List<string>(); int faceN = 0, stuckN = 0, helperAmmo = 0, helperLogs = 0, deathsSeen = cb.Deaths, fed = 0, feedFail = 0, deaths0 = cb.Deaths, kills0 = rig.Kills, shotsHeld = 0, maxAlive = 0;
             int bites0 = life ? life.Bites : 0, drags0 = life ? life.Drags : 0, gnaws0 = life ? life.Gnaws : 0;
+            const float botFeedKw = 12f; // the bot feeds under this
             bool firstWaveShot = false, midShot = false, breachShot = false, endShot = false; float lastAimLog = 0f;
             while (!A.Thawed && Time.time - th0 < 600f)
             {
@@ -243,7 +244,7 @@ namespace GE.Survival.Loop.EditorTools
                     Debug.Log($"LOOPC SIEGE to the box: {FlatD(pl.transform.position, box.Root.position):0.00} m off it, now {gun.InMag}+{gun.Mags}, the box {box.Mags}/{box.Shells}, takes {g.BoxTakes}; '{g.LastLine}'");
                     continue;
                 }
-                bool feedNow = FlatD(me, boxStand) < 4f && A.FaceC < A.settings.fullC && Time.time - feedT > 20f && feedFail < 3 && (bd > 6f || Kw() < 6f || siegeKeep);
+                bool feedNow = FlatD(me, boxStand) < 4f && Kw() > 0f && (Kw() < botFeedKw || A.FaceC < A.settings.fullC) && Time.time - feedT > 15f && feedFail < 6 && (bd > 6f || Kw() < 6f || siegeKeep); // the fire's own heat, not the face (the face lags: 60 C on a 6 kW fire)
                 if (best >= 0 && !feedNow)
                 {
                     var tgt = rig.Pos[best] + Vector3.up * (rig.settings.bellyM + rig.settings.bodyM.z * 0.5f);
@@ -263,7 +264,8 @@ namespace GE.Survival.Loop.EditorTools
                     if (feedNow)
                     {
                         feedT = Time.time;
-                        var log = W.W.Pieces.Where(p => p.Kind == "log" && !p.AnyHot && FlatD(p.Mid, spot) > 1.2f && FlatD(p.Mid, spot) < 4f).OrderBy(p => FlatD(p.Mid, me)).FirstOrDefault();
+                        var log = W.W.Pieces.Where(p => p.Kind == "log" && !p.AnyHot && !p.Held && FlatD(p.Mid, spot) > 1.2f && FlatD(p.Mid, spot) < 8f).OrderBy(p => FlatD(p.Mid, me)).FirstOrDefault();
+                        if (log == null) Debug.Log($"LOOPC SIEGE no cold log within 8 m of the fire to feed ({Kw():0.0} kW)");
                         if (log != null)
                         {
                             var by = log.Mid + (spot - log.Mid).normalized * 0.9f; by.y = o.Valley.Ground.SurfaceHeight(by.x, by.z);
