@@ -31,6 +31,20 @@ namespace GE.Survival.Swarm
         GE.Survival.One.OneRig one; float lookT = -9f;
 
         void Awake() { rig = GetComponent<SwarmRig>(); }
+        // PULSE-1: the blast throws the snow up: n puffs on a ring from r0 to r1 round c, flung out and up (day or night)
+        public void Burst(Vector3 c, float r0, float r1, int n, float outMs, float upMs)
+        {
+            if (!rig || rig.Host == null || !rig.Host.Ready) return; if (!ps) Make(); var g = rig.Host.Ground;
+            var ep = new ParticleSystem.EmitParams { applyShapeToPosition = false }; var col = settings.colour; col.a = Mathf.Min(1f, col.a * 1.8f);
+            for (int i = 0; i < n; i++)
+            {
+                float ang = Random.value * Mathf.PI * 2f, r = Mathf.Lerp(r0, r1, Mathf.Sqrt(Random.value)); var d = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
+                var p = c + d * r; p.y = (g != null ? g.SurfaceHeight(p.x, p.z) : c.y) + 0.15f;
+                ep.position = p; ep.velocity = d * outMs * Random.Range(0.6f, 1.2f) + Vector3.up * upMs * Random.Range(0.5f, 1.3f);
+                ep.startSize = Random.Range(settings.sizeM.x, settings.sizeM.y) * 1.4f; ep.startLifetime = Random.Range(settings.lifeS.x, settings.lifeS.y) * 1.3f;
+                ep.startColor = col; ps.Emit(ep, 1); Emitted++;
+            }
+        }
         public void Remake() { if (ps) Destroy(ps.gameObject); ps = null; } // after a size or life change (gates, tuning)
 
         void Make()

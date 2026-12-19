@@ -111,6 +111,7 @@ namespace GE.Survival.Swarm
             if (host == null) { var r = SwarmRig.I; if (r) host = r.Host; else { var h = FindAnyObjectByType<SwarmHost>(); if (h) host = h; } }
             if (host == null || !host.Ready || !host.Player) return;
             var S = settings; float dt = Time.deltaTime, now = Time.time; var pl = host.Player.transform;
+            if (throwT0 > 0f) { float u = Mathf.Clamp01((now - throwT0) / SwarmRig.ThrowFlightS); Move(Vector3.Lerp(throwA, throwB, u)); if (u < 1f) transform.position += Vector3.up * (4f * 0.9f * u * (1f - u)); else { throwT0 = -9f; Sfx.Play("breaker_crash", throwB, 0.7f, 0.7f); } }
             var to = pl.position - transform.position; to.y = 0f; float dist = to.magnitude;
             // SIEGE-DEATH (Lead 12-20): it came for the heat, not for him. When he goes down it loses him (a wind-up or charge stops) and
             // walks back to the lit sleeper's fire; it picks him up again only inside noticeM or when shot, and never winds up on him
@@ -205,7 +206,7 @@ namespace GE.Survival.Swarm
                 case State.Stunned:
                     { // seen: it staggers, the vent open and glowing (the eye exposed: shots there do full damage)
                         float k = now - stateT; Lowered = Mathf.MoveTowards(Lowered, 0.85f, dt * 4f); Glow = Mathf.MoveTowards(Glow, 0.9f, dt * 4f); ventCol.enabled = true;
-                        if (k >= S.stunS) { StunnedFor = k; ventCol.enabled = false; Go(State.Recover); }
+                        if (k >= (stunFor > 0f ? stunFor : S.stunS)) { StunnedFor = k; stunFor = 0f; ventCol.enabled = false; Go(State.Recover); }
                         break;
                     }
                 case State.Recover:
@@ -225,6 +226,13 @@ namespace GE.Survival.Swarm
         }
 
         void Go(State s) { Now = s; stateT = Time.time; sparedNow = false; }
+        // PULSE-1 (director 12-20): the last pulse's blast throws it back by push and downs it (stunned, the vent open) for downS; it lives
+        float throwT0 = -9f, stunFor; Vector3 throwA, throwB; public int Blasted { get; private set; }
+        public void Blast(Vector3 push, float downS)
+        {
+            if (Now == State.Dead) return; push.y = 0f; throwA = transform.position; throwB = throwA + push; throwT0 = Time.time;
+            if (Whine && Whine.isPlaying) Whine.volume = 0f; Go(State.Stunned); stunFor = SwarmRig.ThrowFlightS + Mathf.Max(0.1f, downS); Blasted++;
+        }
         bool sparedNow; public int Spared { get; private set; } // KNOCK-FIX read-out: charges that met him guarded and did not knock him down
         static readonly Collider[] near = new Collider[16];
         string Ahead(Vector3 nose, Vector3 fwd, out Vector3 at)

@@ -334,6 +334,7 @@ namespace GE.Survival.Swarm
                 for (int k = 0; k < rig.Count; k++)
                 {
                     if (!Holds(k) || huntOf[k] != pi || !rig.IsAlive(k)) continue;
+                    if (rig.Downed(k)) { if (biteOf[k] >= 0) DropBite(k); continue; } /* PULSE-1: stunned by the blast: no bite */
                     var d = me - rig.Pos[k]; d.y = 0f; float dd = d.sqrMagnitude; bool inReach = dd <= r2 && Mathf.Abs(me.y - rig.Pos[k].y) < 1.5f;
                     if (biteOf[k] >= 0)
                     {
@@ -411,7 +412,7 @@ namespace GE.Survival.Swarm
                 if (taken.Count < S.dragsMax && burning.Count > 0)
                     for (int k = 0; k < rig.Count; k++)
                     {
-                        if (!rig.IsAlive(k) || RoleOf(k) != 0 || rig.Doing[k] != SwarmRig.Mode.Run || now < restT[k]) continue;
+                        if (!rig.IsAlive(k) || RoleOf(k) != 0 || rig.Doing[k] != SwarmRig.Mode.Run || now < restT[k] || rig.Downed(k)) continue;
                         WoodPiece best = null; float bd = S.fireNoticeM * S.fireNoticeM;
                         foreach (var p in burning) { float d = (End(p, rig.Pos[k]) - rig.Pos[k]).sqrMagnitude; if (d < bd) { bd = d; best = p; } }
                         if (best == null) continue;
@@ -465,7 +466,7 @@ namespace GE.Survival.Swarm
             if (BreakCellsEmpty()) return;
             for (int k = 0; k < rig.Count; k++)
             {
-                if (!rig.IsAlive(k) || rig.Doing[k] == SwarmRig.Mode.Drag) continue;
+                if (!rig.IsAlive(k) || rig.Doing[k] == SwarmRig.Mode.Drag || rig.Downed(k)) continue; /* PULSE-1: stunned by the blast: no gnaw */
                 var w = rig.WallAhead(k, out var at);
                 if (w == null && wallOf[k] != null && roleGen[k] == rig.Gen[k] && role[k] == 1 && wallOf[k].Blocking && rig.Doing[k] == SwarmRig.Mode.Run && !Holds(k))
                 {   // SWARM-5: a gnawer at its own wall

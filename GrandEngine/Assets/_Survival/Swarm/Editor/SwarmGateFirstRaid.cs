@@ -43,6 +43,9 @@ namespace GE.Survival.Swarm.EditorTools
             fc.enabled = false; cam.transform.position = at; cam.transform.LookAt(look); yield return null;
             ScreenCapture.CaptureScreenshot(Path.Combine(FrDir, name + ".png")); yield return null; yield return null; fc.enabled = true; Log($"still firstraid/{name}.png");
         }
+        static float RigUp() => SwarmRig.ThrowFlightS + SwarmSleeper.All[0].settings.blastDownS + 0.4f;
+        // PULSE-1: the bot siege with the last pulse blast switched off (the same gate, the switch off for this run)
+        public static void SiegeGateBlastOff() { SwarmSleeper.GateBlastOff = true; GE.Survival.Loop.EditorTools.LoopTools.SiegeGate(); }
         static string V(Vector3 v) => $"({v.x:0.00}, {v.y:0.00}, {v.z:0.00})";
         static IEnumerator RunLook()
         {
@@ -57,6 +60,8 @@ namespace GE.Survival.Swarm.EditorTools
             Log($"LOOK frame {gun.FrameNow}, in hand {gun.InHand}, player {V(pl.transform.position)}; hand {(hb ? V(hb.position - pl.transform.position) : "none")}; rifle {(g ? V(g.position - pl.transform.position) + " fwd " + V(g.forward) + " active " + g.gameObject.activeInHierarchy + " scale " + V(g.lossyScale) : "none")}; muzzle {(mz ? V(mz.position - pl.transform.position) : "none")}; cam fwd {V(fc.transform.forward)}");
             if (hb) foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) if (r.enabled && r.gameObject.activeInHierarchy && Vector3.Distance(r.bounds.center, hb.position) < 0.45f) Log($"LOOK near the hand: '{r.name}' (parent '{(r.transform.parent ? r.transform.parent.name : "")}') at {V(r.bounds.center - pl.transform.position)}, size {V(r.bounds.size)}");
             var c = me + Vector3.up * 1.3f;
+            { var mq = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdMannequin>(); var an = Object.FindAnyObjectByType<GE.Survival.Anim.AnimRig>(); Log($"LOOK body: '{(mq ? mq.body : "no mannequin")}' (empty = AnimSettings.defaultBody '{(an && an.Settings ? an.Settings.defaultBody : "?")}'), drawn {(an ? an.name : "?")}"); }
+            yield return FrShotAt("look_rifle_held_3q", cam, fc, c + fwd * 2.6f + right * 1.8f + Vector3.up * 0.2f, c - Vector3.up * 0.3f);
             LoopGun.GateHold = true; yield return Seconds(0.2f);
             yield return FrShotAt("look_side_firing", cam, fc, c + right * 2.2f + fwd * 0.4f, c + fwd * 0.3f);
             yield return FrShotAt("look_top_firing", cam, fc, c + Vector3.up * 2f - fwd * 0.3f + right * 0.2f, c + fwd * 0.4f);
@@ -199,6 +204,58 @@ namespace GE.Survival.Swarm.EditorTools
                 }
                 pl.Teleport(home, Quaternion.LookRotation(fwd).eulerAngles.y); yield return Seconds(0.3f);
                 Check(vs.Count == 1 && vs[0] > 2f, $"FR10: his run (the shared settings): {string.Join(" | ", res)}; the bodies walk {rig.settings.speedMs.x:0.00}-{rig.settings.speedMs.y:0.00} (his walk {rig.WalkMs:0.00} x the share)");
+            }
+            // 11. PULSE-1 (director 12-20): the thaw's last pulse is a blast: inside the kill ring they die, in the push ring they are thrown
+            //     back and downed, past it nothing; the breaker is thrown and downed, not killed; he stands inside and is not hurt.
+            //     Then the same with the switch off: nothing happens (as before)
+            {
+                var c11 = A.transform.position; c11.y = host.Ground.SurfaceHeight(c11.x, c11.z); var dP = Vector3.ProjectOnPlane(home - c11, Vector3.up); dP = dP.sqrMagnitude > 1f ? dP.normalized : -fwd;
+                var dS = Vector3.Cross(Vector3.up, dP).normalized; var cam11 = fc.GetComponent<Camera>();
+                var inner = new System.Collections.Generic.List<int>(); var ring = new System.Collections.Generic.List<int>(); var outer = new System.Collections.Generic.List<int>(); SwarmBreaker br11 = null;
+                Vector3 G(Vector3 q) { q.y = host.Ground.SurfaceHeight(q.x, q.z); return q; }
+                float D(Vector3 q) { var d = q - c11; d.y = 0f; return d.magnitude; }
+                void Lay()
+                {
+                    rig.Clear(); inner.Clear(); ring.Clear(); outer.Clear(); foreach (var b in SwarmBreaker.All.ToArray()) if (b) Object.Destroy(b.gameObject);
+                    for (int i = 0; i < 4; i++) { var q = G(c11 - dP * 5f + dS * (i - 1.5f) * 1.2f); int k = rig.Spawn(q, 0f); if (k >= 0) inner.Add(k); }
+                    for (int i = 0; i < 6; i++) { var q = G(c11 + Quaternion.Euler(0f, 60f * i + 30f, 0f) * dP * 12f); int k = rig.Spawn(q, 0f); if (k >= 0) ring.Add(k); }
+                    for (int i = 0; i < 3; i++) { var q = G(c11 + dS * 24f + dP * (i - 1) * 2f); int k = rig.Spawn(q, 0f); if (k >= 0) outer.Add(k); }
+                    var bq = G(c11 - dS * 11f); br11 = SwarmBreaker.Make(bq, c11 - bq);
+                }
+                A.Refreeze(); A.GateLit = 0; A.GateFaceC = -1f; S.lastBlast = true;
+                pl.Teleport(G(c11 + dP * 3f), Quaternion.LookRotation(-dP).eulerAngles.y); yield return Seconds(0.5f);
+                Lay(); yield return Frames(2);
+                var camAt = c11 + dP * 30f + dS * 8f + Vector3.up * 15f;
+                yield return FrShotAt("fr_11a_blast_before", cam11, fc, camAt, c11);
+                var before = new System.Collections.Generic.Dictionary<int, float>(); foreach (var k in ring) before[k] = D(rig.Pos[k]); var bp0 = br11.transform.position;
+                int innerIn = inner.Count(k => rig.IsAlive(k) && D(rig.Pos[k]) < S.blastKillM); var inRing = ring.Where(k => rig.IsAlive(k) && D(rig.Pos[k]) >= S.blastKillM && D(rig.Pos[k]) < S.blastPushM).ToList(); int ringIn = inRing.Count;
+                Log($"FR11 laid: inner at {string.Join(", ", inner.Select(k => D(rig.Pos[k]).ToString("0.0")))} m; ring at {string.Join(", ", ring.Select(k => D(rig.Pos[k]).ToString("0.0")))} m; outer at {string.Join(", ", outer.Select(k => D(rig.Pos[k]).ToString("0.0")))} m");
+                float hp0 = cb ? cb.Health : 0f; bool hh = holdHealth; holdHealth = false; int thrown0 = rig.Thrown;
+                A.GateThaw(); float tb11 = Time.time; yield return Frames(2); float shake = gun.ShakeNow;
+                while (Time.time - tb11 < 0.3f) yield return null;
+                yield return FrShotAt("fr_11b_blast_frame", cam11, fc, camAt, c11);
+                while (Time.time - tb11 < 1.0f) yield return null;
+                int downedAt1 = inRing.Count(k => rig.IsAlive(k) && rig.Downed(k)); var brState1 = br11 ? br11.Now : SwarmBreaker.State.Dead;
+                var gains = inRing.Where(k => rig.IsAlive(k)).Select(k => D(rig.Pos[k]) - before[k]).ToList(); float brMoved = br11 ? Vector3.Distance(Vector3.ProjectOnPlane(br11.transform.position - bp0, Vector3.up), Vector3.zero) : 0f;
+                while (Time.time - tb11 < 2.0f) yield return null;
+                yield return FrShotAt("fr_11c_blast_2s_after", cam11, fc, camAt, c11);
+                while (Time.time - tb11 < RigUp()) yield return null;
+                int downedLate = ring.Count(k => rig.IsAlive(k) && rig.Downed(k)); float hp1 = cb ? cb.Health : 0f; holdHealth = hh;
+                Check(A.BlastKilled == innerIn && innerIn == inner.Count && inner.All(k => !rig.IsAlive(k)) && outer.All(k => rig.IsAlive(k) && !rig.Downed(k)),
+                    $"FR11: the blast killed {A.BlastKilled} of {inner.Count} bodies within {S.blastKillM:0} m; the {outer.Count} past {S.blastPushM:0} m untouched {outer.Count(k => rig.IsAlive(k))}");
+                Check(A.BlastThrown == ringIn && ringIn >= ring.Count - 1 && rig.Thrown - thrown0 == ringIn && gains.Count == ringIn && gains.Min() > S.blastThrowM * 0.6f && downedAt1 == ringIn && downedLate == 0,
+                    $"FR11: thrown {A.BlastThrown} of the {ringIn} in the push ring at the thaw ({ring.Count} laid): they landed {gains.Min():0.0}-{gains.Max():0.0} m further out (throw {S.blastThrowM:0}), down at 1 s {downedAt1}, still down at {RigUp():0.0} s {downedLate}");
+                Check(br11 && br11.Blasted == 1 && br11.Now != SwarmBreaker.State.Dead && brState1 == SwarmBreaker.State.Stunned && brMoved > S.blastThrowM * 0.6f,
+                    $"FR11: the breaker thrown {brMoved:0.0} m and downed ({brState1} at 1 s), alive {(br11 ? br11.Now.ToString() : "gone")}");
+                Check(hp1 >= hp0 - 0.01f && shake > 0.3f, $"FR11: he stood {D(pl.transform.position):0.0} m from the core: health {hp0:0} -> {hp1:0} (not hurt), the view shook {shake:0.00}; heard breaker_crash + core_pulse_knock low + ice_crack_big low (stand-ins for core_blast_boom)");
+                Log($"PULSE-1 on: killed {A.BlastKilled}, thrown {A.BlastThrown}, breakers {A.BlastBreakers}, dust {rig.GetComponent<SwarmDust>()?.Emitted}");
+                // the switch off: the thaw completes and nothing else happens
+                A.Refreeze(); A.GateLit = 0; S.lastBlast = false; Lay(); yield return Frames(2);
+                int alive0 = rig.Alive, thrownOff = rig.Thrown; var bpOff = br11.transform.position;
+                A.GateThaw(); float tOff = Time.time; while (Time.time - tOff < 1.0f) yield return null;
+                Check(A.Thawed && A.BlastT < 0f && rig.Alive == alive0 && rig.Thrown == thrownOff && br11 && br11.Blasted == 0,
+                    $"FR11: switch off: thawed {A.Thawed}, no blast (blast time {A.BlastT:0}), alive {alive0} -> {rig.Alive}, thrown {rig.Thrown - thrownOff}, the breaker blasted {(br11 ? br11.Blasted : -1)}: as before");
+                S.lastBlast = true; foreach (var b in SwarmBreaker.All.ToArray()) if (b) Object.Destroy(b.gameObject); rig.Clear(); A.Refreeze(); A.GateLit = -1; pl.Teleport(home, Quaternion.LookRotation(fwd).eulerAngles.y); yield return Frames(3);
             }
             Log($"FR stand-ins (no clip of their own yet): [{string.Join(", ", gun.HeardStandIn)}]");
         }

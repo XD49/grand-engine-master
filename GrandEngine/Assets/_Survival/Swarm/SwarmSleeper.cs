@@ -37,6 +37,8 @@ namespace GE.Survival.Swarm
         [Tooltip("A carried pulse calls every live one within this, m")] public float callM = 120f;
         [Tooltip("Escaped at this flat distance from the sleeper, m (Lead: 150)")] public float escapeM = 150f;
         [Tooltip("The ring: out to this, m, in this, s")] public float ringM = 70f, ringS = 3f;
+        [Tooltip("PULSE-1 (director 12-20): when the thaw completes, the last pulse is a blast (off = as before: no blast)")] public bool lastBlast = true;
+        [Tooltip("PULSE-1: the blast kills every body within this, m; throws the rest within pushM back this far, m, and stuns them this long, s (no move, bite, gnaw, climb, raid) (breakers: thrown and downed, never killed)")] public float blastKillM = 8f, blastPushM = 16f, blastThrowM = 6f, blastDownS = 2f;
         [Tooltip("The ring's curtain (read from eye level): high at the start, at the end, m")] public Vector2 curtainM = new Vector2(1.6f, 0.6f);
         [Tooltip("The block (x across, y up, z deep), m; the fire spot this far in front of its face, m")] public Vector3 blockM = new Vector3(3.2f, 2.2f, 2.4f); public float fireSpotM = 2.2f;
     }
@@ -227,6 +229,7 @@ namespace GE.Survival.Swarm
                 if (go && now >= nextPulse) { Pulse(pl); nextPulse = now + Every(now); }
             }
             if (rig.Alive > MaxAliveSeen) MaxAliveSeen = rig.Alive;
+            AfterThaw(now);
             // ---- the take ----
             if ((Thawed || Dropped) && !Taken && !(cbody && cbody.Dying)) TakeIt(pl);
             // ---- carried: the escape line ----
@@ -312,7 +315,7 @@ namespace GE.Survival.Swarm
         {
             if (Dropped || core.parent != transform) { core.SetParent(transform, false); if (coreHomeSet) core.localPosition = coreHome; core.localRotation = Quaternion.identity; }
             Dropped = false; Drops = 0;
-            Thaw = 0f; Taken = false; Escaped = false; Pulses = 0; Spawned = 0; MaxAliveSeen = 0; Breakers = 0; nextPulse = -1f; flash = 0f; TakenT = -1f;
+            Thaw = 0f; Taken = false; Escaped = false; Pulses = 0; Spawned = 0; MaxAliveSeen = 0; Breakers = 0; nextPulse = -1f; flash = 0f; TakenT = -1f; ThawT = -1f; BlastT = -1f; FirstBackS = -1f;
             PulseTimes.Clear(); WaveSizes.Clear(); rings.Clear(); if (carried) Destroy(carried.gameObject); carried = null;
             core.gameObject.SetActive(true); ice.gameObject.SetActive(true); Ice(); if (life) life.Lost = false; if (Leads) { rig.FollowPlayer = false; rig.Target = FireSpot; }
         }
@@ -342,7 +345,7 @@ namespace GE.Survival.Swarm
             carried.GetComponent<Renderer>().sharedMaterial = Lit(new Color(0.35f, 0.2f, 0.12f), coreGlow * 1.5f, 0.6f);
             var l = new GameObject("carried core light").AddComponent<Light>(); l.transform.SetParent(carried, false); l.type = LightType.Point; l.color = coreGlow; l.range = 6f; l.intensity = 0.4f; l.shadows = LightShadows.None;
             Claim(); rig.FollowPlayer = true; // the swarm's flow now leads to him (this sleeper leads now)
-            Debug.Log($"SLEEPER core taken{(inPack ? " into the pack" : " (no inventory row yet: carried flag only)")}");
+            Debug.Log($"SLEEPER core taken{(ThawT > 0f ? $" {Time.time - ThawT:0.0} s after the thaw" : "")}{(inPack ? " into the pack" : " (no inventory row yet: carried flag only)")}");
         }
         void Escape()
         {
@@ -363,17 +366,60 @@ namespace GE.Survival.Swarm
         public Vector3 CorePos => core.position;           // gates
         public bool CarriedShown => carried != null;       // gates: the core on his back
         public bool CoreShown => core.gameObject.activeSelf; // gates: the core in its window or on the snow
+        // PULSE-1 read-outs (gates): when the thaw completed, the blast's counts, the first body back within backM of the core after the thaw (on or off)
+        public float ThawT { get; private set; } = -1f; public float BlastT { get; private set; } = -1f; public float FirstBackS { get; private set; } = -1f;
+        public int BlastKilled { get; private set; } public int BlastThrown { get; private set; } public int BlastBreakers { get; private set; }
+        public static bool GateBlastOff; // gates: the bot siege with the blast off
+        public const float BackM = 5f; Vector3 blastAt; float shakeK0; GE.Survival.Loop.GunPlay.LoopGun gun;
+        readonly List<Mesh> blastMeshes = new List<Mesh>();
+        void Blast()
+        {
+            var S = settings; var c = transform.position; var g = rig && rig.Host != null ? rig.Host.Ground : null; if (g != null) c.y = g.SurfaceHeight(c.x, c.z) + 0.25f;
+            BlastT = Time.time; blastAt = c; BlastKilled = 0; BlastThrown = 0; BlastBreakers = 0; flash = 1.6f;
+            float k2 = S.blastKillM * S.blastKillM, p2 = S.blastPushM * S.blastPushM;
+            if (rig) for (int k = 0; k < rig.Count; k++)
+            {
+                if (!rig.IsAlive(k)) continue; var d = rig.Pos[k] - c; d.y = 0f; float m2 = d.sqrMagnitude;
+                if (m2 < k2) { rig.Kill(k); BlastKilled++; }
+                else if (m2 < p2) { rig.Throw(k, d, S.blastThrowM, S.blastDownS); BlastThrown++; }
+            }
+            foreach (var b in SwarmBreaker.All)
+            {
+                if (!b || b.Now == SwarmBreaker.State.Dead) continue; var d = b.transform.position - c; d.y = 0f; if (d.sqrMagnitude >= p2) continue;
+                b.Blast((d.sqrMagnitude > 1e-3f ? d.normalized : transform.forward) * S.blastThrowM, S.blastDownS); BlastBreakers++;
+            }
+            // seen: the snow thrown up over the whole push ring (the ring racing out is drawn in Rings), the core flares
+            var dust = rig ? rig.GetComponent<SwarmDust>() : null; if (dust) dust.Burst(c, 1.5f, S.blastPushM, 320, 8f, 3.5f);
+            if (rig) for (int i = 0; i < 8; i++) rig.Debris(c + Random.insideUnitSphere * 1.5f + Vector3.up, 6, Vector3.up * 3f, 6f);
+            // heard: a heavy boom, distinct from the pulse's knock (placeholders until Sound makes core_blast_boom): low crash + low knock + low ice crack
+            var cam = rig && rig.Host != null && rig.Host.Camera ? rig.Host.Camera.transform.position : c; float far = Vector3.Distance(cam, c);
+            float v = Mathf.Lerp(1f, 0.45f, Mathf.InverseLerp(20f, 160f, far));
+            Sfx.Play2D("breaker_crash", v, 0.5f); Sfx.Play2D("core_pulse_knock", v, 0.55f); Sfx.Play("ice_crack_big", c, 1f, 0.6f);
+            if (BlastKilled > 0) Sfx.Play("machine_die", c, 1f, 0.8f);
+            // the view shakes (he is not hurt): hardest inside the push ring, none past 60 m
+            shakeK0 = Mathf.Lerp(1f, 0f, Mathf.InverseLerp(S.blastPushM, 60f, far)); if (!gun) gun = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>();
+            Debug.Log($"SLEEPER last pulse blast: killed {BlastKilled} within {S.blastKillM:0} m, threw {BlastThrown} out to {S.blastPushM:0} m back {S.blastThrowM:0} m (down {S.blastDownS:0.0} s), breakers thrown {BlastBreakers}; {rig?.Alive} alive after");
+        }
+        void AfterThaw(float now)
+        {
+            if (BlastT > 0f && now - BlastT < 0.9f && gun) gun.Jolt((1f - (now - BlastT) / 0.9f) * shakeK0);
+            if (ThawT < 0f || FirstBackS >= 0f || !rig) return; var c = transform.position; float b2 = BackM * BackM;
+            for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; var d = rig.Pos[k] - c; d.y = 0f; if (d.sqrMagnitude < b2) { FirstBackS = now - ThawT; break; } }
+            if (FirstBackS < 0f) foreach (var b in SwarmBreaker.All) { if (!b || b.Now == SwarmBreaker.State.Dead) continue; var d = b.transform.position - c; d.y = 0f; if (d.sqrMagnitude < b2) { FirstBackS = now - ThawT; break; } }
+            if (FirstBackS >= 0f) Debug.Log($"SLEEPER first body back within {BackM:0} m of the core {FirstBackS:0.0} s after the thaw (blast {(settings.lastBlast && !GateBlastOff ? "on" : "off")})");
+        }
         public void GateThaw() { if (Thawed) return; Thaw = 1f; IceOff(); Ice(); } // gates: thawed at once
         void IceOff()
         {
             ice.gameObject.SetActive(false); Sfx.Play("ice_crack_big", core.position, 1f, 1f);
             if (rig) for (int i = 0; i < 4; i++) rig.Debris(transform.position + new Vector3(Random.Range(-1.5f, 1.5f), settings.blockM.y * Random.value, Random.Range(-1.2f, 1.2f)), 6, Vector3.up * 1.5f, 3f);
             Debug.Log("SLEEPER thawed: the ice cracks off");
+            ThawT = Time.time; FirstBackS = -1f; if (settings.lastBlast && !GateBlastOff) Blast();
         }
         public float RingR { get; private set; } // the newest ring's radius now, m (gates)
         void Rings(float now)
         {
-            var S = settings; var g = rig.Host.Ground; RingR = 0f;
+            var S = settings; var g = rig.Host.Ground; RingR = 0f; BlastRing(now, g);
             for (int i = rings.Count - 1; i >= 0; i--) if ((now - rings[i].t0) / S.ringS >= 1f) rings.RemoveAt(i);
             for (int i = 0; i < rings.Count; i++)
             {
@@ -388,6 +434,19 @@ namespace GE.Survival.Swarm
                 Graphics.RenderMesh(new RenderParams(curtainMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false, worldBounds = new Bounds(rings[i].at, Vector3.one * (r * 2f + 10f)) }, curtains[i], 0, Matrix4x4.identity);
                 Graphics.RenderMesh(new RenderParams(ringDarkMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false, worldBounds = new Bounds(rings[i].at, Vector3.one * (r * 2f + 10f)) }, ringMeshes[i * 2 + 1], 0, Matrix4x4.identity);
             }
+        }
+        // PULSE-1, seen: the blast's ring races out over the snow (out past the push ring in 0.9 s), a broad bright band and a high curtain
+        void BlastRing(float now, GroundData g)
+        {
+            var S = settings; if (BlastT < 0f) return; float u = (now - BlastT) / 0.9f; if (u >= 1f) return;
+            float r = Mathf.Lerp(1f, S.blastPushM + 8f, 1f - (1f - u) * (1f - u)), a = 1f - u * u, w = Mathf.Lerp(1.2f, 3.5f, u);
+            while (blastMeshes.Count < 3) blastMeshes.Add(new Mesh { name = "blast ring" });
+            Band(blastMeshes[0], blastAt, r, r + w, g, 1f * a); Band(blastMeshes[1], blastAt, Mathf.Max(0.5f, r - w * 2f), r, g, 0.7f * a);
+            Curtain(blastMeshes[2], blastAt, r + w * 0.5f, Mathf.Lerp(3.2f, 1f, u), g, a);
+            var bb = new Bounds(blastAt, Vector3.one * (r * 2f + 10f));
+            Graphics.RenderMesh(new RenderParams(ringMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false, worldBounds = bb }, blastMeshes[0], 0, Matrix4x4.identity);
+            Graphics.RenderMesh(new RenderParams(ringDarkMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false, worldBounds = bb }, blastMeshes[1], 0, Matrix4x4.identity);
+            Graphics.RenderMesh(new RenderParams(curtainMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false, worldBounds = bb }, blastMeshes[2], 0, Matrix4x4.identity);
         }
         // the curtain: a ring wall from the ground up h; vertex colour orange at the foot, dark smoke at a third, clear at the top
         readonly List<Mesh> curtains = new List<Mesh>(); Material curtainMat; Vector3[] cv; Color[] cc; int[] ct;

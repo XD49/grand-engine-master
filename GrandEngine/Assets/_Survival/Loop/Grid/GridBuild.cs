@@ -476,7 +476,7 @@ namespace GE.Survival.Loop.Grid
                         if (pick == 0) { got = gun.TopUpRifle(1); b.Rifle -= got; what = $"+1 rifle magazine ({gun.RifleMags} / {gun.rifleSpareMax})"; }
                         else if (pick == 1) { got = gun.TopUp(1, 0).mags; b.Mags -= got; what = $"+1 magazine ({gun.Mags} / {gun.magsMax})"; }
                         else { got = gun.TopUp(0, 1).shells; b.Shells -= got; what = $"+1 shell ({gun.Shells} / {gun.shellsMax})"; }
-                        if (got > 0) { BoxTakes++; BoxBeats++; Say($"from the box: {what}; it has {b.Mags + b.Shells + b.Rifle} left"); Sfx.Play("reload_end", b.Root.position + Vector3.up * 0.4f, 0.55f); gun.Line(LastLine); }
+                        if (got > 0) { BoxTakes++; BoxBeats++; LastLine = $"from the box: {what}; it has {b.Mags + b.Shells + b.Rifle} left"; /* only under the crosshair (Lead 12-20: not twice) */ Sfx.Play("reload_end", b.Root.position + Vector3.up * 0.4f, 0.55f); gun.Line(LastLine); }
                     }
                 }
                 b.In = inside;
@@ -511,7 +511,7 @@ namespace GE.Survival.Loop.Grid
                 return m;
             }
             stoneMat = Lit("slab stone (grey)", new Color(0.42f, 0.42f, 0.44f)); woodMat = Lit("wall wood (grey box, the mock-up's wood)", new Color(0.55f, 0.42f, 0.26f)); darkMat = Lit("cracks", new Color(0.05f, 0.04f, 0.03f));
-            crateMat = Lit("ammo box (grey)", new Color(0.3f, 0.32f, 0.27f)); magMat = Lit("magazine", new Color(0.14f, 0.16f, 0.13f));
+            crateMat = Lit("ammo box (grey)", new Color(0.3f, 0.32f, 0.27f)); magMat = Lit("magazine", new Color(0.66f, 0.67f, 0.63f)); /* PULSE-1 commit (Lead 12-20): pale steel, reads against the dark crate */
             ghostOk = Lit("ghost fits", new Color(0.55f, 0.95f, 0.55f, 0.35f), true); ghostNo = Lit("ghost no", new Color(1f, 0.35f, 0.3f, 0.35f), true); cellMat = Lit("valid cells", new Color(0.85f, 0.95f, 1f, 0.28f), true);
             ghost = new GameObject("ghost").transform; ghost.SetParent(root, false);
             ghostWall = new GameObject("ghost wall piece"); ghostWall.transform.SetParent(ghost, false);

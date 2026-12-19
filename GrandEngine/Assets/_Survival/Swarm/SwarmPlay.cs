@@ -36,7 +36,7 @@ namespace GE.Survival.Swarm
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            float hgt = 1170f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
+            float hgt = 1320f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             // FIRST-RAID-1 (director 12-20): the first raid on (the rifle, an easier raid) or off (the scene's full setup back)
             if (FirstRaid.I) { bool fr = GUI.Toggle(new Rect(x, y, w, 24f), FirstRaid.I.On, "  first raid: the rifle only, easier (off = the full setup)", st); if (fr != FirstRaid.I.On) FirstRaid.I.Set(fr); y += 30f; }
@@ -64,6 +64,12 @@ namespace GE.Survival.Swarm
                 if (!grid) grid = FindAnyObjectByType<GE.Survival.Loop.Grid.GridBuild>();
                 if (grid) { grid.boxFullMags = Mathf.RoundToInt(Row(ref y, x, w, "magazines in a new ammo box", grid.boxFullMags, 0f, 30f, "0"));
                             grid.boxBeatS = Mathf.Round(Row(ref y, x, w, "ammo box: one magazine every, s", grid.boxBeatS, 0.1f, 2f, "0.00") * 20f) / 20f; }
+                // PULSE-1 (director 12-20): the last pulse (thaw complete) is a blast: kill ring, push ring, thrown, down
+                S.lastBlast = GUI.Toggle(new Rect(x, y, w, 24f), S.lastBlast, "  last pulse blast (off = no blast, as before)", st); y += 28f;
+                S.blastKillM = Mathf.Round(Row(ref y, x, w, "blast kills within, m", S.blastKillM, 0f, 30f, "0.0") * 2f) / 2f;
+                S.blastPushM = Mathf.Max(S.blastKillM, Mathf.Round(Row(ref y, x, w, "blast throws back out to, m", S.blastPushM, 0f, 40f, "0.0") * 2f) / 2f);
+                S.blastThrowM = Mathf.Round(Row(ref y, x, w, "thrown, m", S.blastThrowM, 0f, 20f, "0.0") * 2f) / 2f;
+                S.blastDownS = Mathf.Round(Row(ref y, x, w, "blast stun (thrown ones + breaker), s", S.blastDownS, 0f, 8f, "0.0") * 4f) / 4f;
                 // FIRST-RAID-1b: the sound switches (Sound's clips, SND-RAID-1)
                 LoopGun.HeavyShot = GUI.Toggle(new Rect(x, y, w, 24f), LoopGun.HeavyShot, "  rifle: the heavy shot (off = the old thin shot)", st); y += 28f;
                 SwarmSleeper.WaveHorn = GUI.Toggle(new Rect(x, y, w, 24f), SwarmSleeper.WaveHorn, "  wave cue: the horn (off = the legs)", st); y += 28f;
@@ -92,7 +98,7 @@ namespace GE.Survival.Swarm
             }
             SwarmTune.BreakerStunS = Mathf.Round(Row(ref y, x, w, "breaker stunned after a crash, s", SwarmTune.BreakerStunS, 0f, 6f, "0.0") * 2f) / 2f;
             foreach (var b in SwarmBreaker.All) if (b) b.settings.stunS = SwarmTune.BreakerStunS;
-            foreach (var o in SwarmSleeper.All) if (o != slp) { var T = o.settings; T.wave = S.wave; T.thawS = S.thawS; T.maxAlive = S.maxAlive; T.breakersMax = S.breakersMax; T.breakerFrom = S.breakerFrom; T.spawnM = S.spawnM; }
+            foreach (var o in SwarmSleeper.All) if (o != slp) { var T = o.settings; T.wave = S.wave; T.thawS = S.thawS; T.maxAlive = S.maxAlive; T.breakersMax = S.breakersMax; T.breakerFrom = S.breakerFrom; T.spawnM = S.spawnM; T.lastBlast = S.lastBlast; T.blastKillM = S.blastKillM; T.blastPushM = S.blastPushM; T.blastThrowM = S.blastThrowM; T.blastDownS = S.blastDownS; }
         }
         float Row(ref float y, float x, float w, string name, float v, float min, float max, string fmt)
         {
