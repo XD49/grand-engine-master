@@ -1218,3 +1218,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director: bare foot size is right; big shoes only as a garment (memory modular-character-equipment).
 - Still open with the director: who builds the animation set in game (Lead pick: Coder 3 after the Watcher test); whether the body should be broader.
 - Waiting: Coder 3 WORLD-CW-2, Coder 4 FALL-1b then H2.
+
+## Update 261 (12-20) Coder 5 started
+- Director chose "a new coder" for the animation set. Coder 5 = local_bbda09eb-ac2d-4dfa-9709-12d9a5917680 (name coder5-anim), own worktree cut from survival/siege-join 0992e718, task ANIM-1: v03 mannequin + 49 Mixamo rifle clips on a bench scene, rifle proxy + left-hand IK, stills in reports/anim/anim1/. Not in the main game scene until the director's verdict (ANIM-2).
