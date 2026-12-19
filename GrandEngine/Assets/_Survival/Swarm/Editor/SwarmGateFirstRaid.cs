@@ -274,6 +274,22 @@ namespace GE.Survival.Swarm.EditorTools
                     $"FR11: switch off: thawed {A.Thawed}, no blast (blast time {A.BlastT:0}), alive {alive0} -> {rig.Alive}, thrown {rig.Thrown - thrownOff}, the breaker blasted {(br11 ? br11.Blasted : -1)}: as before");
                 S.lastBlast = true; foreach (var b in SwarmBreaker.All.ToArray()) if (b) Object.Destroy(b.gameObject); rig.Clear(); A.Refreeze(); A.GateLit = -1; pl.Teleport(home, Quaternion.LookRotation(fwd).eulerAngles.y); yield return Frames(3);
             }
+            // FALL-1 (director 12-20): dropped from above where he stands (under 3 m, else it reads as a teleport): the drop is read,
+            // the hurt is the fall rules', his health (or warmth) falls by it
+            {
+                var mb = pl.GetComponent<GE.Survival.Move.MoveBody>(); var cbf = Object.FindAnyObjectByType<ColdBody>(); bool hhf = holdHealth; holdHealth = false;
+                foreach (float up in new[] { 1.2f, 2.2f, 2.9f })
+                {
+                    if (!mb || !cbf) { Check(false, "FALL: no MoveBody or ColdBody"); break; }
+                    yield return Seconds(0.6f); var atF = pl.transform.position; int fl0 = mb.Falls; float hl0 = cbf.Cold.healthOn ? cbf.Health : cbf.Warmth;
+                    pl.Teleport(atF + Vector3.up * up, pl.Yaw); float tfl = Time.time; while (mb.Falls == fl0 && Time.time - tfl < 4f) yield return null; yield return Frames(2);
+                    float hl1 = cbf.Cold.healthOn ? cbf.Health : cbf.Warmth, lostF = hl0 - hl1, wantF = mb.Settings.fall.Hurt(mb.LastDropM, mb.LooseUnder(pl.transform.position.x, pl.transform.position.z));
+                    Check(mb.Falls == fl0 + 1 && Mathf.Abs(mb.LastDropM - up) < 0.35f && Mathf.Abs(lostF - mb.LastFallHurt) < 0.6f && Mathf.Abs(mb.LastFallHurt - wantF) < 0.01f && (up < 1.5f) == (mb.LastFallHurt <= 0f),
+                        $"FALL: dropped from {up:0.0} m: read a drop of {mb.LastDropM:0.00} m onto {mb.LooseUnder(pl.transform.position.x, pl.transform.position.z):0.00} m loose snow, hurt {mb.LastFallHurt:0.0} (the rules: {wantF:0.0}), {(cbf.Cold.healthOn ? "health" : "warmth")} {hl0:0} -> {hl1:0}");
+                    if (cbf.Cold.healthOn) cbf.Health = 100f; else cbf.Warmth = 100f;
+                }
+                holdHealth = hhf;
+            }
             Log($"FR stand-ins (no clip of their own yet): [{string.Join(", ", gun.HeardStandIn)}]");
         }
     }

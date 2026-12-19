@@ -33,6 +33,9 @@ namespace GE.Survival.Move
         // ---- STAM-1: IStamina ----
         public float Top = 100f;          // the most it refills to now (the cold's cap)
         public bool NearFire;             // the refill runs faster (read only)
+        float fallTop = float.NaN; Vector3 fallLastP = new Vector3(float.NaN, 0f, 0f);
+        /* FALL-1: a drop landed: the drop, m; the loose snow under the landing, m; the hurt by the fall rules */
+        public event System.Action<float, float, float> Fell; public float LastDropM { get; private set; } public float LastFallHurt { get; private set; } public int Falls { get; private set; }
         float workHold, warmth = 100f, refillWait, lastY = float.NaN; // STAM-2: the refill delay left
         float IStamina.Value => Stamina;
         float IStamina.Max => Settings ? Settings.stamina.max : 100f;
@@ -55,6 +58,7 @@ namespace GE.Survival.Move
         {
             if (!Settings || Data == null || Spec == null) return;
             var gs = Settings.ground; var ss = Settings.slope; var p = w.transform.position;
+            FallStep(w, p);
             Data.Nearest(p.x, p.z, out int i, out int j); Kind = Data.KindAt(i, j);
             // slope along the asked-for way (or the way we already go)
             var dir = wantDir.sqrMagnitude > 0.01f ? wantDir.normalized : (w.FlatVelocity.sqrMagnitude > 0.01f ? w.FlatVelocity.normalized : w.transform.forward);
@@ -196,6 +200,18 @@ namespace GE.Survival.Move
         // trodden, the point reads the trail: the loose snow of the packed grid points around it. Where it was not, the point
         // reads the snow as if no trail were there (each grid point's loose snow plus what packing took from it), so the wall
         // starts where it is drawn.
+        /* FALL-1: the highest point since the feet left the ground; on landing the drop goes out through Fell. A teleport (3 m in a
+           frame) or a dive or a climb (MoveAct busy) is not a fall */
+        void FallStep(Walker w, Vector3 p)
+        {
+            bool jump = !float.IsNaN(fallLastP.x) && (p - fallLastP).sqrMagnitude > 9f; fallLastP = p;
+            if (jump || MoveAct.Busy) { fallTop = float.NaN; return; }
+            if (!w.Grounded) { fallTop = float.IsNaN(fallTop) ? p.y : Mathf.Max(fallTop, p.y); return; }
+            if (float.IsNaN(fallTop)) return;
+            float drop = fallTop - p.y; fallTop = float.NaN; if (drop < 0.5f || Settings == null) return;
+            float loose = LooseUnder(p.x, p.z), hurt = Settings.fall.Hurt(drop, loose);
+            LastDropM = drop; LastFallHurt = hurt; Falls++; Fell?.Invoke(drop, loose, hurt);
+        }
         public float LooseUnder(float x, float z)
         {
             if (Pack == null) return Data.SnowDepth(x, z);

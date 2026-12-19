@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.Move
 {
     // MOVE-1 (director 12-20, "not jumping, but we can climb up the 1 metre"): heavy and loaded, not acrobatic.
-    //   CLIMB: Space while moving toward a ledge 0.35-1.0 m high (found by its shape: a face in front, a top within the height, room
+    //   CLIMB: Space while moving toward a ledge 0.35-1.1 m high (FALL-1 12-20: was 1.0; a floor top on a 1-high piece is 1.08) (found by its shape: a face in front, a top within the height, room
     //     on top; a fence piece, a slab, a rock or a terrain step alike) = a pull up onto it, climbS, a little stamina. Higher: no.
     //     Space with no ledge does nothing on a single tap (there is no jump).
     //   DIVE: double-tap Space with a direction held, or Left Ctrl with a direction held: the body throws itself about diveM that
@@ -17,7 +17,7 @@ namespace GE.Survival.Move
     [System.Serializable]
     public sealed class MoveActSettings
     {
-        [Tooltip("Climb: a ledge from this high (lower: the walk steps it) up to this high, m; the pull takes this long, s; stamina")] public float climbMinM = 0.35f, climbMaxM = 1.0f, climbS = 1.0f, climbStamina = 8f;
+        [Tooltip("Climb: a ledge from this high (lower: the walk steps it) up to this high, m; the pull takes this long, s; stamina")] public float climbMinM = 0.35f, climbMaxM = 1.1f, climbS = 1.0f, climbStamina = 8f;
         [Tooltip("Climb: the ledge's face must be within this of the body's front, m")] public float climbReachM = 1.0f;
         [Tooltip("Dive: this far on firm ground, m; in the air this long, s; stamina; prone, then up in this long, s")] public float diveM = 3f, diveS = 0.45f, diveStamina = 18f, getUpS = 0.8f;
         [Tooltip("Dive: deep snow shortens it by the walk's snow share, but never under this share")] public float diveSnowMin = 0.35f;

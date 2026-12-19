@@ -118,6 +118,25 @@ namespace GE.Survival.Move
         [Tooltip("Snowshoes give no help on slopes steeper than this, deg (real snowshoes are poor on steep ground)")] public float snowshoeSlopeMaxDeg = 25f;
     }
 
+    // FALL-1 (director 12-20, the floor that crumbles): a drop hurts. Nothing under freeM; from there it ramps to hurtAt2M at a 2 m
+    // drop, then hurtPerM more each metre. Loose snow deeper than softSnowM under the landing takes softShare of it. A dive or a
+    // climb (MoveAct busy) is not a fall.
+    [Serializable]
+    public sealed class FallRules
+    {
+        [Tooltip("FALL-1: a drop under this hurts nothing, m")] public float freeM = 1.5f;
+        [Tooltip("FALL-1: health lost by a 2 m drop (ramps up from the free height)")] public float hurtAt2M = 10f;
+        [Tooltip("FALL-1: more health lost for each metre past 2 m")] public float hurtPerM = 10f;
+        [Tooltip("FALL-1: loose snow deeper than this under the landing, m, takes this share of the hurt")] public float softSnowM = 0.3f, softShare = 0.5f;
+        public float Hurt(float dropM, float looseM)
+        {
+            if (dropM < freeM) return 0f;
+            float h = dropM <= 2f ? hurtAt2M * Mathf.InverseLerp(freeM, 2f, dropM) : hurtAt2M + hurtPerM * (dropM - 2f);
+            if (freeM >= 2f) h = hurtAt2M + hurtPerM * Mathf.Max(0f, dropM - 2f);
+            return looseM > softSnowM ? h * softShare : h;
+        }
+    }
+
     [Serializable]
     public sealed class StaminaRules
     {
@@ -177,6 +196,7 @@ namespace GE.Survival.Move
         public SlopeRules slope = new SlopeRules();
         public StaminaRules stamina = new StaminaRules();
         public ClimbRules climb = new ClimbRules(); // PLAY-1 step 2
+        public FallRules fall = new FallRules(); // FALL-1
         public PackRules pack = new PackRules();
         public BearingRules bearing = new BearingRules();
         public MoverSpec player = new MoverSpec();
