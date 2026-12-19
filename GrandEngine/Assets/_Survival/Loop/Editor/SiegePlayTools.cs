@@ -297,11 +297,18 @@ namespace GE.Survival.Loop.EditorTools
                 var core = A.Front + Vector3.up * (A.settings.blockM.y * 0.55f);
                 var coreStand = A.Front + away * 1.4f; coreStand.y = o.Valley.Ground.SurfaceHeight(coreStand.x, coreStand.z);
                 yield return GateInput.WalkTo(cam, pl.transform, coreStand, 0.6f, 60f);
+                Debug.Log($"LOOPC SIEGE take walk: {FlatD(pl.transform.position, coreStand):0.00} m off the stand after the walk; dying {cb.Dying}, health {cb.Health:0}, deaths {cb.Deaths}, F held already {GateInput.Down(Key.F)}");
                 yield return GateInput.LookAt(cam, core, 2f);
                 float tt = Time.time; GateInput.Hold(Key.F, true); float tkD0 = 99f, tkD1 = 0f, tkHold = 0f; int tkAimed = 0, tkF = 0, tkFrames = 0, tkNear = 0, tkClimb = 0, tkBites0 = life ? life.Bites : 0;
                 while (!A.Taken && Time.time - tt < 5f)
                 {
                     AimStep(cam, core, 2f); yield return null;
+                    {   // SWARM-3 trial (Lead 12-19): why a take misses, every frame
+                        var cpos = A.Front + Vector3.up * (A.settings.blockM.y * 0.55f); var camT = cam.transform; var cfw = camT.forward; cfw.y = 0f; var tcv = cpos - camT.position; tcv.y = 0f;
+                        int onCore = 0, climbN = 0; float nearB = 99f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { float dk = FlatD(rig.Pos[k], pl.transform.position); nearB = Mathf.Min(nearB, dk); if (FlatD(rig.Pos[k], cpos) < 1.2f) onCore++; if (rig.Climbing(k) && dk < 4f) climbN++; }
+                        var kbc = Keyboard.current; float gy = o.Valley.Ground.SurfaceHeight(cpos.x, cpos.z);
+                        Debug.Log($"LOOPC SIEGE take f{tkFrames}: d {FlatD(pl.transform.position, cpos):0.00} ang {Vector3.Angle(cfw, tcv):0.0} aimed {A.Aimed} hold {A.TakeHold:0.00} F[{(kbc != null ? kbc.name : "none")}] {(kbc != null && kbc.fKey.isPressed)} gateDown {GateInput.Down(Key.F)} dying {cb.Dying} hp {cb.Health:0} bites {(life ? life.Bites - tkBites0 : 0)} nearest {nearB:0.0} onCore {onCore} climbing<4m {climbN} coreWallTop {rig.WallTopAt(cpos) - gy:0.00} him y+{pl.transform.position.y - o.Valley.Ground.SurfaceHeight(pl.transform.position.x, pl.transform.position.z):0.00} thawed {A.Thawed} taken {A.Taken}");
+                    }
                     float dd = FlatD(pl.transform.position, core); tkD0 = Mathf.Min(tkD0, dd); tkD1 = Mathf.Max(tkD1, dd); tkHold = Mathf.Max(tkHold, A.TakeHold); tkFrames++; if (A.Aimed) tkAimed++; if (Keyboard.current != null && Keyboard.current.fKey.isPressed) tkF++;
                     for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { if (FlatD(rig.Pos[k], pl.transform.position) < 2f) tkNear++; if (rig.Climbing(k)) tkClimb++; }
                 }
