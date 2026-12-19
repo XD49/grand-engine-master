@@ -1094,3 +1094,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 235 (12-20 evening)
 - Level Designer delivered CRASH-1 v02 (2a501a49, ArtSource/Levels/CrashSite/v02): night start, 8 fire hops all seen and under 30 m (longest F5-F8 28.5 m), six fallen logs, ammo locker, night stills. Open: ground flatness on seed 1, Unity fog may not glow round fires, bench dark at 12 m, log weight. Sound pushed SND-RAID-1 (d5923e7c, 30 WAVs). Coder 4 working FIRST-RAID-1b (fixes + sounds). Next: gate 1b -> Coder 2 merge on the laptop; then order the crash-site import.
+
+## Update 236 (12-20 evening)
+- Coder 4 delivered FIRST-RAID-1b: coder4/pull1-wip @ 4cb486f6, gates ok. Rifle 1.3x, butt at shoulder, bigger flash (old "hip flash" was the campfire), breaker glow reads at 20 m, Sound's clips wired (heavy shot once per burst), new Alt+T sliders run speed + wave start distance, switches heavy shot / horn cue. Bot never bitten because waves walk in one by one from 40-55 m and die at range; walls untouched. Rifle still reads end-on (needs a two-hand animation, not done).
+- Lead gate passed on stills; ordered Coder 2 to merge 4cb486f6 into survival/siege-join on the laptop (isPlaying check). Awaiting Coder 2's report. Director told: too safe by default, first sliders to move = run speed and wave start distance.
+- Open with director: bench first? scrap = iron + components? first gun from wreck components? (memory scrap-and-raw-materials-talk).
