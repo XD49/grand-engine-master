@@ -54,4 +54,9 @@ Director, 12-19 night (first from a fresh playtester's comment, then his own dec
 
 **Still open:** his yes on the plan; Watcher face; first-craft list; Engine-God names ([[engine-worship-lore]]).
 
+**12-20 evening, his ideas for the start (asked as questions; Lead for both, his final word pending):**
+- Start the play at NIGHT, 20:00: dark, the fires bright, run from fire to fire, teaches the cold; fallen trees already there to drag to a fire. Lead: yes; proposed 2-3 minutes of last light first (to read the wreck and see the eye), clock start on a slider.
+- Can the wreck be PROCEDURALLY generated? Lead: yes, hand-made pieces placed by rules along a trail the generator finds flat ([[map-procedural-ground-handmade-places]]); first test hand-placed on seed 1, rules after he likes the start.
+- Lead's pick on the arms locker: locker holds ammo + the needed part, the weapon is made at the bench (not answered).
+
 **How to apply:** check this file before presenting any story, start, goal or ending. [[master-is-alone]] still holds (crew are dead). Tone ([[story-tone-silent-hill]]) not withdrawn.
