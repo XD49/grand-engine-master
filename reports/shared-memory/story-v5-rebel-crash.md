@@ -59,4 +59,6 @@ Director, 12-19 night (first from a fresh playtester's comment, then his own dec
 - Can the wreck be PROCEDURALLY generated? Lead: yes, hand-made pieces placed by rules along a trail the generator finds flat ([[map-procedural-ground-handmade-places]]); first test hand-placed on seed 1, rules after he likes the start.
 - Lead's pick on the arms locker: locker holds ammo + the needed part, the weapon is made at the bench (not answered).
 
+**12-20 DECIDED: the game starts at NIGHT, 20:00, fully dark, no last light** ("Start at night. I'm quite sure."; the Lead's 2-3 minutes of last light was turned down). Fires are the only light; fallen trees lie ready to drag to a fire. Procedural wreck: yes in principle, hand-placed on seed 1 first. Ordered CRASH-1 v02 to the Level Designer (fire hops, fallen-tree points, locker = ammo + part, night stills).
+
 **How to apply:** check this file before presenting any story, start, goal or ending. [[master-is-alone]] still holds (crew are dead). Tone ([[story-tone-silent-hill]]) not withdrawn.

@@ -1083,3 +1083,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 232 (12-20 night)
 - Level Designer delivered CRASH-1 (59e1cd9e, ArtSource/Levels/CrashSite/v01: FBX 2k tris, plan, two stills, points.json, README cons first). Plan + still sent to the director. Not imported: ground flatness at the seed 1 spawn unchecked. Coder 4's FIRST-RAID-1 gate was running. Next: gate FIRST-RAID-1; then order the Coder import of the crash site and the Watcher playground after the director's word on the layout.
+
+## Update 233 (12-20 evening)
+- DECIDED: start at night 20:00, fully dark, no last light; fallen trees to drag to fires; wreck procedural later (hand-placed first). CRASH-1 v02 ordered to the Level Designer (ArtSource/Levels/CrashSite/v02). Coder 4 still finishing FIRST-RAID-1 (regression run); crash-site + Watcher import to the Coder not ordered yet.
