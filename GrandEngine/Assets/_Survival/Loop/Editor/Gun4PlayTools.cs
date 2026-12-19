@@ -1,0 +1,271 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GE.Survival.Core;
+using GE.Survival.FireScene;
+using GE.Survival.Loop.BuildPlay;
+using GE.Survival.Loop.Grid;
+using GE.Survival.Loop.GunPlay;
+using GE.Survival.Loop.Siege;
+using GE.Survival.Swarm;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.Loop.EditorTools
+{
+    // GUN-4 (Lead 12-19: the automatic rifle), WINDOWED with the real cursor lock:
+    //   Unity -projectPath . -executeMethod GE.Survival.Loop.EditorTools.LoopTools.Gun4Gate -logFile <log>        (Survival_GunPlay)
+    //   Unity -projectPath . -executeMethod GE.Survival.Loop.EditorTools.LoopTools.Gun4SiegeGate -logFile <log>   (Survival_SiegePlay)
+    // GunPlay: 0 the numbers and the start (315 carried); 1 key 4 = the rifle, the K screen (its kinds, its sliders); 2 hold = automatic into
+    // the clump (rate, flash, tracers, puffs, the spread grows and settles, the kick); 3 the line, swept; 4 a whole magazine: the last-10
+    // tick, the auto reload (2.0 s, seen + heard); 5 dry: one click + the line per press; the pile tops it up; 6 rule 2 per round;
+    // 7 the bench in the 30 (plain + the heaviest bullet load)
+    // SiegePlay: 1 the box: the rifle's magazines into it and back out; 2 the bench at 200 alive (the swarm kept topped up round him,
+    // a gate-only hold keeps him alive), the rifle held on the nearest
+    public static partial class LoopTools
+    {
+        public static void Gun4Gate() { GateGo(Gun4Run(), GunPlayScenePath, MakeGunPlay); }
+        public static void Gun4SiegeGate() { GateGo(Gun4SiegeRun(), SiegePlayScenePath, MakeSiegePlay); }
+        static void GateGo(IEnumerator run, string scene, System.Action make)
+        {
+            running = true; errors = 0; firstError = ""; fails.Clear();
+            Application.logMessageReceived += OnLog;
+            make(); EditorSceneManager.OpenScene(scene);
+            jobs.Clear(); jobs.Push(run); t0 = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Step;
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        static float Pq(List<float> l, float q) { var s = l.OrderBy(x => x).ToList(); return s.Count == 0 ? 0f : s[Mathf.Clamp(Mathf.RoundToInt(q * (s.Count - 1)), 0, s.Count - 1)]; }
+        static int HeardN(LoopGun gun, string id) { gun.Heard.TryGetValue(id, out int n); return n; }
+
+        static IEnumerator Gun4Run()
+        {
+            float t = Time.time; LoopGun gun = null; BuildPlayRules bp = null;
+            while ((W == null || !W.Ready || I == null || I.Inv == null || (bp = Object.FindAnyObjectByType<BuildPlayRules>()) == null || bp.Relaid < 3 || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready) && Time.time - t < 120f) yield return null;
+            if (gun == null || !gun.Ready) { Check(false, "the gun pad did not come up"); Done(); yield break; }
+            var o = O; var cam = o.Valley.Camera; var pl = o.Valley.Player;
+            gun.SetRush(false);
+            Directory.CreateDirectory(Out + "gun4");
+            Time.captureFramerate = 30;
+            yield return Seconds(2f);
+            GateInput.Begin(); yield return null; yield return null;
+            yield return GateInput.Click(); yield return null;
+            Check(CursorGate.Locked, $"0: the cursor locked ({Cursor.lockState})");
+
+            // ===== 0. the numbers, the start =====
+            var rf = gun.Frames[3];
+            Check(Mathf.Approximately(gun.rifleDamage, 10f) && Mathf.Approximately(gun.rifleRps, 10f) && gun.rifleMag == 45 && Mathf.Approximately(gun.rifleReloadS, 2.0f) && gun.rifleSpareStart == 6 && gun.RifleRounds == 315 && gun.ammoOn,
+                $"0: the rifle's defaults (one place, 'rifle (GUN-4)'): damage {gun.rifleDamage:0}, {gun.rifleRps:0} a second, magazine {gun.rifleMag}, reload {gun.rifleReloadS:0.0} s; he starts with {rf.Mag} in + {gun.RifleMags} spare = {gun.RifleRounds} rounds");
+
+            // ===== 1. key 4, the K screen =====
+            yield return GateInput.Tap(Key.Digit4); yield return Frames(4);
+            Check(gun.FrameNow == GunFrame.Rifle && gun.CurRow.Name == "rifle" && gun.Held != null && gun.Held.gameObject.activeInHierarchy && LoopGun.Takes(GunFrame.Rifle) == ModKind.Bullet,
+                $"1: key 4 = the rifle in his hands ('{gun.LastLine}'), {gun.TakesLine}; hint '{(LoopRig.MouseHint != null ? LoopRig.MouseHint() : "")}'");
+            Check(gun.Fits(GunMod.Pierce) && gun.Fits(GunMod.Bounce) && gun.Fits(GunMod.Spread) && gun.Fits(GunMod.Burst) && !gun.Fits(GunMod.BiggerArea),
+                $"1: it takes the bullet mods and the any-gun ones: pierce, bounce, spread, burst fit; bigger area '{gun.WhyNot(GunMod.BiggerArea)}' (no area without burst)");
+            var held = gun.Held; Shot("gun4/gun4_1_rifle_held", pl.transform.position + pl.transform.right * 1.3f + pl.transform.forward * 1.2f + Vector3.up * 1.6f, held.position, "GUN-4: the rifle in his hands (grey-box: receiver, barrel, stock, magazine, sight)");
+            yield return GateInput.Tap(Key.K); yield return Frames(4);
+            Check(gun.PanelOpen, "1: K opens the panel on the rifle");
+            yield return ScreenStill("gun4/gun4_1_k_rifle", "GUN-4: the K screen with the rifle up: bullet + any-gun mods; its numbers on sliders (damage, rate, magazine, reload, spare, spread, growth, settle, kick)");
+            yield return GateInput.Tap(Key.K); yield return GateInput.Click();
+            Check(!gun.PanelOpen && CursorGate.Locked, "1: K closes, the cursor locked");
+
+            // ===== 2. hold into the clump =====
+            var c1 = gun.ClumpAt[1];
+            pl.Place(c1 - Vector3.forward * 10f + Vector3.up * 0.1f, 0f); yield return Seconds(1.5f);
+            yield return GateInput.LookAt(cam, c1 + Vector3.up * 1.0f, 0.5f);
+            int s0 = gun.RifleShots, h0 = gun.Hits, k0 = GunDummy.Kills, p0 = gun.Pellets, sh0 = HeardN(gun, "rifle_shot"); float tt = Time.time; gun.BloomMaxSeen = 0f;
+            int flashFrames = 0, frames = 0; float kickMax = 0f, bloomMid = 0f;
+            // the clump is a ring (its middle is empty): the aim held on its nearest dummy, as he would
+            var aimD = GunDummy.All.Where(d => !d.Rusher && !d.Down && Vector3.Distance(d.Home, c1) < 3f).OrderBy(d => Vector3.Distance(d.transform.position, pl.transform.position)).First();
+            yield return GateInput.LookAt(cam, aimD.Centre, 0.5f); tt = Time.time;
+            GateInput.Mouse(true);
+            while (Time.time - tt < 2.0f)
+            {
+                if (aimD.Down) aimD = GunDummy.All.Where(d => !d.Rusher && !d.Down && Vector3.Distance(d.Home, c1) < 3f).OrderBy(d => Vector3.Distance(d.transform.position, pl.transform.position)).FirstOrDefault() ?? aimD;
+                AimStep(cam, aimD.Centre, 1f);
+                yield return null; frames++; var fl = gun.Held.Find("muzzle/flash"); if (fl && fl.gameObject.activeInHierarchy) flashFrames++; kickMax = Mathf.Max(kickMax, gun.KickNow);
+                if (frames == 30) { bloomMid = gun.Bloom; yield return ScreenStill("gun4/gun4_2_auto_clump", "GUN-4: holding the trigger into a clump at 10 m: the flash, tracers, hit puffs; the count bottom right"); }
+            }
+            GateInput.Mouse(false); float held2 = Time.time - tt; int shots = gun.RifleShots - s0;
+            float bloomEnd = gun.Bloom; yield return Seconds(1.0f); float bloomRest = gun.Bloom;
+            Check(shots >= 18 && shots <= 23 && gun.Pellets - p0 == shots && gun.Hits - h0 >= shots / 2 && flashFrames >= shots * 0.8f,
+                $"2: held {held2:0.0} s: {shots} rounds ({shots / held2:0.0} a second), {gun.Pellets - p0} tracers, {gun.Hits - h0} hits (each a spark puff), {GunDummy.Kills - k0} dummies down; the flash up {flashFrames} of {frames} frames");
+            Check(gun.BloomMaxSeen > 2f && bloomMid > 0.5f && bloomRest < 0.01f && kickMax > 0.5f,
+                $"2: the spread grows while held (+{bloomMid:0.0} deg at 1 s, +{gun.BloomMaxSeen:0.0} most, +{bloomEnd:0.0} at release) and settles 1 s after ({bloomRest:0.00}); the view kick {kickMax:0.0} x {gun.rifleKickDeg:0.0} deg a round, back by itself");
+            Check(HeardN(gun, "rifle_shot") - sh0 == shots && LoopGun.Has("rifle_shot") && !gun.HeardStandIn.Contains("rifle_shot"), $"2: heard rifle_shot x{HeardN(gun, "rifle_shot") - sh0} (the real recorded CC0 shot, one per round)");
+
+            // ===== 3. the line: swept left to right =====
+            yield return Seconds(4.5f); // the clump stands up again
+            var line0 = GunDummy.All.Where(d => d.name.Contains("line 0")).OrderBy(d => d.Home.x).ToList();
+            pl.Place(new Vector3(0f, 0f, -4f) + Vector3.up * 0.1f, 0f); yield return Seconds(1.0f);
+            int lk0 = GunDummy.Kills, ls0 = gun.RifleShots, lh0 = gun.Hits; gun.GateFill();
+            GateInput.Mouse(true);
+            foreach (var d in line0) { float ta = Time.time; while (Time.time - ta < 0.55f) { AimStep(cam, d.Centre, 1.5f); yield return null; } if (d == line0[2]) yield return ScreenStill("gun4/gun4_3_line_sweep", "GUN-4: sweeping the moving line on the hold"); }
+            GateInput.Mouse(false); yield return Frames(6);
+            Check(GunDummy.Kills - lk0 >= 3, $"3: the line swept on one hold: {gun.RifleShots - ls0} rounds, {gun.Hits - lh0} hits, {GunDummy.Kills - lk0} of {line0.Count} down");
+
+            // ===== 4. a whole magazine: the last ten, the reload =====
+            yield return Seconds(4.5f);
+            pl.Place(c1 - Vector3.forward * 10f + Vector3.up * 0.1f, 0f); yield return Seconds(1f);
+            yield return GateInput.LookAt(cam, c1 + Vector3.up * 1.0f, 0.5f);
+            gun.GateFill(); int spare0 = gun.RifleMags, lt0 = gun.LowTicks, rl0 = HeardN(gun, "rifle_reload"), rs0 = gun.Reloads; bool lowStill = false;
+            GateInput.Mouse(true); tt = Time.time;
+            while (!gun.Reloading && Time.time - tt < 8f) { yield return null; if (!lowStill && gun.InMag > 0 && gun.InMag <= 6) { lowStill = true; yield return ScreenStill("gun4/gun4_4_last_rounds", "GUN-4: the last rounds: the count turns orange, a dry tick under each shot"); } }
+            float emptyAt = Time.time - tt; float r0t = Time.time; int lowTicks = gun.LowTicks - lt0;
+            yield return Frames(10); yield return ScreenStill("gun4/gun4_4_reloading", "GUN-4: the magazine ran out: the reload starts by itself; RELOADING and its bar, the magazine out of the gun");
+            while (gun.Reloading && Time.time - r0t < 5f) yield return null;
+            float reloadTook = Time.time - r0t; int afterMag = gun.InMag;
+            yield return Seconds(0.3f); GateInput.Mouse(false);
+            Check(emptyAt > 4.0f && emptyAt < 5.2f && lowTicks == 10 && reloadTook > 1.85f && reloadTook < 2.2f && afterMag >= 44 /* held through: the next round goes the frame the reload ends */ && gun.RifleMags == spare0 - 1 && HeardN(gun, "rifle_reload") > rl0 && gun.Reloads == rs0 + 1,
+                $"4: 45 rounds in {emptyAt:0.0} s; the last {lowTicks} with the dry tick; the reload by itself, {reloadTook:0.00} s (heard rifle_reload), {afterMag} in (still held: firing again at once), spare {spare0} -> {gun.RifleMags}");
+
+            // ===== 5. dry: a click and the line per press; the pile tops it up =====
+            yield return Seconds(4.5f);
+            int handed = gun.HandOverRifle(); gun.GateEmpty(); int dc0 = gun.DryClicks, em0 = HeardN(gun, "rifle_empty");
+            GateInput.Mouse(true); yield return Seconds(1.0f); int oneHold = gun.DryClicks - dc0; string dryLine = gun.LastLine;
+            yield return ScreenStill("gun4/gun4_5_empty", "GUN-4: dry and nothing to load: EMPTY in red, one click, the line");
+            GateInput.Mouse(false); yield return Frames(4); yield return GateInput.Click(); yield return Frames(4);
+            Check(oneHold == 1 && gun.DryClicks - dc0 == 2 && HeardN(gun, "rifle_empty") - em0 >= 2 && dryLine.Contains("empty"),
+                $"5: dry ({handed} spare taken off him): a 1 s hold = {oneHold} click, a second press = 1 more; heard rifle_empty; '{dryLine}'");
+            int pt0 = gun.PileTakes; pl.Place(gun.PilePos + Vector3.up * 0.2f, 0f); yield return Seconds(1.2f);
+            Check(gun.PileTakes > pt0 && gun.RifleMags > 0 && (gun.Reloading || gun.InMag > 0), $"5: over the pile: '{gun.LastLine}'; {gun.RifleMags} rifle magazines, the reload started by itself ({gun.Reloading})");
+            yield return Seconds(2.5f);
+            gun.TopUpRifle(99);
+
+            // ===== 6. rule 2 per round: spread + burst into a still, tight clump =====
+            gun.ClearMods(); gun.SlotMod(GunMod.Spread); gun.SlotMod(GunMod.Burst);
+            var tight = GunDummy.All.Where(d => !d.Rusher && Vector3.Distance(d.Home, c1) < 3f).Take(7).ToArray();
+            for (int i = 0; i < tight.Length; i++) { var q = i == 0 ? c1 : c1 + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 0.75f; q.y = o.Valley.Ground.SurfaceHeight(q.x, q.z); tight[i].PathM = 0f; tight[i].maxHp = 500f; tight[i].Rush(q); }
+            pl.Place(c1 - Vector3.forward * 9f + Vector3.up * 0.1f, 0f); yield return Seconds(1.5f);
+            yield return GateInput.LookAt(cam, c1 + Vector3.up * 1.0f, 0.5f); gun.GateFill();
+            int pu0 = gun.PullNo, rs6 = gun.RifleShots, sp6 = gun.BurstSpared; int worst = 0;
+            GateInput.Mouse(true); tt = Time.time;
+            while (Time.time - tt < 1.0f) { yield return null; if (gun.BurstOnBody.Count > 0) worst = Mathf.Max(worst, gun.BurstOnBody.Values.Max()); }
+            GateInput.Mouse(false); yield return Frames(4);
+            foreach (var d in tight) d.maxHp = 20f;
+            Check(gun.PullNo - pu0 == gun.RifleShots - rs6 && worst == 1 && gun.BurstSpared > sp6,
+                $"6: rule 2 on the rifle: {gun.RifleShots - rs6} rounds = {gun.PullNo - pu0} pulls; at most {worst} burst blast on one body per round ({gun.BurstSpared - sp6} passed over); line '{gun.EffectLine()}'");
+            gun.ClearMods();
+
+            // ===== 7. the bench in the 30 =====
+            yield return Gun4Bench(gun, pl, cam);
+            Debug.Log($"LOOPC GUN heard stand-ins: {(gun.HeardStandIn.Count == 0 ? "none" : string.Join(", ", gun.HeardStandIn))}");
+            Done();
+        }
+
+        static IEnumerator Gun4Bench(LoopGun gun, Walker pl, FollowCamera cam)
+        {
+            var c = gun.ClumpAt[1]; int i = 0;
+            foreach (var d in GunDummy.All)
+            {
+                if (d.Rusher) continue;
+                float a = i * 2.39996f, r = 0.75f * Mathf.Sqrt(i + 0.5f); i++;
+                d.Home = c + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); d.PathKind = 0; d.PathM = 0.4f; d.SpeedMs = 0.4f; d.respawnS = 2f;
+            }
+            gun.SetAmmo(false);
+            var loads = new[] { new GunMod[0], new[] { GunMod.Spread, GunMod.Spread, GunMod.Bounce, GunMod.Bounce, GunMod.Burst, GunMod.Burst } };
+            foreach (var mods in loads)
+            {
+                gun.ClearMods(); foreach (var m in mods) gun.SlotMod(m);
+                pl.Place(c - Vector3.forward * 10f + Vector3.up * 0.1f, 0f); yield return Frames(6);
+                yield return Seconds(2.5f);
+                yield return GateInput.LookAt(cam, c + Vector3.up * 1.0f, 2f);
+                Time.captureFramerate = 0;
+                var calm = new List<float>(); for (int k = 0; k < 60; k++) { yield return null; calm.Add(Time.unscaledDeltaTime * 1000f); }
+                var fire = new List<float>(); int h0 = gun.Hits, b0 = gun.Bounces, bl0 = gun.Blasts, s0 = gun.RifleShots, k0 = GunDummy.Kills;
+                GateInput.Mouse(true); float t0b = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0b < 6f) { yield return null; fire.Add(Time.unscaledDeltaTime * 1000f); if (gun.InMag < 5) gun.GateFill(); }
+                GateInput.Mouse(false);
+                Time.captureFramerate = 30; gun.GateHeal();
+                string name = mods.Length == 0 ? "plain" : string.Join("+", mods.Select(m => m.ToString().ToLowerInvariant()));
+                Debug.Log($"LOOPC GUN4 BENCH rifle {name} in the 30: calm {calm.Average():0.0} ms mean; firing 6 s ({gun.RifleShots - s0} rounds) {fire.Average():0.0} ms mean, {Pq(fire, 0.95f):0.0} p95, {fire.Max():0.0} max; {gun.Hits - h0} hits, {gun.Bounces - b0} bounces, {gun.Blasts - bl0} blasts, {GunDummy.Kills - k0} dummies down");
+                if (mods.Length > 0) Shot("gun4/gun4_7_bench_heavy", pl.transform.position + Vector3.up * 4f + pl.transform.right * 5f, c + Vector3.up * 0.8f, "GUN-4: the bench: the rifle's heaviest bullet load in the clump of 30");
+                Check(Pq(fire, 0.95f) < 33.4f, $"7: rifle {name}: p95 {Pq(fire, 0.95f):0.0} ms while firing in the 30 (under 33 ms = 30 fps)");
+            }
+            gun.SetAmmo(true);
+        }
+
+        static IEnumerator Gun4SiegeRun()
+        {
+            float t = Time.time; LoopGun gun = null; GridBuild g = null; SiegeRules rules = null; SwarmRig rig = null;
+            while ((W == null || !W.Ready || I == null || I.Inv == null || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready || (g = Object.FindAnyObjectByType<GridBuild>()) == null || (rules = Object.FindAnyObjectByType<SiegeRules>()) == null || rules.StartAt == Vector3.zero || (rig = Object.FindAnyObjectByType<SwarmRig>()) == null) && Time.time - t < 180f) yield return null;
+            if (rules == null || g == null || rig == null || gun == null) { Check(false, "the siege scene did not come up"); Done(); yield break; }
+            var o = O; var cam = o.Valley.Camera; var pl = o.Valley.Player; var cb = Object.FindAnyObjectByType<ColdBody>();
+            Directory.CreateDirectory(Out + "gun4");
+            Time.captureFramerate = 30;
+            GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
+            Check(gun.RifleRounds == 315, $"0: the siege start pack: the rifle {gun.Frames[3].Mag} + {gun.RifleMags} magazines = {gun.RifleRounds} rounds ({gun.Mags} pistol magazines, {gun.Shells} shells)");
+
+            // ===== 1. the box: a slab, the box on it, his rifle magazines in and back out =====
+            var me = pl.transform.position; var fwd = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
+            // a flat spot round him (the slab refuses a slope): 3 m out, every 30 deg, then 5 m out
+            var slabAt = me; g.Hold(GridBuild.Piece.Slab);
+            for (int tr = 0; tr < 24 && g.Slabs.Count == 0; tr++)
+            {
+                var dir0 = Quaternion.Euler(0f, tr * 30f, 0f) * fwd; slabAt = me + dir0 * (tr < 12 ? 3f : 5f); slabAt.y = o.Valley.Ground.SurfaceHeight(slabAt.x, slabAt.z);
+                yield return GateInput.LookAt(cam, slabAt, 1.5f); yield return Frames(4); GridBuild.GateLeft = true; yield return Frames(4);
+                if (g.Slabs.Count == 0) Debug.Log($"LOOPC GUN4 slab try {tr}: '{g.LastLine}'"); else fwd = dir0;
+            }
+            var slab = g.Slabs.FirstOrDefault();
+            Debug.Log($"LOOPC GUN4 slabs {g.Slabs.Count}; '{g.LastLine}'");
+            // the box on a flat cell of the slab, nearest him; he stands 2 m off it
+            var boxAt = slabAt;
+            if (slab != null)
+            {
+                var cells = slab.Cells.Where(kv => kv.Value.Valid).Select(kv => g.CellWorld(slab, new Vector2(kv.Key.x, kv.Key.y))).OrderBy(c => FlatD(c, me)).ToList();
+                if (cells.Count > 0) boxAt = cells[0];
+                var from = boxAt + (FlatD(me, boxAt) > 0.5f ? Vector3.ProjectOnPlane(me - boxAt, Vector3.up).normalized : -fwd) * 2f; from.y = o.Valley.Ground.SurfaceHeight(from.x, from.z);
+                pl.Place(from + Vector3.up * 0.2f, 0f); yield return Frames(6); fwd = Vector3.ProjectOnPlane(boxAt - from, Vector3.up).normalized;
+            }
+            g.Hold(GridBuild.Piece.Box); boxAt.y = o.Valley.Ground.SurfaceHeight(boxAt.x, boxAt.z) + 0.05f;
+            yield return GateInput.LookAt(cam, boxAt, 1f); yield return Frames(3); GridBuild.GateLeft = true; yield return Frames(4);
+            var box = g.Boxes.FirstOrDefault(); int carried = gun.RifleMags;
+            if (box != null) { yield return GateInput.LookAt(cam, box.Root.position + Vector3.up * 0.25f, 1f); yield return Frames(3); GridBuild.GateLeft = true; yield return Frames(4); }
+            g.Hold(GridBuild.Piece.None); yield return Frames(3);
+            Check(slab != null && box != null && box.Rifle == carried && gun.RifleMags == 0, $"1: the box set and filled: it holds {box?.Mags} magazines, {box?.Shells} shells, {box?.Rifle} rifle magazines (he carried {carried}); '{g.LastLine}'");
+            if (box != null)
+            {
+                yield return GateInput.Tap(Key.Digit4); yield return Frames(4);
+                var off = box.Root.position + fwd * 4f; off.y = o.Valley.Ground.SurfaceHeight(off.x, off.z); pl.Place(off + Vector3.up * 0.2f, 0f); yield return Frames(10);
+                gun.GateEmpty(); int bt0 = g.BoxTakes;
+                yield return GateInput.WalkTo(cam, pl.transform, box.Root.position, 0.7f, 6f); yield return Frames(6);
+                Check(g.BoxTakes > bt0 && gun.RifleMags > 0 && (gun.Reloading || gun.InMag > 0), $"1: dry, he walks up to it: '{g.LastLine}'; {gun.RifleMags} rifle magazines, reloading {gun.Reloading}; the box keeps {box.Rifle}");
+                yield return ScreenStill("gun4/gun4_s1_box_topup", "GUN-4: at the ammo box, dry: it tops the rifle up (the line says rifle magazines)");
+                gun.TopUpRifle(99, -1);
+            }
+
+            // ===== 2. the bench at 200 alive: the swarm kept topped up round him; the rifle held on the nearest =====
+            yield return GateInput.Tap(Key.Digit4); gun.SetAmmo(false);
+            var stand = pl.transform.position; int want = 200; var realMs = new List<float>(); var at200 = new List<float>();
+            float lastReal = Time.realtimeSinceStartup, tb = Time.time; int kills0 = rig.Kills, shots0 = gun.RifleShots, hits0 = gun.Hits, most = 0; bool still = false;
+            while (Time.time - tb < 60f)
+            {
+                if (cb) { cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; } gun.GateHeal(); // gate-only: he stays up, the bench is about the frame time
+                if (rig.Alive < want)
+                {
+                    // a group of 20 from a random side, 26-34 m out
+                    var dir = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward; var at = stand + dir * Random.Range(26f, 34f);
+                    rig.SpawnGroup(at, stand - at, Mathf.Min(20, want - rig.Alive), Random.value < 0.5f ? SwarmRig.Shape.Clump : SwarmRig.Shape.Line);
+                }
+                most = Mathf.Max(most, rig.Alive);
+                float now = Time.realtimeSinceStartup; float ms = (now - lastReal) * 1000f; lastReal = now;
+                if (Time.time - tb > 3f) { realMs.Add(ms); if (rig.Alive >= 190) at200.Add(ms); }
+                int best = -1; float bd = 40f; var p = pl.transform.position;
+                for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; float dk = FlatD(rig.Pos[k], p); if (dk < bd) { bd = dk; best = k; } }
+                if (best >= 0) { AimStep(cam, rig.Pos[best] + Vector3.up * (rig.settings.bellyM + rig.settings.bodyM.z * 0.5f), 4f); GateInput.Mouse(true); } else GateInput.Mouse(false); // held on while one is in range: the steady load
+                if (!still && rig.Alive >= 190 && Time.time - tb > 12f) { still = true; Shot("gun4/gun4_s2_siege_200", p + Vector3.up * 9f - Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized * 10f, p, $"GUN-4: the rifle held into the swarm, {rig.Alive} alive round him"); }
+                yield return null;
+            }
+            GateInput.Mouse(false);
+            float Mean(List<float> l) => l.Count == 0 ? 0f : l.Average();
+            Debug.Log($"LOOPC GUN4 SIEGE BENCH (real frame time, windowed, 30 fps capture): 60 s, most alive {most}; all {Mean(realMs):0.0} ms mean, {Pq(realMs, 0.95f):0.0} p95, {(realMs.Count > 0 ? realMs.Max() : 0f):0.0} max over {realMs.Count} frames; with 190+ alive {Mean(at200):0.0} ms mean, {Pq(at200, 0.95f):0.0} p95 over {at200.Count} frames; rounds {gun.RifleShots - shots0}, hits {gun.Hits - hits0}, killed {rig.Kills - kills0}");
+            Check(most >= 195 && at200.Count > 300 && Pq(at200, 0.95f) < 40f, $"2: the rifle held in the siege at {most} alive: p95 {Pq(at200, 0.95f):0.0} ms over {at200.Count} frames at 190+ (rounds {gun.RifleShots - shots0}, killed {rig.Kills - kills0})");
+            gun.SetAmmo(true);
+            Done();
+        }
+    }
+}
