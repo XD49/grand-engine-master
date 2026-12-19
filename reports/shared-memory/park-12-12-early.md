@@ -981,3 +981,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director: try player-first targeting; fence = exactly the Minecraft stone wall shape in wood (see [[siege-play-1-verdict-12-19]]). Mock-up shown in chat, waiting for his yes + wall height answer.
 - SWARM-2 ordered to Coder 4: player-first targeting, thaw stops when the fire is out, stuck fix. When it passes: Coder 2 merges into survival/siege-join for the laptop.
 - Not ordered yet: wall rework (after his yes on the mock-up), dodge, rifle, Helldivers ammo baseline, mods per frame.
+
+## Update 211 (12-19)
+- Director approved the fence mock-up; height 1 cell, stackable to any height, windows by leaving cells empty; enemies climb 1-high walls ([[build-grid-block-idea]]).
+- Ordered: GRID-2 to Coder 2 (fence shape, stacking, height query in GE.Survival.Core, stand on tops). Queued for Coder 4 after SWARM-2: SWARM-3 climb 1-high walls.
+- Research files re-sent to him (weapon draft, sim results, PoE study); the 8 draft questions still unanswered.
+- Not ordered: dodge, rifle, Helldivers ammo baseline, mods per frame.
