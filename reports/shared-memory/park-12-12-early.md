@@ -1185,3 +1185,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 4 now: FALL-1 -> PILE-1. Coder 3 (local_99a8599c): seed 1 run going, uses Watcher v04 + CrashSite v02 grey-boxes.
 - Written for his morning: reports/design/stick-cost-proposal-12-20.md (stack 50 everywhere; wall 2, floor 1, stair 2, box 2). STILL OWED: 8-tier balance table, weapon scope v2.
 - MORNING REPORT must cover: stair + floor fixes, quiet window/fall hurt/pile try, Watcher stills at 3 heights, stick proposal, floor reach 3-vs-quarter call, blast radius call, two-hand hold yes/no.
+
+## Update 256 (12-20 ~06:00) laptop = siege-join 3db51c34
+- LAPTOP READY: survival/siege-join @ 3db51c34 = FLOOR-1b + STAIR-1 (Art's model, W-only, 3 sticks, R turns) + PULSE-1b (quiet window, real blast sounds). PASSED the Lead's gate on stills. Editor on Survival_SiegePlay, not in Play.
+- FALL-1a (coder4/pull1-wip e4b06588) PASSED: fall hurt + climbMaxM 1.1 (code default, all scenes). Coder 2 asked to merge it into siege-join (not confirmed). Coder 4: PILE-1 now, FALL-1b (capped lines + SND-FALL-1 clips, main 85a284df) when it merges siege-join; then 1 h logging grant in Fire/WoodFire.cs for the H2 relight bug (doused twig relit with no flame within 8 m).
+- Stair gaps for him: he never stands flat on a 1-unit landing in the turn; level-2 stair on a thin pole; step slider changes walk only; swarm hops the stair like a 1 m wall (21 climbs / 11 bites in 25 s).
+- Coder 3: 5 world runs chained (seeds 1,2,3,7 + switch-off proof), no report yet.
