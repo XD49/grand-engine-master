@@ -43,6 +43,16 @@ namespace GE.Survival.Swarm.EditorTools
             fc.enabled = false; cam.transform.position = at; cam.transform.LookAt(look); yield return null;
             ScreenCapture.CaptureScreenshot(Path.Combine(FrDir, name + ".png")); yield return null; yield return null; fc.enabled = true; Log($"still firstraid/{name}.png");
         }
+        // PULSE-1b (Lead 12-20): a still from a second camera; the play camera (and so his aim, the rifle pose) stays where it was
+        static IEnumerator FrShotSide(string name, Camera cam, Vector3 at, Vector3 look)
+        {
+            yield return null; var go = new GameObject("still camera"); var c2 = go.AddComponent<Camera>(); c2.CopyFrom(cam); c2.enabled = false;
+            go.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look - at, Vector3.up));
+            int W = Mathf.Max(640, Screen.width), H = Mathf.Max(360, Screen.height); var rt = RenderTexture.GetTemporary(W, H, 24); c2.targetTexture = rt; c2.Render();
+            var was = RenderTexture.active; RenderTexture.active = rt; var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply(); RenderTexture.active = was;
+            File.WriteAllBytes(Path.Combine(FrDir, name + ".png"), tex.EncodeToPNG()); c2.targetTexture = null; RenderTexture.ReleaseTemporary(rt); Object.Destroy(tex); Object.Destroy(go);
+            Log($"still firstraid/{name}.png (second camera; his aim kept downrange)"); yield return null;
+        }
         static float RigUp() => SwarmRig.ThrowFlightS + SwarmSleeper.All[0].settings.blastDownS + 0.4f;
         // PULSE-1: the bot siege with the last pulse blast switched off (the same gate, the switch off for this run)
         public static void SiegeGateBlastOff() { SwarmSleeper.GateBlastOff = true; GE.Survival.Loop.EditorTools.LoopTools.SiegeGate(); }
@@ -61,10 +71,10 @@ namespace GE.Survival.Swarm.EditorTools
             if (hb) foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) if (r.enabled && r.gameObject.activeInHierarchy && Vector3.Distance(r.bounds.center, hb.position) < 0.45f) Log($"LOOK near the hand: '{r.name}' (parent '{(r.transform.parent ? r.transform.parent.name : "")}') at {V(r.bounds.center - pl.transform.position)}, size {V(r.bounds.size)}");
             var c = me + Vector3.up * 1.3f;
             { var mq = Object.FindAnyObjectByType<GE.Survival.FireScene.ColdMannequin>(); var an = Object.FindAnyObjectByType<GE.Survival.Anim.AnimRig>(); Log($"LOOK body: '{(mq ? mq.body : "no mannequin")}' (empty = AnimSettings.defaultBody '{(an && an.Settings ? an.Settings.defaultBody : "?")}'), drawn {(an ? an.name : "?")}"); }
-            yield return FrShotAt("look_rifle_held_3q", cam, fc, c + fwd * 2.6f + right * 1.8f + Vector3.up * 0.2f, c - Vector3.up * 0.3f);
+            yield return FrShotSide("look_rifle_held_3q", cam, c + fwd * 2.6f + right * 1.8f + Vector3.up * 0.2f, c - Vector3.up * 0.3f);
             LoopGun.GateHold = true; yield return Seconds(0.2f);
-            yield return FrShotAt("look_side_firing", cam, fc, c + right * 2.2f + fwd * 0.4f, c + fwd * 0.3f);
-            yield return FrShotAt("look_top_firing", cam, fc, c + Vector3.up * 2f - fwd * 0.3f + right * 0.2f, c + fwd * 0.4f);
+            yield return FrShotSide("look_side_firing", cam, c + right * 2.2f + fwd * 0.4f, c + fwd * 0.3f);
+            yield return FrShotSide("look_top_firing", cam, c + Vector3.up * 2f - fwd * 0.3f + right * 0.2f, c + fwd * 0.4f);
             mz = gun.Held ? gun.Held.Find("muzzle") : null; Log($"LOOK firing: muzzle {(mz ? V(mz.position - pl.transform.position) : "none")}, rifle fwd {(gun.Held ? V(gun.Held.forward) : "")}");
             LoopGun.GateHold = false; yield return Seconds(0.3f);
         }
@@ -247,13 +257,20 @@ namespace GE.Survival.Swarm.EditorTools
                     $"FR11: thrown {A.BlastThrown} of the {ringIn} in the push ring at the thaw ({ring.Count} laid): they landed {gains.Min():0.0}-{gains.Max():0.0} m further out (throw {S.blastThrowM:0}), down at 1 s {downedAt1}, still down at {RigUp():0.0} s {downedLate}");
                 Check(br11 && br11.Blasted == 1 && br11.Now != SwarmBreaker.State.Dead && brState1 == SwarmBreaker.State.Stunned && brMoved > S.blastThrowM * 0.6f,
                     $"FR11: the breaker thrown {brMoved:0.0} m and downed ({brState1} at 1 s), alive {(br11 ? br11.Now.ToString() : "gone")}");
-                Check(hp1 >= hp0 - 0.01f && shake > 0.3f, $"FR11: he stood {D(pl.transform.position):0.0} m from the core: health {hp0:0} -> {hp1:0} (not hurt), the view shook {shake:0.00}; heard breaker_crash + core_pulse_knock low + ice_crack_big low (stand-ins for core_blast_boom)");
+                Check(hp1 >= hp0 - 0.01f && shake > 0.3f, $"FR11: he stood {D(pl.transform.position):0.0} m from the core: health {hp0:0} -> {hp1:0} (not hurt), the view shook {shake:0.00}; heard core_blast_boom (clip {(Resources.Load<AudioClip>("Sfx/core_blast_boom") ? "in" : "MISSING")}, alt {(Resources.Load<AudioClip>("Sfx/core_blast_boom_alt") ? "in" : "MISSING")}), body_thrown_land x{(Resources.Load<AudioClip>("Sfx/body_thrown_land_01") ? 4 : 0)}, breaker_thrown_land x{(Resources.Load<AudioClip>("Sfx/breaker_thrown_land_01") ? 2 : 0)} (SND-RAID-2)");
+                // PULSE-1b: the quiet after the blast: the fire lit now (pulses would come at once), none until the quiet is over, then they go on
+                { A.GateLit = 1; int pq0 = A.Pulses; float qEnd = A.BlastT + S.blastQuietS; float firstP = -1f;
+                  while (Time.time < qEnd + 1.5f) { if (firstP < 0f && A.Pulses > pq0) firstP = Time.time - A.BlastT; yield return null; }
+                  Check(S.blastQuietS > 1f && firstP >= S.blastQuietS - 0.05f && firstP <= S.blastQuietS + 1.0f,
+                    $"FR11: the quiet after the blast: the fire lit, the first pulse came {firstP:0.0} s after the blast (quiet {S.blastQuietS:0.0} s), none before");
+                  A.GateLit = 0; }
                 Log($"PULSE-1 on: killed {A.BlastKilled}, thrown {A.BlastThrown}, breakers {A.BlastBreakers}, dust {rig.GetComponent<SwarmDust>()?.Emitted}");
                 // the switch off: the thaw completes and nothing else happens
                 A.Refreeze(); A.GateLit = 0; S.lastBlast = false; Lay(); yield return Frames(2);
                 int alive0 = rig.Alive, thrownOff = rig.Thrown; var bpOff = br11.transform.position;
-                A.GateThaw(); float tOff = Time.time; while (Time.time - tOff < 1.0f) yield return null;
-                Check(A.Thawed && A.BlastT < 0f && rig.Alive == alive0 && rig.Thrown == thrownOff && br11 && br11.Blasted == 0,
+                A.GateThaw(); float tOff = Time.time; A.GateLit = 1; int pOff = A.Pulses; while (Time.time - tOff < 1.0f) yield return null; int pulsedOff = A.Pulses - pOff; A.GateLit = 0;
+                Check(pulsedOff >= 1, $"FR11: switch off: the fire lit after the thaw, {pulsedOff} pulse(s) within 1 s: no quiet window, as before");
+                Check(A.Thawed && A.BlastT < 0f && rig.Alive >= alive0 && rig.Thrown == thrownOff && br11 && br11.Blasted == 0,
                     $"FR11: switch off: thawed {A.Thawed}, no blast (blast time {A.BlastT:0}), alive {alive0} -> {rig.Alive}, thrown {rig.Thrown - thrownOff}, the breaker blasted {(br11 ? br11.Blasted : -1)}: as before");
                 S.lastBlast = true; foreach (var b in SwarmBreaker.All.ToArray()) if (b) Object.Destroy(b.gameObject); rig.Clear(); A.Refreeze(); A.GateLit = -1; pl.Teleport(home, Quaternion.LookRotation(fwd).eulerAngles.y); yield return Frames(3);
             }

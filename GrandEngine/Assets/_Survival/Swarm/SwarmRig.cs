@@ -605,7 +605,7 @@ namespace GE.Survival.Swarm
         // lies on its side, then gets up. While thrown or down it is out of the flow, the keep-apart and the wall push
         public const float ThrowFlightS = 0.55f;
         public readonly float[] DownUntil = new float[Max]; readonly float[] throwT0 = new float[Max]; readonly Vector3[] throwA = new Vector3[Max], throwB = new Vector3[Max];
-        public int Thrown { get; private set; } // read-out (gates)
+        public int Thrown { get; private set; } float landSndT = -9f; // read-out (gates)
         public bool Downed(int k) => Time.time < DownUntil[k];
         bool Air(int k) => climbT0[k] > 0f || Time.time < DownUntil[k];
         public void Throw(int k, Vector3 dir, float distM, float downS)
@@ -621,13 +621,15 @@ namespace GE.Survival.Swarm
         bool ThrowStep(int k)
         {
             float now = Time.time; if (now >= DownUntil[k]) return false;
-            float u = Mathf.Clamp01((now - throwT0[k]) / ThrowFlightS); var p = Vector3.Lerp(throwA[k], throwB[k], u); var g = Host.Ground;
+            float u = Mathf.Clamp01((now - Mathf.Abs(throwT0[k])) / ThrowFlightS); var p = Vector3.Lerp(throwA[k], throwB[k], u); var g = Host.Ground;
+            /* PULSE-1b: the landing heard (SND-RAID-2 body_thrown_land), at most one every 0.06 s so a whole ring landing is not a wall of sound */
+            if (u >= 1f && throwT0[k] > 0f) { throwT0[k] = -throwT0[k]; if (now - landSndT > 0.06f) { landSndT = now; Sfx.Play("body_thrown_land", throwB[k], 0.8f, Random.Range(0.9f, 1.05f)); } }
             p.y = (g != null ? g.SurfaceHeight(p.x, p.z) : p.y) + 4f * 1.3f * u * (1f - u); Pos[k] = p; Vel[k] = Vector3.zero; return true;
         }
         /* seen: it tumbles in the air, lies on its side, rights itself in the last 0.3 s */
         float DownRoll(int k, float now)
         {
-            if (now >= DownUntil[k]) return 0f; float t = now - throwT0[k];
+            if (now >= DownUntil[k]) return 0f; float t = now - Mathf.Abs(throwT0[k]);
             if (t < ThrowFlightS) return t / ThrowFlightS * 430f;
             return Mathf.Lerp(0f, 70f, Mathf.Clamp01((DownUntil[k] - now) / 0.3f));
         }
