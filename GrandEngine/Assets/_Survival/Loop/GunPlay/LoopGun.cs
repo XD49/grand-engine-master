@@ -10,6 +10,8 @@ namespace GE.Survival.Loop.GunPlay
     [System.Flags] public enum AttackType { None = 0, Projectile = 1, Blast = 2, Slash = 4 }
     public enum GunMod { None, Spread, Pierce, Bounce, Burst, BiggerArea }
     public enum GunFrame { Pistol = 0, Launcher = 1, Axe = 2 }
+    // GUN-3 (director's Draft 1 rule 4): mods by KIND. A gun lists the kinds it takes; a mod of another kind is refused (greyed, with why)
+    [System.Flags] public enum ModKind { None = 0, Bullet = 1, Explosive = 2, Any = 3 }
 
     // GUN-PLAY-2 (Lead + director 12-19): the weapon FRAMES of the playground Survival_GunPlay.
     // Attacks have TYPES (Path of Exile tags); a frame is a row with its types, a mod is a row with the types it fits and its drawback
@@ -46,16 +48,16 @@ namespace GE.Survival.Loop.GunPlay
         {
             new ModRow { Mod = GunMod.Spread, Name = "spread", Fits = AttackType.Projectile, Only = "projectile only", ALabel = "damage each", A = 0.55f, AMin = 0.1f, AMax = 1f, BLabel = "" },
             new ModRow { Mod = GunMod.Pierce, Name = "pierce", Fits = AttackType.Projectile | AttackType.Slash, Only = "projectile or slash", ALabel = "cost per body", A = 0.2f, AMin = 0f, AMax = 0.8f, BLabel = "" },
-            new ModRow { Mod = GunMod.Bounce, Name = "bounce", Fits = AttackType.Projectile | AttackType.Slash, Only = "projectile or slash", ALabel = "carried per jump", A = 0.65f, AMin = 0.1f, AMax = 1f, BLabel = "" },
+            new ModRow { Mod = GunMod.Bounce, Name = "bounce", Fits = AttackType.Projectile | AttackType.Slash, Only = "projectile or slash", ALabel = "carried per jump", A = 0.55f, AMin = 0.1f, AMax = 1f, BLabel = "" },
             new ModRow { Mod = GunMod.Burst, Name = "burst", Fits = AttackType.Projectile | AttackType.Slash, Only = "projectile or slash (not on a blast)", ALabel = "direct hit", A = 0.8f, AMin = 0.1f, AMax = 1f, BLabel = "blast to others", B = 0.45f, BMin = 0.05f, BMax = 1f },
             new ModRow { Mod = GunMod.BiggerArea, Name = "bigger area", Fits = AttackType.Blast | AttackType.Slash, Only = "an area only: blast, slash, or with burst", ALabel = "area x", A = 1.5f, AMin = 1f, AMax = 3f, BLabel = "damage", B = 0.7f, BMin = 0.1f, BMax = 1f },
         };
         [Header("pistol")] public int pistolMag = 14; public float pistolReloadS = 1.4f, minShotS = 0.12f, rangeM = 90f, damage = 10f, weakX = 2f;
         [Header("launcher")] public float shellSpeed = 24f, shellG = 9.81f, shellR = 0.12f, blastR = 3f, blastDmg = 30f, launcherReloadS = 2.6f, hopS = 0.45f, secondR = 1.3f, secondSpreadM = 2.6f, shellHitDmg = 10f, shellSpreadDeg = 7f;
-        [Header("axe")] public float axeReachM = 2.6f, axeConeDeg = 70f, axeDmg = 20f, axeBehindM = 2f, axeSwingS = 1.5f; // GUN-PLAY-3: reach and one whole swing, s (K panel sliders); the hit lands at 70% of it
-        [Header("mods")] public float spreadDeg = 3f, bounceM = 10f, burstR = 1.5f, burstRPer = 0.5f; public int stockEach = 6;
+        [Header("axe")] public float axeReachM = 2.6f, axeConeDeg = 70f, axeDmg = 30f, axeBehindM = 2f, axeSwingS = 1.5f; // GUN-PLAY-3: reach and one whole swing, s (K panel sliders); the hit lands at 70% of it
+        [Header("mods")] public bool burstOncePerPull = true; /* GUN-3 rule 2 (K panel switch: "loosen rule 2 last") */ public float spreadDeg = 3f, bounceM = 10f, burstR = 1.5f, burstRPer = 0.5f; public int stockEach = 6;
         [Header("ammo")] public bool ammoOn = true; public int magsStart = 6, magsMax = 16, shellsStart = 8, shellsMax = 20, pileKept = 4; public float pileEveryS = 5f, pileTakeM = 1.4f;
-        [Header("the player")] public float playerHp = 100f, selfX = 0.6f, rushHurt = 8f, regenS = 3f, regenPerS = 10f;
+        [Header("the player")] public float playerHp = 100f, selfX = 0.5f, rushHurt = 8f, regenS = 3f, regenPerS = 10f;
         [Header("the rush")] public bool rushOn = true; public int rushers = 12; public float rushMs = 3.6f, rushGapS = 6f, rushFromM = 24f; // GUN-PLAY-3: 3.6 m/s = 3/4 of the player's run (4.8), 2x his walk (1.8); was 4.2 x 0.85-1.1
         [Header("aim")] public float aimFovX = 0.7f, aimS = 0.1f;
         [Header("the range")] public bool makeRange = true;
@@ -106,20 +108,47 @@ namespace GE.Survival.Loop.GunPlay
         readonly List<Tracer> tracers = new List<Tracer>();
         sealed class Blast { public Transform T; public float At, R; }
         readonly List<Blast> blasts = new List<Blast>(); readonly List<Light> blastLights = new List<Light>(); int blastLightNext;
-        sealed class Shell { public Vector3 P, V; public int Bounce, Pierce, Burst; public float K, Born; public Transform Vis; public readonly HashSet<IHit> Passed = new HashSet<IHit>(); }
+        sealed class Shell { public Vector3 P, V; public int Bounce, Pierce, Burst, Pull; public float K, Born; public Transform Vis; public readonly HashSet<IHit> Passed = new HashSet<IHit>(); }
         readonly List<Shell> shells = new List<Shell>(); readonly Stack<Transform> shellPool = new Stack<Transform>();
-        struct Later { public float At, Dmg, R; public Vector3 P; }
+        struct Later { public float At, Dmg, R; public Vector3 P; public int Pull; }
         readonly List<Later> seconds = new List<Later>();
         static readonly RaycastHit[] buf = new RaycastHit[64]; static readonly Collider[] overlap = new Collider[256];
         readonly HashSet<IHit> pelletHit = new HashSet<IHit>(); readonly HashSet<IHit> blastHit = new HashSet<IHit>();
         float hitSndT, blastSndT; int blastSndN;
+        // GUN-3 (director's Draft 1 rule 2): one burst blast per enemy per trigger pull. Every pull (a shot, a shell and its skips and
+        // second blasts, an axe swing) has a number; a burst blast passes over a body this pull's bursts already blasted (the ball and
+        // the pop still show at every landing). Direct hits and the launcher's own blast still count.
+        int pullNo; readonly Dictionary<int, HashSet<IHit>> burstBy = new Dictionary<int, HashSet<IHit>>(); readonly List<int> burstOrder = new List<int>();
+        public int BurstSpared, BurstBodies; public int PullNo => pullNo;
+        public readonly Dictionary<IHit, int> BurstOnBody = new Dictionary<IHit, int>(); // the last pull's burst blasts per body (the gate reads it)
+        void NewPull()
+        {
+            pullNo++; burstOrder.Add(pullNo); BurstOnBody.Clear();
+            while (burstOrder.Count > 24) { burstBy.Remove(burstOrder[0]); burstOrder.RemoveAt(0); } // shells live 6 s at most; 24 pulls is plenty
+        }
+        HashSet<IHit> BurstSet(int pull) { if (!burstBy.TryGetValue(pull, out var h)) burstBy[pull] = h = new HashSet<IHit>(); return h; }
         System.Func<Vector3, bool> axeHitOrig, axeHitMine; System.Func<Vector3?> axeTargetOrig, axeTargetMine;
         GE.Survival.FireScene.ColdMannequin mq; GE.Survival.Anim.HandAim handAim; GE.Survival.Anim.HandAim.HandAimSettings aimOrig, aimMine; Transform handBone;
         System.Func<float, float, float> ground;
 
         // ---------------- the tables ----------------
         public ModRow Row(GunMod m) { foreach (var r in ModRows) if (r.Mod == m) return r; return null; }
-        public bool Fits(GunMod m) { var r = Row(m); return r != null && ((r.Fits & CurRow.Types) != 0 || m == GunMod.BiggerArea && Count(GunMod.Burst) > 0); }
+        // GUN-3: the kinds. Pierce and bounce are bullet mods; spread, burst and bigger area fit any gun. The pistol takes bullet mods,
+        // the launcher explosive mods (none of its own yet), the axe keeps all it took before. Set in code (not in the scene's rows).
+        public static ModKind KindOf(GunMod m) => m == GunMod.Pierce || m == GunMod.Bounce ? ModKind.Bullet : ModKind.Any;
+        public static ModKind Takes(GunFrame f) => f == GunFrame.Pistol ? ModKind.Bullet : f == GunFrame.Launcher ? ModKind.Explosive : ModKind.Any;
+        static string KindName(ModKind k) => k == ModKind.Bullet ? "bullet" : k == ModKind.Explosive ? "explosive" : "any";
+        public string KindLine(GunMod m) => KindOf(m) == ModKind.Any ? "any gun" : $"a {KindName(KindOf(m))} mod";
+        public string TakesLine => Takes(FrameNow) == ModKind.Any ? "takes all mods" : $"takes {KindName(Takes(FrameNow))} mods";
+        public bool KindFits(GunMod m) => (KindOf(m) & Takes(FrameNow)) != 0;
+        public bool Fits(GunMod m) { var r = Row(m); return r != null && KindFits(m) && ((r.Fits & CurRow.Types) != 0 || m == GunMod.BiggerArea && Count(GunMod.Burst) > 0); }
+        // the short line why a mod is refused here ("" when it fits)
+        public string WhyNot(GunMod m)
+        {
+            var r = Row(m); if (r == null || Fits(m)) return "";
+            if (!KindFits(m)) return $"{KindLine(m)}: the {CurRow.Name} {TakesLine}";
+            return r.Only;
+        }
         public int Count(GunMod m) { int n = 0; foreach (var s in Cur.Slots) if (s == m) n++; return n; }
         float A(GunMod m) => Row(m).A; float B(GunMod m) => Row(m).B;
         float Pow(GunMod m, bool b = false) { int n = Count(m); return n == 0 ? 1f : Mathf.Pow(b ? B(m) : A(m), n); }
@@ -146,7 +175,7 @@ namespace GE.Survival.Loop.GunPlay
         public bool SlotMod(GunMod m)
         {
             if (m == GunMod.None || !Stock.TryGetValue(m, out int n) || n <= 0) return false;
-            if (!Fits(m)) { Refused++; Snd("rifle_empty", "cant_thud", Me, 0.3f); Say($"{Row(m).Name}: {Row(m).Only}"); return false; }
+            if (!Fits(m)) { Refused++; Snd("rifle_empty", "cant_thud", Me, 0.3f); Say($"{Row(m).Name}: {WhyNot(m)}"); return false; }
             for (int i = 0; i < Cur.Slots.Length; i++) if (Cur.Slots[i] == GunMod.None) { Cur.Slots[i] = m; Stock[m] = n - 1; Snd("stone_clack", "stone_clack", Me, 0.35f, 1.4f); return true; }
             return false;
         }
@@ -376,6 +405,8 @@ namespace GE.Survival.Loop.GunPlay
             if (fov0 < 0f || !Aiming && aimK <= 0f) fov0 = cam.fieldOfView;
             aimK = Mathf.MoveTowards(aimK, Aiming && FrameNow != GunFrame.Axe ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, aimS));
             cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, cam.fieldOfView * aimFovX, aimK);
+            float sk = ShakeNow; // the jolt (the follow camera sets its pose afresh each frame, so this does not build up)
+            if (sk > 0f) { float a = 3.5f * sk, tt = Time.time; cam.transform.rotation *= Quaternion.Euler(Mathf.Sin(tt * 61f) * a - 1.5f * sk, Mathf.Sin(tt * 47f) * a * 0.6f, Mathf.Sin(tt * 53f) * a * 0.8f); cam.fieldOfView *= 1f + 0.05f * sk; }
             HoldPose();
             flashP.SetActive(Time.time - flashT < 0.05f && FrameNow == GunFrame.Pistol); flashL.SetActive(Time.time - flashT < 0.07f && FrameNow == GunFrame.Launcher);
             foreach (var t in tracers) if (t.L.enabled) { float k = (Time.time - t.T) / t.Life; if (k >= 1f) t.L.enabled = false; else t.L.widthMultiplier = t.W * (1f - k); }
@@ -439,7 +470,7 @@ namespace GE.Survival.Loop.GunPlay
                 if (CanReload()) { StartReload(); return; }
                 Empties++; Snd("rifle_empty", "cant_thud", Muzzle, 0.45f); Say(f.Kind == GunFrame.Launcher ? "no shells: walk over the pile" : "empty, and no magazines: walk over the pile"); return;
             }
-            f.Mag--; Shots++; lastShotT = Time.time; flashT = Time.time;
+            f.Mag--; Shots++; lastShotT = Time.time; flashT = Time.time; NewPull();
             var aimPt = AimPoint(out _); var o = Muzzle; var d0 = (aimPt - o).normalized;
             int many = 1 + 2 * Count(GunMod.Spread); float k = Pow(GunMod.Spread); blastSndN = 0;
             if (f.Kind == GunFrame.Pistol)
@@ -490,7 +521,7 @@ namespace GE.Survival.Loop.GunPlay
             float loud = Mathf.Clamp01(hit / damage);
             Spark(p, back, Mathf.RoundToInt(Mathf.Lerp(3f, weak ? 16f : 10f, loud)));
             if (Time.time - hitSndT > 0.03f) { hitSndT = Time.time; if (FrameNow == GunFrame.Axe) Snd("axe_chop_wood", "axe_chop_wood", p, 0.3f + 0.4f * loud, 1.15f); else if (!(t is GunDummy)) Snd("bullet_hit_metal", "bullet_hit", p, 0.2f + 0.35f * loud, Random.Range(0.92f, 1.08f)); /* SIEGE-JOIN: a machine of the swarm: metal */ else Snd("bullet_hit", "stone_clack", p, 0.15f + 0.35f * loud, weak ? 1.25f : 1f); }
-            if (burst > 0) Blow(p, (burstR + (burst - 1) * burstRPer) * Pow(GunMod.BiggerArea), hit * B(GunMod.Burst) * Pow(GunMod.BiggerArea, true), false, 1.3f, t);
+            if (burst > 0) Blow(p, (burstR + (burst - 1) * burstRPer) * Pow(GunMod.BiggerArea), hit * B(GunMod.Burst) * Pow(GunMod.BiggerArea, true), false, 1.3f, t, pullNo);
             if (bouncesLeft <= 0) return;
             if (!NextTarget(p, pelletHit, bounceM, out var best, out var bestC, out var bp)) return;
             Bounces++; Trace(p, bp, 0.02f, 0.14f);
@@ -525,9 +556,10 @@ namespace GE.Survival.Loop.GunPlay
         }
 
         // a blast: every target in r takes dmg (not 'not': the burst's first target); the player too when hurtsMe (the launcher's)
-        void Blow(Vector3 p, float r, float dmg, bool hurtsMe, float pitch, IHit not = null)
+        void Blow(Vector3 p, float r, float dmg, bool hurtsMe, float pitch, IHit not = null, int burstPull = -1)
         {
             Blasts++; blastHit.Clear(); if (not != null) blastHit.Add(not);
+            var once = burstPull >= 0 && burstOncePerPull ? BurstSet(burstPull) : null;
             foreach (var b in blasts) if (!b.T.gameObject.activeSelf) { b.T.gameObject.SetActive(true); b.T.position = p; b.At = Time.time; b.R = r; break; }
             var l = blastLights[blastLightNext]; blastLightNext = (blastLightNext + 1) % blastLights.Count; l.transform.position = p; l.intensity = 5f; l.range = r * 3f; l.enabled = true;
             if (blastSndN < 4 && Time.time - blastSndT > 0.02f) { blastSndN++; blastSndT = Time.time; Snd("blast_small", "log_drop_snow", p, Mathf.Clamp01(0.3f + r * 0.12f), pitch); }
@@ -535,6 +567,8 @@ namespace GE.Survival.Loop.GunPlay
             for (int i = 0; i < k; i++)
             {
                 var h = overlap[i].GetComponentInParent<IHit>(); if (h == null || blastHit.Contains(h)) continue; blastHit.Add(h);
+                if (once != null) { if (!once.Add(h)) { BurstSpared++; continue; } BurstBodies++; }
+                if (burstPull >= 0 && burstPull == pullNo) { BurstOnBody.TryGetValue(h, out int bn); BurstOnBody[h] = bn + 1; }
                 h.Hit(dmg, overlap[i].ClosestPoint(p), false); HitLog.Add(dmg);
             }
             Spark(p, Vector3.up, Mathf.RoundToInt(10 + r * 6));
@@ -545,22 +579,26 @@ namespace GE.Survival.Loop.GunPlay
             }
         }
 
+        // GUN-3 (director's Draft 1 rule 5): the launcher's blast (and its burst's second blasts) hurt him inside the radius: selfX of the
+        // blast's damage at the centre (slider, default half), less to the edge. Seen: the red edge with a hot flash and the view jolts
+        // (0.35 s); heard: his grunt (grunt_ledge, the game's own recording)
+        float shakeT = -9f, shakeK; public float LastSelfHurt { get; private set; } public float ShakeNow => Mathf.Clamp01(1f - (Time.time - shakeT) / 0.35f) * shakeK;
         void Hurt(float h, string why)
         {
             if (h <= 0.5f) return;
-            Hp -= h; hurtT = Time.time; bool mine = why.StartsWith("your"); if (mine) { SelfHurts++; SelfHurtSum += h; }
+            Hp -= h; hurtT = Time.time; bool mine = why.StartsWith("your"); if (mine) { SelfHurts++; SelfHurtSum += h; shakeT = Time.time; shakeK = Mathf.Clamp01(0.35f + h / 15f); LastSelfHurt = h; }
             Snd("grunt_ledge", "grunt_ledge", Me + Vector3.up * 1.6f, Mathf.Clamp01(0.35f + h * 0.02f));
             Say($"{why}: -{h:0} ({Mathf.Max(0f, Hp):0} left)");
             if (Hp <= 0f) { Downs++; Hp = playerHp; Say($"knocked down by {why}: back up (the playground does not end the run)"); }
         }
 
         // ---------------- the launcher's shells ----------------
-        void Launch(Vector3 o, Vector3 v, int bounce, int pierce, int burst, float k)
+        void Launch(Vector3 o, Vector3 v, int bounce, int pierce, int burst, float k, int pull = -1)
         {
             ShellsFired++;
             var vis = shellPool.Count > 0 ? shellPool.Pop() : Box(null, "shell", Vector3.zero, new Vector3(0.09f, 0.09f, 0.2f), matShell);
             vis.gameObject.SetActive(true); vis.position = o;
-            shells.Add(new Shell { P = o, V = v, Bounce = bounce, Pierce = pierce, Burst = burst, K = k, Born = Time.time, Vis = vis });
+            shells.Add(new Shell { P = o, V = v, Bounce = bounce, Pierce = pierce, Burst = burst, K = k, Born = Time.time, Vis = vis, Pull = pull < 0 ? pullNo : pull });
         }
         void Shells_()
         {
@@ -604,7 +642,7 @@ namespace GE.Survival.Loop.GunPlay
             for (int i = 0; i < 3 * sh.Burst; i++)
             {
                 var r = Random.insideUnitCircle * secondSpreadM * area; var q = p + new Vector3(r.x, 0f, r.y); q.y = Mathf.Max(q.y, ground(q.x, q.z) + 0.2f);
-                seconds.Add(new Later { At = Time.time + Random.Range(0.12f, 0.4f), P = q, Dmg = main * B(GunMod.Burst), R = secondR * area });
+                seconds.Add(new Later { At = Time.time + Random.Range(0.12f, 0.4f), P = q, Dmg = main * B(GunMod.Burst), R = secondR * area, Pull = sh.Pull });
             }
             if (sh.Bounce <= 0) return;
             // the skip: on to the nearest dummy still standing, past this blast, carrying A of the last
@@ -614,11 +652,11 @@ namespace GE.Survival.Loop.GunPlay
             Skips++; Bounces++; Snd("bullet_hit", "stone_clack", p, 0.4f, 0.6f);
             var from = p + Vector3.up * 0.4f; var to = best.Centre; float T = hopS * Mathf.Clamp(bd / 6f, 0.7f, 1.6f);
             var v = (to - from) / T + Vector3.up * (0.5f * shellG * T);
-            Launch(from, v, sh.Bounce - 1, 0, sh.Burst, sh.K * A(GunMod.Bounce)); ShellsFired--; // a skip is the same shell
+            Launch(from, v, sh.Bounce - 1, 0, sh.Burst, sh.K * A(GunMod.Bounce), sh.Pull); ShellsFired--; // a skip is the same shell
         }
         void Seconds_()
         {
-            for (int i = seconds.Count - 1; i >= 0; i--) if (Time.time >= seconds[i].At) { var s = seconds[i]; seconds.RemoveAt(i); Seconds++; Blow(s.P, s.R, s.Dmg, true, 1.35f); }
+            for (int i = seconds.Count - 1; i >= 0; i--) if (Time.time >= seconds[i].At) { var s = seconds[i]; seconds.RemoveAt(i); Seconds++; Blow(s.P, s.R, s.Dmg, true, 1.35f, null, s.Pull); }
         }
 
         // ---------------- the axe frame: the game's own swing, the mods on dummies ----------------
@@ -647,7 +685,7 @@ namespace GE.Survival.Loop.GunPlay
             var w = axeTargetOrig?.Invoke(); if (w != null) return w;
             var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; return Me + f * (Reach * 0.8f) + Vector3.up * 1.1f;
         }
-        public int WoodChops, EnemySwings;
+        public int WoodChops, EnemySwings, ArcBodies;
         bool AxeHit(Vector3 at)
         {
             if (FrameNow != GunFrame.Axe) return axeHitOrig != null && axeHitOrig(at);
@@ -681,11 +719,12 @@ namespace GE.Survival.Loop.GunPlay
         {
             int pierce = Count(GunMod.Pierce), bounce = Count(GunMod.Bounce), burst = Count(GunMod.Burst), wide = Count(GunMod.BiggerArea);
             var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; var chest = Me + Vector3.up * 1.1f;
+            // GUN-3 (director's Draft 1 rule 7): the plain axe hits every body in its arc (cone and reach as before); bigger area widens it
             var first = InArc();
-            if (wide == 0) { if (first.Count > 1) first.RemoveRange(1, first.Count - 1); }
-            else if (first.Count > 0) { Sweeps++; Arc(chest, f, Reach, Cone); Snd("pickup_rustle", "pickup_rustle", chest, 0.5f, 0.7f); } // bigger area: the sweep hits every one in the wider, longer arc
             if (first.Count == 0) return false;
-            Swings++; pelletHit.Clear(); blastSndN = 0; float sw = axeDmg * Pow(GunMod.BiggerArea, true);
+            if (wide > 0) { Sweeps++; Snd("pickup_rustle", "pickup_rustle", chest, 0.5f, 0.7f); }
+            if (wide > 0 || first.Count > 1) Arc(chest, f, Reach, Cone); // seen: the arc's fan when the swing takes more than one
+            Swings++; ArcBodies = first.Count; pelletHit.Clear(); blastSndN = 0; NewPull(); float sw = axeDmg * Pow(GunMod.BiggerArea, true);
             foreach (var d in first)
             {
                 if (pelletHit.Contains(d.H)) continue;
@@ -821,7 +860,7 @@ namespace GE.Survival.Loop.GunPlay
         }
 
         // ---------------- the HUD: the lines, the crosshair, the hurt edge, the panel ----------------
-        GUIStyle line, big, btn, small;
+        GUIStyle line, big, btn, small, tiny;
         void Slide(float x, float y, string label, ref float v, float lo, float hi) { GUI.Label(new Rect(x, y - 2f, 260f, 22f), label, small); v = GUI.HorizontalSlider(new Rect(x, y + 22f, 240f, 16f), v, lo, hi); }
         void OnGUI()
         {
@@ -829,10 +868,12 @@ namespace GE.Survival.Loop.GunPlay
             if (line == null)
             {
                 line = new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter }; line.normal.textColor = new Color(0.92f, 0.92f, 0.9f);
-                big = new GUIStyle(line) { fontSize = 22 }; btn = new GUIStyle(GUI.skin.button) { fontSize = 16 }; small = new GUIStyle(line) { fontSize = 14, alignment = TextAnchor.MiddleLeft };
+                big = new GUIStyle(line) { fontSize = 22 }; btn = new GUIStyle(GUI.skin.button) { fontSize = 16 }; small = new GUIStyle(line) { fontSize = 14, alignment = TextAnchor.MiddleLeft }; tiny = new GUIStyle(small) { fontSize = 11, alignment = TextAnchor.UpperCenter };
             }
             float w = Screen.width, h = Screen.height;
             float hk = Mathf.Clamp01(1f - (Time.time - hurtT) / 0.5f);
+            float fk = Mathf.Clamp01(1f - (Time.time - shakeT) / 0.18f) * shakeK; // own blast: a hot flash over the whole view first
+            if (fk > 0f) { var c1 = GUI.color; GUI.color = new Color(1f, 0.55f, 0.25f, 0.3f * fk); GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.whiteTexture); GUI.color = c1; }
             if (hk > 0f) { var c0 = GUI.color; GUI.color = new Color(0.8f, 0.05f, 0.02f, 0.35f * hk); float e = 60f; GUI.DrawTexture(new Rect(0, 0, w, e), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, h - e, w, e), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, 0, e, h), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(w - e, 0, e, h), Texture2D.whiteTexture); GUI.color = c0; }
             if (FrameNow != GunFrame.Axe)
             {
@@ -847,9 +888,9 @@ namespace GE.Survival.Loop.GunPlay
             GUI.Label(new Rect(0f, h - 66f, w, 24f), $"1 pistol  2 launcher  3 axe   K mods   R reload   Alt+M ammo {(ammoOn ? "ON" : "OFF")}   Alt+R rush {(rushOn ? "ON" : "OFF")}", line);
             if (Time.time - lineT < 2.5f) GUI.Label(new Rect(0f, h * 0.5f + 40f, w, 28f), LastLine, big);
             if (!PanelOpen) return;
-            float pw = 820f, ph = 590f, x = (w - pw) * 0.5f, y = h * 0.06f;
+            float pw = 820f, ph = 620f, x = (w - pw) * 0.5f, y = h * 0.06f;
             GUI.Box(new Rect(x, y, pw, ph), ""); GUI.Box(new Rect(x, y, pw, ph), "");
-            GUI.Label(new Rect(x, y + 6f, pw, 26f), $"the {CurRow.Name} ({CurRow.Types.ToString().ToLowerInvariant()}): six slots, click one to take its mod out", line);
+            GUI.Label(new Rect(x, y + 6f, pw, 26f), $"the {CurRow.Name} ({CurRow.Types.ToString().ToLowerInvariant()}, {TakesLine}): six slots, click one to take its mod out", line);
             for (int i = 0; i < Cur.Slots.Length; i++) if (GUI.Button(new Rect(x + 14f + i * 133f, y + 36f, 127f, 40f), Cur.Slots[i] == GunMod.None ? "-" : Row(Cur.Slots[i]).Name, btn)) UnslotAt(i);
             GUI.Label(new Rect(x, y + 82f, pw, 24f), EffectLine(), line);
             GUI.Label(new Rect(x, y + 108f, pw, 24f), "the mods (click to slot; grey = does not fit this frame)   the sliders set each mod's drawback, live", line);
@@ -858,8 +899,9 @@ namespace GE.Survival.Loop.GunPlay
                 var r = ModRows[j]; float ry = y + 138f + j * 52f; bool fit = Fits(r.Mod);
                 var was = GUI.enabled; GUI.enabled = fit && Stock[r.Mod] > 0;
                 if (GUI.Button(new Rect(x + 14f, ry, 170f, 40f), fit ? $"{r.Name} x{Stock[r.Mod]}" : r.Name, btn)) SlotMod(r.Mod);
+                GUI.Label(new Rect(x + 14f, ry + 38f, 170f, 14f), KindLine(r.Mod), tiny);
                 GUI.enabled = was;
-                if (!fit) { GUI.Label(new Rect(x + 190f, ry, 220f, 40f), r.Only, small); }
+                if (!fit) { GUI.Label(new Rect(x + 190f, ry, 225f, 40f), WhyNot(r.Mod), small); }
                 float sx = fit ? x + 190f : x + 420f;
                 GUI.Label(new Rect(sx, ry - 2f, 200f, 22f), $"{r.ALabel} {(r.ALabel.EndsWith("x") ? r.A.ToString("0.00") : Pct(r.A))}", small);
                 r.A = GUI.HorizontalSlider(new Rect(sx, ry + 22f, 190f, 16f), r.A, r.AMin, r.AMax);
@@ -875,6 +917,8 @@ namespace GE.Survival.Loop.GunPlay
             Slide(x + 554f, py, $"rush speed {rushMs:0.0} m/s (run 4.8)", ref rushMs, 1f, 6f);
             float cnt = rushers; Slide(x + 14f, py + 46f, $"rush count {rushers}", ref cnt, 1f, 40f); rushers = Mathf.RoundToInt(cnt);
             Slide(x + 284f, py + 46f, $"gap between rushes {rushGapS:0} s", ref rushGapS, 1f, 30f);
+            Slide(x + 554f, py + 46f, $"your own blast hurts you {Pct(selfX)}", ref selfX, 0f, 1f); // GUN-3: default half
+            burstOncePerPull = GUI.Toggle(new Rect(x + 14f, py + 92f, 520f, 22f), burstOncePerPull, " one burst blast per enemy per pull (rule 2)", small);
             GUI.Label(new Rect(x, y + ph - 30f, pw, 26f), "each frame keeps its own slots: 1 / 2 / 3 switch (K closes)", line);
         }
     }
