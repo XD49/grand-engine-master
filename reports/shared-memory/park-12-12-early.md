@@ -1137,3 +1137,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Ordered to Coder 4: PULSE-1 (last pulse = blast at thaw end: kill 8 m, push to 16 m, switch ON by default, sliders; + paler magazines, single refill line), then PILE-1 (swarm climbs over each other; switch OFF by default; PLAN FIRST to the Lead). Asked: is wall climb on in the first-raid preset.
 - Answered him: thaw needs a real flame within 2.5 m of the fire spot; embers = out; progress held.
 - OPEN with him: fences 2x2 / 2x3 joining into a solid box (floor without a new block). Lead said yes to try, with conditions; waits for his yes, then a sketch from Coder 2 (grid owner). Coder 2 may run GridPlayGate when the laptop is free.
+
+## Update 247 (12-20 ~03:40)
+- Director "agree all": blast stuns ~2 s (added to PULSE-1); pile-climb try as proposed; fence box REPLACED by a floor piece resting on walls + crumble-by-unit structure rule -> FLOOR-1 sketch ordered from Coder 2 (Remote Control, delivery not confirmed; no build before he sees it).
+- Player body: director prefers the grey Mannequin. One world already shows it (CampRig runtime override, CampSettings.plainBody); siege showed hooded "B no pack". Ordered to Coder 4 inside PULSE-1: AnimSettings.defaultBody -> "Mannequin", rifle still on the mannequin, list other CampRig runtime differences. Lead admitted the earlier wrong answer.
+- Waiting: Coder 4 PULSE-1 delivery (then PILE-1 plan), Coder 2 FLOOR-1 sketch.

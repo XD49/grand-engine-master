@@ -17,3 +17,9 @@ His four points:
 
 **Why:** the first-raid fun check ([[first-raid-one-fun]]) now passes for him in rough form; the fun he names is positioning (high ground, ammo near) and tension.
 **How to apply:** protect that fun: any new swarm ability that removes high-ground safety goes behind a switch, off by default, until he says otherwise. Keep balance levers his ([[bots-check-bugs-only]]). Lead's own opinion on 4, not his: yes to try, but only together with an answer to built high ground (pile-climb or gnawing), and a ring bigger than 2x3 inside stays a hollow pen.
+
+**Same night, his answers ("agree all"):**
+- Final blast also stuns the enemies for about 2 seconds.
+- Point 4 CHANGED by him: not a solid box. A FLOOR piece rests on the walls (2x2 of walls gets a flat top), plus a structure system: when the swarm gnaws down a wall or column, the floor crumbles unit by unit. "It would look cool to start losing your floor while fighting." Sketch ordered from Coder 2 (FLOOR-1), he sees it before any build.
+- Swarm pile-climb try: agreed as proposed (off by default, old version kept).
+- **Player body:** he prefers the grey Mannequin, "because it is not distracting". He was right that the one world shows it: CampRig forces body "Mannequin" at runtime (CampSettings.plainBody), and the siege scene has no CampRig, so it showed the hooded "B no pack". The Lead and Coder 4 had told him both scenes were the same from the scene files; that was wrong. Lesson for the Lead: a scene-file comparison misses runtime overrides; when he says what he saw, check the runtime path before contradicting him. Fix ordered: AnimSettings.defaultBody = "Mannequin" (one source).
