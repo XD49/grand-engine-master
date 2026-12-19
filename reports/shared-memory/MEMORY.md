@@ -221,3 +221,4 @@
 - [Gun play 2 verdict](gun-play-2-verdict-12-19.md) — 12-19: liked; mod-sequence idea (not decided), axe always swings, rushers too fast, ammo box = prepared auto-refill block
 - [Leagues idea](leagues-idea.md) — 12-19 NOT decided: new content/balance only in a new league (fresh start), old leagues stay playable
 - [Siege play 1 verdict](siege-play-1-verdict-12-19.md) — 12-19: likes the siege, too hard; edge walls not as briefed, non-stop shooting, rifle, dodge, swarm on him; discuss first
+- [Gun building idea](gun-building-idea-12-19.md) — 12-19 NOT decided: build the gun from parts; heat build-up explosion, homing, sky rain, auto shotgun, time bomb, elements
