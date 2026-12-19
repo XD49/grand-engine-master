@@ -379,7 +379,7 @@ namespace GE.Survival.Swarm
         void Bite(Vector3 me, float now)
         {
             var S = settings; Bites++;
-            Sfx.Play("stone_clack", me + Vector3.up, 0.9f, Random.Range(0.55f, 0.7f)); // placeholder bite
+            Sfx.Play("bite", me + Vector3.up, 0.9f); // FIRST-RAID-1b: Sound's bite (was a stone_clack stand-in)
             hurtFlashT = now;
             // FIRST-RAID-1: a bite jolts his view (the gun's own jolt, the strength of a near blast's)
             if (!gunJ) gunJ = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>(); if (gunJ) gunJ.Jolt(0.55f);

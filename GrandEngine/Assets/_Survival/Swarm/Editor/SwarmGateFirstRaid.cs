@@ -1,6 +1,7 @@
 using System.Collections;
 using System.IO;
 using System.Linq;
+using GE.Survival.Core;
 using GE.Survival.FireScene;
 using GE.Survival.Loop.EditorTools;
 using GE.Survival.Loop.GunPlay;
@@ -29,6 +30,39 @@ namespace GE.Survival.Swarm.EditorTools
         {
             yield return null; ScreenCapture.CaptureScreenshot(Path.Combine(FrDir, name + ".png")); yield return null; yield return null; Log($"still firstraid/{name}.png");
         }
+        // FIRST-RAID-1b: where the rifle, its muzzle and the hand are (side stills, close), and what else hangs at the hand
+        public static void FirstRaidLook()
+        {
+            EditorSceneManager.OpenScene(SiegeScene);
+            running = true; fails.Clear(); jobs.Clear(); jobs.Push(RunLook()); t0 = EditorApplication.timeSinceStartup; Directory.CreateDirectory(FrDir);
+            EditorApplication.update += Step;
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        static IEnumerator FrShotAt(string name, Camera cam, FollowCamera fc, Vector3 at, Vector3 look)
+        {
+            fc.enabled = false; cam.transform.position = at; cam.transform.LookAt(look); yield return null;
+            ScreenCapture.CaptureScreenshot(Path.Combine(FrDir, name + ".png")); yield return null; yield return null; fc.enabled = true; Log($"still firstraid/{name}.png");
+        }
+        static string V(Vector3 v) => $"({v.x:0.00}, {v.y:0.00}, {v.z:0.00})";
+        static IEnumerator RunLook()
+        {
+            float t = Time.time; SwarmRig rig = null; LoopGun gun = null;
+            while ((rig = R) == null || rig.Host == null || !rig.Host.Ready || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready || Time.time - t < 4f)
+            { if (Time.time - t > 120f) { Check(false, "0: never ready"); yield break; } yield return null; }
+            var host = rig.Host; var pl = host.Player; var fc = host.Camera; var cam = fc.GetComponent<Camera>();
+            holdCold = true; holdHealth = true; GateInput.Begin(); yield return Frames(2); yield return GateInput.Click(); yield return Frames(10);
+            var me = pl.transform.position; var fwd = Vector3.ProjectOnPlane(fc.transform.forward, Vector3.up).normalized; var right = Vector3.Cross(Vector3.up, fwd);
+            yield return GateInput.LookAt(fc, me + fwd * 15f + Vector3.up * 1.2f, 1f); yield return Frames(10);
+            var g = gun.Held; var mz = g ? g.Find("muzzle") : null; var hb = gun.HandBone;
+            Log($"LOOK frame {gun.FrameNow}, in hand {gun.InHand}, player {V(pl.transform.position)}; hand {(hb ? V(hb.position - pl.transform.position) : "none")}; rifle {(g ? V(g.position - pl.transform.position) + " fwd " + V(g.forward) + " active " + g.gameObject.activeInHierarchy + " scale " + V(g.lossyScale) : "none")}; muzzle {(mz ? V(mz.position - pl.transform.position) : "none")}; cam fwd {V(fc.transform.forward)}");
+            if (hb) foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) if (r.enabled && r.gameObject.activeInHierarchy && Vector3.Distance(r.bounds.center, hb.position) < 0.45f) Log($"LOOK near the hand: '{r.name}' (parent '{(r.transform.parent ? r.transform.parent.name : "")}') at {V(r.bounds.center - pl.transform.position)}, size {V(r.bounds.size)}");
+            var c = me + Vector3.up * 1.3f;
+            LoopGun.GateHold = true; yield return Seconds(0.2f);
+            yield return FrShotAt("look_side_firing", cam, fc, c + right * 2.2f + fwd * 0.4f, c + fwd * 0.3f);
+            yield return FrShotAt("look_top_firing", cam, fc, c + Vector3.up * 2f - fwd * 0.3f + right * 0.2f, c + fwd * 0.4f);
+            mz = gun.Held ? gun.Held.Find("muzzle") : null; Log($"LOOK firing: muzzle {(mz ? V(mz.position - pl.transform.position) : "none")}, rifle fwd {(gun.Held ? V(gun.Held.forward) : "")}");
+            LoopGun.GateHold = false; yield return Seconds(0.3f);
+        }
         static string HeardOf(LoopGun g, params string[] ids) => string.Join(", ", ids.Select(i => $"{i} x{(g.Heard.TryGetValue(i, out int n) ? n : 0)}{(g.HeardStandIn.Contains(i) ? " (stand-in)" : "")}"));
 
         static IEnumerator RunFirstRaid()
@@ -54,7 +88,7 @@ namespace GE.Survival.Swarm.EditorTools
             while (Time.time - tf < 0.6f) { kick = Mathf.Max(kick, gun.KickNow); if (gun.transform.GetComponentsInChildren<Light>(true).Any(l => l.gameObject.activeInHierarchy && l.name != "blast light")) flashSeen = true; if (!shot1 && Time.time - tf > 0.25f) { shot1 = true; yield return FrShot("fr_1_fire_into_snow"); } yield return null; }
             LoopGun.GateHold = false; yield return Seconds(0.6f);
             Check(gun.RifleShots > sh0 && gun.Casings - ca0 == gun.RifleShots - sh0 && gun.MissSnow > ms0 && kick > 0f,
-                $"FR1: fire into snow: rounds {gun.RifleShots - sh0}, casings {gun.Casings - ca0}, snow puffs {gun.MissSnow - ms0}, view kick up to {kick:0.00}, muzzle flash light seen {flashSeen}; heard {HeardOf(gun, "rifle_auto_loop", "rifle_auto_shot", "rifle_auto_tail", "bullet_hit_snow")}");
+                $"FR1: fire into snow: rounds {gun.RifleShots - sh0}, casings {gun.Casings - ca0}, snow puffs {gun.MissSnow - ms0}, view kick up to {kick:0.00}, muzzle flash light seen {flashSeen}; heard {HeardOf(gun, "rifle_auto_loop", "rifle_auto_shot", "rifle_auto_tail", "rifle_shot_heavy", "bullet_snow", "casing_snow", "casing_hard")} (casing sounds {gun.CaseSounds})");
             yield return FrShot("fr_1b_casings_in_snow");
 
             // 2. a wood post and a rock: chips and a knock, sparks and a ping
@@ -66,7 +100,7 @@ namespace GE.Survival.Swarm.EditorTools
             int mw0 = gun.MissWood, mh0 = gun.MissHard;
             yield return GateInput.LookAt(fc, post.transform.position, 0.6f); LoopGun.GateHold = true; yield return Seconds(0.25f); yield return FrShot("fr_2_wood_chips"); yield return Seconds(0.1f); LoopGun.GateHold = false; yield return Seconds(0.3f);
             yield return GateInput.LookAt(fc, rock.transform.position, 0.6f); LoopGun.GateHold = true; yield return Seconds(0.25f); yield return FrShot("fr_2b_rock_sparks"); yield return Seconds(0.1f); LoopGun.GateHold = false; yield return Seconds(0.3f);
-            Check(gun.MissWood > mw0 && gun.MissHard > mh0, $"FR2: misses: wood {gun.MissWood - mw0} (brown chips), hard {gun.MissHard - mh0} (sparks); heard {HeardOf(gun, "bullet_hit_wood", "bullet_hit_metal")}");
+            Check(gun.MissWood > mw0 && gun.MissHard > mh0, $"FR2: misses: wood {gun.MissWood - mw0} (brown chips), hard {gun.MissHard - mh0} (sparks); heard {HeardOf(gun, "bullet_wood", "bullet_hit_metal")}");
             Object.Destroy(post); Object.Destroy(rock); yield return Frames(2);
 
             // 3. empty: the dry click; then the reload start and end
@@ -75,7 +109,7 @@ namespace GE.Survival.Swarm.EditorTools
             bool dry = gun.DryClicks > dc0; string dryLine = gun.LastLine;
             gun.TopUpRifle(Mathf.Max(spare, 6)); yield return Frames(2); if (!gun.Reloading) { LoopGun.GateReload = true; yield return Frames(2); }
             bool started = gun.Reloading; float rt = Time.time; while (gun.Reloading && Time.time - rt < 5f) yield return null; float took = Time.time - rt;
-            Check(dry && started && !gun.Reloading && gun.InMag == gun.rifleMag, $"FR3: empty click {gun.DryClicks - dc0} ('{dryLine}'); reload started {started}, ended after {took:0.0} s (slider {gun.rifleReloadS:0.0}), {gun.InMag} in the magazine; heard {HeardOf(gun, "rifle_empty", "rifle_reload", "stone_clack")} (the end of the reload is a stone_clack stand-in)");
+            Check(dry && started && !gun.Reloading && gun.InMag == gun.rifleMag, $"FR3: empty click {gun.DryClicks - dc0} ('{dryLine}'); reload started {started}, ended after {took:0.0} s (slider {gun.rifleReloadS:0.0}), {gun.InMag} in the magazine; heard {HeardOf(gun, "rifle_empty", "rifle_reload", "reload_end")}");
 
             // 4. hit and kill: a clump of 8 comes at him; hold on the nearest
             var play = Object.FindAnyObjectByType<SwarmPlay>(); int k0 = rig.Kills, f0 = rig.Flinches, h0 = gun.Hits, s0 = gun.RifleShots;
@@ -96,17 +130,18 @@ namespace GE.Survival.Swarm.EditorTools
             LoopGun.GateHold = false;
             int fired = gun.RifleShots - s0, kills = rig.Kills - k0;
             Check(kills >= 3 && rig.Flinches > f0, $"FR4: hits {gun.Hits - h0} (flinches {rig.Flinches - f0}, flinch knocks {rig.FlinchSounds}), kills {kills} for {fired} rounds ({(kills > 0 ? fired / (float)kills : 0f):0.0} a kill; health 20 = two hits); corpses fall and roll, debris; heard {HeardOf(gun, "bullet_hit_metal")} + machine_die on each kill (the swarm's own)");
-            Check(life.Bites > bites0 && joltAtBite > 0f, $"FR5: bitten {life.Bites - bites0} times: the view jolts ({joltAtBite:0.00}), the red edge; heard stone_clack (the bite: a stand-in)");
+            Check(life.Bites > bites0 && joltAtBite > 0f, $"FR5: bitten {life.Bites - bites0} times: the view jolts ({joltAtBite:0.00}), the red edge; heard bite (Sound SND-RAID-1)");
             rig.Clear(); yield return Frames(3);
 
             // 5. the breaker: wind-up (the vent glows, breaker_windup), the charge and the crash
             KnockDown.Heard.Clear(); me = pl.transform.position; fwd = Vector3.ProjectOnPlane(fc.transform.forward, Vector3.up).normalized;
             var bAt = me + fwd * Mathf.Max(6f, life.settings.reachM - 2f); /* inside the reach: it hunts him */ bAt.y = host.Ground.SurfaceHeight(bAt.x, bAt.z); var br = SwarmBreaker.Make(bAt, me - bAt);
-            bool sw = false; float tb = Time.time; int cr0 = br.Crashes;
+            bool sw = false; float tb = Time.time, wu0 = -1f; int cr0 = br.Crashes;
             while (Time.time - tb < 30f && br && br.Crashes == cr0 && br.Now != SwarmBreaker.State.Dead)
             {
                 yield return GateInput.LookAt(fc, br.transform.position + Vector3.up * 1.2f, 3f, 3);
-                if (!sw && br.Now == SwarmBreaker.State.WindUp) { sw = true; yield return FrShot("fr_6_breaker_wind_up"); }
+                if (br.Now == SwarmBreaker.State.WindUp && wu0 < 0f) wu0 = Time.time;
+                if (!sw && br.Now == SwarmBreaker.State.WindUp && Time.time - wu0 > 0.45f) { sw = true; Log($"breaker glow at the still {br.Glow:0.00}, {Vector3.Distance(br.transform.position, pl.transform.position):0.0} m from him"); yield return FrShot("fr_6_breaker_wind_up"); }
                 yield return null;
             }
             Check(br && br.WindT > 0f, $"FR6: breaker: wound up {(br ? br.WindT > 0f : false)}, crashes {(br ? br.Crashes - cr0 : 0)} ('{(br ? br.LastCrash : "")}' on '{(br ? br.LastCrashOn : "")}'), state {(br ? br.Now.ToString() : "gone")}; heard breaker_windup, breaker_step, breaker_crash (its own clips); his knock-down [{string.Join(", ", KnockDown.Heard.Distinct())}]");

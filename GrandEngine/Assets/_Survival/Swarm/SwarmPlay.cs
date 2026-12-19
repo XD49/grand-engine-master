@@ -1,4 +1,5 @@
 using GE.Survival.Core;
+using GE.Survival.Loop.GunPlay;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -34,7 +35,7 @@ namespace GE.Survival.Swarm
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            float hgt = 994f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
+            float hgt = 1110f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             // FIRST-RAID-1 (director 12-20): the first raid on (the rifle, an easier raid) or off (the scene's full setup back)
             if (FirstRaid.I) { bool fr = GUI.Toggle(new Rect(x, y, w, 24f), FirstRaid.I.On, "  first raid: the rifle only, easier (off = the full setup)", st); if (fr != FirstRaid.I.On) FirstRaid.I.Set(fr); y += 30f; }
@@ -53,6 +54,14 @@ namespace GE.Survival.Swarm
                 rg.settings.hp = Mathf.Round(Row(ref y, x, w, "body health (gun 10, axe 30)", rg.settings.hp, 5f, 60f, "0"));
                 if (lf) lf.settings.reachHoldS = Mathf.Round(Row(ref y, x, w, "keep on you after, s", lf.settings.reachHoldS, 0f, 10f, "0.0") * 2f) / 2f;
                 // SWARM-5: the tickets, the size and the speed
+                // FIRST-RAID-1b (Lead 12-20): the levers on how long they are under his fire before they reach him: their run speed
+                // (x his walk) and how far out the waves start (the sleeper's spawn ring)
+                { float c = (rg.settings.walkShare.x + rg.settings.walkShare.y) * 0.5f, c2 = Mathf.Round(Row(ref y, x, w, $"run speed x his walk ({rg.settings.speedMs.x:0.0}-{rg.settings.speedMs.y:0.0} m/s)", c, 0.5f, 2.5f, "0.00") * 20f) / 20f;
+                  if (Mathf.Abs(c2 - c) > 1e-4f) { float hw = (rg.settings.walkShare.y - rg.settings.walkShare.x) * 0.5f; rg.settings.walkShare = new Vector2(c2 - hw, c2 + hw); if (rg.WalkMs > 0f) rg.settings.speedMs = rg.WalkMs * rg.settings.walkShare; } }
+                { float n0 = S.spawnM.x, n1 = Mathf.Round(Row(ref y, x, w, "waves start this far out, m", n0, 15f, 80f, "0")); if (n1 != n0) { float span = S.spawnM.y - S.spawnM.x; S.spawnM = new Vector2(n1, n1 + span); } }
+                // FIRST-RAID-1b: the sound switches (Sound's clips, SND-RAID-1)
+                LoopGun.HeavyShot = GUI.Toggle(new Rect(x, y, w, 24f), LoopGun.HeavyShot, "  rifle: the heavy shot (off = the old thin shot)", st); y += 28f;
+                SwarmSleeper.WaveHorn = GUI.Toggle(new Rect(x, y, w, 24f), SwarmSleeper.WaveHorn, "  wave cue: the horn (off = the legs)", st); y += 28f;
                 if (lf) lf.settings.huntTickets = Mathf.RoundToInt(Row(ref y, x, w, $"hunt tickets ({lf.Hunters} on you)", lf.settings.huntTickets, 0f, 80f, "0"));
                 if (lf) lf.settings.refillS = Mathf.Round(Row(ref y, x, w, "hunt ticket refill, s", lf.settings.refillS, 0f, 6f, "0.0") * 4f) / 4f;
                 if (lf) lf.settings.biteTickets = Mathf.RoundToInt(Row(ref y, x, w, $"bite tickets ({lf.Biting} biting)", lf.settings.biteTickets, 0f, 20f, "0"));
@@ -78,7 +87,7 @@ namespace GE.Survival.Swarm
             }
             SwarmTune.BreakerStunS = Mathf.Round(Row(ref y, x, w, "breaker stunned after a crash, s", SwarmTune.BreakerStunS, 0f, 6f, "0.0") * 2f) / 2f;
             foreach (var b in SwarmBreaker.All) if (b) b.settings.stunS = SwarmTune.BreakerStunS;
-            foreach (var o in SwarmSleeper.All) if (o != slp) { var T = o.settings; T.wave = S.wave; T.thawS = S.thawS; T.maxAlive = S.maxAlive; T.breakersMax = S.breakersMax; T.breakerFrom = S.breakerFrom; }
+            foreach (var o in SwarmSleeper.All) if (o != slp) { var T = o.settings; T.wave = S.wave; T.thawS = S.thawS; T.maxAlive = S.maxAlive; T.breakersMax = S.breakersMax; T.breakerFrom = S.breakerFrom; T.spawnM = S.spawnM; }
         }
         float Row(ref float y, float x, float w, string name, float v, float min, float max, string fmt)
         {

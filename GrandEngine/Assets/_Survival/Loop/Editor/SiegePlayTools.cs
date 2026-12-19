@@ -126,6 +126,7 @@ namespace GE.Survival.Loop.EditorTools
             var A = rules.A; var B = rules.B;
             // FIRST-RAID-1 (Coder 4, Lead grant 12-20): the first raid arms itself in this scene (on by default): wait until the rifle is in his hands
             { float tf = Time.time; while (FirstRaid.I != null && FirstRaid.I.On && !LoopGun.RifleOnly && Time.time - tf < 10f) yield return null; }
+            float frMinD = 99f, frLogT = 0f; int frNear3 = 0, frAtFire = 0, frBodyFrames = 0, frHuntMax = 0; var frModes = new int[4]; // FIRST-RAID-1b read-outs
             bool fr = LoopGun.RifleOnly; int rounds0 = gun.RifleShots, rifleAmmo0 = gun.RifleRounds, frKills0 = rig.Kills;
             Debug.Log($"LOOPC SIEGE first raid {(fr ? "ON: the rifle only" : "OFF: the full setup")}: body health {rig.settings.hp:0}, rifle {gun.InMag} in the magazine + {gun.RifleMags} spare magazines");
             if (siegeClimbOff) rig.settings.climbWallM = 0f;
@@ -227,6 +228,12 @@ namespace GE.Survival.Loop.EditorTools
                 if (siegeKeep) { cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; if (!fr && gun.Mags == 0 && gun.InMag == 0 && (box == null || box.Mags == 0)) { gun.TopUp(4, 4); helperAmmo += 4; } if (fr && gun.RifleMags == 0 && gun.InMag == 0 && (box == null || box.Rifle == 0)) { gun.TopUpRifle(4); helperAmmo += 4; } }
                 // stuck: wanting to walk (W held) and not 0.3 m moved in 3 s
                 if (GateInput.Down(Key.W)) { if (stuckT < 0f) { stuckT = Time.time; stuckAt = pl.transform.position; } else if (Time.time - stuckT > 3f) { if (FlatD(pl.transform.position, stuckAt) < 0.3f) { stuckN++; LogStuck(pl.transform.position, boxStand, g); if (stuckN == 1) Shot("siege_stuck", pl.transform.position + Vector3.up * 3f - pl.transform.forward * 3f, pl.transform.position, "SIEGE: where the bot got stuck"); GateInput.Hold(Key.W, false); yield return GateInput.HoldFor(stuckN % 2 == 0 ? Key.A : Key.D, 1.2f); } stuckT = -1f; } } else stuckT = -1f;
+                if (fr && life) // FIRST-RAID-1b: why he is (not) bitten: who chases, how near they get, what the rest do
+                {
+                    for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; float dk = FlatD(rig.Pos[k], pl.transform.position); frMinD = Mathf.Min(frMinD, dk); if (dk < 3f) frNear3++; frModes[(int)rig.Doing[k]]++; if (FlatD(rig.Pos[k], spot) < 6f) frAtFire++; frBodyFrames++; }
+                    frHuntMax = Mathf.Max(frHuntMax, life.Hunters);
+                    if (Time.time - frLogT > 15f) { frLogT = Time.time; float bf = Mathf.Max(1, frBodyFrames); Debug.Log($"LOOPC SIEGE first raid why: t {Time.time - th0:0} s, alive {rig.Alive}, hunters now {life.Hunters} (most {frHuntMax}, tickets {life.settings.huntTickets}), biting {life.Biting}; nearest since last {frMinD:0.0} m, body-frames within 3 m {frNear3}; modes run {frModes[0] / bf:P0} chase {frModes[1] / bf:P0} go {frModes[2] / bf:P0} drag {frModes[3] / bf:P0}; by the fire (6 m) {frAtFire / bf:P0}; climbs {rig.ClimbsDone}, gnaws {life.Gnaws}, kills {rig.Kills - frKills0}; he is {FlatD(pl.transform.position, spot):0.0} m from the fire, reach {life.settings.reachM:0} m"); frMinD = 99f; frNear3 = 0; frAtFire = 0; frBodyFrames = 0; System.Array.Clear(frModes, 0, 4); }
+                }
                 if (Time.time - lastAimLog > 30f) { lastAimLog = Time.time; Debug.Log($"LOOPC SIEGE t {Time.time - th0:0} s: thaw {A.Thaw:0.00}, face {A.FaceC:0} C, fire {Kw():0.0} kW, alive {rig.Alive}, killed {rig.Kills - kills0}, pulses {A.Pulses}, deaths {cb.Deaths - deaths0}, health {cb.Health:0}, ammo {gun.InMag}+{gun.Mags} (box {(box != null ? box.Mags : -1)}, {(box != null ? FlatD(pl.transform.position, box.Root.position) : -1f):0.0} m off it, takes {g.BoxTakes}), walls standing {Object.FindObjectsByType<GridWall>().Count(w => w.Blocking)}"); }
                 if (cb.Dying) { GateInput.Mouse(false); GateInput.Hold(Key.W, false); yield return null; continue; }
                 if (cb.Deaths != deathsSeen)

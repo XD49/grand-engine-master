@@ -62,7 +62,7 @@ namespace GE.Survival.Swarm
         ColdBody cbody; Vector3 wakeSpot, holdAt; bool clearOfWake = true, holding; public int Wakes { get; private set; } public bool ClearOfWake => clearOfWake; int deathsSeen = -1; float wokeT = -99f, huntTo; bool lostDown; // lostDown: it lost him when he fell: it walks home and only a shot turns it before it is there (the SIEGE-DEATH rule kept)
         public static System.Action<SwarmBreaker> Died;
 
-        IGroundHost host; Transform body, vent; Collider ventCol; Material shellMat, ventMat; Light ventLight;
+        IGroundHost host; Transform body, vent; Collider ventCol; Material shellMat, ventMat; Light ventLight, groundLight;
         readonly List<Transform> legs = new List<Transform>();
         float stateT, yaw, stepT, gait; Vector3 chargeDir; float chargeYaw0;
         static readonly Color glowC = new Color(1f, 0.38f, 0.1f);
@@ -93,6 +93,9 @@ namespace GE.Survival.Swarm
             ventCol = vent.GetComponent<Collider>(); ventCol.enabled = false;
             ventLight = new GameObject("vent light").AddComponent<Light>(); ventLight.transform.SetParent(vent, false); ventLight.transform.localPosition = Vector3.forward * 1.5f;
             ventLight.type = LightType.Point; ventLight.color = glowC; ventLight.range = 10f; ventLight.intensity = 0f; ventLight.shadows = LightShadows.None;
+            // FIRST-RAID-1b: a light on the snow in front of it (a lit patch reads through near fog where a small glowing eye does not)
+            groundLight = new GameObject("ground light").AddComponent<Light>(); groundLight.transform.SetParent(body, false); groundLight.transform.localPosition = new Vector3(0f, 1.6f, b.z * 0.5f + 0.6f); groundLight.transform.localRotation = Quaternion.Euler(70f, 0f, 0f);
+            groundLight.type = LightType.Spot; groundLight.spotAngle = 80f; groundLight.color = glowC; groundLight.range = 6f; groundLight.intensity = 0f; groundLight.shadows = LightShadows.None;
             for (int i = 0; i < 4; i++)
             {
                 float sx = i % 2 == 0 ? -1f : 1f, sz = i < 2 ? 1f : -1f;
@@ -161,7 +164,7 @@ namespace GE.Survival.Swarm
                 case State.WindUp:
                     {
                         float u = Mathf.Clamp01((now - stateT) / S.windS);
-                        Lowered = u; Glow = u * u; ventCol.enabled = true;
+                        Lowered = u; Glow = Mathf.Lerp(0.35f, 1f, u); /* FIRST-RAID-1b: it reads from the first frame of the wind-up (was u*u: dark at the start) */ ventCol.enabled = true;
                         float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, 90f * dt); // it aims while it winds up
                         if (u >= 1f)
                         {
@@ -213,7 +216,8 @@ namespace GE.Survival.Swarm
             // seen: it crouches, the vent glows; heard: the whine rises with the wind-up
             body.localPosition = new Vector3(0f, 0.6f - 0.35f * Lowered, 0f); body.localRotation = Quaternion.Euler(6f * Lowered, 0f, 0f);
             if (Now == State.Stunned) { float k = Time.time - stateT; float shake = Mathf.Exp(-k * 1.6f); body.localRotation *= Quaternion.Euler(-14f * shake + Mathf.Sin(k * 9f) * 3f * shake, 0f, Mathf.Sin(k * 6.5f) * 9f * shake); } // the stagger
-            ventMat.SetColor("_EmissionColor", glowC * (Glow * 9f)); ventLight.intensity = Glow * 10f;
+            ventMat.SetColor("_EmissionColor", glowC * (Glow * 24f)); ventLight.intensity = Glow * 10f; // FIRST-RAID-1b: brighter (was x9: lost in the fog from the front)
+            groundLight.intensity = Now == State.WindUp || Now == State.Charge ? Glow * 16f : Glow * 4f; // FIRST-RAID-1b: the snow in front of it lights up orange as it winds up
             vent.localScale = new Vector3(0.6f, Mathf.Lerp(0.12f, 0.36f, Now == State.WindUp ? 1f : Glow), 0.3f);
             if (Whine.isPlaying && Now != State.WindUp) Whine.volume = Mathf.MoveTowards(Whine.volume, 0f, dt * 2f);
             if (Whine.isPlaying && Now == State.WindUp) Whine.pitch = 0.8f + 0.5f * Lowered;
@@ -297,7 +301,7 @@ namespace GE.Survival.Swarm
         }
         void Die()
         {
-            Now = State.Dead; ventCol.enabled = false; Glow = 0f; ventMat.SetColor("_EmissionColor", Color.black); ventLight.intensity = 0f; if (Whine) Whine.Stop();
+            Now = State.Dead; ventCol.enabled = false; Glow = 0f; ventMat.SetColor("_EmissionColor", Color.black); ventLight.intensity = 0f; groundLight.intensity = 0f; if (Whine) Whine.Stop();
             Sfx.Play("machine_die", transform.position + Vector3.up, 1f, 0.6f);
             if (SwarmRig.I) SwarmRig.I.Debris(transform.position + Vector3.up, 16, Vector3.up * 3f, 4f);
             shellMat.SetColor("_BaseColor", new Color(0.09f, 0.09f, 0.09f)); body.localPosition = new Vector3(0f, 0.1f, 0f); body.localRotation = Quaternion.Euler(4f, 0f, 8f);

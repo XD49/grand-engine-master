@@ -107,6 +107,9 @@ namespace GE.Survival.Loop.GunPlay
         // FIRST-RAID-1 (Coder 4, Lead grant 12-20): the first raid's switch (Swarm/FirstRaid sets it): the rifle only; the other frames
         // (keys 1-3) and the mods panel (K) are out of the way, not deleted; off = everything as before
         public static bool RifleOnly;
+        // FIRST-RAID-1b (Lead 12-20, Sound SND-RAID-1): the heavy recorded shot by default; off = the old thin rifle_shot_01..03
+        public static bool HeavyShot = true;
+        static string ShotId => HeavyShot && Has("rifle_shot_heavy") ? "rifle_shot_heavy" : "rifle_shot";
         // FIRST-RAID-1: a hit on him from outside the gun (a swarm bite): the same jolt as his own blast's, this strong (0..1)
         public void Jolt(float k) { if (!Ready) return; shakeK = Mathf.Max(ShakeNow, Mathf.Clamp01(k)); shakeT = Time.time; }
         public int Casings, MissSnow, MissWood, MissHard; // read-outs (gates)
@@ -305,7 +308,10 @@ namespace GE.Survival.Loop.GunPlay
             magMeshR = Box(rifle, "magazine", new Vector3(0f, -0.06f, 0.13f), new Vector3(0.028f, 0.12f, 0.05f), matMag); magMeshR.localRotation = Quaternion.Euler(12f, 0f, 0f);
             muzzleR = new GameObject("muzzle").transform; muzzleR.SetParent(rifle, false); muzzleR.localPosition = new Vector3(0f, 0.04f, 0.54f);
             flashR = MakeFlash(muzzleR, 0.85f);
+            // FIRST-RAID-1b (Lead 12-20): rifle-sized (about 1 m stock to muzzle) and a flash that reads from behind him
+            rifle.localScale = Vector3.one * RifleScale; flashR.transform.localScale = Vector3.one * 1.5f; var fl = flashR.GetComponent<Light>(); fl.intensity = 9f; fl.range = 7f;
         }
+        const float RifleScale = 1.3f; Transform shoulderBone;
         GameObject MakeFlash(Transform at, float k)
         {
             var flash = new GameObject("flash"); flash.transform.SetParent(at, false);
@@ -537,6 +543,19 @@ namespace GE.Survival.Loop.GunPlay
             float kick = Mathf.Clamp01(1f - (Time.time - lastShotT) / (FrameNow == GunFrame.Launcher ? 0.25f : FrameNow == GunFrame.Rifle ? 0.07f : 0.1f)) * (FrameNow == GunFrame.Launcher ? 2.5f : FrameNow == GunFrame.Rifle ? 0.6f : 1f);
             var grip = new Vector3(0f, -0.04f, FrameNow == GunFrame.Pistol ? -0.01f : 0f); // the grip sits in the fist
             g.SetPositionAndRotation(at - rot * grip - rot * Vector3.forward * (0.04f * kick), rot * Quaternion.Euler(30f * rk - 6f * kick, 0f, -20f * rk));
+            // FIRST-RAID-1b (Lead 12-20): the rifle is shouldered: its butt in the right shoulder, the barrel along the aim (the fist stays on the
+            // hand IK near the grip; a two-hand hold needs its own animation)
+            if (g == rifle && handBone)
+            {
+                if (!shoulderBone) { var a = handAim.GetComponent<Animator>(); if (a && a.isHuman) shoulderBone = a.GetBoneTransform(HumanBodyBones.RightUpperArm); }
+                if (shoulderBone)
+                {
+                    var sh = shoulderBone.position + Vector3.down * 0.04f; var d2 = aimPt - sh; if (d2.sqrMagnitude < 0.25f) d2 = cam.transform.forward; var r2 = Quaternion.LookRotation(d2.normalized, Vector3.up);
+                    var butt = new Vector3(0f, 0.015f, -0.25f) * RifleScale; // the stock's end, the gun's own frame
+                    var tilt = Quaternion.Euler(30f * rk - 4f * kick, 0f, -20f * rk);
+                    g.SetPositionAndRotation(sh - r2 * tilt * butt - r2 * Vector3.forward * (0.05f * kick), r2 * tilt);
+                }
+            }
             magMesh.gameObject.SetActive(!(FrameNow == GunFrame.Pistol && Reloading && Mathf.Abs(Time.time - reloadT - Cur.ReloadS * 0.5f) < Cur.ReloadS * 0.25f));
             magMeshR.gameObject.SetActive(!(FrameNow == GunFrame.Rifle && Reloading && Mathf.Abs(Time.time - reloadT - Cur.ReloadS * 0.5f) < Cur.ReloadS * 0.25f)); // the magazine out mid-reload
             shellInTube.gameObject.SetActive(Frames[1].Mag > 0);
@@ -567,7 +586,7 @@ namespace GE.Survival.Loop.GunPlay
             int many = 1 + 2 * Count(GunMod.Spread); float k = Pow(GunMod.Spread); blastSndN = 0;
             if (f.Kind == GunFrame.Pistol)
             {
-                Snd("rifle_shot", "tool_break", o, 0.7f, 1.12f);
+                Snd(ShotId, "tool_break", o, 0.7f, 1.12f);
                 for (int i = 0; i < many; i++) Pellet(o, Quaternion.AngleAxis((i - (many - 1) * 0.5f) * spreadDeg, Vector3.up) * d0, damage * k);
                 if (f.Mag == 0) { if (CanReload()) StartReload(); else Say("last round: no magazines left"); }
             }
@@ -610,7 +629,7 @@ namespace GE.Survival.Loop.GunPlay
         }
         void RifleRound()
         {
-            var f = Cur; f.Mag--; Shots++; RifleShots++; lastShotT = Time.time; flashT = Time.time;
+            var f = Cur; bool burstStart = Time.time - lastShotT > 1.5f / Mathf.Max(0.5f, rifleRps); f.Mag--; Shots++; RifleShots++; lastShotT = Time.time; flashT = Time.time;
             NewPull(); // each round is a pull: rule 2 (one burst blast per enemy) counts per round
             var aimPt = AimPoint(out _); var o = Muzzle; var d0 = (aimPt - o).normalized;
             var d = RifleCone(d0, (rifleSpreadDeg + Bloom) * (Aiming ? 0.5f : 1f)); // aiming halves the cone
@@ -622,6 +641,8 @@ namespace GE.Survival.Loop.GunPlay
             Bloom = Mathf.Min(rifleBloomMaxDeg, Bloom + rifleBloomPerShot); BloomMaxSeen = Mathf.Max(BloomMaxSeen, Bloom);
             kickK = Mathf.Min(1.5f, kickK + 1f); kickSide = Random.Range(-1f, 1f);
             Casing(); // FIRST-RAID-1
+            if (burstStart) Snd(ShotId, "rifle_shot", o, 0.55f, Random.Range(0.97f, 1.03f)); // FIRST-RAID-1b: the heavy report on the first round of a burst (one a round would fill the sound pool: the takes are 0.6-1.5 s)
+            flashR.transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)); // FIRST-RAID-1b: each flash a new star
         }
         static Vector3 RifleCone(Vector3 d, float deg)
         {
@@ -901,7 +922,7 @@ namespace GE.Survival.Loop.GunPlay
         void FinishReload()
         {
             reloadT = -1f; Reloads++;
-            if (Cur.Kind == GunFrame.Rifle) { if (ammoOn) RifleMags--; Cur.Mag = Cur.MagSize; Bloom = 0f; Snd("stone_clack", "stone_clack", Muzzle, 0.4f, 1.3f); Say(ammoOn ? $"loaded: {Cur.Mag} rounds, {RifleMags} rifle magazines left" : $"loaded: {Cur.Mag} rounds"); }
+            if (Cur.Kind == GunFrame.Rifle) { if (ammoOn) RifleMags--; Cur.Mag = Cur.MagSize; Bloom = 0f; Snd("reload_end", "stone_clack", Muzzle, 0.5f, 1f); Say(ammoOn ? $"loaded: {Cur.Mag} rounds, {RifleMags} rifle magazines left" : $"loaded: {Cur.Mag} rounds"); }
             else if (Cur.Kind == GunFrame.Pistol) { if (ammoOn) Mags--; Cur.Mag = Cur.MagSize; Say(ammoOn ? $"loaded: {Cur.Mag} rounds, {Mags} magazines left" : $"loaded: {Cur.Mag} rounds"); }
             else { if (ammoOn) Shells--; Cur.Mag = 1; Snd("stone_clack", "stone_clack", Muzzle, 0.4f, 0.8f); Say(ammoOn ? $"a shell in the tube, {Shells} left" : "a shell in the tube"); }
         }
@@ -991,7 +1012,8 @@ namespace GE.Survival.Loop.GunPlay
         }
         // ---------------- FIRST-RAID-1 (Coder 4, Lead grant 12-20): casings and misses by surface ----------------
         // A brass casing out of the rifle's right side each round: it arcs, drops, lies 3 s in the snow (pooled, no physics bodies).
-        sealed class Case { public Transform T; public Vector3 V, Spin; public float Born, FloorY; public bool Down; }
+        sealed class Case { public Transform T; public Vector3 V, Spin; public float Born, FloorY; public bool Down, Hard; }
+        float caseSndT = -9f; public int CaseSounds;
         readonly List<Case> cases = new List<Case>(); int caseNext; Material matCase;
         void Casing()
         {
@@ -1007,7 +1029,10 @@ namespace GE.Survival.Loop.GunPlay
             c.T.gameObject.SetActive(true); c.T.SetPositionAndRotation(at, rifle.rotation); c.Born = Time.time; c.Down = false;
             c.V = rifle.right * Random.Range(1.8f, 2.6f) + Vector3.up * Random.Range(1.2f, 2f) - rifle.forward * Random.Range(0.2f, 0.6f);
             c.Spin = Random.insideUnitSphere * 1400f;
-            c.FloorY = Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out var fh, 4f, ~0, QueryTriggerInteraction.Ignore) && !Mine(fh.collider) ? fh.point.y : at.y - 1.3f;
+            // where it lands: about 0.8 m out to his right; the floor there (his own body left out); above the snow surface (a slab, a rock, a log) = the hard tinkle
+            var land = at + Vector3.ProjectOnPlane(rifle.right, Vector3.up).normalized * 0.8f; c.FloorY = ground(land.x, land.z); c.Hard = false;
+            int nf = Physics.RaycastNonAlloc(land + Vector3.up * 1.5f, Vector3.down, buf, 4f, ~0, QueryTriggerInteraction.Ignore); float bestF = float.MaxValue;
+            for (int i = 0; i < nf; i++) { var fh = buf[i]; if (Mine(fh.collider) || fh.distance >= bestF) continue; bestF = fh.distance; c.FloorY = fh.point.y; c.Hard = fh.point.y > ground(fh.point.x, fh.point.z) + 0.05f; }
         }
         void CasingsMove()
         {
@@ -1018,7 +1043,8 @@ namespace GE.Survival.Loop.GunPlay
                 if (Time.time - c.Born > 3f) { c.T.gameObject.SetActive(false); continue; }
                 if (c.Down) continue;
                 c.V += Vector3.down * 9.81f * dt; var p = c.T.position + c.V * dt; c.T.rotation *= Quaternion.Euler(c.Spin * dt);
-                if (p.y <= c.FloorY + 0.005f) { p.y = c.FloorY + 0.005f; c.Down = true; c.T.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 90f); }
+                if (p.y <= c.FloorY + 0.005f) { p.y = c.FloorY + 0.005f; c.Down = true; c.T.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 90f);
+                    if (Time.time - caseSndT > 0.07f) { caseSndT = Time.time; CaseSounds++; Snd(c.Hard ? "casing_hard" : "casing_snow", "stone_clack", p, 1f, 1f); } } // FIRST-RAID-1b: a tinkle as it lands (the clips are very quiet: full volume)
                 c.T.position = p;
             }
         }
@@ -1042,13 +1068,13 @@ namespace GE.Survival.Loop.GunPlay
             {
                 MissSnow++;
                 for (int i = 0; i < 8; i++) { ep.position = h.point + h.normal * 0.03f; ep.velocity = (h.normal + Random.insideUnitSphere * 0.7f).normalized * Random.Range(0.6f, 2.2f); ep.startSize = Random.Range(0.05f, 0.14f); ep.startLifetime = Random.Range(0.35f, 0.7f); ep.startColor = new Color(0.92f, 0.94f, 0.97f, 0.85f); puffs.Emit(ep, 1); }
-                if (snd) Snd("bullet_hit_snow", "footstep_snow", h.point, 0.3f, Random.Range(1.5f, 1.8f));
+                if (snd) Snd("bullet_snow", "footstep_snow", h.point, 0.45f, 1f);
             }
             else if (wood)
             {
                 MissWood++;
                 for (int i = 0; i < 7; i++) { ep.position = h.point + h.normal * 0.02f; ep.velocity = (h.normal + Random.insideUnitSphere * 0.8f).normalized * Random.Range(1.5f, 4f); ep.startSize = Random.Range(0.02f, 0.05f); ep.startLifetime = Random.Range(0.3f, 0.6f); ep.startColor = new Color(0.42f, 0.31f, 0.2f); puffs.Emit(ep, 1); }
-                if (snd) Snd("bullet_hit_wood", "fist_thud_wood", h.point, 0.35f, Random.Range(1.3f, 1.5f));
+                if (snd) Snd("bullet_wood", "fist_thud_wood", h.point, 0.45f, 1f);
             }
             else
             {

@@ -271,6 +271,9 @@ namespace GE.Survival.Swarm
         }
         // a wave: split into groups of at most groupMax, the groups shared round up to sidesMax sides (a big wave comes from
         // several sides at once); clumps and lines by turns
+        // FIRST-RAID-1b (Lead 12-20): a cue where a wave comes from (Sound's wave_cue_legs; the horn behind the Alt+T switch); one at a time
+        public static bool WaveHorn; static float cueUntil = -99f;
+        void Cue(Vector3 at) { if (Time.time < cueUntil) return; cueUntil = Time.time + 8f; Sfx.Play(WaveHorn ? "wave_cue_horn" : "wave_cue_legs", at + Vector3.up, 1f); }
         int SpawnWave(int n, Vector3 player)
         {
             var S = settings; int groups = Mathf.Max(1, Mathf.CeilToInt(n / (float)Mathf.Max(1, S.groupMax))), sides = Mathf.Clamp(groups, 1, Mathf.Max(1, S.sidesMax));
@@ -281,6 +284,7 @@ namespace GE.Survival.Swarm
                 float side = a0 + (gi % sides) * 360f / sides + Random.Range(-18f, 18f), extra = (gi / sides) * 7f; // more groups on one side come from further back
                 var p = Spot(side, extra, player); if (p == null) continue;
                 made += rig.SpawnGroup(p.Value, FireSpot - p.Value, size, (Pulses + gi) % 3 == 0 ? SwarmRig.Shape.Line : SwarmRig.Shape.Clump);
+                if (gi == 0) Cue(p.Value);
             }
             Spawned += made; return made;
         }
