@@ -1177,3 +1177,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - "The floor crash" = Coder 2 closed his editor while he was in Play (check and close in one command). No bug. Coder 2 told: Play check is a separate step; editor untouched until the Lead says he stopped or 30 min idle out of Play.
 - STAIR-1 APPROVED and ordered from Coder 2: as sketched, for him only, step 0.25 m, 3 sticks, swarm treats it as a wall (no walk-top query). Order after FLOOR-1b.
 - Coder 3 told to use existing Blender grey-boxes: ArtSource/Concepts/Watcher/v04/Watcher_v04_greybox.fbx and ArtSource/Levels/CrashSite/v02/CrashSite_v02.fbx, no stand-ins.
+
+## Update 255 (12-20 ~05:00 real clock) director ASLEEP, laptop free
+- Earlier clock guesses in Updates 250-254 ran ~1 h fast; real time now ~05:00.
+- Director stopped playing and sleeps. Coder 2 told the laptop is free: FLOOR-1b gate -> STAIR-1 (written, uses Art's ArtSource/Buildings/Stair/v01/Stair_v01.fbx, main 1d93ff1c; R turns the stair, no reload in build mode) -> merge Coder 4's PULSE-1b (coder4/pull1-wip f0136b0d) -> siege-join. None confirmed read.
+- PULSE-1b PASSED (quiet window 10 s slider, SND-RAID-2 wired unheard, stills from a second camera). Bot: blast hit nothing again. Flakes: H2 (doused fire relit from a twig; Coder 4 to say rule or bug in FALL-1), M5 (not chased). Two-hand rifle hold = ~10 h in Anim/, NOT ordered, put to the director.
+- Coder 4 now: FALL-1 -> PILE-1. Coder 3 (local_99a8599c): seed 1 run going, uses Watcher v04 + CrashSite v02 grey-boxes.
+- Written for his morning: reports/design/stick-cost-proposal-12-20.md (stack 50 everywhere; wall 2, floor 1, stair 2, box 2). STILL OWED: 8-tier balance table, weapon scope v2.
+- MORNING REPORT must cover: stair + floor fixes, quiet window/fall hurt/pile try, Watcher stills at 3 heights, stick proposal, floor reach 3-vs-quarter call, blast radius call, two-hand hold yes/no.
