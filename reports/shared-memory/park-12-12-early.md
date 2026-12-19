@@ -1102,3 +1102,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 237 (12-20 evening) FIRST RAID READY ON THE LAPTOP
 - Coder 2 merged: survival/siege-join = 4cb486f6 (fast-forward, pushed), batch compile 0 errors, editor open on Survival_SiegePlay, not in Play. First-raid preset on by default; Alt+T has its toggle, run speed, wave start distance, heavy shot, horn cue. Hold on LoopGun.cs / SiegePlayTools.cs ended. Awaiting the director's play and verdict; nothing runs on the laptop meanwhile.
+
+## Update 238 (12-20 evening)
+- DECIDED (memory scrap-and-raw-materials-talk): bench first, weapon second; wreck scrap = metal, enemies = pure components; wrecks are common procedural loot landmarks (old ones without fire), we spawn at one; first gun is a normal gun, upgrades later. Build plan piece 1 needs this folded in (not yet edited).

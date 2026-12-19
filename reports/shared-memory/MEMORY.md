@@ -1,7 +1,7 @@
 - [Park 12-12](park-12-12-early.md) — READ FIRST after a clear: newest block at the bottom (trunk, coder
 - [Story v5: rebel crash](story-v5-rebel-crash.md) — 12-19 DECIDED: rebel mechanic, crash start, shield at the top, no Engine
 - [First raid, one fun](first-raid-one-fun.md) — 12-20: prove rifle + first raid fun first, no mods; plan approved
-- [Scrap + raw materials talk](scrap-and-raw-materials-talk.md) — 12-20 NOT decided: bench first, scrap -> iron + components
+- [Scrap + raw materials](scrap-and-raw-materials-talk.md) — 12-20 DECIDED: bench first; wrecks = metal + loot landmarks; enemies = components
 - [Grand Engine project](grand-engine-project.md) — concept, doc links, desktop Mechanic Lab (db `lab`)
 - [One trunk = main](grand-engine-latest-version.md) — since 12-04 main (89f788f) is the one trunk
 - [Plans need approval](plan-needs-approval.md) — present any plan and wait for the director's yes before

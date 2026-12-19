@@ -1,6 +1,6 @@
 ---
 name: scrap-and-raw-materials-talk
-description: 12-20 in discussion, NOT decided - bench first (genre etiquette) made from scrap metal; scrap -> iron for tools and guns, wood + rock for walls and base; his worry that scrap loses value once iron is mined; Lead's proposal scrap = iron + components
+description: 12-20 DECIDED (see the end) - bench first, weapon second; wreck scrap = metal, enemies = pure components; wrecks are common procedural loot landmarks; earlier talk: bench first (genre etiquette) made from scrap metal; scrap -> iron for tools and guns, wood + rock for walls and base; his worry that scrap loses value once iron is mined; Lead's proposal scrap = iron + components
 metadata:
   type: project
 ---
@@ -17,3 +17,10 @@ Lead's position given (awaiting his answer):
 - First scrap comes from the WRECK (no enemy at minute one), then from dead and killed machines.
 - Fix for the value worry: scrap is not just iron. Processing scrap gives iron PLUS components (springs, wire, small machine pieces) that cannot be mined. Mining later replaces the bulk iron only; guns, turrets and machines always need components, so killing machines never loses value. Higher-tier machines give better components.
 - Fits what is already decided in [[thaw-siege-design]]: scrap common from every machine, one named part per enemy type, cores per tier from a thaw.
+
+**12-20 DECIDED by the director:**
+1. BENCH FIRST, WEAPON SECOND.
+2. Wreck scrap and enemy scrap are DIFFERENT. Enemies drop pure COMPONENTS. Wreck scrap is METAL: wrecks are loot sites and the early place to get metal. There are quite a few on the map, all procedurally generated; some have no fire because they fell long ago. The wreck is a common world landmark and we simply spawn at one of them. (Iron mining comes later for bulk metal.)
+3. The first gun is a NORMAL gun: we fight with a normal gun first and upgrade later (components from enemies are for upgrades, not needed for the first gun).
+
+Lead's reading told to him: first gun = plain, made at the bench from wreck metal; better guns found in wreck lockers ([[weapon-loot-decisions-12-19]], guns are found); components upgrade them. Open: do old wrecks renew (blizzards uncover new ones, as agreed for Sleepers); who guards old wrecks.
