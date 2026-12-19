@@ -1060,3 +1060,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 225 (12-19 late night)
 - Story v5 second round decided (memory story-v5-rebel-crash): one mountain (three giants removed), patrol scouts -> Watcher sees -> wanted-level raids, escape must exist (not designed), respawn with gear dropped at death place, fog opens to the eye when watched (to test). Nothing ordered yet; a build plan for his yes is owed.
+
+## Update 226 (12-20 after midnight)
+- Story v5 third round: fog stays, only eye + beam cut through; respawn at last night's bed else world spawn; scouts must encounter us (alert, not stealth). Owed: build plan for the crash start + scout/Watcher loop for his yes.

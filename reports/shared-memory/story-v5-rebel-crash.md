@@ -28,6 +28,11 @@ Director, 12-19 night (first from a fresh playtester's comment, then his own dec
 - Death: no run ending. Respawn, all equipment drops at the death location.
 - Fog idea (his, to test): fog is dense in normal play; when the Watcher looks at us the fog distance changes so the far end of what we see is the eye, giving the big light-beam scene (v03 night picture). Fog distance depends on where we are and the distance to the eye. Lead's caution: opening global fog to several km shows the whole world ([[interesting-without-fog]], performance); alternative = only the eye, beam and mountain silhouette pierce the fog. Test both with a slider.
 
-**Still open:** respawn place; what counts as "seen" by a patrol; Engine-God names ([[engine-worship-lore]]).
+**Decided 12-20 (third round):**
+- Fog: the fog STAYS the same; only the eye and the beam cut through it (Lead's alternative, he picked it). No opening of the global fog distance.
+- Respawn: at the bed if we slept there last night; with no bed, at the world spawn (the first place).
+- Scouts: they have to ENCOUNTER us (meet us on their patrol). No constant hiding; the feel is "always be on alert", not a stealth game.
+
+**Still open:** how the eye is lost (Lead's proposal not answered); Engine-God names ([[engine-worship-lore]]); build plan owed for his yes, to start after the siege test week.
 
 **How to apply:** check this file before presenting any story, start, goal or ending. [[master-is-alone]] still holds (crew are dead). Tone ([[story-tone-silent-hill]]) not withdrawn.
