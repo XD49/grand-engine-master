@@ -437,6 +437,7 @@ esources\codex.exe` (not on PATH; nothing installed) | Input: `_codex/input_gb_v
 | 2026-12-20 | STAIR-ART-1 stair build block grey-box v01 (1x1x1 m, 4 x 0.25 m steps, open stringers + plank treads, 176 tris) | Blender 5.1 script tools/art/stair/stair_v01_greybox.py, own geometry, Eevee still | ArtSource/Buildings/Stair/v01/ (Stair_v01.blend, Stair_v01.fbx, Stair_v01_scale.png, tris.txt) | free, no outside sources |
 | 2026-12-20 | MANNEQUIN-2: Mannequin_v02 one-piece body for Mixamo (604 tris, 1.80 m, T-pose, elbow/knee loops) | Built from CGTrader 'Male and Female Low Poly Base Mesh PS1 style' by hikkigami890 (free, Royalty Free License 'no AI', credit the author); script tools/art/mannequin_v02/build_mannequin_v02.py | ArtSource/Characters/BaseMesh/v01/ (blend, FBX, OBJ, review stills) | free |
 | 2026-12-20 | MANNEQUIN-2 zones: Mannequin_v02_zoned (15 zone material slots on the joined mesh, for hiding under clothes after Mixamo rigging) | own work on Mannequin_v02; script tools/art/mannequin_v02/mark_zones_v02.py | ArtSource/Characters/BaseMesh/v01/ (Mannequin_v02_zoned.*, zones.txt, review/zones_*.png) | free |
+| 2026-12-20 | MANNEQUIN-2b: Mannequin_v02_zoned (15 skinned zone meshes on the frozen Mixamo armature) + 5-clip seam test + stills | own work on the Lead's Mixamo-rigged Mannequin_v02; script tools/art/mannequin_v02/split_zones_v02b.py | ArtSource/Characters/BaseMesh/v02_zones/ | free |
 
 ## Prompts too long for the table (as sent, word for word)
 

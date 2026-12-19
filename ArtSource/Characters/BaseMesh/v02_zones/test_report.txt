@@ -1,0 +1,6 @@
+bones 41 (unchanged), seam vertex sets 81, max seam weight difference 0.00000
+idle aiming: frames 1-63, max seam gap 0.000 mm
+run forward: frames 1-16, max seam gap 0.000 mm
+sprint forward: frames 1-16, max seam gap 0.000 mm
+walk crouching forward: frames 1-31, max seam gap 0.000 mm
+jump up: frames 1-17, max seam gap 0.000 mm
