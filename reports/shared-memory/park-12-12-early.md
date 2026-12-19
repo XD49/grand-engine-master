@@ -1114,3 +1114,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 241 (12-20 night)
 - Director still playing the first raid on the laptop. Note 2: his run speed up to the highest we have tried; horde walk speed = his walk speed. Sent to Coder 4 as an addition to BOX-1 (BOX-1b if the gate chain was already running). BOX-1 compiled clean, gates were running (~30 min). Next: Coder 4's report -> Lead gate -> Coder 2 merges into survival/siege-join when he is not playing (Coder 2 holds Grid/GridBuild.cs).
+
+## Update 242 (12-20 ~02:20, after a Lead clear)
+- BOX-1 NOT delivered yet: Coder 4 (works in D:/Game Dev/GE-merge-12-13, branch coder4/pull1-wip, tip still 4cb486f6) has GridBuild.cs / SwarmPlay.cs / SwarmGateFirstRaid.cs uncommitted, siege gate running since 02:14 (GrandEngine/Logs/sg.log). Speeds (his run = highest tried, horde walk = his walk) wait for the gate chain to end; Coder 4 will set run speed at runtime for the siege scene only (shared mover settings untouched).
+- Laptop survival/siege-join still 4cb486f6. Next unchanged: Coder 4's report -> Lead gate -> Coder 2 merges when he is not playing.
+- MEMORY.md shortened to 195 lines: 33 old pointers moved to index-archive.md (files kept). Still owed: 8-tier balance table, weapon scope v2.
