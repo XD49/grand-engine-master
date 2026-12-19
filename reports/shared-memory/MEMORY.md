@@ -223,3 +223,4 @@
 - [Siege play 1 verdict](siege-play-1-verdict-12-19.md) — 12-19: likes the siege, too hard; edge walls not as briefed, non-stop shooting, rifle, dodge, swarm on him; discuss first
 - [Gun building idea](gun-building-idea-12-19.md) — 12-19 NOT decided: build the gun from parts; heat build-up explosion, homing, sky rain, auto shotgun, time bomb, elements
 - [Full scope first](gun-building-idea-12-19.md) — 12-19: guns are FOUND (levels, rarity, some random lines, mob drops too); lay out full scope before more mechanics, do not minimize
+- [Balance: tiers + co-op](balance-tiers-coop-decisions.md) — 12-19 six rules to try: x1.3 health per tier, gun x1.7 steps, one breaker first, co-op count x players, no world scaling
