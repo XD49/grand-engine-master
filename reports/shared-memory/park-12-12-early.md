@@ -1235,3 +1235,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 3 WORLD-CW-2 b1bb2266 (claude/coder3-crash-watcher-460f05) PASSED as a test, not merged, switch off: 1000 m at 2.2 km, beam shows day + night, body NEVER visible (day fog total at 820 m, game's Clear weather and fog lift do not change it). Asked the director: add a rare real clear spell? Coder 3 waits.
 - Coder 5 ANIM-1b 9bf10e54 (claude/coder5-anim-34c05c, worktree .claude/worktrees/coder5-anim-34c05c) PASSED as bench: zoned body, 49 clips, grip hand layers, bench scene Survival_AnimMix. Gaps: walk slide 9-19%, no foot lock/ground IK, thumbs off, game has no jump/crouch, game runs forward only. Ordered ANIM-1c (foot lock, thumbs, rifle drop on death, 20-30 s clip for the Lead). Director has not played it.
 - Still waiting: Coder 2 reload fix + FALL-1b merge on the laptop (no reply yet).
+
+## Update 265 (12-20) laptop build 2c16ff16
+- Coder 2: survival/siege-join 2c16ff16 on the laptop: reload fixed (LoopGun.cs:433), FALL-1b merged, 3 gates pass, 2 m floor hurts 10, 1 m -> 2 m floor climb works against a full wall (not at a lone pole). FR12 (pile, switch on in probe) fails on the laptop -> asked Coder 4 after H2. survival/floor-1 still has the broken reload line (not fixed, unused).
