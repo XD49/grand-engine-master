@@ -1,0 +1,1 @@
+Mannequin_v02: verts 304, faces 378, tris 604, loose parts 1, non-manifold edges 0, open edges 0, size x 1.881 y 0.299 z 1.800 m
