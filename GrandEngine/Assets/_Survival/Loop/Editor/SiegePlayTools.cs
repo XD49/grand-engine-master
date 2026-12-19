@@ -150,17 +150,14 @@ namespace GE.Survival.Loop.EditorTools
             var slab = g.Slabs.FirstOrDefault();
             Check(slab != null && inv.Inv.CountOf("cobble") == st0 - g.slabStones, $"2: the slab set in front of the fire: {slab?.Cells.Count} cells ({slab?.ValidN} flat); stones {st0} -> {inv.Inv.CountOf("cobble")}");
             if (slab == null) { Done(); yield break; }
-            // the 6 edges: about 2.6 m out from the fire, on the open side (away from the sleeper and the rock face)
+            // GRID-2: 6 wall pieces in the middle of cells about 2.6 m out from the fire, on the open side (they join into a run)
             var edges = new List<Vector3>();
-            for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) foreach (var off in new[] { new Vector2(0.5f, 0f), new Vector2(0f, 0.5f) })
-                    {
-                        var mid = g.CellWorld(slab, new Vector2(i, j) + off); var r = mid - spot; r.y = 0f; float dd = r.magnitude;
-                        if (dd < 2.0f || dd > 3.4f || Vector3.Dot(r.normalized, away) < 0f) continue;
-                        // facing out: the edge's own line crosses the radius (an edge along the radius is a spoke, not a wall)
-                        var along = off.x != 0f ? g.CellWorld(slab, new Vector2(i, j) + off + new Vector2(0f, 0.5f)) - mid : g.CellWorld(slab, new Vector2(i, j) + off + new Vector2(0.5f, 0f)) - mid;
-                        along.y = 0f; if (Mathf.Abs(Vector3.Dot(along.normalized, r.normalized)) > 0.6f) continue;
-                        edges.Add(mid);
-                    }
+            for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++)
+                {
+                    var mid = g.CellWorld(slab, new Vector2(i, j)); var r = mid - spot; r.y = 0f; float dd = r.magnitude;
+                    if (dd < 2.1f || dd > 3.2f || Vector3.Dot(r.normalized, away) < 0f || FlatD(mid, spot + away * 1.2f) < 1.35f /* not on him where he stands to set them */ || !slab.Cells.TryGetValue(new Vector2Int(i, j), out var cc) || !cc.Valid) continue;
+                    edges.Add(mid);
+                }
             // the 6 most in front (smallest angle off the open side), then set from one end of the arc to the other
             edges = edges.OrderBy(e => Mathf.Abs(Vector3.SignedAngle(away, e - spot, Vector3.up))).Take(6).OrderBy(e => Vector3.SignedAngle(away, e - spot, Vector3.up)).ToList();
             g.Hold(GridBuild.Piece.Wall); var inside = spot + away * 1.2f; inside.y = o.Valley.Ground.SurfaceHeight(inside.x, inside.z);
@@ -180,7 +177,7 @@ namespace GE.Survival.Loop.EditorTools
             if (box != null) { yield return GateInput.LookAt(cam, box.Root.position + Vector3.up * 0.25f, 1f); yield return Frames(3); GridBuild.GateLeft = true; yield return Frames(4); }
             Check(box != null && box.Mags > 0, $"2: the ammo box set inside the ring and filled from the pack: it holds {box?.Mags} magazines, {box?.Shells} shells; '{g.LastLine}'");
             g.Hold(GridBuild.Piece.None); yield return Frames(3);
-            Shot("siege_2_built", spot + away * 7f + Vector3.up * 5f + side * 3f, spot, "SIEGE: the slab, six stick walls on the open side, the ammo box, the laid fire, sleeper A against the rock");
+            Shot("siege_2_built", spot + away * 7f + Vector3.up * 5f + side * 3f, spot, "SIEGE: the slab, six wood wall pieces on the open side, the ammo box, the laid fire, sleeper A against the rock");
 
             // ===== 3. light the fire: a match (C) at the lay =====
             var fireStand = spot + away * 1.1f - side * 0.4f; fireStand.y = o.Valley.Ground.SurfaceHeight(fireStand.x, fireStand.z);
@@ -280,7 +277,7 @@ namespace GE.Survival.Loop.EditorTools
                     }
                 }
                 if (!midShot && A.Thaw > 0.5f) { midShot = true; Shot("siege_4_mid_thaw", spot + away * 6f + Vector3.up * 4f - side * 3f, A.transform.position + Vector3.up, $"SIEGE: half thawed: {rig.Alive} alive, the walls, the fire"); }
-                if (!breachShot) { var br = Object.FindObjectsByType<GridWall>().FirstOrDefault(w => w.Stage >= 3); if (br) { breachShot = true; Shot("siege_4_breach", br.Mid + away * 3f + Vector3.up * 2.5f, br.Mid, "SIEGE: a wall gnawed through"); } }
+                if (!breachShot) { var br = Object.FindObjectsByType<GridWall>().FirstOrDefault(w => w.Stage >= 3); if (br) { breachShot = true; Debug.Log($"LOOPC SIEGE a piece gnawed out at ({br.K.x},{br.K.y}): its neighbours now [{string.Join(", ", GridWall.D4.Select(d => g.PieceAt(br.S, br.K + d, 0)).Where(q => q).Select(q => q.ShapeName + (q.HasPole ? "+pole" : "")))}]"); Shot("siege_4_breach", br.Mid + away * 3f + Vector3.up * 2.5f, br.Mid, "SIEGE: a wall gnawed through"); } }
                 if (!endShot && A.Thaw > 0.85f && rig.Alive >= 10) { endShot = true; Shot("siege_4_end_waves", spot + away * 10f + Vector3.up * 7f, spot, $"SIEGE: the end waves: {rig.Alive} alive"); }
                 yield return null;
             }

@@ -85,25 +85,23 @@ namespace GE.Survival.Loop.EditorTools
             Check(badUp && slab.Cells[key].Valid, $"2: a dug cell is not valid (spread {spreadUp:0.00} m, over {g.flatSpreadM:0.00}); dig levelling makes it valid (spread {slab.Cells[key].Spread:0.00} m)");
             { var sb = new System.Text.StringBuilder(); foreach (var of in new[] { new Vector2(-0.48f, -0.48f), new Vector2(0.48f, -0.48f), new Vector2(-0.48f, 0.48f), new Vector2(0.48f, 0.48f), Vector2.zero }) { var q = g.CellWorld(slab, key + of); sb.Append($" {Gd(q) - slab.At.y:+0.00;-0.00}/{o.Valley.Ground.SurfaceHeight(q.x, q.z) - slab.At.y:+0.00;-0.00}"); } Debug.Log("LOOPC GRID level samples (fine/coarse vs slab):" + sb + $"; soil {dig.Soil:0.000} m3"); }
 
-            // ===== 3. the wall: the ghost on an edge, left mouse sets it (3 sticks) =====
+            // ===== 3. the wall (GRID-2: a piece in the middle of a cell): the ghost, left mouse sets it (3 sticks) =====
             g.Hold(GridBuild.Piece.Wall);
-            var edgeAt = g.CellWorld(slab, new Vector2(0f, 1.5f)); // the +z side of cell (0,1): faces him edgeAt.y = Gd(edgeAt) + 0.05f;
+            var edgeAt = g.CellWorld(slab, new Vector2(0f, 2f)); edgeAt.y = Gd(edgeAt) + 0.05f;
             pl.Place(g.CellWorld(slab, new Vector2(0f, -1.5f)) + Vector3.up * 0.2f, slab.Yaw); yield return Frames(6);
             yield return GateInput.LookAt(cam, edgeAt, 1f); yield return Frames(4);
             int st0 = inv.Inv.CountOf("stick"), w0 = slab.Walls.Count;
             yield return GateInput.Click(); yield return Frames(4); // the real left mouse (build mode: the gun does not fire)
-            Check(slab.Walls.Count == w0 + 1 && inv.Inv.CountOf("stick") == st0 - g.wallSticks && gun.Shots == 0, $"3: left mouse sets a stick wall on the edge: walls {w0} -> {slab.Walls.Count}, sticks {st0} -> {inv.Inv.CountOf("stick")}, the gun fired {gun.Shots}; '{g.LastLine}'");
+            Check(slab.Walls.Count == w0 + 1 && inv.Inv.CountOf("stick") == st0 - g.wallSticks && gun.Shots == 0, $"3: left mouse sets a wood wall piece in the cell: walls {w0} -> {slab.Walls.Count}, sticks {st0} -> {inv.Inv.CountOf("stick")}, the gun fired {gun.Shots}; '{g.LastLine}'");
             Check(LoopGun.Has("log_drop_snow") && LoopGun.Has("wood_crack"), "3: heard: log_drop_snow + a soft wood_crack (real clips)");
-            yield return GateInput.LookAt(cam, edgeAt + Vector3.up * 0.8f, 1f); yield return Frames(3);
+            yield return GateInput.LookAt(cam, edgeAt + Vector3.up * 0.5f, 1f); yield return Frames(3);
             int w1 = slab.Walls.Count, st1 = inv.Inv.CountOf("stick");
             GridBuild.GateRight = true; yield return Frames(4);
             Check(slab.Walls.Count == w1 - 1 && inv.Inv.CountOf("stick") == st1 + g.wallSticks, $"3: right mouse takes it back: walls {w1} -> {slab.Walls.Count}, sticks {st1} -> {inv.Inv.CountOf("stick")}");
 
-            // ===== 4. a pen of 8 walls round 2 x 2 cells: bodies and the wind stay out =====
+            // ===== 4. a pen: a ring of 12 pieces round 2 x 2 cells (the slab's cell in it): bodies and the wind stay out =====
             var pen = new List<GridWall>();
-            foreach (var e in new[] { (0, 1, 1), (1, 1, 1), (0, -1, 1), (1, -1, 1), (-1, 0, 0), (-1, 1, 0), (1, 0, 0), (1, 1, 0) })
-                pen.Add(g.SetWall(slab, new GridBuild.Edge { K = new Vector2Int(e.Item1, e.Item2), Dir = e.Item3 }));
-            // the pen holds cells (0,0),(1,0),(0,1),(1,1): its middle is the corner (0.5, 0.5)
+            for (int i = -1; i <= 2; i++) for (int j = -1; j <= 2; j++) if (i == -1 || i == 2 || j == -1 || j == 2) pen.Add(g.SetWall(slab, new Vector2Int(i, j), 0));
             var mid = g.CellWorld(slab, new Vector2(0.5f, 0.5f)); mid.y = Gd(mid);
             bp.SetWind(true); yield return Seconds(4f);
             float shelterIn = o.Snow.ShelterAt(mid + Quaternion.Euler(0f, slab.Yaw, 0f) * new Vector3(0.3f, 0f, 0.3f), 1f);
@@ -112,8 +110,8 @@ namespace GE.Survival.Loop.EditorTools
             pl.Place(mid + Vector3.up * 0.2f, slab.Yaw); yield return Frames(8);
             GateInput.Hold(Key.W, true); yield return Seconds(2.5f); GateInput.Hold(Key.W, false); yield return Frames(6);
             float out1 = Vector3.Distance(Flat3(pl.transform.position), Flat3(mid));
-            Check(out1 < 1.05f, $"4: bodies: walking 2.5 s at a wall from the pen's middle, he is {out1:0.00} m from it (the walls 1 m away hold him)");
-            Shot("grid1_4_pen", mid + new Vector3(0f, 5f, 0f) - Quaternion.Euler(0f, slab.Yaw, 0f) * Vector3.forward * 5f, mid, "GRID-1: a pen of eight stick walls on the slab's grid");
+            Check(out1 < 1.3f, $"4: bodies: walking 2.5 s at the ring from the pen's middle, he is {out1:0.00} m from it (the pieces 1.5 m away hold him)");
+            Shot("grid1_4_pen", mid + new Vector3(0f, 5f, 0f) - Quaternion.Euler(0f, slab.Yaw, 0f) * Vector3.forward * 5f, mid, "GRID-1: a pen of wood wall pieces on the slab's grid");
 
             // ===== 5. the rush gnaws through: lean, cracks, a gap, then they reach him =====
             pl.Place(mid + Vector3.up * 0.2f, slab.Yaw); yield return Frames(6);
@@ -129,7 +127,7 @@ namespace GE.Survival.Loop.EditorTools
             }
             var broke = pen.FirstOrDefault(w => w.Stage >= 3);
             if (broke) Shot("grid1_5_gap", broke.Mid - broke.transform.forward * 3f + Vector3.up * 1.2f, broke.Mid, "GRID-1: broken: the gap");
-            Check(broke != null && !broke.Blocking && !broke.Box.enabled && BreakCells.Version > ver0 && GunDummy.Gnaws > gn0 && g.WallStages - stages0 >= 3,
+            Check(broke != null && !broke.Blocking && !broke.Solid && BreakCells.Version > ver0 && GunDummy.Gnaws > gn0 && g.WallStages - stages0 >= 3,
                 $"5: the rushers gnaw the pen ({GunDummy.Gnaws - gn0:0} gnaw-seconds): a wall leans, cracks, breaks to a gap in {Time.time - tr:0} s (stages {g.WallStages - stages0}; Blocking false, BreakCells version {ver0} -> {BreakCells.Version})");
             Check(LoopGun.Has("wood_crack") && LoopGun.Has("fist_thud_wood"), "5: heard: fist_thud_wood as they gnaw, wood_crack at each stage, wood_crack + log_drop_snow at the gap (real clips)");
             yield return Seconds(6f);
