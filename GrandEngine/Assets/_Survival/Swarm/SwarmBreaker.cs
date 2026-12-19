@@ -54,7 +54,9 @@ namespace GE.Survival.Swarm
         public float Glow { get; private set; }           // 0..1 the vent's glow (seen)
         public AudioSource Whine { get; private set; }    // the wind-up whine (heard)
         public bool LostDown => lostDown; // read-out (gates)
-        public bool Hunting { get; private set; } = true;  // false: it lost him (he went down) and walks back to the lit fire
+        public bool Hunting { get; private set; } = true;
+        public static SwarmBreaker HuntsHim; // SWARM-5: the one breaker hunting the player now (co-op: one per player, later)
+        public static int Deferred;          // read-out (gates): frames a second breaker left him to the first  // false: it lost him (he went down) and walks back to the lit fire
         public int LostHim { get; private set; }           // read-outs (gates)
         public static readonly List<SwarmBreaker> All = new List<SwarmBreaker>();
         ColdBody cbody; Vector3 wakeSpot, holdAt; bool clearOfWake = true, holding; public int Wakes { get; private set; } public bool ClearOfWake => clearOfWake; int deathsSeen = -1; float wokeT = -99f, huntTo; bool lostDown; // lostDown: it lost him when he fell: it walks home and only a shot turns it before it is there (the SIEGE-DEATH rule kept)
@@ -122,7 +124,10 @@ namespace GE.Survival.Swarm
             { var lf = SwarmLife.I; float reach = lostDown ? -1f : lf ? lf.settings.reachM : S.noticeM, hold = lf ? lf.settings.reachHoldS : 3f;
               if (!down && dist <= reach && !SwarmSleeper.Guarding(pl.position)) huntTo = Mathf.Max(huntTo, now + hold);
               if (down || SwarmSleeper.Guarding(pl.position)) huntTo = 0f;
+              // SWARM-5: one breaker hunts a player at a time; another goes for the walls and the fire (the run home), even when shot
+              if (HuntsHim && HuntsHim != this && HuntsHim.Now != State.Dead && HuntsHim.Hunting) { huntTo = 0f; Deferred++; }
               bool was = Hunting; Hunting = !down && now < huntTo; if (was && !Hunting && (Now == State.WindUp)) Go(State.Recover); }
+            if (Hunting) HuntsHim = this; else if (HuntsHim == this) HuntsHim = null;
             bool fresh = now - wokeT < S.wokeGraceS || down;
             if (!Hunting)
             {

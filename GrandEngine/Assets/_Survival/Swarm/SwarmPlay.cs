@@ -33,7 +33,7 @@ namespace GE.Survival.Swarm
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 574f), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 574f), GUIContent.none);
+            float hgt = 724f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             S.wave.x = Mathf.Round(Row(ref y, x, w, "wave at the start", S.wave.x, 1f, 30f, "0"));
             S.wave.y = Mathf.Round(Row(ref y, x, w, "wave at the end", S.wave.y, 2f, 80f, "0"));
@@ -48,6 +48,13 @@ namespace GE.Survival.Swarm
                 if (lf) lf.settings.reachM = Mathf.Round(Row(ref y, x, w, "go for you within, m", lf.settings.reachM, 0f, 80f, "0"));
                 rg.settings.hp = Mathf.Round(Row(ref y, x, w, "body health (gun 10, axe 30)", rg.settings.hp, 5f, 60f, "0"));
                 if (lf) lf.settings.reachHoldS = Mathf.Round(Row(ref y, x, w, "keep on you after, s", lf.settings.reachHoldS, 0f, 10f, "0.0") * 2f) / 2f;
+                // SWARM-5: the tickets, the size and the speed
+                if (lf) lf.settings.huntTickets = Mathf.RoundToInt(Row(ref y, x, w, $"hunt tickets ({lf.Hunters} on you)", lf.settings.huntTickets, 0f, 80f, "0"));
+                if (lf) lf.settings.refillS = Mathf.Round(Row(ref y, x, w, "hunt ticket refill, s", lf.settings.refillS, 0f, 6f, "0.0") * 4f) / 4f;
+                if (lf) lf.settings.biteTickets = Mathf.RoundToInt(Row(ref y, x, w, $"bite tickets ({lf.Biting} biting)", lf.settings.biteTickets, 0f, 20f, "0"));
+                if (lf) lf.settings.behindWaitS = Mathf.Round(Row(ref y, x, w, "bite from behind waits, s", lf.settings.behindWaitS, 0f, 5f, "0.0") * 4f) / 4f;
+                rg.settings.size = Mathf.Round(Row(ref y, x, w, "body size x", rg.settings.size, 0.5f, 3f, "0.00") * 20f) / 20f;
+                { var sp = rg.settings.speedMs; float mid = (sp.x + sp.y) * 0.5f, half = (sp.y - sp.x) * 0.5f; float nm = Mathf.Round(Row(ref y, x, w, $"body speed, m/s (his walk {rg.WalkMs:0.0})", mid, 0.5f, 8f, "0.0") * 10f) / 10f; if (Mathf.Abs(nm - mid) > 0.01f) { rg.settings.speedMs = new Vector2(nm - half, nm + half); rg.Respeed(); } }
             }
             // MOVE-1 (Lead 12-20): the climb and the dive, and the breaker's crash
             var ma = GE.Survival.Move.MoveAct.I;

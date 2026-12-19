@@ -21,7 +21,13 @@ namespace GE.Survival.Swarm
     {
         [Tooltip("Sight, m (SWARM-2: unused, reachM replaces it); the core's call keeps them on him this long, s")] public float sightM = 24f, chaseS = 8f;
         [Tooltip("Sight checks per frame (round-robin)")] public int sightChecks = 24;
-        [Tooltip("Bites in this reach, m; once per this, s; health (or warmth) points a bite takes")] public float meleeM = 1.35f, biteEveryS = 1.1f, biteHurt = 7f;
+        [Tooltip("Bites in this reach, m; once per this, s; health (or warmth) points a bite takes")] public float meleeM = 1.35f, biteEveryS = 1.1f, biteHurt = 14f;
+        // SWARM-5 (Lead 12-19, director approved): tickets, each player his own pools (co-op ready). Only a hunt-ticket holder goes
+        // for him; only a bite-ticket holder may bite. Every number a start value (Alt+T); balance is the director's.
+        [Tooltip("SWARM-5: hunt tickets per player (only holders chase him); a dead holder's ticket comes back after this, s (the nearest free one in reach takes it)")] public int huntTickets = 20; public float refillS = 1.5f;
+        [Tooltip("SWARM-5: bite tickets per player (only holders bite); its wind-up, s; the ticket comes back this long after the bite, s; a holder that has not reached him in this gives it back, s")] public int biteTickets = 5; public float biteWindS = 0.4f, biteRestS2 = 0.6f, biteReachS = 3f;
+        [Tooltip("SWARM-5: a bite ticket goes first to one in front of his camera (within this, deg, either side); one behind him waits this long first, s")] public float frontDeg = 70f, behindWaitS = 1.2f;
+        public float pressMOf(SwarmRig r) => r ? r.settings.pressM : 2.5f;
         [Tooltip("CORE-DROP: after he wakes they neither pick him up nor bite for this long, s")] public float wokeGraceS = 8f;
         [Tooltip("SWARM-2: they go for the player (the nearest living one) within this, m, before the fire; keep on him this long after he leaves it, s")] public float reachM = 25f, reachHoldS = 3f;
         [Tooltip("One in this many is a biter (goes for the fire); notices a burning piece within this, m")] public int biterEvery = 3; public float fireNoticeM = 14f;
@@ -45,13 +51,24 @@ namespace GE.Survival.Swarm
         readonly Vector3[] lastStep = new Vector3[SwarmRig.Max];
         readonly WoodPiece[] dragging = new WoodPiece[SwarmRig.Max]; readonly float[] dragT = new float[SwarmRig.Max];
         readonly HashSet<WoodPiece> taken = new HashSet<WoodPiece>();
+        // SWARM-5 tickets: which player's pool a body holds a hunt / bite ticket of (-1 none), checked against the slot's birth (a slot reused after Clear)
+        readonly int[] huntOf = new int[SwarmRig.Max], biteOf = new int[SwarmRig.Max], tGen = new int[SwarmRig.Max], nearOf = new int[SwarmRig.Max];
+        readonly float[] biteT0 = new float[SwarmRig.Max], waitFrom = new float[SwarmRig.Max]; readonly bool[] landed = new bool[SwarmRig.Max];
+        sealed class Pool { public Transform T; public int Hunt, Bite, Owed; public readonly List<float> Refill = new List<float>(); }
+        readonly List<Pool> pools = new List<Pool>(); readonly List<Transform> plays = new List<Transform>();
+        public int Hunters { get; private set; } public int Biting { get; private set; } public int MaxBiting { get; private set; } public int Refills { get; private set; } // read-outs (gates)
+        public int HuntOf(int k) => k >= 0 && k < SwarmRig.Max && tGen[k] == rig.Gen[k] ? huntOf[k] : -1;
+        public int BiteOf(int k) => k >= 0 && k < SwarmRig.Max && tGen[k] == rig.Gen[k] ? biteOf[k] : -1;
+        public float BiteWind(int k) => BiteOf(k) >= 0 && biteT0[k] > 0f ? Mathf.Clamp01((Time.time - biteT0[k]) / Mathf.Max(0.05f, settings.biteWindS)) : 0f; // 0..1 while it winds up
+        public void ResetMaxBiting() => MaxBiting = Biting;
         int sightNext, stampNext; AudioSource bed, bedUnder; float gnawSndT, hurtFlashT = -9f;
         public int Bites { get; private set; } public int Drags { get; private set; } public int Gnaws { get; private set; } public int ScrapsDropped { get; private set; } public int ScrapsTaken { get; private set; }
         public int Footprints { get; private set; }
         readonly List<GameObject> scraps = new List<GameObject>(); Material scrapMat;
         readonly RaycastHit[] rh = new RaycastHit[16];
 
-        void Awake() { I = this; rig = GetComponent<SwarmRig>(); rig.Died += OnDied; if (!GetComponent<SwarmDust>()) gameObject.AddComponent<SwarmDust>(); }
+        [SerializeField, HideInInspector] int swarm5; // SWARM-5: a scene saved with the old bite (7) gets the new one (14)
+        void Awake() { if (swarm5 == 0) { swarm5 = 1; if (Mathf.Approximately(settings.biteHurt, 7f)) settings.biteHurt = 14f; } I = this; rig = GetComponent<SwarmRig>(); rig.Died += OnDied; if (!GetComponent<SwarmDust>()) gameObject.AddComponent<SwarmDust>(); }
         void OnDestroy() { if (rig) rig.Died -= OnDied; }
         void Find()
         {
@@ -63,6 +80,7 @@ namespace GE.Survival.Swarm
         void Update()
         {
             if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             Find(); var S = settings; float now = Time.time, dt = Time.deltaTime; var me = rig.Host.Player.transform.position;
             Sight(me, now);
             Melee(me, now);
@@ -71,7 +89,9 @@ namespace GE.Survival.Swarm
             Scraps(me);
             Tracks();
             Bed(me);
+            LifeMs = (float)sw.Elapsed.TotalMilliseconds;
         }
+        public float LifeMs { get; private set; } // read-out: this script's CPU this frame, ms
 
         // ---- sight: a clear line from its eye to the player's chest, round-robin; chase while seen lately ----
         // SWARM-1c: the core's pulse calls every live one within r to the player (as if it saw him); Lost (the core escaped) = none sees
@@ -102,23 +122,81 @@ namespace GE.Survival.Swarm
             if (cb && cb.Deaths != lastDeaths) { if (lastDeaths >= 0) wokeT = now; lastDeaths = cb.Deaths; }
             if (cb && cb.Dying && lastDeaths >= 0) wokeT = now; // WAKE-LOOP: the grace runs from when he is on his feet
             bool fresh = now - wokeT < S.wokeGraceS; // CORE-DROP: just woken, they do not pick him up
-            if (Lost || (cb && cb.Dying) || fresh || SwarmSleeper.Guarding(me)) { for (int k = 0; k < n; k++) { chaseTo[k] = 0f; if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run; } return; }
-            // SWARM-2 (director 12-20: "the mob should always target you"): every one within reach of the nearest living player goes for
-            // him, seen or not; out of reach for reachHoldS (no flip-flop at the edge) and it goes back to the run (the fire)
+            if (Lost || (cb && cb.Dying) || fresh || SwarmSleeper.Guarding(me)) { for (int k = 0; k < n; k++) { chaseTo[k] = 0f; Drop(k, false); if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run; } foreach (var pl in pools) { pl.Refill.Clear(); pl.Owed = 0; } Hunters = 0; Biting = 0; return; }
+            // SWARM-2 (director 12-20: "the mob should always target you"): every one within reach of the nearest living player wants
+            // him, seen or not; out of reach for reachHoldS (no flip-flop at the edge) it gives up. SWARM-5: wanting is not chasing:
+            // only the holders of that player's hunt tickets chase; the rest go on with the run (the fire, the walls)
+            Pools();
             for (int k = 0; k < n; k++)
             {
                 if (!rig.IsAlive(k)) continue; var p = rig.Pos[k];
-                var at = NearestPlayer(p); if (at == null) continue; var d = at.Value - p; d.y = 0f;
-                if (d.sqrMagnitude <= r2) chaseTo[k] = Mathf.Max(chaseTo[k], now + S.reachHoldS);
+                int pi = NearestPool(p, out float d2); if (pi < 0) continue;
+                if (d2 <= r2) { chaseTo[k] = Mathf.Max(chaseTo[k], now + S.reachHoldS); nearOf[k] = pi; }
             }
+            Tickets(now);
+        }
+        // ---- SWARM-5 tickets ----
+        void Pools()
+        {
+            plays.Clear(); foreach (var t in Players) if (t) plays.Add(t); if (plays.Count == 0 && rig.Host.Player) plays.Add(rig.Host.Player.transform);
+            while (pools.Count < plays.Count) pools.Add(new Pool()); while (pools.Count > plays.Count) pools.RemoveAt(pools.Count - 1);
+            for (int i = 0; i < pools.Count; i++) { if (pools[i].T != plays[i]) { pools[i].Refill.Clear(); } pools[i].T = plays[i]; }
+        }
+        int NearestPool(Vector3 p, out float best)
+        {
+            best = float.MaxValue; int bi = -1;
+            for (int i = 0; i < pools.Count; i++) { var d = pools[i].T.position - p; d.y = 0f; float d2 = d.sqrMagnitude; if (d2 < best) { best = d2; bi = i; } }
+            return bi;
+        }
+        bool Holds(int k) => tGen[k] == rig.Gen[k] && huntOf[k] >= 0;
+        void Drop(int k, bool refill)
+        {
+            if (tGen[k] != rig.Gen[k]) { huntOf[k] = -1; biteOf[k] = -1; tGen[k] = rig.Gen[k]; return; }
+            int pi = huntOf[k]; huntOf[k] = -1; DropBite(k);
+            if (refill && pi >= 0 && pi < pools.Count) pools[pi].Refill.Add(Time.time + settings.refillS);
+            rig.Ring[k] = 0f; if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run;
+        }
+        void DropBite(int k) { if (biteOf[k] >= 0) { biteOf[k] = -1; biteT[k] = Time.time; if (huntOf[k] >= 0) rig.Ring[k] = settings.pressMOf(rig); } waitFrom[k] = -1f; }
+        readonly List<int> cand = new List<int>();
+        void Tickets(float now)
+        {
+            var S = settings; int n = rig.Count;
+            foreach (var pl in pools) { pl.Hunt = 0; pl.Bite = 0; int was = pl.Refill.Count; pl.Refill.RemoveAll(t => t <= now); pl.Owed += was - pl.Refill.Count; }
             for (int k = 0; k < n; k++)
             {
-                if (!rig.IsAlive(k)) continue; var m = rig.Doing[k];
-                bool chase = now < chaseTo[k];
-                if (chase && m == SwarmRig.Mode.Run) rig.Doing[k] = SwarmRig.Mode.Chase;
-                else if (!chase && m == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run;
+                if (tGen[k] != rig.Gen[k]) { huntOf[k] = -1; biteOf[k] = -1; tGen[k] = rig.Gen[k]; }
+                if (huntOf[k] < 0) continue;
+                if (!rig.IsAlive(k) || huntOf[k] >= pools.Count) { huntOf[k] = -1; biteOf[k] = -1; continue; }
+                if (now >= chaseTo[k] || rig.Doing[k] == SwarmRig.Mode.Go || rig.Doing[k] == SwarmRig.Mode.Drag) { Drop(k, false); continue; } // out of reach (or taken by the fire): the ticket goes straight back
+                pools[huntOf[k]].Hunt++; if (biteOf[k] >= 0) pools[huntOf[k]].Bite++;
             }
+            int hunters = 0, biting = 0;
+            for (int pi = 0; pi < pools.Count; pi++)
+            {
+                var pl = pools[pi]; int tickets = Mathf.Max(0, S.huntTickets);
+                // the slider went down: the farthest give theirs back
+                while (pl.Hunt > tickets) { int far = -1; float fd = -1f; for (int k = 0; k < n; k++) if (Holds(k) && huntOf[k] == pi) { float d = (rig.Pos[k] - pl.T.position).sqrMagnitude; if (d > fd) { fd = d; far = k; } } if (far < 0) break; Drop(far, false); pl.Hunt--; }
+                int free = tickets - pl.Hunt - pl.Refill.Count;
+                if (free > 0)
+                {
+                    cand.Clear(); var me = pl.T.position;
+                    for (int k = 0; k < n; k++) if (rig.IsAlive(k) && huntOf[k] < 0 && now < chaseTo[k] && nearOf[k] == pi && (rig.Doing[k] == SwarmRig.Mode.Run || rig.Doing[k] == SwarmRig.Mode.Chase)) cand.Add(k);
+                    if (cand.Count > free) cand.Sort((a, b) => (rig.Pos[a] - me).sqrMagnitude.CompareTo((rig.Pos[b] - me).sqrMagnitude));
+                    for (int i = 0; i < cand.Count && i < free; i++)
+                    {
+                        int k = cand[i]; huntOf[k] = pi; biteOf[k] = -1; tGen[k] = rig.Gen[k]; waitFrom[k] = -1f; pl.Hunt++;
+                        rig.Doing[k] = SwarmRig.Mode.Chase; rig.Ring[k] = S.pressMOf(rig); var b = rig.Pos[k] - me; rig.RingDeg[k] = Mathf.Atan2(b.x, b.z) * Mathf.Rad2Deg;
+                        if (pl.Owed > 0) { pl.Owed--; Refills++; Refilled(k); } // a dead holder's ticket, taken again
+                    }
+                }
+                if (free > cand.Count) pl.Owed = 0; // nobody to take it: no refill owed
+                hunters += pl.Hunt; biting += pl.Bite;
+            }
+            // the rest do not chase: back to the run (the fire, the walls)
+            for (int k = 0; k < n; k++) if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase && !Holds(k)) { rig.Doing[k] = SwarmRig.Mode.Run; rig.Ring[k] = 0f; }
+            Hunters = hunters; Biting = biting; if (biting > MaxBiting) MaxBiting = biting;
         }
+        void Refilled(int k) { } // SWARM-5 part 2: the call
         bool Clear(Vector3 a, Vector3 b)
         {
             var d = b - a; float len = d.magnitude; if (len < 0.01f) return true;
@@ -128,23 +206,69 @@ namespace GE.Survival.Swarm
             return true;
         }
 
-        // ---- melee: a lunge and a bite in reach ----
-        void Melee(Vector3 me, float now)
+        // ---- melee (SWARM-5): only a bite-ticket holder bites. It goes in, winds up (seen: it rears and the eye flares), the bite lands
+        // if he is still in reach; the ticket comes back a short rest later. One in front of his camera gets a ticket first ----
+        void Melee(Vector3 me0, float now)
         {
-            var S = settings; float r2 = S.meleeM * S.meleeM;
-            for (int k = 0; k < rig.Count; k++)
+            var S = settings; float r2 = S.meleeM * S.meleeM; bool blocked = (cb && cb.Dying) || now - wokeT < S.wokeGraceS;
+            for (int pi = 0; pi < pools.Count; pi++)
             {
-                if (!rig.IsAlive(k) || rig.Doing[k] == SwarmRig.Mode.Drag) continue; var d = me - rig.Pos[k]; d.y = 0f;
-                if (d.sqrMagnitude > r2 || Mathf.Abs(me.y - rig.Pos[k].y) > 1.5f || now - biteT[k] < S.biteEveryS) continue;
-                if ((cb && cb.Dying) || now - wokeT < S.wokeGraceS) continue; // WAKE-LOOP: down or just woken: no lunge at all (it read as an attack even with no hurt)
-                biteT[k] = now + Random.Range(0f, 0.25f); rig.LungeT[k] = now; chaseTo[k] = Mathf.Max(chaseTo[k], now + settings.reachHoldS); Bites++;
-                Sfx.Play("stone_clack", me + Vector3.up, 0.9f, Random.Range(0.55f, 0.7f)); // placeholder bite
-                hurtFlashT = now;
-                if (cb && !cb.Dying && !cb.Hold && now - wokeT >= S.wokeGraceS)
+                var pl = pools[pi]; var me = pl.T.position; int tickets = Mathf.Max(0, S.biteTickets);
+                var cam = pi == 0 && rig.Host.Camera ? rig.Host.Camera.transform.forward : pl.T.forward; cam.y = 0f; cam = cam.sqrMagnitude > 1e-4f ? cam.normalized : Vector3.forward;
+                float frontCos = Mathf.Cos(S.frontDeg * Mathf.Deg2Rad);
+                for (int k = 0; k < rig.Count; k++)
                 {
-                    if (cb.Cold.healthOn) { cb.Health = Mathf.Max(0f, cb.Health - S.biteHurt); if (cb.Health <= 0f) cb.Kill("the machines tore you down"); }
-                    else { cb.Warmth = Mathf.Max(0f, cb.Warmth - S.biteHurt); if (cb.Warmth <= 0f) cb.Kill("the machines tore you down"); }
+                    if (!Holds(k) || huntOf[k] != pi || !rig.IsAlive(k)) continue;
+                    var d = me - rig.Pos[k]; d.y = 0f; float dd = d.sqrMagnitude; bool inReach = dd <= r2 && Mathf.Abs(me.y - rig.Pos[k].y) < 1.5f;
+                    if (biteOf[k] >= 0)
+                    {
+                        if (blocked) { DropBite(k); continue; }
+                        if (biteT0[k] < 0f) // going in
+                        {
+                            if (inReach) { biteT0[k] = now; Wind(k); }
+                            else if (now - waitFrom[k] > S.biteReachS) DropBite(k); // never got to him: give it back
+                            continue;
+                        }
+                        float t = now - biteT0[k];
+                        if (!landed[k] && t >= S.biteWindS)
+                        {
+                            landed[k] = true; rig.LungeT[k] = now;
+                            if (dd <= r2 * 1.6f && Mathf.Abs(me.y - rig.Pos[k].y) < 1.5f) Bite(me, now);
+                        }
+                        if (landed[k] && t >= S.biteWindS + S.biteRestS2) DropBite(k);
+                        continue;
+                    }
+                    // waiting for a ticket: on the ring, rested
+                    bool ready = !blocked && now - biteT[k] >= S.biteEveryS && dd <= (S.pressMOf(rig) + 1.5f) * (S.pressMOf(rig) + 1.5f);
+                    if (!ready) { waitFrom[k] = -1f; continue; }
+                    if (waitFrom[k] < 0f) waitFrom[k] = now;
                 }
+                // hand out the free bite tickets: the longest waiting first, one in front of his camera at once, one behind after behindWaitS
+                int held = 0; for (int k = 0; k < rig.Count; k++) if (Holds(k) && huntOf[k] == pi && biteOf[k] >= 0) held++;
+                int free = tickets - held; if (free <= 0) continue;
+                cand.Clear();
+                for (int k = 0; k < rig.Count; k++)
+                {
+                    if (!Holds(k) || huntOf[k] != pi || biteOf[k] >= 0 || waitFrom[k] < 0f) continue;
+                    var b = rig.Pos[k] - me; b.y = 0f; bool front = b.sqrMagnitude < 1e-4f || Vector3.Dot(b.normalized, cam) >= frontCos;
+                    if (front || now - waitFrom[k] >= S.behindWaitS) cand.Add(k);
+                }
+                if (cand.Count > free) cand.Sort((a, b) => waitFrom[a].CompareTo(waitFrom[b]));
+                for (int i = 0; i < cand.Count && i < free; i++) { int k = cand[i]; biteOf[k] = pi; biteT0[k] = -1f; landed[k] = false; waitFrom[k] = now; rig.Ring[k] = 0f; }
+            }
+            int bn = 0; for (int k = 0; k < rig.Count; k++) if (Holds(k) && biteOf[k] >= 0) bn++; Biting = bn; if (bn > MaxBiting) MaxBiting = bn;
+        }
+        public int WindUps { get; private set; } // read-out (gates)
+        void Wind(int k) { WindUps++; }
+        void Bite(Vector3 me, float now)
+        {
+            var S = settings; Bites++;
+            Sfx.Play("stone_clack", me + Vector3.up, 0.9f, Random.Range(0.55f, 0.7f)); // placeholder bite
+            hurtFlashT = now;
+            if (cb && !cb.Dying && !cb.Hold && now - wokeT >= S.wokeGraceS)
+            {
+                if (cb.Cold.healthOn) { cb.Health = Mathf.Max(0f, cb.Health - S.biteHurt); if (cb.Health <= 0f) cb.Kill("the machines tore you down"); }
+                else { cb.Warmth = Mathf.Max(0f, cb.Warmth - S.biteHurt); if (cb.Warmth <= 0f) cb.Kill("the machines tore you down"); }
             }
         }
         // seen: a short dark flash on a bite (no red: the hurt read is dark)
@@ -235,6 +359,8 @@ namespace GE.Survival.Swarm
         // ---- scrap: a kill sometimes leaves one; walking over it takes it ----
         void OnDied(int k, Vector3 at)
         {
+            if (tGen[k] == rig.Gen[k] && huntOf[k] >= 0) Drop(k, true);
+            chaseTo[k] = 0f; nearOf[k] = -1; // the slot's next body starts out of reach // SWARM-5: a dead holder's hunt ticket comes back after refillS
             if (dragging[k] != null) { var p = dragging[k]; if (fire) fire.PlaceAt(p, p.Mid, p.B - p.A, true); Let(k); }
             if (Random.value >= settings.scrapChance || scraps.Count >= settings.scrapsMax) return;
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "scrap (swarm)"; Destroy(go.GetComponent<Collider>());
