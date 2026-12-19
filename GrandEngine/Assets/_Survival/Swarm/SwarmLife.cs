@@ -471,9 +471,30 @@ namespace GE.Survival.Swarm
                 }
                 if (w == null) continue;
                 w.Damage(settings.gnawDps * dt); Gnaws++;
+                if (!w.Blocking) BreakAbove(w, at);
                 if (Random.value < dt * 2f) rig.Debris(at, 1, Vector3.zero, 1.2f);
                 if (Time.time - gnawSndT > 0.45f) { gnawSndT = Time.time; Sfx.Play("wall_smash_wood", at, 0.25f, Random.Range(1.6f, 2f)); } // placeholder gnaw
             }
+        }
+        // a gnawed piece broke: the pieces resting on it break with it (Lead 12-19: no piece left hanging over the gap; Grid has no support rule)
+        readonly List<IBreakCell> under = new List<IBreakCell>();
+        public int CascadeBreaks { get; private set; } // read-out (gates)
+        void BreakAbove(IBreakCell w, Vector3 at)
+        {
+            under.Clear(); under.Add(w); var all = GE.Survival.Core.BreakCells.All;
+            for (int i = 0; i < under.Count && i < 32; i++)
+            {
+                var ub = under[i].Bounds;
+                for (int j = 0; j < all.Count; j++)
+                {
+                    var c = all[j]; if (c == null || !c.Blocking || under.Contains(c)) continue; var b = c.Bounds;
+                    bool overXZ = b.min.x < ub.max.x - 0.05f && b.max.x > ub.min.x + 0.05f && b.min.z < ub.max.z - 0.05f && b.max.z > ub.min.z + 0.05f;
+                    if (!overXZ || b.min.y < ub.max.y - 0.15f || b.min.y > ub.max.y + 0.15f) continue; // rests on it
+                    c.Damage(1e6f); under.Add(c); CascadeBreaks++;
+                    rig.Debris(b.center, 4, Vector3.zero, 1.6f);
+                }
+            }
+            if (under.Count > 1) { Sfx.Play("wall_smash_wood", at + Vector3.up * 1f, 0.8f, Random.Range(0.85f, 1f)); GE.Survival.Core.BreakCells.Changed(); }
         }
         static bool BreakCellsEmpty() => GE.Survival.Core.BreakCells.All.Count == 0;
 
