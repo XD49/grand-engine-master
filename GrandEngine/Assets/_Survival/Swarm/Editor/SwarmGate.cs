@@ -369,6 +369,22 @@ namespace GE.Survival.Swarm.EditorTools
             if (only == "" || only.Contains("C")) yield return ClimbWalls(rig, A, B);
         }
         // ---- C: SWARM-3, a wall one piece high they climb over (slowed); two pieces high they go round or gnaw; him up on a 2-high block ----
+        // gate C (SWARM-3c): bodies not climbing whose middle is inside one of these pieces (body-frames), and how deep the shell came in
+        static int InsideNow(SwarmRig rig, List<GameObject> made, int from, ref float shellMin)
+        {
+            int n = 0; float up = rig.BodyM.y * 0.5f;
+            for (int k = 0; k < rig.Count; k++)
+            {
+                if (!rig.IsAlive(k) || rig.Climbing(k)) continue; var c = rig.Pos[k] + Vector3.up * up;
+                for (int i = from; i < made.Count; i++)
+                {
+                    if (!made[i]) continue; var wc = made[i].GetComponent<SwarmWallCell>(); if (wc == null || wc.Down) continue; var col = made[i].GetComponent<Collider>(); if (!col) continue;
+                    var cp = col.ClosestPoint(c); var d = c - cp; d.y = 0f; float dl = d.magnitude; if ((cp - c).sqrMagnitude < 1e-8f) { n++; shellMin = 0f; break; }
+                    if (Mathf.Abs(cp.y - c.y) < up && dl < shellMin) shellMin = dl;
+                }
+            }
+            return n;
+        }
         static GameObject Piece(Vector3 foot, Vector3 fwd, int level, string name)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = name;
@@ -397,15 +413,16 @@ namespace GE.Survival.Swarm.EditorTools
             foreach (float ph in new[] { 1.2f, 1.0f })
             {
                 string tag = ph > 1.1f ? "C1" : "C1b", fn = ph > 1.1f ? "c1" : "c1b_1m";
-                for (int i = 0; i < 20; i++) { var go = Piece(OnGround(rig, me.x + side.x * 4f + fw.x * (i - 9.5f), me.z + side.z * 4f + fw.z * (i - 9.5f)), side, 0, "GateLow" + i); go.transform.localScale = new Vector3(1f, ph, 0.3f); go.transform.position += Vector3.up * (ph - 1.2f) * 0.5f; made.Add(go); }
+                for (int i = 0; i < 20; i++) { var go = Piece(OnGround(rig, me.x + side.x * 4f + fw.x * (i - 9.5f), me.z + side.z * 4f + fw.z * (i - 9.5f)), side, 0, "GateLow" + i); go.transform.localScale = ph > 1.1f ? new Vector3(1f, ph, 0.3f) : new Vector3(0.95f, ph, 0.33f); /* C1b: the real fence, 0.95 m planks 0.33 m across, 5 cm seams */ go.transform.position += Vector3.up * (ph - 1.2f) * 0.5f; made.Add(go); }
                 Physics.SyncTransforms(); BreakCells.Changed(); yield return Frames(3);
                 c0 = rig.Climbs; g0 = life.Gnaws; int cd0 = rig.ClimbsDone, a0 = rig.ClimbAims; rig.ClimbSMin = 99f; rig.ClimbSMax = 0f;
                 rig.SpawnGroup(sp, me - sp, 10, SwarmRig.Shape.Clump);
+                int from1 = made.Count - 20, inside1 = 0; float shell1 = 99f;
                 t = Time.time; bool s1 = false, s2 = false; int through = 0, mostAtOnce = 0; float firstOver = -1f; var places = new HashSet<int>(); var seen = new bool[SwarmRig.Max];
                 while (Time.time - t < 20f)
                 {
                     int climbing = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Climbing(k)) { climbing++; if (!seen[k]) { seen[k] = true; places.Add(Mathf.RoundToInt(Vector3.Dot(rig.Pos[k] - me, fw))); } } else if (k < seen.Length) seen[k] = false;
-                    mostAtOnce = Mathf.Max(mostAtOnce, climbing);
+                    mostAtOnce = Mathf.Max(mostAtOnce, climbing); inside1 += InsideNow(rig, made, from1, ref shell1);
                     if (climbing >= 3 && !s1) { s1 = true; var ct = host.Camera.transform; yield return Shot($"{fn}_his_camera_climb", ct.position, me + side * 4f + Vector3.up * 0.6f); }
                     if (s1 && !s2 && climbing >= 2) { s2 = true; var wallMid = me + side * 4f; yield return Shot($"{fn}_side_eye_level_climb", wallMid + side * -2.5f + fw * 7f + Vector3.up * 1.7f, wallMid + Vector3.up * 0.6f); }
                     if (firstOver < 0f && rig.ClimbsDone - cd0 > 0) firstOver = Time.time - t;
@@ -413,8 +430,8 @@ namespace GE.Survival.Swarm.EditorTools
                 }
                 for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && SideOf(rig.Pos[k], me) < 3.6f) through++;
                 int alive1 = rig.Alive, climbs1 = rig.Climbs - c0, done1 = rig.ClimbsDone - cd0, gn1 = life.Gnaws - g0; int down1 = 0; foreach (var g in made) if (g && g.GetComponent<SwarmWallCell>().Down) down1++;
-                Check(climbs1 > 0 && done1 > 0 && through >= alive1 / 2 && rig.ClimbSMin > RS.climbWallS * 0.9f && rig.ClimbSMax < RS.climbWallS * 1.2f && clips && places.Count >= 4 && mostAtOnce >= 2,
-                    $"{tag}: a fence one piece high (20 pieces, {ph:0.0} m) between him and 10: climbs started {climbs1}, over {done1}, first over after {firstOver:0.0} s; went over at {places.Count} places along it (1 m apart: {string.Join(" ", places)}), most on it at once {mostAtOnce}, sent to a free place {rig.ClimbAims - a0}; one climb took {rig.ClimbSMin:0.00}-{rig.ClimbSMax:0.00} s (slider {RS.climbWallS:0.0}); on his side now {through} of {alive1}; gnaw frames {gn1}, pieces down {down1}; clips swarm_scrabble_wood_01..03 {clips}; stills {s1}/{s2}");
+                Check(climbs1 > 0 && done1 > 0 && through >= alive1 / 2 && rig.ClimbSMin > RS.climbWallS * 0.9f && rig.ClimbSMax < RS.climbWallS * 1.2f && clips && places.Count >= 4 && mostAtOnce >= 2 && inside1 == 0 && shell1 >= rig.BodyM.x * 0.5f - 0.05f,
+                    $"{tag}: a fence one piece high (20 pieces, {ph:0.0} m) between him and 10: climbs started {climbs1}, over {done1}, first over after {firstOver:0.0} s; went over at {places.Count} places along it (1 m apart: {string.Join(" ", places)}), most on it at once {mostAtOnce}, sent to a free place {rig.ClimbAims - a0}; one climb took {rig.ClimbSMin:0.00}-{rig.ClimbSMax:0.00} s (slider {RS.climbWallS:0.0}); on his side now {through} of {alive1}; gnaw frames {gn1}, pieces down {down1}; clips swarm_scrabble_wood_01..03 {clips}; stills {s1}/{s2}; not climbing and inside a piece {inside1} body-frames, nearest shell to a piece {shell1:0.00} m (half width {rig.BodyM.x * 0.5f:0.00}); pushed out {rig.WallPushes}");
                 Gone(); rig.Clear(); yield return Frames(3);
             }
             // C2: a row of 10 two high (stacked), ends open, 4 m in front of him: no climbs; round the ends (or gnaw)
@@ -475,20 +492,21 @@ namespace GE.Survival.Swarm.EditorTools
             Physics.SyncTransforms(); BreakCells.Changed(); yield return Frames(3);
             pl.Place(pc + Vector3.up * 0.1f, Quaternion.LookRotation(side).eulerAngles.y); yield return Frames(3);
             c0 = rig.Climbs; g0 = life.Gnaws; int b4 = life.Bites; rig.SpawnGroup(sp, pc - sp, 10, SwarmRig.Shape.Clump); t = Time.time;
-            float down4 = -1f, inside4 = -1f, bite4 = -1f; bool s6 = false;
+            float down4 = -1f, inside4 = -1f, bite4 = -1f; bool s6 = false; int in4 = 0; float shell4 = 99f;
             while (Time.time - t < 45f && bite4 < 0f)
             {
                 int dn = 0; for (int i = made0; i < made.Count; i++) if (made[i] && made[i].GetComponent<SwarmWallCell>().Down) dn++;
                 if (dn > 0 && down4 < 0f) down4 = Time.time - t;
                 if (inside4 < 0f) for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && Flat(rig.Pos[k] - pc) < 2.4f) { inside4 = Time.time - t; break; }
                 if (life.Bites > b4 && bite4 < 0f) bite4 = Time.time - t;
+                in4 += InsideNow(rig, made, made0, ref shell4);
                 if (!s6 && down4 >= 0f) { s6 = true; yield return Shot("c4_side_eye_level_pen_gnawed", pc + side * 8f + fw * 4f + Vector3.up * 1.7f, pc + side * 3f + Vector3.up * 1f); }
                 yield return null;
             }
             int dnEnd = 0, hanging = 0; for (int i = made0; i < made.Count; i++) if (made[i]) { var wc = made[i].GetComponent<SwarmWallCell>(); if (wc.Down) dnEnd++; else if (wc.Bounds.min.y > OnGround(rig, wc.Bounds.center.x, wc.Bounds.center.z).y + 0.5f) { bool held = false; for (int j = made0; j < made.Count; j++) if (j != i && made[j] && !made[j].GetComponent<SwarmWallCell>().Down) { var ob = made[j].GetComponent<SwarmWallCell>().Bounds; if (Mathf.Abs(ob.max.y - wc.Bounds.min.y) < 0.15f && Flat(ob.center - wc.Bounds.center) < 0.5f) held = true; } if (!held) hanging++; } }
             yield return Shot("c4_side_eye_level_pen_end", pc + side * 8f + fw * 4f + Vector3.up * 1.7f, pc + side * 3f + Vector3.up * 1f);
-            Check(life.Gnaws - g0 > 0 && down4 >= 0f && inside4 >= 0f && hanging == 0,
-                $"C4: him in a pen three pieces high (1.0 m pieces, 3.0 m, 7 x 7, no gap): gnaw frames {life.Gnaws - g0}; first piece down {(down4 < 0f ? "never" : $"after {down4:0.0} s")}; pieces down {dnEnd}; first body inside {(inside4 < 0f ? "never" : $"after {inside4:0.0} s")}; first bite {(bite4 < 0f ? "never" : $"after {bite4:0.0} s")} (45 s); climbs {rig.Climbs - c0}; broke with the one under them {life.CascadeBreaks}; left hanging {hanging}");
+            Check(life.Gnaws - g0 > 0 && down4 >= 0f && inside4 >= 0f && hanging == 0 && in4 == 0,
+                $"C4: him in a pen three pieces high (1.0 m pieces, 3.0 m, 7 x 7, no gap): gnaw frames {life.Gnaws - g0}; first piece down {(down4 < 0f ? "never" : $"after {down4:0.0} s")}; pieces down {dnEnd}; first body inside {(inside4 < 0f ? "never" : $"after {inside4:0.0} s")}; first bite {(bite4 < 0f ? "never" : $"after {bite4:0.0} s")} (45 s); climbs {rig.Climbs - c0}; broke with the one under them {life.CascadeBreaks}; left hanging {hanging}; not climbing and inside a piece {in4} body-frames (nearest shell {shell4:0.00} m)");
             Gone(); rig.Clear(); pl.Place(me + Vector3.up * 0.1f, 0f); yield return Frames(3);
         }
         // ---- M: MOVE-1, climb a 1 m ledge (refuse 2 m), dive both bindings on flat and in deep snow, the "no", dodge 5 breaker charges ----
@@ -871,7 +889,8 @@ namespace GE.Survival.Swarm.EditorTools
             foreach (var p in W.W.Pieces)
             {
                 if (Flat(p.Mid - spot) > r) continue;
-                for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; if (s.S == GE.Survival.Fire.SegState.Burning || s.S == GE.Survival.Fire.SegState.Ember) { s.S = GE.Survival.Fire.SegState.Cold; s.Heat = 0f; s.Kw = 0f; s.Quench = 1f; } p.S[i] = s; }
+                // every segment, heat and all (12-19: this alone did not stop the H2 flake, so leftover heat is not its cause)
+                for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; if (s.S == GE.Survival.Fire.SegState.Burning || s.S == GE.Survival.Fire.SegState.Ember || s.S == GE.Survival.Fire.SegState.Cold) { s.S = GE.Survival.Fire.SegState.Cold; s.Heat = 0f; s.Kw = 0f; s.Quench = 1f; } p.S[i] = s; }
             }
         }
         static IEnumerator ThawFire(SwarmRig rig, SwarmSleeper A, SwarmSleeper B)
@@ -889,7 +908,28 @@ namespace GE.Survival.Swarm.EditorTools
             Check(A.FireLit && p1 > p0, $"H1: lit: thaw {th0:0.000} -> {th1:0.000} (face {A.FaceC:0} C), pulses {p0} -> {p1}");
             yield return Shot("h_lit_day", stand + Vector3.up * 1.65f + side * 2f, A.transform.position + Vector3.up * 1.2f);
             Douse(W, spot, 8f); t = Time.time; while (A.FireLit && Time.time - t < 5f) yield return null; float outAt = Time.time - t;
-            float th2 = A.Thaw; int p2 = A.Pulses; yield return Seconds(12f); float th3 = A.Thaw; int p3 = A.Pulses; float face3 = A.FaceC;
+            float th2 = A.Thaw; int p2 = A.Pulses;
+            { // H2 flake hunt (12-19): every frame the fire reads lit again in the out window, say what burns and where
+                float tq = Time.time; int litLogs = 0, litFrames = 0, pw = A.Pulses;
+                while (Time.time - tq < 12f)
+                {
+                    if (A.Pulses != pw) { pw = A.Pulses; Log($"H2 pulse at {Time.time - tq:0.00} s in the out window; lit {A.FireLit}; face {A.FaceC:0.0} C; alive {rig.Alive}"); }
+                    if (A.FireLit)
+                    {
+                        litFrames++;
+                        if (litLogs < 6)
+                        {
+                            litLogs++; var sb = new System.Text.StringBuilder();
+                            foreach (var g in W.W.Groups) if (g.Burning > 0) sb.Append($"[at {Flat(g.At - spot):0.00} m, burning {g.Burning}, kw {g.Kw:0.00}, carried {g.CarriedKw:0.00}, held {g.Held}, r {g.Radius:0.00}] ");
+                            int nb = 0, ne = 0, nbFar = 0; foreach (var pc in W.W.Pieces) for (int i = 0; i < pc.S.Length; i++) { bool far = Flat(pc.Mid - spot) > 8f; if (pc.S[i].S == GE.Survival.Fire.SegState.Burning) { if (far) nbFar++; else nb++; } if (pc.S[i].S == GE.Survival.Fire.SegState.Ember && !far) ne++; }
+                            Log($"H2 lit again at {Time.time - tq:0.00} s (frame {Time.frameCount}): segs burning {nb} (beyond 8 m {nbFar}), ember {ne}; groups {sb}; face {A.FaceC:0.0} C; alive {rig.Alive}");
+                        }
+                    }
+                    yield return null;
+                }
+                Log($"H2 out window: lit frames {litFrames}; out after {outAt:0.000} s");
+            }
+            float th3 = A.Thaw; int p3 = A.Pulses; float face3 = A.FaceC;
             Check(!A.FireLit && th3 == th2 && th2 >= th1 && p3 == p2, $"H2: out ({outAt:0.0} s after the douse): thaw held {th2:0.000} -> {th3:0.000} over 12 s (face {face3:0} C), pulses {p2} -> {p3} (the whine is the pulse's: silent)");
             yield return Shot("h_out_day", stand + Vector3.up * 1.65f + side * 2f, A.transform.position + Vector3.up * 1.2f);
             Kindle(); t = Time.time; while (!A.FireLit && Time.time - t < 15f) yield return null; float relit = Time.time - t;
@@ -934,7 +974,8 @@ namespace GE.Survival.Swarm.EditorTools
                     if (d <= 12f) { crowd++; continue; }
                     // a fire-role body packed in the crowd at the fire is waiting, not stuck (cause found 12-19: body on role fire, 7 m from the fire
                     // spot, 4-6 within 1.6 m, flow ready; it was counted only for being 12 m from him). The same rule as P3
-                    if (rig.GetComponent<SwarmLife>().RoleOf(k) == 0 && Flat(rig.Pos[k] - x.FireSpot) <= 4f + rig.ApartM * 4f) { atFire++; continue; }
+                    // any role (12-19 second catch: a guard-role body 7.6 m from the fire, pressed in the crowd on the way to its post), as P3
+                    if (Flat(rig.Pos[k] - x.FireSpot) <= 4f + rig.ApartM * 4f) { atFire++; continue; }
                     if (mv < 0.5f)
                     {
                         stuck++; worst = Mathf.Max(worst, d); if (stuckAt.Count < 6) stuckAt.Add($"{rig.Pos[k].x:0},{rig.Pos[k].z:0} ({d:0} m)");

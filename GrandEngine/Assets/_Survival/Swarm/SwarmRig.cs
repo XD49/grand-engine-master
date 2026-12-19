@@ -195,7 +195,7 @@ namespace GE.Survival.Swarm
                 }
             }
             for (int c2 = 0; c2 < wall.Length; c2++) if (wall[c2] != 0) { wallTop[c2] = Mathf.Max(wallTop[c2], topAll[c2]); if (wallTop[c2] - hgt[c2] <= settings.climbWallM) wall[c2] = 2; }
-            wallsSeen = BreakCells.Version; wallsClimbM = settings.climbWallM; wallsVer++; // the flow rebuilds when the walls or the climb height (slider) change
+            wallCol.Clear(); wallsSeen = BreakCells.Version; wallsClimbM = settings.climbWallM; wallsVer++; // the flow rebuilds when the walls or the climb height (slider) change
         }
         // the wall cell the flow leads it into next (it gnaws that), or null
         public IBreakCell WallAhead(int k, out Vector3 at)
@@ -302,6 +302,41 @@ namespace GE.Survival.Swarm
         public int Relaxed { get; private set; } public int RelaxRefused; // read-outs (gates): pair corrections made / refused (into a closed cell)
         public bool OpenPub(Vector3 a, Vector3 b) => Open(a, b);
         bool Open(Vector3 a, Vector3 b) { if (!InWindow(a) || !InWindow(b)) return true; int ia = Idx(a), ib = Idx(b); return ia == ib || (StepCost(ia, ib) >= 0 && wall[ib] == 0); } // never set into a closed cell
+        // SWARM-3c (Lead 12-19: on the real fence a body stood inside a plank at a seam, 42 frames): the cell grid is 1 m, a plank 0.33 m, so
+        // the cells alone cannot keep a 0.63 m shell out of it. After every move: a body not climbing is put out of any standing wall piece's
+        // own collider by its half width (the nearest side). No body enters a wall piece except by the climb
+        readonly Collider[] wallHits = new Collider[8]; readonly Dictionary<Collider, IBreakCell> wallCol = new Dictionary<Collider, IBreakCell>();
+        public int WallPushes; // read-out (gates)
+        IBreakCell WallOfCol(Collider col)
+        {
+            if (wallCol.TryGetValue(col, out var w)) return w;
+            w = col.GetComponentInParent<IBreakCell>(); if (w is SwarmBreaker) w = null; wallCol[col] = w; return w;
+        }
+        void OutOfWalls()
+        {
+            if (BreakCells.All.Count == 0) return; float r = BodyM.x * 0.5f, up = BodyM.y * 0.5f;
+            for (int k = 0; k < Count; k++)
+            {
+                if (alive[k] == 0 || climbT0[k] > 0f || Doing[k] == Mode.Drag) continue;
+                var c = Pos[k] + Vector3.up * up; int n = Physics.OverlapSphereNonAlloc(c, r, wallHits, ~0, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    var col = wallHits[i]; var w = WallOfCol(col); if (w == null || !w.Blocking) continue;
+                    if (col is MeshCollider mc && !mc.convex) continue;
+                    Vector3 push; var cp = col.ClosestPoint(c); var d = c - cp; d.y = 0f;
+                    if (d.sqrMagnitude > 1e-6f) { float dl = d.magnitude; if (dl >= r) continue; push = d / dl * (r - dl); }
+                    else if (col is BoxCollider bx)
+                    {   // the centre inside the box: out by the nearer long side (or end), plus the half width
+                        var t = bx.transform; var ls = t.lossyScale; var cw = t.TransformPoint(bx.center); var ax = t.right; ax.y = 0f; ax.Normalize(); var az = t.forward; az.y = 0f; az.Normalize();
+                        float ex = Mathf.Abs(bx.size.x * ls.x) * 0.5f, ez = Mathf.Abs(bx.size.z * ls.z) * 0.5f; var o = c - cw; float px = Vector3.Dot(o, ax), pz = Vector3.Dot(o, az);
+                        float penX = ex - Mathf.Abs(px) + r, penZ = ez - Mathf.Abs(pz) + r;
+                        push = penX < penZ ? ax * (px >= 0f ? penX : -penX) : az * (pz >= 0f ? penZ : -penZ);
+                    }
+                    else continue;
+                    var q = Pos[k] + push; q.y = Pos[k].y; Pos[k] = q; c += push; WallPushes++;
+                }
+            }
+        }
         void Relax(Vector3 me, float hardM, int hn, GroundData g)
         {
             Relaxed = 0; float h2 = hardM * hardM;
@@ -510,7 +545,7 @@ namespace GE.Survival.Swarm
                 else if (m == Mode.Chase && dist > 0.1f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, turn);
                 gait[k] += hs * dt * S.stepsPerM * Mathf.PI * 2f;
             }
-            if (!Frozen) Relax(me, hardM, hn, g);
+            if (!Frozen) { Relax(me, hardM, hn, g); OutOfWalls(); }
             Colliders();
             Dead(dt);
             Draw();
