@@ -113,3 +113,14 @@ wave_cue_horn_01.wav | far horn, slowed 15%, low-passed 1.8 kHz, faded in and ou
 rifle_shot_heavy_01.wav | rifle_shot_01 + real low bass hit (<150 Hz) layered, ~16% of energy below 200 Hz (was 0.7%) | https://freesound.org/s/339437/ (phluidbox) + rifle_shot_01 | CC0
 rifle_shot_heavy_02.wav | rifle_shot_02 + distant-explosion thump layered (6% -> 15%) | https://freesound.org/s/517747/ (danlucaz) + rifle_shot_02 | CC0
 rifle_shot_heavy_03.wav | rifle_shot_03 + the bass hit slowed 20% (7% -> 16%) | https://freesound.org/s/339437/ + rifle_shot_03 | CC0
+
+## SND-RAID-2 (12-20)
+Freesound preview mp3 renditions, each source page checked as Creative Commons 0 on 12-20. Layered files mix real recordings only (no synthesis).
+core_blast_boom_01.wav | deep distant explosion (96% of energy under 100 Hz) + snow body-fall whump (low-passed 350 Hz) + cannon body, 2.2 s | https://freesound.org/s/372086/ (Mr_KeybOred), https://freesound.org/s/675895/ (craigsmith), https://freesound.org/s/448002/ (Kneeling) | CC0
+core_blast_boom_02.wav | "Boom 1" deep boom + slowed cannon + snow whump, 2.2 s | https://freesound.org/s/343451/ (D.S.G.), https://freesound.org/s/448002/, https://freesound.org/s/675895/ | CC0
+body_thrown_land_01.wav | chain onto wood, low-passed 2.5 kHz (damped) + snow thud, 0.4 s | https://freesound.org/s/340534/ (mickyman5000), https://freesound.org/s/675895/ | CC0
+body_thrown_land_02.wav | metallic hit, damped + snow thud, 0.5 s | https://freesound.org/s/406561/ (Anthousai), https://freesound.org/s/675895/ | CC0
+body_thrown_land_03.wav | metal can clang, damped + snow thud, 0.53 s | https://freesound.org/s/518731/ (Ashley12275), https://freesound.org/s/675895/ | CC0
+body_thrown_land_04.wav | heavy metallic rattle, damped + snow thud, 0.55 s | https://freesound.org/s/340574/ (mickyman5000), https://freesound.org/s/675895/ | CC0
+breaker_thrown_land_01.wav | heavy metal door impact slowed 20% + deep snow thud, 0.95 s | https://freesound.org/s/407301/ (kyles), https://freesound.org/s/675895/ | CC0
+breaker_thrown_land_02.wav | iron-wood slam slowed 30% + slowed rattle + deep snow thud, 0.95 s | https://freesound.org/s/372877/ (Hakren), https://freesound.org/s/340574/, https://freesound.org/s/675895/ | CC0
