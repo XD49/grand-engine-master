@@ -124,3 +124,10 @@ body_thrown_land_03.wav | metal can clang, damped + snow thud, 0.53 s | https://
 body_thrown_land_04.wav | heavy metallic rattle, damped + snow thud, 0.55 s | https://freesound.org/s/340574/ (mickyman5000), https://freesound.org/s/675895/ | CC0
 breaker_thrown_land_01.wav | heavy metal door impact slowed 20% + deep snow thud, 0.95 s | https://freesound.org/s/407301/ (kyles), https://freesound.org/s/675895/ | CC0
 breaker_thrown_land_02.wav | iron-wood slam slowed 30% + slowed rattle + deep snow thud, 0.95 s | https://freesound.org/s/372877/ (Hakren), https://freesound.org/s/340574/, https://freesound.org/s/675895/ | CC0
+
+## SND-FALL-1 (12-20)
+Freesound preview renditions (pages checked CC0 on 12-20) and the OpenGameArt pack (CC0). Layered files mix real recordings only.
+fall_land_thud_snow_01..03.wav | body falls in hard snow, low-passed 900 Hz (whump) + low bass hit (<120 Hz) + quiet low-passed metal rattle as gear, 0.52 s | https://freesound.org/s/675895/ (craigsmith), https://freesound.org/s/339437/ (phluidbox), https://freesound.org/s/340574/ (mickyman5000) | CC0
+fall_land_thud_wood_01..02.wav | boot dropped on a wood floor + low bass hit + quiet rattle, 0.58 s | https://freesound.org/s/454260/ (kyles), https://freesound.org/s/339437/, https://freesound.org/s/340574/ | CC0
+fall_grunt_hurt_light_01..02.wav | short male pained grunts (slightscreams pack, takes 11 and 12), low-passed 1.7 kHz = muffled, 0.23 / 0.34 s | https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds | CC0
+fall_grunt_hurt_hard_01..02.wav | same pack, takes 3 and 14, 5% slower, low-passed 1.7 kHz, 0.43 / 0.41 s | https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds | CC0
