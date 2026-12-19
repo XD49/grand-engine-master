@@ -1221,3 +1221,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 261 (12-20) Coder 5 started
 - Director chose "a new coder" for the animation set. Coder 5 = local_bbda09eb-ac2d-4dfa-9709-12d9a5917680 (name coder5-anim), own worktree cut from survival/siege-join 0992e718, task ANIM-1: v03 mannequin + 49 Mixamo rifle clips on a bench scene, rifle proxy + left-hand IK, stills in reports/anim/anim1/. Not in the main game scene until the director's verdict (ANIM-2).
+
+## Update 262 (12-20) MANNEQUIN-3b passed, grip poses ordered
+- Art 29cac85b: v03 zoned body passed (v03_zones/Mannequin_v03_zoned.fbx = the game body). Mixamo rifle clips barely curl fingers -> hands open. Ordered MANNEQUIN-3c: one-frame grip clips in v03_zones/hand_poses/.
+- OWED to Coder 5 (message bounced, session still starting): use the zoned FBX as the body; add a hand-only Animator layer for the grip poses; rifle parented to right hand + left hand IK. Send when its first note arrives.
