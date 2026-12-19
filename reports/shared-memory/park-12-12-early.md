@@ -1172,3 +1172,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director: "Yes to the plan". He asked for the crash site + Watcher on the REAL world generation (to check the giant against generated mountains). Lead agreed: scale test in the real world; playground only later for the eye-turn sliders.
 - Started Coder 3 = local_99a8599c-640a-40e5-9dc4-ef5a215360db (name coder3-crash-watcher, own worktree, job WORLD-CW-1: Watcher grey-box at 300/600/1000 m on the highest mountain + crash site with 8 fires at spawn, 20:00 start, one switch OFF by default, stills in reports/world/crash-watcher/, 3 seeds). Gate its stills when it reports.
 - Night duties: gate PULSE-1b / FALL-1 / PILE-1 (Coder 4), FLOOR-1 merge + FLOOR-1b + stair sketch (Coder 2), WORLD-CW-1 (Coder 3); write stick/cost proposal, 8-tier table, weapon scope v2 for his morning.
+
+## Update 254 (12-20 ~06:10)
+- "The floor crash" = Coder 2 closed his editor while he was in Play (check and close in one command). No bug. Coder 2 told: Play check is a separate step; editor untouched until the Lead says he stopped or 30 min idle out of Play.
+- STAIR-1 APPROVED and ordered from Coder 2: as sketched, for him only, step 0.25 m, 3 sticks, swarm treats it as a wall (no walk-top query). Order after FLOOR-1b.
+- Coder 3 told to use existing Blender grey-boxes: ArtSource/Concepts/Watcher/v04/Watcher_v04_greybox.fbx and ArtSource/Levels/CrashSite/v02/CrashSite_v02.fbx, no stand-ins.

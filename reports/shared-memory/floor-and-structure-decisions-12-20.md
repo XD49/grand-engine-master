@@ -16,3 +16,6 @@ Director, 20 Dec 2026 ~04:30, answering the Lead's presentation of Coder 2's FLO
 
 **Why:** his fun in the first raid is high ground with ammo nearby; he wants to build it and to lose it piece by piece while fighting ("it would look cool to start losing your floor while fighting").
 **How to apply:** no placement rules that protect the player from a weak design; the rules (support, climb, bite reach) make the consequences. Values go in shared settings, never scene-only ([[playground-standard]]). Lead's own shapes, not his: fall hurt free below 1.5 m and +10 per further metre; capped wall tops not climbable by the swarm (they gnaw), low floors still within bite reach.
+
+**12-20 later, STAIR DECIDED:** "Build stair as sketch and for me only, no need to make the swarm climb up stairs. Step height is 0.25." So: 1x1x1 m block, four 0.25 m steps, walked with W; to the swarm it is a wall piece (climb or gnaw). Swarm walking on built things is NOT ordered. Sketch: Coder 2's message of 12-20 (in park Update 254).
+Floor finding for him: at reach 3 a 6x6 on 4 poles loses only 3 units per broken pole; reach 2 loses 7, or 9 with pinwheel poles. His call on the slider.
