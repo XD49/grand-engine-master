@@ -22,3 +22,11 @@ metadata:
 
 **Why:** he wants the full scope clear before more mechanics are added one by one.
 **How to apply:** treat these as the base for the next scope version; open threads are crafting (6, 12), the character level system (9), random stat line detail, and extending the tier table to eight ([[balance-tiers-coop-decisions]]).
+
+**12-19 later, the character level system (answers to five follow-up questions):**
+1. Levels rise BY SKILL USE (Valheim way).
+2. One level PER WEAPON TYPE, and maybe also run / dodge and other skills.
+3. The level caps ARMOUR too, not only weapons.
+4. Travel between worlds: allowed within the same LEAGUE; a character cannot move on to the next league. (Leagues = seasons/groupings of worlds, Path of Exile style; details open. Lead's worry noted: a travelling character can trivialise a fresh world.)
+5. Death costs NO level for now, "since we already lose a lot of stuff".
+Open: what a league is exactly (length, reset, what carries), the skill list, the skill-to-tier cap table, how skill use is measured without grinding.
