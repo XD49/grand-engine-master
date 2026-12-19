@@ -33,6 +33,13 @@ Director, 12-19 night (first from a fresh playtester's comment, then his own dec
 - Respawn: at the bed if we slept there last night; with no bed, at the world spawn (the first place).
 - Scouts: they have to ENCOUNTER us (meet us on their patrol). No constant hiding; the feel is "always be on alert", not a stealth game.
 
-**Still open:** how the eye is lost (Lead's proposal not answered); Engine-God names ([[engine-worship-lore]]); build plan owed for his yes, to start after the siege test week.
+**Decided 12-20 (fourth round):**
+- Respawn CORRECTED: the bed slept in most recently is the respawn point, however many nights ago (exactly Minecraft). No bed ever = world spawn.
+- Scouts walk towards our progress (big fire, gunfire, new buildings) and may come to look at a siege too; we must kill them in time.
+- Losing the eye: yes, it must be possible to leave it (Lead's proposal accepted in principle: leave the beam's pool, kill your light, stay unseen until the level drops step by step). Numbers not set.
+- He asked how the eye shows by DAY; Lead proposed colour (amber shaft + amber pool on snow in a grey world), the day dimming while watched, and sound; day picture ArtSource/Concepts/Watcher/v03/3_day_stare.png. His verdict pending.
+- He said YES to the Lead writing the build plan (crash start + scout/Watcher loop), to start after the siege test week.
+
+**Still open:** day look verdict; Engine-God names ([[engine-worship-lore]]).
 
 **How to apply:** check this file before presenting any story, start, goal or ending. [[master-is-alone]] still holds (crew are dead). Tone ([[story-tone-silent-hill]]) not withdrawn.

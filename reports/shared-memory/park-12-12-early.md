@@ -1063,3 +1063,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 226 (12-20 after midnight)
 - Story v5 third round: fog stays, only eye + beam cut through; respawn at last night's bed else world spawn; scouts must encounter us (alert, not stealth). Owed: build plan for the crash start + scout/Watcher loop for his yes.
+
+## Update 227 (12-20 after midnight)
+- Story v5 fourth round: respawn = latest bed slept in (Minecraft), scouts walk to our progress and to sieges, the eye can be left. Day-stare picture v03/3_day_stare.png sent (amber beam through fog, day dims). Director said YES to the Lead writing the build plan (crash start + scout/Watcher loop), start after the siege test week. Plan not written yet.
