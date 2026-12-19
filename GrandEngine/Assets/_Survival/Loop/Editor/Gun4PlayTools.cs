@@ -309,7 +309,7 @@ namespace GE.Survival.Loop.EditorTools
                 foreach (var kv in slab.Cells.Where(kv => kv.Value.Valid).OrderBy(kv => FlatD(g.CellWorld(slab, new Vector2(kv.Key.x, kv.Key.y)), boxAt)).Skip(1).Take(8))
                     if (g.PieceAt(slab, kv.Key, 0) == null) { var w = g.SetWall(slab, kv.Key, 0); if (w) fence.Add(w); }
                 var fenceMid = fence.Count > 0 ? fence.Aggregate(Vector3.zero, (a, w) => a + w.Mid) / fence.Count : boxAt;
-                int gn0 = life.Gnaws, rolesWallMost = 0, atWallMost = 0, atAnyMost = 0; float hp0 = fence.Sum(w => w.Hp), t3 = Time.time; bool st3 = false;
+                bool eye20 = false; int gn0 = life.Gnaws, rolesWallMost = 0, atWallMost = 0, atAnyMost = 0; float hp0 = fence.Sum(w => w.Hp), t3 = Time.time; bool st3 = false;
                 while (Time.time - t3 < 45f)
                 {
                     if (cb) { cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; } gun.GateHeal(); GateInput.Mouse(false);
@@ -317,6 +317,13 @@ namespace GE.Survival.Loop.EditorTools
                     rolesWallMost = Mathf.Max(rolesWallMost, life.RoleCount[1]); drift = Mathf.Max(drift, FlatD(pl.transform.position, stand));
                     int atW = 0, atAny = 0; for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k) || life.HuntOf(k) >= 0) continue; bool on = false; foreach (var w in fence) if (w && w.Blocking && FlatD(w.Bounds.ClosestPoint(rig.Pos[k] + Vector3.up * 0.5f), rig.Pos[k]) < 1.6f * rig.SizeK + 0.4f) { on = true; break; } if (on) { atAny++; if (life.RoleOf(k) == 1) atW++; } }
                     atWallMost = Mathf.Max(atWallMost, atW); atAnyMost = Mathf.Max(atAnyMost, atAny);
+                    if (!eye20 && life.Hunters >= 18 && Time.time - t3 > 8f)
+                    {   // Lead: stills from HIS camera at eye level with 20 hunters on him (front, left, behind)
+                        eye20 = true; var pp = pl.transform.position; var f0 = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; int hunters = life.Hunters;
+                        string[] nm = { "front", "left", "behind" }; float[] yawD = { 0f, -90f, 180f };
+                        for (int v = 0; v < 3; v++) { var dv = Quaternion.Euler(0f, yawD[v], 0f) * f0; yield return GateInput.LookAt(cam, pp + Vector3.up * 1.55f + dv * 10f, 1.5f); yield return Frames(3); yield return ScreenStill($"gun4/gun4_s3_his_eye_{nm[v]}", $"SWARM-5 fix: his own camera, level, {nm[v]}: {life.Hunters} hunters on him ({life.Biting} biting), keep-out {life.settings.keepOutM:0.0} m"); }
+                        Debug.Log($"LOOPC GUN4 EYE: his camera, level, front/left/behind with {hunters} hunters on him ({life.Biting} biting)");
+                    }
                     if (!st3 && atW >= 2) { st3 = true; var side = Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(fenceMid - pl.transform.position, Vector3.up).normalized); Shot("gun4/gun4_s3_fence_gnawed", fenceMid + side * 7f + Vector3.up * 1.6f, fenceMid + Vector3.up * 0.6f, $"SWARM-5 roles: the gnawers at the fence ({atW} on it, {life.RoleCount[1]} with the wall role), at eye height 7 m off"); }
                     yield return null;
                 }
@@ -324,7 +331,7 @@ namespace GE.Survival.Loop.EditorTools
                   Debug.Log($"LOOPC GUN4 FENCE why: {n} wall-role bodies with a wall to go to: {(n > 0 ? dW / n : 0f):0.0} m from their wall on average, {(n > 0 ? dT / n : 0f):0.0} m from the swarm's target; modes {string.Join(",", modes)}; the fence {FlatD(fenceMid, rig.Target):0.0} m from the target"); }
                 float hpLost = hp0 - fence.Where(w => w).Sum(w => w.Hp); int broken = fence.Count(w => !w || !w.Blocking);
                 Debug.Log($"LOOPC GUN4 FENCE: {fence.Count} wall pieces up 0-{fence.Max(w => FlatD(w.Mid, rig.Target)):0} m from the swarm's target; 45 s at {want} alive: wall role most {life.RoleCount[1]} now / {rolesWallMost} most (roles fire {life.RoleCount[0]}, guard {life.RoleCount[2]}), at the fence at once most {atWallMost} with the wall role ({atAnyMost} not hunting in all), gnaws {life.Gnaws - gn0} ticks, hp lost {hpLost:0} of {hp0:0}, {broken} broken; he moved {drift:0.00} m");
-                Check(fence.Count >= 4 && rolesWallMost > 0 && atWallMost > 0 && life.Gnaws > gn0 && hpLost > 0f, $"3: the fence: {fence.Count} pieces; wall role {rolesWallMost} most, {atWallMost} wall-role bodies at it at once, hp lost {hpLost:0} of {hp0:0}, {broken} broken in 45 s");
+                Check(fence.Count >= 4 && atWallMost > 0 && broken >= 1 && FlatD(fenceMid, rig.Target) >= 25f, $"3: the fence {FlatD(fenceMid, rig.Target):0} m from the fire: {fence.Count} pieces; wall role {rolesWallMost} most, {atWallMost} wall-role bodies at it at once, hp lost {hpLost:0} of {hp0:0}, {broken} broken in 45 s");
                 Check(drift < 1.5f, $"3: still not shoved by the fence step: {drift:0.00} m");
             }
             else Check(false, $"3: the fence step could not run (slab {slab != null}, SwarmLife {life != null})");

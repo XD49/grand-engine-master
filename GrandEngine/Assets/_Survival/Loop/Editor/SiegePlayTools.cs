@@ -284,6 +284,7 @@ namespace GE.Survival.Loop.EditorTools
                 yield return null;
             }
             GateInput.Mouse(false);
+            Debug.Log($"LOOPC SIEGE at the thaw ({Time.time - th0:0} s): {rig.Alive} alive, his ammo {gun.InMag}+{gun.Mags} (the box {(box != null ? box.Mags : 0)}), health {cb.Health:0}, the fire {Kw():0.0} kW, breakers {Object.FindObjectsByType<SwarmBreaker>(FindObjectsSortMode.None).Length}");
             var walls = Object.FindObjectsByType<GridWall>();
             Check(A.Thawed, $"4: the thaw: {(A.Thawed ? "thawed" : "NOT thawed")} after {Time.time - th0:0} s (game); face {(faceN > 0 ? faceSum / faceN : 0f):0} C average; fed {fed} logs ({feedFail} feeds failed); {A.Pulses} pulses, waves {string.Join(" ", A.WaveSizes)}; spawned {A.Spawned}, most alive {maxAlive}");
             Check(B.Pulses == 0 && B.Thaw == 0f && rules.Lit == A, $"4: sleeper B stayed asleep (pulses {B.Pulses}, thaw {B.Thaw:0.00}); the swarm answered {rules.Lit?.name}");
