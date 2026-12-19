@@ -87,6 +87,7 @@ namespace GE.Survival.Swarm
         {
             claimant = this; rig.SetSite(Dropped ? DropAt : transform.position); rig.FollowPlayer = Taken && !Escaped; rig.Target = Dropped ? DropAt : FireSpot;
         }
+        public bool Blocks(Vector3 p) => Inside(p.x, p.z); // MOVE-1: the breaker crashes into it
         bool Inside(float x, float z)
         {
             var S = settings; var l = transform.InverseTransformPoint(new Vector3(x, transform.position.y, z));

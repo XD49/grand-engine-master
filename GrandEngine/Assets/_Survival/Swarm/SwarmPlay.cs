@@ -33,7 +33,7 @@ namespace GE.Survival.Swarm
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 364f), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 364f), GUIContent.none);
+            GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 544f), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 544f), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             S.wave.x = Mathf.Round(Row(ref y, x, w, "wave at the start", S.wave.x, 1f, 30f, "0"));
             S.wave.y = Mathf.Round(Row(ref y, x, w, "wave at the end", S.wave.y, 2f, 80f, "0"));
@@ -48,6 +48,19 @@ namespace GE.Survival.Swarm
                 if (lf) lf.settings.reachM = Mathf.Round(Row(ref y, x, w, "go for you within, m", lf.settings.reachM, 0f, 80f, "0"));
                 if (lf) lf.settings.reachHoldS = Mathf.Round(Row(ref y, x, w, "keep on you after, s", lf.settings.reachHoldS, 0f, 10f, "0.0") * 2f) / 2f;
             }
+            // MOVE-1 (Lead 12-20): the climb and the dive, and the breaker's crash
+            var ma = GE.Survival.Move.MoveAct.I;
+            if (ma)
+            {
+                var M = ma.settings;
+                M.diveM = Mathf.Round(Row(ref y, x, w, "dive distance, m", M.diveM, 1f, 6f, "0.0") * 4f) / 4f;
+                M.diveStamina = Mathf.Round(Row(ref y, x, w, "dive stamina", M.diveStamina, 0f, 50f, "0"));
+                M.getUpS = Mathf.Round(Row(ref y, x, w, "get up, s", M.getUpS, 0.2f, 2.5f, "0.0") * 10f) / 10f;
+                M.tapS = Mathf.Round(Row(ref y, x, w, "double tap within, s", M.tapS, 0.15f, 0.8f, "0.00") * 20f) / 20f;
+                M.climbS = Mathf.Round(Row(ref y, x, w, "climb time, s", M.climbS, 0.4f, 2.5f, "0.0") * 10f) / 10f;
+            }
+            SwarmTune.BreakerStunS = Mathf.Round(Row(ref y, x, w, "breaker stunned after a crash, s", SwarmTune.BreakerStunS, 0f, 6f, "0.0") * 2f) / 2f;
+            foreach (var b in SwarmBreaker.All) if (b) b.settings.stunS = SwarmTune.BreakerStunS;
             foreach (var o in SwarmSleeper.All) if (o != slp) { var T = o.settings; T.wave = S.wave; T.thawS = S.thawS; T.maxAlive = S.maxAlive; T.breakersMax = S.breakersMax; }
         }
         float Row(ref float y, float x, float w, string name, float v, float min, float max, string fmt)
