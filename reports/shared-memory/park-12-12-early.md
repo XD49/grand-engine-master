@@ -1238,3 +1238,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 265 (12-20) laptop build 2c16ff16
 - Coder 2: survival/siege-join 2c16ff16 on the laptop: reload fixed (LoopGun.cs:433), FALL-1b merged, 3 gates pass, 2 m floor hurts 10, 1 m -> 2 m floor climb works against a full wall (not at a lone pole). FR12 (pile, switch on in probe) fails on the laptop -> asked Coder 4 after H2. survival/floor-1 still has the broken reload line (not fixed, unused).
+
+## Update 266 (12-20) ANIM-1c passed, going to the laptop
+- Coder 5 ANIM-1c fa9b08f8 PASSED (Lead checked clip frames in C:\Users\User\AppData\Local\Temp\anim1c_clip): foot lock (walk/run slide 0-2%), ground IK, thumbs, rifle drop on death. Left: crouch backward 44% slide, right thumb off the proxy, stair trailing foot floats 10 cm. Coder 5 holds for the director's verdict.
+- Coder 2 asked (not confirmed read) to merge fa9b08f8 into survival/siege-join and ready the bench scene Survival_AnimMix on the laptop.
+- Coder 4: thinks the FR12 laptop failure is the camera wedge; will make the gate spawn the wave opposite the camera after H2.
+- Coder 3 holds for the director's answer on a rare clear spell.
