@@ -20,6 +20,14 @@ Director, 12-19 night (first from a fresh playtester's comment, then his own dec
 
 **The Watcher (his idea, same night, see [[the-watcher-idea]]):** it guards the Dome shield, which covers the whole area (bigger than the 8 km map). It looks for anyone trying to climb the mountain. Our mission: climb the mountain slowly and avoid the Watcher's attention while climbing.
 
-**Open, flagged by the Lead (his answers pending):** the game title "Grand Engine Master" ([[game-title]]) with no Engine; one mountain vs [[three-giants-endgame-idea]]; whether the three mountain heat pieces stay as the keys; Engine-God names ([[engine-worship-lore]]); [[pack-is-a-kin-corpse]] now that we are human rebels; whether the Watcher also reacts to acts in the lowland; what the life/respawn rule is now.
+**Decided 12-19 (second round):**
+- ONE mountain. The three-giants endgame is removed.
+- Game title: leave for now. The pack stays.
+- The Watcher does not always see us. Smaller patrol units check for anomalies; if one sees us we must kill it in time, or the Watcher sees us and calls in raiders, escalating like GTA wanted stars (more units come). We must be able to escape; how the eye is lost is NOT designed yet (Lead proposed: kill the scout before its report timer; once watched, leave the beam's pool, put out light, stay unseen by units for a time and the level decays).
+- The eye also glances at big acts in the lowland and sends a raid.
+- Death: no run ending. Respawn, all equipment drops at the death location.
+- Fog idea (his, to test): fog is dense in normal play; when the Watcher looks at us the fog distance changes so the far end of what we see is the eye, giving the big light-beam scene (v03 night picture). Fog distance depends on where we are and the distance to the eye. Lead's caution: opening global fog to several km shows the whole world ([[interesting-without-fog]], performance); alternative = only the eye, beam and mountain silhouette pierce the fog. Test both with a slider.
+
+**Still open:** respawn place; what counts as "seen" by a patrol; Engine-God names ([[engine-worship-lore]]).
 
 **How to apply:** check this file before presenting any story, start, goal or ending. [[master-is-alone]] still holds (crew are dead). Tone ([[story-tone-silent-hill]]) not withdrawn.

@@ -178,7 +178,6 @@
 - [River walk feedback 12-16](river-walk-feedback-12-16.md) — nine notes from his laptop walk: soft banks
 - [Going up is the objective](going-up-is-the-objective.md) — 12-16: progression = climbing (higher = more
 - [Reach number](reach-number-12-16.md) — 12-16: tier materials placed by distance + height; one reach
-- [Three giants endgame](three-giants-endgame-idea.md) — 12-16 DECIDED: three giants = three real types
 - [River source landmarks](river-source-landmarks.md) — 12-16: every river start is a landmark, rewards
 - [Two tracks: playground + world gen](two-tracks-playground-and-worldgen.md) — 12-16: climbing/locomotion playground
 - [Map edge: 8 km + blizzard ring](island-world-idea.md) — 12-16 DECIDED: 8 km world, edge = deep snow
