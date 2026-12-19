@@ -273,10 +273,10 @@ namespace GE.Survival.Loop.EditorTools
                 gun.TopUpRifle(99, -1);
             }
 
-            // ===== 2. the bench at 200 alive: the swarm kept topped up round him; the rifle held on the nearest =====
+            // ===== 2. the bench at the swarm's own most-alive (SWARM-5: 80, bigger, harder): kept topped up round him; the rifle held on the nearest =====
             yield return GateInput.Tap(Key.Digit4); gun.SetAmmo(false);
-            var stand = pl.transform.position; int want = 200; var realMs = new List<float>(); var at200 = new List<float>();
-            float lastReal = Time.realtimeSinceStartup, tb = Time.time; int kills0 = rig.Kills, shots0 = gun.RifleShots, hits0 = gun.Hits, most = 0; bool still = false;
+            var stand = pl.transform.position; int want = 80; foreach (var sl in Object.FindObjectsByType<SwarmSleeper>(FindObjectsSortMode.None)) want = sl.settings.maxAlive; var realMs = new List<float>(); var at200 = new List<float>();
+            float lastReal = Time.realtimeSinceStartup, tb = Time.time; int kills0 = rig.Kills, shots0 = gun.RifleShots, hits0 = gun.Hits, most = 0; bool still = false, eye = false; float drift = 0f; // SWARM-5: the bigger bodies must not shove him (he never walks in this step)
             while (Time.time - tb < 60f)
             {
                 if (cb) { cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; } gun.GateHeal(); // gate-only: he stays up, the bench is about the frame time
@@ -286,19 +286,48 @@ namespace GE.Survival.Loop.EditorTools
                     var dir = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward; var at = stand + dir * Random.Range(26f, 34f);
                     rig.SpawnGroup(at, stand - at, Mathf.Min(20, want - rig.Alive), Random.value < 0.5f ? SwarmRig.Shape.Clump : SwarmRig.Shape.Line);
                 }
-                most = Mathf.Max(most, rig.Alive);
+                most = Mathf.Max(most, rig.Alive); drift = Mathf.Max(drift, FlatD(pl.transform.position, stand));
                 float now = Time.realtimeSinceStartup; float ms = (now - lastReal) * 1000f; lastReal = now;
-                if (Time.time - tb > 3f) { realMs.Add(ms); if (rig.Alive >= 190) at200.Add(ms); }
+                if (Time.time - tb > 3f) { realMs.Add(ms); if (rig.Alive >= want - 5) at200.Add(ms); }
                 int best = -1; float bd = 40f; var p = pl.transform.position;
                 for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; float dk = FlatD(rig.Pos[k], p); if (dk < bd) { bd = dk; best = k; } }
-                if (best >= 0) { AimStep(cam, rig.Pos[best] + Vector3.up * (rig.settings.bellyM + rig.settings.bodyM.z * 0.5f), 4f); GateInput.Mouse(true); } else GateInput.Mouse(false); // held on while one is in range: the steady load
-                if (!still && rig.Alive >= 190 && Time.time - tb > 12f) { still = true; Shot("gun4/gun4_s2_siege_200", p + Vector3.up * 9f - Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized * 10f, p, $"GUN-4: the rifle held into the swarm, {rig.Alive} alive round him"); }
+                if (best >= 0) { AimStep(cam, rig.Pos[best] + Vector3.up * (rig.BellyM + rig.BodyM.z * 0.5f), 4f); GateInput.Mouse(true); } else GateInput.Mouse(false); // held on while one is in range: the steady load
+                if (!eye && rig.Alive >= want - 5 && Time.time - tb > 20f) { eye = true; yield return ScreenStill("gun4/gun4_s2_eye_ring", $"GUN-4 + SWARM-5: his own view, the rifle on the nearest, {rig.Alive} alive round him"); var back = -Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; Shot("gun4/gun4_s2_eye_ring_behind", p + Vector3.up * 1.6f + back * 0.3f, p + Vector3.up * 1.2f + back * 8f, $"GUN-4 + SWARM-5: at his eye height, looking behind him: the ring ({rig.Alive} alive)"); var side = Vector3.Cross(Vector3.up, back); Shot("gun4/gun4_s2_eye_ring_side", p + side * 9f + Vector3.up * 1.6f, p + Vector3.up * 1.0f, $"GUN-4 + SWARM-5: at eye height 9 m to his side: the ring round him ({rig.Alive} alive)"); }
+                if (!still && rig.Alive >= want - 5 && Time.time - tb > 12f) { still = true; Shot("gun4/gun4_s2_siege_200", p + Vector3.up * 9f - Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized * 10f, p, $"GUN-4: the rifle held into the swarm, {rig.Alive} alive round him"); }
                 yield return null;
             }
             GateInput.Mouse(false);
             float Mean(List<float> l) => l.Count == 0 ? 0f : l.Average();
-            Debug.Log($"LOOPC GUN4 SIEGE BENCH (real frame time, windowed, 30 fps capture): 60 s, most alive {most}; all {Mean(realMs):0.0} ms mean, {Pq(realMs, 0.95f):0.0} p95, {(realMs.Count > 0 ? realMs.Max() : 0f):0.0} max over {realMs.Count} frames; with 190+ alive {Mean(at200):0.0} ms mean, {Pq(at200, 0.95f):0.0} p95 over {at200.Count} frames; rounds {gun.RifleShots - shots0}, hits {gun.Hits - hits0}, killed {rig.Kills - kills0}");
-            Check(most >= 195 && at200.Count > 300 && Pq(at200, 0.95f) < 40f, $"2: the rifle held in the siege at {most} alive: p95 {Pq(at200, 0.95f):0.0} ms over {at200.Count} frames at 190+ (rounds {gun.RifleShots - shots0}, killed {rig.Kills - kills0})");
+            Debug.Log($"LOOPC GUN4 SIEGE BENCH (real frame time, windowed, 30 fps capture): 60 s, most alive {most}; all {Mean(realMs):0.0} ms mean, {Pq(realMs, 0.95f):0.0} p95, {(realMs.Count > 0 ? realMs.Max() : 0f):0.0} max over {realMs.Count} frames; with {want - 5}+ alive {Mean(at200):0.0} ms mean, {Pq(at200, 0.95f):0.0} p95 over {at200.Count} frames; kills a minute {(rig.Kills - kills0) * 60f / Mathf.Max(1f, Time.time - tb):0}; rounds {gun.RifleShots - shots0}, hits {gun.Hits - hits0}, killed {rig.Kills - kills0}");
+            Check(most >= want - 3 && at200.Count > 300 && Pq(at200, 0.95f) < 40f, $"2: the rifle held in the siege at {most} alive (the cap {want}): p95 {Pq(at200, 0.95f):0.0} ms over {at200.Count} frames at {want - 5}+ (rounds {gun.RifleShots - shots0}, killed {rig.Kills - kills0})");
+            Check(drift < 1.5f, $"2: not shoved: he stood 60 s with {most} bigger bodies (x{rig.SizeK:0.00}) on him and moved {drift:0.00} m at most");
+
+            // ===== 3. SWARM-5 roles: a fence up on the slab; the ones without a hunt ticket gnaw it (Coder 4's scene has no walls) =====
+            var life = Object.FindAnyObjectByType<SwarmLife>(); var fence = new List<GridWall>();
+            if (slab != null && life != null)
+            {
+                foreach (var kv in slab.Cells.Where(kv => kv.Value.Valid).OrderBy(kv => FlatD(g.CellWorld(slab, new Vector2(kv.Key.x, kv.Key.y)), boxAt)).Skip(1).Take(8))
+                    if (g.PieceAt(slab, kv.Key, 0) == null) { var w = g.SetWall(slab, kv.Key, 0); if (w) fence.Add(w); }
+                var fenceMid = fence.Count > 0 ? fence.Aggregate(Vector3.zero, (a, w) => a + w.Mid) / fence.Count : boxAt;
+                int gn0 = life.Gnaws, rolesWallMost = 0, atWallMost = 0, atAnyMost = 0; float hp0 = fence.Sum(w => w.Hp), t3 = Time.time; bool st3 = false;
+                while (Time.time - t3 < 45f)
+                {
+                    if (cb) { cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; } gun.GateHeal(); GateInput.Mouse(false);
+                    if (rig.Alive < want) { var dir = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward; var at = stand + dir * Random.Range(26f, 34f); rig.SpawnGroup(at, stand - at, Mathf.Min(10, want - rig.Alive), SwarmRig.Shape.Clump); }
+                    rolesWallMost = Mathf.Max(rolesWallMost, life.RoleCount[1]); drift = Mathf.Max(drift, FlatD(pl.transform.position, stand));
+                    int atW = 0, atAny = 0; for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k) || life.HuntOf(k) >= 0) continue; bool on = false; foreach (var w in fence) if (w && w.Blocking && FlatD(w.Bounds.ClosestPoint(rig.Pos[k] + Vector3.up * 0.5f), rig.Pos[k]) < 1.6f * rig.SizeK + 0.4f) { on = true; break; } if (on) { atAny++; if (life.RoleOf(k) == 1) atW++; } }
+                    atWallMost = Mathf.Max(atWallMost, atW); atAnyMost = Mathf.Max(atAnyMost, atAny);
+                    if (!st3 && atW >= 2) { st3 = true; var side = Vector3.Cross(Vector3.up, Vector3.ProjectOnPlane(fenceMid - pl.transform.position, Vector3.up).normalized); Shot("gun4/gun4_s3_fence_gnawed", fenceMid + side * 7f + Vector3.up * 1.6f, fenceMid + Vector3.up * 0.6f, $"SWARM-5 roles: the gnawers at the fence ({atW} on it, {life.RoleCount[1]} with the wall role), at eye height 7 m off"); }
+                    yield return null;
+                }
+                { int n = 0; float dW = 0f, dT = 0f; int[] modes = new int[8]; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && life.HuntOf(k) < 0 && life.RoleOf(k) == 1 && rig.HasRunTo[k] != 0) { n++; dW += FlatD(rig.Pos[k], rig.RunTo[k]); dT += FlatD(rig.Pos[k], rig.Target); modes[Mathf.Clamp((int)rig.Doing[k], 0, 7)]++; }
+                  Debug.Log($"LOOPC GUN4 FENCE why: {n} wall-role bodies with a wall to go to: {(n > 0 ? dW / n : 0f):0.0} m from their wall on average, {(n > 0 ? dT / n : 0f):0.0} m from the swarm's target; modes {string.Join(",", modes)}; the fence {FlatD(fenceMid, rig.Target):0.0} m from the target"); }
+                float hpLost = hp0 - fence.Where(w => w).Sum(w => w.Hp); int broken = fence.Count(w => !w || !w.Blocking);
+                Debug.Log($"LOOPC GUN4 FENCE: {fence.Count} wall pieces up 0-{fence.Max(w => FlatD(w.Mid, rig.Target)):0} m from the swarm's target; 45 s at {want} alive: wall role most {life.RoleCount[1]} now / {rolesWallMost} most (roles fire {life.RoleCount[0]}, guard {life.RoleCount[2]}), at the fence at once most {atWallMost} with the wall role ({atAnyMost} not hunting in all), gnaws {life.Gnaws - gn0} ticks, hp lost {hpLost:0} of {hp0:0}, {broken} broken; he moved {drift:0.00} m");
+                Check(fence.Count >= 4 && rolesWallMost > 0 && atWallMost > 0 && life.Gnaws > gn0 && hpLost > 0f, $"3: the fence: {fence.Count} pieces; wall role {rolesWallMost} most, {atWallMost} wall-role bodies at it at once, hp lost {hpLost:0} of {hp0:0}, {broken} broken in 45 s");
+                Check(drift < 1.5f, $"3: still not shoved by the fence step: {drift:0.00} m");
+            }
+            else Check(false, $"3: the fence step could not run (slab {slab != null}, SwarmLife {life != null})");
             gun.SetAmmo(true);
             Done();
         }
