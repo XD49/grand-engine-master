@@ -138,14 +138,14 @@ namespace GE.Survival.Swarm
         public float Yaw(int k) => yaw[k];
 
         // ---------------- the ground grid (the flow window) ----------------
-        int fnx, fnz; Vector2 fo; float fc; float[] hgt; byte[] open; byte[] wall; int[] wallId; float[] wallTop; int wallsVer = -1; // wall: 0 none, 1 standing (gnaw or round), 2 low (climb over)
+        int fnx, fnz; Vector2 fo; float fc; float[] hgt; byte[] open; byte[] wall; int[] wallId; float[] wallTop; int wallsVer = -1, wallsSeen = int.MinValue; float wallsClimbM = -1f; // wall: 0 none, 1 standing (gnaw or round), 2 low (climb over)
         IBreakCell[] wallCells = new IBreakCell[0];
         public int Nx => fnx; public int Nz => fnz;
         void GridSetup()
         {
             if (!siteSet) Site = Host.StartPoint;
             fc = settings.flowCellM; fnx = fnz = Mathf.Max(8, Mathf.RoundToInt(settings.windowM / fc)); fo = new Vector2(Site.x - fnx * fc * 0.5f, Site.z - fnz * fc * 0.5f);
-            int n = fnx * fnz; hgt = new float[n]; open = new byte[n]; wall = new byte[n]; wallId = new int[n]; wallTop = new float[n]; wallsVer = -1;
+            int n = fnx * fnz; hgt = new float[n]; open = new byte[n]; wall = new byte[n]; wallId = new int[n]; wallTop = new float[n]; wallsSeen = int.MinValue;
             ReadGround(); Walls();
             hashHead = new int[n]; hashNext = new int[Max];
             main = new Flow(this); toPlayer = new Flow(this);
@@ -163,6 +163,7 @@ namespace GE.Survival.Swarm
                     open[c] = (byte)(on ? 1 : 0); hgt[c] = on ? g.SurfaceHeight(wx, wz) : 0f;
                 }
             if (main != null) { main.Built = toPlayer.Built = new Vector2Int(int.MinValue, 0); }
+            wallsSeen = int.MinValue; // the low/high wall marks read the ground height
         }
         // a step from cell a to its neighbour b: -1 = no way (a rock face up, a drop too high, closed ground), else its cost
         internal int StepCost(int a, int b)
@@ -185,7 +186,7 @@ namespace GE.Survival.Swarm
                 }
             }
             for (int c2 = 0; c2 < wall.Length; c2++) if (wall[c2] != 0 && wallTop[c2] - hgt[c2] <= settings.climbWallM) wall[c2] = 2;
-            wallsVer = BreakCells.Version;
+            wallsSeen = BreakCells.Version; wallsClimbM = settings.climbWallM; wallsVer++; // the flow rebuilds when the walls or the climb height (slider) change
         }
         // the wall cell the flow leads it into next (it gnaws that), or null
         public IBreakCell WallAhead(int k, out Vector3 at)
@@ -289,7 +290,7 @@ namespace GE.Survival.Swarm
         void Relax(Vector3 me, float hardM, int hn, GroundData g)
         {
             Relaxed = 0; float h2 = hardM * hardM;
-            for (int it = 0; it < 3; it++)
+            for (int it = 0; it < 4; it++)
             {
                 Hash();
                 for (int k = 0; k < Count; k++)
@@ -356,7 +357,7 @@ namespace GE.Survival.Swarm
             if (FollowPlayer && Host.Player) Target = me;
             if (S.walkSpeed && WalkMs <= 0f && Host.Player) ReadWalk();
             if (S.snowSlows) SnowShares(g);
-            if (BreakCells.Version != wallsVer) Walls();
+            if (BreakCells.Version != wallsSeen || settings.climbWallM != wallsClimbM) Walls();
             Keep(main, Target);
             Chasers = 0; for (int k = 0; k < Count; k++) if (alive[k] != 0 && Doing[k] == Mode.Chase) Chasers++;
             if (!FollowPlayer && Chasers > 0 && Host.Player) Keep(toPlayer, me);
