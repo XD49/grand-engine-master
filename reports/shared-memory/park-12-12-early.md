@@ -1030,3 +1030,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 219 (12-19 afternoon)
 - Laptop survival/siege-join pushed @ bd217eae = 92ded762 merged (dive + climb, knock-down + wake fix, real swarm health 20) + MoveAct.Busy "no" in LoopGun + rifle loop sound. Six gates passed by Coder 2's report. No editor open on the laptop. Playable for the director; SWARM-5 NOT in it (Coder 4 still on gate P).
 - Guns direction changed to FOUND guns ([[gun-building-idea-12-19]]); full scope doc reports/design/weapon-loot-full-scope-v1.md sent, 10 decisions wait. Gun-parts draft done (on main). Tier + co-op balance draft subagent still running.
+
+## Update 220 (12-19 late afternoon)
+- SWARM-5 (80 bodies x1.5, hp 40, walk speed, hunt 20 / bite 5 tickets, roles, back-off) + fix 84f18adc (keep-out ring 2.5 m, camera wedge, wall role reaches walls, breakers default 1) passed Coder 2's six gates + fence step on the laptop (trial survival/swarm5-try2 @ 09ea60c2). Lead told Coder 2 to PUSH survival/siege-join with it; head to be confirmed. Bot siege: thaws at 182 s, 0 deaths, but dies on the escape (80 alive, box empty) = balance for the director. Laptop 17 ms mean / 24 p95 at 80 alive; 110-155 ms spikes are not swarm work.
+- Coder 4: LifeGate part 4 (gate setup) + F flaky still open, then SWARM-3 (wall climb).
+- Director decisions today: [[balance-tiers-coop-decisions]] (six rules), [[weapon-loot-decisions-12-19]] (found guns, 8 levels, rarity ladder, skill levels by use per weapon type, armour capped too, travel inside one league, no level loss on death). Crafting (scrap/upgrade, re-roll) = separate talk. Open with him: five questions on leagues and skills (season or permanent group; unlock + bonus; skill capped by highest tier visited; one siege to learn a type; movement skills = stamina cost).
+- Owed: balance table extended to 8 tiers; scope doc v2 with today's decisions; MEMORY.md shortening.
