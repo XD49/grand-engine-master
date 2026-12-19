@@ -1066,3 +1066,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 227 (12-20 after midnight)
 - Story v5 fourth round: respawn = latest bed slept in (Minecraft), scouts walk to our progress and to sieges, the eye can be left. Day-stare picture v03/3_day_stare.png sent (amber beam through fog, day dims). Director said YES to the Lead writing the build plan (crash start + scout/Watcher loop), start after the siege test week. Plan not written yet.
+
+## Update 228 (12-20 after midnight)
+- Story v5 fifth round: cores = crafting for higher tiers (not keys); end = smaller boss at the shield generator, Watcher never fought; frozen soldiers = earlier rebel crews on a front line; siege = the Watcher's raid on one time curve (tier = thaw length); scouts at camp ignore walls if they do not see us. Build plan still owed.

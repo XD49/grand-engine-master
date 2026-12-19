@@ -40,6 +40,14 @@ Director, 12-19 night (first from a fresh playtester's comment, then his own dec
 - He asked how the eye shows by DAY; Lead proposed colour (amber shaft + amber pool on snow in a grey world), the day dimming while watched, and sound; day picture ArtSource/Concepts/Watcher/v03/3_day_stare.png. His verdict pending.
 - He said YES to the Lead writing the build plan (crash start + scout/Watcher loop), to start after the siege test week.
 
-**Still open:** day look verdict; Engine-God names ([[engine-worship-lore]]).
+**Decided 12-20 (fifth round, "bring the story together"):**
+- CORES = the material to craft higher-tier equipment and factory, so we can traverse the world. NOT shield keys.
+- THE END: at the shield generator, a BOSS FIGHT unlocks the shield (a different, smaller boss). The Watcher is NEVER fought. The shield is the win. If a key is needed, it is a one-off item "like an ender pearl" (maybe; not designed).
+- Frozen soldiers = earlier rebel crews, results of the war (plane crashes). This is a front-line battlefield; the rebels try to take one zone back; this shield is just one zone of the front.
+- ONE SYSTEM for siege + Watcher: when a Sleeper's core pulses the Watcher sees us AT ONCE (no scout step there); we must stay because we protect the thaw to get the core. So the whole siege = the Watcher calling a raid. The raid gets harder with TIME; higher tier = longer thaw = further up the one curve. Early-tier Sleepers take very little time, then we run away at once. (Replaces "machines come for the heat" as the cause and the fixed 3-5 min thaw.)
+- Scouts may come to camp. If they see only walls and not us, they do not notice us: rewards building a proper place.
+- Scouts (elsewhere) walk to our progress; kill in time or the eye turns.
+
+**Still open:** key item; how fast the eye is lost after a thaw; what a scout can "see" through (walls yes; light, smoke, noise?); Engine-God names ([[engine-worship-lore]]); build plan owed.
 
 **How to apply:** check this file before presenting any story, start, goal or ending. [[master-is-alone]] still holds (crew are dead). Tone ([[story-tone-silent-hill]]) not withdrawn.
