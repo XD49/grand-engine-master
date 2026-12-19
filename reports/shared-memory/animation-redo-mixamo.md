@@ -9,7 +9,7 @@ Director, 20 Dec 2026 morning, after seeing the rifle stills (hands open, rifle 
 
 - The Lead's plan (Mixamo rifle set retargeted onto the grey mannequin, our speeds kept, left hand pinned to the gun, built in the animation playground first, then the shared default for siege and one world): **YES**.
 - "I want all animation redone. Nothing is good enough right now. Every animation is just a distraction at this point." So not only the rifle hold: every player clip.
-- "Fix the 3D model of the mannequin. I think it needs to be from the 3D low poly human I sent you, as the base." The Lead could NOT find that file in the repo or memory on 12-20; asked him where it is. Do not guess a substitute.
+- "Fix the 3D model of the mannequin. I think it needs to be from the 3D low poly human I sent you, as the base." FOUND 12-20: it was a link, https://www.cgtrader.com/free-3d-models/character/man/male-and-female-low-poly-base-mesh-ps1-style-3d-model (CGTrader, by hikkigami890, free, Royalty Free License "no AI", BLEND 313 KB + FBX/OBJ, rigged, male 242 polys / female 264, upper arms/hands/feet separate, no textures). Not downloaded yet: not in the repo.
 - He asked the Lead to download the Mixamo clips for him. Mixamo needs an Adobe sign-in; the Lead may drive the browser only after he signs in himself.
 
 **Why:** the body sits in the middle of the screen all game; bad motion distracts from everything else ([[first-raid-verdict-12-20]], mannequin liked because it is not distracting).
