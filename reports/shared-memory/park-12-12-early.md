@@ -987,3 +987,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Ordered: GRID-2 to Coder 2 (fence shape, stacking, height query in GE.Survival.Core, stand on tops). Queued for Coder 4 after SWARM-2: SWARM-3 climb 1-high walls.
 - Research files re-sent to him (weapon draft, sim results, PoE study); the 8 draft questions still unanswered.
 - Not ordered: dodge, rifle, Helldivers ammo baseline, mods per frame.
+
+## Update 212 (12-19)
+- Director answered all 8 weapon-draft questions: all yes, fixed order first, siege size as played this morning ([[weapon-slots-direction]]).
+- Queued for Coder 2 after GRID-2: GUN-3 = Draft 1 rules in the game. Lead re-runs the simulator with an automatic rifle (subagent) before rifle numbers are proposed.
+- Coder 4: SWARM-2 gate still running (stuck-fix still being retaken), SWARM-3 queued.

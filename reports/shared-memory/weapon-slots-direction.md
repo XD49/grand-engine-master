@@ -48,3 +48,14 @@ Lead's position given (awaiting answer): yes, weapons are hotbar items, each wea
 **12-19 reference the director liked (Instagram reel, an indie co-op roguelite dev's "one projectile system"):** every projectile = one shared base (mesh, speed, gravity, on-hit) + stacked behaviours: ~10 FLIGHT behaviours (orbit, homing, boomerang, hug the ground) and ~8 ON-HIT behaviours (explode, chain lightning, split, pull); projectiles are pooled data, updated and drawn together. Lead's position told to him: this is the right architecture for the REAL weapon build (not the proof of concept): projectile = a row of numbers + two ordered behaviour lists; same method as our swarm (struct arrays, instanced drawing); it also gives his slot-sequence idea a natural home (on-hit list runs in slot order). Lead read the caption only, not the narration. Not ordered; goes into the real-build plan for his approval.
 
 **Simulator + Draft 1 (12-19 night, NOT approved):** tools/balance/modsim (python run_all.py, ~7 min) + reports/research/weapon-mods-sim-results.md + Lead's proposal reports/research/weapon-system-draft-1.md. Findings: all runaways = one enemy eating many burst blasts per pull; rule "one burst blast per enemy per trigger pull" takes pistol top x8.4 -> ~x4.4 with no number change; Draft 1 = that rule + plain axe hits whole arc + axe 20->30 + bounce 0.65->0.55 (tops pistol 4.0, launcher 3.7, axe 2.4). Swarm 20 hp sits on the 10/20 breakpoints, so drawbacks should be slower fire/aim/area, not small damage cuts. Five mods have no single-target mod; ten candidates modelled (kill blast, heavy, rapid, focus, fork, point blank, long shot, cull, linger, frenzy), unbalanced (kill blast+burst+cull x9.9). Slot sequence: 14x builds, richer, harder; Lead's position: fixed order first, sequence as a later switch. Siege is a threshold: 120 swarm always held by a 4x build, 140 usually lost. Sim cannot judge fun, movement, walls. Eight questions for the director at the end of the draft; awaiting his answers.
+
+**12-19 DECIDED (director's answers to the 8 questions in reports/research/weapon-system-draft-1.md):**
+1. One burst blast per enemy per trigger pull: YES.
+2. Plain axe hits everything in its arc: YES.
+3. Fixed mod order first; player-chosen order later.
+4. Siege size: the same as he played on the morning of 12-19 (survival/siege-join 26b4e86d defaults), not the sim's 120/140.
+5. First single-target mod: heavy rounds (Lead's pick, he said yes).
+6. Kill blast may chain through NEW enemies only: YES.
+7. Mods limited by KIND (bullet mods vs explosive mods; e.g. no pierce on the launcher): YES.
+8. Launcher hurts the player at close range: YES.
+Also wanted (same day): an automatic rifle, non-stop shooting with reload as the only pause, carried ammo on the Helldivers 2 baseline (~300 rifle rounds). Balance numbers stay his, on sliders.
