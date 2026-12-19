@@ -33,7 +33,7 @@ namespace GE.Survival.Swarm
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 544f), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 544f), GUIContent.none);
+            GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 574f), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 574f), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             S.wave.x = Mathf.Round(Row(ref y, x, w, "wave at the start", S.wave.x, 1f, 30f, "0"));
             S.wave.y = Mathf.Round(Row(ref y, x, w, "wave at the end", S.wave.y, 2f, 80f, "0"));
@@ -46,6 +46,7 @@ namespace GE.Survival.Swarm
                 var du = rg.GetComponent<SwarmDust>(); if (du) du.settings.amount = Mathf.Round(Row(ref y, x, w, "kicked-up snow", du.settings.amount, 0f, 3f, "0.0") * 10f) / 10f;
                 var lf = rg.GetComponent<SwarmLife>(); if (lf) lf.settings.farVol = Mathf.Round(Row(ref y, x, w, "far legs sound", lf.settings.farVol, 0f, 1.5f, "0.00") * 20f) / 20f;
                 if (lf) lf.settings.reachM = Mathf.Round(Row(ref y, x, w, "go for you within, m", lf.settings.reachM, 0f, 80f, "0"));
+                rg.settings.hp = Mathf.Round(Row(ref y, x, w, "body health (gun 10, axe 30)", rg.settings.hp, 5f, 60f, "0"));
                 if (lf) lf.settings.reachHoldS = Mathf.Round(Row(ref y, x, w, "keep on you after, s", lf.settings.reachHoldS, 0f, 10f, "0.0") * 2f) / 2f;
             }
             // MOVE-1 (Lead 12-20): the climb and the dive, and the breaker's crash

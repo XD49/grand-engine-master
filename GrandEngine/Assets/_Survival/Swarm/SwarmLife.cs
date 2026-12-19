@@ -77,7 +77,7 @@ namespace GE.Survival.Swarm
         // SWARM-1c: the core's pulse calls every live one within r to the player (as if it saw him); Lost (the core escaped) = none sees
         // or chases him any more, they go back to the run
         public bool Lost;
-        int lastDeaths = -1; float wokeT = -99f;
+        int lastDeaths = -1; float wokeT = -99f; public float WokeT => wokeT; // read-out (gates)
         public int Call(Vector3 at, float r)
         {
             float r2 = r * r, now = Time.time; int n = 0;
@@ -100,6 +100,7 @@ namespace GE.Survival.Swarm
             // SIEGE-DEATH (Lead 12-20): while he is down they lose him and go back to the run (to the heat); after the wake only sight
             // reach (SWARM-2) picks him up again
             if (cb && cb.Deaths != lastDeaths) { if (lastDeaths >= 0) wokeT = now; lastDeaths = cb.Deaths; }
+            if (cb && cb.Dying && lastDeaths >= 0) wokeT = now; // WAKE-LOOP: the grace runs from when he is on his feet
             bool fresh = now - wokeT < S.wokeGraceS; // CORE-DROP: just woken, they do not pick him up
             if (Lost || (cb && cb.Dying) || fresh || SwarmSleeper.Guarding(me)) { for (int k = 0; k < n; k++) { chaseTo[k] = 0f; if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run; } return; }
             // SWARM-2 (director 12-20: "the mob should always target you"): every one within reach of the nearest living player goes for
@@ -135,6 +136,7 @@ namespace GE.Survival.Swarm
             {
                 if (!rig.IsAlive(k) || rig.Doing[k] == SwarmRig.Mode.Drag) continue; var d = me - rig.Pos[k]; d.y = 0f;
                 if (d.sqrMagnitude > r2 || Mathf.Abs(me.y - rig.Pos[k].y) > 1.5f || now - biteT[k] < S.biteEveryS) continue;
+                if ((cb && cb.Dying) || now - wokeT < S.wokeGraceS) continue; // WAKE-LOOP: down or just woken: no lunge at all (it read as an attack even with no hurt)
                 biteT[k] = now + Random.Range(0f, 0.25f); rig.LungeT[k] = now; chaseTo[k] = Mathf.Max(chaseTo[k], now + settings.reachHoldS); Bites++;
                 Sfx.Play("stone_clack", me + Vector3.up, 0.9f, Random.Range(0.55f, 0.7f)); // placeholder bite
                 hurtFlashT = now;

@@ -32,7 +32,9 @@ namespace GE.Survival.Move
         public Act Now { get; private set; }
         public static readonly List<MoveAct> All = new List<MoveAct>();
         public static MoveAct I => All.Count > 0 ? All[0] : null;
-        public static bool Busy { get { foreach (var a in All) if (a && a.Now != Act.None) return true; return false; } }
+        public static bool Busy { get { if (Time.time < KnockedUntil) return true; foreach (var a in All) if (a && a.Now != Act.None) return true; return false; } }
+        public static float KnockedUntil = -9f; // KNOCK-FIX: a knock-down (Swarm.KnockDown) holds Busy till he is up: no gun on the ground
+        public void Cancel() { if (Now != Act.None) End(); } // a knock-down ends a dive or climb
         [System.NonSerialized] public bool InputOn = true; // off: only the calls below act (the gates may still drive the keys)
 
         // read-outs (gates)
@@ -49,7 +51,7 @@ namespace GE.Survival.Move
         public float Tip { get; private set; }         // 0..1 the body's tip now (seen)
 
         Walker w; CharacterController cc; MoveBody body; Transform look; Quaternion lookBase; bool lookHeld;
-        float t0, tapT = -9f; Vector3 dir, from, to; float want, rise;
+        float t0, tapT = -9f; bool rustled; Vector3 dir, from, to; float want, rise;
         static ParticleSystem puff;
 
         void Awake() { w = GetComponent<Walker>(); cc = GetComponent<CharacterController>(); body = GetComponent<MoveBody>(); }
@@ -121,7 +123,7 @@ namespace GE.Survival.Move
         {
             if (Now != Act.None) return; if (!Pay(settings.climbStamina)) { Refuse(); return; }
             Climbs++; LastRise = r; rise = r; from = transform.position; to = top; dir = top - from; dir.y = 0f; dir.Normalize(); Begin(Act.Climb);
-            Say("grunt_ledge", from + Vector3.up * 1.5f, 0.8f, Random.Range(0.92f, 1.02f));
+            Say("climb_ledge", from + Vector3.up * 1.2f, 0.85f, Random.Range(0.92f, 1.02f));
         }
 
         public void Dive(Vector3 d, string binding)
@@ -158,10 +160,11 @@ namespace GE.Survival.Move
                         float step = want / Mathf.Max(0.05f, S.diveS) * Time.deltaTime; if (LastDiveM + step > want) step = Mathf.Max(0f, want - LastDiveM);
                         var p0 = transform.position; if (cc && cc.enabled) cc.Move(dir * step + Vector3.down * 3f * Time.deltaTime);
                         var moved = transform.position - p0; moved.y = 0f; LastDiveM += moved.magnitude;
-                        if (u >= S.diveS) { Now = Act.Prone; t0 = Time.time; Land(); }
+                        if (u >= S.diveS) { Now = Act.Prone; t0 = Time.time; rustled = false; Land(); }
                         break;
                     }
                 case Act.Prone:
+                    if (!rustled && u >= S.getUpS * 0.3f) { rustled = true; Say("getup_snow_rustle", transform.position + Vector3.up * 0.4f, 0.7f, Random.Range(0.95f, 1.05f)); } // he gets up: snow off the coat
                     if (u >= S.getUpS) { LastProneS = u; End(); }
                     break;
                 case Act.Refuse:
@@ -172,7 +175,7 @@ namespace GE.Survival.Move
 
         void Land()
         {
-            var p = transform.position; Say("log_drop_snow", p, 0.9f, 0.7f); Say("footstep_deep", p, 0.8f, 0.8f); Say("effort_breath", p + Vector3.up * 0.4f, 0.6f, 0.85f);
+            var p = transform.position; Say("dive_snow", p, 0.95f, Random.Range(0.94f, 1.04f)); Say("effort_breath", p + Vector3.up * 0.4f, 0.6f, 0.85f);
             Puff(p + dir * 0.9f, 14);
         }
 
