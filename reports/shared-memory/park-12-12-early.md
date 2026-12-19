@@ -1160,3 +1160,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 251 (12-20 ~05:00)
 - DECIDED: flashbang = the escape from the Watcher's gaze lock (memory flashbang-escape-idea): all stunned 2 s, Watcher longer and loses the lock; core's final pulse is the same flash; made from core material, 1 core = ~4 flashbangs. Not ordered; fold into reports/design/story-v5-build-plan.md (OWED edit) and the Watcher loop build.
 - Laptop = siege-join 065b8d9c (PULSE-1 + Mannequin), merged by Coder 2, ready. Coder 4 queue: PULSE-1b (quiet window + SND-RAID-2 clips) -> FALL-1 -> PILE-1. Coder 2: FLOOR-1 build (order not confirmed read).
+
+## Update 252 (12-20 ~05:30) FLOOR-1 PASSED, director going to sleep
+- FLOOR-1 delivered by Coder 2 on survival/floor-1 @ add29531, FloorGate 20/20, PASSED the Lead's gate on 5 stills. Ordered: merge into siege-join for the laptop; FLOOR-1b (HUD line, hanging wall piece drops, reshoot 6x6 from above, Alt+T sliders); grant for ICapped in Core; then STAIR sketch. Not confirmed read (Remote Control).
+- Rule decided by the Lead: capped wall top = not climbable, swarm gnaws it; Coder 4 adds the Walls() line in FALL-1. Coder 4 queue: PULSE-1b (+SND-RAID-2) -> FALL-1 -> PILE-1.
+- FOR THE DIRECTOR (his call): at reach 3, a 6x6 on 4 poles loses only 3 units when one pole breaks, not a quarter. Reach 2 with the poles in a pinwheel loses 9 (a quarter); reach 2 with poles at quarter middles loses 7. Slider floorReachN.
+- Stick facts (Coder 2): stack 10 in siege / 50 with wood rules; 30 slots; wall 3, box 2, floor unit 2; start 60 + 20 loose. 2x2 tower with floor = 37 sticks; 6x6 on 4 poles = 96. OWED: Lead's stick/cost proposal, 8-tier table, weapon scope v2.
+- OPEN with him, asked ~05:10, no answer yet: is the night plan a yes; Coder 3 on the crash site + Watcher grey-box import tonight or after the siege week; blast radius.
