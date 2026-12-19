@@ -1026,3 +1026,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director answers: elements heat/cold/oil yes; heat build-up replaces chance burst yes; FULL homing with a drawback. Gun-parts draft + sim running as a subagent (reports/research/gun-parts-draft-1.md when done).
 - PoE scaling study done (reports/research/poe-enemy-scaling-study.md, on main). Director said yes to a tier + co-op balance draft on paper + simulator: subagent running (reports/research/balance-tiers-coop-draft-1.md, tools/balance/tiersim/).
 - Owed on his return: gated siege scene, both drafts summarised, MEMORY.md shortened.
+
+## Update 219 (12-19 afternoon)
+- Laptop survival/siege-join pushed @ bd217eae = 92ded762 merged (dive + climb, knock-down + wake fix, real swarm health 20) + MoveAct.Busy "no" in LoopGun + rifle loop sound. Six gates passed by Coder 2's report. No editor open on the laptop. Playable for the director; SWARM-5 NOT in it (Coder 4 still on gate P).
+- Guns direction changed to FOUND guns ([[gun-building-idea-12-19]]); full scope doc reports/design/weapon-loot-full-scope-v1.md sent, 10 decisions wait. Gun-parts draft done (on main). Tier + co-op balance draft subagent still running.
