@@ -25,17 +25,27 @@ namespace GE.Survival.Swarm
         [Tooltip("Health; a shot on the shell does this share of its damage (the vent: all)")] public float hp = 100f, armourX = 0.08f;
         [Tooltip("A hit on the player: health (or warmth) points; thrown back this far, m; down for this long, s")] public float hurt = 45f, throwM = 4f, downS = 1.8f;
         [Tooltip("SIEGE-DEATH: after it lost him (he went down) it picks him up again within this, m, or when shot; it never winds up on him for this long after he wakes, s; it stands this near the lit fire, m")] public float noticeM = 20f, wokeGraceS = 8f, homeM = 8f;
+        [Tooltip("MOVE-1: the charge keeps the line it had at the end of the wind-up (off: it turns turnDeg a second toward him)")] public bool lockLine = true;
+        [Tooltip("MOVE-1: a charge that runs into a wall, a rock face or a sleeper crashes: stunned this long, s, the vent open (eye exposed); a rise of half this within half a metre ahead is a rock face, m")] public float stunS = 2.5f, crashRiseM = 0.9f;
+        [Tooltip("WAKE-LOOP: after he wakes it walks this far past the swarm's reach from the wake spot, then stands, m")] public float wakeClearM = 10f;
         [Tooltip("The body (x across, y up, z long), m")] public Vector3 bodyM = new Vector3(2.0f, 1.3f, 3.0f);
     }
+
+    public static class SwarmTune { public static float BreakerStunS = 2.5f; } // the Alt+T value, kept for breakers born later
 
     public sealed class SwarmBreaker : MonoBehaviour, IHit
     {
         public BreakerSettings settings = new BreakerSettings();
-        public enum State { Walk, WindUp, Charge, Recover, Dead }
+        public enum State { Walk, WindUp, Charge, Recover, Dead, Stunned }
         public State Now { get; private set; } = State.Walk;
         public float Hp { get; private set; }
         public int Smashed { get; private set; }          // wall cells smashed
         public int PlayerHits { get; private set; }
+        public int Crashes { get; private set; }           // MOVE-1 read-outs (gates): charges that ended in a crash, and on what
+        public string LastCrash { get; private set; } = "";
+        public string LastCrashOn { get; private set; } = ""; // the collider it hit (gates)
+        public bool EyeOpen => ventCol && ventCol.enabled; // MOVE-1 read-out: the vent can be shot for full damage
+        public float StunnedFor { get; private set; } // how long the last stun lasted, s
         public float ChargeTurned { get; private set; }   // how far the last charge turned, deg
         public float ChargeRan { get; private set; }      // how far the last charge ran, m
         public Vector3 ChargeFrom { get; private set; }
@@ -47,7 +57,7 @@ namespace GE.Survival.Swarm
         public bool Hunting { get; private set; } = true;  // false: it lost him (he went down) and walks back to the lit fire
         public int LostHim { get; private set; }           // read-outs (gates)
         public static readonly List<SwarmBreaker> All = new List<SwarmBreaker>();
-        ColdBody cbody; int deathsSeen = -1; float wokeT = -99f, huntTo; bool lostDown; // lostDown: it lost him when he fell: it walks home and only a shot turns it before it is there (the SIEGE-DEATH rule kept)
+        ColdBody cbody; Vector3 wakeSpot, holdAt; bool clearOfWake = true, holding; public int Wakes { get; private set; } public bool ClearOfWake => clearOfWake; int deathsSeen = -1; float wokeT = -99f, huntTo; bool lostDown; // lostDown: it lost him when he fell: it walks home and only a shot turns it before it is there (the SIEGE-DEATH rule kept)
         public static System.Action<SwarmBreaker> Died;
 
         IGroundHost host; Transform body, vent; Collider ventCol; Material shellMat, ventMat; Light ventLight;
@@ -58,7 +68,7 @@ namespace GE.Survival.Swarm
         public static SwarmBreaker Make(Vector3 at, Vector3 face)
         {
             var go = new GameObject("wall breaker"); go.transform.position = at;
-            var b = go.AddComponent<SwarmBreaker>(); face.y = 0f; b.yaw = face.sqrMagnitude > 1e-4f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : 0f; return b;
+            var b = go.AddComponent<SwarmBreaker>(); b.settings.stunS = SwarmTune.BreakerStunS; face.y = 0f; b.yaw = face.sqrMagnitude > 1e-4f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : 0f; return b;
         }
 
         void OnEnable() => All.Add(this);
@@ -102,7 +112,8 @@ namespace GE.Survival.Swarm
             // in the first wokeGraceS after he wakes
             if (!cbody) cbody = FindAnyObjectByType<ColdBody>();
             bool down = cbody && cbody.Dying;
-            if (cbody) { if (deathsSeen < 0) deathsSeen = cbody.Deaths; if (cbody.Deaths != deathsSeen) { deathsSeen = cbody.Deaths; wokeT = now; } }
+            if (cbody) { if (deathsSeen < 0) deathsSeen = cbody.Deaths; if (cbody.Deaths != deathsSeen) { deathsSeen = cbody.Deaths; wokeT = now; wakeSpot = pl.position; clearOfWake = false; holding = false; Wakes++; } }
+            if (down) wokeT = now; // WAKE-LOOP (12-19): the grace runs from when he is on his feet, not from the moment he is moved
             if (down && Hunting) { Hunting = false; LostHim++; if (Now == State.WindUp || Now == State.Charge) Go(State.Recover); }
             var home = SwarmSleeper.LitSite() ?? transform.position; var toHome = home - transform.position; toHome.y = 0f;
             // SWARM-2 (director 12-20): the player first. Within the swarm's reach (SwarmLife.reachM, the Alt+T slider) it hunts him; out of
@@ -118,6 +129,17 @@ namespace GE.Survival.Swarm
                 to = toHome; dist = to.magnitude;
                 if (Now == State.Walk && dist <= S.homeM) to = Vector3.zero; // there: it stands by the heat
             }
+            // WAKE-LOOP (Lead 12-19, the laptop log: hit -> dead -> wake -> hit, over and over): he wakes by the fire it calls home. After a
+            // wake it leaves the wake spot till it is wakeClearM past the reach, hunting nothing on the way (only a shot turns it), then
+            // stands there: it does not walk back to the fire by him. He must come to it (the reach) or shoot it
+            if (!clearOfWake)
+            {
+                var lf2 = SwarmLife.I; float need = (lf2 ? lf2.settings.reachM : S.noticeM) + S.wakeClearM; var aw = transform.position - wakeSpot; aw.y = 0f;
+                if (aw.magnitude >= need) { clearOfWake = true; holding = true; holdAt = transform.position; lostDown = false; }
+                else { Hunting = false; huntTo = 0f; if (Now == State.WindUp || Now == State.Charge) Go(State.Recover); to = (aw.sqrMagnitude > 0.01f ? aw.normalized : transform.forward) * need; dist = to.magnitude; }
+            }
+            if (Hunting) holding = false;
+            else if (holding && clearOfWake) { to = holdAt - transform.position; to.y = 0f; if (to.magnitude < 1f) to = Vector3.zero; dist = to.magnitude; }
             switch (Now)
             {
                 case State.Walk:
@@ -146,7 +168,7 @@ namespace GE.Survival.Swarm
                 case State.Charge:
                     {
                         Lowered = Mathf.MoveTowards(Lowered, 0.5f, dt * 3f); Glow = Mathf.MoveTowards(Glow, 0.6f, dt);
-                        float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, S.turnDeg * dt);
+                        if (!S.lockLine) { float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, S.turnDeg * dt); } // MOVE-1: the line is locked at the end of the wind-up
                         ChargeTurned = Mathf.Abs(Mathf.DeltaAngle(chargeYaw0, yaw));
                         var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float step = S.chargeMs * dt;
                         var nose = transform.position + fwd * (S.bodyM.z * 0.5f + 0.4f + step);
@@ -156,12 +178,26 @@ namespace GE.Survival.Swarm
                             Bounds cb = cell.Bounds; cell.Damage(1e6f); Smashed++; Sfx.Play("breaker_hit", cb.center, 1f, 0.85f); Sfx.Play("wall_smash_wood", cb.center, 1f, 0.8f);
                             if (SwarmRig.I) SwarmRig.I.Debris(cb.center, 10, fwd * 4f + Vector3.up * 2f, 3f);
                             Debug.Log($"BREAKER smashed a wall cell at {cb.center.x:0.0},{cb.center.z:0.0} after a {ChargeRan:0.0} m charge");
-                            Go(State.Recover); break;
+                            Crash("a wall", cb.center, fwd, false); break; // MOVE-1: it smashes it (as before) and the crash stuns it
+                        }
+                        { // MOVE-1: a sleeper, a rock face or any solid thing ahead (across its whole front): it crashes into it
+                            string what = Ahead(nose, fwd, out var at);
+                            if (what != null) { Crash(what, at, fwd, true); break; }
                         }
                         Move(transform.position + fwd * step); ChargeRan += step; Steps(step, 1f);
                         var toP = pl.position - transform.position; toP.y = 0f;
-                        if (toP.magnitude < S.bodyM.z * 0.5f + 0.7f && Vector3.Dot(toP.normalized, fwd) > 0.2f) { HitPlayer(fwd); Go(State.Recover); break; }
+                        if (toP.magnitude < S.bodyM.z * 0.5f + 0.7f && Vector3.Dot(toP.normalized, fwd) > 0.2f)
+                        {   // KNOCK-FIX: down, getting up or just up: it runs over him without a second knock-down (no chain-lock)
+                            var kd0 = host.Player.GetComponent<KnockDown>(); if (kd0 && kd0.Guarded) { if (!sparedNow) { sparedNow = true; Spared++; } }
+                            else { HitPlayer(fwd); Go(State.Recover); break; }
+                        }
                         if (ChargeRan >= S.chargeM) { Sfx.Play("breaker_step", transform.position, 0.9f, 0.6f); Go(State.Recover); }
+                        break;
+                    }
+                case State.Stunned:
+                    { // seen: it staggers, the vent open and glowing (the eye exposed: shots there do full damage)
+                        float k = now - stateT; Lowered = Mathf.MoveTowards(Lowered, 0.85f, dt * 4f); Glow = Mathf.MoveTowards(Glow, 0.9f, dt * 4f); ventCol.enabled = true;
+                        if (k >= S.stunS) { StunnedFor = k; ventCol.enabled = false; Go(State.Recover); }
                         break;
                     }
                 case State.Recover:
@@ -171,6 +207,7 @@ namespace GE.Survival.Swarm
             }
             // seen: it crouches, the vent glows; heard: the whine rises with the wind-up
             body.localPosition = new Vector3(0f, 0.6f - 0.35f * Lowered, 0f); body.localRotation = Quaternion.Euler(6f * Lowered, 0f, 0f);
+            if (Now == State.Stunned) { float k = Time.time - stateT; float shake = Mathf.Exp(-k * 1.6f); body.localRotation *= Quaternion.Euler(-14f * shake + Mathf.Sin(k * 9f) * 3f * shake, 0f, Mathf.Sin(k * 6.5f) * 9f * shake); } // the stagger
             ventMat.SetColor("_EmissionColor", glowC * (Glow * 9f)); ventLight.intensity = Glow * 10f;
             vent.localScale = new Vector3(0.6f, Mathf.Lerp(0.12f, 0.36f, Now == State.WindUp ? 1f : Glow), 0.3f);
             if (Whine.isPlaying && Now != State.WindUp) Whine.volume = Mathf.MoveTowards(Whine.volume, 0f, dt * 2f);
@@ -178,7 +215,40 @@ namespace GE.Survival.Swarm
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
-        void Go(State s) { Now = s; stateT = Time.time; }
+        void Go(State s) { Now = s; stateT = Time.time; sparedNow = false; }
+        bool sparedNow; public int Spared { get; private set; } // KNOCK-FIX read-out: charges that met him guarded and did not knock him down
+        static readonly Collider[] near = new Collider[16];
+        string Ahead(Vector3 nose, Vector3 fwd, out Vector3 at)
+        {
+            var S = settings; at = nose; LastCrashOn = ""; var side = Vector3.Cross(Vector3.up, fwd); float half = S.bodyM.x * 0.5f;
+            foreach (var sl in SwarmSleeper.All) if (sl) for (int k = -1; k <= 1; k++) if (sl.Blocks(nose + side * half * k)) { at = sl.Front; return "a sleeper"; }
+            if (host.Ground != null) for (int k = -1; k <= 1; k++)
+            {   // a face, not a slope: this much rise within the last half metre
+                var n = nose + side * half * 0.8f * k; var b = n - fwd * 0.5f;
+                if (host.Ground.SurfaceHeight(n.x, n.z) - host.Ground.SurfaceHeight(b.x, b.z) > S.crashRiseM * 0.5f) { at = n; return "a rock face"; }
+            }
+            float gy = host.Ground != null ? host.Ground.SurfaceHeight(nose.x, nose.z) : transform.position.y; // a solid thing: a rock, a block, a crate, at its chest height
+            var c = new Vector3(nose.x, gy + 0.85f, nose.z); int hits = Physics.OverlapBoxNonAlloc(c, new Vector3(half * 0.9f, 0.4f, 0.25f), near, Quaternion.LookRotation(fwd), ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < hits; i++)
+            {
+                var h = near[i]; if (!h || h.attachedRigidbody || h.transform.IsChildOf(transform) || h is CharacterController || h is TerrainCollider || h.GetComponentInParent<Walker>()) continue;
+                if (SwarmRig.I && h.transform.IsChildOf(SwarmRig.I.transform)) continue;
+                if (h.GetComponentInParent<SwarmWallCell>()) continue; // (anything with a rigidbody is skipped above: loose wood, a held piece, the hold's body keep-out that follows him) // wall cells: smashed (above), not crashed into whole
+                at = h.ClosestPoint(transform.position); LastCrashOn = h.name;
+                if (h.GetComponentInParent<SwarmSleeper>()) return "a sleeper";
+                return h.name.ToLower().Contains("tree") || h.name.ToLower().Contains("trunk") ? "a tree" : "a rock";
+            }
+            return null;
+        }
+        // MOVE-1: the charge ran into something hard: impact, snow and debris, a crash sound, then stunned with the eye open
+        void Crash(string what, Vector3 at, Vector3 fwd, bool hard)
+        {
+            Crashes++; LastCrash = what;
+            if (hard) Sfx.Play("breaker_crash", at, 1f, Random.Range(0.92f, 1.03f)); // SOUND-6 (placeholder)
+            if (SwarmRig.I) SwarmRig.I.Debris(at + Vector3.up * 0.6f, 14, -fwd * 2.5f + Vector3.up * 3f, 3.5f);
+            Debug.Log($"BREAKER crashed into {what} ({LastCrashOn}) after a {ChargeRan:0.0} m charge: stunned {settings.stunS:0.0} s");
+            Go(State.Stunned);
+        }
         void Move(Vector3 p) { if (host.Ground != null) p.y = host.Ground.SurfaceHeight(p.x, p.z); transform.position = p; }
         void Steps(float m, float loud)
         {
@@ -215,7 +285,7 @@ namespace GE.Survival.Swarm
         public void Hit(float dmg, Vector3 point, bool weakPoint)
         {
             if (Now == State.Dead) return; var S = settings;
-            bool open = weakPoint && Now == State.WindUp; Hunting = true; lostDown = false; huntTo = Mathf.Max(huntTo, Time.time + 8f); // shot: it has him again (8 s, then reach decides)
+            bool open = weakPoint && (Now == State.WindUp || Now == State.Stunned); Hunting = true; clearOfWake = true; holding = false; lostDown = false; huntTo = Mathf.Max(huntTo, Time.time + 8f); // shot: it has him again (8 s, then reach decides)
             Hp -= open ? dmg : dmg * S.armourX;
             // the hit sound is the gun's (bullet_hit_b); the breaker adds none (Lead 12-19)
             if (Hp <= 0f) Die();
@@ -243,32 +313,58 @@ namespace GE.Survival.Swarm
         }
     }
 
-    // the player run down: thrown back along the hit, flat on the ground for a while (the body tips over), no walking till he is up
+    // the player run down: thrown back along the hit, flat on the ground for downS (the body tips over), no walking and no gun till
+    // he is up. KNOCK-FIX (director's play 12-19): the tip was laid on top of the body's own rotation every frame and nothing put it
+    // back, so it piled up and he never stood again (the gun hand stayed at the floor). Now the tip is from the pose he had at the
+    // hit and the pose is put back when he is up; the down time is fixed (downS, whatever else hits him); while down, getting up and
+    // graceS after it a breaker cannot knock him down again (no chain-lock)
     public sealed class KnockDown : MonoBehaviour
     {
-        public bool Down => Time.time < until;
+        public const float GraceS = 1f;
+        public bool Down => on;                                   // on the ground or getting up: no walking, no gun (MoveAct.Busy)
+        public bool Guarded => on || Time.time < until + GraceS;  // a breaker runs past him, no second knock-down
         public float DownUntil => until;
         public float Thrown { get; private set; }
-        float until = -1f, t0, throwM, downS; Vector3 dir, from; Walker w; CharacterController cc; Transform look;
-        public void Begin(Vector3 along, float m, float s)
+        public int Downs { get; private set; }                    // read-outs (gates)
+        public int GetUps { get; private set; }
+        public int Refused { get; private set; }                  // knock-downs refused while guarded
+        public float LastDownS { get; private set; }
+        public float TipNow { get; private set; }                 // 0..1 how far over he is (seen)
+        public static readonly List<string> Heard = new List<string>();
+        float until = -9f, t0, throwM, downS; bool on, rose; Vector3 dir, from; Walker w; CharacterController cc; Transform look; Quaternion lookBase; bool held;
+        public bool Begin(Vector3 along, float m, float s)
         {
+            if (Guarded) { Refused++; return false; }
             w = GetComponent<Walker>(); cc = GetComponent<CharacterController>();
-            if (!look) { var an = GetComponentInChildren<Animator>(); look = an ? an.transform : null; }
-            along.y = 0f; dir = along.normalized; throwM = m; downS = s; t0 = Time.time; until = t0 + s; from = transform.position; Thrown = 0f;
+            var ma = GetComponent<GE.Survival.Move.MoveAct>(); if (ma) ma.Cancel(); // a dive or a climb ends here: he is thrown
+            if (!look) { var an = GetComponentInChildren<Animator>(); look = an ? an.transform : transform.Find("Body"); }
+            if (look && !held) { lookBase = look.localRotation; held = true; }
+            along.y = 0f; dir = along.sqrMagnitude > 1e-4f ? along.normalized : -transform.forward; throwM = m; downS = Mathf.Max(0.3f, s); t0 = Time.time; until = t0 + downS; from = transform.position; Thrown = 0f;
+            on = true; rose = false; Downs++; GE.Survival.Move.MoveAct.KnockedUntil = until;
             if (w) w.SetSpeedShare(this, 0f);
+            return true;
         }
+        void Say(string id, float vol, float pitch) { Sfx.Play(id, transform.position + Vector3.up * 0.5f, vol, pitch); Heard.Add(id); if (Heard.Count > 64) Heard.RemoveAt(0); }
         void Update()
         {
-            if (until < 0f) return; float u = Time.time - t0;
+            if (!on) return; float u = Time.time - t0;
             if (u < 0.35f) { var step = dir * (throwM / 0.35f) * Time.deltaTime + Vector3.down * 2f * Time.deltaTime; if (cc && cc.enabled) cc.Move(step); else transform.position += step; }
             var d = transform.position - from; d.y = 0f; Thrown = d.magnitude;
-            if (!Down) { if (w) w.SetSpeedShare(this, 1f); until = -1f; }
+            if (!rose && u >= downS * 0.7f) { rose = true; Say("getup_snow_rustle", 0.8f, Random.Range(0.95f, 1.05f)); Say("effort_breath", 0.7f, Random.Range(0.9f, 1f)); } // heard: he gets up
+            if (Time.time >= until) Up();
         }
+        void Up()
+        {
+            on = false; TipNow = 0f; LastDownS = Time.time - t0; GetUps++; if (w) w.SetSpeedShare(this, 1f);
+            if (look && held) look.localRotation = lookBase; held = false;
+        }
+        void OnDisable() { if (on) Up(); }
         void LateUpdate()
         {
-            if (!look || until < 0f) return; float u = (Time.time - t0) / downS;
-            float tip = u < 0.15f ? u / 0.15f : u > 0.75f ? Mathf.Clamp01((1f - u) / 0.25f) : 1f;
-            var side = Vector3.Cross(Vector3.up, dir); look.rotation = Quaternion.AngleAxis(80f * tip, side) * look.rotation; // after the animator: he lies back
+            if (!on || !look || !held) return; float u = (Time.time - t0) / downS;
+            float tip = u < 0.15f ? u / 0.15f : u > 0.7f ? Mathf.Clamp01((1f - u) / 0.3f) : 1f; TipNow = tip; // seen: down, then up over the last 30%
+            var side = Vector3.Cross(Vector3.up, dir); var baseW = (look.parent ? look.parent.rotation : Quaternion.identity) * lookBase;
+            look.rotation = Quaternion.AngleAxis(80f * tip, side) * baseW; // from the pose at the hit, never on top of last frame's
         }
     }
 }

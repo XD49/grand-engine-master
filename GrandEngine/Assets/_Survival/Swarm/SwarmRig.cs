@@ -20,7 +20,8 @@ namespace GE.Survival.Swarm
         [Tooltip("Keep this far apart, m, and how hard")] public float apartM = 0.9f, apartPush = 6f;
         [Tooltip("Body: length, width, height of the shell, m; its belly above the snow, m")] public Vector3 bodyM = new Vector3(0.7f, 0.42f, 0.22f); public float bellyM = 0.42f;
         [Tooltip("Spike legs: stride, lift, steps per metre")] public float strideM = 0.32f, liftM = 0.12f, stepsPerM = 1.6f;
-        [Tooltip("Body hits that kill (director 12-19: 2); an eye hit always kills")] public int hits = 2;
+        [Tooltip("SWARM-4: each body's health; a hit takes its damage (pistol/rifle 10 = two hits, axe 30 = one, a blast of 20+ = one); an eye hit always kills")] public float hp = 20f;
+        [Tooltip("SWARM-4: a hit that does not kill: the body rears back up to this, deg (a hit under a quarter of its health: a small jolt, never none); its own knock, this loud (0 = only the weapon's sound)")] public float flinchDeg = 24f, flinchVol = 0.35f;
         [Tooltip("A body hit shoves it back, m/s")] public float knockMs = 3f;
         [Tooltip("Colliders for this many (the gun's targets), within this range, m: every one within closeM first, then the ones nearest the camera's aim line (by angle), so any one you can see and aim at answers a shot")] public int colliders = 96; public float colliderRangeM = 150f, colliderCloseM = 4f;
         [Tooltip("Flow map: cell size, m; rebuilt at most this often, s; CPU per frame for a rebuild in progress, ms")] public float flowCellM = 1f, flowEveryS = 0.2f, flowBudgetMs = 0.8f;
@@ -50,7 +51,7 @@ namespace GE.Survival.Swarm
         public int Count { get; private set; }
         public readonly Vector3[] Pos = new Vector3[Max];
         public readonly Vector3[] Vel = new Vector3[Max];
-        readonly float[] yaw = new float[Max], gait = new float[Max], speed = new float[Max], hitT = new float[Max];
+        readonly float[] yaw = new float[Max], gait = new float[Max], speed = new float[Max], hitT = new float[Max], flinchK = new float[Max];
         public readonly float[] Hp = new float[Max], LungeT = new float[Max];
         // what each one is doing (SwarmLife sets it): Run = the flow to the target; Chase = the flow to the player; Go = straight at
         // Goal (a burning piece); Drag = straight at Goal, slower, carrying the wood
@@ -79,7 +80,7 @@ namespace GE.Survival.Swarm
             int k = -1; for (int i = 0; i < Count; i++) if (alive[i] == 0) { k = i; break; }
             if (k < 0) { if (Count >= Max) return -1; k = Count++; }
             Pos[k] = at; Vel[k] = Vector3.zero; yaw[k] = yawDeg; gait[k] = Random.value * 10f; speed[k] = Random.Range(settings.speedMs.x, settings.speedMs.y);
-            Hp[k] = Mathf.Max(1, settings.hits); hitT[k] = -9f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++; Lane[k] = Random.Range(-0.5f, 0.5f);
+            Hp[k] = Mathf.Max(1f, settings.hp); hitT[k] = -9f; flinchK[k] = 0f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++; Lane[k] = Random.Range(-0.5f, 0.5f);
             return k;
         }
         public enum Shape { Clump, Line }
@@ -495,7 +496,8 @@ namespace GE.Survival.Swarm
             {
                 if (alive[k] == 0) continue;
                 float bob = Mathf.Abs(Mathf.Sin(gait[k])) * 0.04f, lunge = Mathf.Clamp01(1f - (now - LungeT[k]) / 0.35f), l2 = Mathf.Sin(lunge * Mathf.PI);
-                var rot = Quaternion.Euler(-l2 * 25f + (Doing[k] == Mode.Drag ? 12f : 0f), yaw[k], 0f); var c = Pos[k] + Vector3.up * (S.bellyM + bm.z * 0.5f + bob) + rot * Vector3.forward * (l2 * 0.35f);
+                float fl = flinchK[k] > 0f ? Mathf.Sin(Mathf.Clamp01((now - hitT[k]) / 0.24f) * Mathf.PI) * flinchK[k] * S.flinchDeg : 0f; // SWARM-4: it rears back from a hit it lives through
+                var rot = Quaternion.Euler(-l2 * 25f - fl + (Doing[k] == Mode.Drag ? 12f : 0f), yaw[k], 0f); var c = Pos[k] + Vector3.up * (S.bellyM + bm.z * 0.5f + bob) + rot * Vector3.forward * (l2 * 0.35f);
                 bool flash = now - hitT[k] < 0.09f;
                 (flash ? mFlash : mBody).Add(Matrix4x4.TRS(c, rot, new Vector3(bm.y, bm.z, bm.x)));
                 mEye.Add(Matrix4x4.TRS(c + rot * new Vector3(0f, bm.z * 0.25f, bm.x * 0.5f), rot, Vector3.one * 0.13f));
@@ -586,11 +588,19 @@ namespace GE.Survival.Swarm
         }
         public System.Action<int, Vector3, bool, bool> OnHit; // agent, point, weak point, killed (the swarm's own seen/heard hook)
         public int Kills { get; private set; }
-        float dieSndT;
+        float dieSndT, flinchSndT;
+        public int Flinches { get; private set; }     // SWARM-4 read-outs (gates)
+        public int FlinchSounds { get; private set; }
+        public float FlinchOf(int k) => flinchK[k];
         public void HitAgent(int k, float dmg, Vector3 point, bool weak)
         {
-            if (!IsAlive(k)) return; Hp[k] = weak ? 0f : Hp[k] - 1f; bool dead = Hp[k] <= 0f; hitT[k] = Time.time;
-            if (!dead) { var away = Pos[k] - point; away.y = 0f; if (away.sqrMagnitude > 1e-4f) Vel[k] += away.normalized * settings.knockMs; }
+            if (!IsAlive(k)) return; float top = Mathf.Max(1f, settings.hp); Hp[k] = weak ? 0f : Hp[k] - Mathf.Max(0f, dmg); bool dead = Hp[k] <= 0f; hitT[k] = Time.time;
+            if (!dead)
+            {   // SWARM-4: the reaction follows the share of its health the hit took; under a quarter still a small jolt (never a silent, still hit)
+                float share = Mathf.Clamp01(dmg / top), r = share < 0.25f ? 0.3f : Mathf.Lerp(0.6f, 1f, (share - 0.25f) / 0.75f); flinchK[k] = r; Flinches++;
+                var away = Pos[k] - point; away.y = 0f; if (away.sqrMagnitude > 1e-4f) Vel[k] += away.normalized * settings.knockMs * r;
+                if (settings.flinchVol > 0f && Time.time - flinchSndT > 0.05f) { flinchSndT = Time.time; Sfx.Play("core_pulse_knock", point, settings.flinchVol * (0.4f + 0.6f * r), Random.Range(1.6f, 1.9f)); FlinchSounds++; } // its own knock: a short high clank of the shell
+            }
             // many die at once: one die sound per 50 ms (the shared pool has 16 voices), each a little apart in pitch
             if (dead && Time.time - dieSndT > 0.05f) { dieSndT = Time.time; Sfx.Play("machine_die", point, 1f, Random.Range(0.85f, 1.2f)); }
             // a hit that does not kill is voiced by the gun (bullet_hit_b, Coder 2), not here (Lead 12-19: no double hit sound)

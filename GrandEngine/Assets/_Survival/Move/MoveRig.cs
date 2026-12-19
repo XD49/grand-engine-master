@@ -96,6 +96,7 @@ namespace GE.Survival.Move
             PlayerBody = w.GetComponent<MoveBody>() ? w.GetComponent<MoveBody>() : w.gameObject.AddComponent<MoveBody>();
             if (settings.slope.walkCapDeg > 0f) { w.MinSlopeLimitDeg = settings.slope.walkCapDeg + 5f; w.ApplyBody(); } // SLOPE-50: the rules refuse, not the controller
             Plug(PlayerBody, w, settings.player, 0); // the player's walk/sprint/body come from the valley's walker settings (same numbers)
+            if (!w.GetComponent<MoveAct>()) w.gameObject.AddComponent<MoveAct>(); // MOVE-1: climb (Space at a ledge) and dive (double-tap Space / Left Ctrl)
             if (!OneScene)
             {
                 Tall = MakeMover(settings.tallWalker, 1, MoveCourse.TallU, settings.tallMaterial);
