@@ -1036,3 +1036,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 4: LifeGate part 4 (gate setup) + F flaky still open, then SWARM-3 (wall climb).
 - Director decisions today: [[balance-tiers-coop-decisions]] (six rules), [[weapon-loot-decisions-12-19]] (found guns, 8 levels, rarity ladder, skill levels by use per weapon type, armour capped too, travel inside one league, no level loss on death). Crafting (scrap/upgrade, re-roll) = separate talk. Open with him: five questions on leagues and skills (season or permanent group; unlock + bonus; skill capped by highest tier visited; one siege to learn a type; movement skills = stamina cost).
 - Owed: balance table extended to 8 tiers; scope doc v2 with today's decisions; MEMORY.md shortening.
+
+## Update 221 (12-19 late afternoon)
+- Laptop survival/siege-join pushed @ ed9443a1 = SWARM-5 + fix (84f18adc) + bot feed fix + ammo-box sliders (K with the rifle out). Gates passed by Coder 2's report; no editor open. READY for the director's next play (not yet opened for him). All logged spikes were the gates' own still captures.
+- Coder 4: LifeGate all ok on 81685d4c; now on SWARM-3 (wall climb).
