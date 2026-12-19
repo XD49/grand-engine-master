@@ -226,3 +226,4 @@
 - [Balance: tiers + co-op](balance-tiers-coop-decisions.md) — 12-19 six rules to try: x1.3 health per tier
 - [Weapon + loot decisions](weapon-loot-decisions-12-19.md) — 12-19: 6 gun types, 8 levels
 - [The Watcher idea](the-watcher-idea.md) — 12-19 NOT decided: biggest colossal with face + eye turns to look at you
+- [Crash start idea](crash-start-idea-12-19.md) — 12-19 NOT decided: rebel crew shot down, start at the wreck with fires
