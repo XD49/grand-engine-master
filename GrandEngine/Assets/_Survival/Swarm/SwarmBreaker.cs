@@ -111,7 +111,7 @@ namespace GE.Survival.Swarm
             if (host == null) { var r = SwarmRig.I; if (r) host = r.Host; else { var h = FindAnyObjectByType<SwarmHost>(); if (h) host = h; } }
             if (host == null || !host.Ready || !host.Player) return;
             var S = settings; float dt = Time.deltaTime, now = Time.time; var pl = host.Player.transform;
-            if (throwT0 > 0f) { float u = Mathf.Clamp01((now - throwT0) / SwarmRig.ThrowFlightS); Move(Vector3.Lerp(throwA, throwB, u)); if (u < 1f) transform.position += Vector3.up * (4f * 0.9f * u * (1f - u)); else { throwT0 = -9f; Sfx.Play("breaker_crash", throwB, 0.7f, 0.7f); } }
+            if (throwT0 > 0f) { float u = Mathf.Clamp01((now - throwT0) / SwarmRig.ThrowFlightS); Move(Vector3.Lerp(throwA, throwB, u)); if (u < 1f) transform.position += Vector3.up * (4f * 0.9f * u * (1f - u)); else { throwT0 = -9f; Sfx.Play("breaker_thrown_land", throwB, 1f, 1f); } }
             var to = pl.position - transform.position; to.y = 0f; float dist = to.magnitude;
             // SIEGE-DEATH (Lead 12-20): it came for the heat, not for him. When he goes down it loses him (a wind-up or charge stops) and
             // walks back to the lit sleeper's fire; it picks him up again only inside noticeM or when shot, and never winds up on him
