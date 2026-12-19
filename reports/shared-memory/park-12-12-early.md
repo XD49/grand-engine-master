@@ -1108,3 +1108,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 239 (12-20 evening)
 - DECIDED: guns crafted AND found, rarity/effects upgraded with drops (PoE style, exalt idea), revising "guns are found"; our wreck burns, all others cold, new ones uncovered by blizzards; old wrecks sometimes hold a scout or a few machines. Build plan piece 1 updated with all 12-20 decisions. Nothing new ordered; waiting for his first-raid play on the laptop.
+
+## Update 240 (12-20 night)
+- Director is playing the first raid on the laptop (nothing runs there). Note 1: ammo box must auto-refill by standing near, about 10 magazines per box. Ordered BOX-1 to Coder 4 (may edit Grid/GridBuild.cs; Coder 2 holds it). After the gate: Coder 2 merges into survival/siege-join when he is not playing.

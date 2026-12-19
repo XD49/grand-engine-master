@@ -13,3 +13,5 @@ Same message: plan APPROVED; the first craft from the wreck is a WEAPON ("so peo
 
 **Why:** he wants to judge from the clearest point, the first raid, before layering mods, launchers, tiers.
 **How to apply:** rifle only in the first-raid build (mods panel off, other weapons out); lowered defaults with sliders (balance stays his, [[bots-check-bugs-only]]); polish the rifle loop's answers ([[every-action-answers]]); do not add weapon types, mods or tiers until he says the first raid is fun. See [[siege-play-1-verdict-12-19]].
+
+**12-20 first-raid play, note 1 (ammo box):** he could not "reload" at the box he placed (it started empty and only handed back his own ammo). DECIDED: a placed box auto-refills his magazines just by standing near it; one box holds about 10 magazines (number tuned later). Ordered as BOX-1 to Coder 4.
