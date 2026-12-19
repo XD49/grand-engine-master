@@ -1122,3 +1122,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 243 (12-20 ~02:40)
 - DECIDED: player speed x1.45 (walk 2.18, run 3.48), horde = his walk; siege uses the same settings as the one world, no siege-only values. Ordered BOX-1b to Coder 4: shared MoveSettings climb.walkSpeedMul 1.2 -> 1.45 (one-off grant in Coder 2's file), drop the runtime siege-only speed, report any siege/one-world player difference and which body each scene loads (director noticed the hooded man). BOX-1 gate chain was still running. Told the director the one world gets x1.45 too (run distance per stamina bar grows ~20%); he may object.
+
+## Update 244 (12-20 ~02:55)
+- BOX-1 + BOX-1b delivered and PASSED the Lead gate on stills: coder4/pull1-wip @ 78e2b791 (box comes with 10 magazines, refills one per 0.4 s within 1.4 m, two Alt+T sliders; shared MoveSettings walkSpeedMul 1.45 = walk 2.18 / run 3.48; horde 2.00-2.35). Bot siege 1 fail of 2 (killed on the run home with the core) = balance for the director; still 0 bites.
+- Coder 2 asked to fast-forward survival/siege-join to 78e2b791 (isPlaying check first; delivery over Remote Control NOT confirmed) and to fix GridPlayTools' empty-box check afterwards. Until its report the laptop is still 4cb486f6.
+- Coder 4 standing by; parked small notes: magazines dark on a dark crate, refill line shown twice.
+- Director asked about the body: one world and siege both use AnimSettings default "B no pack" (hooded man) since 12-14; he remembered a grey low-poly body. No change asked yet (F7 cycles bodies).
