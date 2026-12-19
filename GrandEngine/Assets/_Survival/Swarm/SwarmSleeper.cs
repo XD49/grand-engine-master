@@ -31,6 +31,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Wall breakers: from this thaw, one every this many pulses, at most this many alive (0 = none)")] public float breakerFrom = 0.5f; public int breakerEvery = 4, breakersMax = 2;
         [Tooltip("Waves come from this far out round the site, m; never nearer the player than this, m")] public Vector2 spawnM = new Vector2(40f, 55f); public float notNearPlayerM = 25f;
         [Tooltip("Take: within this, m, aimed within this flat angle, deg; hold F this long, s")] public float takeM = 2.8f, takeDeg = 22f, takeHoldS = 1.2f;
+        [Tooltip("SWARM-2: the fire counts as lit while a flame burns within this of the fire spot, m (embers alone = out)")] public float litM = 2.5f;
         [Tooltip("CORE-DROP: the swarm and the breakers on a dropped core guard it: they go for him only inside this of it, m (or when shot)")] public float dropGuardM = 8f;
         [Tooltip("Carried: seconds between pulses from the take to carrySlowS later (then stays)")] public Vector2 carryEveryS = new Vector2(6f, 20f); public float carrySlowS = 60f;
         [Tooltip("A carried pulse calls every live one within this, m")] public float callM = 120f;
@@ -92,7 +93,17 @@ namespace GE.Survival.Swarm
             return Mathf.Abs(l.x) < S.blockM.x * 0.5f + 0.4f && Mathf.Abs(l.z) < S.blockM.z * 0.5f + 0.4f;
         }
         public System.Func<bool> GiveCore; // the inventory item (null until the core row exists): true = taken into the pack
-        public float GateFaceC = -1f;      // gates: hold the warmth at the face at this, C (-1 = the fire's own)
+        public float GateFaceC = -1f;
+        public int GateLit = -1;           // gates: 1 lit, 0 out, -1 = the real fire (GateFaceC set counts as lit)
+        public bool FireLit { get; private set; }
+        public void GateSetThaw(float t) { Thaw = Mathf.Clamp(t, 0f, 0.99f); Ice(); }
+        // a flame (not embers) in a wood group by the fire spot, not a carried one
+        bool Flame()
+        {
+            if (!fire || fire.W == null) return false; var fs = FireSpot;
+            foreach (var g in fire.W.Groups) { if (g.Burning <= 0 || g.Held || g.Kw - g.CarriedKw <= 0.05f) continue; var d = g.At - fs; d.y = 0f; if (d.magnitude <= settings.litM + g.Radius) return true; }
+            return false;
+        }      // gates: hold the warmth at the face at this, C (-1 = the fire's own)
         public int Breakers { get; private set; }
 
         SwarmRig rig; SwarmLife life; WoodFireRig fire; GE.Survival.FireScene.ColdBody cbody; Vector3 coreHome; bool coreHomeSet;
@@ -186,11 +197,13 @@ namespace GE.Survival.Swarm
         {
             var S = settings;
 
-            // ---- thaw ----
+            // ---- the fire: lit = a flame at the fire spot (embers alone = out; the director 12-20 saw the fire out and the thaw going on) ----
+            FireLit = GateLit >= 0 ? GateLit == 1 : GateFaceC >= 0f || Flame();
+            // ---- thaw (only while it is lit; out = it stops at once, the progress held, never lost) ----
             if (!Thawed && !Taken && !Dropped)
             {
                 FaceC = GateFaceC >= 0f ? GateFaceC : fire && fire.W != null ? fire.W.FeltC(Front + Vector3.up * (S.blockM.y * 0.45f)) : 0f;
-                float rate = Mathf.Clamp01((FaceC - S.stallC) / Mathf.Max(0.1f, S.fullC - S.stallC)) / Mathf.Max(1f, S.thawS);
+                float rate = !FireLit ? 0f : Mathf.Clamp01((FaceC - S.stallC) / Mathf.Max(0.1f, S.fullC - S.stallC)) / Mathf.Max(1f, S.thawS);
                 float was = Thaw; Thaw = Mathf.Min(1f, Thaw + rate * dt);
                 if (Thawed && was < 1f) IceOff();
                 Ice();
@@ -198,7 +211,8 @@ namespace GE.Survival.Swarm
             // ---- pulses ----
             if (!Escaped)
             {
-                bool go = Taken || Dropped || Thaw >= S.pulseFrom;
+                bool go = Taken || Dropped || (Thaw >= S.pulseFrom && FireLit); // the fire out: the pulses (and so the waves) stop with it
+                if (!go) nextPulse = -1f;
                 if (go && nextPulse < 0f) nextPulse = now;
                 if (go && now >= nextPulse) { Pulse(pl); nextPulse = now + Every(now); }
             }
@@ -209,8 +223,9 @@ namespace GE.Survival.Swarm
             if (Taken && !Escaped) { var d = pl.position - transform.position; d.y = 0f; if (d.magnitude >= S.escapeM) Escape(); }
             // ---- seen: the core's glow (brighter with the thaw), the flash of a pulse ----
             flash = Mathf.Max(0f, flash - dt / 0.8f);
-            float glow = Escaped ? 0f : (Taken ? 0.5f : Dropped ? 1f : Thaw) * 0.6f + flash * 2.4f;
-            coreMat.SetColor("_EmissionColor", coreGlow * (glow * 6f)); coreLight.intensity = Escaped ? 0f : (Taken ? 0f : (Dropped ? 1f : Thaw) * 2f + flash * 14f);
+            float asleep = Taken || Dropped || FireLit ? 1f : 0f; // the fire out: the core's glow goes out with it (the thaw kept)
+            float glow = Escaped ? 0f : (Taken ? 0.5f : Dropped ? 1f : Thaw * asleep) * 0.6f + flash * 2.4f;
+            coreMat.SetColor("_EmissionColor", coreGlow * (glow * 6f)); coreLight.intensity = Escaped ? 0f : (Taken ? 0f : (Dropped ? 1f : Thaw * asleep) * 2f + flash * 14f);
             if (carried) { var cm = carried.GetComponent<Renderer>().sharedMaterial; cm.SetColor("_EmissionColor", coreGlow * (Escaped ? 0f : 1.5f + flash * 10f)); var cl = carried.GetComponentInChildren<Light>(); if (cl) cl.intensity = Escaped ? 0f : 0.4f + flash * 8f; }
             Rings(now);
         }

@@ -19,10 +19,11 @@ namespace GE.Survival.Swarm
     [System.Serializable]
     public sealed class SwarmLifeSettings
     {
-        [Tooltip("Sees the player within this, m (a clear line from its eye); keeps chasing this long after, s")] public float sightM = 24f, chaseS = 8f;
+        [Tooltip("Sight, m (SWARM-2: unused, reachM replaces it); the core's call keeps them on him this long, s")] public float sightM = 24f, chaseS = 8f;
         [Tooltip("Sight checks per frame (round-robin)")] public int sightChecks = 24;
         [Tooltip("Bites in this reach, m; once per this, s; health (or warmth) points a bite takes")] public float meleeM = 1.35f, biteEveryS = 1.1f, biteHurt = 7f;
         [Tooltip("CORE-DROP: after he wakes they neither pick him up nor bite for this long, s")] public float wokeGraceS = 8f;
+        [Tooltip("SWARM-2: they go for the player (the nearest living one) within this, m, before the fire; keep on him this long after he leaves it, s")] public float reachM = 25f, reachHoldS = 3f;
         [Tooltip("One in this many is a biter (goes for the fire); notices a burning piece within this, m")] public int biterEvery = 3; public float fireNoticeM = 14f;
         [Tooltip("Drags a piece this far from the fire, m; at most this many dragged at once; a biter rests this long after, s")] public float dragM = 4.5f; public int dragsMax = 4; public float biteRestS = 10f;
         [Tooltip("Gnaw damage per second on a wall cell")] public float gnawDps = 6f;
@@ -40,7 +41,7 @@ namespace GE.Survival.Swarm
     {
         public SwarmLifeSettings settings = new SwarmLifeSettings();
         SwarmRig rig; ColdBody cb; SnowRig snow; WoodFireRig fire; GE.Survival.Loop.LoopInventory inv; float lookT = -9f;
-        readonly float[] seenT = new float[SwarmRig.Max], biteT = new float[SwarmRig.Max], restT = new float[SwarmRig.Max], stampAt = new float[SwarmRig.Max];
+        readonly float[] chaseTo = new float[SwarmRig.Max], biteT = new float[SwarmRig.Max], restT = new float[SwarmRig.Max], stampAt = new float[SwarmRig.Max];
         readonly Vector3[] lastStep = new Vector3[SwarmRig.Max];
         readonly WoodPiece[] dragging = new WoodPiece[SwarmRig.Max]; readonly float[] dragT = new float[SwarmRig.Max];
         readonly HashSet<WoodPiece> taken = new HashSet<WoodPiece>();
@@ -50,7 +51,7 @@ namespace GE.Survival.Swarm
         readonly List<GameObject> scraps = new List<GameObject>(); Material scrapMat;
         readonly RaycastHit[] rh = new RaycastHit[16];
 
-        void Awake() { rig = GetComponent<SwarmRig>(); rig.Died += OnDied; if (!GetComponent<SwarmDust>()) gameObject.AddComponent<SwarmDust>(); }
+        void Awake() { I = this; rig = GetComponent<SwarmRig>(); rig.Died += OnDied; if (!GetComponent<SwarmDust>()) gameObject.AddComponent<SwarmDust>(); }
         void OnDestroy() { if (rig) rig.Died -= OnDied; }
         void Find()
         {
@@ -80,28 +81,39 @@ namespace GE.Survival.Swarm
         public int Call(Vector3 at, float r)
         {
             float r2 = r * r, now = Time.time; int n = 0;
-            for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && (rig.Pos[k] - at).sqrMagnitude <= r2) { seenT[k] = now; n++; }
+            for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && (rig.Pos[k] - at).sqrMagnitude <= r2) { chaseTo[k] = Mathf.Max(chaseTo[k], now + settings.chaseS); n++; }
             return n;
         }
+        // SWARM-2: co-op ready: every living player (one now: the host's); the nearest one to p, or null
+        public static readonly List<Transform> Players = new List<Transform>();
+        Vector3? NearestPlayer(Vector3 p)
+        {
+            Vector3? best = null; float bd = float.MaxValue;
+            if (Players.Count == 0) { if (rig.Host.Player) return rig.Host.Player.transform.position; return null; }
+            foreach (var t in Players) { if (!t) continue; float d = (t.position - p).sqrMagnitude; if (d < bd) { bd = d; best = t.position; } }
+            return best;
+        }
+        public static SwarmLife I { get; private set; }
         void Sight(Vector3 me, float now)
         {
-            var S = settings; int n = rig.Count; if (n == 0) return; float r2 = S.sightM * S.sightM;
+            var S = settings; int n = rig.Count; if (n == 0) return; float r2 = S.reachM * S.reachM;
             // SIEGE-DEATH (Lead 12-20): while he is down they lose him and go back to the run (to the heat); after the wake only sight
-            // (inside sightM) or a shot picks him up again
+            // reach (SWARM-2) picks him up again
             if (cb && cb.Deaths != lastDeaths) { if (lastDeaths >= 0) wokeT = now; lastDeaths = cb.Deaths; }
             bool fresh = now - wokeT < S.wokeGraceS; // CORE-DROP: just woken, they do not pick him up
-            if (Lost || (cb && cb.Dying) || fresh || SwarmSleeper.Guarding(me)) { for (int k = 0; k < n; k++) { seenT[k] = 0f; if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run; } return; }
-            for (int j = 0; j < S.sightChecks && j < n; j++)
+            if (Lost || (cb && cb.Dying) || fresh || SwarmSleeper.Guarding(me)) { for (int k = 0; k < n; k++) { chaseTo[k] = 0f; if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run; } return; }
+            // SWARM-2 (director 12-20: "the mob should always target you"): every one within reach of the nearest living player goes for
+            // him, seen or not; out of reach for reachHoldS (no flip-flop at the edge) and it goes back to the run (the fire)
+            for (int k = 0; k < n; k++)
             {
-                int k = sightNext = (sightNext + 1) % n; if (!rig.IsAlive(k)) continue;
-                var eye = rig.Pos[k] + Vector3.up * 0.6f; var chest = me + Vector3.up * 1.3f; var d = chest - eye;
-                if (d.sqrMagnitude > r2) continue;
-                if (Clear(eye, chest)) seenT[k] = now;
+                if (!rig.IsAlive(k)) continue; var p = rig.Pos[k];
+                var at = NearestPlayer(p); if (at == null) continue; var d = at.Value - p; d.y = 0f;
+                if (d.sqrMagnitude <= r2) chaseTo[k] = Mathf.Max(chaseTo[k], now + S.reachHoldS);
             }
             for (int k = 0; k < n; k++)
             {
                 if (!rig.IsAlive(k)) continue; var m = rig.Doing[k];
-                bool chase = now - seenT[k] < S.chaseS && seenT[k] > 0f;
+                bool chase = now < chaseTo[k];
                 if (chase && m == SwarmRig.Mode.Run) rig.Doing[k] = SwarmRig.Mode.Chase;
                 else if (!chase && m == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run;
             }
@@ -123,7 +135,7 @@ namespace GE.Survival.Swarm
             {
                 if (!rig.IsAlive(k) || rig.Doing[k] == SwarmRig.Mode.Drag) continue; var d = me - rig.Pos[k]; d.y = 0f;
                 if (d.sqrMagnitude > r2 || Mathf.Abs(me.y - rig.Pos[k].y) > 1.5f || now - biteT[k] < S.biteEveryS) continue;
-                biteT[k] = now + Random.Range(0f, 0.25f); rig.LungeT[k] = now; seenT[k] = now; Bites++;
+                biteT[k] = now + Random.Range(0f, 0.25f); rig.LungeT[k] = now; chaseTo[k] = Mathf.Max(chaseTo[k], now + settings.reachHoldS); Bites++;
                 Sfx.Play("stone_clack", me + Vector3.up, 0.9f, Random.Range(0.55f, 0.7f)); // placeholder bite
                 hurtFlashT = now;
                 if (cb && !cb.Dying && !cb.Hold && now - wokeT >= S.wokeGraceS)
@@ -256,6 +268,7 @@ namespace GE.Survival.Swarm
 
         // ---- heard: one bed loop, louder with more near ----
         readonly List<int> nearL = new List<int>();
+        public float BedLoud { get; private set; } public Vector3 BedAt { get; private set; } // read-outs (gates): the near bed's loudness and where it sounds
         void Bed(Vector3 me)
         {
             if (!bed) bed = Sfx.Loop("swarm_legs_loop", "swarm bed"); // hail on hard ground (Sound 12-19: better than the insect bed, no short repeat)
@@ -264,6 +277,7 @@ namespace GE.Survival.Swarm
             for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; var p = rig.Pos[k]; if ((p - me).sqrMagnitude > r2) continue; c++; mid += p; }
             if (c > 0) mid /= c; else mid = me;
             float v = S.bedVol * Mathf.Clamp01(c / Mathf.Max(1f, S.bedFullAt)); Sfx.SetLoop(bed, v, mid); Sfx.SetLoop(bedUnder, v * S.bedUnderX, mid);
+            BedLoud = v; BedAt = mid;
             Far(me);
         }
         readonly AudioSource[] far = new AudioSource[4]; readonly Vector3[] farSum = new Vector3[4]; readonly int[] farN = new int[4]; readonly float[] farNear = new float[4];

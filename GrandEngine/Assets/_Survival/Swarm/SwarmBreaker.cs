@@ -43,10 +43,11 @@ namespace GE.Survival.Swarm
         public float Lowered { get; private set; }        // 0..1 how low it crouches (seen)
         public float Glow { get; private set; }           // 0..1 the vent's glow (seen)
         public AudioSource Whine { get; private set; }    // the wind-up whine (heard)
+        public bool LostDown => lostDown; // read-out (gates)
         public bool Hunting { get; private set; } = true;  // false: it lost him (he went down) and walks back to the lit fire
         public int LostHim { get; private set; }           // read-outs (gates)
         public static readonly List<SwarmBreaker> All = new List<SwarmBreaker>();
-        ColdBody cbody; int deathsSeen = -1; float wokeT = -99f;
+        ColdBody cbody; int deathsSeen = -1; float wokeT = -99f, huntTo; bool lostDown; // lostDown: it lost him when he fell: it walks home and only a shot turns it before it is there (the SIEGE-DEATH rule kept)
         public static System.Action<SwarmBreaker> Died;
 
         IGroundHost host; Transform body, vent; Collider ventCol; Material shellMat, ventMat; Light ventLight;
@@ -104,7 +105,13 @@ namespace GE.Survival.Swarm
             if (cbody) { if (deathsSeen < 0) deathsSeen = cbody.Deaths; if (cbody.Deaths != deathsSeen) { deathsSeen = cbody.Deaths; wokeT = now; } }
             if (down && Hunting) { Hunting = false; LostHim++; if (Now == State.WindUp || Now == State.Charge) Go(State.Recover); }
             var home = SwarmSleeper.LitSite() ?? transform.position; var toHome = home - transform.position; toHome.y = 0f;
-            if (!Hunting && !down && toHome.magnitude <= S.homeM + 0.5f && dist <= S.noticeM && !SwarmSleeper.Guarding(pl.position)) Hunting = true; // back by the heat, he comes near
+            // SWARM-2 (director 12-20): the player first. Within the swarm's reach (SwarmLife.reachM, the Alt+T slider) it hunts him; out of
+            // it for reachHoldS it walks back to the fire. Down = lost (above); the dropped core: it guards it
+            if (down) lostDown = true; else if (lostDown && toHome.magnitude < S.homeM + 1f) lostDown = false; // the fallen rule kept: home again, then the reach
+            { var lf = SwarmLife.I; float reach = lostDown ? -1f : lf ? lf.settings.reachM : S.noticeM, hold = lf ? lf.settings.reachHoldS : 3f;
+              if (!down && dist <= reach && !SwarmSleeper.Guarding(pl.position)) huntTo = Mathf.Max(huntTo, now + hold);
+              if (down || SwarmSleeper.Guarding(pl.position)) huntTo = 0f;
+              bool was = Hunting; Hunting = !down && now < huntTo; if (was && !Hunting && (Now == State.WindUp)) Go(State.Recover); }
             bool fresh = now - wokeT < S.wokeGraceS || down;
             if (!Hunting)
             {
@@ -208,7 +215,7 @@ namespace GE.Survival.Swarm
         public void Hit(float dmg, Vector3 point, bool weakPoint)
         {
             if (Now == State.Dead) return; var S = settings;
-            bool open = weakPoint && Now == State.WindUp; Hunting = true; // shot: it has him again
+            bool open = weakPoint && Now == State.WindUp; Hunting = true; lostDown = false; huntTo = Mathf.Max(huntTo, Time.time + 8f); // shot: it has him again (8 s, then reach decides)
             Hp -= open ? dmg : dmg * S.armourX;
             // the hit sound is the gun's (bullet_hit_b); the breaker adds none (Lead 12-19)
             if (Hp <= 0f) Die();
