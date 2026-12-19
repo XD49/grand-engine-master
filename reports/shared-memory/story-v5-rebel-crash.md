@@ -48,6 +48,10 @@ Director, 12-19 night (first from a fresh playtester's comment, then his own dec
 - Scouts may come to camp. If they see only walls and not us, they do not notice us: rewards building a proper place.
 - Scouts (elsewhere) walk to our progress; kill in time or the eye turns.
 
-**Still open:** key item; how fast the eye is lost after a thaw; what a scout can "see" through (walls yes; light, smoke, noise?); Engine-God names ([[engine-worship-lore]]); build plan owed.
+**12-20 "Agree" to three Lead picks:** after the core is free the raid follows until the eye's sight is broken; a scout notices our body and gunfire only (a fire behind walls is safe); the key item stays undesigned for now.
+
+**Build plan written (awaiting his yes):** reports/design/story-v5-build-plan.md. One attention level shown by the world; six pieces (crash site, respawn, Watcher + eye, attention + raid curve, scout, siege on new rules); aim = one 30-minute play; Lead's cap rule (level at most one step above the tier of the place).
+
+**Still open:** his yes on the plan; Watcher face; first-craft list; Engine-God names ([[engine-worship-lore]]).
 
 **How to apply:** check this file before presenting any story, start, goal or ending. [[master-is-alone]] still holds (crew are dead). Tone ([[story-tone-silent-hill]]) not withdrawn.

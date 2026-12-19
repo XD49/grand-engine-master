@@ -1069,3 +1069,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 228 (12-20 after midnight)
 - Story v5 fifth round: cores = crafting for higher tiers (not keys); end = smaller boss at the shield generator, Watcher never fought; frozen soldiers = earlier rebel crews on a front line; siege = the Watcher's raid on one time curve (tier = thaw length); scouts at camp ignore walls if they do not see us. Build plan still owed.
+
+## Update 229 (12-20 after midnight)
+- Build plan written: reports/design/story-v5-build-plan.md (six pieces, one attention level, 30-minute play). AWAITING the director's yes; nothing ordered. Open: Watcher face, first-craft list, whether the crash site grey-box starts this week.
