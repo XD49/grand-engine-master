@@ -141,9 +141,14 @@ namespace GE.Survival.Loop.EditorTools
             yield return GateInput.LookAt(cam, boxAt, 1f); yield return Frames(4);
             GridBuild.GateLeft = true; yield return Frames(4);
             var box = g.Boxes.FirstOrDefault();
-            Check(box != null && box.Mags == 0, $"6: the ammo box set on a cell, empty; '{g.LastLine}'");
+            // BOX-1 (director 12-20): a new box comes FULL, boxFullMags of the gun in hand's kind (was: empty)
+            var boxKind = gun.FrameNow; int boxWant = g.boxFullMags;
+            bool boxFull = box != null && (boxKind == GunFrame.Pistol ? box.Mags == boxWant && box.Shells == 0 && box.Rifle == 0
+                : boxKind == GunFrame.Launcher ? box.Shells == boxWant && box.Mags == 0 && box.Rifle == 0 : box.Rifle == boxWant && box.Mags == 0 && box.Shells == 0);
+            Check(boxFull, $"6: the ammo box set on a cell comes full: {boxWant} of the {boxKind}'s kind (magazines {box?.Mags}, shells {box?.Shells}, rifle {box?.Rifle}); '{g.LastLine}'");
             if (box != null)
             {
+                box.Mags = 0; box.Shells = 0; box.Rifle = 0; // the fill / top-up / empty steps below start from an empty box, as before
                 gun.GateFill(); int carriedM = gun.Mags, carriedS = gun.Shells;
                 yield return GateInput.LookAt(cam, box.Root.position + Vector3.up * 0.25f, 1f); yield return Frames(3);
                 GridBuild.GateLeft = true; yield return Frames(4);
@@ -153,7 +158,7 @@ namespace GE.Survival.Loop.EditorTools
                 pl.Place(box.Root.position + Vector3.up * 0.2f - Quaternion.Euler(0f, slab.Yaw, 0f) * Vector3.forward * 1.0f, slab.Yaw); yield return Frames(8);
                 Check(gun.Mags > 0 && box.Mags < carriedM && g.BoxTakes >= 1, $"6: walking up to it (1 m) tops him up: {gun.Mags} magazines, {gun.Shells} shells; the box keeps {box.Mags} / {box.Shells}; '{g.LastLine}'");
                 Shot("grid1_6_ammo_box", box.Root.position + Vector3.up * 1.6f + Quaternion.Euler(0f, slab.Yaw, 0f) * new Vector3(1.8f, 0f, -1.2f), box.Root.position, "GRID-1: the ammo box on its cell, its stock on the lid");
-                box.Mags = 0; box.Shells = 0; gun.HandOver();
+                box.Mags = 0; box.Shells = 0; box.Rifle = 0; gun.HandOver();
                 pl.Place(box.Root.position + Vector3.up * 0.2f - Quaternion.Euler(0f, slab.Yaw, 0f) * Vector3.forward * 4f, slab.Yaw); yield return Frames(8);
                 pl.Place(box.Root.position + Vector3.up * 0.2f - Quaternion.Euler(0f, slab.Yaw, 0f) * Vector3.forward * 1.0f, slab.Yaw); yield return Frames(8);
                 Check(g.BoxEmptyVisits >= 1, $"6: at the empty box: '{g.LastLine}'");
