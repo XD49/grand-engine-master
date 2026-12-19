@@ -31,3 +31,5 @@ Lead's reading told to him: first gun = plain, made at the bench from wreck meta
 3. Old wrecks: sometimes a scout or a few machines wait there; never a siege.
 
 Not to be built before the first raid is judged fun ([[first-raid-one-fun]]).
+
+**12-20: director "Agree to all"** on the Lead's points: start the upgrade system with very few upgrade items (about three), grow only if he misses more; the upgrade design waits until he calls the first raid fun.
