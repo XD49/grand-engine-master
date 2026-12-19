@@ -1,9 +1,12 @@
 ---
 name: narrative-idea-dieselpunk-warzone
-description: 12-09 director narrative idea, NOT decided - dieselpunk mechanic lost in an abandoned war zone; fuel-hungry autonomous military robots; deeper in, an alien invasion the army lost to
+description: SUPERSEDED 12-19 (see story-v5-rebel-crash) - 12-09 director narrative idea, NOT decided - dieselpunk mechanic lost in an abandoned war zone; fuel-hungry autonomous military robots; deeper in, an alien invasion the army lost to
 metadata:
   type: project
 ---
+
+SUPERSEDED 12-19 by [[story-v5-rebel-crash]] (no Engine, old story removed): kept only as history; do not present from it.
+
 
 Director, Wed 9 Dec 2026 ~23:00, "ideas about the narrative change a bit". Not decided; would replace or reshape Direction v2 / [[elden-ring-cyberpunk]] / [[two-sides-war]] / [[engine-worship-lore]] if he picks it.
 

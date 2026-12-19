@@ -1,4 +1,5 @@
 - [Park 12-12](park-12-12-early.md) — READ FIRST after a clear: newest block at the bottom (trunk, coder
+- [Story v5: rebel crash](story-v5-rebel-crash.md) — 12-19 DECIDED: rebel mechanic, crash start, shield at the top, no Engine
 - [Grand Engine project](grand-engine-project.md) — concept, doc links, desktop Mechanic Lab (db `lab`)
 - [One trunk = main](grand-engine-latest-version.md) — since 12-04 main (89f788f) is the one trunk
 - [Plans need approval](plan-needs-approval.md) — present any plan and wait for the director's yes before
@@ -14,7 +15,7 @@
 - [Context handoff](context-handoff.md) — lead self-clears + grand-engine-wake task wakes it (3 min)
 - [Team](team-agents-proposal.md) — 8 roles (Level Designer + UI Designer added 2026-12-02) as own chats
 - [UPS power-out](ups-power-out.md) — Power Guard: global hook + ~/.claude/power-guard scripts + Power
-- [Engine-worship lore](engine-worship-lore.md) — ancient civilization worships an Engine God; all names
+- [Engine-worship lore](engine-worship-lore.md) — SUPERSEDED 12-19; ancient civilization worships an Engine God; all names
 - [Art density and stages](art-density-and-stages.md) — budgets per metre (texels/m, verts/m); stage 0
 - [Design frame](design-frame-factorio-helldivers.md) — factory ~4x shorter than Factorio, fewer chores and
 - [Game title](game-title.md) — the game is "Grand Engine Master"; role 1 renamed Grand Mechanist (GM for
@@ -55,9 +56,8 @@
 - [Side mechanic layers](side-mechanic-layers.md) — 12-06: Side 1 factory+raid, 2 +expedition, 3
 - [One roadmap, Lead produces](one-roadmap-lead-produces.md) — 12-06: director wants one stable roadmap
 - [Lead decides, then presents](lead-decides-then-presents.md) — 12-06: director delegated design picks
-- [Ending not green](ending-not-green.md) — 12-06: no happy green ending; brutal world, we just survive
 - [Master is alone](master-is-alone.md) — 12-06: no settlement people, no brother; fully alone like
-- [Final push + ending](final-push-and-ending.md) — 12-06 director's design: 6 min output quota, rev into
+- [Final push + ending](final-push-and-ending.md) — SUPERSEDED 12-19; 12-06 director's design: 6 min output quota, rev into
 - [Roadmap is the spine](roadmap-is-the-spine.md) — 12-06: team runs on the roadmap without the director
 - [Check locks before presenting](check-locks-before-presenting.md) — 12-06: director angry; revving = locked
 - [Lead judges UI information](lead-judges-ui-information.md) — 12-06: per screen, per moment, the Lead
@@ -79,7 +79,7 @@
 - [Ring 1 slice approved](ring-1-slice-approved.md) — 12-08: first test after the reset = expedition for
 - [Enemy must be aggressive](enemy-must-be-aggressive.md) — 12-08: raiders destroy the nearest building
 - [Systemic game](systemic-game.md) — 12-08: approved build rule (react to what things give off, not what
-- [Two sides war](two-sides-war.md) — 12-09 idea, not decided: Faith knights (faceless mask, ring) vs War
+- [Two sides war](two-sides-war.md) — SUPERSEDED 12-19; 12-09 idea, not decided: Faith knights (faceless mask, ring) vs War
 - [Raider4 walker decisions](raider4-walker-decisions.md) — 12-09: spike legs, glow eye not gun (melee)
 - [Snow approved](snow-approved.md) — 12-09: falling snow right after pass 1; snow floor (tracks + heat
 - [Player character first draft](player-character-first-draft.md) — 12-09: Tripo, masked; concept A picked
@@ -93,12 +93,11 @@
 - [Washed-out look](washed-out-look.md) — 12-09: models + character must sit in the scene, all grey and
 - [Tripo: two wallets](tripo-two-wallets.md) — API wallet (50 left) and MCP/Studio are separate accounts
 - [Map: procedural ground, hand-made places](map-procedural-ground-handmade-places.md) — 12-09 director likes it: seed-made…
-- [First minutes: zero start](first-minutes-zero-start.md) — 12-09: start by a dying fire with a pistol
 - [Play 2 feedback 12-09](play-2-feedback-12-09.md) — evening office play: no danger, no planning; wants
 - [Enemy AI method](enemy-ai-method.md) — 12-09: build enemy AI on weighed hidden drives (not fear/anger)
 - [Swarm boss idea](swarm-boss-idea.md) — 12-09 not decided: boss of many small pieces forming a snake
-- [Narrative idea: dieselpunk war zone](narrative-idea-dieselpunk-warzone.md) — 12-09 NOT decided: lost mechanic
-- [Engine is found, second base](engine-found-second-base.md) — 12-09 agreed: no Engine at the start; find
+- [Narrative idea: dieselpunk war zone](narrative-idea-dieselpunk-warzone.md) — SUPERSEDED 12-19; 12-09 NOT decided: lost mec
+- [Engine is found, second base](engine-found-second-base.md) — SUPERSEDED 12-19; 12-09 agreed: no Engine at the start; find
 - [Play 3 feedback 12-09](play-3-feedback-12-09.md) — late laptop play: outposts without heat (maybe no
 - [Progression board](progression-board.md) — director's drag-and-drop whiteboard for the first two hours
 - [Survival progression principles](survival-progression-principles.md) — 12-10 director's reference: gate places
@@ -173,7 +172,6 @@
 - [Core loop board v1](core-loop-board-v1.md) — 12-16 director's loop diagram + colour code (yellow do, red
 - [Snow saved to disk](snow-saved-to-disk.md) — 12-16 approved: player's snow changes saved with the save
 - [Exploration design talk 12-16](exploration-design-talk-12-16.md) — loop plan stages 0-5 (direct line to
-- [Permadeath fire](permadeath-fire.md) — 12-16 WORKING BASE, keep switchable (director not sure): starter
 - [Crafting mechanic 12-16](crafting-mechanic-12-16.md) — craft tools by clicking the bench (reason to come
 - [Inventory direction 12-16](inventory-direction-12-16.md) — full Minecraft/Valheim inventory + hotbar for
 - [Gathering rules 12-16](gathering-rules-12-16.md) — trees never come back (plenty to spare), wind drops
@@ -226,4 +224,3 @@
 - [Balance: tiers + co-op](balance-tiers-coop-decisions.md) — 12-19 six rules to try: x1.3 health per tier
 - [Weapon + loot decisions](weapon-loot-decisions-12-19.md) — 12-19: 6 gun types, 8 levels
 - [The Watcher idea](the-watcher-idea.md) — 12-19 NOT decided: biggest colossal with face + eye turns to look at you
-- [Crash start idea](crash-start-idea-12-19.md) — 12-19 NOT decided: rebel crew shot down, start at the wreck with fires

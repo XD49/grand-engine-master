@@ -11,3 +11,5 @@ Lead's proposal given the same night (his answer pending): "wrong" = a systemic 
 
 **Why:** gives the world a single holy presence and a readable consequence system.
 **How to apply:** do not build; wait for his answers. Check these locks before presenting any version.
+
+**12-19 later, DECIDED direction (director):** the Watcher guards the Dome shield that covers the whole area (bigger than 8 km). It looks for anyone trying to climb the mountain. The mission is to climb slowly and avoid its attention. It sits ON the mountain itself (his sketch: ArtSource/Concepts/Watcher/v02/director_sketch.jpg), the peak as its backrest. Art direction liked from Codex pictures: ArtSource/Concepts/Watcher/v03/ (1_front_day, 2_night_stare). Image route he chose: Codex (codex.exe exec, prompt on stdin), not ComfyUI/Tripo. Story frame: [[story-v5-rebel-crash]] ("God of AI" naming now fits; the Engine God is superseded).

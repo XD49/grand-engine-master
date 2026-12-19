@@ -1,9 +1,12 @@
 ---
 name: engine-found-second-base
-description: 12-09 director agreed - the Engine is not at the start; it is found later and waking it is the next survival goal, built around a second, bigger base (Factorio starter base -> main base)
+description: SUPERSEDED 12-19 (see story-v5-rebel-crash) - 12-09 director agreed - the Engine is not at the start; it is found later and waking it is the next survival goal, built around a second, bigger base (Factorio starter base -> main base)
 metadata:
   type: project
 ---
+
+SUPERSEDED 12-19 by [[story-v5-rebel-crash]] (no Engine, old story removed): kept only as history; do not present from it.
+
 
 Director, Wed 9 Dec 2026 ~23:15: "I agree that we can do that." Agreed as direction (details not designed, nothing briefed).
 

@@ -1052,3 +1052,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Wall climb on/off: Alt+T "climb walls up to, m" at 0 = off. Bot siege: thaws at 182 s either way, does not take the core (80 alive, no ammo) = balance for the director.
 - Coder 4: hunting H2 flake (fire re-lights after douse, only in the full gate; older than SWARM-5), P3 logging in place.
 - Open with the director: gnaw-you-off-high-ground yes/no (Lead yes); five league/skill questions. Owed: 8-tier table, scope v2, MEMORY.md shortening.
+
+## Update 224 (12-19 late night) STORY CHANGE
+- Director DECIDED story v5 (memory story-v5-rebel-crash): rebel mechanic, plane crash start (wreck, fires, crew corpses, axe at spawn, first crafts from the wreck), goal = open the Dome shield at the top, NO Engine; removed: dying-fire start, permadeath fire, no-happy-ending rule, old story. The Watcher (memory the-watcher-idea) sits on the mountain, guards the shield, hunts climbers with its gaze; concept pictures ArtSource/Concepts/Watcher/v03 (Codex route).
+- Laptop: director played Survival_Loop (river land + frozen dead) on survival/siege-join @ 48af0ae6; siege scene with SWARM-5 + SWARM-3c ready there too. Coder 4, Coder 2, Art all holding.
+- Open with him: game title without an Engine, one mountain vs three giants, heat pieces as keys, pack corpse, Watcher in the lowland, life rule; gnaw-off-high-ground; five league/skill questions; Watcher face pick. Owed: 8-tier table, weapon scope v2, crash-start build plan for his yes.
