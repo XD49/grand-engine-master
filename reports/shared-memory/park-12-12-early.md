@@ -1131,3 +1131,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 245 (12-20 ~03:05) BOX-1 + x1.45 READY ON THE LAPTOP
 - Coder 2 merged: survival/siege-join = 1ee9fd5a (78e2b791 fast-forward + its GridPlayTools follow-up: new box comes full). Compile 0 errors; editor open on Survival_SiegePlay, not in Play. GridPlayGate NOT run (waits for the Lead to say the laptop is free). Awaiting the director's play and verdict; Coder 4 standing by.
+
+## Update 246 (12-20 ~03:20) FIRST RAID: "FUN AS IT IS, BUT ROUGH"
+- Director played siege-join 1ee9fd5a: verdict in memory first-raid-verdict-12-20. Locked as tag first-raid-fun-12-20 (pushed).
+- Ordered to Coder 4: PULSE-1 (last pulse = blast at thaw end: kill 8 m, push to 16 m, switch ON by default, sliders; + paler magazines, single refill line), then PILE-1 (swarm climbs over each other; switch OFF by default; PLAN FIRST to the Lead). Asked: is wall climb on in the first-raid preset.
+- Answered him: thaw needs a real flame within 2.5 m of the fire spot; embers = out; progress held.
+- OPEN with him: fences 2x2 / 2x3 joining into a solid box (floor without a new block). Lead said yes to try, with conditions; waits for his yes, then a sketch from Coder 2 (grid owner). Coder 2 may run GridPlayGate when the laptop is free.

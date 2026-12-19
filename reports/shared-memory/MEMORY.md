@@ -193,3 +193,4 @@
 - [Weapon + loot decisions](weapon-loot-decisions-12-19.md) — 12-19: 6 gun types, 8 levels
 - [The Watcher idea](the-watcher-idea.md) — 12-19 NOT decided: biggest colossal with face + eye turns to look at you
 - [Index archive](index-archive.md) — older pointers dropped from this index on 12-20 (Engine era, superseded story, dated plays); files kept
+- [First raid verdict 12-20](first-raid-verdict-12-20.md) — fun as it is but rough; tension; high ground + ammo; asks: last pulse blast, pile-climb try, fence box
