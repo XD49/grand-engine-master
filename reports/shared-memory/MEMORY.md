@@ -194,3 +194,4 @@
 - [The Watcher idea](the-watcher-idea.md) — 12-19 NOT decided: biggest colossal with face + eye turns to look at you
 - [Index archive](index-archive.md) — older pointers dropped from this index on 12-20 (Engine era, superseded story, dated plays); files kept
 - [First raid verdict 12-20](first-raid-verdict-12-20.md) — fun as it is but rough; tension; high ground + ammo; asks: last pulse blast, pile-climb try, fence box
+- [Floor + structure decisions 12-20](floor-and-structure-decisions-12-20.md) — crumbling floor approved: any wall height, 3 m cantilever, fall hurt 10/2 m; stairs next; stick costs owed

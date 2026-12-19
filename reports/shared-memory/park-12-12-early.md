@@ -1152,3 +1152,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 2 asked to fast-forward the laptop to 065b8d9c (not confirmed). Coder 4 ordered PULSE-1b: 10 s quiet window after the blast (slider), rerun bot siege + SiegeTwo, fix the look-still camera (loses the rifle); then PILE-1 plan/build. Sound ordered SND-RAID-2 (core_blast_boom, body_thrown_land, breaker_thrown_land).
 - Rough, known: the Mannequin does not grip the rifle (hands open, rifle at the hip). CampRig runtime differences vs siege listed in Coder 4's report (fuelLastsMul, FrozenDead, WindShelter, PostWall, DayFog, death loses carried, etc.).
 - OPEN with the director: FLOOR-1 build yes/no (shared climb 1.1), fall hurt none/10; blast radius (8/16 vs 30-40 m for a sure opening).
+
+## Update 250 (12-20 ~04:35) FLOOR-1 APPROVED
+- Director's six answers in memory floor-and-structure-decisions-12-20. Ordered: Coder 2 FLOOR-1 build (any wall height, N=3 cantilever, 6x6-on-4-poles gate leg, box on floor, no scene-only climb; then STAIR sketch; send stick/cost facts) - Remote Control, not confirmed. Coder 4 FALL-1 (fall hurt 10 per 2 m in shared Move settings, shared climbMaxM 1.1, plan for capped-top-not-climbable) after PULSE-1b, before PILE-1 (plan approved). Sound's SND-RAID-2 (d47f257b on main) passed to Coder 4, unheard.
+- OWED by the Lead: stick stack + build cost proposal (after Coder 2's facts); rule for the swarm vs a 1 m floor; blast radius answer still open with him; laptop load of 065b8d9c unconfirmed.
