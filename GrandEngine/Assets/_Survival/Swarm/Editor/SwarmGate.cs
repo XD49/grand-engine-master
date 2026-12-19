@@ -436,8 +436,9 @@ namespace GE.Survival.Swarm.EditorTools
                     if (!shotProne && act.Now == GE.Survival.Move.MoveAct.Act.Prone && Time.time - t > 0.5f) { shotProne = true; yield return Shot("m2b_prone_snow_puff", pl.transform.position + camR * 3.5f + Vector3.up * 1.6f - camF * 2f, pl.transform.position + Vector3.up * 0.3f); }
                     yield return null;
                 }
+                // the cap is on the dive itself (LastDiveM): the double-tap's walk-in before it is not the dive
                 var mv = pl.transform.position - p0; mv.y = 0f; float along = Vector3.Dot(mv, want);
-                bool ok = act.Dives == d0 + 1 && along > M.diveM * 0.75f && mv.magnitude < M.diveM * 1.15f && busy && proneSeen && act.LastProneS >= M.getUpS - 0.05f && body.Stamina < st0;
+                bool ok = act.Dives == d0 + 1 && along > M.diveM * 0.75f && act.LastDiveM < M.diveM * 1.15f && busy && proneSeen && act.LastProneS >= M.getUpS - 0.05f && body.Stamina < st0;
                 if (ok) good++; else bad += $" [{names[i]} {(b == 0 ? "double-tap" : "Ctrl")}: dives {act.Dives - d0}, along {along:0.00} m, moved {mv.magnitude:0.00}, prone {proneSeen} {act.LastProneS:0.00} s]";
                 minM = Mathf.Min(minM, along); maxM = Mathf.Max(maxM, along); minProne = Mathf.Min(minProne, act.LastProneS);
                 yield return Seconds(0.2f);
@@ -613,6 +614,7 @@ namespace GE.Survival.Swarm.EditorTools
             float t = Time.time, nextKill = t + 2f; int kills = 0, hMin = 999, hMax = 0, samples = 0, stuckMax = 0; float hSum = 0f, msSum = 0f, msMax = 0f, lifeSum = 0f, lifeMax = 0f, ringSum = 0f; int ringN = 0, frames = 0;
             bool shot = false, shotHigh = false; var lastP = new Vector3[SwarmRig.Max]; var lastT = new float[SwarmRig.Max]; int stuckBodies = 0; float stuckCheck = t + 10f;
             for (int k = 0; k < rig.Count; k++) { lastP[k] = rig.Pos[k]; lastT[k] = t; }
+            int boK = -1, boGen = 0; float boD0 = 0f, boD1 = 0f, boD2 = -1f; bool boSet = false;
             while (Time.time - t < 60f)
             {
                 if (frames % 600 == 0) Log($"P t {Time.time - t:0}: he at {pl.transform.position.x:0.0},{pl.transform.position.z:0.0}, hunters {life.Hunters}, biting {life.Biting}, chasers {rig.Chasers}, lost {life.Lost}, guarding {SwarmSleeper.Guarding(pl.transform.position)}, dying {(cb && cb.Dying)}");
@@ -625,6 +627,22 @@ namespace GE.Survival.Swarm.EditorTools
                     nextKill += 2f;
                 }
                 if (Time.time - t > 20f && !shot) { shot = true; var eye = me + Vector3.up * 1.65f; var cam = eye + (fw * 0.8f + side * 0.6f).normalized * 7f; yield return Shot("p_ring_round_him_eye_level_day", cam, me + Vector3.up * 0.5f); }
+                if (Time.time - t > 30f && boK < 0)
+                {   // SWARM-5 back-off: a hunter hit and alive backs away from him, facing him, then comes again
+                    for (int k = 0; k < rig.Count && boK < 0; k++) if (rig.IsAlive(k) && life.HuntOf(k) >= 0 && Flat(rig.Pos[k] - me) < 6f) boK = k;
+                    if (boK >= 0)
+                    {
+                        boGen = rig.Gen[boK]; boD0 = Flat(rig.Pos[boK] - me); int bo0 = life.BackOffs; rig.HitAgent(boK, 4f, rig.Pos[boK] + Vector3.up * 0.5f, false); boSet = life.BackOffs > bo0;
+                        float tb0 = Time.time; bool boShot = false;
+                        while (Time.time - tb0 < 1.4f && rig.IsAlive(boK) && rig.Gen[boK] == boGen)
+                        {
+                            boD1 = Mathf.Max(boD1, Flat(rig.Pos[boK] - me));
+                            if (!boShot && Time.time - tb0 > 0.7f) { boShot = true; var bp = rig.Pos[boK]; var sd = Vector3.Cross(Vector3.up, (bp - me).normalized); yield return Shot("p_back_off_eye_level_day", bp + sd * 4.5f + Vector3.up * 1.5f, (bp + me) * 0.5f + Vector3.up * 0.4f); }
+                            yield return null;
+                        }
+                        yield return Seconds(2.5f); if (rig.IsAlive(boK) && rig.Gen[boK] == boGen) boD2 = Flat(rig.Pos[boK] - me);
+                    }
+                }
                 if (Time.time - t > 21f && !shotHigh) { shotHigh = true; yield return Shot("p_ring_and_fire_high_day", me + side * 9f + fw * -12f + Vector3.up * 9f, (me + fs) * 0.5f); }
                 // ring: the hunters without a bite ticket, how far from him
                 if (Time.time - t > 15f) for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && life.HuntOf(k) >= 0 && life.BiteOf(k) < 0) { ringSum += Flat(rig.Pos[k] - me); ringN++; }
@@ -642,12 +660,18 @@ namespace GE.Survival.Swarm.EditorTools
                 }
                 yield return null;
             }
-            float hAvg = samples > 0 ? hSum / samples : 0f; int atFire = 0, rest = 0, going = 0;
-            for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k) || life.HuntOf(k) >= 0) continue; rest++; if (Flat(rig.Pos[k] - fs) < 8f + rig.ApartM * 3f) atFire++; else if (rig.Doing[k] == SwarmRig.Mode.Run) going++; }
+            Check(boSet && boD1 > boD0 + 0.5f && boD2 >= 0f && boD2 < boD1, $"P7: back-off: a hunter hit for 4 (alive) {boD0:0.0} m from him backed off to {boD1:0.0} m, then came again to {boD2:0.0} m; back-offs {life.BackOffs}; calls on refill {life.Calls}");
+            float hAvg = samples > 0 ? hSum / samples : 0f; int atFire = 0, rest = 0, going = 0, atOwn = 0;
+            for (int k = 0; k < rig.Count; k++)
+            {
+                if (!rig.IsAlive(k) || life.HuntOf(k) >= 0) continue; rest++;
+                if (rig.HasRunTo[k] != 0 && Flat(rig.Pos[k] - rig.RunTo[k]) < 3f * rig.SizeK) atOwn++; // a gnawer at its wall, a guard on its round
+                else if (Flat(rig.Pos[k] - fs) < 8f + rig.ApartM * 3f) atFire++; else if (rig.Doing[k] == SwarmRig.Mode.Run || rig.Doing[k] == SwarmRig.Mode.Go || rig.Doing[k] == SwarmRig.Mode.Drag) going++;
+            }
             Check(hMin >= L.huntTickets - 2 && hMax <= L.huntTickets + 2, $"P1: hunters with {rig.Alive} alive while he stood 60 s and killed {kills}: {hMin}-{hMax}, mean {hAvg:0.0} (tickets {L.huntTickets}, refill {L.refillS:0.0} s; refills taken {life.Refills - r0})");
             Check(life.MaxBiting <= L.biteTickets && life.Bites - b0 > 0, $"P2: biting at once at most {life.MaxBiting} (tickets {L.biteTickets}); bites {life.Bites - b0}, wind-ups {life.WindUps - w0}");
             Check(stuckMax == 0 && stuckBodies == 0, $"P3: stuck: flow-stuck most {stuckMax}, bodies standing 10 s away from the fire {stuckBodies}");
-            Check(atFire + going == rest && atFire >= rest / 2, $"P4: the rest ({rest} not hunting): {atFire} at the fire, {going} on the way there, {rest - atFire - going} elsewhere");
+            Check(atFire + atOwn + going == rest && atFire + atOwn >= rest / 2, $"P4: the rest ({rest} not hunting; roles now fire {life.RoleCount[0]}, walls {life.RoleCount[1]}, guard {life.RoleCount[2]}): {atFire} at the fire, {atOwn} at their wall or guard round, {going} on the way, {rest - atFire - atOwn - going} elsewhere; gnaws {life.Gnaws}, drags {life.Drags}");
             Log($"P5 cost at {rig.Alive} alive: swarm rig {msSum / Mathf.Max(1, frames):0.00} ms mean, {msMax:0.00} max; tickets+life {lifeSum / Mathf.Max(1, frames):0.00} ms mean, {lifeMax:0.00} max; the ring holds {(ringN > 0 ? ringSum / ringN : 0f):0.0} m from him (press {rig.settings.pressM:0.0})");
             // two breakers in reach: only one hunts him
             rig.Clear(); yield return Frames(2);

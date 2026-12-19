@@ -68,6 +68,10 @@ namespace GE.Survival.Swarm
         public readonly int[] Gen = new int[Max]; // bumped at each spawn (SwarmLife's tickets know a reused slot)
         public readonly float[] Ring = new float[Max], RingDeg = new float[Max]; public readonly sbyte[] RingDir = new sbyte[Max];
         readonly float[] snowK = new float[Max];
+        // SWARM-5 part 2: how it reads (0 a raider, 1 a hunter, 2 a biter), its bite wind-up (0..1), backing off after a hit till,
+        // its own run target (a wall-gnawer's wall, a guard's place round the site)
+        public readonly byte[] Look = new byte[Max]; public readonly float[] Wind = new float[Max], BackUntil = new float[Max];
+        public readonly Vector3[] RunTo = new Vector3[Max]; public readonly byte[] HasRunTo = new byte[Max];
         public float WalkMs { get; private set; } // SWARM-5 read-out: the player's walk speed the bodies were set from, m/s (0 = not read)
         public float SizeK => Mathf.Max(0.2f, settings.size);
         public Vector3 BodyM => settings.bodyM * SizeK; public float BellyM => settings.bellyM * SizeK; public float ApartM => settings.apartM * SizeK; // fan-out lane, -1..1 (SpawnGroup sets it; a lone one gets a small random one)
@@ -92,7 +96,7 @@ namespace GE.Survival.Swarm
             int k = -1; for (int i = 0; i < Count; i++) if (alive[i] == 0) { k = i; break; }
             if (k < 0) { if (Count >= Max) return -1; k = Count++; }
             Pos[k] = at; Vel[k] = Vector3.zero; yaw[k] = yawDeg; gait[k] = Random.value * 10f; speed[k] = Random.Range(settings.speedMs.x, settings.speedMs.y);
-            Hp[k] = Mathf.Max(1f, settings.hp); Gen[k]++; Ring[k] = 0f; snowK[k] = 1f; RingDir[k] = (sbyte)(Random.value < 0.5f ? -1 : 1); hitT[k] = -9f; flinchK[k] = 0f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++; Lane[k] = Random.Range(-0.5f, 0.5f);
+            Hp[k] = Mathf.Max(1f, settings.hp); Gen[k]++; Ring[k] = 0f; Look[k] = 0; Wind[k] = 0f; BackUntil[k] = 0f; HasRunTo[k] = 0; snowK[k] = 1f; RingDir[k] = (sbyte)(Random.value < 0.5f ? -1 : 1); hitT[k] = -9f; flinchK[k] = 0f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++; Lane[k] = Random.Range(-0.5f, 0.5f);
             return k;
         }
         public enum Shape { Clump, Line }
@@ -310,14 +314,20 @@ namespace GE.Survival.Swarm
             for (int k = 0; k < Count; k++)
             {
                 if (alive[k] == 0 || Frozen) continue;
-                var p = Pos[k]; var m = Doing[k]; var tgt = m == Mode.Chase ? me : m == Mode.Go || m == Mode.Drag ? Goal[k] : Target;
-                bool ring = m == Mode.Chase && Ring[k] > 0f; // SWARM-5: a hunter with no bite ticket: its place on the ring, which turns (it circles)
+                var p = Pos[k]; var m = Doing[k]; var tgt = m == Mode.Chase ? me : m == Mode.Go || m == Mode.Drag ? Goal[k] : HasRunTo[k] != 0 ? RunTo[k] : Target;
+                bool back = m == Mode.Chase && Time.time < BackUntil[k]; // SWARM-5: hit and alive: it backs off a few metres, facing him, then comes again
+                bool ring = m == Mode.Chase && Ring[k] > 0f && !back; // SWARM-5: a hunter with no bite ticket: its place on the ring, which turns (it circles)
                 if (ring) { var mf = me - p; mf.y = 0f; if (mf.magnitude < Ring[k] + 4f) { RingDeg[k] += RingDir[k] * S.circleDegS * dt; } var rd = Quaternion.Euler(0f, RingDeg[k], 0f) * Vector3.forward; tgt = me + rd * Ring[k]; }
+                if (back) { var aw = p - me; aw.y = 0f; aw = aw.sqrMagnitude > 1e-4f ? aw.normalized : Quaternion.Euler(0f, yaw[k], 0f) * Vector3.back; tgt = p + aw * 3f; }
+                bool own = m == Mode.Run && HasRunTo[k] != 0;
                 var to = tgt - p; to.y = 0f; float dist = to.magnitude;
-                Vector2 f; bool scramble = false; float stopAt = ring ? 0.15f : m == Mode.Run || m == Mode.Chase ? S.reachM : 0.2f;
+                Vector2 f; bool scramble = false; float stopAt = back ? 0.1f : ring ? 0.15f : own ? 0.3f : m == Mode.Run || m == Mode.Chase ? S.reachM : 0.2f;
                 if (!InWindow(p)) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist); // off the flow window (a carried core far away): straight at the target
                 // straight at it near the end, only on a clear line (SWARM-2 stuck fix: the target, him or the fire spot, a few metres the
                 // other side of a sleeper's block: the straight line ran them into the block and they stood there)
+                // SWARM-5: a hunter heads for its own place on the ring (its bearing) once the line there is clear: they come in from
+                // all sides, not down one file; one backing off, and a raider near its own target (a wall, a guard place), the same
+                else if (back || ((ring || own) && dist < (ring ? 25f : 12f) && Mathf.Abs(tgt.y - p.y) < 2f && LineOpen(p, tgt))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else if (m == Mode.Go || m == Mode.Drag || (dist < 6f && Mathf.Abs(tgt.y - p.y) < 1f && (GateOldMove || LineOpen(p, tgt)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else
                 {
@@ -329,8 +339,8 @@ namespace GE.Survival.Swarm
                         if (fl.Cost[c0] == int.MaxValue) { f = Escape(fl, p); scramble = true; if (f == Vector2.zero) stuck++; } // on a ledge or in a pocket: to the nearest reachable cell
                     }
                 }
-                if (S.fanShare > 0f && (m == Mode.Run || m == Mode.Chase) && dist > S.fanFadeM.x && f != Vector2.zero && !scramble) f = Fan(k, p, f, new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist), dist, S);
-                float run = speed[k] * (m == Mode.Drag ? 0.45f : 1f) * snowK[k];
+                if (S.fanShare > 0f && !ring && !back && (m == Mode.Run || m == Mode.Chase) && dist > S.fanFadeM.x && f != Vector2.zero && !scramble) f = Fan(k, p, f, new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist), dist, S);
+                float run = speed[k] * (m == Mode.Drag ? 0.45f : back ? 1f : 1f) * snowK[k];
                 if (ring) run = Mathf.Min(run, 0.6f + dist * 2.5f); // eases onto its place on the ring, then walks round with it (never stands)
                 Vector3 want = new Vector3(f.x, 0f, f.y) * (dist > stopAt ? run : 0f);
                 // keep apart: the 3x3 cells round it
@@ -372,7 +382,7 @@ namespace GE.Survival.Swarm
                 if (!g.Contains(p.x, p.z)) { p.x = Mathf.Clamp(p.x, g.Origin.x + 0.5f, g.Origin.x + g.SizeX - 0.5f); p.z = Mathf.Clamp(p.z, g.Origin.y + 0.5f, g.Origin.y + g.SizeZ - 0.5f); }
                 p.y = g.SurfaceHeight(p.x, p.z); Pos[k] = p;
                 float hs = new Vector2(v.x, v.z).magnitude;
-                if (m == Mode.Drag && hs > 0.2f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(-v.x, -v.z) * Mathf.Rad2Deg, turn); // backs away, the wood in its jaws
+                if ((m == Mode.Drag || back) && hs > 0.2f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(-v.x, -v.z) * Mathf.Rad2Deg, turn); // backs away, the wood in its jaws
                 else if (hs > 0.2f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, turn);
                 else if (m == Mode.Chase && dist > 0.1f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, turn);
                 gait[k] += hs * dt * S.stepsPerM * Mathf.PI * 2f;
@@ -518,8 +528,8 @@ namespace GE.Survival.Swarm
         }
 
         // ---------------- drawing (instanced) ----------------
-        Mesh cube, ball; Material bodyMat, legMat, eyeMat, flashMat, deadMat; RenderParams rpBody, rpLeg, rpEye, rpFlash, rpDead;
-        readonly List<Matrix4x4> mBody = new List<Matrix4x4>(Max), mLeg = new List<Matrix4x4>(Max * 8), mEye = new List<Matrix4x4>(Max), mFlash = new List<Matrix4x4>(64), mDead = new List<Matrix4x4>(MaxCorpse + MaxDebris);
+        Mesh cube, ball; Material hotMat; RenderParams rpHot; Material bodyMat, legMat, eyeMat, flashMat, deadMat; RenderParams rpBody, rpLeg, rpEye, rpFlash, rpDead;
+        readonly List<Matrix4x4> mBody = new List<Matrix4x4>(Max), mLeg = new List<Matrix4x4>(Max * 8), mEye = new List<Matrix4x4>(Max), mHot = new List<Matrix4x4>(Max), mFlash = new List<Matrix4x4>(64), mDead = new List<Matrix4x4>(MaxCorpse + MaxDebris);
         static readonly Vector3[] hips = { new Vector3(-0.5f, 0f, 0.38f), new Vector3(0.5f, 0f, 0.38f), new Vector3(-0.5f, 0f, -0.38f), new Vector3(0.5f, 0f, -0.38f) };
         void Draw()
         {
@@ -527,25 +537,28 @@ namespace GE.Survival.Swarm
             {
                 var a = GameObject.CreatePrimitive(PrimitiveType.Cube); cube = a.GetComponent<MeshFilter>().sharedMesh; Destroy(a);
                 var b = GameObject.CreatePrimitive(PrimitiveType.Sphere); ball = b.GetComponent<MeshFilter>().sharedMesh; Destroy(b);
-                bodyMat = Mat(new Color(0.16f, 0.16f, 0.17f), Color.black); legMat = Mat(new Color(0.10f, 0.10f, 0.11f), Color.black); eyeMat = Mat(new Color(1f, 0.45f, 0.15f), new Color(4f, 1.4f, 0.4f));
+                bodyMat = Mat(new Color(0.16f, 0.16f, 0.17f), Color.black); legMat = Mat(new Color(0.10f, 0.10f, 0.11f), Color.black); eyeMat = Mat(new Color(1f, 0.45f, 0.15f), new Color(2.4f, 0.8f, 0.22f)); hotMat = Mat(new Color(1f, 0.85f, 0.6f), new Color(9f, 4.5f, 1.6f));
                 flashMat = Mat(new Color(0.85f, 0.85f, 0.82f), new Color(1.2f, 1.1f, 1f)); deadMat = Mat(new Color(0.09f, 0.09f, 0.095f), Color.black);
                 var wb = new Bounds(Vector3.zero, Vector3.one * 20000f);
                 rpBody = new RenderParams(bodyMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, receiveShadows = true, worldBounds = wb };
                 rpLeg = new RenderParams(legMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, worldBounds = wb };
+                rpHot = new RenderParams(hotMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, worldBounds = wb };
                 rpEye = new RenderParams(eyeMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, worldBounds = wb };
                 rpFlash = new RenderParams(flashMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, worldBounds = wb };
                 rpDead = new RenderParams(deadMat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, receiveShadows = true, worldBounds = wb };
             }
-            mBody.Clear(); mLeg.Clear(); mEye.Clear(); mFlash.Clear(); mDead.Clear(); var S = settings; var bm = BodyM; float now = Time.time, z = SizeK, belly = BellyM, strideM = S.strideM * z, liftM = S.liftM * z;
+            mBody.Clear(); mLeg.Clear(); mEye.Clear(); mHot.Clear(); mFlash.Clear(); mDead.Clear(); var S = settings; var bm = BodyM; float now = Time.time, z = SizeK, belly = BellyM, strideM = S.strideM * z, liftM = S.liftM * z;
             for (int k = 0; k < Count; k++)
             {
                 if (alive[k] == 0) continue;
                 float bob = Mathf.Abs(Mathf.Sin(gait[k])) * 0.04f, lunge = Mathf.Clamp01(1f - (now - LungeT[k]) / 0.35f), l2 = Mathf.Sin(lunge * Mathf.PI);
                 float fl = flinchK[k] > 0f ? Mathf.Sin(Mathf.Clamp01((now - hitT[k]) / 0.24f) * Mathf.PI) * flinchK[k] * S.flinchDeg : 0f; // SWARM-4: it rears back from a hit it lives through
-                var rot = Quaternion.Euler(-l2 * 25f - fl + (Doing[k] == Mode.Drag ? 12f : 0f), yaw[k], 0f); var c = Pos[k] + Vector3.up * (belly + bm.z * 0.5f + bob * z) + rot * Vector3.forward * (l2 * 0.35f * z);
+                // SWARM-5: a hunter carries its head up and its eye burns hot; a biter winding up rears higher and draws back, the eye flaring
+                float wd = Wind[k], headUp = Look[k] >= 1 ? 9f : 0f, wr = Mathf.SmoothStep(0f, 1f, wd) * 26f;
+                var rot = Quaternion.Euler(-l2 * 25f - fl - headUp - wr + (Doing[k] == Mode.Drag ? 12f : 0f), yaw[k], 0f); var c = Pos[k] + Vector3.up * (belly + bm.z * 0.5f + bob * z + wd * 0.08f * z) + rot * Vector3.forward * ((l2 * 0.35f - wd * 0.18f) * z);
                 bool flash = now - hitT[k] < 0.09f;
                 (flash ? mFlash : mBody).Add(Matrix4x4.TRS(c, rot, new Vector3(bm.y, bm.z, bm.x)));
-                mEye.Add(Matrix4x4.TRS(c + rot * new Vector3(0f, bm.z * 0.25f, bm.x * 0.5f), rot, Vector3.one * 0.13f * z));
+                (Look[k] >= 1 ? mHot : mEye).Add(Matrix4x4.TRS(c + rot * new Vector3(0f, bm.z * 0.25f, bm.x * 0.5f), rot, Vector3.one * (Look[k] >= 1 ? 0.17f + 0.1f * wd : 0.12f) * z));
                 for (int l = 0; l < 4; l++)
                 {
                     var h = hips[l]; var hip = c + rot * new Vector3(h.x * bm.y, -bm.z * 0.3f, h.z * bm.x);
@@ -571,6 +584,7 @@ namespace GE.Survival.Swarm
             if (mFlash.Count > 0) Graphics.RenderMeshInstanced(rpFlash, cube, 0, mFlash);
             if (mLeg.Count > 0) Graphics.RenderMeshInstanced(rpLeg, cube, 0, mLeg);
             if (mEye.Count > 0) Graphics.RenderMeshInstanced(rpEye, ball, 0, mEye);
+            if (mHot.Count > 0) Graphics.RenderMeshInstanced(rpHot, ball, 0, mHot);
             if (mDead.Count > 0) Graphics.RenderMeshInstanced(rpDead, cube, 0, mDead);
         }
         static void Seg(List<Matrix4x4> into, Vector3 a, Vector3 b, float w) { var d = b - a; float n = d.magnitude; if (n < 1e-4f) return; into.Add(Matrix4x4.TRS((a + b) * 0.5f, Quaternion.FromToRotation(Vector3.up, d / n), new Vector3(w, n, w))); }

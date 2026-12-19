@@ -27,10 +27,15 @@ namespace GE.Survival.Swarm
         [Tooltip("SWARM-5: hunt tickets per player (only holders chase him); a dead holder's ticket comes back after this, s (the nearest free one in reach takes it)")] public int huntTickets = 20; public float refillS = 1.5f;
         [Tooltip("SWARM-5: bite tickets per player (only holders bite); its wind-up, s; the ticket comes back this long after the bite, s; a holder that has not reached him in this gives it back, s")] public int biteTickets = 5; public float biteWindS = 0.4f, biteRestS2 = 0.6f, biteReachS = 3f;
         [Tooltip("SWARM-5: a bite ticket goes first to one in front of his camera (within this, deg, either side); one behind him waits this long first, s")] public float frontDeg = 70f, behindWaitS = 1.2f;
+        [Tooltip("SWARM-5: a hunter hit and alive backs off this long, s (keeps its hunt ticket, gives back its bite ticket)")] public float backS = 1.2f;
+        [Tooltip("SWARM-5: a shot while some are in reach cuts what is left of each ticket's refill wait to this share")] [Range(0f, 1f)] public float gunRefillX = 0.5f;
+        [Tooltip("SWARM-5: the ones without a hunt ticket: shares that raid the fire (drag wood), gnaw walls, guard the site (the fire or a dropped core)")] public float fireW = 0.45f, wallW = 0.35f, guardW = 0.2f;
+        [Tooltip("SWARM-5: a gnawer looks for a standing wall within this of the site, m; a guard walks round the site this far out, m, at this, deg/s")] public float wallSeekM = 40f, guardM = 7f, guardDegS = 10f;
+        [Tooltip("SWARM-5: the call of one that takes a refilled hunt ticket: loudness (placeholder sound)")] public float callVol = 0.5f;
         public float pressMOf(SwarmRig r) => r ? r.settings.pressM : 2.5f;
         [Tooltip("CORE-DROP: after he wakes they neither pick him up nor bite for this long, s")] public float wokeGraceS = 8f;
         [Tooltip("SWARM-2: they go for the player (the nearest living one) within this, m, before the fire; keep on him this long after he leaves it, s")] public float reachM = 25f, reachHoldS = 3f;
-        [Tooltip("One in this many is a biter (goes for the fire); notices a burning piece within this, m")] public int biterEvery = 3; public float fireNoticeM = 14f;
+        [Tooltip("SWARM-5: unused (the fire raiders are the fire role now). Was: one in this many is a biter (goes for the fire); notices a burning piece within this, m")] public int biterEvery = 3; public float fireNoticeM = 14f;
         [Tooltip("Drags a piece this far from the fire, m; at most this many dragged at once; a biter rests this long after, s")] public float dragM = 4.5f; public int dragsMax = 4; public float biteRestS = 10f;
         [Tooltip("Gnaw damage per second on a wall cell")] public float gnawDps = 6f;
         [Tooltip("Chance a kill leaves a scrap; at most this many lie about; taken within this, m")] [Range(0f, 1f)] public float scrapChance = 0.2f; public int scrapsMax = 40; public float scrapTakeM = 1.3f;
@@ -68,8 +73,15 @@ namespace GE.Survival.Swarm
         readonly RaycastHit[] rh = new RaycastHit[16];
 
         [SerializeField, HideInInspector] int swarm5; // SWARM-5: a scene saved with the old bite (7) gets the new one (14)
-        void Awake() { if (swarm5 == 0) { swarm5 = 1; if (Mathf.Approximately(settings.biteHurt, 7f)) settings.biteHurt = 14f; } I = this; rig = GetComponent<SwarmRig>(); rig.Died += OnDied; if (!GetComponent<SwarmDust>()) gameObject.AddComponent<SwarmDust>(); }
-        void OnDestroy() { if (rig) rig.Died -= OnDied; }
+        void Awake() { if (swarm5 == 0) { swarm5 = 1; if (Mathf.Approximately(settings.biteHurt, 7f)) settings.biteHurt = 14f; } I = this; rig = GetComponent<SwarmRig>(); rig.Died += OnDied; rig.OnHit += OnHitBody; if (!GetComponent<SwarmDust>()) gameObject.AddComponent<SwarmDust>(); }
+        void OnDestroy() { if (rig) { rig.Died -= OnDied; rig.OnHit -= OnHitBody; } }
+        // SWARM-5: a hunter hit and alive backs off (seen: it backs away facing him), keeps its hunt ticket, gives back its bite ticket
+        public int BackOffs { get; private set; }
+        void OnHitBody(int k, Vector3 at, bool weak, bool dead)
+        {
+            if (dead || !rig.IsAlive(k) || !Holds(k)) return;
+            DropBite(k); rig.BackUntil[k] = Time.time + settings.backS; BackOffs++;
+        }
         void Find()
         {
             if (Time.time - lookT < 1f) return; lookT = Time.time;
@@ -84,6 +96,9 @@ namespace GE.Survival.Swarm
             Find(); var S = settings; float now = Time.time, dt = Time.deltaTime; var me = rig.Host.Player.transform.position;
             Sight(me, now);
             Melee(me, now);
+            Gun(now);
+            Roles(now, dt);
+            Looks(now);
             Fire(now, dt);
             Gnaw(dt);
             Scraps(me);
@@ -158,6 +173,19 @@ namespace GE.Survival.Swarm
         }
         void DropBite(int k) { if (biteOf[k] >= 0) { biteOf[k] = -1; biteT[k] = Time.time; if (huntOf[k] >= 0) rig.Ring[k] = settings.pressMOf(rig); } waitFrom[k] = -1f; }
         readonly List<int> cand = new List<int>();
+        // SWARM-5: its place on the ring: the bearing (in 10 deg steps) with the widest gap to the other hunters' places, not far round from where it is
+        float Slot(int pi, float own, int self)
+        {
+            float best = own, bs = float.MinValue;
+            for (int a = 0; a < 36; a++)
+            {
+                float ang = own + (a - 18) * 10f, gap = 180f;
+                for (int k = 0; k < rig.Count; k++) if (k != self && Holds(k) && huntOf[k] == pi && rig.IsAlive(k)) gap = Mathf.Min(gap, Mathf.Abs(Mathf.DeltaAngle(ang, rig.RingDeg[k])));
+                float sc = gap - 0.25f * Mathf.Abs(Mathf.DeltaAngle(ang, own));
+                if (sc > bs) { bs = sc; best = ang; }
+            }
+            return best;
+        }
         void Tickets(float now)
         {
             var S = settings; int n = rig.Count;
@@ -185,7 +213,7 @@ namespace GE.Survival.Swarm
                     for (int i = 0; i < cand.Count && i < free; i++)
                     {
                         int k = cand[i]; huntOf[k] = pi; biteOf[k] = -1; tGen[k] = rig.Gen[k]; waitFrom[k] = -1f; pl.Hunt++;
-                        rig.Doing[k] = SwarmRig.Mode.Chase; rig.Ring[k] = S.pressMOf(rig); var b = rig.Pos[k] - me; rig.RingDeg[k] = Mathf.Atan2(b.x, b.z) * Mathf.Rad2Deg;
+                        rig.Doing[k] = SwarmRig.Mode.Chase; rig.Ring[k] = S.pressMOf(rig); var b = rig.Pos[k] - me; rig.RingDeg[k] = Slot(pi, Mathf.Atan2(b.x, b.z) * Mathf.Rad2Deg, k); rig.RingDir[k] = 1; // all of one pool circle one way: the spread holds
                         if (pl.Owed > 0) { pl.Owed--; Refills++; Refilled(k); } // a dead holder's ticket, taken again
                     }
                 }
@@ -196,7 +224,72 @@ namespace GE.Survival.Swarm
             for (int k = 0; k < n; k++) if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase && !Holds(k)) { rig.Doing[k] = SwarmRig.Mode.Run; rig.Ring[k] = 0f; }
             Hunters = hunters; Biting = biting; if (biting > MaxBiting) MaxBiting = biting;
         }
-        void Refilled(int k) { } // SWARM-5 part 2: the call
+        // heard: a short call from the one that takes a refilled ticket (placeholder: the core's whine, high and short)
+        public int Calls { get; private set; } float callT;
+        void Refilled(int k)
+        {
+            if (settings.callVol <= 0f || Time.time - callT < 0.15f) return; callT = Time.time; Calls++;
+            Sfx.Play("core_whine_rise", rig.Pos[k] + Vector3.up * 0.5f, settings.callVol, Random.Range(2.2f, 2.6f));
+        }
+        // gunfire: a shot while some are in reach of him speeds up the refills (each wait cut to gunRefillX of what is left)
+        GE.Survival.Loop.GunPlay.LoopGun gun; int shotsSeen = -1; public int GunCuts { get; private set; }
+        void Gun(float now)
+        {
+            if (!gun) { if (Time.frameCount % 60 == 0) gun = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>(); if (!gun) return; }
+            if (shotsSeen < 0) { shotsSeen = gun.Shots; return; }
+            if (gun.Shots == shotsSeen) return; shotsSeen = gun.Shots;
+            bool anyIn = false; for (int k = 0; k < rig.Count && !anyIn; k++) if (rig.IsAlive(k) && now < chaseTo[k]) anyIn = true;
+            if (!anyIn) return;
+            foreach (var pl in pools) for (int i = 0; i < pl.Refill.Count; i++) { pl.Refill[i] = now + (pl.Refill[i] - now) * settings.gunRefillX; GunCuts++; }
+        }
+        // ---- SWARM-5 roles: the ones without a hunt ticket raid the fire, gnaw walls or guard the site, by weights ----
+        readonly byte[] role = new byte[SwarmRig.Max]; readonly int[] roleGen = new int[SwarmRig.Max]; readonly float[] wallT = new float[SwarmRig.Max], guardDeg = new float[SwarmRig.Max];
+        readonly IBreakCell[] wallOf = new IBreakCell[SwarmRig.Max];
+        public int RoleOf(int k)
+        {
+            if (roleGen[k] != rig.Gen[k])
+            {
+                roleGen[k] = rig.Gen[k]; var S = settings; float sum = Mathf.Max(1e-4f, S.fireW + S.wallW + S.guardW), r = Random.value * sum;
+                role[k] = (byte)(r < S.fireW ? 0 : r < S.fireW + S.wallW ? 1 : 2); wallOf[k] = null; wallT[k] = 0f; guardDeg[k] = Random.value * 360f;
+            }
+            return role[k];
+        }
+        public int[] RoleCount { get; } = new int[3]; // read-out (gates): the free ones by role now
+        void Roles(float now, float dt)
+        {
+            var S = settings; var site = rig.Target; RoleCount[0] = RoleCount[1] = RoleCount[2] = 0; var all = BreakCells.All;
+            for (int k = 0; k < rig.Count; k++)
+            {
+                if (!rig.IsAlive(k)) continue; int r = RoleOf(k); rig.HasRunTo[k] = 0;
+                if (rig.Doing[k] != SwarmRig.Mode.Run || Holds(k)) continue;
+                if (r == 1)
+                {
+                    if (now >= wallT[k] || wallOf[k] == null || !wallOf[k].Blocking)
+                    {   // the nearest standing wall within reach of the site
+                        wallT[k] = now + 1f + Random.value * 0.5f; wallOf[k] = null; float bd = float.MaxValue, s2 = S.wallSeekM * S.wallSeekM;
+                        for (int i = 0; i < all.Count; i++)
+                        {
+                            var w = all[i]; if (w == null || !w.Blocking) continue; var c = w.Bounds.center; var ds = c - site; ds.y = 0f; if (ds.sqrMagnitude > s2) continue;
+                            var dd = c - rig.Pos[k]; dd.y = 0f; float d2 = dd.sqrMagnitude; if (d2 < bd) { bd = d2; wallOf[k] = w; }
+                        }
+                    }
+                    if (wallOf[k] != null) { rig.RunTo[k] = wallOf[k].Bounds.ClosestPoint(rig.Pos[k] + Vector3.up * 0.5f); rig.HasRunTo[k] = 1; RoleCount[1]++; continue; }
+                    r = 0; // no wall: it raids the fire
+                }
+                if (r == 2) { guardDeg[k] += S.guardDegS * dt; rig.RunTo[k] = site + Quaternion.Euler(0f, guardDeg[k], 0f) * Vector3.forward * S.guardM; rig.HasRunTo[k] = 1; RoleCount[2]++; continue; }
+                RoleCount[0]++;
+            }
+        }
+        // seen: hunters and biters read apart from the raiders (the rig draws it); the bite wind-up
+        void Looks(float now)
+        {
+            for (int k = 0; k < rig.Count; k++)
+            {
+                if (!rig.IsAlive(k)) { rig.Look[k] = 0; rig.Wind[k] = 0f; continue; }
+                bool h = Holds(k); rig.Look[k] = (byte)(!h ? 0 : biteOf[k] >= 0 ? 2 : 1);
+                rig.Wind[k] = h && biteOf[k] >= 0 && biteT0[k] > 0f && !landed[k] ? Mathf.Clamp01((now - biteT0[k]) / Mathf.Max(0.05f, settings.biteWindS)) : 0f;
+            }
+        }
         bool Clear(Vector3 a, Vector3 b)
         {
             var d = b - a; float len = d.magnitude; if (len < 0.01f) return true;
@@ -293,7 +386,7 @@ namespace GE.Survival.Swarm
                 if (taken.Count < S.dragsMax && burning.Count > 0)
                     for (int k = 0; k < rig.Count; k++)
                     {
-                        if (!rig.IsAlive(k) || k % Mathf.Max(1, S.biterEvery) != 0 || rig.Doing[k] != SwarmRig.Mode.Run || now < restT[k]) continue;
+                        if (!rig.IsAlive(k) || RoleOf(k) != 0 || rig.Doing[k] != SwarmRig.Mode.Run || now < restT[k]) continue;
                         WoodPiece best = null; float bd = S.fireNoticeM * S.fireNoticeM;
                         foreach (var p in burning) { float d = (End(p, rig.Pos[k]) - rig.Pos[k]).sqrMagnitude; if (d < bd) { bd = d; best = p; } }
                         if (best == null) continue;
@@ -348,7 +441,13 @@ namespace GE.Survival.Swarm
             for (int k = 0; k < rig.Count; k++)
             {
                 if (!rig.IsAlive(k) || rig.Doing[k] == SwarmRig.Mode.Drag) continue;
-                var w = rig.WallAhead(k, out var at); if (w == null) continue;
+                var w = rig.WallAhead(k, out var at);
+                if (w == null && wallOf[k] != null && roleGen[k] == rig.Gen[k] && role[k] == 1 && wallOf[k].Blocking && rig.Doing[k] == SwarmRig.Mode.Run && !Holds(k))
+                {   // SWARM-5: a gnawer at its own wall
+                    var c = wallOf[k].Bounds.ClosestPoint(rig.Pos[k] + Vector3.up * 0.5f); var d = c - rig.Pos[k]; d.y = 0f;
+                    if (d.magnitude < 1.4f * rig.SizeK) { w = wallOf[k]; at = c; }
+                }
+                if (w == null) continue;
                 w.Damage(settings.gnawDps * dt); Gnaws++;
                 if (Random.value < dt * 2f) rig.Debris(at, 1, Vector3.zero, 1.2f);
                 if (Time.time - gnawSndT > 0.45f) { gnawSndT = Time.time; Sfx.Play("wall_smash_wood", at, 0.25f, Random.Range(1.6f, 2f)); } // placeholder gnaw

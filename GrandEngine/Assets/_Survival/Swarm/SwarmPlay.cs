@@ -28,12 +28,13 @@ namespace GE.Survival.Swarm
         // SWARM-1d (Lead 12-19): the siege sliders (Alt+T): the wave at the start and at the end, the thaw length, the most alive.
         // They change the Play copy of the sleeper's settings only; balance is the director's.
         public bool Tune;
+        public bool Overlay; // SWARM-5: H over each hunter, B over each biter (a debug view; the toggle is on the slider panel)
         void LateUpdate() { if (Tune) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
         void Sliders()
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            float hgt = 724f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
+            float hgt = 844f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             S.wave.x = Mathf.Round(Row(ref y, x, w, "wave at the start", S.wave.x, 1f, 30f, "0"));
             S.wave.y = Mathf.Round(Row(ref y, x, w, "wave at the end", S.wave.y, 2f, 80f, "0"));
@@ -53,6 +54,8 @@ namespace GE.Survival.Swarm
                 if (lf) lf.settings.refillS = Mathf.Round(Row(ref y, x, w, "hunt ticket refill, s", lf.settings.refillS, 0f, 6f, "0.0") * 4f) / 4f;
                 if (lf) lf.settings.biteTickets = Mathf.RoundToInt(Row(ref y, x, w, $"bite tickets ({lf.Biting} biting)", lf.settings.biteTickets, 0f, 20f, "0"));
                 if (lf) lf.settings.behindWaitS = Mathf.Round(Row(ref y, x, w, "bite from behind waits, s", lf.settings.behindWaitS, 0f, 5f, "0.0") * 4f) / 4f;
+                if (lf) { var L = lf.settings; L.fireW = Mathf.Round(Row(ref y, x, w, $"raid the fire share ({lf.RoleCount[0]})", L.fireW, 0f, 1f, "0.00") * 20f) / 20f; L.wallW = Mathf.Round(Row(ref y, x, w, $"gnaw walls share ({lf.RoleCount[1]})", L.wallW, 0f, 1f, "0.00") * 20f) / 20f; L.guardW = Mathf.Round(Row(ref y, x, w, $"guard the site share ({lf.RoleCount[2]})", L.guardW, 0f, 1f, "0.00") * 20f) / 20f; }
+                Overlay = GUI.Toggle(new Rect(x, y, w, 24f), Overlay, "  show H over hunters, B over biters", st); y += 30f;
                 rg.settings.size = Mathf.Round(Row(ref y, x, w, "body size x", rg.settings.size, 0.5f, 3f, "0.00") * 20f) / 20f;
                 { var sp = rg.settings.speedMs; float mid = (sp.x + sp.y) * 0.5f, half = (sp.y - sp.x) * 0.5f; float nm = Mathf.Round(Row(ref y, x, w, $"body speed, m/s (his walk {rg.WalkMs:0.0})", mid, 0.5f, 8f, "0.0") * 10f) / 10f; if (Mathf.Abs(nm - mid) > 0.01f) { rg.settings.speedMs = new Vector2(nm - half, nm + half); rg.Respeed(); } }
             }
@@ -100,11 +103,25 @@ namespace GE.Survival.Swarm
             }
         }
 
-        GUIStyle st;
+        GUIStyle st, mark;
+        void Marks()
+        {
+            var cam = rig.Host.Camera ? rig.Host.Camera.GetComponent<Camera>() : Camera.main; if (!cam) cam = Camera.main; if (!cam) return;
+            if (mark == null) mark = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            float h = (rig.BellyM + rig.BodyM.z) + 0.5f;
+            for (int k = 0; k < rig.Count; k++)
+            {
+                if (!rig.IsAlive(k) || rig.Look[k] == 0) continue; var sp = cam.WorldToScreenPoint(rig.Pos[k] + Vector3.up * h); if (sp.z <= 0f) continue;
+                bool b = rig.Look[k] == 2; GUI.color = b ? new Color(1f, 0.35f, 0.2f) : new Color(1f, 0.9f, 0.4f);
+                GUI.Label(new Rect(sp.x - 15f, Screen.height - sp.y - 15f, 30f, 30f), b ? "B" : "H", mark);
+            }
+            GUI.color = Color.white;
+        }
         void OnGUI()
         {
             if (!rig) return; if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15 };
             if (Tune) Sliders();
+            if (Overlay) Marks();
             string l = $"Alt+1 clump   Alt+2 line   Alt+3 wave   Alt+4 breaker   Alt+T siege sliders   Alt+0 clear      alive {rig.Alive}   killed {rig.Kills}";
             if (life) l += $"   bites {life.Bites}   drags {life.Drags}   scrap {life.ScrapsTaken}";
             GUI.color = new Color(1f, 1f, 1f, 0.75f); GUI.Label(new Rect(16f, Screen.height - 34f, Screen.width - 32f, 26f), l, st); GUI.color = Color.white;
