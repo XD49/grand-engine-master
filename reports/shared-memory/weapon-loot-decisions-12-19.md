@@ -30,3 +30,5 @@ metadata:
 4. Travel between worlds: allowed within the same LEAGUE; a character cannot move on to the next league. (Leagues = seasons/groupings of worlds, Path of Exile style; details open. Lead's worry noted: a travelling character can trivialise a fresh world.)
 5. Death costs NO level for now, "since we already lose a lot of stuff".
 Open: what a league is exactly (length, reset, what carries), the skill list, the skill-to-tier cap table, how skill use is measured without grinding.
+
+**12-20 REVISION:** guns are crafted AND found. Plain gun made at the bench; rarity and effects upgraded with drops (Path of Exile style; rare guns mostly from exploration, craftable up at high cost in rare drops). Enemies drop pure components, wrecks give metal. See [[scrap-and-raw-materials-talk]].

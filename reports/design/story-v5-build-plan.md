@@ -56,7 +56,11 @@ Every number above is a slider with a default. Balance is the director's.
 ### 1. Crash site (what he plays first)
 - **Level Designer + Art:** grey-box wreck in Blender: broken hull in three parts, a debris trail, a scorched ground strip. Walk-in rooms in the hull (the "go inside" space he asked for).
 - **Coder:** place it at the world spawn of `Survival_Loop`; 6-8 wreck fires that burn out one by one over the first hour; crew bodies reuse the frozen-dead search; an axe on the ground by the spawn.
-- **First crafts from the wreck (Lead's list, his to change):** cloth to clothes, a bed roll (the first respawn bed), a pry bar from hull scrap, pistol and ammo from the crew, a torch from a fire. Sticks and rocks stay as the fallback.
+- **Night start (decided 20 Dec):** the play begins at 20:00, fully dark. The fires are the only light and are stepping stones (grey-box v02: eight hops, none over 30 m). Fallen logs lie ready to drag to a fire.
+- **First crafts (decided 20 Dec):** the BENCH first, built from wreck metal lying by the first fire; then a plain gun made on it from wreck metal. Then clothes, a bed roll (the first respawn bed), a torch. The tail locker holds ammo and a part. Sticks and rocks stay as the fallback.
+- **Materials (decided 20 Dec):** wrecks give METAL; enemies give COMPONENTS only; wood and rock build walls and base. Iron mining later replaces wreck metal, nothing replaces a kill.
+- **Wrecks are a world landmark (decided 20 Dec):** many on the map, placed by rules from the seed; ours is the only burning one, the others are cold, sometimes with a scout or a few machines. New ones are uncovered by blizzards. First test: ours only, hand-placed on seed 1.
+- **Guns (decided 20 Dec):** crafted and found. Upgrading rarity and effects with drops (Path of Exile style) is NOT in this plan; it waits until the first raid is judged fun.
 - **Sound:** fire crackle already exists; add hull metal ticking as it cools and wind through the hull.
 - **Done when:** a new player has a weapon, clothes and a bed within ten minutes without picking up a rock.
 

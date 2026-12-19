@@ -1105,3 +1105,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 238 (12-20 evening)
 - DECIDED (memory scrap-and-raw-materials-talk): bench first, weapon second; wreck scrap = metal, enemies = pure components; wrecks are common procedural loot landmarks (old ones without fire), we spawn at one; first gun is a normal gun, upgrades later. Build plan piece 1 needs this folded in (not yet edited).
+
+## Update 239 (12-20 evening)
+- DECIDED: guns crafted AND found, rarity/effects upgraded with drops (PoE style, exalt idea), revising "guns are found"; our wreck burns, all others cold, new ones uncovered by blizzards; old wrecks sometimes hold a scout or a few machines. Build plan piece 1 updated with all 12-20 decisions. Nothing new ordered; waiting for his first-raid play on the laptop.

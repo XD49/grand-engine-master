@@ -24,3 +24,10 @@ Lead's position given (awaiting his answer):
 3. The first gun is a NORMAL gun: we fight with a normal gun first and upgrade later (components from enemies are for upgrades, not needed for the first gun).
 
 Lead's reading told to him: first gun = plain, made at the bench from wreck metal; better guns found in wreck lockers ([[weapon-loot-decisions-12-19]], guns are found); components upgrade them. Open: do old wrecks renew (blizzards uncover new ones, as agreed for Sleepers); who guards old wrecks.
+
+**12-20 DECIDED, second round:**
+1. Guns can be BOTH crafted and found. We craft a gun, and upgrade its rarity and effects with drops, like Path of Exile. Rare guns usually come from exploration, but can also be crafted up, at the cost of a lot of rare resources and rare drops (the exalt idea). This REVISES "guns are found, not built" in [[weapon-loot-decisions-12-19]] and answers its open threads 6 and 12 in principle (details not designed).
+2. New wrecks appear over time (blizzards uncover them): yes. OUR wreck is special: it is us and it is on fire. All other wrecks are cold.
+3. Old wrecks: sometimes a scout or a few machines wait there; never a siege.
+
+Not to be built before the first raid is judged fun ([[first-raid-one-fun]]).
