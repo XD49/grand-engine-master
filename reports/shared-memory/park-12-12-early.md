@@ -1225,3 +1225,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 262 (12-20) MANNEQUIN-3b passed, grip poses ordered
 - Art 29cac85b: v03 zoned body passed (v03_zones/Mannequin_v03_zoned.fbx = the game body). Mixamo rifle clips barely curl fingers -> hands open. Ordered MANNEQUIN-3c: one-frame grip clips in v03_zones/hand_poses/.
 - OWED to Coder 5 (message bounced, session still starting): use the zoned FBX as the body; add a hand-only Animator layer for the grip poses; rifle parented to right hand + left hand IK. Send when its first note arrives.
+
+## Update 263 (12-20) FALL-1b passed, reload bug on the laptop build
+- Coder 4 FALL-1b 967cede7 (coder4/pull1-wip) PASSED: capped walls not climbable, fall sounds, 2 m floor hurts 10. Now on H2.
+- BUG on survival/siege-join 0992e718 (the laptop build): LoopGun.cs:433 mid-line comment swallows the reload block -> reload does not work. Lead confirmed. Coder 2 asked (not confirmed read): fix, merge 967cede7, gates, load on laptop, re-test the 1 m -> 2 m floor climb. Chase if no reply.
+- Art MANNEQUIN-3c fd8107a9: hand pose clips in v03_zones/hand_poses/; passed on to Coder 5 (plan approved, building ANIM-1).
