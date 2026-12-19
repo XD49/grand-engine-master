@@ -33,7 +33,7 @@ namespace GE.Survival.Swarm
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 304f), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 304f), GUIContent.none);
+            GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 364f), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, 364f), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             S.wave.x = Mathf.Round(Row(ref y, x, w, "wave at the start", S.wave.x, 1f, 30f, "0"));
             S.wave.y = Mathf.Round(Row(ref y, x, w, "wave at the end", S.wave.y, 2f, 80f, "0"));
@@ -45,6 +45,8 @@ namespace GE.Survival.Swarm
                 rg.settings.fanShare = Mathf.Round(Row(ref y, x, w, "fan-out (0 = one file)", rg.settings.fanShare, 0f, 1f, "0.00") * 20f) / 20f;
                 var du = rg.GetComponent<SwarmDust>(); if (du) du.settings.amount = Mathf.Round(Row(ref y, x, w, "kicked-up snow", du.settings.amount, 0f, 3f, "0.0") * 10f) / 10f;
                 var lf = rg.GetComponent<SwarmLife>(); if (lf) lf.settings.farVol = Mathf.Round(Row(ref y, x, w, "far legs sound", lf.settings.farVol, 0f, 1.5f, "0.00") * 20f) / 20f;
+                if (lf) lf.settings.reachM = Mathf.Round(Row(ref y, x, w, "go for you within, m", lf.settings.reachM, 0f, 80f, "0"));
+                if (lf) lf.settings.reachHoldS = Mathf.Round(Row(ref y, x, w, "keep on you after, s", lf.settings.reachHoldS, 0f, 10f, "0.0") * 2f) / 2f;
             }
             foreach (var o in SwarmSleeper.All) if (o != slp) { var T = o.settings; T.wave = S.wave; T.thawS = S.thawS; T.maxAlive = S.maxAlive; T.breakersMax = S.breakersMax; }
         }
@@ -91,11 +93,11 @@ namespace GE.Survival.Swarm
     // one gnawable wall cell for the playground (Coder 2's real walls implement IBreakCell the same way)
     public sealed class SwarmWallCell : MonoBehaviour, IBreakCell
     {
-        public float hp = 30f; float hp0; Bounds b; bool down; Vector3 home; float shakeT = -9f;
+        public float hp = 30f; float hp0; Bounds b; bool down; Vector3 home; Quaternion rot0; float shakeT = -9f;
         public bool Blocking => !down;
         public Bounds Bounds => b;
         // the collider's bounds lag a just-moved transform until physics syncs
-        void OnEnable() { var c = GetComponent<Collider>(); if (c) Physics.SyncTransforms(); b = c ? c.bounds : new Bounds(transform.position, transform.lossyScale); home = transform.position; hp0 = hp; BreakCells.Register(this); }
+        void OnEnable() { var c = GetComponent<Collider>(); if (c) Physics.SyncTransforms(); b = c ? c.bounds : new Bounds(transform.position, transform.lossyScale); home = transform.position; rot0 = transform.rotation; hp0 = hp; BreakCells.Register(this); }
         void OnDisable() => BreakCells.Unregister(this);
         public void Damage(float d)
         {
@@ -112,5 +114,7 @@ namespace GE.Survival.Swarm
             transform.position = home + (k > 0f ? Random.insideUnitSphere * 0.03f * k : Vector3.zero);
         }
         public float Left => hp0 > 0f ? hp / hp0 : 0f;
+        public bool Down => down;
+        public void Mend() { if (hp0 <= 0f) return; hp = hp0; if (!down) return; down = false; var c = GetComponent<Collider>(); if (c) c.enabled = true; transform.SetPositionAndRotation(home, rot0); BreakCells.Changed(); } // gates: stand it up again
     }
 }

@@ -241,12 +241,13 @@ namespace GE.Survival.Swarm
         Flow main, toPlayer;
         void Keep(Flow f, Vector3 to)
         {
-            var tc = CellOf(to);
+            var tc = GateOldMove ? CellOf(to) : OpenNear(CellOf(to));
             if (!f.Busy && (tc != f.Built || f.WallsVer != wallsVer) && Time.time - f.T >= settings.flowEveryS) { f.T = Time.time; f.Begin(tc); }
             if (f.Busy) f.Step(settings.flowBudgetMs);
         }
         Vector2 FlowOf(int k) { var f = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; return f.Ready ? f.Dir[Idx(Pos[k])] : Vector2.zero; }
         public Vector2 FlowAt(Vector3 p) => main != null && main.Ready ? main.Dir[Idx(p)] : Vector2.zero;
+        public string FlowNote(int k) { var f = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; if (!InWindow(Pos[k])) return "off window"; int i = Idx(Pos[k]); return $"{Doing[k]} {(f == main ? "main" : "toPlayer")} ready {f.Ready} cost {(f.Ready ? f.Cost[i] : -1)} wall {wall[i]} open {open[i]}"; } // gates
         public bool Reachable(Vector3 p) => main != null && main.Ready && InWindow(p) && main.Cost[Idx(p)] != int.MaxValue; // the flow to the target reaches here
         public bool WallAt(Vector3 p) => wall != null && InWindow(p) && wall[Idx(p)] != 0;
 
@@ -298,7 +299,9 @@ namespace GE.Survival.Swarm
                 var to = tgt - p; to.y = 0f; float dist = to.magnitude;
                 Vector2 f; bool scramble = false; float stopAt = m == Mode.Run || m == Mode.Chase ? S.reachM : 0.2f;
                 if (!InWindow(p)) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist); // off the flow window (a carried core far away): straight at the target
-                else if (m == Mode.Go || m == Mode.Drag || (dist < 6f && Mathf.Abs(tgt.y - p.y) < 1f)) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
+                // straight at it near the end, only on a clear line (SWARM-2 stuck fix: the target, him or the fire spot, a few metres the
+                // other side of a sleeper's block: the straight line ran them into the block and they stood there)
+                else if (m == Mode.Go || m == Mode.Drag || (dist < 6f && Mathf.Abs(tgt.y - p.y) < 1f && (GateOldMove || LineOpen(p, tgt)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else
                 {
                     var fl = m == Mode.Chase && !FollowPlayer ? toPlayer : main;
@@ -333,7 +336,18 @@ namespace GE.Survival.Swarm
                 if (!scramble && InWindow(p) && InWindow(np))
                 {
                     int a = Idx(p), b = Idx(np);
-                    if (a != b && (StepCost(a, b) < 0 || wall[b] != 0)) { v = Vector3.zero; np = p; } // a rock face up / a drop too high / a standing wall cell (gnawed till it falls): no way here
+                    if (a != b && (StepCost(a, b) < 0 || wall[b] != 0) && GateOldMove) { v = Vector3.zero; np = p; }
+                    else if (a != b && (StepCost(a, b) < 0 || wall[b] != 0))
+                    {   // a rock face up / a drop too high / a standing wall cell (gnawed till it falls): no way here. SWARM-2: slide along it
+                        // (the part of the move along x or z that stays open) instead of standing still against it
+                        var vx = new Vector3(v.x, 0f, 0f); var vz = new Vector3(0f, 0f, v.z); bool slid = false;
+                        foreach (var vs in Mathf.Abs(v.x) >= Mathf.Abs(v.z) ? new[] { vx, vz } : new[] { vz, vx })
+                        {
+                            var q = p + vs * dt; if (!InWindow(q)) continue; int qb = Idx(q);
+                            if (qb == a || (StepCost(a, qb) >= 0 && wall[qb] == 0)) { v = vs; np = q; slid = true; Slides++; break; }
+                        }
+                        if (!slid) { v = Vector3.zero; np = p; }
+                    }
                     else if (a != b) { float rise = hgt[b] - hgt[a]; if (rise > 0f) { float slow = Mathf.Clamp(1f - S.climbSlow * rise / fc, 0.4f, 1f); v *= slow; np = p + v * dt; } }
                 }
                 Vel[k] = v; p = np;
@@ -349,6 +363,30 @@ namespace GE.Survival.Swarm
             Dead(dt);
             Draw();
             UpdateMs = (float)sw.Elapsed.TotalMilliseconds;
+        }
+        // SWARM-2 stuck fix (the real cause, gate 12-20): he stands against a sleeper's block (or a rock face) and his own cell reads
+        // closed (its centre inside the block's margin); a flow seeded in a closed cell spreads nowhere, so every chaser out of
+        // straight-line reach stood still. Seed it from the nearest open cell instead.
+        Vector2Int OpenNear(Vector2Int c)
+        {
+            if (open[c.y * fnx + c.x] != 0) return c; Vector2Int best = c; float bd = float.MaxValue;
+            for (int r = 1; r <= 4 && bd == float.MaxValue; r++)
+                for (int z = c.y - r; z <= c.y + r; z++)
+                    for (int x = c.x - r; x <= c.x + r; x++)
+                    {
+                        if (x < 0 || z < 0 || x >= fnx || z >= fnz || (Mathf.Abs(x - c.x) != r && Mathf.Abs(z - c.y) != r) || open[z * fnx + x] == 0) continue;
+                        float d = (x - c.x) * (x - c.x) + (z - c.y) * (z - c.y); if (d < bd) { bd = d; best = new Vector2Int(x, z); }
+                    }
+            return best;
+        }
+        public static bool GateOldMove; // gates: the movement before SWARM-2 (to show the stuck cause)
+        public int Slides; // read-out (gates): moves turned into a slide along a closed cell
+        // the straight line p -> q crosses no closed step (half-metre steps on the grid)
+        bool LineOpen(Vector3 p, Vector3 q)
+        {
+            if (!InWindow(p) || !InWindow(q)) return true; var d = q - p; d.y = 0f; int n = Mathf.CeilToInt(d.magnitude / (fc * 0.5f)); int a = Idx(p);
+            for (int i = 1; i <= n; i++) { int b = Idx(p + d * (i / (float)n)); if (b == a) continue; if (StepCost(a, b) < 0 || wall[b] != 0) return false; a = b; }
+            return true;
         }
         // fan-out: steer the lane's share sideways off the flow line, only where the side is open (else it squeezes back into the file)
         public int FanTried, FanShut, FanOut; // read-outs (gates)
