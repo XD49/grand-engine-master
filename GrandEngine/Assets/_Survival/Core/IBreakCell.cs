@@ -12,6 +12,9 @@ namespace GE.Survival.Core
         Bounds Bounds { get; }  // world bounds, for the flow map's grid
     }
 
+    // FLOOR-1 (Lead 12-20 grant): a wall cell with a floor on its top. The rule: the swarm does not climb a capped top, it gnaws it
+    public interface ICapped { bool Capped { get; } }
+
     // the live wall cells: Register in OnEnable, Unregister in OnDisable. Version bumps on every change so the flow map knows to rebuild.
     public static class BreakCells
     {

@@ -79,7 +79,7 @@ namespace GE.Survival.Loop.Grid
             if (LoopRig.MouseHint != hintMine) { hintPrev = LoopRig.MouseHint; hintMine = Hint; LoopRig.MouseHint = hintMine; }
             Keys();
             if ((readT += Time.deltaTime) >= reReadS) { readT = 0f; foreach (var s in Slabs) Read(s); }
-            Aim(); Ghost(); Views(); BoxesTick(); FloorsTick();
+            Aim(); Ghost(); Views(); BoxesTick(); FloorsTick(); SagTick();
         }
 
         // ---------------- GRID-1b: the playground never blocks on gathering (director 12-19 "no stone") ----------------
@@ -316,7 +316,7 @@ namespace GE.Survival.Loop.Grid
         public GridWall SetWall(Slab s, Vector2Int k, int lv)
         {
             var at = PieceBase(s, k, lv);
-            var w = GridWall.Make(s.Root, at, s.Yaw, woodMat, darkMat, (wl, st) => { WallStages++; if (st >= 3) { Say("a wall piece is broken: a gap"); ReshapeAround(wl.S, wl.K, wl.Level); WindDrop(wl); Support(wl.S, wl.transform.position); } });
+            var w = GridWall.Make(s.Root, at, s.Yaw, woodMat, darkMat, (wl, st) => { WallStages++; if (st >= 3) { Say(Time.time - creakSaidT < 2.5f ? creakLine + "  (a wall piece is broken)" : "a wall piece is broken: a gap"); ReshapeAround(wl.S, wl.K, wl.Level); WindDrop(wl); Support(wl.S, wl.transform.position); sag.Add(wl.S); } });
             w.S = s; w.K = k; w.Level = lv; w.MaxHp = wallHp; w.Damage(0f); s.Walls.Add(w);
             ReshapeAround(s, k, lv); WindIn(w); Support(s, w.transform.position);
             Sfx.Play("log_drop_snow", w.Mid, 0.6f); Sfx.Play("wood_crack", w.Mid, 0.15f, 1.4f);
@@ -449,7 +449,7 @@ namespace GE.Survival.Loop.Grid
             {
                 var f = lost[i]; f.FallAt = Time.time + floorCreakS + i * floorStepS; f.CreakFrom = f.FallAt - floorCreakS; f.GapDir = Flat(from - f.transform.position);
             }
-            FloorCrumbles++; Say($"the floor creaks: {lost.Count} unit{(lost.Count > 1 ? "s" : "")} lost {(lost.Count > 1 ? "their" : "its")} hold");
+            FloorCrumbles++; creakLine = $"the floor creaks: {lost.Count} unit{(lost.Count > 1 ? "s" : "")} lost {(lost.Count > 1 ? "their" : "its")} hold"; creakSaidT = Time.time; Say(creakLine);
             Debug.Log($"GRID FLOOR crumble: {lost.Count} units booked, from {from}, the first in {floorCreakS:0.00} s, one every {floorStepS:0.00} s");
         }
         // where a falling unit comes to rest: the top of what stands under it (a wall piece, a lower floor), else the ground
@@ -464,6 +464,20 @@ namespace GE.Survival.Loop.Grid
             var m = f.transform.position; return (s.Cells.TryGetValue(f.K, out var c) ? c.At.y : G(m.x, m.z)) + GridFloor.Thick;
         }
         public int BoxesRodeDown;
+        // FLOOR-1b: the HUD keeps the creak line when a wall piece breaks in the same moment (it is said with it)
+        string creakLine = ""; float creakSaidT = -9f;
+        // FLOOR-1b: a wall piece left with no hold (its column broken under it, nothing beside it) drops: broken, one frame after the
+        // break that left it (so Coder 4's BreakAbove, which runs on swarm breaks, goes first; this catches what it leaves)
+        readonly HashSet<Slab> sag = new HashSet<Slab>(); public int SagDrops;
+        void SagTick()
+        {
+            if (sag.Count == 0) return; var now = new List<Slab>(sag); sag.Clear();
+            foreach (var s in now)
+            {
+                if (s == null || !Slabs.Contains(s)) continue; var held = Held(s, null);
+                foreach (var w in s.Walls.ToArray()) if (w && w.Blocking && !held.ContainsValue(w)) { SagDrops++; Sfx.Play("wall_smash_wood", w.Mid, 0.45f, 0.9f); w.Damage(w.MaxHp * 10f); }
+            }
+        }
         void FloorsTick()
         {
             foreach (var s in Slabs)
