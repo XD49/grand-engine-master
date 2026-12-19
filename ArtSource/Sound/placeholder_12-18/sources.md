@@ -92,3 +92,24 @@ getup_snow_rustle_01.wav | bed sheet fabric rustle slice, 1.2 s | https://freeso
 getup_snow_rustle_02.wav | person rolling on floor, clothing rustle (quiet source), 1.7 s | https://freesound.org/s/872226/ (KoimeMatsuchiya) | CC0
 breaker_crash_01.wav | iron-wood slam + heavy metallic rattle + chain dropping on wood, 2.7 s | https://freesound.org/s/372877/ (Hakren), https://freesound.org/s/340574/ and https://freesound.org/s/340534/ (mickyman5000) | CC0
 breaker_crash_02.wav | concrete smash + metallic hit + slowed rattle, 3.4 s | https://freesound.org/s/522099/ (magnuswaker), https://freesound.org/s/406561/ (Anthousai), https://freesound.org/s/340574/ | CC0
+
+## SND-RAID-1 (12-20)
+Freesound preview mp3 renditions, each source page checked as Creative Commons 0 on 12-20. All slices short, dry, mono 44.1 kHz. Layered files mix real recordings only (no synthesis).
+bullet_snow_01..02.wav | soft thump of a bullet dropped in snow, two hits, low-passed 3.5 kHz | https://freesound.org/s/182259/ (martian, "Foley bullet drop snow 04") | CC0
+bullet_snow_03..05.wav | snow puff: snow kicked off boots, 3 slices, low-passed 3.5 kHz | https://freesound.org/s/719625/ (msimmonsvoice) | CC0
+bullet_wood_01..04.wav | crack + splinter, four of seven cracks of thin plywood | https://freesound.org/s/873248/ (harrisonlace) | CC0
+bullet_wood_05.wav | wood crack | https://freesound.org/s/351422/ (Diramus) | CC0
+reload_end_01.wav | M16 reload, mag seat + bolt, 2.1 s | https://freesound.org/s/725397/ (serøutōnin--depriv) | CC0
+reload_end_02.wav | AK-47 reload end, 1.0 s | https://freesound.org/s/674742/ (same author) | CC0
+reload_end_03.wav | Ruger 10/22 reload end, 1.0 s | https://freesound.org/s/674748/ (same author) | CC0
+bite_01.wav | trap snap + body thud (cant_thud_01 low-passed, layered) | https://freesound.org/s/278203/ (ThePriest909, "Bear Trap") | CC0
+bite_02.wav | single jaw clack + body thud | https://freesound.org/s/27476/ (EcoDTR, "jawsingle2") | CC0
+bite_03.wav | steel spring bear trap snap + body thud | https://freesound.org/s/644245/ (fractionalist) | CC0
+bite_04.wav | dog teeth clatter + body thud | https://freesound.org/s/841350/ (qubodup) | CC0
+casing_snow_01..04.wav | casing tick on soft ground, low-passed 2.2 kHz, peak 0.2 (very quiet) | https://freesound.org/s/205126/ (Danwardvs, ".30 Shell Bouncing") | CC0
+casing_hard_01..04.wav | casings tinkling on a hard floor, peak 0.3 (quiet) | https://freesound.org/s/318964/ (GryffDavid, "Bouncing Shell Casings") | CC0
+wave_cue_legs_01.wav | far swell of many small hard taps (hail slice, low-passed 3 kHz, 10 s swell) | https://freesound.org/s/456916/ via swarm_legs_loop_01 (wielkimi) | CC0
+wave_cue_horn_01.wav | far horn, slowed 15%, low-passed 1.8 kHz, faded in and out, 13 s | https://freesound.org/s/591873/ (FunWithSound, "Train Horn 71 (Distant, Clean)") | CC0
+rifle_shot_heavy_01.wav | rifle_shot_01 + real low bass hit (<150 Hz) layered, ~16% of energy below 200 Hz (was 0.7%) | https://freesound.org/s/339437/ (phluidbox) + rifle_shot_01 | CC0
+rifle_shot_heavy_02.wav | rifle_shot_02 + distant-explosion thump layered (6% -> 15%) | https://freesound.org/s/517747/ (danlucaz) + rifle_shot_02 | CC0
+rifle_shot_heavy_03.wav | rifle_shot_03 + the bass hit slowed 20% (7% -> 16%) | https://freesound.org/s/339437/ + rifle_shot_03 | CC0
