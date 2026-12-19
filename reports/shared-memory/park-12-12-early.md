@@ -1230,3 +1230,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 4 FALL-1b 967cede7 (coder4/pull1-wip) PASSED: capped walls not climbable, fall sounds, 2 m floor hurts 10. Now on H2.
 - BUG on survival/siege-join 0992e718 (the laptop build): LoopGun.cs:433 mid-line comment swallows the reload block -> reload does not work. Lead confirmed. Coder 2 asked (not confirmed read): fix, merge 967cede7, gates, load on laptop, re-test the 1 m -> 2 m floor climb. Chase if no reply.
 - Art MANNEQUIN-3c fd8107a9: hand pose clips in v03_zones/hand_poses/; passed on to Coder 5 (plan approved, building ANIM-1).
+
+## Update 264 (12-20) Watcher test 2 + animation bench in
+- Coder 3 WORLD-CW-2 b1bb2266 (claude/coder3-crash-watcher-460f05) PASSED as a test, not merged, switch off: 1000 m at 2.2 km, beam shows day + night, body NEVER visible (day fog total at 820 m, game's Clear weather and fog lift do not change it). Asked the director: add a rare real clear spell? Coder 3 waits.
+- Coder 5 ANIM-1b 9bf10e54 (claude/coder5-anim-34c05c, worktree .claude/worktrees/coder5-anim-34c05c) PASSED as bench: zoned body, 49 clips, grip hand layers, bench scene Survival_AnimMix. Gaps: walk slide 9-19%, no foot lock/ground IK, thumbs off, game has no jump/crouch, game runs forward only. Ordered ANIM-1c (foot lock, thumbs, rifle drop on death, 20-30 s clip for the Lead). Director has not played it.
+- Still waiting: Coder 2 reload fix + FALL-1b merge on the laptop (no reply yet).
