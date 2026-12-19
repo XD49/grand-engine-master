@@ -1046,3 +1046,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - SWARM-3b = coder4/pull1-wip @ 0281013e: climbers spread along the fence (6-8 places), climb 1.0 s, "climb walls up to, m (0 = off)" on Alt+T = the on/off switch, 3-high pen gnawed at the lowest piece + pieces resting on a broken one break with it, ring yields to a backing hunter, gate tolerances on P8 (stated). Coder 4's gate 2/2. Open flakes: P3 (2 fails in 9, now logs), H2 once in 5.
 - Coder 2 told to gate 0281013e and push survival/siege-join if gates pass + slider 0 behaves like ed9443a1; bot siege reported both ways. Until then laptop scene = ed9443a1.
 - Open with the director: "they gnaw you off high ground" yes/no (Lead: yes); wall climbing makes 1-high walls nearly worthless (his balance call, slider); five league/skill questions.
+
+## Update 223 (12-19 night)
+- Laptop survival/siege-join pushed @ 48af0ae6 = SWARM-5 + SWARM-3c (598c4ab0: wall climb 1.0 s, spread along the fence, 3-high pen gnawed + cascade break, no body inside a piece) + Coder 2's GridWall fix (broken piece keeps its standing box). Six gates + climb checks 5/5 on the real fence; bench 15.9 / 21.3 ms at 80 alive. Editor closed. READY for the director (bots + stills only).
+- Wall climb on/off: Alt+T "climb walls up to, m" at 0 = off. Bot siege: thaws at 182 s either way, does not take the core (80 alive, no ammo) = balance for the director.
+- Coder 4: hunting H2 flake (fire re-lights after douse, only in the full gate; older than SWARM-5), P3 logging in place.
+- Open with the director: gnaw-you-off-high-ground yes/no (Lead yes); five league/skill questions. Owed: 8-tier table, scope v2, MEMORY.md shortening.
