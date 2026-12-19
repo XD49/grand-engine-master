@@ -1210,3 +1210,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Standing OK: Lead fetches free assets through his Chrome, asks only when money is involved (memory chrome-downloads-standing-ok).
 - Coder 4: PILE-1 cfd27ec2 on coder4/pull1-wip PASSED as a try, switch off. Gaps for the director: camera wedge stops a pile behind him, 12 bodies take ~19 s and 1 gets over, 6 never get over 2.4 m, piles split. Now on FALL-1b, then H2.
 - Coder 3: WORLD-CW-2 four seeds running. Fog finding: 90% at 135 m, 99% at 515 m, total at 820 m; Clear weather does not change it, so the Watcher body is never seen from the spawn today.
+
+## Update 260 (12-20 midday) v02 body failed on hands, v03 rigged
+- MANNEQUIN-2b (a6374e29): zones + seams fine, but open paddle hands, shoulder cut, hard hip -> NOT passed. Ordered MANNEQUIN-3 (fist-capable mitten, shoulder + hip loops); Art delivered 4757a751 (870 tris), passed on stills.
+- Lead rigged v03 in Mixamo (Chrome tab still open, same settings: symmetry, 2 Chain Fingers 41) and re-fetched the 49 rifle clips: main 38231799, ArtSource/Characters/BaseMesh/v03/mixamo/. v01/mixamo is superseded.
+- Art has MANNEQUIN-3b queued: finger joint check, zone split, stills WITH a rifle proxy -> v03_zones/. Gate it on the hand close-ups.
+- Director: bare foot size is right; big shoes only as a garment (memory modular-character-equipment).
+- Still open with the director: who builds the animation set in game (Lead pick: Coder 3 after the Watcher test); whether the body should be broader.
+- Waiting: Coder 3 WORLD-CW-2, Coder 4 FALL-1b then H2.
