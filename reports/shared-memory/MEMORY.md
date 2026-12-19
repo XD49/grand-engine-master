@@ -222,3 +222,4 @@
 - [Leagues idea](leagues-idea.md) — 12-19 NOT decided: new content/balance only in a new league (fresh start), old leagues stay playable
 - [Siege play 1 verdict](siege-play-1-verdict-12-19.md) — 12-19: likes the siege, too hard; edge walls not as briefed, non-stop shooting, rifle, dodge, swarm on him; discuss first
 - [Gun building idea](gun-building-idea-12-19.md) — 12-19 NOT decided: build the gun from parts; heat build-up explosion, homing, sky rain, auto shotgun, time bomb, elements
+- [Full scope first](gun-building-idea-12-19.md) — 12-19: guns are FOUND (levels, rarity, some random lines, mob drops too); lay out full scope before more mechanics, do not minimize
