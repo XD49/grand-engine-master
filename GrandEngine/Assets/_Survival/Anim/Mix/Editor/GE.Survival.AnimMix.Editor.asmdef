@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.AnimMix.Editor",
+    "rootNamespace": "GE.Survival.AnimMix.EditorTools",
+    "references": ["GE.Survival.AnimMix", "GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Anim", "GE.Survival.Loop.Editor", "Unity.InputSystem"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
