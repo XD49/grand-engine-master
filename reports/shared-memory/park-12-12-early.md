@@ -1080,3 +1080,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 231 (12-20 night)
 - Art delivered the Watcher grey-box v04 (b1615ae5, ArtSource/Concepts/Watcher/v04: FBX, numbers.txt; 300 m seated on a 400 m mountain, head/eye/halo separate; halo under Body, FBX not checked in Unity). Stills sent to the director. Not imported: the eye playground waits until Coder 4 finishes FIRST-RAID-1 (his focus). Coder 4 was granted LoopGun.cs + SiegePlayTools.cs (Coder 2 holds both). CRASH-1 with the Level Designer still running.
+
+## Update 232 (12-20 night)
+- Level Designer delivered CRASH-1 (59e1cd9e, ArtSource/Levels/CrashSite/v01: FBX 2k tris, plan, two stills, points.json, README cons first). Plan + still sent to the director. Not imported: ground flatness at the seed 1 spawn unchecked. Coder 4's FIRST-RAID-1 gate was running. Next: gate FIRST-RAID-1; then order the Coder import of the crash site and the Watcher playground after the director's word on the layout.
