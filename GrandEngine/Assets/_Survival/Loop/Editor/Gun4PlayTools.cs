@@ -77,7 +77,7 @@ namespace GE.Survival.Loop.EditorTools
             var c1 = gun.ClumpAt[1];
             pl.Place(c1 - Vector3.forward * 10f + Vector3.up * 0.1f, 0f); yield return Seconds(1.5f);
             yield return GateInput.LookAt(cam, c1 + Vector3.up * 1.0f, 0.5f);
-            int s0 = gun.RifleShots, h0 = gun.Hits, k0 = GunDummy.Kills, p0 = gun.Pellets, sh0 = HeardN(gun, "rifle_shot"); float tt = Time.time; gun.BloomMaxSeen = 0f;
+            int s0 = gun.RifleShots, h0 = gun.Hits, k0 = GunDummy.Kills, p0 = gun.Pellets, al0 = gun.AutoLoops, at0 = gun.AutoTails; int loopFrames = 0; float tt = Time.time; gun.BloomMaxSeen = 0f;
             int flashFrames = 0, frames = 0; float kickMax = 0f, bloomMid = 0f;
             // the clump is a ring (its middle is empty): the aim held on its nearest dummy, as he would
             var aimD = GunDummy.All.Where(d => !d.Rusher && !d.Down && Vector3.Distance(d.Home, c1) < 3f).OrderBy(d => Vector3.Distance(d.transform.position, pl.transform.position)).First();
@@ -87,7 +87,7 @@ namespace GE.Survival.Loop.EditorTools
             {
                 if (aimD.Down) aimD = GunDummy.All.Where(d => !d.Rusher && !d.Down && Vector3.Distance(d.Home, c1) < 3f).OrderBy(d => Vector3.Distance(d.transform.position, pl.transform.position)).FirstOrDefault() ?? aimD;
                 AimStep(cam, aimD.Centre, 1f);
-                yield return null; frames++; var fl = gun.Held.Find("muzzle/flash"); if (fl && fl.gameObject.activeInHierarchy) flashFrames++; kickMax = Mathf.Max(kickMax, gun.KickNow);
+                yield return null; frames++; var fl = gun.Held.Find("muzzle/flash"); if (fl && fl.gameObject.activeInHierarchy) flashFrames++; kickMax = Mathf.Max(kickMax, gun.KickNow); if (gun.AutoOn) loopFrames++;
                 if (frames == 30) { bloomMid = gun.Bloom; yield return ScreenStill("gun4/gun4_2_auto_clump", "GUN-4: holding the trigger into a clump at 10 m: the flash, tracers, hit puffs; the count bottom right"); }
             }
             GateInput.Mouse(false); float held2 = Time.time - tt; int shots = gun.RifleShots - s0;
@@ -96,7 +96,8 @@ namespace GE.Survival.Loop.EditorTools
                 $"2: held {held2:0.0} s: {shots} rounds ({shots / held2:0.0} a second), {gun.Pellets - p0} tracers, {gun.Hits - h0} hits (each a spark puff), {GunDummy.Kills - k0} dummies down; the flash up {flashFrames} of {frames} frames");
             Check(gun.BloomMaxSeen > 2f && bloomMid > 0.5f && bloomRest < 0.01f && kickMax > 0.5f,
                 $"2: the spread grows while held (+{bloomMid:0.0} deg at 1 s, +{gun.BloomMaxSeen:0.0} most, +{bloomEnd:0.0} at release) and settles 1 s after ({bloomRest:0.00}); the view kick {kickMax:0.0} x {gun.rifleKickDeg:0.0} deg a round, back by itself");
-            Check(HeardN(gun, "rifle_shot") - sh0 == shots && LoopGun.Has("rifle_shot") && !gun.HeardStandIn.Contains("rifle_shot"), $"2: heard rifle_shot x{HeardN(gun, "rifle_shot") - sh0} (the real recorded CC0 shot, one per round)");
+            Check(gun.rifleLoopSound && LoopGun.Has("rifle_auto_loop") && LoopGun.Has("rifle_auto_tail") && gun.AutoLoops - al0 == 1 && gun.AutoTails - at0 == 1 && loopFrames >= frames - 3 && !gun.HeardStandIn.Contains("rifle_auto_tail"),
+                $"2: heard the recorded burst (Sound's rifle_auto_loop_01, CC0) as one loop for the whole hold ({gun.AutoLoops - al0} start, playing {loopFrames} of {frames} frames, its rate matched to {gun.rifleRps:0}/s) and rifle_auto_tail_01 once on release ({gun.AutoTails - at0})");
 
             // ===== 3. the line: swept left to right =====
             yield return Seconds(4.5f); // the clump stands up again
@@ -135,6 +136,40 @@ namespace GE.Survival.Loop.EditorTools
             Check(gun.PileTakes > pt0 && gun.RifleMags > 0 && (gun.Reloading || gun.InMag > 0), $"5: over the pile: '{gun.LastLine}'; {gun.RifleMags} rifle magazines, the reload started by itself ({gun.Reloading})");
             yield return Seconds(2.5f);
             gun.TopUpRifle(99);
+
+            // ===== 5b. MOVE-1: no firing or swinging while MoveAct.Busy (a real dive, then a knock-down); a press = "no" =====
+            {
+                var act = pl.GetComponent<GE.Survival.Move.MoveAct>(); var dig = Object.FindAnyObjectByType<GE.Survival.Dig2.Dig2Rig>();
+                Check(act != null, "5b: the player has MoveAct (MOVE-1)");
+                gun.SetFrame(GunFrame.Rifle); gun.GateFill(); yield return Seconds(0.5f);
+                int bn0 = gun.BusyNos, rs0b = gun.RifleShots, th0 = HeardN(gun, "cant_thud"); bool busySeen = false; string diveLine = "";
+                GateInput.Hold(Key.W, true); yield return Frames(4); yield return GateInput.Tap(Key.LeftCtrl);
+                float tb = Time.time; while (Time.time - tb < 0.3f && !GE.Survival.Move.MoveAct.Busy) yield return null;
+                busySeen = GE.Survival.Move.MoveAct.Busy; GateInput.Hold(Key.W, false);
+                if (busySeen) { yield return GateInput.Click(); diveLine = gun.LastLine; GateInput.Mouse(true); }
+                int whileBusy = gun.RifleShots - rs0b; // read each frame he is still busy (the frame he gets up the held trigger fires at once, as it should)
+                while (GE.Survival.Move.MoveAct.Busy && Time.time - tb < 4f) { whileBusy = gun.RifleShots - rs0b; yield return null; } // still held as he gets up: the rifle goes again at once (as it should)
+                GateInput.Mouse(false); yield return Frames(4);
+                Check(busySeen && whileBusy == 0 && gun.BusyNos - bn0 >= 1 && diveLine.StartsWith("no:") && HeardN(gun, "cant_thud") > th0,
+                    $"5b: the dive (Left Ctrl + W; busy {busySeen}, now {act?.Now}): click + hold through it fired {whileBusy} rounds while down ({gun.RifleShots - rs0b - whileBusy} once up, still held); {gun.BusyNos - bn0} 'no' ('{diveLine}', heard cant_thud)");
+                // up again: the rifle fires
+                int rs1 = gun.RifleShots; yield return GateInput.Click(); yield return Frames(3);
+                Check(gun.RifleShots > rs1, $"5b: up again: a click fires ({gun.RifleShots - rs1})");
+                // knocked down (a breaker's hit sets MoveAct.KnockedUntil): the pistol and the axe both say no
+                gun.SetFrame(GunFrame.Pistol); gun.GateFill(); yield return Frames(4);
+                GE.Survival.Move.MoveAct.KnockedUntil = Time.time + 2.0f; int ps0 = gun.Shots, bn1 = gun.BusyNos;
+                yield return GateInput.Click(); string kLine = gun.LastLine;
+                yield return GateInput.Tap(Key.Digit3); yield return Frames(6);
+                int busySwings = 0; int sw0 = dig ? dig.Swings : 0, es0 = gun.EnemySwings + gun.Misses + gun.WoodChops;
+                GateInput.Mouse(true); { int lastSw = dig ? dig.Swings : 0; float tw = Time.time; int fr = 0; while (Time.time - tw < 1.2f) { yield return null; fr++; if (dig && dig.Swings != lastSw) { lastSw = dig.Swings; if (GE.Survival.Move.MoveAct.Busy) busySwings++; Debug.Log($"LOOPC GUN4 swing started frame {fr}: busy {GE.Survival.Move.MoveAct.Busy} t {Time.time:0.000} knocked till {GE.Survival.Move.MoveAct.KnockedUntil:0.000}"); } } } GateInput.Mouse(false);
+                int axeSw = busySwings; // swings started while he was down (the button held past the get-up swings at once, as it should) yield return ScreenStill("gun4/gun4_5b_busy_no", "MOVE-1 + GUN-4: knocked down: the press is a 'no' (the line), no shot, no swing");
+                while (Time.time < GE.Survival.Move.MoveAct.KnockedUntil) yield return null; yield return Frames(4);
+                Check(gun.Shots == ps0 && axeSw == 0 && gun.BusyNos - bn1 >= 2 && kLine == "no: knocked down",
+                    $"5b: knocked down: the pistol fired {gun.Shots - ps0}, the axe swung {axeSw} times while down (button held 1.2 s, through the get-up); {gun.BusyNos - bn1} 'no' ('{kLine}')");
+                yield return GateInput.Click(); yield return Seconds(1.6f);
+                Check(dig == null || dig.Swings > sw0, $"5b: up again: the axe swings ({(dig ? dig.Swings - sw0 : -1)})");
+                yield return GateInput.Tap(Key.Digit4); yield return Frames(4);
+            }
 
             // ===== 6. rule 2 per round: spread + burst into a still, tight clump =====
             gun.ClearMods(); gun.SlotMod(GunMod.Spread); gun.SlotMod(GunMod.Burst);

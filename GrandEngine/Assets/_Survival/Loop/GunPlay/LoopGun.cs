@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GE.Survival.Core;
 using GE.Survival.Dig2;
+using GE.Survival.Move;
 using GE.Survival.One;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -99,7 +100,9 @@ namespace GE.Survival.Loop.GunPlay
         public int RifleRounds => Frames[3].Mag + RifleMags * Frames[3].MagSize; // what he carries for it, in rounds
         public float KickNow => kickK; // the view kick now (0 = none; the gate reads it)
         public float Bloom { get; private set; } // the rifle's spread on top of its base, deg (grows while held)
-        public int RifleShots, LowTicks, DryClicks; public float BloomMaxSeen; public static bool GateHold; // the gate's held trigger (the real path is the mouse)
+        public int RifleShots, LowTicks, DryClicks, BusyNos, AutoLoops, AutoTails; public float BloomMaxSeen; public string BusyLine = "";
+        [Tooltip("The rifle's sound: on = Sound's recorded automatic burst as a loop while rounds go (rifle_auto_loop_01, its rate matched to the rate slider) and its tail on release; off = one recorded shot a round (rifle_auto_shot_01..03)")] public bool rifleLoopSound = true;
+        AudioSource autoSrc; bool autoOn; public bool AutoOn => autoOn; public static bool GateHold; // the gate's held trigger (the real path is the mouse)
         public void Line(string s) => Say(s);
         public int Mags { get; private set; }
         public int Shells { get; private set; }
@@ -406,9 +409,18 @@ namespace GE.Survival.Loop.GunPlay
             bool pull = GateTrigger || (ms != null && ms.leftButton.wasPressedThisFrame && locked && lockedBefore && mouseFree); GateTrigger = false;
             bool held = GateHold || (ms != null && ms.leftButton.isPressed && locked && lockedBefore && mouseFree); // GUN-4: the rifle fires while held
             lockedBefore = locked;
+            // MOVE-1 (Lead 12-19): no firing or swinging while MoveAct.Busy (climbing, diving, prone, the stumble, knocked down); a press
+            // then is a "no": the line + a dull thud, one per press. The axe's own swing is held off in LoopCraft (dig.Hold) and a strike
+            // that comes due while busy is swallowed (AxeHit)
+            if (MoveAct.Busy)
+            {
+                if (pull) { BusyNos++; Say(BusyLine = BusyWhy()); Snd("cant_thud", "stone_clack", Me + Vector3.up * 1.1f, 0.4f, 0.95f); }
+                pull = false; held = false;
+            }
             if ((kb != null && kb.rKey.wasPressedThisFrame && !alt && !PanelOpen) || GateReload) { GateReload = false; StartReload(); }
             if (Reloading && Time.time - reloadT >= Cur.ReloadS) FinishReload();
             if (FrameNow == GunFrame.Axe) AxeFrame(); else if (FrameNow == GunFrame.Rifle) Auto(held || pull, pull); else if (pull) Pull();
+            AutoSound();
             Hook(); AxeTime();
             Shells_();
             Seconds_();
@@ -417,6 +429,34 @@ namespace GE.Survival.Loop.GunPlay
             if (Time.time - hurtT > regenS && Hp < playerHp) Hp = Mathf.Min(playerHp, Hp + regenPerS * Time.deltaTime);
         }
         bool lockedBefore;
+        static string BusyWhy()
+        {
+            if (Time.time < MoveAct.KnockedUntil) return "no: knocked down";
+            var a = MoveAct.I; var n = a ? a.Now : MoveAct.Act.None;
+            return n == MoveAct.Act.Climb ? "no: climbing" : n == MoveAct.Act.Refuse ? "no: out of breath" : "no: on the ground";
+        }
+        // GUN-4 sound (Lead 12-19, Sound's SOUND-6 clips): the recorded burst loops while rounds go; the tail when they stop
+        void AutoSound()
+        {
+            if (!autoOn) return;
+            float gap = 1f / Mathf.Max(0.5f, rifleRps);
+            if (Time.time - lastShotT > gap * 1.5f || FrameNow != GunFrame.Rifle || Reloading || MoveAct.Busy || !rifleLoopSound)
+            {
+                autoOn = false; if (autoSrc) autoSrc.Stop();
+                AutoTails++; Snd("rifle_auto_tail", "rifle_shot", Muzzle, 0.5f, 1f);
+                return;
+            }
+            if (autoSrc) { autoSrc.transform.position = Muzzle; autoSrc.pitch = Mathf.Clamp(rifleRps / AutoClipRps, 0.5f, 2f); autoSrc.volume = Mathf.Clamp01(0.5f * Sfx.Master); }
+        }
+        float AutoClipRps => autoSrc && autoSrc.clip ? 10f / autoSrc.clip.length : 10f; // the loop holds 10 shots
+        void AutoStart()
+        {
+            if (!autoSrc) autoSrc = Sfx.Loop("rifle_auto_loop", "rifle auto", true);
+            if (!autoSrc || !autoSrc.clip) return;
+            autoOn = true; AutoLoops++; Heard.TryGetValue("rifle_auto_loop", out int n); Heard["rifle_auto_loop"] = n + 1;
+            autoSrc.transform.position = Muzzle; autoSrc.pitch = Mathf.Clamp(rifleRps / AutoClipRps, 0.5f, 2f); autoSrc.volume = Mathf.Clamp01(0.5f * Sfx.Master);
+            autoSrc.time = 0f; autoSrc.Play();
+        }
         void CursorFree(bool free) { Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = free; }
 
         public void SetFrame(GunFrame f, bool quiet = false)
@@ -567,7 +607,8 @@ namespace GE.Survival.Loop.GunPlay
             var aimPt = AimPoint(out _); var o = Muzzle; var d0 = (aimPt - o).normalized;
             var d = RifleCone(d0, (rifleSpreadDeg + Bloom) * (Aiming ? 0.5f : 1f)); // aiming halves the cone
             int many = 1 + 2 * Count(GunMod.Spread); float k = Pow(GunMod.Spread); blastSndN = 0;
-            Snd("rifle_shot", "tool_break", o, 0.5f, Random.Range(1.03f, 1.1f));
+            if (rifleLoopSound && Has("rifle_auto_loop")) { if (!autoOn) AutoStart(); if (!autoOn) Snd("rifle_auto_shot", "rifle_shot", o, 0.5f, Random.Range(0.97f, 1.04f)); }
+            else Snd("rifle_auto_shot", "rifle_shot", o, 0.5f, Random.Range(0.97f, 1.04f)); // one recorded shot a round (the loop off)
             if (f.Mag < rifleLowAt) { LowTicks++; Snd("rifle_empty", "cant_thud", o, 0.2f, 1.7f); } // the last rounds: a dry tick under each shot
             for (int i = 0; i < many; i++) Pellet(o, Quaternion.AngleAxis((i - (many - 1) * 0.5f) * spreadDeg, Vector3.up) * d, rifleDamage * k);
             Bloom = Mathf.Min(rifleBloomMaxDeg, Bloom + rifleBloomPerShot); BloomMaxSeen = Mathf.Max(BloomMaxSeen, Bloom);
@@ -778,6 +819,7 @@ namespace GE.Survival.Loop.GunPlay
         bool AxeHit(Vector3 at)
         {
             if (FrameNow != GunFrame.Axe) return axeHitOrig != null && axeHitOrig(at);
+            if (MoveAct.Busy) { BusyNos++; Say(BusyLine = BusyWhy()); return true; } // MOVE-1: a strike that comes due while he dives or is down: swallowed
             if (Melee()) { EnemySwings++; LoopCraft.ExtraStrikes++; return true; } // an enemy hit wears the axe like a wood strike (Lead 12-19)
             var wood = axeTargetOrig?.Invoke();
             if (wood is Vector3 wp && axeHitOrig != null) { WoodChops++; axeHitOrig(wp); return true; } // the wood rule as it is (its own sounds, wear, refusals)
@@ -1027,6 +1069,7 @@ namespace GE.Survival.Loop.GunPlay
                 Slide(x + 14f, py + 92f, $"spread grows {rifleBloomPerShot:0.00} deg a round", ref rifleBloomPerShot, 0f, 1.5f); Slide(x + 284f, py + 92f, $"to at most +{rifleBloomMaxDeg:0.0} deg", ref rifleBloomMaxDeg, 0f, 12f);
                 Slide(x + 554f, py + 92f, $"settles {rifleSettleDegPerS:0} deg/s on release", ref rifleSettleDegPerS, 1f, 60f);
                 Slide(x + 14f, py + 138f, $"view kick {rifleKickDeg:0.00} deg a round", ref rifleKickDeg, 0f, 3f);
+                rifleLoopSound = GUI.Toggle(new Rect(x + 284f, py + 132f, 520f, 22f), rifleLoopSound, " sound: the recorded burst loop + tail (off: one recorded shot a round)", small);
                 burstOncePerPull = GUI.Toggle(new Rect(x + 284f, py + 156f, 520f, 22f), burstOncePerPull, " one burst blast per enemy per pull (rule 2; a pull = a round)", small);
                 GUI.Label(new Rect(x, y + ph - 30f, pw, 26f), "each frame keeps its own slots: 1 / 2 / 3 / 4 switch (K closes)", line);
                 return;
