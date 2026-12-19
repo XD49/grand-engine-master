@@ -28,7 +28,7 @@ namespace GE.Survival.Swarm
         [Tooltip("A wave: this many at the first pulse, this many at the last (Lead 12-19: the end must overwhelm, 30-40 a wave); shape thaw^wavePow")] public Vector2 wave = new Vector2(2f, 16f); public float wavePow = 1.5f;
         [Tooltip("A wave splits into groups of at most this many (clumps and lines), from up to this many sides")] public int groupMax = 6, sidesMax = 4;
         [Tooltip("At most this many alive at once (SWARM-5: 80, bigger and harder; the swarm's budget is 200); at most this many spawned in all")] public int maxAlive = 80, totalMax = 240;
-        [Tooltip("Wall breakers: from this thaw, one every this many pulses, at most this many alive (0 = none)")] public float breakerFrom = 0.5f; public int breakerEvery = 4, breakersMax = 2;
+        [Tooltip("Wall breakers: from this thaw, one every this many pulses, at most this many alive (0 = none)")] public float breakerFrom = 0.5f; public int breakerEvery = 4, breakersMax = 1; // 1 (director 12-19: the second breaker is what kills a solo player; it returns later as a harder step)
         [Tooltip("Waves come from this far out round the site, m; never nearer the player than this, m")] public Vector2 spawnM = new Vector2(40f, 55f); public float notNearPlayerM = 25f;
         [Tooltip("Take: within this, m, aimed within this flat angle, deg; hold F this long, s")] public float takeM = 2.8f, takeDeg = 22f, takeHoldS = 1.2f;
         [Tooltip("SWARM-2: the fire counts as lit while a flame burns within this of the fire spot, m (embers alone = out)")] public float litM = 2.5f;
@@ -73,10 +73,11 @@ namespace GE.Survival.Swarm
         void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); }
         // SWARM-5: a scene saved with the old defaults (200 alive, 600 in all, waves 4-40, groups of 12) gets the new ones; a value
         // someone set by hand stays (the scene file is not touched)
-        [SerializeField, HideInInspector] int swarm5;
+        [SerializeField, HideInInspector] int swarm5, swarm5b;
         void Swarm5()
         {
-            if (swarm5 != 0) return; swarm5 = 1; var S = settings;
+            var S = settings; if (swarm5b == 0) { swarm5b = 1; if (S.breakersMax == 2) S.breakersMax = 1; } // the old default in saved scenes
+            if (swarm5 != 0) return; swarm5 = 1;
             if (S.maxAlive == 200) S.maxAlive = 80; if (S.totalMax == 600) S.totalMax = 240; if (S.wave == new Vector2(4f, 40f)) S.wave = new Vector2(2f, 16f); if (S.groupMax == 12) S.groupMax = 6;
         }
         void OnDisable() { All.Remove(this); if (claimant == this) claimant = null; }

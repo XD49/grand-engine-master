@@ -32,7 +32,8 @@ namespace GE.Survival.Swarm
         [Tooltip("SWARM-5: the ones without a hunt ticket: shares that raid the fire (drag wood), gnaw walls, guard the site (the fire or a dropped core)")] public float fireW = 0.45f, wallW = 0.35f, guardW = 0.2f;
         [Tooltip("SWARM-5: a gnawer looks for a standing wall within this of the site, m; a guard walks round the site this far out, m, at this, deg/s")] public float wallSeekM = 40f, guardM = 7f, guardDegS = 10f;
         [Tooltip("SWARM-5: the call of one that takes a refilled hunt ticket: loudness (placeholder sound)")] public float callVol = 0.5f;
-        public float pressMOf(SwarmRig r) => r ? r.settings.pressM : 2.5f;
+        [Tooltip("SWARM-5 (Lead 12-19): only biters come closer to him than this, m, measured to the body's edge; the other hunters circle outside it")] public float keepOutM = 2.5f;
+        public float pressMOf(SwarmRig r) => keepOutM + (r ? r.BodyM.x * 0.5f : 0.5f) + 0.2f; // the ring's centre radius
         [Tooltip("CORE-DROP: after he wakes they neither pick him up nor bite for this long, s")] public float wokeGraceS = 8f;
         [Tooltip("SWARM-2: they go for the player (the nearest living one) within this, m, before the fire; keep on him this long after he leaves it, s")] public float reachM = 25f, reachHoldS = 3f;
         [Tooltip("SWARM-5: unused (the fire raiders are the fire role now). Was: one in this many is a biter (goes for the fire); notices a burning piece within this, m")] public int biterEvery = 3; public float fireNoticeM = 14f;
@@ -105,8 +106,13 @@ namespace GE.Survival.Swarm
             Tracks();
             Bed(me);
             LifeMs = (float)sw.Elapsed.TotalMilliseconds;
+            // SWARM-5 (Coder 2 12-19: one 320 ms frame a run on the laptop): any frame over 100 ms is logged with the swarm's share, so the
+            // next run names it (not the swarm if rig + life are small; a GC collection or a first-use load if their counts moved)
+            float fms = Time.unscaledDeltaTime * 1000f; int gc = System.GC.CollectionCount(0);
+            if (fms > 100f && Time.frameCount > 30 && spikeN < 20) { spikeN++; Debug.Log($"SWARM-SPIKE {fms:0} ms frame {Time.frameCount} t {Time.time:0.0}: swarm rig {rig.UpdateMs:0.00} ms (flow slice {rig.FlowSliceMs:0.00}), life {LifeMs:0.00} ms, alive {rig.Alive}, gc0 +{gc - gcLast}, calls {Calls}, refills {Refills}, bites {Bites}"); }
+            gcLast = gc;
         }
-        public float LifeMs { get; private set; } // read-out: this script's CPU this frame, ms
+        int spikeN, gcLast; public float LifeMs { get; private set; } // read-out: this script's CPU this frame, ms
 
         // ---- sight: a clear line from its eye to the player's chest, round-robin; chase while seen lately ----
         // SWARM-1c: the core's pulse calls every live one within r to the player (as if it saw him); Lost (the core escaped) = none sees
@@ -171,7 +177,7 @@ namespace GE.Survival.Swarm
             if (refill && pi >= 0 && pi < pools.Count) pools[pi].Refill.Add(Time.time + settings.refillS);
             rig.Ring[k] = 0f; if (rig.IsAlive(k) && rig.Doing[k] == SwarmRig.Mode.Chase) rig.Doing[k] = SwarmRig.Mode.Run;
         }
-        void DropBite(int k) { if (biteOf[k] >= 0) { biteOf[k] = -1; biteT[k] = Time.time; if (huntOf[k] >= 0) rig.Ring[k] = settings.pressMOf(rig); } waitFrom[k] = -1f; }
+        void DropBite(int k) { if (biteOf[k] >= 0) { biteOf[k] = -1; biteT[k] = Time.time; if (huntOf[k] >= 0) { rig.Ring[k] = settings.pressMOf(rig); var b = rig.Pos[k] - (rig.Host != null && rig.Host.Player ? rig.Host.Player.transform.position : rig.Target); rig.RingDeg[k] = Slot(huntOf[k], Mathf.Atan2(b.x, b.z) * Mathf.Rad2Deg, k); } } /* back to the ring: a free place on it (its old one may be taken) */ waitFrom[k] = -1f; }
         readonly List<int> cand = new List<int>();
         // SWARM-5: its place on the ring: the bearing (in 10 deg steps) with the widest gap to the other hunters' places, not far round from where it is
         float Slot(int pi, float own, int self)
@@ -180,8 +186,9 @@ namespace GE.Survival.Swarm
             for (int a = 0; a < 36; a++)
             {
                 float ang = own + (a - 18) * 10f, gap = 180f;
-                for (int k = 0; k < rig.Count; k++) if (k != self && Holds(k) && huntOf[k] == pi && rig.IsAlive(k)) gap = Mathf.Min(gap, Mathf.Abs(Mathf.DeltaAngle(ang, rig.RingDeg[k])));
+                for (int k = 0; k < rig.Count; k++) if (k != self && Holds(k) && huntOf[k] == pi && biteOf[k] < 0 && rig.IsAlive(k)) gap = Mathf.Min(gap, Mathf.Abs(Mathf.DeltaAngle(ang, rig.RingDeg[k])));
                 float sc = gap - 0.25f * Mathf.Abs(Mathf.DeltaAngle(ang, own));
+                if (rig.CamKeepC > 0f && Vector3.Dot(Quaternion.Euler(0f, ang, 0f) * Vector3.forward, rig.CamBack) > rig.CamCos - 0.1f) sc -= 200f; // not in the camera's wedge
                 if (sc > bs) { bs = sc; best = ang; }
             }
             return best;
@@ -281,12 +288,27 @@ namespace GE.Survival.Swarm
             }
         }
         // seen: hunters and biters read apart from the raiders (the rig draws it); the bite wind-up
+        readonly int[] ringN = new int[8];
         void Looks(float now)
         {
+            // the keep-out: centre distance the non-biters keep (the slider is to the shell's edge); the ring widens so its hunters fit
+            // side by side without overlapping (n x keep-apart round it)
+            rig.KeepOutC = settings.keepOutM > 0f ? settings.keepOutM + rig.BodyM.x * 0.5f : 0f;
+            // the camera's wedge (Lead 12-19: from his view they stood over the camera): behind him, out to past the camera
+            var cam = rig.Host != null && rig.Host.Camera ? rig.Host.Camera.transform : (Camera.main ? Camera.main.transform : null);
+            if (cam && rig.Host.Player && rig.KeepOutC > 0f)
+            {
+                var cb2 = cam.position - rig.Host.Player.transform.position; cb2.y = 0f; float cd = cb2.magnitude;
+                if (cd > 0.3f) { rig.CamBack = cb2 / cd; rig.CamKeepC = cd + rig.BodyM.x * 0.5f + 0.4f; } else rig.CamKeepC = 0f;
+            }
+            else rig.CamKeepC = 0f;
+            System.Array.Clear(ringN, 0, ringN.Length);
+            for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && Holds(k) && biteOf[k] < 0 && huntOf[k] < ringN.Length) ringN[huntOf[k]]++;
             for (int k = 0; k < rig.Count; k++)
             {
                 if (!rig.IsAlive(k)) { rig.Look[k] = 0; rig.Wind[k] = 0f; continue; }
-                bool h = Holds(k); rig.Look[k] = (byte)(!h ? 0 : biteOf[k] >= 0 ? 2 : 1);
+                bool h = Holds(k); rig.Look[k] = (byte)(!h ? 0 : biteOf[k] >= 0 ? 2 : now < rig.BackUntil[k] ? 3 : 1);
+                if (h && biteOf[k] < 0 && rig.Ring[k] > 0f && huntOf[k] < ringN.Length) rig.Ring[k] = Mathf.Max(settings.pressMOf(rig), ringN[huntOf[k]] * rig.ApartM / (2f * Mathf.PI));
                 rig.Wind[k] = h && biteOf[k] >= 0 && biteT0[k] > 0f && !landed[k] ? Mathf.Clamp01((now - biteT0[k]) / Mathf.Max(0.05f, settings.biteWindS)) : 0f;
             }
         }
@@ -403,7 +425,7 @@ namespace GE.Survival.Swarm
                 {
                     var end = End(p, rig.Pos[k]); rig.Goal[k] = end;
                     var d = end - rig.Pos[k]; d.y = 0f;
-                    if (d.sqrMagnitude < 0.7f * 0.7f)
+                    if (d.sqrMagnitude < 0.7f * 0.7f * rig.SizeK * rig.SizeK) // SWARM-5: the bigger body's mouth is further from its middle
                     {
                         var away = p.Mid - FireAt(p.Mid); away.y = 0f; if (away.sqrMagnitude < 0.01f) away = -(p.Mid - rig.Pos[k]); away.y = 0f;
                         rig.Doing[k] = SwarmRig.Mode.Drag; rig.Goal[k] = rig.Pos[k] + away.normalized * S.dragM; dragT[k] = now; Drags++; rig.LungeT[k] = now;
@@ -414,7 +436,7 @@ namespace GE.Survival.Swarm
                 {
                     // the piece hangs from its jaws, trailing behind it (it backs away facing the fire)
                     var fwd = Quaternion.Euler(0f, rig.Yaw(k), 0f) * Vector3.forward;
-                    var mouth = rig.Pos[k] + fwd * 0.45f; var mid = mouth + fwd * (p.Len * 0.5f);
+                    var mouth = rig.Pos[k] + fwd * 0.45f * rig.SizeK; var mid = mouth + fwd * (p.Len * 0.5f);
                     fire.PlaceAt(p, mid, fwd, false);
                     var d = rig.Goal[k] - rig.Pos[k]; d.y = 0f;
                     if (d.sqrMagnitude < 0.4f * 0.4f || now - dragT[k] > 6f) { fire.PlaceAt(p, mid, fwd, true); Let(k); }

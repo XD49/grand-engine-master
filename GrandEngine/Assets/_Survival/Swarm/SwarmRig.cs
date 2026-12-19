@@ -39,7 +39,8 @@ namespace GE.Survival.Swarm
         [Tooltip("SWARM-5: body size x this (shell, legs, belly height, keep-apart distance, the gun's hit box)")] public float size = 1.5f;
         [Tooltip("SWARM-5: run speed = the player's walk speed x a share in this range per group (off: speedMs as set); the walk is read from the player's mover at the start")] public bool walkSpeed = true; public Vector2 walkShare = new Vector2(0.92f, 1.08f);
         [Tooltip("SWARM-5: snow slows them as it slows him (his own snow rule at their feet)")] public bool snowSlows = true;
-        [Tooltip("SWARM-5: a hunter without a bite ticket keeps this far from him, m, and circles at this, deg/s")] public float pressM = 2.5f, circleDegS = 28f;
+        [Tooltip("SWARM-5: shells never come closer than this share of the keep-apart (a hard floor)")] public float hardShare = 0.8f;
+        [Tooltip("SWARM-5: unused (SwarmLife's keep-out sets the ring now); circles at this, deg/s")] public float pressM = 2.5f, circleDegS = 28f;
         [Tooltip("Fan-out: how far each steers sideways off the flow line (0 = one file down the flow)")] [Range(0f, 1f)] public float fanShare = 0.4f;
         [Tooltip("Fan-out: the most a lane turns off the straight line at share 1, deg")] public float fanDeg = 60f;
         [Tooltip("Fan-out fades from full beyond the far, to none inside the near, m from the target")] public Vector2 fanFadeM = new Vector2(5f, 14f);
@@ -71,6 +72,8 @@ namespace GE.Survival.Swarm
         // SWARM-5 part 2: how it reads (0 a raider, 1 a hunter, 2 a biter), its bite wind-up (0..1), backing off after a hit till,
         // its own run target (a wall-gnawer's wall, a guard's place round the site)
         public readonly byte[] Look = new byte[Max]; public readonly float[] Wind = new float[Max], BackUntil = new float[Max];
+        public float KeepOutC; public Vector3 CamBack; public float CamKeepC, CamCos = 0.82f; // SWARM-5: the wedge from him to his camera (no non-biter stands in it)
+        float KeepOf(Vector3 dmUnit) => CamKeepC > KeepOutC && Vector3.Dot(dmUnit, CamBack) > CamCos ? CamKeepC : KeepOutC; // SWARM-5: centre distance from him the non-biters keep out of (SwarmLife sets it: keep-out + half a body)
         public readonly Vector3[] RunTo = new Vector3[Max]; public readonly byte[] HasRunTo = new byte[Max];
         public float WalkMs { get; private set; } // SWARM-5 read-out: the player's walk speed the bodies were set from, m/s (0 = not read)
         public float SizeK => Mathf.Max(0.2f, settings.size);
@@ -270,6 +273,46 @@ namespace GE.Survival.Swarm
 
         // ---------------- the spatial hash (keeping apart) ----------------
         int[] hashHead, hashNext;
+        public bool InWindowPub(Vector3 p) => InWindow(p);
+        // SWARM-5 (Lead 12-19, bodies piled on him): after the moves, any two shells closer than the hard floor are set apart (each half the
+        // overlap, twice over), then the non-biters are put back outside his keep-out. Bodies never stand in each other or on him.
+        public int Relaxed { get; private set; }
+        bool Open(Vector3 a, Vector3 b) { if (!InWindow(a) || !InWindow(b)) return true; int ia = Idx(a), ib = Idx(b); return ia == ib || (StepCost(ia, ib) >= 0 && wall[ib] == 0); } // never set into a closed cell
+        void Relax(Vector3 me, float hardM, int hn, GroundData g)
+        {
+            Relaxed = 0; float h2 = hardM * hardM;
+            for (int it = 0; it < 3; it++)
+            {
+                Hash();
+                for (int k = 0; k < Count; k++)
+                {
+                    if (alive[k] == 0 || !InWindow(Pos[k]) || Doing[k] == Mode.Drag) continue;
+                    var c = CellOf(Pos[k]);
+                    for (int dz = -hn; dz <= hn; dz++)
+                        for (int dx = -hn; dx <= hn; dx++)
+                        {
+                            int x = c.x + dx, z = c.y + dz; if (x < 0 || z < 0 || x >= fnx || z >= fnz) continue;
+                            for (int o = hashHead[z * fnx + x]; o >= 0; o = hashNext[o])
+                            {
+                                if (o <= k || Doing[o] == Mode.Drag) continue; var d = Pos[k] - Pos[o]; d.y = 0f; float d2 = d.sqrMagnitude; if (d2 >= h2) continue;
+                                float dd = Mathf.Sqrt(d2); var n = dd > 1e-4f ? d / dd : new Vector3(Mathf.Cos(k), 0f, Mathf.Sin(k));
+                                // a biter squeezing past a ring hunter takes the whole step (the ring holds its place at the keep-out)
+                                float wk = Look[k] == 2 && Look[o] != 2 ? 1f : Look[o] == 2 && Look[k] != 2 ? 0f : 0.5f;
+                                var corr = n * (hardM - dd); var pk = Pos[k] + corr * wk; var po = Pos[o] - corr * (1f - wk);
+                                if (Open(Pos[k], pk)) Pos[k] = pk; if (Open(Pos[o], po)) Pos[o] = po; Relaxed++;
+                            }
+                        }
+                }
+                if (KeepOutC > 0f && Host.Player)
+                    for (int k = 0; k < Count; k++)
+                    {
+                        if (alive[k] == 0 || Look[k] == 2) continue; var dm = Pos[k] - me; dm.y = 0f; float dl = dm.magnitude;
+                        var o = dl > 1e-3f ? dm / dl : Quaternion.Euler(0f, yaw[k], 0f) * Vector3.back; float ko = KeepOf(o); if (dl >= ko) continue;
+                        var pk = Pos[k]; pk.x = me.x + o.x * ko; pk.z = me.z + o.z * ko; if (Open(Pos[k], pk)) Pos[k] = pk;
+                    }
+            }
+            for (int k = 0; k < Count; k++) if (alive[k] != 0) { var p = Pos[k]; p.y = g.SurfaceHeight(p.x, p.z); Pos[k] = p; }
+        }
         void Hash()
         {
             for (int i = 0; i < hashHead.Length; i++) hashHead[i] = -1;
@@ -309,7 +352,7 @@ namespace GE.Survival.Swarm
             Keep(main, Target);
             Chasers = 0; for (int k = 0; k < Count; k++) if (alive[k] != 0 && Doing[k] == Mode.Chase) Chasers++;
             if (!FollowPlayer && Chasers > 0 && Host.Player) Keep(toPlayer, me);
-            Hash(); stuck = 0;
+            Hash(); stuck = 0; float hardM = ApartM * S.hardShare; int hn = Mathf.Max(1, Mathf.CeilToInt(ApartM / fc));
             float apartM = ApartM, apart2 = apartM * apartM, turn = S.turnDeg * dt;
             for (int k = 0; k < Count; k++)
             {
@@ -327,7 +370,7 @@ namespace GE.Survival.Swarm
                 // other side of a sleeper's block: the straight line ran them into the block and they stood there)
                 // SWARM-5: a hunter heads for its own place on the ring (its bearing) once the line there is clear: they come in from
                 // all sides, not down one file; one backing off, and a raider near its own target (a wall, a guard place), the same
-                else if (back || ((ring || own) && dist < (ring ? 25f : 12f) && Mathf.Abs(tgt.y - p.y) < 2f && LineOpen(p, tgt))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
+                else if (back || (ring && dist < 25f && Mathf.Abs(tgt.y - p.y) < 2f && LineOpen(p, tgt)) || (own && OwnLine(k, p, tgt, to, dist))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else if (m == Mode.Go || m == Mode.Drag || (dist < 6f && Mathf.Abs(tgt.y - p.y) < 1f && (GateOldMove || LineOpen(p, tgt)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else
                 {
@@ -344,23 +387,35 @@ namespace GE.Survival.Swarm
                 if (ring) run = Mathf.Min(run, 0.6f + dist * 2.5f); // eases onto its place on the ring, then walks round with it (never stands)
                 Vector3 want = new Vector3(f.x, 0f, f.y) * (dist > stopAt ? run : 0f);
                 // keep apart: the 3x3 cells round it
-                Vector3 push = Vector3.zero;
+                Vector3 push = Vector3.zero, hard = Vector3.zero;
                 if (InWindow(p))
                 {
                     var c = CellOf(p);
-                    for (int dz = -1; dz <= 1; dz++)
-                        for (int dx = -1; dx <= 1; dx++)
+                    for (int dz = -hn; dz <= hn; dz++) // SWARM-5: the cells within the keep-apart (x1.5 bodies: 1.35 m, over one 1 m cell)
+                        for (int dx = -hn; dx <= hn; dx++)
                         {
                             int x = c.x + dx, z = c.y + dz; if (x < 0 || z < 0 || x >= fnx || z >= fnz) continue;
                             for (int o = hashHead[z * fnx + x]; o >= 0; o = hashNext[o])
                             {
                                 if (o == k) continue; var d = p - Pos[o]; d.y = 0f; float d2 = d.sqrMagnitude;
-                                if (d2 < apart2 && d2 > 1e-6f) { float dd = Mathf.Sqrt(d2); push += d / dd * (apartM - dd); }
+                                if (d2 < apart2 && d2 > 1e-6f) { float dd = Mathf.Sqrt(d2); push += d / dd * (apartM - dd); if (dd < hardM) hard += d / dd * (hardM - dd) * 0.5f; }
                             }
                         }
                 }
                 var v = Vector3.MoveTowards(Vel[k], want + push * S.apartPush, 18f * dt);
-                var np = p + v * dt;
+                var np = p + v * dt; hard = Vector3.ClampMagnitude(hard, 4f * dt * Mathf.Max(1f, run)); // SWARM-5: shells never sink into each other (a hard floor under the soft keep-apart)
+                if (KeepOutC > 0f && Look[k] != 2 && Host.Player)
+                {   // SWARM-5 (Lead 12-19): only a biter steps inside his keep-out ring; the rest stay out (their shell's edge KeepOut from him)
+                    var dm = np - me; dm.y = 0f; float dl = dm.magnitude; var o = dl > 1e-3f ? dm / dl : Quaternion.Euler(0f, yaw[k], 0f) * Vector3.back; float ko = KeepOf(o);
+                    if (dl < ko) { np.x = me.x + o.x * ko; np.z = me.z + o.z * ko; dl = ko; }
+                    float inward = -Vector3.Dot(hard, o);
+                    if (inward > 0f && dl + Vector3.Dot(hard, o) < ko)
+                    {   // pushed in against the keep-out by one outside it (lined up from him): it steps aside round the ring instead
+                        var tg = Vector3.Cross(Vector3.up, o); float sd = Vector3.Dot(hard, tg); if (Mathf.Abs(sd) < 1e-4f) sd = (k & 1) == 0 ? 1f : -1f;
+                        hard = hard + o * inward + tg * Mathf.Sign(sd) * inward;
+                    }
+                }
+                np += hard; var held = np - (p + v * dt); np = p + v * dt; // the keep-out and the hard floor: put on after the ground's say below
                 if (!scramble && InWindow(p) && InWindow(np))
                 {
                     int a = Idx(p), b = Idx(np);
@@ -378,6 +433,12 @@ namespace GE.Survival.Swarm
                     }
                     else if (a != b) { float rise = hgt[b] - hgt[a]; if (rise > 0f) { float slow = Mathf.Clamp(1f - S.climbSlow * rise / fc, 0.4f, 1f); v *= slow; np = p + v * dt; } }
                 }
+                if (held != Vector3.zero)
+                {   // on top of the step the ground allowed, unless it would put it into a closed cell
+                    var q2 = np + held;
+                    if (!InWindow(np) || !InWindow(q2)) np = q2;
+                    else { int a2 = Idx(np), b2 = Idx(q2); if (a2 == b2 || (StepCost(a2, b2) >= 0 && wall[b2] == 0)) np = q2; }
+                }
                 Vel[k] = v; p = np;
                 if (!g.Contains(p.x, p.z)) { p.x = Mathf.Clamp(p.x, g.Origin.x + 0.5f, g.Origin.x + g.SizeX - 0.5f); p.z = Mathf.Clamp(p.z, g.Origin.y + 0.5f, g.Origin.y + g.SizeZ - 0.5f); }
                 p.y = g.SurfaceHeight(p.x, p.z); Pos[k] = p;
@@ -387,6 +448,7 @@ namespace GE.Survival.Swarm
                 else if (m == Mode.Chase && dist > 0.1f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, turn);
                 gait[k] += hs * dt * S.stepsPerM * Mathf.PI * 2f;
             }
+            if (!Frozen) Relax(me, hardM, hn, g);
             Colliders();
             Dead(dt);
             Draw();
@@ -438,6 +500,16 @@ namespace GE.Survival.Swarm
         public static bool GateOldMove; // gates: the movement before SWARM-2 (to show the stuck cause)
         public int Slides; // read-out (gates): moves turned into a slide along a closed cell
         // the straight line p -> q crosses no closed step (half-metre steps on the grid)
+        // SWARM-5 (Coder 2 12-19: gnawers sat at the fire 30 m from their wall): a raider with its own target (a wall, a guard place) walks
+        // straight at it whenever the line is clear, at any range; the line is checked to 1 m short of it (the target is often IN a wall
+        // cell, which closed every line), once each 0.4 s per body
+        readonly float[] lineT = new float[Max]; readonly byte[] lineOk = new byte[Max];
+        bool OwnLine(int k, Vector3 p, Vector3 tgt, Vector3 to, float dist)
+        {
+            float now = Time.time; if (now < lineT[k]) return lineOk[k] != 0;
+            lineT[k] = now + 0.4f + (k % 7) * 0.01f; var end = dist > 1.2f ? tgt - to / dist * 1f : p;
+            lineOk[k] = (byte)(LineOpen(p, end) ? 1 : 0); return lineOk[k] != 0;
+        }
         bool LineOpen(Vector3 p, Vector3 q)
         {
             if (!InWindow(p) || !InWindow(q)) return true; var d = q - p; d.y = 0f; int n = Mathf.CeilToInt(d.magnitude / (fc * 0.5f)); int a = Idx(p);
@@ -554,11 +626,13 @@ namespace GE.Survival.Swarm
                 float bob = Mathf.Abs(Mathf.Sin(gait[k])) * 0.04f, lunge = Mathf.Clamp01(1f - (now - LungeT[k]) / 0.35f), l2 = Mathf.Sin(lunge * Mathf.PI);
                 float fl = flinchK[k] > 0f ? Mathf.Sin(Mathf.Clamp01((now - hitT[k]) / 0.24f) * Mathf.PI) * flinchK[k] * S.flinchDeg : 0f; // SWARM-4: it rears back from a hit it lives through
                 // SWARM-5: a hunter carries its head up and its eye burns hot; a biter winding up rears higher and draws back, the eye flaring
-                float wd = Wind[k], headUp = Look[k] >= 1 ? 9f : 0f, wr = Mathf.SmoothStep(0f, 1f, wd) * 26f;
+                bool hot = Look[k] == 1 || Look[k] == 2; float wd = Wind[k], headUp = hot ? 9f : 0f, wr = Mathf.SmoothStep(0f, 1f, wd) * 26f;
                 var rot = Quaternion.Euler(-l2 * 25f - fl - headUp - wr + (Doing[k] == Mode.Drag ? 12f : 0f), yaw[k], 0f); var c = Pos[k] + Vector3.up * (belly + bm.z * 0.5f + bob * z + wd * 0.08f * z) + rot * Vector3.forward * ((l2 * 0.35f - wd * 0.18f) * z);
                 bool flash = now - hitT[k] < 0.09f;
                 (flash ? mFlash : mBody).Add(Matrix4x4.TRS(c, rot, new Vector3(bm.y, bm.z, bm.x)));
-                (Look[k] >= 1 ? mHot : mEye).Add(Matrix4x4.TRS(c + rot * new Vector3(0f, bm.z * 0.25f, bm.x * 0.5f), rot, Vector3.one * (Look[k] >= 1 ? 0.17f + 0.1f * wd : 0.12f) * z));
+                // a hunter backing off (Look 3): its eye gutters (dim, flickering) while it backs away facing him
+                float es = hot ? 0.17f + 0.1f * wd : Look[k] == 3 ? (Mathf.Sin(now * 31f + k) > -0.2f ? 0.07f : 0.02f) : 0.12f;
+                (hot ? mHot : mEye).Add(Matrix4x4.TRS(c + rot * new Vector3(0f, bm.z * 0.25f, bm.x * 0.5f), rot, Vector3.one * es * z));
                 for (int l = 0; l < 4; l++)
                 {
                     var h = hips[l]; var hip = c + rot * new Vector3(h.x * bm.y, -bm.z * 0.3f, h.z * bm.x);
