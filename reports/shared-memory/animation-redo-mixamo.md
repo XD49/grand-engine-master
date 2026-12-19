@@ -16,3 +16,5 @@ Director, 20 Dec 2026 morning, after seeing the rifle stills (hands open, rifle 
 **How to apply:** keep the plain grey look. Lead's proposed order (his to change): rifle + locomotion first, then actions (reload, climb, fall, hit, death), then carrying/building, which Mixamo covers poorly. Shared settings, never siege-only ([[playground-standard]]). See [[character-motion-heavy-loaded]] for the wanted weight.
 
 12-20: director confirmed the order (rifle + movement, then actions, then carrying/building) and said yes to downloading the base mesh. CGTrader's Download button asks for a login (Google / Facebook / email): the Lead cannot sign in, waiting for him to sign in in the browser pane (tab is open on the model page).
+
+12-20 browser pane limits found: CGTrader signed in and the download page lists Base Meshes.zip (313 KB), Male.fbx (90 KB), Female.fbx, OBJs, but clicking the download arrow in the browser pane saves NO file (request aborted, nothing in Downloads). mixamo.com navigation in the pane was denied. So downloads need the director's own click, or Claude in Chrome if he agrees.
