@@ -61,7 +61,9 @@ controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 17 st
 prefab: Assets/_Survival/Anim/Mix/Mannequin_v03.prefab (a variant of the FBX: the 15 zone meshes are its children; a garment hides a zone by turning its renderer off), grey material on
 rifle fit, right: the rifle moved 5.8 cm so the pistol grip stands in the closed fist; the fingers' curl axis is 12 deg off the rifle's upright (the grip box leans 18)
 rifle fit, left: the wrist's place moved 4.8 cm and turned 27 deg from the clip's own hand, so the fore-end lies in the cupped fingers, 24 cm ahead of the grip hand
-rifle: from 'idle aiming': palms 0.26 m apart; the line points -16 deg from the body's front, +5 deg up; right palm 1.30 m high, head 1.57 m; right-hand bone scale 1
+rifle at the ready ('idle'): points -16 deg from the body's front, +5 deg up; the spine takes out 60% of -16
+thumbs: Art's joint turns read from the pose files: L 3/3, R 3/3 (3 each = found)
+rifle: from 'idle aiming': palms 0.26 m apart; the line points -16 deg from the body's front, +5 deg up; right palm 1.30 m high, head 1.51 m; right-hand bone scale 1
 natural speed (playback 1) by gait and direction, m/s:
   walk            forward 1.91  forward right 1.88  right 1.85  backward right 1.91  backward 1.98  backward left 1.91  left 1.89  forward left 1.91
   run             forward 4.74  forward right 4.97  right 4.87  backward right 4.72  backward 4.73  backward left 4.71  left 4.68  forward left 4.64

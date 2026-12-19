@@ -43,6 +43,18 @@ namespace GE.Survival.AnimMix
             Add("rifle", "finger poses (0 = the clip's open hand)", 0f, 1f, () => x.handPose, v => x.handPose = v);
             Add("rifle", "fingers close / open in, s", 0.02f, 0.6f, () => x.gripS, v => x.gripS = v);
             Add("rifle", "left hand lower under the fore-end, m", -0.03f, 0.06f, () => x.leftDown, v => x.leftDown = v, "0.000");
+            Add("rifle", "thumbs set on the bones (Art's angles)", 0f, 1f, () => x.thumbDirect, v => x.thumbDirect = v);
+            Add("rifle", "left thumb up the side of the fore-end", 0f, 1f, () => x.leftThumbUp, v => x.leftThumbUp = v);
+            Add("aim", "not aiming: spine turn so the rifle points along the view, share", 0f, 1.5f, () => x.restYawShare, v => x.restYawShare = v);
+            Add("feet", "foot lock (0 off, 1 on)", 0f, 1f, () => x.lockFeet ? 1f : 0f, v => x.lockFeet = v > 0.5f, "0");
+            Add("feet", "lock: toe counts as down within, m", 0.01f, 0.1f, () => x.plantBand, v => x.plantBand = v, "0.000");
+            Add("feet", "lock: toe slower than this share of the body", 0.1f, 1f, () => x.plantSpeedShare, v => x.plantSpeedShare = v);
+            Add("feet", "lock: release when pulled this far, m", 0.05f, 0.5f, () => x.lockReleaseDist, v => x.lockReleaseDist = v);
+            Add("feet", "lock: blend back to the clip in, s", 0.02f, 0.4f, () => x.lockBlendOut, v => x.lockBlendOut = v);
+            Add("feet", "lock: crouch rule this many times wider", 1f, 4f, () => x.crouchLockLoose, v => x.crouchLockLoose = v);
+            Add("feet", "feet on their own ground (0 off, 1 on)", 0f, 1f, () => x.groundFeet ? 1f : 0f, v => x.groundFeet = v > 0.5f, "0");
+            Add("feet", "hips drop at most, m", 0f, 0.4f, () => x.maxHipDrop, v => x.maxHipDrop = v);
+            Add("feet", "foot tilts to the slope, share", 0f, 1f, () => x.footTilt, v => x.footTilt = v);
             Add("bench", "crouch: share of the walk speed", 0.2f, 1f, () => x.crouchShare, v => x.crouchShare = v);
             Add("bench", "hop height, m", 0f, 1f, () => x.hopM, v => x.hopM = v);
             Add("bench", "hop time, s", 0.3f, 1.2f, () => x.hopS, v => x.hopS = v);

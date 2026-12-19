@@ -2,7 +2,31 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
-## Gaps first
+## ANIM-1c (Lead's six items), gaps first
+
+Gaps:
+
+1. **Crouch backward is still 44% slide, crouch forward-left 28%** (target about 20%). The other crouch rows are 0-12%. The lock holds 60-67% of the crouch foot-frames, but these two clips drag the foot while the meter counts it as down. A wider crouch rule (slider "lock: crouch rule this many times wider", 2) helped forward-right (14 -> 9) and made backward a little worse (39 -> 44). Crouch is bench-only, so I stopped there.
+2. **The right thumb stands off the rifle.** It is now exactly on Art's angles (25/35/35), but with the box rifle it points out to the left behind the receiver instead of lying on the grip (still `02_hands_close`). That is a fit between Art's pose and the proxy rifle; I did not change Art's pose.
+3. **Stairs: the trailing foot does not reach its step.** The leading foot stands on its step (0.1 cm over it at best); the trailing toe is up to 10 cm over its own step because the hips only drop 12 cm (at 25 cm the body looked like kneeling, still from that try not kept). Going up it reads as pushing off. Going down the stair is not checked.
+4. **The foot lock is judged by numbers and the clip, not by a person at the keys.** 0% slide means the held foot is pinned; watch the clip for popping when a foot lets go (blend-out 0.12 s) and for knees snapping at the lock's edge.
+5. **The clip is 36 s, not 20-30**, and the game camera cuts the feet at the bottom edge in some walk shots (camera untouched).
+6. **The dropped rifle is a scripted fall**, not physics: it falls from the hand, tips onto its side and lies on the ground 3 cm up, about 0.45 m from the body. It does not bounce, slide on a slope or get pushed by the body. It comes back to the hand on revive.
+7. **Not aiming, the rifle still points 3 degrees left of the camera** (was 16). The spine takes out 85% of the pose's 16 degrees (slider "not aiming: spine turn..."; 1.0 = fully along the view).
+8. Snow sink, lean and stride warp are not ported (as ordered).
+
+Done:
+
+- **Foot lock** (ported rule from the old BodyRig: a toe that is low and slow stays where it came down until it lifts, speeds up or is pulled 25 cm). In `MixBody.LateUpdate`, on the bones, before the spine and the rifle. Slide now: walk 8 ways 0-2%, run forward 0%, sprint 0%. Off while dead, climbing/diving, falling.
+- **Ground under each foot**: height map plus a ray for boxes (the stair, the deck). The foot goes up onto its step, the hips drop up to 12 cm, the sole tilts to a slope. 20 degree ramp: lower toe 1.3-5.1 cm over the slope. It ported with the lock in well under the hour.
+- **Thumbs set on the bones** from Art's pose files (right 25/35/35 = Art's). The left thumb is turned to lie up the side of the fore-end (still `02_hands_close`).
+- **Death**: the rifle leaves the hand in all six deaths (gate lines "death N: rifle dropped").
+- **Clip**: `MixPlayTools.Clip` records the game camera at 60 fps; marks in `anim1_clip.txt` (idle 0 s, walk 8 ways 1.5 s, run 13 s, aim up/down 16 s, strafe aiming 19 s, turn in place 23 s, stair + deck + fall 30 s). The mp4 is outside git.
+- 11 new sliders in a "feet" group, 3 more for thumbs and the rest aim (44 in all).
+
+The gaps 1, 7 and the thumb part of 9 in the list below are from before ANIM-1c and are answered above.
+
+## Gaps first (ANIM-1 and 1b)
 
 1. **Foot slide at a walk is 9-19%, not under 10%** (forward 15, backward 18; rows differ by about 3 points between runs, and the sideways rows have few planted frames). The feet's speed matches the body's (drift along the way is mostly under 0.1 m/s). What is left is the toe rolling and pivoting while the foot is down. The same clip at its own speed with no blend reads 12% on the same meter, so this is the clips' floor without a foot lock. A foot lock (the old BodyRig has one) is the fix; it is not ported.
 2. **Run is a blend, not the run clip.** The game runs at 3.5 m/s. The clips walk at 1.9 and run at 4.7. So the game's run is about 65% run clip + 35% walk clip, playback x1.07. Slide there is 7-12%. It needs the director's eye in motion; stills cannot judge it.

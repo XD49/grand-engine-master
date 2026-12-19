@@ -45,13 +45,17 @@ namespace GE.Survival.AnimMix.EditorTools
         static void Log(string s) { log.AppendLine(s); Debug.Log("ANIM1 " + s); }
         static void OnLog(string m, string st, LogType t) { if ((t == LogType.Error || t == LogType.Exception) && !m.StartsWith("ANIM1")) { errors++; if (firstError == "") firstError = m; } }
 
+        // ANIM-1c: the motion clip for the Lead (-executeMethod ...MixPlayTools.Clip): the game camera's frames as JPGs into
+        // %TEMP%/anim1c_clip (60 a second); ffmpeg makes the mp4 outside (no video in git).
+        static bool clipMode; public static string ClipFolder => Path.Combine(Path.GetTempPath(), "anim1c_clip");
+        public static void Clip() { clipMode = true; Gate(); }
         public static void Gate()
         {
             running = true; errors = 0; firstError = ""; fails.Clear(); over.Clear(); log.Clear(); started = 0;
             Directory.CreateDirectory(Out);
             Application.logMessageReceived += OnLog;
             Make(); EditorSceneManager.OpenScene(ScenePath);
-            jobs.Clear(); jobs.Push(Run());
+            jobs.Clear(); jobs.Push(clipMode ? RunClip() : Run());
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -82,7 +86,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"errors {errors}{(errors > 0 ? " first: " + firstError : "")}");
             Log(over.Count == 0 ? "foot slide: every walk and run row is within 10%" : "foot slide OVER 10%: " + string.Join("; ", over));
             Log(fails.Count == 0 ? "GATE PASSED" : "GATE FAILED: " + string.Join("; ", fails));
-            File.WriteAllText(Out + "anim1_gate.txt", log.ToString());
+            File.WriteAllText(Out + (clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString());
             Time.captureFramerate = 0;
             EditorApplication.isPlaying = false;
             EditorApplication.delayCall += () => EditorApplication.Exit(fails.Count == 0 && errors == 0 ? 0 : 1);
@@ -101,13 +105,15 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return Seconds(1f);
             Time.captureFramerate = 60; CursorGate.Driven = true;
             GateInput.Begin(); yield return null; yield return GateInput.Click();
-            var sp = H.MoveCopy.player;
+            var sp = H.MoveCopy.player; yield return Seconds(0.5f); float flatToe = M.ToeOverGround();
             Log($"bench: {H.Tune.All.Count} sliders ({H.Tune.Said}); CAM-CLIP {(H.Camera.Clip != null ? "on" : "off")}; game speeds: walk {sp.walkSpeed * H.MoveCopy.climb.walkSpeedMul:0.00} m/s, run {sp.sprintSpeed * H.MoveCopy.climb.walkSpeedMul:0.00} m/s; playback limits x{H.MixCopy.minRate:0.00}..x{H.MixCopy.maxRate:0.00}");
 
             // ---- standing ----
             yield return Seconds(1.2f); yield return Shot("01_idle"); yield return Shot("01_idle_side", 1);
+            Log($"not aiming: the rifle points {M.RifleYawOff:+0;-0;0} deg off the camera's way (spine share {H.MixCopy.restYawShare:0.00} of {H.MixCopy.restYawFix:+0;-0;0})");
             yield return GateInput.Tap(Key.V); yield return Seconds(0.8f);
             yield return Shot("02_idle_aiming"); yield return Shot("02_idle_aiming_side", 1); yield return Shot("02_idle_aiming_front", 2);
+            Log($"aiming: the rifle points {M.RifleYawOff:+0;-0;0} deg off the camera's way");
             Log($"idle aiming: left wrist {M.LeftHandError * 100f:0.0} cm off its place on the fore-end (IK on), aim {M.AimW * 100f:0}%");
             Log(Fingers("idle aiming")); yield return Shot("02_hands_close", 3); yield return Shot("02_hands_below", 4);
             { float keep = H.MixCopy.handPose; H.MixCopy.handPose = 0f; yield return Seconds(0.3f); Log(Fingers("the clip's own fingers (finger poses 0)")); yield return Shot("02_hands_close_clip_only", 3); H.MixCopy.handPose = keep; yield return Seconds(0.3f); }
@@ -158,8 +164,11 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return Seconds(1f);
             // up the stair (0.2 m steps, no foot IK yet: the feet do not find the step), over the deck, off its far edge: 2 m down
             H.GoTo(MixPlayHost.StairAt + new Vector3(0f, 0f, -2f), 0f); yield return Seconds(0.4f);
-            GateInput.Hold(Key.W, true); yield return Seconds(2.2f); yield return Shot("21_stairs", 1);
-            Log($"stairs: at {H.Player.transform.position.y:0.00} m after 2.2 s, speed {M.Speed:0.00}");
+            GateInput.Hold(Key.W, true); yield return Seconds(0.9f);
+            float toeMin = 9f, toeMax = -9f, hipMax = 0f; float ts = Time.time;
+            while (Time.time - ts < 1.3f) { float g = M.ToeOverGround(); toeMin = Mathf.Min(toeMin, g); toeMax = Mathf.Max(toeMax, g); hipMax = Mathf.Max(hipMax, M.HipDrop); yield return null; }
+            yield return Shot("21_stairs", 1); yield return Shot("21_stairs_game");
+            Log($"stairs: at {H.Player.transform.position.y:0.00} m after 2.2 s, speed {M.Speed:0.00}; the lower toe bone was {toeMin * 100f:0.0}..{toeMax * 100f:0.0} cm over its own step (flat ground standing: {flatToe * 100f:0.0}), hips dropped up to {hipMax * 100f:0} cm");
             float tf = Time.time, top = 0f; bool fell = false;
             while (Time.time - tf < 8f) { float y = H.Player.transform.position.y; top = Mathf.Max(top, y); if (M.Falling && !fell && y < top - 0.7f) { fell = true; yield return Shot("19_fall", 1); yield return Shot("19_fall_game"); } if (fell && !M.Falling) break; yield return null; }
             GateInput.Hold(Key.W, false); yield return Frames(5); yield return Shot("20_fall_landed", 1);
@@ -167,7 +176,9 @@ namespace GE.Survival.AnimMix.EditorTools
             if (!fell) fails.Add("the fall state never showed");
             yield return Seconds(1f);
             H.GoTo(MixPlayHost.RampStart(1), 0f); yield return Seconds(0.4f);
-            GateInput.Hold(Key.W, true); yield return Seconds(2.6f); yield return Shot("22_slope_20deg", 1);
+            GateInput.Hold(Key.W, true); yield return Seconds(1.4f);
+            { float a = 9f, b = -9f; float t2 = Time.time; while (Time.time - t2 < 1.2f) { float g = M.ToeOverGround(); a = Mathf.Min(a, g); b = Mathf.Max(b, g); yield return null; } Log($"20 deg ramp: the lower toe bone was {a * 100f:0.0}..{b * 100f:0.0} cm over the slope"); }
+            yield return Shot("22_slope_20deg", 1);
             Log($"20 deg ramp: at {H.Player.transform.position.y:0.00} m after 2.6 s, speed {M.Speed:0.00}, playback x{M.Rate:0.00}");
             GateInput.Hold(Key.W, false); yield return Seconds(0.3f);
 
@@ -183,6 +194,7 @@ namespace GE.Survival.AnimMix.EditorTools
             {
                 yield return GateInput.Tap(Key.K); yield return Seconds(2.4f);
                 if (k == 0 || k == 1 || k == 3) yield return Shot($"23_death_{k}", 1);
+                Log($"death {k}: rifle {(M.RifleDropped ? "dropped" : "STILL IN THE HAND")}, lying {(M.Rifle.position.y - M.GroundAt(M.Rifle.position.x, M.Rifle.position.z, M.Rifle.position.y + 0.3f)) * 100f:0} cm over the ground, {Vector3.Distance(Flat(M.Rifle.position), Flat(M.transform.position)):0.00} m from the body");
                 Log($"death {k}: state {M.State}, walker held {(H.Player.HeldSpeedShare < 0.01f ? "yes" : "NO")}");
                 yield return GateInput.Tap(Key.K); yield return Seconds(0.8f);
             }
@@ -193,6 +205,30 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"panel open {H.Tune.Open}, input {(H.Input.enabled ? "on" : "off")}");
             if (!H.Tune.Open) fails.Add("backquote did not open the panel");
             yield return GateInput.Tap(Key.Backquote); yield return GateInput.Click();
+        }
+
+        static IEnumerator RunClip()
+        {
+            float t = Time.realtimeSinceStartup;
+            while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - t > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
+            M = H.Mix; yield return Seconds(1f);
+            Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
+            yield return Home(); yield return Seconds(0.6f);
+            if (Directory.Exists(ClipFolder)) Directory.Delete(ClipFolder, true);
+            var grab = H.Camera.gameObject.AddComponent<GE.Survival.Anim.FrameGrabber>(); grab.Cam = H.Camera.Cam; grab.Begin(ClipFolder);
+            float t0 = Time.time; void Mark(string what) => Log($"{Time.time - t0,5:0.0} s  {what}");
+            IEnumerator Turn(float deg, float secs) { int n = Mathf.RoundToInt(secs * 60f); for (int i = 0; i < n; i++) { GateInput.MoveDelta(new Vector2(deg / n / Mathf.Max(1e-4f, H.Camera.Settings.mouseSens), 0f)); yield return null; } }
+            Mark("idle"); yield return Seconds(1.5f);
+            for (int d = 0; d < 8; d++) { Mark("walk " + MixSettings.Dirs[d]); foreach (var k in DirKeys[d]) GateInput.Hold(k, true); yield return Seconds(1.3f); foreach (var k in DirKeys[d]) GateInput.Hold(k, false); yield return Seconds(0.12f); }
+            Mark("run forward"); GateInput.Hold(Key.LeftShift, true); GateInput.Hold(Key.W, true); yield return Seconds(2.6f); GateInput.Hold(Key.W, false); GateInput.Hold(Key.LeftShift, false); yield return Seconds(0.8f);
+            Mark("aim, up, down"); yield return GateInput.Tap(Key.V); yield return Seconds(0.7f); yield return Pitch(-30f); yield return Seconds(0.6f); yield return Pitch(36f); yield return Seconds(0.6f); yield return Pitch(12f); yield return Seconds(0.3f);
+            Mark("strafe aiming right, left"); GateInput.Hold(Key.D, true); yield return Seconds(1.5f); GateInput.Hold(Key.D, false); GateInput.Hold(Key.A, true); yield return Seconds(1.5f); GateInput.Hold(Key.A, false); yield return Seconds(0.4f);
+            yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
+            Mark("turn in place"); yield return Turn(150f, 2.2f); yield return Seconds(1.2f); yield return Turn(-150f, 2.2f); yield return Seconds(1.0f);
+            Mark("stairs, deck, fall off"); H.GoTo(MixPlayHost.StairAt + new Vector3(0f, 0f, -1.5f), 0f); yield return Seconds(0.4f);
+            GateInput.Hold(Key.W, true); float tf = Time.time; bool fell = false; while (Time.time - tf < 9f) { if (M.Falling) fell = true; if (fell && !M.Falling) break; yield return null; }
+            yield return Seconds(0.5f); GateInput.Hold(Key.W, false); yield return Seconds(1.0f);
+            grab.End(); Log($"clip: {grab.Count} frames at 60 a second ({grab.Count / 60f:0.0} s) in {ClipFolder}");
         }
 
         static IEnumerator Home() { GateInput.Hold(Key.LeftShift, false); yield return GateInput.Tap(Key.Home); yield return Seconds(0.35f); }
@@ -244,7 +280,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 if (shift) GateInput.Hold(Key.LeftShift, true);
                 foreach (var k in DirKeys[d]) GateInput.Hold(k, true);
                 yield return Seconds(1.4f);
-                M.Meter.Reset(); var p0 = H.Player.transform.position; float t0 = Time.time; float rate = 0f, gait = 0f, nat = 0f; int n = 0;
+                M.Meter.Reset(); M.ResetLockCount(); var p0 = H.Player.transform.position; float t0 = Time.time; float rate = 0f, gait = 0f, nat = 0f; int n = 0;
                 float tEnd = Time.time + 2.2f; bool shot = false;
                 while (Time.time < tEnd)
                 {
@@ -254,8 +290,8 @@ namespace GE.Survival.AnimMix.EditorTools
                 }
                 float speed = Vector3.Distance(Flat(p0), Flat(H.Player.transform.position)) / Mathf.Max(0.01f, Time.time - t0);
                 float slide = M.Meter.MeanSlide, pct = slide / Mathf.Max(0.05f, speed) * 100f, fwd = M.Meter.MeanSlideForward;
-                Log($"  {label + " " + MixSettings.Dirs[d],-36} {speed:0.00}   {gait / n:0.00}  x{rate / n:0.00}     {nat / n:0.00}        {slide:0.00}       {pct:0}%    ({fwd:+0.00;-0.00})        {M.Meter.ContactFrames}");
-                if (!crouch && !label.StartsWith("sprint") && pct > 10f) over.Add($"{label} {MixSettings.Dirs[d]} {pct:0}%");
+                Log($"  {label + " " + MixSettings.Dirs[d],-36} {speed:0.00}   {gait / n:0.00}  x{rate / n:0.00}     {nat / n:0.00}        {slide:0.00}       {pct:0}%    ({fwd:+0.00;-0.00})        {M.Meter.ContactFrames,3}    held {M.LockedFrames * 100f / Mathf.Max(1, M.LockFrames):0}% of foot-frames, {M.Releases} let go ({M.PullReleases} pulled off)");
+                if (!crouch && !label.StartsWith("sprint") && !label.StartsWith("REF") && pct > 10f) over.Add($"{label} {MixSettings.Dirs[d]} {pct:0}%");
                 foreach (var k in DirKeys[d]) GateInput.Hold(k, false);
                 GateInput.Hold(Key.LeftShift, false);
                 yield return Seconds(0.5f);

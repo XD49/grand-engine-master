@@ -36,11 +36,25 @@ namespace GE.Survival.AnimMix
         public int Turns { get; private set; }
         public bool Falling => falling;
         public float LeftHandError { get; private set; } // m between the left wrist and its place on the rifle, after the IK
+        public System.Func<float, float, float> Ground;  // the ground's height (the host's height map); boxes with colliders (steps) are found by a ray
+        public bool LockedL => lockL.Planted; public bool LockedR => lockR.Planted;
+        public int LockFrames { get; private set; } public int LockedFrames { get; private set; } public int Releases { get; private set; } public int PullReleases { get; private set; }
+        public float HipDrop { get; private set; }
+        public float RifleYawOff => Rifle && Cam ? Mathf.DeltaAngle(Cam.Yaw, Mathf.Atan2(Rifle.forward.x, Rifle.forward.z) * Mathf.Rad2Deg) : 0f;
+        public bool RifleDropped => dropT >= 0f;
+        public void ResetLockCount() { LockFrames = LockedFrames = Releases = PullReleases = 0; }
+        // the lowest toe over its own ground, m (the gate: feet on the steps)
+        public float ToeOverGround() { float m = 9f; foreach (var t in new[] { toeL, toeR }) if (t) m = Mathf.Min(m, t.position.y - GroundAt(t.position.x, t.position.z, t.position.y + 0.5f)); return m; }
         public GE.Survival.Anim.FootSlideMeter Meter; public System.Func<float, float, float> MeterGround; // sampled after the pose is final
-        public void Snap(float yaw) { BodyYaw = yaw; turnT = -1f; haveY = false; dir = new Vector2(0f, 1f); transform.rotation = Quaternion.Euler(0f, yaw, 0f); }
+        public void Snap(float yaw) { lockL.Planted = lockR.Planted = false; lockL.HavePrev = lockR.HavePrev = false; lockL.W = lockR.W = 0f; BodyYaw = yaw; turnT = -1f; haveY = false; dir = new Vector2(0f, 1f); transform.rotation = Quaternion.Euler(0f, yaw, 0f); }
 
         static readonly int pDirX = Animator.StringToHash("DirX"), pDirY = Animator.StringToHash("DirY"), pGait = Animator.StringToHash("Gait"), pRate = Animator.StringToHash("Rate"), pAim = Animator.StringToHash("Aim"), pGripL = Animator.StringToHash("GripL"), pGripR = Animator.StringToHash("GripR");
-        Transform spine, chest, upper, handR, handL, armL, foreL;
+        Transform spine, chest, upper, handR, handL, armL, foreL, hips, upL, loL, ftL, toeL, upR, loR, ftR, toeR;
+        readonly Transform[] thL = new Transform[3], thR = new Transform[3]; Transform tipIndexL, tipThumbL;
+        struct FootLock { public bool Planted, HavePrev; public Vector3 Toe, Prev, Off; public float W, Speed, MinToe; }
+        FootLock lockL, lockR; float hip, feetW;
+        float dropT = -1f; Vector3 dropPos, dropVel; Quaternion dropRot, dropTo;
+        static readonly RaycastHit[] hits = new RaycastHit[8];
         Vector2 dir = new Vector2(0f, 1f); float gaitNow, smoothY; bool haveY, wasBusy;
         string aimState = "";
         float turnT = -1f, turnDur, turnFrom, settleT; int turnSign;
@@ -56,6 +70,13 @@ namespace GE.Survival.AnimMix
             spine = Anim.GetBoneTransform(HumanBodyBones.Spine); chest = Anim.GetBoneTransform(HumanBodyBones.Chest); upper = Anim.GetBoneTransform(HumanBodyBones.UpperChest);
             handR = Anim.GetBoneTransform(HumanBodyBones.RightHand); handL = Anim.GetBoneTransform(HumanBodyBones.LeftHand);
             armL = Anim.GetBoneTransform(HumanBodyBones.LeftUpperArm); foreL = Anim.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+            hips = Anim.GetBoneTransform(HumanBodyBones.Hips);
+            upL = Anim.GetBoneTransform(HumanBodyBones.LeftUpperLeg); loL = Anim.GetBoneTransform(HumanBodyBones.LeftLowerLeg); ftL = Anim.GetBoneTransform(HumanBodyBones.LeftFoot); toeL = Anim.GetBoneTransform(HumanBodyBones.LeftToes) ?? ftL;
+            upR = Anim.GetBoneTransform(HumanBodyBones.RightUpperLeg); loR = Anim.GetBoneTransform(HumanBodyBones.RightLowerLeg); ftR = Anim.GetBoneTransform(HumanBodyBones.RightFoot); toeR = Anim.GetBoneTransform(HumanBodyBones.RightToes) ?? ftR;
+            thL[0] = Anim.GetBoneTransform(HumanBodyBones.LeftThumbProximal); thL[1] = Anim.GetBoneTransform(HumanBodyBones.LeftThumbIntermediate); thL[2] = Anim.GetBoneTransform(HumanBodyBones.LeftThumbDistal);
+            thR[0] = Anim.GetBoneTransform(HumanBodyBones.RightThumbProximal); thR[1] = Anim.GetBoneTransform(HumanBodyBones.RightThumbIntermediate); thR[2] = Anim.GetBoneTransform(HumanBodyBones.RightThumbDistal);
+            var i3 = Anim.GetBoneTransform(HumanBodyBones.LeftIndexDistal); tipIndexL = i3 && i3.childCount > 0 ? i3.GetChild(0) : i3; tipThumbL = thL[2] && thL[2].childCount > 0 ? thL[2].GetChild(0) : thL[2];
+            lockL.MinToe = lockR.MinToe = float.MaxValue;
             Rifle = BuildRifle(s.rifleLength, rifleMat).transform; Rifle.SetParent(transform, false);
             layerL = Anim.GetLayerIndex("Hand L (fingers)"); layerR = Anim.GetLayerIndex("Hand R (fingers)");
             BodyYaw = cam ? cam.Yaw : w.transform.eulerAngles.y;
@@ -82,9 +103,26 @@ namespace GE.Survival.AnimMix
         }
 
         // ---- the bench's (later the game's) calls ----
-        public void Die(int kind) { if (Dead) return; Dead = true; DeathKind = Mathf.Clamp(kind, 0, 5); if (Crouched) DeathKind = 5; Walker.SetSpeedShare(deadKey, 0f); Go("Death " + DeathKind, 0.12f); }
-        public void Revive() { if (!Dead) return; Dead = false; Walker.SetSpeedShare(deadKey, 1f); Go(Crouched ? "CrouchIdle" : "Idle", 0.35f); }
+        public void Die(int kind) { if (Dead) return; Dead = true; DropRifle(); DeathKind = Mathf.Clamp(kind, 0, 5); if (Crouched) DeathKind = 5; Walker.SetSpeedShare(deadKey, 0f); Go("Death " + DeathKind, 0.12f); }
+        public void Revive() { if (!Dead) return; Dead = false; dropT = -1f; Walker.SetSpeedShare(deadKey, 1f); Go(Crouched ? "CrouchIdle" : "Idle", 0.35f); }
         public void Hop() { if (Dead || hopT >= 0f || falling || !Walker.Grounded) return; hopT = 0f; }
+
+        // the rifle leaves the hand (a loose proxy: it falls, tips onto its side and lies on the ground)
+        void DropRifle()
+        {
+            if (!Rifle || !RifleOn) return;
+            dropT = 0f; dropPos = Rifle.position; dropRot = Rifle.rotation;
+            var v = Walker.Controller.velocity; dropVel = v * 0.5f + transform.forward * 0.5f + Vector3.up * 0.6f;
+            float yaw = Mathf.Atan2(Rifle.forward.x, Rifle.forward.z) * Mathf.Rad2Deg; dropTo = Quaternion.Euler(0f, yaw, 90f);
+        }
+        // the ground under a point: the host's height map, or a box with a collider (a step, the deck) if that is higher; never the walker
+        public float GroundAt(float x, float z, float fromY)
+        {
+            float g = Ground != null ? Ground(x, z) : Walker.transform.position.y;
+            int n = Physics.RaycastNonAlloc(new Vector3(x, fromY, z), Vector3.down, hits, 1.6f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) { var c = hits[i].collider; if (!c || c.transform.IsChildOf(Walker.transform)) continue; g = Mathf.Max(g, hits[i].point.y); }
+            return g;
+        }
 
         void Go(string state, float fade) { if (State == state) return; State = state; Anim.CrossFadeInFixedTime(state, fade, 0); }
         float Len(string clip) { var c = Settings.Find(clip); return c != null && c.length > 0.05f ? c.length : 0.8f; }
@@ -170,7 +208,7 @@ namespace GE.Survival.AnimMix
 
             // ---- fingers: the right hand grips while it holds the rifle; the left while it is held on the fore-end; else relaxed ----
             float gs = dt / Mathf.Max(0.02f, s.gripS);
-            gripR = Mathf.MoveTowards(gripR, RifleOn ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && !busy && s.leftHand > 0.5f ? 1f : 0f, gs);
+            gripR = Mathf.MoveTowards(gripR, RifleOn && !Dead ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && !busy && s.leftHand > 0.5f ? 1f : 0f, gs);
             if (layerL >= 0) { Anim.SetFloat(pGripL, gripL); Anim.SetLayerWeight(layerL, s.handPose); }
             if (layerR >= 0) { Anim.SetFloat(pGripR, gripR); Anim.SetLayerWeight(layerR, s.handPose); }
 
@@ -187,11 +225,12 @@ namespace GE.Survival.AnimMix
         {
             if (!Anim || Settings == null) return;
             var s = Settings; bool busy = MoveAct.Busy; bool off = Dead || busy;
+            Feet(off || falling || hopT >= 0f || !Walker.Grounded);
             if (!off)
             {
                 float aimYaw = Cam ? Cam.Yaw : BodyYaw;
                 float pitch = (Cam ? Cam.Pitch : 0f) * Mathf.Lerp(s.pitchRelaxed, 1f, AimW) * (FaceAim ? 1f : AimW);
-                float yaw = Twist * s.twistShare + s.aimYawFix * AimW;
+                float yaw = Twist * s.twistShare + Mathf.Lerp(RifleOn ? s.restYawFix * s.restYawShare : 0f, s.aimYawFix, AimW);
                 var right = Quaternion.Euler(0f, aimYaw, 0f) * Vector3.right;
                 float total = (spine ? s.pitchSpine : 0f) + (chest ? s.pitchChest : 0f) + (upper ? s.pitchUpper : 0f); if (total < 1e-3f) total = 1f;
                 void Bend(Transform b, float share) { if (!b) return; float k = share / total; b.rotation = Quaternion.AngleAxis(yaw * k, Vector3.up) * Quaternion.AngleAxis(pitch * k, right) * b.rotation; }
@@ -200,8 +239,16 @@ namespace GE.Survival.AnimMix
             if (Rifle)
             {
                 if (Rifle.gameObject.activeSelf != RifleOn) Rifle.gameObject.SetActive(RifleOn);
-                if (handR) Rifle.SetPositionAndRotation(handR.TransformPoint(s.gripPos), handR.rotation * s.gripRot);
+                if (dropT >= 0f)
+                {
+                    float dt = Time.deltaTime; dropT += dt; float floor = GroundAt(dropPos.x, dropPos.z, dropPos.y + 0.3f) + 0.03f;
+                    if (dropPos.y > floor) { dropVel.y -= 9.81f * dt; dropPos += dropVel * dt; dropRot = Quaternion.Slerp(dropRot, dropTo, 1f - Mathf.Exp(-dt / 0.12f)); }
+                    if (dropPos.y <= floor) { dropPos.y = floor; dropVel = Vector3.zero; dropRot = Quaternion.Slerp(dropRot, dropTo, 1f - Mathf.Exp(-dt / 0.05f)); }
+                    Rifle.SetPositionAndRotation(dropPos, dropRot);
+                }
+                else if (handR) Rifle.SetPositionAndRotation(handR.TransformPoint(s.gripPos), handR.rotation * s.gripRot);
             }
+            Thumbs();
             ikW = Mathf.MoveTowards(ikW, off || !RifleOn ? 0f : s.leftHand, Time.deltaTime / 0.2f);
             if (Rifle && handL && armL && foreL && ikW > 0.001f)
             {
@@ -209,9 +256,90 @@ namespace GE.Survival.AnimMix
                 TwoBone(armL, foreL, handL, Vector3.Lerp(handL.position, goal, ikW));
                 handL.rotation = Quaternion.Slerp(handL.rotation, rot, ikW);
                 LeftHandError = Vector3.Distance(handL.position, goal);
+                // the left thumb up the side of the fore-end: on the side away from the fingers, pointing up the handguard
+                if (s.leftThumbUp > 0f && thL[0] && tipThumbL && tipIndexL)
+                {
+                    var k = s.rifleLength / 0.9f; var tp = Rifle.InverseTransformPoint(thL[0].position); float side = Rifle.InverseTransformPoint(tipIndexL.position).x > 0f ? -1f : 1f;
+                    var aim = Rifle.TransformPoint(new Vector3(side * 0.037f * k, 0.058f * k, tp.z + 0.055f)); // on the side face, under the top edge, pointing up the handguard
+                    var q = Quaternion.FromToRotation(tipThumbL.position - thL[0].position, aim - thL[0].position);
+                    thL[0].rotation = Quaternion.Slerp(Quaternion.identity, q, Mathf.Clamp01(s.leftThumbUp) * gripL * ikW) * thL[0].rotation;
+                }
             }
-            else LeftHandError = Rifle && handL ? Vector3.Distance(handL.position, Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown)) : 0f;
+            else LeftHandError = dropT >= 0f ? 0f : Rifle && handL ? Vector3.Distance(handL.position, Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown)) : 0f;
             if (Meter != null && MeterGround != null) { var f = Walker.Controller.velocity; f.y = 0f; if (f.sqrMagnitude > 1e-4f) Meter.Forward = f; Meter.Sample(MeterGround, Time.deltaTime); }
+        }
+
+        // Art's thumb joints, set on the bones (Humanoid gives the two outer thumb joints one axis each and misses the pose)
+        void Thumbs()
+        {
+            var s = Settings; float w = Mathf.Clamp01(s.thumbDirect * s.handPose); if (w <= 0f) return;
+            void Hand(Transform[] b, Quaternion[] relax, Quaternion[] grip, float g) { if (relax.Length < 3 || grip.Length < 3) return; for (int i = 0; i < 3; i++) if (b[i]) b[i].localRotation = Quaternion.Slerp(b[i].localRotation, Quaternion.Slerp(relax[i], grip[i], g), w); }
+            Hand(thL, s.thumbRelaxL, s.thumbGripL, gripL); Hand(thR, s.thumbRelaxR, s.thumbGripR, gripR);
+        }
+
+        // ANIM-1c: the planted-foot lock (the old BodyRig's rule: a toe that is low and slow stays where it came down, in the world,
+        // till it lifts or the clip pulls away) and the ground under each foot (a step, a slope: the foot stands on its own ground,
+        // the hips drop so the lower foot reaches). After the Animator, on the bones, by the two-bone IK.
+        void Feet(bool off)
+        {
+            var s = Settings; float dt = Time.deltaTime;
+            feetW = Mathf.MoveTowards(feetW, off ? 0f : 1f, dt / 0.15f);
+            if (!upL || !loL || !ftL || !upR || !loR || !ftR || !hips) return;
+            if (feetW <= 0f) { lockL.Planted = lockR.Planted = false; lockL.HavePrev = lockR.HavePrev = false; lockL.W = lockR.W = 0f; hip = 0f; HipDrop = 0f; return; }
+            float bodyY = transform.position.y - Lift;
+            Vector3 pl = ftL.position, pr = ftR.position; Quaternion rl = ftL.rotation, rr = ftR.rotation;
+            Vector3 ol = s.lockFeet ? Lock(ref lockL, toeL.position, bodyY, dt) : Vector3.zero, orr = s.lockFeet ? Lock(ref lockR, toeR.position, bodyY, dt) : Vector3.zero;
+            if (!s.lockFeet) { lockL.Planted = lockR.Planted = false; }
+            Vector3 tl = toeL.position + ol, tr = toeR.position + orr;
+            float gl = bodyY, gr = bodyY;
+            if (s.groundFeet) { gl = GroundAt(tl.x, tl.z, bodyY + 0.6f); gr = GroundAt(tr.x, tr.z, bodyY + 0.6f); }
+            float hipWant = s.groundFeet ? Mathf.Clamp(bodyY - Mathf.Min(gl, gr), 0f, s.maxHipDrop) : 0f;
+            hip = Mathf.Lerp(hip, hipWant, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, s.hipDampS))); HipDrop = hip;
+            hips.position += Vector3.down * hip * feetW;
+            // a foot goes up onto its step in full, down only as far as the hips let it (the trailing foot on a stair pushes off, it does not reach back down)
+            Place(upL, loL, ftL, pl + ol + Vector3.up * (Mathf.Clamp(gl - bodyY, -hip - 0.04f, 0.35f)), rl, lockL, bodyY, gl);
+            Place(upR, loR, ftR, pr + orr + Vector3.up * (Mathf.Clamp(gr - bodyY, -hip - 0.04f, 0.35f)), rr, lockR, bodyY, gr);
+        }
+        void Place(Transform up, Transform lo, Transform foot, Vector3 goal, Quaternion rot, FootLock k, float bodyY, float g)
+        {
+            var s = Settings; var now = foot.position;
+            TwoBone(up, lo, foot, Vector3.Lerp(now, goal, feetW));
+            // the sole tilts to the slope while the foot is down (not across a step's edge)
+            var q = Quaternion.identity;
+            if (s.groundFeet && s.footTilt > 0f)
+            {
+                var f = transform.forward; var r = transform.right; const float d = 0.1f; var p = foot.position; float top = bodyY + 0.6f;
+                float a = GroundAt(p.x + f.x * d, p.z + f.z * d, top), b = GroundAt(p.x - f.x * d, p.z - f.z * d, top), c = GroundAt(p.x + r.x * d, p.z + r.z * d, top), e = GroundAt(p.x - r.x * d, p.z - r.z * d, top);
+                if (Mathf.Abs(a - b) < 0.14f && Mathf.Abs(c - e) < 0.14f)
+                {
+                    var n = Vector3.Cross(f * (2f * d) + Vector3.up * (a - b), r * (2f * d) + Vector3.up * (c - e)); if (n.y < 0f) n = -n;
+                    float down = 1f - Mathf.Clamp01((foot.position.y - (g + (now.y - bodyY) * 0f) - 0.12f) / 0.1f);
+                    q = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, n.normalized), s.footTilt * down * feetW);
+                }
+            }
+            foot.rotation = q * rot;
+        }
+        // returns the offset (level) that keeps the toe where it came down
+        Vector3 Lock(ref FootLock k, Vector3 toe, float bodyY, float dt)
+        {
+            var s = Settings; float h = toe.y - bodyY;
+            k.MinToe = Mathf.Min(k.MinToe + dt * 0.02f, h);
+            var v = k.HavePrev ? toe - k.Prev : Vector3.zero; v.y = 0f; k.Speed = dt > 0f ? v.magnitude / dt : 0f;
+            k.Prev = toe; bool had = k.HavePrev; k.HavePrev = true;
+            float loose = Crouched ? s.crouchLockLoose : 1f; // the crouch clips drag their feet: a wider rule holds them
+            float slow = Mathf.Max(s.plantSpeedMin, s.plantSpeedShare * Speed) * loose; bool moving = Speed > 0.05f && had;
+            bool low = h < k.MinToe + s.plantBand * loose, lowHeld = h < k.MinToe + s.plantBand * 1.6f * loose;
+            LockFrames++;
+            if (!k.Planted && moving && low && k.Speed < slow) { k.Planted = true; k.Toe = toe; k.W = 1f; }
+            var pull = k.Toe - toe; pull.y = 0f;
+            if (k.Planted && (!moving || !lowHeld || k.Speed > slow * 2.5f || pull.magnitude > s.lockReleaseDist))
+            {
+                k.Planted = false; k.Off = pull; k.W = 1f; Releases++; if (pull.magnitude > s.lockReleaseDist) PullReleases++;
+            }
+            if (k.Planted) { LockedFrames++; return pull; }
+            if (k.W <= 0f) return Vector3.zero;
+            k.W = Mathf.MoveTowards(k.W, 0f, dt / Mathf.Max(0.01f, s.lockBlendOut));
+            return k.Off * Mathf.SmoothStep(0f, 1f, k.W);
         }
 
         // analytic two-bone IK: the elbow keeps its own bend plane, the wrist goes to the target (or as far as the arm reaches)

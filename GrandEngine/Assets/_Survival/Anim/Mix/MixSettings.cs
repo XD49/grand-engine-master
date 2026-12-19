@@ -44,6 +44,25 @@ namespace GE.Survival.AnimMix
         [Tooltip("The left wrist's place is lowered by this under the fore-end, m (the cupped fingers must not sink into it)")] public float leftDown = 0f;
         [Tooltip("Aiming: the spine turns by this, deg, so the rifle's line is on the aim (the pose stands bladed)")] public float aimYawFix;
 
+        [Tooltip("The thumbs are set on their bones (Humanoid cannot reach Art's thumb angles): share")] public float thumbDirect = 1f;
+        [Tooltip("The left thumb is laid up the side of the fore-end: share")] public float leftThumbUp = 1f;
+        public Quaternion[] thumbGripL = new Quaternion[0], thumbRelaxL = new Quaternion[0], thumbGripR = new Quaternion[0], thumbRelaxR = new Quaternion[0]; // Art's thumb joints (local), read by MixImport
+        [Tooltip("Not aiming: the spine turns by this share of restYawFix so the rifle at the ready points along the view")] public float restYawShare = 0.85f;
+        public float restYawFix; // measured from the idle pose by MixImport, deg
+
+        [Header("Feet (ANIM-1c: the planted-foot lock and the ground under each foot)")]
+        public bool lockFeet = true;
+        [Tooltip("The toe counts as down while it is within this of its lowest height in the clip, m")] public float plantBand = 0.035f;
+        [Tooltip("...and while it moves over the ground slower than this share of the body's speed")] public float plantSpeedShare = 0.45f;
+        [Tooltip("...or slower than this, m/s")] public float plantSpeedMin = 0.35f;
+        [Tooltip("Release if the clip's toe gets this far from the held one, m")] public float lockReleaseDist = 0.25f;
+        [Tooltip("A released foot blends back onto the clip in, s")] public float lockBlendOut = 0.12f;
+        [Tooltip("Crouched: the down band and the slow speed are this many times wider")] public float crouchLockLoose = 2f;
+        public bool groundFeet = true;
+        [Tooltip("The hips drop at most this far so the lower foot reaches its ground, m")] public float maxHipDrop = 0.12f;
+        [Tooltip("The hips follow in, s")] public float hipDampS = 0.08f;
+        [Tooltip("A foot on the ground tilts to the slope by this share")] public float footTilt = 0.8f;
+
         [Header("Bench only")]
         [Tooltip("Crouched: this share of the walk speed")] public float crouchShare = 0.8f;
         [Tooltip("Hop (J): this high, m, in this long, s")] public float hopM = 0.45f, hopS = 0.6f;

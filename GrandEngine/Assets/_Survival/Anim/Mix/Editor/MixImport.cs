@@ -369,6 +369,23 @@ namespace GE.Survival.AnimMix.EditorTools
                     set.leftPos = Quaternion.Inverse(rot) * (wrist - origin); set.leftRot = Quaternion.Inverse(rot) * best;
                 }
                 else { set.leftPos = Quaternion.Inverse(rot) * (hlPos - origin); }
+                // not aiming: where the rifle points in the idle (at the ready) pose; the spine takes a share of it out
+                if (clips.TryGetValue("idle", out var idle))
+                {
+                    s.Pose(idle, 0f); var rf = hr.rotation * set.gripRot * Vector3.forward; float yaw = Mathf.Atan2(rf.x, rf.z) * Mathf.Rad2Deg;
+                    set.restYawFix = Mathf.Clamp(-yaw, -35f, 35f);
+                    Log($"rifle at the ready ('idle'): points {yaw:+0;-0;0} deg from the body's front, {Mathf.Asin(Mathf.Clamp(rf.y, -1f, 1f)) * Mathf.Rad2Deg:+0;-0;0} deg up; the spine takes out {set.restYawShare * 100f:0}% of {(-set.restYawFix):+0;-0;0}");
+                }
+                // Art's thumb joints, read from the pose files' own bones (each file rests in its pose)
+                Quaternion[] Thumb(string file, bool left)
+                {
+                    var go = AssetDatabase.LoadAssetAtPath<GameObject>(HandDir + file + ".fbx"); if (!go) return new Quaternion[0];
+                    var all = go.GetComponentsInChildren<Transform>(true); var res = new Quaternion[3];
+                    for (int i = 0; i < 3; i++) { var t = all.FirstOrDefault(x => x.name == $"mixamorig:{(left ? "Left" : "Right")}HandThumb{i + 1}"); if (!t) return new Quaternion[0]; res[i] = t.localRotation; }
+                    return res;
+                }
+                set.thumbGripL = Thumb("Grip_L_foreend", true); set.thumbRelaxL = Thumb("Hand_relaxed_L", true); set.thumbGripR = Thumb("Grip_R_pistolgrip", false); set.thumbRelaxR = Thumb("Hand_relaxed_R", false);
+                Log($"thumbs: Art's joint turns read from the pose files: L {set.thumbGripL.Length}/{set.thumbRelaxL.Length}, R {set.thumbGripR.Length}/{set.thumbRelaxR.Length} (3 each = found)");
                 Log($"rifle: from 'idle aiming': palms {Vector3.Distance(pr, pl):0.00} m apart; the line points {Mathf.Atan2(axis.x, axis.z) * Mathf.Rad2Deg:+0;-0;0} deg from the body's front, {Mathf.Asin(axis.y) * Mathf.Rad2Deg:+0;-0;0} deg up; right palm {pr.y:0.00} m high, head {head.position.y:0.00} m; right-hand bone scale {hr.lossyScale.x:0.###}");
             }
         }
