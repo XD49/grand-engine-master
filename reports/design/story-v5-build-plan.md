@@ -47,6 +47,13 @@ One number per player, shown only by the world (no gauge).
 - Out of the pool, no unit seeing you, no gunfire: after a set time the level drops one step, then the next.
 - A carried hot core slows the drop until it has cooled.
 
+**The flash (decided 20 Dec): the way out of the gaze**
+- A flash stuns everything that sees it for about 2 seconds. The Watcher is stunned longer and loses its lock on you.
+- A core's final pulse is this same flash, free: it kills close (8 m), stuns wide, and the core stops pulsing once it is taken. The first raid teaches the tool.
+- A flashbang you throw only stuns. It is made from core material: one core makes about 4.
+- Lead's working rules, his to change: the flash only buys time. The lock is lost only if you are out of the eye's sight (fog, terrain, a wall) when its stun ends; in the open it finds you again. The raid goes to where you were, not to where you are.
+- Sliders: body stun, Watcher stun, flashbangs per core.
+
 **The cap (Lead's rule):** the level cannot rise more than one step above the tier of the place you stand in. This stops a bad fight from snowballing into one nobody survives.
 
 Every number above is a slider with a default. Balance is the director's.
@@ -76,7 +83,7 @@ Every number above is a slider with a default. Balance is the director's.
 - **Done when:** from the crash site, by day and by night, the turn makes him stop walking.
 
 ### 4. Attention and the raid curve
-- **Coder:** the level, its rises and falls, the beam on the last seen place, the raid spawner reading one curve over time. Built on the swarm that exists (hunt and bite tickets, breaker).
+- **Coder:** the level, its rises and falls, the beam on the last seen place, the raid spawner reading one curve over time. Built on the swarm that exists (hunt and bite tickets, breaker). The flash: the throwable, the Watcher's longer stun and the lost lock; made at the bench from a core.
 - **Done when:** a bot can raise the level, break sight, and see it fall step by step. Bots prove no bugs only.
 
 ### 5. The scout
