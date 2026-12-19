@@ -193,13 +193,18 @@ namespace GE.Survival.Swarm.EditorTools
             yield return Seconds(4f);
             int burn = 0; foreach (var m in made) if (m.piece.AnyBurning) burn++;
             Log($"4: the test fire: {burn} of {made.Count} sticks burning at {F.x:0},{F.z:0}");
+            /* SWARM-5: the fire role runs to the site; the site is this fire (as in the siege), not him */
+            rig.SetSite(F); rig.FollowPlayer = false; rig.Target = F; yield return Frames(3);
             int d0 = life.Drags; rig.SpawnGroup(F + new Vector3(32f, 0f, 2f), Vector3.left, 12, SwarmRig.Shape.Clump);
             bool dShot = false; float tf = Time.time;
-            while (Time.time - tf < 16f) { if (!dShot && life.Drags > d0) { dShot = true; yield return Seconds(1.2f); yield return Shot("b4_drag_side", F + new Vector3(-2f, 3.5f, -7f), F + Vector3.up * 0.3f); } yield return null; }
+            float trT = 0f;
+            while (Time.time - tf < 26f) { if (Time.time - trT > 4f) { trT = Time.time; int[] rc = new int[3]; var md = new System.Collections.Generic.Dictionary<string, int>(); float nd = 999f; for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; rc[life.RoleOf(k)]++; string mk = rig.Doing[k] + "/L" + rig.Look[k]; md[mk] = md.TryGetValue(mk, out var c) ? c + 1 : 1; nd = Mathf.Min(nd, Flat(rig.Pos[k] - F)); } Log($"4 trace t {Time.time - tf:0}: roles fire/wall/guard {rc[0]}/{rc[1]}/{rc[2]}; {string.Join(" ", md)}; nearest to the fire {nd:0.0} m; target {rig.Target.x:0},{rig.Target.z:0}"); }
+                if (!dShot && life.Drags > d0) { dShot = true; yield return Seconds(1.2f); yield return Shot("b4_drag_side", F + new Vector3(-2f, 3.5f, -7f), F + Vector3.up * 0.3f); } yield return null; }
             int moved = 0; float far = 0f; foreach (var m in made) { float d = Vector3.Distance(m.piece.Mid, m.at0); if (d > 1.5f) moved++; far = Mathf.Max(far, d); }
             int burnNow = 0; foreach (var m in made) if (m.piece.AnyBurning || m.piece.AnyHot) burnNow++;
             Check(life.Drags - d0 > 0 && moved > 0, $"4: biters at the fire: {life.Drags - d0} drags; {moved} of {made.Count} sticks moved over 1.5 m (farthest {far:0.0} m); hot now {burnNow}");
             yield return Shot("b4b_after", F + new Vector3(-3f, 6f, -9f), F);
+            rig.SetSite(host.StartPoint); rig.FollowPlayer = true;
 
             // ===== 5. gnawing the wall row =====
             rig.Clear(); Log($"5: wall cells already down from the earlier steps: {MendWalls()} (mended)"); var start = OnGround(rig, 0f, -8f); pl.Place(start + Vector3.up * 0.1f, 180f); yield return Frames(10);
