@@ -275,6 +275,7 @@ namespace GE.Survival.Loop.EditorTools
 
             // ===== 2. the bench at the swarm's own most-alive (SWARM-5: 80, bigger, harder): kept topped up round him; the rifle held on the nearest =====
             yield return GateInput.Tap(Key.Digit4); gun.SetAmmo(false);
+            { int bm0 = box != null ? box.Mags : -1; yield return GateInput.Tap(Key.K); yield return Frames(4); yield return ScreenStill("gun4/gun4_s1_k_box_sliders", "SWARM-5: K with the rifle: the ammo box rows (pistol, rifle magazines, shells, live) and the start magazines"); yield return GateInput.Tap(Key.K); yield return Frames(3); yield return GateInput.Click(); Debug.Log($"LOOPC GUN4 K box rows: the box {(box != null ? $"{box.Mags}/{box.Rifle}/{box.Shells}" : "none")} (before {bm0})"); }
             var stand = pl.transform.position; int want = 80; foreach (var sl in Object.FindObjectsByType<SwarmSleeper>(FindObjectsSortMode.None)) want = sl.settings.maxAlive; var realMs = new List<float>(); var at200 = new List<float>();
             float lastReal = Time.realtimeSinceStartup, tb = Time.time; int kills0 = rig.Kills, shots0 = gun.RifleShots, hits0 = gun.Hits, most = 0; bool still = false, eye = false; float drift = 0f; // SWARM-5: the bigger bodies must not shove him (he never walks in this step)
             while (Time.time - tb < 60f)

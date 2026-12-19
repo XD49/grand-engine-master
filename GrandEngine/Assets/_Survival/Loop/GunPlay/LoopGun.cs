@@ -1005,6 +1005,7 @@ namespace GE.Survival.Loop.GunPlay
             if (Reloading) { float k = Mathf.Clamp01((Time.time - reloadT) / Mathf.Max(0.01f, f.ReloadS)); GUI.color = new Color(1f, 1f, 1f, 0.25f); GUI.DrawTexture(new Rect(w - 230f, h - 142f, 200f, 6f), Texture2D.whiteTexture); GUI.color = new Color(1f, 0.85f, 0.45f, 0.95f); GUI.DrawTexture(new Rect(w - 230f, h - 142f, 200f * k, 6f), Texture2D.whiteTexture); }
             GUI.color = c0;
         }
+        GE.Survival.Loop.Grid.GridBuild grid;
         void Slide(float x, float y, string label, ref float v, float lo, float hi) { GUI.Label(new Rect(x, y - 2f, 260f, 22f), label, small); v = GUI.HorizontalSlider(new Rect(x, y + 22f, 240f, 16f), v, lo, hi); }
         void OnGUI()
         {
@@ -1033,7 +1034,7 @@ namespace GE.Survival.Loop.GunPlay
             GUI.Label(new Rect(0f, h - 66f, w, 24f), $"1 pistol  2 launcher  3 axe  4 rifle   K mods   R reload   Alt+M ammo {(ammoOn ? "ON" : "OFF")}   Alt+R rush {(rushOn ? "ON" : "OFF")}", line);
             if (Time.time - lineT < 2.5f) GUI.Label(new Rect(0f, h * 0.5f + 40f, w, 28f), LastLine, big);
             if (!PanelOpen) return;
-            float pw = 820f, ph = 650f, x = (w - pw) * 0.5f, y = h * 0.06f;
+            float pw = 820f, ph = FrameNow == GunFrame.Rifle ? 750f : 650f, x = (w - pw) * 0.5f, y = h * 0.06f;
             GUI.Box(new Rect(x, y, pw, ph), ""); GUI.Box(new Rect(x, y, pw, ph), "");
             GUI.Label(new Rect(x, y + 6f, pw, 26f), $"the {CurRow.Name} ({CurRow.Types.ToString().ToLowerInvariant()}, {TakesLine}): six slots, click one to take its mod out", line);
             for (int i = 0; i < Cur.Slots.Length; i++) if (GUI.Button(new Rect(x + 14f + i * 133f, y + 36f, 127f, 40f), Cur.Slots[i] == GunMod.None ? "-" : Row(Cur.Slots[i]).Name, btn)) UnslotAt(i);
@@ -1071,6 +1072,18 @@ namespace GE.Survival.Loop.GunPlay
                 Slide(x + 14f, py + 138f, $"view kick {rifleKickDeg:0.00} deg a round", ref rifleKickDeg, 0f, 3f);
                 rifleLoopSound = GUI.Toggle(new Rect(x + 284f, py + 132f, 520f, 22f), rifleLoopSound, " sound: the recorded burst loop + tail (off: one recorded shot a round)", small);
                 burstOncePerPull = GUI.Toggle(new Rect(x + 284f, py + 156f, 520f, 22f), burstOncePerPull, " one burst blast per enemy per pull (rule 2; a pull = a round)", small);
+                // SWARM-5 (Lead 12-19): the ammo for the siege's end, live: what the box holds now, and what he starts with (it goes in the box)
+                var gb = grid ? grid : (grid = FindAnyObjectByType<GE.Survival.Loop.Grid.GridBuild>()); var bx = gb != null && gb.Boxes.Count > 0 ? gb.Boxes[0] : null;
+                if (bx != null)
+                {
+                    float bm = bx.Mags; Slide(x + 14f, py + 184f, $"the ammo box: pistol magazines {bx.Mags}", ref bm, 0f, 40f); bx.Mags = Mathf.RoundToInt(bm);
+                    float br = bx.Rifle; Slide(x + 284f, py + 184f, $"the ammo box: rifle magazines {bx.Rifle}", ref br, 0f, 30f); bx.Rifle = Mathf.RoundToInt(br);
+                    float bs = bx.Shells; Slide(x + 554f, py + 184f, $"the ammo box: shells {bx.Shells}", ref bs, 0f, 40f); bx.Shells = Mathf.RoundToInt(bs);
+                }
+                else GUI.Label(new Rect(x + 14f, py + 186f, 780f, 22f), "the ammo box: none set yet (B: build, then a box)", small);
+                float ms0 = magsStart; Slide(x + 14f, py + 230f, $"start: pistol magazines {magsStart} (next Play)", ref ms0, 0f, magsMax); magsStart = Mathf.RoundToInt(ms0);
+                float rs0 = rifleSpareStart; Slide(x + 284f, py + 230f, $"start: rifle magazines {rifleSpareStart} (next Play)", ref rs0, 0f, rifleSpareMax); rifleSpareStart = Mathf.RoundToInt(rs0);
+                float pk = pileKept; Slide(x + 554f, py + 230f, $"the pile keeps {pileKept} magazines", ref pk, 0f, 12f); pileKept = Mathf.RoundToInt(pk);
                 GUI.Label(new Rect(x, y + ph - 30f, pw, 26f), "each frame keeps its own slots: 1 / 2 / 3 / 4 switch (K closes)", line);
                 return;
             }
