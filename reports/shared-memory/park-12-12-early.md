@@ -1003,3 +1003,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Rifle sim done: reports/research/weapon-rifle-sim-results.md (2dfcd312).
 - OPEN with the director: swarm dies from 2 hits of any damage (SwarmRig.cs:554, hits=2) - Lead asked yes/no on real 20 hp. Also to raise: fire out now stops new waves (possible exploit: douse the fire to pause the siege).
 - Director has not played anything new since the morning.
+
+## Update 215 (12-19)
+- Director yes: swarm gets real health (default 20, eye hit still kills). SWARM-4 queued for Coder 4: MOVE-1 (gate running; NO jump in the game - Space = climb only, double Space / Left Ctrl + direction = dive) -> SWARM-4 -> SWARM-3.
+- Coder 2: merging SWARM-2 (bfac5333) into siege-join, then GUN-4 rifle; must add MoveAct.Busy to the gun fire check when MOVE-1 lands.
