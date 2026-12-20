@@ -1388,3 +1388,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 302 (12-20 night) First night = fire + shelter together (DECIDED)
 - Director: "Yes. Night teach fire and shelter together." Memory: first-night-fire-and-shelter.md. Coder 3 ordered WORLD-CW-8: measure the three cases (hull only / fire only in the open / hull + fed fire) through the test night and tune so only the third survives. Director has not yet given the Watcher distance verdict or the bench verdict.
+
+## Update 303 (12-21) WORLD-CW-8: fail / fail / pass already, but the pass is too easy
+- Coder 3 ad8197dac (measure only; seed 1, 6 m/s blizzard from 00:00): (a) hull alone, no fire: dead 22:05. (b) fed 2-log fire in the open: fine until the blizzard at 00:00, shivering 01:12, dead 03:21. (c) same fire 1.3 m from him in the hull nose (41 m from where he wakes): warmth 100 all night, feels +5 C in the blizzard, never cold.
+- Lead's read: (c) has no tension. Only 2 logs were needed all night (00:25, 04:32), wood 80% left at morning, so "keep it fed" asks nothing. A fire can be lit in the hull today (flame shelter 0.97; the hull does not count as a roof for snow on the wood). Not checked: does the hull burn, smoke.
+- Put to the director: make the night ask for work in the hull (faster wood burn or smaller fire room), or accept an easy first night as the tutorial. Not yet answered. CW-8 not merged to the laptop (measure only).
