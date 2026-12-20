@@ -60,7 +60,7 @@ namespace GE.Survival.Swarm.EditorTools
                 bool clear = true; foreach (var b in BreakCells.All) if (b != null && b.Blocking && Vector3.Distance(b.Bounds.center, c) < 10f) { clear = false; break; }
                 if (host.Ground.Contains(c.x - 18f, c.z - 18f) && host.Ground.Contains(c.x + 18f, c.z + 18f) && hi - lo < 0.5f && clear) { me = c; flat = true; }
             }
-            me.y = host.Ground.SurfaceHeight(me.x, me.z); pl.Teleport(me + Vector3.up * 0.1f, 90f); yield return Seconds(1f);
+            me.y = host.Ground.SurfaceHeight(me.x, me.z); pl.Teleport(me + Vector3.up * 0.1f, 90f); yield return Seconds(1f); yield return GateInput.LookAt(host.Camera, me + Vector3.right * 20f + Vector3.up * 1.5f, 2f);
             var made = new System.Collections.Generic.List<GameObject>();
             for (int i = 0; i < 6; i++) foreach (float zs in new[] { -H, H }) made.Add(Piece(OnGround(rig, me.x - H + i, me.z + zs), Vector3.forward, 0, $"Fr13_x{i}_{zs}"));
             for (int i = 1; i < 5; i++) foreach (float xs in new[] { -H, H }) made.Add(Piece(OnGround(rig, me.x + xs, me.z - H + i), Vector3.right, 0, $"Fr13_z{i}_{xs}"));
@@ -72,7 +72,7 @@ namespace GE.Survival.Swarm.EditorTools
                 Physics.SyncTransforms(); BreakCells.Changed(); rig.Clear(); yield return Frames(4);
                 life.settings.gnawDps = gnaw ? gn0 : 0f; RS.pileOn = false;
                 float topM = rig.WallTopAt(me + new Vector3(H, 0f, 0f)) - me.y;
-                int cd0 = rig.ClimbsDone, gw0 = life.Gnaws; var sp = OnGround(rig, me.x + 12f, me.z + 2f); rig.SpawnGroup(sp, me - sp, 8, SwarmRig.Shape.Clump);
+                int cd0 = rig.ClimbsDone, gw0 = life.Gnaws; var sp = OnGround(rig, me.x + 12f, me.z + 2f); CamSays(rig, me); rig.SpawnGroup(sp, me - sp, 8, SwarmRig.Shape.Clump);
                 float tw = Time.time; while (Time.time - tw < 25f) { if (Time.frameCount % 300 == 0) Log($"FR13 capped {cap}: t {Time.time - tw:0} s, climbs {rig.ClimbsDone - cd0}, gnaw frames {life.Gnaws - gw0}"); yield return null; }
                 int inside = 0, broken = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { var d = rig.Pos[k] - me; if (Mathf.Abs(d.x) < H - 0.3f && Mathf.Abs(d.z) < H - 0.3f) inside++; }
                 foreach (var g in made) if (!g.GetComponent<SwarmWallCell>().Blocking) broken++;
@@ -93,6 +93,13 @@ namespace GE.Survival.Swarm.EditorTools
             public string LastThud => P("LastThud"); public string LastGrunt => P("LastGrunt");
             public static implicit operator bool(FallHeard f) => f != null;
         }
+        // FR12/FR13 (Lead 12-20, the laptop: 0 joins): Teleport turns him, not the camera; the camera kept its yaw from the steps before, so its
+        // keep-out wedge could sit over the wall the wave presses (0 joins, all held ~5 m out). The gate now turns the camera to look at the waves
+        static void CamSays(SwarmRig rig, Vector3 me)
+        {
+            var cam = rig.Host.Camera ? rig.Host.Camera.transform : null; var back = cam ? cam.position - me : Vector3.zero; back.y = 0f;
+            Log($"FR12 the camera sits {(back.sqrMagnitude > 1e-4f ? back.normalized.ToString("0.00") : "?")} from him (the wave comes from +x)");
+        }
         static int lastClimbs, lastGnaw, lastInside, lastBroken; static float lastTop;
         static IEnumerator Fr12(SwarmRig rig)
         {
@@ -108,7 +115,7 @@ namespace GE.Survival.Swarm.EditorTools
                 bool clear = true; foreach (var b in BreakCells.All) if (b != null && b.Blocking && Vector3.Distance(b.Bounds.center, c) < 12f) { clear = false; break; }
                 if (host.Ground.Contains(c.x - 20f, c.z - 20f) && host.Ground.Contains(c.x + 20f, c.z + 20f) && hi - lo < 0.5f && clear) { me = c; flat = true; }
             }
-            me.y = host.Ground.SurfaceHeight(me.x, me.z); pl.Teleport(me + Vector3.up * 0.1f, 90f); yield return Seconds(1f); // facing the waves (+x): the camera's keep-out wedge behind him is off the side they press
+            me.y = host.Ground.SurfaceHeight(me.x, me.z); pl.Teleport(me + Vector3.up * 0.1f, 90f); yield return Seconds(1f); yield return GateInput.LookAt(host.Camera, me + Vector3.right * 20f + Vector3.up * 1.5f, 2f); // facing the waves (+x): the camera's keep-out wedge behind him is off the side they press
             var made = new System.Collections.Generic.List<GameObject>();
             for (int lv = 0; lv < 2; lv++)
             {
@@ -135,7 +142,7 @@ namespace GE.Survival.Swarm.EditorTools
             {
                 rig.Clear(); yield return Frames(2); RS.pileOn = on; rig.FirstPressT = -1f; rig.PileJoins = 0; rig.PileClimbs = 0; rig.PileCollapses = 0; rig.PileDropped = 0; rig.PileLayerMost = 0; rig.RiseSMin = 99f;
                 int cd0 = rig.ClimbsDone; firstOver = -1f; pressT = -1f; overs = 0; inside = 0;
-                var sp = OnGround(rig, me.x + 14f, me.z + 3f); rig.SpawnGroup(sp, me - sp, n, SwarmRig.Shape.Clump); float tw = Time.time; bool shotDone = shot == null;
+                var sp = OnGround(rig, me.x + 14f, me.z + 3f); CamSays(rig, me); rig.SpawnGroup(sp, me - sp, n, SwarmRig.Shape.Clump); float tw = Time.time; bool shotDone = shot == null;
                 while (Time.time - tw < waitS)
                 {
                     if (firstOver < 0f && rig.ClimbsDone > cd0) firstOver = Time.time;
@@ -154,7 +161,7 @@ namespace GE.Survival.Swarm.EditorTools
                 $"FR12: 12 at the 2.4 m box, switch on (gnaw paused): first press to first over {t12:0.0} s; over from a pile {overs} (all climbs over {cdN}), inside the box {inside}; most layers {rig.PileLayerMost + 1}; joins {rig.PileJoins}; a rise took at least {rig.RiseSMin:0.00} s (setting {RS.pileRiseS:0.00})");
             // b: 12, on, held under the top (climb reach 0.5 m: the top one never reaches): one base kill, then a throw off the pile
             RS.climbWallM = 0.5f; rig.Clear(); yield return Frames(2); RS.pileOn = true; rig.PileCollapses = 0; rig.PileDropped = 0;
-            { var sp = OnGround(rig, me.x + 14f, me.z + 3f); rig.SpawnGroup(sp, me - sp, 12, SwarmRig.Shape.Clump); }
+            { var sp = OnGround(rig, me.x + 14f, me.z + 3f); CamSays(rig, me); rig.SpawnGroup(sp, me - sp, 12, SwarmRig.Shape.Clump); }
             { float tb = Time.time; while (rig.PileSize < 8 && Time.time - tb < 40f) yield return null; }
             yield return Seconds(0.6f); int size0 = rig.PileSize, top0 = rig.PileTop, base0 = rig.PileAt(0);
             yield return PileShot("fr12_pile_held");
