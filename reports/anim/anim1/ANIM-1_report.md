@@ -2,6 +2,26 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1d (director's bench verdict: left hand, aim, fast spin), gaps first
+
+Gaps:
+
+1. **Left hand: the fingers reach over the top of the handguard.** Art's `Grip_L_foreend` pose fits palm-up and is used unchanged, but its fingers are long for a 4.6 cm handguard: the fingertip ends 2 cm above the top (still `02_hands_far_side`). The thumb in Art's pose is straight; I only turn it at its base to lie on the near side, and its tip also stands above the top edge (`02_hands_close`). A tighter wrap and a bent thumb need a new finger pose from Art; I made none.
+2. **The gun lags the crosshair in a fast spin.** At 800 deg/s (360 in 0.45 s), aiming, standing: up to 92 deg behind, back on the aim 0.18 s after the spin stops. A 200 deg flick: 40 deg behind, back in 0.08 s. Walking: 47 deg, 0.10 s. That is the body's turn limit (540 deg/s, slider "body turns to the aim"); at camera speeds under 540 deg/s there is no lag.
+3. **In a fast spin the feet slide round**: the hips are pulled at up to 540 deg/s while one 90-degree turn-step clip plays, so the feet do not step that fast. Stepping that matches a 360 spin needs faster turn clips or a foot pivot; not done.
+4. **RMB up is the Mixamo rifle idle, not a muzzle-down low-ready.** The rifle is level at chest height (`30_rmb_up_side`). With RMB up the torso no longer follows the camera at all (no pitch, no twist); the body still faces the camera's way when it walks (8-way strafe as before) and squares up by a turn step when standing. I kept the fixed 85% pose correction from ANIM-1c (rifle 3 deg left of the body's front); it does not depend on the camera.
+5. **Aim lock-in measured 0.15 s** (9 frames) for the 0.12 s slider: the key is read one frame before the body, and the last frame lands past the mark.
+6. Judged from stills, clip frames and numbers; nobody has played it at the keys.
+7. The dodge is untouched (as ordered).
+
+Done:
+
+- **Left hand**: a socket under the handguard on the proxy rifle. The hand is turned palm-up (palm normal 0 deg off the rifle's up), fingers across and 35 deg toward the muzzle, first knuckle just past the far side so the fingers wrap up it, thumb on the near side, elbow swung under the gun. No finger joint is inside a box. 7 sliders in a "left hand" group; "palm up under the handguard" 0 gives the old hold back.
+- **Aim**: RMB up: aim weight 0.000, aim layer 0.000, spine pitch 0.0 with the camera pitched 21 deg up. RMB down: full in 0.15 s. RMB up again: exactly 0.
+- **Spin**: the hips-to-aim angle is kept whole (never wrapped through the back). Spine twist capped at 70 deg (slider), body yaw limited to 540 deg/s (slider), the body always goes the same way round as the camera. Five spins in the gate (360 right, 360 left, 200 right, walking 360, not aiming 360): 0 sign flips, twist never over 70, body turned the same angle as the camera each time.
+- Stills: `02_hands_close`, `02_hands_far_side`, `02_hands_below`, `01_ready_hands_near`, `01_ready_hands_far_side`, `30_rmb_up(_side)`, `30_rmb_down(_side)`, `31_spin_0..9` (aiming, from above), `32_spin_relaxed_0..9`. Clip marks in `anim1_clip.txt` (the fast spin is at 29.8 s).
+- Gate: passed, 0 errors; walk and run slide unchanged (0-2%).
+
 ## ANIM-1c (Lead's six items), gaps first
 
 Gaps:

@@ -226,9 +226,9 @@ MonoBehaviour:
   pitchSpine: 0.25
   pitchChest: 0.35
   pitchUpper: 0.4
-  pitchRelaxed: 0.45
+  pitchRelaxed: 0
   aimLayer: 1
-  aimS: 0.18
+  aimS: 0.12
   gripPos: {x: -0.02299849, y: 0.07625109, z: 0.037380762}
   gripRot: {x: -0.3735995, y: 0.5075949, z: 0.49005178, w: 0.6021797}
   leftPos: {x: -0.018348398, y: 0.0069158105, z: 0.23574892}

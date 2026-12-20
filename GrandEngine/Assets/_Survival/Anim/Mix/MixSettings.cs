@@ -30,9 +30,19 @@ namespace GE.Survival.AnimMix
 
         [Header("Aim")]
         [Tooltip("Share of the camera pitch on spine, chest, upper chest")] public float pitchSpine = 0.25f, pitchChest = 0.35f, pitchUpper = 0.4f;
-        [Tooltip("Share of the pitch the body takes when not aiming (rifle at the ready)")] public float pitchRelaxed = 0.45f;
+        [Tooltip("Share of the pitch the body takes when not aiming (rifle at the ready)")] public float pitchRelaxed = 0f;
         [Tooltip("Aiming (RMB): the upper body takes the aiming pose by this much while moving")] public float aimLayer = 1f;
-        [Tooltip("Aim in and out, s")] public float aimS = 0.18f;
+        [Tooltip("Aim in and out, s")] public float aimS = 0.12f;
+        [Tooltip("Not aiming (RMB up): share of the standing twist the spine takes. 0 = the torso does not follow the camera")] public float twistRelaxed = 0f;
+        [Tooltip("ANIM-1d: the spine never twists more than this against the hips, deg; past it the body turns (at 'body turns to the aim, deg/s') and the gun lags")] public float twistMax = 70f;
+        [Header("Left hand (ANIM-1d: the fore-end sits on the palm)")]
+        [Tooltip("1 = palm up under the handguard (socket on the rifle); 0 = the older place from the clip's hand")] public bool leftSocket = true;
+        [Tooltip("The socket along the rifle from the grip, m (at rifle length 0.9)")] public float leftAlong = 0.30f;
+        [Tooltip("The first knuckle sits this far to the far side of the rifle's middle, m")] public float leftAcross = 0.030f;
+        [Tooltip("...and this far under the handguard's underside, m")] public float leftGap = 0.012f;
+        [Tooltip("The fingers point across the rifle, turned this much toward the muzzle, deg")] public float leftFingerYaw = 35f;
+        [Tooltip("The palm rolls about the rifle's line, deg (+ tips the far side up)")] public float leftRoll = 0f;
+        [Tooltip("The left elbow is swung under the gun by this share")] public float elbowDown = 0.8f;
 
         [Header("Rifle (measured from the aiming pose by MixImport)")]
         public Vector3 gripPos; public Quaternion gripRot = Quaternion.identity;   // the rifle in the right hand's frame

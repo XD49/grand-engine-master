@@ -116,13 +116,14 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"bench: {H.Tune.All.Count} sliders ({H.Tune.Said}); CAM-CLIP {(H.Camera.Clip != null ? "on" : "off")}; game speeds: walk {sp.walkSpeed * H.MoveCopy.climb.walkSpeedMul:0.00} m/s, run {sp.sprintSpeed * H.MoveCopy.climb.walkSpeedMul:0.00} m/s; playback limits x{H.MixCopy.minRate:0.00}..x{H.MixCopy.maxRate:0.00}");
 
             // ---- standing ----
-            yield return Seconds(1.2f); yield return Shot("01_idle"); yield return Shot("01_idle_side", 1);
+            yield return Seconds(1.2f); yield return Shot("01_idle"); yield return Shot("01_idle_side", 1); yield return Shot("01_ready_hands_near", 3); yield return Shot("01_ready_hands_far_side", 5);
             Log($"not aiming: the rifle points {M.RifleYawOff:+0;-0;0} deg off the camera's way (spine share {H.MixCopy.restYawShare:0.00} of {H.MixCopy.restYawFix:+0;-0;0})");
             yield return GateInput.Tap(Key.V); yield return Seconds(0.8f);
             yield return Shot("02_idle_aiming"); yield return Shot("02_idle_aiming_side", 1); yield return Shot("02_idle_aiming_front", 2);
             Log($"aiming: the rifle points {M.RifleYawOff:+0;-0;0} deg off the camera's way");
             Log($"idle aiming: left wrist {M.LeftHandError * 100f:0.0} cm off its place on the fore-end (IK on), aim {M.AimW * 100f:0}%");
-            Log(Fingers("idle aiming")); yield return Shot("02_hands_close", 3); yield return Shot("02_hands_below", 4);
+            Log(Fingers("idle aiming")); yield return Shot("02_hands_close", 3); yield return Shot("02_hands_below", 4); yield return Shot("02_hands_far_side", 5);
+            Log($"left hand: palm normal {M.PalmUpDeg:0} deg off the rifle's up (0 = flat under the handguard), socket {(H.MixCopy.leftSocket ? "on" : "OFF")}, wrist {M.LeftHandError * 100f:0.0} cm off its place");
             { float keep = H.MixCopy.handPose; H.MixCopy.handPose = 0f; yield return Seconds(0.3f); Log(Fingers("the clip's own fingers (finger poses 0)")); yield return Shot("02_hands_close_clip_only", 3); H.MixCopy.handPose = keep; yield return Seconds(0.3f); }
             yield return GateInput.Tap(Key.G); yield return Seconds(0.5f); Log(Fingers("no rifle")); yield return Shot("02_hands_no_rifle", 3); yield return GateInput.Tap(Key.G); yield return Seconds(0.5f);
             yield return Pitch(-32f); yield return Seconds(0.4f); yield return Shot("03_aim_up"); yield return Shot("03_aim_up_side", 1);
@@ -155,6 +156,28 @@ namespace GE.Survival.AnimMix.EditorTools
             GateInput.Hold(Key.W, true); yield return Seconds(1.6f); yield return Shot("15_walk_aiming"); yield return Shot("15_walk_aiming_side", 1);
             Log($"walk aiming: left wrist {M.LeftHandError * 100f:0.0} cm off, speed {M.Speed:0.00}");
             GateInput.Hold(Key.W, false); yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
+
+            // ---- ANIM-1d: RMB up = no aim at all; RMB down = all of it, quickly ----
+            yield return Home(); yield return Pitch(-25f); yield return Seconds(0.4f);
+            Log($"RMB up, camera pitched {H.Camera.Pitch:0} deg: aim weight {M.AimW:0.000}, aim layer {M.AimLayerW:0.000}, pitch in the spine {M.PitchApplied:0.0} deg, torso following the camera {H.MixCopy.twistRelaxed * 100f:0}%, state {M.State}");
+            if (M.AimW != 0f || M.AimLayerW != 0f || Mathf.Abs(M.PitchApplied) > 0.01f) fails.Add("RMB up: the aim is not exactly 0");
+            yield return Shot("30_rmb_up"); yield return Shot("30_rmb_up_side", 1);
+            { GateInput.Hold(Key.V, true); int fr = 0; bool mid = false; while (M.AimW < 1f && fr < 120) { yield return null; fr++; if (M.AimW > 0f && M.AimW < 1f) mid = true; } GateInput.Hold(Key.V, false);
+              Log($"RMB down: aim weight 0 -> 1 in {fr} frames at 60 a second ({fr / 60f:0.00} s; slider 'aim in / out' {H.MixCopy.aimS:0.00} s), blend seen on the way {(mid ? "yes" : "no")}"); if (fr > 20) fails.Add("aim lock-in slower than 1/3 s"); }
+            yield return Seconds(0.4f);
+            Log($"RMB down, camera pitched {H.Camera.Pitch:0} deg: aim weight {M.AimW:0.000}, aim layer {M.AimLayerW:0.000}, pitch in the spine {M.PitchApplied:0.0} deg, rifle {M.RifleYawOff:+0;-0;0} deg off the camera's way");
+            yield return Shot("30_rmb_down"); yield return Shot("30_rmb_down_side", 1);
+            yield return GateInput.Tap(Key.V); { int fr = 0; while (M.AimW > 0f && fr < 120) { yield return null; fr++; } Log($"RMB up again: aim weight back to exactly 0 in {fr} frames"); }
+            yield return Pitch(12f);
+
+            // ---- ANIM-1d: the fast spin past 180 ----
+            yield return Home(); yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
+            yield return Spin("aiming, standing, 360 right", 360f, 0.45f, "31_spin");
+            yield return Seconds(0.5f); yield return Spin("aiming, standing, 360 left", -360f, 0.45f, null);
+            yield return Seconds(0.5f); yield return Spin("aiming, standing, 200 right", 200f, 0.25f, null);
+            GateInput.Hold(Key.W, true); yield return Seconds(1.0f); yield return Spin("aiming, walking forward, 360 right", 360f, 0.45f, null); GateInput.Hold(Key.W, false);
+            yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
+            yield return Home(); yield return Spin("not aiming, standing, 360 right", 360f, 0.45f, "32_spin_relaxed");
 
             // ---- turn in place: the camera goes round, the feet stay till the turn step ----
             yield return Home(); int turns0 = M.Turns; float worstTwist = 0f;
@@ -232,6 +255,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Mark("strafe aiming right, left"); GateInput.Hold(Key.D, true); yield return Seconds(1.5f); GateInput.Hold(Key.D, false); GateInput.Hold(Key.A, true); yield return Seconds(1.5f); GateInput.Hold(Key.A, false); yield return Seconds(0.4f);
             yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
             Mark("turn in place"); yield return Turn(150f, 2.2f); yield return Seconds(1.2f); yield return Turn(-150f, 2.2f); yield return Seconds(1.0f);
+            Mark("RMB down, fast 360 spin right, then left; RMB up"); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f); yield return Turn(360f, 0.45f); yield return Seconds(1.3f); yield return Turn(-360f, 0.45f); yield return Seconds(1.3f); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f);
             Mark("stairs, deck, fall off"); H.GoTo(MixPlayHost.StairAt + new Vector3(0f, 0f, -1.5f), 0f); yield return Seconds(0.4f);
             GateInput.Hold(Key.W, true); float tf = Time.time; bool fell = false; while (Time.time - tf < 9f) { if (M.Falling) fell = true; if (fell && !M.Falling) break; yield return null; }
             yield return Seconds(0.5f); GateInput.Hold(Key.W, false); yield return Seconds(1.0f);
@@ -306,6 +330,28 @@ namespace GE.Survival.AnimMix.EditorTools
         }
 
         // a still: view 0 the game camera as it stands; 1 from the body's right side; 2 from its front
+        static Vector3 spinCam, spinAt;
+        // ANIM-1d: a fast camera spin (deg in secs), standing or walking, aiming or not: the twist must keep its sign and its cap
+        static IEnumerator Spin(string label, float deg, float secs, string stills)
+        {
+            spinAt = M.transform.position + Vector3.up * 1.0f; spinCam = spinAt + new Vector3(1.6f, 3.4f, -1.6f);
+            int n = Mathf.RoundToInt(secs * 60f), flips = 0, shot = 0; float maxRaw = 0f, maxSpine = 0f, maxLag = 0f, prev = M.Twist, yaw0 = H.Camera.Yaw, turned = 0f, lastYaw = yaw0, body0 = M.BodyYaw, bodyTurned = 0f, lastBody = body0, maxRate = 0f; int turns0 = M.Turns;
+            float tEnd = -1f, tLag = -1f; int f = 0;
+            for (; f < n + 180; f++)
+            {
+                if (f < n) GateInput.MoveDelta(new Vector2(deg / n / Mathf.Max(1e-4f, H.Camera.Settings.mouseSens), 0f));
+                if (stills != null && (f % 5 == 0) && shot < 10 && f <= n + 20) yield return Shot($"{stills}_{shot++}", 6); else yield return null;
+                turned += Mathf.DeltaAngle(lastYaw, H.Camera.Yaw); lastYaw = H.Camera.Yaw; float db = Mathf.DeltaAngle(lastBody, M.BodyYaw); bodyTurned += db; lastBody = M.BodyYaw; maxRate = Mathf.Max(maxRate, Mathf.Abs(db) / Mathf.Max(1e-4f, Time.deltaTime));
+                maxRaw = Mathf.Max(maxRaw, Mathf.Abs(M.TwistRaw)); maxSpine = Mathf.Max(maxSpine, Mathf.Abs(M.Twist)); maxLag = Mathf.Max(maxLag, M.GunLag);
+                if (Mathf.Abs(prev) > 15f && Mathf.Abs(M.Twist) > 15f && Mathf.Sign(prev) != Mathf.Sign(M.Twist)) flips++; prev = M.Twist;
+                if (f >= n) { if (tLag < 0f && M.GunLag <= 0f) tLag = (f - n) / 60f; if (Mathf.Abs(M.TwistRaw) < 3f && M.State != "Turn L" && M.State != "Turn R") { tEnd = (f - n) / 60f; break; } }
+            }
+            Log($"spin {label}: camera {turned:+0;-0} deg in {secs:0.00} s ({Mathf.Abs(turned) / secs:0} deg/s); body went {bodyTurned:+0;-0} deg the same way, fastest {maxRate:0} deg/s (limit {H.MixCopy.faceDegS:0}); hips-to-aim angle up to {maxRaw:0} deg, spine twist up to {maxSpine:0} (limit {H.MixCopy.twistMax:0}), sign flips {flips}; gun behind the aim up to {maxLag:0} deg, back on it {(tLag < 0f ? "NOT within 3 s" : $"{tLag:0.00} s after the spin stops")}, squared up after {(tEnd < 0f ? "more than 3 s" : $"{tEnd:0.00} s")}; turn steps {M.Turns - turns0}");
+            if (flips > 0) fails.Add($"spin {label}: the twist flipped sign {flips}x");
+            if (maxSpine > H.MixCopy.twistMax + 0.5f) fails.Add($"spin {label}: spine twist {maxSpine:0} over the limit");
+            if (Mathf.Sign(bodyTurned) != Mathf.Sign(turned) || Mathf.Abs(bodyTurned - turned) > 30f) fails.Add($"spin {label}: the body went {bodyTurned:0} for the camera's {turned:0}");
+        }
+
         static IEnumerator Shot(string name, int view = 0)
         {
             yield return null;
@@ -316,12 +362,14 @@ namespace GE.Survival.AnimMix.EditorTools
                 temp = new GameObject("Still cam"); cam = temp.AddComponent<Camera>(); cam.CopyFrom(src); cam.fieldOfView = 40f;
                 var body = M.transform; var at = body.position + Vector3.up * 1.0f;
                 var dir = view == 1 ? body.right : body.forward;
+                if (view == 6) { temp.transform.position = spinCam; temp.transform.LookAt(spinAt); cam.fieldOfView = 34f; } else
                 temp.transform.position = at + dir * 3.6f + Vector3.up * 0.25f; temp.transform.LookAt(at);
-                if (view >= 3) // the hands, close: 3 from the front left and above, 4 from below
+                if (view >= 3 && view <= 5) // the hands, close: 3 from the front left and above, 4 from below
                 {
                     var hl = M.Anim.GetBoneTransform(HumanBodyBones.LeftHand).position; var hr = M.Anim.GetBoneTransform(HumanBodyBones.RightHand).position; at = (hl + hr) * 0.5f;
                     cam.fieldOfView = 30f; cam.nearClipPlane = 0.05f;
-                    temp.transform.position = at + (view == 3 ? body.forward * 0.55f - body.right * 0.75f + Vector3.up * 0.25f : body.forward * 0.25f - body.right * 0.45f - Vector3.up * 0.7f); temp.transform.LookAt(at);
+                    if (view == 5) at = hl; // the left hand from the rifle's far side
+                    temp.transform.position = at + (view == 3 ? body.forward * 0.55f - body.right * 0.75f + Vector3.up * 0.25f : view == 5 ? body.forward * 0.35f + body.right * 0.7f + Vector3.up * 0.12f : body.forward * 0.25f - body.right * 0.45f - Vector3.up * 0.7f); temp.transform.LookAt(at);
                 }
             }
             var rt = RenderTexture.GetTemporary(W, Ht, 24); var keep = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = keep;

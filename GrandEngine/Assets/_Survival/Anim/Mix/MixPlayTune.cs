@@ -37,6 +37,15 @@ namespace GE.Survival.AnimMix
             Add("aim", "pitch share: upper chest", 0f, 1f, () => x.pitchUpper, v => x.pitchUpper = v);
             Add("aim", "pitch followed when not aiming, share", 0f, 1f, () => x.pitchRelaxed, v => x.pitchRelaxed = v);
             Add("aim", "aiming pose on the upper body while moving", 0f, 1f, () => x.aimLayer, v => x.aimLayer = v);
+            Add("aim", "not aiming: torso follows the camera, share", 0f, 1f, () => x.twistRelaxed, v => x.twistRelaxed = v);
+            Add("facing", "spine twist limit against the hips, deg", 20f, 120f, () => x.twistMax, v => x.twistMax = v, "0");
+            Add("left hand", "palm up under the handguard (0 old, 1 on)", 0f, 1f, () => x.leftSocket ? 1f : 0f, v => x.leftSocket = v > 0.5f, "0");
+            Add("left hand", "socket along the rifle, m", 0.18f, 0.40f, () => x.leftAlong, v => x.leftAlong = v, "0.000");
+            Add("left hand", "first knuckle past the middle, far side, m", -0.02f, 0.06f, () => x.leftAcross, v => x.leftAcross = v, "0.000");
+            Add("left hand", "knuckle under the handguard, m", 0f, 0.04f, () => x.leftGap, v => x.leftGap = v, "0.000");
+            Add("left hand", "fingers turned toward the muzzle, deg", -20f, 80f, () => x.leftFingerYaw, v => x.leftFingerYaw = v, "0");
+            Add("left hand", "palm roll about the rifle, deg", -40f, 40f, () => x.leftRoll, v => x.leftRoll = v, "0");
+            Add("left hand", "elbow swung under the gun, share", 0f, 1f, () => x.elbowDown, v => x.elbowDown = v);
             Add("aim", "aim in / out, s", 0.02f, 0.6f, () => x.aimS, v => x.aimS = v);
             Add("aim", "aiming: spine turn onto the aim, deg", -40f, 40f, () => x.aimYawFix, v => x.aimYawFix = v, "0.0");
             Add("rifle", "left hand held on the fore-end", 0f, 1f, () => x.leftHand, v => x.leftHand = v);
