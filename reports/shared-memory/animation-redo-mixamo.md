@@ -37,3 +37,6 @@ The gun stays IN THE HAND while climbing: held flat against the surface the hand
 
 ## Left hand, second rejection (12-20)
 After the 1d stills: "still not correct. The palm should face up and low enough that the thumb can be on the other side." = hand fully UNDER the handguard, handguard resting in the palm, thumb up the near side, fingers up the far side (U cup). I passed 1d too early on this point: check the thumb is on the opposite side to the fingers before showing him.
+
+## Left hand, his drawing (12-20)
+He drew over Art's Grip_L_cup front still (ArtSource/Characters/BaseMesh/v03_zones/hand_poses/review/director_cup_drawing_12-20.png): a TIGHT U. Palm flat against the bottom face; fingers straight up touching the far face, bent over the top edge; thumb straight up touching the near face. No gaps, no leaning out. Also asked for a faster dodge (roll).

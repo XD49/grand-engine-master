@@ -1297,3 +1297,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 278 (12-20) ANIM-1f cup hand passed
 - Coder 5 cd5cc3c3 (has 1e 1d2c06eb): left hand = Art's Grip_L_cup under the handguard; PASSED on stills (handguard on the palm, fingers far side, thumb near side but leaning 7.4 cm out). ANIM-1g ordered: close the thumb in code. Coder 2 asked to merge cd5cc3c3 (not confirmed).
+
+## Update 279 (12-20) director's hand drawing + faster dodge
+- Drawing saved (review/director_cup_drawing_12-20.png): tight U, fingers and thumb vertical and touching both faces. Art ordered MANNEQUIN-3e, Coder 5 ANIM-1g widened to match the drawing.
+- He wants the dodge faster: bench sliders (backquote) group "roll": "playback" (0.6-1.6) and "timing" (0 = the game's 1.25 s). Coder 2 still holds cd5cc3c3 (director in Play).
