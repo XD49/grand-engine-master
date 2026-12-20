@@ -1372,3 +1372,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 298 (12-20) ANIM-1l on the laptop
 - Coder 2 merged 257e01fe1 -> survival/siege-join 82baaa0b, both gates passed (crouch snap lines match Coder 5's: mean 2-5 cm, biggest 9 cm forward); editor on Survival_Loop with -crashWatch, not in Play. Owed: director's eye on crouch + climb exits (scene Survival_AnimMix) and the Watcher verdict from 2 km / 820 m / 300 m. CW-6 still running.
+
+## Update 299 (12-20) WORLD-CW-6 passed on stills, sent to the laptop
+- Coder 3 cf2e0a179: hull = wind shelter (14 parts in the shelter rays; 15 m/s -> 8 m/s inside, HUD says "sheltered", still feels -22); 8 real wood fires: 3 big (logs) last to morning, 5 small die by plan at ~22:00, 23:30, 01:00, 02:30, 04:30; director's Watcher values are defaults. Start lag NOT reproduced (walk frames mean 5-6 ms). Unexplained ~60 s frozen frame once per game hour in batch runs. He would freeze where he woke by 00:57.
+- Coder 2 asked to merge + check the freeze in windowed Play (not confirmed). Coder 3 ordered CW-7: find the 60 s frame; hull vs lean-to shelter numbers.
