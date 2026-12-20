@@ -18,7 +18,7 @@ Four one-pose clips on the frozen Mixamo skeleton (same 41 bone names; heads and
 - Left fore-end: the fingertips sink about 13 mm into a 5 cm box; the grip still reads as cupped. Adjust in Unity by moving the fore-end, not the pose.
 - Stills in `review/`: `<clip>_front`, `<clip>_34`, `<clip>_below`; grips with an orange proxy (4 cm cylinder, 5 x 5 cm fore-end).
 
-## Grip_L_cup (MANNEQUIN-3d, replaces Grip_L_foreend for the rifle)
+## Grip_L_cup v1 (MANNEQUIN-3d) - SUPERSEDED by v2 below (the FBX, report and stills now hold v2)
 Left support hand under the handguard: palm flat, finger block standing up the far side, thumb up the near side, a U-shaped cup. Script: `tools/art/mannequin_v03/hand_pose_cup_v03d.py`; numbers in `Grip_L_cup_report.txt`.
 - Keyed: LeftHandIndex1-3 (0/60/90 deg), LeftHandThumb1-3 (Thumb1 65 deg toward the palm + 30 deg toward the fingers, Thumb2/3 65/45). Same import rules as the other clips (finger-only Avatar Mask, avatar copied from `../Mannequin_v03_zoned.fbx`).
 - The fingers fold at Index2, not at the Mixamo first finger joint (Index1), because Index1 sits mid-palm. Folding there would leave a palm 5.5 cm long with 14.6 cm of finger.
@@ -27,3 +27,12 @@ Left support hand under the handguard: palm flat, finger block standing up the f
 - Fingertips: the mitten finger is 9 cm from the fold, longer than the 5 cm side, so the last segment hooks over the top edge and stands 17 mm above the top of the handguard. The thumb tip stays 17 mm below the top.
 - Knuckles: each joint loop keeps 92-97 % of its rest radius (no crush). Up to 7 mm of mesh at the hooked finger and the palm crease sinks into the box.
 - Stills in `review/`: `Grip_L_cup_near_side`, `_far_side`, `_front` (end-on, shows the U), `_below`. The camera is rolled so the palm faces up.
+
+## Grip_L_cup v2 (MANNEQUIN-3e, 20 Dec 2026) - current
+After the director's drawing (`review/director_cup_drawing_12-20.png`): a tight U. The palm lies flat on the bottom face, the fingers go straight up the far face, and the thumb is a short straight post on the near face. Script: `tools/art/mannequin_v03/hand_pose_cup_v03e.py` (it aims each finger and thumb segment at a set direction); numbers in `Grip_L_cup_report.txt`.
+- Pose: Index1 flat, Index2 straight up, Index3 leans 10 deg in. Thumb1 lies flat in the palm plane, swung so the post lands on the near face; Thumb2 points straight up; Thumb3 lies along the handguard. Same file name and import rules as before.
+- Fit with a 4.6 x 5 cm box square to the hand: the finger block touches the far face (1 mm sink) and the thumb post the near face (3 mm sink). The post stands 31 mm (63 % of the height).
+- Not as drawn: the fingers cannot bend over the top. The frozen skeleton puts the finger bend (Index3) 38 mm up a 50 mm side, so a bend there would cut 12 mm into the handguard. The finger block stands straight, 34 mm past the top, leaning 10 deg in. Bending over a 5 cm handguard needs the Index3 joint about 25 mm further out, which is a skeleton change.
+- Base: the inside of the U is the 46 mm box; the outside is 69 mm (finger block + thumb). The palm is wide enough, so nothing was changed for width.
+- Knuckles: the finger joint loops keep 96-100 % of their rest radius; the thumb loops keep 87-88 % (slight flattening, no crush).
+- Stills in `review/`: `Grip_L_cup_near_side`, `_far_side`, `_front`, `_below` (camera rolled, palm up), plus `Grip_L_cup_v2_front_vs_drawing.png` (his drawing beside v2).

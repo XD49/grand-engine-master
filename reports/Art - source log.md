@@ -442,6 +442,7 @@ esources\codex.exe` (not on PATH; nothing installed) | Input: `_codex/input_gb_v
 | 2026-12-20 | MANNEQUIN-3b: Mannequin_v03_zoned (finger loops onto Mixamo joints + finger re-weight, 15 skinned zones, 5-clip seam test, rifle-proxy stills) | own work on the Lead's Mixamo-rigged Mannequin_v03; script tools/art/mannequin_v03/split_zones_v03b.py | ArtSource/Characters/BaseMesh/v03_zones/ | free |
 | 2026-12-20 | MANNEQUIN-3c: hand-pose clips Grip_R_pistolgrip, Grip_L_foreend, Hand_relaxed_L/R (finger + thumb bones only) | own work on the frozen Mixamo skeleton of Mannequin_v03_zoned; script tools/art/mannequin_v03/hand_poses_v03c.py | ArtSource/Characters/BaseMesh/v03_zones/hand_poses/ | free |
 | 2026-12-20 | MANNEQUIN-3d: Grip_L_cup hand-pose clip (left support hand cupped under the handguard) | own work on the frozen Mixamo skeleton of Mannequin_v03_zoned; script tools/art/mannequin_v03/hand_pose_cup_v03d.py | ArtSource/Characters/BaseMesh/v03_zones/hand_poses/ | free |
+| 2026-12-20 | MANNEQUIN-3e: Grip_L_cup v2 (tight U after the director's drawing) | own work on the frozen Mixamo skeleton of Mannequin_v03_zoned; script tools/art/mannequin_v03/hand_pose_cup_v03e.py | ArtSource/Characters/BaseMesh/v03_zones/hand_poses/ | free |
 
 ## Prompts too long for the table (as sent, word for word)
 
