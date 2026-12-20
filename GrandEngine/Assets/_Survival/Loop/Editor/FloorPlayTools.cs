@@ -238,18 +238,21 @@ namespace GE.Survival.Loop.EditorTools
             }
             {   // b2 (facts only, FALL-1a's climbMaxM): from the 1 m floor, the real Space at a 2 m floor beside it (a 2-high column north
                 // of the block, a floor unit on it): does he climb the 1 m up from a floor? Taken down after, so d sees the block alone
-                var ck = new Vector2Int(-3, -1); var w0 = Put(ck, 0); var w1 = Put(ck, 1); var up = Lay(ck, 2); yield return Frames(4);
-                var fromU = g.FloorAt(slab, new Vector2Int(-3, -3), 1);
+                // a full wall, 3 pieces wide and 2 high (a lone piece is a 0.5 m pole, too thin for the climb's rays), floor units on it
+                var ck = new Vector2Int(-3, -1); var row = new[] { ck + Vector2Int.left, ck, ck + Vector2Int.right };
+                var ws = new List<GridWall>(); foreach (var k in row) { ws.Add(Put(k, 0)); } foreach (var k in row) { ws.Add(Put(k, 1)); }
+                var ups = new List<GridFloor>(); foreach (var k in row) ups.Add(Lay(k, 2)); var up = ups[1]; yield return Frames(4);
+                var fromU = g.FloorAt(slab, ck + Vector2Int.down, 1); // the 1 m unit right beside the column: he presses from on it
                 pl.Teleport(fromU.transform.position + Vector3.up * 0.05f, 0f); yield return Frames(10);
                 yield return GateInput.LookAt(cam, Cell(ck) + Vector3.up * 2.0f, 1f);
                 int c0 = MoveAct.I ? MoveAct.I.Climbs : 0, tooHigh0 = MoveAct.I ? MoveAct.I.ClimbTooHigh : 0;
-                GateInput.Hold(Key.W, true); yield return Seconds(0.6f); yield return GateInput.Tap(Key.Space);
+                GateInput.Hold(Key.W, true); yield return Frames(4); var pressAt = pl.transform.position; yield return GateInput.Tap(Key.Space);
                 float tw = Time.time; while (Time.time - tw < 1f && MoveAct.I && MoveAct.I.Now == MoveAct.Act.None) yield return null;
                 GateInput.Hold(Key.W, false); yield return Seconds(2f);
                 var pp = pl.transform.position; float off2 = up ? pp.y - up.TopY : 99f, rise = up && fromU ? up.TopY - fromU.TopY : 0f;
-                Debug.Log($"LOOPC FLOOR b2 (facts): Space from a 1 m floor at a 2 m floor beside it ({rise:0.00} m up; climbMaxM {(MoveAct.I ? MoveAct.I.settings.climbMaxM : 0f):0.00}): climbs {(MoveAct.I ? MoveAct.I.Climbs - c0 : -1)}, too high {(MoveAct.I ? MoveAct.I.ClimbTooHigh - tooHigh0 : -1)}, he stands {off2:+0.00;-0.00} m off the 2 m top (ledge: {(MoveAct.I ? MoveAct.I.LedgeNote : "?")})");
-                if (up) { slab.Floors.Remove(up); Object.DestroyImmediate(up.gameObject); }
-                foreach (var w in new[] { w1, w0 }) if (w) { slab.Walls.Remove(w); Object.DestroyImmediate(w.gameObject); }
+                Debug.Log($"LOOPC FLOOR b2 (facts): Space from a 1 m floor at a 2 m floor on a full wall beside it ({rise:0.00} m up; climbMaxM {(MoveAct.I ? MoveAct.I.settings.climbMaxM : 0f):0.00}): pressed {pressAt.y - fromU.TopY:+0.00;-0.00} m off the 1 m top, {FlatD(pressAt, Cell(ck)) - 0.5f:0.00} m from the column's face; climbs {(MoveAct.I ? MoveAct.I.Climbs - c0 : -1)}, too high {(MoveAct.I ? MoveAct.I.ClimbTooHigh - tooHigh0 : -1)}, he stands {off2:+0.00;-0.00} m off the 2 m top (ledge: {(MoveAct.I ? MoveAct.I.LedgeNote : "?")})");
+                foreach (var f in ups) if (f) { slab.Floors.Remove(f); Object.DestroyImmediate(f.gameObject); }
+                ws.Reverse(); foreach (var w in ws) if (w) { slab.Walls.Remove(w); Object.DestroyImmediate(w.gameObject); }
                 yield return Frames(4);
             }
             {   // d: he stands on the middle; 8 bodies sent from the south

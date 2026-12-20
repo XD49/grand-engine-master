@@ -1,0 +1,276 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90dc098f92d5dcd40b4c0de6d023c1c0, type: 3}
+  m_Name: MixSettings
+  m_EditorClassIdentifier: GE.Survival.AnimMix::GE.Survival.AnimMix.MixSettings
+  body: {fileID: 2280938508616854352, guid: 39c51eea9f632e845b8667d6cbb31ebb, type: 3}
+  clips:
+  - name: crouching turn 90 left
+    vx: -0.23306355
+    vz: -0.045109455
+    length: 1.2666668
+  - name: crouching turn 90 right
+    vx: 0.1123091
+    vz: 0.030448744
+    length: 1.2666668
+  - name: death crouching headshot front
+    vx: 0.017842257
+    vz: 0.4577801
+    length: 1.9000001
+  - name: death from back headshot
+    vx: 0.071513474
+    vz: 0.29688922
+    length: 3.7000003
+  - name: death from front headshot
+    vx: 0.16072775
+    vz: -0.11819776
+    length: 2.8333335
+  - name: death from right
+    vx: -0.2879898
+    vz: 0.029897703
+    length: 3.3000002
+  - name: death from the back
+    vx: -0.08693335
+    vz: 0.3797526
+    length: 2.966667
+  - name: death from the front
+    vx: 0.11567634
+    vz: 0.36720836
+    length: 3.4333334
+  - name: idle
+    vx: 4.5474735e-11
+    vz: 8.4886174e-11
+    length: 2.1000001
+  - name: idle aiming
+    vx: 4.8506383e-11
+    vz: -1.3854635e-10
+    length: 2.1000001
+  - name: idle crouching
+    vx: -7.518489e-11
+    vz: 4.9719045e-11
+    length: 2.1000001
+  - name: idle crouching aiming
+    vx: 2.425319e-10
+    vz: -2.134281e-10
+    length: 2.0666668
+  - name: jump down
+    vx: -0.18164496
+    vz: -0.07638939
+    length: 0.6666667
+  - name: jump loop
+    vx: 0.000000008692344
+    vz: 9.313226e-10
+    length: 0.9333334
+  - name: jump up
+    vx: 0.5182854
+    vz: 0.38036475
+    length: 0.53333336
+  - name: run backward
+    vx: 0.0075527965
+    vz: -4.728064
+    length: 0.5
+  - name: run backward left
+    vx: -3.3209653
+    vz: -3.3362029
+    length: 0.5
+  - name: run backward right
+    vx: 3.337851
+    vz: -3.342878
+    length: 0.5
+  - name: run forward
+    vx: 0.14045586
+    vz: 4.734239
+    length: 0.5
+  - name: run forward left
+    vx: -3.1279743
+    vz: 3.4319353
+    length: 0.5
+  - name: run forward right
+    vx: 3.4543576
+    vz: 3.5665674
+    length: 0.5
+  - name: run left
+    vx: -4.674423
+    vz: 0.12224778
+    length: 0.5
+  - name: run right
+    vx: 4.8717675
+    vz: 0.018406618
+    length: 0.5
+  - name: sprint backward
+    vx: -0.0023209401
+    vz: -7.0941706
+    length: 0.5
+  - name: sprint backward left
+    vx: -5.0196657
+    vz: -5.006786
+    length: 0.5
+  - name: sprint backward right
+    vx: 5.0266466
+    vz: -4.9808683
+    length: 0.5
+  - name: sprint forward
+    vx: -0.0010872984
+    vz: 6.977058
+    length: 0.5
+  - name: sprint forward left
+    vx: -4.8302197
+    vz: 4.9285836
+    length: 0.5
+  - name: sprint forward right
+    vx: 5.0110335
+    vz: 4.963765
+    length: 0.5
+  - name: sprint left
+    vx: -6.3036757
+    vz: -0.32397252
+    length: 0.5
+  - name: sprint right
+    vx: 6.940802
+    vz: 0.21482994
+    length: 0.5
+  - name: turn 90 left
+    vx: -0.3189354
+    vz: 0.47398177
+    length: 1
+  - name: turn 90 right
+    vx: 0.3249302
+    vz: -0.4111835
+    length: 1
+  - name: walk backward
+    vx: 0.0061012227
+    vz: -1.9770844
+    length: 0.9666667
+  - name: walk backward left
+    vx: -1.3496364
+    vz: -1.3481861
+    length: 1
+  - name: walk backward right
+    vx: 1.3504527
+    vz: -1.351951
+    length: 1
+  - name: walk crouching backward
+    vx: 0.08998417
+    vz: -1.6234418
+    length: 1
+  - name: walk crouching backward left
+    vx: -1.3909814
+    vz: -1.4075619
+    length: 1
+  - name: walk crouching backward right
+    vx: 1.3316185
+    vz: -1.2293285
+    length: 1
+  - name: walk crouching forward
+    vx: -0.0050586374
+    vz: 1.8417648
+    length: 1
+  - name: walk crouching forward left
+    vx: -1.3523566
+    vz: 1.2433071
+    length: 1
+  - name: walk crouching forward right
+    vx: 1.2442874
+    vz: 1.2043016
+    length: 1
+  - name: walk crouching left
+    vx: -1.9596081
+    vz: -0.02829257
+    length: 1
+  - name: walk crouching right
+    vx: 2.002626
+    vz: 0.008863965
+    length: 1
+  - name: walk forward
+    vx: -0.024290891
+    vz: 1.9079635
+    length: 1
+  - name: walk forward left
+    vx: -1.3515252
+    vz: 1.3509588
+    length: 1
+  - name: walk forward right
+    vx: 1.3222963
+    vz: 1.3430942
+    length: 1
+  - name: walk left
+    vx: -1.8866401
+    vz: 0.0014419261
+    length: 1
+  - name: walk right
+    vx: 1.8515927
+    vz: -0.01396608
+    length: 1
+  minRate: 0.55
+  maxRate: 1.35
+  walkStretch: 1.2
+  dirSmoothS: 0.1
+  gaitSmoothS: 0.18
+  moveFrom: 0.15
+  fadeS: 0.2
+  faceDegS: 540
+  turnAtDeg: 55
+  settleDeg: 18
+  settleS: 0.7
+  turnShare: 0.75
+  twistShare: 1
+  pitchSpine: 0.25
+  pitchChest: 0.35
+  pitchUpper: 0.4
+  pitchRelaxed: 0.45
+  aimLayer: 1
+  aimS: 0.18
+  gripPos: {x: -0.02299849, y: 0.07625109, z: 0.037380762}
+  gripRot: {x: -0.3735995, y: 0.5075949, z: 0.49005178, w: 0.6021797}
+  leftPos: {x: -0.018348398, y: 0.0069158105, z: 0.23574892}
+  leftRot: {x: -0.4261868, y: -0.58735543, z: -0.44867736, w: 0.5216005}
+  leftHand: 1
+  rifleLength: 0.9
+  handPose: 1
+  gripS: 0.15
+  leftDown: 0
+  aimYawFix: 15.967393
+  thumbDirect: 1
+  leftThumbUp: 1
+  thumbGripL:
+  - {x: -0.07908162, y: 0.03527102, z: -0.41411072, w: 0.9060985}
+  - {x: 0.11686525, y: -0.00034698294, z: 0.0047054454, w: 0.9931366}
+  - {x: 0.026680168, y: 0.000079007026, z: 0.0046707406, w: 0.99963313}
+  thumbRelaxL:
+  - {x: 0.06343937, y: -0.028295802, z: -0.39969832, w: 0.91401094}
+  - {x: 0.1598182, y: -0.00069320435, z: 0.0094021065, w: 0.9871015}
+  - {x: 0.07000776, y: 0.00015766615, z: 0.009332398, w: 0.9975028}
+  thumbGripR:
+  - {x: 0.19492306, y: 0.0909412, z: 0.3902618, w: 0.8952265}
+  - {x: 0.36079, y: 0.0023435277, z: -0.03558327, w: 0.93196505}
+  - {x: 0.29694706, y: -0.000067479334, z: -0.035619915, w: 0.9542294}
+  thumbRelaxR:
+  - {x: 0.062876694, y: 0.029333837, z: 0.414523, w: 0.9073901}
+  - {x: 0.15200736, y: 0.0006789937, z: -0.010313456, w: 0.98832536}
+  - {x: 0.08482765, y: -0.000019466945, z: -0.010323938, w: 0.9963422}
+  restYawShare: 0.85
+  restYawFix: 15.967321
+  lockFeet: 1
+  plantBand: 0.035
+  plantSpeedShare: 0.45
+  plantSpeedMin: 0.35
+  lockReleaseDist: 0.25
+  lockBlendOut: 0.12
+  groundFeet: 1
+  maxHipDrop: 0.12
+  hipDampS: 0.08
+  footTilt: 0.8
+  crouchShare: 0.8
+  hopM: 0.45
+  hopS: 0.6
+  ySmoothS: 0.07
+  fallAfterS: 0.18

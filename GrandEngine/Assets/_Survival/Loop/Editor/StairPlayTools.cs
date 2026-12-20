@@ -102,15 +102,20 @@ namespace GE.Survival.Loop.EditorTools
             g.Hold(GridBuild.Piece.Stair); yield return Frames(2);
             yield return GateInput.LookAt(cam, Cell(S1) + Vector3.up * 0.02f, 0.5f); yield return Frames(4);
             int faceAuto = g.AimFace; bool okAuto = g.AimOk; string whyAuto = g.AimWhy;
-            GridBuild.GateTurn = true; yield return Frames(3); int faceTurned = g.AimFace;
-            GridBuild.GateTurn = true; yield return Frames(3); GridBuild.GateTurn = true; yield return Frames(3); GridBuild.GateTurn = true; yield return Frames(3); // 4 turns: back round
+            // the real R key (the gun reads it too): a magazine part spent first, so a reload would show
+            gun.GateEmpty(); int mag0 = gun.InMag, magsR0 = gun.Mags + gun.RifleMags;
+            yield return GateInput.Tap(Key.R); yield return Frames(2); int faceTurned = g.AimFace; bool reloadedInBuild = gun.Reloading;
+            for (int i = 0; i < 3; i++) { yield return GateInput.Tap(Key.R); yield return Frames(2); reloadedInBuild |= gun.Reloading; } // 4 turns: back round
             int faceBack = g.AimFace, mags0 = gun.Mags + gun.RifleMags;
             int sticks0 = I.Inv.CountOf("stick"), laid0 = g.StairsLaid; GridBuild.GateLeft = true; yield return Frames(4);
             var s1 = g.PieceAt(slab, S1, 0); int paid = sticks0 - I.Inv.CountOf("stick");
-            g.Hold(GridBuild.Piece.None);
+            g.Hold(GridBuild.Piece.None); yield return Frames(4);
+            // out of the build mode the same R reloads (the empty magazine fills)
+            yield return GateInput.Tap(Key.R); bool reloadStarted = gun.Reloading; float rt = Time.time; while (Time.time - rt < 4f && gun.Reloading) yield return null; yield return Frames(2);
+            Check(!reloadedInBuild && mags0 == magsR0 && reloadStarted && !gun.Reloading && gun.InMag > mag0, $"s: R out of the build mode reloads: started {reloadStarted}, the magazine {mag0} -> {gun.InMag} in {Time.time - rt:0.0} s; in the build mode it did not ({(reloadedInBuild ? "RELOADED" : "no reload")})");
             Check(okAuto && g.StairsLaid == laid0 + 1 && s1 && s1.Stair && paid == g.stairSticks, $"s: a stair by the real aim and left mouse beside the 1 m floor: {(s1 && s1.Stair ? "set" : "NOT set (" + whyAuto + ")")}, it took {paid} sticks");
             Check(faceAuto == 0 && s1 && s1.Face == 0, $"s: it faced the floor beside it by itself: aim face {faceAuto} (0 = +x, the floor's side), set face {(s1 ? s1.Face : -1)}");
-            Check(faceTurned != faceAuto && faceBack == faceAuto && gun.Mags + gun.RifleMags == mags0 && !gun.Reloading, $"s: R turns it a quarter ({faceAuto} -> {faceTurned}), 4 turns back to {faceBack}; R did not reload the gun in the build mode ({(gun.Reloading ? "RELOADING" : "no reload")})");
+            Check(faceTurned != faceAuto && faceBack == faceAuto && !reloadedInBuild, $"s: the real R turns it a quarter ({faceAuto} -> {faceTurned}), 4 turns back to {faceBack}; R did not reload the gun in the build mode ({(gun.Reloading ? "RELOADING" : "no reload")})");
             {
                 var start = Cell(S1 + Vector2Int.left * 3); pl.Place(start + Vector3.up * 0.2f, 90f); yield return Frames(10);
                 bobMost = 0f; climbs0 = MoveAct.I ? MoveAct.I.Climbs : 0; var target = Cell(F2); target.y = g.FloorAt(slab, F2, 1).TopY;
