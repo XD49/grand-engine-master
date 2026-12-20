@@ -80,6 +80,36 @@ namespace GE.Survival.AnimMix
         [Tooltip("Own timing: the body travels during this share of the clip, then gets up on the spot")] public float rollTravelShare = 0.75f;
         [Tooltip("Left hand kept on the fore-end through the roll")] public float rollLeftHand = 1f;
 
+        [Header("Climb (ANIM-1e): the rifle stays in the right hand, lying flat on the surface the hand pushes on")]
+        [Tooltip("1: the rifle lies flat under the right palm; 0: left in the usual grip (to compare)")] public bool climbFlat = true;
+        [Tooltip("The barrel, turned about the palm's normal from the way the fingers point, deg (180 = along the forearm)")] public float climbBarrelDeg = 0f;
+        [Tooltip("Which side of the rifle is down: 1 pistol grip to the thumb's side, 0 to the little finger's")] public bool climbGripToThumb = false;
+        [Tooltip("The rifle under the palm: shifted along the barrel / across it, m")] public float climbAlong = -0.25f, climbAcross = 0f;
+        [Tooltip("1: the right hand is raised off the surface by the rifle's thickness (arm IK); 0: offsets alone")] public bool climbHandLift = true;
+        [Tooltip("The rifle goes flat within this of a surface, m; and blends in / out over this long, s")] public float climbNear = 0.45f, climbBlendS = 0.18f;
+        [Tooltip("1: surface-aware (usual grip away from the surface, flat on it in reach, pushed out of it); 0: the flat offset alone, all the climb")] public bool climbSurface = true;
+        [Tooltip("Surface-aware: the rifle starts to turn flat this far from the surface, m")] public float climbFar = 0.75f;
+        [Tooltip("Surface-aware: what is still inside the surface is pushed out (the rifle leaves the palm by that much)")] public bool climbPushOut = true;
+        // each climb clip's own surface, in the clip's space (he starts at 0, facing +z): the solid is behind a vertical face
+        // (dot(p, into) > face), under 'top' and over 'bottom'. rise: a looping climb goes up this much a cycle. end: where he ends.
+        [System.Serializable] public class Climb { public string name; public Vector3 into; public float face, top, bottom, rise, length; public Vector3 end; public float endYaw; public bool loop; }
+        public List<Climb> climbs = new List<Climb>();
+        public static float ClimbDepth(Climb c, Vector3 p, out Vector3 n)
+        {
+            float a = Vector3.Dot(p, c.into) - c.face, b = c.top - p.y, e = p.y - c.bottom; n = Vector3.up; if (a <= 0f || b <= 0f || e <= 0f) return 0f;
+            if (a <= b && a <= e) { n = -c.into; return a; } if (b <= e) return b; n = Vector3.down; return e;
+        }
+        // outside the solid: how far the nearest of its top and its face is, and that face's normal
+        public static float ClimbNearest(Climb c, Vector3 p, out Vector3 n)
+        {
+            float a = Vector3.Dot(p, c.into) - c.face, up = p.y - c.top; n = Vector3.up;
+            if (p.y < c.bottom - 0.05f) return 9f;
+            if (up >= 0f && a > -0.04f) return up;
+            if (a <= 0f && up < 0.04f) { n = -c.into; return -a; }
+            if (a <= 0f && up >= 0f) { if (-a > up) n = -c.into; return Mathf.Sqrt(a * a + up * up); }
+            return -ClimbDepth(c, p, out n); // inside: minus the depth, and the way out
+        }
+
         [Header("Bench only")]
         [Tooltip("Crouched: this share of the walk speed")] public float crouchShare = 0.8f;
         [Tooltip("Hop (J): this high, m, in this long, s")] public float hopM = 0.45f, hopS = 0.6f;

@@ -2,6 +2,37 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1e (climbing with the rifle in the right hand), gaps first
+
+Bench only: key **B** steps through the five climb clips, each on its own grey stand; Home stops. The game's Space climb (`MoveAct`) is not changed and does not use these clips yet.
+
+**Is this hard? With a fixed offset alone: it does not come clean. With the rifle placed by the surface: clean on the wall and ledge, small body touches left.**
+
+Gaps:
+1. **A fixed hand offset alone is not clean** (row B below): the gun is inside the wall or ledge for 74-91% of the frames in four of the five clips, up to 46-78 cm. The clips' right hand turns too much during a climb for one offset to keep a 90 cm rifle out of the surface.
+2. **Clean needs the surface** (row D, the bench default): within 45 cm of the surface the rifle turns flat onto it under the palm, the hand is raised off the surface by the gun's thickness (2.7-8.2 cm, arm IK), and anything still inside is pushed out. Result: **0 frames through the wall or ledge in all five clips**, rifle never more than 0.2 cm off the palm. On the bench the surface comes from a table per clip; in the game it must come from the climb's own ray (wall point + normal). That is game work, not done.
+3. **Body touches that remain** (row D): Freehang 29 of 218 frames, up to 6.8 cm into the head, as he pulls his chest over the ledge (the rifle lies on the ledge top beside his face, still `anim1_e_climb_freehang_surface_*`). Climbing Down 30 of 192 frames, 5.6 cm into the right thigh, while he crouches before the hand goes down; that is the normal carry in a crouch, the same with no climb code. Walls: 1 frame, 2-3 cm, left forearm crossing.
+4. **The fingers are not posed for it.** The right hand keeps the pistol-grip finger pose on top of the rifle; a flat hand pressing the gun down needs a pose from Art.
+5. **None of the five clips is the game's Space climb** (a pull-up of at most 1.1 m in 1.0 s). "Climbing" (box) ends half-mounted, one knee on a 0.8 m top, and never stands up. "Freehang Climb" starts hanging from a 2.4 m ledge (3.9 s). "Climbing Up/Down Wall" are hand-over-hand loops, 1.25 m a cycle. "Climbing Down" steps down off a 0.63 m box. Using them in the game needs a decision on which climb is which, and MoveAct timing; not mine to change.
+6. Measured with boxes on the rifle and capsules on the bones against a flat block, not the real meshes; 0.5 cm counts as through. The close "hand" stills are badly framed on the wall clips (the camera sits inside the block's shadow side); the two side stills are the ones to judge.
+7. The rifle's lie was picked by a sweep (12 lies, fewest bad frames): barrel along the fingers, rifle shifted 25 cm back so the hand lies on the handguard. Other lies are on the sliders.
+
+Per clip (60 frames a second; A = usual grip, B = flat under the palm by offset alone, D = placed by the surface):
+
+| clip | frames | A through surface | B through surface | D through surface | D through body |
+|---|---|---|---|---|---|
+| Climbing (box) | 123 | 89, to 39.1 cm | 91, to 45.7 cm | 0 | 0 |
+| Freehang Climb | 218 | 140, to 6.0 cm | 165, to 6.0 cm | 0 | 29, to 6.8 cm (head) |
+| Climbing Up Wall (1 cycle) | 108 | 101, to 64.9 cm | 98, to 77.5 cm | 0 | 1, 2.1 cm (left forearm) |
+| Climbing Down Wall (1 cycle) | 108 | 101, to 66.0 cm | 98, to 75.7 cm | 0 | 1, 2.8 cm (left forearm) |
+| Climbing Down (off a box) | 192 | 7, to 17.8 cm | 7, to 19.5 cm | 0 | 30, to 5.6 cm (right thigh) |
+
+Done as ordered: the rifle stays in the right hand; the left hand leaves the fore-end and climbs bare (IK weight 0, wrist 71 cm from it); aim and fire are locked for the climb (aim weight 0.000); after the climb the left hand is back on the fore-end (0.0 cm off, palm 0 deg off). No sling.
+
+How it looks: on the walls it reads well, the gun lies flat on the wall under the hand and moves with it. On the box top it lies flat on the top under the pushing hand. On the freehang it is flat on the ledge top but long, next to his head as he comes over. My view: workable in the hand; the fallback (rifle on the back) is not needed for wall or ledge contact, but Art's flat-hand pose and the game-side surface ray are needed before it is shown as final.
+
+Numbers: `anim1e_climb_gate.txt` (GATE PASSED, 0 errors), clip tracks `anim1e_climb_tracks.txt`. Stills at the worst frame of each clip: `anim1_e_<clip>_surface_{right,left,hand}.png` (row D) and `anim1_e_<clip>_offset_{right,left,hand}.png` (row B); `anim1_e_after_climb_hands.png`. Sliders: group "climb" (9).
+
 ## ANIM-1d item 4 (the dodge is a real roll), gaps first
 
 Bench only. `MoveAct.cs` is not edited: it still starts the dive, moves the capsule and takes the stamina; `MixBody` plays a roll clip, takes out MoveAct's 85-degree tip, and (bench default) stretches the dive's timing on its own MoveAct instance for the length of the roll, then puts it back.

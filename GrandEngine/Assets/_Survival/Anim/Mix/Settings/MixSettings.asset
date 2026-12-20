@@ -14,6 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: GE.Survival.AnimMix::GE.Survival.AnimMix.MixSettings
   body: {fileID: 2280938508616854352, guid: 39c51eea9f632e845b8667d6cbb31ebb, type: 3}
   clips:
+  - name: climb box
+    vx: -0.0077878614
+    vz: 0.0010518975
+    length: 2.266667
+  - name: climb down
+    vx: -0.009913138
+    vz: 0.0026671586
+    length: 3.4333334
+  - name: climb freehang
+    vx: -0.10264178
+    vz: 0.12517034
+    length: 3.8666668
+  - name: climb wall down
+    vx: 0.25239128
+    vz: -0.47640932
+    length: 2
+  - name: climb wall up
+    vx: -0.22217517
+    vz: 0.39936805
+    length: 2
   - name: crouching turn 90 left
     vx: -0.23306355
     vz: -0.045109455
@@ -304,6 +324,65 @@ MonoBehaviour:
   rollRate: 1
   rollTravelShare: 0.75
   rollLeftHand: 1
+  climbFlat: 1
+  climbBarrelDeg: 0
+  climbGripToThumb: 0
+  climbAlong: -0.25
+  climbAcross: 0
+  climbHandLift: 1
+  climbNear: 0.45
+  climbBlendS: 0.18
+  climbs:
+  - name: climb box
+    into: {x: -1, y: 0, z: 0}
+    face: 0.66
+    top: 0.79
+    bottom: -9
+    rise: 0
+    length: 2.266667
+    end: {x: -0.88953245, y: -0.0025897585, z: 0.32722288}
+    endYaw: -81.47073
+    loop: 0
+  - name: climb freehang
+    into: {x: 0, y: 0, z: 1}
+    face: 0.03
+    top: 2.39
+    bottom: 2.27
+    rise: 0
+    length: 3.8666668
+    end: {x: -0.13558574, y: 2.40477, z: 0.6497741}
+    endYaw: 43.15798
+    loop: 0
+  - name: climb wall up
+    into: {x: 0, y: 0, z: 1}
+    face: 0.27
+    top: 99
+    bottom: -9
+    rise: 1.25
+    length: 2
+    end: {x: 0.003598135, y: 1.3254751, z: 0.011882467}
+    endYaw: -13.563978
+    loop: 1
+  - name: climb wall down
+    into: {x: 0, y: 0, z: 1}
+    face: 0.36
+    top: 99
+    bottom: -9
+    rise: -1.18
+    length: 2
+    end: {x: 0.003884744, y: 0.08923086, z: 0.005345544}
+    endYaw: -13.221363
+    loop: 1
+  - name: climb down
+    into: {x: 0, y: 0, z: -1}
+    face: -0.4
+    top: 0.63
+    bottom: -9
+    rise: 0
+    length: 3.4333334
+    end: {x: 0.65407187, y: -0.003935658, z: 0.7189443}
+    endYaw: -83.01929
+    loop: 0
   crouchShare: 0.8
   hopM: 0.45
   hopS: 0.6

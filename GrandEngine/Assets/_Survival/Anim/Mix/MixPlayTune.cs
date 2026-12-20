@@ -64,6 +64,16 @@ namespace GE.Survival.AnimMix
             Add("feet", "feet on their own ground (0 off, 1 on)", 0f, 1f, () => x.groundFeet ? 1f : 0f, v => x.groundFeet = v > 0.5f, "0");
             Add("feet", "hips drop at most, m", 0f, 0.4f, () => x.maxHipDrop, v => x.maxHipDrop = v);
             Add("feet", "foot tilts to the slope, share", 0f, 1f, () => x.footTilt, v => x.footTilt = v);
+            Add("climb", "rifle flat under the right palm (0: usual grip)", 0f, 1f, () => x.climbFlat ? 1f : 0f, v => x.climbFlat = v > 0.5f, "0");
+            Add("climb", "barrel turned from the fingers, deg", -180f, 180f, () => x.climbBarrelDeg, v => x.climbBarrelDeg = v, "0");
+            Add("climb", "pistol grip to the thumb's side (0: other side)", 0f, 1f, () => x.climbGripToThumb ? 1f : 0f, v => x.climbGripToThumb = v > 0.5f, "0");
+            Add("climb", "rifle shifted along the barrel, m", -0.3f, 0.3f, () => x.climbAlong, v => x.climbAlong = v);
+            Add("climb", "rifle shifted across, m", -0.1f, 0.1f, () => x.climbAcross, v => x.climbAcross = v);
+            Add("climb", "hand raised onto the rifle (0: offsets alone)", 0f, 1f, () => x.climbHandLift ? 1f : 0f, v => x.climbHandLift = v > 0.5f, "0");
+            Add("climb", "surface-aware (0: the flat offset alone)", 0f, 1f, () => x.climbSurface ? 1f : 0f, v => x.climbSurface = v > 0.5f, "0");
+            Add("climb", "turns flat from this far off the surface, m", 0.2f, 0.9f, () => x.climbFar, v => x.climbFar = v);
+            Add("climb", "fully flat within this of the surface, m", 0.05f, 0.6f, () => x.climbNear, v => x.climbNear = v);
+            Add("climb", "pushed out of the surface", 0f, 1f, () => x.climbPushOut ? 1f : 0f, v => x.climbPushOut = v > 0.5f, "0");
             Add("roll", "forward clip: 0 auto, 1 dive, 2 running dive, 3 stand to roll, 4 sprint roll", 0f, 4f, () => x.rollForward, v => x.rollForward = Mathf.Round(v), "0");
             Add("roll", "timing: 1 the clip's own, 0 the game's dive", 0f, 1f, () => x.rollOwnTiming ? 1f : 0f, v => x.rollOwnTiming = v > 0.5f, "0");
             Add("roll", "playback (own timing)", 0.6f, 1.6f, () => x.rollRate, v => x.rollRate = v);

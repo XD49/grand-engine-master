@@ -1,4 +1,4 @@
-bench: 58 sliders (asset values (no preset saved)); CAM-CLIP on; game speeds: walk 2.18 m/s, run 3.48 m/s; playback limits x0.55..x1.35
+bench: 68 sliders (asset values (no preset saved)); CAM-CLIP on; game speeds: walk 2.18 m/s, run 3.48 m/s; playback limits x0.55..x1.35
 not aiming: the rifle points -3 deg off the camera's way (spine share 0.85 of +16)
 aiming: the rifle points 0 deg off the camera's way
 idle aiming: left wrist 0.0 cm off its place on the fore-end (IK on), aim 100%
@@ -10,11 +10,11 @@ aim up: camera pitch -33 deg, rifle line +37 deg up, left wrist 0.0 cm off
 aim down: camera pitch 40 deg, rifle line -34 deg up, left wrist 0.0 cm off
 foot slide (the planted foot's speed over the ground / the body's speed), 2.2 s each after 1.4 s to settle:
   row                      speed  gait  playback  clips cover  slide m/s  slide %  (along the way)  planted frames
-  walk forward                         2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)        101    held 57% of foot-frames, 5 let go (0 pulled off)
-  walk forward right                   2.18   0.00  x1.15     1.88        0.00       0%    (+0.00)         11    held 55% of foot-frames, 5 let go (0 pulled off)
-  walk right                           2.18   0.00  x1.17     1.85        0.00       0%    (+0.00)         42    held 59% of foot-frames, 5 let go (0 pulled off)
-  walk backward right                  2.18   0.00  x1.14     1.91        0.01       0%    (-0.01)         75    held 56% of foot-frames, 5 let go (0 pulled off)
-  walk backward                        2.18   0.00  x1.10     1.98        0.04       2%    (-0.01)        106    held 57% of foot-frames, 7 let go (0 pulled off)
+  walk forward                         2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)        102    held 57% of foot-frames, 5 let go (0 pulled off)
+  walk forward right                   2.18   0.00  x1.15     1.88        0.00       0%    (+0.00)         13    held 55% of foot-frames, 5 let go (0 pulled off)
+  walk right                           2.18   0.00  x1.17     1.85        0.00       0%    (+0.00)         44    held 59% of foot-frames, 5 let go (0 pulled off)
+  walk backward right                  2.18   0.00  x1.14     1.91        0.01       0%    (-0.01)         76    held 56% of foot-frames, 5 let go (0 pulled off)
+  walk backward                        2.18   0.00  x1.10     1.98        0.04       2%    (-0.01)        107    held 57% of foot-frames, 7 let go (0 pulled off)
   walk backward left                   2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         17    held 58% of foot-frames, 5 let go (0 pulled off)
   walk left                            2.18   0.00  x1.15     1.89        0.01       1%    (+0.01)         48    held 57% of foot-frames, 5 let go (0 pulled off)
   walk forward left                    2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         80    held 58% of foot-frames, 5 let go (0 pulled off)
@@ -59,7 +59,7 @@ fall off the deck: from 2.04 m, fall seen (Fall state), landed at 0.09 m, state 
 climb (Space at the 1.0 m ledge): now at 1.02 m, climbs 1, note 'ok'
 roll clips: 'roll dive' 2.37 s, own travel 3.65 m; 'roll left' 2.50 s, own travel 1.22 m; 'roll running dive' 2.07 s, own travel 4.40 m; 'roll sprint' 1.17 s, own travel 4.85 m; 'roll stand' 2.37 s, own travel 4.39 m. The game's dive: 3.0 m in 0.45 s, then 0.80 s down; timing used here: the clip's own
 roll forward from a walk: state Roll F1, clip 'roll dive' 2.37 s at x1.00; speed before 2.18 m/s; busy 2.38 s (dash 1.78 s + up 0.59 s; the game's own dive: 0.45 + 0.80); moved 3.23 m (dive asked 3.00); body kept upright by the code: yes (the tip is taken out); head down to 0.16 m; left wrist off the fore-end up to 1.4 cm; after: state Idle, timing back to 0.45 + 0.80
-roll forward from a run: state Roll F2, clip 'roll running dive' 2.07 s at x1.00; speed before 3.48 m/s; busy 2.10 s (dash 1.55 s + up 0.52 s; the game's own dive: 0.45 + 0.80); moved 3.54 m (dive asked 3.00); body kept upright by the code: yes (the tip is taken out); head down to 0.14 m; left wrist off the fore-end up to 4.4 cm; after: state Idle, timing back to 0.45 + 0.80
+roll forward from a run: state Roll F2, clip 'roll running dive' 2.07 s at x1.00; speed before 3.48 m/s; busy 2.08 s (dash 1.55 s + up 0.52 s; the game's own dive: 0.45 + 0.80); moved 3.54 m (dive asked 3.00); body kept upright by the code: yes (the tip is taken out); head down to 0.14 m; left wrist off the fore-end up to 4.4 cm; after: state Idle, timing back to 0.45 + 0.80
 roll left: state Roll L, clip 'roll left' 2.50 s at x1.00; speed before 2.18 m/s; busy 2.52 s (dash 1.88 s + up 0.63 s; the game's own dive: 0.45 + 0.80); moved 3.23 m (dive asked 3.00); body kept upright by the code: yes (the tip is taken out); head down to 0.17 m; left wrist off the fore-end up to 0.0 cm; after: state Idle, timing back to 0.45 + 0.80
 roll right: state Roll R, clip 'roll left' 2.50 s at x1.00; speed before 2.18 m/s; busy 2.52 s (dash 1.88 s + up 0.63 s; the game's own dive: 0.45 + 0.80); moved 3.23 m (dive asked 3.00); body kept upright by the code: yes (the tip is taken out); head down to 0.17 m; left wrist off the fore-end up to 58.0 cm; after: state Idle, timing back to 0.45 + 0.80
 roll backward: state Roll F1, clip 'roll dive' 2.37 s at x1.00; speed before 2.18 m/s; busy 2.38 s (dash 1.78 s + up 0.59 s; the game's own dive: 0.45 + 0.80); moved 3.23 m (dive asked 3.00); body kept upright by the code: yes (the tip is taken out); head down to 0.16 m; left wrist off the fore-end up to 1.4 cm; after: state Turn R, timing back to 0.45 + 0.80

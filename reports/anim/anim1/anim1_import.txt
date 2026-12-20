@@ -4,8 +4,13 @@ body: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03_zoned.fbx: Hum
   fingers: 12 mapped: Left Thumb Proximal=LeftHandThumb1, Left Thumb Intermediate=LeftHandThumb2, Left Thumb Distal=LeftHandThumb3, Left Index Proximal=LeftHandIndex1, Left Index Intermediate=LeftHandIndex2, Left Index Distal=LeftHandIndex3, Right Thumb Proximal=RightHandThumb1, Right Thumb Intermediate=RightHandThumb2, Right Thumb Distal=RightHandThumb3, Right Index Proximal=RightHandIndex1, Right Index Intermediate=RightHandIndex2, Right Index Distal=RightHandIndex3
   skin bones not in the Humanoid map (they hold their bind pose): HeadTop_End, LeftHandThumb4, LeftHandIndex4, RightHandThumb4, RightHandIndex4, LeftToe_End, RightToe_End
 clip rig: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03.fbx (Mixamo's own T-pose file): the 49 clips copy its avatar; the zoned body has an 'Armature' node above the Hips, so its avatar cannot be copied onto the Mixamo files. The clips reach the zoned body by Humanoid retargeting.
-clips: 54 of 54 imported as Humanoid (54 on the body's avatar, 0 on their own avatar); looping: 37; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
+clips: 59 of 59 imported as Humanoid (59 on the body's avatar, 0 on their own avatar); looping: 39; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
 measure: humanScale 1.038; speed = how fast the stance foot goes back under the body, in place
+  climb box                        2.27 s  once
+  climb down                       3.43 s  once
+  climb freehang                   3.87 s  once
+  climb wall down                  2.00 s  loop
+  climb wall up                    2.00 s  loop
   crouching turn 90 left           1.27 s  once
   crouching turn 90 right          1.27 s  once
   death crouching headshot front   1.90 s  once
@@ -62,13 +67,18 @@ measure: humanScale 1.038; speed = how fast the stance foot goes back under the 
   walk right                       1.00 s  speed 1.85 m/s  going +90 deg  (stance foot 1.85, root travel 1.88 m/s)
 hand poses: 4 of 4 imported as Humanoid on the clip rig's avatar: Grip_L_foreend, Grip_R_pistolgrip, Hand_relaxed_L, Hand_relaxed_R
 controller: 2 hand layers (fingers and thumb of one hand each: relaxed .. grip)
-controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 23 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 54 clips
+controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 28 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 59 clips
 prefab: Assets/_Survival/Anim/Mix/Mannequin_v03.prefab (a variant of the FBX: the 15 zone meshes are its children; a garment hides a zone by turning its renderer off), grey material on
 rifle fit, right: the rifle moved 5.8 cm so the pistol grip stands in the closed fist; the fingers' curl axis is 12 deg off the rifle's upright (the grip box leans 18)
 rifle fit, left: the wrist's place moved 4.8 cm and turned 27 deg from the clip's own hand, so the fore-end lies in the cupped fingers, 24 cm ahead of the grip hand
 rifle at the ready ('idle'): points -16 deg from the body's front, +5 deg up; the spine takes out 85% of -16
 thumbs: Art's joint turns read from the pose files: L 3/3, R 3/3 (3 each = found)
 rifle: from 'idle aiming': palms 0.26 m apart; the line points -16 deg from the body's front, +5 deg up; right palm 1.30 m high, head 1.51 m; right-hand bone scale 1
+  climb 'climb box' 2.27 s: ends +0.33 m forward, -0.89 m right, 0.00 m up, turned -81 deg
+  climb 'climb freehang' 3.87 s: ends +0.65 m forward, -0.14 m right, 2.40 m up, turned +43 deg
+  climb 'climb wall up' 2.00 s loop, +1.25 m a cycle: ends +0.01 m forward, +0.00 m right, 1.33 m up, turned -14 deg
+  climb 'climb wall down' 2.00 s loop, -1.18 m a cycle: ends +0.01 m forward, +0.00 m right, 0.09 m up, turned -13 deg
+  climb 'climb down' 3.43 s: ends +0.72 m forward, +0.65 m right, 0.00 m up, turned -83 deg
 natural speed (playback 1) by gait and direction, m/s:
   walk            forward 1.91  forward right 1.88  right 1.85  backward right 1.91  backward 1.98  backward left 1.91  left 1.89  forward left 1.91
   run             forward 4.74  forward right 4.97  right 4.87  backward right 4.72  backward 4.73  backward left 4.71  left 4.68  forward left 4.64
