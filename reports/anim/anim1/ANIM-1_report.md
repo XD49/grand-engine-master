@@ -1,0 +1,83 @@
+# ANIM-1 report: the new mannequin on the Mixamo rifle set, on a bench
+
+Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
+
+## ANIM-1c (Lead's six items), gaps first
+
+Gaps:
+
+1. **Crouch backward is still 44% slide, crouch forward-left 28%** (target about 20%). The other crouch rows are 0-12%. The lock holds 60-67% of the crouch foot-frames, but these two clips drag the foot while the meter counts it as down. A wider crouch rule (slider "lock: crouch rule this many times wider", 2) helped forward-right (14 -> 9) and made backward a little worse (39 -> 44). Crouch is bench-only, so I stopped there.
+2. **The right thumb stands off the rifle.** It is now exactly on Art's angles (25/35/35), but with the box rifle it points out to the left behind the receiver instead of lying on the grip (still `02_hands_close`). That is a fit between Art's pose and the proxy rifle; I did not change Art's pose.
+3. **Stairs: the trailing foot does not reach its step.** The leading foot stands on its step (0.1 cm over it at best); the trailing toe is up to 10 cm over its own step because the hips only drop 12 cm (at 25 cm the body looked like kneeling, still from that try not kept). Going up it reads as pushing off. Going down the stair is not checked.
+4. **The foot lock is judged by numbers and the clip, not by a person at the keys.** 0% slide means the held foot is pinned; watch the clip for popping when a foot lets go (blend-out 0.12 s) and for knees snapping at the lock's edge.
+5. **The clip is 36 s, not 20-30**, and the game camera cuts the feet at the bottom edge in some walk shots (camera untouched).
+6. **The dropped rifle is a scripted fall**, not physics: it falls from the hand, tips onto its side and lies on the ground 3 cm up, about 0.45 m from the body. It does not bounce, slide on a slope or get pushed by the body. It comes back to the hand on revive.
+7. **Not aiming, the rifle still points 3 degrees left of the camera** (was 16). The spine takes out 85% of the pose's 16 degrees (slider "not aiming: spine turn..."; 1.0 = fully along the view).
+8. Snow sink, lean and stride warp are not ported (as ordered).
+
+Done:
+
+- **Foot lock** (ported rule from the old BodyRig: a toe that is low and slow stays where it came down until it lifts, speeds up or is pulled 25 cm). In `MixBody.LateUpdate`, on the bones, before the spine and the rifle. Slide now: walk 8 ways 0-2%, run forward 0%, sprint 0%. Off while dead, climbing/diving, falling.
+- **Ground under each foot**: height map plus a ray for boxes (the stair, the deck). The foot goes up onto its step, the hips drop up to 12 cm, the sole tilts to a slope. 20 degree ramp: lower toe 1.3-5.1 cm over the slope. It ported with the lock in well under the hour.
+- **Thumbs set on the bones** from Art's pose files (right 25/35/35 = Art's). The left thumb is turned to lie up the side of the fore-end (still `02_hands_close`).
+- **Death**: the rifle leaves the hand in all six deaths (gate lines "death N: rifle dropped").
+- **Clip**: `MixPlayTools.Clip` records the game camera at 60 fps; marks in `anim1_clip.txt` (idle 0 s, walk 8 ways 1.5 s, run 13 s, aim up/down 16 s, strafe aiming 19 s, turn in place 23 s, stair + deck + fall 30 s). The mp4 is outside git.
+- 11 new sliders in a "feet" group, 3 more for thumbs and the rest aim (44 in all).
+
+The gaps 1, 7 and the thumb part of 9 in the list below are from before ANIM-1c and are answered above.
+
+## Gaps first (ANIM-1 and 1b)
+
+1. **Foot slide at a walk is 9-19%, not under 10%** (forward 15, backward 18; rows differ by about 3 points between runs, and the sideways rows have few planted frames). The feet's speed matches the body's (drift along the way is mostly under 0.1 m/s). What is left is the toe rolling and pivoting while the foot is down. The same clip at its own speed with no blend reads 12% on the same meter, so this is the clips' floor without a foot lock. A foot lock (the old BodyRig has one) is the fix; it is not ported.
+2. **Run is a blend, not the run clip.** The game runs at 3.5 m/s. The clips walk at 1.9 and run at 4.7. So the game's run is about 65% run clip + 35% walk clip, playback x1.07. Slide there is 7-12%. It needs the director's eye in motion; stills cannot judge it.
+3. **The game only runs forward** (forward, forward-left, forward-right). Shift while strafing or backing stays at walk speed (2.18). That is the game's move rule, not the animation. The run strafe and run backward clips are in the controller but no game speed reaches them.
+4. **Sprint clips are never reached at game speeds** (they cover 6.3-7.1 m/s). The bench slider "run speed" shows them; at 5.6 m/s slide is 4-9%.
+5. **Crouch is bench-only** (key C): the game has no crouch, and the capsule stays full height. Crouch slide is poor going forward and backward (18-57%), fair sideways (8-13%). The crouch walk clips have a long shuffling contact; they need the foot lock most.
+6. **No jump in the game** (director 12-20). Jump up / loop / land are wired: the loop and the landing play on a real fall (walking off the 2 m deck: seen). The jump-up clip only plays from the bench's hop (key J), which lifts the body, not the capsule.
+7. **No foot IK on steps, slopes or snow yet.** On the 0.2 m stair the feet go into the steps (still 21). The old body's ground IK, snow sink, lean and stride warp are not ported.
+8. **The climb and the dive still only tip the body** (the game's MoveAct, as before). The climb works with this body (1.0 m ledge: climbed). Climb and dive clips are out of scope.
+9. **Rifle and hands (after Art's grip poses).** The rifle keeps its line through both palms but moved 5.8 cm so the pistol grip stands in the closed right fist. The left wrist's place moved 4.8 cm and turned 27 degrees from the clip's own hand, so the fore-end lies in the cupped fingers; no finger joint is inside a rifle box, and the wrist is 0.0 cm off its place in every pose measured. Still wrong: the left thumb sticks out forward under the fore-end; the thumbs do not reach Art's angles (see 11); the palms are 0.26 m apart, so the left hand is just ahead of the magazine; in the deaths the rifle stays in the hand and goes through the body or the ground.
+10. **The aiming pose stands bladed**: the rifle's line is 16 degrees left of the body's front. The spine turns it onto the aim while aiming (slider "aiming: spine turn onto the aim"). Not aiming, the rifle points a little left of the camera.
+11. **Bones and avatars.** The zoned body has 41 rig bones; 34 map to Humanoid (no Spine2 / upper chest, so the aim pitch is on two spine bones; the 7 unmapped are end bones). Thumb and index chains map (12 bones), so the hand layers are Humanoid. Index angles land exactly on Art's (right 62/88/62, left 70/70/35, relaxed 14/20/14). Thumbs do not (right 26/11/8 against Art's 25/35/35): Humanoid gives the two outer thumb joints one axis each. Driving the thumb bones directly would fix it; not done. **The zoned file has an `Armature` node above the Hips; the Mixamo clips and Art's hand-pose files do not, so Unity refuses to copy the zoned avatar onto them.** The clips and hand poses copy the avatar of Mixamo's T-pose file (`Mannequin_v03.fbx`, kept for that; its mesh is unused) and reach the zoned body by Humanoid retargeting (same bones and lengths).
+12. **Turn in place is a code turn with the clip's feet**: the clip's own rotation is dropped and the code turns the body over 75% of the clip. The feet shuffle a little against the ground during the turn.
+13. **Sprint keeps the left hand on the rifle by IK.** If the sprint clips are a one-hand carry this will look stiff; the slider "left hand held on the fore-end" shows the clip's own arm.
+14. Stills are rendered from the game camera in batch (no window), so the bench's readout box is not in them.
+
+## Added after the first commit (Lead, from Art's test)
+
+- **Body = Art's zoned mesh** `Mannequin_v03_zoned.fbx` (15 skinned zone meshes, 870 tris), copied from main fd8107a9 into `Art/Characters/Mannequin_v03/`. All zones visible. The prefab is a variant of it, so a garment can hide a zone by turning that renderer off.
+- **Hand layers**: two layers, each masked to one hand's fingers and thumb, each a blend from Art's relaxed pose to the grip (`Grip_R_pistolgrip`, `Grip_L_foreend`), copied into `HandPoses/`. Right hand grips while it holds the rifle; left while it is held on the fore-end; both relax with no rifle (key G). Sliders: "finger poses" (0 shows the clip's open hand), "fingers close / open in", "left hand lower under the fore-end".
+- **Fit**: the poses are not changed. The build measures the hollow of each closed hand and moves the rifle (right) and the left wrist's place and turn (left) to it. Stills: `02_hands_close`, `02_hands_below`, `02_hands_close_clip_only` (before), `02_hands_no_rifle`.
+- Housekeeping: while copying Art's files I removed this worktree's `ArtSource/` folder by mistake and restored it from the commit (as LFS pointer files, not downloaded). Nothing of it is in my commits.
+
+## What was built
+
+- **Import**: `Assets/_Survival/Art/Characters/Mannequin_v03/` (body + 49 clips in `Clips/`). All 49 import as Humanoid on the body's avatar.
+- **Humanoid, not Generic. Why**: in-place playback from the clip's own root, named bones for IK and aim, a body-part mask for the upper-body aim layer, and the 15-zone mesh (or a body with other proportions) takes the same clips. The prefab is a variant of the FBX, and the code reads bones by Humanoid name only, so a new mesh on the same skeleton drops in.
+- **In place, not root motion. Why**: the game's walker owns the movement (snow, slope, stamina rules). Every clip plays in place; the code matches the stride to the walker's real velocity. Loop: idles, walks, runs, sprints, jump loop (37 clips). Turns: the clip's rotation is dropped (code turns). Jumps: height from the feet (code lifts).
+- **Controller** `Anim/Mix/Mannequin_v03.controller`: Idle (idle / idle aiming), Move (walk / run / sprint 8-way trees under a gait blend), CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp / Fall / Land, 6 deaths; layer 2 = upper-body aiming pose. States are cross-faded from code (`MixBody`); there is no transition web.
+- **Driver** `Anim/Mix/MixBody.cs`: reads the walker's real velocity. Gait = the blend whose feet cover that speed; playback rate takes up the rest (walk clip alone up to x1.2). The body faces the aim, so the 8-way blend strafes. Standing, the spine twists up to 55 degrees, then a turn step. Spine and chest pitch with the camera (aim up +37, down -34 degrees measured on the rifle). Left hand by two-bone IK.
+- **Bench** scene `Anim/Mix/Scenes/Survival_AnimMix.unity`, by the playground standard: the game's walker, move rules (MoveRig), camera and CAM-CLIP. Flat firm ground, ramps 10 / 20 / 30 degrees, a 0.2 m stair to a 2 m deck, ledges 0.5 / 1.0 m. 32 live sliders (backquote), Save preset.
+- **Keys**: WASD, Shift, mouse; RMB aim (V keeps it); C crouch; J hop; K die / up; F facing mode; T turn steps; G rifle; Space climb; Tab readout (shows live foot slide); Home.
+- **Rebuild**: menu `Survival/ANIM-1 build` (import settings, speeds, controller, prefab), `Survival/ANIM-1 bench scene`. Gate: `-executeMethod GE.Survival.AnimMix.EditorTools.MixPlayTools.Gate`.
+
+## Numbers
+
+Batch compile: 0 errors. Gate: passed, 0 errors. Full tables: `anim1_gate.txt` (slide, all rows) and `anim1_import.txt` (bone map, every clip's speed).
+
+| Row (game speeds) | Speed m/s | Slide % |
+|---|---|---|
+| walk, 8 directions | 2.18 | 9-19 (forward 15, backward 18) |
+| run forward / fwd-right / fwd-left | 3.48 | 10 / 8 / 11 |
+| reference: walk clip at its own speed | 1.91 | 12 |
+| reference: run clip at its own speed | 4.74 | 10 |
+| sprint forward (bench speed 5.6) | 5.60 | 4-9 |
+| crouch, 8 directions (bench) | 1.74 | 8-13 sideways, 18-57 forward / backward |
+
+## Stills (`reports/anim/anim1/`, game camera unless `_side` / `_front`)
+
+Idle aiming `02`, aim up `03`, aim down `04`, strafe `05` `08` `09`, run forward `06`, walk backward `07`, sprint `10`, crouch `11`-`14`, walk aiming `15`, turn in place `16`, jump `17` `18`, fall `19` `20`, stairs `21`, slope `22`, deaths `23`, climb `24`. No video was made.
+
+## Not done (as asked)
+
+Reload, recoil, hit reactions, climb, carry, build, the zone system, deleting old animation. The main game still uses the old body: that swap is ANIM-2.

@@ -1,0 +1,66 @@
+bench: 44 sliders (asset values (no preset saved)); CAM-CLIP on; game speeds: walk 2.18 m/s, run 3.48 m/s; playback limits x0.55..x1.35
+not aiming: the rifle points -3 deg off the camera's way (spine share 0.85 of +16)
+aiming: the rifle points 0 deg off the camera's way
+idle aiming: left wrist 0.0 cm off its place on the fore-end (IK on), aim 100%
+fingers (idle aiming; grip L 1.0 R 1.0, hand layers on), degrees off the bind pose: right index 62/88/62, right thumb 25/35/35, left index 70/70/35, left thumb 14/5/5; left fingers: no joint inside a box, tip at x -5.3 y +9.2 z +24.0 cm in the rifle's frame; right fingers: no joint inside a box, tip at x -3.2 y -3.2 z -6.4 cm in the rifle's frame
+fingers (the clip's own fingers (finger poses 0); grip L 1.0 R 1.0, hand layers on), degrees off the bind pose: right index 8/8/44, right thumb 34/31/27, left index 23/20/45, left thumb 84/29/27; left fingers: no joint inside a box, tip at x +9.6 y +13.6 z +24.9 cm in the rifle's frame; right fingers: joint 4 is 6 mm inside the magazine, tip at x +0.8 y -0.4 z +10.7 cm in the rifle's frame
+fingers (no rifle; grip L 0.0 R 0.0, hand layers on), degrees off the bind pose: right index 14/20/14, right thumb 8/10/10, left index 14/20/14, left thumb 8/10/10; left fingers: no rifle; right fingers: no rifle
+aim up: camera pitch -33 deg, rifle line +37 deg up, left wrist 0.0 cm off
+aim down: camera pitch 40 deg, rifle line -34 deg up, left wrist 0.0 cm off
+foot slide (the planted foot's speed over the ground / the body's speed), 2.2 s each after 1.4 s to settle:
+  row                      speed  gait  playback  clips cover  slide m/s  slide %  (along the way)  planted frames
+  walk forward                         2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         98    held 57% of foot-frames, 5 let go (0 pulled off)
+  walk forward right                   2.18   0.00  x1.15     1.88        0.00       0%    (+0.00)          9    held 55% of foot-frames, 5 let go (0 pulled off)
+  walk right                           2.18   0.00  x1.17     1.85        0.00       0%    (+0.00)         40    held 59% of foot-frames, 5 let go (0 pulled off)
+  walk backward right                  2.18   0.00  x1.14     1.91        0.01       0%    (-0.01)         71    held 56% of foot-frames, 5 let go (0 pulled off)
+  walk backward                        2.18   0.00  x1.10     1.98        0.02       1%    (-0.01)        103    held 56% of foot-frames, 8 let go (0 pulled off)
+  walk backward left                   2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         14    held 58% of foot-frames, 5 let go (0 pulled off)
+  walk left                            2.18   0.00  x1.15     1.89        0.01       1%    (+0.01)         45    held 57% of foot-frames, 5 let go (0 pulled off)
+  walk forward left                    2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         77    held 58% of foot-frames, 5 let go (0 pulled off)
+  run forward                          3.48   0.64  x1.07     3.25        0.00       0%    (+0.00)         88    held 46% of foot-frames, 7 let go (0 pulled off)
+  run forward right                    3.48   0.61  x1.08     3.23        0.00       0%    (+0.00)         14    held 41% of foot-frames, 7 let go (0 pulled off)
+  run right                            2.18   0.00  x1.17     1.85        0.00       0%    (+0.00)         51    held 59% of foot-frames, 5 let go (0 pulled off)
+  run backward right                   2.18   0.00  x1.14     1.91        0.01       0%    (-0.01)         83    held 56% of foot-frames, 5 let go (0 pulled off)
+  run backward                         2.18   0.00  x1.10     1.98        0.04       2%    (-0.01)        114    held 57% of foot-frames, 7 let go (0 pulled off)
+  run backward left                    2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         24    held 58% of foot-frames, 5 let go (0 pulled off)
+  run left                             2.18   0.00  x1.15     1.89        0.01       1%    (+0.01)         55    held 57% of foot-frames, 5 let go (0 pulled off)
+  run forward left                     3.48   0.66  x1.07     3.26        0.00       0%    (+0.00)         59    held 40% of foot-frames, 7 let go (0 pulled off)
+  REF walk clip's own speed forward    1.91   0.00  x1.00     1.91        0.00       0%    (+0.00)        118    held 58% of foot-frames, 5 let go (0 pulled off)
+  REF run clip's own speed forward     4.74   1.00  x1.00     4.74        0.00       0%    (+0.00)         21    held 41% of foot-frames, 9 let go (0 pulled off)
+  sprint (5.6 m/s set) forward         5.60   1.39  x1.00     5.60        0.00       0%    (+0.00)         37    held 38% of foot-frames, 9 let go (0 pulled off)
+  sprint (5.6 m/s set) forward right   5.60   1.30  x1.00     5.60        0.00       0%    (+0.00)         49    held 33% of foot-frames, 9 let go (0 pulled off)
+  sprint (5.6 m/s set) forward left    5.60   1.42  x1.00     5.60        0.00       0%    (+0.00)          1    held 31% of foot-frames, 9 let go (0 pulled off)
+  crouch forward                       1.74   0.00  x0.94     1.84        0.17       10%    (+0.17)         76    held 66% of foot-frames, 4 let go (0 pulled off)
+  crouch forward right                 1.74   0.00  x1.00     1.73        0.15       9%    (+0.15)        107    held 67% of foot-frames, 5 let go (3 pulled off)
+  crouch right                         1.74   0.00  x0.87     2.00        0.00       0%    (+0.00)         17    held 64% of foot-frames, 4 let go (4 pulled off)
+  crouch backward right                1.74   0.00  x0.96     1.81        0.22       12%    (+0.07)         49    held 65% of foot-frames, 8 let go (3 pulled off)
+  crouch backward                      1.74   0.00  x1.07     1.63        0.76       44%    (+0.35)         80    held 60% of foot-frames, 6 let go (2 pulled off)
+  crouch backward left                 1.74   0.00  x0.88     1.98        0.08       5%    (+0.08)        111    held 58% of foot-frames, 4 let go (0 pulled off)
+  crouch left                          1.74   0.00  x0.89     1.96        0.00       0%    (+0.00)         22    held 58% of foot-frames, 4 let go (0 pulled off)
+  crouch forward left                  1.74   0.00  x0.95     1.84        0.48       28%    (+0.48)         52    held 67% of foot-frames, 4 let go (1 pulled off)
+walk aiming: left wrist 0.0 cm off, speed 2.18
+turn in place: camera turned 150 deg in 2.5 s: 2 turn steps, most twist 59 deg, left over 0 deg, state Idle
+hop: lift 0.45 m at the still, state Fall
+hop landed: state Land
+stairs: at 1.59 m after 2.2 s, speed 2.18; the lower toe bone was 0.1..10.0 cm over its own step (flat ground standing: 0.5), hips dropped up to 12 cm
+fall off the deck: from 2.04 m, fall seen (Fall state), landed at 0.09 m, state Land
+20 deg ramp: the lower toe bone was 1.3..5.1 cm over the slope
+20 deg ramp: at 0.75 m after 2.6 s, speed 1.19, playback x0.62
+climb (Space at the 1.0 m ledge): now at 1.02 m, climbs 1, note 'ok'
+death 0: rifle dropped, lying 3 cm over the ground, 0.45 m from the body
+death 0: state Death 0, walker held yes
+death 1: rifle dropped, lying 3 cm over the ground, 0.45 m from the body
+death 1: state Death 1, walker held yes
+death 2: rifle dropped, lying 3 cm over the ground, 0.45 m from the body
+death 2: state Death 2, walker held yes
+death 3: rifle dropped, lying 3 cm over the ground, 0.45 m from the body
+death 3: state Death 3, walker held yes
+death 4: rifle dropped, lying 3 cm over the ground, 0.45 m from the body
+death 4: state Death 4, walker held yes
+death 5: rifle dropped, lying 3 cm over the ground, 0.45 m from the body
+death 5: state Death 5, walker held yes
+up again: state Idle, dead False
+panel open True, input off
+errors 0
+foot slide: every walk and run row is within 10%
+GATE PASSED

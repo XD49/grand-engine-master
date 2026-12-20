@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.AnimMix",
+    "rootNamespace": "GE.Survival.AnimMix",
+    "references": ["GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Anim", "Unity.InputSystem"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
