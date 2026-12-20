@@ -2,6 +2,16 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1h (finger block stood on the far face), gaps first
+
+Gaps:
+1. **Done in code, not in Art's pose**: the first standing finger bone is turned about the rifle's line until it runs straight up the face (about 10 deg here). Sliders (left hand): "cup: fingers stood up the far face, share" (default 1), "cup: fingers leaned in, deg" (default 0).
+2. Only the hand gate was rerun (PASSED); the full gate and clip are from ANIM-1g.
+3. Bone numbers, not skin; skin contact judged on the front still only (no gap seen, no sink measured).
+4. The thumb moved 0.1 cm out (0.6 cm off the near face) because the whole hand shifted 0.1 cm with the fold joint.
+
+Numbers (standing aim, identical walking): finger bone x +2.8 at the fold and +2.8 at the end joint (y +3.5), so 0.5 cm off the far face (+2.3) along the lower 4.7 cm; Art's own 10 deg lean of the last segment brings it to 0.25 cm off at the top edge and x +2.1 at the tip (y +7.7). Still: `anim1_f_stand_aim_front.png`.
+
 ## ANIM-1g final (Art's Grip_L_cup v2 wired; forward dodge always the Running Dive Roll, faster), gaps first
 
 Bench only. Full gate PASSED (0 errors), hand gate PASSED. Clip of the rolls (outside git): `anim1g_rolls.mp4` in the shared notes folder, order: forward from a stand, from a walk, from a run, left, right.

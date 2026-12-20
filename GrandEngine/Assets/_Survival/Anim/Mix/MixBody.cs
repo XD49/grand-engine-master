@@ -64,7 +64,7 @@ namespace GE.Survival.AnimMix
         Vector2 dir = new Vector2(0f, 1f); float gaitNow, smoothY; bool haveY, wasBusy;
         string aimState = "";
         float turnT = -1f, turnDur, turnFrom, settleT, twistC; int turnSign; bool restartTurn;
-        Vector3 knuckleL, fingerL, palmL, foldL, thumbRootL; bool haveHandL, haveFoldL;
+        Transform foldTL, distTL; Vector3 knuckleL, fingerL, palmL, foldL, thumbRootL; bool haveHandL, haveFoldL;
         // ---- ANIM-1e: the climb ----
         Transform armR, foreR; Vector3 knuckleR, fingerR, palmR; bool haveHandR;
         MixSettings.Climb climb; Vector3 climbAt; Quaternion climbRot; float climbW, climbT0; int climbLoops; Vector3[] gunPts; Transform[] gunBoxes;
@@ -125,7 +125,7 @@ namespace GE.Survival.AnimMix
             float near = 99f; string ys = ""; for (int i = 0; i < 3; i++) { var a = L(thL[i].position); var b = L((i < 2 ? thL[i + 1] : tipThumbL).position); ys += $" j{i + 1} x {a.x:+0.0;-0.0} y {a.y - bottom * 100f:+0.0;-0.0}"; for (int j = 0; j <= 4; j++) { var q = Vector3.Lerp(a, b, j / 4f); if (q.y > bottom * 100f + 0.4f && q.y < bottom * 100f + 5f * k) { inBox = Mathf.Max(inBox, q.x + 2.3f * k); near = Mathf.Min(near, -(q.x + 2.3f * k)); } } } ThumbNearest = near; ThumbJoints = ys;
             ThumbOffFace = -(tt.x + 2.3f * k); ThumbInBox = inBox;
             var d2 = L(thL[2].position) - L(thL[1].position); var d3 = tt - L(thL[2].position); ThumbSkew = d2.x + d3.x; ys += $"; thumb runs x {d2.x + d3.x:+0.0;-0.0} y {d2.y + d3.y:+0.0;-0.0} z {d2.z + d3.z:+0.0;-0.0} (x 0 = flat along the near face)";
-            return $"fold joint x {fold.x:+0.0;-0.0} y {fold.y - bottom * 100f:+0.0;-0.0}; wrist x {wrist.x:+0.0;-0.0} y {wrist.y - bottom * 100f:+0.0;-0.0}; palm middle (fold to thumb root) x {(fold.x + tr.x) * 0.5f:+0.0;-0.0}; finger tip x {ti.x:+0.0;-0.0} y {ti.y - bottom * 100f:+0.0;-0.0}; thumb tip x {tt.x:+0.0;-0.0} y {tt.y - bottom * 100f:+0.0;-0.0} ({ThumbOffFace:0.0} cm off the near face; nearest thumb bone {near:0.0} cm off it, past the face {Mathf.Max(0f, inBox):0.0} cm; joints{ys}); elbow x {el.x:+0.0;-0.0} y {el.y - bottom * 100f:+0.0;-0.0}";
+            return $"fold joint x {fold.x:+0.0;-0.0} y {fold.y - bottom * 100f:+0.0;-0.0}; wrist x {wrist.x:+0.0;-0.0} y {wrist.y - bottom * 100f:+0.0;-0.0}; palm middle (fold to thumb root) x {(fold.x + tr.x) * 0.5f:+0.0;-0.0}; finger end joint x {(distTL ? L(distTL.position).x : 0f):+0.0;-0.0} y {(distTL ? L(distTL.position).y - bottom * 100f : 0f):+0.0;-0.0}; finger tip x {ti.x:+0.0;-0.0} y {ti.y - bottom * 100f:+0.0;-0.0}; thumb tip x {tt.x:+0.0;-0.0} y {tt.y - bottom * 100f:+0.0;-0.0} ({ThumbOffFace:0.0} cm off the near face; nearest thumb bone {near:0.0} cm off it, past the face {Mathf.Max(0f, inBox):0.0} cm; joints{ys}); elbow x {el.x:+0.0;-0.0} y {el.y - bottom * 100f:+0.0;-0.0}";
         }
         void ClimbRifle()
         {
@@ -200,7 +200,7 @@ namespace GE.Survival.AnimMix
             if (handL && ixL && thL[0])
             {
                 knuckleL = handL.InverseTransformPoint(ixL.position); var th = handL.InverseTransformPoint(thL[0].position); thumbRootL = th;
-                var i2 = Anim.GetBoneTransform(HumanBodyBones.LeftIndexIntermediate); if (i2) { foldL = handL.InverseTransformPoint(i2.position); haveFoldL = true; }
+                var i2 = Anim.GetBoneTransform(HumanBodyBones.LeftIndexIntermediate); if (i2) { foldL = handL.InverseTransformPoint(i2.position); haveFoldL = true; foldTL = i2; distTL = i3; }
                 if (ltL) { var lt = handL.InverseTransformPoint(ltL.position); fingerL = ((knuckleL + lt) * 0.5f).normalized; th = knuckleL - lt; } else fingerL = knuckleL.normalized;
                 var side = (th - fingerL * Vector3.Dot(th, fingerL)).normalized; palmL = -Vector3.Cross(fingerL, side).normalized; haveHandL = palmL.sqrMagnitude > 0.5f;
             }
@@ -470,6 +470,12 @@ namespace GE.Survival.AnimMix
                 LeftHandError = Vector3.Distance(handL.position, goal);
                 // the left thumb up the side of the fore-end: on the side away from the fingers, pointing up the handguard
                 // ANIM-1g: the cup's thumb is closed onto the near face: its base turns about the rifle's line until the tip is that far off the face
+                if (s.leftCup && s.cupFingerUp > 0f && foldTL && distTL)
+                {
+                    // ANIM-1h: the finger block stands on the far face: its first standing bone is turned about the rifle's line until it runs straight up the face
+                    var fd = Rifle.InverseTransformDirection(distTL.position - foldTL.position);
+                    foldTL.rotation = Quaternion.AngleAxis((Mathf.Atan2(fd.x, fd.y) * Mathf.Rad2Deg + s.cupFingerIn) * Mathf.Clamp01(s.cupFingerUp) * gripL * ikW, Rifle.forward) * foldTL.rotation;
+                }
                 if (s.leftCup && s.cupThumb > 0f && thL[0] && tipThumbL)
                 {
                     // the nearest thumb bone point beside the handguard (not only the tip: the thumb is bent) ends cupThumbOff off the face
