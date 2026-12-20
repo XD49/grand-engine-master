@@ -1360,3 +1360,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 2's gate log still prints crouch backward 19% slide and no exit-chain / per-foot lines. Coder 5 ordered ANIM-1k: fold the exit + crouch gates into MixPlayTools.Gate, explain 19% vs 4%, side-view feet clip of crouch backward, name Mixamo clips for a 0.8-1.1 m box (Lead fetches). Running.
 - Coder 3 CW-6 still running (director's Watcher values are defaults in its working copy, unpushed; fires all burn the whole night, being resized).
 - Owed to the director: Watcher verdict from 2 km / 820 m / 300 m; his eye on climb exits + crouch on the bench (scene Survival_AnimMix).
+
+## Update 296 (12-20) ANIM-1k: crouch NOT solved; new clips fetched; 1l ordered
+- Coder 5 f66128727 (1k): one gate now covers exits + crouch feet. Honest finding: the foot lock holds, then snaps the foot 8-32 cm at each let-go (worst forward-right/right/forward-left ~28 cm; backward mildest 9 cm). The old "slide %" meter is unreliable for crouch. 1j's 4% hid the snap. Not on the laptop (laptop has 1j, 73f6df0b).
+- Lead fetched to main 137f27f16: Singles_14/crouch_alt (Crouch Walk Forward/Back/Left/Right, Rifle Crouch Walk) and Singles_14/climb_low (Climbing A-D). Mixamo has no second 8-way rifle crouch set.
+- Coder 5 ordered ANIM-1l: compare crouch sets, snap under 5 cm or say impossible; release-on-lift lock; low-box clip from Climbing A-D; fixed side camera feet clip.
