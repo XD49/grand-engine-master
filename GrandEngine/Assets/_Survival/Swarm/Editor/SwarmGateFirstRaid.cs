@@ -130,7 +130,7 @@ namespace GE.Survival.Swarm.EditorTools
                 var f = rig.PileFaceOf(out var inD); var sd = Vector3.Cross(Vector3.up, inD); f.y = host.Ground.SurfaceHeight(f.x, f.z);
                 yield return FrShotSide(name, cam, f - inD * 5.5f + sd * 3.5f + Vector3.up * 2.2f, f - inD * 0.8f + Vector3.up * 1.0f);
             }
-            float firstOver = -1f, pressT = -1f; int overs = 0, inside = 0, cdN = 0;
+            float firstOver = -1f, pressT = -1f; int overs = 0, inside = 0, cdN = 0; bool dumped = false; SwarmRig.PressN.Clear(); SwarmRig.PressSaid.Clear();
             string WaveWhere()
             {   // where they are and what they do (the full run: something after FR11 may draw them off)
                 int nA = 0; float dS = 0f; var md = new System.Collections.Generic.Dictionary<SwarmRig.Mode, int>();
@@ -146,6 +146,7 @@ namespace GE.Survival.Swarm.EditorTools
                 while (Time.time - tw < waitS)
                 {
                     if (firstOver < 0f && rig.ClimbsDone > cd0) firstOver = Time.time;
+                    if (on && !dumped && Time.time - tw > 12f && rig.PileJoins < 4) { dumped = true; Log($"FR12 STALL at {Time.time - tw:0} s, joins {rig.PileJoins}: every body (x, z from him; the +x wall at {H:0.0} m)"); for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { var d = rig.Pos[k] - me; SwarmRig.PressN.TryGetValue(k, out int pn); SwarmRig.PressSaid.TryGetValue(k, out var ps); Log($"FR12 STALL body {k}: at ({d.x:0.00}, {d.z:0.00}), {rig.Doing[k]}, the wall at its feet {rig.WallAt(rig.Pos[k])}, the wall 0.6 m toward him {rig.WallAt(rig.Pos[k] - new Vector3(d.x, 0f, d.z).normalized * 0.6f)}, {rig.PileOfSay(k)}; Press calls {pn}, last '{ps ?? "never"}'"); } }
                     if (Time.frameCount % 300 == 0) Log($"FR12 {n} on {on} t {Time.time - tw:0} s: piles [{rig.PileList}], joins {rig.PileJoins}, most layers {rig.PileLayerMost + 1}, collapses {rig.PileCollapses}; {WaveWhere()}");
                     if (!shotDone && rig.PileTop >= 2) { shotDone = true; yield return PileShot(shot); }
                     if (firstOver > 0f && Time.time - firstOver > 3f) break;

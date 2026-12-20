@@ -524,6 +524,12 @@ namespace GE.Survival.Swarm
                 {
                     int a = Idx(p), b = Idx(np);
                     if (S.pileOn && a != b && wall[b] == 1 && m != Mode.Drag && Press(k, p, a, b)) continue; // PILE-1: pressing a wall too high: it joins the pile there
+                    if (S.pileOn && a == b && m != Mode.Drag && want.sqrMagnitude > 1e-4f)
+                    {   // PILE-1 (FR12 stall, 12-20): the wall's collider stops it before its step reaches the wall's cell (1 m cells, their edges
+                        // set by the site: up to a cell off the face); so it looks a shell's reach (0.6 m) ahead on its way for the wall it is up against
+                        var wd = want; wd.y = 0f; wd.Normalize(); var ah = p + wd * 0.6f;
+                        if (InWindow(ah)) { int b2 = Idx(ah); if (b2 != a && wall[b2] == 1 && Press(k, p, a, b2)) continue; }
+                    }
                     if (a != b && wall[b] == 2 && open[b] != 0 && m != Mode.Drag && !(own && dist < 1.5f))
                     {
                         if (climbBusy[b] < Time.time && (climbClaim[b] < Time.time || claimBy[b] == k) && StartClimb(k, p, v, b)) { Vel[k] = Vector3.zero; continue; }
@@ -623,6 +629,9 @@ namespace GE.Survival.Swarm
         bool Capped(int c) => capped != null && c >= 0 && c < capped.Length && capped[c] != 0;
         public int PileJoins, PileClimbs, PileCollapses, PileDropped, PileLayerMost; public float FirstPressT = -1f, RiseSMin = 99f; // read-outs (gates)
         public int Piles => piles.Count; public static bool PileWhy; float pileWhyT;
+        public static readonly System.Collections.Generic.Dictionary<int, int> PressN = new System.Collections.Generic.Dictionary<int, int>(); // PileWhy only (gates): Press calls and its last say, per body
+        public static readonly System.Collections.Generic.Dictionary<int, string> PressSaid = new System.Collections.Generic.Dictionary<int, string>();
+        public string PileOfSay(int k) => pileOf != null && k < pileOf.Length && pileOf[k] != null ? $"in pile {pileOf[k].Cell}" : "-";
         public string PileList { get { var sb = new System.Text.StringBuilder(); foreach (var q in piles) sb.Append(q.M.Count).Append(q.M.Count > 0 ? "@" + q.Cell : "").Append(' '); return sb.ToString(); } } // read-out (gates): each pile's size and cell
         public bool InPile(int k) => k >= 0 && k < Max && pileOf[k] != null;
         // the biggest pile: its size, its top layer, the body at a place (-1 if none)
@@ -636,13 +645,14 @@ namespace GE.Survival.Swarm
         void PileReset(int k) { pileOf[k] = null; pressFrom[k] = -1f; pressSeen[k] = -9f; pileDropTo[k] = 0f; pileRise[k] = 0; }
         bool Press(int k, Vector3 p, int a, int b)
         {
-            float now = Time.time; if (Downed(k)) return false;
+            float now = Time.time; if (PileWhy) { PressN.TryGetValue(k, out int pn); PressN[k] = pn + 1; }
+            if (Downed(k)) { if (PileWhy) PressSaid[k] = "downed"; return false; }
             if (now - pressSeen[k] > 0.25f) pressFrom[k] = now; pressSeen[k] = now; if (FirstPressT < 0f) FirstPressT = now;
-            if (now - pressFrom[k] < settings.pilePressS) return false;
+            if (now - pressFrom[k] < settings.pilePressS) { if (PileWhy) PressSaid[k] = $"pressing {now - pressFrom[k]:0.00} of {settings.pilePressS:0.00} s"; return false; }
             // the face it presses: from the open side cell of b (4 round it) nearest to it, into b (not its step: at a corner that runs along the wall)
             int bx = b % fnx, bz = b / fnx, best = -1; float bd = float.MaxValue;
             for (int n = 0; n < 4; n++) { int nx = bx + (n == 0 ? 1 : n == 1 ? -1 : 0), nz = bz + (n == 2 ? 1 : n == 3 ? -1 : 0); if (nx < 0 || nz < 0 || nx >= fnx || nz >= fnz) continue; int nc = nz * fnx + nx; if (wall[nc] != 0 || open[nc] == 0 || !Crosses(bx, bz, bx - nx, bz - nz)) continue; var dd = CellMid(nc) - p; dd.y = 0f; if (dd.sqrMagnitude < bd) { bd = dd.sqrMagnitude; best = nc; } }
-            if (best < 0) return false; var ab = new Vector3(bx - best % fnx, 0f, bz - best / fnx); ab.Normalize();
+            if (best < 0) { if (PileWhy) PressSaid[k] = $"no open face by cell {b}"; return false; } var ab = new Vector3(bx - best % fnx, 0f, bz - best / fnx); ab.Normalize();
             Pile P = null; var bm = CellMid(b);
             foreach (var q in piles) { var d = CellMid(q.Cell) - bm; d.y = 0f; if (q.M.Count < PileCap && d.magnitude <= settings.pileFaceM && Vector3.Dot(q.In, ab) > 0.5f && (P == null || q.M.Count > P.M.Count)) P = q; }
             if (P == null)
@@ -651,7 +661,7 @@ namespace GE.Survival.Swarm
                 var fd = face - bm; fd.y = 0f; face = bm + ab * Mathf.Min(0f, Vector3.Dot(fd, ab)); face.y = p.y; // on the pressed cell's middle line, at the wall's near face
                 P = new Pile { Cell = b, In = ab, Side = Vector3.Cross(Vector3.up, ab), Face = face }; piles.Add(P);
             }
-            P.M.Add(k); pileOf[k] = P; pileFrom[k] = p; pileT[k] = now; int L = (P.M.Count - 1) / PileN;
+            if (PileWhy) PressSaid[k] = $"joined the pile at {P.Cell} (in {P.In.x:0.0}, {P.In.z:0.0})"; P.M.Add(k); pileOf[k] = P; pileFrom[k] = p; pileT[k] = now; int L = (P.M.Count - 1) / PileN;
             var go = PileSlot(P, P.M.Count - 1) - p; go.y = 0f; pileDur[k] = Mathf.Max(L > 0 ? Mathf.Max(0.05f, settings.pileRiseS) : 0.3f, go.magnitude / 2.5f); /* sideways to its place along the wall at 2.5 m/s */ pileRise[k] = (byte)(L > 0 ? 1 : 0); PileJoins++; PileLayerMost = Mathf.Max(PileLayerMost, L);
             if (L > 0) Sfx.Play("swarm_scrabble_wood", p, Mathf.Min(1f, 0.45f + 0.18f * L), Random.Range(0.9f, 1.1f));
             Settle(P, k); Vel[k] = Vector3.zero; return true;
