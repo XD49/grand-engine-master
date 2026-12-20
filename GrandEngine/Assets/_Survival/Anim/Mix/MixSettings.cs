@@ -42,7 +42,15 @@ namespace GE.Survival.AnimMix
         [Tooltip("...and this far under the handguard's underside, m")] public float leftGap = 0.012f;
         [Tooltip("The fingers point across the rifle, turned this much toward the muzzle, deg")] public float leftFingerYaw = 35f;
         [Tooltip("The palm rolls about the rifle's line, deg (+ tips the far side up)")] public float leftRoll = 0f;
-        [Tooltip("The left elbow is swung under the gun by this share")] public float elbowDown = 0.8f;
+        [Tooltip("The left elbow is swung under the gun by this share")] public float elbowDown = 1f;
+        [Header("Left hand (ANIM-1f: the U cup, Art's Grip_L_cup)")]
+        [Tooltip("1 = the cup: handguard's bottom on the middle of the palm, fingers up the far side, thumb up the near side; 0 = ANIM-1d's place")] public bool leftCup = true;
+        [Tooltip("The joint the fingers fold at stands this far outside the handguard's far face, m (half the finger's thickness)")] public float cupFoldOut = 0.006f;
+        [Tooltip("...and this far under the handguard's bottom face, m (the palm's thickness over its bones)")] public float cupUnder = 0.012f;
+        [Tooltip("The handguard lies turned this much across the hand, deg (16.5 lays the thumb of Art's v2 flat along the near face: this hand frame points between the index and thumb roots, not along the arm)")] public float cupYaw = 16.5f;
+        [Tooltip("ANIM-1g: the cup's thumb is closed onto the near face by this share (0 = Art's pose as it is, the default since Art's v2 lays the thumb on the face)")] public float cupThumb = 0f;
+        [Tooltip("...its tip bone ends this far off the near face, m (half the thumb's thickness, so the skin touches and does not sink in)")] public float cupThumbOff = 0.009f;
+        [Tooltip("1 = the two thumb joints after the base are also turned onto the face (the thumb stands straight up it); 0 = the base alone, Art's bend kept")] public float cupThumbJoints = 1f;
 
         [Header("Rifle (measured from the aiming pose by MixImport)")]
         public Vector3 gripPos; public Quaternion gripRot = Quaternion.identity;   // the rifle in the right hand's frame
@@ -74,11 +82,41 @@ namespace GE.Survival.AnimMix
         [Tooltip("A foot on the ground tilts to the slope by this share")] public float footTilt = 0.8f;
 
         [Header("Roll (ANIM-1d item 4: the game's dive plays a roll clip; MoveAct still moves the body)")]
-        [Tooltip("Forward roll clip: 0 auto (Running Dive Roll when running, else Dive Roll), 1 Dive Roll, 2 Running Dive Roll, 3 Stand To Roll, 4 Sprinting Forward Roll")] public float rollForward = 0f;
+        [Tooltip("Forward roll clip: 0 auto (always the Running Dive Roll), 1 Dive Roll, 2 Running Dive Roll, 3 Stand To Roll, 4 Sprinting Forward Roll")] public float rollForward = 0f;
         [Tooltip("1: the dive takes the roll clip's own time (the travel spread over the rolling part); 0: the game's dive timing, the clip squeezed into it")] public bool rollOwnTiming = true;
-        [Tooltip("Roll playback (own timing)")] public float rollRate = 1f;
+        [Tooltip("Roll playback (own timing)")] public float rollRate = 1.4f;
         [Tooltip("Own timing: the body travels during this share of the clip, then gets up on the spot")] public float rollTravelShare = 0.75f;
         [Tooltip("Left hand kept on the fore-end through the roll")] public float rollLeftHand = 1f;
+
+        [Header("Climb (ANIM-1e): the rifle stays in the right hand, lying flat on the surface the hand pushes on")]
+        [Tooltip("1: the rifle lies flat under the right palm; 0: left in the usual grip (to compare)")] public bool climbFlat = true;
+        [Tooltip("The barrel, turned about the palm's normal from the way the fingers point, deg (180 = along the forearm)")] public float climbBarrelDeg = 0f;
+        [Tooltip("Which side of the rifle is down: 1 pistol grip to the thumb's side, 0 to the little finger's")] public bool climbGripToThumb = false;
+        [Tooltip("The rifle under the palm: shifted along the barrel / across it, m")] public float climbAlong = -0.25f, climbAcross = 0f;
+        [Tooltip("1: the right hand is raised off the surface by the rifle's thickness (arm IK); 0: offsets alone")] public bool climbHandLift = true;
+        [Tooltip("The rifle goes flat within this of a surface, m; and blends in / out over this long, s")] public float climbNear = 0.45f, climbBlendS = 0.18f;
+        [Tooltip("1: surface-aware (usual grip away from the surface, flat on it in reach, pushed out of it); 0: the flat offset alone, all the climb")] public bool climbSurface = true;
+        [Tooltip("Surface-aware: the rifle starts to turn flat this far from the surface, m")] public float climbFar = 0.75f;
+        [Tooltip("Surface-aware: what is still inside the surface is pushed out (the rifle leaves the palm by that much)")] public bool climbPushOut = true;
+        // each climb clip's own surface, in the clip's space (he starts at 0, facing +z): the solid is behind a vertical face
+        // (dot(p, into) > face), under 'top' and over 'bottom'. rise: a looping climb goes up this much a cycle. end: where he ends.
+        [System.Serializable] public class Climb { public string name; public Vector3 into; public float face, top, bottom, rise, length; public Vector3 end; public float endYaw; public bool loop; }
+        public List<Climb> climbs = new List<Climb>();
+        public static float ClimbDepth(Climb c, Vector3 p, out Vector3 n)
+        {
+            float a = Vector3.Dot(p, c.into) - c.face, b = c.top - p.y, e = p.y - c.bottom; n = Vector3.up; if (a <= 0f || b <= 0f || e <= 0f) return 0f;
+            if (a <= b && a <= e) { n = -c.into; return a; } if (b <= e) return b; n = Vector3.down; return e;
+        }
+        // outside the solid: how far the nearest of its top and its face is, and that face's normal
+        public static float ClimbNearest(Climb c, Vector3 p, out Vector3 n)
+        {
+            float a = Vector3.Dot(p, c.into) - c.face, up = p.y - c.top; n = Vector3.up;
+            if (p.y < c.bottom - 0.05f) return 9f;
+            if (up >= 0f && a > -0.04f) return up;
+            if (a <= 0f && up < 0.04f) { n = -c.into; return -a; }
+            if (a <= 0f && up >= 0f) { if (-a > up) n = -c.into; return Mathf.Sqrt(a * a + up * up); }
+            return -ClimbDepth(c, p, out n); // inside: minus the depth, and the way out
+        }
 
         [Header("Bench only")]
         [Tooltip("Crouched: this share of the walk speed")] public float crouchShare = 0.8f;

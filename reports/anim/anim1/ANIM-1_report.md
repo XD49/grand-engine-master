@@ -2,6 +2,95 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1g final (Art's Grip_L_cup v2 wired; forward dodge always the Running Dive Roll, faster), gaps first
+
+Bench only. Full gate PASSED (0 errors), hand gate PASSED. Clip of the rolls (outside git): `anim1g_rolls.mp4` in the shared notes folder, order: forward from a stand, from a walk, from a run, left, right.
+
+Gaps:
+1. **The hand is turned 16.5 deg, not 0, to be square.** My hand frame points between the index root and the thumb root, about 16.5 deg off the arm axis Art squared the box to. At 0 Art's flat thumb ran 2.3 cm into the handguard; at 16.5 the thumb runs exactly along the near face (x drift 0.0 cm over 8.3 cm).
+2. **A thin air gap on the far face at mid-height** in the front still: the finger bone stands 0.6 cm outside the far face at the fold and 1.3 cm at the tip (it leans out about 4 deg here; Art's still leans in 10). The thumb bone is 0.5 cm off the near face, so the thumb skin touches or sinks slightly.
+3. **Fingers stand straight up, 2.7 cm past the top** (tip y +7.7 over a 5.0 cm side), as the director accepted. No bend over the top.
+4. **Thumb tip reaches 1.9 cm up the near face** (38 % of the height); Art measured 2.7 cm (53 %). It is at "about mid-height" but lower than Art's still.
+5. **Dodge from a stand: MoveAct only dives with a direction key held**, so "from a stand" means W + Left Ctrl pressed together at 0 m/s. Ctrl alone with no direction does nothing (game rule, not changed).
+6. **Start from a stand** (stills `anim1_40_roll_from_stand_0..9.png`, every 3 frames): the body drops to a crouch-lunge in the first 6 frames (0.1 s), then dives. There is no run-up step; it reads as a lunge off the back foot, no pop seen on stills. Not judged in motion by a person.
+7. **1.4x playback**: forward roll busy 1.50 s. On the frames it reads as a quick roll, not obviously fast-forward; the get-up (0.37 s) is the part most likely to look rushed. Side rolls at the same 1.4x last 1.80 s.
+8. Right roll: the left wrist leaves the fore-end by up to 56 cm (mirrored left clip), unchanged from ANIM-1d.
+9. My code thumb turn (first ANIM-1g) is off by default (share 0); the slider stays.
+
+Hand numbers (standing aim; identical walking): fold joint x +2.9 (far face +2.3), palm bones 1.2 cm under the bottom face, palm middle x -1.3, finger tip x +3.6 y +7.7, thumb joints x -5.5 / -2.8 / -3.2, tip x -2.8 y +1.9, 0.0 cm of thumb bone inside the handguard. Handguard unchanged (4.6 x 5.0). Stills: `anim1_f_stand_aim_{front,near,far,below}.png`, also `walk_aim`, `stand_ready`, `walk_ready`. Compare with Art's `review/Grip_L_cup_v2_front_vs_drawing.png` and `review/Grip_L_cup_v2_near_side_vs_drawing.png`.
+
+Settings now: `cupYaw` 16.5, `cupFoldOut` 0.006, `cupThumb` 0, pose file = Art's v2 from main ec24410a.
+
+Dodge:
+- Forward dodge always plays the Running Dive Roll (stand, walk, run, and backward). The standing Dive Roll is off the auto pick; it is value 1 on the forward-clip slider.
+- Default playback 1.4: Running Dive Roll 2.07 s -> busy 1.50 s (dash 1.11 s + up 0.37 s). Distance: 3.01 m from a stand, 3.23 m from a walk, 3.54 m from a run.
+- Sliders, group "roll", exact labels:
+  - "forward clip: 0 auto (running dive), 1 dive, 2 running dive, 3 stand to roll, 4 sprint roll": which clip; changes length only through the clip's own length (2.37 / 2.07 / 2.37 / 1.17 s), not distance.
+  - "timing: 1 the clip's own, 0 the game's dive": at 1 the roll lasts clip length / playback; at 0 it lasts the game's 0.45 + 0.80 s whatever the clip. Distance unchanged.
+  - **"playback (own timing)"** (0.6 to 2.0, default 1.4): the speed slider. Length = clip length / this. Distance unchanged. Live while playing: read at the start of each roll.
+  - "travels during this share of the clip": how much of the roll's time the body is moving; the rest is the get-up. Total length and distance unchanged.
+  - "left hand kept on the fore-end": hand only.
+- Distance is the game's dive (3.0 m asked, `MoveAct` settings) plus carried speed; no roll slider changes it.
+
+## ANIM-1g first part (the cup's thumb closed onto the near face in code; superseded by Art's v2 above), gaps first
+
+Gaps:
+1. **The thumb tip stands 3.7 cm above the top of the handguard** (y +8.7, top at +5.0). The thumb is 7.8 cm long from its second joint and the handguard is 5 cm tall, so a thumb lying straight up the face overshoots; Art's pose had it leaning out instead. Laying it forward along the side would lower it; not done.
+2. **Turning the base alone could not do it**: Art's thumb bends outward after its second joint, so with the base turned the second joint reached the face while the tip was still 6.3 cm out. The two joints after the base are therefore also turned in code (slider to switch that off); this straightens Art's bend at those joints.
+3. Standing and walking forward only, on stills.
+
+Result: thumb tip 0.9 cm off the near face (was 7.4), nearest thumb bone 0.9 cm off it, 0.0 cm inside the handguard (the hand gate fails if any thumb bone is past the face). Rest of the hand as in ANIM-1f.
+
+Stills: `anim1_f_stand_aim_front.png`, `anim1_f_stand_aim_near.png` (and `walk_aim`). Numbers: `anim1f_hand_gate.txt`. Sliders (left hand): thumb closed share, end joints also turned, tip off the face.
+
+## ANIM-1f (left hand: a U cup under the handguard, Art's Grip_L_cup), gaps first
+
+Bench only. Art's `Grip_L_cup` (main 837f5e12) replaces `Grip_L_foreend` for the rifle; the pose is used unchanged.
+
+Gaps:
+1. **The thumb stands away from the near face.** Its tip is 7.4 cm out from the near face (x -9.7, face at -2.3), level with the top of the handguard (4.9 of 5.0 cm). It is on the near side and points up, but it leans out like in Art's front still, more than there. Closing it onto the face is a pose change (Art's), or I turn the thumb base in code as in ANIM-1d; not done, the pose is Art's.
+2. **The palm middle is 0.8 cm to the near side of the handguard's middle**, not exactly under it: the fold joint must stay outside the far face (x +3.4, face +2.3) or the fingers sink into the handguard. The wrist is 6.8 cm out on the near side.
+3. The finger tip hooks over the top (0.8 cm above the top face, 1.6 cm in from the far face): the hook Art and the Lead accepted.
+4. Elbow: now swung fully under the line shoulder-wrist (share 1.0, straight down). Aiming it hangs 24 cm under the handguard and 15-19 cm to the near side; it cannot be directly under the gun without the upper arm crossing the chest.
+5. Judged on stills, standing and walking forward only; not looked at in strafes, crouch, aim up/down or the rolls. Numbers are bone positions, not skin.
+
+Placement (as ordered): palm flat up (0 deg off the rifle's up, standing and walking); bottom face of the handguard on the palm (palm bones 1.2 cm under it); the handguard turned 20 deg across the hand, as Art fitted; wrist 0.0 cm off its place over 2 s of walking.
+
+Numbers: `anim1f_hand_gate.txt` (GATE PASSED, 0 errors). Stills, square on to the rifle: `anim1_f_stand_aim_{near,far,below,front}.png`, `anim1_f_walk_aim_{...}.png`, also `stand_ready`, `walk_ready`, and `anim1_f_stand_aim_body*.png`. The front still (down the barrel) is the one to hold against Art's `Grip_L_cup_front.png`.
+
+Sliders (group "left hand"): cup on/off (off = ANIM-1d's place), fold joint outside the far face, palm under the bottom face, handguard turned across the hand, elbow share.
+
+## ANIM-1e (climbing with the rifle in the right hand), gaps first
+
+Bench only: key **B** steps through the five climb clips, each on its own grey stand; Home stops. The game's Space climb (`MoveAct`) is not changed and does not use these clips yet.
+
+**Is this hard? With a fixed offset alone: it does not come clean. With the rifle placed by the surface: clean on the wall and ledge, small body touches left.**
+
+Gaps:
+1. **A fixed hand offset alone is not clean** (row B below): the gun is inside the wall or ledge for 74-91% of the frames in four of the five clips, up to 46-78 cm. The clips' right hand turns too much during a climb for one offset to keep a 90 cm rifle out of the surface.
+2. **Clean needs the surface** (row D, the bench default): within 45 cm of the surface the rifle turns flat onto it under the palm, the hand is raised off the surface by the gun's thickness (2.7-8.2 cm, arm IK), and anything still inside is pushed out. Result: **0 frames through the wall or ledge in all five clips**, rifle never more than 0.2 cm off the palm. On the bench the surface comes from a table per clip; in the game it must come from the climb's own ray (wall point + normal). That is game work, not done.
+3. **Body touches that remain** (row D): Freehang 29 of 218 frames, up to 6.8 cm into the head, as he pulls his chest over the ledge (the rifle lies on the ledge top beside his face, still `anim1_e_climb_freehang_surface_*`). Climbing Down 30 of 192 frames, 5.6 cm into the right thigh, while he crouches before the hand goes down; that is the normal carry in a crouch, the same with no climb code. Walls: 1 frame, 2-3 cm, left forearm crossing.
+4. **The fingers are not posed for it.** The right hand keeps the pistol-grip finger pose on top of the rifle; a flat hand pressing the gun down needs a pose from Art.
+5. **None of the five clips is the game's Space climb** (a pull-up of at most 1.1 m in 1.0 s). "Climbing" (box) ends half-mounted, one knee on a 0.8 m top, and never stands up. "Freehang Climb" starts hanging from a 2.4 m ledge (3.9 s). "Climbing Up/Down Wall" are hand-over-hand loops, 1.25 m a cycle. "Climbing Down" steps down off a 0.63 m box. Using them in the game needs a decision on which climb is which, and MoveAct timing; not mine to change.
+6. Measured with boxes on the rifle and capsules on the bones against a flat block, not the real meshes; 0.5 cm counts as through. The close "hand" stills are badly framed on the wall clips (the camera sits inside the block's shadow side); the two side stills are the ones to judge.
+7. The rifle's lie was picked by a sweep (12 lies, fewest bad frames): barrel along the fingers, rifle shifted 25 cm back so the hand lies on the handguard. Other lies are on the sliders.
+
+Per clip (60 frames a second; A = usual grip, B = flat under the palm by offset alone, D = placed by the surface):
+
+| clip | frames | A through surface | B through surface | D through surface | D through body |
+|---|---|---|---|---|---|
+| Climbing (box) | 123 | 89, to 39.1 cm | 91, to 45.7 cm | 0 | 0 |
+| Freehang Climb | 218 | 140, to 6.0 cm | 165, to 6.0 cm | 0 | 29, to 6.8 cm (head) |
+| Climbing Up Wall (1 cycle) | 108 | 101, to 64.9 cm | 98, to 77.5 cm | 0 | 1, 2.1 cm (left forearm) |
+| Climbing Down Wall (1 cycle) | 108 | 101, to 66.0 cm | 98, to 75.7 cm | 0 | 1, 2.8 cm (left forearm) |
+| Climbing Down (off a box) | 192 | 7, to 17.8 cm | 7, to 19.5 cm | 0 | 30, to 5.6 cm (right thigh) |
+
+Done as ordered: the rifle stays in the right hand; the left hand leaves the fore-end and climbs bare (IK weight 0, wrist 71 cm from it); aim and fire are locked for the climb (aim weight 0.000); after the climb the left hand is back on the fore-end (0.0 cm off, palm 0 deg off). No sling.
+
+How it looks: on the walls it reads well, the gun lies flat on the wall under the hand and moves with it. On the box top it lies flat on the top under the pushing hand. On the freehang it is flat on the ledge top but long, next to his head as he comes over. My view: workable in the hand; the fallback (rifle on the back) is not needed for wall or ledge contact, but Art's flat-hand pose and the game-side surface ray are needed before it is shown as final.
+
+Numbers: `anim1e_climb_gate.txt` (GATE PASSED, 0 errors), clip tracks `anim1e_climb_tracks.txt`. Stills at the worst frame of each clip: `anim1_e_<clip>_surface_{right,left,hand}.png` (row D) and `anim1_e_<clip>_offset_{right,left,hand}.png` (row B); `anim1_e_after_climb_hands.png`. Sliders: group "climb" (9).
+
 ## ANIM-1d item 4 (the dodge is a real roll), gaps first
 
 Bench only. `MoveAct.cs` is not edited: it still starts the dive, moves the capsule and takes the stamina; `MixBody` plays a roll clip, takes out MoveAct's 85-degree tip, and (bench default) stretches the dive's timing on its own MoveAct instance for the length of the roll, then puts it back.

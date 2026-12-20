@@ -146,6 +146,21 @@ namespace GE.Survival.AnimMix
         void OnFontRebuilt(Font f) { if (f == font && signMat) signMat.SetTexture("_BaseMap", f.material.mainTexture); }
         void OnDestroy() { Font.textureRebuilt -= OnFontRebuilt; }
 
+        // ANIM-1e: B plays the next climb clip at its own stand (the clip's surface built as grey blocks, no colliders: a look, not a walk)
+        public static readonly Vector3 ClimbAt = new Vector3(14f, 0f, -22f);
+        public int ClimbIndex { get; private set; } = -1; GameObject stand;
+        public void ClimbStop() { if (Mix.Climbing) Mix.EndClimb(); if (stand) Destroy(stand); }
+        public void ClimbStand(int i, int loops = 2)
+        {
+            ClimbStop(); if (MixCopy.climbs.Count == 0) return; ClimbIndex = i; var c = MixCopy.climbs[i];
+            var at = ClimbAt; at.y = Ground.SurfaceHeight(at.x, at.z); GoTo(at, 0f); AimLock = false;
+            stand = new GameObject("Climb stand: " + c.name); stand.transform.position = Player.transform.position;
+            float top = Mathf.Min(c.top, 6f), bottom = Mathf.Max(c.bottom, -0.3f); var side = Vector3.Cross(Vector3.up, c.into);
+            var b = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(b.GetComponent<Collider>()); b.transform.SetParent(stand.transform, false);
+            b.transform.localPosition = c.into * (c.face + 0.75f) + Vector3.up * (top + bottom) * 0.5f; b.transform.localRotation = Quaternion.LookRotation(c.into);
+            b.transform.localScale = new Vector3(3f, top - bottom, 1.5f); var m = b.GetComponent<Renderer>(); m.sharedMaterial = new Material(m.sharedMaterial) { color = new Color(0.42f, 0.45f, 0.5f) };
+            Mix.Climb(c, loops);
+        }
         public void GoTo(Vector3 p, float yaw)
         {
             p.y = Mathf.Max(p.y, Ground.SurfaceHeight(p.x, p.z));
@@ -179,10 +194,12 @@ namespace GE.Survival.AnimMix
                     if (kb.tKey.wasPressedThisFrame) Mix.TurnSteps = !Mix.TurnSteps;
                     if (kb.gKey.wasPressedThisFrame) Mix.RifleOn = !Mix.RifleOn;
                     if (kb.kKey.wasPressedThisFrame) { if (Mix.Dead) Mix.Revive(); else { death = (death + 1) % 6; Mix.Die(death); } }
-                    if (kb.homeKey.wasPressedThisFrame) GoTo(StartPoint, 0f);
+                    if (kb.homeKey.wasPressedThisFrame) { ClimbStop(); GoTo(StartPoint, 0f); }
+                    if (kb.bKey.wasPressedThisFrame) ClimbStand((ClimbIndex + 1) % Mathf.Max(1, MixCopy.climbs.Count));
                     if (kb.tabKey.wasPressedThisFrame) ShowReadout = !ShowReadout;
                 }
             }
+            if (Mix.Climbing && Mix.ClimbDone) { ClimbStop(); var back = ClimbAt; back.y = Ground.SurfaceHeight(back.x, back.z); GoTo(back, 0f); }
             Mix.Aiming = AimLock || (play && ms != null && ms.rightButton.isPressed);
             // the live foot slide: the planted foot's speed over the ground, over the last 2 s of moving
             slideT += Time.deltaTime;
@@ -212,7 +229,7 @@ namespace GE.Survival.AnimMix
         {
             if (!Ready) return;
             GUI.color = Color.white; bool full = ShowReadout && !(Tune && Tune.Open);
-            string help = "ANIM-1   WASD Shift mouse   RMB aim (V keeps)   C crouch   J hop   K die/up   F facing   T turn steps   G rifle   Space climb   ` sliders   Tab   Home";
+            string help = "ANIM-1   WASD Shift mouse   RMB aim (V keeps)   C crouch   J hop   K die/up   F facing   T turn steps   G rifle   Space climb   B climb clips   ` sliders   Tab   Home";
             GUI.Box(new Rect(10, 10, 980, full ? 100 : 26), GUIContent.none);
             GUI.Label(new Rect(16, 13, 970, 22), help);
             if (full) GUI.Label(new Rect(16, 33, 970, 70), Readout(), new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true });

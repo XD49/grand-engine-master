@@ -41,7 +41,7 @@ namespace GE.Survival.AnimMix.EditorTools
             var set = AssetDatabase.LoadAssetAtPath<MixSettings>(SettingsPath);
             if (!set) { Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(SettingsPath))); set = ScriptableObject.CreateInstance<MixSettings>(); AssetDatabase.CreateAsset(set, SettingsPath); }
             set.body = prefab; set.clips = table;
-            Calibrate(set, clips, hands);
+            Calibrate(set, clips, hands); Climbs(set, clips);
             EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
             Gaits(set);
             File.WriteAllText(Report + "anim1_import.txt", log.ToString());
@@ -78,6 +78,28 @@ namespace GE.Survival.AnimMix.EditorTools
             }
             catch (System.Exception e) { Debug.LogException(e); code = 1; }
             EditorApplication.Exit(code);
+        }
+        public static void ClimbDumpAndQuit()
+        {
+            var sb = new StringBuilder();
+            using (var s = new Sampler())
+            {
+                var a = s.Anim; Transform B(HumanBodyBones b) => a.GetBoneTransform(b);
+                var hips = B(HumanBodyBones.Hips); var hl = B(HumanBodyBones.LeftHand); var hr = B(HumanBodyBones.RightHand); var tl = B(HumanBodyBones.LeftToes); var tr = B(HumanBodyBones.RightToes); var head = B(HumanBodyBones.Head); var kl = B(HumanBodyBones.LeftLowerLeg); var kr = B(HumanBodyBones.RightLowerLeg);
+                foreach (var path in Directory.GetFiles(ClipDir, "climb*.fbx").Select(p => p.Replace((char)92, (char)47)).OrderBy(p => p))
+                {
+                    var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview__")); if (!clip) continue;
+                    sb.AppendLine($"== {clip.name}  {clip.length:0.00} s  loop {clip.isLooping}  (x right, y up, z forward; m)");
+                    sb.AppendLine("   t    hips y    z  | head y    z  | handL x   y     z  | handR x   y     z  | toeL y    z  | toeR y    z  | kneeL z kneeR z");
+                    int n = Mathf.Max(8, Mathf.RoundToInt(clip.length * 10f));
+                    for (int i = 0; i <= n; i++)
+                    {
+                        float t = clip.length * i / n; s.Pose(clip, t);
+                        sb.AppendLine($" {t:0.00}  {hips.position.y,6:0.00} {hips.position.z,6:0.00} | {head.position.y,5:0.00} {head.position.z,6:0.00} | {hl.position.x,5:0.00} {hl.position.y,5:0.00} {hl.position.z,6:0.00} | {hr.position.x,5:0.00} {hr.position.y,5:0.00} {hr.position.z,6:0.00} | {tl.position.y,5:0.00} {tl.position.z,6:0.00} | {tr.position.y,5:0.00} {tr.position.z,6:0.00} | {kl.position.z,6:0.00} {kr.position.z,6:0.00}");
+                    }
+                }
+            }
+            File.WriteAllText("../reports/anim/anim1/anim1e_climb_tracks.txt", sb.ToString()); EditorApplication.Exit(0);
         }
         public static void BuildAndQuit() { int code = 0; try { Build(); } catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code); }
 
@@ -118,7 +140,8 @@ namespace GE.Survival.AnimMix.EditorTools
             return avatar;
         }
 
-        static bool Loops(string n) => n.StartsWith("idle") || n.StartsWith("walk") || n.StartsWith("run") || n.StartsWith("sprint") || n == "jump loop";
+        static bool Loops(string n) => n.StartsWith("idle") || n.StartsWith("walk") || n.StartsWith("run") || n.StartsWith("sprint") || n == "jump loop" || n.StartsWith("climb wall");
+        static bool Climb(string n) => n.StartsWith("climb"); // the climbs keep their whole path in the pose (the code holds the body where the climb began)
         static bool Turn(string n) => n.Contains("turn");
         static bool Jump(string n) => n.StartsWith("jump");
 
@@ -142,7 +165,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     // and with Apply Root Motion off it is dropped: every clip plays in place.
                     c.lockRootRotation = !Turn(name); c.keepOriginalOrientation = true;
                     c.lockRootHeightY = true; c.keepOriginalPositionY = !Jump(name); c.heightFromFeet = Jump(name);
-                    c.lockRootPositionXZ = false; c.keepOriginalPositionXZ = true;
+                    c.lockRootPositionXZ = Climb(name); c.keepOriginalPositionXZ = true;
                     mi.clipAnimations = new[] { c };
                     mi.SaveAndReimport();
                     var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(a => !a.name.StartsWith("__preview__"));
@@ -174,7 +197,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(a => !a.name.StartsWith("__preview__"));
                 if (clip && clip.isHumanMotion) res[name] = clip; else Log($"  {name}: NOT a Humanoid clip after import");
             }
-            Log($"hand poses: {res.Count} of 4 imported as Humanoid on the clip rig's avatar: " + string.Join(", ", res.Keys));
+            Log($"hand poses: {res.Count} of 5 imported as Humanoid on the clip rig's avatar: " + string.Join(", ", res.Keys));
             return res;
         }
         static AvatarMask HandMask(string path, bool left)
@@ -242,6 +265,30 @@ namespace GE.Survival.AnimMix.EditorTools
             return table;
         }
 
+        // ANIM-1e: each climb clip's surface (read off the clip's tracks, anim1e_climb_tracks.txt) and where it ends (sampled)
+        static void Climbs(MixSettings set, Dictionary<string, AnimationClip> clips)
+        {
+            var rows = new (string n, Vector3 into, float face, float top, float bottom, float rise)[] {
+                ("climb box", Vector3.left, 0.66f, 0.79f, -9f, 0f),        // a 0.8 m box on his left: he turns to it, both hands on top, a leg up; the clip ends there
+                ("climb freehang", Vector3.forward, 0.03f, 2.39f, 2.27f, 0f), // he hangs from a 2.4 m ledge (nothing under it: his legs swing in), then up onto it
+                ("climb wall up", Vector3.forward, 0.27f, 99f, -9f, 1.25f),  // a wall, hand over hand, 1.25 m a cycle
+                ("climb wall down", Vector3.forward, 0.36f, 99f, -9f, -1.18f),
+                ("climb down", Vector3.back, -0.40f, 0.63f, -9f, 0f) };      // he starts crouched on a 0.63 m box and steps down off its front
+            set.climbs.Clear();
+            using (var s = new Sampler())
+            {
+                var hips = s.Anim.GetBoneTransform(HumanBodyBones.Hips); var tl = s.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var tr = s.Anim.GetBoneTransform(HumanBodyBones.RightToes);
+                foreach (var r in rows)
+                {
+                    if (!clips.TryGetValue(r.n, out var clip)) { Log("  climb: clip missing: " + r.n); continue; }
+                    s.Pose(clip, clip.length - 0.001f); var f = hips.forward; f.y = 0f;
+                    var c = new MixSettings.Climb { name = r.n, into = r.into, face = r.face, top = r.top, bottom = r.bottom, rise = r.rise, length = clip.length, loop = clip.isLooping,
+                        end = new Vector3(hips.position.x, Mathf.Min(tl.position.y, tr.position.y) - 0.01f, hips.position.z), endYaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg };
+                    set.climbs.Add(c);
+                    Log($"  climb '{c.name}' {c.length:0.00} s{(c.loop ? $" loop, {c.rise:+0.00;-0.00} m a cycle" : "")}: ends {c.end.z:+0.00;-0.00} m forward, {c.end.x:+0.00;-0.00} m right, {c.end.y:0.00} m up, turned {c.endYaw:+0;-0} deg");
+                }
+            }
+        }
         static void Gaits(MixSettings set)
         {
             Log("natural speed (playback 1) by gait and direction, m/s:");
@@ -292,6 +339,7 @@ namespace GE.Survival.AnimMix.EditorTools
             void RollState(string state, string clip, bool mirror) { var st = sm.AddState(state); st.motion = C(clip); st.mirror = mirror; st.speedParameter = "RollRate"; st.speedParameterActive = true; }
             RollState("Roll F1", "roll dive", false); RollState("Roll F2", "roll running dive", false); RollState("Roll F3", "roll stand", false); RollState("Roll F4", "roll sprint", false);
             RollState("Roll L", "roll left", false); RollState("Roll R", "roll left", true);
+            foreach (var cn in clips.Keys.Where(Climb).OrderBy(x => x)) One("C:" + cn, cn); // ANIM-1e: the climbs, their path in the pose
             One("JumpUp", "jump up"); One("Fall", "jump loop"); One("Land", "jump down");
             string[] deaths = { "death from the front", "death from the back", "death from right", "death from front headshot", "death from back headshot", "death crouching headshot front" };
             for (int i = 0; i < deaths.Length; i++) One("Death " + i, deaths[i]);
@@ -313,7 +361,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 AssetDatabase.AddObjectToAsset(t, ctl); t.AddChild(a, 0f); t.AddChild(b, 1f);
                 ctl.layers[li].stateMachine.AddState("Hand").motion = t; handLayers++;
             }
-            Hand("Hand L (fingers)", "GripL", "Hand_relaxed_L", "Grip_L_foreend", HandMask(MaskL, true));
+            Hand("Hand L (fingers)", "GripL", "Hand_relaxed_L", "Grip_L_cup", HandMask(MaskL, true));
             Hand("Hand R (fingers)", "GripR", "Hand_relaxed_R", "Grip_R_pistolgrip", HandMask(MaskR, false));
             Log($"controller: {handLayers} hand layers (fingers and thumb of one hand each: relaxed .. grip)");
             EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets();
@@ -381,7 +429,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 // ---- the fit to Art's grip poses (the poses are not changed; the rifle and the left wrist's place are) ----
                 float k = set.rifleLength / 0.9f; Vector3 fwd = rot * Vector3.forward, up = rot * Vector3.up;
                 Quaternion hrRot = hr.rotation, hlRot = hl.rotation; Vector3 hrPos = hr.position, hlPos = hl.position, origin = pr;
-                hands.TryGetValue("Grip_R_pistolgrip", out var gr); hands.TryGetValue("Grip_L_foreend", out var gl);
+                hands.TryGetValue("Grip_R_pistolgrip", out var gr); hands.TryGetValue("Grip_L_cup", out var gl);
                 if (Hollow(s, gr, false, out var midR, out var axR, out _))
                 {
                     // right: the rifle keeps its line (palm to palm) and its roll; it moves so the pistol grip stands in the closed fist
@@ -422,7 +470,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     for (int i = 0; i < 3; i++) { var t = all.FirstOrDefault(x => x.name == $"mixamorig:{(left ? "Left" : "Right")}HandThumb{i + 1}"); if (!t) return new Quaternion[0]; res[i] = t.localRotation; }
                     return res;
                 }
-                set.thumbGripL = Thumb("Grip_L_foreend", true); set.thumbRelaxL = Thumb("Hand_relaxed_L", true); set.thumbGripR = Thumb("Grip_R_pistolgrip", false); set.thumbRelaxR = Thumb("Hand_relaxed_R", false);
+                set.thumbGripL = Thumb("Grip_L_cup", true); set.thumbRelaxL = Thumb("Hand_relaxed_L", true); set.thumbGripR = Thumb("Grip_R_pistolgrip", false); set.thumbRelaxR = Thumb("Hand_relaxed_R", false);
                 Log($"thumbs: Art's joint turns read from the pose files: L {set.thumbGripL.Length}/{set.thumbRelaxL.Length}, R {set.thumbGripR.Length}/{set.thumbRelaxR.Length} (3 each = found)");
                 Log($"rifle: from 'idle aiming': palms {Vector3.Distance(pr, pl):0.00} m apart; the line points {Mathf.Atan2(axis.x, axis.z) * Mathf.Rad2Deg:+0;-0;0} deg from the body's front, {Mathf.Asin(axis.y) * Mathf.Rad2Deg:+0;-0;0} deg up; right palm {pr.y:0.00} m high, head {head.position.y:0.00} m; right-hand bone scale {hr.lossyScale.x:0.###}");
             }

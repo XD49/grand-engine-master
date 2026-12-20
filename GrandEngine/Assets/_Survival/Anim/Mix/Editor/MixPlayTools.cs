@@ -54,6 +54,119 @@ namespace GE.Survival.AnimMix.EditorTools
         // %TEMP%/anim1c_clip (60 a second); ffmpeg makes the mp4 outside (no video in git).
         static bool clipMode; public static string ClipFolder => Path.Combine(Path.GetTempPath(), "anim1c_clip");
         public static void Clip() { clipMode = true; toReport = true; Gate(); }
+        // ---- ANIM-1e: the climb clips with the rifle in the right hand ----
+        static bool climbMode; public static void ClimbGate() { climbMode = true; toReport = true; Gate(); }
+        static bool quick2 => System.Environment.GetEnvironmentVariable("ANIM1E_QUICK") == "1";
+        struct ClimbRun { public int frames, inS, inB, gapN; public float maxS, maxB, tS, tB, lift, flat, gap, tGap; public string part; }
+        static IEnumerator PlayClimb(int i, System.Action<ClimbRun> done, float stopAt = -1f)
+        {
+            H.ClimbStand(i, 1); var r = new ClimbRun { part = "" }; yield return null; float tEnd = H.MixCopy.climbs[i].length + 1f;
+            while (M.Climbing && !M.ClimbDone && M.ClimbTime < tEnd)
+            {
+                if (M.ClimbTime > H.MixCopy.climbBlendS + 0.05f)
+                {
+                    r.frames++; if (M.ClimbInSurface > 0.005f) r.inS++; if (M.ClimbInBody > 0.005f) r.inB++;
+                    if (M.ClimbInSurface > r.maxS) { r.maxS = M.ClimbInSurface; r.tS = M.ClimbTime; } if (M.ClimbInBody > r.maxB) { r.maxB = M.ClimbInBody; r.tB = M.ClimbTime; r.part = M.ClimbBodyPart; }
+                    r.lift = Mathf.Max(r.lift, M.ClimbHandLift); r.flat += M.ClimbFlatW > 0.5f ? 1f : 0f; if (M.ClimbGap > 0.01f) r.gapN++; if (M.ClimbGap > r.gap) { r.gap = M.ClimbGap; r.tGap = M.ClimbTime; }
+                }
+                if (stopAt >= 0f && M.ClimbTime >= stopAt) break;
+                yield return null;
+            }
+            done(r);
+        }
+        static IEnumerator ClimbShots(string name)
+        {
+            var b = M.transform; var hand = M.Anim.GetBoneTransform(HumanBodyBones.RightHand).position; var p = H.Player.transform.position;
+            spinAt = Vector3.Lerp(hand, b.position + Vector3.up * 1f, 0.5f); spinCam = spinAt + Vector3.right * 6.5f + Vector3.up * 0.6f - Vector3.forward * 1.2f; yield return Shot(name + "_right", 6);
+            spinCam = spinAt - Vector3.right * 6.5f + Vector3.up * 0.6f - Vector3.forward * 1.2f; yield return Shot(name + "_left", 6);
+            spinAt = hand; spinCam = hand - Vector3.forward * 1.9f + Vector3.up * 0.9f + Vector3.right * 0.9f; yield return Shot(name + "_hand", 6);
+        }
+        static IEnumerator RunClimb()
+        {
+            float tw = Time.realtimeSinceStartup;
+            while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
+            M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
+            var set = H.MixCopy; int n = set.climbs.Count; ClimbRun got = default;
+            Log($"ANIM-1e: {n} climb clips, each on its own stand (the clip's surface as a block), 60 frames a second. 'through' = a rifle box corner deeper than 0.5 cm inside. Body = capsules on the bones (torso 12 cm, thigh 7.5, shin 5.5, upper arm 5, forearm 4 [the right one: its elbow-side 70%], head 11).");
+            Log($"right hand frame: {(M.HaveHandR ? "ok" : "MISSING")} ({M.RightHandNote})"); if (!M.HaveHandR) fails.Add("no right hand frame");
+            // 1 which way the rifle lies under the palm: the sweep (hand raised onto it)
+            set.climbFlat = true; set.climbHandLift = true; set.climbSurface = true; set.climbPushOut = true; float bestDeg = 0f; bool bestThumb = true; int bestScore = int.MaxValue; var sweep = new StringBuilder();
+            bool quick = System.Environment.GetEnvironmentVariable("ANIM1E_QUICK") == "1";
+            float bestAlong = 0f; bool thumb = false;
+            foreach (float along in new[] { 0f, 0.25f, -0.25f }) foreach (float deg in new[] { 0f, 90f, 180f, -90f })
+            {
+                if (quick) break;
+                set.climbBarrelDeg = deg; set.climbGripToThumb = thumb; set.climbAlong = along; int body = 0, surf = 0, gapN = 0; float mb = 0f, ms = 0f, mg = 0f;
+                for (int i = 0; i < n; i++) { yield return PlayClimb(i, r => got = r); body += got.inB; surf += got.inS; gapN += got.gapN; mb = Mathf.Max(mb, got.maxB); ms = Mathf.Max(ms, got.maxS); mg = Mathf.Max(mg, got.gap); }
+                sweep.AppendLine($"  barrel {deg,4:0} deg from the fingers, rifle shifted {along:+0.00;-0.00;0.00} m along its barrel: through the body {body} frames (up to {mb * 100f:0.0} cm), through the surface {surf} frames (up to {ms * 100f:0.0} cm), off the palm over 1 cm {gapN} frames (up to {mg * 100f:0.0} cm)");
+                if (body + surf + gapN < bestScore) { bestScore = body + surf + gapN; bestDeg = deg; bestThumb = thumb; bestAlong = along; }
+            }
+            Log("the rifle's lie under the palm, all five clips together:\n" + sweep.ToString().TrimEnd()); set.climbBarrelDeg = bestDeg; set.climbGripToThumb = bestThumb; set.climbAlong = bestAlong;
+            Log($"picked (fewest frames through the body + through the surface + off the palm): barrel {bestDeg:0} deg, shifted {bestAlong:+0.00;-0.00;0.00} m");
+            // 2 per clip: the usual grip, flat by offsets alone, flat with the hand raised
+            for (int i = 0; i < n; i++)
+            {
+                var c = set.climbs[i]; string tag = c.name.Replace(' ', '_'); Log($"== {c.name} ({c.length:0.00} s{(c.loop ? ", one cycle" : "")})");
+                for (int mode = 0; mode < 4; mode++)
+                {
+                    set.climbFlat = mode > 0; set.climbSurface = mode >= 2; set.climbHandLift = mode >= 2; set.climbPushOut = mode == 3; yield return PlayClimb(i, r => got = r); var r0 = got;
+                    string what = mode == 0 ? "A usual grip (no change)          " : mode == 1 ? "B flat under the palm, offset alone" : mode == 2 ? "C flat on the surface + hand raised" : "D as C + pushed out of the surface ";
+                    Log($"  {what}: {r0.frames} frames; through the surface {r0.inS} frames, up to {r0.maxS * 100f:0.0} cm (at {r0.tS:0.00} s); through the body {r0.inB} frames, up to {r0.maxB * 100f:0.0} cm ({(r0.part == "" ? "-" : r0.part)}, at {r0.tB:0.00} s){(mode >= 2 ? $"; hand raised up to {r0.lift * 100f:0.0} cm; flat on the surface {r0.flat / Mathf.Max(1, r0.frames) * 100f:0}% of the time" : "")}{(mode == 3 ? $"; off the palm over 1 cm: {r0.gapN} frames, up to {r0.gap * 100f:0.0} cm (at {r0.tGap:0.00} s)" : "")}");
+                    if (mode == 1 || mode == 3)
+                    {
+                        float worst = mode == 3 && r0.gap > Mathf.Max(r0.maxB, 0.01f) ? r0.tGap : r0.maxS >= r0.maxB ? r0.tS : r0.tB; if (r0.maxS < 0.005f && r0.maxB < 0.005f && r0.gap < 0.01f) worst = c.length * 0.45f;
+                        yield return PlayClimb(i, r => got = r, worst); yield return ClimbShots($"e_{tag}_{(mode == 1 ? "offset" : "surface")}");
+                    }
+                }
+                set.climbFlat = true; set.climbHandLift = true; set.climbSurface = true; set.climbPushOut = true;
+            }
+            // 3 the locks and the way back
+            H.ClimbStand(0, 1); yield return Seconds(0.4f); GateInput.Hold(Key.V, true); yield return null; GateInput.Hold(Key.V, false); H.AimLock = true; yield return Seconds(0.4f);
+            Log($"aim during a climb (aim asked: {M.Aiming}): aim weight {M.AimW:0.000}, aim layer {M.AimLayerW:0.000}, locked {M.AimLocked}; left hand off the fore-end (IK weight 0: {(M.LeftHandError > 0.05f ? "yes" : "no")}, wrist {M.LeftHandError * 100f:0} cm from it)");
+            if (M.AimW > 0.001f) fails.Add("aim not locked in the climb");
+            H.AimLock = false; H.ClimbStop(); H.GoTo(H.StartPoint, 0f); yield return Seconds(1.2f);
+            Log($"after the climb: state {M.State}, left palm {M.PalmUpDeg:0} deg off the rifle's up, wrist {M.LeftHandError * 100f:0.0} cm off its place on the fore-end, climbing {M.Climbing}");
+            if (M.LeftHandError > 0.02f) fails.Add("left hand did not return to the fore-end");
+            yield return Shot("e_after_climb_hands", 3);
+        }
+        static bool lookMode; public static void ClimbLook() { lookMode = true; Gate(); }
+        static bool handMode; public static void HandGate() { handMode = true; toReport = true; Gate(); }
+        static IEnumerator RunHand()
+        {
+            float tw = Time.realtimeSinceStartup;
+            while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
+            M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
+            yield return Home(); yield return Seconds(0.8f);
+            Log("ANIM-1f: the left hand as a cup under the handguard (Art's Grip_L_cup). Rifle frame, cm: x + = far side (handguard faces at -2.3 and +2.3), y over the bottom face (top at +5.0).");
+            Log(Fingers("pose check"));
+            IEnumerator Four(string tag) { Log($"  {tag}: {M.CupNote()}; palm {M.PalmUpDeg:0} deg off the rifle's up; wrist {M.LeftHandError * 100f:0.0} cm off its place"); if (M.ThumbInBox > 0.05f) fails.Add($"{tag}: thumb bones inside the handguard"); yield return Shot($"f_{tag}_near", 7); yield return Shot($"f_{tag}_far", 8); yield return Shot($"f_{tag}_below", 9); yield return Shot($"f_{tag}_front", 10); }
+            yield return Four("stand_ready");
+            yield return GateInput.Tap(Key.V); yield return Seconds(0.8f); yield return Four("stand_aim"); yield return Shot("f_stand_aim_body", 2); yield return Shot("f_stand_aim_body_side", 1);
+            GateInput.Hold(Key.W, true); yield return Seconds(1.6f); yield return Four("walk_aim"); yield return Shot("f_walk_aim_body", 2);
+            float worst = 0f, worstPalm = 0f; for (int i = 0; i < 120; i++) { yield return null; worst = Mathf.Max(worst, M.LeftHandError); worstPalm = Mathf.Max(worstPalm, M.PalmUpDeg); }
+            Log($"walking, aiming, 2 s: wrist at most {worst * 100f:0.0} cm off its place, palm at most {worstPalm:0} deg off the rifle's up");
+            GateInput.Hold(Key.W, false); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f);
+            GateInput.Hold(Key.W, true); yield return Seconds(1.6f); yield return Four("walk_ready"); GateInput.Hold(Key.W, false); yield return Seconds(0.4f);
+            if (worst > 0.03f) fails.Add("left wrist leaves its place walking");
+        }
+        static IEnumerator RunLook()
+        {
+            float tw = Time.realtimeSinceStartup;
+            while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
+            M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
+            yield return Home(); yield return Seconds(0.5f); var p = H.Player.transform.position; var b = M.transform;
+            foreach (var c in H.MixCopy.clips.Where(x => x.name.StartsWith("climb")))
+            {
+                M.Study("C:" + c.name); float t0 = Time.time; float top = c.name.Contains("freehang") || c.name.Contains("wall") ? 2.0f : 1.0f;
+                for (int i = 0; i < 10; i++)
+                {
+                    while (Time.time - t0 < 0.1f + c.length * i / 9.5f) yield return null;
+                    spinAt = p + Vector3.up * top; spinCam = spinAt + b.right * 9f + Vector3.up * 0.5f; yield return Shot($"look_{c.name.Replace(' ', '_')}_side_{i}", 6);
+                    spinCam = spinAt - b.forward * 9f + b.right * 2f + Vector3.up * 2.5f; yield return Shot($"look_{c.name.Replace(' ', '_')}_back_{i}", 6);
+                }
+                M.EndStudy(); yield return Seconds(0.4f);
+            }
+        }
         public static void Gate()
         {
             running = true; errors = 0; firstError = ""; fails.Clear(); over.Clear(); log.Clear(); started = 0;
@@ -62,7 +175,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Application.logMessageReceived += OnLog;
             if (!File.Exists(ScenePath)) Make(); // the scene is made by its own method (menu or MakeAndQuit), not rewritten by every gate
             EditorSceneManager.OpenScene(ScenePath);
-            jobs.Clear(); jobs.Push(clipMode ? RunClip() : Run());
+            jobs.Clear(); jobs.Push(climbMode ? RunClimb() : handMode ? RunHand() : lookMode ? RunLook() : clipMode ? RunClip() : Run());
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -93,7 +206,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"errors {errors}{(errors > 0 ? " first: " + firstError : "")}");
             Log(over.Count == 0 ? "foot slide: every walk and run row is within 10%" : "foot slide OVER 10%: " + string.Join("; ", over));
             Log(fails.Count == 0 ? "GATE PASSED" : "GATE FAILED: " + string.Join("; ", fails));
-            File.WriteAllText(Out + (clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
+            File.WriteAllText(Out + (climbMode ? "anim1e_climb_gate.txt" : handMode ? "anim1f_hand_gate.txt" : lookMode ? "anim1_look.txt" : clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
             Time.captureFramerate = 0;
             EditorApplication.isPlaying = false;
             EditorApplication.delayCall += () => EditorApplication.Exit(fails.Count == 0 && errors == 0 ? 0 : 1);
@@ -221,6 +334,7 @@ namespace GE.Survival.AnimMix.EditorTools
             // ---- ANIM-1d item 4: the rolls ----
             { var set = H.MixCopy; var rows = string.Join("; ", set.clips.Where(c => c.name.StartsWith("roll")).Select(c => $"'{c.name}' {c.length:0.00} s, own travel {c.Speed * c.length:0.00} m"));
               Log($"roll clips: {rows}. The game's dive: {MoveAct.I.settings.diveM:0.0} m in {MoveAct.I.settings.diveS:0.00} s, then {MoveAct.I.settings.getUpS:0.00} s down; timing used here: {(set.rollOwnTiming ? "the clip's own" : "the game's")}"); }
+            yield return Roll("forward from a stand", new[] { Key.W }, false, "40_roll_from_stand");
             yield return Roll("forward from a walk", new[] { Key.W }, false, "33_roll_forward");
             yield return Roll("forward from a run", new[] { Key.W }, true, "34_roll_forward_run");
             yield return Roll("left", new[] { Key.A }, false, "35_roll_left");
@@ -268,7 +382,7 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
             Mark("turn in place"); yield return Turn(150f, 2.2f); yield return Seconds(1.2f); yield return Turn(-150f, 2.2f); yield return Seconds(1.0f);
             Mark("RMB down, fast 360 spin right, then left; RMB up"); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f); yield return Turn(360f, 0.45f); yield return Seconds(1.3f); yield return Turn(-360f, 0.45f); yield return Seconds(1.3f); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f);
-            Mark("rolls: forward (walk), forward (run), left, right");
+            Mark("rolls: forward (stand), forward (walk), forward (run), left, right"); yield return Home(); yield return Seconds(0.6f); GateInput.Hold(Key.W, true); yield return Frames(2); GateInput.Hold(Key.LeftCtrl, true); yield return Frames(4); GateInput.Hold(Key.LeftCtrl, false); GateInput.Hold(Key.W, false); yield return Seconds(2.2f);
             foreach (var kk in new[] { (Key.W, false), (Key.W, true), (Key.A, false), (Key.D, false) })
             { yield return Home(); if (kk.Item2) GateInput.Hold(Key.LeftShift, true); GateInput.Hold(kk.Item1, true); yield return Seconds(kk.Item2 ? 1.2f : 0.6f); yield return GateInput.Tap(Key.LeftCtrl); GateInput.Hold(kk.Item1, false); GateInput.Hold(Key.LeftShift, false); float tr = Time.time; yield return null; while (MoveAct.Busy && Time.time - tr < 5f) yield return null; yield return Seconds(0.5f); }
             Mark("stairs, deck, fall off"); H.GoTo(MixPlayHost.StairAt + new Vector3(0f, 0f, -1.5f), 0f); yield return Seconds(0.4f);
@@ -350,7 +464,7 @@ namespace GE.Survival.AnimMix.EditorTools
         static IEnumerator Roll(string label, Key[] keys, bool run, string stills)
         {
             yield return Home(); if (run) GateInput.Hold(Key.LeftShift, true);
-            foreach (var k in keys) GateInput.Hold(k, true); yield return Seconds(run ? 1.2f : 0.5f);
+            foreach (var k in keys) GateInput.Hold(k, true); if (label.Contains("stand")) yield return Frames(2); else yield return Seconds(run ? 1.2f : 0.5f);
             var p0 = H.Player.transform.position; var v = H.Player.Controller.velocity; v.y = 0f; var d = v.sqrMagnitude > 0.01f ? v.normalized : M.transform.forward; float before = M.Speed;
             var act = MoveAct.I; int dives0 = act.Dives; float gameDive = act.settings.diveS, gameUp = act.settings.getUpS;
             GateInput.Hold(Key.LeftCtrl, true); int w = 0; while (!M.Rolling && w++ < 20) yield return null; GateInput.Hold(Key.LeftCtrl, false);
@@ -361,7 +475,7 @@ namespace GE.Survival.AnimMix.EditorTools
             float t0 = Time.time, minUp = 1f, lowHead = 9f, handOff = 0f; int shot = 0, f = 0; var head = M.Anim.GetBoneTransform(HumanBodyBones.Head);
             while (MoveAct.Busy && Time.time - t0 < 5f)
             {
-                if (stills != null && f % 9 == 0 && shot < 10) yield return Shot($"{stills}_{shot++}", 6); else yield return null; f++;
+                if (stills != null && f % (stills.Contains("stand") && !stills.Contains("to_roll") ? 3 : 9) == 0 && shot < 10) yield return Shot($"{stills}_{shot++}", 6); else yield return null; f++;
                 minUp = Mathf.Min(minUp, M.transform.up.y); if (head) lowHead = Mathf.Min(lowHead, head.position.y - H.Player.transform.position.y); handOff = Mathf.Max(handOff, M.LeftHandError);
             }
             float busyS = Time.time - t0; var moved = H.Player.transform.position - p0; moved.y = 0f; yield return Seconds(0.5f);
@@ -402,6 +516,13 @@ namespace GE.Survival.AnimMix.EditorTools
                 var dir = view == 1 ? body.right : body.forward;
                 if (view == 6) { temp.transform.position = spinCam; temp.transform.LookAt(spinAt); cam.fieldOfView = 34f; } else
                 temp.transform.position = at + dir * 3.6f + Vector3.up * 0.25f; temp.transform.LookAt(at);
+                if (view >= 7 && view <= 10 && M.Rifle) // ANIM-1f: the left hand on the handguard, square on: 7 near side, 8 far side, 9 from below, 10 down the barrel
+                {
+                    var r = M.Rifle; var hl = M.Anim.GetBoneTransform(HumanBodyBones.LeftHand).position; var c = r.TransformPoint(new Vector3(0f, 0.03f, r.InverseTransformPoint(hl).z + 0.03f));
+                    cam.fieldOfView = 24f; cam.nearClipPlane = 0.05f;
+                    var from = view == 7 ? -r.right : view == 8 ? r.right : view == 9 ? -r.up : r.forward; float dist = view == 10 ? 0.75f : 0.8f;
+                    temp.transform.position = c + from * dist; temp.transform.rotation = Quaternion.LookRotation(-from, view == 9 ? r.forward : r.up);
+                }
                 if (view >= 3 && view <= 5) // the hands, close: 3 from the front left and above, 4 from below
                 {
                     var hl = M.Anim.GetBoneTransform(HumanBodyBones.LeftHand).position; var hr = M.Anim.GetBoneTransform(HumanBodyBones.RightHand).position; at = (hl + hr) * 0.5f;

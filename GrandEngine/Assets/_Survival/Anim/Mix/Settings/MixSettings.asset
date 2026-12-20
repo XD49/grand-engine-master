@@ -14,6 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: GE.Survival.AnimMix::GE.Survival.AnimMix.MixSettings
   body: {fileID: 2280938508616854352, guid: 39c51eea9f632e845b8667d6cbb31ebb, type: 3}
   clips:
+  - name: climb box
+    vx: -0.0077878614
+    vz: 0.0010518975
+    length: 2.266667
+  - name: climb down
+    vx: -0.009913138
+    vz: 0.0026671586
+    length: 3.4333334
+  - name: climb freehang
+    vx: -0.10264178
+    vz: 0.12517034
+    length: 3.8666668
+  - name: climb wall down
+    vx: 0.25239128
+    vz: -0.47640932
+    length: 2
+  - name: climb wall up
+    vx: -0.22217517
+    vz: 0.39936805
+    length: 2
   - name: crouching turn 90 left
     vx: -0.23306355
     vz: -0.045109455
@@ -257,11 +277,18 @@ MonoBehaviour:
   leftGap: 0.012
   leftFingerYaw: 35
   leftRoll: 0
-  elbowDown: 0.8
+  elbowDown: 1
+  leftCup: 1
+  cupFoldOut: 0.006
+  cupUnder: 0.012
+  cupYaw: 16.5
+  cupThumb: 0
+  cupThumbOff: 0.009
+  cupThumbJoints: 1
   gripPos: {x: -0.02299849, y: 0.07625109, z: 0.037380762}
   gripRot: {x: -0.3735995, y: 0.5075949, z: 0.49005178, w: 0.6021797}
-  leftPos: {x: -0.018348398, y: 0.0069158105, z: 0.23574892}
-  leftRot: {x: -0.4261868, y: -0.58735543, z: -0.44867736, w: 0.5216005}
+  leftPos: {x: -0.0074029965, y: -0.022839973, z: 0.23760562}
+  leftRot: {x: -0.09862724, y: -0.73427945, z: -0.19102207, w: 0.6439077}
   leftHand: 1
   rifleLength: 0.9
   handPose: 1
@@ -271,9 +298,9 @@ MonoBehaviour:
   thumbDirect: 1
   leftThumbUp: 1
   thumbGripL:
-  - {x: -0.07908162, y: 0.03527102, z: -0.41411072, w: 0.9060985}
-  - {x: 0.11686525, y: -0.00034698294, z: 0.0047054454, w: 0.9931366}
-  - {x: 0.026680168, y: 0.000079007026, z: 0.0046707406, w: 0.99963313}
+  - {x: -0.09287387, y: 0.04145911, z: -0.02974194, w: 0.9943697}
+  - {x: 0.2609621, y: 0.039714918, z: -0.53876334, w: 0.80003476}
+  - {x: 0.16042836, y: 0.0011252037, z: 0.066663146, w: 0.9847931}
   thumbRelaxL:
   - {x: 0.06343937, y: -0.028295802, z: -0.39969832, w: 0.91401094}
   - {x: 0.1598182, y: -0.00069320435, z: 0.0094021065, w: 0.9871015}
@@ -301,9 +328,71 @@ MonoBehaviour:
   footTilt: 0.8
   rollForward: 0
   rollOwnTiming: 1
-  rollRate: 1
+  rollRate: 1.4
   rollTravelShare: 0.75
   rollLeftHand: 1
+  climbFlat: 1
+  climbBarrelDeg: 0
+  climbGripToThumb: 0
+  climbAlong: -0.25
+  climbAcross: 0
+  climbHandLift: 1
+  climbNear: 0.45
+  climbBlendS: 0.18
+  climbSurface: 1
+  climbFar: 0.75
+  climbPushOut: 1
+  climbs:
+  - name: climb box
+    into: {x: -1, y: 0, z: 0}
+    face: 0.66
+    top: 0.79
+    bottom: -9
+    rise: 0
+    length: 2.266667
+    end: {x: -0.88953245, y: -0.0025897585, z: 0.32722288}
+    endYaw: -81.47073
+    loop: 0
+  - name: climb freehang
+    into: {x: 0, y: 0, z: 1}
+    face: 0.03
+    top: 2.39
+    bottom: 2.27
+    rise: 0
+    length: 3.8666668
+    end: {x: -0.13558574, y: 2.40477, z: 0.6497741}
+    endYaw: 43.15798
+    loop: 0
+  - name: climb wall up
+    into: {x: 0, y: 0, z: 1}
+    face: 0.27
+    top: 99
+    bottom: -9
+    rise: 1.25
+    length: 2
+    end: {x: 0.003598135, y: 1.3254751, z: 0.011882467}
+    endYaw: -13.563978
+    loop: 1
+  - name: climb wall down
+    into: {x: 0, y: 0, z: 1}
+    face: 0.36
+    top: 99
+    bottom: -9
+    rise: -1.18
+    length: 2
+    end: {x: 0.003884744, y: 0.08923086, z: 0.005345544}
+    endYaw: -13.221363
+    loop: 1
+  - name: climb down
+    into: {x: 0, y: 0, z: -1}
+    face: -0.4
+    top: 0.63
+    bottom: -9
+    rise: 0
+    length: 3.4333334
+    end: {x: 0.65407187, y: -0.003935658, z: 0.7189443}
+    endYaw: -83.01929
+    loop: 0
   crouchShare: 0.8
   hopM: 0.45
   hopS: 0.6
