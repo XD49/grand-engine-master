@@ -1,13 +1,13 @@
-Grip_L_cup v2 (MANNEQUIN-3e): Index1 flat; Index2 straight up; Index3 leans in 10 deg; Thumb1 flat in the palm plane at -39 deg; Thumb2 straight up; Thumb3 along the handguard
+Grip_L_cup v2 (MANNEQUIN-3e): Index1 flat; Index2 straight up; Index3 leans in 10 deg; Thumb1 flat in the palm plane at -18 deg; Thumb2 / Thumb3 lie on the near face pointing to the muzzle, rising 20 / 40 deg
   Index2 joint loop (8 verts): mean radius 96% of rest (100% = no crush)
   Index3 joint loop (8 verts): mean radius 100% of rest (100% = no crush)
-  Thumb2 joint loop (4 verts): mean radius 88% of rest (100% = no crush)
-  Thumb3 joint loop (6 verts): mean radius 87% of rest (100% = no crush)
+  Thumb2 joint loop (4 verts): mean radius 89% of rest (100% = no crush)
+  Thumb3 joint loop (6 verts): mean radius 99% of rest (100% = no crush)
   box 4.6 x 5 cm resting on the palm, square to the hand (handguard runs across the palm)
   far face: finger block, mesh-to-face per 5 mm up the side (mm, negative = sinks in): [-46, 0, 18]
-  near face: thumb, mesh-to-face per 5 mm up the side: [9, 7, 0, -3, 1, 12]
-  thumb post stands 31 mm up the near face (63% of the height); whole thumb 35 mm
+  near face: thumb, mesh-to-face per 5 mm up the side: [-1, -3, 4, 3, 1, 7]
+  thumb lies on the near face and its tip reaches 27 mm up it (53% of the height)
   finger bend (Index3 joint) sits 38 mm up the side; the finger block stands +34 mm past the top
   deepest sink into the box: fingers 1 mm, thumb 3 mm, palm 0 mm
-  outside width of the U at the base: 69 mm (inside = the box, 46 mm)
+  outside width of the U at the base: 70 mm (inside = the box, 46 mm)
   FBX round trip: index + thumb tips within 0.0 mm of the Blender pose; keyed bones: LeftHandIndex1, LeftHandIndex2, LeftHandIndex3, LeftHandThumb1, LeftHandThumb2, LeftHandThumb3

@@ -30,9 +30,9 @@ Left support hand under the handguard: palm flat, finger block standing up the f
 
 ## Grip_L_cup v2 (MANNEQUIN-3e, 20 Dec 2026) - current
 After the director's drawing (`review/director_cup_drawing_12-20.png`): a tight U. The palm lies flat on the bottom face, the fingers go straight up the far face, and the thumb is a short straight post on the near face. Script: `tools/art/mannequin_v03/hand_pose_cup_v03e.py` (it aims each finger and thumb segment at a set direction); numbers in `Grip_L_cup_report.txt`.
-- Pose: Index1 flat, Index2 straight up, Index3 leans 10 deg in. Thumb1 lies flat in the palm plane, swung so the post lands on the near face; Thumb2 points straight up; Thumb3 lies along the handguard. Same file name and import rules as before.
-- Fit with a 4.6 x 5 cm box square to the hand: the finger block touches the far face (1 mm sink) and the thumb post the near face (3 mm sink). The post stands 31 mm (63 % of the height).
+- Pose: Index1 flat, Index2 straight up, Index3 leans 10 deg in. Thumb1 lies flat in the palm plane, swung so the thumb lands on the near face. Thumb2 and Thumb3 lie flat on the near face, pointing toward the muzzle and rising 20 and 40 deg, so the rounded tip ends at mid-height (after the director's second drawing, `review/director_thumb_drawing_12-20.jpg`). Same file name and import rules as before.
+- Fit with a 4.6 x 5 cm box square to the hand: the finger block touches the far face (1 mm sink) and the thumb the near face (3 mm sink). The thumb tip reaches 27 mm up (53 % of the height).
 - Not as drawn: the fingers cannot bend over the top. The frozen skeleton puts the finger bend (Index3) 38 mm up a 50 mm side, so a bend there would cut 12 mm into the handguard. The finger block stands straight, 34 mm past the top, leaning 10 deg in. Bending over a 5 cm handguard needs the Index3 joint about 25 mm further out, which is a skeleton change.
 - Base: the inside of the U is the 46 mm box; the outside is 69 mm (finger block + thumb). The palm is wide enough, so nothing was changed for width.
-- Knuckles: the finger joint loops keep 96-100 % of their rest radius; the thumb loops keep 87-88 % (slight flattening, no crush).
-- Stills in `review/`: `Grip_L_cup_near_side`, `_far_side`, `_front`, `_below` (camera rolled, palm up), plus `Grip_L_cup_v2_front_vs_drawing.png` (his drawing beside v2).
+- Knuckles: the finger joint loops keep 96-100 % of their rest radius; the thumb loops keep 89-99 % (no crush).
+- Stills in `review/`: `Grip_L_cup_near_side`, `_far_side`, `_front`, `_below` (camera rolled, palm up), plus `Grip_L_cup_v2_front_vs_drawing.png` and `Grip_L_cup_v2_near_side_vs_drawing.png` (his drawings beside v2).

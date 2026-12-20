@@ -22,7 +22,8 @@ FV = [v.index for v in H.data.vertices if "Index" in grp(v)]
 TV = [v.index for v in H.data.vertices if "Thumb" in grp(v)]
 PV = [v.index for v in H.data.vertices if grp(v) == "mixamorig:LeftHand"]
 STAND = [v.index for v in H.data.vertices if grp(v) == "mixamorig:LeftHandIndex2"]
-POST = [v.index for v in H.data.vertices if grp(v) == "mixamorig:LeftHandThumb2"]
+POST = [v.index for v in H.data.vertices if grp(v) in ("mixamorig:LeftHandThumb2", "mixamorig:LeftHandThumb3")]
+A2, A3 = [math.radians(float(x)) for x in os.environ.get("THUMB", "20,40").split(",")]   # thumb segments rise from the handguard axis (deg)
 PB = lambda n: arm.pose.bones["mixamorig:LeftHand" + n]
 
 def aim(n, target):
@@ -50,15 +51,15 @@ def pose(phi):
     aim("Index2", UPB)                                                     # fingers straight up the far face
     aim("Index3", Vector((-math.sin(lean), 0, -math.cos(lean))))           # tip leans in over the top
     aim("Thumb1", Vector((math.cos(math.radians(phi)), math.sin(math.radians(phi)), 0)))   # flat in the palm plane
-    aim("Thumb2", UPB)                                                     # straight post up the near face
-    aim("Thumb3", Vector((0, -1, 0)))                                      # last segment lies along the handguard
+    aim("Thumb2", Vector((0, -math.cos(A2), -math.sin(A2))))               # flat on the near face, toward the muzzle, rising
+    aim("Thumb3", Vector((0, -math.cos(A3), -math.sin(A3))))               # tip turns up to about mid-height
     return mesh()
 band = lambda P, ids: [P[i] for i in ids if ztop - BOX_H <= P[i].z <= ztop - 0.004]
 # far face = inner face of the standing finger block (it does not move with the thumb)
 P = pose(-60)
 xf = min(p.x for p in band(P, STAND)); xn = xf - BOX_W
 # solve the thumb swing so the post's inner face sits SINK mm into the near face
-lo, hi = -120.0, -20.0
+lo, hi = -120.0, 40.0
 for _ in range(30):
     phi = (lo + hi) / 2; P = pose(phi)
     tmax = max(p.x for p in band(P, POST))
@@ -90,7 +91,7 @@ gf = face_gap(FV, xf, 1); gt = face_gap(TV, xn, -1)
 base_out = max(P[i].x for i in FV if ztop - 0.02 < P[i].z < ztop) - min(P[i].x for i in TV if ztop - 0.02 < P[i].z < ztop)
 
 REPORT = [f"{NAME} v2 (MANNEQUIN-3e): Index1 flat; Index2 straight up; Index3 leans in {LEAN:.0f} deg; Thumb1 flat in the palm plane "
-          f"at {phi:.0f} deg; Thumb2 straight up; Thumb3 along the handguard"]
+          f"at {phi:.0f} deg; Thumb2 / Thumb3 lie on the near face pointing to the muzzle, rising {math.degrees(A2):.0f} / {math.degrees(A3):.0f} deg"]
 for bn, ids in (("Index2", FV), ("Index3", FV), ("Thumb2", TV), ("Thumb3", TV)):
     b = arm.data.bones["mixamorig:LeftHand" + bn]; j = arm.matrix_world @ b.head_local; d = (AW @ (b.tail_local - b.head_local)).normalized()
     ring = [i for i in ids if abs((P0[i] - j).dot(d)) < 0.007]
@@ -101,7 +102,7 @@ REPORT += [
     f"  box {BOX_W*100:.1f} x {BOX_H*100:.0f} cm resting on the palm, square to the hand (handguard runs across the palm)",
     f"  far face: finger block, mesh-to-face per 5 mm up the side (mm, negative = sinks in): {gf}",
     f"  near face: thumb, mesh-to-face per 5 mm up the side: {gt}",
-    f"  thumb post stands {post_h*1000:.0f} mm up the near face ({post_h/BOX_H*100:.0f}% of the height); whole thumb {thumb_h*1000:.0f} mm",
+    f"  thumb lies on the near face and its tip reaches {thumb_h*1000:.0f} mm up it ({thumb_h/BOX_H*100:.0f}% of the height)",
     f"  finger bend (Index3 joint) sits {j3h*1000:.0f} mm up the side; the finger block stands {fing_top*1000:+.0f} mm past the top",
     f"  deepest sink into the box: fingers {pen_f*1000:.0f} mm, thumb {pen_t*1000:.0f} mm, palm {pen_p*1000:.0f} mm",
     f"  outside width of the U at the base: {base_out*1000:.0f} mm (inside = the box, {BOX_W*1000:.0f} mm)"]
