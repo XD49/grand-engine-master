@@ -303,3 +303,9 @@ seed1_cw6_dusk.png: the crash site at 20:05 (the start)
 seed1_cw6_midnight.png: the crash site at 00:00
 seed1_cw6_before_dawn.png: the crash site at 06:24
 seed1_cw6_inside_hull.png: from the best sheltered roofed spot in HULL_Nose, eye 1.0 m
+seed1_cw8a_midnight.png: case a at 00:00: warmth 60 (dead before; kept alive by the probe)
+seed1_cw8a_before_dawn.png: case a at 06:24: warmth 60 (dead before; kept alive by the probe)
+seed1_cw8b_midnight.png: case b at 00:00: warmth 99
+seed1_cw8b_before_dawn.png: case b at 06:24: warmth 100 (dead before; kept alive by the probe)
+seed1_cw8c_midnight.png: case c at 00:00: warmth 100
+seed1_cw8c_before_dawn.png: case c at 06:24: warmth 100

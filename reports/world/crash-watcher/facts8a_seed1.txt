@@ -1,0 +1,35 @@
+=== WORLD-CW-8 case a, seed 1 ===  start 20:00, warmth 100, health 100; a night is 10 real minutes
+  the body's rule in this world: zeroRule True (zeroK 0.104), healthOn True, neutral 10 C, k 0.0627, pow 0.9, gainX 5, rewarm 6/s at +14 C (always True), insulation 1, health drain x1.5; stages: cold 70, shivering 45, freezing 25, collapse 10
+  the fire's heat on the body: x (1 - 0 x the wind on him), never under 0.3; warm pool True, edge 2.4 + 0.74 x sqrt(kW) m, top 70 C
+  the hull spot: in HULL_Nose, 41.3 m from where he wakes; body shelter 1.00 (the best standing cell anywhere in the hull: 1.00; 50 cells within 0.05 of it); the fire's place 1.3 m from him: flame shelter 0.97; wind toward (0.17, -0.98)
+  big fire F1 (big (4 logs): to the morning), 8 m from where he wakes, 40 m from the hull spot: body shelter 1.3 m to its lee 0.00, flame shelter 0.00
+  big fire F5 (big (2 logs): to the morning), 37 m from where he wakes, 66 m from the hull spot: body shelter 1.3 m to its lee 0.13, flame shelter 0.19
+  big fire F8 (big (2 logs): to the morning), 62 m from where he wakes, 94 m from the hull spot: body shelter 1.3 m to its lee 0.00, flame shelter 0.00
+  the site's own fire F7 is 6.6 m from the hull spot: the probe put it out, so only the case's own fire counts
+  case a: no fire
+  over the fire's place: a hull face 3.9 m up; the wood fire counts it as roofed (no snow on the wood): False
+  20:00  Clear, open wind 1.2 m/s, air -1.9 C | him: shelter 0.52, wind 0.7 m/s, fire heat +29.1 (kept 1.00), clothes +0.0, wet +0.0, feels 27.2 C, warmth +2.83/s -> warmth 100, health 100
+  20:30  Clear, open wind 0.5 m/s, air -14.5 C | him: shelter 0.89, wind 0.1 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -14.5 C, warmth -1.51/s -> warmth 68, health 100
+  21:00  Clear, open wind 0.5 m/s, air -15.5 C | him: shelter 0.89, wind 0.1 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -15.5 C, warmth -1.62/s -> warmth 29, health 100
+  21:30  Clear, open wind 0.5 m/s, air -16.5 C | him: shelter 0.89, wind 0.1 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -16.5 C, warmth -1.71/s -> warmth 0, health 81
+  22:00  Clear, open wind 0.5 m/s, air -17.3 C | him: shelter 0.89, wind 0.1 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -17.3 C, warmth -1.79/s -> warmth 0, health 15
+  !! 22:05: he is dead of cold here (health 3); the probe keeps the body alive from here, so the warmth lines below are not real
+  22:30  Clear, open wind 0.5 m/s, air -17.9 C | him: shelter 0.89, wind 0.1 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -17.9 C, warmth -1.87/s -> warmth 60, health 60 (kept alive)
+  23:00  Clear, open wind 0.5 m/s, air -18.5 C | him: shelter 0.89, wind 0.1 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -18.5 C, warmth -1.93/s -> warmth 60, health 60 (kept alive)
+  23:30  Clear, open wind 0.5 m/s, air -19.0 C | him: shelter 0.89, wind 0.1 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -19.0 C, warmth -1.98/s -> warmth 60, health 60 (kept alive)
+  00:00  Blizzard, open wind 3.9 m/s, air -19.4 C | him: shelter 0.89, wind 1.0 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -19.4 C, warmth -2.02/s -> warmth 60, health 60 (kept alive)
+  00:30  Blizzard, open wind 6.0 m/s, air -19.7 C | him: shelter 0.89, wind 1.5 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -24.2 C, warmth -2.52/s -> warmth 60, health 60 (kept alive)
+  01:00  Blizzard, open wind 6.0 m/s, air -20.0 C | him: shelter 0.89, wind 1.5 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -24.5 C, warmth -2.55/s -> warmth 60, health 60 (kept alive)
+  01:30  Blizzard, open wind 6.0 m/s, air -20.2 C | him: shelter 0.89, wind 1.5 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -24.7 C, warmth -2.57/s -> warmth 60, health 60 (kept alive)
+  02:00  Blizzard, open wind 6.0 m/s, air -20.3 C | him: shelter 0.89, wind 1.5 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -24.9 C, warmth -2.59/s -> warmth 60, health 60 (kept alive)
+  02:30  Blizzard, open wind 6.0 m/s, air -20.4 C | him: shelter 0.89, wind 1.5 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -25.0 C, warmth -2.60/s -> warmth 60, health 60 (kept alive)
+  03:00  Blizzard, open wind 6.0 m/s, air -20.5 C | him: shelter 0.89, wind 1.5 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -25.1 C, warmth -2.61/s -> warmth 60, health 60 (kept alive)
+  03:30  Blizzard, open wind 6.0 m/s, air -20.5 C | him: shelter 0.89, wind 1.5 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -25.1 C, warmth -2.61/s -> warmth 60, health 60 (kept alive)
+  04:00  Blizzard, open wind 6.0 m/s, air -20.5 C | him: shelter 0.89, wind 1.5 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -25.1 C, warmth -2.61/s -> warmth 60, health 60 (kept alive)
+  04:30  Blizzard, open wind 6.0 m/s, air -20.5 C | him: shelter 0.89, wind 1.5 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -25.1 C, warmth -2.61/s -> warmth 60, health 60 (kept alive)
+  05:00  Blizzard, open wind 6.0 m/s, air -19.4 C | him: shelter 0.89, wind 1.5 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -23.9 C, warmth -2.48/s -> warmth 60, health 60 (kept alive)
+  05:30  Blizzard, open wind 6.0 m/s, air -15.9 C | him: shelter 0.89, wind 1.5 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -19.9 C, warmth -2.07/s -> warmth 60, health 60 (kept alive)
+  06:00  Snowfall, open wind 1.2 m/s, air -11.5 C | him: shelter 0.89, wind 0.3 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -11.5 C, warmth -1.19/s -> warmth 60, health 60 (kept alive)
+  06:30  Snowfall, open wind 1.2 m/s, air -7.6 C | him: shelter 0.89, wind 0.3 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -7.6 C, warmth -0.79/s -> warmth 60, health 60 (kept alive)
+  07:00  Snowfall, open wind 1.2 m/s, air -6.0 C | him: shelter 0.89, wind 0.3 m/s, fire heat +0.0 (kept 1.00), clothes +0.0, wet +0.0, feels -6.0 C, warmth -0.62/s -> warmth 60, health 60 (kept alive)
+  RESULT case a: lowest warmth 0 at 21:20, lowest health 3; shivering (under 45) from 20:47; freezing (under 25) from 21:02; warmth 0 at 21:20; dead at 22:05; logs fed 0; the probe put him back in place 0 times; ended at 07:12
