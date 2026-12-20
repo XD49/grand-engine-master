@@ -81,9 +81,9 @@ namespace GE.Survival.AnimMix
             Add("climb", "turns flat from this far off the surface, m", 0.2f, 0.9f, () => x.climbFar, v => x.climbFar = v);
             Add("climb", "fully flat within this of the surface, m", 0.05f, 0.6f, () => x.climbNear, v => x.climbNear = v);
             Add("climb", "pushed out of the surface", 0f, 1f, () => x.climbPushOut ? 1f : 0f, v => x.climbPushOut = v > 0.5f, "0");
-            Add("roll", "forward clip: 0 auto, 1 dive, 2 running dive, 3 stand to roll, 4 sprint roll", 0f, 4f, () => x.rollForward, v => x.rollForward = Mathf.Round(v), "0");
+            Add("roll", "forward clip: 0 auto (running dive), 1 dive, 2 running dive, 3 stand to roll, 4 sprint roll", 0f, 4f, () => x.rollForward, v => x.rollForward = Mathf.Round(v), "0");
             Add("roll", "timing: 1 the clip's own, 0 the game's dive", 0f, 1f, () => x.rollOwnTiming ? 1f : 0f, v => x.rollOwnTiming = v > 0.5f, "0");
-            Add("roll", "playback (own timing)", 0.6f, 1.6f, () => x.rollRate, v => x.rollRate = v);
+            Add("roll", "playback (own timing)", 0.6f, 2.0f, () => x.rollRate, v => x.rollRate = v);
             Add("roll", "travels during this share of the clip", 0.3f, 0.95f, () => x.rollTravelShare, v => x.rollTravelShare = v);
             Add("roll", "left hand kept on the fore-end", 0f, 1f, () => x.rollLeftHand, v => x.rollLeftHand = v);
             Add("bench", "crouch: share of the walk speed", 0.2f, 1f, () => x.crouchShare, v => x.crouchShare = v);

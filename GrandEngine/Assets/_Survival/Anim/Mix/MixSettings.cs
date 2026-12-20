@@ -45,10 +45,10 @@ namespace GE.Survival.AnimMix
         [Tooltip("The left elbow is swung under the gun by this share")] public float elbowDown = 1f;
         [Header("Left hand (ANIM-1f: the U cup, Art's Grip_L_cup)")]
         [Tooltip("1 = the cup: handguard's bottom on the middle of the palm, fingers up the far side, thumb up the near side; 0 = ANIM-1d's place")] public bool leftCup = true;
-        [Tooltip("The joint the fingers fold at stands this far outside the handguard's far face, m (half the finger's thickness)")] public float cupFoldOut = 0.011f;
+        [Tooltip("The joint the fingers fold at stands this far outside the handguard's far face, m (half the finger's thickness)")] public float cupFoldOut = 0.006f;
         [Tooltip("...and this far under the handguard's bottom face, m (the palm's thickness over its bones)")] public float cupUnder = 0.012f;
-        [Tooltip("The handguard lies turned this much across the hand, deg (Art fitted 20)")] public float cupYaw = 20f;
-        [Tooltip("ANIM-1g: the cup's thumb is closed onto the near face by this share (0 = Art's pose as it is)")] public float cupThumb = 1f;
+        [Tooltip("The handguard lies turned this much across the hand, deg (16.5 lays the thumb of Art's v2 flat along the near face: this hand frame points between the index and thumb roots, not along the arm)")] public float cupYaw = 16.5f;
+        [Tooltip("ANIM-1g: the cup's thumb is closed onto the near face by this share (0 = Art's pose as it is, the default since Art's v2 lays the thumb on the face)")] public float cupThumb = 0f;
         [Tooltip("...its tip bone ends this far off the near face, m (half the thumb's thickness, so the skin touches and does not sink in)")] public float cupThumbOff = 0.009f;
         [Tooltip("1 = the two thumb joints after the base are also turned onto the face (the thumb stands straight up it); 0 = the base alone, Art's bend kept")] public float cupThumbJoints = 1f;
 
@@ -82,9 +82,9 @@ namespace GE.Survival.AnimMix
         [Tooltip("A foot on the ground tilts to the slope by this share")] public float footTilt = 0.8f;
 
         [Header("Roll (ANIM-1d item 4: the game's dive plays a roll clip; MoveAct still moves the body)")]
-        [Tooltip("Forward roll clip: 0 auto (Running Dive Roll when running, else Dive Roll), 1 Dive Roll, 2 Running Dive Roll, 3 Stand To Roll, 4 Sprinting Forward Roll")] public float rollForward = 0f;
+        [Tooltip("Forward roll clip: 0 auto (always the Running Dive Roll), 1 Dive Roll, 2 Running Dive Roll, 3 Stand To Roll, 4 Sprinting Forward Roll")] public float rollForward = 0f;
         [Tooltip("1: the dive takes the roll clip's own time (the travel spread over the rolling part); 0: the game's dive timing, the clip squeezed into it")] public bool rollOwnTiming = true;
-        [Tooltip("Roll playback (own timing)")] public float rollRate = 1f;
+        [Tooltip("Roll playback (own timing)")] public float rollRate = 1.4f;
         [Tooltip("Own timing: the body travels during this share of the clip, then gets up on the spot")] public float rollTravelShare = 0.75f;
         [Tooltip("Left hand kept on the fore-end through the roll")] public float rollLeftHand = 1f;
 

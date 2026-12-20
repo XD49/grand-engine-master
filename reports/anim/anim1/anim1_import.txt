@@ -70,7 +70,7 @@ controller: 2 hand layers (fingers and thumb of one hand each: relaxed .. grip)
 controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 28 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 59 clips
 prefab: Assets/_Survival/Anim/Mix/Mannequin_v03.prefab (a variant of the FBX: the 15 zone meshes are its children; a garment hides a zone by turning its renderer off), grey material on
 rifle fit, right: the rifle moved 5.8 cm so the pistol grip stands in the closed fist; the fingers' curl axis is 12 deg off the rifle's upright (the grip box leans 18)
-rifle fit, left: the wrist's place moved 2.5 cm and turned 66 deg from the clip's own hand, so the fore-end lies in the cupped fingers, 24 cm ahead of the grip hand
+rifle fit, left: the wrist's place moved 2.5 cm and turned 63 deg from the clip's own hand, so the fore-end lies in the cupped fingers, 24 cm ahead of the grip hand
 rifle at the ready ('idle'): points -16 deg from the body's front, +5 deg up; the spine takes out 85% of -16
 thumbs: Art's joint turns read from the pose files: L 3/3, R 3/3 (3 each = found)
 rifle: from 'idle aiming': palms 0.26 m apart; the line points -16 deg from the body's front, +5 deg up; right palm 1.30 m high, head 1.51 m; right-hand bone scale 1

@@ -2,7 +2,37 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
-## ANIM-1g (the cup's thumb closed onto the near face), gaps first
+## ANIM-1g final (Art's Grip_L_cup v2 wired; forward dodge always the Running Dive Roll, faster), gaps first
+
+Bench only. Full gate PASSED (0 errors), hand gate PASSED. Clip of the rolls (outside git): `anim1g_rolls.mp4` in the shared notes folder, order: forward from a stand, from a walk, from a run, left, right.
+
+Gaps:
+1. **The hand is turned 16.5 deg, not 0, to be square.** My hand frame points between the index root and the thumb root, about 16.5 deg off the arm axis Art squared the box to. At 0 Art's flat thumb ran 2.3 cm into the handguard; at 16.5 the thumb runs exactly along the near face (x drift 0.0 cm over 8.3 cm).
+2. **A thin air gap on the far face at mid-height** in the front still: the finger bone stands 0.6 cm outside the far face at the fold and 1.3 cm at the tip (it leans out about 4 deg here; Art's still leans in 10). The thumb bone is 0.5 cm off the near face, so the thumb skin touches or sinks slightly.
+3. **Fingers stand straight up, 2.7 cm past the top** (tip y +7.7 over a 5.0 cm side), as the director accepted. No bend over the top.
+4. **Thumb tip reaches 1.9 cm up the near face** (38 % of the height); Art measured 2.7 cm (53 %). It is at "about mid-height" but lower than Art's still.
+5. **Dodge from a stand: MoveAct only dives with a direction key held**, so "from a stand" means W + Left Ctrl pressed together at 0 m/s. Ctrl alone with no direction does nothing (game rule, not changed).
+6. **Start from a stand** (stills `anim1_40_roll_from_stand_0..9.png`, every 3 frames): the body drops to a crouch-lunge in the first 6 frames (0.1 s), then dives. There is no run-up step; it reads as a lunge off the back foot, no pop seen on stills. Not judged in motion by a person.
+7. **1.4x playback**: forward roll busy 1.50 s. On the frames it reads as a quick roll, not obviously fast-forward; the get-up (0.37 s) is the part most likely to look rushed. Side rolls at the same 1.4x last 1.80 s.
+8. Right roll: the left wrist leaves the fore-end by up to 56 cm (mirrored left clip), unchanged from ANIM-1d.
+9. My code thumb turn (first ANIM-1g) is off by default (share 0); the slider stays.
+
+Hand numbers (standing aim; identical walking): fold joint x +2.9 (far face +2.3), palm bones 1.2 cm under the bottom face, palm middle x -1.3, finger tip x +3.6 y +7.7, thumb joints x -5.5 / -2.8 / -3.2, tip x -2.8 y +1.9, 0.0 cm of thumb bone inside the handguard. Handguard unchanged (4.6 x 5.0). Stills: `anim1_f_stand_aim_{front,near,far,below}.png`, also `walk_aim`, `stand_ready`, `walk_ready`. Compare with Art's `review/Grip_L_cup_v2_front_vs_drawing.png` and `review/Grip_L_cup_v2_near_side_vs_drawing.png`.
+
+Settings now: `cupYaw` 16.5, `cupFoldOut` 0.006, `cupThumb` 0, pose file = Art's v2 from main ec24410a.
+
+Dodge:
+- Forward dodge always plays the Running Dive Roll (stand, walk, run, and backward). The standing Dive Roll is off the auto pick; it is value 1 on the forward-clip slider.
+- Default playback 1.4: Running Dive Roll 2.07 s -> busy 1.50 s (dash 1.11 s + up 0.37 s). Distance: 3.01 m from a stand, 3.23 m from a walk, 3.54 m from a run.
+- Sliders, group "roll", exact labels:
+  - "forward clip: 0 auto (running dive), 1 dive, 2 running dive, 3 stand to roll, 4 sprint roll": which clip; changes length only through the clip's own length (2.37 / 2.07 / 2.37 / 1.17 s), not distance.
+  - "timing: 1 the clip's own, 0 the game's dive": at 1 the roll lasts clip length / playback; at 0 it lasts the game's 0.45 + 0.80 s whatever the clip. Distance unchanged.
+  - **"playback (own timing)"** (0.6 to 2.0, default 1.4): the speed slider. Length = clip length / this. Distance unchanged. Live while playing: read at the start of each roll.
+  - "travels during this share of the clip": how much of the roll's time the body is moving; the rest is the get-up. Total length and distance unchanged.
+  - "left hand kept on the fore-end": hand only.
+- Distance is the game's dive (3.0 m asked, `MoveAct` settings) plus carried speed; no roll slider changes it.
+
+## ANIM-1g first part (the cup's thumb closed onto the near face in code; superseded by Art's v2 above), gaps first
 
 Gaps:
 1. **The thumb tip stands 3.7 cm above the top of the handguard** (y +8.7, top at +5.0). The thumb is 7.8 cm long from its second joint and the handguard is 5 cm tall, so a thumb lying straight up the face overshoots; Art's pose had it leaning out instead. Laying it forward along the side would lower it; not done.

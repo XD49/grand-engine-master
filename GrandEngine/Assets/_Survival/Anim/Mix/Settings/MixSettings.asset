@@ -279,13 +279,16 @@ MonoBehaviour:
   leftRoll: 0
   elbowDown: 1
   leftCup: 1
-  cupFoldOut: 0.011
+  cupFoldOut: 0.006
   cupUnder: 0.012
-  cupYaw: 20
+  cupYaw: 16.5
+  cupThumb: 0
+  cupThumbOff: 0.009
+  cupThumbJoints: 1
   gripPos: {x: -0.02299849, y: 0.07625109, z: 0.037380762}
   gripRot: {x: -0.3735995, y: 0.5075949, z: 0.49005178, w: 0.6021797}
-  leftPos: {x: -0.0066401092, y: -0.019364156, z: 0.23563613}
-  leftRot: {x: -0.08237969, y: -0.7360008, z: -0.17685951, w: 0.6482572}
+  leftPos: {x: -0.0074029965, y: -0.022839973, z: 0.23760562}
+  leftRot: {x: -0.09862724, y: -0.73427945, z: -0.19102207, w: 0.6439077}
   leftHand: 1
   rifleLength: 0.9
   handPose: 1
@@ -295,9 +298,9 @@ MonoBehaviour:
   thumbDirect: 1
   leftThumbUp: 1
   thumbGripL:
-  - {x: 0.4908109, y: -0.06714116, z: -0.09114813, w: 0.8638801}
-  - {x: 0.5948441, y: -0.0042730374, z: 0.057963204, w: 0.80173725}
-  - {x: 0.3650026, y: 0.00069163454, z: 0.04097614, w: 0.9301041}
+  - {x: -0.09287387, y: 0.04145911, z: -0.02974194, w: 0.9943697}
+  - {x: 0.2609621, y: 0.039714918, z: -0.53876334, w: 0.80003476}
+  - {x: 0.16042836, y: 0.0011252037, z: 0.066663146, w: 0.9847931}
   thumbRelaxL:
   - {x: 0.06343937, y: -0.028295802, z: -0.39969832, w: 0.91401094}
   - {x: 0.1598182, y: -0.00069320435, z: 0.0094021065, w: 0.9871015}
@@ -325,7 +328,7 @@ MonoBehaviour:
   footTilt: 0.8
   rollForward: 0
   rollOwnTiming: 1
-  rollRate: 1
+  rollRate: 1.4
   rollTravelShare: 0.75
   rollLeftHand: 1
   climbFlat: 1

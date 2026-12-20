@@ -334,6 +334,7 @@ namespace GE.Survival.AnimMix.EditorTools
             // ---- ANIM-1d item 4: the rolls ----
             { var set = H.MixCopy; var rows = string.Join("; ", set.clips.Where(c => c.name.StartsWith("roll")).Select(c => $"'{c.name}' {c.length:0.00} s, own travel {c.Speed * c.length:0.00} m"));
               Log($"roll clips: {rows}. The game's dive: {MoveAct.I.settings.diveM:0.0} m in {MoveAct.I.settings.diveS:0.00} s, then {MoveAct.I.settings.getUpS:0.00} s down; timing used here: {(set.rollOwnTiming ? "the clip's own" : "the game's")}"); }
+            yield return Roll("forward from a stand", new[] { Key.W }, false, "40_roll_from_stand");
             yield return Roll("forward from a walk", new[] { Key.W }, false, "33_roll_forward");
             yield return Roll("forward from a run", new[] { Key.W }, true, "34_roll_forward_run");
             yield return Roll("left", new[] { Key.A }, false, "35_roll_left");
@@ -381,7 +382,7 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
             Mark("turn in place"); yield return Turn(150f, 2.2f); yield return Seconds(1.2f); yield return Turn(-150f, 2.2f); yield return Seconds(1.0f);
             Mark("RMB down, fast 360 spin right, then left; RMB up"); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f); yield return Turn(360f, 0.45f); yield return Seconds(1.3f); yield return Turn(-360f, 0.45f); yield return Seconds(1.3f); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f);
-            Mark("rolls: forward (walk), forward (run), left, right");
+            Mark("rolls: forward (stand), forward (walk), forward (run), left, right"); yield return Home(); yield return Seconds(0.6f); GateInput.Hold(Key.W, true); yield return Frames(2); GateInput.Hold(Key.LeftCtrl, true); yield return Frames(4); GateInput.Hold(Key.LeftCtrl, false); GateInput.Hold(Key.W, false); yield return Seconds(2.2f);
             foreach (var kk in new[] { (Key.W, false), (Key.W, true), (Key.A, false), (Key.D, false) })
             { yield return Home(); if (kk.Item2) GateInput.Hold(Key.LeftShift, true); GateInput.Hold(kk.Item1, true); yield return Seconds(kk.Item2 ? 1.2f : 0.6f); yield return GateInput.Tap(Key.LeftCtrl); GateInput.Hold(kk.Item1, false); GateInput.Hold(Key.LeftShift, false); float tr = Time.time; yield return null; while (MoveAct.Busy && Time.time - tr < 5f) yield return null; yield return Seconds(0.5f); }
             Mark("stairs, deck, fall off"); H.GoTo(MixPlayHost.StairAt + new Vector3(0f, 0f, -1.5f), 0f); yield return Seconds(0.4f);
@@ -463,7 +464,7 @@ namespace GE.Survival.AnimMix.EditorTools
         static IEnumerator Roll(string label, Key[] keys, bool run, string stills)
         {
             yield return Home(); if (run) GateInput.Hold(Key.LeftShift, true);
-            foreach (var k in keys) GateInput.Hold(k, true); yield return Seconds(run ? 1.2f : 0.5f);
+            foreach (var k in keys) GateInput.Hold(k, true); if (label.Contains("stand")) yield return Frames(2); else yield return Seconds(run ? 1.2f : 0.5f);
             var p0 = H.Player.transform.position; var v = H.Player.Controller.velocity; v.y = 0f; var d = v.sqrMagnitude > 0.01f ? v.normalized : M.transform.forward; float before = M.Speed;
             var act = MoveAct.I; int dives0 = act.Dives; float gameDive = act.settings.diveS, gameUp = act.settings.getUpS;
             GateInput.Hold(Key.LeftCtrl, true); int w = 0; while (!M.Rolling && w++ < 20) yield return null; GateInput.Hold(Key.LeftCtrl, false);
@@ -474,7 +475,7 @@ namespace GE.Survival.AnimMix.EditorTools
             float t0 = Time.time, minUp = 1f, lowHead = 9f, handOff = 0f; int shot = 0, f = 0; var head = M.Anim.GetBoneTransform(HumanBodyBones.Head);
             while (MoveAct.Busy && Time.time - t0 < 5f)
             {
-                if (stills != null && f % 9 == 0 && shot < 10) yield return Shot($"{stills}_{shot++}", 6); else yield return null; f++;
+                if (stills != null && f % (stills.Contains("stand") && !stills.Contains("to_roll") ? 3 : 9) == 0 && shot < 10) yield return Shot($"{stills}_{shot++}", 6); else yield return null; f++;
                 minUp = Mathf.Min(minUp, M.transform.up.y); if (head) lowHead = Mathf.Min(lowHead, head.position.y - H.Player.transform.position.y); handOff = Mathf.Max(handOff, M.LeftHandError);
             }
             float busyS = Time.time - t0; var moved = H.Player.transform.position - p0; moved.y = 0f; yield return Seconds(0.5f);

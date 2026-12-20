@@ -115,7 +115,7 @@ namespace GE.Survival.AnimMix
         public float ClimbGap { get; private set; }
         // ANIM-1f: where the left hand sits on the handguard, in the rifle's frame, cm (x: + far side, y: over the bottom face)
         public float ThumbNearest { get; private set; } public string ThumbJoints = "";
-        public float ThumbOffFace { get; private set; } public float ThumbInBox { get; private set; }
+        public float ThumbSkew { get; private set; } public float ThumbOffFace { get; private set; } public float ThumbInBox { get; private set; }
         public string CupNote()
         {
             if (!Rifle || !handL || !haveFoldL || !tipIndexL || !tipThumbL) return "no left hand frame";
@@ -124,6 +124,7 @@ namespace GE.Survival.AnimMix
             var el = foreL ? L(foreL.position) : Vector3.zero; float inBox = 0f;
             float near = 99f; string ys = ""; for (int i = 0; i < 3; i++) { var a = L(thL[i].position); var b = L((i < 2 ? thL[i + 1] : tipThumbL).position); ys += $" j{i + 1} x {a.x:+0.0;-0.0} y {a.y - bottom * 100f:+0.0;-0.0}"; for (int j = 0; j <= 4; j++) { var q = Vector3.Lerp(a, b, j / 4f); if (q.y > bottom * 100f + 0.4f && q.y < bottom * 100f + 5f * k) { inBox = Mathf.Max(inBox, q.x + 2.3f * k); near = Mathf.Min(near, -(q.x + 2.3f * k)); } } } ThumbNearest = near; ThumbJoints = ys;
             ThumbOffFace = -(tt.x + 2.3f * k); ThumbInBox = inBox;
+            var d2 = L(thL[2].position) - L(thL[1].position); var d3 = tt - L(thL[2].position); ThumbSkew = d2.x + d3.x; ys += $"; thumb runs x {d2.x + d3.x:+0.0;-0.0} y {d2.y + d3.y:+0.0;-0.0} z {d2.z + d3.z:+0.0;-0.0} (x 0 = flat along the near face)";
             return $"fold joint x {fold.x:+0.0;-0.0} y {fold.y - bottom * 100f:+0.0;-0.0}; wrist x {wrist.x:+0.0;-0.0} y {wrist.y - bottom * 100f:+0.0;-0.0}; palm middle (fold to thumb root) x {(fold.x + tr.x) * 0.5f:+0.0;-0.0}; finger tip x {ti.x:+0.0;-0.0} y {ti.y - bottom * 100f:+0.0;-0.0}; thumb tip x {tt.x:+0.0;-0.0} y {tt.y - bottom * 100f:+0.0;-0.0} ({ThumbOffFace:0.0} cm off the near face; nearest thumb bone {near:0.0} cm off it, past the face {Mathf.Max(0f, inBox):0.0} cm; joints{ys}); elbow x {el.x:+0.0;-0.0} y {el.y - bottom * 100f:+0.0;-0.0}";
         }
         void ClimbRifle()
@@ -256,7 +257,7 @@ namespace GE.Survival.AnimMix
             var s = Settings; var d = v.sqrMagnitude > 0.04f ? v.normalized : transform.forward; float dyaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, rel = Mathf.DeltaAngle(BodyYaw, dyaw);
             string state, clip; rollMirror = false;
             if (Mathf.Abs(rel) > 50f && Mathf.Abs(rel) < 130f) { bool left = rel < 0f; state = left ? "Roll L" : "Roll R"; clip = "roll left"; rollMirror = !left; rollYaw = dyaw + (left ? 90f : -90f); }
-            else { int pick = Mathf.Clamp(Mathf.RoundToInt(s.rollForward), 0, 4); if (pick == 0) pick = freeSpeed > 2.8f ? 2 : 1; clip = RollF[pick]; state = "Roll F" + pick; rollYaw = dyaw; } // a dive backward: he turns and rolls forward (no backward roll clip)
+            else { int pick = Mathf.Clamp(Mathf.RoundToInt(s.rollForward), 0, 4); if (pick == 0) pick = 2; /* director 12-20: the forward dodge is always the Running Dive Roll, from a stand too */ clip = RollF[pick]; state = "Roll F" + pick; rollYaw = dyaw; } // a dive backward: he turns and rolls forward (no backward roll clip)
             float len = Len(clip), total = act.settings.diveS + act.settings.getUpS;
             if (s.rollOwnTiming)
             {
