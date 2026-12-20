@@ -1319,3 +1319,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 284 (12-20) ANIM-1h passed
 - Coder 5 5da56839: fingers flat on the far face (code turn, hand gate only). PASSED on the front still. Coder 2's merge target is now 5da56839 (not confirmed read); laptop still a287d60f. Coder 5 holds for the director's verdict.
+
+## Update 285 (12-20) WORLD-CW-3 passed on stills
+- Coder 3 85ddb32f (not merged, switch off): beam + eye glow shine through fog/night/blizzard from crash site, 2 km, 820 m; body hidden. PASSED on seed 1 stills. Gaps: blizzard stills show no flakes, seed 7's eye is behind land, at 300 m near body parts show. Stills sent to the director; awaiting his verdict before any merge.
