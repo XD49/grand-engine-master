@@ -1,0 +1,2 @@
+OFF run, seed 1: CrashWatchRig in the scene: none; objects named CW/Crash/Watcher: 0; clock 08:50; far clip 1010 m; fog mode 0; wood pieces 142; scene roots 13; player (6.97, 17.59, -130.06)
+OFF draw 5.17 ms a frame at 1280x720 (the start, as it comes up)

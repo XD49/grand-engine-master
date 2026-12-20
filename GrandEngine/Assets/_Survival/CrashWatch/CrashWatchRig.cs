@@ -1,0 +1,503 @@
+using System.Collections;
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using GE.Survival.FireScene;
+using GE.Survival.One;
+using GE.Survival.Terrain;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace GE.Survival.CrashWatch
+{
+    // WORLD-CW-1 (Lead 12-20): a first crash site at the world spawn and a first Watcher on the highest mountain the
+    // generator makes, in the one world. ONE switch (CrashWatchSettings.on, or -crashWatch on the command line, or ForceOn
+    // from a probe). Off: Attach returns before anything is made - the world is as before.
+    // A scale test: grey-box models (LD CrashSite_v02, Art Watcher_v04), no gaze, no head turn, no gameplay.
+    [DefaultExecutionOrder(7000)]
+    public sealed class CrashWatchRig : MonoBehaviour
+    {
+        public static bool ForceOn;                 // a probe's switch (the asset on disk stays off)
+        public static bool ProbeClearAir;            // a probe: a truly clear day (the land's own fog pushed out past the far clip)
+        public static float ShowOverride = -1f;     // a probe: the body's show share, whatever the hour (-1 = the settings)
+        public static CrashWatchRig I { get; private set; }
+        static bool hooked;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { hooked = false; I = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            if (!hooked) { hooked = true; SceneManager.sceneLoaded += (s, m) => Attach(); }
+            Attach();
+        }
+        public static bool PlayOn;                  // WORLD-CW-4: on for one Play only (the editor menu 'Play the Watcher walk'); the asset on disk stays off
+        public static bool SwitchedOn(CrashWatchSettings s) => ForceOn || PlayOn || (s && s.on) || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashWatch") >= 0;
+        static void Attach()
+        {
+            var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings");
+            if (!SwitchedOn(s)) return; // OFF: nothing is made
+            if (I) return;
+            var t = FindAnyObjectByType<TerrainOne>(); if (!t) return;
+            if (!s) s = ScriptableObject.CreateInstance<CrashWatchSettings>();
+            var go = new GameObject("CrashWatch (WORLD-CW-1)"); var r = go.AddComponent<CrashWatchRig>(); r.Defaults = s; r.S = Instantiate(s); r.S.name = "CrashWatchSettings (Play copy)"; r.T = t; I = r; go.AddComponent<CrashWatchPanel>().R = r; // the sliders change the Play copy only
+            Debug.Log("CW: the switch is ON - crash site + Watcher (WORLD-CW-1)");
+        }
+
+        public CrashWatchSettings S, Defaults; public TerrainOne T;
+        // ---- WORLD-CW-4: the look check (the panel's calls) ----
+        public static readonly float[] SpotsM = { -1f, 2000f, 820f, 300f }; public static readonly string[] SpotNames = { "crash site", "2 km", "820 m", "300 m" };
+        public int SpotNow { get; private set; }
+        public Vector3 SpotAt(int i)
+        {
+            if (i <= 0 || SpotsM[i] < 0f) return SpawnAt;
+            var back = Flat(SpawnAt - SeatAt).normalized; var at = SeatAt + back * SpotsM[i]; at.y = T.Gen.Height(at.x, at.z); return at;
+        }
+        // put him at a spot, facing the Watcher (0 the crash site, 1 2 km, 2 820 m, 3 300 m from its seat, on the line to the crash site)
+        public void Jump(int i)
+        {
+            if (!Built || !one || one.Move == null) return; i = ((i % SpotsM.Length) + SpotsM.Length) % SpotsM.Length; SpotNow = i;
+            var at = SpotAt(i); var f = Flat(SeatAt - at); one.Move.Place(at, Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg);
+        }
+        public bool ClearAirOn { get; private set; } int fogWas;
+        // no fog at all by day, to compare (the game has no weather that does this): the day fog off and the land's own haze pushed out
+        public void ClearAir(bool on)
+        {
+            if (on == ClearAirOn || !T) return; ClearAirOn = on;
+            if (on) { fogWas = T.FogMode; T.SetFog(2); ProbeClearAir = true; } else { ProbeClearAir = false; T.SetFog(fogWas); }
+        }
+        void OnDestroy() { if (ClearAirOn) ProbeClearAir = false; }
+        OneRig one; NightScene ns; WoodFireRig fire;
+        WoodFire laidW; int laidRestarts = -1;
+
+        // ---- facts for the probe ----
+        public bool Built { get; private set; }             // the Watcher is seated
+        public bool CrashLaid { get; private set; }
+        public string StartFace { get; private set; } = "-";  // the clock's face as the start was laid
+        public Vector3 SpawnAt { get; private set; }
+        public Vector3 PeakAt { get; private set; }         // the highest ground within the search radius
+        public float PeakAbove => PeakAt.y - SpawnAt.y;
+        public float PeakDist => Flat(PeakAt - SpawnAt).magnitude;
+        public Vector3 SeatAt { get; private set; }         // the ground under its seat
+        public float SeatDropGot { get; private set; }      // how far below the peak the seat came to lie, m
+        public float SeatDropWanted { get; private set; }
+        public Vector3 EyeAt { get; private set; }
+        public float HeadTopY { get; private set; }
+        public Vector3 MidAt { get; private set; }          // the middle of the figure (a look-at point)
+        public float FigureH { get; private set; }
+        public float CrashYaw { get; private set; }
+        public Vector2 CrashGround { get; private set; }    // lowest / highest ground under the site's points, about the spawn, m
+        public float CrashSteepest { get; private set; }
+        public readonly List<Vector3> FirePoints = new List<Vector3>();
+        public Vector3 HullMid { get; private set; }
+        public int FarTris { get; private set; }
+        public string ModelNote = "";
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+        float G(float x, float z) => T.Ground.SurfaceHeight(x, z);
+
+        void OnEnable() { RenderPipelineManager.beginCameraRendering += OnCam; }
+        void OnDisable() { RenderPipelineManager.beginCameraRendering -= OnCam; if (I == this) I = null; }
+
+        void Update()
+        {
+            if (!one) one = FindAnyObjectByType<OneRig>(); if (!ns) ns = FindAnyObjectByType<NightScene>(); if (!fire) fire = FindAnyObjectByType<WoodFireRig>();
+            if (!T || !T.Ready || !one || !one.Ready || !ns || !ns.Done || !fire || !fire.Ready || fire.W == null) return;
+            // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
+            if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); }
+            if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
+            if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
+        }
+
+        // ================= the start: 20:00, the wreck, the fires =================
+        Transform crashRoot; readonly List<WoodPiece> myWood = new List<WoodPiece>();
+        public static float HourToT(DayClockSettings c, float hour)
+        {
+            hour = Mathf.Repeat(hour, 24f); float day = DayClock.DayS(c), night = DayClock.NightS(c);
+            return hour >= 7f && hour < 19f ? (hour - 7f) / 12f * day : day + Mathf.Repeat(hour - 19f, 24f) / 12f * night;
+        }
+        void LayStart()
+        {
+            SpawnAt = ns.StartAt; CrashLaid = false; FirePoints.Clear(); myWood.Clear();
+            if (crashRoot) Destroy(crashRoot.gameObject);
+            if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
+            if (S.crashOn) LayCrash();
+            StartFace = one.Clock != null ? one.Clock.Face : "-";
+            Debug.Log($"CW start: the clock {(one.Clock != null ? one.Clock.Face : "-")}, spawn {SpawnAt:0.0}, crash {(CrashLaid ? $"laid at yaw {CrashYaw:0}, {FirePoints.Count} fires" : "not laid")}");
+        }
+
+        static Transform Find(Transform root, string name) { foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t; return null; }
+        static string HullGroup(string n)
+        {
+            foreach (var k in new[] { "Mid", "Nose", "Tail" }) if (n.StartsWith("HULL_" + k) || n.StartsWith("MRK_" + k + "_")) return k;
+            return null;
+        }
+        static Material Mat(string name, Color c, float smooth = 0.15f, float metal = 0f)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name }; m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", metal); return m;
+        }
+        float MeanGround(Bounds b)
+        {
+            float s = 0f; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) s += G(b.center.x + i * b.extents.x * 0.7f, b.center.z + j * b.extents.z * 0.7f);
+            return s / 9f;
+        }
+        void LayCrash()
+        {
+            var prefab = Resources.Load<GameObject>("CrashWatch/CrashSite_v02");
+            if (!prefab) { Debug.LogError("CW: CrashSite_v02 model missing (Resources/CrashWatch)"); return; }
+            crashRoot = new GameObject("Crash site (LD grey box CrashSite_v02)").transform;
+            var inst = Instantiate(prefab).transform; inst.name = "CrashSite_v02";
+            var sp = Find(inst, "PT_Spawn"); inst.position -= sp ? sp.position : inst.position; // the model's spawn point on the origin
+            inst.SetParent(crashRoot, true);
+
+            // the points the site must stand on: its fires and its hull parts (offsets from the spawn, before the turn)
+            var offs = new List<Vector3>();
+            foreach (var t in inst.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name.StartsWith("PT_Fire_")) offs.Add(Flat(t.position));
+                else if (t.name == "HULL_Mid" || t.name == "HULL_Nose" || t.name == "HULL_Tail") { var r = t.GetComponent<Renderer>(); if (r) offs.Add(Flat(r.bounds.center)); }
+            }
+            float baseY = G(SpawnAt.x, SpawnAt.z);
+            float Range(float yaw, out float lo, out float hi)
+            {
+                lo = float.MaxValue; hi = float.MinValue; var q = Quaternion.Euler(0f, yaw, 0f);
+                foreach (var o in offs) { var p = SpawnAt + q * o; float y = G(p.x, p.z) - baseY; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
+                return hi - lo;
+            }
+            float best = S.crashYawDeg, bl, bh;
+            if (best < 0f) { float br = float.MaxValue; for (float yaw = 0f; yaw < 359f; yaw += 15f) { float r = Range(yaw, out bl, out bh); if (r < br) { br = r; best = yaw; } } }
+            Range(best, out bl, out bh); CrashYaw = best; CrashGround = new Vector2(bl, bh);
+            crashRoot.position = new Vector3(SpawnAt.x, baseY, SpawnAt.z); crashRoot.rotation = Quaternion.Euler(0f, best, 0f);
+
+            // the fire points, read before anything moves
+            var firesAt = new List<Vector3>();
+            for (int i = 1; i <= 8; i++) { var p = Find(inst, $"PT_Fire_{i:00}"); if (p) firesAt.Add(p.position); }
+
+            // every part down onto the snow: hull parts as three rigid groups, small parts one by one, the scorch and the banks draped
+            Material steel = Mat("CW hull (grey box)", new Color(0.30f, 0.31f, 0.33f), 0.3f, 0.4f), deb = Mat("CW debris (grey box)", new Color(0.24f, 0.245f, 0.25f), 0.25f, 0.3f),
+                bank = Mat("CW snow bank (grey box)", new Color(0.86f, 0.88f, 0.9f), 0.05f), scorch = Mat("CW scorch (grey box)", new Color(0.05f, 0.05f, 0.055f), 0.05f),
+                mark = Mat("CW MARKER - stand-in (grey box)", new Color(0.85f, 0.45f, 0.1f), 0.1f);
+            var all = inst.GetComponentsInChildren<Transform>(true);
+            var shift = new Dictionary<string, float>();
+            foreach (var k in new[] { "Mid", "Nose", "Tail" }) { var h = Find(inst, "HULL_" + k); var r = h ? h.GetComponent<Renderer>() : null; if (r) { shift[k] = MeanGround(r.bounds) - baseY - S.hullSinkM; if (k == "Mid") HullMid = r.bounds.center; } }
+            var target = new Dictionary<Transform, Vector3>(); var drape = new List<Transform>(); float steep = 0f;
+            foreach (var t in all)
+            {
+                var mr = t.GetComponent<MeshRenderer>(); if (!mr) continue; string n = t.name;
+                mr.sharedMaterial = n.StartsWith("MRK_") ? mark : n.StartsWith("SCORCH_") ? scorch : n.StartsWith("BERM_") ? bank : n.StartsWith("DEB_") ? deb : steel;
+                if (n.StartsWith("SCORCH_")) { mr.shadowCastingMode = ShadowCastingMode.Off; }
+                if (n.StartsWith("SCORCH_") || n.StartsWith("BERM_")) { drape.Add(t); continue; }
+                string g = HullGroup(n); var c = mr.bounds.center;
+                float sh = g != null && shift.TryGetValue(g, out float gs) ? gs : G(c.x, c.z) - baseY;
+                target[t] = t.position + Vector3.up * sh;
+                steep = Mathf.Max(steep, T.Gen.SlopeDeg(c.x, c.z, 2f));
+                if (n.StartsWith("HULL_") || n.StartsWith("WING_") || n.StartsWith("ENG_") || n.StartsWith("DEB_")) { var mf = t.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh) t.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh; }
+            }
+            foreach (var t in all) if (target.TryGetValue(t, out var p)) t.position = p; // parents first (the list is in that order)
+            foreach (var t in drape)
+            {
+                var mf = t.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh || !mf.sharedMesh.isReadable) continue;
+                float lift = t.name.StartsWith("SCORCH_") ? 0.06f : 0f;
+                // the model's faces are far wider than the ground's bumps: cut each face in four until its edges are short, then lay every corner on the snow
+                var vl = new List<Vector3>(mf.sharedMesh.vertices); var tl = new List<int>(mf.sharedMesh.triangles);
+                for (int pass = 0; pass < 6 && tl.Count < 150000; pass++)
+                {
+                    float longest = 0f; for (int i = 0; i < tl.Count; i += 3) { Vector3 a = t.TransformPoint(vl[tl[i]]), b = t.TransformPoint(vl[tl[i + 1]]), c = t.TransformPoint(vl[tl[i + 2]]); longest = Mathf.Max(longest, (a - b).magnitude, (b - c).magnitude, (c - a).magnitude); }
+                    if (longest <= 2f) break;
+                    var nt = new List<int>(tl.Count * 4);
+                    for (int i = 0; i < tl.Count; i += 3)
+                    {
+                        int a = tl[i], b = tl[i + 1], c = tl[i + 2], ab = vl.Count, bc = ab + 1, ca = ab + 2;
+                        vl.Add((vl[a] + vl[b]) * 0.5f); vl.Add((vl[b] + vl[c]) * 0.5f); vl.Add((vl[c] + vl[a]) * 0.5f);
+                        nt.Add(a); nt.Add(ab); nt.Add(ca); nt.Add(ab); nt.Add(b); nt.Add(bc); nt.Add(ca); nt.Add(bc); nt.Add(c); nt.Add(ab); nt.Add(bc); nt.Add(ca);
+                    }
+                    tl = nt;
+                }
+                for (int i = 0; i < vl.Count; i++) { var w = t.TransformPoint(vl[i]); w.y = G(w.x, w.z) + (w.y - baseY) + lift; vl[i] = t.InverseTransformPoint(w); }
+                var m = new Mesh { name = mf.sharedMesh.name + " (draped)", indexFormat = IndexFormat.UInt32 }; m.SetVertices(vl); m.SetTriangles(tl, 0); m.RecalculateBounds(); m.RecalculateNormals(); mf.sharedMesh = m;
+            }
+            CrashSteepest = steep;
+
+            // the fires: stepping stones, the existing wood fire as it is (F1 the biggest, the last the smallest)
+            for (int i = 0; i < firesAt.Count && i < S.fires; i++)
+            {
+                var at = firesAt[i]; at.y = G(at.x, at.z); FirePoints.Add(at);
+                BuildFire(at, i == 0 ? 2 : i == firesAt.Count - 1 ? 0 : 1);
+            }
+            // he wakes facing the first fire
+            if (FirePoints.Count > 0)
+            {
+                var d = Flat(FirePoints[0] - SpawnAt); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                one.Move.Place(SpawnAt, yaw); if (T.Camera) T.Camera.Yaw = yaw;
+            }
+            CrashLaid = true;
+        }
+        // size 2 = the big one (4 logs), 1 = a camp fire (2 logs), 0 = the small one (1 log); all alight (the wood fire gate's own way)
+        void BuildFire(Vector3 at, int size)
+        {
+            var list = new List<WoodPiece>(); at.y = fire.RestY(at, at, 0f, null);
+            void Put(string k, float yaw, Vector3 off)
+            {
+                float len = 0.5f; foreach (var x in WoodFire.Kinds) if (x.kind == k) len = x.len;
+                var p = fire.W.Make(k, 0.1f, at, at + Vector3.forward * len); fire.W.Pieces.Add(p); fire.PlaceAt(p, at + off, Quaternion.Euler(0f, yaw, 0f) * Vector3.forward); list.Add(p);
+            }
+            if (size >= 2) { for (int k = 0; k < 4; k++) Put("log", k % 2 == 0 ? 0f : 90f, new Vector3((k % 2 - 0.5f) * 0.2f, 0f, (k / 2 - 0.5f) * 0.2f)); for (int k = 0; k < 3; k++) Put("branch", 60f * k, Vector3.zero); for (int k = 0; k < 3; k++) Put("stick", 60f * k + 30f, Vector3.zero); }
+            else if (size == 1) { Put("log", 0f, new Vector3(-0.09f, 0f, 0f)); Put("log", 0f, new Vector3(0.09f, 0f, 0f)); Put("branch", 90f, Vector3.zero); Put("stick", 45f, Vector3.zero); Put("stick", 135f, Vector3.zero); }
+            else { Put("log", 0f, Vector3.zero); Put("stick", 45f, Vector3.zero); Put("stick", 135f, Vector3.zero); }
+            foreach (var p in list) for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; s.Heat = 1f; s.Charred = true; s.S = SegState.Burning; p.S[i] = s; }
+            myWood.AddRange(list);
+        }
+
+        // ================= the Watcher =================
+        TerrainGen builtFor; bool building; Transform watcherRoot, model, artMountain, eyeNode, glow; Mesh farMesh; GameObject farLand;
+        Material bodyMat, haloMat, eyeMat, landMat, glowMat; float seatedH = -1f, seatedDrop = -1f; bool seatedArt;
+        float figH0 = 304f, bottom0 = 107f, eyeD0 = 5f; Vector3 facing0 = Vector3.forward; bool hideWatcher;
+
+        IEnumerator BuildWatcher()
+        {
+            building = true; Built = false; var g = T.Gen; var sw = System.Diagnostics.Stopwatch.StartNew(); var t0 = Time.realtimeSinceStartup;
+            Vector3 sp = ns.StartAt; float cell = Mathf.Max(16f, S.farCellM), R = S.searchRadiusM + 1000f, edge = TerrainOne.EdgeM;
+            float x0 = Mathf.Max(-edge, sp.x - R), x1 = Mathf.Min(edge, sp.x + R), z0 = Mathf.Max(-edge, sp.z - R), z1 = Mathf.Min(edge, sp.z + R);
+            int nx = Mathf.FloorToInt((x1 - x0) / cell) + 1, nz = Mathf.FloorToInt((z1 - z0) / cell) + 1; var h = new float[nx * nz];
+            for (int j = 0; j < nz; j++)
+            {
+                for (int i = 0; i < nx; i++) h[j * nx + i] = g.Height(x0 + i * cell, z0 + j * cell);
+                if (sw.ElapsedMilliseconds >= 4) { yield return null; if (T.Gen != g) { building = false; yield break; } sw.Restart(); }
+            }
+            // the mountain: the highest ground within the search radius (not on top of the start)
+            float bestY = float.MinValue; Vector3 peak = sp;
+            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+            {
+                float x = x0 + i * cell, z = z0 + j * cell, d = new Vector2(x - sp.x, z - sp.z).magnitude; if (d > S.searchRadiusM || d < 500f) continue;
+                if (h[j * nx + i] > bestY) { bestY = h[j * nx + i]; peak = new Vector3(x, bestY, z); }
+            }
+            { var c = peak; for (float dz = -cell; dz <= cell; dz += 8f) for (float dx = -cell; dx <= cell; dx += 8f) { float y = g.Height(c.x + dx, c.z + dz); if (y > peak.y) peak = new Vector3(c.x + dx, y, c.z + dz); } }
+            yield return null; if (T.Gen != g) { building = false; yield break; }
+            SpawnAt = new Vector3(sp.x, g.Height(sp.x, sp.z), sp.z); PeakAt = peak;
+
+            // my own coarse far land (the game's far land ends at 1 km: without this the mountain is not there at all)
+            var vs = new Vector3[nx * nz]; var cs = new Color[nx * nz]; var tri = new List<int>(nx * nz * 6);
+            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+            {
+                int k = j * nx + i; float x = x0 + i * cell, z = z0 + j * cell; vs[k] = new Vector3(x, h[k] - 2f, z);
+                float hx = (h[j * nx + Mathf.Min(nx - 1, i + 1)] - h[j * nx + Mathf.Max(0, i - 1)]) / (2f * cell), hz = (h[Mathf.Min(nz - 1, j + 1) * nx + i] - h[Mathf.Max(0, j - 1) * nx + i]) / (2f * cell);
+                float slope = Mathf.Atan(Mathf.Sqrt(hx * hx + hz * hz)) * Mathf.Rad2Deg, tone = Mathf.Lerp(0.9f, 0.42f, Mathf.InverseLerp(30f, 45f, slope));
+                float d = new Vector2(x - sp.x, z - sp.z).magnitude; cs[k] = new Color(tone, tone, tone * 1.03f, Mathf.Clamp01((R - d) / 600f));
+            }
+            const float Inner = 960f; // the game's own far land covers about +-1024 m of the origin
+            for (int j = 0; j < nz - 1; j++) for (int i = 0; i < nx - 1; i++)
+            {
+                int a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+                if (cs[a].a <= 0f && cs[b].a <= 0f && cs[c].a <= 0f && cs[d].a <= 0f) continue;
+                bool In(Vector3 p) => Mathf.Abs(p.x) < Inner && Mathf.Abs(p.z) < Inner;
+                if (In(vs[a]) && In(vs[b]) && In(vs[c]) && In(vs[d])) continue;
+                tri.Add(a); tri.Add(c); tri.Add(b); tri.Add(b); tri.Add(c); tri.Add(d);
+            }
+            if (farMesh) Destroy(farMesh);
+            farMesh = new Mesh { name = "CW far land", indexFormat = IndexFormat.UInt32 }; farMesh.vertices = vs; farMesh.colors = cs; farMesh.SetTriangles(tri, 0); farMesh.RecalculateNormals(); farMesh.RecalculateBounds(); FarTris = tri.Count / 3;
+            if (!watcherRoot) MakeWatcher();
+            if (!farLand)
+            {
+                farLand = new GameObject("CW far land (coarse, my own)"); farLand.transform.SetParent(transform, false); farLand.AddComponent<MeshFilter>();
+                var mr = farLand.AddComponent<MeshRenderer>(); mr.sharedMaterial = landMat; mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+            }
+            farLand.GetComponent<MeshFilter>().sharedMesh = farMesh;
+            builtFor = g; building = false; Built = watcherRoot; if (Built) Seat();
+            Debug.Log($"CW Watcher: seed {T.Seed}, peak {PeakAt:0} = {PeakAbove:0} m above the spawn, {PeakDist:0} m away; far land {nx}x{nz} cells of {cell:0} m, {FarTris} tris, built in {Time.realtimeSinceStartup - t0:0.0} s. {ModelNote}");
+        }
+        void MakeWatcher()
+        {
+            var sh = Shader.Find("GE/WatcherBody"); if (!sh) { Debug.LogError("CW: GE/WatcherBody shader missing"); return; }
+            bodyMat = new Material(sh) { name = "CW Watcher body" }; haloMat = new Material(sh) { name = "CW Watcher halo" }; eyeMat = new Material(sh) { name = "CW Watcher eye" }; landMat = new Material(sh) { name = "CW far land" };
+            landMat.SetColor("_Color", Color.white); landMat.SetFloat("_Dark", 0.55f);
+            var prefab = Resources.Load<GameObject>("CrashWatch/Watcher_v04_greybox");
+            if (!prefab) { Debug.LogError("CW: Watcher_v04_greybox model missing (Resources/CrashWatch)"); return; }
+            watcherRoot = new GameObject("Watcher (Art grey box v04, scale test)").transform; watcherRoot.SetParent(transform, false);
+            model = Instantiate(prefab).transform; model.name = "Watcher_v04_greybox"; model.position = Vector3.zero; model.SetParent(watcherRoot, true);
+            // MODEL FAULT (for Art): the parts parented under Watcher_Body (head, halo, and the eye under the head) come in on Blender's
+            // axes (up = z) while the body itself comes in upright. Detected here and turned upright as a group; no shape is changed.
+            bool reseated = false;
+            { Transform bodyT = null, headT = null; foreach (var t in model.GetComponentsInChildren<Transform>(true)) { if (t.name.Contains("Body")) bodyT = t; else if (t.name.Contains("Head")) headT = t; }
+              var br = bodyT ? bodyT.GetComponent<Renderer>() : null; var hr = headT ? headT.GetComponent<Renderer>() : null;
+              if (br && hr && hr.bounds.max.y < br.bounds.max.y * 0.5f)
+              { var q = Quaternion.Euler(-90f, 0f, 0f); foreach (Transform c in bodyT) { c.position = q * c.position; c.rotation = q * c.rotation; } reseated = true; } }
+            Bounds body = new Bounds(), head = new Bounds(), eye = new Bounds(); bool hb = false, hh = false, he = false;
+            foreach (var r in model.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; string n = r.name;
+                if (n.Contains("Mountain")) { artMountain = r.transform; r.sharedMaterial = landMat; }
+                else if (n.Contains("Eye")) { eyeNode = r.transform; r.sharedMaterial = eyeMat; eye = r.bounds; he = true; }
+                else if (n.Contains("Halo")) r.sharedMaterial = haloMat;
+                else if (n.Contains("Head")) { r.sharedMaterial = bodyMat; head = r.bounds; hh = true; }
+                else if (n.Contains("Body")) { r.sharedMaterial = bodyMat; body = r.bounds; hb = true; }
+                else r.sharedMaterial = bodyMat;
+            }
+            if (hb && hh) { bottom0 = body.min.y; figH0 = head.max.y - body.min.y; }
+            if (he && hh) { var f = Flat(eye.center - head.center); if (f.sqrMagnitude > 1e-4f) facing0 = f.normalized; eyeD0 = Mathf.Max(eye.size.x, eye.size.y, eye.size.z); }
+            ModelNote = $"Model: figure {figH0:0} m feet to head top, seat base at {bottom0:0} m, eye {eyeD0:0.0} m, faces {facing0:0.00}{(hb && hh && he ? "" : " (PARTS MISSING)")}{(reseated ? "; MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code" : "")}";
+            var gsh = Shader.Find("GE/WatcherGlow");
+            if (gsh)
+            {
+                glowMat = new Material(gsh) { name = "CW Watcher eye glow" };
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Watcher eye glow (no fog)"; Destroy(q.GetComponent<Collider>()); glow = q.transform; glow.SetParent(transform, false);
+                var mr = q.GetComponent<MeshRenderer>(); mr.sharedMaterial = glowMat; mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+            }
+        }
+        // sit it on the flank that faces the spawn: walk from the peak toward the spawn until the ground has dropped by seatDrop x its height
+        public void Seat()
+        {
+            if (!watcherRoot || builtFor == null) return; var g = builtFor;
+            float H = Mathf.Max(10f, S.heightM), k = H / figH0, want = S.seatDrop * H; seatedH = S.heightM; seatedArt = S.artSeat; seatedDrop = S.seatDrop;
+            var dir = Flat(SpawnAt - PeakAt).normalized; Vector3 seat = PeakAt; float got = 0f, reach = Mathf.Min(PeakDist - 300f, Mathf.Max(600f, 0.9f * H)); // it stays on its mountain's flank (never walks down the valley to the player)
+            for (float s = 0f; s <= reach; s += 8f)
+            {
+                var p = PeakAt + dir * s; float y = g.Height(p.x, p.z), drop = PeakAt.y - y;
+                if (drop > got) { got = drop; seat = new Vector3(p.x, y, p.z); }
+                if (drop >= want) break;
+            }
+            SeatAt = seat; SeatDropGot = got; SeatDropWanted = want; FigureH = H;
+            watcherRoot.localScale = Vector3.one * k;
+            watcherRoot.rotation = Quaternion.Euler(0f, (Mathf.Atan2(dir.x, dir.z) - Mathf.Atan2(facing0.x, facing0.z)) * Mathf.Rad2Deg, 0f);
+            watcherRoot.position = new Vector3(seat.x, seat.y - bottom0 * k, seat.z);
+            if (artMountain) artMountain.gameObject.SetActive(S.artSeat);
+            HeadTopY = seat.y + H; MidAt = new Vector3(seat.x, seat.y + H * 0.5f, seat.z);
+            if (eyeNode) { var r = eyeNode.GetComponent<Renderer>(); EyeAt = r ? r.bounds.center : eyeNode.position; }
+            Debug.Log($"CW seat: height {H:0} m (x{k:0.00}), seat {got:0} m below the peak (wanted {want:0}), {Flat(seat - PeakAt).magnitude:0} m out from it, {Flat(seat - SpawnAt).magnitude:0} m from the spawn; head top {HeadTopY - PeakAt.y:+0;-0} m against the peak, {HeadTopY - SpawnAt.y:0} m above the spawn; from the spawn it stands {Mathf.Atan2(H, Flat(seat - SpawnAt).magnitude) * Mathf.Rad2Deg:0.0} deg tall");
+        }
+        // is the straight line from a to b clear of the generator's ground? (false: where it first goes under, m from a)
+        public bool Sight(Vector3 a, Vector3 b, out float blockedAt)
+        {
+            blockedAt = -1f; var g = T.Gen; float len = Vector3.Distance(a, b); int n = Mathf.Max(8, Mathf.CeilToInt(len / 12f));
+            for (int i = 1; i < n; i++) { var p = Vector3.Lerp(a, b, (float)i / n); if (g.Height(p.x, p.z) > p.y + 1f) { blockedAt = len * i / n; return false; } }
+            return true;
+        }
+        // a probe: take the Watcher (and my far land and far clip) or the crash site (and its fires) away, to weigh each in ms
+        public void Hide(bool watcher, bool crash)
+        {
+            hideWatcher = watcher; if (watcherRoot) watcherRoot.gameObject.SetActive(!watcher); if (beamGo && watcher) beamGo.SetActive(false); if (farLand) farLand.SetActive(!watcher); if (glow) glow.gameObject.SetActive(!watcher);
+            if (crash) { if (crashRoot) crashRoot.gameObject.SetActive(false); if (fire && fire.W != null) foreach (var p in myWood) fire.W.Pieces.Remove(p); myWood.Clear(); }
+        }
+        public float ShowNow { get; private set; }   // the body's extra show share through the fog (0 = the fog's own rule)
+        public static bool HideBeam, HideGlow, HideBody; // a probe: one part away for one drawn frame, to measure what it adds
+        public Vector3 BeamLandAt { get; private set; }   // where the gaze meets the ground (the generator's ground)
+        public bool BeamLands { get; private set; }
+        public float BeamLen { get; private set; }
+        public double BeamMarchMs { get; private set; }
+        Transform landGlow; Material landGlowMat; Renderer[] bodyRends; Renderer beamRend, glowRend, landRend;
+        public Vector3 BeamDir { get; private set; }
+        GE.Survival.Camp.DayFog dayFog; Texture2D fogLut; Color32[] lutPx; const int LutN = 256; const float LutMaxM = 8000f;
+        Mesh beamMesh; Material beamMat; GameObject beamGo; Vector3[] beamV; const int BeamSegs = 24;
+
+        // the fog share (0 clear .. 1 gone) the world draws at a distance right now: the day fog's own curve, else Unity's fog
+        public float FogShare(float d)
+        {
+            if (!RenderSettings.fog) return 0f;
+            if (!dayFog) dayFog = FindAnyObjectByType<GE.Survival.Camp.DayFog>();
+            if (RenderSettings.fogMode == FogMode.Linear)
+            {
+                if (dayFog && dayFog.On) return Mathf.Clamp01(dayFog.ShareAt(d));
+                return Mathf.Clamp01((d - RenderSettings.fogStartDistance) / Mathf.Max(0.01f, RenderSettings.fogEndDistance - RenderSettings.fogStartDistance));
+            }
+            float k = RenderSettings.fogDensity * d;
+            return 1f - (RenderSettings.fogMode == FogMode.ExponentialSquared ? Mathf.Exp(-k * k) : Mathf.Exp(-k));
+        }
+        // the nearest distance at which the fog share reaches `share` (-1: never within 8 km)
+        public float FogReach(float share) { for (float d = 5f; d <= LutMaxM; d += 5f) if (FogShare(d) >= share) return d; return -1f; }
+
+        void LateUpdate()
+        {
+            if (ProbeClearAir) { RenderSettings.fogStartDistance = 4000f; RenderSettings.fogEndDistance = 30000f; }
+            if (!Built || hideWatcher) return;
+            float day = one && one.Clock != null ? one.Clock.Light : 1f;
+            float show = ShowOverride >= 0f ? ShowOverride : Mathf.Lerp(S.bodyShowNight, S.bodyShowFog, day); ShowNow = show;
+            var cam = T.Camera ? T.Camera.Cam : Camera.main;
+            Color air = cam && cam.clearFlags == CameraClearFlags.SolidColor ? cam.backgroundColor : RenderSettings.fogColor;
+            // the fog as the world draws it, by distance, for the body and my far land (they are drawn after the fog veil)
+            if (!fogLut) { fogLut = new Texture2D(LutN, 1, TextureFormat.RGBA32, false, true) { name = "CW fog by distance", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; lutPx = new Color32[LutN]; }
+            for (int i = 0; i < LutN; i++) { byte b = (byte)Mathf.RoundToInt(255f * FogShare((i + 0.5f) / LutN * LutMaxM)); lutPx[i] = new Color32(b, b, b, 255); }
+            fogLut.SetPixels32(lutPx); fogLut.Apply(false);
+            float lit = Mathf.Lerp(0.07f, 1f, day); var sun = RenderSettings.sun; Vector4 sd = sun ? -sun.transform.forward : new Vector3(0.3f, 0.8f, 0.3f);
+            void Set(Material m, Color c, float sh, float li) { if (!m) return; m.SetColor("_Color", c); m.SetColor("_Air", air); m.SetFloat("_Show", sh); m.SetFloat("_Lit", li); m.SetVector("_SunDir", sd); m.SetTexture("_FogLut", fogLut); m.SetFloat("_LutMax", LutMaxM); }
+            Set(bodyMat, S.bodyColour, show, lit); Set(haloMat, S.haloColour, show, lit);
+            Set(landMat, Color.white, show * S.landShowMul, lit); Set(eyeMat, S.eyeColour, 1f, 1f);
+            if (eyeMat) eyeMat.SetFloat("_Dark", 1f);
+            if (glowMat) { var c = S.eyeColour; c.a = Mathf.Lerp(S.eyeNight, S.eyeDay, day); glowMat.SetColor("_Color", c); }
+            if (cam) cam.farClipPlane = Mathf.Max(cam.farClipPlane, S.farClipM);
+
+            // the gaze: a slow search over the land in front of it (about the line to the spawn)
+            bool beam = S.beamOn; if (beam && !beamGo) MakeBeam(); if (beamGo) beamGo.SetActive(beam);
+            if (beam && beamGo)
+            {
+                float t = Time.time / Mathf.Max(1f, S.beamSweepS) * Mathf.PI * 2f;
+                var to = SpawnAt - EyeAt; float reach = Flat(to).magnitude * (1f + S.beamReachSwing * Mathf.Sin(t * 0.37f + 1.3f));
+                var flat = Quaternion.Euler(0f, S.beamSweepDeg * Mathf.Sin(t), 0f) * Flat(to).normalized;
+                BeamDir = (new Vector3(flat.x * reach, to.y, flat.z * reach)).normalized;
+                var c = S.beamColour; c.a = Mathf.Lerp(S.beamNight, S.beamDay, day); beamMat.SetColor("_Color", c);
+                // where it lands: walk the line over the generator's ground, then halve in
+                var sw = System.Diagnostics.Stopwatch.StartNew(); var gen = T.Gen; float maxL = Mathf.Max(100f, S.beamLengthM), step = 32f, a = 0f, b = -1f;
+                for (float d = step; d <= maxL; d += step) { var q = EyeAt + BeamDir * d; if (q.y <= gen.Height(q.x, q.z)) { b = d; break; } a = d; }
+                BeamLands = b > 0f;
+                if (BeamLands) { for (int i = 0; i < 7; i++) { float m = (a + b) * 0.5f; var q = EyeAt + BeamDir * m; if (q.y <= gen.Height(q.x, q.z)) b = m; else a = m; } BeamLen = b; } else BeamLen = maxL;
+                BeamLandAt = EyeAt + BeamDir * BeamLen; BeamMarchMs = sw.Elapsed.TotalMilliseconds;
+                beamMat.SetFloat("_Open", BeamLands ? 0f : 1f);
+                if (landGlowMat) { var lc = S.beamColour; lc.a = Mathf.Lerp(S.beamNight, S.beamDay, day) * S.beamLandGlow; landGlowMat.SetColor("_Color", lc); }
+            }
+        }
+        void MakeBeam()
+        {
+            var sh = Shader.Find("GE/WatcherBeam"); if (!sh) { Debug.LogError("CW: GE/WatcherBeam shader missing"); S.beamOn = false; return; }
+            beamMat = new Material(sh) { name = "CW Watcher gaze beam" };
+            beamGo = new GameObject("Watcher gaze beam (no fog, no light)"); beamGo.transform.SetParent(transform, false);
+            beamMesh = new Mesh { name = "CW gaze beam" }; beamMesh.MarkDynamic(); int n = BeamSegs + 1; beamV = new Vector3[n * 2]; var uv = new Vector2[n * 2]; var tri = new int[BeamSegs * 6];
+            for (int i = 0; i < n; i++) { uv[i * 2] = new Vector2(0f, (float)i / BeamSegs); uv[i * 2 + 1] = new Vector2(1f, (float)i / BeamSegs); }
+            for (int i = 0; i < BeamSegs; i++) { int a = i * 2, k = i * 6; tri[k] = a; tri[k + 1] = a + 2; tri[k + 2] = a + 1; tri[k + 3] = a + 1; tri[k + 4] = a + 2; tri[k + 5] = a + 3; }
+            beamMesh.vertices = beamV; beamMesh.uv = uv; beamMesh.triangles = tri; beamMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 40000f);
+            beamGo.AddComponent<MeshFilter>().sharedMesh = beamMesh; var mr = beamGo.AddComponent<MeshRenderer>(); mr.sharedMaterial = beamMat; mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false; beamRend = mr;
+            var gsh = Shader.Find("GE/WatcherGlow");
+            if (gsh)
+            {
+                landGlowMat = new Material(gsh) { name = "CW gaze landing glow" };
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Watcher gaze landing glow (no fog, no light)"; Destroy(q.GetComponent<Collider>()); landGlow = q.transform; landGlow.SetParent(beamGo.transform, false);
+                landRend = q.GetComponent<MeshRenderer>(); landRend.sharedMaterial = landGlowMat; landRend.shadowCastingMode = ShadowCastingMode.Off; landRend.receiveShadows = false;
+            }
+        }
+        // just before each game camera draws: the far clip (others set it short, the night look to 45 m), the eye's glow and the beam's ribbon facing it
+        void OnCam(ScriptableRenderContext ctx, Camera cam)
+        {
+            if (!Built || hideWatcher || !cam || cam.cameraType != CameraType.Game) return;
+            cam.farClipPlane = Mathf.Max(cam.farClipPlane, S.farClipM);
+            var c = cam.transform.position;
+            if (bodyRends == null && watcherRoot) { var l = new System.Collections.Generic.List<Renderer>(); foreach (var rr in watcherRoot.GetComponentsInChildren<Renderer>(true)) if (rr.sharedMaterial == bodyMat || rr.sharedMaterial == haloMat) l.Add(rr); bodyRends = l.ToArray(); }
+            if (bodyRends != null) foreach (var rr in bodyRends) if (rr) rr.enabled = !HideBody;
+            if (glow) { if (!glowRend) glowRend = glow.GetComponent<Renderer>(); if (glowRend) glowRend.enabled = !HideGlow; }
+            if (beamRend) beamRend.enabled = !HideBeam; if (landRend) landRend.enabled = !HideBeam && BeamLands && S.beamLandGlow > 0f;
+            if (glow)
+            {
+                var d = EyeAt - c; float dist = d.magnitude;
+                if (dist >= 1f)
+                {
+                    float size = Mathf.Max(eyeD0 * watcherRoot.localScale.x * S.eyeGlowMul, 2f * dist * Mathf.Tan(S.eyeMinDeg * 0.5f * Mathf.Deg2Rad));
+                    float put = Mathf.Min(Mathf.Max(1f, dist - size * 0.25f), cam.farClipPlane * 0.9f);
+                    glow.position = c + d / dist * put; glow.rotation = Quaternion.LookRotation(d); glow.localScale = Vector3.one * size * (put / dist);
+                }
+            }
+            if (beamGo && beamGo.activeSelf && beamV != null && BeamDir != Vector3.zero)
+            {
+                // one ribbon along the gaze, turned about its own line to face this camera; never thinner than a set angle on screen
+                float L = Mathf.Max(10f, BeamLen);
+                for (int i = 0; i <= BeamSegs; i++)
+                {
+                    float u = (float)i / BeamSegs; var p = EyeAt + BeamDir * (L * u); var toCam = c - p; var side = Vector3.Cross(BeamDir, toCam);
+                    side = side.sqrMagnitude > 1e-6f ? side.normalized : Vector3.up;
+                    float w = Mathf.Max(Mathf.Lerp(S.beamWidthM, S.beamEndWidthM, u), 2f * toCam.magnitude * Mathf.Tan(S.beamMinDeg * 0.5f * Mathf.Deg2Rad)) * 0.5f;
+                    beamV[i * 2] = p - side * w; beamV[i * 2 + 1] = p + side * w;
+                }
+                beamMesh.vertices = beamV;
+                if (landGlow && BeamLands)
+                {
+                    // the pool where it lands: a soft round glow just off the ground toward the camera (the ground cuts its lower half)
+                    var d = BeamLandAt - c; float dist = d.magnitude; float size = Mathf.Max(S.beamEndWidthM * S.beamLandSizeMul, 2f * dist * Mathf.Tan(S.beamMinDeg * Mathf.Deg2Rad));
+                    if (dist > 1f) { landGlow.position = BeamLandAt - d / dist * Mathf.Min(dist * 0.5f, size * 0.15f); landGlow.rotation = Quaternion.LookRotation(d); landGlow.localScale = Vector3.one * size; }
+                }
+            }
+        }
+    }
+}

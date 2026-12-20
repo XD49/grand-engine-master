@@ -1,0 +1,35 @@
+seed 1: start site (8, -130) height 17.3 m, slope 5.8 deg; valley up (0.39, 0.92)
+  within 1000 m: top 395 m at (-888, 440), 377 m above the site, 1062 m from the site, bearing -58 deg; mean drop round it 100 m: 56 200 m: 113 400 m: 159 800 m: 280
+  within 2000 m: top 475 m at (928, 1680), 458 m above the site, 2030 m from the site, bearing 27 deg; mean drop round it 100 m: 60 200 m: 111 400 m: 141 800 m: 216
+  within 4000 m: top 545 m at (2448, 1680), 528 m above the site, 3038 m from the site, bearing 53 deg; mean drop round it 100 m: 53 200 m: 114 400 m: 203 800 m: 281
+  within 5000 m: top 610 m at (4104, -568), 592 m above the site, 4119 m from the site, bearing 96 deg; mean drop round it 100 m: 54 200 m: 109 400 m: 193 800 m: 258
+  crash strip (34 x 112 m at the site): ground -9.5 .. +9.2 m from the spawn's, steepest 73.4 deg
+
+seed 2: start site (8, -130) height -14.1 m, slope 15.8 deg; valley up (0.61, 0.79)
+  within 1000 m: top 324 m at (872, -360), 338 m above the site, 894 m from the site, bearing 105 deg; mean drop round it 100 m: 46 200 m: 99 400 m: 161 800 m: 164
+  within 2000 m: top 449 m at (1200, -1008), 463 m above the site, 1480 m from the site, bearing 126 deg; mean drop round it 100 m: 62 200 m: 122 400 m: 196 800 m: 235
+  within 4000 m: top 521 m at (-864, 3904), 535 m above the site, 4127 m from the site, bearing -12 deg; mean drop round it 100 m: 30 200 m: 62 400 m: 149 800 m: 254
+  within 5000 m: top 565 m at (-808, 3992), 579 m above the site, 4202 m from the site, bearing -11 deg; mean drop round it 100 m: 55 200 m: 105 400 m: 194 800 m: 294
+  crash strip (34 x 112 m at the site): ground -5.6 .. +38.4 m from the spawn's, steepest 61.8 deg
+
+seed 3: start site (8, -130) height 10.4 m, slope 6.3 deg; valley up (-0.66, -0.76)
+  within 1000 m: top 280 m at (-776, 72), 270 m above the site, 810 m from the site, bearing -76 deg; mean drop round it 100 m: 48 200 m: 88 400 m: 131 800 m: 122
+  within 2000 m: top 466 m at (-1888, 640), 456 m above the site, 2046 m from the site, bearing -68 deg; mean drop round it 100 m: 39 200 m: 84 400 m: 137 800 m: 188
+  within 4000 m: top 579 m at (-2960, 752), 568 m above the site, 3096 m from the site, bearing -73 deg; mean drop round it 100 m: 58 200 m: 114 400 m: 184 800 m: 205
+  within 5000 m: top 579 m at (-2952, 760), 568 m above the site, 3091 m from the site, bearing -73 deg; mean drop round it 100 m: 58 200 m: 113 400 m: 186 800 m: 206
+  crash strip (34 x 112 m at the site): ground -2.5 .. +6.0 m from the spawn's, steepest 17.3 deg
+
+seed 7: start site (8, -130) height -2.4 m, slope 8.7 deg; valley up (-0.63, 0.78)
+  within 1000 m: top 336 m at (744, 600), 338 m above the site, 1037 m from the site, bearing 45 deg; mean drop round it 100 m: 53 200 m: 91 400 m: 142 800 m: 215
+  within 2000 m: top 409 m at (1616, 320), 411 m above the site, 1670 m from the site, bearing 74 deg; mean drop round it 100 m: 49 200 m: 88 400 m: 154 800 m: 204
+  within 4000 m: top 557 m at (160, 3952), 560 m above the site, 4085 m from the site, bearing 2 deg; mean drop round it 100 m: 55 200 m: 118 400 m: 185 800 m: 261
+  within 5000 m: top 559 m at (152, 3960), 561 m above the site, 4093 m from the site, bearing 2 deg; mean drop round it 100 m: 56 200 m: 119 400 m: 186 800 m: 263
+  crash strip (34 x 112 m at the site): ground -13.2 .. +1.0 m from the spawn's, steepest 20.6 deg
+
+seed 42: start site (8, -130) height -14.4 m, slope 9.3 deg; valley up (0.38, 0.92)
+  within 1000 m: top 302 m at (-776, 136), 317 m above the site, 828 m from the site, bearing -71 deg; mean drop round it 100 m: 47 200 m: 90 400 m: 142 800 m: 208
+  within 2000 m: top 393 m at (-1264, 1536), 407 m above the site, 2096 m from the site, bearing -37 deg; mean drop round it 100 m: 42 200 m: 83 400 m: 135 800 m: 199
+  within 4000 m: top 512 m at (-2576, -1776), 526 m above the site, 3064 m from the site, bearing -122 deg; mean drop round it 100 m: 46 200 m: 101 400 m: 192 800 m: 275
+  within 5000 m: top 513 m at (-2584, -1784), 527 m above the site, 3075 m from the site, bearing -123 deg; mean drop round it 100 m: 47 200 m: 102 400 m: 194 800 m: 276
+  crash strip (34 x 112 m at the site): ground -1.9 .. +8.9 m from the spawn's, steepest 19.3 deg
+

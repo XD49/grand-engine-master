@@ -1,0 +1,15 @@
+=== seed 1 ===
+clock at the start 20:06 (wanted 20:00); start fog mode 0; wood pieces 185
+mountain: highest ground within 4000 m is 528 m above the spawn, 3033 m away at (2448, 545, 1672); Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+peak shape: mean drop 114 m at 200 m out, 203 m at 400 m out (the concept's seat wall is about 63 deg = 390 m drop per 200 m)
+crash site: yaw 15 (flattest of 24), ground under its fires and hulls -2.6 .. +0.7 m about the spawn, steepest under a part 22 deg; 8 fires
+fire hops (each fire to the nearest earlier one or the spawn): 7.6 9.8 17.3 14.6 14.2 17.1 18.0 28.5 m; longest 28.5 m (limit 30)
+H 300: seat 292 m below the peak (wanted 290), 2577 m from the spawn; head top +8 m against the peak; stands 6.6 deg tall from the spawn; line of sight over the generator's ground: eye clear, head top clear, seat BLOCKED at 1030 m
+H 600: seat 300 m below the peak (wanted 579), 2433 m from the spawn; head top +300 m against the peak; stands 13.9 deg tall from the spawn; line of sight over the generator's ground: eye clear, head top clear, seat BLOCKED at 1042 m
+H 1000: seat 344 m below the peak (wanted 965), 2225 m from the spawn; head top +656 m against the peak; stands 24.2 deg tall from the spawn; line of sight over the generator's ground: eye clear, head top clear, seat BLOCKED at 1015 m
+fires still burning after the stills (72 s of play): 8 of 8
+ms fog: a drawn frame at 1280x720 from the spawn toward the Watcher: all on 3.49 ms (far clip 7000), Watcher + far land away 2.57 ms (far clip 1010) -> the Watcher costs +0.92 ms
+ms night: a drawn frame at 1280x720 from the spawn toward the Watcher: all on 4.49 ms (far clip 7000), Watcher + far land away 2.87 ms (far clip 45) -> the Watcher costs +1.62 ms
+ms night, looking at the crash site from the spawn: all on 6.34 ms, Watcher away 5.37 ms; the whole game loop (no drawing, batch) 5.91 ms a frame with the site's fires
+1 km stills: taken 1000 m from the seat, -10 deg off the line to the spawn, ground there +189 m against the spawn
+ms crash site (night, from the spawn, Watcher away): with the site 5.36 ms a drawn frame, without 4.27 ms -> the site + fires cost +1.09 ms drawn; game loop 5.82 -> 4.10 ms a frame (batch, no drawing)
