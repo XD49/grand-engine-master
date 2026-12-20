@@ -1336,3 +1336,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 289 (12-20) Watcher walk on the laptop
 - Coder 2 merged Coder 3 abf1d5e7 -> survival/siege-join d68b8d8d; hand check passed (menu, Alt+. panel, Alt+, jump); editor on Survival_Loop, not in Play. Gap: panel overlaps the bottom-left help text + health bar (for Coder 3 later). Awaiting the director's Watcher verdict. Crouch decided slower than walk (Coder 5 ANIM-1i running).
+
+## Update 290 (12-20) Watcher walk played
+- Verdict in watcher-walk-verdict-12-20.md. Coder 3 ordered: CW-5 (plain keys, help line, mouse way in) now, then CW-6 (hull shelter, lag hunt, real fires with mixed burn-out). Coder 2 merges CW-5 when pushed. Coder 5 ANIM-1i still running.
