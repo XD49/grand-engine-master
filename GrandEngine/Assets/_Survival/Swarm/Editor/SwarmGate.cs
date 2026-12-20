@@ -907,6 +907,9 @@ namespace GE.Survival.Swarm.EditorTools
             float th0 = A.Thaw; int p0 = A.Pulses; { float tw = Time.time; while (A.Pulses == p0 && Time.time - tw < 45f) yield return null; } yield return Seconds(1f); float th1 = A.Thaw; int p1 = A.Pulses;
             Check(A.FireLit && p1 > p0, $"H1: lit: thaw {th0:0.000} -> {th1:0.000} (face {A.FaceC:0} C), pulses {p0} -> {p1}");
             yield return Shot("h_lit_day", stand + Vector3.up * 1.65f + side * 2f, A.transform.position + Vector3.up * 1.2f);
+            { var TR = GE.Survival.Fire.WoodFire.Traces; TR.Clear(); var sbT = new System.Text.StringBuilder();
+              foreach (var pc in W.W.Pieces) if (Flat(pc.Mid - spot) < 1f) { TR.Add(pc); sbT.Append($"#{pc.Id} {pc.Kind} {pc.Cm:0.0} cm at {Flat(pc.Mid - spot):0.00} m; "); }
+              GE.Survival.Fire.WoodFire.TraceT0 = Time.time; Log($"H2T traced (every piece within 1 m of the spot): {TR.Count}: {sbT}"); } // H2: heat input and heat every step from the douse on
             Douse(W, spot, 8f); t = Time.time; while (A.FireLit && Time.time - t < 5f) yield return null; float outAt = Time.time - t;
             float th2 = A.Thaw; int p2 = A.Pulses;
             { // H2 flake hunt (12-19): every frame the fire reads lit again in the out window, say what burns and where
@@ -931,6 +934,7 @@ namespace GE.Survival.Swarm.EditorTools
                     yield return null;
                 }
                 Log($"H2 out window: lit frames {litFrames}; out after {outAt:0.000} s");
+                GE.Survival.Fire.WoodFire.Traces.Clear();
             }
             float th3 = A.Thaw; int p3 = A.Pulses; float face3 = A.FaceC;
             Check(!A.FireLit && th3 == th2 && th2 >= th1 && p3 == p2, $"H2: out ({outAt:0.0} s after the douse): thaw held {th2:0.000} -> {th3:0.000} over 12 s (face {face3:0} C), pulses {p2} -> {p3} (the whine is the pulse's: silent)");
