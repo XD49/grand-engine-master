@@ -10,6 +10,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using GE.Survival.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GE.Survival.CrashWatch.EditorTools
 {
@@ -26,13 +27,13 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-cwSeed");
             if (ai >= 0 && ai + 1 < args.Length && int.TryParse(args[ai + 1], out int sd)) seed = sd;
-            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0; cw4 = System.Array.IndexOf(args, "-cw4") >= 0;
-            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = cw3 || cw4 ? $"seed{seed}_" : $"cw2_seed{seed}_";
+            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0; cw4 = System.Array.IndexOf(args, "-cw4") >= 0; cw5 = System.Array.IndexOf(args, "-cw5") >= 0;
+            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = cw3 || cw4 || cw5 ? $"seed{seed}_" : $"cw2_seed{seed}_";
             set = CwTools.Prepare(); h0 = set.heightM; art0 = set.artSeat;
             CrashWatchRig.ForceOn = !off; CrashWatchRig.ShowOverride = -1f;
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; // in memory only
             EditorSceneManager.OpenScene(ScenePath);
-            running = true; jobs.Clear(); jobs.Push(cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
+            running = true; jobs.Clear(); jobs.Push(cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -51,14 +52,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
-        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
+        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(cw5 ? 5 : cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
 
         static TerrainOne T => Object.FindAnyObjectByType<TerrainOne>();
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
         static NightScene N => Object.FindAnyObjectByType<NightScene>();
         static WoodFireRig W => Object.FindAnyObjectByType<WoodFireRig>();
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        static int fog0; static bool cw3, cw4;
+        static int fog0; static bool cw3, cw4, cw5;
 
         static Camera Cam() { var fc = T.Camera; return fc ? fc.Cam : Camera.main; }
         static void Shot(string name, Vector3 camAt, Vector3 lookAt, string note)
@@ -182,6 +183,72 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Measured(r, $"cw4_flakes_{kind}_up", EyeCam(r, feet), r.MidAt, $"crash site, {kind}, looking up at the Watcher as the CW-3 stills did");
             }
             Done(0);
+        }
+        // WORLD-CW-5: the plain keys and the mouse button, pressed on the Input System's own path (a virtual keyboard and mouse)
+        static IEnumerator Run5()
+        {
+            float t = Time.time;
+            while ((T == null || !T.Ready || O == null || !O.Ready || W == null || !W.Ready || N == null || !N.Done) && Time.time - t < 180f) yield return null;
+            if (T == null || !T.Ready || N == null || !N.Done) { Say("the scene did not come up"); Done(2); yield break; }
+            var r = CrashWatchRig.I; t = Time.time;
+            while ((r == null || !r.Built || !r.CrashLaid) && Time.time - t < 240f) { r = CrashWatchRig.I; yield return null; }
+            if (r == null || !r.Built) { Say("the Watcher did not build"); Done(2); yield break; }
+            yield return Seconds(2f); var P = r.GetComponent<CrashWatchPanel>();
+            Say($"=== WORLD-CW-5, seed {T.Seed}, screen {Screen.width} x {Screen.height} ===");
+            In5.Begin(); int bad = 0;
+            System.Func<Key, IEnumerator> tap = k => Tap5(k);
+            System.Action<bool, string> chk = (ok, what) => { if (!ok) bad++; Say($"{(ok ? "ok  " : "FAIL")} {what}"); };
+            yield return tap(Key.Period); chk(P.Open, "'.' opens the sliders");
+            yield return tap(Key.Period); chk(!P.Open, "'.' closes the sliders");
+            yield return tap(Key.Comma); yield return Seconds(1f); chk(r.SpotNow == 1 && Flat(T.Player.transform.position - r.SpotAt(1)).magnitude < 30f, $"',' goes to the next spot ({CrashWatchRig.SpotNames[r.SpotNow]}, he stands {Flat(T.Player.transform.position - r.SeatAt).magnitude:0} m from the seat)");
+            yield return tap(Key.Comma); yield return Seconds(1f); chk(r.SpotNow == 2, $"',' again: {CrashWatchRig.SpotNames[r.SpotNow]}");
+            yield return tap(Key.Semicolon); yield return Seconds(1f); chk(r.SpotNow == 0 && Flat(T.Player.transform.position - r.SpawnAt).magnitude < 30f, "';' goes back to the crash site");
+            yield return tap(Key.Slash); chk(r.ClearAirOn, "'/' turns clear air on"); yield return tap(Key.Slash); chk(!r.ClearAirOn, "'/' turns clear air off");
+            In5.Hold(Key.LeftAlt, true); In5.Tick(); yield return null; yield return null;
+            yield return tap(Key.Period); chk(P.Open, "Alt+. still opens the sliders"); yield return tap(Key.Period); chk(!P.Open, "Alt+. still closes them");
+            In5.Hold(Key.LeftAlt, false); In5.Tick(); yield return null; yield return null;
+            // the mouse: Esc frees the cursor, then a click on the button
+            yield return tap(Key.Escape); var br = CrashWatchPanel.ButtonRect; var at = new Vector2(br.center.x, Screen.height - br.center.y);
+            Say($"after Esc the cursor is {Cursor.lockState}");
+            yield return Click5(at); chk(P.Open, "a click on the 'Watcher' button opens the sliders");
+            yield return Click5(at); chk(!P.Open, "a click on it again closes them");
+            // the layout, by the rectangles (this run's own window is small, so it is checked for the screens he may have)
+            foreach (var sz in new[] { new Vector2(1920f, 1080f), new Vector2(1280f, 720f), new Vector2(1100f, 620f) })
+            {
+                var pr = CrashWatchPanel.PanelAt(sz.x, sz.y); var hr = CrashWatchPanel.HelpAt(sz.x, sz.y); var bt = CrashWatchPanel.ButtonAt(sz.x, sz.y); var health = new Rect(0f, sz.y - 140f, 520f, 140f);
+                chk(!pr.Overlaps(hr) && !pr.Overlaps(health) && !hr.Overlaps(health) && !bt.Overlaps(pr) && !bt.Overlaps(hr) && pr.yMax <= sz.y,
+                    $"{sz.x:0} x {sz.y:0}: the open panel ({pr.x:0},{pr.y:0} {pr.width:0}x{pr.height:0}, scale {CrashWatchPanel.ScaleAt(sz.x, sz.y):0.00}) is clear of the help lines ({hr.x:0},{hr.y:0} {hr.width:0}x{hr.height:0}), of the bottom-left corner (520 x 140: health bar, key hints) and of the button, and fits the height");
+            }
+            In5.End(); Say(bad == 0 ? "ALL OK" : $"{bad} FAILED"); Done(bad == 0 ? 0 : 1);
+        }
+        // a virtual keyboard and mouse the game reads as Keyboard.current / Mouse.current (the gates' way, Loop/Editor/GateInput; that
+        // helper sits in another assembly, so the few lines are repeated here)
+        static class In5
+        {
+            static Keyboard kb; static Mouse ms; static readonly HashSet<Key> down = new HashSet<Key>(); static bool lmb; static Vector2 pos;
+            public static void Begin()
+            {
+                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                kb = InputSystem.AddDevice<Keyboard>("CwKeyboard"); ms = InputSystem.AddDevice<Mouse>("CwMouse"); pos = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f); Tick();
+            }
+            public static void End() { if (kb != null) InputSystem.RemoveDevice(kb); if (ms != null) InputSystem.RemoveDevice(ms); kb = null; ms = null; down.Clear(); lmb = false; }
+            public static void Tick()
+            {
+                if (kb == null) return; kb.MakeCurrent(); ms.MakeCurrent(); var arr = new Key[down.Count]; down.CopyTo(arr);
+                InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(arr));
+                InputSystem.QueueStateEvent(ms, new UnityEngine.InputSystem.LowLevel.MouseState { position = pos, buttons = (ushort)(lmb ? 1 : 0) });
+            }
+            public static void Hold(Key k, bool on) { if (on) down.Add(k); else down.Remove(k); }
+            public static void Mouse(bool on) { lmb = on; }
+            public static void At(Vector2 p) { pos = p; }
+        }
+        static IEnumerator Tap5(Key k) { In5.Hold(k, true); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; } In5.Hold(k, false); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; } }
+        static IEnumerator Click5(Vector2 at)
+        {
+            In5.At(at); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; }
+            In5.Mouse(true); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; }
+            In5.Mouse(false); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; }
         }
         static IEnumerator Run3()
         {
