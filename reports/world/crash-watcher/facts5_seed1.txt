@@ -1,0 +1,17 @@
+=== WORLD-CW-5, seed 1, screen 640 x 480 ===
+ok   '.' opens the sliders
+ok   '.' closes the sliders
+ok   ',' goes to the next spot (2 km, he stands 2000 m from the seat)
+ok   ',' again: 820 m
+ok   ';' goes back to the crash site
+ok   '/' turns clear air on
+ok   '/' turns clear air off
+ok   Alt+. still opens the sliders
+ok   Alt+. still closes them
+after Esc the cursor is None
+ok   a click on the 'Watcher' button opens the sliders
+ok   a click on it again closes them
+ok   1920 x 1080: the open panel (1412,172 496x452, scale 1.00) is clear of the help lines (10,118 1780x46), of the bottom-left corner (520 x 140: health bar, key hints) and of the button, and fits the height
+ok   1280 x 720: the open panel (772,172 496x452, scale 1.00) is clear of the help lines (10,118 1140x46), of the bottom-left corner (520 x 140: health bar, key hints) and of the button, and fits the height
+ok   1100 x 620: the open panel (605,172 483x440, scale 0.97) is clear of the help lines (10,118 960x46), of the bottom-left corner (520 x 140: health bar, key hints) and of the button, and fits the height
+ALL OK
