@@ -64,6 +64,11 @@ namespace GE.Survival.AnimMix
             Add("feet", "feet on their own ground (0 off, 1 on)", 0f, 1f, () => x.groundFeet ? 1f : 0f, v => x.groundFeet = v > 0.5f, "0");
             Add("feet", "hips drop at most, m", 0f, 0.4f, () => x.maxHipDrop, v => x.maxHipDrop = v);
             Add("feet", "foot tilts to the slope, share", 0f, 1f, () => x.footTilt, v => x.footTilt = v);
+            Add("roll", "forward clip: 0 auto, 1 dive, 2 running dive, 3 stand to roll, 4 sprint roll", 0f, 4f, () => x.rollForward, v => x.rollForward = Mathf.Round(v), "0");
+            Add("roll", "timing: 1 the clip's own, 0 the game's dive", 0f, 1f, () => x.rollOwnTiming ? 1f : 0f, v => x.rollOwnTiming = v > 0.5f, "0");
+            Add("roll", "playback (own timing)", 0.6f, 1.6f, () => x.rollRate, v => x.rollRate = v);
+            Add("roll", "travels during this share of the clip", 0.3f, 0.95f, () => x.rollTravelShare, v => x.rollTravelShare = v);
+            Add("roll", "left hand kept on the fore-end", 0f, 1f, () => x.rollLeftHand, v => x.rollLeftHand = v);
             Add("bench", "crouch: share of the walk speed", 0.2f, 1f, () => x.crouchShare, v => x.crouchShare = v);
             Add("bench", "hop height, m", 0f, 1f, () => x.hopM, v => x.hopM = v);
             Add("bench", "hop time, s", 0.3f, 1.2f, () => x.hopS, v => x.hopS = v);

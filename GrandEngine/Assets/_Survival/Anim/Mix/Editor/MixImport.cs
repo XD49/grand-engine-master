@@ -46,6 +46,39 @@ namespace GE.Survival.AnimMix.EditorTools
             Gaits(set);
             File.WriteAllText(Report + "anim1_import.txt", log.ToString());
         }
+        // ANIM-2 prep (Lead): do the other Mixamo sets import as Humanoid on our avatar? Reads every FBX under Anim/Mix/_ImportCheck
+        // (a throw-away copy, not committed), imports it like a clip, and writes reports/anim/anim1/anim2_import_check.txt.
+        public static void ImportCheckAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                const string dir = "Assets/_Survival/Anim/Mix/_ImportCheck"; var rig = ClipRig(); var sb = new StringBuilder(); var errs = new List<string>();
+                void OnLog(string m, string st, LogType t) { if (t == LogType.Error || t == LogType.Exception || (t == LogType.Warning && (m.Contains("Avatar") || m.Contains("Humanoid") || m.Contains("Rig")))) errs.Add($"{t}: {m.Split('\n')[0]}"); }
+                Application.logMessageReceived += OnLog;
+                int ok = 0, bad = 0, noTake = 0; var files = Directory.GetFiles(dir, "*.fbx", SearchOption.AllDirectories).Select(p => p.Replace('\\', '/')).OrderBy(p => p).ToArray(); string set = "";
+                foreach (var path in files)
+                {
+                    string s2 = Path.GetFileName(Path.GetDirectoryName(path)); if (s2 != set) { set = s2; sb.AppendLine(); sb.AppendLine("== " + set); }
+                    errs.Clear(); string name = Path.GetFileNameWithoutExtension(path);
+                    var mi = (ModelImporter)AssetImporter.GetAtPath(path); if (mi == null) { sb.AppendLine($"  BROKEN  {name}: no importer"); bad++; continue; }
+                    mi.animationType = ModelImporterAnimationType.Human; mi.importAnimation = true; mi.materialImportMode = ModelImporterMaterialImportMode.None; mi.avatarSetup = ModelImporterAvatarSetup.CopyFromOther; mi.sourceAvatar = rig;
+                    mi.clipAnimations = new ModelImporterClipAnimation[0]; mi.SaveAndReimport();
+                    mi = (ModelImporter)AssetImporter.GetAtPath(path); var def = mi.defaultClipAnimations;
+                    if (def.Length == 0) { sb.AppendLine($"  no take {name} (a character file, or empty){(errs.Count > 0 ? "; " + string.Join(" | ", errs.Distinct().Take(2)) : "")}"); noTake++; continue; }
+                    var c = def.OrderByDescending(x => x.lastFrame - x.firstFrame).First(); c.name = name; mi.clipAnimations = new[] { c }; mi.SaveAndReimport();
+                    var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(a => !a.name.StartsWith("__preview__"));
+                    bool human = clip && clip.isHumanMotion; bool fine = human && errs.Count == 0;
+                    if (fine) ok++; else bad++;
+                    sb.AppendLine($"  {(fine ? "ok    " : "BROKEN")}  {name,-44} {(clip ? $"{clip.length:0.00} s" : "no clip")}  {(human ? "Humanoid" : "NOT Humanoid")}{(errs.Count > 0 ? "  " + string.Join(" | ", errs.Distinct().Take(3)) : "")}");
+                }
+                Application.logMessageReceived -= OnLog;
+                string head = $"ANIM-2 import check (not wired): {files.Length} FBX under {dir}, imported as Humanoid with the clip rig's avatar (Mannequin_v03.fbx, as the rifle set): {ok} ok, {bad} broken, {noTake} without an animation take";
+                File.WriteAllText("../reports/anim/anim1/anim2_import_check.txt", head + "\n" + sb); Debug.Log("ANIM1 " + head);
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
         public static void BuildAndQuit() { int code = 0; try { Build(); } catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code); }
 
         // ---------------- 1 import ----------------
@@ -117,7 +150,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     if (pass == 1) Log($"  {name}: NOT a Humanoid clip after import");
                 }
             }
-            Log($"clips: {res.Count} of 49 imported as Humanoid ({copied} on the body's avatar, {own} on their own avatar); looping: {res.Keys.Count(Loops)}; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)");
+            Log($"clips: {res.Count} of {Directory.GetFiles(ClipDir, "*.fbx").Length} imported as Humanoid ({copied} on the body's avatar, {own} on their own avatar); looping: {res.Keys.Count(Loops)}; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)");
             return res;
         }
 
@@ -197,12 +230,13 @@ namespace GE.Survival.AnimMix.EditorTools
                     // clip's own root travel. The stance foot is taken where the two agree within 12%; where they do not (some runs:
                     // the flight phase leaves too few planted frames) the root's number is.
                     var rm = clip.averageSpeed * s.Anim.humanScale; rm.y = 0f;
-                    var use = rm.magnitude < 0.3f ? v : Mathf.Abs(v.magnitude / rm.magnitude - 1f) <= 0.12f ? v : rm;
+                    if (kv.Key.StartsWith("roll")) Log($"  {kv.Key,-32} {clip.length:0.00} s  once; its own travel (dropped: the dive moves the body): {rm.magnitude * clip.length:0.00} m, going {Mathf.Atan2(rm.x, rm.z) * Mathf.Rad2Deg:+0;-0;0} deg from its front");
+                    var use = kv.Key.StartsWith("roll") ? rm : rm.magnitude < 0.3f ? v : Mathf.Abs(v.magnitude / rm.magnitude - 1f) <= 0.12f ? v : rm;
                     var row = new MixSettings.Clip { name = kv.Key, vx = use.x, vz = use.z, length = clip.length };
                     table.Add(row);
                     bool loco = kv.Key.StartsWith("walk") || kv.Key.StartsWith("run") || kv.Key.StartsWith("sprint");
                     if (loco) Log($"  {kv.Key,-32} {clip.length:0.00} s  speed {row.Speed:0.00} m/s  going {Mathf.Atan2(use.x, use.z) * Mathf.Rad2Deg:+0;-0;0} deg  (stance foot {v.magnitude:0.00}, root travel {rm.magnitude:0.00} m/s)");
-                    else Log($"  {kv.Key,-32} {clip.length:0.00} s  {(clip.isLooping ? "loop" : "once")}");
+                    else if (!kv.Key.StartsWith("roll")) Log($"  {kv.Key,-32} {clip.length:0.00} s  {(clip.isLooping ? "loop" : "once")}");
                 }
             }
             return table;
@@ -230,8 +264,8 @@ namespace GE.Survival.AnimMix.EditorTools
         {
             AssetDatabase.DeleteAsset(Controller);
             var ctl = AnimatorController.CreateAnimatorControllerAtPath(Controller);
-            foreach (var p in new[] { "DirX", "DirY", "Gait", "Rate", "Aim", "GripL", "GripR" }) ctl.AddParameter(p, AnimatorControllerParameterType.Float);
-            var ps = ctl.parameters; foreach (var p in ps) if (p.name == "Rate" || p.name == "DirY") p.defaultFloat = 1f; ctl.parameters = ps;
+            foreach (var p in new[] { "DirX", "DirY", "Gait", "Rate", "Aim", "GripL", "GripR", "RollRate" }) ctl.AddParameter(p, AnimatorControllerParameterType.Float);
+            var ps = ctl.parameters; foreach (var p in ps) if (p.name == "Rate" || p.name == "DirY" || p.name == "RollRate") p.defaultFloat = 1f; ctl.parameters = ps;
             int missing = 0;
             AnimationClip C(string n) { if (clips.TryGetValue(n, out var c)) return c; missing++; Log("  controller: clip missing: " + n); return null; }
 
@@ -254,6 +288,10 @@ namespace GE.Survival.AnimMix.EditorTools
             var sm = ctl.layers[0].stateMachine;
             void One(string state, string clip) { var st = sm.AddState(state); st.motion = C(clip); }
             One("Turn L", "turn 90 left"); One("Turn R", "turn 90 right"); One("CrouchTurn L", "crouching turn 90 left"); One("CrouchTurn R", "crouching turn 90 right");
+            // ANIM-1d: the rolls (the game's dive). Roll R is Roll Left mirrored. Their speed is RollRate.
+            void RollState(string state, string clip, bool mirror) { var st = sm.AddState(state); st.motion = C(clip); st.mirror = mirror; st.speedParameter = "RollRate"; st.speedParameterActive = true; }
+            RollState("Roll F1", "roll dive", false); RollState("Roll F2", "roll running dive", false); RollState("Roll F3", "roll stand", false); RollState("Roll F4", "roll sprint", false);
+            RollState("Roll L", "roll left", false); RollState("Roll R", "roll left", true);
             One("JumpUp", "jump up"); One("Fall", "jump loop"); One("Land", "jump down");
             string[] deaths = { "death from the front", "death from the back", "death from right", "death from front headshot", "death from back headshot", "death crouching headshot front" };
             for (int i = 0; i < deaths.Length; i++) One("Death " + i, deaths[i]);

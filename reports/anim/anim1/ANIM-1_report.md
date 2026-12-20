@@ -2,6 +2,34 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1d item 4 (the dodge is a real roll), gaps first
+
+Bench only. `MoveAct.cs` is not edited: it still starts the dive, moves the capsule and takes the stamina; `MixBody` plays a roll clip, takes out MoveAct's 85-degree tip, and (bench default) stretches the dive's timing on its own MoveAct instance for the length of the roll, then puts it back.
+
+Gaps:
+1. **The roll is about twice as long as the current dodge.** Current dodge: 3.0 m in 0.45 s, then 0.80 s down = 1.25 s. The clips at their own speed: Dive Roll 2.37 s, Running Dive Roll 2.07 s, Roll Left 2.50 s. Bench default is the clip's own timing (travel over the first 75%, get up on the spot in the last 25%). Slider "roll > timing" = 0 gives the game's 0.45 + 0.80 s with the clip squeezed to x1.89 (stills `anim1_39_roll_game_timing_*`): it reads as a fast-forward. This is a game-feel choice for the director: long real roll, or short dodge. Playback slider 0.6..1.6 is there to try the middle.
+2. **Distance is the same as the current dodge**, because the same code moves the body: 3.23 m from a walk, 3.54 m from a run (asked 3.00; the rest is carried speed). The clips' own travel was 3.65 m (Dive Roll), 4.40 m (Running Dive Roll), 1.22 m (Roll Left, a roll over the shoulder nearly on the spot). So forward rolls cover 12-20% less ground than the clip was made for (not seen: no planted feet in a roll), and the side roll is dragged 3.2 m over the ground while the clip rolls once: it slides. A side dodge wants about 1.2-1.5 m, or a longer side-roll clip.
+3. **Roll right (Roll Left mirrored) holds the rifle badly.** The rifle rides the right hand, which in the mirror does the left hand's motion: the gun swings up one-handed over the body. The left hand lets go for this roll (it could not reach: 58 cm). Needs a real right-roll rifle clip, or the rifle moved to the left hand for the roll.
+4. No backward roll clip: a dive backward turns him round and rolls forward along the dive (he ends facing away from the aim, then turns back).
+5. With the game's timing the main game would also need `diveS`/`getUpS` raised to show the full roll; that is MoveAct's (not mine), not changed.
+6. Not checked on slopes or stairs; feet IK is off for the roll.
+
+Picks (what reads best):
+- forward, standing or walking: **Dive Roll** (rifle clip; left wrist stays within 1.4 cm of the fore-end).
+- forward, running or sprinting (over 2.8 m/s): **Running Dive Roll** (rifle clip; wrist within 4.4 cm).
+- left: **Roll Left**; right: Roll Left mirrored (gap 3).
+- Not used, on the slider to look at: Stand To Roll and Sprinting Forward Roll are bare-hand clips (hands 52-54 cm apart, the rifle cannot be held two-handed); Sprinting Forward Roll is the only short one (1.17 s) and would fit the game's 1.25 s dodge best if Art gave it a rifle hold.
+
+Numbers (gate, `anim1_gate.txt` lines "roll ..."): all 8 rolls began, body kept upright by the code, dive timing put back after each, 0 errors, GATE PASSED.
+
+Stills: `anim1_33_roll_forward_*`, `34_roll_forward_run_*`, `35_roll_left_*`, `36_roll_right_*`, `37_roll_stand_to_roll_*`, `38_roll_sprint_roll_*`, `39_roll_game_timing_*`. Clip (not in git): `anim1d4_motion.mp4` in the notes folder, rolls from 34.7 s.
+
+Sliders (group "roll"): forward clip 0 auto / 1-4, timing own or game's, playback, travel share, left hand on the fore-end.
+
+### ANIM-2 sets: import check only (not wired, not committed)
+
+`anim2_import_check.txt`: 117 FBX (Action_Adventure_22: 23, Farming_25: 26, Male_Locomotion_10: 11, Melee_Axe_47: 48, Singles_14/climb: 5, Singles_14/pickup: 4) imported as Humanoid on the clip rig's avatar: **117 ok, 0 broken, 0 without a take**. Not checked: how each looks on the body (only that it imports clean). The throw-away copy is deleted; `MixImport.ImportCheckAndQuit` stays for re-runs.
+
 ## ANIM-1d (director's bench verdict: left hand, aim, fast spin), gaps first
 
 Gaps:

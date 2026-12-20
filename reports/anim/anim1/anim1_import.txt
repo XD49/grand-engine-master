@@ -4,7 +4,7 @@ body: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03_zoned.fbx: Hum
   fingers: 12 mapped: Left Thumb Proximal=LeftHandThumb1, Left Thumb Intermediate=LeftHandThumb2, Left Thumb Distal=LeftHandThumb3, Left Index Proximal=LeftHandIndex1, Left Index Intermediate=LeftHandIndex2, Left Index Distal=LeftHandIndex3, Right Thumb Proximal=RightHandThumb1, Right Thumb Intermediate=RightHandThumb2, Right Thumb Distal=RightHandThumb3, Right Index Proximal=RightHandIndex1, Right Index Intermediate=RightHandIndex2, Right Index Distal=RightHandIndex3
   skin bones not in the Humanoid map (they hold their bind pose): HeadTop_End, LeftHandThumb4, LeftHandIndex4, RightHandThumb4, RightHandIndex4, LeftToe_End, RightToe_End
 clip rig: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03.fbx (Mixamo's own T-pose file): the 49 clips copy its avatar; the zoned body has an 'Armature' node above the Hips, so its avatar cannot be copied onto the Mixamo files. The clips reach the zoned body by Humanoid retargeting.
-clips: 49 of 49 imported as Humanoid (49 on the body's avatar, 0 on their own avatar); looping: 37; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
+clips: 54 of 54 imported as Humanoid (54 on the body's avatar, 0 on their own avatar); looping: 37; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
 measure: humanScale 1.038; speed = how fast the stance foot goes back under the body, in place
   crouching turn 90 left           1.27 s  once
   crouching turn 90 right          1.27 s  once
@@ -21,6 +21,11 @@ measure: humanScale 1.038; speed = how fast the stance foot goes back under the 
   jump down                        0.67 s  once
   jump loop                        0.93 s  loop
   jump up                          0.53 s  once
+  roll dive                        2.37 s  once; its own travel (dropped: the dive moves the body): 3.65 m, going 0 deg from its front
+  roll left                        2.50 s  once; its own travel (dropped: the dive moves the body): 1.22 m, going -100 deg from its front
+  roll running dive                2.07 s  once; its own travel (dropped: the dive moves the body): 4.40 m, going +2 deg from its front
+  roll sprint                      1.17 s  once; its own travel (dropped: the dive moves the body): 4.85 m, going -2 deg from its front
+  roll stand                       2.37 s  once; its own travel (dropped: the dive moves the body): 4.39 m, going 0 deg from its front
   run backward                     0.50 s  speed 4.73 m/s  going +180 deg  (stance foot 3.99, root travel 4.73 m/s)
   run backward left                0.50 s  speed 4.71 m/s  going -135 deg  (stance foot 3.92, root travel 4.71 m/s)
   run backward right               0.50 s  speed 4.72 m/s  going +135 deg  (stance foot 3.28, root travel 4.72 m/s)
@@ -57,11 +62,11 @@ measure: humanScale 1.038; speed = how fast the stance foot goes back under the 
   walk right                       1.00 s  speed 1.85 m/s  going +90 deg  (stance foot 1.85, root travel 1.88 m/s)
 hand poses: 4 of 4 imported as Humanoid on the clip rig's avatar: Grip_L_foreend, Grip_R_pistolgrip, Hand_relaxed_L, Hand_relaxed_R
 controller: 2 hand layers (fingers and thumb of one hand each: relaxed .. grip)
-controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 17 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 49 clips
+controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 23 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 54 clips
 prefab: Assets/_Survival/Anim/Mix/Mannequin_v03.prefab (a variant of the FBX: the 15 zone meshes are its children; a garment hides a zone by turning its renderer off), grey material on
 rifle fit, right: the rifle moved 5.8 cm so the pistol grip stands in the closed fist; the fingers' curl axis is 12 deg off the rifle's upright (the grip box leans 18)
 rifle fit, left: the wrist's place moved 4.8 cm and turned 27 deg from the clip's own hand, so the fore-end lies in the cupped fingers, 24 cm ahead of the grip hand
-rifle at the ready ('idle'): points -16 deg from the body's front, +5 deg up; the spine takes out 60% of -16
+rifle at the ready ('idle'): points -16 deg from the body's front, +5 deg up; the spine takes out 85% of -16
 thumbs: Art's joint turns read from the pose files: L 3/3, R 3/3 (3 each = found)
 rifle: from 'idle aiming': palms 0.26 m apart; the line points -16 deg from the body's front, +5 deg up; right palm 1.30 m high, head 1.51 m; right-hand bone scale 1
 natural speed (playback 1) by gait and direction, m/s:

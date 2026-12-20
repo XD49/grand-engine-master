@@ -218,6 +218,18 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return GateInput.Tap(Key.Space); yield return Seconds(0.25f); yield return Shot("24_climb", 1); GateInput.Hold(Key.W, false); yield return Seconds(2f);
             Log($"climb (Space at the 1.0 m ledge): now at {H.Player.transform.position.y:0.00} m, climbs {(MoveAct.I ? MoveAct.I.Climbs : -1)}, note '{(MoveAct.I ? MoveAct.I.LedgeNote : "")}'");
 
+            // ---- ANIM-1d item 4: the rolls ----
+            { var set = H.MixCopy; var rows = string.Join("; ", set.clips.Where(c => c.name.StartsWith("roll")).Select(c => $"'{c.name}' {c.length:0.00} s, own travel {c.Speed * c.length:0.00} m"));
+              Log($"roll clips: {rows}. The game's dive: {MoveAct.I.settings.diveM:0.0} m in {MoveAct.I.settings.diveS:0.00} s, then {MoveAct.I.settings.getUpS:0.00} s down; timing used here: {(set.rollOwnTiming ? "the clip's own" : "the game's")}"); }
+            yield return Roll("forward from a walk", new[] { Key.W }, false, "33_roll_forward");
+            yield return Roll("forward from a run", new[] { Key.W }, true, "34_roll_forward_run");
+            yield return Roll("left", new[] { Key.A }, false, "35_roll_left");
+            yield return Roll("right", new[] { Key.D }, false, "36_roll_right");
+            yield return Roll("backward", new[] { Key.S }, false, null);
+            for (int pick = 3; pick <= 4; pick++) { H.MixCopy.rollForward = pick; yield return Roll(pick == 3 ? "forward, Stand To Roll" : "forward, Sprinting Forward Roll", new[] { Key.W }, pick == 4, pick == 3 ? "37_roll_stand_to_roll" : "38_roll_sprint_roll"); }
+            H.MixCopy.rollForward = 0f;
+            { H.MixCopy.rollOwnTiming = false; yield return Roll("forward, the game's dive timing", new[] { Key.W }, false, "39_roll_game_timing"); H.MixCopy.rollOwnTiming = true; }
+
             // ---- deaths ----
             yield return Home();
             for (int k = 0; k < 6; k++)
@@ -256,6 +268,9 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
             Mark("turn in place"); yield return Turn(150f, 2.2f); yield return Seconds(1.2f); yield return Turn(-150f, 2.2f); yield return Seconds(1.0f);
             Mark("RMB down, fast 360 spin right, then left; RMB up"); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f); yield return Turn(360f, 0.45f); yield return Seconds(1.3f); yield return Turn(-360f, 0.45f); yield return Seconds(1.3f); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f);
+            Mark("rolls: forward (walk), forward (run), left, right");
+            foreach (var kk in new[] { (Key.W, false), (Key.W, true), (Key.A, false), (Key.D, false) })
+            { yield return Home(); if (kk.Item2) GateInput.Hold(Key.LeftShift, true); GateInput.Hold(kk.Item1, true); yield return Seconds(kk.Item2 ? 1.2f : 0.6f); yield return GateInput.Tap(Key.LeftCtrl); GateInput.Hold(kk.Item1, false); GateInput.Hold(Key.LeftShift, false); float tr = Time.time; yield return null; while (MoveAct.Busy && Time.time - tr < 5f) yield return null; yield return Seconds(0.5f); }
             Mark("stairs, deck, fall off"); H.GoTo(MixPlayHost.StairAt + new Vector3(0f, 0f, -1.5f), 0f); yield return Seconds(0.4f);
             GateInput.Hold(Key.W, true); float tf = Time.time; bool fell = false; while (Time.time - tf < 9f) { if (M.Falling) fell = true; if (fell && !M.Falling) break; yield return null; }
             yield return Seconds(0.5f); GateInput.Hold(Key.W, false); yield return Seconds(1.0f);
@@ -331,6 +346,29 @@ namespace GE.Survival.AnimMix.EditorTools
 
         // a still: view 0 the game camera as it stands; 1 from the body's right side; 2 from its front
         static Vector3 spinCam, spinAt;
+        // ANIM-1d item 4: the game's dive (Left Ctrl with a direction held) plays a roll clip
+        static IEnumerator Roll(string label, Key[] keys, bool run, string stills)
+        {
+            yield return Home(); if (run) GateInput.Hold(Key.LeftShift, true);
+            foreach (var k in keys) GateInput.Hold(k, true); yield return Seconds(run ? 1.2f : 0.5f);
+            var p0 = H.Player.transform.position; var v = H.Player.Controller.velocity; v.y = 0f; var d = v.sqrMagnitude > 0.01f ? v.normalized : M.transform.forward; float before = M.Speed;
+            var act = MoveAct.I; int dives0 = act.Dives; float gameDive = act.settings.diveS, gameUp = act.settings.getUpS;
+            GateInput.Hold(Key.LeftCtrl, true); int w = 0; while (!M.Rolling && w++ < 20) yield return null; GateInput.Hold(Key.LeftCtrl, false);
+            foreach (var k in keys) GateInput.Hold(k, false); GateInput.Hold(Key.LeftShift, false);
+            if (!M.Rolling) { Log($"roll {label}: NO roll began (dives {act.Dives - dives0}, act {act.Now}, state {M.State})"); fails.Add($"roll {label}: did not begin"); yield break; }
+            string state = M.State, clip = M.RollClip; float len = M.RollLength, rate = M.RollRate, usedDive = act.settings.diveS, usedUp = act.settings.getUpS;
+            var side = Vector3.Cross(Vector3.up, d); spinAt = p0 + d * 1.5f + Vector3.up * 0.8f; spinCam = spinAt + side * 6.2f + Vector3.up * 0.9f;
+            float t0 = Time.time, minUp = 1f, lowHead = 9f, handOff = 0f; int shot = 0, f = 0; var head = M.Anim.GetBoneTransform(HumanBodyBones.Head);
+            while (MoveAct.Busy && Time.time - t0 < 5f)
+            {
+                if (stills != null && f % 9 == 0 && shot < 10) yield return Shot($"{stills}_{shot++}", 6); else yield return null; f++;
+                minUp = Mathf.Min(minUp, M.transform.up.y); if (head) lowHead = Mathf.Min(lowHead, head.position.y - H.Player.transform.position.y); handOff = Mathf.Max(handOff, M.LeftHandError);
+            }
+            float busyS = Time.time - t0; var moved = H.Player.transform.position - p0; moved.y = 0f; yield return Seconds(0.5f);
+            Log($"roll {label}: state {state}, clip '{clip}' {len:0.00} s at x{rate:0.00}; speed before {before:0.00} m/s; busy {busyS:0.00} s (dash {usedDive:0.00} s + up {usedUp:0.00} s; the game's own dive: {gameDive:0.00} + {gameUp:0.00}); moved {moved.magnitude:0.00} m (dive asked {act.LastDiveWant:0.00}); body kept upright by the code: {(minUp > 0.99f ? "yes (the tip is taken out)" : $"NO, up.y fell to {minUp:0.00}")}; head down to {lowHead:0.00} m; left wrist off the fore-end up to {handOff * 100f:0.0} cm; after: state {M.State}, timing back to {act.settings.diveS:0.00} + {act.settings.getUpS:0.00}");
+            if (minUp < 0.99f) fails.Add($"roll {label}: the body was tipped");
+            if (Mathf.Abs(act.settings.diveS - gameDive) > 1e-4f) fails.Add($"roll {label}: the dive's timing was not put back");
+        }
         // ANIM-1d: a fast camera spin (deg in secs), standing or walking, aiming or not: the twist must keep its sign and its cap
         static IEnumerator Spin(string label, float deg, float secs, string stills)
         {

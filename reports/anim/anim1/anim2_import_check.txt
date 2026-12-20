@@ -1,0 +1,130 @@
+ANIM-2 import check (not wired): 117 FBX under Assets/_Survival/Anim/Mix/_ImportCheck, imported as Humanoid with the clip rig's avatar (Mannequin_v03.fbx, as the rifle set): 117 ok, 0 broken, 0 without an animation take
+
+== Action_Adventure_22
+  ok      cover to stand (2)                           1.10 s  Humanoid
+  ok      cover to stand                               1.50 s  Humanoid
+  ok      crouched sneaking left                       1.27 s  Humanoid
+  ok      crouched sneaking right                      1.10 s  Humanoid
+  ok      falling idle                                 0.67 s  Humanoid
+  ok      falling to roll                              1.47 s  Humanoid
+  ok      hard landing                                 2.00 s  Humanoid
+  ok      idle (2)                                     9.97 s  Humanoid
+  ok      idle (3)                                     3.27 s  Humanoid
+  ok      idle (4)                                     2.43 s  Humanoid
+  ok      idle (5)                                     2.23 s  Humanoid
+  ok      idle                                         3.97 s  Humanoid
+  ok      jumping up                                   0.23 s  Humanoid
+  ok      left cover sneak                             1.13 s  Humanoid
+  ok      left turn                                    1.03 s  Humanoid
+  ok      Mannequin_v03                                0.03 s  Humanoid
+  ok      right cover sneak                            1.10 s  Humanoid
+  ok      right turn                                   1.00 s  Humanoid
+  ok      run to stop                                  0.80 s  Humanoid
+  ok      running                                      0.70 s  Humanoid
+  ok      stand to cover (2)                           0.93 s  Humanoid
+  ok      stand to cover                               0.87 s  Humanoid
+  ok      walking                                      1.03 s  Humanoid
+
+== Farming_25
+  ok      box idle                                     6.30 s  Humanoid
+  ok      box turn (2)                                 1.10 s  Humanoid
+  ok      box turn                                     1.53 s  Humanoid
+  ok      box walk arc                                 1.23 s  Humanoid
+  ok      cow milking                                  4.50 s  Humanoid
+  ok      dig and plant seeds                          5.40 s  Humanoid
+  ok      holding idle                                 5.70 s  Humanoid
+  ok      holding turn left                            1.20 s  Humanoid
+  ok      holding turn right                           1.30 s  Humanoid
+  ok      holding walk                                 1.37 s  Humanoid
+  ok      kneeling idle                                4.17 s  Humanoid
+  ok      Mannequin_v03                                0.03 s  Humanoid
+  ok      pick fruit (2)                               6.13 s  Humanoid
+  ok      pick fruit (3)                               7.07 s  Humanoid
+  ok      pick fruit                                   8.00 s  Humanoid
+  ok      plant a plant                                7.37 s  Humanoid
+  ok      plant tree                                   9.13 s  Humanoid
+  ok      pull plant (2)                               4.73 s  Humanoid
+  ok      pull plant                                   4.67 s  Humanoid
+  ok      watering                                     5.60 s  Humanoid
+  ok      wheelbarrow dump                             6.20 s  Humanoid
+  ok      wheelbarrow idle                             1.47 s  Humanoid
+  ok      wheelbarrow walk (2)                         0.97 s  Humanoid
+  ok      wheelbarrow walk turn (2)                    1.07 s  Humanoid
+  ok      wheelbarrow walk turn                        1.07 s  Humanoid
+  ok      wheelbarrow walk                             0.97 s  Humanoid
+
+== Male_Locomotion_10
+  ok      idle                                         8.23 s  Humanoid
+  ok      jump                                         1.83 s  Humanoid
+  ok      left strafe walking                          1.03 s  Humanoid
+  ok      left strafe                                  0.67 s  Humanoid
+  ok      left turn 90                                 0.90 s  Humanoid
+  ok      Mannequin_v03                                0.03 s  Humanoid
+  ok      right strafe walking                         1.03 s  Humanoid
+  ok      right strafe                                 0.67 s  Humanoid
+  ok      right turn 90                                0.93 s  Humanoid
+  ok      standard run                                 0.73 s  Humanoid
+  ok      walking                                      1.03 s  Humanoid
+
+== Melee_Axe_47
+  ok      crouch idle                                  1.63 s  Humanoid
+  ok      crouch to standing idle                      0.60 s  Humanoid
+  ok      Mannequin_v03                                0.03 s  Humanoid
+  ok      standing block idle                          1.83 s  Humanoid
+  ok      standing block react large                   1.00 s  Humanoid
+  ok      standing disarm over shoulder                1.60 s  Humanoid
+  ok      standing disarm underarm                     1.70 s  Humanoid
+  ok      standing idle looking ver. 1                 11.27 s  Humanoid
+  ok      standing idle looking ver. 2                 7.83 s  Humanoid
+  ok      standing idle                                1.70 s  Humanoid
+  ok      standing jump                                1.70 s  Humanoid
+  ok      standing melee attack 360 high               3.17 s  Humanoid
+  ok      standing melee attack 360 low                2.47 s  Humanoid
+  ok      standing melee attack backhand               3.17 s  Humanoid
+  ok      standing melee attack downward               2.27 s  Humanoid
+  ok      standing melee attack horizontal             2.40 s  Humanoid
+  ok      standing melee attack kick ver. 1            1.87 s  Humanoid
+  ok      standing melee attack kick ver. 2            1.40 s  Humanoid
+  ok      standing melee combo attack ver. 1           4.67 s  Humanoid
+  ok      standing melee combo attack ver. 2           4.20 s  Humanoid
+  ok      standing melee combo attack ver. 3           2.73 s  Humanoid
+  ok      standing melee run jump attack               3.67 s  Humanoid
+  ok      standing react large from left               1.00 s  Humanoid
+  ok      standing react large from right              1.70 s  Humanoid
+  ok      standing react large gut                     1.60 s  Humanoid
+  ok      standing run back                            0.80 s  Humanoid
+  ok      standing run forward                         0.73 s  Humanoid
+  ok      standing taunt battlecry                     2.83 s  Humanoid
+  ok      standing taunt chest thump                   2.73 s  Humanoid
+  ok      standing turn left 90                        1.73 s  Humanoid
+  ok      standing turn right 90                       1.63 s  Humanoid
+  ok      standing walk back                           1.37 s  Humanoid
+  ok      standing walk forward                        1.33 s  Humanoid
+  ok      standing walk left                           1.23 s  Humanoid
+  ok      standing walk right                          1.27 s  Humanoid
+  ok      unarmed equip over shoulder                  1.67 s  Humanoid
+  ok      unarmed equip underarm                       1.10 s  Humanoid
+  ok      unarmed idle looking ver. 1                  11.07 s  Humanoid
+  ok      unarmed idle looking ver. 2                  7.53 s  Humanoid
+  ok      unarmed idle                                 1.90 s  Humanoid
+  ok      unarmed jump running                         1.40 s  Humanoid
+  ok      unarmed jump                                 2.13 s  Humanoid
+  ok      unarmed run back                             0.77 s  Humanoid
+  ok      unarmed run forward                          0.80 s  Humanoid
+  ok      unarmed turn left 90                         1.47 s  Humanoid
+  ok      unarmed turn right 90                        1.50 s  Humanoid
+  ok      unarmed walk back                            1.30 s  Humanoid
+  ok      unarmed walk forward                         1.37 s  Humanoid
+
+== Singles_14_climb
+  ok      Climbing Down Wall                           2.00 s  Humanoid
+  ok      Climbing Down                                3.43 s  Humanoid
+  ok      Climbing Up Wall                             2.00 s  Humanoid
+  ok      Climbing                                     2.27 s  Humanoid
+  ok      Freehang Climb                               3.87 s  Humanoid
+
+== Singles_14_pickup
+  ok      Lifting Object                               11.50 s  Humanoid
+  ok      Picking Up Object                            3.43 s  Humanoid
+  ok      Picking Up                                   9.57 s  Humanoid
+  ok      Throw Object                                 4.87 s  Humanoid

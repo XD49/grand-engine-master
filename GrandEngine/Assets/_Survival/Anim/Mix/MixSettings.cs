@@ -73,6 +73,13 @@ namespace GE.Survival.AnimMix
         [Tooltip("The hips follow in, s")] public float hipDampS = 0.08f;
         [Tooltip("A foot on the ground tilts to the slope by this share")] public float footTilt = 0.8f;
 
+        [Header("Roll (ANIM-1d item 4: the game's dive plays a roll clip; MoveAct still moves the body)")]
+        [Tooltip("Forward roll clip: 0 auto (Running Dive Roll when running, else Dive Roll), 1 Dive Roll, 2 Running Dive Roll, 3 Stand To Roll, 4 Sprinting Forward Roll")] public float rollForward = 0f;
+        [Tooltip("1: the dive takes the roll clip's own time (the travel spread over the rolling part); 0: the game's dive timing, the clip squeezed into it")] public bool rollOwnTiming = true;
+        [Tooltip("Roll playback (own timing)")] public float rollRate = 1f;
+        [Tooltip("Own timing: the body travels during this share of the clip, then gets up on the spot")] public float rollTravelShare = 0.75f;
+        [Tooltip("Left hand kept on the fore-end through the roll")] public float rollLeftHand = 1f;
+
         [Header("Bench only")]
         [Tooltip("Crouched: this share of the walk speed")] public float crouchShare = 0.8f;
         [Tooltip("Hop (J): this high, m, in this long, s")] public float hopM = 0.45f, hopS = 0.6f;

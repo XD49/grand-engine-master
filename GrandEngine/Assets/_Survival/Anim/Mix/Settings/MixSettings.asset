@@ -74,6 +74,26 @@ MonoBehaviour:
     vx: 0.5182854
     vz: 0.38036475
     length: 0.53333336
+  - name: roll dive
+    vx: -0.00094724493
+    vz: 1.5424883
+    length: 2.3666668
+  - name: roll left
+    vx: -0.48128125
+    vz: -0.088082604
+    length: 2.5000002
+  - name: roll running dive
+    vx: 0.07637062
+    vz: 2.1260061
+    length: 2.0666668
+  - name: roll sprint
+    vx: -0.15215103
+    vz: 4.158544
+    length: 1.1666667
+  - name: roll stand
+    vx: 0.0028836695
+    vz: 1.85311
+    length: 2.3666668
   - name: run backward
     vx: 0.0075527965
     vz: -4.728064
@@ -229,6 +249,15 @@ MonoBehaviour:
   pitchRelaxed: 0
   aimLayer: 1
   aimS: 0.12
+  twistRelaxed: 0
+  twistMax: 70
+  leftSocket: 1
+  leftAlong: 0.3
+  leftAcross: 0.03
+  leftGap: 0.012
+  leftFingerYaw: 35
+  leftRoll: 0
+  elbowDown: 0.8
   gripPos: {x: -0.02299849, y: 0.07625109, z: 0.037380762}
   gripRot: {x: -0.3735995, y: 0.5075949, z: 0.49005178, w: 0.6021797}
   leftPos: {x: -0.018348398, y: 0.0069158105, z: 0.23574892}
@@ -265,10 +294,16 @@ MonoBehaviour:
   plantSpeedMin: 0.35
   lockReleaseDist: 0.25
   lockBlendOut: 0.12
+  crouchLockLoose: 2
   groundFeet: 1
   maxHipDrop: 0.12
   hipDampS: 0.08
   footTilt: 0.8
+  rollForward: 0
+  rollOwnTiming: 1
+  rollRate: 1
+  rollTravelShare: 0.75
+  rollLeftHand: 1
   crouchShare: 0.8
   hopM: 0.45
   hopS: 0.6

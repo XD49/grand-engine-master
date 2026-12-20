@@ -35,6 +35,7 @@ namespace GE.Survival.AnimMix
         public string State { get; private set; } = "";
         public int Turns { get; private set; }
         public bool Falling => falling;
+        public bool Rolling => rolling; public string RollClip { get; private set; } = ""; public float RollRate { get; private set; } = 1f; public float RollLength { get; private set; }
         public float TwistRaw => twistC;                  // the whole angle between the hips and the aim, deg, never wrapped through the back
         public float GunLag { get; private set; }         // deg the body's front (hips + capped twist) is behind the aim
         public float PitchApplied { get; private set; }   // deg of camera pitch put into the spine this frame
@@ -64,6 +65,9 @@ namespace GE.Survival.AnimMix
         string aimState = "";
         float turnT = -1f, turnDur, turnFrom, settleT, twistC; int turnSign; bool restartTurn;
         Vector3 knuckleL, fingerL, palmL; bool haveHandL;
+        MoveAct act; bool rollMirror; bool rolling, rollYawPending, timingHeld; float rollYaw, keepDiveS, keepGetUpS, freeSpeed;
+        static readonly int pRollRate = Animator.StringToHash("RollRate");
+        static readonly string[] RollF = { "", "roll dive", "roll running dive", "roll stand", "roll sprint" };
         float airT, hopT = -1f, landUntil = -1f; bool falling;
         float ikW, gripL, gripR; int layerL = -1, layerR = -1;
         public float GripL => gripL; public float GripR => gripR; public bool HandLayers => layerL >= 0 && layerR >= 0;
@@ -138,6 +142,24 @@ namespace GE.Survival.AnimMix
             return g;
         }
 
+        // the dive began: pick the roll by where it goes against the body's front, and turn the body so the clip rolls along it
+        void StartRoll(Vector3 v)
+        {
+            var s = Settings; var d = v.sqrMagnitude > 0.04f ? v.normalized : transform.forward; float dyaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, rel = Mathf.DeltaAngle(BodyYaw, dyaw);
+            string state, clip; rollMirror = false;
+            if (Mathf.Abs(rel) > 50f && Mathf.Abs(rel) < 130f) { bool left = rel < 0f; state = left ? "Roll L" : "Roll R"; clip = "roll left"; rollMirror = !left; rollYaw = dyaw + (left ? 90f : -90f); }
+            else { int pick = Mathf.Clamp(Mathf.RoundToInt(s.rollForward), 0, 4); if (pick == 0) pick = freeSpeed > 2.8f ? 2 : 1; clip = RollF[pick]; state = "Roll F" + pick; rollYaw = dyaw; } // a dive backward: he turns and rolls forward (no backward roll clip)
+            float len = Len(clip), total = act.settings.diveS + act.settings.getUpS;
+            if (s.rollOwnTiming)
+            {
+                RollRate = Mathf.Clamp(s.rollRate, 0.5f, 2f); float t = len / RollRate, share = Mathf.Clamp(s.rollTravelShare, 0.2f, 0.95f);
+                keepDiveS = act.settings.diveS; keepGetUpS = act.settings.getUpS; timingHeld = true; act.settings.diveS = t * share; act.settings.getUpS = t * (1f - share);
+            }
+            else RollRate = Mathf.Clamp(len / Mathf.Max(0.2f, total), 0.3f, 3f);
+            RollClip = clip; RollLength = len; rolling = true; turnT = -1f;
+            Anim.SetFloat(pRollRate, RollRate); Go(state, 0.08f, true);
+        }
+
         void Go(string state, float fade, bool restart = false) { if (State == state && !restart) return; State = state; if (restart) Anim.CrossFadeInFixedTime(state, fade, 0, 0f); else Anim.CrossFadeInFixedTime(state, fade, 0); }
         float Len(string clip) { var c = Settings.Find(clip); return c != null && c.length > 0.05f ? c.length : 0.8f; }
 
@@ -148,14 +170,20 @@ namespace GE.Survival.AnimMix
             Walker.SetSpeedShare(this, Crouched && !Dead ? s.crouchShare : 1f);
             var v = Walker.Controller.velocity; v.y = 0f; Speed = v.magnitude; bool moving = Speed > s.moveFrom && !Dead;
             float aimYaw = Cam ? Cam.Yaw : Walker.Yaw; bool busy = MoveAct.Busy;
+            // ---- the roll: the game's dive (MoveAct: it moves the capsule and tips this body) plays a roll clip instead of the tip ----
+            if (!act) act = Walker.GetComponent<MoveAct>();
+            bool diving = act && !Dead && (act.Now == MoveAct.Act.Dive || act.Now == MoveAct.Act.Prone);
+            if (diving && !rolling) StartRoll(v);
+            else if (!diving && rolling) { rolling = false; rollYawPending = true; if (timingHeld && act) { act.settings.diveS = keepDiveS; act.settings.getUpS = keepGetUpS; } timingHeld = false; }
+            if (!busy) freeSpeed = Speed;
 
             // ---- facing ----
             // ANIM-1d: the angle between the hips and the aim is kept whole (twistC, never wrapped through the back), so a fast spin
             // past 180 keeps its sign; the body follows it the same way round at no more than faceDegS; the spine takes at most twistMax.
-            if (busy) { wasBusy = true; twistC = 0f; }
+            if (busy) { wasBusy = true; twistC = 0f; if (rolling) transform.rotation = Quaternion.Euler(0f, rollYaw, 0f); }
             else
             {
-                if (wasBusy) { wasBusy = false; BodyYaw = transform.eulerAngles.y; twistC = Mathf.DeltaAngle(BodyYaw, aimYaw); }
+                if (wasBusy) { wasBusy = false; BodyYaw = rollYawPending ? rollYaw : transform.eulerAngles.y; rollYawPending = false; twistC = Mathf.DeltaAngle(BodyYaw, aimYaw); }
                 if (Dead) { twistC = 0f; }
                 else if (!FaceAim) { BodyYaw = Walker.transform.eulerAngles.y; turnT = -1f; twistC = 0f; }
                 else
@@ -215,7 +243,7 @@ namespace GE.Survival.AnimMix
             Anim.SetFloat(pDirX, dir.x); Anim.SetFloat(pDirY, dir.y); Anim.SetFloat(pGait, gaitNow); Anim.SetFloat(pRate, Rate);
 
             // ---- the state ----
-            if (!Dead)
+            if (!Dead && !rolling)
             {
                 if (hopT >= 0f) Go(hopT < Mathf.Min(s.hopS * 0.4f, Len("jump up")) ? "JumpUp" : "Fall", 0.1f);
                 else if (falling) Go("Fall", 0.15f);
@@ -235,7 +263,7 @@ namespace GE.Survival.AnimMix
 
             // ---- fingers: the right hand grips while it holds the rifle; the left while it is held on the fore-end; else relaxed ----
             float gs = dt / Mathf.Max(0.02f, s.gripS);
-            gripR = Mathf.MoveTowards(gripR, RifleOn && !Dead ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && !busy && s.leftHand > 0.5f ? 1f : 0f, gs);
+            gripR = Mathf.MoveTowards(gripR, RifleOn && !Dead ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && (!busy || (rolling && !rollMirror && s.rollLeftHand > 0.5f)) && s.leftHand > 0.5f ? 1f : 0f, gs);
             if (layerL >= 0) { Anim.SetFloat(pGripL, gripL); Anim.SetLayerWeight(layerL, s.handPose); }
             if (layerR >= 0) { Anim.SetFloat(pGripR, gripR); Anim.SetLayerWeight(layerR, s.handPose); }
 
@@ -252,6 +280,7 @@ namespace GE.Survival.AnimMix
         {
             if (!Anim || Settings == null) return;
             var s = Settings; bool busy = MoveAct.Busy; bool off = Dead || busy; PitchApplied = 0f;
+            if (rolling) transform.rotation = Quaternion.Euler(0f, rollYaw, 0f); // after MoveAct tipped the body: the clip does the rolling
             Feet(off || falling || hopT >= 0f || !Walker.Grounded);
             if (!off)
             {
@@ -277,7 +306,7 @@ namespace GE.Survival.AnimMix
                 else if (handR) Rifle.SetPositionAndRotation(handR.TransformPoint(s.gripPos), handR.rotation * s.gripRot);
             }
             Thumbs();
-            ikW = Mathf.MoveTowards(ikW, off || !RifleOn ? 0f : s.leftHand, Time.deltaTime / 0.2f);
+            ikW = Mathf.MoveTowards(ikW, (off && !(rolling && !Dead)) || !RifleOn ? 0f : s.leftHand * (rolling ? (rollMirror ? 0f : Mathf.Clamp01(s.rollLeftHand)) : 1f), Time.deltaTime / 0.2f);
             if (Rifle && handL && armL && foreL && ikW > 0.001f)
             {
                 var goal = Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown); var rot = Rifle.rotation * s.leftRot;
