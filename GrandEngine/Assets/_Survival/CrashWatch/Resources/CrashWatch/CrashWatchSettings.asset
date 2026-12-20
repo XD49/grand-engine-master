@@ -25,7 +25,7 @@ MonoBehaviour:
   artSeat: 0
   farCellM: 64
   farClipM: 7000
-  bodyShowFog: 0
+  bodyShowFog: 0.01
   bodyShowNight: 0
   landShowMul: 0.6
   bodyColour: {r: 0.34, g: 0.35, b: 0.37, a: 1}
@@ -33,5 +33,5 @@ MonoBehaviour:
   eyeColour: {r: 0.86, g: 0.93, b: 1, a: 1}
   eyeGlowMul: 6
   eyeMinDeg: 0.35
-  eyeDay: 0.55
-  eyeNight: 1
+  eyeDay: 0.3
+  eyeNight: 0.65

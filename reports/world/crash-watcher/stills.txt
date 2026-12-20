@@ -288,3 +288,18 @@ seed1_cw4_flakes_blizzard_level.png: crash site, blizzard, looking level (flakes
 seed1_cw4_flakes_blizzard_up.png: crash site, blizzard, looking up at the Watcher as the CW-3 stills did: beam SEEN (7386 px, strongest 34/255); source glow SEEN (216 px, strongest 27/255); body not seen (0 px, strongest 0/255)
 seed1_cw4_flakes_nightblizzard_level.png: crash site, nightblizzard, looking level (flakes against the land): beam SEEN (9846 px, strongest 136/255); source glow SEEN (423 px, strongest 165/255); body not seen (0 px, strongest 0/255)
 seed1_cw4_flakes_nightblizzard_up.png: crash site, nightblizzard, looking up at the Watcher as the CW-3 stills did: beam SEEN (8314 px, strongest 137/255); source glow SEEN (312 px, strongest 163/255); body not seen (0 px, strongest 0/255)
+seed1_cw6_dusk.png: the crash site at 20:05 (the start)
+seed1_cw6_midnight.png: the crash site at 00:00
+seed1_cw6_before_dawn.png: the crash site at 08:48
+seed1_cw6_inside_hull.png: from the reachable roofed spot in HULL_Tail, eye 1.0 m
+seed1_cw6_dusk.png: the crash site at 20:05 (the start)
+seed1_cw6_midnight.png: the crash site at 00:00
+seed1_cw6_before_dawn.png: the crash site at 06:24
+seed1_cw6_inside_hull.png: from the reachable roofed spot in HULL_Tail, eye 1.0 m
+seed1_cw6_dusk.png: the crash site at 20:05 (the start)
+seed1_cw6_midnight.png: the crash site at 00:00
+seed1_cw6_inside_hull.png: from the best sheltered roofed spot in HULL_Nose, eye 1.0 m
+seed1_cw6_dusk.png: the crash site at 20:05 (the start)
+seed1_cw6_midnight.png: the crash site at 00:00
+seed1_cw6_before_dawn.png: the crash site at 06:24
+seed1_cw6_inside_hull.png: from the best sheltered roofed spot in HULL_Nose, eye 1.0 m

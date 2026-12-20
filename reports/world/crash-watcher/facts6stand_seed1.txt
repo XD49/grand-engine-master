@@ -1,0 +1,10 @@
+=== WORLD-CW-6 walk, seed 1, the switch ON ===  walking downhill (yaw -140) for 160 s; lights in the scene: 17
+  state: crash site there, Watcher there; he stands where he woke; lights now 17, of them casting shadows 3
+    0- 20 s: 0 m out, +0 m; mean 4.7 ms, 95% 8.2, worst 40 ms; frames over 33 ms 2, over 50 ms 0 of 4109; GC runs 274, allocated 499 KB a frame; ms: GE.Chunks.Bake mean 0.0/worst 3 GE.Chunks.Flush mean 0.2/worst 17 GC.Collect mean 0.1/worst 3 Physics.Simulate mean 0.1/worst 4
+   20- 40 s: 0 m out, +0 m; mean 4.5 ms, 95% 7.3, worst 34 ms; frames over 33 ms 1, over 50 ms 0 of 4297; GC runs 282, allocated 490 KB a frame; ms: GE.Chunks.Bake mean 0.0/worst 3 GE.Chunks.Flush mean 0.2/worst 17 GC.Collect mean 0.1/worst 4
+   40- 60 s: 0 m out, +0 m; mean 4.5 ms, 95% 7.4, worst 33 ms; frames over 33 ms 1, over 50 ms 0 of 4348; GC runs 286, allocated 489 KB a frame; ms: GE.Chunks.Bake mean 0.0/worst 3 GE.Chunks.Flush mean 0.2/worst 16 GE.Chunks.Ring mean 0.0/worst 3 GC.Collect mean 0.1/worst 9 Physics.Simulate mean 0.1/worst 2
+   60- 80 s: 0 m out, +0 m; mean 4.3 ms, 95% 7.1, worst 36 ms; frames over 33 ms 2, over 50 ms 0 of 4577; GC runs 300, allocated 489 KB a frame; ms: GE.Chunks.Bake mean 0.0/worst 4 GE.Chunks.Flush mean 0.2/worst 18 GC.Collect mean 0.1/worst 10 Physics.Simulate mean 0.1/worst 5
+   80-100 s: 0 m out, +0 m; mean 4.4 ms, 95% 7.3, worst 33 ms; frames over 33 ms 1, over 50 ms 0 of 4479; GC runs 294, allocated 488 KB a frame; ms: GE.Chunks.Bake mean 0.0/worst 4 GE.Chunks.Flush mean 0.2/worst 16 GC.Collect mean 0.1/worst 4
+  100-120 s: 0 m out, +0 m; mean 4.4 ms, 95% 7.2, worst 37 ms; frames over 33 ms 1, over 50 ms 0 of 4385; GC runs 285, allocated 485 KB a frame; ms: GE.Chunks.Bake mean 0.0/worst 4 GE.Chunks.Flush mean 0.2/worst 16 GC.Collect mean 0.1/worst 3 Physics.Simulate mean 0.1/worst 4
+  120-140 s: 0 m out, +0 m; mean 4.4 ms, 95% 7.3, worst 31 ms; frames over 33 ms 0, over 50 ms 0 of 4468; GC runs 291, allocated 485 KB a frame; ms: GE.Chunks.Bake mean 0.0/worst 2 GE.Chunks.Flush mean 0.2/worst 15 GC.Collect mean 0.1/worst 8 Physics.Simulate mean 0.1/worst 3
+  walked 0 m

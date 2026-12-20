@@ -9,6 +9,7 @@ using GE.Survival.Terrain;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using GE.Survival.Core;
+using GE.Survival.Fire;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,20 +21,20 @@ namespace GE.Survival.CrashWatch.EditorTools
     public static class CwProbe
     {
         const string ScenePath = "Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity";
-        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, lite, off; static double t0; static int seed = 1, seedWas = 1; static string outDir, pre;
+        static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running, lite, off; static double t0; static int seed = 1, seedWas = 1; static string outDir, pre; static string tag6 = "";
         static float h0; static bool art0; static CrashWatchSettings set;
 
         public static void RunAndQuit()
         {
             var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-cwSeed");
             if (ai >= 0 && ai + 1 < args.Length && int.TryParse(args[ai + 1], out int sd)) seed = sd;
-            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0; cw4 = System.Array.IndexOf(args, "-cw4") >= 0; cw5 = System.Array.IndexOf(args, "-cw5") >= 0;
-            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = cw3 || cw4 || cw5 ? $"seed{seed}_" : $"cw2_seed{seed}_";
+            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0; cw4 = System.Array.IndexOf(args, "-cw4") >= 0; cw5 = System.Array.IndexOf(args, "-cw5") >= 0; cw6 = System.Array.IndexOf(args, "-cw6") >= 0; cw6walk = System.Array.IndexOf(args, "-cw6walk") >= 0;
+            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = cw3 || cw4 || cw5 || cw6 || cw6walk ? $"seed{seed}_" : $"cw2_seed{seed}_";
             set = CwTools.Prepare(); h0 = set.heightM; art0 = set.artSeat;
             CrashWatchRig.ForceOn = !off; CrashWatchRig.ShowOverride = -1f;
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; // in memory only
             EditorSceneManager.OpenScene(ScenePath);
-            running = true; jobs.Clear(); jobs.Push(cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
+            running = true; jobs.Clear(); jobs.Push(cw6walk ? Run6Walk() : cw6 ? Run6() : cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -52,14 +53,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
-        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(cw5 ? 5 : cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
+        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(cw6walk ? "6walk" + (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideCrash") >= 0 ? "_nocrash" : System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideWatcher") >= 0 ? "_nowatcher" : "") : cw6 ? "6" : cw5 ? "5" : cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
 
         static TerrainOne T => Object.FindAnyObjectByType<TerrainOne>();
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
         static NightScene N => Object.FindAnyObjectByType<NightScene>();
         static WoodFireRig W => Object.FindAnyObjectByType<WoodFireRig>();
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        static int fog0; static bool cw3, cw4, cw5;
+        static int fog0; static bool cw3, cw4, cw5, cw6, cw6walk;
 
         static Camera Cam() { var fc = T.Camera; return fc ? fc.Cam : Camera.main; }
         static void Shot(string name, Vector3 camAt, Vector3 lookAt, string note)
@@ -249,6 +250,159 @@ namespace GE.Survival.CrashWatch.EditorTools
             In5.At(at); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; }
             In5.Mouse(true); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; }
             In5.Mouse(false); for (int i = 0; i < 3; i++) { In5.Tick(); yield return null; }
+        }
+        // ================= WORLD-CW-6 =================
+        static IEnumerator Up6()
+        {
+            float t = Time.time;
+            while ((T == null || !T.Ready || O == null || !O.Ready || W == null || !W.Ready || N == null || !N.Done) && Time.time - t < 180f) yield return null;
+            var r = CrashWatchRig.I; t = Time.time;
+            while ((r == null || !r.Built || !r.CrashLaid) && Time.time - t < 240f) { r = CrashWatchRig.I; yield return null; }
+        }
+        static string FireLine(CrashWatchRig r, int i, out float kw, out int burning, out int ember)
+        {
+            kw = 0f; burning = ember = 0; int cold = 0, ash = 0; float kg = 0f, kg0 = 0f;
+            foreach (var p in r.FireWood[i]) foreach (var g in p.S) { kw += g.Kw; kg += g.Kg; kg0 += g.Kg0; if (g.S == SegState.Burning) burning++; else if (g.S == SegState.Ember) ember++; else if (g.S == SegState.Ash) ash++; else cold++; }
+            return $"F{i + 1} {kw:0.0} kW ({burning} flame, {ember} ember, {cold} cold, {ash} ash; wood left {(kg0 > 0f ? kg / kg0 : 0f):P0})";
+        }
+        // the night at the crash site: every fire hour by hour, the frame time, the three stills; then the hull as a shelter
+        static IEnumerator Run6()
+        {
+            yield return Up6(); var r = CrashWatchRig.I;
+            if (T == null || !T.Ready || r == null || !r.Built || !r.CrashLaid) { Say("the scene or the crash site did not come up"); Done(2); yield break; }
+            var sp = r.SpawnAt; var S = r.S; int restarts0 = N.Restarts;
+            Say($"=== WORLD-CW-6, seed {T.Seed} ===  start {r.StartFace}; {r.FireWood.Count} fires; hull parts in the wind-shelter rays: {r.HullWalls.Count}; a night is {DayClock.NightS(O.DaySettings.clock) / 60f:0.#} real minutes");
+            Vector3 mid = Vector3.zero; foreach (var f in r.FirePoints) mid += f; mid /= Mathf.Max(1, r.FirePoints.Count);
+            var back = Flat(sp - mid).sqrMagnitude > 1f ? Flat(sp - mid).normalized : Vector3.forward; var camAt = sp + back * 16f + Vector3.up * 9f;
+            for (int i = 0; i < r.FirePoints.Count; i++) Say($"  F{i + 1}: {Flat(r.FirePoints[i] - sp).magnitude:0} m from the spawn, {r.FireWood[i].Count} pieces ({string.Join(", ", r.FireWood[i].ConvertAll(x => $"{x.Kind} {x.Cm:0.#}cm"))}); plan: {(i < r.FirePlan.Count ? r.FirePlan[i] : "-")}");
+            // --- the fires through the night ---
+            int lastHour = -1; bool dusk = false, midn = false, dawn = false; float tStart = Time.realtimeSinceStartup; var outAt = new string[r.FireWood.Count]; var flameOutAt = new string[r.FireWood.Count];
+            var ms = new List<float>(); float worst = 0f, lastR = Time.realtimeSinceStartup; var cb = Object.FindAnyObjectByType<ColdBody>(); bool froze = false;
+            while (Time.realtimeSinceStartup - tStart < 1900f)
+            {
+                float h = O.Clock.HourNow; int hh = Mathf.FloorToInt(h);
+                if (cb) { if (cb.Warmth < 30f && !froze) { froze = true; Say($"  !! at {O.Clock.Face} he would be freezing where he woke (warmth under 30 of 100); the probe keeps him alive from here"); } if (froze) { cb.Warmth = Mathf.Max(cb.Warmth, 60f); cb.Health = Mathf.Max(cb.Health, 60f); } }
+                float nowR = Time.realtimeSinceStartup, dms = (nowR - lastR) * 1000f; lastR = nowR; ms.Add(dms); worst = Mathf.Max(worst, dms);
+                for (int i = 0; i < r.FireWood.Count; i++)
+                {
+                    FireLine(r, i, out float kw, out int b, out int e);
+                    if (b == 0 && flameOutAt[i] == null) flameOutAt[i] = O.Clock.Face; if (b > 0) flameOutAt[i] = null;
+                    if (b == 0 && e == 0 && outAt[i] == null) outAt[i] = O.Clock.Face; if (b + e > 0) outAt[i] = null;
+                }
+                if (hh != lastHour)
+                {
+                    lastHour = hh; string line = ""; for (int i = 0; i < r.FireWood.Count; i++) line += "\n      " + FireLine(r, i, out _, out _, out _);
+                    ms.Sort(); float mean = 0f; foreach (var m in ms) mean += m; mean /= Mathf.Max(1, ms.Count);
+                    Say($"  {O.Clock.Face}  weather {O.Snow.Weather.Kind}, wind {O.Snow.Weather.WindMs:0.0} m/s, air {O.Snow.AirC:0} C; he feels {O.Snow.Now.FeltC:0}; frames since the last line: mean {mean:0.0} ms, 95% {ms[Mathf.Min(ms.Count - 1, (int)(ms.Count * 0.95f))]:0.0} ms, worst {worst:0} ms ({ms.Count} frames){line}");
+                    ms.Clear(); worst = 0f;
+                }
+                if (!dusk && h >= 20f) { dusk = true; yield return Seconds(4f); Shot("cw6_dusk", camAt, mid, $"the crash site at {O.Clock.Face} (the start)"); }
+                if (!midn && dusk && h < 19f && h >= 0f) { midn = true; Shot("cw6_midnight", camAt, mid, $"the crash site at {O.Clock.Face}"); }
+                if (!dawn && midn && h >= 6.4f) { dawn = true; Shot("cw6_before_dawn", camAt, mid, $"the crash site at {O.Clock.Face}"); }
+                if (dawn && h >= 7f && h < 19f) break;
+                if (N.Restarts != restarts0) { Say($"  !! the scene restarted at {O.Clock.Face} (he died?): the fires were laid again"); restarts0 = N.Restarts; }
+                yield return null;
+            }
+            for (int i = 0; i < r.FireWood.Count; i++) Say($"  F{i + 1}: no flame from {(flameOutAt[i] ?? "- (flames to the morning)")}; no glow at all from {(outAt[i] ?? "- (glows to the morning)")}");
+            // --- the hull as a shelter: what the model has ---
+            var parts = new List<Renderer>(); foreach (var c in r.HullWalls) { var rr = c.GetComponent<Renderer>(); if (rr) parts.Add(rr); }
+            Vector3 bestIn = Vector3.zero; int bestRoof = 0; string bestPart = null; var inCells = new List<(string part, Vector3 at)>();
+            foreach (var rr in parts)
+            {
+                if (rr.name != "HULL_Mid" && rr.name != "HULL_Nose" && rr.name != "HULL_Tail") continue;
+                var b = rr.bounds; int cells = 0, roofed = 0, stand = 0, crouch = 0, reach = 0; float cell = 0.25f; float headMin = 99f, headMax = 0f;
+                int nx = Mathf.CeilToInt(b.size.x / cell) + 8, nz = Mathf.CeilToInt(b.size.z / cell) + 8; var free = new bool[nx * nz]; var roof = new bool[nx * nz]; var tall = new bool[nx * nz];
+                float x0 = b.min.x - 4 * cell, z0 = b.min.z - 4 * cell;
+                for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+                {
+                    float x = x0 + i * cell, z = z0 + j * cell, y = T.Gen.Height(x, z); cells++;
+                    bool Hit(Collider c) => c && r.CrashRoot && c.transform.IsChildOf(r.CrashRoot);
+                    bool Free(float top) { foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + top - 0.3f, z), 0.3f)) if (Hit(c)) return false; return true; }
+                    float head = -1f; foreach (var hit in Physics.RaycastAll(new Vector3(x, y + 0.3f, z), Vector3.up, 12f)) if (Hit(hit.collider) && hit.collider.name.StartsWith("HULL_") && (head < 0f || hit.distance + 0.3f < head)) head = hit.distance + 0.3f;
+                    bool cr = Free(1.1f), st = cr && Free(1.8f); free[j * nx + i] = cr; tall[j * nx + i] = st; roof[j * nx + i] = head > 0f;
+                    if (head > 0f) { roofed++; if (cr) { crouch++; headMin = Mathf.Min(headMin, head); headMax = Mathf.Max(headMax, head); } if (st) stand++; }
+                }
+                // can a crouching body get from outside the part to a roofed cell? (a flood from the border)
+                var seen = new bool[nx * nz]; var q = new Queue<int>();
+                for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) if ((i == 0 || j == 0 || i == nx - 1 || j == nz - 1) && free[j * nx + i]) { seen[j * nx + i] = true; q.Enqueue(j * nx + i); }
+                while (q.Count > 0) { int k = q.Dequeue(), i = k % nx, j = k / nx; foreach (var d in new[] { 1, -1, nx, -nx }) { int n = k + d; if (n < 0 || n >= nx * nz || seen[n] || !free[n]) continue; if ((d == 1 || d == -1) && n / nx != j) continue; seen[n] = true; q.Enqueue(n); } }
+                Vector3 sum = Vector3.zero; for (int k = 0; k < nx * nz; k++) if (seen[k] && roof[k]) { reach++; inCells.Add((rr.name, new Vector3(x0 + (k % nx) * cell, T.Gen.Height(x0 + (k % nx) * cell, z0 + (k / nx) * cell), z0 + (k / nx) * cell))); sum += new Vector3(x0 + (k % nx) * cell, 0f, z0 + (k / nx) * cell); }
+                Say($"  {rr.name}: box {b.size.x:0.0} x {b.size.y:0.0} x {b.size.z:0.0} m; ground under a hull face (a roof overhead): {roofed * cell * cell:0.0} m2; of that a crouching body (1.1 m) fits on {crouch * cell * cell:0.0} m2, a standing body (1.8 m) on {stand * cell * cell:0.0} m2; headroom there {(crouch > 0 ? $"{headMin:0.0}-{headMax:0.0} m" : "-")}; reachable on foot from outside (crouching, 0.6 m wide): {reach * cell * cell:0.0} m2");
+                if (reach > bestRoof) { bestRoof = reach; var c = sum / reach; float bd = 1e9f; for (int k = 0; k < nx * nz; k++) if (seen[k] && roof[k]) { var w = new Vector3(x0 + (k % nx) * cell, 0f, z0 + (k / nx) * cell); float d = (w - c).sqrMagnitude; if (d < bd) { bd = d; bestIn = w; } } bestPart = rr.name; }
+            }
+            // --- feels-like outside against inside, at night, no wind and a 15 m/s wind ---
+            if (bestRoof == 0) Say("  NO roofed spot a body can reach: the inside reading is not possible on this model");
+            else
+            {
+                bestIn.y = T.Gen.Height(bestIn.x, bestIn.z); var wt = O.Snow.WindToward; var up = new Vector3(-wt.x, 0f, -wt.y);
+                foreach (var kind in new[] { WeatherKind.Calm, WeatherKind.Blizzard })
+                {
+                    var c = O.DaySettings.clock; O.Clock.Set(CrashWatchRig.HourToT(c, 1f)); float t0 = Time.time;
+                    while (Time.time - t0 < 8f) { if (O.Snow.Weather.Kind != kind) O.Snow.SetWeatherNow(kind); yield return null; }
+                    wt = O.Snow.WindToward; up = new Vector3(-wt.x, 0f, -wt.y); var outAtP = bestIn + up * 25f; outAtP.y = T.Gen.Height(outAtP.x, outAtP.z);
+                    // every reachable roofed cell, by the game's own shelter rays for a standing body
+                    float bestSh = -1f; var byPart = new Dictionary<string, (int n, float sum, int half, float best)>();
+                    foreach (var (part, cellAt) in inCells)
+                    {
+                        float sh = O.Snow.ShelterAt(cellAt, 1.8f); byPart.TryGetValue(part, out var v); byPart[part] = (v.n + 1, v.sum + sh, v.half + (sh >= 0.5f ? 1 : 0), Mathf.Max(v.best, sh));
+                        if (sh > bestSh) { bestSh = sh; bestIn = cellAt; bestPart = part; }
+                    }
+                    foreach (var kv in byPart) Say($"  {kind}, wind toward ({wt.x:0.00}, {wt.y:0.00}): {kv.Key} roofed floor: shelter mean {kv.Value.sum / kv.Value.n:0.00}, best {kv.Value.best:0.00}; half sheltered or better on {kv.Value.half * 0.0625f:0.0} of {kv.Value.n * 0.0625f:0.0} m2");
+                    foreach (var (name, at) in new[] { ("outside, 25 m upwind of the hull", outAtP), ($"inside {bestPart}, its best spot", bestIn) })
+                    {
+                        var rd = O.Snow.ReadingAt(at);
+                        Say($"  01:00, {kind} (open wind {O.Snow.Weather.WindMs:0.0} m/s): {name}: feels like {rd.FeltC:0.0} C  (air {rd.AirC:0.0}, wind on him {rd.WindMs:0.0} m/s, shelter {rd.Shelter:0.00}, wind chill {rd.ChillC:0.0}, fire heat {rd.HeatC:+0.0;-0.0})");
+                    }
+                }
+                Shot("cw6_inside_hull", bestIn + Vector3.up * 1.0f, bestIn + Vector3.up * 1.0f + Flat(sp - bestIn).normalized * 5f, $"from the best sheltered roofed spot in {bestPart}, eye 1.0 m");
+            }
+            Done(0);
+        }
+        // the first minutes of the walk down from the wreck: frame times and what spikes (W + Shift held on a virtual keyboard)
+        static IEnumerator Run6Walk()
+        {
+            yield return Up6(); var r = CrashWatchRig.I;
+            if (T == null || !T.Ready || (!off && (r == null || !r.Built))) { Say("the scene did not come up"); Done(2); yield break; }
+            var names = new[] { "GE.Chunks.Bake", "GE.Chunks.Flush", "GE.Chunks.Recheck", "GE.Chunks.Ring", "GE.FarLand.Late", "GE.MoveRig.Late", "GE.Prints.Heights", "GE.Prints.Late", "GE.Prints.Upload", "GE.Prints.Verts", "GE.Skirts.Late", "GE.SnowRig.Late", "GC.Collect", "Shadows.RenderShadowMap", "Physics.Simulate", "Gfx.WaitForPresentOnGfxThread" };
+            var recs = new List<Unity.Profiling.ProfilerRecorder>(); foreach (var n in names) recs.Add(Unity.Profiling.ProfilerRecorder.StartNew(new Unity.Profiling.ProfilerCategory(n.StartsWith("GE.") ? "Scripts" : n.StartsWith("GC") ? "Memory" : n.StartsWith("Physics") ? "Physics" : "Render"), n, 1));
+            var gcAlloc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame", 1);
+            var mainT = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, "Main Thread", 1);
+            var sp = T.Player.transform.position; float y0 = sp.y;
+            // downhill: the steepest way down within 150 m of the spawn
+            Vector3 dirDown = Vector3.forward; float lowest = 1e9f; for (int a = 0; a < 360; a += 10) { var d = Quaternion.Euler(0f, a, 0f) * Vector3.forward; float hh = T.Gen.Height(sp.x + d.x * 150f, sp.z + d.z * 150f); if (hh < lowest) { lowest = hh; dirDown = d; } }
+            float yaw = Mathf.Atan2(dirDown.x, dirDown.z) * Mathf.Rad2Deg; O.Move.Place(sp, yaw); if (T.Camera) T.Camera.Yaw = yaw; yield return Seconds(1f);
+            Say($"=== WORLD-CW-6 walk, seed {T.Seed}, the switch {(off ? "OFF" : "ON")} ===  walking downhill (yaw {yaw:0}) for 160 s; lights in the scene: {Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length}");
+            bool hideCrash = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideCrash") >= 0, hideWatcher = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideWatcher") >= 0, walk = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwWalk") >= 0;
+            if (r && (hideCrash || hideWatcher)) r.Hide(hideWatcher, hideCrash);
+            int shadowLights = 0; foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.enabled && l.shadows != LightShadows.None) shadowLights++;
+            Say($"  state: crash site {(off || hideCrash ? "AWAY" : "there")}, Watcher {(off || hideWatcher ? "AWAY" : "there")}; he {(walk ? "runs downhill" : "stands where he woke")}; lights now {Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length}, of them casting shadows {shadowLights}");
+            var cbW = Object.FindAnyObjectByType<ColdBody>();
+            In5.Begin(); if (walk) { In5.Hold(Key.W, true); In5.Hold(Key.LeftShift, true); }
+            float t0 = Time.realtimeSinceStartup, tWin = t0; var ms = new List<float>(); int win = 0; int gc0 = System.GC.CollectionCount(0); var top = new double[names.Length]; var sumN = new double[names.Length]; long alloc = 0; var last = T.Player.transform.position; float walked = 0f; float stuckT = Time.realtimeSinceStartup; var stuckP = last;
+            var spikes = new List<string>();
+            while (Time.realtimeSinceStartup - t0 < 160f)
+            {
+                In5.Tick(); float r0 = Time.realtimeSinceStartup; yield return null; float dtm = (Time.realtimeSinceStartup - r0) * 1000f; ms.Add(dtm); alloc += gcAlloc.LastValue; if (cbW) { cbW.Warmth = Mathf.Max(cbW.Warmth, 60f); cbW.Health = Mathf.Max(cbW.Health, 60f); }
+                for (int i = 0; i < names.Length; i++) { double v = recs[i].Valid ? recs[i].LastValue * 1e-6 : 0; sumN[i] += v; if (v > top[i]) top[i] = v; }
+                var p = T.Player.transform.position; walked += Flat(p - last).magnitude; last = p;
+                if (walk && T.Camera && Time.realtimeSinceStartup - stuckT > 2f) { T.Camera.Yaw = Flat(p - stuckP).magnitude < 1f ? T.Camera.Yaw + 50f : Mathf.MoveTowardsAngle(T.Camera.Yaw, yaw, 25f); stuckT = Time.realtimeSinceStartup; stuckP = p; }
+                if (dtm > 50f && spikes.Count < 40)
+                {
+                    string w = ""; for (int i = 0; i < names.Length; i++) { double v = recs[i].Valid ? recs[i].LastValue * 1e-6 : 0; if (v > 4.0) w += $" {names[i]} {v:0}"; }
+                    spikes.Add($"    spike {dtm:0} ms at {Time.realtimeSinceStartup - t0:0} s, {Flat(p - sp).magnitude:0} m out:{(w == "" ? " (none of the watched markers over 4 ms)" : w)}; allocated {gcAlloc.LastValue / 1024} KB");
+                }
+                if (Time.realtimeSinceStartup - tWin >= 20f)
+                {
+                    ms.Sort(); float mean = 0f; int over33 = 0, over50 = 0; foreach (var m in ms) { mean += m; if (m > 33.3f) over33++; if (m > 50f) over50++; } mean /= ms.Count;
+                    string tops = ""; for (int i = 0; i < names.Length; i++) if (top[i] > 2.0 || sumN[i] / ms.Count > 0.5) tops += $" {names[i]} mean {sumN[i] / ms.Count:0.0}/worst {top[i]:0}";
+                    Say($"  {win * 20,3}-{win * 20 + 20,3} s: {Flat(p - sp).magnitude:0} m out, {p.y - y0:+0;-0} m; mean {mean:0.0} ms, 95% {ms[(int)(ms.Count * 0.95f)]:0.0}, worst {ms[ms.Count - 1]:0} ms; frames over 33 ms {over33}, over 50 ms {over50} of {ms.Count}; GC runs {System.GC.CollectionCount(0) - gc0}, allocated {alloc / 1024 / Mathf.Max(1, ms.Count)} KB a frame; ms:{tops}");
+                    win++; tWin = Time.realtimeSinceStartup; ms.Clear(); gc0 = System.GC.CollectionCount(0); alloc = 0; for (int i = 0; i < names.Length; i++) { top[i] = 0; sumN[i] = 0; }
+                }
+            }
+            foreach (var l in spikes) Say(l);
+            Say($"  walked {walked:0} m");
+            In5.Hold(Key.W, false); In5.Hold(Key.LeftShift, false); In5.End(); foreach (var x in recs) x.Dispose(); gcAlloc.Dispose(); mainT.Dispose();
+            Done(0);
         }
         static IEnumerator Run3()
         {

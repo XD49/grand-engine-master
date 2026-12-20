@@ -64,7 +64,7 @@ namespace GE.Survival.CrashWatch
             if (on == ClearAirOn || !T) return; ClearAirOn = on;
             if (on) { fogWas = T.FogMode; T.SetFog(2); ProbeClearAir = true; } else { ProbeClearAir = false; T.SetFog(fogWas); }
         }
-        void OnDestroy() { if (ClearAirOn) ProbeClearAir = false; }
+        void OnDestroy() { if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); }
         OneRig one; NightScene ns; WoodFireRig fire;
         WoodFire laidW; int laidRestarts = -1;
 
@@ -109,6 +109,10 @@ namespace GE.Survival.CrashWatch
 
         // ================= the start: 20:00, the wreck, the fires =================
         Transform crashRoot; readonly List<WoodPiece> myWood = new List<WoodPiece>();
+        public Transform CrashRoot => crashRoot;
+        public readonly List<List<WoodPiece>> FireWood = new List<List<WoodPiece>>();   // each fire's own pieces (the probe's hour-by-hour read)
+        public readonly List<Collider> HullWalls = new List<Collider>();               // WORLD-CW-6: the hull in the wind-shelter rays
+        void DropHullWalls() { if (one && one.Snow) foreach (var c in HullWalls) { one.Snow.ExtraWalls.Remove(c); one.Snow.ExtraShare.Remove(c); } HullWalls.Clear(); }
         public static float HourToT(DayClockSettings c, float hour)
         {
             hour = Mathf.Repeat(hour, 24f); float day = DayClock.DayS(c), night = DayClock.NightS(c);
@@ -116,7 +120,7 @@ namespace GE.Survival.CrashWatch
         }
         void LayStart()
         {
-            SpawnAt = ns.StartAt; CrashLaid = false; FirePoints.Clear(); myWood.Clear();
+            SpawnAt = ns.StartAt; CrashLaid = false; FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
             if (S.crashOn) LayCrash();
@@ -139,6 +143,14 @@ namespace GE.Survival.CrashWatch
             float s = 0f; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) s += G(b.center.x + i * b.extents.x * 0.7f, b.center.z + j * b.extents.z * 0.7f);
             return s / 9f;
         }
+        // the model's own faces, readable from both sides (a ray from inside the hull meets the skin too): the same shape, no new geometry
+        static Mesh BothSides(Mesh m)
+        {
+            if (!m || !m.isReadable) return m; var tr = m.triangles; var both = new int[tr.Length * 2]; tr.CopyTo(both, 0);
+            for (int i = 0; i < tr.Length; i += 3) { both[tr.Length + i] = tr[i]; both[tr.Length + i + 1] = tr[i + 2]; both[tr.Length + i + 2] = tr[i + 1]; }
+            var o = new Mesh { name = m.name + " (both sides, collider)", indexFormat = IndexFormat.UInt32 }; o.SetVertices(m.vertices); o.SetTriangles(both, 0); o.RecalculateBounds(); return o;
+        }
+        public readonly List<string> FirePlan = new List<string>(); // each fire as laid: big, or small with its wood and its planned hour
         void LayCrash()
         {
             var prefab = Resources.Load<GameObject>("CrashWatch/CrashSite_v02");
@@ -189,7 +201,7 @@ namespace GE.Survival.CrashWatch
                 float sh = g != null && shift.TryGetValue(g, out float gs) ? gs : G(c.x, c.z) - baseY;
                 target[t] = t.position + Vector3.up * sh;
                 steep = Mathf.Max(steep, T.Gen.SlopeDeg(c.x, c.z, 2f));
-                if (n.StartsWith("HULL_") || n.StartsWith("WING_") || n.StartsWith("ENG_") || n.StartsWith("DEB_")) { var mf = t.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh) t.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh; }
+                if (n.StartsWith("HULL_") || n.StartsWith("WING_") || n.StartsWith("ENG_") || n.StartsWith("DEB_")) { var mf = t.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh) { var mc = t.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = n.StartsWith("HULL_") && S.hullShelter ? BothSides(mf.sharedMesh) : mf.sharedMesh; if (S.hullShelter && n.StartsWith("HULL_") && one.Snow) { HullWalls.Add(mc); one.Snow.ExtraWalls.Add(mc); one.Snow.ExtraShare[mc] = 1f; } } }
             }
             foreach (var t in all) if (target.TryGetValue(t, out var p)) t.position = p; // parents first (the list is in that order)
             foreach (var t in drape)
@@ -216,11 +228,19 @@ namespace GE.Survival.CrashWatch
             }
             CrashSteepest = steep;
 
-            // the fires: stepping stones, the existing wood fire as it is (F1 the biggest, the last the smallest)
+            // the fires: the game's own wood fire. A few big log fires that last the night; the rest thinner wood that burns out by its hour
+            int smallN = 0; FirePlan.Clear();
             for (int i = 0; i < firesAt.Count && i < S.fires; i++)
             {
                 var at = firesAt[i]; at.y = G(at.x, at.z); FirePoints.Add(at);
-                BuildFire(at, i == 0 ? 2 : i == firesAt.Count - 1 ? 0 : 1);
+                int n = Mathf.Min(firesAt.Count, S.fires), big = Mathf.Clamp(S.bigFires, 0, n); bool isBig = false;
+                for (int k = 0; k < big; k++) if (i == (big <= 1 ? 0 : Mathf.RoundToInt(k * (n - 1) / (float)(big - 1)))) isBig = true;
+                if (isBig) { BuildFire(at, i == 0 ? 2 : 1); FirePlan.Add(i == 0 ? "big (4 logs): to the morning" : "big (2 logs): to the morning"); }
+                else
+                {
+                    float hour = S.smallOutHours != null && S.smallOutHours.Length > 0 ? S.smallOutHours[smallN % S.smallOutHours.Length] : 0f; smallN++;
+                    float cm = BuildSmallFire(at, hour); FirePlan.Add($"small (4 pieces of {cm:0.0} cm): flames planned to {Mathf.FloorToInt(hour):00}:{Mathf.RoundToInt((hour - Mathf.Floor(hour)) * 60f):00}");
+                }
             }
             // he wakes facing the first fire
             if (FirePoints.Count > 0)
@@ -229,6 +249,23 @@ namespace GE.Survival.CrashWatch
                 one.Move.Place(SpawnAt, yaw); if (T.Camera) T.Camera.Yaw = yaw;
             }
             CrashLaid = true;
+        }
+        // a small fire: four pieces of one thickness, chosen by the wood fire's own burn rule so the flames die near the hour, on two sticks
+        float BuildSmallFire(Vector3 at, float outHour)
+        {
+            var W = fire.W.Set; var c = one.DaySettings.clock; float hoursOn = Mathf.Repeat(outHour - S.startHour, 24f), playS = hoursOn / 12f * DayClock.NightS(c);
+            float flameShare = 1f - Mathf.Sqrt(Mathf.Clamp01(W.emberShare)); // the flame dies at emberShare of the wood left (a square-root burn-down)
+            float cm = Mathf.Pow(Mathf.Max(1f, playS * W.burnSpeed / Mathf.Max(0.1f, W.fuelLastsMul) / (flameShare * Mathf.Max(1f, W.lifeS)) * S.smallBurnTrim), 1f / Mathf.Max(0.5f, W.lifePow));
+            cm = Mathf.Clamp(cm, 0.8f, 11f); float bed = Mathf.Min(2f, cm); // the two sticks under it are no thicker, or they would outlast the plan
+            var list = new List<WoodPiece>(); at.y = fire.RestY(at, at, 0f, null);
+            void Put(string k, float thick, float len, float yaw, Vector3 off)
+            {
+                var p = fire.W.MakeOf(k, thick, len, 0.1f, at, at + Vector3.forward * len); fire.W.Pieces.Add(p); fire.PlaceAt(p, at + off, Quaternion.Euler(0f, yaw, 0f) * Vector3.forward); list.Add(p);
+            }
+            for (int k = 0; k < 4; k++) Put(cm >= 8f ? "log" : "branch", cm, cm >= 8f ? 0.45f : 0.7f, k % 2 == 0 ? 0f : 90f, new Vector3((k % 2 - 0.5f) * 0.12f, 0f, (k / 2 - 0.5f) * 0.12f));
+            Put(bed < 1.5f ? "twig" : "stick", bed, 0.7f, 45f, Vector3.zero); Put(bed < 1.5f ? "twig" : "stick", bed, 0.7f, 135f, Vector3.zero);
+            foreach (var p in list) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Heat = 1f; g.Charred = true; g.S = SegState.Burning; p.S[i] = g; }
+            myWood.AddRange(list); FireWood.Add(list); return cm;
         }
         // size 2 = the big one (4 logs), 1 = a camp fire (2 logs), 0 = the small one (1 log); all alight (the wood fire gate's own way)
         void BuildFire(Vector3 at, int size)
@@ -243,7 +280,7 @@ namespace GE.Survival.CrashWatch
             else if (size == 1) { Put("log", 0f, new Vector3(-0.09f, 0f, 0f)); Put("log", 0f, new Vector3(0.09f, 0f, 0f)); Put("branch", 90f, Vector3.zero); Put("stick", 45f, Vector3.zero); Put("stick", 135f, Vector3.zero); }
             else { Put("log", 0f, Vector3.zero); Put("stick", 45f, Vector3.zero); Put("stick", 135f, Vector3.zero); }
             foreach (var p in list) for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; s.Heat = 1f; s.Charred = true; s.S = SegState.Burning; p.S[i] = s; }
-            myWood.AddRange(list);
+            myWood.AddRange(list); FireWood.Add(list);
         }
 
         // ================= the Watcher =================
