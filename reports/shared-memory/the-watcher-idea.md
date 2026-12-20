@@ -23,3 +23,8 @@ Lead's proposal given the same night (his answer pending): "wrong" = a systemic 
 - Test facts to remember: at 1000 m and 2.2 km it stands 24 degrees tall from the spawn; on seeds 2, 3, 7 near ground already hid a 300 m figure; generated peaks are gentle (114 m drop per 200 m).
 
 **12-20 later, director corrects the Lead's "land must hide it":** "Don't need to be too serious about the land needing to hide it. Because we can see the Watcher, it's just rare. 2.2 km away standing 24 degrees sounds very intimidating. I love it. I thought currently the fog during the day is 1 km." So: keep it near (~2.2 km, "don't move too far back"), no land rule; day fog hides the body most of the time, a rare clear view is welcome. Always visible: a BRIGHT beam of its gaze. Ordered from Coder 3 as WORLD-CW-2 (same branch, not merged).
+
+## 12-20 later: fog and beam (director)
+- NO clear spell in the low zone. Body and face stay behind the fog from low ground; the low visibility may already do the "face shows higher up" job. Check later, when walking near it, whether the face shows.
+- The beam must shine straight from the eye and is NEVER hidden by fog; the eye reads as a light source while the face and body stay hidden.
+**How to apply:** beam + source glow drawn outside the fog fade; mesh stays fogged; the beam must not light the body.

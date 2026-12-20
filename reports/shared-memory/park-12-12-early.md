@@ -1274,3 +1274,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - main 5958ee8a: ArtSource/Characters/BaseMesh/v03/mixamo/ + Action_Adventure_22, Farming_25, Male_Locomotion_10, Melee_Axe_47, Singles_14 (roll 5, climb 5, pickup 4). README lists them. Mixamo has NO climb with a rifle in hand.
 - Coder 5 ANIM-1d = left palm under fore-end, aim 0/100 on RMB, torso twist cap, real roll for the dodge; also import-check the new sets (no wiring; that is ANIM-2, needs the director's yes).
 - Lead proposal to the director (awaiting): rifle goes on the back for climbing and for axe/carry.
+
+## Update 273 (12-20) Watcher beam + climb with rifle
+- Director: no clear spell in the low zone; beam straight from the eye, never fogged, body/face hidden. Coder 3 ordered WORLD-CW-3 (switch off).
+- Director: rifle stays in hand when climbing, flat on the pushed surface, no shooting; fallback back. Coder 5 ordered ANIM-1e after 1d.
+- Open with the director: where the rifle goes for axe/carry (Lead pick: back).

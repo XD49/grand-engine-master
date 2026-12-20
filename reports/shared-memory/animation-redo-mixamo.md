@@ -31,3 +31,6 @@ His comments:
 - Fast camera spin past 180 degrees: the torso follows at once, twists past the back and flips to the other side. No human can; must be limited.
 - Dodge looks like the body just rotates to lie down; wants a real Mixamo dodge/roll clip.
 - Asked for: climbing with and without a gun in hand; bare-hand set, axe, hauling, picking up rocks.
+
+## Climbing with the rifle (director 12-20)
+The gun stays IN THE HAND while climbing: held flat against the surface the hand pushes on, no shooting during the climb. If that proves hard, fallback = rifle on the back. (Axe / carrying: not answered yet.)
