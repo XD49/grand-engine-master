@@ -84,6 +84,14 @@ rifle fit, left: the wrist's place moved 2.5 cm and turned 63 deg from the clip'
 rifle at the ready ('idle'): points -16 deg from the body's front, +5 deg up; the spine takes out 85% of -16
 thumbs: Art's joint turns read from the pose files: L 3/3, R 3/3 (3 each = found)
 rifle: from 'idle aiming': palms 0.26 m apart; the line points -16 deg from the body's front, +5 deg up; right palm 1.30 m high, head 1.51 m; right-hand bone scale 1
+  rifle idle's toes: left +0.03 right, +0.43 forward, 0.00 up; right +0.29, -0.17, 0.01
+  (a piece of a way out) toes at its start: left -0.07 right, +0.45 forward, 0.26 up; right +0.18, +0.45, 0.38
+  climb 'climb braced to crouch' 1.13 s: ends +0.58 m forward, +0.12 m right, 1.63 m up, turned -9 deg
+  (a piece of a way out) toes at its start: left -0.08 right, +0.43 forward, 1.27 up; right +0.17, +0.43, 1.38
+  climb 'climb braced drop' 1.67 s: ends -0.35 m forward, -0.29 m right, -0.01 m up, turned +43 deg
+  (a piece of a way out) toes at its start: left +0.09 right, +0.45 forward, 0.01 up; right +0.16, -0.09, 0.01
+  climb 'climb crouch to stand rifle' 1.10 s: ends +0.02 m forward, +0.02 m right, -0.01 m up, turned +40 deg
+  climb 'climb to top' 4.00 s: ends +1.36 m forward, +0.06 m right, 1.59 m up, turned -6 deg
   climb 'climb box' 2.27 s: ends +0.33 m forward, -0.89 m right, 0.00 m up, turned -81 deg
   climb 'climb freehang' 3.87 s: ends +0.65 m forward, -0.14 m right, 2.40 m up, turned +43 deg
   climb 'climb wall up' 2.00 s loop, +1.25 m a cycle: ends +0.01 m forward, +0.00 m right, 1.33 m up, turned -14 deg

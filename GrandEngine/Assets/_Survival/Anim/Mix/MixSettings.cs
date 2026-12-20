@@ -110,7 +110,24 @@ namespace GE.Survival.AnimMix
         [Tooltip("Surface-aware: what is still inside the surface is pushed out (the rifle leaves the palm by that much)")] public bool climbPushOut = true;
         // each climb clip's own surface, in the clip's space (he starts at 0, facing +z): the solid is behind a vertical face
         // (dot(p, into) > face), under 'top' and over 'bottom'. rise: a looping climb goes up this much a cycle. end: where he ends.
-        [System.Serializable] public class Climb { public string name; public Vector3 into; public float face, top, bottom, rise, length; public Vector3 end; public float endYaw; public bool loop; }
+        [Header("ANIM-1j: the climbs' ways out are chains of clips; the feet are pinned through each change of clip")]
+        [Tooltip("Wall up: it goes over the top through 'braced hang to crouch' from this far into the wall cycle, s; that clip's hands are this far over the cycle's origin, m; it begins this far in, s; blended over this long, s")] public float climbUpAt = 0.65f;
+        public float climbUpDy = 0.95f, climbUpFrom = 0f, climbUpBlendS = 0.3f;
+        [Tooltip("Through a change of clip both clips play this slow (so they do not part under the blend); after it they come back to full speed over this long, s")] public float climbJoinRate = 0.15f, climbJoinBackS = 0.2f;
+        [Tooltip("Wall down: it ends through 'braced hang drop' from this far into the wall cycle, s; the drop's ground is this far over the cycle's origin, m; blended over this long, s")] public float climbDownAt = 1.1f;
+        public float climbDownDy = 0.07f, climbDropBlendS = 0.35f;
+        [Tooltip("The drop: he turns this much in the air (deg), between these times of the drop clip, s: he lands facing away from the wall")] public float climbDropTurn = 135f;
+        public float climbDropTurnFrom = 0.42f, climbDropTurnTo = 0.8f;
+        [Tooltip("The box: the stand-up clip takes over this long before the box clip's end, s; blended over this long, s")] public float climbBoxCutS = 0.7f;
+        public float climbBoxStandS = 0.5f;
+        [Tooltip("Crouched on the top -> the stand-up clip: blended over this long, s")] public float climbStandBlendS = 0.3f;
+        [Tooltip("The last blend, to the rifle idle, s")] public float climbIdleS = 0.35f;
+        [Tooltip("A foot that has to move at a change of clip is lifted this high and carried, m; a foot within this of its place stays pinned, m")] public float climbStepLift = 0.07f;
+        public float climbStepMin = 0.04f;
+        [Tooltip("A pin takes hold / lets go over this long, s")] public float climbPinInS = 0.08f, climbPinOutS = 0.25f;
+        [Tooltip("The rifle idle's toes, from the body's own place (import)")] public Vector3 idleToeL, idleToeR, idleHips;
+        // part: a piece of another climb's way out (not a stand of its own). l0, r0: the toes at the clip's start, in the clip's space
+        [System.Serializable] public class Climb { public string name; public Vector3 into; public float face, top, bottom, rise, length; public Vector3 end; public float endYaw; public bool loop, part; public Vector3 l0, r0, h0; public float endFace; }
         public List<Climb> climbs = new List<Climb>();
         public static float ClimbDepth(Climb c, Vector3 p, out Vector3 n)
         {

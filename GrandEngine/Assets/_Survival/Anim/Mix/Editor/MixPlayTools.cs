@@ -192,32 +192,44 @@ namespace GE.Survival.AnimMix.EditorTools
             if (rec) { if (Directory.Exists(ClipFolder)) Directory.Delete(ClipFolder, true); grab = H.Camera.gameObject.AddComponent<GE.Survival.Anim.FrameGrabber>(); grab.Cam = H.Camera.Cam; grab.Begin(ClipFolder); }
             var set = H.MixCopy; var A = M.Anim; var hips = A.GetBoneTransform(HumanBodyBones.Hips); var head = A.GetBoneTransform(HumanBodyBones.Head);
             var fl = A.GetBoneTransform(HumanBodyBones.LeftToes); var fr = A.GetBoneTransform(HumanBodyBones.RightToes); var hl = A.GetBoneTransform(HumanBodyBones.LeftHand); var hr = A.GetBoneTransform(HumanBodyBones.RightHand);
-            Log($"ANIM-1i climb exits. Blend to the rifle idle {set.climbExitS:0.00} s (box {set.climbExitBoxS:0.00} s); cuts before the clip's end: box {set.climbCutBox:0.00}, down {set.climbCutDown:0.00}, free hang {set.climbCutFreehang:0.00} s. Heights are over the surface he ends on. 'pop' = the largest change of the hips' speed from one frame to the next (cm a frame); 'slide' = how far a foot travels flat during the blend.");
+            Log($"ANIM-1j climb exits: each way out is a chain of clips. Heights are over the surface he ends on. 'pop' = the largest change of the hips' speed from one frame to the next (cm a frame, 60 frames a second), over the whole way out. 'slide' = how far a toe travels flat while it is down (under 4.5 cm over the surface he ends on): 'in the blends' = during a change of clip, the last blend and the pins letting go; 'in the clips' = the clips' own shuffles between them. A lifted step is not a slide.");
             for (int i = 0; i < set.climbs.Count; i++)
             {
                 string only = System.Environment.GetEnvironmentVariable("ANIM1I_ONLY"); if (!string.IsNullOrEmpty(only) && set.climbs[i].name != only) continue;
-                var c = set.climbs[i]; string tag = c.name.Replace(' ', '_'); H.ClimbStand(i, 2); yield return null; int n0 = H.ExitCount; float tStart = Time.time; bool chained = false;
-                var cp = hips.position; var cv = Vector3.zero; float chainPop = 0f, chainT = -1f; bool chainNoted = false;
-                while (H.ExitCount == n0 && Time.time - tStart < 14f) { { var q = hips.position; var v2 = q - cp; if (chainT >= 0f && Time.time - chainT < set.climbTopBlendS + 0.1f) chainPop = Mathf.Max(chainPop, (v2 - cv).magnitude); cv = v2; cp = q; if (chained && chainT < 0f) chainT = Time.time; if (chainT >= 0f && !chainNoted && Time.time - chainT > set.climbTopBlendS + 0.1f) { chainNoted = true; Log($"   over the top: hips pop {chainPop * 100f:0.0} cm a frame across the change of clip"); } } if (!chained && H.ExitNote.Contains("top-out")) { chained = true; Log($"== {c.name}: at {Time.time - tStart:0.00} s it goes over the top through 'climb freehang' from {set.climbTopFrom:0.00} s, blended over {set.climbTopBlendS:0.00} s"); } yield return null; }
-                if (H.ExitCount == n0) { Log($"== {c.name}: NO exit began"); fails.Add($"{c.name}: no exit"); continue; }
-                // the exit began this frame: the pose now is the cut pose
-                float baseY = H.Player.transform.position.y; var b = M.transform; Vector3 Rel(Vector3 w) { var q = Quaternion.Inverse(Quaternion.Euler(0f, H.Player.transform.eulerAngles.y, 0f)) * (w - H.Player.transform.position); return q; }
-                if (System.Environment.GetEnvironmentVariable("ANIM1I_DEBUG") == "1") { var ci = A.GetCurrentAnimatorClipInfo(0); var ni = A.GetNextAnimatorClipInfo(0); Log($"   debug: t {Time.time - tStart:0.00}, exiting {M.ClimbExiting}, state {M.State}, in transition {A.IsInTransition(0)}, now {(ci.Length > 0 ? ci[0].clip.name : "-")} nt {A.GetCurrentAnimatorStateInfo(0).normalizedTime:0.00}, next {(ni.Length > 0 ? ni[0].clip.name : "-")}, body at {M.transform.position}, walker at {H.Player.transform.position}, hips {hips.position}"); }
-                var h0 = hips.position; var l0 = fl.position; var r0 = fr.position; float spineUp = Vector3.Angle(head.position - hips.position, Vector3.up);
-                Log($"== {c.name} ({c.length:0.00} s): {H.ExitNote}. Pose at the cut: hips {h0.y - baseY:0.00} m up, head {head.position.y - baseY:0.00}, trunk {spineUp:0} deg off upright, left toe {l0.y - baseY:0.00} up, right toe {r0.y - baseY:0.00} up, feet {Vector3.ProjectOnPlane(l0 - r0, Vector3.up).magnitude * 100f:0} cm apart, hands {hl.position.y - baseY:0.00} / {hr.position.y - baseY:0.00} up; body turned {Mathf.DeltaAngle(H.Camera.Yaw, H.Player.transform.eulerAngles.y):+0;-0} deg from the camera");
-                spinAt = H.Player.transform.position + Vector3.up * 0.9f; spinCam = spinAt - c.into * 4.2f + Vector3.Cross(Vector3.up, c.into) * 2.8f + Vector3.up * 0.7f; // from the open side, away from the wall he climbed
-                var prev = hips.position; Vector3 pv = Vector3.zero; float pop = 0f, maxV = 0f, slL = 0f, slR = 0f, lowL = 9f, lowR = 9f; var pl = l0; var pr = r0; int f = 0, shot = 0; bool first = true; float tEx = Time.time, prevT = Time.time;
-                while (Time.time - tEx < H.ExitBlend + 0.5f)
+                var c = set.climbs[i]; if (c.part) continue; string tag = c.name.Replace(' ', '_'); H.ClimbStand(i, 2); yield return null; int n0 = H.ExitCount; float tStart = Time.time, tFirst = -1f, tEnd = -1f; int said = 0;
+                var prev = hips.position; Vector3 pv = Vector3.zero; float pop = 0f, popAt = 0f, prevT = Time.time; string popIn = ""; bool first = true; int f = 0, shot = 0;
+                var rows = new List<(Vector3 l, Vector3 r, bool blend)>(); Vector3 h0 = hips.position; float stepUpL = 0f, stepUpR = 0f;
+                Log($"== {c.name} ({c.length:0.00} s{(c.loop ? " a cycle, 2 cycles" : "")})");
+                while (Time.time - tStart < 22f)
                 {
-                    if (f % 4 == 0 && shot < 12) yield return Shot($"i_exit_{tag}_{shot++:00}", 6); else yield return null; f++;
-                    var p = hips.position; float dtm = Mathf.Max(1e-4f, Time.time - prevT); var v = (p - prev) / dtm / 60f; prevT = Time.time; if (!first) pop = Mathf.Max(pop, (v - pv).magnitude); first = false; maxV = Mathf.Max(maxV, v.magnitude); pv = v; prev = p;
-                    if (M.ClimbExiting) { var dl = fl.position - pl; dl.y = 0f; var dr = fr.position - pr; dr.y = 0f; slL += dl.magnitude; slR += dr.magnitude; }
-                    pl = fl.position; pr = fr.position; lowL = Mathf.Min(lowL, fl.position.y - baseY); lowR = Mathf.Min(lowR, fr.position.y - baseY);
+                    bool began = H.Chain.Count > 0; if (began && tFirst < 0f) { tFirst = Time.time; h0 = hips.position; }
+                    while (said < H.Chain.Count) Log($"   {Time.time - tStart:0.00} s: {H.Chain[said++]}");
+                    if (H.ExitCount > n0 && !M.ClimbExiting && tEnd < 0f) tEnd = Time.time;
+                    if (tEnd >= 0f && Time.time - tEnd > set.climbPinOutS + 0.15f) break;
+                    if (began)
+                    {
+                        var p = hips.position; float dtm = Mathf.Max(1e-4f, Time.time - prevT); var v = (p - prev) / dtm / 60f;
+                        if (!first && (v - pv).magnitude > pop) { pop = (v - pv).magnitude; popAt = Time.time - tFirst; popIn = M.ClimbExiting ? "the last blend" : M.ClimbJoining ? "a change of clip" : tEnd >= 0f ? "the pins letting go" : M.ClimbNow != null ? "'" + M.ClimbNow.name + "'" : "-"; }
+                        if (System.Environment.GetEnvironmentVariable("ANIM1I_DEBUG") == "1") Log($"     dbg {Time.time - tFirst:0.000} exiting {M.ClimbExiting} end {tEnd >= 0f} state {M.State} hips {p.x:0.000} {p.y:0.000} {p.z:0.000} body {M.transform.position.y:0.000} walker {H.Player.transform.position.y:0.000} toeL {fl.position.y:0.000} toeR {fr.position.y:0.000} chainY {H.ChainY:0.000} stepL {M.SteppingL} stepR {M.SteppingR} hipdrop {M.HipDrop:0.000}");
+                        first = false; pv = v; rows.Add((fl.position, fr.position, M.ClimbJoining || M.ClimbExiting || tEnd >= 0f));
+                        if (M.SteppingL) stepUpL = Mathf.Max(stepUpL, fl.position.y - H.ChainY); if (M.SteppingR) stepUpR = Mathf.Max(stepUpR, fr.position.y - H.ChainY);
+                        prev = hips.position; prevT = Time.time;
+                        if (f % 9 == 0 && shot < 24) { spinAt = hips.position; spinCam = spinAt - c.into * 4.6f + Vector3.Cross(Vector3.up, c.into) * 3.1f + Vector3.up * 0.9f; yield return Shot($"j_exit_{tag}_{shot++:00}", 6); } else yield return null; f++;
+                    }
+                    else { prev = hips.position; prevT = Time.time; yield return null; }
                 }
-                var hd = hips.position - h0; var ld = fl.position - l0; var rd = fr.position - r0;
-                Log($"   across the exit: hips moved {new Vector2(hd.x, hd.z).magnitude * 100f:0} cm flat and {hd.y * 100f:+0;-0} cm in height, fastest {maxV * 100f:0.0} cm a frame, pop {pop * 100f:0.0} cm a frame; left foot slide {slL * 100f:0} cm (ends {new Vector2(ld.x, ld.z).magnitude * 100f:0} cm away, {ld.y * 100f:+0;-0} cm in height), right foot slide {slR * 100f:0} cm (ends {new Vector2(rd.x, rd.z).magnitude * 100f:0} cm away, {rd.y * 100f:+0;-0} cm in height); lowest toe {Mathf.Min(lowL, lowR) * 100f:0} cm over the surface");
-                yield return Seconds(1.6f);
-                Log($"   2 s after: state {M.State}, body {Mathf.Abs(Mathf.DeltaAngle(M.BodyYaw, H.Camera.Yaw)):0} deg off the camera, turns in place played {M.Turns}, left wrist {M.LeftHandError * 100f:0.0} cm off the fore-end, hips {hips.position.y - H.Player.transform.position.y:0.00} m up, standing on {(H.Player.transform.position.y - H.Ground.SurfaceHeight(H.Player.transform.position.x, H.Player.transform.position.z)):0.00} m");
+                if (H.ExitCount == n0 || tEnd < 0f) { Log($"   NO end: the way out did not finish"); fails.Add($"{c.name}: no exit"); continue; }
+                float y0 = H.ChainY; float sbL = 0f, sbR = 0f, scL = 0f, scR = 0f;
+                for (int k = 1; k < rows.Count; k++)
+                {
+                    void One(Vector3 a, Vector3 b, bool blend, ref float sb, ref float sc) { if (a.y - y0 < 0.045f && b.y - y0 < 0.045f && a.y - y0 > -0.08f) { var d = b - a; d.y = 0f; if (blend) sb += d.magnitude; else sc += d.magnitude; } }
+                    One(rows[k - 1].l, rows[k].l, rows[k].blend, ref sbL, ref scL); One(rows[k - 1].r, rows[k].r, rows[k].blend, ref sbR, ref scR);
+                }
+                float worst = Mathf.Max(sbL, sbR); var hd = hips.position - h0; float lowest = 9f; foreach (var rw in rows) if (rw.blend) lowest = Mathf.Min(lowest, Mathf.Min(rw.l.y, rw.r.y) - y0);
+                Log($"   whole way out {tEnd - tFirst:0.00} s, {H.Chain.Count} change(s) of clip, {H.LiftedSteps} lifted step(s) (highest {Mathf.Max(stepUpL, stepUpR) * 100f:0} cm). Slide in the blends: left {sbL * 100f:0.0} cm, right {sbR * 100f:0.0} cm{(worst > 0.05f ? "  OVER 5 cm" : "")}; in the clips themselves: left {scL * 100f:0.0} cm, right {scR * 100f:0.0} cm. Hips pop {pop * 100f:0.0} cm a frame (at {popAt:0.00} s, in {popIn}); hips went {new Vector2(hd.x, hd.z).magnitude * 100f:0} cm flat, {hd.y * 100f:+0;-0} cm in height. Lowest toe in the blends {lowest * 100f:0} cm over the surface.");
+                yield return Seconds(0.3f);
+                Log($"   after: state {M.State}, standing on {(H.Player.transform.position.y - H.Ground.SurfaceHeight(H.Player.transform.position.x, H.Player.transform.position.z)):0.00} m, hips {hips.position.y - H.Player.transform.position.y:0.00} m up, body turned {Mathf.DeltaAngle(0f, M.BodyYaw):+0;-0} deg from the way he climbed, left wrist {M.LeftHandError * 100f:0.0} cm off the fore-end, rifle in the surface at the end {M.ClimbInSurface * 100f:0.0} cm");
+                if (worst > 0.05f) fails.Add($"{c.name}: a foot slides {worst * 100f:0.0} cm in a blend");
                 if (M.LeftHandError > 0.03f) fails.Add($"{c.name}: left hand not back on the fore-end");
             }
             H.ClimbStop(); H.GoTo(H.StartPoint, 0f); yield return Seconds(0.5f); if (grab) grab.End();
