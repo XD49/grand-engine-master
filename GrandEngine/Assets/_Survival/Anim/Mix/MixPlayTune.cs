@@ -88,6 +88,9 @@ namespace GE.Survival.AnimMix
             Add("roll", "playback (own timing)", 0.6f, 2.0f, () => x.rollRate, v => x.rollRate = v);
             Add("roll", "travels during this share of the clip", 0.3f, 0.95f, () => x.rollTravelShare, v => x.rollTravelShare = v);
             Add("roll", "left hand kept on the fore-end", 0f, 1f, () => x.rollLeftHand, v => x.rollLeftHand = v);
+            Add("roll", "side clips: 0 same roll every direction, 1 Roll Left / mirror", 0f, 1f, () => x.rollSideClips, v => x.rollSideClips = Mathf.Round(v), "0");
+            Add("roll", "turn to the dodge direction, s", 0f, 0.5f, () => x.rollTurnInS, v => x.rollTurnInS = v, "0.00");
+            Add("roll", "turn back to the aim after, s", 0f, 1f, () => x.rollTurnBackS, v => x.rollTurnBackS = v, "0.00");
             Add("bench", "crouch: share of the walk speed", 0.2f, 1f, () => x.crouchShare, v => x.crouchShare = v);
             Add("bench", "hop height, m", 0f, 1f, () => x.hopM, v => x.hopM = v);
             Add("bench", "hop time, s", 0.3f, 1.2f, () => x.hopS, v => x.hopS = v);

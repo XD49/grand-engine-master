@@ -89,6 +89,8 @@ namespace GE.Survival.AnimMix
         [Tooltip("Roll playback (own timing)")] public float rollRate = 1.4f;
         [Tooltip("Own timing: the body travels during this share of the clip, then gets up on the spot")] public float rollTravelShare = 0.75f;
         [Tooltip("Left hand kept on the fore-end through the roll")] public float rollLeftHand = 1f;
+        [Tooltip("ANIM-1i: 0 = every dodge direction plays the forward roll with the body turned to face it; 1 = a dodge to the side plays Roll Left / its mirror")] public float rollSideClips = 0f;
+        [Tooltip("The body turns to face the dodge direction over this long, s; after the roll it eases back to the aim facing over this long, s")] public float rollTurnInS = 0.12f, rollTurnBackS = 0.35f;
 
         [Header("Climb (ANIM-1e): the rifle stays in the right hand, lying flat on the surface the hand pushes on")]
         [Tooltip("1: the rifle lies flat under the right palm; 0: left in the usual grip (to compare)")] public bool climbFlat = true;
@@ -97,6 +99,12 @@ namespace GE.Survival.AnimMix
         [Tooltip("The rifle under the palm: shifted along the barrel / across it, m")] public float climbAlong = -0.25f, climbAcross = 0f;
         [Tooltip("1: the right hand is raised off the surface by the rifle's thickness (arm IK); 0: offsets alone")] public bool climbHandLift = true;
         [Tooltip("The rifle goes flat within this of a surface, m; and blends in / out over this long, s")] public float climbNear = 0.45f, climbBlendS = 0.18f;
+        [Tooltip("ANIM-1i, the way out of a climb: the blend to the rifle idle lasts this long, s")] public float climbExitS = 0.4f;
+        [Tooltip("...the box climb ends bent over the box, a long way from standing: its blend lasts this long, s")] public float climbExitBoxS = 0.7f;
+        [Tooltip("The wall climb down ends with its lower foot this far over the cycle's origin at the cut, m")] public float climbWallFoot = 0.72f;
+        [Tooltip("...the clip is cut this long before its end (its still tail), s: climb box, climb down, climb freehang")] public float climbCutBox = 0.3f, climbCutDown = 0.45f, climbCutFreehang = 0.05f;
+        [Tooltip("The wall climb tops out through the free hang clip: begun this far into it, s; blended in over this long, s")] public float climbTopFrom = 0.2f, climbTopBlendS = 0.3f;
+        [Tooltip("The box climb's exit stands him on the box (1) or back on the ground in front of it (0)")] public float climbBoxOnTop = 1f;
         [Tooltip("1: surface-aware (usual grip away from the surface, flat on it in reach, pushed out of it); 0: the flat offset alone, all the climb")] public bool climbSurface = true;
         [Tooltip("Surface-aware: the rifle starts to turn flat this far from the surface, m")] public float climbFar = 0.75f;
         [Tooltip("Surface-aware: what is still inside the surface is pushed out (the rifle leaves the palm by that much)")] public bool climbPushOut = true;

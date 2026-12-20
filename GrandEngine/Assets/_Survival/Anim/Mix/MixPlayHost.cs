@@ -159,7 +159,32 @@ namespace GE.Survival.AnimMix
             var b = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(b.GetComponent<Collider>()); b.transform.SetParent(stand.transform, false);
             b.transform.localPosition = c.into * (c.face + 0.75f) + Vector3.up * (top + bottom) * 0.5f; b.transform.localRotation = Quaternion.LookRotation(c.into);
             b.transform.localScale = new Vector3(3f, top - bottom, 1.5f); var m = b.GetComponent<Renderer>(); m.sharedMaterial = new Material(m.sharedMaterial) { color = new Color(0.42f, 0.45f, 0.5f) };
-            Mix.Climb(c, loops);
+            if (c.loop && c.rise < 0f) Mix.Climb(c, loops, Player.transform.position + Vector3.up * (-c.rise * (loops - 1) - MixCopy.climbWallFoot), 0f, 0.1f, Cut(c)); // the wall climb down begins up the wall and ends at the ground
+            else Mix.Climb(c, loops, Player.transform.position, 0f, 0.1f, Cut(c));
+            if (c.loop && c.rise > 0f && TopOut != null) { float topY = c.rise * loops + TopDy + TopOut.top; b.transform.localPosition = c.into * (c.face + 0.75f) + Vector3.up * (topY + bottom) * 0.5f; b.transform.localScale = new Vector3(3f, topY - bottom, 1.5f); }
+            standBlock = b; ExitNote = "";
+        }
+        // ANIM-1i: the way out of each climb on the bench
+        GameObject standBlock; public string ExitNote = ""; public bool ExitsOn = true; public int ExitCount { get; private set; } public float ExitBlend { get; private set; }
+        MixSettings.Climb TopOut => MixCopy.climbs.Find(x => x.name == "climb freehang");
+        const float TopDy = -0.34f; // the wall climb's upper hand (1.96 m over its origin at a cycle's end) meets the free hang's hands (2.30 m)
+        float Cut(MixSettings.Climb c) => c.name == "climb box" ? MixCopy.climbCutBox : c.name == "climb down" ? MixCopy.climbCutDown : c.name == "climb freehang" ? MixCopy.climbCutFreehang : c.name == "climb wall down" ? MixCopy.climbExitS + 0.03f : 0f; // a loop goes on under the blend: the blend must be over before the cycle wraps
+        void ClimbOut()
+        {
+            var c = Mix.ClimbNow; var at = Mix.transform.position; var rot = Quaternion.Euler(0f, Mix.transform.eulerAngles.y, 0f); float yaw = Mix.transform.eulerAngles.y;
+            if (c.loop && c.rise > 0f && TopOut != null)
+            {   // the wall climb up: over the top through the free hang clip, then that clip's own exit
+                var fh = TopOut; Mix.Climb(fh, 1, at + rot * new Vector3(0f, TopDy, c.face - fh.face), MixCopy.climbTopFrom, MixCopy.climbTopBlendS, Cut(fh)); ExitNote = "wall up -> free hang top-out"; return;
+            }
+            // he ends where his hips are at the cut, on the surface under them
+            var hp = Mix.Anim.GetBoneTransform(HumanBodyBones.Hips).position; Vector3 to = new Vector3(hp.x, at.y + c.end.y, hp.z); float toYaw = yaw + c.endYaw, blend = MixCopy.climbExitS;
+            if (c.loop) { to.y = Ground.SurfaceHeight(to.x, to.z); toYaw = yaw; ExitNote = "wall down -> idle at the wall's foot"; }
+            else if (c.name == "climb box" && MixCopy.climbBoxOnTop > 0.5f) { to.y = at.y + c.top; blend = MixCopy.climbExitBoxS; ExitNote = "box -> idle standing on the box"; }
+            else if (c.name == "climb box") { to = at + rot * (c.into * (c.face - 0.35f) + Vector3.forward * c.end.z); blend = MixCopy.climbExitBoxS; ExitNote = "box -> idle on the ground in front of it"; }
+            else ExitNote = c.name + " -> idle where the clip ends";
+            if (to.y > Ground.SurfaceHeight(to.x, to.z) + 0.3f && standBlock && !standBlock.GetComponent<Collider>()) standBlock.AddComponent<BoxCollider>(); // he ends on top: the top must hold him
+            bool high = to.y > Ground.SurfaceHeight(to.x, to.z) + 0.3f; if (high) Player.Teleport(to + Vector3.up * 0.02f, toYaw); else { Player.Place(to, toYaw); to = Player.transform.position; }
+            Mix.ExitClimb(at, rot, hp, to, toYaw, blend); ExitBlend = blend; ExitCount++;
         }
         public void GoTo(Vector3 p, float yaw)
         {
@@ -199,7 +224,7 @@ namespace GE.Survival.AnimMix
                     if (kb.tabKey.wasPressedThisFrame) ShowReadout = !ShowReadout;
                 }
             }
-            if (Mix.Climbing && Mix.ClimbDone) { ClimbStop(); var back = ClimbAt; back.y = Ground.SurfaceHeight(back.x, back.z); GoTo(back, 0f); }
+            if (Mix.Climbing && Mix.ClimbDone) { if (ExitsOn) ClimbOut(); else { ClimbStop(); var back = ClimbAt; back.y = Ground.SurfaceHeight(back.x, back.z); GoTo(back, 0f); } }
             Mix.Aiming = AimLock || (play && ms != null && ms.rightButton.isPressed);
             // the live foot slide: the planted foot's speed over the ground, over the last 2 s of moving
             slideT += Time.deltaTime;

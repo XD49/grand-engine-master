@@ -2,6 +2,58 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1i (one roll for every dodge; the way out of each climb), gaps first
+
+Bench only. Full gate PASSED (0 errors), dodge gate PASSED, exit gate PASSED. Clips (outside git, shared notes folder): `anim1i_dodges.mp4` (forward from a stand, walk, run, left, right, back, forward-right), `anim1i_climb_exits.mp4` (the five climbs with their exits, game camera). Stills: `anim1_i_exit_sheet.png` (one row per climb, a still every 4 frames from the cut), `anim1_i_exit_<clip>_NN.png`, `anim1_i_dodge_stand_<direction>_N.png`. Numbers: `anim1i_dodge.txt`, `anim1i_climb_exits.txt`.
+
+Gaps:
+1. **The box climb cannot end standing on the top with this clip.** Its hips never rise (0.93 m over the ground from start to end). Its last pose is bent 66 deg over the box, both hands on the top, left toe on the top, right foot still on the ground 0.76 m below. The bench exit is a 0.7 s morph from that pose to standing on the box: hips rise 78 cm, the right foot lifts 75 cm, the left foot slides 113 cm. It reads as a morph, not a climb. Another clip is needed (see "Clips wanted").
+2. **Feet slide across every exit.** The rifle idle stands 65 cm wide and staggered; no climb clip ends in that stance. Slide during the 0.4 s blend: free hang 31 / 12 cm, wall down 15 / 48 cm, climb down 48 / 35 cm. The hips do not slide (3 cm). No foot plant was added.
+3. **Wall climb down has no landing clip.** The loop is cut with the lower toe on the ground (hips 0.81 m, both feet still on the wall 44 cm apart, hands at 1.3 and 1.8 m) and blended to the idle. He ends facing the wall with the rifle pointing into it. A step-off clip is wanted.
+4. **Wall climb up tops out through the free hang clip** (begun 0.2 s in, blended 0.3 s). Hips pop across that change 2.2 cm a frame. The hands are matched by offset only (wall hand 1.96 m, free hang hands 2.30 m), not checked on a still.
+5. Hips speed step ("pop") across the exits is 3.5 to 5.0 cm a frame; the hips change height by up to 11 cm in 0.4 s (climb down 1.01 m to the idle's 0.91 m).
+6. From a run the dodge distances still differ (3.54 m forward and forward diagonals, 3.23 m the other five). Not changed: see the answer below.
+7. `rollSideClips` 0 keeps Roll Left and its mirror in the controller but out of the pick (slider "side clips").
+8. Exits are bench code (`MixPlayHost.ClimbOut`, `MixBody.ExitClimb`); the game has no climb yet. Note only: climbing walls becomes a real mechanic later and will cost stamina.
+
+### Dodge
+
+Every direction now plays the Running Dive Roll (state Roll F2, 1.50 s). The body turns to the dodge direction over 0.12 s, rolls, and eases back to the aim over 0.35 s. Sliders (roll): "side clips", "turn to the dodge direction, s", "turn back to the aim after, s".
+
+| from a stand | before (4ec00c79) | after |
+|---|---|---|
+| distance, all 8 directions | 3.01 m, spread 0 cm | 3.01 m, spread 0 cm |
+| clip | Roll L / Roll R on left / right (1.80 s), Roll F2 on the other six | Roll F2 on all 8 |
+| left wrist off the fore-end | 56.2 cm on the right roll, up to 2.1 cm on the rest | up to 2.1 cm on all 8 |
+| 0.6 s after | forward diagonals 45 deg off the aim; back rolls in a Turn clip | Idle, 0 deg off the aim, all 8 |
+
+| from a run | before | after |
+|---|---|---|
+| forward, forward left, forward right | 3.54 m | 3.54 m |
+| left, right, back, back diagonals | 3.23 m | 3.23 m |
+
+**Answer: no, a diagonal roll does not travel less.** From a stand every direction is 3.01 m. The dive itself always moves 3.00 m. From a run the extra is the speed he carries into the dive: 3.48 m/s forward, 2.18 m/s sideways and backward (he cannot sprint that way). So forward diagonals go as far as forward, and it is sideways and backward that go 31 cm less.
+
+### Climb exits
+
+Each climb ends at a cut before the clip's still tail, then blends to the rifle idle. He ends standing where his hips are at the cut, on the surface under them, turned as the clip turned him; the turn-in-place brings him back to the aim. The hips are held on a straight line and the lower toe on the surface through the blend. Sliders (climb settings): blend length, box blend length, the three cuts, top-out start and blend, wall foot height, box ends on top or on the ground.
+
+| clip | pose at the last frame | blends into | exit built | hips | feet slide L / R | pop |
+|---|---|---|---|---|---|---|
+| climb box (2.27 s) | bent 66 deg over the box, hands on the top, left toe on the top, right foot on the ground; turned -81 deg | rifle idle standing on the box | cut 0.30 s early + 0.70 s blend | 3 cm flat, +78 cm up | 113 / 44 cm | 5.0 |
+| climb freehang (3.87 s) | standing upright on the ledge, hips 0.92 m, feet 60 cm apart, hands low at 0.84 m; turned +43 deg | rifle idle on the ledge | cut 0.05 s early + 0.40 s blend | 3 cm flat, -1 cm | 31 / 12 cm | 3.5 |
+| climb wall up (2.00 s loop) | no end pose: mid-wall, hands 1.36 / 1.96 m, toes 0.74 / 0.10 m | free hang pull-up, then idle on the top | chained into climb freehang at 0.20 s over 0.30 s, then its exit | as free hang | 31 / 12 cm | 2.2 at the chain, 3.5 at the exit |
+| climb wall down (2.00 s loop) | no end pose: on the wall | rifle idle at the wall's foot | cut 0.43 s before a cycle's end with the lower toe on the ground + 0.40 s blend | 3 cm flat, +9 cm | 15 / 48 cm | 4.0 |
+| climb down (3.43 s) | standing upright on the ground, hips 1.01 m, feet 15 cm apart, hands out at 0.9 m; turned -83 deg | rifle idle on the ground | cut 0.45 s early + 0.40 s blend | 3 cm flat, -11 cm | 48 / 35 cm | 4.0 |
+
+After every exit: state Idle, left wrist 0.0 cm off the fore-end, body back on the aim within 2 s.
+
+### Clips wanted (Mixamo, names from memory: preview before download)
+
+1. Box, waist high: a climb that ends standing on the top. Candidates: "Climbing" (the short ledge mantle that ends standing), or "Braced Hang To Crouch" followed by "Crouch To Stand". The present "climb box" would then be dropped.
+2. Wall down: a step-off or drop from the wall to standing, such as "Braced Hang Drop" or "Hanging Drop" / "Hard Landing".
+3. Wall up: a "Braced Hang To Crouch" would top out from the braced wall pose better than the free hang clip does.
+
 ## ANIM-1h (finger block stood on the far face), gaps first
 
 Gaps:

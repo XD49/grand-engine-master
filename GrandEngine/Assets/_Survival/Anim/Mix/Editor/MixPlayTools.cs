@@ -149,6 +149,79 @@ namespace GE.Survival.AnimMix.EditorTools
             GateInput.Hold(Key.W, true); yield return Seconds(1.6f); yield return Four("walk_ready"); GateInput.Hold(Key.W, false); yield return Seconds(0.4f);
             if (worst > 0.03f) fails.Add("left wrist leaves its place walking");
         }
+        // ANIM-1i: the dodge in all 8 directions, from a stand and from a run: distance, the clip, the left hand, the facing after
+        static bool dodgeMode; public static void DodgeGate() { dodgeMode = true; toReport = true; Gate(); }
+        static IEnumerator RunDodge()
+        {
+            float tw = Time.realtimeSinceStartup;
+            while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
+            M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
+            var dirs = new (string, Key[])[] { ("forward", new[] { Key.W }), ("forward right", new[] { Key.W, Key.D }), ("right", new[] { Key.D }), ("backward right", new[] { Key.S, Key.D }), ("backward", new[] { Key.S }), ("backward left", new[] { Key.S, Key.A }), ("left", new[] { Key.A }), ("forward left", new[] { Key.W, Key.A }) };
+            var act = MoveAct.I; Log($"ANIM-1i dodge, 8 directions. The game's dive asks {act.settings.diveM:0.00} m. 'moved' = from the Ctrl press to the end of the get-up; 'dive' = what MoveAct's dive itself moved him.");
+            foreach (bool run in new[] { false, true })
+            {
+                float lo = 99f, hi = 0f;
+                foreach (var d in dirs)
+                {
+                    yield return Home(); if (run) GateInput.Hold(Key.LeftShift, true);
+                    foreach (var k in d.Item2) GateInput.Hold(k, true); if (run) yield return Seconds(1.2f); else yield return Frames(2);
+                    var p0 = H.Player.transform.position; float before = M.Speed, aim0 = H.Camera.Yaw;
+                    GateInput.Hold(Key.LeftCtrl, true); int w = 0; while (!M.Rolling && w++ < 20) yield return null; GateInput.Hold(Key.LeftCtrl, false);
+                    foreach (var k in d.Item2) GateInput.Hold(k, false); GateInput.Hold(Key.LeftShift, false);
+                    if (!M.Rolling) { Log($"{(run ? "run" : "stand")} {d.Item1}: NO roll began"); fails.Add($"dodge {d.Item1}: did not begin"); continue; }
+                    string state = M.State; float t0 = Time.time, handOff = 0f, rollFace = M.transform.eulerAngles.y; int f = 0, shot = 0; string tag = (run ? "run_" : "stand_") + d.Item1.Replace(' ', '_');
+                    spinAt = p0 + Vector3.up * 0.8f; spinCam = spinAt + new Vector3(2.5f, 5.5f, -6.5f);
+                    while (MoveAct.Busy && Time.time - t0 < 5f) { if (!run && f % 22 == 8 && shot < 4) yield return Shot($"i_dodge_{tag}_{shot++}", 6); else yield return null; f++; if (f == 24) rollFace = M.transform.eulerAngles.y; handOff = Mathf.Max(handOff, M.LeftHandError); }
+                    float busyS = Time.time - t0; var moved = H.Player.transform.position - p0; moved.y = 0f; float want = Mathf.Atan2(moved.x, moved.z) * Mathf.Rad2Deg;
+                    yield return Seconds(0.6f); float faceOff = Mathf.Abs(Mathf.DeltaAngle(M.BodyYaw, H.Camera.Yaw));
+                    Log($"{(run ? "run  " : "stand")} {d.Item1,-14}: moved {moved.magnitude:0.00} m (dive {act.LastDiveM:0.00}); speed before {before:0.00}; state {state}; rolled facing {Mathf.DeltaAngle(aim0, rollFace):+0;-0} deg from the aim, travelled {Mathf.DeltaAngle(aim0, want):+0;-0}; busy {busyS:0.00} s; left wrist off the fore-end up to {handOff * 100f:0.0} cm; 0.6 s after: state {M.State}, body {faceOff:0} deg off the aim");
+                    lo = Mathf.Min(lo, moved.magnitude); hi = Mathf.Max(hi, moved.magnitude);
+                }
+                Log($"{(run ? "run" : "stand")}: shortest {lo:0.00} m, longest {hi:0.00} m, spread {(hi - lo) * 100f:0} cm");
+                if (!run && hi - lo > 0.05f) fails.Add($"dodge from a stand differs by {(hi - lo) * 100f:0} cm between directions");
+            }
+        }
+        // ANIM-1i: the way out of each climb: the pose at the cut, the blend to the rifle idle, the feet and the hips across it
+        static bool exitMode; public static void ExitGate() { exitMode = true; toReport = true; Gate(); }
+        static IEnumerator RunExit()
+        {
+            float tw = Time.realtimeSinceStartup;
+            while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
+            M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
+            bool rec = System.Environment.GetEnvironmentVariable("ANIM1I_CLIP") == "1"; GE.Survival.Anim.FrameGrabber grab = null;
+            if (rec) { if (Directory.Exists(ClipFolder)) Directory.Delete(ClipFolder, true); grab = H.Camera.gameObject.AddComponent<GE.Survival.Anim.FrameGrabber>(); grab.Cam = H.Camera.Cam; grab.Begin(ClipFolder); }
+            var set = H.MixCopy; var A = M.Anim; var hips = A.GetBoneTransform(HumanBodyBones.Hips); var head = A.GetBoneTransform(HumanBodyBones.Head);
+            var fl = A.GetBoneTransform(HumanBodyBones.LeftToes); var fr = A.GetBoneTransform(HumanBodyBones.RightToes); var hl = A.GetBoneTransform(HumanBodyBones.LeftHand); var hr = A.GetBoneTransform(HumanBodyBones.RightHand);
+            Log($"ANIM-1i climb exits. Blend to the rifle idle {set.climbExitS:0.00} s (box {set.climbExitBoxS:0.00} s); cuts before the clip's end: box {set.climbCutBox:0.00}, down {set.climbCutDown:0.00}, free hang {set.climbCutFreehang:0.00} s. Heights are over the surface he ends on. 'pop' = the largest change of the hips' speed from one frame to the next (cm a frame); 'slide' = how far a foot travels flat during the blend.");
+            for (int i = 0; i < set.climbs.Count; i++)
+            {
+                string only = System.Environment.GetEnvironmentVariable("ANIM1I_ONLY"); if (!string.IsNullOrEmpty(only) && set.climbs[i].name != only) continue;
+                var c = set.climbs[i]; string tag = c.name.Replace(' ', '_'); H.ClimbStand(i, 2); yield return null; int n0 = H.ExitCount; float tStart = Time.time; bool chained = false;
+                var cp = hips.position; var cv = Vector3.zero; float chainPop = 0f, chainT = -1f; bool chainNoted = false;
+                while (H.ExitCount == n0 && Time.time - tStart < 14f) { { var q = hips.position; var v2 = q - cp; if (chainT >= 0f && Time.time - chainT < set.climbTopBlendS + 0.1f) chainPop = Mathf.Max(chainPop, (v2 - cv).magnitude); cv = v2; cp = q; if (chained && chainT < 0f) chainT = Time.time; if (chainT >= 0f && !chainNoted && Time.time - chainT > set.climbTopBlendS + 0.1f) { chainNoted = true; Log($"   over the top: hips pop {chainPop * 100f:0.0} cm a frame across the change of clip"); } } if (!chained && H.ExitNote.Contains("top-out")) { chained = true; Log($"== {c.name}: at {Time.time - tStart:0.00} s it goes over the top through 'climb freehang' from {set.climbTopFrom:0.00} s, blended over {set.climbTopBlendS:0.00} s"); } yield return null; }
+                if (H.ExitCount == n0) { Log($"== {c.name}: NO exit began"); fails.Add($"{c.name}: no exit"); continue; }
+                // the exit began this frame: the pose now is the cut pose
+                float baseY = H.Player.transform.position.y; var b = M.transform; Vector3 Rel(Vector3 w) { var q = Quaternion.Inverse(Quaternion.Euler(0f, H.Player.transform.eulerAngles.y, 0f)) * (w - H.Player.transform.position); return q; }
+                if (System.Environment.GetEnvironmentVariable("ANIM1I_DEBUG") == "1") { var ci = A.GetCurrentAnimatorClipInfo(0); var ni = A.GetNextAnimatorClipInfo(0); Log($"   debug: t {Time.time - tStart:0.00}, exiting {M.ClimbExiting}, state {M.State}, in transition {A.IsInTransition(0)}, now {(ci.Length > 0 ? ci[0].clip.name : "-")} nt {A.GetCurrentAnimatorStateInfo(0).normalizedTime:0.00}, next {(ni.Length > 0 ? ni[0].clip.name : "-")}, body at {M.transform.position}, walker at {H.Player.transform.position}, hips {hips.position}"); }
+                var h0 = hips.position; var l0 = fl.position; var r0 = fr.position; float spineUp = Vector3.Angle(head.position - hips.position, Vector3.up);
+                Log($"== {c.name} ({c.length:0.00} s): {H.ExitNote}. Pose at the cut: hips {h0.y - baseY:0.00} m up, head {head.position.y - baseY:0.00}, trunk {spineUp:0} deg off upright, left toe {l0.y - baseY:0.00} up, right toe {r0.y - baseY:0.00} up, feet {Vector3.ProjectOnPlane(l0 - r0, Vector3.up).magnitude * 100f:0} cm apart, hands {hl.position.y - baseY:0.00} / {hr.position.y - baseY:0.00} up; body turned {Mathf.DeltaAngle(H.Camera.Yaw, H.Player.transform.eulerAngles.y):+0;-0} deg from the camera");
+                spinAt = H.Player.transform.position + Vector3.up * 0.9f; spinCam = spinAt - c.into * 4.2f + Vector3.Cross(Vector3.up, c.into) * 2.8f + Vector3.up * 0.7f; // from the open side, away from the wall he climbed
+                var prev = hips.position; Vector3 pv = Vector3.zero; float pop = 0f, maxV = 0f, slL = 0f, slR = 0f, lowL = 9f, lowR = 9f; var pl = l0; var pr = r0; int f = 0, shot = 0; bool first = true; float tEx = Time.time, prevT = Time.time;
+                while (Time.time - tEx < H.ExitBlend + 0.5f)
+                {
+                    if (f % 4 == 0 && shot < 12) yield return Shot($"i_exit_{tag}_{shot++:00}", 6); else yield return null; f++;
+                    var p = hips.position; float dtm = Mathf.Max(1e-4f, Time.time - prevT); var v = (p - prev) / dtm / 60f; prevT = Time.time; if (!first) pop = Mathf.Max(pop, (v - pv).magnitude); first = false; maxV = Mathf.Max(maxV, v.magnitude); pv = v; prev = p;
+                    if (M.ClimbExiting) { var dl = fl.position - pl; dl.y = 0f; var dr = fr.position - pr; dr.y = 0f; slL += dl.magnitude; slR += dr.magnitude; }
+                    pl = fl.position; pr = fr.position; lowL = Mathf.Min(lowL, fl.position.y - baseY); lowR = Mathf.Min(lowR, fr.position.y - baseY);
+                }
+                var hd = hips.position - h0; var ld = fl.position - l0; var rd = fr.position - r0;
+                Log($"   across the exit: hips moved {new Vector2(hd.x, hd.z).magnitude * 100f:0} cm flat and {hd.y * 100f:+0;-0} cm in height, fastest {maxV * 100f:0.0} cm a frame, pop {pop * 100f:0.0} cm a frame; left foot slide {slL * 100f:0} cm (ends {new Vector2(ld.x, ld.z).magnitude * 100f:0} cm away, {ld.y * 100f:+0;-0} cm in height), right foot slide {slR * 100f:0} cm (ends {new Vector2(rd.x, rd.z).magnitude * 100f:0} cm away, {rd.y * 100f:+0;-0} cm in height); lowest toe {Mathf.Min(lowL, lowR) * 100f:0} cm over the surface");
+                yield return Seconds(1.6f);
+                Log($"   2 s after: state {M.State}, body {Mathf.Abs(Mathf.DeltaAngle(M.BodyYaw, H.Camera.Yaw)):0} deg off the camera, turns in place played {M.Turns}, left wrist {M.LeftHandError * 100f:0.0} cm off the fore-end, hips {hips.position.y - H.Player.transform.position.y:0.00} m up, standing on {(H.Player.transform.position.y - H.Ground.SurfaceHeight(H.Player.transform.position.x, H.Player.transform.position.z)):0.00} m");
+                if (M.LeftHandError > 0.03f) fails.Add($"{c.name}: left hand not back on the fore-end");
+            }
+            H.ClimbStop(); H.GoTo(H.StartPoint, 0f); yield return Seconds(0.5f); if (grab) grab.End();
+        }
         static IEnumerator RunLook()
         {
             float tw = Time.realtimeSinceStartup;
@@ -175,7 +248,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Application.logMessageReceived += OnLog;
             if (!File.Exists(ScenePath)) Make(); // the scene is made by its own method (menu or MakeAndQuit), not rewritten by every gate
             EditorSceneManager.OpenScene(ScenePath);
-            jobs.Clear(); jobs.Push(climbMode ? RunClimb() : handMode ? RunHand() : lookMode ? RunLook() : clipMode ? RunClip() : Run());
+            jobs.Clear(); jobs.Push(exitMode ? RunExit() : dodgeMode ? RunDodge() : climbMode ? RunClimb() : handMode ? RunHand() : lookMode ? RunLook() : clipMode ? RunClip() : Run());
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -206,7 +279,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"errors {errors}{(errors > 0 ? " first: " + firstError : "")}");
             Log(over.Count == 0 ? "foot slide: every walk and run row is within 10%" : "foot slide OVER 10%: " + string.Join("; ", over));
             Log(fails.Count == 0 ? "GATE PASSED" : "GATE FAILED: " + string.Join("; ", fails));
-            File.WriteAllText(Out + (climbMode ? "anim1e_climb_gate.txt" : handMode ? "anim1f_hand_gate.txt" : lookMode ? "anim1_look.txt" : clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
+            File.WriteAllText(Out + (exitMode ? "anim1i_climb_exits.txt" : dodgeMode ? "anim1i_dodge.txt" : climbMode ? "anim1e_climb_gate.txt" : handMode ? "anim1f_hand_gate.txt" : lookMode ? "anim1_look.txt" : clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
             Time.captureFramerate = 0;
             EditorApplication.isPlaying = false;
             EditorApplication.delayCall += () => EditorApplication.Exit(fails.Count == 0 && errors == 0 ? 0 : 1);
@@ -382,9 +455,9 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
             Mark("turn in place"); yield return Turn(150f, 2.2f); yield return Seconds(1.2f); yield return Turn(-150f, 2.2f); yield return Seconds(1.0f);
             Mark("RMB down, fast 360 spin right, then left; RMB up"); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f); yield return Turn(360f, 0.45f); yield return Seconds(1.3f); yield return Turn(-360f, 0.45f); yield return Seconds(1.3f); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f);
-            Mark("rolls: forward (stand), forward (walk), forward (run), left, right"); yield return Home(); yield return Seconds(0.6f); GateInput.Hold(Key.W, true); yield return Frames(2); GateInput.Hold(Key.LeftCtrl, true); yield return Frames(4); GateInput.Hold(Key.LeftCtrl, false); GateInput.Hold(Key.W, false); yield return Seconds(2.2f);
-            foreach (var kk in new[] { (Key.W, false), (Key.W, true), (Key.A, false), (Key.D, false) })
-            { yield return Home(); if (kk.Item2) GateInput.Hold(Key.LeftShift, true); GateInput.Hold(kk.Item1, true); yield return Seconds(kk.Item2 ? 1.2f : 0.6f); yield return GateInput.Tap(Key.LeftCtrl); GateInput.Hold(kk.Item1, false); GateInput.Hold(Key.LeftShift, false); float tr = Time.time; yield return null; while (MoveAct.Busy && Time.time - tr < 5f) yield return null; yield return Seconds(0.5f); }
+            Mark("dodges, all the running roll: forward (stand), forward (walk), forward (run), left, right, back, forward-right"); yield return Home(); yield return Seconds(0.6f); GateInput.Hold(Key.W, true); yield return Frames(2); GateInput.Hold(Key.LeftCtrl, true); yield return Frames(4); GateInput.Hold(Key.LeftCtrl, false); GateInput.Hold(Key.W, false); yield return Seconds(2.2f);
+            foreach (var kk in new[] { (Key.W, false, Key.W), (Key.W, true, Key.W), (Key.A, false, Key.A), (Key.D, false, Key.D), (Key.S, false, Key.S), (Key.W, false, Key.D) })
+            { yield return Home(); if (kk.Item2) GateInput.Hold(Key.LeftShift, true); GateInput.Hold(kk.Item1, true); GateInput.Hold(kk.Item3, true); yield return Seconds(kk.Item2 ? 1.2f : 0.6f); yield return GateInput.Tap(Key.LeftCtrl); GateInput.Hold(kk.Item1, false); GateInput.Hold(kk.Item3, false); GateInput.Hold(Key.LeftShift, false); float tr = Time.time; yield return null; while (MoveAct.Busy && Time.time - tr < 5f) yield return null; yield return Seconds(0.5f); }
             Mark("stairs, deck, fall off"); H.GoTo(MixPlayHost.StairAt + new Vector3(0f, 0f, -1.5f), 0f); yield return Seconds(0.4f);
             GateInput.Hold(Key.W, true); float tf = Time.time; bool fell = false; while (Time.time - tf < 9f) { if (M.Falling) fell = true; if (fell && !M.Falling) break; yield return null; }
             yield return Seconds(0.5f); GateInput.Hold(Key.W, false); yield return Seconds(1.0f);
