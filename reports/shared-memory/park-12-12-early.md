@@ -1365,3 +1365,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 5 f66128727 (1k): one gate now covers exits + crouch feet. Honest finding: the foot lock holds, then snaps the foot 8-32 cm at each let-go (worst forward-right/right/forward-left ~28 cm; backward mildest 9 cm). The old "slide %" meter is unreliable for crouch. 1j's 4% hid the snap. Not on the laptop (laptop has 1j, 73f6df0b).
 - Lead fetched to main 137f27f16: Singles_14/crouch_alt (Crouch Walk Forward/Back/Left/Right, Rifle Crouch Walk) and Singles_14/climb_low (Climbing A-D). Mixamo has no second 8-way rifle crouch set.
 - Coder 5 ordered ANIM-1l: compare crouch sets, snap under 5 cm or say impossible; release-on-lift lock; low-box clip from Climbing A-D; fixed side camera feet clip.
+
+## Update 297 (12-20) ANIM-1l accepted, sent to the laptop
+- Coder 5 257e01fe1: crouch foot let go when the clip's foot starts forward: snap now 2-5 cm mean (biggest 9 cm forward), slide while standing up to 6% mean / 8% worst. crouch_alt set NOT steadier (kept the present set); none of Climbing A-D fits a 0.8-1.1 m box (1j chain stays; box still starts on the old clip). Not judged by eye: director's eye on the bench decides. Coder 2 asked to merge (not confirmed).
+- Coder 3 CW-6 still unpushed: hull colliders two-sided + 14 parts in the wind-shelter rays, but the tested spot read shelter 0.00; second night run + downhill walk running.
