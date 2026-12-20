@@ -1312,3 +1312,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 282 (12-20) cup v2 accepted by the director
 - v3 and the 38 mm handguard CANCELLED (messages to Art and Coder 5 queued, not confirmed). Coder 5 wires v2 in ANIM-1g with the dodge items. Check Art did not leave a v3 on main.
+
+## Update 283 (12-20) ANIM-1g passed
+- Coder 5 92a15cd9: Art's cup v2 on the character (hand turned 16.5 deg; thumb flat on the near face), forward dodge always Running Dive Roll at 1.4x = 1.50 s, 3.0 m. Speed slider: group "roll", label "playback (own timing)" 0.6-2.0. Dodge from a stand needs W + Left Ctrl. PASSED on stills; gap: fingers lean out from the far face -> ANIM-1h ordered. Coder 2 asked to merge 92a15cd9 when the director is out of Play (not confirmed).
+- Coder 3 WORLD-CW-3: beam seen everywhere, body not; rerunning 4 seeds after a false night reading.
