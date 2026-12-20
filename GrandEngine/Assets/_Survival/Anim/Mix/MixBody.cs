@@ -662,9 +662,10 @@ namespace GE.Survival.AnimMix
             LockFrames++;
             if (!k.Planted && moving && low && k.Speed < slow) { k.Planted = true; k.Toe = toe; k.W = 1f; }
             var pull = k.Toe - toe; pull.y = 0f;
-            if (k.Planted && (!moving || !lowHeld || k.Speed > slow * 2.5f || pull.magnitude > s.lockReleaseDist))
+            float reach = s.lockReleaseDist * (Crouched ? Mathf.Max(0.5f, s.crouchLockReach) : 1f);
+            if (k.Planted && (!moving || !lowHeld || k.Speed > slow * 2.5f || pull.magnitude > reach))
             {
-                k.Planted = false; k.Off = pull; k.W = 1f; Releases++; if (pull.magnitude > s.lockReleaseDist) PullReleases++;
+                k.Planted = false; k.Off = pull; k.W = 1f; Releases++; if (pull.magnitude > reach) PullReleases++;
             }
             if (k.Planted) { LockedFrames++; return pull; }
             if (k.W <= 0f) return Vector3.zero;

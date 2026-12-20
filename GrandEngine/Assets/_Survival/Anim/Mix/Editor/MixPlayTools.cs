@@ -242,14 +242,18 @@ namespace GE.Survival.AnimMix.EditorTools
             while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
             M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
             var set = H.MixCopy; float own = set.crouchNatural, keep = set.crouchSpeed; var none = new[] { "", "", "", "", "", "", "", "" };
-            Log($"ANIM-1i crouch. The clips' own speed (slowest direction) {own:0.00} m/s; walk {H.MoveCopy.player.walkSpeed * H.MoveCopy.climb.walkSpeedMul:0.00} m/s. Columns: speed, gait, playback, clips cover, slide m/s, slide %, (along the way), planted frames.");
+            Log($"ANIM-1j crouch. The clips' own speed (slowest direction) {own:0.00} m/s; walk {H.MoveCopy.player.walkSpeed * H.MoveCopy.climb.walkSpeedMul:0.00} m/s. Columns: speed, gait, playback, clips cover, slide m/s, slide %, (along the way), planted frames.");
             yield return Home(); yield return GateInput.Tap(Key.C); yield return Seconds(0.6f); if (!M.Crouched) fails.Add("not crouched");
             tableWindow = 6f; Log("each row measured over 6 s (12 steps): a 2 s window reads 0% or 18% by chance, as the foot lock catches or lets go");
-            foreach (float v in new[] { own, 1.85f, 1.74f, 1.6f, 1.45f })
-            { set.crouchSpeed = v; Log($"crouch speed {v:0.00} m/s:"); yield return Table("crouch", false, true, none); }
-            set.crouchSpeed = keep; float loose0 = set.crouchLockLoose;
-            foreach (float l in new float[0]) { set.crouchLockLoose = l; Log($"crouch speed {keep:0.00} m/s, foot lock rule x{l:0.0} (default x{loose0:0.0}):"); yield return Table("crouch", false, true, none); }
-            set.crouchLockLoose = loose0; set.lockFeet = false; Log($"crouch speed {keep:0.00} m/s, foot lock off (the clips' bare feet):"); yield return Table("crouch", false, true, none); set.lockFeet = true;
+            float loose0 = set.crouchLockLoose, reach0 = set.crouchLockReach; var sum = new List<string>();
+            IEnumerator Round(string what) { crouchPct.Clear(); Log(what + ":"); yield return Table("crouch", false, true, none); sum.Add($"{what}: worst {crouchPct.Max():0}%, mean {crouchPct.Average():0}%, rows over 10%: {crouchPct.Count(x => x > 10f)} of {crouchPct.Count}"); }
+            set.lockFeet = false; yield return Round("foot lock off (the clips' bare feet)"); set.lockFeet = true;
+            string sweep = System.Environment.GetEnvironmentVariable("ANIM1J_CROUCH") ?? "";
+            if (sweep == "sweep") foreach (var (l, r) in new[] { (2f, 2.2f), (4f, 2.2f), (4f, 4f) }) { set.crouchLockLoose = l; set.crouchLockReach = r; yield return Round($"lock rule x{l:0.0}, reach x{r:0.0}"); }
+            set.crouchLockLoose = loose0; set.crouchLockReach = reach0;
+            for (int run = 1; run <= 3; run++) yield return Round($"as set (lock rule x{loose0:0.0}, reach x{reach0:0.0}), run {run}");
+            Log("summary (each foot's slide while it stands, 8 directions, 6 s each):"); foreach (var x in sum) Log("  " + x);
+            if (sum.Skip(sum.Count - 3).Any(x => !x.Contains("rows over 10%: 0 of"))) fails.Add("crouch: a direction slides over 10% in one of the 3 runs as set");
             yield return GateInput.Tap(Key.C);
         }
         static IEnumerator RunLook()
@@ -535,6 +539,7 @@ namespace GE.Survival.AnimMix.EditorTools
         }
 
         static float tableWindow = 2.2f; // s measured per row
+        static readonly List<float> crouchPct = new List<float>();
         static IEnumerator Table(string label, bool shift, bool crouch, string[] stills, int only = -1)
         {
             for (int d = 0; d < 8; d++)
@@ -547,15 +552,29 @@ namespace GE.Survival.AnimMix.EditorTools
                 yield return Seconds(1.4f);
                 M.Meter.Reset(); M.ResetLockCount(); var p0 = H.Player.transform.position; float t0 = Time.time; float rate = 0f, gait = 0f, nat = 0f; int n = 0;
                 float tEnd = Time.time + tableWindow; bool shot = false;
+                var tlB = M.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var trB = M.Anim.GetBoneTransform(HumanBodyBones.RightToes); var toeRec = new List<(Vector3 l, Vector3 r, float dt, Vector3 b)>();
                 while (Time.time < tEnd)
                 {
-                    rate += M.Rate; gait += M.Gait; nat += M.Natural; n++;
+                    rate += M.Rate; gait += M.Gait; nat += M.Natural; n++; if (crouch) toeRec.Add((tlB.position, trB.position, Time.deltaTime, H.Player.transform.position));
                     if (!shot && Time.time > tEnd - 1.1f && !string.IsNullOrEmpty(stills[d])) { shot = true; yield return Shot(stills[d]); yield return Shot(stills[d] + "_side", 1); }
                     yield return null;
                 }
                 float speed = Vector3.Distance(Flat(p0), Flat(H.Player.transform.position)) / Mathf.Max(0.01f, Time.time - t0);
                 float slide = M.Meter.MeanSlide, pct = slide / Mathf.Max(0.05f, speed) * 100f, fwd = M.Meter.MeanSlideForward;
                 Log($"  {label + " " + MixSettings.Dirs[d],-36} {speed:0.00}   {gait / n:0.00}  x{rate / n:0.00}     {nat / n:0.00}        {slide:0.00}       {pct:0}%    ({fwd:+0.00;-0.00})        {M.Meter.ContactFrames,3}    held {M.LockedFrames * 100f / Mathf.Max(1, M.LockFrames):0}% of foot-frames, {M.Releases} let go ({M.PullReleases} pulled off)");
+                if (crouch && toeRec.Count > 30)
+                {   // each foot by itself: it stands while it goes backward against the body (at over a fifth of his speed); how fast it then moves over the ground is the slide. Height is no guide: the crouch swings its feet low
+                    float sum = 0f; int cnt = 0, big = 0; var way = Flat(H.Player.transform.position - p0).normalized;
+                    for (int ft = 0; ft < 2; ft++)
+                        for (int i = 1; i < toeRec.Count; i++)
+                        {
+                            Vector3 a0 = ft == 0 ? toeRec[i - 1].l : toeRec[i - 1].r, a1 = ft == 0 ? toeRec[i].l : toeRec[i].r; float dt = toeRec[i].dt; if (dt <= 0f) continue;
+                            var vt = Flat(a1 - a0) / dt; var vb = Flat(toeRec[i].b - toeRec[i - 1].b) / dt; if (Vector3.Dot(vt - vb, way) > -0.2f * speed) continue;
+                            float sp = vt.magnitude; sum += sp; cnt++; if (sp > 0.5f) big++;
+                        }
+                    float own = cnt > 0 ? sum / cnt : 0f, ownPct = own / Mathf.Max(0.05f, speed) * 100f; crouchPct.Add(ownPct);
+                    Log($"      each foot: stands {cnt * 50f / toeRec.Count:0}% of the time, slides {own:0.00} m/s = {ownPct:0}% of his speed ({big} frames over 0.5 m/s)");
+                }
                 if (!crouch && !label.StartsWith("sprint") && !label.StartsWith("REF") && pct > 10f) over.Add($"{label} {MixSettings.Dirs[d]} {pct:0}%");
                 foreach (var k in DirKeys[d]) GateInput.Hold(k, false);
                 GateInput.Hold(Key.LeftShift, false);

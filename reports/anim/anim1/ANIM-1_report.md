@@ -2,6 +2,44 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1j (climb exits as chains of clips, feet planted; crouch measured again), gaps first
+
+Bench only. Full gate PASSED (0 errors), exit gate PASSED, crouch gate PASSED. Numbers: `anim1i_climb_exits.txt`, `anim1i_crouch.txt`. Sheet: `anim1_j_exit_sheet.png`. The nine clips are from main 59c262ed8.
+
+Gaps:
+1. **No fetched clip fits a waist-high box.** Climbing To Top needs a 1.60 m ledge (hands start at 1.35 and 1.56 m). Braced Hang To Crouch needs at least 1.38 m of wall. So the box is still the old box clip, cut 0.7 s before its end, then Crouch To Standing With Rifle. It ends standing with the rifle, no morph, but the first half is the old clip. A real fix needs a waist-high clip (Mixamo "Climbing" onto a low box, or a vault-up).
+2. **Wall up: the left foot travels 23 cm inside Braced Hang To Crouch itself** as it arrives on the top. That is the clip's own motion, not a blend, and it is not locked.
+3. **Wall down ends with his back to the wall, facing away, by a 135 degree turn in the air made in code.** The clip itself lands side-on. The turn has no clip of its own.
+4. **Ledge 1.6 m: the left foot takes one 55 cm lifted step in the 0.35 s blend to the idle.** It does not slide, but it is a fast step.
+5. Every change of clip plays both clips at 15% speed through the blend, so each chain is 0.15 to 0.6 s longer than the clips' sum.
+6. After an exit he keeps the facing he ended with until the player moves, aims or turns the camera over 15 degrees. Before, he turned back to the camera at once.
+7. Crouch: the 10% target is met only by the new measure (below). By the old shared meter the reading is still erratic. A clip set is not needed on these numbers; if the director still sees sliding, the set to fetch is Mixamo "Crouched Walking" with rifle in 8 directions (Rifle 8-Way Locomotion Pack: crouch walk).
+8. Old settings no longer read by code are still declared (climbExitS, climbExitBoxS, climbWallFoot, climbCutBox, climbTopFrom, climbTopBlendS, climbBoxOnTop).
+
+| exit | chain | time out | slide in blends, L / R | hips pop, cm a frame | ends |
+|---|---|---|---|---|---|
+| box, waist high | box clip -> Crouch To Standing With Rifle -> idle | 1.90 s | 0.1 / 0.3 cm | 2.8 | standing on the top, both feet on it |
+| ledge 1.6 m (new stand) | Climbing To Top -> idle | 0.33 s | 0.1 / 1.2 cm | 2.0 | standing on the top |
+| wall up | wall up -> Braced Hang To Crouch -> Crouch To Standing With Rifle -> idle | 3.17 s | 0.2 / 0.3 cm | 2.0 | standing on the top |
+| wall down | wall down -> Braced Hang Drop (lands, turns 135 deg) -> idle | 2.28 s | 1.0 / 0.3 cm | 1.8 | on the ground, facing away, rifle 0 cm in the wall |
+| climb down | climb down -> idle | 0.33 s | 2.9 / 0.3 cm | 1.4 | on the ground, turned -83 deg |
+| free hang | free hang -> idle | 0.33 s | 0.5 / 0.3 cm | 1.5 | standing on the top |
+
+How the feet are planted: at each change of clip the bearing foot is pinned to its world point by leg IK, and the other foot is pinned too or takes one lifted step (up, across, down) to where the next clip has it. The hips are carried on a straight line to where the next clip has them. On the box he stands up as far in from the edge as it takes for both feet, heels too, to be on the top.
+
+Crouch. The old reading was erratic because of the meter, not the feet: the shared slide meter found only 5 to 110 stance frames out of 360 when crouched, since the crouch swings its feet low. The bench gate now also measures each foot by itself: a foot stands while it goes backward against the body, and its speed over the ground then is the slide.
+
+| crouch, 1.95 m/s, 8 directions, 6 s each | worst | mean | directions over 10% |
+|---|---|---|---|
+| foot lock off (bare clips) | 18% | 15% | 8 of 8 |
+| lock as set (rule x2, reach x1), run 1 | 4% | 3% | 0 of 8 |
+| run 2 | 4% | 3% | 0 of 8 |
+| run 3 | 4% | 3% | 0 of 8 |
+| lock rule x2, reach x2.2 | 4% | 3% | 0 of 8 |
+| lock rule x4, reach x2.2 | 15% | 5% | 1 of 8 |
+
+So the present lock already holds the crouch under 10% in all 8, the same in 3 runs, and a stronger lock (wider rule) is worse. Nothing in the lock was changed; a new slider "crouchLockReach" exists and is left at 1. Limit of the measure: the frames in which a held foot is let go and catches up count as swing, not slide (14 to 30 frames over 0.5 m/s in 6 s are listed per row).
+
 ## ANIM-1i addition (crouch foot slide), gaps first
 
 Bench only. Full gate PASSED (0 errors). Numbers: `anim1i_stance.txt` (each clip's planted-foot speed), `anim1i_crouch.txt` (8 directions at five crouch speeds, and with the foot lock off), crouch rows of `anim1_gate.txt`.
