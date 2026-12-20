@@ -18,14 +18,50 @@ MonoBehaviour:
     vx: -0.0077878614
     vz: 0.0010518975
     length: 2.266667
+  - name: climb braced drop
+    vx: 0.008125276
+    vz: -0.011509899
+    length: 1.6666667
+  - name: climb braced hang
+    vx: -0.01264352
+    vz: -0.016829384
+    length: 1.3000001
+  - name: climb braced to crouch
+    vx: 0.45880744
+    vz: 0.2726426
+    length: 1.1333334
+  - name: climb crouch to stand
+    vx: -0.0010098023
+    vz: -0.0016200737
+    length: 3.3333335
+  - name: climb crouch to stand rifle
+    vx: 0.07531287
+    vz: 0.02836893
+    length: 1.1
   - name: climb down
     vx: -0.009913138
     vz: 0.0026671586
     length: 3.4333334
+  - name: climb fall landing
+    vx: 0.03592736
+    vz: 0.013584638
+    length: 1.0666667
   - name: climb freehang
     vx: -0.10264178
     vz: 0.12517034
     length: 3.8666668
+  - name: climb hard landing
+    vx: -0.1394303
+    vz: -0.016183602
+    length: 2
+  - name: climb idle to braced
+    vx: 0.009922521
+    vz: 0.044347357
+    length: 1.2666668
+  - name: climb to top
+    vx: -0.028634876
+    vz: 0.056672335
+    length: 4
   - name: climb wall down
     vx: 0.25239128
     vz: -0.47640932
@@ -356,7 +392,90 @@ MonoBehaviour:
   climbSurface: 1
   climbFar: 0.75
   climbPushOut: 1
+  climbUpAt: 0.65
+  climbUpDy: 0.95
+  climbUpFrom: 0
+  climbUpBlendS: 0.3
+  climbJoinRate: 0.15
+  climbJoinBackS: 0.2
+  climbDownAt: 1.1
+  climbDownDy: 0.07
+  climbDropBlendS: 0.35
+  climbDropTurn: 135
+  climbDropTurnFrom: 0.42
+  climbDropTurnTo: 0.8
+  climbBoxCutS: 0.7
+  climbBoxStandS: 0.5
+  climbStandBlendS: 0.3
+  climbIdleS: 0.35
+  climbStepLift: 0.07
+  climbStepMin: 0.04
+  climbPinInS: 0.08
+  climbPinOutS: 0.25
+  idleToeL: {x: 0.032276273, y: 0.0044911234, z: 0.43202987}
+  idleToeR: {x: 0.2853294, y: 0.0068264473, z: -0.17173848}
+  idleHips: {x: 0.024466066, y: 0.9531431, z: 0.01575915}
   climbs:
+  - name: climb braced to crouch
+    into: {x: 0, y: 0, z: 1}
+    face: 0.42
+    top: 1.64
+    bottom: -9
+    rise: 0
+    length: 1.1333334
+    end: {x: 0.11993167, y: 1.6274208, z: 0.57962507}
+    endYaw: -9.325715
+    loop: 0
+    part: 1
+    l0: {x: -0.07192502, y: 0.2632515, z: 0.44782725}
+    r0: {x: 0.17577548, y: 0.37802118, z: 0.45103368}
+    h0: {x: -0.0006414149, y: 0.6539378, z: 0.0038880818}
+    endFace: 0
+  - name: climb braced drop
+    into: {x: 0, y: 0, z: 1}
+    face: 0.42
+    top: 99
+    bottom: -9
+    rise: 0
+    length: 1.6666667
+    end: {x: -0.29106888, y: -0.005525284, z: -0.34735796}
+    endYaw: 43.132893
+    loop: 0
+    part: 1
+    l0: {x: -0.0781523, y: 1.2685075, z: 0.42818516}
+    r0: {x: 0.16948076, y: 1.3832774, z: 0.43479773}
+    h0: {x: -0.0007701707, y: 1.6591945, z: -0.014731862}
+    endFace: 0
+  - name: climb crouch to stand rifle
+    into: {x: 0, y: 0, z: 1}
+    face: -99
+    top: 0
+    bottom: -9
+    rise: 0
+    length: 1.1
+    end: {x: 0.016583974, y: -0.0054487395, z: 0.019194419}
+    endYaw: 40.20058
+    loop: 0
+    part: 1
+    l0: {x: 0.088801876, y: 0.00925148, z: 0.45255226}
+    r0: {x: 0.16369249, y: 0.006029003, z: -0.091335945}
+    h0: {x: 0.013707742, y: 0.47756815, z: 0.015042394}
+    endFace: 0
+  - name: climb to top
+    into: {x: 0, y: 0, z: 1}
+    face: 0.45
+    top: 1.6
+    bottom: -9
+    rise: 0
+    length: 4
+    end: {x: 0.06493177, y: 1.5887079, z: 1.3631299}
+    endYaw: -6.1927133
+    loop: 0
+    part: 0
+    l0: {x: 0.033253387, y: 0.16843681, z: 0.5531056}
+    r0: {x: 0.09944464, y: 0.24773099, z: 0.29117528}
+    h0: {x: 0.024827829, y: 0.9553536, z: 0.024758916}
+    endFace: 0
   - name: climb box
     into: {x: -1, y: 0, z: 0}
     face: 0.66
@@ -367,6 +486,11 @@ MonoBehaviour:
     end: {x: -0.88953245, y: -0.0025897585, z: 0.32722288}
     endYaw: -81.47073
     loop: 0
+    part: 0
+    l0: {x: -0.2664589, y: 0.0063315216, z: 0.2405707}
+    r0: {x: 0.254425, y: 0.006380924, z: 0.113332115}
+    h0: {x: 0.0024769227, y: 0.95229805, z: 0.023177424}
+    endFace: 0
   - name: climb freehang
     into: {x: 0, y: 0, z: 1}
     face: 0.03
@@ -377,6 +501,11 @@ MonoBehaviour:
     end: {x: -0.13558574, y: 2.40477, z: 0.6497741}
     endYaw: 43.15798
     loop: 0
+    part: 0
+    l0: {x: -0.09044312, y: 0.23819351, z: 0.004292876}
+    r0: {x: 0.052579872, y: 0.20565103, z: -0.12061974}
+    h0: {x: -0.0006976088, y: 1.2587545, z: 0.030751275}
+    endFace: 0
   - name: climb wall up
     into: {x: 0, y: 0, z: 1}
     face: 0.27
@@ -387,6 +516,11 @@ MonoBehaviour:
     end: {x: 0.003598135, y: 1.3254751, z: 0.011882467}
     endYaw: -13.563978
     loop: 1
+    part: 0
+    l0: {x: -0.23191802, y: 0.7432072, z: 0.32035497}
+    r0: {x: -0.017870735, y: 0.099811874, z: 0.28780487}
+    h0: {x: 0.0034531541, y: 0.99762416, z: 0.011741538}
+    endFace: 0
   - name: climb wall down
     into: {x: 0, y: 0, z: 1}
     face: 0.36
@@ -397,6 +531,11 @@ MonoBehaviour:
     end: {x: 0.003884744, y: 0.08923086, z: 0.005345544}
     endYaw: -13.221363
     loop: 1
+    part: 0
+    l0: {x: -0.24528503, y: 1.9792775, z: 0.41039556}
+    r0: {x: -0.032392584, y: 1.3351232, z: 0.3780211}
+    h0: {x: 0.0041212216, y: 2.2367964, z: 0.005158961}
+    endFace: 0
   - name: climb down
     into: {x: 0, y: 0, z: -1}
     face: -0.4
@@ -407,6 +546,11 @@ MonoBehaviour:
     end: {x: 0.65407187, y: -0.003935658, z: 0.7189443}
     endYaw: -83.01929
     loop: 0
+    part: 0
+    l0: {x: 0.0852797, y: 0.6355941, z: 0.20947064}
+    r0: {x: 0.106876984, y: 0.7347348, z: 0.16472769}
+    h0: {x: 0.008014921, y: 1.0768008, z: 0.022560164}
+    endFace: -83.01929
   crouchShare: 0.8
   crouchSpeed: 1.9482024
   crouchNatural: 1.9482024

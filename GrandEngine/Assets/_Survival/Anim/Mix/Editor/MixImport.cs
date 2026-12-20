@@ -96,7 +96,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     for (int i = 0; i <= n; i++)
                     {
                         float t = clip.length * i / n; s.Pose(clip, t);
-                        sb.AppendLine($" {t:0.00}  {hips.position.y,6:0.00} {hips.position.z,6:0.00} | {head.position.y,5:0.00} {head.position.z,6:0.00} | {hl.position.x,5:0.00} {hl.position.y,5:0.00} {hl.position.z,6:0.00} | {hr.position.x,5:0.00} {hr.position.y,5:0.00} {hr.position.z,6:0.00} | {tl.position.y,5:0.00} {tl.position.z,6:0.00} | {tr.position.y,5:0.00} {tr.position.z,6:0.00} | {kl.position.z,6:0.00} {kr.position.z,6:0.00}");
+                        sb.AppendLine($" {t:0.00}  {hips.position.y,6:0.00} {hips.position.z,6:0.00} | {head.position.y,5:0.00} {head.position.z,6:0.00} | {hl.position.x,5:0.00} {hl.position.y,5:0.00} {hl.position.z,6:0.00} | {hr.position.x,5:0.00} {hr.position.y,5:0.00} {hr.position.z,6:0.00} | {tl.position.y,5:0.00} {tl.position.z,6:0.00} | {tr.position.y,5:0.00} {tr.position.z,6:0.00} | {kl.position.z,6:0.00} {kr.position.z,6:0.00} | hips x {hips.position.x,5:0.00} yaw {Mathf.Atan2(hips.forward.x, hips.forward.z) * Mathf.Rad2Deg,4:0} toeL x {tl.position.x,5:0.00} toeR x {tr.position.x,5:0.00}");
                     }
                 }
             }
@@ -312,6 +312,9 @@ namespace GE.Survival.AnimMix.EditorTools
         static void Climbs(MixSettings set, Dictionary<string, AnimationClip> clips)
         {
             var rows = new (string n, Vector3 into, float face, float top, float bottom, float rise)[] {
+                // ANIM-1j, pieces of the ways out (names in Parts): a 1.64 m ledge he hangs braced from and climbs onto; a wall he hangs from and drops; the floor he stands up on
+                ("climb braced to crouch", Vector3.forward, 0.42f, 1.64f, -9f, 0f), ("climb braced drop", Vector3.forward, 0.42f, 99f, -9f, 0f), ("climb crouch to stand rifle", Vector3.forward, -99f, 0f, -9f, 0f),
+                ("climb to top", Vector3.forward, 0.45f, 1.60f, -9f, 0f),   // a 1.6 m ledge: both hands on it, up and over, ends standing
                 ("climb box", Vector3.left, 0.66f, 0.79f, -9f, 0f),        // a 0.8 m box on his left: he turns to it, both hands on top, a leg up; the clip ends there
                 ("climb freehang", Vector3.forward, 0.03f, 2.39f, 2.27f, 0f), // he hangs from a 2.4 m ledge (nothing under it: his legs swing in), then up onto it
                 ("climb wall up", Vector3.forward, 0.27f, 99f, -9f, 1.25f),  // a wall, hand over hand, 1.25 m a cycle
@@ -321,13 +324,17 @@ namespace GE.Survival.AnimMix.EditorTools
             using (var s = new Sampler())
             {
                 var hips = s.Anim.GetBoneTransform(HumanBodyBones.Hips); var tl = s.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var tr = s.Anim.GetBoneTransform(HumanBodyBones.RightToes);
+                if (clips.TryGetValue("idle", out var idle)) { s.Pose(idle, 0f); set.idleToeL = tl.position; set.idleToeR = tr.position; set.idleHips = hips.position; Log($"  rifle idle's toes: left {tl.position.x:+0.00;-0.00} right, {tl.position.z:+0.00;-0.00} forward, {tl.position.y:0.00} up; right {tr.position.x:+0.00;-0.00}, {tr.position.z:+0.00;-0.00}, {tr.position.y:0.00}"); }
                 foreach (var r in rows)
                 {
                     if (!clips.TryGetValue(r.n, out var clip)) { Log("  climb: clip missing: " + r.n); continue; }
+                    s.Pose(clip, 0f); Vector3 l0 = tl.position, r0 = tr.position, h0 = hips.position;
                     s.Pose(clip, clip.length - 0.001f); var f = hips.forward; f.y = 0f;
-                    var c = new MixSettings.Climb { name = r.n, into = r.into, face = r.face, top = r.top, bottom = r.bottom, rise = r.rise, length = clip.length, loop = clip.isLooping,
+                    var c = new MixSettings.Climb { part = r.n == "climb braced to crouch" || r.n == "climb braced drop" || r.n == "climb crouch to stand rifle", l0 = l0, r0 = r0, h0 = h0, name = r.n, into = r.into, face = r.face, top = r.top, bottom = r.bottom, rise = r.rise, length = clip.length, loop = clip.isLooping,
                         end = new Vector3(hips.position.x, Mathf.Min(tl.position.y, tr.position.y) - 0.01f, hips.position.z), endYaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg };
+                    if (c.name == "climb down") c.endFace = c.endYaw; // it ends stood square, turned: the others end facing the way their clip began
                     set.climbs.Add(c);
+                    if (c.part) Log($"  (a piece of a way out) toes at its start: left {c.l0.x:+0.00;-0.00} right, {c.l0.z:+0.00;-0.00} forward, {c.l0.y:0.00} up; right {c.r0.x:+0.00;-0.00}, {c.r0.z:+0.00;-0.00}, {c.r0.y:0.00}");
                     Log($"  climb '{c.name}' {c.length:0.00} s{(c.loop ? $" loop, {c.rise:+0.00;-0.00} m a cycle" : "")}: ends {c.end.z:+0.00;-0.00} m forward, {c.end.x:+0.00;-0.00} m right, {c.end.y:0.00} m up, turned {c.endYaw:+0;-0} deg");
                 }
             }
@@ -354,8 +361,8 @@ namespace GE.Survival.AnimMix.EditorTools
         {
             AssetDatabase.DeleteAsset(Controller);
             var ctl = AnimatorController.CreateAnimatorControllerAtPath(Controller);
-            foreach (var p in new[] { "DirX", "DirY", "Gait", "Rate", "Aim", "GripL", "GripR", "RollRate" }) ctl.AddParameter(p, AnimatorControllerParameterType.Float);
-            var ps = ctl.parameters; foreach (var p in ps) if (p.name == "Rate" || p.name == "DirY" || p.name == "RollRate") p.defaultFloat = 1f; ctl.parameters = ps;
+            foreach (var p in new[] { "DirX", "DirY", "Gait", "Rate", "Aim", "GripL", "GripR", "RollRate", "ClimbRate" }) ctl.AddParameter(p, AnimatorControllerParameterType.Float);
+            var ps = ctl.parameters; foreach (var p in ps) if (p.name == "Rate" || p.name == "DirY" || p.name == "RollRate" || p.name == "ClimbRate") p.defaultFloat = 1f; ctl.parameters = ps;
             int missing = 0;
             AnimationClip C(string n) { if (clips.TryGetValue(n, out var c)) return c; missing++; Log("  controller: clip missing: " + n); return null; }
 
@@ -382,7 +389,7 @@ namespace GE.Survival.AnimMix.EditorTools
             void RollState(string state, string clip, bool mirror) { var st = sm.AddState(state); st.motion = C(clip); st.mirror = mirror; st.speedParameter = "RollRate"; st.speedParameterActive = true; }
             RollState("Roll F1", "roll dive", false); RollState("Roll F2", "roll running dive", false); RollState("Roll F3", "roll stand", false); RollState("Roll F4", "roll sprint", false);
             RollState("Roll L", "roll left", false); RollState("Roll R", "roll left", true);
-            foreach (var cn in clips.Keys.Where(Climb).OrderBy(x => x)) One("C:" + cn, cn); // ANIM-1e: the climbs, their path in the pose
+            foreach (var cn in clips.Keys.Where(Climb).OrderBy(x => x)) { var st = sm.AddState("C:" + cn); st.motion = C(cn); st.speedParameter = "ClimbRate"; st.speedParameterActive = true; } // ANIM-1j: slowed through a change of clip // ANIM-1e: the climbs, their path in the pose
             One("JumpUp", "jump up"); One("Fall", "jump loop"); One("Land", "jump down");
             string[] deaths = { "death from the front", "death from the back", "death from right", "death from front headshot", "death from back headshot", "death crouching headshot front" };
             for (int i = 0; i < deaths.Length; i++) One("Death " + i, deaths[i]);

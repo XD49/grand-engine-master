@@ -1,21 +1,32 @@
-ANIM-1i climb exits. Blend to the rifle idle 0.40 s (box 0.70 s); cuts before the clip's end: box 0.30, down 0.45, free hang 0.05 s. Heights are over the surface he ends on. 'pop' = the largest change of the hips' speed from one frame to the next (cm a frame); 'slide' = how far a foot travels flat during the blend.
-== climb box (2.27 s): box -> idle standing on the box. Pose at the cut: hips 0.14 m up, head 0.37, trunk 66 deg off upright, left toe 0.00 up, right toe -0.76 up, feet 79 cm apart, hands 0.05 / 0.08 up; body turned -81 deg from the camera
-   across the exit: hips moved 3 cm flat and +78 cm in height, fastest 4.7 cm a frame, pop 5.0 cm a frame; left foot slide 113 cm (ends 101 cm away, -1 cm in height), right foot slide 44 cm (ends 31 cm away, +75 cm in height); lowest toe -72 cm over the surface
-   2 s after: state Idle, body 0 deg off the camera, turns in place played 1, left wrist 0.0 cm off the fore-end, hips 0.83 m up, standing on 0.86 m
-== climb freehang (3.87 s): climb freehang -> idle where the clip ends. Pose at the cut: hips 0.92 m up, head 1.47, trunk 7 deg off upright, left toe -0.02 up, right toe 0.02 up, feet 60 cm apart, hands 0.84 / 0.84 up; body turned +43 deg from the camera
-   across the exit: hips moved 3 cm flat and -1 cm in height, fastest 2.5 cm a frame, pop 3.5 cm a frame; left foot slide 31 cm (ends 30 cm away, -1 cm in height), right foot slide 12 cm (ends 11 cm away, -5 cm in height); lowest toe -5 cm over the surface
-   2 s after: state Idle, body 0 deg off the camera, turns in place played 2, left wrist 0.0 cm off the fore-end, hips 0.91 m up, standing on 2.47 m
-== climb wall up: at 4.03 s it goes over the top through 'climb freehang' from 0.20 s, blended over 0.30 s
-   over the top: hips pop 2.2 cm a frame across the change of clip
-== climb wall up (2.00 s): climb freehang -> idle where the clip ends. Pose at the cut: hips 0.92 m up, head 1.47, trunk 7 deg off upright, left toe -0.02 up, right toe 0.02 up, feet 60 cm apart, hands 0.84 / 0.84 up; body turned +43 deg from the camera
-   across the exit: hips moved 3 cm flat and -1 cm in height, fastest 2.5 cm a frame, pop 3.5 cm a frame; left foot slide 31 cm (ends 30 cm away, -1 cm in height), right foot slide 12 cm (ends 11 cm away, -5 cm in height); lowest toe -5 cm over the surface
-   2 s after: state Idle, body 0 deg off the camera, turns in place played 3, left wrist 0.0 cm off the fore-end, hips 0.91 m up, standing on 4.63 m
-== climb wall down (2.00 s): wall down -> idle at the wall's foot. Pose at the cut: hips 0.81 m up, head 1.34, trunk 10 deg off upright, left toe 0.03 up, right toe 0.18 up, feet 44 cm apart, hands 1.77 / 1.26 up; body turned +0 deg from the camera
-   across the exit: hips moved 3 cm flat and +9 cm in height, fastest 3.1 cm a frame, pop 4.0 cm a frame; left foot slide 15 cm (ends 4 cm away, -7 cm in height), right foot slide 48 cm (ends 46 cm away, -22 cm in height); lowest toe -9 cm over the surface
-   2 s after: state Idle, body 0 deg off the camera, turns in place played 3, left wrist 0.0 cm off the fore-end, hips 0.91 m up, standing on 0.04 m
-== climb down (3.43 s): climb down -> idle where the clip ends. Pose at the cut: hips 1.01 m up, head 1.58, trunk 2 deg off upright, left toe 0.01 up, right toe 0.01 up, feet 15 cm apart, hands 0.88 / 0.91 up; body turned -83 deg from the camera
-   across the exit: hips moved 3 cm flat and -11 cm in height, fastest 4.4 cm a frame, pop 4.0 cm a frame; left foot slide 48 cm (ends 39 cm away, -5 cm in height), right foot slide 35 cm (ends 24 cm away, -4 cm in height); lowest toe -4 cm over the surface
-   2 s after: state Idle, body 0 deg off the camera, turns in place played 4, left wrist 0.0 cm off the fore-end, hips 0.91 m up, standing on 0.04 m
+ANIM-1j climb exits: each way out is a chain of clips. Heights are over the surface he ends on. 'pop' = the largest change of the hips' speed from one frame to the next (cm a frame, 60 frames a second), over the whole way out. 'slide' = how far a toe travels flat while it is down (under 4.5 cm over the surface he ends on): 'in the blends' = during a change of clip, the last blend and the pins letting go; 'in the clips' = the clips' own shuffles between them. A lifted step is not a slide.
+== climb to top (4.00 s)
+   4.05 s: climb to top -> rifle idle, blended 0.35 s, left foot steps 55 cm, right foot pinned, facing +0 deg from the way he climbed
+   whole way out 0.33 s, 1 change(s) of clip, 1 lifted step(s) (highest 161 cm). Slide in the blends: left 0.1 cm, right 1.2 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 2.0 cm a frame (at 0.35 s, in the pins letting go); hips went 27 cm flat, +0 cm in height. Lowest toe in the blends 0 cm over the surface.
+   after: state Idle, standing on 1.67 m, hips 0.93 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb box (2.27 s)
+   1.73 s: box -> 'crouch to standing with rifle', blended 0.50 s, left foot pinned, the other steps
+   3.30 s: climb crouch to stand rifle -> rifle idle, blended 0.35 s, left foot steps 54 cm, right foot pinned, facing +0 deg from the way he climbed
+   whole way out 1.90 s, 2 change(s) of clip, 2 lifted step(s) (highest 8 cm). Slide in the blends: left 0.1 cm, right 0.3 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 2.8 cm a frame (at 0.50 s, in 'climb crouch to stand rifle'); hips went 98 cm flat, +80 cm in height. Lowest toe in the blends -74 cm over the surface.
+   after: state Idle, standing on 0.86 m, hips 0.93 m up, body turned -90 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb freehang (3.87 s)
+   3.97 s: climb freehang -> rifle idle, blended 0.35 s, left foot pinned, right foot steps 11 cm, facing +0 deg from the way he climbed
+   whole way out 0.33 s, 1 change(s) of clip, 1 lifted step(s) (highest 164 cm). Slide in the blends: left 0.5 cm, right 0.3 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 1.5 cm a frame (at 0.35 s, in the pins letting go); hips went 7 cm flat, -1 cm in height. Lowest toe in the blends -2 cm over the surface.
+   after: state Idle, standing on 2.48 m, hips 0.91 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb wall up (2.00 s a cycle, 2 cycles)
+   2.83 s: wall up -> 'braced hang to crouch' from 0.00 s, blended 0.30 s
+   4.28 s: crouched on the top -> 'crouch to standing with rifle', blended 0.30 s, right foot pinned, the other steps
+   5.67 s: climb crouch to stand rifle -> rifle idle, blended 0.35 s, left foot steps 19 cm, right foot pinned, facing +0 deg from the way he climbed
+   whole way out 3.17 s, 3 change(s) of clip, 2 lifted step(s) (highest 8 cm). Slide in the blends: left 0.2 cm, right 0.3 cm; in the clips themselves: left 23.4 cm, right 4.8 cm. Hips pop 2.0 cm a frame (at 3.17 s, in the pins letting go); hips went 67 cm flat, +188 cm in height. Lowest toe in the blends -187 cm over the surface.
+   after: state Idle, standing on 3.91 m, hips 0.93 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb wall down (2.00 s a cycle, 2 cycles)
+   3.28 s: wall down -> 'braced hang drop', blended 0.35 s, turning 135 deg in the air
+   5.23 s: climb braced drop -> rifle idle, blended 0.35 s, left foot pinned, right foot steps 11 cm, facing +135 deg from the way he climbed
+   whole way out 2.28 s, 2 change(s) of clip, 1 lifted step(s) (highest 20 cm). Slide in the blends: left 1.0 cm, right 0.3 cm; in the clips themselves: left 5.0 cm, right 4.1 cm. Hips pop 1.8 cm a frame (at 1.95 s, in the last blend); hips went 18 cm flat, -67 cm in height. Lowest toe in the blends 0 cm over the surface.
+   after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned +135 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb down (3.43 s)
+   3.13 s: climb down -> rifle idle, blended 0.35 s, left foot pinned, right foot steps 59 cm, facing -83 deg from the way he climbed
+   whole way out 0.33 s, 1 change(s) of clip, 1 lifted step(s) (highest 13 cm). Slide in the blends: left 2.9 cm, right 0.3 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 1.4 cm a frame (at 0.35 s, in the pins letting go); hips went 30 cm flat, -11 cm in height. Lowest toe in the blends -5 cm over the surface.
+   after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned -83 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
 errors 0
 foot slide: every walk and run row is within 10%
 GATE PASSED
