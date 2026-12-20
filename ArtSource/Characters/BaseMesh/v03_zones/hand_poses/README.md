@@ -17,3 +17,13 @@ Four one-pose clips on the frozen Mixamo skeleton (same 41 bone names; heads and
 - Mitten: one finger block. The right thumb hangs below the grip instead of closing over the fingers; it reads as a fist from 5 m.
 - Left fore-end: the fingertips sink about 13 mm into a 5 cm box; the grip still reads as cupped. Adjust in Unity by moving the fore-end, not the pose.
 - Stills in `review/`: `<clip>_front`, `<clip>_34`, `<clip>_below`; grips with an orange proxy (4 cm cylinder, 5 x 5 cm fore-end).
+
+## Grip_L_cup (MANNEQUIN-3d, replaces Grip_L_foreend for the rifle)
+Left support hand under the handguard: palm flat, finger block standing up the far side, thumb up the near side, a U-shaped cup. Script: `tools/art/mannequin_v03/hand_pose_cup_v03d.py`; numbers in `Grip_L_cup_report.txt`.
+- Keyed: LeftHandIndex1-3 (0/60/90 deg), LeftHandThumb1-3 (Thumb1 65 deg toward the palm + 30 deg toward the fingers, Thumb2/3 65/45). Same import rules as the other clips (finger-only Avatar Mask, avatar copied from `../Mannequin_v03_zoned.fbx`).
+- The fingers fold at Index2, not at the Mixamo first finger joint (Index1), because Index1 sits mid-palm. Folding there would leave a palm 5.5 cm long with 14.6 cm of finger.
+- The palm is not turned by this clip; the rifle clips already hold the left palm 18-25 deg from straight up (idle aiming, run forward, walk crouching forward).
+- Fit with a 4.6 x 5 cm box resting on the palm, turned 20 deg across the hand: 49 mm clear between thumb and fingers, so it suits handguards about 39-49 mm wide.
+- Fingertips: the mitten finger is 9 cm from the fold, longer than the 5 cm side, so the last segment hooks over the top edge and stands 17 mm above the top of the handguard. The thumb tip stays 17 mm below the top.
+- Knuckles: each joint loop keeps 92-97 % of its rest radius (no crush). Up to 7 mm of mesh at the hooked finger and the palm crease sinks into the box.
+- Stills in `review/`: `Grip_L_cup_near_side`, `_far_side`, `_front` (end-on, shows the U), `_below`. The camera is rolled so the palm faces up.
