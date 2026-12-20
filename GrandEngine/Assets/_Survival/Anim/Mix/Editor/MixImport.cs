@@ -106,7 +106,7 @@ namespace GE.Survival.AnimMix.EditorTools
         // clip's way, over the frames it is planted (within 4 cm of its lowest), as median and spread; and the clip's own root travel.
         public static void StanceStudyAndQuit()
         {
-            var sb = new System.Text.StringBuilder(); var clips = ImportClips(ClipRig());
+            var sb = new System.Text.StringBuilder(); var drift = new System.Text.StringBuilder(); var clips = ImportClips(ClipRig());
             sb.AppendLine("planted foot speed along the clip's way, m/s at playback 1 (in place). 'even' = share of planted frames within 15% of the median.");
             sb.AppendLine("clip                              planted  median   mean   10%..90%        sideways  root travel  even");
             using (var s = new Sampler())
@@ -127,9 +127,27 @@ namespace GE.Survival.AnimMix.EditorTools
                         var v = (b - a) / dt; along.Add(-Vector3.Dot(v, way)); lat += Vector3.Dot(v, side);
                     }
                     if (along.Count == 0) continue; along.Sort(); float med = along[along.Count / 2], mean = along.Average(); int even = along.Count(x => Mathf.Abs(x / med - 1f) <= 0.15f);
+                    {   // ANIM-1l: a foot held still on the ground while the clip plays at the rate that matches the body's speed: how far is the clip's toe from the held one when the stance ends (the snap at let-go), and at worst inside the stance. By the two ways of matching the rate: to the median planted speed (as now), to the mean (net travel)
+                        string Drift(float refV)
+                        {
+                            var ends = new List<float>(); float worstIn = 0f; int i0 = -1; bool wasLeft = false; Vector3 cum = Vector3.zero;
+                            for (int i = 0; i < N; i++)
+                            {
+                                bool left = L[i].y < R[i].y, left2 = L[i + 1].y < R[i + 1].y; var a = left ? L[i] : R[i]; var b = left ? L[i + 1] : R[i + 1];
+                                bool on = left == left2 && a.y <= min + 0.04f && b.y <= min + 0.04f;
+                                if (on && (i0 < 0 || left != wasLeft)) { if (i0 >= 0 && i - i0 > 6) ends.Add(cum.magnitude); i0 = i; wasLeft = left; cum = Vector3.zero; }
+                                if (!on) { if (i0 >= 0 && i - i0 > 6) ends.Add(cum.magnitude); i0 = -1; continue; }
+                                var d = b - a; d.y = 0f; cum += d + way * refV * dt; worstIn = Mathf.Max(worstIn, cum.magnitude);
+                            }
+                            if (i0 >= 0 && N - i0 > 6) ends.Add(cum.magnitude);
+                            return ends.Count == 0 ? "   -" : $"{ends.Average() * 100f,4:0} cm (worst {ends.Max() * 100f,3:0}, inside a stance {worstIn * 100f,3:0}), {ends.Count} stances";
+                        }
+                        drift.AppendLine($"{kv.Key,-32}  rate by median: {Drift(med)}   |  rate by mean: {Drift(mean)}");
+                    }
                     sb.AppendLine($"{kv.Key,-32}  {along.Count * 100 / N,5}%  {med,6:0.00}  {mean,6:0.00}   {along[along.Count / 10]:0.00}..{along[along.Count * 9 / 10]:0.00}   {lat / along.Count,+8:+0.00;-0.00}  {rm.magnitude,10:0.00}  {even * 100 / along.Count,5}%");
                 }
             }
+            sb.AppendLine(); sb.AppendLine("drift of a held foot from the clip's toe at the end of each stance (= the snap at let-go a perfect lock would give), cm; clip ends cut a stance in two"); sb.Append(drift);
             File.WriteAllText("../reports/anim/anim1/anim1i_stance.txt", sb.ToString()); EditorApplication.Exit(0);
         }
         public static void BuildAndQuit() { int code = 0; try { Build(); } catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code); }

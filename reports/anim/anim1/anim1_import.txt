@@ -4,7 +4,7 @@ body: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03_zoned.fbx: Hum
   fingers: 12 mapped: Left Thumb Proximal=LeftHandThumb1, Left Thumb Intermediate=LeftHandThumb2, Left Thumb Distal=LeftHandThumb3, Left Index Proximal=LeftHandIndex1, Left Index Intermediate=LeftHandIndex2, Left Index Distal=LeftHandIndex3, Right Thumb Proximal=RightHandThumb1, Right Thumb Intermediate=RightHandThumb2, Right Thumb Distal=RightHandThumb3, Right Index Proximal=RightHandIndex1, Right Index Intermediate=RightHandIndex2, Right Index Distal=RightHandIndex3
   skin bones not in the Humanoid map (they hold their bind pose): HeadTop_End, LeftHandThumb4, LeftHandIndex4, RightHandThumb4, RightHandIndex4, LeftToe_End, RightToe_End
 clip rig: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03.fbx (Mixamo's own T-pose file): the 49 clips copy its avatar; the zoned body has an 'Armature' node above the Hips, so its avatar cannot be copied onto the Mixamo files. The clips reach the zoned body by Humanoid retargeting.
-clips: 68 of 68 imported as Humanoid (68 on the body's avatar, 0 on their own avatar); looping: 39; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
+clips: 77 of 77 imported as Humanoid (77 on the body's avatar, 0 on their own avatar); looping: 44; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
 measure: humanScale 1.038; speed = how fast the stance foot goes back under the body, in place
   climb box                        2.27 s  once
   climb braced drop                1.67 s  once
@@ -17,6 +17,10 @@ measure: humanScale 1.038; speed = how fast the stance foot goes back under the 
   climb freehang                   3.87 s  once
   climb hard landing               2.00 s  once
   climb idle to braced             1.27 s  once
+  climb low a                      2.97 s  once
+  climb low b                      3.83 s  once
+  climb low c                      1.57 s  once
+  climb low d                      4.63 s  once
   climb to top                     4.00 s  once
   climb wall down                  2.00 s  loop
   climb wall up                    2.00 s  loop
@@ -58,6 +62,11 @@ measure: humanScale 1.038; speed = how fast the stance foot goes back under the 
   sprint right                     0.50 s  speed 6.94 m/s  going +88 deg  (stance foot 6.94, root travel 7.07 m/s)
   turn 90 left                     1.00 s  once
   turn 90 right                    1.00 s  once
+  walk alt crouch backward         1.23 s  speed 0.92 m/s  going -173 deg  (stance foot 1.23, root travel 0.92 m/s)
+  walk alt crouch forward          1.13 s  speed 1.27 m/s  going +7 deg  (stance foot 1.70, root travel 1.27 m/s)
+  walk alt crouch left             1.17 s  speed 1.37 m/s  going -90 deg  (stance foot 1.37, root travel 1.36 m/s)
+  walk alt crouch right            1.27 s  speed 1.19 m/s  going +90 deg  (stance foot 1.19, root travel 1.17 m/s)
+  walk alt rifle crouch forward    1.97 s  speed 0.52 m/s  going 0 deg  (stance foot 0.60, root travel 0.52 m/s)
   walk backward                    0.97 s  speed 1.98 m/s  going +180 deg  (stance foot 1.98, root travel 1.83 m/s)
   walk backward left               1.00 s  speed 1.91 m/s  going -135 deg  (stance foot 1.91, root travel 1.85 m/s)
   walk backward right              1.00 s  speed 1.91 m/s  going +135 deg  (stance foot 1.91, root travel 1.88 m/s)
@@ -76,7 +85,7 @@ measure: humanScale 1.038; speed = how fast the stance foot goes back under the 
   walk right                       1.00 s  speed 1.85 m/s  going +90 deg  (stance foot 1.85, root travel 1.88 m/s)
 hand poses: 5 of 5 imported as Humanoid on the clip rig's avatar: Grip_L_cup, Grip_L_foreend, Grip_R_pistolgrip, Hand_relaxed_L, Hand_relaxed_R
 controller: 2 hand layers (fingers and thumb of one hand each: relaxed .. grip)
-controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 37 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 68 clips
+controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 41 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 77 clips
 prefab: Assets/_Survival/Anim/Mix/Mannequin_v03.prefab (a variant of the FBX: the 15 zone meshes are its children; a garment hides a zone by turning its renderer off), grey material on
 crouch: the clips' own speed, slowest of the 8 directions: 1.95 m/s; the bench crouch speed is set to it
 rifle fit, right: the rifle moved 5.8 cm so the pistol grip stands in the closed fist; the fingers' curl axis is 12 deg off the rifle's upright (the grip box leans 18)
