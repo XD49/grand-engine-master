@@ -1,0 +1,18 @@
+planted foot speed along the clip's way, m/s at playback 1 (in place). 'even' = share of planted frames within 15% of the median.
+clip                              planted  median   mean   10%..90%        sideways  root travel  even
+walk backward                        99%    1.97    1.98   1.55..2.29      -0.03        1.83     65%
+walk backward left                   99%    1.92    1.90   1.60..2.10      +0.04        1.85     85%
+walk backward right                  99%    1.91    1.91   1.63..2.23      -0.01        1.88     78%
+walk crouching backward              98%    2.02    1.57   1.22..2.27      +0.14        1.69     80%
+walk crouching backward left         98%    1.98    1.94   1.75..2.29      +0.15        1.86     81%
+walk crouching backward right        97%    1.93    1.35   -0.31..2.20      -0.06        1.81     72%
+walk crouching forward               98%    2.04    1.88   1.64..2.44      +0.01        1.69     68%
+walk crouching forward left          97%    1.94    1.46   0.23..2.22      -0.05        1.84     76%
+walk crouching forward right         98%    2.01    1.71   1.33..2.29      +0.05        1.93     74%
+walk crouching left                  99%    2.00    1.95   1.65..2.20      +0.09        1.99     85%
+walk crouching right                 99%    2.02    2.00   1.77..2.22      +0.08        1.99     90%
+walk forward                         99%    1.83    1.91   1.60..2.36      +0.03        1.81     72%
+walk forward left                    99%    1.91    1.91   1.62..2.20      -0.01        1.88     79%
+walk forward right                   99%    1.89    1.87   1.61..2.28      +0.05        1.85     78%
+walk left                            99%    1.80    1.89   1.72..2.19      +0.03        1.89     79%
+walk right                           99%    1.79    1.85   1.67..2.16      +0.01        1.88     79%
