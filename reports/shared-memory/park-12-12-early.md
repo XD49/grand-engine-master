@@ -1290,3 +1290,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 276 (12-20) laptop = siege-join a287d60f
 - Coder 2 merged Coder 5 d9f29101 (ANIM-1d) -> survival/siege-join a287d60f; compile 0 errors, Mix gate + GridPlay gate pass, editor on Survival_AnimMix not in Play. Left hand on it is the REJECTED one.
 - Art 837f5e12 `Grip_L_cup` PASSED (U cup, fingers hook 17 mm over the top, accepted). Coder 5: ANIM-1f wires it (queued), ANIM-1e climb with rifle in hand. Coder 3: WORLD-CW-3.
+
+## Update 277 (12-20) ANIM-1e climb with rifle
+- Coder 5 1d2c06eb: rifle in the right hand on a climb. Fixed offset alone = gun inside the wall 74-91% of frames; placing the gun by the surface (point + normal) = 0 frames through wall/ledge in 5 clips; left: head touch on freehang (29 frames, 6.8 cm), thigh on climb down. Needs: game-side surface ray, flat-hand pose from Art, and a pick of which clip is the game's Space climb (none matches the 1.1 m / 1.0 s pull-up). Lead: stills too far to judge the look; freehang frame looks doubtful. Not sent to the laptop yet; waits for ANIM-1f (cup hand, running).
+- Coder 3 WORLD-CW-3: beam now seen from 820 m and 300 m on seed 1; 4 seeds running.
