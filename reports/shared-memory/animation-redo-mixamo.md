@@ -50,3 +50,8 @@ The normal forward dodge always uses the RUNNING roll clip, also from standing; 
 
 ## Left hand pose accepted (12-20)
 Art's Grip_L_cup v2 (4a6f8de7) beside his drawing: "the finger straight up over is acceptable." Pose final: fingers stand straight past the top, handguard stays 46 x 50 mm, no slimmer-handguard rule.
+
+## Play verdict on 4ec00c79 (12-20)
+- Dodge DECIDED: every direction uses the same running roll; side rolls removed. He asked whether diagonal rolls travel less (being measured).
+- Climb clips: "all okay. Very nice." Likes climb up / climb down a lot. Worry: the exits. Box climb ends lying on the box; after a descent the blend into the next animation must be really good.
+- Later (not now): wall climbing as a real mechanic with these clips; climbing costs stamina.

@@ -1329,3 +1329,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 287 (12-20) WORLD-CW-4 Watcher walk panel
 - Coder 3 abf1d5e7 (not merged): menu GE > CrashWatch > "Play the Watcher walk (this Play only)" (opens Survival_Loop, switch on for that Play only). Keys: Alt+. sliders, Alt+, next spot (crash, 2 km, 820 m, 300 m), Alt+; crash site, Alt+/ clear air. Checked from code only; nobody pressed the keys. Flakes do fall in a blizzard (8000 alive), just not visible on the stills. Coder 2 asked to merge + hand check (not confirmed).
+
+## Update 288 (12-20) director's verdict on hand/dodge/climb build
+- Verdict in animation-redo-mixamo.md. Coder 5 ANIM-1i ordered: one running roll for all 8 directions, measure roll distances (diagonal?), build clean exits for the five climbs.
+- He asked for the Watcher playtest next: Coder 2 told to merge abf1d5e7 now and leave the editor on Survival_Loop (not confirmed).
