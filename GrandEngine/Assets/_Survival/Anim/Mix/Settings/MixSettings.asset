@@ -199,36 +199,36 @@ MonoBehaviour:
     vz: -1.351951
     length: 1
   - name: walk crouching backward
-    vx: 0.08998417
-    vz: -1.6234418
+    vx: -0.055883344
+    vz: -2.02124
     length: 1
   - name: walk crouching backward left
-    vx: -1.3909814
-    vz: -1.4075619
+    vx: -1.4982145
+    vz: -1.2912716
     length: 1
   - name: walk crouching backward right
-    vx: 1.3316185
-    vz: -1.2293285
+    vx: 1.4314697
+    vz: -1.3215094
     length: 1
   - name: walk crouching forward
-    vx: -0.0050586374
-    vz: 1.8417648
+    vx: 0.010604654
+    vz: 2.0378785
     length: 1
   - name: walk crouching forward left
-    vx: -1.3523566
-    vz: 1.2433071
+    vx: -1.4424533
+    vz: 1.3261387
     length: 1
   - name: walk crouching forward right
-    vx: 1.2442874
-    vz: 1.2043016
+    vx: 1.4894071
+    vz: 1.3499264
     length: 1
   - name: walk crouching left
-    vx: -1.9596081
-    vz: -0.02829257
+    vx: -1.9969989
+    vz: 0.06748706
     length: 1
   - name: walk crouching right
-    vx: 2.002626
-    vz: 0.008863965
+    vx: 2.019342
+    vz: -0.06804739
     length: 1
   - name: walk forward
     vx: -0.024290891
@@ -280,6 +280,8 @@ MonoBehaviour:
   elbowDown: 1
   leftCup: 1
   cupFoldOut: 0.005
+  cupFingerUp: 1
+  cupFingerIn: 0
   cupUnder: 0.012
   cupYaw: 16.5
   cupThumb: 0
@@ -331,6 +333,9 @@ MonoBehaviour:
   rollRate: 1.4
   rollTravelShare: 0.75
   rollLeftHand: 1
+  rollSideClips: 0
+  rollTurnInS: 0.12
+  rollTurnBackS: 0.35
   climbFlat: 1
   climbBarrelDeg: 0
   climbGripToThumb: 0
@@ -339,6 +344,15 @@ MonoBehaviour:
   climbHandLift: 1
   climbNear: 0.45
   climbBlendS: 0.18
+  climbExitS: 0.4
+  climbExitBoxS: 0.7
+  climbWallFoot: 0.72
+  climbCutBox: 0.3
+  climbCutDown: 0.45
+  climbCutFreehang: 0.05
+  climbTopFrom: 0.2
+  climbTopBlendS: 0.3
+  climbBoxOnTop: 1
   climbSurface: 1
   climbFar: 0.75
   climbPushOut: 1
@@ -394,6 +408,8 @@ MonoBehaviour:
     endYaw: -83.01929
     loop: 0
   crouchShare: 0.8
+  crouchSpeed: 1.9482024
+  crouchNatural: 1.9482024
   hopM: 0.45
   hopS: 0.6
   ySmoothS: 0.07

@@ -204,6 +204,7 @@ namespace GE.Survival.AnimMix
 
         void Update()
         {
+            if (Mix && MoveCopy) Mix.WalkSpeed = MoveCopy.player.walkSpeed * MoveCopy.climb.walkSpeedMul;
             if (!Ready) return;
             if (!Tune) Hook();
             var kb = Keyboard.current; var ms = Mouse.current; bool play = Input.enabled;

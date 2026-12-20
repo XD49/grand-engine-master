@@ -17,6 +17,7 @@ namespace GE.Survival.AnimMix
     public sealed class MixBody : MonoBehaviour
     {
         public MixSettings Settings; public Walker Walker; public FollowCamera Cam; public Animator Anim;
+        public float WalkSpeed; // the game's walk speed, m/s (the host gives it): the crouch speed is a share of it
         public bool Aiming, Crouched, FaceAim = true, RifleOn = true, TurnSteps = true;
         public bool Dead { get; private set; }
         public int DeathKind { get; private set; }
@@ -301,7 +302,7 @@ namespace GE.Survival.AnimMix
         {
             if (!Anim || !Walker || Settings == null) return;
             var s = Settings; float dt = Time.deltaTime; if (dt <= 0f) return;
-            Walker.SetSpeedShare(this, Crouched && !Dead ? s.crouchShare : 1f);
+            Walker.SetSpeedShare(this, Crouched && !Dead ? (WalkSpeed > 0.1f ? Mathf.Clamp(s.crouchSpeed / WalkSpeed, 0.05f, 1f) : s.crouchShare) : 1f);
             var v = Walker.Controller.velocity; v.y = 0f; Speed = v.magnitude; bool moving = Speed > s.moveFrom && !Dead;
             float aimYaw = Cam ? Cam.Yaw : Walker.Yaw; bool busy = MoveAct.Busy;
             // ---- the roll: the game's dive (MoveAct: it moves the capsule and tips this body) plays a roll clip instead of the tip ----

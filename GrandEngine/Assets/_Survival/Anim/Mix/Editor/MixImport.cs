@@ -41,6 +41,7 @@ namespace GE.Survival.AnimMix.EditorTools
             var set = AssetDatabase.LoadAssetAtPath<MixSettings>(SettingsPath);
             if (!set) { Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(SettingsPath))); set = ScriptableObject.CreateInstance<MixSettings>(); AssetDatabase.CreateAsset(set, SettingsPath); }
             set.body = prefab; set.clips = table;
+            { float lo = float.MaxValue; foreach (var c in table) if (c.name.StartsWith("walk crouching")) lo = Mathf.Min(lo, c.Speed); if (lo < 100f) { set.crouchNatural = lo; set.crouchSpeed = lo; Log($"crouch: the clips' own speed, slowest of the 8 directions: {lo:0.00} m/s; the bench crouch speed is set to it"); } }
             Calibrate(set, clips, hands); Climbs(set, clips);
             EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
             Gaits(set);
@@ -100,6 +101,36 @@ namespace GE.Survival.AnimMix.EditorTools
                 }
             }
             File.WriteAllText("../reports/anim/anim1/anim1e_climb_tracks.txt", sb.ToString()); EditorApplication.Exit(0);
+        }
+        // ANIM-1i: how steady is each walk / crouch clip's planted foot? Per clip: the planted foot's speed back under the body along the
+        // clip's way, over the frames it is planted (within 4 cm of its lowest), as median and spread; and the clip's own root travel.
+        public static void StanceStudyAndQuit()
+        {
+            var sb = new System.Text.StringBuilder(); var clips = ImportClips(ClipRig());
+            sb.AppendLine("planted foot speed along the clip's way, m/s at playback 1 (in place). 'even' = share of planted frames within 15% of the median.");
+            sb.AppendLine("clip                              planted  median   mean   10%..90%        sideways  root travel  even");
+            using (var s = new Sampler())
+            {
+                var toeL = s.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var toeR = s.Anim.GetBoneTransform(HumanBodyBones.RightToes);
+                foreach (var kv in clips.OrderBy(k => k.Key))
+                {
+                    if (!kv.Key.StartsWith("walk")) continue;
+                    var clip = kv.Value; const int N = 240; var L = new Vector3[N + 1]; var R = new Vector3[N + 1];
+                    for (int i = 0; i <= N; i++) { s.Pose(clip, clip.length * i / N); L[i] = toeL.position; R[i] = toeR.position; }
+                    float min = float.MaxValue; for (int i = 0; i <= N; i++) min = Mathf.Min(min, Mathf.Min(L[i].y, R[i].y));
+                    var rm = clip.averageSpeed * s.Anim.humanScale; rm.y = 0f; var way = rm.normalized; var side = Vector3.Cross(Vector3.up, way); float dt = clip.length / N;
+                    var along = new List<float>(); float lat = 0f;
+                    for (int i = 0; i < N; i++)
+                    {
+                        bool left = L[i].y < R[i].y, left2 = L[i + 1].y < R[i + 1].y; if (left != left2) continue;
+                        var a = left ? L[i] : R[i]; var b = left ? L[i + 1] : R[i + 1]; if (a.y > min + 0.04f || b.y > min + 0.04f) continue;
+                        var v = (b - a) / dt; along.Add(-Vector3.Dot(v, way)); lat += Vector3.Dot(v, side);
+                    }
+                    if (along.Count == 0) continue; along.Sort(); float med = along[along.Count / 2], mean = along.Average(); int even = along.Count(x => Mathf.Abs(x / med - 1f) <= 0.15f);
+                    sb.AppendLine($"{kv.Key,-32}  {along.Count * 100 / N,5}%  {med,6:0.00}  {mean,6:0.00}   {along[along.Count / 10]:0.00}..{along[along.Count * 9 / 10]:0.00}   {lat / along.Count,+8:+0.00;-0.00}  {rm.magnitude,10:0.00}  {even * 100 / along.Count,5}%");
+                }
+            }
+            File.WriteAllText("../reports/anim/anim1/anim1i_stance.txt", sb.ToString()); EditorApplication.Exit(0);
         }
         public static void BuildAndQuit() { int code = 0; try { Build(); } catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code); }
 
@@ -255,6 +286,18 @@ namespace GE.Survival.AnimMix.EditorTools
                     var rm = clip.averageSpeed * s.Anim.humanScale; rm.y = 0f;
                     if (kv.Key.StartsWith("roll")) Log($"  {kv.Key,-32} {clip.length:0.00} s  once; its own travel (dropped: the dive moves the body): {rm.magnitude * clip.length:0.00} m, going {Mathf.Atan2(rm.x, rm.z) * Mathf.Rad2Deg:+0;-0;0} deg from its front");
                     var use = kv.Key.StartsWith("roll") ? rm : rm.magnitude < 0.3f ? v : Mathf.Abs(v.magnitude / rm.magnitude - 1f) <= 0.12f ? v : rm;
+                    if (kv.Key.StartsWith("walk crouching") && rm.magnitude > 0.3f)
+                    {   // ANIM-1i: the crouch clips' feet switch with a scuff, which drags the mean down (and the root travel is no better):
+                        // the median of the planted foot's speed along the clip's way is what the eye sees
+                        var way = rm.normalized; var al = new List<float>();
+                        for (int i = 0; i < N; i++)
+                        {
+                            bool left = L[i].y < R[i].y, left2 = L[i + 1].y < R[i + 1].y; if (left != left2) continue;
+                            var a = left ? L[i] : R[i]; var b = left ? L[i + 1] : R[i + 1]; if (a.y > min + 0.04f || b.y > min + 0.04f) continue;
+                            al.Add(-Vector3.Dot((b - a) / dt, way));
+                        }
+                        if (al.Count > 8) { al.Sort(); use = way * al[al.Count / 2]; }
+                    }
                     var row = new MixSettings.Clip { name = kv.Key, vx = use.x, vz = use.z, length = clip.length };
                     table.Add(row);
                     bool loco = kv.Key.StartsWith("walk") || kv.Key.StartsWith("run") || kv.Key.StartsWith("sprint");

@@ -1,0 +1,59 @@
+ANIM-1i crouch. The clips' own speed (slowest direction) 1.95 m/s; walk 2.18 m/s. Columns: speed, gait, playback, clips cover, slide m/s, slide %, (along the way), planted frames.
+each row measured over 6 s (12 steps): a 2 s window reads 0% or 18% by chance, as the foot lock catches or lets go
+crouch speed 1.95 m/s:
+  crouch forward                       1.95   0.00  x0.96     2.04        0.00       0%    (+0.00)          5    held 65% of foot-frames, 12 let go (0 pulled off)
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.66       34%    (+0.66)         23    held 64% of foot-frames, 12 let go (12 pulled off)
+  crouch right                         1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)         40    held 63% of foot-frames, 12 let go (12 pulled off)
+  crouch backward right                1.95   0.00  x1.00     1.95        0.35       18%    (+0.35)         57    held 63% of foot-frames, 18 let go (6 pulled off)
+  crouch backward                      1.95   0.00  x0.96     2.02        0.38       19%    (+0.37)         74    held 60% of foot-frames, 11 let go (0 pulled off)
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.12       6%    (+0.12)         92    held 58% of foot-frames, 11 let go (0 pulled off)
+  crouch left                          1.95   0.00  x0.98     2.00        0.03       1%    (+0.03)        109    held 57% of foot-frames, 11 let go (0 pulled off)
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.00       0%    (+0.00)          6    held 65% of foot-frames, 12 let go (12 pulled off)
+crouch speed 1.85 m/s:
+  crouch forward                       1.85   0.00  x0.91     2.04        0.54       29%    (+0.54)         24    held 65% of foot-frames, 11 let go (0 pulled off)
+  crouch forward right                 1.85   0.00  x0.92     2.01        0.00       0%    (+0.00)         41    held 64% of foot-frames, 11 let go (11 pulled off)
+  crouch right                         1.85   0.00  x0.92     2.02        0.00       0%    (+0.00)         58    held 63% of foot-frames, 11 let go (11 pulled off)
+  crouch backward right                1.85   0.00  x0.95     1.95        0.34       19%    (+0.34)         76    held 63% of foot-frames, 15 let go (6 pulled off)
+  crouch backward                      1.85   0.00  x0.91     2.02        0.61       33%    (+0.59)         93    held 60% of foot-frames, 11 let go (0 pulled off)
+  crouch backward left                 1.85   0.00  x0.94     1.98        0.13       7%    (+0.13)        111    held 57% of foot-frames, 11 let go (0 pulled off)
+  crouch left                          1.85   0.00  x0.93     2.00        0.16       9%    (+0.16)          7    held 58% of foot-frames, 12 let go (0 pulled off)
+  crouch forward left                  1.85   0.00  x0.94     1.96        0.73       40%    (+0.73)         24    held 66% of foot-frames, 12 let go (12 pulled off)
+crouch speed 1.74 m/s:
+  crouch forward                       1.74   0.00  x0.85     2.04        0.00       0%    (+0.00)         41    held 64% of foot-frames, 10 let go (0 pulled off)
+  crouch forward right                 1.74   0.00  x0.87     2.01        0.23       13%    (+0.23)         59    held 64% of foot-frames, 10 let go (10 pulled off)
+  crouch right                         1.74   0.00  x0.86     2.02        0.00       0%    (+0.00)         77    held 63% of foot-frames, 10 let go (10 pulled off)
+  crouch backward right                1.74   0.00  x0.89     1.95        0.48       28%    (+0.47)         95    held 63% of foot-frames, 17 let go (6 pulled off)
+  crouch backward                      1.74   0.00  x0.86     2.02        0.28       16%    (+0.27)        112    held 61% of foot-frames, 11 let go (0 pulled off)
+  crouch backward left                 1.74   0.00  x0.88     1.98        0.00       0%    (+0.00)          8    held 58% of foot-frames, 11 let go (0 pulled off)
+  crouch left                          1.74   0.00  x0.87     2.00        0.05       3%    (+0.05)         26    held 58% of foot-frames, 11 let go (0 pulled off)
+  crouch forward left                  1.74   0.00  x0.89     1.96        0.00       0%    (+0.00)         44    held 66% of foot-frames, 11 let go (10 pulled off)
+crouch speed 1.60 m/s:
+  crouch forward                       1.60   0.00  x0.79     2.04        0.28       17%    (+0.28)         61    held 64% of foot-frames, 9 let go (0 pulled off)
+  crouch forward right                 1.60   0.00  x0.80     2.01        0.17       11%    (+0.17)         78    held 63% of foot-frames, 9 let go (9 pulled off)
+  crouch right                         1.60   0.00  x0.79     2.02        0.00       0%    (+0.00)         96    held 63% of foot-frames, 9 let go (9 pulled off)
+  crouch backward right                1.60   0.00  x0.82     1.95        0.32       20%    (+0.31)        113    held 63% of foot-frames, 15 let go (5 pulled off)
+  crouch backward                      1.60   0.00  x0.79     2.02        0.00       0%    (+0.00)          9    held 61% of foot-frames, 10 let go (0 pulled off)
+  crouch backward left                 1.60   0.00  x0.81     1.98        0.20       12%    (+0.20)         27    held 58% of foot-frames, 10 let go (0 pulled off)
+  crouch left                          1.60   0.00  x0.80     2.00        0.02       1%    (+0.02)         45    held 58% of foot-frames, 10 let go (0 pulled off)
+  crouch forward left                  1.60   0.00  x0.82     1.96        0.36       22%    (+0.35)         61    held 66% of foot-frames, 10 let go (10 pulled off)
+crouch speed 1.45 m/s:
+  crouch forward                       1.45   0.00  x0.71     2.04        0.13       9%    (+0.13)         80    held 63% of foot-frames, 8 let go (0 pulled off)
+  crouch forward right                 1.45   0.00  x0.72     2.01        0.13       9%    (+0.13)         97    held 63% of foot-frames, 8 let go (8 pulled off)
+  crouch right                         1.45   0.00  x0.72     2.02        0.00       0%    (+0.00)        114    held 62% of foot-frames, 8 let go (8 pulled off)
+  crouch backward right                1.45   0.00  x0.74     1.95        0.00       0%    (+0.00)         10    held 63% of foot-frames, 17 let go (5 pulled off)
+  crouch backward                      1.45   0.00  x0.72     2.02        0.04       3%    (+0.04)         27    held 61% of foot-frames, 9 let go (0 pulled off)
+  crouch backward left                 1.45   0.00  x0.73     1.98        0.05       3%    (+0.05)         45    held 58% of foot-frames, 9 let go (0 pulled off)
+  crouch left                          1.45   0.00  x0.73     2.00        0.03       2%    (+0.03)         63    held 58% of foot-frames, 9 let go (0 pulled off)
+  crouch forward left                  1.45   0.00  x0.74     1.96        0.31       22%    (+0.31)         81    held 66% of foot-frames, 8 let go (8 pulled off)
+crouch speed 1.95 m/s, foot lock off (the clips' bare feet):
+  crouch forward                       1.95   0.00  x0.96     2.04        0.51       26%    (+0.22)         98    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.56       29%    (+0.36)        115    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch right                         1.95   0.00  x0.96     2.02        0.09       5%    (-0.02)         11    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch backward right                1.95   0.00  x1.00     1.95        0.54       28%    (+0.13)         28    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch backward                      1.95   0.00  x0.96     2.02        0.74       38%    (+0.54)         46    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.33       17%    (+0.11)         64    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch left                          1.95   0.00  x0.98     2.00        0.18       9%    (+0.04)         82    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.43       22%    (+0.23)         99    held 0% of foot-frames, 0 let go (0 pulled off)
+errors 0
+foot slide: every walk and run row is within 10%
+GATE PASSED

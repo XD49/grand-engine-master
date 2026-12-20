@@ -2,6 +2,31 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1i addition (crouch foot slide), gaps first
+
+Bench only. Full gate PASSED (0 errors). Numbers: `anim1i_stance.txt` (each clip's planted-foot speed), `anim1i_crouch.txt` (8 directions at five crouch speeds, and with the foot lock off), crouch rows of `anim1_gate.txt`.
+
+Gaps:
+1. **Target not met: crouch slide is not under 10% in all 8 directions, and no crouch speed makes it so.** The slide is inside the crouch clips, not in the speed match. With the foot lock off and each clip at its own speed the bare feet slide 5% to 38% (right 5%, left 9%, the other six 17% to 38%). The foot lock hides it only when it catches.
+2. **The reading is erratic.** The same setting reads 0% in one run and 18% to 34% in the next, in the same direction (forward right at 1.95 m/s: 9%, 7%, 34% in three runs). It depends on whether the foot lock catches that foot. So the table below is one run, not a stable figure.
+3. The director's guess (crouch too fast) is not the cause. Slower crouch speeds (1.85, 1.74, 1.60, 1.45 m/s) read no better: each still has one to four directions over 10%.
+4. What would meet the target: steadier crouch clips (another Mixamo crouch-walk set; the present 8 scuff at each foot change), or a stronger foot lock for crouch. Neither is done. Walking needs nothing: all 8 walk directions read 0% to 2%.
+
+What was wrong and is fixed: the import under-read four crouch clips' own speed (it took a mean that the scuff frames drag down), so those clips played too fast. It now takes the median of the planted foot's speed.
+
+| crouch direction | body speed before | clip's own speed, old reading | clip's own speed, new reading | slide before | slide after (one run) |
+|---|---|---|---|---|---|
+| forward | 1.74 | 1.84 | 2.04 | 10% | 9% |
+| forward right | 1.74 | 1.73 | 2.01 | 9% | 7% |
+| right | 1.74 | 2.00 | 2.02 | 0% | 0% |
+| backward right | 1.74 | 1.81 | 1.95 | 12% | 19% |
+| backward | 1.74 | 1.63 | 2.02 | 43% | 18% |
+| backward left | 1.74 | 1.98 | 1.98 | 5% | 7% |
+| left | 1.74 | 1.96 | 2.00 | 0% | 3% |
+| forward left | 1.74 | 1.84 | 1.96 | 26% | 19% |
+
+Now: the bench crouch speed is **1.95 m/s**, the slowest of the 8 clips' own speeds; the other seven play at x0.96 to x0.99. That is the speed that needs (almost) no rate change. It is 89% of the walk (2.18 m/s), so only a little slower than walking. Any slower speed is rate-matched per direction. Slider (bench): "crouch speed, m/s" (0.8 to 2.2), replacing "crouch: share of the walk speed". The import sets the default from the clips each build.
+
 ## ANIM-1i (one roll for every dodge; the way out of each climb), gaps first
 
 Bench only. Full gate PASSED (0 errors), dodge gate PASSED, exit gate PASSED. Clips (outside git, shared notes folder): `anim1i_dodges.mp4` (forward from a stand, walk, run, left, right, back, forward-right), `anim1i_climb_exits.mp4` (the five climbs with their exits, game camera). Stills: `anim1_i_exit_sheet.png` (one row per climb, a still every 4 frames from the cut), `anim1_i_exit_<clip>_NN.png`, `anim1_i_dodge_stand_<direction>_N.png`. Numbers: `anim1i_dodge.txt`, `anim1i_climb_exits.txt`.

@@ -222,6 +222,24 @@ namespace GE.Survival.AnimMix.EditorTools
             }
             H.ClimbStop(); H.GoTo(H.StartPoint, 0f); yield return Seconds(0.5f); if (grab) grab.End();
         }
+        // ANIM-1i: crouch foot slide in the 8 directions at several crouch speeds (each clip played at the rate that matches the speed)
+        static bool crouchMode; public static void CrouchGate() { crouchMode = true; toReport = true; Gate(); }
+        static IEnumerator RunCrouch()
+        {
+            float tw = Time.realtimeSinceStartup;
+            while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
+            M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
+            var set = H.MixCopy; float own = set.crouchNatural, keep = set.crouchSpeed; var none = new[] { "", "", "", "", "", "", "", "" };
+            Log($"ANIM-1i crouch. The clips' own speed (slowest direction) {own:0.00} m/s; walk {H.MoveCopy.player.walkSpeed * H.MoveCopy.climb.walkSpeedMul:0.00} m/s. Columns: speed, gait, playback, clips cover, slide m/s, slide %, (along the way), planted frames.");
+            yield return Home(); yield return GateInput.Tap(Key.C); yield return Seconds(0.6f); if (!M.Crouched) fails.Add("not crouched");
+            tableWindow = 6f; Log("each row measured over 6 s (12 steps): a 2 s window reads 0% or 18% by chance, as the foot lock catches or lets go");
+            foreach (float v in new[] { own, 1.85f, 1.74f, 1.6f, 1.45f })
+            { set.crouchSpeed = v; Log($"crouch speed {v:0.00} m/s:"); yield return Table("crouch", false, true, none); }
+            set.crouchSpeed = keep; float loose0 = set.crouchLockLoose;
+            foreach (float l in new float[0]) { set.crouchLockLoose = l; Log($"crouch speed {keep:0.00} m/s, foot lock rule x{l:0.0} (default x{loose0:0.0}):"); yield return Table("crouch", false, true, none); }
+            set.crouchLockLoose = loose0; set.lockFeet = false; Log($"crouch speed {keep:0.00} m/s, foot lock off (the clips' bare feet):"); yield return Table("crouch", false, true, none); set.lockFeet = true;
+            yield return GateInput.Tap(Key.C);
+        }
         static IEnumerator RunLook()
         {
             float tw = Time.realtimeSinceStartup;
@@ -248,7 +266,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Application.logMessageReceived += OnLog;
             if (!File.Exists(ScenePath)) Make(); // the scene is made by its own method (menu or MakeAndQuit), not rewritten by every gate
             EditorSceneManager.OpenScene(ScenePath);
-            jobs.Clear(); jobs.Push(exitMode ? RunExit() : dodgeMode ? RunDodge() : climbMode ? RunClimb() : handMode ? RunHand() : lookMode ? RunLook() : clipMode ? RunClip() : Run());
+            jobs.Clear(); jobs.Push(crouchMode ? RunCrouch() : exitMode ? RunExit() : dodgeMode ? RunDodge() : climbMode ? RunClimb() : handMode ? RunHand() : lookMode ? RunLook() : clipMode ? RunClip() : Run());
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -279,7 +297,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"errors {errors}{(errors > 0 ? " first: " + firstError : "")}");
             Log(over.Count == 0 ? "foot slide: every walk and run row is within 10%" : "foot slide OVER 10%: " + string.Join("; ", over));
             Log(fails.Count == 0 ? "GATE PASSED" : "GATE FAILED: " + string.Join("; ", fails));
-            File.WriteAllText(Out + (exitMode ? "anim1i_climb_exits.txt" : dodgeMode ? "anim1i_dodge.txt" : climbMode ? "anim1e_climb_gate.txt" : handMode ? "anim1f_hand_gate.txt" : lookMode ? "anim1_look.txt" : clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
+            File.WriteAllText(Out + (crouchMode ? "anim1i_crouch.txt" : exitMode ? "anim1i_climb_exits.txt" : dodgeMode ? "anim1i_dodge.txt" : climbMode ? "anim1e_climb_gate.txt" : handMode ? "anim1f_hand_gate.txt" : lookMode ? "anim1_look.txt" : clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
             Time.captureFramerate = 0;
             EditorApplication.isPlaying = false;
             EditorApplication.delayCall += () => EditorApplication.Exit(fails.Count == 0 && errors == 0 ? 0 : 1);
@@ -333,6 +351,7 @@ namespace GE.Survival.AnimMix.EditorTools
             sp.sprintSpeed = keepSprint;
             yield return GateInput.Tap(Key.C); yield return Seconds(0.6f);
             yield return Shot("11_crouch_idle"); yield return Shot("11_crouch_idle_side", 1);
+            Log($"crouch: body speed set {H.MixCopy.crouchSpeed:0.00} m/s (the clips' own, slowest direction: {H.MixCopy.crouchNatural:0.00}); walk {H.MoveCopy.player.walkSpeed * H.MoveCopy.climb.walkSpeedMul:0.00}");
             yield return Table("crouch", false, true, new[] { "12_crouch_walk", "", "13_crouch_strafe_right", "", "", "", "", "" });
             yield return GateInput.Tap(Key.V); yield return Seconds(0.6f); yield return Shot("14_crouch_aiming"); yield return GateInput.Tap(Key.V);
             yield return GateInput.Tap(Key.C); yield return Seconds(0.5f);
@@ -503,6 +522,7 @@ namespace GE.Survival.AnimMix.EditorTools
             }
         }
 
+        static float tableWindow = 2.2f; // s measured per row
         static IEnumerator Table(string label, bool shift, bool crouch, string[] stills, int only = -1)
         {
             for (int d = 0; d < 8; d++)
@@ -514,7 +534,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 foreach (var k in DirKeys[d]) GateInput.Hold(k, true);
                 yield return Seconds(1.4f);
                 M.Meter.Reset(); M.ResetLockCount(); var p0 = H.Player.transform.position; float t0 = Time.time; float rate = 0f, gait = 0f, nat = 0f; int n = 0;
-                float tEnd = Time.time + 2.2f; bool shot = false;
+                float tEnd = Time.time + tableWindow; bool shot = false;
                 while (Time.time < tEnd)
                 {
                     rate += M.Rate; gait += M.Gait; nat += M.Natural; n++;

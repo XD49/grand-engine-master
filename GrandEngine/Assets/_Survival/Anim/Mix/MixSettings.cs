@@ -129,7 +129,9 @@ namespace GE.Survival.AnimMix
         }
 
         [Header("Bench only")]
-        [Tooltip("Crouched: this share of the walk speed")] public float crouchShare = 0.8f;
+        [Tooltip("Crouched: this share of the walk speed (used only when the walk speed is not known)")] public float crouchShare = 0.8f;
+        [Tooltip("ANIM-1i. Crouched: the body moves at this speed, m/s; each crouch clip is played at the rate that makes its feet cover it. The import sets it to the clips' own speed")] public float crouchSpeed = 1.93f;
+        [Tooltip("The crouch clips' own speed at playback 1 (the slowest of the 8 directions), m/s: written by the import")] public float crouchNatural = 1.93f;
         [Tooltip("Hop (J): this high, m, in this long, s")] public float hopM = 0.45f, hopS = 0.6f;
         [Tooltip("The body follows the capsule's height with this time constant, s (steps)")] public float ySmoothS = 0.07f;
         [Tooltip("Falling from this long off the ground, s")] public float fallAfterS = 0.18f;
