@@ -58,6 +58,22 @@ MonoBehaviour:
     vx: 0.009922521
     vz: 0.044347357
     length: 1.2666668
+  - name: climb low a
+    vx: -0.23878916
+    vz: 0.76985157
+    length: 2.966667
+  - name: climb low b
+    vx: -0.021571659
+    vz: -0.83300364
+    length: 3.8333335
+  - name: climb low c
+    vx: 0.031014187
+    vz: 0.021217681
+    length: 1.5666667
+  - name: climb low d
+    vx: 0.0038754088
+    vz: -0.012460175
+    length: 4.6333337
   - name: climb to top
     vx: -0.028634876
     vz: 0.056672335
@@ -222,6 +238,26 @@ MonoBehaviour:
     vx: 0.3249302
     vz: -0.4111835
     length: 1
+  - name: walk alt crouch backward
+    vx: -0.1079353
+    vz: -0.91583335
+    length: 1.2333333
+  - name: walk alt crouch forward
+    vx: 0.14854112
+    vz: 1.2607247
+    length: 1.1333334
+  - name: walk alt crouch left
+    vx: -1.3707414
+    vz: 0.001423916
+    length: 1.1666667
+  - name: walk alt crouch right
+    vx: 1.1883911
+    vz: 0.000014931563
+    length: 1.2666668
+  - name: walk alt rifle crouch forward
+    vx: 0.0035311554
+    vz: 0.5181023
+    length: 1.9666668
   - name: walk backward
     vx: 0.0061012227
     vz: -1.9770844
@@ -360,6 +396,7 @@ MonoBehaviour:
   lockReleaseDist: 0.25
   lockBlendOut: 0.12
   crouchLockLoose: 2
+  crouchLockReach: 1
   groundFeet: 1
   maxHipDrop: 0.12
   hipDampS: 0.08

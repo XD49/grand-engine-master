@@ -79,6 +79,8 @@ namespace GE.Survival.AnimMix
         [Tooltip("A released foot blends back onto the clip in, s")] public float lockBlendOut = 0.12f;
         [Tooltip("Crouched: the down band and the slow speed are this many times wider")] public float crouchLockLoose = 2f;
         [Tooltip("ANIM-1j. Crouched: a held foot may be this many times further from the clip's toe before it is let go (the bent legs have the reach)")] public float crouchLockReach = 1f;
+        [Tooltip("ANIM-1l. Crouched, when a held foot is let go: 0 = as walking (lifted, fast, or pulled too far); 1 = also as soon as the clip's foot starts forward with the body (its swing begins, low as it is); 2 = only when the clip's foot has lifted (or 45 cm away)")] public int crouchRelease = 1;
+        [Tooltip("Rule 1: the swing has begun when the clip's toe goes the body's way at over this share of his speed, two frames running")] public float crouchSwingShare = 0.15f;
         public bool groundFeet = true;
         [Tooltip("The hips drop at most this far so the lower foot reaches its ground, m")] public float maxHipDrop = 0.12f;
         [Tooltip("The hips follow in, s")] public float hipDampS = 0.08f;

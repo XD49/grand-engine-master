@@ -2,6 +2,65 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1l (Lead: crouch_alt set, let-go cure, Climbing A-D for the box)
+
+Gaps first.
+- The 5 cm target is met on the mean, not on the biggest snap. Mean per direction is 2-5 cm; the biggest single snap is 3-9 cm (forward 9, right 7, left 6).
+- The cure costs slide. Each foot's slide while it stands rose from 3% mean / 4% worst to 6% mean / 8% worst. The gate limit is 10%.
+- I did not build the crouch on the crouch_alt set. It is not steadier, so the present set stays.
+- None of Climbing A-D fits a 0.8-1.1 m box. The 1j chain stays.
+- I cannot judge the feet by eye from the sheet. At thumbnail size the three lock states look the same; the clip at quarter speed is the thing to watch.
+- The new let-go rule is on for the crouch only. Walk and run are untouched.
+
+### 1. Crouch sets measured (anim1i_stance.txt)
+A foot held still while the clip plays: how far the clip's toe has drifted from it when the stance ends. That is the snap a perfect lock would give.
+
+| clip | planted speed m/s | even | drift at stance end, cm (worst) |
+|---|---|---|---|
+| alt forward | 1.78 | 74% | 10 (16) |
+| alt backward | 1.21 | 89% | 6 (9) |
+| alt left | 1.30 | 46% | 9 (17) |
+| alt right | 1.17 | 84% | 5 (9) |
+| alt rifle forward | 0.60 | 93% | 2 (3) |
+| present forward | 2.04 | 68% | 6 (21) |
+| present backward | 2.02 | 80% | 11 (46) |
+| present left | 2.00 | 85% | 5 (6) |
+| present right | 2.02 | 90% | 4 (5) |
+| present diagonals | 1.93-2.01 | 72-81% | 6-10 (7-34) |
+
+- The alt set is better backward only. It is worse forward and left.
+- Its four clips run at four speeds (1.17 to 1.78 m/s), so blended diagonals would slide more than the present set's own diagonal clips.
+- Rifle Crouch Walk is the steadiest crouch clip Mixamo has (2 cm). It is forward only and slow (0.6 m/s).
+- Plain walking clips drift 3-5 cm by the same measure. So under 5 cm in all 8 cannot be met by the clips alone; it needs the lock rule.
+
+### 2. The other cure (anim1i_crouch.txt, ANIM1J_CROUCH=rel)
+Snap at let-go, mean cm per direction (f, fr, r, br, b, bl, l, fl):
+
+| rule | snap mean | biggest | slide |
+|---|---|---|---|
+| 0, old (pulled off at 25 cm) | 17 28 29 16 9 8 13 28 | 23 32 32 28 12 11 16 32 | 3% mean, 4% worst |
+| 2, only when the clip's foot has lifted | 43 38 8 21 3 3 6 37 | 54 51 12 52 5 6 8 53 | 3%, 4% |
+| 1, when the clip's foot starts forward (share 0.35) | 5 5 6 4 4 4 7 4 | 7 9 9 5 6 8 9 7 | 3%, 4% |
+| 1, share 0.15 (now set) | 4 4 5 3 3 2 2 2 | 9 5 7 5 5 3 6 3 | 6%, 8% |
+
+- "Only when lifted" as you asked is worse, not better. The crouch clips drag the foot forward low, so the lift comes late and the leg is stretched 40-50 cm by then.
+- What works is letting go when the clip's foot begins its swing, low as it is. Every let-go is then "swing begun"; none is "pulled off".
+- Cost of share 0.15 against 0.35: slide doubles (3% to 6%), snap drops about 2 cm. Say if you want 0.35 back.
+
+### 3. Box 0.8-1.1 m: Climbing A-D (anim1e_climb_tracks.txt)
+- A (climb low a): starts hanging on a wall, hands at 1.73 m, toe at 0.58 m. It is a wall-climb cycle, hands end at 2.9 m.
+- B: a running wall run. Travels 4 m, feet to 1.3 m then 2.1 m, hips 0.4 m sideways.
+- C: one wall-climb step. Hands 1.3 m to 1.9 m, feet end at 0.6 m on the wall. Never tops out.
+- D: a scramble up a steep slope. Feet step to 0.18, 0.42, 0.70, 1.10 m over 2 m of travel. It ends mid-stride, not standing.
+- None puts hands on a top at 0.8-1.1 m and stands up on it. The clips stay imported but unused.
+
+### Gate
+Full gate passed (anim1_gate.txt): main, climb exits, crouch feet in 3 runs.
+
+### Files
+- Sheet: anim1_l_crouch_feet_sheet.png (fixed side camera; forward right and backward; old rule, new rule, lock off).
+- Clips in the notes folder: anim1l_crouch_feet_fixed_cam.mp4 and ..._quarter_speed.mp4. Six parts of 2.1 s in that order: backward old / new / off, forward right old / new / off.
+
 ## ANIM-1k (one gate for all three; the 19% crouch backward explained), gaps first
 
 Bench only. `MixPlayTools.Gate` now also runs the climb-exit chains and the crouch feet, and prints `CLIMB EXITS PASSED`, `CROUCH FEET PASSED` and the final `GATE PASSED` in `anim1_gate.txt`. That one run passed here, 0 errors.

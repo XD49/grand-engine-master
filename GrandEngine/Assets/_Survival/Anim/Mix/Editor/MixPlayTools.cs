@@ -246,26 +246,33 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return Home(); yield return GateInput.Tap(Key.C); yield return Seconds(0.6f); if (!M.Crouched) fails.Add("not crouched");
             tableWindow = 6f; Log("each row measured over 6 s (12 steps): a 2 s window reads 0% or 18% by chance, as the foot lock catches or lets go");
             float loose0 = set.crouchLockLoose, reach0 = set.crouchLockReach; var sum = new List<string>();
-            IEnumerator Round(string what) { crouchPct.Clear(); Log(what + ":"); yield return Table("crouch", false, true, none); sum.Add($"{what}: worst {crouchPct.Max():0}%, mean {crouchPct.Average():0}%, rows over 10%: {crouchPct.Count(x => x > 10f)} of {crouchPct.Count}"); }
+            IEnumerator Round(string what) { crouchPct.Clear(); crouchSnap.Clear(); crouchSnapMax.Clear(); Log(what + ":"); yield return Table("crouch", false, true, none); sum.Add($"{what}: worst {crouchPct.Max():0}%, mean {crouchPct.Average():0}%, rows over 10%: {crouchPct.Count(x => x > 10f)} of {crouchPct.Count}. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): {string.Join(" ", crouchSnap.Select(x => x.ToString("0")))}; biggest: {string.Join(" ", crouchSnapMax.Select(x => x.ToString("0")))}"); }
             set.lockFeet = false; yield return Round("foot lock off (the clips' bare feet)"); set.lockFeet = true;
             string sweep = System.Environment.GetEnvironmentVariable("ANIM1J_CROUCH") ?? "";
+            if (sweep == "rel") { int rel0 = set.crouchRelease; foreach (int m in new[] { 0, 1, 2 }) { set.crouchRelease = m; yield return Round($"let-go rule {m}"); } foreach (float sh in new[] { 0.15f, 0.6f }) { set.crouchRelease = 1; set.crouchSwingShare = sh; yield return Round($"let-go rule 1, swing share {sh:0.00}"); } set.crouchSwingShare = 0.35f; set.crouchRelease = rel0; }
             if (sweep == "sweep") foreach (var (l, r) in new[] { (2f, 2.2f), (4f, 2.2f), (4f, 4f) }) { set.crouchLockLoose = l; set.crouchLockReach = r; yield return Round($"lock rule x{l:0.0}, reach x{r:0.0}"); }
             set.crouchLockLoose = loose0; set.crouchLockReach = reach0;
             for (int run = 1; run <= 3; run++) yield return Round($"as set (lock rule x{loose0:0.0}, reach x{reach0:0.0}), run {run}");
             Log("summary (each foot's slide while it stands, 8 directions, 6 s each):"); foreach (var x in sum) Log("  " + x);
             if (sum.Skip(sum.Count - 3).Any(x => !x.Contains("rows over 10%: 0 of"))) fails.Add("crouch: a direction slides over 10% in one of the 3 runs as set");
             if (System.Environment.GetEnvironmentVariable("ANIM1K_FEET") == "1")
-            {   // the feet close up from the side, going backward crouched: 5 s with the lock as set, then 5 s with it off
+            {   // ANIM-1l: the feet from a camera that stands still beside his way (so a slide over the ground shows): he passes it going backward, then forward right; each with the old let-go rule, the new one, and the lock off
                 if (Directory.Exists(ClipFolder)) Directory.Delete(ClipFolder, true);
-                var go = new GameObject("Feet cam"); var cam = go.AddComponent<Camera>(); cam.CopyFrom(H.Camera.Cam); cam.fieldOfView = 26f; cam.enabled = false;
-                var drv = go.AddComponent<GE.Survival.Anim.CamDriver>(); drv.Aim = () => { var b = M.transform; var at = H.Player.transform.position + Vector3.up * 0.3f; go.transform.position = at + b.right * 2.6f + Vector3.up * 0.1f; go.transform.LookAt(at); };
-                var grab = go.AddComponent<GE.Survival.Anim.FrameGrabber>(); grab.Cam = cam;
-                foreach (bool on in new[] { true, false })
-                {
-                    yield return Home(); if (!M.Crouched) { yield return GateInput.Tap(Key.C); yield return Seconds(0.5f); }
-                    set.lockFeet = on; GateInput.Hold(Key.S, true); yield return Seconds(1.2f); if (on) grab.Begin(ClipFolder); else grab.Recording = true; yield return Seconds(5f); grab.Recording = false; GateInput.Hold(Key.S, false); yield return Seconds(0.4f);
-                }
-                set.lockFeet = true; Log($"feet clip: {grab.Count} frames (first half the lock as set, second half the lock off) in {ClipFolder}"); Object.Destroy(go);
+                var go = new GameObject("Feet cam"); var cam = go.AddComponent<Camera>(); cam.CopyFrom(H.Camera.Cam); cam.fieldOfView = 34f; cam.enabled = false;
+                var grab = go.AddComponent<GE.Survival.Anim.FrameGrabber>(); grab.Cam = cam; bool begun = false; int rel0 = set.crouchRelease; var parts = new List<string>();
+                foreach (int d in new[] { 4, 1 })
+                    foreach (int mode in new[] { 0, 1, -1 })
+                    {
+                        yield return Home(); if (!M.Crouched) { yield return GateInput.Tap(Key.C); yield return Seconds(0.5f); }
+                        set.lockFeet = mode >= 0; if (mode >= 0) set.crouchRelease = mode;
+                        foreach (var k in DirKeys[d]) GateInput.Hold(k, true); yield return Seconds(1.0f);
+                        var p = H.Player.transform.position; yield return null; var way = Flat(H.Player.transform.position - p).normalized; var side = Vector3.Cross(Vector3.up, way);
+                        var mid = H.Player.transform.position + way * 2.0f; mid.y = H.Ground.SurfaceHeight(mid.x, mid.z) + 0.25f; go.transform.position = mid + side * 3.6f + Vector3.up * 0.15f; go.transform.LookAt(mid);
+                        if (!begun) { grab.Begin(ClipFolder); begun = true; } else grab.Recording = true; int c0 = grab.Count;
+                        yield return Seconds(2.1f); grab.Recording = false; foreach (var k in DirKeys[d]) GateInput.Hold(k, false); yield return Seconds(0.4f);
+                        parts.Add($"{MixSettings.Dirs[d]} / {(mode < 0 ? "lock off" : mode == 0 ? "old let-go rule" : "let go when the swing begins")}: frames {c0}..{grab.Count - 1}");
+                    }
+                set.lockFeet = true; set.crouchRelease = rel0; Log($"feet clip, camera standing still, in {ClipFolder}: " + string.Join("; ", parts)); Object.Destroy(go);
             }
             if (M.Crouched) yield return GateInput.Tap(Key.C);
         }
@@ -559,7 +566,7 @@ namespace GE.Survival.AnimMix.EditorTools
         }
 
         static float tableWindow = 2.2f; // s measured per row
-        static readonly List<float> crouchPct = new List<float>();
+        static readonly List<float> crouchPct = new List<float>(), crouchSnap = new List<float>(), crouchSnapMax = new List<float>();
         static IEnumerator Table(string label, bool shift, bool crouch, string[] stills, int only = -1)
         {
             for (int d = 0; d < 8; d++)
@@ -601,7 +608,8 @@ namespace GE.Survival.AnimMix.EditorTools
                         bool lf = toeRec[i].l.y <= toeRec[i].r.y; Vector3 a0 = lf ? toeRec[i - 1].l : toeRec[i - 1].r, a1 = lf ? toeRec[i].l : toeRec[i].r; if (a1.y > minY + 0.04f || a0.y > minY + 0.04f || toeRec[i].dt <= 0f) continue;
                         float sp = Vector3.Distance(Flat(a0), Flat(a1)) / toeRec[i].dt; if (lf ? toeRec[i].hl : toeRec[i].hr) { held++; heldSum += sp; } else { free++; freeSum += sp; }
                     }
-                    Log($"      the shared meter's frames: {held + free} of {toeRec.Count}; in {held} the lock held that foot ({(held > 0 ? heldSum / held : 0f):0.00} m/s), in {free} it did not ({(free > 0 ? freeSum / free : 0f):0.00} m/s: the foot just let go, catching up with the clip while still low). Let go {M.Releases} times, mean catch-up {(M.Releases > 0 ? M.ReleaseJumpSum / M.Releases * 100f : 0f):0} cm, biggest {M.ReleaseJumpMax * 100f:0} cm");
+                    Log($"      the shared meter's frames: {held + free} of {toeRec.Count}; in {held} the lock held that foot ({(held > 0 ? heldSum / held : 0f):0.00} m/s), in {free} it did not ({(free > 0 ? freeSum / free : 0f):0.00} m/s: the foot just let go, catching up with the clip while still low). Let go {M.Releases} times (lifted {M.RelLift}, swing begun {M.RelSwing}, fast {M.RelFast}, pulled off {M.PullReleases}), mean catch-up {(M.Releases > 0 ? M.ReleaseJumpSum / M.Releases * 100f : 0f):0} cm, biggest {M.ReleaseJumpMax * 100f:0} cm");
+                    crouchSnap.Add(M.Releases > 0 ? M.ReleaseJumpSum / M.Releases * 100f : 0f); crouchSnapMax.Add(M.ReleaseJumpMax * 100f);
                 }
                 if (!crouch && !label.StartsWith("sprint") && !label.StartsWith("REF") && pct > 10f) over.Add($"{label} {MixSettings.Dirs[d]} {pct:0}%");
                 foreach (var k in DirKeys[d]) GateInput.Hold(k, false);

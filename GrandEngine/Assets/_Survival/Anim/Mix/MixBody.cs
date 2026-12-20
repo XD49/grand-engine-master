@@ -49,8 +49,9 @@ namespace GE.Survival.AnimMix
         public float HipDrop { get; private set; }
         public float RifleYawOff => Rifle && Cam ? Mathf.DeltaAngle(Cam.Yaw, Mathf.Atan2(Rifle.forward.x, Rifle.forward.z) * Mathf.Rad2Deg) : 0f;
         public bool RifleDropped => dropT >= 0f;
-        public void ResetLockCount() { LockFrames = LockedFrames = Releases = PullReleases = 0; ReleaseJumpSum = ReleaseJumpMax = 0f; }
+        public void ResetLockCount() { LockFrames = LockedFrames = Releases = PullReleases = RelLift = RelFast = RelSwing = 0; ReleaseJumpSum = ReleaseJumpMax = 0f; }
         /// <summary>ANIM-1k: how far the held toe was from the clip's toe each time a foot was let go (the catch-up the foot then makes), summed and the biggest, m.</summary>
+        public int RelLift { get; private set; } public int RelFast { get; private set; } public int RelSwing { get; private set; }
         public float ReleaseJumpSum { get; private set; } public float ReleaseJumpMax { get; private set; }
         // the lowest toe over its own ground, m (the gate: feet on the steps)
         public float ToeOverGround() { float m = 9f; foreach (var t in new[] { toeL, toeR }) if (t) m = Mathf.Min(m, t.position.y - GroundAt(t.position.x, t.position.z, t.position.y + 0.5f)); return m; }
@@ -60,7 +61,7 @@ namespace GE.Survival.AnimMix
         static readonly int pDirX = Animator.StringToHash("DirX"), pDirY = Animator.StringToHash("DirY"), pGait = Animator.StringToHash("Gait"), pRate = Animator.StringToHash("Rate"), pAim = Animator.StringToHash("Aim"), pGripL = Animator.StringToHash("GripL"), pGripR = Animator.StringToHash("GripR");
         Transform spine, chest, upper, handR, handL, armL, foreL, hips, upL, loL, ftL, toeL, upR, loR, ftR, toeR;
         readonly Transform[] thL = new Transform[3], thR = new Transform[3]; Transform tipIndexL, tipThumbL;
-        struct FootLock { public bool Planted, HavePrev; public Vector3 Toe, Prev, Off; public float W, Speed, MinToe; }
+        struct FootLock { public int Sw; public bool Planted, HavePrev; public Vector3 Toe, Prev, Off; public float W, Speed, MinToe; }
         FootLock lockL, lockR; float hip, feetW;
         float dropT = -1f; Vector3 dropPos, dropVel; Quaternion dropRot, dropTo;
         static readonly RaycastHit[] hits = new RaycastHit[8];
@@ -662,11 +663,15 @@ namespace GE.Survival.AnimMix
             float slow = Mathf.Max(s.plantSpeedMin, s.plantSpeedShare * Speed) * loose; bool moving = Speed > 0.05f && had;
             bool low = h < k.MinToe + s.plantBand * loose, lowHeld = h < k.MinToe + s.plantBand * 1.6f * loose;
             LockFrames++;
-            if (!k.Planted && moving && low && k.Speed < slow) { k.Planted = true; k.Toe = toe; k.W = 1f; }
+            int mode = Crouched ? s.crouchRelease : 0; var wayV = Walker.Controller.velocity; wayV.y = 0f;
+            float fwd = dt > 0f && wayV.sqrMagnitude > 1e-4f ? Vector3.Dot(v, wayV.normalized) / dt : 0f; bool swing = mode == 1 && fwd > s.crouchSwingShare * Speed; k.Sw = swing ? k.Sw + 1 : 0;
+            if (!k.Planted && moving && low && k.Speed < slow && !swing) { k.Planted = true; k.Toe = toe; k.W = 1f; }
             var pull = k.Toe - toe; pull.y = 0f;
-            float reach = s.lockReleaseDist * (Crouched ? Mathf.Max(0.5f, s.crouchLockReach) : 1f);
-            if (k.Planted && (!moving || !lowHeld || k.Speed > slow * 2.5f || pull.magnitude > reach))
+            float reach = mode == 2 ? 0.45f : s.lockReleaseDist * (Crouched ? Mathf.Max(0.5f, s.crouchLockReach) : 1f);
+            bool lifted = mode == 2 ? h >= k.MinToe + s.plantBand * 1.6f : !lowHeld, fast = mode != 2 && k.Speed > slow * 2.5f, swung = k.Sw >= 2;
+            if (k.Planted && (!moving || lifted || fast || swung || pull.magnitude > reach))
             {
+                if (pull.magnitude > reach) { } else if (lifted) RelLift++; else if (swung) RelSwing++; else if (fast) RelFast++;
                 k.Planted = false; k.Off = pull; k.W = 1f; Releases++; ReleaseJumpSum += pull.magnitude; ReleaseJumpMax = Mathf.Max(ReleaseJumpMax, pull.magnitude); if (pull.magnitude > reach) PullReleases++;
             }
             if (k.Planted) { LockedFrames++; return pull; }
