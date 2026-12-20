@@ -1381,3 +1381,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 3 a5a653cd8 (probe + facts only, no game code): the ~60 s frame sits in the batch editor's own message pump, game time does not move during it; why the editor blocks is unknown. Likely not a game bug; Coder 2's windowed check (asked with the CW-6 merge, not yet answered) settles it.
 - Hull's best spot = a full lean-to: wind 3.5 m/s, air feels -19.2 C in a 15 m/s blizzard. The -22 on the inside-hull still was the HUD of the body at the wake spot, not inside the hull.
 - Director to decide: should the hull save him through the first night (needs warmth, not only wind cover)?
+
+## Update 301 (12-20) CW-6 on the laptop, no freeze in windowed Play
+- Coder 2 merged cf2e0a179 -> survival/siege-join 53c89d49, both gates passed. Windowed Play, standing 180 s at the crash: worst frame 0.066 s, none over 0.1 s. So the 60 s frame is batch-only (test tool). Editor on Survival_Loop with -crashWatch, not in Play. Laptop now has ANIM-1l + CW-6. Fires and hull not checked by eye there.
+- Owed by the director: Watcher verdict from 2 km / 820 m / 300 m; eye on fires + hull; eye on crouch + climb exits (Survival_AnimMix); decision: should the hull alone save him the first night.
