@@ -198,3 +198,4 @@
 - [Flashbang escape](flashbang-escape-idea.md) — 12-20 DECIDED: flash stuns all 2 s, Watcher longer + loses gaze lock; 1 core = ~4 flashbangs
 - [Animation redo: Mixamo](animation-redo-mixamo.md) — 12-20 FINAL METHOD (bench verdict: loves it); fixes owed: left palm under fore-end, torso flip, real dodge, more clip sets
 - [Chrome downloads: standing OK](chrome-downloads-standing-ok.md) — 12-20: Lead fetches free assets via his Chrome + Google sign-in without asking; ask first only if money is involved
+- [Selling: cuts + tax](selling-cuts-and-tax.md) — 12-20: Steam 30%, Unity no share; plan as fully taxed in Thailand; Tripo + base mesh licences unchecked
