@@ -61,10 +61,10 @@ namespace GE.Survival.CrashWatch
             var S = R.S; var pr = PanelRect; float k = ScaleAt(Screen.width, Screen.height), w = PanelW, x = 8f, y = 8f;
             var m0 = GUI.matrix; GUI.matrix = Matrix4x4.TRS(new Vector3(pr.x, pr.y, 0f), Quaternion.identity, new Vector3(k, k, 1f));
             var box = new Rect(0f, 0f, PanelW + 16f, PanelH); GUI.Box(box, GUIContent.none); GUI.Box(box, GUIContent.none);
-            GUI.Label(new Rect(x, y, w, 24f), "the Watcher  ( .  closes)   nothing here is saved", st); y += 28f;
+            GUI.Label(new Rect(x, y, w, 24f), "the Watcher    ( .  closes)    not saved", st); y += 28f;
             if (!R.Built) { GUI.Label(new Rect(x, y, w, 24f), "the Watcher is still being built...", st); GUI.matrix = m0; return; }
             var cam = Camera.main; var eye = cam ? cam.transform.position : R.SpawnAt; float dEye = Vector3.Distance(eye, R.EyeAt), dSeat = Vector3.Distance(new Vector3(eye.x, 0f, eye.z), new Vector3(R.SeatAt.x, 0f, R.SeatAt.z));
-            GUI.Label(new Rect(x, y, w, 24f), $"you: {dSeat:0} m from its seat, {dEye:0} m from its eye   fog hides {R.FogShare(dEye):P0} of the head", st); y += 30f;
+            GUI.Label(new Rect(x, y, w, 24f), $"seat {dSeat:0} m    eye {dEye:0} m    fog hides {R.FogShare(dEye):P0} of the head", st); y += 30f;
 
             S.bodyShowFog = Step(Row(ref y, x, w, "body seen through day fog", S.bodyShowFog, 0f, 1f, "0.00"), 0.01f);
             S.bodyShowNight = Step(Row(ref y, x, w, "body seen at night", S.bodyShowNight, 0f, 1f, "0.00"), 0.01f);
@@ -73,7 +73,7 @@ namespace GE.Survival.CrashWatch
             S.eyeNight = Step(Row(ref y, x, w, "eye glow at night", S.eyeNight, 0f, 2f, "0.00"), 0.05f);
             S.beamDay = Step(Row(ref y, x, w, "beam brightness by day", S.beamDay, 0f, 2f, "0.00"), 0.05f);
             S.beamNight = Step(Row(ref y, x, w, "beam brightness at night", S.beamNight, 0f, 2f, "0.00"), 0.05f);
-            S.beamWidthM = Step(Row(ref y, x, w, "beam width at the eye, m", S.beamWidthM, 2f, 80f, "0"), 1f);
+            S.beamWidthM = Step(Row(ref y, x, w, "beam width at the eye, m", S.beamWidthM, 2f, 160f, "0"), 1f);
             S.beamEndWidthM = Step(Row(ref y, x, w, "beam width at the ground, m", S.beamEndWidthM, 20f, 400f, "0"), 10f);
             S.beamLandGlow = Step(Row(ref y, x, w, "glow where the beam lands", S.beamLandGlow, 0f, 3f, "0.0"), 0.1f);
             // the height re-seats the whole figure: applied when the slider rests on a new value

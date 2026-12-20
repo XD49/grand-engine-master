@@ -1,0 +1,10 @@
+=== WORLD-CW-6 walk, seed 1, the switch ON ===  walking downhill (yaw -140) for 160 s; lights in the scene: 17
+  state: crash site AWAY, Watcher there; he stands where he woke; lights now 17, of them casting shadows 3
+    0- 20 s: 0 m out, +0 m; mean 3.5 ms, 95% 6.3, worst 38 ms; frames over 33 ms 2, over 50 ms 0 of 5483; GC runs 343, allocated 466 KB a frame; ms: GE.Chunks.Bake mean 0.0/worst 3 GE.Chunks.Flush mean 0.1/worst 18 GC.Collect mean 0.1/worst 9 Physics.Simulate mean 0.0/worst 8
+   20- 40 s: 0 m out, +0 m; mean 3.4 ms, 95% 5.9, worst 23 ms; frames over 33 ms 0, over 50 ms 0 of 5706; GC runs 353, allocated 459 KB a frame; ms: GE.Chunks.Flush mean 0.0/worst 15 GC.Collect mean 0.1/worst 7
+   40- 60 s: 0 m out, +0 m; mean 3.2 ms, 95% 5.6, worst 28 ms; frames over 33 ms 0, over 50 ms 0 of 5961; GC runs 373, allocated 465 KB a frame; ms: GE.Chunks.Flush mean 0.0/worst 14 GC.Collect mean 0.1/worst 5 Physics.Simulate mean 0.0/worst 23
+   60- 80 s: 0 m out, +0 m; mean 2.7 ms, 95% 4.6, worst 27 ms; frames over 33 ms 0, over 50 ms 0 of 7269; GC runs 451, allocated 460 KB a frame; ms: GE.Chunks.Flush mean 0.0/worst 13 GE.SnowRig.Late mean 0.0/worst 2 GC.Collect mean 0.1/worst 5
+   80-100 s: 0 m out, +0 m; mean 2.6 ms, 95% 4.5, worst 18 ms; frames over 33 ms 0, over 50 ms 0 of 7433; GC runs 457, allocated 456 KB a frame; ms: GE.Chunks.Flush mean 0.0/worst 11 GC.Collect mean 0.1/worst 5
+  100-120 s: 0 m out, +0 m; mean 3.0 ms, 95% 5.3, worst 22 ms; frames over 33 ms 0, over 50 ms 0 of 6399; GC runs 395, allocated 459 KB a frame; ms: GE.Chunks.Flush mean 0.0/worst 13 GC.Collect mean 0.1/worst 3
+  120-140 s: 0 m out, +0 m; mean 2.7 ms, 95% 4.6, worst 27 ms; frames over 33 ms 0, over 50 ms 0 of 7260; GC runs 447, allocated 457 KB a frame; ms: GE.Chunks.Flush mean 0.0/worst 12 GC.Collect mean 0.1/worst 3
+  walked 0 m
