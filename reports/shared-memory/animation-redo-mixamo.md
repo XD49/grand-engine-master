@@ -40,3 +40,7 @@ After the 1d stills: "still not correct. The palm should face up and low enough 
 
 ## Left hand, his drawing (12-20)
 He drew over Art's Grip_L_cup front still (ArtSource/Characters/BaseMesh/v03_zones/hand_poses/review/director_cup_drawing_12-20.png): a TIGHT U. Palm flat against the bottom face; fingers straight up touching the far face, bent over the top edge; thumb straight up touching the near face. No gaps, no leaning out. Also asked for a faster dodge (roll).
+Second drawing (near side, review/director_thumb_drawing_12-20.jpg): the thumb is a short post lying ON the near face, rising from the bottom edge to about mid-height, set toward the muzzle side of the palm; not standing off, not above the top.
+
+## Rifle on the back (director 12-20, DECIDED)
+Rifle goes on the back when using the axe and when carrying. Climbing: rifle stays in the hand (flat on the surface).

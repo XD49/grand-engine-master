@@ -1301,3 +1301,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 279 (12-20) director's hand drawing + faster dodge
 - Drawing saved (review/director_cup_drawing_12-20.png): tight U, fingers and thumb vertical and touching both faces. Art ordered MANNEQUIN-3e, Coder 5 ANIM-1g widened to match the drawing.
 - He wants the dodge faster: bench sliders (backquote) group "roll": "playback" (0.6-1.6) and "timing" (0 = the game's 1.25 s). Coder 2 still holds cd5cc3c3 (director in Play).
+
+## Update 280 (12-20) rifle on back for axe + carry
+- DECIDED: rifle on the back for axe and carrying; in hand for climbing. Second hand drawing saved (review/director_thumb_drawing_12-20.jpg), sent to Art (3e) and Coder 5 (1g).
