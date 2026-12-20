@@ -34,3 +34,6 @@ His comments:
 
 ## Climbing with the rifle (director 12-20)
 The gun stays IN THE HAND while climbing: held flat against the surface the hand pushes on, no shooting during the climb. If that proves hard, fallback = rifle on the back. (Axe / carrying: not answered yet.)
+
+## Left hand, second rejection (12-20)
+After the 1d stills: "still not correct. The palm should face up and low enough that the thumb can be on the other side." = hand fully UNDER the handguard, handguard resting in the palm, thumb up the near side, fingers up the far side (U cup). I passed 1d too early on this point: check the thumb is on the opposite side to the fingers before showing him.

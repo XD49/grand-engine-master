@@ -1283,3 +1283,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 274 (12-20) ANIM-1d passed
 - Coder 5 d9f29101 (claude/coder5-anim-34c05c) PASSED on stills: palm-up left hand, aim 0/100 (0.15 s), spin cap 70 deg + 540 deg/s body turn, dodge = roll clips. Gaps for the director: roll 2.1-2.5 s vs the old 1.25 s dodge; side roll slides (3.2 m on a 1.2 m clip); roll right holds the rifle badly (mirrored); no backward roll; gun lags up to 92 deg in an 800 deg/s spin; fingers stand 2 cm over the handguard (needs Art pose).
 - 117 new clips import clean. Coder 2 asked to merge d9f29101 to siege-join (not confirmed). Coder 5 on ANIM-1e (climb, rifle in hand). Coder 3 on WORLD-CW-3 (beam through fog).
+
+## Update 275 (12-20) left hand rejected again
+- Director: palm up, lower, thumb on the other side (U cup under the handguard). Art ordered MANNEQUIN-3d `Grip_L_cup`; Coder 5 ordered ANIM-1f (socket lower/centred; message queued). Coder 2 told the laptop is free to merge d9f29101.
