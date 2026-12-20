@@ -1348,3 +1348,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 292 (12-20) Watcher keys work; placeholder values
 - CW-5 on the laptop (siege-join 584ca803), director used the panel; his values are in the-watcher-idea.md and ordered as defaults from Coder 3 (with CW-6). Director at lunch. Coder 2 told to merge ANIM-1i 12901c553 meanwhile. Coder 5 on ANIM-1j (climb exits with the new clips, crouch foot lock).
+
+## Update 293 (12-20) ANIM-1i on the laptop
+- Coder 2 merged 12901c553 -> survival/siege-join 8935f21e, both gates passed; editor on Survival_Loop with -crashWatch, not in Play. Bench = scene Survival_AnimMix. Crouch backward still slides 19%.
