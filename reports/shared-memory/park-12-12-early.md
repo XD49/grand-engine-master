@@ -1326,3 +1326,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 286 (12-20) laptop has the new hand + dodge
 - Coder 2 merged Coder 5 5da56839 -> survival/siege-join 4ec00c79 (both gates passed; editor on Survival_AnimMix, not in Play). Awaiting the director's feel verdict (hand, running-roll dodge at 1.4x, climb key B).
 - Director said yes to the Watcher on the laptop with visibility sliders: Coder 3 WORLD-CW-4 ordered (live panel, jump keys, scene with the switch on); then Coder 2 merges.
+
+## Update 287 (12-20) WORLD-CW-4 Watcher walk panel
+- Coder 3 abf1d5e7 (not merged): menu GE > CrashWatch > "Play the Watcher walk (this Play only)" (opens Survival_Loop, switch on for that Play only). Keys: Alt+. sliders, Alt+, next spot (crash, 2 km, 820 m, 300 m), Alt+; crash site, Alt+/ clear air. Checked from code only; nobody pressed the keys. Flakes do fall in a blizzard (8000 alive), just not visible on the stills. Coder 2 asked to merge + hand check (not confirmed).
