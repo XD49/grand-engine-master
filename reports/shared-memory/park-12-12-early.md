@@ -1351,3 +1351,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 293 (12-20) ANIM-1i on the laptop
 - Coder 2 merged 12901c553 -> survival/siege-join 8935f21e, both gates passed; editor on Survival_Loop with -crashWatch, not in Play. Bench = scene Survival_AnimMix. Crouch backward still slides 19%.
+
+## Update 294 (12-20) ANIM-1j passed on the sheet
+- Coder 5 3ba108d3c: every climb ends standing via clip chains, feet planted (slide <3 cm, hips pop 1.4-2.8 cm/frame). Gaps: waist-high box still starts on the old clip (no fetched clip fits under 1.4 m; wants a low-box climb/vault-up), wall-down turns 135 deg in code, wall-up left foot travels 23 cm in the clip. Crouch: under 10% (worst 4%) only by a NEW per-foot measure; director must judge by eye. Coder 2 asked to merge (not confirmed). New bench stand: ledge 1.6 m.
