@@ -49,7 +49,9 @@ namespace GE.Survival.AnimMix
         public float HipDrop { get; private set; }
         public float RifleYawOff => Rifle && Cam ? Mathf.DeltaAngle(Cam.Yaw, Mathf.Atan2(Rifle.forward.x, Rifle.forward.z) * Mathf.Rad2Deg) : 0f;
         public bool RifleDropped => dropT >= 0f;
-        public void ResetLockCount() { LockFrames = LockedFrames = Releases = PullReleases = 0; }
+        public void ResetLockCount() { LockFrames = LockedFrames = Releases = PullReleases = 0; ReleaseJumpSum = ReleaseJumpMax = 0f; }
+        /// <summary>ANIM-1k: how far the held toe was from the clip's toe each time a foot was let go (the catch-up the foot then makes), summed and the biggest, m.</summary>
+        public float ReleaseJumpSum { get; private set; } public float ReleaseJumpMax { get; private set; }
         // the lowest toe over its own ground, m (the gate: feet on the steps)
         public float ToeOverGround() { float m = 9f; foreach (var t in new[] { toeL, toeR }) if (t) m = Mathf.Min(m, t.position.y - GroundAt(t.position.x, t.position.z, t.position.y + 0.5f)); return m; }
         public GE.Survival.Anim.FootSlideMeter Meter; public System.Func<float, float, float> MeterGround; // sampled after the pose is final
@@ -665,7 +667,7 @@ namespace GE.Survival.AnimMix
             float reach = s.lockReleaseDist * (Crouched ? Mathf.Max(0.5f, s.crouchLockReach) : 1f);
             if (k.Planted && (!moving || !lowHeld || k.Speed > slow * 2.5f || pull.magnitude > reach))
             {
-                k.Planted = false; k.Off = pull; k.W = 1f; Releases++; if (pull.magnitude > reach) PullReleases++;
+                k.Planted = false; k.Off = pull; k.W = 1f; Releases++; ReleaseJumpSum += pull.magnitude; ReleaseJumpMax = Mathf.Max(ReleaseJumpMax, pull.magnitude); if (pull.magnitude > reach) PullReleases++;
             }
             if (k.Planted) { LockedFrames++; return pull; }
             if (k.W <= 0f) return Vector3.zero;

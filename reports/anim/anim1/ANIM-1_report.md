@@ -2,6 +2,39 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1k (one gate for all three; the 19% crouch backward explained), gaps first
+
+Bench only. `MixPlayTools.Gate` now also runs the climb-exit chains and the crouch feet, and prints `CLIMB EXITS PASSED`, `CROUCH FEET PASSED` and the final `GATE PASSED` in `anim1_gate.txt`. That one run passed here, 0 errors.
+
+Gaps:
+1. **The crouch does scuff, and my ANIM-1j number hid part of it.** The lock holds a standing foot still (0.02 m/s), then lets it go while the toe is still low, and the foot snaps to where the clip has it. That snap happens once a step. The per-foot measure counts those frames as swing, so it reads 2 to 4%. The honest number is the snap length:
+
+| crouch direction, 1.95 m/s | snap at each let-go, mean | biggest |
+|---|---|---|
+| forward | 17 cm | 23 cm |
+| forward right | 28 cm | 32 cm |
+| right | 29 cm | 32 cm |
+| backward right | 16 cm | 28 cm |
+| backward | 9 cm | 12 cm |
+| backward left | 8 cm | 11 cm |
+| left | 13 cm | 16 cm |
+| forward left | 28 cm | 32 cm |
+
+   Backward is the mildest of the eight. Forward right, right and forward left are the worst, about a quarter of a stride. So crouch is not solved by the lock; it needs steadier clips. I did not judge it by eye: the clip is made but stills from a camera that follows the body cannot show ground slide.
+2. **The 19% (here 26%) for crouch backward comes from the shared slide meter (`Anim/FootSlideMeter.cs`), the "slide %" column. Do not trust that column for crouch.** On the same motion, three runs back to back it read 26%, 0%, 0% for backward, with 106, 3 and 21 stance frames found out of 360. It takes the lower foot within 4 cm of the lowest point in the window, and when crouched that picks few frames, mostly the let-go snaps. For walking and running the meter is fine and stays the gate.
+3. Which to trust for crouch: neither percentage alone. Read the per-foot line (is a held foot still: yes) together with the snap length on the line under it (how far it jumps when let go). Both are now printed for every crouch row.
+4. The folded gate takes about 9 minutes instead of 4. The timeout was raised from 15 to 40 minutes.
+5. The waist-high box clip names below are from memory. I could not open Mixamo (it needs the Adobe sign-in), so they need the Lead's preview.
+
+Mixamo clips worth previewing for a 0.8 to 1.1 m top (search words in brackets):
+- "Climbing" (climb): the short climb onto a low ledge; the first one to try.
+- "Jumping Up" and "Box Jump" (jump): a jump onto a box, ends standing; fits 0.8 m better than 1.1 m.
+- "Standing Climb Up" or "Climb Up" (climb up), if listed.
+- "Vault" or "Jump Over" (vault): only if a pass over the box, not onto it, is acceptable.
+What the clip must have: start standing at the face, hands on a top at 0.8 to 1.1 m, end standing or crouched on the top, no forward run-up. With skin on Mannequin_v03, 30 fps, like the others.
+
+Clips (not committed, in the shared notes folder): `anim1k_crouch_back_feet.mp4` and `anim1k_crouch_back_feet_quarter_speed.mp4`: feet from the side going backward crouched, first 5 s with the lock as set, then 5 s with the lock off.
+
 ## ANIM-1j (climb exits as chains of clips, feet planted; crouch measured again), gaps first
 
 Bench only. Full gate PASSED (0 errors), exit gate PASSED, crouch gate PASSED. Numbers: `anim1i_climb_exits.txt`, `anim1i_crouch.txt`. Sheet: `anim1_j_exit_sheet.png`. The nine clips are from main 59c262ed8.

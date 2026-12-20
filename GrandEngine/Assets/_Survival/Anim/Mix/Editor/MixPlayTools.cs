@@ -187,7 +187,7 @@ namespace GE.Survival.AnimMix.EditorTools
         {
             float tw = Time.realtimeSinceStartup;
             while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
-            M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
+            M = H.Mix; if (!folded) { yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click(); }
             bool rec = System.Environment.GetEnvironmentVariable("ANIM1I_CLIP") == "1"; GE.Survival.Anim.FrameGrabber grab = null;
             if (rec) { if (Directory.Exists(ClipFolder)) Directory.Delete(ClipFolder, true); grab = H.Camera.gameObject.AddComponent<GE.Survival.Anim.FrameGrabber>(); grab.Cam = H.Camera.Cam; grab.Begin(ClipFolder); }
             var set = H.MixCopy; var A = M.Anim; var hips = A.GetBoneTransform(HumanBodyBones.Hips); var head = A.GetBoneTransform(HumanBodyBones.Head);
@@ -240,7 +240,7 @@ namespace GE.Survival.AnimMix.EditorTools
         {
             float tw = Time.realtimeSinceStartup;
             while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
-            M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
+            M = H.Mix; if (!folded) { yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click(); }
             var set = H.MixCopy; float own = set.crouchNatural, keep = set.crouchSpeed; var none = new[] { "", "", "", "", "", "", "", "" };
             Log($"ANIM-1j crouch. The clips' own speed (slowest direction) {own:0.00} m/s; walk {H.MoveCopy.player.walkSpeed * H.MoveCopy.climb.walkSpeedMul:0.00} m/s. Columns: speed, gait, playback, clips cover, slide m/s, slide %, (along the way), planted frames.");
             yield return Home(); yield return GateInput.Tap(Key.C); yield return Seconds(0.6f); if (!M.Crouched) fails.Add("not crouched");
@@ -254,7 +254,20 @@ namespace GE.Survival.AnimMix.EditorTools
             for (int run = 1; run <= 3; run++) yield return Round($"as set (lock rule x{loose0:0.0}, reach x{reach0:0.0}), run {run}");
             Log("summary (each foot's slide while it stands, 8 directions, 6 s each):"); foreach (var x in sum) Log("  " + x);
             if (sum.Skip(sum.Count - 3).Any(x => !x.Contains("rows over 10%: 0 of"))) fails.Add("crouch: a direction slides over 10% in one of the 3 runs as set");
-            yield return GateInput.Tap(Key.C);
+            if (System.Environment.GetEnvironmentVariable("ANIM1K_FEET") == "1")
+            {   // the feet close up from the side, going backward crouched: 5 s with the lock as set, then 5 s with it off
+                if (Directory.Exists(ClipFolder)) Directory.Delete(ClipFolder, true);
+                var go = new GameObject("Feet cam"); var cam = go.AddComponent<Camera>(); cam.CopyFrom(H.Camera.Cam); cam.fieldOfView = 26f; cam.enabled = false;
+                var drv = go.AddComponent<GE.Survival.Anim.CamDriver>(); drv.Aim = () => { var b = M.transform; var at = H.Player.transform.position + Vector3.up * 0.3f; go.transform.position = at + b.right * 2.6f + Vector3.up * 0.1f; go.transform.LookAt(at); };
+                var grab = go.AddComponent<GE.Survival.Anim.FrameGrabber>(); grab.Cam = cam;
+                foreach (bool on in new[] { true, false })
+                {
+                    yield return Home(); if (!M.Crouched) { yield return GateInput.Tap(Key.C); yield return Seconds(0.5f); }
+                    set.lockFeet = on; GateInput.Hold(Key.S, true); yield return Seconds(1.2f); if (on) grab.Begin(ClipFolder); else grab.Recording = true; yield return Seconds(5f); grab.Recording = false; GateInput.Hold(Key.S, false); yield return Seconds(0.4f);
+                }
+                set.lockFeet = true; Log($"feet clip: {grab.Count} frames (first half the lock as set, second half the lock off) in {ClipFolder}"); Object.Destroy(go);
+            }
+            if (M.Crouched) yield return GateInput.Tap(Key.C);
         }
         static IEnumerator RunLook()
         {
@@ -291,7 +304,7 @@ namespace GE.Survival.AnimMix.EditorTools
         {
             if (!running) return;
             if (started == 0) started = EditorApplication.timeSinceStartup;
-            if (EditorApplication.timeSinceStartup - started > 900) { fails.Add("timeout"); Finish(); return; }
+            if (EditorApplication.timeSinceStartup - started > 2400) { fails.Add("timeout"); Finish(); return; }
             if (!EditorApplication.isPlaying) return;
             GateInput.Tick();
             try
@@ -469,7 +482,14 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"panel open {H.Tune.Open}, input {(H.Input.enabled ? "on" : "off")}");
             if (!H.Tune.Open) fails.Add("backquote did not open the panel");
             yield return GateInput.Tap(Key.Backquote); yield return GateInput.Click();
+            // ANIM-1k: the one gate also runs the climb-exit chains and the crouch feet, each with its own PASS line
+            folded = true; int f0 = fails.Count;
+            Log(""); Log("==== climb exits (the same check as ExitGate) ===="); yield return RunExit();
+            Log(fails.Count == f0 ? "CLIMB EXITS PASSED: every chain's feet slide under 5 cm in the blends, left hand back on the fore-end" : "CLIMB EXITS FAILED"); int f1 = fails.Count;
+            Log(""); Log("==== crouch feet (the same check as CrouchGate) ===="); yield return RunCrouch();
+            Log(fails.Count == f1 ? "CROUCH FEET PASSED: each foot's slide while it stands is under 10% in all 8 directions, in 3 runs" : "CROUCH FEET FAILED");
         }
+        static bool folded;
 
         static IEnumerator RunClip()
         {
@@ -552,10 +572,10 @@ namespace GE.Survival.AnimMix.EditorTools
                 yield return Seconds(1.4f);
                 M.Meter.Reset(); M.ResetLockCount(); var p0 = H.Player.transform.position; float t0 = Time.time; float rate = 0f, gait = 0f, nat = 0f; int n = 0;
                 float tEnd = Time.time + tableWindow; bool shot = false;
-                var tlB = M.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var trB = M.Anim.GetBoneTransform(HumanBodyBones.RightToes); var toeRec = new List<(Vector3 l, Vector3 r, float dt, Vector3 b)>();
+                var tlB = M.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var trB = M.Anim.GetBoneTransform(HumanBodyBones.RightToes); var toeRec = new List<(Vector3 l, Vector3 r, float dt, Vector3 b, bool hl, bool hr)>();
                 while (Time.time < tEnd)
                 {
-                    rate += M.Rate; gait += M.Gait; nat += M.Natural; n++; if (crouch) toeRec.Add((tlB.position, trB.position, Time.deltaTime, H.Player.transform.position));
+                    rate += M.Rate; gait += M.Gait; nat += M.Natural; n++; if (crouch) toeRec.Add((tlB.position, trB.position, Time.deltaTime, H.Player.transform.position, M.LockedL, M.LockedR));
                     if (!shot && Time.time > tEnd - 1.1f && !string.IsNullOrEmpty(stills[d])) { shot = true; yield return Shot(stills[d]); yield return Shot(stills[d] + "_side", 1); }
                     yield return null;
                 }
@@ -574,6 +594,14 @@ namespace GE.Survival.AnimMix.EditorTools
                         }
                     float own = cnt > 0 ? sum / cnt : 0f, ownPct = own / Mathf.Max(0.05f, speed) * 100f; crouchPct.Add(ownPct);
                     Log($"      each foot: stands {cnt * 50f / toeRec.Count:0}% of the time, slides {own:0.00} m/s = {ownPct:0}% of his speed ({big} frames over 0.5 m/s)");
+                    // why the shared meter (the slide % column) can read high: its rule again (the lower toe, within 4 cm of the lowest in the window), its frames split by whether the lock held that foot
+                    float minY = toeRec.Min(x => Mathf.Min(x.l.y, x.r.y)); int held = 0, free = 0; float freeSum = 0f, heldSum = 0f;
+                    for (int i = 1; i < toeRec.Count; i++)
+                    {
+                        bool lf = toeRec[i].l.y <= toeRec[i].r.y; Vector3 a0 = lf ? toeRec[i - 1].l : toeRec[i - 1].r, a1 = lf ? toeRec[i].l : toeRec[i].r; if (a1.y > minY + 0.04f || a0.y > minY + 0.04f || toeRec[i].dt <= 0f) continue;
+                        float sp = Vector3.Distance(Flat(a0), Flat(a1)) / toeRec[i].dt; if (lf ? toeRec[i].hl : toeRec[i].hr) { held++; heldSum += sp; } else { free++; freeSum += sp; }
+                    }
+                    Log($"      the shared meter's frames: {held + free} of {toeRec.Count}; in {held} the lock held that foot ({(held > 0 ? heldSum / held : 0f):0.00} m/s), in {free} it did not ({(free > 0 ? freeSum / free : 0f):0.00} m/s: the foot just let go, catching up with the clip while still low). Let go {M.Releases} times, mean catch-up {(M.Releases > 0 ? M.ReleaseJumpSum / M.Releases * 100f : 0f):0} cm, biggest {M.ReleaseJumpMax * 100f:0} cm");
                 }
                 if (!crouch && !label.StartsWith("sprint") && !label.StartsWith("REF") && pct > 10f) over.Add($"{label} {MixSettings.Dirs[d]} {pct:0}%");
                 foreach (var k in DirKeys[d]) GateInput.Hold(k, false);
