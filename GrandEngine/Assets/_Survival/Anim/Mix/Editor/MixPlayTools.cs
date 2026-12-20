@@ -19,7 +19,12 @@ namespace GE.Survival.AnimMix.EditorTools
     public static class MixPlayTools
     {
         public const string ScenePath = "Assets/_Survival/Anim/Mix/Scenes/Survival_AnimMix.unity";
-        const string Out = "../reports/anim/anim1/";
+        const string Report = "../reports/anim/anim1/";
+        // A plain gate run leaves the repo as it was: its log and stills go to %TEMP%/anim1_gate. They go into reports/anim/anim1/
+        // only when asked: -executeMethod ...MixPlayTools.GateReport (or Clip), or the environment variable ANIM1_REPORT=1.
+        static bool toReport; public static string TempOut => Path.Combine(Path.GetTempPath(), "anim1_gate") + "/";
+        static string Out => toReport ? Report : TempOut;
+        public static void GateReport() { toReport = true; Gate(); }
 
         [MenuItem("Survival/ANIM-1 bench scene (make and open)")]
         public static void MakeOpen() { Make(); EditorSceneManager.OpenScene(ScenePath); }
@@ -48,13 +53,15 @@ namespace GE.Survival.AnimMix.EditorTools
         // ANIM-1c: the motion clip for the Lead (-executeMethod ...MixPlayTools.Clip): the game camera's frames as JPGs into
         // %TEMP%/anim1c_clip (60 a second); ffmpeg makes the mp4 outside (no video in git).
         static bool clipMode; public static string ClipFolder => Path.Combine(Path.GetTempPath(), "anim1c_clip");
-        public static void Clip() { clipMode = true; Gate(); }
+        public static void Clip() { clipMode = true; toReport = true; Gate(); }
         public static void Gate()
         {
             running = true; errors = 0; firstError = ""; fails.Clear(); over.Clear(); log.Clear(); started = 0;
+            if (System.Environment.GetEnvironmentVariable("ANIM1_REPORT") == "1") toReport = true;
             Directory.CreateDirectory(Out);
             Application.logMessageReceived += OnLog;
-            Make(); EditorSceneManager.OpenScene(ScenePath);
+            if (!File.Exists(ScenePath)) Make(); // the scene is made by its own method (menu or MakeAndQuit), not rewritten by every gate
+            EditorSceneManager.OpenScene(ScenePath);
             jobs.Clear(); jobs.Push(clipMode ? RunClip() : Run());
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
@@ -86,7 +93,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"errors {errors}{(errors > 0 ? " first: " + firstError : "")}");
             Log(over.Count == 0 ? "foot slide: every walk and run row is within 10%" : "foot slide OVER 10%: " + string.Join("; ", over));
             Log(fails.Count == 0 ? "GATE PASSED" : "GATE FAILED: " + string.Join("; ", fails));
-            File.WriteAllText(Out + (clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString());
+            File.WriteAllText(Out + (clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
             Time.captureFramerate = 0;
             EditorApplication.isPlaying = false;
             EditorApplication.delayCall += () => EditorApplication.Exit(fails.Count == 0 && errors == 0 ? 0 : 1);
