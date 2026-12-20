@@ -1244,3 +1244,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 2 asked (not confirmed read) to merge fa9b08f8 into survival/siege-join and ready the bench scene Survival_AnimMix on the laptop.
 - Coder 4: thinks the FR12 laptop failure is the camera wedge; will make the gate spawn the wave opposite the camera after H2.
 - Coder 3 holds for the director's answer on a rare clear spell.
+
+## Update 267 (12-20) animation bench on the laptop
+- Coder 2: survival/siege-join 0b132664 = ANIM-1c merged (201 files, all new, no game scene touched), 4 gates pass. Laptop editor open on Survival_AnimMix, not in Play. Waiting for the director's verdict on the animation. Note: Coder 5's gate rewrites the bench scene + Survival_GridPlay.unity when run (Coder 2 reverted) -> tell Coder 5 to stop that.
+- Coder 4: FR12 fix compiled, probes running; then the H loop (40 runs).
