@@ -1304,3 +1304,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 280 (12-20) rifle on back for axe + carry
 - DECIDED: rifle on the back for axe and carrying; in hand for climbing. Second hand drawing saved (review/director_thumb_drawing_12-20.jpg), sent to Art (3e) and Coder 5 (1g).
+
+## Update 281 (12-20) cup v2 -> v3, dodge = running roll
+- Art 4a6f8de7 Grip_L_cup v2: tight U, thumb post right, but fingers stand straight 34 mm past the top (finger joint sits 38 mm up, skeleton frozen). Lead call: handguard grip section 46 x 38 mm (rule for gun art); Art ordered v3 (3f, queued), Coder 5 resizes the proxy and waits for v3.
+- Director: forward dodge always the Running Dive Roll, he tunes speed in Play; ordered in ANIM-1g. Rifle on the back for axe + carry decided.
+- Laptop still a287d60f; cd5cc3c3 waits (director was in Play).
