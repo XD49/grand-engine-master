@@ -1254,3 +1254,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - FR12 (pile, switch on) fails intermittently in the full FirstRaidProbe only (1 of 3); camera was not the whole cause. Coder 4 loops the probe (cap 15) with extra logging. PILE stays off.
 - Not on the laptop: f31e9599, aacbb0cc (gate/test changes + 1 guard line). Laptop = siege-join 0b132664.
 - Director still owes: animation bench verdict; rare clear spell for the Watcher yes/no.
+
+## Update 269 (12-20) FR12 cause fixed
+- Coder 4 7bfa78f1 on coder4/pull1-wip PASSED: pile stall cause = 1 m grid cell edge landing ~0.5 m off the wall face so bodies never pressed; fix = look-ahead 0.6 m along flow, then toward the target (pile switch on only). Full FirstRaidProbe 3/3. FR12 now checks the mechanism; "over the wall" and SPLIT x + y are fact lines. Open: piles split (3 + 6), 3-5 bodies join no pile. Coder 4 holds.
+- Coder 2 asked (not confirmed read) to merge 7bfa78f1 into survival/siege-join; PILE off by default.
+- For the director later: merge nearby piles on one wall? (Lead pick yes, after he sees it once.)
