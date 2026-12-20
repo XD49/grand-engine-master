@@ -114,13 +114,17 @@ namespace GE.Survival.AnimMix
         // what is still inside the surface is pushed out along its normal (the rifle then leaves the palm by that much: the gap).
         public float ClimbGap { get; private set; }
         // ANIM-1f: where the left hand sits on the handguard, in the rifle's frame, cm (x: + far side, y: over the bottom face)
+        public float ThumbNearest { get; private set; } public string ThumbJoints = "";
+        public float ThumbOffFace { get; private set; } public float ThumbInBox { get; private set; }
         public string CupNote()
         {
             if (!Rifle || !handL || !haveFoldL || !tipIndexL || !tipThumbL) return "no left hand frame";
             float k = Settings.rifleLength / 0.9f, bottom = 0.0225f * k; Vector3 L(Vector3 w) => Rifle.InverseTransformPoint(w) * 100f;
             var fold = L(handL.TransformPoint(foldL)); var wrist = L(handL.position); var ti = L(tipIndexL.position); var tt = L(tipThumbL.position); var tr = L(handL.TransformPoint(thumbRootL));
-            var el = foreL ? L(foreL.position) : Vector3.zero;
-            return $"fold joint x {fold.x:+0.0;-0.0} y {fold.y - bottom * 100f:+0.0;-0.0}; wrist x {wrist.x:+0.0;-0.0} y {wrist.y - bottom * 100f:+0.0;-0.0}; palm middle (fold to thumb root) x {(fold.x + tr.x) * 0.5f:+0.0;-0.0}; finger tip x {ti.x:+0.0;-0.0} y {ti.y - bottom * 100f:+0.0;-0.0}; thumb tip x {tt.x:+0.0;-0.0} y {tt.y - bottom * 100f:+0.0;-0.0}; elbow x {el.x:+0.0;-0.0} y {el.y - bottom * 100f:+0.0;-0.0}";
+            var el = foreL ? L(foreL.position) : Vector3.zero; float inBox = 0f;
+            float near = 99f; string ys = ""; for (int i = 0; i < 3; i++) { var a = L(thL[i].position); var b = L((i < 2 ? thL[i + 1] : tipThumbL).position); ys += $" j{i + 1} x {a.x:+0.0;-0.0} y {a.y - bottom * 100f:+0.0;-0.0}"; for (int j = 0; j <= 4; j++) { var q = Vector3.Lerp(a, b, j / 4f); if (q.y > bottom * 100f + 0.4f && q.y < bottom * 100f + 5f * k) { inBox = Mathf.Max(inBox, q.x + 2.3f * k); near = Mathf.Min(near, -(q.x + 2.3f * k)); } } } ThumbNearest = near; ThumbJoints = ys;
+            ThumbOffFace = -(tt.x + 2.3f * k); ThumbInBox = inBox;
+            return $"fold joint x {fold.x:+0.0;-0.0} y {fold.y - bottom * 100f:+0.0;-0.0}; wrist x {wrist.x:+0.0;-0.0} y {wrist.y - bottom * 100f:+0.0;-0.0}; palm middle (fold to thumb root) x {(fold.x + tr.x) * 0.5f:+0.0;-0.0}; finger tip x {ti.x:+0.0;-0.0} y {ti.y - bottom * 100f:+0.0;-0.0}; thumb tip x {tt.x:+0.0;-0.0} y {tt.y - bottom * 100f:+0.0;-0.0} ({ThumbOffFace:0.0} cm off the near face; nearest thumb bone {near:0.0} cm off it, past the face {Mathf.Max(0f, inBox):0.0} cm; joints{ys}); elbow x {el.x:+0.0;-0.0} y {el.y - bottom * 100f:+0.0;-0.0}";
         }
         void ClimbRifle()
         {
@@ -464,6 +468,26 @@ namespace GE.Survival.AnimMix
                 PalmUpDeg = haveHandL ? Vector3.Angle(handL.rotation * palmL, Rifle.up) : -1f;
                 LeftHandError = Vector3.Distance(handL.position, goal);
                 // the left thumb up the side of the fore-end: on the side away from the fingers, pointing up the handguard
+                // ANIM-1g: the cup's thumb is closed onto the near face: its base turns about the rifle's line until the tip is that far off the face
+                if (s.leftCup && s.cupThumb > 0f && thL[0] && tipThumbL)
+                {
+                    // the nearest thumb bone point beside the handguard (not only the tip: the thumb is bent) ends cupThumbOff off the face
+                    float kk = s.rifleLength / 0.9f, xT = -(0.023f * kk + s.cupThumbOff), y0 = 0.0225f * kk, y1 = y0 + 0.05f * kk;
+                    // each thumb joint in turn (base, then the two after it) turns about the rifle's line until what hangs from it lies on the face
+                    float From(int i0) { float m = -9f; for (int i = i0; i < 3; i++) { var pa = Rifle.InverseTransformPoint(thL[i].position); var pb = Rifle.InverseTransformPoint((i < 2 ? thL[i + 1] : tipThumbL).position); for (int j = i == i0 ? 1 : 0; j <= 4; j++) { var q = Vector3.Lerp(pa, pb, j / 4f); if (q.y > y0 + 0.004f && q.y < y1 + 0.03f) m = Mathf.Max(m, q.x); } } return m; }
+                    float share = Mathf.Clamp01(s.cupThumb) * gripL * ikW;
+                    for (int jn = 0; jn < 3; jn++)
+                    {
+                        if (!thL[jn] || (jn > 0 && s.cupThumbJoints < 0.5f)) break;
+                        var keep = thL[jn].rotation; float lo = 0f, hi = 0f;
+                        if (From(jn) < xT)
+                        {
+                            for (int i = 0; i < 14; i++) { hi += 8f; thL[jn].rotation = Quaternion.AngleAxis(-hi, Rifle.forward) * keep; if (From(jn) >= xT) break; lo = hi; }
+                            for (int i = 0; i < 8; i++) { float mid = (lo + hi) * 0.5f; thL[jn].rotation = Quaternion.AngleAxis(-mid, Rifle.forward) * keep; if (From(jn) >= xT) hi = mid; else lo = mid; }
+                        }
+                        thL[jn].rotation = Quaternion.AngleAxis(-lo * share, Rifle.forward) * keep;
+                    }
+                }
                 if (s.leftThumbUp > 0f && !s.leftCup && thL[0] && tipThumbL && tipIndexL)
                 {
                     var k = s.rifleLength / 0.9f; var tp = Rifle.InverseTransformPoint(thL[0].position); float side = Rifle.InverseTransformPoint(tipIndexL.position).x > 0f ? -1f : 1f;

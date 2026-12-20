@@ -139,7 +139,7 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return Home(); yield return Seconds(0.8f);
             Log("ANIM-1f: the left hand as a cup under the handguard (Art's Grip_L_cup). Rifle frame, cm: x + = far side (handguard faces at -2.3 and +2.3), y over the bottom face (top at +5.0).");
             Log(Fingers("pose check"));
-            IEnumerator Four(string tag) { Log($"  {tag}: {M.CupNote()}; palm {M.PalmUpDeg:0} deg off the rifle's up; wrist {M.LeftHandError * 100f:0.0} cm off its place"); yield return Shot($"f_{tag}_near", 7); yield return Shot($"f_{tag}_far", 8); yield return Shot($"f_{tag}_below", 9); yield return Shot($"f_{tag}_front", 10); }
+            IEnumerator Four(string tag) { Log($"  {tag}: {M.CupNote()}; palm {M.PalmUpDeg:0} deg off the rifle's up; wrist {M.LeftHandError * 100f:0.0} cm off its place"); if (M.ThumbInBox > 0.05f) fails.Add($"{tag}: thumb bones inside the handguard"); yield return Shot($"f_{tag}_near", 7); yield return Shot($"f_{tag}_far", 8); yield return Shot($"f_{tag}_below", 9); yield return Shot($"f_{tag}_front", 10); }
             yield return Four("stand_ready");
             yield return GateInput.Tap(Key.V); yield return Seconds(0.8f); yield return Four("stand_aim"); yield return Shot("f_stand_aim_body", 2); yield return Shot("f_stand_aim_body_side", 1);
             GateInput.Hold(Key.W, true); yield return Seconds(1.6f); yield return Four("walk_aim"); yield return Shot("f_walk_aim_body", 2);

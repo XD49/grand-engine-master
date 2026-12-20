@@ -1,8 +1,8 @@
-bench: 72 sliders (asset values (no preset saved)); CAM-CLIP on; game speeds: walk 2.18 m/s, run 3.48 m/s; playback limits x0.55..x1.35
+bench: 75 sliders (asset values (no preset saved)); CAM-CLIP on; game speeds: walk 2.18 m/s, run 3.48 m/s; playback limits x0.55..x1.35
 not aiming: the rifle points -3 deg off the camera's way (spine share 0.85 of +16)
 aiming: the rifle points 0 deg off the camera's way
 idle aiming: left wrist 0.0 cm off its place on the fore-end (IK on), aim 100%
-fingers (idle aiming; grip L 1.0 R 1.0, hand layers on), degrees off the bind pose: right index 62/88/62, right thumb 25/35/35, left index 0/60/90, left thumb 69/65/45; left fingers: no joint inside a box, tip at x +1.6 y +8.1 z +30.4 cm in the rifle's frame; right fingers: no joint inside a box, tip at x -3.2 y -3.2 z -6.4 cm in the rifle's frame
+fingers (idle aiming; grip L 1.0 R 1.0, hand layers on), degrees off the bind pose: right index 62/88/62, right thumb 25/35/35, left index 0/60/90, left thumb 64/47/30; left fingers: no joint inside a box, tip at x +1.6 y +8.1 z +30.4 cm in the rifle's frame; right fingers: no joint inside a box, tip at x -3.2 y -3.2 z -6.4 cm in the rifle's frame
 left hand: palm normal 0 deg off the rifle's up (0 = flat under the handguard), socket on, wrist 0.0 cm off its place
 fingers (the clip's own fingers (finger poses 0); grip L 1.0 R 1.0, hand layers on), degrees off the bind pose: right index 8/8/44, right thumb 34/31/27, left index 23/20/45, left thumb 32/29/27; left fingers: no joint inside a box, tip at x +6.3 y +11.0 z +32.7 cm in the rifle's frame; right fingers: joint 4 is 6 mm inside the magazine, tip at x +0.8 y -0.4 z +10.7 cm in the rifle's frame
 fingers (no rifle; grip L 0.0 R 0.0, hand layers on), degrees off the bind pose: right index 14/20/14, right thumb 8/10/10, left index 14/20/14, left thumb 8/10/10; left fingers: no rifle; right fingers: no rifle
@@ -11,34 +11,34 @@ aim down: camera pitch 40 deg, rifle line -34 deg up, left wrist 0.0 cm off
 foot slide (the planted foot's speed over the ground / the body's speed), 2.2 s each after 1.4 s to settle:
   row                      speed  gait  playback  clips cover  slide m/s  slide %  (along the way)  planted frames
   walk forward                         2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)        101    held 57% of foot-frames, 5 let go (0 pulled off)
-  walk forward right                   2.18   0.00  x1.15     1.88        0.00       0%    (+0.00)         12    held 55% of foot-frames, 5 let go (0 pulled off)
-  walk right                           2.18   0.00  x1.17     1.85        0.00       0%    (+0.00)         43    held 59% of foot-frames, 5 let go (0 pulled off)
-  walk backward right                  2.18   0.00  x1.14     1.91        0.01       0%    (-0.01)         74    held 56% of foot-frames, 5 let go (0 pulled off)
-  walk backward                        2.18   0.00  x1.10     1.98        0.04       2%    (-0.01)        106    held 56% of foot-frames, 8 let go (0 pulled off)
-  walk backward left                   2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         17    held 58% of foot-frames, 5 let go (0 pulled off)
-  walk left                            2.18   0.00  x1.15     1.89        0.01       1%    (+0.01)         48    held 57% of foot-frames, 5 let go (0 pulled off)
-  walk forward left                    2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         80    held 58% of foot-frames, 5 let go (0 pulled off)
-  run forward                          3.48   0.64  x1.07     3.25        0.00       0%    (+0.00)         91    held 46% of foot-frames, 7 let go (0 pulled off)
-  run forward right                    3.48   0.61  x1.08     3.23        0.00       0%    (+0.00)         15    held 41% of foot-frames, 7 let go (0 pulled off)
-  run right                            2.18   0.00  x1.17     1.85        0.00       0%    (+0.00)         54    held 59% of foot-frames, 5 let go (0 pulled off)
-  run backward right                   2.18   0.00  x1.14     1.91        0.01       0%    (-0.01)         86    held 56% of foot-frames, 5 let go (0 pulled off)
-  run backward                         2.18   0.00  x1.10     1.98        0.03       2%    (-0.01)        117    held 57% of foot-frames, 7 let go (0 pulled off)
-  run backward left                    2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         27    held 58% of foot-frames, 5 let go (0 pulled off)
-  run left                             2.18   0.00  x1.15     1.89        0.01       1%    (+0.01)         59    held 57% of foot-frames, 5 let go (0 pulled off)
-  run forward left                     3.48   0.66  x1.07     3.26        0.00       0%    (+0.00)         61    held 40% of foot-frames, 7 let go (0 pulled off)
-  REF walk clip's own speed forward    1.91   0.00  x1.00     1.91        0.00       0%    (+0.00)          0    held 58% of foot-frames, 5 let go (0 pulled off)
-  REF run clip's own speed forward     4.74   1.00  x1.00     4.74        0.00       0%    (+0.00)         23    held 41% of foot-frames, 9 let go (0 pulled off)
-  sprint (5.6 m/s set) forward         5.60   1.39  x1.00     5.60        0.00       0%    (+0.00)         41    held 38% of foot-frames, 9 let go (0 pulled off)
-  sprint (5.6 m/s set) forward right   5.60   1.30  x1.00     5.60        0.00       0%    (+0.00)         52    held 33% of foot-frames, 9 let go (0 pulled off)
-  sprint (5.6 m/s set) forward left    5.60   1.42  x1.00     5.60        0.00       0%    (+0.00)          3    held 31% of foot-frames, 9 let go (0 pulled off)
-  crouch forward                       1.74   0.00  x0.94     1.84        0.17       10%    (+0.17)         80    held 66% of foot-frames, 4 let go (0 pulled off)
-  crouch forward right                 1.74   0.00  x1.00     1.73        0.15       8%    (+0.14)        111    held 67% of foot-frames, 5 let go (3 pulled off)
-  crouch right                         1.74   0.00  x0.87     2.00        0.00       0%    (+0.00)         21    held 64% of foot-frames, 4 let go (4 pulled off)
-  crouch backward right                1.74   0.00  x0.96     1.81        0.20       12%    (+0.07)         53    held 65% of foot-frames, 8 let go (3 pulled off)
-  crouch backward                      1.74   0.00  x1.07     1.63        0.73       42%    (+0.34)         84    held 60% of foot-frames, 6 let go (2 pulled off)
-  crouch backward left                 1.74   0.00  x0.88     1.98        0.08       5%    (+0.08)        115    held 58% of foot-frames, 4 let go (0 pulled off)
-  crouch left                          1.74   0.00  x0.89     1.96        0.00       0%    (+0.00)         25    held 58% of foot-frames, 4 let go (0 pulled off)
-  crouch forward left                  1.74   0.00  x0.95     1.84        0.46       26%    (+0.45)         55    held 67% of foot-frames, 4 let go (1 pulled off)
+  walk forward right                   2.18   0.00  x1.15     1.88        0.00       0%    (+0.00)         11    held 55% of foot-frames, 5 let go (0 pulled off)
+  walk right                           2.18   0.00  x1.17     1.85        0.00       0%    (+0.00)         42    held 59% of foot-frames, 5 let go (0 pulled off)
+  walk backward right                  2.18   0.00  x1.14     1.91        0.01       0%    (-0.01)         73    held 56% of foot-frames, 5 let go (0 pulled off)
+  walk backward                        2.18   0.00  x1.10     1.98        0.04       2%    (-0.01)        105    held 56% of foot-frames, 8 let go (0 pulled off)
+  walk backward left                   2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         16    held 58% of foot-frames, 5 let go (0 pulled off)
+  walk left                            2.18   0.00  x1.15     1.89        0.01       1%    (+0.01)         47    held 57% of foot-frames, 5 let go (0 pulled off)
+  walk forward left                    2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         78    held 58% of foot-frames, 5 let go (0 pulled off)
+  run forward                          3.48   0.64  x1.07     3.25        0.00       0%    (+0.00)         89    held 46% of foot-frames, 7 let go (0 pulled off)
+  run forward right                    3.48   0.61  x1.08     3.23        0.00       0%    (+0.00)         14    held 41% of foot-frames, 7 let go (0 pulled off)
+  run right                            2.18   0.00  x1.17     1.85        0.00       0%    (+0.00)         52    held 59% of foot-frames, 5 let go (0 pulled off)
+  run backward right                   2.18   0.00  x1.14     1.91        0.01       0%    (-0.01)         83    held 56% of foot-frames, 5 let go (0 pulled off)
+  run backward                         2.18   0.00  x1.10     1.98        0.04       2%    (-0.01)        114    held 57% of foot-frames, 7 let go (0 pulled off)
+  run backward left                    2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         24    held 58% of foot-frames, 5 let go (0 pulled off)
+  run left                             2.18   0.00  x1.15     1.89        0.01       1%    (+0.01)         56    held 57% of foot-frames, 5 let go (0 pulled off)
+  run forward left                     3.48   0.66  x1.07     3.26        0.00       0%    (+0.00)         59    held 40% of foot-frames, 7 let go (0 pulled off)
+  REF walk clip's own speed forward    1.91   0.00  x1.00     1.91        0.00       0%    (+0.00)        119    held 58% of foot-frames, 5 let go (0 pulled off)
+  REF run clip's own speed forward     4.74   1.00  x1.00     4.74        0.00       0%    (+0.00)         22    held 41% of foot-frames, 9 let go (0 pulled off)
+  sprint (5.6 m/s set) forward         5.60   1.39  x1.00     5.60        0.00       0%    (+0.00)         38    held 38% of foot-frames, 9 let go (0 pulled off)
+  sprint (5.6 m/s set) forward right   5.60   1.30  x1.00     5.60        0.00       0%    (+0.00)         50    held 33% of foot-frames, 9 let go (0 pulled off)
+  sprint (5.6 m/s set) forward left    5.60   1.42  x1.00     5.60        0.00       0%    (+0.00)          2    held 31% of foot-frames, 9 let go (0 pulled off)
+  crouch forward                       1.74   0.00  x0.94     1.84        0.17       10%    (+0.17)         77    held 66% of foot-frames, 4 let go (0 pulled off)
+  crouch forward right                 1.74   0.00  x1.00     1.73        0.15       9%    (+0.15)        108    held 67% of foot-frames, 5 let go (3 pulled off)
+  crouch right                         1.74   0.00  x0.87     2.00        0.00       0%    (+0.00)         18    held 64% of foot-frames, 4 let go (4 pulled off)
+  crouch backward right                1.74   0.00  x0.96     1.81        0.21       12%    (+0.07)         50    held 65% of foot-frames, 8 let go (3 pulled off)
+  crouch backward                      1.74   0.00  x1.07     1.63        0.75       43%    (+0.35)         81    held 60% of foot-frames, 6 let go (2 pulled off)
+  crouch backward left                 1.74   0.00  x0.88     1.98        0.08       5%    (+0.08)        112    held 58% of foot-frames, 4 let go (0 pulled off)
+  crouch left                          1.74   0.00  x0.89     1.96        0.00       0%    (+0.00)         23    held 58% of foot-frames, 4 let go (0 pulled off)
+  crouch forward left                  1.74   0.00  x0.95     1.84        0.47       27%    (+0.47)         53    held 67% of foot-frames, 4 let go (1 pulled off)
 walk aiming: left wrist 0.0 cm off, speed 2.18
 RMB up, camera pitched -21 deg: aim weight 0.000, aim layer 0.000, pitch in the spine 0.0 deg, torso following the camera 0%, state Idle
 RMB down: aim weight 0 -> 1 in 9 frames at 60 a second (0.15 s; slider 'aim in / out' 0.12 s), blend seen on the way yes

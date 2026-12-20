@@ -2,6 +2,17 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1g (the cup's thumb closed onto the near face), gaps first
+
+Gaps:
+1. **The thumb tip stands 3.7 cm above the top of the handguard** (y +8.7, top at +5.0). The thumb is 7.8 cm long from its second joint and the handguard is 5 cm tall, so a thumb lying straight up the face overshoots; Art's pose had it leaning out instead. Laying it forward along the side would lower it; not done.
+2. **Turning the base alone could not do it**: Art's thumb bends outward after its second joint, so with the base turned the second joint reached the face while the tip was still 6.3 cm out. The two joints after the base are therefore also turned in code (slider to switch that off); this straightens Art's bend at those joints.
+3. Standing and walking forward only, on stills.
+
+Result: thumb tip 0.9 cm off the near face (was 7.4), nearest thumb bone 0.9 cm off it, 0.0 cm inside the handguard (the hand gate fails if any thumb bone is past the face). Rest of the hand as in ANIM-1f.
+
+Stills: `anim1_f_stand_aim_front.png`, `anim1_f_stand_aim_near.png` (and `walk_aim`). Numbers: `anim1f_hand_gate.txt`. Sliders (left hand): thumb closed share, end joints also turned, tip off the face.
+
 ## ANIM-1f (left hand: a U cup under the handguard, Art's Grip_L_cup), gaps first
 
 Bench only. Art's `Grip_L_cup` (main 837f5e12) replaces `Grip_L_foreend` for the rifle; the pose is used unchanged.

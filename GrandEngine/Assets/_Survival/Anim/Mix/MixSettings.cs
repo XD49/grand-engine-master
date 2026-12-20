@@ -48,6 +48,9 @@ namespace GE.Survival.AnimMix
         [Tooltip("The joint the fingers fold at stands this far outside the handguard's far face, m (half the finger's thickness)")] public float cupFoldOut = 0.011f;
         [Tooltip("...and this far under the handguard's bottom face, m (the palm's thickness over its bones)")] public float cupUnder = 0.012f;
         [Tooltip("The handguard lies turned this much across the hand, deg (Art fitted 20)")] public float cupYaw = 20f;
+        [Tooltip("ANIM-1g: the cup's thumb is closed onto the near face by this share (0 = Art's pose as it is)")] public float cupThumb = 1f;
+        [Tooltip("...its tip bone ends this far off the near face, m (half the thumb's thickness, so the skin touches and does not sink in)")] public float cupThumbOff = 0.009f;
+        [Tooltip("1 = the two thumb joints after the base are also turned onto the face (the thumb stands straight up it); 0 = the base alone, Art's bend kept")] public float cupThumbJoints = 1f;
 
         [Header("Rifle (measured from the aiming pose by MixImport)")]
         public Vector3 gripPos; public Quaternion gripRot = Quaternion.identity;   // the rifle in the right hand's frame

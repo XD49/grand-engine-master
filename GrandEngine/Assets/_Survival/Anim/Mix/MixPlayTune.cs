@@ -49,6 +49,9 @@ namespace GE.Survival.AnimMix
             Add("left hand", "cup: fold joint outside the far face, m", -0.01f, 0.04f, () => x.cupFoldOut, v => x.cupFoldOut = v, "0.000");
             Add("left hand", "cup: palm bones under the bottom face, m", 0f, 0.04f, () => x.cupUnder, v => x.cupUnder = v, "0.000");
             Add("left hand", "cup: handguard turned across the hand, deg", -20f, 60f, () => x.cupYaw, v => x.cupYaw = v, "0");
+            Add("left hand", "cup: thumb closed onto the near face, share", 0f, 1f, () => x.cupThumb, v => x.cupThumb = v);
+            Add("left hand", "cup: thumb's end joints also turned onto the face", 0f, 1f, () => x.cupThumbJoints, v => x.cupThumbJoints = v > 0.5f ? 1f : 0f, "0");
+            Add("left hand", "cup: thumb tip off the near face, m", 0f, 0.05f, () => x.cupThumbOff, v => x.cupThumbOff = v, "0.000");
             Add("left hand", "elbow swung under the gun, share", 0f, 1f, () => x.elbowDown, v => x.elbowDown = v);
             Add("aim", "aim in / out, s", 0.02f, 0.6f, () => x.aimS, v => x.aimS = v);
             Add("aim", "aiming: spine turn onto the aim, deg", -40f, 40f, () => x.aimYawFix, v => x.aimYawFix = v, "0.0");
