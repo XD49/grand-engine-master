@@ -1322,3 +1322,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 285 (12-20) WORLD-CW-3 passed on stills
 - Coder 3 85ddb32f (not merged, switch off): beam + eye glow shine through fog/night/blizzard from crash site, 2 km, 820 m; body hidden. PASSED on seed 1 stills. Gaps: blizzard stills show no flakes, seed 7's eye is behind land, at 300 m near body parts show. Stills sent to the director; awaiting his verdict before any merge.
+
+## Update 286 (12-20) laptop has the new hand + dodge
+- Coder 2 merged Coder 5 5da56839 -> survival/siege-join 4ec00c79 (both gates passed; editor on Survival_AnimMix, not in Play). Awaiting the director's feel verdict (hand, running-roll dodge at 1.4x, climb key B).
+- Director said yes to the Watcher on the laptop with visibility sliders: Coder 3 WORLD-CW-4 ordered (live panel, jump keys, scene with the switch on); then Coder 2 merges.
