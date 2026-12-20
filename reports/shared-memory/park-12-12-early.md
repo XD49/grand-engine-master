@@ -1286,3 +1286,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 275 (12-20) left hand rejected again
 - Director: palm up, lower, thumb on the other side (U cup under the handguard). Art ordered MANNEQUIN-3d `Grip_L_cup`; Coder 5 ordered ANIM-1f (socket lower/centred; message queued). Coder 2 told the laptop is free to merge d9f29101.
+
+## Update 276 (12-20) laptop = siege-join a287d60f
+- Coder 2 merged Coder 5 d9f29101 (ANIM-1d) -> survival/siege-join a287d60f; compile 0 errors, Mix gate + GridPlay gate pass, editor on Survival_AnimMix not in Play. Left hand on it is the REJECTED one.
+- Art 837f5e12 `Grip_L_cup` PASSED (U cup, fingers hook 17 mm over the top, accepted). Coder 5: ANIM-1f wires it (queued), ANIM-1e climb with rifle in hand. Coder 3: WORLD-CW-3.
