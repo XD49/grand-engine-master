@@ -1309,3 +1309,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Art 4a6f8de7 Grip_L_cup v2: tight U, thumb post right, but fingers stand straight 34 mm past the top (finger joint sits 38 mm up, skeleton frozen). Lead call: handguard grip section 46 x 38 mm (rule for gun art); Art ordered v3 (3f, queued), Coder 5 resizes the proxy and waits for v3.
 - Director: forward dodge always the Running Dive Roll, he tunes speed in Play; ordered in ANIM-1g. Rifle on the back for axe + carry decided.
 - Laptop still a287d60f; cd5cc3c3 waits (director was in Play).
+
+## Update 282 (12-20) cup v2 accepted by the director
+- v3 and the 38 mm handguard CANCELLED (messages to Art and Coder 5 queued, not confirmed). Coder 5 wires v2 in ANIM-1g with the dodge items. Check Art did not leave a v3 on main.

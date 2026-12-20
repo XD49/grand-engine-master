@@ -47,3 +47,6 @@ Rifle goes on the back when using the axe and when carrying. Climbing: rifle sta
 
 ## Dodge (director 12-20, DECIDED)
 The normal forward dodge always uses the RUNNING roll clip, also from standing; it reads more natural. Its speed gets tuned by him in Play.
+
+## Left hand pose accepted (12-20)
+Art's Grip_L_cup v2 (4a6f8de7) beside his drawing: "the finger straight up over is acceptable." Pose final: fingers stand straight past the top, handguard stays 46 x 50 mm, no slimmer-handguard rule.
