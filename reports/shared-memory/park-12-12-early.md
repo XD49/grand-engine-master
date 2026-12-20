@@ -1345,3 +1345,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 3 8cb61190 CW-5: plain keys . , ; / (no Alt), "Watcher" mouse button top right, help lines top left. CW-6 (hull shelter, lag, real fires) running.
 - Coder 2 asked to merge 8cb61190 first, then 12901c553 (not confirmed).
 - Lead fetched 9 Mixamo clips to ArtSource/.../mixamo/Singles_14/climb_exit (Climbing To Top, Braced Hang, Braced Hang To Crouch, Braced Hang Drop, Idle To Braced Hang, Crouch To Stand, Crouch To Standing With Rifle, Hard Landing, Falling To Landing); Coder 5 ordered ANIM-1j to use them.
+
+## Update 292 (12-20) Watcher keys work; placeholder values
+- CW-5 on the laptop (siege-join 584ca803), director used the panel; his values are in the-watcher-idea.md and ordered as defaults from Coder 3 (with CW-6). Director at lunch. Coder 2 told to merge ANIM-1i 12901c553 meanwhile. Coder 5 on ANIM-1j (climb exits with the new clips, crouch foot lock).

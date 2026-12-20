@@ -28,3 +28,6 @@ Lead's proposal given the same night (his answer pending): "wrong" = a systemic 
 - NO clear spell in the low zone. Body and face stay behind the fog from low ground; the low visibility may already do the "face shows higher up" job. Check later, when walking near it, whether the face shows.
 - The beam must shine straight from the eye and is NEVER hidden by fog; the eye reads as a light source while the face and body stay hidden.
 **How to apply:** beam + source glow drawn outside the fog fade; mesh stays fogged; the beam must not light the body.
+
+## Director's placeholder look values (12-20, laptop panel)
+body through day fog 0.01, body at night 0.00, far mountains 0.60, eye glow day 0.30 / night 0.65, beam brightness day 0.25 / night 0.10, beam width at the eye 80 m (slider max) / at the ground 160 m, landing glow 1.0, height 1000 m. He called them "placeholder": dimmer and much wider at the eye than the coder's defaults.
