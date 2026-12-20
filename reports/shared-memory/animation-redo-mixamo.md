@@ -44,3 +44,6 @@ Second drawing (near side, review/director_thumb_drawing_12-20.jpg): the thumb i
 
 ## Rifle on the back (director 12-20, DECIDED)
 Rifle goes on the back when using the axe and when carrying. Climbing: rifle stays in the hand (flat on the surface).
+
+## Dodge (director 12-20, DECIDED)
+The normal forward dodge always uses the RUNNING roll clip, also from standing; it reads more natural. Its speed gets tuned by him in Play.
