@@ -279,7 +279,7 @@ MonoBehaviour:
   leftRoll: 0
   elbowDown: 1
   leftCup: 1
-  cupFoldOut: 0.006
+  cupFoldOut: 0.005
   cupUnder: 0.012
   cupYaw: 16.5
   cupThumb: 0
