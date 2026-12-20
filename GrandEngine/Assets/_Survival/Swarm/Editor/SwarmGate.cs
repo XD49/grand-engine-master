@@ -885,12 +885,12 @@ namespace GE.Survival.Swarm.EditorTools
 
         // ---- H: the thaw and the fire ----
         static void Douse(WoodFireRig W, Vector3 spot, float r)
-        {   // the gate puts it out (as if smothered for good): every segment by the spot cold, wet through
+        {   // the gate puts it out (as if smothered for good): every segment by the spot cold, quenched, its heat input gone (its water is left as it was)
             foreach (var p in W.W.Pieces)
             {
                 if (Flat(p.Mid - spot) > r) continue;
-                // every segment, heat and all (12-19: this alone did not stop the H2 flake, so leftover heat is not its cause)
-                for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; if (s.S == GE.Survival.Fire.SegState.Burning || s.S == GE.Survival.Fire.SegState.Ember || s.S == GE.Survival.Fire.SegState.Cold) { s.S = GE.Survival.Fire.SegState.Cold; s.Heat = 0f; s.Kw = 0f; s.Quench = 1f; } p.S[i] = s; }
+                // every segment, heat and heat input (H2, 12-20: the heat input left from the fire relit a far, unmoved piece that skipped its heat pass)
+                for (int i = 0; i < p.S.Length; i++) { var s = p.S[i]; if (s.S == GE.Survival.Fire.SegState.Burning || s.S == GE.Survival.Fire.SegState.Ember || s.S == GE.Survival.Fire.SegState.Cold) { s.S = GE.Survival.Fire.SegState.Cold; s.Heat = 0f; s.Kw = 0f; s.Quench = 1f; s.Q = s.QOther = 0f; } p.S[i] = s; }
             }
         }
         static IEnumerator ThawFire(SwarmRig rig, SwarmSleeper A, SwarmSleeper B)

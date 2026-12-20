@@ -86,6 +86,45 @@ namespace GE.Survival.Fire.Tests
             Assert.IsFalse(Hot(late), msg); Assert.GreaterOrEqual(lateWet / Mathf.Max(1e-4f, lateKg), 0.35f, msg);
         }
 
+        // H2 (Lead 12-20): a fire put out for good under the snow, dug off, with another fire burning 4.2 m off (so the step has live
+        // segments and the cold pieces are far and unmoved: they work out their heat only every farEvery steps). At every phase of that
+        // count it stays out for 12 s: no heat input is left over from the fire it was
+        [Test]
+        public void AFarQuenchedPieceStaysOutAtEveryRefreshPhase()
+        {
+            var probe = new WoodFireSettings(); int phases = Mathf.Max(1, probe.farEvery); string say = "";
+            for (int ph = 0; ph < phases; ph++)
+            {
+                // two crossed piles, the same as FireOf(2, 2, 2): the one to put out at (0, 0), the other 3 m off that burns on
+                var f = new WoodFire(new WoodFireSettings()); var sn = new FlatSnow(); f.Snow = sn;
+                void Pile(Vector3 o)
+                {
+                    void Lay(string kind, Vector3 mid, float yaw) { float len = 0.5f; foreach (var kd in WoodFire.Kinds) if (kd.kind == kind) len = kd.len; var d = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * (len * 0.5f); f.Pieces.Add(f.Make(kind, 0.1f, o + mid - d, o + mid + d)); }
+                    for (int k = 0; k < 2; k++) Lay("log", new Vector3(((k % 2) - 0.5f) * 0.18f, 0.05f, 0f), 0f);
+                    for (int k = 0; k < 2; k++) Lay("branch", new Vector3(0f, 0.15f + 0.04f * k, ((k % 2) - 0.5f) * 0.1f), 45f + 90f * k);
+                    for (int k = 0; k < 2; k++) Lay("stick", new Vector3(((k % 2) - 0.5f) * 0.06f, 0.17f + 0.02f * k, 0f), 30f * k);
+                }
+                Pile(Vector3.zero); int own = f.Pieces.Count; Pile(new Vector3(3f, 0f, 3f));
+                foreach (var pc in f.Pieces) for (int i = 0; i < pc.S.Length; i++) { var g = pc.S[i]; g.S = SegState.Burning; g.Heat = 1f; g.Charred = true; pc.S[i] = g; }
+                void St() => f.Step(Dt, Vector2.right, 0f, 0f);
+                for (float t = 0f; t < 20f; t += Dt) St();
+                for (int k = 0; k < ph; k++) St();
+                for (int j = 0; j < FlatSnow.N; j++) for (int i = 0; i < FlatSnow.N; i++) { float x = (i - FlatSnow.N / 2) * FlatSnow.Cell, z = (j - FlatSnow.N / 2) * FlatSnow.Cell; if (x * x + z * z < 0.8f * 0.8f) sn.D[j * FlatSnow.N + i] += 0.6f; }
+                float tq = 0f; bool allOut = false;
+                for (; tq < 90f && !allOut; tq += Dt) { St(); allOut = true; for (int n = 0; n < own; n++) foreach (var g in f.Pieces[n].S) if (g.S == SegState.Burning || g.S == SegState.Ember) allOut = false; }
+                for (int k = 0; k < sn.D.Length; k++) sn.D[k] = 0f;
+                int relit = 0; float qMax = 0f, hMax = 0f; bool farLive = false;
+                for (float t = 0f; t < 12f; t += Dt)
+                {
+                    St(); for (int n = own; n < f.Pieces.Count; n++) foreach (var g in f.Pieces[n].S) if (g.S == SegState.Burning) farLive = true;
+                    for (int n = 0; n < own; n++) foreach (var g in f.Pieces[n].S) { if (g.S == SegState.Burning || g.S == SegState.Ember) relit++; qMax = Mathf.Max(qMax, g.Q); hMax = Mathf.Max(hMax, g.Heat); }
+                }
+                string line = $"phase {ph}: out under the snow after {tq:0.0} s ({allOut}); dug off 12 s: lit frames {relit}, most heat input {qMax:0.000} kW, most heat {hMax:0.00}; the fire 3 m off burning {farLive}";
+                say += line + "\n"; Assert.IsTrue(allOut, line); Assert.AreEqual(0, relit, line); Assert.IsTrue(farLive, line);
+            }
+            Debug.Log("H2 far quench:\n" + say);
+        }
+
         [Test]
         public void AStrongFireMeltsTheSnowEmbersAreBuriedOutAndWet()
         {

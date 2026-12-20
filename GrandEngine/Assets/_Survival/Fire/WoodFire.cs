@@ -373,7 +373,7 @@ namespace GE.Survival.Fire
                     if (qb > 0f && s.quenchS > 0f && (g.S == SegState.Burning || g.S == SegState.Ember))
                     {
                         g.Quench = Mathf.Min(1f, g.Quench + qb * dt / s.quenchS); g.Water = Mathf.Max(g.Water, Mathf.Min(s.quenchWet * g.Quench, s.soakMaxWet) * g.Kg);
-                        if (g.Quench >= 1f) { g.S = SegState.Cold; g.Heat = 0f; g.Kw = 0f; } else { g.S = SegState.Ember; g.Heat = Mathf.Min(g.Heat, 1f - 0.7f * g.Quench); }
+                        if (g.Quench >= 1f) { g.S = SegState.Cold; g.Heat = 0f; g.Kw = 0f; g.Q = g.QOther = 0f; } /* H2 (12-20): its heat input goes with it, or a far piece that skips its heat pass keeps the old fire's and relights */ else { g.S = SegState.Ember; g.Heat = Mathf.Min(g.Heat, 1f - 0.7f * g.Quench); }
                         p.S[i] = g; continue;
                     }
                     if (qb <= 0f && g.Quench > 0f) g.Quench = Mathf.Max(0f, g.Quench - dt / Mathf.Max(0.1f, s.quenchRecoverS));

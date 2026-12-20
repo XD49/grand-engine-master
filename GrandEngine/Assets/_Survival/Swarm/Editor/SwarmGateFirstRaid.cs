@@ -136,7 +136,7 @@ namespace GE.Survival.Swarm.EditorTools
                 int nA = 0; float dS = 0f; var md = new System.Collections.Generic.Dictionary<SwarmRig.Mode, int>();
                 for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { nA++; var d = rig.Pos[k] - me; d.y = 0f; dS += d.magnitude; md.TryGetValue(rig.Doing[k], out int c); md[rig.Doing[k]] = c + 1; }
                 var sb = new System.Text.StringBuilder(); foreach (var kv in md) sb.Append($"{kv.Key} {kv.Value} ");
-                var tg = rig.Target - me; tg.y = 0f; return $"keep-out {rig.KeepOutC:0.0} m, the camera's {rig.CamKeepC:0.0} m, alive {nA}, mean from him {(nA > 0 ? dS / nA : 0f):0.0} m, doing [{sb}], the target {tg.magnitude:0.0} m from him";
+                var tg = rig.Target - me; tg.y = 0f; return $"window has him {rig.InWindowPub(me)} (site {Vector3.Distance(rig.Site, me):0.0} m off), the +x wall on the grid {rig.WallAt(me + Vector3.right * H)}, first press {(rig.FirstPressT < 0f ? -1f : Time.time - rig.FirstPressT):0.0} s ago; keep-out {rig.KeepOutC:0.0} m, the camera's {rig.CamKeepC:0.0} m, alive {nA}, mean from him {(nA > 0 ? dS / nA : 0f):0.0} m, doing [{sb}], the target {tg.magnitude:0.0} m from him";
             }
             IEnumerator Wave(int n, float waitS, bool on, string shot)
             {
