@@ -196,5 +196,5 @@
 - [First raid verdict 12-20](first-raid-verdict-12-20.md) — fun as it is but rough; tension; high ground + ammo; asks: last pulse blast, pile-climb try, fence box
 - [Floor + structure decisions 12-20](floor-and-structure-decisions-12-20.md) — crumbling floor approved: any wall height, 3 m cantilever, fall hurt 10/2 m; stairs next; stick costs owed
 - [Flashbang escape](flashbang-escape-idea.md) — 12-20 DECIDED: flash stuns all 2 s, Watcher longer + loses gaze lock; 1 core = ~4 flashbangs
-- [Animation redo: Mixamo](animation-redo-mixamo.md) — 12-20 DECIDED: all player animation redone from Mixamo; mannequin rebuilt on the low-poly human he sent (file not found yet)
+- [Animation redo: Mixamo](animation-redo-mixamo.md) — 12-20 FINAL METHOD (bench verdict: loves it); fixes owed: left palm under fore-end, torso flip, real dodge, more clip sets
 - [Chrome downloads: standing OK](chrome-downloads-standing-ok.md) — 12-20: Lead fetches free assets via his Chrome + Google sign-in without asking; ask first only if money is involved

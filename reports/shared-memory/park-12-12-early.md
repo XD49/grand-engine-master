@@ -1264,3 +1264,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 2 merged coder4/pull1-wip 7bfa78f1 into survival/siege-join (fast-forward). Compile 0 errors; GridPlay/Floor/Stair gates pass; full FirstRaidProbe 36 ok, FR12 ok (10 joins, 3 layers). PILE off by default (SwarmRig.cs:42; only env SWARM_PILE=1 turns it on).
 - Laptop editor open on Survival_AnimMix, not in Play; director had not played the bench yet.
 - Coder 5 told: its Gate() must not rebuild/save the scene or rewrite stills when they exist (MixPlayTools.cs:57 -> Make() line 38; stills line 324). Survival_GridPlay rewrite is Coder 2's own gate, not Coder 5's.
+
+## Update 271 (12-20) animation bench verdict: final method
+- Director: loves it a lot more, Mixamo is the final method. Comments in animation-redo-mixamo.md (left palm under fore-end, aim 0/100 on RMB, torso flip on fast spin, real dodge clip, climb/bare-hand/axe/haul/pickup clips).
+- Coder 5 ordered ANIM-1d (3 fixes). Lead fetches the extra Mixamo clips via Chrome.
+- Watcher clear spell still unanswered.

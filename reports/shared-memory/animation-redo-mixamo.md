@@ -22,3 +22,12 @@ Director, 20 Dec 2026 morning, after seeing the rifle stills (hands open, rifle 
 12-20 DONE via Claude in Chrome (director allowed it, Google account of his work email): base mesh downloaded and unpacked to ArtSource/Characters/BaseMesh/source_cgtrader/ (Male/Female .blend, FBX, OBJ + SOURCE.md). Mixamo is signed in in his Chrome (Adobe via Google). Chrome saves downloads to C:/Users/User/Downloads; the browser pane cannot. Next: Art preps the male mesh for Mixamo's auto-rigger (one joined mesh, T-pose, OBJ/FBX), Lead uploads it and downloads the clips "with skin" once, then "without skin".
 
 12-20 DONE: Art delivered Mannequin_v02 (2c91507b; 604 tris, one closed mesh, mitten hand + thumb, thinner than v01). Lead rigged it in Mixamo (skeleton "2 Chain Fingers (41)", FROZEN) and downloaded the rigged T-pose body + the 49-clip rifle pack into ArtSource/Characters/BaseMesh/v01/mixamo/ (README there). Still to fetch: reload, fire, hits, climb, fall, dive, carry/drag/build. Still to do: Art splits the rigged body into hide zones; a coder builds the new set in the animation playground. Art's licence flag: base mesh is "no AI"; Lead read it as no AI-training use, auto-rigging is not that; told the director.
+
+## Bench verdict 12-20 (director played Survival_AnimMix)
+"In general I love it a lot more... This is the final method." Mixamo + the v03 body is the way for all player animation.
+His comments:
+- Left hand: the rifle's fore-end must SIT ON THE PALM (palm up under the handguard, fingers wrapped up the far side; he sent a photo). Current hold is wrong.
+- Aim: 0% when the right mouse button is up, locks to 100% when it is pressed. (Lead reads this as the behaviour he wants kept/made exact.)
+- Fast camera spin past 180 degrees: the torso follows at once, twists past the back and flips to the other side. No human can; must be limited.
+- Dodge looks like the body just rotates to lie down; wants a real Mixamo dodge/roll clip.
+- Asked for: climbing with and without a gun in hand; bare-hand set, axe, hauling, picking up rocks.
