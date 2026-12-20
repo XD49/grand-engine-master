@@ -55,3 +55,4 @@ Art's Grip_L_cup v2 (4a6f8de7) beside his drawing: "the finger straight up over 
 - Dodge DECIDED: every direction uses the same running roll; side rolls removed. He asked whether diagonal rolls travel less (being measured).
 - Climb clips: "all okay. Very nice." Likes climb up / climb down a lot. Worry: the exits. Box climb ends lying on the box; after a descent the blend into the next animation must be really good.
 - Later (not now): wall climbing as a real mechanic with these clips; climbing costs stamina.
+- Crouch DECIDED (12-20): crouch is clearly slower than walking (the quiet, careful move); its speed follows the crouch clip's natural step speed, which also cures the foot slide.
