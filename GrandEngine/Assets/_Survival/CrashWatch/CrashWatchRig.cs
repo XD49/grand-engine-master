@@ -29,7 +29,8 @@ namespace GE.Survival.CrashWatch
             if (!hooked) { hooked = true; SceneManager.sceneLoaded += (s, m) => Attach(); }
             Attach();
         }
-        public static bool SwitchedOn(CrashWatchSettings s) => ForceOn || (s && s.on) || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashWatch") >= 0;
+        public static bool PlayOn;                  // WORLD-CW-4: on for one Play only (the editor menu 'Play the Watcher walk'); the asset on disk stays off
+        public static bool SwitchedOn(CrashWatchSettings s) => ForceOn || PlayOn || (s && s.on) || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashWatch") >= 0;
         static void Attach()
         {
             var s = Resources.Load<CrashWatchSettings>("CrashWatch/CrashWatchSettings");
@@ -37,11 +38,33 @@ namespace GE.Survival.CrashWatch
             if (I) return;
             var t = FindAnyObjectByType<TerrainOne>(); if (!t) return;
             if (!s) s = ScriptableObject.CreateInstance<CrashWatchSettings>();
-            var go = new GameObject("CrashWatch (WORLD-CW-1)"); var r = go.AddComponent<CrashWatchRig>(); r.S = s; r.T = t; I = r;
+            var go = new GameObject("CrashWatch (WORLD-CW-1)"); var r = go.AddComponent<CrashWatchRig>(); r.Defaults = s; r.S = Instantiate(s); r.S.name = "CrashWatchSettings (Play copy)"; r.T = t; I = r; go.AddComponent<CrashWatchPanel>().R = r; // the sliders change the Play copy only
             Debug.Log("CW: the switch is ON - crash site + Watcher (WORLD-CW-1)");
         }
 
-        public CrashWatchSettings S; public TerrainOne T;
+        public CrashWatchSettings S, Defaults; public TerrainOne T;
+        // ---- WORLD-CW-4: the look check (the panel's calls) ----
+        public static readonly float[] SpotsM = { -1f, 2000f, 820f, 300f }; public static readonly string[] SpotNames = { "crash site", "2 km", "820 m", "300 m" };
+        public int SpotNow { get; private set; }
+        public Vector3 SpotAt(int i)
+        {
+            if (i <= 0 || SpotsM[i] < 0f) return SpawnAt;
+            var back = Flat(SpawnAt - SeatAt).normalized; var at = SeatAt + back * SpotsM[i]; at.y = T.Gen.Height(at.x, at.z); return at;
+        }
+        // put him at a spot, facing the Watcher (0 the crash site, 1 2 km, 2 820 m, 3 300 m from its seat, on the line to the crash site)
+        public void Jump(int i)
+        {
+            if (!Built || !one || one.Move == null) return; i = ((i % SpotsM.Length) + SpotsM.Length) % SpotsM.Length; SpotNow = i;
+            var at = SpotAt(i); var f = Flat(SeatAt - at); one.Move.Place(at, Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg);
+        }
+        public bool ClearAirOn { get; private set; } int fogWas;
+        // no fog at all by day, to compare (the game has no weather that does this): the day fog off and the land's own haze pushed out
+        public void ClearAir(bool on)
+        {
+            if (on == ClearAirOn || !T) return; ClearAirOn = on;
+            if (on) { fogWas = T.FogMode; T.SetFog(2); ProbeClearAir = true; } else { ProbeClearAir = false; T.SetFog(fogWas); }
+        }
+        void OnDestroy() { if (ClearAirOn) ProbeClearAir = false; }
         OneRig one; NightScene ns; WoodFireRig fire;
         WoodFire laidW; int laidRestarts = -1;
 

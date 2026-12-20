@@ -1,0 +1,21 @@
+=== WORLD-CW-4, seed 1 ===
+the panel is there: yes; the rig runs on a Play copy of the settings: yes; the asset on disk: on = False
+jump '2 km': wanted 2000 m from the seat, 10 s later he stands 2000 m from it (0 m from the wanted point), ground -1 m against the spawn
+jump '820 m': wanted 820 m from the seat, 10 s later he stands 820 m from it (0 m from the wanted point), ground +165 m against the spawn
+jump '300 m': wanted 300 m from the seat, 10 s later he stands 300 m from it (0 m from the wanted point), ground +221 m against the spawn
+jump 'crash site': wanted 2225 m from the seat, 10 s later he stands 2225 m from it (0 m from the wanted point), ground +0 m against the spawn
+  seed1_cw4_day_fog_default.png: crash site, day fog, every slider at its default: beam SEEN (44659 px, strongest 62/255); source glow SEEN (221 px, strongest 29/255); body not seen (0 px, strongest 0/255)
+  seed1_cw4_day_fog_body030.png: crash site, day fog, 'body seen through day fog' at 0.30: beam SEEN (59230 px, strongest 59/255); source glow SEEN (250 px, strongest 42/255); body SEEN (10002 px, strongest 79/255)
+  seed1_cw4_day_fog_body100.png: crash site, day fog, 'body seen through day fog' at 1.00: beam SEEN (32311 px, strongest 137/255); source glow SEEN (289 px, strongest 112/255); body SEEN (10002 px, strongest 144/255)
+clear air ON: fog mode 2; fog as drawn at 1000 m 0 %, at the seat 0 %
+  seed1_cw4_clear_air.png: crash site, 13:00, clear air ON, sliders at default: beam SEEN (22252 px, strongest 136/255); source glow SEEN (285 px, strongest 114/255); body SEEN (9070 px, strongest 131/255)
+  seed1_cw4_clear_air_600m.png: crash site, clear air, 'Watcher height' at 600 (seat now 2433 m away): beam SEEN (6387 px, strongest 133/255); source glow SEEN (95 px, strongest 99/255); body SEEN (2416 px, strongest 131/255)
+clear air OFF: fog mode back to 0 (was 0); fog as drawn at 1000 m 100 %
+  seed1_cw4_night_body050.png: crash site, night, 'body seen at night' at 0.50: beam SEEN (10196 px, strongest 154/255); source glow SEEN (330 px, strongest 177/255); body SEEN (9991 px, strongest 33/255)
+  seed1_cw4_night_beam_wide_bright.png: crash site, night, 'beam brightness at night' 1.50 and 'beam width at the eye' 60 m: beam SEEN (16439 px, strongest 176/255); source glow SEEN (310 px, strongest 162/255); body not seen (0 px, strongest 0/255)
+flakes, blizzard 13:00: weather flakes 3500/s x the view's flake share 1.0; particle systems under the snow rig: 'Falling snow' 7999 alive (emitting 3500/s, playing True, size 0.140 m, at 17 m from the camera); 
+  seed1_cw4_flakes_blizzard_level.png: crash site, blizzard, looking level (flakes against the land): beam SEEN (8407 px, strongest 34/255); source glow SEEN (295 px, strongest 29/255); body not seen (0 px, strongest 0/255)
+  seed1_cw4_flakes_blizzard_up.png: crash site, blizzard, looking up at the Watcher as the CW-3 stills did: beam SEEN (7386 px, strongest 34/255); source glow SEEN (216 px, strongest 27/255); body not seen (0 px, strongest 0/255)
+flakes, nightblizzard 20:00: weather flakes 3500/s x the view's flake share 1.0; particle systems under the snow rig: 'Falling snow' 8000 alive (emitting 3500/s, playing True, size 0.140 m, at 31 m from the camera); 
+  seed1_cw4_flakes_nightblizzard_level.png: crash site, nightblizzard, looking level (flakes against the land): beam SEEN (9846 px, strongest 136/255); source glow SEEN (423 px, strongest 165/255); body not seen (0 px, strongest 0/255)
+  seed1_cw4_flakes_nightblizzard_up.png: crash site, nightblizzard, looking up at the Watcher as the CW-3 stills did: beam SEEN (8314 px, strongest 137/255); source glow SEEN (312 px, strongest 163/255); body not seen (0 px, strongest 0/255)

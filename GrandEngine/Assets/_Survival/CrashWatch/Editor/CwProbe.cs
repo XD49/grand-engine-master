@@ -8,6 +8,7 @@ using GE.Survival.Snow;
 using GE.Survival.Terrain;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using GE.Survival.Core;
 using UnityEngine;
 
 namespace GE.Survival.CrashWatch.EditorTools
@@ -25,13 +26,13 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-cwSeed");
             if (ai >= 0 && ai + 1 < args.Length && int.TryParse(args[ai + 1], out int sd)) seed = sd;
-            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0;
-            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = cw3 ? $"seed{seed}_" : $"cw2_seed{seed}_";
+            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0; cw4 = System.Array.IndexOf(args, "-cw4") >= 0;
+            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = cw3 || cw4 ? $"seed{seed}_" : $"cw2_seed{seed}_";
             set = CwTools.Prepare(); h0 = set.heightM; art0 = set.artSeat;
             CrashWatchRig.ForceOn = !off; CrashWatchRig.ShowOverride = -1f;
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; // in memory only
             EditorSceneManager.OpenScene(ScenePath);
-            running = true; jobs.Clear(); jobs.Push(cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
+            running = true; jobs.Clear(); jobs.Push(cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -50,14 +51,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
-        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
+        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
 
         static TerrainOne T => Object.FindAnyObjectByType<TerrainOne>();
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
         static NightScene N => Object.FindAnyObjectByType<NightScene>();
         static WoodFireRig W => Object.FindAnyObjectByType<WoodFireRig>();
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        static int fog0; static bool cw3;
+        static int fog0; static bool cw3, cw4;
 
         static Camera Cam() { var fc = T.Camera; return fc ? fc.Cam : Camera.main; }
         static void Shot(string name, Vector3 camAt, Vector3 lookAt, string note)
@@ -139,6 +140,48 @@ namespace GE.Survival.CrashWatch.EditorTools
             float t0 = Time.time, hold = kind == "blizzard" ? 12f : 6f;
             while (Time.time - t0 < hold) { if (O.Snow.Weather.Kind != wk) O.Snow.SetWeatherNow(wk); yield return null; }
             O.Clock.Set(CrashWatchRig.HourToT(c, h)); if (O.Snow.Weather.Kind != wk) O.Snow.SetWeatherNow(wk); yield return null; if (O.Snow.Weather.Kind != wk) O.Snow.SetWeatherNow(wk); yield return null;
+        }
+        // WORLD-CW-4: the panel's calls driven as the director would (the jumps, the sliders, clear air), and the flakes question
+        static IEnumerator Run4()
+        {
+            float t = Time.time;
+            while ((T == null || !T.Ready || O == null || !O.Ready || W == null || !W.Ready || N == null || !N.Done) && Time.time - t < 180f) yield return null;
+            if (T == null || !T.Ready || N == null || !N.Done) { Say("the scene did not come up"); Done(2); yield break; }
+            yield return Seconds(3f); fog0 = T.FogMode;
+            var r = CrashWatchRig.I; t = Time.time;
+            while ((r == null || !r.Built || !r.CrashLaid) && Time.time - t < 240f) { r = CrashWatchRig.I; yield return null; }
+            if (r == null || !r.Built) { Say("the Watcher did not build"); Done(2); yield break; }
+            yield return Seconds(2f); var sp = r.SpawnAt; var S = r.S;
+            Say($"=== WORLD-CW-4, seed {T.Seed} ===");
+            Say($"the panel is there: {(r.GetComponent<CrashWatchPanel>() ? "yes" : "NO")}; the rig runs on a Play copy of the settings: {(S != r.Defaults ? "yes" : "NO")}; the asset on disk: on = {r.Defaults.on}");
+            for (int i = 1; i <= 4; i++)
+            {
+                int k = i % 4; r.Jump(k); var want = r.SpotAt(k); yield return Seconds(10f); var feet = T.Player.transform.position;
+                Say($"jump '{CrashWatchRig.SpotNames[k]}': wanted {Flat(want - r.SeatAt).magnitude:0} m from the seat, 10 s later he stands {Flat(feet - r.SeatAt).magnitude:0} m from it ({Flat(feet - want).magnitude:0} m from the wanted point), ground {feet.y - sp.y:+0;-0} m against the spawn");
+            }
+            yield return Cond3("fog"); var camAt = EyeCam(r, T.Player.transform.position);
+            Measured(r, "cw4_day_fog_default", camAt, r.MidAt, "crash site, day fog, every slider at its default");
+            S.bodyShowFog = 0.3f; yield return Seconds(0.5f); Measured(r, "cw4_day_fog_body030", camAt, r.MidAt, "crash site, day fog, 'body seen through day fog' at 0.30");
+            S.bodyShowFog = 1f; yield return Seconds(0.5f); Measured(r, "cw4_day_fog_body100", camAt, r.MidAt, "crash site, day fog, 'body seen through day fog' at 1.00"); S.bodyShowFog = 0f;
+            r.ClearAir(true); yield return Seconds(3f); Say($"clear air ON: fog mode {T.FogMode}; fog as drawn at 1000 m {r.FogShare(1000f):P0}, at the seat {r.FogShare(Flat(r.SeatAt - sp).magnitude):P0}");
+            Measured(r, "cw4_clear_air", camAt, r.MidAt, "crash site, 13:00, clear air ON, sliders at default");
+            S.heightM = 600f; r.Seat(); yield return Seconds(1f); Measured(r, "cw4_clear_air_600m", EyeCam(r, T.Player.transform.position), r.MidAt, $"crash site, clear air, 'Watcher height' at 600 (seat now {Flat(r.SeatAt - sp).magnitude:0} m away)");
+            S.heightM = 1000f; r.Seat(); r.ClearAir(false); yield return Seconds(2f); Say($"clear air OFF: fog mode back to {T.FogMode} (was {fog0}); fog as drawn at 1000 m {r.FogShare(1000f):P0}");
+            yield return Cond3("night"); camAt = EyeCam(r, T.Player.transform.position);
+            S.bodyShowNight = 0.5f; yield return Seconds(0.5f); Measured(r, "cw4_night_body050", camAt, r.MidAt, "crash site, night, 'body seen at night' at 0.50"); S.bodyShowNight = 0f;
+            S.beamNight = 1.5f; S.beamWidthM = 60f; yield return Seconds(0.5f); Measured(r, "cw4_night_beam_wide_bright", camAt, r.MidAt, "crash site, night, 'beam brightness at night' 1.50 and 'beam width at the eye' 60 m"); S.beamNight = r.Defaults.beamNight; S.beamWidthM = r.Defaults.beamWidthM;
+            // the flakes: are there any in a blizzard, here?
+            foreach (var kind in new[] { "blizzard", "nightblizzard" })
+            {
+                var c = O.DaySettings.clock; float h = kind == "blizzard" ? 13f : 20f; O.Clock.Set(CrashWatchRig.HourToT(c, h)); float t0 = Time.time;
+                while (Time.time - t0 < 14f) { if (O.Snow.Weather.Kind != WeatherKind.Blizzard) O.Snow.SetWeatherNow(WeatherKind.Blizzard); yield return null; }
+                O.Clock.Set(CrashWatchRig.HourToT(c, h)); yield return null;
+                string ps = ""; foreach (var p in O.Snow.GetComponentsInChildren<ParticleSystem>(true)) ps += $"'{p.name}' {p.particleCount} alive (emitting {p.emission.rateOverTime.constant:0}/s, playing {p.isPlaying}, size {p.main.startSize.constant:0.000} m, at {Vector3.Distance(p.transform.position, Cam().transform.position):0} m from the camera); ";
+                Say($"flakes, {kind} {h:0}:00: weather flakes {O.Snow.Weather.Flakes:0}/s x the view's flake share {ViewOptions.FlakeMul:0.0}; particle systems under the snow rig: {(ps == "" ? "none" : ps)}");
+                var feet = T.Player.transform.position; Measured(r, $"cw4_flakes_{kind}_level", feet + Vector3.up * 1.7f, feet + Vector3.up * 1.7f + Flat(r.SeatAt - feet).normalized * 50f, $"crash site, {kind}, looking level (flakes against the land)");
+                Measured(r, $"cw4_flakes_{kind}_up", EyeCam(r, feet), r.MidAt, $"crash site, {kind}, looking up at the Watcher as the CW-3 stills did");
+            }
+            Done(0);
         }
         static IEnumerator Run3()
         {

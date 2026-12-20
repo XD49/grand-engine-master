@@ -25,6 +25,26 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         public static void PrepareAndQuit() { Prepare(); AssetDatabase.SaveAssets(); EditorApplication.Exit(0); }
 
+        // WORLD-CW-4: the director's way in. Opens the one world and plays it with the switch on for THIS Play only; the settings
+        // asset stays off, so the scene is unchanged for everyone else and for any other Play.
+        const string LoopScene = "Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity", PlayKey = "GE.CrashWatch.PlayOn";
+        [MenuItem("GE/CrashWatch/Play the Watcher walk (this Play only)", priority = -10)]
+        static void PlayWalk()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogWarning("CW: stop Play first, then pick the menu again"); return; }
+            if (UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene().path != LoopScene)
+            {
+                if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+                UnityEditor.SceneManagement.EditorSceneManager.OpenScene(LoopScene);
+            }
+            SessionState.SetBool(PlayKey, true); CrashWatchRig.PlayOn = true; EditorApplication.EnterPlaymode();
+        }
+        [InitializeOnLoadMethod]
+        static void HookPlay()
+        {
+            if (SessionState.GetBool(PlayKey, false) && EditorApplication.isPlayingOrWillChangePlaymode) CrashWatchRig.PlayOn = true; // a domain reload on Play
+            EditorApplication.playModeStateChanged += st => { if (st == PlayModeStateChange.EnteredEditMode) { CrashWatchRig.PlayOn = false; SessionState.SetBool(PlayKey, false); } };
+        }
         [MenuItem("GE/CrashWatch/Switch ON (crash site + Watcher)")] static void On() => Set(true);
         [MenuItem("GE/CrashWatch/Switch OFF (the world as before)")] static void Off() => Set(false);
         static void Set(bool on) { var s = Prepare(); s.on = on; EditorUtility.SetDirty(s); AssetDatabase.SaveAssets(); Debug.Log("CW: the switch is " + (on ? "ON" : "OFF")); }
