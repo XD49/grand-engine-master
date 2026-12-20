@@ -1316,3 +1316,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 283 (12-20) ANIM-1g passed
 - Coder 5 92a15cd9: Art's cup v2 on the character (hand turned 16.5 deg; thumb flat on the near face), forward dodge always Running Dive Roll at 1.4x = 1.50 s, 3.0 m. Speed slider: group "roll", label "playback (own timing)" 0.6-2.0. Dodge from a stand needs W + Left Ctrl. PASSED on stills; gap: fingers lean out from the far face -> ANIM-1h ordered. Coder 2 asked to merge 92a15cd9 when the director is out of Play (not confirmed).
 - Coder 3 WORLD-CW-3: beam seen everywhere, body not; rerunning 4 seeds after a false night reading.
+
+## Update 284 (12-20) ANIM-1h passed
+- Coder 5 5da56839: fingers flat on the far face (code turn, hand gate only). PASSED on the front still. Coder 2's merge target is now 5da56839 (not confirmed read); laptop still a287d60f. Coder 5 holds for the director's verdict.
