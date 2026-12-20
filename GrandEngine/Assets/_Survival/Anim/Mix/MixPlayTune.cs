@@ -37,6 +37,15 @@ namespace GE.Survival.AnimMix
             Add("aim", "pitch share: upper chest", 0f, 1f, () => x.pitchUpper, v => x.pitchUpper = v);
             Add("aim", "pitch followed when not aiming, share", 0f, 1f, () => x.pitchRelaxed, v => x.pitchRelaxed = v);
             Add("aim", "aiming pose on the upper body while moving", 0f, 1f, () => x.aimLayer, v => x.aimLayer = v);
+            Add("aim", "not aiming: torso follows the camera, share", 0f, 1f, () => x.twistRelaxed, v => x.twistRelaxed = v);
+            Add("facing", "spine twist limit against the hips, deg", 20f, 120f, () => x.twistMax, v => x.twistMax = v, "0");
+            Add("left hand", "palm up under the handguard (0 old, 1 on)", 0f, 1f, () => x.leftSocket ? 1f : 0f, v => x.leftSocket = v > 0.5f, "0");
+            Add("left hand", "socket along the rifle, m", 0.18f, 0.40f, () => x.leftAlong, v => x.leftAlong = v, "0.000");
+            Add("left hand", "first knuckle past the middle, far side, m", -0.02f, 0.06f, () => x.leftAcross, v => x.leftAcross = v, "0.000");
+            Add("left hand", "knuckle under the handguard, m", 0f, 0.04f, () => x.leftGap, v => x.leftGap = v, "0.000");
+            Add("left hand", "fingers turned toward the muzzle, deg", -20f, 80f, () => x.leftFingerYaw, v => x.leftFingerYaw = v, "0");
+            Add("left hand", "palm roll about the rifle, deg", -40f, 40f, () => x.leftRoll, v => x.leftRoll = v, "0");
+            Add("left hand", "elbow swung under the gun, share", 0f, 1f, () => x.elbowDown, v => x.elbowDown = v);
             Add("aim", "aim in / out, s", 0.02f, 0.6f, () => x.aimS, v => x.aimS = v);
             Add("aim", "aiming: spine turn onto the aim, deg", -40f, 40f, () => x.aimYawFix, v => x.aimYawFix = v, "0.0");
             Add("rifle", "left hand held on the fore-end", 0f, 1f, () => x.leftHand, v => x.leftHand = v);
@@ -55,6 +64,11 @@ namespace GE.Survival.AnimMix
             Add("feet", "feet on their own ground (0 off, 1 on)", 0f, 1f, () => x.groundFeet ? 1f : 0f, v => x.groundFeet = v > 0.5f, "0");
             Add("feet", "hips drop at most, m", 0f, 0.4f, () => x.maxHipDrop, v => x.maxHipDrop = v);
             Add("feet", "foot tilts to the slope, share", 0f, 1f, () => x.footTilt, v => x.footTilt = v);
+            Add("roll", "forward clip: 0 auto, 1 dive, 2 running dive, 3 stand to roll, 4 sprint roll", 0f, 4f, () => x.rollForward, v => x.rollForward = Mathf.Round(v), "0");
+            Add("roll", "timing: 1 the clip's own, 0 the game's dive", 0f, 1f, () => x.rollOwnTiming ? 1f : 0f, v => x.rollOwnTiming = v > 0.5f, "0");
+            Add("roll", "playback (own timing)", 0.6f, 1.6f, () => x.rollRate, v => x.rollRate = v);
+            Add("roll", "travels during this share of the clip", 0.3f, 0.95f, () => x.rollTravelShare, v => x.rollTravelShare = v);
+            Add("roll", "left hand kept on the fore-end", 0f, 1f, () => x.rollLeftHand, v => x.rollLeftHand = v);
             Add("bench", "crouch: share of the walk speed", 0.2f, 1f, () => x.crouchShare, v => x.crouchShare = v);
             Add("bench", "hop height, m", 0f, 1f, () => x.hopM, v => x.hopM = v);
             Add("bench", "hop time, s", 0.3f, 1.2f, () => x.hopS, v => x.hopS = v);

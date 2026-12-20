@@ -11,8 +11,10 @@
  16.4 s  aim, up, down
  19.2 s  strafe aiming right, left
  23.2 s  turn in place
- 29.8 s  stairs, deck, fall off
-clip: 2180 frames at 60 a second (36.3 s) in C:\Users\User\AppData\Local\Temp\anim1c_clip
+ 29.8 s  RMB down, fast 360 spin right, then left; RMB up
+ 34.7 s  rolls: forward (walk), forward (run), left, right
+ 51.2 s  stairs, deck, fall off
+clip: 3462 frames at 60 a second (57.7 s) in C:\Users\User\AppData\Local\Temp\anim1c_clip
 errors 0
 foot slide: every walk and run row is within 10%
 GATE PASSED

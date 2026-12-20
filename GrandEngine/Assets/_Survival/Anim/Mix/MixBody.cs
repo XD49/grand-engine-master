@@ -35,6 +35,12 @@ namespace GE.Survival.AnimMix
         public string State { get; private set; } = "";
         public int Turns { get; private set; }
         public bool Falling => falling;
+        public bool Rolling => rolling; public string RollClip { get; private set; } = ""; public float RollRate { get; private set; } = 1f; public float RollLength { get; private set; }
+        public float TwistRaw => twistC;                  // the whole angle between the hips and the aim, deg, never wrapped through the back
+        public float GunLag { get; private set; }         // deg the body's front (hips + capped twist) is behind the aim
+        public float PitchApplied { get; private set; }   // deg of camera pitch put into the spine this frame
+        public float AimLayerW { get; private set; }
+        public float PalmUpDeg { get; private set; }      // angle between the left palm's normal and the rifle's up, deg (0 = flat under it)
         public float LeftHandError { get; private set; } // m between the left wrist and its place on the rifle, after the IK
         public System.Func<float, float, float> Ground;  // the ground's height (the host's height map); boxes with colliders (steps) are found by a ray
         public bool LockedL => lockL.Planted; public bool LockedR => lockR.Planted;
@@ -46,7 +52,7 @@ namespace GE.Survival.AnimMix
         // the lowest toe over its own ground, m (the gate: feet on the steps)
         public float ToeOverGround() { float m = 9f; foreach (var t in new[] { toeL, toeR }) if (t) m = Mathf.Min(m, t.position.y - GroundAt(t.position.x, t.position.z, t.position.y + 0.5f)); return m; }
         public GE.Survival.Anim.FootSlideMeter Meter; public System.Func<float, float, float> MeterGround; // sampled after the pose is final
-        public void Snap(float yaw) { lockL.Planted = lockR.Planted = false; lockL.HavePrev = lockR.HavePrev = false; lockL.W = lockR.W = 0f; BodyYaw = yaw; turnT = -1f; haveY = false; dir = new Vector2(0f, 1f); transform.rotation = Quaternion.Euler(0f, yaw, 0f); }
+        public void Snap(float yaw) { lockL.Planted = lockR.Planted = false; lockL.HavePrev = lockR.HavePrev = false; lockL.W = lockR.W = 0f; BodyYaw = yaw; twistC = 0f; turnT = -1f; haveY = false; dir = new Vector2(0f, 1f); transform.rotation = Quaternion.Euler(0f, yaw, 0f); }
 
         static readonly int pDirX = Animator.StringToHash("DirX"), pDirY = Animator.StringToHash("DirY"), pGait = Animator.StringToHash("Gait"), pRate = Animator.StringToHash("Rate"), pAim = Animator.StringToHash("Aim"), pGripL = Animator.StringToHash("GripL"), pGripR = Animator.StringToHash("GripR");
         Transform spine, chest, upper, handR, handL, armL, foreL, hips, upL, loL, ftL, toeL, upR, loR, ftR, toeR;
@@ -57,7 +63,11 @@ namespace GE.Survival.AnimMix
         static readonly RaycastHit[] hits = new RaycastHit[8];
         Vector2 dir = new Vector2(0f, 1f); float gaitNow, smoothY; bool haveY, wasBusy;
         string aimState = "";
-        float turnT = -1f, turnDur, turnFrom, settleT; int turnSign;
+        float turnT = -1f, turnDur, turnFrom, settleT, twistC; int turnSign; bool restartTurn;
+        Vector3 knuckleL, fingerL, palmL; bool haveHandL;
+        MoveAct act; bool rollMirror; bool rolling, rollYawPending, timingHeld; float rollYaw, keepDiveS, keepGetUpS, freeSpeed;
+        static readonly int pRollRate = Animator.StringToHash("RollRate");
+        static readonly string[] RollF = { "", "roll dive", "roll running dive", "roll stand", "roll sprint" };
         float airT, hopT = -1f, landUntil = -1f; bool falling;
         float ikW, gripL, gripR; int layerL = -1, layerR = -1;
         public float GripL => gripL; public float GripR => gripR; public bool HandLayers => layerL >= 0 && layerR >= 0;
@@ -77,6 +87,14 @@ namespace GE.Survival.AnimMix
             thR[0] = Anim.GetBoneTransform(HumanBodyBones.RightThumbProximal); thR[1] = Anim.GetBoneTransform(HumanBodyBones.RightThumbIntermediate); thR[2] = Anim.GetBoneTransform(HumanBodyBones.RightThumbDistal);
             var i3 = Anim.GetBoneTransform(HumanBodyBones.LeftIndexDistal); tipIndexL = i3 && i3.childCount > 0 ? i3.GetChild(0) : i3; tipThumbL = thL[2] && thL[2].childCount > 0 ? thL[2].GetChild(0) : thL[2];
             lockL.MinToe = lockR.MinToe = float.MaxValue;
+            // the left hand's own frame, from its bones (fixed offsets, so any pose): the first knuckle, the way the fingers point, the palm's normal
+            var ixL = Anim.GetBoneTransform(HumanBodyBones.LeftIndexProximal); var ltL = Anim.GetBoneTransform(HumanBodyBones.LeftLittleProximal) ?? Anim.GetBoneTransform(HumanBodyBones.LeftRingProximal) ?? Anim.GetBoneTransform(HumanBodyBones.LeftMiddleProximal);
+            if (handL && ixL && thL[0])
+            {
+                knuckleL = handL.InverseTransformPoint(ixL.position); var th = handL.InverseTransformPoint(thL[0].position);
+                if (ltL) { var lt = handL.InverseTransformPoint(ltL.position); fingerL = ((knuckleL + lt) * 0.5f).normalized; th = knuckleL - lt; } else fingerL = knuckleL.normalized;
+                var side = (th - fingerL * Vector3.Dot(th, fingerL)).normalized; palmL = -Vector3.Cross(fingerL, side).normalized; haveHandL = palmL.sqrMagnitude > 0.5f;
+            }
             Rifle = BuildRifle(s.rifleLength, rifleMat).transform; Rifle.SetParent(transform, false);
             layerL = Anim.GetLayerIndex("Hand L (fingers)"); layerR = Anim.GetLayerIndex("Hand R (fingers)");
             BodyYaw = cam ? cam.Yaw : w.transform.eulerAngles.y;
@@ -124,7 +142,25 @@ namespace GE.Survival.AnimMix
             return g;
         }
 
-        void Go(string state, float fade) { if (State == state) return; State = state; Anim.CrossFadeInFixedTime(state, fade, 0); }
+        // the dive began: pick the roll by where it goes against the body's front, and turn the body so the clip rolls along it
+        void StartRoll(Vector3 v)
+        {
+            var s = Settings; var d = v.sqrMagnitude > 0.04f ? v.normalized : transform.forward; float dyaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, rel = Mathf.DeltaAngle(BodyYaw, dyaw);
+            string state, clip; rollMirror = false;
+            if (Mathf.Abs(rel) > 50f && Mathf.Abs(rel) < 130f) { bool left = rel < 0f; state = left ? "Roll L" : "Roll R"; clip = "roll left"; rollMirror = !left; rollYaw = dyaw + (left ? 90f : -90f); }
+            else { int pick = Mathf.Clamp(Mathf.RoundToInt(s.rollForward), 0, 4); if (pick == 0) pick = freeSpeed > 2.8f ? 2 : 1; clip = RollF[pick]; state = "Roll F" + pick; rollYaw = dyaw; } // a dive backward: he turns and rolls forward (no backward roll clip)
+            float len = Len(clip), total = act.settings.diveS + act.settings.getUpS;
+            if (s.rollOwnTiming)
+            {
+                RollRate = Mathf.Clamp(s.rollRate, 0.5f, 2f); float t = len / RollRate, share = Mathf.Clamp(s.rollTravelShare, 0.2f, 0.95f);
+                keepDiveS = act.settings.diveS; keepGetUpS = act.settings.getUpS; timingHeld = true; act.settings.diveS = t * share; act.settings.getUpS = t * (1f - share);
+            }
+            else RollRate = Mathf.Clamp(len / Mathf.Max(0.2f, total), 0.3f, 3f);
+            RollClip = clip; RollLength = len; rolling = true; turnT = -1f;
+            Anim.SetFloat(pRollRate, RollRate); Go(state, 0.08f, true);
+        }
+
+        void Go(string state, float fade, bool restart = false) { if (State == state && !restart) return; State = state; if (restart) Anim.CrossFadeInFixedTime(state, fade, 0, 0f); else Anim.CrossFadeInFixedTime(state, fade, 0); }
         float Len(string clip) { var c = Settings.Find(clip); return c != null && c.length > 0.05f ? c.length : 0.8f; }
 
         void Update()
@@ -134,35 +170,54 @@ namespace GE.Survival.AnimMix
             Walker.SetSpeedShare(this, Crouched && !Dead ? s.crouchShare : 1f);
             var v = Walker.Controller.velocity; v.y = 0f; Speed = v.magnitude; bool moving = Speed > s.moveFrom && !Dead;
             float aimYaw = Cam ? Cam.Yaw : Walker.Yaw; bool busy = MoveAct.Busy;
+            // ---- the roll: the game's dive (MoveAct: it moves the capsule and tips this body) plays a roll clip instead of the tip ----
+            if (!act) act = Walker.GetComponent<MoveAct>();
+            bool diving = act && !Dead && (act.Now == MoveAct.Act.Dive || act.Now == MoveAct.Act.Prone);
+            if (diving && !rolling) StartRoll(v);
+            else if (!diving && rolling) { rolling = false; rollYawPending = true; if (timingHeld && act) { act.settings.diveS = keepDiveS; act.settings.getUpS = keepGetUpS; } timingHeld = false; }
+            if (!busy) freeSpeed = Speed;
 
             // ---- facing ----
-            if (busy) { wasBusy = true; }
+            // ANIM-1d: the angle between the hips and the aim is kept whole (twistC, never wrapped through the back), so a fast spin
+            // past 180 keeps its sign; the body follows it the same way round at no more than faceDegS; the spine takes at most twistMax.
+            if (busy) { wasBusy = true; twistC = 0f; if (rolling) transform.rotation = Quaternion.Euler(0f, rollYaw, 0f); }
             else
             {
-                if (wasBusy) { wasBusy = false; BodyYaw = transform.eulerAngles.y; }
-                if (Dead) { }
-                else if (!FaceAim) { BodyYaw = Walker.transform.eulerAngles.y; turnT = -1f; }
-                else if (moving || hopT >= 0f || falling) { BodyYaw = Mathf.MoveTowardsAngle(BodyYaw, aimYaw, s.faceDegS * dt); turnT = -1f; }
-                else if (turnT >= 0f)
-                {
-                    turnT += dt; float u = Mathf.Clamp01(turnT / turnDur); u = u * u * (3f - 2f * u);
-                    BodyYaw = Mathf.LerpAngle(turnFrom, aimYaw, u);
-                    if (turnT >= turnDur) { turnT = -1f; BodyYaw = aimYaw; }
-                }
+                if (wasBusy) { wasBusy = false; BodyYaw = rollYawPending ? rollYaw : transform.eulerAngles.y; rollYawPending = false; twistC = Mathf.DeltaAngle(BodyYaw, aimYaw); }
+                if (Dead) { twistC = 0f; }
+                else if (!FaceAim) { BodyYaw = Walker.transform.eulerAngles.y; turnT = -1f; twistC = 0f; }
                 else
                 {
-                    float d = Mathf.DeltaAngle(BodyYaw, aimYaw);
-                    settleT = Mathf.Abs(d) > s.settleDeg ? settleT + dt : 0f;
-                    if (Mathf.Abs(d) > s.turnAtDeg || settleT > s.settleS)
+                    float d = Mathf.DeltaAngle(BodyYaw, aimYaw); twistC = d + 360f * Mathf.Round((twistC - d) / 360f);
+                    if (Mathf.Abs(twistC) > 360f) twistC -= 360f * Mathf.Sign(twistC); // more than a whole turn behind: drop the whole turn
+                    float cap = Mathf.Max(30f, s.faceDegS) * dt, step = 0f;
+                    if (moving || hopT >= 0f || falling) { step = Mathf.Clamp(twistC, -cap, cap); turnT = -1f; }
+                    else if (turnT >= 0f)
                     {
-                        settleT = 0f;
-                        if (TurnSteps) { turnSign = d < 0f ? -1 : 1; string clip = (Crouched ? "crouching turn 90 " : "turn 90 ") + (turnSign < 0 ? "left" : "right"); turnDur = Len(clip) * Mathf.Clamp(s.turnShare, 0.2f, 1f); turnFrom = BodyYaw; turnT = 0f; Turns++; }
-                        else BodyYaw = Mathf.Abs(d) > s.turnAtDeg ? aimYaw - Mathf.Sign(d) * s.turnAtDeg : BodyYaw;
+                        float u0 = Mathf.Clamp01(turnT / turnDur); turnT += dt; float u1 = Mathf.Clamp01(turnT / turnDur);
+                        float s0 = u0 * u0 * (3f - 2f * u0), s1 = u1 * u1 * (3f - 2f * u1);
+                        step = twistC * (u1 >= 1f ? 1f : (s1 - s0) / Mathf.Max(1e-4f, 1f - s0));
+                        if (turnT >= turnDur) turnT = -1f;
                     }
+                    else
+                    {
+                        settleT = Mathf.Abs(twistC) > s.settleDeg ? settleT + dt : 0f;
+                        if (Mathf.Abs(twistC) > s.turnAtDeg || settleT > s.settleS)
+                        {
+                            settleT = 0f;
+                            if (TurnSteps) { turnSign = twistC < 0f ? -1 : 1; string clip = (Crouched ? "crouching turn 90 " : "turn 90 ") + (turnSign < 0 ? "left" : "right"); turnDur = Len(clip) * Mathf.Clamp(s.turnShare, 0.2f, 1f); turnFrom = BodyYaw; turnT = 0f; Turns++; restartTurn = true; }
+                            else if (Mathf.Abs(twistC) > s.turnAtDeg) step = twistC - Mathf.Sign(twistC) * s.turnAtDeg;
+                        }
+                    }
+                    // past the spine's limit the hips are pulled round at once (up to the rate), the same way round
+                    float over = Mathf.Abs(twistC) - Mathf.Max(10f, s.twistMax);
+                    if (over > 0f && Mathf.Abs(step) < over && Mathf.Sign(step) * Mathf.Sign(twistC) >= 0f) step = Mathf.Sign(twistC) * over;
+                    step = Mathf.Clamp(step, -cap, cap);
+                    BodyYaw = Mathf.Repeat(BodyYaw + step, 360f); twistC -= step;
                 }
                 transform.rotation = Quaternion.Euler(0f, BodyYaw, 0f);
             }
-            Twist = Dead || !FaceAim ? 0f : Mathf.DeltaAngle(BodyYaw, aimYaw);
+            { float lim = Mathf.Max(10f, s.twistMax); bool on = !Dead && FaceAim && !busy; Twist = on ? Mathf.Clamp(twistC, -lim, lim) : 0f; GunLag = on ? Mathf.Max(0f, Mathf.Abs(twistC) - lim) : 0f; }
 
             // ---- the air: a real fall (the capsule is off the ground), or the bench's hop (the body only) ----
             airT = Walker.Grounded ? 0f : airT + dt;
@@ -188,13 +243,13 @@ namespace GE.Survival.AnimMix
             Anim.SetFloat(pDirX, dir.x); Anim.SetFloat(pDirY, dir.y); Anim.SetFloat(pGait, gaitNow); Anim.SetFloat(pRate, Rate);
 
             // ---- the state ----
-            if (!Dead)
+            if (!Dead && !rolling)
             {
                 if (hopT >= 0f) Go(hopT < Mathf.Min(s.hopS * 0.4f, Len("jump up")) ? "JumpUp" : "Fall", 0.1f);
                 else if (falling) Go("Fall", 0.15f);
                 else if (Time.time < landUntil && !(moving && Time.time > landUntil - 0.2f)) Go("Land", 0.06f);
                 else if (moving) Go(Crouched ? "CrouchMove" : "Move", s.fadeS);
-                else if (turnT >= 0f) Go((Crouched ? "CrouchTurn " : "Turn ") + (turnSign < 0 ? "L" : "R"), 0.1f);
+                else if (turnT >= 0f) { Go((Crouched ? "CrouchTurn " : "Turn ") + (turnSign < 0 ? "L" : "R"), 0.1f, restartTurn); restartTurn = false; }
                 else Go(Crouched ? "CrouchIdle" : "Idle", s.fadeS);
             }
 
@@ -204,11 +259,11 @@ namespace GE.Survival.AnimMix
             string wantAim = Crouched ? "CrouchAim" : "Aim";
             if (aimState != wantAim) { aimState = wantAim; Anim.CrossFadeInFixedTime(wantAim, 0.2f, 1); }
             bool legsOnly = State == "Move" || State == "CrouchMove" || State == "Fall" || State == "Land" || State == "JumpUp";
-            Anim.SetLayerWeight(1, Dead ? 0f : AimW * (legsOnly ? s.aimLayer : 1f));
+            AimLayerW = Dead ? 0f : AimW * (legsOnly ? s.aimLayer : 1f); Anim.SetLayerWeight(1, AimLayerW);
 
             // ---- fingers: the right hand grips while it holds the rifle; the left while it is held on the fore-end; else relaxed ----
             float gs = dt / Mathf.Max(0.02f, s.gripS);
-            gripR = Mathf.MoveTowards(gripR, RifleOn && !Dead ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && !busy && s.leftHand > 0.5f ? 1f : 0f, gs);
+            gripR = Mathf.MoveTowards(gripR, RifleOn && !Dead ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && (!busy || (rolling && !rollMirror && s.rollLeftHand > 0.5f)) && s.leftHand > 0.5f ? 1f : 0f, gs);
             if (layerL >= 0) { Anim.SetFloat(pGripL, gripL); Anim.SetLayerWeight(layerL, s.handPose); }
             if (layerR >= 0) { Anim.SetFloat(pGripR, gripR); Anim.SetLayerWeight(layerR, s.handPose); }
 
@@ -224,14 +279,16 @@ namespace GE.Survival.AnimMix
         void LateUpdate()
         {
             if (!Anim || Settings == null) return;
-            var s = Settings; bool busy = MoveAct.Busy; bool off = Dead || busy;
+            var s = Settings; bool busy = MoveAct.Busy; bool off = Dead || busy; PitchApplied = 0f;
+            if (rolling) transform.rotation = Quaternion.Euler(0f, rollYaw, 0f); // after MoveAct tipped the body: the clip does the rolling
             Feet(off || falling || hopT >= 0f || !Walker.Grounded);
             if (!off)
             {
                 float aimYaw = Cam ? Cam.Yaw : BodyYaw;
                 float pitch = (Cam ? Cam.Pitch : 0f) * Mathf.Lerp(s.pitchRelaxed, 1f, AimW) * (FaceAim ? 1f : AimW);
-                float yaw = Twist * s.twistShare + Mathf.Lerp(RifleOn ? s.restYawFix * s.restYawShare : 0f, s.aimYawFix, AimW);
-                var right = Quaternion.Euler(0f, aimYaw, 0f) * Vector3.right;
+                float follow = Twist * s.twistShare * Mathf.Lerp(s.twistRelaxed, 1f, AimW); // RMB up: the torso does not follow the camera
+                float yaw = follow + Mathf.Lerp(RifleOn ? s.restYawFix * s.restYawShare : 0f, s.aimYawFix, AimW);
+                var right = Quaternion.Euler(0f, BodyYaw + follow, 0f) * Vector3.right; PitchApplied = pitch;
                 float total = (spine ? s.pitchSpine : 0f) + (chest ? s.pitchChest : 0f) + (upper ? s.pitchUpper : 0f); if (total < 1e-3f) total = 1f;
                 void Bend(Transform b, float share) { if (!b) return; float k = share / total; b.rotation = Quaternion.AngleAxis(yaw * k, Vector3.up) * Quaternion.AngleAxis(pitch * k, right) * b.rotation; }
                 Bend(spine, s.pitchSpine); Bend(chest, s.pitchChest); Bend(upper, s.pitchUpper);
@@ -249,12 +306,30 @@ namespace GE.Survival.AnimMix
                 else if (handR) Rifle.SetPositionAndRotation(handR.TransformPoint(s.gripPos), handR.rotation * s.gripRot);
             }
             Thumbs();
-            ikW = Mathf.MoveTowards(ikW, off || !RifleOn ? 0f : s.leftHand, Time.deltaTime / 0.2f);
+            ikW = Mathf.MoveTowards(ikW, (off && !(rolling && !Dead)) || !RifleOn ? 0f : s.leftHand * (rolling ? (rollMirror ? 0f : Mathf.Clamp01(s.rollLeftHand)) : 1f), Time.deltaTime / 0.2f);
             if (Rifle && handL && armL && foreL && ikW > 0.001f)
             {
                 var goal = Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown); var rot = Rifle.rotation * s.leftRot;
+                if (s.leftSocket && haveHandL)
+                {
+                    // ANIM-1d: the fore-end sits ON the palm. Palm up under the handguard, the fingers across and a little forward,
+                    // the first knuckle just past the far side, so the fingers wrap up that side and the thumb lies on the near side.
+                    float k = s.rifleLength / 0.9f; var up = Rifle.up;
+                    var fT = Quaternion.AngleAxis(-s.leftFingerYaw, up) * Rifle.right; var roll = Quaternion.AngleAxis(s.leftRoll, Rifle.forward);
+                    rot = roll * Quaternion.LookRotation(fT, up) * Quaternion.Inverse(Quaternion.LookRotation(fingerL, palmL));
+                    var sock = Rifle.TransformPoint(new Vector3(s.leftAcross, 0.0225f - s.leftGap - s.leftDown, s.leftAlong) * k);
+                    goal = sock - rot * Vector3.Scale(knuckleL, handL.lossyScale);
+                }
                 TwoBone(armL, foreL, handL, Vector3.Lerp(handL.position, goal, ikW));
+                if (s.leftSocket && s.elbowDown > 0f)
+                {
+                    // the elbow under the gun: the arm is swung about the shoulder-wrist line toward straight down
+                    var ax = handL.position - armL.position; var el = foreL.position - armL.position;
+                    if (ax.sqrMagnitude > 1e-6f) { ax.Normalize(); var e = Vector3.ProjectOnPlane(el, ax); var want = Vector3.ProjectOnPlane(Vector3.down - transform.right * 0.2f, ax);
+                        if (e.sqrMagnitude > 1e-6f && want.sqrMagnitude > 1e-6f) armL.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(e, want, ax) * Mathf.Clamp01(s.elbowDown) * ikW, ax) * armL.rotation; }
+                }
                 handL.rotation = Quaternion.Slerp(handL.rotation, rot, ikW);
+                PalmUpDeg = haveHandL ? Vector3.Angle(handL.rotation * palmL, Rifle.up) : -1f;
                 LeftHandError = Vector3.Distance(handL.position, goal);
                 // the left thumb up the side of the fore-end: on the side away from the fingers, pointing up the handguard
                 if (s.leftThumbUp > 0f && thL[0] && tipThumbL && tipIndexL)

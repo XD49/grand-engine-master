@@ -19,7 +19,12 @@ namespace GE.Survival.AnimMix.EditorTools
     public static class MixPlayTools
     {
         public const string ScenePath = "Assets/_Survival/Anim/Mix/Scenes/Survival_AnimMix.unity";
-        const string Out = "../reports/anim/anim1/";
+        const string Report = "../reports/anim/anim1/";
+        // A plain gate run leaves the repo as it was: its log and stills go to %TEMP%/anim1_gate. They go into reports/anim/anim1/
+        // only when asked: -executeMethod ...MixPlayTools.GateReport (or Clip), or the environment variable ANIM1_REPORT=1.
+        static bool toReport; public static string TempOut => Path.Combine(Path.GetTempPath(), "anim1_gate") + "/";
+        static string Out => toReport ? Report : TempOut;
+        public static void GateReport() { toReport = true; Gate(); }
 
         [MenuItem("Survival/ANIM-1 bench scene (make and open)")]
         public static void MakeOpen() { Make(); EditorSceneManager.OpenScene(ScenePath); }
@@ -48,13 +53,15 @@ namespace GE.Survival.AnimMix.EditorTools
         // ANIM-1c: the motion clip for the Lead (-executeMethod ...MixPlayTools.Clip): the game camera's frames as JPGs into
         // %TEMP%/anim1c_clip (60 a second); ffmpeg makes the mp4 outside (no video in git).
         static bool clipMode; public static string ClipFolder => Path.Combine(Path.GetTempPath(), "anim1c_clip");
-        public static void Clip() { clipMode = true; Gate(); }
+        public static void Clip() { clipMode = true; toReport = true; Gate(); }
         public static void Gate()
         {
             running = true; errors = 0; firstError = ""; fails.Clear(); over.Clear(); log.Clear(); started = 0;
+            if (System.Environment.GetEnvironmentVariable("ANIM1_REPORT") == "1") toReport = true;
             Directory.CreateDirectory(Out);
             Application.logMessageReceived += OnLog;
-            Make(); EditorSceneManager.OpenScene(ScenePath);
+            if (!File.Exists(ScenePath)) Make(); // the scene is made by its own method (menu or MakeAndQuit), not rewritten by every gate
+            EditorSceneManager.OpenScene(ScenePath);
             jobs.Clear(); jobs.Push(clipMode ? RunClip() : Run());
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
@@ -86,7 +93,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"errors {errors}{(errors > 0 ? " first: " + firstError : "")}");
             Log(over.Count == 0 ? "foot slide: every walk and run row is within 10%" : "foot slide OVER 10%: " + string.Join("; ", over));
             Log(fails.Count == 0 ? "GATE PASSED" : "GATE FAILED: " + string.Join("; ", fails));
-            File.WriteAllText(Out + (clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString());
+            File.WriteAllText(Out + (clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
             Time.captureFramerate = 0;
             EditorApplication.isPlaying = false;
             EditorApplication.delayCall += () => EditorApplication.Exit(fails.Count == 0 && errors == 0 ? 0 : 1);
@@ -109,13 +116,14 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"bench: {H.Tune.All.Count} sliders ({H.Tune.Said}); CAM-CLIP {(H.Camera.Clip != null ? "on" : "off")}; game speeds: walk {sp.walkSpeed * H.MoveCopy.climb.walkSpeedMul:0.00} m/s, run {sp.sprintSpeed * H.MoveCopy.climb.walkSpeedMul:0.00} m/s; playback limits x{H.MixCopy.minRate:0.00}..x{H.MixCopy.maxRate:0.00}");
 
             // ---- standing ----
-            yield return Seconds(1.2f); yield return Shot("01_idle"); yield return Shot("01_idle_side", 1);
+            yield return Seconds(1.2f); yield return Shot("01_idle"); yield return Shot("01_idle_side", 1); yield return Shot("01_ready_hands_near", 3); yield return Shot("01_ready_hands_far_side", 5);
             Log($"not aiming: the rifle points {M.RifleYawOff:+0;-0;0} deg off the camera's way (spine share {H.MixCopy.restYawShare:0.00} of {H.MixCopy.restYawFix:+0;-0;0})");
             yield return GateInput.Tap(Key.V); yield return Seconds(0.8f);
             yield return Shot("02_idle_aiming"); yield return Shot("02_idle_aiming_side", 1); yield return Shot("02_idle_aiming_front", 2);
             Log($"aiming: the rifle points {M.RifleYawOff:+0;-0;0} deg off the camera's way");
             Log($"idle aiming: left wrist {M.LeftHandError * 100f:0.0} cm off its place on the fore-end (IK on), aim {M.AimW * 100f:0}%");
-            Log(Fingers("idle aiming")); yield return Shot("02_hands_close", 3); yield return Shot("02_hands_below", 4);
+            Log(Fingers("idle aiming")); yield return Shot("02_hands_close", 3); yield return Shot("02_hands_below", 4); yield return Shot("02_hands_far_side", 5);
+            Log($"left hand: palm normal {M.PalmUpDeg:0} deg off the rifle's up (0 = flat under the handguard), socket {(H.MixCopy.leftSocket ? "on" : "OFF")}, wrist {M.LeftHandError * 100f:0.0} cm off its place");
             { float keep = H.MixCopy.handPose; H.MixCopy.handPose = 0f; yield return Seconds(0.3f); Log(Fingers("the clip's own fingers (finger poses 0)")); yield return Shot("02_hands_close_clip_only", 3); H.MixCopy.handPose = keep; yield return Seconds(0.3f); }
             yield return GateInput.Tap(Key.G); yield return Seconds(0.5f); Log(Fingers("no rifle")); yield return Shot("02_hands_no_rifle", 3); yield return GateInput.Tap(Key.G); yield return Seconds(0.5f);
             yield return Pitch(-32f); yield return Seconds(0.4f); yield return Shot("03_aim_up"); yield return Shot("03_aim_up_side", 1);
@@ -148,6 +156,28 @@ namespace GE.Survival.AnimMix.EditorTools
             GateInput.Hold(Key.W, true); yield return Seconds(1.6f); yield return Shot("15_walk_aiming"); yield return Shot("15_walk_aiming_side", 1);
             Log($"walk aiming: left wrist {M.LeftHandError * 100f:0.0} cm off, speed {M.Speed:0.00}");
             GateInput.Hold(Key.W, false); yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
+
+            // ---- ANIM-1d: RMB up = no aim at all; RMB down = all of it, quickly ----
+            yield return Home(); yield return Pitch(-25f); yield return Seconds(0.4f);
+            Log($"RMB up, camera pitched {H.Camera.Pitch:0} deg: aim weight {M.AimW:0.000}, aim layer {M.AimLayerW:0.000}, pitch in the spine {M.PitchApplied:0.0} deg, torso following the camera {H.MixCopy.twistRelaxed * 100f:0}%, state {M.State}");
+            if (M.AimW != 0f || M.AimLayerW != 0f || Mathf.Abs(M.PitchApplied) > 0.01f) fails.Add("RMB up: the aim is not exactly 0");
+            yield return Shot("30_rmb_up"); yield return Shot("30_rmb_up_side", 1);
+            { GateInput.Hold(Key.V, true); int fr = 0; bool mid = false; while (M.AimW < 1f && fr < 120) { yield return null; fr++; if (M.AimW > 0f && M.AimW < 1f) mid = true; } GateInput.Hold(Key.V, false);
+              Log($"RMB down: aim weight 0 -> 1 in {fr} frames at 60 a second ({fr / 60f:0.00} s; slider 'aim in / out' {H.MixCopy.aimS:0.00} s), blend seen on the way {(mid ? "yes" : "no")}"); if (fr > 20) fails.Add("aim lock-in slower than 1/3 s"); }
+            yield return Seconds(0.4f);
+            Log($"RMB down, camera pitched {H.Camera.Pitch:0} deg: aim weight {M.AimW:0.000}, aim layer {M.AimLayerW:0.000}, pitch in the spine {M.PitchApplied:0.0} deg, rifle {M.RifleYawOff:+0;-0;0} deg off the camera's way");
+            yield return Shot("30_rmb_down"); yield return Shot("30_rmb_down_side", 1);
+            yield return GateInput.Tap(Key.V); { int fr = 0; while (M.AimW > 0f && fr < 120) { yield return null; fr++; } Log($"RMB up again: aim weight back to exactly 0 in {fr} frames"); }
+            yield return Pitch(12f);
+
+            // ---- ANIM-1d: the fast spin past 180 ----
+            yield return Home(); yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
+            yield return Spin("aiming, standing, 360 right", 360f, 0.45f, "31_spin");
+            yield return Seconds(0.5f); yield return Spin("aiming, standing, 360 left", -360f, 0.45f, null);
+            yield return Seconds(0.5f); yield return Spin("aiming, standing, 200 right", 200f, 0.25f, null);
+            GateInput.Hold(Key.W, true); yield return Seconds(1.0f); yield return Spin("aiming, walking forward, 360 right", 360f, 0.45f, null); GateInput.Hold(Key.W, false);
+            yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
+            yield return Home(); yield return Spin("not aiming, standing, 360 right", 360f, 0.45f, "32_spin_relaxed");
 
             // ---- turn in place: the camera goes round, the feet stay till the turn step ----
             yield return Home(); int turns0 = M.Turns; float worstTwist = 0f;
@@ -188,6 +218,18 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return GateInput.Tap(Key.Space); yield return Seconds(0.25f); yield return Shot("24_climb", 1); GateInput.Hold(Key.W, false); yield return Seconds(2f);
             Log($"climb (Space at the 1.0 m ledge): now at {H.Player.transform.position.y:0.00} m, climbs {(MoveAct.I ? MoveAct.I.Climbs : -1)}, note '{(MoveAct.I ? MoveAct.I.LedgeNote : "")}'");
 
+            // ---- ANIM-1d item 4: the rolls ----
+            { var set = H.MixCopy; var rows = string.Join("; ", set.clips.Where(c => c.name.StartsWith("roll")).Select(c => $"'{c.name}' {c.length:0.00} s, own travel {c.Speed * c.length:0.00} m"));
+              Log($"roll clips: {rows}. The game's dive: {MoveAct.I.settings.diveM:0.0} m in {MoveAct.I.settings.diveS:0.00} s, then {MoveAct.I.settings.getUpS:0.00} s down; timing used here: {(set.rollOwnTiming ? "the clip's own" : "the game's")}"); }
+            yield return Roll("forward from a walk", new[] { Key.W }, false, "33_roll_forward");
+            yield return Roll("forward from a run", new[] { Key.W }, true, "34_roll_forward_run");
+            yield return Roll("left", new[] { Key.A }, false, "35_roll_left");
+            yield return Roll("right", new[] { Key.D }, false, "36_roll_right");
+            yield return Roll("backward", new[] { Key.S }, false, null);
+            for (int pick = 3; pick <= 4; pick++) { H.MixCopy.rollForward = pick; yield return Roll(pick == 3 ? "forward, Stand To Roll" : "forward, Sprinting Forward Roll", new[] { Key.W }, pick == 4, pick == 3 ? "37_roll_stand_to_roll" : "38_roll_sprint_roll"); }
+            H.MixCopy.rollForward = 0f;
+            { H.MixCopy.rollOwnTiming = false; yield return Roll("forward, the game's dive timing", new[] { Key.W }, false, "39_roll_game_timing"); H.MixCopy.rollOwnTiming = true; }
+
             // ---- deaths ----
             yield return Home();
             for (int k = 0; k < 6; k++)
@@ -225,6 +267,10 @@ namespace GE.Survival.AnimMix.EditorTools
             Mark("strafe aiming right, left"); GateInput.Hold(Key.D, true); yield return Seconds(1.5f); GateInput.Hold(Key.D, false); GateInput.Hold(Key.A, true); yield return Seconds(1.5f); GateInput.Hold(Key.A, false); yield return Seconds(0.4f);
             yield return GateInput.Tap(Key.V); yield return Seconds(0.5f);
             Mark("turn in place"); yield return Turn(150f, 2.2f); yield return Seconds(1.2f); yield return Turn(-150f, 2.2f); yield return Seconds(1.0f);
+            Mark("RMB down, fast 360 spin right, then left; RMB up"); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f); yield return Turn(360f, 0.45f); yield return Seconds(1.3f); yield return Turn(-360f, 0.45f); yield return Seconds(1.3f); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f);
+            Mark("rolls: forward (walk), forward (run), left, right");
+            foreach (var kk in new[] { (Key.W, false), (Key.W, true), (Key.A, false), (Key.D, false) })
+            { yield return Home(); if (kk.Item2) GateInput.Hold(Key.LeftShift, true); GateInput.Hold(kk.Item1, true); yield return Seconds(kk.Item2 ? 1.2f : 0.6f); yield return GateInput.Tap(Key.LeftCtrl); GateInput.Hold(kk.Item1, false); GateInput.Hold(Key.LeftShift, false); float tr = Time.time; yield return null; while (MoveAct.Busy && Time.time - tr < 5f) yield return null; yield return Seconds(0.5f); }
             Mark("stairs, deck, fall off"); H.GoTo(MixPlayHost.StairAt + new Vector3(0f, 0f, -1.5f), 0f); yield return Seconds(0.4f);
             GateInput.Hold(Key.W, true); float tf = Time.time; bool fell = false; while (Time.time - tf < 9f) { if (M.Falling) fell = true; if (fell && !M.Falling) break; yield return null; }
             yield return Seconds(0.5f); GateInput.Hold(Key.W, false); yield return Seconds(1.0f);
@@ -299,6 +345,51 @@ namespace GE.Survival.AnimMix.EditorTools
         }
 
         // a still: view 0 the game camera as it stands; 1 from the body's right side; 2 from its front
+        static Vector3 spinCam, spinAt;
+        // ANIM-1d item 4: the game's dive (Left Ctrl with a direction held) plays a roll clip
+        static IEnumerator Roll(string label, Key[] keys, bool run, string stills)
+        {
+            yield return Home(); if (run) GateInput.Hold(Key.LeftShift, true);
+            foreach (var k in keys) GateInput.Hold(k, true); yield return Seconds(run ? 1.2f : 0.5f);
+            var p0 = H.Player.transform.position; var v = H.Player.Controller.velocity; v.y = 0f; var d = v.sqrMagnitude > 0.01f ? v.normalized : M.transform.forward; float before = M.Speed;
+            var act = MoveAct.I; int dives0 = act.Dives; float gameDive = act.settings.diveS, gameUp = act.settings.getUpS;
+            GateInput.Hold(Key.LeftCtrl, true); int w = 0; while (!M.Rolling && w++ < 20) yield return null; GateInput.Hold(Key.LeftCtrl, false);
+            foreach (var k in keys) GateInput.Hold(k, false); GateInput.Hold(Key.LeftShift, false);
+            if (!M.Rolling) { Log($"roll {label}: NO roll began (dives {act.Dives - dives0}, act {act.Now}, state {M.State})"); fails.Add($"roll {label}: did not begin"); yield break; }
+            string state = M.State, clip = M.RollClip; float len = M.RollLength, rate = M.RollRate, usedDive = act.settings.diveS, usedUp = act.settings.getUpS;
+            var side = Vector3.Cross(Vector3.up, d); spinAt = p0 + d * 1.5f + Vector3.up * 0.8f; spinCam = spinAt + side * 6.2f + Vector3.up * 0.9f;
+            float t0 = Time.time, minUp = 1f, lowHead = 9f, handOff = 0f; int shot = 0, f = 0; var head = M.Anim.GetBoneTransform(HumanBodyBones.Head);
+            while (MoveAct.Busy && Time.time - t0 < 5f)
+            {
+                if (stills != null && f % 9 == 0 && shot < 10) yield return Shot($"{stills}_{shot++}", 6); else yield return null; f++;
+                minUp = Mathf.Min(minUp, M.transform.up.y); if (head) lowHead = Mathf.Min(lowHead, head.position.y - H.Player.transform.position.y); handOff = Mathf.Max(handOff, M.LeftHandError);
+            }
+            float busyS = Time.time - t0; var moved = H.Player.transform.position - p0; moved.y = 0f; yield return Seconds(0.5f);
+            Log($"roll {label}: state {state}, clip '{clip}' {len:0.00} s at x{rate:0.00}; speed before {before:0.00} m/s; busy {busyS:0.00} s (dash {usedDive:0.00} s + up {usedUp:0.00} s; the game's own dive: {gameDive:0.00} + {gameUp:0.00}); moved {moved.magnitude:0.00} m (dive asked {act.LastDiveWant:0.00}); body kept upright by the code: {(minUp > 0.99f ? "yes (the tip is taken out)" : $"NO, up.y fell to {minUp:0.00}")}; head down to {lowHead:0.00} m; left wrist off the fore-end up to {handOff * 100f:0.0} cm; after: state {M.State}, timing back to {act.settings.diveS:0.00} + {act.settings.getUpS:0.00}");
+            if (minUp < 0.99f) fails.Add($"roll {label}: the body was tipped");
+            if (Mathf.Abs(act.settings.diveS - gameDive) > 1e-4f) fails.Add($"roll {label}: the dive's timing was not put back");
+        }
+        // ANIM-1d: a fast camera spin (deg in secs), standing or walking, aiming or not: the twist must keep its sign and its cap
+        static IEnumerator Spin(string label, float deg, float secs, string stills)
+        {
+            spinAt = M.transform.position + Vector3.up * 1.0f; spinCam = spinAt + new Vector3(1.6f, 3.4f, -1.6f);
+            int n = Mathf.RoundToInt(secs * 60f), flips = 0, shot = 0; float maxRaw = 0f, maxSpine = 0f, maxLag = 0f, prev = M.Twist, yaw0 = H.Camera.Yaw, turned = 0f, lastYaw = yaw0, body0 = M.BodyYaw, bodyTurned = 0f, lastBody = body0, maxRate = 0f; int turns0 = M.Turns;
+            float tEnd = -1f, tLag = -1f; int f = 0;
+            for (; f < n + 180; f++)
+            {
+                if (f < n) GateInput.MoveDelta(new Vector2(deg / n / Mathf.Max(1e-4f, H.Camera.Settings.mouseSens), 0f));
+                if (stills != null && (f % 5 == 0) && shot < 10 && f <= n + 20) yield return Shot($"{stills}_{shot++}", 6); else yield return null;
+                turned += Mathf.DeltaAngle(lastYaw, H.Camera.Yaw); lastYaw = H.Camera.Yaw; float db = Mathf.DeltaAngle(lastBody, M.BodyYaw); bodyTurned += db; lastBody = M.BodyYaw; maxRate = Mathf.Max(maxRate, Mathf.Abs(db) / Mathf.Max(1e-4f, Time.deltaTime));
+                maxRaw = Mathf.Max(maxRaw, Mathf.Abs(M.TwistRaw)); maxSpine = Mathf.Max(maxSpine, Mathf.Abs(M.Twist)); maxLag = Mathf.Max(maxLag, M.GunLag);
+                if (Mathf.Abs(prev) > 15f && Mathf.Abs(M.Twist) > 15f && Mathf.Sign(prev) != Mathf.Sign(M.Twist)) flips++; prev = M.Twist;
+                if (f >= n) { if (tLag < 0f && M.GunLag <= 0f) tLag = (f - n) / 60f; if (Mathf.Abs(M.TwistRaw) < 3f && M.State != "Turn L" && M.State != "Turn R") { tEnd = (f - n) / 60f; break; } }
+            }
+            Log($"spin {label}: camera {turned:+0;-0} deg in {secs:0.00} s ({Mathf.Abs(turned) / secs:0} deg/s); body went {bodyTurned:+0;-0} deg the same way, fastest {maxRate:0} deg/s (limit {H.MixCopy.faceDegS:0}); hips-to-aim angle up to {maxRaw:0} deg, spine twist up to {maxSpine:0} (limit {H.MixCopy.twistMax:0}), sign flips {flips}; gun behind the aim up to {maxLag:0} deg, back on it {(tLag < 0f ? "NOT within 3 s" : $"{tLag:0.00} s after the spin stops")}, squared up after {(tEnd < 0f ? "more than 3 s" : $"{tEnd:0.00} s")}; turn steps {M.Turns - turns0}");
+            if (flips > 0) fails.Add($"spin {label}: the twist flipped sign {flips}x");
+            if (maxSpine > H.MixCopy.twistMax + 0.5f) fails.Add($"spin {label}: spine twist {maxSpine:0} over the limit");
+            if (Mathf.Sign(bodyTurned) != Mathf.Sign(turned) || Mathf.Abs(bodyTurned - turned) > 30f) fails.Add($"spin {label}: the body went {bodyTurned:0} for the camera's {turned:0}");
+        }
+
         static IEnumerator Shot(string name, int view = 0)
         {
             yield return null;
@@ -309,12 +400,14 @@ namespace GE.Survival.AnimMix.EditorTools
                 temp = new GameObject("Still cam"); cam = temp.AddComponent<Camera>(); cam.CopyFrom(src); cam.fieldOfView = 40f;
                 var body = M.transform; var at = body.position + Vector3.up * 1.0f;
                 var dir = view == 1 ? body.right : body.forward;
+                if (view == 6) { temp.transform.position = spinCam; temp.transform.LookAt(spinAt); cam.fieldOfView = 34f; } else
                 temp.transform.position = at + dir * 3.6f + Vector3.up * 0.25f; temp.transform.LookAt(at);
-                if (view >= 3) // the hands, close: 3 from the front left and above, 4 from below
+                if (view >= 3 && view <= 5) // the hands, close: 3 from the front left and above, 4 from below
                 {
                     var hl = M.Anim.GetBoneTransform(HumanBodyBones.LeftHand).position; var hr = M.Anim.GetBoneTransform(HumanBodyBones.RightHand).position; at = (hl + hr) * 0.5f;
                     cam.fieldOfView = 30f; cam.nearClipPlane = 0.05f;
-                    temp.transform.position = at + (view == 3 ? body.forward * 0.55f - body.right * 0.75f + Vector3.up * 0.25f : body.forward * 0.25f - body.right * 0.45f - Vector3.up * 0.7f); temp.transform.LookAt(at);
+                    if (view == 5) at = hl; // the left hand from the rifle's far side
+                    temp.transform.position = at + (view == 3 ? body.forward * 0.55f - body.right * 0.75f + Vector3.up * 0.25f : view == 5 ? body.forward * 0.35f + body.right * 0.7f + Vector3.up * 0.12f : body.forward * 0.25f - body.right * 0.45f - Vector3.up * 0.7f); temp.transform.LookAt(at);
                 }
             }
             var rt = RenderTexture.GetTemporary(W, Ht, 24); var keep = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = keep;
