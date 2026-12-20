@@ -1354,3 +1354,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 294 (12-20) ANIM-1j passed on the sheet
 - Coder 5 3ba108d3c: every climb ends standing via clip chains, feet planted (slide <3 cm, hips pop 1.4-2.8 cm/frame). Gaps: waist-high box still starts on the old clip (no fetched clip fits under 1.4 m; wants a low-box climb/vault-up), wall-down turns 135 deg in code, wall-up left foot travels 23 cm in the clip. Crouch: under 10% (worst 4%) only by a NEW per-foot measure; director must judge by eye. Coder 2 asked to merge (not confirmed). New bench stand: ledge 1.6 m.
+
+## Update 295 (12-20) ANIM-1j on the laptop; 1k ordered
+- Coder 2 merged 3ba108d3c -> survival/siege-join 73f6df0b, both gates passed; editor on Survival_Loop with -crashWatch, not in Play.
+- Coder 2's gate log still prints crouch backward 19% slide and no exit-chain / per-foot lines. Coder 5 ordered ANIM-1k: fold the exit + crouch gates into MixPlayTools.Gate, explain 19% vs 4%, side-view feet clip of crouch backward, name Mixamo clips for a 0.8-1.1 m box (Lead fetches). Running.
+- Coder 3 CW-6 still running (director's Watcher values are defaults in its working copy, unpushed; fires all burn the whole night, being resized).
+- Owed to the director: Watcher verdict from 2 km / 820 m / 300 m; his eye on climb exits + crouch on the bench (scene Survival_AnimMix).
