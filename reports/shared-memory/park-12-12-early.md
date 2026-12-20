@@ -1339,3 +1339,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 290 (12-20) Watcher walk played
 - Verdict in watcher-walk-verdict-12-20.md. Coder 3 ordered: CW-5 (plain keys, help line, mouse way in) now, then CW-6 (hull shelter, lag hunt, real fires with mixed burn-out). Coder 2 merges CW-5 when pushed. Coder 5 ANIM-1i still running.
+
+## Update 291 (12-20) ANIM-1i + CW-5 pushed, climb exit clips fetched
+- Coder 5 12901c553 ANIM-1i: all 8 dodges = running roll (3.01 m every direction from a stand; from a run forward 3.54, side/back 3.23 because he carries less speed). Climb exits built on the bench but poor: box climb can't end standing (morph), feet slide 12-48 cm on exits, wall-down has no landing. Crouch: slide is inside the crouch clips (5-38% bare), speed is NOT the cause; bench crouch 1.95 m/s = 89% of walk; needs another crouch clip set or stronger foot lock.
+- Coder 3 8cb61190 CW-5: plain keys . , ; / (no Alt), "Watcher" mouse button top right, help lines top left. CW-6 (hull shelter, lag, real fires) running.
+- Coder 2 asked to merge 8cb61190 first, then 12901c553 (not confirmed).
+- Lead fetched 9 Mixamo clips to ArtSource/.../mixamo/Singles_14/climb_exit (Climbing To Top, Braced Hang, Braced Hang To Crouch, Braced Hang Drop, Idle To Braced Hang, Crouch To Stand, Crouch To Standing With Rifle, Hard Landing, Falling To Landing); Coder 5 ordered ANIM-1j to use them.
