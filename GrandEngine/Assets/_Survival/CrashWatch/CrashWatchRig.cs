@@ -310,7 +310,7 @@ namespace GE.Survival.CrashWatch
             if (hb && hh) { bottom0 = body.min.y; figH0 = head.max.y - body.min.y; }
             if (he && hh) { var f = Flat(eye.center - head.center); if (f.sqrMagnitude > 1e-4f) facing0 = f.normalized; eyeD0 = Mathf.Max(eye.size.x, eye.size.y, eye.size.z); }
             ModelNote = $"Model: figure {figH0:0} m feet to head top, seat base at {bottom0:0} m, eye {eyeD0:0.0} m, faces {facing0:0.00}{(hb && hh && he ? "" : " (PARTS MISSING)")}{(reseated ? "; MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code" : "")}";
-            var gsh = Shader.Find("GE/NoFogGlow");
+            var gsh = Shader.Find("GE/WatcherGlow");
             if (gsh)
             {
                 glowMat = new Material(gsh) { name = "CW Watcher eye glow" };
@@ -353,7 +353,12 @@ namespace GE.Survival.CrashWatch
             if (crash) { if (crashRoot) crashRoot.gameObject.SetActive(false); if (fire && fire.W != null) foreach (var p in myWood) fire.W.Pieces.Remove(p); myWood.Clear(); }
         }
         public float ShowNow { get; private set; }   // the body's extra show share through the fog (0 = the fog's own rule)
-        public static bool HideBeam;                 // a probe: the beam away, to weigh it
+        public static bool HideBeam, HideGlow, HideBody; // a probe: one part away for one drawn frame, to measure what it adds
+        public Vector3 BeamLandAt { get; private set; }   // where the gaze meets the ground (the generator's ground)
+        public bool BeamLands { get; private set; }
+        public float BeamLen { get; private set; }
+        public double BeamMarchMs { get; private set; }
+        Transform landGlow; Material landGlowMat; Renderer[] bodyRends; Renderer beamRend, glowRend, landRend;
         public Vector3 BeamDir { get; private set; }
         GE.Survival.Camp.DayFog dayFog; Texture2D fogLut; Color32[] lutPx; const int LutN = 256; const float LutMaxM = 8000f;
         Mesh beamMesh; Material beamMat; GameObject beamGo; Vector3[] beamV; const int BeamSegs = 24;
@@ -395,7 +400,7 @@ namespace GE.Survival.CrashWatch
             if (cam) cam.farClipPlane = Mathf.Max(cam.farClipPlane, S.farClipM);
 
             // the gaze: a slow search over the land in front of it (about the line to the spawn)
-            bool beam = S.beamOn && !HideBeam; if (beam && !beamGo) MakeBeam(); if (beamGo) beamGo.SetActive(beam);
+            bool beam = S.beamOn; if (beam && !beamGo) MakeBeam(); if (beamGo) beamGo.SetActive(beam);
             if (beam && beamGo)
             {
                 float t = Time.time / Mathf.Max(1f, S.beamSweepS) * Mathf.PI * 2f;
@@ -403,6 +408,14 @@ namespace GE.Survival.CrashWatch
                 var flat = Quaternion.Euler(0f, S.beamSweepDeg * Mathf.Sin(t), 0f) * Flat(to).normalized;
                 BeamDir = (new Vector3(flat.x * reach, to.y, flat.z * reach)).normalized;
                 var c = S.beamColour; c.a = Mathf.Lerp(S.beamNight, S.beamDay, day); beamMat.SetColor("_Color", c);
+                // where it lands: walk the line over the generator's ground, then halve in
+                var sw = System.Diagnostics.Stopwatch.StartNew(); var gen = T.Gen; float maxL = Mathf.Max(100f, S.beamLengthM), step = 32f, a = 0f, b = -1f;
+                for (float d = step; d <= maxL; d += step) { var q = EyeAt + BeamDir * d; if (q.y <= gen.Height(q.x, q.z)) { b = d; break; } a = d; }
+                BeamLands = b > 0f;
+                if (BeamLands) { for (int i = 0; i < 7; i++) { float m = (a + b) * 0.5f; var q = EyeAt + BeamDir * m; if (q.y <= gen.Height(q.x, q.z)) b = m; else a = m; } BeamLen = b; } else BeamLen = maxL;
+                BeamLandAt = EyeAt + BeamDir * BeamLen; BeamMarchMs = sw.Elapsed.TotalMilliseconds;
+                beamMat.SetFloat("_Open", BeamLands ? 0f : 1f);
+                if (landGlowMat) { var lc = S.beamColour; lc.a = Mathf.Lerp(S.beamNight, S.beamDay, day) * S.beamLandGlow; landGlowMat.SetColor("_Color", lc); }
             }
         }
         void MakeBeam()
@@ -414,7 +427,14 @@ namespace GE.Survival.CrashWatch
             for (int i = 0; i < n; i++) { uv[i * 2] = new Vector2(0f, (float)i / BeamSegs); uv[i * 2 + 1] = new Vector2(1f, (float)i / BeamSegs); }
             for (int i = 0; i < BeamSegs; i++) { int a = i * 2, k = i * 6; tri[k] = a; tri[k + 1] = a + 2; tri[k + 2] = a + 1; tri[k + 3] = a + 1; tri[k + 4] = a + 2; tri[k + 5] = a + 3; }
             beamMesh.vertices = beamV; beamMesh.uv = uv; beamMesh.triangles = tri; beamMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 40000f);
-            beamGo.AddComponent<MeshFilter>().sharedMesh = beamMesh; var mr = beamGo.AddComponent<MeshRenderer>(); mr.sharedMaterial = beamMat; mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+            beamGo.AddComponent<MeshFilter>().sharedMesh = beamMesh; var mr = beamGo.AddComponent<MeshRenderer>(); mr.sharedMaterial = beamMat; mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false; beamRend = mr;
+            var gsh = Shader.Find("GE/WatcherGlow");
+            if (gsh)
+            {
+                landGlowMat = new Material(gsh) { name = "CW gaze landing glow" };
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Watcher gaze landing glow (no fog, no light)"; Destroy(q.GetComponent<Collider>()); landGlow = q.transform; landGlow.SetParent(beamGo.transform, false);
+                landRend = q.GetComponent<MeshRenderer>(); landRend.sharedMaterial = landGlowMat; landRend.shadowCastingMode = ShadowCastingMode.Off; landRend.receiveShadows = false;
+            }
         }
         // just before each game camera draws: the far clip (others set it short, the night look to 45 m), the eye's glow and the beam's ribbon facing it
         void OnCam(ScriptableRenderContext ctx, Camera cam)
@@ -422,6 +442,10 @@ namespace GE.Survival.CrashWatch
             if (!Built || hideWatcher || !cam || cam.cameraType != CameraType.Game) return;
             cam.farClipPlane = Mathf.Max(cam.farClipPlane, S.farClipM);
             var c = cam.transform.position;
+            if (bodyRends == null && watcherRoot) { var l = new System.Collections.Generic.List<Renderer>(); foreach (var rr in watcherRoot.GetComponentsInChildren<Renderer>(true)) if (rr.sharedMaterial == bodyMat || rr.sharedMaterial == haloMat) l.Add(rr); bodyRends = l.ToArray(); }
+            if (bodyRends != null) foreach (var rr in bodyRends) if (rr) rr.enabled = !HideBody;
+            if (glow) { if (!glowRend) glowRend = glow.GetComponent<Renderer>(); if (glowRend) glowRend.enabled = !HideGlow; }
+            if (beamRend) beamRend.enabled = !HideBeam; if (landRend) landRend.enabled = !HideBeam && BeamLands && S.beamLandGlow > 0f;
             if (glow)
             {
                 var d = EyeAt - c; float dist = d.magnitude;
@@ -435,7 +459,7 @@ namespace GE.Survival.CrashWatch
             if (beamGo && beamGo.activeSelf && beamV != null && BeamDir != Vector3.zero)
             {
                 // one ribbon along the gaze, turned about its own line to face this camera; never thinner than a set angle on screen
-                float L = Mathf.Max(10f, S.beamLengthM);
+                float L = Mathf.Max(10f, BeamLen);
                 for (int i = 0; i <= BeamSegs; i++)
                 {
                     float u = (float)i / BeamSegs; var p = EyeAt + BeamDir * (L * u); var toCam = c - p; var side = Vector3.Cross(BeamDir, toCam);
@@ -444,6 +468,12 @@ namespace GE.Survival.CrashWatch
                     beamV[i * 2] = p - side * w; beamV[i * 2 + 1] = p + side * w;
                 }
                 beamMesh.vertices = beamV;
+                if (landGlow && BeamLands)
+                {
+                    // the pool where it lands: a soft round glow just off the ground toward the camera (the ground cuts its lower half)
+                    var d = BeamLandAt - c; float dist = d.magnitude; float size = Mathf.Max(S.beamEndWidthM * S.beamLandSizeMul, 2f * dist * Mathf.Tan(S.beamMinDeg * Mathf.Deg2Rad));
+                    if (dist > 1f) { landGlow.position = BeamLandAt - d / dist * Mathf.Min(dist * 0.5f, size * 0.15f); landGlow.rotation = Quaternion.LookRotation(d); landGlow.localScale = Vector3.one * size; }
+                }
             }
         }
     }

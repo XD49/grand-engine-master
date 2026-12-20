@@ -25,20 +25,20 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-cwSeed");
             if (ai >= 0 && ai + 1 < args.Length && int.TryParse(args[ai + 1], out int sd)) seed = sd;
-            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0;
-            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = $"cw2_seed{seed}_";
+            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0;
+            outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = cw3 ? $"seed{seed}_" : $"cw2_seed{seed}_";
             set = CwTools.Prepare(); h0 = set.heightM; art0 = set.artSeat;
             CrashWatchRig.ForceOn = !off; CrashWatchRig.ShowOverride = -1f;
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; // in memory only
             EditorSceneManager.OpenScene(ScenePath);
-            running = true; jobs.Clear(); jobs.Push(Run()); t0 = EditorApplication.timeSinceStartup;
+            running = true; jobs.Clear(); jobs.Push(cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void Done(int code)
         {
             running = false; EditorApplication.update -= Step; LoopSceneTools.Land().seed = seedWas; if (set) { set.heightM = h0; set.artSeat = art0; }
-            CrashWatchRig.ForceOn = false; CrashWatchRig.ShowOverride = -1f; CrashWatchRig.ProbeClearAir = false; CrashWatchRig.HideBeam = false; GE.Survival.Camp.DayFog.ForceLift = -1f;
+            CrashWatchRig.ForceOn = false; CrashWatchRig.ShowOverride = -1f; CrashWatchRig.ProbeClearAir = false; CrashWatchRig.HideBeam = false; CrashWatchRig.HideGlow = false; CrashWatchRig.HideBody = false; GE.Survival.Camp.DayFog.ForceLift = -1f;
             Debug.Log($"CWPROBE seed {seed} done, exit {code}"); EditorApplication.Exit(code);
         }
         static void Step()
@@ -50,14 +50,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
-        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts2_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
+        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
 
         static TerrainOne T => Object.FindAnyObjectByType<TerrainOne>();
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
         static NightScene N => Object.FindAnyObjectByType<NightScene>();
         static WoodFireRig W => Object.FindAnyObjectByType<WoodFireRig>();
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        static int fog0;
+        static int fog0; static bool cw3;
 
         static Camera Cam() { var fc = T.Camera; return fc ? fc.Cam : Camera.main; }
         static void Shot(string name, Vector3 camAt, Vector3 lookAt, string note)
@@ -97,6 +97,98 @@ namespace GE.Survival.CrashWatch.EditorTools
         }
         static Vector3 EyeCam(CrashWatchRig r, Vector3 feet) { var fwd = Flat(r.MidAt - feet).normalized; return feet + Vector3.up * 2.6f + fwd * 1.5f; }
 
+        static Color32[] Grab(Vector3 camAt, Vector3 lookAt, string save)
+        {
+            var cam = Cam(); cam.transform.position = camAt; cam.transform.LookAt(lookAt);
+            const int Wd = 1280, Ht = 720;
+            var rt = RenderTexture.GetTemporary(Wd, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var tex = new Texture2D(Wd, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Wd, Ht), 0, 0); tex.Apply();
+            RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            if (save != null) File.WriteAllBytes(outDir + pre + save + ".png", tex.EncodeToPNG());
+            var px = tex.GetPixels32(); Object.DestroyImmediate(tex); return px;
+        }
+        // what one part adds to the drawn frame: pixels it changes by more than 2/255, and its strongest change
+        static string Adds(Color32[] all, Color32[] without, bool[] noisy, out bool seen)
+        {
+            int n = 0, mx = 0;
+            for (int i = 0; i < all.Length; i++) { if (noisy[i]) continue; int d = Mathf.Max(Mathf.Abs(all[i].r - without[i].r), Mathf.Max(Mathf.Abs(all[i].g - without[i].g), Mathf.Abs(all[i].b - without[i].b))); if (d > 2) n++; if (d > mx) mx = d; }
+            seen = n >= 12 && mx >= 6; return $"{(seen ? "SEEN" : "not seen")} ({n} px, strongest {mx}/255)";
+        }
+        // one measured still: the frame, then the same frame with the beam, the source glow and the body each away
+        static void Measured(CrashWatchRig r, string name, Vector3 camAt, Vector3 lookAt, string note)
+        {
+            var fc = T.Camera; if (fc) fc.enabled = false;
+            var all = Grab(camAt, lookAt, name);
+            // the scene's own flicker (fire, sparks, flakes) between two whole frames is left out of the count, with a 2 px margin
+            var again = Grab(camAt, lookAt, null); var again2 = Grab(camAt, lookAt, null); var noisy = new bool[all.Length]; int nn = 0;
+            for (int i = 0; i < all.Length; i++) if (Mathf.Abs(all[i].r - again[i].r) > 1 || Mathf.Abs(all[i].g - again[i].g) > 1 || Mathf.Abs(all[i].r - again2[i].r) > 1 || Mathf.Abs(all[i].g - again2[i].g) > 1)
+            { nn++; int x = i % 1280, y = i / 1280; for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++) { int xx = x + dx, yy = y + dy; if (xx >= 0 && xx < 1280 && yy >= 0 && yy < 720) noisy[yy * 1280 + xx] = true; } }
+            CrashWatchRig.HideBeam = true; var a = Grab(camAt, lookAt, null); CrashWatchRig.HideBeam = false;
+            CrashWatchRig.HideGlow = true; var b = Grab(camAt, lookAt, null); CrashWatchRig.HideGlow = false;
+            CrashWatchRig.HideBody = true; var c = Grab(camAt, lookAt, null); CrashWatchRig.HideBody = false;
+            string line = $"{pre}{name}.png: {note}: beam {Adds(all, a, noisy, out _)}; source glow {Adds(all, b, noisy, out _)}; body {Adds(all, c, noisy, out _)}{(nn > 0 ? $" [{nn} flickering px left out]" : "")}";
+            Say("  " + line); File.AppendAllText(outDir + "stills.txt", line + "\n");
+            if (fc) fc.enabled = true;
+        }
+        static IEnumerator Cond3(string kind)
+        {
+            var c = O.DaySettings.clock; CrashWatchRig.ProbeClearAir = false; T.SetFog(fog0); float h = kind == "night" ? 20f : 13f;
+            O.Clock.Set(CrashWatchRig.HourToT(c, h));
+            var wk = kind == "clear" ? WeatherKind.Clear : kind == "blizzard" ? WeatherKind.Blizzard : WeatherKind.Calm;
+            // the one world's own day changes the weather again within seconds: hold ours every frame until the still
+            float t0 = Time.time, hold = kind == "blizzard" ? 12f : 6f;
+            while (Time.time - t0 < hold) { if (O.Snow.Weather.Kind != wk) O.Snow.SetWeatherNow(wk); yield return null; }
+            O.Clock.Set(CrashWatchRig.HourToT(c, h)); if (O.Snow.Weather.Kind != wk) O.Snow.SetWeatherNow(wk); yield return null; if (O.Snow.Weather.Kind != wk) O.Snow.SetWeatherNow(wk); yield return null;
+        }
+        static IEnumerator Run3()
+        {
+            float t = Time.time;
+            while ((T == null || !T.Ready || O == null || !O.Ready || W == null || !W.Ready || N == null || !N.Done) && Time.time - t < 180f) yield return null;
+            if (T == null || !T.Ready || N == null || !N.Done) { Say("the scene did not come up"); Done(2); yield break; }
+            yield return Seconds(3f); fog0 = T.FogMode;
+            var r = CrashWatchRig.I; t = Time.time;
+            while ((r == null || !r.Built || !r.CrashLaid) && Time.time - t < 240f) { r = CrashWatchRig.I; yield return null; }
+            if (r == null || !r.Built) { Say("the Watcher did not build"); Done(2); yield break; }
+            yield return Seconds(2f);
+            var g = T.Gen; var sp = r.SpawnAt; float H = set.heightM; float dist0 = Flat(r.SeatAt - sp).magnitude; var back = Flat(sp - r.SeatAt).normalized;
+            Say($"=== WORLD-CW-3, seed {T.Seed} ===");
+            Say($"Watcher {H:0} m, seat {dist0:0} m from the spawn; eye {r.EyeAt.y - sp.y:0} m above the spawn. Day clear = the game's own Clear weather (no clear spell exists, by order). Each still is drawn 4 times in one frame: whole, then without the beam, without the source glow, without the body; 'SEEN' = that part changes at least 12 pixels, one of them by 6/255 or more.");
+            Say($"the beam: one ribbon of {48} triangles + one landing glow quad, additive, drawn after the fog veil with no fog of its own; it casts no light and no shadow, so it cannot light the body or rim it. A fully fogged body is not drawn and writes no depth, so it cuts no hole in the beam or the glow either.");
+            var stops = new List<(string, float)> { ("crash", -1f), ("2000m", 2000f), ("820m", 820f), ("300m", 300f) };
+            double march = 0; int marchN = 0;
+            foreach (var (label, fromSeat) in stops)
+            {
+                Vector3 feet = sp;
+                if (fromSeat > 0f)
+                {
+                    if (fromSeat > dist0 + 400f) { Say($"{label}: skipped, the spawn itself is {dist0:0} m from the seat"); continue; }
+                    var at = r.SeatAt + back * fromSeat; at.y = g.Height(at.x, at.z); float yaw = Mathf.Atan2(-back.x, -back.z) * Mathf.Rad2Deg;
+                    O.Move.Place(at, yaw); if (T.Camera) T.Camera.Yaw = yaw; yield return Seconds(12f); feet = T.Player.transform.position;
+                    if (Flat(feet - at).magnitude > 60f) { Say($"{label}: NOT REACHED: the player was put at the point {fromSeat:0} m from the seat (ground {at.y - sp.y:+0;-0} m, slope {g.SlopeDeg(at.x, at.z, 4f):0} deg) and {12} s later stood {Flat(feet - at).magnitude:0} m from it; no stills here"); continue; }
+                }
+                else { O.Move.Place(sp, Mathf.Atan2(-back.x, -back.z) * Mathf.Rad2Deg); yield return Seconds(6f); feet = T.Player.transform.position; }
+                var e2 = feet + Vector3.up * 1.7f; float dSeat = Flat(r.SeatAt - feet).magnitude, dEye = Vector3.Distance(e2, r.EyeAt); bool see = r.Sight(e2, r.EyeAt, out float bl);
+                Say($"{label}: stood {dSeat:0} m from the seat, {Flat(feet - sp).magnitude:0} m from the spawn, ground {feet.y - sp.y:+0;-0} m against the spawn; {dEye:0} m to the eye, looked up at {Mathf.Asin(Mathf.Clamp((r.EyeAt.y - e2.y) / dEye, -1f, 1f)) * Mathf.Rad2Deg:0} deg; line to the eye over the ground {(see ? "clear" : $"BLOCKED by land at {bl:0} m")}");
+                foreach (var kind in new[] { "clear", "fog", "night", "blizzard" })
+                {
+                    yield return Cond3(kind); march += r.BeamMarchMs; marchN++;
+                    Say($" {label}, {kind}: weather {O.Snow.Weather?.Kind} (wind {O.Snow.Weather.WindMs:0} m/s, {O.Snow.Weather.Flakes:0} flakes/s, its own sight {O.Snow.Weather.Fog.x:0}-{O.Snow.Weather.Fog.y:0} m); the fog as drawn: 90% at {r.FogReach(0.9f):0} m, 99% at {r.FogReach(0.99f):0} m, total at {r.FogReach(0.999f):0} m ({RenderSettings.fogMode} {RenderSettings.fogStartDistance:0}-{RenderSettings.fogEndDistance:0} m)");
+                    var camAt = EyeCam(r, feet); float dLand = Vector3.Distance(camAt, r.BeamLandAt);
+                    string wx = kind == "clear" ? "day clear" : kind == "fog" ? "day fog" : kind == "night" ? "night" : "blizzard";
+                    string land = r.BeamLands ? $"lands {dLand:0} m from the camera, beam {r.BeamLen:0} m long" : "meets no ground";
+                    Measured(r, $"cw3_{label}_{kind}_eye", camAt, Vector3.Lerp(r.EyeAt, r.BeamLandAt, 0.1f), $"{label}, {wx}, aimed at the beam just off the eye; fog at the eye {r.FogShare(dEye):P0}; {land}");
+                    if (r.BeamLands) Measured(r, $"cw3_{label}_{kind}_land", camAt, r.BeamLandAt, $"{label}, {wx}, aimed at where the beam meets the ground; fog at the landing {r.FogShare(dLand):P0}; {land}");
+                }
+            }
+            Say($"cost on the CPU: finding where the beam lands takes {march / Mathf.Max(1, marchN):0.000} ms a frame (mean of {marchN} readings)");
+            yield return Cond3("fog");
+            { var fc = T.Camera; if (fc) fc.enabled = false; var c2 = Cam(); O.Move.Place(sp, 0f); yield return Seconds(3f);
+              void Aim() { c2.transform.position = EyeCam(r, sp); c2.transform.LookAt(Vector3.Lerp(r.EyeAt, r.BeamLandAt, 0.25f)); }
+              Aim(); float all = DrawMs(60); CrashWatchRig.HideBeam = true; Aim(); float noBeam = DrawMs(60); CrashWatchRig.HideBeam = false; Aim(); float all2 = DrawMs(60);
+              Say($"ms day fog, a drawn frame 1280x720 from the spawn: all on {all:0.00} / {all2:0.00} ms, beam + landing glow away {noBeam:0.00} ms -> they cost {(all + all2) * 0.5f - noBeam:+0.00;-0.00} ms");
+              if (fc) fc.enabled = true; }
+            Done(0);
+        }
         static IEnumerator Run()
         {
             float t = Time.time;

@@ -37,7 +37,9 @@ namespace GE.Survival.CrashWatch
         [Header("The gaze beam (always seen; one ribbon, no light)")]
         public bool beamOn = true;
         public Color beamColour = new Color(0.86f, 0.93f, 1f);
-        [Tooltip("Length of the shaft from the eye, m")] public float beamLengthM = 2600f;
+        [Tooltip("The shaft runs from the eye to where it meets the ground; never longer than this, m")] public float beamLengthM = 6000f;
+        [Tooltip("The glow where it lands: strength against the beam (0 = none) / size against the end width")] [Range(0f, 3f)] public float beamLandGlow = 1f;
+        public float beamLandSizeMul = 2.2f;
         [Tooltip("Width at the eye / at its far end, m")] public float beamWidthM = 14f;
         public float beamEndWidthM = 150f;
         [Tooltip("Never thinner than this on screen, degrees")] public float beamMinDeg = 0.12f;
