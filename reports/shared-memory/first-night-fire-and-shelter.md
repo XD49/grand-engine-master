@@ -1,0 +1,14 @@
+---
+name: first-night-fire-and-shelter
+description: 12-20 DECIDED - the first night teaches fire and shelter together; the plane hull alone does not save him
+metadata:
+  type: project
+---
+
+Director, 12-20 (evening): "Yes. Night teach fire and shelter together."
+
+The crashed plane hull is a makeshift shelter (his first instinct was to hide in it), but hiding in it alone must NOT carry him through the first night. Hull (wind cover) + a fire he keeps fed inside or at its mouth = survives. Either one alone = freezes.
+
+**Why:** the Lead proposed it after CW-7 measured the hull's best spot equal to a full lean-to (3.5 m/s, feels -19.2 C in a 15 m/s blizzard): wind cover without warmth is not enough, and that is the lesson.
+
+**How to apply:** tune the crash start so hull-only and fire-only both fail before morning and hull + fed fire passes with a visible margin. Keep the crash fires dying one by one ([[watcher-walk-verdict-12-20]]) so he must carry fire or wood to the hull. Related: [[fire-easy-juggling-hard]], [[survive-one-night-goal]], [[story-v5-rebel-crash]].

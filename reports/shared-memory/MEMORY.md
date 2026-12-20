@@ -200,3 +200,4 @@
 - [Chrome downloads: standing OK](chrome-downloads-standing-ok.md) — 12-20: Lead fetches free assets via his Chrome + Google sign-in without asking; ask first only if money is involved
 - [Selling: cuts + tax](selling-cuts-and-tax.md) — 12-20: Steam 30%, Unity no share; plan as fully taxed in Thailand; Tripo + base mesh licences unchecked
 - [Watcher walk verdict 12-20](watcher-walk-verdict-12-20.md) — likes mood, right direction; hull = first shelter, real fires that die through the night, no Alt keys in test panels
+- [First night: fire + shelter](first-night-fire-and-shelter.md) — 12-20 DECIDED: hull alone freezes, fire alone freezes, hull + fed fire survives

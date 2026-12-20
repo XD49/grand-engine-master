@@ -1385,3 +1385,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 301 (12-20) CW-6 on the laptop, no freeze in windowed Play
 - Coder 2 merged cf2e0a179 -> survival/siege-join 53c89d49, both gates passed. Windowed Play, standing 180 s at the crash: worst frame 0.066 s, none over 0.1 s. So the 60 s frame is batch-only (test tool). Editor on Survival_Loop with -crashWatch, not in Play. Laptop now has ANIM-1l + CW-6. Fires and hull not checked by eye there.
 - Owed by the director: Watcher verdict from 2 km / 820 m / 300 m; eye on fires + hull; eye on crouch + climb exits (Survival_AnimMix); decision: should the hull alone save him the first night.
+
+## Update 302 (12-20 night) First night = fire + shelter together (DECIDED)
+- Director: "Yes. Night teach fire and shelter together." Memory: first-night-fire-and-shelter.md. Coder 3 ordered WORLD-CW-8: measure the three cases (hull only / fire only in the open / hull + fed fire) through the test night and tune so only the third survives. Director has not yet given the Watcher distance verdict or the bench verdict.
