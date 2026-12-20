@@ -1376,3 +1376,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 299 (12-20) WORLD-CW-6 passed on stills, sent to the laptop
 - Coder 3 cf2e0a179: hull = wind shelter (14 parts in the shelter rays; 15 m/s -> 8 m/s inside, HUD says "sheltered", still feels -22); 8 real wood fires: 3 big (logs) last to morning, 5 small die by plan at ~22:00, 23:30, 01:00, 02:30, 04:30; director's Watcher values are defaults. Start lag NOT reproduced (walk frames mean 5-6 ms). Unexplained ~60 s frozen frame once per game hour in batch runs. He would freeze where he woke by 00:57.
 - Coder 2 asked to merge + check the freeze in windowed Play (not confirmed). Coder 3 ordered CW-7: find the 60 s frame; hull vs lean-to shelter numbers.
+
+## Update 300 (12-20) WORLD-CW-7: freeze is the batch editor, hull = lean-to
+- Coder 3 a5a653cd8 (probe + facts only, no game code): the ~60 s frame sits in the batch editor's own message pump, game time does not move during it; why the editor blocks is unknown. Likely not a game bug; Coder 2's windowed check (asked with the CW-6 merge, not yet answered) settles it.
+- Hull's best spot = a full lean-to: wind 3.5 m/s, air feels -19.2 C in a 15 m/s blizzard. The -22 on the inside-hull still was the HUD of the body at the wake spot, not inside the hull.
+- Director to decide: should the hull save him through the first night (needs warmth, not only wind cover)?
