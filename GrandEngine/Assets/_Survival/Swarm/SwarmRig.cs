@@ -528,7 +528,13 @@ namespace GE.Survival.Swarm
                     {   // PILE-1 (FR12 stall, 12-20): the wall's collider stops it before its step reaches the wall's cell (1 m cells, their edges
                         // set by the site: up to a cell off the face); so it looks a shell's reach (0.6 m) ahead on its way for the wall it is up against
                         var wd = want; wd.y = 0f; wd.Normalize(); var ah = p + wd * 0.6f;
-                        if (InWindow(ah)) { int b2 = Idx(ah); if (b2 != a && wall[b2] == 1 && Press(k, p, a, b2)) continue; }
+                        int b2 = InWindow(ah) ? Idx(ah) : a;
+                        if (!(b2 != a && wall[b2] == 1) && dist > 0.1f)
+                        {   // the flow runs it along the wall (round the box): it looks toward its target too (FR12 run 3, 12-20: 0 Press calls,
+                            // or presses so broken the 0.25 s gap restarted the press each time)
+                            var at = p + to / dist * 0.6f; b2 = InWindow(at) ? Idx(at) : a;
+                        }
+                        if (b2 != a && wall[b2] == 1 && Press(k, p, a, b2)) continue;
                     }
                     if (a != b && wall[b] == 2 && open[b] != 0 && m != Mode.Drag && !(own && dist < 1.5f))
                     {

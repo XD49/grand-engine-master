@@ -130,7 +130,7 @@ namespace GE.Survival.Swarm.EditorTools
                 var f = rig.PileFaceOf(out var inD); var sd = Vector3.Cross(Vector3.up, inD); f.y = host.Ground.SurfaceHeight(f.x, f.z);
                 yield return FrShotSide(name, cam, f - inD * 5.5f + sd * 3.5f + Vector3.up * 2.2f, f - inD * 0.8f + Vector3.up * 1.0f);
             }
-            float firstOver = -1f, pressT = -1f; int overs = 0, inside = 0, cdN = 0; bool dumped = false; SwarmRig.PressN.Clear(); SwarmRig.PressSaid.Clear();
+            float firstOver = -1f, pressT = -1f; int overs = 0, inside = 0, cdN = 0; bool dumped = false; SwarmRig.PressN.Clear(); SwarmRig.PressSaid.Clear(); int joinsSeen = -1, pilesN = 0; string pilesAt = "";
             string WaveWhere()
             {   // where they are and what they do (the full run: something after FR11 may draw them off)
                 int nA = 0; float dS = 0f; var md = new System.Collections.Generic.Dictionary<SwarmRig.Mode, int>();
@@ -147,19 +147,27 @@ namespace GE.Survival.Swarm.EditorTools
                 {
                     if (firstOver < 0f && rig.ClimbsDone > cd0) firstOver = Time.time;
                     if (on && !dumped && Time.time - tw > 12f && rig.PileJoins < 4) { dumped = true; Log($"FR12 STALL at {Time.time - tw:0} s, joins {rig.PileJoins}: every body (x, z from him; the +x wall at {H:0.0} m)"); for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { var d = rig.Pos[k] - me; SwarmRig.PressN.TryGetValue(k, out int pn); SwarmRig.PressSaid.TryGetValue(k, out var ps); Log($"FR12 STALL body {k}: at ({d.x:0.00}, {d.z:0.00}), {rig.Doing[k]}, the wall at its feet {rig.WallAt(rig.Pos[k])}, the wall 0.6 m toward him {rig.WallAt(rig.Pos[k] - new Vector3(d.x, 0f, d.z).normalized * 0.6f)}, {rig.PileOfSay(k)}; Press calls {pn}, last '{ps ?? "never"}'"); } }
+                    if (rig.PileJoins != joinsSeen) { joinsSeen = rig.PileJoins; pilesAt = rig.PileList; pilesN = rig.Piles; }
                     if (Time.frameCount % 300 == 0) Log($"FR12 {n} on {on} t {Time.time - tw:0} s: piles [{rig.PileList}], joins {rig.PileJoins}, most layers {rig.PileLayerMost + 1}, collapses {rig.PileCollapses}; {WaveWhere()}");
                     if (!shotDone && rig.PileTop >= 2) { shotDone = true; yield return PileShot(shot); }
                     if (firstOver > 0f && Time.time - firstOver > 3f) break;
                     yield return null;
                 }
                 pressT = rig.FirstPressT; overs = rig.PileClimbs; cdN = rig.ClimbsDone - cd0;
+                if (on) { var ob = new System.Text.StringBuilder(); int no = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && !rig.InPile(k)) { var d = rig.Pos[k] - me; if (Mathf.Abs(d.x) < H - 0.3f && Mathf.Abs(d.z) < H - 0.3f) continue; no++; ob.Append($"({d.x:0.0}, {d.z:0.0}) "); }
+                          Log($"FR12 {n}: at the end, {no} outside the box in no pile: {ob}(not explained yet)"); }
                 for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { var d = rig.Pos[k] - me; if (Mathf.Abs(d.x) < H - 0.3f && Mathf.Abs(d.z) < H - 0.3f) inside++; }
             }
             // a: 12, on
             yield return Wave(12, 45f, true, "fr12_pile_12");
             float t12 = firstOver > 0f && pressT > 0f ? firstOver - pressT : -1f;
-            Check(t12 > 0f && overs > 0 && inside > 0 && rig.RiseSMin >= RS.pileRiseS - 0.02f && rig.RiseSMin < 9f,
-                $"FR12: 12 at the 2.4 m box, switch on (gnaw paused): first press to first over {t12:0.0} s; over from a pile {overs} (all climbs over {cdN}), inside the box {inside}; most layers {rig.PileLayerMost + 1}; joins {rig.PileJoins}; a rise took at least {rig.RiseSMin:0.00} s (setting {RS.pileRiseS:0.00})");
+            // Lead 12-20: pass/fail is the mechanism only (presses, joins, 2 layers, the rise time); getting over and how the piles split are
+            // facts (they wait on the director: merging split piles is behaviour tuning)
+            Check(pressT > 0f && rig.PileJoins >= 8 && rig.PileLayerMost + 1 >= 2 && rig.RiseSMin >= RS.pileRiseS - 0.02f && rig.RiseSMin < 9f,
+                $"FR12: 12 at the 2.4 m box, switch on (gnaw paused): presses {(pressT > 0f ? "yes" : "none")}; joins {rig.PileJoins} (8 needed); most layers {rig.PileLayerMost + 1} (2 needed); a rise took at least {rig.RiseSMin:0.00} s (setting {RS.pileRiseS:0.00})");
+            Log($"FR12 fact: someone over the 2.4 m wall: {(overs > 0 ? $"yes, {overs} from a pile, first {t12:0.0} s after the first press" : "no")} (all climbs over {cdN}), inside the box {inside}");
+            Log($"FR12 fact: piles {pilesN} at the last join (size@cell: {pilesAt})");
+            if (pilesN > 1) Log($"FR12 SPLIT: {pilesAt.Trim().Replace(" ", " + ")}");
             // b: 12, on, held under the top (climb reach 0.5 m: the top one never reaches): one base kill, then a throw off the pile
             RS.climbWallM = 0.5f; rig.Clear(); yield return Frames(2); RS.pileOn = true; rig.PileCollapses = 0; rig.PileDropped = 0;
             { var sp = OnGround(rig, me.x + 14f, me.z + 3f); CamSays(rig, me); rig.SpawnGroup(sp, me - sp, 12, SwarmRig.Shape.Clump); }
