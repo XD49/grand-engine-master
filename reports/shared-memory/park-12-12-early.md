@@ -1248,3 +1248,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 267 (12-20) animation bench on the laptop
 - Coder 2: survival/siege-join 0b132664 = ANIM-1c merged (201 files, all new, no game scene touched), 4 gates pass. Laptop editor open on Survival_AnimMix, not in Play. Waiting for the director's verdict on the animation. Note: Coder 5's gate rewrites the bench scene + Survival_GridPlay.unity when run (Coder 2 reverted) -> tell Coder 5 to stop that.
 - Coder 4: FR12 fix compiled, probes running; then the H loop (40 runs).
+
+## Update 268 (12-20) fire relight cause found, FR12 still open
+- Coder 4 aacbb0cc on coder4/pull1-wip (has siege-join 0b132664 merged): H flake cause = the gate's douse left stale heat input (Q) on far pieces refreshed every 8th step. Gate fixed, H 10/10 clean. The game's snow quench cannot carry stale Q (buried wood is zeroed each step); the one-line WoodFire.cs change is a guard only. Fire tests 76/76.
+- FR12 (pile, switch on) fails intermittently in the full FirstRaidProbe only (1 of 3); camera was not the whole cause. Coder 4 loops the probe (cap 15) with extra logging. PILE stays off.
+- Not on the laptop: f31e9599, aacbb0cc (gate/test changes + 1 guard line). Laptop = siege-join 0b132664.
+- Director still owes: animation bench verdict; rare clear spell for the Watcher yes/no.
