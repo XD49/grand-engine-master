@@ -1,0 +1,10 @@
+ANIM-1f: the left hand as a cup under the handguard (Art's Grip_L_cup). Rifle frame, cm: x + = far side (handguard faces at -2.3 and +2.3), y over the bottom face (top at +5.0).
+fingers (pose check; grip L 1.0 R 1.0, hand layers on), degrees off the bind pose: right index 62/88/62, right thumb 25/35/35, left index 0/60/90, left thumb 69/65/45; left fingers: no joint inside a box, tip at x +1.6 y +8.1 z +30.4 cm in the rifle's frame; right fingers: no joint inside a box, tip at x -3.2 y -3.2 z -6.4 cm in the rifle's frame
+  stand_ready: fold joint x +3.4 y -1.2; wrist x -6.8 y -1.2; palm middle (fold to thumb root) x -0.8; finger tip x +1.6 y +5.8; thumb tip x -9.7 y +4.9; elbow x -28.7 y -6.4; palm 0 deg off the rifle's up; wrist 0.0 cm off its place
+  stand_aim: fold joint x +3.4 y -1.2; wrist x -6.8 y -1.2; palm middle (fold to thumb root) x -0.8; finger tip x +1.6 y +5.8; thumb tip x -9.7 y +4.9; elbow x -19.3 y -24.3; palm 0 deg off the rifle's up; wrist 0.0 cm off its place
+  walk_aim: fold joint x +3.4 y -1.2; wrist x -6.8 y -1.2; palm middle (fold to thumb root) x -0.8; finger tip x +1.6 y +5.8; thumb tip x -9.7 y +4.9; elbow x -14.9 y -23.4; palm 0 deg off the rifle's up; wrist 0.0 cm off its place
+walking, aiming, 2 s: wrist at most 0.0 cm off its place, palm at most 0 deg off the rifle's up
+  walk_ready: fold joint x +3.4 y -1.2; wrist x -6.8 y -1.2; palm middle (fold to thumb root) x -0.8; finger tip x +1.6 y +5.8; thumb tip x -9.7 y +4.9; elbow x -22.5 y -12.7; palm 0 deg off the rifle's up; wrist 0.0 cm off its place
+errors 0
+foot slide: every walk and run row is within 10%
+GATE PASSED

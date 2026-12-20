@@ -45,6 +45,10 @@ namespace GE.Survival.AnimMix
             Add("left hand", "knuckle under the handguard, m", 0f, 0.04f, () => x.leftGap, v => x.leftGap = v, "0.000");
             Add("left hand", "fingers turned toward the muzzle, deg", -20f, 80f, () => x.leftFingerYaw, v => x.leftFingerYaw = v, "0");
             Add("left hand", "palm roll about the rifle, deg", -40f, 40f, () => x.leftRoll, v => x.leftRoll = v, "0");
+            Add("left hand", "cup under the handguard (0: ANIM-1d's place)", 0f, 1f, () => x.leftCup ? 1f : 0f, v => x.leftCup = v > 0.5f, "0");
+            Add("left hand", "cup: fold joint outside the far face, m", -0.01f, 0.04f, () => x.cupFoldOut, v => x.cupFoldOut = v, "0.000");
+            Add("left hand", "cup: palm bones under the bottom face, m", 0f, 0.04f, () => x.cupUnder, v => x.cupUnder = v, "0.000");
+            Add("left hand", "cup: handguard turned across the hand, deg", -20f, 60f, () => x.cupYaw, v => x.cupYaw = v, "0");
             Add("left hand", "elbow swung under the gun, share", 0f, 1f, () => x.elbowDown, v => x.elbowDown = v);
             Add("aim", "aim in / out, s", 0.02f, 0.6f, () => x.aimS, v => x.aimS = v);
             Add("aim", "aiming: spine turn onto the aim, deg", -40f, 40f, () => x.aimYawFix, v => x.aimYawFix = v, "0.0");

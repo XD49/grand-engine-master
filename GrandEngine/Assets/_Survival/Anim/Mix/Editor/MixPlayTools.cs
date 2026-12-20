@@ -130,6 +130,25 @@ namespace GE.Survival.AnimMix.EditorTools
             yield return Shot("e_after_climb_hands", 3);
         }
         static bool lookMode; public static void ClimbLook() { lookMode = true; Gate(); }
+        static bool handMode; public static void HandGate() { handMode = true; toReport = true; Gate(); }
+        static IEnumerator RunHand()
+        {
+            float tw = Time.realtimeSinceStartup;
+            while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
+            M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
+            yield return Home(); yield return Seconds(0.8f);
+            Log("ANIM-1f: the left hand as a cup under the handguard (Art's Grip_L_cup). Rifle frame, cm: x + = far side (handguard faces at -2.3 and +2.3), y over the bottom face (top at +5.0).");
+            Log(Fingers("pose check"));
+            IEnumerator Four(string tag) { Log($"  {tag}: {M.CupNote()}; palm {M.PalmUpDeg:0} deg off the rifle's up; wrist {M.LeftHandError * 100f:0.0} cm off its place"); yield return Shot($"f_{tag}_near", 7); yield return Shot($"f_{tag}_far", 8); yield return Shot($"f_{tag}_below", 9); yield return Shot($"f_{tag}_front", 10); }
+            yield return Four("stand_ready");
+            yield return GateInput.Tap(Key.V); yield return Seconds(0.8f); yield return Four("stand_aim"); yield return Shot("f_stand_aim_body", 2); yield return Shot("f_stand_aim_body_side", 1);
+            GateInput.Hold(Key.W, true); yield return Seconds(1.6f); yield return Four("walk_aim"); yield return Shot("f_walk_aim_body", 2);
+            float worst = 0f, worstPalm = 0f; for (int i = 0; i < 120; i++) { yield return null; worst = Mathf.Max(worst, M.LeftHandError); worstPalm = Mathf.Max(worstPalm, M.PalmUpDeg); }
+            Log($"walking, aiming, 2 s: wrist at most {worst * 100f:0.0} cm off its place, palm at most {worstPalm:0} deg off the rifle's up");
+            GateInput.Hold(Key.W, false); yield return GateInput.Tap(Key.V); yield return Seconds(0.6f);
+            GateInput.Hold(Key.W, true); yield return Seconds(1.6f); yield return Four("walk_ready"); GateInput.Hold(Key.W, false); yield return Seconds(0.4f);
+            if (worst > 0.03f) fails.Add("left wrist leaves its place walking");
+        }
         static IEnumerator RunLook()
         {
             float tw = Time.realtimeSinceStartup;
@@ -156,7 +175,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Application.logMessageReceived += OnLog;
             if (!File.Exists(ScenePath)) Make(); // the scene is made by its own method (menu or MakeAndQuit), not rewritten by every gate
             EditorSceneManager.OpenScene(ScenePath);
-            jobs.Clear(); jobs.Push(climbMode ? RunClimb() : lookMode ? RunLook() : clipMode ? RunClip() : Run());
+            jobs.Clear(); jobs.Push(climbMode ? RunClimb() : handMode ? RunHand() : lookMode ? RunLook() : clipMode ? RunClip() : Run());
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -187,7 +206,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"errors {errors}{(errors > 0 ? " first: " + firstError : "")}");
             Log(over.Count == 0 ? "foot slide: every walk and run row is within 10%" : "foot slide OVER 10%: " + string.Join("; ", over));
             Log(fails.Count == 0 ? "GATE PASSED" : "GATE FAILED: " + string.Join("; ", fails));
-            File.WriteAllText(Out + (climbMode ? "anim1e_climb_gate.txt" : lookMode ? "anim1_look.txt" : clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
+            File.WriteAllText(Out + (climbMode ? "anim1e_climb_gate.txt" : handMode ? "anim1f_hand_gate.txt" : lookMode ? "anim1_look.txt" : clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
             Time.captureFramerate = 0;
             EditorApplication.isPlaying = false;
             EditorApplication.delayCall += () => EditorApplication.Exit(fails.Count == 0 && errors == 0 ? 0 : 1);
@@ -496,6 +515,13 @@ namespace GE.Survival.AnimMix.EditorTools
                 var dir = view == 1 ? body.right : body.forward;
                 if (view == 6) { temp.transform.position = spinCam; temp.transform.LookAt(spinAt); cam.fieldOfView = 34f; } else
                 temp.transform.position = at + dir * 3.6f + Vector3.up * 0.25f; temp.transform.LookAt(at);
+                if (view >= 7 && view <= 10 && M.Rifle) // ANIM-1f: the left hand on the handguard, square on: 7 near side, 8 far side, 9 from below, 10 down the barrel
+                {
+                    var r = M.Rifle; var hl = M.Anim.GetBoneTransform(HumanBodyBones.LeftHand).position; var c = r.TransformPoint(new Vector3(0f, 0.03f, r.InverseTransformPoint(hl).z + 0.03f));
+                    cam.fieldOfView = 24f; cam.nearClipPlane = 0.05f;
+                    var from = view == 7 ? -r.right : view == 8 ? r.right : view == 9 ? -r.up : r.forward; float dist = view == 10 ? 0.75f : 0.8f;
+                    temp.transform.position = c + from * dist; temp.transform.rotation = Quaternion.LookRotation(-from, view == 9 ? r.forward : r.up);
+                }
                 if (view >= 3 && view <= 5) // the hands, close: 3 from the front left and above, 4 from below
                 {
                     var hl = M.Anim.GetBoneTransform(HumanBodyBones.LeftHand).position; var hr = M.Anim.GetBoneTransform(HumanBodyBones.RightHand).position; at = (hl + hr) * 0.5f;

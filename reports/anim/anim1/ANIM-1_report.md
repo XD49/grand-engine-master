@@ -2,6 +2,23 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1f (left hand: a U cup under the handguard, Art's Grip_L_cup), gaps first
+
+Bench only. Art's `Grip_L_cup` (main 837f5e12) replaces `Grip_L_foreend` for the rifle; the pose is used unchanged.
+
+Gaps:
+1. **The thumb stands away from the near face.** Its tip is 7.4 cm out from the near face (x -9.7, face at -2.3), level with the top of the handguard (4.9 of 5.0 cm). It is on the near side and points up, but it leans out like in Art's front still, more than there. Closing it onto the face is a pose change (Art's), or I turn the thumb base in code as in ANIM-1d; not done, the pose is Art's.
+2. **The palm middle is 0.8 cm to the near side of the handguard's middle**, not exactly under it: the fold joint must stay outside the far face (x +3.4, face +2.3) or the fingers sink into the handguard. The wrist is 6.8 cm out on the near side.
+3. The finger tip hooks over the top (0.8 cm above the top face, 1.6 cm in from the far face): the hook Art and the Lead accepted.
+4. Elbow: now swung fully under the line shoulder-wrist (share 1.0, straight down). Aiming it hangs 24 cm under the handguard and 15-19 cm to the near side; it cannot be directly under the gun without the upper arm crossing the chest.
+5. Judged on stills, standing and walking forward only; not looked at in strafes, crouch, aim up/down or the rolls. Numbers are bone positions, not skin.
+
+Placement (as ordered): palm flat up (0 deg off the rifle's up, standing and walking); bottom face of the handguard on the palm (palm bones 1.2 cm under it); the handguard turned 20 deg across the hand, as Art fitted; wrist 0.0 cm off its place over 2 s of walking.
+
+Numbers: `anim1f_hand_gate.txt` (GATE PASSED, 0 errors). Stills, square on to the rifle: `anim1_f_stand_aim_{near,far,below,front}.png`, `anim1_f_walk_aim_{...}.png`, also `stand_ready`, `walk_ready`, and `anim1_f_stand_aim_body*.png`. The front still (down the barrel) is the one to hold against Art's `Grip_L_cup_front.png`.
+
+Sliders (group "left hand"): cup on/off (off = ANIM-1d's place), fold joint outside the far face, palm under the bottom face, handguard turned across the hand, elbow share.
+
 ## ANIM-1e (climbing with the rifle in the right hand), gaps first
 
 Bench only: key **B** steps through the five climb clips, each on its own grey stand; Home stops. The game's Space climb (`MoveAct`) is not changed and does not use these clips yet.

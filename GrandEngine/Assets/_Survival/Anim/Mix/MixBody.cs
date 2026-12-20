@@ -64,7 +64,7 @@ namespace GE.Survival.AnimMix
         Vector2 dir = new Vector2(0f, 1f); float gaitNow, smoothY; bool haveY, wasBusy;
         string aimState = "";
         float turnT = -1f, turnDur, turnFrom, settleT, twistC; int turnSign; bool restartTurn;
-        Vector3 knuckleL, fingerL, palmL; bool haveHandL;
+        Vector3 knuckleL, fingerL, palmL, foldL, thumbRootL; bool haveHandL, haveFoldL;
         // ---- ANIM-1e: the climb ----
         Transform armR, foreR; Vector3 knuckleR, fingerR, palmR; bool haveHandR;
         MixSettings.Climb climb; Vector3 climbAt; Quaternion climbRot; float climbW, climbT0; int climbLoops; Vector3[] gunPts; Transform[] gunBoxes;
@@ -113,6 +113,15 @@ namespace GE.Survival.AnimMix
         // usual grip away from the surface; in reach of it the rifle turns flat onto it, the hand is raised onto the rifle, and
         // what is still inside the surface is pushed out along its normal (the rifle then leaves the palm by that much: the gap).
         public float ClimbGap { get; private set; }
+        // ANIM-1f: where the left hand sits on the handguard, in the rifle's frame, cm (x: + far side, y: over the bottom face)
+        public string CupNote()
+        {
+            if (!Rifle || !handL || !haveFoldL || !tipIndexL || !tipThumbL) return "no left hand frame";
+            float k = Settings.rifleLength / 0.9f, bottom = 0.0225f * k; Vector3 L(Vector3 w) => Rifle.InverseTransformPoint(w) * 100f;
+            var fold = L(handL.TransformPoint(foldL)); var wrist = L(handL.position); var ti = L(tipIndexL.position); var tt = L(tipThumbL.position); var tr = L(handL.TransformPoint(thumbRootL));
+            var el = foreL ? L(foreL.position) : Vector3.zero;
+            return $"fold joint x {fold.x:+0.0;-0.0} y {fold.y - bottom * 100f:+0.0;-0.0}; wrist x {wrist.x:+0.0;-0.0} y {wrist.y - bottom * 100f:+0.0;-0.0}; palm middle (fold to thumb root) x {(fold.x + tr.x) * 0.5f:+0.0;-0.0}; finger tip x {ti.x:+0.0;-0.0} y {ti.y - bottom * 100f:+0.0;-0.0}; thumb tip x {tt.x:+0.0;-0.0} y {tt.y - bottom * 100f:+0.0;-0.0}; elbow x {el.x:+0.0;-0.0} y {el.y - bottom * 100f:+0.0;-0.0}";
+        }
         void ClimbRifle()
         {
             var s = Settings; float k = s.rifleLength / 0.9f, half = 0.025f * k; ClimbFlatW = 0f; ClimbHandLift = 0f; ClimbGap = 0f;
@@ -185,7 +194,8 @@ namespace GE.Survival.AnimMix
             var ixL = Anim.GetBoneTransform(HumanBodyBones.LeftIndexProximal); var ltL = Anim.GetBoneTransform(HumanBodyBones.LeftLittleProximal) ?? Anim.GetBoneTransform(HumanBodyBones.LeftRingProximal) ?? Anim.GetBoneTransform(HumanBodyBones.LeftMiddleProximal);
             if (handL && ixL && thL[0])
             {
-                knuckleL = handL.InverseTransformPoint(ixL.position); var th = handL.InverseTransformPoint(thL[0].position);
+                knuckleL = handL.InverseTransformPoint(ixL.position); var th = handL.InverseTransformPoint(thL[0].position); thumbRootL = th;
+                var i2 = Anim.GetBoneTransform(HumanBodyBones.LeftIndexIntermediate); if (i2) { foldL = handL.InverseTransformPoint(i2.position); haveFoldL = true; }
                 if (ltL) { var lt = handL.InverseTransformPoint(ltL.position); fingerL = ((knuckleL + lt) * 0.5f).normalized; th = knuckleL - lt; } else fingerL = knuckleL.normalized;
                 var side = (th - fingerL * Vector3.Dot(th, fingerL)).normalized; palmL = -Vector3.Cross(fingerL, side).normalized; haveHandL = palmL.sqrMagnitude > 0.5f;
             }
@@ -426,24 +436,35 @@ namespace GE.Survival.AnimMix
                     // ANIM-1d: the fore-end sits ON the palm. Palm up under the handguard, the fingers across and a little forward,
                     // the first knuckle just past the far side, so the fingers wrap up that side and the thumb lies on the near side.
                     float k = s.rifleLength / 0.9f; var up = Rifle.up;
-                    var fT = Quaternion.AngleAxis(-s.leftFingerYaw, up) * Rifle.right; var roll = Quaternion.AngleAxis(s.leftRoll, Rifle.forward);
+                    var fT = Quaternion.AngleAxis(-(s.leftCup ? s.cupYaw : s.leftFingerYaw), up) * Rifle.right; var roll = Quaternion.AngleAxis(s.leftRoll, Rifle.forward);
                     rot = roll * Quaternion.LookRotation(fT, up) * Quaternion.Inverse(Quaternion.LookRotation(fingerL, palmL));
-                    var sock = Rifle.TransformPoint(new Vector3(s.leftAcross, 0.0225f - s.leftGap - s.leftDown, s.leftAlong) * k);
-                    goal = sock - rot * Vector3.Scale(knuckleL, handL.lossyScale);
+                    if (s.leftCup && haveFoldL)
+                    {
+                        // ANIM-1f: the U cup. The handguard's bottom face rests on the middle of the palm: the joint the fingers fold at
+                        // (Art folds at the second finger joint) stands just outside the far face, so the fingers go up that side and
+                        // the thumb, at the wrist end of the palm, goes up the near side.
+                        var sock = Rifle.TransformPoint(new Vector3(0.023f + s.cupFoldOut, 0.0225f - s.cupUnder - s.leftDown, s.leftAlong) * k);
+                        goal = sock - rot * Vector3.Scale(foldL, handL.lossyScale);
+                    }
+                    else
+                    {
+                        var sock = Rifle.TransformPoint(new Vector3(s.leftAcross, 0.0225f - s.leftGap - s.leftDown, s.leftAlong) * k);
+                        goal = sock - rot * Vector3.Scale(knuckleL, handL.lossyScale);
+                    }
                 }
                 TwoBone(armL, foreL, handL, Vector3.Lerp(handL.position, goal, ikW));
                 if (s.leftSocket && s.elbowDown > 0f)
                 {
                     // the elbow under the gun: the arm is swung about the shoulder-wrist line toward straight down
                     var ax = handL.position - armL.position; var el = foreL.position - armL.position;
-                    if (ax.sqrMagnitude > 1e-6f) { ax.Normalize(); var e = Vector3.ProjectOnPlane(el, ax); var want = Vector3.ProjectOnPlane(Vector3.down - transform.right * 0.2f, ax);
+                    if (ax.sqrMagnitude > 1e-6f) { ax.Normalize(); var e = Vector3.ProjectOnPlane(el, ax); var want = Vector3.ProjectOnPlane(s.leftCup ? Vector3.down : Vector3.down - transform.right * 0.2f, ax);
                         if (e.sqrMagnitude > 1e-6f && want.sqrMagnitude > 1e-6f) armL.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(e, want, ax) * Mathf.Clamp01(s.elbowDown) * ikW, ax) * armL.rotation; }
                 }
                 handL.rotation = Quaternion.Slerp(handL.rotation, rot, ikW);
                 PalmUpDeg = haveHandL ? Vector3.Angle(handL.rotation * palmL, Rifle.up) : -1f;
                 LeftHandError = Vector3.Distance(handL.position, goal);
                 // the left thumb up the side of the fore-end: on the side away from the fingers, pointing up the handguard
-                if (s.leftThumbUp > 0f && thL[0] && tipThumbL && tipIndexL)
+                if (s.leftThumbUp > 0f && !s.leftCup && thL[0] && tipThumbL && tipIndexL)
                 {
                     var k = s.rifleLength / 0.9f; var tp = Rifle.InverseTransformPoint(thL[0].position); float side = Rifle.InverseTransformPoint(tipIndexL.position).x > 0f ? -1f : 1f;
                     var aim = Rifle.TransformPoint(new Vector3(side * 0.037f * k, 0.058f * k, tp.z + 0.055f)); // on the side face, under the top edge, pointing up the handguard

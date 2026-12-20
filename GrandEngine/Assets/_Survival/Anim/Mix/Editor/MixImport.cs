@@ -197,7 +197,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(a => !a.name.StartsWith("__preview__"));
                 if (clip && clip.isHumanMotion) res[name] = clip; else Log($"  {name}: NOT a Humanoid clip after import");
             }
-            Log($"hand poses: {res.Count} of 4 imported as Humanoid on the clip rig's avatar: " + string.Join(", ", res.Keys));
+            Log($"hand poses: {res.Count} of 5 imported as Humanoid on the clip rig's avatar: " + string.Join(", ", res.Keys));
             return res;
         }
         static AvatarMask HandMask(string path, bool left)
@@ -361,7 +361,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 AssetDatabase.AddObjectToAsset(t, ctl); t.AddChild(a, 0f); t.AddChild(b, 1f);
                 ctl.layers[li].stateMachine.AddState("Hand").motion = t; handLayers++;
             }
-            Hand("Hand L (fingers)", "GripL", "Hand_relaxed_L", "Grip_L_foreend", HandMask(MaskL, true));
+            Hand("Hand L (fingers)", "GripL", "Hand_relaxed_L", "Grip_L_cup", HandMask(MaskL, true));
             Hand("Hand R (fingers)", "GripR", "Hand_relaxed_R", "Grip_R_pistolgrip", HandMask(MaskR, false));
             Log($"controller: {handLayers} hand layers (fingers and thumb of one hand each: relaxed .. grip)");
             EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets();
@@ -429,7 +429,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 // ---- the fit to Art's grip poses (the poses are not changed; the rifle and the left wrist's place are) ----
                 float k = set.rifleLength / 0.9f; Vector3 fwd = rot * Vector3.forward, up = rot * Vector3.up;
                 Quaternion hrRot = hr.rotation, hlRot = hl.rotation; Vector3 hrPos = hr.position, hlPos = hl.position, origin = pr;
-                hands.TryGetValue("Grip_R_pistolgrip", out var gr); hands.TryGetValue("Grip_L_foreend", out var gl);
+                hands.TryGetValue("Grip_R_pistolgrip", out var gr); hands.TryGetValue("Grip_L_cup", out var gl);
                 if (Hollow(s, gr, false, out var midR, out var axR, out _))
                 {
                     // right: the rifle keeps its line (palm to palm) and its roll; it moves so the pistol grip stands in the closed fist
@@ -470,7 +470,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     for (int i = 0; i < 3; i++) { var t = all.FirstOrDefault(x => x.name == $"mixamorig:{(left ? "Left" : "Right")}HandThumb{i + 1}"); if (!t) return new Quaternion[0]; res[i] = t.localRotation; }
                     return res;
                 }
-                set.thumbGripL = Thumb("Grip_L_foreend", true); set.thumbRelaxL = Thumb("Hand_relaxed_L", true); set.thumbGripR = Thumb("Grip_R_pistolgrip", false); set.thumbRelaxR = Thumb("Hand_relaxed_R", false);
+                set.thumbGripL = Thumb("Grip_L_cup", true); set.thumbRelaxL = Thumb("Hand_relaxed_L", true); set.thumbGripR = Thumb("Grip_R_pistolgrip", false); set.thumbRelaxR = Thumb("Hand_relaxed_R", false);
                 Log($"thumbs: Art's joint turns read from the pose files: L {set.thumbGripL.Length}/{set.thumbRelaxL.Length}, R {set.thumbGripR.Length}/{set.thumbRelaxR.Length} (3 each = found)");
                 Log($"rifle: from 'idle aiming': palms {Vector3.Distance(pr, pl):0.00} m apart; the line points {Mathf.Atan2(axis.x, axis.z) * Mathf.Rad2Deg:+0;-0;0} deg from the body's front, {Mathf.Asin(axis.y) * Mathf.Rad2Deg:+0;-0;0} deg up; right palm {pr.y:0.00} m high, head {head.position.y:0.00} m; right-hand bone scale {hr.lossyScale.x:0.###}");
             }

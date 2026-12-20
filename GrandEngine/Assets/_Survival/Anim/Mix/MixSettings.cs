@@ -42,7 +42,12 @@ namespace GE.Survival.AnimMix
         [Tooltip("...and this far under the handguard's underside, m")] public float leftGap = 0.012f;
         [Tooltip("The fingers point across the rifle, turned this much toward the muzzle, deg")] public float leftFingerYaw = 35f;
         [Tooltip("The palm rolls about the rifle's line, deg (+ tips the far side up)")] public float leftRoll = 0f;
-        [Tooltip("The left elbow is swung under the gun by this share")] public float elbowDown = 0.8f;
+        [Tooltip("The left elbow is swung under the gun by this share")] public float elbowDown = 1f;
+        [Header("Left hand (ANIM-1f: the U cup, Art's Grip_L_cup)")]
+        [Tooltip("1 = the cup: handguard's bottom on the middle of the palm, fingers up the far side, thumb up the near side; 0 = ANIM-1d's place")] public bool leftCup = true;
+        [Tooltip("The joint the fingers fold at stands this far outside the handguard's far face, m (half the finger's thickness)")] public float cupFoldOut = 0.011f;
+        [Tooltip("...and this far under the handguard's bottom face, m (the palm's thickness over its bones)")] public float cupUnder = 0.012f;
+        [Tooltip("The handguard lies turned this much across the hand, deg (Art fitted 20)")] public float cupYaw = 20f;
 
         [Header("Rifle (measured from the aiming pose by MixImport)")]
         public Vector3 gripPos; public Quaternion gripRot = Quaternion.identity;   // the rifle in the right hand's frame
