@@ -278,7 +278,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // --- the fires through the night ---
             int lastHour = -1; bool dusk = false, midn = false, dawn = false; float tStart = Time.realtimeSinceStartup; var outAt = new string[r.FireWood.Count]; var flameOutAt = new string[r.FireWood.Count];
             var ms = new List<float>(); float worst = 0f, lastR = Time.realtimeSinceStartup; var cb = Object.FindAnyObjectByType<ColdBody>(); bool froze = false;
-            while (Time.realtimeSinceStartup - tStart < 1900f)
+            while (Time.realtimeSinceStartup - tStart < (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHullOnly") >= 0 ? 5f : 1900f))
             {
                 float h = O.Clock.HourNow; int hh = Mathf.FloorToInt(h);
                 if (cb) { if (cb.Warmth < 30f && !froze) { froze = true; Say($"  !! at {O.Clock.Face} he would be freezing where he woke (warmth under 30 of 100); the probe keeps him alive from here"); } if (froze) { cb.Warmth = Mathf.Max(cb.Warmth, 60f); cb.Health = Mathf.Max(cb.Health, 60f); } }
@@ -354,6 +354,12 @@ namespace GE.Survival.CrashWatch.EditorTools
                         Say($"  01:00, {kind} (open wind {O.Snow.Weather.WindMs:0.0} m/s): {name}: feels like {rd.FeltC:0.0} C  (air {rd.AirC:0.0}, wind on him {rd.WindMs:0.0} m/s, shelter {rd.Shelter:0.00}, wind chill {rd.ChillC:0.0}, fire heat {rd.HeatC:+0.0;-0.0})");
                     }
                 }
+                {   // WORLD-CW-7: the same felt rule at the shelter a lean-to gives (the lean-to gate's own bar: bare lattice about 0.1, a full snow wall 0.9 or more at 1 m behind it)
+                    var fs = O.Snow.Settings.felt; var rdB = O.Snow.ReadingAt(bestIn); float open = O.Snow.Weather.WindMs;
+                    foreach (var (nm, sh) in new[] { ("open ground", 0f), ("a lean-to, bare lattice", 0.1f), ("a lean-to, half its snow wall", 0.5f), ("a lean-to, full snow wall", 0.9f), ("a perfect wall", 1f) })
+                    { float wnd = Felt.Wind(fs, open, bestIn.y, sh, O.Snow.ColdFloorY); Say($"  by the same rule at air {rdB.AirC:0.0} C, open wind {open:0.0} m/s: {nm} (shelter {sh:0.00}): wind on him {wnd:0.0} m/s, feels like {Felt.WindChill(rdB.AirC, wnd):0.0} C"); }
+                    Say($"  the best hull spot: in {bestPart}, {Flat(bestIn - sp).magnitude:0.0} m from where he wakes, shelter {rdB.Shelter:0.00}, wind on him {rdB.WindMs:0.0} m/s, feels like {rdB.FeltC:0.0} C; where he wakes: shelter {O.Snow.ReadingAt(sp).Shelter:0.00}, wind {O.Snow.ReadingAt(sp).WindMs:0.0} m/s, feels like {O.Snow.ReadingAt(sp).FeltC:0.0} C (fire heat {O.Snow.ReadingAt(sp).HeatC:+0.0;-0.0})");
+                }
                 Shot("cw6_inside_hull", bestIn + Vector3.up * 1.0f, bestIn + Vector3.up * 1.0f + Flat(sp - bestIn).normalized * 5f, $"from the best sheltered roofed spot in {bestPart}, eye 1.0 m");
             }
             Done(0);
@@ -380,11 +386,29 @@ namespace GE.Survival.CrashWatch.EditorTools
             In5.Begin(); if (walk) { In5.Hold(Key.W, true); In5.Hold(Key.LeftShift, true); }
             float t0 = Time.realtimeSinceStartup, tWin = t0; var ms = new List<float>(); int win = 0; int gc0 = System.GC.CollectionCount(0); var top = new double[names.Length]; var sumN = new double[names.Length]; long alloc = 0; var last = T.Player.transform.position; float walked = 0f; float stuckT = Time.realtimeSinceStartup; var stuckP = last;
             var spikes = new List<string>();
-            while (Time.realtimeSinceStartup - t0 < 160f)
+            // WORLD-CW-7: every time marker the profiler knows, to name what a very long frame was spent in
+            bool trace = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwTrace") >= 0; var all = new List<(string name, Unity.Profiling.ProfilerRecorder rec)>(); int lastFrame = Time.frameCount, traceLeft = 0; float lastUn = Time.unscaledTime;
+            if (trace)
+            {
+                var hs = new List<Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle>(); Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetAvailable(hs);
+                foreach (var h in hs) { var d = Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetDescription(h); if (d.UnitType != Unity.Profiling.ProfilerMarkerDataUnit.TimeNanoseconds) continue; var rc = new Unity.Profiling.ProfilerRecorder(h, 1, Unity.Profiling.ProfilerRecorderOptions.Default | Unity.Profiling.ProfilerRecorderOptions.CollectOnlyOnCurrentThread); rc.Start(); all.Add((d.Name, rc)); }
+                Say($"  trace: {all.Count} time markers watched on the main thread");
+            }
+            while (Time.realtimeSinceStartup - t0 < (trace ? 330f : 160f))
             {
                 In5.Tick(); float r0 = Time.realtimeSinceStartup; yield return null; float dtm = (Time.realtimeSinceStartup - r0) * 1000f; ms.Add(dtm); alloc += gcAlloc.LastValue; if (cbW) { cbW.Warmth = Mathf.Max(cbW.Warmth, 60f); cbW.Health = Mathf.Max(cbW.Health, 60f); }
                 for (int i = 0; i < names.Length; i++) { double v = recs[i].Valid ? recs[i].LastValue * 1e-6 : 0; sumN[i] += v; if (v > top[i]) top[i] = v; }
                 var p = T.Player.transform.position; walked += Flat(p - last).magnitude; last = p;
+                if (trace)
+                {
+                    if (dtm > 5000f) { traceLeft = 2; Say($"  LONG FRAME {dtm:0} ms, wall clock {System.DateTime.Now:HH:mm:ss}, {Time.realtimeSinceStartup - t0:0} s in: game frames since the last probe step {Time.frameCount - lastFrame}, game unscaled time moved {Time.unscaledTime - lastUn:0.0} s, Time.deltaTime {Time.deltaTime * 1000f:0} ms, unscaledDeltaTime {Time.unscaledDeltaTime * 1000f:0} ms, editor focused {UnityEditorInternal.InternalEditorUtility.isApplicationActive}"); }
+                    if (traceLeft > 0)
+                    {
+                        traceLeft--; var tops = new List<(string, double)>(); foreach (var (nm, rc) in all) if (rc.Valid && rc.LastValue > 20000000L) tops.Add((nm, rc.LastValue * 1e-6)); tops.Sort((a, b) => b.Item2.CompareTo(a.Item2));
+                        string w2 = ""; for (int i = 0; i < Mathf.Min(40, tops.Count); i++) w2 += $" [{tops[i].Item1} {tops[i].Item2:0}]"; Say($"    markers over 20 ms in the frame just ended ({(traceLeft == 1 ? "the long one or the one before" : "the next")}):{(w2 == "" ? " none" : w2)}");
+                    }
+                    lastFrame = Time.frameCount; lastUn = Time.unscaledTime;
+                }
                 if (walk && T.Camera && Time.realtimeSinceStartup - stuckT > 2f) { T.Camera.Yaw = Flat(p - stuckP).magnitude < 1f ? T.Camera.Yaw + 50f : Mathf.MoveTowardsAngle(T.Camera.Yaw, yaw, 25f); stuckT = Time.realtimeSinceStartup; stuckP = p; }
                 if (dtm > 50f && spikes.Count < 40)
                 {
