@@ -96,7 +96,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     for (int i = 0; i <= n; i++)
                     {
                         float t = clip.length * i / n; s.Pose(clip, t);
-                        sb.AppendLine($" {t:0.00}  {hips.position.y,6:0.00} {hips.position.z,6:0.00} | {head.position.y,5:0.00} {head.position.z,6:0.00} | {hl.position.x,5:0.00} {hl.position.y,5:0.00} {hl.position.z,6:0.00} | {hr.position.x,5:0.00} {hr.position.y,5:0.00} {hr.position.z,6:0.00} | {tl.position.y,5:0.00} {tl.position.z,6:0.00} | {tr.position.y,5:0.00} {tr.position.z,6:0.00} | {kl.position.z,6:0.00} {kr.position.z,6:0.00}");
+                        sb.AppendLine($" {t:0.00}  {hips.position.y,6:0.00} {hips.position.z,6:0.00} | {head.position.y,5:0.00} {head.position.z,6:0.00} | {hl.position.x,5:0.00} {hl.position.y,5:0.00} {hl.position.z,6:0.00} | {hr.position.x,5:0.00} {hr.position.y,5:0.00} {hr.position.z,6:0.00} | {tl.position.y,5:0.00} {tl.position.z,6:0.00} | {tr.position.y,5:0.00} {tr.position.z,6:0.00} | {kl.position.z,6:0.00} {kr.position.z,6:0.00} | hips x {hips.position.x,5:0.00} yaw {Mathf.Atan2(hips.forward.x, hips.forward.z) * Mathf.Rad2Deg,4:0} toeL x {tl.position.x,5:0.00} toeR x {tr.position.x,5:0.00}");
                     }
                 }
             }

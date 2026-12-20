@@ -4,11 +4,20 @@ body: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03_zoned.fbx: Hum
   fingers: 12 mapped: Left Thumb Proximal=LeftHandThumb1, Left Thumb Intermediate=LeftHandThumb2, Left Thumb Distal=LeftHandThumb3, Left Index Proximal=LeftHandIndex1, Left Index Intermediate=LeftHandIndex2, Left Index Distal=LeftHandIndex3, Right Thumb Proximal=RightHandThumb1, Right Thumb Intermediate=RightHandThumb2, Right Thumb Distal=RightHandThumb3, Right Index Proximal=RightHandIndex1, Right Index Intermediate=RightHandIndex2, Right Index Distal=RightHandIndex3
   skin bones not in the Humanoid map (they hold their bind pose): HeadTop_End, LeftHandThumb4, LeftHandIndex4, RightHandThumb4, RightHandIndex4, LeftToe_End, RightToe_End
 clip rig: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03.fbx (Mixamo's own T-pose file): the 49 clips copy its avatar; the zoned body has an 'Armature' node above the Hips, so its avatar cannot be copied onto the Mixamo files. The clips reach the zoned body by Humanoid retargeting.
-clips: 59 of 59 imported as Humanoid (59 on the body's avatar, 0 on their own avatar); looping: 39; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
+clips: 68 of 68 imported as Humanoid (68 on the body's avatar, 0 on their own avatar); looping: 39; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
 measure: humanScale 1.038; speed = how fast the stance foot goes back under the body, in place
   climb box                        2.27 s  once
+  climb braced drop                1.67 s  once
+  climb braced hang                1.30 s  once
+  climb braced to crouch           1.13 s  once
+  climb crouch to stand            3.33 s  once
+  climb crouch to stand rifle      1.10 s  once
   climb down                       3.43 s  once
+  climb fall landing               1.07 s  once
   climb freehang                   3.87 s  once
+  climb hard landing               2.00 s  once
+  climb idle to braced             1.27 s  once
+  climb to top                     4.00 s  once
   climb wall down                  2.00 s  loop
   climb wall up                    2.00 s  loop
   crouching turn 90 left           1.27 s  once
@@ -67,7 +76,7 @@ measure: humanScale 1.038; speed = how fast the stance foot goes back under the 
   walk right                       1.00 s  speed 1.85 m/s  going +90 deg  (stance foot 1.85, root travel 1.88 m/s)
 hand poses: 5 of 5 imported as Humanoid on the clip rig's avatar: Grip_L_cup, Grip_L_foreend, Grip_R_pistolgrip, Hand_relaxed_L, Hand_relaxed_R
 controller: 2 hand layers (fingers and thumb of one hand each: relaxed .. grip)
-controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 28 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 59 clips
+controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 37 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 68 clips
 prefab: Assets/_Survival/Anim/Mix/Mannequin_v03.prefab (a variant of the FBX: the 15 zone meshes are its children; a garment hides a zone by turning its renderer off), grey material on
 crouch: the clips' own speed, slowest of the 8 directions: 1.95 m/s; the bench crouch speed is set to it
 rifle fit, right: the rifle moved 5.8 cm so the pistol grip stands in the closed fist; the fingers' curl axis is 12 deg off the rifle's upright (the grip box leans 18)

@@ -18,14 +18,50 @@ MonoBehaviour:
     vx: -0.0077878614
     vz: 0.0010518975
     length: 2.266667
+  - name: climb braced drop
+    vx: 0.008125276
+    vz: -0.011509899
+    length: 1.6666667
+  - name: climb braced hang
+    vx: -0.01264352
+    vz: -0.016829384
+    length: 1.3000001
+  - name: climb braced to crouch
+    vx: 0.45880744
+    vz: 0.2726426
+    length: 1.1333334
+  - name: climb crouch to stand
+    vx: -0.0010098023
+    vz: -0.0016200737
+    length: 3.3333335
+  - name: climb crouch to stand rifle
+    vx: 0.07531287
+    vz: 0.02836893
+    length: 1.1
   - name: climb down
     vx: -0.009913138
     vz: 0.0026671586
     length: 3.4333334
+  - name: climb fall landing
+    vx: 0.03592736
+    vz: 0.013584638
+    length: 1.0666667
   - name: climb freehang
     vx: -0.10264178
     vz: 0.12517034
     length: 3.8666668
+  - name: climb hard landing
+    vx: -0.1394303
+    vz: -0.016183602
+    length: 2
+  - name: climb idle to braced
+    vx: 0.009922521
+    vz: 0.044347357
+    length: 1.2666668
+  - name: climb to top
+    vx: -0.028634876
+    vz: 0.056672335
+    length: 4
   - name: climb wall down
     vx: 0.25239128
     vz: -0.47640932
