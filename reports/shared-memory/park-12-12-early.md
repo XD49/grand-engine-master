@@ -1369,3 +1369,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 297 (12-20) ANIM-1l accepted, sent to the laptop
 - Coder 5 257e01fe1: crouch foot let go when the clip's foot starts forward: snap now 2-5 cm mean (biggest 9 cm forward), slide while standing up to 6% mean / 8% worst. crouch_alt set NOT steadier (kept the present set); none of Climbing A-D fits a 0.8-1.1 m box (1j chain stays; box still starts on the old clip). Not judged by eye: director's eye on the bench decides. Coder 2 asked to merge (not confirmed).
 - Coder 3 CW-6 still unpushed: hull colliders two-sided + 14 parts in the wind-shelter rays, but the tested spot read shelter 0.00; second night run + downhill walk running.
+
+## Update 298 (12-20) ANIM-1l on the laptop
+- Coder 2 merged 257e01fe1 -> survival/siege-join 82baaa0b, both gates passed (crouch snap lines match Coder 5's: mean 2-5 cm, biggest 9 cm forward); editor on Survival_Loop with -crashWatch, not in Play. Owed: director's eye on crouch + climb exits (scene Survival_AnimMix) and the Watcher verdict from 2 km / 820 m / 300 m. CW-6 still running.
