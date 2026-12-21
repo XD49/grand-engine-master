@@ -28,13 +28,13 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-cwSeed");
             if (ai >= 0 && ai + 1 < args.Length && int.TryParse(args[ai + 1], out int sd)) seed = sd;
-            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0; cw4 = System.Array.IndexOf(args, "-cw4") >= 0; cw5 = System.Array.IndexOf(args, "-cw5") >= 0; cw6 = System.Array.IndexOf(args, "-cw6") >= 0; cw6walk = System.Array.IndexOf(args, "-cw6walk") >= 0; { int a8 = System.Array.IndexOf(args, "-cw8"); cw8 = a8 >= 0; if (cw8 && a8 + 1 < args.Length) kase8 = args[a8 + 1]; }
+            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0; cw4 = System.Array.IndexOf(args, "-cw4") >= 0; cw5 = System.Array.IndexOf(args, "-cw5") >= 0; cw6 = System.Array.IndexOf(args, "-cw6") >= 0; cw6walk = System.Array.IndexOf(args, "-cw6walk") >= 0; { int a8 = System.Array.IndexOf(args, "-cw8"); cw8 = a8 >= 0; if (cw8 && a8 + 1 < args.Length) kase8 = args[a8 + 1]; } cw9 = System.Array.IndexOf(args, "-cw9") >= 0;
             outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = cw3 || cw4 || cw5 || cw6 || cw6walk || cw8 ? $"seed{seed}_" : $"cw2_seed{seed}_";
             set = CwTools.Prepare(); h0 = set.heightM; art0 = set.artSeat;
             CrashWatchRig.ForceOn = !off; CrashWatchRig.ShowOverride = -1f;
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; // in memory only
             EditorSceneManager.OpenScene(ScenePath);
-            running = true; jobs.Clear(); jobs.Push(cw8 ? Run8() : cw6walk ? Run6Walk() : cw6 ? Run6() : cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
+            running = true; jobs.Clear(); jobs.Push(cw9 ? Run9() : cw8 ? Run8() : cw6walk ? Run6Walk() : cw6 ? Run6() : cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -53,14 +53,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
-        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(cw8 ? "8" + kase8 : cw6walk ? "6walk" + (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideCrash") >= 0 ? "_nocrash" : System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideWatcher") >= 0 ? "_nowatcher" : "") : cw6 ? "6" : cw5 ? "5" : cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
+        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(cw9 ? "9" : cw8 ? "8" + kase8 : cw6walk ? "6walk" + (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideCrash") >= 0 ? "_nocrash" : System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideWatcher") >= 0 ? "_nowatcher" : "") : cw6 ? "6" : cw5 ? "5" : cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
 
         static TerrainOne T => Object.FindAnyObjectByType<TerrainOne>();
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
         static NightScene N => Object.FindAnyObjectByType<NightScene>();
         static WoodFireRig W => Object.FindAnyObjectByType<WoodFireRig>();
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        static int fog0; static bool cw3, cw4, cw5, cw6, cw6walk, cw8; static string kase8 = "a";
+        static int fog0; static bool cw3, cw4, cw5, cw6, cw6walk, cw8, cw9; static string kase8 = "a";
 
         static Camera Cam() { var fc = T.Camera; return fc ? fc.Cam : Camera.main; }
         static void Shot(string name, Vector3 camAt, Vector3 lookAt, string note)
@@ -388,6 +388,58 @@ namespace GE.Survival.CrashWatch.EditorTools
                 for (int k = 0; k < nx * nz; k++) if (seen[k] && roof[k]) { float x = x0 + (k % nx) * cell, z = z0 + (k / nx) * cell; res.Add((rr.name, new Vector3(x, T.Gen.Height(x, z), z), tall[k])); }
             }
             return res;
+        }
+        // WORLD-CW-9: the place-jump key, as the director pressed it (comma: the next stop), twice round the four stops. After each jump:
+        // health, the feet against the ground, the worst seen in the 6 s after, what he stands in. Then the 2 s cover is tried with a
+        // real drop (6 m up, inside the cover: no hurt), and the same drop after the cover (it hurts: the test bites).
+        static IEnumerator Run9()
+        {
+            float t = Time.time;
+            while ((T == null || !T.Ready || O == null || !O.Ready || W == null || !W.Ready || N == null || !N.Done) && Time.time - t < 180f) yield return null;
+            if (T == null || !T.Ready || N == null || !N.Done) { Say("the scene did not come up"); Done(2); yield break; }
+            yield return Seconds(3f);
+            var r = CrashWatchRig.I; t = Time.time;
+            while ((r == null || !r.Built || !r.CrashLaid) && Time.time - t < 240f) { r = CrashWatchRig.I; yield return null; }
+            if (r == null || !r.Built) { Say("the Watcher did not build"); Done(2); yield break; }
+            yield return Seconds(2f);
+            var w = T.Player; var body = w.GetComponent<GE.Survival.Move.MoveBody>(); var cb = Object.FindAnyObjectByType<ColdBody>(); var fh = Object.FindAnyObjectByType<GE.Survival.Camp.FallHurt>();
+            Say($"=== WORLD-CW-9, seed {T.Seed} ===  the place-jump (comma), twice round: {string.Join(" -> ", CrashWatchRig.SpotNames)}");
+            Say($"fall damage is in this scene: {(fh ? "yes" : "NO")} (health on: {cb.Cold.healthOn}); the fall tracker was found: {(r.FallTrackerFound ? "yes" : "NO")}; health at the start {cb.Health:0.0}, warmth {cb.Warmth:0.0}; falls counted so far {body.Falls}");
+            int bad = 0;
+            for (int n = 0; n < 8; n++)
+            {
+                float h0 = cb.Health; int falls0 = body.Falls; float tj = Time.realtimeSinceStartup;
+                r.Jump(r.SpotNow + 1); int k = r.SpotNow; var want = r.SpotAt(k);
+                float held = 0f; while (r.Jumping && Time.realtimeSinceStartup - tj < 20f) { held = Time.realtimeSinceStartup - tj; yield return null; }
+                var p0 = w.transform.position; float first = p0.y - w.SupportHeight(p0.x, p0.z);
+                float worstUp = first, worstDown = first, minHealth = cb.Health, t1 = Time.time; bool everAir = false;
+                while (Time.time - t1 < 6f)
+                {
+                    yield return null; var q = w.transform.position; float a = q.y - w.SupportHeight(q.x, q.z);
+                    worstUp = Mathf.Max(worstUp, a); worstDown = Mathf.Min(worstDown, a); minHealth = Mathf.Min(minHealth, cb.Health); if (!w.Grounded) everAir = true;
+                }
+                var p = w.transform.position; float sup = w.SupportHeight(p.x, p.z), surf = T.Ground.SurfaceHeight(p.x, p.z), above = p.y - sup;
+                // what he stands in: any collider other than his own and the land's chunks that overlaps his body (0.3 m wide, 0.2-1.7 m up)
+                var inside = new List<string>();
+                foreach (var c in Physics.OverlapCapsule(p + Vector3.up * 0.5f, p + Vector3.up * 1.4f, 0.3f, ~0, QueryTriggerInteraction.Ignore))
+                { if (c.transform.IsChildOf(w.transform) || c.name == "body keep-out" || c.GetComponentInParent<GE.Survival.Core.GroundChunks>() != null || c is MeshCollider mc && mc.GetComponentInParent<TerrainOne>() != null) continue; inside.Add(c.name); }
+                bool over = false; RaycastHit hit = default; foreach (var rh in Physics.RaycastAll(p + Vector3.up * 30f, Vector3.down, 29.5f - Mathf.Max(0f, surf - p.y), ~0, QueryTriggerInteraction.Ignore)) if (!rh.collider.transform.IsChildOf(w.transform) && rh.collider.name != "body keep-out" && !(rh.collider is CharacterController)) { over = true; hit = rh; }
+                bool ok = Mathf.Abs(cb.Health - h0) < 0.01f && minHealth >= h0 - 0.01f && Mathf.Abs(above) <= 0.2f && worstUp <= 0.2f && inside.Count == 0 && body.Falls == falls0 && !cb.Dying; if (!ok) bad++;
+                Say($"cycle {n / 4 + 1} jump {n % 4 + 1} -> '{CrashWatchRig.SpotNames[k]}' ({Flat(want - r.SeatAt).magnitude:0} m from the seat): {(ok ? "OK" : "BAD")}");
+                Say($"    health {h0:0.0} -> {cb.Health:0.0} (lowest in the 6 s after {minHealth:0.0}); falls counted {body.Falls - falls0}; dying {cb.Dying}");
+                Say($"    feet against the ground he stands on: {first:+0.00;-0.00} m as he was let go, {above:+0.00;-0.00} m 6 s later (highest {worstUp:+0.00;-0.00}, lowest {worstDown:+0.00;-0.00}); off the ground at any time {(everAir ? "yes" : "no")}; snow top {surf - sup:0.00} m over his feet's ground");
+                Say($"    {Flat(p - want).magnitude:0.0} m from the wanted point; inside something: {(inside.Count == 0 ? "no" : string.Join(", ", inside))}; something over his head within 30 m: {(over ? hit.collider.name + $" at {hit.point.y - p.y:0.0} m" : "no")}");
+                Say($"    the jump: {r.LastJumpLine}");
+            }
+            Say($"RESULT the eight jumps: {8 - bad} OK, {bad} BAD; health now {cb.Health:0.0}; falls counted in all {body.Falls}");
+            // the cover: 6 m up inside the 2 s after a jump -> no hurt; the same drop after the cover -> hurt (the fall rule still works)
+            { r.Jump(r.SpotNow + 1); while (r.Jumping) yield return null; yield return null;
+              float h0 = cb.Health; int f0 = body.Falls; var p = w.transform.position; float left = r.JumpGraceUntil - Time.time;
+              w.Teleport(p + Vector3.up * 2.9f, w.Yaw); yield return Seconds(1.6f);
+              Say($"the cover: lifted 2.9 m inside the cover ({left:0.0} s of it left) and dropped: health {h0:0.0} -> {cb.Health:0.0}, falls counted {body.Falls - f0} ({(Mathf.Abs(cb.Health - h0) < 0.01f && body.Falls == f0 ? "OK, no hurt" : "BAD")})");
+              yield return Seconds(2f); h0 = cb.Health; f0 = body.Falls; p = w.transform.position; w.Teleport(p + Vector3.up * 2.9f, w.Yaw); yield return Seconds(2.5f);
+              Say($"the control: the same 2.9 m drop after the cover ran out: health {h0:0.0} -> {cb.Health:0.0}, falls counted {body.Falls - f0}, the last drop read {body.LastDropM:0.00} m, hurt {body.LastFallHurt:0.0} ({(cb.Health < h0 - 0.01f ? "the fall rule still hurts" : "NO HURT: the control did not bite")})"); }
+            Done(0);
         }
         // one night with the body standing in one place: a = the hull's best spot, no fire; b = beside a big fire in the open, fed; c = the hull's best spot with a fire, fed the same
         static IEnumerator Run8()

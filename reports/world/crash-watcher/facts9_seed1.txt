@@ -1,0 +1,45 @@
+=== WORLD-CW-9, seed 1 ===  the place-jump (comma), twice round: crash site -> 2 km -> 820 m -> 300 m
+fall damage is in this scene: yes (health on: True); the fall tracker was found: yes; health at the start 100.0, warmth 100.0; falls counted so far 0
+cycle 1 jump 1 -> '2 km' (2000 m from the seat): OK
+    health 100.0 -> 100.0 (lowest in the 6 s after 100.0); falls counted 0; dying False
+    feet against the ground he stands on: +0.05 m as he was let go, +0.04 m 6 s later (highest +0.05, lowest +0.04); off the ground at any time no; snow top 0.20 m over his feet's ground
+    0.0 m from the wanted point; inside something: no; something over his head within 30 m: no
+    the jump: held 7 frames (2.34 s); the land's own height 15.96, the ground under the spot 16.11, feet put at 16.16; the old jump would have put his feet at 16.11 (+0.00 m against the ground)
+cycle 1 jump 2 -> '820 m' (820 m from the seat): OK
+    health 100.0 -> 100.0 (lowest in the 6 s after 100.0); falls counted 0; dying False
+    feet against the ground he stands on: +0.05 m as he was let go, +0.13 m 6 s later (highest +0.14, lowest +0.05); off the ground at any time no; snow top 0.20 m over his feet's ground
+    0.0 m from the wanted point; inside something: no; something over his head within 30 m: no
+    the jump: held 7 frames (1.78 s); the land's own height 182.36, the ground under the spot 182.51, feet put at 182.56; the old jump would have put his feet at 64.81 (-117.71 m against the ground)
+cycle 1 jump 3 -> '300 m' (300 m from the seat): OK
+    health 100.0 -> 100.0 (lowest in the 6 s after 100.0); falls counted 0; dying False
+    feet against the ground he stands on: +0.05 m as he was let go, +0.05 m 6 s later (highest +0.05, lowest +0.05); off the ground at any time no; snow top 0.20 m over his feet's ground
+    0.0 m from the wanted point; inside something: no; something over his head within 30 m: no
+    the jump: held 7 frames (0.84 s); the land's own height 238.43, the ground under the spot 238.58, feet put at 238.63; the old jump would have put his feet at 296.20 (+57.62 m against the ground)
+cycle 1 jump 4 -> 'crash site' (2225 m from the seat): OK
+    health 100.0 -> 100.0 (lowest in the 6 s after 100.0); falls counted 0; dying False
+    feet against the ground he stands on: +0.05 m as he was let go, +0.04 m 6 s later (highest +0.05, lowest +0.04); off the ground at any time no; snow top 0.20 m over his feet's ground
+    0.0 m from the wanted point; inside something: no; something over his head within 30 m: no
+    the jump: held 7 frames (6.49 s); the land's own height 17.26, the ground under the spot 17.41, feet put at 17.46; the old jump would have put his feet at 290.29 (+272.88 m against the ground)
+cycle 2 jump 1 -> '2 km' (2000 m from the seat): OK
+    health 100.0 -> 100.0 (lowest in the 6 s after 100.0); falls counted 0; dying False
+    feet against the ground he stands on: +0.05 m as he was let go, +0.04 m 6 s later (highest +0.05, lowest +0.04); off the ground at any time no; snow top 0.20 m over his feet's ground
+    0.0 m from the wanted point; inside something: no; something over his head within 30 m: no
+    the jump: held 7 frames (2.39 s); the land's own height 15.96, the ground under the spot 16.11, feet put at 16.16; the old jump would have put his feet at 16.11 (+0.00 m against the ground)
+cycle 2 jump 2 -> '820 m' (820 m from the seat): OK
+    health 100.0 -> 100.0 (lowest in the 6 s after 100.0); falls counted 0; dying False
+    feet against the ground he stands on: +0.05 m as he was let go, +0.13 m 6 s later (highest +0.14, lowest +0.05); off the ground at any time no; snow top 0.20 m over his feet's ground
+    0.0 m from the wanted point; inside something: no; something over his head within 30 m: no
+    the jump: held 7 frames (1.82 s); the land's own height 182.36, the ground under the spot 182.51, feet put at 182.56; the old jump would have put his feet at 64.81 (-117.71 m against the ground)
+cycle 2 jump 3 -> '300 m' (300 m from the seat): OK
+    health 100.0 -> 100.0 (lowest in the 6 s after 100.0); falls counted 0; dying False
+    feet against the ground he stands on: +0.05 m as he was let go, +0.05 m 6 s later (highest +0.05, lowest +0.05); off the ground at any time no; snow top 0.20 m over his feet's ground
+    0.0 m from the wanted point; inside something: no; something over his head within 30 m: no
+    the jump: held 7 frames (0.84 s); the land's own height 238.43, the ground under the spot 238.58, feet put at 238.63; the old jump would have put his feet at 296.20 (+57.62 m against the ground)
+cycle 2 jump 4 -> 'crash site' (2225 m from the seat): OK
+    health 100.0 -> 100.0 (lowest in the 6 s after 100.0); falls counted 0; dying False
+    feet against the ground he stands on: +0.05 m as he was let go, +0.04 m 6 s later (highest +0.05, lowest +0.04); off the ground at any time no; snow top 0.20 m over his feet's ground
+    0.0 m from the wanted point; inside something: no; something over his head within 30 m: no
+    the jump: held 7 frames (6.47 s); the land's own height 17.26, the ground under the spot 17.41, feet put at 17.46; the old jump would have put his feet at 290.29 (+272.88 m against the ground)
+RESULT the eight jumps: 8 OK, 0 BAD; health now 100.0; falls counted in all 0
+the cover: lifted 2.9 m inside the cover (2.0 s of it left) and dropped: health 100.0 -> 100.0, falls counted 0 (OK, no hurt)
+the control: the same 2.9 m drop after the cover ran out: health 100.0 -> 90.5, falls counted 1, the last drop read 2.90 m, hurt 9.5 (the fall rule still hurts)

@@ -54,9 +54,75 @@ namespace GE.Survival.CrashWatch
         // put him at a spot, facing the Watcher (0 the crash site, 1 2 km, 2 820 m, 3 300 m from its seat, on the line to the crash site)
         public void Jump(int i)
         {
-            if (!Built || !one || one.Move == null) return; i = ((i % SpotsM.Length) + SpotsM.Length) % SpotsM.Length; SpotNow = i;
-            var at = SpotAt(i); var f = Flat(SeatAt - at); one.Move.Place(at, Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg);
+            if (!Built || !one || one.Move == null || !T || !T.Player) return; i = ((i % SpotsM.Length) + SpotsM.Length) % SpotsM.Length; SpotNow = i;
+            if (jumpCo != null) StopCoroutine(jumpCo); jumpCo = StartCoroutine(JumpTo(SpotAt(i)));
         }
+        // ---- WORLD-CW-9 (director's play: the jump dropped him from high above and the fall killed him) ----
+        // The old jump put his feet on the ground data's height at the target BEFORE the ground window had moved there (the old
+        // window's edge height), so he fell from that to the real ground. Now: he is held at the generator's own height there (no
+        // gravity, no walking) until the window has moved and the ground under the spot stands still, then his feet are put on it.
+        // No fall counts while he is held and for JumpGraceS after (the fall tracker is cleared every frame).
+        public const float JumpGraceS = 2f, JumpHoldMaxS = 8f;
+        public bool Jumping { get; private set; }             // held, waiting for the ground
+        public int JumpsDone { get; private set; }
+        public float JumpGraceUntil { get; private set; } = -1f;
+        public string LastJumpLine { get; private set; } = "";
+        public bool FallTrackerFound => fallTopF != null && fallGroundF != null;
+        Coroutine jumpCo; Core.Walker heldW; Move.MoveBody jumpBody;
+        static readonly System.Reflection.FieldInfo fallTopF = typeof(Move.MoveBody).GetField("fallTop", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance),
+            fallGroundF = typeof(Move.MoveBody).GetField("fallGround", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        // nothing stands over the spot (a rock, a tree, the hull): a ray from 30 m up reaches the ground's own surface
+        bool SpotClear(Core.Walker w, Vector3 at, float ground)
+        {
+            float top = Mathf.Max(ground, T.Ground != null ? T.Ground.SurfaceHeight(at.x, at.z) : ground) + 0.45f;
+            foreach (var h in Physics.RaycastAll(new Vector3(at.x, top + 30f, at.z), Vector3.down, 30f, ~0, QueryTriggerInteraction.Ignore))
+                if (!(h.collider is CharacterController) && h.collider.name != "body keep-out" && !h.collider.transform.IsChildOf(w.transform)) return false; // (his own body and the hold's keep-out capsule that follows him are not things)
+            return true;
+        }
+        IEnumerator JumpTo(Vector3 at)
+        {
+            var w = T.Player; var f = Flat(SeatAt - at); float yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+            float oldWay = w.SupportHeight(at.x, at.z), gen = T.Gen.Height(at.x, at.z); // where the old jump put his feet; the land's own height there
+            Jumping = true; heldW = w; w.enabled = false; // held: nothing walks him and nothing pulls him down
+            var hold = new Vector3(at.x, gen + 0.05f, at.z); w.Teleport(hold, yaw); if (T.Camera) T.Camera.ResetView(yaw);
+            float t0 = Time.unscaledTime, last = float.NaN, h = gen; int steady = 0, frames = 0; bool timedOut = false;
+            while (true)
+            {
+                yield return null; frames++;
+                if (!w) { Jumping = false; heldW = null; yield break; }
+                w.transform.position = hold; // nothing may carry him off while he waits
+                h = w.SupportHeight(at.x, at.z); steady = !float.IsNaN(last) && Mathf.Abs(h - last) < 0.005f ? steady + 1 : 0; last = h;
+                // ready: the ground's height at the spot has stood still for 6 frames (the window moved in the first frame) and a ray
+                // down finds the land's collider there (its chunk is drawn and baked)
+                bool solid = Physics.Raycast(new Vector3(at.x, h + 6f, at.z), Vector3.down, out var hit, 12f, ~0, QueryTriggerInteraction.Ignore);
+                if (frames >= 3 && steady >= 6 && solid) break;
+                if (Time.unscaledTime - t0 > JumpHoldMaxS && frames >= 90) { timedOut = true; break; } // (both: one long frame is not a wait) // the walker's own floor still holds him at the ground's height
+            }
+            // not inside a rock, a tree or the hull: the nearest clear point on rings of 1.5 m around the spot
+            var put = at; float moved = 0f;
+            if (!SpotClear(w, at, h))
+            {
+                bool found = false;
+                for (int ring = 1; ring <= 8 && !found; ring++) for (int k = 0; k < 12 && !found; k++)
+                {
+                    float a = k * Mathf.PI / 6f, r = ring * 1.5f; var c = new Vector3(at.x + Mathf.Sin(a) * r, 0f, at.z + Mathf.Cos(a) * r);
+                    if (SpotClear(w, c, w.SupportHeight(c.x, c.z))) { put = c; moved = r; found = true; }
+                }
+            }
+            w.enabled = true; one.Move.Place(put, yaw); if (T.Camera) T.Camera.Yaw = yaw; // feet on the ground there (+0.05 m), speed zero, the view behind him
+            Jumping = false; heldW = null; JumpGraceUntil = Time.time + JumpGraceS; JumpsDone++; jumpCo = null; ClearFall();
+            float feet = w.transform.position.y;
+            LastJumpLine = $"held {frames} frames ({Time.unscaledTime - t0:0.00} s){(timedOut ? ", TIMED OUT waiting for the ground" : "")}; the land's own height {gen:0.00}, the ground under the spot {h:0.00}, feet put at {feet:0.00}; the old jump would have put his feet at {oldWay:0.00} ({oldWay - h:+0.00;-0.00} m against the ground){(moved > 0f ? $"; the spot was under something, moved {moved:0.0} m aside" : "")}";
+            Debug.Log("CW jump: " + LastJumpLine);
+        }
+        // the fall tracker forgets (MoveBody's own fields; Move/ is not ours to edit, so by reflection: FallTrackerFound says it works)
+        void ClearFall()
+        {
+            if (!jumpBody && T && T.Player) jumpBody = T.Player.GetComponent<Move.MoveBody>();
+            if (!jumpBody || !FallTrackerFound) return;
+            fallTopF.SetValue(jumpBody, float.NaN); fallGroundF.SetValue(jumpBody, float.NaN);
+        }
+        void JumpLate() { if (Jumping || Time.time < JumpGraceUntil) ClearFall(); }
         public bool ClearAirOn { get; private set; } int fogWas;
         // no fog at all by day, to compare (the game has no weather that does this): the day fog off and the land's own haze pushed out
         public void ClearAir(bool on)
@@ -64,7 +130,7 @@ namespace GE.Survival.CrashWatch
             if (on == ClearAirOn || !T) return; ClearAirOn = on;
             if (on) { fogWas = T.FogMode; T.SetFog(2); ProbeClearAir = true; } else { ProbeClearAir = false; T.SetFog(fogWas); }
         }
-        void OnDestroy() { if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); }
+        void OnDestroy() { if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
         OneRig one; NightScene ns; WoodFireRig fire;
         WoodFire laidW; int laidRestarts = -1;
 
@@ -441,6 +507,7 @@ namespace GE.Survival.CrashWatch
 
         void LateUpdate()
         {
+            JumpLate();
             if (ProbeClearAir) { RenderSettings.fogStartDistance = 4000f; RenderSettings.fogEndDistance = 30000f; }
             if (!Built || hideWatcher) return;
             float day = one && one.Clock != null ? one.Clock.Light : 1f;
