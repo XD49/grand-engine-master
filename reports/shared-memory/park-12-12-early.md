@@ -1393,3 +1393,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 3 ad8197dac (measure only; seed 1, 6 m/s blizzard from 00:00): (a) hull alone, no fire: dead 22:05. (b) fed 2-log fire in the open: fine until the blizzard at 00:00, shivering 01:12, dead 03:21. (c) same fire 1.3 m from him in the hull nose (41 m from where he wakes): warmth 100 all night, feels +5 C in the blizzard, never cold.
 - Lead's read: (c) has no tension. Only 2 logs were needed all night (00:25, 04:32), wood 80% left at morning, so "keep it fed" asks nothing. A fire can be lit in the hull today (flame shelter 0.97; the hull does not count as a roof for snow on the wood). Not checked: does the hull burn, smoke.
 - Put to the director: make the night ask for work in the hull (faster wood burn or smaller fire room), or accept an easy first night as the tutorial. Not yet answered. CW-8 not merged to the laptop (measure only).
+
+## Update 304 (12-22)
+- WORLD-CW-9 f7366b7b6 (place-jump never drops him; held until ground loaded) merged, laptop siege-join = f7366b7b. Known: ~10 s stall jumping back to the crash site (test tool only, no fix ordered); 820 m stop showed dark grey screen in Coder 2 run (not judged).
+- Director verdict: Watcher world OK now (placeholder accepted).
+- Still open for him: how hard the hull+fire night should be (Lead recommends ~5-6 wood trips); eye on Survival_AnimMix (crouch feet, climb exits, dodge).
+- All coders idle.

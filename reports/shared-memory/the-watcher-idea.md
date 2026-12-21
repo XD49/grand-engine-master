@@ -31,3 +31,5 @@ Lead's proposal given the same night (his answer pending): "wrong" = a systemic 
 
 ## Director's placeholder look values (12-20, laptop panel)
 body through day fog 0.01, body at night 0.00, far mountains 0.60, eye glow day 0.30 / night 0.65, beam brightness day 0.25 / night 0.10, beam width at the eye 80 m (slider max) / at the ground 160 m, landing glow 1.0, height 1000 m. He called them "placeholder": dimmer and much wider at the eye than the coder's defaults.
+
+**12-22 verdict:** director played the Watcher world on the laptop (siege-join f7366b7b, his panel values as defaults) and said "I think the watcher world. Im okay now". Accepted as the placeholder look; no changes asked.
