@@ -1399,3 +1399,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director verdict: Watcher world OK now (placeholder accepted).
 - Still open for him: how hard the hull+fire night should be (Lead recommends ~5-6 wood trips); eye on Survival_AnimMix (crouch feet, climb exits, dodge).
 - All coders idle.
+
+## Update 305 (12-22)
+- Director: "Yes, 5-6 trips". WORLD-CW-10 ordered from Coder 3 (hull+fire night needs 5-6 feeds; miss one = shivering, miss two = danger; three cases stay fail/fail/pass; also measure hull catching fire + smoke). Awaiting facts; then gate, then Coder 2 pulls.

@@ -12,3 +12,5 @@ The crashed plane hull is a makeshift shelter (his first instinct was to hide in
 **Why:** the Lead proposed it after CW-7 measured the hull's best spot equal to a full lean-to (3.5 m/s, feels -19.2 C in a 15 m/s blizzard): wind cover without warmth is not enough, and that is the lesson.
 
 **How to apply:** tune the crash start so hull-only and fire-only both fail before morning and hull + fed fire passes with a visible margin. Keep the crash fires dying one by one ([[watcher-walk-verdict-12-20]]) so he must carry fire or wood to the hull. Related: [[fire-easy-juggling-hard]], [[survive-one-night-goal]], [[story-v5-rebel-crash]].
+
+**12-22 DECIDED:** the hull + fire night must ask for work: about 5-6 wood trips through the night (was 2 logs, no tension). Ordered as WORLD-CW-10 from Coder 3 (crash-site lever preferred over the global burn rate).
