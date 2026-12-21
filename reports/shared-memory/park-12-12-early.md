@@ -1405,3 +1405,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 306 (12-22)
 - Director eyed climbs on Survival_AnimMix: 4 notes (hand on air, camera not following, interrupt/unfair lock, free-hang leg pop) -> ANIM-1m ordered from Coder 5. Crouch feet + dodge verdicts still owed. CW-10 running at Coder 3. Director is sick, going to sleep.
+
+## Update 307 (12-22)
+- ANIM-1m 44a3ae6c8 (Coder 5): hands planted, camera rides hips, let-go + cut outs, leg pop 135 cm -> <4 cm. Gate RED one line (wall up foot 3.5 cm); knees 3.2-4.6 cm on four climbs (coder set own 5 cm knee limit); drop-to-hang not built; climb-to-top right hand honest only first half (clip expects a rail 0.6 m over the top: trim or add rail = Art+Lead call); cut saves little (3.3 of 4.4 s); touches Core/FollowCamera.cs (optional Follow). Lead accepted for his eye; Coder 2 ordered to merge + windowed check. CW-10 still running at Coder 3.
