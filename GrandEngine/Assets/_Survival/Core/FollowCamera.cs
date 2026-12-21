@@ -9,6 +9,9 @@ namespace GE.Survival.Core
     {
         public CameraSettings Settings;
         public Walker Target;
+        // ANIM-1m (opt-in): where the target is for the camera, when its body is carried away from the walker (a climb clip). Null = the walker's own place, as before.
+        public System.Func<Vector3> Follow;
+        Vector3 TargetAt => Follow != null ? Follow() : Target.transform.position;
         public float Yaw, Pitch;
         // S0-MOVE-3 (opt-in): the drawn snow top. The sphere casts hit colliders only, and a sinking walker's collider is the firm
         // support under the loose snow, so without this the camera can sit inside the snow. Null (default) = as before.
@@ -84,9 +87,9 @@ namespace GE.Survival.Core
         Vector3 PoseFor(float k, Quaternion rot, float run, CameraSettings s)
         {
             float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k);
-            var pivot = Target.transform.position + Vector3.up * up + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * right;
+            var pivot = TargetAt + Vector3.up * up + Quaternion.Euler(0f, Yaw, 0f) * Vector3.right * right;
             float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run);
-            var head = Target.transform.position + Vector3.up * Mathf.Min(up, Target.Settings != null ? Target.Settings.height * 0.9f : 1.6f);
+            var head = TargetAt + Vector3.up * Mathf.Min(up, Target.Settings != null ? Target.Settings.height * 0.9f : 1.6f);
             // keep the camera out of the ground: cast from the head to the pivot, then from the pivot backwards
             var dir = pivot - head; float len = dir.magnitude;
             if (len > 0.01f && Cast(head, s.castRadius, dir / len, out var hit, len))

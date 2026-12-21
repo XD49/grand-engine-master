@@ -79,7 +79,12 @@ namespace GE.Survival.AnimMix
         [Tooltip("A released foot blends back onto the clip in, s")] public float lockBlendOut = 0.12f;
         [Tooltip("Crouched: the down band and the slow speed are this many times wider")] public float crouchLockLoose = 2f;
         [Tooltip("ANIM-1j. Crouched: a held foot may be this many times further from the clip's toe before it is let go (the bent legs have the reach)")] public float crouchLockReach = 1f;
-        [Tooltip("ANIM-1l. Crouched, when a held foot is let go: 0 = as walking (lifted, fast, or pulled too far); 1 = also as soon as the clip's foot starts forward with the body (its swing begins, low as it is); 2 = only when the clip's foot has lifted (or 45 cm away)")] public int crouchRelease = 1;
+        [Tooltip("ANIM-1l. Crouched, when a held foot is let go: 0 = as walking (lifted, fast, or pulled too far); 1 = also as soon as the clip's foot starts forward with the body (its swing begins, low as it is); 2 = only when the clip's foot has lifted (or 45 cm away)")] public bool climbHands = true;
+        [Tooltip("ANIM-1m. A raised hand that the climb clip holds still off the surface (the clip was made for a hold that our ledge does not have) is planted on the ledge's top, edge or face while the arm can reach it; blended in and out over this long, s")] public float climbHandS = 0.15f;
+        [Tooltip("ANIM-1m. Climb To Top: the right hand is on the top's edge from this to this second of the clip (the clip has it on a hold 0.6 m higher), this far to the side of his shoulder, m, blended over this long, s")] public float climbTopHandFrom = 0.3f, climbTopHandTo = 2.25f, climbTopHandSide = 0.22f, climbTopHandS = 0.3f;
+        [Tooltip("ANIM-1m. In a climb the camera's target rides the body, smoothed over this long, s; after the climb it eases back to the walker over the second, s")] public float climbCamS = 0.12f, climbCamBackS = 0.2f;
+        [Tooltip("ANIM-1m. A climb cut short by a move or dodge input (feet planted) blends to the rifle idle over this long, s; let go with the drop key, the body is back with the walker over the second, s")] public float climbCutBlendS = 0.18f, climbDropS = 0.2f;
+        [Tooltip("ANIM-1l. Crouched, when a held foot is let go: 0 = as walking; 1 = when the clip's foot begins its swing; 2 = only when lifted")] public int crouchRelease = 1;
         [Tooltip("Rule 1: the swing has begun when the clip's toe goes the body's way at over this share of his speed, two frames running")] public float crouchSwingShare = 0.15f;
         public bool groundFeet = true;
         [Tooltip("The hips drop at most this far so the lower foot reaches its ground, m")] public float maxHipDrop = 0.12f;

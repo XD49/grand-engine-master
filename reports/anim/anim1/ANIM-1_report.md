@@ -2,6 +2,86 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1m (Lead, 12-22: the director's four notes on the climbs)
+
+Gaps first.
+- The gate is RED on one line. Climb wall up: a foot changes its motion by 3.5 cm in one frame at a change of clip (limit 3 cm). I did not get it lower.
+- Knees are over 3 cm on four climbs (3.2 to 4.6 cm). Feet alone are under 3 cm on five of six. I set a separate knee limit of 5 cm in the gate so it still catches a pop. That limit is mine, not the Lead's.
+- "Drops to hang" is not built. The drop key always lets him fall to the ground under him.
+- Climb down has no out for its first 1.10 s (he is turning over the edge). Climb to top has no out for 0.88 s in the middle (2.38 to 3.27 s: over the top, feet not down yet). Both are under 1.2 s.
+- The cut saves little on the long clips. The feet are only down late, so the cut comes at 3.3 s of 4.4 s on climb to top.
+- When cut or dropped, the legs change faster than 3 cm a frame (4 to 31 cm). That is the price of leaving at once. The gate checks the uncut climb only.
+- Wall down: the camera target is 1.30 m from the body at the start and travels 19 cm in a frame there. He is placed on top of the wall before he climbs down; that start is a bench placement, not a hand-over.
+- One shared file is touched: `Core/FollowCamera.cs`. It gains an optional `Follow` function. When it is empty the camera works as before. Only the bench sets it.
+- Nothing was run windowed and nobody has watched it by eye. All numbers come from the batch bench.
+
+### 1. Hands in the air
+
+What each clip expects, measured on the clip itself.
+
+| climb | hand | what the clip expects | now |
+|---|---|---|---|
+| climb to top | right | a hold about 0.6 m over the top at the edge, for 1.6 s (0.7 to 2.3 s): a rail or a sill | told to the top's edge beside his shoulder from 0.3 to 2.25 s; the edge is out of the arm's reach by up to 48 cm late in the pull, so the arm ends straight down at the edge |
+| climb to top | left | on the top; at 1.8 to 2.2 s it passes 0.6 m over it while moving | left as it is (it is moving, not gripping) |
+| climb free hang | both | an edge about 20 cm further out than our slab's | planted on our edge |
+| climb box | both | on the top; raised at the end only because he stands up with the rifle | nothing to fix |
+| wall up, wall down, climb down | both | on the wall or the top | nothing to fix |
+
+After: the bench finds no still, raised hand more than 12 cm off the surface for 0.2 s or more, on any climb.
+The right hand in climb to top is honest only for the first half of the pull. For the second half I would rather trim that move or add a real rail to the ledge; that is an Art and Lead call.
+Still sheet: `anim1m_hand_on_top.jpg`.
+
+### 2. Camera follows the body
+
+The camera target now rides the hips, smoothed over 0.12 s, and eases back to the walker over 0.2 s.
+"Before" is the plain jump of the target in one frame. "After" gives the fastest it travels in a frame and the biggest sudden change.
+
+| climb | before: jump in one frame | before: furthest from body | after: fastest travel a frame | after: sudden change | after: furthest from body |
+|---|---|---|---|---|---|
+| climb to top | 230 cm | 2.11 m | 2.4 cm | 0.8 cm | 0.16 m |
+| climb box | 149 cm | 1.39 m | 3.3 cm | 0.5 cm | 0.22 m |
+| climb free hang | 251 cm | 2.50 m | 3.2 cm | 0.5 cm | 0.22 m |
+| wall up | 394 cm | 3.93 m | 4.6 cm | 0.5 cm | 0.31 m |
+| wall down | 29 cm | 2.44 m | 19.3 cm | 2.5 cm | 1.30 m |
+| climb down | 108 cm | 1.01 m | 2.7 cm | 0.6 cm | 0.18 m |
+
+### 3. Locked time and the outs
+
+Keys on the bench: S lets go; any move key, Space or Left Ctrl cuts.
+Let go: offered while his hips are out in front of the face and his feet are not down. He falls, with control back in 0.2 s.
+Cut: offered once both feet are down and his hips are over them. It blends to idle in 0.18 s.
+
+| climb | before: key to control = locked | after, uncut | longest with no out | cut taken as early as possible | let go at the first chance |
+|---|---|---|---|---|---|
+| climb to top | 4.38 s | 4.37 s | 0.88 s | 3.43 s | 0.62 s |
+| climb box | 3.63 s | 3.58 s | 0.35 s | 2.88 s | 0.62 s |
+| climb free hang | 4.30 s | 4.28 s | 0.37 s | 3.60 s | 0.62 s |
+| wall up (2 cycles) | 6.00 s | 5.92 s | 0.38 s | 5.05 s | 0.63 s |
+| wall down (2 cycles) | 5.57 s | 5.50 s | 0.35 s | 4.62 s | 0.63 s |
+| climb down | 3.47 s | 3.45 s | 1.10 s | 2.22 s | 1.10 s |
+
+The 0.6 s in the last column is when the test pressed the key, not a lock; the bench reports 0.03 s with no out there.
+No chain holds him over 1.2 s without an out, so no clip needs speeding up. I would not speed any of them up.
+
+### 4. The leg pop
+
+Cause: at the first frame of the last blend the walker is moved to where he ends. The stepping foot's start was read off the bone in that same frame, so the leg was thrown to a goal up to 1.6 m away.
+Fix: the step starts from where the toe really was. The step's rise, travel and fall now overlap and ease. A long step takes longer. A straight leg has a fixed bend direction, so the knee no longer flicks sideways.
+A side effect found by the gate and fixed: after a let-go the crouch foot lock held nothing for about 20 s.
+
+Biggest change of a frame's motion at the hand-overs, uncut climb:
+
+| climb | before | after, feet | after, feet and knees |
+|---|---|---|---|
+| climb to top | 135 cm | 2.8 cm | 3.2 cm |
+| climb box | 11.0 cm | 2.6 cm | 2.8 cm |
+| climb free hang | 166 cm | 2.6 cm | 3.7 cm |
+| wall up | 16 cm | 3.5 cm | 4.6 cm |
+| wall down | 58 cm | 2.8 cm | 3.2 cm |
+| climb down | 46 cm | 1.6 cm | 1.6 cm |
+
+Gate: `anim1_gate.txt`. Main table and crouch feet pass. Climb exits fail on the wall up foot (3.5 cm).
+
 ## ANIM-1l (Lead: crouch_alt set, let-go cure, Climbing A-D for the box)
 
 Gaps first.

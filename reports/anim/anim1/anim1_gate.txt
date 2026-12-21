@@ -10,54 +10,54 @@ aim up: camera pitch -33 deg, rifle line +37 deg up, left wrist 0.0 cm off
 aim down: camera pitch 40 deg, rifle line -34 deg up, left wrist 0.0 cm off
 foot slide (the planted foot's speed over the ground / the body's speed), 2.2 s each after 1.4 s to settle:
   row                      speed  gait  playback  clips cover  slide m/s  slide %  (along the way)  planted frames
-  walk forward                         2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)        102    held 57% of foot-frames, 5 let go (0 pulled off)
-  walk forward right                   2.18   0.00  x1.15     1.88        0.00       0%    (+0.00)         13    held 55% of foot-frames, 5 let go (0 pulled off)
+  walk forward                         2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)        101    held 57% of foot-frames, 5 let go (0 pulled off)
+  walk forward right                   2.18   0.00  x1.15     1.88        0.00       0%    (+0.00)         11    held 55% of foot-frames, 5 let go (0 pulled off)
   walk right                           2.18   0.00  x1.17     1.85        0.00       0%    (+0.00)         44    held 59% of foot-frames, 5 let go (0 pulled off)
   walk backward right                  2.18   0.00  x1.14     1.91        0.01       0%    (-0.01)         75    held 56% of foot-frames, 5 let go (0 pulled off)
   walk backward                        2.18   0.00  x1.10     1.98        0.04       2%    (-0.01)        107    held 56% of foot-frames, 8 let go (0 pulled off)
   walk backward left                   2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         18    held 58% of foot-frames, 5 let go (0 pulled off)
   walk left                            2.18   0.00  x1.15     1.89        0.01       1%    (+0.01)         49    held 57% of foot-frames, 5 let go (0 pulled off)
-  walk forward left                    2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         81    held 58% of foot-frames, 5 let go (0 pulled off)
-  run forward                          3.48   0.64  x1.07     3.25        0.00       0%    (+0.00)         92    held 46% of foot-frames, 7 let go (0 pulled off)
+  walk forward left                    2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         80    held 58% of foot-frames, 5 let go (0 pulled off)
+  run forward                          3.48   0.64  x1.07     3.25        0.00       0%    (+0.00)         91    held 46% of foot-frames, 7 let go (0 pulled off)
   run forward right                    3.48   0.61  x1.08     3.23        0.00       0%    (+0.00)         15    held 41% of foot-frames, 7 let go (0 pulled off)
-  run right                            2.18   0.00  x1.17     1.85        0.00       0%    (+0.00)         55    held 59% of foot-frames, 5 let go (0 pulled off)
-  run backward right                   2.18   0.00  x1.14     1.91        0.01       0%    (-0.01)         87    held 56% of foot-frames, 5 let go (0 pulled off)
-  run backward                         2.18   0.00  x1.10     1.98        0.03       2%    (-0.01)        118    held 57% of foot-frames, 7 let go (0 pulled off)
-  run backward left                    2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         28    held 58% of foot-frames, 5 let go (0 pulled off)
-  run left                             2.18   0.00  x1.15     1.89        0.01       1%    (+0.01)         60    held 57% of foot-frames, 5 let go (0 pulled off)
-  run forward left                     3.48   0.66  x1.07     3.26        0.00       0%    (+0.00)         62    held 40% of foot-frames, 7 let go (0 pulled off)
-  REF walk clip's own speed forward    1.91   0.00  x1.00     1.91        0.00       0%    (+0.00)          1    held 58% of foot-frames, 5 let go (0 pulled off)
+  run right                            2.18   0.00  x1.17     1.85        0.00       0%    (+0.00)         54    held 59% of foot-frames, 5 let go (0 pulled off)
+  run backward right                   2.18   0.00  x1.14     1.91        0.01       0%    (-0.01)         85    held 56% of foot-frames, 5 let go (0 pulled off)
+  run backward                         2.18   0.00  x1.10     1.98        0.03       2%    (-0.01)        116    held 57% of foot-frames, 7 let go (0 pulled off)
+  run backward left                    2.18   0.00  x1.14     1.91        0.00       0%    (+0.00)         26    held 58% of foot-frames, 5 let go (0 pulled off)
+  run left                             2.18   0.00  x1.15     1.89        0.01       1%    (+0.01)         58    held 57% of foot-frames, 5 let go (0 pulled off)
+  run forward left                     3.48   0.66  x1.07     3.26        0.00       0%    (+0.00)         61    held 40% of foot-frames, 7 let go (0 pulled off)
+  REF walk clip's own speed forward    1.91   0.00  x1.00     1.91        0.00       0%    (+0.00)          0    held 58% of foot-frames, 5 let go (0 pulled off)
       each foot: stands 63% of the time, slides 0.07 m/s = 4% of his speed (10 frames over 0.5 m/s)
       the shared meter's frames: 131 of 132; in 131 the lock held that foot (0.00 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 5 times (lifted 0, swing begun 0, fast 5, pulled off 0), mean catch-up 8 cm, biggest 10 cm
   REF run clip's own speed forward     4.74   1.00  x1.00     4.74        0.00       0%    (+0.00)         23    held 41% of foot-frames, 9 let go (0 pulled off)
       each foot: stands 48% of the time, slides 0.26 m/s = 5% of his speed (17 frames over 0.5 m/s)
       the shared meter's frames: 100 of 132; in 100 the lock held that foot (0.00 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 9 times (lifted 9, swing begun 0, fast 0, pulled off 0), mean catch-up 7 cm, biggest 7 cm
-  sprint (5.6 m/s set) forward         5.60   1.39  x1.00     5.60        0.00       0%    (+0.00)         42    held 38% of foot-frames, 9 let go (0 pulled off)
+  sprint (5.6 m/s set) forward         5.60   1.39  x1.00     5.60        0.00       0%    (+0.00)         40    held 38% of foot-frames, 9 let go (0 pulled off)
   sprint (5.6 m/s set) forward right   5.60   1.30  x1.00     5.60        0.00       0%    (+0.00)         52    held 33% of foot-frames, 9 let go (0 pulled off)
   sprint (5.6 m/s set) forward left    5.60   1.42  x1.00     5.60        0.00       0%    (+0.00)          3    held 31% of foot-frames, 9 let go (0 pulled off)
 crouch: body speed set 1.95 m/s (the clips' own, slowest direction: 1.95); walk 2.18
-  crouch forward                       1.95   0.00  x0.96     2.04        0.25       13%    (+0.24)         81    held 54% of foot-frames, 8 let go (0 pulled off)
+  crouch forward                       1.95   0.00  x0.96     2.04        0.25       13%    (+0.24)         79    held 54% of foot-frames, 8 let go (0 pulled off)
       each foot: stands 63% of the time, slides 0.12 m/s = 6% of his speed (18 frames over 0.5 m/s)
       the shared meter's frames: 129 of 130; in 110 the lock held that foot (0.02 m/s), in 19 it did not (1.74 m/s: the foot just let go, catching up with the clip while still low). Let go 8 times (lifted 0, swing begun 8, fast 0, pulled off 0), mean catch-up 4 cm, biggest 8 cm
-  crouch forward right                 1.95   0.00  x0.97     2.01        0.37       19%    (+0.35)        112    held 52% of foot-frames, 5 let go (0 pulled off)
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.37       19%    (+0.36)        110    held 52% of foot-frames, 5 let go (0 pulled off)
       each foot: stands 58% of the time, slides 0.09 m/s = 4% of his speed (10 frames over 0.5 m/s)
       the shared meter's frames: 131 of 132; in 116 the lock held that foot (0.00 m/s), in 15 it did not (2.75 m/s: the foot just let go, catching up with the clip while still low). Let go 5 times (lifted 0, swing begun 5, fast 0, pulled off 0), mean catch-up 4 cm, biggest 4 cm
-  crouch right                         1.95   0.00  x0.96     2.02        0.01       0%    (+0.00)         22    held 53% of foot-frames, 5 let go (0 pulled off)
+  crouch right                         1.95   0.00  x0.96     2.02        0.01       0%    (+0.01)         20    held 53% of foot-frames, 5 let go (0 pulled off)
       each foot: stands 60% of the time, slides 0.11 m/s = 6% of his speed (13 frames over 0.5 m/s)
       the shared meter's frames: 129 of 130; in 129 the lock held that foot (0.01 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 5 times (lifted 0, swing begun 5, fast 0, pulled off 0), mean catch-up 5 cm, biggest 7 cm
-  crouch backward right                1.95   0.00  x1.00     1.95        0.45       23%    (+0.35)         54    held 51% of foot-frames, 6 let go (0 pulled off)
+  crouch backward right                1.95   0.00  x1.00     1.95        0.47       24%    (+0.36)         52    held 51% of foot-frames, 6 let go (0 pulled off)
       each foot: stands 59% of the time, slides 0.15 m/s = 8% of his speed (16 frames over 0.5 m/s)
       the shared meter's frames: 131 of 132; in 115 the lock held that foot (0.03 m/s), in 16 it did not (3.69 m/s: the foot just let go, catching up with the clip while still low). Let go 6 times (lifted 0, swing begun 6, fast 0, pulled off 0), mean catch-up 3 cm, biggest 5 cm
-  crouch backward                      1.95   0.00  x0.96     2.02        0.37       19%    (+0.36)         85    held 53% of foot-frames, 4 let go (0 pulled off)
+  crouch backward                      1.95   0.00  x0.96     2.02        0.38       19%    (+0.37)         83    held 53% of foot-frames, 4 let go (0 pulled off)
       each foot: stands 58% of the time, slides 0.09 m/s = 5% of his speed (11 frames over 0.5 m/s)
       the shared meter's frames: 131 of 132; in 117 the lock held that foot (0.00 m/s), in 14 it did not (4.11 m/s: the foot just let go, catching up with the clip while still low). Let go 4 times (lifted 0, swing begun 4, fast 0, pulled off 0), mean catch-up 3 cm, biggest 4 cm
-  crouch backward left                 1.95   0.00  x0.98     1.98        0.15       8%    (+0.14)        116    held 49% of foot-frames, 4 let go (0 pulled off)
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.16       8%    (+0.14)        114    held 49% of foot-frames, 4 let go (0 pulled off)
       each foot: stands 56% of the time, slides 0.12 m/s = 6% of his speed (13 frames over 0.5 m/s)
       the shared meter's frames: 131 of 132; in 120 the lock held that foot (0.01 m/s), in 11 it did not (1.51 m/s: the foot just let go, catching up with the clip while still low). Let go 4 times (lifted 0, swing begun 4, fast 0, pulled off 0), mean catch-up 2 cm, biggest 2 cm
-  crouch left                          1.95   0.00  x0.98     2.00        0.16       8%    (+0.13)         26    held 49% of foot-frames, 6 let go (0 pulled off)
+  crouch left                          1.95   0.00  x0.98     2.00        0.17       9%    (+0.14)         24    held 49% of foot-frames, 6 let go (0 pulled off)
       each foot: stands 55% of the time, slides 0.11 m/s = 6% of his speed (15 frames over 0.5 m/s)
       the shared meter's frames: 131 of 132; in 120 the lock held that foot (0.03 m/s), in 11 it did not (0.74 m/s: the foot just let go, catching up with the clip while still low). Let go 6 times (lifted 0, swing begun 6, fast 0, pulled off 0), mean catch-up 2 cm, biggest 4 cm
-  crouch forward left                  1.95   0.00  x0.99     1.96        0.20       10%    (+0.19)         56    held 53% of foot-frames, 5 let go (0 pulled off)
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.06       3%    (+0.06)         54    held 53% of foot-frames, 5 let go (0 pulled off)
       each foot: stands 61% of the time, slides 0.10 m/s = 5% of his speed (16 frames over 0.5 m/s)
       the shared meter's frames: 129 of 132; in 115 the lock held that foot (0.01 m/s), in 14 it did not (3.78 m/s: the foot just let go, catching up with the clip while still low). Let go 5 times (lifted 0, swing begun 5, fast 0, pulled off 0), mean catch-up 2 cm, biggest 3 cm
 walk aiming: left wrist 0.0 cm off, speed 2.18
@@ -75,7 +75,7 @@ hop: lift 0.45 m at the still, state Fall
 hop landed: state Land
 stairs: at 1.59 m after 2.2 s, speed 2.18; the lower toe bone was 0.1..10.0 cm over its own step (flat ground standing: 0.5), hips dropped up to 12 cm
 fall off the deck: from 2.04 m, fall seen (Fall state), landed at 0.09 m, state Land
-20 deg ramp: the lower toe bone was 1.3..5.1 cm over the slope
+20 deg ramp: the lower toe bone was 1.4..5.1 cm over the slope
 20 deg ramp: at 0.75 m after 2.6 s, speed 1.19, playback x0.62
 climb (Space at the 1.0 m ledge): now at 1.02 m, climbs 1, note 'ok'
 roll clips: 'roll dive' 2.37 s, own travel 3.65 m; 'roll left' 2.50 s, own travel 1.22 m; 'roll running dive' 2.07 s, own travel 4.40 m; 'roll sprint' 1.17 s, own travel 4.85 m; 'roll stand' 2.37 s, own travel 4.39 m. The game's dive: 3.0 m in 0.45 s, then 0.80 s down; timing used here: the clip's own
@@ -87,7 +87,7 @@ roll right: state Roll F2, clip 'roll running dive' 2.07 s at x1.40; speed befor
 roll backward: state Roll F2, clip 'roll running dive' 2.07 s at x1.40; speed before 2.18 m/s; busy 1.50 s (dash 1.11 s + up 0.37 s; the game's own dive: 0.45 + 0.80); moved 3.23 m (dive asked 3.00); body kept upright by the code: yes (the tip is taken out); head down to 0.14 m; left wrist off the fore-end up to 2.1 cm; after: state Idle, timing back to 0.45 + 0.80
 roll forward, Stand To Roll: state Roll F3, clip 'roll stand' 2.37 s at x1.40; speed before 2.18 m/s; busy 1.72 s (dash 1.27 s + up 0.42 s; the game's own dive: 0.45 + 0.80); moved 3.23 m (dive asked 3.00); body kept upright by the code: yes (the tip is taken out); head down to 0.00 m; left wrist off the fore-end up to 54.3 cm; after: state Idle, timing back to 0.45 + 0.80
 roll forward, Sprinting Forward Roll: state Roll F4, clip 'roll sprint' 1.17 s at x1.40; speed before 3.48 m/s; busy 0.85 s (dash 0.63 s + up 0.21 s; the game's own dive: 0.45 + 0.80); moved 3.54 m (dive asked 3.00); body kept upright by the code: yes (the tip is taken out); head down to 0.06 m; left wrist off the fore-end up to 50.7 cm; after: state Idle, timing back to 0.45 + 0.80
-roll forward, the game's dive timing: state Roll F2, clip 'roll running dive' 2.07 s at x1.65; speed before 2.18 m/s; busy 1.27 s (dash 0.45 s + up 0.80 s; the game's own dive: 0.45 + 0.80); moved 3.23 m (dive asked 3.00); body kept upright by the code: yes (the tip is taken out); head down to 0.14 m; left wrist off the fore-end up to 2.1 cm; after: state Idle, timing back to 0.45 + 0.80
+roll forward, the game's dive timing: state Roll F2, clip 'roll running dive' 2.07 s at x1.65; speed before 2.18 m/s; busy 1.28 s (dash 0.45 s + up 0.80 s; the game's own dive: 0.45 + 0.80); moved 3.23 m (dive asked 3.00); body kept upright by the code: yes (the tip is taken out); head down to 0.14 m; left wrist off the fore-end up to 2.1 cm; after: state Idle, timing back to 0.45 + 0.80
 death 0: rifle dropped, lying 3 cm over the ground, 0.46 m from the body
 death 0: state Death 0, walker held yes
 death 1: rifle dropped, lying 3 cm over the ground, 0.46 m from the body
@@ -105,137 +105,283 @@ panel open True, input off
 
 ==== climb exits (the same check as ExitGate) ====
 ANIM-1j climb exits: each way out is a chain of clips. Heights are over the surface he ends on. 'pop' = the largest change of the hips' speed from one frame to the next (cm a frame, 60 frames a second), over the whole way out. 'slide' = how far a toe travels flat while it is down (under 4.5 cm over the surface he ends on): 'in the blends' = during a change of clip, the last blend and the pins letting go; 'in the clips' = the clips' own shuffles between them. A lifted step is not a slide.
-== climb to top (4.00 s)
-   4.05 s: climb to top -> rifle idle, blended 0.35 s, left foot steps 55 cm, right foot pinned, facing +0 deg from the way he climbed
-   whole way out 0.33 s, 1 change(s) of clip, 1 lifted step(s) (highest 161 cm). Slide in the blends: left 0.1 cm, right 1.2 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 2.0 cm a frame (at 0.35 s, in the pins letting go); hips went 27 cm flat, +0 cm in height. Lowest toe in the blends 0 cm over the surface.
+== climb to top, whole (4.00 s)
+   4.03 s: climb to top -> rifle idle, blended 0.35 s, left foot steps 55 cm, right foot pinned, facing +0 deg from the way he climbed
+   whole way out 0.33 s, 1 change(s) of clip, 1 lifted step(s) (highest 7 cm). Slide in the blends: left 0.1 cm, right 1.2 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 0.6 cm a frame (at 0.03 s, in the last blend); hips went 27 cm flat, +0 cm in height. Lowest toe in the blends 0 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 0.8 cm (at 4.37 s); fastest it travels 2.4 cm a frame; furthest from the body 0.16 m
+   right hand told to the top's edge: the edge got 48 cm out of the arm's reach at the most
+   feet and knees, biggest change of a frame's motion: at the hand-overs 3.2 cm (right knee at 4.03 s (the last blend))  OVER 3 cm (feet alone 2.8 cm); anywhere 3.2 cm (right knee at 4.03 s (the last blend))
+   time: key to control 4.37 s; longest held with no out 0.88 s (2.38-3.27 s); drop offered till 2.40 s, cut offered from 3.27 s
    after: state Idle, standing on 1.67 m, hips 0.93 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
-== climb box (2.27 s)
-   1.73 s: box -> 'crouch to standing with rifle', blended 0.50 s, left foot pinned, the other steps
-   3.30 s: climb crouch to stand rifle -> rifle idle, blended 0.35 s, left foot steps 54 cm, right foot pinned, facing +0 deg from the way he climbed
-   whole way out 1.90 s, 2 change(s) of clip, 2 lifted step(s) (highest 8 cm). Slide in the blends: left 0.1 cm, right 0.3 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 2.8 cm a frame (at 0.50 s, in 'climb crouch to stand rifle'); hips went 98 cm flat, +80 cm in height. Lowest toe in the blends -74 cm over the surface.
+== climb box, whole (2.27 s)
+   1.72 s: box -> 'crouch to standing with rifle', blended 0.50 s, left foot pinned, the other steps
+   3.25 s: climb crouch to stand rifle -> rifle idle, blended 0.35 s, left foot steps 54 cm, right foot pinned, facing +0 deg from the way he climbed
+   whole way out 1.87 s, 2 change(s) of clip, 2 lifted step(s) (highest 8 cm). Slide in the blends: left 0.1 cm, right 4.8 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 2.7 cm a frame (at 0.50 s, in 'climb crouch to stand rifle'); hips went 98 cm flat, +80 cm in height. Lowest toe in the blends -78 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 0.5 cm (at 3.58 s); fastest it travels 3.3 cm a frame; furthest from the body 0.22 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 2.8 cm (left knee at 1.72 s (a change of clip)) (feet alone 2.6 cm); anywhere 2.8 cm (left knee at 1.72 s (a change of clip))
+   time: key to control 3.58 s; longest held with no out 0.35 s (3.25-3.60 s); drop offered till 3.27 s, cut offered from 0.12 s
    after: state Idle, standing on 0.86 m, hips 0.93 m up, body turned -90 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
-== climb freehang (3.87 s)
-   3.97 s: climb freehang -> rifle idle, blended 0.35 s, left foot pinned, right foot steps 11 cm, facing +0 deg from the way he climbed
-   whole way out 0.33 s, 1 change(s) of clip, 1 lifted step(s) (highest 164 cm). Slide in the blends: left 0.5 cm, right 0.3 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 1.5 cm a frame (at 0.35 s, in the pins letting go); hips went 7 cm flat, -1 cm in height. Lowest toe in the blends -2 cm over the surface.
+== climb freehang, whole (3.87 s)
+   3.95 s: climb freehang -> rifle idle, blended 0.35 s, left foot pinned, right foot steps 11 cm, facing +0 deg from the way he climbed
+   whole way out 0.33 s, 1 change(s) of clip, 1 lifted step(s) (highest 8 cm). Slide in the blends: left 0.5 cm, right 0.3 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 0.4 cm a frame (at 0.35 s, in the pins letting go); hips went 7 cm flat, -2 cm in height. Lowest toe in the blends -2 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 0.5 cm (at 4.28 s); fastest it travels 3.2 cm a frame; furthest from the body 0.22 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 3.7 cm (left knee at 3.95 s (the last blend))  OVER 3 cm (feet alone 2.6 cm); anywhere 6.4 cm (right toe at 2.92 s ('climb freehang'))
+   time: key to control 4.28 s; longest held with no out 0.37 s (3.07-3.43 s); drop offered till 3.08 s, cut offered from 3.43 s
    after: state Idle, standing on 2.48 m, hips 0.91 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
-== climb wall up (2.00 s a cycle, 2 cycles)
-   2.83 s: wall up -> 'braced hang to crouch' from 0.00 s, blended 0.30 s
-   4.28 s: crouched on the top -> 'crouch to standing with rifle', blended 0.30 s, right foot pinned, the other steps
-   5.67 s: climb crouch to stand rifle -> rifle idle, blended 0.35 s, left foot steps 19 cm, right foot pinned, facing +0 deg from the way he climbed
-   whole way out 3.17 s, 3 change(s) of clip, 2 lifted step(s) (highest 8 cm). Slide in the blends: left 0.2 cm, right 0.3 cm; in the clips themselves: left 23.4 cm, right 4.8 cm. Hips pop 2.0 cm a frame (at 3.17 s, in the pins letting go); hips went 67 cm flat, +188 cm in height. Lowest toe in the blends -187 cm over the surface.
+== climb wall up, whole (2.00 s a cycle, 2 cycles)
+   2.80 s: wall up -> 'braced hang to crouch' from 0.00 s, blended 0.30 s
+   4.22 s: crouched on the top -> 'crouch to standing with rifle', blended 0.30 s, right foot pinned, the other steps
+   5.58 s: climb crouch to stand rifle -> rifle idle, blended 0.35 s, left foot steps 19 cm, right foot pinned, facing +0 deg from the way he climbed
+   whole way out 3.12 s, 3 change(s) of clip, 2 lifted step(s) (highest 8 cm). Slide in the blends: left 0.2 cm, right 0.3 cm; in the clips themselves: left 22.1 cm, right 5.6 cm. Hips pop 2.0 cm a frame (at 0.30 s, in 'climb braced to crouch'); hips went 67 cm flat, +188 cm in height. Lowest toe in the blends -187 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 0.5 cm (at 5.92 s); fastest it travels 4.6 cm a frame; furthest from the body 0.31 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 4.6 cm (left knee at 2.80 s (a change of clip))  OVER 3 cm (feet alone 3.5 cm); anywhere 4.6 cm (left knee at 2.80 s (a change of clip))
+   time: key to control 5.92 s; longest held with no out 0.38 s (4.07-4.45 s); drop offered till 4.08 s, cut offered from 4.88 s
    after: state Idle, standing on 3.91 m, hips 0.93 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
-== climb wall down (2.00 s a cycle, 2 cycles)
-   3.28 s: wall down -> 'braced hang drop', blended 0.35 s, turning 135 deg in the air
-   5.23 s: climb braced drop -> rifle idle, blended 0.35 s, left foot pinned, right foot steps 11 cm, facing +135 deg from the way he climbed
-   whole way out 2.28 s, 2 change(s) of clip, 1 lifted step(s) (highest 20 cm). Slide in the blends: left 1.0 cm, right 0.3 cm; in the clips themselves: left 5.0 cm, right 4.1 cm. Hips pop 1.8 cm a frame (at 1.95 s, in the last blend); hips went 18 cm flat, -67 cm in height. Lowest toe in the blends 0 cm over the surface.
+== climb wall down, whole (2.00 s a cycle, 2 cycles)
+   3.25 s: wall down -> 'braced hang drop', blended 0.35 s, turning 135 deg in the air
+   5.17 s: climb braced drop -> rifle idle, blended 0.35 s, left foot pinned, right foot steps 11 cm, facing +135 deg from the way he climbed
+   whole way out 2.25 s, 2 change(s) of clip, 1 lifted step(s) (highest 8 cm). Slide in the blends: left 1.0 cm, right 0.3 cm; in the clips themselves: left 6.3 cm, right 3.8 cm. Hips pop 1.8 cm a frame (at 1.92 s, in the last blend); hips went 18 cm flat, -68 cm in height. Lowest toe in the blends 0 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 2.5 cm (at 0.10 s); fastest it travels 19.3 cm a frame; furthest from the body 1.30 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 3.2 cm (left knee at 3.60 s ('climb braced drop'))  OVER 3 cm (feet alone 2.8 cm); anywhere 5.8 cm (right knee at 2.13 s ('climb wall down'))
+   time: key to control 5.50 s; longest held with no out 0.35 s (5.17-5.52 s); drop offered till 5.18 s, cut offered from 4.45 s
    after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned +135 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
-== climb down (3.43 s)
-   3.13 s: climb down -> rifle idle, blended 0.35 s, left foot pinned, right foot steps 59 cm, facing -83 deg from the way he climbed
-   whole way out 0.33 s, 1 change(s) of clip, 1 lifted step(s) (highest 13 cm). Slide in the blends: left 2.9 cm, right 0.3 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 1.4 cm a frame (at 0.35 s, in the pins letting go); hips went 30 cm flat, -11 cm in height. Lowest toe in the blends -5 cm over the surface.
+== climb down, whole (3.43 s)
+   3.12 s: climb down -> rifle idle, blended 0.35 s, left foot pinned, right foot steps 59 cm, facing -83 deg from the way he climbed
+   whole way out 0.33 s, 1 change(s) of clip, 1 lifted step(s) (highest 8 cm). Slide in the blends: left 2.9 cm, right 0.2 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 0.4 cm a frame (at 0.02 s, in the last blend); hips went 30 cm flat, -11 cm in height. Lowest toe in the blends -5 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 0.6 cm (at 3.45 s); fastest it travels 2.7 cm a frame; furthest from the body 0.18 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 1.6 cm (left toe at 3.12 s (the last blend)) (feet alone 1.6 cm); anywhere 1.6 cm (left toe at 3.12 s (the last blend))
+   time: key to control 3.45 s; longest held with no out 1.10 s (0.00-1.10 s); drop offered till 0.12 s, cut offered from 2.05 s
    after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned -83 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
-CLIMB EXITS PASSED: every chain's feet slide under 5 cm in the blends, left hand back on the fore-end
+== climb to top, cut (4.00 s)
+   3.27 s: climb to top -> rifle idle (cut short by the player), blended 0.18 s, left foot steps 55 cm, right foot pinned, facing +0 deg from the way he climbed
+   whole way out 0.17 s, 1 change(s) of clip, 1 lifted step(s) (highest 7 cm). Slide in the blends: left 0.1 cm, right 3.2 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 1.5 cm a frame (at 0.17 s, in the pins letting go); hips went 34 cm flat, +0 cm in height. Lowest toe in the blends 0 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 1.4 cm (at 3.43 s); fastest it travels 3.0 cm a frame; furthest from the body 0.20 m
+   right hand told to the top's edge: the edge got 48 cm out of the arm's reach at the most
+   feet and knees, biggest change of a frame's motion: at the hand-overs 3.7 cm (right toe at 3.27 s (the last blend))  OVER 3 cm (feet alone 3.7 cm); anywhere 3.7 cm (right toe at 3.27 s (the last blend))
+   time: key to control 3.43 s; longest held with no out 1.07 s (2.38-3.45 s); drop offered till 2.40 s, cut offered from - s
+   after: state Idle, standing on 1.67 m, hips 0.93 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb box, cut (2.27 s)
+   1.72 s: box -> 'crouch to standing with rifle', blended 0.50 s, left foot pinned, the other steps
+   2.72 s: climb crouch to stand rifle -> rifle idle (cut short by the player), blended 0.18 s, left foot steps 58 cm, right foot steps 0 cm, facing +36 deg from the way he climbed
+   whole way out 1.17 s, 2 change(s) of clip, 3 lifted step(s) (highest 8 cm). Slide in the blends: left 0.0 cm, right 4.8 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 2.7 cm a frame (at 0.50 s, in 'climb crouch to stand rifle'); hips went 91 cm flat, +80 cm in height. Lowest toe in the blends -78 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 1.0 cm (at 2.88 s); fastest it travels 3.3 cm a frame; furthest from the body 0.22 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 6.8 cm (right toe at 2.73 s (the last blend))  OVER 3 cm (feet alone 6.8 cm); anywhere 6.8 cm (right toe at 2.73 s (the last blend))
+   time: key to control 2.88 s; longest held with no out 0.20 s (2.70-2.90 s); drop offered till 2.72 s, cut offered from 0.12 s
+   after: state Idle, standing on 0.86 m, hips 0.93 m up, body turned -54 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb freehang, cut (3.87 s)
+   3.43 s: climb freehang -> rifle idle (cut short by the player), blended 0.18 s, left foot steps 76 cm, right foot pinned, facing +83 deg from the way he climbed
+   whole way out 0.17 s, 1 change(s) of clip, 1 lifted step(s) (highest 12 cm). Slide in the blends: left 0.0 cm, right 3.4 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 2.2 cm a frame (at 0.17 s, in the pins letting go); hips went 48 cm flat, +25 cm in height. Lowest toe in the blends 1 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 1.9 cm (at 3.60 s); fastest it travels 4.5 cm a frame; furthest from the body 0.30 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 6.1 cm (left knee at 3.78 s (after the end))  OVER 3 cm (feet alone 4.6 cm); anywhere 6.4 cm (right toe at 2.92 s ('climb freehang'))
+   time: key to control 3.60 s; longest held with no out 0.55 s (3.07-3.62 s); drop offered till 3.08 s, cut offered from - s
+   after: state Idle, standing on 2.46 m, hips 0.93 m up, body turned +83 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb wall up, cut (2.00 s a cycle, 2 cycles)
+   2.80 s: wall up -> 'braced hang to crouch' from 0.00 s, blended 0.30 s
+   4.22 s: crouched on the top -> 'crouch to standing with rifle', blended 0.30 s, right foot pinned, the other steps
+   4.88 s: climb crouch to stand rifle -> rifle idle (cut short by the player), blended 0.18 s, left foot steps 24 cm, right foot pinned, facing +36 deg from the way he climbed
+   whole way out 2.25 s, 3 change(s) of clip, 2 lifted step(s) (highest 8 cm). Slide in the blends: left 0.1 cm, right 0.3 cm; in the clips themselves: left 22.0 cm, right 5.5 cm. Hips pop 3.3 cm a frame (at 2.08 s, in the last blend); hips went 84 cm flat, +188 cm in height. Lowest toe in the blends -187 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 1.2 cm (at 5.05 s); fastest it travels 4.6 cm a frame; furthest from the body 0.31 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 5.6 cm (left toe at 4.90 s (the last blend))  OVER 3 cm (feet alone 5.6 cm); anywhere 5.6 cm (left toe at 4.90 s (the last blend))
+   time: key to control 5.05 s; longest held with no out 0.38 s (4.07-4.45 s); drop offered till 4.08 s, cut offered from - s
+   after: state Idle, standing on 3.91 m, hips 0.93 m up, body turned +36 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb wall down, cut (2.00 s a cycle, 2 cycles)
+   3.25 s: wall down -> 'braced hang drop', blended 0.35 s, turning 135 deg in the air
+   4.45 s: climb braced drop -> rifle idle (cut short by the player), blended 0.18 s, left foot steps 53 cm, right foot pinned, facing -167 deg from the way he climbed
+   whole way out 1.37 s, 2 change(s) of clip, 1 lifted step(s) (highest 7 cm). Slide in the blends: left 0.0 cm, right 1.7 cm; in the clips themselves: left 3.2 cm, right 1.0 cm. Hips pop 4.7 cm a frame (at 1.20 s, in the last blend); hips went 42 cm flat, -68 cm in height. Lowest toe in the blends 0 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 2.5 cm (at 0.10 s); fastest it travels 19.3 cm a frame; furthest from the body 1.30 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 6.5 cm (left knee at 4.63 s (after the end))  OVER 3 cm (feet alone 2.8 cm); anywhere 6.5 cm (left knee at 4.63 s (after the end))
+   time: key to control 4.62 s; longest held with no out 0.20 s (4.43-4.63 s); drop offered till 4.45 s, cut offered from - s
+   after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned -167 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb down, cut (3.43 s)
+   2.05 s: climb down -> rifle idle (cut short by the player), blended 0.18 s, left foot steps 54 cm, right foot pinned, facing -68 deg from the way he climbed
+   whole way out 0.17 s, 1 change(s) of clip, 1 lifted step(s) (highest 12 cm). Slide in the blends: left 0.0 cm, right 1.6 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 1.1 cm a frame (at 0.17 s, in the pins letting go); hips went 24 cm flat, -10 cm in height. Lowest toe in the blends 0 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 1.0 cm (at 2.22 s); fastest it travels 2.7 cm a frame; furthest from the body 0.18 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 4.2 cm (right knee at 2.10 s (the last blend))  OVER 3 cm (feet alone 1.1 cm); anywhere 4.2 cm (right knee at 2.10 s (the last blend))
+   time: key to control 2.22 s; longest held with no out 1.10 s (0.00-1.10 s); drop offered till 0.10 s, cut offered from - s
+   after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned -68 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb to top, drop (4.00 s)
+   0.62 s: climb to top -> let go (the drop key)
+   whole way out 0.00 s, 1 change(s) of clip, 0 lifted step(s) (highest 0 cm). Slide in the blends: left 0.0 cm, right 0.0 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 3.3 cm a frame (at 0.20 s, in the pins letting go); hips went 3 cm flat, -15 cm in height. Lowest toe in the blends -164 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 0.4 cm (at 0.80 s); fastest it travels 0.9 cm a frame; furthest from the body 0.07 m
+   right hand told to the top's edge: the edge got 7 cm out of the arm's reach at the most
+   feet and knees, biggest change of a frame's motion: at the hand-overs 13.9 cm (right toe at 0.62 s (after the end))  OVER 3 cm (feet alone 13.9 cm); anywhere 13.9 cm (right toe at 0.62 s (after the end))
+   time: key to control 0.62 s; longest held with no out 0.03 s (0.60-0.63 s); drop offered till 0.62 s, cut offered from - s
+   after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned +10 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb box, drop (2.27 s)
+   0.62 s: climb box -> let go (the drop key)
+   whole way out 0.00 s, 1 change(s) of clip, 0 lifted step(s) (highest 0 cm). Slide in the blends: left 0.0 cm, right 0.0 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 2.1 cm a frame (at 0.20 s, in the pins letting go); hips went 3 cm flat, -5 cm in height. Lowest toe in the blends -84 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 0.4 cm (at 0.80 s); fastest it travels 0.4 cm a frame; furthest from the body 0.05 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 10.1 cm (right toe at 0.63 s (after the end))  OVER 3 cm (feet alone 10.1 cm); anywhere 10.1 cm (right toe at 0.63 s (after the end))
+   time: key to control 0.62 s; longest held with no out 0.03 s (0.60-0.63 s); drop offered till 0.62 s, cut offered from 0.17 s
+   after: state Idle, standing on 0.03 m, hips 0.92 m up, body turned -19 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb freehang, drop (3.87 s)
+   0.62 s: climb freehang -> let go (the drop key)
+   whole way out 0.00 s, 1 change(s) of clip, 0 lifted step(s) (highest 0 cm). Slide in the blends: left 0.0 cm, right 0.0 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 6.0 cm a frame (at 0.25 s, in the pins letting go); hips went 24 cm flat, -117 cm in height. Lowest toe in the blends -298 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 7.1 cm (at 0.82 s); fastest it travels 9.8 cm a frame; furthest from the body 0.69 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 9.1 cm (right knee at 0.78 s (after the end))  OVER 3 cm (feet alone 6.7 cm); anywhere 9.1 cm (right knee at 0.78 s (after the end))
+   time: key to control 0.62 s; longest held with no out 0.03 s (0.60-0.63 s); drop offered till 0.62 s, cut offered from - s
+   after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb wall up, drop (2.00 s a cycle, 2 cycles)
+   0.63 s: climb wall up -> let go (the drop key)
+   whole way out 0.00 s, 1 change(s) of clip, 0 lifted step(s) (highest 0 cm). Slide in the blends: left 8.8 cm, right 5.3 cm  OVER 5 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 6.4 cm a frame (at 0.25 s, in the pins letting go); hips went 5 cm flat, -127 cm in height. Lowest toe in the blends -57 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 7.0 cm (at 0.83 s); fastest it travels 10.0 cm a frame; furthest from the body 0.70 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 31.2 cm (right toe at 0.63 s (after the end))  OVER 3 cm (feet alone 31.2 cm); anywhere 31.2 cm (right toe at 0.63 s (after the end))
+   time: key to control 0.63 s; longest held with no out 0.03 s (0.62-0.65 s); drop offered till 0.63 s, cut offered from - s
+   after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb wall down, drop (2.00 s a cycle, 2 cycles)
+   0.63 s: climb wall down -> let go (the drop key)
+   whole way out 0.00 s, 1 change(s) of clip, 0 lifted step(s) (highest 0 cm). Slide in the blends: left 0.2 cm, right 0.0 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 15.9 cm a frame (at 0.48 s, in the pins letting go); hips went 6 cm flat, -292 cm in height. Lowest toe in the blends -31 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 15.7 cm (at 1.12 s); fastest it travels 19.3 cm a frame; furthest from the body 1.30 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 11.0 cm (right toe at 0.63 s (after the end))  OVER 3 cm (feet alone 11.0 cm); anywhere 16.1 cm (right toe at 1.12 s (after the end))
+   time: key to control 0.63 s; longest held with no out 0.03 s (0.62-0.65 s); drop offered till 0.63 s, cut offered from - s
+   after: state Idle, standing on 0.04 m, hips 0.56 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+== climb down, drop (3.43 s)
+   1.10 s: climb down -> let go (the drop key)
+   whole way out 0.00 s, 1 change(s) of clip, 0 lifted step(s) (highest 0 cm). Slide in the blends: left 5.2 cm, right 32.8 cm  OVER 5 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 7.4 cm a frame (at 0.02 s, in the pins letting go); hips went 40 cm flat, -20 cm in height. Lowest toe in the blends -5 cm over the surface.
+   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 2.3 cm (at 1.28 s); fastest it travels 4.3 cm a frame; furthest from the body 0.29 m
+   feet and knees, biggest change of a frame's motion: at the hand-overs 9.7 cm (right toe at 1.32 s (after the end))  OVER 3 cm (feet alone 9.7 cm); anywhere 9.7 cm (right toe at 1.32 s (after the end))
+   time: key to control 1.10 s; longest held with no out 1.12 s (0.00-1.12 s); drop offered till 0.10 s, cut offered from - s
+   after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+ANIM-1m summary:
+  whole climb to top     | key to control  4.37 s | no out  0.88 s | camera jump    0.8 cm, off the body 0.16 m | legs at hand-overs  3.2 cm (feet  2.8), anywhere  3.2 cm | air L: - | air R: -
+  whole climb box        | key to control  3.58 s | no out  0.35 s | camera jump    0.5 cm, off the body 0.22 m | legs at hand-overs  2.8 cm (feet  2.6), anywhere  2.8 cm | air L: - | air R: -
+  whole climb freehang   | key to control  4.28 s | no out  0.37 s | camera jump    0.5 cm, off the body 0.22 m | legs at hand-overs  3.7 cm (feet  2.6), anywhere  6.4 cm | air L: - | air R: -
+  whole climb wall up    | key to control  5.92 s | no out  0.38 s | camera jump    0.5 cm, off the body 0.31 m | legs at hand-overs  4.6 cm (feet  3.5), anywhere  4.6 cm | air L: - | air R: -
+  whole climb wall down  | key to control  5.50 s | no out  0.35 s | camera jump    2.5 cm, off the body 1.30 m | legs at hand-overs  3.2 cm (feet  2.8), anywhere  5.8 cm | air L: - | air R: -
+  whole climb down       | key to control  3.45 s | no out  1.10 s | camera jump    0.6 cm, off the body 0.18 m | legs at hand-overs  1.6 cm (feet  1.6), anywhere  1.6 cm | air L: - | air R: -
+  cut   climb to top     | cut at 3.28 s of 'climb to top' | key to control  3.43 s | no out  1.07 s | camera jump    1.4 cm, off the body 0.20 m | legs at hand-overs  3.7 cm (feet  3.7), anywhere  3.7 cm | air L: - | air R: -
+  cut   climb box        | cut at 1.00 s of 'climb crouch to stand rifle' | key to control  2.88 s | no out  0.20 s | camera jump    1.0 cm, off the body 0.22 m | legs at hand-overs  6.8 cm (feet  6.8), anywhere  6.8 cm | air L: - | air R: -
+  cut   climb freehang   | cut at 3.45 s of 'climb freehang' | key to control  3.60 s | no out  0.55 s | camera jump    1.9 cm, off the body 0.30 m | legs at hand-overs  6.1 cm (feet  4.6), anywhere  6.4 cm | air L: - | air R: -
+  cut   climb wall up    | cut at 0.67 s of 'climb crouch to stand rifle' | key to control  5.05 s | no out  0.38 s | camera jump    1.2 cm, off the body 0.31 m | legs at hand-overs  5.6 cm (feet  5.6), anywhere  5.6 cm | air L: - | air R: -
+  cut   climb wall down  | cut at 1.20 s of 'climb braced drop' | key to control  4.62 s | no out  0.20 s | camera jump    2.5 cm, off the body 1.30 m | legs at hand-overs  6.5 cm (feet  2.8), anywhere  6.5 cm | air L: - | air R: -
+  cut   climb down       | cut at 2.07 s of 'climb down' | key to control  2.22 s | no out  1.10 s | camera jump    1.0 cm, off the body 0.18 m | legs at hand-overs  4.2 cm (feet  1.1), anywhere  4.2 cm | air L: - | air R: -
+  drop  climb to top     | let go at 0.63 s of 'climb to top', 0.18 m up | key to control  0.62 s | no out  0.03 s | camera jump    0.4 cm, off the body 0.07 m | legs at hand-overs 13.9 cm (feet 13.9), anywhere 13.9 cm | air L: - | air R: -
+  drop  climb box        | let go at 0.63 s of 'climb box', 0.03 m up | key to control  0.62 s | no out  0.03 s | camera jump    0.4 cm, off the body 0.05 m | legs at hand-overs 10.1 cm (feet 10.1), anywhere 10.1 cm | air L: - | air R: -
+  drop  climb freehang   | let go at 0.63 s of 'climb freehang', 0.76 m up | key to control  0.62 s | no out  0.03 s | camera jump    7.1 cm, off the body 0.69 m | legs at hand-overs  9.1 cm (feet  6.7), anywhere  9.1 cm | air L: - | air R: -
+  drop  climb wall up    | let go at 0.65 s of 'climb wall up', 0.75 m up | key to control  0.63 s | no out  0.03 s | camera jump    7.0 cm, off the body 0.70 m | legs at hand-overs 31.2 cm (feet 31.2), anywhere 31.2 cm | air L: - | air R: -
+  drop  climb wall down  | let go at 0.65 s of 'climb wall down', 2.46 m up | key to control  0.63 s | no out  0.03 s | camera jump   15.7 cm, off the body 1.30 m | legs at hand-overs 11.0 cm (feet 11.0), anywhere 16.1 cm | air L: - | air R: -
+  drop  climb down       | let go at 1.12 s of 'climb down', 0.26 m up | key to control  1.10 s | no out  1.12 s | camera jump    2.3 cm, off the body 0.29 m | legs at hand-overs  9.7 cm (feet  9.7), anywhere  9.7 cm | air L: - | air R: -
+CLIMB EXITS FAILED
 
 ==== crouch feet (the same check as CrouchGate) ====
 ANIM-1j crouch. The clips' own speed (slowest direction) 1.95 m/s; walk 2.18 m/s. Columns: speed, gait, playback, clips cover, slide m/s, slide %, (along the way), planted frames.
 each row measured over 6 s (12 steps): a 2 s window reads 0% or 18% by chance, as the foot lock catches or lets go
 foot lock off (the clips' bare feet):
-  crouch forward                       1.95   0.00  x0.96     2.04        0.23       12%    (-0.10)         19    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch forward                       1.95   0.00  x0.96     2.04        0.48       25%    (+0.15)         59    held 0% of foot-frames, 0 let go (0 pulled off)
       each foot: stands 62% of the time, slides 0.35 m/s = 18% of his speed (93 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.47 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
-  crouch forward right                 1.95   0.00  x0.97     2.01        0.81       42%    (+0.61)         36    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.70       36%    (+0.48)         76    held 0% of foot-frames, 0 let go (0 pulled off)
       each foot: stands 57% of the time, slides 0.28 m/s = 14% of his speed (49 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.53 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
-  crouch right                         1.95   0.00  x0.96     2.02        0.14       7%    (-0.02)         53    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch right                         1.95   0.00  x0.96     2.02        0.15       8%    (+0.01)         94    held 0% of foot-frames, 0 let go (0 pulled off)
       each foot: stands 58% of the time, slides 0.25 m/s = 13% of his speed (47 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.15 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
-  crouch backward right                1.95   0.00  x1.00     1.95        0.60       31%    (+0.31)         70    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch backward right                1.95   0.00  x1.00     1.95        0.62       32%    (+0.29)        112    held 0% of foot-frames, 0 let go (0 pulled off)
       each foot: stands 58% of the time, slides 0.33 m/s = 17% of his speed (66 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.59 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
-  crouch backward                      1.95   0.00  x0.96     2.02        0.51       26%    (+0.31)         88    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch backward                      1.95   0.00  x0.96     2.02        0.09       5%    (-0.05)          8    held 0% of foot-frames, 0 let go (0 pulled off)
       each foot: stands 59% of the time, slides 0.30 m/s = 15% of his speed (64 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.66 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
-  crouch backward left                 1.95   0.00  x0.98     1.98        0.34       17%    (+0.12)        106    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.30       15%    (+0.08)         25    held 0% of foot-frames, 0 let go (0 pulled off)
       each foot: stands 57% of the time, slides 0.34 m/s = 17% of his speed (62 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.31 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
-  crouch left                          1.95   0.00  x0.98     2.00        0.19       10%    (-0.18)          2    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch left                          1.95   0.00  x0.98     2.00        0.16       8%    (+0.04)         42    held 0% of foot-frames, 0 let go (0 pulled off)
       each foot: stands 56% of the time, slides 0.26 m/s = 14% of his speed (58 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.21 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
-  crouch forward left                  1.95   0.00  x0.99     1.96        0.11       6%    (-0.03)         19    held 0% of foot-frames, 0 let go (0 pulled off)
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.53       27%    (+0.32)         59    held 0% of foot-frames, 0 let go (0 pulled off)
       each foot: stands 59% of the time, slides 0.28 m/s = 14% of his speed (57 frames over 0.5 m/s)
       the shared meter's frames: 356 of 360; in 0 the lock held that foot (0.00 m/s), in 356 it did not (0.60 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
 as set (lock rule x2.0, reach x1.0), run 1:
-  crouch forward                       1.95   0.00  x0.96     2.04        0.38       19%    (+0.38)         36    held 53% of foot-frames, 22 let go (0 pulled off)
+  crouch forward                       1.95   0.00  x0.96     2.04        0.22       12%    (+0.21)         77    held 53% of foot-frames, 22 let go (0 pulled off)
       each foot: stands 63% of the time, slides 0.10 m/s = 5% of his speed (45 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 312 the lock held that foot (0.02 m/s), in 47 it did not (2.02 m/s: the foot just let go, catching up with the clip while still low). Let go 22 times (lifted 0, swing begun 22, fast 0, pulled off 0), mean catch-up 4 cm, biggest 9 cm
-  crouch forward right                 1.95   0.00  x0.97     2.01        0.44       23%    (+0.42)         53    held 51% of foot-frames, 12 let go (0 pulled off)
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.49       25%    (+0.47)         95    held 51% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 57% of the time, slides 0.09 m/s = 5% of his speed (28 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 312 the lock held that foot (0.00 m/s), in 47 it did not (2.83 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 4 cm, biggest 5 cm
-  crouch right                         1.95   0.00  x0.96     2.02        0.01       0%    (+0.00)         71    held 53% of foot-frames, 12 let go (0 pulled off)
+  crouch right                         1.95   0.00  x0.96     2.02        0.01       1%    (+0.00)        113    held 53% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 59% of the time, slides 0.09 m/s = 5% of his speed (29 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 358 the lock held that foot (0.01 m/s), in 1 it did not (0.31 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 5 cm, biggest 7 cm
-  crouch backward right                1.95   0.00  x1.00     1.95        0.39       20%    (+0.26)         89    held 51% of foot-frames, 18 let go (0 pulled off)
+  crouch backward right                1.95   0.00  x1.00     1.95        0.64       33%    (+0.61)          9    held 51% of foot-frames, 18 let go (0 pulled off)
       each foot: stands 60% of the time, slides 0.16 m/s = 8% of his speed (48 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 317 the lock held that foot (0.04 m/s), in 42 it did not (3.20 m/s: the foot just let go, catching up with the clip while still low). Let go 18 times (lifted 0, swing begun 18, fast 0, pulled off 0), mean catch-up 3 cm, biggest 5 cm
-  crouch backward                      1.95   0.00  x0.96     2.02        0.52       27%    (+0.51)        107    held 53% of foot-frames, 11 let go (0 pulled off)
+  crouch backward                      1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)         26    held 53% of foot-frames, 11 let go (0 pulled off)
       each foot: stands 59% of the time, slides 0.10 m/s = 5% of his speed (34 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 318 the lock held that foot (0.00 m/s), in 41 it did not (4.29 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 0, swing begun 11, fast 0, pulled off 0), mean catch-up 3 cm, biggest 5 cm
-  crouch backward left                 1.95   0.00  x0.98     1.98        0.45       23%    (+0.37)          3    held 49% of foot-frames, 12 let go (0 pulled off)
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.20       10%    (+0.20)         43    held 49% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 57% of the time, slides 0.13 m/s = 7% of his speed (42 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 330 the lock held that foot (0.01 m/s), in 29 it did not (1.67 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 2 cm, biggest 3 cm
-  crouch left                          1.95   0.00  x0.98     2.00        0.00       0%    (+0.00)         20    held 49% of foot-frames, 15 let go (0 pulled off)
+  crouch left                          1.95   0.00  x0.98     2.00        0.08       4%    (+0.07)         60    held 49% of foot-frames, 15 let go (0 pulled off)
       each foot: stands 56% of the time, slides 0.12 m/s = 6% of his speed (42 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 328 the lock held that foot (0.03 m/s), in 31 it did not (0.75 m/s: the foot just let go, catching up with the clip while still low). Let go 15 times (lifted 0, swing begun 15, fast 0, pulled off 0), mean catch-up 2 cm, biggest 6 cm
-  crouch forward left                  1.95   0.00  x0.99     1.96        0.12       6%    (+0.12)         37    held 52% of foot-frames, 12 let go (0 pulled off)
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.26       14%    (+0.26)         78    held 52% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 60% of the time, slides 0.10 m/s = 5% of his speed (41 frames over 0.5 m/s)
       the shared meter's frames: 356 of 360; in 318 the lock held that foot (0.01 m/s), in 38 it did not (3.81 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 2 cm, biggest 3 cm
 as set (lock rule x2.0, reach x1.0), run 2:
-  crouch forward                       1.95   0.00  x0.96     2.04        0.29       15%    (+0.29)         54    held 53% of foot-frames, 22 let go (0 pulled off)
+  crouch forward                       1.95   0.00  x0.96     2.04        0.32       17%    (+0.32)         96    held 53% of foot-frames, 22 let go (0 pulled off)
       each foot: stands 63% of the time, slides 0.10 m/s = 5% of his speed (45 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 312 the lock held that foot (0.02 m/s), in 47 it did not (2.02 m/s: the foot just let go, catching up with the clip while still low). Let go 22 times (lifted 0, swing begun 22, fast 0, pulled off 0), mean catch-up 4 cm, biggest 9 cm
-  crouch forward right                 1.95   0.00  x0.97     2.01        0.33       17%    (+0.31)         72    held 51% of foot-frames, 12 let go (0 pulled off)
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.41       21%    (+0.39)        114    held 51% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 57% of the time, slides 0.09 m/s = 5% of his speed (28 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 312 the lock held that foot (0.00 m/s), in 47 it did not (2.83 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 4 cm, biggest 5 cm
-  crouch right                         1.95   0.00  x0.96     2.02        0.01       1%    (+0.00)         90    held 53% of foot-frames, 12 let go (0 pulled off)
+  crouch right                         1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)         10    held 53% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 59% of the time, slides 0.09 m/s = 5% of his speed (29 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 358 the lock held that foot (0.01 m/s), in 1 it did not (0.31 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 5 cm, biggest 7 cm
-  crouch backward right                1.95   0.00  x1.00     1.95        0.32       16%    (+0.22)        108    held 51% of foot-frames, 18 let go (0 pulled off)
+  crouch backward right                1.95   0.00  x1.00     1.95        0.37       19%    (+0.17)         27    held 51% of foot-frames, 18 let go (0 pulled off)
       each foot: stands 60% of the time, slides 0.16 m/s = 8% of his speed (48 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 317 the lock held that foot (0.04 m/s), in 42 it did not (3.20 m/s: the foot just let go, catching up with the clip while still low). Let go 18 times (lifted 0, swing begun 18, fast 0, pulled off 0), mean catch-up 3 cm, biggest 5 cm
-  crouch backward                      1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)          4    held 53% of foot-frames, 11 let go (0 pulled off)
+  crouch backward                      1.95   0.00  x0.96     2.02        0.60       31%    (+0.58)         44    held 53% of foot-frames, 11 let go (0 pulled off)
       each foot: stands 59% of the time, slides 0.10 m/s = 5% of his speed (34 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 318 the lock held that foot (0.00 m/s), in 41 it did not (4.29 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 0, swing begun 11, fast 0, pulled off 0), mean catch-up 3 cm, biggest 5 cm
-  crouch backward left                 1.95   0.00  x0.98     1.98        0.17       9%    (+0.16)         21    held 49% of foot-frames, 12 let go (0 pulled off)
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.14       7%    (+0.14)         61    held 49% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 57% of the time, slides 0.13 m/s = 7% of his speed (42 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 330 the lock held that foot (0.01 m/s), in 29 it did not (1.67 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 2 cm, biggest 3 cm
-  crouch left                          1.95   0.00  x0.98     2.00        0.04       2%    (+0.04)         38    held 49% of foot-frames, 15 let go (0 pulled off)
+  crouch left                          1.95   0.00  x0.98     2.00        0.06       3%    (+0.05)         79    held 49% of foot-frames, 15 let go (0 pulled off)
       each foot: stands 56% of the time, slides 0.12 m/s = 6% of his speed (42 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 328 the lock held that foot (0.03 m/s), in 31 it did not (0.75 m/s: the foot just let go, catching up with the clip while still low). Let go 15 times (lifted 0, swing begun 15, fast 0, pulled off 0), mean catch-up 2 cm, biggest 6 cm
-  crouch forward left                  1.95   0.00  x0.99     1.96        0.35       18%    (+0.35)         55    held 52% of foot-frames, 12 let go (0 pulled off)
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.24       12%    (+0.23)         97    held 52% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 60% of the time, slides 0.10 m/s = 5% of his speed (41 frames over 0.5 m/s)
       the shared meter's frames: 356 of 360; in 318 the lock held that foot (0.01 m/s), in 38 it did not (3.81 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 2 cm, biggest 3 cm
 as set (lock rule x2.0, reach x1.0), run 3:
-  crouch forward                       1.95   0.00  x0.96     2.04        0.24       12%    (+0.23)         73    held 53% of foot-frames, 22 let go (0 pulled off)
+  crouch forward                       1.95   0.00  x0.96     2.04        0.28       15%    (+0.28)        115    held 53% of foot-frames, 22 let go (0 pulled off)
       each foot: stands 63% of the time, slides 0.10 m/s = 5% of his speed (45 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 312 the lock held that foot (0.02 m/s), in 47 it did not (2.02 m/s: the foot just let go, catching up with the clip while still low). Let go 22 times (lifted 0, swing begun 22, fast 0, pulled off 0), mean catch-up 4 cm, biggest 9 cm
-  crouch forward right                 1.95   0.00  x0.97     2.01        0.51       26%    (+0.49)         91    held 51% of foot-frames, 12 let go (0 pulled off)
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.44       23%    (+0.43)         11    held 51% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 57% of the time, slides 0.09 m/s = 5% of his speed (28 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 312 the lock held that foot (0.00 m/s), in 47 it did not (2.83 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 4 cm, biggest 5 cm
-  crouch right                         1.95   0.00  x0.96     2.02        0.01       0%    (+0.00)        109    held 53% of foot-frames, 12 let go (0 pulled off)
+  crouch right                         1.95   0.00  x0.96     2.02        0.01       0%    (+0.00)         28    held 53% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 59% of the time, slides 0.09 m/s = 5% of his speed (29 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 358 the lock held that foot (0.01 m/s), in 1 it did not (0.31 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 5 cm, biggest 7 cm
-  crouch backward right                1.95   0.00  x1.00     1.95        0.00       0%    (+0.00)          5    held 51% of foot-frames, 18 let go (0 pulled off)
+  crouch backward right                1.95   0.00  x1.00     1.95        0.22       11%    (+0.10)         45    held 51% of foot-frames, 18 let go (0 pulled off)
       each foot: stands 60% of the time, slides 0.16 m/s = 8% of his speed (48 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 317 the lock held that foot (0.04 m/s), in 42 it did not (3.20 m/s: the foot just let go, catching up with the clip while still low). Let go 18 times (lifted 0, swing begun 18, fast 0, pulled off 0), mean catch-up 3 cm, biggest 5 cm
-  crouch backward                      1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)         22    held 53% of foot-frames, 11 let go (0 pulled off)
+  crouch backward                      1.95   0.00  x0.96     2.02        0.47       24%    (+0.46)         63    held 53% of foot-frames, 11 let go (0 pulled off)
       each foot: stands 59% of the time, slides 0.10 m/s = 5% of his speed (34 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 318 the lock held that foot (0.00 m/s), in 41 it did not (4.29 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 0, swing begun 11, fast 0, pulled off 0), mean catch-up 3 cm, biggest 5 cm
-  crouch backward left                 1.95   0.00  x0.98     1.98        0.23       12%    (+0.22)         39    held 49% of foot-frames, 12 let go (0 pulled off)
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.16       8%    (+0.15)         80    held 49% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 57% of the time, slides 0.13 m/s = 7% of his speed (42 frames over 0.5 m/s)
       the shared meter's frames: 359 of 360; in 330 the lock held that foot (0.01 m/s), in 29 it did not (1.67 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 2 cm, biggest 3 cm
-  crouch left                          1.95   0.00  x0.98     2.00        0.05       3%    (+0.04)         57    held 49% of foot-frames, 15 let go (0 pulled off)
+  crouch left                          1.95   0.00  x0.98     2.00        0.07       4%    (+0.07)         98    held 49% of foot-frames, 15 let go (0 pulled off)
       each foot: stands 56% of the time, slides 0.12 m/s = 6% of his speed (42 frames over 0.5 m/s)
-      the shared meter's frames: 360 of 361; in 329 the lock held that foot (0.03 m/s), in 31 it did not (0.75 m/s: the foot just let go, catching up with the clip while still low). Let go 15 times (lifted 0, swing begun 15, fast 0, pulled off 0), mean catch-up 2 cm, biggest 6 cm
-  crouch forward left                  1.95   0.00  x0.99     1.96        0.28       14%    (+0.27)         74    held 52% of foot-frames, 12 let go (0 pulled off)
+      the shared meter's frames: 359 of 360; in 328 the lock held that foot (0.03 m/s), in 31 it did not (0.75 m/s: the foot just let go, catching up with the clip while still low). Let go 15 times (lifted 0, swing begun 15, fast 0, pulled off 0), mean catch-up 2 cm, biggest 6 cm
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.39       20%    (+0.39)        115    held 52% of foot-frames, 12 let go (0 pulled off)
       each foot: stands 60% of the time, slides 0.10 m/s = 5% of his speed (41 frames over 0.5 m/s)
       the shared meter's frames: 356 of 360; in 318 the lock held that foot (0.01 m/s), in 38 it did not (3.81 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 2 cm, biggest 3 cm
 summary (each foot's slide while it stands, 8 directions, 6 s each):
@@ -243,8 +389,7 @@ summary (each foot's slide while it stands, 8 directions, 6 s each):
   as set (lock rule x2.0, reach x1.0), run 1: worst 8%, mean 6%, rows over 10%: 0 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 4 4 5 3 3 2 2 2; biggest: 9 5 7 5 5 3 6 3
   as set (lock rule x2.0, reach x1.0), run 2: worst 8%, mean 6%, rows over 10%: 0 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 4 4 5 3 3 2 2 2; biggest: 9 5 7 5 5 3 6 3
   as set (lock rule x2.0, reach x1.0), run 3: worst 8%, mean 6%, rows over 10%: 0 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 4 4 5 3 3 2 2 2; biggest: 9 5 7 5 5 3 6 3
-feet clip, camera standing still, in C:\Users\User\AppData\Local\Temp\anim1c_clip: backward / old let-go rule: frames 0..125; backward / let go when the swing begins: frames 126..251; backward / lock off: frames 252..377; forward right / old let-go rule: frames 378..503; forward right / let go when the swing begins: frames 504..629; forward right / lock off: frames 630..755
 CROUCH FEET PASSED: each foot's slide while it stands is under 10% in all 8 directions, in 3 runs
 errors 0
 foot slide: every walk and run row is within 10%
-GATE PASSED
+GATE FAILED: climb wall up: a foot jumps 3.5 cm at a hand-over (limit 3 cm)

@@ -191,6 +191,48 @@ namespace GE.Survival.AnimMix
             if (!standBlock || chainY < Ground.SurfaceHeight(p.x, p.z) + 0.3f) return true;
             var l = standBlock.transform.InverseTransformPoint(p); var sc = standBlock.transform.lossyScale; return Mathf.Abs(l.x) * sc.x < sc.x * 0.5f - 0.03f && Mathf.Abs(l.z) * sc.z < sc.z * 0.5f - 0.03f;
         }
+        /// <summary>ANIM-1m: the two outs of a climb: let go (before the body is over the top), cut the rest short (feet planted)</summary>
+        public bool DropOK { get; private set; } public bool CutOK { get; private set; }
+        public bool TestDrop, TestCut; public int Drops { get; private set; } public int Cuts { get; private set; } public string OutNote { get; private set; } = "";
+        readonly object climbKey = new object(); Vector3 pToeL, pToeR; bool haveToes;
+        float SupportAt(Vector3 p)
+        {
+            float g = Ground.SurfaceHeight(p.x, p.z);
+            if (standBlock) { var l = standBlock.transform.InverseTransformPoint(p); if (Mathf.Abs(l.x) < 0.5f && Mathf.Abs(l.z) < 0.5f) g = Mathf.Max(g, standBlock.GetComponent<Renderer>().bounds.max.y); }
+            return g;
+        }
+        // Every frame of a climb: which out is on offer, and take it when asked. Before the body is over the top (his hips still out in front of the face, his feet not both down): the drop key (S) lets go at once and he falls.
+        // With both feet down on one level and his hips up over them: a move input or the dodge keys cut the rest of the clip, blending to the rifle idle where he stands.
+        void Outs()
+        {
+            var s = MixCopy; var A = Mix.Anim; var tl = A.GetBoneTransform(HumanBodyBones.LeftToes); var tr = A.GetBoneTransform(HumanBodyBones.RightToes); var hips = A.GetBoneTransform(HumanBodyBones.Hips);
+            Player.SetSpeedShare(climbKey, Mix.Climbing || Mix.ClimbExiting ? 0f : 1f);
+            if (!Mix.Climbing || Mix.ClimbNow == null) { DropOK = CutOK = false; haveToes = false; return; }
+            var c = Mix.ClimbNow; float dt = Mathf.Max(1e-4f, Time.deltaTime); float vl = haveToes ? (tl.position - pToeL).magnitude / dt : 9f, vr = haveToes ? (tr.position - pToeR).magnitude / dt : 9f; pToeL = tl.position; pToeR = tr.position; haveToes = true;
+            float sl = SupportAt(tl.position), sr = SupportAt(tr.position), sup = Mathf.Max(sl, sr);
+            bool down = tl.position.y - sl < 0.07f && tr.position.y - sr < 0.07f && tl.position.y - sl > -0.1f && tr.position.y - sr > -0.1f && Mathf.Abs(sl - sr) < 0.1f && vl < 0.4f && vr < 0.4f;
+            CutOK = down && hips.position.y - sup > 0.45f && !Mix.ClimbJoining && Mix.ClimbTime > 0.1f;
+            float u = Vector3.Dot(Mix.ClimbLocal(hips.position), c.into) - c.face; bool hasFace = c.face > -50f;
+            DropOK = !CutOK && !down && (!hasFace || u < 0.05f) && hips.position.y - Ground.SurfaceHeight(hips.position.x, hips.position.z) > 0.3f;
+            var kb = Keyboard.current; bool play = Input.enabled && kb != null;
+            bool drop = TestDrop || (play && kb.sKey.isPressed), cut = TestCut || Player.Move.sqrMagnitude > 0.25f || (play && (kb.spaceKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame));
+            float face = Heading(Flat(hips.forward));
+            if (CutOK && cut)
+            {
+                chainY = sup; Cuts++; OutNote = $"cut at {Mix.ClimbTime:0.00} s of '{c.name}'";
+                if (sup > Ground.SurfaceHeight(hips.position.x, hips.position.z) + 0.3f && standBlock && !standBlock.GetComponent<Collider>()) standBlock.AddComponent<BoxCollider>();
+                Finish(s.climbCutBlendS, face, " (cut short by the player)"); DropOK = CutOK = false; return;
+            }
+            if (DropOK && drop)
+            {
+                var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into; var hipsWas = hips.position; var p = hips.position; p.y = Mathf.Min(tl.position.y, tr.position.y) - 0.02f;
+                if (hasFace && u > -0.35f) p -= into * (u + 0.35f); // the capsule clear of the wall
+                p.y = Mathf.Max(p.y, Ground.SurfaceHeight(p.x, p.z) + 0.02f);
+                if (standBlock && !standBlock.GetComponent<Collider>()) standBlock.AddComponent<BoxCollider>();
+                Drops++; OutNote = $"let go at {Mix.ClimbTime:0.00} s of '{c.name}', {p.y - Ground.SurfaceHeight(p.x, p.z):0.00} m up"; Chain.Add(c.name + " -> let go (the drop key)");
+                Player.Teleport(p, face); Mix.ReleaseClimb(hipsWas, face, s.climbDropS); ExitCount++; DropOK = CutOK = false;
+            }
+        }
         void Say(string note) { ExitNote = note; Chain.Add(note); }
         void ClimbOut()
         {
@@ -218,9 +260,15 @@ namespace GE.Survival.AnimMix
                 Mix.PinFoot(left, new Vector3(toe.x, a2.y + (left ? up.l0 : up.r0).y, toe.z)); Mix.StepFoot(!left, a2 + r2 * (left ? up.r0 : up.l0), blend, s.climbStepLift); LiftedSteps++;
                 Mix.Climb(up, 1, a2, 0f, blend, Cut(up), face); Say($"{(box ? "box" : "crouched on the top")} -> 'crouch to standing with rifle', blended {blend:0.00} s, {(left ? "left" : "right")} foot pinned, the other steps"); return;
             }
-            // the last blend, to the rifle idle: the idle is put where his feet are (the foot nearer under him stays, the other stays too or takes one lifted step)
-            var hp = Mix.Anim.GetBoneTransform(HumanBodyBones.Hips).position; var fromRot = Quaternion.Euler(0f, Mix.transform.eulerAngles.y, 0f); float bl = s.climbIdleS;
-            Vector3 a = tl.position, b = tr.position; float toYaw = Mix.transform.eulerAngles.y + c.endFace; var rq = Quaternion.Euler(0f, toYaw, 0f);
+            Finish(s.climbIdleS, Mix.transform.eulerAngles.y + c.endFace, "");
+        }
+        // the last blend, to the rifle idle: the idle is put where his feet are (the foot nearer under him stays, the other stays too or takes one lifted step)
+        void Finish(float bl, float toYaw, string why)
+        {
+            var s = MixCopy; var c = Mix.ClimbNow; var at = Mix.transform.position; float yaw = Mix.ClimbYaw;
+            var tl = Mix.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var tr = Mix.Anim.GetBoneTransform(HumanBodyBones.RightToes);
+            var hp = Mix.Anim.GetBoneTransform(HumanBodyBones.Hips).position; var fromRot = Quaternion.Euler(0f, Mix.transform.eulerAngles.y, 0f);
+            Vector3 a = tl.position, b = tr.position; var rq = Quaternion.Euler(0f, toYaw, 0f);
             Vector3 toL = a - rq * s.idleToeL, toR = b - rq * s.idleToeR; // the idle put on his left foot, or on his right: the one that moves his hips less
             bool keepL = Flat(toL + rq * s.idleHips - hp).magnitude <= Flat(toR + rq * s.idleHips - hp).magnitude;
             bool okL = OnTop(toL + rq * (s.idleToeR - Vector3.forward * Heel)), okR = OnTop(toR + rq * (s.idleToeL - Vector3.forward * Heel)); if (okL != okR) keepL = okL; // not the one that would put the other foot off the top
@@ -229,14 +277,14 @@ namespace GE.Survival.AnimMix
             if (high && standBlock && !standBlock.GetComponent<Collider>()) standBlock.AddComponent<BoxCollider>(); // he ends on top: the top must hold him
             if (high) Player.Teleport(to + Vector3.up * 0.02f, toYaw); else { Player.Place(to, toYaw); to = Player.transform.position; }
             Vector3 gl = to + rq * s.idleToeL, gr = to + rq * s.idleToeR; gl.y = chainY + s.idleToeL.y; gr.y = chainY + s.idleToeR.y; string feet = "";
-            void Foot(bool isLeft, Vector3 now, Vector3 goal) { if (Flat(goal - now).magnitude < s.climbStepMin && Mathf.Abs(goal.y - now.y) < 0.06f) { Mix.PinFoot(isLeft, goal); feet += (isLeft ? "left" : "right") + " foot pinned, "; } else { Mix.StepFoot(isLeft, goal, bl, s.climbStepLift); LiftedSteps++; feet += $"{(isLeft ? "left" : "right")} foot steps {Flat(goal - now).magnitude * 100f:0} cm, "; } }
+            void Foot(bool isLeft, Vector3 now, Vector3 goal) { if (Flat(goal - now).magnitude < s.climbStepMin && Mathf.Abs(goal.y - now.y) < 0.06f) { Mix.PinFoot(isLeft, goal); feet += (isLeft ? "left" : "right") + " foot pinned, "; } else { Mix.StepFoot(isLeft, goal, bl, s.climbStepLift, now); LiftedSteps++; feet += $"{(isLeft ? "left" : "right")} foot steps {Flat(goal - now).magnitude * 100f:0} cm, "; } }
             Foot(true, a, gl); Foot(false, b, gr);
-            Mix.ExitClimb(at, fromRot, hp, to, toYaw, bl); ExitBlend = bl; ExitCount++; Say($"{c.name} -> rifle idle, blended {bl:0.00} s, {feet}facing {Mathf.DeltaAngle(yaw, toYaw):+0;-0} deg from the way he climbed");
+            Mix.ExitClimb(at, fromRot, hp, to, toYaw, bl); ExitBlend = bl; ExitCount++; Say($"{c.name} -> rifle idle{why}, blended {bl:0.00} s, {feet}facing {Mathf.DeltaAngle(yaw, toYaw):+0;-0} deg from the way he climbed");
         }
         public void GoTo(Vector3 p, float yaw)
         {
             p.y = Mathf.Max(p.y, Ground.SurfaceHeight(p.x, p.z));
-            Player.Place(p, yaw); Camera.ResetView(yaw); Mix.Snap(yaw); if (Body) Body.ResetStamina();
+            Player.Place(p, yaw); Camera.ResetView(yaw); Mix.Snap(yaw); Mix.CamReset(); if (Body) Body.ResetStamina();
         }
 
         void Hook()
@@ -272,6 +320,7 @@ namespace GE.Survival.AnimMix
                     if (kb.tabKey.wasPressedThisFrame) ShowReadout = !ShowReadout;
                 }
             }
+            Outs();
             if (Mix.Climbing && Mix.ClimbDone) { if (ExitsOn) ClimbOut(); else { ClimbStop(); var back = ClimbAt; back.y = Ground.SurfaceHeight(back.x, back.z); GoTo(back, 0f); } }
             Mix.Aiming = AimLock || (play && ms != null && ms.rightButton.isPressed);
             // the live foot slide: the planted foot's speed over the ground, over the last 2 s of moving
@@ -302,7 +351,7 @@ namespace GE.Survival.AnimMix
         {
             if (!Ready) return;
             GUI.color = Color.white; bool full = ShowReadout && !(Tune && Tune.Open);
-            string help = "ANIM-1   WASD Shift mouse   RMB aim (V keeps)   C crouch   J hop   K die/up   F facing   T turn steps   G rifle   Space climb   B climb clips   ` sliders   Tab   Home";
+            string help = "ANIM-1   WASD Shift mouse   RMB aim (V keeps)   C crouch   J hop   K die/up   F facing   T turn steps   G rifle   Space climb   B climb clips (S lets go, a move key cuts the end)   ` sliders   Tab   Home";
             GUI.Box(new Rect(10, 10, 980, full ? 100 : 26), GUIContent.none);
             GUI.Label(new Rect(16, 13, 970, 22), help);
             if (full) GUI.Label(new Rect(16, 33, 970, 70), Readout(), new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true });
