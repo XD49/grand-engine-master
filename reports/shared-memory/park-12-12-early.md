@@ -1402,3 +1402,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 305 (12-22)
 - Director: "Yes, 5-6 trips". WORLD-CW-10 ordered from Coder 3 (hull+fire night needs 5-6 feeds; miss one = shivering, miss two = danger; three cases stay fail/fail/pass; also measure hull catching fire + smoke). Awaiting facts; then gate, then Coder 2 pulls.
+
+## Update 306 (12-22)
+- Director eyed climbs on Survival_AnimMix: 4 notes (hand on air, camera not following, interrupt/unfair lock, free-hang leg pop) -> ANIM-1m ordered from Coder 5. Crouch feet + dodge verdicts still owed. CW-10 running at Coder 3. Director is sick, going to sleep.

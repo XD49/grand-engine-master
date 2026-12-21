@@ -56,3 +56,5 @@ Art's Grip_L_cup v2 (4a6f8de7) beside his drawing: "the finger straight up over 
 - Climb clips: "all okay. Very nice." Likes climb up / climb down a lot. Worry: the exits. Box climb ends lying on the box; after a descent the blend into the next animation must be really good.
 - Later (not now): wall climbing as a real mechanic with these clips; climbing costs stamina.
 - Crouch DECIDED (12-20): crouch is clearly slower than walking (the quiet, careful move); its speed follows the crouch clip's natural step speed, which also cures the foot slide.
+
+**12-22 bench eye (climbs):** (1) Climb To Top: right hand grabs air at the last move. (2) Camera and climb animation move separately; camera must follow the character. (3) Worry: climbs feel long and cannot be interrupted; dying while locked in an animation feels unfair. (4) Free hang: legs pop for a few ms at the end. Ordered as ANIM-1m from Coder 5; Lead rule to TRY for (3): let go any time before over the top, cut the tail by move/dodge once feet are planted, max ~1.2 s locked. Crouch + dodge not yet commented.
