@@ -1,0 +1,46 @@
+ANIM-1e: 5 climb clips, each on its own stand (the clip's surface as a block), 60 frames a second. 'through' = a rifle box corner deeper than 0.5 cm inside. Body = capsules on the bones (torso 12 cm, thigh 7.5, shin 5.5, upper arm 5, forearm 4 [the right one: its elbow-side 70%], head 11).
+right hand frame: ok (1 finger roots, thumb yes)
+the rifle's lie under the palm, all five clips together:
+  barrel    0 deg from the fingers, rifle shifted 0.00 m along its barrel: through the body 184 frames (up to 8.5 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 0 frames (up to 0.2 cm)
+  barrel   90 deg from the fingers, rifle shifted 0.00 m along its barrel: through the body 183 frames (up to 10.1 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 0 frames (up to 0.2 cm)
+  barrel  180 deg from the fingers, rifle shifted 0.00 m along its barrel: through the body 208 frames (up to 7.4 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 11 frames (up to 5.5 cm)
+  barrel  -90 deg from the fingers, rifle shifted 0.00 m along its barrel: through the body 244 frames (up to 10.8 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 0 frames (up to 0.2 cm)
+  barrel    0 deg from the fingers, rifle shifted +0.25 m along its barrel: through the body 247 frames (up to 8.0 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 0 frames (up to 0.2 cm)
+  barrel   90 deg from the fingers, rifle shifted +0.25 m along its barrel: through the body 229 frames (up to 8.4 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 0 frames (up to 0.2 cm)
+  barrel  180 deg from the fingers, rifle shifted +0.25 m along its barrel: through the body 176 frames (up to 8.6 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 14 frames (up to 7.1 cm)
+  barrel  -90 deg from the fingers, rifle shifted +0.25 m along its barrel: through the body 191 frames (up to 9.6 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 0 frames (up to 0.7 cm)
+  barrel    0 deg from the fingers, rifle shifted -0.25 m along its barrel: through the body 61 frames (up to 6.8 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 0 frames (up to 0.2 cm)
+  barrel   90 deg from the fingers, rifle shifted -0.25 m along its barrel: through the body 170 frames (up to 11.0 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 0 frames (up to 0.2 cm)
+  barrel  180 deg from the fingers, rifle shifted -0.25 m along its barrel: through the body 262 frames (up to 10.6 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 9 frames (up to 4.6 cm)
+  barrel  -90 deg from the fingers, rifle shifted -0.25 m along its barrel: through the body 223 frames (up to 11.4 cm), through the surface 0 frames (up to 0.0 cm), off the palm over 1 cm 0 frames (up to 0.2 cm)
+picked (fewest frames through the body + through the surface + off the palm): barrel 0 deg, shifted -0.25 m
+== climb box (2.27 s)
+  A usual grip (no change)          : 123 frames; through the surface 89 frames, up to 39.1 cm (at 0.90 s); through the body 0 frames, up to 0.0 cm (-, at 0.00 s)
+  B flat under the palm, offset alone: 123 frames; through the surface 91 frames, up to 45.7 cm (at 0.85 s); through the body 0 frames, up to 0.0 cm (-, at 0.00 s)
+  C flat on the surface + hand raised: 123 frames; through the surface 0 frames, up to 0.0 cm (at 0.00 s); through the body 0 frames, up to 0.2 cm (right forearm, at 0.48 s); hand raised up to 2.7 cm; flat on the surface 85% of the time
+  D as C + pushed out of the surface : 123 frames; through the surface 0 frames, up to 0.0 cm (at 0.00 s); through the body 0 frames, up to 0.2 cm (right forearm, at 0.48 s); hand raised up to 2.7 cm; flat on the surface 85% of the time; off the palm over 1 cm: 0 frames, up to 0.0 cm (at 0.00 s)
+== climb freehang (3.87 s)
+  A usual grip (no change)          : 218 frames; through the surface 140 frames, up to 6.0 cm (at 1.38 s); through the body 22 frames, up to 7.3 cm (right thigh, at 0.98 s)
+  B flat under the palm, offset alone: 218 frames; through the surface 165 frames, up to 6.0 cm (at 1.48 s); through the body 0 frames, up to 0.0 cm (-, at 0.00 s)
+  C flat on the surface + hand raised: 218 frames; through the surface 0 frames, up to 0.0 cm (at 0.00 s); through the body 29 frames, up to 6.8 cm (head, at 1.40 s); hand raised up to 5.0 cm; flat on the surface 89% of the time
+  D as C + pushed out of the surface : 218 frames; through the surface 0 frames, up to 0.0 cm (at 0.00 s); through the body 29 frames, up to 6.8 cm (head, at 1.40 s); hand raised up to 5.0 cm; flat on the surface 89% of the time; off the palm over 1 cm: 0 frames, up to 0.0 cm (at 0.00 s)
+== climb wall up (2.00 s, one cycle)
+  A usual grip (no change)          : 108 frames; through the surface 101 frames, up to 64.9 cm (at 1.22 s); through the body 5 frames, up to 2.8 cm (right forearm, at 1.38 s)
+  B flat under the palm, offset alone: 108 frames; through the surface 98 frames, up to 77.5 cm (at 1.33 s); through the body 0 frames, up to 0.4 cm (right forearm, at 1.10 s)
+  C flat on the surface + hand raised: 108 frames; through the surface 0 frames, up to 0.2 cm (at 1.42 s); through the body 1 frames, up to 2.1 cm (left forearm, at 1.22 s); hand raised up to 7.3 cm; flat on the surface 100% of the time
+  D as C + pushed out of the surface : 108 frames; through the surface 0 frames, up to 0.0 cm (at 1.38 s); through the body 1 frames, up to 2.1 cm (left forearm, at 1.22 s); hand raised up to 7.3 cm; flat on the surface 100% of the time; off the palm over 1 cm: 0 frames, up to 0.2 cm (at 1.42 s)
+== climb wall down (2.00 s, one cycle)
+  A usual grip (no change)          : 108 frames; through the surface 101 frames, up to 66.0 cm (at 1.33 s); through the body 4 frames, up to 1.1 cm (right forearm, at 0.63 s)
+  B flat under the palm, offset alone: 108 frames; through the surface 98 frames, up to 75.7 cm (at 0.73 s); through the body 0 frames, up to 0.3 cm (right forearm, at 0.97 s)
+  C flat on the surface + hand raised: 108 frames; through the surface 0 frames, up to 0.0 cm (at 0.65 s); through the body 1 frames, up to 2.8 cm (left forearm, at 0.82 s); hand raised up to 8.2 cm; flat on the surface 100% of the time
+  D as C + pushed out of the surface : 108 frames; through the surface 0 frames, up to 0.0 cm (at 0.65 s); through the body 1 frames, up to 2.8 cm (left forearm, at 0.82 s); hand raised up to 8.2 cm; flat on the surface 100% of the time; off the palm over 1 cm: 0 frames, up to 0.0 cm (at 0.00 s)
+== climb down (3.43 s)
+  A usual grip (no change)          : 192 frames; through the surface 7 frames, up to 17.8 cm (at 1.18 s); through the body 30 frames, up to 5.6 cm (right thigh, at 0.48 s)
+  B flat under the palm, offset alone: 192 frames; through the surface 7 frames, up to 19.5 cm (at 1.15 s); through the body 12 frames, up to 5.2 cm (right thigh, at 0.43 s)
+  C flat on the surface + hand raised: 192 frames; through the surface 0 frames, up to 0.0 cm (at 0.00 s); through the body 30 frames, up to 5.6 cm (right thigh, at 0.52 s); hand raised up to 0.0 cm; flat on the surface 38% of the time
+  D as C + pushed out of the surface : 192 frames; through the surface 0 frames, up to 0.0 cm (at 0.00 s); through the body 30 frames, up to 5.6 cm (right thigh, at 0.52 s); hand raised up to 0.0 cm; flat on the surface 38% of the time; off the palm over 1 cm: 0 frames, up to 0.0 cm (at 0.00 s)
+aim during a climb (aim asked: False): aim weight 0.000, aim layer 0.000, locked True; left hand off the fore-end (IK weight 0: yes, wrist 71 cm from it)
+after the climb: state Idle, left palm 0 deg off the rifle's up, wrist 0.0 cm off its place on the fore-end, climbing False
+errors 0
+foot slide: every walk and run row is within 10%
+GATE PASSED

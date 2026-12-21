@@ -36,7 +36,7 @@ namespace GE.Survival.Swarm
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            float hgt = 1320f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
+            float hgt = 1460f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             // FIRST-RAID-1 (director 12-20): the first raid on (the rifle, an easier raid) or off (the scene's full setup back)
             if (FirstRaid.I) { bool fr = GUI.Toggle(new Rect(x, y, w, 24f), FirstRaid.I.On, "  first raid: the rifle only, easier (off = the full setup)", st); if (fr != FirstRaid.I.On) FirstRaid.I.Set(fr); y += 30f; }
@@ -70,7 +70,9 @@ namespace GE.Survival.Swarm
                 S.blastPushM = Mathf.Max(S.blastKillM, Mathf.Round(Row(ref y, x, w, "blast throws back out to, m", S.blastPushM, 0f, 40f, "0.0") * 2f) / 2f);
                 S.blastThrowM = Mathf.Round(Row(ref y, x, w, "thrown, m", S.blastThrowM, 0f, 20f, "0.0") * 2f) / 2f;
                 S.blastDownS = Mathf.Round(Row(ref y, x, w, "blast stun (thrown ones + breaker), s", S.blastDownS, 0f, 8f, "0.0") * 4f) / 4f;
+                S.blastQuietS = Mathf.Round(Row(ref y, x, w, "quiet after the blast (no pulse, no wave), s", S.blastQuietS, 0f, 60f, "0"));
                 // FIRST-RAID-1b: the sound switches (Sound's clips, SND-RAID-1)
+                SwarmSleeper.BoomAlt = GUI.Toggle(new Rect(x, y, w, 24f), SwarmSleeper.BoomAlt, "  blast boom: the other boom (02; off = 01, the deeper)", st); y += 28f;
                 LoopGun.HeavyShot = GUI.Toggle(new Rect(x, y, w, 24f), LoopGun.HeavyShot, "  rifle: the heavy shot (off = the old thin shot)", st); y += 28f;
                 SwarmSleeper.WaveHorn = GUI.Toggle(new Rect(x, y, w, 24f), SwarmSleeper.WaveHorn, "  wave cue: the horn (off = the legs)", st); y += 28f;
                 if (lf) lf.settings.huntTickets = Mathf.RoundToInt(Row(ref y, x, w, $"hunt tickets ({lf.Hunters} on you)", lf.settings.huntTickets, 0f, 80f, "0"));
@@ -81,6 +83,10 @@ namespace GE.Survival.Swarm
                 if (lf) lf.settings.keepOutM = Mathf.Round(Row(ref y, x, w, "keep-out round him (only biters inside), m", lf.settings.keepOutM, 0f, 6f, "0.0") * 10f) / 10f;
                 rg.settings.climbWallS = Mathf.Round(Row(ref y, x, w, "climb over a low wall, s", rg.settings.climbWallS, 0.3f, 5f, "0.0") * 10f) / 10f;
                 rg.settings.climbWallM = Mathf.Round(Row(ref y, x, w, "climb walls up to, m (0 = off: go round or gnaw)", rg.settings.climbWallM, 0f, 3f, "0.0") * 10f) / 10f;
+                // PILE-1 (director 12-20): at a wall too high to climb they pile up on each other (off = as before)
+                rg.settings.pileOn = GUI.Toggle(new Rect(x, y, w, 24f), rg.settings.pileOn, $"  swarm climbs over each other (off = as before; {rg.Piles} piles, {rg.PileClimbs} over)", st); y += 28f;
+                rg.settings.pileLayerN = Mathf.RoundToInt(Row(ref y, x, w, "pile: bodies a layer", rg.settings.pileLayerN, 1f, 8f, "0"));
+                rg.settings.pileMaxM = Mathf.Round(Row(ref y, x, w, "pile up to, m", rg.settings.pileMaxM, 0.6f, 4f, "0.0") * 10f) / 10f;
                 Overlay = GUI.Toggle(new Rect(x, y, w, 24f), Overlay, "  show H over hunters, B over biters", st); y += 30f;
                 rg.settings.size = Mathf.Round(Row(ref y, x, w, "body size x", rg.settings.size, 0.5f, 3f, "0.00") * 20f) / 20f;
                 { var sp = rg.settings.speedMs; float mid = (sp.x + sp.y) * 0.5f, half = (sp.y - sp.x) * 0.5f; float nm = Mathf.Round(Row(ref y, x, w, $"body speed, m/s (his walk {rg.WalkMs:0.0})", mid, 0.5f, 8f, "0.0") * 10f) / 10f; if (Mathf.Abs(nm - mid) > 0.01f) { rg.settings.speedMs = new Vector2(nm - half, nm + half); rg.Respeed(); } }
@@ -98,7 +104,7 @@ namespace GE.Survival.Swarm
             }
             SwarmTune.BreakerStunS = Mathf.Round(Row(ref y, x, w, "breaker stunned after a crash, s", SwarmTune.BreakerStunS, 0f, 6f, "0.0") * 2f) / 2f;
             foreach (var b in SwarmBreaker.All) if (b) b.settings.stunS = SwarmTune.BreakerStunS;
-            foreach (var o in SwarmSleeper.All) if (o != slp) { var T = o.settings; T.wave = S.wave; T.thawS = S.thawS; T.maxAlive = S.maxAlive; T.breakersMax = S.breakersMax; T.breakerFrom = S.breakerFrom; T.spawnM = S.spawnM; T.lastBlast = S.lastBlast; T.blastKillM = S.blastKillM; T.blastPushM = S.blastPushM; T.blastThrowM = S.blastThrowM; T.blastDownS = S.blastDownS; }
+            foreach (var o in SwarmSleeper.All) if (o != slp) { var T = o.settings; T.wave = S.wave; T.thawS = S.thawS; T.maxAlive = S.maxAlive; T.breakersMax = S.breakersMax; T.breakerFrom = S.breakerFrom; T.spawnM = S.spawnM; T.lastBlast = S.lastBlast; T.blastKillM = S.blastKillM; T.blastPushM = S.blastPushM; T.blastThrowM = S.blastThrowM; T.blastDownS = S.blastDownS; T.blastQuietS = S.blastQuietS; }
         }
         float Row(ref float y, float x, float w, string name, float v, float min, float max, string fmt)
         {
@@ -155,8 +161,9 @@ namespace GE.Survival.Swarm
     }
 
     // one gnawable wall cell for the playground (Coder 2's real walls implement IBreakCell the same way)
-    public sealed class SwarmWallCell : MonoBehaviour, IBreakCell
+    public sealed class SwarmWallCell : MonoBehaviour, IBreakCell, ICapped
     {
+        public bool Capped { get; set; } // FALL-1b gate: stands in for a floor on its top (Grid sets it on its own walls)
         public float hp = 30f; float hp0; Bounds b; bool down; Vector3 home; Quaternion rot0; float shakeT = -9f;
         public bool Blocking => !down;
         public Bounds Bounds => b;

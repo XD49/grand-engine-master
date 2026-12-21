@@ -1,0 +1,597 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90dc098f92d5dcd40b4c0de6d023c1c0, type: 3}
+  m_Name: MixSettings
+  m_EditorClassIdentifier: GE.Survival.AnimMix::GE.Survival.AnimMix.MixSettings
+  body: {fileID: 2280938508616854352, guid: 39c51eea9f632e845b8667d6cbb31ebb, type: 3}
+  clips:
+  - name: climb box
+    vx: -0.0077878614
+    vz: 0.0010518975
+    length: 2.266667
+  - name: climb braced drop
+    vx: 0.008125276
+    vz: -0.011509899
+    length: 1.6666667
+  - name: climb braced hang
+    vx: -0.01264352
+    vz: -0.016829384
+    length: 1.3000001
+  - name: climb braced to crouch
+    vx: 0.45880744
+    vz: 0.2726426
+    length: 1.1333334
+  - name: climb crouch to stand
+    vx: -0.0010098023
+    vz: -0.0016200737
+    length: 3.3333335
+  - name: climb crouch to stand rifle
+    vx: 0.07531287
+    vz: 0.02836893
+    length: 1.1
+  - name: climb down
+    vx: -0.009913138
+    vz: 0.0026671586
+    length: 3.4333334
+  - name: climb fall landing
+    vx: 0.03592736
+    vz: 0.013584638
+    length: 1.0666667
+  - name: climb freehang
+    vx: -0.10264178
+    vz: 0.12517034
+    length: 3.8666668
+  - name: climb hard landing
+    vx: -0.1394303
+    vz: -0.016183602
+    length: 2
+  - name: climb idle to braced
+    vx: 0.009922521
+    vz: 0.044347357
+    length: 1.2666668
+  - name: climb low a
+    vx: -0.23878916
+    vz: 0.76985157
+    length: 2.966667
+  - name: climb low b
+    vx: -0.021571659
+    vz: -0.83300364
+    length: 3.8333335
+  - name: climb low c
+    vx: 0.031014187
+    vz: 0.021217681
+    length: 1.5666667
+  - name: climb low d
+    vx: 0.0038754088
+    vz: -0.012460175
+    length: 4.6333337
+  - name: climb to top
+    vx: -0.028634876
+    vz: 0.056672335
+    length: 4
+  - name: climb wall down
+    vx: 0.25239128
+    vz: -0.47640932
+    length: 2
+  - name: climb wall up
+    vx: -0.22217517
+    vz: 0.39936805
+    length: 2
+  - name: crouching turn 90 left
+    vx: -0.23306355
+    vz: -0.045109455
+    length: 1.2666668
+  - name: crouching turn 90 right
+    vx: 0.1123091
+    vz: 0.030448744
+    length: 1.2666668
+  - name: death crouching headshot front
+    vx: 0.017842257
+    vz: 0.4577801
+    length: 1.9000001
+  - name: death from back headshot
+    vx: 0.071513474
+    vz: 0.29688922
+    length: 3.7000003
+  - name: death from front headshot
+    vx: 0.16072775
+    vz: -0.11819776
+    length: 2.8333335
+  - name: death from right
+    vx: -0.2879898
+    vz: 0.029897703
+    length: 3.3000002
+  - name: death from the back
+    vx: -0.08693335
+    vz: 0.3797526
+    length: 2.966667
+  - name: death from the front
+    vx: 0.11567634
+    vz: 0.36720836
+    length: 3.4333334
+  - name: idle
+    vx: 4.5474735e-11
+    vz: 8.4886174e-11
+    length: 2.1000001
+  - name: idle aiming
+    vx: 4.8506383e-11
+    vz: -1.3854635e-10
+    length: 2.1000001
+  - name: idle crouching
+    vx: -7.518489e-11
+    vz: 4.9719045e-11
+    length: 2.1000001
+  - name: idle crouching aiming
+    vx: 2.425319e-10
+    vz: -2.134281e-10
+    length: 2.0666668
+  - name: jump down
+    vx: -0.18164496
+    vz: -0.07638939
+    length: 0.6666667
+  - name: jump loop
+    vx: 0.000000008692344
+    vz: 9.313226e-10
+    length: 0.9333334
+  - name: jump up
+    vx: 0.5182854
+    vz: 0.38036475
+    length: 0.53333336
+  - name: roll dive
+    vx: -0.00094724493
+    vz: 1.5424883
+    length: 2.3666668
+  - name: roll left
+    vx: -0.48128125
+    vz: -0.088082604
+    length: 2.5000002
+  - name: roll running dive
+    vx: 0.07637062
+    vz: 2.1260061
+    length: 2.0666668
+  - name: roll sprint
+    vx: -0.15215103
+    vz: 4.158544
+    length: 1.1666667
+  - name: roll stand
+    vx: 0.0028836695
+    vz: 1.85311
+    length: 2.3666668
+  - name: run backward
+    vx: 0.0075527965
+    vz: -4.728064
+    length: 0.5
+  - name: run backward left
+    vx: -3.3209653
+    vz: -3.3362029
+    length: 0.5
+  - name: run backward right
+    vx: 3.337851
+    vz: -3.342878
+    length: 0.5
+  - name: run forward
+    vx: 0.14045586
+    vz: 4.734239
+    length: 0.5
+  - name: run forward left
+    vx: -3.1279743
+    vz: 3.4319353
+    length: 0.5
+  - name: run forward right
+    vx: 3.4543576
+    vz: 3.5665674
+    length: 0.5
+  - name: run left
+    vx: -4.674423
+    vz: 0.12224778
+    length: 0.5
+  - name: run right
+    vx: 4.8717675
+    vz: 0.018406618
+    length: 0.5
+  - name: sprint backward
+    vx: -0.0023209401
+    vz: -7.0941706
+    length: 0.5
+  - name: sprint backward left
+    vx: -5.0196657
+    vz: -5.006786
+    length: 0.5
+  - name: sprint backward right
+    vx: 5.0266466
+    vz: -4.9808683
+    length: 0.5
+  - name: sprint forward
+    vx: -0.0010872984
+    vz: 6.977058
+    length: 0.5
+  - name: sprint forward left
+    vx: -4.8302197
+    vz: 4.9285836
+    length: 0.5
+  - name: sprint forward right
+    vx: 5.0110335
+    vz: 4.963765
+    length: 0.5
+  - name: sprint left
+    vx: -6.3036757
+    vz: -0.32397252
+    length: 0.5
+  - name: sprint right
+    vx: 6.940802
+    vz: 0.21482994
+    length: 0.5
+  - name: turn 90 left
+    vx: -0.3189354
+    vz: 0.47398177
+    length: 1
+  - name: turn 90 right
+    vx: 0.3249302
+    vz: -0.4111835
+    length: 1
+  - name: walk alt crouch backward
+    vx: -0.1079353
+    vz: -0.91583335
+    length: 1.2333333
+  - name: walk alt crouch forward
+    vx: 0.14854112
+    vz: 1.2607247
+    length: 1.1333334
+  - name: walk alt crouch left
+    vx: -1.3707414
+    vz: 0.001423916
+    length: 1.1666667
+  - name: walk alt crouch right
+    vx: 1.1883911
+    vz: 0.000014931563
+    length: 1.2666668
+  - name: walk alt rifle crouch forward
+    vx: 0.0035311554
+    vz: 0.5181023
+    length: 1.9666668
+  - name: walk backward
+    vx: 0.0061012227
+    vz: -1.9770844
+    length: 0.9666667
+  - name: walk backward left
+    vx: -1.3496364
+    vz: -1.3481861
+    length: 1
+  - name: walk backward right
+    vx: 1.3504527
+    vz: -1.351951
+    length: 1
+  - name: walk crouching backward
+    vx: -0.055883344
+    vz: -2.02124
+    length: 1
+  - name: walk crouching backward left
+    vx: -1.4982145
+    vz: -1.2912716
+    length: 1
+  - name: walk crouching backward right
+    vx: 1.4314697
+    vz: -1.3215094
+    length: 1
+  - name: walk crouching forward
+    vx: 0.010604654
+    vz: 2.0378785
+    length: 1
+  - name: walk crouching forward left
+    vx: -1.4424533
+    vz: 1.3261387
+    length: 1
+  - name: walk crouching forward right
+    vx: 1.4894071
+    vz: 1.3499264
+    length: 1
+  - name: walk crouching left
+    vx: -1.9969989
+    vz: 0.06748706
+    length: 1
+  - name: walk crouching right
+    vx: 2.019342
+    vz: -0.06804739
+    length: 1
+  - name: walk forward
+    vx: -0.024290891
+    vz: 1.9079635
+    length: 1
+  - name: walk forward left
+    vx: -1.3515252
+    vz: 1.3509588
+    length: 1
+  - name: walk forward right
+    vx: 1.3222963
+    vz: 1.3430942
+    length: 1
+  - name: walk left
+    vx: -1.8866401
+    vz: 0.0014419261
+    length: 1
+  - name: walk right
+    vx: 1.8515927
+    vz: -0.01396608
+    length: 1
+  minRate: 0.55
+  maxRate: 1.35
+  walkStretch: 1.2
+  dirSmoothS: 0.1
+  gaitSmoothS: 0.18
+  moveFrom: 0.15
+  fadeS: 0.2
+  faceDegS: 540
+  turnAtDeg: 55
+  settleDeg: 18
+  settleS: 0.7
+  turnShare: 0.75
+  twistShare: 1
+  pitchSpine: 0.25
+  pitchChest: 0.35
+  pitchUpper: 0.4
+  pitchRelaxed: 0
+  aimLayer: 1
+  aimS: 0.12
+  twistRelaxed: 0
+  twistMax: 70
+  leftSocket: 1
+  leftAlong: 0.3
+  leftAcross: 0.03
+  leftGap: 0.012
+  leftFingerYaw: 35
+  leftRoll: 0
+  elbowDown: 1
+  leftCup: 1
+  cupFoldOut: 0.005
+  cupFingerUp: 1
+  cupFingerIn: 0
+  cupUnder: 0.012
+  cupYaw: 16.5
+  cupThumb: 0
+  cupThumbOff: 0.009
+  cupThumbJoints: 1
+  gripPos: {x: -0.02299849, y: 0.07625109, z: 0.037380762}
+  gripRot: {x: -0.3735995, y: 0.5075949, z: 0.49005178, w: 0.6021797}
+  leftPos: {x: -0.0074029965, y: -0.022839973, z: 0.23760562}
+  leftRot: {x: -0.09862724, y: -0.73427945, z: -0.19102207, w: 0.6439077}
+  leftHand: 1
+  rifleLength: 0.9
+  handPose: 1
+  gripS: 0.15
+  leftDown: 0
+  aimYawFix: 15.967393
+  thumbDirect: 1
+  leftThumbUp: 1
+  thumbGripL:
+  - {x: -0.09287387, y: 0.04145911, z: -0.02974194, w: 0.9943697}
+  - {x: 0.2609621, y: 0.039714918, z: -0.53876334, w: 0.80003476}
+  - {x: 0.16042836, y: 0.0011252037, z: 0.066663146, w: 0.9847931}
+  thumbRelaxL:
+  - {x: 0.06343937, y: -0.028295802, z: -0.39969832, w: 0.91401094}
+  - {x: 0.1598182, y: -0.00069320435, z: 0.0094021065, w: 0.9871015}
+  - {x: 0.07000776, y: 0.00015766615, z: 0.009332398, w: 0.9975028}
+  thumbGripR:
+  - {x: 0.19492306, y: 0.0909412, z: 0.3902618, w: 0.8952265}
+  - {x: 0.36079, y: 0.0023435277, z: -0.03558327, w: 0.93196505}
+  - {x: 0.29694706, y: -0.000067479334, z: -0.035619915, w: 0.9542294}
+  thumbRelaxR:
+  - {x: 0.062876694, y: 0.029333837, z: 0.414523, w: 0.9073901}
+  - {x: 0.15200736, y: 0.0006789937, z: -0.010313456, w: 0.98832536}
+  - {x: 0.08482765, y: -0.000019466945, z: -0.010323938, w: 0.9963422}
+  restYawShare: 0.85
+  restYawFix: 15.967321
+  lockFeet: 1
+  plantBand: 0.035
+  plantSpeedShare: 0.45
+  plantSpeedMin: 0.35
+  lockReleaseDist: 0.25
+  lockBlendOut: 0.12
+  crouchLockLoose: 2
+  crouchLockReach: 1
+  groundFeet: 1
+  maxHipDrop: 0.12
+  hipDampS: 0.08
+  footTilt: 0.8
+  rollForward: 0
+  rollOwnTiming: 1
+  rollRate: 1.4
+  rollTravelShare: 0.75
+  rollLeftHand: 1
+  rollSideClips: 0
+  rollTurnInS: 0.12
+  rollTurnBackS: 0.35
+  climbFlat: 1
+  climbBarrelDeg: 0
+  climbGripToThumb: 0
+  climbAlong: -0.25
+  climbAcross: 0
+  climbHandLift: 1
+  climbNear: 0.45
+  climbBlendS: 0.18
+  climbExitS: 0.4
+  climbExitBoxS: 0.7
+  climbWallFoot: 0.72
+  climbCutBox: 0.3
+  climbCutDown: 0.45
+  climbCutFreehang: 0.05
+  climbTopFrom: 0.2
+  climbTopBlendS: 0.3
+  climbBoxOnTop: 1
+  climbSurface: 1
+  climbFar: 0.75
+  climbPushOut: 1
+  climbUpAt: 0.65
+  climbUpDy: 0.95
+  climbUpFrom: 0
+  climbUpBlendS: 0.3
+  climbJoinRate: 0.15
+  climbJoinBackS: 0.2
+  climbDownAt: 1.1
+  climbDownDy: 0.07
+  climbDropBlendS: 0.35
+  climbDropTurn: 135
+  climbDropTurnFrom: 0.42
+  climbDropTurnTo: 0.8
+  climbBoxCutS: 0.7
+  climbBoxStandS: 0.5
+  climbStandBlendS: 0.3
+  climbIdleS: 0.35
+  climbStepLift: 0.07
+  climbStepMin: 0.04
+  climbPinInS: 0.08
+  climbPinOutS: 0.25
+  idleToeL: {x: 0.032276273, y: 0.0044911234, z: 0.43202987}
+  idleToeR: {x: 0.2853294, y: 0.0068264473, z: -0.17173848}
+  idleHips: {x: 0.024466066, y: 0.9531431, z: 0.01575915}
+  climbs:
+  - name: climb braced to crouch
+    into: {x: 0, y: 0, z: 1}
+    face: 0.42
+    top: 1.64
+    bottom: -9
+    rise: 0
+    length: 1.1333334
+    end: {x: 0.11993167, y: 1.6274208, z: 0.57962507}
+    endYaw: -9.325715
+    loop: 0
+    part: 1
+    l0: {x: -0.07192502, y: 0.2632515, z: 0.44782725}
+    r0: {x: 0.17577548, y: 0.37802118, z: 0.45103368}
+    h0: {x: -0.0006414149, y: 0.6539378, z: 0.0038880818}
+    endFace: 0
+  - name: climb braced drop
+    into: {x: 0, y: 0, z: 1}
+    face: 0.42
+    top: 99
+    bottom: -9
+    rise: 0
+    length: 1.6666667
+    end: {x: -0.29106888, y: -0.005525284, z: -0.34735796}
+    endYaw: 43.132893
+    loop: 0
+    part: 1
+    l0: {x: -0.0781523, y: 1.2685075, z: 0.42818516}
+    r0: {x: 0.16948076, y: 1.3832774, z: 0.43479773}
+    h0: {x: -0.0007701707, y: 1.6591945, z: -0.014731862}
+    endFace: 0
+  - name: climb crouch to stand rifle
+    into: {x: 0, y: 0, z: 1}
+    face: -99
+    top: 0
+    bottom: -9
+    rise: 0
+    length: 1.1
+    end: {x: 0.016583974, y: -0.0054487395, z: 0.019194419}
+    endYaw: 40.20058
+    loop: 0
+    part: 1
+    l0: {x: 0.088801876, y: 0.00925148, z: 0.45255226}
+    r0: {x: 0.16369249, y: 0.006029003, z: -0.091335945}
+    h0: {x: 0.013707742, y: 0.47756815, z: 0.015042394}
+    endFace: 0
+  - name: climb to top
+    into: {x: 0, y: 0, z: 1}
+    face: 0.45
+    top: 1.6
+    bottom: -9
+    rise: 0
+    length: 4
+    end: {x: 0.06493177, y: 1.5887079, z: 1.3631299}
+    endYaw: -6.1927133
+    loop: 0
+    part: 0
+    l0: {x: 0.033253387, y: 0.16843681, z: 0.5531056}
+    r0: {x: 0.09944464, y: 0.24773099, z: 0.29117528}
+    h0: {x: 0.024827829, y: 0.9553536, z: 0.024758916}
+    endFace: 0
+  - name: climb box
+    into: {x: -1, y: 0, z: 0}
+    face: 0.66
+    top: 0.79
+    bottom: -9
+    rise: 0
+    length: 2.266667
+    end: {x: -0.88953245, y: -0.0025897585, z: 0.32722288}
+    endYaw: -81.47073
+    loop: 0
+    part: 0
+    l0: {x: -0.2664589, y: 0.0063315216, z: 0.2405707}
+    r0: {x: 0.254425, y: 0.006380924, z: 0.113332115}
+    h0: {x: 0.0024769227, y: 0.95229805, z: 0.023177424}
+    endFace: 0
+  - name: climb freehang
+    into: {x: 0, y: 0, z: 1}
+    face: 0.03
+    top: 2.39
+    bottom: 2.27
+    rise: 0
+    length: 3.8666668
+    end: {x: -0.13558574, y: 2.40477, z: 0.6497741}
+    endYaw: 43.15798
+    loop: 0
+    part: 0
+    l0: {x: -0.09044312, y: 0.23819351, z: 0.004292876}
+    r0: {x: 0.052579872, y: 0.20565103, z: -0.12061974}
+    h0: {x: -0.0006976088, y: 1.2587545, z: 0.030751275}
+    endFace: 0
+  - name: climb wall up
+    into: {x: 0, y: 0, z: 1}
+    face: 0.27
+    top: 99
+    bottom: -9
+    rise: 1.25
+    length: 2
+    end: {x: 0.003598135, y: 1.3254751, z: 0.011882467}
+    endYaw: -13.563978
+    loop: 1
+    part: 0
+    l0: {x: -0.23191802, y: 0.7432072, z: 0.32035497}
+    r0: {x: -0.017870735, y: 0.099811874, z: 0.28780487}
+    h0: {x: 0.0034531541, y: 0.99762416, z: 0.011741538}
+    endFace: 0
+  - name: climb wall down
+    into: {x: 0, y: 0, z: 1}
+    face: 0.36
+    top: 99
+    bottom: -9
+    rise: -1.18
+    length: 2
+    end: {x: 0.003884744, y: 0.08923086, z: 0.005345544}
+    endYaw: -13.221363
+    loop: 1
+    part: 0
+    l0: {x: -0.24528503, y: 1.9792775, z: 0.41039556}
+    r0: {x: -0.032392584, y: 1.3351232, z: 0.3780211}
+    h0: {x: 0.0041212216, y: 2.2367964, z: 0.005158961}
+    endFace: 0
+  - name: climb down
+    into: {x: 0, y: 0, z: -1}
+    face: -0.4
+    top: 0.63
+    bottom: -9
+    rise: 0
+    length: 3.4333334
+    end: {x: 0.65407187, y: -0.003935658, z: 0.7189443}
+    endYaw: -83.01929
+    loop: 0
+    part: 0
+    l0: {x: 0.0852797, y: 0.6355941, z: 0.20947064}
+    r0: {x: 0.106876984, y: 0.7347348, z: 0.16472769}
+    h0: {x: 0.008014921, y: 1.0768008, z: 0.022560164}
+    endFace: -83.01929
+  crouchShare: 0.8
+  crouchSpeed: 1.9482024
+  crouchNatural: 1.9482024
+  hopM: 0.45
+  hopS: 0.6
+  ySmoothS: 0.07
+  fallAfterS: 0.18

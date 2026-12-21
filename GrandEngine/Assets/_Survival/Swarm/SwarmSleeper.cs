@@ -39,6 +39,7 @@ namespace GE.Survival.Swarm
         [Tooltip("The ring: out to this, m, in this, s")] public float ringM = 70f, ringS = 3f;
         [Tooltip("PULSE-1 (director 12-20): when the thaw completes, the last pulse is a blast (off = as before: no blast)")] public bool lastBlast = true;
         [Tooltip("PULSE-1: the blast kills every body within this, m; throws the rest within pushM back this far, m, and stuns them this long, s (no move, bite, gnaw, climb, raid) (breakers: thrown and downed, never killed)")] public float blastKillM = 8f, blastPushM = 16f, blastThrowM = 6f, blastDownS = 2f;
+        [Tooltip("PULSE-1b (Lead 12-20): after the blast, no pulse and no new wave this long, s (his opening to run in and out); then the pulses go on as before (blast off = no quiet)")] public float blastQuietS = 10f;
         [Tooltip("The ring's curtain (read from eye level): high at the start, at the end, m")] public Vector2 curtainM = new Vector2(1.6f, 0.6f);
         [Tooltip("The block (x across, y up, z deep), m; the fire spot this far in front of its face, m")] public Vector3 blockM = new Vector3(3.2f, 2.2f, 2.4f); public float fireSpotM = 2.2f;
     }
@@ -226,7 +227,8 @@ namespace GE.Survival.Swarm
                 bool go = Taken || Dropped || (Thaw >= S.pulseFrom && FireLit); // the fire out: the pulses (and so the waves) stop with it
                 if (!go) nextPulse = -1f;
                 if (go && nextPulse < 0f) nextPulse = now;
-                if (go && now >= nextPulse) { Pulse(pl); nextPulse = now + Every(now); }
+                bool quiet = Quiet(now); if (!quiet && quietLog) { quietLog = false; Debug.Log($"SLEEPER the quiet after the blast is over ({S.blastQuietS:0.0} s): the pulses go on"); }
+                if (go && !quiet && now >= nextPulse) { Pulse(pl); nextPulse = now + Every(now); }
             }
             if (rig.Alive > MaxAliveSeen) MaxAliveSeen = rig.Alive;
             AfterThaw(now);
@@ -368,6 +370,8 @@ namespace GE.Survival.Swarm
         public bool CoreShown => core.gameObject.activeSelf; // gates: the core in its window or on the snow
         // PULSE-1 read-outs (gates): when the thaw completed, the blast's counts, the first body back within backM of the core after the thaw (on or off)
         public float ThawT { get; private set; } = -1f; public float BlastT { get; private set; } = -1f; public float FirstBackS { get; private set; } = -1f;
+        public static bool BoomAlt; /* PULSE-1b: the other boom (SND-RAID-2 02) */
+        public bool Quiet(float now) => BlastT > 0f && now - BlastT < settings.blastQuietS; bool quietLog;
         public int BlastKilled { get; private set; } public int BlastThrown { get; private set; } public int BlastBreakers { get; private set; }
         public static bool GateBlastOff; // gates: the bot siege with the blast off
         public const float BackM = 5f; Vector3 blastAt; float shakeK0; GE.Survival.Loop.GunPlay.LoopGun gun;
@@ -375,7 +379,7 @@ namespace GE.Survival.Swarm
         void Blast()
         {
             var S = settings; var c = transform.position; var g = rig && rig.Host != null ? rig.Host.Ground : null; if (g != null) c.y = g.SurfaceHeight(c.x, c.z) + 0.25f;
-            BlastT = Time.time; blastAt = c; BlastKilled = 0; BlastThrown = 0; BlastBreakers = 0; flash = 1.6f;
+            BlastT = Time.time; quietLog = S.blastQuietS > 0f; blastAt = c; BlastKilled = 0; BlastThrown = 0; BlastBreakers = 0; flash = 1.6f;
             float k2 = S.blastKillM * S.blastKillM, p2 = S.blastPushM * S.blastPushM;
             if (rig) for (int k = 0; k < rig.Count; k++)
             {
@@ -394,7 +398,7 @@ namespace GE.Survival.Swarm
             // heard: a heavy boom, distinct from the pulse's knock (placeholders until Sound makes core_blast_boom): low crash + low knock + low ice crack
             var cam = rig && rig.Host != null && rig.Host.Camera ? rig.Host.Camera.transform.position : c; float far = Vector3.Distance(cam, c);
             float v = Mathf.Lerp(1f, 0.45f, Mathf.InverseLerp(20f, 160f, far));
-            Sfx.Play2D("breaker_crash", v, 0.5f); Sfx.Play2D("core_pulse_knock", v, 0.55f); Sfx.Play("ice_crack_big", c, 1f, 0.6f);
+            Sfx.Play2D(BoomAlt ? "core_blast_boom_alt" : "core_blast_boom", v, 1f); Sfx.Play("ice_crack_big", c, 1f, 0.6f); /* PULSE-1b: Sound's SND-RAID-2 boom (01, the deeper; 02 behind the Alt+T switch) */
             if (BlastKilled > 0) Sfx.Play("machine_die", c, 1f, 0.8f);
             // the view shakes (he is not hurt): hardest inside the push ring, none past 60 m
             shakeK0 = Mathf.Lerp(1f, 0f, Mathf.InverseLerp(S.blastPushM, 60f, far)); if (!gun) gun = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>();
@@ -406,7 +410,7 @@ namespace GE.Survival.Swarm
             if (ThawT < 0f || FirstBackS >= 0f || !rig) return; var c = transform.position; float b2 = BackM * BackM;
             for (int k = 0; k < rig.Count; k++) { if (!rig.IsAlive(k)) continue; var d = rig.Pos[k] - c; d.y = 0f; if (d.sqrMagnitude < b2) { FirstBackS = now - ThawT; break; } }
             if (FirstBackS < 0f) foreach (var b in SwarmBreaker.All) { if (!b || b.Now == SwarmBreaker.State.Dead) continue; var d = b.transform.position - c; d.y = 0f; if (d.sqrMagnitude < b2) { FirstBackS = now - ThawT; break; } }
-            if (FirstBackS >= 0f) Debug.Log($"SLEEPER first body back within {BackM:0} m of the core {FirstBackS:0.0} s after the thaw (blast {(settings.lastBlast && !GateBlastOff ? "on" : "off")})");
+            if (FirstBackS >= 0f) Debug.Log($"SLEEPER first body back within {BackM:0} m of the core {FirstBackS:0.0} s after the thaw (blast {(BlastT > 0f ? $"on: killed {BlastKilled}, thrown {BlastThrown}, breakers {BlastBreakers}, quiet {settings.blastQuietS:0.0} s" : "off")})");
         }
         public void GateThaw() { if (Thawed) return; Thaw = 1f; IceOff(); Ice(); } // gates: thawed at once
         void IceOff()

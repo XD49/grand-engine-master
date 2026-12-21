@@ -177,6 +177,36 @@ namespace GE.Survival.Fire
     {
         // NIGHT1-FIX-2 (Lead 12-14): on, wood in the hands or dragged never catches (the fire stays in the camp); the scene sets it
         [System.NonSerialized] public bool HeldNeverCatch;
+        // H2 trace (debug only, logging only, Lead 12-20): pieces in Traces log their heat input and heat every step, per segment, and
+        // any change of state made between steps (by something outside the fire's step: a light, a gate, a scene). Empty = off
+        public static readonly List<WoodPiece> Traces = new List<WoodPiece>(); public static float TraceT0;
+        static readonly Dictionary<WoodPiece, string> traceWhy = new Dictionary<WoodPiece, string>();
+        static readonly Dictionary<WoodPiece, SegState[]> traceWas = new Dictionary<WoodPiece, SegState[]>();
+        static void TraceLine(string when, WoodPiece p, int stepN, int live)
+        {
+            var sb = new System.Text.StringBuilder($"H2T {UnityEngine.Time.time - TraceT0:0.000} s step {stepN} #{p.Id} {p.Kind} {when}: live segs {live}; ");
+            for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; sb.Append($"[{i} {g.S} Q {g.Q:0.000} Qo {g.QOther:0.000} heat {g.Heat:0.000} wet {g.Wet:0.00} catch {g.CanCatch} quench {g.Quench:0.00}] "); }
+            UnityEngine.Debug.Log(sb.ToString());
+        }
+        static void TraceOutside(int stepN)
+        {
+            foreach (var p in Traces)
+            {
+                if (p == null || !traceWas.TryGetValue(p, out var was)) continue;
+                for (int i = 0; i < p.S.Length && i < was.Length; i++) if (p.S[i].S != was[i])
+                    UnityEngine.Debug.Log($"H2T {UnityEngine.Time.time - TraceT0:0.000} s before step {stepN}: #{p.Id} {p.Kind} seg {i} {was[i]} -> {p.S[i].S} OUTSIDE the fire's step (heat {p.S[i].Heat:0.000}); by: {System.Environment.StackTrace}");
+            }
+        }
+        static void TraceEnd(int stepN, int live)
+        {
+            foreach (var p in Traces)
+            {
+                if (p == null) continue; traceWhy.TryGetValue(p, out var w); TraceLine(w ?? "?", p, stepN, live);
+                if (!traceWas.TryGetValue(p, out var was) || was.Length != p.S.Length) traceWas[p] = was = new SegState[p.S.Length];
+                for (int i = 0; i < p.S.Length; i++) was[i] = p.S[i].S;
+            }
+            traceWhy.Clear(); if (Traces.Count == 0) traceWas.Clear();
+        }
         public readonly WoodFireSettings Set;
         public readonly List<WoodPiece> Pieces = new List<WoodPiece>();
         public readonly List<WoodGroup> Groups = new List<WoodGroup>();
@@ -256,7 +286,7 @@ namespace GE.Survival.Fire
         // dt in real seconds; wind toward (xz, unit) and m/s; falling snow in cm an hour
         public void Step(float dt, Vector2 windToward, float windMs, float fallCmH = 0f)
         {
-            if (dt <= 0f) return; sw.Restart(); int gc0 = GC.CollectionCount(0); stepN++; lastWindMs = windMs;
+            if (dt <= 0f) return; sw.Restart(); int gc0 = GC.CollectionCount(0); stepN++; lastWindMs = windMs; if (Traces.Count > 0) TraceOutside(stepN);
             var s = Set;
             // FIRE step 4: each piece feels the wind the drift feels at it (a wall or a rise upwind keeps it off); Shelter: at the biggest fire
             if (pw.Length < Pieces.Count) pw = new float[Pieces.Count * 2];
@@ -297,7 +327,7 @@ namespace GE.Survival.Fire
             foreach (var p in Pieces)
             {
                 float wMs = pw[++pk], windF = Mathf.Clamp01(wMs / 8f);
-                if (live.Count == 0) { for (int i = 0; i < p.S.Length; i++) { var z = p.S[i]; z.Q = z.QOther = 0f; p.S[i] = z; } p.QAt = new Vector3(1e9f, 0f, 0f); continue; }
+                if (live.Count == 0) { for (int i = 0; i < p.S.Length; i++) { var z = p.S[i]; z.Q = z.QOther = 0f; p.S[i] = z; } p.QAt = new Vector3(1e9f, 0f, 0f); if (Traces.Count > 0 && Traces.Contains(p)) traceWhy[p] = "no live segs: Q zeroed"; continue; }
                 var mid = p.Mid; bool far;
                 if (OldPass) { float near = 1e9f; foreach (var (lp, li) in live) if (lp.Held == p.Held || p.Held) near = Mathf.Min(near, (lp.S[li].At - mid).sqrMagnitude); far = Mathf.Sqrt(near) - p.Len * 0.5f - 0.35f > 0.5f; }
                 else
@@ -307,11 +337,11 @@ namespace GE.Survival.Fire
                     foreach (int ix in cand) { var (lp, li) = live[ix]; if ((lp.Held == p.Held || p.Held) && Mathf.Sqrt((lp.S[li].At - mid).sqrMagnitude) - p.Len * 0.5f - 0.35f <= 0.5f) { far = false; break; } }
                 }
                 bool moved = (mid - p.QAt).sqrMagnitude > 0.0025f;
-                if (far && !moved && s.farEvery > 1 && (stepN + p.Id) % s.farEvery != 0) continue;
+                if (far && !moved && s.farEvery > 1 && (stepN + p.Id) % s.farEvery != 0) { if (Traces.Count > 0 && Traces.Contains(p)) traceWhy[p] = "far, skipped: Q kept from its last pass"; continue; }
                 p.QAt = mid;
                 List<int> src = allIdx;
                 if (!OldPass) { src = cand; cand.Clear(); var lo = Vector3.Min(p.A, p.B) - Vector3.one * reachQ; var hi = Vector3.Max(p.A, p.B) + Vector3.one * reachQ; GridQuery(lo, hi, cand); cand.Sort(); }
-                HeatPiece(p, wMs, windF, windToward, src);
+                HeatPiece(p, wMs, windF, windToward, src); if (Traces.Count > 0 && Traces.Contains(p)) traceWhy[p] = $"heat pass (far {far}, moved {moved})";
             }
             PartMs[1] = sw.Elapsed.TotalMilliseconds - t0; t0 += PartMs[1];
             if (Snow != null) SnowCover(dt);
@@ -343,7 +373,7 @@ namespace GE.Survival.Fire
                     if (qb > 0f && s.quenchS > 0f && (g.S == SegState.Burning || g.S == SegState.Ember))
                     {
                         g.Quench = Mathf.Min(1f, g.Quench + qb * dt / s.quenchS); g.Water = Mathf.Max(g.Water, Mathf.Min(s.quenchWet * g.Quench, s.soakMaxWet) * g.Kg);
-                        if (g.Quench >= 1f) { g.S = SegState.Cold; g.Heat = 0f; g.Kw = 0f; } else { g.S = SegState.Ember; g.Heat = Mathf.Min(g.Heat, 1f - 0.7f * g.Quench); }
+                        if (g.Quench >= 1f) { g.S = SegState.Cold; g.Heat = 0f; g.Kw = 0f; g.Q = g.QOther = 0f; } /* H2 (12-20): its heat input goes with it, or a far piece that skips its heat pass keeps the old fire's and relights */ else { g.S = SegState.Ember; g.Heat = Mathf.Min(g.Heat, 1f - 0.7f * g.Quench); }
                         p.S[i] = g; continue;
                     }
                     if (qb <= 0f && g.Quench > 0f) g.Quench = Mathf.Max(0f, g.Quench - dt / Mathf.Max(0.1f, s.quenchRecoverS));
@@ -395,6 +425,7 @@ namespace GE.Survival.Fire
                     p.S[i] = g;
                 }
             }
+            if (Traces.Count > 0) TraceEnd(stepN, live.Count);
             for (int k = Pieces.Count - 1; k >= 0; k--) if (Pieces[k].AllAsh && !Pieces[k].Held) Pieces.RemoveAt(k);
             PartMs[2] = sw.Elapsed.TotalMilliseconds - t0; t0 += PartMs[2];
             MakeGroups(); HotSegs = hot.Count;

@@ -1,0 +1,240 @@
+ANIM-1j crouch. The clips' own speed (slowest direction) 1.95 m/s; walk 2.18 m/s. Columns: speed, gait, playback, clips cover, slide m/s, slide %, (along the way), planted frames.
+each row measured over 6 s (12 steps): a 2 s window reads 0% or 18% by chance, as the foot lock catches or lets go
+foot lock off (the clips' bare feet):
+  crouch forward                       1.95   0.00  x0.96     2.04        0.21       11%    (+0.04)          4    held 0% of foot-frames, 0 let go (0 pulled off)
+      each foot: stands 62% of the time, slides 0.35 m/s = 18% of his speed (93 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.47 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
+  crouch forward right                 1.95   0.00  x0.97     2.01        1.27       65%    (+1.00)         21    held 0% of foot-frames, 0 let go (0 pulled off)
+      each foot: stands 57% of the time, slides 0.28 m/s = 14% of his speed (49 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.53 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
+  crouch right                         1.95   0.00  x0.96     2.02        0.14       7%    (-0.02)         38    held 0% of foot-frames, 0 let go (0 pulled off)
+      each foot: stands 58% of the time, slides 0.25 m/s = 13% of his speed (47 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.15 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
+  crouch backward right                1.95   0.00  x1.00     1.95        0.63       32%    (+0.29)         55    held 0% of foot-frames, 0 let go (0 pulled off)
+      each foot: stands 58% of the time, slides 0.33 m/s = 17% of his speed (66 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.59 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
+  crouch backward                      1.95   0.00  x0.96     2.02        0.56       29%    (+0.37)         72    held 0% of foot-frames, 0 let go (0 pulled off)
+      each foot: stands 59% of the time, slides 0.30 m/s = 15% of his speed (64 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.66 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.31       16%    (+0.10)         90    held 0% of foot-frames, 0 let go (0 pulled off)
+      each foot: stands 57% of the time, slides 0.34 m/s = 18% of his speed (63 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.31 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
+  crouch left                          1.95   0.00  x0.98     2.00        0.18       9%    (+0.05)        107    held 0% of foot-frames, 0 let go (0 pulled off)
+      each foot: stands 56% of the time, slides 0.26 m/s = 14% of his speed (58 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 0 the lock held that foot (0.00 m/s), in 359 it did not (0.21 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.10       5%    (-0.06)          4    held 0% of foot-frames, 0 let go (0 pulled off)
+      each foot: stands 59% of the time, slides 0.28 m/s = 14% of his speed (57 frames over 0.5 m/s)
+      the shared meter's frames: 356 of 360; in 0 the lock held that foot (0.00 m/s), in 356 it did not (0.59 m/s: the foot just let go, catching up with the clip while still low). Let go 0 times (lifted 0, swing begun 0, fast 0, pulled off 0), mean catch-up 0 cm, biggest 0 cm
+let-go rule 0:
+  crouch forward                       1.95   0.00  x0.96     2.04        0.00       0%    (+0.00)         21    held 65% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 67% of the time, slides 0.05 m/s = 3% of his speed (23 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 347 the lock held that foot (0.00 m/s), in 12 it did not (6.87 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 12, pulled off 0), mean catch-up 17 cm, biggest 23 cm
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.40       21%    (+0.40)         38    held 64% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 65% of the time, slides 0.05 m/s = 2% of his speed (23 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 344 the lock held that foot (0.00 m/s), in 15 it did not (4.65 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 28 cm, biggest 32 cm
+  crouch right                         1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)         55    held 63% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 65% of the time, slides 0.07 m/s = 4% of his speed (28 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.00 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 29 cm, biggest 32 cm
+  crouch backward right                1.95   0.00  x1.00     1.95        0.34       18%    (+0.34)         73    held 63% of foot-frames, 18 let go (6 pulled off)
+      each foot: stands 64% of the time, slides 0.06 m/s = 3% of his speed (30 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 335 the lock held that foot (0.02 m/s), in 24 it did not (4.63 m/s: the foot just let go, catching up with the clip while still low). Let go 18 times (lifted 6, swing begun 0, fast 6, pulled off 6), mean catch-up 16 cm, biggest 28 cm
+  crouch backward                      1.95   0.00  x0.96     2.02        0.31       16%    (+0.31)         90    held 60% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 61% of the time, slides 0.05 m/s = 2% of his speed (18 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 328 the lock held that foot (0.02 m/s), in 31 it did not (5.27 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 9 cm, biggest 12 cm
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.15       8%    (+0.15)        108    held 58% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 58% of the time, slides 0.04 m/s = 2% of his speed (14 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 346 the lock held that foot (0.05 m/s), in 13 it did not (2.34 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 8 cm, biggest 11 cm
+  crouch left                          1.95   0.00  x0.98     2.00        0.00       0%    (+0.00)          4    held 57% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 58% of the time, slides 0.07 m/s = 4% of his speed (30 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.04 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 13 cm, biggest 16 cm
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.00       0%    (+0.00)         21    held 65% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 68% of the time, slides 0.07 m/s = 3% of his speed (30 frames over 0.5 m/s)
+      the shared meter's frames: 356 of 360; in 340 the lock held that foot (0.00 m/s), in 16 it did not (10.31 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 28 cm, biggest 32 cm
+let-go rule 1:
+  crouch forward                       1.95   0.00  x0.96     2.04        0.36       18%    (+0.36)         38    held 60% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 63% of the time, slides 0.05 m/s = 3% of his speed (22 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 347 the lock held that foot (0.00 m/s), in 12 it did not (6.87 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 5 cm, biggest 7 cm
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.40       21%    (+0.40)         56    held 54% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 58% of the time, slides 0.05 m/s = 2% of his speed (14 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 328 the lock held that foot (0.00 m/s), in 31 it did not (4.31 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 5 cm, biggest 9 cm
+  crouch right                         1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)         74    held 55% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 59% of the time, slides 0.08 m/s = 4% of his speed (29 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.00 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 6 cm, biggest 9 cm
+  crouch backward right                1.95   0.00  x1.00     1.95        0.28       14%    (+0.28)         92    held 57% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 60% of the time, slides 0.05 m/s = 2% of his speed (12 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 329 the lock held that foot (0.01 m/s), in 30 it did not (3.94 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 6, swing begun 6, fast 0, pulled off 0), mean catch-up 4 cm, biggest 5 cm
+  crouch backward                      1.95   0.00  x0.96     2.02        0.51       26%    (+0.50)        109    held 56% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 59% of the time, slides 0.05 m/s = 2% of his speed (14 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 319 the lock held that foot (0.00 m/s), in 40 it did not (4.39 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 3, swing begun 8, fast 0, pulled off 0), mean catch-up 4 cm, biggest 6 cm
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.71       37%    (+0.67)          5    held 53% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 56% of the time, slides 0.05 m/s = 3% of his speed (14 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 333 the lock held that foot (0.01 m/s), in 26 it did not (1.82 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 0, swing begun 11, fast 0, pulled off 0), mean catch-up 4 cm, biggest 8 cm
+  crouch left                          1.95   0.00  x0.98     2.00        0.00       0%    (+0.00)         23    held 53% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 56% of the time, slides 0.06 m/s = 3% of his speed (25 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 347 the lock held that foot (0.02 m/s), in 12 it did not (1.22 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 0, swing begun 11, fast 0, pulled off 0), mean catch-up 7 cm, biggest 9 cm
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.07       4%    (+0.07)         41    held 57% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 61% of the time, slides 0.07 m/s = 4% of his speed (29 frames over 0.5 m/s)
+      the shared meter's frames: 356 of 360; in 328 the lock held that foot (0.00 m/s), in 28 it did not (4.84 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 4 cm, biggest 7 cm
+let-go rule 2:
+  crouch forward                       1.95   0.00  x0.96     2.04        0.46       23%    (+0.45)         58    held 70% of foot-frames, 14 let go (12 pulled off)
+      each foot: stands 72% of the time, slides 0.05 m/s = 3% of his speed (22 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 347 the lock held that foot (0.00 m/s), in 12 it did not (12.37 m/s: the foot just let go, catching up with the clip while still low). Let go 14 times (lifted 2, swing begun 0, fast 0, pulled off 12), mean catch-up 43 cm, biggest 54 cm
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.00       0%    (+0.00)         75    held 68% of foot-frames, 15 let go (12 pulled off)
+      each foot: stands 69% of the time, slides 0.05 m/s = 3% of his speed (21 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.00 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 15 times (lifted 3, swing begun 0, fast 0, pulled off 12), mean catch-up 38 cm, biggest 51 cm
+  crouch right                         1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)         93    held 58% of foot-frames, 15 let go (0 pulled off)
+      each foot: stands 61% of the time, slides 0.07 m/s = 3% of his speed (19 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.00 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 15 times (lifted 15, swing begun 0, fast 0, pulled off 0), mean catch-up 8 cm, biggest 12 cm
+  crouch backward right                1.95   0.00  x1.00     1.95        0.34       17%    (+0.34)        110    held 62% of foot-frames, 18 let go (6 pulled off)
+      each foot: stands 65% of the time, slides 0.08 m/s = 4% of his speed (30 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 335 the lock held that foot (0.02 m/s), in 24 it did not (5.21 m/s: the foot just let go, catching up with the clip while still low). Let go 18 times (lifted 12, swing begun 0, fast 0, pulled off 6), mean catch-up 21 cm, biggest 52 cm
+  crouch backward                      1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)          6    held 57% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 59% of the time, slides 0.05 m/s = 3% of his speed (16 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 328 the lock held that foot (0.02 m/s), in 31 it did not (5.27 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 3 cm, biggest 5 cm
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.14       7%    (+0.14)         24    held 54% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 56% of the time, slides 0.06 m/s = 3% of his speed (17 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 346 the lock held that foot (0.05 m/s), in 13 it did not (2.34 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 12, swing begun 0, fast 0, pulled off 0), mean catch-up 3 cm, biggest 6 cm
+  crouch left                          1.95   0.00  x0.98     2.00        0.02       1%    (+0.02)         42    held 54% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 55% of the time, slides 0.04 m/s = 2% of his speed (15 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.04 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 6 cm, biggest 8 cm
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.45       23%    (+0.45)         59    held 69% of foot-frames, 16 let go (12 pulled off)
+      each foot: stands 71% of the time, slides 0.07 m/s = 4% of his speed (29 frames over 0.5 m/s)
+      the shared meter's frames: 356 of 360; in 340 the lock held that foot (0.00 m/s), in 16 it did not (13.06 m/s: the foot just let go, catching up with the clip while still low). Let go 16 times (lifted 4, swing begun 0, fast 0, pulled off 12), mean catch-up 37 cm, biggest 53 cm
+let-go rule 1, swing share 0.15:
+  crouch forward                       1.95   0.00  x0.96     2.04        0.23       12%    (+0.22)         76    held 53% of foot-frames, 22 let go (0 pulled off)
+      each foot: stands 63% of the time, slides 0.10 m/s = 5% of his speed (45 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 312 the lock held that foot (0.02 m/s), in 47 it did not (2.02 m/s: the foot just let go, catching up with the clip while still low). Let go 22 times (lifted 0, swing begun 22, fast 0, pulled off 0), mean catch-up 4 cm, biggest 9 cm
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.50       26%    (+0.48)         93    held 51% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 57% of the time, slides 0.09 m/s = 5% of his speed (28 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 312 the lock held that foot (0.00 m/s), in 47 it did not (2.83 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 4 cm, biggest 5 cm
+  crouch right                         1.95   0.00  x0.96     2.02        0.01       1%    (+0.00)        111    held 53% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 59% of the time, slides 0.09 m/s = 5% of his speed (29 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 358 the lock held that foot (0.01 m/s), in 1 it did not (0.31 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 5 cm, biggest 7 cm
+  crouch backward right                1.95   0.00  x1.00     1.95        0.44       23%    (+0.41)          8    held 51% of foot-frames, 18 let go (0 pulled off)
+      each foot: stands 60% of the time, slides 0.16 m/s = 8% of his speed (48 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 317 the lock held that foot (0.04 m/s), in 42 it did not (3.20 m/s: the foot just let go, catching up with the clip while still low). Let go 18 times (lifted 0, swing begun 18, fast 0, pulled off 0), mean catch-up 3 cm, biggest 5 cm
+  crouch backward                      1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)         25    held 53% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 59% of the time, slides 0.10 m/s = 5% of his speed (34 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 318 the lock held that foot (0.00 m/s), in 41 it did not (4.29 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 0, swing begun 11, fast 0, pulled off 0), mean catch-up 3 cm, biggest 5 cm
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.21       11%    (+0.20)         42    held 49% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 57% of the time, slides 0.13 m/s = 7% of his speed (42 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 330 the lock held that foot (0.01 m/s), in 29 it did not (1.67 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 2 cm, biggest 3 cm
+  crouch left                          1.95   0.00  x0.98     2.00        0.08       4%    (+0.07)         59    held 49% of foot-frames, 15 let go (0 pulled off)
+      each foot: stands 56% of the time, slides 0.12 m/s = 6% of his speed (42 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 328 the lock held that foot (0.03 m/s), in 31 it did not (0.75 m/s: the foot just let go, catching up with the clip while still low). Let go 15 times (lifted 0, swing begun 15, fast 0, pulled off 0), mean catch-up 2 cm, biggest 6 cm
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.27       14%    (+0.26)         76    held 52% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 60% of the time, slides 0.10 m/s = 5% of his speed (41 frames over 0.5 m/s)
+      the shared meter's frames: 356 of 360; in 318 the lock held that foot (0.01 m/s), in 38 it did not (3.81 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 2 cm, biggest 3 cm
+let-go rule 1, swing share 0.60:
+  crouch forward                       1.95   0.00  x0.96     2.04        0.29       15%    (+0.29)         94    held 62% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 64% of the time, slides 0.05 m/s = 2% of his speed (19 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 347 the lock held that foot (0.00 m/s), in 12 it did not (6.87 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 6 cm, biggest 10 cm
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.41       21%    (+0.41)        112    held 57% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 59% of the time, slides 0.04 m/s = 2% of his speed (14 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 330 the lock held that foot (0.00 m/s), in 29 it did not (4.59 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 8 cm, biggest 14 cm
+  crouch right                         1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)          9    held 57% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 60% of the time, slides 0.07 m/s = 4% of his speed (25 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.00 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 9 cm, biggest 11 cm
+  crouch backward right                1.95   0.00  x1.00     1.95        0.21       11%    (+0.21)         26    held 59% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 61% of the time, slides 0.04 m/s = 2% of his speed (12 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 335 the lock held that foot (0.02 m/s), in 24 it did not (4.63 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 6, swing begun 6, fast 0, pulled off 0), mean catch-up 6 cm, biggest 7 cm
+  crouch backward                      1.95   0.00  x0.96     2.02        0.61       31%    (+0.60)         43    held 58% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 60% of the time, slides 0.05 m/s = 2% of his speed (16 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 322 the lock held that foot (0.01 m/s), in 37 it did not (4.66 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 6, swing begun 5, fast 0, pulled off 0), mean catch-up 5 cm, biggest 7 cm
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.15       7%    (+0.14)         60    held 55% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 57% of the time, slides 0.05 m/s = 3% of his speed (16 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 337 the lock held that foot (0.02 m/s), in 22 it did not (1.96 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 5, swing begun 6, fast 0, pulled off 0), mean catch-up 6 cm, biggest 11 cm
+  crouch left                          1.95   0.00  x0.98     2.00        0.04       2%    (+0.03)         77    held 56% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 57% of the time, slides 0.07 m/s = 4% of his speed (30 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 353 the lock held that foot (0.03 m/s), in 6 it did not (1.50 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 8, swing begun 3, fast 0, pulled off 0), mean catch-up 10 cm, biggest 12 cm
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.19       10%    (+0.19)         95    held 59% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 62% of the time, slides 0.06 m/s = 3% of his speed (21 frames over 0.5 m/s)
+      the shared meter's frames: 356 of 360; in 330 the lock held that foot (0.00 m/s), in 26 it did not (5.08 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 12, fast 0, pulled off 0), mean catch-up 7 cm, biggest 10 cm
+as set (lock rule x2.0, reach x1.0), run 1:
+  crouch forward                       1.95   0.00  x0.96     2.04        0.24       12%    (+0.24)        113    held 65% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 67% of the time, slides 0.05 m/s = 3% of his speed (23 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 347 the lock held that foot (0.00 m/s), in 12 it did not (6.87 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 12, pulled off 0), mean catch-up 17 cm, biggest 23 cm
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.00       0%    (+0.00)         10    held 64% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 65% of the time, slides 0.05 m/s = 2% of his speed (23 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 344 the lock held that foot (0.00 m/s), in 15 it did not (4.65 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 28 cm, biggest 32 cm
+  crouch right                         1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)         27    held 63% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 65% of the time, slides 0.07 m/s = 4% of his speed (28 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.00 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 29 cm, biggest 32 cm
+  crouch backward right                1.95   0.00  x1.00     1.95        0.12       6%    (+0.12)         44    held 63% of foot-frames, 18 let go (6 pulled off)
+      each foot: stands 64% of the time, slides 0.06 m/s = 3% of his speed (29 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 335 the lock held that foot (0.02 m/s), in 24 it did not (4.63 m/s: the foot just let go, catching up with the clip while still low). Let go 18 times (lifted 6, swing begun 0, fast 6, pulled off 6), mean catch-up 16 cm, biggest 28 cm
+  crouch backward                      1.95   0.00  x0.96     2.02        0.46       24%    (+0.45)         61    held 60% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 61% of the time, slides 0.05 m/s = 2% of his speed (18 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 328 the lock held that foot (0.02 m/s), in 31 it did not (5.27 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 9 cm, biggest 12 cm
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.14       7%    (+0.14)         78    held 57% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 58% of the time, slides 0.04 m/s = 2% of his speed (14 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 346 the lock held that foot (0.05 m/s), in 13 it did not (2.34 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 8 cm, biggest 11 cm
+  crouch left                          1.95   0.00  x0.98     2.00        0.03       2%    (+0.03)         96    held 57% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 58% of the time, slides 0.07 m/s = 4% of his speed (30 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.04 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 13 cm, biggest 16 cm
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.47       24%    (+0.47)        114    held 65% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 68% of the time, slides 0.07 m/s = 3% of his speed (30 frames over 0.5 m/s)
+      the shared meter's frames: 356 of 360; in 340 the lock held that foot (0.00 m/s), in 16 it did not (10.31 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 28 cm, biggest 32 cm
+as set (lock rule x2.0, reach x1.0), run 2:
+  crouch forward                       1.95   0.00  x0.96     2.04        0.00       0%    (+0.00)         11    held 65% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 67% of the time, slides 0.05 m/s = 3% of his speed (23 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 347 the lock held that foot (0.00 m/s), in 12 it did not (6.87 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 12, pulled off 0), mean catch-up 17 cm, biggest 23 cm
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.54       28%    (+0.54)         28    held 64% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 65% of the time, slides 0.05 m/s = 2% of his speed (23 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 344 the lock held that foot (0.00 m/s), in 15 it did not (4.65 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 28 cm, biggest 32 cm
+  crouch right                         1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)         45    held 63% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 65% of the time, slides 0.07 m/s = 4% of his speed (28 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.00 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 29 cm, biggest 32 cm
+  crouch backward right                1.95   0.00  x1.00     1.95        0.32       16%    (+0.32)         62    held 63% of foot-frames, 18 let go (6 pulled off)
+      each foot: stands 64% of the time, slides 0.06 m/s = 3% of his speed (29 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 335 the lock held that foot (0.02 m/s), in 24 it did not (4.63 m/s: the foot just let go, catching up with the clip while still low). Let go 18 times (lifted 6, swing begun 0, fast 6, pulled off 6), mean catch-up 16 cm, biggest 28 cm
+  crouch backward                      1.95   0.00  x0.96     2.02        0.36       18%    (+0.35)         79    held 60% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 61% of the time, slides 0.05 m/s = 2% of his speed (18 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 328 the lock held that foot (0.02 m/s), in 31 it did not (5.27 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 9 cm, biggest 12 cm
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.13       6%    (+0.13)         97    held 58% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 58% of the time, slides 0.04 m/s = 2% of his speed (14 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 346 the lock held that foot (0.05 m/s), in 13 it did not (2.34 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 8 cm, biggest 11 cm
+  crouch left                          1.95   0.00  x0.98     2.00        0.03       1%    (+0.03)        114    held 57% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 58% of the time, slides 0.07 m/s = 4% of his speed (30 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.04 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 13 cm, biggest 16 cm
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.00       0%    (+0.00)         11    held 65% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 68% of the time, slides 0.07 m/s = 4% of his speed (31 frames over 0.5 m/s)
+      the shared meter's frames: 356 of 360; in 340 the lock held that foot (0.00 m/s), in 16 it did not (10.31 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 28 cm, biggest 32 cm
+as set (lock rule x2.0, reach x1.0), run 3:
+  crouch forward                       1.95   0.00  x0.96     2.04        0.25       13%    (+0.25)         28    held 65% of foot-frames, 12 let go (0 pulled off)
+      each foot: stands 67% of the time, slides 0.05 m/s = 3% of his speed (23 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 347 the lock held that foot (0.00 m/s), in 12 it did not (6.87 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 12, pulled off 0), mean catch-up 17 cm, biggest 23 cm
+  crouch forward right                 1.95   0.00  x0.97     2.01        0.34       17%    (+0.34)         45    held 64% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 65% of the time, slides 0.05 m/s = 2% of his speed (23 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 344 the lock held that foot (0.00 m/s), in 15 it did not (4.65 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 28 cm, biggest 32 cm
+  crouch right                         1.95   0.00  x0.96     2.02        0.00       0%    (+0.00)         63    held 63% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 65% of the time, slides 0.07 m/s = 4% of his speed (28 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.00 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 29 cm, biggest 32 cm
+  crouch backward right                1.95   0.00  x1.00     1.95        0.31       16%    (+0.31)         80    held 63% of foot-frames, 18 let go (6 pulled off)
+      each foot: stands 64% of the time, slides 0.06 m/s = 3% of his speed (29 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 335 the lock held that foot (0.02 m/s), in 24 it did not (4.63 m/s: the foot just let go, catching up with the clip while still low). Let go 18 times (lifted 6, swing begun 0, fast 6, pulled off 6), mean catch-up 16 cm, biggest 28 cm
+  crouch backward                      1.95   0.00  x0.96     2.02        0.56       29%    (+0.54)         98    held 60% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 61% of the time, slides 0.05 m/s = 2% of his speed (18 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 328 the lock held that foot (0.02 m/s), in 31 it did not (5.27 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 9 cm, biggest 12 cm
+  crouch backward left                 1.95   0.00  x0.98     1.98        0.14       7%    (+0.14)        115    held 57% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 58% of the time, slides 0.04 m/s = 2% of his speed (14 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 346 the lock held that foot (0.05 m/s), in 13 it did not (2.34 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 8 cm, biggest 11 cm
+  crouch left                          1.95   0.00  x0.98     2.00        0.00       0%    (+0.00)         12    held 57% of foot-frames, 11 let go (0 pulled off)
+      each foot: stands 58% of the time, slides 0.07 m/s = 4% of his speed (30 frames over 0.5 m/s)
+      the shared meter's frames: 359 of 360; in 359 the lock held that foot (0.04 m/s), in 0 it did not (0.00 m/s: the foot just let go, catching up with the clip while still low). Let go 11 times (lifted 11, swing begun 0, fast 0, pulled off 0), mean catch-up 13 cm, biggest 16 cm
+  crouch forward left                  1.95   0.00  x0.99     1.96        0.00       0%    (+0.00)         29    held 65% of foot-frames, 12 let go (12 pulled off)
+      each foot: stands 68% of the time, slides 0.07 m/s = 3% of his speed (30 frames over 0.5 m/s)
+      the shared meter's frames: 356 of 360; in 340 the lock held that foot (0.00 m/s), in 16 it did not (10.31 m/s: the foot just let go, catching up with the clip while still low). Let go 12 times (lifted 0, swing begun 0, fast 0, pulled off 12), mean catch-up 28 cm, biggest 32 cm
+summary (each foot's slide while it stands, 8 directions, 6 s each):
+  foot lock off (the clips' bare feet): worst 18%, mean 15%, rows over 10%: 8 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 0 0 0 0 0 0 0 0; biggest: 0 0 0 0 0 0 0 0
+  let-go rule 0: worst 4%, mean 3%, rows over 10%: 0 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 17 28 29 16 9 8 13 28; biggest: 23 32 32 28 12 11 16 32
+  let-go rule 1: worst 4%, mean 3%, rows over 10%: 0 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 5 5 6 4 4 4 7 4; biggest: 7 9 9 5 6 8 9 7
+  let-go rule 2: worst 4%, mean 3%, rows over 10%: 0 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 43 38 8 21 3 3 6 37; biggest: 54 51 12 52 5 6 8 53
+  let-go rule 1, swing share 0.15: worst 8%, mean 6%, rows over 10%: 0 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 4 4 5 3 3 2 2 2; biggest: 9 5 7 5 5 3 6 3
+  let-go rule 1, swing share 0.60: worst 4%, mean 3%, rows over 10%: 0 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 6 8 9 6 5 6 10 7; biggest: 10 14 11 7 7 11 12 10
+  as set (lock rule x2.0, reach x1.0), run 1: worst 4%, mean 3%, rows over 10%: 0 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 17 28 29 16 9 8 13 28; biggest: 23 32 32 28 12 11 16 32
+  as set (lock rule x2.0, reach x1.0), run 2: worst 4%, mean 3%, rows over 10%: 0 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 17 28 29 16 9 8 13 28; biggest: 23 32 32 28 12 11 16 32
+  as set (lock rule x2.0, reach x1.0), run 3: worst 4%, mean 3%, rows over 10%: 0 of 8. Snap at let-go, cm, mean per direction (f, fr, r, br, b, bl, l, fl): 17 28 29 16 9 8 13 28; biggest: 23 32 32 28 12 11 16 32
+errors 0
+foot slide: every walk and run row is within 10%
+GATE PASSED

@@ -50,6 +50,7 @@ namespace GE.Survival.Camp
                 one = FindAnyObjectByType<OneRig>(); if (!rig || !rig.Ready || !one || !one.Ready || one.Valley.Player == null) return;
                 body = one.Valley.Player.GetComponent<MoveBody>(); lastFeet = one.Valley.Player.transform.position; Sync(); ready = true;
                 if (!hooked) { LoopSound.Played += Heard; hooked = true; }
+                if (!GetComponent<FallHurt>()) gameObject.AddComponent<FallHurt>(); // FALL-1: a drop hurts, is heard and seen
                 fireS = Sfx.Loop("fire_small_loop", "fire small"); fireB = Sfx.Loop("fire_big_loop", "fire big"); drag = Sfx.Loop("drag_wood_snow_loop", "drag");
                 windL = Sfx.Loop("wind_light_loop", "wind light", false); windB = Sfx.Loop("wind_blizzard_loop", "wind blizzard", false);
                 return;

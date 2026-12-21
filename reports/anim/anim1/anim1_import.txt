@@ -1,0 +1,113 @@
+body: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03_zoned.fbx: Humanoid avatar valid, 34 bones mapped; 41 rig bones, 41 of them carry skin; 15 skinned zone meshes (Foot_L, Foot_R, ForeArm_L, ForeArm_R, Hand_L, Hand_R, Head, Hips, LowerLeg_L, LowerLeg_R, Torso, UpperArm_L, UpperArm_R, UpperLeg_L, UpperLeg_R), 870 tris
+  why Humanoid: the clips and the body are the same Mixamo skeleton either way, but Humanoid gives in-place playback from the clip's own root (no hip drift), named bones for the IK and the aim (HumanBodyBones), a body-part mask for the upper-body aim layer, and the zone mesh or a later body with other proportions can take the same clips.
+  bone map: Hips=Hips, LeftUpperLeg=LeftUpLeg, RightUpperLeg=RightUpLeg, LeftLowerLeg=LeftLeg, RightLowerLeg=RightLeg, LeftFoot=LeftFoot, RightFoot=RightFoot, Spine=Spine, Chest=Spine1, Neck=Neck, Head=Head, LeftShoulder=LeftShoulder, RightShoulder=RightShoulder, LeftUpperArm=LeftArm, RightUpperArm=RightArm, LeftLowerArm=LeftForeArm, RightLowerArm=RightForeArm, LeftHand=LeftHand, RightHand=RightHand, LeftToes=LeftToeBase, RightToes=RightToeBase, Left Thumb Proximal=LeftHandThumb1, Left Thumb Intermediate=LeftHandThumb2, Left Thumb Distal=LeftHandThumb3, Left Index Proximal=LeftHandIndex1, Left Index Intermediate=LeftHandIndex2, Left Index Distal=LeftHandIndex3, Right Thumb Proximal=RightHandThumb1, Right Thumb Intermediate=RightHandThumb2, Right Thumb Distal=RightHandThumb3, Right Index Proximal=RightHandIndex1, Right Index Intermediate=RightHandIndex2, Right Index Distal=RightHandIndex3, UpperChest=Spine2
+  fingers: 12 mapped: Left Thumb Proximal=LeftHandThumb1, Left Thumb Intermediate=LeftHandThumb2, Left Thumb Distal=LeftHandThumb3, Left Index Proximal=LeftHandIndex1, Left Index Intermediate=LeftHandIndex2, Left Index Distal=LeftHandIndex3, Right Thumb Proximal=RightHandThumb1, Right Thumb Intermediate=RightHandThumb2, Right Thumb Distal=RightHandThumb3, Right Index Proximal=RightHandIndex1, Right Index Intermediate=RightHandIndex2, Right Index Distal=RightHandIndex3
+  skin bones not in the Humanoid map (they hold their bind pose): HeadTop_End, LeftHandThumb4, LeftHandIndex4, RightHandThumb4, RightHandIndex4, LeftToe_End, RightToe_End
+clip rig: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03.fbx (Mixamo's own T-pose file): the 49 clips copy its avatar; the zoned body has an 'Armature' node above the Hips, so its avatar cannot be copied onto the Mixamo files. The clips reach the zoned body by Humanoid retargeting.
+clips: 77 of 77 imported as Humanoid (77 on the body's avatar, 0 on their own avatar); looping: 44; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
+measure: humanScale 1.038; speed = how fast the stance foot goes back under the body, in place
+  climb box                        2.27 s  once
+  climb braced drop                1.67 s  once
+  climb braced hang                1.30 s  once
+  climb braced to crouch           1.13 s  once
+  climb crouch to stand            3.33 s  once
+  climb crouch to stand rifle      1.10 s  once
+  climb down                       3.43 s  once
+  climb fall landing               1.07 s  once
+  climb freehang                   3.87 s  once
+  climb hard landing               2.00 s  once
+  climb idle to braced             1.27 s  once
+  climb low a                      2.97 s  once
+  climb low b                      3.83 s  once
+  climb low c                      1.57 s  once
+  climb low d                      4.63 s  once
+  climb to top                     4.00 s  once
+  climb wall down                  2.00 s  loop
+  climb wall up                    2.00 s  loop
+  crouching turn 90 left           1.27 s  once
+  crouching turn 90 right          1.27 s  once
+  death crouching headshot front   1.90 s  once
+  death from back headshot         3.70 s  once
+  death from front headshot        2.83 s  once
+  death from right                 3.30 s  once
+  death from the back              2.97 s  once
+  death from the front             3.43 s  once
+  idle                             2.10 s  loop
+  idle aiming                      2.10 s  loop
+  idle crouching                   2.10 s  loop
+  idle crouching aiming            2.07 s  loop
+  jump down                        0.67 s  once
+  jump loop                        0.93 s  loop
+  jump up                          0.53 s  once
+  roll dive                        2.37 s  once; its own travel (dropped: the dive moves the body): 3.65 m, going 0 deg from its front
+  roll left                        2.50 s  once; its own travel (dropped: the dive moves the body): 1.22 m, going -100 deg from its front
+  roll running dive                2.07 s  once; its own travel (dropped: the dive moves the body): 4.40 m, going +2 deg from its front
+  roll sprint                      1.17 s  once; its own travel (dropped: the dive moves the body): 4.85 m, going -2 deg from its front
+  roll stand                       2.37 s  once; its own travel (dropped: the dive moves the body): 4.39 m, going 0 deg from its front
+  run backward                     0.50 s  speed 4.73 m/s  going +180 deg  (stance foot 3.99, root travel 4.73 m/s)
+  run backward left                0.50 s  speed 4.71 m/s  going -135 deg  (stance foot 3.92, root travel 4.71 m/s)
+  run backward right               0.50 s  speed 4.72 m/s  going +135 deg  (stance foot 3.28, root travel 4.72 m/s)
+  run forward                      0.50 s  speed 4.74 m/s  going +2 deg  (stance foot 4.74, root travel 4.44 m/s)
+  run forward left                 0.50 s  speed 4.64 m/s  going -42 deg  (stance foot 4.64, root travel 4.71 m/s)
+  run forward right                0.50 s  speed 4.97 m/s  going +44 deg  (stance foot 4.97, root travel 4.55 m/s)
+  run left                         0.50 s  speed 4.68 m/s  going -89 deg  (stance foot 4.01, root travel 4.68 m/s)
+  run right                        0.50 s  speed 4.87 m/s  going +90 deg  (stance foot 4.87, root travel 4.70 m/s)
+  sprint backward                  0.50 s  speed 7.09 m/s  going -180 deg  (stance foot 5.53, root travel 7.09 m/s)
+  sprint backward left             0.50 s  speed 7.09 m/s  going -135 deg  (stance foot 5.48, root travel 7.09 m/s)
+  sprint backward right            0.50 s  speed 7.08 m/s  going +135 deg  (stance foot 4.26, root travel 7.08 m/s)
+  sprint forward                   0.50 s  speed 6.98 m/s  going 0 deg  (stance foot 6.98, root travel 6.32 m/s)
+  sprint forward left              0.50 s  speed 6.90 m/s  going -44 deg  (stance foot 6.90, root travel 6.85 m/s)
+  sprint forward right             0.50 s  speed 7.05 m/s  going +45 deg  (stance foot 7.05, root travel 6.77 m/s)
+  sprint left                      0.50 s  speed 6.31 m/s  going -93 deg  (stance foot 6.31, root travel 7.06 m/s)
+  sprint right                     0.50 s  speed 6.94 m/s  going +88 deg  (stance foot 6.94, root travel 7.07 m/s)
+  turn 90 left                     1.00 s  once
+  turn 90 right                    1.00 s  once
+  walk alt crouch backward         1.23 s  speed 0.92 m/s  going -173 deg  (stance foot 1.23, root travel 0.92 m/s)
+  walk alt crouch forward          1.13 s  speed 1.27 m/s  going +7 deg  (stance foot 1.70, root travel 1.27 m/s)
+  walk alt crouch left             1.17 s  speed 1.37 m/s  going -90 deg  (stance foot 1.37, root travel 1.36 m/s)
+  walk alt crouch right            1.27 s  speed 1.19 m/s  going +90 deg  (stance foot 1.19, root travel 1.17 m/s)
+  walk alt rifle crouch forward    1.97 s  speed 0.52 m/s  going 0 deg  (stance foot 0.60, root travel 0.52 m/s)
+  walk backward                    0.97 s  speed 1.98 m/s  going +180 deg  (stance foot 1.98, root travel 1.83 m/s)
+  walk backward left               1.00 s  speed 1.91 m/s  going -135 deg  (stance foot 1.91, root travel 1.85 m/s)
+  walk backward right              1.00 s  speed 1.91 m/s  going +135 deg  (stance foot 1.91, root travel 1.88 m/s)
+  walk crouching backward          1.00 s  speed 2.02 m/s  going -178 deg  (stance foot 1.63, root travel 1.69 m/s)
+  walk crouching backward left     1.00 s  speed 1.98 m/s  going -131 deg  (stance foot 1.98, root travel 1.86 m/s)
+  walk crouching backward right    1.00 s  speed 1.95 m/s  going +133 deg  (stance foot 1.41, root travel 1.81 m/s)
+  walk crouching forward           1.00 s  speed 2.04 m/s  going 0 deg  (stance foot 1.84, root travel 1.69 m/s)
+  walk crouching forward left      1.00 s  speed 1.96 m/s  going -47 deg  (stance foot 1.60, root travel 1.84 m/s)
+  walk crouching forward right     1.00 s  speed 2.01 m/s  going +48 deg  (stance foot 1.73, root travel 1.93 m/s)
+  walk crouching left              1.00 s  speed 2.00 m/s  going -88 deg  (stance foot 1.96, root travel 1.99 m/s)
+  walk crouching right             1.00 s  speed 2.02 m/s  going +92 deg  (stance foot 2.00, root travel 1.99 m/s)
+  walk forward                     1.00 s  speed 1.91 m/s  going -1 deg  (stance foot 1.91, root travel 1.81 m/s)
+  walk forward left                1.00 s  speed 1.91 m/s  going -45 deg  (stance foot 1.91, root travel 1.88 m/s)
+  walk forward right               1.00 s  speed 1.88 m/s  going +45 deg  (stance foot 1.88, root travel 1.85 m/s)
+  walk left                        1.00 s  speed 1.89 m/s  going -90 deg  (stance foot 1.89, root travel 1.89 m/s)
+  walk right                       1.00 s  speed 1.85 m/s  going +90 deg  (stance foot 1.85, root travel 1.88 m/s)
+hand poses: 5 of 5 imported as Humanoid on the clip rig's avatar: Grip_L_cup, Grip_L_foreend, Grip_R_pistolgrip, Hand_relaxed_L, Hand_relaxed_R
+controller: 2 hand layers (fingers and thumb of one hand each: relaxed .. grip)
+controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 41 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 77 clips
+prefab: Assets/_Survival/Anim/Mix/Mannequin_v03.prefab (a variant of the FBX: the 15 zone meshes are its children; a garment hides a zone by turning its renderer off), grey material on
+crouch: the clips' own speed, slowest of the 8 directions: 1.95 m/s; the bench crouch speed is set to it
+rifle fit, right: the rifle moved 5.8 cm so the pistol grip stands in the closed fist; the fingers' curl axis is 12 deg off the rifle's upright (the grip box leans 18)
+rifle fit, left: the wrist's place moved 2.5 cm and turned 63 deg from the clip's own hand, so the fore-end lies in the cupped fingers, 24 cm ahead of the grip hand
+rifle at the ready ('idle'): points -16 deg from the body's front, +5 deg up; the spine takes out 85% of -16
+thumbs: Art's joint turns read from the pose files: L 3/3, R 3/3 (3 each = found)
+rifle: from 'idle aiming': palms 0.26 m apart; the line points -16 deg from the body's front, +5 deg up; right palm 1.30 m high, head 1.51 m; right-hand bone scale 1
+  rifle idle's toes: left +0.03 right, +0.43 forward, 0.00 up; right +0.29, -0.17, 0.01
+  (a piece of a way out) toes at its start: left -0.07 right, +0.45 forward, 0.26 up; right +0.18, +0.45, 0.38
+  climb 'climb braced to crouch' 1.13 s: ends +0.58 m forward, +0.12 m right, 1.63 m up, turned -9 deg
+  (a piece of a way out) toes at its start: left -0.08 right, +0.43 forward, 1.27 up; right +0.17, +0.43, 1.38
+  climb 'climb braced drop' 1.67 s: ends -0.35 m forward, -0.29 m right, -0.01 m up, turned +43 deg
+  (a piece of a way out) toes at its start: left +0.09 right, +0.45 forward, 0.01 up; right +0.16, -0.09, 0.01
+  climb 'climb crouch to stand rifle' 1.10 s: ends +0.02 m forward, +0.02 m right, -0.01 m up, turned +40 deg
+  climb 'climb to top' 4.00 s: ends +1.36 m forward, +0.06 m right, 1.59 m up, turned -6 deg
+  climb 'climb box' 2.27 s: ends +0.33 m forward, -0.89 m right, 0.00 m up, turned -81 deg
+  climb 'climb freehang' 3.87 s: ends +0.65 m forward, -0.14 m right, 2.40 m up, turned +43 deg
+  climb 'climb wall up' 2.00 s loop, +1.25 m a cycle: ends +0.01 m forward, +0.00 m right, 1.33 m up, turned -14 deg
+  climb 'climb wall down' 2.00 s loop, -1.18 m a cycle: ends +0.01 m forward, +0.00 m right, 0.09 m up, turned -13 deg
+  climb 'climb down' 3.43 s: ends +0.72 m forward, +0.65 m right, 0.00 m up, turned -83 deg
+natural speed (playback 1) by gait and direction, m/s:
+  walk            forward 1.91  forward right 1.88  right 1.85  backward right 1.91  backward 1.98  backward left 1.91  left 1.89  forward left 1.91
+  run             forward 4.74  forward right 4.97  right 4.87  backward right 4.72  backward 4.73  backward left 4.71  left 4.68  forward left 4.64
+  sprint          forward 6.98  forward right 7.05  right 6.94  backward right 7.08  backward 7.09  backward left 7.09  left 6.31  forward left 6.90
+  walk crouching  forward 2.04  forward right 2.01  right 2.02  backward right 1.95  backward 2.02  backward left 1.98  left 2.00  forward left 1.96

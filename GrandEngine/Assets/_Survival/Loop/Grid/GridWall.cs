@@ -13,7 +13,7 @@ namespace GE.Survival.Loop.Grid
     // share 1) and the swarm (an IBreakCell). Damage: under 70% it leans, under 40% it leans more and cracks, at 0 it falls apart:
     // a low stump, no colliders, not Blocking; the neighbours re-shape. Heard: fist_thud_wood as it is hit, wood_crack at each stage,
     // wood_crack + log_drop_snow when it breaks.
-    public sealed class GridWall : MonoBehaviour, IBreakCell
+    public sealed class GridWall : MonoBehaviour, IBreakCell, ICapped
     {
         public const float Pole = 0.5f, PoleH = 1f, Arm = 0.375f, ArmH = 0.875f, LevelH = 1f;
         public static readonly Vector2Int[] D4 = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down }; // +x, -x, +z, -z (the slab's axes)
@@ -22,6 +22,11 @@ namespace GE.Survival.Loop.Grid
         public int Stage { get; private set; } // 0 whole, 1 leaning, 2 cracked, 3 broken
         public GridBuild.Slab S; public Vector2Int K; public int Level;
         public bool Capped { get; set; } // FLOOR-1: a standing floor unit rests on its top (GridBuild.Support sets it)
+        // STAIR-1 (director 12-20): a stair is a wall piece in every rule (held, broken, gnawed, the swarm's wall) with steps for a
+        // body: Face = the D4 side its high end is on (he walks up toward it), StepM = the rise a step (1 m / a whole number of steps)
+        public bool Stair { get; private set; } public int Face { get; private set; } public float StepM { get; private set; }
+        public int Steps => Stair ? Mathf.Max(1, Mathf.RoundToInt(1f / Mathf.Max(0.05f, StepM))) : 0;
+        readonly List<BoxCollider> colSteps = new List<BoxCollider>(); BoxCollider colRamp; Material stairWood, stairTread;
         public float DamageTaken { get; private set; }
         public bool HasPole { get; private set; }
         public int Arms { get; private set; }  // how many arms show
@@ -34,7 +39,7 @@ namespace GE.Survival.Loop.Grid
 
         public bool Blocking => Stage < 3;
         public bool Solid { get { if (colPole && colPole.enabled) return true; foreach (var c in colArms) if (c && c.enabled) return true; return false; } }
-        public IEnumerable<BoxCollider> Colliders { get { if (colPole) yield return colPole; foreach (var c in colArms) if (c) yield return c; } }
+        public IEnumerable<BoxCollider> Colliders { get { if (colPole) yield return colPole; foreach (var c in colArms) if (c) yield return c; foreach (var c in colSteps) if (c) yield return c; if (colRamp) yield return colRamp; } }
         public Bounds Bounds
         {
             get
@@ -49,7 +54,7 @@ namespace GE.Survival.Loop.Grid
         Bounds lastLive; bool hasLive;
         public Bounds StumpBounds => new Bounds(transform.position + Vector3.up * 0.15f, new Vector3(0.45f, 0.3f, 0.45f));
         public Vector3 Mid => transform.position + Vector3.up * 0.5f;
-        public Vector3 Top => transform.position + Vector3.up * (HasPole ? PoleH : Tall ? PoleH : ArmH);
+        public Vector3 Top => transform.position + Vector3.up * (Stair || HasPole || Tall ? PoleH : ArmH);
 
         public static GridWall Make(Transform parent, Vector3 basePos, float yaw, Material wood, Material dark, System.Action<GridWall, int> onStage)
         {
@@ -93,12 +98,87 @@ namespace GE.Survival.Loop.Grid
         }
         public void Shape(bool[] nb, bool above)
         {
+            if (Stair) { ShapeStair(); return; }
             Lay(pole, arms, nb, above);
             HasPole = pole.gameObject.activeSelf; Tall = above; int n = 0; foreach (var b in nb) if (b) n++; Arms = n;
             ShapeName = n == 0 ? "alone" : Straight(nb) ? "straight" : n == 1 ? "end" : n == 2 ? "corner" : n == 3 ? "T" : "cross";
             bool live = Stage < 3;
             colPole.enabled = live && HasPole; colPole.center = pole.localPosition; colPole.size = pole.localScale;
             for (int i = 0; i < 4; i++) { colArms[i].enabled = live && nb[i]; if (nb[i]) { colArms[i].center = arms[i].localPosition; colArms[i].size = arms[i].localScale; } }
+        }
+        // STAIR-1: make this piece a stair (no pole, no arms, no joining): steps of stepM, the high end on side face
+        public void BeStair(int face, float stepM, Material wood, Material tread)
+        {
+            Stair = true; Face = ((face % 4) + 4) % 4; StepM = stepM; stairWood = wood; stairTread = tread; ShapeStair();
+        }
+        public void Restep(float stepM) { if (!Stair || Mathf.Approximately(stepM, StepM)) return; StepM = stepM; ShapeStair(); }
+        // STAIR-1 the look (director 12-20: "from Blender, or we can't see which is which"): Art's Stair_v01 (1 x 1 x 1 m, four
+        // 0.25 m steps, origin at the middle of the cell's bottom, +Z the high side), copied to Loop/Grid/Resources/Stair/; until
+        // it is there, a plain wedge. The steps are colliders only: a column a step (the solid) and, under the walk, a smooth ramp
+        // through the step noses (no bob from step to step: the first lip is one step, then a slope; 45 degrees at 0.25 m steps)
+        public const string StairModelPath = "Stair/Stair_v01";
+        static GameObject stairModel; static bool stairLooked; static Mesh wedge;
+        public static bool HasStairModel { get { if (!stairLooked) { stairLooked = true; stairModel = Resources.Load<GameObject>(StairModelPath); } return stairModel != null; } }
+        // the look under parent, high side toward local +Z (the caller turns it). Art's two slots: Stair_Frame takes the wall
+        // piece's wood, Stair_Tread the floor's (one family, told apart); force: every slot (a ghost). The wedge: frame.
+        public static Transform MakeStairLook(Transform parent, Material frame, Material tread = null, Material force = null)
+        {
+            Transform t; var wedgeMat = frame;
+            if (HasStairModel)
+            {
+                var g = Instantiate(stairModel, parent, false); g.name = "stair look (Art Stair_v01)"; t = g.transform; t.localPosition = Vector3.zero; t.localRotation = Quaternion.identity; t.localScale = Vector3.one;
+                foreach (var c in g.GetComponentsInChildren<Collider>()) Destroy(c);
+                foreach (var r in g.GetComponentsInChildren<Renderer>())
+                {
+                    var ms = r.sharedMaterials;
+                    for (int i = 0; i < ms.Length; i++) { string n = ms[i] ? ms[i].name : ""; bool isTread = n.Contains("Tread") || (!n.Contains("Frame") && i == 1); ms[i] = isTread && tread ? tread : frame; }
+                    r.sharedMaterials = ms;
+                }
+            }
+            else
+            {
+                var g = new GameObject("stair look (plain wedge: the Art model is not in yet)"); t = g.transform; t.SetParent(parent, false);
+                g.AddComponent<MeshFilter>().sharedMesh = Wedge(); g.AddComponent<MeshRenderer>().sharedMaterial = wedgeMat;
+            }
+            if (force) foreach (var r in t.GetComponentsInChildren<Renderer>()) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) ms[i] = force; r.sharedMaterials = ms; }
+            return t;
+        }
+        static Mesh Wedge()
+        {
+            if (wedge) return wedge;
+            float x = 0.48f, z = 0.5f, h = PoleH;
+            Vector3 a = new Vector3(-x, 0f, -z), b = new Vector3(x, 0f, -z), c = new Vector3(x, 0f, z), d = new Vector3(-x, 0f, z), e = new Vector3(-x, h, z), f = new Vector3(x, h, z);
+            var v = new List<Vector3>(); var tr = new List<int>();
+            void Face(params Vector3[] p) { int i0 = v.Count; v.AddRange(p); for (int i = 1; i + 1 < p.Length; i++) tr.AddRange(new[] { i0, i0 + i, i0 + i + 1 }); }
+            Face(a, e, f, b); Face(d, c, f, e); Face(a, b, c, d); Face(a, d, e); Face(b, f, c); // the slope, the back, the bottom, the sides
+            wedge = new Mesh { name = "stair wedge (STAIR-1 stand-in)" }; wedge.SetVertices(v); wedge.SetTriangles(tr, 0); wedge.RecalculateNormals(); wedge.RecalculateBounds(); return wedge;
+        }
+        // step i of n (0 = the lowest) as a box in the piece's space: centre and size
+        public static void StepBox(int face, int n, int i, out Vector3 center, out Vector3 size, float cell = 1f)
+        {
+            var d = new Vector3(D4[face].x, 0f, D4[face].y); float deep = cell / n, h = PoleH / n * (i + 1), wide = cell * 0.96f;
+            center = d * (-cell * 0.5f + deep * (i + 0.5f)) + Vector3.up * (h * 0.5f);
+            size = D4[face].x != 0 ? new Vector3(deep, h, wide) : new Vector3(wide, h, deep);
+        }
+        Transform look;
+        void ShapeStair()
+        {
+            pole.gameObject.SetActive(false); foreach (var a in arms) a.gameObject.SetActive(false); cracks.SetActive(false);
+            HasPole = false; Arms = 0; Tall = true; ShapeName = "stair";
+            var d = new Vector3(D4[Face].x, 0f, D4[Face].y);
+            if (!look) look = MakeStairLook(body, stairWood, stairTread);
+            look.localRotation = Quaternion.LookRotation(d);
+            int n = Steps; bool live = Stage < 3; colPole.enabled = false; foreach (var c in colArms) c.enabled = false;
+            while (colSteps.Count < n) { var g = new GameObject("col step " + colSteps.Count); g.transform.SetParent(transform, false); colSteps.Add(g.AddComponent<BoxCollider>()); }
+            for (int i = 0; i < colSteps.Count; i++) { bool on = i < n; colSteps[i].enabled = live && on; if (on) { StepBox(Face, n, i, out var ce, out var sz); colSteps[i].center = ce; colSteps[i].size = sz; } }
+            // the ramp: its top face runs from the first nose (0, rise) to the last (1 - deep, 1 m), as wide as the steps
+            if (!colRamp) { var g = new GameObject("col ramp"); g.transform.SetParent(transform, false); colRamp = g.AddComponent<BoxCollider>(); }
+            float deep = 1f / n, rise = PoleH / n, run = 1f - deep, up = PoleH - rise, thick = 0.06f;
+            colRamp.enabled = live && n > 1; var rt = colRamp.transform;
+            rt.localRotation = Quaternion.LookRotation(d) * Quaternion.Euler(-Mathf.Atan2(up, Mathf.Max(0.01f, run)) * Mathf.Rad2Deg, 0f, 0f);
+            var mid = d * (-0.5f + run * 0.5f) + Vector3.up * (rise + up * 0.5f);
+            rt.localPosition = mid - (rt.localRotation * Vector3.up) * (thick * 0.5f);
+            colRamp.center = Vector3.zero; colRamp.size = new Vector3(0.96f, thick, Mathf.Sqrt(run * run + up * up));
         }
         static GameObject Part(Transform parent, PrimitiveType t, Vector3 local, Vector3 scale, Material m)
         {
@@ -121,7 +201,7 @@ namespace GE.Survival.Loop.Grid
         public void SetStage(int s)
         {
             Stage = s;
-            leanGoal = s == 0 ? 0f : s == 1 ? 4f : 8f; cracks.SetActive(s >= 2);
+            leanGoal = s == 0 ? 0f : s == 1 ? 4f : 8f; cracks.SetActive(s >= 2 && !Stair);
             if (s >= 3)
             {
                 // it falls apart: a stump, nothing to stop a body or the wind

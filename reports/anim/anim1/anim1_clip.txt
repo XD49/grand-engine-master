@@ -1,0 +1,20 @@
+  0.0 s  idle
+  1.5 s  walk forward
+  2.9 s  walk forward right
+  4.4 s  walk right
+  5.8 s  walk backward right
+  7.2 s  walk backward
+  8.7 s  walk backward left
+ 10.1 s  walk left
+ 11.5 s  walk forward left
+ 13.0 s  run forward
+ 16.4 s  aim, up, down
+ 19.2 s  strafe aiming right, left
+ 23.2 s  turn in place
+ 29.8 s  RMB down, fast 360 spin right, then left; RMB up
+ 34.7 s  dodges, all the running roll: forward (stand), forward (walk), forward (run), left, right, back, forward-right
+ 57.2 s  stairs, deck, fall off
+clip: 3823 frames at 60 a second (63.7 s) in C:\Users\User\AppData\Local\Temp\anim1c_clip
+errors 0
+foot slide: every walk and run row is within 10%
+GATE PASSED

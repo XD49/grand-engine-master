@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.Move
 {
     // MOVE-1 (director 12-20, "not jumping, but we can climb up the 1 metre"): heavy and loaded, not acrobatic.
-    //   CLIMB: Space while moving toward a ledge 0.35-1.0 m high (found by its shape: a face in front, a top within the height, room
+    //   CLIMB: Space while moving toward a ledge 0.35-1.1 m high (FALL-1 12-20: was 1.0; a floor top on a 1-high piece is 1.08) (found by its shape: a face in front, a top within the height, room
     //     on top; a fence piece, a slab, a rock or a terrain step alike) = a pull up onto it, climbS, a little stamina. Higher: no.
     //     Space with no ledge does nothing on a single tap (there is no jump).
     //   DIVE: double-tap Space with a direction held, or Left Ctrl with a direction held: the body throws itself about diveM that
@@ -17,7 +17,7 @@ namespace GE.Survival.Move
     [System.Serializable]
     public sealed class MoveActSettings
     {
-        [Tooltip("Climb: a ledge from this high (lower: the walk steps it) up to this high, m; the pull takes this long, s; stamina")] public float climbMinM = 0.35f, climbMaxM = 1.0f, climbS = 1.0f, climbStamina = 8f;
+        [Tooltip("Climb: a ledge from this high (lower: the walk steps it) up to this high, m; the pull takes this long, s; stamina")] public float climbMinM = 0.35f, climbMaxM = 1.1f, climbS = 1.0f, climbStamina = 8f;
         [Tooltip("Climb: the ledge's face must be within this of the body's front, m")] public float climbReachM = 1.0f;
         [Tooltip("Dive: this far on firm ground, m; in the air this long, s; stamina; prone, then up in this long, s")] public float diveM = 3f, diveS = 0.45f, diveStamina = 18f, getUpS = 0.8f;
         [Tooltip("Dive: deep snow shortens it by the walk's snow share, but never under this share")] public float diveSnowMin = 0.35f;
@@ -97,7 +97,7 @@ namespace GE.Survival.Move
                 if (Physics.Raycast(feet + Vector3.up * y, d, out var hf, rad + S.climbReachM, ~0, QueryTriggerInteraction.Ignore) && hf.collider != cc && !hf.collider.attachedRigidbody && Vector3.Dot(hf.normal, Vector3.up) < 0.6f) { face = hf; hitFace = true; break; }
             if (!hitFace) { LedgeNote = "no face within reach"; return false; }
             var over = face.point + d * 0.3f; over.y = feet.y + S.climbMaxM + 2f;
-            if (!Physics.Raycast(over, Vector3.down, out var hTop, S.climbMaxM + 2f + 0.5f, ~0, QueryTriggerInteraction.Ignore) || hTop.collider == cc) { LedgeNote = $"face {face.collider.name} at {face.distance:0.00} m: no top"; return false; }
+            if (!Physics.Raycast(over, Vector3.down, out var hTop, S.climbMaxM + 2f + 0.5f, ~0, QueryTriggerInteraction.Ignore) || hTop.collider == cc) { LedgeNote = $"face {face.collider.name} at {face.distance:0.00} m (y {face.point.y - feet.y:0.00} over his feet, normal {face.normal}): no top ({NoTopWhy(over, S.climbMaxM + 2.5f, feet.y)})"; return false; }
             r = hTop.point.y - feet.y;
             if (r > S.climbMaxM + 0.02f) { tooHigh = true; LedgeNote = $"face {face.collider.name}: top {r:0.00} m, too high"; return false; }
             if (r < S.climbMinM) { LedgeNote = $"face {face.collider.name}: top {r:0.00} m, a step"; return false; }
@@ -108,6 +108,14 @@ namespace GE.Survival.Move
             top = stand; LedgeNote = "ok"; return true;
         }
 
+        // FALL-1b: what the top ray met (all hits, his own capsule marked), for the ledge note
+        string NoTopWhy(Vector3 o, float len, float feetY)
+        {
+            var hs = Physics.RaycastAll(o, Vector3.down, len, ~0, QueryTriggerInteraction.Ignore); System.Array.Sort(hs, (x, y) => x.distance.CompareTo(y.distance));
+            var sb = new System.Text.StringBuilder($"from {o.y - feetY:0.00} m over his feet, {hs.Length} hits:");
+            foreach (var h in hs) sb.Append($" {h.collider.name}{(h.collider == cc ? " (his own)" : "")} at {h.point.y - feetY:0.00}");
+            return sb.ToString();
+        }
         bool Pay(float cost)
         {
             if (!body || body.Spec == null || !body.Spec.usesStamina) return true;
