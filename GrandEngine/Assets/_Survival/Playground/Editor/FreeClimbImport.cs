@@ -49,6 +49,7 @@ namespace GE.Survival.Playground.EditorTools
             var an = go.GetComponent<Animator>(); an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             var g = PlayableGraph.Create("CLIMB1 measure"); g.SetTimeUpdateMode(DirectorUpdateMode.Manual); var o = AnimationPlayableOutput.Create(g, "out", an);
             var bones = new[] { HumanBodyBones.Hips, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftToes, HumanBodyBones.RightToes }.Select(an.GetBoneTransform).ToArray();
+            var lies = new StringBuilder("s | hips x y z | head from the hips: yaw deg, height m | belly up 1 .. down -1 | hips yaw | lowest of the feet m\n");
             foreach (var kv in clips)
             {
                 var fc = new FreeClimbSettings.Clip { name = kv.Key, clip = kv.Value, length = kv.Value.length };
@@ -61,12 +62,33 @@ namespace GE.Survival.Playground.EditorTools
                     for (int b = 0; b < 5; b++) fc.track[i * 5 + b] = bones[b].position;
                     if (i % Mathf.Max(1, k / 12) == 0) sb.AppendLine($"{t:0.00} " + string.Join(" | ", bones.Select(x => $"{x.position.x:0.00} {x.position.y:0.00} {x.position.z:0.00}")) + $" | hipyaw {bones[0].eulerAngles.y:0}");
                 }
+                if (kv.Key.StartsWith("fc ")) Lies(kv.Key, kv.Value, g, o, p, an, lies);
                 p.Destroy(); set.clips.Add(fc);
             }
             g.Destroy(); Object.DestroyImmediate(go);
             EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
             var outDir = Path.GetFullPath(Application.dataPath + "/../../reports/climb/climb1"); Directory.CreateDirectory(outDir); File.WriteAllText(outDir + "/clip_tracks.txt", "hips | L wrist | R wrist | L toes | R toes (clip frame, m)\n" + sb);
+            File.WriteAllText(Path.GetFullPath(Application.dataPath + "/../../reports/climb/climb2c/fall_clips.txt"), lies.ToString());
             Debug.Log($"CLIMB1 import done: {clips.Count} clips");
+        }
+
+        // B26: how he lies in each of the fall's clips on his own body, every 0.1 s
+        static void Lies(string n, AnimationClip clip, PlayableGraph g, AnimationPlayableOutput o, AnimationClipPlayable p, Animator an, StringBuilder sb)
+        {
+            sb.AppendLine($"## {n} length {clip.length:0.00}");
+            Transform B(HumanBodyBones b) => an.GetBoneTransform(b);
+            var h = B(HumanBodyBones.Hips);
+            for (float t = 0f; t < clip.length; t += 0.1f)
+            {
+                p.SetTime(t);
+                p.SetTime(t);
+                g.Evaluate(0f);
+                var up = B(HumanBodyBones.Head).position - h.position;
+                var across = B(HumanBodyBones.RightUpperLeg).position - B(HumanBodyBones.LeftUpperLeg).position;
+                var belly = Vector3.Cross(across, B(HumanBodyBones.Spine).position - h.position).normalized;
+                float low = Mathf.Min(Mathf.Min(B(HumanBodyBones.LeftToes).position.y, B(HumanBodyBones.RightToes).position.y), Mathf.Min(B(HumanBodyBones.LeftFoot).position.y, B(HumanBodyBones.RightFoot).position.y));
+                sb.AppendLine($"{t:0.0} | {h.position.x:0.00} {h.position.y:0.00} {h.position.z:0.00} | {Mathf.Atan2(up.x, up.z) * Mathf.Rad2Deg:0} {up.y:0.00} | {belly.y:0.00} | {Mathf.Atan2(belly.x, belly.z) * Mathf.Rad2Deg:0} | {low:0.00}");
+            }
         }
 
         // The fall set (12-23, Clips/FallSrc): these files are recorded onto the clip rig, so they need no Humanoid import of their own.

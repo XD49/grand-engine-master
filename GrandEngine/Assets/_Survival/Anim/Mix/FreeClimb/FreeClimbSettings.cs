@@ -76,6 +76,10 @@ namespace GE.Survival.AnimMix
         public bool tiredTumbles = true;
         [Tooltip("Out of stamina he is shown with the fall clips: a roll down a slope, a flat landing off a wall, then he gets up (off: the walker's own slide and landing, as before)")]
         public bool fallClips = true;
+        // B26: the fall's clips to choose from (0 = A, 1 = B, 2 = C)
+        [Tooltip("Off a wall. 0: belly down, flat landing (12-23). 1: 'Falling A' in the air, the same flat landing. 2: 'Falling B': upright, lands on hands and knees and gets up from there")] [Range(0, 2)] public int wallFall = 0;
+        [Tooltip("Down a slope. 0: he rolls. 1: he slides on his back, feet first, no rolling")] [Range(0, 1)] public int slopeTumble = 0;
+        [Tooltip("Getting up from his belly. 0: today's. 1: 'Standing Up', slower. 2: 'Stand Up', a quick push-up. From the slide's back and from wall fall 2 he has one way up")] [Range(0, 2)] public int getUp = 0;
         [Tooltip("Getting up takes this long, s; from this far into it a move key cuts it, s")]
         public float getUpS = 1.5f;
         public float getUpCutS = 1.0f;

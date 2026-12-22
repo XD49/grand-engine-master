@@ -189,7 +189,7 @@ namespace GE.Survival.Playground.EditorTools
                 var hb = an.GetBoneTransform(HumanBodyBones.Hips);
                 var jb = new[] { HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftToes, HumanBodyBones.RightToes, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.Head };
                 float upSpeed = 3.3f / Mathf.Max(0.3f, F.S.getUpS);
-                foreach (var (nm, from, to, speed) in new[] { ("fc tumble roll", 0.4f, 2.5f, 1f), ("fc tumble roll", 0.4f, 2.5f, 2.1f), ("fc tumble roll", 0.4f, 2.5f, 3.4f), ("fc fall flat", 0f, 0.9f, 1f), ("fc fall flat", 0f, 0.9f, 3f), ("fc get up face", 2f, 5.3f, 1f), ("fc get up face", 2f, 5.3f, upSpeed) })
+                foreach (var (nm, from, to, speed) in new[] { ("fc tumble roll", 0.4f, 2.5f, 1f), ("fc tumble roll", 0.4f, 2.5f, 2.1f), ("fc tumble roll", 0.4f, 2.5f, 3.4f), ("fc fall flat", 0f, 0.9f, 1f), ("fc fall flat", 0f, 0.9f, 3f), ("fc get up face", 2f, 5.3f, 1f), ("fc get up face", 2f, 5.3f, upSpeed), ("fc air b", 0f, 4.4f, 1f), ("fc air c", 0f, 3.2f, 1f), ("fc air c", 4.35f, 5.2f, 1.2f), ("fc air c", 6.5f, 8.5f, 1.6f), ("fc slide back", 1.9f, 2.5f, 0.5f), ("fc get up b", 4.6f, 8.2f, 2.1f), ("fc get up c", 0.45f, 1.7f, 1.05f), ("fc get up back", 2.9f, 5.7f, 1.75f) })
                 {
                     var c = F.S.Get(nm);
                     if (c == null || !c.clip)
@@ -333,7 +333,7 @@ namespace GE.Survival.Playground.EditorTools
                 var act = H.Player.GetComponent<GE.Survival.Move.MoveAct>();
                 var file = System.IO.Path.Combine(Application.temporaryCachePath, "gate_tune.txt");
                 float g0 = T.Gravity;
-                foreach (var (hh, tt) in new[] { (0.55f, 0.469f), (0.55f, 0.65f), (0.55f, 0.9f), (1f, 0.469f), (1f, 0.85f), (0.55f, 0.469f) })
+                foreach (var (hh, tt) in new[] { (0.51f, 0.65f), (0.51f, 0.45f), (0.51f, 0.9f), (1f, 0.65f), (1f, 0.85f), (0.51f, 0.65f) })
                 {
                     T.JumpHeight = hh;
                     T.JumpAir = tt;
@@ -361,7 +361,7 @@ namespace GE.Survival.Playground.EditorTools
                 Mv(0f, 0f);
                 Tap(Key.LeftCtrl);
                 yield return Go(0.3f);
-                Log($"   let go of the wall with a slow jump set: gravity {T.Gravity:0.0} in the fall ({g0:0.0} built in), on the ground he will jump with {8f * 0.6f / (0.9f * 0.9f):0.0}");
+                Log($"   let go of the wall with a slow jump set: gravity {T.Gravity:0.0} in the fall ({g0:0.0} built in)");
                 if (!H.Player.Grounded && Mathf.Abs(T.Gravity - g0) > 0.01f) Fail($"a fall that is no jump has the jump's gravity ({T.Gravity:0.0})");
                 yield return Go(1.5f);
 
@@ -369,6 +369,8 @@ namespace GE.Survival.Playground.EditorTools
                 PlaygroundFeelTune.TestPath = file;
                 F.S.warnShake = 2.5f;
                 F.S.rateUp = 1.77f;
+                F.S.wallFall = 2;
+                F.S.slopeTumble = 1;
                 T.Save();
                 var wrote = System.IO.File.ReadAllText(file).Replace("\n", ", ");
                 T.BackToBuilt();
@@ -378,7 +380,7 @@ namespace GE.Survival.Playground.EditorTools
                 N2.enabled = false;
                 N2.Begin(F.S, H.Player, act);
                 Log($"   restart: written '{wrote}'; as built shake {shakeBuilt:0.0}; read again: shake {F.S.warnShake:0.0}, speed up {F.S.rateUp:0.00}, jump {N2.JumpHeight:0.00} m {N2.JumpAir:0.00} s");
-                if (shakeBuilt != 1f || F.S.warnShake != 2.5f || Mathf.Abs(F.S.rateUp - 1.77f) > 0.001f || Mathf.Abs(N2.JumpHeight - 0.6f) > 0.001f || Mathf.Abs(N2.JumpAir - 0.9f) > 0.001f) Fail("the sliders did not come through the restart");
+                if (F.S.wallFall != 2 || F.S.slopeTumble != 1 || F.S.getUp != 0 || shakeBuilt != 1f || F.S.warnShake != 2.5f || Mathf.Abs(F.S.rateUp - 1.77f) > 0.001f || Mathf.Abs(N2.JumpHeight - 0.6f) > 0.001f || Mathf.Abs(N2.JumpAir - 0.9f) > 0.001f) Fail("the sliders did not come through the restart");
                 Object.Destroy(N2.gameObject);
                 T.BackToBuilt();
                 PlaygroundFeelTune.TestPath = null;
@@ -429,7 +431,7 @@ namespace GE.Survival.Playground.EditorTools
             {
                 // B25: the higher jump against the holds: into a wall, at a slope from short of its foot, and the lunge (which is not a jump)
                 var T = Object.FindAnyObjectByType<PlaygroundFeelTune>();
-                foreach (var (hh, tt) in new[] { (0.55f, 0.469f), (0.55f, 0.65f), (1f, 0.85f) })
+                foreach (var (hh, tt) in new[] { (0.51f, 0.65f), (0.75f, 0.75f), (1f, 0.85f) })
                 {
                     T.JumpHeight = hh;
                     T.JumpAir = tt;
@@ -801,6 +803,13 @@ namespace GE.Survival.Playground.EditorTools
             {   // the director, 12-23: out of stamina he falls, and it hurts by the height; W stays down all the way, and must not catch him
                 Log($"-- out of stamina: a fall from the wall, down the slope on the 55 lane (switch {(F.S.tiredTumbles ? "on" : "OFF")}); W held throughout");
                 var pg = Object.FindAnyObjectByType<PlaygroundFreeClimb>();
+                // B26: the panel's choices: "wall1", "wall2", "slope1", "up1", "up2" beside "tired"
+                string picks = "";
+                F.S.wallFall = Want("wall1") && only != "" ? 1 : Want("wall2") && only != "" ? 2 : 0;
+                F.S.slopeTumble = Want("slope1") && only != "" ? 1 : 0;
+                F.S.getUp = Want("up1") && only != "" ? 1 : Want("up2") && only != "" ? 2 : 0;
+                if (F.S.wallFall + F.S.slopeTumble + F.S.getUp > 0) picks = $"_{"ABC"[F.S.wallFall]}{"AB"[F.S.slopeTumble]}{"ABC"[F.S.getUp]}";
+                Log($"   the fall's clips: wall {"ABC"[F.S.wallFall]}, slope {"AB"[F.S.slopeTumble]}, get up {"ABC"[F.S.getUp]}");
                 foreach (float up in new[] { 3f, 6f, 10f })
                 {
                     yield return Attach(PlaygroundFreeClimb.TallFoot + new Vector3(0f, 0f, -0.9f), Vector3.forward);
@@ -835,7 +844,7 @@ namespace GE.Survival.Playground.EditorTools
                         return false;
                     });
                     side = Vector3.zero;
-                    Sheet("fall_wall", 6, 24);
+                    Sheet("fall_wall" + picks, 6, 24);
                     DownSay($"wall, {up:0} m", up == 10f);
                     Log($"   wall 12 m, stamina out with his feet {from:0.0} m up: {F.LastExit}; on the ground {took:0.00} s later; the fall counted {H.Body.LastDropM:0.00} m, hurt {H.Body.LastFallHurt:0}; health {h0:0} -> {pg.Health:0}{(caught ? "; HE CAUGHT THE WALL AGAIN" : "")} ({F.CatchNote})");
                     if (!left) Fail($"tired, wall, {up:0} m: still holding 1 s after his stamina ran out ({F.Note})");
@@ -886,7 +895,7 @@ namespace GE.Survival.Playground.EditorTools
                         return false;
                     });
                     side = Vector3.zero;
-                    Sheet("tumble_55", 6, 24);
+                    Sheet("tumble_55" + picks, 6, 24);
                     if (F.S.tiredTumbles) DownSay($"55 rock, {up:0} m", up == 10f);
                     bare = false;
                     Log($"   55 rock, stamina out {from:0.0} m up ({(on ? "climbing" : "NOT climbing")}): {F.LastExit}; at rest {took:0.0} s later, {H.Player.transform.position.y - y0:0.0} m up, fastest {fast:0.0} m/s down; the slope cost {(F.Tumbles > n0 ? $"{F.LastTumbleM:0.00} m, hurt {F.LastTumbleHurt:0}" : "nothing")}; the walker's own falls {H.Body.Falls - falls}; health {h0:0} -> {pg.Health:0}{(caught ? "; HE HELD THE SLOPE AGAIN" : "")}");
