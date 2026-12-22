@@ -326,6 +326,176 @@ namespace GE.Survival.Playground.EditorTools
                 }
                 yield return Go(0.5f);
             }
+            if (Want("tune"))
+            {
+                // B24: the panel's jump height, jump air time and warning shake, and that they live through a Play restart
+                var T = Object.FindAnyObjectByType<PlaygroundFeelTune>();
+                var act = H.Player.GetComponent<GE.Survival.Move.MoveAct>();
+                var file = System.IO.Path.Combine(Application.temporaryCachePath, "gate_tune.txt");
+                float g0 = T.Gravity;
+                foreach (var (hh, tt) in new[] { (0.55f, 0.469f), (0.55f, 0.65f), (0.55f, 0.9f), (1f, 0.469f), (1f, 0.85f), (0.55f, 0.469f) })
+                {
+                    T.JumpHeight = hh;
+                    T.JumpAir = tt;
+                    yield return Put(Foot(f90) + Vector3.back * 4f, Vector3.back);
+                    Mv(0f, 0f);
+                    yield return Go(0.5f);
+                    float y0 = H.Player.transform.position.y, top = 0f, air = 0f, health = PlaygroundFreeClimbHealth();
+                    Tap(Key.Space);
+                    yield return Go(2f, () =>
+                    {
+                        float up = H.Player.transform.position.y - y0;
+                        top = Mathf.Max(top, up);
+                        if (up > 0.02f) air += Time.deltaTime;
+                        return false;
+                    });
+                    Log($"-- jump at height {hh:0.00} m, air time {tt:0.00} s: he rose {top:0.00} m and was in the air {air:0.00} s; health {health:0} to {PlaygroundFreeClimbHealth():0}");
+                    if (Mathf.Abs(top - hh) > 0.12f || Mathf.Abs(air - tt) > 0.08f) Fail($"jump at {hh:0.00} m and {tt:0.00} s: he rose {top:0.00} m in {air:0.00} s");
+                    if (PlaygroundFreeClimbHealth() < health) Fail($"jump at {hh:0.00} m: it hurt him");
+                }
+                // a fall that is no jump, with a slow jump set
+                T.JumpHeight = 0.6f;
+                T.JumpAir = 0.9f;
+                yield return Attach(Foot(f90), Vector3.forward);
+                yield return Go(3f, () => F.Hips.y > 2.5f);
+                Mv(0f, 0f);
+                Tap(Key.LeftCtrl);
+                yield return Go(0.3f);
+                Log($"   let go of the wall with a slow jump set: gravity {T.Gravity:0.0} in the fall ({g0:0.0} built in), on the ground he will jump with {8f * 0.6f / (0.9f * 0.9f):0.0}");
+                if (!H.Player.Grounded && Mathf.Abs(T.Gravity - g0) > 0.01f) Fail($"a fall that is no jump has the jump's gravity ({T.Gravity:0.0})");
+                yield return Go(1.5f);
+
+                // the restart: written, set back, read by a new one
+                PlaygroundFeelTune.TestPath = file;
+                F.S.warnShake = 2.5f;
+                F.S.rateUp = 1.77f;
+                T.Save();
+                var wrote = System.IO.File.ReadAllText(file).Replace("\n", ", ");
+                T.BackToBuilt();
+                yield return null;
+                float shakeBuilt = F.S.warnShake;
+                var N2 = new GameObject("gate tune").AddComponent<PlaygroundFeelTune>();
+                N2.enabled = false;
+                N2.Begin(F.S, H.Player, act);
+                Log($"   restart: written '{wrote}'; as built shake {shakeBuilt:0.0}; read again: shake {F.S.warnShake:0.0}, speed up {F.S.rateUp:0.00}, jump {N2.JumpHeight:0.00} m {N2.JumpAir:0.00} s");
+                if (shakeBuilt != 1f || F.S.warnShake != 2.5f || Mathf.Abs(F.S.rateUp - 1.77f) > 0.001f || Mathf.Abs(N2.JumpHeight - 0.6f) > 0.001f || Mathf.Abs(N2.JumpAir - 0.9f) > 0.001f) Fail("the sliders did not come through the restart");
+                Object.Destroy(N2.gameObject);
+                T.BackToBuilt();
+                PlaygroundFeelTune.TestPath = null;
+                System.IO.File.Delete(file);
+                yield return Go(0.2f);
+
+                // the shake: his elbow's way in 1 s at 14 stamina
+                foreach (float k in new[] { 0f, 1f, 3f })
+                {
+                    F.S.warnShake = k;
+                    yield return Attach(Foot(f90), Vector3.forward);
+                    yield return Go(3f, () => F.Hips.y > 2.5f);
+                    Mv(0f, 0f);
+                    var el = H.Mix.Anim.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+                    var hd = H.Mix.Anim.GetBoneTransform(HumanBodyBones.LeftHand);
+                    Vector3 e0 = el.position, h0 = hd.position;
+                    float eMost = 0f, hMost = 0f;
+                    bool first = true;
+                    System.Action look = () =>
+                    {
+                        if (first)
+                        {
+                            e0 = el.position;
+                            h0 = hd.position;
+                            first = false;
+                        }
+                        eMost = Mathf.Max(eMost, (el.position - e0).magnitude);
+                        hMost = Mathf.Max(hMost, (hd.position - h0).magnitude);
+                    };
+                    yield return Go(0.5f);
+                    H.Mix.AfterPose += look;
+                    yield return Go(1.5f, () =>
+                    {
+                        H.Body.Stamina = 13f;
+                        return false;
+                    });
+                    H.Mix.AfterPose -= look;
+                    Log($"   warning shake x{k:0}: elbow {eMost * 100f:0.0} cm, hand {hMost * 100f:0.0} cm off its hold");
+                    if (k == 0f && eMost > 0.03f) Fail($"warning shake 0: his elbow still moves {eMost * 100f:0.0} cm");
+                    if (hMost > 0.05f) Fail($"warning shake x{k:0}: his hand comes {hMost * 100f:0.0} cm off the hold");
+                    H.Body.Stamina = 100f;
+                }
+                F.S.warnShake = 1f;
+                Tap(Key.LeftCtrl);
+                yield return Go(1.5f);
+            }
+            if (Want("jumpin"))
+            {
+                // B25: the higher jump against the holds: into a wall, at a slope from short of its foot, and the lunge (which is not a jump)
+                var T = Object.FindAnyObjectByType<PlaygroundFeelTune>();
+                foreach (var (hh, tt) in new[] { (0.55f, 0.469f), (0.55f, 0.65f), (1f, 0.85f) })
+                {
+                    T.JumpHeight = hh;
+                    T.JumpAir = tt;
+                    yield return Go(0.1f);
+                    Log($"-- jumping at the holds, jump {hh:0.00} m in {tt:0.00} s");
+                    foreach (var what in new[] { "face 90", "50 rock", "55 rock", "60 rock" })
+                    {
+                        foreach (float off in new[] { 0.45f, 1f, 1.6f, 2.4f })
+                        {
+                            Vector3 at;
+                            bool wall = what == "face 90";
+                            if (wall) at = f90.Foot + Vector3.back * (off + 2f);
+                            else Lane(what, -off - 2f, out at);
+                            yield return Put(at, Vector3.forward);
+                            yawFor = 0f;
+                            float z = at.z + 2f, y0 = H.Player.transform.position.y;
+                            int j0 = H.Climber.Act.Jumps, a0 = F.Attaches, c0 = F.Catches, n0 = F.Tumbles;
+                            Mv(0f, 1f);
+                            yield return Go(3f, () => H.Player.transform.position.z >= z);
+                            Tap(Key.Space);
+                            float t = 0f, on = -1f, hips = 0f;
+                            yield return Go(2.5f, () =>
+                            {
+                                t += Time.deltaTime;
+                                if (on < 0f && F.OnWall)
+                                {
+                                    on = t;
+                                    hips = F.Hips.y - y0;
+                                }
+                                return false;
+                            });
+                            string nm = $"{what}, jump {hh:0.00} m from {off:0.0} m before it";
+                            Log($"   {nm}: jumped {H.Climber.Act.Jumps - j0}, holds after {on:0.00} s with his hips {hips:0.0} m up, took hold {F.Attaches - a0} times, in the air {F.Catches - c0}, tumbled {F.Tumbles - n0} ({F.Note})");
+                            if (on < 0f) Fail($"{nm}: he does not take hold ({F.Note})");
+                            if (F.Attaches - a0 > 1) Fail($"{nm}: took hold {F.Attaches - a0} times");
+                            Mv(0f, 0f);
+                            yield return Go(0.3f);
+                            if (F.OnWall) Tap(Key.LeftCtrl);
+                            yield return Go(5f, () => Settled(0.5f) && !H.Body.Sliding);
+                            Check(nm, rec, float.NaN, false);
+                        }
+                    }
+                    foreach (var f in new[] { f65, f90 })
+                    {
+                        yield return Attach(Foot(f), Vector3.forward);
+                        Mv(0f, 0f);
+                        yield return Go(0.8f);
+                        float y0 = F.Hips.y;
+                        Tap(Key.Space);
+                        yield return Go(0.1f);
+                        yield return Go(2.5f, () => F.Now == FreeClimber.Mode.On);
+                        float up = F.Hips.y - y0;
+                        Mv(0f, -1f);
+                        yield return Go(0.05f);
+                        Tap(Key.Space);
+                        yield return Go(2f, () => !F.OnWall);
+                        float gOff = T.Gravity;
+                        Mv(0f, 0f);
+                        yield return Go(3f, () => Settled(0.5f));
+                        Log($"   {f.Name}, the lunge with that jump set: up {up:0.00} m; pushing off, gravity {gOff:0.0}");
+                        if (up < 0.3f) Fail($"{f.Name}: the lunge goes up only {up:0.00} m");
+                    }
+                }
+                T.BackToBuilt();
+                yield return Go(0.2f);
+            }
             if (Want("aim"))
             {
                 // B23: the right mouse button aims in the playground now (Coder 5's 1dbad4857): on the hold it must change nothing, after a let-go the rifle comes at once
@@ -985,6 +1155,7 @@ namespace GE.Survival.Playground.EditorTools
             downCam = cam;
             downHave = true;
         }
+        static float PlaygroundFreeClimbHealth() => Object.FindAnyObjectByType<PlaygroundFreeClimb>().Health;
         static void FilmSide(float every)
         {
             sideAt = hips.position;
