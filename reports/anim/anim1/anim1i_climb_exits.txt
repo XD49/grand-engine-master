@@ -21,9 +21,9 @@ ANIM-1j climb exits: each way out is a chain of clips. Heights are over the surf
    camera target: biggest jump in one frame (the change of its motion from the frame before) 0.5 cm (at 3.58 s); fastest it travels 3.3 cm a frame; furthest from the body 0.22 m
    real camera: moves at most 3.3 cm in a frame (at 2.08 s); his head or hips out of its picture for 0.00 s
    limbs (a hand or a toe, against the hips, in one frame): in the 0.5 s after the out -; hands in the last blend 2.6 cm; after it, the capsule in the block: no
-   feet and knees, biggest change of a frame's motion: at the hand-overs 2.8 cm (left knee at 1.72 s (a change of clip)) (feet alone 2.6 cm); anywhere 2.8 cm (left knee at 1.72 s (a change of clip))
-   windows: the let-go is on offer 1.18-1.72 s, the cut 0.12-3.25 s from the key
-   time: key to control 3.58 s; longest held with no out 0.50 s (1.72-2.22 s); drop offered till 0.13 s, cut offered from 0.12 s
+   feet and knees, biggest change of a frame's motion: at the hand-overs 2.6 cm (left toe at 1.73 s (a change of clip)) (feet alone 2.6 cm); anywhere 2.6 cm (left toe at 1.73 s (a change of clip))
+   windows: the let-go is on offer 1.18-1.72 s, the cut 2.22-3.25 s from the key
+   time: key to control 3.58 s; longest held with no out 1.18 s (0.00-1.18 s); drop offered till 0.12 s, cut offered from 2.22 s
    0.5 s after control: feet travel near the ground left 0.1 cm, right 0.2 cm; capsule in the block: no; hips 2 cm flat from the capsule's centre; pushed clear of the block by 0.0 cm
    after: state Idle, standing on 0.86 m, hips 0.93 m up, body turned -90 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
 == climb freehang, whole (3.87 s)
@@ -51,8 +51,8 @@ ANIM-1j climb exits: each way out is a chain of clips. Heights are over the surf
    real camera: moves at most 4.6 cm in a frame (at 3.47 s); his head or hips out of its picture for 0.00 s
    limbs (a hand or a toe, against the hips, in one frame): in the 0.5 s after the out -; hands in the last blend 2.6 cm; after it, the capsule in the block: no
    feet and knees, biggest change of a frame's motion: at the hand-overs 4.6 cm (left knee at 2.80 s (a change of clip))  OVER 3 cm (feet alone 3.5 cm); anywhere 4.6 cm (left knee at 2.80 s (a change of clip))
-   windows: the let-go is on offer 0.38-4.07 s, the cut 4.13-5.58 s from the key
-   time: key to control 5.92 s; longest held with no out 0.42 s (2.80-3.22 s); drop offered till 0.10 s, cut offered from 4.13 s
+   windows: the let-go is on offer 0.40-4.07 s, the cut 4.13-5.58 s from the key
+   time: key to control 5.92 s; longest held with no out 0.40 s (2.80-3.20 s); drop offered till 0.10 s, cut offered from 4.13 s
    0.5 s after control: feet travel near the ground left 0.1 cm, right 0.2 cm; capsule in the block: no; hips 2 cm flat from the capsule's centre; pushed clear of the block by 0.0 cm
    WALK OFF (plain: put on the top, no climb before): forward held 3 s, he fell 3.87 m; the real camera's biggest move in a frame 21.2 cm at 1.62 s; in that frame the walker moved 21.4 cm, the camera's target 21.4 cm, the target was 0.0 cm from the walker
    after: state Idle, standing on 0.04 m, hips 0.90 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
@@ -62,57 +62,58 @@ ANIM-1j climb exits: each way out is a chain of clips. Heights are over the surf
    whole way out 2.25 s, 2 change(s) of clip, 1 lifted step(s) (highest 8 cm). Slide in the blends: left 1.0 cm, right 0.3 cm; in the clips themselves: left 6.3 cm, right 3.8 cm. Hips pop 1.8 cm a frame (at 1.92 s, in the last blend); hips went 18 cm flat, -68 cm in height. Lowest toe in the blends 0 cm over the surface.
    hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
    camera target: biggest jump in one frame (the change of its motion from the frame before) 1.9 cm (at 0.07 s); fastest it travels 11.0 cm a frame; furthest from the body 0.74 m
-   real camera: moves at most 11.1 cm in a frame (at 0.10 s); his head or hips out of its picture for 0.00 s
+   real camera: moves at most 11.0 cm in a frame (at 0.10 s); his head or hips out of its picture for 0.00 s
    limbs (a hand or a toe, against the hips, in one frame): in the 0.5 s after the out -; hands in the last blend 4.1 cm; after it, the capsule in the block: no
    feet and knees, biggest change of a frame's motion: at the hand-overs 3.2 cm (left knee at 3.60 s ('climb braced drop'))  OVER 3 cm (feet alone 2.8 cm); anywhere 5.8 cm (right knee at 2.13 s ('climb wall down'))
-   windows: the let-go is on offer 0.40-4.32 s, the cut 4.42-5.17 s from the key
-   time: key to control 5.50 s; longest held with no out 0.40 s (3.25-3.65 s); drop offered till 0.10 s, cut offered from 4.42 s
+   windows: the let-go is on offer 0.40-4.32 s, the cut -1.00--1.00 s from the key
+   time: key to control 5.50 s; longest held with no out 1.20 s (4.32-5.52 s); drop offered till 0.10 s, cut offered from - s
    0.5 s after control: feet travel near the ground left 0.1 cm, right 0.2 cm; capsule in the block: no; hips 2 cm flat from the capsule's centre; pushed clear of the block by 0.0 cm
    after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned +135 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
 == climb drop to freehang, whole (2.40 s)
-   2.53 s: climb drop to freehang -> rifle idle, blended 0.35 s, left foot steps 71 cm, right foot steps 40 cm, facing +0 deg from the way he climbed
-   whole way out 0.33 s, 1 change(s) of clip, 2 lifted step(s) (highest 10 cm). Slide in the blends: left 0.4 cm, right 2.9 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 2.3 cm a frame (at 0.35 s, in the pins letting go); hips went 41 cm flat, -37 cm in height. Lowest toe in the blends -27 cm over the surface.
+   1.93 s: turned round on the edge -> 'freehang drop', falls 0.00 m more than the clip
+   3.40 s: climb freehang drop -> rifle idle, blended 0.75 s, left foot pinned, right foot steps 11 cm, facing +180 deg from the way he climbed
+   whole way out 2.22 s, 2 change(s) of clip, 1 lifted step(s) (highest 8 cm). Slide in the blends: left 7.2 cm, right 0.5 cm  OVER 5 cm; in the clips themselves: left 8.1 cm, right 7.1 cm. Hips pop 2.5 cm a frame (at 0.20 s, in 'climb freehang drop'); hips went 81 cm flat, -49 cm in height. Lowest toe in the blends 0 cm over the surface.
    hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
-   camera target: biggest jump in one frame (the change of its motion from the frame before) 3.5 cm (at 0.07 s); fastest it travels 20.3 cm a frame; furthest from the body 1.36 m
-   real camera: moves at most 125.9 cm in a frame (at 2.75 s)  OVER 15 cm; his head or hips out of its picture for 0.80 s (from 2.75 s, the head at -0.40 across, -0.55 up, 0.24 m deep; camera 1.04 m from the hips)
-   limbs (a hand or a toe, against the hips, in one frame): in the 0.5 s after the out -; hands in the last blend 10.5 cm  OVER 10 cm; after it, the capsule in the block: no
-   feet and knees, biggest change of a frame's motion: at the hand-overs 2.8 cm (right knee at 2.53 s (the last blend)) (feet alone 0.4 cm); anywhere 2.8 cm (right knee at 2.53 s (the last blend))
-   windows: the let-go is on offer 0.83-2.53 s, the cut 0.12-0.75 s from the key
-   time: key to control 2.87 s; longest held with no out 0.80 s (1.57-2.37 s); drop offered till 0.13 s, cut offered from 0.12 s
-   0.5 s after control: feet travel near the ground left 2.2 cm, right 0.2 cm; capsule in the block: no; hips 2 cm flat from the capsule's centre; pushed clear of the block by 68.3 cm
-   after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned +0 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
+   camera target: biggest jump in one frame (the change of its motion from the frame before) 0.6 cm (at 1.48 s); fastest it travels 5.7 cm a frame; furthest from the body 0.38 m
+   real camera: moves at most 8.6 cm in a frame (at 1.05 s); his head or hips out of its picture for 0.00 s
+   limbs (a hand or a toe, against the hips, in one frame): in the 0.5 s after the out -; hands in the last blend 6.9 cm; after it, the capsule in the block: no
+   feet and knees, biggest change of a frame's motion: at the hand-overs 5.7 cm (left toe at 1.93 s (a change of clip))  OVER 3 cm (feet alone 5.7 cm); anywhere 5.7 cm (left toe at 1.93 s (a change of clip))
+   windows: the let-go is on offer 0.73-2.58 s, the cut 2.72-3.40 s from the key
+   time: key to control 4.15 s; longest held with no out 0.87 s (1.47-2.33 s); drop offered till 0.10 s, cut offered from 2.72 s
+   0.5 s after control: feet travel near the ground left 0.1 cm, right 0.1 cm; capsule in the block: no; hips 3 cm flat from the capsule's centre; pushed clear of the block by 0.0 cm
+   after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned +180 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
 == climb down, whole (3.43 s)
    3.12 s: climb down -> rifle idle, blended 0.35 s, left foot steps 18 cm, right foot steps 62 cm, facing -83 deg from the way he climbed
-   whole way out 0.33 s, 1 change(s) of clip, 2 lifted step(s) (highest 8 cm). Slide in the blends: left 8.1 cm, right 3.7 cm  OVER 5 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 1.9 cm a frame (at 0.35 s, in the pins letting go); hips went 28 cm flat, -11 cm in height. Lowest toe in the blends -5 cm over the surface.
+   whole way out 0.33 s, 1 change(s) of clip, 2 lifted step(s) (highest 8 cm). Slide in the blends: left 8.1 cm, right 3.7 cm  OVER 5 cm; in the clips themselves: left 0.0 cm, right 0.0 cm. Hips pop 1.4 cm a frame (at 0.35 s, in the pins letting go); hips went 28 cm flat, -11 cm in height. Lowest toe in the blends -5 cm over the surface.
    hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: on the surface or moving, all the way. right: on the surface or moving, all the way
    camera target: biggest jump in one frame (the change of its motion from the frame before) 0.7 cm (at 3.45 s); fastest it travels 2.7 cm a frame; furthest from the body 0.18 m
-   real camera: moves at most 4.2 cm in a frame (at 0.10 s); his head or hips out of its picture for 0.28 s (from 0.10 s, the hips at 0.17 across, -0.53 up, 0.66 m deep; camera 1.23 m from the hips)
+   real camera: moves at most 2.7 cm in a frame (at 1.25 s); his head or hips out of its picture for 0.00 s
    limbs (a hand or a toe, against the hips, in one frame): in the 0.5 s after the out -; hands in the last blend 4.5 cm; after it, the capsule in the block: no
-   feet and knees, biggest change of a frame's motion: at the hand-overs 2.2 cm (right knee at 3.23 s (the last blend)) (feet alone 0.5 cm); anywhere 2.2 cm (right knee at 3.23 s (the last blend))
-   windows: the let-go is on offer 1.10-1.93 s, the cut 0.45-3.12 s from the key
-   time: key to control 3.45 s; longest held with no out 0.45 s (0.00-0.45 s); drop offered till 0.10 s, cut offered from 0.45 s
+   feet and knees, biggest change of a frame's motion: at the hand-overs 5.5 cm (right knee at 3.32 s (the last blend))  OVER 3 cm (feet alone 0.5 cm); anywhere 5.5 cm (right knee at 3.32 s (the last blend))
+   windows: the let-go is on offer 1.10-1.93 s, the cut 1.27-3.12 s from the key
+   time: key to control 3.45 s; longest held with no out 1.10 s (0.00-1.10 s); drop offered till 0.12 s, cut offered from 1.27 s
    0.5 s after control: feet travel near the ground left 0.1 cm, right 3.8 cm; capsule in the block: no; hips 2 cm flat from the capsule's centre; pushed clear of the block by 15.0 cm
    after: state Idle, standing on 0.04 m, hips 0.91 m up, body turned -83 deg from the way he climbed, left wrist 0.0 cm off the fore-end, rifle in the surface at the end 0.0 cm
 ANIM-1m summary:
   whole      climb to top     | key to control  3.52 s | no out  0.42 s | camera jump    0.5 cm, off the body 0.25 m | legs at hand-overs  5.0 cm (feet  3.9), anywhere  5.0 cm | air L: - | air R: -
-  whole      climb box        | key to control  3.58 s | no out  0.50 s | camera jump    0.5 cm, off the body 0.22 m | legs at hand-overs  2.8 cm (feet  2.6), anywhere  2.8 cm | air L: - | air R: -
+  whole      climb box        | key to control  3.58 s | no out  1.18 s | camera jump    0.5 cm, off the body 0.22 m | legs at hand-overs  2.6 cm (feet  2.6), anywhere  2.6 cm | air L: - | air R: -
   whole      climb freehang   | key to control  3.60 s | no out  0.40 s | camera jump    0.5 cm, off the body 0.31 m | legs at hand-overs  4.1 cm (feet  4.1), anywhere  4.1 cm | air L: - | air R: -
-  whole      climb wall up    | key to control  5.92 s | no out  0.42 s | camera jump    0.5 cm, off the body 0.31 m | legs at hand-overs  4.6 cm (feet  3.5), anywhere  4.6 cm | air L: - | air R: -
-  whole      climb wall down  | key to control  5.50 s | no out  0.40 s | camera jump    1.9 cm, off the body 0.74 m | legs at hand-overs  3.2 cm (feet  2.8), anywhere  5.8 cm | air L: - | air R: -
-  whole      climb drop to freehang | key to control  2.87 s | no out  0.80 s | camera jump    3.5 cm, off the body 1.36 m | legs at hand-overs  2.8 cm (feet  0.4), anywhere  2.8 cm | air L: - | air R: -
-  whole      climb down       | key to control  3.45 s | no out  0.45 s | camera jump    0.7 cm, off the body 0.18 m | legs at hand-overs  2.2 cm (feet  0.5), anywhere  2.2 cm | air L: - | air R: -
+  whole      climb wall up    | key to control  5.92 s | no out  0.40 s | camera jump    0.5 cm, off the body 0.31 m | legs at hand-overs  4.6 cm (feet  3.5), anywhere  4.6 cm | air L: - | air R: -
+  whole      climb wall down  | key to control  5.50 s | no out  1.20 s | camera jump    1.9 cm, off the body 0.74 m | legs at hand-overs  3.2 cm (feet  2.8), anywhere  5.8 cm | air L: - | air R: -
+  whole      climb drop to freehang | key to control  4.15 s | no out  0.87 s | camera jump    0.6 cm, off the body 0.38 m | legs at hand-overs  5.7 cm (feet  5.7), anywhere  5.7 cm | air L: - | air R: -
+  whole      climb down       | key to control  3.45 s | no out  1.10 s | camera jump    0.7 cm, off the body 0.18 m | legs at hand-overs  5.5 cm (feet  0.5), anywhere  5.5 cm | air L: - | air R: -
 ANIM-1o summary:
   whole      climb to top     | real camera   3.7 cm a frame | out of the picture 0.00 s | limbs after the out     - cm | hands in the last blend  2.6 cm | cut offered from 1.73 s | in the block no | after: feet travel 0.2 cm, in the block no, hips off the capsule 2 cm
-  whole      climb box        | real camera   3.3 cm a frame | out of the picture 0.00 s | limbs after the out     - cm | hands in the last blend  2.6 cm | cut offered from 0.12 s | in the block no | after: feet travel 0.2 cm, in the block no, hips off the capsule 2 cm
+  whole      climb box        | real camera   3.3 cm a frame | out of the picture 0.00 s | limbs after the out     - cm | hands in the last blend  2.6 cm | cut offered from 2.22 s | in the block no | after: feet travel 0.2 cm, in the block no, hips off the capsule 2 cm
   whole      climb freehang   | real camera   4.6 cm a frame | out of the picture 0.00 s | limbs after the out     - cm | hands in the last blend  2.6 cm | cut offered from 1.82 s | in the block no | after: feet travel 0.2 cm, in the block no, hips off the capsule 2 cm
   whole      climb wall up    | real camera   4.6 cm a frame | out of the picture 0.00 s | limbs after the out     - cm | hands in the last blend  2.6 cm | cut offered from 4.13 s | in the block no | after: feet travel 0.2 cm, in the block no, hips off the capsule 2 cm
-  whole      climb wall down  | real camera  11.1 cm a frame | out of the picture 0.00 s | limbs after the out     - cm | hands in the last blend  4.1 cm | cut offered from 4.42 s | in the block no | after: feet travel 0.2 cm, in the block no, hips off the capsule 2 cm
-  whole      climb drop to freehang | real camera 125.9 cm a frame | out of the picture 0.80 s | limbs after the out     - cm | hands in the last blend 10.5 cm | cut offered from 0.12 s | in the block no | after: feet travel 2.2 cm, in the block no, hips off the capsule 2 cm
-  whole      climb down       | real camera   4.2 cm a frame | out of the picture 0.28 s | limbs after the out     - cm | hands in the last blend  4.5 cm | cut offered from 0.45 s | in the block no | after: feet travel 3.8 cm, in the block no, hips off the capsule 2 cm
+  whole      climb wall down  | real camera  11.0 cm a frame | out of the picture 0.00 s | limbs after the out     - cm | hands in the last blend  4.1 cm | cut offered from - s | in the block no | after: feet travel 0.2 cm, in the block no, hips off the capsule 2 cm
+  whole      climb drop to freehang | real camera   8.6 cm a frame | out of the picture 0.00 s | limbs after the out     - cm | hands in the last blend  6.9 cm | cut offered from 2.72 s | in the block no | after: feet travel 0.1 cm, in the block no, hips off the capsule 3 cm
+  whole      climb down       | real camera   2.7 cm a frame | out of the picture 0.00 s | limbs after the out     - cm | hands in the last blend  4.5 cm | cut offered from 1.27 s | in the block no | after: feet travel 3.8 cm, in the block no, hips off the capsule 2 cm
 ANIM-1p worst over every cut time (0.2 s apart) and let-go time (0.3 s apart):
 ANIM-1p walk off the far side:
   climb freehang   plain     | fell 2.42 m | out of the picture 0.53 s | real camera 20.9 cm in a frame at 1.45 s | walker 16.0 cm | target 16.0 cm, 0.0 cm off the walker
-  climb wall up    plain     | fell 3.87 m | out of the picture 0.62 s | real camera 21.2 cm in a frame at 1.62 s | walker 21.4 cm | target 21.4 cm, 0.0 cm off the walker
+  climb wall up    plain     | fell 3.87 m | out of the picture 0.63 s | real camera 21.2 cm in a frame at 1.62 s | walker 21.4 cm | target 21.4 cm, 0.0 cm off the walker
 errors 0
 foot slide: every walk and run row is within 10%
-GATE FAILED: climb to top: a foot jumps 3.9 cm at a hand-over (limit 3 cm); climb freehang: a foot jumps 4.1 cm at a hand-over (limit 3 cm); climb wall up: a foot jumps 3.5 cm at a hand-over (limit 3 cm); climb drop to freehang, whole: the real camera moves 125.9 cm in a frame (limit 15); climb drop to freehang, whole: out of the picture 0.80 s; climb drop to freehang: a hand goes 10.5 cm in a frame in the last blend (limit 10); climb down, whole: out of the picture 0.28 s; climb down: a foot slides 8.1 cm in a blend
+GATE FAILED: climb to top: a foot jumps 3.9 cm at a hand-over (limit 3 cm); climb freehang: a foot jumps 4.1 cm at a hand-over (limit 3 cm); climb wall up: a foot jumps 3.5 cm at a hand-over (limit 3 cm); climb drop to freehang: a foot jumps 5.7 cm at a hand-over (limit 3 cm); climb drop to freehang: left toe at 1.93 s (a change of clip) jumps 5.7 cm at a hand-over (knee limit 5 cm); climb drop to freehang: a foot slides 7.2 cm in a blend; climb down: right knee at 3.32 s (the last blend) jumps 5.5 cm at a hand-over (knee limit 5 cm); climb down: a foot slides 8.1 cm in a blend

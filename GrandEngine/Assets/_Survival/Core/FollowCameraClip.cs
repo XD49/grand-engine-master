@@ -295,6 +295,8 @@ namespace GE.Survival.Core
             dithOf[m] = d; return d;
         }
         // every faded renderer back to its own materials and the fade materials dropped (they are made again on the next fade)
+        /// <summary>The clip's eased state forgotten (boom length, side, rise): after a teleport the next frame starts from the room there is, not from where the last place left it.</summary>
+        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; haveBody = false; }
         public void ResetFades()
         {
             foreach (var kv in fades) if (kv.Key && kv.Value.On && SameAs(kv.Key.sharedMaterials, kv.Value.Dith)) kv.Key.sharedMaterials = kv.Value.Orig;

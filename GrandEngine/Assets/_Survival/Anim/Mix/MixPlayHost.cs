@@ -106,7 +106,7 @@ namespace GE.Survival.AnimMix
             var go = Instantiate(mix.body, body.transform, false); go.name = "Mannequin_v03";
             var rifleMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "MixRifleProxy" }; rifleMat.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.21f));
             Mix = go.AddComponent<MixBody>(); Mix.Bind(MixCopy, Player, Camera, rifleMat);
-            Climber = gameObject.AddComponent<MixClimber>(); Climber.S = MixCopy; Climber.Mix = Mix; Climber.Player = Player; Climber.Input = Input; Climber.GroundY = (x, z) => Ground.SurfaceHeight(x, z);
+            Climber = gameObject.AddComponent<MixClimber>(); Climber.S = MixCopy; Climber.Mix = Mix; Climber.Player = Player; Climber.Input = Input; Climber.GroundY = (x, z) => Ground.SurfaceHeight(x, z); Climber.TurnView = d => Camera.Yaw += d;
             Mix.Meter = new FootSlideMeter(Mix.Anim); Mix.MeterGround = (x, z) => Ground.SurfaceHeight(x, z); Mix.Ground = (x, z) => Ground.SurfaceHeight(x, z);
             Ready = true;
             Debug.Log($"ANIM1 bench: ground {n}x{n} points, body {go.name}, {MixCopy.clips.Count} clips in the table");
@@ -163,6 +163,7 @@ namespace GE.Survival.AnimMix
             b.transform.localScale = new Vector3(3f, top - bottom, Deep); var m = b.GetComponent<Renderer>(); m.sharedMaterial = new Material(m.sharedMaterial) { color = new Color(0.42f, 0.45f, 0.5f) };
             Climber.ResetChain(Player.transform.position.y + (c.loop ? 0f : c.name == "climb box" ? c.top : c.end.y + 0.01f));
             if (c.loop && c.rise < 0f) Mix.Climb(c, loops, Player.transform.position + Vector3.up * (-c.rise * (loops - 1) - MixCopy.climbDownDy), 0f, 0.1f, Cut(c)); // the wall climb down begins up the wall and ends hanging, his hands 2.5 m over the ground
+            else if (c.name == "climb drop to freehang") { var R = MixCopy.ledge; Mix.Climb(c, loops, Player.transform.position, 0f, 0.02f, c.top < R.hangFreeFrom ? c.length - R.hangTurnCutS : R.hangTailCutS); } // 2c: the same tail cut as on real ground. The bench stands him on the ground under a block that is not there yet: the clip begins by a cut onto its top (a blend lifted him 2.4 m through the air)
             else Mix.Climb(c, loops, Player.transform.position, 0f, 0.1f, Cut(c));
             var over = Part("climb braced to crouch");
             if (c.loop && c.rise > 0f && over != null) { float topY = c.rise * (loops - 1) + MixCopy.climbUpDy + over.top; b.transform.localPosition = c.into * (c.face + Deep * 0.5f) + Vector3.up * (topY + bottom) * 0.5f; b.transform.localScale = new Vector3(3f, topY - bottom, Deep); }
@@ -183,12 +184,12 @@ namespace GE.Survival.AnimMix
         {
             if (!standBlock) return false; if (Mix.Climbing) Mix.EndClimb(); if (!standBlock.GetComponent<Collider>()) standBlock.AddComponent<BoxCollider>();
             var b = standBlock.GetComponent<Renderer>().bounds; var f = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float ext = Mathf.Abs(f.x) * b.extents.x + Mathf.Abs(f.z) * b.extents.z;
-            var p = b.center - f * (ext - 0.5f); p.y = b.max.y + 0.02f; Physics.SyncTransforms(); Player.Teleport(p, yaw); Camera.ResetView(yaw); Mix.Snap(yaw); Mix.CamReset(); return true;
+            var p = b.center - f * (ext - 0.5f); p.y = b.max.y + 0.02f; Physics.SyncTransforms(); Player.Teleport(p, yaw); Camera.ResetView(yaw); Camera.ResetClip(); Mix.Snap(yaw); Mix.CamReset(); return true;
         }
         public void GoTo(Vector3 p, float yaw)
         {
             p.y = Mathf.Max(p.y, Ground.SurfaceHeight(p.x, p.z));
-            Player.Place(p, yaw); Camera.ResetView(yaw); Mix.Snap(yaw); Mix.CamReset(); if (Body) Body.ResetStamina();
+            Player.Place(p, yaw); Camera.ResetView(yaw); Camera.ResetClip(); Mix.Snap(yaw); Mix.CamReset(); if (Body) Body.ResetStamina();
         }
 
         void Hook()

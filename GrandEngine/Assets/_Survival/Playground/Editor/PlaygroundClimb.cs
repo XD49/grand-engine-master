@@ -84,29 +84,35 @@ namespace GE.Survival.Playground.EditorTools
         sealed class Slide
         {
             readonly Transform[] t = new Transform[4]; readonly LedgeFind.Query q;
-            public Slide(PlaygroundHost h) { var a = h.Mix.Anim; t[0] = a.GetBoneTransform(HumanBodyBones.LeftHand); t[1] = a.GetBoneTransform(HumanBodyBones.RightHand); t[2] = a.GetBoneTransform(HumanBodyBones.LeftToes); t[3] = a.GetBoneTransform(HumanBodyBones.RightToes); q = h.Climber.Query(); }
+            public Slide(PlaygroundHost h) { var a = h.Mix.Anim; t[0] = a.GetBoneTransform(HumanBodyBones.LeftHand); t[1] = a.GetBoneTransform(HumanBodyBones.RightHand); t[2] = a.GetBoneTransform(HumanBodyBones.LeftToes); t[3] = a.GetBoneTransform(HumanBodyBones.RightToes); hip = a.GetBoneTransform(HumanBodyBones.Hips); q = h.Climber.Query(); }
+            Transform hip; readonly System.Collections.Generic.List<Vector3> hips = new System.Collections.Generic.List<Vector3>();
             readonly System.Collections.Generic.List<Vector4>[] rec = { new System.Collections.Generic.List<Vector4>(), new System.Collections.Generic.List<Vector4>(), new System.Collections.Generic.List<Vector4>(), new System.Collections.Generic.List<Vector4>() }; readonly System.Collections.Generic.List<float> dts = new System.Collections.Generic.List<float>();
             public void Step()
             {
-                dts.Add(Time.deltaTime);
+                dts.Add(Time.deltaTime); hips.Add(hip.position);
                 for (int i = 0; i < 4; i++) { var p = t[i].position; float d = LedgeFind.Ray(q, p + Vector3.up * 0.4f, Vector3.down, 1.2f, out var hit) ? Vector3.Dot(p - hit.point, hit.normal) : 9f; rec[i].Add(new Vector4(p.x, p.y, p.z, d)); }
             }
-            // down = within 2.5 cm of the lowest it gets over the surface, this frame and the last
+            // 2c: stance only. A limb is in stance when it is low (within 4 cm of the lowest it gets over the surface) AND going back against the body (the push; the swing forward past the ground is not stance). Its slide = how far it then moves over the ground.
             public override string ToString()
             {
                 string[] n = { "left hand", "right hand", "left toe", "right toe" }; var sb = new System.Text.StringBuilder();
                 for (int i = 0; i < 4; i++)
                 {
                     float min = 9f, all = 0f, sum = 0f, worst = 0f, downS = 0f, fwd = 0f; foreach (var v in rec[i]) min = Mathf.Min(min, v.w);
-                    for (int k = 1; k < rec[i].Count; k++) { all += dts[k]; if (rec[i][k].w < min + 0.025f && rec[i][k - 1].w < min + 0.025f) { float d = ((Vector3)rec[i][k] - (Vector3)rec[i][k - 1]).magnitude; sum += d; worst = Mathf.Max(worst, d); downS += dts[k]; fwd += Vector3.Dot((Vector3)rec[i][k] - (Vector3)rec[i][k - 1], Vector3.forward); } }
-                    sb.Append($"{(i > 0 ? ", " : "")}{n[i]} down {downS / Mathf.Max(0.01f, all):P0} of the time, slides {(downS > 0.05f ? sum / downS * 100f : 0f):0} cm/s while down ({(fwd >= 0f ? "forward" : "back")} {Mathf.Abs(fwd) / Mathf.Max(0.01f, downS) * 100f:0} cm/s; worst {worst * 100f:0.0} cm a frame)");
+                    for (int k = 1; k < rec[i].Count; k++)
+                    {
+                        all += dts[k]; var dl = (Vector3)rec[i][k] - (Vector3)rec[i][k - 1]; var dh = hips[k] - hips[k - 1]; if (dh.sqrMagnitude < 1e-10f) continue;
+                        bool stance = rec[i][k].w < min + 0.04f && rec[i][k - 1].w < min + 0.04f && Vector3.Dot(dl - dh, dh) < 0f;
+                        if (stance) { float d = dl.magnitude; sum += d; worst = Mathf.Max(worst, d); downS += dts[k]; fwd += Vector3.Dot(dl, dh.normalized); }
+                    }
+                    sb.Append($"{(i > 0 ? ", " : "")}{n[i]} in stance {downS / Mathf.Max(0.01f, all):P0} of the time, slides {(downS > 0.05f ? sum / downS * 100f : 0f):0} cm/s in stance ({(fwd >= 0f ? "the way he goes" : "back")} {Mathf.Abs(fwd) / Mathf.Max(0.01f, downS) * 100f:0} cm/s; worst {worst * 100f:0.0} cm a frame)");
                 }
                 return sb.ToString();
             }
         }
         sealed class Res
         {
-            public string Note = "", OutNote = ""; public bool Started, Stuck, InBlock, Grounded; public float Secs, HandErr, SlideCm, CamCm, OutS, Hip; public string HipAt = ""; public int HandMiss; public string HandAt = ""; public Vector3 End;
+            public string Note = "", OutNote = ""; public bool Started, Stuck, InBlock, Grounded; public float Secs, HandErr, SlideCm, CamCm, OutS, Hip, HipV, JumpCm, InCm, InS; public string JumpAt = "", InAt = "", JumpDbg = ""; public bool Held; public string HipAt = ""; public int HandMiss; public string HandAt = ""; public Vector3 End;
         }
         static void Still(string name, int n, bool side = false)
         {
@@ -117,36 +123,52 @@ namespace GE.Survival.Playground.EditorTools
             File.WriteAllBytes(Path.Combine(framesDir, $"{name}_{n:00}.png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex);
         }
         // one press of the climb key at a place. pass 0 = the whole climb, 1 = cut asked from outAt, 2 = let-go asked from outAt
+        static bool heldKey; // 2c: the move key is down before the climb key and stays down through the whole climb (how a player presses it)
         static IEnumerator Try(Vector3 at, Vector3 face, Res r, int pass = 0, float outAt = 0f, string shots = null)
         {
+            bool held = heldKey && pass == 0; r.Held = held;
             var h = H; var w = h.Player; var C = h.Climber; var M = h.Mix; var cam = h.Camera.Cam; h.Input.enabled = false; w.Move = Vector2.zero; w.Sprint = false;
             float yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg; w.Teleport(at + Vector3.up * 0.05f, yaw); h.Camera.ResetView(yaw); h.Camera.Yaw = yaw; yield return Frames(45);
-            int miss0 = M.HandMiss, cuts0 = C.Cuts, drops0 = C.Drops; C.TestCut = C.TestDrop = false; C.TestDir = face; C.TestKey = true; yield return null; yield return null;
-            r.Note = C.WorldNote; r.Started = M.Climbing; if (!r.Started) { yield return Frames(20); yield break; }
+            int miss0 = M.HandMiss, cuts0 = C.Cuts, drops0 = C.Drops; C.TestCut = C.TestDrop = false; if (held) { w.Yaw = yaw; w.Move = new Vector2(0f, 1f); } C.TestDir = face; C.TestKey = true; yield return null; if (held) w.Move = new Vector2(0f, 1f); yield return null;
+            r.Note = C.WorldNote; r.Started = M.Climbing; if (!r.Started) { w.Move = Vector2.zero; yield return Frames(20); yield break; }
             var head = M.Anim.GetBoneTransform(HumanBodyBones.Head); var hips = M.Anim.GetBoneTransform(HumanBodyBones.Hips);
             bool In(Vector3 p) { var v = cam.WorldToViewportPoint(p); return v.z > 0.05f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f; }
-            float t = 0f, nextShot = 0f; int f = 0, shot = 0; var camPrev = cam.transform.position;
+            float t = 0f, nextShot = 0f, hipWas = M.FloorHip; int f = 0, shot = 0; var camPrev = cam.transform.position;
+            // 2c: every limb and the body, one frame to the next (at 60 frames a second); and the body against the shape: hips, chest, head behind a face of it
+            var A = M.Anim; var parts = new[] { hips, head, A.GetBoneTransform(HumanBodyBones.LeftHand), A.GetBoneTransform(HumanBodyBones.RightHand), A.GetBoneTransform(HumanBodyBones.LeftToes), A.GetBoneTransform(HumanBodyBones.RightToes), A.GetBoneTransform(HumanBodyBones.LeftLowerLeg), A.GetBoneTransform(HumanBodyBones.RightLowerLeg), A.GetBoneTransform(HumanBodyBones.Chest) };
+            string[] partN = { "hips", "head", "left hand", "right hand", "left toe", "right toe", "left knee", "right knee", "chest" }; var was = new Vector3[parts.Length]; var q = C.Query(); var into = face; int[] body = { 0, 8, 1 }; string dbgWas = "";
+            void Watch(string where)
+            {
+                float dt = Mathf.Max(1e-4f, Time.deltaTime);
+                for (int i = 0; i < parts.Length; i++) { if (!parts[i]) continue; var p = parts[i].position; if (f > 2) { float j = (p - was[i]).magnitude / dt / 60f * 100f; if (j > r.JumpCm) { r.JumpCm = j; r.JumpAt = $"{partN[i]} at {t:0.00} s ({where})"; r.JumpDbg = $"before: {dbgWas} || at: {M.Dbg} ## {M.Trace}"; } } was[i] = p; } dbgWas = M.Dbg + " ## " + M.Trace;
+                if (M.ClimbNow != null) into = Quaternion.Euler(0f, M.ClimbYaw, 0f) * M.ClimbNow.into; into.y = 0f; if (into.sqrMagnitude < 0.01f) return; into.Normalize(); float worst = 0f; string who = "";
+                foreach (int i in body) { if (!parts[i]) continue; var p = parts[i].position; if (LedgeFind.Ray(q, p - into * 1f, into, 1f, out var hit) && 1f - hit.distance > worst) { worst = 1f - hit.distance; who = partN[i]; } }
+                if (worst > 0.05f) r.InS += Time.deltaTime; if (worst * 100f > r.InCm) { r.InCm = worst * 100f; r.InAt = $"{who} at {t:0.00} s ({where})"; }
+            }
             while ((M.Climbing || M.ClimbExiting) && t < 16f)
             {
-                t += Time.deltaTime; f++; if (pass == 1 && t >= outAt) C.TestCut = true; if (pass == 2 && t >= outAt) C.TestDrop = true;
+                t += Time.deltaTime; f++; if (pass == 1 && t >= outAt) C.TestCut = true; if (pass == 2 && t >= outAt) C.TestDrop = true; if (held) w.Move = new Vector2(0f, 1f);
+                Watch(M.ClimbExiting ? "the last blend" : M.ClimbNow != null ? "'" + M.ClimbNow.name + "'" : "-");
                 var cp = cam.transform.position; if (f > 2) r.CamCm = Mathf.Max(r.CamCm, (cp - camPrev).magnitude * 100f); camPrev = cp;
-                if (f > 3 && (!In(head.position) || !In(hips.position))) r.OutS += Time.deltaTime; r.Hip = Mathf.Min(r.Hip, M.FloorHip); r.HipAt = M.FloorHipAt;
+                if (f > 3 && (!In(head.position) || !In(hips.position))) r.OutS += Time.deltaTime; r.Hip = Mathf.Min(r.Hip, M.FloorHip); r.HipAt = M.FloorHipAt; if (f > 0) r.HipV = Mathf.Max(r.HipV, Mathf.Abs(M.FloorHip - hipWas)); hipWas = M.FloorHip;
                 if (shots != null && t >= nextShot) { Still(shots, shot++); nextShot += 0.35f; }
                 yield return null;
             }
+            w.Move = Vector2.zero; for (int k = 0; k < 20 && pass == 0; k++) { t += Time.deltaTime; f++; Watch("after control came back"); yield return null; }
             C.TestCut = C.TestDrop = false; r.Stuck = t >= 16f; r.Secs = t; r.HandErr = C.HandErrCm; r.HandAt = C.HandErrAt; r.HandMiss = M.HandMiss - miss0; r.OutNote = C.Cuts > cuts0 || C.Drops > drops0 ? C.OutNote : "";
             if (pass == 2) yield return Frames(90); // the fall
             var p0 = w.transform.position; yield return Frames(45); r.End = w.transform.position; r.SlideCm = Flat(r.End - p0).magnitude * 100f; if (r.SlideCm > 3f) { var sl = Flat(r.End - p0); r.Note += $" | slide: {Vector3.Dot(sl, C.LastLedge.Into) * 100f:+0;-0} cm the way he climbed, {Vector3.Dot(sl, Vector3.Cross(Vector3.up, C.LastLedge.Into)) * 100f:+0;-0} cm to his right, {(r.End.y - p0.y) * 100f:+0;-0} cm up, from {(p0.y - C.LastLedge.Crest.y) * 100f:+0;-0} cm over the crest, {Flat(p0 - C.LastLedge.Crest).magnitude * 100f:0} cm from it; ground there {(Physics.Raycast(p0 + Vector3.up, Vector3.down, out var gh, 3f) ? Vector3.Angle(gh.normal, Vector3.up) : -1f):0} deg, on the ground {w.Grounded}"; } r.InBlock = C.InBlock(); r.Grounded = w.Grounded;
             if (shots != null) Still(shots, shot);
         }
         static string Line(string name, Res r) => !r.Started ? $"{name,-42} | NO START: {r.Note}"
-            : $"{name,-42} | {r.Secs,5:0.00} s | hands off the surface {r.HandErr,5:0.0} cm, {r.HandMiss,3} not planted | hips lowered {-r.Hip * 100f,4:0} cm | slides after {r.SlideCm,4:0.0} cm | camera {r.CamCm,5:0.0} cm a frame, out of picture {r.OutS:0.00} s | ends {r.End.y,5:0.00} m up{(r.InBlock ? " IN THE BLOCK" : "")}{(r.Stuck ? " STUCK" : "")} | {r.Note}{(r.Hip < -0.1f ? " | hips: " + r.HipAt : "")}{(r.HandErr > 10f ? " | worst hand: " + r.HandAt : "")}";
+            : $"{name,-42} | {r.Secs,5:0.00} s | hands off the surface {r.HandErr,5:0.0} cm, {r.HandMiss,3} not planted | hips lowered {-r.Hip * 100f,4:0} cm, {r.HipV * 100f,4:0.0} cm a frame at most | biggest move in a frame {r.JumpCm,5:0.0} cm ({r.JumpAt}) | in the shape {r.InCm,4:0.0} cm, {r.InS:0.00} s{(r.InCm > 5f ? " (" + r.InAt + ")" : "")}{(r.OutNote != "" ? " | " + r.OutNote : "")} | slides after {r.SlideCm,4:0.0} cm | camera {r.CamCm,5:0.0} cm a frame, out of picture {r.OutS:0.00} s | ends {r.End.y,5:0.00} m up{(r.InBlock ? " IN THE BLOCK" : "")}{(r.Stuck ? " STUCK" : "")} | {r.Note}{(r.Hip < -0.1f ? " | hips: " + r.HipAt : "")}{(r.HandErr > 10f ? " | worst hand: " + r.HandAt : "")}{(r.JumpCm > 15f ? " | JUMP " + r.JumpDbg : "")}";
         static void Check(string name, Res r, bool mustStart, float topY = float.NaN, bool camera = true)
         {
             if (!r.Started) { if (mustStart) fails.Add($"{name}: did not start ({r.Note})"); return; }
             if (r.Stuck) fails.Add($"{name}: never ended"); if (r.InBlock) fails.Add($"{name}: ends inside the shape");
             if (!float.IsNaN(topY) && Mathf.Abs(r.End.y - topY) > 0.2f) fails.Add($"{name}: ends {r.End.y:0.00} m up, the place he should stand is {topY:0.00} m");
             if (r.HandErr > 10f) fails.Add($"{name}: a hand {r.HandErr:0.0} cm off the real surface (limit 10)"); if (r.SlideCm > 3f) fails.Add($"{name}: slides {r.SlideCm:0.0} cm after the hand-back (limit 3)");
+            if (r.JumpCm > 15f) fails.Add($"{name}: {r.JumpAt} moves {r.JumpCm:0.0} cm in one frame (limit 15)"); if (r.InCm > 10f) fails.Add($"{name}: {r.InAt} is {r.InCm:0.0} cm inside the shape, over 5 cm for {r.InS:0.00} s (limit 10 cm)"); if (r.Held && r.OutNote != "") fails.Add($"{name}: the held key ended the climb ({r.OutNote})");
             if (camera && r.CamCm > 15f) fails.Add($"{name}: the real camera moves {r.CamCm:0.0} cm in a frame (limit 15)"); if (camera && r.OutS > 0f) fails.Add($"{name}: out of the picture {r.OutS:0.00} s");
         }
 
@@ -165,6 +187,7 @@ namespace GE.Survival.Playground.EditorTools
                 var r = new Res(); string shots = b.Row == 2 && k == 6 ? "block_1p6_toward20" : b.Row == 5 && k == 10 ? "block_2p4_away20" : b.Row == 8 && k == 8 ? "block_2p0_side20" : b.Row == 0 && k == 14 ? "block_3p2" : null;
                 yield return Try(new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward, r, 0, 0f, shots); Log(Line(b.Name, r));
                 Check(b.Name, r, true, r.Started ? PlaygroundYard.TopAt(b, r.End.x, r.End.z - b.ZFront) : float.NaN);
+                if (r.Started) { var r2 = new Res(); heldKey = true; yield return Try(new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward, r2); heldKey = false; Log(Line(b.Name + ", key held", r2)); Check(b.Name + ", key held", r2, true, r2.Started ? PlaygroundYard.TopAt(b, r2.End.x, r2.End.z - b.ZFront) : float.NaN); }
             }
             // ---- 2. down the level ladder ----
             Log(""); Log("== 2. going down: the same key at the edge of every level block (stood on its top, facing out) ==");
@@ -173,6 +196,7 @@ namespace GE.Survival.Playground.EditorTools
                 if (b.Row != 0) continue; int k = Mathf.RoundToInt((b.H - 0.4f) / 0.2f); if (quick && k % 4 != 1) continue; if (!all && !("down from " + b.Name).Contains(pick)) continue;
                 var r = new Res(); yield return Try(new Vector3(b.X, b.H, b.ZFront + 0.5f), Vector3.back, r, 0, 0f, k == 9 ? "down_2p2" : k == 3 ? "down_1p0" : null); Log(Line("down from " + b.Name, r));
                 Check("down from " + b.Name, r, b.H >= R.downMin && b.H <= R.downMax, 0f);
+                if (r.Started) { var r2 = new Res(); heldKey = true; yield return Try(new Vector3(b.X, b.H, b.ZFront + 0.5f), Vector3.back, r2); heldKey = false; Log(Line("down from " + b.Name + ", key held", r2)); Check("down from " + b.Name + ", key held", r2, true, 0f); }
             }
             // ---- 2b. a plain fall: he walks off the edge (no key). The camera is over the block behind him: it must not jump in when he drops under the top ----
             Log(""); Log($"== 2b. walking off the edge of a level block (no key; the follow camera's own clip: the fall is looked ahead {h.Camera.Clip.fallLeadS:0.0} s) ==");
@@ -201,6 +225,7 @@ namespace GE.Survival.Playground.EditorTools
                 if (!all && !s.Name.Contains(pick)) continue;
                 var r = new Res(); string shots = s.Name.Contains("2 levels") ? "built_2_levels" : s.Name.Contains("3 levels") ? "built_3_levels" : s.Name.StartsWith("RockSlot") ? "rock_" + s.Name.Replace("RockSlot_", "").Replace(", ", "_").Replace(" ", "_") : null;
                 yield return Try(s.At, s.Face, r, 0, 0f, shots); Log(Line(s.Name, r)); Check(s.Name, r, false); if (r.Started) outs.Add((s.Name, s.At, s.Face));
+                if (r.Started) { var r2 = new Res(); heldKey = true; yield return Try(s.At, s.Face, r2); heldKey = false; Log(Line(s.Name + ", key held", r2)); Check(s.Name + ", key held", r2, true); }
             }
             // the generated land and the crash site: the finder asked at many places, then the climb tried at a few it says yes to
             var dirs = new[] { Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
@@ -216,6 +241,7 @@ namespace GE.Survival.Playground.EditorTools
                 {
                     if (done >= (quick ? 2 : 6)) break; var r = new Res(); string nm = $"{what}, a {y.Item3:0.00} m rise at ({y.Item1.x:0.0}, {y.Item1.z:0.0})";
                     yield return Try(y.Item1, y.Item2, r, 0, 0f, $"{shotName}_{y.Item3:0.00}".Replace('.', 'p')); Log(Line(nm, r)); Check(nm, r, false); if (done < 2 && r.Started) outs.Add((nm, y.Item1, y.Item2)); done++;
+                    if (r.Started) { var r2 = new Res(); heldKey = true; yield return Try(y.Item1, y.Item2, r2); heldKey = false; Log(Line(nm + ", key held", r2)); Check(nm + ", key held", r2, true); }
                 }
             }
             var land = new List<(Vector3, Vector3)>(); var c = h.Course;

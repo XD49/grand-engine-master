@@ -111,7 +111,7 @@ namespace GE.Survival.AnimMix
         // ANIM-2: the clip's origin is carried by this much between two times of the climb (s since this clip began). A ledge between two clips' heights: he starts with his feet on the ground and ends with his hands on the real edge
         Vector3 shiftTot, shiftNow; float shiftA, shiftB; public void ClimbShift(Vector3 total, float fromS, float toS) { shiftTot = total; shiftNow = Vector3.zero; shiftA = fromS; shiftB = Mathf.Max(fromS + 0.01f, toS); }
         /// <summary>ANIM-2 (world): the real place for a hand the clip wants on the surface. kind 0 = palm on the top, 1 = fingers over the edge, 2 = palm on the face. False = nothing real there: the hand is not planted.</summary>
-        public delegate bool HandSurfaceFn(Vector3 model, int kind, bool right, out Vector3 real); public HandSurfaceFn HandSurface; public int HandMiss { get; private set; }
+        public delegate bool HandSurfaceFn(Vector3 model, int kind, bool right, out Vector3 real); public HandSurfaceFn HandSurface; public System.Func<Vector3, float> ClimbTopY; float warpL, warpR, warpVL, warpVR; public float HandWarp(bool right) => right ? warpR : warpL; public int HandMiss { get; private set; }
         /// <summary>ANIM-2 (world): the surface under a toe in a climb, m; a toe under it is lifted onto it</summary>
         public System.Func<Vector3, float> ClimbFloor;
         /// <summary>ANIM-2: 0..1 how far he is into the hands-on-the-ground state (the host tells it; the pose's clips are not in the set yet: the slot only puts the rifle away)</summary>
@@ -156,14 +156,27 @@ namespace GE.Survival.AnimMix
         }
         void FloorHips()
         {
-            float dt = Time.deltaTime;
-            if (climb == null || ClimbFloor == null || !toeL || !toeR || !hips) { floorHip = Mathf.MoveTowards(floorHip, 0f, dt * 1.5f); floorWorst = 0f; return; }
+            float dt = Time.deltaTime; var s = Settings;
+            if (climb == null || ClimbFloor == null || !toeL || !toeR || !hips) { floorHip = Mathf.MoveTowards(floorHip, 0f, dt * 1.5f); floorWorst = 0f; if (hips && floorHip != 0f) hips.position += Vector3.up * floorHip; /* 2c: what is left of it fades in the way out (it went whole in one frame: 23 cm where the hips had risen 30) */ return; }
             hmL = toeL.position.y - ModelFloor(toeL.position); hmR = toeR.position.y - ModelFloor(toeR.position);
             float want = Mathf.Clamp(Mathf.Min(0f, Mathf.Min(FloorAsk(pinL, toeL, hmL, upL, loL, ftL), FloorAsk(pinR, toeR, hmR, upR, loR, ftR))), -0.35f, 0f);
+            if (want >= 0f && s.climbHipsUp)
+            {   // 2c: a foot pinned on ground higher than the clip's own floor (a top tilted up toward the back): the hips rise for it, or the folded leg has no room and the knee is thrown (37 cm in one frame)
+                float Up(Pin k) => k.On && k.W > 0.5f ? k.To.y - ModelFloor(k.To) : 0f; want = Mathf.Clamp(Mathf.Max(Up(pinL), Up(pinR)) - 0.08f, 0f, 0.3f);
+            }
             if (want < floorWorst - 0.01f) { floorWorst = want; float aL = FloorAsk(pinL, toeL, hmL, upL, loL, ftL), aR = FloorAsk(pinR, toeR, hmR, upR, loR, ftR); FloorHipAt = $"{ClimbClipS:0.00} s of '{climb.name}': left toe {hmL * 100f:0} cm over the clip's floor, {(toeL.position.y - ClimbFloor(toeL.position)) * 100f:0} cm over the real one, asks {aL * 100f:0}; right {hmR * 100f:0} / {(toeR.position.y - ClimbFloor(toeR.position)) * 100f:0}, asks {aR * 100f:0}"; }
             floorHip = Mathf.SmoothDamp(floorHip, want, ref floorVel, 0.12f, 1.2f, dt); hips.position += Vector3.up * floorHip; // ANIM-2b: eased in and out (it went at a flat 1.2 m/s from the first frame)
         }
-        void FloorFoot(Pin k, Transform up, Transform lo, Transform ft, Transform toe, float hm) { if (k.On || k.W > 0f || !up || !lo || !ft || !toe) return; float d = FloorAsk(k, toe, hm - floorHip, up, lo, ft); if (Mathf.Abs(d) < 0.003f) return; var r = ft.rotation; TwoBone(up, lo, ft, ft.position + Vector3.up * d, transform.right); ft.rotation = r; }
+        // 2c: each foot's lift to the real floor is eased (it came and went whole in one frame when the toe crossed the clip's own floor line or a pin took hold: a knee 28 to 66 cm in a frame)
+        float askL, askR, askVL, askVR;
+        void FloorFoot(Pin k, Transform up, Transform lo, Transform ft, Transform toe, float hm, bool left)
+        {
+            if (!up || !lo || !ft || !toe) return; float ask = left ? askL : askR, vel = left ? askVL : askVR, d;
+            if (k.On || k.W > 0f) { if (k.W >= 1f) ask = vel = 0f; d = ask * (1f - Mathf.SmoothStep(0f, 1f, k.W)); } /* a pin takes the foot over: the lift goes as the pin comes (both at once threw the toe 31 cm) */
+            else { ask = Mathf.SmoothDamp(ask, FloorAsk(k, toe, hm - floorHip, up, lo, ft), ref vel, 0.07f, 3f, Time.deltaTime); d = ask; }
+            if (left) { askL = ask; askVL = vel; } else { askR = ask; askVR = vel; }
+            if (Mathf.Abs(d) < 0.003f) return; LegTo(up, lo, ft, ft.position + Vector3.up * d);
+        }
         /// <summary>ANIM-2 (gates): is this hand planted in full, and where</summary>
         public bool HandPlanted(bool right, out Vector3 to) { var k = right ? plantR : plantL; to = k.To; return k.W >= 0.99f; }
         public void ClimbSpin(float deg, float fromS, float toS) { spinHave = false; spinDeg = deg; spinA = fromS; spinB = Mathf.Max(fromS + 0.01f, toS); }
@@ -195,7 +208,18 @@ namespace GE.Survival.AnimMix
                 float rise = Mathf.SmoothStep(0f, 1f, u / 0.4f), across = Smoother((u - 0.2f) / 0.6f), down = Mathf.SmoothStep(0f, 1f, (u - 0.65f) / 0.35f);
                 goal = Vector3.Lerp(k.From, k.To, across); goal.y = down > 0f ? Mathf.Lerp(top, k.To.y, down) : Mathf.Lerp(k.From.y, top, rise);
             }
-            var r = ft.rotation; TwoBone(up, lo, ft, ft.position + (goal - toe.position) * Mathf.SmoothStep(0f, 1f, k.W), transform.right); ft.rotation = r;
+            LegTo(up, lo, ft, ft.position + (goal - toe.position) * Mathf.SmoothStep(0f, 1f, k.W));
+        }
+        // 2c: a leg put to a point, the knee keeping the side of the leg the clip has it on (a foot carried close under the hip swung the whole leg about: a knee 37 cm in one frame). The pins and the floor lift solve the same way
+        void LegTo(Transform up, Transform lo, Transform ft, Vector3 target)
+        {
+            var r = ft.rotation; var kd = lo.position - up.position; TwoBone(up, lo, ft, target, transform.right);
+            if (Settings.climbKneeKeep)
+            {
+                var ax = ft.position - up.position; if (ax.sqrMagnitude > 1e-6f) { ax.Normalize(); var e = Vector3.ProjectOnPlane(lo.position - up.position, ax); var want = Vector3.ProjectOnPlane(kd, ax);
+                    if (e.sqrMagnitude > 1e-5f && want.sqrMagnitude > 1e-5f) up.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(e, want, ax) * Mathf.Clamp01(want.magnitude / 0.12f), ax) * up.rotation; }
+            }
+            ft.rotation = r;
         }
         /// <summary>ANIM-1m: a world point in the present climb clip's own frame (x right, y up from its ground, z into the wall); and how far it is from that clip's surface, m (-1 = no climb)</summary>
         public Vector3 ClimbLocal(Vector3 world) => ToClimb(world);
@@ -206,7 +230,8 @@ namespace GE.Survival.AnimMix
         // ---- ANIM-1m: the camera's target rides the body in a climb ----
         Vector3 camAt, camRel; bool camRide, camSnap; public void CamSnapNext() { camSnap = true; } // a placement (the bench puts him on the wall): the camera goes with him at once
         public void CamReset() { camRel = Vector3.zero; camRide = false; endOff = Vector3.zero; }
-        Vector3 endOff; // what is left between the body and the walker when a way out ends (the walker has settled a little): eased away, not snapped
+        Quaternion flatRelQ = Quaternion.identity; Vector3 flatRelP; bool flatRelHave;
+        float endTau = 0.06f; Vector3 endOff; // what is left between the body and the walker when a way out ends (the walker has settled a little): eased away, not snapped
         Vector3 CamFollow() => camRide ? camAt : Walker.transform.position + camRel;
         void CamStep()
         {
@@ -221,7 +246,8 @@ namespace GE.Survival.AnimMix
         }
         // ---- ANIM-1m: let go of a climb at once: the walker has been put under the body; the body eases back onto it while the usual states (the fall) take over ----
         float relT = 1f, relDur, bendW = 1f, sinceClimb = 9f, flatKeepW, flatKeepDist; Vector3 flatKeepN = Vector3.up;
-        public string Dbg => $"aimL {AimLayerW:0.00} ik {ikW:0.00} feet {feetW:0.00} climbW {climbW:0.00} plant {plantL.W:0.00}/{plantR.W:0.00} pin {pinL.W:0.00}/{pinR.W:0.00} flat {ClimbFlatW:0.00} bend {bendW:0.00}"; Vector3 relP; Quaternion relRot;
+        string tr0 = "", tr1 = ""; static string V(Vector3 p) => $"({p.x:0.00} {p.y:0.00} {p.z:0.00})"; public string Trace => tr0 + " | " + tr1 + (Rifle ? " rifle " + V(Rifle.position) : "") + (handL ? " end handL " + V(handL.position) : "");
+        public string Dbg => $"aimL {AimLayerW:0.00} ik {ikW:0.00} feet {feetW:0.00} climbW {climbW:0.00} plant {plantL.W:0.00}/{plantR.W:0.00} pin {pinL.W:0.00}/{pinR.W:0.00} flat {ClimbFlatW:0.00} bend {bendW:0.00} | {(climb != null ? climb.name : "-")} t {ClimbTime:0.00} join {ClimbJoining} exit {exiting} pinOn {pinL.On}/{pinR.On} step {pinL.Step}/{pinR.Step} floorHip {floorHip * 100f:0} hm {hmL * 100f:0}/{hmR * 100f:0} warp {warpL * 100f:0}/{warpR * 100f:0} plantTo {plantL.To.y:0.00}/{plantR.To.y:0.00} shift {shiftNow.y:0.00} body {transform.position.x:0.00} {transform.position.y:0.00} {transform.position.z:0.00} yaw {transform.eulerAngles.y:0} walker {Walker.transform.position.y:0.00} state {State}"; Vector3 relP; Quaternion relRot;
         /// <summary>hipsAt: where his hips were before the walker was moved under him</summary>
         public void ReleaseClimb(Vector3 hipsAt, float yaw, float dur, Quaternion? rotWas = null)
         {
@@ -258,10 +284,20 @@ namespace GE.Survival.AnimMix
                         to = k.HaveTo && k.W > 0f ? Vector3.Lerp(k.To, tw, 1f - Mathf.Exp(-dt / 0.05f)) : tw; k.HaveTo = true; }
                     else if (k.W <= 0f) PlantNoReach++;
                 }
+                else if (ClimbJoining && k.W > 0f && k.HaveTo && s.climbHoldInJoin) want = true; // 2c: a planted hand holds its place through a change of clip (it let go for the blend and swung with the body: 50 cm in a frame where the next clip stands turned)
             }
             else k.Have = false;
-            k.To = to; k.W = Mathf.MoveTowards(k.W, want ? 1f : 0f, dt / Mathf.Max(0.02f, blendS)); if (k.W <= 0f) { k.HaveTo = false; return; }
-            var r = hand.rotation; TwoBone(arm, fore, hand, Vector3.Lerp(hand.position, k.To, Mathf.SmoothStep(0f, 1f, k.W))); hand.rotation = r;
+            // 2c: the clip's block is flat; the real top is a tilted plane. Near the top's height the hand rides the difference all the time, so it comes down on the real top, not on the flat one and then across
+            float warp = 0f;
+            if (ClimbTopY != null && climb != null && s.climbHands && s.climbTopTilt && climb.top > -50f && climb.top < 50f && climb.face > -50f && !ClimbJoining)
+            {
+                var l = ToClimb(hand.position); float h = l.y - climb.top, u = Vector3.Dot(l, climb.into) - climb.face;
+                float wz = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.5f, Mathf.Abs(h)))) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.3f, -0.05f, u));
+                if (wz > 0f) { float flatY = (climbAt + shiftNow).y + climb.top, ty = ClimbTopY(hand.position); if (!float.IsNaN(ty)) warp = Mathf.Clamp(ty - flatY, -0.35f, 0.35f) * wz; }
+            }
+            if (right) warp = warpR = Mathf.SmoothDamp(warpR, warp, ref warpVR, 0.06f, 3f, dt); else warp = warpL = Mathf.SmoothDamp(warpL, warp, ref warpVL, 0.06f, 3f, dt); /* eased: where the top is lost under the hand it went to nothing in one frame (31 cm) */
+            k.To = to; k.W = Mathf.MoveTowards(k.W, want ? 1f : 0f, dt / Mathf.Max(0.02f, blendS)); if (k.W <= 0f) k.HaveTo = false; if (k.W <= 0f && Mathf.Abs(warp) < 0.002f) return;
+            var r = hand.rotation; TwoBone(arm, fore, hand, Vector3.Lerp(hand.position + Vector3.up * warp, k.To, Mathf.SmoothStep(0f, 1f, k.W))); hand.rotation = r;
         }
         Vector3 ToClimb(Vector3 world) => Quaternion.Inverse(climbRot) * (world - climbAt - shiftNow);
         void GunDepths()
@@ -314,10 +350,10 @@ namespace GE.Survival.AnimMix
         // ---- ANIM-1q: the rifle on his back for the tall climbs (the director: "put the gun away when doing the climb"). A plain attach behind the chest; it goes there as the climb
         // starts and comes back to the right hand as he gets control (the stand-up clip, a cut, a let-go, the last half second of the drop). The waist-high box and the climb down keep it in hand.
         float stowW; Transform chestB; Quaternion chestBind = Quaternion.identity; public float StowW => stowW;
-        public static bool Tall(string n) => n == "climb to top" || n == "climb freehang" || n == "climb wall up" || n == "climb wall down" || n == "climb braced to crouch" || n == "climb braced drop" || n == "climb braced hang" || n == "climb idle to braced" || n == "climb drop to freehang" || n == "climb freehang drop";
+        public static bool Tall(string n) => n == "climb to top" || n == "climb freehang" || n == "climb wall up" || n == "climb wall down" || n == "climb braced to crouch" || n == "climb braced drop" || n == "climb braced drop turned" || n == "climb braced hang" || n == "climb idle to braced" || n == "climb drop to freehang" || n == "climb freehang drop";
         void StowStep()
         {
-            var s = Settings; bool want = climb != null && !Dead && RifleOn && Tall(climb.name) && !((climb.name == "climb braced drop" || climb.name == "climb freehang drop") && ClimbClipS > climb.length - 0.5f);
+            var s = Settings; bool want = climb != null && !Dead && RifleOn && Tall(climb.name) && !((climb.name.StartsWith("climb braced drop") || climb.name == "climb freehang drop") && ClimbClipS > climb.length - 0.5f);
             if (climb == null && !exiting && !Dead && RifleOn && HandsW > 0.5f) want = true; // ANIM-2: on his hands he cannot hold it
             stowW = Mathf.MoveTowards(stowW, want ? 1f : 0f, Time.deltaTime / Mathf.Max(0.05f, s.stowS));
             if (stowW <= 0f || !Rifle || !chestB) return;
@@ -343,6 +379,7 @@ namespace GE.Survival.AnimMix
                 {
                     dist = MixSettings.ClimbNearest(climb, ToClimb(pw + outPalm * 0.02f), out var nl); nS = climbRot * nl;
                     w = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(s.climbFar, s.climbNear, dist)) * climbW;
+                    if (flatKeepW > 0f) nS = Vector3.Slerp(flatKeepN, nS, 1f - Mathf.Exp(-Time.deltaTime / 0.08f)).normalized; /* 2c: the surface the rifle lies on changes over 0.2 s (top to face in one frame turned the rifle and threw the left hand 30 cm) */
                     N = nS; flatKeepW = w; flatKeepN = nS; flatKeepDist = dist;
                 }
                 else if (flatKeepW > 0f)
@@ -355,12 +392,16 @@ namespace GE.Survival.AnimMix
                     if (lift > 0.0005f) { var hr = handR.rotation; TwoBone(armR, foreR, handR, handR.position + nS * lift); handR.rotation = hr; pw = Palm(); gripP = handR.TransformPoint(s.gripPos); }
                 }
             }
-            ClimbFlatW = w; if (w <= 0f) { Rifle.SetPositionAndRotation(gripP, gripQ); return; }
+            ClimbFlatW = w; if (w <= 0f) { flatRelHave = false; Rifle.SetPositionAndRotation(gripP, gripQ); return; }
             var f = handR.rotation * fingerR; f = (f - N * Vector3.Dot(f, N)).normalized; f = Quaternion.AngleAxis(s.climbBarrelDeg, N) * f;
             var rot = Quaternion.LookRotation(f, Vector3.Cross(f, s.climbGripToThumb ? N : -N));
             var centre = new Vector3(0f, 0.045f + s.climbAcross, 0.06f + s.climbAlong) * k;
             var pos = pw - N * (half + 0.012f) - rot * centre; // 0.012: the palm's skin over its bones
-            Rifle.SetPositionAndRotation(Vector3.Lerp(gripP, pos, w), Quaternion.Slerp(gripQ, rot, w));
+            {   // 2c: how the rifle lies against the hand is eased (the way round to the surface flipped from one frame to the next: the rifle turned up to 171 degrees and threw the left hand 30 cm)
+                var iq = Quaternion.Inverse(gripQ); var rq = iq * Quaternion.Slerp(gripQ, rot, w); var rp = iq * (Vector3.Lerp(gripP, pos, w) - gripP);
+                if (flatRelHave) { float a = 1f - Mathf.Exp(-Time.deltaTime / 0.07f); rq = Quaternion.Slerp(flatRelQ, rq, a); rp = Vector3.Lerp(flatRelP, rp, a); }
+                flatRelQ = rq; flatRelP = rp; flatRelHave = true; Rifle.SetPositionAndRotation(gripP + gripQ * rp, gripQ * rq);
+            }
             if (s.climbSurface && s.climbPushOut && climb != null && gunBoxes != null)
                 for (int it = 0; it < 3; it++)
                 {
@@ -621,6 +662,7 @@ namespace GE.Survival.AnimMix
         void LateUpdate()
         {
             if (!Anim || Settings == null) return;
+            if (handL && loL && loR && toeL && toeR) { tr0 = $"raw handL {V(handL.position)} kneeL {V(loL.position)} kneeR {V(loR.position)} toeL {V(toeL.position)} toeR {V(toeR.position)} hips {V(hips.position)}"; }
             var s = Settings; bool busy = MoveAct.Busy; bool off = Dead || busy || (study != null && !exiting); PitchApplied = 0f;
             if (rolling) transform.rotation = Quaternion.Euler(0f, RollFacing(), 0f); // after MoveAct tipped the body: the clip does the rolling
             if (!off) HandsTilt(); else handsTiltDeg = 0f;
@@ -654,7 +696,7 @@ namespace GE.Survival.AnimMix
                     climbW = Mathf.MoveTowards(climbW, climb != null ? 1f : 0f, Time.deltaTime / Mathf.Max(0.02f, s.climbBlendS));
                     climbRate = ClimbJoining || exiting ? Mathf.MoveTowards(climbRate, Mathf.Clamp(s.climbJoinRate, 0.02f, 1f), Time.deltaTime / 0.08f) : Mathf.MoveTowards(climbRate, 1f, Time.deltaTime / Mathf.Max(0.02f, s.climbJoinBackS)); Anim.SetFloat(pClimbRate, climbRate);
                     if (endOff != Vector3.zero && climb == null && !exiting) { lockL.MinToe = lockR.MinToe = 1f; // the body is not on the walker yet: the foot lock must not learn its lowest toe from here (ANIM-1m: it did after a let-go, and held nothing for the next 20 s)
-                        endOff *= Mathf.Exp(-Time.deltaTime / 0.06f); if (endOff.sqrMagnitude < 1e-8f) endOff = Vector3.zero; transform.position = Walker.transform.position + endOff; }
+                        endOff *= Mathf.Exp(-Time.deltaTime / Mathf.Max(0.06f, endTau)); if (endOff.sqrMagnitude < 1e-8f) endOff = Vector3.zero; transform.position = Walker.transform.position + endOff; }
                     if (relT < relDur) { lockL.MinToe = lockR.MinToe = 1f; relT += Time.deltaTime; float ur = Mathf.Clamp01(relT / relDur); transform.localPosition = Vector3.zero; if (ur < 1f) transform.rotation = Quaternion.Slerp(relRot, transform.rotation, Mathf.SmoothStep(0f, 1f, ur)); if (ur < 1f && hips) transform.position += (Walker.transform.position + Vector3.up * s.idleHips.y + relP * (1f - Mathf.SmoothStep(0f, 1f, ur)) - hips.position) * (1f - ur * ur * ur); } // the hips go on a line from where he let go to over the walker, while the pose changes under them
                     if (exiting)
                     {   // the crossfade to the idle is linear in time, so the body is carried linearly with it: the pose's hips stay where they are
@@ -668,7 +710,7 @@ namespace GE.Survival.AnimMix
                             if (exitT <= Time.deltaTime * 1.5f) exitFloor = low > -0.12f;
                             if (exitFloor && low < -0.03f) transform.position += Vector3.up * (-0.03f - low) * (1f - u * u * u);
                         }
-                        if (u >= 1f) { exiting = false; study = null; endOff = transform.position - Walker.transform.position; if (endOff.magnitude > 0.3f) endOff = Vector3.zero; Snap(exitYaw); faceHold = true; holdCam = Cam ? Cam.Yaw : exitYaw; } // he keeps the facing he ended with till the player aims, moves or turns the camera
+                        if (u >= 1f) { exiting = false; study = null; endOff = transform.position - Walker.transform.position; if (endOff.magnitude > 1.2f) endOff = Vector3.zero; endTau = 0.06f + endOff.magnitude * 0.35f; /* 2c: up to 1.2 m is eased away, the bigger the slower (over 30 cm was dropped whole in one frame: 41 cm on a rock) */ Snap(exitYaw); faceHold = true; holdCam = Cam ? Cam.Yaw : exitYaw; } // he keeps the facing he ended with till the player aims, moves or turns the camera
                     }
                     if (climb != null)
                     {
@@ -687,10 +729,10 @@ namespace GE.Survival.AnimMix
                         }
                         if (on && (climb.loop ? nt >= climbLoops - climbCut / climb.length : nt * climb.length >= climb.length * 0.995f - climbCut)) ClimbDone = true;
                     }
-                    FloorHips();
-                    HandPlants();
-                    Pins();
-                    if (climb != null && ClimbFloor != null) { FloorFoot(pinL, upL, loL, ftL, toeL, hmL); FloorFoot(pinR, upR, loR, ftR, toeR, hmR); }
+                    FloorHips(); if (loL && loR) tr1 = $"floorHips kneeL {V(loL.position)} kneeR {V(loR.position)}";
+                    HandPlants(); if (handL) tr1 += $" plants handL {V(handL.position)}";
+                    Pins(); if (loL && loR) tr1 += $" pins kneeL {V(loL.position)} kneeR {V(loR.position)} toeL {V(toeL.position)} toeR {V(toeR.position)} pinTo {V(pinL.To)} {V(pinR.To)} T {pinL.T:0.00}/{pinL.Dur:0.00} {pinR.T:0.00}/{pinR.Dur:0.00} ask {askL * 100f:0}/{askR * 100f:0}";
+                    if (climb != null && ClimbFloor != null) { FloorFoot(pinL, upL, loL, ftL, toeL, hmL, true); FloorFoot(pinR, upR, loR, ftR, toeR, hmR, false); } else askL = askR = askVL = askVR = 0f;
                     if (climb != null || climbW > 0f) { if (gunBoxes == null) GunDepths(); ClimbRifle(); if (climb != null && RifleOn) GunDepths(); }
                     else Rifle.SetPositionAndRotation(handR.TransformPoint(s.gripPos), handR.rotation * s.gripRot);
                 }

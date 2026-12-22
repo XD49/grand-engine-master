@@ -196,7 +196,8 @@ namespace GE.Survival.AnimMix.EditorTools
 
         static bool Loops(string n) => n.StartsWith("idle") || n.StartsWith("walk") || n.StartsWith("run") || n.StartsWith("sprint") || n == "jump loop" || n.StartsWith("climb wall") || n.StartsWith("crawl");
         static bool Climb(string n) => n.StartsWith("climb"); // the climbs keep their whole path in the pose (the code holds the body where the climb began)
-        static bool Turn(string n) => n.Contains("turn");
+        static bool Turn(string n) => n.Contains("turn") && !Turned(n);
+        static bool Turned(string n) => n == "climb freehang drop" || n == "climb braced drop turned";
         static bool Jump(string n) => n.StartsWith("jump");
 
         static Dictionary<string, AnimationClip> ImportClips(Avatar avatar)
@@ -220,6 +221,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     c.lockRootRotation = !Turn(name); c.keepOriginalOrientation = true;
                     c.lockRootHeightY = true; c.keepOriginalPositionY = !Jump(name); c.heightFromFeet = Jump(name);
                     c.lockRootPositionXZ = Climb(name); c.keepOriginalPositionXZ = true;
+                    c.rotationOffset = Turned(name) ? 180f : 0f; /* 2c: the two drops that follow the turn-round on the edge are imported turned round in their own root, so their root stands as that clip's does: a change of clip between roots 180 degrees apart flips the pose half way (limbs 43 to 50 cm in one frame) */
                     mi.clipAnimations = new[] { c };
                     mi.SaveAndReimport();
                     var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(a => !a.name.StartsWith("__preview__"));
@@ -344,7 +346,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 ("climb wall down", Vector3.forward, 0.36f, 99f, -9f, -1.18f),
                 // ANIM-2b, going down from height: he stands on a 2.42 m ledge 0.43 m from its edge, steps off turning round and ends hanging free from it (wrists 9 cm under the top, toes 2.17 m under it);
                 // and the release: hanging free from a 2.59 m ledge he lets go at 0.25 s and lands 0.43 m lower at 0.62 s
-                ("climb drop to freehang", Vector3.back, -0.43f, 2.42f, -9f, 0f), ("climb freehang drop", Vector3.forward, 0.03f, 2.59f, -9f, 0f),
+                ("climb drop to freehang", Vector3.back, -0.43f, 2.42f, -9f, 0f), ("climb freehang drop", Vector3.back, 0.03f, 2.59f, -9f, 0f), ("climb braced drop turned", Vector3.back, 0.42f, 99f, -9f, 0f),
                 ("climb down", Vector3.back, -0.40f, 0.63f, -9f, 0f) };      // he starts crouched on a 0.63 m box and steps down off its front
             set.climbs.Clear();
             using (var s = new Sampler())
@@ -356,8 +358,9 @@ namespace GE.Survival.AnimMix.EditorTools
                     if (!clips.TryGetValue(r.n, out var clip)) { Log("  climb: clip missing: " + r.n); continue; }
                     s.Pose(clip, 0f); Vector3 l0 = tl.position, r0 = tr.position, h0 = hips.position;
                     s.Pose(clip, clip.length - 0.001f); var f = hips.forward; f.y = 0f;
-                    var c = new MixSettings.Climb { part = r.n == "climb braced to crouch" || r.n == "climb braced drop" || r.n == "climb crouch to stand rifle" || r.n == "climb freehang drop", l0 = l0, r0 = r0, h0 = h0, name = r.n, into = r.into, face = r.face, top = r.top, bottom = r.bottom, rise = r.rise, length = clip.length, loop = clip.isLooping,
+                    var c = new MixSettings.Climb { part = r.n == "climb braced to crouch" || r.n == "climb braced drop" || r.n == "climb braced drop turned" || r.n == "climb crouch to stand rifle" || r.n == "climb freehang drop", l0 = l0, r0 = r0, h0 = h0, name = r.n, into = r.into, face = r.face, top = r.top, bottom = r.bottom, rise = r.rise, length = clip.length, loop = clip.isLooping,
                         end = new Vector3(hips.position.x, Mathf.Min(tl.position.y, tr.position.y) - 0.01f, hips.position.z), endYaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg };
+                    if (Turned(c.name)) c.endFace = 180f;
                     if (c.name == "climb down") c.endFace = c.endYaw; // it ends stood square, turned: the others end facing the way their clip began
                     set.climbs.Add(c);
                     if (c.part) Log($"  (a piece of a way out) toes at its start: left {c.l0.x:+0.00;-0.00} right, {c.l0.z:+0.00;-0.00} forward, {c.l0.y:0.00} up; right {c.r0.x:+0.00;-0.00}, {c.r0.z:+0.00;-0.00}, {c.r0.y:0.00}");
@@ -420,7 +423,7 @@ namespace GE.Survival.AnimMix.EditorTools
             string[] deaths = { "death from the front", "death from the back", "death from right", "death from front headshot", "death from back headshot", "death crouching headshot front" };
             for (int i = 0; i < deaths.Length; i++) One("Death " + i, deaths[i]);
 
-            foreach (var cs in ctl.layers[0].stateMachine.states) cs.state.iKOnFeet = true; // Humanoid Foot IK: the feet go where the clip's own feet went (takes out the retarget's drift)
+            foreach (var cs in ctl.layers[0].stateMachine.states) cs.state.iKOnFeet = !(cs.state.name == "C:climb drop to freehang" || cs.state.name == "C:climb freehang drop" || cs.state.name == "C:climb braced drop turned"); /* 2c: his feet hang in the air in these three, and the animator's foot goals threw a toe 22 cm in the first frame of the change of clip */ // Humanoid Foot IK: the feet go where the clip's own feet went (takes out the retarget's drift)
             ctl.AddLayer("Aim (upper body)");
             var layers = ctl.layers; layers[1].avatarMask = mask; layers[1].defaultWeight = 0f; layers[1].blendingMode = AnimatorLayerBlendingMode.Override; ctl.layers = layers;
             var sm1 = ctl.layers[1].stateMachine;

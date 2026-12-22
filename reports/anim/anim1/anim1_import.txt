@@ -4,10 +4,11 @@ body: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03_zoned.fbx: Hum
   fingers: 12 mapped: Left Thumb Proximal=LeftHandThumb1, Left Thumb Intermediate=LeftHandThumb2, Left Thumb Distal=LeftHandThumb3, Left Index Proximal=LeftHandIndex1, Left Index Intermediate=LeftHandIndex2, Left Index Distal=LeftHandIndex3, Right Thumb Proximal=RightHandThumb1, Right Thumb Intermediate=RightHandThumb2, Right Thumb Distal=RightHandThumb3, Right Index Proximal=RightHandIndex1, Right Index Intermediate=RightHandIndex2, Right Index Distal=RightHandIndex3
   skin bones not in the Humanoid map (they hold their bind pose): HeadTop_End, LeftHandThumb4, LeftHandIndex4, RightHandThumb4, RightHandIndex4, LeftToe_End, RightToe_End
 clip rig: Assets/_Survival/Art/Characters/Mannequin_v03/Mannequin_v03.fbx (Mixamo's own T-pose file): the 49 clips copy its avatar; the zoned body has an 'Armature' node above the Hips, so its avatar cannot be copied onto the Mixamo files. The clips reach the zoned body by Humanoid retargeting.
-clips: 83 of 83 imported as Humanoid (83 on the body's avatar, 0 on their own avatar); looping: 47; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
+clips: 84 of 84 imported as Humanoid (84 on the body's avatar, 0 on their own avatar); looping: 47; in place (root travel dropped), turns: rotation dropped (code turns), jumps: height from the feet (code lifts)
 measure: humanScale 1.038; speed = how fast the stance foot goes back under the body, in place
   climb box                        2.27 s  once
   climb braced drop                1.67 s  once
+  climb braced drop turned         1.67 s  once
   climb braced hang                1.30 s  once
   climb braced to crouch           1.13 s  once
   climb crouch to stand            3.33 s  once
@@ -92,7 +93,7 @@ measure: humanScale 1.038; speed = how fast the stance foot goes back under the 
 hand poses: 5 of 5 imported as Humanoid on the clip rig's avatar: Grip_L_cup, Grip_L_foreend, Grip_R_pistolgrip, Hand_relaxed_L, Hand_relaxed_R
 controller: 2 hand layers (fingers and thumb of one hand each: relaxed .. grip)
 controller: hands layer (all fours): crawl back .. crawl .. crawl run
-controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 44 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 83 clips
+controller: Assets/_Survival/Anim/Mix/Mannequin_v03.controller: base layer 45 states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; 0 clips missing; used 84 clips
 prefab: Assets/_Survival/Anim/Mix/Mannequin_v03.prefab (a variant of the FBX: the 15 zone meshes are its children; a garment hides a zone by turning its renderer off), grey material on
 crouch: the clips' own speed, slowest of the 8 directions: 1.95 m/s; the bench crouch speed is set to it
 hands: 'crawl run' 0.67 s, 0.52 m/s
@@ -116,8 +117,10 @@ rifle: from 'idle aiming': palms 0.26 m apart; the line points -16 deg from the 
   climb 'climb wall up' 2.00 s loop, +1.25 m a cycle: ends +0.01 m forward, +0.00 m right, 1.33 m up, turned -14 deg
   climb 'climb wall down' 2.00 s loop, -1.18 m a cycle: ends +0.01 m forward, +0.00 m right, 0.09 m up, turned -13 deg
   climb 'climb drop to freehang' 2.40 s: ends +0.43 m forward, -0.30 m right, 0.22 m up, turned +178 deg
-  (a piece of a way out) toes at its start: left -0.09 right, +0.01 forward, 0.43 up; right +0.05, -0.12, 0.40
-  climb 'climb freehang drop' 1.33 s: ends -0.42 m forward, +0.02 m right, -0.01 m up, turned +43 deg
+  (a piece of a way out) toes at its start: left +0.09 right, -0.01 forward, 0.43 up; right -0.05, +0.12, 0.40
+  climb 'climb freehang drop' 1.33 s: ends +0.42 m forward, -0.02 m right, -0.01 m up, turned -137 deg
+  (a piece of a way out) toes at its start: left +0.08 right, -0.43 forward, 1.27 up; right -0.17, -0.43, 1.38
+  climb 'climb braced drop turned' 1.67 s: ends +0.35 m forward, +0.29 m right, -0.01 m up, turned -137 deg
   climb 'climb down' 3.43 s: ends +0.72 m forward, +0.65 m right, 0.00 m up, turned -83 deg
 natural speed (playback 1) by gait and direction, m/s:
   walk            forward 1.91  forward right 1.88  right 1.85  backward right 1.91  backward 1.98  backward left 1.91  left 1.89  forward left 1.91
