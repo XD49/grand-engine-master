@@ -202,3 +202,4 @@
 - [Watcher walk verdict 12-20](watcher-walk-verdict-12-20.md) — likes mood, right direction; hull = first shelter, real fires that die through the night, no Alt keys in test panels
 - [First night: fire + shelter](first-night-fire-and-shelter.md) — 12-20 DECIDED: hull alone freezes, fire alone freezes, hull + fed fire survives
 - [Free climb by gear](free-climb-by-gear.md) — 12-22 DECIDED: any-angle climbing unlocked by climbing gear; bare hands keep walk/hands/ledge limits
+- [Climb play verdict 12-22](climb-play-verdict-12-22.md) — low climbs too slow, crawl removed (climb instead), jump on Space, dodge only Ctrl
