@@ -30,6 +30,8 @@ namespace GE.Survival.CrashWatch
         [Tooltip("How many cold pieces lie in the pile")] [Range(0, 30)] public int pilePieces = 8;
         [Tooltip("The pile lies at the site's fire point nearest the hull fire if that is within this, m; else this far from it towards that point")] public float pileMaxM = 7.5f;
         [Tooltip("The pile never lies nearer the hull fire than this, m (outside the fire's warm pool: the walk for a piece is a walk in the cold; seed 3 had it at 4.1 m, in the warmth)")] public float pileMinM = 6f;
+        [Tooltip("WORLD-CW-12: the hull fire lies only where the floor under it (0.5 m round) and the step down to his place are within this, m; if no such spot, the most level one")] public float fireFloorTiltM = 0.04f;
+        [Tooltip("WORLD-CW-12: his way out of the hull (the straight line from his place toward the pile) passes at least this far from the hull fire's middle, m: the fire never lies between him and the way out")] public float fireClearOfWayM = 1.1f;
         [Tooltip("The axe (story v5, director 12-19): the Loop's own axe lies on the snow within this of where he wakes, in his first view; 0 = no axe laid, m")] public float axeWithinM = 3f;
         [Tooltip("The site's own fires within this of the hull fire are not laid (no logs to carry over), m")] public float noLogsWithinM = 30f;
         [Tooltip("The world's loose dead wood within this of the hull fire is taken away as it appears (never wood he has touched), m")] public float noLooseWoodM = 25f;

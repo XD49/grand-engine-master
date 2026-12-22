@@ -356,17 +356,45 @@ namespace GE.Survival.CrashWatch
                     bool cr = Free(1.1f); free[j * nx + i] = cr; tall[j * nx + i] = cr && Free(1.8f); roof[j * nx + i] = rf;
                 }
                 var seen = new bool[nx * nz]; var q = new Queue<int>();
-                for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) if ((i == 0 || j == 0 || i == nx - 1 || j == nz - 1) && free[j * nx + i]) { seen[j * nx + i] = true; q.Enqueue(j * nx + i); }
-                while (q.Count > 0) { int k = q.Dequeue(), j = k / nx; foreach (var d in new[] { 1, -1, nx, -nx }) { int n = k + d; if (n < 0 || n >= nx * nz || seen[n] || !free[n]) continue; if ((d == 1 || d == -1) && n / nx != j) continue; seen[n] = true; q.Enqueue(n); } }
+                for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) if ((i == 0 || j == 0 || i == nx - 1 || j == nz - 1) && tall[j * nx + i]) { seen[j * nx + i] = true; q.Enqueue(j * nx + i); }
+                while (q.Count > 0) { int k = q.Dequeue(), j = k / nx; foreach (var d in new[] { 1, -1, nx, -nx }) { int n = k + d; if (n < 0 || n >= nx * nz || seen[n] || !tall[n]) continue; /* WORLD-CW-12: reached STANDING (1.8 m of head room all the way; it was 1.1 m, a gap he cannot walk through) */ if ((d == 1 || d == -1) && n / nx != j) continue; seen[n] = true; q.Enqueue(n); } }
                 for (int k = 0; k < nx * nz; k++) if (seen[k] && roof[k]) { float x = x0 + (k % nx) * cell, z = z0 + (k / nx) * cell; res.Add((rr.name, new Vector3(x, T.Gen.Height(x, z), z), tall[k])); }
             }
             return res;
+        }
+        // WORLD-CW-12: a way on foot between two points round the wreck's own colliders (0.25 m cells, a standing body: head room `head`, radius 0.3 m), or null
+        public List<Vector3> WayOnFoot(Vector3 from, Vector3 to, float head = 1.8f)
+        {
+            const float cell = 0.25f; float x0 = Mathf.Min(from.x, to.x) - 5f, z0 = Mathf.Min(from.z, to.z) - 5f; int nx = Mathf.Min(240, Mathf.CeilToInt((Mathf.Abs(from.x - to.x) + 10f) / cell)), nz = Mathf.Min(240, Mathf.CeilToInt((Mathf.Abs(from.z - to.z) + 10f) / cell));
+            var free = new bool[nx * nz]; var hy = new float[nx * nz];
+            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+            {
+                float x = x0 + i * cell, z = z0 + j * cell, y = T.Gen.Height(x, z); hy[j * nx + i] = y; bool ok = true;
+                foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + head - 0.3f, z), 0.3f)) if (c && !c.isTrigger && crashRoot && c.transform.IsChildOf(crashRoot)) { ok = false; break; }
+                free[j * nx + i] = ok;
+            }
+            int Near(Vector3 p) { int best = -1; float bd = 0.75f * 0.75f; for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) { if (!free[j * nx + i]) continue; float dx = x0 + i * cell - p.x, dz = z0 + j * cell - p.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = j * nx + i; } } return best; }
+            int a = Near(from), b = Near(to); if (a < 0 || b < 0) return null;
+            var prev = new int[nx * nz]; for (int k = 0; k < prev.Length; k++) prev[k] = -2; var q = new Queue<int>(); prev[a] = -1; q.Enqueue(a);
+            while (q.Count > 0)
+            {
+                int k = q.Dequeue(); if (k == b) break; int ki = k % nx, kj = k / nx;
+                for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
+                {
+                    if (di == 0 && dj == 0) continue; int ni = ki + di, nj = kj + dj; if (ni < 0 || nj < 0 || ni >= nx || nj >= nz) continue; int n = nj * nx + ni;
+                    if (prev[n] != -2 || !free[n] || Mathf.Abs(hy[n] - hy[k]) > 0.3f) continue; if (di != 0 && dj != 0 && (!free[kj * nx + ni] || !free[nj * nx + ki])) continue;
+                    prev[n] = k; q.Enqueue(n);
+                }
+            }
+            if (prev[b] == -2) return null; var way = new List<Vector3>(); for (int k = b; k >= 0; k = prev[k]) way.Add(new Vector3(x0 + (k % nx) * cell, hy[k], z0 + (k / nx) * cell)); way.Reverse(); return way;
         }
         // the best-sheltered standing spot in the nose with room for a fire 1.3 m away (the CW-8 pick, kept to the nose)
         bool PickHullSpot(out Vector3 body, out Vector3 fireAt, out string part)
         {
             body = fireAt = SpawnAt; part = "-"; var sn = one.Snow; var all = HullCells(); var cells = all.FindAll(c => c.part == "HULL_Nose"); if (cells.Count == 0) cells = all;
-            float bestSh = -1f, pick = -1f; var shOf = new float[cells.Count];
+            float bestSh = -1f, pick = -1f, pickTilt = 9f, bandTilt = 9f, pickSh = -1f, pickClear = 0f, pickBelow = 0f; int pickRank = -1; bool pickLevel = false, pickOk = false;
+            // WORLD-CW-12: the way out = toward the site fire point nearest the nose (where the pile is laid)
+            Vector3 mid = Vector3.zero; foreach (var c in cells) mid += c.at; if (cells.Count > 0) mid /= cells.Count; Vector3 outAt = mid; float od = 1e9f; foreach (var fp in FirePoints) { float d2 = Flat(fp - mid).magnitude; if (d2 < od) { od = d2; outAt = fp; } } var shOf = new float[cells.Count];
             for (int i = 0; i < cells.Count; i++) { shOf[i] = cells[i].tall ? (sn ? sn.ShelterAt(cells[i].at, 1.8f) : 1f) : -1f; bestSh = Mathf.Max(bestSh, shOf[i]); }
             var disc = new int[cells.Count]; for (int i = 0; i < cells.Count; i++) disc[i] = -1;
             for (int i = 0; i < cells.Count; i++)
@@ -380,11 +408,23 @@ namespace GE.Survival.CrashWatch
                     // a level floor under the fire, and his place not downhill of it: burning wood must not roll off the fire or to his feet (seed 2 did both)
                     float lo = 1e9f, hi = -1e9f; foreach (var c in cells) if (Flat(c.at - cells[f].at).sqrMagnitude <= 0.2501f) { lo = Mathf.Min(lo, c.at.y); hi = Mathf.Max(hi, c.at.y); }
                     float tilt = (hi - lo) + Mathf.Max(0f, cells[f].at.y - cells[i].at.y);
-                    float score = shOf[i] + 0.2f * (sn ? sn.FireShelterAt(cells[f].at) : 1f) - 3f * Mathf.Max(0f, tilt - 0.04f); if (score > pick) { pick = score; body = cells[i].at; fireAt = cells[f].at; part = cells[i].part; }
+                    // WORLD-CW-12: a level spot always wins over a tilted one; among level spots the best sheltered, among tilted ones the most level
+                    bool level = tilt <= S.fireFloorTiltM; if (tilt < bandTilt) { bandTilt = tilt; } float score = shOf[i] + 0.2f * (sn ? sn.FireShelterAt(cells[f].at) : 1f) - (level ? 0f : 3f * (tilt - S.fireFloorTiltM));
+                    // the fire beside or behind him as he leaves, never in his way: how far the straight line from his place to the way out passes from the fire
+                    var toOut = Flat(outAt - cells[i].at); var toF = Flat(cells[f].at - cells[i].at); float dotO = toOut.sqrMagnitude > 0.01f ? Vector3.Dot(toF, toOut.normalized) : 0f; float clear = dotO <= 0f ? toF.magnitude : Mathf.Sqrt(Mathf.Max(0f, toF.sqrMagnitude - dotO * dotO));
+                    bool ok = clear >= S.fireClearOfWayM; if (!ok) score -= 2f * (S.fireClearOfWayM - clear);
+                    // ...and he never stands downhill of the fire (wood that rolls off rolls away from him, or along the slope past him): first both, then not downhill, then a clear way
+                    float below = cells[f].at.y - cells[i].at.y; int rank = (below <= 0.03f ? 2 : 0) + (ok ? 1 : 0);
+                    if (rank > pickRank || (rank == pickRank && ((level && !pickLevel) || (level == pickLevel && score > pick)))) { pick = score; pickRank = rank; pickBelow = below; pickOk = ok; pickClear = clear; pickLevel = level; pickTilt = tilt; pickSh = shOf[i]; body = cells[i].at; fireAt = cells[f].at; part = cells[i].part; }
                 }
             }
-            return pick >= 0f;
+            // WORLD-CW-12, measure only: the most level 0.5 m disc of roofed floor in each hull part, whatever its shelter (is there a level floor anywhere?)
+            var flat = new Dictionary<string, float>(); foreach (var c in all) { int n = 0; float lo2 = 1e9f, hi2 = -1e9f; foreach (var o in all) if (o.part == c.part && Flat(o.at - c.at).sqrMagnitude <= 0.2501f) { n++; lo2 = Mathf.Min(lo2, o.at.y); hi2 = Mathf.Max(hi2, o.at.y); } if (n < 13) continue; if (!flat.TryGetValue(c.part, out float b) || hi2 - lo2 < b) flat[c.part] = hi2 - lo2; }
+            string flats = ""; foreach (var kv in flat) flats += (flats.Length > 0 ? ", " : "") + $"{kv.Key} {kv.Value * 100f:0} cm";
+            HullFloorTiltM = pickTilt; HullFloorNote = $"the most level 1 m disc of roofed floor in each hull part: {flats}; his way out passes {pickClear:0.00} m from the fire; the fire lies {(pickBelow <= 0f ? $"{-pickBelow * 100f:0} cm below" : $"{pickBelow * 100f:0} cm ABOVE")} his feet; his shelter {pickSh:0.00} (best in the nose {bestSh:0.00}); most level spot among the well sheltered {bandTilt * 100f:0} cm"; return pick >= 0f || pickLevel || pickOk;
         }
+        public float HullFloorTiltM { get; private set; }
+        public string HullFloorNote { get; private set; } = "";
         IEnumerator LayHullNight()
         {
             HullNightLaid = false; HullFireWood.Clear(); PileWood.Clear(); LooseTaken = 0; looseSeen = 0; HullNightNote = "";
@@ -412,7 +452,7 @@ namespace GE.Survival.CrashWatch
             var along = Flat(pile - fAt).sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, Flat(pile - fAt).normalized) : Vector3.forward;
             for (int k = 0; k < S.pilePieces; k++) PileWood.Add(WreckWood(false, pile + Flat(pile - fAt).normalized * ((k % 4) * 0.06f - 0.09f), along));
             HullNightLaid = true;
-            HullNightNote = $"hull fire in {part}: {S.hullFireLit} lit pieces of {S.wreckWoodCm} cm x {S.wreckWoodLenM} m; pile of {S.pilePieces} at {Flat(pile - fAt).magnitude:0.0} m from the hull fire, {Flat(pile - body).magnitude:0.0} m from his place{(near >= 0 ? $" (fire point F{near + 1}, {nd:0.0} m from the hull fire)" : "")}; {taken:0} site fires within {S.noLogsWithinM:0} m not laid";
+            HullNightNote = $"hull fire in {part} (floor under it and the step to his place: {HullFloorTiltM * 100f:0} cm; {HullFloorNote}): {S.hullFireLit} lit pieces of {S.wreckWoodCm} cm x {S.wreckWoodLenM} m; pile of {S.pilePieces} at {Flat(pile - fAt).magnitude:0.0} m from the hull fire, {Flat(pile - body).magnitude:0.0} m from his place{(near >= 0 ? $" (fire point F{near + 1}, {nd:0.0} m from the hull fire)" : "")}; {taken:0} site fires within {S.noLogsWithinM:0} m not laid";
             Debug.Log("CW hull night: " + HullNightNote);
         }
         // ================= WORLD-CW-11: the axe by the wake spot (story v5, director 12-19) =================
