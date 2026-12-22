@@ -85,6 +85,20 @@ namespace GE.Survival.Playground.EditorTools
                 Log($"{nm,-44} | dives {act.Dives - d0} | {n} frames measured, {air} of them off the ground, {hands} on his hands | states {states} | down {y0 - w.transform.position.y:0.0} m | hips' biggest move in a frame {worst:0.0} cm (at {at:0.00} s) | the walker's {worstW:0.0} cm, {(n > 0 ? sumW / n : 0f):0.0} cm on average");
                 if (n < 20) fails.Add($"{nm}: no slide to measure ({n} frames)"); if (worst > 15f) fails.Add($"{nm}: his hips move {worst:0.0} cm in one frame (limit 15; the walker {worstW:0.0})");
             }
+            // j. the hands state's one switch (MixSettings ledge.handsState): W up the 45 degree rock lane for 2.5 s, on and off
+            foreach (var l in h.Course.Lanes)
+            {
+                if (l.Ground != Footing.Rock || Mathf.Abs(l.Deg - 45f) > 0.1f) continue;
+                foreach (var on in new[] { true, false })
+                {
+                    h.MixCopy.ledge.handsState = on; Keys(); h.Input.enabled = false; w.Move = Vector2.zero; w.Place(h.Course.At(l, -2f), 0f); h.Camera.ResetView(0f); yield return Frames(90); h.Input.enabled = true; yield return Frames(2);
+                    Keys(Key.W); float t = 0f, layer = 0f, y0 = w.transform.position.y; bool stowed = false; var m = new WalkMeas(h); while (t < 2.5f) { t += Time.deltaTime; m.Step(true); layer = Mathf.Max(layer, M.HandsLayerW); stowed |= M.RifleStowed; yield return null; }
+                    Keys(); string nm = $"3 hands switch {(on ? "on" : "off")}, W up the 45 lane";
+                    Log($"{nm,-44} | hands layer at most {layer:0.00} | rifle put away: {(stowed ? "yes" : "no")} | up {w.transform.position.y - y0:0.00} m | most in a frame {m.Jump:0.0} cm ({m.JumpAt})");
+                    if (on && layer < 0.9f) fails.Add($"{nm}: the hands state did not come (layer {layer:0.00})"); if (!on && (layer > 0f || stowed)) fails.Add($"{nm}: the hands state is shown (layer {layer:0.00}, rifle put away: {stowed})"); if (!on && m.Jump > 15f) fails.Add($"{nm}: {m.JumpAt} moves {m.Jump:0.0} cm in one frame (limit 15)");
+                }
+                h.MixCopy.ledge.handsState = true;
+            }
             Keys(); yield return Frames(2); h.Input.enabled = false; InputSystem.RemoveDevice(kb); if (old != null && old.added) old.MakeCurrent(); set.backgroundBehavior = bg0; set.editorInputBehaviorInPlayMode = ed0; w.Move = Vector2.zero; yield return Frames(20);
         }
     }

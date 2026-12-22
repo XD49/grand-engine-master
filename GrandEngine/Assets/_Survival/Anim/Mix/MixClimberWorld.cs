@@ -129,7 +129,7 @@ namespace GE.Survival.AnimMix
                 else { steepV = 0f; SteepSliding = false; }
                 /* at the edge of a top, his middle just over a face nobody can be on: he is on what his capsule rests on (he was on his hands there, bent over the edge) */ if (!steep && SlopeDeg >= top + S.ledge.steepSlideOverDeg && S.ledge.steepSlideOverDeg > 0f && !LedgeFind.IsTerrain(gh.collider)) SlopeDeg = Mathf.Min(SlopeDeg, restDeg);
             }
-            float want = busy || !Player.Grounded ? 0f : Body && Body.Hands ? 1f : Mathf.InverseLerp(Q.HandsFromDeg - S.ledge.handsBlendDeg, Q.HandsFromDeg, SlopeDeg);
+            float want = busy || !Player.Grounded || !S.ledge.handsState /* ANIM-3: the one switch: off, he is never shown on his hands (the wall-climb takes the slopes) */ ? 0f : Body && Body.Hands ? 1f : Mathf.InverseLerp(Q.HandsFromDeg - S.ledge.handsBlendDeg, Q.HandsFromDeg, SlopeDeg);
             HandsW = Mathf.MoveTowards(HandsW, want, dt / Mathf.Max(0.02f, S.ledge.handsS)); Mix.HandsW = HandsW;
             // ANIM-2d: his hands and feet are set on the real surface (colliders, and the height grid at the height he stands on)
             if (Mix.HandsCast == null) Mix.HandsCast = (Vector3 o, Vector3 d, float len, out Vector3 hp, out Vector3 hn) => { hp = o; hn = Vector3.up; if (!LedgeFind.Ray(Query(), o, d, len, out var hh)) return false; hp = hh.point; hn = hh.normal; if (LedgeFind.IsTerrain(hh.collider) && Query().Support != null) hp.y = Query().Support(hp.x, hp.z); return true; };
