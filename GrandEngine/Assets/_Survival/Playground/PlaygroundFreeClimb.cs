@@ -69,6 +69,28 @@ namespace GE.Survival.Playground
         // CLIMB-1c: the three shapes the generated land does not have, in the same strip: a sharp ridge (3 m, both sides 60 degrees), a spire that ends in a point, a wall that ends under an overhang of 115 degrees
         /* a wall to fall from: 12 m */ public static readonly Vector3 TallFoot = new Vector3(57.5f, 0f, FootZ); public const float TallH = 12f;
         public static readonly Vector3 RidgeFoot = new Vector3(0f, 0f, FootZ), SpireFoot = new Vector3(44.5f, 0f, FootZ), OverhangFoot = new Vector3(50.5f, 0f, FootZ); public const float RidgeH = 3f, SpireH = 4.6f, SpireDeg = 80f, UnderH = 3.4f;
+        /// <summary>The test pieces beside the 50 rock start: the lane's x, and each piece's near and far z from the lane's foot</summary>
+        public const float CornerX = 3f, StepH = 0.5f, MidH = 1.4f, HighH = 2.2f, GapM = 1f;
+        public static readonly Vector2 StepZ = new Vector2(-4.6f, -3f), MidZ = new Vector2(-8f, -6f), HighZ = new Vector2(-11.5f, -9.5f), FarZ = new Vector2(-11.5f - GapM - 2f, -11.5f - GapM);
+        // B16: what the director tries first is a few steps from where Play begins (to his right, going back)
+        void Corner(Transform root, Material rock)
+        {
+            if (Host == null || Host.Course == null) return;
+            int at = Host.Course.Lanes.FindIndex(l => l.Name == PlaygroundHost.FirstLane);
+            if (at < 0) return;
+            float x = Host.Course.Lanes[at].X + CornerX;
+            void Box(string name, Vector2 z, float h, string sign)
+            {
+                // measured from the lane's bare run-up beside it, where he walks up to it and where its sign lies
+                float g = Host.Course.Data.SurfaceHeight(x - 1.5f, (z.x + z.y) * 0.5f);
+                Prism(root, name, x, 2f, new[] { new Vector2(z.x, g - 0.5f), new Vector2(z.x, g + h), new Vector2(z.y, g + h), new Vector2(z.y, g - 0.5f) }, rock);
+                if (sign != "") Sign(root, sign, new Vector3(x - 1.7f, g + 0.04f, (z.x + z.y) * 0.5f), 0.45f);
+            }
+            Box("corner step 0.5", StepZ, StepH, "0.5 m");
+            Box("corner block 1.4", MidZ, MidH, "1.4 m");
+            Box("corner block 2.2", HighZ, HighH, "2.2 m");
+            Box("corner block 2.2, far", FarZ, HighH, $"gap {GapM:0.0} m");
+        }
         void Extra(Transform root, Material rock)
         {
             Prism(root, "wall 12 m", TallFoot.x, 4.5f, new[] { new Vector2(FootZ, -0.5f), new Vector2(FootZ, TallH), new Vector2(FootZ + 3f, TallH), new Vector2(FootZ + 3f, -0.5f) }, rock);
@@ -90,7 +112,7 @@ namespace GE.Survival.Playground
                 else { float w = (f.W - f.Gap) * 0.5f; Wedge(root, f.Name + ", left", f.X - (f.Gap + w) * 0.5f, w, f.Deg, rock); Wedge(root, f.Name + ", right", f.X + (f.Gap + w) * 0.5f, w, f.Deg, rock); }
                 Sign(root, $"{f.Deg:0}°" + (f.Gap > 0f ? "  gap 1 m" : ""), new Vector3(f.X, 0.04f, FootZ - 1.6f), 0.9f);
             }
-            Extra(root, rock); Sign(root, "FREE CLIMB  (N: climbing gear)", new Vector3(22f, 0.04f, FootZ - 3.2f), 0.9f); signMat.SetTexture("_BaseMap", font.material.mainTexture); Font.textureRebuilt += Rebuilt;
+            Extra(root, rock); Corner(root, rock); Sign(root, "FREE CLIMB  (N: climbing gear)", new Vector3(22f, 0.04f, FootZ - 3.2f), 0.9f); signMat.SetTexture("_BaseMap", font.material.mainTexture); Font.textureRebuilt += Rebuilt;
         }
         void Rebuilt(Font f) { if (f == font && signMat) signMat.SetTexture("_BaseMap", f.material.mainTexture); }
         void OnDestroy() { Font.textureRebuilt -= Rebuilt; }
@@ -170,9 +192,9 @@ namespace GE.Survival.Playground
         }
         static readonly string[] News =
         {
-            "<b>NEW</b>  Walk into a rock slope and hold W: he climbs it with bare hands, 42 to 60 degrees. No crawl.",
-            "<b>NEW</b>  Space jumps. At a low ledge Space hops or climbs up. Keys 1-6: rock slopes.",
-            "<b>NEW</b>  N: climbing gear for steeper faces (C: the yard). M: the old crawl, to compare.",
+            "<b>NEW</b>  Space jumps, gaps too. A low step: jump. Middle climb: slower. 2.0 to 2.4 m: jump, catch, pull up.",
+            "<b>NEW</b>  Out of stamina he falls off a wall or tumbles down a slope, and it hurts. First his arms shake.",
+            "<b>NEW</b>  To your right: 0.5 m step, 1.4 m, 2.2 m, a gap. Keys 1-6: rock slopes. N: gear. C: yard.",
         };
 
         void OnGUI()

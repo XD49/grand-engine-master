@@ -16,6 +16,15 @@ namespace GE.Survival.AnimMix
         }
         void LegsOut(float dt)
         {
+            // B16: more than 6 s after a hold the face he was on (N) is not where he is: the walker's own climbs, jumps and falls are left as they are
+            // (on a top tilted 20 degrees away this pushed a toe 38 cm into the block as the mantle ended)
+            if (Now == Mode.Off && !topping && !taking && seamT > 6f)
+            {
+                legsT = 9f;
+                toeFix[0] = toeFix[1] = Vector3.zero;
+                kneeA[0] = kneeA[1] = 0f;
+                return;
+            }
             bool near = Now != Mode.Off || topping || Mix.Climbing || Mix.ClimbExiting || !Player.Grounded; legsT = near ? 0f : legsT + dt; if (!Able || taking || (Mix.Climbing && Now == Mode.Off && seamT > 6f) || (legsT > 1f && toeFix[0] == Vector3.zero && toeFix[1] == Vector3.zero && kneeA[0] == 0f && kneeA[1] == 0f)) return;
             for (int i = 0; i < 2; i++)
             {

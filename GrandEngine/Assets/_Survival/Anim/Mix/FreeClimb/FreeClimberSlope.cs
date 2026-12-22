@@ -186,7 +186,15 @@ namespace GE.Survival.AnimMix
             Tumbled?.Invoke(drop, loose, hurt);
         }
         /// <summary>A way down taller than this is climbed down, a lower one he walks or drops off, m. A stand-in: Coder 5 owns the live setting, and this accessor is the one place to read it</summary>
-        float DownFrom => 2.5f;
+        // the walker's own setting (Coder 5, ANIM-3): from this height on, walking at an edge is the climb down; 0 switches that off
+        float DownFrom
+        {
+            get
+            {
+                float m = Climber != null && Climber.S ? Climber.S.ledge.downFromM : 2f;
+                return m > 0f ? m : float.PositiveInfinity;
+            }
+        }
         /// <summary>How far down the first ground he could stand on is, going on the way he walks: from his feet, m (99: none within 12 m)</summary>
         float Drop(Vector3 feet, Vector3 dir)
         {

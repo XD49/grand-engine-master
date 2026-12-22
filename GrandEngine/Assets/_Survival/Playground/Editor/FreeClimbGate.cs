@@ -205,6 +205,17 @@ namespace GE.Survival.Playground.EditorTools
                 Log($"   Play begins at {p0} (lane {H.Course.Lanes[H.LaneAt].Name}, {p0.z:0.0} m from its foot); the panel says: {build}");
                 if (Mathf.Abs(p0.x - first.X) > 1f || p0.z < -6f || p0.z > 0f) Fail($"Play does not begin at the foot of {first.Name} ({p0})");
                 if (build.Contains("unknown")) Fail("the panel does not name the build");
+                // B16: the pieces he tries first stand a few steps from there
+                foreach (var (name, z, h) in new[] { ("step", PlaygroundFreeClimb.StepZ, PlaygroundFreeClimb.StepH), ("block", PlaygroundFreeClimb.MidZ, PlaygroundFreeClimb.MidH), ("block", PlaygroundFreeClimb.HighZ, PlaygroundFreeClimb.HighH), ("block past the gap", PlaygroundFreeClimb.FarZ, PlaygroundFreeClimb.HighH) })
+                {
+                    var c = new Vector3(first.X + PlaygroundFreeClimb.CornerX, 0f, (z.x + z.y) * 0.5f);
+                    float g = H.Course.Data.SurfaceHeight(c.x - 1.5f, c.z);
+                    float top = Physics.Raycast(c + Vector3.up * 20f, Vector3.down, out var hit, 40f) ? hit.point.y - g : -1f;
+                    float far = Vector3.Distance(new Vector3(p0.x, 0f, p0.z), new Vector3(c.x - 1f, 0f, Mathf.Clamp(p0.z, z.x, z.y)));
+                    Log($"   beside the start: {name} {h:0.0} m: its top is {top:0.00} m over the ground beside it, {far:0.0} m from where Play begins");
+                    if (Mathf.Abs(top - h) > 0.06f) Fail($"beside the start: the {name} of {h:0.0} m is {top:0.00} m high");
+                    if (far > 12f) Fail($"beside the start: the {name} of {h:0.0} m is {far:0.0} m away");
+                }
             }
              if (System.Environment.GetEnvironmentVariable("FC_OFF") == "1") { F.S.fallClips = false; F.S.tiredTumbles = false; F.S.tiredWarns = false; Log("   the switches are OFF: fallClips, tiredTumbles, tiredWarns"); }
              if (System.Environment.GetEnvironmentVariable("FC_SLOPE") == "0") { F.S.slope = false; Log("   the switch is OFF: the crawl"); }
