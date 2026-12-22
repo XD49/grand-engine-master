@@ -350,7 +350,15 @@ namespace GE.Survival.AnimMix
         {
             if (Now == Mode.Off) return; var h = shown; float yw = yaw; var p = h - Vector3.up * Climber.S.idleHips.y; Clear(ref p, yw);
             if (LedgeFind.Down(Q, h, 1.2f, out var g, out var gn, out _) && Deg(gn) < Mathf.Max(WalkTop, HandsTop)) p.y = Mathf.Max(p.y, g.y + 0.02f);
-            var rot = Mix.transform.rotation; GiveBack(); Player.Teleport(p, yw); Mix.ReleaseClimb(h, yw, S.dropS, rot); LetGos++; clearT = 0f; Leave(S.dropS, how);
+            var rot = Mix.transform.rotation;
+            // on a face that leans back he goes into the low slide pose, hips half a metre lower than the fall's: that takes longer
+            float blend = FaceDeg < 75f ? S.dropS * 1.5f : S.dropS;
+            GiveBack();
+            Player.Teleport(p, yw);
+            Mix.ReleaseClimb(h, yw, blend, rot);
+            LetGos++;
+            clearT = 0f;
+            Leave(blend, how);
         }
         // let go of a leaning face he comes down along it and lands with his head in it: he is carried off it while he falls and lands, till there is room for the landing's bow
         float clearT = 9f; void Clear(float dt)
