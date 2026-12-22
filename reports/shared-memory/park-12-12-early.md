@@ -1572,3 +1572,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 3: CW-17 proof passed on real ground; blocker: swarm stopped 8.7 m and never bit; fire role fully OFF ruled (FireSkip grant open); measuring 20:00 warmth loss (1.5/s seen, table may be wrong).
 - LD waits for the director comments on update 5 (934a7b7ef).
 - Resume: "Read memory, park note Update 337 + story-v5 tail, continue as Lead."
+
+## Update 338 (12-22)
+- TOKENS: Fable weekly 81%, all models 55%, reset Fri 25 Dec 22:00 TH. Director said YES: Coder 3 + Level Designer switched to Opus (claude-opus-5-6) now; Coder 6 already Opus; Coder 5 stays Fable until its current fixes (tilted tops, knee above 2.6 m) are committed, then switch. Lead stays Fable, clears chat often; if Fable runs out: free weekly reset (expires 24 Dec), else Lead to Opus.
+- Coder 5 pushed: deeb78208 jump (Space = jump/hop/climb, dodge Left Ctrl), 3c9b43ee5 hang knees, c28710c09 slide grace, 00d09faf2 hands switch (gate red 78). Coder 6 merged Coder 5 at c28710c09, gates running, takes 00d09faf2 next, NoJump flag for Space on slopes approved; merged sha = next laptop build. Coder 2 has not answered on 28b43617e.
+- Coder 3: seven patrol nights running.
+- Resume: "Read memory, park note Update 338 + story-v5 tail, continue as Lead."
