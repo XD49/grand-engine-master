@@ -64,3 +64,5 @@ Director, 12-19 night (first from a fresh playtester's comment, then his own dec
 **How to apply:** check this file before presenting any story, start, goal or ending. [[master-is-alone]] still holds (crew are dead). Tone ([[story-tone-silent-hill]]) not withdrawn.
 
 **12-22 director:** the crash night = moving between the wreck and the fire, collecting from different wreck parts, coming back to make ONE BIG fire to survive. Axe at spawn must be in the build. CW-13 proposal owed by Coder 3, needs his yes.
+
+**12-22 director:** "The wreck needs to have some stuff": wreck parts hold things to find, not only wood. Lead proposal (NOT confirmed): tonight = wood, cloth off the dead crew, the axe; tomorrow = scrap metal, ammo/rifle, parts for first crafts. Coder 3 lists what exists in CW-13 proposal; exact contents need his yes.
