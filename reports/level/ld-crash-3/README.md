@@ -1,3 +1,80 @@
+# LD-CRASH-3 update 4: the field against Coder 3's real numbers (22 Dec 2026)
+
+Coder 3's measured warmth (WORLD-CW-14, seed 1) breaks the 25 m placeholder: in the evening he walks 60-65 m before shivering. Two variants, one sheet each, so the director can choose. Everything below this section (updates 1-3) used the placeholder and is kept only as history.
+
+**Sheets:**
+- `LD-CRASH-3_v4_V1_wide.png`: V1, wide field, warmth rules as they are.
+- `LD-CRASH-3_v4_V2_tight.png`: V2, today's tight field, with the colder evening it would need.
+- `LD-CRASH-3_v4_fire_lives.png`: both variants. For each fire, its flames, the 40 minutes its embers still warm him, and the 1.2 hours it glows red and gives nothing; then the blizzard from midnight.
+- Script: `tools/level/ld_crash3_v4.py`.
+
+**Fire lives (both variants):**
+- Flames end, in order: F8 21:30, F9 21:45, F3 22:00, F10 22:15, F5 22:30, F4 23:00, F1 23:30, F6 23:45 (V2 only), F7 00:00.
+- That is wood of about 1.1 to 1.9 cm (my estimate from Coder 3's two ends).
+- Midnight shrinks both fields to the hull. From 00:00 no open fire keeps him warm, so every crash fire stops counting at once, lit or not. Only his fed fire in the nose holds. The last crash flames end at midnight too, so the sight and the rule agree.
+
+**The return-route lesson uses the ember tail:**
+- F3's embers warm him until 22:40, then glow red until 23:52 and give nothing.
+- Coming back to F3 he finds a red glow that looks alive and is cold.
+- The right play: lay a wreck piece he carried on the embers. Embers relight; ash never does.
+- Or go on to the next live fire.
+
+**The nearly free first 45 minutes:** he spends them in the core (the axe, the seat-row coat, the hold), so the cold comes on while he is still by F1. Today they are only 37 s of play.
+
+## V1: wide field (about 290 x 310 m), rules as they are
+**The layout:**
+- The hull core stays as it is and is one warm zone.
+- Ring 1 is one hop each: F3 at 72 m of cold, F9 75 m, F10 71 m.
+- The tail (F5) is a further 62 m.
+- The impact scar (F8) lies 76 m past the tail: out of reach.
+
+**What it costs:**
+- **He cannot see the next fire.** Flames read to about 45-50 m in my night stills, and the nose goes at 41 m. He would walk about 30 m blind on every hop, so each stop needs a beacon that carries 80 m.
+- **There is no time.** A hop is 39 s of walking and a refill 37 s, which is 1.5 game hours per stop at today's 50 s a game hour. Leaving at 20:45, he reaches F3 and has refilled by 22:16, and the tail by 23:40. So a tail trip with the way home does not fit before midnight at all.
+- **Lesson 2 has to change shape.** It becomes "the stop he refilled at an hour ago is embers when he wants his second refill".
+- **Running breaks lesson 1.** A runner does the 72 m hop in 25 s and arrives at 59 warmth, with no shiver.
+- **The free 45 minutes break it too.** He could walk the whole first hop in them for free.
+- **It is a big site.** Nearly 4 times the area, and every outlying piece moves.
+
+## V2: tight field (140 x 140 m), colder evening
+**The cold it needs (one way, walking, in the evening, from a full bar):**
+- Shivering from 14 m, danger from 19 m, the bar empty at 25 m.
+- That is a loss of about 7.3 warmth a second, 4.4 times today's 1.65 (a felt -70 by the 0.104 rule).
+- Running would need the same fix as in V1.
+
+**The question for Coder 3:**
+- An open fire already fails at a felt -30, so colder air alone kills every crash fire.
+- It needs one of two things: a site wind that bites only away from the fires (blocked within the ring by the fire's heat and the wreck), or crash fires that refill at least 5 warmth a second (full from danger in about 15 s).
+- Which is cheaper?
+
+**The lessons in V2:**
+- **Lesson 1:** the first hop, F1 to F6, is 17 m of cold. He shivers for the last 3 m and arrives at 34. F1 to F3 (19 m) arrives at 26, at the edge of danger. From F5, F8 is 32 m away: out of reach.
+- **Lesson 2:** he goes south about 21:00 (two hops, two refills) and loots the tail. If he is back at F3 after 22:40, he finds the red glow.
+  - The right play: feed it a carried piece, or step on 5 m to F4, which flames until 23:00.
+  - Misread: he waits at the glow. His bar is gone in about 5 s, and the step to F4 costs health.
+  - It kills only if he then heads for F1, 19 m away.
+
+## My pick: V2, cons first
+1. **It needs a cold-rule change:** the bite away from fire, or faster refills at crash fires. Coder 3 must say which, and what it does to the rest of the world.
+2. **Running must cost in both variants,** or lesson 1 is lost on anyone who runs.
+3. **The clock is very fast.** At 50 s a game hour, "a fire that lasts a good while" is 1.5 to 4 minutes of play, and the whole evening is 3 min 20 s.
+   - V2 survives it: a hop is 9-15 s.
+   - It still feels rushed for the director's "lasts quite some time". A night clock 2-3 times slower would suit both lessons; that is a question for whoever owns the clock.
+4. **The way home past a red glow is a short step in V2** (F3 to F4, 5 m), so the trap scares and hurts rather than kills. I think that is right for the first evening.
+5. **These numbers are mine:** 14/19/25 m in V2 and the 5-a-second refill.
+
+**Why V2 anyway:**
+- Every fire can be seen from the last one, which V1 fails outright.
+- The field, lights and art stay as they are.
+- A tail trip fits in the evening.
+
+**V1 fails on three counts:**
+- You cannot see the next fire.
+- At today's clock there is no time for a trip.
+- It needs a field nearly 4 times as big.
+
+---
+
 # LD-CRASH-3: the crash site as a debris field (Level Designer, 22 Dec 2026)
 
 **Update 2 (same day): the two lessons.** The director wants the field to teach, with no text: (1) leaving a fire is dangerous, (2) fires do not last the night: he finds a stop gone cold when he comes back (director's correction, same day: no staged death in front of him). The fires were re-spaced and re-timed for this; see `LD-CRASH-3_lessons.png` and "The two lessons" below.

@@ -261,7 +261,7 @@
    "x": 13.5,
    "y": -27.4,
    "size": 0.8,
-   "dies": "21:45",
+   "dies": "22:00",
    "note": "torn engine"
   },
   {
@@ -285,7 +285,7 @@
    "x": 15.0,
    "y": 20.0,
    "size": 0.6,
-   "dies": "00:30",
+   "dies": "23:45",
    "note": "fuel drums on the line to the nose"
   },
   {
@@ -293,7 +293,7 @@
    "x": 24.24,
    "y": 27.77,
    "size": 0.7,
-   "dies": "02:00",
+   "dies": "00:00",
    "note": "nose break"
   },
   {
@@ -309,7 +309,7 @@
    "x": -25.0,
    "y": -12.5,
    "size": 0.6,
-   "dies": "22:00",
+   "dies": "21:45",
    "note": "ramp crates"
   },
   {
