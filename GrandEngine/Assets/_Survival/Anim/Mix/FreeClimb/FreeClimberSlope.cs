@@ -76,5 +76,25 @@ namespace GE.Survival.AnimMix
             spineB.rotation = Quaternion.AngleAxis(a, ax) * spineB.rotation;
             if (neckB) neckB.rotation = Quaternion.AngleAxis(-up, ax) * neckB.rotation;
         }
+
+        // stepping off onto his feet, the way out lifts the body in its first frame till the lower toe is on the ground (MixBody, 10 to 25 cm where that toe was still down the slope).
+        // The hips start from where they were drawn and take that up over a quarter of a second
+        const float StepOffS = 0.25f;
+        bool stepOff;
+        float stepY;
+        float stepT = StepOffS;
+        Vector3 StepOff(Vector3 to, float dt)
+        {
+            if (stepOff)
+            {
+                stepOff = false;
+                stepY = Mathf.Clamp(shown.y - to.y, -0.35f, 0.35f);
+                stepT = 0f;
+            }
+            if (stepT >= StepOffS || taking) return to;
+            stepT += dt;
+            float left = 1f - Mathf.SmoothStep(0f, 1f, stepT / StepOffS);
+            return to + Vector3.up * (stepY * left);
+        }
     }
 }

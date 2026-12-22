@@ -318,7 +318,7 @@ namespace GE.Survival.AnimMix
         bool Stand(Vector3 g, string how)
         {
             float yw = yaw; if (!Clear(ref g, yw)) return false;
-            GiveBack(); var from = From(); Player.Teleport(g + Vector3.up * 0.02f, yw); Mix.ExitClimb(from, Quaternion.Euler(0f, yaw, 0f), shown, g, yw, S.exitS); Leave(S.exitS, how); if (how.StartsWith("over")) EdgeHold(g); return true;
+            GiveBack(); var from = From(); Player.Teleport(g + Vector3.up * 0.02f, yw); Mix.ExitClimb(from, Quaternion.Euler(0f, yaw, 0f), shown, g, yw, S.exitS); Leave(S.exitS, how); stepOff = true; if (how.StartsWith("over")) EdgeHold(g); return true;
         }
         // the body hangs under the walker: where it was drawn (its hips as last seen, without the tilt) is read before the walker is moved
         Vector3 shown; Quaternion wantRot = Quaternion.identity; Vector3 From() => Mix.transform.position + shown - hips.position;
@@ -453,7 +453,7 @@ namespace GE.Survival.AnimMix
             // taking hold: every joint goes from how it was last drawn (the aim's bend and the hands on the rifle end in one frame under this) to the clip's pose
             if (poseT < poseDur) { float k = Mathf.SmoothStep(0f, 1f, poseT / poseDur); poseT += dt; for (int i = 0; i < bone.Length; i++) bone[i].localRotation = Quaternion.Slerp(pose0[i], bone[i].localRotation, k); }
             if (Now != Mode.Off) { lastTilt = full ? Quaternion.Slerp(Lean(), Tilt(), Ease) : Quaternion.Slerp(Quaternion.identity, Tilt(), Ease); if (pitch != 0f) lastTilt = Quaternion.AngleAxis(pitch, Vector3.Cross(U, N)) * lastTilt; T.rotation = lastTilt * wantRot; T.position += Want() - hips.position; if (full && (upBy > 0f || nodA > 0f || eW[1] > 0f)) { var lift = LiftBy(); T.position += lift; } shown = hips.position; limbW = Ease; Bow(); }
-            else { if (taking) EdgeRead(); var h = hips.position; T.rotation = (taking ? Lean() : Quaternion.Slerp(Quaternion.identity, lastTilt, Mathf.SmoothStep(0f, 1f, fade))) * T.rotation; T.position += h - hips.position + (taking ? OutOf() : Vector3.zero); if (taking) { var lift = LiftBy(); T.position += lift; } /* LiftBy turns him too: its place is read after it */ shown = h; limbW = Mathf.MoveTowards(limbW, 0f, dt / 0.15f); if (limbW <= 0f && footW <= 0f && sprT >= 9f) { EdgeHands(); return; } }
+            else { if (taking) EdgeRead(); var h = StepOff(hips.position, dt); T.rotation = (taking ? Lean() : Quaternion.Slerp(Quaternion.identity, lastTilt, Mathf.SmoothStep(0f, 1f, fade))) * T.rotation; T.position += h - hips.position + (taking ? OutOf() : Vector3.zero); if (taking) { var lift = LiftBy(); T.position += lift; } /* LiftBy turns him too: its place is read after it */ shown = h; limbW = Mathf.MoveTowards(limbW, 0f, dt / 0.15f); if (limbW <= 0f && footW <= 0f && sprT >= 9f) { EdgeHands(); return; } }
             for (int i = 0; i < 4; i++) Limbs(limb[i], dt); EdgeHands();
         }
         // a limb the clip holds still is held on the real surface; one that moves goes with the clip, kept out of the surface. Every change is eased from where the limb is
