@@ -1554,3 +1554,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 334 (12-22)
 - DECIDED: night stays 10 min, no rule change for the first night, lesson = time exposed while collecting in the open (see story-v5 tail). Ordered: Coder 3 CW-16 = day-two trees + exposure budget in seconds + what collecting costs (clock and wind jobs dropped); Level Designer LD-CRASH-3 update 5 = collectables in the open on the tight field.
 - Resume: "Read memory, park note Update 334 + story-v5 tail, continue as Lead."
+
+## Update 335 (12-22)
+- DECIDED: first-night patrol + rifle from the start (story-v5 tail). Ordered CW-17 from Coder 3 (step 0 plan first, reuse first-raid build) and added ammo/patrol routes to LD-CRASH-3 update 5.
+- Coder 6: push-off carry bug (Move commented out in FreeClimberPush.Carry, found by Coder 2) fix ordered; Coder 2 has 6392898b3 merged locally only, waits for the fixed sha. Slope-climb side sheets OK (reports/climb/climb2/), rifle pose to fix.
+- Resume: "Read memory, park note Update 335 + story-v5 tail, continue as Lead."
