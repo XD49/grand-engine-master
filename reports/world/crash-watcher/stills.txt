@@ -341,3 +341,27 @@ seed3_cw18_bench_route_a.png: fight spot 1, the bench stack by the hold: from hi
 seed3_cw18_bench_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
 seed3_cw18_bank_route_a.png: fight spot 2, the snow bank the nose dug into: from his eye where the bot stood, looking down route A at 21:32
 seed3_cw18_bank_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed1_cw18_bench_route_a.png: fight spot 1, the bench stack by the hold: from his eye where the bot stood, looking down route A at 21:24
+seed1_cw18_bench_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed1_cw18_bank_route_a.png: fight spot 2, the snow bank the nose dug into: from his eye where the bot stood, looking down route A at 21:31
+seed1_cw18_bank_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed2_cw18_bench_route_a.png: fight spot 1, the bench stack by the hold: from his eye where the bot stood, looking down route A at 22:23
+seed2_cw18_bench_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed2_cw18_bank_route_a.png: fight spot 2, the snow bank the nose dug into: from his eye where the bot stood, looking down route A at 22:34
+seed2_cw18_bank_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed3_cw18_bench_route_a.png: fight spot 1, the bench stack by the hold: from his eye where the bot stood, looking down route A at 21:24
+seed3_cw18_bench_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed3_cw18_bank_route_a.png: fight spot 2, the snow bank the nose dug into: from his eye where the bot stood, looking down route A at 21:32
+seed3_cw18_bank_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed1_cw18_bench_route_a.png: fight spot 1, the bench stack by the hold: from his eye where the bot stood, looking down route A at 21:25
+seed1_cw18_bench_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed1_cw18_bank_route_a.png: fight spot 2, the snow bank the nose dug into: from his eye where the bot stood, looking down route A at 21:32
+seed1_cw18_bank_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed2_cw18_bench_route_a.png: fight spot 1, the bench stack by the hold: from his eye where the bot stood, looking down route A at 22:23
+seed2_cw18_bench_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed2_cw18_bank_route_a.png: fight spot 2, the snow bank the nose dug into: from his eye where the bot stood, looking down route A at 22:34
+seed2_cw18_bank_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed3_cw18_bench_route_a.png: fight spot 1, the bench stack by the hold: from his eye where the bot stood, looking down route A at 21:24
+seed3_cw18_bench_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)
+seed3_cw18_bank_route_a.png: fight spot 2, the snow bank the nose dug into: from his eye where the bot stood, looking down route A at 21:32
+seed3_cw18_bank_route_a_clear.png: the same view with the probe's clear air (the shape of the ground; not what he sees)

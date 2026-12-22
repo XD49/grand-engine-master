@@ -3,7 +3,42 @@
 Coder 3, 12-23. Branch `claude/coder3-crash-watcher-460f05`. Master switch still OFF.
 Bot facts: `reports/world/crash-watcher/facts20_seed1..3.txt` (new run `-cw20`), `facts19*_seed*.txt`, `facts12worked_patrol_seed1..3.txt`.
 
-## Gaps first
+## Update after the Lead's rulings (CW-18b, 12-23)
+
+This part replaces gaps 1, 2 and 3 and the "flames ended" and "warm ring" columns below.
+
+**Gaps**
+1. **Gap 1 below was wrong.** F7 did not make the fed hull night easy. It was already easy at CW-17, before F7 burned: lowest warmth 91 / 88 / 92 on seeds 1-3. The low comes at 01:30-04:00, after F7 is out at midnight.
+2. **The warm ring after the flames is not a steady 60 game minutes.** It lasts 19 to 115, about 65 in the middle. Shortest: seed 2, F10 (19) and F8 (25). Longest: seed 1 F9 and seed 2 F3 (115).
+3. **The hour hold overrules the fire's own burn.** 10 game minutes past its hour, what still flames of the wood a crash fire was laid with drops to embers. Wood he adds is never touched. Setting `fireLateMin`, below 0 = off.
+4. **The sound is a hand-over at 18 m, not a slow blend over 12-18 m.** Each unit is in one source or the other in the swarm's code. The near source is held up to the level of the far one, so nothing falls. Nobody has listened to it: loudness is computed, not heard.
+5. The F7 test is seed 1 only.
+
+**Sound.** Two causes. The near source faded with distance and the far one did not. And far counts flat distance, near counts true distance, so a unit above or below him was in neither. Lowest moment per 5 m band, waiting player, seed 1: 0.27 at 60 m, 0.35 at 40 m, 0.44 at 20 m, 0.46, 0.47, 0.50, 0.57 beside him. Biggest fall in all five runs: 0.00. The check is now 0.05 (was 0.12).
+
+**F7 and the fed hull night (seed 1, patrol on)**
+
+| F7 from the hull fire | Lowest warmth |
+|---|---|
+| 4.6 m (as built) | 94 at 03:04 |
+| 15 m | 91 at 03:42 |
+| 25 m | 91 at 01:33 |
+
+Plan: F7 is 4.2 m from the nose entry point (`nose_in`). The plan names no hull fire spot, so this is the nearest point to compare. As built: 4.6 / 5.7 / 5.1 m on seeds 1 / 2 / 3. The build was not changed.
+
+**Fire hours.** Minutes off the plan hour:
+
+| Seed | F1 | F3 | F4 | F5 | F6 | F7 | F8 | F9 | F10 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | +10 | -1 | 0 | +2 | +11 | +10 | 0 | +2 | -1 |
+| 2 | +10 | -3 | -3 | -3 | +10 | +11 | +11 | +6 | +10 |
+| 3 | -7 | -10 | -3 | -10 | +1 | +9 | 0 | -2 | +2 |
+
+The wood is laid for 6% more burn time (`smallBurnTrim` 1.06) so none ends early; the hold catches the late side.
+
+**Runs.** Compile 0 errors. `-cw19` seeds 1-3, wait seed 1, axe seed 2: pass. `-cw20` seeds 1-3: pass. Fed nights with the patrol, seeds 1-3: alive, lowest 94 / 96 / 93, no feed missed. No exceptions. The cw20 and fed runs came before the last sound fix, which touches only the patrol's sound.
+
+## Gaps first (as reported at 856695f1f)
 
 1. **The hull night got easier.** F7 (nose break) now burns 5 m from the hull fire until midnight. Fed hull nights: lowest warmth 93 to 96 on seeds 1-3 (never shivering).
 2. **Two of five patrol runs flag the sound check.** The legs fall from 0.44 to 0.31 where the near sound takes over (12 m), then rise to 0.59. My own line was a fall of 0.12 at most; this is 0.13. It no longer goes near silent. Sound should hear it.

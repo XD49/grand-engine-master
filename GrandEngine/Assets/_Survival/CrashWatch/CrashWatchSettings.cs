@@ -18,7 +18,7 @@ namespace GE.Survival.CrashWatch
         [Tooltip("How many of the model's fire points burn (PT_Fire_01..08)")] [Range(0, 8)] public int fires = 8;
         [Tooltip("WORLD-CW-6: how many of them are big log fires that last to the morning (the first one, the last one and others spread between)")] [Range(0, 8)] public int bigFires = 3;
         [Tooltip("WORLD-CW-6: the other fires are thinner wood. Each one's flames die at about this clock hour (in order along the fire points; reused if there are more fires than hours). Wind burns wood faster, so a windy night is earlier")] public float[] smallOutHours = { 22f, 23.5f, 1f, 2.5f, 4.5f };
-        [Tooltip("WORLD-CW-6: a trim on those hours (1 = the wood fire's own burn rule; above 1 = thicker wood, later)")] [Range(0.5f, 2f)] public float smallBurnTrim = 1f;
+        [Tooltip("WORLD-CW-6: a trim on those hours (1 = the wood fire's own burn rule; above 1 = thicker wood, later)")] [Range(0.5f, 2f)] public float smallBurnTrim = 1.06f; // CW-18: 1.06, so no fire ends more than 20 game minutes early on seeds 1-3 (the hour hold catches the late side)
         [Tooltip("Hull parts sink this far into the snow, m")] public float hullSinkM = 0.25f;
         [Tooltip("WORLD-CW-6: the hull parts stop the wind for the game's own shelter rays (as a built wall does: SnowRig.ExtraWalls, share 1)")] public bool hullShelter = true;
 
@@ -89,6 +89,7 @@ namespace GE.Survival.CrashWatch
         };
         [Tooltip("A crash fire has this many pieces plus this many times its size (size 0.4 = 4, 0.9 = 7)")] public float firePiecesBase = 2f, firePiecesPerSize = 6f;
         [Tooltip("The pile of wreck wood never lies nearer a burning crash fire than this, m (it is turned about the hull fire until it is clear)")] public float pileFromFireM = 4f;
+        [Tooltip("A crash fire's hour holds: this many game minutes past its hour, what still flames of the wood it was laid with goes to embers. Below 0 = off (the wood fire's own rule alone)")] public float fireLateMin = 10f;
         [Tooltip("WORLD-CW-18: model parts whose names start like this are made solid, so he can stand on them (the Level Designer's two fight spots: the bench stack by the hold, the snow bank at the nose). The other banks and markers stay walk-through")] public string[] solidParts = { "MRK_Bench_", "BERM_NoseBank" };
         [Tooltip("The axe never lies nearer a crash fire than this, m")] public float axeFromFireM = 1.5f;
         [Tooltip("THE search switch. Off: nothing at the crash can be searched (the ammo cases stay)")] public bool searchOn = true;
@@ -130,7 +131,8 @@ namespace GE.Survival.CrashWatch
         [Tooltip("Heard as they appear: Sound's wave cue (the legs) from their bearing, this loud (0 = off)")] [Range(0f, 1f)] public float patrolCueVol = 0.9f;
         [Tooltip("Heard as they come: the swarm's own legs are at full loudness with this many (the swarm's own value is 20 near / 25 far, so a patrol of 3 would be nearly silent)")] [Range(1f, 25f)] public float patrolHeardFullAt = 4f;
         [Tooltip("They walk the route's own points (past the fires F7 and F6, so he sees their shapes cross the fire light) before they turn to the strongest fire")] public bool patrolWalksRoute = true;
-        [Tooltip("WORLD-CW-18: the near legs sound takes over from the far legs inside this, m. The swarm's own 45 m is also where a placed sound fades to nothing, so the patrol went nearly silent between 45 and 15 m")] public float patrolNearLegsM = 12f;
+        [Tooltip("WORLD-CW-18: the near legs sound takes over from the far legs inside this, m. The swarm's own 45 m is also where a placed sound fades to nothing, so the patrol went nearly silent between 45 and 15 m. 18 = the outer edge of the hand-over (the Lead's 12-18 m)")] public float patrolNearLegsM = 18f;
+        [Tooltip("Inside that hand-over the near legs are never quieter at his ear than the far legs were at it (so the patrol never gets quieter as it comes). Off = the swarm's own near loudness")] public bool patrolLegsNeverFall = true;
         [Tooltip("WORLD-CW-18: past the route they go for the burning fire nearest him if one burns within this of him, m; else for him")] public float patrolToFireM = 15f;
         [Tooltip("The second, slightly bigger group (its own switch)")] public bool patrol2On = false;
         [Tooltip("The second group: the clock hour it comes (22.5 = 22:30), how many, and its route (0 = A, 1 = B from the east, 2 = C up the skid trail)")] public float patrol2Hour = 22.5f; [Range(1, 20)] public int patrol2N = 7; [Range(0, 2)] public int patrol2Route = 1;

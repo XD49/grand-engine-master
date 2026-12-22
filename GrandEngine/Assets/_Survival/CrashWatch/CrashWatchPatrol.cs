@@ -45,7 +45,7 @@ namespace GE.Survival.CrashWatch
         public readonly List<WoodAxe.Standing> Stand = new List<WoodAxe.Standing>();
         public Vector3 StandAt { get; private set; }
         public string StandNote { get; private set; } = "";
-        int routeNow, wp; public int Cues { get; private set; } bool standDone; float standNext; int standTries, standRays; int tookFrame = -1; System.Func<bool> fPrev; bool fHooked; Material caseMat; float strongT; int dragsWas = -1;
+        float bedVolWas = 0.9f; int routeNow, wp; public int Cues { get; private set; } bool standDone; float standNext; int standTries, standRays; int tookFrame = -1; System.Func<bool> fPrev; bool fHooked; Material caseMat; float strongT; int dragsWas = -1;
 
         // the Level Designer's plan (LD-CRASH-3 update 5, plan metres from the wake spot): routes and ammo places
         public static readonly Vector2[][] Routes =
@@ -175,13 +175,39 @@ namespace GE.Survival.CrashWatch
         void MakeSwarm()
         {
             var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>();
-            Swarm.Host = r.T; Swarm.FollowPlayer = false; Swarm.SetSite(r.SpawnAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; dragsWas = Life.settings.dragsMax;
+            Swarm.Host = r.T; Swarm.FollowPlayer = false; Swarm.SetSite(r.SpawnAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
         }
         void Live()
         {
             if (!Swarm) return;
             Swarm.settings.hp = Mathf.Max(1f, S.patrolHp); Life.settings.biteHurt = S.patrolBiteHurt; Life.settings.biteEveryS = Mathf.Max(0.2f, S.patrolBiteEveryS); Life.settings.reachM = S.patrolReachM;
             Life.settings.dragsMax = S.patrolFireRole ? dragsWas : 0; Life.settings.bedFullAt = Life.settings.farFullAt = Mathf.Max(1f, S.patrolHeardFullAt); Life.settings.bedNearM = Mathf.Clamp(S.patrolNearLegsM, 4f, Life.settings.farM - 5f);
+            // CW-18 (Lead 12-23): loudness never falls while they approach. A near one sounds from the group's middle and fades with its
+            // distance from his ear; a far one sounds from 6 m off at its own loudness. So just inside the hand-over the near legs would be
+            // quieter than the far legs were. The near loudness is held up to what the far legs gave at the hand-over, at his ear
+            Life.settings.bedVol = bedVolWas;
+            if (S.patrolLegsNeverFall && one != null && one.Valley != null && one.Valley.Player)
+            {
+                var me = one.Valley.Player.transform.position; var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; var ear = cam ? cam.transform.position : me;
+                // the swarm's far legs count flat distance, its near legs true distance: one well above or below him, right at the hand-over, was
+                // in neither and went silent (one of 3 = a third of the sound). The hand-over is drawn in until nobody stands in that gap
+                float nearM = Life.settings.bedNearM;
+                for (int go = 0; go <= Swarm.Count; go++)
+                {
+                    bool moved = false;
+                    for (int q = 0; q < Swarm.Count; q++) { if (!Swarm.IsAlive(q)) continue; var d = Swarm.Pos[q] - me; float flat = new Vector2(d.x, d.z).magnitude; if (flat - 0.15f > nearM || d.magnitude + 0.15f <= nearM || flat < 4.5f) continue; nearM = flat - 0.16f; moved = true; }
+                    if (!moved) break;
+                }
+                Life.settings.bedNearM = nearM;
+                float r2 = nearM * nearM; int c = 0; Vector3 mid = Vector3.zero;
+                for (int q = 0; q < Swarm.Count; q++) { if (!Swarm.IsAlive(q)) continue; var p = Swarm.Pos[q]; if ((p - me).sqrMagnitude > r2) continue; c++; mid += p; }
+                if (c > 0)
+                {
+                    mid /= c; float Roll(float d) => Mathf.Clamp01(1f - (d - 2f) / 43f); // the game's placed-sound fade (Core/Sfx: full to 2 m, nothing at 45 m)
+                    float farHeard = Life.settings.farVol * Roll(6.02f), roll = Mathf.Max(0.2f, Roll((mid - ear).magnitude));
+                    Life.settings.bedVol = Mathf.Clamp(Mathf.Max(bedVolWas, farHeard / roll), bedVolWas, 2f);
+                }
+            }
         }
         public Vector3 RoutePoint(int route, float backM, out Vector3 toward)
         {

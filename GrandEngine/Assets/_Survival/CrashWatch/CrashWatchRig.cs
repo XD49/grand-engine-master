@@ -172,7 +172,7 @@ namespace GE.Survival.CrashWatch
             // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
             if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
-            HullNightTick(); AxeTick(); TreeZoneTick();
+            HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
 
@@ -302,13 +302,13 @@ namespace GE.Survival.CrashWatch
 
             // the fires. WORLD-CW-18 (director 12-22: heat stops across the field that burn a good while and die one by one): the Level
             // Designer's own places, each with its own hour, no log fire that lasts the night. Off: the model's points as before
-            int smallN = 0; FirePlan.Clear(); FireNames.Clear(); ModelFires.Clear();
+            int smallN = 0; FirePlan.Clear(); FireNames.Clear(); ModelFires.Clear(); fireOut.Clear(); FiresHeld = 0;
             foreach (var f in firesAt) { var m = f; m.y = G(m.x, m.z); ModelFires.Add(m); }
             FitPlan();
             if (S.planFires && LdOk && S.crashFires != null && S.crashFires.Length > 0)
                 foreach (var cf in S.crashFires)
                 {
-                    var at = Ld(cf.at); FirePoints.Add(at); FireNames.Add(cf.name);
+                    var at = Ld(cf.at); FirePoints.Add(at); FireNames.Add(cf.name); fireOut.Add(cf.outHour);
                     int n = Mathf.Clamp(Mathf.RoundToInt(S.firePiecesBase + S.firePiecesPerSize * cf.size), 2, 10);
                     float cm = BuildSmallFire(at, cf.outHour, n); FirePlan.Add($"{n} pieces of {cm:0.0} cm: flames planned to {Mathf.FloorToInt(cf.outHour):00}:{Mathf.RoundToInt((cf.outHour - Mathf.Floor(cf.outHour)) * 60f):00}");
                 }
@@ -341,6 +341,24 @@ namespace GE.Survival.CrashWatch
         static readonly Vector2[] LdRef = { Vector2.zero, new Vector2(7.2f, -2.4f), new Vector2(16.88f, -3.79f), new Vector2(10.8f, -20f), new Vector2(25f, -16.5f), new Vector2(16.52f, -53.61f), new Vector2(27f, 10f), new Vector2(24.24f, 27.77f), new Vector2(17f, -60f) };
         Vector2 ldC, wC; float ldCos = 1f, ldSin; bool ldFlip; public float LdFitWorstM { get; private set; } public string LdFitNote { get; private set; } = "";
 
+        // CW-18 (Lead 12-23): a crash fire's hour holds. On a slope a few segments of a fire could keep a small flame for an hour or two past
+        // its plan hour (seed 2: F10 to 23:53 against 22:15). fireLateMin game minutes past its hour, what still flames of the wood it was
+        // LAID with burns down to embers (its glow and warm ring run on by the fire's own rule). Wood he puts on it is his: never touched
+        readonly List<float> fireOut = new List<float>(); float fireHourT; public int FiresHeld { get; private set; }
+        void FireHourTick()
+        {
+            if (!CrashLaid || !S.planFires || S.fireLateMin < 0f || fireOut.Count == 0 || one.Clock == null || Time.time - fireHourT < 1f) return; fireHourT = Time.time;
+            float h = one.Clock.HourNow; if (h < 12f) h += 24f; if (h < S.startHour) return;
+            for (int i = 0; i < fireOut.Count && i < FireWood.Count; i++)
+            {
+                float o = fireOut[i]; if (o < 12f) o += 24f; if (h < o + S.fireLateMin / 60f) continue; bool any = false;
+                foreach (var p in FireWood[i]) for (int k = 0; k < p.S.Length; k++) { var g = p.S[k]; if (g.S != SegState.Burning) continue; g.S = SegState.Ember; g.Kg = Mathf.Min(g.Kg, fire.W.Set.emberShare * g.Kg0); p.S[k] = g; any = true; } // down to its glowing share, so the fire's own rule keeps it an ember
+                if (any) FiresHeld++;
+            }
+        }
+        // probe only (never in play): -cwF7 <m> lays F7 this far from the hull fire, on the line it lies on, for the Lead's question
+        static float ProbeF7M { get { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-cwF7"); return i >= 0 && i + 1 < a.Length && float.TryParse(a[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f) ? f : -1f; } }
+        public float F7FromHullM { get; private set; } = -1f;
         public int SolidParts { get; private set; }
         bool Solid(string n) { if (S.solidParts != null) foreach (var s in S.solidParts) if (!string.IsNullOrEmpty(s) && n.StartsWith(s)) return true; return false; }
         public bool LdOk => ModelFires.Count >= 8;
@@ -484,6 +502,10 @@ namespace GE.Survival.CrashWatch
             if (fire.W != w0 || !CrashLaid) yield break;
             if (!PickHullSpot(out var body, out var fAt, out var part)) { HullNightNote = "no standing spot in the hull has room for a fire 1.3 m away: nothing laid"; Debug.LogWarning("CW hull night: " + HullNightNote); yield break; }
             HullBodyAt = body; HullFireAt = fAt; HullPart = part;
+            { int i7 = FireIndex("F7"); if (i7 >= 0 && i7 < FireWood.Count) { float m = ProbeF7M; if (m > 0f && FireWood[i7].Count > 0)
+              { var dir = Flat(FirePoints[i7] - fAt); dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward; var at7 = fAt + dir * m; at7.y = G(at7.x, at7.z); int n7 = FireWood[i7].Count - 2;
+                foreach (var p in FireWood[i7]) { fire.W.Pieces.Remove(p); myWood.Remove(p); } FireWood.RemoveAt(i7); FirePoints[i7] = at7; BuildSmallFire(at7, i7 < fireOut.Count ? fireOut[i7] : 24f, n7); var l7 = FireWood[FireWood.Count - 1]; FireWood.RemoveAt(FireWood.Count - 1); FireWood.Insert(i7, l7); Debug.Log($"CW probe: F7 laid {m:0} m from the hull fire"); }
+              F7FromHullM = Flat(FirePoints[i7] - fAt).magnitude; } }
             // a site fire this near the hull fire is not laid: its place stays in the lists, with no wood
             float taken = 0;
             for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++)

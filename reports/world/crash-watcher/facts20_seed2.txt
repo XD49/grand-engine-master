@@ -1,28 +1,28 @@
 === WORLD-CW-18, seed 2 ===  start 20:00; plan fires ON
   ok   the plan against the laid site, m off per point: wake 0.0  F1 0.0  F2 0.0  F3 0.0  F4 0.0  F5 22.1  F6 0.0  F7 0.0  F8 0.0  (worst of the fitted points 0.0; F5 left out of the fit, the plan and the model differ there)
-  F1: 3 m from the wake spot, 40 m from the hull fire, the next crash fire 25 m off; the ground's own snow there 0.0 m deep; 6 pieces (branch 1.7cm, branch 1.7cm, branch 1.7cm, branch 1.7cm, stick 1.7cm, stick 1.7cm); 4 pieces of 1.7 cm: flames planned to 23:30; at 20:01: 18.1 kW, 12 flame segments; at 1 m he feels +29.5 C (warmth +3.07/s); warm (0 C or more) out to 6 m
-  F3: 31 m from the wake spot, 61 m from the hull fire, the next crash fire 7 m off; the ground's own snow there 0.0 m deep; 9 pieces (branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, twig 1.2cm, twig 1.2cm); 7 pieces of 1.2 cm: flames planned to 22:00; at 20:01: 23.7 kW, 18 flame segments; at 1 m he feels +28.2 C (warmth +2.93/s); warm (0 C or more) out to 10 m
-  F4: 30 m from the wake spot, 50 m from the hull fire, the next crash fire 16 m off; the ground's own snow there 0.0 m deep; 9 pieces (branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, stick 1.6cm, stick 1.6cm); 7 pieces of 1.6 cm: flames planned to 23:00; at 20:01: 25.8 kW, 18 flame segments; at 1 m he feels +28.5 C (warmth +2.97/s); warm (0 C or more) out to 6 m
-  F5: 37 m from the wake spot, 65 m from the hull fire, the next crash fire 7 m off; the ground's own snow there 0.0 m deep; 8 pieces (branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, twig 1.4cm, twig 1.4cm); 6 pieces of 1.4 cm: flames planned to 22:30; at 20:01: 22.4 kW, 16 flame segments; at 1 m he feels +28.0 C (warmth +2.91/s); warm (0 C or more) out to 10 m
-  F6: 25 m from the wake spot, 15 m from the hull fire, the next crash fire 12 m off; the ground's own snow there 0.0 m deep; 8 pieces (branch 1.8cm, branch 1.8cm, branch 1.8cm, branch 1.8cm, branch 1.8cm, branch 1.8cm, stick 1.8cm, stick 1.8cm); 6 pieces of 1.8 cm: flames planned to 23:45; at 20:01: 24.6 kW, 16 flame segments; at 1 m he feels +28.4 C (warmth +2.96/s); warm (0 C or more) out to 6 m
-  F7: 37 m from the wake spot, 6 m from the hull fire, the next crash fire 12 m off; the ground's own snow there 0.0 m deep; 8 pieces (branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, stick 1.9cm, stick 1.9cm); 6 pieces of 1.9 cm: flames planned to 24:00; at 20:01: 24.2 kW, 16 flame segments; at 1 m he feels +28.7 C (warmth +2.98/s); warm (0 C or more) out to 8 m
-  F8: 97 m from the wake spot, 128 m from the hull fire, the next crash fire 63 m off; the ground's own snow there 0.0 m deep; 7 pieces (branch 1cm, branch 1cm, branch 1cm, branch 1cm, branch 1cm, twig 1cm, twig 1cm); 5 pieces of 1.0 cm: flames planned to 21:30; at 20:01: 17.2 kW, 14 flame segments; at 1 m he feels +27.5 C (warmth +2.86/s); warm (0 C or more) out to 5 m
-  F9: 28 m from the wake spot, 65 m from the hull fire, the next crash fire 29 m off; the ground's own snow there 0.5 m deep; 8 pieces (branch 1.1cm, branch 1.1cm, branch 1.1cm, branch 1.1cm, branch 1.1cm, branch 1.1cm, twig 1.1cm, twig 1.1cm); 6 pieces of 1.1 cm: flames planned to 21:45; at 20:01: 19.7 kW, 16 flame segments; at 1 m he feels +29.7 C (warmth +3.09/s); warm (0 C or more) out to 5 m
-  F10: 52 m from the wake spot, 46 m from the hull fire, the next crash fire 31 m off; the ground's own snow there 0.0 m deep; 8 pieces (branch 1.3cm, branch 1.3cm, branch 1.3cm, branch 1.3cm, branch 1.3cm, branch 1.3cm, twig 1.3cm, twig 1.3cm); 6 pieces of 1.3 cm: flames planned to 22:15; at 20:01: 22.1 kW, 16 flame segments; at 1 m he feels +25.4 C (warmth +2.64/s); warm (0 C or more) out to 6 m
+  F1: 3 m from the wake spot, 40 m from the hull fire, the next crash fire 25 m off; the ground's own snow there 0.0 m deep; 6 pieces (branch 1.8cm, branch 1.8cm, branch 1.8cm, branch 1.8cm, stick 1.8cm, stick 1.8cm); 4 pieces of 1.8 cm: flames planned to 23:30; at 20:01: 18.3 kW, 12 flame segments; at 1 m he feels +29.3 C (warmth +3.05/s); warm (0 C or more) out to 6 m
+  F3: 31 m from the wake spot, 61 m from the hull fire, the next crash fire 7 m off; the ground's own snow there 0.0 m deep; 9 pieces (branch 1.3cm, branch 1.3cm, branch 1.3cm, branch 1.3cm, branch 1.3cm, branch 1.3cm, branch 1.3cm, twig 1.3cm, twig 1.3cm); 7 pieces of 1.3 cm: flames planned to 22:00; at 20:01: 24.1 kW, 18 flame segments; at 1 m he feels +28.2 C (warmth +2.93/s); warm (0 C or more) out to 10 m
+  F4: 30 m from the wake spot, 50 m from the hull fire, the next crash fire 16 m off; the ground's own snow there 0.0 m deep; 9 pieces (branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, branch 1.6cm, stick 1.6cm, stick 1.6cm); 7 pieces of 1.6 cm: flames planned to 23:00; at 20:01: 26.2 kW, 18 flame segments; at 1 m he feels +28.5 C (warmth +2.97/s); warm (0 C or more) out to 6 m
+  F5: 37 m from the wake spot, 65 m from the hull fire, the next crash fire 7 m off; the ground's own snow there 0.0 m deep; 8 pieces (branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, twig 1.4cm, twig 1.4cm); 6 pieces of 1.4 cm: flames planned to 22:30; at 20:01: 22.7 kW, 16 flame segments; at 1 m he feels +28.0 C (warmth +2.91/s); warm (0 C or more) out to 10 m
+  F6: 25 m from the wake spot, 15 m from the hull fire, the next crash fire 12 m off; the ground's own snow there 0.0 m deep; 8 pieces (branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, stick 1.9cm, stick 1.9cm); 6 pieces of 1.9 cm: flames planned to 23:45; at 20:01: 24.9 kW, 16 flame segments; at 1 m he feels +28.4 C (warmth +2.96/s); warm (0 C or more) out to 6 m
+  F7: 37 m from the wake spot, 6 m from the hull fire, the next crash fire 12 m off; the ground's own snow there 0.0 m deep; 8 pieces (branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, branch 1.9cm, stick 1.9cm, stick 1.9cm); 6 pieces of 1.9 cm: flames planned to 24:00; at 20:01: 24.5 kW, 16 flame segments; at 1 m he feels +28.7 C (warmth +2.99/s); warm (0 C or more) out to 8 m
+  F8: 97 m from the wake spot, 128 m from the hull fire, the next crash fire 63 m off; the ground's own snow there 0.0 m deep; 7 pieces (branch 1.1cm, branch 1.1cm, branch 1.1cm, branch 1.1cm, branch 1.1cm, twig 1.1cm, twig 1.1cm); 5 pieces of 1.1 cm: flames planned to 21:30; at 20:01: 17.4 kW, 14 flame segments; at 1 m he feels +27.5 C (warmth +2.86/s); warm (0 C or more) out to 5 m
+  F9: 28 m from the wake spot, 65 m from the hull fire, the next crash fire 29 m off; the ground's own snow there 0.5 m deep; 8 pieces (branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, twig 1.2cm, twig 1.2cm); 6 pieces of 1.2 cm: flames planned to 21:45; at 20:01: 20.0 kW, 16 flame segments; at 1 m he feels +29.7 C (warmth +3.09/s); warm (0 C or more) out to 5 m
+  F10: 52 m from the wake spot, 46 m from the hull fire, the next crash fire 31 m off; the ground's own snow there 0.0 m deep; 8 pieces (branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, branch 1.4cm, twig 1.4cm, twig 1.4cm); 6 pieces of 1.4 cm: flames planned to 22:15; at 20:01: 22.4 kW, 16 flame segments; at 1 m he feels +25.4 C (warmth +2.64/s); warm (0 C or more) out to 6 m
   ok   9 of 9 crash fires burn at the start
   the hull fire: hull fire in HULL_Nose (floor under it and the step to his place: 43 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 29 cm, HULL_Nose 43 cm, HULL_Tail 26 cm; his way out passes 1.21 m from the fire; the fire lies 15 cm below his feet; his shelter 0.99 (best in the nose 1.00); most level spot among the well sheltered 43 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 7.7 m from his place (the model's fire point 7, 5.7 m from the hull fire; turned 45 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid; at 1 m he feels +31.3 C; warm out to 10 m; the pile is 4.7 m from the nearest crash fire
-  where he wakes: feels +30.0 C (fire heat +32.3); the axe lies 2.5 m from F1
+  where he wakes: feels +29.7 C (fire heat +32.0); the axe lies 2.5 m from F1
   20:01  Clear, open wind 1.2 m/s, air -2.6 C
-      F1: 18.0 kW, 12 flame / 0 ember segments; at 1 m he feels +29.3 C (warmth +3.05/s); warm (0 C or more) out to 6 m
-      F3: 23.6 kW, 18 flame / 0 ember segments; at 1 m he feels +28.1 C (warmth +2.92/s); warm (0 C or more) out to 10 m
-      F4: 25.7 kW, 18 flame / 0 ember segments; at 1 m he feels +28.4 C (warmth +2.95/s); warm (0 C or more) out to 6 m
-      F5: 22.3 kW, 16 flame / 0 ember segments; at 1 m he feels +27.9 C (warmth +2.91/s); warm (0 C or more) out to 10 m
-      F6: 24.5 kW, 16 flame / 0 ember segments; at 1 m he feels +28.5 C (warmth +2.96/s); warm (0 C or more) out to 6 m
-      F7: 24.1 kW, 16 flame / 0 ember segments; at 1 m he feels +28.6 C (warmth +2.97/s); warm (0 C or more) out to 8 m
-      F8: 17.1 kW, 14 flame / 0 ember segments; at 1 m he feels +27.4 C (warmth +2.85/s); warm (0 C or more) out to 5 m
-      F9: 19.0 kW, 16 flame / 0 ember segments; at 1 m he feels +29.4 C (warmth +3.06/s); warm (0 C or more) out to 5 m
-      F10: 21.6 kW, 16 flame / 0 ember segments; at 1 m he feels +25.2 C (warmth +2.62/s); warm (0 C or more) out to 6 m
-  health at warmth 0, in the open 42 m from the wake spot at 20:08: he feels -13.7 C; warmth would fall -1.30/s; health fell 1.86/s (the game's rule: 1.5 times the warmth loss; read -1.94/s); from 100 he is dead in 54 s
+      F1: 18.3 kW, 12 flame / 0 ember segments; at 1 m he feels +29.3 C (warmth +3.05/s); warm (0 C or more) out to 6 m
+      F3: 23.9 kW, 18 flame / 0 ember segments; at 1 m he feels +28.1 C (warmth +2.93/s); warm (0 C or more) out to 10 m
+      F4: 26.1 kW, 18 flame / 0 ember segments; at 1 m he feels +28.4 C (warmth +2.96/s); warm (0 C or more) out to 6 m
+      F5: 22.7 kW, 16 flame / 0 ember segments; at 1 m he feels +28.0 C (warmth +2.91/s); warm (0 C or more) out to 10 m
+      F6: 24.9 kW, 16 flame / 0 ember segments; at 1 m he feels +28.5 C (warmth +2.97/s); warm (0 C or more) out to 6 m
+      F7: 24.5 kW, 16 flame / 0 ember segments; at 1 m he feels +28.6 C (warmth +2.97/s); warm (0 C or more) out to 8 m
+      F8: 17.4 kW, 14 flame / 0 ember segments; at 1 m he feels +27.4 C (warmth +2.85/s); warm (0 C or more) out to 5 m
+      F9: 19.3 kW, 16 flame / 0 ember segments; at 1 m he feels +29.5 C (warmth +3.06/s); warm (0 C or more) out to 5 m
+      F10: 22.2 kW, 16 flame / 0 ember segments; at 1 m he feels +25.2 C (warmth +2.62/s); warm (0 C or more) out to 6 m
+  health at warmth 0, in the open 42 m from the wake spot at 20:08: he feels -13.7 C; warmth would fall -1.30/s; health fell 1.86/s (the game's rule: 1.5 times the warmth loss; read -1.95/s); from 100 he is dead in 54 s
   ok   health falls at warmth 0
   ok   14 of 14 places to search laid with Art's grey models; 9 of the model's orange markers put away; 5 ammo cases (a tap) from the same table
       seat row: crewman (CF_Crewman_Slumped; 7 m from the wake spot, on the snow): holds [coat]; held F 1.8 s from 1.3 m: searched; got [coat]; the game said: found: coat
@@ -31,16 +31,16 @@
       nose: radio operator (CF_Crewman_Slumped; 42 m from the wake spot, on the snow): holds [flare]; held F 1.8 s from 1.3 m: searched; got [flare]; the game said: found: flare
       nose: pilot (CF_Crewman_Side; 43 m from the wake spot, on a wreck floor): holds [tin, cloth]; held F 1.8 s from 1.3 m: searched; got [tin, cloth]; the game said: found: tin, cloth
   20:30  Clear, open wind 0.5 m/s, air -14.5 C
-      F1: 15.7 kW, 12 flame / 0 ember segments; at 1 m he feels +18.7 C (warmth +1.95/s); warm (0 C or more) out to 5 m
-      F3: 19.0 kW, 18 flame / 0 ember segments; at 1 m he feels +18.0 C (warmth +1.87/s); warm (0 C or more) out to 9 m
-      F4: 22.4 kW, 18 flame / 0 ember segments; at 1 m he feels +18.0 C (warmth +1.87/s); warm (0 C or more) out to 6 m
-      F5: 18.5 kW, 16 flame / 0 ember segments; at 1 m he feels +17.8 C (warmth +1.86/s); warm (0 C or more) out to 10 m
-      F6: 21.3 kW, 16 flame / 0 ember segments; at 1 m he feels +18.1 C (warmth +1.89/s); warm (0 C or more) out to 5 m
-      F7: 21.9 kW, 16 flame / 0 ember segments; at 1 m he feels +18.3 C (warmth +1.90/s); warm (0 C or more) out to 8 m
-      F8: 12.8 kW, 14 flame / 0 ember segments; at 1 m he feels +17.2 C (warmth +1.79/s); warm (0 C or more) out to 5 m
-      F9: 15.9 kW, 16 flame / 0 ember segments; at 1 m he feels +18.7 C (warmth +1.94/s); warm (0 C or more) out to 5 m
-      F10: 15.2 kW, 16 flame / 0 ember segments; at 1 m he feels +15.5 C (warmth +1.61/s); warm (0 C or more) out to 5 m
-      under the wing: crewman (CF_Crewman_Side; 32 m from the wake spot, on the snow): holds [cloth]; held F 1.8 s from 1.3 m: searched; got [cloth]; the game said: found: cloth
+      F1: 16.0 kW, 12 flame / 0 ember segments; at 1 m he feels +18.8 C (warmth +1.95/s); warm (0 C or more) out to 6 m
+      F3: 19.5 kW, 18 flame / 0 ember segments; at 1 m he feels +18.0 C (warmth +1.87/s); warm (0 C or more) out to 9 m
+      F4: 22.9 kW, 18 flame / 0 ember segments; at 1 m he feels +18.0 C (warmth +1.87/s); warm (0 C or more) out to 6 m
+      F5: 19.0 kW, 16 flame / 0 ember segments; at 1 m he feels +17.8 C (warmth +1.86/s); warm (0 C or more) out to 10 m
+      F6: 21.9 kW, 16 flame / 0 ember segments; at 1 m he feels +18.1 C (warmth +1.88/s); warm (0 C or more) out to 5 m
+      F7: 22.3 kW, 16 flame / 0 ember segments; at 1 m he feels +18.3 C (warmth +1.90/s); warm (0 C or more) out to 8 m
+      F8: 13.2 kW, 14 flame / 0 ember segments; at 1 m he feels +17.2 C (warmth +1.79/s); warm (0 C or more) out to 5 m
+      F9: 16.3 kW, 16 flame / 0 ember segments; at 1 m he feels +18.7 C (warmth +1.94/s); warm (0 C or more) out to 5 m
+      F10: 14.7 kW, 16 flame / 0 ember segments; at 1 m he feels +15.6 C (warmth +1.62/s); warm (0 C or more) out to 5 m
+      under the wing: crewman (CF_Crewman_Side; 32 m from the wake spot, on the snow): holds [cloth]; held F 1.8 s from 1.4 m: searched; got [cloth]; the game said: found: cloth
       by the engine: crewman (CF_Crewman_Slumped; 34 m from the wake spot, on the snow): holds [cloth]; held F 1.8 s from 1.3 m: searched; got [cloth]; the game said: found: cloth
       galley: locker (CF_Locker_Down; 35 m from the wake spot, on the snow): holds [blanket]; held F 1.8 s from 1.3 m: searched; got [blanket]; the game said: found: blanket
       kit bag, south-east (CF_KitBag; 43 m from the wake spot, on the snow): holds [cloth]; held F 1.8 s from 1.5 m: searched; got [cloth]; the game said: found: cloth
@@ -48,15 +48,15 @@
       kit bag, east (CF_KitBag; 47 m from the wake spot, laid 1.0 m aside, on a wreck floor): holds [cloth]; held F 1.8 s from 1.3 m: searched; got [cloth]; the game said: found: cloth
       kit bag, far south (CF_KitBag; 84 m from the wake spot, on the snow): holds [cloth]; held F 1.8 s from 1.3 m: searched; got [cloth]; the game said: found: cloth
   21:00  Clear, open wind 0.5 m/s, air -15.5 C
-      F1: 14.1 kW, 12 flame / 0 ember segments; at 1 m he feels +17.7 C (warmth +1.84/s); warm (0 C or more) out to 5 m
-      F3: 15.1 kW, 18 flame / 0 ember segments; at 1 m he feels +16.9 C (warmth +1.76/s); warm (0 C or more) out to 8 m
-      F4: 19.6 kW, 18 flame / 0 ember segments; at 1 m he feels +16.9 C (warmth +1.76/s); warm (0 C or more) out to 6 m
-      F5: 15.7 kW, 16 flame / 0 ember segments; at 1 m he feels +16.8 C (warmth +1.74/s); warm (0 C or more) out to 9 m
-      F6: 19.7 kW, 16 flame / 0 ember segments; at 1 m he feels +17.1 C (warmth +1.78/s); warm (0 C or more) out to 5 m
-      F7: 20.0 kW, 16 flame / 0 ember segments; at 1 m he feels +17.3 C (warmth +1.80/s); warm (0 C or more) out to 8 m
-      F8: 8.6 kW, 14 flame / 0 ember segments; at 1 m he feels +16.3 C (warmth +1.70/s); warm (0 C or more) out to 5 m
-      F9: 12.7 kW, 16 flame / 0 ember segments; at 1 m he feels +17.6 C (warmth +1.83/s); warm (0 C or more) out to 4 m
-      F10: 12.6 kW, 16 flame / 0 ember segments; at 1 m he feels +14.3 C (warmth +1.49/s); warm (0 C or more) out to 5 m
+      F1: 14.5 kW, 12 flame / 0 ember segments; at 1 m he feels +17.7 C (warmth +1.84/s); warm (0 C or more) out to 5 m
+      F3: 15.8 kW, 18 flame / 0 ember segments; at 1 m he feels +16.9 C (warmth +1.76/s); warm (0 C or more) out to 8 m
+      F4: 20.2 kW, 18 flame / 0 ember segments; at 1 m he feels +16.9 C (warmth +1.76/s); warm (0 C or more) out to 6 m
+      F5: 16.3 kW, 16 flame / 0 ember segments; at 1 m he feels +16.8 C (warmth +1.75/s); warm (0 C or more) out to 9 m
+      F6: 20.1 kW, 16 flame / 0 ember segments; at 1 m he feels +17.1 C (warmth +1.77/s); warm (0 C or more) out to 5 m
+      F7: 20.5 kW, 16 flame / 0 ember segments; at 1 m he feels +17.3 C (warmth +1.80/s); warm (0 C or more) out to 8 m
+      F8: 9.1 kW, 14 flame / 0 ember segments; at 1 m he feels +16.4 C (warmth +1.70/s); warm (0 C or more) out to 5 m
+      F9: 13.3 kW, 16 flame / 0 ember segments; at 1 m he feels +17.6 C (warmth +1.83/s); warm (0 C or more) out to 4 m
+      F10: 14.7 kW, 16 flame / 0 ember segments; at 1 m he feels +14.8 C (warmth +1.54/s); warm (0 C or more) out to 6 m
       kit bag, west (CF_KitBag; 50 m from the wake spot, on the snow): holds [cloth]; held F 1.8 s from 1.3 m: searched; got [cloth]; the game said: found: cloth
       kit bag, north-east (CF_KitBag; 65 m from the wake spot, on the snow): holds [cloth]; held F 1.8 s from 1.3 m: searched; got [cloth]; the game said: found: cloth
   ok   14 of 14 searched by a held F; 0 gave way before 1.0 s (the hold is 1.5 s)
@@ -72,25 +72,25 @@
         MRK_Bench_CrateB (0.1 m off; top 1.3 m over the ground; solid)
         DEB_Mid_Crate1 (3.2 m off; top 2.6 m over the ground; solid)
   21:30  Clear, open wind 0.5 m/s, air -16.5 C
-      F1: 12.6 kW, 12 flame / 0 ember segments; at 1 m he feels +16.7 C (warmth +1.74/s); warm (0 C or more) out to 5 m
-      F3: 11.3 kW, 18 flame / 0 ember segments; at 1 m he feels +15.9 C (warmth +1.65/s); warm (0 C or more) out to 8 m
-      F4: 16.9 kW, 18 flame / 0 ember segments; at 1 m he feels +16.0 C (warmth +1.66/s); warm (0 C or more) out to 5 m
-      F5: 12.8 kW, 16 flame / 0 ember segments; at 1 m he feels +15.8 C (warmth +1.64/s); warm (0 C or more) out to 9 m
-      F6: 17.5 kW, 16 flame / 0 ember segments; at 1 m he feels +16.1 C (warmth +1.68/s); warm (0 C or more) out to 5 m
-      F7: 18.1 kW, 16 flame / 0 ember segments; at 1 m he feels +16.4 C (warmth +1.70/s); warm (0 C or more) out to 7 m
-      F8: 3.4 kW, 2 flame / 12 ember segments; at 1 m he feels +10.9 C (warmth +1.13/s); warm (0 C or more) out to 4 m
-      F9: 9.2 kW, 16 flame / 0 ember segments; at 1 m he feels +16.5 C (warmth +1.71/s); warm (0 C or more) out to 4 m
-      F10: 10.0 kW, 16 flame / 0 ember segments; at 1 m he feels +13.0 C (warmth +1.35/s); warm (0 C or more) out to 5 m
+      F1: 13.0 kW, 12 flame / 0 ember segments; at 1 m he feels +16.7 C (warmth +1.74/s); warm (0 C or more) out to 5 m
+      F3: 12.1 kW, 18 flame / 0 ember segments; at 1 m he feels +15.9 C (warmth +1.66/s); warm (0 C or more) out to 8 m
+      F4: 17.6 kW, 18 flame / 0 ember segments; at 1 m he feels +15.9 C (warmth +1.66/s); warm (0 C or more) out to 6 m
+      F5: 13.5 kW, 16 flame / 0 ember segments; at 1 m he feels +15.8 C (warmth +1.65/s); warm (0 C or more) out to 9 m
+      F6: 18.0 kW, 16 flame / 0 ember segments; at 1 m he feels +16.1 C (warmth +1.68/s); warm (0 C or more) out to 5 m
+      F7: 18.7 kW, 16 flame / 0 ember segments; at 1 m he feels +16.4 C (warmth +1.71/s); warm (0 C or more) out to 7 m
+      F8: 3.9 kW, 2 flame / 12 ember segments; at 1 m he feels +12.2 C (warmth +1.27/s); warm (0 C or more) out to 4 m
+      F9: 9.9 kW, 16 flame / 0 ember segments; at 1 m he feels +16.5 C (warmth +1.72/s); warm (0 C or more) out to 4 m
+      F10: 11.8 kW, 16 flame / 0 ember segments; at 1 m he feels +13.0 C (warmth +1.36/s); warm (0 C or more) out to 6 m
   22:00  Clear, open wind 0.5 m/s, air -17.3 C
-      F1: 11.0 kW, 12 flame / 0 ember segments; at 1 m he feels +15.9 C (warmth +1.65/s); warm (0 C or more) out to 5 m
-      F3: 4.7 kW, 0 flame / 18 ember segments; at 1 m he feels +13.2 C (warmth +1.37/s); warm (0 C or more) out to 7 m
-      F4: 14.1 kW, 18 flame / 0 ember segments; at 1 m he feels +15.2 C (warmth +1.58/s); warm (0 C or more) out to 5 m
-      F5: 9.9 kW, 16 flame / 0 ember segments; at 1 m he feels +14.9 C (warmth +1.55/s); warm (0 C or more) out to 5 m
-      F6: 15.6 kW, 16 flame / 0 ember segments; at 1 m he feels +15.3 C (warmth +1.60/s); warm (0 C or more) out to 5 m
-      F7: 16.2 kW, 16 flame / 0 ember segments; at 1 m he feels +15.6 C (warmth +1.62/s); warm (0 C or more) out to 7 m
-      F8: 1.8 kW, 0 flame / 14 ember segments; at 1 m he feels +0.4 C (warmth +0.04/s); warm (0 C or more) out to 1 m
-      F9: 3.6 kW, 0 flame / 16 ember segments; at 1 m he feels +11.9 C (warmth +1.24/s); warm (0 C or more) out to 3 m
-      F10: 5.3 kW, 7 flame / 9 ember segments; at 1 m he feels +10.2 C (warmth +1.06/s); warm (0 C or more) out to 4 m
+      F1: 11.6 kW, 12 flame / 0 ember segments; at 1 m he feels +15.9 C (warmth +1.65/s); warm (0 C or more) out to 5 m
+      F3: 5.4 kW, 0 flame / 18 ember segments; at 1 m he feels +13.8 C (warmth +1.43/s); warm (0 C or more) out to 7 m
+      F4: 14.9 kW, 18 flame / 0 ember segments; at 1 m he feels +15.1 C (warmth +1.57/s); warm (0 C or more) out to 5 m
+      F5: 10.7 kW, 16 flame / 0 ember segments; at 1 m he feels +14.9 C (warmth +1.55/s); warm (0 C or more) out to 7 m
+      F6: 16.0 kW, 16 flame / 0 ember segments; at 1 m he feels +15.3 C (warmth +1.59/s); warm (0 C or more) out to 5 m
+      F7: 16.9 kW, 16 flame / 0 ember segments; at 1 m he feels +16.3 C (warmth +1.69/s); warm (0 C or more) out to 7 m
+      F8: 2.0 kW, 0 flame / 14 ember segments; at 1 m he feels +2.3 C (warmth +0.24/s); warm (0 C or more) out to 3 m
+      F9: 4.2 kW, 0 flame / 16 ember segments; at 1 m he feels +13.1 C (warmth +1.36/s); warm (0 C or more) out to 3 m
+      F10: 8.9 kW, 16 flame / 0 ember segments; at 1 m he feels +11.1 C (warmth +1.16/s); warm (0 C or more) out to 7 m
       the bot walks at it with W held and taps of Space: from 315 degrees, 4.5 m out: he rose 0.83 m and stood 0.83 m over where he started, 1.0 m from the top, after 1.5 s with no key
   ok   fight spot 1, the bench stack by the hold: he gets onto it and stands (0.83 m up; the plan wants 0.9)
   fight spot 2, the snow bank the nose dug into (plan 33, 32; 46 m from the wake spot): the plan says 1.9 m up. In the game: the snow there is 0.4 m deep; the first solid surface from above is 2.25 m over the ground (BERM_NoseBank); the solid place within 3 m nearest the plan's height that a body fits on is 1.90 m over the snow under it; 4 model parts made solid for the fight spots; model parts within 3.5 m:
@@ -98,80 +98,81 @@
         BERM_E_08 (0.3 m off; top -0.1 m over the ground; NOT solid, he walks through it)
         DEB_Panel_28 (3.0 m off; top -1.4 m over the ground; solid)
   22:30  Clear, open wind 0.5 m/s, air -17.9 C
-      F1: 9.5 kW, 12 flame / 0 ember segments; at 1 m he feels +15.0 C (warmth +1.57/s); warm (0 C or more) out to 5 m
-      F3: 2.7 kW, 0 flame / 18 ember segments; at 1 m he feels +6.9 C (warmth +0.71/s); warm (0 C or more) out to 3 m
-      F4: 11.4 kW, 18 flame / 0 ember segments; at 1 m he feels +14.4 C (warmth +1.49/s); warm (0 C or more) out to 5 m
-      F5: 4.5 kW, 0 flame / 16 ember segments; at 1 m he feels +12.0 C (warmth +1.25/s); warm (0 C or more) out to 4 m
-      F6: 13.7 kW, 16 flame / 0 ember segments; at 1 m he feels +14.6 C (warmth +1.52/s); warm (0 C or more) out to 5 m
-      F7: 14.3 kW, 16 flame / 0 ember segments; at 1 m he feels +14.9 C (warmth +1.55/s); warm (0 C or more) out to 7 m
-      F8: 0.8 kW, 0 flame / 14 ember segments; at 1 m he feels -10.1 C (warmth -1.05/s); warm (0 C or more) out to 0 m
-      F9: 2.1 kW, 0 flame / 16 ember segments; at 1 m he feels +3.3 C (warmth +0.35/s); warm (0 C or more) out to 2 m
-      F10: 3.9 kW, 5 flame / 11 ember segments; at 1 m he feels +3.9 C (warmth +0.41/s); warm (0 C or more) out to 3 m
-      the bot walks at it with W held and taps of Space: from 0 degrees, 4.5 m out: he rose 3.91 m and stood 3.99 m over where he started, 0.3 m from the top, after 1.5 s with no key
-  ok   fight spot 2, the snow bank the nose dug into: he gets onto it and stands (3.99 m up; the plan wants 1.9)
+      F1: 10.1 kW, 12 flame / 0 ember segments; at 1 m he feels +15.1 C (warmth +1.57/s); warm (0 C or more) out to 5 m
+      F3: 3.2 kW, 0 flame / 18 ember segments; at 1 m he feels +9.1 C (warmth +0.94/s); warm (0 C or more) out to 3 m
+      F4: 12.3 kW, 18 flame / 0 ember segments; at 1 m he feels +14.4 C (warmth +1.49/s); warm (0 C or more) out to 5 m
+      F5: 5.1 kW, 0 flame / 16 ember segments; at 1 m he feels +12.7 C (warmth +1.33/s); warm (0 C or more) out to 4 m
+      F6: 14.1 kW, 16 flame / 0 ember segments; at 1 m he feels +14.6 C (warmth +1.52/s); warm (0 C or more) out to 5 m
+      F7: 14.4 kW, 16 flame / 0 ember segments; at 1 m he feels +15.0 C (warmth +1.56/s); warm (0 C or more) out to 7 m
+      F8: 1.0 kW, 0 flame / 14 ember segments; at 1 m he feels -8.7 C (warmth -0.90/s); warm (0 C or more) out to 0 m
+      F9: 2.5 kW, 0 flame / 16 ember segments; at 1 m he feels +6.2 C (warmth +0.64/s); warm (0 C or more) out to 2 m
+      F10: 4.2 kW, 0 flame / 16 ember segments; at 1 m he feels +1.9 C (warmth +0.20/s); warm (0 C or more) out to 2 m
+      the bot walks at it with W held and taps of Space: from 0 degrees, 4.5 m out: he rose 3.94 m and stood 3.98 m over where he started, 0.3 m from the top, after 1.5 s with no key
+  ok   fight spot 2, the snow bank the nose dug into: he gets onto it and stands (3.98 m up; the plan wants 1.9)
   the fires, every half hour (the probe keeps him alive; nobody feeds anything):
   23:00  Clear, open wind 0.5 m/s, air -18.5 C
-      F1: 7.9 kW, 12 flame / 0 ember segments; at 1 m he feels +14.3 C (warmth +1.48/s); warm (0 C or more) out to 5 m
-      F3: 1.5 kW, 0 flame / 18 ember segments; at 1 m he feels +12.9 C (warmth +1.34/s); warm (0 C or more) out to 3 m
-      F4: 5.5 kW, 0 flame / 18 ember segments; at 1 m he feels +12.5 C (warmth +1.30/s); warm (0 C or more) out to 4 m
-      F5: 2.8 kW, 0 flame / 16 ember segments; at 1 m he feels +6.8 C (warmth +0.71/s); warm (0 C or more) out to 3 m
-      F6: 11.7 kW, 16 flame / 0 ember segments; at 1 m he feels +14.0 C (warmth +1.45/s); warm (0 C or more) out to 5 m
-      F7: 12.4 kW, 16 flame / 0 ember segments; at 1 m he feels +14.3 C (warmth +1.49/s); warm (0 C or more) out to 6 m
-      F8: 0.1 kW, 0 flame / 1 ember segments; at 1 m he feels -18.9 C (warmth -1.96/s); warm (0 C or more) out to 0 m
-      F9: 1.1 kW, 0 flame / 16 ember segments; at 1 m he feels -6.7 C (warmth -0.69/s); warm (0 C or more) out to 0 m
-      F10: 2.8 kW, 4 flame / 12 ember segments; at 1 m he feels -5.2 C (warmth -0.54/s); warm (0 C or more) out to 0 m
+      F1: 8.6 kW, 12 flame / 0 ember segments; at 1 m he feels +14.4 C (warmth +1.50/s); warm (0 C or more) out to 5 m
+      F3: 1.8 kW, 0 flame / 18 ember segments; at 1 m he feels +12.6 C (warmth +1.31/s); warm (0 C or more) out to 3 m
+      F4: 6.2 kW, 0 flame / 18 ember segments; at 1 m he feels +12.9 C (warmth +1.34/s); warm (0 C or more) out to 4 m
+      F5: 3.3 kW, 0 flame / 16 ember segments; at 1 m he feels +8.9 C (warmth +0.93/s); warm (0 C or more) out to 3 m
+      F6: 12.1 kW, 16 flame / 0 ember segments; at 1 m he feels +14.0 C (warmth +1.45/s); warm (0 C or more) out to 5 m
+      F7: 12.8 kW, 16 flame / 0 ember segments; at 1 m he feels +14.4 C (warmth +1.49/s); warm (0 C or more) out to 6 m
+      F8: 0.1 kW, 0 flame / 2 ember segments; at 1 m he feels -18.5 C (warmth -1.93/s); warm (0 C or more) out to 0 m
+      F9: 1.4 kW, 0 flame / 16 ember segments; at 1 m he feels -3.9 C (warmth -0.40/s); warm (0 C or more) out to 0 m
+      F10: 2.5 kW, 0 flame / 16 ember segments; at 1 m he feels -6.8 C (warmth -0.71/s); warm (0 C or more) out to 0 m
   23:30  Clear, open wind 0.5 m/s, air -19.0 C
-      F1: 4.1 kW, 0 flame / 12 ember segments; at 1 m he feels +11.3 C (warmth +1.17/s); warm (0 C or more) out to 4 m
-      F3: 0.9 kW, 0 flame / 18 ember segments; at 1 m he feels +11.3 C (warmth +1.18/s); warm (0 C or more) out to 3 m
-      F4: 3.8 kW, 0 flame / 18 ember segments; at 1 m he feels +9.7 C (warmth +1.01/s); warm (0 C or more) out to 4 m
-      F5: 1.8 kW, 0 flame / 16 ember segments; at 1 m he feels -0.9 C (warmth -0.09/s); warm (0 C or more) out to 0 m
-      F6: 9.8 kW, 16 flame / 0 ember segments; at 1 m he feels +13.4 C (warmth +1.39/s); warm (0 C or more) out to 4 m
-      F7: 10.4 kW, 16 flame / 0 ember segments; at 1 m he feels +13.8 C (warmth +1.43/s); warm (0 C or more) out to 6 m
+      F1: 7.1 kW, 12 flame / 0 ember segments; at 1 m he feels +13.6 C (warmth +1.41/s); warm (0 C or more) out to 4 m
+      F3: 1.1 kW, 0 flame / 18 ember segments; at 1 m he feels +10.7 C (warmth +1.12/s); warm (0 C or more) out to 3 m
+      F4: 4.4 kW, 0 flame / 18 ember segments; at 1 m he feels +10.9 C (warmth +1.13/s); warm (0 C or more) out to 4 m
+      F5: 2.2 kW, 0 flame / 16 ember segments; at 1 m he feels +2.2 C (warmth +0.23/s); warm (0 C or more) out to 2 m
+      F6: 10.2 kW, 16 flame / 0 ember segments; at 1 m he feels +13.4 C (warmth +1.39/s); warm (0 C or more) out to 4 m
+      F7: 11.0 kW, 16 flame / 0 ember segments; at 1 m he feels +13.8 C (warmth +1.44/s); warm (0 C or more) out to 6 m
       F8: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -19.9 C (warmth -2.07/s); warm (0 C or more) out to 0 m
-      F9: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -19.0 C (warmth -1.98/s); warm (0 C or more) out to 0 m
-      F10: 2.1 kW, 4 flame / 12 ember segments; at 1 m he feels -12.2 C (warmth -1.27/s); warm (0 C or more) out to 0 m
+      F9: 0.8 kW, 0 flame / 16 ember segments; at 1 m he feels -10.6 C (warmth -1.10/s); warm (0 C or more) out to 0 m
+      F10: 1.5 kW, 0 flame / 16 ember segments; at 1 m he feels -12.9 C (warmth -1.34/s); warm (0 C or more) out to 0 m
   00:00  Blizzard, open wind 3.9 m/s, air -19.4 C
-      F1: 3.2 kW, 0 flame / 12 ember segments; at 1 m he feels -1.5 C (warmth -0.16/s); warm (0 C or more) out to 0 m
-      F3: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -15.5 C (warmth -1.62/s); warm (0 C or more) out to 0 m
-      F4: 3.0 kW, 0 flame / 18 ember segments; at 1 m he feels -6.2 C (warmth -0.65/s); warm (0 C or more) out to 0 m
-      F5: 1.4 kW, 0 flame / 16 ember segments; at 1 m he feels -17.3 C (warmth -1.80/s); warm (0 C or more) out to 0 m
-      F6: 5.2 kW, 0 flame / 16 ember segments; at 1 m he feels -2.6 C (warmth -0.27/s); warm (0 C or more) out to 0 m
-      F7: 6.0 kW, 1 flame / 15 ember segments; at 1 m he feels +3.1 C (warmth +0.33/s); warm (0 C or more) out to 4 m
+      F1: 3.8 kW, 0 flame / 12 ember segments; at 1 m he feels -0.1 C (warmth -0.01/s); warm (0 C or more) out to 0 m
+      F3: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -15.3 C (warmth -1.59/s); warm (0 C or more) out to 0 m
+      F4: 3.6 kW, 0 flame / 18 ember segments; at 1 m he feels -4.8 C (warmth -0.50/s); warm (0 C or more) out to 0 m
+      F5: 1.7 kW, 0 flame / 16 ember segments; at 1 m he feels -14.8 C (warmth -1.54/s); warm (0 C or more) out to 0 m
+      F6: 6.0 kW, 0 flame / 16 ember segments; at 1 m he feels -2.3 C (warmth -0.24/s); warm (0 C or more) out to 0 m
+      F7: 9.3 kW, 14 flame / 2 ember segments; at 1 m he feels +3.8 C (warmth +0.40/s); warm (0 C or more) out to 4 m
       F8: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -28.6 C (warmth -2.97/s); warm (0 C or more) out to 0 m
       F9: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -24.7 C (warmth -2.57/s); warm (0 C or more) out to 0 m
-      F10: 1.6 kW, 2 flame / 4 ember segments; at 1 m he feels -30.5 C (warmth -3.18/s); warm (0 C or more) out to 0 m
+      F10: 1.2 kW, 0 flame / 16 ember segments; at 1 m he feels -27.3 C (warmth -2.84/s); warm (0 C or more) out to 0 m
   00:30  Blizzard, open wind 6.0 m/s, air -19.7 C
-      F1: 2.2 kW, 0 flame / 12 ember segments; at 1 m he feels -10.3 C (warmth -1.07/s); warm (0 C or more) out to 0 m
-      F3: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -20.7 C (warmth -2.15/s); warm (0 C or more) out to 0 m
-      F4: 1.6 kW, 0 flame / 18 ember segments; at 1 m he feels -18.7 C (warmth -1.94/s); warm (0 C or more) out to 0 m
+      F1: 2.7 kW, 0 flame / 12 ember segments; at 1 m he feels -8.0 C (warmth -0.83/s); warm (0 C or more) out to 0 m
+      F3: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -20.5 C (warmth -2.13/s); warm (0 C or more) out to 0 m
+      F4: 1.9 kW, 0 flame / 18 ember segments; at 1 m he feels -16.4 C (warmth -1.70/s); warm (0 C or more) out to 0 m
       F5: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -30.1 C (warmth -3.13/s); warm (0 C or more) out to 0 m
-      F6: 3.8 kW, 0 flame / 16 ember segments; at 1 m he feels -9.8 C (warmth -1.02/s); warm (0 C or more) out to 0 m
-      F7: 4.3 kW, 0 flame / 16 ember segments; at 1 m he feels -2.6 C (warmth -0.27/s); warm (0 C or more) out to 0 m
+      F6: 4.0 kW, 0 flame / 16 ember segments; at 1 m he feels -9.5 C (warmth -0.99/s); warm (0 C or more) out to 0 m
+      F7: 5.0 kW, 0 flame / 16 ember segments; at 1 m he feels -1.9 C (warmth -0.20/s); warm (0 C or more) out to 0 m
       F8: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -31.1 C (warmth -3.23/s); warm (0 C or more) out to 0 m
       F9: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -26.9 C (warmth -2.80/s); warm (0 C or more) out to 0 m
-      F10: 0.8 kW, 2 flame / 2 ember segments; at 1 m he feels -34.1 C (warmth -3.55/s); warm (0 C or more) out to 0 m
+      F10: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -34.1 C (warmth -3.55/s); warm (0 C or more) out to 0 m
   01:00  Blizzard, open wind 6.0 m/s, air -20.0 C
-      F1: 1.4 kW, 0 flame / 12 ember segments; at 1 m he feels -16.1 C (warmth -1.68/s); warm (0 C or more) out to 0 m
-      F3: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -21.8 C (warmth -2.26/s); warm (0 C or more) out to 0 m
+      F1: 1.8 kW, 0 flame / 12 ember segments; at 1 m he feels -13.0 C (warmth -1.35/s); warm (0 C or more) out to 0 m
+      F3: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -21.6 C (warmth -2.25/s); warm (0 C or more) out to 0 m
       F4: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -29.3 C (warmth -3.05/s); warm (0 C or more) out to 0 m
       F5: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -30.4 C (warmth -3.16/s); warm (0 C or more) out to 0 m
-      F6: 2.6 kW, 0 flame / 16 ember segments; at 1 m he feels -13.3 C (warmth -1.38/s); warm (0 C or more) out to 0 m
-      F7: 2.8 kW, 0 flame / 16 ember segments; at 1 m he feels -6.4 C (warmth -0.66/s); warm (0 C or more) out to 0 m
+      F6: 2.5 kW, 0 flame / 16 ember segments; at 1 m he feels -13.8 C (warmth -1.44/s); warm (0 C or more) out to 0 m
+      F7: 3.4 kW, 0 flame / 16 ember segments; at 1 m he feels -4.4 C (warmth -0.46/s); warm (0 C or more) out to 0 m
       F8: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -31.4 C (warmth -3.26/s); warm (0 C or more) out to 0 m
       F9: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -27.2 C (warmth -2.83/s); warm (0 C or more) out to 0 m
-      F10: 0.7 kW, 0 flame / 2 ember segments; at 1 m he feels -34.5 C (warmth -3.59/s); warm (0 C or more) out to 0 m
+      F10: 0.0 kW, 0 flame / 0 ember segments; at 1 m he feels -34.5 C (warmth -3.59/s); warm (0 C or more) out to 0 m
   each crash fire, planned against what happened (nobody fed it):
-      F1: 4 pieces of 1.7 cm: flames planned to 23:30; at 20:00 18.1 kW, +29.5 C at 1 m, warm out to 6 m; flames ended 23:26; warm ring under 2 m from 00:01; no glow at all from - (still glowing at the end)
-      F3: 7 pieces of 1.2 cm: flames planned to 22:00; at 20:00 23.7 kW, +28.2 C at 1 m, warm out to 10 m; flames ended 21:53; warm ring under 2 m from 23:42; no glow at all from 23:50
-      F4: 7 pieces of 1.6 cm: flames planned to 23:00; at 20:00 25.8 kW, +28.5 C at 1 m, warm out to 6 m; flames ended 22:49; warm ring under 2 m from 23:52; no glow at all from 00:45
-      F5: 6 pieces of 1.4 cm: flames planned to 22:30; at 20:00 22.4 kW, +28.0 C at 1 m, warm out to 10 m; flames ended 22:18; warm ring under 2 m from 23:33; no glow at all from 00:13
-      F6: 6 pieces of 1.8 cm: flames planned to 23:45; at 20:00 24.6 kW, +28.4 C at 1 m, warm out to 6 m; flames ended 23:46; warm ring under 2 m from 00:01; no glow at all from - (still glowing at the end)
-      F7: 6 pieces of 1.9 cm: flames planned to 24:00; at 20:00 24.2 kW, +28.7 C at 1 m, warm out to 8 m; flames ended 00:06; warm ring under 2 m from 00:11; no glow at all from - (still glowing at the end)
-      F8: 5 pieces of 1.0 cm: flames planned to 21:30; at 20:00 17.2 kW, +27.5 C at 1 m, warm out to 5 m; flames ended 21:54; warm ring under 2 m from 22:06; no glow at all from 23:13
-      F9: 6 pieces of 1.1 cm: flames planned to 21:45; at 20:00 19.7 kW, +29.7 C at 1 m, warm out to 5 m; flames ended 21:45; warm ring under 2 m from 22:35; no glow at all from 23:28
-      F10: 6 pieces of 1.3 cm: flames planned to 22:15; at 20:00 22.1 kW, +25.4 C at 1 m, warm out to 6 m; flames ended 00:46; warm ring under 2 m from 22:45; no glow at all from - (still glowing at the end)
-  ok   no crash fire has flames at 01:00 (0 still do)
-  one cold wreck piece laid on a dead fire (F3) at 22:36, 43 game minutes after its flames ended (18 ember segments, 2.4 kW): in flame after 9 s
-  a second one, later (F8 at 23:13, 79 game minutes after its flames ended (0 ember segments, 0.0 kW)): did NOT catch in 89 s
+      F1: 4 pieces of 1.8 cm: flames planned to 23:30; at 20:00 18.3 kW, +29.3 C at 1 m, warm out to 6 m; flames ended 23:40; warm ring under 2 m from 00:01; no glow at all from - (still glowing at the end)
+      F3: 7 pieces of 1.3 cm: flames planned to 22:00; at 20:00 24.1 kW, +28.2 C at 1 m, warm out to 10 m; flames ended 21:57; warm ring under 2 m from 23:52; no glow at all from 23:59
+      F4: 7 pieces of 1.6 cm: flames planned to 23:00; at 20:00 26.2 kW, +28.5 C at 1 m, warm out to 6 m; flames ended 22:57; warm ring under 2 m from 23:52; no glow at all from 00:54
+      F5: 6 pieces of 1.4 cm: flames planned to 22:30; at 20:00 22.7 kW, +28.0 C at 1 m, warm out to 10 m; flames ended 22:27; warm ring under 2 m from 23:42; no glow at all from 00:19
+      F6: 6 pieces of 1.9 cm: flames planned to 23:45; at 20:00 24.9 kW, +28.4 C at 1 m, warm out to 6 m; flames ended 23:55; warm ring under 2 m from 00:01; no glow at all from - (still glowing at the end)
+      F7: 6 pieces of 1.9 cm: flames planned to 24:00; at 20:00 24.5 kW, +28.7 C at 1 m, warm out to 8 m; flames ended 00:11; warm ring under 2 m from 00:11; no glow at all from - (still glowing at the end)
+      F8: 5 pieces of 1.1 cm: flames planned to 21:30; at 20:00 17.4 kW, +27.5 C at 1 m, warm out to 5 m; flames ended 21:41; warm ring under 2 m from 22:06; no glow at all from 23:05
+      F9: 6 pieces of 1.2 cm: flames planned to 21:45; at 20:00 20.0 kW, +29.7 C at 1 m, warm out to 5 m; flames ended 21:51; warm ring under 2 m from 22:44; no glow at all from 23:41
+      F10: 6 pieces of 1.4 cm: flames planned to 22:15; at 20:00 22.4 kW, +25.4 C at 1 m, warm out to 6 m; flames ended 22:25; warm ring under 2 m from 22:44; no glow at all from 00:08
+  ok   no crash fire has flames at 01:00 (0 still do); the hour hold put out late flames on 4 fire(s)
+  ok   every fire's flames end within 20 game minutes of its plan hour (minutes off: F1 +10, F3 -3, F4 -3, F5 -3, F6 +10, F7 +11, F8 +11, F9 +6, F10 +10)
+  one cold wreck piece laid on a dead fire (F3) at 22:35, 39 game minutes after its flames ended (18 ember segments, 2.8 kW): in flame after 8 s
+  a second one, later (F8 at 23:05, 84 game minutes after its flames ended (0 ember segments, 0.0 kW)): did NOT catch in 96 s
   ok   the pile by the hull did not catch from a crash fire (0 of 8 pieces hot at the end)
 RESULT cw20 seed 2: PASS
