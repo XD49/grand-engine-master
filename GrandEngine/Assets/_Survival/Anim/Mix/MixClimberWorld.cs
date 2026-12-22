@@ -14,7 +14,8 @@ namespace GE.Survival.AnimMix
         public System.Func<float, float, float> FirmY, SnowTopY; // over the height grid: the firm support, the loose snow's top (null: the walker's support)
         public LedgeFind.Ledge LastLedge; public LedgeFind.Drop LastDrop; public string WorldNote { get; private set; } = "";
         /// <summary>ANIM-3: the last Space found a top under ledge.jumpTo in front: it was a jump</summary>
-        public bool LowTop { get; private set; }
+        public bool LowTop { get; private set; } /// <summary>ANIM-3: climbs down begun by walking at an edge</summary>
+        public int AutoDowns { get; private set; } float spaceT = -9f, downHeldT;
         public int Starts { get; private set; } public int AirCatches { get; private set; } public int Refused { get; private set; } public bool TestKey; public Vector3 TestDir;
         public float HandErrCm { get; private set; } public string HandErrAt { get; private set; } = ""; public float HandsW { get; private set; } public float SlopeDeg { get; private set; } public bool HandsTopNow { get; private set; }
         float downH, viewTurned; public System.Func<float> ViewYaw; /* 2c2: the camera's yaw now, for the view to end behind him */ public System.Action<float> TurnView; // ANIM-2b: the host turns the camera's yaw by this many degrees (the view goes round with him on the edge)
@@ -145,7 +146,16 @@ namespace GE.Survival.AnimMix
             if (busy || MoveAct.Busy) return;
             var kb = Keyboard.current; bool play = Input && Input.enabled && kb != null;
             if (play && kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero && Act) Act.Dive(d, "Left Ctrl"); return; }
-            if (TestKey || (play && kb.spaceKey.wasPressedThisFrame)) { bool test = TestKey; TestKey = false; Key(test && TestDir != Vector3.zero ? Flat(TestDir).normalized : HeldDir(), test); }
+            if (TestKey || (play && kb.spaceKey.wasPressedThisFrame)) { bool test = TestKey; TestKey = false; spaceT = Time.time; Key(test && TestDir != Vector3.zero ? Flat(TestDir).normalized : HeldDir(), test); }
+            // ANIM-3 (director 12-23: 'to climb down is to walk straight at the ledge and it auto triggers', only where the drop is a bit above fall damage): no key. A walk (not a sprint) held downHoldS within downAtDeg of straight out over an edge that is downNearM ahead, the ground under it downFromM or more below his feet. Lower drops: he walks off. Space is the jump
+            var Rl = S.ledge; bool atEdge = false, near = false; var hd = Rl.downFromM > 0f && Player.Grounded && !Player.Sprint && !Mix.Climbing && !Mix.ClimbExiting && Time.time - spaceT > 0.3f ? HeldDir() : Vector3.zero;
+            if (hd != Vector3.zero)
+            {
+                var ft = Player.transform.position; var dr = LedgeFind.FindDrop(Query(), ft, hd);
+                if (dr.Ok) { var n = Flat(dr.FaceNormal); float ang = n.sqrMagnitude > 1e-4f ? Vector3.Angle(hd, n) : 0f; if (ang > 90f) ang = 180f - ang; atEdge = ft.y - dr.Floor.y >= Rl.downFromM && ang <= Rl.downAtDeg; near = Vector3.Dot(dr.Edge - ft, dr.Out) <= Rl.downNearM; /* the hold counts from where the drop is first read (1 m ahead): at a walk the last 0.45 m take 0.2 s */ }
+                if (atEdge && near && downHeldT + Time.deltaTime >= Rl.downHoldS && TryDown(ft, hd)) { Starts++; AutoDowns++; tapT = -9f; atEdge = false; }
+            }
+            downHeldT = atEdge ? downHeldT + Time.deltaTime : 0f;
         }
         /// <summary>Space. A ledge in front: up it. Else a jump, at an edge too (director 12-23: Space at a drop tried to climb down when he wanted to jump a hole). down: the climb down is asked for (the gate; in play it is not on Space).</summary>
         public bool Key(Vector3 held, bool down = false)
