@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "On-call: body state (cold) placement sheet v01, 6 options, pick F (ArtSource/Board/Cold/body_state_v01.png), uncommitted",
-      "waiting": "Director's placement pick via the Lead; otherwise parked for M1",
+      "doing": "UI-NIGHT-1 done: climb stamina, ammo, pick-ups, all together (reports/ui/ui-night-1/UI-NIGHT-1.md). Picks 1A and 2A",
+      "waiting": "Lead: stamina 1A or 1B, ammo 2A or 2B, which test text stays",
       "blocked": ""
     }
   ]
