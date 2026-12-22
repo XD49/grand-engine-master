@@ -95,7 +95,7 @@ namespace GE.Survival.Move
             if (isPlayer && ss.walkCapDeg > 0f) { float lim = Mathf.Max(ss.walkCapDeg, cl.handsToDeg) + 5f; if (w.MinSlopeLimitDeg != lim) { w.MinSlopeLimitDeg = lim; w.ApplyBody(); } } // the controller follows the live hands top
             bool handsGround = isPlayer && (Loose >= gs.bareUnder ? Kind != GroundKind.Ice : Kind == GroundKind.Rock);
             Hands = MoveRules.Hands(cl, steep, handsGround, Spec.walkSpeed, out float handsShare, out bool handsRefused);
-            if (Hands) { Refused = false; Scramble = false; slopeSpeed = handsShare; slopeEffort = 1f; }
+            if (Hands) { Refused = false; Scramble = false; slopeSpeed = MoveRules.HandsMapShare(handsShare, steep); slopeEffort = 1f; } // ANIM-2e: the share is along the slope, the walker's speed is over the map
             else if (handsRefused) { Refused = true; Scramble = false; slopeSpeed = 0f; }
             if (isPlayer && Exhausted && steep > 10f) slopeSpeed *= cl.exhaustedUpShare;
 
@@ -147,7 +147,7 @@ namespace GE.Survival.Move
 
             // effort: by ground and slope, scaled by how much of the way we are actually moving; standing = rest
             float speedNow = w.FlatVelocity.magnitude, nominal = Mathf.Max(0.05f, Spec.walkSpeed * share * slopeSpeed);
-            bool moving = speedNow > 0.15f && !Sliding;
+            bool moving = speedNow > (Hands ? 0.05f : 0.15f) && !Sliding; // ANIM-2e: on his hands at 47 deg and over he goes under 0.15 m/s over the map
             // STAM-1: the walk's effort pays by the metre; the run pays by the second on top (Effort keeps the x3 for the HUD and the gait)
             float walkEffort = moving ? g.Effort * slopeEffort * Mathf.Clamp(speedNow / nominal, 0.3f, 1f) : 0f;
             Effort = walkEffort * (Sprinting ? Settings.stamina.sprintEffort : 1f);
@@ -164,6 +164,7 @@ namespace GE.Survival.Move
                 float climb = 0f;
                 if (p.y < lastY) lastY = p.y;
                 else if (p.y > lastY + 0.05f) { climb = MoveRules.ClimbCost(cl, p.y - lastY, steep, Hands); lastY = p.y; }
+                if (!Hands && moving && w.Grounded && speedNow > 0.01f) { var dn = new Vector3(nn.x, 0f, nn.z); if (dn.sqrMagnitude > 1e-6f) climb += MoveRules.HandsOffUpCost(cl, speedNow * dt, FallDeg, Vector3.Dot(w.FlatVelocity / speedNow, dn.normalized), handsGround); } // ANIM-2e: down and across on hands ground
                 float refillMul = Hands && !moving ? cl.handsRestRegen : 1f; // holding still on hands refills at a share
                 Stamina = MoveRules.StaminaStep(sr, Stamina, Top, walkEffort, moving, Sprinting && moving, speedNow * dt, kg, workHold > 0f, NearFire, dt, ref Exhausted, ref refillWait, climb, refillMul);
                 workHold = Mathf.Max(0f, workHold - dt);

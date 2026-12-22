@@ -113,6 +113,7 @@ namespace GE.Survival.Move
         [Tooltip("Hands top, deg (real): steeper is refused. Bare hands 50 (the land's no-gear cap); climbing gear raises it to 60")] public float handsToDeg = 50f;
         [Tooltip("Height gained on hands, m/min: handsRateFrom at handsFromDeg, falling to handsRateTo at handsRateToDeg")] public float handsRateFrom = 12f, handsRateTo = 3f, handsRateToDeg = 60f;
         [Tooltip("Stamina per metre of height on hands = staminaPerMetreUp x this")] public float handsStaminaMul = 2f;
+        [Tooltip("ANIM-2e: on hands ground going straight down / level across costs this share of what the same metres along the slope cost going up (0 = free, as before)")] public float handsDownStaminaShare = 0.5f, handsAcrossStaminaShare = 0.5f;
         [Tooltip("Holding still on hands (42 to the hands top) refills at this share of the rest refill; below the hands angle, still = the normal refill")] public float handsRestRegen = 0.3f;
         [Tooltip("PLAY-1 bench snowshoes (G): the loose snow depth that slows you x this while they are on")] public float snowshoeDepthMul = 0.4f;
         [Tooltip("Snowshoes give no help on slopes steeper than this, deg (real snowshoes are poor on steep ground)")] public float snowshoeSlopeMaxDeg = 25f;

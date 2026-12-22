@@ -177,6 +177,19 @@ namespace GE.Survival.Move
         // PLAY-1 step 2: stamina for this much height gained on a slope of deg. Free under freeDeg (the refill runs as on the flat),
         // fading in to the full rate at fullCostDeg (director 12-16: going up a little must not be a chore); nothing going down
         public static float ClimbShare(ClimbRules c, float deg) => c == null ? 0f : Mathf.Clamp01(Mathf.InverseLerp(c.freeDeg, Mathf.Max(c.freeDeg + 0.01f, c.fullCostDeg), deg));
+        // ANIM-2e: the hands share is his speed ALONG the slope; the walker's speed is over the map (it was given the share as it stood: 14.8 m of height a minute at 45 deg, not 10.5)
+        public static float HandsMapShare(float speedShare, float deg) => speedShare * Mathf.Cos(Mathf.Clamp(deg, 0f, 89f) * Mathf.Deg2Rad);
+        // ANIM-2e: on hands ground (the fall line in the hands band) going down or across costs too: the height the same metres along the slope would have gained going straight up,
+        // at the hands rate, x the down share (straight down) or the across share (level across); it fades out as the way turns uphill (there the height cost itself is charged).
+        // downDot = how far the way points down the fall line (1 straight down, 0 across, under 0 uphill); flatDist = metres over the map
+        public static float HandsOffUpCost(ClimbRules c, float flatDist, float fallDeg, float downDot, bool handsGround)
+        {
+            if (c == null || c.handsFromDeg <= 0f || !handsGround || flatDist <= 0f || fallDeg < c.handsFromDeg || fallDeg >= c.handsToDeg) return 0f;
+            downDot = Mathf.Clamp(downDot, -1f, 1f); float rad = fallDeg * Mathf.Deg2Rad;
+            float along = flatDist / Mathf.Max(0.1f, Mathf.Cos(Mathf.Atan(Mathf.Tan(rad) * Mathf.Abs(downDot)))); // metres along the slope
+            float share = downDot >= 0f ? Mathf.Lerp(c.handsAcrossStaminaShare, c.handsDownStaminaShare, downDot) : c.handsAcrossStaminaShare * (1f + downDot);
+            return along * Mathf.Sin(rad) * c.staminaPerMetreUp * c.handsStaminaMul * share;
+        }
         public static float ClimbCost(ClimbRules c, float dy, float deg, bool hands) => c == null || dy <= 0f ? 0f : dy * c.staminaPerMetreUp * ClimbShare(c, deg) * (hands ? c.handsStaminaMul : 1f);
 
         // STAM-1: the top of the bar by warmth 0..100, a share of max

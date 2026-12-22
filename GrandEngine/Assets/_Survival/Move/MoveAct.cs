@@ -23,6 +23,8 @@ namespace GE.Survival.Move
         [Tooltip("Dive: deep snow shortens it by the walk's snow share, but never under this share")] public float diveSnowMin = 0.35f;
         [Tooltip("Double-tap Space: the second tap within this, s; a direction held counts from this much stick, 0..1")] public float tapS = 0.4f, dirMin = 0.3f;
         [Tooltip("Refused (no stamina): the stumble lasts this long, s")] public float refuseS = 0.5f;
+        [Tooltip("ANIM-3 jump (Space with nothing to climb): this high, m (0 = no jump); not again within this of the last, s")] public float jumpM = 0.55f, jumpAgainS = 0.25f;
+        [Tooltip("ANIM-3 jump: in the air he covers this much more ground than the walk alone would (1 = none): a running jump reaches further than a walk of the same time")] public float jumpReach = 1.3f;
     }
 
     public sealed class MoveAct : MonoBehaviour
@@ -40,6 +42,17 @@ namespace GE.Survival.Move
         // read-outs (gates)
         public int Climbs { get; private set; }
         public int Dives { get; private set; }
+        public int Jumps { get; private set; }
+        [System.NonSerialized] public bool NoJump; // the body is on a climb or on its hands (the animation driver sets it)
+        float jumpT = -9f; bool jumpAir;
+        /// <summary>The speed up that carries a body this high against this gravity, m/s</summary>
+        public static float JumpSpeed(float heightM, float gravity) => Mathf.Sqrt(2f * Mathf.Max(0f, heightM) * Mathf.Max(0.01f, gravity));
+        /// <summary>ANIM-3: a plain jump from the ground. The walk goes on in the air; the fall rules judge the landing as any other.</summary>
+        public bool Jump(string binding)
+        {
+            if (!w || Now != Act.None || Held || NoJump || settings.jumpM <= 0f || !w.Grounded || Time.time - jumpT < settings.jumpAgainS || Time.time < KnockedUntil) return false;
+            jumpT = Time.time; jumpAir = true; LastBinding = binding; Jumps++; w.Jump(JumpSpeed(settings.jumpM, w.Settings != null ? w.Settings.gravity : 20f)); return true;
+        }
         public int Refusals { get; private set; }
         public int ClimbTooHigh { get; private set; }  // Space at a face higher than climbMaxM: no climb
         public string LastBinding { get; private set; } = "";
@@ -68,13 +81,14 @@ namespace GE.Survival.Move
         void Update()
         {
             if (!w) return;
-            if (Now != Act.None) { Step(); return; }
+            if (Now != Act.None) { jumpAir = false; Step(); return; }
+            if (jumpAir) { if ((w.Grounded && Time.time - jumpT > 0.1f) || Time.time - jumpT > 3f || NoJump) jumpAir = false; else if (settings.jumpReach > 1f && cc && cc.enabled) cc.Move(w.FlatVelocity * ((settings.jumpReach - 1f) * Time.deltaTime)); }
             var kb = Keyboard.current; if (!InputOn || kb == null || Held) return;
             if (kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero) Dive(d, "Left Ctrl"); return; }
             if (kb.spaceKey.wasPressedThisFrame) Space();
         }
 
-        // Space: a climb at a ledge at once; else the first tap waits for a second (no jump, so no delay on anything)
+        // Space: a climb at a ledge at once; else a jump (ANIM-3; the double-tap dive is gone)
         public void Space()
         {
             float now = Time.time; var d = HeldDir();
@@ -83,8 +97,7 @@ namespace GE.Survival.Move
                 if (Ledge(d, out var top, out float r, out bool tooHigh)) { tapT = -9f; Climb(top, r); return; }
                 if (tooHigh) ClimbTooHigh++;
             }
-            if (now - tapT <= settings.tapS && d != Vector3.zero) { tapT = -9f; Dive(d, "double-tap Space"); return; }
-            tapT = now;
+            Jump("Space"); // ANIM-3: no ledge: a jump (the dodge is on Left Ctrl only)
         }
 
         // the ledge in direction d: a face within reach, its top within the height, room for the body on it

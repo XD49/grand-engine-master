@@ -61,6 +61,7 @@ namespace GE.Survival.Core
 
         CharacterController cc; Vector3 flatVel; float vy;
         public Vector3 FlatVelocity => flatVel; // the walked velocity before gravity
+        public void Jump(float up) { vy = up; }
         public CharacterController Controller => cc ? cc : cc = GetComponent<CharacterController>();
         public bool Grounded => Controller.isGrounded || riding;
         bool Sinks => SinkInLooseSnow && Ground is IFirmGround;
