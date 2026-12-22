@@ -16,7 +16,7 @@ namespace GE.Survival.Playground.EditorTools
     //   -executeMethod GE.Survival.Playground.EditorTools.PlaygroundClimb.Gate   (no -quit; not -nographics) Play: the bot presses the climb key at every block of the ladders,
     //        at every real shape, goes down the level ladder, and takes the cut and the let-go on a set of them -> reports/anim/anim2/anim2_gate.txt. Exits by itself.
     //        ANIM2_ONLY=quick: a small part of it. ANIM2_PICK=<part of a line's name>: only those lines. ANIM2_FRAMES=<folder>: stills of the marked climbs, from the real follow camera.
-    public static class PlaygroundClimb
+    public static partial class PlaygroundClimb
     {
         const string Root = "Assets/_Survival"; public const string PatchPath = Root + "/Playground/PlaygroundPatch.asset"; const string Out = "../reports/anim/anim2/";
         public static MixSettings Mix() => AssetDatabase.LoadAssetAtPath<MixSettings>(Root + "/Anim/Mix/Settings/MixSettings.asset");
@@ -298,6 +298,7 @@ namespace GE.Survival.Playground.EditorTools
                 }
             }
             h.MixCopy.handsRun = true;
+            yield return Scramble(h, pick); yield return RealKeys(h, pick);
             // ---- 4. the outs on real shapes and a few blocks ----
             Log(""); Log("== 4. the cut and the let-go (asked from the given second on; taken as soon as offered) ==");
             foreach (var b in PlaygroundYard.Blocks) if (b.Row == 0 || (b.Row == 2 && !quick)) { int k = Mathf.RoundToInt((b.H - 0.4f) / 0.2f); if ((k == 2 || k == 5 || k == 9 || k == 13) && (all || ("out " + b.Name).Contains(pick))) outs.Add((b.Name, new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward)); }

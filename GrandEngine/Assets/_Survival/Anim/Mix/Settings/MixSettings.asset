@@ -437,11 +437,61 @@ MonoBehaviour:
   handsBackSpeed: 0.47421244
   handsRun: 1
   handsPitch: 1
-  handsRateMin: 0.2
+  handsRateMin: 0.1
   handsRateMax: 1.6
   stowCrawlPos: {x: 0, y: -0.22, z: -0.15}
   stowCrawlLean: 35
   handsReach: 0.3
+  handsStance:
+  - clip: crawl run
+    speed: 2.2094455
+    win:
+    - {x: 0.55, y: 0.59166664}
+    - {x: 0.1, y: 0.475}
+    - {x: 0.25833333, y: 0.5}
+    - {x: 0.7416667, y: 0.56666666}
+    low:
+    - -0.030470671
+    - -0.0069139055
+    - 0.021760516
+    - 0.028460069
+  - clip: crawl
+    speed: 0.5337649
+    win:
+    - {x: 0.15833333, y: 0.64166665}
+    - {x: 0.68333334, y: 0.60833335}
+    - {x: 0.033333335, y: 0.59166664}
+    - {x: 0.49166667, y: 0.65}
+    low:
+    - -0.07257713
+    - -0.07954979
+    - 0.0043597077
+    - -0.0011016895
+  - clip: crawl back
+    speed: 1.0179585
+    win:
+    - {x: 0.14166667, y: 0.16666667}
+    - {x: 0.51666665, y: 0.23333333}
+    - {x: 0.25, y: 0.16666667}
+    - {x: 0.15, y: 0.15}
+    low:
+    - -0.008973151
+    - -0.024520218
+    - 0.0062943385
+    - 0.027207728
+  handsOnAt: 0.85
+  handsOffAt: 0.35
+  handsInS: 0.5
+  handsOutS: 0.55
+  handsPlant: 1
+  handsStride: 0.5
+  handsFaceDegS: 160
+  handsSwingShare: 0.75
+  handsStepLift: 0.05
+  handsPullShare: 0.97
+  handsSettleS: 0.25
+  handsCapSpeed: 1
+  handsCamDrop: 0.9
   ledge:
     reach: 0.9
     faceTurnDeg: 50

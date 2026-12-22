@@ -47,6 +47,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 set.handsClips = clips.ContainsKey("crawl run") && clips.ContainsKey("crawl") && clips.ContainsKey("crawl back");
                 set.handsRunSpeed = Sp("crawl run", set.handsRunSpeed); set.handsCrawlSpeed = Sp("crawl", set.handsCrawlSpeed); set.handsBackSpeed = Sp("crawl back", set.handsBackSpeed);
             }
+            HandsStance(set, clips);
             Calibrate(set, clips, hands); Climbs(set, clips);
             EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
             Gaits(set);
@@ -154,6 +155,54 @@ namespace GE.Survival.AnimMix.EditorTools
             }
             sb.AppendLine(); sb.AppendLine("drift of a held foot from the clip's toe at the end of each stance (= the snap at let-go a perfect lock would give), cm; clip ends cut a stance in two"); sb.Append(drift);
             File.WriteAllText("../reports/anim/anim1/anim1i_stance.txt", sb.ToString()); EditorApplication.Exit(0);
+        }
+        // ANIM-2d: when is each hand and foot down in the three crawl loops? A limb is in stance while it is low (within 5 cm of its lowest) and goes back under the body (against the clip's way) at a third
+        // of the clip's speed or more; the longest such run of the loop is its stance window. MixBody holds the limb where it came down for that window.
+        static void HandsStance(MixSettings set, Dictionary<string, AnimationClip> clips)
+        {
+            set.handsStance.Clear(); string[] limb = { "left hand", "right hand", "left toe", "right toe" };
+            using (var s = new Sampler())
+            {
+                var A = s.Anim; var t = new[] { A.GetBoneTransform(HumanBodyBones.LeftHand), A.GetBoneTransform(HumanBodyBones.RightHand), A.GetBoneTransform(HumanBodyBones.LeftToes) ?? A.GetBoneTransform(HumanBodyBones.LeftFoot), A.GetBoneTransform(HumanBodyBones.RightToes) ?? A.GetBoneTransform(HumanBodyBones.RightFoot) };
+                foreach (var name in new[] { "crawl run", "crawl", "crawl back" })
+                {
+                    if (!clips.TryGetValue(name, out var clip)) { Log($"hands stance: '{name}' is not in the set"); continue; }
+                    const int N = 120; var P = new Vector3[4][]; for (int k = 0; k < 4; k++) P[k] = new Vector3[N];
+                    for (int i = 0; i < N; i++) { s.Pose(clip, clip.length * i / N); for (int k = 0; k < 4; k++) P[k][i] = t[k].position; }
+                    float sp = name == "crawl run" ? set.handsRunSpeed : name == "crawl" ? set.handsCrawlSpeed : set.handsBackSpeed, way = 1f, dt = clip.length / N;
+                    { int fwd = 0, back = 0; for (int k = 0; k < 4; k++) for (int i = 0; i < N; i++) { float vz = (P[k][(i + 1) % N].z - P[k][i].z) / dt; if (vz > 0.05f) fwd++; else if (vz < -0.05f) back++; } way = fwd > back ? -1f : 1f; } // a limb is down for the longer part of the loop: the way the limbs go for most of it is the stance (this also reads which way the clip travels)
+                    if (System.Environment.GetEnvironmentVariable("ANIM2D_DUMP") == "1") { var hp = A.GetBoneTransform(HumanBodyBones.Hips); var d = new StringBuilder(); for (int i = 0; i < N; i += 4) { s.Pose(clip, clip.length * i / N); d.Append($"\n   {i / (float)N:0.00}: hips z {hp.position.z * 100f:0} | LH z {P[0][i].z * 100f:0} y {P[0][i].y * 100f:0} | RH z {P[1][i].z * 100f:0} y {P[1][i].y * 100f:0} | LT z {P[2][i].z * 100f:0} y {P[2][i].y * 100f:0} | RT z {P[3][i].z * 100f:0} y {P[3][i].y * 100f:0}"); } Log($"dump '{name}' (cm):{d}"); }
+                    var row = new MixSettings.HandsStance { clip = name }; var sb = new StringBuilder(); var speeds = new List<float>();
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float min = float.MaxValue; for (int i = 0; i < N; i++) min = Mathf.Min(min, P[k][i].y);
+                        float peak = 0f; for (int i = 0; i < N; i++) { float vz = (P[k][(i + 1) % N].z - P[k][i].z) / dt * way; if (P[k][i].y < min + 0.06f) peak = Mathf.Max(peak, -vz); }
+                        var on = new bool[N]; for (int i = 0; i < N; i++) { float vz = (P[k][(i + 1) % N].z - P[k][i].z) / dt * way; on[i] = P[k][i].y < min + 0.06f && P[k][(i + 1) % N].y < min + 0.06f && vz < -Mathf.Min(0.3f * peak, 0.08f); }
+                        for (int i = 0; i < N; i++) if (!on[i] && on[(i + N - 1) % N] && (on[(i + 1) % N] || on[(i + 2) % N])) on[i] = true; // a gap of a frame or two is still stance
+                        int best = 0, at = 0; for (int i = 0; i < N; i++) { if (!on[i] || on[(i + N - 1) % N]) continue; int len = 0; while (len < N && on[(i + len) % N]) len++; if (len > best) { best = len; at = i; } }
+                        if (best == 0 && on[0]) { best = N; at = 0; }
+                        float travel = 0f; for (int i = 0; i < best; i++) travel += Mathf.Abs(P[k][(at + i + 1) % N].z - P[k][(at + i) % N].z);
+                        row.win[k] = new Vector2(at / (float)N, best / (float)N); row.low[k] = min; if (best > 0) speeds.Add(travel / (best * dt));
+                        float ymax = float.MinValue, zmin = float.MaxValue, zmax = float.MinValue; for (int i = 0; i < N; i++) { ymax = Mathf.Max(ymax, P[k][i].y); zmin = Mathf.Min(zmin, P[k][i].z); zmax = Mathf.Max(zmax, P[k][i].z); }
+                        sb.Append($"{(k > 0 ? "; " : "")}{limb[k]} down from {row.win[k].x:0.00} for {row.win[k].y:0.00} of the loop ({best * dt:0.00} s, {travel * 100f:0} cm back under him), {min * 100f:0} to {ymax * 100f:0} cm over the ground, {(zmax - zmin) * 100f:0} cm fore and aft");
+                    }
+                    speeds.Sort(); row.speed = speeds.Count > 0 ? speeds[speeds.Count / 2] : sp; set.handsStance.Add(row); Log($"hands stance '{name}' ({clip.length:0.00} s; settings speed {sp:0.00} m/s, its limbs go {(way > 0f ? "back" : "forward")} at {row.speed:0.00} m/s while down): {sb}");
+                }
+            }
+        }
+        // -executeMethod GE.Survival.AnimMix.EditorTools.MixImport.HandsStanceAndQuit: only this reading, from the clips as they are imported (no rebuild) -> MixSettings.asset, reports/anim/anim2/anim2d_stance.txt
+        public static void HandsStanceAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                log.Clear(); var set = AssetDatabase.LoadAssetAtPath<MixSettings>(SettingsPath); var clips = new Dictionary<string, AnimationClip>();
+                foreach (var name in new[] { "crawl run", "crawl", "crawl back" }) { var c = AssetDatabase.LoadAllAssetsAtPath(ClipDir + name + ".fbx").OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__preview__")); if (c) clips[name] = c; }
+                HandsStance(set, clips); set.handsRateMin = 0.1f; EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
+                Directory.CreateDirectory("../reports/anim/anim2"); File.WriteAllText("../reports/anim/anim2/anim2d_stance.txt", log.ToString());
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
         }
         public static void BuildAndQuit() { int code = 0; try { Build(); } catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code); }
 
