@@ -1416,3 +1416,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Global lever fuelLastsMul 3 -> 0.15 rejected (all wood 20x faster). Hull cannot burn; smoke drawn only.
 - Coder 3 + Lead recommend: soften the cliff first (cold piece catches on embers; a Fire/ rule, needs grant), then build the package. AWAITING director.
 - ANIM-1m/1n (12a497e8e) still not on laptop: bench left in Play, Coder 2 blocked by safety check, needs director.
+
+## Update 309 (12-22)
+- Director: "Yes, soften first". WORLD-CW-11 ordered from Coder 3 (A: Fire/ ember rule, B: build crash-only wood package, C: seeds 1-3, miss one = shivering, miss two = danger). Awaiting.
