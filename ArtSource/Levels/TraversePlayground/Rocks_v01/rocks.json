@@ -1,0 +1,62 @@
+[
+ {
+  "name": "Rock_Waist",
+  "tris": 432,
+  "closed": true,
+  "height": 1.1,
+  "width_x": 1.55,
+  "depth_y": 1.25,
+  "side_slope_deg": {
+   "front (-Y)": 78.4,
+   "back (+Y)": 75.2,
+   "left (-X)": 74.7,
+   "right (+X)": 75.8
+  },
+  "top_area_m2": {
+   "up_to_30": 0.68,
+   "d30_45": 0.19,
+   "d45_50": 0.08
+  },
+  "back_slope_deg": 56.2
+ },
+ {
+  "name": "Rock_Mid",
+  "tris": 432,
+  "closed": true,
+  "height": 1.68,
+  "width_x": 2.04,
+  "depth_y": 1.74,
+  "side_slope_deg": {
+   "front (-Y)": 87.4,
+   "back (+Y)": 70.7,
+   "left (-X)": 73.5,
+   "right (+X)": 69.9
+  },
+  "top_area_m2": {
+   "up_to_30": 0.89,
+   "d30_45": 0.85,
+   "d45_50": 0.12
+  },
+  "back_slope_deg": 50.7
+ },
+ {
+  "name": "Rock_Tall",
+  "tris": 432,
+  "closed": true,
+  "height": 2.92,
+  "width_x": 3.05,
+  "depth_y": 3.94,
+  "side_slope_deg": {
+   "front (-Y)": 87.9,
+   "back (+Y)": 55.1,
+   "left (-X)": 78.3,
+   "right (+X)": 74.1
+  },
+  "top_area_m2": {
+   "up_to_30": 1.93,
+   "d30_45": 5.51,
+   "d45_50": 2.85
+  },
+  "back_slope_deg": 44.9
+ }
+]
