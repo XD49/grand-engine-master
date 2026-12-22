@@ -1,3 +1,62 @@
+# LD-CRASH-3 update 5: time in the open (22 Dec 2026)
+
+The director decided: no change to the cold rule, the wind or the clock (a 10-minute night is fine), and it need not be that hard. The lesson moves from distance to time in the open: lots to collect and explore out in the cold, so he must choose between one more pick-up and going back to the fire. The tight field (140 x 140 m, today's art) stays. Updates 1-4 below are history. In update 4, only the fire lives and the clock finding still hold.
+
+**Sheet:** `LD-CRASH-3_v5_collect.png`. Script: `tools/level/ld_crash3_v5.py` (it also simulates the evening and prints each outing).
+
+**Rules used:**
+- Real, from Coder 3: a loss of 0.2 a second until 20:45, 1.65 a second until 22:00, then 1.9 a second; shivering under 45, danger under 25; a refill of 1.75 a second; 50 s of play a game hour; fires warm him until 40 minutes after their flames end.
+- Placeholders from the Lead: walking 1.7 m/s, 3 s a pick-up, 6 s a search.
+- My guesses: 6 s an axe cut and 3 cuts a crate (3 pieces of wood); 1 health a second once the bar is empty; no carry limit.
+
+**What lies out there tonight: 54 things, all in the open**
+- **Wood, 77 pieces in all:**
+  - 20 loose wreck pieces, 3 s each;
+  - 19 crates and pallets to cut with the axe, 18 s for 3 pieces each: the pallet spill (7), the ramp crates (4), 5 thrown crates, the hold crate and 2 cabin floor sections.
+- **15 finds, 6 s each:**
+  - 7 dead crew with coats;
+  - the galley's blankets;
+  - the tail's ammo locker;
+  - 6 thrown kit bags: gloves, scarf, tins, matches, goggles, a flare.
+- **Taking everything is 492 s of handling alone, before any walking.** The evening (20:00 to midnight) is 200 s of play, and about half of that is spent in the open whatever he does. He gets a third at best.
+- **New art or a decision:** only the kit bags (one prop, and what each thing in them does). The loose pieces and crates are today's 48 debris pieces and crates, moved. The bodies and lockers are in the field already.
+
+**The choice, on the plan**
+- **One outing:** at 21:00, a full bar gives 33 s before shivering, about 25 m out and back with one pick-up. A blue loop at each fire shows its best single outing: what it brings, and his warmth when he is back (47-68).
+- **One more:** red dashes show what lies just past each loop: a kit bag, a body or a crate.
+  - Each costs 5-35 s more.
+  - The near ones bring him back shivering (31-44); the far ones bring him back in danger (9-14).
+- **Wood or finds:**
+  - Wood is close and safe: the pallet spill is 9 m from the wake fire, and the ramp crates are beside F9.
+  - The finds lie farther out: the kit bags, the tail locker, and the galley 16 m past F3.
+- **Fires dying on the way back:** as in updates 3 and 4. F8 goes out first (21:30), and F3 glows red and cold after 22:40. An outing that ends at a dead fire turns a safe trip into a greedy one.
+
+**How hard it reads (simulated on this plan, with the real loss and refill)**
+- **Careful player:** turns back at the first shiver. He ends the evening with 8 wood and 3 coats and loses no health. About 3 pieces of wood keep the hull fire to dawn (a fed piece burns 3.3-3.8 h), so 8 is a good pile.
+- **Greedy player:** stays for one more every time and comes back with an empty bar. He ends with 13 wood and 3 coats, loses about 6 health, and lives.
+- **Greed buys little, because the refill (1.75 a second) is as slow as the loss.** That matches the director's "it doesn't need to be that hard".
+
+**Cons first**
+- **The evening is short:** 200 s of play, which is 3 to 5 outings. The choice comes up only a few times. Most of the 10-minute night is spent in the hull, where blizzard outings last about 18 s (shivering starts 31-35 m out, one way).
+- **The lesson is mild:** a greedy player loses 6 health. The fright comes from coming back to a dead fire, not from the cold.
+- **Guesses:**
+  - I used a 1.75 refill all evening, but Coder 3 measured 1.4 by 23:00, so late outings cost more.
+  - If a coat slows the loss, the first coats (near F1, in the free time) change every number here.
+  - Every position is mine, and so are the bag contents, the cut times and the health rate.
+- **The simulated players are simple:** each takes the outing with the most value a second. A real player will waste some time, and will find some better routes.
+
+**What I need**
+- **From Coder 3:**
+  - measured pick-up, search and cut times;
+  - health lost a second at 0;
+  - whether a coat slows the loss;
+  - a carry limit, or none;
+  - the crash fire lives set with smallOutHours in this plan's order, with no log fires on the crash fires.
+- **From Art:** one kit-bag prop. The rest is today's debris, moved.
+- **A decision:** what gloves, scarf, tins, goggles, matches and a flare do. Until then the bags can hold coats or wood.
+
+---
+
 # LD-CRASH-3 update 4: the field against Coder 3's real numbers (22 Dec 2026)
 
 Coder 3's measured warmth (WORLD-CW-14, seed 1) breaks the 25 m placeholder: in the evening he walks 60-65 m before shivering. Two variants, one sheet each, so the director can choose. Everything below this section (updates 1-3) used the placeholder and is kept only as history.
