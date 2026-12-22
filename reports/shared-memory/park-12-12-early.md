@@ -1425,3 +1425,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Shadow-array log spam = editor launched straight into Play; Coder 2 will not open that way.
 - One unexplained GridPlayGate fail (fire on slab 8.73 kW), passed twice after.
 - CW-11: fire rule written (77/77 fire tests, ember catch 41 s), crash wood built, seed 1 night 5 trips lowest 89; 15 nights running ~3 h.
+
+## Update 311 (12-22)
+- ANIM-1o 5c0923bf4 (Coder 5): real camera rides him (worst frame 230-396 cm -> 1.3-10.8; wall-down let-go 16.7), in picture 16 of 18 runs; capsule pushed clear of blocks; cut windows earlier (box 0.12 s, to top 2.32 s); let-go/cut limbs 6.5-13.7 cm; right-hand plant fades before elbow locks. Red: wall up foot 3.5; climb-down foot slide 8.1 (new, from the push clear of the wall); wall-down + freehang let-go out of picture 0.05 s. Main-scene camera proof weak. Lead saw wall-up sheet: in picture. Coder 2 ordered to merge + repeat windowed check. Not on laptop until Coder 2 confirms.
