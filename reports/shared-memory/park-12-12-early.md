@@ -1550,3 +1550,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 6: 074be4e79 (1e, red 8), 6392898b3 (push-off pose), slope climb B built behind a switch uncommitted; gate on 6392898b3 pending before laptop.
 - Lead lean for the director (NOT decided): 35-40 m field with dusk wind + slower night clock.
 - Resume: "Read memory, park note Update 333 + story-v5 tail, continue as Lead."
+
+## Update 334 (12-22)
+- DECIDED: night stays 10 min, no rule change for the first night, lesson = time exposed while collecting in the open (see story-v5 tail). Ordered: Coder 3 CW-16 = day-two trees + exposure budget in seconds + what collecting costs (clock and wind jobs dropped); Level Designer LD-CRASH-3 update 5 = collectables in the open on the tight field.
+- Resume: "Read memory, park note Update 334 + story-v5 tail, continue as Lead."
