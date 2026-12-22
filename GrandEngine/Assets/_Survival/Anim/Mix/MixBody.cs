@@ -163,7 +163,7 @@ namespace GE.Survival.AnimMix
         public bool HandPlanted(bool right, out Vector3 to) { var k = right ? plantR : plantL; to = k.To; return k.W >= 0.99f; }
         public void ClimbSpin(float deg, float fromS, float toS) { spinHave = false; spinDeg = deg; spinA = fromS; spinB = Mathf.Max(fromS + 0.01f, toS); }
         struct Pin { public bool On, Step, Rel, Off0; public float W, T, Dur, Lift; public Vector3 From, To, Shown; }
-        Pin pinL, pinR;
+        Pin pinL, pinR; float hopArmW;
         public bool PinnedL => pinL.On && !pinL.Step; public bool PinnedR => pinR.On && !pinR.Step; public bool SteppingL => pinL.On && pinL.Step && pinL.T < pinL.Dur; public bool SteppingR => pinR.On && pinR.Step && pinR.T < pinR.Dur;
         public void PinFoot(bool left, Vector3 toe) { var t = left ? toeL : toeR; var k = new Pin { On = true, To = toe, From = toe, W = t && (t.position - toe).magnitude < 0.04f ? 1f : (left ? pinL.W : pinR.W) }; if (left) pinL = k; else pinR = k; } // at the toe already: held in full at once
         /// <summary>ANIM-3: a pinned foot is let go (it eases back to the clip over climbPinOutS)</summary>
@@ -644,7 +644,9 @@ namespace GE.Survival.AnimMix
             if (aimState != wantAim) { aimState = wantAim; Anim.CrossFadeInFixedTime(wantAim, 0.2f, 1); }
             bool legsOnly = State == "Move" || State == "CrouchMove" || State == "Fall" || State == "Land" || State == "JumpUp";
             HandsState(dt, moving);
-            AimLayerW = (Dead ? 0f : AimW * (legsOnly ? s.aimLayer : 1f)) * (1f - HandsLayerW); Anim.SetLayerWeight(1, AimLayerW);
+            AimLayerW = (Dead ? 0f : AimW * (legsOnly ? s.aimLayer : 1f)) * (1f - HandsLayerW);
+            hopArmW = Mathf.MoveTowards(hopArmW, climb != null && climb.name == "climb hop" && RifleOn && !Dead ? s.ledge.hopArms : 0f, dt / 0.12f); AimLayerW = Mathf.Max(AimLayerW, hopArmW); /* ANIM-3: on the low hop his arms keep the rifle (the clip throws both arms over his head) */
+            Anim.SetLayerWeight(1, AimLayerW);
 
             // ---- fingers: the right hand grips while it holds the rifle; the left while it is held on the fore-end; else relaxed ----
             float gs = dt / Mathf.Max(0.02f, s.gripS);

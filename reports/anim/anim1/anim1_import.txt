@@ -117,6 +117,7 @@ rifle: from 'idle aiming': palms 0.26 m apart; the line points -16 deg from the 
   climb 'climb crouch to stand rifle' 1.10 s: ends +0.02 m forward, +0.02 m right, -0.01 m up, turned +40 deg
   climb 'climb to top' 4.00 s: ends +1.36 m forward, +0.06 m right, 1.59 m up, turned -6 deg
   climb 'climb low b' 3.83 s: ends +4.05 m forward, +0.36 m right, 2.06 m up, turned -17 deg
+  climb 'climb hop' 0.83 s: ends -0.06 m forward, +0.07 m right, 0.97 m up, turned +37 deg
   climb 'climb box' 2.27 s: ends +0.33 m forward, -0.89 m right, 0.00 m up, turned -81 deg
   climb 'climb freehang' 3.87 s: ends +0.65 m forward, -0.14 m right, 2.40 m up, turned +43 deg
   climb 'climb wall up' 2.00 s loop, +1.25 m a cycle: ends +0.01 m forward, +0.00 m right, 1.33 m up, turned -14 deg

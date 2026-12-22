@@ -36,7 +36,7 @@ namespace GE.Survival.AnimMix
             {
                 case "climb box": return s.climbBoxCutS; case "climb down": return s.climbCutDown; case "climb freehang": return c.length - s.climbHangAt;
                 case "climb wall up": return c.length - s.climbUpAt; case "climb wall down": return c.length - s.climbDownAt; // a loop goes on under the blend: the next clip takes over while both hands hold
-                case "climb braced to crouch": return 0.03f; case "climb crouch to stand rifle": return 0.05f; case "climb braced drop": case "climb braced drop turned": return 0.1f; case "climb to top": return c.length - s.climbTopAt; case "climb low b": return s.ledge.mantleCutS; // ANIM-1q: both hand over to the shared top-out early in their own clip
+                case "climb braced to crouch": return 0.03f; case "climb crouch to stand rifle": return 0.05f; case "climb braced drop": case "climb braced drop turned": return 0.1f; case "climb to top": return c.length - s.climbTopAt; case "climb low b": return s.ledge.mantleCutS; case "climb hop": return 0.04f; // ANIM-1q: both hand over to the shared top-out early in their own clip
             }
             return 0f;
         }

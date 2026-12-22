@@ -56,7 +56,7 @@ namespace GE.Survival.Playground.EditorTools
         public static void Gate()
         {
             running = true; errors = 0; firstError = ""; log.Clear(); fails.Clear(); Directory.CreateDirectory(Out);
-            framesDir = System.Environment.GetEnvironmentVariable("ANIM2_FRAMES"); if (!string.IsNullOrEmpty(framesDir)) Directory.CreateDirectory(framesDir);
+            shotPick = System.Environment.GetEnvironmentVariable("ANIM2_SHOT"); if (string.IsNullOrEmpty(shotPick)) shotPick = null; shotSide = shotPick != null; shotStep = shotPick != null ? 0.1f : 0.35f; /* ANIM-3: ANIM2_SHOT=<a block line's whole name>: stills of that climb every 0.1 s, from behind and from his side */ framesDir = System.Environment.GetEnvironmentVariable("ANIM2_FRAMES"); if (!string.IsNullOrEmpty(framesDir)) Directory.CreateDirectory(framesDir);
             Application.logMessageReceived += OnLog; PlaygroundTools.MakeScene(); EditorSceneManager.OpenScene(PlaygroundTools.ScenePath);
             jobs.Clear(); jobs.Push(Run()); t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -126,6 +126,7 @@ namespace GE.Survival.Playground.EditorTools
         static Vector2 afterKey; // 2f: this move key goes down the frame control comes back and stays 0.5 s (S, A or D right after a landing)
         static bool heldOn; // 2f: in a held run the key stays down a second after control is back (a top narrower than 1 m: he must not walk on)
         static bool heldKey; // 2c: the move key is down before the climb key and stays down through the whole climb (how a player presses it)
+        static string shotPick; static bool shotSide; static float shotStep = 0.35f;
         static IEnumerator Try(Vector3 at, Vector3 face, Res r, int pass = 0, float outAt = 0f, string shots = null, bool keepView = false)
         {
             bool held = heldKey && pass == 0; r.Held = held;
@@ -156,7 +157,7 @@ namespace GE.Survival.Playground.EditorTools
                 Watch(M.ClimbExiting ? "the last blend" : M.ClimbNow != null ? "'" + M.ClimbNow.name + "'" : "-");
                 CamStep();
                 if (f > 3 && (!In(head.position) || !In(hips.position))) r.OutS += Time.deltaTime; r.Hip = Mathf.Min(r.Hip, M.FloorHip); r.HipAt = M.FloorHipAt; if (f > 0) r.HipV = Mathf.Max(r.HipV, Mathf.Abs(M.FloorHip - hipWas)); hipWas = M.FloorHip;
-                if (shots != null && t >= nextShot) { Still(shots, shot++); nextShot += 0.35f; }
+                if (shots != null && t >= nextShot) { if (shotSide) Still(shots + "_side", shot, true); Still(shots, shot++); nextShot += shotStep; }
                 yield return null;
             }
             r.BackS = t; var ak = heldOn && held ? new Vector2(0f, 1f) : afterKey; var pBack = w.transform.position; w.Move = ak; for (int k = 0; k < (heldOn && held ? 60 : ak != Vector2.zero ? 30 : 20) && pass == 0; k++) { t += Time.deltaTime; f++; w.Move = ak; Watch(afterKey != Vector2.zero ? "a move key after control came back" : "after control came back"); yield return null; } w.Move = Vector2.zero; if (heldOn && held) r.WalkedCm = Flat(w.transform.position - pBack).magnitude * 100f; if (ak != Vector2.zero) yield return Frames(40);
@@ -190,7 +191,7 @@ namespace GE.Survival.Playground.EditorTools
             foreach (var b in PlaygroundYard.Blocks)
             {
                 int k = Mathf.RoundToInt((b.H - 0.4f) / 0.2f); if (quick && !(k % 5 == 1 && (b.Row == 0 || b.Row == 2 || b.Row == 5 || b.Row == 8))) continue; if (!string.IsNullOrEmpty(pick) && !b.Name.Contains(pick)) continue;
-                var r = new Res(); string shots = b.Row == 2 && k == 6 ? "block_1p6_toward20" : b.Row == 5 && k == 10 ? "block_2p4_away20" : b.Row == 8 && k == 8 ? "block_2p0_side20" : b.Row == 0 && k == 14 ? "block_3p2" : null;
+                var r = new Res(); string shots = b.Row == 2 && k == 6 ? "block_1p6_toward20" : b.Row == 5 && k == 10 ? "block_2p4_away20" : b.Row == 8 && k == 8 ? "block_2p0_side20" : b.Row == 0 && k == 14 ? "block_3p2" : null; if (shots == null && shotPick != null && b.Name == shotPick) shots = "pick_" + b.Name.Replace(" ", "_").Replace(".", "p");
                 yield return Try(new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward, r, 0, 0f, shots); Log(Line(b.Name, r));
                 Check(b.Name, r, true, r.Started ? PlaygroundYard.TopAt(b, r.End.x, r.End.z - b.ZFront) : float.NaN);
                 if (r.Started) { var r2 = new Res(); heldKey = true; heldOn = b.Dir == 2 && PlaygroundYard.DepthOf(b.H, b.Tilt, b.Dir) < 1f; /* a top tilted away that is under 1 m from its edge to where it meets the ground */ yield return Try(new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward, r2); heldKey = heldOn = false; if (r2.WalkedCm > 15f) fails.Add($"{b.Name}, key held: walks on {r2.WalkedCm:0} cm with the key still held after the climb (limit 15: the top ends within 1 m, the key must be let go first)"); Log(Line(b.Name + ", key held", r2)); Check(b.Name + ", key held", r2, true, r2.Started ? PlaygroundYard.TopAt(b, r2.End.x, r2.End.z - b.ZFront) : float.NaN);

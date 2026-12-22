@@ -527,6 +527,14 @@ MonoBehaviour:
     mantleFromS: 1.85
     mantleFadeS: 0.34
     mantleCutS: 0.75
+    mantlePinR: {x: 2.62, y: 2.92}
+    mantlePinL: 2.95
+    hopFromS: 0.25
+    hopFadeS: 0.2
+    hopRate: 1.2
+    hopIn: 0.2
+    hopCarryS: {x: 0.52, y: 0.83}
+    hopArms: 1
     boxShift: {x: 0.2, y: 0.85}
     downShift: {x: 0.65, y: 1.2}
     fallShift: {x: 0.4, y: 0.78}
@@ -714,6 +722,21 @@ MonoBehaviour:
     l0: {x: -0.07248294, y: 0.39775777, z: -0.25113758}
     r0: {x: -0.023766488, y: 0.006674397, z: -0.16225582}
     h0: {x: 0.014059677, y: 0.8575825, z: 0.036577903}
+    endFace: 0
+  - name: climb hop
+    into: {x: 0, y: 0, z: 1}
+    face: 0.35
+    top: 0.98
+    bottom: -9
+    rise: 0
+    length: 0.8333334
+    end: {x: 0.06803547, y: 0.96539825, z: -0.064543895}
+    endYaw: 36.733902
+    loop: 0
+    part: 0
+    l0: {x: 0.037055798, y: 0.00527629, z: 0.35884386}
+    r0: {x: 0.18181247, y: 0.0044727162, z: -0.2161886}
+    h0: {x: 0.019424416, y: 0.9441854, z: 0.012708947}
     endFace: 0
   - name: climb box
     into: {x: -1, y: 0, z: 0}

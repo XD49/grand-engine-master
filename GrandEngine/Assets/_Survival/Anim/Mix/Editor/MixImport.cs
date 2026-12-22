@@ -390,6 +390,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 ("climb braced to crouch", Vector3.forward, 0.42f, 1.64f, -9f, 0f), ("climb braced drop", Vector3.forward, 0.42f, 99f, -9f, 0f), ("climb crouch to stand rifle", Vector3.forward, -99f, 0f, -9f, 0f),
                 ("climb to top", Vector3.forward, 0.45f, 1.60f, -9f, 0f),   // a 1.6 m ledge: both hands on it, up and over, ends standing
                 ("climb low b", Vector3.forward, 3.50f, 2.09f, -9f, 0f),  // ANIM-3 the mantle: he runs 3 m at a 2.1 m wall; from 1.75 s both hands are on its edge, he pushes up, a foot over, and stands
+                ("climb hop", Vector3.forward, 0.35f, 0.98f, -9f, 0f),    // ANIM-3 the low step: a jump up on the spot (Jumping Up): crouch to 0.42 s, feet 0.98 m up at its end, in the air; the code carries him onto the top
                 ("climb box", Vector3.left, 0.66f, 0.79f, -9f, 0f),        // a 0.8 m box on his left: he turns to it, both hands on top, a leg up; the clip ends there
                 ("climb freehang", Vector3.forward, 0.03f, 2.39f, 2.27f, 0f), // he hangs from a 2.4 m ledge (nothing under it: his legs swing in), then up onto it
                 ("climb wall up", Vector3.forward, 0.27f, 99f, -9f, 1.25f),  // a wall, hand over hand, 1.25 m a cycle

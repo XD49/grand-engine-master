@@ -161,7 +161,7 @@ namespace GE.Survival.AnimMix
         {
             var R = S.ledge; var l = LedgeFind.Find(Query(), feet, fwd); LastLedge = l; LastDrop = new LedgeFind.Drop { Verdict = "nothing" };
             if (!l.Ok) { WorldNote = $"no climb: {l.Verdict}" + (l.Height > 0f ? $" ({l.Height:0.00} m)" : ""); return false; }
-            string name = l.Height < R.boxTo ? "climb box" : l.Height < R.topTo ? (R.mantleFromS > 0f && Part("climb low b") != null ? "climb low b" : "climb to top") : l.Height < R.hangTo ? "climb freehang" : "climb wall up";
+            string name = l.Height < R.boxTo ? (R.hopFromS > 0f && Part("climb hop") != null ? "climb hop" : "climb box") : l.Height < R.topTo ? (R.mantleFromS > 0f && Part("climb low b") != null ? "climb low b" : "climb to top") : l.Height < R.hangTo ? "climb freehang" : "climb wall up";
             var c = Part(name); var over = Part("climb braced to crouch"); if (c == null || over == null) { WorldNote = "no climb: clip missing"; return false; }
             // 2c: the wall-up walks his feet up a wall: a top with no face under it (a wing plate) is no climb
             if (name == "climb wall up" && R.wallUnder > 0f)
@@ -195,13 +195,14 @@ namespace GE.Survival.AnimMix
             Begin(feet.y, l.Crest.y); HandsTopNow = l.HandsTop;
             // ANIM-3 (director: 'under 1 m I press at the wall and the animation steps back and walks to the wall again'; 'under 1.8 m is a bit too slow'):
             // a low step goes up from where he stands: the box clip begins after its still start, where its body is where he is, and is carried to its own place while he moves; low and middle climbs play faster
-            bool quick = c.name == "climb box" && R.quickRate > 0f; float rate = quick ? R.quickRate : (c.name == "climb to top" || c.name == "climb low b") && R.mantleRate > 0f ? R.mantleRate : 1f; Mix.ClimbRate = rate;
+            bool quick = c.name == "climb box" && R.quickRate > 0f; float rate = c.name == "climb hop" ? Mathf.Max(0.1f, R.hopRate) : quick ? R.quickRate : (c.name == "climb to top" || c.name == "climb low b") && R.mantleRate > 0f ? R.mantleRate : 1f; Mix.ClimbRate = rate;
             if (quick)
             {
                 float s0 = Mathf.Clamp(R.quickFromS, 0f, c.length * 0.5f); var here = feet - l.Into * R.quickBodyBack; here.y = feet.y; var carry = at - here; carry.y = l.Crest.y - feet.y - top;
                 Mix.Climb(c, 1, here, s0, R.quickFadeS, Cut(c), yaw, true); Mix.ClimbShift(carry, Mathf.Max(0f, (R.boxShift.x - s0) / rate), Mathf.Max(0.05f, (R.boxShift.y - s0) / rate));
             }
             else if (c.name == "climb box") { at.y = feet.y; Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.up * (l.Crest.y - feet.y - top), R.boxShift.x, R.boxShift.y); }
+            else if (c.name == "climb hop") { var carry = l.Into * (faceD + R.hopIn); carry.y = l.Crest.y - feet.y - top; Mix.Climb(c, 1, feet, R.hopFromS, R.hopFadeS, Cut(c), yaw, true); Mix.ClimbShift(carry, Mathf.Max(0f, (R.hopCarryS.x - R.hopFromS) / rate), Mathf.Max(0.05f, (R.hopCarryS.y - R.hopFromS) / rate)); }
             else if (c.name == "climb low b") { at.y = l.Crest.y - top; Mix.Climb(c, 1, at, R.mantleFromS, R.mantleFadeS, Cut(c), yaw, true); }
             else { at.y = l.Crest.y - top; Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); }
             WorldNote = $"up {l.Height:0.00} m by '{c.name}' (clip made for {top:0.00} m: {l.Height - top:+0.00;-0.00} m made up), top {l.TopDeg:0} deg{(l.HandsTop ? " (hands)" : "")}, depth {l.Depth:0.0} m, face {l.FaceDeg:0} deg{(l.Terrain ? ", ground" : "")}";
@@ -278,7 +279,7 @@ namespace GE.Survival.AnimMix
         }
         void LateUpdate()
         {
-            if (!World || !Mix || !Mix.Climbing || Mix.ClimbNow == null || Mix.ClimbJoining) return; var c = Mix.ClimbNow; if (c.top < -50f || c.face < -50f) return; if (c.name.StartsWith("climb braced drop") && Mix.ClimbClipS > S.ledge.fallShift.x) return; if (c.name == "climb freehang drop" && Mix.ClimbClipS > 0.15f) return; // he has let go: the hands are in the air on purpose
+            if (!World || !Mix || !Mix.Climbing || Mix.ClimbNow == null || Mix.ClimbJoining) return; var c = Mix.ClimbNow; if (c.top < -50f || c.face < -50f) return; if (c.name.StartsWith("climb braced drop") && Mix.ClimbClipS > S.ledge.fallShift.x) return; if (c.name == "climb freehang drop" && Mix.ClimbClipS > 0.15f) return; if (c.name == "climb hop") return; /* ANIM-3: a jump up: no hand is meant to touch anything */ // he has let go: the hands are in the air on purpose
             var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into;
             for (int i = 0; i < 2; i++)
             {
