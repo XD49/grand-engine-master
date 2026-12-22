@@ -1523,3 +1523,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 328 (12-22)
 - Laptop survival/siege-join = a32813e84 (ANIM-2c2), editor on Survival_AnimMix, not in Play. Coder 2 real-key check: UP and DOWN both fit for the director to walk. One new gap: after a climb down the view and body end 46-52 deg off square to the wall, so W slides along it; ordered as ANIM-2c3 at Coder 5 (top of ANIM-2e). Nobody has hand-played. Coder 2 ready for the free-climb hand pass once Coder 6 finishes CLIMB-1d.
 - Resume: "Read memory, park note Update 328 + story-v5 tail, continue as Lead."
+
+## Update 329 (12-22)
+- LD-CRASH-3 update 4 586c274cf (reports/level/ld-crash-3/): V1 wide 290x310 m fails (next fire not visible past 45-50 m, no time, running, free first 45 min); V2 tight 140x140 m needs cold 4.4x away from fires (shiver 14 m) + running cost; LD picks V2. KEY FINDING: clock = 50 s play per game hour (to confirm), evening 20:00-24:00 = 3 min 20 s, so fires last 1.5-4 min of play. Lead lean (NOT decided): medium hops just inside sight (~35-40 m), milder cold change, slower night clock. Asked Coder 3: clock facts, cheapest way to a cold that bites away from fires at 3 field sizes, running cost options, fire sound.
+- Coder 3: CW-13a cleared zone works on seed 1 (43 trees replaced by stumps/snags), 3-seed proof running, not committed.
+- Coder 5: ANIM-2e 74d74ced3 (gradual hands from 36 deg, Move/ hands speed along slope + down/across 0.5 stamina, red 177 -> 134) + ANIM-2c3 33204477a (ends square to the wall; only climb-down lines rerun). ANIM-2f ordered (full gate rerun, S after landing, held W tilted tops, rock knee jump, scramble pose, clips wanted list). NOT on laptop.
+- Coder 6: CLIMB-1d f42696e46 (a32813e84 merged, calm catch camera, red 5 lines, cold/wind table; proposes x1.5). Sent to Coder 2 for a hand pass (not confirmed read). Laptop still a32813e84.
+- Resume: "Read memory, park note Update 329 + story-v5 tail, continue as Lead."
