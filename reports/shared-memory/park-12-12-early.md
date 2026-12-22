@@ -1419,3 +1419,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 309 (12-22)
 - Director: "Yes, soften first". WORLD-CW-11 ordered from Coder 3 (A: Fire/ ember rule, B: build crash-only wood package, C: seeds 1-3, miss one = shivering, miss two = danger). Awaiting.
+
+## Update 310 (12-22)
+- Laptop siege-join = 12a497e8 (ANIM-1m+1n). Coder 2 windowed check: camera note NOT fixed (bench uses Camera.Clip path, FollowCameraClip.cs:128/230 ignore Follow; real camera snaps 29-396 cm in a frame); cut wall-down walks into the wall; box cut window late; let-go pops up to 101 cm; climb-to-top right arm stretched. ANIM-1o ordered from Coder 5 (grant for Core/FollowCamera*.cs). Lesson: gates must measure the real camera, and include drop/cut passes.
+- Shadow-array log spam = editor launched straight into Play; Coder 2 will not open that way.
+- One unexplained GridPlayGate fail (fire on slab 8.73 kW), passed twice after.
+- CW-11: fire rule written (77/77 fire tests, ember catch 41 s), crash wood built, seed 1 night 5 trips lowest 89; 15 nights running ~3 h.
