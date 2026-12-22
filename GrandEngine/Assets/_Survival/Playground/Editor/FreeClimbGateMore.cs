@@ -190,14 +190,15 @@ namespace GE.Survival.Playground.EditorTools
                 Log($"   the rifle on the hold: mine {F.RifleK:0.00}, the body's own stow {H.Mix.StowW:0.00}, rifle {(H.Mix.Rifle ? H.Mix.Rifle.name : "none")}");
                 Mv(0f, 0f);
                 Tap(Key.LeftCtrl);
-                yield return Go(1.5f, () =>
+                yield return Go(5f, () =>
                 {
                     rAt += Time.deltaTime;
                     if (rFrom < 0f && F.RifleK < rifleWas) rFrom = rAt;
                     if (rTo < 0f && F.RifleK <= 0f) rTo = rAt;
                     return false;
                 });
-                Log($"   the rifle: on his back {rifleWas:0.00} on the hold; let go: back in his hands over {(rTo >= 0f && rFrom >= 0f ? rTo - rFrom : -1f):0.00} s");
+                Log($"   the rifle: on his back {rifleWas:0.00} on the hold; let go: it stays there {rFrom:0.00} s (3 s is meant), then back in his hands over {(rTo >= 0f && rFrom >= 0f ? rTo - rFrom : -1f):0.00} s");
+                if (rFrom < 2.5f || rFrom > 3.6f) Fail($"the rifle stayed on his back {rFrom:0.00} s after the let-go (3 s is meant)");
                 if (rifleWas < 0.99f) Fail($"the rifle was not on his back on the hold ({rifleWas:0.00})");
                 else if (rTo < 0f || rTo - rFrom < 0.25f) Fail($"the rifle came off his back in {(rTo < 0f ? -1f : rTo - rFrom):0.00} s (0.35 s is meant)");
                 yield return Attach(Foot(f90), Vector3.forward);

@@ -399,18 +399,12 @@ namespace GE.Survival.AnimMix
         // every move of the walker that is the free climb's own goes through here
         void Tp(Vector3 p, float yw)
         {
-            Player.Teleport(p, yw);
-            tpSeen = Player.Teleports;
             // the walker's climb driver ends its climb on a move it did not make itself (ANIM-3), and the free climb hands it climbs it has just placed:
-            // its own count is set too. STAND-IN: MixClimber has no public way to say "this move is the climb's own" (asked of Coder 5 through the Lead)
-            if (tpTheirs == null)
-            {
-                tpTheirs = typeof(MixClimber).GetField("tpSeen", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-                if (tpTheirs == null) Debug.LogError("FreeClimber: MixClimber.tpSeen is gone; a climb handed over by the free climb will be ended by the teleport guard");
-            }
-            if (tpTheirs != null && Climber) tpTheirs.SetValue(Climber, Player.Teleports);
+            // B20: the move goes through the driver's own call (MixClimber.OwnMove, Coder 5's 244e7ec5d), which does not count it as a move from outside
+            if (Climber) Climber.OwnMove(p, yw);
+            else Player.Teleport(p, yw);
+            tpSeen = Player.Teleports;
         }
-        static System.Reflection.FieldInfo tpTheirs;
         void MovedAway()
         {
             GiveBack();

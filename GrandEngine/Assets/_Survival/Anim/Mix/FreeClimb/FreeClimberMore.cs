@@ -308,9 +308,13 @@ namespace GE.Survival.AnimMix
 
         // ---- the rifle on his back ----
         float stowK; bool stowOut; Vector3 stowP0; float stowL0;
+        const float RifleKeepS = 3f;
         void Stow(float dt)
         {
-            bool on = Now != Mode.Off || topping || taking || lying != Lie.None; stowK = Mathf.MoveTowards(stowK, on || (Mix.StowW > 0f && stowK > 0f && Mix.Climbing) ? 1f : 0f, dt / 0.3f); if (stowK <= 0f || stowOut) return; var s = Climber.S; stowP0 = s.stowPos; stowL0 = s.stowLean; stowOut = true; float k = Mathf.SmoothStep(0f, 1f, stowK); s.stowPos = Vector3.Lerp(stowP0, S.stowPos, k); s.stowLean = Mathf.Lerp(stowL0, S.stowLean, k);
+            bool on = Now != Mode.Off || topping || taking || lying != Lie.None;
+            // B20 (the Lead, 12-23): after the hold the rifle stays on his back RifleKeepS more, by the body's own hook (MixBody.StowKeepUntil); aiming takes it off at once
+            if (on) Mix.StowKeepUntil = Time.time + RifleKeepS;
+            stowK = Mathf.MoveTowards(stowK, on || (Mix.StowW > 0f && stowK > 0f) ? 1f : 0f, dt / 0.3f); if (stowK <= 0f || stowOut) return; var s = Climber.S; stowP0 = s.stowPos; stowL0 = s.stowLean; stowOut = true; float k = Mathf.SmoothStep(0f, 1f, stowK); s.stowPos = Vector3.Lerp(stowP0, S.stowPos, k); s.stowLean = Mathf.Lerp(stowL0, S.stowLean, k);
         }
         void StowBack() { if (!stowOut || Climber == null || !Climber.S) return; Climber.S.stowPos = stowP0; Climber.S.stowLean = stowL0; stowOut = false; }
 

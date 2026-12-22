@@ -1,12 +1,13 @@
 CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
 CLIMB1    FAIL top of 55 rock, over the edge and down: the body's step changed by 26.1 cm in a frame (5.58 s, Off, stands up on the slope)
 CLIMB1    FAIL top of 60 rock, over the edge and down: the body's step changed by 26.3 cm in a frame (5.60 s, Off, stands up on the slope)
-CLIMB1    face 90, at rest with 10 stamina: stage 3, his elbow swings 16.3 cm, his hand moves 0.0 cm, a boot 11.2 cm, slips 1
-CLIMB1    face 90, at rest with 20 stamina: stage 2, his elbow swings 9.8 cm, his hand moves 0.0 cm, a boot 0.0 cm, slips 0
-CLIMB1    face 90, at rest with 40 stamina: stage 1, his elbow swings 1.3 cm, his hand moves 0.0 cm, a boot 0.0 cm, slips 0
+CLIMB1    face 90, at rest with 10 stamina: stage 3, his elbow swings 18.6 cm, his hand moves 0.0 cm, a boot 11.2 cm, slips 1
+CLIMB1    face 90, at rest with 20 stamina: stage 2, his elbow swings 9.5 cm, his hand moves 0.0 cm, a boot 0.0 cm, slips 0
+CLIMB1    face 90, at rest with 40 stamina: stage 1, his elbow swings 1.2 cm, his hand moves 0.0 cm, a boot 0.0 cm, slips 0
 CLIMB1    face 90, at rest with 80 stamina: stage 0, his elbow swings 0.0 cm, his hand moves 0.0 cm, a boot 0.0 cm, slips 0
 CLIMB1    gear on, block 2.0 m, W held over the edge: the body's own climb down; held back 1 time(s); S toward the block at once: no hold (feet at 0.04 m); keys up, S again: took hold
 CLIMB1    gear on, block 2.4 m, W held over the edge: the body's own climb down; held back 1 time(s); S toward the block at once: no hold (feet at 0.04 m); keys up, S again: took hold
+CLIMB1    the rifle: on his back 1.00 on the hold; let go: it stays there 3.28 s (3 s is meant), then back in his hands over 0.35 s
 CLIMB1    walk-off 1.0 m, gear on: a plain walk-off, not hurt (no edge), ends at 0.0 m | wall   0.0 s, hips 0.8 to 1.9 m, limb off by 0.0 cm, out of picture 0.00 s, on the climb feet out 0.00 s, hands out 0.00 s, worst frame: limb 0.0 cm (), change 0.0 cm (), later on his feet or falling 0 cm, body 0.0 cm change 0.0, camera 11.6 cm change 0.0 (), after the climb 0.0, rock between him and the camera 0.00 s, in a shape 0 frames
 CLIMB1    walk-off 1.4 m, gear on: a plain walk-off, not hurt (no edge), ends at 0.0 m | wall   0.0 s, hips 0.8 to 2.4 m, limb off by 0.0 cm, out of picture 0.00 s, on the climb feet out 0.00 s, hands out 0.00 s, worst frame: limb 0.0 cm (), change 0.0 cm (), later on his feet or falling 0 cm, body 0.0 cm change 0.0, camera 13.3 cm change 0.0 (), after the climb 0.0, rock between him and the camera 0.00 s, in a shape 0 frames
 CLIMB1    walk-off 1.6 m, gear on: the body's own climb (the climb down), not hurt (no edge), ends at 0.0 m | wall   0.0 s, hips 0.4 to 2.6 m, limb off by 0.0 cm, out of picture 0.00 s, on the climb feet out 0.17 s (from 1.6 s, Off, no hold below: too low, left (0.52, 0.00, 2.07) right (0.65, 0.32, 2.36), offset (-0.11, -0.71, 0.10)), hands out 0.00 s, worst frame: limb 0.0 cm (), change 0.0 cm (), later on his feet or falling 0 cm, body 0.0 cm change 0.0, camera 13.5 cm change 0.0 (), view turned for him 1.68 s, up to 226 deg/s and 13.5 cm a frame (0.0 in the fall before it), after the climb 0.0, rock between him and the camera 0.00 s, in a shape 0 frames
