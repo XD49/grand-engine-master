@@ -27,6 +27,37 @@ namespace GE.Survival.Playground.EditorTools
             if (m.Jump > 15f) fails.Add($"{nm}: {m.JumpAt} moves {m.Jump:0.0} cm in one frame (limit 15)"); if (m.In > 0.15f || m.InS > 0.15f) /* the fall pose has his toes 8 cm under his feet: on a top tilted toward him they read 11-14 cm in it for about 0.1 s */ fails.Add($"{nm}: {m.InAt} is {m.In * 100f:0.0} cm inside the block, over 10 cm for {m.InS:0.00} s");
             yield return Frames(20);
         }
+        // ANIM-3 (director 12-23: 'jump from one ground to another ledge and catch?'): across a gap between two boxes, the far top higher, level or lower; no second Space, and Space again when the far face is within reach. Measures. Alone: ANIM2_PICK="jump across"
+        static IEnumerator JumpAcross(PlaygroundHost h, string pick)
+        {
+            if (!string.IsNullOrEmpty(pick) && pick != "jump across") yield break;
+            var w = h.Player; var act = w.GetComponent<MoveAct>(); var C = h.Climber; var M = h.Mix; var R = h.MixCopy.ledge; h.Input.enabled = false; float dn0 = R.downFromM; R.downFromM = 0f;
+            Log(""); Log($"== 9c. a jump across a gap to the far edge (jump height {act.settings.jumpM:0.00} m, air time {act.settings.jumpAirS:0.00} s; edge taken = he climbs) ==");
+            PlaygroundYard.Block tall = default; foreach (var b in PlaygroundYard.Blocks) if (b.Row == 0 && Mathf.Abs(b.H - 3.2f) < 0.05f) tall = b; const float H9 = 30f; float z0 = tall.ZFront - 4f;
+            var a = GameObject.CreatePrimitive(PrimitiveType.Cube); var far = GameObject.CreatePrimitive(PrimitiveType.Cube); a.transform.localScale = new Vector3(3f, H9, 5f); a.transform.position = new Vector3(tall.X, H9 * 0.5f, z0 - 2.5f);
+            foreach (float dh in new[] { 0.5f, 0f, -0.5f }) foreach (float g in new[] { 1.5f, 2.5f, 3f }) foreach (var (what, run, sprint) in new[] { ("standing", 0f, false), ("walking", 2.2f, false), ("sprinting", 3.8f, true) })
+            {
+                string line = "";
+                foreach (bool again in new[] { false, true })
+                {
+                    far.transform.localScale = new Vector3(3f, H9 + dh, 5f); far.transform.position = new Vector3(tall.X, (H9 + dh) * 0.5f, z0 + g + 2.5f); Physics.SyncTransforms();
+                    w.Move = Vector2.zero; w.Sprint = false; w.Teleport(new Vector3(tall.X, H9 + 0.05f, z0 - 0.1f - run), 0f); h.Camera.ResetView(0f); yield return Frames(20); w.Yaw = 0f; w.Move = new Vector2(0f, 1f); w.Sprint = sprint; float t = 0f; if (run > 0f) while (t < 3f && w.transform.position.z < z0 - 0.1f) { t += Time.deltaTime; yield return null; }
+                    int s0 = C.Starts, n0 = 0; act.Jump("gate"); t = 0f; string res = ""; float edge = 0f, hitEdge = float.NaN; var m = new WalkMeas(h); float topY = H9 + dh;
+                    while (t < 2.5f && res == "")
+                    {
+                        yield return null; t += Time.deltaTime; m.Step(true); var p = w.transform.position; float d = z0 + g - p.z; if (float.IsNaN(hitEdge) && d < 0.45f && p.y < topY - 0.05f) hitEdge = topY - p.y;
+                        if (C.Starts != s0) { res = $"TAKES THE EDGE ({C.LastLedge.Height:0.00} m over his feet)"; break; }
+                        if (again && n0 == 0 && t > 0.1f && d < 0.85f && p.y < topY - 0.05f) { n0++; edge = topY - p.y; C.TestDir = Vector3.forward; C.TestKey = true; }
+                        if (t > 0.2f && w.Grounded && d < 0.3f && p.y > topY - 0.1f) res = "lands on it"; else if (p.y < H9 + dh - 3f) res = "falls";
+                    }
+                    if (C.Starts != s0) { float tw = 0f; while ((M.Climbing || M.ClimbExiting) && tw < 6f) { tw += Time.deltaTime; m.Step(true); yield return null; } yield return Frames(15); bool up = w.transform.position.y > topY - 0.15f && w.transform.position.z > z0 + g; res += up ? $", up in {tw:0.0} s" : ", NOT up"; res += $", most in a frame {m.Jump:0.0} cm"; }
+                    else if (res == "falls") res += float.IsNaN(hitEdge) ? " short of the face" : $" (met the face with the edge {hitEdge:0.00} m over his feet)"; else if (res == "") res = "nothing in 2.5 s";
+                    line += again ? $" | Space again{(n0 > 0 ? $" (edge {edge:0.00} m over his feet)" : " (not pressed)")}: {res}" : $"one Space: {res}";
+                }
+                Log($"9c far top {(dh == 0f ? "level" : dh > 0f ? "0.5 m higher" : "0.5 m lower"),-12}, gap {g:0.0} m, {what,-9} | {line}");
+            }
+            w.Move = Vector2.zero; w.Sprint = false; Object.Destroy(a); Object.Destroy(far); R.downFromM = dn0; yield return null; w.Teleport(new Vector3(tall.X, 0.05f, tall.ZFront - 6f), 0f); yield return Frames(20); h.Input.enabled = true;
+        }
         // ANIM-3 (Lead 12-23): the gaps the jump clears, its two settings over their range (0.5-1.0 m, 0.45-0.9 s), the low step and the catch. Alone: ANIM2_PICK="jump reach"
         static IEnumerator JumpReach(PlaygroundHost h, string pick)
         {
