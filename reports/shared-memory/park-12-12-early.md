@@ -1578,3 +1578,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 5 pushed: deeb78208 jump (Space = jump/hop/climb, dodge Left Ctrl), 3c9b43ee5 hang knees, c28710c09 slide grace, 00d09faf2 hands switch (gate red 78). Coder 6 merged Coder 5 at c28710c09, gates running, takes 00d09faf2 next, NoJump flag for Space on slopes approved; merged sha = next laptop build. Coder 2 has not answered on 28b43617e.
 - Coder 3: seven patrol nights running.
 - Resume: "Read memory, park note Update 338 + story-v5 tail, continue as Lead."
+
+## Update 339 (12-23)
+- TOKENS, replaces Update 338 plan: director confirmed the free weekly reset refills Fable too, and said "you can put more in Fable". Coder 3, Level Designer and Coder 6 switched to Fable (claude-fable-5-2); Coder 5 already Fable. Run at full quality; when the Fable meter runs out, ask the director to press the free reset (do not wait for 24 Dec evening; one day cannot use 100%; studio burns ~15% of the week per day).
+- Decided 12-22 late: wake stays 20:00; no lead to the hull; cold/wind climb stamina multiplier stays OFF. Field plan (LD-CRASH-3 v5) re-sent, his comments owed.
+- Resume: "Read memory, park note Update 339 + story-v5 tail, continue as Lead."
