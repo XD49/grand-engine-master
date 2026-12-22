@@ -88,6 +88,65 @@ namespace GE.Survival.Playground.EditorTools
                     if (first < 0f || first > 0.034f) Fail($"{f.Name}, {nm}: nothing moves for {first * 60f:0} frames after the key"); if (hi - lo < 0.15f) Fail($"{f.Name}, {nm}: no push to be seen (legs {lo:0.00} to {hi:0.00} m)"); if (F.OnWall) Tap(Key.LeftCtrl); yield return Go(3f, () => Settled(0.4f));
                 }
             }
+            if (Want("push") || Want("away"))
+            {
+                Log("-- how far a jump takes him: S + Space must fly, a sideways lunge with nothing to land on must not leave the wall");
+                foreach (var f in new[] { f65, f90 })
+                {
+                    yield return Attach(Foot(f), Vector3.forward);
+                    yield return Go(3.4f);
+                    Mv(0f, 0f);
+                    yield return Go(0.4f);
+                    rec = null;
+                    var start = H.Player.transform.position;
+                    float air = 0f;
+                    Mv(0f, -1f);
+                    Tap(Key.Space);
+                    yield return Go(0.3f);
+                    Mv(0f, 0f);
+                    yield return Go(4f, () =>
+                    {
+                        if (F.OnWall) return false;
+                        air += Time.deltaTime;
+                        return H.Player.Grounded;
+                    });
+                    var fly = H.Player.transform.position - start;
+                    float drop = -fly.y;
+                    fly.y = 0f;
+                    float want = 0.8f * F.S.pushOut * air;
+                    Log($"   {f.Name}, S + Space: comes down {fly.magnitude:0.00} m from where he pushed, {drop:0.0} m lower, {air:0.00} s in the air (at least {want:0.00} m wanted)");
+                    if (air < 0.2f) Fail($"{f.Name}, S + Space: he did not fly ({air:0.00} s, {F.Note})");
+                    if (fly.magnitude < want) Fail($"{f.Name}, S + Space: drops {fly.magnitude:0.00} m from the wall in {air:0.00} s, {want:0.00} m wanted");
+                    yield return Go(3f, () => Settled(0.4f));
+                }
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    yield return Attach(Foot(f90), Vector3.forward);
+                    yield return Go(2.4f);
+                    int before = 0;
+                    var was = F.Hips;
+                    bool refused = false;
+                    // sideways lunges till one finds nothing to land on
+                    for (int n = 0; n < 8 && !refused; n++)
+                    {
+                        Mv(sx, 0f);
+                        yield return Go(0.15f);
+                        before = F.Lunges;
+                        was = F.Hips;
+                        Tap(Key.Space);
+                        yield return Go(0.1f);
+                        refused = F.Lunges == before;
+                        Mv(0f, 0f);
+                        yield return Go(1.3f);
+                    }
+                    float moved = (F.Hips - was).magnitude;
+                    Log($"   face 90, {(sx < 0f ? "left" : "right")} + Space at the end of the holds: {(refused ? "refused" : "NEVER REFUSED")}, moved {moved:0.00} m, {(F.OnWall ? "still on the wall" : "OFF THE WALL")} ({F.Note})");
+                    if (!refused) Fail("face 90: no sideways lunge was ever without a landing: nothing tested");
+                    else if (!F.OnWall || moved > 0.5f) Fail($"face 90: a sideways lunge with no landing took him {moved:0.00} m, on the wall: {F.OnWall}");
+                    if (F.OnWall) Tap(Key.LeftCtrl);
+                    yield return Go(3f, () => Settled(0.4f));
+                }
+            }
             if (Want("sheets3"))
             {
                 rec = null; Log("-- sheets for the ridge, the spire and the overhang"); foreach (var (name, foot) in new[] { ("ridge", PlaygroundFreeClimb.RidgeFoot), ("spire", PlaygroundFreeClimb.SpireFoot), ("overhang", PlaygroundFreeClimb.OverhangFoot) })

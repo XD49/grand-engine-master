@@ -31,8 +31,24 @@ namespace GE.Survival.AnimMix
         // in the air he keeps the speed he pushed off with; on his feet it is gone in a step
         void Carry(float dt)
         {
-            if (sprT < 9f) { sprT += Player.Grounded ? dt * 3f : dt; if (sprT > S.pushAirS) sprT = 9f; } if (carryV == Vector3.zero) return; if (Mix.Climbing || Now != Mode.Off) { carryV = Vector3.zero; return; }
-            if (Player.Grounded) carryV = Vector3.MoveTowards(carryV, Vector3.zero, 18f * dt); else if (Vector3.Dot(Held(), carryV) < -0.3f * carryV.magnitude) carryV = Vector3.MoveTowards(carryV, Vector3.zero, S.pushBrake * dt); // W back toward the wall: he can still catch it Player.Controller.Move(carryV * dt + (Player.Grounded ? Vector3.down * 0.05f : Vector3.zero));
+            if (sprT < 9f)
+            {
+                sprT += Player.Grounded ? dt * 3f : dt;
+                if (sprT > S.pushAirS) sprT = 9f;
+            }
+            if (carryV == Vector3.zero) return;
+            if (Mix.Climbing || Now != Mode.Off)
+            {
+                carryV = Vector3.zero;
+                return;
+            }
+            // W back toward the wall takes the speed away: he can still catch it
+            bool back = Vector3.Dot(Held(), carryV) < -0.3f * carryV.magnitude;
+            if (Player.Grounded) carryV = Vector3.MoveTowards(carryV, Vector3.zero, 18f * dt);
+            else if (back) carryV = Vector3.MoveTowards(carryV, Vector3.zero, S.pushBrake * dt);
+            // on the ground pressed down too: a purely sideways move tells the walker he is in the air
+            var down = Player.Grounded ? Vector3.down * 0.05f : Vector3.zero;
+            Player.Controller.Move(carryV * dt + down);
         }
         /// <summary>Hands and feet in the push-off: on their holds while he crouches and stretches (the hands leave first, the feet as the legs are straight), then stretched toward the wall, then the fall's own pose. True: the limb is done</summary>
         bool PushLimb(Limb l, Vector3 m, float dt)
