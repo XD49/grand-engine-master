@@ -155,23 +155,27 @@ namespace GE.Survival.Playground.EditorTools
                 high = Mathf.Max(high, H.Player.transform.position.y - y);
                 return false;
             });
-            bool jumped = H.Climber.Act.Jumps > j && high > 0.3f;
+            bool jumped = H.Climber.Act.Jumps > j && high > 0.45f;
             Log($"   {play}: Space at {t:0.0} s: {(jumped ? $"jumps, {high:0.00} m" : "NO JUMP")}");
             if (!jumped) Fail($"{play}: Space at {t:0.0} s does not jump (up {high:0.00} m)");
 
-            t = Time.time;
-            yield return ToWall(PlaygroundFreeClimb.TallFoot + new Vector3(0f, 0f, -0.9f));
-            bool held = F.OnWall;
-            float took = Time.time - t;
-            y = H.Player.transform.position.y;
-            yield return Go(1.5f);
-            float up = H.Player.transform.position.y - y;
-            Log($"   {play}: W at the 12 m wall at {t:0.0} s: {(held ? $"holds after {took:0.0} s" : $"NO HOLD ({F.Note})")}, 1.5 s later {up:0.00} m higher");
-            if (!held) Fail($"{play}: no hold on the 12 m wall ({F.Note})");
-            else if (up < 0.6f) Fail($"{play}: on the wall he does not climb ({up:0.00} m in 1.5 s)");
-            Mv(0f, 0f);
-            Tap(Key.LeftCtrl);
-            yield return Go(6f, () => OnFeet && !F.IsDown);
+            // Coder 2's line: W into the 55 slope and into face 90 takes hold, and he climbs
+            foreach (string what in new[] { "55 rock", "face 90" })
+            {
+                t = Time.time;
+                yield return ToWall(what == "face 90" ? PlaygroundFreeClimb.Faces[4].Foot + new Vector3(0f, 0f, -0.9f) : LaneFoot(what));
+                bool held = F.OnWall;
+                float took = Time.time - t;
+                y = H.Player.transform.position.y;
+                yield return Go(1.5f);
+                float rose = H.Player.transform.position.y - y;
+                Log($"   {play}: W into {what} at {t:0.0} s: {(held ? $"holds after {took:0.0} s" : $"NO HOLD ({F.Note})")}, 1.5 s later {rose:0.00} m higher");
+                if (!held) Fail($"{play}: no hold on {what} ({F.Note})");
+                else if (rose < 0.4f) Fail($"{play}: on {what} he does not climb ({rose:0.00} m in 1.5 s)");
+                Mv(0f, 0f);
+                Tap(Key.LeftCtrl);
+                yield return Go(6f, () => OnFeet && !F.IsDown);
+            }
 
             // the walker's own climb over the 1.4 m block beside the start, with Space
             Tap(Key.N);
@@ -188,11 +192,19 @@ namespace GE.Survival.Playground.EditorTools
             yield return Go(0.35f);
             Tap(Key.Space);
             yield return Go(3f, () => H.Player.transform.position.y - y > 1.2f && OnFeet);
-            up = H.Player.transform.position.y - y;
+            float up = H.Player.transform.position.y - y;
             Mv(0f, 0f);
             Log($"   {play}: W and Space at the 1.4 m block, no gear, at {t:0.0} s: {(up > 1.2f ? "on top" : "NOT on top")} ({up:0.00} m up)");
             if (up < 1.2f) Fail($"{play}: the 1.4 m block is not climbed ({up:0.00} m up)");
             yield return Go(0.5f);
+        }
+        // 0.9 m before the lane's foot
+        static Vector3 LaneFoot(string name)
+        {
+            foreach (var l in H.Course.Lanes)
+                if (l.Name == name) return H.Course.At(l, -0.9f);
+            Fail($"no lane {name}");
+            return Vector3.zero;
         }
         static float PlaygroundFreeClimbX()
         {
