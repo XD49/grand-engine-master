@@ -199,7 +199,6 @@ namespace GE.Survival.AnimMix.EditorTools
             // ANIM-1p: the cut and the let-go are each taken at three times across their window (early, the middle, late), measured on the whole climb first
             const int NC = 20, ND = 20; const float CutStep = 0.2f, DropStep = 0.3f; // the cut every 0.2 s across its window, the let-go every 0.3 s across its own
             var cutWin = new Vector2[set.climbs.Count]; var dropWin = new Vector2[set.climbs.Count];
-            { string hv = System.Environment.GetEnvironmentVariable("ANIM1P_HAND"); if (!string.IsNullOrEmpty(hv)) set.climbTopHandMode = int.Parse(hv); Log($"climb to top, right hand mode {set.climbTopHandMode} (0 plant full, 1 plant then release, 2 low hand)"); }
             for (int pass = 0; pass < 1 + NC + ND; pass++)
             for (int i = 0; i < set.climbs.Count; i++)
             {
@@ -224,7 +223,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 // ANIM-1o: the real camera (its transform), whether he is in its picture, and how far a hand or a toe goes in one frame after an out and in the last blend
                 var headB = A.GetBoneTransform(HumanBodyBones.Head); var camT = H.Camera.transform; Vector3 rcPrev = camT.position; float rcFall = 0f, outFall = 0f, yOut = 0f, fellM = 0f, rcMove = 0f, rcAt = 0f, outPic = 0f, limbOut = 0f, handBlend = 0f, tOut = -1f; string limbSaid = "-", outSaid = "";
                 var ends = new[] { fl, fr, hl, hr, kl, kr }; var endName = new[] { "left toe", "right toe", "left hand", "right hand", "left knee", "right knee" }; var endP = new Vector3[6]; Vector3 hipsP = hips.position; bool inBlock = false;
-                var hipsAt0 = hips.position; int cuts0 = H.Cuts, drops0 = H.Drops; int ci = i; float cF = -1f, cL = -1f, dF = -1f, dL = -1f; M.LowHandOverTop = -9f;
+                var hipsAt0 = hips.position; int cuts0 = H.Cuts, drops0 = H.Drops; int ci = i; float cF = -1f, cL = -1f, dF = -1f, dL = -1f;
                 System.Action sample = () =>
                     {
                         float tm = Time.time - tStart, dtm = Mathf.Max(1e-4f, Time.deltaTime); var cn = M.ClimbNow;
@@ -319,7 +318,6 @@ namespace GE.Survival.AnimMix.EditorTools
                     }
                     string hL = Hands(true), hR = Hands(false); Log($"   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: {hL}. right: {hR}");
                     Log($"   camera target: biggest jump in one frame (the change of its motion from the frame before) {camJump * 100f:0.0} cm (at {camJumpAt:0.00} s); fastest it travels {camStep * 100f:0.0} cm a frame; furthest from the body {camOff:0.00} m");
-                    if (c.name == "climb to top") Log($"   right hand told to the top's edge: the edge got {Mathf.Max(0f, M.PlantShort) * 100f:0} cm out of the arm's reach at the most");
                     Log($"   real camera: moves at most {rcMove * 100f:0.0} cm in a frame (at {rcAt:0.00} s){(rcMove > 0.15f ? "  OVER 15 cm" : "")}; his head or hips out of its picture for {outPic:0.00} s{(outPic > 0f ? " (" + outSaid + ")" : "")}");
                     if (kind == 2) Log($"   the fall after the let-go (from 0.3 s after it; the plain follow camera): the real camera moves at most {rcFall * 100f:0.0} cm in a frame; head or hips out of its picture for {outFall:0.00} s");
                     Log($"   limbs (a hand or a toe, against the hips, in one frame): in the 0.5 s after the out {(tOut < 0f ? "-" : $"{limbOut * 100f:0.0} cm ({limbSaid})")}{(limbOut > 0.15f ? "  OVER 15 cm" : "")}; hands in the last blend {handBlend * 100f:0.0} cm{(handBlend > 0.10f ? "  OVER 10 cm" : "")}; after it, the capsule in the block: {(inBlock ? "YES" : "no")}");
@@ -331,7 +329,6 @@ namespace GE.Survival.AnimMix.EditorTools
                     if (kind > 0) { string key = (kind == 1 ? "cut   " : "let-go") + " " + c.name; pWorst.TryGetValue(key, out var w); w.n++; if (limbOut >= w.limb) { w.limb = limbOut; w.limbAt = pn + ", " + limbSaid; } if (rcMove >= w.cam) { w.cam = rcMove; w.camAt = pn; } if (outPic >= w.outp) { w.outp = outPic; w.outAt = pn; } w.fallCam = Mathf.Max(w.fallCam, rcFall); w.fallOut = Mathf.Max(w.fallOut, outFall); w.taken += H.Cuts > cuts0 ? "c" : H.Drops > drops0 ? "d" : "-"; pWorst[key] = w; }
                     Log($"   feet and knees, biggest change of a frame's motion: at the hand-overs {legOver * 100f:0.0} cm ({legOverSaid}){(legOver > 0.03f ? "  OVER 3 cm" : "")} (feet alone {footOver * 100f:0.0} cm); anywhere {legAll * 100f:0.0} cm ({legAllSaid})");
                     if (pass == 0) Log($"   windows: the let-go is on offer {dF:0.00}-{dL:0.00} s, the cut {cF:0.00}-{cL:0.00} s from the key");
-                    if (c.name == "climb to top" && set.climbTopHandMode == 2) Log($"   low hand: its goal got {M.LowHandOverTop * 100f:+0;-0} cm from the top's height at the most (its wrist sits 4 cm over what it presses on)");
                     Log($"   time: key to control {tEnd - tStart:0.00} s; longest held with no out {lockMax:0.00} s ({lockSaid}); drop offered till {(tOver < 0f ? "-" : tOver.ToString("0.00"))} s, cut offered from {(tCut < 0f ? "-" : tCut.ToString("0.00"))} s");
                     mSum.Add($"{pn,-10} {c.name,-16} | {(pass == 0 ? "" : H.Cuts > cuts0 || H.Drops > drops0 ? H.OutNote + " | " : "out never taken | ")}key to control {tEnd - tStart,5:0.00} s | no out {lockMax,5:0.00} s | camera jump {camJump * 100f,6:0.0} cm, off the body {camOff,4:0.00} m | legs at hand-overs {legOver * 100f,4:0.0} cm (feet {footOver * 100f,4:0.0}), anywhere {legAll * 100f,4:0.0} cm | air L: {(hL.StartsWith("on") ? "-" : hL)} | air R: {(hR.StartsWith("on") ? "-" : hR)}");
                     // the Lead's limit is 3 cm. The feet hold it. The knees do not yet (3.2 to 4.6 cm on four climbs): they fail at 5 cm so the gate still catches a pop, and the report says so

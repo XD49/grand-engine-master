@@ -2,6 +2,34 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1q (Lead, 12-22: the director's two decisions - gun away on climbs, one top-out)
+
+**Gaps first**
+- Gate red on four lines, two of them new. New: at the hand-over into Braced Hang To Crouch a foot jumps 3.9 cm (climb to top) and 4.1 cm (free hang); limit 3 cm. Old: wall up 3.5 cm at the same hand-over; climb down, a foot slides 8.1 cm in a blend.
+- The stand-up is still 'crouch to stand rifle' (1.1 s), not the unarmed Crouch To Stand. My call: the unarmed clip is 3.33 s with 0.8 s of crouch idle, and you asked for no added locked time. The rifle comes back to his hand in the first 0.25 s of the stand-up. Say so if the director wants the unarmed clip anyway.
+- The rifle on his back is a plain attach behind the chest bone with no sling and no pack model; it swings round his right side in 0.25 s. It is not a drawn stow or draw animation. It has not been checked against a pack mesh (the mannequin has none).
+- Free hang is no longer an overhang: its block now goes down to the ground, because the shared top-out braces the feet on a wall. A true overhang top-out (no wall under the edge) is not built.
+- Climb down (the 0.63 m one) and the box keep the rifle in hand. You named the box only; climb down is my call, it is the same height class.
+- Let-go: he is out of the picture up to 0.08 s in the hand-over and up to 0.12 s in the fall after (logged, not failed, as in 1p).
+- Not played by a person in a window. Batch gate and game-camera sheets only.
+
+**What changed**
+- Rifle away on climb to top, free hang, wall up, wall down and their chain clips (braced hang to crouch, braced drop). It goes to his back as the climb starts and returns as the stand-up starts, on a cut, on a let-go, and in the last 0.5 s of the drop. No time is added: key to control is 3.52 s for climb to top (was 4.37), 3.60 s free hang (was 4.30), 5.92 s wall up and 5.50 s wall down (both unchanged).
+- With the rifle away the rifle-on-surface hold is off on those climbs, the left hand is not pulled to the fore-end, and the finger grips open. Both hands use the generic plant on the real edge and wall.
+- The three-way right-hand switch is removed (setting, slider, gate lines, env switch).
+- One top-out: climb to top hands over to Braced Hang To Crouch at 0.45 s of its own clip (both hands on the edge), free hang at 0.35 s, wall up as before; then Crouch To Stand. The tail of Climbing To Top (the hand on the rail) is never played. Cut rule kept: cut on offer from 1.73 s (to top), 1.82 s (free hang), 4.13 s (wall up).
+
+**Numbers (full gate, scan every 0.2 s cut / 0.3 s let-go)**
+- Worst limb, cuts: to top 10.1, box 9.7, free hang 9.1, wall up 9.1, wall down 12.6, down 10.4 cm (limit 15).
+- Worst limb, let-gos: to top 12.1, box 11.9, free hang 12.0, wall up 13.3, wall down 11.5, down 11.8 cm.
+- Real camera on cuts at most 11.1 cm, 0 s out of the picture. Capsule in the block after: no, on every climb.
+- Hands in the air: none on any tall climb, whole pass.
+- Windows from the key: to top let-go 0.40-1.67 / cut 1.73-3.18 s; free hang 0.40-1.75 / 1.82-3.27; wall up 0.40-4.07 / 4.13-5.58; wall down 0.38-4.32 / 4.42-5.17.
+
+**Sheets (game camera, every 0.25 s):** `anim1_q_sheet_to_top.png`, `anim1_q_sheet_freehang.png`, `anim1_q_sheet_wall_up.png`, `anim1_q_sheet_wall_down.png`.
+
+**Settings:** `stowS`, `stowPos`, `stowLean`, `climbTopAt`, `climbTopOutFrom`, `climbHangAt`, `climbHangFrom`, `climbTopOutBlendS` in MixSettings.
+
 ## ANIM-1p (Lead, 12-22: Coder 2's windowed check of 1o; the hand, the late cut, the keys, the walk-off)
 
 Stopped early on the Lead's word: the director's decisions (rifle on his back, one shared top-out) replace item 1, so this is 1p as far as it got. ANIM-1q follows.

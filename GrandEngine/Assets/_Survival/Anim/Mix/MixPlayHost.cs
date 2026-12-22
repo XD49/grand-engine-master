@@ -156,7 +156,7 @@ namespace GE.Survival.AnimMix
             ClimbStop(); if (MixCopy.climbs.Count == 0) return; ClimbIndex = i; var c = MixCopy.climbs[i];
             var at = ClimbAt; at.y = Ground.SurfaceHeight(at.x, at.z); GoTo(at, 0f); AimLock = false;
             stand = new GameObject("Climb stand: " + c.name); stand.transform.position = Player.transform.position;
-            float top = Mathf.Min(c.top, 6f), bottom = Mathf.Max(c.bottom, -0.3f); var side = Vector3.Cross(Vector3.up, c.into);
+            float top = Mathf.Min(c.top, 6f), bottom = c.name == "climb freehang" ? -0.3f : Mathf.Max(c.bottom, -0.3f); // ANIM-1q: the free hang tops out braced on a wall like the others: its block goes down to the ground var side = Vector3.Cross(Vector3.up, c.into);
             var b = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(b.GetComponent<Collider>()); b.transform.SetParent(stand.transform, false);
             b.transform.localPosition = c.into * (c.face + Deep * 0.5f) + Vector3.up * (top + bottom) * 0.5f; b.transform.localRotation = Quaternion.LookRotation(c.into);
             b.transform.localScale = new Vector3(3f, top - bottom, Deep); var m = b.GetComponent<Renderer>(); m.sharedMaterial = new Material(m.sharedMaterial) { color = new Color(0.42f, 0.45f, 0.5f) };
@@ -178,9 +178,9 @@ namespace GE.Survival.AnimMix
             var s = MixCopy;
             switch (c.name)
             {
-                case "climb box": return s.climbBoxCutS; case "climb down": return s.climbCutDown; case "climb freehang": return s.climbCutFreehang;
+                case "climb box": return s.climbBoxCutS; case "climb down": return s.climbCutDown; case "climb freehang": return c.length - s.climbHangAt;
                 case "climb wall up": return c.length - s.climbUpAt; case "climb wall down": return c.length - s.climbDownAt; // a loop goes on under the blend: the next clip takes over while both hands hold
-                case "climb braced to crouch": return 0.03f; case "climb crouch to stand rifle": return 0.05f; case "climb braced drop": return 0.1f; case "climb to top": return 0.1f;
+                case "climb braced to crouch": return 0.03f; case "climb crouch to stand rifle": return 0.05f; case "climb braced drop": return 0.1f; case "climb to top": return c.length - s.climbTopAt; // ANIM-1q: both hand over to the shared top-out early in their own clip
             }
             return 0f;
         }
@@ -270,6 +270,11 @@ namespace GE.Survival.AnimMix
             var s = MixCopy; var c = Mix.ClimbNow; var at = Mix.transform.position; float yaw = Mix.ClimbYaw; var rot = Quaternion.Euler(0f, yaw, 0f);
             var over = Part("climb braced to crouch"); var up = Part("climb crouch to stand rifle"); var drop = Part("climb braced drop");
             var tl = Mix.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var tr = Mix.Anim.GetBoneTransform(HumanBodyBones.RightToes);
+            if ((c.name == "climb to top" || c.name == "climb freehang") && over != null && up != null)
+            {   // ANIM-1q: one top-out for every tall climb. Both hands are on the edge: Braced Hang To Crouch takes over, put so that its top and wall face are this clip's; then he stands up
+                bool hang = c.name == "climb freehang"; var a2 = at + rot * new Vector3(0f, c.top - over.top, c.face - over.face); chainY = a2.y + over.top;
+                Mix.Climb(over, 1, a2, hang ? s.climbHangFrom : s.climbTopOutFrom, s.climbTopOutBlendS, Cut(over), yaw); Say($"{(hang ? "free hang" : "to top")} -> 'braced hang to crouch' from {(hang ? s.climbHangFrom : s.climbTopOutFrom):0.00} s, blended {s.climbTopOutBlendS:0.00} s"); return;
+            }
             if (c.name == "climb wall up" && over != null && up != null)
             {   // both hands hold: the upper one is the ledge's edge. Braced hang to crouch takes over, then he stands up
                 var a2 = at + rot * new Vector3(0f, s.climbUpDy, c.face - over.face); chainY = a2.y + over.top;

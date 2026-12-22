@@ -175,7 +175,6 @@ namespace GE.Survival.AnimMix
         }
         // ---- ANIM-1m: the hands on the real ledge ----
         struct HandPlant { public float W; public Vector3 Prev, To; public bool Have, HaveTo; }
-        public float LowHandOverTop; // ANIM-1p: the highest the low hand's goal got over the top, m
         HandPlant plantL, plantR; public float PlantL => plantL.W; public float PlantR => plantR.W; public int PlantNoReach { get; private set; } public float PlantShort; // how far out of the arm's reach the told hold got, m (0 = reached all the way)
         void HandPlants()
         {
@@ -185,34 +184,7 @@ namespace GE.Survival.AnimMix
         {
             var s = Settings; float dt = Mathf.Max(1e-4f, Time.deltaTime); if (!arm || !fore || !hand || !hips) return;
             bool want = false; Vector3 to = k.To; bool right = hand == handR; float blendS = s.climbHandS;
-            // 'climb to top': the clip's right hand goes up to a hold 0.6 m over the top (a rail, a sill) and pulls on it for 1.6 s. Our ledge has none: for that stretch the hand is on the top's edge instead,
-            // beside his shoulder; when his shoulder has risen out of reach the arm is straight down at the edge (he has pushed off it)
-            bool told = climb != null && s.climbHands && right && climb.name == "climb to top" && ClimbClipS > s.climbTopHandFrom && ClimbClipS < s.climbTopHandTo;
-            if (told)
-            {
-                var sh = ToClimb(arm.position); var flat = sh - climb.into * Vector3.Dot(sh, climb.into); flat.y = 0f; var side = Vector3.Cross(Vector3.up, climb.into);
-                var tl = flat + side * s.climbTopHandSide + climb.into * (climb.face + 0.05f) + Vector3.up * (climb.top + 0.04f); var tw = climbAt + climbRot * tl;
-                float reach = Vector3.Distance(arm.position, fore.position) + Vector3.Distance(fore.position, hand.position), far = Vector3.Distance(arm.position, tw);
-                // ANIM-1o (Lead): only while the edge is within reach with the elbow still bent; past that the plant fades out and the clip's hand goes on
-                want = far < reach * (k.W > 0f ? s.climbTopHandReach : s.climbTopHandReach - 0.04f); blendS = want ? s.climbTopHandS : s.climbTopHandOutS;
-                if (s.climbTopHandMode == 0) { want = true; blendS = s.climbTopHandS; to = k.HaveTo && k.W > 0f ? Vector3.Lerp(k.To, tw, 1f - Mathf.Exp(-dt / 0.08f)) : tw; k.HaveTo = true; PlantShort = Mathf.Max(PlantShort, far - reach); } // plant full (1m)
-                else if (s.climbTopHandMode == 2)
-                {   // ANIM-1p, low hand: the edge while it is in reach; else he presses on the nearest point of the top (his shoulder over it) or of the front face (his shoulder under it or out from it); the elbow stays bent
-                    const float Bent = 0.9f; var goal = tl;
-                    if (!want)
-                    {
-                        float si = Vector3.Dot(sh, climb.into); var onTop = flat + side * s.climbTopHandSide + climb.into * Mathf.Max(climb.face + 0.08f, si) + Vector3.up * (climb.top + 0.04f);
-                        var onFace = flat + side * s.climbTopHandSide + climb.into * (climb.face - 0.04f) + Vector3.up * Mathf.Min(sh.y - 0.15f, climb.top - 0.06f);
-                        goal = sh.y > climb.top + 0.1f && (onTop - sh).magnitude <= (onFace - sh).magnitude ? onTop : onFace;
-                    }
-                    var gw = climbAt + climbRot * goal; var dg = gw - arm.position; if (dg.magnitude > reach * Bent) gw = arm.position + dg.normalized * reach * Bent;
-                    want = true; blendS = s.climbTopHandS; to = k.HaveTo && k.W > 0f ? Vector3.Lerp(k.To, gw, 1f - Mathf.Exp(-dt / 0.1f)) : gw; k.HaveTo = true; LowHandOverTop = Mathf.Max(LowHandOverTop, ToClimb(to).y - climb.top);
-                }
-                else if (want) { to = k.HaveTo && k.W > 0f ? Vector3.Lerp(k.To, tw, 1f - Mathf.Exp(-dt / 0.08f)) : tw; k.HaveTo = true; PlantShort = Mathf.Max(PlantShort, far - reach); }
-                else if (k.HaveTo && k.W > 0f) { var d = k.To - arm.position; if (d.magnitude > reach * s.climbTopHandReach) to = arm.position + d.normalized * reach * s.climbTopHandReach; } // fading: the goal comes with the shoulder, the elbow never locks
-                k.Have = false;
-            }
-            else if (climb != null && s.climbHands && climb.top > -50f && climb.face > -50f)
+            if (climb != null && s.climbHands && climb.top > -50f && climb.face > -50f)
             {
                 var l = ToClimb(hand.position); float sp = k.Have ? (l - k.Prev).magnitude / dt : 9f; k.Prev = l; k.Have = true;
                 float gap = MixSettings.ClimbNearest(climb, l, out _), u = Vector3.Dot(l, climb.into) - climb.face, h = l.y - climb.top;
@@ -279,11 +251,25 @@ namespace GE.Survival.AnimMix
             var d2 = L(thL[2].position) - L(thL[1].position); var d3 = tt - L(thL[2].position); ThumbSkew = d2.x + d3.x; ys += $"; thumb runs x {d2.x + d3.x:+0.0;-0.0} y {d2.y + d3.y:+0.0;-0.0} z {d2.z + d3.z:+0.0;-0.0} (x 0 = flat along the near face)";
             return $"fold joint x {fold.x:+0.0;-0.0} y {fold.y - bottom * 100f:+0.0;-0.0}; wrist x {wrist.x:+0.0;-0.0} y {wrist.y - bottom * 100f:+0.0;-0.0}; palm middle (fold to thumb root) x {(fold.x + tr.x) * 0.5f:+0.0;-0.0}; finger end joint x {(distTL ? L(distTL.position).x : 0f):+0.0;-0.0} y {(distTL ? L(distTL.position).y - bottom * 100f : 0f):+0.0;-0.0}; finger tip x {ti.x:+0.0;-0.0} y {ti.y - bottom * 100f:+0.0;-0.0}; thumb tip x {tt.x:+0.0;-0.0} y {tt.y - bottom * 100f:+0.0;-0.0} ({ThumbOffFace:0.0} cm off the near face; nearest thumb bone {near:0.0} cm off it, past the face {Mathf.Max(0f, inBox):0.0} cm; joints{ys}); elbow x {el.x:+0.0;-0.0} y {el.y - bottom * 100f:+0.0;-0.0}";
         }
+        // ---- ANIM-1q: the rifle on his back for the tall climbs (the director: "put the gun away when doing the climb"). A plain attach behind the chest; it goes there as the climb
+        // starts and comes back to the right hand as he gets control (the stand-up clip, a cut, a let-go, the last half second of the drop). The waist-high box and the climb down keep it in hand.
+        float stowW; Transform chestB; Quaternion chestBind = Quaternion.identity; public float StowW => stowW;
+        public static bool Tall(string n) => n == "climb to top" || n == "climb freehang" || n == "climb wall up" || n == "climb wall down" || n == "climb braced to crouch" || n == "climb braced drop" || n == "climb braced hang" || n == "climb idle to braced";
+        void StowStep()
+        {
+            var s = Settings; bool want = climb != null && !Dead && RifleOn && Tall(climb.name) && !(climb.name == "climb braced drop" && ClimbClipS > climb.length - 0.5f);
+            stowW = Mathf.MoveTowards(stowW, want ? 1f : 0f, Time.deltaTime / Mathf.Max(0.05f, s.stowS));
+            if (stowW <= 0f || !Rifle || !chestB) return;
+            var r = chestB.rotation * chestBind; var bp = chestB.position + r * s.stowPos; var bq = r * Quaternion.LookRotation(Quaternion.Euler(0f, 0f, s.stowLean) * Vector3.up, Vector3.back);
+            float u = Mathf.SmoothStep(0f, 1f, stowW); var p = Vector3.Lerp(Rifle.position, bp, u) + r * Vector3.right * (0.22f * Mathf.Sin(u * Mathf.PI)); // round his side, not through his chest
+            Rifle.SetPositionAndRotation(p, Quaternion.Slerp(Rifle.rotation, bq, u));
+        }
         void ClimbRifle()
         {
             var s = Settings; float k = s.rifleLength / 0.9f, half = 0.025f * k; ClimbFlatW = 0f; ClimbHandLift = 0f; ClimbGap = 0f;
             var gripP = handR.TransformPoint(s.gripPos); var gripQ = handR.rotation * s.gripRot;
-            if (!haveHandR || !s.climbFlat || climbW <= 0f) { Rifle.SetPositionAndRotation(gripP, gripQ); return; }
+            if (stowW > 0f || (climb != null && Tall(climb.name))) flatKeepW = 0f; // ANIM-1q: on a tall climb the rifle is on his back, not held flat on the surface
+            if (!haveHandR || !s.climbFlat || climbW <= 0f || stowW > 0f || (climb != null && Tall(climb.name))) { Rifle.SetPositionAndRotation(gripP, gripQ); return; }
             Vector3 Palm() => handR.TransformPoint(knuckleR * 0.55f);
             var pw = Palm(); var outPalm = (handR.rotation * palmR).normalized; var N = -outPalm; float w = climbW, dist = 9f; Vector3 nS = Vector3.up;
             if (s.climbSurface)
@@ -361,6 +347,7 @@ namespace GE.Survival.AnimMix
                 var side = (th - fingerL * Vector3.Dot(th, fingerL)).normalized; palmL = -Vector3.Cross(fingerL, side).normalized; haveHandL = palmL.sqrMagnitude > 0.5f;
             }
             Rifle = BuildRifle(s.rifleLength, rifleMat).transform; Rifle.SetParent(transform, false);
+            chestB = Anim.GetBoneTransform(HumanBodyBones.UpperChest) ?? Anim.GetBoneTransform(HumanBodyBones.Chest) ?? Anim.GetBoneTransform(HumanBodyBones.Spine); if (chestB) chestBind = Quaternion.Inverse(chestB.rotation) * transform.rotation;
             layerL = Anim.GetLayerIndex("Hand L (fingers)"); layerR = Anim.GetLayerIndex("Hand R (fingers)");
             BodyYaw = cam ? cam.Yaw : w.transform.eulerAngles.y;
             State = "Idle";
@@ -545,7 +532,7 @@ namespace GE.Survival.AnimMix
 
             // ---- fingers: the right hand grips while it holds the rifle; the left while it is held on the fore-end; else relaxed ----
             float gs = dt / Mathf.Max(0.02f, s.gripS);
-            gripR = Mathf.MoveTowards(gripR, RifleOn && !Dead && (study == null || exiting) ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && (study == null || exiting) && (!busy || (rolling && !rollMirror && s.rollLeftHand > 0.5f)) && s.leftHand > 0.5f ? 1f : 0f, gs);
+            gripR = Mathf.MoveTowards(gripR, RifleOn && !Dead && stowW < 0.3f && (study == null || exiting) ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && stowW < 0.3f && (study == null || exiting) && (!busy || (rolling && !rollMirror && s.rollLeftHand > 0.5f)) && s.leftHand > 0.5f ? 1f : 0f, gs);
             if (layerL >= 0) { Anim.SetFloat(pGripL, gripL); Anim.SetLayerWeight(layerL, s.handPose); }
             if (layerR >= 0) { Anim.SetFloat(pGripR, gripR); Anim.SetLayerWeight(layerR, s.handPose); }
 
@@ -630,8 +617,9 @@ namespace GE.Survival.AnimMix
                     else Rifle.SetPositionAndRotation(handR.TransformPoint(s.gripPos), handR.rotation * s.gripRot);
                 }
             }
+            StowStep();
             Thumbs();
-            ikW = Mathf.MoveTowards(ikW, (off && !(rolling && !Dead)) || !RifleOn ? 0f : s.leftHand * (rolling ? (rollMirror ? 0f : Mathf.Clamp01(s.rollLeftHand)) : 1f), Time.deltaTime / (sinceClimb < 0.8f ? 0.5f : 0.2f)); // ANIM-1o: after a climb the left hand goes back to the fore-end slower and eased (it has a metre to go: 0.2 s straight was 25 cm in a frame)
+            ikW = Mathf.MoveTowards(ikW, (off && !(rolling && !Dead)) || !RifleOn || stowW > 0.2f ? 0f : s.leftHand * (rolling ? (rollMirror ? 0f : Mathf.Clamp01(s.rollLeftHand)) : 1f), Time.deltaTime / (sinceClimb < 0.8f ? 0.5f : 0.2f)); // ANIM-1o: after a climb the left hand goes back to the fore-end slower and eased (it has a metre to go: 0.2 s straight was 25 cm in a frame)
             if (Rifle && handL && armL && foreL && ikW > 0.001f)
             {
                 var goal = Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown); var rot = Rifle.rotation * s.leftRot;
