@@ -1408,3 +1408,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 307 (12-22)
 - ANIM-1m 44a3ae6c8 (Coder 5): hands planted, camera rides hips, let-go + cut outs, leg pop 135 cm -> <4 cm. Gate RED one line (wall up foot 3.5 cm); knees 3.2-4.6 cm on four climbs (coder set own 5 cm knee limit); drop-to-hang not built; climb-to-top right hand honest only first half (clip expects a rail 0.6 m over the top: trim or add rail = Art+Lead call); cut saves little (3.3 of 4.4 s); touches Core/FollowCamera.cs (optional Follow). Lead accepted for his eye; Coder 2 ordered to merge + windowed check. CW-10 still running at Coder 3.
+
+## Update 308 (12-22)
+- WORLD-CW-10 48beb04d2 (measure only, no game value changed). 5-trip hull night works only as a crash-only package NOT built: thin dry wreck wood 1.8 cm x 1.1 m (one piece a trip), 2 lit pieces at start, pile of 8 within 6.6 m of HULL_Nose, no logs/sticks near. Worked: 5 feeds (22:38, 23:47, 02:53, 04:15, 06:26), lowest warmth 90. Open fire: dead 02:30 with 7 trips. Hull alone dead 22:05.
+- Miss cases NOT met: cliff. Cold piece needs ~0.5 game h beside flame to catch; under ~3.5 kW may never catch; dead fire is not relit -> miss one = harmless or dead 02:14.
+- Walks in blizzard: 6.6 m = -10 warmth; 24.6 m = -46; 38.5 m = -54 + health 35. Wood must lie within ~7 m.
+- Global lever fuelLastsMul 3 -> 0.15 rejected (all wood 20x faster). Hull cannot burn; smoke drawn only.
+- Coder 3 + Lead recommend: soften the cliff first (cold piece catches on embers; a Fire/ rule, needs grant), then build the package. AWAITING director.
+- ANIM-1m/1n (12a497e8e) still not on laptop: bench left in Play, Coder 2 blocked by safety check, needs director.
