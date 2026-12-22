@@ -1,5 +1,6 @@
 using GE.Survival.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GE.Survival.AnimMix
 {
@@ -23,12 +24,45 @@ namespace GE.Survival.AnimMix
         // the crawl's layer is laid over the body by the shared mixer from this number, which the climb driver has just set
         void NoCrawl() { LiftStep(Time.deltaTime); if (S.slope && Able) Mix.HandsW = 0f; }
 
-        // the climb driver will slide him down any steep shape: not while he holds on (the switch comes with a later version of it; till then there is nothing to set)
-        System.Reflection.FieldInfo slideF; bool slideAsked, slideWas = true, slideHeld;
+        // the climb driver slides him down any steep shape: not while he holds on
+        bool slideWas = true;
+        bool slideHeld;
         void SteepSlide(bool on)
         {
-            if (!slideAsked) { slideAsked = true; slideF = typeof(MixClimber).GetField("SteepSlide"); } if (slideF == null || on != slideHeld) return;
-            if (!on) { slideWas = (bool)slideF.GetValue(Climber); slideF.SetValue(Climber, false); slideHeld = true; } else { slideF.SetValue(Climber, slideWas); slideHeld = false; }
+            if (on != slideHeld) return;
+            if (!on) slideWas = Climber.SteepSlide;
+            Climber.SteepSlide = on && slideWas;
+            slideHeld = !on;
+        }
+
+        /// <summary>Space is the climb's while he is held, and at the foot of a slope he can hold it is no jump: walking in takes hold.
+        /// Called before the climb driver reads the key; the body sets the flag again at the end of every frame.</summary>
+        internal void KeepSpace()
+        {
+            if (!bound || !Climber.Act) return;
+            if (Now != Mode.Off || taking || AtSlope()) Climber.Act.NoJump = true;
+        }
+        bool AtSlope()
+        {
+            if (!S.slope || !Able || Mix.Climbing || Mix.ClimbExiting || !Player.Grounded) return false;
+            var kb = Keyboard.current;
+            if (kb == null || !kb.spaceKey.wasPressedThisFrame) return false;
+            var p = Vector3.zero;
+            var n = Vector3.up;
+            string why = null;
+            if (Under(ref p, ref n, ref why)) return true;
+            var dir = Held();
+            if (dir == Vector3.zero) dir = MixClimber.Flat(Mix.transform.forward).normalized;
+            if (Look(dir, out _, out n, out _) && Deg(n) <= S.bareTo + 1f) return true;
+            // a low slope is still out of reach at the hips when his toes are at its foot
+            for (float d = 0.3f; d < 1f; d += 0.2f)
+            {
+                var from = Player.transform.position + dir * d + Vector3.up * 1.4f;
+                if (!LedgeFind.Ray(Q, from, Vector3.down, 1.8f, out var h)) continue;
+                float deg = Deg(h.normal);
+                if (deg >= WalkTop && deg <= S.bareTo + 1f && Refuses(h) == null) return true;
+            }
+            return false;
         }
 
         // W is where he looks: with the view swung round to look down, W takes him down

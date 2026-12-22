@@ -259,6 +259,41 @@ namespace GE.Survival.Playground.EditorTools
                     Lane("45 rock", 6f, out at); yield return Put(at, Vector3.forward); yawFor = 0f; yield return Go(0.5f); bool stood = !F.OnWall; int a0 = F.Attaches; float on = -1f, t = 0f; var h0 = H.Player.transform.position; Mv(key.x, key.y); yield return Go(1.4f, () => { SlopeWatch(); t += Time.deltaTime; if (on < 0f && F.OnWall) on = t; return false; }); var went = F.Hips - h0; Mv(0f, 0f); yield return Go(0.4f);
                     Log($"   keys, standing on 45 deg ({(stood ? "stood" : "already held")}), {what}: holds after {on:0.00} s, went {went.x:0.0} m aside, {went.y - 0.9f:0.0} m up ({F.Note}), took hold {F.Attaches - a0} times"); if (on < 0f && key.y >= 0f) Fail($"keys: standing on 45 deg, {what}: does not take hold ({F.Note})"); if (F.OnWall) Tap(Key.LeftCtrl); yield return Go(0.6f); Check("keys 45 " + what, rec, float.NaN, false);
                 }
+                // Space at the foot of a slope, with W and without: no jump; W alone then takes hold. On it Space and Left Ctrl are the climb's
+                foreach (var lane in new[] { "45 rock", "50 rock", "60 rock" }) foreach (bool w in new[] { true, false })
+                {
+                    string nm = $"keys: Space at the foot of {lane}{(w ? " with W" : "")}";
+                    Lane(lane, -0.45f, out at);
+                    yield return Put(at, Vector3.forward);
+                    yawFor = 0f;
+                    int j0 = H.Climber.Act.Jumps, d0 = H.Climber.Act.Dives;
+                    if (w) Mv(0f, 1f);
+                    Tap(Key.Space);
+                    yield return Go(0.3f);
+                    int j1 = H.Climber.Act.Jumps;
+                    Mv(0f, 1f);
+                    yield return Go(3f, () => F.OnWall);
+                    bool took = F.OnWall;
+                    yield return Go(1.5f);
+                    Tap(Key.Space);
+                    yield return Go(0.8f);
+                    Mv(0f, 0f);
+                    bool still = F.OnWall;
+                    yield return Go(0.5f);
+                    Tap(Key.LeftCtrl);
+                    yield return Go(4f, () => Settled(0.4f));
+                    int j2 = H.Climber.Act.Jumps, d1 = H.Climber.Act.Dives;
+                    Log($"   {nm}: jumps {j1 - j0}, W takes hold {took}, Space on it keeps him on it {still}; jumps after that {j2 - j1}, rolls {d1 - d0}");
+                    if (j2 != j0 || !took || !still || d1 != d0) Fail($"{nm}: jumps {j2 - j0}, takes hold {took}, stays on {still}, rolls {d1 - d0}");
+                }
+                // open ground: Space is the jump, the climb does not eat it
+                Lane("0 packed", 4f, out at);
+                yield return Put(at, Vector3.back);
+                int o0 = H.Climber.Act.Jumps;
+                Tap(Key.Space);
+                yield return Go(1f);
+                Log($"   keys: Space on open ground: jumps {H.Climber.Act.Jumps - o0}");
+                if (H.Climber.Act.Jumps != o0 + 1) Fail("keys: Space on open ground: no jump");
                 Lane("50 rock", -1.2f, out at); yield return Put(at, Vector3.forward); yawFor = 0f; Mv(0f, 1f); yield return Go(5f); Mv(0f, 0f); yield return Go(0.4f); float y1 = F.Hips.y; H.Camera.Yaw = 180f; rec = new Rec { Attached = true }; yield return Go(0.4f); Mv(0f, 1f); yield return Go(1.5f); Mv(0f, 0f); yield return Go(0.4f); float dy = F.Hips.y - y1; Log($"   keys, view turned downhill, W: {dy:0.0} m, on it {F.OnWall}"); if (dy > -0.3f || !F.OnWall) Fail($"keys: view downhill, W does not climb down ({dy:0.0} m)");
                 H.Camera.Yaw = 90f; yield return Go(0.4f); float x1 = F.Hips.x; Mv(0f, 1f); yield return Go(1.2f); Mv(0f, 0f); float dx = F.Hips.x - x1; Log($"   keys, view turned to the side, W: {dx:0.0} m to that side"); if (dx < 0.3f) Fail($"keys: view to the side, W does not go there ({dx:0.0} m)"); H.Camera.Yaw = 0f; yield return Go(0.4f);
                 if (F.OnWall) { F.S.slope = false; yield return Go(0.3f); Log($"   keys, the switch put off on the slope: {F.LastExit}, on it {F.OnWall}"); if (F.OnWall) Fail("keys: the switch does not let him go"); F.S.slope = true; } yield return Go(2f);

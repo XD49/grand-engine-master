@@ -518,5 +518,5 @@ namespace GE.Survival.AnimMix
     }
 
     /// <summary>The tilt onto the face is laid over the finished pose; it is taken off again before anything reads the body the next frame</summary>
-    [DefaultExecutionOrder(-60)] sealed class FreeClimbUndo : MonoBehaviour { public FreeClimber Of; void Update() { if (Of) { Of.Undo(); Of.FromTop(); } } }
+    [DefaultExecutionOrder(-60)] sealed class FreeClimbUndo : MonoBehaviour { public FreeClimber Of; void Update() { if (Of) { Of.Undo(); Of.FromTop(); Of.KeepSpace(); } } }
 }
