@@ -1496,3 +1496,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 6 told to rebase CLIMB-1b onto d6c35f49e.
 - Awaiting director: lead-to-hull pick (B ember trail recommended), what else the wreck holds.
 - Resume: "Read memory, park note Update 323, continue as Lead."
+
+## Update 324 (12-22)
+- Laptop survival/siege-join = d6c35f49e (ANIM-2c), editor on Survival_AnimMix, not in Play. Coder 2 real-key eye check: UP fit for the director, DOWN not: one-frame camera flash on a climb down >=1.4 m when it is not the first climb (MixClimberWorld.ViewTick reads stale Mix.ClimbClipS). Hot fix ANIM-2c2 ordered at Coder 5 (flash, held-W wait 3.8-4.4 s, camera behind him after down), then back to ANIM-2d. Coder 2 rechecks DOWN on its sha.
+- Coder 5 was cleared after handover and restarted on ANIM-2d (handover note coder5-anim1-handover.md).
+- CLIMB-1b a572ee96b (coder6 branch, ANIM-2c merged): thin tops, hold from top, mid-air catch, real keys in gate; red 20 lines (picture on catches). Stamina tuning A set as default (director has last word). Cold/wind x1.5 costs 87/64 of 100 on a 6 m 65/90 face; x2 falls on 65. CLIMB-1c ordered (picture, hands on edge, ridge/pillar test shapes, cliff 89,-66, laptop hand-over).
+- CW-11 2d7372dbb (coder3 branch), NOT to laptop: the axe + dead trees 5 m from the hull end the wreck-wood trips (tree felled in 16-34 s, stem = 570-1580 wreck pieces by weight); axe cuts a wreck piece into two sticks; fed wood rolled to his feet on seed 3 (dead of fire); miss one soft (71-75); miss two dead 04:07-04:44; carried-alone FLAG shipped (length rule blocked by felled stems); big log fires still burn 40 m off, he wakes at +18. CW-12 started (wood never rolls to feet, level floor, real-path nights). Report path asked.
+- DIRECTOR DECISIONS OWED: (a) no fellable trees within a radius of the crash; (b) axe cutting wreck pieces into sticks; (c) lead to hull A/B/C (B recommended); (d) what else the wreck holds; (e) landing camera after 2-3 m falls; (f) held-W wait feel.
+- Resume: "Read memory, park note Update 324, continue as Lead."
