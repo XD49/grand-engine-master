@@ -69,5 +69,28 @@ namespace GE.Survival.CrashWatch
         [Tooltip("The search: it swings this far to each side of the line to the spawn, degrees")] public float beamSweepDeg = 38f;
         [Tooltip("One full swing there and back, s")] public float beamSweepS = 50f;
         [Tooltip("Its reach along the ground swings by this share, slower than the side swing")] [Range(0f, 0.6f)] public float beamReachSwing = 0.3f;
+        [Header("WORLD-CW-17: the first patrol (director 12-22): the rifle, the ammo, a small patrol. Start values; the balance is the director's")]
+        [Tooltip("THE CW-17 switch. Off: no rifle, no ammo cases, no patrol (the crash start as it was before CW-17)")] public bool patrolOn = true;
+        [Tooltip("The first patrol comes this long after he takes the axe, s ...")] public float patrolAfterAxeS = 45f;
+        [Tooltip("... or this long after he wakes, s, whichever comes first")] public float patrolAfterWakeS = 75f;
+        [Tooltip("The first patrol: how many (3 to 5)")] [Range(1, 12)] public int patrolN = 4;
+        [Tooltip("Each one's health (the rifle takes 10 a body shot; an eye shot always kills)")] public float patrolHp = 20f;
+        [Tooltip("A bite takes this much health, once per this long, s")] public float patrolBiteHurt = 14f; public float patrolBiteEveryS = 1.1f;
+        [Tooltip("They go for him within this, m; farther off they head for the strongest crash fire")] public float patrolReachM = 25f;
+        [Tooltip("They appear this far back along the Level Designer's route A (from the north-east, past F7 and F6), m")] public float patrolSpawnM = 60f;
+        [Tooltip("The second, slightly bigger group (its own switch)")] public bool patrol2On = false;
+        [Tooltip("The second group: the clock hour it comes (22.5 = 22:30), how many, and its route (0 = A, 1 = B from the east, 2 = C up the skid trail)")] public float patrol2Hour = 22.5f; [Range(1, 20)] public int patrol2N = 7; [Range(0, 2)] public int patrol2Route = 1;
+        [Tooltip("Nothing appears from this clock hour on (23.5 = 23:30)")] public float noSpawnAfterHour = 23.5f;
+        [Tooltip("At this clock hour the living ones lose him and walk off (24 = midnight)")] public float patrolLeaveHour = 24f;
+        [Tooltip("The swarm's fire role (dragging burning wood off a fire). Off for the first patrol; it cannot yet spare the hull fire and his pile")] public bool patrolFireRole = false;
+        [Tooltip("He wakes with one magazine in the rifle and this many spare")] [Range(0, 6)] public int startSpareMags = 1;
+        [Tooltip("The most spare magazines he carries")] [Range(1, 15)] public int spareMagsMax = 6;
+        [Tooltip("An ammo case gives this many magazines, by a tap of F within this, m")] [Range(1, 6)] public int ammoMagsEach = 1; public float ammoReachM = 2f;
+
+        [Header("WORLD-CW-17: day-two trees (Lead 12-22): one thin dead stand he can fell, outside the cleared zone")]
+        public bool standOn = true;
+        [Tooltip("The stand lies this far from every crash fire and the wake spot, m (min, max)")] public Vector2 standM = new Vector2(100f, 130f);
+        [Tooltip("Trees in the stand, and how far apart they stand, m (min, max): lone and thin")] [Range(1, 20)] public int standN = 6; public Vector2 standGapM = new Vector2(8f, 16f);
+        [Tooltip("A stand tree: thickness at the butt / the top, cm; height, m (0 = the night scene's own snag sizes)")] public float standButtCm = 0f, standTopCm = 0f, standH = 0f;
     }
 }

@@ -6,7 +6,7 @@ Items 2 (slower clock) and 3 (wind field) were dropped by the director's decisio
 
 ## Gaps first
 
-- The 20:00 row of the exposure table is computed, not measured. Air at 20:00 is about -2; it is -15 by 20:45. I did not measure 20:15 or 20:30.
+- CORRECTED 12-23 (CW-17): the 20:00 row was computed and it was wrong. The air is -2 only for the first seconds after waking. It is -13.4 five seconds later. The row below is now measured (`facts19cold_seed1.txt`). The evening is not nearly free at the start.
 - Collecting costs were measured on seed 1 only. They are key timings and speeds, so the seed should not matter.
 - The speed test ran on a gentle downhill (3.5 m down over about 13 m). Flat ground may be a little slower.
 - A pick-up takes 0.03 s in the game. A person needs time to aim. I counted 1 s per pick-up in item 6. That 1 s is my guess.
@@ -44,7 +44,7 @@ Away from any fire, in the open, calm evening (wind 0.5 m/s). Shivering is warmt
 
 | Hour | Air | Loss per s | From full: shivering / freezing / empty | From 70: shivering / freezing / empty | Refill 45 to 100 at a crash fire |
 |---|---|---|---|---|---|
-| 20:00 (computed) | -2 | about 0.3 | about 180 / 250 / 330 s | about 80 / 150 / 230 s | 19 s (measured) |
+| 20:00 to 20:30 (measured 12-23) | -13.4 to -14.5 | 1.40 to 1.51 | 39 / 52 / about 68 s | 17 / 30 / about 46 s | 19 s |
 | 20:45 | -15.0 | 1.56 | 35 / 48 / 64 s | 16 / 29 / 45 s | 31 s |
 | 21:30 | -16.5 | 1.71 | 32 / 44 / 58 s | 15 / 26 / 41 s | 34 s |
 | 22:30 | -17.9 | 1.87 | 29 / 40 / 53 s | 13 / 24 / 37 s | 37 s |

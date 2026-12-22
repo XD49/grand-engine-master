@@ -191,7 +191,7 @@ namespace GE.Survival.CrashWatch
             if (charRoot) Destroy(charRoot.gameObject); charRoot = null; TreesCleared = CharredStumps = CharredSnags = CharredTrunks = 0;
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
-            if (S.crashOn) LayCrash();
+            if (S.crashOn) LayCrash(); CrashWatchPatrol.Lay(this);
             StartFace = one.Clock != null ? one.Clock.Face : "-";
             Debug.Log($"CW start: the clock {(one.Clock != null ? one.Clock.Face : "-")}, spawn {SpawnAt:0.0}, crash {(CrashLaid ? $"laid at yaw {CrashYaw:0}, {FirePoints.Count} fires" : "not laid")}");
         }

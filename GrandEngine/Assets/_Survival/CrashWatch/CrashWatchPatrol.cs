@@ -1,0 +1,311 @@
+using System.Collections.Generic;
+using GE.Survival.Fire;
+using GE.Survival.FireScene;
+using GE.Survival.Loop;
+using GE.Survival.Loop.GunPlay;
+using GE.Survival.One;
+using GE.Survival.Swarm;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.CrashWatch
+{
+    // WORLD-CW-17 (director 12-22, via the Lead): a little action on the first night. Behind CrashWatchSettings.patrolOn:
+    //   the rifle: he wakes with it and a little ammo (the gun play's own rifle, rifle only, no mods). With the hands empty the rifle
+    //     is out; a bar slot picked (the axe, the matches) puts it away and the Loop works as before; the same key again brings it back.
+    //   ammo: cases at the Level Designer's five places, a tap of F each.
+    //   the patrol: a few plain swarm machines (Coder 4's swarm, by its public calls only) walk in on the LD's route A a short while
+    //     after he takes the axe. They head for the strongest crash fire; within reach they go for him. A second group behind its own
+    //     switch. Nothing appears late in the evening; at midnight the living ones lose him and walk off.
+    //   day two: one thin dead stand he can fell, outside the cleared zone (CW-13a).
+    // Nothing here edits Swarm/ or Loop/: every number is a live setting; the balance is the director's.
+    [DefaultExecutionOrder(-500)] // before the Loop's inventory reads the number keys
+    public sealed class CrashWatchPatrol : MonoBehaviour
+    {
+        public static bool ProbeOff;   // a probe: no CW-17 (the earlier measured nights stay as they were)
+        public static CrashWatchPatrol I { get; private set; }
+        CrashWatchRig r; CrashWatchSettings S => r.S;
+        OneRig one; NightScene ns; WoodFireRig fire; LoopInventory inv; ColdBody cb; WoodAxe axe;
+        public SwarmRig Swarm { get; private set; }
+        public SwarmLife Life { get; private set; }
+        public LoopGun Gun { get; private set; }
+        public bool Armed { get; private set; }               // the rifle was handed to him
+        public bool RifleOut => Gun && Gun.enabled;
+        public float WokeAt { get; private set; }
+        public float AxeAtS { get; private set; } = -1f;      // when he took the axe, s after waking
+        public float Patrol1AtS { get; private set; } = -1f;  // when the first patrol appeared, s after waking
+        public float Patrol2AtS { get; private set; } = -1f;
+        public int Spawned { get; private set; }
+        public bool Left { get; private set; }
+        public Vector3 LastSpawnAt { get; private set; }
+        public string Note { get; private set; } = "";
+        public sealed class Case { public Transform Root; public Vector3 At; public int Mags; public string Name; }
+        public readonly List<Case> Cases = new List<Case>();
+        public int CasesTaken { get; private set; } public string TailNote { get; private set; } = "";
+        public readonly List<WoodAxe.Standing> Stand = new List<WoodAxe.Standing>();
+        public Vector3 StandAt { get; private set; }
+        public string StandNote { get; private set; } = "";
+        bool standDone; float standNext; int standTries, standRays; int tookFrame = -1; System.Func<bool> fPrev; bool fHooked; Material caseMat; float strongT; int dragsWas = -1;
+
+        // the Level Designer's plan (LD-CRASH-3 update 5, plan metres from the wake spot): routes and ammo places
+        public static readonly Vector2[][] Routes =
+        {
+            new[] { new Vector2(80f, 52f), new Vector2(40f, 34f), new Vector2(20f, 14f), new Vector2(9f, 4f) },      // A: past F7 and F6
+            new[] { new Vector2(90f, -14f), new Vector2(58f, -6f), new Vector2(36f, 2f), new Vector2(22f, 4f) },     // B: from the east
+            new[] { new Vector2(10f, -104f), new Vector2(18f, -80f), new Vector2(17f, -44f), new Vector2(14f, -16f) } // C: up the skid trail
+        };
+        public static readonly (Vector2 at, string name)[] AmmoPlaces =
+        {
+            (new Vector2(17.5f, 6.5f), "the hold"), (new Vector2(13.5f, -61.5f), "the tail"), (new Vector2(40f, 24f), "thrown, north-east"),
+            (new Vector2(-22f, -37f), "thrown, south-west"), (new Vector2(61f, -12f), "thrown, east")
+        };
+        // the plan's own points: the wake spot (its origin) and the eight fires F1..F8
+        static readonly Vector2[] LdRef = { Vector2.zero, new Vector2(7.2f, -2.4f), new Vector2(16.88f, -3.79f), new Vector2(10.8f, -20f), new Vector2(25f, -16.5f), new Vector2(16.52f, -53.61f), new Vector2(27f, 10f), new Vector2(24.24f, 27.77f), new Vector2(17f, -60f) };
+        Vector2 ldC, wC; float ldCos = 1f, ldSin; bool ldFlip; public float LdFitWorstM { get; private set; } public string LdFitNote { get; private set; } = "";
+
+        // the rig lays its start (first frame, a restart, a new seed): mine goes over it
+        public static void Lay(CrashWatchRig rig)
+        {
+            var p = rig.GetComponent<CrashWatchPatrol>();
+            bool want = rig.S.patrolOn && !ProbeOff && rig.CrashLaid;
+            if (!want) { if (p) { p.Clear(); Destroy(p); } return; }
+            if (!p) p = rig.gameObject.AddComponent<CrashWatchPatrol>();
+            p.r = rig; p.Begin();
+        }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+        float G(float x, float z) => r.T.Ground != null && r.T.Ground.Contains(x, z) ? r.T.Ground.SurfaceHeight(x, z) : r.T.Gen.Height(x, z);
+        public bool LdOk => r && r.FirePoints.Count >= 8;
+        // the plan laid on the world: the best turn-and-shift (no stretch) of the plan's wake spot and fires onto where they were laid
+        void FitPlan()
+        {
+            if (!LdOk) return; int n = LdRef.Length; var w = new Vector2[n]; w[0] = new Vector2(r.SpawnAt.x, r.SpawnAt.z); for (int i = 1; i < n; i++) w[i] = new Vector2(r.FirePoints[i - 1].x, r.FirePoints[i - 1].z);
+            int skip = -1;
+            for (int pass = 0; pass < 2; pass++)
+            {
+            int m = 0; ldC = wC = Vector2.zero; for (int i = 0; i < n; i++) { if (i == skip) continue; ldC += LdRef[i]; wC += w[i]; m++; } ldC /= m; wC /= m; float best = float.MaxValue;
+            foreach (bool flip in new[] { false, true })
+            {
+                float dot = 0f, cross = 0f; for (int i = 0; i < n; i++) { if (i == skip) continue; var a = LdRef[i] - ldC; if (flip) a.y = -a.y; var b = w[i] - wC; dot += a.x * b.x + a.y * b.y; cross += a.x * b.y - a.y * b.x; }
+                float ang = Mathf.Atan2(cross, dot), c = Mathf.Cos(ang), sn = Mathf.Sin(ang), worst = 0f, sum = 0f;
+                for (int i = 0; i < n; i++) { if (i == skip) continue; var a = LdRef[i] - ldC; if (flip) a.y = -a.y; var q = new Vector2(a.x * c - a.y * sn, a.x * sn + a.y * c) + wC; float e = (q - w[i]).magnitude; worst = Mathf.Max(worst, e); sum += e * e; }
+                if (sum < best) { best = sum; ldCos = c; ldSin = sn; ldFlip = flip; LdFitWorstM = worst; }
+            }
+            // one point far off the rest (the plan and the model differ there): fit again without it
+            if (pass == 0) { float far = 0f; int fi = -1; for (int i = 0; i < n; i++) { var q = Ld(LdRef[i]); float e = (new Vector2(q.x, q.z) - w[i]).magnitude; if (e > far) { far = e; fi = i; } } if (far > 3f) skip = fi; else break; }
+            }
+            var sb = new System.Text.StringBuilder(); for (int i = 0; i < n; i++) { var q = Ld(LdRef[i]); sb.Append($"{(i == 0 ? "wake" : "F" + i)} {(new Vector2(q.x, q.z) - w[i]).magnitude:0.0}  "); }
+            LdFitNote = $"the plan against the laid site, m off per point: {sb}(worst of the fitted points {LdFitWorstM:0.0}{(skip >= 0 ? $"; {(skip == 0 ? "wake" : "F" + skip)} left out of the fit, the plan and the model differ there" : "")})";
+        }
+        public Vector3 Ld(Vector2 p)
+        {
+            if (!LdOk) return r.SpawnAt; var a = p - ldC; if (ldFlip) a.y = -a.y;
+            float x = a.x * ldCos - a.y * ldSin + wC.x, z = a.x * ldSin + a.y * ldCos + wC.y; return new Vector3(x, G(x, z), z);
+        }
+
+        void Begin()
+        {
+            Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; Spawned = 0; Left = false; standDone = false; standTries = 0; standNext = 0f; Note = ""; FitPlan();
+            one = FindAnyObjectByType<OneRig>(); ns = FindAnyObjectByType<NightScene>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>(); cb = FindAnyObjectByType<ColdBody>(); axe = FindAnyObjectByType<WoodAxe>();
+            if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || CaseInReach() != null || tookFrame == Time.frameCount; }
+            LayCases();
+            Debug.Log($"CW-17 patrol: on; {Cases.Count} ammo cases; the first patrol {S.patrolAfterAxeS:0} s after the axe or {S.patrolAfterWakeS:0} s after waking; the second group {(S.patrol2On ? $"at {S.patrol2Hour:0.0}" : "off")}");
+        }
+
+        void Clear()
+        {
+            if (Swarm) { Swarm.Clear(); Destroy(Swarm.gameObject); } Swarm = null; Life = null;
+            foreach (var c in Cases) if (c.Root) Destroy(c.Root.gameObject); Cases.Clear(); CasesTaken = 0;
+            Stand.Clear(); StandNote = "";
+        }
+        void OnDestroy()
+        {
+            if (fHooked) { LoopInventory.FClaimed = fPrev; fHooked = false; }
+            if (Gun) { if (Gun.Held) Gun.Held.gameObject.SetActive(false); Destroy(Gun); LoopGun.RifleOnly = false; }
+            if (Swarm) Destroy(Swarm.gameObject);
+            foreach (var c in Cases) if (c.Root) Destroy(c.Root.gameObject);
+            if (I == this) I = null;
+        }
+
+        // ---------------- ammo cases ----------------
+        void LayCases()
+        {
+            if (!LdOk) { Note = "the plan's fire points are missing: no ammo cases laid"; return; }
+            if (!caseMat) { var sh = Shader.Find("Universal Render Pipeline/Lit"); caseMat = new Material(sh) { name = "Ammo case (CW-17 stand-in)", color = new Color(0.33f, 0.36f, 0.24f) }; }
+            foreach (var (at, name) in AmmoPlaces)
+            {
+                var p = Ld(at);
+                // the tail: the laid model's own tail marker (the plan's tail lies farther out than this model's)
+                if (name == "the tail" && r.CrashRoot) { Transform mk = null; foreach (var t in r.CrashRoot.GetComponentsInChildren<Transform>(true)) if (t.name == "PT_Loot_Tail") mk = t; if (mk) { float off = Flat(mk.position - p).magnitude; p = mk.position; p.y = G(p.x, p.z); TailNote = $"the tail case lies at the model's own tail marker, {off:0} m from the plan's tail place"; } }
+                float Deep(Vector3 q) => r.T.Ground != null && r.T.Ground.Contains(q.x, q.z) ? r.T.Ground.SurfaceHeight(q.x, q.z) - r.T.Gen.Height(q.x, q.z) : 0f;
+                if (Deep(p) > 1f) { bool found = false; for (float m = 2f; m <= 14f && !found; m += 2f) for (int a = 0; a < 12 && !found; a++) { var q = p + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * m; if (Deep(q) <= 1f) { q.y = G(q.x, q.z); Debug.Log($"CW-17 ammo case ({name}): the plan's place lies in {Deep(p):0.0} m of snow; laid {m:0} m aside"); p = q; found = true; } } }
+                float y = p.y;
+                // inside the hull the case sits on the floor, not under it
+                if (Physics.Raycast(new Vector3(p.x, p.y + 1.5f, p.z), Vector3.down, out var hit, 1.6f, ~0, QueryTriggerInteraction.Ignore) && hit.point.y > y) y = hit.point.y;
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = $"Ammo case ({name}) - CW-17 stand-in"; Destroy(go.GetComponent<Collider>());
+                go.transform.localScale = new Vector3(0.5f, 0.24f, 0.28f); go.transform.SetPositionAndRotation(new Vector3(p.x, y + 0.12f, p.z), Quaternion.Euler(0f, (at.x * 37f + at.y * 11f) % 360f, 0f));
+                go.GetComponent<Renderer>().sharedMaterial = caseMat;
+                Cases.Add(new Case { Root = go.transform, At = go.transform.position, Mags = Mathf.Max(1, S.ammoMagsEach), Name = name });
+            }
+        }
+        public Case CaseInReach()
+        {
+            if (!one || one.Valley == null || !one.Valley.Player) return null;
+            var me = one.Valley.Player.transform.position; Case best = null; float bd = S.ammoReachM;
+            foreach (var c in Cases) { if (c.Mags <= 0) continue; float d = Flat(c.At - me).magnitude; if (d <= bd && Mathf.Abs(c.At.y - me.y) < 2.2f) { bd = d; best = c; } }
+            return best;
+        }
+        public bool TakeCase(Case c)
+        {
+            if (c == null || c.Mags <= 0 || !Gun) return false;
+            tookFrame = Time.frameCount; int got = Gun.TopUpRifle(c.Mags);
+            if (got <= 0) { Say("the rifle's spare magazines are full"); return false; }
+            c.Mags -= got; CasesTaken++; Say($"took {got} rifle magazine{(got == 1 ? "" : "s")} ({Gun.RifleMags} spare)");
+            if (c.Mags <= 0 && c.Root) c.Root.localScale = new Vector3(0.5f, 0.06f, 0.28f); // seen: the case lies open and flat, empty
+            return true;
+        }
+        void Say(string s) { if (fire) fire.Say(s, 3f); }
+
+        // ---------------- the rifle and the hands ----------------
+        void GunTick()
+        {
+            if (!inv || inv.Inv == null) { if (!inv) inv = FindAnyObjectByType<LoopInventory>(); return; }
+            if (!Gun) { LoopGun.RifleOnly = true; Gun = inv.GetComponent<LoopGun>(); if (!Gun) { Gun = inv.gameObject.AddComponent<LoopGun>(); Gun.makeRange = false; } return; }
+            if (!Gun.Ready) return;
+            if (!Armed)
+            {
+                Armed = true; LoopGun.RifleOnly = true; Gun.rifleSpareMax = Mathf.Max(1, S.spareMagsMax); Gun.SetFrame(GunFrame.Rifle, true);
+                Gun.HandOverRifle(); Gun.TopUpRifle(S.startSpareMags); if (!Gun.AmmoOn) Gun.SetAmmo(true);
+                Debug.Log($"CW-17 rifle: in his hands, {Gun.InMag} in the magazine + {Gun.RifleMags} spare");
+            }
+            Gun.rifleSpareMax = Mathf.Max(1, S.spareMagsMax);
+            // the hands: empty = the rifle out; a bar slot picked = the rifle away, the Loop as before
+            var kb = Keyboard.current;
+            if (Gun.enabled)
+            {
+                bool digit = false;
+                if (kb != null) for (int i = 0; i < Mathf.Min(10, inv.Inv.BarSlots); i++) if (kb[DigitKey(i)].wasPressedThisFrame) digit = true;
+                if (digit || inv.Inv.Selected >= 0 || Carrying()) RifleAway(); // the Loop's inventory reads the same key press after me and picks the slot
+            }
+            else if (inv.Inv.Selected < 0 && !Carrying()) { Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); }
+        }
+        bool carry; float carryT = -9f;
+        // wood in his arms: the rifle is on his back until he sets it down
+        bool Carrying() { if (Time.time - carryT < 0.2f) return carry; carryT = Time.time; carry = false; if (fire && fire.W != null) foreach (var p in fire.W.Pieces) if (p != null && (p.Held || p.Carried)) { carry = true; break; } return carry; }
+        void RifleAway() { var held = Gun.Held; Gun.enabled = false; if (held) held.gameObject.SetActive(false); }
+        static Key DigitKey(int i) => i == 9 ? Key.Digit0 : Key.Digit1 + i;
+        public void ProbeHands(bool rifle) { if (!Gun || !Gun.Ready) return; if (rifle) { inv.Inv.Selected = -1; Gun.enabled = true; Gun.SetFrame(GunFrame.Rifle, true); } else if (Gun.enabled) RifleAway(); }
+
+        // ---------------- the patrol ----------------
+        static float Evening(float hour) => hour < 12f ? hour + 24f : hour; // 19:00..07:00 as 19..31
+        void MakeSwarm()
+        {
+            var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>();
+            Swarm.Host = r.T; Swarm.FollowPlayer = false; Swarm.SetSite(r.SpawnAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; dragsWas = Life.settings.dragsMax;
+        }
+        void Live()
+        {
+            if (!Swarm) return;
+            Swarm.settings.hp = Mathf.Max(1f, S.patrolHp); Life.settings.biteHurt = S.patrolBiteHurt; Life.settings.biteEveryS = Mathf.Max(0.2f, S.patrolBiteEveryS); Life.settings.reachM = S.patrolReachM;
+            Life.settings.dragsMax = S.patrolFireRole ? dragsWas : 0;
+        }
+        public Vector3 RoutePoint(int route, float backM, out Vector3 toward)
+        {
+            var pts = Routes[Mathf.Clamp(route, 0, Routes.Length - 1)]; var at = Ld(pts[pts.Length - 1]); toward = Vector3.forward; float left = backM;
+            for (int i = pts.Length - 1; i > 0; i--)
+            {
+                Vector3 a = Ld(pts[i]), b = Ld(pts[i - 1]); float len = Flat(b - a).magnitude; toward = Flat(a - b).normalized;
+                if (left <= len) { at = a + Flat(b - a).normalized * left; at.y = G(at.x, at.z); return at; }
+                left -= len; at = b;
+            }
+            return at;
+        }
+        public int SpawnPatrol(int n, int route)
+        {
+            if (!Swarm) MakeSwarm(); Live();
+            var at = RoutePoint(route, S.patrolSpawnM, out var toward); LastSpawnAt = at;
+            int made = Swarm.SpawnGroup(at, toward, n, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false;
+            Debug.Log($"CW-17 patrol: {made} of {n} on route {"ABC"[Mathf.Clamp(route, 0, 2)]}, {Flat(at - r.SpawnAt).magnitude:0} m from the wake spot, at {(one.Clock != null ? one.Clock.Face : "-")}, {Time.time - WokeAt:0} s after waking");
+            return made;
+        }
+        // what the site gives off: the strongest burning crash fire (the hull fire with them)
+        Vector3 Strongest()
+        {
+            Vector3 best = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; float bk = 0f;
+            for (int i = 0; i < r.FireWood.Count && i < r.FirePoints.Count; i++) { float kw = 0f; foreach (var p in r.FireWood[i]) foreach (var g in p.S) kw += g.Kw; if (kw > bk) { bk = kw; best = r.FirePoints[i]; } }
+            if (r.HullNightLaid) { float kw = 0f; foreach (var p in r.HullFireWood) foreach (var g in p.S) kw += g.Kw; if (kw > bk) { bk = kw; best = r.HullFireAt; } }
+            return best;
+        }
+        void PatrolTick()
+        {
+            if (one == null || one.Clock == null || !LdOk) return;
+            float now = Time.time - WokeAt, hour = Evening(one.Clock.HourNow);
+            if (AxeAtS < 0f && r.AxeTaken) AxeAtS = now;
+            bool late = hour >= Evening(S.noSpawnAfterHour);
+            if (Patrol1AtS < 0f && !late && (now >= S.patrolAfterWakeS || (AxeAtS >= 0f && now >= AxeAtS + S.patrolAfterAxeS))) { Patrol1AtS = now; SpawnPatrol(S.patrolN, 0); }
+            if (Patrol2AtS < 0f && S.patrol2On && !late && hour >= Evening(S.patrol2Hour)) { Patrol2AtS = now; SpawnPatrol(S.patrol2N, S.patrol2Route); }
+            if (!Swarm) return;
+            Live();
+            if (!Left && hour >= Evening(S.patrolLeaveHour)) { Left = true; Life.Lost = true; Swarm.Target = RoutePoint(0, 9999f, out _); Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
+            if (!Left && Time.time - strongT > 1f) { strongT = Time.time; Swarm.Target = Strongest(); }
+        }
+
+        // ---------------- day two: the thin dead stand ----------------
+        void StandTick()
+        {
+            if (standDone || !S.standOn) return;
+            if (!axe) { axe = FindAnyObjectByType<WoodAxe>(); return; }
+            if (ns == null || !ns.Done || ns.Fall == null || r.T.Ground == null) return;
+            if (!r.T.Ground.Contains(r.SpawnAt.x, r.SpawnAt.z) || Time.time < standNext) return; standNext = Time.time + 1f; standTries++;
+            var rng = new System.Random(r.T.Seed * 131 + 17); var g = r.T.Ground; Vector3 best = Vector3.zero; float bs = float.MaxValue, bestRise = 0f; int tried = 0;
+            float lo = Mathf.Min(S.standM.x, S.standM.y), hi = Mathf.Max(S.standM.x, S.standM.y), a0 = (float)rng.NextDouble() * 360f;
+            // a place every tree of which lies in the ring (measured as the cleared zone measures), on the gentlest ground found
+            for (int k = 0; k < 72; k++)
+            {
+                float ang = a0 + k * 5f; var d = Quaternion.Euler(0f, ang, 0f) * Vector3.forward;
+                for (float m = lo; m <= hi + 60f; m += 5f)
+                {
+                    var p = r.SpawnAt + d * m; if (!g.Contains(p.x, p.z)) break; float z = r.ZoneDist(p); if (m == lo) standRays++;
+                    if (z < lo + 12f || z > hi - 12f) continue; tried++;
+                    float y = r.T.Gen.Height(p.x, p.z), slope = 0f; // the bare ground's own rise: gentle ground, and no farther from where he wakes than it must be
+                    foreach (var o in new[] { Vector3.forward, Vector3.right, Vector3.back, Vector3.left }) { var q = p + o * 10f; slope = Mathf.Max(slope, Mathf.Abs(r.T.Gen.Height(q.x, q.z) - y)); }
+                    if (float.IsNaN(slope) || float.IsNaN(y)) continue; float score = slope + Flat(p - r.SpawnAt).magnitude * 0.02f; if (score < bs) { bs = score; bestRise = slope; best = new Vector3(p.x, G(p.x, p.z), p.z); }
+                }
+            }
+            if (bs == float.MaxValue) { StandNote = $"no place found in the ring (try {standTries}: {standRays} of 72 lines had ground at {lo:0} m, {tried} places in the ring): no stand planted"; if (standTries >= 20) { standDone = true; Debug.LogWarning("CW-17 stand: " + StandNote); } standRays = 0; return; }
+            standDone = true;
+            StandAt = best; var NS = ns.Settings; float butt = S.standButtCm > 0f ? S.standButtCm : NS.snagCm, top = S.standTopCm > 0f ? S.standTopCm : NS.snagTopCm, h = S.standH > 0f ? S.standH : NS.snagH;
+            var at = best; float gapLo = Mathf.Min(S.standGapM.x, S.standGapM.y), gapHi = Mathf.Max(S.standGapM.x, S.standGapM.y);
+            for (int i = 0; i < S.standN; i++)
+            {
+                for (int t = 0; t < 12; t++)
+                {
+                    var c = i == 0 ? best : Stand.Count > 0 ? Stand[rng.Next(Stand.Count)].At + Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f) * Vector3.forward * Mathf.Lerp(gapLo, gapHi, (float)rng.NextDouble()) : best;
+                    if (!g.Contains(c.x, c.z)) continue; float z = r.ZoneDist(c); if (z < lo || z > hi) continue;
+                    bool close = false; foreach (var s in Stand) if (Flat(s.At - c).magnitude < gapLo) { close = true; break; }
+                    if (close) continue;
+                    c.y = G(c.x, c.z); var tree = axe.PlantAt(c, butt * Mathf.Lerp(0.85f, 1.1f, (float)rng.NextDouble()), top, h * Mathf.Lerp(0.85f, 1.15f, (float)rng.NextDouble()), "dead tree");
+                    Stand.Add(tree); ns.Fall.Add(tree, true); break;
+                }
+            }
+            StandNote = $"{Stand.Count} thin dead trees ({butt:0} cm at the butt, {h:0.0} m) around a spot {Flat(best - r.SpawnAt).magnitude:0} m from the wake spot, {r.ZoneDist(best):0} m from the nearest crash fire; ground rise over 10 m there {bestRise:0.0} m; {tried} places looked at";
+            Debug.Log("CW-17 stand: " + StandNote);
+        }
+
+        void Update()
+        {
+            if (!r || !r.CrashLaid || one == null) return;
+            GunTick();
+            var kb = Keyboard.current; if (kb != null && kb.fKey.wasPressedThisFrame) { var c = CaseInReach(); if (c != null) TakeCase(c); }
+            PatrolTick(); StandTick();
+        }
+
+        void OnGUI()
+        {
+            if (!Armed || !inv) return;
+            var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 15 }; st.normal.textColor = new Color(1f, 1f, 1f, 0.8f);
+            var c = CaseInReach(); if (c != null) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "F: take the rifle magazine", st);
+            if (!Gun.enabled) GUI.Label(new Rect(0f, Screen.height - 44f, Screen.width, 22f), "the same number key again: hands empty, the rifle out", st);
+        }
+    }
+}
