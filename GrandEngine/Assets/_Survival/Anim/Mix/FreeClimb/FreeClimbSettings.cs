@@ -89,6 +89,8 @@ namespace GE.Survival.AnimMix
         public float viewDegS = 90f;
         [Tooltip("CLIMB-1d. When he takes a face behind him (a catch, a step back onto it, from the top) the view is turned round to it: at most this fast, deg/s; gathering and losing speed by this much, deg/s a second")] public float turnDegS = 140f;
         public float turnAcc = 500f;
+        [Tooltip("CLIMB-1e. Where in the up clip he begins (0 to 1): here both hands and both feet hold; and a hand off the rock for this long, s, holds on where it is")] public float startPhase = 0.42f, handAirS = 0.2f;
+        [Tooltip("CLIMB-1e. Taking hold from the top: the blend into the turn on the edge, s; the turn is played this many times as fast as it was recorded")] public float topBlendS = 0.35f; public float topRate = 1.2f;
         [Tooltip("CLIMB-1d. While he takes hold the camera's follow point goes no faster than this, m/s, or than it already went in the fall: a catch never speeds the camera up")] public float catchCamMs = 6f;
         [Tooltip("CLIMB-1d. Over a sharp top he lies this low, deg from upright, with his hips this far over it, m: his hands reach the rock")] public float overLean = 62f;
         public float overHips = 0.30f;

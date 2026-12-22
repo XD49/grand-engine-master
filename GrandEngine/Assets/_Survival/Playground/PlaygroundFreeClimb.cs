@@ -32,6 +32,8 @@ namespace GE.Survival.Playground
             }
             if (!Climb.Body) Climb.Body = Host.Body;
             var kb = Keyboard.current; if (kb != null && Host.Input.enabled && kb.nKey.wasPressedThisFrame) Climb.Gear = !Climb.Gear;
+            // CLIMB-1e: C goes back to the start from the wall too (the host's own C waits till no climb is on)
+            if (kb != null && Host.Input.enabled && kb.cKey.wasPressedThisFrame && Climb.OnWall) { Climb.LetGo("back to the start (C)"); Host.GoTo(Host.StartPoint); }
         }
 
         // CLIMB-1c: the three shapes the generated land does not have, in the same strip: a sharp ridge (3 m, both sides 60 degrees), a spire that ends in a point, a wall that ends under an overhang of 115 degrees
