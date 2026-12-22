@@ -153,7 +153,7 @@ namespace GE.Survival.AnimMix
             if (catchUntil > 0f)
             {   // ANIM-3: the catch after the jump at a 2.0-2.4 m top: when the edge is catchAtM over his feet, or at the top of the jump
                 if (Time.time > catchUntil || (Player.Grounded && Time.time > catchUntil - 0.8f)) catchUntil = 0f;
-                else if (!Player.Grounded) { var ft = Player.transform.position; bool top = ft.y <= catchPrevY; catchPrevY = ft.y; if (catchTop - ft.y <= S.ledge.catchAtM || top) { if (TryUp(ft, catchFwd)) { Starts++; AirCatches++; JumpCatches++; catchUntil = 0f; tapT = -9f; return; } else if (top) catchUntil = 0f; } }
+                else if (!Player.Grounded && catchTop - Player.transform.position.y >= S.ledge.jumpTo) { var ft = Player.transform.position; bool top = ft.y <= catchPrevY; catchPrevY = ft.y; if (catchTop - ft.y <= S.ledge.catchAtM || top) { if (TryUp(ft, catchFwd)) { Starts++; AirCatches++; JumpCatches++; catchUntil = 0f; tapT = -9f; return; } else if (top) catchUntil = 0f; } }
             }
             var kb = Keyboard.current; bool play = Input && Input.enabled && kb != null;
             if (play && kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero && Act) Act.Dive(d, "Left Ctrl"); return; }
@@ -174,9 +174,10 @@ namespace GE.Survival.AnimMix
             var fwd = held != Vector3.zero ? held : Flat(Mix.transform.forward).normalized; var feet = Player.transform.position;
             LowTop = false; JumpCatch = false;
             if (Player.Grounded || TestKey) { if (TryUp(feet, fwd) || (down && TryDown(feet, fwd))) { Starts++; tapT = -9f; return true; } }
-            else if (S.ledge.airCatch && TryUp(feet, fwd)) { Starts++; AirCatches++; return true; } /* ANIM-3: in the air at an edge within reach: he takes it */
+            else if (S.ledge.airCatch && TryUp(feet, fwd)) { Starts++; AirCatches++; return true; }
+            else if (S.ledge.airCatch && LowTop) { catchUntil = Time.time + 0.9f; catchTop = LastLedge.Crest.y; catchFwd = fwd; catchPrevY = float.MinValue; } /* the 1 m jump has him so high that the edge is under jumpTo over his feet, too low to take: he takes it as he comes down past it (or lands on the top) */ /* ANIM-3: in the air at an edge within reach: he takes it */
             if (!LowTop && !JumpCatch && (LastLedge.Verdict != "nothing" || LastDrop.Verdict != "nothing")) Refused++;
-            if (Act && Player.Grounded && LowTop) { var R = S.ledge; Act.Jump("Space", Mathf.Max(Act.settings.jumpM, LastLedge.Height + R.jumpClearM), LastLedge.Into * R.jumpPushMs); } /* the same jump, with just the lift the top needs; no move key: carried onto it */
+            if (Act && Player.Grounded && LowTop) { var R = S.ledge; Act.Jump("Space", Mathf.Max(Act.settings.jumpM, LastLedge.Height + R.jumpClearM), LastLedge.Into * R.jumpPushMs, LastLedge.Height - 0.05f); } /* the same jump, with just the lift the top needs; no move key: carried onto it */
             else if (Act && Player.Grounded && JumpCatch) { if (Act.Jump("Space")) { catchUntil = Time.time + 0.9f; catchPrevY = float.MinValue; } }
             else if (Act && Player.Grounded) Act.Jump("Space"); /* ANIM-3: nothing to climb: a jump (the dodge is on Left Ctrl only) */
             return false;
@@ -189,7 +190,7 @@ namespace GE.Survival.AnimMix
             var R = S.ledge; var l = LedgeFind.Find(Query(), feet, fwd); LastLedge = l; LastDrop = new LedgeFind.Drop { Verdict = "nothing" };
             if (!l.Ok) { WorldNote = $"no climb: {l.Verdict}" + (l.Height > 0f ? $" ({l.Height:0.00} m)" : ""); return false; }
             if (R.jumpTo > 0f && l.Height < R.jumpTo) { LowTop = true; WorldNote = $"low top ({l.Height:0.00} m): the jump"; return false; } // ANIM-3 (director 12-23): a low step has no move of its own: the normal jump takes him onto it
-            if (R.catchJump && Player.Grounded && l.Height >= R.topTo && l.Height < Mathf.Min(R.hangTo, R.catchTo) /* 2.6 m read 2.1 m over his feet at the top of the jump: the mantle put his head 11.7 cm in the block */) { JumpCatch = true; catchFwd = fwd; catchTop = l.Crest.y; WorldNote = $"top {l.Height:0.00} m: the jump, then the catch"; return false; } // ANIM-3 (director 12-23): no dead hang: Space throws him up with the normal jump and he takes the edge by himself near the top of it, as Space in the air does
+            if (R.catchJump && Player.Grounded && l.Height >= R.topTo && l.Height < R.catchTo /* 2.6 m read 2.1 m over his feet at the top of the jump: the mantle put his head 11.7 cm in the block */) { JumpCatch = true; catchFwd = fwd; catchTop = l.Crest.y; WorldNote = $"top {l.Height:0.00} m: the jump, then the catch"; return false; } // ANIM-3 (director 12-23): no dead hang: Space throws him up with the normal jump and he takes the edge by himself near the top of it, as Space in the air does
             string name = l.Height < (R.jumpTo > 0f ? 0f : R.boxTo) ? (R.hopFromS > 0f && Part("climb hop") != null ? "climb hop" : "climb box") : l.Height < (Player.Grounded ? R.topTo : Mathf.Max(R.topTo, R.airTopTo)) ? (R.mantleFromS > 0f && Part("climb low b") != null ? "climb low b" : "climb to top") : l.Height < R.hangTo ? "climb freehang" : "climb wall up";
             var c = Part(name); var over = Part("climb braced to crouch"); if (c == null || over == null) { WorldNote = "no climb: clip missing"; return false; }
             // 2c: the wall-up walks his feet up a wall: a top with no face under it (a wing plate) is no climb

@@ -39,8 +39,20 @@ namespace GE.Survival.Core
         [Tooltip("Body: under this boom the pivot starts to rise, m")] public float minBoomM = 1.0f;
         [Tooltip("Body: the pivot rises at most this much in a tight spot, m")] public float riseM = 0.6f;
         [Tooltip("5: the camera keeps this far above the snow top, m")] public float snowClearM = 0.15f;
-        [Tooltip("6 (ANIM-2b): a fall. The look-ahead of 1 is level, so falling past a ledge the boom met it all at once (about 1 m in a frame). The fall is looked ahead too: his arc this many seconds on, down to the ground under him; 0 = off (as before). Only off the ground and not rising, or a followed body falling faster than the second, m/s")] public float fallLeadS = 0.6f, fallFromMS = 1.5f;
-        [Tooltip("6: in a fall the boom may come in this fast, m/s (he is falling faster than that himself; the walk's inMaxMS was a metre short at a 2 to 3 m ledge)")] public float fallInMS = 5.5f;
+        [Tooltip("6 (ANIM-2b): a fall. The look-ahead of 1 is level, so falling past a ledge the boom met it all at once (about 1 m in a frame). The fall is looked ahead too: his arc this many seconds on, down to the ground under him; 0 = off (as before). Only off the ground and not rising, or a followed body falling faster than the second, m/s")] public float fallLeadS = 0.8f, fallFromMS = 1.5f;
+        [Tooltip("6: in a fall the boom may come in this fast, m/s (the walk's inMaxMS was a metre short at a 2 to 3 m ledge)")] public float fallInMS = 5.5f;
+        [Tooltip("6: ... and the way in is planned at this share of it: lower = the boom starts earlier and comes in slower (0.7 with a fallLeadS of 0.6 = before ANIM-3: it started late, trailed by 0.2 m and was put in at once at the block, 36 cm in a frame)")] public float fallPlan = 0.4f;
+        [Tooltip("6: ... and gathers that speed at this rate, m/s2")] public float fallAccel = 30f;
+        // 7 (ANIM-3, the Lead's grant 12-23): a slot. A wall behind him and a wall in front, nearer together than slotM: the boom has no
+        // room, and the old tight spot (rise, the whole side shift) looked past him at the far wall. There the camera goes close behind
+        // and above his shoulder and looks down the slot at him. Laid over the pose of 1 to 6 with a weight that is 0 anywhere else.
+        [Tooltip("7: the slot rule; off = the tight spot as before (the one switch)")] public bool slotOn = true;
+        [Tooltip("7: a slot: the walls behind and in front of him nearer together than this, m (it comes in over the 0.3 m above it)")] public float slotM = 1.5f;
+        [Tooltip("7: the camera this far over his feet, m")] public float slotUpM = 2.25f;
+        [Tooltip("7: ... and at most this far behind him, m (less when the wall is nearer; the side shift shrinks with it)")] public float slotBackM = 0.6f;
+        [Tooltip("7: the view goes down with the camera until this height of him is in the picture, m over his feet (hips)")] public float slotSeeM = 0.9f;
+        [Tooltip("7: ... this far inside the picture's lower edge, deg")] public float slotEdgeDeg = 6f;
+        [Tooltip("7: in and out over this time, s")] public float slotS = 0.5f;
         public static CamClip Default => new CamClip();
     }
 
@@ -57,7 +69,7 @@ namespace GE.Survival.Core
         public float WantDist { get; private set; }
         public int Faded => fades.Count;
 
-        float distNow = -1f, sideNow = 1f, riseNow, orbitNow, lastLookT = -9f; Vector3 lastBody; bool haveBody;
+        float fallRate, distNow = -1f, sideNow = 1f, riseNow, orbitNow, lastLookT = -9f; Vector3 lastBody; bool haveBody;
         float rNow, lastYaw, yawVel; Vector3 bodyVel; bool haveYaw;
 
         void ClipLook(Vector2 d)
@@ -133,6 +145,7 @@ namespace GE.Survival.Core
             // the turn and the walk now, for the look ahead (1)
             if (haveYaw) { yawVel = Mathf.Lerp(yawVel, Mathf.DeltaAngle(lastYaw, Yaw + orbitNow) / dt, 1f - Mathf.Exp(-dt / 0.06f)); } lastYaw = Yaw + orbitNow; haveYaw = true;
             if (haveBody) bodyVel = Vector3.Lerp(bodyVel, (body - lastBody) / dt, 1f - Mathf.Exp(-dt / 0.1f));
+            if (haveBody && (body - lastBody).sqrMagnitude > 4f) slotNow = 0f; // 7: moved away (a respawn): the slot does not come along
             float h = Target.Settings != null ? Target.Settings.height : 1.8f, br = Target.Settings != null ? Target.Settings.radius : 0.3f;
             var head = body + Vector3.up * Mathf.Min(up, h * 0.9f);
 
@@ -187,8 +200,8 @@ namespace GE.Survival.Core
                 {
                     float t = c.fallLeadS * i / 16f; var bA = body + bodyVel * t + Physics.gravity * (0.5f * t * t); bA.y = Mathf.Max(bA.y, floor);
                     var pvA = bA + Vector3.up * (up + riseNow) + yawC * Vector3.right * right * sideNow;
-                    wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * 0.7f * t);
-                    pvA.x = pivot.x; pvA.z = pivot.z; wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * 0.7f * t); // and straight down (he may lose his way forward in the air)
+                    wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * c.fallPlan * t);
+                    pvA.x = pivot.x; pvA.z = pivot.z; wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * c.fallPlan * t); // and straight down (he may lose his way forward in the air)
                 }
             }
             WantDist = wantD;
@@ -198,7 +211,9 @@ namespace GE.Survival.Core
             riseNow = Mathf.Max(0f, Ease(riseNow, riseWant, dt, c.riseM, true));
             if (distNow < 0f) distNow = room0;
             float distWas = distNow; distNow = Ease(distNow, wantD, dt, back);
-            if (fallAhead && distWas > wantD) distNow = Mathf.Min(distNow, Mathf.MoveTowards(distWas, wantD, c.fallInMS * dt));
+            // in a fall the way in gathers speed (fallAccel): whole at once, the first frame of a fall moved the picture 9 cm more than the one before
+            bool fallIn = fallAhead && distWas > wantD; fallRate = fallIn ? Mathf.MoveTowards(fallRate, c.fallInMS, c.fallAccel * dt) : Mathf.MoveTowards(fallRate, 0f, c.fallAccel * dt);
+            if (fallIn) distNow = Mathf.MoveTowards(distWas, wantD, fallRate * dt);
             // never inside a solid: in at once if the eased spot would be
             var want = pivot + rotC * Vector3.back * distNow;
             if (distNow > room0 + 0.02f && InsideSolid(want, r)) { distNow = room0; want = pivot + rotC * Vector3.back * distNow; }
@@ -213,9 +228,45 @@ namespace GE.Survival.Core
             }
             // 5: the snow top
             if (SnowTop != null) want.y = Mathf.Max(want.y, SnowTop(want.x, want.z) + r + c.snowClearM);
+            OpenAt = want; OpenRot = rotC;
+            // 7: a slot (0 anywhere else: the pose above goes out as it is)
+            slotNow = Mathf.MoveTowards(slotNow, c.slotOn ? SlotWant(body, yawC, h, right, back, r) : 0f, dt / Mathf.Max(0.02f, c.slotS));
+            if (slotNow > 0f) want = SlotPose(want, body, yawC, right, back, r, ref rotC);
             return want;
 
             float Room(float o) { var rr = Quaternion.Euler(Pitch, Yaw + o, 0f); var yr = Quaternion.Euler(0f, Yaw + o, 0f); var pv = body + Vector3.up * (up + riseNow) + yr * Vector3.right * right; return BoomRoom(pv, rr, back, r); }
+        }
+
+        // ---- 7: a slot ----
+        /// <summary>The pose of rules 1 to 6 this frame, before the slot (gates: the camera's own place is this one wherever SlotNow is 0).</summary>
+        public Vector3 OpenAt { get; private set; } public Quaternion OpenRot { get; private set; } = Quaternion.identity;
+        public float SlotNow => slotNow; float slotNow;
+        // 1 = he stands between a wall behind and a wall in front nearer together than slotM, and the boom of rule 1 has no room. Asked
+        // of the plain pivot (no rise), so the answer does not hang on what the camera does about it.
+        float SlotWant(Vector3 body, Quaternion yawC, float h, float right, float back, float r)
+        {
+            var c = Clip; float far = c.slotM + 0.3f; var chest = body + Vector3.up * (h * 0.75f);
+            if (!ClipCast(chest, 0.05f, yawC * Vector3.back, far, out var hb)) return 0f;
+            var n = hb.normal; if (Mathf.Abs(n.y) > 0.5f) return 0f; n.y = 0f; n.Normalize(); // across the slot: the wall's own way, not the view's
+            if (!ClipCast(chest, 0.05f, -n, far, out var h0) || !ClipCast(chest, 0.05f, n, far, out var h1) || Mathf.Abs(h1.normal.y) > 0.5f) return 0f;
+            float wide = h0.distance + h1.distance + 0.1f; if (wide >= far) return 0f;
+            var pivot = body + Vector3.up * Mathf.Min(Settings.up, h * 0.9f) + yawC * Vector3.right * Mathf.Min(right, 0.1f);
+            if (BoomRoom(pivot, yawC * Quaternion.Euler(Pitch, 0f, 0f), back, r) >= c.minBoomM) return 0f;
+            return Mathf.Clamp01((far - wide) / 0.3f);
+        }
+        Vector3 SlotPose(Vector3 open, Vector3 body, Quaternion yawC, float right, float back, float r, ref Quaternion rotC)
+        {
+            var c = Clip; float w = Mathf.SmoothStep(0f, 1f, slotNow);
+            // up over his head as far as there is room, then back as far as the wall lets it, the side shift in the same share as the boom
+            float from = 1.2f, up = c.slotUpM; if (ClipCast(body + Vector3.up * from, r, Vector3.up, up - from, out var hu)) up = from + Mathf.Max(0f, hu.distance - 0.03f);
+            var at = body + Vector3.up * up; float b = ClipCast(at, r, yawC * Vector3.back, c.slotBackM, out var hb) ? Mathf.Max(0f, hb.distance - 0.03f) : c.slotBackM;
+            float side = right * Mathf.Clamp01(b / Mathf.Max(0.01f, back)); at += yawC * Vector3.back * b;
+            if (ClipCast(at, r, yawC * Vector3.right, side, out var hs)) side = Mathf.Max(0f, hs.distance - 0.03f); at += yawC * Vector3.right * side;
+            // the view goes down with it: at the start pitch his hips are just inside the picture; the mouse goes on from there
+            float need = Mathf.Atan2(up - c.slotSeeM, Mathf.Max(0.05f, b)) * Mathf.Rad2Deg - Cam.fieldOfView * 0.5f + c.slotEdgeDeg;
+            float down = Mathf.Max(0f, need - Settings.startPitchDeg), pitch = Mathf.Max(Pitch, Mathf.Min(Pitch + down, 85f));
+            rotC = Quaternion.Slerp(rotC, yawC * Quaternion.Euler(pitch, 0f, 0f), w);
+            return Vector3.Lerp(open, at, w);
         }
 
         // fast in (down), slow out (up); `span` scales the speed cap
@@ -296,7 +347,7 @@ namespace GE.Survival.Core
         }
         // every faded renderer back to its own materials and the fade materials dropped (they are made again on the next fade)
         /// <summary>The clip's eased state forgotten (boom length, side, rise): after a teleport the next frame starts from the room there is, not from where the last place left it.</summary>
-        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; haveBody = false; }
+        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; slotNow = 0f; fallRate = 0f; haveBody = false; }
         public void ResetFades()
         {
             foreach (var kv in fades) if (kv.Key && kv.Value.On && SameAs(kv.Key.sharedMaterials, kv.Value.Dith)) kv.Key.sharedMaterials = kv.Value.Orig;

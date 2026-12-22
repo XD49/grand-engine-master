@@ -40,6 +40,7 @@ namespace GE.Survival.Playground
         public float ClimbRate { get; private set; }   // m/min, smoothed
         public float GroundSpeed { get; private set; } // m/s along the ground (3D), smoothed
         public bool ShowReadout = true;
+        [Tooltip("The camera against the world, live in Play (7 = the slot rule; slotOn off = the old tight spot)")] public CamClip camClip = new CamClip(); // ANIM-3
         float lastY, lastT; Vector3 lastP;
 
         void Awake()
@@ -47,7 +48,7 @@ namespace GE.Survival.Playground
             if (!settings) { Debug.LogError("PlaygroundHost: no ValleySettings asset"); enabled = false; return; }
             var camGo = new GameObject("Camera"); camGo.transform.SetParent(transform, false); camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<UnityEngine.Camera>(); cam.farClipPlane = 1500f;
-            Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = settings.camera; Camera.Clip = new CamClip(); // CAM-CLIP on, as the loop has it
+            Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = settings.camera; Camera.Clip = camClip; // CAM-CLIP on, as the loop has it
             camGo.AddComponent<AudioListener>();
             var look = new GameObject("Look").AddComponent<SurvivalLook>(); look.transform.SetParent(transform, false);
             look.Settings = JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(Look)); look.Cam = cam; look.Sun = SurvivalLook.MakeSun(look.transform); look.Apply();
