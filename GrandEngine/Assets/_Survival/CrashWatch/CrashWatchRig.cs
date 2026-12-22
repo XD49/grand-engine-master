@@ -170,7 +170,7 @@ namespace GE.Survival.CrashWatch
             // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
             if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
-            HullNightTick(); AxeTick();
+            HullNightTick(); AxeTick(); TreeZoneTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
 
@@ -188,6 +188,7 @@ namespace GE.Survival.CrashWatch
         void LayStart()
         {
             SpawnAt = ns.StartAt; CrashLaid = false; HullNightLaid = false; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
+            if (charRoot) Destroy(charRoot.gameObject); charRoot = null; TreesCleared = CharredStumps = CharredSnags = CharredTrunks = 0;
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
             if (S.crashOn) LayCrash();
@@ -487,6 +488,54 @@ namespace GE.Survival.CrashWatch
             AxeAt = at; AxeLaid = true;
             AxeNote = $"the axe ({strikes} strikes) lies {Flat(at - SpawnAt).magnitude:0.0} m from where he wakes, {Vector3.Angle(view, Flat(at - SpawnAt)):0} deg off his first view{(d0 <= S.axeWithinM ? " (at the model's own axe point)" : $" (brought in: the model's axe point is {d0:0.0} m from the wake spot)")}; F takes it (the Loop's dropped bundle, reach {inv11.settings.gatherReachM} m)";
             Debug.Log("CW axe: " + AxeNote);
+        }
+        // WORLD-CW-13a (director 12-22): no tree he can fell stands near the crash: the crash burnt and flattened the stand; trees are the day-two
+        // resource. A standing tree inside the zone goes as it is made real (never one he has struck), and a charred stump, snag or flattened trunk
+        // stands in its place: the axe rig's own tree shape, cut short or laid down, black (a STAND-IN look, listed for Art). They are not wood
+        // pieces and not trees: no rule reads them (the axe, the hands and the fire find nothing in them).
+        public int TreesCleared { get; private set; }
+        public int CharredStumps { get; private set; }
+        public int CharredSnags { get; private set; }
+        public int CharredTrunks { get; private set; }
+        public float ZoneDist(Vector3 p)
+        {
+            float d = Flat(p - SpawnAt).magnitude; foreach (var f in FirePoints) d = Mathf.Min(d, Flat(p - f).magnitude);
+            if (HullNightLaid) d = Mathf.Min(d, Flat(p - HullFireAt).magnitude); return d;
+        }
+        Transform charRoot; Material charMat; WoodAxe axe13; float treeT;
+        void TreeZoneTick()
+        {
+            if (!CrashLaid || S.noTreeM <= 0f || Time.time < treeT) return; treeT = Time.time + 0.25f;
+            if (!axe13) axe13 = FindAnyObjectByType<WoodAxe>(); if (!axe13) return;
+            for (int i = axe13.Trees.Count - 1; i >= 0; i--)
+            {
+                var t = axe13.Trees[i]; if (t == null || t.Falling || !t.Go || t.Swings > 0 || ZoneDist(t.At) > S.noTreeM) continue;
+                var go = t.Go; axe13.Trees.RemoveAt(i); t.Go = null; Destroy(go.gameObject); TreesCleared++;
+                Charred(t);
+            }
+        }
+        void Charred(WoodAxe.Standing t)
+        {
+            if (!charRoot) { charRoot = new GameObject("Charred stand (CW-13a, stand-in look)").transform; charRoot.SetParent(crashRoot ? crashRoot : transform, true); }
+            if (!charMat) { charMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Charred wood (CW-13a stand-in)", color = new Color(0.045f, 0.04f, 0.038f) }; charMat.SetFloat("_Smoothness", 0.04f); }
+            Vector3 mid = SpawnAt; if (FirePoints.Count > 0) { mid = Vector3.zero; foreach (var f in FirePoints) mid += f; mid /= FirePoints.Count; }
+            var away = Flat(t.At - mid); away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward;
+            int hx = Mathf.RoundToInt(t.At.x * 7f) * 73856093 ^ Mathf.RoundToInt(t.At.z * 7f) * 19349663; float u = Mathf.Abs(hx % 1000) / 1000f, v = Mathf.Abs(hx / 1000 % 1000) / 1000f;
+            Vector3 a = SpawnAt, b = HullNightLaid ? HullFireAt : mid, ab = Flat(b - a); float k = ab.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(Flat(t.At - a), ab) / ab.sqrMagnitude) : 0f;
+            bool sight = Flat(t.At - (a + ab * k)).magnitude < S.sightLineM;   // the clear sight line from the wake spot to the nose: low stumps only
+            bool lie = !sight && u < 0.2f && t.ButtCm >= 15f;
+            float h = lie ? t.H : sight || u < 0.6f ? Mathf.Min(0.3f + 0.5f * v, t.H * 0.5f) : Mathf.Min(1.3f + 1.7f * v, t.H * 0.7f);
+            float top = lie ? t.TopCm : Mathf.Lerp(t.ButtCm, t.TopCm, h / Mathf.Max(0.1f, t.H));
+            var st = axe13.PlantAt(t.At, t.ButtCm, top, h, lie ? "charred trunk" : h < 0.9f ? "charred stump" : "charred snag"); axe13.Trees.Remove(st);
+            var go = st.Go; st.Go = null; if (!go) return; go.SetParent(charRoot, true);
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = charMat;
+            if (lie)
+            {
+                var tip = t.At + away * t.H; tip.y = T.Gen.Height(tip.x, tip.z); var dir = (tip - t.At).normalized;
+                go.rotation = Quaternion.FromToRotation(Vector3.up, dir); go.position = t.At + Vector3.up * (t.ButtCm * 0.004f); CharredTrunks++;
+            }
+            else if (h >= 0.9f) { go.rotation = Quaternion.AngleAxis(3f + 9f * u, Vector3.Cross(Vector3.up, away)); CharredSnags++; }
+            else CharredStumps++;
         }
         // the world's own loose dead wood near the hull fire goes as it is made real; wood he has had in his hands is never touched
         void HullNightTick()

@@ -35,6 +35,8 @@ namespace GE.Survival.CrashWatch
         [Tooltip("The axe (story v5, director 12-19): the Loop's own axe lies on the snow within this of where he wakes, in his first view; 0 = no axe laid, m")] public float axeWithinM = 3f;
         [Tooltip("The site's own fires within this of the hull fire are not laid (no logs to carry over), m")] public float noLogsWithinM = 30f;
         [Tooltip("The world's loose dead wood within this of the hull fire is taken away as it appears (never wood he has touched), m")] public float noLooseWoodM = 25f;
+        [Tooltip("WORLD-CW-13a: no tree he can fell stands within this of the wake spot, any crash fire point or the hull fire, m; a charred stump, snag or flattened trunk stands in its place (0 = off). 90 m: in the evening's cold (about -15 felt) a run there and back with the felling costs the whole warmth bar")] public float noTreeM = 90f;
+        [Tooltip("WORLD-CW-13a: within this of the line from the wake spot to the hull fire only low stumps stand (the clear sight line to the nose), m")] public float sightLineM = 6f;
 
         [Header("The Watcher (Art grey box Watcher_v04)")]
         public bool watcherOn = true;

@@ -28,13 +28,13 @@ namespace GE.Survival.CrashWatch.EditorTools
         {
             var args = System.Environment.GetCommandLineArgs(); int ai = System.Array.IndexOf(args, "-cwSeed");
             if (ai >= 0 && ai + 1 < args.Length && int.TryParse(args[ai + 1], out int sd)) seed = sd;
-            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0; cw4 = System.Array.IndexOf(args, "-cw4") >= 0; cw5 = System.Array.IndexOf(args, "-cw5") >= 0; cw6 = System.Array.IndexOf(args, "-cw6") >= 0; cw6walk = System.Array.IndexOf(args, "-cw6walk") >= 0; { int a8 = System.Array.IndexOf(args, "-cw8"); cw8 = a8 >= 0; if (cw8 && a8 + 1 < args.Length) kase8 = args[a8 + 1]; } cw9 = System.Array.IndexOf(args, "-cw9") >= 0; cw13 = System.Array.IndexOf(args, "-cw13") >= 0; model10 = System.Array.IndexOf(args, "-cwModel") >= 0; { int a10 = System.Array.IndexOf(args, "-cw10"); cw10 = a10 >= 0; if (cw10 && a10 + 1 < args.Length) mode10 = args[a10 + 1]; cm10 = ArgF(args, "-cwCm", cm10); len10 = ArgF(args, "-cwLen", len10); feedKw10 = ArgF(args, "-cwFeedKw", feedKw10); gapH10 = ArgF(args, "-cwGapH", gapH10); hold10 = ArgF(args, "-cwHold", hold10); start10 = (int)ArgF(args, "-cwStart", start10); pile10 = (int)ArgF(args, "-cwPile", pile10); missAt10 = (int)ArgF(args, "-cwMissAt", missAt10); int at = System.Array.IndexOf(args, "-cwTag"); if (at >= 0 && at + 1 < args.Length) tag10 = "_" + args[at + 1]; }
+            lite = System.Array.IndexOf(args, "-cwLite") >= 0; off = System.Array.IndexOf(args, "-cwOff") >= 0; cw3 = System.Array.IndexOf(args, "-cw3") >= 0; cw4 = System.Array.IndexOf(args, "-cw4") >= 0; cw5 = System.Array.IndexOf(args, "-cw5") >= 0; cw6 = System.Array.IndexOf(args, "-cw6") >= 0; cw6walk = System.Array.IndexOf(args, "-cw6walk") >= 0; { int a8 = System.Array.IndexOf(args, "-cw8"); cw8 = a8 >= 0; if (cw8 && a8 + 1 < args.Length) kase8 = args[a8 + 1]; } cw9 = System.Array.IndexOf(args, "-cw9") >= 0; cw13 = System.Array.IndexOf(args, "-cw13") >= 0; cw14 = System.Array.IndexOf(args, "-cw14") >= 0; cw15 = System.Array.IndexOf(args, "-cw15") >= 0; model10 = System.Array.IndexOf(args, "-cwModel") >= 0; { int a10 = System.Array.IndexOf(args, "-cw10"); cw10 = a10 >= 0; if (cw10 && a10 + 1 < args.Length) mode10 = args[a10 + 1]; cm10 = ArgF(args, "-cwCm", cm10); len10 = ArgF(args, "-cwLen", len10); feedKw10 = ArgF(args, "-cwFeedKw", feedKw10); gapH10 = ArgF(args, "-cwGapH", gapH10); hold10 = ArgF(args, "-cwHold", hold10); start10 = (int)ArgF(args, "-cwStart", start10); pile10 = (int)ArgF(args, "-cwPile", pile10); missAt10 = (int)ArgF(args, "-cwMissAt", missAt10); int at = System.Array.IndexOf(args, "-cwTag"); if (at >= 0 && at + 1 < args.Length) tag10 = "_" + args[at + 1]; }
             outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/world/crash-watcher/")); Directory.CreateDirectory(outDir); pre = cw3 || cw4 || cw5 || cw6 || cw6walk || cw8 ? $"seed{seed}_" : $"cw2_seed{seed}_";
             set = CwTools.Prepare(); h0 = set.heightM; art0 = set.artSeat;
             CrashWatchRig.ForceOn = !off; CrashWatchRig.ShowOverride = -1f;
             var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = seed; // in memory only
             EditorSceneManager.OpenScene(ScenePath);
-            running = true; jobs.Clear(); jobs.Push(cw13 ? Run13() : cw10 ? Run10() : cw9 ? Run9() : cw8 ? Run8() : cw6walk ? Run6Walk() : cw6 ? Run6() : cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
+            running = true; jobs.Clear(); jobs.Push(cw15 ? Run15() : cw14 ? Run14() : cw13 ? Run13() : cw10 ? Run10() : cw9 ? Run9() : cw8 ? Run8() : cw6walk ? Run6Walk() : cw6 ? Run6() : cw5 ? Run5() : cw4 ? Run4() : cw3 ? Run3() : Run()); t0 = EditorApplication.timeSinceStartup;
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -53,14 +53,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }
-        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(cw13 ? "13" : cw10 ? (real11 ? (model10 ? "11" : "12") : "10") + mode10 + tag10 : cw9 ? "9" : cw8 ? "8" + kase8 : cw6walk ? "6walk" + (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideCrash") >= 0 ? "_nocrash" : System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideWatcher") >= 0 ? "_nowatcher" : "") : cw6 ? "6" : cw5 ? "5" : cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
+        static void Say(string s) { Debug.Log("CWPROBE " + s); File.AppendAllText(outDir + $"facts{(cw15 ? "13a" : cw14 ? "14" : cw13 ? "13" : cw10 ? (real11 ? (model10 ? "11" : "12") : "10") + mode10 + tag10 : cw9 ? "9" : cw8 ? "8" + kase8 : cw6walk ? "6walk" + (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideCrash") >= 0 ? "_nocrash" : System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwHideWatcher") >= 0 ? "_nowatcher" : "") : cw6 ? "6" : cw5 ? "5" : cw4 ? 4 : cw3 ? 3 : 2)}_seed{seed}{(off ? "_off" : "")}.txt", s + "\n"); }
 
         static TerrainOne T => Object.FindAnyObjectByType<TerrainOne>();
         static OneRig O => Object.FindAnyObjectByType<OneRig>();
         static NightScene N => Object.FindAnyObjectByType<NightScene>();
         static WoodFireRig W => Object.FindAnyObjectByType<WoodFireRig>();
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        static int fog0; static bool cw3, cw4, cw5, cw6, cw6walk, cw8, cw9, cw10, cw13, real11, model10; static string mode10 = "worked", tag10 = ""; static float cm10 = 1.8f, len10 = 1.1f, feedKw10 = 5.5f, gapH10 = 1.9f, hold10 = 1f; static int start10 = 2, pile10 = 2, missAt10 = 3;
+        static int fog0; static bool cw3, cw4, cw5, cw6, cw6walk, cw8, cw9, cw10, cw13, cw14, cw15, real11, model10; static string mode10 = "worked", tag10 = ""; static float cm10 = 1.8f, len10 = 1.1f, feedKw10 = 5.5f, gapH10 = 1.9f, hold10 = 1f; static int start10 = 2, pile10 = 2, missAt10 = 3;
         static float ArgF(string[] a, string name, float d) { int i = System.Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length && float.TryParse(a[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : d; } static string kase8 = "a";
 
         static Camera Cam() { var fc = T.Camera; return fc ? fc.Cam : Camera.main; }
@@ -552,6 +552,186 @@ namespace GE.Survival.CrashWatch.EditorTools
         // falls under feedKw; the trip is real time spent out at the pile (there and back at the walker's own speed in that snow).
         // modes: worked (every feed), miss1 (feed missAt is not fetched; he goes one gap later), miss2 (two in a row), open (the same
         // fed fire in the open), sticks (no feeding: the census and one lit stick, to read what today's wood gives).
+        // WORLD-CW-14 (facts only, no game value changed): the warmth budget as distance, every crash fire's life, the ship pieces against the fires
+        static IEnumerator Run14()
+        {
+            yield return Up6(); var r = CrashWatchRig.I;
+            if (T == null || !T.Ready || r == null || !r.Built || !r.CrashLaid) { Say("the scene or the crash site did not come up"); Done(2); yield break; }
+            { float tw = Time.time; while (r.S.hullNight && (!r.HullNightLaid || !r.AxeLaid) && Time.time - tw < 15f) yield return null; }
+            var sn = O.Snow; var sp = r.SpawnAt; var cb = Object.FindAnyObjectByType<ColdBody>(); var C = cb.Cold; var pt = O.Valley.Player.transform;
+            float nightS = DayClock.NightS(O.DaySettings.clock), hourS = nightS / 12f; float h0g = O.Clock.HourNow;
+            Say($"=== WORLD-CW-14 the walk budget, the fires' lives, the ship pieces, seed {T.Seed} ===  start {r.StartFace}; one game hour = {hourS:0.#} s real; warmth a second = {C.zeroK} x the felt number (zero rule {C.zeroRule}); shivering under {C.shiverAt}, freezing under {C.freezeAt}, collapse under {C.collapseAt}");
+            var laid = new List<int>(); for (int i = 0; i < r.FireWood.Count; i++) if (r.FireWood[i].Count > 0) laid.Add(i);
+            int wakeF = -1; { float bd = 1e9f; foreach (int i in laid) { float d = Flat(r.FirePoints[i] - sp).magnitude; if (d < bd) { bd = d; wakeF = i; } } }
+            for (int i = 0; i < r.FirePoints.Count; i++) Say($"  F{i + 1}: {Flat(r.FirePoints[i] - sp).magnitude:0.0} m from where he wakes, {Flat(r.FirePoints[i] - r.HullFireAt).magnitude:0.0} m from the hull fire, {r.FireWood[i].Count} pieces ({string.Join(", ", r.FireWood[i].ConvertAll(x => $"{x.Kind} {x.Cm:0.#}cm"))}); plan: {(i < r.FirePlan.Count ? r.FirePlan[i] : "-")}");
+            Say($"  the hull fire: {Flat(r.HullFireAt - sp).magnitude:0.0} m from where he wakes; the fire he wakes by: F{wakeF + 1}");
+            for (int a = 0; a < laid.Count; a++) { string s = $"  F{laid[a] + 1} to the other laid fires, m:"; for (int b = 0; b < laid.Count; b++) if (a != b) s += $" F{laid[b] + 1} {Flat(r.FirePoints[laid[a]] - r.FirePoints[laid[b]]).magnitude:0}"; Say(s + $"; the hull fire {Flat(r.FirePoints[laid[a]] - r.HullFireAt).magnitude:0}"); }
+            // the ship pieces against the fires
+            if (r.CrashRoot)
+            {
+                Say("  the ship's pieces (LD model): name: m to the nearest laid fire (which) / m from the fire he wakes by / m from the hull fire");
+                var rows = new List<(float d, string s)>(); var deb = new List<float>();
+                foreach (var t in r.CrashRoot.GetComponentsInChildren<Transform>(true))
+                {
+                    string n = t.name; if (n.Contains("(Clone)")) continue;
+                    bool main = (n.StartsWith("HULL_") && n.Split('_').Length == 2) || n.StartsWith("WING_") || n.StartsWith("ENG_") || n.StartsWith("PT_Loot") || n.StartsWith("PT_Bench") || n.StartsWith("PT_Log");
+                    bool isDeb = n.StartsWith("DEB_"); if (!main && !isDeb) continue;
+                    var mr = t.GetComponent<Renderer>(); var c = mr ? mr.bounds.center : t.position; float bd = 1e9f; int bi = -1;
+                    foreach (int i in laid) { float d = Flat(c - r.FirePoints[i]).magnitude; if (d < bd) { bd = d; bi = i; } }
+                    float dh = Flat(c - r.HullFireAt).magnitude; string who = $"F{bi + 1}"; if (dh < bd) { bd = dh; who = "the hull fire"; }
+                    if (isDeb) { deb.Add(bd); continue; }
+                    rows.Add((bd, $"    {n}: {bd:0.0} ({who}) / {(wakeF >= 0 ? Flat(c - r.FirePoints[wakeF]).magnitude : 0f):0.0} / {dh:0.0}"));
+                }
+                rows.Sort((a, b) => a.d.CompareTo(b.d)); foreach (var x in rows) Say(x.s);
+                deb.Sort(); int n10 = 0, n20 = 0, n30 = 0, n40 = 0; foreach (float d in deb) { if (d <= 10f) n10++; if (d <= 20f) n20++; if (d <= 30f) n30++; if (d <= 40f) n40++; }
+                Say($"    loose debris (DEB_, {deb.Count} pieces): within 10 m of a fire {n10}, 20 m {n20}, 30 m {n30}, 40 m {n40}; the farthest {(deb.Count > 0 ? deb[deb.Count - 1] : 0f):0.0} m");
+            }
+            // the open point: 35 m or more from every fire, the least sheltered of a ring
+            Vector3 mid = Vector3.zero; foreach (var f in r.FirePoints) mid += f; mid /= Mathf.Max(1, r.FirePoints.Count);
+            Vector3 open = sp; { float best = 9f; for (int a = 0; a < 24; a++) for (float rad = 60f; rad <= 120f; rad += 20f) { var p = mid + Quaternion.Euler(0f, a * 15f, 0f) * Vector3.forward * rad; p.y = T.Gen.Height(p.x, p.z); float near = Flat(p - r.HullFireAt).magnitude; foreach (int i in laid) near = Mathf.Min(near, Flat(p - r.FirePoints[i]).magnitude); if (near < 35f) continue; float sh = sn.ReadingAt(p).Shelter + 0.001f * rad; if (sh < best) { best = sh; open = p; } } }
+            Say($"  the open point for the cold: {Flat(open - sp).magnitude:0} m from where he wakes, shelter {sn.ReadingAt(open).Shelter:0.00}");
+            // his real speed on the snow: W, then W + Shift, away from the wreck
+            float walkMs = 1.4f, runMs = 3f;
+            {
+                var dir = Flat(sp - mid).sqrMagnitude > 1f ? Flat(sp - mid).normalized : Vector3.forward; float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+                O.Move.Place(sp, yaw); if (T.Camera) { T.Camera.Yaw = yaw; T.Camera.Pitch = 12f; } yield return Seconds(1f); In5.Begin();
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    In5.Hold(Key.W, true); In5.Hold(Key.LeftShift, pass == 1); float t1 = Time.time; Vector3 p1 = pt.position, pm = p1; float tm = t1; string slices = ""; float len = pass == 0 ? 10f : 24f; bool marked = false; Vector3 pa = p1; float ta = t1;
+                    while (Time.time - t1 < len)
+                    {
+                        if (T.Camera) T.Camera.Yaw = yaw; In5.Tick(); cb.Warmth = Mathf.Max(cb.Warmth, 80f); yield return null;
+                        if (!marked && Time.time - t1 >= 2f) { marked = true; pa = pt.position; ta = Time.time; pm = pa; tm = ta; }
+                        if (marked && Time.time - tm >= 4f) { slices += $" {Flat(pt.position - pm).magnitude / (Time.time - tm):0.00}"; pm = pt.position; tm = Time.time; }
+                    }
+                    float v = Flat(pt.position - pa).magnitude / Mathf.Max(0.01f, Time.time - ta); if (pass == 0) walkMs = v; else runMs = v;
+                    Say($"  {(pass == 0 ? "walking (W)" : "running (W + Shift)")} on the snow away from the wreck: {v:0.00} m/s over {Time.time - ta:0} s (4 s slices:{slices}); he says he is {cb.Doing}; height change {pt.position.y - pa.y:+0.0;-0.0} m");
+                    In5.Hold(Key.W, false); In5.Hold(Key.LeftShift, false); In5.Tick(); yield return Seconds(0.5f);
+                }
+                In5.End(); O.Move.Place(sp, yaw + 180f); yield return Seconds(1f);
+            }
+            string Budget(float felt)
+            {
+                float rate = C.zeroK * felt; if (rate >= -0.001f) return "no loss";
+                float tS = (100f - C.shiverAt) / -rate, tF = (100f - C.freezeAt) / -rate, t0w = 100f / -rate;
+                return $"loses {-rate:0.00}/s: shivering after {tS:0} s = {tS * walkMs:0} m walking / {tS * runMs:0} m running one way (half that out and back); freezing after {tF:0} s = {tF * walkMs:0} / {tF * runMs:0} m; warmth 0 after {t0w:0} s = {t0w * walkMs:0} / {t0w * runMs:0} m";
+            }
+            float Edge(Vector3 f) { float far = 0f; for (int a = 0; a < 4; a++) { var d = Quaternion.Euler(0f, a * 90f + 20f, 0f) * Vector3.forward; for (float m = 0.5f; m <= 14f; m += 0.5f) { var p = f + d * m; p.y = T.Gen.Height(p.x, p.z); if (sn.ReadingAt(p).HeatC >= 1f) far = Mathf.Max(far, m); else break; } } return far; }
+            float HeatNear(Vector3 f, float m) { float best = 0f; for (int a = 0; a < 4; a++) { var p = f + Quaternion.Euler(0f, a * 90f + 20f, 0f) * Vector3.forward * m; p.y = T.Gen.Height(p.x, p.z); best = Mathf.Max(best, sn.ReadingAt(p).HeatC); } return best; }
+            Felt.Reading BestNear(Vector3 f, float m) { Felt.Reading br = default; float best = -999f; for (int a = 0; a < 4; a++) { var p = f + Quaternion.Euler(0f, a * 90f + 20f, 0f) * Vector3.forward * m; p.y = T.Gen.Height(p.x, p.z); var rd = sn.ReadingAt(p); if (rd.FeltC > best) { best = rd.FeltC; br = rd; } } return br; }
+            string LightAt(Vector3 f) { Light bl = null; foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Point && l.enabled && Flat(l.transform.position - f).magnitude < 2.5f && (bl == null || l.intensity > bl.intensity)) bl = l; return bl ? $"light reach {bl.range:0.0} m, strength {bl.intensity:0.0}" : "no light"; }
+            int nF = r.FireWood.Count; var flameOut = new float[nF]; var glowOut = new float[nF]; var warmOut = new float[nF]; for (int i = 0; i < nF; i++) flameOut[i] = glowOut[i] = warmOut[i] = -1f;
+            float hullFlameless = -1f, hullWarmOut = -1f; float Since() { float h = O.Clock.HourNow - h0g; return h < 0f ? h + 24f : h; }
+            string Clock(float since) { if (since < 0f) return "never (to the morning)"; float h = Mathf.Repeat(h0g + since, 24f); return $"{Mathf.FloorToInt(h):00}:{Mathf.FloorToInt((h - Mathf.Floor(h)) * 60f):00} ({since:0.0} game h = {since * hourS / 60f:0.0} min of play after waking)"; }
+            int lastHalf = -1; float tStart = Time.realtimeSinceStartup; bool pastMid = false; int warmTick = 0;
+            while (Time.realtimeSinceStartup - tStart < 1100f)
+            {
+                float h = O.Clock.HourNow; if (h < 12f) pastMid = true; if (pastMid && h >= 7f && h < 19f) break;
+                cb.Warmth = Mathf.Max(cb.Warmth, 60f); cb.Health = Mathf.Max(cb.Health, 60f);
+                bool tick = (++warmTick % 30) == 0;
+                for (int i = 0; i < nF; i++)
+                {
+                    if (r.FireWood[i].Count == 0) continue; FireLine(r, i, out float kw, out int b, out int e);
+                    if (b == 0 && flameOut[i] < 0f) flameOut[i] = Since(); if (b > 0) flameOut[i] = -1f;
+                    if (b + e == 0 && glowOut[i] < 0f) glowOut[i] = Since(); if (b + e > 0) glowOut[i] = -1f;
+                    if (tick) { bool warm = HeatNear(r.FirePoints[i], 1.3f) >= 1f; if (!warm && warmOut[i] < 0f) warmOut[i] = Since(); if (warm) warmOut[i] = -1f; }
+                }
+                if (tick) { bool warm = HeatNear(r.HullFireAt, 1.3f) >= 1f; if (!warm && hullWarmOut < 0f) hullWarmOut = Since(); if (warm) hullWarmOut = -1f; }
+                int half = Mathf.FloorToInt(h * 2f);
+                if (half != lastHalf)
+                {
+                    lastHalf = half; var ro = sn.ReadingAt(open); var rw = sn.ReadingAt(sp); var rh = sn.ReadingAt(r.HullBodyAt);
+                    Say($"  {O.Clock.Face}  {sn.Weather.Kind}, open wind {sn.Weather.WindMs:0.0} m/s, air {ro.AirC:0.0} C");
+                    Say($"      in the open: feels {ro.FeltC:0.0} C (wind on him {ro.WindMs:0.0}, shelter {ro.Shelter:0.00}): {Budget(ro.FeltC)}");
+                    Say($"      where he wakes: feels {rw.FeltC:0.0} C (fire heat {rw.HeatC:+0.0;-0.0}, shelter {rw.Shelter:0.00}): warmth {C.zeroK * rw.FeltC:+0.00;-0.00}/s | his place in the hull: feels {rh.FeltC:0.0} C (fire heat {rh.HeatC:+0.0;-0.0}, shelter {rh.Shelter:0.00}): warmth {C.zeroK * rh.FeltC:+0.00;-0.00}/s");
+                    for (int i = 0; i < nF; i++)
+                    {
+                        if (r.FireWood[i].Count == 0) continue; var br = BestNear(r.FirePoints[i], 1.3f); float rate = C.zeroK * br.FeltC;
+                        Say($"      {FireLine(r, i, out _, out _, out _)}; at 1.3 m: fire heat {br.HeatC:+0.0;-0.0}, feels {br.FeltC:0.0} C, warmth {rate:+0.00;-0.00}/s{(rate > 0.01f ? $" (from shivering {C.shiverAt:0} to full in {(100f - C.shiverAt) / rate:0} s, from 0 in {100f / rate:0} s)" : "")}; warm to {Edge(r.FirePoints[i]):0.0} m; {LightAt(r.FirePoints[i])}");
+                    }
+                    { var br = BestNear(r.HullFireAt, 1.3f); float rate = C.zeroK * br.FeltC; Say($"      the hull fire (unfed): at 1.3 m fire heat {br.HeatC:+0.0;-0.0}, feels {br.FeltC:0.0} C, warmth {rate:+0.00;-0.00}/s; warm to {Edge(r.HullFireAt):0.0} m; {LightAt(r.HullFireAt)}"); }
+                }
+                yield return null;
+            }
+            Say("  each fire unfed, as laid today:");
+            for (int i = 0; i < nF; i++) if (r.FireWood[i].Count > 0) Say($"    F{i + 1} ({(i < r.FirePlan.Count ? r.FirePlan[i] : "-")}): flames end {Clock(flameOut[i])}; the last glow ends {Clock(glowOut[i])}; no warmth at 1.3 m from {Clock(warmOut[i])}");
+            Say($"    the hull fire (2 wreck pieces, unfed): no warmth at 1.3 m from {Clock(hullWarmOut)}");
+            Say($"RESULT cw14 seed {T.Seed}: walking {walkMs:0.00} m/s, running {runMs:0.00} m/s");
+            Done(0);
+        }
+        // WORLD-CW-13a proof: with the axe, a run from the wood pile to the nearest tree he can fell (or, if none is made real, to the zone's edge:
+        // the nearest a tree can stand), the felling time stood there, and the run back: warmth and health at each stage, three times in the night
+        static IEnumerator Run15()
+        {
+            yield return Up6(); var r = CrashWatchRig.I;
+            if (T == null || !T.Ready || r == null || !r.Built || !r.CrashLaid) { Say("the scene or the crash site did not come up"); Done(2); yield break; }
+            { float tw = Time.time; while (r.S.hullNight && (!r.HullNightLaid || !r.AxeLaid) && Time.time - tw < 15f) yield return null; }
+            yield return Seconds(3f);
+            var sn = O.Snow; var sp = r.SpawnAt; var cb = Object.FindAnyObjectByType<ColdBody>(); var C = cb.Cold; var pt = O.Valley.Player.transform; var ax = Object.FindAnyObjectByType<WoodAxe>();
+            Say($"=== WORLD-CW-13a the cleared zone and the tree trip, seed {T.Seed} ===  no tree he can fell within {r.S.noTreeM:0} m of the wake spot, a crash fire point or the hull fire; sight line {r.S.sightLineM:0} m");
+            // the trees made real about the wake spot, the hull and a ring beyond the zone
+            var seen = new List<WoodAxe.Standing>();
+            var stops = new List<Vector3> { sp, r.HullFireAt }; Vector3 mid = Vector3.zero; foreach (var f in r.FirePoints) mid += f; mid /= Mathf.Max(1, r.FirePoints.Count);
+            for (int a = 0; a < 6; a++) stops.Add(mid + Quaternion.Euler(0f, a * 60f, 0f) * Vector3.forward * (r.S.noTreeM + 60f));
+            foreach (var s0 in stops)
+            {
+                var p0 = s0; p0.y = T.Gen.Height(p0.x, p0.z); O.Move.Place(p0, 0f); yield return Seconds(3.5f); cb.Warmth = 100f; cb.Health = 100f;
+                if (ax) foreach (var t in ax.Trees) if (t != null && t.Go && !t.Falling && !seen.Contains(t)) seen.Add(t);
+            }
+            float zoneIn = 1e9f; int inside = 0; foreach (var t in seen) { float z = r.ZoneDist(t.At); if (z <= r.S.noTreeM) inside++; zoneIn = Mathf.Min(zoneIn, z); }
+            Say($"  trees he can fell, made real at the wake spot, the hull and six stops {r.S.noTreeM + 60f:0} m out: {seen.Count}; inside the zone: {inside}; the nearest to any crash fire point, the hull fire or the wake spot: {(seen.Count > 0 ? $"{zoneIn:0.0} m" : "none made real")}");
+            foreach (var (label, at) in new[] { ("where he wakes", sp), ("the hull fire", r.HullFireAt), ("the wood pile", r.PileAt) })
+            {
+                seen.Sort((x, y) => Flat(x.At - at).sqrMagnitude.CompareTo(Flat(y.At - at).sqrMagnitude));
+                string s = $"  nearest trees he can fell from {label}:"; for (int i = 0; i < seen.Count && i < 3; i++) s += $" {Flat(seen[i].At - at).magnitude:0.0} m ({(seen[i].Burnt ? "burnt " : "")}{seen[i].Name}, {seen[i].Need} strikes)"; Say(seen.Count > 0 ? s : s + " none made real");
+            }
+            { var tt = Object.FindAnyObjectByType<TerrainTrees>(); Say($"  the land's drawn scatter trees (TerrainTrees, not in the axe's list: nothing fells them): {(tt ? tt.Count.ToString() : "no such component in the scene")}"); }
+            Say($"  taken away by the zone so far: {r.TreesCleared} trees; standing in their place: {r.CharredStumps} charred stumps, {r.CharredSnags} charred snags, {r.CharredTrunks} flattened trunks (stand-in look)");
+            // the target of the trip: the nearest tree to the pile, else the zone's edge straight out from the pile
+            Vector3 pile = r.PileAt; pile.y = T.Gen.Height(pile.x, pile.z); Vector3 target; int need = 13; string what;
+            if (seen.Count > 0) { seen.Sort((x, y) => Flat(x.At - pile).sqrMagnitude.CompareTo(Flat(y.At - pile).sqrMagnitude)); target = seen[0].At; need = seen[0].Need; what = $"the nearest tree ({(seen[0].Burnt ? "burnt " : "")}{seen[0].Name}, {need} strikes)"; }
+            else { var d = Flat(pile - mid).sqrMagnitude > 1f ? Flat(pile - mid).normalized : Vector3.forward; target = pile; for (float m = 5f; m < 400f; m += 5f) { target = pile + d * m; if (r.ZoneDist(target) > r.S.noTreeM) break; } what = "the zone's edge (the nearest a tree can stand; a dead tree of 13 strikes taken)"; }
+            target.y = T.Gen.Height(target.x, target.z); float fellS = need * 1.6f;
+            Say($"  the trip: from the wood pile to {what}, {Flat(target - pile).magnitude:0.0} m, {fellS:0} s of felling there, and back; he runs (W + Shift)");
+            O.Move.Place(r.HullBodyAt, 0f); In5.Begin(); bool blizzDone = false; int trip = 0; float tStart = Time.realtimeSinceStartup;
+            float[] at3 = { 21f, 23f };
+            while (Time.realtimeSinceStartup - tStart < 900f && trip < 3)
+            {
+                float h = O.Clock.HourNow; cb.Warmth = Mathf.Max(cb.Warmth, 60f); cb.Health = Mathf.Max(cb.Health, 60f);
+                bool go = trip < 2 ? (h >= at3[trip] || h < 12f) : (!blizzDone && (sn.Weather.Kind == WeatherKind.Blizzard || (h < 12f && h >= 1.5f)));
+                if (!go) { yield return null; continue; }
+                trip++; if (trip == 3) blizzDone = true;
+                O.Move.Place(pile, 0f); yield return Seconds(0.5f); cb.Warmth = 100f; cb.Health = 100f; var ro = sn.ReadingAt(target);
+                Say($"  trip {trip} at {O.Clock.Face}: {sn.Weather.Kind}, open wind {sn.Weather.WindMs:0.0} m/s; at the target it feels {ro.FeltC:0.0} C (shelter {ro.Shelter:0.00}); warmth 100, health 100 at the pile");
+                float t0 = Time.time; float zeroAt = -1f; string dead = null; int restarts0 = N.Restarts;
+                for (int leg = 0; leg < 2; leg++)
+                {
+                    var goal = leg == 0 ? target : pile; float tl = Time.time; Vector3 last = pt.position; float lastT = Time.time, sideUntil = 0f; int stuck = 0;
+                    while (Flat(goal - pt.position).magnitude > 1.6f && Time.time - tl < 120f)
+                    {
+                        var dd = Flat(goal - pt.position); if (T.Camera) { T.Camera.Yaw = Mathf.Atan2(dd.x, dd.z) * Mathf.Rad2Deg; T.Camera.Pitch = 12f; }
+                        In5.Hold(Key.W, true); In5.Hold(Key.LeftShift, true); In5.Hold(Key.D, Time.time < sideUntil); In5.Tick();
+                        if (Time.time - lastT > 1.5f) { if (Flat(pt.position - last).magnitude < 0.6f) { stuck++; sideUntil = Time.time + 1.2f; } last = pt.position; lastT = Time.time; }
+                        if (cb.Warmth <= 0f && zeroAt < 0f) zeroAt = Time.time - t0;
+                        if (N.Restarts != restarts0 || cb.Health <= 12f) { dead = $"DYING (health {cb.Health:0}, the probe stops the trip before the scene restarts) {Time.time - t0:0} s into the trip, {Flat(pt.position - pile).magnitude:0} m from the pile, {(leg == 0 ? "on the way out" : "on the way back")}"; cb.Health = 100f; cb.Warmth = 100f; break; }
+                        yield return null;
+                    }
+                    In5.Hold(Key.W, false); In5.Hold(Key.LeftShift, false); In5.Hold(Key.D, false); In5.Tick();
+                    if (dead != null) break;
+                    Say($"      {(leg == 0 ? "at the tree" : "back at the pile")} after {Time.time - tl:0} s of running ({Flat(goal - pt.position).magnitude:0.0} m short, side-steps {stuck}): warmth {cb.Warmth:0}, health {cb.Health:0}");
+                    if (leg == 0)
+                    {
+                        float tf = Time.time; bool six = false;
+                        while (Time.time - tf < fellS) { if (!six && Time.time - tf >= 6.4f) { six = true; Say($"      after 6 s there (a thin burnt tree's felling): warmth {cb.Warmth:0}, health {cb.Health:0}"); } if (cb.Warmth <= 0f && zeroAt < 0f) zeroAt = Time.time - t0; if (N.Restarts != restarts0 || cb.Health <= 12f) { dead = $"DYING at the tree (health {cb.Health:0}), {Time.time - t0:0} s into the trip"; cb.Health = 100f; cb.Warmth = 100f; break; } yield return null; }
+                        if (dead != null) break;
+                        Say($"      after {fellS:0} s of felling: warmth {cb.Warmth:0}, health {cb.Health:0}");
+                    }
+                }
+                Say($"      trip {trip}: {(dead ?? $"home after {Time.time - t0:0} s: warmth {cb.Warmth:0}, health {cb.Health:0}")}{(zeroAt >= 0f ? $"; warmth reached 0 at {zeroAt:0} s" : "; warmth never 0")} (a wreck trip costs 3 to 15 warmth and no health)");
+                restarts0 = N.Restarts; yield return Seconds(1f); cb.Warmth = 100f; cb.Health = 100f; O.Move.Place(r.HullBodyAt, 0f); yield return Seconds(1f);
+            }
+            In5.End(); Say($"RESULT cw15 seed {T.Seed}: {trip} trips"); Done(0);
+        }
         // WORLD-CW-11 (the axe) + the CW-13 proposal's facts: the wake spot, the axe, the nearest trees, the wreck parts, a bigger fire by the rules
         static IEnumerator Run13()
         {
