@@ -24,3 +24,5 @@ metadata:
 - Space at an edge must JUMP (across a hole), never climb down: "counter intuitive".
 - Jump animation and the body's real up/down are out of sync.
 **How to apply:** speed alone is not the measure; he judges whether the motion is what a real body would do at that height. Ordered from Coder 5 (plan first), Coder 6 for the top edge.
+
+**12-23 play of 6b90ad184, DECIDED (director):** jump felt very low and short: "I want the jump to hang a bit longer... maybe it is a common feeling to have player can jump 1m same as Minecraft or Valheim" -> jump apex 1.0 m, ~0.85 s air (was 0.51 m / 0.45 s), live sliders; this overrides the Lead ruling against a higher jump for a heavy loaded man. Stamina warning shake "is too much, tone it down by 1/3" -> default two thirds, one strength slider. He wants to tune both himself in the Tab panel. Ordered: Coder 5 (jump), Coder 6 (shake + panel rows).
