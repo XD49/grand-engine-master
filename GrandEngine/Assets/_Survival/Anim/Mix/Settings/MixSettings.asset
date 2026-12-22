@@ -22,6 +22,10 @@ MonoBehaviour:
     vx: 0.008125276
     vz: -0.011509899
     length: 1.6666667
+  - name: climb braced drop turned
+    vx: -0.008125365
+    vz: 0.0115101375
+    length: 1.6666667
   - name: climb braced hang
     vx: -0.01264352
     vz: -0.016829384
@@ -55,8 +59,8 @@ MonoBehaviour:
     vz: 0.12517034
     length: 3.8666668
   - name: climb freehang drop
-    vx: 0.015319306
-    vz: -0.042783894
+    vx: -0.015319193
+    vz: 0.042784065
     length: 1.3333334
   - name: climb hard landing
     vx: -0.1394303
@@ -423,6 +427,10 @@ MonoBehaviour:
   crouchLockReach: 1
   climbHands: 1
   climbHandS: 0.15
+  climbTopTilt: 1
+  climbHoldInJoin: 1
+  climbKneeKeep: 1
+  climbHipsUp: 1
   handsClips: 1
   handsRunSpeed: 0.51961374
   handsCrawlSpeed: 0.35046926
@@ -443,6 +451,11 @@ MonoBehaviour:
     maxHeight: 3.2
     minDepth: 0.4
     headroom: 1.2
+    handRoom: 0.24
+    wallUnder: 0.45
+    cutStartBand: 0.2
+    holdCheck: 1
+    standDrop: 0.3
     boxTo: 1
     topTo: 1.9
     hangTo: 2.6
@@ -465,7 +478,8 @@ MonoBehaviour:
     hangDropBlendS: 0.2
     hangFallShift: {x: 0.25, y: 0.62}
     hangViewTurn: 180
-    hangViewS: {x: 0.15, y: 1.9}
+    hangViewS: {x: 0.1, y: 2.3}
+    hangViewRestDegS: 150
     handsBlendDeg: 6
     handsS: 0.25
     tapS: 0.4
@@ -675,20 +689,35 @@ MonoBehaviour:
     h0: {x: 0.020720474, y: 3.3606124, z: 0.021230185}
     endFace: 0
   - name: climb freehang drop
-    into: {x: 0, y: 0, z: 1}
+    into: {x: 0, y: 0, z: -1}
     face: 0.03
     top: 2.59
     bottom: -9
     rise: 0
     length: 1.3333334
-    end: {x: 0.02073263, y: -0.005540549, z: -0.42210546}
-    endYaw: 43.160492
+    end: {x: -0.020733422, y: -0.0055405693, z: 0.42210546}
+    endYaw: -136.83961
     loop: 0
     part: 1
-    l0: {x: -0.090442985, y: 0.43474793, z: 0.0057123518}
-    r0: {x: 0.0526359, y: 0.40214324, z: -0.11923434}
-    h0: {x: -0.00071187416, y: 1.4553871, z: 0.032183357}
-    endFace: 0
+    l0: {x: 0.090443, y: 0.43474793, z: -0.005712188}
+    r0: {x: -0.052636128, y: 0.40214324, z: 0.11923425}
+    h0: {x: 0.00071193435, y: 1.4553871, z: -0.032183357}
+    endFace: 180
+  - name: climb braced drop turned
+    into: {x: 0, y: 0, z: -1}
+    face: 0.42
+    top: 99
+    bottom: -9
+    rise: 0
+    length: 1.6666667
+    end: {x: 0.2910682, y: -0.0055253166, z: 0.3473585}
+    endYaw: -136.86722
+    loop: 0
+    part: 1
+    l0: {x: 0.078153096, y: 1.2685076, z: -0.428185}
+    r0: {x: -0.16947995, y: 1.3832774, z: -0.4347981}
+    h0: {x: 0.00077014323, y: 1.6591945, z: 0.014731862}
+    endFace: 180
   - name: climb down
     into: {x: 0, y: 0, z: -1}
     face: -0.4

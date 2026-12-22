@@ -19,6 +19,7 @@ namespace GE.Survival.AnimMix
         public bool Tick()
         {
             if (World) WorldTick();
+            ViewTick();
             Outs();
             if (Mix.Climbing && Mix.ClimbDone) { if (ExitsOn) ClimbOut(); else return false; }
             return true;
@@ -35,7 +36,7 @@ namespace GE.Survival.AnimMix
             {
                 case "climb box": return s.climbBoxCutS; case "climb down": return s.climbCutDown; case "climb freehang": return c.length - s.climbHangAt;
                 case "climb wall up": return c.length - s.climbUpAt; case "climb wall down": return c.length - s.climbDownAt; // a loop goes on under the blend: the next clip takes over while both hands hold
-                case "climb braced to crouch": return 0.03f; case "climb crouch to stand rifle": return 0.05f; case "climb braced drop": return 0.1f; case "climb to top": return c.length - s.climbTopAt; // ANIM-1q: both hand over to the shared top-out early in their own clip
+                case "climb braced to crouch": return 0.03f; case "climb crouch to stand rifle": return 0.05f; case "climb braced drop": case "climb braced drop turned": return 0.1f; case "climb to top": return c.length - s.climbTopAt; // ANIM-1q: both hand over to the shared top-out early in their own clip
             }
             return 0f;
         }
@@ -50,7 +51,7 @@ namespace GE.Survival.AnimMix
         /// <summary>ANIM-1m: the two outs of a climb: let go (before the body is over the top), cut the rest short (feet planted)</summary>
         public bool DropOK { get; private set; } public bool CutOK { get; private set; }
         public bool TestDrop, TestCut; public int Drops { get; private set; } public int Cuts { get; private set; } public string OutNote { get; private set; } = "";
-        readonly object climbKey = new object(); Vector3 pToeL, pToeR; bool haveToes;
+        readonly object climbKey = new object(); Vector3 pToeL, pToeR; bool haveToes; bool moveFresh, backFresh, dodgeFresh; float startGround; public bool OnStartGround { get; private set; }
         float SupportAt(Vector3 p)
         {
             if (World) return WorldSupport(p);
@@ -64,7 +65,11 @@ namespace GE.Survival.AnimMix
         {
             var s = S; var A = Mix.Anim; var tl = A.GetBoneTransform(HumanBodyBones.LeftToes); var tr = A.GetBoneTransform(HumanBodyBones.RightToes); var hips = A.GetBoneTransform(HumanBodyBones.Hips);
             Player.SetSpeedShare(climbKey, Mix.Climbing || Mix.ClimbExiting ? 0f : 1f);
-            if (!Mix.Climbing || Mix.ClimbNow == null) { DropOK = CutOK = false; haveToes = false; return; }
+            var kb0 = Keyboard.current; bool play0 = Input.enabled && kb0 != null; bool moveHeld = Player.Move.sqrMagnitude > 0.09f, backHeld = play0 && kb0.sKey.isPressed;
+            if (!Mix.Climbing || Mix.ClimbNow == null) { DropOK = CutOK = false; haveToes = false; OnStartGround = false; return; }
+            // 2c: a key held since before the climb key (W held through Space, as a player presses it) asks for nothing until it has been let go and pressed again
+            if (!haveToes) { moveFresh = !moveHeld; backFresh = !backHeld; startGround = SupportAt(Player.transform.position); }
+            if (!moveHeld) moveFresh = true; if (!backHeld) backFresh = true;
             var c = Mix.ClimbNow; float dt = Mathf.Max(1e-4f, Time.deltaTime); float vl = haveToes ? (tl.position - pToeL).magnitude / dt : 9f, vr = haveToes ? (tr.position - pToeR).magnitude / dt : 9f; pToeL = tl.position; pToeR = tr.position; haveToes = true;
             float sl = SupportAt(tl.position), sr = SupportAt(tr.position), sup = Mathf.Max(sl, sr);
             bool down = tl.position.y - sl < 0.07f && tr.position.y - sr < 0.07f && tl.position.y - sl > -0.1f && tr.position.y - sr > -0.1f && Mathf.Abs(sl - sr) < 0.1f && vl < 0.4f && vr < 0.4f;
@@ -72,7 +77,9 @@ namespace GE.Survival.AnimMix
             bool dl = Mathf.Abs(tl.position.y - sl - 0.02f) < 0.08f && vl < 0.4f, dr = Mathf.Abs(tr.position.y - sr - 0.02f) < 0.08f && vr < 0.4f; float one = dl && dr ? Mathf.Max(sl, sr) : dl ? sl : sr;
             bool over = (dl || dr) && Mathf.Abs(SupportAt(hips.position) - one) < 0.1f && hips.position.y - one > 0.45f && Flat(hips.position - (dl && (!dr || sl >= sr) ? tl : tr).position).magnitude < 0.45f;
             if (over) sup = one;
-            CutOK = (down || over) && hips.position.y - sup > 0.45f && !Mix.ClimbJoining && Mix.ClimbTime > 0.1f;
+            bool cutBase = (down || over) && hips.position.y - sup > 0.45f && !Mix.ClimbJoining && Mix.ClimbTime > 0.1f;
+            // 2c: a cut that would stand him back on the ground he started from (going up: still at the foot; going down: still on the top) is not on offer: only S asks for that
+            OnStartGround = Mathf.Abs(sup - startGround) < s.ledge.cutStartBand; CutOK = cutBase && !OnStartGround;
             float u = Vector3.Dot(Mix.ClimbLocal(hips.position), c.into) - c.face; bool hasFace = c.face > -50f;
             // ANIM-1p: all of him is on the surface he ends on: both feet near it and his hips over it (a foot may still be settling). From here there is nothing to let go of: back cuts like any move
             float hs = SupportAt(hips.position); bool landed = Mathf.Abs(sl - sr) < 0.1f && Mathf.Abs(hs - sl) < 0.1f && tl.position.y - sl < 0.2f && tr.position.y - sr < 0.2f && tl.position.y - sl > -0.1f && tr.position.y - sr > -0.1f && hips.position.y - hs > 0.3f;
@@ -86,10 +93,10 @@ namespace GE.Survival.AnimMix
             var kb = Keyboard.current; bool play = Input.enabled && kb != null;
             // ANIM-1p: S / back lets go while any part of him is still off the surface he ends on (both feet are not down on it yet), also when the cut is on offer; forward, sideways or a dodge cut the tail.
             // With all of him on it, back cuts like any move
-            bool back = TestDrop || (play && kb.sKey.isPressed);
-            bool cut = TestCut || (!back && Player.Move.sqrMagnitude > 0.25f) || (back && landed) || (play && (kb.spaceKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame)), drop = back && !landed;
+            bool back = TestDrop || (play && kb.sKey.isPressed && backFresh);
+            bool cut = TestCut || (!back && moveFresh && Player.Move.sqrMagnitude > 0.25f && !(play && kb.sKey.isPressed)) || (back && landed) || (play && (kb.spaceKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame)), drop = back && !landed;
             float face = Heading(Flat(hips.forward));
-            if (CutOK && cut)
+            if ((CutOK && cut) || (cutBase && OnStartGround && back && landed && !TestDrop))
             {
                 chainY = sup; Cuts++; OutNote = $"cut at {Mix.ClimbTime:0.00} s of '{c.name}'";
                 
@@ -132,13 +139,13 @@ namespace GE.Survival.AnimMix
                 var a2 = at + rot * new Vector3(0f, s.climbUpDy, c.face - over.face); chainY = a2.y + over.top;
                 Mix.Climb(over, 1, a2, s.climbUpFrom, s.climbUpBlendS, Cut(over), yaw); Say($"wall up -> 'braced hang to crouch' from {s.climbUpFrom:0.00} s, blended {s.climbUpBlendS:0.00} s"); return;
             }
-            if (c.name == "climb drop to freehang" && World)
+            if (c.name == "climb drop to freehang")
             {   // ANIM-2b: he has turned round on the edge and holds it. High enough: Freehang Drop, put so its ledge and its hands are these; lower: the braced drop (feet on the wall), since his legs would be in the floor
-                var R = s.ledge; float edgeY = at.y + c.top; var free = Part("climb freehang drop"); bool lo = downH < R.hangFreeFrom || free == null; var d2 = lo ? drop : free;
+                var R = s.ledge; float edgeY = at.y + c.top; var free = Part("climb freehang drop"); var dropT = Part("climb braced drop turned"); bool lo = ((World ? downBraced : edgeY - Gy(at.x, at.z) < R.hangFreeFrom) || free == null) && dropT != null; var d2 = lo ? dropT : free;
                 if (d2 != null)
                 {
-                    var a2 = at + rot * new Vector3(-0.30f, 0f, -c.face + d2.face); a2.y = lo ? edgeY - R.hangHandsY : edgeY - d2.top; float floor = Gy(a2.x, a2.z); chainY = floor;
-                    Mix.Climb(d2, 1, a2, lo ? R.hangBracedFrom : 0f, lo ? R.hangToBracedS : R.hangDropBlendS, lo ? Cut(drop) : 0.1f, yaw + 180f);
+                    var a2 = at + rot * new Vector3(-0.30f, 0f, -c.face + d2.face); /* both are imported turned round: their root stands as this clip's does */ a2.y = lo ? edgeY - R.hangHandsY : edgeY - d2.top; float floor = Gy(a2.x, a2.z); chainY = floor;
+                    Mix.Climb(d2, 1, a2, lo ? R.hangBracedFrom : 0f, lo ? R.hangToBracedS : R.hangDropBlendS, lo ? Cut(drop) : 0.1f, yaw);
                     var fs = lo ? R.fallShift : R.hangFallShift; Mix.ClimbShift(Vector3.up * (floor - a2.y), fs.x, fs.y);
                     if (lo) Mix.ClimbSpin(s.climbDropTurn, s.climbDropTurnFrom, s.climbDropTurnTo);
                     Say($"turned round on the edge -> '{(lo ? "braced hang drop" : "freehang drop")}', falls {Mathf.Max(0f, a2.y - floor - (lo ? 0f : 0f)):0.00} m more than the clip"); return;
