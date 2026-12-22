@@ -1,0 +1,36 @@
+CLIMB-1 gate: the playground scene, 60 frames a second, the game's follow camera
+-- climbing instead of the crawl, bare hands (switch on)
+   ld On face 51 under 47 at (59.23, 0.39, -43.00) loose 0.00 Rock sliding False stam 100 on the wall: 51 deg / 
+   ld On face 52 under 47 at (59.44, 0.81, -43.17) loose 0.00 Rock sliding False stam 100 on the wall: 52 deg / 
+   ld On face 54 under 53 at (59.71, 0.80, -43.20) loose 0.00 Rock sliding False stam 100 on the wall: 54 deg / 
+   ld On face 55 under 55 at (60.05, 1.32, -42.93) loose 0.00 Rock sliding False stam 99 on the wall: 55 deg / 
+   ld On face 55 under 55 at (60.08, 1.66, -43.11) loose 0.00 Rock sliding False stam 99 on the wall: 55 deg / 
+   ld On face 55 under 55 at (60.41, 1.78, -43.23) loose 0.00 Rock sliding False stam 99 on the wall: 55 deg / 
+   ld On face 54 under 55 at (60.72, 2.36, -42.91) loose 0.00 Rock sliding False stam 99 on the wall: 54 deg / 
+   ld On face 53 under 55 at (60.76, 2.53, -43.07) loose 0.00 Rock sliding False stam 99 on the wall: 53 deg / 
+   ld On face 50 under 52 at (61.14, 2.82, -43.23) loose 0.00 Rock sliding False stam 98 on the wall: 50 deg / 
+   ld On face 44 under 1 at (61.54, 3.28, -42.91) loose 0.00 Rock sliding False stam 98 on the wall: 45 deg / 
+   ld On face 36 under 57 at (61.79, 3.43, -42.92) loose 0.00 Rock sliding False stam 98 on the wall: 36 deg / 
+   ld Off face 36 under 47 at (61.73, 4.22, -43.00) loose 0.00 Rock sliding False stam 98 walks on / walks on
+   ld Off face 36 under 47 at (61.95, 4.34, -43.00) loose 0.00 Rock sliding False stam 98 walks on / walks on
+   ld Off face 36 under 43 at (62.53, 4.47, -43.01) loose 0.00 Rock sliding False stam 98 walks on / walks on
+   ld Off face 36 under 43 at (63.62, 4.44, -43.01) loose 0.00 Rock sliding False stam 98 no hold: nothing to hold / walks on
+   ld Off face 36 under 43 at (64.74, 4.41, -43.01) loose 0.00 Rock sliding False stam 98 no hold: nothing to hold / walks on
+   ld Off face 36 under 43 at (65.86, 4.38, -43.02) loose 0.00 Rock sliding False stam 98 no hold: nothing to hold / walks on
+   ld Off face 36 under 43 at (66.99, 4.34, -43.02) loose 0.00 Rock sliding False stam 98 no hold: nothing to hold / walks on
+   ld Off face 36 under 42 at (68.12, 4.30, -43.03) loose 0.01 Rock sliding False stam 99 no hold: nothing to hold / walks on
+   ld Off face 36 under 42 at (69.26, 4.26, -43.03) loose 0.01 Rock sliding False stam 100 no hold: nothing to hold / walks on
+   ld Off face 36 under 42 at (70.40, 4.21, -43.03) loose 0.01 Rock sliding False stam 100 no hold: nothing to hold / walks on
+   ld Off face 36 under 42 at (71.54, 4.17, -43.04) loose 0.01 Rock sliding False stam 100 no hold: nothing to hold / walks on
+   ld Off face 36 under 42 at (72.68, 4.11, -43.04) loose 0.01 Rock sliding False stam 100 no hold: nothing to hold / walks on
+   ld Off face 36 under 41 at (73.83, 4.06, -43.04) loose 0.01 Rock sliding False stam 100 no hold: nothing to hold / walks on
+   ld Off face 36 under 41 at (74.98, 4.01, -43.05) loose 0.01 Rock sliding False stam 100 no hold: nothing to hold / walks on
+   ld Off face 36 under 41 at (76.12, 3.95, -43.05) loose 0.01 Rock sliding False stam 100 no hold: nothing to hold / walks on
+   ld Off face 36 under 41 at (77.27, 3.89, -43.06) loose 0.01 Rock sliding False stam 100 no hold: nothing to hold / walks on
+   ld Off face 36 under 40 at (78.42, 3.84, -43.06) loose 0.01 Rock sliding False stam 100 no hold: nothing to hold / walks on
+   land 60,-43 (53 deg): up 3.5 m in 14 s, took hold 1 times, now on his feet on 40 deg (no hold: nothing to hold), crawl layer up to 0.00, slid 0.00 s, on his feet on over 46 deg 0.40 s
+land 60,-43 (53 deg)                         | walks on | ends on 40 deg standing at 3.8 m, stamina spent 2 | wall   5.5 s, hips 1.1 to 5.2 m, limb off by 5.4 cm (right foot, face 36 deg), out of picture 0.00 s, on the climb feet out 0.00 s, hands out 0.00 s, worst frame: limb 12.4 cm (left toe at 6.02 s, Off way out), change 9.0 cm (right toe at 5.68 s, Off way out), later on his feet or falling 10 cm, body 4.5 cm change 3.6, camera 10.0 cm change 5.8 (0.17 s, On, step (0.00, -0.04, 0.00) then (-0.02, -0.09, 0.00), he went (-0.02, -0.09, 0.00)), after the climb 1.5, rock between him and the camera 0.00 s, in a shape 0 frames
+   touch land 60,-43 (53 deg): a hand off the rock 0.38 s at most (left hand till 5.67 s, On 5.5 s after taking hold, 36 deg, 23 cm); in the rock: 
+live settings: {"clips":[],"fromDeg":0.0,"overhangDeg":100.0,"refuseIce":true,"looseSnowMax":0.20000000298023224,"minFace":1.5,"attachHoldS":0.15000000596046448,"attachAngle":60.0,"attachReach":0.949999988079071,"attachS":0.3499999940395355,"rateUp":1.25,"rateDown":1.25,"rateSide":1.25,"turnS":0.14000000059604645,"distS":0.07999999821186066,"blendS":0.18000000715255737,"plantSpeed":0.44999998807907104,"plantReach":0.2800000011920929,"plantS":0.10000000149011612,"wristOff":0.05000000074505806,"toeOff":0.029999999329447746,"reachMax":0.4000000059604645,"lungeUp":0.8999999761581421,"lungeSideMax":1.899999976158142,"lungeRate":1.2999999523162842,"pushOut":2.799999952316284,"pushUp":1.0,"crouchS":0.10999999940395355,"crouchIn":0.14000000059604645,"crouchDown":0.1899999976158142,"extendS":0.11999999731779099,"hopUpFrom":0.09000000357627869,"pushS":0.23999999463558197,"handsOffAt":0.550000011920929,"pushLean":14.0,"pushBrake":14.0,"pushAirS":0.4000000059604645,"airHand":{"x":0.36000001430511475,"y":0.41999998688697815,"z":0.5},"airFoot":{"x":0.14000000059604645,"y":-0.7200000286102295,"z":0.5600000023841858},"slope":true,"slopeFrom":0.0,"slopeBack":4.0,"bareTo":60.0,"slopeNeedsGear":false,"slopePacked":false,"slopeRim":1.2999999523162842,"slopeCost":1.0,"slopeRate":1.0,"slopeTurn":1.0,"slopePull":0.09000000357627869,"slopeHipsUp":0.6200000047683716,"drainHold":2.0,"drainMove":6.5,"lungeCost":12.0,"coldMul":1.0,"windMul":1.0,"coldFromC":0.0,"coldFullC":-30.0,"slideSpeed":2.5,"slideInS":0.4000000059604645,"topOutFrom":70.0,"exitS":0.47999998927116394,"dropS":0.3499999940395355,"catchCost":8.0,"catchPerMs":2.0,"catchMaxMs":16.0,"catchReach":1.100000023841858,"asideMax":2.200000047683716,"overMs":1.2999999523162842,"stowPos":{"x":0.019999999552965164,"y":-0.17000000178813934,"z":-0.17000000178813934},"stowLean":48.0,"camFill":0.8999999761581421,"camBackMax":1.7999999523162842,"camFrameS":0.30000001192092896,"viewOffDeg":80.0,"viewDegS":90.0,"turnDegS":140.0,"turnAcc":500.0,"startPhase":0.41999998688697815,"handAirS":0.20000000298023224,"topBlendS":0.3499999940395355,"topRate":1.2000000476837158,"catchCamMs":6.0,"overLean":62.0,"overHips":0.30000001192092896}
+errors logged: 0
+GATE PASSED
