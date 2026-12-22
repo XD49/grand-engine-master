@@ -1645,3 +1645,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Known faults in this build (routed, not fixed): Space cancelling a climb-down pops the body up 33-250 cm (Coder 5); camera shows a wall in the 1.0 m gap 3.2 s (Coder 5); climb-down keys back 2.8-3.0 s; hand jumps after drop-to-freehang in the bench gate (Coder 5); rifle swaps twice after let-go, knee whip in roll/get-up clearly visible, tire-him label covered (wide button top of left panel under CLIMB YARD text), slope panel row 0.50 vs measured 0.35-0.76, aim in playground unconfirmed (Coder 6); 2.5-2.6 m old hang.
 - Coder 3: sound + fire hours pass on seeds 1-3; F7 distance does not matter (fed hull night lowest warmth 91-93 either way, left as is); fed nights rerunning; search action + health/s at 0 warmth results still owed.
 - Resume: "Read memory, park note Update 350 + story-v5 tail, continue as Lead."
+
+## Update 351 (12-23)
+- TOKENS: Fable weekly 94%, all models 62%, natural reset Fri 25 Dec 22:00 TH. Director asked to move every chat except the Lead to Opus: DONE (Coder 3, 5, 6, Level Designer now claude-opus-5-6; side jobs already Opus). Lead stays on Fable. Free weekly reset still unused: ask him to press it when the Lead Fable meter is nearly out, at the latest evening 24 Dec; after it, coders may go back to Fable.
+- Coder 5 1dbad4857 (cancel window 0.25 s, climb-down sooner, bench hand jumps) to be merged by Coder 6 after its items 2-6; Coder 5 has a grant to fix Core/FollowCameraClip.cs tight-spot rule (gap camera) behind a switch.
+- Resume: "Read memory, park note Update 351 + story-v5 tail, continue as Lead."
