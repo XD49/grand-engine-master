@@ -21,8 +21,23 @@ namespace GE.Survival.AnimMix
             // the snowed-over rim of a rock slope: with ground he can walk on just behind it, his hands go on through it
             var inw = -MixClimber.Flat(n).normalized; for (float d = 0.2f; d < S.slopeRim; d += 0.2f) if (LedgeFind.Down(Q, p + inw * d + Vector3.up * 1f, 2f, out _, out var gn, out _) && Deg(gn) < WalkTop - 1f) return null; return "packed snow";
         }
-        // the crawl's layer is laid over the body by the shared mixer from this number, which the climb driver has just set
-        void NoCrawl() { LiftStep(Time.deltaTime); if (S.slope && Able) Mix.HandsW = 0f; }
+        // with slope climbing on he is never shown on his hands (the driver's own switch); off, it is as it was set
+        bool handsWas = true;
+        bool handsOff;
+        void NoCrawl()
+        {
+            LiftStep(Time.deltaTime);
+            HideHands(S.slope && Able);
+        }
+        void HideHands(bool on)
+        {
+            if (on == handsOff || !Climber || !Climber.S) return;
+            if (taking) return; // the ledge rules are the climb's own for a moment
+            var rules = Climber.S.ledge;
+            if (on) handsWas = rules.handsState;
+            rules.handsState = on ? false : handsWas;
+            handsOff = on;
+        }
 
         // the climb driver slides him down any steep shape: not while he holds on
         bool slideWas = true;

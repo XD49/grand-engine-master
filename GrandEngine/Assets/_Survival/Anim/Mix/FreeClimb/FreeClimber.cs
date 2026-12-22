@@ -63,7 +63,7 @@ namespace GE.Survival.AnimMix
             Mix.AfterPose += AfterPose; CamBind(); gameObject.AddComponent<FreeClimbUndo>().Of = this;
             held = new MixSettings.Climb { name = "climb wall up", into = Vector3.forward, face = -99f, top = -99f, length = 2f }; bound = true; return true;
         }
-        void OnDisable() { CamBack(); EdgeBack(); TopOver(); CamFree(); }
+        void OnDisable() { HideHands(false); CamBack(); EdgeBack(); TopOver(); CamFree(); }
         void OnDestroy() { if (graph.IsValid()) graph.Destroy(); if (bound && Mix) Mix.AfterPose -= AfterPose; }
 
         // ---- the surface ----

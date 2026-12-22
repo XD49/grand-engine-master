@@ -52,6 +52,12 @@ namespace GE.Survival.AnimMix
             float reach = S.attachReach; S.attachReach = S.catchReach; inAir = true; bool ok = Look(dir, out var p, out var n, out var why) || (Player.Grounded && Under(ref p, ref n, ref why)); inAir = false; S.attachReach = reach; if (!ok) { if (why != null) CatchNote = Note = "no catch: " + why; return false; }
             float v = fallV, cost = v < 1.5f || (Player.Grounded && Deg(n) <= S.bareTo + 1f) ? 0f : S.catchCost + S.catchPerMs * v;
             if (v > S.catchMaxMs) { CatchNote = Note = $"no catch: falling too fast ({v:0.0} m/s)"; return false; } if (Body && (Body.Exhausted || Body.Stamina < cost)) { CatchNote = Note = "no catch: too tired"; return false; }
+            // caught, he still skids down the face for v x 0.09 s: with the ground nearer than that under his feet he lands instead (his hips went 0.3 m into it)
+            if (v > 4f && !Player.Grounded && LedgeFind.Down(Q, Hips, 0.9f + v * 0.09f, out _, out var fn, out _) && Deg(fn) < WalkTop)
+            {
+                CatchNote = Note = "no catch: the ground is too near";
+                return false;
+            }
             var vel = v0; clearT = 9f; caughtNow = true; Attach(p, n); caughtNow = false; caught = true; v0 = vel; skid = v; Drain(cost); Catches++; CatchNote = Note = $"caught the face at {v:0.0} m/s for {cost:0} stamina"; return true;
         }
         // brushing a face he cannot stand on is no ground under him
