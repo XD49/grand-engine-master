@@ -39,7 +39,7 @@ namespace GE.Survival.AnimMix
         Vector3 aP, aN, bP, bN, pushV; float gT, gDur, hopT, hopEnd, hopA, hopB; Vector3 hopDir; float hopExtra; bool cornerLeft, cornerOut;
         IWalkRules rules; MixBody.HandSurfaceFn handFn; System.Func<Vector3, float> floorFn; LedgeRules gearLedge; MixSettings.Climb held;
         Transform hips; Transform[] bone; Quaternion[] pose0; readonly Limb[] limb = new Limb[4]; bool bound; Vector3 plainP; Quaternion plainR; bool tilted;
-        sealed class Limb { public string Name; public Transform A, B, C, Tip; public bool Hand, Planted, Have, Real; public Vector3 Fix, Was, Pt, Prev, Out, E0, N = Vector3.back; public float ET = 9f, Wait; }
+        sealed class Limb { public string Name; public Transform A, B, C, Tip; public bool Hand, Planted, Have, Real; public Vector3 Fix, Was, Pt, Prev, Out, E0, Sh, PtN, N = Vector3.back; public bool First; public float ET = 9f, Wait; }
 
         void Start()
         {
@@ -155,7 +155,7 @@ namespace GE.Survival.AnimMix
         }
         void Drain(float x)
         {
-            float feel = Player.Env.Fed && Player.Env.FeltC < 0f ? S.coldMul : 1f, wind = Player.Env.Fed ? Mathf.Lerp(1f, S.windMul, Mathf.InverseLerp(5f, 15f, Player.Env.WindMs)) : 1f;
+            float feel = Player.Env.Fed ? Mathf.Lerp(1f, S.coldMul, Mathf.InverseLerp(S.coldFromC, S.coldFullC, Player.Env.FeltC + Player.Env.ChillC)) : 1f, /* the wind's share of what he feels is taken out: it has its own multiplier */ wind = Player.Env.Fed ? Mathf.Lerp(1f, S.windMul, Mathf.InverseLerp(5f, 15f, Player.Env.WindMs)) : 1f;
             float was = Body.Stamina; Body.Stamina = Mathf.Max(0f, was - x * feel * wind); Body.StaminaSpent += was - Body.Stamina; Spent += was - Body.Stamina; if (Body.Stamina <= 0f) Body.Exhausted = true;
         }
 
@@ -194,7 +194,7 @@ namespace GE.Survival.AnimMix
             caught = full = flip = false; skid = 0f; NoTopEnd(); bufS = playT = 0f; tapM = Vector2.zero; lastM = Vector2.one * 9f; pull = need = 0f; dist = Dist(); inT = 0f; outW = 0f; fade = 0f; Spent = 0f; LimbErrCm = 0f; LimbErrAt = ""; NoSurface = 0; foreach (var l in limb) { l.Have = l.Planted = false; l.ET = 9f; l.Wait = S.attachS * 0.7f; l.Fix = Vector3.zero; }
             Freeze(S.attachS);
             EdgeBack(); rules = Player.Rules is FromHere fh ? fh.Inner : Player.Rules; Player.Rules = null; Climber.Query(); handFn = Mix.HandSurface; floorFn = Mix.ClimbFloor; Mix.HandSurface = null; Mix.ClimbFloor = null;
-            Now = Mode.On; Attaches++; viewIn = Cam && Mathf.Abs(Mathf.DeltaAngle(Cam.Yaw, yaw)) > 60f; /* he backed onto it: the camera would stand between him and the face */ Note = $"on the wall: {FaceDeg:0} deg"; LastExit = ""; Place(); CamSoft();
+            Now = Mode.On; Attaches++; viewV = 0f; viewIn = Cam && Mathf.Abs(Mathf.DeltaAngle(Cam.Yaw, yaw)) > 60f; /* he backed onto it: the camera would stand between him and the face */ Note = $"on the wall: {FaceDeg:0} deg"; LastExit = ""; Place(); CamSoft();
         }
 
         // ---- moving ----
@@ -456,7 +456,7 @@ namespace GE.Survival.AnimMix
             float limbW = l.Hand ? this.limbW : Mathf.Max(this.limbW, footW); if (limbW <= 0f) return;
             var m = l.Tip.position; float off = l.Hand ? S.wristOff : S.toeOff; bool real = Probe(m, N, out var h, S.reachMax) && Vector3.Dot(h.point - m, N) < S.reachMax + 0.2f; var on = real ? h.point + h.normal * off : m;
             if (!real && l.Hand && full && Now == Mode.On && inT < 2f) for (float s = 0.08f; s < 0.95f && !real; s += 0.08f) if (Probe(m - U * s, N, out var hs, S.reachMax) && Vector3.Dot(hs.point - m, N) < S.reachMax + 0.2f) { real = true; h = hs; on = h.point + h.normal * off; } // just under the edge his next hold would be above it
-            if (!l.Have) { l.Prev = m; l.Out = m; l.Have = true; l.Planted = false; l.N = N; } float v = (m - l.Prev).magnitude / dt; l.Prev = m; l.Wait -= dt; bool drag = Now == Mode.Slide;
+            if (!l.Have) { l.Prev = m; l.Out = m; l.Have = true; l.Planted = false; l.N = N; } float v = (m - l.Prev).magnitude / dt; var mv = (m - l.Prev) / dt; l.Prev = m; l.Wait -= dt; if (l.Hand && Now == Mode.Over && OverHand(l, m, mv, dt)) return; bool drag = Now == Mode.Slide;
             bool want = Now != Mode.Off && Now != Mode.Push && Now != Mode.Over && !drag && real && l.Wait <= 0f && v < (l.Planted ? S.plantSpeed * 1.4f : S.plantSpeed);
             if (l.Planted && (l.Pt - m).magnitude > S.plantReach + (on - m).magnitude) { want = false; l.Wait = S.plantS; }
             var fix = real && Vector3.Dot(m - on, h.normal) < 0f ? on - m : Vector3.zero; l.Fix = fix == l.Fix ? fix : Vector3.Lerp(l.Fix, fix, 1f - Mathf.Exp(-dt / 0.05f)); // kept out of the surface, eased: over an edge the nearest way out turns from the face to the top
@@ -486,7 +486,7 @@ namespace GE.Survival.AnimMix
         // ---- the view ----
         void View(float dt)
         {
-            if (!Cam || S.viewDegS <= 0f) return; float d = Mathf.DeltaAngle(Cam.Yaw, yaw); if (viewIn) { if (Mathf.Abs(d) < 8f) viewIn = false; else { viewV = Mathf.MoveTowards(viewV, Mathf.Clamp(Mathf.Abs(d) * 6f, 40f, full ? 220f : 600f), (full ? 1200f : 5000f) * dt); Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d), viewV * dt); return; } } viewV = 0f; if (Mathf.Abs(d) <= S.viewOffDeg) return;
+            if (!Cam || S.viewDegS <= 0f) return; float d = Mathf.DeltaAngle(Cam.Yaw, yaw); if (viewIn) { if (Mathf.Abs(d) < 2f) viewIn = false; else { viewV = Mathf.MoveTowards(viewV, Mathf.Clamp(Mathf.Abs(d) * 4f, 8f, S.turnDegS), S.turnAcc * dt); Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d), viewV * dt); return; } } viewV = 0f; if (Mathf.Abs(d) <= S.viewOffDeg) return;
             Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d) - S.viewOffDeg, S.viewDegS * dt);
         }
     }

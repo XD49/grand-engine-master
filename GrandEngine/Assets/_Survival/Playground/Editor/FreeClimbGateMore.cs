@@ -20,7 +20,7 @@ namespace GE.Survival.Playground.EditorTools
         static void Hands(string name) { Log($"   {name}: hands from the edge to the face: farthest {rec.HandFar * 100f:0} cm ({rec.HandAt}), one off for {rec.HandAir:0.00} s while he turns, both off {rec.HandBoth:0.00} s"); if (rec.HandBoth > 0.02f || rec.HandAir > 0.05f) Fail($"{name}: hands in the air (one {rec.HandAir:0.00} s, both {rec.HandBoth:0.00} s, up to {rec.HandFar * 100f:0} cm, {rec.HandAt})"); }
         // Put stands him on the ground: a built top needs him lifted onto it
         static IEnumerator PutTop(Vector3 at, Vector3 dir) { yield return Put(new Vector3(at.x, 0f, at.z) + dir * 6f, dir); H.Player.Teleport(at + Vector3.up * 0.05f, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg); yield return Frames(40); rec = new Rec(); }
-        sealed class Air : IEnvSource { public float C = 5f, Ms; public void Read(Walker w, Vector3 feet, ref EnvReading e) { e.Fed = true; e.FeltC = C; e.WindMs = Ms; e.Wind = new Vector2(0.01f, 0f); } }
+        sealed class Air : IEnvSource { public float C = 5f, Ms, Chill; public void Read(Walker w, Vector3 feet, ref EnvReading e) { e.Fed = true; e.FeltC = C - Chill; e.ChillC = Chill; e.WindMs = Ms; e.Wind = new Vector2(0.01f, 0f); } }
 
         static IEnumerator More(IReadOnlyList<PlaygroundFreeClimb.Face> fc)
         {
@@ -81,9 +81,19 @@ namespace GE.Survival.Playground.EditorTools
                     Mv(0f, 0f); if (!F.OnWall) { Fail("fall: not on the wall for " + how); continue; } int n0 = H.Body.Falls; yield return Go(0.3f); Tap(Key.LeftCtrl); yield return Go(1f, () => !F.OnWall); float from = H.Player.transform.position.y; yield return Go(5f, () => Settled(0.5f)); float want = from - H.Player.transform.position.y; Log($"   {how}: feet {want:0.00} m up when he let go, the fall counted {H.Body.LastDropM:0.00} m, hurt {H.Body.LastFallHurt:0}, falls {H.Body.Falls - n0}"); if (H.Body.Falls == n0 && want > 0.6f || Mathf.Abs(H.Body.LastDropM - want) > 0.25f) Fail($"fall, {how}: counted {H.Body.LastDropM:0.00} m for {want:0.00}");
                 }
             }
+            if (Want("cold")) // CLIMB-1d: the table for the director. The multipliers stay 1 (off) in the settings
+            {
+                Log("-- cold table: 6 m of face in the world's weather, share of a full bar (air, wind; what it feels like by the world's own wind chill)"); var air = new Air(); WalkerEnv.Add(air);
+                foreach (var f in new[] { f65, f90 }) foreach (var (name, t, w) in new[] { ("calm -15", -15f, 1f), ("evening -17", -17f, 0.5f), ("blizzard, feels -30", -15.8f, 15f) }) foreach (float mul in new[] { 1f, 1.25f, 1.5f, 2f })
+                {
+                    float v = Mathf.Pow(w * 3.6f, 0.16f); air.C = t; air.Ms = w; air.Chill = w * 3.6f < 4.8f ? 0f : Mathf.Max(0f, t - (13.12f + 0.6215f * t - 11.37f * v + 0.3965f * t * v)); F.S.coldMul = F.S.windMul = mul; yield return Attach(Foot(f), Vector3.forward); yield return Go(25f, () => !F.OnWall); Mv(0f, 0f); float top = rec.Top; yield return Go(4f, () => Settled(0.5f));
+                    Log($"   cold | {f.Name} | {name} | air {air.C:0.0} C, wind {air.Ms:0.0} m/s, feels {air.C - air.Chill:0.0} | x{mul:0.00} | {F.Spent:0} of 100, {(H.Player.transform.position.y > 5.8f ? "on top" : $"falls, hips at {top:0.0} m")}");
+                }
+                F.S.coldMul = F.S.windMul = 1f; WalkerEnv.Remove(air); H.Player.Env = default; H.Player.Wind = default;
+            }
             if (Want("cost"))
             {
-                Log("-- what a climb costs in cold and wind (6 m, face 65 and face 90)"); var air = new Air(); WalkerEnv.Add(air); foreach (var f in new[] { f65, f90 }) foreach (var (name, c, w, cm, wm) in new[] { ("mild, still", 5f, 0f, 1f, 1f), ("cold x1.5", -10f, 0f, 1.5f, 1f), ("cold x2", -10f, 0f, 2f, 1f), ("wind 15 m/s x1.5", 5f, 15f, 1f, 1.5f), ("wind 15 m/s x2", 5f, 15f, 1f, 2f), ("both x1.5", -10f, 15f, 1.5f, 1.5f), ("both x2", -10f, 15f, 2f, 2f) })
+                Log("-- what a climb costs in cold and wind (6 m, face 65 and face 90)"); var air = new Air(); WalkerEnv.Add(air); foreach (var f in new[] { f65, f90 }) foreach (var (name, c, w, cm, wm) in new[] { ("mild, still", 5f, 0f, 1f, 1f), ("cold x1.5", -30f, 0f, 1.5f, 1f), ("cold x2", -30f, 0f, 2f, 1f), ("wind 15 m/s x1.5", 5f, 15f, 1f, 1.5f), ("wind 15 m/s x2", 5f, 15f, 1f, 2f), ("both x1.5", -30f, 15f, 1.5f, 1.5f), ("both x2", -30f, 15f, 2f, 2f) })
                 { air.C = c; air.Ms = w; F.S.coldMul = cm; F.S.windMul = wm; yield return Attach(Foot(f), Vector3.forward); yield return Go(25f, () => !F.OnWall); Mv(0f, 0f); float top = rec.Top; yield return Go(4f, () => Settled(0.5f)); Log($"   {f.Name}, {name}: {F.Spent:0} of 100, {(H.Player.transform.position.y > 5.8f ? "on top" : $"fell off at hips {top:0.0} m")}, {rec.WallT:0.0} s"); }
                 WalkerEnv.Remove(air); H.Player.Env = default; H.Player.Wind = default; F.S.coldMul = F.S.windMul = 1f;
                 float dm = F.S.drainMove, dh = F.S.drainHold, lc = F.S.lungeCost; Log("-- tunings (move a second, hold a second, a lunge)"); foreach (var (name, m, h, l) in new[] { ("now", dm, dh, lc), ("CLIMB-1b", 8f, 2.5f, 15f), ("B", 5f, 1.5f, 10f), ("C", 4f, 1f, 15f) })

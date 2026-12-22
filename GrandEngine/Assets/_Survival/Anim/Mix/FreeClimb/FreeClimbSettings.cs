@@ -59,8 +59,8 @@ namespace GE.Survival.AnimMix
         [Tooltip("Spent a second: holding still; moving")] public float drainHold = 2f;
         public float drainMove = 6.5f;
         [Tooltip("Spent by one lunge")] public float lungeCost = 12f;
-        [Tooltip("The drain is multiplied by these; 1 = off (the Lead sets them): the first as it is while it feels colder than 0 C; the second comes in from 5 m/s of wind and is in full at 15")] public float coldMul = 1f;
-        public float windMul = 1f;
+        [Tooltip("The drain is multiplied by these; 1 = off (the Lead sets them): the first comes in from coldFromC and is in full at coldFullC (what he feels without the wind: air, fire, wet, clothes, C); the second from 5 m/s of wind at his body (after shelter) and is in full at 15")] public float coldMul = 1f;
+        public float windMul = 1f, coldFromC = 0f, coldFullC = -30f;
         [Tooltip("Out of stamina he slides down at this speed, m/s; reached in this long, s")] public float slideSpeed = 2.5f;
         public float slideInS = 0.4f;
 
@@ -87,5 +87,10 @@ namespace GE.Survival.AnimMix
         public float camBackMax = 1.8f, camFrameS = 0.3f;
         [Tooltip("The view is turned toward the face when it is more than this off it, deg; at most this fast, deg/s (0 = never)")] public float viewOffDeg = 80f;
         public float viewDegS = 90f;
+        [Tooltip("CLIMB-1d. When he takes a face behind him (a catch, a step back onto it, from the top) the view is turned round to it: at most this fast, deg/s; gathering and losing speed by this much, deg/s a second")] public float turnDegS = 140f;
+        public float turnAcc = 500f;
+        [Tooltip("CLIMB-1d. While he takes hold the camera's follow point goes no faster than this, m/s, or than it already went in the fall: a catch never speeds the camera up")] public float catchCamMs = 6f;
+        [Tooltip("CLIMB-1d. Over a sharp top he lies this low, deg from upright, with his hips this far over it, m: his hands reach the rock")] public float overLean = 62f;
+        public float overHips = 0.30f;
     }
 }

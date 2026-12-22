@@ -178,9 +178,11 @@ namespace GE.Survival.AnimMix
             if (gearLedge == null) return false; var keep = Climber.S.ledge; Climber.S.ledge = gearLedge; var l = LedgeFind.Find(Q, feet, fwd); Climber.S.ledge = keep; Climber.Query(); return l.Ok && Keeps(l.Stand) && l.Crest.y - Hips.y <= 1.03f;
         }
         Vector3 b0, b1, b2, b3; Vector3? overStand; float ovT, ovDur, ovYaw0, ovYaw1;
+        public bool StandingUp => Now == Mode.Over && overStand.HasValue && ovT > 0.6f; // the last part of a way over onto ground: his feet are under him, his hands let go
         void CrossTo(Vector3 to, Vector3 n, float way, Vector3? stand)
         {
-            b0 = Hips; b3 = to; float y = way + 0.42f, mid = (y - 0.125f * (b0.y + b3.y)) / 0.75f; mid = Mathf.Max(mid, Mathf.Max(b0.y, b3.y)); b1 = new Vector3(b0.x, mid, b0.z) + MixClimber.Flat(N).normalized * 0.05f; b2 = new Vector3(b3.x, mid, b3.z); overStand = stand; ovT = 0f; aN = N; bN = n; ovYaw0 = yaw;
+            b0 = Hips; b3 = to; float y = way + S.overHips, mid = (y - 0.125f * (b0.y + b3.y)) / 0.75f; mid = Mathf.Max(mid, stand.HasValue ? Mathf.Max(b0.y, way + 0.1f) : Mathf.Max(b0.y, b3.y)); /* onto ground: he stays low, he stands up last */ b1 = Along(b0, N); b2 = Along(b3, n); overStand = stand; ovT = 0f; aN = N; bN = n; ovYaw0 = yaw;
+            Vector3 Along(Vector3 at, Vector3 fn) { var u = UpOn(fn); var o = new Vector3(at.x, mid, at.z); if (u.y < 0.3f) return o; return o + Vector3.ClampMagnitude(MixClimber.Flat(u) * ((mid - at.y) / u.y), 0.45f * MixClimber.Flat(b3 - b0).magnitude); } // up and down along the faces: straight up and down took him out of his hands' reach
             ovYaw1 = MixClimber.Heading(-MixClimber.Flat(n)); float len = 0f; var was = b0; for (int i = 1; i <= 10; i++) { var q = Bez(i * 0.1f); len += (q - was).magnitude; was = q; } ovDur = Mathf.Max(0.9f, len / Mathf.Max(0.3f, S.overMs)); Now = Mode.Over; Overs++; noTop = auto = false; Note = "over the top";
         }
         Vector3 Bez(float t) { float s = 1f - t; return b0 * (s * s * s) + b1 * (3f * s * s * t) + b2 * (3f * s * t * t) + b3 * (t * t * t); }
@@ -188,10 +190,30 @@ namespace GE.Survival.AnimMix
         {
             ovT = Mathf.Min(1f, ovT + dt / ovDur); float k = Mathf.SmoothStep(0f, 1f, ovT); for (int i = 0; i < 5; i++) wTo[i] = i == Up ? 1f : 0f; phV = Mathf.Repeat(phV + dt * S.rateUp * 0.8f / clip[Up].length, 1f);
             var flat = MixClimber.Flat(aN).normalized; float tk = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.4f, ovT)), ek = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.65f, 1f, ovT)); float turn = Mathf.DeltaAngle(ovYaw0, ovYaw1); yaw = ovYaw0 + turn * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.85f, ovT));
-            var up = -(Quaternion.Euler(0f, yaw, 0f) * Vector3.forward); N = Vector3.Slerp(Vector3.Slerp(aN, up, tk), overStand.HasValue ? up : bN, overStand.HasValue ? 0f : ek).normalized; P = Bez(k) - N * dist;
+            var back = -(Quaternion.Euler(0f, yaw, 0f) * Vector3.forward); var up = Vector3.Slerp(back, Vector3.up, S.overLean / 90f); /* he lies low over it */ if (overStand.HasValue) up = Vector3.Slerp(up, back, ek); N = Vector3.Slerp(Vector3.Slerp(aN, up, tk), overStand.HasValue ? up : bN, overStand.HasValue ? 0f : ek).normalized; P = Bez(k) - N * dist;
             if (ovT < 1f) return;
             if (overStand.HasValue) { yaw = ovYaw1; if (!Stand(overStand.Value, "over the thin top")) LetGo("over the thin top"); return; }
             N = nSoft = bN; P = b3 - N * dist; aSoft = 0f; Now = Mode.On; flip = true; Note = "on the far face";
+        }
+        // CLIMB-1d: over the top his hands walk on the rock: each keeps its hold till his shoulder has gone too far from it, then goes to the next one, one hand at a time.
+        // The hold is the rock under where the clip has the hand when it gets there; if his arm is too short for that, nearer to the shoulder
+        const float OverStepS = 0.24f;
+        bool OverHand(Limb l, Vector3 m, Vector3 mv, float dt)
+        {
+            var o = l == limb[0] ? limb[1] : limb[0]; float arm = ((l.B.position - l.A.position).magnitude + (l.C.position - l.B.position).magnitude) * 0.985f; var sh = l.A.position; var sv = ovT > 2f * dt / ovDur ? Vector3.ClampMagnitude((sh - l.Sh) / dt, 3f) : Vector3.zero; l.Sh = sh; mv = Vector3.ClampMagnitude(mv, 3f);
+            bool idle = l.ET >= OverStepS, free = o.ET >= OverStepS || !o.Planted; float far = (l.Pt - sh).magnitude; bool must = !l.Planted || far > arm + 0.02f, due = far > arm * 0.93f || (l.Pt - m).magnitude > 0.38f;
+            if ((must && (free || !l.Planted)) || (idle && free && due))
+            {
+                float best = 9f; Vector3 bp = l.Pt, bn = N; foreach (float look in new[] { OverStepS + 0.12f, 0.1f }) { if (best < 9f) break; // where his shoulder will be; if no rock is in reach from there, from where it is now
+                float ahead = Mathf.Min(look, (1f - ovT) * ovDur); var a = sh + sv * ahead; var q = m + mv * ahead; var hp = Hips + (sh - hips.position) * 0.3f + sv * ahead;
+                var ot = o.Planted ? o.Pt + (o.Pt - q).normalized * -0.12f : hp; foreach (var toward in new[] { a, hp, ot }) for (float s = 0f; s < 1.01f; s += 0.06f)
+                {
+                    var x = Vector3.Lerp(q, toward, s); x.y = Mathf.Max(q.y, a.y) + 0.3f; if (!LedgeFind.Down(Q, x, 2.2f, out var g, out var gn, out _)) continue; var to = g + gn * S.wristOff; float e = (to - q).magnitude; if ((to - a).magnitude > arm * 0.97f || (to - sh).magnitude > arm + 0.12f || e >= best) continue; best = e; bp = to; bn = gn;
+                } }
+                if (best < 9f && (!l.Planted || (bp - l.Pt).magnitude > 0.06f)) { l.Pt = bp; l.PtN = bn; l.First = !l.Planted; l.E0 = l.Out - bp; l.ET = 0f; l.Planted = true; l.Real = false; }
+            }
+            if (!l.Planted) return false; l.ET += dt; float t = Mathf.Clamp01(l.ET / (l.First ? 0.15f : OverStepS)), k = 1f - Mathf.SmoothStep(0f, 1f, t); var at = l.Pt + l.E0 * k + Vector3.up * (Mathf.Min(0.14f, l.E0.magnitude * 0.35f) * Mathf.Sin(Mathf.PI * t)); l.Out = at; l.Was = l.Pt - m; l.Fix = Vector3.zero; l.N = Vector3.Slerp(l.N, l.PtN, 1f - Mathf.Exp(-dt / 0.08f)).normalized;
+            var keep = l.C.rotation; MixBody.TwoBone(l.A, l.B, l.C, Vector3.Lerp(m, at, limbW)); l.C.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(N, Vector3.RotateTowards(N, l.N, 45f * Mathf.Deg2Rad, 0f)), limbW * (1f - k)) * keep; return true;
         }
         // the hand that feels for a top: up past the edge, over it, down again; the other one the next time
         float Feel(Limb l, ref Vector3 goal)
@@ -253,7 +275,7 @@ namespace GE.Survival.AnimMix
         {
             if (follow0 == null) return Player.transform.position; if (camF == Time.frameCount) return outP; camF = Time.frameCount; float dt = Mathf.Max(1e-4f, Time.deltaTime), f = Mathf.Clamp(dt * 60f, 0.5f, 3f); var b = follow0(); Frame(b, dt); var raw = b + camOff;
             if (!haveOut || (raw - outP).magnitude > 2f) { outP = raw; outV = Vector3.zero; haveOut = true; return outP; }
-            var v = raw - outP; if (((Now == Mode.Off && clearT < 2.5f) || (Now != Mode.Off && inT < (caught ? 1f : 0.6f))) && bound) v = outV * f + Vector3.ClampMagnitude(v - outV * f, 0.058f * f); outV = v / f; outP += v; LookThrough(dt); return outP;
+            var v = raw - outP; if (((Now == Mode.Off && clearT < 2.5f) || (Now != Mode.Off && inT < (caught ? 1f : 0.6f))) && bound) { v = outV * f + Vector3.ClampMagnitude(v - outV * f, 0.058f * f); if (Now != Mode.Off) v = Vector3.ClampMagnitude(v, Mathf.Max(outV.magnitude * f, S.catchCamMs / 60f * f)); } outV = v / f; outP += v; LookThrough(dt); return outP;
         }
         Transform toeA, toeB; Vector3 Low() { if (!toeA) { toeA = Mix.Anim.GetBoneTransform(HumanBodyBones.LeftToes); toeB = Mix.Anim.GetBoneTransform(HumanBodyBones.RightToes); } return (toeA.position.y < toeB.position.y ? toeA : toeB).position - Vector3.up * 0.2f; }
         // where he was last drawn: the pose before the climb is laid over it (what the bones say when the camera asks) is somewhere else
@@ -266,9 +288,9 @@ namespace GE.Survival.AnimMix
                 var q = Quaternion.Euler(Cam.Pitch, Cam.Yaw, 0f); var c = b + Vector3.up * s.up + Quaternion.Euler(0f, Cam.Yaw, 0f) * Vector3.right * s.right - q * Vector3.forward * s.back; var iq = Quaternion.Inverse(q); float k = Mathf.Tan(Cam.Cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * S.camFill * (!wall && Mix.Climbing ? 0.72f : 1f);
                 Vector3 hi, lo; if (wall) { hi = iq * (Want() + U * 0.95f - c); lo = iq * (Want() - U * 0.98f - c); { var t = iq * (lowP - c); if (t.y < lo.y) lo = t; } if (Now == Mode.Over) { var hh = iq * (hipsP + Vector3.up * 0.75f - c); if (hh.y > hi.y) hi = hh; } } else { hi = iq * (headP + Vector3.up * 0.12f - c); lo = iq * ((Mix.Climbing || seamT < 0.6f ? lowP : hipsP - Vector3.up * 0.1f) - c); if (hi.y < lo.y) (hi, lo) = (lo, hi); } if (taking || (full && inT < 0.9f)) foreach (var hp in new[] { handA, handB }) { var t = iq * (hp - c); if (t.y > hi.y) hi = t; }
                 float back = Mathf.Clamp((hi.y - lo.y) / (2f * k) - (hi.z + lo.z) * 0.5f, 0f, S.camBackMax), vMin = hi.y - k * (hi.z + back), vMax = lo.y + k * (lo.z + back), v = vMin > vMax ? (vMin + vMax) * 0.5f : Mathf.Clamp(0f, vMin, vMax); want = q * new Vector3(0f, Mathf.Clamp(v, -1.2f, 1.2f), -back);
-                if (want.y < 0f && LedgeFind.Down(Q, new Vector3(c.x + want.x, c.y + 0.3f, c.z + want.z), 2.5f, out var gp, out _, out _)) want.y = Mathf.Max(want.y, Mathf.Min(0f, gp.y + 0.45f - c.y)); // not so low that the ground pushes the camera in
+                if (want.y < 0f && LedgeFind.Ray(Q, new Vector3(c.x + want.x, c.y + 0.3f, c.z + want.z), Vector3.down, 2.5f, out var gp) && !(Now != Mode.Off && through.ContainsKey(gp.collider))) want.y = Mathf.Max(want.y, Mathf.Min(0f, gp.point.y + 0.45f - c.y)); // not so low that the ground pushes the camera in
             }
-            camOff = Vector3.SmoothDamp(camOff, want, ref camOffV, Mathf.Max(0.05f, S.camFrameS * (Now == Mode.Over || Now == Mode.Hop || air || (caught && inT < 1f) || (!wall && Mix.Climbing) ? 0.4f : 0.6f) * (wall && want.y < camOff.y ? (overT < 0.6f ? 0.55f : 0.4f) : 1f)), 20f, dt); if (want == Vector3.zero && camOff.sqrMagnitude < 1e-7f) camOff = camOffV = Vector3.zero;
+            camOff = Vector3.SmoothDamp(camOff, want, ref camOffV, Mathf.Max(0.05f, S.camFrameS * (Now == Mode.Over || overT < 0.9f || Now == Mode.Hop || air || (caught && inT < 1f) || (!wall && Mix.Climbing) ? 0.4f : 0.6f) * (wall && want.y < camOff.y ? (overT < 0.9f ? 0.55f : 0.4f) : 1f)), 20f, dt); if (want == Vector3.zero && camOff.sqrMagnitude < 1e-7f) camOff = camOffV = Vector3.zero;
         }
     }
 }
