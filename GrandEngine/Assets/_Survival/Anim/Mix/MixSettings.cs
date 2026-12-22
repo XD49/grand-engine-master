@@ -181,8 +181,15 @@ namespace GE.Survival.AnimMix
         [Tooltip("The last blend, to the rifle idle, s")] public float climbIdleS = 0.35f;
         [Tooltip("A foot that has to move at a change of clip is lifted this high and carried, m; a foot within this of its place stays pinned, m")] public float climbStepLift = 0.07f;
         public float climbStepMin = 0.04f;
-        [Tooltip("A pin takes hold / lets go over this long, s")] public float climbPinInS = 0.08f, climbPinOutS = 0.25f;
+        [Tooltip("A pin takes hold / lets go over this long, s")] public float climbPinInS = 0.08f, climbPinOutS = 0.25f; [Tooltip("ANIM-2f: a pin let go: the toe goes to where the walk has it no faster than this, m/s (0 = by the time above, as before)")] public float climbPinOutMs = 2.2f; [Tooltip("ANIM-2f: a leg put on a place stops at this share of its full length (1 = may go straight)")] [Range(0.9f, 1f)] public float climbLegReach = 0.975f;
         [Tooltip("The rifle idle's toes, from the body's own place (import)")] public Vector3 idleToeL, idleToeR, idleHips;
+        [Tooltip("ANIM-2f: on his hands his hips are this much nearer the slope than the loop has them, m; and his back is bent this much further down to it, deg")] public float handsLow = 0.03f, handsSpineDeg = 18f;
+        [Tooltip("ANIM-2f: on his hands his feet are this share of the loop's width apart (1 = the loop's own frog squat)")] [Range(0.3f, 1f)] public float handsAcrossFeet = 0.55f;
+        [Tooltip("ANIM-2f: his hands are held on the slope from this much of the hands pose (the stoop under the hands angle: at 0.45 they hung in the air on a 40 deg slope)")] public float handsTouchAt = 0.2f;
+        [Tooltip("ANIM-2f: under the hands angle: off = he stays on his feet and leans into the slope by up to so many deg; on = the stoop of ANIM-2e (hands toward the ground, part of the hands pose)")] public bool handsPartStoop = false; public float handsLeanDeg = 22f;
+        [Tooltip("ANIM-2f: the top speed of the place a held hand is asked to go to, m/s")] public float climbHandToMs = 6f;
+        [Tooltip("ANIM-2f: a leg put on a place: its knee goes round the hip-to-foot line no faster than this, deg/s (0 = no limit)")] public float climbKneeDegS = 480f;
+        [Tooltip("ANIM-2f: after a climb with the move key held all the way, he does not walk on while the top ends within this of where he stands, in the way he would walk, m (the key must be let go first); 0 = off")] public float climbNarrowM = 1f;
         [Tooltip("ANIM-2e: a climb cut short while his hips face within this of the view ends with him facing the view, deg (further round, he keeps the way his hips face)")] public float climbCutViewDeg = 60f;
         // part: a piece of another climb's way out (not a stand of its own). l0, r0: the toes at the clip's start, in the clip's space
         [System.Serializable] public class Climb { public string name; public Vector3 into; public float face, top, bottom, rise, length; public Vector3 end; public float endYaw; public bool loop, part; public Vector3 l0, r0, h0; public float endFace; }

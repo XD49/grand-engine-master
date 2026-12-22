@@ -160,7 +160,7 @@ namespace GE.Survival.AnimMix
         /// <summary>ANIM-2 (gates): is this hand planted in full, and where</summary>
         public bool HandPlanted(bool right, out Vector3 to) { var k = right ? plantR : plantL; to = k.To; return k.W >= 0.99f; }
         public void ClimbSpin(float deg, float fromS, float toS) { spinHave = false; spinDeg = deg; spinA = fromS; spinB = Mathf.Max(fromS + 0.01f, toS); }
-        struct Pin { public bool On, Step; public float W, T, Dur, Lift; public Vector3 From, To; }
+        struct Pin { public bool On, Step, Rel, Off0; public float W, T, Dur, Lift; public Vector3 From, To, Shown; }
         Pin pinL, pinR;
         public bool PinnedL => pinL.On && !pinL.Step; public bool PinnedR => pinR.On && !pinR.Step; public bool SteppingL => pinL.On && pinL.Step && pinL.T < pinL.Dur; public bool SteppingR => pinR.On && pinR.Step && pinR.T < pinR.Dur;
         public void PinFoot(bool left, Vector3 toe) { var t = left ? toeL : toeR; var k = new Pin { On = true, To = toe, From = toe, W = t && (t.position - toe).magnitude < 0.04f ? 1f : (left ? pinL.W : pinR.W) }; if (left) pinL = k; else pinR = k; } // at the toe already: held in full at once
@@ -188,19 +188,43 @@ namespace GE.Survival.AnimMix
                 float rise = Mathf.SmoothStep(0f, 1f, u / 0.4f), across = Smoother((u - 0.2f) / 0.6f), down = Mathf.SmoothStep(0f, 1f, (u - 0.65f) / 0.35f);
                 goal = Vector3.Lerp(k.From, k.To, across); goal.y = down > 0f ? Mathf.Lerp(top, k.To.y, down) : Mathf.Lerp(k.From.y, top, rise);
             }
-            LegTo(up, lo, ft, ft.position + (goal - toe.position) * Mathf.SmoothStep(0f, 1f, k.W));
+            // 2f: a pin let go while he walks off: the toe goes from where it was shown to where the walk has it at a top speed (it was a share of the way: the rifle idle's left foot is 0.7 m ahead of him, the first step back has it 0.4 m behind, and that share went 20 cm in one frame)
+            if (!k.On && k.Rel && s.climbPinOutMs > 0f)
+            {
+                if (!k.Off0) { k.Off0 = true; k.Shown -= toe.position; } // from here: how far the shown toe is from the walk's (it rides the walk's toe and closes in on it; a place in the world would trail behind him)
+                k.Shown = Vector3.MoveTowards(k.Shown, Vector3.zero, s.climbPinOutMs * dt); if (k.Shown.sqrMagnitude < 1e-6f) { k.W = 0f; k.Rel = k.Off0 = false; return; }
+                k.W = Mathf.Max(k.W, 0.01f); LegTo(up, lo, ft, ft.position + k.Shown); return;
+            }
+            LegTo(up, lo, ft, ft.position + (goal - toe.position) * Mathf.SmoothStep(0f, 1f, k.W)); k.Shown = toe.position; k.Off0 = false; k.Rel = k.On || k.W > 0.5f;
         }
         // 2c: a leg put to a point, the knee keeping the side of the leg the clip has it on (a foot carried close under the hip swung the whole leg about: a knee 37 cm in one frame). The pins and the floor lift solve the same way
         void LegTo(Transform up, Transform lo, Transform ft, Vector3 target)
         {
+            // 2f: never quite straight. A leg stretched straight at a place out of its reach throws its knee out 20-26 cm in one frame when his hips come 5-7 cm nearer (the last foot stepping up onto a rock as he settles): it stops at this share of its length
+            if (Settings.climbLegReach < 1f) { float len = (lo.position - up.position).magnitude + (ft.position - lo.position).magnitude; var tv = target - up.position; if (tv.magnitude > len * Settings.climbLegReach) target = up.position + tv.normalized * (len * Settings.climbLegReach); }
             var r = ft.rotation; var kd = lo.position - up.position; TwoBone(up, lo, ft, target, transform.right);
             if (Settings.climbKneeKeep)
             {
-                var ax = ft.position - up.position; if (ax.sqrMagnitude > 1e-6f) { ax.Normalize(); var e = Vector3.ProjectOnPlane(lo.position - up.position, ax); var want = Vector3.ProjectOnPlane(kd, ax);
-                    if (e.sqrMagnitude > 1e-5f && want.sqrMagnitude > 1e-5f) up.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(e, want, ax) * Mathf.Clamp01(want.magnitude / 0.12f), ax) * up.rotation; }
+                var s2 = Settings; var ax = ft.position - up.position; if (ax.sqrMagnitude > 1e-6f) { ax.Normalize(); var e = Vector3.ProjectOnPlane(lo.position - up.position, ax); var want = Vector3.ProjectOnPlane(kd, ax);
+                    // 2f: the leg is turned part of the way to the clip's knee side. With that side opposite the solver's (half a turn either way), or with the clip's knee nearly on the hip-to-foot line
+                    // (a leg folded up by a foot put high: the side is noise), that part changed by a quarter turn from one frame to the next: a knee 26-68 cm in a frame as a foot stepped up onto a rock.
+                    // Where the knee is round the hip-to-foot line now changes by climbKneeDegS at the most, the short way round.
+                    if (e.sqrMagnitude > 1e-5f && want.sqrMagnitude > 1e-5f)
+                    {
+                        float turn = Vector3.SignedAngle(e, want, ax) * Mathf.Clamp01(want.magnitude / 0.12f); bool lf = up == upL;
+                        var dir = Quaternion.AngleAxis(turn, ax) * e.normalized; // the way the knee is asked to point, off the hip-to-foot line
+                        if (Time.frameCount - (lf ? kneeFrL : kneeFrR) <= 1 && s2.climbKneeDegS > 0f)
+                        {
+                            var was = Vector3.ProjectOnPlane(transform.TransformDirection(lf ? kneeDirL : kneeDirR), ax); // the way it pointed the frame before (kept in his own frame: he may be turning)
+                            if (was.sqrMagnitude > 0.04f) { float d = Vector3.SignedAngle(was, dir, ax), step = s2.climbKneeDegS * Mathf.Max(Time.deltaTime, 1f / 120f); dir = Quaternion.AngleAxis(Mathf.Clamp(d, -step, step), ax) * was.normalized; turn = Vector3.SignedAngle(e, dir, ax); }
+                        }
+                        if (lf) { kneeDirL = transform.InverseTransformDirection(dir); kneeFrL = Time.frameCount; } else { kneeDirR = transform.InverseTransformDirection(dir); kneeFrR = Time.frameCount; }
+                        up.rotation = Quaternion.AngleAxis(turn, ax) * up.rotation;
+                    } }
             }
             ft.rotation = r;
         }
+        Vector3 kneeDirL, kneeDirR; int kneeFrL = -9, kneeFrR = -9;
         /// <summary>ANIM-1m: a world point in the present climb clip's own frame (x right, y up from its ground, z into the wall); and how far it is from that clip's surface, m (-1 = no climb)</summary>
         public Vector3 ClimbLocal(Vector3 world) => ToClimb(world);
         public float SurfaceGap(Vector3 world) => climb == null ? -1f : Mathf.Abs(MixSettings.ClimbNearest(climb, ToClimb(world), out _));
@@ -261,7 +285,7 @@ namespace GE.Survival.AnimMix
                     else tl = flat + climb.into * (climb.face - 0.04f) + Vector3.up * l.y;                                         // lower: the palm on the face
                     var tw = climbAt + shiftNow + climbRot * tl; bool real = HandSurface == null || HandSurface(tw, h > 0.1f ? 0 : h > -0.1f ? 1 : 2, right, out tw); if (!real) HandMiss++; float reach = (Vector3.Distance(arm.position, fore.position) + Vector3.Distance(fore.position, hand.position)) * 0.98f;
                     if (real && (world || Vector3.Distance(arm.position, tw) <= reach)) { want = true; // on real ground a hold out of reach is still reached for (the arm goes straight toward it), not left on the clip's block in the air
-                        to = k.HaveTo && k.W > 0f ? Vector3.Lerp(k.To, tw, 1f - Mathf.Exp(-dt / 0.05f)) : tw; k.HaveTo = true; }
+                        to = k.HaveTo && k.W > 0f ? Vector3.MoveTowards(k.To, Vector3.Lerp(k.To, tw, 1f - Mathf.Exp(-dt / 0.05f)), s.climbHandToMs * dt) : tw; k.HaveTo = true; } // 2f: the place asked may jump (the hand goes from the face to the top of a top tilted sideways: 43 cm): a held hand goes there at a top speed (it went 18-22 cm in one frame)
                     else if (k.W <= 0f) PlantNoReach++;
                 }
                 else if (ClimbJoining && k.W > 0f && k.HaveTo && s.climbHoldInJoin) want = true; // 2c: a planted hand holds its place through a change of clip (it let go for the blend and swung with the body: 50 cm in a frame where the next clip stands turned)
@@ -579,6 +603,7 @@ namespace GE.Survival.AnimMix
             bool wasFalling = falling;
             if (hopT >= 0f) { hopT += dt; float u = hopT / Mathf.Max(0.1f, s.hopS); Lift = u >= 1f ? 0f : 4f * s.hopM * u * (1f - u); if (u >= 1f) hopT = -1f; }
             else Lift = 0f;
+            if (climb != null || exiting) airT = 0f; // 2f: on a climb the walker is held off the ground: that is no fall (the way out ended with a 'landing', his hips 17 cm down in one frame with a foot still stepping up)
             falling = !Dead && (hopT >= 0f || airT > s.fallAfterS);
             if (wasFalling && !falling && !Dead) landUntil = Time.time + Mathf.Min(0.45f, Len("jump down") * 0.6f);
 

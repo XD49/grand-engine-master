@@ -18,8 +18,8 @@ namespace GE.Survival.Playground.EditorTools
         {
             readonly PlaygroundHost h; readonly LedgeFind.Query q; readonly Transform[] limb = new Transform[4], body; readonly Transform head, hips; readonly string[] bodyName = { "hips", "head", "left knee", "right knee", "left elbow", "right elbow" };
             readonly Vector3[] prev = new Vector3[5], refAt = new Vector3[4]; readonly int[] heldF = new int[4]; bool have; int plants0, pulled0;
-            public readonly float[] Slide = new float[4], HeldS = new float[4], GapLo = { 9f, 9f, 9f, 9f }, GapHi = { -9f, -9f, -9f, -9f }; public static readonly string[] Name = { "left hand", "right hand", "left toe", "right toe" };
-            public float T, OnS, OutS, Jump, HeadJump, RifleEarly, Under = 9f, Along, MaxLayer, MaxSlope, HipsY = 9f, EnterS = -1f, ExitS = -1f, RulesS, Stamina0, Cap = 1f; public string JumpAt = "", UnderAt = "", Dbg = ""; string dbgPrev = ""; int dbgN; float onAt = -1f, offAt = -1f; bool wasOn; int n; public float Dist; Vector3 last; public int Plants, Pulled;
+            public readonly float[] Slide = new float[4], HeldS = new float[4], PartHeld = new float[2], GapLo = { 9f, 9f, 9f, 9f }, GapHi = { -9f, -9f, -9f, -9f }; public static readonly string[] Name = { "left hand", "right hand", "left toe", "right toe" };
+            public float T, OnS, PartS, OutS, Jump, HeadJump, RifleEarly, Under = 9f, Along, MaxLayer, MaxSlope, HipsY = 9f, EnterS = -1f, ExitS = -1f, RulesS, Stamina0, Cap = 1f; public string JumpAt = "", UnderAt = "", Dbg = ""; string dbgPrev = ""; int dbgN; float onAt = -1f, offAt = -1f; bool wasOn; int n; public float Dist; Vector3 last; public int Plants, Pulled;
             public HandsMeas(PlaygroundHost host)
             {
                 h = host; var a = h.Mix.Anim; q = h.Climber.Query(); for (int i = 0; i < 4; i++) limb[i] = h.Mix.HandsBone(i); head = a.GetBoneTransform(HumanBodyBones.Head); hips = a.GetBoneTransform(HumanBodyBones.Hips);
@@ -40,6 +40,7 @@ namespace GE.Survival.Playground.EditorTools
                 if (onAt >= 0f && EnterS < 0f && M.HandsLayerW >= 0.95f) EnterS = T - onAt;
                 if (offAt >= 0f && ExitS < 0f && M.HandsLayerW <= 0.001f && M.StowW <= 0.001f) ExitS = T - offAt;
                 var wp = h.Player.transform.position; Dist += (wp - last).magnitude; last = wp;
+                if (M.HandsLayerW >= 0.25f && M.HandsLayerW < 0.95f) PartS += dt;
                 if (M.HandsLayerW >= 0.95f)
                 {
                     OnS += dt; Along += h.Player.FlatVelocity.magnitude; n++;
@@ -47,8 +48,8 @@ namespace GE.Survival.Playground.EditorTools
                 }
                 for (int i = 0; i < 4; i++)
                 {
-                    if (!M.HandsDown(i) || M.HandsLayerW < 0.95f) { heldF[i] = 0; continue; }
-                    heldF[i]++; HeldS[i] += dt; var p = limb[i].position; if (heldF[i] == 16) refAt[i] = p;
+                    if (i < 2 && M.HandsLayerW >= 0.25f && M.HandsLayerW < 0.95f && M.HandsDown(i)) PartHeld[i] += dt; /* 2f: part way onto his hands (a slope of 36 to 42 deg): the hands are to be on the ground, held, not in the air */ if (!M.HandsDown(i) || M.HandsLayerW < 0.25f) { heldF[i] = 0; continue; }
+                    heldF[i]++; if (M.HandsLayerW >= 0.95f) HeldS[i] += dt; var p = limb[i].position; if (heldF[i] == 16) refAt[i] = p;
                     if (heldF[i] > 16) { Slide[i] = Mathf.Max(Slide[i], (p - refAt[i]).magnitude); float o = Over(p); GapLo[i] = Mathf.Min(GapLo[i], o); GapHi[i] = Mathf.Max(GapHi[i], o); }
                 }
                 Plants = M.HandsPlants - plants0; Pulled = M.HandsPulled - pulled0;
@@ -77,8 +78,9 @@ namespace GE.Survival.Playground.EditorTools
         {
             float rules = RulesHandsSpeed(h, slopeDeg);
             Log($"{nm,-44} | on his hands {m.OnS:0.0} of {m.T:0.0} s (layer up to {m.MaxLayer:P0}, slope up to {m.MaxSlope:0} deg){(m.EnterS >= 0f ? $", down onto them in {m.EnterS:0.00} s" : "")}{(m.ExitS >= 0f ? $", up off them in {m.ExitS:0.00} s" : "")} | {m.Speed:0.00} m/s over the map on them (the rules' hands speed there {rules:0.00}; down-and-across cap at the least {m.Cap:P0}), went {m.Dist:0.0} m, stamina spent {m.Spent:0.0}" +
-                $" | held limbs slide: {m.Limbs()} | {m.Plants} plants, {m.Pulled} let go out of reach | most in a frame {m.Jump:0.0} cm ({m.JumpAt}), head {m.HeadJump:0.0} cm | lowest bone {(m.Under > 8f ? "-" : $"{m.Under * 100f:0} cm over the surface ({m.UnderAt})")} | out of the picture {m.OutS:0.00} s, hips at the least {(m.HipsY > 8f ? "-" : $"{m.HipsY:P0}")} up the picture | rifle not on his back while the hands go down {m.RifleEarly:0.00} s{m.Dbg}");
+                $" | held limbs slide: {m.Limbs()} | part way onto his hands {m.PartS:0.0} s (hands held {m.PartHeld[0] / Mathf.Max(0.01f, m.PartS):P0} and {m.PartHeld[1] / Mathf.Max(0.01f, m.PartS):P0} of it) | {m.Plants} plants, {m.Pulled} let go out of reach | most in a frame {m.Jump:0.0} cm ({m.JumpAt}), head {m.HeadJump:0.0} cm | lowest bone {(m.Under > 8f ? "-" : $"{m.Under * 100f:0} cm over the surface ({m.UnderAt})")} | out of the picture {m.OutS:0.00} s, hips at the least {(m.HipsY > 8f ? "-" : $"{m.HipsY:P0}")} up the picture | rifle not on his back while the hands go down {m.RifleEarly:0.00} s{m.Dbg}");
             if (mustHands && m.MaxLayer < 0.95f) { fails.Add($"{nm}: he never got onto his hands (layer {m.MaxLayer:P0}, slope up to {m.MaxSlope:0} deg)"); return; }
+            if (m.PartS > 1f && Mathf.Min(m.PartHeld[0], m.PartHeld[1]) < m.PartS * 0.3f) fails.Add($"{nm}: part way onto his hands for {m.PartS:0.0} s with a hand held {Mathf.Min(m.PartHeld[0], m.PartHeld[1]) / m.PartS:P0} of it (hands in the air; at the least 30 %)");
             if (slide) for (int i = 0; i < 4; i++) if (m.Slide[i] > 0.05f) fails.Add($"{nm}: the held {HandsMeas.Name[i]} slides {m.Slide[i] * 100f:0.0} cm (limit 5)");
             if (mustHands) for (int i = 0; i < 4; i++) if (m.OnS > 1f && m.HeldS[i] < 0.2f * m.OnS) fails.Add($"{nm}: the {HandsMeas.Name[i]} is held only {m.HeldS[i] / m.OnS:P0} of the time on his hands");
             if (m.Jump > 15f) fails.Add($"{nm}: {m.JumpAt} moves {m.Jump:0.0} cm in one frame (limit 15)"); if (m.HeadJump > 10f) fails.Add($"{nm}: the head moves {m.HeadJump:0.0} cm in one frame (limit 10)");

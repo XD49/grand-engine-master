@@ -24,7 +24,7 @@ namespace GE.Survival.AnimMix
         public Transform HandsBone(int i) => i == 0 ? handL : i == 1 ? handR : i == 2 ? toeL : toeR;
 
         static readonly int hHands = Animator.StringToHash("Hands"); float handsTime;
-        bool handsOn, handsFull, handsWait, handsTopOut, limbFeet, limbHands; float limbFeetW, limbHandsW; Vector3 slopeN = Vector3.up; float handsHip, handsRateNow, handsSign = 1f;
+        bool handsOn, handsFull, handsWait, handsTopOut, limbFeet, limbHands; float limbFeetW, limbHandsW, handsLean; Vector3 slopeN = Vector3.up; float handsHip, handsRateNow, handsSign = 1f;
         struct Grip { public bool On, Has; public Vector3 At, Off, Shown; public float T, Dur, Lift; }
         readonly Grip[] grip = new Grip[4];
 
@@ -59,7 +59,9 @@ namespace GE.Survival.AnimMix
                 var upS = new Vector3(-slopeN.x, 0f, -slopeN.z); float facing = upS.sqrMagnitude > 1e-4f ? Vector3.Dot(f, upS.normalized) : 1f;
                 float g = Mathf.InverseLerp(s.handsOffAt, 1f, HandsW); bool ok = can && !handsWait;
                 handsFull = ok && (handsFull ? g > 0.5f : g >= 0.999f);
-                share = !ok ? 0f : handsFull ? 1f : g * Mathf.InverseLerp(s.handsPartFace.x, s.handsPartFace.y, facing);
+                share = !ok ? 0f : handsFull ? 1f : s.handsPartStoop ? g * Mathf.InverseLerp(s.handsPartFace.x, s.handsPartFace.y, facing) : 0f;
+                // 2f: under the hands angle he stays on his feet and leans into the slope, more the steeper it gets. (The stoop of 2e had his hands in the air: half way down they do not reach the ground, a hand held 11 % of the time on the 40 deg lane.)
+                handsLean = Mathf.Lerp(handsLean, ok && !handsFull && !s.handsPartStoop ? g * Mathf.InverseLerp(s.handsPartFace.x, s.handsPartFace.y, facing) : 0f, 1f - Mathf.Exp(-dt / 0.25f));
                 handsOn = share >= (handsOn ? 0.02f : s.handsPartFrom); if (!handsOn) share = 0f;
             }
             else
@@ -112,10 +114,11 @@ namespace GE.Survival.AnimMix
         {
             var s = Settings; float dt = Time.deltaTime;
             // 2e: a limb is held whole or not at all (a stoop that stays part of the way down must not hold its feet and hands by half): each pair comes in over a time once the pose is far enough down
-            limbFeet = HandsLayerW >= (limbFeet ? 0.25f : 0.3f); limbHands = HandsLayerW >= (limbHands ? 0.4f : 0.45f);
+            limbFeet = HandsLayerW >= (limbFeet ? 0.25f : 0.3f); limbHands = HandsLayerW >= (limbHands ? s.handsTouchAt - 0.03f : s.handsTouchAt);
             limbFeetW = Mathf.MoveTowards(limbFeetW, limbFeet ? 1f : 0f, dt / 0.2f); limbHandsW = Mathf.MoveTowards(limbHandsW, limbHands ? 1f : 0f, dt / 0.25f);
             float wH = Mathf.SmoothStep(0f, 1f, limbHandsW), wF = Mathf.SmoothStep(0f, 1f, limbFeetW);
             if (HandsLayerW <= 0.001f) { limbFeetW = limbHandsW = 0f; limbFeet = limbHands = false; }
+            if (handsLean > 0.002f && spine && s.handsLeanDeg > 0f) { float dg = s.handsLeanDeg * handsLean * (1f - Mathf.Clamp01(AimLayerW)) * (1f - Mathf.Clamp01(HandsLayerW)); var axl = transform.right; spine.rotation = Quaternion.AngleAxis(dg * 0.6f, axl) * spine.rotation; if (chest) chest.rotation = Quaternion.AngleAxis(dg * 0.4f, axl) * chest.rotation; var hd = Anim.GetBoneTransform(HumanBodyBones.Head); if (hd) hd.rotation = Quaternion.AngleAxis(-dg * 0.6f, axl) * hd.rotation; }
             if (HandsLayerW <= 0.001f || layerHands < 0 || !handL || !handR || !toeL || !toeR || !armL || !armR || !upL || !upR) { for (int i = 0; i < 4; i++) grip[i] = default; handsHip = 0f; return; }
             var st = StanceNow(); bool moving = Mathf.Abs(handsRateNow) > 0.001f;
             float len = handsDir < -0.5f ? Len("crawl back") : handsDir > 0.5f ? Len("crawl run") : Len("crawl");
@@ -125,6 +128,9 @@ namespace GE.Survival.AnimMix
                 for (int i = 0; i < 4; i++) { var c = HandsBone(i); bool down = st == null || !moving || InWin(st.win[i], HandsPhase); if (!down || !Surf(c.position, out var g, out var gn)) continue; sum += Vector3.Dot(g - c.position, slopeN) + Mathf.Max(st != null ? st.low[i] : 0f, i < 2 ? 0.05f : 0.02f); n++; }
                 float want = n > 0 ? Mathf.Clamp(sum / n, -0.3f, 0.3f) : 0f; handsHip = Mathf.Lerp(handsHip, want, 1f - Mathf.Exp(-dt / 0.18f));
                 hips.position += slopeN * (handsHip * wF);
+                // 2f: the loop is a bear crawl (hips high, chest 45 deg off the ground): his hips are brought down toward the slope and his back bent down to it, his head kept up; the held hands and feet stay where they are (the limbs bend more)
+                float lowW = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 1f, HandsLayerW)); hips.position -= slopeN * (s.handsLow * lowW);
+                if (spine && s.handsSpineDeg != 0f) { var ax = Vector3.Cross(slopeN, transform.forward).normalized; if (ax.sqrMagnitude > 0.5f) { spine.rotation = Quaternion.AngleAxis(s.handsSpineDeg * lowW, ax) * spine.rotation; var hd = Anim.GetBoneTransform(HumanBodyBones.Head); if (hd) hd.rotation = Quaternion.AngleAxis(-s.handsSpineDeg * 0.8f * lowW, ax) * hd.rotation; } }
             }
             if (!s.handsPlant) { for (int i = 0; i < 4; i++) grip[i] = default; return; }
             for (int i = 0; i < 4; i++)
@@ -133,6 +139,7 @@ namespace GE.Survival.AnimMix
                 Transform a = i == 0 ? armL : i == 1 ? armR : i == 2 ? upL : upR, b = i == 0 ? foreL : i == 1 ? foreR : i == 2 ? loL : loR, e = i == 0 ? handL : i == 1 ? handR : i == 2 ? ftL : ftR, c = HandsBone(i);
                 if (w <= 0.001f || !a || !b || !e) { k = default; continue; }
                 var cp = c.position; float low = Mathf.Max(st != null ? st.low[i] : 0f, hand ? 0.05f : 0.02f); bool want = st == null || !moving || InWin(st.win[i], HandsPhase);
+                if (!hand && s.handsAcrossFeet < 1f) { var rt = Vector3.Cross(slopeN, transform.forward).normalized; cp -= rt * (Vector3.Dot(cp - hips.position, rt) * (1f - s.handsAcrossFeet)); } // 2f: the loop has his feet wide apart (from behind, the play view, a frog squat; worst going across): they are set nearer under him, in every direction (across plays the same loop)
                 var shown = k.Has ? k.Shown : cp; // where the limb was shown last (before this frame's change of mind)
                 float reach = (Vector3.Distance(a.position, b.position) + Vector3.Distance(b.position, e.position)) * s.handsPullShare; var root = a.position + (c.position - e.position);
                 if (want && !k.On)

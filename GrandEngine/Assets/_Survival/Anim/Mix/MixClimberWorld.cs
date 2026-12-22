@@ -36,6 +36,7 @@ namespace GE.Survival.AnimMix
         }
         // the floor the climb began on, under a point (the bench's ground); and what is really under a point from the level the chain is on
         float WorldBase(float x, float z) => LedgeFind.Down(Query(), new Vector3(x, baseY + 0.4f, z), 8f, out var p, out _, out _) ? p.y : baseY;
+        Collider WorldUnder(Vector3 p) => LedgeFind.Ray(Query(), p + Vector3.up * 0.6f, Vector3.down, 4f, out var h) ? h.collider : null; // 2f: what he would be standing on there
         float WorldSupport(Vector3 p) { float y = Mathf.Max(p.y, chainY) + 0.5f; return LedgeFind.Down(Query(), new Vector3(p.x, y, p.z), y - baseY + 4f, out var f, out _, out _) ? f.y : WorldBase(p.x, p.z); }
         bool WorldPen(out Vector3 dir, out float dist)
         {

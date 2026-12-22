@@ -51,7 +51,7 @@ namespace GE.Survival.AnimMix
         /// <summary>ANIM-1m: the two outs of a climb: let go (before the body is over the top), cut the rest short (feet planted)</summary>
         public bool DropOK { get; private set; } public bool CutOK { get; private set; }
         public bool TestDrop, TestCut; public int Drops { get; private set; } public int Cuts { get; private set; } public string OutNote { get; private set; } = "";
-        readonly object climbKey = new object(); Vector3 pToeL, pToeR; bool haveToes; bool moveFresh, backFresh, dodgeFresh; float startGround; public bool OnStartGround { get; private set; }
+        readonly object climbKey = new object(); Vector3 pToeL, pToeR; bool haveToes; bool moveFresh, backFresh, dodgeFresh, heldAll, narrowHold; public bool NarrowHold => narrowHold; float startGround; public bool OnStartGround { get; private set; }
         float SupportAt(Vector3 p)
         {
             if (World) return WorldSupport(p);
@@ -64,11 +64,12 @@ namespace GE.Survival.AnimMix
         public void Outs()
         {
             var s = S; var A = Mix.Anim; var tl = A.GetBoneTransform(HumanBodyBones.LeftToes); var tr = A.GetBoneTransform(HumanBodyBones.RightToes); var hips = A.GetBoneTransform(HumanBodyBones.Hips);
-            Player.SetSpeedShare(climbKey, Mix.Climbing || Mix.ClimbExiting ? 0f : 1f);
             var kb0 = Keyboard.current; bool play0 = Input.enabled && kb0 != null; bool moveHeld = Player.Move.sqrMagnitude > 0.09f, backHeld = play0 && kb0.sKey.isPressed;
+            if (!moveHeld) heldAll = narrowHold = false; // 2f: held W carried him off the far side of a top narrower than 1 m: after such a climb he stands till the key is let go
+            Player.SetSpeedShare(climbKey, Mix.Climbing || Mix.ClimbExiting || narrowHold ? 0f : 1f);
             if (!Mix.Climbing || Mix.ClimbNow == null) { DropOK = CutOK = false; haveToes = false; OnStartGround = false; return; }
             // 2c: a key held since before the climb key (W held through Space, as a player presses it) asks for nothing until it has been let go and pressed again
-            if (!haveToes) { moveFresh = !moveHeld; backFresh = !backHeld; startGround = SupportAt(Player.transform.position); }
+            if (!haveToes) { heldAll = moveHeld; moveFresh = !moveHeld; backFresh = !backHeld; startGround = SupportAt(Player.transform.position); }
             if (!moveHeld) moveFresh = true; if (!backHeld) backFresh = true;
             var c = Mix.ClimbNow; float dt = Mathf.Max(1e-4f, Time.deltaTime); float vl = haveToes ? (tl.position - pToeL).magnitude / dt : 9f, vr = haveToes ? (tr.position - pToeR).magnitude / dt : 9f; pToeL = tl.position; pToeR = tr.position; haveToes = true;
             float sl = SupportAt(tl.position), sr = SupportAt(tr.position), sup = Mathf.Max(sl, sr);
@@ -196,6 +197,7 @@ namespace GE.Survival.AnimMix
             bool okL = OnTop(toL + rq * (s.idleToeR - Vector3.forward * Heel)), okR = OnTop(toR + rq * (s.idleToeL - Vector3.forward * Heel)); if (okL != okR) keepL = okL; // not the one that would put the other foot off the top
             Vector3 to = keepL ? toL : toR; to.y = chainY; if (World) to.y = chainY = TopY(to);
             bool high = to.y > Gy(to.x, to.z) + 0.3f, pushed = false;
+            if (World && heldAll && s.climbNarrowM > 0f && Player.Move.sqrMagnitude > 0.09f) { var m = Vector2.ClampMagnitude(Player.Move, 1f); var dir = Flat(Quaternion.Euler(0f, Player.Yaw, 0f) * new Vector3(m.x, 0f, m.y)).normalized; float was = to.y; var on = WorldUnder(to); for (float d = 0.1f; d <= s.climbNarrowM + 0.01f && !narrowHold; d += 0.1f) { var p = to + dir * d; p.y = was; float y = SupportAt(p); var cu = WorldUnder(p); if (y < was - 0.3f || (cu != on && !(LedgeFind.IsTerrain(cu) && LedgeFind.IsTerrain(on)))) narrowHold = true; was = y; } } // the top ends within 1 m the way he is going: another thing is underfoot there (a top tilted away runs down to the ground with no drop), or the ground drops over 0.3 m in 0.1 m
             bl = Mathf.Max(bl, Mathf.Abs(Mathf.DeltaAngle(Mix.transform.eulerAngles.y, toYaw)) / 240f); // ANIM-1o: a big turn takes its time (a cut on the wall climb down turned him 168 deg in 0.18 s: a hand went 25 cm a frame)
             if (StandBlock && !StandBlock.GetComponent<Collider>()) StandBlock.AddComponent<BoxCollider>(); // the block is solid from here: the top holds him, and from the ground he cannot walk into it (ANIM-1o: cut at the wall's foot, he walked inside)
             if (high) Player.Teleport(to + Vector3.up * 0.02f, toYaw); else { if (World) Player.Teleport(to + Vector3.up * 0.02f, toYaw); else Player.Place(to, toYaw); var was = Player.transform.position; ClearOfBlock(toYaw); to = Player.transform.position; pushed = Flat(to - was).magnitude > 0.01f; }
