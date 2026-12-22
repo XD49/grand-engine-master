@@ -31,7 +31,7 @@ namespace GE.Survival.AnimMix
         [Tooltip("ANIM-2b. The view turns round with him on the edge (the camera ends behind him, outside the wall): this many degrees, from this to this second of the turn clip; 0 = the view stays")] public float hangViewTurn = 180f; [Tooltip("2c2. After the turn in the drop the view goes to where he faces (he lands turned away from the wall): smoothing time s (0 = the view stays), top rate deg/s, and how long after control is back it may still be turning, s")] public float viewBackS = 0.2f, viewBackDegS = 420f, /* 2c3: the same for the low 'climb down', where the view has about 80 deg to go to end square to the wall (at 420 the camera went 21 cm in a frame) */ viewBackTapDegS = 240f, viewBackEndS = 0.6f; [Tooltip("2c2. 'climb down' ends him turned to the side: the view follows from this share of the clip on")] public float viewBackDownAt = 0.5f; [Tooltip("2c2. On: the braced drop turns him in the air so he lands facing away from the wall, and the view follows him round (under a wall of 2 m or more the camera is then squeezed against it). Off: he lands facing the wall")] public bool hangLandOut = false; public Vector2 hangViewS = new Vector2(0.1f, 2.3f); public float hangViewRestDegS = 150f;
         [Tooltip("Hands on the ground: the state comes in over this many degrees under the move rules' hands-from angle; and this fast, s")] public float handsBlendDeg = 6f, handsS = 0.25f;
             [Tooltip("2f: he slides down a face of a shape that is this much steeper than the hands top, deg (0 = off)")] public float steepSlideOverDeg = 2f;
-        [Tooltip("Space with no ledge: a second tap within this is the dive, s")] public float tapS = 0.4f;
+        [Tooltip("Space with no ledge: a second tap within this is the dive, s")] public float tapS = 0.4f; [Tooltip("ANIM-3. Space in the air at an edge within reach: he climbs it")] public bool airCatch = true;
     }
     [CreateAssetMenu(menuName = "Survival/Mix (ANIM-1) settings")]
     public sealed class MixSettings : ScriptableObject
@@ -223,7 +223,7 @@ namespace GE.Survival.AnimMix
         [Tooltip("The crouch clips' own speed at playback 1 (the slowest of the 8 directions), m/s: written by the import")] public float crouchNatural = 1.93f;
         [Tooltip("Hop (J): this high, m, in this long, s")] public float hopM = 0.45f, hopS = 0.6f;
         [Tooltip("The body follows the capsule's height with this time constant, s (steps)")] public float ySmoothS = 0.07f;
-        [Tooltip("Falling from this long off the ground, s")] public float fallAfterS = 0.18f;
+        [Tooltip("Falling from this long off the ground, s")] public float fallAfterS = 0.18f; [Tooltip("ANIM-3. A jump shows the jump-up clip this long, then the fall, s")] public float jumpUpS = 0.22f;
 
         public Clip Find(string n) { foreach (var c in clips) if (c.name == n) return c; return null; }
         public static readonly string[] Dirs = { "forward", "forward right", "right", "backward right", "backward", "backward left", "left", "forward left" };
