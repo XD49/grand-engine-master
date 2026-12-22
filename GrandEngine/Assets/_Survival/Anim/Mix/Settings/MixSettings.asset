@@ -86,6 +86,18 @@ MonoBehaviour:
     vx: -0.22217517
     vz: 0.39936805
     length: 2
+  - name: crawl
+    vx: -0.006414405
+    vz: 0.35041055
+    length: 1.8000001
+  - name: crawl back
+    vx: 0.020355877
+    vz: -0.47377536
+    length: 2.0666668
+  - name: crawl run
+    vx: -0.06538026
+    vz: -0.5154841
+    length: 0.6666667
   - name: crouching turn 90 left
     vx: -0.23306355
     vz: -0.045109455
@@ -397,6 +409,57 @@ MonoBehaviour:
   lockBlendOut: 0.12
   crouchLockLoose: 2
   crouchLockReach: 1
+  climbHands: 1
+  climbHandS: 0.15
+  handsClips: 1
+  handsRunSpeed: 0.51961374
+  handsCrawlSpeed: 0.35046926
+  handsBackSpeed: 0.47421244
+  handsRun: 1
+  handsPitch: 1
+  handsRateMin: 0.2
+  handsRateMax: 1.6
+  handsReach: 0.3
+  ledge:
+    reach: 0.9
+    faceTurnDeg: 50
+    wallFromDeg: 0
+    topMaxDeg: 0
+    minHeight: 0.35
+    maxHeight: 3.2
+    minDepth: 0.4
+    headroom: 1.2
+    boxTo: 1
+    topTo: 1.9
+    hangTo: 2.6
+    startS: 0.3
+    startSpeed: 2.2
+    boxShift: {x: 0.2, y: 0.85}
+    downShift: {x: 0.65, y: 1.2}
+    fallShift: {x: 0.4, y: 0.78}
+    handSink: 0.25
+    downMin: 0.5
+    downClimbTo: 1.3
+    downMax: 3.2
+    downHangS: 0.6
+    hangHandsY: 2.52
+    handsBlendDeg: 6
+    handsS: 0.25
+    tapS: 0.4
+  stowS: 0.25
+  stowPos: {x: 0.03, y: 0.02, z: -0.17}
+  stowLean: 25
+  climbTopAt: 0.45
+  climbTopOutFrom: 0.18
+  climbHangAt: 0.35
+  climbHangFrom: 0
+  climbTopOutBlendS: 0.3
+  climbCamS: 0.12
+  climbCamBackS: 0.2
+  climbCutBlendS: 0.22
+  climbDropS: 0.26
+  crouchRelease: 1
+  crouchSwingShare: 0.15
   groundFeet: 1
   maxHipDrop: 0.12
   hipDampS: 0.08

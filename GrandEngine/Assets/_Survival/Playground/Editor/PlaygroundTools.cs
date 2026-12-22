@@ -36,7 +36,7 @@ namespace GE.Survival.Playground.EditorTools
             var m = AssetDatabase.LoadAssetAtPath<MoveSettings>(Root + "/Move/Settings/MoveSettings.asset");
             if (!v || !m) { Debug.LogError($"PLAY scene: missing settings (valley {(bool)v}, move {(bool)m})"); return; }
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var host = new GameObject("Playground").AddComponent<PlaygroundHost>(); host.EditorSet(v, m);
+            var host = new GameObject("Playground").AddComponent<PlaygroundHost>(); host.EditorSet(v, m); host.EditorSetClimb(PlaygroundClimb.Mix(), PlaygroundClimb.Patch()); // ANIM-2: the player's body and climbs, the baked square of generated land
             var move = new GameObject("MoveRig").AddComponent<MoveRig>(); move.EditorSetHost(host, m);
             EditorUtility.SetDirty(host); EditorUtility.SetDirty(move); EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);

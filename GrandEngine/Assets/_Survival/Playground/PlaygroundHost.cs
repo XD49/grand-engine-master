@@ -1,3 +1,4 @@
+using GE.Survival.AnimMix;
 using GE.Survival.Core;
 using GE.Survival.Move;
 using UnityEngine;
@@ -12,8 +13,13 @@ namespace GE.Survival.Playground
     {
         [SerializeField] ValleySettings settings;
         [SerializeField] MoveSettings move; // only for its review look (the bright daylight the move bench uses), when reviewLightOnStart
+        [SerializeField] MixSettings mix;        // ANIM-2: the player's body (the Mixamo set) and its climbs
+        [SerializeField] PlaygroundPatch patch;  // ANIM-2: the baked square of generated land
+        public MixBody Mix { get; private set; } public MixClimber Climber { get; private set; } public MixSettings MixCopy { get; private set; }
+        public float PatchWalk, PatchHands, PatchRefused;
 #if UNITY_EDITOR
         public void EditorSet(ValleySettings s, MoveSettings m) { settings = s; move = m; }
+        public void EditorSetClimb(MixSettings x, PlaygroundPatch p) { mix = x; patch = p; }
 #endif
         LookSettings Look => move && move.reviewLightOnStart && move.reviewLook != null ? move.reviewLook : settings.look;
         public ValleySettings Settings => settings;
@@ -41,7 +47,7 @@ namespace GE.Survival.Playground
             if (!settings) { Debug.LogError("PlaygroundHost: no ValleySettings asset"); enabled = false; return; }
             var camGo = new GameObject("Camera"); camGo.transform.SetParent(transform, false); camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<UnityEngine.Camera>(); cam.farClipPlane = 1500f;
-            Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = settings.camera;
+            Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = settings.camera; Camera.Clip = new CamClip(); // CAM-CLIP on, as the loop has it
             camGo.AddComponent<AudioListener>();
             var look = new GameObject("Look").AddComponent<SurvivalLook>(); look.transform.SetParent(transform, false);
             look.Settings = JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(Look)); look.Cam = cam; look.Sun = SurvivalLook.MakeSun(look.transform); look.Apply();
@@ -54,18 +60,32 @@ namespace GE.Survival.Playground
             shape.transform.localPosition = new Vector3(0f, settings.walker.height * 0.5f, 0f);
             shape.transform.localScale = new Vector3(settings.walker.radius * 2f, settings.walker.height * 0.5f, settings.walker.radius * 2f);
             if (settings.bodyMaterial) shape.GetComponent<Renderer>().sharedMaterial = settings.bodyMaterial;
+            if (mix && mix.body) shape.GetComponent<Renderer>().enabled = false; // the mannequin stands in it
             Camera.Target = Player;
             Input = gameObject.AddComponent<WalkerInput>(); Input.Walker = Player; Input.Cam = Camera;
 
             float t0 = Time.realtimeSinceStartup;
-            Course = new PlaygroundCourse(); Ground = Course.Build();
+            Course = new PlaygroundCourse { Patch = patch }; Ground = Course.Build();
             var root = new GameObject("World").transform; root.SetParent(transform, false);
             Chunks = new GameObject("Ground").AddComponent<GroundChunks>(); Chunks.transform.SetParent(root, false);
             Chunks.Build(Ground, settings.generation.chunkSize, Look, settings.groundMaterial);
             Signs(root);
-            Player.Ground = Ground;
-            StartPoint = Course.At(Course.Lanes[0], -10f);
+            PlaygroundYard.Build(root, (s, at, rot, h) => Text(root, s, at, rot, h));
+            signMat.SetTexture("_BaseMap", font.material.mainTexture);
+            Player.Ground = Ground; Camera.SnowTop = (x, z) => Ground.SurfaceHeight(x, z);
+            StartPoint = PlaygroundYard.Start; // ANIM-2: he starts in the climb yard (Home / 1-9 still go to the lanes; C comes back here)
             Player.Place(StartPoint, 0f); Camera.ResetView(0f);
+            if (mix && mix.body)
+            {   // the player's real body and its climbs, as the animation bench has them (one driver: MixClimber), on the real ground
+                MixCopy = Instantiate(mix); MixCopy.name = mix.name + " (Play copy)";
+                var go = Instantiate(mix.body, body.transform, false); go.name = "Mannequin_v03";
+                var rifleMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "MixRifleProxy" }; rifleMat.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.21f));
+                Mix = go.AddComponent<MixBody>(); Mix.Bind(MixCopy, Player, Camera, rifleMat); Mix.Ground = (x, z) => Ground.SurfaceHeight(x, z);
+                Climber = gameObject.AddComponent<MixClimber>(); Climber.S = MixCopy; Climber.Mix = Mix; Climber.Player = Player; Climber.Input = Input; Climber.World = true;
+                Climber.GroundY = (x, z) => Ground.SurfaceHeight(x, z); Climber.FirmY = (x, z) => Ground.FirmHeight(x, z); Climber.SnowTopY = (x, z) => Ground.SurfaceHeight(x, z);
+            }
+            var cr = move ? move.climb : null; if (cr != null) Course.PatchShares(cr.handsFromDeg, cr.handsToDeg, out PatchWalk, out PatchHands, out PatchRefused);
+            Debug.Log($"PLAY yard: {PlaygroundYard.Blocks.Count} blocks, {PlaygroundYard.Shapes.Count} real-shape places, missing: {(PlaygroundYard.Missing.Count == 0 ? "nothing" : string.Join("; ", PlaygroundYard.Missing))}; generated land {(patch ? patch.note : "not baked")}: walk {PatchWalk:P0}, hands {PatchHands:P0}, refused {PatchRefused:P0}");
             Ready = true;
             Debug.Log($"PLAY ground {Ground.Nx}x{Ground.Nz} points, {Course.Lanes.Count} lanes, built in {(Time.realtimeSinceStartup - t0) * 1000f:0} ms");
         }
@@ -109,15 +129,23 @@ namespace GE.Survival.Playground
             var b = Body; if (b) b.ResetStamina();
         }
 
+        public void GoTo(Vector3 p, float yaw = 0f) { Player.Place(p, yaw); Camera.ResetView(yaw); var b = Body; if (b) b.ResetStamina(); }
+
         void Update()
         {
             if (!Ready) return;
+            if (Climber)
+            {
+                if (!Climber.Act) Climber.Act = Player.GetComponent<MoveAct>(); if (!Climber.Body) Climber.Body = Body;
+                if (!Climber.Tick()) { }
+            }
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null && Input.enabled)
             {
                 if (kb.rightBracketKey.wasPressedThisFrame) GoToLane(LaneAt + 1);
                 if (kb.leftBracketKey.wasPressedThisFrame) GoToLane(LaneAt - 1);
                 if (kb.homeKey.wasPressedThisFrame) GoToLane(0);
+                if (kb.cKey.wasPressedThisFrame && !(Mix && Mix.Climbing)) GoTo(StartPoint);
                 for (int n = 1; n <= 9; n++) if (kb[UnityEngine.InputSystem.Key.Digit1 + (n - 1)].wasPressedThisFrame) GoToLane((n - 1) * PlaygroundCourse.PerAngle);
                 if (kb.gKey.wasPressedThisFrame && Body) Body.Snowshoes = !Body.Snowshoes; // PLAY-1: snowshoes test key
             if (kb.digit0Key.wasPressedThisFrame) GoToLane(Course.Lanes.Count - PlaygroundCourse.LongAngles.Length);
@@ -154,6 +182,19 @@ namespace GE.Survival.Playground
                 Line(b == null || !b.Snowshoes ? $"snowshoes OFF (G)" : $"snowshoes ON (G): snow depth x{c.snowshoeDepthMul:0.##} up to {c.snowshoeSlopeMaxDeg:0} deg" + (b.SnowshoesHelp ? "" : "  - too steep, no help"));
             }
             Line("] [ next/prev lane   1-9 angles 0..60   0 long slopes   G snowshoes   Tab hide");
+            if (Climber)
+            {
+                GUI.Box(new Rect(10, 220, 620, 84), GUIContent.none); y = 224;
+                Line("CLIMB YARD (C): Space climbs up or down what is in front of him. S lets go, a move key cuts the end short.");
+                Line(Climber.WorldNote == "" ? "-" : Climber.WorldNote);
+                Line($"slope here {Climber.SlopeDeg:0} deg   hands state {Climber.HandsW:P0}   generated land: walk {PatchWalk:P0}, hands {PatchHands:P0}, refused {PatchRefused:P0}");
+                if (PlaygroundYard.Missing.Count > 0) Line("not in the project yet: " + string.Join("; ", PlaygroundYard.Missing));
+                if ((Climber.HandsW > 0.02f || b.Hands) && !(Mix && Mix.HandsLayer))
+                {
+                    var st = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter }; GUI.color = new Color(1f, 0.75f, 0.2f);
+                    GUI.Label(new Rect(0, Screen.height * 0.16f, Screen.width, 34), "HANDS POSE MISSING - the walk stands in for it (clips not in yet)", st); GUI.color = Color.white;
+                }
+            }
         }
     }
 }

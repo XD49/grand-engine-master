@@ -67,10 +67,25 @@ namespace GE.Survival.Playground
             return z <= l.EndZ ? l.Rise : 0f;
         }
 
+        // ANIM-2: the generated land square laid into the yard's ground (its edge eased down to the floor), and how its area splits by the move rules' angles
+        public PlaygroundPatch Patch; public const float PatchEdgeM = 5f;
+        public float PatchGround(float x, float z)
+        {
+            if (!Patch) return 0f; float u = x - PlaygroundYard.PatchX, v = z - PlaygroundYard.PatchZ, s = Patch.Size; if (u < 0f || v < 0f || u > s || v > s) return 0f;
+            float e = Mathf.Min(Mathf.Min(u, s - u), Mathf.Min(v, s - v)); return Patch.Sample(u, v) * Mathf.SmoothStep(0f, 1f, e / PatchEdgeM);
+        }
+        public float PatchSlopeDeg(float x, float z) { float dx = PatchGround(x + Cell, z) - PatchGround(x - Cell, z), dz = PatchGround(x, z + Cell) - PatchGround(x, z - Cell); return Mathf.Atan(Mathf.Sqrt(dx * dx + dz * dz) / (2f * Cell)) * Mathf.Rad2Deg; }
+        public void PatchShares(float handsFromDeg, float handsToDeg, out float walk, out float hands, out float refused)
+        {
+            walk = hands = refused = 0f; if (!Patch) return; int n = 0; float s = Patch.Size;
+            for (float v = Cell; v < s; v += Cell) for (float u = Cell; u < s; u += Cell) { float deg = PatchSlopeDeg(PlaygroundYard.PatchX + u, PlaygroundYard.PatchZ + v); n++; if (deg < handsFromDeg) walk++; else if (deg < handsToDeg) hands++; else refused++; }
+            if (n > 0) { walk /= n; hands /= n; refused /= n; }
+        }
+
         public GroundData Build()
         {
             float maxEnd = 0f; foreach (var l in Lanes) maxEnd = Mathf.Max(maxEnd, l.EndZ);
-            var origin = new Vector2(-Pitch, -RunUpM - 8f);
+            var origin = new Vector2(-Pitch, PlaygroundYard.ZMin);
             int nx = Mathf.CeilToInt((Lanes.Count * Pitch + Pitch) / Cell) + 1, nz = Mathf.CeilToInt((maxEnd + 6f - origin.y) / Cell) + 1;
             var d = new GroundData(origin, nx, nz, Cell);
             for (int j = 0; j < nz; j++)
@@ -80,6 +95,15 @@ namespace GE.Survival.Playground
                 {
                     float x = origin.x + i * Cell; int k = Mathf.RoundToInt(x / Pitch);
                     bool inLane = k >= 0 && k < Lanes.Count && Mathf.Abs(x - k * Pitch) <= HalfWidth + 0.01f;
+                    if (z < -RunUpM - 8f)
+                    {   // the climb yard: bare frozen floor (the blocks' heights are exact over it); the generated land carries rock on its steep parts and snow on its gentle ones
+                        float pg = PatchGround(x, z); if (pg <= 0.001f || !Patch) { d.SetGenerated(i, j, 0f, 0f, GroundKind.FrozenSoil); continue; }
+                        float deg = PatchSlopeDeg(x, z);
+                        if (deg > 35f) d.SetGenerated(i, j, pg, 0f, GroundKind.Rock);
+                        else if (deg > 20f) { d.SetGenerated(i, j, pg, 0.1f, GroundKind.FrozenSoil); d.SetGeneratedPacked(i, j, 0.1f); }
+                        else { d.SetGenerated(i, j, pg, 0.35f, GroundKind.FrozenSoil); d.SetGeneratedPacked(i, j, 0.1f); } // 10 cm packed under 25 cm loose: a snow top on the banks
+                        continue;
+                    }
                     if (!inLane) { d.SetGenerated(i, j, 0f, FloorSnowM, GroundKind.FrozenSoil); d.SetGeneratedPacked(i, j, FloorSnowM); continue; }
                     var l = Lanes[k]; float g = LaneGround(l, z);
                     switch (l.Ground)

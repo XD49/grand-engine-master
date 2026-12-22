@@ -1,0 +1,173 @@
+using GE.Survival.Core;
+using GE.Survival.Move;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.AnimMix
+{
+    // ANIM-2: the climb driver on real ground. One key (Space): LedgeFind reads what is in front of him; the height picks the clip; the clip is put so its edge is the real crest;
+    // every hand goes to the real surface where the clip wants it (its own crest, its own face point), every foot the clip has down stands on what is really under it.
+    // Nothing here is a fixed number: the limits are S.ledge (live), the walk / hands / refused angles are the move rules' own.
+    public sealed partial class MixClimber
+    {
+        public bool World; public MoveAct Act; public MoveBody Body;
+        public System.Func<float, float, float> FirmY, SnowTopY; // over the height grid: the firm support, the loose snow's top (null: the walker's support)
+        public LedgeFind.Ledge LastLedge; public LedgeFind.Drop LastDrop; public string WorldNote { get; private set; } = "";
+        public int Starts { get; private set; } public int Refused { get; private set; } public bool TestKey; public Vector3 TestDir;
+        public float HandErrCm { get; private set; } public string HandErrAt { get; private set; } = ""; public float HandsW { get; private set; } public float SlopeDeg { get; private set; } public bool HandsTopNow { get; private set; }
+        float baseY, tapT = -9f; LedgeFind.Query q; static readonly Collider[] cols = new Collider[24];
+
+        public LedgeFind.Query Query()
+        {
+            if (q == null)
+            {
+                q = new LedgeFind.Query { Ignore = Player.transform, Ignore2 = Mix.transform };
+                q.Support = (x, z) => Player.SupportHeight(x, z);
+                q.HandY = (x, z) => { float firm = FirmY != null ? FirmY(x, z) : Player.SupportHeight(x, z), top = SnowTopY != null ? SnowTopY(x, z) : firm; return Mathf.Max(firm, top - S.ledge.handSink); };
+                Mix.HandSurface = WorldHand; Mix.ClimbFloor = p => LedgeFind.Down(q, p + Vector3.up * 0.45f, 1.3f, out var f, out _, out _) ? f.y : p.y - 2f;
+            }
+            var cl = Body && Body.Settings ? Body.Settings.climb : null; q.R = S.ledge;
+            q.HandsFromDeg = cl != null && cl.handsFromDeg > 0f ? cl.handsFromDeg : 42f; float handsTo = cl != null && cl.handsFromDeg > 0f ? cl.handsToDeg : 45f;
+            q.TopMaxDeg = S.ledge.topMaxDeg > 0f ? S.ledge.topMaxDeg : handsTo; q.WallFromDeg = S.ledge.wallFromDeg > 0f ? S.ledge.wallFromDeg : handsTo;
+            return q;
+        }
+        // the floor the climb began on, under a point (the bench's ground); and what is really under a point from the level the chain is on
+        float WorldBase(float x, float z) => LedgeFind.Down(Query(), new Vector3(x, baseY + 0.4f, z), 8f, out var p, out _, out _) ? p.y : baseY;
+        float WorldSupport(Vector3 p) { float y = Mathf.Max(p.y, chainY) + 0.5f; return LedgeFind.Down(Query(), new Vector3(p.x, y, p.z), y - baseY + 4f, out var f, out _, out _) ? f.y : WorldBase(p.x, p.z); }
+        bool WorldPen(out Vector3 dir, out float dist)
+        {
+            dir = Vector3.zero; dist = 0f; var cc = Player.Controller; if (!cc) return false; Physics.SyncTransforms(); var p = Player.transform.position; float r = cc.radius;
+            int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (r + 0.05f), p + Vector3.up * Mathf.Max(r + 0.06f, cc.height - r), r + 0.02f, cols, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = cols[i]; if (!c || c == cc || c.transform.IsChildOf(Player.transform) || c.transform.IsChildOf(Mix.transform)) continue;
+                if (c is MeshCollider mc && !mc.convex) continue; // no depth to be had from an open mesh: the places he is put on are found by casts
+                if (Physics.ComputePenetration(cc, p, Player.transform.rotation, c, c.transform.position, c.transform.rotation, out var d, out float di) && di > dist) { dist = di; dir = d; }
+            }
+            return dist > 0f;
+        }
+        void WorldClear(float yaw)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                if (!WorldPen(out var d, out float dist) || dist < 0.001f) return;
+                d.y = 0f; if (d.magnitude < 0.2f) return; Player.Teleport(Player.transform.position + d.normalized * (dist + 0.03f), yaw); ClearedCm = Mathf.Max(ClearedCm, dist * 100f);
+            }
+        }
+        Vector3 HeldDir() { var m = Vector2.ClampMagnitude(Player.Move, 1f); if (m.magnitude < 0.3f) return Vector3.zero; return Flat(Quaternion.Euler(0f, Player.Yaw, 0f) * new Vector3(m.x, 0f, m.y)).normalized; }
+
+        void WorldTick()
+        {
+            if (Act) Act.InputOn = false; // one key, one reader: this driver takes Space and Left Ctrl, and hands the dive on
+            var Q = Query(); float dt = Time.deltaTime; bool busy = Mix.Climbing || Mix.ClimbExiting;
+            // the hands state comes in with the slope (it does not switch): from handsBlendDeg under the move rules' hands-from angle, in full at it
+            SlopeDeg = LedgeFind.Ray(Q, Player.transform.position + Vector3.up * 0.6f, Vector3.down, 1.6f, out var gh) ? Vector3.Angle(gh.normal, Vector3.up) : 0f;
+            float want = busy || !Player.Grounded ? 0f : Body && Body.Hands ? 1f : Mathf.InverseLerp(Q.HandsFromDeg - S.ledge.handsBlendDeg, Q.HandsFromDeg, SlopeDeg);
+            HandsW = Mathf.MoveTowards(HandsW, want, dt / Mathf.Max(0.02f, S.ledge.handsS)); Mix.HandsW = HandsW;
+            if (busy || MoveAct.Busy) return;
+            var kb = Keyboard.current; bool play = Input && Input.enabled && kb != null;
+            if (play && kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero && Act) Act.Dive(d, "Left Ctrl"); return; }
+            if (TestKey || (play && kb.spaceKey.wasPressedThisFrame)) { bool test = TestKey; TestKey = false; Key(test && TestDir != Vector3.zero ? Flat(TestDir).normalized : HeldDir()); }
+        }
+        /// <summary>The climb key. A ledge in front: up it. A drop in front: down it. Neither: nothing starts (a second tap with a direction held is the dive, as before).</summary>
+        public bool Key(Vector3 held)
+        {
+            var fwd = held != Vector3.zero ? held : Flat(Mix.transform.forward).normalized; var feet = Player.transform.position;
+            if (Player.Grounded || TestKey) { if (TryUp(feet, fwd) || TryDown(feet, fwd)) { Starts++; tapT = -9f; return true; } }
+            if (LastLedge.Verdict != "nothing" || LastDrop.Verdict != "nothing") Refused++;
+            if (Time.time - tapT <= S.ledge.tapS && held != Vector3.zero && Act) { tapT = -9f; Act.Dive(held, "double-tap Space"); } else tapT = Time.time;
+            return false;
+        }
+        void Begin(float floorY, float standY) { baseY = floorY; ResetChain(standY); HandErrCm = 0f; HandErrAt = ""; ClearedCm = 0f; HandsTopNow = false; }
+        float Fade(Vector3 at) => Mathf.Clamp(S.ledge.startS + Vector3.Distance(at, Mix.transform.position) / Mathf.Max(0.1f, S.ledge.startSpeed), 0.1f, 1f);
+
+        public bool TryUp(Vector3 feet, Vector3 fwd)
+        {
+            var R = S.ledge; var l = LedgeFind.Find(Query(), feet, fwd); LastLedge = l; LastDrop = new LedgeFind.Drop { Verdict = "nothing" };
+            if (!l.Ok) { WorldNote = $"no climb: {l.Verdict}" + (l.Height > 0f ? $" ({l.Height:0.00} m)" : ""); return false; }
+            string name = l.Height < R.boxTo ? "climb box" : l.Height < R.topTo ? "climb to top" : l.Height < R.hangTo ? "climb freehang" : "climb wall up";
+            var c = Part(name); var over = Part("climb braced to crouch"); if (c == null || over == null) { WorldNote = "no climb: clip missing"; return false; }
+            // the face's line: where it comes nearest to him under the crest (his body must clear it), but no further out from the crest than his arms bridge
+            float crestD = Vector3.Dot(l.Crest - feet, l.Into), near = crestD;
+            for (int k = 0; k < l.FaceP.Length; k++) if (l.FaceN[k] != Vector3.zero && l.FaceP[k].y < l.Crest.y - 0.05f && Vector3.Angle(l.FaceN[k], Vector3.up) >= q.WallFromDeg) near = Mathf.Min(near, Vector3.Dot(l.FaceP[k] - feet, l.Into));
+            float faceD = Mathf.Max(near, crestD - 0.25f), yaw = Heading(l.Into) - Heading(c.into);
+            var at = feet + l.Into * (faceD - c.face); float top = c.name == "climb wall up" ? S.climbUpDy + over.top : c.top;
+            Begin(feet.y, l.Crest.y); HandsTopNow = l.HandsTop;
+            if (c.name == "climb box") { at.y = feet.y; Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.up * (l.Crest.y - feet.y - top), R.boxShift.x, R.boxShift.y); }
+            else { at.y = l.Crest.y - top; Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); }
+            WorldNote = $"up {l.Height:0.00} m by '{c.name}' (clip made for {top:0.00} m: {l.Height - top:+0.00;-0.00} m made up), top {l.TopDeg:0} deg{(l.HandsTop ? " (hands)" : "")}, depth {l.Depth:0.0} m, face {l.FaceDeg:0} deg{(l.Terrain ? ", ground" : "")}";
+            Chain.Add(WorldNote); return true;
+        }
+        public bool TryDown(Vector3 feet, Vector3 fwd)
+        {
+            var R = S.ledge; var s = S; var d = LedgeFind.FindDrop(Query(), feet, fwd); LastDrop = d;
+            if (!d.Ok) { if (d.Verdict != "nothing") WorldNote = $"no climb down: {d.Verdict} ({d.Height:0.00} m)"; return false; }
+            float h = feet.y - d.Floor.y, edgeD = Vector3.Dot(d.Edge - feet, d.Out);
+            if (d.Verdict == "climb down")
+            {
+                var c = Part("climb down"); if (c == null) return false; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = feet.y - c.top;
+                Begin(d.Floor.y, d.Floor.y); Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.down * (h - c.top), R.downShift.x, R.downShift.y);
+                WorldNote = $"down {h:0.00} m by 'climb down' (clip made for {c.top:0.00} m: {h - c.top:+0.00;-0.00} m made up)";
+            }
+            else
+            {
+                var c = Part("climb braced drop"); if (c == null) return false; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = d.Edge.y - R.hangHandsY;
+                Begin(d.Floor.y, d.Floor.y); Mix.Climb(c, 1, at, 0f, R.downHangS, Cut(c), yaw, true); Mix.ClimbShift(Vector3.down * (d.Edge.y - R.hangHandsY - d.Floor.y), R.fallShift.x, R.fallShift.y);
+                Mix.ClimbSpin(s.climbDropTurn, s.climbDropTurnFrom, s.climbDropTurnTo);
+                WorldNote = $"down {h:0.00} m by the hang and drop (no clip turns him round on the edge: a {R.downHangS:0.0} s blend), falls {Mathf.Max(0f, h - 1.25f):0.00} m";
+            }
+            Chain.Add(WorldNote); return true;
+        }
+        // a clip of the chain ended: what the real ground changes. True = done here
+        bool WorldOut()
+        {
+            var c = Mix.ClimbNow;
+            if (c.name == "climb braced to crouch" && HandsTopNow)
+            {   // the top is steeper than he may walk: he comes over the crest onto his hands and does not stand up. The hands pose's clips are not in the set: the walk stands in for it
+                Finish(S.climbIdleS, Mix.ClimbYaw, Mix.HandsLayer ? " (the top is hands ground: no stand-up, he goes on on his hands)" : " (the top is hands ground: no stand-up; hands pose missing, the walk stands in)"); return true;
+            }
+            return false;
+        }
+        // where a hand the clip wants on the surface really goes; false = nothing real there (the hand is not planted)
+        bool WorldHand(Vector3 model, int kind, bool right, out Vector3 real)
+        {
+            real = model; var c = Mix.ClimbNow; if (c == null) return false; var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into; var Q = Query();
+            // the clip's own place first; a rock is narrower and rougher than the clip's block, so then half way and all the way across to the line he climbs on, and each time the next kind of hold down (palm on top -> fingers on the crest -> palm on the face)
+            var side = Vector3.Cross(Vector3.up, into); float off = LastLedge.Ok ? Vector3.Dot(LastLedge.Crest - model, side) : 0f;
+            for (int step = 0; step < (Mathf.Abs(off) > 0.1f ? 3 : 1); step++)
+            {
+                var m = model + side * (off * step * 0.5f);
+                for (int k = kind; k <= 2; k++)
+                {
+                    bool ok = false; Vector3 r = m;
+                    if (k == 0) { if (LedgeFind.Down(Q, m + Vector3.up * 0.5f, 1.2f, out var p, out var n, out _, true) && Vector3.Angle(n, Vector3.up) <= Q.TopMaxDeg + 10f) { r = p + Vector3.up * 0.04f; ok = true; } }
+                    else if (k == 1) { if (LedgeFind.CrestNear(Q, m, into, out var crest, out _)) { r = crest - into * 0.06f; ok = true; } }
+                    else if (LedgeFind.Ray(Q, m - into * 0.4f, into, 0.9f, out var h)) { r = h.point - into * 0.04f; ok = true; }
+                    if (ok && (r - model).magnitude < 0.7f) { real = r; return true; }
+                }
+            }
+            return false;
+        }
+        // ANIM-2 (gate): how far a hand is from the real surface when the clip has it on its own block or it is planted, the worst of the climb, cm
+        float RealGap(Vector3 hand, Vector3 into)
+        {
+            var Q = Query(); float g = 0.9f;
+            if (LedgeFind.Down(Q, hand + Vector3.up * 0.3f, 1.2f, out var p, out _, out _, true)) g = Mathf.Min(g, Mathf.Abs(hand.y - 0.04f - p.y));
+            if (LedgeFind.Ray(Q, hand - into * 0.3f, into, 0.9f, out var h)) g = Mathf.Min(g, Mathf.Abs(h.distance - 0.3f - 0.04f));
+            if (LedgeFind.Ray(Q, hand - into * 0.3f - Vector3.up * 0.1f, into, 0.9f, out h)) g = Mathf.Min(g, Mathf.Max(0f, Mathf.Abs(h.distance - 0.3f - 0.06f) - 0.02f)); // fingers over an edge: the wrist is level with the crest, out in front of the face
+            if (g > 0.05f && LedgeFind.CrestNear(Q, hand, into, out var crest, out _)) g = Mathf.Min(g, Mathf.Max(0f, Vector3.Distance(hand, crest) - 0.1f));
+            return g;
+        }
+        void LateUpdate()
+        {
+            if (!World || !Mix || !Mix.Climbing || Mix.ClimbNow == null || Mix.ClimbJoining) return; var c = Mix.ClimbNow; if (c.top < -50f || c.face < -50f) return; if (c.name == "climb braced drop" && Mix.ClimbTime > S.ledge.fallShift.x) return; // he has let go: the hands are in the air on purpose
+            var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into;
+            for (int i = 0; i < 2; i++)
+            {
+                var hand = Mix.Anim.GetBoneTransform(i == 0 ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand); if (!hand) continue;
+                bool planted = Mix.HandPlanted(i == 1, out _), onModel = MixSettings.ClimbNearest(c, Mix.ClimbLocal(hand.position), out _) < 0.08f;
+                if (planted || onModel) { float g = RealGap(hand.position, into) * 100f; if (g > HandErrCm) { HandErrCm = g; HandErrAt = $"{(i == 0 ? "left" : "right")} hand at {Mix.ClimbTime:0.00} s of '{c.name}'{(planted ? "" : ", not planted")}"; } }
+            }
+        }
+    }
+}

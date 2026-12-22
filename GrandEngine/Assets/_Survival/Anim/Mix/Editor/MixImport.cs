@@ -42,6 +42,11 @@ namespace GE.Survival.AnimMix.EditorTools
             if (!set) { Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(SettingsPath))); set = ScriptableObject.CreateInstance<MixSettings>(); AssetDatabase.CreateAsset(set, SettingsPath); }
             set.body = prefab; set.clips = table;
             { float lo = float.MaxValue; foreach (var c in table) if (c.name.StartsWith("walk crouching")) lo = Mathf.Min(lo, c.Speed); if (lo < 100f) { set.crouchNatural = lo; set.crouchSpeed = lo; Log($"crouch: the clips' own speed, slowest of the 8 directions: {lo:0.00} m/s; the bench crouch speed is set to it"); } }
+            {   // ANIM-2: the hands state's clips and their own speeds
+                float Sp(string n, float def) { if (!clips.TryGetValue(n, out var c)) return def; var t = table.FirstOrDefault(x => x.name == n); float v = t != null && t.Speed > 0.05f ? t.Speed : c.averageSpeed.magnitude; Log($"hands: '{n}' {c.length:0.00} s, {v:0.00} m/s"); return v > 0.05f ? v : def; }
+                set.handsClips = clips.ContainsKey("crawl run") && clips.ContainsKey("crawl") && clips.ContainsKey("crawl back");
+                set.handsRunSpeed = Sp("crawl run", set.handsRunSpeed); set.handsCrawlSpeed = Sp("crawl", set.handsCrawlSpeed); set.handsBackSpeed = Sp("crawl back", set.handsBackSpeed);
+            }
             Calibrate(set, clips, hands); Climbs(set, clips);
             EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
             Gaits(set);
@@ -189,7 +194,7 @@ namespace GE.Survival.AnimMix.EditorTools
             return avatar;
         }
 
-        static bool Loops(string n) => n.StartsWith("idle") || n.StartsWith("walk") || n.StartsWith("run") || n.StartsWith("sprint") || n == "jump loop" || n.StartsWith("climb wall");
+        static bool Loops(string n) => n.StartsWith("idle") || n.StartsWith("walk") || n.StartsWith("run") || n.StartsWith("sprint") || n == "jump loop" || n.StartsWith("climb wall") || n.StartsWith("crawl");
         static bool Climb(string n) => n.StartsWith("climb"); // the climbs keep their whole path in the pose (the code holds the body where the climb began)
         static bool Turn(string n) => n.Contains("turn");
         static bool Jump(string n) => n.StartsWith("jump");
@@ -432,6 +437,17 @@ namespace GE.Survival.AnimMix.EditorTools
             Hand("Hand L (fingers)", "GripL", "Hand_relaxed_L", "Grip_L_cup", HandMask(MaskL, true));
             Hand("Hand R (fingers)", "GripR", "Hand_relaxed_R", "Grip_R_pistolgrip", HandMask(MaskR, false));
             Log($"controller: {handLayers} hand layers (fingers and thumb of one hand each: relaxed .. grip)");
+            // ANIM-2: the hands-on-the-ground state: its own whole-body layer over the others (MixBody sets its weight by the slope): crawl back (-1) .. crawl (0) .. crawl run (1) by HandsDir, rate HandsRate
+            if (clips.ContainsKey("crawl run") && clips.ContainsKey("crawl") && clips.ContainsKey("crawl back"))
+            {
+                ctl.AddParameter("HandsDir", AnimatorControllerParameterType.Float); ctl.AddParameter("HandsRate", AnimatorControllerParameterType.Float);
+                ctl.AddLayer("Hands (all fours)"); int li = ctl.layers.Length - 1; var ls = ctl.layers; ls[li].defaultWeight = 0f; ls[li].blendingMode = AnimatorLayerBlendingMode.Override; ctl.layers = ls;
+                var t = new BlendTree { name = "Hands", blendType = BlendTreeType.Simple1D, blendParameter = "HandsDir", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
+                AssetDatabase.AddObjectToAsset(t, ctl); t.AddChild(C("crawl back"), -1f); t.AddChild(C("crawl"), 0f); t.AddChild(C("crawl run"), 1f);
+                var st = ctl.layers[li].stateMachine.AddState("Hands"); st.motion = t; st.speedParameter = "HandsRate"; st.speedParameterActive = true; st.iKOnFeet = true;
+                Log("controller: hands layer (all fours): crawl back .. crawl .. crawl run");
+            }
+            else Log("controller: NO hands layer: the crawl clips are not in the set (crawl run, crawl, crawl back)");
             EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets();
             Log($"controller: {Controller}: base layer {ctl.layers[0].stateMachine.states.Length} states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; {missing} clips missing; used {clips.Count - 0} clips");
             return ctl;
