@@ -92,7 +92,7 @@ namespace GE.Survival.AnimMix
         public void Climb(MixSettings.Climb c, int loops, Vector3 at, float startS, float fade, float cutS, float yaw = float.NaN, bool fromHere = false)
         {
             bool first = climb == null; if (first) pinL = pinR = default; Anim.speed = c.name == "climb crouch to stand rifle" ? 1f : Mathf.Max(0.1f, ClimbRate); /* the stand-up's lifted step runs on the clock: faster, a knee went 69 cm in a frame */ /* ANIM-3: a low climb plays faster */
-            inFrom = !first || fromHere ? transform.position : at; shiftTot = shiftNow = Vector3.zero; inT = 0f; inDur = Mathf.Max(0.01f, fade); spinDeg = 0f;
+            inFrom = !first || fromHere ? transform.position : at; shiftTot = shiftNow = Vector3.zero; inT = 0f; inDur = Mathf.Max(0.01f, fade / Anim.speed); /* ANIM-3: the animator's blend runs on its own speed: the body's way in keeps step with it (a clip whose root is 3.5 m from his feet left a hand 22 cm off in one frame) */ spinDeg = 0f;
             climb = c; climbLoops = Mathf.Max(1, loops); climbAt = at; climbRot = Quaternion.Euler(0f, float.IsNaN(yaw) ? transform.eulerAngles.y : yaw, 0f); climbT0 = Time.time; ClimbDone = false; climbCut = cutS; exiting = false; ClimbClipS = 0f; // 2c2: it held the end time of the climb before till the next Update (the view turn read it in between: the camera swung round and back)
             inRotFrom = first && !fromHere ? climbRot : Quaternion.Euler(0f, transform.eulerAngles.y, 0f); // ANIM-2 fromHere: a climb begun on real ground blends from where he stands to where the clip wants him
             // the next clip stands turned: the body turns under the blend, which would swing the hips on an arc; they are held on the straight line to where the next clip has them
@@ -166,6 +166,8 @@ namespace GE.Survival.AnimMix
         Pin pinL, pinR;
         public bool PinnedL => pinL.On && !pinL.Step; public bool PinnedR => pinR.On && !pinR.Step; public bool SteppingL => pinL.On && pinL.Step && pinL.T < pinL.Dur; public bool SteppingR => pinR.On && pinR.Step && pinR.T < pinR.Dur;
         public void PinFoot(bool left, Vector3 toe) { var t = left ? toeL : toeR; var k = new Pin { On = true, To = toe, From = toe, W = t && (t.position - toe).magnitude < 0.04f ? 1f : (left ? pinL.W : pinR.W) }; if (left) pinL = k; else pinR = k; } // at the toe already: held in full at once
+        /// <summary>ANIM-3: a pinned foot is let go (it eases back to the clip over climbPinOutS)</summary>
+        public void FreeFoot(bool left) { if (left) pinL.On = false; else pinR.On = false; }
         static float Smoother(float x) { x = Mathf.Clamp01(x); return x * x * x * (x * (x * 6f - 15f) + 10f); }
         // ANIM-1p: a foot still in the air from the step before starts the new step where it is, not where that step was going (a cut just after a change of clip threw the toe 46 to 59 cm in one frame)
         public void StepFoot(bool left, Vector3 toe, float dur, float lift, Vector3? from = null) // from: where the toe is now, when the walker has just been moved (ANIM-1m: read off the bone it was wrong by that move, and the leg was thrown up for the blend)
@@ -356,7 +358,7 @@ namespace GE.Survival.AnimMix
         // ---- ANIM-1q: the rifle on his back for the tall climbs (the director: "put the gun away when doing the climb"). A plain attach behind the chest; it goes there as the climb
         // starts and comes back to the right hand as he gets control (the stand-up clip, a cut, a let-go, the last half second of the drop). The waist-high box and the climb down keep it in hand.
         float stowW; Transform chestB; Quaternion chestBind = Quaternion.identity; public float StowW => stowW;
-        public static bool Tall(string n) => n == "climb to top" || n == "climb freehang" || n == "climb wall up" || n == "climb wall down" || n == "climb braced to crouch" || n == "climb braced drop" || n == "climb braced drop turned" || n == "climb braced hang" || n == "climb idle to braced" || n == "climb drop to freehang" || n == "climb freehang drop";
+        public static bool Tall(string n) => n == "climb to top" || n == "climb low b" || n == "climb freehang" || n == "climb wall up" || n == "climb wall down" || n == "climb braced to crouch" || n == "climb braced drop" || n == "climb braced drop turned" || n == "climb braced hang" || n == "climb idle to braced" || n == "climb drop to freehang" || n == "climb freehang drop";
         void StowStep()
         {
             var s = Settings; bool want = climb != null && !Dead && RifleOn && Tall(climb.name) && !((climb.name.StartsWith("climb braced drop") || climb.name == "climb freehang drop") && ClimbClipS > climb.length - 0.5f);

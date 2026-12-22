@@ -94,8 +94,19 @@ namespace GE.Survival.AnimMix
         readonly object handsKey = new object(); public float HandsCap { get; private set; } = 1f;
         /// <summary>2f: he slides down a shape's face that is steeper than the hands top. A climb that holds him on such a face (gear) turns this off while it does.</summary>
         public bool SteepSlide = true; public bool SteepSliding { get; private set; } float steepV; readonly RaycastHit[] steepHits = new RaycastHit[8];
+        bool mantleL, mantleR; public float mantleSeen;
         void WorldTick()
         {
+            if (World && Mix && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb low b" && !Mix.ClimbJoining)
+            {   // ANIM-3: the mantle's feet come down on the real top, not the clip's flat one (on a top tilted 30 deg a toe was 25 cm inside it and jumped 28-33 cm when he was handed back)
+                var R3 = S.ledge; float cs = Mix.ClimbClipS; var tl3 = Mix.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var tr3 = Mix.Anim.GetBoneTransform(HumanBodyBones.RightToes);
+                Vector3 On(Vector3 p) { p.y = TopY(p) + S.idleToeL.y; return p; }
+                bool inR = cs >= R3.mantlePinR.x && cs < R3.mantlePinR.y;
+                if (inR && !mantleR && tr3) { Mix.PinFoot(false, On(tr3.position)); mantleR = true; } else if (!inR && mantleR) { if (cs >= R3.mantlePinR.y) Mix.FreeFoot(false); mantleR = false; }
+                if (cs >= R3.mantlePinL && !mantleL && tl3) { Mix.PinFoot(true, On(tl3.position)); mantleL = true; }
+                mantleSeen = cs;
+            }
+            else mantleL = mantleR = false;
             if (Act) Act.InputOn = false; // one key, one reader: this driver takes Space and Left Ctrl, and hands the dive on
             var Q = Query(); float dt = Time.deltaTime; bool busy = Mix.Climbing || Mix.ClimbExiting;
             // the hands state comes in with the slope (it does not switch): from handsBlendDeg under the move rules' hands-from angle, in full at it
@@ -150,7 +161,7 @@ namespace GE.Survival.AnimMix
         {
             var R = S.ledge; var l = LedgeFind.Find(Query(), feet, fwd); LastLedge = l; LastDrop = new LedgeFind.Drop { Verdict = "nothing" };
             if (!l.Ok) { WorldNote = $"no climb: {l.Verdict}" + (l.Height > 0f ? $" ({l.Height:0.00} m)" : ""); return false; }
-            string name = l.Height < R.boxTo ? "climb box" : l.Height < R.topTo ? "climb to top" : l.Height < R.hangTo ? "climb freehang" : "climb wall up";
+            string name = l.Height < R.boxTo ? "climb box" : l.Height < R.topTo ? (R.mantleFromS > 0f && Part("climb low b") != null ? "climb low b" : "climb to top") : l.Height < R.hangTo ? "climb freehang" : "climb wall up";
             var c = Part(name); var over = Part("climb braced to crouch"); if (c == null || over == null) { WorldNote = "no climb: clip missing"; return false; }
             // 2c: the wall-up walks his feet up a wall: a top with no face under it (a wing plate) is no climb
             if (name == "climb wall up" && R.wallUnder > 0f)
@@ -184,14 +195,14 @@ namespace GE.Survival.AnimMix
             Begin(feet.y, l.Crest.y); HandsTopNow = l.HandsTop;
             // ANIM-3 (director: 'under 1 m I press at the wall and the animation steps back and walks to the wall again'; 'under 1.8 m is a bit too slow'):
             // a low step goes up from where he stands: the box clip begins after its still start, where its body is where he is, and is carried to its own place while he moves; low and middle climbs play faster
-            bool quick = c.name == "climb box" && R.quickRate > 0f; float rate = quick ? R.quickRate : c.name == "climb to top" && R.mantleRate > 0f ? R.mantleRate : 1f; Mix.ClimbRate = rate;
+            bool quick = c.name == "climb box" && R.quickRate > 0f; float rate = quick ? R.quickRate : (c.name == "climb to top" || c.name == "climb low b") && R.mantleRate > 0f ? R.mantleRate : 1f; Mix.ClimbRate = rate;
             if (quick)
             {
                 float s0 = Mathf.Clamp(R.quickFromS, 0f, c.length * 0.5f); var here = feet - l.Into * R.quickBodyBack; here.y = feet.y; var carry = at - here; carry.y = l.Crest.y - feet.y - top;
                 Mix.Climb(c, 1, here, s0, R.quickFadeS, Cut(c), yaw, true); Mix.ClimbShift(carry, Mathf.Max(0f, (R.boxShift.x - s0) / rate), Mathf.Max(0.05f, (R.boxShift.y - s0) / rate));
             }
-            else
-if (c.name == "climb box") { at.y = feet.y; Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.up * (l.Crest.y - feet.y - top), R.boxShift.x, R.boxShift.y); }
+            else if (c.name == "climb box") { at.y = feet.y; Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.up * (l.Crest.y - feet.y - top), R.boxShift.x, R.boxShift.y); }
+            else if (c.name == "climb low b") { at.y = l.Crest.y - top; Mix.Climb(c, 1, at, R.mantleFromS, R.mantleFadeS, Cut(c), yaw, true); }
             else { at.y = l.Crest.y - top; Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); }
             WorldNote = $"up {l.Height:0.00} m by '{c.name}' (clip made for {top:0.00} m: {l.Height - top:+0.00;-0.00} m made up), top {l.TopDeg:0} deg{(l.HandsTop ? " (hands)" : "")}, depth {l.Depth:0.0} m, face {l.FaceDeg:0} deg{(l.Terrain ? ", ground" : "")}";
             Chain.Add(WorldNote); return true;
