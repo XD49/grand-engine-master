@@ -146,7 +146,7 @@ namespace GE.Survival.Playground.EditorTools
             void Watch(string where)
             {
                 float dt = Mathf.Max(1e-4f, Time.deltaTime);
-                for (int i = 0; i < parts.Length; i++) { if (!parts[i]) continue; var p = parts[i].position; if (f > 2) { float j = (p - was[i]).magnitude / dt / 60f * 100f; if (j > r.JumpCm) { r.JumpCm = j; r.JumpAt = $"{partN[i]} at {t:0.00} s ({where})"; r.JumpDbg = $"before: {dbgWas} || at: {M.Dbg} ## {M.Trace}"; } } was[i] = p; } dbgWas = M.Dbg + " ## " + M.Trace;
+                for (int i = 0; i < parts.Length; i++) { if (!parts[i]) continue; var p = parts[i].position; if (f > 2) { float j = (p - was[i]).magnitude / dt / 60f * 100f; if (j > r.JumpCm) { r.JumpCm = j; r.JumpAt = $"{partN[i]} at {t:0.00} s ({where})"; r.JumpDbg = $"moved {was[i].x:0.00} {was[i].y:0.00} {was[i].z:0.00} -> {p.x:0.00} {p.y:0.00} {p.z:0.00} || before: {dbgWas} || at: {M.Dbg} ## {M.Trace}"; } } was[i] = p; } dbgWas = M.Dbg + " ## " + M.Trace;
                 if (M.ClimbNow != null) into = Quaternion.Euler(0f, M.ClimbYaw, 0f) * M.ClimbNow.into; into.y = 0f; if (into.sqrMagnitude < 0.01f) return; into.Normalize(); float worst = 0f; string who = "";
                 foreach (int i in body) { if (!parts[i]) continue; var p = parts[i].position; if (LedgeFind.Ray(q, p - into * 1f, into, 1f, out var hit) && 1f - hit.distance > worst) { worst = 1f - hit.distance; who = partN[i]; } }
                 if (worst > 0.05f) r.InS += Time.deltaTime; if (worst * 100f > r.InCm) { r.InCm = worst * 100f; r.InAt = $"{who} at {t:0.00} s ({where})"; }

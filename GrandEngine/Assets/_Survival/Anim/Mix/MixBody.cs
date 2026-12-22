@@ -179,7 +179,7 @@ namespace GE.Survival.AnimMix
         struct Pin { public bool On, Step, Rel, Off0; public float W, T, Dur, Lift; public Vector3 From, To, Shown; }
         Pin pinL, pinR; float hopArmW;
         public bool PinnedL => pinL.On && !pinL.Step; public bool PinnedR => pinR.On && !pinR.Step; public bool SteppingL => pinL.On && pinL.Step && pinL.T < pinL.Dur; public bool SteppingR => pinR.On && pinR.Step && pinR.T < pinR.Dur;
-        public void PinFoot(bool left, Vector3 toe) { var t = left ? toeL : toeR; var k = new Pin { On = true, To = toe, From = toe, W = t && (t.position - toe).magnitude < 0.04f ? 1f : (left ? pinL.W : pinR.W) }; if (left) pinL = k; else pinR = k; } // at the toe already: held in full at once
+        public void PinFoot(bool left, Vector3 toe, Vector3? now = null /* where the toe is shown, when the walker has just been moved (read off the bone it was wrong by that move: cut on a top tilted 30 deg, the toe held up on the real top fell 16 cm in the frame) */) { var t = left ? toeL : toeR; var k = new Pin { On = true, To = toe, From = toe, W = (now.HasValue ? (now.Value - toe).magnitude < 0.04f : t && (t.position - toe).magnitude < 0.04f) ? 1f : (left ? pinL.W : pinR.W) }; if (left) pinL = k; else pinR = k; } // at the toe already: held in full at once
         /// <summary>ANIM-3: a pinned foot is let go (it eases back to the clip over climbPinOutS)</summary>
         public void FreeFoot(bool left) { if (left) pinL.On = false; else pinR.On = false; }
         static float Smoother(float x) { x = Mathf.Clamp01(x); return x * x * x * (x * (x * 6f - 15f) + 10f); }
@@ -729,7 +729,7 @@ namespace GE.Survival.AnimMix
                             // the legs straighten on their own curve while the body is carried on a straight one: the lower toe is kept on the surface he ends on (not when a foot began well under it, as on the box)
                             float low = Mathf.Min(toeL ? toeL.position.y : 9f, toeR ? toeR.position.y : 9f) - exitTo.y;
                             if (exitT <= Time.deltaTime * 1.5f) exitFloor = low > -0.12f;
-                            if (exitFloor && low < -0.03f) transform.position += Vector3.up * (-0.03f - low) * (1f - u * u * u);
+                            if (exitFloor && low < -0.03f) transform.position += Vector3.up * (-0.03f - low) * (1f - u * u * u) * Mathf.Clamp01(exitT / 0.1f); /* ANIM-3: it comes in over 0.1 s (whole in the first frame it threw his hands 17 cm on a top tilted 10 deg sideways: the lower toe there is under the place he ends on) */
                         }
                         if (u >= 1f) { exiting = false; study = null; endOff = transform.position - Walker.transform.position; if (endOff.magnitude > 1.2f) endOff = Vector3.zero; endTau = 0.06f + endOff.magnitude * 0.35f; /* 2c: up to 1.2 m is eased away, the bigger the slower (over 30 cm was dropped whole in one frame: 41 cm on a rock) */ Snap(exitYaw); handsWait = !handsTopOut; handsTopOut = false; faceHold = true; holdCam = Cam ? Cam.Yaw : exitYaw; } // he keeps the facing he ended with till the player aims, moves or turns the camera
                     }
