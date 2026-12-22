@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GE.Survival.AnimMix;
+using GE.Survival.Move;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,8 +23,36 @@ namespace GE.Survival.Playground
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { var h = FindAnyObjectByType<PlaygroundHost>(); if (h && !h.GetComponent<PlaygroundFreeClimb>()) h.gameObject.AddComponent<PlaygroundFreeClimb>().Host = h; }
 
+        /// <summary>The playground's own health, so a fall's cost can be read: 100, less what the fall rules take; full again with the stamina (a lane key, R)</summary>
+        public float Health { get; private set; } = 100f;
+        public string HurtNote { get; private set; } = "";
+        MoveBody hurtOf;
+        float spentWas;
+        void Hurt(float dropM, float looseM, float hurt)
+        {
+            Health = Mathf.Max(0f, Health - hurt);
+            HurtNote = $"   (down {dropM:0.0} m: hurt {hurt:0})";
+        }
+        void HealthStep()
+        {
+            var b = Host ? Host.Body : null;
+            if (!b || !Climb) return;
+            if (hurtOf != b)
+            {
+                hurtOf = b;
+                b.Fell += Hurt;
+                Climb.Tumbled += Hurt;
+            }
+            if (b.StaminaSpent < spentWas - 0.01f)
+            {
+                Health = 100f;
+                HurtNote = "";
+            }
+            spentWas = b.StaminaSpent;
+        }
         void Update()
         {
+            HealthStep();
             if (!Host || !Host.Ready || !Host.Climber) return;
             if (!Climb)
             {
@@ -38,9 +67,12 @@ namespace GE.Survival.Playground
         }
 
         // CLIMB-1c: the three shapes the generated land does not have, in the same strip: a sharp ridge (3 m, both sides 60 degrees), a spire that ends in a point, a wall that ends under an overhang of 115 degrees
+        /* a wall to fall from: 12 m */ public static readonly Vector3 TallFoot = new Vector3(57.5f, 0f, FootZ); public const float TallH = 12f;
         public static readonly Vector3 RidgeFoot = new Vector3(0f, 0f, FootZ), SpireFoot = new Vector3(44.5f, 0f, FootZ), OverhangFoot = new Vector3(50.5f, 0f, FootZ); public const float RidgeH = 3f, SpireH = 4.6f, SpireDeg = 80f, UnderH = 3.4f;
         void Extra(Transform root, Material rock)
         {
+            Prism(root, "wall 12 m", TallFoot.x, 4.5f, new[] { new Vector2(FootZ, -0.5f), new Vector2(FootZ, TallH), new Vector2(FootZ + 3f, TallH), new Vector2(FootZ + 3f, -0.5f) }, rock);
+            Sign(root, "90°  12 m", TallFoot + new Vector3(0f, 0.04f, -1.6f), 0.9f);
             float r = RidgeH / Mathf.Tan(60f * Mathf.Deg2Rad), b = 0.5f / Mathf.Tan(60f * Mathf.Deg2Rad); Prism(root, "ridge 60", RidgeFoot.x, 4.5f, new[] { new Vector2(FootZ - b, -0.5f), new Vector2(FootZ + r, RidgeH), new Vector2(FootZ + 2f * r + b, -0.5f) }, rock); Sign(root, "ridge 60°", RidgeFoot + new Vector3(0f, 0.04f, -1.6f), 0.7f);
             Prism(root, "overhang, wall", OverhangFoot.x, 4f, new[] { new Vector2(FootZ, -0.5f), new Vector2(FootZ, UnderH), new Vector2(FootZ + 3f, UnderH), new Vector2(FootZ + 3f, -0.5f) }, rock); float o = 1.6f * Mathf.Tan(25f * Mathf.Deg2Rad); Prism(root, "overhang 115", OverhangFoot.x, 4f, new[] { new Vector2(FootZ, UnderH), new Vector2(FootZ - o, UnderH + 1.6f), new Vector2(FootZ + 3f, UnderH + 1.6f), new Vector2(FootZ + 3f, UnderH) }, rock); Sign(root, "overhang 115°", OverhangFoot + new Vector3(0f, 0.04f, -1.6f), 0.7f);
             float h = SpireH / Mathf.Tan(SpireDeg * Mathf.Deg2Rad), g = h + 0.5f / Mathf.Tan(SpireDeg * Mathf.Deg2Rad); var c = new Vector3(SpireFoot.x, 0f, FootZ + h); var top = c + Vector3.up * SpireH; var q = new[] { new Vector3(-g, -0.5f, -g), new Vector3(-g, -0.5f, g), new Vector3(g, -0.5f, g), new Vector3(g, -0.5f, -g) }; var v = new List<Vector3>(); var t = new List<int>(); for (int i = 0; i < 4; i++) { t.AddRange(new[] { v.Count, v.Count + 1, v.Count + 2 }); v.Add(c + q[(i + 1) % 4]); v.Add(top); v.Add(c + q[i]); }
@@ -154,9 +186,9 @@ namespace GE.Survival.Playground
             GUI.Box(new Rect(10, 312, helpW + 20f, 96), "");
             GUI.Label(new Rect(20, 316, 600, 24), line, style);
             GUI.Label(new Rect(20, 338, helpW + 4f, 46), help, style);
-            GUI.Label(new Rect(20, 382, helpW, 24), Climb.Able ? $"{Climb.Note}   stamina {(b ? b.Stamina : 0f):0}" : "", style);
+            GUI.Label(new Rect(20, 382, helpW, 24), Climb.Able ? $"{Climb.Note}   stamina {(b ? b.Stamina : 0f):0}   health {Health:0}{HurtNote}" : "", style);
             if (!Climb.Able && !s.slope || Cursor.lockState == CursorLockMode.Locked) return;
-            float y = 414f; GUI.Box(new Rect(10, y, 560, 426), ""); y += 6f; // the mouse is free (Tab): the live settings
+            float y = 414f; GUI.Box(new Rect(10, y, 560, 448), ""); y += 6f; // the mouse is free (Tab): the live settings
             rowStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = false };
             // the label had 230 px: two of them wrapped and hid their value
             void Row(string n, ref float v, float lo, float hi) { GUI.Label(new Rect(20, y, 330, 22), $"{n}: {v:0.00}", rowStyle); v = GUI.HorizontalSlider(new Rect(355, y + 6f, 200, 16), v, lo, hi); y += 22f; }
@@ -164,7 +196,7 @@ namespace GE.Survival.Playground
             Row("speed up", ref s.rateUp, 0.5f, 2.5f); Row("speed down", ref s.rateDown, 0.5f, 2.5f); Row("speed sideways", ref s.rateSide, 0.5f, 2.5f); Row("slide speed, m/s", ref s.slideSpeed, 0.5f, 6f); Row("loose snow refused from, m", ref s.looseSnowMax, 0f, 1f); Row("overhang refused from, deg", ref s.overhangDeg, 60f, 120f);
             s.slope = GUI.Toggle(new Rect(20, y, 420, 22), s.slope, " climbing instead of the crawl (M)"); y += 22f; if (!s.slope) return;
             float from = Climb.SlopeFrom, was = from; Row("walking ends, climbing begins, deg", ref from, 40f, 56f); if (Mathf.Abs(from - was) > 0.01f) s.slopeFrom = from; Row("bare hands hold up to, deg", ref s.bareTo, 45f, 90f); Row("low band: stamina x (1 = 1 a metre up)", ref s.slopeCost, 0f, 5f); Row("low band: speed x", ref s.slopeRate, 0.4f, 1.6f);
-            s.slopeNeedsGear = GUI.Toggle(new Rect(20, y, 260, 22), s.slopeNeedsGear, " low band needs the gear"); s.slopePacked = GUI.Toggle(new Rect(290, y, 260, 22), s.slopePacked, " packed snow holds him too");
+            s.slopeNeedsGear = GUI.Toggle(new Rect(20, y, 260, 22), s.slopeNeedsGear, " low band needs the gear"); s.slopePacked = GUI.Toggle(new Rect(290, y, 260, 22), s.slopePacked, " packed snow holds him too"); y += 22f; s.tiredTumbles = GUI.Toggle(new Rect(20, y, 530, 22), s.tiredTumbles, " out of stamina on a slope: he goes down it and is hurt (off: he rests)");
         }
     }
 }

@@ -72,6 +72,8 @@ namespace GE.Survival.AnimMix
         [Tooltip("Bare hands hold up to this angle, deg; steeper needs the gear")] public float bareTo = 60f;
         [Tooltip("On: the low band needs the gear too")] public bool slopeNeedsGear = false;
         [Tooltip("Packed snow holds him in the low band (off: he slides on it, as before)")] public bool slopePacked = false;
+        [Tooltip("Out of stamina on a slope of the low band: on, he loses his hold, goes down it and is hurt by the height lost, by the fall rules; off, he rests on it and nothing hurts (as before)")]
+        public bool tiredTumbles = true;
         [Tooltip("A rim of packed snow with walkable ground this near behind it does not stop his hands, m")] public float slopeRim = 1.3f;
         [Tooltip("The low band's stamina, times today's hands cost (1 per metre of height); its speed, times the wall's")] public float slopeCost = 1f;
         public float slopeRate = 1f;

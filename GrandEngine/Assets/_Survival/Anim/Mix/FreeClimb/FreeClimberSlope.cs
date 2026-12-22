@@ -139,6 +139,51 @@ namespace GE.Survival.AnimMix
             }
             return false;
         }
+        // ---- out of stamina on a slope: there is no air to fall through, so the height he loses going down it is judged as a fall
+        bool tumbling;
+        float tumbleTop, tumblePaid, tumbleStand, tumbleWasY;
+        int tumbleFalls;
+        /// <summary>How many times he lost his hold on a slope, tired; the height the last one cost him, m; its hurt</summary>
+        public int Tumbles { get; private set; }
+        public float LastTumbleM { get; private set; }
+        public float LastTumbleHurt { get; private set; }
+        /// <summary>He came to rest after losing his hold on a slope: the height lost, m; the loose snow where he stopped, m; the hurt by the fall rules. Who keeps his health listens here, as to MoveBody.Fell</summary>
+        public event System.Action<float, float, float> Tumbled;
+        void Tumble()
+        {
+            tumbling = true;
+            tumbleTop = Player.transform.position.y;
+            tumblePaid = 0f;
+            tumbleStand = 0f;
+            tumbleWasY = tumbleTop;
+            tumbleFalls = Body.Falls;
+            LetGo("out of stamina: he loses his hold");
+        }
+        void TumbleStep(float dt)
+        {
+            if (!tumbling) return;
+            // a drop on the way was judged by the walker's own fall rule: not paid twice
+            if (Body.Falls != tumbleFalls)
+            {
+                tumbleFalls = Body.Falls;
+                tumblePaid += Body.LastFallHurt;
+            }
+            var feet = Player.transform.position;
+            // it ends where he is on the ground and no longer going down (the slope's foot, a shelf, a hollow), or holds on again
+            bool stands = Player.Grounded && Mathf.Abs(feet.y - tumbleWasY) < 0.3f * dt;
+            tumbleWasY = feet.y;
+            tumbleStand = stands ? tumbleStand + dt : 0f;
+            if (tumbleStand < 0.25f && Now == Mode.Off) return;
+            tumbling = false;
+            float drop = tumbleTop - feet.y;
+            if (drop < 0.5f || Body.Settings == null) return;
+            float loose = Body.LooseUnder(feet.x, feet.z);
+            float hurt = Mathf.Max(0f, Body.Settings.fall.Hurt(drop, loose) - tumblePaid);
+            LastTumbleM = drop;
+            LastTumbleHurt = hurt;
+            Tumbles++;
+            Tumbled?.Invoke(drop, loose, hurt);
+        }
         /// <summary>A way down taller than this is climbed down, a lower one he walks or drops off, m. A stand-in: Coder 5 owns the live setting, and this accessor is the one place to read it</summary>
         float DownFrom => 2.5f;
         /// <summary>How far down the first ground he could stand on is, going on the way he walks: from his feet, m (99: none within 12 m)</summary>

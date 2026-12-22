@@ -125,7 +125,7 @@ namespace GE.Survival.AnimMix
         void Update()
         {
             if (!bound && !Able) return; if (!Bind()) return; float dt = Time.deltaTime; // nothing is made before the gear is first put on
-            if (dt <= 0f) return; overT = Now == Mode.Over ? 0f : overT + dt; NoCrawl(); Stow(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
+            if (dt <= 0f) return; overT = Now == Mode.Over ? 0f : overT + dt; NoCrawl(); Stow(dt); TumbleStep(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
             if (Now == Mode.Off)
             {
                 if (fade > 0f) { fade = Mathf.Max(0f, fade - dt / Mathf.Max(0.02f, fadeDur)); UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); }
@@ -140,7 +140,22 @@ namespace GE.Survival.AnimMix
             if (drop) { if (OnSlope && StandHere("stands up on the slope", S.bareTo + 2f)) return; LetGo("let go (Left Ctrl)"); return; }
             TurnKeys(ref m); if (LowDrain(m, dt)) { } else if (Body && Now != Mode.Push) Drain((m != Vector2.zero && Now != Mode.Slide ? S.drainMove : S.drainHold) * dt);
             if (lunge && Now == Mode.On && outW >= 1f) Lunge(m);
-            if (Now == Mode.On && Body && Body.Exhausted && OnSlope) { m = Vector2.zero; Note = "out of breath: he rests on the slope"; } else if (Now == Mode.On && Body && Body.Exhausted) { Now = Mode.Slide; slideV = 0f; Note = "out of stamina: he slides"; }
+            // the director, 12-23: out of stamina he falls, and the fall hurts by its height. No slide, no grace
+            if (Now == Mode.On && Body && Body.Exhausted)
+            {
+                if (!OnSlope)
+                {
+                    LetGo("out of stamina: he falls");
+                    return;
+                }
+                if (S.tiredTumbles)
+                {
+                    Tumble();
+                    return;
+                }
+                m = Vector2.zero;
+                Note = "out of breath: he rests on the slope";
+            }
             switch (Now)
             {
                 case Mode.On: Climb(m, dt); break;

@@ -76,6 +76,90 @@ namespace GE.Survival.Playground.EditorTools
                 yield return ToTop("ridge 60, from the far side", PlaygroundFreeClimb.RidgeFoot + Vector3.forward * (2f * PlaygroundFreeClimb.RidgeH / Mathf.Tan(60f * Mathf.Deg2Rad) + 0.9f), Vector3.back, float.NaN); if (H.Player.transform.position.z > PlaygroundFreeClimb.FootZ + 0.5f) Fail("ridge, from the far side: not over it");
                 foreach (var (name, foot) in new[] { ("spire", PlaygroundFreeClimb.SpireFoot), ("overhang", PlaygroundFreeClimb.OverhangFoot) }) { yield return Attach(foot + Vector3.back * 0.9f, Vector3.forward); float felt = 0f; yield return Go(12f, () => { felt = F.FeelW > 0.99f ? felt + Time.deltaTime : 0f; return !F.OnWall || felt > 1.9f; }); string note = F.Note; bool sign = felt > 1.9f; float y = F.Hips.y; Mv(0f, 0f); yield return Go(0.5f); bool stops = F.FeelW < 0.1f; Mv(0f, -1f); yield return Go(10f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f); Log($"   {name}: {(sign ? "the sign" : "NO SIGN")} at hips {y:0.0} m ({F.Way}; {note}), the sign {(stops ? "ends" : "GOES ON")} when W is let go, climbs down again"); if (!sign || !stops) Fail($"{name}: no sign, or it goes on ({note}; {F.Way})"); Check(name + ": up to the sign, down", rec, float.NaN); }
             }
+            if (Want("tired"))
+            {   // the director, 12-23: out of stamina he falls, and it hurts by the height; W stays down all the way, and must not catch him
+                Log($"-- out of stamina: a fall from the wall, down the slope on the 55 lane (switch {(F.S.tiredTumbles ? "on" : "OFF")}); W held throughout");
+                var pg = Object.FindAnyObjectByType<PlaygroundFreeClimb>();
+                foreach (float up in new[] { 3f, 6f, 10f })
+                {
+                    yield return Attach(PlaygroundFreeClimb.TallFoot + new Vector3(0f, 0f, -0.9f), Vector3.forward);
+                    if (!F.OnWall)
+                    {
+                        Fail($"tired: no hold on the 12 m wall ({F.Note})");
+                        continue;
+                    }
+                    yield return Go(40f, () =>
+                    {
+                        if (H.Body.Stamina < 40f) H.Body.Stamina = 60f;
+                        return H.Player.transform.position.y >= up;
+                    });
+                    float from = H.Player.transform.position.y, h0 = pg.Health, t0 = Time.time;
+                    int falls = H.Body.Falls;
+                    H.Body.Stamina = 0.01f;
+                    yield return Go(1f, () => !F.OnWall);
+                    bool left = !F.OnWall, caught = false;
+                    yield return Go(8f, () =>
+                    {
+                        caught |= F.OnWall;
+                        return Settled(0.5f);
+                    });
+                    float took = Time.time - t0 - 0.5f, want = H.Body.Settings.fall.Hurt(from, 0f);
+                    Mv(0f, 0f);
+                    Log($"   wall 12 m, stamina out with his feet {from:0.0} m up: {F.LastExit}; on the ground {took:0.00} s later; the fall counted {H.Body.LastDropM:0.00} m, hurt {H.Body.LastFallHurt:0}; health {h0:0} -> {pg.Health:0}{(caught ? "; HE CAUGHT THE WALL AGAIN" : "")} ({F.CatchNote})");
+                    if (!left) Fail($"tired, wall, {up:0} m: still holding 1 s after his stamina ran out ({F.Note})");
+                    if (caught) Fail($"tired, wall, {up:0} m: he took hold again in the fall with no stamina");
+                    if (H.Body.Falls == falls || Mathf.Abs(H.Body.LastDropM - from) > 0.35f) Fail($"tired, wall, {up:0} m: the fall counted {H.Body.LastDropM:0.00} m for {from:0.00}");
+                    if (Mathf.Abs(h0 - pg.Health - want) > 4f) Fail($"tired, wall, {up:0} m: health {h0:0} -> {pg.Health:0}, the fall rules take {want:0} for {from:0.0} m");
+                    H.Body.ResetStamina();
+                    yield return Go(0.3f);
+                }
+                foreach (float up in new[] { 3f, 6f, 10f })
+                {
+                    Lane("55 rock", -1.2f, out var at);
+                    bare = true;
+                    yield return Put(at, Vector3.forward);
+                    yawFor = 0f;
+                    float y0 = H.Player.transform.position.y;
+                    Mv(0f, 1f);
+                    yield return Go(90f, () =>
+                    {
+                        if (H.Body.Stamina < 40f) H.Body.Stamina = 60f;
+                        return H.Player.transform.position.y - y0 >= up;
+                    });
+                    float from = H.Player.transform.position.y - y0, h0 = pg.Health, t0 = Time.time, fast = 0f, still = 0f, was = H.Player.transform.position.y;
+                    int n0 = F.Tumbles, falls = H.Body.Falls;
+                    bool on = F.OnWall, caught = false;
+                    H.Body.Stamina = 0.01f;
+                    yield return Go(1f, () => !F.OnWall);
+                    bool left = !F.OnWall;
+                    yield return Go(20f, () =>
+                    {
+                        caught |= F.OnWall;
+                        float y = H.Player.transform.position.y;
+                        float v = (was - y) / Mathf.Max(1e-4f, Time.deltaTime);
+                        fast = Mathf.Max(fast, v);
+                        was = y;
+                        // at rest: on his feet and no longer going down
+                        still = OnFeet && Mathf.Abs(v) < 0.2f ? still + Time.deltaTime : 0f;
+                        return still >= 0.5f;
+                    });
+                    float took = Time.time - t0 - 0.5f, want = F.S.tiredTumbles ? H.Body.Settings.fall.Hurt(from, 0f) : 0f;
+                    Mv(0f, 0f);
+                    bare = false;
+                    Log($"   55 rock, stamina out {from:0.0} m up ({(on ? "climbing" : "NOT climbing")}): {F.LastExit}; at rest {took:0.0} s later, {H.Player.transform.position.y - y0:0.0} m up, fastest {fast:0.0} m/s down; the slope cost {(F.Tumbles > n0 ? $"{F.LastTumbleM:0.00} m, hurt {F.LastTumbleHurt:0}" : "nothing")}; the walker's own falls {H.Body.Falls - falls}; health {h0:0} -> {pg.Health:0}{(caught ? "; HE HELD THE SLOPE AGAIN" : "")}");
+                    if (F.S.tiredTumbles)
+                    {
+                        if (!left) Fail($"tired, 55 rock, {up:0} m: still holding 1 s after his stamina ran out ({F.Note})");
+                        if (caught) Fail($"tired, 55 rock, {up:0} m: he held the slope again on the way down with no stamina");
+                        if (F.Tumbles == n0 || Mathf.Abs(F.LastTumbleM - from) > 0.6f) Fail($"tired, 55 rock, {up:0} m: the slope cost {(F.Tumbles > n0 ? F.LastTumbleM : 0f):0.00} m for {from:0.00}");
+                        if (Mathf.Abs(h0 - pg.Health - want) > 8f) Fail($"tired, 55 rock, {up:0} m: health {h0:0} -> {pg.Health:0}, the fall rules take {want:0} for {from:0.0} m");
+                    }
+                    else if (pg.Health < h0 || !F.OnWall && on) Fail($"tired, 55 rock, {up:0} m, switch off: he should rest on the slope unhurt ({F.LastExit}, health {h0:0} -> {pg.Health:0})");
+                    if (F.OnWall) Tap(Key.LeftCtrl);
+                    H.Body.ResetStamina();
+                    yield return Go(0.5f);
+                }
+            }
             if (Want("slope"))
             {   // CLIMB-2 B: no crawl: from 42 deg up it is all climbing, bare hands to 60
                 Log($"-- climbing instead of the crawl, bare hands (switch {(F.S.slope ? "on" : "OFF")})"); bare = true; yield return Slopes(fc); bare = false;
