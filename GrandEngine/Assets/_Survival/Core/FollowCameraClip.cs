@@ -125,7 +125,7 @@ namespace GE.Survival.Core
             if (!nearHooked) { nearHooked = true; UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += NearHook; }
             float up = Mathf.Lerp(s.up, Boom != null ? Boom.up : s.up, k), right = Mathf.Lerp(s.right, Boom != null ? Boom.right : s.right, k);
             float back = Mathf.Lerp(s.back, Boom != null ? Boom.back : s.back, k) * (1f + s.sprintBack * run);
-            var body = Target.transform.position;
+            var body = TargetAt; // ANIM-1o: the follow point (Follow null = the walker, as before)
             // the turn and the walk now, for the look ahead (1)
             if (haveYaw) { yawVel = Mathf.Lerp(yawVel, Mathf.DeltaAngle(lastYaw, Yaw + orbitNow) / dt, 1f - Mathf.Exp(-dt / 0.06f)); } lastYaw = Yaw + orbitNow; haveYaw = true;
             if (haveBody) bodyVel = Vector3.Lerp(bodyVel, (body - lastBody) / dt, 1f - Mathf.Exp(-dt / 0.1f));
@@ -227,7 +227,7 @@ namespace GE.Survival.Core
             if (FadeShader == null) FadeShader = Shader.Find("GE/Survival/CamDither");
             if (FadeShader == null || Clip.fadeMax <= 0f) return;
             seen.Clear();
-            var head = Target.transform.position + Vector3.up * (Target.Settings != null ? Target.Settings.height * 0.75f : 1.35f);
+            var head = TargetAt + Vector3.up * (Target.Settings != null ? Target.Settings.height * 0.75f : 1.35f);
             var d = head - camAt; float len = d.magnitude;
             if (len > 0.05f)
             {

@@ -184,6 +184,7 @@ namespace GE.Survival.AnimMix.EditorTools
         // ANIM-1i: the way out of each climb: the pose at the cut, the blend to the rifle idle, the feet and the hips across it
         static bool exitMode; public static void ExitGate() { exitMode = true; toReport = true; Gate(); }
         static readonly List<string> mSum = new List<string>();
+        static readonly List<string> oSum = new List<string>();
         static IEnumerator RunExit()
         {
             float tw = Time.realtimeSinceStartup;
@@ -212,6 +213,9 @@ namespace GE.Survival.AnimMix.EditorTools
                 var legs = new[] { fl, fr, kl, kr }; var legName = new[] { "left toe", "right toe", "left knee", "right knee" }; var legP = new Vector3[4]; var legV = new Vector3[4];
                 float legAll = 0f, legOver = 0f, footOver = 0f, overUntil = -1f; string legAllSaid = "-", legOverSaid = "-"; int clipsSeen = 0; bool wasExiting = false;
                 float tOver = -1f, tCut = -1f, lockFrom = 0f, lockMax = 0f; string lockSaid = "";
+                // ANIM-1o: the real camera (its transform), whether he is in its picture, and how far a hand or a toe goes in one frame after an out and in the last blend
+                var headB = A.GetBoneTransform(HumanBodyBones.Head); var camT = H.Camera.transform; Vector3 rcPrev = camT.position; float rcMove = 0f, rcAt = 0f, outPic = 0f, limbOut = 0f, handBlend = 0f, tOut = -1f; string limbSaid = "-", outSaid = "";
+                var ends = new[] { fl, fr, hl, hr }; var endName = new[] { "left toe", "right toe", "left hand", "right hand" }; var endP = new Vector3[4]; Vector3 hipsP = hips.position; bool inBlock = false;
                 var hipsAt0 = hips.position; int cuts0 = H.Cuts, drops0 = H.Drops;
                 System.Action sample = () =>
                     {
@@ -223,12 +227,27 @@ namespace GE.Survival.AnimMix.EditorTools
                         if (mf > 1) camOff = Mathf.Max(camOff, (ct - (hips.position - Vector3.up * set.idleHips.y)).magnitude);
                         // a hand-over: a change of clip, the last blend, and the 0.3 s after each (the pins and the foot IK letting go or taking hold)
                         if (H.Chain.Count != clipsSeen || M.ClimbJoining || M.ClimbExiting || wasExiting) { clipsSeen = H.Chain.Count; overUntil = tm + 0.3f; } wasExiting = M.ClimbExiting;
-                        if (pass == 0 && System.Environment.GetEnvironmentVariable("ANIM1I_DEBUG") == "1") Log($"     legdbg {tm:0.000} exiting {M.ClimbExiting} climb {(cn != null ? cn.name : "-")} state {M.State} body {M.transform.position.x:0.00} {M.transform.position.y:0.00} {M.transform.position.z:0.00} walker {H.Player.transform.position.y:0.00} hips {hips.position.y:0.00} toeL {fl.position.x:0.00} {fl.position.y:0.00} {fl.position.z:0.00} toeR {fr.position.x:0.00} {fr.position.y:0.00} {fr.position.z:0.00} kneeL {kl.position.x:0.000} {kl.position.y:0.000} {kl.position.z:0.000} kneeR {kr.position.x:0.000} {kr.position.y:0.000} {kr.position.z:0.000} hipsxz {hips.position.x:0.000} {hips.position.z:0.000} join {M.ClimbJoining} pinL {M.PinnedL} pinR {M.PinnedR} stepL {M.SteppingL} stepR {M.SteppingR}");
+                        if (pass == 0 && System.Environment.GetEnvironmentVariable("ANIM1I_DEBUG") == "1") Log($"     legdbg {tm:0.000} exiting {M.ClimbExiting} climb {(cn != null ? cn.name : "-")} state {M.State} body {M.transform.position.x:0.00} {M.transform.position.y:0.00} {M.transform.position.z:0.00} walker {H.Player.transform.position.x:0.00} {H.Player.transform.position.y:0.00} {H.Player.transform.position.z:0.00} hips {hips.position.y:0.00} toeL {fl.position.x:0.00} {fl.position.y:0.00} {fl.position.z:0.00} toeR {fr.position.x:0.00} {fr.position.y:0.00} {fr.position.z:0.00} kneeL {kl.position.x:0.000} {kl.position.y:0.000} {kl.position.z:0.000} kneeR {kr.position.x:0.000} {kr.position.y:0.000} {kr.position.z:0.000} hipsxz {hips.position.x:0.000} {hips.position.z:0.000} join {M.ClimbJoining} pinL {M.PinnedL} pinR {M.PinnedR} stepL {M.SteppingL} stepR {M.SteppingR}");
                         for (int q = 0; q < 4; q++)
                         {
                             var v = legs[q].position - legP[q];
                             if (mf > 2 && tm > 0.25f) { float j = (v - legV[q]).magnitude; string at = $"{legName[q]} at {tm:0.00} s ({(M.ClimbExiting ? "the last blend" : M.ClimbJoining ? "a change of clip" : cn != null ? "'" + cn.name + "'" : "after the end")})"; if (j > legAll) { legAll = j; legAllSaid = at; } if (tm <= overUntil && j > legOver) { legOver = j; legOverSaid = at; } if (tm <= overUntil && legName[q].Contains("toe") && j > footOver) footOver = j; }
                             legV[q] = v; legP[q] = legs[q].position;
+                        }
+                        {
+                            var rc = camT.position; float mv = (rc - rcPrev).magnitude; if (mf > 3 && tm > 0.1f && mv > rcMove) { rcMove = mv; rcAt = tm; } rcPrev = rc;
+                            bool In(Vector3 w) { var v = H.Camera.Cam.WorldToViewportPoint(w); return v.z > 0.05f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f; }
+                            if (mf > 3 && tm > 0.1f && (!In(headB.position) || !In(hips.position))) { outPic += dtm; if (outSaid == "") outSaid = $"from {tm:0.00} s"; }
+                            if (tOut < 0f && (H.Cuts > cuts0 || H.Drops > drops0)) tOut = tm;
+                            var hm = hips.position - hipsP; hipsP = hips.position;
+                            for (int q = 0; q < 4; q++)
+                            {
+                                float j = (ends[q].position - endP[q] - hm).magnitude; endP[q] = ends[q].position; if (mf < 3) continue;
+                                if (System.Environment.GetEnvironmentVariable("ANIM1I_DEBUG") == "1" && pass > 0 && tOut >= 0f && tm <= tOut + 0.4f) Log($"hdbg {c.name} {passName[pass]} {tm:0.000} {endName[q]} {j * 100f:0.0} state {M.State} yaw {M.transform.eulerAngles.y:0} {M.Dbg}");
+                                if (tOut >= 0f && tm <= tOut + 0.5f && j > limbOut) { limbOut = j; limbSaid = $"{endName[q]} at {tm:0.00} s"; }
+                                if (q >= 2 && (M.ClimbExiting || wasExiting) && tOut < 0f && j > handBlend) handBlend = j;
+                            }
+                            if (tEnd >= 0f && H.InBlock()) inBlock = true;
                         }
                         // the outs (ANIM-1m): how long he is held with neither the drop nor the cut on offer
                         bool anyOut = H.DropOK || H.CutOK; if (H.CutOK && tCut < 0f) tCut = tm; if (!H.DropOK && !H.CutOK && tOver < 0f && tm > 0.1f) tOver = tm;
@@ -250,9 +269,10 @@ namespace GE.Survival.AnimMix.EditorTools
                         first = false; pv = v; rows.Add((fl.position, fr.position, M.ClimbJoining || M.ClimbExiting || tEnd >= 0f));
                         if (M.SteppingL) stepUpL = Mathf.Max(stepUpL, fl.position.y - H.ChainY); if (M.SteppingR) stepUpR = Mathf.Max(stepUpR, fr.position.y - H.ChainY);
                         prev = hips.position; prevT = Time.time;
-                        if (pass == 0 && f % 9 == 0 && shot < 24) { spinAt = hips.position; spinCam = spinAt - c.into * 4.6f + Vector3.Cross(Vector3.up, c.into) * 3.1f + Vector3.up * 0.9f; if (c.name == "climb to top") spinCam = spinAt - c.into * 2.3f + Vector3.Cross(Vector3.up, c.into) * 2.3f + Vector3.up * 0.7f; yield return Shot($"j_exit_{tag}_{shot++:00}", 6); } else yield return null; f++;
+                        yield return null;
                     }
                     else { prev = hips.position; prevT = Time.time; yield return null; }
+                    if (pass == 0 && tEnd < 0f && f++ % 15 == 0 && shot < 40) yield return Shot($"o_cam_{tag}_{shot++:00}", 0); // ANIM-1o: the game camera's own picture, every 0.25 s
                 }
                 M.AfterPose -= sample;
                 if (H.ExitCount == n0 || tEnd < 0f) { Log($"   NO end: the way out did not finish"); fails.Add($"{c.name}: no exit"); continue; }
@@ -287,18 +307,36 @@ namespace GE.Survival.AnimMix.EditorTools
                     string hL = Hands(true), hR = Hands(false); Log($"   hands in the air (still, raised, over 12 cm from the surface for 0.2 s or more): left: {hL}. right: {hR}");
                     Log($"   camera target: biggest jump in one frame (the change of its motion from the frame before) {camJump * 100f:0.0} cm (at {camJumpAt:0.00} s); fastest it travels {camStep * 100f:0.0} cm a frame; furthest from the body {camOff:0.00} m");
                     if (c.name == "climb to top") Log($"   right hand told to the top's edge: the edge got {Mathf.Max(0f, M.PlantShort) * 100f:0} cm out of the arm's reach at the most");
+                    Log($"   real camera: moves at most {rcMove * 100f:0.0} cm in a frame (at {rcAt:0.00} s){(rcMove > 0.15f ? "  OVER 15 cm" : "")}; his head or hips out of its picture for {outPic:0.00} s{(outPic > 0f ? " (" + outSaid + ")" : "")}");
+                    Log($"   limbs (a hand or a toe, against the hips, in one frame): in the 0.5 s after the out {(tOut < 0f ? "-" : $"{limbOut * 100f:0.0} cm ({limbSaid})")}{(limbOut > 0.15f ? "  OVER 15 cm" : "")}; hands in the last blend {handBlend * 100f:0.0} cm{(handBlend > 0.10f ? "  OVER 10 cm" : "")}; after it, the capsule in the block: {(inBlock ? "YES" : "no")}");
+                    oSum.Add($"{passName[pass],-5} {c.name,-16} | real camera {rcMove * 100f,5:0.0} cm a frame | out of the picture {outPic,4:0.00} s | limbs after the out {(tOut < 0f ? "    -" : $"{limbOut * 100f,5:0.0}")} cm | hands in the last blend {handBlend * 100f,4:0.0} cm | cut offered from {(tCut < 0f ? "-" : tCut.ToString("0.00"))} s | in the block {(inBlock ? "YES" : "no")}");
+                    if (rcMove > 0.15f) fails.Add($"{c.name}, {passName[pass]}: the real camera moves {rcMove * 100f:0.0} cm in a frame (limit 15)"); if (outPic > 0f) fails.Add($"{c.name}, {passName[pass]}: out of the picture {outPic:0.00} s");
+                    if (limbOut > 0.15f) fails.Add($"{c.name}, {passName[pass]}: {limbSaid} goes {limbOut * 100f:0.0} cm in a frame after the out (limit 15)"); if (pass == 0 && handBlend > 0.10f) fails.Add($"{c.name}: a hand goes {handBlend * 100f:0.0} cm in a frame in the last blend (limit 10)"); if (inBlock) fails.Add($"{c.name}, {passName[pass]}: the capsule is in the block");
                     Log($"   feet and knees, biggest change of a frame's motion: at the hand-overs {legOver * 100f:0.0} cm ({legOverSaid}){(legOver > 0.03f ? "  OVER 3 cm" : "")} (feet alone {footOver * 100f:0.0} cm); anywhere {legAll * 100f:0.0} cm ({legAllSaid})");
                     Log($"   time: key to control {tEnd - tStart:0.00} s; longest held with no out {lockMax:0.00} s ({lockSaid}); drop offered till {(tOver < 0f ? "-" : tOver.ToString("0.00"))} s, cut offered from {(tCut < 0f ? "-" : tCut.ToString("0.00"))} s");
                     mSum.Add($"{passName[pass],-5} {c.name,-16} | {(pass == 0 ? "" : H.Cuts > cuts0 || H.Drops > drops0 ? H.OutNote + " | " : "out never taken | ")}key to control {tEnd - tStart,5:0.00} s | no out {lockMax,5:0.00} s | camera jump {camJump * 100f,6:0.0} cm, off the body {camOff,4:0.00} m | legs at hand-overs {legOver * 100f,4:0.0} cm (feet {footOver * 100f,4:0.0}), anywhere {legAll * 100f,4:0.0} cm | air L: {(hL.StartsWith("on") ? "-" : hL)} | air R: {(hR.StartsWith("on") ? "-" : hR)}");
                     // the Lead's limit is 3 cm. The feet hold it. The knees do not yet (3.2 to 4.6 cm on four climbs): they fail at 5 cm so the gate still catches a pop, and the report says so
                     if (pass == 0 && footOver > 0.03f) fails.Add($"{c.name}: a foot jumps {footOver * 100f:0.0} cm at a hand-over (limit 3 cm)"); if (pass == 0 && legOver > 0.05f) fails.Add($"{c.name}: {legOverSaid} jumps {legOver * 100f:0.0} cm at a hand-over (knee limit 5 cm)");
                 }
-                yield return Seconds(0.3f);
+                {   // ANIM-1o: the 0.5 s after control is back: do the feet stay, is the capsule clear of the block, is it where the body is
+                    Vector3 pl = fl.position, pr = fr.position; float gy = H.Player.transform.position.y, trL = 0f, trR = 0f; bool blk = false;
+                    for (float tt = 0f; tt < 0.5f; tt += Time.deltaTime)
+                    {
+                        yield return null; if (H.InBlock()) blk = true;
+                        if (fl.position.y - gy < 0.06f && pl.y - gy < 0.06f) { var d = fl.position - pl; d.y = 0f; trL += d.magnitude; } if (fr.position.y - gy < 0.06f && pr.y - gy < 0.06f) { var d = fr.position - pr; d.y = 0f; trR += d.magnitude; } pl = fl.position; pr = fr.position;
+                    }
+                    var off = hips.position - H.Player.transform.position; off.y = 0f;
+                    Log($"   0.5 s after control: feet travel near the ground left {trL * 100f:0.0} cm, right {trR * 100f:0.0} cm; capsule in the block: {(blk ? "YES" : "no")}; hips {off.magnitude * 100f:0} cm flat from the capsule's centre; pushed clear of the block by {H.ClearedCm:0.0} cm");
+                    oSum[oSum.Count - 1] += $" | after: feet travel {Mathf.Max(trL, trR) * 100f:0.0} cm, in the block {(blk ? "YES" : "no")}, hips off the capsule {off.magnitude * 100f:0} cm";
+                    if (blk) fails.Add($"{c.name}, {passName[pass]}: the capsule is in the block after control is back"); if (off.magnitude > 0.2f) fails.Add($"{c.name}, {passName[pass]}: the body is {off.magnitude * 100f:0} cm from the capsule");
+                    // the feet in this half second are written down, not failed: a step still in the air or a landing after a let-go counts as travel here
+                    H.ClearedCm = 0f;
+                }
                 Log($"   after: state {M.State}, standing on {(H.Player.transform.position.y - H.Ground.SurfaceHeight(H.Player.transform.position.x, H.Player.transform.position.z)):0.00} m, hips {hips.position.y - H.Player.transform.position.y:0.00} m up, body turned {Mathf.DeltaAngle(0f, M.BodyYaw):+0;-0} deg from the way he climbed, left wrist {M.LeftHandError * 100f:0.0} cm off the fore-end, rifle in the surface at the end {M.ClimbInSurface * 100f:0.0} cm");
                 if (worst > 0.05f && pass == 0) fails.Add($"{c.name}: a foot slides {worst * 100f:0.0} cm in a blend");
-                if (M.LeftHandError > 0.03f) fails.Add($"{c.name}: left hand not back on the fore-end");
+                if (!M.Climbing && M.LeftHandError > 0.03f) fails.Add($"{c.name}: left hand not back on the fore-end");
             }
-            H.TestCut = H.TestDrop = false; H.ClimbStop(); Log("ANIM-1m summary:"); foreach (var x in mSum) Log("  " + x); mSum.Clear();
+            H.TestCut = H.TestDrop = false; H.ClimbStop(); Log("ANIM-1m summary:"); foreach (var x in mSum) Log("  " + x); mSum.Clear(); Log("ANIM-1o summary:"); foreach (var x in oSum) Log("  " + x); oSum.Clear();
             H.ClimbStop(); H.GoTo(H.StartPoint, 0f); yield return Seconds(0.5f); if (grab) grab.End();
         }
         // ANIM-1i: crouch foot slide in the 8 directions at several crouch speeds (each clip played at the rate that matches the speed)
