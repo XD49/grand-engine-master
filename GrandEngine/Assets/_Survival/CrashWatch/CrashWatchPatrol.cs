@@ -39,7 +39,7 @@ namespace GE.Survival.CrashWatch
         public bool Left { get; private set; }
         public Vector3 LastSpawnAt { get; private set; }
         public string Note { get; private set; } = "";
-        public sealed class Case { public GameObject Closed, Open; public Transform Root; public Vector3 At; public int Mags; public string Name; }
+        public sealed class Case { public GameObject Closed, Open; public Transform Root; public Vector3 At; public int Mags; public string Name; public readonly List<(string word, int n)> Left = new List<(string, int)>(); public bool Empty => Left.Count == 0; }
         public readonly List<Case> Cases = new List<Case>();
         public int CasesTaken { get; private set; } public string TailNote { get; private set; } = "";
         public readonly List<WoodAxe.Standing> Stand = new List<WoodAxe.Standing>();
@@ -50,19 +50,10 @@ namespace GE.Survival.CrashWatch
         // the Level Designer's plan (LD-CRASH-3 update 5, plan metres from the wake spot): routes and ammo places
         public static readonly Vector2[][] Routes =
         {
-            new[] { new Vector2(80f, 52f), new Vector2(40f, 34f), new Vector2(20f, 14f), new Vector2(9f, 4f) },      // A: past F7 and F6
+            new[] { new Vector2(53f, 44f), new Vector2(38f, 33f), new Vector2(20f, 14f), new Vector2(9f, 4f) },      // A: past F7 and F6 (update 6)
             new[] { new Vector2(90f, -14f), new Vector2(58f, -6f), new Vector2(36f, 2f), new Vector2(22f, 4f) },     // B: from the east
-            new[] { new Vector2(10f, -104f), new Vector2(18f, -80f), new Vector2(17f, -44f), new Vector2(14f, -16f) } // C: up the skid trail
+            new[] { new Vector2(10f, -104f), new Vector2(18f, -80f), new Vector2(18f, -52f), new Vector2(16f, -40f) } // C: up the skid trail (spare)
         };
-        public static readonly (Vector2 at, string name)[] AmmoPlaces =
-        {
-            (new Vector2(17.5f, 6.5f), "the hold"), (new Vector2(13.5f, -61.5f), "the tail"), (new Vector2(40f, 24f), "thrown, north-east"),
-            (new Vector2(-22f, -37f), "thrown, south-west"), (new Vector2(61f, -12f), "thrown, east")
-        };
-        // the plan's own points: the wake spot (its origin) and the eight fires F1..F8
-        static readonly Vector2[] LdRef = { Vector2.zero, new Vector2(7.2f, -2.4f), new Vector2(16.88f, -3.79f), new Vector2(10.8f, -20f), new Vector2(25f, -16.5f), new Vector2(16.52f, -53.61f), new Vector2(27f, 10f), new Vector2(24.24f, 27.77f), new Vector2(17f, -60f) };
-        Vector2 ldC, wC; float ldCos = 1f, ldSin; bool ldFlip; public float LdFitWorstM { get; private set; } public string LdFitNote { get; private set; } = "";
-
         // the rig lays its start (first frame, a restart, a new seed): mine goes over it
         public static void Lay(CrashWatchRig rig)
         {
@@ -75,37 +66,11 @@ namespace GE.Survival.CrashWatch
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         float G(float x, float z) => r.T.Ground != null && r.T.Ground.Contains(x, z) ? r.T.Ground.SurfaceHeight(x, z) : r.T.Gen.Height(x, z);
-        public bool LdOk => r && r.FirePoints.Count >= 8;
-        // the plan laid on the world: the best turn-and-shift (no stretch) of the plan's wake spot and fires onto where they were laid
-        void FitPlan()
-        {
-            if (!LdOk) return; int n = LdRef.Length; var w = new Vector2[n]; w[0] = new Vector2(r.SpawnAt.x, r.SpawnAt.z); for (int i = 1; i < n; i++) w[i] = new Vector2(r.FirePoints[i - 1].x, r.FirePoints[i - 1].z);
-            int skip = -1;
-            for (int pass = 0; pass < 2; pass++)
-            {
-            int m = 0; ldC = wC = Vector2.zero; for (int i = 0; i < n; i++) { if (i == skip) continue; ldC += LdRef[i]; wC += w[i]; m++; } ldC /= m; wC /= m; float best = float.MaxValue;
-            foreach (bool flip in new[] { false, true })
-            {
-                float dot = 0f, cross = 0f; for (int i = 0; i < n; i++) { if (i == skip) continue; var a = LdRef[i] - ldC; if (flip) a.y = -a.y; var b = w[i] - wC; dot += a.x * b.x + a.y * b.y; cross += a.x * b.y - a.y * b.x; }
-                float ang = Mathf.Atan2(cross, dot), c = Mathf.Cos(ang), sn = Mathf.Sin(ang), worst = 0f, sum = 0f;
-                for (int i = 0; i < n; i++) { if (i == skip) continue; var a = LdRef[i] - ldC; if (flip) a.y = -a.y; var q = new Vector2(a.x * c - a.y * sn, a.x * sn + a.y * c) + wC; float e = (q - w[i]).magnitude; worst = Mathf.Max(worst, e); sum += e * e; }
-                if (sum < best) { best = sum; ldCos = c; ldSin = sn; ldFlip = flip; LdFitWorstM = worst; }
-            }
-            // one point far off the rest (the plan and the model differ there): fit again without it
-            if (pass == 0) { float far = 0f; int fi = -1; for (int i = 0; i < n; i++) { var q = Ld(LdRef[i]); float e = (new Vector2(q.x, q.z) - w[i]).magnitude; if (e > far) { far = e; fi = i; } } if (far > 3f) skip = fi; else break; }
-            }
-            var sb = new System.Text.StringBuilder(); for (int i = 0; i < n; i++) { var q = Ld(LdRef[i]); sb.Append($"{(i == 0 ? "wake" : "F" + i)} {(new Vector2(q.x, q.z) - w[i]).magnitude:0.0}  "); }
-            LdFitNote = $"the plan against the laid site, m off per point: {sb}(worst of the fitted points {LdFitWorstM:0.0}{(skip >= 0 ? $"; {(skip == 0 ? "wake" : "F" + skip)} left out of the fit, the plan and the model differ there" : "")})";
-        }
-        public Vector3 Ld(Vector2 p)
-        {
-            if (!LdOk) return r.SpawnAt; var a = p - ldC; if (ldFlip) a.y = -a.y;
-            float x = a.x * ldCos - a.y * ldSin + wC.x, z = a.x * ldSin + a.y * ldCos + wC.y; return new Vector3(x, G(x, z), z);
-        }
+        public Vector3 Ld(Vector2 p) => r.Ld(p); public bool LdOk => r && r.LdOk; public float LdFitWorstM => r ? r.LdFitWorstM : 0f; public string LdFitNote => r ? r.LdFitNote : "";
 
         void Begin()
         {
-            Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; Spawned = 0; Left = false; standDone = false; standTries = 0; standNext = 0f; Note = ""; FitPlan();
+            Clear(); I = this; WokeAt = Time.time; AxeAtS = Patrol1AtS = Patrol2AtS = -1f; Spawned = 0; Left = false; standDone = false; standTries = 0; standNext = 0f; Note = "";
             one = FindAnyObjectByType<OneRig>(); ns = FindAnyObjectByType<NightScene>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>(); cb = FindAnyObjectByType<ColdBody>(); axe = FindAnyObjectByType<WoodAxe>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || CaseInReach() != null || tookFrame == Time.frameCount; }
             LayCases();
@@ -132,8 +97,9 @@ namespace GE.Survival.CrashWatch
         {
             if (!LdOk) { Note = "the plan's fire points are missing: no ammo cases laid"; return; }
             if (!caseMat) { var sh = Shader.Find("Universal Render Pipeline/Lit"); caseMat = new Material(sh) { name = "Ammo case (grey-box)", color = new Color(0.33f, 0.36f, 0.24f) }; }
-            foreach (var (at, name) in AmmoPlaces)
+            if (S.finds != null) foreach (var row in S.finds)
             {
+                if (row == null || row.model != CrashWatchSettings.FindModel.AmmoCase) continue; var at = row.at; string name = row.name;
                 var p = Ld(at);
                 // the tail: the laid model's own tail marker (the plan's tail lies farther out than this model's)
                 if (name == "the tail" && r.CrashRoot) { Transform mk = null; foreach (var t in r.CrashRoot.GetComponentsInChildren<Transform>(true)) if (t.name == "PT_Loot_Tail") mk = t; if (mk) { float off = Flat(mk.position - p).magnitude; p = mk.position; p.y = G(p.x, p.z); TailNote = $"the tail case lies at the model's own tail marker, {off:0} m from the plan's tail place"; } }
@@ -143,7 +109,7 @@ namespace GE.Survival.CrashWatch
                 // inside the hull the case sits on the floor, not under it
                 if (Physics.Raycast(new Vector3(p.x, p.y + 1.5f, p.z), Vector3.down, out var hit, 1.6f, ~0, QueryTriggerInteraction.Ignore) && hit.point.y > y) y = hit.point.y;
                 var root = new GameObject($"Ammo case ({name})").transform; root.SetPositionAndRotation(new Vector3(p.x, y, p.z), Quaternion.Euler(0f, (at.x * 37f + at.y * 11f) % 360f, 0f));
-                var c = new Case { Root = root, At = root.position + Vector3.up * 0.14f, Mags = Mathf.Max(1, S.ammoMagsEach), Name = name };
+                var c = new Case { Root = root, At = root.position + Vector3.up * 0.14f, Name = name }; c.Left.AddRange(CrashWatchSearch.Parse(row.holds)); foreach (var x in c.Left) if (x.word == "magazine" || x.word == "magazines") c.Mags += x.n;
                 c.Closed = Prop("CF_AmmoCase_Closed", root); c.Open = Prop("CF_AmmoCase_Open", root); if (c.Open) c.Open.SetActive(false);
                 Cases.Add(c);
             }
@@ -159,16 +125,17 @@ namespace GE.Survival.CrashWatch
         {
             if (!one || one.Valley == null || !one.Valley.Player) return null;
             var me = one.Valley.Player.transform.position; Case best = null; float bd = S.ammoReachM;
-            foreach (var c in Cases) { if (c.Mags <= 0) continue; float d = Flat(c.At - me).magnitude; if (d <= bd && Mathf.Abs(c.At.y - me.y) < 2.2f) { bd = d; best = c; } }
+            foreach (var c in Cases) { if (c.Empty) continue; float d = Flat(c.At - me).magnitude; if (d <= bd && Mathf.Abs(c.At.y - me.y) < 2.2f) { bd = d; best = c; } }
             return best;
         }
         public bool TakeCase(Case c)
         {
-            if (c == null || c.Mags <= 0 || !Gun) return false;
-            tookFrame = Time.frameCount; int got = Gun.TopUpRifle(c.Mags);
-            if (got <= 0) { Say("the rifle's spare magazines are full"); return false; }
-            c.Mags -= got; CasesTaken++; Say($"took {got} rifle magazine{(got == 1 ? "" : "s")} ({Gun.RifleMags} spare)");
-            if (c.Mags <= 0) { if (c.Closed) c.Closed.SetActive(false); if (c.Open) c.Open.SetActive(true); } // seen: the case stands open, empty
+            if (c == null || c.Empty) return false;
+            tookFrame = Time.frameCount; string got = CrashWatchSearch.Give(c.Left, inv, Gun, out int n); c.Mags = 0; foreach (var x in c.Left) if (x.word == "magazine" || x.word == "magazines") c.Mags += x.n;
+            if (n <= 0) { Say(c.Mags > 0 ? "the rifle's spare magazines are full" : "no room in the pack"); return false; }
+            CasesTaken++; Say($"took {got}{(Gun ? $" ({Gun.RifleMags} spare)" : "")}{(c.Empty ? "" : "; the rest would not fit")}");
+            GE.Survival.Core.Sfx.Play("pickup_rustle", c.At, 1f, 1.1f);
+            if (c.Empty) { if (c.Closed) c.Closed.SetActive(false); if (c.Open) c.Open.SetActive(true); } // seen: the case stands open, empty
             return true;
         }
         void Say(string s) { if (fire) fire.Say(s, 3f); }
@@ -214,7 +181,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!Swarm) return;
             Swarm.settings.hp = Mathf.Max(1f, S.patrolHp); Life.settings.biteHurt = S.patrolBiteHurt; Life.settings.biteEveryS = Mathf.Max(0.2f, S.patrolBiteEveryS); Life.settings.reachM = S.patrolReachM;
-            Life.settings.dragsMax = S.patrolFireRole ? dragsWas : 0; Life.settings.bedFullAt = Life.settings.farFullAt = Mathf.Max(1f, S.patrolHeardFullAt);
+            Life.settings.dragsMax = S.patrolFireRole ? dragsWas : 0; Life.settings.bedFullAt = Life.settings.farFullAt = Mathf.Max(1f, S.patrolHeardFullAt); Life.settings.bedNearM = Mathf.Clamp(S.patrolNearLegsM, 4f, Life.settings.farM - 5f);
         }
         public Vector3 RoutePoint(int route, float backM, out Vector3 toward)
         {
@@ -237,12 +204,14 @@ namespace GE.Survival.CrashWatch
             Debug.Log($"CW-17 patrol: {made} of {n} on route {"ABC"[Mathf.Clamp(route, 0, 2)]}, {Flat(at - r.SpawnAt).magnitude:0} m from the wake spot, at {(one.Clock != null ? one.Clock.Face : "-")}, {Time.time - WokeAt:0} s after waking");
             return made;
         }
-        // what the site gives off: the strongest burning crash fire (the hull fire with them)
+        // where they go after the route. CW-18: the crash fires are many now and spread over the field, so "the strongest fire" could be
+        // one far from him and a unit stood there idle. They go for the burning fire nearest HIM (the heat he sits at, the hull fire with
+        // them) when one burns within patrolToFireM of him, else for him
         Vector3 Strongest()
         {
-            Vector3 best = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; float bk = 0f;
-            for (int i = 0; i < r.FireWood.Count && i < r.FirePoints.Count; i++) { float kw = 0f; foreach (var p in r.FireWood[i]) foreach (var g in p.S) kw += g.Kw; if (kw > bk) { bk = kw; best = r.FirePoints[i]; } }
-            if (r.HullNightLaid) { float kw = 0f; foreach (var p in r.HullFireWood) foreach (var g in p.S) kw += g.Kw; if (kw > bk) { bk = kw; best = r.HullFireAt; } }
+            Vector3 me = one != null && one.Valley != null && one.Valley.Player ? one.Valley.Player.transform.position : r.SpawnAt; Vector3 best = me; float bd = S.patrolToFireM;
+            for (int i = 0; i < r.FireWood.Count && i < r.FirePoints.Count; i++) { float kw = 0f; foreach (var p in r.FireWood[i]) foreach (var g in p.S) kw += g.Kw; float d = Flat(r.FirePoints[i] - me).magnitude; if (kw > 0.5f && d < bd) { bd = d; best = r.FirePoints[i]; } }
+            if (r.HullNightLaid) { float kw = 0f; foreach (var p in r.HullFireWood) foreach (var g in p.S) kw += g.Kw; float d = Flat(r.HullFireAt - me).magnitude; if (kw > 0.5f && d < bd) { bd = d; best = r.HullFireAt; } }
             return best;
         }
         void PatrolTick()
@@ -255,7 +224,7 @@ namespace GE.Survival.CrashWatch
             if (Patrol2AtS < 0f && S.patrol2On && !late && hour >= Evening(S.patrol2Hour)) { Patrol2AtS = now; SpawnPatrol(S.patrol2N, S.patrol2Route); }
             if (!Swarm) return;
             Live();
-            if (!Left && hour >= Evening(S.patrolLeaveHour)) { Left = true; Life.Lost = true; Swarm.Target = RoutePoint(0, 9999f, out _); Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
+            if (!Left && hour >= Evening(S.patrolLeaveHour)) { Left = true; Life.Lost = true; { var e = RoutePoint(0, 9999f, out _); var o = Flat(e - r.SpawnAt); Swarm.Target = e + (o.sqrMagnitude > 1f ? o.normalized : Vector3.forward) * 150f; } Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
             if (!Left && Time.time - strongT > 0.5f)
             {
                 strongT = Time.time; var pts = Routes[routeNow];
@@ -323,7 +292,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!Armed || !inv) return;
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 15 }; st.normal.textColor = new Color(1f, 1f, 1f, 0.8f);
-            var c = CaseInReach(); if (c != null) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "F: take the rifle magazine", st);
+            var c = CaseInReach(); if (c != null) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "an ammo case: F to take", st);
             if (!Gun.enabled) GUI.Label(new Rect(0f, Screen.height - 44f, Screen.width, 22f), "the same number key again: hands empty, the rifle out", st);
         }
     }

@@ -152,7 +152,9 @@ namespace GE.Survival.CrashWatch
         public float CrashYaw { get; private set; }
         public Vector2 CrashGround { get; private set; }    // lowest / highest ground under the site's points, about the spawn, m
         public float CrashSteepest { get; private set; }
-        public readonly List<Vector3> FirePoints = new List<Vector3>();
+        public readonly List<Vector3> FirePoints = new List<Vector3>();   // the fires as laid (the plan's, or the model's with planFires off)
+        public readonly List<string> FireNames = new List<string>();
+        public string FireName(int i) => i >= 0 && i < FireNames.Count ? FireNames[i] : "F" + (i + 1); public int FireIndex(string name) => FireNames.IndexOf(name);
         public Vector3 HullMid { get; private set; }
         public int FarTris { get; private set; }
         public string ModelNote = "";
@@ -191,7 +193,7 @@ namespace GE.Survival.CrashWatch
             if (charRoot) Destroy(charRoot.gameObject); charRoot = null; TreesCleared = CharredStumps = CharredSnags = CharredTrunks = 0;
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
-            if (S.crashOn) LayCrash(); CrashWatchPatrol.Lay(this);
+            if (S.crashOn) LayCrash(); CrashWatchPatrol.Lay(this); CrashWatchSearch.Lay(this);
             StartFace = one.Clock != null ? one.Clock.Face : "-";
             Debug.Log($"CW start: the clock {(one.Clock != null ? one.Clock.Face : "-")}, spawn {SpawnAt:0.0}, crash {(CrashLaid ? $"laid at yaw {CrashYaw:0}, {FirePoints.Count} fires" : "not laid")}");
         }
@@ -269,6 +271,7 @@ namespace GE.Survival.CrashWatch
                 float sh = g != null && shift.TryGetValue(g, out float gs) ? gs : G(c.x, c.z) - baseY;
                 target[t] = t.position + Vector3.up * sh;
                 steep = Mathf.Max(steep, T.Gen.SlopeDeg(c.x, c.z, 2f));
+                if (Solid(n)) { var mfS = t.GetComponent<MeshFilter>(); if (mfS && mfS.sharedMesh) { t.gameObject.AddComponent<MeshCollider>().sharedMesh = mfS.sharedMesh; SolidParts++; } } // CW-18: the bench stack he can climb
                 if (n.StartsWith("HULL_") || n.StartsWith("WING_") || n.StartsWith("ENG_") || n.StartsWith("DEB_")) { var mf = t.GetComponent<MeshFilter>(); if (mf && mf.sharedMesh) { var mc = t.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = n.StartsWith("HULL_") && S.hullShelter ? BothSides(mf.sharedMesh) : mf.sharedMesh; if (S.hullShelter && n.StartsWith("HULL_") && one.Snow) { HullWalls.Add(mc); one.Snow.ExtraWalls.Add(mc); one.Snow.ExtraShare[mc] = 1f; } } }
             }
             foreach (var t in all) if (target.TryGetValue(t, out var p)) t.position = p; // parents first (the list is in that order)
@@ -293,14 +296,26 @@ namespace GE.Survival.CrashWatch
                 }
                 for (int i = 0; i < vl.Count; i++) { var w = t.TransformPoint(vl[i]); w.y = G(w.x, w.z) + (w.y - baseY) + lift; vl[i] = t.InverseTransformPoint(w); }
                 var m = new Mesh { name = mf.sharedMesh.name + " (draped)", indexFormat = IndexFormat.UInt32 }; m.SetVertices(vl); m.SetTriangles(tl, 0); m.RecalculateBounds(); m.RecalculateNormals(); mf.sharedMesh = m;
+                if (Solid(t.name)) { var mc = t.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = m; SolidParts++; } // CW-18: a bank he can stand on
             }
             CrashSteepest = steep;
 
-            // the fires: the game's own wood fire. A few big log fires that last the night; the rest thinner wood that burns out by its hour
-            int smallN = 0; FirePlan.Clear();
+            // the fires. WORLD-CW-18 (director 12-22: heat stops across the field that burn a good while and die one by one): the Level
+            // Designer's own places, each with its own hour, no log fire that lasts the night. Off: the model's points as before
+            int smallN = 0; FirePlan.Clear(); FireNames.Clear(); ModelFires.Clear();
+            foreach (var f in firesAt) { var m = f; m.y = G(m.x, m.z); ModelFires.Add(m); }
+            FitPlan();
+            if (S.planFires && LdOk && S.crashFires != null && S.crashFires.Length > 0)
+                foreach (var cf in S.crashFires)
+                {
+                    var at = Ld(cf.at); FirePoints.Add(at); FireNames.Add(cf.name);
+                    int n = Mathf.Clamp(Mathf.RoundToInt(S.firePiecesBase + S.firePiecesPerSize * cf.size), 2, 10);
+                    float cm = BuildSmallFire(at, cf.outHour, n); FirePlan.Add($"{n} pieces of {cm:0.0} cm: flames planned to {Mathf.FloorToInt(cf.outHour):00}:{Mathf.RoundToInt((cf.outHour - Mathf.Floor(cf.outHour)) * 60f):00}");
+                }
+            else
             for (int i = 0; i < firesAt.Count && i < S.fires; i++)
             {
-                var at = firesAt[i]; at.y = G(at.x, at.z); FirePoints.Add(at);
+                var at = firesAt[i]; at.y = G(at.x, at.z); FirePoints.Add(at); FireNames.Add("F" + (i + 1));
                 int n = Mathf.Min(firesAt.Count, S.fires), big = Mathf.Clamp(S.bigFires, 0, n); bool isBig = false;
                 for (int k = 0; k < big; k++) if (i == (big <= 1 ? 0 : Mathf.RoundToInt(k * (n - 1) / (float)(big - 1)))) isBig = true;
                 if (isBig) { BuildFire(at, i == 0 ? 2 : 1); FirePlan.Add(i == 0 ? "big (4 logs): to the morning" : "big (2 logs): to the morning"); }
@@ -311,13 +326,49 @@ namespace GE.Survival.CrashWatch
                 }
             }
             // he wakes facing the first fire
-            if (FirePoints.Count > 0)
+            if (ModelFires.Count > 0)
             {
-                var d = Flat(FirePoints[0] - SpawnAt); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                var d = Flat(ModelFires[0] - SpawnAt); float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
                 one.Move.Place(SpawnAt, yaw); if (T.Camera) T.Camera.Yaw = yaw;
             }
             CrashLaid = true;
             if (S.hullNight) { if (hullCo != null) StopCoroutine(hullCo); hullCo = StartCoroutine(LayHullNight()); }
+        }
+
+        // ================= the Level Designer's plan against the laid model (plan metres from the wake spot) =================
+        public readonly List<Vector3> ModelFires = new List<Vector3>();   // the model's own eight fire points, on the ground
+        // the plan's own points: the wake spot (its origin) and the eight fires F1..F8
+        static readonly Vector2[] LdRef = { Vector2.zero, new Vector2(7.2f, -2.4f), new Vector2(16.88f, -3.79f), new Vector2(10.8f, -20f), new Vector2(25f, -16.5f), new Vector2(16.52f, -53.61f), new Vector2(27f, 10f), new Vector2(24.24f, 27.77f), new Vector2(17f, -60f) };
+        Vector2 ldC, wC; float ldCos = 1f, ldSin; bool ldFlip; public float LdFitWorstM { get; private set; } public string LdFitNote { get; private set; } = "";
+
+        public int SolidParts { get; private set; }
+        bool Solid(string n) { if (S.solidParts != null) foreach (var s in S.solidParts) if (!string.IsNullOrEmpty(s) && n.StartsWith(s)) return true; return false; }
+        public bool LdOk => ModelFires.Count >= 8;
+        // the plan laid on the world: the best turn-and-shift (no stretch) of the plan's wake spot and fires onto where they were laid
+        public void FitPlan()
+        {
+            if (!LdOk) return; int n = LdRef.Length; var w = new Vector2[n]; w[0] = new Vector2(SpawnAt.x, SpawnAt.z); for (int i = 1; i < n; i++) w[i] = new Vector2(ModelFires[i - 1].x, ModelFires[i - 1].z);
+            int skip = -1;
+            for (int pass = 0; pass < 2; pass++)
+            {
+            int m = 0; ldC = wC = Vector2.zero; for (int i = 0; i < n; i++) { if (i == skip) continue; ldC += LdRef[i]; wC += w[i]; m++; } ldC /= m; wC /= m; float best = float.MaxValue;
+            foreach (bool flip in new[] { false, true })
+            {
+                float dot = 0f, cross = 0f; for (int i = 0; i < n; i++) { if (i == skip) continue; var a = LdRef[i] - ldC; if (flip) a.y = -a.y; var b = w[i] - wC; dot += a.x * b.x + a.y * b.y; cross += a.x * b.y - a.y * b.x; }
+                float ang = Mathf.Atan2(cross, dot), c = Mathf.Cos(ang), sn = Mathf.Sin(ang), worst = 0f, sum = 0f;
+                for (int i = 0; i < n; i++) { if (i == skip) continue; var a = LdRef[i] - ldC; if (flip) a.y = -a.y; var q = new Vector2(a.x * c - a.y * sn, a.x * sn + a.y * c) + wC; float e = (q - w[i]).magnitude; worst = Mathf.Max(worst, e); sum += e * e; }
+                if (sum < best) { best = sum; ldCos = c; ldSin = sn; ldFlip = flip; LdFitWorstM = worst; }
+            }
+            // one point far off the rest (the plan and the model differ there): fit again without it
+            if (pass == 0) { float far = 0f; int fi = -1; for (int i = 0; i < n; i++) { var q = Ld(LdRef[i]); float e = (new Vector2(q.x, q.z) - w[i]).magnitude; if (e > far) { far = e; fi = i; } } if (far > 3f) skip = fi; else break; }
+            }
+            var sb = new System.Text.StringBuilder(); for (int i = 0; i < n; i++) { var q = Ld(LdRef[i]); sb.Append($"{(i == 0 ? "wake" : "F" + i)} {(new Vector2(q.x, q.z) - w[i]).magnitude:0.0}  "); }
+            LdFitNote = $"the plan against the laid site, m off per point: {sb}(worst of the fitted points {LdFitWorstM:0.0}{(skip >= 0 ? $"; {(skip == 0 ? "wake" : "F" + skip)} left out of the fit, the plan and the model differ there" : "")})";
+        }
+        public Vector3 Ld(Vector2 p)
+        {
+            if (!LdOk) return SpawnAt; var a = p - ldC; if (ldFlip) a.y = -a.y;
+            float x = a.x * ldCos - a.y * ldSin + wC.x, z = a.x * ldSin + a.y * ldCos + wC.y; return new Vector3(x, G(x, z), z);
         }
 
         // ================= WORLD-CW-11: the hull night =================
@@ -327,7 +378,7 @@ namespace GE.Survival.CrashWatch
         public bool HullNightLaid { get; private set; }
         public Vector3 HullBodyAt { get; private set; }   // where he sits or stands, 1.3 m from the fire
         public Vector3 HullFireAt { get; private set; }
-        public Vector3 PileAt { get; private set; }
+        public Vector3 PileAt { get; private set; } public float PileTurnDeg { get; private set; }
         public string HullPart { get; private set; } = "-";
         public string HullNightNote { get; private set; } = "";
         public readonly List<WoodPiece> HullFireWood = new List<WoodPiece>(), PileWood = new List<WoodPiece>();
@@ -395,7 +446,7 @@ namespace GE.Survival.CrashWatch
             body = fireAt = SpawnAt; part = "-"; var sn = one.Snow; var all = HullCells(); var cells = all.FindAll(c => c.part == "HULL_Nose"); if (cells.Count == 0) cells = all;
             float bestSh = -1f, pick = -1f, pickTilt = 9f, bandTilt = 9f, pickSh = -1f, pickClear = 0f, pickBelow = 0f; int pickRank = -1; bool pickLevel = false, pickOk = false;
             // WORLD-CW-12: the way out = toward the site fire point nearest the nose (where the pile is laid)
-            Vector3 mid = Vector3.zero; foreach (var c in cells) mid += c.at; if (cells.Count > 0) mid /= cells.Count; Vector3 outAt = mid; float od = 1e9f; foreach (var fp in FirePoints) { float d2 = Flat(fp - mid).magnitude; if (d2 < od) { od = d2; outAt = fp; } } var shOf = new float[cells.Count];
+            Vector3 mid = Vector3.zero; foreach (var c in cells) mid += c.at; if (cells.Count > 0) mid /= cells.Count; Vector3 outAt = mid; float od = 1e9f; foreach (var fp in ModelFires) { float d2 = Flat(fp - mid).magnitude; if (d2 < od) { od = d2; outAt = fp; } } var shOf = new float[cells.Count];
             for (int i = 0; i < cells.Count; i++) { shOf[i] = cells[i].tall ? (sn ? sn.ShelterAt(cells[i].at, 1.8f) : 1f) : -1f; bestSh = Mathf.Max(bestSh, shOf[i]); }
             var disc = new int[cells.Count]; for (int i = 0; i < cells.Count; i++) disc[i] = -1;
             for (int i = 0; i < cells.Count; i++)
@@ -433,27 +484,43 @@ namespace GE.Survival.CrashWatch
             if (fire.W != w0 || !CrashLaid) yield break;
             if (!PickHullSpot(out var body, out var fAt, out var part)) { HullNightNote = "no standing spot in the hull has room for a fire 1.3 m away: nothing laid"; Debug.LogWarning("CW hull night: " + HullNightNote); yield break; }
             HullBodyAt = body; HullFireAt = fAt; HullPart = part;
-            // the site's own fires near the hull are not laid: their place stays in the lists, with no wood
-            int near = -1; float nd = 1e9f, taken = 0;
+            // a site fire this near the hull fire is not laid: its place stays in the lists, with no wood
+            float taken = 0;
             for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++)
             {
-                float d = Flat(FirePoints[i] - fAt).magnitude; if (d < nd) { nd = d; near = i; }
-                if (d > S.noLogsWithinM) continue;
+                float d = Flat(FirePoints[i] - fAt).magnitude; if (d > S.noLogsWithinM) continue;
                 foreach (var p in FireWood[i]) { fire.W.Pieces.Remove(p); myWood.Remove(p); } FireWood[i].Clear(); taken++;
                 if (i < FirePlan.Count) FirePlan[i] = $"none (the hull night: no site fire within {S.noLogsWithinM:0} m of the hull fire)";
             }
+            // the pile's place goes by the model's own fire points, as before (the way out of the hull was searched toward them)
+            int near = -1; float nd = 1e9f; for (int i = 0; i < ModelFires.Count; i++) { float d = Flat(ModelFires[i] - fAt).magnitude; if (d < nd) { nd = d; near = i; } }
             // the fire: lit pieces crossed at the fire's place
             // laid across his line of sight (side on to him), so no end of a burning piece points at his feet
             var tanF = Flat(fAt - body).sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, Flat(fAt - body).normalized) : Vector3.forward;
             for (int k = 0; k < S.hullFireLit; k++) HullFireWood.Add(WreckWood(true, fAt, Quaternion.Euler(0f, k % 2 == 0 ? -12f : 12f, 0f) * tanF));
             // the pile: at the nearest fire point if it is near enough, else on the way to it
             var pile = fAt + Flat(body - fAt).normalized * S.pileMaxM;
-            if (near >= 0) { var to = Flat(FirePoints[near] - fAt); pile = nd <= S.pileMaxM && nd >= S.pileMinM ? FirePoints[near] : fAt + to.normalized * Mathf.Clamp(6.5f, S.pileMinM, Mathf.Max(S.pileMinM, S.pileMaxM)); }
+            if (near >= 0) { var to = Flat(ModelFires[near] - fAt); pile = nd <= S.pileMaxM && nd >= S.pileMinM ? ModelFires[near] : fAt + to.normalized * Mathf.Clamp(6.5f, S.pileMinM, Mathf.Max(S.pileMinM, S.pileMaxM)); }
+            // WORLD-CW-18: never beside a burning site fire: the same distance from the hull fire, turned the least that clears every laid fire
+            PileTurnDeg = 0f;
+            {
+                float Clear(Vector3 q) { float m = 1e9f; for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++) if (FireWood[i].Count > 0) m = Mathf.Min(m, Flat(FirePoints[i] - q).magnitude); return m; }
+                if (Clear(pile) < S.pileFromFireM)
+                {
+                    var arm = Flat(pile - fAt); bool ok = false;
+                    for (int k = 1; k <= 12 && !ok; k++) foreach (float sg in new[] { 1f, -1f })
+                    {
+                        var q = fAt + Quaternion.Euler(0f, sg * k * 15f, 0f) * arm; q.y = G(q.x, q.z);
+                        if (Clear(q) < S.pileFromFireM || Physics.CheckSphere(q + Vector3.up * 0.9f, 0.5f, ~0, QueryTriggerInteraction.Ignore) || Physics.Linecast(fAt + Vector3.up * 0.9f, q + Vector3.up * 0.9f, ~0, QueryTriggerInteraction.Ignore) && Flat(q - body).magnitude > Flat(fAt - body).magnitude + arm.magnitude) continue;
+                        pile = q; PileTurnDeg = sg * k * 15f; ok = true; break;
+                    }
+                }
+            }
             pile.y = G(pile.x, pile.z); PileAt = pile;
             var along = Flat(pile - fAt).sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, Flat(pile - fAt).normalized) : Vector3.forward;
             for (int k = 0; k < S.pilePieces; k++) PileWood.Add(WreckWood(false, pile + Flat(pile - fAt).normalized * ((k % 4) * 0.06f - 0.09f), along));
             HullNightLaid = true;
-            HullNightNote = $"hull fire in {part} (floor under it and the step to his place: {HullFloorTiltM * 100f:0} cm; {HullFloorNote}): {S.hullFireLit} lit pieces of {S.wreckWoodCm} cm x {S.wreckWoodLenM} m; pile of {S.pilePieces} at {Flat(pile - fAt).magnitude:0.0} m from the hull fire, {Flat(pile - body).magnitude:0.0} m from his place{(near >= 0 ? $" (fire point F{near + 1}, {nd:0.0} m from the hull fire)" : "")}; {taken:0} site fires within {S.noLogsWithinM:0} m not laid";
+            HullNightNote = $"hull fire in {part} (floor under it and the step to his place: {HullFloorTiltM * 100f:0} cm; {HullFloorNote}): {S.hullFireLit} lit pieces of {S.wreckWoodCm} cm x {S.wreckWoodLenM} m; pile of {S.pilePieces} at {Flat(pile - fAt).magnitude:0.0} m from the hull fire, {Flat(pile - body).magnitude:0.0} m from his place{(near >= 0 ? $" (the model's fire point {near + 1}, {nd:0.0} m from the hull fire{(Mathf.Abs(PileTurnDeg) > 0.1f ? $"; turned {PileTurnDeg:0} degrees about the hull fire to stay {S.pileFromFireM:0} m clear of a burning site fire" : "")})" : "")}; {taken:0} site fires within {S.noLogsWithinM:0} m not laid";
             Debug.Log("CW hull night: " + HullNightNote);
         }
         // ================= WORLD-CW-11: the axe by the wake spot (story v5, director 12-19) =================
@@ -474,8 +541,10 @@ namespace GE.Survival.CrashWatch
             Transform pt = Find(crashRoot, "PT_Axe"), haft = Find(crashRoot, "MRK_Axe_Haft"), head = Find(crashRoot, "MRK_Axe_Head");
             if (!haft && !head) { axeNone = true; AxeNote = "the model has no axe marker (MRK_Axe_*): no axe laid"; Debug.LogWarning("CW axe: " + AxeNote); return; }
             Vector3 src = pt ? pt.position : (haft ? haft : head).position; float d0 = Flat(src - SpawnAt).magnitude;
-            Vector3 view = FirePoints.Count > 0 && Flat(FirePoints[0] - SpawnAt).sqrMagnitude > 0.01f ? Flat(FirePoints[0] - SpawnAt).normalized : Vector3.forward;
+            Vector3 view = ModelFires.Count > 0 && Flat(ModelFires[0] - SpawnAt).sqrMagnitude > 0.01f ? Flat(ModelFires[0] - SpawnAt).normalized : Vector3.forward;
             Vector3 at = d0 <= S.axeWithinM ? src : SpawnAt + Quaternion.Euler(0f, 25f, 0f) * view * Mathf.Min(2.2f, S.axeWithinM);
+            // CW-18: never in a crash fire (the plan's wake fire F1 burns right by him): turned about him until it is clear
+            for (int k = 1; k <= 12; k++) { float near = 1e9f; foreach (var f in FirePoints) near = Mathf.Min(near, Flat(f - at).magnitude); if (near >= S.axeFromFireM) break; float a = (k % 2 == 1 ? 1f : -1f) * 30f * ((k + 1) / 2); at = SpawnAt + Quaternion.Euler(0f, 25f + a, 0f) * view * Mathf.Min(2.2f, S.axeWithinM); }
             at.y = G(at.x, at.z);
             var go = new GameObject("Axe on the snow (CW-11: the Loop's axe as a dropped bundle; look = the LD marker MRK_Axe)").transform; go.SetParent(crashRoot, true); go.position = at;
             foreach (var m in new[] { haft, head })
@@ -499,7 +568,7 @@ namespace GE.Survival.CrashWatch
         public int CharredTrunks { get; private set; }
         public float ZoneDist(Vector3 p)
         {
-            float d = Flat(p - SpawnAt).magnitude; foreach (var f in FirePoints) d = Mathf.Min(d, Flat(p - f).magnitude);
+            float d = Flat(p - SpawnAt).magnitude; foreach (var f in ModelFires) d = Mathf.Min(d, Flat(p - f).magnitude);
             if (HullNightLaid) d = Mathf.Min(d, Flat(p - HullFireAt).magnitude); return d;
         }
         Transform charRoot; Material charMat; WoodAxe axe13; float treeT;
@@ -550,7 +619,7 @@ namespace GE.Survival.CrashWatch
             }
         }
         // a small fire: four pieces of one thickness, chosen by the wood fire's own burn rule so the flames die near the hour, on two sticks
-        float BuildSmallFire(Vector3 at, float outHour)
+        float BuildSmallFire(Vector3 at, float outHour, int pieces = 4)
         {
             var W = fire.W.Set; var c = one.DaySettings.clock; float hoursOn = Mathf.Repeat(outHour - S.startHour, 24f), playS = hoursOn / 12f * DayClock.NightS(c);
             float flameShare = 1f - Mathf.Sqrt(Mathf.Clamp01(W.emberShare)); // the flame dies at emberShare of the wood left (a square-root burn-down)
@@ -561,7 +630,7 @@ namespace GE.Survival.CrashWatch
             {
                 var p = fire.W.MakeOf(k, thick, len, 0.1f, at, at + Vector3.forward * len); fire.W.Pieces.Add(p); fire.PlaceAt(p, at + off, Quaternion.Euler(0f, yaw, 0f) * Vector3.forward); list.Add(p);
             }
-            for (int k = 0; k < 4; k++) Put(cm >= 8f ? "log" : "branch", cm, cm >= 8f ? 0.45f : 0.7f, k % 2 == 0 ? 0f : 90f, new Vector3((k % 2 - 0.5f) * 0.12f, 0f, (k / 2 - 0.5f) * 0.12f));
+            for (int k = 0; k < pieces; k++) Put(cm >= 8f ? "log" : "branch", cm, cm >= 8f ? 0.45f : 0.7f, k < 4 ? (k % 2 == 0 ? 0f : 90f) : 45f + 90f * (k % 2) + 22f * (k / 2 - 2), k < 4 ? new Vector3((k % 2 - 0.5f) * 0.12f, 0f, (k / 2 - 0.5f) * 0.12f) : Vector3.zero);
             Put(bed < 1.5f ? "twig" : "stick", bed, 0.7f, 45f, Vector3.zero); Put(bed < 1.5f ? "twig" : "stick", bed, 0.7f, 135f, Vector3.zero);
             foreach (var p in list) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Heat = 1f; g.Charred = true; g.S = SegState.Burning; p.S[i] = g; }
             myWood.AddRange(list); FireWood.Add(list); return cm;

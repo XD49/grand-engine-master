@@ -1,44 +1,47 @@
 === WORLD-CW-17 the first patrol, seed 3 (he leaves the axe) ===  start 20:00
-  ok   the plan's fire points are there (8 fires)
+  ok   the plan's fire points are there (9 fires)
   ok   the plan against the laid site, m off per point: wake 0.0  F1 0.0  F2 0.0  F3 0.0  F4 0.0  F5 22.1  F6 0.0  F7 0.0  F8 0.0  (worst of the fitted points 0.0; F5 left out of the fit, the plan and the model differ there)
   ok   5 ammo cases laid, 5 with Art's closed and open models (closed showing; a closed case stands 0.28 m high)
-      the tail case lies at the model's own tail marker, 19 m from the plan's tail place
+      the tail case lies at the model's own tail marker, 1 m from the plan's tail place
       case the hold: 19 m from the wake spot, 10 m from the nearest crash fire, its middle +0.14 m over the snow surface (the snow lies 0.06 m deep there)
       case the tail: 45 m from the wake spot, 11 m from the nearest crash fire, its middle +0.61 m over the snow surface (the snow lies 0.67 m deep there)
       case thrown, north-east: 47 m from the wake spot, 16 m from the nearest crash fire, its middle +0.14 m over the snow surface (the snow lies 0.35 m deep there)
       case thrown, south-west: 43 m from the wake spot, 37 m from the nearest crash fire, its middle +0.14 m over the snow surface (the snow lies 0.34 m deep there)
       case thrown, east: 62 m from the wake spot, 36 m from the nearest crash fire, its middle +0.14 m over the snow surface (the snow lies 0.35 m deep there)
   ok   he wakes with the rifle: 45 in the magazine, 1 spare, 1.0 s after waking
-  20:01 (1 s after waking): Clear, open wind 1.2, air -2.2 C, on him feels 24.6 C (fire heat +26.9), warmth +2.56/s
+  20:01 (1 s after waking): Clear, open wind 1.2, air -2.3 C, on him feels 28.4 C (fire heat +30.6), warmth +2.95/s
   ok   key 1: the rifle goes away and bar slot 1 is picked (True); key 1 again: hands empty, the rifle is out (rifle out True, slot -1)
-  20:13 (11 s after waking): Clear, open wind 0.5, air -13.9 C, on him feels 17.5 C (fire heat +31.4), warmth +1.82/s
-  20:25 (21 s after waking): Clear, open wind 0.5, air -14.4 C, on him feels 16.9 C (fire heat +31.3), warmth +1.76/s
-  20:37 (31 s after waking): Clear, open wind 0.5, air -14.8 C, on him feels 16.4 C (fire heat +31.2), warmth +1.70/s
-  20:49 (41 s after waking): Clear, open wind 0.5, air -15.2 C, on him feels 15.8 C (fire heat +31.1), warmth +1.65/s
-  21:01 (51 s after waking): Clear, open wind 0.5, air -15.6 C, on him feels 15.3 C (fire heat +30.9), warmth +1.59/s
-  21:13 (61 s after waking): Clear, open wind 0.5, air -16.0 C, on him feels 14.7 C (fire heat +30.7), warmth +1.53/s
-  21:25 (71 s after waking): Clear, open wind 0.5, air -16.4 C, on him feels 14.2 C (fire heat +30.6), warmth +1.48/s
+  20:13 (11 s after waking): Clear, open wind 0.5, air -13.9 C, on him feels 19.1 C (fire heat +33.0), warmth +1.99/s
+  20:25 (21 s after waking): Clear, open wind 0.5, air -14.4 C, on him feels 18.7 C (fire heat +33.0), warmth +1.94/s
+  20:37 (31 s after waking): Clear, open wind 0.5, air -14.8 C, on him feels 18.2 C (fire heat +33.0), warmth +1.89/s
+  20:49 (41 s after waking): Clear, open wind 0.5, air -15.2 C, on him feels 17.8 C (fire heat +33.0), warmth +1.85/s
+  21:01 (51 s after waking): Clear, open wind 0.5, air -15.6 C, on him feels 17.4 C (fire heat +33.0), warmth +1.81/s
+  21:13 (61 s after waking): Clear, open wind 0.5, air -16.0 C, on him feels 17.0 C (fire heat +33.0), warmth +1.77/s
+  21:25 (71 s after waking): Clear, open wind 0.5, air -16.4 C, on him feels 16.6 C (fire heat +33.0), warmth +1.73/s
   ok   the first patrol appears 75.0 s after waking (wanted 75.0: 45 s after the axe at -1.0, or 75 s after waking), the clock 21:30
-  ok   3 of 3 came, 69 m from him, 33 m from the nearest crash fire; health 20; speed (his walk x 0.92-1.08 ; snow slows them as it slows him); bite 8 per 1.1 s within 1.35 m; fire role off
-      the patrol appears 12 deg off the line from him to the nose fire F7; F7 is 34 m from them, F6 42 m
-    00 s: alive 3, chasing 0, nearest 69.9 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.46/s)
-    05 s: alive 3, chasing 0, nearest 61.3 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.43/s)
-    10 s: alive 3, chasing 0, nearest 52.7 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.41/s)
-    15 s: alive 3, chasing 0, nearest 44.0 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.38/s)
-    20 s: alive 3, chasing 0, nearest 35.8 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.35/s)
-    25 s: alive 3, chasing 0, nearest 29.8 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.32/s)
-    30 s: alive 1, chasing 0, nearest 25.5 m, shots 6, hits 4, kills 2, magazine 39 + 1, health 100, warmth 100 (+1.30/s)
-    35 s: alive 1, chasing 1, nearest 16.3 m, shots 26, hits 4, kills 2, magazine 19 + 1, health 100, warmth 100 (+1.27/s)
-  their walk speed read 2.18 m/s, so they run at 2.00-2.35 m/s. The fight: they were within 25 m 28.3 s after appearing; first shot 28.5 s; all dead 37.0 s (a fight of 8.5 s); shots 35, hits 5, kills 3; rounds left 10 + 1 spare (of 1); nearest they came 12.5 m; first bite -1.0 s; health 100 -> lowest 100; warmth 100 -> 100; ran dry False
-  heard and seen: the cue sounded 1 time(s) as they appeared; the legs reached loudness 0.15 (of 1) 0.0 s after they appeared, with the nearest 70 m off (the loudest they got: far 0.52, near 0.68); they passed 1.1 m from the nose fire F7 at 21.3 s and 1.7 m from F6 at 27.5 s (those fires now give 0.0 and 0.0 kW)
+  ok   3 of 3 came, 69 m from him, 32 m from the nearest crash fire; health 20; speed (his walk x 0.92-1.08 ; snow slows them as it slows him); bite 8 per 1.1 s within 1.35 m; fire role off
+      the patrol appears 9 deg off the line from him to the nose fire F7; F7 is 33 m from them, F6 45 m
+    00 s: alive 3, chasing 0, nearest 69.9 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.71/s)
+    05 s: alive 3, chasing 0, nearest 61.9 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.70/s)
+    10 s: alive 3, chasing 0, nearest 53.9 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.68/s)
+    15 s: alive 3, chasing 0, nearest 46.2 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.66/s)
+    20 s: alive 3, chasing 0, nearest 37.7 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.64/s)
+    25 s: alive 3, chasing 0, nearest 30.1 m, shots 0, hits 0, kills 0, magazine 45 + 1, health 100, warmth 100 (+1.63/s)
+    30 s: alive 2, chasing 1, nearest 23.1 m, shots 8, hits 1, kills 1, magazine 37 + 1, health 100, warmth 100 (+1.61/s)
+    35 s: alive 1, chasing 1, nearest 19.3 m, shots 28, hits 3, kills 2, magazine 17 + 1, health 100, warmth 100 (+1.59/s)
+    40 s: alive 1, chasing 1, nearest 13.4 m, shots 45, hits 4, kills 2, magazine 0 + 1, health 100, warmth 100 (+1.58/s)
+  their walk speed read 2.18 m/s, so they run at 2.00-2.35 m/s. The fight: they were within 25 m 27.7 s after appearing; first shot 28.0 s; all dead 41.5 s (a fight of 13.5 s); shots 48, hits 5, kills 3; rounds left 42 + 0 spare (of 1); nearest they came 11.7 m; first bite -1.0 s; health 100 -> lowest 100; warmth 100 -> 100; ran dry False
+  heard and seen: the cue sounded 1 time(s) as they appeared; the legs reached loudness 0.15 (of 1) 0.0 s after they appeared, with the nearest 70 m off (the loudest they got: far 0.47, near 0.23); they passed 1.2 m from the nose fire F7 at 19.8 s and 0.8 m from F6 at 27.3 s (those fires now give 15.0 and 13.7 kW)
   ok   they are announced: the cue sounded and they passed within 12 m of the nose fire
+  the legs as heard at his ear (the lowest loudness while the nearest one was in each 5 m band, far to near, all of them alive; near legs take over inside 12 m): 65-70 m: 0.25; 60-65 m: 0.25; 55-60 m: 0.27; 50-55 m: 0.30; 45-50 m: 0.32; 40-45 m: 0.34; 35-40 m: 0.36; 30-35 m: 0.38; 25-30 m: 0.40; 20-25 m: 0.42; 
+  ok   they never go quiet as they come: lowest 0.25, the biggest fall from one band to the next nearer 0.00
   ok   all of the patrol are shot and he lives
-  22:14 (112 s after waking): Clear, open wind 0.5, air -17.6 C, on him feels 12.1 C (fire heat +29.7), warmth +1.26/s
-  ok   the case shows open after the take; a tap of F at the case in the hold (he stands 1.2 m from it): spare magazines 1 -> 2; the case is empty now (1 taken); the game said: took 1 rifle magazine (2 spare)
+  22:19 (117 s after waking): Clear, open wind 0.5, air -17.7 C, on him feels 15.1 C (fire heat +32.9), warmth +1.57/s
+  ok   the case shows open after the take; a tap of F at the case in the hold (he stands 1.2 m from it): spare magazines 0 -> 1; the case is empty now (1 taken); the game said: took 1 rifle magazine, powder tin (1 spare)
   ok   a second tap at the empty case gives nothing
   the hold's roof at fight spot 1: the first surface from above is 4.08 m over the ground (HULL_Mid); the hold's floor there 0.05 m; the mid hull's highest point 4.22 m; a Space climb takes a ledge from 0.35 to 1.10 m
   the stand: 6 thin dead trees (15 cm at the butt, 4.0 m) around a spot 115 m from the wake spot, 114 m from the nearest crash fire; ground rise over 10 m there 0.3 m; 90 places looked at
   ok   6 of 6 stand trees planted; 6 are in the axe's list after the cleared zone's own pass; 100-114 m from the nearest crash fire or the wake spot; 0 inside the zone; the axe's list holds 6 trees in all
-  ok   a stand tree is felled by the axe's own strike: 4 strikes (it needs 4); wood pieces in the world 491 -> 497
-  ok   a group on route B (3 came); at 00:20 they lose him and walk off: chasing 0, their summed distance from him 213 -> 225 m, 3 alive
+  ok   a stand tree is felled by the axe's own strike: 4 strikes (it needs 4); wood pieces in the world 524 -> 530
+  ok   a group on route B (3 came); at 00:20 they lose him and walk off: chasing 0, their summed distance from him 215 -> 245 m, 3 alive
 RESULT cw19 seed 3: PASS
