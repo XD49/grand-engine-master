@@ -93,10 +93,60 @@ namespace GE.Survival.AnimMix
         Vector3 lowAt;
         /// <summary>What a metre on a slope costs now, up or sideways</summary>
         public float SlopeMetreCost => Body && Body.Settings ? Body.Settings.climb.staminaPerMetreUp * Body.Settings.climb.handsStaminaMul * S.slopeCost : 0f;
+        // B22 (Coder 2's real keys: the row said 0.50 a metre, up cost 0.75, sideways 0.6, down 0.36). His hold point wavers a few cm up, down and sideways on the rock
+        // as he goes, and every waver up or sideways was paid for. Height and the way sideways are paid past a slack of LowSlack only: wavering inside it is free
+        // sideways his hips swing about 20 cm with every reach: the slack there is wider
+        const float LowSlack = 0.12f, LowSlackSide = 0.25f;
+        float paidY, latS, latLo, latHi;
+        /// <summary>For the gate: the stamina paid for height and for the way sideways on slopes, and how often the count began anew</summary>
+        public float LowPaidUp, LowPaidSide;
+        public int LowResets;
+        void LowPay(float rate)
+        {
+            float y = Hips.y;
+            if (float.IsNaN(lowY) || Now != Mode.On)
+            {
+                lowY = y;
+                paidY = y;
+                lowAt = Hips;
+                LowResets++;
+                latS = 0f;
+                latLo = -LowSlackSide * 0.5f;
+                latHi = LowSlackSide * 0.5f;
+                return;
+            }
+            lowY = y;
+            if (y > paidY)
+            {
+                Drain((y - paidY) * rate);
+                LowPaidUp += (y - paidY) * rate;
+                paidY = y;
+            }
+            else if (y < paidY - LowSlack) paidY = y + LowSlack;
+            var ax = Vector3.Cross(U, N);
+            float step = ax.sqrMagnitude > 1e-6f ? Vector3.Dot(Hips - lowAt, ax.normalized) : 0f;
+            lowAt = Hips;
+            // a jump of the point is no climbing
+            if (Mathf.Abs(step) >= 0.5f) return;
+            latS += step;
+            if (latS > latHi)
+            {
+                Drain((latS - latHi) * rate);
+                LowPaidSide += (latS - latHi) * rate;
+                latHi = latS;
+                latLo = latS - LowSlackSide;
+            }
+            else if (latS < latLo)
+            {
+                Drain((latLo - latS) * rate);
+                LowPaidSide += (latLo - latS) * rate;
+                latLo = latS;
+                latHi = latS + LowSlackSide;
+            }
+        }
         bool LowDrain(Vector2 m, float dt)
         {
-            if (!OnSlope || !Body || Now == Mode.Push || !Body.Settings) { lowY = float.NaN; return false; } var c = Body.Settings.climb; var r = Body.Settings.stamina; float y = Hips.y; if (float.IsNaN(lowY) || Now != Mode.On) { lowY = y; lowAt = Hips; } { var ax = Vector3.Cross(U, N); float sd = ax.sqrMagnitude > 1e-6f ? Mathf.Abs(Vector3.Dot(Hips - lowAt, ax.normalized)) : 0f; if (Now == Mode.On && sd < 0.5f) Drain(sd * c.staminaPerMetreUp * c.handsStaminaMul * S.slopeCost); lowAt = Hips; }
-            if (y > lowY) { if (Now == Mode.On) Drain((y - lowY) * c.staminaPerMetreUp * c.handsStaminaMul * S.slopeCost); lowY = y; } else lowY = y;
+            if (!OnSlope || !Body || Now == Mode.Push || !Body.Settings) { lowY = float.NaN; return false; } var c = Body.Settings.climb; var r = Body.Settings.stamina; LowPay(c.staminaPerMetreUp * c.handsStaminaMul * S.slopeCost);
             if (m == Vector2.zero && Now == Mode.On) { Body.Stamina = Mathf.Min(Mathf.Max(Body.Stamina, Mathf.Min(Body.Top, r.max)), Body.Stamina + r.refillRest * c.handsRestRegen * dt); if (Body.Exhausted && Body.Stamina >= r.recoverAt) Body.Exhausted = false; }
             return true;
         }

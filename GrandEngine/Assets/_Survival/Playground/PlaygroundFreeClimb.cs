@@ -212,7 +212,11 @@ namespace GE.Survival.Playground
             GUI.Label(new Rect(20, hy + 26f, helpW + 4f, 46), help, style);
             GUI.Label(new Rect(20, hy + 70f, helpW, 24), Climb.Able ? $"{Climb.Note}   stamina {(b ? b.Stamina : 0f):0}   health {Health:0}{HurtNote}" : "", style);
             if (!Climb.Able && !s.slope || Cursor.lockState == CursorLockMode.Locked) return;
-            float y = Mathf.Max(60f, Mathf.Min(316f, hy - 526f)); GUI.Box(new Rect(10, y, 560, 518), ""); y += 6f; // the mouse is free (Tab): the live settings
+            // B22 (Coder 2: the walker's CLIMB YARD box lay over 'tire him'): the live settings stand at the right edge of the screen
+            GUI.BeginGroup(new Rect(Mathf.Max(640f, Screen.width - 580f), 0f, 580f, Screen.height));
+            try
+            {
+            float y = Mathf.Max(120f, Mathf.Min(316f, hy - 526f)); GUI.Box(new Rect(10, y, 560, 518), ""); y += 6f; // the mouse is free (Tab): the live settings
             rowStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = false };
             // the label had 230 px: two of them wrapped and hid their value
             void Row(string n, ref float v, float lo, float hi) { GUI.Label(new Rect(20, y, 330, 22), $"{n}: {v:0.00}", rowStyle); v = GUI.HorizontalSlider(new Rect(355, y + 6f, 200, 16), v, lo, hi); y += 22f; }
@@ -222,8 +226,13 @@ namespace GE.Survival.Playground
             Row("stamina a second, moving", ref s.drainMove, 0f, 30f); Row("stamina a second, holding", ref s.drainHold, 0f, 15f); Row("stamina for a lunge", ref s.lungeCost, 0f, 50f); Row("stamina for a catch, at no speed", ref s.catchCost, 0f, 40f); Row("drain x when cold (1 = off)", ref s.coldMul, 1f, 4f); Row("drain x in a 15 m/s wind (1 = off)", ref s.windMul, 1f, 4f);
             Row("speed up", ref s.rateUp, 0.5f, 2.5f); Row("speed down", ref s.rateDown, 0.5f, 2.5f); Row("speed sideways", ref s.rateSide, 0.5f, 2.5f); Row("slide speed, m/s", ref s.slideSpeed, 0.5f, 6f); Row("loose snow refused from, m", ref s.looseSnowMax, 0f, 1f); Row("overhang refused from, deg", ref s.overhangDeg, 60f, 120f);
             s.slope = GUI.Toggle(new Rect(20, y, 420, 22), s.slope, " climbing instead of the crawl (M)"); y += 22f; if (!s.slope) return;
-            float from = Climb.SlopeFrom, was = from; Row("walking ends, climbing begins, deg", ref from, 40f, 56f); if (Mathf.Abs(from - was) > 0.01f) s.slopeFrom = from; Row("bare hands hold up to, deg", ref s.bareTo, 45f, 90f); Row($"slope: stamina x (now {Climb.SlopeMetreCost:0.00} a metre, up or sideways)", ref s.slopeCost, 0f, 5f); Row("low band: speed x", ref s.slopeRate, 0.4f, 1.6f);
+            float from = Climb.SlopeFrom, was = from; Row("walking ends, climbing begins, deg", ref from, 40f, 56f); if (Mathf.Abs(from - was) > 0.01f) s.slopeFrom = from; Row("bare hands hold up to, deg", ref s.bareTo, 45f, 90f); Row($"slope: stamina x (now {Climb.SlopeMetreCost:0.00} a metre of height or sideways; down is free)", ref s.slopeCost, 0f, 5f); Row("low band: speed x", ref s.slopeRate, 0.4f, 1.6f);
             s.slopeNeedsGear = GUI.Toggle(new Rect(20, y, 260, 22), s.slopeNeedsGear, " low band needs the gear"); s.slopePacked = GUI.Toggle(new Rect(290, y, 260, 22), s.slopePacked, " packed snow holds him too"); y += 22f; s.tiredTumbles = GUI.Toggle(new Rect(20, y, 530, 22), s.tiredTumbles, " out of stamina on a slope: he goes down it and is hurt (off: he rests)"); y += 22f; s.fallClips = GUI.Toggle(new Rect(20, y, 530, 22), s.fallClips, " out of stamina: shown with the fall clips (roll, flat landing, get-up)"); y += 22f; s.tiredWarns = GUI.Toggle(new Rect(20, y, 530, 22), s.tiredWarns, " his body warns under 50 / 30 / 14 stamina (shake, hard shake, a boot slips)");
+            }
+            finally
+            {
+                GUI.EndGroup();
+            }
         }
     }
 }

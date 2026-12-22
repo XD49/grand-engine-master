@@ -70,6 +70,7 @@ namespace GE.Survival.AnimMix
         {
             if (lieBound) return true;
             if (lieTried) return false;
+            if (bone == null || !hips) return false;
             lieTried = true;
             lieClip = new[] { S.Get("fc tumble roll"), S.Get("fc fall flat"), S.Get("fc get up face") };
             foreach (var c in lieClip)
@@ -87,11 +88,10 @@ namespace GE.Survival.AnimMix
                 liePlay[i].SetSpeed(0);
                 lieMix.ConnectInput(i, liePlay[i], 0);
             }
-            lieOut = AnimationPlayableOutput.Create(lieGraph, "FreeClimbFall", Mix.Anim);
-            // over the hold's own output
-            UnityEngine.Experimental.Animations.AnimationPlayableOutputExtensions.SetSortingOrder(lieOut, 1001);
+            DollMake();
+            lieOut = AnimationPlayableOutput.Create(lieGraph, "FreeClimbFall", dollAnim);
             lieOut.SetSourcePlayable(lieMix);
-            lieOut.SetWeight(0f);
+            lieOut.SetWeight(1f);
             lieGraph.Play();
             lieBound = true;
             return true;
@@ -99,6 +99,49 @@ namespace GE.Survival.AnimMix
         void LieDestroy()
         {
             if (lieGraph.IsValid()) lieGraph.Destroy();
+            if (doll) Destroy(doll);
+        }
+
+        // B22 (the knee whip, Coder 2's real keys: a leg flicks through his body, 57 to 142 cm in a frame). It is not in the clips and not in their FBX
+        // (the FBX's knees: 15 cm in 1/30 s at most). The walker's animation has 'foot IK' on in its states, and the animator solves that on the last pose
+        // of the frame, whoever gave it: on the fall's clips too, toward where the walker's own clip has his feet. Measured on 'fc get up face' at 3.03 s,
+        // before any IK of ours: 50 cm in a frame over the walker's animation, 2 cm with it taken off.
+        // So the fall's clips play on a skeleton of their own, with no other animation on it, and his joints are taken from there
+        GameObject doll;
+        Animator dollAnim;
+        Transform[] dollBone;
+        Transform dollHips;
+        void DollMake()
+        {
+            var a = Mix.Anim.transform;
+            doll = new GameObject("FreeClimbFallDoll");
+            doll.hideFlags = HideFlags.DontSave;
+            doll.transform.localScale = a.lossyScale;
+            var map = new System.Collections.Generic.Dictionary<Transform, Transform>();
+            DollCopy(a, doll.transform, map);
+            dollAnim = doll.AddComponent<Animator>();
+            dollAnim.avatar = Mix.Anim.avatar;
+            dollAnim.applyRootMotion = false;
+            dollAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            dollBone = new Transform[bone.Length];
+            for (int i = 0; i < bone.Length; i++) dollBone[i] = map[bone[i]];
+            dollHips = map[hips];
+            dollAnim.enabled = false;
+        }
+        static void DollCopy(Transform from, Transform to, System.Collections.Generic.Dictionary<Transform, Transform> map)
+        {
+            foreach (Transform c in from)
+            {
+                var g = new GameObject(c.name);
+                g.hideFlags = HideFlags.DontSave;
+                var x = g.transform;
+                x.SetParent(to, false);
+                x.localPosition = c.localPosition;
+                x.localRotation = c.localRotation;
+                x.localScale = c.localScale;
+                map[c] = x;
+                DollCopy(c, x, map);
+            }
         }
 
         // B18 (Coder 2's real-key pass: off face 90 he went from the wall pose to lying flat in the air in 0.1 s).
@@ -208,6 +251,7 @@ namespace GE.Survival.AnimMix
                 }
             }
             if (!lieBound) return;
+            dollAnim.enabled = lying != Lie.None || lieK > 0f;
             int want = lying == Lie.Land || lying == Lie.Air ? FlatC : lying == Lie.GetUp ? UpC : RollC;
             float kTo = lying != Lie.None ? 1f : 0f;
             lieK = Mathf.MoveTowards(lieK, kTo, dt / (lying == Lie.Air ? 0.35f : lying == Lie.Land ? 0.28f : lying == Lie.None ? 0.25f : lying == Lie.Roll ? 0.4f : 0.2f));
@@ -219,11 +263,7 @@ namespace GE.Survival.AnimMix
                     lieMix.SetInputWeight(i, lieW[i]);
                 }
             }
-            if (lying == Lie.None)
-            {
-                lieOut.SetWeight(Mathf.SmoothStep(0f, 1f, lieK));
-                return;
-            }
+            if (lying == Lie.None) return;
             // no gun, no jump and no dive from the ground (not in the air: there the move rules would forget the height he fell from)
             if (lying != Lie.Air) MoveAct.KnockedUntil = Mathf.Max(MoveAct.KnockedUntil, Time.time + 0.1f);
             var feet = Player.transform.position;
@@ -235,7 +275,6 @@ namespace GE.Survival.AnimMix
                 LieEnd();
                 fallOut = false;
                 lieK = 0f;
-                lieOut.SetWeight(0f);
                 return;
             }
             if (LedgeFind.Ray(Q, feet + Vector3.up * 0.6f, Vector3.down, 1.6f, out var h))
@@ -289,7 +328,6 @@ namespace GE.Survival.AnimMix
             float fr = rollPh - Mathf.Floor(rollPh);
             lieAt[RollC] = Mathf.Lerp(RollFrom, RollTo, fr);
             for (int i = 0; i < 3; i++) liePlay[i].SetTime(Mathf.Min(lieAt[i], lieClip[i].clip.length - 0.001f));
-            lieOut.SetWeight(Mathf.SmoothStep(0f, 1f, lieK));
         }
         void UpBegin()
         {
@@ -337,9 +375,16 @@ namespace GE.Survival.AnimMix
                 sum += lieW[i];
             }
             if (sum > 1e-4f) off /= sum;
-            var local = Quaternion.Inverse(A.rotation) * (hips.position - A.position) - off;
+            // his joints, from the skeleton the clips play on
+            var D = doll.transform;
+            for (int i = 0; i < bone.Length; i++)
+            {
+                if (bone[i] == hips) continue;
+                bone[i].localRotation = Quaternion.Slerp(bone[i].localRotation, dollBone[i].localRotation, k);
+            }
+            var local = Quaternion.Inverse(D.rotation) * (dollHips.position - D.position) - off;
             var p = ground + frame * local;
-            var r = frame * Quaternion.Inverse(A.rotation) * hips.rotation;
+            var r = frame * Quaternion.Inverse(D.rotation) * dollHips.rotation;
             hips.SetPositionAndRotation(Vector3.Lerp(hips.position, p, k), Quaternion.Slerp(hips.rotation, r, k));
             return true;
         }

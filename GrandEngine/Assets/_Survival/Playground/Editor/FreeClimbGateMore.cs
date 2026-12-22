@@ -180,6 +180,152 @@ namespace GE.Survival.Playground.EditorTools
                 yield return ToTop("ridge 60, from the far side", PlaygroundFreeClimb.RidgeFoot + Vector3.forward * (2f * PlaygroundFreeClimb.RidgeH / Mathf.Tan(60f * Mathf.Deg2Rad) + 0.9f), Vector3.back, float.NaN); if (H.Player.transform.position.z > PlaygroundFreeClimb.FootZ + 0.5f) Fail("ridge, from the far side: not over it");
                 foreach (var (name, foot) in new[] { ("spire", PlaygroundFreeClimb.SpireFoot), ("overhang", PlaygroundFreeClimb.OverhangFoot) }) { yield return Attach(foot + Vector3.back * 0.9f, Vector3.forward); float felt = 0f; yield return Go(12f, () => { felt = F.FeelW > 0.99f ? felt + Time.deltaTime : 0f; return !F.OnWall || felt > 1.9f; }); string note = F.Note; bool sign = felt > 1.9f; float y = F.Hips.y; Mv(0f, 0f); yield return Go(0.5f); bool stops = F.FeelW < 0.1f; Mv(0f, -1f); yield return Go(10f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f); Log($"   {name}: {(sign ? "the sign" : "NO SIGN")} at hips {y:0.0} m ({F.Way}; {note}), the sign {(stops ? "ends" : "GOES ON")} when W is let go, climbs down again"); if (!sign || !stops) Fail($"{name}: no sign, or it goes on ({note}; {F.Way})"); Check(name + ": up to the sign, down", rec, float.NaN); }
             }
+            if (Want("clips"))
+            {
+                // B22 (the Lead, 12-23): the fall's clips stepped raw on his body: no blend, no IK, nothing of the climb. Is the knee whip in the clip?
+                Log("-- the fall's clips, raw on his body (no blend, no IK): the most a joint moves against his hips in one step of 1/60 s");
+                yield return Put(Foot(f90) + Vector3.back * 4f, Vector3.forward);
+                var an = H.Mix.Anim;
+                var hb = an.GetBoneTransform(HumanBodyBones.Hips);
+                var jb = new[] { HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftToes, HumanBodyBones.RightToes, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.Head };
+                float upSpeed = 3.3f / Mathf.Max(0.3f, F.S.getUpS);
+                foreach (var (nm, from, to, speed) in new[] { ("fc tumble roll", 0.4f, 2.5f, 1f), ("fc tumble roll", 0.4f, 2.5f, 2.1f), ("fc tumble roll", 0.4f, 2.5f, 3.4f), ("fc fall flat", 0f, 0.9f, 1f), ("fc fall flat", 0f, 0.9f, 3f), ("fc get up face", 2f, 5.3f, 1f), ("fc get up face", 2f, 5.3f, upSpeed) })
+                {
+                    var c = F.S.Get(nm);
+                    if (c == null || !c.clip)
+                    {
+                        Log($"   {nm}: no clip");
+                        continue;
+                    }
+                    var rootP = an.transform.position;
+                    var rootR = an.transform.rotation;
+                    var was = new Vector3[jb.Length];
+                    var wasOwn = new Vector3[jb.Length];
+                    float most = 0f, mostOwn = 0f, mostAt = 0f, mostOwnAt = 0f;
+                    string mostB = "", mostOwnB = "", big = "";
+                    bool have = false;
+                    for (float ct = from; ct <= to; ct += speed / 60f)
+                    {
+                        c.clip.SampleAnimation(an.gameObject, ct);
+                        var inv = Quaternion.Inverse(hb.rotation);
+                        for (int i = 0; i < jb.Length; i++)
+                        {
+                            var b = an.GetBoneTransform(jb[i]);
+                            var q = b.position - hb.position;
+                            var own = inv * q;
+                            if (have)
+                            {
+                                float d = (q - was[i]).magnitude, dOwn = (own - wasOwn[i]).magnitude;
+                                if (d > most)
+                                {
+                                    most = d;
+                                    mostAt = ct;
+                                    mostB = jb[i].ToString();
+                                }
+                                if (dOwn > mostOwn)
+                                {
+                                    mostOwn = dOwn;
+                                    mostOwnAt = ct;
+                                    mostOwnB = jb[i].ToString();
+                                }
+                                if (dOwn > 0.3f && big.Length < 200) big += $" {jb[i]} {dOwn * 100f:0} cm at {ct:0.00} s;";
+                            }
+                            was[i] = q;
+                            wasOwn[i] = own;
+                        }
+                        have = true;
+                    }
+                    an.transform.SetPositionAndRotation(rootP, rootR);
+                    Log($"   {nm}, {from:0.0} to {to:0.0} s at x{speed:0.0}: as seen {most * 100f:0.0} cm ({mostB} at {mostAt:0.00} s); in his hips' own axes {mostOwn * 100f:0.0} cm ({mostOwnB} at {mostOwnAt:0.00} s){(big != "" ? "; over 30 cm in his own axes:" + big : "")}");
+                }
+                // the same clip through a graph of its own (as the fall plays it), beside the sampling above: his left knee in his hips' own axes
+                {
+                    var c = F.S.Get("fc get up face");
+                    var rootP = an.transform.position;
+                    var rootR = an.transform.rotation;
+                    var kn = an.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+                    foreach (int how in new[] { 0, 1, 2 })
+                    {
+                        var g = UnityEngine.Playables.PlayableGraph.Create("FreeClimbRaw");
+                        g.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
+                        var cp = UnityEngine.Animations.AnimationClipPlayable.Create(g, c.clip);
+                        cp.SetApplyFootIK(how == 2);
+                        UnityEngine.Playables.PlayableExtensions.SetSpeed(cp, 0);
+                        var o = UnityEngine.Animations.AnimationPlayableOutput.Create(g, "FreeClimbRaw", an);
+                        UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(o, cp);
+                        string line = "";
+                        Vector3 was = Vector3.zero;
+                        float most = 0f, mostAt = 0f;
+                        for (float ct = 2.0f; ct <= 5.3f; ct += 1f / 60f)
+                        {
+                            if (how == 0) c.clip.SampleAnimation(an.gameObject, ct);
+                            else
+                            {
+                                UnityEngine.Playables.PlayableExtensions.SetTime(cp, ct);
+                                g.Evaluate(0f);
+                            }
+                            var q = Quaternion.Inverse(hb.rotation) * (kn.position - hb.position);
+                            if (ct > 2.0f && (q - was).magnitude > most)
+                            {
+                                most = (q - was).magnitude;
+                                mostAt = ct;
+                            }
+                            was = q;
+                            if (ct > 2.93f && ct < 3.12f) line += $" {ct:0.000}: ({q.x * 100f:0} {q.y * 100f:0} {q.z * 100f:0})";
+                        }
+                        g.Destroy();
+                        an.transform.SetPositionAndRotation(rootP, rootR);
+                        Log($"   fc get up face, {(how == 0 ? "sampled" : how == 1 ? "through a graph, foot IK off (as the fall plays it)" : "through a graph, foot IK on")}: left knee {most * 100f:0.0} cm in 1/60 s at most (at {mostAt:0.00} s); cm in his hips' axes:{line}");
+                    }
+                }
+                // FC_TRACE=1 only (it takes the walker's controller off his body for a moment): the same clip in the running game, over his body's own animation
+                // as the fall plays it, with and without that animation under it. What the animator gives before any IK (the body's own trace)
+                if (trace)
+                {
+                    var c = F.S.Get("fc get up face");
+                    var ctl0 = an.runtimeAnimatorController;
+                    foreach (bool under in new[] { true, false })
+                    {
+                        if (!under) an.runtimeAnimatorController = null;
+                        var g = UnityEngine.Playables.PlayableGraph.Create("FreeClimbRawLive");
+                        g.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.GameTime);
+                        var cp = UnityEngine.Animations.AnimationClipPlayable.Create(g, c.clip);
+                        cp.SetApplyFootIK(false);
+                        UnityEngine.Playables.PlayableExtensions.SetSpeed(cp, 0);
+                        var o = UnityEngine.Animations.AnimationPlayableOutput.Create(g, "FreeClimbRawLive", an);
+                        UnityEngine.Experimental.Animations.AnimationPlayableOutputExtensions.SetSortingOrder(o, 2000);
+                        UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(o, cp);
+                        g.Play();
+                        string line = "";
+                        Vector3 was = Vector3.zero;
+                        float most = 0f, mostAt = 0f;
+                        bool have = false;
+                        for (float ct = 2.7f; ct <= 3.4f; ct += 2.2f / 60f)
+                        {
+                            UnityEngine.Playables.PlayableExtensions.SetTime(cp, ct);
+                            yield return null;
+                            yield return new WaitForEndOfFrame();
+                            var m = System.Text.RegularExpressions.Regex.Match(H.Mix.Trace, @"kneeL \(([-\d.]+) ([-\d.]+) ([-\d.]+)\).*? hips \(([-\d.]+) ([-\d.]+) ([-\d.]+)\)");
+                            if (!m.Success) continue;
+                            float P(int i) => float.Parse(m.Groups[i].Value, System.Globalization.CultureInfo.InvariantCulture);
+                            var q = new Vector3(P(1) - P(4), P(2) - P(5), P(3) - P(6));
+                            if (have && (q - was).magnitude > most)
+                            {
+                                most = (q - was).magnitude;
+                                mostAt = ct;
+                            }
+                            have = true;
+                            was = q;
+                            if (ct > 2.9f && ct < 3.15f) line += $" {ct:0.00}: ({q.x * 100f:0} {q.y * 100f:0} {q.z * 100f:0})";
+                        }
+                        g.Destroy();
+                        an.runtimeAnimatorController = ctl0;
+                        Log($"   fc get up face in the running game at x2.2, {(under ? "over his body's own animation" : "his body's own animation taken off")}: left knee against his hips {most * 100f:0} cm in a frame at most (at {mostAt:0.00} s), before any IK; cm:{line}");
+                        yield return Go(0.3f);
+                    }
+                }
+                yield return Go(0.5f);
+            }
             if (Want("warn"))
             {   // CLIMB-2 B15: the body warns before his stamina runs out; hands and toes stay on the rock
                 Log($"-- the warning before his stamina runs out (switch {(F.S.tiredWarns ? "on" : "OFF")}): under {F.S.warnAt:0} / {F.S.warnHardAt:0} / {F.S.warnSlipAt:0}");
@@ -187,18 +333,58 @@ namespace GE.Survival.Playground.EditorTools
                 // B18: the rifle's way from his back to his hands is seen (it was there in 0.1 s)
                 yield return Go(0.6f);
                 float rifleWas = F.RifleK, rAt = 0f, rFrom = -1f, rTo = -1f;
+                int rTurns = 0;
+                float rLast = F.RifleK, rDir = 0f;
                 Log($"   the rifle on the hold: mine {F.RifleK:0.00}, the body's own stow {H.Mix.StowW:0.00}, rifle {(H.Mix.Rifle ? H.Mix.Rifle.name : "none")}");
                 Mv(0f, 0f);
                 Tap(Key.LeftCtrl);
                 yield return Go(5f, () =>
                 {
                     rAt += Time.deltaTime;
+                    float rd = Mathf.Sign(F.RifleK - rLast);
+                    if (F.RifleK != rLast && rd != rDir)
+                    {
+                        rDir = rd;
+                        rTurns++;
+                    }
+                    rLast = F.RifleK;
                     if (rFrom < 0f && F.RifleK < rifleWas) rFrom = rAt;
                     if (rTo < 0f && F.RifleK <= 0f) rTo = rAt;
                     return false;
                 });
                 Log($"   the rifle: on his back {rifleWas:0.00} on the hold; let go: it stays there {rFrom:0.00} s (3 s is meant), then back in his hands over {(rTo >= 0f && rFrom >= 0f ? rTo - rFrom : -1f):0.00} s");
                 if (rFrom < 2.5f || rFrom > 3.6f) Fail($"the rifle stayed on his back {rFrom:0.00} s after the let-go (3 s is meant)");
+                if (rTurns != 1) Fail($"the rifle moved {rTurns} times after the let-go (Left Ctrl), once is meant");
+                // B22: the same leaving by S at the bottom (Coder 2's real keys: to his hands, back, and to his hands again)
+                yield return Attach(Foot(f90), Vector3.forward);
+                Mv(0f, 1f);
+                yield return Go(0.8f);
+                Mv(0f, -1f);
+                yield return Go(5f, () => !F.OnWall);
+                Mv(0f, 0f);
+                {
+                    float at = 0f, from = -1f, to = -1f, last = F.RifleK, dir = 0f, low = 1f;
+                    int turns = 0;
+                    bool off = F.OnWall;
+                    yield return Go(5f, () =>
+                    {
+                        at += Time.deltaTime;
+                        float d = Mathf.Sign(F.RifleK - last);
+                        if (F.RifleK != last && d != dir)
+                        {
+                            dir = d;
+                            turns++;
+                        }
+                        last = F.RifleK;
+                        if (at < 2.5f) low = Mathf.Min(low, F.RifleK);
+                        if (from < 0f && F.RifleK < 0.999f) from = at;
+                        if (to < 0f && F.RifleK <= 0f) to = at;
+                        return false;
+                    });
+                    Log($"   the rifle, down by S to the ground{(off ? " (STILL ON THE WALL)" : "")}: on his back {from:0.00} s more (lowest {low:0.00} in 2.5 s), then to his hands over {(to >= 0f && from >= 0f ? to - from : -1f):0.00} s, moved {turns} time(s)");
+                    if (off) Fail("the rifle: S did not bring him off the wall at the bottom");
+                    else if (turns != 1 || low < 0.99f) Fail($"the rifle moved {turns} times after he left by S at the bottom (lowest {low:0.00} in the first 2.5 s), once is meant");
+                }
                 if (rifleWas < 0.99f) Fail($"the rifle was not on his back on the hold ({rifleWas:0.00})");
                 else if (rTo < 0f || rTo - rFrom < 0.25f) Fail($"the rifle came off his back in {(rTo < 0f ? -1f : rTo - rFrom):0.00} s (0.35 s is meant)");
                 yield return Attach(Foot(f90), Vector3.forward);
@@ -416,15 +602,21 @@ namespace GE.Survival.Playground.EditorTools
                         yield return Go(3f);
                         Mv(0f, 0f);
                         yield return Go(0.3f);
-                        H.Body.Stamina = 80f;
-                        float s0 = H.Body.Stamina, x0 = F.Hips.x, y0 = F.Hips.y;
-                        Mv(1f, 0f);
-                        yield return Go(1.5f);
-                        float went = Mathf.Abs(F.Hips.x - x0), rose = Mathf.Max(0f, F.Hips.y - y0), spent = s0 - H.Body.Stamina, want = (went + rose) * F.SlopeMetreCost;
-                        Mv(0f, 0f);
-                        Log($"   slope 50, sideways {went:0.00} m (up {rose:0.00} m): stamina spent {spent:0.00}, {F.SlopeMetreCost:0.00} a metre makes {want:0.00}{(F.OnWall ? "" : " (NOT on the slope)")}");
-                        if (!F.OnWall || went < 0.3f) Fail($"slope 50: he did not go sideways on it ({went:0.00} m)");
-                        else if (spent < want * 0.7f || spent > want * 1.4f) Fail($"slope 50: {went:0.00} m sideways cost {spent:0.00} stamina, {want:0.00} is meant");
+                        // B22: sideways, up and down against the panel's row (down is free); his hold point wavers, a slack of 12 cm of height and 25 cm sideways is not paid
+                        foreach (var (what, mx, my) in new[] { ("sideways", 1f, 0f), ("up", 0f, 1f), ("down", 0f, -1f) })
+                        {
+                            H.Body.Stamina = 80f;
+                            float s0 = H.Body.Stamina, x0 = F.Hips.x, y0 = F.Hips.y, pu = F.LowPaidUp, ps = F.LowPaidSide;
+                            int rs = F.LowResets;
+                            Mv(mx, my);
+                            yield return Go(1.5f);
+                            float went = Mathf.Abs(F.Hips.x - x0), rose = F.Hips.y - y0, spent = s0 - H.Body.Stamina, want = (went + Mathf.Max(0f, rose)) * F.SlopeMetreCost;
+                            Mv(0f, 0f);
+                            Log($"   slope 50, {what}: {went:0.00} m sideways, {rose:0.00} m of height: stamina spent {spent:0.00}, {F.SlopeMetreCost:0.00} a metre of height or sideways makes {want:0.00} (paid for height {F.LowPaidUp - pu:0.00}, for sideways {F.LowPaidSide - ps:0.00}, the count began anew {F.LowResets - rs} times){(F.OnWall ? "" : " (NOT on the slope)")}");
+                            if (!F.OnWall || went + Mathf.Abs(rose) < 0.3f) Fail($"slope 50, {what}: he did not move on it ({went:0.00} m, {rose:0.00} m)");
+                            else if (Mathf.Abs(spent - want) > want * 0.15f + 0.09f) Fail($"slope 50, {what}: cost {spent:0.00} stamina, {want:0.00} is meant ({went:0.00} m sideways, {rose:0.00} m of height)");
+                            yield return Go(0.3f);
+                        }
                         yield return Go(0.3f);
                     }
                     var up = new List<Texture2D>(); var down = new List<Texture2D>(); foreach (bool lifted in new[] { false, true })
@@ -693,6 +885,7 @@ namespace GE.Survival.Playground.EditorTools
         static readonly bool trace = System.Environment.GetEnvironmentVariable("FC_TRACE") == "1";
         static Quaternion downHipsR, downAnimR;
         static bool downHave;
+        static string downTrace = "";
         static void DownLimbs(string when, bool ended)
         {
             var cam = H.Camera.Cam.transform.position;
@@ -708,7 +901,7 @@ namespace GE.Survival.Playground.EditorTools
                     downLimbStep = d;
                     downLimbAt = $"{downBones[i]}, {when}; {F.DownState}";
                 }
-                if (downHave && d > 0.3f && trace) Log($"         TRACE {downBones[i]} {d * 100f:0} cm, hips turned {Quaternion.Angle(downHipsR, hips.rotation):0} deg, {q.magnitude * 100f:0} cm from the hips ({hips.name}), frame {Time.frameCount}, anim turned {Quaternion.Angle(downAnimR, H.Mix.Anim.transform.rotation):0} deg, {when}; {F.DownState}");
+                if (downHave && d > 0.3f && trace) Log($"         TRACE {downBones[i]} {d * 100f:0} cm, hips turned {Quaternion.Angle(downHipsR, hips.rotation):0} deg, {q.magnitude * 100f:0} cm from the hips ({hips.name}), frame {Time.frameCount}, anim turned {Quaternion.Angle(downAnimR, H.Mix.Anim.transform.rotation):0} deg, {when}; {F.DownState}\n            BEFORE {downTrace}\n            NOW {H.Mix.Trace}");
                 if (downHave && ended) downEndLimb = Mathf.Max(downEndLimb, d);
                 downLimb[i] = q;
             }
@@ -718,6 +911,7 @@ namespace GE.Survival.Playground.EditorTools
                 downCamStep = c;
                 downCamAt = when;
             }
+            downTrace = H.Mix.Trace;
             downHipsR = hips.rotation;
             downAnimR = H.Mix.Anim.transform.rotation;
             downHaveV = downHave;
@@ -804,7 +998,8 @@ namespace GE.Survival.Playground.EditorTools
                 if (!F.OnWall && F.HoldWeight > 0.01f) Fail($"tired, {where}: after the get-up the hold's pose still weighs {F.HoldWeight:0.00} on him");
                 if (!F.OnWall && low > 0.25f) Fail($"tired, {where}: after the get-up his lower toe is {low * 100f:0} cm over the ground");
             }
-            // inside the clips a knee goes up to 75 cm in a frame (the clips' own, open): the hand-back to the walker is what is held here
+            // B22: the knee whip (49 and 75 cm in a frame) was the walker's foot IK on the fall's clips; they play on a skeleton of their own now (25 and 32 cm)
+            if (downLimbStep > 0.4f) Fail($"tired, {where}: a limb moves {downLimbStep * 100f:0.0} cm against his hips in a frame ({downLimbAt})");
             if (downEndLimb > 0.4f) Fail($"tired, {where}: a limb jumps {downEndLimb * 100f:0.0} cm in a frame as the clips hand him back");
             if (downCamStep > 0.12f) Fail($"tired, {where}: the camera's step changes by {downCamStep * 100f:0.0} cm in a frame ({downCamAt})");
             if (F.LastDownS > 2.05f) Fail($"tired, {where}: the keys were back {F.LastDownS:0.00} s after he stopped (2 s at most)");

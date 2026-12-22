@@ -524,7 +524,7 @@ namespace GE.Survival.AnimMix
         const float SeamStep = 0.16f, SeamChange = 0.09f; float seamT; bool seamHave; readonly Vector3[] sO = new Vector3[4], sV = new Vector3[4];
         void Seams(float dt)
         {
-            seamT = Now != Mode.Off ? 0f : seamT + dt; bool only = seamT > 1.5f; if (only && !Able) { seamHave = false; return; } // off the wall it only watches, so the first frame of taking hold is known too
+            seamT = Now != Mode.Off ? 0f : seamT + dt; /* B22: down on the ground the fall's clips turn his whole body 10 to 16 degrees a frame: a toe held to 16 cm a frame threw his knee 75 cm (the knee whip of the roll). There it only watches */ bool only = seamT > 1.5f || lieK > 0f; if (only && !Able) { seamHave = false; return; } // off the wall it only watches, so the first frame of taking hold is known too
             float f = Mathf.Clamp(dt * 60f, 0.5f, 3f);
             for (int i = 0; i < 4; i++)
             {
