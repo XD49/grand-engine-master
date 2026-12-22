@@ -33,8 +33,8 @@
     },
     {
       "dept": "level",
-      "doing": "LAND-RULES-3 done: reports/design/land-rules/land_rules_v03.html + map/closeup PNG (patchy burn, first set strong, 300 m spawn close-up); waiting for the Lead's check",
-      "waiting": "",
+      "doing": "LD-CRASH-3 update 5 done (a5fa57244), Lead showing it to the director; next pass uses Coder 3 measured timings after his comments",
+      "waiting": "Director comments on update 5",
       "blocked": ""
     },
     {

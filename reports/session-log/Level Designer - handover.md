@@ -26,3 +26,55 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 **Rules that held:** files go to ArtSource only (never GrandEngine/Assets); the Lead commits; Workbench or Eevee, never Cycles; no Blender on the home PC until the Lead says it is free.
 
 **State:** parked. Nothing is in flight. The only uncommitted LD edits are this file, the LD line in `reports/board/status.json` and the socket section of `ArtSource/Buildings/GroundShaft/log.md`.
+
+## 2026-12-14 LAND-RULES-1 (Lead job)
+- reports/design/land-rules/land_rules_v01.html (SVG inside) + land_rules_p1_starter_v01.png + land_rules_p2_land_v01.png; script tools/level/ld_land_rules_v01.py (sketch generator: beat growth 22-28 m, 50 m gaps, tree patches; FFT-noise land with ranges, passes, tundra, path search for flat ways and climbs).
+
+## 2026-12-15 LAND-RULES-2 (Lead job)
+- Out: reports/design/land-rules/land_rules_v02.html, land_rules_v02_map.png, land_rules_v02_page.png.
+- Script: tools/level/ld_land_rules_v02.py (+ _data.py = list rows and sub-biome rules). Map seeds 3 and 17.
+- Beat left out on purpose; one note at the end of the page says where it could hook in.
+
+## 2026-12-15 LAND-RULES-3 (Lead job)
+- Out: reports/design/land-rules/land_rules_v03.html, land_rules_v03_map.png, land_rules_v03_closeup.png.
+- Script: tools/level/ld_land_rules_v03.py (+ _data.py); builds on v02 (same valley, seeds 3 and 17).
+
+## 2026-12-20 CRASH-1 (Lead job)
+- Out: ArtSource/Levels/CrashSite/v01/ (CrashSite_v01.fbx + .blend, CrashSite_v01_plan.png, CrashSite_v01_still_A/B.png, points.json, README.md cons first).
+- Scripts: tools/blender/make_ld_crashsite_v01.py (`-- all|export|plan|stills`; Eevee stills use a fog box, a world volume blocks the sun), tools/level/ld_crashsite_v01_sheet.py (labels).
+- Origin = spawn. Three walk-in hulls (hold faces the spawn, tail 40 m south, nose 45 m north), 120 m trail, 8 fires, 7 crew, axe 4 m, bench 12 m.
+- Open: seed-1 ground flatness not checked; far-end finds L1-L3 are my picks.
+
+## 2026-12-20 CRASH-1 v02 (Lead job)
+- Out: ArtSource/Levels/CrashSite/v02/ (FBX + blend, plan with hop table + log table, night_A + night_trail stills, points.json with hops, README cons first).
+- Scripts: tools/blender/make_ld_crashsite_v02.py (ray-cast line of sight per fire hop), tools/level/ld_crashsite_v02_sheet.py.
+- F2 and F6 moved to unblock hops; all 8 hops seen, longest F5-F8 28.5 m. Logs W1-W6 (W1 9 m from F1, four at the impact).
+
+## 2026-12-22 LD-ROCK-1 (Lead job)
+- Out: ArtSource/Levels/TraversePlayground/Rocks_v01/ (Rock_Waist/Mid/Tall.fbx, 432 tris each, closed; stills with 1.8 m figure; profiles; rocks.json; README cons first).
+- Scripts: tools/blender/make_ld_rocks_v01.py (bent subdivided cube, measures angles), tools/level/ld_rocks_v01_sheet.py.
+
+## 2026-12-22 LD-LEAD-1 (Lead job, proposal only)
+- Out: reports/level/ld-lead-1/ (option A lamp / B ember trail / C wind+drifts+hatch sheets, compare sheet, README with pick B, cons first).
+- Scripts: tools/blender/make_ld_lead1.py (rebuilds the v02 site into _raw, adds options, LOS check), tools/level/ld_lead1_sheet.py.
+- Findings: wake faces east, nose 54 deg left (out of view); hold open both ends must count as exposed; stand-in tree on the line.
+
+## 2026-12-22 LD-CRASH-3 (Lead job, proposal only)
+- Out: reports/level/ld-crash-3/ (field plan, night-shrink sheet, two night stills, reach.json, README cons first).
+- Scripts: tools/blender/make_ld_crash3.py (v02 scene with tail moved 22 m south, new pieces/fires, stumps, all-pairs fire LOS), tools/level/ld_crash3_sheet.py (placeholder budget 25 m, rings 2.5+3.5*size, sight <=45 m).
+- Open: Coder 3's real warmth numbers will move every ring and gap; nose is 2 hops (via F6), hold cut off from the nose after 23:00.
+- Update 2 (12-22): the two lessons. F2 removed; F1 = small low wake fire, out 20:20 unless fed; F6 moved onto the line to the nose (first hop 17 m cold); torn engine + F3 moved 8 m south. New sheet LD-CRASH-3_lessons.png; shiver at budget/2 and death at 2x budget are my guesses.
+- Update 3 (12-22): director's correction, no staged fire death. Fires last 1.5-4.5 h, none all night; F1 out 23:30 (not feedable lesson). Lesson 2 = return from the tail ~22:00, F3 out 21:45, detour F5->F4 27 m cold (2 m over budget).
+- Update 4 (12-22): Coder 3's real numbers (shiver 60-65 m evening, 50 s/game hour). V1 wide 290x310 m (hops 62-75 m) vs V2 tight (needs shiver 14 / danger 19 / empty 25 m, loss ~7.3/s). Pick V2. Script tools/level/ld_crash3_v4.py. Fire flame-ends now 21:30-00:00.
+
+
+## 2026-12-22 LD-CRASH-3 update 5 (e89c9e6b7)
+- Director: no rule/clock change; lesson = time in the open. Sheet LD-CRASH-3_v5_collect.png, script tools/level/ld_crash3_v5.py (simulates careful/greedy evenings; V5_POLICY=rate|fill).
+- 54 things: 77 wood, 15 finds; 492 s handling vs ~100 s in the open. Careful 8 wood + 3 coats, 0 health; greedy 13 + 3, ~6 health.
+- Asks: Coder 3 timings, health rate at 0, coat effect, carry limit, smallOutHours order; Art one kit-bag prop; decision on bag contents.
+- Action add-on (a5fa57244): patrol 1 ~21:10 route A (NE past F7/F6, in wake view); maybe group 2 ~23:00 route B (F10) or C (skid trail); fight spot 1 hold roof (3 m guess, 10 m out of F1 ring), spot 2 behind torn engine (in F3 ring); 5 ammo spots. Careful now 4 wood + 6 finds, greedy 12 + 4, 6 hp.
+- 12-22 Lead: update 5 accepted, shown to the director. NEXT PASS (wait for his comments) uses Coder 3 measured values:
+  pick-up instant (count 1 s), set down 0.4-0.5 s, axe cut 3.0 s (2 swings) = 2 sticks, 10 sticks per armful, carrying does not slow;
+  walk 1.8-2.0 m/s, run 3.0-3.2; frozen soldier search 1.5 s hold; exposure full bar to shivering 35 s @20:45, 32 @21:30, 29 @22:30, 28 @23:30; refill 31-41 s.
+  Patrol: swarm machine, health 20 (two rifle body shots), bite 14 hp per 1.1 s, moves at his walk speed; patrol 1 = 4 units ~75 s after waking on route A; group 2 = 7 at 22:30 (off by default).
+  Nothing searchable at the crash today: bodies, lockers, cases, kit bags all need building.
