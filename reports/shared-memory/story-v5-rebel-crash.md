@@ -62,3 +62,5 @@ Director, 12-19 night (first from a fresh playtester's comment, then his own dec
 **12-20 DECIDED: the game starts at NIGHT, 20:00, fully dark, no last light** ("Start at night. I'm quite sure."; the Lead's 2-3 minutes of last light was turned down). Fires are the only light; fallen trees lie ready to drag to a fire. Procedural wreck: yes in principle, hand-placed on seed 1 first. Ordered CRASH-1 v02 to the Level Designer (fire hops, fallen-tree points, locker = ammo + part, night stills).
 
 **How to apply:** check this file before presenting any story, start, goal or ending. [[master-is-alone]] still holds (crew are dead). Tone ([[story-tone-silent-hill]]) not withdrawn.
+
+**12-22 director:** the crash night = moving between the wreck and the fire, collecting from different wreck parts, coming back to make ONE BIG fire to survive. Axe at spawn must be in the build. CW-13 proposal owed by Coder 3, needs his yes.

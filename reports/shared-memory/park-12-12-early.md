@@ -1470,3 +1470,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Stream 3: Coder 3 CW-11 nights + laptop hand-over + missed-feed lines + CW-12 level floor; Level Designer LD-LEAD-1 = 3 options with stills for leading the player wake spot to hull nose (reports/level/ld-lead-1/), I present to director.
 - Coder 2: merge 944d82f73 + eye check still owed (not confirmed read).
 - Lead context was 81% at Update 317: clear soon. Resume: "Read memory, park note Update 319, continue as Lead."
+
+## Update 320 (12-22)
+- Director: crash-site night has the axe dropped near spawn (decided 12-19, was missing from the build): ordered at Coder 3 with measurements of what it does to the 5-6 trips.
+- Director picture of the crash night (direction): "moving between the wreck and the fire, collecting stuff from the wreck, coming back to make one big fire to survive the night." Trips go INTO different wreck parts, not one pile; one fire that grows big. Coder 3 writes a CW-13 proposal section (no rebuild yet); I bring it to him for a yes.
+- Coder 3 grant: wood longer than the inventory length limit is carried alone (FireScene/ArmfulSettings.cs, Fire/WoodFire.cs), flag as fallback.
+- Coder 6 (local_be1e139d-46d7-42e0-8169-5baf67b52792, worktree .claude/worktrees/coder6-freeclimb-0f9443): CLIMB-1 plan approved; 8 Mixamo clips copied untracked to ArtSource/Characters/BaseMesh/v03/mixamo/Singles_14/freeclimb/ (Braced Hang, Hop Up/Left/Right, Left/Right Shimmy, Braced Hang Shimmy A/B).
+- Resume: "Read memory, park note Update 320, continue as Lead."
