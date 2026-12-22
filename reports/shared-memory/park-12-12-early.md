@@ -1519,3 +1519,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 3 numbers (note in side-session-notes .../coder3-world-cw-14-layout-numbers.md): one-way to shivering 60-65 m evening, 52-57 m late, 31-35 m blizzard; first 45 min nearly free (-2); running costs no cold and goes 1.55x; from midnight no open fire warms him (only fed fire in hull shelter); fire life set by wood thickness; embers warm 40 min then glow 1.2 h giving nothing; ash never relights; fires make no sound; 3 log fires never die (bigFires 3, smallOutHours in CrashWatchSettings). Last coder3 commit f5ed09373; CW-12, CW-13a pending.
 - Level Designer LD-CRASH-3 (reports/level/ld-crash-3/, 51b0a6f1c + 0a6122a31) used a 25 m placeholder; update 4 ordered in two variants: V1 wide field at real numbers (70 m hops), V2 tight field needing a colder evening. DIRECTOR MUST CHOOSE; also whether running should cost warmth/stamina.
 - Resume: "Read memory, park note Update 327 + story-v5 tail, continue as Lead."
+
+## Update 328 (12-22)
+- Laptop survival/siege-join = a32813e84 (ANIM-2c2), editor on Survival_AnimMix, not in Play. Coder 2 real-key check: UP and DOWN both fit for the director to walk. One new gap: after a climb down the view and body end 46-52 deg off square to the wall, so W slides along it; ordered as ANIM-2c3 at Coder 5 (top of ANIM-2e). Nobody has hand-played. Coder 2 ready for the free-climb hand pass once Coder 6 finishes CLIMB-1d.
+- Resume: "Read memory, park note Update 328 + story-v5 tail, continue as Lead."
