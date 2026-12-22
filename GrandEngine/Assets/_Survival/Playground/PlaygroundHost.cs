@@ -75,6 +75,9 @@ namespace GE.Survival.Playground
             Player.Ground = Ground; Camera.SnowTop = (x, z) => Ground.SurfaceHeight(x, z);
             StartPoint = PlaygroundYard.Start; // ANIM-2: he starts in the climb yard (Home / 1-9 still go to the lanes; C comes back here)
             Player.Place(StartPoint, 0f); Camera.ResetView(0f);
+            // CLIMB-2: Play begins at the foot of a rock slope, where walking forward shows the climbing (C still goes to the yard)
+            int first = Course.Lanes.FindIndex(l => l.Name == FirstLane);
+            if (first >= 0) GoToLane(first, -3f);
             if (mix && mix.body)
             {   // the player's real body and its climbs, as the animation bench has them (one driver: MixClimber), on the real ground
                 MixCopy = Instantiate(mix); MixCopy.name = mix.name + " (Play copy)";
@@ -122,9 +125,13 @@ namespace GE.Survival.Playground
         }
 
         // ---------------- keys, readout numbers ----------------
+        // CLIMB-2: the number keys go to the rock slopes first (bare hands hold on rock; on packed snow he slides), packed snow on the last keys
+        public const string FirstLane = "50 rock";
+        public static readonly string[] NumberLanes = { "40 rock", "45 rock", "50 rock", "55 rock", "60 rock", "70 rock", "45 packed", "50 packed", "55 packed" };
+        public float LaneT { get; private set; } = -99f;
         public void GoToLane(int k, float z = -8f)
         {
-            k = Mathf.Clamp(k, 0, Course.Lanes.Count - 1); LaneAt = k;
+            k = Mathf.Clamp(k, 0, Course.Lanes.Count - 1); LaneAt = k; LaneT = Time.time;
             Player.Place(Course.At(Course.Lanes[k], z), 0f); Camera.ResetView(0f);
             var b = Body; if (b) b.ResetStamina();
         }
@@ -146,7 +153,12 @@ namespace GE.Survival.Playground
                 if (kb.leftBracketKey.wasPressedThisFrame) GoToLane(LaneAt - 1);
                 if (kb.homeKey.wasPressedThisFrame) GoToLane(0);
                 if (kb.cKey.wasPressedThisFrame && !(Mix && Mix.Climbing)) GoTo(StartPoint);
-                for (int n = 1; n <= 9; n++) if (kb[UnityEngine.InputSystem.Key.Digit1 + (n - 1)].wasPressedThisFrame) GoToLane((n - 1) * PlaygroundCourse.PerAngle);
+                for (int n = 1; n <= 9; n++)
+                {
+                    if (!kb[UnityEngine.InputSystem.Key.Digit1 + (n - 1)].wasPressedThisFrame) continue;
+                    int to = Course.Lanes.FindIndex(l => l.Name == NumberLanes[n - 1]);
+                    if (to >= 0) GoToLane(to, -3f);
+                }
                 if (kb.gKey.wasPressedThisFrame && Body) Body.Snowshoes = !Body.Snowshoes; // PLAY-1: snowshoes test key
             if (kb.digit0Key.wasPressedThisFrame) GoToLane(Course.Lanes.Count - PlaygroundCourse.LongAngles.Length);
                 if (kb.tabKey.wasPressedThisFrame) ShowReadout = !ShowReadout;
@@ -181,7 +193,7 @@ namespace GE.Survival.Playground
                 Line($"hands {c.handsFromDeg:0}-{c.handsToDeg:0} deg (x{c.handsStaminaMul:0.#} cost)   walk x{c.walkSpeedMul:0.00}");
                 Line(b == null || !b.Snowshoes ? $"snowshoes OFF (G)" : $"snowshoes ON (G): snow depth x{c.snowshoeDepthMul:0.##} up to {c.snowshoeSlopeMaxDeg:0} deg" + (b.SnowshoesHelp ? "" : "  - too steep, no help"));
             }
-            Line("] [ next/prev lane   1-9 angles 0..60   0 long slopes   G snowshoes   Tab hide");
+            Line("] [ next/prev lane   1-6 rock 40-70   7-9 packed 45-55   0 long slopes   G snowshoes   Tab hide");
             if (Climber)
             {
                 GUI.Box(new Rect(10, 220, 620, 84), GUIContent.none); y = 224;

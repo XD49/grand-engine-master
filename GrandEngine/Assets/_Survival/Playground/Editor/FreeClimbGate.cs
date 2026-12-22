@@ -197,7 +197,16 @@ namespace GE.Survival.Playground.EditorTools
 
         static IEnumerator Run()
         {
-            while (true) { H = Object.FindAnyObjectByType<PlaygroundHost>(); if (H && H.Ready && Time.frameCount > 60) { F = H.GetComponent<FreeClimber>(); if (F && H.Body) break; } yield return null; } if (System.Environment.GetEnvironmentVariable("FC_SLOPE") == "0") { F.S.slope = false; Log("   the switch is OFF: the crawl"); }
+            while (true) { H = Object.FindAnyObjectByType<PlaygroundHost>(); if (H && H.Ready && Time.frameCount > 60) { F = H.GetComponent<FreeClimber>(); if (F && H.Body) break; } yield return null; }
+            {   // Play begins at the foot of the first rock lane, and the panel names the build
+                var first = H.Course.Lanes.First(l => l.Name == PlaygroundHost.FirstLane);
+                var p0 = H.Player.transform.position;
+                string build = H.GetComponent<PlaygroundFreeClimb>().Build();
+                Log($"   Play begins at {p0} (lane {H.Course.Lanes[H.LaneAt].Name}, {p0.z:0.0} m from its foot); the panel says: {build}");
+                if (Mathf.Abs(p0.x - first.X) > 1f || p0.z < -6f || p0.z > 0f) Fail($"Play does not begin at the foot of {first.Name} ({p0})");
+                if (build.Contains("unknown")) Fail("the panel does not name the build");
+            }
+             if (System.Environment.GetEnvironmentVariable("FC_SLOPE") == "0") { F.S.slope = false; Log("   the switch is OFF: the crawl"); }
             Time.captureFramerate = 60; FreeClimbKeys.Begin(); var A = H.Mix.Anim; head = A.GetBoneTransform(HumanBodyBones.Head); hips = A.GetBoneTransform(HumanBodyBones.Hips);
             bones = new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftToes, HumanBodyBones.RightToes }.Select(A.GetBoneTransform).ToArray(); var fc = PlaygroundFreeClimb.Faces; var f65 = fc[1]; var f75 = fc[2]; var f90 = fc[4];
             Vector3 Foot(PlaygroundFreeClimb.Face f, float dx = 0f) => f.Foot + new Vector3(dx, 0f, -0.9f);

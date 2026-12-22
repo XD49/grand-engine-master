@@ -88,8 +88,55 @@ namespace GE.Survival.Playground
             t.anchor = TextAnchor.MiddleCenter; t.alignment = TextAlignment.Center; t.color = Color.white; go.GetComponent<MeshRenderer>().sharedMaterial = signMat;
         }
 
+        // which build is open: the commit and its date, read from git when Play begins in the editor
+        string build;
+        public string Build()
+        {
+            if (build != null) return build;
+            build = "build unknown";
+#if UNITY_EDITOR
+            try
+            {
+                var info = new System.Diagnostics.ProcessStartInfo("git", "log -1 --format=%h_%cd --date=format:%Y-%m-%d_%H:%M")
+                {
+                    WorkingDirectory = Application.dataPath,
+                    RedirectStandardOutput = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                };
+                using var p = System.Diagnostics.Process.Start(info);
+                string got = p.StandardOutput.ReadToEnd().Trim();
+                p.WaitForExit(2000);
+                var part = got.Split('_');
+                if (part.Length == 3) build = $"build {part[0]}   {part[1]} {part[2]}";
+            }
+            catch (System.Exception) { }
+#endif
+            return build;
+        }
+        GUIStyle big;
+        void TopLines()
+        {
+            style ??= new GUIStyle(GUI.skin.label) { fontSize = 16, richText = true };
+            // always there, Tab or not
+            GUI.Box(new Rect(420, 10, 330, 28), "");
+            GUI.Label(new Rect(430, 12, 320, 24), $"<b>{Build()}</b>", style);
+            if (Time.time - Host.LaneT < 4f && Host.Course != null)
+            {
+                big ??= new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                var l = Host.Course.Lanes[Host.LaneAt];
+                GUI.Label(new Rect(0, Screen.height * 0.1f, Screen.width, 40), $"{l.Name}   {l.Deg:0} degrees   ({PlaygroundCourse.GroundName(l)})", big);
+            }
+            if (!Host.ShowReadout) return;
+            GUI.Box(new Rect(420, 42, 700, 72), "");
+            GUI.Label(new Rect(430, 44, 690, 22), "<b>NEW</b>  Walk into a rock slope and hold W: he climbs it with bare hands, 42 to 60 degrees. No crawl.", style);
+            GUI.Label(new Rect(430, 66, 690, 22), "<b>NEW</b>  Space jumps. At a low ledge Space hops or climbs up. Keys 1-6: rock slopes.", style);
+            GUI.Label(new Rect(430, 88, 690, 22), "<b>NEW</b>  N: climbing gear for steeper faces (C: the yard). M: the old crawl, to compare.", style);
+        }
+
         void OnGUI()
         {
+            if (Host && Host.Ready) TopLines();
             if (!Climb || !Host.ShowReadout) return; style ??= new GUIStyle(GUI.skin.label) { fontSize = 16, richText = true }; var b = Host.Body; var s = Climb.S;
             GUI.Box(new Rect(10, 312, 760, 96), ""); string line = Climb.Gear ? "<b>CLIMBING GEAR: ON</b>   (N takes it off)" : "<b>CLIMBING GEAR: OFF</b>   (N puts it on)";
             GUI.Label(new Rect(20, 316, 600, 24), line, style); GUI.Label(new Rect(20, 338, 740, 46), Climb.Gear ? "walk into a steep face = hold on; WASD climb; Space lunge (A / D sideways, S + Space push off); Left Ctrl let go\nfrom the top: walk at the edge + Space = turn round and hold; falling: press toward the face = catch it (costs stamina)" : s.slope ? $"bare hands: {Climb.SlopeFrom:0} to {s.bareTo:0} deg is all climbing: walk into the slope = hold on, walk out at the top; W goes where you look\nLeft Ctrl stands up on the slope; Space lunge; steeper than {s.bareTo:0} needs the gear   (M: back to the crawl)" : "bare hands: the crawl, as before   (M: climbing instead of the crawl)", style);
