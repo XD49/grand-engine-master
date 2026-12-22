@@ -658,6 +658,8 @@ MonoBehaviour:
   handsPartStoop: 0
   handsLeanDeg: 22
   climbHandToMs: 6
+  climbHandOverM: 0.05
+  climbPinToMs: 3.5
   climbKneeDegS: 480
   climbNarrowM: 1
   climbCutViewDeg: 60

@@ -136,7 +136,7 @@ namespace GE.Survival.Playground.EditorTools
             var camPrev = cam.transform.position; var camF = cam.transform.forward;
             void CamStep() { var cp = cam.transform.position; r.CamCm = Mathf.Max(r.CamCm, (cp - camPrev).magnitude * 100f); camPrev = cp; var cf = cam.transform.forward; r.CamDeg = Mathf.Max(r.CamDeg, Vector3.Angle(camF, cf)); camF = cf; }
             int miss0 = M.HandMiss, cuts0 = C.Cuts, drops0 = C.Drops; C.TestCut = C.TestDrop = false; if (held) { w.Yaw = yaw; w.Move = new Vector2(0f, 1f); } C.TestDir = face; C.TestKey = true; yield return null; CamStep(); if (held) w.Move = new Vector2(0f, 1f); yield return null; CamStep();
-            { float wt = 0f; while (C.CatchPending && !M.Climbing && wt < 1.2f) { wt += Time.deltaTime; if (held) w.Move = new Vector2(0f, 1f); CamStep(); yield return null; } } /* ANIM-3: a 2.0-2.4 m top: the jump first, the climb begins in the air */
+            { float wt = 0f, ws = 0f; int wn = 0; while (C.CatchPending && !M.Climbing && wt < 1.2f) { wt += Time.deltaTime; if (shots != null && shotSide && shots.StartsWith("pick_") && wt >= ws) { ws += 0.05f; squareYaw = yaw; Still(shots + "_jump_side", wn++, true); } if (held) w.Move = new Vector2(0f, 1f); CamStep(); yield return null; } } /* ANIM-3: a 2.0-2.4 m top: the jump first, the climb begins in the air */
             r.Note = C.WorldNote; r.Started = M.Climbing; if (!r.Started) { w.Move = Vector2.zero; yield return Frames(20); yield break; }
             var head = M.Anim.GetBoneTransform(HumanBodyBones.Head); var hips = M.Anim.GetBoneTransform(HumanBodyBones.Hips);
             bool In(Vector3 p) { var v = cam.WorldToViewportPoint(p); return v.z > 0.05f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f; }
@@ -250,7 +250,7 @@ namespace GE.Survival.Playground.EditorTools
             foreach (var s in PlaygroundYard.Shapes)
             {
                 if (!all && !s.Name.Contains(pick)) continue;
-                var r = new Res(); string shots = s.Name.Contains("2 levels") ? "built_2_levels" : s.Name.Contains("3 levels") ? "built_3_levels" : s.Name.StartsWith("RockSlot") ? "rock_" + s.Name.Replace("RockSlot_", "").Replace(", ", "_").Replace(" ", "_") : null;
+                var r = new Res(); string shots = s.Name.Contains("2 levels") ? "built_2_levels" : s.Name.Contains("3 levels") ? "built_3_levels" : s.Name.StartsWith("RockSlot") ? "rock_" + s.Name.Replace("RockSlot_", "").Replace(", ", "_").Replace(" ", "_") : s.Name == "stair model, from its side" ? "stair_side" : null;
                 yield return Try(s.At, s.Face, r, 0, 0f, shots); Log(Line(s.Name, r)); Check(s.Name, r, false); if (r.Started) outs.Add((s.Name, s.At, s.Face));
                 if (r.Started) { var r2 = new Res(); heldKey = true; yield return Try(s.At, s.Face, r2); heldKey = false; Log(Line(s.Name + ", key held", r2)); Check(s.Name + ", key held", r2, true); }
             }

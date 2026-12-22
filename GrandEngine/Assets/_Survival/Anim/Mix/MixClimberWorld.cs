@@ -291,6 +291,7 @@ namespace GE.Survival.AnimMix
             if (LedgeFind.Ray(Q, hand - into * 0.3f, into, 0.9f, out var h)) g = Mathf.Min(g, Mathf.Abs(h.distance - 0.3f - 0.04f));
             if (LedgeFind.Ray(Q, hand - into * 0.3f - Vector3.up * 0.1f, into, 0.9f, out h)) g = Mathf.Min(g, Mathf.Max(0f, Mathf.Abs(h.distance - 0.3f - 0.06f) - 0.02f)); // fingers over an edge: the wrist is level with the crest, out in front of the face
             if (g > 0.05f && LedgeFind.CrestNear(Q, hand, into, out var crest, out _)) g = Mathf.Min(g, Mathf.Max(0f, Vector3.Distance(hand, crest) - 0.1f));
+            if (g > 0.05f && LastLedge.Ok) { var d2 = hand - LastLedge.Crest; var along = Vector3.Cross(Vector3.up, LastLedge.Into); d2 -= along * Vector3.Dot(d2, along); if (d2.magnitude < 0.15f) g = Mathf.Min(g, Mathf.Max(0f, d2.magnitude - 0.1f)); } // ANIM-3: a wrist within 15 cm of the edge line he climbs is on that edge (a wrist 4 cm over a stair's tread and 2 cm out past its edge read 20 cm: the ground under it)
             if (g >= 0.9f && LastLedge.Ok) { var d = hand - LastLedge.Crest; d -= Vector3.Cross(Vector3.up, LastLedge.Into) * Vector3.Dot(d, Vector3.Cross(Vector3.up, LastLedge.Into)); g = Mathf.Min(g, Mathf.Max(0f, d.magnitude - 0.1f)); } // no surface round the hand at all: how far it is from the edge he climbs (was the 90 cm cap, a number that said nothing)
             return g;
         }
