@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &192918514
+--- !u!1 &1548628043
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,64 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 192918516}
-  - component: {fileID: 192918515}
-  m_Layer: 0
-  m_Name: MoveRig
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &192918515
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 192918514}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d5c4785b51395554697a695c804759ca, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: GE.Survival.Move::GE.Survival.Move.MoveRig
-  settings: {fileID: 11400000, guid: 4825caef674435747855c473926e4602, type: 2}
-  valley: {fileID: 0}
-  hostRef: {fileID: 519882704}
-  WorstPrintsMs: 0
-  WorstFlushMs: 0
-  MinCamClear: Infinity
-  Snowing: 0
-  ShowHelp: 1
-  TimeScale: 1
-  OneScene: 1
-  WorstFrameMs: 0
-  WorstRebuildMs: 0
---- !u!4 &192918516
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 192918514}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &519882703
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 519882705}
-  - component: {fileID: 519882704}
+  - component: {fileID: 1548628045}
+  - component: {fileID: 1548628044}
   m_Layer: 0
   m_Name: Playground
   m_TagString: Untagged
@@ -192,13 +136,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &519882704
+--- !u!114 &1548628044
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 519882703}
+  m_GameObject: {fileID: 1548628043}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3074d86ea0f405a4180bf5811f3aec80, type: 3}
@@ -212,13 +156,69 @@ MonoBehaviour:
   PatchHands: 0
   PatchRefused: 0
   ShowReadout: 1
---- !u!4 &519882705
+--- !u!4 &1548628045
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 519882703}
+  m_GameObject: {fileID: 1548628043}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2010650162
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2010650164}
+  - component: {fileID: 2010650163}
+  m_Layer: 0
+  m_Name: MoveRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2010650163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2010650162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5c4785b51395554697a695c804759ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Move::GE.Survival.Move.MoveRig
+  settings: {fileID: 11400000, guid: 4825caef674435747855c473926e4602, type: 2}
+  valley: {fileID: 0}
+  hostRef: {fileID: 1548628044}
+  WorstPrintsMs: 0
+  WorstFlushMs: 0
+  MinCamClear: Infinity
+  Snowing: 0
+  ShowHelp: 1
+  TimeScale: 1
+  OneScene: 1
+  WorstFrameMs: 0
+  WorstRebuildMs: 0
+--- !u!4 &2010650164
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2010650162}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -231,5 +231,5 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 519882705}
-  - {fileID: 192918516}
+  - {fileID: 1548628045}
+  - {fileID: 2010650164}

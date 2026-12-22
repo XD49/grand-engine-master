@@ -80,7 +80,30 @@ namespace GE.Survival.Playground.EditorTools
         static IEnumerator Frames(int n) { int f = Time.frameCount + n; while (Time.frameCount < f) yield return null; }
         static PlaygroundHost H => Object.FindAnyObjectByType<PlaygroundHost>();
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
-
+        // ANIM-2b: slide of the hands and toes on the ground while crawling. A limb is "down" when it is within 7 cm of the surface under it in this frame and the last; what it moves along the surface then is slide
+        sealed class Slide
+        {
+            readonly Transform[] t = new Transform[4]; readonly LedgeFind.Query q;
+            public Slide(PlaygroundHost h) { var a = h.Mix.Anim; t[0] = a.GetBoneTransform(HumanBodyBones.LeftHand); t[1] = a.GetBoneTransform(HumanBodyBones.RightHand); t[2] = a.GetBoneTransform(HumanBodyBones.LeftToes); t[3] = a.GetBoneTransform(HumanBodyBones.RightToes); q = h.Climber.Query(); }
+            readonly System.Collections.Generic.List<Vector4>[] rec = { new System.Collections.Generic.List<Vector4>(), new System.Collections.Generic.List<Vector4>(), new System.Collections.Generic.List<Vector4>(), new System.Collections.Generic.List<Vector4>() }; readonly System.Collections.Generic.List<float> dts = new System.Collections.Generic.List<float>();
+            public void Step()
+            {
+                dts.Add(Time.deltaTime);
+                for (int i = 0; i < 4; i++) { var p = t[i].position; float d = LedgeFind.Ray(q, p + Vector3.up * 0.4f, Vector3.down, 1.2f, out var hit) ? Vector3.Dot(p - hit.point, hit.normal) : 9f; rec[i].Add(new Vector4(p.x, p.y, p.z, d)); }
+            }
+            // down = within 2.5 cm of the lowest it gets over the surface, this frame and the last
+            public override string ToString()
+            {
+                string[] n = { "left hand", "right hand", "left toe", "right toe" }; var sb = new System.Text.StringBuilder();
+                for (int i = 0; i < 4; i++)
+                {
+                    float min = 9f, all = 0f, sum = 0f, worst = 0f, downS = 0f, fwd = 0f; foreach (var v in rec[i]) min = Mathf.Min(min, v.w);
+                    for (int k = 1; k < rec[i].Count; k++) { all += dts[k]; if (rec[i][k].w < min + 0.025f && rec[i][k - 1].w < min + 0.025f) { float d = ((Vector3)rec[i][k] - (Vector3)rec[i][k - 1]).magnitude; sum += d; worst = Mathf.Max(worst, d); downS += dts[k]; fwd += Vector3.Dot((Vector3)rec[i][k] - (Vector3)rec[i][k - 1], Vector3.forward); } }
+                    sb.Append($"{(i > 0 ? ", " : "")}{n[i]} down {downS / Mathf.Max(0.01f, all):P0} of the time, slides {(downS > 0.05f ? sum / downS * 100f : 0f):0} cm/s while down ({(fwd >= 0f ? "forward" : "back")} {Mathf.Abs(fwd) / Mathf.Max(0.01f, downS) * 100f:0} cm/s; worst {worst * 100f:0.0} cm a frame)");
+                }
+                return sb.ToString();
+            }
+        }
         sealed class Res
         {
             public string Note = "", OutNote = ""; public bool Started, Stuck, InBlock, Grounded; public float Secs, HandErr, SlideCm, CamCm, OutS, Hip; public string HipAt = ""; public int HandMiss; public string HandAt = ""; public Vector3 End;
@@ -113,7 +136,7 @@ namespace GE.Survival.Playground.EditorTools
             }
             C.TestCut = C.TestDrop = false; r.Stuck = t >= 16f; r.Secs = t; r.HandErr = C.HandErrCm; r.HandAt = C.HandErrAt; r.HandMiss = M.HandMiss - miss0; r.OutNote = C.Cuts > cuts0 || C.Drops > drops0 ? C.OutNote : "";
             if (pass == 2) yield return Frames(90); // the fall
-            var p0 = w.transform.position; yield return Frames(45); r.End = w.transform.position; r.SlideCm = Flat(r.End - p0).magnitude * 100f; r.InBlock = C.InBlock(); r.Grounded = w.Grounded;
+            var p0 = w.transform.position; yield return Frames(45); r.End = w.transform.position; r.SlideCm = Flat(r.End - p0).magnitude * 100f; if (r.SlideCm > 3f) { var sl = Flat(r.End - p0); r.Note += $" | slide: {Vector3.Dot(sl, C.LastLedge.Into) * 100f:+0;-0} cm the way he climbed, {Vector3.Dot(sl, Vector3.Cross(Vector3.up, C.LastLedge.Into)) * 100f:+0;-0} cm to his right, {(r.End.y - p0.y) * 100f:+0;-0} cm up, from {(p0.y - C.LastLedge.Crest.y) * 100f:+0;-0} cm over the crest, {Flat(p0 - C.LastLedge.Crest).magnitude * 100f:0} cm from it; ground there {(Physics.Raycast(p0 + Vector3.up, Vector3.down, out var gh, 3f) ? Vector3.Angle(gh.normal, Vector3.up) : -1f):0} deg, on the ground {w.Grounded}"; } r.InBlock = C.InBlock(); r.Grounded = w.Grounded;
             if (shots != null) Still(shots, shot);
         }
         static string Line(string name, Res r) => !r.Started ? $"{name,-42} | NO START: {r.Note}"
@@ -151,6 +174,25 @@ namespace GE.Survival.Playground.EditorTools
                 var r = new Res(); yield return Try(new Vector3(b.X, b.H, b.ZFront + 0.5f), Vector3.back, r, 0, 0f, k == 9 ? "down_2p2" : k == 3 ? "down_1p0" : null); Log(Line("down from " + b.Name, r));
                 Check("down from " + b.Name, r, b.H >= R.downMin && b.H <= R.downMax, 0f);
             }
+            // ---- 2b. a plain fall: he walks off the edge (no key). The camera is over the block behind him: it must not jump in when he drops under the top ----
+            Log(""); Log($"== 2b. walking off the edge of a level block (no key; the follow camera's own clip: the fall is looked ahead {h.Camera.Clip.fallLeadS:0.0} s) ==");
+            foreach (var b in PlaygroundYard.Blocks)
+            {
+                if (b.Row != 0) continue; int k = Mathf.RoundToInt((b.H - 0.4f) / 0.2f); if (k != 3 && k != 8 && k != 13) continue; string nm = "walk off block " + b.Name; if (!all && !nm.Contains(pick)) continue;
+                var w = h.Player; var M = h.Mix; var cam = h.Camera.Cam; h.Input.enabled = false; w.Teleport(new Vector3(b.X, b.H + 0.05f, b.ZFront + 0.9f), 180f); h.Camera.ResetView(180f); h.Camera.Yaw = 180f; yield return Frames(45);
+                var head = M.Anim.GetBoneTransform(HumanBodyBones.Head); var hips = M.Anim.GetBoneTransform(HumanBodyBones.Hips);
+                bool In(Vector3 p) { var v = cam.WorldToViewportPoint(p); return v.z > 0.05f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f; }
+                float t = 0f, rel = 0f, relAt = 0f, outS = 0f, lift = 9f, next = 0.3f; int shot = 0, f = 0; var fc = h.Camera; var prev = new Vector4(fc.DistNow, fc.RiseNow, fc.SideM, 0f); string sh = k == 8 ? "fall_2p0" : k == 3 ? "fall_1p0" : "fall_3p0";
+                while (t < 3.2f)
+                {
+                    t += Time.deltaTime; f++; w.Yaw = 180f; w.Move = t < 1.6f ? new Vector2(0f, 1f) : Vector2.zero; var o = new Vector4(fc.DistNow, fc.RiseNow, fc.SideM, 0f); // what the clip itself moves the camera by in a frame (as the main scene's camera probe counts it)
+                    float jm = Mathf.Max(Mathf.Max(Mathf.Abs(o.x - prev.x), Mathf.Abs(o.y - prev.y)), Mathf.Max(Mathf.Abs(o.z - prev.z), Mathf.Abs(prev.w - o.w))); if (f > 2 && jm > rel) { rel = jm; relAt = t; } prev = o; if (!In(head.position) || !In(hips.position)) outS += Time.deltaTime; lift = Mathf.Min(lift, fc.DistNow);
+                    if (t >= next && shot < 12) { Still(sh, shot++); next += 0.2f; }
+                    yield return null;
+                }
+                w.Move = Vector2.zero; Log($"{nm,-42} | the camera's clip moves it {rel * 100f,5:0.0} cm a frame at most (at {relAt:0.00} s), out of picture {outS:0.00} s, boom in to {lift:0.00} m at the least | ends {w.transform.position.y:0.00} m up");
+                if (rel > 0.10f) fails.Add($"{nm}: the camera's clip moves it {rel * 100f:0.0} cm in a frame (limit 10)"); if (outS > 0.1f) fails.Add($"{nm}: head or hips out of the picture {outS:0.00} s");
+            }
             // ---- 3. real shapes ----
             Log(""); Log("== 3. real shapes ==");
             var outs = new List<(string, Vector3, Vector3)>();
@@ -173,7 +215,7 @@ namespace GE.Survival.Playground.EditorTools
                 foreach (var y in picked)
                 {
                     if (done >= (quick ? 2 : 6)) break; var r = new Res(); string nm = $"{what}, a {y.Item3:0.00} m rise at ({y.Item1.x:0.0}, {y.Item1.z:0.0})";
-                    yield return Try(y.Item1, y.Item2, r, 0, 0f, done == 1 ? shotName : null); Log(Line(nm, r)); Check(nm, r, false); if (done < 2 && r.Started) outs.Add((nm, y.Item1, y.Item2)); done++;
+                    yield return Try(y.Item1, y.Item2, r, 0, 0f, $"{shotName}_{y.Item3:0.00}".Replace('.', 'p')); Log(Line(nm, r)); Check(nm, r, false); if (done < 2 && r.Started) outs.Add((nm, y.Item1, y.Item2)); done++;
                 }
             }
             var land = new List<(Vector3, Vector3)>(); var c = h.Course;
@@ -197,6 +239,7 @@ namespace GE.Survival.Playground.EditorTools
             }
             if (all || "crash site hull".Contains(pick)) yield return Probe("crash site hull", hull, "crash_hull");
             // ---- 5. the hands band on the slope lanes ----
+            // (Slide, below: how far a hand or toe moves while it is down on the surface)
             Log(""); Log($"== 5. hands on the ground (move rules: walk under {Q.HandsFromDeg:0} deg, hands to {Q.TopMaxDeg:0}; the blend begins {R.handsBlendDeg:0} deg before; hands layer {(h.Mix.HandsLayer ? "in the controller" : "MISSING: the walk stands in")}; clip speeds run {h.MixCopy.handsRunSpeed:0.00}, crawl {h.MixCopy.handsCrawlSpeed:0.00}, back {h.MixCopy.handsBackSpeed:0.00} m/s) ==");
             foreach (var l in c.Lanes)
             {
@@ -204,11 +247,11 @@ namespace GE.Survival.Playground.EditorTools
                 for (int v = 0; v < (Mathf.Approximately(l.Deg, 45f) ? 2 : 1); v++)
                 {
                     h.MixCopy.handsRun = v == 0; var w = h.Player; h.Input.enabled = false; w.Place(c.At(l, -3f), 0f); h.Camera.ResetView(0f); yield return Frames(40); h.Body.ResetStamina();
-                    float t = 0f, maxW = 0f, maxLayer = 0f, tilt = 0f, y0 = w.transform.position.y, nextShot = 0.6f; bool handsState = false, refused = false, stowed = false; int shot = 0; string nm = $"lane_{l.Deg:0}_{(v == 0 ? "run" : "knees")}";
-                    while (t < 7f) { t += Time.deltaTime; w.Yaw = 0f; w.Move = new Vector2(0f, 1f); maxW = Mathf.Max(maxW, C.HandsW); maxLayer = Mathf.Max(maxLayer, h.Mix.HandsLayerW); tilt = Mathf.Max(tilt, h.Mix.HandsTiltDeg); handsState |= h.Body.Hands; refused |= h.Body.Refused; stowed |= h.Mix.RifleStowed; if (t >= nextShot && shot < 10) { Still(nm, shot++, true); nextShot += 0.6f; } yield return null; }
+                    float t = 0f, maxW = 0f, maxLayer = 0f, tilt = 0f, y0 = w.transform.position.y, nextShot = 0.6f; bool handsState = false, refused = false, stowed = false; int shot = 0; var sl = new Slide(h); float clipV = 0f, realV = 0f; int vn = 0; string nm = $"lane_{l.Deg:0}_{(v == 0 ? "run" : "knees")}";
+                    while (t < 7f) { t += Time.deltaTime; w.Yaw = 0f; w.Move = new Vector2(0f, 1f); maxW = Mathf.Max(maxW, C.HandsW); maxLayer = Mathf.Max(maxLayer, h.Mix.HandsLayerW); tilt = Mathf.Max(tilt, h.Mix.HandsTiltDeg); handsState |= h.Body.Hands; refused |= h.Body.Refused; stowed |= h.Mix.RifleStowed; if (t > 3f) { sl.Step(); clipV += h.Mix.HandsClipSpeed; realV += w.Controller.velocity.magnitude; vn++; } if (t >= nextShot && shot < 10) { Still(nm, shot++, true); nextShot += 0.6f; } yield return null; }
                     float up = w.transform.position.y - y0; float t2 = 0f; while (t2 < 2.4f) { t2 += Time.deltaTime; w.Yaw = 0f; w.Move = new Vector2(0f, -1f); if (t2 >= 0.8f + 0.7f * (shot - 10) && shot < 12) Still(nm, shot++, true); yield return null; }
                     w.Move = Vector2.zero; yield return Frames(20);
-                    Log($"lane '{l.Name}' ({(v == 0 ? "crawl run" : "crawl, hands and knees")}): climbed {up:0.0} m in 7 s | move rules' hands state {(handsState ? "on" : "off")}{(refused ? ", refused" : "")} | hands share up to {maxW:P0}, layer {maxLayer:P0}, body tilted up to {tilt:0} deg | rifle {(stowed ? "on his back on the slope" : "in hand all the way")}");
+                    Log($"lane '{l.Name}' ({(v == 0 ? "crawl run" : "crawl, hands and knees")}): climbed {up:0.0} m in 7 s | move rules' hands state {(handsState ? "on" : "off")}{(refused ? ", refused" : "")} | hands share up to {maxW:P0}, layer {maxLayer:P0}, body tilted up to {tilt:0} deg | rifle {(stowed ? "on his back on the slope" : "in hand all the way")}{(vn > 0 && maxLayer > 0.5f ? $" | from 3 s: he goes {realV / vn:0.00} m/s along the slope, the loop plays at {clipV / vn:0.00} m/s; on the ground {sl}" : "")}");
                     if (l.Deg >= Q.HandsFromDeg && l.Deg < Q.TopMaxDeg && h.Mix.HandsLayer && maxLayer < 0.95f) fails.Add($"lane '{l.Name}': the hands layer reached only {maxLayer:P0}");
                     if (l.Deg <= Q.HandsFromDeg - R.handsBlendDeg - 1f && maxLayer > 0.05f) fails.Add($"lane '{l.Name}': the hands layer came on ({maxLayer:P0}) on walking ground");
                 }

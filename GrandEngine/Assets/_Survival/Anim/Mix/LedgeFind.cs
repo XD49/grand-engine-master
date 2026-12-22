@@ -101,6 +101,16 @@ namespace GE.Survival.AnimMix
             l.TopNormal = sum.normalized; l.TopDeg = Deg(l.TopNormal); l.HandsTop = l.TopDeg >= q.HandsFromDeg;
             if (l.Depth < r.minDepth) { l.Verdict = "too thin"; return l; }
             if (l.Height < r.minHeight) { l.Verdict = "step"; return l; }
+            // a place for each hand: the top is there to both sides of the middle
+            if (r.handRoom > 0f)
+            {
+                var side = Vector3.Cross(Vector3.up, into);
+                for (int sg = -1; sg <= 1; sg += 2)
+                {
+                    var x = l.Crest + into * 0.08f + side * (sg * r.handRoom); x.y = l.Crest.y + 0.35f;
+                    if (!Down(q, x, 0.7f, out _, out _, out _)) { l.Verdict = "too narrow"; return l; }
+                }
+            }
             // room for him crouched on the top
             int hits = Physics.OverlapCapsuleNonAlloc(l.Stand + Vector3.up * 0.5f, l.Stand + Vector3.up * Mathf.Max(0.55f, r.headroom - 0.2f), 0.2f, cols, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < hits; i++) if (cols[i] && !Own(q, cols[i])) { l.Verdict = "blocked"; return l; }

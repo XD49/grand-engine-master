@@ -15,6 +15,7 @@ namespace GE.Survival.AnimMix
         public LedgeFind.Ledge LastLedge; public LedgeFind.Drop LastDrop; public string WorldNote { get; private set; } = "";
         public int Starts { get; private set; } public int Refused { get; private set; } public bool TestKey; public Vector3 TestDir;
         public float HandErrCm { get; private set; } public string HandErrAt { get; private set; } = ""; public float HandsW { get; private set; } public float SlopeDeg { get; private set; } public bool HandsTopNow { get; private set; }
+        float downH, viewTurned; public System.Action<float> TurnView; // ANIM-2b: the host turns the camera's yaw by this many degrees (the view goes round with him on the edge)
         float baseY, tapT = -9f; LedgeFind.Query q; static readonly Collider[] cols = new Collider[24];
 
         public LedgeFind.Query Query()
@@ -64,6 +65,10 @@ namespace GE.Survival.AnimMix
             SlopeDeg = LedgeFind.Ray(Q, Player.transform.position + Vector3.up * 0.6f, Vector3.down, 1.6f, out var gh) ? Vector3.Angle(gh.normal, Vector3.up) : 0f;
             float want = busy || !Player.Grounded ? 0f : Body && Body.Hands ? 1f : Mathf.InverseLerp(Q.HandsFromDeg - S.ledge.handsBlendDeg, Q.HandsFromDeg, SlopeDeg);
             HandsW = Mathf.MoveTowards(HandsW, want, dt / Mathf.Max(0.02f, S.ledge.handsS)); Mix.HandsW = HandsW;
+            if (Mix.Climbing && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb drop to freehang" && TurnView != null && S.ledge.hangViewTurn != 0f)
+            {   // the clip turns him left about (yaw 43 -> -180): the view goes the same way round, eased, so the camera ends behind him and outside the wall
+                float to = -S.ledge.hangViewTurn * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(S.ledge.hangViewS.x, S.ledge.hangViewS.y, Mix.ClimbClipS)); if (to != viewTurned) { TurnView(to - viewTurned); viewTurned = to; }
+            }
             if (busy || MoveAct.Busy) return;
             var kb = Keyboard.current; bool play = Input && Input.enabled && kb != null;
             if (play && kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero && Act) Act.Dive(d, "Left Ctrl"); return; }
@@ -111,10 +116,10 @@ namespace GE.Survival.AnimMix
             }
             else
             {
-                var c = Part("climb braced drop"); if (c == null) return false; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = d.Edge.y - R.hangHandsY;
-                Begin(d.Floor.y, d.Floor.y); Mix.Climb(c, 1, at, 0f, R.downHangS, Cut(c), yaw, true); Mix.ClimbShift(Vector3.down * (d.Edge.y - R.hangHandsY - d.Floor.y), R.fallShift.x, R.fallShift.y);
-                Mix.ClimbSpin(s.climbDropTurn, s.climbDropTurnFrom, s.climbDropTurnTo);
-                WorldNote = $"down {h:0.00} m by the hang and drop (no clip turns him round on the edge: a {R.downHangS:0.0} s blend), falls {Mathf.Max(0f, h - 1.25f):0.00} m";
+                var c = Part("climb drop to freehang"); if (c == null) return false; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = d.Edge.y - c.top;
+                bool lo = h < R.hangFreeFrom; downH = h; viewTurned = 0f;
+                Begin(d.Floor.y, d.Floor.y); Mix.Climb(c, 1, at, 0f, Fade(at), lo ? c.length - R.hangTurnCutS : R.hangTailCutS, yaw, true);
+                WorldNote = $"down {h:0.00} m: 'drop to freehang' turns him round on the edge, then {(lo ? "the braced drop (too low to hang free)" : "'freehang drop'")}";
             }
             Chain.Add(WorldNote); return true;
         }
@@ -156,17 +161,25 @@ namespace GE.Survival.AnimMix
             if (LedgeFind.Ray(Q, hand - into * 0.3f, into, 0.9f, out var h)) g = Mathf.Min(g, Mathf.Abs(h.distance - 0.3f - 0.04f));
             if (LedgeFind.Ray(Q, hand - into * 0.3f - Vector3.up * 0.1f, into, 0.9f, out h)) g = Mathf.Min(g, Mathf.Max(0f, Mathf.Abs(h.distance - 0.3f - 0.06f) - 0.02f)); // fingers over an edge: the wrist is level with the crest, out in front of the face
             if (g > 0.05f && LedgeFind.CrestNear(Q, hand, into, out var crest, out _)) g = Mathf.Min(g, Mathf.Max(0f, Vector3.Distance(hand, crest) - 0.1f));
+            if (g >= 0.9f && LastLedge.Ok) { var d = hand - LastLedge.Crest; d -= Vector3.Cross(Vector3.up, LastLedge.Into) * Vector3.Dot(d, Vector3.Cross(Vector3.up, LastLedge.Into)); g = Mathf.Min(g, Mathf.Max(0f, d.magnitude - 0.1f)); } // no surface round the hand at all: how far it is from the edge he climbs (was the 90 cm cap, a number that said nothing)
             return g;
+        }
+        // why a reading is the 90 cm cap: what is really round the hand (the casts of RealGap, said out)
+        string GapWhy(Vector3 hand, Vector3 into)
+        {
+            var Q = Query(); string dn = LedgeFind.Down(Q, hand + Vector3.up * 0.3f, 3f, out var p, out _, out bool terr, true) ? $"the surface under it is {(hand.y - p.y) * 100f:0} cm down{(terr ? " (ground)" : "")}" : "nothing under it within 2.7 m";
+            string fw = LedgeFind.Ray(Q, hand - into * 0.3f, into, 3f, out var h) ? $"the face ahead is {(h.distance - 0.3f) * 100f:0} cm on" : "no face ahead within 2.7 m";
+            return $"wrist {hand.y - Player.transform.position.y:0.00} m over his feet, {dn}, {fw}; the crest he climbs is {(LastLedge.Ok ? $"{Vector3.Distance(hand, LastLedge.Crest) * 100f:0} cm away" : "unknown")}";
         }
         void LateUpdate()
         {
-            if (!World || !Mix || !Mix.Climbing || Mix.ClimbNow == null || Mix.ClimbJoining) return; var c = Mix.ClimbNow; if (c.top < -50f || c.face < -50f) return; if (c.name == "climb braced drop" && Mix.ClimbTime > S.ledge.fallShift.x) return; // he has let go: the hands are in the air on purpose
+            if (!World || !Mix || !Mix.Climbing || Mix.ClimbNow == null || Mix.ClimbJoining) return; var c = Mix.ClimbNow; if (c.top < -50f || c.face < -50f) return; if (c.name == "climb braced drop" && Mix.ClimbClipS > S.ledge.fallShift.x) return; if (c.name == "climb freehang drop" && Mix.ClimbClipS > 0.15f) return; // he has let go: the hands are in the air on purpose
             var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into;
             for (int i = 0; i < 2; i++)
             {
                 var hand = Mix.Anim.GetBoneTransform(i == 0 ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand); if (!hand) continue;
                 bool planted = Mix.HandPlanted(i == 1, out _), onModel = MixSettings.ClimbNearest(c, Mix.ClimbLocal(hand.position), out _) < 0.08f;
-                if (planted || onModel) { float g = RealGap(hand.position, into) * 100f; if (g > HandErrCm) { HandErrCm = g; HandErrAt = $"{(i == 0 ? "left" : "right")} hand at {Mix.ClimbTime:0.00} s of '{c.name}'{(planted ? "" : ", not planted")}"; } }
+                if (planted || onModel) { float g = RealGap(hand.position, into) * 100f; if (g > HandErrCm) { HandErrCm = g; HandErrAt = $"{(i == 0 ? "left" : "right")} hand at {Mix.ClimbTime:0.00} s of '{c.name}'{(planted ? "" : ", not planted")}{(g >= 25f ? ": " + GapWhy(hand.position, into) : "")}"; } }
             }
         }
     }

@@ -342,6 +342,9 @@ namespace GE.Survival.AnimMix.EditorTools
                 ("climb freehang", Vector3.forward, 0.03f, 2.39f, 2.27f, 0f), // he hangs from a 2.4 m ledge (nothing under it: his legs swing in), then up onto it
                 ("climb wall up", Vector3.forward, 0.27f, 99f, -9f, 1.25f),  // a wall, hand over hand, 1.25 m a cycle
                 ("climb wall down", Vector3.forward, 0.36f, 99f, -9f, -1.18f),
+                // ANIM-2b, going down from height: he stands on a 2.42 m ledge 0.43 m from its edge, steps off turning round and ends hanging free from it (wrists 9 cm under the top, toes 2.17 m under it);
+                // and the release: hanging free from a 2.59 m ledge he lets go at 0.25 s and lands 0.43 m lower at 0.62 s
+                ("climb drop to freehang", Vector3.back, -0.43f, 2.42f, -9f, 0f), ("climb freehang drop", Vector3.forward, 0.03f, 2.59f, -9f, 0f),
                 ("climb down", Vector3.back, -0.40f, 0.63f, -9f, 0f) };      // he starts crouched on a 0.63 m box and steps down off its front
             set.climbs.Clear();
             using (var s = new Sampler())
@@ -353,7 +356,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     if (!clips.TryGetValue(r.n, out var clip)) { Log("  climb: clip missing: " + r.n); continue; }
                     s.Pose(clip, 0f); Vector3 l0 = tl.position, r0 = tr.position, h0 = hips.position;
                     s.Pose(clip, clip.length - 0.001f); var f = hips.forward; f.y = 0f;
-                    var c = new MixSettings.Climb { part = r.n == "climb braced to crouch" || r.n == "climb braced drop" || r.n == "climb crouch to stand rifle", l0 = l0, r0 = r0, h0 = h0, name = r.n, into = r.into, face = r.face, top = r.top, bottom = r.bottom, rise = r.rise, length = clip.length, loop = clip.isLooping,
+                    var c = new MixSettings.Climb { part = r.n == "climb braced to crouch" || r.n == "climb braced drop" || r.n == "climb crouch to stand rifle" || r.n == "climb freehang drop", l0 = l0, r0 = r0, h0 = h0, name = r.n, into = r.into, face = r.face, top = r.top, bottom = r.bottom, rise = r.rise, length = clip.length, loop = clip.isLooping,
                         end = new Vector3(hips.position.x, Mathf.Min(tl.position.y, tr.position.y) - 0.01f, hips.position.z), endYaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg };
                     if (c.name == "climb down") c.endFace = c.endYaw; // it ends stood square, turned: the others end facing the way their clip began
                     set.climbs.Add(c);

@@ -9,16 +9,20 @@ namespace GE.Survival.AnimMix
     public sealed class LedgeRules
     {
         [Tooltip("A wall is looked for this far ahead of him, m; he may face it up to this many degrees off")] public float reach = 0.9f, faceTurnDeg = 50f;
-        [Tooltip("A face steeper than this is a wall, deg; 0 = the move rules' hands top (steeper than he may go on hands)")] public float wallFromDeg = 0f;
+        [Tooltip("A face steeper than this is a wall, deg; 0 = the move rules' hands top (steeper than he may go on hands)")] public float wallFromDeg = 75f; // ANIM-2b: bare hands. A face between the hands top and this is refused (the gear free-climb band), not climbed with clips made for 90 degrees
         [Tooltip("A top steeper than this is no top, deg; 0 = the move rules' hands top (the walker may be there: walk or hands)")] public float topMaxDeg = 0f;
         [Tooltip("Ledge heights over his feet, m: lower than the first the walker steps it; higher than the second is refused")] public float minHeight = 0.35f, maxHeight = 3.2f;
         [Tooltip("The top must go on this far past its crest, m; and have this much room over it for the crouch, m")] public float minDepth = 0.4f, headroom = 1.2f;
+        [Tooltip("The top must be there this far to each side of the middle too, m (one hand's place). 0 = not asked. A crate's corner: one hand held the air")] public float handRoom = 0.24f;
         [Tooltip("Height bands, m: the box clip under the first, Climbing To Top under the second, the free hang under the third, the wall climb over it")] public float boxTo = 1.0f, topTo = 1.9f, hangTo = 2.6f;
         [Tooltip("The blend from where he stands to where the clip wants him, s (longer when he is further from the wall: 1 s per this many m)")] public float startS = 0.3f, startSpeed = 2.2f;
         [Tooltip("A height between two clips. The box and the climb down begin with his feet on the ground: the clip is carried by the difference from this to this second of it (the others begin on the wall: the blend to the clip carries it)")] public Vector2 boxShift = new Vector2(0.2f, 0.85f), downShift = new Vector2(0.65f, 1.2f), fallShift = new Vector2(0.4f, 0.78f);
         [Tooltip("Snow: a hand goes down through loose snow to what is firm, at most this deep, m")] public float handSink = 0.25f;
         [Tooltip("Going down, m: a drop lower than the first is walked off; up to the second he climbs down; up to the third he hangs and drops; higher is refused")] public float downMin = 0.5f, downClimbTo = 1.3f, downMax = 3.2f;
         [Tooltip("Going down by the hang: the blend from standing on the edge to hanging under it, s (no clip turns him round on an edge yet)")] public float downHangS = 0.6f, hangHandsY = 2.52f;
+        [Tooltip("ANIM-2b. Going down by Drop To Freehang (he turns round on the edge): from this drop, m, he hangs free and lets go by Freehang Drop; lower, his legs would be in the floor: the turn is cut at the second, s, and the braced drop takes over, blended the third, s, from the fourth, s, of it")] public float hangFreeFrom = 2.3f, hangTurnCutS = 1.15f, hangToBracedS = 0.25f, hangBracedFrom = 0.15f;
+        [Tooltip("ANIM-2b. ... the free hang is left this long before the turn clip's end (its tail is the swing), s; the release blends in this long, s; its fall carries the extra height from this to this second of it")] public float hangTailCutS = 0.5f, hangDropBlendS = 0.2f; public Vector2 hangFallShift = new Vector2(0.25f, 0.62f);
+        [Tooltip("ANIM-2b. The view turns round with him on the edge (the camera ends behind him, outside the wall): this many degrees, from this to this second of the turn clip; 0 = the view stays")] public float hangViewTurn = 180f; public Vector2 hangViewS = new Vector2(0.15f, 1.9f);
         [Tooltip("Hands on the ground: the state comes in over this many degrees under the move rules' hands-from angle; and this fast, s")] public float handsBlendDeg = 6f, handsS = 0.25f;
         [Tooltip("Space with no ledge: a second tap within this is the dive, s")] public float tapS = 0.4f;
     }
@@ -104,6 +108,7 @@ namespace GE.Survival.AnimMix
         [Tooltip("The forward loop: on = 'crawl run' (hands and feet, knees off the ground), off = 'crawl' (hands and knees)")] public bool handsRun = true;
         [Tooltip("Share of the ground's slope along his facing the body is tilted by on his hands (1 = hands and feet lie on the slope)")] [Range(0f, 1f)] public float handsPitch = 1f;
         [Tooltip("The loop's rate limits (walker speed / clip speed)")] public float handsRateMin = 0.2f, handsRateMax = 1.6f;
+        [Tooltip("ANIM-2b. On his hands the rifle lies across his back (upright it stuck out over his head): where it sits behind the chest (x right, y up the line of his back from the chest, z forward, m); how far the barrel leans from that line, deg")] public Vector3 stowCrawlPos = new Vector3(0f, -0.22f, -0.15f); public float stowCrawlLean = 35f;
         [Tooltip("How far a hand or foot is moved up or down onto the real ground on his hands, m at most")] public float handsReach = 0.3f;
         [Tooltip("ANIM-2. Climbing real ground: every limit of the ledge finder and the height bands. Bare hands today; a second profile (climbing gear) can replace this one")] public LedgeRules ledge = new LedgeRules();
         [Tooltip("ANIM-1q. The rifle goes to his back on the tall climbs: how long the move takes, s; where it sits behind the chest (x right, y up, z forward, m); how far the barrel leans from upright, deg")] public float stowS = 0.25f; public Vector3 stowPos = new Vector3(0.03f, 0.02f, -0.17f); public float stowLean = 25f;

@@ -42,6 +42,10 @@ MonoBehaviour:
     vx: -0.009913138
     vz: 0.0026671586
     length: 3.4333334
+  - name: climb drop to freehang
+    vx: -0.13266355
+    vz: -0.7642378
+    length: 2.4
   - name: climb fall landing
     vx: 0.03592736
     vz: 0.013584638
@@ -50,6 +54,10 @@ MonoBehaviour:
     vx: -0.10264178
     vz: 0.12517034
     length: 3.8666668
+  - name: climb freehang drop
+    vx: 0.015319306
+    vz: -0.042783894
+    length: 1.3333334
   - name: climb hard landing
     vx: -0.1394303
     vz: -0.016183602
@@ -74,6 +82,10 @@ MonoBehaviour:
     vx: 0.0038754088
     vz: -0.012460175
     length: 4.6333337
+  - name: climb stand to freehang
+    vx: 0.13367134
+    vz: -0.03418891
+    length: 1.7
   - name: climb to top
     vx: -0.028634876
     vz: 0.056672335
@@ -419,11 +431,13 @@ MonoBehaviour:
   handsPitch: 1
   handsRateMin: 0.2
   handsRateMax: 1.6
+  stowCrawlPos: {x: 0, y: -0.22, z: -0.15}
+  stowCrawlLean: 35
   handsReach: 0.3
   ledge:
     reach: 0.9
     faceTurnDeg: 50
-    wallFromDeg: 0
+    wallFromDeg: 75
     topMaxDeg: 0
     minHeight: 0.35
     maxHeight: 3.2
@@ -443,6 +457,15 @@ MonoBehaviour:
     downMax: 3.2
     downHangS: 0.6
     hangHandsY: 2.52
+    hangFreeFrom: 2.3
+    hangTurnCutS: 1.15
+    hangToBracedS: 0.25
+    hangBracedFrom: 0.15
+    hangTailCutS: 0.5
+    hangDropBlendS: 0.2
+    hangFallShift: {x: 0.25, y: 0.62}
+    hangViewTurn: 180
+    hangViewS: {x: 0.15, y: 1.9}
     handsBlendDeg: 6
     handsS: 0.25
     tapS: 0.4
@@ -635,6 +658,36 @@ MonoBehaviour:
     l0: {x: -0.24528503, y: 1.9792775, z: 0.41039556}
     r0: {x: -0.032392584, y: 1.3351232, z: 0.3780211}
     h0: {x: 0.0041212216, y: 2.2367964, z: 0.005158961}
+    endFace: 0
+  - name: climb drop to freehang
+    into: {x: 0, y: 0, z: -1}
+    face: -0.43
+    top: 2.42
+    bottom: -9
+    rise: 0
+    length: 2.4
+    end: {x: -0.30485323, y: 0.22029427, z: 0.43223333}
+    endYaw: 178.33897
+    loop: 0
+    part: 0
+    l0: {x: 0.03835105, y: 2.421703, z: 0.3673658}
+    r0: {x: 0.18312863, y: 2.4208431, z: -0.20771086}
+    h0: {x: 0.020720474, y: 3.3606124, z: 0.021230185}
+    endFace: 0
+  - name: climb freehang drop
+    into: {x: 0, y: 0, z: 1}
+    face: 0.03
+    top: 2.59
+    bottom: -9
+    rise: 0
+    length: 1.3333334
+    end: {x: 0.02073263, y: -0.005540549, z: -0.42210546}
+    endYaw: 43.160492
+    loop: 0
+    part: 1
+    l0: {x: -0.090442985, y: 0.43474793, z: 0.0057123518}
+    r0: {x: 0.0526359, y: 0.40214324, z: -0.11923434}
+    h0: {x: -0.00071187416, y: 1.4553871, z: 0.032183357}
     endFace: 0
   - name: climb down
     into: {x: 0, y: 0, z: -1}

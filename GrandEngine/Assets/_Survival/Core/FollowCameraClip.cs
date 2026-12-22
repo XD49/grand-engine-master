@@ -39,6 +39,8 @@ namespace GE.Survival.Core
         [Tooltip("Body: under this boom the pivot starts to rise, m")] public float minBoomM = 1.0f;
         [Tooltip("Body: the pivot rises at most this much in a tight spot, m")] public float riseM = 0.6f;
         [Tooltip("5: the camera keeps this far above the snow top, m")] public float snowClearM = 0.15f;
+        [Tooltip("6 (ANIM-2b): a fall. The look-ahead of 1 is level, so falling past a ledge the boom met it all at once (about 1 m in a frame). The fall is looked ahead too: his arc this many seconds on, down to the ground under him; 0 = off (as before). Only off the ground and not rising, or a followed body falling faster than the second, m/s")] public float fallLeadS = 0.6f, fallFromMS = 1.5f;
+        [Tooltip("6: in a fall the boom may come in this fast, m/s (he is falling faster than that himself; the walk's inMaxMS was a metre short at a 2 to 3 m ledge)")] public float fallInMS = 5.5f;
         public static CamClip Default => new CamClip();
     }
 
@@ -117,6 +119,8 @@ namespace GE.Survival.Core
             var dir = rot * Vector3.back; return ClipCast(pivot, r, dir, back, out var h) ? Mathf.Max(0f, h.distance - 0.03f) : back;
         }
 
+        /// <summary>6: true while something else carries him (a climb clip): the fall look-ahead stays out of it.</summary>
+        public System.Func<bool> FallLeadOff;
         Vector3 ClipPose(float k, float run, CameraSettings s, out Quaternion rotC)
         {
             var c = Clip; float dt = Mathf.Max(1e-4f, Time.deltaTime);
@@ -174,13 +178,27 @@ namespace GE.Survival.Core
                     wantD = Mathf.Min(wantD, BoomRoom(pvA, rA, back, r) + c.inMaxMS * 0.7f * t); // (0.7: room for a turn that speeds up)
                 }
             }
+            // 6: the fall ahead (his arc, not under the ground he will land on)
+            bool fallAhead = false;
+            if (c.fallLeadS > 0f && (FallLeadOff == null || !FallLeadOff()) && ((!Target.Grounded && bodyVel.y < 0.5f) || (Follow != null && bodyVel.y < -c.fallFromMS)))
+            {
+                fallAhead = true; float floor = ClipCast(body + Vector3.up * 0.3f, 0.03f, Vector3.down, 30f, out var fh) ? fh.point.y : body.y - 30f;
+                for (int i = 1; i <= 16; i++)
+                {
+                    float t = c.fallLeadS * i / 16f; var bA = body + bodyVel * t + Physics.gravity * (0.5f * t * t); bA.y = Mathf.Max(bA.y, floor);
+                    var pvA = bA + Vector3.up * (up + riseNow) + yawC * Vector3.right * right * sideNow;
+                    wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * 0.7f * t);
+                    pvA.x = pivot.x; pvA.z = pivot.z; wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * 0.7f * t); // and straight down (he may lose his way forward in the air)
+                }
+            }
             WantDist = wantD;
             if (room0 < back - 0.01f && ClipCast(pivot, r, rotC * Vector3.back, back, out var hb)) LastHit = hb.collider;
             // tight: rise (fast in, slow out like the boom)
             float riseWant = room0 < c.minBoomM ? c.riseM * Mathf.Clamp01(1f - room0 / Mathf.Max(0.01f, c.minBoomM)) : 0f;
             riseNow = Mathf.Max(0f, Ease(riseNow, riseWant, dt, c.riseM, true));
             if (distNow < 0f) distNow = room0;
-            distNow = Ease(distNow, wantD, dt, back);
+            float distWas = distNow; distNow = Ease(distNow, wantD, dt, back);
+            if (fallAhead && distWas > wantD) distNow = Mathf.Min(distNow, Mathf.MoveTowards(distWas, wantD, c.fallInMS * dt));
             // never inside a solid: in at once if the eased spot would be
             var want = pivot + rotC * Vector3.back * distNow;
             if (distNow > room0 + 0.02f && InsideSolid(want, r)) { distNow = room0; want = pivot + rotC * Vector3.back * distNow; }

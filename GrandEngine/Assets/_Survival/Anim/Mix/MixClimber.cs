@@ -132,6 +132,18 @@ namespace GE.Survival.AnimMix
                 var a2 = at + rot * new Vector3(0f, s.climbUpDy, c.face - over.face); chainY = a2.y + over.top;
                 Mix.Climb(over, 1, a2, s.climbUpFrom, s.climbUpBlendS, Cut(over), yaw); Say($"wall up -> 'braced hang to crouch' from {s.climbUpFrom:0.00} s, blended {s.climbUpBlendS:0.00} s"); return;
             }
+            if (c.name == "climb drop to freehang" && World)
+            {   // ANIM-2b: he has turned round on the edge and holds it. High enough: Freehang Drop, put so its ledge and its hands are these; lower: the braced drop (feet on the wall), since his legs would be in the floor
+                var R = s.ledge; float edgeY = at.y + c.top; var free = Part("climb freehang drop"); bool lo = downH < R.hangFreeFrom || free == null; var d2 = lo ? drop : free;
+                if (d2 != null)
+                {
+                    var a2 = at + rot * new Vector3(-0.30f, 0f, -c.face + d2.face); a2.y = lo ? edgeY - R.hangHandsY : edgeY - d2.top; float floor = Gy(a2.x, a2.z); chainY = floor;
+                    Mix.Climb(d2, 1, a2, lo ? R.hangBracedFrom : 0f, lo ? R.hangToBracedS : R.hangDropBlendS, lo ? Cut(drop) : 0.1f, yaw + 180f);
+                    var fs = lo ? R.fallShift : R.hangFallShift; Mix.ClimbShift(Vector3.up * (floor - a2.y), fs.x, fs.y);
+                    if (lo) Mix.ClimbSpin(s.climbDropTurn, s.climbDropTurnFrom, s.climbDropTurnTo);
+                    Say($"turned round on the edge -> '{(lo ? "braced hang drop" : "freehang drop")}', falls {Mathf.Max(0f, a2.y - floor - (lo ? 0f : 0f)):0.00} m more than the clip"); return;
+                }
+            }
             if (c.name == "climb wall down" && drop != null)
             {   // both hands hold, 2.5 m over the ground: he lets go, turns in the air and lands
                 var a2 = at + rot * new Vector3(0f, s.climbDownDy, c.face - drop.face); a2.y = Gy(a2.x, a2.z); chainY = a2.y;

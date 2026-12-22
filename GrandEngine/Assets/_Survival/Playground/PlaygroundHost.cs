@@ -82,7 +82,7 @@ namespace GE.Survival.Playground
                 var rifleMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "MixRifleProxy" }; rifleMat.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.21f));
                 Mix = go.AddComponent<MixBody>(); Mix.Bind(MixCopy, Player, Camera, rifleMat); Mix.Ground = (x, z) => Ground.SurfaceHeight(x, z);
                 Climber = gameObject.AddComponent<MixClimber>(); Climber.S = MixCopy; Climber.Mix = Mix; Climber.Player = Player; Climber.Input = Input; Climber.World = true;
-                Climber.GroundY = (x, z) => Ground.SurfaceHeight(x, z); Climber.FirmY = (x, z) => Ground.FirmHeight(x, z); Climber.SnowTopY = (x, z) => Ground.SurfaceHeight(x, z);
+                Climber.TurnView = d => Camera.Yaw += d; Climber.GroundY = (x, z) => Ground.SurfaceHeight(x, z); Climber.FirmY = (x, z) => Ground.FirmHeight(x, z); Climber.SnowTopY = (x, z) => Ground.SurfaceHeight(x, z);
             }
             var cr = move ? move.climb : null; if (cr != null) Course.PatchShares(cr.handsFromDeg, cr.handsToDeg, out PatchWalk, out PatchHands, out PatchRefused);
             Debug.Log($"PLAY yard: {PlaygroundYard.Blocks.Count} blocks, {PlaygroundYard.Shapes.Count} real-shape places, missing: {(PlaygroundYard.Missing.Count == 0 ? "nothing" : string.Join("; ", PlaygroundYard.Missing))}; generated land {(patch ? patch.note : "not baked")}: walk {PatchWalk:P0}, hands {PatchHands:P0}, refused {PatchRefused:P0}");
