@@ -161,7 +161,7 @@ namespace GE.Survival.AnimMix
             if (hd != Vector3.zero)
             {
                 var ft = Player.transform.position; var dr = LedgeFind.FindDrop(Query(), ft, hd);
-                if (dr.Ok) { var n = Flat(dr.FaceNormal); float ang = n.sqrMagnitude > 1e-4f ? Vector3.Angle(hd, n) : 0f; if (ang > 90f) ang = 180f - ang; atEdge = ft.y - dr.Floor.y >= Rl.downFromM && ang <= Rl.downAtDeg; near = Vector3.Dot(dr.Edge - ft, dr.Out) <= Rl.downNearM; /* the hold counts from where the drop is first read (1 m ahead): at a walk the last 0.45 m take 0.2 s */ }
+                if (dr.Ok) { var n = Flat(dr.FaceNormal); float ang = n.sqrMagnitude > 1e-4f ? Vector3.Angle(hd, n) : 0f; if (ang > 90f) ang = 180f - ang; atEdge = ft.y - dr.Floor.y >= Rl.downFromM && ang <= Rl.downAtDeg; near = Vector3.Dot(dr.Edge - ft, dr.Out) <= Rl.downNearM; if (atEdge && near && Rl.downClearM > 0f) for (float y = 0.3f; y <= 1.71f && atEdge; y += 0.7f) if (LedgeFind.Ray(Query(), dr.Edge + dr.Out * 0.05f + Vector3.down * y, dr.Out, Rl.downClearM, out _)) { atEdge = false; WorldNote = $"no climb down: less than {Rl.downClearM:0.0} m clear out from the edge (a gap: he walks off, or Space jumps it)"; } /* ANIM-3 (Lead 12-23): a 1.0 m gap between 2.2 m blocks: he climbed down into it and the camera showed a wall for 3 s */ /* the hold counts from where the drop is first read (1 m ahead): at a walk the last 0.45 m take 0.2 s */ }
                 if (atEdge && near && downHeldT + Time.deltaTime >= Rl.downHoldS && TryDown(ft, hd)) { Starts++; AutoDowns++; autoDown = true; tapT = -9f; atEdge = false; }
             }
             downHeldT = atEdge ? downHeldT + Time.deltaTime : 0f;
