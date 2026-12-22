@@ -1627,3 +1627,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Merge-test: Coder 6 gate 3 known reds; Coder 5 gate 73 (climb off) / 98 (climb on) vs 72; one real fault found and fixed (leg fix on the mantle, toe 38 cm). Open: 1.8 m walk-off hurts but climb-down starts at 2.0 m (ordered Coder 5 to align downFromM with the fall-damage start); first standing jump reds; 2.5-2.6 m keeps the old hang (open point for the director).
 - Coder 3 CW-18 batch running (field fires as heat stops, search action, fight spots solid). RAID-FIX-1 gate running, no report yet.
 - Resume: "Read memory, park note Update 347 + story-v5 tail, continue as Lead."
+
+## Update 348 (12-23 night)
+- LAPTOP = b619fcf72 (survival/siege-join, Survival_Playground, out of Play). Coder 2 real-key pass done; faults routed: Coder 5 (Space within 0.44 m of an edge does nothing; auto climb-down into the 1.0 m gap + camera 73-84 cm; no climb-down at 3.2 m gear off, -20 health; mantle time 0.77 s W held vs 1.27 reported; landing hips sink 41 cm; hand jump after climb-down; climb-down 3.75 s), Coder 6 (stamina fall snaps in 0.1 s; get-up foot jump 1.2-1.65 m; slope stamina 0.5/m so tumble unreachable -> truthful panel + "tire him" button; re-grab after climb-down with W held; rifle stow snap; shake barely visible; gear box covers him; gate counts differ 17 vs 98).
+- Second merge (Coder 5 92007600d: climb-down from 1.5 m, teleport guard) in progress at Coder 6: own gate 3 known reds, Coder 5 gate 79 vs 62, tracing. Not on the laptop.
+- Measured by Coder 2: jump 0.51 m; 1.0 m gap cleared standing/walking/running; stamina fall health 100->79 (3 m), ->49 (6 m); tumble ->68 / ->62.
+- Resume: "Read memory, park note Update 348 + story-v5 tail, continue as Lead."
