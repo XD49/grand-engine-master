@@ -1508,3 +1508,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 325 (12-22)
 - Director agreed: no fellable trees near the crash; ordered as CW-13a at Coder 3 (after CW-12). See story-v5.
 - Resume: "Read memory, park note Update 325, continue as Lead."
+
+## Update 326 (12-22)
+- Director: axe may cut wreck pieces; crash fires stay as heat stops in a debris field of scattered ship pieces (see story-v5). Ordered: Coder 3 warmth budget in metres + fire burn times; Level Designer LD-CRASH-3 field layout proposal (reports/level/ld-crash-3/).
+- Resume: "Read memory, park note Update 326, continue as Lead."
