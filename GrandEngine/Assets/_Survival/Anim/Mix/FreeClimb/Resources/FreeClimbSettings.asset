@@ -1775,7 +1775,7 @@ MonoBehaviour:
   lungeUp: 0.9
   lungeSideMax: 1.9
   lungeRate: 1.3
-  pushOut: 2.2
+  pushOut: 2.8
   pushUp: 1
   drainHold: 2
   drainMove: 6.5

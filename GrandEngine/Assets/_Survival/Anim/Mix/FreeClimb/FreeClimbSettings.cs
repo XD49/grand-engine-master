@@ -52,8 +52,18 @@ namespace GE.Survival.AnimMix
         [Tooltip("How far a lunge goes, m: up; sideways at most (it lands on the nearest hold from its own hop length on)")] public float lungeUp = 0.9f;
         public float lungeSideMax = 1.9f;
         [Tooltip("The lunge clips' playback")] public float lungeRate = 1.3f;
-        [Tooltip("Pushing off backwards: out from the face, m/s; up, m/s")] public float pushOut = 2.2f;
+        [Tooltip("Pushing off backwards: out from the face, m/s; up, m/s")] public float pushOut = 2.8f;
         public float pushUp = 1.0f;
+
+        [Header("CLIMB-2 A: the push")]
+        [Tooltip("Every lunge begins, in the key's frame, with a crouch into the wall this long, s; this far into it and down, m; and the body is back on the clip's own path after this long, s")] public float crouchS = 0.11f;
+        public float crouchIn = 0.14f, crouchDown = 0.19f, extendS = 0.12f;
+        [Tooltip("The hop-up clip stands still at its start: it is played from here (share of the clip)")] public float hopUpFrom = 0.09f;
+        [Tooltip("S + Space: legs and arms stretch for this long, s; the hands leave the rock at this share of it; he leans in by half of this and out by all of it, deg")] public float pushS = 0.24f;
+        public float handsOffAt = 0.55f, pushLean = 14f;
+        [Tooltip("The key back toward the wall takes this much of his flying-off speed, m/s per s")] public float pushBrake = 14f;
+        [Tooltip("In the air the stretched limbs give way to the fall's pose over this long, s; where hands and feet are held till then, m from the hips (to the side, up, toward the wall)")] public float pushAirS = 0.4f;
+        public Vector3 airHand = new Vector3(0.36f, 0.42f, 0.5f), airFoot = new Vector3(0.14f, -0.72f, 0.56f);
 
         [Header("Stamina")]
         [Tooltip("Spent a second: holding still; moving")] public float drainHold = 2f;

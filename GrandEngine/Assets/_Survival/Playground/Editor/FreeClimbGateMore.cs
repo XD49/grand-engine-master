@@ -76,6 +76,18 @@ namespace GE.Survival.Playground.EditorTools
                 yield return ToTop("ridge 60, from the far side", PlaygroundFreeClimb.RidgeFoot + Vector3.forward * (2f * PlaygroundFreeClimb.RidgeH / Mathf.Tan(60f * Mathf.Deg2Rad) + 0.9f), Vector3.back, float.NaN); if (H.Player.transform.position.z > PlaygroundFreeClimb.FootZ + 0.5f) Fail("ridge, from the far side: not over it");
                 foreach (var (name, foot) in new[] { ("spire", PlaygroundFreeClimb.SpireFoot), ("overhang", PlaygroundFreeClimb.OverhangFoot) }) { yield return Attach(foot + Vector3.back * 0.9f, Vector3.forward); float felt = 0f; yield return Go(12f, () => { felt = F.FeelW > 0.99f ? felt + Time.deltaTime : 0f; return !F.OnWall || felt > 1.9f; }); string note = F.Note; bool sign = felt > 1.9f; float y = F.Hips.y; Mv(0f, 0f); yield return Go(0.5f); bool stops = F.FeelW < 0.1f; Mv(0f, -1f); yield return Go(10f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f); Log($"   {name}: {(sign ? "the sign" : "NO SIGN")} at hips {y:0.0} m ({F.Way}; {note}), the sign {(stops ? "ends" : "GOES ON")} when W is let go, climbs down again"); if (!sign || !stops) Fail($"{name}: no sign, or it goes on ({note}; {F.Way})"); Check(name + ": up to the sign, down", rec, float.NaN); }
             }
+            if (Want("push"))
+            {   // CLIMB-2 A: does every jump off the wall show a push: he moves in the key's frame, bends into the wall, then stretches
+                Log("-- the push: the key's frame, the crouch, the stretch"); 
+                foreach (var f in new[] { f65, f90 }) foreach (var (nm, k) in new[] { ("up", new Vector2(0f, 0f)), ("left", new Vector2(-1f, 0f)), ("right", new Vector2(1f, 0f)), ("away", new Vector2(0f, -1f)) })
+                {
+                    yield return Attach(Foot(f), Vector3.forward); yield return Go(f.Deg < 70f ? 2.6f : 3.4f); Mv(0f, 0f); yield return Go(0.4f); rec = null; var h0 = hips.position; float Leg() => Mathf.Max((hips.position - bones[2].position).magnitude, (hips.position - bones[3].position).magnitude);
+                    float l0 = Leg(), lo = 9f, hi = 0f, loT = 0f, hiT = 0f, first = -1f, t = 0f, din = 0f; Mv(k.x, k.y); sideAt = h0 + new Vector3(k.x * 0.6f, 0.1f, k.y < 0f ? -0.7f : 0f); side = k.x != 0f ? new Vector3(0f, 0.6f, -4.6f) : new Vector3(-4.6f, 0.2f, -0.6f); Film(0.049f); Tap(Key.Space);
+                    var q0 = hips.position; yield return Go(k.y < 0f ? 1.0f : 1.2f, () => { t += Time.deltaTime; if (first < 0f && (hips.position - q0).magnitude > 0.003f) first = t; if (t < 0.6f) { float x = Leg(); if (x < lo && t < 0.3f) { lo = x; loT = t; } if (t > loT && x > hi) { hi = x; hiT = t; } din = Mathf.Max(din, hips.position.z - h0.z); } return false; });
+                    Mv(0f, 0f); side = Vector3.zero; Sheet($"push_{f.Deg:0}_{nm}", 6, 24); Log($"   {f.Name}, {nm}: his hips move {first * 60f:0} frames after the key, {din * 100f:0} cm into the wall; hip to toe {l0:0.00} m, bent {lo:0.00} at {loT:0.00} s, stretched {hi:0.00} at {hiT:0.00} s | {F.Note}");
+                    if (first < 0f || first > 0.034f) Fail($"{f.Name}, {nm}: nothing moves for {first * 60f:0} frames after the key"); if (hi - lo < 0.15f) Fail($"{f.Name}, {nm}: no push to be seen (legs {lo:0.00} to {hi:0.00} m)"); if (F.OnWall) Tap(Key.LeftCtrl); yield return Go(3f, () => Settled(0.4f));
+                }
+            }
             if (Want("sheets3"))
             {
                 rec = null; Log("-- sheets for the ridge, the spire and the overhang"); foreach (var (name, foot) in new[] { ("ridge", PlaygroundFreeClimb.RidgeFoot), ("spire", PlaygroundFreeClimb.SpireFoot), ("overhang", PlaygroundFreeClimb.OverhangFoot) })

@@ -16,7 +16,7 @@ namespace GE.Survival.Playground.EditorTools
     // -batchmode -executeMethod GE.Survival.Playground.EditorTools.FreeClimbGate.Gate   (no -quit, no -nographics). FC_ONLY = part names, comma separated (lane,rocks,side,gap,lunge,down,slide,cut,yard,refuse,sheets)
     public static partial class FreeClimbGate
     {
-        static string Out => Path.GetFullPath(Application.dataPath + "/../../reports/climb/climb1e/");
+        static string Out => Path.GetFullPath(Application.dataPath + "/../../reports/climb/climb2/");
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static int errors; static string firstError = ""; static double t0; static string only = "";
         static readonly StringBuilder log = new StringBuilder(); static readonly List<string> fails = new List<string>();
         static void Log(string s) { log.AppendLine(s); Debug.Log("CLIMB1 " + s); }
@@ -32,7 +32,7 @@ namespace GE.Survival.Playground.EditorTools
         {
             running = false; FreeClimbKeys.End(); EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureFramerate = 0; Log($"errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
             bool ok = code == 0 && errors == 0 && fails.Count == 0; Log(ok ? "GATE PASSED" : $"GATE FAILED ({fails.Count} lines)"); foreach (var f in fails) Log("   FAIL " + f);
-            File.WriteAllText(Out + (only == "" ? "climb1e_gate.txt" : "part_" + only.Replace(',', '_') + ".txt"), log.ToString()); EditorApplication.Exit(ok ? 0 : 1);
+            File.WriteAllText(Out + (only == "" ? "climb2_gate.txt" : "part_" + only.Replace(',', '_') + ".txt"), log.ToString()); EditorApplication.Exit(ok ? 0 : 1);
         }
         static void Step()
         {
@@ -127,7 +127,7 @@ namespace GE.Survival.Playground.EditorTools
         static IEnumerator Go(float s, System.Func<bool> until = null) { float t = 0f; while (t < s && (until == null || !until())) { yield return null; t += Time.deltaTime; rec?.Step(); if (shots != null && (shotT += Time.deltaTime) >= shotEvery) { shotT = 0f; shots.Add(Shot()); } } }
         static Texture2D Shot()
         {
-            var cam = H.Camera.Cam; const int W = 480, Ht = 270; var rt = RenderTexture.GetTemporary(W, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            var cam = H.Camera.Cam; const int W = 480, Ht = 270; var rt = RenderTexture.GetTemporary(W, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; var cp = cam.transform.position; var cr = cam.transform.rotation; float fv = cam.fieldOfView; if (side != Vector3.zero) { cam.transform.position = sideAt + side; cam.transform.LookAt(sideAt); cam.fieldOfView = 40f; } cam.Render(); cam.transform.SetPositionAndRotation(cp, cr); cam.fieldOfView = fv; RenderTexture.active = rt;
             var tex = new Texture2D(W, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); return tex;
         }
         static void Sheet(string name, int cols = 4, int max = 12)
@@ -135,6 +135,7 @@ namespace GE.Survival.Playground.EditorTools
             var l = shots; shots = null; if (l == null || l.Count == 0) return; if (l.Count > max) l = Enumerable.Range(0, max).Select(i => l[i * (l.Count - 1) / (max - 1)]).ToList();
             int w = l[0].width, h = l[0].height, rows = (l.Count + cols - 1) / cols; var t = new Texture2D(w * cols, h * rows, TextureFormat.RGB24, false); for (int i = 0; i < l.Count; i++) t.SetPixels32(i % cols * w, (rows - 1 - i / cols) * h, w, h, l[i].GetPixels32()); t.Apply(); File.WriteAllBytes(Out + name + ".png", t.EncodeToPNG());
         }
+        static Vector3 side, sideAt; // the camera of a sheet put to the side of him (zero: the game's own)
         static void Film(float every) { shots = new List<Texture2D>(); shotEvery = every; shotT = every; }
         static float Under() => Physics.Raycast(H.Player.transform.position + Vector3.up * 0.6f, Vector3.down, out var h, 3f, ~((1 << H.Player.gameObject.layer) & ~1), QueryTriggerInteraction.Ignore) && !h.collider.transform.IsChildOf(H.Player.transform) ? Vector3.Angle(h.normal, Vector3.up) : -1f;
         static float feetT; static int feetF; static bool Settled(float s) { if (Time.frameCount > feetF + 1) feetT = 0f; feetF = Time.frameCount; feetT = OnFeet ? feetT + Time.deltaTime : 0f; return feetT >= s; } // standing this long without a break: brushing a face on the way down counts as grounded for a frame
