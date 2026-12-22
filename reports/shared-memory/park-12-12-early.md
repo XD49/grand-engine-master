@@ -1614,3 +1614,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Fable coders running: Coder 5 climb redo, Coder 6 top edge then stamina fall by clips, Coder 3 patrol follow-ups + laptop hand-over note, LD update 6.
 - Morning: gate each result, then present with pictures, cons first. MEMORY.md trimmed to under 200 lines (12 idea pointers moved to index-archive.md).
 - Resume: "Read memory, park note Update 345 + story-v5 tail, continue as Lead."
+
+## Update 346 (12-23 night)
+- Night results IN, sheets sent to the director for the morning (no answers yet): ART-CRASH-2 main 5fb32b920 (11 textured props; weak: closed locker on its back, mannequin faces; lockers + coated bodies at 256 px); UI-NIGHT-1 main 98ffee3a3 (picks 1A line by the hands, 2A belt + number by aim point; 3 questions for him); SND-NIGHT-1 main 0805e0a16 (67 CC0 clips, nobody listened; stamina stages 50/30/14; patrol loudness bug 46->44 m; Watcher stays silent); AUDIT-RAGDOLL-1 main 5c922857c (worth a one-day goes-limp test after clips; full test 3-4 days; get-up clip names swapped); LD update 6 main eb84f4886 (fight spots: bench stack 0.9 m, nose snow bank 1.9 m; greed gains almost nothing; evening = 180 s).
+- Coder 3 21bcab07f: patrol 3 units bite 8, cue + legs, grey ammo case, hand-over note reports/world/cw17/coder3-crash-night-laptop-handover.md (NOT yet sent to Coder 2). Ordered CW-18: field fires as heat stops (BLOCKER: F6/F7 not burning), loudness bug, fight-spot check, search action from one data table.
+- Coder 5 8aedec8df item 2 (mantle 1.27 s); item 3 in gate; must clear new reds (hand over waist rock, stair hand/toe, head in 2.6 m block) then one sha to merge-test. RAID-FIX-1 gate running. Coder 6 gate running.
+- Open for the director: UI 1A/1B, 2A/2B; stage-1 props verdict; item sheet (5 questions); slope climbing feel; LD con: greed gains nothing.
+- Resume: "Read memory, park note Update 346 + story-v5 tail, continue as Lead."
