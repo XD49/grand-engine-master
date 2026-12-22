@@ -15,7 +15,7 @@ namespace GE.Survival.AnimMix
         public LedgeFind.Ledge LastLedge; public LedgeFind.Drop LastDrop; public string WorldNote { get; private set; } = "";
         public int Starts { get; private set; } public int Refused { get; private set; } public bool TestKey; public Vector3 TestDir;
         public float HandErrCm { get; private set; } public string HandErrAt { get; private set; } = ""; public float HandsW { get; private set; } public float SlopeDeg { get; private set; } public bool HandsTopNow { get; private set; }
-        float downH, viewTurned; public System.Action<float> TurnView; // ANIM-2b: the host turns the camera's yaw by this many degrees (the view goes round with him on the edge)
+        float downH, viewTurned; public System.Func<float> ViewYaw; /* 2c2: the camera's yaw now, for the view to end behind him */ public System.Action<float> TurnView; // ANIM-2b: the host turns the camera's yaw by this many degrees (the view goes round with him on the edge)
         float baseY, tapT = -9f; LedgeFind.Query q; static readonly Collider[] cols = new Collider[24];
 
         public LedgeFind.Query Query()
@@ -63,6 +63,7 @@ namespace GE.Survival.AnimMix
         void ViewTick()
         {
             bool turning = Mix.Climbing && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb drop to freehang";
+            if (!turning) ViewBack();
             if (!turning)
             {   // the turn-round was handed on before the view was all the way round (the low drop cuts it short): the rest follows, at an even rate. Not after a cut or a let-go back to his feet.
                 if (viewTurned != 0f) { bool on = Mix.Climbing && Mix.ClimbNow != null && (Mix.ClimbNow.name == "climb braced drop turned" || Mix.ClimbNow.name == "climb freehang drop"); viewLeft = on ? -S.ledge.hangViewTurn - viewTurned : 0f; viewTurned = 0f; }
@@ -74,6 +75,19 @@ namespace GE.Survival.AnimMix
             {   // the clip turns him left about (yaw 43 -> -180): the view goes the same way round, eased, so the camera ends behind him and outside the wall
                 float x = Mathf.InverseLerp(S.ledge.hangViewS.x, S.ledge.hangViewS.y, Mix.ClimbClipS), to = -S.ledge.hangViewTurn * (0.5f * x + 0.5f * Mathf.SmoothStep(0f, 1f, x)); if (to != viewTurned) { TurnView(to - viewTurned); viewTurned = to; }
             }
+        }
+        // 2c2: the drop turns him in the air (the braced drop lands him facing away from the wall) while the view had gone round to look at the wall: the player saw his front.
+        // From the turn in the drop on, the view goes to where he faces, and is behind him by the time he has control (also after a cut or a let-go of a going-down)
+        bool viewDown, viewBack; float viewVel, viewBackT;
+        void ViewBack()
+        {
+            if (!viewDown) return; var R = S.ledge; bool busy = Mix.Climbing || Mix.ClimbExiting; string nm = Mix.Climbing && Mix.ClimbNow != null ? Mix.ClimbNow.name : "";
+            if (!viewBack && (!busy || ((nm == "climb braced drop turned" || nm == "climb freehang drop") && Mix.ClimbClipS >= S.climbDropTurnFrom) || (nm == "climb down" && Mix.ClimbClipS >= R.viewBackDownAt * Mix.ClimbNow.length))) { viewBack = true; viewVel = 0f; viewBackT = 0f; }
+            if (!viewBack) return;
+            if (ViewYaw == null || TurnView == null || R.viewBackS <= 0f) { viewDown = viewBack = false; return; }
+            viewLeft = 0f; viewTurned = 0f; var hips = Mix.Anim.GetBoneTransform(HumanBodyBones.Hips); float cur = ViewYaw(), to = Mix.Climbing && hips ? Heading(Flat(hips.forward)) : Player.Yaw;
+            float nx = Mathf.SmoothDampAngle(cur, to, ref viewVel, R.viewBackS, R.viewBackDegS, Time.deltaTime); TurnView(Mathf.DeltaAngle(cur, nx));
+            if (!busy) { viewBackT += Time.deltaTime; if (Mathf.Abs(Mathf.DeltaAngle(nx, to)) < 0.5f || viewBackT > R.viewBackEndS) viewDown = viewBack = false; }
         }
         float viewLeft; bool downBraced;
         void WorldTick()
@@ -149,7 +163,7 @@ namespace GE.Survival.AnimMix
             float h = feet.y - d.Floor.y, edgeD = Vector3.Dot(d.Edge - feet, d.Out);
             if (d.Verdict == "climb down")
             {
-                var c = Part("climb down"); if (c == null) return false; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = feet.y - c.top;
+                var c = Part("climb down"); if (c == null) return false; viewDown = true; viewBack = false; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = feet.y - c.top;
                 Begin(d.Floor.y, d.Floor.y); Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.down * (h - c.top), R.downShift.x, R.downShift.y);
                 WorldNote = $"down {h:0.00} m by 'climb down' (clip made for {c.top:0.00} m: {h - c.top:+0.00;-0.00} m made up)";
             }
@@ -157,7 +171,7 @@ namespace GE.Survival.AnimMix
             {
                 var c = Part("climb drop to freehang"); if (c == null) return false; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = d.Edge.y - c.top;
                 bool wall = false; { int hit = 0, asked = 0; for (float y = 0.5f; y <= 1.7f; y += 0.3f) { asked++; if (LedgeFind.Ray(Query(), d.Edge + d.Out * 0.6f + Vector3.down * y, -d.Out, 1.0f, out _)) hit++; } wall = hit * 2 > asked; }
-                bool lo = h < R.hangFreeFrom || wall; downH = h; downBraced = lo; viewTurned = 0f; /* 2c: a wall under the edge: the braced drop at any height (the free hang is made for an edge with nothing under it: his body hung 39 cm inside the block) */
+                bool lo = h < R.hangFreeFrom || wall; downH = h; downBraced = lo; viewTurned = 0f; viewDown = true; viewBack = false; /* 2c: a wall under the edge: the braced drop at any height (the free hang is made for an edge with nothing under it: his body hung 39 cm inside the block) */
                 Begin(d.Floor.y, d.Floor.y); Mix.Climb(c, 1, at, 0f, Fade(at), lo ? c.length - R.hangTurnCutS : R.hangTailCutS, yaw, true);
                 WorldNote = $"down {h:0.00} m: 'drop to freehang' turns him round on the edge, then {(lo ? (wall ? "the braced drop (a wall under the edge)" : "the braced drop (too low to hang free)") : "'freehang drop'")}";
             }

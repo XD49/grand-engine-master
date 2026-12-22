@@ -106,7 +106,7 @@ namespace GE.Survival.AnimMix
             var go = Instantiate(mix.body, body.transform, false); go.name = "Mannequin_v03";
             var rifleMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "MixRifleProxy" }; rifleMat.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.21f));
             Mix = go.AddComponent<MixBody>(); Mix.Bind(MixCopy, Player, Camera, rifleMat);
-            Climber = gameObject.AddComponent<MixClimber>(); Climber.S = MixCopy; Climber.Mix = Mix; Climber.Player = Player; Climber.Input = Input; Climber.GroundY = (x, z) => Ground.SurfaceHeight(x, z); Climber.TurnView = d => Camera.Yaw += d;
+            Climber = gameObject.AddComponent<MixClimber>(); Climber.S = MixCopy; Climber.Mix = Mix; Climber.Player = Player; Climber.Input = Input; Climber.GroundY = (x, z) => Ground.SurfaceHeight(x, z); Climber.TurnView = d => Camera.Yaw += d; Climber.ViewYaw = () => Camera.Yaw;
             Mix.Meter = new FootSlideMeter(Mix.Anim); Mix.MeterGround = (x, z) => Ground.SurfaceHeight(x, z); Mix.Ground = (x, z) => Ground.SurfaceHeight(x, z);
             Ready = true;
             Debug.Log($"ANIM1 bench: ground {n}x{n} points, body {go.name}, {MixCopy.clips.Count} clips in the table");
