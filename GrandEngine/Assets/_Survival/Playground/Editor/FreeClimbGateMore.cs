@@ -67,6 +67,36 @@ namespace GE.Survival.Playground.EditorTools
             {
                 Log("-- CLIMB-1e: C on the wall, W and Space in one frame, the mouse swung off the face");
                 yield return Attach(Foot(f90), Vector3.forward); yield return Go(3f, () => F.Hips.y > 2.5f); Mv(0f, 0f); yield return Go(0.3f); rec = null; Tap(Key.C); yield return Go(1f); float far = (H.Player.transform.position - H.StartPoint).magnitude; Log($"   C on the wall: {far:0.00} m from the start, on the wall {F.OnWall}, climbing {H.Mix.Climbing}, grounded {H.Player.Grounded}"); if (far > 0.5f || F.OnWall || H.Mix.Climbing) Fail($"C on the wall: {far:0.0} m from the start");
+                // B17: a move that is nobody's climb (a lane key) ends the free-climb hold, and the body's own climb
+                {
+                    yield return Attach(Foot(f90), Vector3.forward);
+                    yield return Go(3f, () => F.Hips.y > 2.5f);
+                    Mv(0f, 0f);
+                    yield return Go(0.3f);
+                    int m0 = F.MovedOff;
+                    bool held = F.OnWall;
+                    Tap(Key.Digit3);
+                    yield return Go(0.5f);
+                    float off = Mathf.Abs(H.Player.transform.position.x - H.Course.Lanes[H.LaneAt].X);
+                    Log($"   key 3 on the wall (held {held}): on the wall {F.OnWall}, moved off {F.MovedOff - m0}, {off:0.00} m off the lane's middle, grounded {H.Player.Grounded}");
+                    if (!held || F.OnWall || F.MovedOff != m0 + 1 || off > 0.5f) Fail("key 3 on the wall: the hold was not ended by the move");
+                    var b = PlaygroundYard.Blocks.First(x => x.Row == 0 && Mathf.Abs(x.H - 1.4f) < 0.05f);
+                    yield return Put(new Vector3(b.X, 0f, b.ZFront - 0.9f), Vector3.forward, false);
+                    Mv(0f, 1f);
+                    yield return Go(0.4f);
+                    Tap(Key.Space);
+                    yield return Go(2f, () => H.Mix.Climbing);
+                    bool climbed = H.Mix.Climbing;
+                    int c0 = H.Climber.MovedOff;
+                    yield return Go(0.2f);
+                    Mv(0f, 0f);
+                    Tap(Key.Digit3);
+                    yield return Go(0.5f);
+                    off = Mathf.Abs(H.Player.transform.position.x - H.Course.Lanes[H.LaneAt].X);
+                    Log($"   key 3 in the body's own climb of the 1.4 m block (climbing {climbed}): climbing {H.Mix.Climbing}, moved off {H.Climber.MovedOff - c0}, {off:0.00} m off the lane's middle");
+                    if (!climbed || H.Mix.Climbing || H.Climber.MovedOff != c0 + 1 || off > 0.5f) Fail("key 3 in the body's own climb: the climb was not ended by the move");
+                    yield return Go(0.5f);
+                }
                 foreach (var f in new[] { f65, f90 }) { int t0 = F.FromTops; yield return PutTop(Edge(f) + Vector3.forward * 0.35f, Vector3.back); yield return Go(0.3f); Mv(0f, 1f); Tap(Key.Space); yield return Go(1.5f, () => F.OnWall); Log($"   {f.Name}: W and Space in one frame at the top edge: {(F.FromTops > t0 ? "MY HOLD TOOK THE KEY" : "the key is not mine")} ({F.TopNote}; {(H.Mix.Climbing ? "a climb of the body's own" : "no climb")}, jumps {H.Climber.Act.Jumps})"); if (F.FromTops > t0) Fail($"{f.Name}: Space at the top edge started the hold from the top ({F.TopNote})"); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); if (F.OnWall) { Tap(Key.LeftCtrl); yield return Go(4f, () => Settled(0.5f)); } Mv(0f, 0f); yield return Go(1f); Tap(Key.LeftCtrl); yield return Go(4f, () => Settled(0.5f)); }
                 foreach (float side in new[] { 130f, -130f }) { yield return Attach(Foot(f90), Vector3.forward); yield return Go(3f, () => F.Hips.y > 3f); Mv(0f, 0f); yield return Go(0.5f); float t = 0f; yield return Go(2f, () => { float s = Mathf.Min(0.4f - t, Time.deltaTime); if (s > 0f) { H.Camera.Yaw += side * s / 0.4f; t += s; } return false; }); Tap(Key.LeftCtrl); yield return Go(4f, () => Settled(0.5f)); yield return Go(0.7f); Check($"face 90: mouse swung {side:0} deg", rec, float.NaN); }
             }

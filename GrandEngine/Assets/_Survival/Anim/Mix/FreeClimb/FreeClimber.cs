@@ -125,6 +125,15 @@ namespace GE.Survival.AnimMix
         void Update()
         {
             if (!bound && !Able) return; if (!Bind()) return; float dt = Time.deltaTime; // nothing is made before the gear is first put on
+            // B17: he was put somewhere by something that is not this climb (a respawn, a lane key, a test): no hold is left on the face he was on
+            if (Player.Teleports != tpSeen)
+            {
+                tpSeen = Player.Teleports;
+                // the walker's climb driver places him too, in a climb the free climb handed it (0.5 m at the most seen): that is no move away
+                bool far = (Player.transform.position - tpWas).magnitude > MovedAwayM;
+                if (far && (Now != Mode.Off || taking)) MovedAway();
+            }
+            tpWas = Player.transform.position;
             if (dt <= 0f) return; overT = Now == Mode.Over ? 0f : overT + dt; NoCrawl(); Stow(dt); TumbleStep(dt); LieStep(dt); WarnStep(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
             if (Now == Mode.Off)
             {
@@ -312,7 +321,7 @@ namespace GE.Survival.AnimMix
             GiveBack(); var from = From(); Climber.TryUp(feet, fwd); Climber.S.ledge = keep; Climber.Query(); var l = Climber.LastLedge; if (!l.Ok) return;
             // the driver has looked at the ledge and knows it; its first clip (the wall climb) is what he has just done: the shared top-out follows at once
             var at = l.Crest - l.Into * (over.face + Mathf.Clamp(l.WallDist < 9f ? Vector3.Dot(l.Crest - l.WallPoint, l.Into) : 0f, 0f, 0.12f)); at.y = l.Crest.y - over.top; float yw = MixClimber.Heading(l.Into);
-            Player.Teleport(l.Stand + Vector3.up * 0.02f, yw); Climber.ChainY = l.Crest.y; Mix.transform.position = from; Mix.Climb(over, 1, at, Climber.S.climbUpFrom, Climber.S.climbUpBlendS, Climber.Cut(over), yw);
+            Tp(l.Stand + Vector3.up * 0.02f, yw); Climber.ChainY = l.Crest.y; Mix.transform.position = from; Mix.Climb(over, 1, at, Climber.S.climbUpFrom, Climber.S.climbUpBlendS, Climber.Cut(over), yw);
             Leave(Climber.S.climbUpBlendS, "top-out"); topping = true; EdgeHold(l.Stand);
             // on a leaning face the shared rule finds the top up to 45 cm over a toe and throws the foot onto it: here only a toe that is nearly up is set on the top; below it the feet are kept out of the face by Limbs()
             float wt = WalkTop, low = l.Crest.y - 0.5f; Mix.ClimbFloor = p => LedgeFind.Down(Q, p + Vector3.up * 0.12f, 1f, out var f, out var fn, out _) && Deg(fn) < wt && f.y > low ? f.y : p.y - 2f;
@@ -342,7 +351,7 @@ namespace GE.Survival.AnimMix
         bool Stand(Vector3 g, string how)
         {
             float yw = yaw; if (!Clear(ref g, yw)) return false;
-            GiveBack(); var from = From(); Player.Teleport(g + Vector3.up * 0.02f, yw); Mix.ExitClimb(from, Quaternion.Euler(0f, yaw, 0f), shown, g, yw, S.exitS); Leave(S.exitS, how); stepOff = true; if (how.StartsWith("over")) EdgeHold(g); return true;
+            GiveBack(); var from = From(); Tp(g + Vector3.up * 0.02f, yw); Mix.ExitClimb(from, Quaternion.Euler(0f, yaw, 0f), shown, g, yw, S.exitS); Leave(S.exitS, how); stepOff = true; if (how.StartsWith("over")) EdgeHold(g); return true;
         }
         // the body hangs under the walker: where it was drawn (its hips as last seen, without the tilt) is read before the walker is moved
         Vector3 shown; Quaternion wantRot = Quaternion.identity; Vector3 From() => Mix.transform.position + shown - hips.position;
@@ -366,6 +375,40 @@ namespace GE.Survival.AnimMix
         // ---- letting go ----
         System.Func<Vector3, float> topFn;
         void TopOver() { if (topping && Mix) { Mix.ClimbFloor = floorFn; Mix.ClimbTopY = topFn; } topping = false; } // the shared floor rule goes back as soon as the top-out's first clip is over: the bare-hands climbs must find it as it was
+        int tpSeen;
+        Vector3 tpWas;
+        const float MovedAwayM = 1.5f;
+        /// <summary>How often a hold was ended because he was put somewhere else</summary>
+        public int MovedOff { get; private set; }
+        // every move of the walker that is the free climb's own goes through here
+        void Tp(Vector3 p, float yw)
+        {
+            Player.Teleport(p, yw);
+            tpSeen = Player.Teleports;
+            // the walker's climb driver ends its climb on a move it did not make itself (ANIM-3), and the free climb hands it climbs it has just placed:
+            // its own count is set too. STAND-IN: MixClimber has no public way to say "this move is the climb's own" (asked of Coder 5 through the Lead)
+            if (tpTheirs == null)
+            {
+                tpTheirs = typeof(MixClimber).GetField("tpSeen", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                if (tpTheirs == null) Debug.LogError("FreeClimber: MixClimber.tpSeen is gone; a climb handed over by the free climb will be ended by the teleport guard");
+            }
+            if (tpTheirs != null && Climber) tpTheirs.SetValue(Climber, Player.Teleports);
+        }
+        static System.Reflection.FieldInfo tpTheirs;
+        void MovedAway()
+        {
+            GiveBack();
+            if (Mix.Climbing || Mix.ClimbExiting)
+            {
+                Mix.EndClimb();
+                Mix.Snap(Player.transform.eulerAngles.y);
+            }
+            taking = false;
+            clearT = 9f;
+            Debug.Log($"FreeClimber: put somewhere else ({(Player.transform.position - tpWas).magnitude:0.0} m, was {Now}, taking {taking}): the hold is ended");
+            Leave(0.02f, "put somewhere else");
+            MovedOff++;
+        }
         void GiveBack() { if (rules != null) Player.Rules = new FromHere { Inner = rules }; rules = null; Mix.HandSurface = handFn; Mix.ClimbFloor = floorFn; }
         void Freeze(float s) { for (int i = 0; i < bone.Length; i++) pose0[i] = bone[i].localRotation; poseT = 0f; poseDur = Mathf.Max(0.02f, s); }
         void Leave(float s, string how) { Now = Mode.Off; SteepSlide(true); viewIn = topView = false; /* the turn of the view ends with the hold: left on, the next fall in front of a face had the camera stopped by it */ fadeDur = Mathf.Max(0.02f, s); fade = 1f - Time.deltaTime / fadeDur; UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); // in step with MixBody's own blend, which starts this frame
@@ -380,7 +423,7 @@ namespace GE.Survival.AnimMix
             // on a face that leans back he goes into the low slide pose, hips half a metre lower than the fall's: that takes longer
             float blend = FaceDeg < 75f ? S.dropS * 1.5f : S.dropS;
             GiveBack();
-            Player.Teleport(p, yw);
+            Tp(p, yw);
             Mix.ReleaseClimb(h, yw, blend, rot);
             LetGos++;
             clearT = 0f;
@@ -453,7 +496,7 @@ namespace GE.Survival.AnimMix
             var at = c - rot * loc; wantRot = rot; Mix.transform.SetPositionAndRotation(at, rot);
             // the climb state under this layer comes in over the same time as the layer (it was cut in: a pop of 30 cm); once the layer covers it, it is only held
             if (inT <= 0f) Mix.Climb(held, 1000, at, 0f, takeS, 0f, rot.eulerAngles.y); else if (outW >= 1f) Mix.Climb(held, 1000, at, 0f, 1e6f, 0f, rot.eulerAngles.y);
-            Player.Teleport(Vector3.Lerp(walk0, c - Vector3.up * Climber.S.idleHips.y, e), yaw); Mix.transform.SetPositionAndRotation(at, rot); // the body hangs under the walker: moved with him
+            Tp(Vector3.Lerp(walk0, c - Vector3.up * Climber.S.idleHips.y, e), yaw); Mix.transform.SetPositionAndRotation(at, rot); // the body hangs under the walker: moved with him
         }
         float Ease => Mathf.SmoothStep(0f, 1f, outW); Vector3 Want() => Vector3.Lerp(hips0, Hips, Ease) + Crouched() + Lifted() + (full ? MixClimber.Flat(N).normalized * (0.08f * Mathf.Sin(Mathf.PI * Ease)) : Vector3.zero); // from the top he comes round the edge, not through it
         Quaternion Tilt() { var u = U; return Quaternion.LookRotation(-N, u) * Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)); }

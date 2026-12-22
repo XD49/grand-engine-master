@@ -252,7 +252,7 @@ namespace GE.Survival.AnimMix
             upEnd = upStart + MixClimber.Flat(frame * new Vector3(b.x - a.x, 0f, b.z - a.z));
             // he stands the way the clip stands him
             float yw = MixClimber.Heading(MixClimber.Flat(lieAcross)) + UpTurn;
-            Player.Teleport(upStart, yw);
+            Tp(upStart, yw);
         }
 
         // after the pose: the clips' own frame is laid on the ground under the walker
