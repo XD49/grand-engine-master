@@ -78,3 +78,12 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
   walk 1.8-2.0 m/s, run 3.0-3.2; frozen soldier search 1.5 s hold; exposure full bar to shivering 35 s @20:45, 32 @21:30, 29 @22:30, 28 @23:30; refill 31-41 s.
   Patrol: swarm machine, health 20 (two rifle body shots), bite 14 hp per 1.1 s, moves at his walk speed; patrol 1 = 4 units ~75 s after waking on route A; group 2 = 7 at 22:30 (off by default).
   Nothing searchable at the crash today: bodies, lockers, cases, kit bags all need building.
+
+## 2026-12-23 LD-CRASH-3 update 6 (eb84f4886)
+- Sheet: reports/level/ld-crash-3/LD-CRASH-3_v6_collect.png. Script: tools/level/ld_crash3_v6.py (run tools/blender/make_ld_crash3.py first). The v5 script no longer reproduces the update 5 sheet, because the plan under it changed.
+- Director: wake stays 20:00; no lead to the hull (LD-LEAD-1 closed). No comment on the map itself yet.
+- Plan corrected to the laid model: the tail is back at the model's place, F5 at (19.0, -31.6). Con: F5's ring overlaps F3's; 58 m dark to F8. Still only in my plan: the engine's new place, seat row, pallet spill, ramp, galley.
+- Measured values in the script: walk 1.9 m/s, cut 3 s for 2 sticks, armful 10 sticks, body search 1.5 s, ammo tap 1 s, cold table from CW-16/17, blizzard 23:36 (180 s of play).
+- Fight spots: the hold's roof is out (3.9-4.2 m). Spot 1 = bench stack by the hold (0.9 m). Spot 2 = the nose's snow bank (1.9 m, walk-up, on route A). Roof option: the outer wing leaned as a ramp (not advised).
+- Systems proposal SYS-WRECK-1 not decided: if approved, the 6 kit-bag marks go and their finds move onto crew and ammo marks.
+- Guesses still open: 6 sticks a crate, item positions, health lost a second at 0.

@@ -33,7 +33,7 @@
     },
     {
       "dept": "level",
-      "doing": "LD-CRASH-3 update 5 done (a5fa57244), Lead showing it to the director; next pass uses Coder 3 measured timings after his comments",
+      "doing": "LD-CRASH-3 update 6 done (eb84f4886): sheet on Coder 3 measured values and the laid model, reachable fight spots; waiting on the director's comments",
       "waiting": "Director comments on update 5",
       "blocked": ""
     },
