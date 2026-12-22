@@ -1633,3 +1633,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Second merge (Coder 5 92007600d: climb-down from 1.5 m, teleport guard) in progress at Coder 6: own gate 3 known reds, Coder 5 gate 79 vs 62, tracing. Not on the laptop.
 - Measured by Coder 2: jump 0.51 m; 1.0 m gap cleared standing/walking/running; stamina fall health 100->79 (3 m), ->49 (6 m); tumble ->68 / ->62.
 - Resume: "Read memory, park note Update 348 + story-v5 tail, continue as Lead."
+
+## Update 349 (12-23 night)
+- Climbing build 2041598b1 (Coder 6 tip; 4 merges of Coder 5 up to 244e7ec5d + B18-B20) SENT to Coder 2 with recheck list A-K; not confirmed read. Laptop still b619fcf72 until Coder 2 answers.
+- In it: Space cancels walk-begun climb-down (0.6 s); no auto climb-down within 1.5 m of anything (gap = walk-off); climb-down from 1.5 m (fall damage starts 1.5 m), ~2 s; gear off above 3.2 m = hang and drop (3.2 m 5.8 health, 6 m 35.9); mantle W held 1.20 s; stamina fall blend 0.3 s; tire-him button; body sway warning; rifle stow hooks (StowKeepUntil, MixClimber.OwnMove). Gates: Coder 6 3 known; walker 69 vs 53 (20 new, stable). KNOWN: knee whip in roll/get-up clips, 2.5-2.6 m old hang, shake modest.
+- Coder 3: 856695f1f CW-18 (nine plan fires as heat stops, relight on embers 7-9 s, fight spots solid, switch OFF). Follow-ups running: sound cross-fade 12-18 m, F7 at 15/25 m (F7 5 m from hull fire makes fed night trivial: director pick owed), seed 2 stragglers. Owed: search action + health/s at 0 warmth results.
+- Resume: "Read memory, park note Update 349 + story-v5 tail, continue as Lead."
