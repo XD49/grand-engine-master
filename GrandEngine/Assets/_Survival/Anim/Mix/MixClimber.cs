@@ -98,8 +98,10 @@ namespace GE.Survival.AnimMix
             var kb = Keyboard.current; bool play = Input.enabled && kb != null;
             // ANIM-1p: S / back lets go while any part of him is still off the surface he ends on (both feet are not down on it yet), also when the cut is on offer; forward, sideways or a dodge cut the tail.
             // With all of him on it, back cuts like any move
-            bool back = TestDrop || (play && kb.sKey.isPressed && backFresh);
-            bool cut = TestCut || (!back && moveFresh && Player.Move.sqrMagnitude > 0.25f && !(play && kb.sKey.isPressed)) || (back && landed) || (play && (kb.spaceKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame)), drop = back && !landed;
+            bool fallNow = World && downFall && !landed && !dropOnBlock && ((c.name == "climb braced drop turned" && Mix.ClimbClipS >= s.ledge.fallShift.x) || (c.name == "climb drop to freehang" && !downBraced && Mix.ClimbClipS >= c.length - s.ledge.hangTailCutS - 0.06f)); // ANIM-3: too high to be let down to the ground: at the end of the turn on the edge he lets go, and falls for real from the hang
+            bool back = TestDrop || fallNow || (play && kb.sKey.isPressed && backFresh);
+            bool early = World && c.name == "climb low b" && Mix.ClimbTime < s.ledge.mantleMinS; // ANIM-3 (Lead 12-23, Coder 2: W held gave control back after 0.77 s at 1.4 m, a tap after 1.35 s): a held move key cuts only the settle at the end of the mantle, not the climb
+            bool cut = TestCut || (!back && moveFresh && !early && Player.Move.sqrMagnitude > 0.25f && !(play && kb.sKey.isPressed)) || (back && landed) || (play && (kb.spaceKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame)), drop = back && !landed;
             float face = Heading(Flat(hips.forward));
             if ((CutOK && cut) || (cutBase && OnStartGround && back && landed && !TestDrop))
             {
@@ -109,11 +111,11 @@ namespace GE.Survival.AnimMix
                 
                 Finish(s.climbCutBlendS, face, " (cut short by the player)"); DropOK = CutOK = false; return;
             }
-            if (DropOK && drop)
+            if ((DropOK || fallNow) && drop)
             {
                 var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into; var hipsWas = hips.position; var rotWas = Mix.transform.rotation; var p = dropAt;
                 if (StandBlock && !StandBlock.GetComponent<Collider>()) StandBlock.AddComponent<BoxCollider>();
-                Drops++; OutNote = $"let go at {Mix.ClimbTime:0.00} s of '{c.name}', {p.y - Gy(p.x, p.z):0.00} m up"; Chain.Add(c.name + " -> let go (the drop key)");
+                Drops++; OutNote = $"{(fallNow ? "too high to climb down: he lets go" : "let go")} at {Mix.ClimbTime:0.00} s of '{c.name}', {p.y - Gy(p.x, p.z):0.00} m up"; Chain.Add(c.name + (fallNow ? " -> lets go (too high to climb down: a real fall)" : " -> let go (the drop key)")); if (fallNow) { DownFalls++; downFall = false; }
                 Tp(p, face); ClearOfBlock(face); Mix.ReleaseClimb(hipsWas, face, s.climbDropS, rotWas); ExitCount++; DropOK = CutOK = false;
             }
         }

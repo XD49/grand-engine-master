@@ -523,6 +523,12 @@ MonoBehaviour:
     downAtDeg: 30
     downHoldS: 0.2
     downNearM: 0.45
+    downCancelS: 0.6
+    downClearM: 1.5
+    downSeeM: 12
+    mantleMinS: 1
+    downRate: 1.5
+    downRateTall: 1.15
     catchJump: 1
     airTopTo: 2.15
     catchAtM: 1.75
@@ -884,4 +890,4 @@ MonoBehaviour:
   groundGraceS: 0.1
   jumpUpS: 0.22
   landFromM: 1
-  landFadeS: 0.15
+  landFadeS: 0.3
