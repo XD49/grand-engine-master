@@ -39,3 +39,19 @@ Limb planting cost, three lines:
 ## Sheets
 
 `anim2c_down_2p2.png`, `anim2c_down_1p0.png`, `anim2c_block_3p2.png`, `anim2c_block_1p6_toward20.png`, `anim2c_rock_Waist_front.png`, `anim2c_rock_Waist_right_side.png`, `anim2c_crash_hull_2p14.png`, `anim2c_built_3_levels.png`, `anim2c_fall_3p0.png`, `anim2c_lane_45_knees.png`.
+
+## ANIM-2c2 hot fix (Coder 2's real-key check of d6c35f49e)
+
+Gaps first:
+- **He now lands facing the wall after a tall climb down (1.4 m and over), not turned away.** With him turned away and the camera behind him, the camera had to sit between his back and the wall: under a 2 m wall only his head was in the picture for 1.3 s and the camera jumped 89 cm. So the turn in the air is off in the world (`ledge.hangLandOut`, off; on = the old landing with the view following him round). The bench keeps the turn.
+- Held W: control back 2.6 s on level steps 0.4-1.0 m (was 3.8); 2.82-2.83 s on tops tilted toward him and 3.0-3.1 s on tops tilted 30 degrees sideways (my limit 2.8: 12 lines red). It is the same point a tap gets.
+- New measure "camera ends N deg off his back" is red on about 45 lines that are NOT climb downs: after a cut on a low step he stands 36-41 degrees off the view (he faces where his hips faced at the cut), crash hull rises 40-63. Not changed here.
+- Cut reached by the held key shows three jumps a tap also gives: 'climb down' at 1.2 m right toe 29.8 cm, tops tilted 30 toward him head 17.3 cm, RockSlot_1p6m left side knee 42 cm (he ends 0.41 m up, not 0.80). RockSlot_Waist left side: left hand 16.5 cm at 0.10 s (was 10.7).
+- Going-down toe 23 cm at 2.07 s is still there (ANIM-2e).
+
+What changed:
+1. Camera flash: `MixBody.ClimbClipS` is set to 0 when a climb begins (it held the last climb's end time for one tick). The gate missed it because the camera was watched from frame 3 on; it is now watched from the frame the key is taken, in cm and in degrees. On the old code the new lines read 225 cm and 73 degrees in one frame; now 10.5 cm and 3.2 degrees. New gate section 2c runs up, down, up, down (key held) on one block with nothing reset between (0.8, 1.4, 2.0, 2.6 m).
+2. Held W: once his feet are down on the surface he ends on, a key held since before Space counts as a press. On the start ground it still asks for nothing.
+3. Camera behind him: see the first gap. For 'climb down' (under 1.3 m, he ends turned to the side) and after a cut or let-go of a going-down, the view eases to where he faces (`ledge.viewBackS`, `viewBackDegS`, `viewBackEndS`, `viewBackDownAt`). All downs end 0 degrees off his back.
+
+Gate: `anim2_gate.txt` full run, 171 red lines (2c: 136; 32 old reds gone, the rest are the lines above). Bench gate and bench exit gate: output identical to 2c.

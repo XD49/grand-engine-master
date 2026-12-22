@@ -80,6 +80,8 @@ namespace GE.Survival.AnimMix
             bool cutBase = (down || over) && hips.position.y - sup > 0.45f && !Mix.ClimbJoining && Mix.ClimbTime > 0.1f;
             // 2c: a cut that would stand him back on the ground he started from (going up: still at the foot; going down: still on the top) is not on offer: only S asks for that
             OnStartGround = Mathf.Abs(sup - startGround) < s.ledge.cutStartBand; CutOK = cutBase && !OnStartGround;
+            // 2c2: held since before the climb key, it still asks for nothing on the ground he started from; with his feet down on the surface he ends on it counts as a press (the cut comes where a tap would get it)
+            if (CutOK && Mathf.Abs(sup - chainY) < s.ledge.cutStartBand) moveFresh = true;
             float u = Vector3.Dot(Mix.ClimbLocal(hips.position), c.into) - c.face; bool hasFace = c.face > -50f;
             // ANIM-1p: all of him is on the surface he ends on: both feet near it and his hips over it (a foot may still be settling). From here there is nothing to let go of: back cuts like any move
             float hs = SupportAt(hips.position); bool landed = Mathf.Abs(sl - sr) < 0.1f && Mathf.Abs(hs - sl) < 0.1f && tl.position.y - sl < 0.2f && tr.position.y - sr < 0.2f && tl.position.y - sl > -0.1f && tr.position.y - sr > -0.1f && hips.position.y - hs > 0.3f;
@@ -147,7 +149,7 @@ namespace GE.Survival.AnimMix
                     var a2 = at + rot * new Vector3(-0.30f, 0f, -c.face + d2.face); /* both are imported turned round: their root stands as this clip's does */ a2.y = lo ? edgeY - R.hangHandsY : edgeY - d2.top; float floor = Gy(a2.x, a2.z); chainY = floor;
                     Mix.Climb(d2, 1, a2, lo ? R.hangBracedFrom : 0f, lo ? R.hangToBracedS : R.hangDropBlendS, lo ? Cut(drop) : 0.1f, yaw);
                     var fs = lo ? R.fallShift : R.hangFallShift; Mix.ClimbShift(Vector3.up * (floor - a2.y), fs.x, fs.y);
-                    if (lo) Mix.ClimbSpin(s.climbDropTurn, s.climbDropTurnFrom, s.climbDropTurnTo);
+                    if (lo && (!World || R.hangLandOut)) Mix.ClimbSpin(s.climbDropTurn, s.climbDropTurnFrom, s.climbDropTurnTo); // 2c2: in the world he lands facing the wall, the camera behind him and outside it (turned away, the camera had to go between his back and the wall: only his head was in the picture)
                     Say($"turned round on the edge -> '{(lo ? "braced hang drop" : "freehang drop")}', falls {Mathf.Max(0f, a2.y - floor - (lo ? 0f : 0f)):0.00} m more than the clip"); return;
                 }
             }
