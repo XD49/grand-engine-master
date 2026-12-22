@@ -76,6 +76,7 @@ namespace GE.Survival.AnimMix
             }
         }
         float viewLeft; bool downBraced;
+        readonly object handsKey = new object(); public float HandsCap { get; private set; } = 1f;
         void WorldTick()
         {
             if (Act) Act.InputOn = false; // one key, one reader: this driver takes Space and Left Ctrl, and hands the dive on
@@ -84,6 +85,15 @@ namespace GE.Survival.AnimMix
             SlopeDeg = LedgeFind.Ray(Q, Player.transform.position + Vector3.up * 0.6f, Vector3.down, 1.6f, out var gh) ? Vector3.Angle(gh.normal, Vector3.up) : 0f;
             float want = busy || !Player.Grounded ? 0f : Body && Body.Hands ? 1f : Mathf.InverseLerp(Q.HandsFromDeg - S.ledge.handsBlendDeg, Q.HandsFromDeg, SlopeDeg);
             HandsW = Mathf.MoveTowards(HandsW, want, dt / Mathf.Max(0.02f, S.ledge.handsS)); Mix.HandsW = HandsW;
+            // ANIM-2d: his hands and feet are set on the real surface (colliders, and the height grid at the height he stands on)
+            if (Mix.HandsCast == null) Mix.HandsCast = (Vector3 o, Vector3 d, float len, out Vector3 hp, out Vector3 hn) => { hp = o; hn = Vector3.up; if (!LedgeFind.Ray(Query(), o, d, len, out var hh)) return false; hp = hh.point; hn = hh.normal; if (LedgeFind.IsTerrain(hh.collider) && Query().Support != null) hp.y = Query().Support(hp.x, hp.z); return true; };
+            // on his hands he goes down and across no faster than the move rules let him go up there (the rules slow only the way up)
+            {
+                float cap = 1f; var cl = Body && Body.Settings ? Body.Settings.climb : null;
+                if (S.handsCapSpeed && cl != null && Body.Spec != null && Mix.OnHands && !Body.Hands && !busy)
+                { float deg = Mathf.Clamp(SlopeDeg, cl.handsFromDeg, Mathf.Max(cl.handsFromDeg, cl.handsToDeg - 0.01f)); if (MoveRules.Hands(cl, deg, true, Body.Spec.walkSpeed, out float share, out _)) cap = Mathf.Clamp01(share / Mathf.Max(0.01f, Body.SpeedShare)); }
+                HandsCap = cap; Player.SetSpeedShare(handsKey, cap);
+            }
             if (busy || MoveAct.Busy) return;
             var kb = Keyboard.current; bool play = Input && Input.enabled && kb != null;
             if (play && kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero && Act) Act.Dive(d, "Left Ctrl"); return; }
