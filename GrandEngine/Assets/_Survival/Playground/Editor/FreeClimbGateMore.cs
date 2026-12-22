@@ -92,6 +92,24 @@ namespace GE.Survival.Playground.EditorTools
                     if (first < 0f || first > 0.034f) Fail($"{f.Name}, {nm}: nothing moves for {first * 60f:0} frames after the key"); if (hi - lo < 0.15f) Fail($"{f.Name}, {nm}: no push to be seen (legs {lo:0.00} to {hi:0.00} m)"); if (F.OnWall) Tap(Key.LeftCtrl); yield return Go(3f, () => Settled(0.4f));
                 }
             }
+            if (Want("slopeside"))
+            {   // the same clean slope at 42, 50 and 60, up and down, seen square from the side: rows: up as the clips are, up with the body lifted, down, down lifted
+                bare = true; Lane("0 packed", 8f, out var foot); var box = GameObject.CreatePrimitive(PrimitiveType.Cube); float o0 = F.S.slopeOut, b0 = F.S.slopeBow, p0 = F.S.slopePull;
+                foreach (float dg in new[] { 42f, 50f, 60f })
+                {
+                    float r = dg * Mathf.Deg2Rad; var along = new Vector3(0f, Mathf.Sin(r), Mathf.Cos(r)); var nn = new Vector3(0f, Mathf.Cos(r), -Mathf.Sin(r)); box.transform.localScale = new Vector3(4f, 1f, 14f); box.transform.rotation = Quaternion.LookRotation(along, nn); box.transform.position = foot + along * 6f - nn * 0.5f; Physics.SyncTransforms(); var all = new List<Texture2D>();
+                    var up = new List<Texture2D>(); var down = new List<Texture2D>(); foreach (bool lifted in new[] { false, true })
+                    {
+                        F.S.slopeOut = lifted ? o0 : 0f; F.S.slopeBow = lifted ? b0 : 0f; yield return Put(foot - Vector3.forward * 1.3f, Vector3.forward); yawFor = 0f; rec = null; Mv(0f, 1f); yield return Go(3.4f); if (!F.OnWall) Log($"   side sheet {dg:0}: not on it ({F.Note})");
+                        sideAt = F.Hips; Film(0.2f); yield return Go(1.15f, () => { sideAt = F.Hips; side = new Vector3(-3.1f, 0.1f, 0f); return false; }); var a = shots; shots = null; Mv(0f, 0f); yield return Go(0.5f); Mv(0f, -1f); yield return Go(0.6f); Film(0.2f); yield return Go(1.15f, () => { sideAt = F.Hips; return false; }); up.AddRange(a.Take(5)); down.AddRange(shots.Take(5)); shots = null; side = Vector3.zero; Mv(0f, 0f); Tap(Key.LeftCtrl); yield return Go(1.5f);
+                    }
+                    all.AddRange(up); all.AddRange(down);
+                    // last row: down with the switch off (the crawl as it was): what the slope climb is compared with
+                    bool sl = F.S.slope; yield return Put(foot - Vector3.forward * 1.3f, Vector3.forward); yawFor = 0f; Mv(0f, 1f); yield return Go(6f); Mv(0f, 0f); F.S.slope = false; yawFor = 180f; yield return Go(0.4f); Mv(0f, 1f); yield return Go(0.3f); sideAt = H.Player.transform.position + Vector3.up * 0.8f; side = new Vector3(-3.1f, 0.1f, 0f); Film(0.2f); yield return Go(1.15f, () => { sideAt = H.Player.transform.position + Vector3.up * 0.8f; return false; }); all.AddRange(shots.Take(5)); shots = null; side = Vector3.zero; Mv(0f, 0f); yield return Go(1.5f); F.S.slope = sl; yawFor = 0f;
+                    shots = all; Sheet($"side_{dg:0}", 5, 25);
+                }
+                F.S.slopeOut = o0; F.S.slopeBow = b0; Object.Destroy(box); bare = false;
+            }
             if (Want("slopesheets"))
             {
                 bare = true; Log("-- sheets of the slope climb, bare hands"); foreach (var n in new[] { "45 rock", "45 deep 45", "55 rock", "60 rock" })

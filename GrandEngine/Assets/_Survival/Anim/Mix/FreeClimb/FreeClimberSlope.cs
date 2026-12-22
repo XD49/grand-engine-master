@@ -21,7 +21,7 @@ namespace GE.Survival.AnimMix
             var inw = -MixClimber.Flat(n).normalized; for (float d = 0.2f; d < S.slopeRim; d += 0.2f) if (LedgeFind.Down(Q, p + inw * d + Vector3.up * 1f, 2f, out _, out var gn, out _) && Deg(gn) < WalkTop - 1f) return null; return "packed snow";
         }
         // the crawl's layer is laid over the body by the shared mixer from this number, which the climb driver has just set
-        void NoCrawl() { if (S.slope && Able) Mix.HandsW = 0f; }
+        void NoCrawl() { LiftStep(Time.deltaTime); if (S.slope && Able) Mix.HandsW = 0f; }
 
         // the climb driver will slide him down any steep shape: not while he holds on (the switch comes with a later version of it; till then there is nothing to set)
         System.Reflection.FieldInfo slideF; bool slideAsked, slideWas = true, slideHeld;
@@ -62,6 +62,18 @@ namespace GE.Survival.AnimMix
         bool OffSide(Vector3 side)
         {
             for (float d = 0.35f; d < 0.8f; d += 0.2f) if (LedgeFind.Down(Q, Hips + side * d + Vector3.up * 0.3f, 1.6f, out var g, out var gn, out _) && Deg(gn) < WalkTop - 1f && Keeps(g)) return Stand(g, "walks out to the side"); return false;
+        }
+
+        // the lower the slope, the more he carries his weight on his feet: hips up off it, chest bent down to it, arms bent, the head still up
+        float liftW, downW; Vector3 bowAt; Transform spineB, neckB, chestC; Vector3 Lifted() => N * (S.slopeOut * liftW);
+        void LiftStep(float dt) { float to = S.slope && (Now == Mode.On || Now == Mode.Corner) ? Mathf.InverseLerp(S.bareTo + 2f, SlopeFrom, FaceDeg) : 0f; liftW = Mathf.MoveTowards(liftW, to, dt / 0.35f); }
+        void Bow()
+        {
+            if (!spineB) { spineB = Mix.Anim.GetBoneTransform(HumanBodyBones.Spine); neckB = Mix.Anim.GetBoneTransform(HumanBodyBones.Neck); if (!neckB) neckB = Mix.Anim.GetBoneTransform(HumanBodyBones.Head); chestC = Mix.Anim.GetBoneTransform(HumanBodyBones.UpperChest); if (!chestC) chestC = Mix.Anim.GetBoneTransform(HumanBodyBones.Chest); }
+            float dt = Mathf.Max(1e-4f, Time.deltaTime), v = Vector3.Dot(shown - bowAt, U) / dt; bowAt = shown; downW = Mathf.MoveTowards(downW, v < -0.12f && v > -3f ? 1f : 0f, dt / 0.35f);
+            float a = S.slopeBow * liftW * Ease, up = a * 0.8f + S.slopeHead * downW * liftW * Ease; if (!spineB || (Mathf.Abs(a) < 0.05f && up < 0.05f)) return;
+            var ax = Vector3.Cross(U, -N).normalized; var rf = Mix.StowW > 0.5f ? Mix.Rifle : null; var c = chestC ? chestC : spineB; Vector3 rp = default; Quaternion rq = default; if (rf) { rp = c.InverseTransformPoint(rf.position); rq = Quaternion.Inverse(c.rotation) * rf.rotation; }
+            spineB.rotation = Quaternion.AngleAxis(a, ax) * spineB.rotation; if (neckB) neckB.rotation = Quaternion.AngleAxis(-up, ax) * neckB.rotation; if (rf) rf.SetPositionAndRotation(c.TransformPoint(rp), c.rotation * rq); // the rifle stays on the bent back
         }
     }
 }

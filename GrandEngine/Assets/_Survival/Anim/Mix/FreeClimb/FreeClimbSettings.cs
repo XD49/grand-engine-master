@@ -77,6 +77,9 @@ namespace GE.Survival.AnimMix
         public float slopeRate = 1f;
         [Tooltip("Taking hold with his back to the slope takes this share longer")] public float slopeTurn = 0.7f;
         [Tooltip("On a slope he lies this much nearer to it than the wall's clips do, m: his hands reach it")] public float slopePull = 0.09f;
+        [Tooltip("At the lowest slope he climbs (fading to none at 60): hips this much further off it, m, and his chest bent down to it by this, deg")] public float slopeOut = 0.12f;
+        public float slopeBow = 24f;
+        [Tooltip("Climbing down a low slope: his head lifted this much, deg, so it does not hang between his arms")] public float slopeHead = 32f;
         [Tooltip("Where his hips come to when he takes the slope he stands on, m up it from his feet")] public float slopeHipsUp = 0.62f;
 
         [Header("Stamina")]
