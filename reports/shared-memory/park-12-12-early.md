@@ -1565,3 +1565,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 3 012166e29: CW-16 facts (exposure 35 s at 20:45 to 28 s at 23:30 before shivering; pick-up instant; axe cut 3 s -> two sticks; nothing searchable at the crash today; all fellable trees planted within 60 m by Camp/Night/Loop code) + CW-17 step 0. APPROVED CW-17 build: proof first, 4 swarm units (health 20) on LD route A 45 s after the axe or 75 s after waking, second group 7 at 22:30 OFF, wake with 1+1 magazines, ammo pick-ups, fire role off at the hull; dead stand 100-130 m approved; asked what waking earlier (18:00/19:00) would give.
 - Coder 5: found the knee the director saw (19-25 cm inside the face 0.7 s on 2.0-2.6 m freehang), fix running. Coder 6: 42fe22518 push-off fix sent to Coder 2 (not confirmed); B hand-over pending.
 - Resume: "Read memory, park note Update 336 + story-v5 tail, continue as Lead."
+
+## Update 337 (12-22)
+- Coder 6 28b43617e = push-off fix 42fe22518 + B (climbing replaces the crawl from 42 deg, bare hands to 60, gear above, M = old crawl). Gate red 8 (3 new: jerk 19-25 cm on Left Ctrl at 55/60 slopes, 10 cm at the foot of a deep-snow slope = walker code, for Coder 5). SENT to Coder 2 for the laptop (not confirmed read). Laptop last known f42696e46 (6392898b3 merged locally only).
+- Coder 5: hang knee fix holds (3.3 cm, was 19-25), gates running ~35 min, uncommitted; mantle 41c84cb20; jump not started yet.
+- Coder 3: CW-17 proof passed on real ground; blocker: swarm stopped 8.7 m and never bit; fire role fully OFF ruled (FireSkip grant open); measuring 20:00 warmth loss (1.5/s seen, table may be wrong).
+- LD waits for the director comments on update 5 (934a7b7ef).
+- Resume: "Read memory, park note Update 337 + story-v5 tail, continue as Lead."
