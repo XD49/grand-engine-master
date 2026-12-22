@@ -117,16 +117,16 @@ namespace GE.Survival.Playground.EditorTools
         static void Still(string name, int n, bool side = false)
         {
             if (string.IsNullOrEmpty(framesDir)) return; var cam = H.Camera.Cam; const int W = 640, Ht = 360;
-            if (side) { var p = H.Player.transform.position; var rt0 = H.Player.transform.right; cam.transform.position = p + rt0 * 2.6f + Vector3.up * 0.6f; cam.transform.LookAt(p + Vector3.up * 0.6f); /* 2e: level with him, so the ground under his hands is seen edge on */ } // the follow camera puts itself back next frame
+            float near0 = cam.nearClipPlane; if (side && squareYaw.HasValue) { /* ANIM-3: square on to the face he climbs (along it, level with his hips), the near blocks of the row cut away: what is behind the face is hidden by the block's own side, as a person standing beside him sees it */ var hp = H.Mix.Anim.GetBoneTransform(HumanBodyBones.Hips).position; var rt0 = Quaternion.Euler(0f, squareYaw.Value, 0f) * Vector3.right; cam.transform.position = hp + rt0 * 3f; cam.transform.LookAt(hp); cam.nearClipPlane = 1.6f; } else if (side) { var p = H.Player.transform.position; var rt0 = H.Player.transform.right; cam.transform.position = p + rt0 * 2.6f + Vector3.up * 0.6f; cam.transform.LookAt(p + Vector3.up * 0.6f); /* 2e: level with him, so the ground under his hands is seen edge on */ } // the follow camera puts itself back next frame
             var rt = RenderTexture.GetTemporary(W, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
-            var tex = new Texture2D(W, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            var tex = new Texture2D(W, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; cam.nearClipPlane = near0; RenderTexture.ReleaseTemporary(rt);
             File.WriteAllBytes(Path.Combine(framesDir, $"{name}_{n:00}.png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex);
         }
         // one press of the climb key at a place. pass 0 = the whole climb, 1 = cut asked from outAt, 2 = let-go asked from outAt
         static Vector2 afterKey; // 2f: this move key goes down the frame control comes back and stays 0.5 s (S, A or D right after a landing)
         static bool heldOn; // 2f: in a held run the key stays down a second after control is back (a top narrower than 1 m: he must not walk on)
         static bool heldKey; // 2c: the move key is down before the climb key and stays down through the whole climb (how a player presses it)
-        static string shotPick; static bool shotSide; static float shotStep = 0.35f;
+        static float? squareYaw; static string shotPick; static bool shotSide; static float shotStep = 0.35f;
         static IEnumerator Try(Vector3 at, Vector3 face, Res r, int pass = 0, float outAt = 0f, string shots = null, bool keepView = false)
         {
             bool held = heldKey && pass == 0; r.Held = held;
@@ -159,10 +159,11 @@ namespace GE.Survival.Playground.EditorTools
             while ((M.Climbing || M.ClimbExiting) && t < 16f)
             {
                 t += Time.deltaTime; f++; if (pass == 1 && t >= outAt) C.TestCut = true; if (pass == 2 && t >= outAt) C.TestDrop = true; if (held) w.Move = new Vector2(0f, 1f);
+                if (shots != null && shotPick != null) /* with ANIM2_SHOT: toes, hips and walker every frame, in the log */ { var tl9 = M.Anim.GetBoneTransform(HumanBodyBones.LeftToes).position; var tr9 = M.Anim.GetBoneTransform(HumanBodyBones.RightToes).position; var hp9 = M.Anim.GetBoneTransform(HumanBodyBones.Hips).position; Debug.Log($"ANIM2TRACE t {t:0.000} clip {(M.ClimbNow != null ? M.ClimbNow.name : "-")} {M.ClimbTime:0.00} exit {M.ClimbExiting} toeL y {tl9.y:0.00} z {tl9.z:0.00} toeR y {tr9.y:0.00} z {tr9.z:0.00} hips y {hp9.y:0.00} z {hp9.z:0.00} walker y {w.transform.position.y:0.00} z {w.transform.position.z:0.00}"); }
                 Watch(M.ClimbExiting ? "the last blend" : M.ClimbNow != null ? "'" + M.ClimbNow.name + "'" : "-");
                 CamStep();
                 if (f > 3 && (!In(head.position) || !In(hips.position))) r.OutS += Time.deltaTime; r.Hip = Mathf.Min(r.Hip, M.FloorHip); r.HipAt = M.FloorHipAt; if (f > 0) r.HipV = Mathf.Max(r.HipV, Mathf.Abs(M.FloorHip - hipWas)); hipWas = M.FloorHip;
-                if (shots != null && t >= nextShot) { if (shotSide) Still(shots + "_side", shot, true); Still(shots, shot++); nextShot += shotStep; }
+                if (shots != null && t >= nextShot) { if (shotSide) { squareYaw = shotPick != null && M.ClimbNow != null ? M.ClimbYaw : squareYaw; Still(shots + "_side", shot, true); } Still(shots, shot++); nextShot += shotStep; }
                 yield return null;
             }
             r.BackS = t; var ak = heldOn && held ? new Vector2(0f, 1f) : afterKey; var pBack = w.transform.position; w.Move = ak; for (int k = 0; k < (heldOn && held ? 60 : ak != Vector2.zero ? 30 : 20) && pass == 0; k++) { t += Time.deltaTime; f++; w.Move = ak; Watch(afterKey != Vector2.zero ? "a move key after control came back" : "after control came back"); yield return null; } w.Move = Vector2.zero; if (heldOn && held) r.WalkedCm = Flat(w.transform.position - pBack).magnitude * 100f; if (ak != Vector2.zero) yield return Frames(40);
