@@ -373,12 +373,15 @@ namespace GE.Survival.AnimMix
         }
         // ---- ANIM-1q: the rifle on his back for the tall climbs (the director: "put the gun away when doing the climb"). A plain attach behind the chest; it goes there as the climb
         // starts and comes back to the right hand as he gets control (the stand-up clip, a cut, a let-go, the last half second of the drop). The waist-high box and the climb down keep it in hand.
+        /// <summary>ANIM-3, for the free climb (Coder 6): off a climb, not aiming, the rifle stays on his back till this time (Time.time)</summary>
+        public float StowKeepUntil;
         float stowW; Transform chestB; Quaternion chestBind = Quaternion.identity; public float StowW => stowW;
         public static bool Tall(string n) => n == "climb to top" || n == "climb low b" || n == "climb freehang" || n == "climb wall up" || n == "climb wall down" || n == "climb braced to crouch" || n == "climb braced drop" || n == "climb braced drop turned" || n == "climb braced hang" || n == "climb idle to braced" || n == "climb drop to freehang" || n == "climb freehang drop";
         void StowStep()
         {
             var s = Settings; bool want = climb != null && !Dead && RifleOn && Tall(climb.name) && !((climb.name.StartsWith("climb braced drop") || climb.name == "climb freehang drop") && ClimbClipS > climb.length - 0.5f);
             if (climb == null && !exiting && !Dead && RifleOn && (handsOn || handsLayerW > 0.45f)) want = true; // ANIM-2: on his hands he cannot hold it
+            if (climb == null && !exiting && !Dead && RifleOn && !Aiming && Time.time < StowKeepUntil) want = true;
             stowW = Mathf.MoveTowards(stowW, want ? 1f : 0f, Time.deltaTime / Mathf.Max(0.05f, s.stowS));
             if (stowW <= 0f || !Rifle || !chestB) return;
             float cw = Mathf.SmoothStep(0f, 1f, handsLayerW); // ANIM-2b: on his hands the spine is level: the rifle lies across his back, not along it
