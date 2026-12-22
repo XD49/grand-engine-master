@@ -1477,3 +1477,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 3 grant: wood longer than the inventory length limit is carried alone (FireScene/ArmfulSettings.cs, Fire/WoodFire.cs), flag as fallback.
 - Coder 6 (local_be1e139d-46d7-42e0-8169-5baf67b52792, worktree .claude/worktrees/coder6-freeclimb-0f9443): CLIMB-1 plan approved; 8 Mixamo clips copied untracked to ArtSource/Characters/BaseMesh/v03/mixamo/Singles_14/freeclimb/ (Braced Hang, Hop Up/Left/Right, Left/Right Shimmy, Braced Hang Shimmy A/B).
 - Resume: "Read memory, park note Update 320, continue as Lead."
+
+## Update 321 (12-22)
+- Coder 2 eye check of ANIM-2b 944d82f73: NO, not fit for the director. Laptop survival/siege-join = 944d82f73, editor on Survival_AnimMix, not in Play. Top fault: Space with W held cuts the climb and drops him back (MixClimber.cs 63-97, CutOK true on start ground, any move key cuts); also body sinks into block on 2.6/3.0 m down, one-frame limb jumps, 33 cm drop on Rock_Waist. Sent to Coder 5 as top of ANIM-2c with gate change (held-key pass, 15 cm one-frame jump line, body-inside-shape line). Coder 2 repeats the check on the next sha.
+- Director: "The wreck needs to have some stuff" (see story-v5). Asked him what else he wants in it.
+- Resume: "Read memory, park note Update 321, continue as Lead."
