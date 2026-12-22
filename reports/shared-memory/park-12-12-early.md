@@ -1559,3 +1559,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - DECIDED: first-night patrol + rifle from the start (story-v5 tail). Ordered CW-17 from Coder 3 (step 0 plan first, reuse first-raid build) and added ammo/patrol routes to LD-CRASH-3 update 5.
 - Coder 6: push-off carry bug (Move commented out in FreeClimberPush.Carry, found by Coder 2) fix ordered; Coder 2 has 6392898b3 merged locally only, waits for the fixed sha. Slope-climb side sheets OK (reports/climb/climb2/), rifle pose to fix.
 - Resume: "Read memory, park note Update 335 + story-v5 tail, continue as Lead."
+
+## Update 336 (12-22)
+- LD-CRASH-3 update 5 on main a5fa57244 (reports/level/ld-crash-3/LD-CRASH-3_v5_collect.png): 58 things in the open (77 wood, 19 finds, 5 ammo places), outings per fire, patrol routes A/B/C, fight spot 1 on the hold roof (cold) vs spot 2 behind the engine (warm, low). Sent to the director. Key con: evening is only 200 s of play, 3-5 outings.
+- Coder 3 012166e29: CW-16 facts (exposure 35 s at 20:45 to 28 s at 23:30 before shivering; pick-up instant; axe cut 3 s -> two sticks; nothing searchable at the crash today; all fellable trees planted within 60 m by Camp/Night/Loop code) + CW-17 step 0. APPROVED CW-17 build: proof first, 4 swarm units (health 20) on LD route A 45 s after the axe or 75 s after waking, second group 7 at 22:30 OFF, wake with 1+1 magazines, ammo pick-ups, fire role off at the hull; dead stand 100-130 m approved; asked what waking earlier (18:00/19:00) would give.
+- Coder 5: found the knee the director saw (19-25 cm inside the face 0.7 s on 2.0-2.6 m freehang), fix running. Coder 6: 42fe22518 push-off fix sent to Coder 2 (not confirmed); B hand-over pending.
+- Resume: "Read memory, park note Update 336 + story-v5 tail, continue as Lead."
