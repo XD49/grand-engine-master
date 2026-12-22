@@ -1435,3 +1435,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 313 (12-22)
 - Director back on the bench: gun away on tall climbs; shared top-out (braced hang -> crouch -> stand); wants a traversable playground on real terrain. ANIM-1q + ANIM-2 ordered from Coder 5 (finish 1p pops first; three-way hand switch dropped). Separate Core fault found: normal follow camera jumps ~1 m / hips leave picture 0.4-0.5 s on any plain fall (not ordered yet). CW-11 15 nights still running at Coder 3.
+
+## Update 314 (12-22)
+- ANIM-1q 52158a8db (rifle on back on tall climbs, shared top-out braced hang > crouch > stand) passed my stills gate; Coder 2 asked to merge to siege-join + windowed eye check (not confirmed read). Gate reds left: hand-over foot 3.9/4.1 cm, wall up 3.5, climb-down slide 8.1.
+- ANIM-2 plan APPROVED by Lead and building at Coder 5: LedgeFind (casts), top = walker may be there (walk <42 stand, 42-50 hands, live MoveSettings handsFromDeg/handsToDeg), per-hand crest, height bands, climb down, Survival_Playground traverse (granted edit of _Survival/Playground). Limits kept as live settings.
+- New mannequin ignores MoveBody.Hands (walks upright on 42-50); Mixamo has no clip in our set. Mixamo SIGNED OUT on home Chrome, Google asks password: director must sign in; then fetch Running Crawl, Crawling, Crawling Backwards, Standing To Crawl, Crawl To Stand.
+- LD-ROCK-1 ordered from Level Designer: Rock_Waist/Mid/Tall grey boxes for the playground.
+- OPEN, asked director: free climbing at any angle unlocked by climbing gear (Lead view; ice/loose snow refused until later tool) vs from the start like BotW. BotW research given (stamina only limit, rain slip, gear = faster, simple stick-to-surface animation). Not decided, nothing ordered.
