@@ -435,7 +435,7 @@ namespace GE.Survival.AnimMix
         MoveAct act; bool rollMirror; bool rolling, rollYawPending, timingHeld; float rollYaw, keepDiveS, keepGetUpS, freeSpeed;
         static readonly int pRollRate = Animator.StringToHash("RollRate"), pClimbRate = Animator.StringToHash("ClimbRate"); float climbRate = 1f;
         static readonly string[] RollF = { "", "roll dive", "roll running dive", "roll stand", "roll sprint" };
-        float airT, hopT = -1f, landUntil = -1f, jumpT = -1f; int jumpsSeen; bool falling; public bool Jumping => jumpT >= 0f;
+        /* a slide down a steep slope leaves the ground for a frame every 3 to 5: he counts as on it till groundGraceS off it (his height smoothing and his feet went in each such frame: hips 30-37 cm in one frame); a jump is off the ground at once */ bool OnGround => Walker.Grounded || (airT < Settings.groundGraceS && jumpT < 0f && hopT < 0f); float airT, hopT = -1f, landUntil = -1f, jumpT = -1f; int jumpsSeen; bool falling; public bool Jumping => jumpT >= 0f;
         float ikW, gripL, gripR; int layerL = -1, layerR = -1;
         public float GripL => gripL; public float GripR => gripR; public bool HandLayers => layerL >= 0 && layerR >= 0;
         object deadKey = new object();
@@ -675,7 +675,7 @@ namespace GE.Survival.AnimMix
             float wy = Walker.transform.position.y;
             if (!haveY) { smoothY = wy; haveY = true; }
             smoothY = Mathf.Lerp(smoothY, wy, 1f - Mathf.Exp(-dt / Mathf.Max(0.005f, s.ySmoothS)));
-            if (!Walker.Grounded || busy) smoothY = wy;
+            if (!OnGround || busy) smoothY = wy;
             smoothY = Mathf.Clamp(smoothY, wy - 0.3f, wy + 0.3f);
             transform.localPosition = new Vector3(0f, smoothY - wy + Lift, 0f);
         }
@@ -687,7 +687,7 @@ namespace GE.Survival.AnimMix
             var s = Settings; bool busy = MoveAct.Busy; bool off = Dead || busy || (study != null && !exiting); PitchApplied = 0f;
             if (rolling) transform.rotation = Quaternion.Euler(0f, RollFacing(), 0f); // after MoveAct tipped the body: the clip does the rolling
             if (!off) HandsTilt(); else handsTiltDeg = 0f;
-            Feet(off || falling || hopT >= 0f || !Walker.Grounded || (HandsLayerW > 0f && (limbFeet || limbFeetW > 0.5f)));
+            Feet(off || falling || hopT >= 0f || !OnGround || (HandsLayerW > 0f && (limbFeet || limbFeetW > 0.5f)));
             if (!off) HandsLimbs();
             // ANIM-1o: after a climb the torso's bend to the view comes back over 0.25 s (it came back whole in the first frame of the last blend, of a cut and of a let-go: the hands jumped 10 to 17 cm)
             if (study != null && !exiting) { bendW = 0f; sinceClimb = 0f; } else { bendW = Mathf.MoveTowards(bendW, 1f, Time.deltaTime / 0.25f); sinceClimb += Time.deltaTime; }

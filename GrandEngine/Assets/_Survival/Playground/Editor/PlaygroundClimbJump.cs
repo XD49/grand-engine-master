@@ -68,6 +68,23 @@ namespace GE.Survival.Playground.EditorTools
                 Log($"{"3 Space in the air at the 1.4 m block",-44} | jumps {act.Jumps - j0}, climbs {C.Starts - s0}, of them in the air {C.AirCatches - a0} | second Space {(second ? $"{yAt:0.00} m up, {dAt:0.00} m from the face" : "never pressed (he was not in the air within 0.8 m of the face)")} | the ledge read: {C.LastLedge.Verdict} | ends {y:0.00} m up");
                 if (second && C.AirCatches - a0 != 1) fails.Add("3 Space in the air at the 1.4 m block: the edge was not taken"); if (C.AirCatches - a0 == 1 && Mathf.Abs(y - mid.H) > 0.2f) fails.Add($"3 Space in the air at the 1.4 m block: he ends {y:0.00} m up (the top is {mid.H:0.0})");
             }
+            // i. the slide (Lead, traced by Coder 6): Left Ctrl with W, facing down a 55 and a 60 degree lane: after the dive he slides down; his hips must go down with the walker (they dropped 15-20 cm in one frame every 3 to 5 frames)
+            foreach (var l in h.Course.Lanes)
+            {
+                if (l.Ground != Footing.Rock || (Mathf.Abs(l.Deg - 55f) > 0.1f && Mathf.Abs(l.Deg - 60f) > 0.1f)) continue;
+                var cl = h.Body.Settings.climb; float from0 = cl.handsFromDeg; cl.handsFromDeg = 0f; /* no hands state (it goes away: the wall-climb takes the slopes), so he slides here as he will */ Keys(); h.Input.enabled = false; w.Move = Vector2.zero; w.Place(h.Course.At(l, 9f), 180f); h.Camera.ResetView(180f); yield return Frames(3); h.Input.enabled = true; yield return Frames(2);
+                var hip = M.Anim.GetBoneTransform(HumanBodyBones.Hips); int d0 = act.Dives; Keys(Key.W, Key.LeftCtrl); yield return Frames(2); Keys(Key.W);
+                float t = 0f, worst = 0f, worstW = 0f, at = 0f, sumW = 0f; int air = 0, n = 0, hands = 0; string states = ""; Vector3 hp = hip.position, wp = w.transform.position; float y0 = wp.y;
+                while (t < 4f && w.transform.position.y > 0.6f)
+                {
+                    yield return null; float dt = Mathf.Max(1e-4f, Time.deltaTime); t += dt; var a2 = hip.position; var b2 = w.transform.position;
+                    if (!states.EndsWith(M.State)) states += (states == "" ? "" : " > ") + M.State; if (M.OnHands) hands++; if (act.Now == MoveAct.Act.None && t > 0.25f) { n++; if (!w.Grounded) air++; float d = (a2 - hp).magnitude / dt / 60f * 100f, dw = (b2 - wp).magnitude / dt / 60f * 100f; if (d > worst) { worst = d; at = t; } worstW = Mathf.Max(worstW, dw); sumW += dw; }
+                    hp = a2; wp = b2;
+                }
+                cl.handsFromDeg = from0; Keys(); string nm = $"3 slide down the {l.Deg:0} lane, no hands state, W and Left Ctrl";
+                Log($"{nm,-44} | dives {act.Dives - d0} | {n} frames measured, {air} of them off the ground, {hands} on his hands | states {states} | down {y0 - w.transform.position.y:0.0} m | hips' biggest move in a frame {worst:0.0} cm (at {at:0.00} s) | the walker's {worstW:0.0} cm, {(n > 0 ? sumW / n : 0f):0.0} cm on average");
+                if (n < 20) fails.Add($"{nm}: no slide to measure ({n} frames)"); if (worst > 15f) fails.Add($"{nm}: his hips move {worst:0.0} cm in one frame (limit 15; the walker {worstW:0.0})");
+            }
             Keys(); yield return Frames(2); h.Input.enabled = false; InputSystem.RemoveDevice(kb); if (old != null && old.added) old.MakeCurrent(); set.backgroundBehavior = bg0; set.editorInputBehaviorInPlayMode = ed0; w.Move = Vector2.zero; yield return Frames(20);
         }
     }

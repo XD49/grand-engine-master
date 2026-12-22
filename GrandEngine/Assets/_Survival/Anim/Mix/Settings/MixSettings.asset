@@ -867,4 +867,5 @@ MonoBehaviour:
   hopS: 0.6
   ySmoothS: 0.07
   fallAfterS: 0.18
+  groundGraceS: 0.1
   jumpUpS: 0.22
