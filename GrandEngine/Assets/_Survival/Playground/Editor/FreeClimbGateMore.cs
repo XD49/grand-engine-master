@@ -76,6 +76,10 @@ namespace GE.Survival.Playground.EditorTools
                 yield return ToTop("ridge 60, from the far side", PlaygroundFreeClimb.RidgeFoot + Vector3.forward * (2f * PlaygroundFreeClimb.RidgeH / Mathf.Tan(60f * Mathf.Deg2Rad) + 0.9f), Vector3.back, float.NaN); if (H.Player.transform.position.z > PlaygroundFreeClimb.FootZ + 0.5f) Fail("ridge, from the far side: not over it");
                 foreach (var (name, foot) in new[] { ("spire", PlaygroundFreeClimb.SpireFoot), ("overhang", PlaygroundFreeClimb.OverhangFoot) }) { yield return Attach(foot + Vector3.back * 0.9f, Vector3.forward); float felt = 0f; yield return Go(12f, () => { felt = F.FeelW > 0.99f ? felt + Time.deltaTime : 0f; return !F.OnWall || felt > 1.9f; }); string note = F.Note; bool sign = felt > 1.9f; float y = F.Hips.y; Mv(0f, 0f); yield return Go(0.5f); bool stops = F.FeelW < 0.1f; Mv(0f, -1f); yield return Go(10f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f); Log($"   {name}: {(sign ? "the sign" : "NO SIGN")} at hips {y:0.0} m ({F.Way}; {note}), the sign {(stops ? "ends" : "GOES ON")} when W is let go, climbs down again"); if (!sign || !stops) Fail($"{name}: no sign, or it goes on ({note}; {F.Way})"); Check(name + ": up to the sign, down", rec, float.NaN); }
             }
+            if (Want("slope"))
+            {   // CLIMB-2 B: no crawl: from 42 deg up it is all climbing, bare hands to 60
+                Log($"-- climbing instead of the crawl, bare hands (switch {(F.S.slope ? "on" : "OFF")})"); bare = true; yield return Slopes(fc); bare = false;
+            }
             if (Want("push"))
             {   // CLIMB-2 A: does every jump off the wall show a push: he moves in the key's frame, bends into the wall, then stretches
                 Log("-- the push: the key's frame, the crouch, the stretch"); 
@@ -87,6 +91,17 @@ namespace GE.Survival.Playground.EditorTools
                     Mv(0f, 0f); side = Vector3.zero; Sheet($"push_{f.Deg:0}_{nm}", 6, 24); Log($"   {f.Name}, {nm}: his hips move {first * 60f:0} frames after the key, {din * 100f:0} cm into the wall; hip to toe {l0:0.00} m, bent {lo:0.00} at {loT:0.00} s, stretched {hi:0.00} at {hiT:0.00} s | {F.Note}");
                     if (first < 0f || first > 0.034f) Fail($"{f.Name}, {nm}: nothing moves for {first * 60f:0} frames after the key"); if (hi - lo < 0.15f) Fail($"{f.Name}, {nm}: no push to be seen (legs {lo:0.00} to {hi:0.00} m)"); if (F.OnWall) Tap(Key.LeftCtrl); yield return Go(3f, () => Settled(0.4f));
                 }
+            }
+            if (Want("slopesheets"))
+            {
+                bare = true; Log("-- sheets of the slope climb, bare hands"); foreach (var n in new[] { "45 rock", "45 deep 45", "55 rock", "60 rock" })
+                {
+                    Lane(n, -1.2f, out var at); yield return Put(at, Vector3.forward); rec = null; Film(0.3f); Mv(0f, 1f); yield return Go(3.5f); Sheet($"slope_{n.Replace(" ", "_")}_game", 4, 12);
+                    Film(0.2f); float t = 0f; yield return Go(2.3f, () => { sideAt = hips.position; side = new Vector3(-3.6f, 0.6f, -0.4f); return (t += Time.deltaTime) < 0f; }); Sheet($"slope_{n.Replace(" ", "_")}_side", 4, 12); side = Vector3.zero;
+                    float run = Lane(n, 0f, out at); Lane(n, run - 1.4f, out at); yield return Put(at, Vector3.forward); rec = null; Mv(0f, 1f); yield return Go(0.5f); Film(0.3f); yield return Go(6f, () => { sideAt = hips.position; side = new Vector3(-3.8f, 0.8f, -0.4f); return H.Player.transform.position.z > run + 1f; }); Sheet($"slope_{n.Replace(" ", "_")}_top", 4, 12); side = Vector3.zero;
+                    Mv(0f, 0f); H.Player.Yaw = 180f; H.Camera.Yaw = 180f; yield return Go(0.4f); Film(0.25f); Mv(0f, 1f); yield return Go(4.5f, () => { sideAt = hips.position; side = new Vector3(-3.8f, 0.8f, 0.4f); return F.OnWall && F.InT > 1.6f; }); Sheet($"slope_{n.Replace(" ", "_")}_over", 4, 12); side = Vector3.zero; Mv(0f, 0f); Tap(Key.LeftCtrl); yield return Go(2f);
+                }
+                bare = false;
             }
             if (Want("sheets3"))
             {
@@ -138,6 +153,51 @@ namespace GE.Survival.Playground.EditorTools
                 { yield return Put(s.At - s.Face * 0.4f, s.Face); rec = null; int a = F.Attaches, ov = F.Overs, asd = F.Asides; Film(0.35f); Mv(0f, 1f); yield return Go(2.5f, () => F.OnWall); if (F.Attaches == a) { shots = null; continue; } float felt = 0f; yield return Go(14f, () => { felt = F.FeelW > 0.9f ? felt + Time.deltaTime : 0f; return !F.OnWall || felt > 2.4f; }); Mv(0f, 0f); yield return Go(0.9f); if (F.Overs == ov && F.Asides == asd && felt < 2f) { shots = null; continue; } if (shots.Count > 12) shots.RemoveRange(0, shots.Count - 12); Log($"   {s.Name}: {F.Way}"); Sheet("sheet_thin_" + s.Name.Replace(", ", "_").Replace(" ", "_")); }
                 foreach (var f in new[] { f65, f90 }) { yield return PutTop(Edge(f) + Vector3.forward * 1.3f, Vector3.back); rec = null; Film(0.3f); Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z - TopZ(f) < 0.45f); Tap(Key.Space); yield return Go(4f, () => F.OnWall); yield return Go(1.2f); Sheet($"sheet_from_top_{f.Deg:0}"); }
                 yield return Attach(Foot(f90), Vector3.forward); yield return Go(6f, () => F.Hips.y > 4.6f); rec = null; Mv(0f, 0f); yield return Go(0.2f); Film(0.1f); Tap(Key.LeftCtrl); yield return Go(0.4f); Mv(0f, 1f); yield return Go(0.8f); Sheet("sheet_catch"); Mv(0f, 0f);
+            }
+        }
+        static float Lane(string n, float z, out Vector3 at) { var l = H.Course.Lanes.First(x => x.Name == n); at = H.Course.At(l, z); return l.Run; }
+        static float crawlMax, slideS, uprightS; static bool SlopeWatch() { crawlMax = Mathf.Max(crawlMax, H.Mix.HandsW); if (H.Body.Sliding && !F.OnWall) slideS += Time.deltaTime; float u = Under(); if (u > 46f && !F.OnWall && OnFeet) uprightS += Time.deltaTime; return true; }
+        static string Slo() { string s = $"crawl layer up to {crawlMax:0.00}, slid {slideS:0.00} s, on his feet on over 46 deg {uprightS:0.00} s"; crawlMax = slideS = uprightS = 0f; return s; }
+        static IEnumerator Slopes(IReadOnlyList<PlaygroundFreeClimb.Face> fc)
+        {
+            Vector3 at; float run; bool Do(string n) => named == "" || n.Contains(named); crawlMax = slideS = uprightS = 0f;
+            // up from the foot, by walking into it; stop; down again to the ground
+            foreach (var n in new[] { "40 rock", "45 rock", "45 deep 20", "45 deep 80", "50 rock", "55 rock", "60 rock", "45 packed", "70 rock" })
+            {
+                string nm = "lane " + n; if (!Do(nm)) continue; run = Lane(n, -1.2f, out at); bool must = n != "40 rock" && n != "45 packed" && n != "70 rock"; yield return Put(at, Vector3.forward); yawFor = 0f; float s0 = H.Body.Stamina, y0 = H.Player.transform.position.y; Mv(0f, 1f); yield return Go(7f, () => { SlopeWatch(); return false; }); float up = H.Player.transform.position.y - y0, cost = s0 - H.Body.Stamina; bool on = F.OnWall; string note = F.Note; float deg = F.FaceDeg;
+                Mv(0f, 0f); yield return Go(1f, () => { SlopeWatch(); return false; }); float hold = F.Hips.y; Mv(0f, -1f); yield return Go(9f, () => { SlopeWatch(); return on && !F.OnWall; }); Mv(0f, 0f); yield return Go(0.8f);
+                Log($"   {nm}: up {up:0.0} m in 7 s for {cost:0.0} stamina, {(on ? $"climbing at {deg:0} deg" : "not climbing")} ({note}); then down: {F.LastExit}, {Slo()}"); if (must != on) Fail($"{nm}: {(on ? "climbs, should not" : "does not climb")} ({note})"); if (on) Check(nm, rec, float.NaN); if (F.OnWall) Tap(Key.LeftCtrl);
+            }
+            // the top: he walks out; back over the edge: he goes down on it; sideways off it; standing up on it; W with the view turned downhill
+            foreach (var n in new[] { "45 rock", "45 deep 45", "50 rock", "55 rock", "60 rock" })
+            {
+                string nm = "top of " + n; if (!Do(nm)) continue; run = Lane(n, 0f, out at); run = Lane(n, run - 2.4f, out at); yield return Put(at, Vector3.forward); if (F.OnWall || H.Player.transform.position.z < at.z - 0.5f) Log($"   {nm}: he slid {at.z - H.Player.transform.position.z:0.0} m before the key"); Mv(0f, 1f); yield return Go(12f, () => { SlopeWatch(); return H.Player.transform.position.z > run + 1.5f && OnFeet; }); Mv(0f, 0f); yield return Go(0.5f); bool top = H.Player.transform.position.z > run + 1f; Log($"   {nm}: {(top ? "walked out on top" : "NOT on top: " + F.Note)}, {F.LastExit}, {Slo()}"); if (!top) Fail(nm + ": not on top (" + F.Note + ")"); Check(nm, rec, float.NaN);
+                rec = new Rec(); yawFor = 180f; float back = H.Player.transform.position.y; H.Player.Yaw = 180f; H.Camera.Yaw = 180f; yield return Go(0.3f); rec = new Rec(); Mv(0f, 1f); float t = 0f; yield return Go(9f, () => { SlopeWatch(); t = F.OnWall ? t + Time.deltaTime : 0f; return t > 3f; }); Mv(0f, 0f); yield return Go(0.4f); bool dn = F.OnWall; Log($"   {nm}, W over the edge and down (view downhill): {(dn ? $"on the slope, {back - H.Player.transform.position.y:0.0} m down" : "NOT on it: " + F.Note)}, {Slo()}"); if (!dn) Fail(nm + ": over the edge: not on the slope (" + F.Note + ")");
+                Tap(Key.LeftCtrl); yield return Go(0.1f); float tick = 0f; yield return Go(9f, () => { if (only.Contains("ctrl") && (tick += Time.deltaTime) > 0.4f) { tick = 0f; Log($"   ct {F.Now} {H.Player.transform.position} gr {H.Player.Grounded} slide {H.Body.Sliding} {F.Note} / {F.LastExit}"); } return Settled(0.4f) && !H.Body.Sliding; }); yield return Go(0.4f); Log($"   {nm}: Left Ctrl: {F.LastExit}, {(OnFeet ? "on his feet" : "not on his feet")} on {Under():0} deg"); Check(nm + ", over the edge and down", rec, float.NaN);
+            }
+            if (Do("keys"))
+            {   // on his feet in the middle of a slope: every key takes hold; the view turned: W goes where he looks; off to the side; the switch and the gear taken off on it
+                foreach (var (key, what) in new[] { (new Vector2(0f, 1f), "W"), (new Vector2(1f, 0f), "D"), (new Vector2(0f, -1f), "S") })
+                {
+                    Lane("45 rock", 6f, out at); yield return Put(at, Vector3.forward); yawFor = 0f; yield return Go(0.5f); bool stood = !F.OnWall; int a0 = F.Attaches; float on = -1f, t = 0f; var h0 = H.Player.transform.position; Mv(key.x, key.y); yield return Go(1.4f, () => { SlopeWatch(); t += Time.deltaTime; if (on < 0f && F.OnWall) on = t; return false; }); var went = F.Hips - h0; Mv(0f, 0f); yield return Go(0.4f);
+                    Log($"   keys, standing on 45 deg ({(stood ? "stood" : "already held")}), {what}: holds after {on:0.00} s, went {went.x:0.0} m aside, {went.y - 0.9f:0.0} m up ({F.Note}), took hold {F.Attaches - a0} times"); if (on < 0f && key.y >= 0f) Fail($"keys: standing on 45 deg, {what}: does not take hold ({F.Note})"); if (F.OnWall) Tap(Key.LeftCtrl); yield return Go(0.6f); Check("keys 45 " + what, rec, float.NaN, false);
+                }
+                Lane("50 rock", -1.2f, out at); yield return Put(at, Vector3.forward); yawFor = 0f; Mv(0f, 1f); yield return Go(5f); Mv(0f, 0f); yield return Go(0.4f); float y1 = F.Hips.y; H.Camera.Yaw = 180f; rec = new Rec { Attached = true }; yield return Go(0.4f); Mv(0f, 1f); yield return Go(1.5f); Mv(0f, 0f); yield return Go(0.4f); float dy = F.Hips.y - y1; Log($"   keys, view turned downhill, W: {dy:0.0} m, on it {F.OnWall}"); if (dy > -0.3f || !F.OnWall) Fail($"keys: view downhill, W does not climb down ({dy:0.0} m)");
+                H.Camera.Yaw = 90f; yield return Go(0.4f); float x1 = F.Hips.x; Mv(0f, 1f); yield return Go(1.2f); Mv(0f, 0f); float dx = F.Hips.x - x1; Log($"   keys, view turned to the side, W: {dx:0.0} m to that side"); if (dx < 0.3f) Fail($"keys: view to the side, W does not go there ({dx:0.0} m)"); H.Camera.Yaw = 0f; yield return Go(0.4f);
+                if (F.OnWall) { F.S.slope = false; yield return Go(0.3f); Log($"   keys, the switch put off on the slope: {F.LastExit}, on it {F.OnWall}"); if (F.OnWall) Fail("keys: the switch does not let him go"); F.S.slope = true; } yield return Go(2f);
+                var f65 = fc[1]; bare = false; yield return Attach(f65.Foot + new Vector3(0f, 0f, -0.9f), Vector3.forward); Mv(0f, 1f); yield return Go(1.5f); Mv(0f, 0f); bool held = F.OnWall; Tap(Key.N); yield return Go(0.3f); Log($"   keys, the gear taken off on 65 deg (held {held}): {F.LastExit}"); if (!held || F.OnWall) Fail("keys: gear off on 65 deg: still held, or never held"); yield return Go(2f); bare = true;
+            }
+            foreach (var f in new[] { fc[0], fc[1] }) if (Do(f.Name)) { bool may = f.Deg <= 60f; yield return ToTop(f.Name + ", bare hands", f.Foot + new Vector3(0f, 0f, -0.9f), Vector3.forward, may ? 5.5f : float.NaN, may, 18f); if (!may && rec.Attached) Fail(f.Name + ": bare hands hold it"); if (!may) Log($"   {f.Name}, bare hands: {F.Note}"); }
+            // generated land: every place of 44 to 58 deg, up it and out
+            if (named == "" || named.StartsWith("land"))
+            {
+                var g = H.Ground; int done = 0; var used = new List<Vector3>(); float S(float a, float b) => g.SurfaceHeight(a, b);
+                for (float z = PlaygroundYard.PatchZ - 24f; z < PlaygroundYard.PatchZ + 50f && done < 10; z += 2f) for (float x = PlaygroundYard.PatchX - 4f; x < PlaygroundYard.PatchX + 60f && done < 10; x += 2f)
+                {
+                    var grad = new Vector3(S(x + 1f, z) - S(x - 1f, z), 0f, S(x, z + 1f) - S(x, z - 1f)) * 0.5f; float dg = Mathf.Atan(grad.magnitude) * Mathf.Rad2Deg; if (dg < 44f || dg > 58f || used.Any(u => (Flat(u) - new Vector3(x, 0f, z)).magnitude < 9f)) continue; var d = grad.normalized; at = new Vector3(x, 0f, z); int k = 0; for (; k < 24; k++) { at -= d * 0.5f; float gx = S(at.x + d.x * 0.4f, at.z + d.z * 0.4f) - S(at.x - d.x * 0.4f, at.z - d.z * 0.4f); if (gx / 0.8f < 0.7f) break; }
+                    if (k == 24) continue; at.y = S(at.x, at.z); used.Add(new Vector3(x, 0f, z)); done++; string nm = $"land {x:0},{z:0} ({dg:0} deg)"; if (named != "" && !nm.Contains(named)) continue; int a0 = F.Attaches; yield return Put(at, d); yawFor = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; float y0 = H.Player.transform.position.y; float say = 0f; Mv(0f, 1f); yield return Go(14f, () => { SlopeWatch(); if (only.Contains("land") && (say += Time.deltaTime) > 0.5f) { say = 0f; var q = H.Player.transform.position; Log($"   ld {F.Now} face {F.FaceDeg:0} under {Under():0} at {q} loose {H.Ground.SnowDepth(q.x, q.z):0.00} {H.Ground.Kind(q.x, q.z)} sliding {H.Body.Sliding} stam {H.Body.Stamina:0} {F.Note} / {F.LastExit}"); } return false; }); Mv(0f, 0f); yield return Go(0.6f);
+                    Log($"   {nm}: up {H.Player.transform.position.y - y0:0.0} m in 14 s, took hold {F.Attaches - a0} times, now {(F.OnWall ? $"on {F.FaceDeg:0} deg" : $"on his feet on {Under():0} deg")} ({F.Note}), {Slo()}"); if (F.Attaches - a0 > 4) Fail($"{nm}: goes back and forth between walking and climbing ({F.Attaches - a0} times)"); if (F.OnWall) { Tap(Key.LeftCtrl); yield return Go(4f, () => Settled(0.4f)); yield return Go(0.4f); } Check(nm, rec, float.NaN, false);
+                }
             }
         }
         static IEnumerator Pair(string name, Vector3 at, Vector3 dir)

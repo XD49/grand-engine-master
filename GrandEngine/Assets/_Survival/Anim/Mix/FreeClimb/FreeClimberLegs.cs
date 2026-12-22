@@ -16,7 +16,7 @@ namespace GE.Survival.AnimMix
         }
         void LegsOut(float dt)
         {
-            bool near = Now != Mode.Off || topping || Mix.Climbing || Mix.ClimbExiting || !Player.Grounded; legsT = near ? 0f : legsT + dt; if (!Gear || taking || (Mix.Climbing && Now == Mode.Off && seamT > 6f) || (legsT > 1f && toeFix[0] == Vector3.zero && toeFix[1] == Vector3.zero && kneeA[0] == 0f && kneeA[1] == 0f)) return;
+            bool near = Now != Mode.Off || topping || Mix.Climbing || Mix.ClimbExiting || !Player.Grounded; legsT = near ? 0f : legsT + dt; if (!Able || taking || (Mix.Climbing && Now == Mode.Off && seamT > 6f) || (legsT > 1f && toeFix[0] == Vector3.zero && toeFix[1] == Vector3.zero && kneeA[0] == 0f && kneeA[1] == 0f)) return;
             for (int i = 0; i < 2; i++)
             {
                 var l = limb[i + 2]; var keep = l.C.rotation; float d = InRock(l.Tip.position, out var way); var want = legsT <= 1f && d > LegSlack ? way * (d - LegSlack * 0.5f) : Vector3.zero;

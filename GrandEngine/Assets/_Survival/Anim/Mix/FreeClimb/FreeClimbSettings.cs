@@ -65,6 +65,20 @@ namespace GE.Survival.AnimMix
         [Tooltip("In the air the stretched limbs give way to the fall's pose over this long, s; where hands and feet are held till then, m from the hips (to the side, up, toward the wall)")] public float pushAirS = 0.4f;
         public Vector3 airHand = new Vector3(0.36f, 0.42f, 0.5f), airFoot = new Vector3(0.14f, -0.72f, 0.56f);
 
+        [Header("CLIMB-2 B: climbing instead of the crawl")]
+        [Tooltip("THE SWITCH. On: from slopeFrom up it is all climbing. Off: the crawl, as before")] public bool slope = true;
+        [Tooltip("Walking ends and climbing begins at this angle, deg (0 = the move rules' hands-from angle, 42); on the slope, he walks again when it is this much gentler, deg")] public float slopeFrom = 0f;
+        public float slopeBack = 4f;
+        [Tooltip("Bare hands hold up to this angle, deg; steeper needs the gear")] public float bareTo = 60f;
+        [Tooltip("On: the low band needs the gear too")] public bool slopeNeedsGear = false;
+        [Tooltip("Packed snow holds him in the low band (off: he slides on it, as before)")] public bool slopePacked = false;
+        [Tooltip("A rim of packed snow with walkable ground this near behind it does not stop his hands, m")] public float slopeRim = 1.3f;
+        [Tooltip("The low band's stamina, times today's hands cost (1 per metre of height); its speed, times the wall's")] public float slopeCost = 1f;
+        public float slopeRate = 1f;
+        [Tooltip("Taking hold with his back to the slope takes this share longer")] public float slopeTurn = 0.7f;
+        [Tooltip("On a slope he lies this much nearer to it than the wall's clips do, m: his hands reach it")] public float slopePull = 0.09f;
+        [Tooltip("Where his hips come to when he takes the slope he stands on, m up it from his feet")] public float slopeHipsUp = 0.62f;
+
         [Header("Stamina")]
         [Tooltip("Spent a second: holding still; moving")] public float drainHold = 2f;
         public float drainMove = 6.5f;

@@ -1,0 +1,150 @@
+CLIMB-1 gate: the playground scene, 60 frames a second, the game's follow camera
+-- climbing instead of the crawl, bare hands (switch on)
+   top of 55 rock: he slid 1.7 m before the key
+   top of 55 rock: walked out on top, over the laid-back crest, crawl layer up to 0.00, slid 0.53 s, on his feet on over 46 deg 0.02 s
+top of 55 rock                               | over the laid-back crest | ends on 0 deg standing at 24.6 m, stamina spent 3 | wall   8.0 s, hips 19.6 to 25.5 m, limb off by 1.9 cm (right hand, face 55 deg), out of picture 0.00 s, on the climb feet out 0.00 s, hands out 0.00 s, worst frame: limb 10.0 cm (right hand at 0.38 s, On), change 9.0 cm (right hand at 0.37 s, On), later on his feet or falling 7 cm, body 5.7 cm change 2.5, camera 10.0 cm change 4.9 (0.17 s, On, step (0.00, -0.05, -0.01) then (0.00, -0.01, 0.00), he went (0.00, -0.01, 0.00)), after the climb 1.2, rock between him and the camera 0.00 s, in a shape 0 frames | said: caught the face at 4.2 m/s for 0 stamina (19.7 m, 55 deg)
+   touch top of 55 rock: a hand off the rock 0.32 s at most (left hand till 0.32 s, On 0.3 s after taking hold, 55 deg, 14 cm); in the rock: 
+   hj 1.233 On step (0.00, -6.77, -4.71) was (0.31, -29.14, -4.75) hips (307.95, 24.11, 16.11) walker (307.95, 23.36, 16.15) gr True 
+   hj 1.250 On step (0.11, -10.08, -1.46) was (0.00, -6.77, -4.71) hips (307.95, 24.01, 16.09) walker (307.95, 23.26, 16.13) gr True 
+   top of 55 rock, W over the edge and down (view downhill): on the slope, 3.6 m down, crawl layer up to 0.00, slid 0.12 s, on his feet on over 46 deg 0.30 s
+   hj 6.033 Off step (-0.08, 6.24, -4.81) was (-0.08, -6.83, -4.64) hips (308.18, 19.41, 12.74) walker (308.20, 18.53, 12.77) gr True stands up on the slope
+   hj 6.050 Off step (0.00, -18.95, -4.94) was (-0.08, 6.24, -4.81) hips (308.18, 19.22, 12.69) walker (308.20, 18.46, 12.72) gr False stands up on the slope
+   hj 6.067 Off step (0.04, -2.33, -4.57) was (0.00, -18.95, -4.94) hips (308.18, 19.19, 12.65) walker (308.20, 18.39, 12.67) gr True stands up on the slope
+   hj 6.117 Off step (-0.04, -18.82, -5.14) was (0.05, -3.21, -4.93) hips (308.18, 18.95, 12.50) walker (308.20, 18.18, 12.52) gr False stands up on the slope
+   hj 6.133 Off step (-0.10, -2.40, -4.84) was (-0.04, -18.82, -5.14) hips (308.18, 18.93, 12.45) walker (308.20, 18.11, 12.47) gr True stands up on the slope
+   hj 6.183 Off step (-0.09, -18.95, -5.57) was (-0.11, -3.20, -5.31) hips (308.18, 18.68, 12.29) walker (308.20, 17.90, 12.32) gr False stands up on the slope
+   hj 6.200 Off step (-0.07, -2.62, -5.18) was (-0.09, -18.95, -5.57) hips (308.18, 18.66, 12.24) walker (308.20, 17.83, 12.27) gr True stands up on the slope
+   hj 6.250 Off step (0.10, -19.88, -5.39) was (-0.03, -3.83, -5.44) hips (308.18, 18.39, 12.07) walker (308.20, 17.61, 12.12) gr False stands up on the slope
+   hj 6.267 Off step (0.23, -3.53, -4.80) was (0.10, -19.88, -5.39) hips (308.18, 18.36, 12.03) walker (308.20, 17.54, 12.07) gr True stands up on the slope
+   hj 6.300 Off step (0.33, -16.69, -5.05) was (0.31, -3.48, -4.88) hips (308.19, 18.16, 11.93) walker (308.20, 17.39, 11.97) gr False stands up on the slope
+   hj 6.317 Off step (0.35, -3.38, -4.65) was (0.33, -16.69, -5.05) hips (308.19, 18.12, 11.88) walker (308.20, 17.33, 11.92) gr True stands up on the slope
+   hj 6.367 Off step (0.19, -19.33, -4.88) was (0.29, -3.79, -4.69) hips (308.20, 17.86, 11.74) walker (308.20, 17.11, 11.77) gr False stands up on the slope
+   hj 6.383 Off step (0.12, -2.65, -4.63) was (0.19, -19.33, -4.88) hips (308.20, 17.84, 11.69) walker (308.20, 17.04, 11.72) gr True stands up on the slope
+   hj 6.417 Off step (0.03, -15.37, -4.94) was (0.14, -2.37, -4.69) hips (308.20, 17.66, 11.60) walker (308.20, 16.90, 11.62) gr False stands up on the slope
+   hj 6.433 Off step (0.02, -2.30, -4.65) was (0.03, -15.37, -4.94) hips (308.20, 17.64, 11.55) walker (308.20, 16.83, 11.58) gr True stands up on the slope
+   hj 6.483 Off step (0.04, -18.78, -5.22) was (0.05, -3.20, -4.98) hips (308.20, 17.39, 11.40) walker (308.20, 16.62, 11.43) gr False stands up on the slope
+   hj 6.500 Off step (0.05, -2.59, -4.92) was (0.04, -18.78, -5.22) hips (308.20, 17.37, 11.35) walker (308.20, 16.55, 11.38) gr True stands up on the slope
+   hj 6.550 Off step (-0.14, -19.27, -5.56) was (-0.06, -3.66, -5.35) hips (308.20, 17.11, 11.19) walker (308.20, 16.34, 11.23) gr False stands up on the slope
+   hj 6.567 Off step (-0.19, -2.94, -5.08) was (-0.14, -19.27, -5.56) hips (308.20, 17.08, 11.14) walker (308.20, 16.27, 11.18) gr True stands up on the slope
+   hj 6.617 Off step (-0.20, -19.54, -5.34) was (-0.19, -3.71, -5.26) hips (308.19, 16.82, 10.98) walker (308.20, 16.05, 11.03) gr False stands up on the slope
+   hj 6.633 Off step (-0.25, -3.24, -4.85) was (-0.20, -19.54, -5.34) hips (308.19, 16.79, 10.93) walker (308.20, 15.98, 10.98) gr True stands up on the slope
+   hj 6.667 Off step (-0.21, -16.34, -4.52) was (-0.27, -3.13, -4.57) hips (308.19, 16.60, 10.84) walker (308.20, 15.84, 10.88) gr False stands up on the slope
+   hj 6.683 Off step (-0.08, -3.16, -4.40) was (-0.21, -16.34, -4.52) hips (308.19, 16.56, 10.80) walker (308.20, 15.77, 10.83) gr True stands up on the slope
+   hj 6.733 Off step (-0.10, -19.09, -4.96) was (-0.08, -3.63, -4.79) hips (308.18, 16.31, 10.65) walker (308.20, 15.56, 10.68) gr False stands up on the slope
+   hj 6.750 Off step (-0.05, -2.67, -4.64) was (-0.10, -19.09, -4.96) hips (308.18, 16.28, 10.61) walker (308.20, 15.49, 10.64) gr True stands up on the slope
+   hj 6.800 Off step (0.02, -18.87, -5.12) was (-0.01, -3.11, -4.97) hips (308.18, 16.04, 10.46) walker (308.20, 15.27, 10.48) gr False stands up on the slope
+   hj 6.817 Off step (-0.02, -2.40, -4.76) was (0.02, -18.87, -5.12) hips (308.18, 16.01, 10.41) walker (308.20, 15.20, 10.44) gr True stands up on the slope
+   hj 6.850 Off step (-0.13, -15.34, -5.22) was (-0.09, -2.22, -4.98) hips (308.18, 15.84, 10.31) walker (308.20, 15.06, 10.34) gr False stands up on the slope
+   hj 6.867 Off step (-0.09, -2.34, -4.89) was (-0.13, -15.34, -5.22) hips (308.18, 15.82, 10.26) walker (308.20, 14.99, 10.29) gr True stands up on the slope
+   hj 6.917 Off step (-0.09, -18.93, -5.52) was (-0.08, -3.24, -5.35) hips (308.18, 15.57, 10.10) walker (308.20, 14.78, 10.14) gr False stands up on the slope
+   hj 6.933 Off step (-0.05, -2.91, -5.08) was (-0.09, -18.93, -5.52) hips (308.18, 15.54, 10.05) walker (308.20, 14.71, 10.09) gr True stands up on the slope
+   hj 6.983 Off step (0.28, -19.96, -5.04) was (0.17, -4.13, -5.05) hips (308.18, 15.27, 9.90) walker (308.20, 14.50, 9.94) gr False stands up on the slope
+   hj 7.000 Off step (0.31, -3.58, -4.70) was (0.28, -19.96, -5.04) hips (308.19, 15.24, 9.85) walker (308.20, 14.43, 9.89) gr True stands up on the slope
+   hj 7.050 Off step (0.31, -19.58, -4.89) was (0.34, -4.05, -4.88) hips (308.20, 14.97, 9.71) walker (308.20, 14.22, 9.74) gr False stands up on the slope
+   hj 7.067 Off step (0.24, -2.98, -4.51) was (0.31, -19.58, -4.89) hips (308.20, 14.94, 9.66) walker (308.20, 14.14, 9.69) gr True stands up on the slope
+   hj 7.100 Off step (0.11, -15.63, -4.88) was (0.14, -2.61, -4.75) hips (308.20, 14.76, 9.56) walker (308.20, 14.00, 9.59) gr False stands up on the slope
+   hj 7.117 Off step (0.12, -2.41, -4.52) was (0.11, -15.63, -4.88) hips (308.20, 14.73, 9.52) walker (308.20, 13.93, 9.55) gr True stands up on the slope
+   hj 7.167 Off step (0.06, -18.79, -5.12) was (0.06, -3.16, -4.91) hips (308.20, 14.49, 9.37) walker (308.20, 13.72, 9.40) gr False stands up on the slope
+   hj 7.183 Off step (0.05, -2.47, -4.81) was (0.06, -18.79, -5.12) hips (308.20, 14.47, 9.32) walker (308.20, 13.65, 9.35) gr True stands up on the slope
+   hj 7.233 Off step (-0.02, -19.31, -5.50) was (0.04, -3.47, -5.29) hips (308.20, 14.21, 9.16) walker (308.20, 13.44, 9.20) gr False stands up on the slope
+   hj 7.250 Off step (-0.11, -2.91, -5.14) was (-0.02, -19.31, -5.50) hips (308.20, 14.18, 9.11) walker (308.20, 13.37, 9.15) gr True stands up on the slope
+   hj 7.283 Off step (-0.19, -15.89, -5.37) was (-0.18, -2.76, -5.29) hips (308.20, 14.00, 9.01) walker (308.20, 13.22, 9.05) gr False stands up on the slope
+   hj 7.300 Off step (-0.18, -2.91, -4.88) was (-0.19, -15.89, -5.37) hips (308.20, 13.97, 8.96) walker (308.20, 13.16, 9.00) gr True stands up on the slope
+   hj 7.350 Off step (-0.27, -19.49, -4.99) was (-0.23, -3.85, -5.08) hips (308.19, 13.71, 8.81) walker (308.20, 12.94, 8.85) gr False stands up on the slope
+   hj 7.367 Off step (-0.26, -3.28, -4.17) was (-0.27, -19.49, -4.99) hips (308.19, 13.68, 8.76) walker (308.20, 12.88, 8.81) gr True stands up on the slope
+   hj 7.417 Off step (-0.05, -19.40, -4.93) was (-0.06, -3.89, -4.73) hips (308.18, 13.41, 8.62) walker (308.20, 12.66, 8.65) gr False stands up on the slope
+   hj 7.433 Off step (-0.10, -2.78, -4.59) was (-0.05, -19.40, -4.93) hips (308.18, 13.38, 8.58) walker (308.20, 12.59, 8.61) gr True stands up on the slope
+   hj 7.483 Off step (0.01, -18.79, -5.10) was (0.04, -3.55, -4.82) hips (308.18, 13.14, 8.43) walker (308.20, 12.38, 8.46) gr False stands up on the slope
+   hj 7.500 Off step (-0.01, -2.38, -4.79) was (0.01, -18.79, -5.10) hips (308.18, 13.11, 8.38) walker (308.20, 12.31, 8.41) gr True stands up on the slope
+   hj 7.533 Off step (-0.06, -15.43, -5.11) was (0.02, -2.27, -4.90) hips (308.18, 12.93, 8.28) walker (308.20, 12.16, 8.31) gr False stands up on the slope
+   hj 7.550 Off step (-0.11, -2.32, -4.80) was (-0.06, -15.43, -5.11) hips (308.18, 12.91, 8.23) walker (308.20, 12.10, 8.26) gr True stands up on the slope
+   hj 7.600 Off step (-0.09, -18.77, -5.51) was (-0.10, -3.12, -5.27) hips (308.18, 12.67, 8.08) walker (308.20, 11.88, 8.11) gr False stands up on the slope
+   hj 7.617 Off step (-0.07, -2.61, -5.11) was (-0.09, -18.77, -5.51) hips (308.18, 12.64, 8.03) walker (308.20, 11.81, 8.06) gr True stands up on the slope
+   hj 7.667 Off step (0.12, -19.74, -5.29) was (-0.02, -3.82, -5.35) hips (308.18, 12.38, 7.87) walker (308.20, 11.60, 7.91) gr False stands up on the slope
+   hj 7.683 Off step (0.24, -3.52, -4.73) was (0.12, -19.74, -5.29) hips (308.18, 12.35, 7.82) walker (308.20, 11.53, 7.86) gr True stands up on the slope
+   hj 7.717 Off step (0.33, -16.53, -5.00) was (0.31, -3.45, -4.82) hips (308.19, 12.15, 7.72) walker (308.20, 11.39, 7.76) gr False stands up on the slope
+   hj 7.733 Off step (0.34, -3.33, -4.60) was (0.33, -16.53, -5.00) hips (308.19, 12.11, 7.67) walker (308.20, 11.32, 7.72) gr True stands up on the slope
+   hj 7.783 Off step (0.18, -19.12, -4.84) was (0.29, -3.74, -4.64) hips (308.20, 11.86, 7.53) walker (308.20, 11.11, 7.57) gr False stands up on the slope
+   hj 7.800 Off step (0.12, -2.61, -4.58) was (0.18, -19.12, -4.84) hips (308.20, 11.83, 7.49) walker (308.20, 11.04, 7.52) gr True stands up on the slope
+   hj 7.850 Off step (0.01, -18.78, -5.10) was (0.03, -3.15, -4.89) hips (308.20, 11.59, 7.34) walker (308.20, 10.82, 7.37) gr False stands up on the slope
+   hj 7.867 Off step (0.08, -2.42, -4.73) was (0.01, -18.78, -5.10) hips (308.20, 11.56, 7.29) walker (308.20, 10.75, 7.32) gr True stands up on the slope
+   hj 7.900 Off step (0.05, -15.47, -5.18) was (0.06, -2.31, -4.94) hips (308.20, 11.39, 7.19) walker (308.20, 10.61, 7.22) gr False stands up on the slope
+   hj 7.917 Off step (0.04, -2.57, -4.87) was (0.05, -15.47, -5.18) hips (308.20, 11.36, 7.14) walker (308.20, 10.54, 7.17) gr True stands up on the slope
+   hj 7.967 Off step (-0.15, -19.10, -5.49) was (-0.07, -3.62, -5.29) hips (308.20, 11.11, 6.99) walker (308.20, 10.33, 7.02) gr False stands up on the slope
+   hj 7.983 Off step (-0.20, -2.92, -5.02) was (-0.15, -19.10, -5.49) hips (308.20, 11.08, 6.94) walker (308.20, 10.26, 6.98) gr True stands up on the slope
+   hj 8.033 Off step (-0.20, -19.36, -5.29) was (-0.19, -3.67, -5.20) hips (308.19, 10.82, 6.78) walker (308.20, 10.05, 6.83) gr False stands up on the slope
+   hj 8.050 Off step (-0.25, -3.21, -4.81) was (-0.20, -19.36, -5.29) hips (308.19, 10.79, 6.73) walker (308.20, 9.98, 6.78) gr True stands up on the slope
+   hj 8.100 Off step (-0.08, -19.66, -4.83) was (-0.21, -4.06, -4.46) hips (308.19, 10.52, 6.59) walker (308.20, 9.77, 6.63) gr False stands up on the slope
+   hj 8.117 Off step (-0.05, -3.05, -4.57) was (-0.08, -19.66, -4.83) hips (308.19, 10.49, 6.55) walker (308.20, 9.70, 6.58) gr True stands up on the slope
+   hj 8.150 Off step (-0.10, -15.75, -4.91) was (-0.08, -2.73, -4.74) hips (308.18, 10.31, 6.45) walker (308.20, 9.55, 6.48) gr False stands up on the slope
+   hj 8.167 Off step (-0.05, -2.63, -4.59) was (-0.10, -15.75, -4.91) hips (308.18, 10.28, 6.41) walker (308.20, 9.49, 6.43) gr True stands up on the slope
+   hj 8.217 Off step (0.02, -18.69, -5.07) was (-0.01, -3.06, -4.92) hips (308.18, 10.04, 6.26) walker (308.20, 9.27, 6.28) gr False stands up on the slope
+   hj 8.233 Off step (-0.02, -2.37, -4.70) was (0.02, -18.69, -5.07) hips (308.18, 10.02, 6.21) walker (308.20, 9.21, 6.24) gr True stands up on the slope
+   hj 8.283 Off step (-0.11, -18.78, -5.39) was (-0.13, -3.13, -5.16) hips (308.18, 9.77, 6.06) walker (308.20, 8.99, 6.09) gr False stands up on the slope
+   hj 8.300 Off step (-0.09, -2.42, -5.08) was (-0.11, -18.78, -5.39) hips (308.18, 9.75, 6.01) walker (308.20, 8.92, 6.04) gr True stands up on the slope
+   hj 8.333 Off step (-0.09, -15.62, -5.46) was (-0.08, -2.36, -5.29) hips (308.18, 9.57, 5.90) walker (308.20, 8.78, 5.94) gr False stands up on the slope
+   hj 8.350 Off step (-0.05, -2.89, -5.01) was (-0.09, -15.62, -5.46) hips (308.18, 9.54, 5.85) walker (308.20, 8.71, 5.89) gr True stands up on the slope
+   hj 8.400 Off step (0.27, -19.78, -4.99) was (0.18, -4.08, -5.00) hips (308.18, 9.27, 5.70) walker (308.20, 8.50, 5.74) gr False stands up on the slope
+   hj 8.417 Off step (0.31, -3.54, -4.65) was (0.27, -19.78, -4.99) hips (308.19, 9.24, 5.65) walker (308.20, 8.43, 5.69) gr True stands up on the slope
+   hj 8.467 Off step (0.31, -19.38, -4.84) was (0.34, -4.00, -4.84) hips (308.20, 8.97, 5.51) walker (308.20, 8.22, 5.54) gr False stands up on the slope
+   hj 8.483 Off step (0.25, -2.94, -4.46) was (0.31, -19.38, -4.84) hips (308.20, 8.94, 5.46) walker (308.20, 8.15, 5.50) gr True stands up on the slope
+   hj 8.533 Off step (0.11, -18.95, -4.94) was (0.10, -3.36, -4.84) hips (308.20, 8.69, 5.32) walker (308.20, 7.94, 5.35) gr False stands up on the slope
+   hj 8.550 Off step (-0.01, -2.35, -4.76) was (0.11, -18.95, -4.94) hips (308.20, 8.67, 5.27) walker (308.20, 7.87, 5.30) gr True stands up on the slope
+   hj 8.583 Off step (0.06, -15.46, -5.06) was (0.06, -2.26, -4.86) hips (308.20, 8.49, 5.17) walker (308.20, 7.72, 5.20) gr False stands up on the slope
+   hj 8.600 Off step (0.05, -2.44, -4.75) was (0.06, -15.46, -5.06) hips (308.20, 8.47, 5.12) walker (308.20, 7.66, 5.15) gr True stands up on the slope
+   hj 8.650 Off step (-0.02, -19.13, -5.44) was (0.04, -3.43, -5.23) hips (308.20, 8.22, 4.97) walker (308.20, 7.44, 5.00) gr False stands up on the slope
+   hj 8.667 Off step (-0.11, -2.89, -5.08) was (-0.02, -19.13, -5.44) hips (308.20, 8.19, 4.92) walker (308.20, 7.37, 4.95) gr True stands up on the slope
+   hj 8.717 Off step (-0.18, -19.29, -5.40) was (-0.19, -3.68, -5.32) hips (308.20, 7.93, 4.76) walker (308.20, 7.16, 4.80) gr False stands up on the slope
+   hj 8.733 Off step (-0.20, -3.01, -4.94) was (-0.18, -19.29, -5.40) hips (308.19, 7.90, 4.71) walker (308.20, 7.09, 4.75) gr True stands up on the slope
+   hj 8.767 Off step (-0.27, -16.17, -4.95) was (-0.23, -2.97, -5.02) hips (308.19, 7.71, 4.61) walker (308.20, 6.95, 4.65) gr False stands up on the slope
+   hj 8.783 Off step (-0.26, -3.25, -4.13) was (-0.27, -16.17, -4.95) hips (308.19, 7.68, 4.57) walker (308.20, 6.88, 4.61) gr True stands up on the slope
+   hj 8.833 Off step (-0.05, -19.19, -4.88) was (-0.06, -3.83, -4.68) hips (308.18, 7.42, 4.43) walker (308.20, 6.67, 4.46) gr False stands up on the slope
+   hj 8.850 Off step (-0.10, -2.76, -4.53) was (-0.05, -19.19, -4.88) hips (308.18, 7.39, 4.38) walker (308.20, 6.60, 4.41) gr True stands up on the slope
+   hj 8.900 Off step (0.02, -18.64, -5.02) was (0.03, -3.51, -4.78) hips (308.18, 7.15, 4.24) walker (308.20, 6.39, 4.26) gr False stands up on the slope
+   hj 8.917 Off step (-0.01, -2.34, -4.74) was (0.02, -18.64, -5.02) hips (308.18, 7.12, 4.19) walker (308.20, 6.32, 4.21) gr True stands up on the slope
+   hj 8.967 Off step (-0.12, -18.84, -5.28) was (-0.05, -3.19, -5.04) hips (308.18, 6.88, 4.04) walker (308.20, 6.10, 4.06) gr False stands up on the slope
+   hj 8.983 Off step (-0.11, -2.39, -4.96) was (-0.12, -18.84, -5.28) hips (308.18, 6.86, 3.99) walker (308.20, 6.03, 4.01) gr True stands up on the slope
+   hj 9.017 Off step (-0.09, -15.44, -5.45) was (-0.10, -2.23, -5.20) hips (308.18, 6.68, 3.88) walker (308.20, 5.89, 3.91) gr False stands up on the slope
+   hj 9.033 Off step (-0.07, -2.58, -5.05) was (-0.09, -15.44, -5.45) hips (308.18, 6.65, 3.83) walker (308.20, 5.82, 3.87) gr True stands up on the slope
+   hj 9.083 Off step (0.10, -19.53, -5.26) was (-0.02, -3.75, -5.31) hips (308.18, 6.39, 3.67) walker (308.20, 5.61, 3.72) gr False stands up on the slope
+   hj 9.100 Off step (0.23, -3.47, -4.69) was (0.10, -19.53, -5.26) hips (308.18, 6.36, 3.63) walker (308.20, 5.54, 3.67) gr True stands up on the slope
+   hj 9.150 Off step (0.35, -19.80, -5.02) was (0.32, -4.31, -4.95) hips (308.19, 6.08, 3.48) walker (308.20, 5.33, 3.52) gr False stands up on the slope
+   hj 9.167 Off step (0.32, -3.14, -4.60) was (0.35, -19.80, -5.02) hips (308.19, 6.05, 3.43) walker (308.20, 5.26, 3.47) gr True stands up on the slope
+   hj 9.200 Off step (0.19, -15.82, -4.78) was (0.29, -2.85, -4.60) hips (308.20, 5.87, 3.34) walker (308.20, 5.12, 3.37) gr False stands up on the slope
+   hj 9.217 Off step (0.12, -2.59, -4.52) was (0.19, -15.82, -4.78) hips (308.20, 5.84, 3.29) walker (308.20, 5.05, 3.32) gr True stands up on the slope
+   hj 9.267 Off step (-0.01, -18.59, -5.05) was (0.05, -3.12, -4.82) hips (308.20, 5.60, 3.15) walker (308.20, 4.84, 3.18) gr False stands up on the slope
+   hj 9.283 Off step (0.08, -2.39, -4.66) was (-0.01, -18.59, -5.05) hips (308.20, 5.58, 3.10) walker (308.20, 4.77, 3.13) gr True stands up on the slope
+   hj 9.333 Off step (0.05, -18.97, -5.36) was (0.04, -3.28, -5.10) hips (308.20, 5.33, 2.95) walker (308.20, 4.56, 2.98) gr False stands up on the slope
+   hj 9.350 Off step (0.02, -2.76, -5.01) was (0.05, -18.97, -5.36) hips (308.20, 5.30, 2.90) walker (308.20, 4.49, 2.93) gr True stands up on the slope
+   hj 9.400 Off step (-0.19, -19.37, -5.54) was (-0.14, -3.68, -5.43) hips (308.20, 5.05, 2.74) walker (308.20, 4.27, 2.78) gr False stands up on the slope
+   hj 9.417 Off step (-0.18, -2.95, -5.04) was (-0.19, -19.37, -5.54) hips (308.20, 5.02, 2.69) walker (308.20, 4.20, 2.73) gr True stands up on the slope
+   hj 9.450 Off step (-0.20, -16.03, -5.23) was (-0.19, -2.79, -5.13) hips (308.19, 4.83, 2.58) walker (308.20, 4.06, 2.63) gr False stands up on the slope
+   hj 9.467 Off step (-0.25, -3.19, -4.76) was (-0.20, -16.03, -5.23) hips (308.19, 4.80, 2.54) walker (308.20, 3.99, 2.58) gr True stands up on the slope
+   hj 9.517 Off step (-0.09, -19.49, -4.77) was (-0.22, -4.02, -4.40) hips (308.19, 4.53, 2.40) walker (308.20, 3.78, 2.43) gr False stands up on the slope
+   hj 9.533 Off step (-0.06, -3.03, -4.52) was (-0.09, -19.49, -4.77) hips (308.19, 4.50, 2.35) walker (308.20, 3.71, 2.39) gr True stands up on the slope
+   hj 9.583 Off step (-0.06, -19.15, -5.04) was (-0.10, -3.53, -4.84) hips (308.18, 4.25, 2.21) walker (308.20, 3.50, 2.24) gr False stands up on the slope
+   hj 9.600 Off step (0.06, -2.52, -4.56) was (-0.06, -19.15, -5.04) hips (308.18, 4.22, 2.16) walker (308.20, 3.43, 2.19) gr True stands up on the slope
+   hj 9.633 Off step (0.02, -15.36, -5.01) was (-0.01, -2.16, -4.86) hips (308.18, 4.05, 2.06) walker (308.20, 3.28, 2.09) gr False stands up on the slope
+   hj 9.650 Off step (-0.02, -2.34, -4.64) was (0.02, -15.36, -5.01) hips (308.18, 4.02, 2.02) walker (308.20, 3.22, 2.04) gr True stands up on the slope
+   hj 9.700 Off step (-0.11, -18.60, -5.32) was (-0.13, -3.08, -5.09) hips (308.18, 3.79, 1.87) walker (308.20, 3.00, 1.89) gr False stands up on the slope
+   hj 9.717 Off step (-0.08, -2.39, -5.01) was (-0.11, -18.60, -5.32) hips (308.18, 3.76, 1.82) walker (308.20, 2.94, 1.85) gr True stands up on the slope
+   hj 9.767 Off step (-0.07, -19.23, -5.53) was (-0.09, -3.42, -5.40) hips (308.18, 3.51, 1.65) walker (308.20, 2.72, 1.69) gr False stands up on the slope
+   hj 9.783 Off step (0.04, -3.14, -5.00) was (-0.07, -19.23, -5.53) hips (308.18, 3.48, 1.60) walker (308.20, 2.65, 1.65) gr True stands up on the slope
+   hj 9.833 Off step (0.32, -20.07, -5.08) was (0.27, -4.35, -4.94) hips (308.18, 3.20, 1.45) walker (308.20, 2.44, 1.50) gr False stands up on the slope
+   hj 9.850 Off step (0.34, -3.51, -4.74) was (0.32, -20.07, -5.08) hips (308.19, 3.17, 1.41) walker (308.20, 2.37, 1.45) gr True stands up on the slope
+   hj 9.883 Off step (0.31, -16.07, -4.80) was (0.34, -3.12, -4.79) hips (308.19, 2.98, 1.31) walker (308.20, 2.22, 1.35) gr False stands up on the slope
+   hj 9.900 Off step (0.26, -2.92, -4.41) was (0.31, -16.07, -4.80) hips (308.20, 2.95, 1.27) walker (308.20, 2.16, 1.30) gr True stands up on the slope
+   hj 9.950 Off step (0.12, -18.78, -4.88) was (0.09, -3.32, -4.80) hips (308.20, 2.70, 1.12) walker (308.20, 1.94, 1.15) gr False stands up on the slope
+   hj 9.967 Off step (-0.01, -2.32, -4.69) was (0.12, -18.78, -4.88) hips (308.20, 2.68, 1.08) walker (308.20, 1.88, 1.10) gr True stands up on the slope
+   hj 10.017 Off step (0.05, -18.92, -5.23) was (0.06, -3.22, -5.00) hips (308.20, 2.43, 0.93) walker (308.20, 1.66, 0.95) gr False stands up on the slope
+   hj 10.033 Off step (0.05, -2.56, -4.93) was (0.05, -18.92, -5.23) hips (308.20, 2.41, 0.88) walker (308.20, 1.59, 0.90) gr True stands up on the slope
+   hj 10.067 Off step (-0.02, -15.80, -5.36) was (0.04, -2.52, -5.17) hips (308.20, 2.23, 0.77) walker (308.20, 1.45, 0.80) gr False stands up on the slope
+   hj 10.083 Off step (-0.10, -2.86, -5.00) was (-0.02, -15.80, -5.36) hips (308.20, 2.20, 0.72) walker (308.20, 1.38, 0.76) gr True stands up on the slope
+   top of 55 rock: Left Ctrl: stands up on the slope, on his feet on 55 deg
+top of 55 rock, over the edge and down       | stands up on the slope | ends on 55 deg standing at 0.8 m, stamina spent 0 | wall   3.4 s, hips 1.6 to 25.5 m, limb off by 1.9 cm (right hand, face 55 deg), out of picture 0.00 s, on the climb feet out 0.00 s, hands out 0.00 s, worst frame: limb 16.0 cm (left toe at 1.50 s, On), change 9.0 cm (left toe at 1.52 s, On), later on his feet or falling 21 cm, body 20.7 cm change 25.2, camera 10.0 cm change 4.1 (1.25 s, On, step (0.00, -0.10, -0.03) then (0.00, -0.10, 0.01), he went (0.00, -0.10, 0.01)), after the climb 2.6, rock between him and the camera 3.13 s, in a shape 0 frames | said: caught the face at 4.1 m/s for 0 stamina (24.1 m, 55 deg)
+   touch top of 55 rock, over the edge and down: a hand off the rock 0.40 s at most (left hand till 1.62 s, On 0.4 s after taking hold, 55 deg, 13 cm); in the rock: left knee taking hold 10 cm, 0.07 s (at 1.48 s)
+live settings: {"clips":[],"fromDeg":0.0,"overhangDeg":100.0,"refuseIce":true,"looseSnowMax":0.20000000298023224,"minFace":1.5,"attachHoldS":0.15000000596046448,"attachAngle":60.0,"attachReach":0.949999988079071,"attachS":0.3499999940395355,"rateUp":1.25,"rateDown":1.25,"rateSide":1.25,"turnS":0.14000000059604645,"distS":0.07999999821186066,"blendS":0.18000000715255737,"plantSpeed":0.44999998807907104,"plantReach":0.2800000011920929,"plantS":0.10000000149011612,"wristOff":0.05000000074505806,"toeOff":0.029999999329447746,"reachMax":0.4000000059604645,"lungeUp":0.8999999761581421,"lungeSideMax":1.899999976158142,"lungeRate":1.2999999523162842,"pushOut":2.799999952316284,"pushUp":1.0,"crouchS":0.10999999940395355,"crouchIn":0.14000000059604645,"crouchDown":0.1899999976158142,"extendS":0.11999999731779099,"hopUpFrom":0.09000000357627869,"pushS":0.23999999463558197,"handsOffAt":0.550000011920929,"pushLean":14.0,"pushBrake":14.0,"pushAirS":0.4000000059604645,"airHand":{"x":0.36000001430511475,"y":0.41999998688697815,"z":0.5},"airFoot":{"x":0.14000000059604645,"y":-0.7200000286102295,"z":0.5600000023841858},"slope":true,"slopeFrom":0.0,"slopeBack":4.0,"bareTo":60.0,"slopeNeedsGear":false,"slopePacked":false,"slopeRim":1.2999999523162842,"slopeCost":1.0,"slopeRate":1.0,"slopeTurn":0.75,"slopePull":0.09000000357627869,"slopeHipsUp":0.6200000047683716,"drainHold":2.0,"drainMove":6.5,"lungeCost":12.0,"coldMul":1.0,"windMul":1.0,"coldFromC":0.0,"coldFullC":-30.0,"slideSpeed":2.5,"slideInS":0.4000000059604645,"topOutFrom":70.0,"exitS":0.47999998927116394,"dropS":0.3499999940395355,"catchCost":8.0,"catchPerMs":2.0,"catchMaxMs":16.0,"catchReach":1.100000023841858,"asideMax":2.200000047683716,"overMs":1.2999999523162842,"stowPos":{"x":0.019999999552965164,"y":-0.17000000178813934,"z":-0.17000000178813934},"stowLean":48.0,"camFill":0.8999999761581421,"camBackMax":1.7999999523162842,"camFrameS":0.30000001192092896,"viewOffDeg":80.0,"viewDegS":90.0,"turnDegS":140.0,"turnAcc":500.0,"startPhase":0.41999998688697815,"handAirS":0.20000000298023224,"topBlendS":0.3499999940395355,"topRate":1.2000000476837158,"catchCamMs":6.0,"overLean":62.0,"overHips":0.30000001192092896}
+errors logged: 0
+GATE FAILED (2 lines)
+   FAIL top of 55 rock, over the edge and down: in the rock: left knee taking hold 10 cm, 0.07 s
+   FAIL top of 55 rock, over the edge and down: the body's step changed by 25.2 cm in a frame (6.05 s, Off, stands up on the slope)

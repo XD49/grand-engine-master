@@ -32,6 +32,7 @@ namespace GE.Survival.Playground
             }
             if (!Climb.Body) Climb.Body = Host.Body;
             var kb = Keyboard.current; if (kb != null && Host.Input.enabled && kb.nKey.wasPressedThisFrame) Climb.Gear = !Climb.Gear;
+            if (kb != null && Host.Input.enabled && kb.mKey.wasPressedThisFrame) Climb.S.slope = !Climb.S.slope; // CLIMB-2 B: the switch
             // CLIMB-1e: C goes back to the start from the wall too (the host's own C waits till no climb is on)
             if (kb != null && Host.Input.enabled && kb.cKey.wasPressedThisFrame && Climb.OnWall) { Climb.LetGo("back to the start (C)"); Host.GoTo(Host.StartPoint); }
         }
@@ -91,13 +92,16 @@ namespace GE.Survival.Playground
         {
             if (!Climb || !Host.ShowReadout) return; style ??= new GUIStyle(GUI.skin.label) { fontSize = 16, richText = true }; var b = Host.Body; var s = Climb.S;
             GUI.Box(new Rect(10, 312, 760, 96), ""); string line = Climb.Gear ? "<b>CLIMBING GEAR: ON</b>   (N takes it off)" : "<b>CLIMBING GEAR: OFF</b>   (N puts it on)";
-            GUI.Label(new Rect(20, 316, 600, 24), line, style); GUI.Label(new Rect(20, 338, 740, 46), Climb.Gear ? "walk into a steep face = hold on; WASD climb; Space lunge (A / D sideways, S + Space push off); Left Ctrl let go\nfrom the top: walk at the edge + Space = turn round and hold; falling: press toward the face = catch it (costs stamina)" : "bare hands: as before", style);
-            GUI.Label(new Rect(20, 382, 740, 24), Climb.Gear ? $"{Climb.Note}   stamina {(b ? b.Stamina : 0f):0}" : "", style);
-            if (!Climb.Gear || Cursor.lockState == CursorLockMode.Locked) return;
-            float y = 414f; GUI.Box(new Rect(10, y, 460, 272), ""); y += 6f; // the mouse is free (Tab): the live settings
+            GUI.Label(new Rect(20, 316, 600, 24), line, style); GUI.Label(new Rect(20, 338, 740, 46), Climb.Gear ? "walk into a steep face = hold on; WASD climb; Space lunge (A / D sideways, S + Space push off); Left Ctrl let go\nfrom the top: walk at the edge + Space = turn round and hold; falling: press toward the face = catch it (costs stamina)" : s.slope ? $"bare hands: {Climb.SlopeFrom:0} to {s.bareTo:0} deg is all climbing: walk into the slope = hold on, walk out at the top; W goes where you look\nLeft Ctrl stands up on the slope; Space lunge; steeper than {s.bareTo:0} needs the gear   (M: back to the crawl)" : "bare hands: the crawl, as before   (M: climbing instead of the crawl)", style);
+            GUI.Label(new Rect(20, 382, 740, 24), Climb.Able ? $"{Climb.Note}   stamina {(b ? b.Stamina : 0f):0}" : "", style);
+            if (!Climb.Able && !s.slope || Cursor.lockState == CursorLockMode.Locked) return;
+            float y = 414f; GUI.Box(new Rect(10, y, 460, 426), ""); y += 6f; // the mouse is free (Tab): the live settings
             void Row(string n, ref float v, float lo, float hi) { GUI.Label(new Rect(20, y, 230, 22), $"{n}: {v:0.00}"); v = GUI.HorizontalSlider(new Rect(255, y + 6f, 200, 16), v, lo, hi); y += 22f; }
             Row("stamina a second, moving", ref s.drainMove, 0f, 30f); Row("stamina a second, holding", ref s.drainHold, 0f, 15f); Row("stamina for a lunge", ref s.lungeCost, 0f, 50f); Row("stamina for a catch, at no speed", ref s.catchCost, 0f, 40f); Row("drain x when cold (1 = off)", ref s.coldMul, 1f, 4f); Row("drain x in a 15 m/s wind (1 = off)", ref s.windMul, 1f, 4f);
             Row("speed up", ref s.rateUp, 0.5f, 2.5f); Row("speed down", ref s.rateDown, 0.5f, 2.5f); Row("speed sideways", ref s.rateSide, 0.5f, 2.5f); Row("slide speed, m/s", ref s.slideSpeed, 0.5f, 6f); Row("loose snow refused from, m", ref s.looseSnowMax, 0f, 1f); Row("overhang refused from, deg", ref s.overhangDeg, 60f, 120f);
+            s.slope = GUI.Toggle(new Rect(20, y, 420, 22), s.slope, " climbing instead of the crawl (M)"); y += 22f; if (!s.slope) return;
+            float from = Climb.SlopeFrom, was = from; Row("walking ends, climbing begins, deg", ref from, 40f, 56f); if (Mathf.Abs(from - was) > 0.01f) s.slopeFrom = from; Row("bare hands hold up to, deg", ref s.bareTo, 45f, 90f); Row("low band: stamina x (1 = 1 a metre up)", ref s.slopeCost, 0f, 5f); Row("low band: speed x", ref s.slopeRate, 0.4f, 1.6f);
+            s.slopeNeedsGear = GUI.Toggle(new Rect(20, y, 210, 22), s.slopeNeedsGear, " low band needs the gear"); s.slopePacked = GUI.Toggle(new Rect(235, y, 220, 22), s.slopePacked, " packed snow holds him too");
         }
     }
 }

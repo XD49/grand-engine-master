@@ -1,0 +1,67 @@
+using GE.Survival.Core;
+using UnityEngine;
+
+namespace GE.Survival.AnimMix
+{
+    // CLIMB-2 B: no crawl. From the hands band's angle up he is on the slope with the wall climb's own movement and clips; bare hands hold to S.bareTo, the gear holds above it.
+    // S.slope is the one switch: off, everything is as it was (the crawl, and the wall climb with the gear only)
+    public sealed partial class FreeClimber
+    {
+        public bool Able => Gear || (S && S.slope && !S.slopeNeedsGear); bool gearWas; float takeS = 0.35f; bool caughtNow;
+        public float SlopeFrom => S.slopeFrom > 0f ? S.slopeFrom : Body && Body.Settings && Body.Settings.climb.handsFromDeg > 0f ? Body.Settings.climb.handsFromDeg : 42f;
+        /// <summary>On a slope bare hands hold: its cost, its keys and its view are the slope's, not the wall's</summary>
+        public bool OnSlope => S.slope && Now != Mode.Off && FaceDeg <= S.bareTo + 1f;
+
+        // what the move rules' hands take: loose snow and rock, no ice, and packed snow only if S.slopePacked (it slides from 39 today: spikes are to fix that)
+        string SlopeRefuses(Vector3 p, Vector3 n)
+        {
+            var g = Player.Ground; if (!g.Contains(p.x, p.z)) return null; float loose = g is IFirmGround f ? f.LooseDepth(p.x, p.z) : 0f, bare = Body && Body.Settings ? Body.Settings.ground.bareUnder : 0.03f; var k = g.Kind(p.x, p.z);
+            if (k == GroundKind.Ice) return "ice"; if (loose >= bare || k == GroundKind.Rock || S.slopePacked) return null;
+            // the snowed-over rim of a rock slope: with ground he can walk on just behind it, his hands go on through it
+            var inw = -MixClimber.Flat(n).normalized; for (float d = 0.2f; d < S.slopeRim; d += 0.2f) if (LedgeFind.Down(Q, p + inw * d + Vector3.up * 1f, 2f, out _, out var gn, out _) && Deg(gn) < WalkTop - 1f) return null; return "packed snow";
+        }
+        // the crawl's layer is laid over the body by the shared mixer from this number, which the climb driver has just set
+        void NoCrawl() { if (S.slope && Able) Mix.HandsW = 0f; }
+
+        // the climb driver will slide him down any steep shape: not while he holds on (the switch comes with a later version of it; till then there is nothing to set)
+        System.Reflection.FieldInfo slideF; bool slideAsked, slideWas = true, slideHeld;
+        void SteepSlide(bool on)
+        {
+            if (!slideAsked) { slideAsked = true; slideF = typeof(MixClimber).GetField("SteepSlide"); } if (slideF == null || on != slideHeld) return;
+            if (!on) { slideWas = (bool)slideF.GetValue(Climber); slideF.SetValue(Climber, false); slideHeld = true; } else { slideF.SetValue(Climber, slideWas); slideHeld = false; }
+        }
+
+        // W is where he looks: with the view swung round to look down, W takes him down
+        void TurnKeys(ref Vector2 m)
+        {
+            if (!OnSlope || m == Vector2.zero || !Cam || topView || flip || playT > 0f) return; float a = Mathf.DeltaAngle(yaw, Cam.Yaw); if (Mathf.Abs(a) < 30f) return; // near enough: straight up stays straight up
+            var v = Quaternion.Euler(0f, a, 0f) * new Vector3(m.x, 0f, m.y); m = new Vector2(v.x, v.z); if (Mathf.Abs(m.x) < 0.35f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) < 0.35f * Mathf.Abs(m.x)) m.y = 0f;
+        }
+
+        // the hands' cost of today: by the metre of height, and holding still gives a share of the rest's refill back. Above it, over a few degrees, the wall's cost
+        float lowY = float.NaN;
+        bool LowDrain(Vector2 m, float dt)
+        {
+            if (!OnSlope || !Body || Now == Mode.Push || !Body.Settings) { lowY = float.NaN; return false; } var c = Body.Settings.climb; var r = Body.Settings.stamina; float y = Hips.y; if (float.IsNaN(lowY) || Now != Mode.On) lowY = y;
+            if (y > lowY) { if (Now == Mode.On) Drain((y - lowY) * c.staminaPerMetreUp * c.handsStaminaMul * S.slopeCost); lowY = y; } else lowY = y;
+            if (m == Vector2.zero && Now == Mode.On) { Body.Stamina = Mathf.Min(Mathf.Max(Body.Stamina, Mathf.Min(Body.Top, r.max)), Body.Stamina + r.refillRest * c.handsRestRegen * dt); if (Body.Exhausted && Body.Stamina >= r.recoverAt) Body.Exhausted = false; }
+            return true;
+        }
+
+        /// <summary>The slope under his feet, too steep to walk: whichever way he goes on it (along it, or down over its top edge) he goes down on it, facing it</summary>
+        bool Under(ref Vector3 p, ref Vector3 n, ref string why)
+        {
+            if (!S.slope || Mix.Climbing) return false; var feet = Player.transform.position; if (!LedgeFind.Ray(Q, feet + Vector3.up * 0.6f, Vector3.down, 1.1f, out var h)) return false; float d = Deg(h.normal); if (d < WalkTop || d > S.bareTo + 1f) return false;
+            var no = Refuses(h); if (no != null) { why = no; return false; } p = h.point + UpOn(h.normal) * S.slopeHipsUp; n = h.normal; if (!HoldAt(ref p, ref n, out no)) { why = no; return false; } if (Deg(n) < WalkTop || (!Gear && Deg(n) > S.bareTo + 1f)) return false; why = null; return true;
+        }
+        bool StandHere(string how, float most = 0f)
+        {
+            if (!LedgeFind.Down(Q, Hips, 1.3f, out var g, out var gn, out _) || Deg(gn) >= (most > 0f ? most : HandsTop)) return false; return Stand(g, how);
+        }
+        /// <summary>To the side the slope is flat enough to walk: he walks out of it</summary>
+        bool OffSide(Vector3 side)
+        {
+            for (float d = 0.35f; d < 0.8f; d += 0.2f) if (LedgeFind.Down(Q, Hips + side * d + Vector3.up * 0.3f, 1.6f, out var g, out var gn, out _) && Deg(gn) < WalkTop - 1f && Keeps(g)) return Stand(g, "walks out to the side"); return false;
+        }
+    }
+}
