@@ -100,7 +100,8 @@ namespace GE.Survival.AnimMix
             // With all of him on it, back cuts like any move
             bool fallNow = World && downFall && !landed && !dropOnBlock && ((c.name == "climb braced drop turned" && Mix.ClimbClipS >= s.ledge.fallShift.x) || (c.name == "climb drop to freehang" && !downBraced && Mix.ClimbClipS >= c.length - s.ledge.hangTailCutS - 0.06f)); // ANIM-3: too high to be let down to the ground: at the end of the turn on the edge he lets go, and falls for real from the hang
             bool back = TestDrop || fallNow || (play && kb.sKey.isPressed && backFresh);
-            bool cut = TestCut || (!back && moveFresh && Player.Move.sqrMagnitude > 0.25f && !(play && kb.sKey.isPressed)) || (back && landed) || (play && (kb.spaceKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame)), drop = back && !landed;
+            bool early = World && c.name == "climb low b" && Mix.ClimbTime < s.ledge.mantleMinS; // ANIM-3 (Lead 12-23, Coder 2: W held gave control back after 0.77 s at 1.4 m, a tap after 1.35 s): a held move key cuts only the settle at the end of the mantle, not the climb
+            bool cut = TestCut || (!back && moveFresh && !early && Player.Move.sqrMagnitude > 0.25f && !(play && kb.sKey.isPressed)) || (back && landed) || (play && (kb.spaceKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame)), drop = back && !landed;
             float face = Heading(Flat(hips.forward));
             if ((CutOK && cut) || (cutBase && OnStartGround && back && landed && !TestDrop))
             {

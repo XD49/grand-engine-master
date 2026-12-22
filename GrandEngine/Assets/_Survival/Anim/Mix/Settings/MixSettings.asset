@@ -526,6 +526,7 @@ MonoBehaviour:
     downCancelS: 0.6
     downClearM: 1.5
     downSeeM: 12
+    mantleMinS: 1
     downRate: 1.5
     downRateTall: 1.15
     catchJump: 1
