@@ -103,6 +103,39 @@ namespace GE.Survival.AnimMix
             if (!S.slope || Mix.Climbing) return false; var feet = Player.transform.position; if (!LedgeFind.Ray(Q, feet + Vector3.up * 0.6f, Vector3.down, 1.1f, out var h)) return false; float d = Deg(h.normal); if (d < WalkTop || d > S.bareTo + 1f) return false;
             var no = Refuses(h); if (no != null) { why = no; return false; } p = h.point + UpOn(h.normal) * S.slopeHipsUp; n = h.normal; if (!HoldAt(ref p, ref n, out no)) { why = no; return false; } if (Deg(n) < WalkTop || (!Gear && Deg(n) > S.bareTo + 1f)) return false; why = null; return true;
         }
+        /// <summary>Walking over the top of a slope he can hold: he takes it from the brink, at the first place down it where both hands find it (he went over on his feet, slid, and caught it at 4 m/s)</summary>
+        bool Brink(Vector3 dir, ref Vector3 p, ref Vector3 n)
+        {
+            if (!S.slope || Mix.Climbing || !Player.Grounded) return false;
+            var feet = Player.transform.position;
+            bool edge = false;
+            for (float d = 0f; d < 1.7f; d += 0.15f)
+            {
+                if (!LedgeFind.Ray(Q, feet + dir * d + Vector3.up * 0.6f, Vector3.down, 3f, out var h)) return false;
+                float deg = Deg(h.normal);
+                if (deg < WalkTop)
+                {
+                    // flat again below the brink: a step down, no slope
+                    if (edge) return false;
+                    continue;
+                }
+                // a steeper face is not walked onto, with the gear either: from its top Space turns him round to hold it
+                if (deg > S.bareTo + 1f) return false;
+                if (Vector3.Dot(MixClimber.Flat(h.normal).normalized, dir) < 0.5f) return false;
+                // the brink is still ahead of him: he walks on
+                if (!edge && d > 0.5f) return false;
+                edge = true;
+                if (Refuses(h) != null) return false;
+                var q = h.point;
+                var qn = h.normal;
+                if (!HoldAt(ref q, ref qn, out _)) continue;
+                if (Deg(qn) < WalkTop) continue;
+                p = q;
+                n = qn;
+                return true;
+            }
+            return false;
+        }
         bool StandHere(string how, float most = 0f)
         {
             if (!LedgeFind.Down(Q, Hips, 1.3f, out var g, out var gn, out _) || Deg(gn) >= (most > 0f ? most : HandsTop)) return false; return Stand(g, how);

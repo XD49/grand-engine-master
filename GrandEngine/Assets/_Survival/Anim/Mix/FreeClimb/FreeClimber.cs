@@ -166,8 +166,13 @@ namespace GE.Survival.AnimMix
         {
             v0 = Vector3.ClampMagnitude((hips.position - lastHips) / dt, 6f); { float y = Player.transform.position.y; fallV = Mathf.Lerp(fallV, Mathf.Max(0f, (lastY - y) / dt), 0.6f); lastY = y; } lastHips = hips.position; var dir = Held(); groundT = Player.Grounded && !OnSteep() ? 0f : groundT + dt; Released(dir, dt); EdgeStep(); if (Catch(dir)) return;
             if (!Able || needRelease || dir == Vector3.zero || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy || groundT > 0.12f || fade > 0f || (Body && Body.Exhausted)) { holdT = 0f; return; }
-            if (!Look(dir, out var p, out var n, out var why) && !Under(ref p, ref n, ref why)) { holdT = 0f; if (why != null) Note = "no hold: " + why; return; }
-            holdT += dt; if (holdT < S.attachHoldS) return;
+            bool brink = false;
+            if (!Look(dir, out var p, out var n, out var why) && !Under(ref p, ref n, ref why))
+            {
+                brink = Brink(dir, ref p, ref n);
+                if (!brink) { holdT = 0f; if (why != null) Note = "no hold: " + why; return; }
+            }
+            holdT += dt; if (holdT < (brink ? 0.05f : S.attachHoldS)) return;
             holdT = 0f; Attach(p, n);
         }
         /// <summary>The face in front of him, if it would hold him</summary>
