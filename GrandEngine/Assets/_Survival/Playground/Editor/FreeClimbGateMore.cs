@@ -796,6 +796,14 @@ namespace GE.Survival.Playground.EditorTools
             }
             Log($"      shown down {downT:0.00} s; keys back {F.LastDownS:0.00} s after he stopped ({(free ? "no key: the whole get-up" : "W held: it cuts the get-up")}); the body against the walker: {downStep * 100f:0.0} cm in a frame at most ({downStepAt}), {downOutStep * 100f:0.0} cm while the clips fade out; his hips up to {downFar:0.00} m beside the walker, down to {downHipsLow:0.00} m over his feet");
             Log($"      a limb against his hips: {downLimbStep * 100f:0.0} cm in a frame at most ({downLimbAt}), {downEndLimb * 100f:0.0} cm as the clips hand him back; the camera's step changes by {downCamStep * 100f:0.0} cm from one frame to the next at most ({downCamAt})");
+            // B21: after the get-up nothing of the hold is left on him, and he stands on the ground
+            {
+                var a = H.Mix.Anim;
+                float low = Mathf.Min(a.GetBoneTransform(HumanBodyBones.LeftToes).position.y, a.GetBoneTransform(HumanBodyBones.RightToes).position.y) - H.Player.transform.position.y;
+                Log($"      after the get-up: the hold's pose weighs {F.HoldWeight:0.00} on him, his lower toe is {low * 100f:0} cm over his feet's ground, on the wall {F.OnWall}");
+                if (!F.OnWall && F.HoldWeight > 0.01f) Fail($"tired, {where}: after the get-up the hold's pose still weighs {F.HoldWeight:0.00} on him");
+                if (!F.OnWall && low > 0.25f) Fail($"tired, {where}: after the get-up his lower toe is {low * 100f:0} cm over the ground");
+            }
             // inside the clips a knee goes up to 75 cm in a frame (the clips' own, open): the hand-back to the walker is what is held here
             if (downEndLimb > 0.4f) Fail($"tired, {where}: a limb jumps {downEndLimb * 100f:0.0} cm in a frame as the clips hand him back");
             if (downCamStep > 0.12f) Fail($"tired, {where}: the camera's step changes by {downCamStep * 100f:0.0} cm in a frame ({downCamAt})");

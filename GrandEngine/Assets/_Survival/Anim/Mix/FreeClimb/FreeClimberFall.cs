@@ -45,6 +45,8 @@ namespace GE.Survival.AnimMix
         /// <summary>How much of the picture is the fall clips, 0..1</summary>
         public float DownShown => lieK;
         /// <summary>For the gate's lines: what the fall's clips are at</summary>
+        /// <summary>For the gate: the weight of the hold's own pose on his body now, 0 to 1</summary>
+        public float HoldWeight => graph.IsValid() ? UnityEngine.Playables.PlayableOutputExtensions.GetWeight(output) : 0f;
         public string DownState => $"k {lieK:0.00} w {lieW[0]:0.00}/{lieW[1]:0.00}/{lieW[2]:0.00} at {lieAt[0]:0.00}/{lieAt[1]:0.00}/{lieAt[2]:0.00} up {upU:0.00} fade {fade:0.00} limbW {limbW:0.00} seamT {seamT:0.0} mix {Mix.State} climbing {Mix.Climbing}/{Mix.ClimbExiting} tumbling {tumbling} ph {rollPh:0.000} across {lieAcross.x:0.00},{lieAcross.z:0.00} n {lieN.x:0.00},{lieN.y:0.00},{lieN.z:0.00}";
         /// <summary>How long the last one took from where he stopped (or landed) to the keys back, s</summary>
         public float LastDownS { get; private set; }
@@ -136,6 +138,9 @@ namespace GE.Survival.AnimMix
                 lieInT = 0f;
                 // the hold's own way out of its pose ends here: it ran on under the clips and came back for a frame at the end of the get-up (a toe 1.6 m)
                 fade = 0f;
+                // B21 (Coder 2's real keys on 2041598b1: after the get-up he stood frozen in the hold's pose, a foot a metre up). The hold's output is lowered
+                // only while fade is over 0 (Update): with fade ended here it stayed at the weight it had (0.95). It ends with it
+                if (graph.IsValid()) UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, 0f);
                 limbW = 0f;
                 footW = 0f;
                 lieK = 1f;
