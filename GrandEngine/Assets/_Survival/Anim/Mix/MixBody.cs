@@ -111,7 +111,8 @@ namespace GE.Survival.AnimMix
         Quaternion inRotFrom = Quaternion.identity; float spinDeg, spinA, spinB, holdCam; bool spinHave, joinLine, faceHold; Vector3 spinPivot, joinH0, joinH1;
         public bool ClimbJoining => climb != null && inDur > 0f && inT < inDur; public float ClimbYaw => climbRot.eulerAngles.y;
         // ANIM-2: the clip's origin is carried by this much between two times of the climb (s since this clip began). A ledge between two clips' heights: he starts with his feet on the ground and ends with his hands on the real edge
-        Vector3 shiftTot, shiftNow; float shiftA, shiftB; public void ClimbShift(Vector3 total, float fromS, float toS) { shiftTot = total; shiftNow = Vector3.zero; shiftA = fromS; shiftB = Mathf.Max(fromS + 0.01f, toS); }
+        Vector3 shiftTot, shiftNow; float shiftA, shiftB; bool shiftClip; /// <summary>clipTime: fromS and toS are seconds of the clip (it may play faster), not seconds since it began</summary>
+        public void ClimbShift(Vector3 total, float fromS, float toS, bool clipTime = false) { shiftTot = total; shiftNow = Vector3.zero; shiftA = fromS; shiftB = Mathf.Max(fromS + 0.01f, toS); shiftClip = clipTime; }
         /// <summary>ANIM-2 (world): the real place for a hand the clip wants on the surface. kind 0 = palm on the top, 1 = fingers over the edge, 2 = palm on the face. False = nothing real there: the hand is not planted.</summary>
         public delegate bool HandSurfaceFn(Vector3 model, int kind, bool right, out Vector3 real); public HandSurfaceFn HandSurface; public System.Func<Vector3, float> ClimbTopY; float warpL, warpR, warpVL, warpVR; public float HandWarp(bool right) => right ? warpR : warpL; public int HandMiss { get; private set; }
         /// <summary>ANIM-2 (world): the surface under a toe in a climb, m; a toe under it is lifted onto it</summary>
@@ -272,9 +273,10 @@ namespace GE.Survival.AnimMix
         string tr0 = "", tr1 = ""; static string V(Vector3 p) => $"({p.x:0.00} {p.y:0.00} {p.z:0.00})"; public string Trace => tr0 + " | " + tr1 + (Rifle ? " rifle " + V(Rifle.position) : "") + (handL ? " end handL " + V(handL.position) : "");
         public string Dbg => $"aimL {AimLayerW:0.00} ik {ikW:0.00} feet {feetW:0.00} climbW {climbW:0.00} plant {plantL.W:0.00}/{plantR.W:0.00} pin {pinL.W:0.00}/{pinR.W:0.00} flat {ClimbFlatW:0.00} bend {bendW:0.00} | {(climb != null ? climb.name : "-")} t {ClimbTime:0.00} join {ClimbJoining} exit {exiting} pinOn {pinL.On}/{pinR.On} step {pinL.Step}/{pinR.Step} floorHip {floorHip * 100f:0} hm {hmL * 100f:0}/{hmR * 100f:0} warp {warpL * 100f:0}/{warpR * 100f:0} plantTo {plantL.To.y:0.00}/{plantR.To.y:0.00} shift {shiftNow.y:0.00} body {transform.position.x:0.00} {transform.position.y:0.00} {transform.position.z:0.00} yaw {transform.eulerAngles.y:0} walker {Walker.transform.position.y:0.00} state {State}"; Vector3 relP; Quaternion relRot;
         /// <summary>hipsAt: where his hips were before the walker was moved under him</summary>
-        public void ReleaseClimb(Vector3 hipsAt, float yaw, float dur, Quaternion? rotWas = null)
+        bool relEase;
+        public void ReleaseClimb(Vector3 hipsAt, float yaw, float dur, Quaternion? rotWas = null, bool easeOut = false)
         { Anim.speed = 1f; ClimbRate = 1f;
-            relRot = rotWas ?? transform.rotation; relP = hipsAt - (Walker.transform.position + Vector3.up * Settings.idleHips.y); relT = 0f; relDur = Mathf.Max(0.02f, dur);
+            relRot = rotWas ?? transform.rotation; relP = hipsAt - (Walker.transform.position + Vector3.up * Settings.idleHips.y); relT = 0f; relDur = Mathf.Max(0.02f, dur); relEase = easeOut;
             // ANIM-1o: the pins fade out (they were dropped in one frame: a toe went 28 cm)
             pinL.On = pinR.On = false; pinL.Step = pinR.Step = false; spinDeg = 0f; climb = null; exiting = false; study = null; ClimbDone = false; ClimbInSurface = ClimbInBody = ClimbHandLift = 0f; Snap(yaw);
             // ANIM-1o: one blend into the fall pose, as long as the body takes to come over the walker; the state is held for that long (it went to the idle first, then to the fall: a hand from over his head did 17 cm a frame)
@@ -725,7 +727,7 @@ namespace GE.Survival.AnimMix
                     climbRate = ClimbJoining || exiting ? Mathf.MoveTowards(climbRate, Mathf.Clamp(s.climbJoinRate, 0.02f, 1f), Time.deltaTime / 0.08f) : Mathf.MoveTowards(climbRate, 1f, Time.deltaTime / Mathf.Max(0.02f, s.climbJoinBackS)); Anim.SetFloat(pClimbRate, climbRate);
                     if (endOff != Vector3.zero && climb == null && !exiting) { lockL.MinToe = lockR.MinToe = 1f; // the body is not on the walker yet: the foot lock must not learn its lowest toe from here (ANIM-1m: it did after a let-go, and held nothing for the next 20 s)
                         endOff *= Mathf.Exp(-Time.deltaTime / Mathf.Max(0.06f, endTau)); if (endOff.sqrMagnitude < 1e-8f) endOff = Vector3.zero; transform.position = Walker.transform.position + endOff; }
-                    if (relT < relDur) { lockL.MinToe = lockR.MinToe = 1f; relT += Time.deltaTime; float ur = Mathf.Clamp01(relT / relDur); transform.localPosition = Vector3.zero; if (ur < 1f) transform.rotation = Quaternion.Slerp(relRot, transform.rotation, Mathf.SmoothStep(0f, 1f, ur)); if (ur < 1f && hips) transform.position += (Walker.transform.position + Vector3.up * s.idleHips.y + relP * (1f - Mathf.SmoothStep(0f, 1f, ur)) - hips.position) * (1f - Mathf.SmoothStep(0f, 1f, ur)); /* ANIM-3: was 1 - ur^3, still 0.19 on the last frame: what was left of the hold went in that one frame (hips 14-25 cm, a hand up to 94 cm after a let-go) */ } // the hips go on a line from where he let go to over the walker, while the pose changes under them
+                    if (relT < relDur) { lockL.MinToe = lockR.MinToe = 1f; relT += Time.deltaTime; float ur = Mathf.Clamp01(relT / relDur); transform.localPosition = Vector3.zero; if (ur < 1f) transform.rotation = Quaternion.Slerp(relRot, transform.rotation, Mathf.SmoothStep(0f, 1f, ur)); if (ur < 1f && hips) transform.position += (Walker.transform.position + Vector3.up * s.idleHips.y + relP * (1f - Mathf.SmoothStep(0f, 1f, ur)) - hips.position) * (relEase ? 1f - Mathf.SmoothStep(0f, 1f, ur) : 1f - ur * ur * ur); /* ANIM-3: 1 - ur^3 is still 0.19 on the last frame: on the dropped climb-down what was left of the hold went in that one frame (hips 14 to 25 cm), so that one eases to nothing; in a real fall the eased one was worse (a hand 31.9 cm at the 3.2 m edge), so the let-go keeps the old curve */ } // the hips go on a line from where he let go to over the walker, while the pose changes under them
                     if (exiting)
                     {   // the crossfade to the idle is linear in time, so the body is carried linearly with it: the pose's hips stay where they are
                         exitT += Time.deltaTime; float u = Mathf.Clamp01(exitT / exitDur);
@@ -744,7 +746,7 @@ namespace GE.Survival.AnimMix
                     {
                         var st = Anim.GetCurrentAnimatorStateInfo(0); bool on = st.IsName("C:" + climb.name) && !Anim.IsInTransition(0); float nt = on ? st.normalizedTime : 0f; ClimbClipS = nt * climb.length;
                         var hold = climb.loop ? climbAt + Vector3.up * (climb.rise * Mathf.Floor(nt)) : climbAt;
-                        if (shiftTot != Vector3.zero) { shiftNow = shiftTot * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(shiftA, shiftB, ClimbTime)); hold += shiftNow; }
+                        if (shiftTot != Vector3.zero) { shiftNow = shiftTot * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(shiftA, shiftB, shiftClip ? ClimbClipS : ClimbTime)); /* ANIM-3: a clip played faster takes its shift on the clip's own time (at 1.5 the shift came late: on a 1.6 m block his toes went 0.5 m under the floor and came back) */ hold += shiftNow; }
                         var holdRot = climbRot;
                         float ui = 1f;
                         if (inDur > 0f && inT < inDur) { inT += Time.deltaTime; ui = Mathf.Clamp01(inT / inDur); hold = Vector3.Lerp(inFrom, hold, ui); holdRot = Quaternion.Slerp(inRotFrom, climbRot, ui); }

@@ -524,6 +524,7 @@ MonoBehaviour:
     downHoldS: 0.2
     downNearM: 0.45
     downCancelS: 0.25
+    downOutS: 0.2
     downCancelBlendS: 0.25
     downClearM: 1.5
     downSeeM: 12
