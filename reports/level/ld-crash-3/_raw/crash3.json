@@ -122,8 +122,8 @@
   {
    "id": 7,
    "name": "Tail",
-   "x": 13.5,
-   "y": -60.5,
+   "x": 16.0,
+   "y": -38.5,
    "holds": [
     [
      "ammo locker + one weapon part",
@@ -274,8 +274,8 @@
   },
   {
    "id": "F5",
-   "x": 16.52,
-   "y": -53.61,
+   "x": 19.02,
+   "y": -31.61,
    "size": 0.7,
    "dies": "22:30",
    "note": "tail break"
@@ -362,6 +362,19 @@
   },
   {
    "a": "F1",
+   "b": "F5",
+   "dist": 34.3,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F1",
    "b": "F6",
    "dist": 25.4,
    "ab": {
@@ -415,7 +428,7 @@
   {
    "a": "F3",
    "b": "F5",
-   "dist": 26.4,
+   "dist": 6.9,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -458,7 +471,7 @@
   {
    "a": "F4",
    "b": "F5",
-   "dist": 38.1,
+   "dist": 16.3,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -501,8 +514,8 @@
   },
   {
    "a": "F5",
-   "b": "F8",
-   "dist": 41.4,
+   "b": "F9",
+   "dist": 48.0,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -542,6 +555,19 @@
    "a": "F10",
    "b": "F4",
    "dist": 30.6,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F10",
+   "b": "F5",
+   "dist": 44.3,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -647,7 +673,7 @@
   "clear": true,
   "hit": null
  },
- "stumps": 191,
+ "stumps": 190,
  "wake_yaw": 53.7,
  "hold": [
   [
@@ -684,8 +710,8 @@
   },
   "tail": {
    "eye": [
-    13.48,
-    -54.15,
+    15.98,
+    -32.15,
     1.7
    ],
    "look": [

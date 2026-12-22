@@ -14,7 +14,7 @@ RAW = os.path.join(ROOT, "reports", "level", "ld-crash-3", "_raw")
 os.makedirs(RAW, exist_ok=True)
 src = open(os.path.join(HERE, "make_ld_crashsite_v02.py"), encoding="utf-8").read()
 REPL = [('OD = os.path.join(ROOT, "ArtSource", "Levels", "CrashSite", "v02")', "OD = %r" % RAW),
-        ("TAIL_M = frame(16.5, -33.0, 0.05, yaw=-95.0, roll=6.0)", "TAIL_M = frame(14.0, -55.0, 0.05, yaw=-95.0, roll=6.0)"),
+        # update 6: the tail stays where the laid model (CrashSite_v02) has it, so F5 = the model's (19.0, -31.6)
         ("TRAIL = [(17.0, -78.0),", "TRAIL = [(17.0, -100.0), (17.0, -78.0),"),
         # LD-CRASH-3 lessons: the torn engine (and C4 beside it) lie further south, so no hop from the wake fire is short
         ("NAC_M = frame(9.0, -22.0, 0.0, yaw=40.0, roll=25.0)", "NAC_M = frame(11.0, -30.0, 0.0, yaw=40.0, roll=25.0)"),

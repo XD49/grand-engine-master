@@ -1,3 +1,74 @@
+# LD-CRASH-3 update 6: update 5 on measured values and the laid model (23 Dec 2026)
+
+One small pass on the update 5 sheet, after the director's answers and Coder 3's measured facts (WORLD-CW-16 and CW-17). Everything below this section is history.
+
+**Sheet:** `LD-CRASH-3_v6_collect.png`. Script: `tools/level/ld_crash3_v6.py`. The update 5 sheet is kept, but its script no longer reproduces it, because the plan under it changed.
+
+**Director's answers taken in**
+- The wake time stays 20:00.
+- There is no lead to the hull: LD-LEAD-1 is closed.
+- He has not commented on the map itself yet.
+
+**Corrected to the laid model (CrashSite_v02)**
+- **The tail is back where the model has it.** F5 is at (19.0, -31.6), 22 m nearer than my plan had it. The tail ammo case sits at the model's tail marker, 45 m from the wake spot.
+- **Con: F5's ring now overlaps F3's.** The two read as one warm place, and south of them the field is dark for 58 m to F8.
+- **Still only in my plan, not in the model:** the torn engine's new place, the seat row, the pallet spill, the ramp, the galley and the other pieces added in update 1.
+
+**Measured values now used**
+- **Movement:** walking 1.9 m/s.
+- **Wood:**
+  - A loose wreck piece takes 2 axe swings (3 s) and gives 2 sticks, plus 1 s to take them.
+  - An uncut piece is carried one at a time. Cut sticks go 10 to an armful, so every outing is capped at 10 sticks.
+  - Crates and pallets: 3 cuts and 6 sticks each. That is my guess.
+- **Searching:** a body takes 1.5 s; an ammo case is a tap (1 s) and gives 1 magazine.
+- **Cold:**
+  - The evening is not free at the start. He loses 1.40 warmth a second from five seconds after waking, and 1.98 a second by 23:30.
+  - From a full bar he shivers after 39 s at 20:00, 34 s at 21:00 and 28 s at 23:30.
+  - A refill takes 19 s early and 41 s late.
+  - The blizzard starts at 23:36, so the open evening is 180 s of play.
+
+**What lies out there: 58 things**
+- 154 sticks of wood and 19 finds.
+- Taking everything is 296 s of handling alone. With real times the finds are quick; the walking and the wood are what cost.
+- Nothing at the crash can be searched today: bodies, lockers, cases and kit bags all need building.
+- **If Systems' proposal (SYS-WRECK-1, not decided) is approved:** the 6 kit-bag marks (B) go. Gloves, scarf and goggles are cut. Tins, matches and the flare move onto the crew marks (C) in the hold and the nose, and onto the ammo cases (A). Nothing else on the plan changes.
+
+**The choice, from each fire (at 21:00, 34 s to shivering)**
+- One outing reaches about 30 m out and back with one stop. He is back at 45-58 warmth.
+- One more costs 6-28 s. He is back at 20-41 for the near ones, and nearly empty (2-6) for the far crates.
+
+**First-night action**
+- **Patrol 1 (built):**
+  - 4 units appear 69 m from him on route A. For his first play the Lead set 3 units and a weaker bite.
+  - They appear 45 s after he takes the axe, or 75 s after waking.
+  - They reach the 25 m line in about 25 s and him about 15 s later.
+  - He cannot out-walk them, but he can outrun them.
+- **Group 2:** 7 units at 22:30 on route B. It is built and off by default.
+- **Route C** (up the skid trail) is now dark for 58 m between F8 and F5, so I keep it only as a spare.
+- **The hold's roof is out:** it is 3.9-4.2 m up and his climb reaches 1.10 m.
+- **Fight spot 1, the bench stack by the hold:** 0.9 m up, one Space climb, the hull wall behind it, the hold's ammo case 7 m away, 8 m outside F1's ring.
+- **Fight spot 2, the snow bank the nose dug into:** 1.9 m up, a walk-up slope, right on route A, 4 m outside F7's ring, an ammo case 10 m away.
+- **Warm spot:** beside any fire. A fight there costs no warmth (measured), but the ground is flat and open.
+- **What would make the roof reachable:** the 14 m left outer wing leaned against the hold as a ramp, at about 17 degrees. I would not do it, because the snow bank gives height for free.
+
+**How hard it reads (simulated)**
+- **Careful:** turns back at the first shiver, and waits by the fire when he sees the patrol. He ends with 10 sticks and 7 finds (2 of them ammo), and loses no health. About 6 sticks keep the hull fire to dawn.
+- **Greedy:** fills every outing and is caught in the open by the patrol. He ends with 12 sticks and 6 finds, comes back at 3 warmth, and loses no health to the cold.
+- **Greed gains almost nothing:** the evening fits only two or three long outings.
+- **What can kill him is the patrol, not the cold:** four units took a bot that did not shoot from 100 to 25 health in about 10 s.
+
+**Cons first**
+- The evening is 180 s: five or six short outings, or two or three long ones.
+- F3 and F5 are one place now, so the dying-fire lesson rests on F8, F9 and F10.
+- The simulated fight is a flat 15 s with no bites.
+- My guesses: 6 sticks a crate, every position, and 1 health a second once the bar is empty.
+
+**What I need**
+- **From Coder 3:** bodies, lockers and cases that can be searched; a check that the bench stack and the nose bank can be stood on in the game; the health lost a second at 0.
+- **From Art:** ammo case art (stand-in boxes today). A kit-bag prop only if the bags stay.
+
+---
+
 # LD-CRASH-3 update 5: time in the open (22 Dec 2026)
 
 The director decided: no change to the cold rule, the wind or the clock (a 10-minute night is fine), and it need not be that hard. The lesson moves from distance to time in the open: lots to collect and explore out in the cold, so he must choose between one more pick-up and going back to the fire. The tight field (140 x 140 m, today's art) stays. Updates 1-4 below are history. In update 4, only the fire lives and the clock finding still hold.
