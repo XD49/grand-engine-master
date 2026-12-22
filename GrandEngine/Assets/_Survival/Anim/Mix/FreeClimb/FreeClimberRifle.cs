@@ -52,7 +52,8 @@ namespace GE.Survival.AnimMix
         {
             RifleOff = RifleDeg = -1f;
             var rifle = Mix.Rifle;
-            if (!rifle || stowK <= 0f || Mix.StowW <= 0f) return;
+            // down, it stays on his back whatever his hands do
+            if (!rifle || stowK <= 0f || (Mix.StowW <= 0f && lieK <= 0f)) return;
             if (backBones == null) RifleBones();
             if (!neckR || !armL || !armR || !thighL || !thighR) return;
             RifleMiddle(rifle);
@@ -72,7 +73,7 @@ namespace GE.Survival.AnimMix
             var at = hips.position + along * S.rifleUp + back * (bulge + S.rifleBack);
             var rot = Quaternion.LookRotation(dir, Vector3.Cross(back, dir));
             var pos = at - rot * Vector3.Scale(rifleMid, rifle.lossyScale);
-            float w = Mathf.SmoothStep(0f, 1f, stowK) * Mathf.SmoothStep(0f, 1f, Mix.StowW);
+            float w = Mathf.SmoothStep(0f, 1f, stowK) * Mathf.Max(Mathf.SmoothStep(0f, 1f, Mix.StowW), Mathf.SmoothStep(0f, 1f, lieK));
             rifle.SetPositionAndRotation(Vector3.Lerp(rifle.position, pos, w), Quaternion.Slerp(rifle.rotation, rot, w));
 
             if (w < 0.99f) return;

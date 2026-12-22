@@ -71,6 +71,7 @@ namespace GE.Survival.AnimMix
         {
             // the director, 12-23: Space at an edge is a jump, always. From a top he takes the face below by walking straight at its edge, and only where the way down is taller than a drop he would take
             TestDown = false;
+            if (lying != Lie.None) return;
             if (!bound || !Able || Now != Mode.Off || taking)
             {
                 edgeT = 0f;
@@ -302,7 +303,7 @@ namespace GE.Survival.AnimMix
         float stowK; bool stowOut; Vector3 stowP0; float stowL0;
         void Stow(float dt)
         {
-            bool on = Now != Mode.Off || topping || taking; stowK = Mathf.MoveTowards(stowK, on || (Mix.StowW > 0f && stowK > 0f && Mix.Climbing) ? 1f : 0f, dt / 0.3f); if (stowK <= 0f || stowOut) return; var s = Climber.S; stowP0 = s.stowPos; stowL0 = s.stowLean; stowOut = true; float k = Mathf.SmoothStep(0f, 1f, stowK); s.stowPos = Vector3.Lerp(stowP0, S.stowPos, k); s.stowLean = Mathf.Lerp(stowL0, S.stowLean, k);
+            bool on = Now != Mode.Off || topping || taking || lying != Lie.None; stowK = Mathf.MoveTowards(stowK, on || (Mix.StowW > 0f && stowK > 0f && Mix.Climbing) ? 1f : 0f, dt / 0.3f); if (stowK <= 0f || stowOut) return; var s = Climber.S; stowP0 = s.stowPos; stowL0 = s.stowLean; stowOut = true; float k = Mathf.SmoothStep(0f, 1f, stowK); s.stowPos = Vector3.Lerp(stowP0, S.stowPos, k); s.stowLean = Mathf.Lerp(stowL0, S.stowLean, k);
         }
         void StowBack() { if (!stowOut || Climber == null || !Climber.S) return; Climber.S.stowPos = stowP0; Climber.S.stowLean = stowL0; stowOut = false; }
 

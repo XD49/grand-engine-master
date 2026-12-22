@@ -158,6 +158,7 @@ namespace GE.Survival.AnimMix
             tumbleWasY = tumbleTop;
             tumbleFalls = Body.Falls;
             LetGo("out of stamina: he loses his hold");
+            RollBegin();
         }
         void TumbleStep(float dt)
         {

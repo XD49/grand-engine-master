@@ -64,7 +64,7 @@ namespace GE.Survival.AnimMix
             held = new MixSettings.Climb { name = "climb wall up", into = Vector3.forward, face = -99f, top = -99f, length = 2f }; bound = true; return true;
         }
         void OnDisable() { HideHands(false); CamBack(); EdgeBack(); TopOver(); CamFree(); }
-        void OnDestroy() { if (graph.IsValid()) graph.Destroy(); if (bound && Mix) Mix.AfterPose -= AfterPose; }
+        void OnDestroy() { LieDestroy(); if (graph.IsValid()) graph.Destroy(); if (bound && Mix) Mix.AfterPose -= AfterPose; }
 
         // ---- the surface ----
         LedgeFind.Query Q => Climber.Query();
@@ -125,11 +125,11 @@ namespace GE.Survival.AnimMix
         void Update()
         {
             if (!bound && !Able) return; if (!Bind()) return; float dt = Time.deltaTime; // nothing is made before the gear is first put on
-            if (dt <= 0f) return; overT = Now == Mode.Over ? 0f : overT + dt; NoCrawl(); Stow(dt); TumbleStep(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
+            if (dt <= 0f) return; overT = Now == Mode.Over ? 0f : overT + dt; NoCrawl(); Stow(dt); TumbleStep(dt); LieStep(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
             if (Now == Mode.Off)
             {
                 if (fade > 0f) { fade = Mathf.Max(0f, fade - dt / Mathf.Max(0.02f, fadeDur)); UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); }
-                TryAttach(dt); return;
+                if (lying == Lie.None) TryAttach(dt); return;
             }
             var kb = Keyboard.current; bool keys = Climber.Input && Climber.Input.enabled && kb != null; var m = Vector2.ClampMagnitude(Player.Move, 1f); if (m.magnitude < 0.3f) m = Vector2.zero;
             if (Mathf.Abs(m.x) < 0.25f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) < 0.25f * Mathf.Abs(m.x)) m.y = 0f;
@@ -146,6 +146,7 @@ namespace GE.Survival.AnimMix
                 if (!OnSlope)
                 {
                     LetGo("out of stamina: he falls");
+                    FallOutBegin();
                     return;
                 }
                 if (S.tiredTumbles)
@@ -464,7 +465,7 @@ namespace GE.Survival.AnimMix
         // the fall after a let-go: the picture keeps up with him (at 0.12 s behind he is 35 cm under it by the time he lands, and his hips leave it)
         float downT; void CamFall() { if (clearT > 1.2f || camS >= 0f || Mix.Climbing) return; camS = Climber.S.climbCamS; camB = Climber.S.climbCamBackS; downT = Player.Grounded && clearT > 0.1f ? downT + Time.deltaTime : 0f; float k = Mathf.SmoothStep(0f, 1f, clearT / 0.25f) * (downT > 0f ? 0f : 1f); /* feet down: soft again, so the stop is eased */ Climber.S.climbCamS = Mathf.Lerp(camS, Mathf.Min(camS, 0.075f), k); Climber.S.climbCamBackS = Mathf.Lerp(camB, Mathf.Min(camB, 0.10f), k); }
         float camS = -1f, camB = -1f; void CamBack() { if (Climber != null && Climber.S) { if (camS >= 0f) Climber.S.climbCamS = camS; if (camB >= 0f) Climber.S.climbCamBackS = camB; } camS = camB = -1f; }
-        void AfterPose() { CamBack(); StowBack(); Pose(); Head(); RifleOnBack(); LegsOut(Mathf.Max(1e-4f, Time.deltaTime)); Seen(); Seams(Mathf.Max(1e-4f, Time.deltaTime)); }
+        void AfterPose() { CamBack(); StowBack(); bool lies = LiePose(); if (!lies) { Pose(); Head(); } RifleOnBack(); LegsOut(Mathf.Max(1e-4f, Time.deltaTime)); Seen(); Seams(Mathf.Max(1e-4f, Time.deltaTime)); }
         // the last word on every limb, on the wall and 1.5 s after it: it follows the pose exactly as long as that asks for no more than this change of step (and this step) against the body in one frame.
         // A foot set on ground half a metre higher as a way out ends, a pin that comes on at once, the first frame of taking hold: those are caught up with in 2 to 4 frames
         const float SeamStep = 0.16f, SeamChange = 0.09f; float seamT; bool seamHave; readonly Vector3[] sO = new Vector3[4], sV = new Vector3[4];

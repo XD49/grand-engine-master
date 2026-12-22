@@ -98,13 +98,24 @@ namespace GE.Survival.Playground.EditorTools
                     H.Body.Stamina = 0.01f;
                     yield return Go(1f, () => !F.OnWall);
                     bool left = !F.OnWall, caught = false;
+                    if (up == 6f) FilmSide(0.08f);
+                    downSeen = false;
                     yield return Go(8f, () =>
                     {
                         caught |= F.OnWall;
-                        return Settled(0.5f);
+                        DownWatch(up == 10f);
+                        return Settled(0.5f) && !F.IsDown;
                     });
                     float took = Time.time - t0 - 0.5f, want = H.Body.Settings.fall.Hurt(from, 0f);
                     Mv(0f, 0f);
+                    yield return Go(0.5f, () =>
+                    {
+                        DownWatch(false);
+                        return false;
+                    });
+                    side = Vector3.zero;
+                    Sheet("fall_wall", 6, 24);
+                    DownSay($"wall, {up:0} m", up == 10f);
                     Log($"   wall 12 m, stamina out with his feet {from:0.0} m up: {F.LastExit}; on the ground {took:0.00} s later; the fall counted {H.Body.LastDropM:0.00} m, hurt {H.Body.LastFallHurt:0}; health {h0:0} -> {pg.Health:0}{(caught ? "; HE CAUGHT THE WALL AGAIN" : "")} ({F.CatchNote})");
                     if (!left) Fail($"tired, wall, {up:0} m: still holding 1 s after his stamina ran out ({F.Note})");
                     if (caught) Fail($"tired, wall, {up:0} m: he took hold again in the fall with no stamina");
@@ -132,19 +143,30 @@ namespace GE.Survival.Playground.EditorTools
                     H.Body.Stamina = 0.01f;
                     yield return Go(1f, () => !F.OnWall);
                     bool left = !F.OnWall;
+                    if (up == 6f) FilmSide(0.1f);
+                    downSeen = false;
                     yield return Go(20f, () =>
                     {
                         caught |= F.OnWall;
+                        DownWatch(up == 10f);
                         float y = H.Player.transform.position.y;
                         float v = (was - y) / Mathf.Max(1e-4f, Time.deltaTime);
                         fast = Mathf.Max(fast, v);
                         was = y;
                         // at rest: on his feet and no longer going down
                         still = OnFeet && Mathf.Abs(v) < 0.2f ? still + Time.deltaTime : 0f;
-                        return still >= 0.5f;
+                        return still >= 0.5f && !F.IsDown;
                     });
                     float took = Time.time - t0 - 0.5f, want = F.S.tiredTumbles ? H.Body.Settings.fall.Hurt(from, 0f) : 0f;
                     Mv(0f, 0f);
+                    yield return Go(0.5f, () =>
+                    {
+                        DownWatch(false);
+                        return false;
+                    });
+                    side = Vector3.zero;
+                    Sheet("tumble_55", 6, 24);
+                    if (F.S.tiredTumbles) DownSay($"55 rock, {up:0} m", up == 10f);
                     bare = false;
                     Log($"   55 rock, stamina out {from:0.0} m up ({(on ? "climbing" : "NOT climbing")}): {F.LastExit}; at rest {took:0.0} s later, {H.Player.transform.position.y - y0:0.0} m up, fastest {fast:0.0} m/s down; the slope cost {(F.Tumbles > n0 ? $"{F.LastTumbleM:0.00} m, hurt {F.LastTumbleHurt:0}" : "nothing")}; the walker's own falls {H.Body.Falls - falls}; health {h0:0} -> {pg.Health:0}{(caught ? "; HE HELD THE SLOPE AGAIN" : "")}");
                     if (F.S.tiredTumbles)
@@ -432,6 +454,77 @@ namespace GE.Survival.Playground.EditorTools
             {
                 yield return Put(at, dir, gear); Mv(0f, 1f); yield return Go(0.45f); bool stuck = F.OnWall; Tap(Key.Space); yield return Go(1f, () => H.Mix.Climbing || F.Now == FreeClimber.Mode.Hop); bool own = H.Mix.Climbing; yield return Go(9f, () => !own || !H.Mix.Climbing && !H.Mix.ClimbExiting); Mv(0f, 0f); yield return Go(3f, () => Settled(0.4f)); float y = H.Player.transform.position.y; if (!gear) y0 = y; Log($"   {name}, gear {(gear ? "on" : "off")}: {(stuck ? "stuck to it first, " : "")}{(own ? "Space climb" : "no Space climb (" + H.Climber.LastDrop.Verdict + "; " + F.Note + ")")}, ends at {y:0.0} m"); if (gear && Mathf.Abs(y - y0) > 0.3f && y < y0) Fail($"{name}: worse with the gear on ({y:0.0} m, bare hands {y0:0.0} m)");
             }
+        }
+            // ---- out of stamina, the clips: is he shown down, how long till the keys are back, does the picture jump, is the body where the camera looks
+        static bool downSeen, downWas, downFreed;
+        static float downStep, downFar, downOutStep, downHipsLow, downT;
+        static string downStepAt;
+        static Vector3 downRel;
+        static void FilmSide(float every)
+        {
+            sideAt = hips.position;
+            // he lies across the slope and along the wall: seen from straight beside him he is end-on, so the camera stands a little in front too
+            side = new Vector3(-3.2f, 1.0f, -4.6f);
+            Film(every);
+        }
+        static void DownWatch(bool free)
+        {
+            if (side != Vector3.zero) sideAt = hips.position;
+            bool on = F.IsDown || F.DownShown > 0f;
+            if (!on)
+            {
+                downWas = false;
+                return;
+            }
+            var rel = hips.position - H.Player.transform.position;
+            if (!downSeen)
+            {
+                downSeen = true;
+                downStep = downFar = downOutStep = 0f;
+                downHipsLow = 9f;
+                downStepAt = "";
+                downFreed = false;
+                downT = 0f;
+            }
+            else if (downWas)
+            {
+                float d = (rel - downRel).magnitude;
+                if (d > downStep)
+                {
+                    downStep = d;
+                    downStepAt = $"{F.DownNow} at {downT:0.00} s";
+                }
+                if (!F.IsDown) downOutStep = Mathf.Max(downOutStep, d);
+            }
+            downT += Time.deltaTime;
+            downRel = rel;
+            downWas = true;
+            downFar = Mathf.Max(downFar, new Vector2(rel.x, rel.z).magnitude);
+            if (F.DownShown >= 1f) downHipsLow = Mathf.Min(downHipsLow, rel.y);
+            // the keys let go once he is down: the whole get-up is seen (held, they cut it)
+            if (free && F.IsDown && !downFreed)
+            {
+                downFreed = true;
+                Mv(0f, 0f);
+            }
+        }
+        static void DownSay(string where, bool free)
+        {
+            if (!F.S.fallClips)
+            {
+                Log($"      the fall clips are OFF");
+                return;
+            }
+            if (!downSeen)
+            {
+                Fail($"tired, {where}: he was not shown down (no roll, no flat landing)");
+                return;
+            }
+            Log($"      shown down {downT:0.00} s; keys back {F.LastDownS:0.00} s after he stopped ({(free ? "no key: the whole get-up" : "W held: it cuts the get-up")}); the body against the walker: {downStep * 100f:0.0} cm in a frame at most ({downStepAt}), {downOutStep * 100f:0.0} cm while the clips fade out; his hips up to {downFar:0.00} m beside the walker, down to {downHipsLow:0.00} m over his feet");
+            if (F.LastDownS > 2.05f) Fail($"tired, {where}: the keys were back {F.LastDownS:0.00} s after he stopped (2 s at most)");
+            if (downStep > 0.14f) Fail($"tired, {where}: the body jumps {downStep * 100f:0.0} cm in a frame ({downStepAt})");
+            if (downFar > 0.9f) Fail($"tired, {where}: his hips were {downFar:0.00} m beside the walker the camera follows");
+            if (downHipsLow > 0.5f) Fail($"tired, {where}: he never lay down (hips {downHipsLow:0.00} m over his feet at the lowest)");
         }
     }
 }

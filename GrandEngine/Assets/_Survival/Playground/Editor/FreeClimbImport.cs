@@ -40,6 +40,7 @@ namespace GE.Survival.Playground.EditorTools
                 if (!clip || !clip.isHumanMotion) { Debug.LogError($"CLIMB1 import: {n} is not a Humanoid clip"); continue; }
                 clips[n] = clip;
             }
+            Falls(clips);
             foreach (var n in new[] { "climb wall up", "climb wall down" }) { var c = Load(OldClips + n + ".fbx"); if (c) clips[n] = c; else Debug.LogError("CLIMB1 import: no clip " + n); }
             var set = AssetDatabase.LoadAssetAtPath<FreeClimbSettings>(Root + "Resources/FreeClimbSettings.asset");
             if (!set) { Directory.CreateDirectory(Root + "Resources"); set = ScriptableObject.CreateInstance<FreeClimbSettings>(); AssetDatabase.CreateAsset(set, Root + "Resources/FreeClimbSettings.asset"); }
@@ -68,6 +69,110 @@ namespace GE.Survival.Playground.EditorTools
             Debug.Log($"CLIMB1 import done: {clips.Count} clips");
         }
 
+        // The fall set (12-23, Clips/FallSrc): these files are recorded onto the clip rig, so they need no Humanoid import of their own.
+        // Each is played raw on its own file; every 1/30 s each bone's turn away from its own rest pose (the skin's bind pose) is put
+        // on the clip rig's bone of the same name, on top of that bone's rest pose, and the rig's human pose is written down as a
+        // Humanoid clip (Clips/<name>.anim). Checked: the recorded clip on the game body is within 0.9 cm of the file at hips, head, hands, feet.
+        static Dictionary<string, Quaternion> Rest(GameObject go)
+        {
+            var d = new Dictionary<string, Quaternion>();
+            foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var bind = smr.sharedMesh.bindposes;
+                for (int i = 0; i < smr.bones.Length && i < bind.Length; i++)
+                    if (smr.bones[i] && !d.ContainsKey(smr.bones[i].name)) d[smr.bones[i].name] = smr.transform.rotation * bind[i].inverse.rotation;
+            }
+            return d;
+        }
+        static void Falls(Dictionary<string, AnimationClip> clips)
+        {
+            string src = Root + "Clips/FallSrc";
+            if (!Directory.Exists(src)) return;
+            var rigGo = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(RigFbx));
+            rigGo.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var rigAn = rigGo.GetComponent<Animator>();
+            var pose = new HumanPoseHandler(rigAn.avatar, rigGo.transform);
+            var hp = new HumanPose();
+            var to = rigGo.GetComponentsInChildren<Transform>().Where(x => x != rigGo.transform).GroupBy(x => x.name).ToDictionary(x => x.Key, x => x.First());
+            var restTo = Rest(rigGo);
+            foreach (var f in Directory.GetFiles(src, "*.fbx").OrderBy(x => x))
+            {
+                var path = f.Replace('\\', '/');
+                var n = Path.GetFileNameWithoutExtension(path);
+                var mi = (ModelImporter)AssetImporter.GetAtPath(path);
+                mi.animationType = ModelImporterAnimationType.Generic;
+                mi.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+                mi.sourceAvatar = null;
+                mi.importAnimation = true;
+                mi.materialImportMode = ModelImporterMaterialImportMode.None;
+                mi.animationCompression = ModelImporterAnimationCompression.Off;
+                mi.SaveAndReimport();
+                var raw = Load(path);
+                if (!raw)
+                {
+                    Debug.LogError("CLIMB1 import: no clip in " + path);
+                    continue;
+                }
+                var go = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+                go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var restFrom = Rest(go);
+                // parents before children
+                var from = go.GetComponentsInChildren<Transform>().Where(x => restFrom.ContainsKey(x.name) && restTo.ContainsKey(x.name)).ToArray();
+                var hipsFrom = from.First(x => x.name.EndsWith("Hips"));
+                float off = from.Max(x => Quaternion.Angle(restFrom[x.name], restTo[x.name]));
+                Debug.Log($"CLIMB1 import: {n}: {from.Length} bones; at rest its bones are turned up to {off:0} deg from the rig's");
+                int k = Mathf.Max(2, Mathf.RoundToInt(raw.length * 30f));
+                var curves = new AnimationCurve[7 + HumanTrait.MuscleCount];
+                for (int i = 0; i < curves.Length; i++) curves[i] = new AnimationCurve();
+                Quaternion was = Quaternion.identity;
+                for (int i = 0; i <= k; i++)
+                {
+                    float t = raw.length * i / k;
+                    raw.SampleAnimation(go, t);
+                    to[hipsFrom.name].position = hipsFrom.position;
+                    foreach (var b in from) to[b.name].rotation = b.rotation * Quaternion.Inverse(restFrom[b.name]) * restTo[b.name];
+                    pose.GetHumanPose(ref hp);
+                    var q = hp.bodyRotation;
+                    // the same turn can be written two ways: keep to the one next to the last
+                    if (i > 0 && Quaternion.Dot(was, q) < 0f) q = new Quaternion(-q.x, -q.y, -q.z, -q.w);
+                    was = q;
+                    float[] root = { hp.bodyPosition.x, hp.bodyPosition.y, hp.bodyPosition.z, q.x, q.y, q.z, q.w };
+                    for (int r = 0; r < 7; r++) curves[r].AddKey(t, root[r]);
+                    for (int m = 0; m < HumanTrait.MuscleCount; m++) curves[7 + m].AddKey(t, hp.muscles[m]);
+                }
+                Object.DestroyImmediate(go);
+                var clip = new AnimationClip { name = n, frameRate = 30f };
+                string[] rootName = { "RootT.x", "RootT.y", "RootT.z", "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w" };
+                for (int r = 0; r < 7; r++) clip.SetCurve("", typeof(Animator), rootName[r], curves[r]);
+                for (int m = 0; m < HumanTrait.MuscleCount; m++) clip.SetCurve("", typeof(Animator), Muscle(HumanTrait.MuscleName[m]), curves[7 + m]);
+                var cs = AnimationUtility.GetAnimationClipSettings(clip);
+                cs.loopTime = n == "fc tumble roll";
+                cs.loopBlend = false;
+                cs.loopBlendOrientation = cs.keepOriginalOrientation = cs.loopBlendPositionY = cs.keepOriginalPositionY = cs.loopBlendPositionXZ = cs.keepOriginalPositionXZ = true;
+                AnimationUtility.SetAnimationClipSettings(clip, cs);
+                string outPath = Root + "Clips/" + n + ".anim";
+                var old = AssetDatabase.LoadAssetAtPath<AnimationClip>(outPath);
+                if (old)
+                {
+                    // the settings asset keeps pointing at the same clip
+                    EditorUtility.CopySerialized(clip, old);
+                    clip = old;
+                }
+                else AssetDatabase.CreateAsset(clip, outPath);
+                clips[n] = clip;
+            }
+            pose.Dispose();
+            Object.DestroyImmediate(rigGo);
+            AssetDatabase.SaveAssets();
+        }
+        // a finger's muscle is "Left Index 1 Stretched" in HumanTrait and "LeftHand.Index.1 Stretched" in a clip
+        static string Muscle(string n)
+        {
+            foreach (var side in new[] { "Left", "Right" })
+                foreach (var finger in new[] { "Thumb", "Index", "Middle", "Ring", "Little" })
+                    if (n.StartsWith(side + " " + finger + " ")) return side + "Hand." + finger + "." + n.Substring(side.Length + finger.Length + 2);
+            return n;
+        }
         static AnimationClip Load(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview__"));
     }
 }
