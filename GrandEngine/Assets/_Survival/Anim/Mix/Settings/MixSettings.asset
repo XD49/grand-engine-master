@@ -516,6 +516,17 @@ MonoBehaviour:
     holdCheck: 1
     standDrop: 0.3
     boxTo: 0.85
+    jumpTo: 0.7
+    jumpClearM: 0.2
+    jumpPushMs: 2.2
+    downFromM: 2
+    downAtDeg: 30
+    downHoldS: 0.2
+    downNearM: 0.45
+    catchJump: 1
+    airTopTo: 2.15
+    catchAtM: 1.75
+    catchTo: 2.5
     topTo: 1.9
     hangTo: 2.6
     startS: 0.3
@@ -524,9 +535,9 @@ MonoBehaviour:
     quickFromS: 0.3
     quickBodyBack: 0
     quickFadeS: 0.4
-    mantleRate: 1.3
+    mantleRate: 1.1
     mantleFromS: 1.85
-    mantleFadeS: 0.34
+    mantleFadeS: 0.4
     mantleCutS: 0.75
     mantlePinR: {x: 2.62, y: 2.92}
     mantlePinL: 2.95
@@ -647,6 +658,8 @@ MonoBehaviour:
   handsPartStoop: 0
   handsLeanDeg: 22
   climbHandToMs: 6
+  climbHandOverM: 0.05
+  climbPinToMs: 3.5
   climbKneeDegS: 480
   climbNarrowM: 1
   climbCutViewDeg: 60
@@ -870,3 +883,5 @@ MonoBehaviour:
   fallAfterS: 0.18
   groundGraceS: 0.1
   jumpUpS: 0.22
+  landFromM: 1
+  landFadeS: 0.15

@@ -13,6 +13,10 @@ namespace GE.Survival.AnimMix
         public bool World; public MoveAct Act; public MoveBody Body;
         public System.Func<float, float, float> FirmY, SnowTopY; // over the height grid: the firm support, the loose snow's top (null: the walker's support)
         public LedgeFind.Ledge LastLedge; public LedgeFind.Drop LastDrop; public string WorldNote { get; private set; } = "";
+        /// <summary>ANIM-3: the last Space found a top under ledge.jumpTo in front: it was a jump</summary>
+        public bool LowTop { get; private set; } /// <summary>ANIM-3: the last Space at a 2.0-2.4 m top was the jump with the catch to come; catches made that way; one is waited for</summary>
+        public bool JumpCatch { get; private set; } public int JumpCatches { get; private set; } public bool CatchPending => catchUntil > 0f; float catchUntil, catchTop, catchPrevY; Vector3 catchFwd; /// <summary>ANIM-3: climbs down begun by walking at an edge</summary>
+        public int AutoDowns { get; private set; } float spaceT = -9f, downHeldT;
         public int Starts { get; private set; } public int AirCatches { get; private set; } public int Refused { get; private set; } public bool TestKey; public Vector3 TestDir;
         public float HandErrCm { get; private set; } public string HandErrAt { get; private set; } = ""; public float HandsW { get; private set; } public float SlopeDeg { get; private set; } public bool HandsTopNow { get; private set; }
         float downH, viewTurned; public System.Func<float> ViewYaw; /* 2c2: the camera's yaw now, for the view to end behind him */ public System.Action<float> TurnView; // ANIM-2b: the host turns the camera's yaw by this many degrees (the view goes round with him on the edge)
@@ -141,18 +145,35 @@ namespace GE.Survival.AnimMix
                 HandsCap = cap; Player.SetSpeedShare(handsKey, cap);
             }
             if (busy || MoveAct.Busy) return;
+            if (catchUntil > 0f)
+            {   // ANIM-3: the catch after the jump at a 2.0-2.4 m top: when the edge is catchAtM over his feet, or at the top of the jump
+                if (Time.time > catchUntil || (Player.Grounded && Time.time > catchUntil - 0.8f)) catchUntil = 0f;
+                else if (!Player.Grounded) { var ft = Player.transform.position; bool top = ft.y <= catchPrevY; catchPrevY = ft.y; if (catchTop - ft.y <= S.ledge.catchAtM || top) { if (TryUp(ft, catchFwd)) { Starts++; AirCatches++; JumpCatches++; catchUntil = 0f; tapT = -9f; return; } else if (top) catchUntil = 0f; } }
+            }
             var kb = Keyboard.current; bool play = Input && Input.enabled && kb != null;
             if (play && kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero && Act) Act.Dive(d, "Left Ctrl"); return; }
-            if (TestKey || (play && kb.spaceKey.wasPressedThisFrame)) { bool test = TestKey; TestKey = false; Key(test && TestDir != Vector3.zero ? Flat(TestDir).normalized : HeldDir()); }
+            if (TestKey || (play && kb.spaceKey.wasPressedThisFrame)) { bool test = TestKey; TestKey = false; spaceT = Time.time; Key(test && TestDir != Vector3.zero ? Flat(TestDir).normalized : HeldDir(), test); }
+            // ANIM-3 (director 12-23: 'to climb down is to walk straight at the ledge and it auto triggers', only where the drop is a bit above fall damage): no key. A walk (not a sprint) held downHoldS within downAtDeg of straight out over an edge that is downNearM ahead, the ground under it downFromM or more below his feet. Lower drops: he walks off. Space is the jump
+            var Rl = S.ledge; bool atEdge = false, near = false; var hd = Rl.downFromM > 0f && Player.Grounded && !Player.Sprint && !Mix.Climbing && !Mix.ClimbExiting && Time.time - spaceT > 0.3f ? HeldDir() : Vector3.zero;
+            if (hd != Vector3.zero)
+            {
+                var ft = Player.transform.position; var dr = LedgeFind.FindDrop(Query(), ft, hd);
+                if (dr.Ok) { var n = Flat(dr.FaceNormal); float ang = n.sqrMagnitude > 1e-4f ? Vector3.Angle(hd, n) : 0f; if (ang > 90f) ang = 180f - ang; atEdge = ft.y - dr.Floor.y >= Rl.downFromM && ang <= Rl.downAtDeg; near = Vector3.Dot(dr.Edge - ft, dr.Out) <= Rl.downNearM; /* the hold counts from where the drop is first read (1 m ahead): at a walk the last 0.45 m take 0.2 s */ }
+                if (atEdge && near && downHeldT + Time.deltaTime >= Rl.downHoldS && TryDown(ft, hd)) { Starts++; AutoDowns++; tapT = -9f; atEdge = false; }
+            }
+            downHeldT = atEdge ? downHeldT + Time.deltaTime : 0f;
         }
-        /// <summary>The climb key. A ledge in front: up it. A drop in front: down it. Neither: nothing starts (a second tap with a direction held is the dive, as before).</summary>
-        public bool Key(Vector3 held)
+        /// <summary>Space. A ledge in front: up it. Else a jump, at an edge too (director 12-23: Space at a drop tried to climb down when he wanted to jump a hole). down: the climb down is asked for (the gate; in play it is not on Space).</summary>
+        public bool Key(Vector3 held, bool down = false)
         {
             var fwd = held != Vector3.zero ? held : Flat(Mix.transform.forward).normalized; var feet = Player.transform.position;
-            if (Player.Grounded || TestKey) { if (TryUp(feet, fwd) || TryDown(feet, fwd)) { Starts++; tapT = -9f; return true; } }
+            LowTop = false; JumpCatch = false;
+            if (Player.Grounded || TestKey) { if (TryUp(feet, fwd) || (down && TryDown(feet, fwd))) { Starts++; tapT = -9f; return true; } }
             else if (S.ledge.airCatch && TryUp(feet, fwd)) { Starts++; AirCatches++; return true; } /* ANIM-3: in the air at an edge within reach: he takes it */
-            if (LastLedge.Verdict != "nothing" || LastDrop.Verdict != "nothing") Refused++;
-            if (Act && Player.Grounded) Act.Jump("Space"); /* ANIM-3: nothing to climb: a jump (the dodge is on Left Ctrl only) */
+            if (!LowTop && !JumpCatch && (LastLedge.Verdict != "nothing" || LastDrop.Verdict != "nothing")) Refused++;
+            if (Act && Player.Grounded && LowTop) { var R = S.ledge; Act.Jump("Space", Mathf.Max(Act.settings.jumpM, LastLedge.Height + R.jumpClearM), LastLedge.Into * R.jumpPushMs); } /* the same jump, with just the lift the top needs; no move key: carried onto it */
+            else if (Act && Player.Grounded && JumpCatch) { if (Act.Jump("Space")) { catchUntil = Time.time + 0.9f; catchPrevY = float.MinValue; } }
+            else if (Act && Player.Grounded) Act.Jump("Space"); /* ANIM-3: nothing to climb: a jump (the dodge is on Left Ctrl only) */
             return false;
         }
         void Begin(float floorY, float standY) { baseY = floorY; ResetChain(standY); HandErrCm = 0f; HandErrAt = ""; ClearedCm = 0f; HandsTopNow = false; SquareYaw = float.NaN; Mix.ClimbRate = 1f; }
@@ -162,7 +183,9 @@ namespace GE.Survival.AnimMix
         {
             var R = S.ledge; var l = LedgeFind.Find(Query(), feet, fwd); LastLedge = l; LastDrop = new LedgeFind.Drop { Verdict = "nothing" };
             if (!l.Ok) { WorldNote = $"no climb: {l.Verdict}" + (l.Height > 0f ? $" ({l.Height:0.00} m)" : ""); return false; }
-            string name = l.Height < R.boxTo ? (R.hopFromS > 0f && Part("climb hop") != null ? "climb hop" : "climb box") : l.Height < R.topTo ? (R.mantleFromS > 0f && Part("climb low b") != null ? "climb low b" : "climb to top") : l.Height < R.hangTo ? "climb freehang" : "climb wall up";
+            if (R.jumpTo > 0f && l.Height < R.jumpTo) { LowTop = true; WorldNote = $"low top ({l.Height:0.00} m): the jump"; return false; } // ANIM-3 (director 12-23): a low step has no move of its own: the normal jump takes him onto it
+            if (R.catchJump && Player.Grounded && l.Height >= R.topTo && l.Height < Mathf.Min(R.hangTo, R.catchTo) /* 2.6 m read 2.1 m over his feet at the top of the jump: the mantle put his head 11.7 cm in the block */) { JumpCatch = true; catchFwd = fwd; catchTop = l.Crest.y; WorldNote = $"top {l.Height:0.00} m: the jump, then the catch"; return false; } // ANIM-3 (director 12-23): no dead hang: Space throws him up with the normal jump and he takes the edge by himself near the top of it, as Space in the air does
+            string name = l.Height < (R.jumpTo > 0f ? 0f : R.boxTo) ? (R.hopFromS > 0f && Part("climb hop") != null ? "climb hop" : "climb box") : l.Height < (Player.Grounded ? R.topTo : Mathf.Max(R.topTo, R.airTopTo)) ? (R.mantleFromS > 0f && Part("climb low b") != null ? "climb low b" : "climb to top") : l.Height < R.hangTo ? "climb freehang" : "climb wall up";
             var c = Part(name); var over = Part("climb braced to crouch"); if (c == null || over == null) { WorldNote = "no climb: clip missing"; return false; }
             // 2c: the wall-up walks his feet up a wall: a top with no face under it (a wing plate) is no climb
             if (name == "climb wall up" && R.wallUnder > 0f)
@@ -268,6 +291,7 @@ namespace GE.Survival.AnimMix
             if (LedgeFind.Ray(Q, hand - into * 0.3f, into, 0.9f, out var h)) g = Mathf.Min(g, Mathf.Abs(h.distance - 0.3f - 0.04f));
             if (LedgeFind.Ray(Q, hand - into * 0.3f - Vector3.up * 0.1f, into, 0.9f, out h)) g = Mathf.Min(g, Mathf.Max(0f, Mathf.Abs(h.distance - 0.3f - 0.06f) - 0.02f)); // fingers over an edge: the wrist is level with the crest, out in front of the face
             if (g > 0.05f && LedgeFind.CrestNear(Q, hand, into, out var crest, out _)) g = Mathf.Min(g, Mathf.Max(0f, Vector3.Distance(hand, crest) - 0.1f));
+            if (g > 0.05f && LastLedge.Ok) { var d2 = hand - LastLedge.Crest; var along = Vector3.Cross(Vector3.up, LastLedge.Into); d2 -= along * Vector3.Dot(d2, along); if (d2.magnitude < 0.15f) g = Mathf.Min(g, Mathf.Max(0f, d2.magnitude - 0.1f)); } // ANIM-3: a wrist within 15 cm of the edge line he climbs is on that edge (a wrist 4 cm over a stair's tread and 2 cm out past its edge read 20 cm: the ground under it)
             if (g >= 0.9f && LastLedge.Ok) { var d = hand - LastLedge.Crest; d -= Vector3.Cross(Vector3.up, LastLedge.Into) * Vector3.Dot(d, Vector3.Cross(Vector3.up, LastLedge.Into)); g = Mathf.Min(g, Mathf.Max(0f, d.magnitude - 0.1f)); } // no surface round the hand at all: how far it is from the edge he climbs (was the 90 cm cap, a number that said nothing)
             return g;
         }

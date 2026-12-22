@@ -177,9 +177,9 @@ namespace GE.Survival.AnimMix
         public bool HandPlanted(bool right, out Vector3 to) { var k = right ? plantR : plantL; to = k.To; return k.W >= 0.99f; }
         public void ClimbSpin(float deg, float fromS, float toS) { spinHave = false; spinDeg = deg; spinA = fromS; spinB = Mathf.Max(fromS + 0.01f, toS); }
         struct Pin { public bool On, Step, Rel, Off0; public float W, T, Dur, Lift; public Vector3 From, To, Shown; }
-        Pin pinL, pinR; float hopArmW;
+        Pin pinL, pinR; float hopArmW; float airTop;
         public bool PinnedL => pinL.On && !pinL.Step; public bool PinnedR => pinR.On && !pinR.Step; public bool SteppingL => pinL.On && pinL.Step && pinL.T < pinL.Dur; public bool SteppingR => pinR.On && pinR.Step && pinR.T < pinR.Dur;
-        public void PinFoot(bool left, Vector3 toe, Vector3? now = null /* where the toe is shown, when the walker has just been moved (read off the bone it was wrong by that move: cut on a top tilted 30 deg, the toe held up on the real top fell 16 cm in the frame) */) { var t = left ? toeL : toeR; var k = new Pin { On = true, To = toe, From = toe, W = (now.HasValue ? (now.Value - toe).magnitude < 0.04f : t && (t.position - toe).magnitude < 0.04f) ? 1f : (left ? pinL.W : pinR.W) }; if (left) pinL = k; else pinR = k; } // at the toe already: held in full at once
+        public void PinFoot(bool left, Vector3 toe, Vector3? now = null /* where the toe is shown, when the walker has just been moved (read off the bone it was wrong by that move: cut on a top tilted 30 deg, the toe held up on the real top fell 16 cm in the frame) */) { var t = left ? toeL : toeR; var k = new Pin { On = true, To = toe, From = toe, W = (now.HasValue ? (now.Value - toe).magnitude < 0.04f : t && (t.position - toe).magnitude < 0.04f) ? 1f : (left ? pinL.W : pinR.W) }; if (t && k.W < 1f && climb != null && climb.name == "climb low b" && Settings.climbPinToMs > 0f) k.Dur = (t.position - toe).magnitude / Settings.climbPinToMs; /* ANIM-3: how long this pin takes to hold, by how far the toe has to go */ if (left) pinL = k; else pinR = k; } // at the toe already: held in full at once
         /// <summary>ANIM-3: a pinned foot is let go (it eases back to the clip over climbPinOutS)</summary>
         public void FreeFoot(bool left) { if (left) pinL.On = false; else pinR.On = false; }
         static float Smoother(float x) { x = Mathf.Clamp01(x); return x * x * x * (x * (x * 6f - 15f) + 10f); }
@@ -197,7 +197,8 @@ namespace GE.Survival.AnimMix
         void PinApply(ref Pin k, Transform up, Transform lo, Transform ft, Transform toe)
         {
             if ((!k.On && k.W <= 0f) || !up || !lo || !ft || !toe) return; var s = Settings; float dt = Time.deltaTime;
-            k.W = Mathf.MoveTowards(k.W, k.On ? 1f : 0f, dt / Mathf.Max(0.01f, k.On ? s.climbPinInS : s.climbPinOutS));
+            float inS = s.climbPinInS; if (k.On && !k.Step && climb != null && climb.name == "climb low b" && s.climbPinToMs > 0f) inS = Mathf.Max(inS, k.Dur); /* ANIM-3: a mantle pin a long way from the clip's toe takes hold slower (a top 0.71 m up, the side of a stair: the toe went up 62 cm in 0.08 s, 17.8 cm in a frame) */
+            k.W = Mathf.MoveTowards(k.W, k.On ? 1f : 0f, dt / Mathf.Max(0.01f, k.On ? inS : s.climbPinOutS));
             var goal = k.To;
             if (k.Step)
             {   // up in place, across at height, down in place: it never drags over the surface
@@ -295,13 +296,14 @@ namespace GE.Survival.AnimMix
                 var l = ToClimb(hand.position); float sp = k.Have ? (l - k.Prev).magnitude / dt : 9f; k.Prev = l; k.Have = true;
                 float gap = MixSettings.ClimbNearest(climb, l, out _), u = Vector3.Dot(l, climb.into) - climb.face, h = l.y - climb.top;
                 bool world = HandSurface != null, onIt = world && gap <= 0.1f; // ANIM-2: on real ground the clip's own block is not the surface, so a hand the clip has on its block is put on the real one as well
-                if ((onIt || hand.position.y > hips.position.y + 0.1f && sp < (k.W > 0f ? 0.6f : 0.35f) && (world || gap > (k.W > 0f ? 0.03f : 0.1f))) && gap < 0.9f && !ClimbJoining)
+                if ((onIt || hand.position.y > hips.position.y + 0.1f && sp < (k.W > 0f ? 0.6f : 0.35f) && (world || gap > (k.W > 0f ? 0.03f : 0.1f))) && gap < 0.9f && (!ClimbJoining || climb.name == "climb low b" /* ANIM-3: the slower mantle has its hands on the edge as the blend in ends: they are brought to the real edge during it (they began after it: 39 cm off the side of a stair for 0.1 s) */))
                 {
                     var flat = l - climb.into * Vector3.Dot(l, climb.into); flat.y = 0f; Vector3 tl; if (world && u > 0.08f && h > -0.1f && climb.top < 50f) h = 0.2f; // in over the top: a palm on it, however low the wrist
                     if (h > 0.1f) tl = flat + climb.into * (climb.face + Mathf.Max(u, 0.05f)) + Vector3.up * (climb.top + 0.04f); // over the top: the palm on it
                     else if (h > -0.1f) tl = flat + climb.into * (climb.face - 0.06f) + Vector3.up * climb.top;                    // at the top's height, out in front: the fingers over the edge
                     else tl = flat + climb.into * (climb.face - 0.04f) + Vector3.up * l.y;                                         // lower: the palm on the face
-                    var tw = climbAt + shiftNow + climbRot * tl; bool real = HandSurface == null || HandSurface(tw, h > 0.1f ? 0 : h > -0.1f ? 1 : 2, right, out tw); if (!real) HandMiss++; float reach = (Vector3.Distance(arm.position, fore.position) + Vector3.Distance(fore.position, hand.position)) * 0.98f;
+                    var tw = climbAt + shiftNow + climbRot * tl; var tw0 = tw; int kind0 = h > 0.1f ? 0 : h > -0.1f ? 1 : 2; bool real = HandSurface == null || HandSurface(tw, kind0, right, out tw); if (!real) HandMiss++; float reach = (Vector3.Distance(arm.position, fore.position) + Vector3.Distance(fore.position, hand.position)) * 0.98f;
+                    if (world && real && HandSurface != null && climb.name == "climb low b") for (int k2 = kind0 + 1; k2 <= 2 && Vector3.Distance(arm.position, tw) > reach + s.climbHandOverM; k2++) { if (HandSurface(tw0, k2, right, out var t2) && Vector3.Distance(arm.position, t2) < Vector3.Distance(arm.position, tw)) tw = t2; } // ANIM-3: the slower mantle shows its hands: a top that falls away under the palm (a rock, the side of a stair) is out of reach, the arm went straight toward it and the hand hung 12-38 cm over it: he takes the edge, then the face, where he can reach
                     if (real && (world || Vector3.Distance(arm.position, tw) <= reach)) { want = true; // on real ground a hold out of reach is still reached for (the arm goes straight toward it), not left on the clip's block in the air
                         to = k.HaveTo && k.W > 0f ? Vector3.MoveTowards(k.To, Vector3.Lerp(k.To, tw, 1f - Mathf.Exp(-dt / 0.05f)), s.climbHandToMs * dt) : tw; k.HaveTo = true; } // 2f: the place asked may jump (the hand goes from the face to the top of a top tilted sideways: 43 cm): a held hand goes there at a top speed (it went 18-22 cm in one frame)
                     else if (k.W <= 0f) PlantNoReach++;
@@ -311,7 +313,7 @@ namespace GE.Survival.AnimMix
             else k.Have = false;
             // 2c: the clip's block is flat; the real top is a tilted plane. Near the top's height the hand rides the difference all the time, so it comes down on the real top, not on the flat one and then across
             float warp = 0f;
-            if (ClimbTopY != null && climb != null && s.climbHands && s.climbTopTilt && climb.top > -50f && climb.top < 50f && climb.face > -50f && !ClimbJoining)
+            if (ClimbTopY != null && climb != null && s.climbHands && s.climbTopTilt && climb.top > -50f && climb.top < 50f && climb.face > -50f && (!ClimbJoining || climb.name == "climb low b" /* ANIM-3: the slower mantle shows its hands on the edge right after the blend in: the ride is already there then (it began at nothing: a hand 22 cm over a rock for 2 frames) */))
             {
                 var l = ToClimb(hand.position); float h = l.y - climb.top, u = Vector3.Dot(l, climb.into) - climb.face;
                 float wz = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.5f, Mathf.Abs(h)))) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.3f, -0.05f, u));
@@ -618,14 +620,16 @@ namespace GE.Survival.AnimMix
 
             // ---- the air: a real fall (the capsule is off the ground), or the bench's hop (the body only) ----
             airT = Walker.Grounded ? 0f : airT + dt;
-            bool wasFalling = falling;
+            bool wasFalling = falling; /* airTop: the highest he was in this fall */
             if (hopT >= 0f) { hopT += dt; float u = hopT / Mathf.Max(0.1f, s.hopS); Lift = u >= 1f ? 0f : 4f * s.hopM * u * (1f - u); if (u >= 1f) hopT = -1f; }
             else Lift = 0f;
             if (climb != null || exiting) airT = 0f; // 2f: on a climb the walker is held off the ground: that is no fall (the way out ended with a 'landing', his hips 17 cm down in one frame with a foot still stepping up)
             if (act) { act.NoJump = climb != null || exiting || OnHands; if (act.Jumps != jumpsSeen) { jumpsSeen = act.Jumps; jumpT = 0f; } } // ANIM-3: the game's jump (MoveAct throws the walker up)
             if (jumpT >= 0f) { jumpT += dt; if ((Walker.Grounded && jumpT > 0.12f) || climb != null || jumpT > 3f) jumpT = -1f; }
             falling = !Dead && (hopT >= 0f || jumpT >= 0f || airT > s.fallAfterS);
-            if (wasFalling && !falling && !Dead) landUntil = Time.time + Mathf.Min(0.45f, Len("jump down") * 0.6f);
+            float wy9 = Walker.transform.position.y; if (falling) airTop = wasFalling ? Mathf.Max(airTop, wy9) : wy9;
+            // ANIM-3 (director 12-23: the jump clip and the body are not in sync): the landing clip is a jump down off a ledge, its body goes 0.5 m under its start: after a 0.5 m jump he stood to the shins in the ground for 0.4 s. A drop under landFromM has no landing clip: he unfolds from the fall pose to the idle or the walk
+            if (wasFalling && !falling && !Dead && airTop - wy9 >= s.landFromM) landUntil = Time.time + Mathf.Min(0.45f, Len("jump down") * 0.6f);
 
             // ---- stride ----
             if (moving)
@@ -649,9 +653,9 @@ namespace GE.Survival.AnimMix
                 else if (jumpT >= 0f && jumpT < Mathf.Min(s.jumpUpS, Len("jump up"))) Go("JumpUp", 0.12f);
                 else if (falling) Go("Fall", 0.15f);
                 else if (Time.time < landUntil && !(moving && Time.time > landUntil - 0.2f)) Go("Land", 0.06f);
-                else if (moving) Go(Crouched ? "CrouchMove" : "Move", s.fadeS);
+                else if (moving) Go(Crouched ? "CrouchMove" : "Move", State == "Fall" ? s.landFadeS : s.fadeS);
                 else if (turnT >= 0f) { Go((Crouched ? "CrouchTurn " : "Turn ") + (turnSign < 0 ? "L" : "R"), 0.1f, restartTurn); restartTurn = false; }
-                else Go(Crouched ? "CrouchIdle" : "Idle", s.fadeS);
+                else Go(Crouched ? "CrouchIdle" : "Idle", State == "Fall" ? s.landFadeS : s.fadeS);
             }
 
             // ---- aim ----

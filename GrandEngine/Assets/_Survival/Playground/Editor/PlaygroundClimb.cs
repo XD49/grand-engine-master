@@ -117,16 +117,16 @@ namespace GE.Survival.Playground.EditorTools
         static void Still(string name, int n, bool side = false)
         {
             if (string.IsNullOrEmpty(framesDir)) return; var cam = H.Camera.Cam; const int W = 640, Ht = 360;
-            if (side) { var p = H.Player.transform.position; var rt0 = H.Player.transform.right; cam.transform.position = p + rt0 * 2.6f + Vector3.up * 0.6f; cam.transform.LookAt(p + Vector3.up * 0.6f); /* 2e: level with him, so the ground under his hands is seen edge on */ } // the follow camera puts itself back next frame
+            float near0 = cam.nearClipPlane; if (side && squareYaw.HasValue) { /* ANIM-3: square on to the face he climbs (along it, level with his hips), the near blocks of the row cut away: what is behind the face is hidden by the block's own side, as a person standing beside him sees it */ var hp = H.Mix.Anim.GetBoneTransform(HumanBodyBones.Hips).position; var rt0 = Quaternion.Euler(0f, squareYaw.Value, 0f) * Vector3.right; cam.transform.position = hp + rt0 * 3f; cam.transform.LookAt(hp); cam.nearClipPlane = 1.6f; } else if (side) { var p = H.Player.transform.position; var rt0 = H.Player.transform.right; cam.transform.position = p + rt0 * 2.6f + Vector3.up * 0.6f; cam.transform.LookAt(p + Vector3.up * 0.6f); /* 2e: level with him, so the ground under his hands is seen edge on */ } // the follow camera puts itself back next frame
             var rt = RenderTexture.GetTemporary(W, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
-            var tex = new Texture2D(W, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
+            var tex = new Texture2D(W, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; cam.nearClipPlane = near0; RenderTexture.ReleaseTemporary(rt);
             File.WriteAllBytes(Path.Combine(framesDir, $"{name}_{n:00}.png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex);
         }
         // one press of the climb key at a place. pass 0 = the whole climb, 1 = cut asked from outAt, 2 = let-go asked from outAt
         static Vector2 afterKey; // 2f: this move key goes down the frame control comes back and stays 0.5 s (S, A or D right after a landing)
         static bool heldOn; // 2f: in a held run the key stays down a second after control is back (a top narrower than 1 m: he must not walk on)
         static bool heldKey; // 2c: the move key is down before the climb key and stays down through the whole climb (how a player presses it)
-        static string shotPick; static bool shotSide; static float shotStep = 0.35f;
+        static float? squareYaw; static string shotPick; static bool shotSide; static float shotStep = 0.35f;
         static IEnumerator Try(Vector3 at, Vector3 face, Res r, int pass = 0, float outAt = 0f, string shots = null, bool keepView = false)
         {
             bool held = heldKey && pass == 0; r.Held = held;
@@ -136,6 +136,7 @@ namespace GE.Survival.Playground.EditorTools
             var camPrev = cam.transform.position; var camF = cam.transform.forward;
             void CamStep() { var cp = cam.transform.position; r.CamCm = Mathf.Max(r.CamCm, (cp - camPrev).magnitude * 100f); camPrev = cp; var cf = cam.transform.forward; r.CamDeg = Mathf.Max(r.CamDeg, Vector3.Angle(camF, cf)); camF = cf; }
             int miss0 = M.HandMiss, cuts0 = C.Cuts, drops0 = C.Drops; C.TestCut = C.TestDrop = false; if (held) { w.Yaw = yaw; w.Move = new Vector2(0f, 1f); } C.TestDir = face; C.TestKey = true; yield return null; CamStep(); if (held) w.Move = new Vector2(0f, 1f); yield return null; CamStep();
+            { float wt = 0f, ws = 0f; int wn = 0; while (C.CatchPending && !M.Climbing && wt < 1.2f) { wt += Time.deltaTime; if (shots != null && shotSide && shots.StartsWith("pick_") && wt >= ws) { ws += 0.05f; squareYaw = yaw; Still(shots + "_jump_side", wn++, true); } if (held) w.Move = new Vector2(0f, 1f); CamStep(); yield return null; } } /* ANIM-3: a 2.0-2.4 m top: the jump first, the climb begins in the air */
             r.Note = C.WorldNote; r.Started = M.Climbing; if (!r.Started) { w.Move = Vector2.zero; yield return Frames(20); yield break; }
             var head = M.Anim.GetBoneTransform(HumanBodyBones.Head); var hips = M.Anim.GetBoneTransform(HumanBodyBones.Hips);
             bool In(Vector3 p) { var v = cam.WorldToViewportPoint(p); return v.z > 0.05f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f; }
@@ -159,10 +160,11 @@ namespace GE.Survival.Playground.EditorTools
             while ((M.Climbing || M.ClimbExiting) && t < 16f)
             {
                 t += Time.deltaTime; f++; if (pass == 1 && t >= outAt) C.TestCut = true; if (pass == 2 && t >= outAt) C.TestDrop = true; if (held) w.Move = new Vector2(0f, 1f);
+                if (shots != null && shotPick != null) /* with ANIM2_SHOT: toes, hips and walker every frame, in the log */ { var tl9 = M.Anim.GetBoneTransform(HumanBodyBones.LeftToes).position; var tr9 = M.Anim.GetBoneTransform(HumanBodyBones.RightToes).position; var hp9 = M.Anim.GetBoneTransform(HumanBodyBones.Hips).position; Debug.Log($"ANIM2TRACE t {t:0.000} clip {(M.ClimbNow != null ? M.ClimbNow.name : "-")} {M.ClimbTime:0.00} exit {M.ClimbExiting} toeL y {tl9.y:0.00} z {tl9.z:0.00} toeR y {tr9.y:0.00} z {tr9.z:0.00} hips y {hp9.y:0.00} z {hp9.z:0.00} walker y {w.transform.position.y:0.00} z {w.transform.position.z:0.00}"); }
                 Watch(M.ClimbExiting ? "the last blend" : M.ClimbNow != null ? "'" + M.ClimbNow.name + "'" : "-");
                 CamStep();
                 if (f > 3 && (!In(head.position) || !In(hips.position))) r.OutS += Time.deltaTime; r.Hip = Mathf.Min(r.Hip, M.FloorHip); r.HipAt = M.FloorHipAt; if (f > 0) r.HipV = Mathf.Max(r.HipV, Mathf.Abs(M.FloorHip - hipWas)); hipWas = M.FloorHip;
-                if (shots != null && t >= nextShot) { if (shotSide) Still(shots + "_side", shot, true); Still(shots, shot++); nextShot += shotStep; }
+                if (shots != null && t >= nextShot) { if (shotSide) { squareYaw = shotPick != null && M.ClimbNow != null ? M.ClimbYaw : squareYaw; Still(shots + "_side", shot, true); } Still(shots, shot++); nextShot += shotStep; }
                 yield return null;
             }
             r.BackS = t; var ak = heldOn && held ? new Vector2(0f, 1f) : afterKey; var pBack = w.transform.position; w.Move = ak; for (int k = 0; k < (heldOn && held ? 60 : ak != Vector2.zero ? 30 : 20) && pass == 0; k++) { t += Time.deltaTime; f++; w.Move = ak; Watch(afterKey != Vector2.zero ? "a move key after control came back" : "after control came back"); yield return null; } w.Move = Vector2.zero; if (heldOn && held) r.WalkedCm = Flat(w.transform.position - pBack).magnitude * 100f; if (ak != Vector2.zero) yield return Frames(40);
@@ -197,6 +199,7 @@ namespace GE.Survival.Playground.EditorTools
             {
                 int k = Mathf.RoundToInt((b.H - 0.4f) / 0.2f); if (quick && !(k % 5 == 1 && (b.Row == 0 || b.Row == 2 || b.Row == 5 || b.Row == 8))) continue; if (!string.IsNullOrEmpty(pick) && !b.Name.Contains(pick)) continue;
                 var r = new Res(); string shots = b.Row == 2 && k == 6 ? "block_1p6_toward20" : b.Row == 5 && k == 10 ? "block_2p4_away20" : b.Row == 8 && k == 8 ? "block_2p0_side20" : b.Row == 0 && k == 14 ? "block_3p2" : null; if (shots == null && shotPick != null && b.Name == shotPick) shots = "pick_" + b.Name.Replace(" ", "_").Replace(".", "p");
+                if (R.jumpTo > 0f && b.H < R.jumpTo - 0.01f) { yield return JumpOn(b, false, shots); yield return JumpOn(b, true, null); continue; } // ANIM-3: a low top is taken by the jump: its own lines
                 yield return Try(new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward, r, 0, 0f, shots); Log(Line(b.Name, r));
                 Check(b.Name, r, true, r.Started ? PlaygroundYard.TopAt(b, r.End.x, r.End.z - b.ZFront) : float.NaN);
                 if (r.Started) { var r2 = new Res(); heldKey = true; heldOn = b.Dir == 2 && PlaygroundYard.DepthOf(b.H, b.Tilt, b.Dir) < 1f; /* a top tilted away that is under 1 m from its edge to where it meets the ground */ yield return Try(new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward, r2); heldKey = heldOn = false; if (r2.WalkedCm > 15f) fails.Add($"{b.Name}, key held: walks on {r2.WalkedCm:0} cm with the key still held after the climb (limit 15: the top ends within 1 m, the key must be let go first)"); Log(Line(b.Name + ", key held", r2)); Check(b.Name + ", key held", r2, true, r2.Started ? PlaygroundYard.TopAt(b, r2.End.x, r2.End.z - b.ZFront) : float.NaN);
@@ -247,7 +250,7 @@ namespace GE.Survival.Playground.EditorTools
             foreach (var s in PlaygroundYard.Shapes)
             {
                 if (!all && !s.Name.Contains(pick)) continue;
-                var r = new Res(); string shots = s.Name.Contains("2 levels") ? "built_2_levels" : s.Name.Contains("3 levels") ? "built_3_levels" : s.Name.StartsWith("RockSlot") ? "rock_" + s.Name.Replace("RockSlot_", "").Replace(", ", "_").Replace(" ", "_") : null;
+                var r = new Res(); string shots = s.Name.Contains("2 levels") ? "built_2_levels" : s.Name.Contains("3 levels") ? "built_3_levels" : s.Name.StartsWith("RockSlot") ? "rock_" + s.Name.Replace("RockSlot_", "").Replace(", ", "_").Replace(" ", "_") : s.Name == "stair model, from its side" ? "stair_side" : null;
                 yield return Try(s.At, s.Face, r, 0, 0f, shots); Log(Line(s.Name, r)); Check(s.Name, r, false); if (r.Started) outs.Add((s.Name, s.At, s.Face));
                 if (r.Started) { var r2 = new Res(); heldKey = true; yield return Try(s.At, s.Face, r2); heldKey = false; Log(Line(s.Name + ", key held", r2)); Check(s.Name + ", key held", r2, true); }
             }
