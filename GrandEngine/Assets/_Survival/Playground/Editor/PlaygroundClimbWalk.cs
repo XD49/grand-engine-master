@@ -1,0 +1,87 @@
+using System.Collections;
+using System.Collections.Generic;
+using GE.Survival.AnimMix;
+using UnityEngine;
+
+namespace GE.Survival.Playground.EditorTools
+{
+    // ANIM-2f: walking with no climb key (section 8). Two things seen with real keys on the laptop:
+    //   a. W held off the top of a 6 m face of 65 degrees: he must not stop under the edge with his legs in the block;
+    //   b. W held into the low rocks: toes and knees must not jump.
+    //   Per run: the most a hand, toe or knee moves in a frame, how deep a bone gets inside the shape and for how long, where he ends.
+    public static partial class PlaygroundClimb
+    {
+        sealed class WalkMeas
+        {
+            readonly PlaygroundHost h; readonly LedgeFind.Query q; readonly Transform[] b; readonly Vector3[] prev; bool have; string trPrev = "";
+            static readonly string[] Name = { "left hand", "right hand", "left toe", "right toe", "left knee", "right knee", "hips", "head" };
+            public float T, Jump, In, InS, StillS, HandsS; public string JumpAt = "", InAt = "", Dbg = ""; public Vector3 StillAt; Vector3 last; int dbgN;
+            public WalkMeas(PlaygroundHost host)
+            {
+                h = host; var a = h.Mix.Anim; q = h.Climber.Query(); last = h.Player.transform.position;
+                b = new[] { a.GetBoneTransform(HumanBodyBones.LeftHand), a.GetBoneTransform(HumanBodyBones.RightHand), a.GetBoneTransform(HumanBodyBones.LeftToes), a.GetBoneTransform(HumanBodyBones.RightToes), a.GetBoneTransform(HumanBodyBones.LeftLowerLeg), a.GetBoneTransform(HumanBodyBones.RightLowerLeg), a.GetBoneTransform(HumanBodyBones.Hips), a.GetBoneTransform(HumanBodyBones.Head) };
+                prev = new Vector3[b.Length];
+            }
+            float Depth(Vector3 p) => LedgeFind.Ray(q, p + Vector3.up * 1.5f, Vector3.down, 3f, out var hit) ? Mathf.Max(0f, -Vector3.Dot(p - hit.point, hit.normal)) : 0f;
+            public void Step(bool keyDown)
+            {
+                float dt = Time.deltaTime; T += dt; float deep = 0f; string who = "";
+                for (int i = 0; i < b.Length; i++)
+                {
+                    var p = b[i].position;
+                    if (have && i < 6) { float d = (p - prev[i]).magnitude * 100f; if (d > Jump) { Jump = d; JumpAt = $"{Name[i]} at {T:0.00} s"; } if (d > 15f && dbgN < 2) { dbgN++; Dbg += $"\n      {Name[i]} {d:0.0} cm at {T:0.00} s | before: {trPrev}\n      | at: {h.Mix.Trace}"; } }
+                    prev[i] = p; if (i >= 2) { float u = Depth(p); if (u > deep) { deep = u; who = Name[i]; } }
+                }
+                have = true; trPrev = h.Mix.Trace;
+                if (deep > 0.1f) InS += dt; if (deep > In) { In = deep; InAt = $"{who} at {T:0.00} s"; }
+                var wp = h.Player.transform.position; bool still = keyDown && (wp - last).magnitude < 0.02f * dt; last = wp; // under 2 cm/s with the key down
+                if (still) { StillS += dt; StillAt = wp; } else if (StillS < 1f) StillS = 0f;
+                if (h.Mix.OnHands) HandsS += dt;
+            }
+        }
+        static Collider gateFace;
+        // the same 6 m face of 65 degrees as the free-climb lane's (CLIMB-1), stood at the same place when that lane is not in this build
+        static void Face65(out Vector3 foot, out float run)
+        {
+            const float H = 6f, X = 14f, Z = -38.5f, W = 4.5f, Top = 3f; run = H / Mathf.Tan(65f * Mathf.Deg2Rad); foot = new Vector3(X, 0f, Z);
+            if (GameObject.Find("face 65") || gateFace) return;
+            float z1 = run, z2 = run + Top, w = W * 0.5f, zb = -0.5f / Mathf.Tan(65f * Mathf.Deg2Rad); var v = new List<Vector3>(); var t = new List<int>();
+            void Quad(Vector3 p, Vector3 q, Vector3 r, Vector3 s) { int n = v.Count; v.Add(p); v.Add(q); v.Add(r); v.Add(s); t.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 }); }
+            Vector3 a0 = new Vector3(-w, -0.5f, zb), a1 = new Vector3(w, -0.5f, zb), c0 = new Vector3(-w, H, z1), c1 = new Vector3(w, H, z1), d0 = new Vector3(-w, H, z2), d1 = new Vector3(w, H, z2), e0 = new Vector3(-w, -0.5f, z2), e1 = new Vector3(w, -0.5f, z2);
+            Quad(a0, c0, c1, a1); Quad(c0, d0, d1, c1); Quad(d0, e0, e1, d1); Quad(e0, a0, a1, e1); Quad(a0, e0, d0, c0); Quad(a1, c1, d1, e1);
+            var go = new GameObject("face 65 (gate)"); go.transform.position = foot; var mesh = new Mesh { name = "face 65" }; mesh.SetVertices(v); mesh.SetTriangles(t, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh; var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var mc = go.AddComponent<MeshCollider>(); mc.convex = true; mc.sharedMesh = mesh; gateFace = mc;
+        }
+        static IEnumerator WalkRun(PlaygroundHost h, string nm, Vector3 at, float yaw, float secs, WalkMeas m, string shots)
+        {
+            var w = h.Player; h.Input.enabled = false; w.Move = Vector2.zero; w.Teleport(at + Vector3.up * 0.05f, yaw); h.Camera.ResetView(yaw); yield return Frames(40); float t = 0f, next = secs / 8f; int shot = 0;
+            while (t < secs) { t += Time.deltaTime; h.Camera.Yaw = yaw; w.Yaw = yaw; w.Move = new Vector2(0f, 1f); m.Step(true); if (shots != null && t >= next && shot < 8) { Still("2f_" + shots, shot); Still("2f_side_" + shots, shot++, true); next += secs / 8f; } yield return null; }
+            w.Move = Vector2.zero; yield return Frames(20);
+        }
+        static void WalkLine(PlaygroundHost h, string nm, WalkMeas m, string ends)
+        {
+            Log($"{nm,-44} | {ends} | most in a frame {m.Jump:0.0} cm ({m.JumpAt}) | deepest in the shape {m.In * 100f:0} cm ({m.InAt}), over 10 cm for {m.InS:0.00} s | still with the key down {m.StillS:0.0} s | on his hands {m.HandsS:0.0} s{m.Dbg}");
+            if (m.Jump > 15f) fails.Add($"{nm}: {m.JumpAt} moves {m.Jump:0.0} cm in one frame (limit 15)");
+            if (m.In > 0.1f && m.InS > 0.3f) fails.Add($"{nm}: {m.InAt} is {m.In * 100f:0} cm inside the shape, over 10 cm for {m.InS:0.00} s (limit 10 cm)");
+        }
+        static IEnumerator Walks(PlaygroundHost h, string pick)
+        {
+            if (!string.IsNullOrEmpty(pick) && !"2f walks".Contains(pick)) yield break;
+            Log(""); Log("== 8. walking with no climb key (2f): W held off the top of the 6 m face of 65 degrees, and W held into the rocks ==");
+            var w = h.Player; Face65(out var foot, out float run); yield return Frames(3);
+            foreach (var (name, z, yaw) in new[] { ("down its face", foot.z + run + 1.5f, 180f), ("off its back", foot.z + run + 1.5f, 0f) })
+            {
+                var m = new WalkMeas(h); string nm = "2f walk off the top of face 65, " + name; yield return WalkRun(h, nm, new Vector3(foot.x, 6f, z), yaw, 8f, m, yaw > 90f ? "face65" : null);
+                var p = w.transform.position; WalkLine(h, nm, m, $"ends {p.y:0.00} m up, {(yaw > 90f ? foot.z + run - p.z : p.z - (foot.z + run + 3f)):0.00} m past the edge");
+                if (p.y > 0.3f && p.y < 5.7f) fails.Add($"{nm}: he ends {p.y:0.00} m up on the face (stopped {m.StillS:0.0} s with the key down at {6f - m.StillAt.y:0.00} m under the top): neither on the top nor at the foot");
+            }
+            foreach (var s in PlaygroundYard.Shapes)
+            {
+                if (!s.Name.StartsWith("RockSlot")) continue; float yaw = Mathf.Atan2(s.Face.x, s.Face.z) * Mathf.Rad2Deg;
+                var m = new WalkMeas(h); string nm = "2f W held into " + s.Name; yield return WalkRun(h, nm, s.At - s.Face * 1.5f, yaw, 5f, m, s.Name.Contains("Waist, front") ? "rock" : null);
+                var p = w.transform.position; WalkLine(h, nm, m, $"ends {p.y:0.00} m up, {Vector3.Dot(p - s.At, s.Face):0.00} m past where the climb key is tried");
+            }
+        }
+    }
+}
