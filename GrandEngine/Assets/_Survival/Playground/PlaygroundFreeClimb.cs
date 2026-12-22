@@ -34,6 +34,15 @@ namespace GE.Survival.Playground
             var kb = Keyboard.current; if (kb != null && Host.Input.enabled && kb.nKey.wasPressedThisFrame) Climb.Gear = !Climb.Gear;
         }
 
+        // CLIMB-1c: the three shapes the generated land does not have, in the same strip: a sharp ridge (3 m, both sides 60 degrees), a spire that ends in a point, a wall that ends under an overhang of 115 degrees
+        public static readonly Vector3 RidgeFoot = new Vector3(0f, 0f, FootZ), SpireFoot = new Vector3(44.5f, 0f, FootZ), OverhangFoot = new Vector3(50.5f, 0f, FootZ); public const float RidgeH = 3f, SpireH = 4.6f, SpireDeg = 80f, UnderH = 3.4f;
+        void Extra(Transform root, Material rock)
+        {
+            float r = RidgeH / Mathf.Tan(60f * Mathf.Deg2Rad), b = 0.5f / Mathf.Tan(60f * Mathf.Deg2Rad); Prism(root, "ridge 60", RidgeFoot.x, 4.5f, new[] { new Vector2(FootZ - b, -0.5f), new Vector2(FootZ + r, RidgeH), new Vector2(FootZ + 2f * r + b, -0.5f) }, rock); Sign(root, "ridge 60°", RidgeFoot + new Vector3(0f, 0.04f, -1.6f), 0.7f);
+            Prism(root, "overhang, wall", OverhangFoot.x, 4f, new[] { new Vector2(FootZ, -0.5f), new Vector2(FootZ, UnderH), new Vector2(FootZ + 3f, UnderH), new Vector2(FootZ + 3f, -0.5f) }, rock); float o = 1.6f * Mathf.Tan(25f * Mathf.Deg2Rad); Prism(root, "overhang 115", OverhangFoot.x, 4f, new[] { new Vector2(FootZ, UnderH), new Vector2(FootZ - o, UnderH + 1.6f), new Vector2(FootZ + 3f, UnderH + 1.6f), new Vector2(FootZ + 3f, UnderH) }, rock); Sign(root, "overhang 115°", OverhangFoot + new Vector3(0f, 0.04f, -1.6f), 0.7f);
+            float h = SpireH / Mathf.Tan(SpireDeg * Mathf.Deg2Rad), g = h + 0.5f / Mathf.Tan(SpireDeg * Mathf.Deg2Rad); var c = new Vector3(SpireFoot.x, 0f, FootZ + h); var top = c + Vector3.up * SpireH; var q = new[] { new Vector3(-g, -0.5f, -g), new Vector3(-g, -0.5f, g), new Vector3(g, -0.5f, g), new Vector3(g, -0.5f, -g) }; var v = new List<Vector3>(); var t = new List<int>(); for (int i = 0; i < 4; i++) { t.AddRange(new[] { v.Count, v.Count + 1, v.Count + 2 }); v.Add(c + q[(i + 1) % 4]); v.Add(top); v.Add(c + q[i]); }
+            t.AddRange(new[] { v.Count, v.Count + 2, v.Count + 1, v.Count, v.Count + 3, v.Count + 2 }); for (int i = 0; i < 4; i++) v.Add(c + q[i]); Solid(root, "spire", v, t, rock); Sign(root, "spire, no top", SpireFoot + new Vector3(0f, 0.04f, -1.6f), 0.7f);
+        }
         void Lane()
         {
             var root = new GameObject("Free climb lane (CLIMB-1)").transform; root.SetParent(transform, false);
@@ -46,18 +55,27 @@ namespace GE.Survival.Playground
                 else { float w = (f.W - f.Gap) * 0.5f; Wedge(root, f.Name + ", left", f.X - (f.Gap + w) * 0.5f, w, f.Deg, rock); Wedge(root, f.Name + ", right", f.X + (f.Gap + w) * 0.5f, w, f.Deg, rock); }
                 Sign(root, $"{f.Deg:0}°" + (f.Gap > 0f ? "  gap 1 m" : ""), new Vector3(f.X, 0.04f, FootZ - 1.6f), 0.9f);
             }
-            Sign(root, "FREE CLIMB  (N: climbing gear)", new Vector3(22f, 0.04f, FootZ - 3.2f), 0.9f); signMat.SetTexture("_BaseMap", font.material.mainTexture); Font.textureRebuilt += Rebuilt;
+            Extra(root, rock); Sign(root, "FREE CLIMB  (N: climbing gear)", new Vector3(22f, 0.04f, FootZ - 3.2f), 0.9f); signMat.SetTexture("_BaseMap", font.material.mainTexture); Font.textureRebuilt += Rebuilt;
         }
         void Rebuilt(Font f) { if (f == font && signMat) signMat.SetTexture("_BaseMap", f.material.mainTexture); }
         void OnDestroy() { Font.textureRebuilt -= Rebuilt; }
         static void Wedge(Transform root, string name, float x, float w, float deg, Material mat)
         {
-            float run = deg >= 89.5f ? 0f : FaceH / Mathf.Tan(deg * Mathf.Deg2Rad), x0 = x - w * 0.5f, x1 = x + w * 0.5f, z0 = FootZ, z1 = FootZ + run, z2 = z1 + Top; const float b = -0.5f; float zb = z0 + b * (deg >= 89.5f ? 0f : 1f / Mathf.Tan(deg * Mathf.Deg2Rad));
-            var side = new[] { new Vector2(zb, b), new Vector2(z1, FaceH), new Vector2(z2, FaceH), new Vector2(z2, b) }; var v = new List<Vector3>(); var t = new List<int>();
+            float run = deg >= 89.5f ? 0f : FaceH / Mathf.Tan(deg * Mathf.Deg2Rad), z0 = FootZ, z1 = FootZ + run, z2 = z1 + Top; const float b = -0.5f; float zb = z0 + b * (deg >= 89.5f ? 0f : 1f / Mathf.Tan(deg * Mathf.Deg2Rad));
+            Prism(root, name, x, w, new[] { new Vector2(zb, b), new Vector2(z1, FaceH), new Vector2(z2, FaceH), new Vector2(z2, b) }, mat);
+        }
+        /// <summary>A solid with this side view (z, y), the front foot first, going up the front and down the back; w wide</summary>
+        static void Prism(Transform root, string name, float x, float w, Vector2[] side, Material mat)
+        {
+            int k = side.Length; float x0 = x - w * 0.5f, x1 = x + w * 0.5f; var v = new List<Vector3>(); var t = new List<int>();
             void Quad(Vector3 p, Vector3 q, Vector3 r, Vector3 s) { int i = v.Count; v.Add(p); v.Add(q); v.Add(r); v.Add(s); t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 }); }
-            Vector3 At(int i, float xx) => new Vector3(xx, side[i % 4].y, side[i % 4].x);
-            for (int i = 0; i < 4; i++) Quad(At(i, x0), At(i + 1, x0), At(i + 1, x1), At(i, x1));
-            Quad(At(0, x0), At(3, x0), At(2, x0), At(1, x0)); Quad(At(0, x1), At(1, x1), At(2, x1), At(3, x1));
+            Vector3 At(int i, float xx) => new Vector3(xx, side[i % k].y, side[i % k].x);
+            for (int i = 0; i < k; i++) Quad(At(i, x0), At(i + 1, x0), At(i + 1, x1), At(i, x1));
+            int a0 = v.Count; for (int i = 0; i < k; i++) v.Add(At(i, x0)); int a1 = v.Count; for (int i = 0; i < k; i++) v.Add(At(i, x1)); for (int i = 1; i < k - 1; i++) { t.AddRange(new[] { a0, a0 + i + 1, a0 + i }); t.AddRange(new[] { a1, a1 + i, a1 + i + 1 }); }
+            Solid(root, name, v, t, mat);
+        }
+        static void Solid(Transform root, string name, List<Vector3> v, List<int> t, Material mat)
+        {
             var m = new Mesh { name = name }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds();
             var go = new GameObject(name); go.transform.SetParent(root, false); go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = mat; var c = go.AddComponent<MeshCollider>(); c.convex = true; c.sharedMesh = m;
         }

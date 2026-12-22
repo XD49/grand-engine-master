@@ -124,7 +124,7 @@ namespace GE.Survival.AnimMix
         void Update()
         {
             if (!bound && !Gear) return; if (!Bind()) return; float dt = Time.deltaTime; // nothing is made before the gear is first put on
-            if (dt <= 0f) return; Stow(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
+            if (dt <= 0f) return; overT = Now == Mode.Over ? 0f : overT + dt; Stow(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
             if (Now == Mode.Off)
             {
                 if (fade > 0f) { fade = Mathf.Max(0f, fade - dt / Mathf.Max(0.02f, fadeDur)); UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); }
@@ -175,7 +175,7 @@ namespace GE.Survival.AnimMix
             p = n = Vector3.zero; why = null; var feet = Player.transform.position; var q = Q;
             if (!LedgeFind.Ray(q, feet + Vector3.up * 0.5f - dir * 0.1f, dir, S.attachReach + 0.1f, out var lo)) return false;
             float d1 = Deg(lo.normal); if (d1 < WalkTop) return false; if (d1 > S.overhangDeg) { why = $"overhang ({d1:0} deg)"; return false; }
-            var into = -MixClimber.Flat(lo.normal).normalized; if (Vector3.Angle(into, dir) > S.attachAngle) return false;
+            var into = -MixClimber.Flat(lo.normal).normalized; if (Vector3.Angle(into, dir) > S.attachAngle) { why = "not facing it"; return false; }
             float far = S.attachReach + 0.25f + (S.minFace - 0.5f) / Mathf.Max(0.3f, Mathf.Tan(Mathf.Min(d1, 89f) * Mathf.Deg2Rad));
             bool tall = LedgeFind.Ray(q, feet + Vector3.up * S.minFace - dir * 0.1f, dir, far, out var hi) && Deg(hi.normal) >= WalkTop;
             if (!tall)
@@ -200,10 +200,10 @@ namespace GE.Survival.AnimMix
         // ---- moving ----
         void Climb(Vector2 m, float dt)
         {
-            if (outW < 1f) { Skid(dt); return; } // he takes hold first: a way out from the middle of it is a pop
+            if (outW < 1f || OnEdge) { Skid(dt); return; } // he takes hold first: a way out from the middle of it is a pop
             var u = U; var r = R; Note = $"on the wall: {FaceDeg:0} deg"; if (Aside(ref m)) return;
-            if (m.y > 0f && AtCrest(ref m)) return;
-            if (Now != Mode.On) return; Stuck(ref m, dt); if (Now != Mode.On) return;
+            bool upKey = m.y > 0f; if (upKey && Narrow()) { noTop = true; m = Vector2.zero; Note = "too narrow to hold"; Way = "too narrow for his hands: he shakes his head"; } else if (upKey && AtCrest(ref m)) return;
+            if (Now != Mode.On) return; Stuck(ref m, upKey, dt); if (Now != Mode.On) return;
             if (m.y < 0f && AtGround(Mathf.Abs(m.y))) return;
             if (m.x != 0f)
             {
@@ -273,6 +273,8 @@ namespace GE.Survival.AnimMix
                 return false;
             }
             // laid back: he climbs on over the crest until what is under him can be walked or crawled
+            // a sharp ridge: no more face for his hands and no ground past it to climb on to
+            if (!Probe(P + u * 0.95f, N, out _) && !Probe(P + u * 0.75f, N, out _)) { var fw = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; bool flat = false; for (float d = 0.3f; d < 1.7f && !flat; d += 0.2f) flat = LedgeFind.Down(Q, Hips + fw * d + Vector3.up * 1.2f, 2.6f, out _, out var gn, out _) && Deg(gn) < wt; if (!flat) { m.y = 0f; Note = "cannot get up here: a sharp ridge"; if (NoTop()) return true; } }
             return FaceDeg < wt + 12f && Walkable(0.25f, 1.1f, out var g) && Keeps(g) && Stand(g, "over the laid-back crest");
         }
         void TopOut(Vector3 feet, Vector3 fwd, LedgeRules keep)
@@ -444,15 +446,16 @@ namespace GE.Survival.AnimMix
             float dt = Mathf.Max(1e-4f, Time.deltaTime); if (topping && !(Now == Mode.Off && Mix.Climbing && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb braced to crouch")) TopOver(); footW = topping ? 1f : Mathf.MoveTowards(footW, 0f, dt / 0.2f); if (Now == Mode.Off && fade <= 0f && footW <= 0f && limbW <= 0f && poseT >= poseDur && !taking) return; var T = Mix.transform; plainP = T.position; plainR = T.rotation; tilted = true;
             // taking hold: every joint goes from how it was last drawn (the aim's bend and the hands on the rifle end in one frame under this) to the clip's pose
             if (poseT < poseDur) { float k = Mathf.SmoothStep(0f, 1f, poseT / poseDur); poseT += dt; for (int i = 0; i < bone.Length; i++) bone[i].localRotation = Quaternion.Slerp(pose0[i], bone[i].localRotation, k); }
-            if (Now != Mode.Off) { lastTilt = Quaternion.Slerp(Quaternion.identity, Tilt(), Ease); T.rotation = lastTilt * wantRot; T.position += Want() - hips.position; shown = hips.position; limbW = Ease; }
-            else { var h = hips.position; T.rotation = Quaternion.Slerp(Quaternion.identity, lastTilt, Mathf.SmoothStep(0f, 1f, fade)) * T.rotation; T.position += h - hips.position + (taking ? OutOf() : Vector3.zero); shown = h; limbW = Mathf.MoveTowards(limbW, 0f, dt / 0.15f); if (limbW <= 0f && footW <= 0f) return; }
-            for (int i = 0; i < 4; i++) Limbs(limb[i], dt);
+            if (Now != Mode.Off) { lastTilt = full ? Quaternion.Slerp(Lean(), Tilt(), Ease) : Quaternion.Slerp(Quaternion.identity, Tilt(), Ease); T.rotation = lastTilt * wantRot; T.position += Want() - hips.position; if (full && (upBy > 0f || nodA > 0f || eW[1] > 0f)) { var lift = LiftBy(); T.position += lift; } shown = hips.position; limbW = Ease; }
+            else { if (taking) EdgeRead(); var h = hips.position; T.rotation = (taking ? Lean() : Quaternion.Slerp(Quaternion.identity, lastTilt, Mathf.SmoothStep(0f, 1f, fade))) * T.rotation; T.position += h - hips.position + (taking ? OutOf() : Vector3.zero); if (taking) { var lift = LiftBy(); T.position += lift; } /* LiftBy turns him too: its place is read after it */ shown = h; limbW = Mathf.MoveTowards(limbW, 0f, dt / 0.15f); if (limbW <= 0f && footW <= 0f) { EdgeHands(); return; } }
+            for (int i = 0; i < 4; i++) Limbs(limb[i], dt); EdgeHands();
         }
         // a limb the clip holds still is held on the real surface; one that moves goes with the clip, kept out of the surface. Every change is eased from where the limb is
         void Limbs(Limb l, float dt)
         {
             float limbW = l.Hand ? this.limbW : Mathf.Max(this.limbW, footW); if (limbW <= 0f) return;
             var m = l.Tip.position; float off = l.Hand ? S.wristOff : S.toeOff; bool real = Probe(m, N, out var h, S.reachMax) && Vector3.Dot(h.point - m, N) < S.reachMax + 0.2f; var on = real ? h.point + h.normal * off : m;
+            if (!real && l.Hand && full && Now == Mode.On && inT < 2f) for (float s = 0.08f; s < 0.95f && !real; s += 0.08f) if (Probe(m - U * s, N, out var hs, S.reachMax) && Vector3.Dot(hs.point - m, N) < S.reachMax + 0.2f) { real = true; h = hs; on = h.point + h.normal * off; } // just under the edge his next hold would be above it
             if (!l.Have) { l.Prev = m; l.Out = m; l.Have = true; l.Planted = false; l.N = N; } float v = (m - l.Prev).magnitude / dt; l.Prev = m; l.Wait -= dt; bool drag = Now == Mode.Slide;
             bool want = Now != Mode.Off && Now != Mode.Push && Now != Mode.Over && !drag && real && l.Wait <= 0f && v < (l.Planted ? S.plantSpeed * 1.4f : S.plantSpeed);
             if (l.Planted && (l.Pt - m).magnitude > S.plantReach + (on - m).magnitude) { want = false; l.Wait = S.plantS; }
@@ -483,7 +486,7 @@ namespace GE.Survival.AnimMix
         // ---- the view ----
         void View(float dt)
         {
-            if (!Cam || S.viewDegS <= 0f) return; float d = Mathf.DeltaAngle(Cam.Yaw, yaw); if (viewIn) { if (Mathf.Abs(d) < 8f) viewIn = false; else { viewV = Mathf.MoveTowards(viewV, Mathf.Clamp(Mathf.Abs(d) * 6f, 40f, full ? 220f : 600f), full ? 2500f : 5000f * dt); Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d), viewV * dt); return; } } viewV = 0f; if (Mathf.Abs(d) <= S.viewOffDeg) return;
+            if (!Cam || S.viewDegS <= 0f) return; float d = Mathf.DeltaAngle(Cam.Yaw, yaw); if (viewIn) { if (Mathf.Abs(d) < 8f) viewIn = false; else { viewV = Mathf.MoveTowards(viewV, Mathf.Clamp(Mathf.Abs(d) * 6f, 40f, full ? 220f : 600f), (full ? 1200f : 5000f) * dt); Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d), viewV * dt); return; } } viewV = 0f; if (Mathf.Abs(d) <= S.viewOffDeg) return;
             Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d) - S.viewOffDeg, S.viewDegS * dt);
         }
     }

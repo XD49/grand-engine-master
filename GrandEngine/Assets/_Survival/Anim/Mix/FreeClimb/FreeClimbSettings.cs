@@ -30,7 +30,7 @@ namespace GE.Survival.AnimMix
 
         [Header("Taking hold")]
         [Tooltip("The move key held into the face this long, s; within this angle of it, deg; from this far, m (body's middle to face)")] public float attachHoldS = 0.15f;
-        public float attachAngle = 50f, attachReach = 0.95f;
+        public float attachAngle = 60f, attachReach = 0.95f;
         [Tooltip("The blend from standing onto the wall, s")] public float attachS = 0.35f;
 
         [Header("Moving")]
@@ -56,9 +56,9 @@ namespace GE.Survival.AnimMix
         public float pushUp = 1.0f;
 
         [Header("Stamina")]
-        [Tooltip("Spent a second: holding still; moving")] public float drainHold = 2.5f;
-        public float drainMove = 8f;
-        [Tooltip("Spent by one lunge")] public float lungeCost = 15f;
+        [Tooltip("Spent a second: holding still; moving")] public float drainHold = 2f;
+        public float drainMove = 6.5f;
+        [Tooltip("Spent by one lunge")] public float lungeCost = 12f;
         [Tooltip("The drain is multiplied by these; 1 = off (the Lead sets them): the first as it is while it feels colder than 0 C; the second comes in from 5 m/s of wind and is in full at 15")] public float coldMul = 1f;
         public float windMul = 1f;
         [Tooltip("Out of stamina he slides down at this speed, m/s; reached in this long, s")] public float slideSpeed = 2.5f;
