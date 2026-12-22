@@ -201,3 +201,4 @@
 - [Selling: cuts + tax](selling-cuts-and-tax.md) — 12-20: Steam 30%, Unity no share; plan as fully taxed in Thailand; Tripo + base mesh licences unchecked
 - [Watcher walk verdict 12-20](watcher-walk-verdict-12-20.md) — likes mood, right direction; hull = first shelter, real fires that die through the night, no Alt keys in test panels
 - [First night: fire + shelter](first-night-fire-and-shelter.md) — 12-20 DECIDED: hull alone freezes, fire alone freezes, hull + fed fire survives
+- [Free climb by gear](free-climb-by-gear.md) — 12-22 DECIDED: any-angle climbing unlocked by climbing gear; bare hands keep walk/hands/ledge limits

@@ -1442,3 +1442,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - New mannequin ignores MoveBody.Hands (walks upright on 42-50); Mixamo has no clip in our set. Mixamo SIGNED OUT on home Chrome, Google asks password: director must sign in; then fetch Running Crawl, Crawling, Crawling Backwards, Standing To Crawl, Crawl To Stand.
 - LD-ROCK-1 ordered from Level Designer: Rock_Waist/Mid/Tall grey boxes for the playground.
 - OPEN, asked director: free climbing at any angle unlocked by climbing gear (Lead view; ice/loose snow refused until later tool) vs from the start like BotW. BotW research given (stamina only limit, rain slip, gear = faster, simple stick-to-surface animation). Not decided, nothing ordered.
+
+## Update 315 (12-22)
+- Director DECIDED "Unlock by gear": free climbing any angle via climbing gear (memory free-climb-by-gear). Not built; plan after ANIM-2.
+- Mixamo signed in again; Running Crawl / Crawling / Crawling Backwards copied untracked into coder5 worktree ArtSource/.../Singles_14/crawl/ for Coder 5 to import + commit (message queued).
+- ANIM-1q still waits for Play off on the laptop (Coder 2).
