@@ -44,7 +44,8 @@ namespace GE.Survival.Move
         // read-outs (gates)
         public int Climbs { get; private set; }
         public int Dives { get; private set; }
-        public int Jumps { get; private set; }
+        public int Jumps { get; private set; } /// <summary>ANIM-3: in the air from a jump (not from walking off an edge)</summary>
+        public bool InJump => jumpAir;
         [System.NonSerialized] public bool NoJump; // the body is on a climb or on its hands (the animation driver sets it)
         float jumpT = -9f; bool jumpAir; Vector3 jumpPush; float jumpPushY;
         /// <summary>The speed up that carries a body this high against this gravity, m/s</summary>

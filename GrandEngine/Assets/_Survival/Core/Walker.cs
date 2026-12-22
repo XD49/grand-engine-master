@@ -60,6 +60,8 @@ namespace GE.Survival.Core
         public float SprintShare; // 0..1 how much of a sprint we are in (the camera reads it)
 
         CharacterController cc; Vector3 flatVel; float vy;
+        /// <summary>ANIM-3: he hangs or climbs over a gap: the body stays where it is (no walk, no gravity). Without it the hidden body fell on under a climb begun in the air</summary>
+        public bool Held; public int HeldFrames { get; private set; }
         public Vector3 FlatVelocity => flatVel; // the walked velocity before gravity
         public void Jump(float up) { vy = up; arc = false; }
         // ANIM-3 (director 12-23, a jump that hangs): this jump has its own gravity while he goes slower up or down than softV: softG
@@ -157,6 +159,7 @@ namespace GE.Survival.Core
             bool sprinting = Sprint && m.y > 0.1f;
             float top = (sprinting ? s.sprintSpeed : s.walkSpeed) * SpeedFactor;
             var want = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y) * top;
+            if (Held) { HeldFrames++; flatVel = Vector3.zero; vy = 0f; arc = false; Speed = 0f; return; }
             float rate = Mathf.Max(s.walkSpeed, s.sprintSpeed) / Mathf.Max(0.01f, s.accelTime);
             float turn = s.turnSpeedDeg;
             if (Rules != null)

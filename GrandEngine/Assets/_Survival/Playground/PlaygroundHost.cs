@@ -72,6 +72,7 @@ namespace GE.Survival.Playground
             Chunks.Build(Ground, settings.generation.chunkSize, Look, settings.groundMaterial);
             Signs(root);
             PlaygroundYard.Build(root, (s, at, rot, h) => Text(root, s, at, rot, h));
+            { int gl = Course.Lanes.FindIndex(l => l.Name == FirstLane); if (gl >= 0) PlaygroundYard.Gaps(root, Course.Lanes[gl].X, (x, z) => Course.Data.SurfaceHeight(x, z), (s, at, rot, h) => Text(root, s, at, rot, h)); }
             Fence(root);
             signMat.SetTexture("_BaseMap", font.material.mainTexture);
             Player.Ground = Ground; Camera.SnowTop = (x, z) => Ground.SurfaceHeight(x, z);
