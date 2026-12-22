@@ -217,9 +217,20 @@ namespace GE.Survival.AnimMix
             if (over) sup = one;
             CutOK = (down || over) && hips.position.y - sup > 0.45f && !Mix.ClimbJoining && Mix.ClimbTime > 0.1f;
             float u = Vector3.Dot(Mix.ClimbLocal(hips.position), c.into) - c.face; bool hasFace = c.face > -50f;
-            DropOK = !CutOK && !down && !Mix.ClimbJoining && (!hasFace || u < 0.05f) && hips.position.y - Ground.SurfaceHeight(hips.position.x, hips.position.z) > 0.3f;
+            // ANIM-1p: all of him is on the surface he ends on: both feet near it and his hips over it (a foot may still be settling). From here there is nothing to let go of: back cuts like any move
+            float hs = SupportAt(hips.position); bool landed = Mathf.Abs(sl - sr) < 0.1f && Mathf.Abs(hs - sl) < 0.1f && tl.position.y - sl < 0.2f && tr.position.y - sr < 0.2f && tl.position.y - sl > -0.1f && tr.position.y - sr > -0.1f && hips.position.y - hs > 0.3f;
+            // where a let-go would put the capsule: under his hips, clear of the wall. ANIM-1p: if that is on the block (his hips are over the top) there is nothing to let go of: no let-go there
+            var dropInto = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into; var dropAt = hips.position; dropAt.y = Mathf.Min(tl.position.y, tr.position.y) - 0.02f;
+            if (hasFace && u > -0.35f) dropAt -= dropInto * (u + 0.35f);
+            dropAt.y = Mathf.Max(dropAt.y, Ground.SurfaceHeight(dropAt.x, dropAt.z) + 0.02f); bool dropOnBlock = SupportAt(dropAt) > Ground.SurfaceHeight(dropAt.x, dropAt.z) + 0.1f;
+            // ANIM-1p: just outside the block the capsule still caught its edge and he stood there instead of falling (the freehang, let go at 1.3 s): it goes out till its whole width is clear
+            if (!dropOnBlock) { float rad = Player.Controller.radius + 0.06f; for (int i = 0; i < 12 && SupportAt(dropAt + dropInto * rad) > Ground.SurfaceHeight(dropAt.x, dropAt.z) + 0.1f; i++) dropAt -= dropInto * 0.05f; }
+            DropOK = !landed && !dropOnBlock && !Mix.ClimbJoining && Mix.ClimbTime > 0.4f && (!hasFace || u < 0.05f) && hips.position.y - Ground.SurfaceHeight(hips.position.x, hips.position.z) > 0.3f;
             var kb = Keyboard.current; bool play = Input.enabled && kb != null;
-            bool drop = TestDrop || (play && kb.sKey.isPressed), cut = TestCut || Player.Move.sqrMagnitude > 0.25f || (play && (kb.spaceKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame));
+            // ANIM-1p: S / back lets go while any part of him is still off the surface he ends on (both feet are not down on it yet), also when the cut is on offer; forward, sideways or a dodge cut the tail.
+            // With all of him on it, back cuts like any move
+            bool back = TestDrop || (play && kb.sKey.isPressed);
+            bool cut = TestCut || (!back && Player.Move.sqrMagnitude > 0.25f) || (back && landed) || (play && (kb.spaceKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame)), drop = back && !landed;
             float face = Heading(Flat(hips.forward));
             if (CutOK && cut)
             {
@@ -229,10 +240,7 @@ namespace GE.Survival.AnimMix
             }
             if (DropOK && drop)
             {
-                var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into; var hipsWas = hips.position; var rotWas = Mix.transform.rotation; var p = hips.position; p.y = Mathf.Min(tl.position.y, tr.position.y) - 0.02f;
-                if (hasFace && u > -0.35f) p -= into * (u + 0.35f); // the capsule clear of the wall
-                p.y = Mathf.Max(p.y, Ground.SurfaceHeight(p.x, p.z) + 0.02f);
-                { float top = SupportAt(p); if (top < hips.position.y - 0.3f) p.y = Mathf.Max(p.y, top + 0.02f); } // ANIM-1o: his hips are over the top (most of the way onto the box): he lets go onto the top, not into the block under it
+                var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into; var hipsWas = hips.position; var rotWas = Mix.transform.rotation; var p = dropAt;
                 if (standBlock && !standBlock.GetComponent<Collider>()) standBlock.AddComponent<BoxCollider>();
                 Drops++; OutNote = $"let go at {Mix.ClimbTime:0.00} s of '{c.name}', {p.y - Ground.SurfaceHeight(p.x, p.z):0.00} m up"; Chain.Add(c.name + " -> let go (the drop key)");
                 Player.Teleport(p, face); ClearOfBlock(face); Mix.ReleaseClimb(hipsWas, face, s.climbDropS, rotWas); ExitCount++; DropOK = CutOK = false;
@@ -247,6 +255,13 @@ namespace GE.Survival.AnimMix
                 if (!Physics.ComputePenetration(cc, Player.transform.position, Player.transform.rotation, bc, bc.transform.position, bc.transform.rotation, out var d, out float dist) || dist < 0.001f) return;
                 d.y = 0f; if (d.magnitude < 0.2f) return; Player.Teleport(Player.transform.position + d.normalized * (dist + 0.03f), yaw); Physics.SyncTransforms(); ClearedCm = Mathf.Max(ClearedCm, dist * 100f);
             }
+        }
+        // ANIM-1p: the walker put on the stand's top near its front edge, no climb (for the plain walk off the far side)
+        public bool PutOnTop(float yaw)
+        {
+            if (!standBlock) return false; if (Mix.Climbing) Mix.EndClimb(); if (!standBlock.GetComponent<Collider>()) standBlock.AddComponent<BoxCollider>();
+            var b = standBlock.GetComponent<Renderer>().bounds; var f = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float ext = Mathf.Abs(f.x) * b.extents.x + Mathf.Abs(f.z) * b.extents.z;
+            var p = b.center - f * (ext - 0.5f); p.y = b.max.y + 0.02f; Physics.SyncTransforms(); Player.Teleport(p, yaw); Camera.ResetView(yaw); Mix.Snap(yaw); Mix.CamReset(); return true;
         }
         public float ClearedCm; public bool InBlock() { var bc = standBlock ? standBlock.GetComponent<BoxCollider>() : null; var cc = Player.GetComponent<CharacterController>(); if (!bc || !cc) return false; Physics.SyncTransforms(); return Physics.ComputePenetration(cc, Player.transform.position, Player.transform.rotation, bc, bc.transform.position, bc.transform.rotation, out var d, out float dist) && dist > 0.02f && new Vector2(d.x, d.z).magnitude > 0.5f; }
         void Say(string note) { ExitNote = note; Chain.Add(note); }

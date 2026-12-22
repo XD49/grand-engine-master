@@ -2,6 +2,43 @@
 
 Coder 5, 2026-12-20. Branch `claude/coder5-anim-34c05c`. The main game scene is not touched.
 
+## ANIM-1p (Lead, 12-22: Coder 2's windowed check of 1o; the hand, the late cut, the keys, the walk-off)
+
+Stopped early on the Lead's word: the director's decisions (rifle on his back, one shared top-out) replace item 1, so this is 1p as far as it got. ANIM-1q follows.
+
+**Gaps first**
+- Gate red on two old lines: wall up, a foot jumps 3.5 cm at a hand-over (limit 3); climb down, a foot slides 8.1 cm in a blend (limit 5).
+- Climb-down slide (item 6): not fixed. Cause found: after the last blend the left toe goes 9 cm flat and 6 cm down from where the step put it to where this idle really stands. The step aims at the idle's stored toe places and they do not fit this end (he ends turned 83 degrees and pushed 15 cm clear of the block). Holding the feet until the body settled did not change it; taken out again.
+- Right hand (item 1): low hand does NOT look honest. At 0.5 s the rifle stands upright over the top, and late in the pull its goal is up to 44 cm above the top (the arm kept under 90% straight cannot reach down to it). Default is plant full (1m). The switch is in MixSettings (`climbTopHandMode`) and on the bench slider "to top, right hand". It goes away in 1q.
+- A let-go from height: his hips leave the bottom of the picture for up to 0.10 s in the first 0.3 s, and up to 0.15 s in the fall after; the real camera moves up to 20.3 cm a frame in the fall. The gate now writes these down and does not fail them when he falls more than 0.5 m, because a plain walk off the same block is far worse (next point). That is my call; say if it must stay red.
+- Not checked in a window by me. Batch runs only.
+
+**Item 4, walk off the far side: it is the normal follow camera, not the hand-back.** Plain walk off the block with no climb before: real camera 105.2 cm in one frame (freehang block, fell 2.42 m) and 105.8 cm (wall up block, fell 3.87 m). After a cut: 106.5 and 104.8 cm. The walker moved 16.5 cm that frame and the camera target was 0.0 cm off the walker. Hips out of the picture 0.37 to 0.52 s in all four. Core question for the Lead; nothing changed.
+
+**Item 2, cuts and let-gos at every time.** The gate now takes the cut every 0.2 s across its window and the let-go every 0.3 s, and measures toes, hands and knees against the hips for 0.5 s after. Worst over all times (limit 15 cm):
+
+| climb | cuts tried | worst limb, cut | let-gos tried | worst limb, let-go |
+|---|---|---|---|---|
+| to top | 9 | 10.4 cm | 7 | 9.6 cm |
+| box | 16 | 9.7 cm | 2 | 11.9 cm |
+| freehang | 4 | 7.7 cm | 9 | 12.6 cm |
+| wall up | 8 | 9.1 cm | 13 | 14.2 cm |
+| wall down | 4 | 12.9 cm | 14 | 13.5 cm |
+| down | 14 | 10.4 cm | 3 | 11.8 cm |
+
+Real camera on every cut: 11.1 cm at most, never out of the picture. Before the fixes the scan found box 46.5 cm (cut 2.32 s), wall up 63.1 cm (cut 4.33 s), down 16.9 cm, and let-gos of 31 to 59 cm. What was wrong:
+- A foot still in the air from the change of clip just before started its new step from where the old step was going, not from where it was. That was the late box cut and the wall up cut.
+- A let-go was offered with his hips already over the top and a leg hanging below: the capsule went onto the block and the leg snapped. No let-go there now (box let-go window is 1.18 to 1.72 s, was to 2.37).
+- On the freehang the let-go put the capsule just outside the block but near enough to catch its edge: he stood on the edge. It now goes out till its whole width is clear.
+- No let-go in the first 0.4 s (inside the start blend: 31 cm on the left hand).
+- Cut blend 0.18 -> 0.22 s, let-go blend 0.22 -> 0.26 s. This brought item 5 (to top let-go, left hand 15.6 cm) to 9.6 cm.
+
+**Item 3, keys.** S / back is let go while any part of him is below or on the edge, and it is never a cut there. "On top" means both toes on the surface he ends on and his hips over it; from there S cuts like any move. Move-forward and dodge cut as before.
+
+**Item 1b, doing the hand properly (no build).** The clip is authored for a top with something to hold about 0.6 m in from the edge: the right hand reaches forward and pulls on it. On a flat block there is nothing there, so any fix in code either pins the hand to the edge with a straight arm (plant full) or lets it wave. Two honest ways: Art/LD put a lip or rail 0.6 m in on climbable ledges, which fits the clip but marks every ledge; or the tail of this clip is replaced by a top-out made for a flat edge. The second is what the director has now chosen (braced hang to crouch, crouch to stand), and it is the better one: one top-out for every tall climb and no rail in the world.
+
+**Proof.** Sheets of climb to top from the game camera, one per hand setting: `anim1_p_sheet_to_top_plant_full.png`, `anim1_p_sheet_to_top_plant_then_release.png`, `anim1_p_sheet_to_top_low_hand.png`. Gate: `anim1_gate.txt`, exits with every cut and let-go time: `anim1i_climb_exits.txt`.
+
 ## ANIM-1o (Lead, 12-22: Coder 2's windowed check of 1n; the camera was not fixed)
 
 Gaps first.

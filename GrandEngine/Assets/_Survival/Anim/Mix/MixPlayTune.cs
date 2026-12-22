@@ -82,6 +82,7 @@ namespace GE.Survival.AnimMix
             Add("climb", "surface-aware (0: the flat offset alone)", 0f, 1f, () => x.climbSurface ? 1f : 0f, v => x.climbSurface = v > 0.5f, "0");
             Add("climb", "turns flat from this far off the surface, m", 0.2f, 0.9f, () => x.climbFar, v => x.climbFar = v);
             Add("climb", "fully flat within this of the surface, m", 0.05f, 0.6f, () => x.climbNear, v => x.climbNear = v);
+            Add("climb", "to top, right hand: 0 plant full, 1 plant then release, 2 low hand", 0f, 2f, () => x.climbTopHandMode, v => x.climbTopHandMode = Mathf.RoundToInt(v), "0");
             Add("climb", "pushed out of the surface", 0f, 1f, () => x.climbPushOut ? 1f : 0f, v => x.climbPushOut = v > 0.5f, "0");
             Add("roll", "forward clip: 0 auto (running dive), 1 dive, 2 running dive, 3 stand to roll, 4 sprint roll", 0f, 4f, () => x.rollForward, v => x.rollForward = Mathf.Round(v), "0");
             Add("roll", "timing: 1 the clip's own, 0 the game's dive", 0f, 1f, () => x.rollOwnTiming ? 1f : 0f, v => x.rollOwnTiming = v > 0.5f, "0");

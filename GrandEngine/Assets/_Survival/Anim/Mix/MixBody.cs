@@ -114,9 +114,10 @@ namespace GE.Survival.AnimMix
         public bool PinnedL => pinL.On && !pinL.Step; public bool PinnedR => pinR.On && !pinR.Step; public bool SteppingL => pinL.On && pinL.Step && pinL.T < pinL.Dur; public bool SteppingR => pinR.On && pinR.Step && pinR.T < pinR.Dur;
         public void PinFoot(bool left, Vector3 toe) { var t = left ? toeL : toeR; var k = new Pin { On = true, To = toe, From = toe, W = t && (t.position - toe).magnitude < 0.04f ? 1f : (left ? pinL.W : pinR.W) }; if (left) pinL = k; else pinR = k; } // at the toe already: held in full at once
         static float Smoother(float x) { x = Mathf.Clamp01(x); return x * x * x * (x * (x * 6f - 15f) + 10f); }
+        // ANIM-1p: a foot still in the air from the step before starts the new step where it is, not where that step was going (a cut just after a change of clip threw the toe 46 to 59 cm in one frame)
         public void StepFoot(bool left, Vector3 toe, float dur, float lift, Vector3? from = null) // from: where the toe is now, when the walker has just been moved (ANIM-1m: read off the bone it was wrong by that move, and the leg was thrown up for the blend)
         {
-            var t = left ? toeL : toeR; var was = left ? pinL : pinR; var k = new Pin { On = true, Step = true, To = toe, From = was.On && was.W > 0.5f ? was.To : from ?? (t ? t.position : toe), Dur = Mathf.Max(0.05f, dur), Lift = lift, W = 1f }; k.Dur = Mathf.Max(k.Dur, 0.3f + Mathf.Abs(k.To.y - k.From.y) * 0.6f + new Vector2(k.To.x - k.From.x, k.To.z - k.From.z).magnitude * 0.9f); // a long way up takes longer than the blend // it begins where the toe is: held in full at once
+            var t = left ? toeL : toeR; var was = left ? pinL : pinR; var k = new Pin { On = true, Step = true, To = toe, From = was.On && was.W > 0.5f && !(was.Step && was.T < was.Dur) ? was.To : from ?? (t ? t.position : toe), Dur = Mathf.Max(0.05f, dur), Lift = lift, W = 1f }; k.Dur = Mathf.Max(k.Dur, 0.3f + Mathf.Abs(k.To.y - k.From.y) * 0.6f + new Vector2(k.To.x - k.From.x, k.To.z - k.From.z).magnitude * 0.9f); // a long way up takes longer than the blend // it begins where the toe is: held in full at once
             if (left) pinL = k; else pinR = k;
         }
         void Pins()
@@ -174,6 +175,7 @@ namespace GE.Survival.AnimMix
         }
         // ---- ANIM-1m: the hands on the real ledge ----
         struct HandPlant { public float W; public Vector3 Prev, To; public bool Have, HaveTo; }
+        public float LowHandOverTop; // ANIM-1p: the highest the low hand's goal got over the top, m
         HandPlant plantL, plantR; public float PlantL => plantL.W; public float PlantR => plantR.W; public int PlantNoReach { get; private set; } public float PlantShort; // how far out of the arm's reach the told hold got, m (0 = reached all the way)
         void HandPlants()
         {
@@ -193,7 +195,20 @@ namespace GE.Survival.AnimMix
                 float reach = Vector3.Distance(arm.position, fore.position) + Vector3.Distance(fore.position, hand.position), far = Vector3.Distance(arm.position, tw);
                 // ANIM-1o (Lead): only while the edge is within reach with the elbow still bent; past that the plant fades out and the clip's hand goes on
                 want = far < reach * (k.W > 0f ? s.climbTopHandReach : s.climbTopHandReach - 0.04f); blendS = want ? s.climbTopHandS : s.climbTopHandOutS;
-                if (want) { to = k.HaveTo && k.W > 0f ? Vector3.Lerp(k.To, tw, 1f - Mathf.Exp(-dt / 0.08f)) : tw; k.HaveTo = true; PlantShort = Mathf.Max(PlantShort, far - reach); }
+                if (s.climbTopHandMode == 0) { want = true; blendS = s.climbTopHandS; to = k.HaveTo && k.W > 0f ? Vector3.Lerp(k.To, tw, 1f - Mathf.Exp(-dt / 0.08f)) : tw; k.HaveTo = true; PlantShort = Mathf.Max(PlantShort, far - reach); } // plant full (1m)
+                else if (s.climbTopHandMode == 2)
+                {   // ANIM-1p, low hand: the edge while it is in reach; else he presses on the nearest point of the top (his shoulder over it) or of the front face (his shoulder under it or out from it); the elbow stays bent
+                    const float Bent = 0.9f; var goal = tl;
+                    if (!want)
+                    {
+                        float si = Vector3.Dot(sh, climb.into); var onTop = flat + side * s.climbTopHandSide + climb.into * Mathf.Max(climb.face + 0.08f, si) + Vector3.up * (climb.top + 0.04f);
+                        var onFace = flat + side * s.climbTopHandSide + climb.into * (climb.face - 0.04f) + Vector3.up * Mathf.Min(sh.y - 0.15f, climb.top - 0.06f);
+                        goal = sh.y > climb.top + 0.1f && (onTop - sh).magnitude <= (onFace - sh).magnitude ? onTop : onFace;
+                    }
+                    var gw = climbAt + climbRot * goal; var dg = gw - arm.position; if (dg.magnitude > reach * Bent) gw = arm.position + dg.normalized * reach * Bent;
+                    want = true; blendS = s.climbTopHandS; to = k.HaveTo && k.W > 0f ? Vector3.Lerp(k.To, gw, 1f - Mathf.Exp(-dt / 0.1f)) : gw; k.HaveTo = true; LowHandOverTop = Mathf.Max(LowHandOverTop, ToClimb(to).y - climb.top);
+                }
+                else if (want) { to = k.HaveTo && k.W > 0f ? Vector3.Lerp(k.To, tw, 1f - Mathf.Exp(-dt / 0.08f)) : tw; k.HaveTo = true; PlantShort = Mathf.Max(PlantShort, far - reach); }
                 else if (k.HaveTo && k.W > 0f) { var d = k.To - arm.position; if (d.magnitude > reach * s.climbTopHandReach) to = arm.position + d.normalized * reach * s.climbTopHandReach; } // fading: the goal comes with the shoulder, the elbow never locks
                 k.Have = false;
             }
@@ -616,7 +631,7 @@ namespace GE.Survival.AnimMix
                 }
             }
             Thumbs();
-            ikW = Mathf.MoveTowards(ikW, (off && !(rolling && !Dead)) || !RifleOn ? 0f : s.leftHand * (rolling ? (rollMirror ? 0f : Mathf.Clamp01(s.rollLeftHand)) : 1f), Time.deltaTime / (sinceClimb < 0.6f ? 0.4f : 0.2f)); // ANIM-1o: after a climb the left hand goes back to the fore-end slower and eased (it has a metre to go: 0.2 s straight was 25 cm in a frame)
+            ikW = Mathf.MoveTowards(ikW, (off && !(rolling && !Dead)) || !RifleOn ? 0f : s.leftHand * (rolling ? (rollMirror ? 0f : Mathf.Clamp01(s.rollLeftHand)) : 1f), Time.deltaTime / (sinceClimb < 0.8f ? 0.5f : 0.2f)); // ANIM-1o: after a climb the left hand goes back to the fore-end slower and eased (it has a metre to go: 0.2 s straight was 25 cm in a frame)
             if (Rifle && handL && armL && foreL && ikW > 0.001f)
             {
                 var goal = Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown); var rot = Rifle.rotation * s.leftRot;
@@ -641,7 +656,7 @@ namespace GE.Survival.AnimMix
                         goal = sock - rot * Vector3.Scale(knuckleL, handL.lossyScale);
                     }
                 }
-                TwoBone(armL, foreL, handL, Vector3.Lerp(handL.position, goal, sinceClimb < 0.6f ? Mathf.SmoothStep(0f, 1f, ikW) : ikW));
+                TwoBone(armL, foreL, handL, Vector3.Lerp(handL.position, goal, sinceClimb < 0.8f ? Mathf.SmoothStep(0f, 1f, ikW) : ikW));
                 if (s.leftSocket && s.elbowDown > 0f)
                 {
                     // the elbow under the gun: the arm is swung about the shoulder-wrist line toward straight down
