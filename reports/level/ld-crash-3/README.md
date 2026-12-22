@@ -9,7 +9,7 @@ The director decided: no change to the cold rule, the wind or the clock (a 10-mi
 - Placeholders from the Lead: walking 1.7 m/s, 3 s a pick-up, 6 s a search.
 - My guesses: 6 s an axe cut and 3 cuts a crate (3 pieces of wood); 1 health a second once the bar is empty; no carry limit.
 
-**What lies out there tonight: 54 things, all in the open**
+**What lies out there tonight: 58 things, all in the open (54 plus 4 thrown ammo cases)**
 - **Wood, 77 pieces in all:**
   - 20 loose wreck pieces, 3 s each;
   - 19 crates and pallets to cut with the axe, 18 s for 3 pieces each: the pallet spill (7), the ramp crates (4), 5 thrown crates, the hold crate and 2 cabin floor sections.
@@ -31,12 +31,25 @@ The director decided: no change to the cold rule, the wind or the clock (a 10-mi
   - The finds lie farther out: the kit bags, the tail locker, and the galley 16 m past F3.
 - **Fires dying on the way back:** as in updates 3 and 4. F8 goes out first (21:30), and F3 glows red and cold after 22:40. An outing that ends at a dead fire turns a safe trip into a greedy one.
 
+**First-night action (director 12-22: small, winnable by anyone)**
+- **He wakes with the rifle and about two magazines.**
+- **Patrol 1 (3-5 weak units)** comes at about 21:10, about a minute of play after he wakes. It comes by route A, from the north-east past F7 and F6, so it is in front of him as he wakes facing the nose. He sees it in the fire light before it reaches him.
+- **Maybe a slightly bigger group** comes at about 23:00. It takes route B (from the east, past F10) or route C (up the skid trail, past F8, F5 and F3, lit all the way). Nothing attacks after midnight.
+- **Ammo:** 5 places, 6 s each to open. They are the hold (an ammo case below fight spot 1), the tail locker, and thrown cases to the north-east, east and south-west, all outside the rings.
+- **Fight spot 1, on the hold's roof:**
+  - About 3 m up (a guess), with the hull for cover and an ammo case below it. It overlooks routes A and B.
+  - It is 10 m outside F1's ring, so a 20 s fight there costs about a third of his warmth bar.
+- **Fight spot 2, behind the torn engine:** inside F3's ring, so it is warm, but it is low and only works until 22:40. He has to choose height or warmth.
+- **How a fight pulls him from the fire:** the good spot is in the cold, and the fallen units and the ammo cases lie past the rings. After a fight he is tempted to gather ammo while he is already cold. A fight plus one more ammo case is the greedy outing.
+
 **How hard it reads (simulated on this plan, with the real loss and refill)**
-- **Careful player:** turns back at the first shiver. He ends the evening with 8 wood and 3 coats and loses no health. About 3 pieces of wood keep the hull fire to dawn (a fed piece burns 3.3-3.8 h), so 8 is a good pile.
-- **Greedy player:** stays for one more every time and comes back with an empty bar. He ends with 13 wood and 3 coats, loses about 6 health, and lives.
+- **Careful player:** turns back at the first shiver. He ends the evening with 4 wood and 6 finds (one of them ammo) and loses no health. About 3 pieces of wood keep the hull fire to dawn (a fed piece burns 3.3-3.8 h). With ammo out there, the careful player takes fewer pieces of wood than in the first run (8).
+- **Greedy player:** stays for one more every time and comes back with an empty bar. He ends with 12 wood and 4 finds, loses about 6 health, and lives.
 - **Greed buys little, because the refill (1.75 a second) is as slow as the loss.** That matches the director's "it doesn't need to be that hard".
 
 **Cons first**
+- **Patrol timing:** "a few minutes after waking" does not fit, because the whole evening is 3 min 20 s of play. I put patrol 1 at about 1 minute. The 20 s fight and the 3 m roof are guesses.
+- **The simulation leaves the fights out:** each one would cut an outing.
 - **The evening is short:** 200 s of play, which is 3 to 5 outings. The choice comes up only a few times. Most of the 10-minute night is spent in the hull, where blizzard outings last about 18 s (shivering starts 31-35 m out, one way).
 - **The lesson is mild:** a greedy player loses 6 health. The fright comes from coming back to a dead fire, not from the cold.
 - **Guesses:**
@@ -50,6 +63,8 @@ The director decided: no change to the cold rule, the wind or the clock (a 10-mi
   - measured pick-up, search and cut times;
   - health lost a second at 0;
   - whether a coat slows the loss;
+  - the patrol units' speed, health and damage, so that the fight stays short and winnable;
+  - whether he can mantle onto the hold's roof;
   - a carry limit, or none;
   - the crash fire lives set with smallOutHours in this plan's order, with no log fires on the crash fires.
 - **From Art:** one kit-bag prop. The rest is today's debris, moved.
