@@ -12,6 +12,21 @@ namespace GE.Survival.Playground.EditorTools
     // climb as before; Space in the air at an edge within reach takes the edge.
     public static partial class PlaygroundClimb
     {
+        // ANIM-3 (director 12-23): Space at a low top is the normal jump: he must land on the top and no part may go through the block. No key, and W held from before
+        static IEnumerator JumpOn(PlaygroundYard.Block b, bool held, string shots)
+        {
+            var h = H; var w = h.Player; var C = h.Climber; var M = h.Mix; var act = w.GetComponent<MoveAct>(); string nm = b.Name + (held ? ", key held" : "");
+            h.Input.enabled = false; w.Move = Vector2.zero; w.Sprint = false; w.Teleport(new Vector3(b.X, 0.05f, b.ZFront - 0.55f), 0f); h.Camera.ResetView(0f); yield return Frames(45);
+            int j0 = act ? act.Jumps : 0, s0 = C.Starts; var m = new WalkMeas(h); var mv = held ? new Vector2(0f, 1f) : Vector2.zero; w.Yaw = 0f; w.Move = mv; C.TestDir = Vector3.forward; C.TestKey = true; yield return null; w.Move = mv; yield return null;
+            float t = 0f, onT = -1f, peak = 0f, sNext = 0f; int sn = 0; string states = "";
+            while (t < 1.6f) { t += Time.deltaTime; w.Move = mv; m.Step(true); if (!states.EndsWith(M.State)) states += (states == "" ? "" : " > ") + M.State; peak = Mathf.Max(peak, w.transform.position.y); if (onT < 0f && t > 0.1f && w.Grounded) onT = t; if (onT >= 0f && t > onT + 0.5f) break;
+                if (shots != null && framesDir != null && t >= sNext) { sNext += 0.05f; squareYaw = 0f; Still(shots + "_side", sn++, true); } yield return null; }
+            w.Move = Vector2.zero; var e = w.transform.position; float top = PlaygroundYard.TopAt(b, e.x, e.z - b.ZFront); bool on = e.z > b.ZFront && Mathf.Abs(e.y - top) < 0.12f;
+            Log($"{nm,-42} | the jump | lands {(onT < 0f ? "never" : $"{onT:0.00} s")} | up {peak:0.00} m | ends {e.z - b.ZFront:0.00} m past the face, {e.y:0.00} m up (top {top:0.00}) | jumps {(act ? act.Jumps - j0 : 0)}, climbs {C.Starts - s0} | states {states} | biggest move in a frame {m.Jump,5:0.0} cm ({m.JumpAt}) | in the shape {m.In * 100f,4:0.0} cm, over 10 cm for {m.InS:0.00} s{(m.In > 0.05f ? " (" + m.InAt + ")" : "")}");
+            if (!act || act.Jumps - j0 != 1) fails.Add($"{nm}: {(act ? act.Jumps - j0 : 0)} jumps (1 wanted)"); if (C.Starts != s0) fails.Add($"{nm}: a climb started (a low top is a jump)"); if (!on) fails.Add($"{nm}: he does not end on the top ({e.z - b.ZFront:0.00} m past the face, {e.y:0.00} m up, top {top:0.00})");
+            if (m.Jump > 15f) fails.Add($"{nm}: {m.JumpAt} moves {m.Jump:0.0} cm in one frame (limit 15)"); if (m.In > 0.15f || m.InS > 0.15f) /* the fall pose has his toes 8 cm under his feet: on a top tilted toward him they read 11-14 cm in it for about 0.1 s */ fails.Add($"{nm}: {m.InAt} is {m.In * 100f:0.0} cm inside the block, over 10 cm for {m.InS:0.00} s");
+            yield return Frames(20);
+        }
         static IEnumerator Jumps(PlaygroundHost h, string pick)
         {
             if (!string.IsNullOrEmpty(pick) && !"3 jump".Contains(pick)) yield break;

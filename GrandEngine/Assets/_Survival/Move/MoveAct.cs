@@ -44,14 +44,15 @@ namespace GE.Survival.Move
         public int Dives { get; private set; }
         public int Jumps { get; private set; }
         [System.NonSerialized] public bool NoJump; // the body is on a climb or on its hands (the animation driver sets it)
-        float jumpT = -9f; bool jumpAir;
+        float jumpT = -9f; bool jumpAir; Vector3 jumpPush;
         /// <summary>The speed up that carries a body this high against this gravity, m/s</summary>
         public static float JumpSpeed(float heightM, float gravity) => Mathf.Sqrt(2f * Mathf.Max(0f, heightM) * Mathf.Max(0.01f, gravity));
         /// <summary>ANIM-3: a plain jump from the ground. The walk goes on in the air; the fall rules judge the landing as any other.</summary>
-        public bool Jump(string binding)
+        /// <param name="heightM">over 0: this high instead of jumpM (a low top in front: just the lift it needs)</param> <param name="push">with no move key held he is carried this way in the air, m/s (onto the low top)</param>
+        public bool Jump(string binding, float heightM = 0f, Vector3 push = default)
         {
             if (!w || Now != Act.None || Held || NoJump || settings.jumpM <= 0f || !w.Grounded || Time.time - jumpT < settings.jumpAgainS || Time.time < KnockedUntil) return false;
-            jumpT = Time.time; jumpAir = true; LastBinding = binding; Jumps++; w.Jump(JumpSpeed(settings.jumpM, w.Settings != null ? w.Settings.gravity : 20f)); return true;
+            jumpT = Time.time; jumpAir = true; jumpPush = push; LastBinding = binding; Jumps++; w.Jump(JumpSpeed(heightM > 0f ? heightM : settings.jumpM, w.Settings != null ? w.Settings.gravity : 20f)); return true;
         }
         public int Refusals { get; private set; }
         public int ClimbTooHigh { get; private set; }  // Space at a face higher than climbMaxM: no climb
@@ -82,7 +83,7 @@ namespace GE.Survival.Move
         {
             if (!w) return;
             if (Now != Act.None) { jumpAir = false; Step(); return; }
-            if (jumpAir) { if ((w.Grounded && Time.time - jumpT > 0.1f) || Time.time - jumpT > 3f || NoJump) jumpAir = false; else if (settings.jumpReach > 1f && cc && cc.enabled) cc.Move(w.FlatVelocity * ((settings.jumpReach - 1f) * Time.deltaTime)); }
+            if (jumpAir) { if ((w.Grounded && Time.time - jumpT > 0.1f) || Time.time - jumpT > 3f || NoJump) jumpAir = false; else if (cc && cc.enabled) { if (jumpPush != Vector3.zero && w.Move.sqrMagnitude < 0.01f) cc.Move(jumpPush * Time.deltaTime); else if (settings.jumpReach > 1f) cc.Move(w.FlatVelocity * ((settings.jumpReach - 1f) * Time.deltaTime)); } }
             var kb = Keyboard.current; if (!InputOn || kb == null || Held) return;
             if (kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero) Dive(d, "Left Ctrl"); return; }
             if (kb.spaceKey.wasPressedThisFrame) Space();

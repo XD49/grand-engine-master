@@ -13,6 +13,8 @@ namespace GE.Survival.AnimMix
         public bool World; public MoveAct Act; public MoveBody Body;
         public System.Func<float, float, float> FirmY, SnowTopY; // over the height grid: the firm support, the loose snow's top (null: the walker's support)
         public LedgeFind.Ledge LastLedge; public LedgeFind.Drop LastDrop; public string WorldNote { get; private set; } = "";
+        /// <summary>ANIM-3: the last Space found a top under ledge.jumpTo in front: it was a jump</summary>
+        public bool LowTop { get; private set; }
         public int Starts { get; private set; } public int AirCatches { get; private set; } public int Refused { get; private set; } public bool TestKey; public Vector3 TestDir;
         public float HandErrCm { get; private set; } public string HandErrAt { get; private set; } = ""; public float HandsW { get; private set; } public float SlopeDeg { get; private set; } public bool HandsTopNow { get; private set; }
         float downH, viewTurned; public System.Func<float> ViewYaw; /* 2c2: the camera's yaw now, for the view to end behind him */ public System.Action<float> TurnView; // ANIM-2b: the host turns the camera's yaw by this many degrees (the view goes round with him on the edge)
@@ -149,10 +151,12 @@ namespace GE.Survival.AnimMix
         public bool Key(Vector3 held, bool down = false)
         {
             var fwd = held != Vector3.zero ? held : Flat(Mix.transform.forward).normalized; var feet = Player.transform.position;
+            LowTop = false;
             if (Player.Grounded || TestKey) { if (TryUp(feet, fwd) || (down && TryDown(feet, fwd))) { Starts++; tapT = -9f; return true; } }
             else if (S.ledge.airCatch && TryUp(feet, fwd)) { Starts++; AirCatches++; return true; } /* ANIM-3: in the air at an edge within reach: he takes it */
-            if (LastLedge.Verdict != "nothing" || LastDrop.Verdict != "nothing") Refused++;
-            if (Act && Player.Grounded) Act.Jump("Space"); /* ANIM-3: nothing to climb: a jump (the dodge is on Left Ctrl only) */
+            if (!LowTop && (LastLedge.Verdict != "nothing" || LastDrop.Verdict != "nothing")) Refused++;
+            if (Act && Player.Grounded && LowTop) { var R = S.ledge; Act.Jump("Space", Mathf.Max(Act.settings.jumpM, LastLedge.Height + R.jumpClearM), LastLedge.Into * R.jumpPushMs); } /* the same jump, with just the lift the top needs; no move key: carried onto it */
+            else if (Act && Player.Grounded) Act.Jump("Space"); /* ANIM-3: nothing to climb: a jump (the dodge is on Left Ctrl only) */
             return false;
         }
         void Begin(float floorY, float standY) { baseY = floorY; ResetChain(standY); HandErrCm = 0f; HandErrAt = ""; ClearedCm = 0f; HandsTopNow = false; SquareYaw = float.NaN; Mix.ClimbRate = 1f; }
@@ -162,7 +166,8 @@ namespace GE.Survival.AnimMix
         {
             var R = S.ledge; var l = LedgeFind.Find(Query(), feet, fwd); LastLedge = l; LastDrop = new LedgeFind.Drop { Verdict = "nothing" };
             if (!l.Ok) { WorldNote = $"no climb: {l.Verdict}" + (l.Height > 0f ? $" ({l.Height:0.00} m)" : ""); return false; }
-            string name = l.Height < R.boxTo ? (R.hopFromS > 0f && Part("climb hop") != null ? "climb hop" : "climb box") : l.Height < R.topTo ? (R.mantleFromS > 0f && Part("climb low b") != null ? "climb low b" : "climb to top") : l.Height < R.hangTo ? "climb freehang" : "climb wall up";
+            if (R.jumpTo > 0f && l.Height < R.jumpTo) { LowTop = true; WorldNote = $"low top ({l.Height:0.00} m): the jump"; return false; } // ANIM-3 (director 12-23): a low step has no move of its own: the normal jump takes him onto it
+            string name = l.Height < (R.jumpTo > 0f ? 0f : R.boxTo) ? (R.hopFromS > 0f && Part("climb hop") != null ? "climb hop" : "climb box") : l.Height < R.topTo ? (R.mantleFromS > 0f && Part("climb low b") != null ? "climb low b" : "climb to top") : l.Height < R.hangTo ? "climb freehang" : "climb wall up";
             var c = Part(name); var over = Part("climb braced to crouch"); if (c == null || over == null) { WorldNote = "no climb: clip missing"; return false; }
             // 2c: the wall-up walks his feet up a wall: a top with no face under it (a wing plate) is no climb
             if (name == "climb wall up" && R.wallUnder > 0f)

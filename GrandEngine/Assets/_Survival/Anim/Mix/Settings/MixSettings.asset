@@ -516,6 +516,9 @@ MonoBehaviour:
     holdCheck: 1
     standDrop: 0.3
     boxTo: 0.85
+    jumpTo: 0.7
+    jumpClearM: 0.2
+    jumpPushMs: 2.2
     topTo: 1.9
     hangTo: 2.6
     startS: 0.3
