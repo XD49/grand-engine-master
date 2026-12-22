@@ -1583,3 +1583,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - TOKENS, replaces Update 338 plan: director confirmed the free weekly reset refills Fable too, and said "you can put more in Fable". Coder 3, Level Designer and Coder 6 switched to Fable (claude-fable-5-2); Coder 5 already Fable. Run at full quality; when the Fable meter runs out, ask the director to press the free reset (do not wait for 24 Dec evening; one day cannot use 100%; studio burns ~15% of the week per day).
 - Decided 12-22 late: wake stays 20:00; no lead to the hull; cold/wind climb stamina multiplier stays OFF. Field plan (LD-CRASH-3 v5) re-sent, his comments owed.
 - Resume: "Read memory, park note Update 339 + story-v5 tail, continue as Lead."
+
+## Update 340 (12-23)
+- Director: also spend the all-models meter with Opus 5.6 on other things. Started three fresh Opus sessions (paper/prep only, nothing reaches the game without his yes): systems-wreck = local_1da156b4-e28b-4ccd-9142-f3aef4800737 (SYS-WRECK-1, what the wreck finds do, reports/systems/sys-wreck-1/); art-crash-props = local_a24eaf8f-9674-4d32-ac9a-6a29ca00895c (ART-CRASH-1, grey Blender props kit bag/ammo case/locker/crewman, ArtSource/Props/CrashField/v01_grey + reports/art/art-crash-1/, no Tripo); audit-body = local_596af0da-5d57-4747-bf8d-9a74fbb345b1 (AUDIT-BODY-1, read-only: bring playground body into the one world, reports/audit/audit-body-1/).
+- Resume: "Read memory, park note Update 340 + story-v5 tail, continue as Lead."
