@@ -19,7 +19,7 @@ This is a proposal only. Nothing is built into the site or Unity.
   - each crash fire's warmth ring and the hour it goes out;
   - the hop routes, with the cold metres written on each;
   - a badge on each piece saying how far it is in hops.
-- `LD-CRASH-3_night_shrink.png`: the same field at 20:00, 21:00, 22:00 and 23:00. The fires go out from the edge inwards, so the field shrinks toward the nose.
+- `LD-CRASH-3_night_shrink.png`: the same field at 20:00, 22:00, 23:00 and 00:30. The fires go out from the edge inwards, so the field shrinks toward the nose.
 - `LD-CRASH-3_lessons.png`: the two lessons marked on the core of the field, with what he would do if he misread each one.
 - `LD-CRASH-3_stills.png`: two eye-level night stills, one from the wake spot and one from the tail looking back.
 - `reach.json`: the hop counts, routes and sight-line results behind the badges.
