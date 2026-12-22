@@ -1538,3 +1538,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 331 (12-22)
 - Director hand-played the playground (see climb-play-verdict-12-22). Ordered: Coder 5 ANIM-3 (instant low climbs <1 m, mantle 1-1.8 m, knee in wall, jump on Space + dodge only Ctrl, crawl behind a switch; scramble pose work STOPPED); Coder 6: push-off pose on lunges, prototype wall-climb on slopes from 42 deg replacing the crawl (bare hands to 60 default, live settings). Lead owes Mixamo clips when coders name them. Open for director: does the 42-60 band need gear; night length in real minutes; running cost in cold; crash field size.
 - Resume: "Read memory, park note Update 331 + story-v5 tail, continue as Lead."
+
+## Update 332 (12-22)
+- DECIDED: bare hands climb to 60 deg from the start, gear above (see free-climb-by-gear). His "climbed without gear" = Space ledge climb, not a bug.
+- Ten Mixamo clips fetched to coder5 worktree .../Singles_14/anim3/ (Jump, Jumping Up/Down, Running Jump, Falling Idle, Falling To Landing, Hard Landing, Vault Over Box, Climbing A/B). Coder 5 on ANIM-3 (8c8b0f44a = 2f2 ungated, not on laptop). Coder 6 on push-off pose + slope climbing prototype. Laptop still f42696e46.
+- Resume: "Read memory, park note Update 332 + story-v5 tail, continue as Lead."
