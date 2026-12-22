@@ -143,13 +143,13 @@ namespace GE.Survival.AnimMix
             if (busy || MoveAct.Busy) return;
             var kb = Keyboard.current; bool play = Input && Input.enabled && kb != null;
             if (play && kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero && Act) Act.Dive(d, "Left Ctrl"); return; }
-            if (TestKey || (play && kb.spaceKey.wasPressedThisFrame)) { bool test = TestKey; TestKey = false; Key(test && TestDir != Vector3.zero ? Flat(TestDir).normalized : HeldDir()); }
+            if (TestKey || (play && kb.spaceKey.wasPressedThisFrame)) { bool test = TestKey; TestKey = false; Key(test && TestDir != Vector3.zero ? Flat(TestDir).normalized : HeldDir(), test); }
         }
-        /// <summary>The climb key. A ledge in front: up it. A drop in front: down it. Neither: nothing starts (a second tap with a direction held is the dive, as before).</summary>
-        public bool Key(Vector3 held)
+        /// <summary>Space. A ledge in front: up it. Else a jump, at an edge too (director 12-23: Space at a drop tried to climb down when he wanted to jump a hole). down: the climb down is asked for (the gate; in play it is not on Space).</summary>
+        public bool Key(Vector3 held, bool down = false)
         {
             var fwd = held != Vector3.zero ? held : Flat(Mix.transform.forward).normalized; var feet = Player.transform.position;
-            if (Player.Grounded || TestKey) { if (TryUp(feet, fwd) || TryDown(feet, fwd)) { Starts++; tapT = -9f; return true; } }
+            if (Player.Grounded || TestKey) { if (TryUp(feet, fwd) || (down && TryDown(feet, fwd))) { Starts++; tapT = -9f; return true; } }
             else if (S.ledge.airCatch && TryUp(feet, fwd)) { Starts++; AirCatches++; return true; } /* ANIM-3: in the air at an edge within reach: he takes it */
             if (LastLedge.Verdict != "nothing" || LastDrop.Verdict != "nothing") Refused++;
             if (Act && Player.Grounded) Act.Jump("Space"); /* ANIM-3: nothing to climb: a jump (the dodge is on Left Ctrl only) */
