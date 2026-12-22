@@ -1512,3 +1512,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 326 (12-22)
 - Director: axe may cut wreck pieces; crash fires stay as heat stops in a debris field of scattered ship pieces (see story-v5). Ordered: Coder 3 warmth budget in metres + fire burn times; Level Designer LD-CRASH-3 field layout proposal (reports/level/ld-crash-3/).
 - Resume: "Read memory, park note Update 326 + story-v5 tail, continue as Lead."
+
+## Update 327 (12-22)
+- Coder 5: hot fix ANIM-2c2 a32813e84 (flash gone, camera behind him, now lands FACING the wall after drops >=1.4 m, held W 2.6 s) sent to Coder 2 for a DOWN check (merge exactly that commit; not confirmed read). ANIM-2d 4e2b9ec54 planted crawl: limbs slide 0.0 cm, real keys work, but one on/off state (no slope blend), not shown on generated land, gate red 177. Coder 5 cleared, ANIM-2e ordered (gradual hands band, side sheets, Move/ grant: hands speed along slope + stamina down/across, parked list). 
+- Coder 6: CLIMB-1c aba0e946e (red 4 lines; ridge, spire, overhang, hold from top, laptop hand-over reports/climb/climb1c/LAPTOP_HANDOVER_coder2.md). Cleared, CLIMB-1d ordered: merge a32813e84, calm catch camera, cold/wind table. Then Coder 2 hand pass.
+- Coder 3 numbers (note in side-session-notes .../coder3-world-cw-14-layout-numbers.md): one-way to shivering 60-65 m evening, 52-57 m late, 31-35 m blizzard; first 45 min nearly free (-2); running costs no cold and goes 1.55x; from midnight no open fire warms him (only fed fire in hull shelter); fire life set by wood thickness; embers warm 40 min then glow 1.2 h giving nothing; ash never relights; fires make no sound; 3 log fires never die (bigFires 3, smallOutHours in CrashWatchSettings). Last coder3 commit f5ed09373; CW-12, CW-13a pending.
+- Level Designer LD-CRASH-3 (reports/level/ld-crash-3/, 51b0a6f1c + 0a6122a31) used a 25 m placeholder; update 4 ordered in two variants: V1 wide field at real numbers (70 m hops), V2 tight field needing a colder evening. DIRECTOR MUST CHOOSE; also whether running should cost warmth/stamina.
+- Resume: "Read memory, park note Update 327 + story-v5 tail, continue as Lead."
