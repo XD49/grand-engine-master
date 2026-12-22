@@ -39,8 +39,10 @@ namespace GE.Survival.Core
         [Tooltip("Body: under this boom the pivot starts to rise, m")] public float minBoomM = 1.0f;
         [Tooltip("Body: the pivot rises at most this much in a tight spot, m")] public float riseM = 0.6f;
         [Tooltip("5: the camera keeps this far above the snow top, m")] public float snowClearM = 0.15f;
-        [Tooltip("6 (ANIM-2b): a fall. The look-ahead of 1 is level, so falling past a ledge the boom met it all at once (about 1 m in a frame). The fall is looked ahead too: his arc this many seconds on, down to the ground under him; 0 = off (as before). Only off the ground and not rising, or a followed body falling faster than the second, m/s")] public float fallLeadS = 0.6f, fallFromMS = 1.5f;
+        [Tooltip("6 (ANIM-2b): a fall. The look-ahead of 1 is level, so falling past a ledge the boom met it all at once (about 1 m in a frame). The fall is looked ahead too: his arc this many seconds on, down to the ground under him; 0 = off (as before). Only off the ground and not rising, or a followed body falling faster than the second, m/s")] public float fallLeadS = 0.8f, fallFromMS = 1.5f;
         [Tooltip("6: in a fall the boom may come in this fast, m/s (the walk's inMaxMS was a metre short at a 2 to 3 m ledge)")] public float fallInMS = 5.5f;
+        [Tooltip("6: ... and the way in is planned at this share of it: lower = the boom starts earlier and comes in slower (0.7 with a fallLeadS of 0.6 = before ANIM-3: it started late, trailed by 0.2 m and was put in at once at the block, 36 cm in a frame)")] public float fallPlan = 0.4f;
+        [Tooltip("6: ... and gathers that speed at this rate, m/s2")] public float fallAccel = 30f;
         // 7 (ANIM-3, the Lead's grant 12-23): a slot. A wall behind him and a wall in front, nearer together than slotM: the boom has no
         // room, and the old tight spot (rise, the whole side shift) looked past him at the far wall. There the camera goes close behind
         // and above his shoulder and looks down the slot at him. Laid over the pose of 1 to 6 with a weight that is 0 anywhere else.
@@ -67,7 +69,7 @@ namespace GE.Survival.Core
         public float WantDist { get; private set; }
         public int Faded => fades.Count;
 
-        float distNow = -1f, sideNow = 1f, riseNow, orbitNow, lastLookT = -9f; Vector3 lastBody; bool haveBody;
+        float fallRate, distNow = -1f, sideNow = 1f, riseNow, orbitNow, lastLookT = -9f; Vector3 lastBody; bool haveBody;
         float rNow, lastYaw, yawVel; Vector3 bodyVel; bool haveYaw;
 
         void ClipLook(Vector2 d)
@@ -198,8 +200,8 @@ namespace GE.Survival.Core
                 {
                     float t = c.fallLeadS * i / 16f; var bA = body + bodyVel * t + Physics.gravity * (0.5f * t * t); bA.y = Mathf.Max(bA.y, floor);
                     var pvA = bA + Vector3.up * (up + riseNow) + yawC * Vector3.right * right * sideNow;
-                    wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * 0.7f * t);
-                    pvA.x = pivot.x; pvA.z = pivot.z; wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * 0.7f * t); // and straight down (he may lose his way forward in the air)
+                    wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * c.fallPlan * t);
+                    pvA.x = pivot.x; pvA.z = pivot.z; wantD = Mathf.Min(wantD, BoomRoom(pvA, rotC, back, r) + c.fallInMS * c.fallPlan * t); // and straight down (he may lose his way forward in the air)
                 }
             }
             WantDist = wantD;
@@ -209,7 +211,9 @@ namespace GE.Survival.Core
             riseNow = Mathf.Max(0f, Ease(riseNow, riseWant, dt, c.riseM, true));
             if (distNow < 0f) distNow = room0;
             float distWas = distNow; distNow = Ease(distNow, wantD, dt, back);
-            if (fallAhead && distWas > wantD) distNow = Mathf.Min(distNow, Mathf.MoveTowards(distWas, wantD, c.fallInMS * dt));
+            // in a fall the way in gathers speed (fallAccel): whole at once, the first frame of a fall moved the picture 9 cm more than the one before
+            bool fallIn = fallAhead && distWas > wantD; fallRate = fallIn ? Mathf.MoveTowards(fallRate, c.fallInMS, c.fallAccel * dt) : Mathf.MoveTowards(fallRate, 0f, c.fallAccel * dt);
+            if (fallIn) distNow = Mathf.MoveTowards(distWas, wantD, fallRate * dt);
             // never inside a solid: in at once if the eased spot would be
             var want = pivot + rotC * Vector3.back * distNow;
             if (distNow > room0 + 0.02f && InsideSolid(want, r)) { distNow = room0; want = pivot + rotC * Vector3.back * distNow; }
@@ -343,7 +347,7 @@ namespace GE.Survival.Core
         }
         // every faded renderer back to its own materials and the fade materials dropped (they are made again on the next fade)
         /// <summary>The clip's eased state forgotten (boom length, side, rise): after a teleport the next frame starts from the room there is, not from where the last place left it.</summary>
-        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; slotNow = 0f; haveBody = false; }
+        public void ResetClip() { distNow = -1f; sideNow = 1f; riseNow = 0f; orbitNow = 0f; slotNow = 0f; fallRate = 0f; haveBody = false; }
         public void ResetFades()
         {
             foreach (var kv in fades) if (kv.Key && kv.Value.On && SameAs(kv.Key.sharedMaterials, kv.Value.Dith)) kv.Key.sharedMaterials = kv.Value.Orig;
