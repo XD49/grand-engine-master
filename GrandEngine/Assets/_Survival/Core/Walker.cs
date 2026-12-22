@@ -96,8 +96,9 @@ namespace GE.Survival.Core
             Teleport(p, yaw);
         }
         // put it exactly there (it falls from there)
+        public int Teleports { get; private set; } // ANIM-3: how often he was put somewhere (a climb in progress ends when it was not the climb that moved him)
         public void Teleport(Vector3 p, float yaw)
-        {
+        { Teleports++;
             var c = Controller; c.enabled = false;
             transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f)); Yaw = yaw;
             Physics.SyncTransforms(); // else the controller moves on from where physics last saw it

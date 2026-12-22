@@ -209,7 +209,7 @@ namespace GE.Survival.Playground.EditorTools
             Log(""); Log("== 2. going down: the same key at the edge of every level block (stood on its top, facing out) ==");
             foreach (var b in PlaygroundYard.Blocks)
             {
-                if (b.Row != 0) continue; int k = Mathf.RoundToInt((b.H - 0.4f) / 0.2f); if (quick && k % 4 != 1) continue; if (!all && !("down from " + b.Name).Contains(pick)) continue;
+                if (b.Row != 0) continue; int k = Mathf.RoundToInt((b.H - 0.4f) / 0.2f); if (quick && k % 4 != 1) continue; if (b.H < R.downFromM - 0.01f) continue; /* ANIM-3: under ledge.downFromM nothing in play climbs down (he walks off): those lines tested a path no key reaches */ if (!all && !("down from " + b.Name).Contains(pick)) continue;
                 var r = new Res(); yield return Try(new Vector3(b.X, b.H, b.ZFront + 0.5f), Vector3.back, r, 0, 0f, k == 9 ? "down_2p2" : k == 3 ? "down_1p0" : null); Log(Line("down from " + b.Name, r));
                 Check("down from " + b.Name, r, b.H >= R.downMin && b.H <= R.downMax, 0f);
                 if (r.Started) { var r2 = new Res(); heldKey = true; yield return Try(new Vector3(b.X, b.H, b.ZFront + 0.5f), Vector3.back, r2); heldKey = false; Log(Line("down from " + b.Name + ", key held", r2)); Check("down from " + b.Name + ", key held", r2, true, 0f); }
@@ -219,7 +219,7 @@ namespace GE.Survival.Playground.EditorTools
             Log(""); Log("== 2c. the second climb of a run: up a block, then down it at once; and down, then up at once (the view is not reset) ==");
             foreach (var b in PlaygroundYard.Blocks)
             {
-                if (b.Row != 0) continue; int k = Mathf.RoundToInt((b.H - 0.4f) / 0.2f); if (k != 2 && k != 5 && k != 8 && k != 11) continue; if (!all && !("second " + b.Name).Contains(pick)) continue;
+                if (b.Row != 0) continue; int k = Mathf.RoundToInt((b.H - 0.4f) / 0.2f); if (k != 2 && k != 5 && k != 8 && k != 11) continue; if (b.H < R.downFromM - 0.01f) continue; if (!all && !("second " + b.Name).Contains(pick)) continue;
                 var r = new Res(); yield return Try(new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward, r); if (!r.Started) { Log($"second {b.Name}: the first climb did not start ({r.Note})"); continue; }
                 var r2 = new Res(); yield return Try(new Vector3(b.X, b.H, b.ZFront + 0.5f), Vector3.back, r2, 0, 0f, k == 8 ? "second_down_2p0" : null, true); Log(Line("second, down from " + b.Name, r2)); Check("second, down from " + b.Name, r2, b.H >= R.downMin && b.H <= R.downMax, 0f);
                 var r3 = new Res(); yield return Try(new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward, r3, 0, 0f, null, true); Log(Line("third, up " + b.Name, r3)); Check("third, up " + b.Name, r3, true, r3.Started ? PlaygroundYard.TopAt(b, r3.End.x, r3.End.z - b.ZFront) : float.NaN);
@@ -241,7 +241,7 @@ namespace GE.Survival.Playground.EditorTools
                     if (t >= next && shot < 12) { Still(sh, shot++); next += 0.2f; }
                     yield return null;
                 }
-                w.Move = Vector2.zero; Log($"{nm,-42} | the camera's clip moves it {rel * 100f,5:0.0} cm a frame at most (at {relAt:0.00} s), out of picture {outS:0.00} s, boom in to {lift:0.00} m at the least | ends {w.transform.position.y:0.00} m up");
+                w.Move = Vector2.zero; { float tw = 0f; while ((M.Climbing || M.ClimbExiting) && tw < 8f) { tw += Time.deltaTime; yield return null; } } /* ANIM-3: at 2.0 and 3.0 m he climbs down now: the line waits for it (it left him in the climb for the next line) */ Log($"{nm,-42} | the camera's clip moves it {rel * 100f,5:0.0} cm a frame at most (at {relAt:0.00} s), out of picture {outS:0.00} s, boom in to {lift:0.00} m at the least | ends {w.transform.position.y:0.00} m up");
                 if (rel > 0.10f) fails.Add($"{nm}: the camera's clip moves it {rel * 100f:0.0} cm in a frame (limit 10)"); if (outS > 0.1f) fails.Add($"{nm}: head or hips out of the picture {outS:0.00} s");
             }
             // ---- 3. real shapes ----
