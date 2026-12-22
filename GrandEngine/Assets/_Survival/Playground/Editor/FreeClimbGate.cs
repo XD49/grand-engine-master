@@ -211,6 +211,23 @@ namespace GE.Survival.Playground.EditorTools
             bones = new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftToes, HumanBodyBones.RightToes }.Select(A.GetBoneTransform).ToArray(); var fc = PlaygroundFreeClimb.Faces; var f65 = fc[1]; var f75 = fc[2]; var f90 = fc[4];
             Vector3 Foot(PlaygroundFreeClimb.Face f, float dx = 0f) => f.Foot + new Vector3(dx, 0f, -0.9f);
             Log("CLIMB-1 gate: the playground scene, 60 frames a second, the game's follow camera");
+            // the ground ends on every side: walking S from both starts, he is stopped inside it
+            foreach (var from in new[] { PlaygroundYard.Start, H.Course.At(H.Course.Lanes.First(l => l.Name == PlaygroundHost.FirstLane), -3f) })
+            {
+                H.GoTo(from);
+                yield return Go(0.3f);
+                H.Player.Yaw = 0f;
+                Mv(0f, -1f);
+                yield return Go(from == PlaygroundYard.Start ? 6f : 25f, () => H.Player.transform.position.z < H.Inside.yMin - 0.5f || H.Player.transform.position.y < -2f);
+                yield return Go(3f);
+                Mv(0f, 0f);
+                var end = H.Player.transform.position;
+                bool ok = end.z > H.Inside.yMin - 0.5f && end.y > -1f;
+                Log($"   walking S from {from}: ends at {end} ({(ok ? "stopped at the edge wall or before it" : "OFF THE WORLD")})");
+                if (!ok) Fail($"walking S from {from}: he left the ground ({end})");
+            }
+            H.GoToLane(H.Course.Lanes.FindIndex(l => l.Name == PlaygroundHost.FirstLane), -3f);
+            yield return Go(0.3f);
             if (Want("lane")) { Log("-- the lane, to the top"); foreach (var f in fc) yield return ToTop(f.Name, Foot(f, f.Gap > 0f ? -2.6f : 0f), Vector3.forward, 5.8f); }
             if (Want("side"))
             {
