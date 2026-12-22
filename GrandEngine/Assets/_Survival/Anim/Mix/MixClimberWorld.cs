@@ -59,7 +59,7 @@ namespace GE.Survival.AnimMix
             for (int i = 0; i < 3; i++)
             {
                 if (!WorldPen(out var d, out float dist) || dist < 0.001f) return;
-                d.y = 0f; if (d.magnitude < 0.2f) return; Player.Teleport(Player.transform.position + d.normalized * (dist + 0.03f), yaw); ClearedCm = Mathf.Max(ClearedCm, dist * 100f);
+                d.y = 0f; if (d.magnitude < 0.2f) return; Tp(Player.transform.position + d.normalized * (dist + 0.03f), yaw); ClearedCm = Mathf.Max(ClearedCm, dist * 100f);
             }
         }
         Vector3 HeldDir() { var m = Vector2.ClampMagnitude(Player.Move, 1f); if (m.magnitude < 0.3f) return Vector3.zero; return Flat(Quaternion.Euler(0f, Player.Yaw, 0f) * new Vector3(m.x, 0f, m.y)).normalized; }

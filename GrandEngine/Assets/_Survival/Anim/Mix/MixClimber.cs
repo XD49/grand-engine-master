@@ -16,8 +16,10 @@ namespace GE.Survival.AnimMix
         float TopY(Vector3 p) { if (!World) return chainY; p.y = chainY; float y = SupportAt(p); return Mathf.Abs(y - chainY) < 0.6f ? y : chainY; }
         public void ResetChain(float y) { chainY = y; Chain.Clear(); LiftedSteps = 0; ExitNote = ""; }
         /// <summary>Once a frame, from the host: the outs, then the next clip of the chain when one ends. False = a clip ended with the exits off (the bench's plain look at one clip): the host puts him back.</summary>
+        int tpSeen; public int MovedOff { get; private set; } void Tp(Vector3 p, float yaw) { Player.Teleport(p, yaw); tpSeen = Player.Teleports; }
         public bool Tick()
         {
+            if (Player.Teleports != tpSeen) { tpSeen = Player.Teleports; if (World && (Mix.Climbing || Mix.ClimbExiting)) /* the bench host places him itself as part of its exits */ { Mix.EndClimb(); Mix.Snap(Player.transform.eulerAngles.y); Chain.Clear(); MovedOff++; } catchUntil = 0f; downHeldT = 0f; LowTop = JumpCatch = false; tapT = -9f; } // ANIM-3: he was put somewhere by something that is not this climb (a respawn, a test): no climb, no catch and no climb down is left running
             if (World) WorldTick();
             ViewTick();
             Outs();
@@ -112,7 +114,7 @@ namespace GE.Survival.AnimMix
                 var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into; var hipsWas = hips.position; var rotWas = Mix.transform.rotation; var p = dropAt;
                 if (StandBlock && !StandBlock.GetComponent<Collider>()) StandBlock.AddComponent<BoxCollider>();
                 Drops++; OutNote = $"let go at {Mix.ClimbTime:0.00} s of '{c.name}', {p.y - Gy(p.x, p.z):0.00} m up"; Chain.Add(c.name + " -> let go (the drop key)");
-                Player.Teleport(p, face); ClearOfBlock(face); Mix.ReleaseClimb(hipsWas, face, s.climbDropS, rotWas); ExitCount++; DropOK = CutOK = false;
+                Tp(p, face); ClearOfBlock(face); Mix.ReleaseClimb(hipsWas, face, s.climbDropS, rotWas); ExitCount++; DropOK = CutOK = false;
             }
         }
         // the walker's capsule out of the block, level (on its top he is not in it)
@@ -123,7 +125,7 @@ namespace GE.Survival.AnimMix
             for (int i = 0; i < 3; i++)
             {
                 if (!Physics.ComputePenetration(cc, Player.transform.position, Player.transform.rotation, bc, bc.transform.position, bc.transform.rotation, out var d, out float dist) || dist < 0.001f) return;
-                d.y = 0f; if (d.magnitude < 0.2f) return; Player.Teleport(Player.transform.position + d.normalized * (dist + 0.03f), yaw); Physics.SyncTransforms(); ClearedCm = Mathf.Max(ClearedCm, dist * 100f);
+                d.y = 0f; if (d.magnitude < 0.2f) return; Tp(Player.transform.position + d.normalized * (dist + 0.03f), yaw); Physics.SyncTransforms(); ClearedCm = Mathf.Max(ClearedCm, dist * 100f);
             }
         }
         public float ClearedCm; public bool InBlock() { if (World) return WorldPen(out _, out float wd) && wd > 0.02f; var bc = StandBlock ? StandBlock.GetComponent<BoxCollider>() : null; var cc = Player.GetComponent<CharacterController>(); if (!bc || !cc) return false; Physics.SyncTransforms(); return Physics.ComputePenetration(cc, Player.transform.position, Player.transform.rotation, bc, bc.transform.position, bc.transform.rotation, out var d, out float dist) && dist > 0.02f && new Vector2(d.x, d.z).magnitude > 0.5f; }
@@ -200,7 +202,7 @@ namespace GE.Survival.AnimMix
             if (World && heldAll && s.climbNarrowM > 0f && Player.Move.sqrMagnitude > 0.09f) { var m = Vector2.ClampMagnitude(Player.Move, 1f); var dir = Flat(Quaternion.Euler(0f, Player.Yaw, 0f) * new Vector3(m.x, 0f, m.y)).normalized; float was = to.y; var on = WorldUnder(to); for (float d = 0.1f; d <= s.climbNarrowM + 0.01f && !narrowHold; d += 0.1f) { var p = to + dir * d; p.y = was; float y = SupportAt(p); var cu = WorldUnder(p); if (y < was - 0.3f || (cu != on && !(LedgeFind.IsTerrain(cu) && LedgeFind.IsTerrain(on)))) narrowHold = true; was = y; } } // the top ends within 1 m the way he is going: another thing is underfoot there (a top tilted away runs down to the ground with no drop), or the ground drops over 0.3 m in 0.1 m
             bl = Mathf.Max(bl, Mathf.Abs(Mathf.DeltaAngle(Mix.transform.eulerAngles.y, toYaw)) / 240f); // ANIM-1o: a big turn takes its time (a cut on the wall climb down turned him 168 deg in 0.18 s: a hand went 25 cm a frame)
             if (StandBlock && !StandBlock.GetComponent<Collider>()) StandBlock.AddComponent<BoxCollider>(); // the block is solid from here: the top holds him, and from the ground he cannot walk into it (ANIM-1o: cut at the wall's foot, he walked inside)
-            if (high) Player.Teleport(to + Vector3.up * 0.02f, toYaw); else { if (World) Player.Teleport(to + Vector3.up * 0.02f, toYaw); else Player.Place(to, toYaw); var was = Player.transform.position; ClearOfBlock(toYaw); to = Player.transform.position; pushed = Flat(to - was).magnitude > 0.01f; }
+            if (high) Tp(to + Vector3.up * 0.02f, toYaw); else { if (World) Tp(to + Vector3.up * 0.02f, toYaw); else { Player.Place(to, toYaw); tpSeen = Player.Teleports; } var was = Player.transform.position; ClearOfBlock(toYaw); to = Player.transform.position; pushed = Flat(to - was).magnitude > 0.01f; }
             Vector3 gl = to + rq * s.idleToeL, gr = to + rq * s.idleToeR; gl.y = TopY(gl) + s.idleToeL.y; gr.y = TopY(gr) + s.idleToeR.y; string feet = "";
             void Foot(bool isLeft, Vector3 now, Vector3 goal) { if (Flat(goal - now).magnitude < (pushed ? 0.03f : s.climbStepMin) && Mathf.Abs(goal.y - now.y) < 0.06f) { Mix.PinFoot(isLeft, goal, now); feet += (isLeft ? "left" : "right") + " foot pinned, "; } else { Mix.StepFoot(isLeft, goal, bl, s.climbStepLift, now); LiftedSteps++; feet += $"{(isLeft ? "left" : "right")} foot steps {Flat(goal - now).magnitude * 100f:0} cm, "; } }
             Foot(true, a, gl); Foot(false, b, gr);
