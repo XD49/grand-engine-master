@@ -39,13 +39,13 @@ namespace GE.Survival.CrashWatch
         public bool Left { get; private set; }
         public Vector3 LastSpawnAt { get; private set; }
         public string Note { get; private set; } = "";
-        public sealed class Case { public Transform Root; public Vector3 At; public int Mags; public string Name; }
+        public sealed class Case { public GameObject Closed, Open; public Transform Root; public Vector3 At; public int Mags; public string Name; }
         public readonly List<Case> Cases = new List<Case>();
         public int CasesTaken { get; private set; } public string TailNote { get; private set; } = "";
         public readonly List<WoodAxe.Standing> Stand = new List<WoodAxe.Standing>();
         public Vector3 StandAt { get; private set; }
         public string StandNote { get; private set; } = "";
-        bool standDone; float standNext; int standTries, standRays; int tookFrame = -1; System.Func<bool> fPrev; bool fHooked; Material caseMat; float strongT; int dragsWas = -1;
+        int routeNow, wp; public int Cues { get; private set; } bool standDone; float standNext; int standTries, standRays; int tookFrame = -1; System.Func<bool> fPrev; bool fHooked; Material caseMat; float strongT; int dragsWas = -1;
 
         // the Level Designer's plan (LD-CRASH-3 update 5, plan metres from the wake spot): routes and ammo places
         public static readonly Vector2[][] Routes =
@@ -131,7 +131,7 @@ namespace GE.Survival.CrashWatch
         void LayCases()
         {
             if (!LdOk) { Note = "the plan's fire points are missing: no ammo cases laid"; return; }
-            if (!caseMat) { var sh = Shader.Find("Universal Render Pipeline/Lit"); caseMat = new Material(sh) { name = "Ammo case (CW-17 stand-in)", color = new Color(0.33f, 0.36f, 0.24f) }; }
+            if (!caseMat) { var sh = Shader.Find("Universal Render Pipeline/Lit"); caseMat = new Material(sh) { name = "Ammo case (grey-box)", color = new Color(0.33f, 0.36f, 0.24f) }; }
             foreach (var (at, name) in AmmoPlaces)
             {
                 var p = Ld(at);
@@ -142,11 +142,18 @@ namespace GE.Survival.CrashWatch
                 float y = p.y;
                 // inside the hull the case sits on the floor, not under it
                 if (Physics.Raycast(new Vector3(p.x, p.y + 1.5f, p.z), Vector3.down, out var hit, 1.6f, ~0, QueryTriggerInteraction.Ignore) && hit.point.y > y) y = hit.point.y;
-                var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = $"Ammo case ({name}) - CW-17 stand-in"; Destroy(go.GetComponent<Collider>());
-                go.transform.localScale = new Vector3(0.5f, 0.24f, 0.28f); go.transform.SetPositionAndRotation(new Vector3(p.x, y + 0.12f, p.z), Quaternion.Euler(0f, (at.x * 37f + at.y * 11f) % 360f, 0f));
-                go.GetComponent<Renderer>().sharedMaterial = caseMat;
-                Cases.Add(new Case { Root = go.transform, At = go.transform.position, Mags = Mathf.Max(1, S.ammoMagsEach), Name = name });
+                var root = new GameObject($"Ammo case ({name})").transform; root.SetPositionAndRotation(new Vector3(p.x, y, p.z), Quaternion.Euler(0f, (at.x * 37f + at.y * 11f) % 360f, 0f));
+                var c = new Case { Root = root, At = root.position + Vector3.up * 0.14f, Mags = Mathf.Max(1, S.ammoMagsEach), Name = name };
+                c.Closed = Prop("CF_AmmoCase_Closed", root); c.Open = Prop("CF_AmmoCase_Open", root); if (c.Open) c.Open.SetActive(false);
+                Cases.Add(c);
             }
+        }
+        // Art's grey-box (CrashField v01_grey, approved 12-22), in the grey-box material
+        GameObject Prop(string res, Transform parent)
+        {
+            var src = Resources.Load<GameObject>("CrashWatch/" + res); if (!src) { Debug.LogError("CW-17: model missing: " + res); return null; }
+            var go = Instantiate(src, parent, false); go.name = res; foreach (var mr in go.GetComponentsInChildren<Renderer>(true)) mr.sharedMaterial = caseMat; foreach (var col in go.GetComponentsInChildren<Collider>(true)) Destroy(col);
+            return go;
         }
         public Case CaseInReach()
         {
@@ -161,7 +168,7 @@ namespace GE.Survival.CrashWatch
             tookFrame = Time.frameCount; int got = Gun.TopUpRifle(c.Mags);
             if (got <= 0) { Say("the rifle's spare magazines are full"); return false; }
             c.Mags -= got; CasesTaken++; Say($"took {got} rifle magazine{(got == 1 ? "" : "s")} ({Gun.RifleMags} spare)");
-            if (c.Mags <= 0 && c.Root) c.Root.localScale = new Vector3(0.5f, 0.06f, 0.28f); // seen: the case lies open and flat, empty
+            if (c.Mags <= 0) { if (c.Closed) c.Closed.SetActive(false); if (c.Open) c.Open.SetActive(true); } // seen: the case stands open, empty
             return true;
         }
         void Say(string s) { if (fire) fire.Say(s, 3f); }
@@ -207,7 +214,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!Swarm) return;
             Swarm.settings.hp = Mathf.Max(1f, S.patrolHp); Life.settings.biteHurt = S.patrolBiteHurt; Life.settings.biteEveryS = Mathf.Max(0.2f, S.patrolBiteEveryS); Life.settings.reachM = S.patrolReachM;
-            Life.settings.dragsMax = S.patrolFireRole ? dragsWas : 0;
+            Life.settings.dragsMax = S.patrolFireRole ? dragsWas : 0; Life.settings.bedFullAt = Life.settings.farFullAt = Mathf.Max(1f, S.patrolHeardFullAt);
         }
         public Vector3 RoutePoint(int route, float backM, out Vector3 toward)
         {
@@ -224,7 +231,9 @@ namespace GE.Survival.CrashWatch
         {
             if (!Swarm) MakeSwarm(); Live();
             var at = RoutePoint(route, S.patrolSpawnM, out var toward); LastSpawnAt = at;
-            int made = Swarm.SpawnGroup(at, toward, n, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false;
+            int made = Swarm.SpawnGroup(at, toward, n, SwarmRig.Shape.Line); Spawned += made; Left = false; Life.Lost = false; routeNow = Mathf.Clamp(route, 0, Routes.Length - 1); wp = 0; while (wp < Routes[routeNow].Length - 1 && Flat(Ld(Routes[routeNow][wp]) - r.SpawnAt).magnitude >= Flat(at - r.SpawnAt).magnitude - 2f) wp++;
+            // heard: Sound's wave cue from their bearing (a one-shot is heard to 45 m, so it sounds 20 m out on the line to them)
+            if (S.patrolCueVol > 0f && one && one.Valley != null && one.Valley.Player) { var me = one.Valley.Player.transform.position; var d = Flat(at - me); if (d.sqrMagnitude > 1f) { GE.Survival.Core.Sfx.Play("wave_cue_legs", me + d.normalized * Mathf.Min(20f, d.magnitude) + Vector3.up, S.patrolCueVol); Cues++; } }
             Debug.Log($"CW-17 patrol: {made} of {n} on route {"ABC"[Mathf.Clamp(route, 0, 2)]}, {Flat(at - r.SpawnAt).magnitude:0} m from the wake spot, at {(one.Clock != null ? one.Clock.Face : "-")}, {Time.time - WokeAt:0} s after waking");
             return made;
         }
@@ -247,7 +256,17 @@ namespace GE.Survival.CrashWatch
             if (!Swarm) return;
             Live();
             if (!Left && hour >= Evening(S.patrolLeaveHour)) { Left = true; Life.Lost = true; Swarm.Target = RoutePoint(0, 9999f, out _); Debug.Log($"CW-17 patrol: {Swarm.Alive} still alive lose him and walk off at {one.Clock.Face}"); }
-            if (!Left && Time.time - strongT > 1f) { strongT = Time.time; Swarm.Target = Strongest(); }
+            if (!Left && Time.time - strongT > 0.5f)
+            {
+                strongT = Time.time; var pts = Routes[routeNow];
+                // the route's own points first (past the fires), then the strongest fire
+                if (S.patrolWalksRoute && wp < pts.Length)
+                {
+                    var w = Ld(pts[wp]); float near = float.MaxValue; for (int k = 0; k < Swarm.Count; k++) if (Swarm.IsAlive(k)) near = Mathf.Min(near, Flat(Swarm.Pos[k] - w).magnitude);
+                    if (near < 7f || Swarm.Alive == 0) wp++; else { Swarm.Target = w; return; }
+                }
+                Swarm.Target = Strongest();
+            }
         }
 
         // ---------------- day two: the thin dead stand ----------------

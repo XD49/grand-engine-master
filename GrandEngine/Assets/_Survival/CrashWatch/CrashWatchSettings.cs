@@ -73,11 +73,14 @@ namespace GE.Survival.CrashWatch
         [Tooltip("THE CW-17 switch. Off: no rifle, no ammo cases, no patrol (the crash start as it was before CW-17)")] public bool patrolOn = true;
         [Tooltip("The first patrol comes this long after he takes the axe, s ...")] public float patrolAfterAxeS = 45f;
         [Tooltip("... or this long after he wakes, s, whichever comes first")] public float patrolAfterWakeS = 75f;
-        [Tooltip("The first patrol: how many (3 to 5)")] [Range(1, 12)] public int patrolN = 4;
+        [Tooltip("The first patrol: how many (3 to 5)")] [Range(1, 12)] public int patrolN = 3;
         [Tooltip("Each one's health (the rifle takes 10 a body shot; an eye shot always kills)")] public float patrolHp = 20f;
-        [Tooltip("A bite takes this much health, once per this long, s")] public float patrolBiteHurt = 14f; public float patrolBiteEveryS = 1.1f;
+        [Tooltip("A bite takes this much health, once per this long, s")] public float patrolBiteHurt = 8f; public float patrolBiteEveryS = 1.1f;
         [Tooltip("They go for him within this, m; farther off they head for the strongest crash fire")] public float patrolReachM = 25f;
         [Tooltip("They appear this far back along the Level Designer's route A (from the north-east, past F7 and F6), m")] public float patrolSpawnM = 60f;
+        [Tooltip("Heard as they appear: Sound's wave cue (the legs) from their bearing, this loud (0 = off)")] [Range(0f, 1f)] public float patrolCueVol = 0.9f;
+        [Tooltip("Heard as they come: the swarm's own legs are at full loudness with this many (the swarm's own value is 20 near / 25 far, so a patrol of 3 would be nearly silent)")] [Range(1f, 25f)] public float patrolHeardFullAt = 4f;
+        [Tooltip("They walk the route's own points (past the fires F7 and F6, so he sees their shapes cross the fire light) before they turn to the strongest fire")] public bool patrolWalksRoute = true;
         [Tooltip("The second, slightly bigger group (its own switch)")] public bool patrol2On = false;
         [Tooltip("The second group: the clock hour it comes (22.5 = 22:30), how many, and its route (0 = A, 1 = B from the east, 2 = C up the skid trail)")] public float patrol2Hour = 22.5f; [Range(1, 20)] public int patrol2N = 7; [Range(0, 2)] public int patrol2Route = 1;
         [Tooltip("Nothing appears from this clock hour on (23.5 = 23:30)")] public float noSpawnAfterHour = 23.5f;

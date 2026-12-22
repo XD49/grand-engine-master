@@ -922,7 +922,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ---- the plan in the world ----
             Check(p.LdOk, $"the plan's fire points are there ({r.FirePoints.Count} fires)");
             Check(p.LdFitWorstM < 2f, p.LdFitNote);
-            Check(p.Cases.Count == 5, $"{p.Cases.Count} ammo cases laid"); if (p.TailNote.Length > 0) Say("      " + p.TailNote); foreach (var c in p.Cases) { float sf = T.Ground.Contains(c.At.x, c.At.z) ? T.Ground.SurfaceHeight(c.At.x, c.At.z) : float.NaN; Say($"      case {c.Name}: {Flat(c.At - sp).magnitude:0} m from the wake spot, {r.ZoneDist(c.At):0} m from the nearest crash fire, its middle {c.At.y - sf:+0.00;-0.00} m over the snow surface (the snow lies {sf - T.Gen.Height(c.At.x, c.At.z):0.00} m deep there)"); }
+            { int mdl = 0; float hgt = 0f; foreach (var c in p.Cases) if (c.Closed && c.Open && c.Closed.activeSelf && !c.Open.activeSelf) { mdl++; foreach (var mr in c.Closed.GetComponentsInChildren<Renderer>()) hgt = Mathf.Max(hgt, mr.bounds.size.y); } Check(p.Cases.Count == 5 && mdl == 5, $"{p.Cases.Count} ammo cases laid, {mdl} with Art's closed and open models (closed showing; a closed case stands {hgt:0.00} m high)"); } if (p.TailNote.Length > 0) Say("      " + p.TailNote); foreach (var c in p.Cases) { float sf = T.Ground.Contains(c.At.x, c.At.z) ? T.Ground.SurfaceHeight(c.At.x, c.At.z) : float.NaN; Say($"      case {c.Name}: {Flat(c.At - sp).magnitude:0} m from the wake spot, {r.ZoneDist(c.At):0} m from the nearest crash fire, its middle {c.At.y - sf:+0.00;-0.00} m over the snow surface (the snow lies {sf - T.Gen.Height(c.At.x, c.At.z):0.00} m deep there)"); }
             // ---- the rifle ----
             { float tg = Time.time; while (!p.Armed && Time.time - tg < 12f) yield return null; }
             var gun = p.Gun; Check(p.Armed && gun && gun.FrameNow == GE.Survival.Loop.GunPlay.GunFrame.Rifle && gun.InMag == 45 && gun.RifleMags == r.S.startSpareMags, $"he wakes with the rifle: {(gun ? gun.InMag : -1)} in the magazine, {(gun ? gun.RifleMags : -1)} spare, {(Time.time - woke):0.0} s after waking");
@@ -956,9 +956,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             { var to = Flat(p.LastSpawnAt - sp); var nose = Flat(r.FirePoints[6] - sp); Say($"      the patrol appears {Vector3.Angle(to, nose):0} deg off the line from him to the nose fire F7; F7 is {Flat(r.FirePoints[6] - p.LastSpawnAt).magnitude:0} m from them, F6 {Flat(r.FirePoints[5] - p.LastSpawnAt).magnitude:0} m"); }
             // ---- the fight ----
             float t0 = Time.time, hp0 = cb.Health, w0 = cb.Warmth, firstSeen25 = -1f, firstShot = -1f, firstBite = -1f, lastKill = -1f, nearest = 99f, next = 0f, hpLow = 100f; int shots0 = gun.Shots, hits0 = gun.Hits, kills0 = sw.Kills, burst = 0, mags0 = gun.RifleMags; bool dry = false;
-            bool died = false; while (Time.time - t0 < 150f && sw && sw.Alive > 0 && !died)
+            float f7 = 99f, f6 = 99f, f7T = -1f, f6T = -1f, farMax = 0f, bedMax = 0f, heardAt = -1f, heardM = -1f; bool died = false; while (Time.time - t0 < 150f && sw && sw.Alive > 0 && !died)
             {
                 In5.Tick(); int best = -1; float bd = 1e9f; for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) { float d = Flat(sw.Pos[k] - pt.position).magnitude; if (d < bd) { bd = d; best = k; } }
+                for (int k = 0; k < sw.Count; k++) if (sw.IsAlive(k)) { float a7 = Flat(sw.Pos[k] - r.FirePoints[6]).magnitude, a6 = Flat(sw.Pos[k] - r.FirePoints[5]).magnitude; if (a7 < f7) { f7 = a7; f7T = Time.time - t0; } if (a6 < f6) { f6 = a6; f6T = Time.time - t0; } }
+                { float fl = 0f; foreach (var v in life.FarLoud) fl = Mathf.Max(fl, v); farMax = Mathf.Max(farMax, fl); bedMax = Mathf.Max(bedMax, life.BedLoud); if (heardAt < 0f && Mathf.Max(fl, life.BedLoud) >= 0.15f) { heardAt = Time.time - t0; heardM = bd; } }
                 nearest = Mathf.Min(nearest, bd); hpLow = Mathf.Min(hpLow, cb.Health); if (firstBite < 0f && cb.Health < hp0 - 1f) firstBite = Time.time - t0;
                 if (firstSeen25 < 0f && bd <= 25f) firstSeen25 = Time.time - t0;
                 bool may = firstSeen25 >= 0f && (!waitFirst || Time.time - t0 - firstSeen25 >= 25f);
@@ -978,6 +980,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
             GE.Survival.Loop.GunPlay.LoopGun.GateTrigger = false; if (died || !sw) { Say($"  !! he died in the fight {Time.time - t0:0} s after they appeared (shots {gun.Shots - shots0}, hits {gun.Hits - hits0})"); Say($"RESULT cw19 seed {T.Seed}: he DIED in the fight"); In5.End(); Done(1); yield break; } lastKill = sw.Alive == 0 ? Time.time - t0 : -1f;
             Say($"  their walk speed read {sw.WalkMs:0.00} m/s, so they run at {sw.settings.speedMs.x:0.00}-{sw.settings.speedMs.y:0.00} m/s. The fight: they were within 25 m {firstSeen25:0.0} s after appearing; first shot {firstShot:0.0} s; all dead {lastKill:0.0} s (a fight of {(lastKill >= 0f && firstShot >= 0f ? lastKill - firstShot : -1f):0.0} s); shots {gun.Shots - shots0}, hits {gun.Hits - hits0}, kills {sw.Kills - kills0}; rounds left {gun.InMag} + {gun.RifleMags} spare (of {mags0}); nearest they came {nearest:0.0} m; first bite {firstBite:0.0} s; health {hp0:0} -> lowest {hpLow:0}; warmth {w0:0} -> {cb.Warmth:0}; ran dry {dry}");
+            { float k7 = 0f, k6 = 0f; foreach (var q in r.FireWood[6]) foreach (var g in q.S) k7 += g.Kw; foreach (var q in r.FireWood[5]) foreach (var g in q.S) k6 += g.Kw;
+              Say($"  heard and seen: the cue sounded {p.Cues} time(s) as they appeared; the legs reached loudness 0.15 (of 1) {heardAt:0.0} s after they appeared, with the nearest {heardM:0} m off (the loudest they got: far {farMax:0.00}, near {bedMax:0.00}); they passed {f7:0.0} m from the nose fire F7 at {f7T:0.0} s and {f6:0.0} m from F6 at {f6T:0.0} s (those fires now give {k7:0.0} and {k6:0.0} kW)");
+              Check(p.Cues >= 1 && f7 < 12f, "they are announced: the cue sounded and they passed within 12 m of the nose fire"); }
             Check(sw.Alive == 0, "all of the patrol are shot and he lives");
             if (waitFirst) Check(firstBite >= 0f, $"left alone they reach him and bite (first bite {firstBite:0.0} s after appearing)");
             Say("  " + Cold());
@@ -987,7 +992,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 var to = Flat(c.At - stand); float yw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; O.Move.Place(stand, yw); if (T.Camera) { T.Camera.Yaw = yw; T.Camera.Pitch = 30f; } yield return Seconds(1.2f);
                 int m0 = gun.RifleMags; float tf = Time.time; bool reach = p.CaseInReach() == c;
                 In5.Hold(Key.F, true); for (int k = 0; k < 3; k++) { In5.Tick(); yield return null; } In5.Hold(Key.F, false); for (int k = 0; k < 5; k++) { In5.Tick(); yield return null; }
-                Check(reach && gun.RifleMags == Mathf.Min(r.S.spareMagsMax, m0 + r.S.ammoMagsEach) && c.Mags == 0, $"a tap of F at the case in {c.Name} (he stands {Flat(pt.position - c.At).magnitude:0.0} m from it): spare magazines {m0} -> {gun.RifleMags}; the case is empty now ({p.CasesTaken} taken); the game said: {W.LastSay}");
+                Check(reach && gun.RifleMags == Mathf.Min(r.S.spareMagsMax, m0 + r.S.ammoMagsEach) && c.Mags == 0 && c.Open && c.Open.activeSelf && !c.Closed.activeSelf, $"the case shows open after the take; a tap of F at the case in {c.Name} (he stands {Flat(pt.position - c.At).magnitude:0.0} m from it): spare magazines {m0} -> {gun.RifleMags}; the case is empty now ({p.CasesTaken} taken); the game said: {W.LastSay}");
                 In5.Hold(Key.F, true); for (int k = 0; k < 3; k++) { In5.Tick(); yield return null; } In5.Hold(Key.F, false); for (int k = 0; k < 5; k++) { In5.Tick(); yield return null; }
                 Check(gun.RifleMags == Mathf.Min(r.S.spareMagsMax, m0 + r.S.ammoMagsEach), "a second tap at the empty case gives nothing");
             }

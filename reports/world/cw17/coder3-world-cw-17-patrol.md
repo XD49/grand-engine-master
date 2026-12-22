@@ -66,3 +66,24 @@ All runs: exit 0, 0 exceptions. 7 patrol runs on seeds 1, 2, 3 (plain, axe taken
 
 - The wake time stays 20:00. The wake-earlier facts are not in this report.
 - No lead to the hull. Nothing was built for it.
+
+## Update 12-23 (the Lead's six rulings)
+
+Gaps first:
+
+- **Route A passes no log fire today.** Since the hull night (CW-11) the fire points F6 and F7 are not log fires. Only the small hull fire burns at the nose (about 7 kW, inside the hull). So "their shapes crossing a fire's light" rests on that one small fire. No bot can judge it and I took no picture.
+- **Nobody has listened to the cue or the legs.** The loudness numbers below are read from the game, not heard.
+- **The fight length is still the bot's.** With 3 units its fights took 4.6 to 15.5 s. One run hit nothing with its first 43 shots.
+
+What changed:
+
+- **Start values:** `patrolN` 3, `patrolBiteHurt` 8. Left alone, three units took him from 100 to 92 / 71 / 43 at 0 / 5 / 10 s after the first bite. Lowest 35 before the bot shot.
+- **What he would notice first before this change:** nothing until about 25 m. The swarm's own legs sound is scaled for 20 to 25 units, so three of them play at about 0.1 of full.
+- **Smallest thing, built, no new art:**
+  - Sound's own wave cue (`wave_cue_legs`) plays once as they appear, from their bearing (`patrolCueVol` 0.9; 0 turns it off).
+  - On my patrol only, the legs are at full loudness with 4 units, not 20 (`patrolHeardFullAt`). Measured: far legs 0.52 of full from the first second, near legs up to 0.68.
+  - They walk the route's own points (`patrolWalksRoute`). They pass 0.2 to 3.6 m from the nose and 0.6 to 5.0 m from the old F6 place, about 20 and 27 s after appearing.
+- **Clock:** unchanged (45 s after the axe, 75 s after waking).
+- **Ammo cases:** Art's grey-box `CF_AmmoCase_Closed` and `CF_AmmoCase_Open` (main 09a9cd494) are in `CrashWatch/Resources/CrashWatch/`. Closed until taken, then open. A tap of F stays. The stand-in boxes are gone. They wear the plain grey-box material.
+- **Bot runs:** 5 runs on seeds 1, 2, 3 (plain, fire held, axe taken): all PASS, 0 exceptions.
+- **Laptop hand-over:** `reports/world/cw17/coder3-crash-night-laptop-handover.md`.
