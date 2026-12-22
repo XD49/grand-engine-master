@@ -170,6 +170,7 @@ namespace GE.Survival.CrashWatch
             // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
             if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
+            HullNightTick(); AxeTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
 
@@ -186,7 +187,7 @@ namespace GE.Survival.CrashWatch
         }
         void LayStart()
         {
-            SpawnAt = ns.StartAt; CrashLaid = false; FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
+            SpawnAt = ns.StartAt; CrashLaid = false; HullNightLaid = false; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
             if (S.crashOn) LayCrash();
@@ -315,6 +316,149 @@ namespace GE.Survival.CrashWatch
                 one.Move.Place(SpawnAt, yaw); if (T.Camera) T.Camera.Yaw = yaw;
             }
             CrashLaid = true;
+            if (S.hullNight) { if (hullCo != null) StopCoroutine(hullCo); hullCo = StartCoroutine(LayHullNight()); }
+        }
+
+        // ================= WORLD-CW-11: the hull night =================
+        // The hull-side fire (thin wreck wood, alight) in the nose, the pile of the same wood a short walk off, no log fire and no loose
+        // dead wood near. All of it is the game's own wood: real pieces he hauls, one a trip (over the one-hand length).
+        Coroutine hullCo;
+        public bool HullNightLaid { get; private set; }
+        public Vector3 HullBodyAt { get; private set; }   // where he sits or stands, 1.3 m from the fire
+        public Vector3 HullFireAt { get; private set; }
+        public Vector3 PileAt { get; private set; }
+        public string HullPart { get; private set; } = "-";
+        public string HullNightNote { get; private set; } = "";
+        public readonly List<WoodPiece> HullFireWood = new List<WoodPiece>(), PileWood = new List<WoodPiece>();
+        public int LooseTaken { get; private set; }
+        GE.Survival.Loop.LoopRig loop; int looseSeen;
+        public WoodPiece WreckWood(bool lit, Vector3 at, Vector3 dir, bool settle = true)
+        {
+            var p = fire.W.MakeOf("branch", S.wreckWoodCm, S.wreckWoodLenM, 0.1f, at, at + Vector3.forward * S.wreckWoodLenM); p.Alone = true; fire.W.Pieces.Add(p); fire.PlaceAt(p, at, dir, settle); // carried one at a time (ArmfulSettings.CostOf)
+            if (lit) for (int i = 0; i < p.S.Length; i++) { var g = p.S[i]; g.Heat = 1f; g.Charred = true; g.S = SegState.Burning; p.S[i] = g; }
+            myWood.Add(p); return p;
+        }
+        // the standable, roofed floor of the three hull parts, 0.25 m cells (reached from outside on foot); tall = 1.8 m of head room
+        public List<(string part, Vector3 at, bool tall)> HullCells()
+        {
+            var res = new List<(string, Vector3, bool)>(); const float cell = 0.25f;
+            foreach (var col in HullWalls)
+            {
+                var rr = col.GetComponent<Renderer>(); if (!rr || (rr.name != "HULL_Mid" && rr.name != "HULL_Nose" && rr.name != "HULL_Tail")) continue;
+                var b = rr.bounds; int nx = Mathf.CeilToInt(b.size.x / cell) + 8, nz = Mathf.CeilToInt(b.size.z / cell) + 8; var free = new bool[nx * nz]; var roof = new bool[nx * nz]; var tall = new bool[nx * nz];
+                float x0 = b.min.x - 4 * cell, z0 = b.min.z - 4 * cell;
+                bool Hit(Collider c) => c && crashRoot && c.transform.IsChildOf(crashRoot);
+                for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+                {
+                    float x = x0 + i * cell, z = z0 + j * cell, y = T.Gen.Height(x, z);
+                    bool Free(float top) { foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + top - 0.3f, z), 0.3f)) if (Hit(c)) return false; return true; }
+                    bool rf = false; foreach (var hit in Physics.RaycastAll(new Vector3(x, y + 0.3f, z), Vector3.up, 12f)) if (Hit(hit.collider) && hit.collider.name.StartsWith("HULL_")) { rf = true; break; }
+                    bool cr = Free(1.1f); free[j * nx + i] = cr; tall[j * nx + i] = cr && Free(1.8f); roof[j * nx + i] = rf;
+                }
+                var seen = new bool[nx * nz]; var q = new Queue<int>();
+                for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) if ((i == 0 || j == 0 || i == nx - 1 || j == nz - 1) && free[j * nx + i]) { seen[j * nx + i] = true; q.Enqueue(j * nx + i); }
+                while (q.Count > 0) { int k = q.Dequeue(), j = k / nx; foreach (var d in new[] { 1, -1, nx, -nx }) { int n = k + d; if (n < 0 || n >= nx * nz || seen[n] || !free[n]) continue; if ((d == 1 || d == -1) && n / nx != j) continue; seen[n] = true; q.Enqueue(n); } }
+                for (int k = 0; k < nx * nz; k++) if (seen[k] && roof[k]) { float x = x0 + (k % nx) * cell, z = z0 + (k / nx) * cell; res.Add((rr.name, new Vector3(x, T.Gen.Height(x, z), z), tall[k])); }
+            }
+            return res;
+        }
+        // the best-sheltered standing spot in the nose with room for a fire 1.3 m away (the CW-8 pick, kept to the nose)
+        bool PickHullSpot(out Vector3 body, out Vector3 fireAt, out string part)
+        {
+            body = fireAt = SpawnAt; part = "-"; var sn = one.Snow; var all = HullCells(); var cells = all.FindAll(c => c.part == "HULL_Nose"); if (cells.Count == 0) cells = all;
+            float bestSh = -1f, pick = -1f; var shOf = new float[cells.Count];
+            for (int i = 0; i < cells.Count; i++) { shOf[i] = cells[i].tall ? (sn ? sn.ShelterAt(cells[i].at, 1.8f) : 1f) : -1f; bestSh = Mathf.Max(bestSh, shOf[i]); }
+            var disc = new int[cells.Count]; for (int i = 0; i < cells.Count; i++) disc[i] = -1;
+            for (int i = 0; i < cells.Count; i++)
+            {
+                if (shOf[i] < bestSh - 0.15f) continue;
+                for (int f = 0; f < cells.Count; f++)
+                {
+                    if (cells[f].part != cells[i].part) continue; float d = Flat(cells[f].at - cells[i].at).magnitude; if (d < 1.15f || d > 1.45f) continue;
+                    if (disc[f] < 0) { int n = 0; foreach (var c in cells) if (Flat(c.at - cells[f].at).sqrMagnitude <= 0.2501f) n++; disc[f] = n; }
+                    if (disc[f] < 13) continue;
+                    // a level floor under the fire, and his place not downhill of it: burning wood must not roll off the fire or to his feet (seed 2 did both)
+                    float lo = 1e9f, hi = -1e9f; foreach (var c in cells) if (Flat(c.at - cells[f].at).sqrMagnitude <= 0.2501f) { lo = Mathf.Min(lo, c.at.y); hi = Mathf.Max(hi, c.at.y); }
+                    float tilt = (hi - lo) + Mathf.Max(0f, cells[f].at.y - cells[i].at.y);
+                    float score = shOf[i] + 0.2f * (sn ? sn.FireShelterAt(cells[f].at) : 1f) - 3f * Mathf.Max(0f, tilt - 0.04f); if (score > pick) { pick = score; body = cells[i].at; fireAt = cells[f].at; part = cells[i].part; }
+                }
+            }
+            return pick >= 0f;
+        }
+        IEnumerator LayHullNight()
+        {
+            HullNightLaid = false; HullFireWood.Clear(); PileWood.Clear(); LooseTaken = 0; looseSeen = 0; HullNightNote = "";
+            var w0 = fire.W; yield return null; yield return new WaitForFixedUpdate(); Physics.SyncTransforms();
+            if (fire.W != w0 || !CrashLaid) yield break;
+            if (!PickHullSpot(out var body, out var fAt, out var part)) { HullNightNote = "no standing spot in the hull has room for a fire 1.3 m away: nothing laid"; Debug.LogWarning("CW hull night: " + HullNightNote); yield break; }
+            HullBodyAt = body; HullFireAt = fAt; HullPart = part;
+            // the site's own fires near the hull are not laid: their place stays in the lists, with no wood
+            int near = -1; float nd = 1e9f, taken = 0;
+            for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++)
+            {
+                float d = Flat(FirePoints[i] - fAt).magnitude; if (d < nd) { nd = d; near = i; }
+                if (d > S.noLogsWithinM) continue;
+                foreach (var p in FireWood[i]) { fire.W.Pieces.Remove(p); myWood.Remove(p); } FireWood[i].Clear(); taken++;
+                if (i < FirePlan.Count) FirePlan[i] = $"none (the hull night: no site fire within {S.noLogsWithinM:0} m of the hull fire)";
+            }
+            // the fire: lit pieces crossed at the fire's place
+            // laid across his line of sight (side on to him), so no end of a burning piece points at his feet
+            var tanF = Flat(fAt - body).sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, Flat(fAt - body).normalized) : Vector3.forward;
+            for (int k = 0; k < S.hullFireLit; k++) HullFireWood.Add(WreckWood(true, fAt, Quaternion.Euler(0f, k % 2 == 0 ? -12f : 12f, 0f) * tanF));
+            // the pile: at the nearest fire point if it is near enough, else on the way to it
+            var pile = fAt + Flat(body - fAt).normalized * S.pileMaxM;
+            if (near >= 0) { var to = Flat(FirePoints[near] - fAt); pile = nd <= S.pileMaxM && nd >= S.pileMinM ? FirePoints[near] : fAt + to.normalized * Mathf.Clamp(6.5f, S.pileMinM, Mathf.Max(S.pileMinM, S.pileMaxM)); }
+            pile.y = G(pile.x, pile.z); PileAt = pile;
+            var along = Flat(pile - fAt).sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.up, Flat(pile - fAt).normalized) : Vector3.forward;
+            for (int k = 0; k < S.pilePieces; k++) PileWood.Add(WreckWood(false, pile + Flat(pile - fAt).normalized * ((k % 4) * 0.06f - 0.09f), along));
+            HullNightLaid = true;
+            HullNightNote = $"hull fire in {part}: {S.hullFireLit} lit pieces of {S.wreckWoodCm} cm x {S.wreckWoodLenM} m; pile of {S.pilePieces} at {Flat(pile - fAt).magnitude:0.0} m from the hull fire, {Flat(pile - body).magnitude:0.0} m from his place{(near >= 0 ? $" (fire point F{near + 1}, {nd:0.0} m from the hull fire)" : "")}; {taken:0} site fires within {S.noLogsWithinM:0} m not laid";
+            Debug.Log("CW hull night: " + HullNightNote);
+        }
+        // ================= WORLD-CW-11: the axe by the wake spot (story v5, director 12-19) =================
+        // The Loop's own axe (a Worn "axe" with its full strikes) lies as one of the Loop's dropped bundles: F takes it, as after a
+        // death. Its look is the LD model's own axe marker (MRK_Axe_*), brought to within axeWithinM of the wake spot, in his first
+        // view, when the model has it farther off. No new item, no new rule. A new run lays it again.
+        GE.Survival.Loop.LoopInventory inv11; GE.Survival.Loop.LoopInventory.Bundle axeBundle; bool axeNone;
+        public bool AxeLaid { get; private set; }
+        public Vector3 AxeAt { get; private set; }
+        public string AxeNote { get; private set; } = "";
+        public bool AxeTaken => axeBundle != null && axeBundle.Things != null && axeBundle.Things.Count == 0;
+        void AxeTick()
+        {
+            if (!CrashLaid || !crashRoot || S.axeWithinM <= 0f || axeNone || AxeTaken) return;
+            if (axeBundle != null && axeBundle.Go) return;
+            if (!inv11) inv11 = FindAnyObjectByType<GE.Survival.Loop.LoopInventory>(); if (!inv11 || inv11.settings == null || inv11.Inv == null) return;
+            if (axeBundle != null) inv11.Bundles.Remove(axeBundle); // the Loop cleared its bundles (a new run): lay it again
+            Transform pt = Find(crashRoot, "PT_Axe"), haft = Find(crashRoot, "MRK_Axe_Haft"), head = Find(crashRoot, "MRK_Axe_Head");
+            if (!haft && !head) { axeNone = true; AxeNote = "the model has no axe marker (MRK_Axe_*): no axe laid"; Debug.LogWarning("CW axe: " + AxeNote); return; }
+            Vector3 src = pt ? pt.position : (haft ? haft : head).position; float d0 = Flat(src - SpawnAt).magnitude;
+            Vector3 view = FirePoints.Count > 0 && Flat(FirePoints[0] - SpawnAt).sqrMagnitude > 0.01f ? Flat(FirePoints[0] - SpawnAt).normalized : Vector3.forward;
+            Vector3 at = d0 <= S.axeWithinM ? src : SpawnAt + Quaternion.Euler(0f, 25f, 0f) * view * Mathf.Min(2.2f, S.axeWithinM);
+            at.y = G(at.x, at.z);
+            var go = new GameObject("Axe on the snow (CW-11: the Loop's axe as a dropped bundle; look = the LD marker MRK_Axe)").transform; go.SetParent(crashRoot, true); go.position = at;
+            foreach (var m in new[] { haft, head })
+            {
+                if (!m) continue; var c = Instantiate(m.gameObject, go, true); c.SetActive(true); m.gameObject.SetActive(false);
+                Vector3 o = Flat(m.position - src), q = at + o; c.transform.position = new Vector3(q.x, G(q.x, q.z) + Mathf.Max(0.02f, m.position.y - G(m.position.x, m.position.z)), q.z);
+            }
+            int strikes = inv11.settings.axeDurability;
+            axeBundle = new GE.Survival.Loop.LoopInventory.Bundle { Go = go, Things = new List<object> { new GE.Survival.Inventory.Worn("axe", strikes) } }; inv11.Bundles.Add(axeBundle);
+            AxeAt = at; AxeLaid = true;
+            AxeNote = $"the axe ({strikes} strikes) lies {Flat(at - SpawnAt).magnitude:0.0} m from where he wakes, {Vector3.Angle(view, Flat(at - SpawnAt)):0} deg off his first view{(d0 <= S.axeWithinM ? " (at the model's own axe point)" : $" (brought in: the model's axe point is {d0:0.0} m from the wake spot)")}; F takes it (the Loop's dropped bundle, reach {inv11.settings.gatherReachM} m)";
+            Debug.Log("CW axe: " + AxeNote);
+        }
+        // the world's own loose dead wood near the hull fire goes as it is made real; wood he has had in his hands is never touched
+        void HullNightTick()
+        {
+            if (!HullNightLaid || S.noLooseWoodM <= 0f) return;
+            if (!loop) loop = FindAnyObjectByType<GE.Survival.Loop.LoopRig>(); var sc = loop ? loop.TheScatter : null; if (sc == null) return;
+            if (sc.Pieces.Count < looseSeen) looseSeen = 0;
+            for (; looseSeen < sc.Pieces.Count; looseSeen++)
+            {
+                var p = sc.Pieces[looseSeen]; if (p == null || p.Held || p.Carried || p.AnyHot) continue;
+                if (Flat((p.A + p.B) * 0.5f - HullFireAt).magnitude <= S.noLooseWoodM && fire.W.Pieces.Remove(p)) LooseTaken++;
+            }
         }
         // a small fire: four pieces of one thickness, chosen by the wood fire's own burn rule so the flames die near the hour, on two sticks
         float BuildSmallFire(Vector3 at, float outHour)

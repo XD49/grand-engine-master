@@ -22,6 +22,18 @@ namespace GE.Survival.CrashWatch
         [Tooltip("Hull parts sink this far into the snow, m")] public float hullSinkM = 0.25f;
         [Tooltip("WORLD-CW-6: the hull parts stop the wind for the game's own shelter rays (as a built wall does: SnowRig.ExtraWalls, share 1)")] public bool hullShelter = true;
 
+        [Header("WORLD-CW-11: the hull night (director 12-22: the hull + fire night asks for 5-6 wood trips)")]
+        [Tooltip("On: a small fire of thin wreck wood burns in the hull's nose, a pile of the same wood lies a short walk off, and no log fire or loose dead wood lies near the hull")] public bool hullNight = true;
+        [Tooltip("The wreck wood: thickness cm / length m. Over the one-hand length (1 m) it is hauled one piece a trip")] public float wreckWoodCm = 1.8f;
+        public float wreckWoodLenM = 1.1f;
+        [Tooltip("How many pieces burn at the hull-side fire at the start")] [Range(1, 6)] public int hullFireLit = 2;
+        [Tooltip("How many cold pieces lie in the pile")] [Range(0, 30)] public int pilePieces = 8;
+        [Tooltip("The pile lies at the site's fire point nearest the hull fire if that is within this, m; else this far from it towards that point")] public float pileMaxM = 7.5f;
+        [Tooltip("The pile never lies nearer the hull fire than this, m (outside the fire's warm pool: the walk for a piece is a walk in the cold; seed 3 had it at 4.1 m, in the warmth)")] public float pileMinM = 6f;
+        [Tooltip("The axe (story v5, director 12-19): the Loop's own axe lies on the snow within this of where he wakes, in his first view; 0 = no axe laid, m")] public float axeWithinM = 3f;
+        [Tooltip("The site's own fires within this of the hull fire are not laid (no logs to carry over), m")] public float noLogsWithinM = 30f;
+        [Tooltip("The world's loose dead wood within this of the hull fire is taken away as it appears (never wood he has touched), m")] public float noLooseWoodM = 25f;
+
         [Header("The Watcher (Art grey box Watcher_v04)")]
         public bool watcherOn = true;
         [Tooltip("The seated figure, feet to head top, m (try 300, 600, 1000)")] [Range(100f, 1200f)] public float heightM = 1000f;
