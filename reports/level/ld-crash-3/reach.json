@@ -3,8 +3,7 @@
  "budget_coats": 40.0,
  "big_ring": 10.0,
  "rings": {
-  "F1": 6.0,
-  "F2": 5.3,
+  "F1": 3.9,
   "F3": 5.3,
   "F4": 5.65,
   "F5": 4.95,
@@ -16,7 +15,6 @@
  },
  "hops_20": {
   "F1": 0,
-  "F2": 0,
   "F3": 1,
   "F4": 1,
   "F5": 2,
@@ -26,11 +24,11 @@
   "F10": 2
  },
  "class_": {
-  "1": "2",
+  "1": "1",
   "2": "0",
   "3": "0",
   "4": "0",
-  "5": "0",
+  "5": "1",
   "6": "1",
   "7": "2",
   "8": "1",
@@ -43,29 +41,29 @@
  },
  "reach_20": {
   "1": [
-   2,
-   "F7",
-   2.3
+   1,
+   "F6",
+   12.3
   ],
   "2": [
    0,
    "F1",
-   3.7
+   10.0
   ],
   "3": [
    0,
    "F1",
-   0
+   0.5
   ],
   "4": [
    0,
    "F1",
-   11.6
+   8.8
   ],
   "5": [
-   0,
-   "F2",
-   9.4
+   1,
+   "F4",
+   4.8
   ],
   "6": [
    1,
@@ -94,29 +92,25 @@
   "14": null
  },
  "routes_20": {
-  "F2": [
-   "F1",
-   -1.5
-  ],
   "F3": [
    "F1",
-   6.4
+   18.9
   ],
   "F4": [
    "F1",
-   11.1
+   17.7
   ],
   "F6": [
    "F1",
-   12.8
+   16.9
   ],
   "F9": [
    "F1",
-   23.1
+   20.5
   ],
   "F5": [
    "F3",
-   24.2
+   16.1
   ],
   "F10": [
    "F4",
@@ -124,27 +118,14 @@
   ],
   "F7": [
    "F6",
-   8.4
+   2.5
   ]
  },
  "los": [
   {
    "a": "F1",
-   "b": "F2",
-   "dist": 9.8,
-   "ab": {
-    "clear": true,
-    "blocked_by": []
-   },
-   "ba": {
-    "clear": true,
-    "blocked_by": []
-   }
-  },
-  {
-   "a": "F1",
    "b": "F3",
-   "dist": 17.7,
+   "dist": 28.1,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -157,7 +138,7 @@
   {
    "a": "F1",
    "b": "F4",
-   "dist": 22.7,
+   "dist": 27.3,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -170,40 +151,20 @@
   {
    "a": "F1",
    "b": "F6",
-   "dist": 23.4,
+   "dist": 25.4,
    "ab": {
     "clear": true,
     "blocked_by": []
    },
    "ba": {
-    "clear": false,
-    "blocked_by": [
-     "DEB_Mid_Jam1",
-     "HULL_Mid"
-    ]
+    "clear": true,
+    "blocked_by": []
    }
   },
   {
    "a": "F1",
    "b": "F7",
-   "dist": 34.6,
-   "ab": {
-    "clear": false,
-    "blocked_by": [
-     "HULL_Mid"
-    ]
-   },
-   "ba": {
-    "clear": false,
-    "blocked_by": [
-     "HULL_Mid"
-    ]
-   }
-  },
-  {
-   "a": "F1",
-   "b": "F9",
-   "dist": 33.7,
+   "dist": 37.0,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -215,91 +176,8 @@
   },
   {
    "a": "F1",
-   "b": "F10",
-   "dist": 44.8,
-   "ab": {
-    "clear": true,
-    "blocked_by": []
-   },
-   "ba": {
-    "clear": true,
-    "blocked_by": []
-   }
-  },
-  {
-   "a": "F2",
-   "b": "F3",
-   "dist": 16.3,
-   "ab": {
-    "clear": true,
-    "blocked_by": []
-   },
-   "ba": {
-    "clear": true,
-    "blocked_by": []
-   }
-  },
-  {
-   "a": "F2",
-   "b": "F4",
-   "dist": 15.1,
-   "ab": {
-    "clear": true,
-    "blocked_by": []
-   },
-   "ba": {
-    "clear": true,
-    "blocked_by": []
-   }
-  },
-  {
-   "a": "F2",
-   "b": "F5",
-   "dist": 49.8,
-   "ab": {
-    "clear": true,
-    "blocked_by": []
-   },
-   "ba": {
-    "clear": true,
-    "blocked_by": []
-   }
-  },
-  {
-   "a": "F2",
-   "b": "F6",
-   "dist": 17.1,
-   "ab": {
-    "clear": true,
-    "blocked_by": []
-   },
-   "ba": {
-    "clear": true,
-    "blocked_by": []
-   }
-  },
-  {
-   "a": "F2",
-   "b": "F7",
-   "dist": 32.4,
-   "ab": {
-    "clear": false,
-    "blocked_by": [
-     "HULL_Mid"
-    ]
-   },
-   "ba": {
-    "clear": false,
-    "blocked_by": [
-     "DEB_Mid_Jam1",
-     "HULL_Mid"
-    ]
-   }
-  },
-  {
-   "a": "F2",
    "b": "F9",
-   "dist": 42.8,
+   "dist": 29.0,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -312,7 +190,7 @@
   {
    "a": "F3",
    "b": "F4",
-   "dist": 13.1,
+   "dist": 15.8,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -325,7 +203,7 @@
   {
    "a": "F3",
    "b": "F5",
-   "dist": 34.5,
+   "dist": 26.4,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -338,20 +216,7 @@
   {
    "a": "F3",
    "b": "F6",
-   "dist": 32.9,
-   "ab": {
-    "clear": true,
-    "blocked_by": []
-   },
-   "ba": {
-    "clear": true,
-    "blocked_by": []
-   }
-  },
-  {
-   "a": "F3",
-   "b": "F7",
-   "dist": 48.7,
+   "dist": 47.4,
    "ab": {
     "clear": false,
     "blocked_by": [
@@ -361,7 +226,6 @@
    "ba": {
     "clear": false,
     "blocked_by": [
-     "DEB_Mid_Jam1",
      "HULL_Mid"
     ]
    }
@@ -369,7 +233,7 @@
   {
    "a": "F3",
    "b": "F9",
-   "dist": 37.8,
+   "dist": 41.3,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -395,14 +259,19 @@
   {
    "a": "F4",
    "b": "F6",
-   "dist": 26.6,
+   "dist": 37.8,
    "ab": {
-    "clear": true,
-    "blocked_by": []
+    "clear": false,
+    "blocked_by": [
+     "HULL_Mid"
+    ]
    },
    "ba": {
-    "clear": true,
-    "blocked_by": []
+    "clear": false,
+    "blocked_by": [
+     "DEB_Mid_Jam1",
+     "HULL_Mid"
+    ]
    }
   },
   {
@@ -434,20 +303,7 @@
   {
    "a": "F6",
    "b": "F7",
-   "dist": 18.0,
-   "ab": {
-    "clear": true,
-    "blocked_by": []
-   },
-   "ba": {
-    "clear": true,
-    "blocked_by": []
-   }
-  },
-  {
-   "a": "F10",
-   "b": "F2",
-   "dist": 35.2,
+   "dist": 12.1,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -460,7 +316,7 @@
   {
    "a": "F10",
    "b": "F3",
-   "dist": 43.4,
+   "dist": 46.1,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -486,7 +342,7 @@
   {
    "a": "F10",
    "b": "F6",
-   "dist": 27.7,
+   "dist": 43.0,
    "ab": {
     "clear": true,
     "blocked_by": []
@@ -512,34 +368,14 @@
   {
    "a": "BF",
    "b": "F1",
-   "dist": 37.1,
+   "dist": 39.0,
    "ab": {
-    "clear": false,
-    "blocked_by": [
-     "HULL_Mid"
-    ]
+    "clear": true,
+    "blocked_by": []
    },
    "ba": {
     "clear": true,
     "blocked_by": []
-   }
-  },
-  {
-   "a": "BF",
-   "b": "F2",
-   "dist": 35.7,
-   "ab": {
-    "clear": false,
-    "blocked_by": [
-     "DEB_Mid_Jam1",
-     "HULL_Mid"
-    ]
-   },
-   "ba": {
-    "clear": false,
-    "blocked_by": [
-     "HULL_Mid"
-    ]
    }
   },
   {
@@ -558,7 +394,7 @@
   {
    "a": "BF",
    "b": "F6",
-   "dist": 22.0,
+   "dist": 13.6,
    "ab": {
     "clear": true,
     "blocked_by": []

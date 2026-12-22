@@ -179,9 +179,11 @@ ALL = list(FIRES)
 
 
 def fire_labels(d, W2, s, fires, sz=16, with_time=True):
-    SIDE = {"F1": "BL", "F2": "R", "F3": "L", "F4": "R", "F5": "R", "F6": "R", "F7": "R", "F8": "R", "F9": "T",
+    SIDE = {"F1": "BL", "F2": "R", "F3": "L", "F4": "R", "F5": "R", "F6": "R", "F7": "R", "F8": "R", "F9": "B",
             "F10": "B", "BF": "BLL"}
     for k, f in fires.items():
+        if k == "F1" and with_time:
+            continue        # the detail plans carry F1 in the LESSON 2 label
         x, y = W2(f["x"], f["y"]); r = f["r"] * s
         t = "his big fire" if k == "BF" else (k + ("  out %s" % f["dies"] if with_time else ""))
         w = d.textlength(t, font=F(sz, True)); m = SIDE.get(k, "R")
@@ -189,6 +191,37 @@ def fire_labels(d, W2, s, fires, sz=16, with_time=True):
                   "BL": (x - w + 4, y + r + 5), "T": (x - w / 2, y - r - sz - 8),
                   "BLL": (x - r - w - 8, y + r * 0.3)}[m]
         label(d, lx, ly, t, FIRE, sz)
+
+
+SHIVER = BUDGET / 2      # guess: shivering starts half-way through the budget (= the turn-back point)
+
+
+def lesson_marks(d, W2, s, k=1.0):
+    """Lesson 1: the first hop (F1 -> F6) and the shiver line round the wake fire; the fire seen but out of reach.
+    Lesson 2: the wake fire F1 is low and goes out at 20:20 unless fed."""
+    f1, f6, f5, f8 = FIRES["F1"], FIRES["F6"], FIRES["F5"], FIRES["F8"]
+    cx, cy = W2(f1["x"], f1["y"]); rr = (f1["r"] + SHIVER) * s
+    for a in range(0, 360, 10): d.arc((cx - rr, cy - rr, cx + rr, cy + rr), a, a + 5, fill=COLD, width=int(3 * k))
+    ang = math.atan2(f6["y"] - f1["y"], f6["x"] - f1["x"])
+    p0 = W2(f1["x"] + f1["r"] * math.cos(ang), f1["y"] + f1["r"] * math.sin(ang))
+    p1 = W2(f6["x"] - f6["r"] * math.cos(ang), f6["y"] - f6["r"] * math.sin(ang))
+    d.line((p0, p1), fill=COLD, width=int(6 * k))
+    gap = math.hypot(f6["x"] - f1["x"], f6["y"] - f1["y"]) - f1["r"] - f6["r"]
+    ps = W2(f1["x"] + (f1["r"] + SHIVER) * math.cos(ang), f1["y"] + (f1["r"] + SHIVER) * math.sin(ang))
+    d.ellipse((ps[0] - 7 * k, ps[1] - 7 * k, ps[0] + 7 * k, ps[1] + 7 * k), fill=COLD)
+    label(d, ps[0] - 250 * k, ps[1] - 12 * k, "LESSON 1: first hop %.0f m cold" % gap, COLD, int(17 * k))
+    label(d, ps[0] - 250 * k, ps[1] + 10 * k, "shivers from here (%.1f m out)" % SHIVER, COLD, int(15 * k))
+    label(d, cx - 130 * k, cy - rr - 22 * k, "shiver line round the wake fire", COLD, int(15 * k))
+    # lesson 2 on the wake fire
+    label(d, cx + 40 * k, cy - 2 * k, "LESSON 2: F1, his wake fire, is low:", FIRE, int(17 * k))
+    label(d, cx + 40 * k, cy + 20 * k, "out at 20:20 unless he feeds it", FIRE, int(15 * k))
+    sx_, sy_ = W2(0, 0); d.regular_polygon((sx_, sy_, 9 * k), 5, fill=INK)
+    # seen but out of reach without a plan: F8 from F5
+    a5, b8 = W2(f5["x"], f5["y"] - f5["r"]), W2(f8["x"], f8["y"] + f8["r"])
+    dashed(d, (a5[0] - 12 * k, a5[1]), (b8[0] - 12 * k, b8[1]), COLD, int(3 * k), 7)
+    g8 = math.hypot(f8["x"] - f5["x"], f8["y"] - f5["y"]) - f5["r"] - f8["r"]
+    mid = ((a5[0] + b8[0]) / 2, (a5[1] + b8[1]) / 2)
+    label(d, mid[0] - 330 * k, mid[1] - 10 * k, "seen, out of reach: F8 %.0f m cold" % g8, COLD, int(15 * k))
 
 
 # =========================================================== sheet 1: the field plan
@@ -200,8 +233,8 @@ dashed(d, (sx, sy), (mx, my), (60, 60, 64), 2, 8)
 yaw = math.radians(INFO["wake_yaw"]); arrow(d, (sx, sy), (sx + 55 * math.cos(yaw), sy - 55 * math.sin(yaw)), INK, 4, 14)
 d.regular_polygon((sx, sy, 11), 5, fill=INK)
 label(d, sx - 150, sy + 14, "S wake, facing the nose", INK, 16)
-label(d, (sx + mx) / 2 - 300, (sy + my) / 2 - 22, "straight line 37 m, clear (no trees now),", (60, 60, 64), 15)
-label(d, (sx + mx) / 2 - 300, (sy + my) / 2, "but 31 m of it is cold: over the budget", (60, 60, 64), 15)
+label(d, (sx + mx) / 2 - 330, (sy + my) / 2 - 40, "straight line 37 m, clear (no trees now)", (60, 60, 64), 15)
+lesson_marks(d, W2, s, 1.0)
 # hold = exposed, nose = big fire
 h0, h1 = INFO["hold"]; hx, hy = W2((h0[0] + h1[0]) / 2, (h0[1] + h1[1]) / 2)
 label(d, hx + 26, hy + 12, "hold: open both ends = exposed", INK, 15)
@@ -227,7 +260,7 @@ dashed(dd, (X, y + 12), (X + 26, y + 12), INK, 3, 6)
 y = para(dd, X + 38, y + 2, "A hop: a cold walk from one ring to the next, cold metres written on it. A hop only counts if he can see the next fire from the ring: nothing in the way (ray check in Blender) and under %d m (night fog)." % SEE, Wc - 40, 16) + 6
 for cl in ("0", "1", "2", "BF", "coats", "day"):
     dd.ellipse((X, y, X + 26, y + 26), fill=CLS_FILL[cl], outline=FIRE if cl == "BF" else INK, width=3 if cl == "BF" else 2)
-    expl = {"0": "reach from the fire he wakes at (F1, F2)", "1": "one hop to another fire first", "2": "two hops",
+    expl = {"0": "reach from the fire he wakes at (F1)", "1": "one hop to another fire first", "2": "two hops",
             "BF": "out of reach until his big fire burns in the nose", "coats": "out of reach until better clothes (budget 40 m, guess)",
             "day": "too far tonight: a day trip"}[cl]
     dd.text((X + 38, y + 3), "%s: %s" % (CLS_TXT[cl], expl), font=F(16), fill=INK); y += 32
@@ -249,23 +282,25 @@ SHEET = SHEET.crop((0, 0, SHEET.width, max(P + 130, y + 20)))
 SHEET.save(os.path.join(OD, "LD-CRASH-3_field_plan.png")); print("plan sheet", SHEET.size, "table end", y)
 
 # =========================================================== sheet 2: the night shrinks toward the nose
-STEPS = [("20:00  he wakes", "20:00", "F1", False), ("21:00  the far spills are out", "21:00", "F1", False),
-         ("22:00  the south is out: the tail is cut off", "22:00", "F1", False),
-         ("23:00  only the hold, the nose break and his big fire", "23:00", "BF", True)]
+STEPS = [("20:00  he wakes by a low fire", "20:00", "F1", False),
+         ("21:00  wake fire ash (not fed), far spills out", "21:00", "F6", False),
+         ("22:00  the south is out: the tail is cut off", "22:00", "F6", False),
+         ("23:00  only the nose break and his big fire", "23:00", "BF", True)]
 Q = 760
-S2 = Image.new("RGB", (2 * Q + 60, 2 * Q + 300), BG); d2 = ImageDraw.Draw(S2)
+S2 = Image.new("RGB", (2 * Q + 60, 2 * Q + 320), BG); d2 = ImageDraw.Draw(S2)
 d2.text((24, 16), "LD-CRASH-3  The night shrinks toward the nose", font=F(32, True), fill=INK)
-d2.text((24, 60), "Small far spills die first, the fuel near the hold and nose burns longest (times are guesses). Badges = reach at that hour from the fire he is at (black = out of reach then; dark grey = needs coats; orange ring = needs his big fire).", font=F(18), fill=GREY)
+d2.text((24, 60), "His unfed wake fire dies first (20:20), then the far spills; the fuel by the nose burns longest (times are guesses).", font=F(18), fill=GREY)
+d2.text((24, 84), "Badges = reach at that hour from the fire he is at (black = out of reach then; dark grey = needs coats; orange ring = needs his big fire).", font=F(18), fill=GREY)
 for i, (title, t, start, big) in enumerate(STEPS):
     alive = [k for k, f in FIRES.items() if tmin(f["dies"]) > tmin(t)]
     im2, dq, W2q, sq, fq, rq = draw_field(Q, alive, start, big=big, detail=False)
-    ox, oy = 20 + (i % 2) * (Q + 20), 100 + (i // 2) * (Q + 60)
+    ox, oy = 20 + (i % 2) * (Q + 20), 120 + (i // 2) * (Q + 60)
     S2.paste(im2.convert("RGB"), (ox, oy)); d2.rectangle((ox, oy, ox + Q, oy + Q), outline=INK, width=2)
     d2.text((ox, oy + Q + 8), title, font=F(20, True), fill=INK)
     nreach = sum(1 for v in rq.values() if v is not None)
     d2.text((ox + Q - 250, oy + Q + 10), "%d of %d pieces in reach" % (nreach, len(PIECES)), font=F(17), fill=GREY)
-y2 = 100 + 2 * (Q + 60) + 4
-para(d2, 24, y2, "At 23:00 even the hold (2) is cut off from the nose: F1 cannot be seen from his big fire. After 23:00: F1 at the hold goes out at 00:30, F7 at the nose break at 02:00. From then on his own fire is the only heat in the field until dawn. Anything he has not carried to the nose by then waits for day.", 2 * Q, 18)
+y2 = 120 + 2 * (Q + 60) + 4
+para(d2, 24, y2, "At 23:00 the hold (2) and the wake spot are cut off from the nose. F7 at the nose break goes out at 02:00. From then on his own fire is the only heat in the field until dawn. Anything he has not carried to the nose by then waits for day.", 2 * Q, 18)
 S2.save(os.path.join(OD, "LD-CRASH-3_night_shrink.png")); print("shrink sheet", S2.size)
 
 # =========================================================== sheet 3: the two night stills
@@ -291,9 +326,9 @@ S3 = Image.new("RGB", (2 * SW + 60, SH + 520), BG); d3 = ImageDraw.Draw(S3)
 d3.text((24, 16), "LD-CRASH-3  Two eye-level night stills (20:00, eye 1.7 m, fire light only, fog about 38 m)", font=F(30, True), fill=INK)
 TEXT3 = {
     "wake": ("1  From the wake spot, facing the nose (37 m)",
-             "He now wakes facing the nose (turned 54 degrees left from v02); F1 and F2 are behind his right shoulder. Only F7, at the nose's torn end, reads. F6, the warm halfway stop, is hidden behind the hold from here. The trees on the line are gone: the forest round the wreck is burnt flat, stumps only. The nose itself does not read at 37 m without a light inside: F7 does the leading, or LD-LEAD-1's pick on top of it."),
+             "He now wakes facing the nose (turned 54 degrees left from v02), beside F1, his low fire (out of frame). Ahead two flames read: F6 at 25 m, the first hop (17 m of it cold), and F7 at the nose's torn end (37 m). The trees on the line are gone: the forest round the wreck is burnt flat, stumps only. The nose itself does not read at 37 m without a light inside: F7 does the leading."),
     "tail": ("2  From the tail, the farthest piece in reach tonight (2 hops), looking back up the field",
-             "F5 is beside him (out of frame). Ahead he sees a short row of flames: F3 (35 m) and F4 (39 m) clearly, F2 and F9 (50-57 m) faintly. The hold and the nose are gone in the fog. It reads as a way back, but at 22:00 F3, F4 and F5 go out together and only F2, 50 m away, is left: about 45 m of it cold, far over the budget. Stay too long at the tail and he is cut off.")}
+             "F5 is beside him (out of frame). Ahead: F3 (27 m) and F4 (39 m) clearly, F1 and F9 (54-57 m) faintly, small and low. The hold and the nose are gone in the fog. At 22:00 F3, F4 and F5 go out together; even if he fed F1, it is 54 m away, far over the budget. Stay too long at the tail and he is cut off.")}
 for i, nm in enumerate(("wake", "tail")):
     st = INFO["stills"][nm]; proj = projector(st)
     im3 = Image.open(os.path.join(RAW, "still_%s.png" % nm)).convert("RGB").resize((SW, SH), Image.LANCZOS)
@@ -315,6 +350,39 @@ for i, nm in enumerate(("wake", "tail")):
     yy = para(d3, ox, 70 + SH + 14, TEXT3[nm][0], SW, 20, INK, True)
     para(d3, ox, yy + 4, TEXT3[nm][1], SW, 17)
 S3 = S3.crop((0, 0, S3.width, 70 + SH + 130)); S3.save(os.path.join(OD, "LD-CRASH-3_stills.png")); print("stills sheet", S3.size)
+
+LESSON_TXT = [
+ ("#Lesson 1: leaving a fire is dangerous", ""),
+ ("Where", "He wakes by F1, a small low fire with nothing else warm near it. Every first hop out of it is long: F6 (on the line to the nose) 17 m of cold, F4 18 m, F3 19 m, F9 21 m. The hold's mouth is cold now (no fire), so the hold is no warm shortcut."),
+ ("What he feels", "Shivering starts half-way through the budget (12.5 m out, guess). On the first hop he shivers for the last 4-5 m, then steps into F6's ring with about 8 m to spare. He arrives, but he felt it."),
+ ("Later hops", "Longer or more open: F3 to F5 is 16 m down the bare skid trail; F4 to F6 is 28 m and hidden behind the hold (no hop). From F5 he can see F8 burning 41 m away, but 32 m of it is cold: seen, out of reach without a plan (coats, or a fire of his own)."),
+ ("If he misreads it", "He walks on past the shiver into the dark. Proposal for the first evening: past the budget he shivers hard, the view greys, he slows and loses health; he dies only at about twice the budget (50 m) from any heat. So turning back scares him and costs some health; only walking on and on kills him (respawn at the world spawn, gear left at the body)."),
+ ("#Lesson 2: a fire goes out if nobody feeds it", ""),
+ ("Where and when", "F1, his wake fire, is already low at 20:00 and goes out at 20:20 unless he feeds it (guess: one armful of sticks = 20 more minutes). The pallet spill (4) and the seat row (3) are in out-and-back reach, the axe lies 2 m away: cut, carry, feed is possible before he leaves."),
+ ("How he cannot miss it", "From F6, the first hop, he can see F1 behind him (sight line clear). If he did not feed it, he watches it sink and go dark; coming back he finds cold ash and no warmth. If he fed it, it is still burning when he returns: the fed fire against the dead ones. From 21:00 the crash fires go out one by one and say it again."),
+ ("If he misreads it", "He leaves without feeding and comes back to ash. On the first evening that only scares him: F6 is one hop away and burns until 23:00. But F1 is the only bridge between the north (F6, nose) and the south (F3, F4, F5): with F1 dead, the way back north from F4 is 28 m of cold behind the hold, just over the budget, so a south trip can cost health. Real death comes later in the night: after 02:00 his big fire is the only heat, and if he does not feed it, the cold kills. First-night proposal: the big fire burns at least an hour on the nose pile alone, so the first fail is a scare."),
+]
+
+
+# =========================================================== sheet 4: the two lessons
+P4 = 1400
+im4, d4, W4, s4, f4, r4 = draw_field(P4, ALL, "F1", detail=True)
+lesson_marks(d4, W4, s4, 1.0)
+x0, y0 = W4(-32, 34); x1, y1 = W4(42, -100)
+crop = im4.crop((int(x0), int(y0), int(x1), int(y1))).convert("RGB")
+k4 = 1.0
+L4 = Image.new("RGB", (crop.width + 1060, max(crop.height + 120, 1200)), BG); e4 = ImageDraw.Draw(L4)
+e4.text((24, 16), "LD-CRASH-3  The two lessons of the first evening (no text, no UI)", font=F(32, True), fill=INK)
+e4.text((24, 60), "Blue = lesson 1 (leaving a fire is dangerous). Orange = lesson 2 (a fire goes out if nobody feeds it). Numbers are placeholders until Coder 3's.", font=F(18), fill=GREY)
+L4.paste(crop, (20, 96)); e4.rectangle((20, 96, 20 + crop.width, 96 + crop.height), outline=INK, width=2)
+X4, W4c = crop.width + 50, 1060 - 70; y = 100
+for head, body in LESSON_TXT:
+    if head.startswith("#"):
+        e4.text((X4, y), head[1:], font=F(24, True), fill=COLD if "1" in head[:10] else FIRE); y += 36; continue
+    e4.text((X4, y), head, font=F(18, True), fill=INK); y += 26
+    y = para(e4, X4, y, body, W4c, 17) + 10
+L4 = L4.crop((0, 0, L4.width, max(96 + crop.height + 20, y + 20)))
+L4.save(os.path.join(OD, "LD-CRASH-3_lessons.png")); print("lessons sheet", L4.size, "text end", y)
 
 json.dump(dict(budget=BUDGET, budget_coats=BUDGET_COATS, big_ring=BIG_R, rings={k: round(v["r"], 2) for k, v in FIRES.items()},
                hops_20=dict((k, v) for k, v in D0.items() if v < 99), class_={str(k): v for k, v in CLASS.items()},

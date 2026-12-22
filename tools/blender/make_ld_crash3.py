@@ -15,7 +15,11 @@ os.makedirs(RAW, exist_ok=True)
 src = open(os.path.join(HERE, "make_ld_crashsite_v02.py"), encoding="utf-8").read()
 REPL = [('OD = os.path.join(ROOT, "ArtSource", "Levels", "CrashSite", "v02")', "OD = %r" % RAW),
         ("TAIL_M = frame(16.5, -33.0, 0.05, yaw=-95.0, roll=6.0)", "TAIL_M = frame(14.0, -55.0, 0.05, yaw=-95.0, roll=6.0)"),
-        ("TRAIL = [(17.0, -78.0),", "TRAIL = [(17.0, -100.0), (17.0, -78.0),")]
+        ("TRAIL = [(17.0, -78.0),", "TRAIL = [(17.0, -100.0), (17.0, -78.0),"),
+        # LD-CRASH-3 lessons: the torn engine (and C4 beside it) lie further south, so no hop from the wake fire is short
+        ("NAC_M = frame(9.0, -22.0, 0.0, yaw=40.0, roll=25.0)", "NAC_M = frame(11.0, -30.0, 0.0, yaw=40.0, roll=25.0)"),
+        ("KEEP_OUT += [((9.0, -22.0), 3.5),", "KEEP_OUT += [((11.0, -30.0), 3.5),"),
+        ('body("Crew_04", frame(13.0, -18.5, 0.0, 110)', 'body("Crew_04", frame(14.6, -29.0, 0.0, 110)')]
 for a, b in REPL:
     assert a in src, a
     src = src.replace(a, b)
@@ -59,7 +63,7 @@ for i, (x, y) in enumerate([(-6.5, 4.5), (-11.0, 3.6)]):
     box("P4_Crate_%d" % i, (-0.45, -0.45, 0), (0.45, 0.45, 0.8), NEW, CRATE, frame(x, y, 0, 25 * i))
 piece(4, "Pallet spill", (-9.0, 4.6), [("5 pallets + 2 crates: cut to sticks", "wood", "night")])
 piece(5, "Left wing", (31.0, -8.0), [("C5 under its edge: coat", "cloth", "night"), ("skin panels", "scrap", "day")])
-piece(6, "Torn engine", (9.0, -22.0), [("C4 beside it: coat", "cloth", "night"), ("engine parts", "parts", "day")])
+piece(6, "Torn engine", (11.0, -30.0), [("C4 beside it: coat", "cloth", "night"), ("engine parts", "parts", "day")])
 piece(7, "Tail", (TAIL_M @ Vector((5.5, 0, 0))).xy,
       [("ammo locker + one weapon part", "rifle", "day")], "far end is dark")
 # cargo ramp door torn off west, crates spilled round it
@@ -90,12 +94,13 @@ piece(14, "Impact scar", (17.0, -92.0), [("wheel, gear leg, panels", "scrap", "d
 
 # ---------------- crash fires: (id, xy, size, dies at, note). Warmth ring radius is worked out on the sheet.
 TAIL_BREAK = (TAIL_M @ Vector((-1.6, 2.4, 0))).xy
-FIRES = [("F1", (7.2, -2.4), 1.0, "00:30", "hold mouth (biggest)"),
-         ("F2", tuple((MID_M @ Vector((5.0, -7.5, 0))).xy), 0.8, "23:00", "under the wing stub"),
-         ("F3", (12.2, -19.4), 0.8, "22:00", "torn engine"),
+# Lessons (director 12-22): F1 is the small wake fire, already low: it goes out at 20:20 unless he feeds it (lesson 2).
+# No other fire is near it: every first hop is 17-21 m of cold (lesson 1). The hold's mouth is cold (no F2 any more).
+FIRES = [("F1", (2.0, -1.8), 0.4, "20:20", "his wake fire, low: out unless fed"),
+         ("F3", (13.5, -27.4), 0.8, "22:00", "torn engine"),
          ("F4", (25.0, -16.5), 0.9, "22:00", "wing fuel"),
          ("F5", tuple(TAIL_BREAK), 0.7, "22:00", "tail break"),
-         ("F6", (27.0, 10.0), 0.6, "23:00", "fuel pool"),
+         ("F6", (15.0, 20.0), 0.6, "23:00", "fuel drums on the line to the nose"),
          ("F7", tuple((NOSE_M @ Vector((-1.8, -2.6, 0))).xy), 0.7, "02:00", "nose break"),
          ("F8", (17.0, -95.0), 0.5, "21:00", "impact scar"),
          ("F9", (-25.0, -12.5), 0.6, "21:00", "ramp crates"),
