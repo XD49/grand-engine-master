@@ -124,6 +124,33 @@ namespace GE.Survival.Playground.EditorTools
             if (Want("push") || Want("away"))
             {
                 Log("-- how far a jump takes him: S + Space must fly, a sideways lunge with nothing to land on must not leave the wall");
+                // S + Space, then W pressed in the flight and kept down: he takes the wall again
+                foreach (var f in new[] { f65, f90 }) foreach (float wait in new[] { 0.15f, 0.3f, 0.45f, 0.7f })
+                {
+                    string nm = $"{f.Name}: S + Space, W held from {wait:0.00} s";
+                    if (named != "" && !nm.Contains(named)) continue;
+                    yield return Attach(Foot(f), Vector3.forward);
+                    yield return Go(3.4f);
+                    Mv(0f, 0f);
+                    yield return Go(0.4f);
+                    int c0 = F.Catches;
+                    Mv(0f, -1f);
+                    Tap(Key.Space);
+                    yield return Go(wait);
+                    Mv(0f, 1f);
+                    float t = 0f;
+                    yield return Go(3f, () => { t += Time.deltaTime; return F.Catches > c0 || Settled(0.3f); });
+                    bool got = F.Catches > c0;
+                    Log($"   {nm}: {(got ? $"caught {t:0.00} s after W" : "fell")} ({F.CatchNote})");
+                    // from 0.7 s he is out of reach of the wall: that one is only written down
+                    if (!got && wait < 0.6f) Fail($"{nm}: fell ({F.CatchNote})");
+                    Mv(0f, 0f);
+                    yield return Go(0.8f);
+                    if (F.OnWall) Tap(Key.LeftCtrl);
+                    yield return Go(4f, () => Settled(0.5f));
+                    yield return Go(0.5f);
+                    Check(nm, rec, float.NaN);
+                }
                 foreach (var f in new[] { f65, f90 })
                 {
                     yield return Attach(Foot(f), Vector3.forward);
