@@ -566,6 +566,7 @@ MonoBehaviour:
     steepSlideOverDeg: 2
     tapS: 0.4
     airCatch: 1
+    handsState: 1
   stowS: 0.25
   stowPos: {x: 0.03, y: 0.02, z: -0.17}
   stowLean: 25
