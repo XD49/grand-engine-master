@@ -1543,3 +1543,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - DECIDED: bare hands climb to 60 deg from the start, gear above (see free-climb-by-gear). His "climbed without gear" = Space ledge climb, not a bug.
 - Ten Mixamo clips fetched to coder5 worktree .../Singles_14/anim3/ (Jump, Jumping Up/Down, Running Jump, Falling Idle, Falling To Landing, Hard Landing, Vault Over Box, Climbing A/B). Coder 5 on ANIM-3 (8c8b0f44a = 2f2 ungated, not on laptop). Coder 6 on push-off pose + slope climbing prototype. Laptop still f42696e46.
 - Resume: "Read memory, park note Update 332 + story-v5 tail, continue as Lead."
+
+## Update 333 (12-22)
+- Coder 3 d0294f7dc: CW-13a cleared zone 90 m (noTreeM, live; rig removes trees, not generation; switch OFF), proven seeds 1-3; NO fellable tree exists outside the zone yet. Facts in coder3 worktree reports/world/cw14/ (cw-15-field-facts.md): clock CONFIRMED 50 s per game hour at night (nightMin 10 in One/Settings/OneDaySettings.asset, shared with Loop); cold, burning, stamina, blizzard start run on real seconds. Field options: 35-40 m by dusk wind 6 m/s (values only, fires must sit in a wreck lee); 25 m needs zeroK x2.3; 15 m needs zeroK x3.8 (blizzard then kills in 8 s). Running: nothing makes it cost warmth; runDrainPerS asset 1.667 vs code note 6.666 (director asked for a 15 s run?) - CHECK. Fire sound exists (Camp/LoopSfx, Coder 4), nearest fire only. Ordered CW-16 facts: day-two trees source, slower-clock table, wind field lee check.
+- Coder 5: 41c84cb20 mantle 0.85-1.9 m control back 1.12 s (was 3.28); hop under 0.85 m 0.93 s uncommitted; GRANTED Core/Walker.cs one line Jump(float up). Order: hop, jump, hang knees, hands switch.
+- Coder 6: 074be4e79 (1e, red 8), 6392898b3 (push-off pose), slope climb B built behind a switch uncommitted; gate on 6392898b3 pending before laptop.
+- Lead lean for the director (NOT decided): 35-40 m field with dusk wind + slower night clock.
+- Resume: "Read memory, park note Update 333 + story-v5 tail, continue as Lead."
