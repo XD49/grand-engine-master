@@ -1,0 +1,76 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GE.Survival.AnimMix
+{
+    // CLIMB-1: every number of the gear free climb. All of them are live: change them while it plays.
+    [CreateAssetMenu(menuName = "Survival/Free climb (CLIMB-1) settings")]
+    public sealed class FreeClimbSettings : ScriptableObject
+    {
+        // track: hips, left wrist, right wrist, left toes, right toes for every 1/30 s in the clip's own frame (FreeClimbImport)
+        [System.Serializable] public sealed class Clip
+        {
+            public string name; public AnimationClip clip; public float length; public Vector3[] track = new Vector3[0];
+            public int Rows => track.Length / 5;
+            public Vector3 At(int bone, float t01)
+            {
+                int n = Rows; if (n < 2) return Vector3.zero;
+                float f = Mathf.Clamp01(t01) * (n - 1); int i = Mathf.Min((int)f, n - 2); return Vector3.Lerp(track[i * 5 + bone], track[(i + 1) * 5 + bone], f - i);
+            }
+        }
+        public List<Clip> clips = new List<Clip>();
+        public Clip Get(string n) => clips.Find(c => c.name == n);
+
+        [Header("Which faces hold him")]
+        [Tooltip("He sticks to faces from this steep (deg; 0 = the move rules' hands top) up to this steep; past the second it is an overhang and is refused")] public float fromDeg = 0f;
+        public float overhangDeg = 100f;
+        [Tooltip("Ground of this kind is refused (only terrain knows its kind)")] public bool refuseIce = true;
+        [Tooltip("Loose snow deeper than this is refused, m (only terrain knows its snow)")] public float looseSnowMax = 0.2f;
+        [Tooltip("The face must be there this high over his feet, m, before he takes it (lower blocks stay with the ledge climbs)")] public float minFace = 1.5f;
+
+        [Header("Taking hold")]
+        [Tooltip("The move key held into the face this long, s; within this angle of it, deg; from this far, m (body's middle to face)")] public float attachHoldS = 0.15f;
+        public float attachAngle = 50f, attachReach = 0.95f;
+        [Tooltip("The blend from standing onto the wall, s")] public float attachS = 0.35f;
+
+        [Header("Moving")]
+        [Tooltip("Playback of the climb clips (1 = as recorded): up, down, sideways")] public float rateUp = 1.25f;
+        public float rateDown = 1.25f, rateSide = 1.25f;
+        [Tooltip("The surface under him is followed this smoothly, s (turning; distance)")] public float turnS = 0.14f;
+        public float distS = 0.08f;
+        [Tooltip("Clips blend over this long when the direction changes, s")] public float blendS = 0.18f;
+
+        [Header("Hands and feet on the surface")]
+        [Tooltip("A limb is held to its place while the clip moves it slower than this over the wall, m/s")] public float plantSpeed = 0.45f;
+        [Tooltip("...let go when the clip is this far from it, m; and eases on and off in this long, s")] public float plantReach = 0.28f;
+        public float plantS = 0.10f;
+        [Tooltip("The wrist and the toes stay this far off the surface, m")] public float wristOff = 0.05f;
+        public float toeOff = 0.03f;
+        [Tooltip("The arm or leg is moved in or out by this much at most to reach the real surface, m")] public float reachMax = 0.40f;
+
+        [Header("Lunge")]
+        [Tooltip("How far a lunge goes, m: up; sideways at most (it lands on the nearest hold from its own hop length on)")] public float lungeUp = 0.9f;
+        public float lungeSideMax = 1.9f;
+        [Tooltip("The lunge clips' playback")] public float lungeRate = 1.3f;
+        [Tooltip("Pushing off backwards: out from the face, m/s; up, m/s")] public float pushOut = 2.2f;
+        public float pushUp = 1.0f;
+
+        [Header("Stamina")]
+        [Tooltip("Spent a second: holding still; moving")] public float drainHold = 2.5f;
+        public float drainMove = 8f;
+        [Tooltip("Spent by one lunge")] public float lungeCost = 15f;
+        [Tooltip("The drain is multiplied by these; 1 = off (the Lead sets them): the first as it is while it feels colder than 0 C; the second comes in from 5 m/s of wind and is in full at 15")] public float coldMul = 1f;
+        public float windMul = 1f;
+        [Tooltip("Out of stamina he slides down at this speed, m/s; reached in this long, s")] public float slideSpeed = 2.5f;
+        public float slideInS = 0.4f;
+
+        [Header("Getting off")]
+        [Tooltip("Faces from this steep top out over the edge (the shared top-out); less steep are climbed over the crest, deg")] public float topOutFrom = 70f;
+        [Tooltip("The blend from the wall to standing (bottom and laid-back crest), s")] public float exitS = 0.48f;
+        [Tooltip("Letting go: the blend into the fall, s")] public float dropS = 0.35f;
+
+        [Header("Camera")]
+        [Tooltip("The view is turned toward the face when it is more than this off it, deg; at most this fast, deg/s (0 = never)")] public float viewOffDeg = 80f;
+        public float viewDegS = 90f;
+    }
+}
