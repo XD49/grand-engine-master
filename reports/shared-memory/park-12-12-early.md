@@ -1511,4 +1511,4 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 326 (12-22)
 - Director: axe may cut wreck pieces; crash fires stay as heat stops in a debris field of scattered ship pieces (see story-v5). Ordered: Coder 3 warmth budget in metres + fire burn times; Level Designer LD-CRASH-3 field layout proposal (reports/level/ld-crash-3/).
-- Resume: "Read memory, park note Update 326, continue as Lead."
+- Resume: "Read memory, park note Update 326 + story-v5 tail, continue as Lead."
