@@ -1489,3 +1489,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 5 ANIM-2c: quick gate 25 red (was 54), held-key fault gone by its gate; final runs ~1 h.
 - Coder 3 nights: hull+fed fire lives with 5 trips (seeds 1,2), miss one = warmth 71-75 no shiver (softer than target), miss two = dead 04:07-04:44; seed 3 rerun (pile too near). Carried-alone flag + axe at wake spot built, not run. FLAG: axe cuts a 1.1 m wreck piece into two sticks, ten sticks an armful = way round one piece a trip; awaiting probe numbers.
 - Resume: "Read memory, park note Update 322, continue as Lead."
+
+## Update 323 (12-22)
+- ANIM-2c d6c35f49e (coder5 branch): held-key cut fixed by its gate (not real keys), body-in-block on hang fixed, refusals added (wing plate, sliding bank, thin lip); gate still red ~47 lines. Coder 2 asked to merge + repeat eye check with real keys (not confirmed read). ANIM-2d (planted crawl) plan approved; Coder 5 clears first. ANIM-2e list parked (down toe 23 cm, climb down 1.0-1.2 m, sideways tilts, rock hands, bench items).
+- OWED TO DIRECTOR as a decision: landing camera after 2-3 m falls (hips out 0.5 s) needs a change to the Survival_Loop camera for every fall.
+- Coder 6 told to rebase CLIMB-1b onto d6c35f49e.
+- Awaiting director: lead-to-hull pick (B ember trail recommended), what else the wreck holds.
+- Resume: "Read memory, park note Update 323, continue as Lead."
