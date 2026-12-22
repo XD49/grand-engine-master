@@ -442,7 +442,7 @@ namespace GE.Survival.AnimMix
         MoveAct act; bool rollMirror; bool rolling, rollYawPending, timingHeld; float rollYaw, keepDiveS, keepGetUpS, freeSpeed;
         static readonly int pRollRate = Animator.StringToHash("RollRate"), pClimbRate = Animator.StringToHash("ClimbRate"); float climbRate = 1f;
         static readonly string[] RollF = { "", "roll dive", "roll running dive", "roll stand", "roll sprint" };
-        /* a slide down a steep slope leaves the ground for a frame every 3 to 5: he counts as on it till groundGraceS off it (his height smoothing and his feet went in each such frame: hips 30-37 cm in one frame); a jump is off the ground at once */ bool OnGround => Walker.Grounded || (airT < Settings.groundGraceS && jumpT < 0f && hopT < 0f); float airT, hopT = -1f, landUntil = -1f, jumpT = -1f; int jumpsSeen; bool falling; public bool Jumping => jumpT >= 0f;
+        /* a slide down a steep slope leaves the ground for a frame every 3 to 5: he counts as on it till groundGraceS off it (his height smoothing and his feet went in each such frame: hips 30-37 cm in one frame); a jump is off the ground at once */ bool OnGround => Walker.Grounded || (airT < Settings.groundGraceS && jumpT < 0f && hopT < 0f); float airT, hopT = -1f, landUntil = -1f, jumpT = -1f, jumpFrom; int jumpsSeen; bool falling; public bool Jumping => jumpT >= 0f;
         float ikW, gripL, gripR; int layerL = -1, layerR = -1;
         public float GripL => gripL; public float GripR => gripR; public bool HandLayers => layerL >= 0 && layerR >= 0;
         object deadKey = new object();
@@ -629,12 +629,12 @@ namespace GE.Survival.AnimMix
             if (hopT >= 0f) { hopT += dt; float u = hopT / Mathf.Max(0.1f, s.hopS); Lift = u >= 1f ? 0f : 4f * s.hopM * u * (1f - u); if (u >= 1f) hopT = -1f; }
             else Lift = 0f;
             if (climb != null || exiting) airT = 0f; // 2f: on a climb the walker is held off the ground: that is no fall (the way out ended with a 'landing', his hips 17 cm down in one frame with a foot still stepping up)
-            if (act) { act.NoJump = climb != null || exiting || OnHands; if (act.Jumps != jumpsSeen) { jumpsSeen = act.Jumps; jumpT = 0f; } } // ANIM-3: the game's jump (MoveAct throws the walker up)
-            if (jumpT >= 0f) { jumpT += dt; if ((Walker.Grounded && jumpT > 0.12f) || climb != null || jumpT > 3f) jumpT = -1f; }
+            if (act) { act.NoJump = climb != null || exiting || OnHands; if (act.Jumps != jumpsSeen) { jumpsSeen = act.Jumps; jumpT = 0f; jumpFrom = Walker.transform.position.y; } } // ANIM-3: the game's jump (MoveAct throws the walker up)
+            bool jumped = jumpT >= 0f; if (jumpT >= 0f) { jumpT += dt; if ((Walker.Grounded && jumpT > 0.12f) || climb != null || jumpT > 3f) jumpT = -1f; }
             falling = !Dead && (hopT >= 0f || jumpT >= 0f || airT > s.fallAfterS);
             float wy9 = Walker.transform.position.y; if (falling) airTop = wasFalling ? Mathf.Max(airTop, wy9) : wy9;
             // ANIM-3 (director 12-23: the jump clip and the body are not in sync): the landing clip is a jump down off a ledge, its body goes 0.5 m under its start: after a 0.5 m jump he stood to the shins in the ground for 0.4 s. A drop under landFromM has no landing clip: he unfolds from the fall pose to the idle or the walk
-            if (wasFalling && !falling && !Dead && airTop - wy9 >= s.landFromM) landUntil = Time.time + Mathf.Min(0.45f, Len("jump down") * 0.6f);
+            if (wasFalling && !falling && !Dead && airTop - wy9 >= s.landFromM && (!jumped || jumpFrom - wy9 >= s.landJumpM) /* a jump on level ground, 1 m high, has none either */) landUntil = Time.time + Mathf.Min(0.45f, Len("jump down") * 0.6f);
 
             // ---- stride ----
             if (moving)
@@ -655,8 +655,8 @@ namespace GE.Survival.AnimMix
             if (!Dead && !rolling && study == null && !(relT < relDur))
             {
                 if (hopT >= 0f) Go(hopT < Mathf.Min(s.hopS * 0.4f, Len("jump up")) ? "JumpUp" : "Fall", 0.1f);
-                else if (jumpT >= 0f && jumpT < Mathf.Min(s.jumpUpS, Len("jump up"))) Go("JumpUp", 0.12f);
-                else if (falling) Go("Fall", 0.15f);
+                else if (jumpT >= 0f && jumpT < Mathf.Min(Mathf.Max(s.jumpUpS, act ? act.JumpRiseS * s.jumpUpShare : 0f), Len("jump up"))) Go("JumpUp", 0.12f);
+                else if (falling) Go("Fall", jumpT >= 0f && act ? Mathf.Max(0.15f, act.JumpRiseS * s.jumpFoldShare) : 0.15f);
                 else if (Time.time < landUntil && !(moving && Time.time > landUntil - 0.2f)) Go("Land", 0.06f);
                 else if (moving) Go(Crouched ? "CrouchMove" : "Move", State == "Fall" ? s.landFadeS : s.fadeS);
                 else if (turnT >= 0f) { Go((Crouched ? "CrouchTurn " : "Turn ") + (turnSign < 0 ? "L" : "R"), 0.1f, restartTurn); restartTurn = false; }

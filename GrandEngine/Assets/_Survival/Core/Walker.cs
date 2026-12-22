@@ -61,7 +61,23 @@ namespace GE.Survival.Core
 
         CharacterController cc; Vector3 flatVel; float vy;
         public Vector3 FlatVelocity => flatVel; // the walked velocity before gravity
-        public void Jump(float up) { vy = up; }
+        public void Jump(float up) { vy = up; arc = false; }
+        // ANIM-3 (director 12-23, a jump that hangs): this jump has its own gravity while he goes slower up or down than softV: softG
+        // instead of the walk's. Faster than that (the take-off, the way down, a long fall) it is the walk's own. The step is exact, so
+        // the height and the time are the same at any frame rate. It ends on the ground, at a ceiling and on a teleport
+        bool arc; float arcV, arcG;
+        public void Jump(float up, float softV, float softG) { vy = up; arc = true; arcV = Mathf.Max(0f, softV); arcG = Mathf.Max(0.1f, softG); }
+        /// <summary>One step of the jump: v is the speed up, m/s, and goes on to the end of the step; returns the way up, m (pure; tested)</summary>
+        public static float ArcStep(ref float v, float gravity, float softV, float softG, float dt)
+        {
+            float up = 0f;
+            for (int i = 0; i < 3 && dt > 0f; i++)
+            {
+                bool fast = v > softV, soft = !fast && v > -softV; float a = soft ? softG : gravity, t = fast ? (v - softV) / a : soft ? (v + softV) / a : dt;
+                bool whole = t >= dt; if (whole) t = dt; up += v * t - 0.5f * a * t * t; v = whole ? v - a * t : fast ? softV : -softV; dt -= t;
+            }
+            return up;
+        }
         public CharacterController Controller => cc ? cc : cc = GetComponent<CharacterController>();
         public bool Grounded => Controller.isGrounded || riding;
         bool Sinks => SinkInLooseSnow && Ground is IFirmGround;
@@ -102,7 +118,7 @@ namespace GE.Survival.Core
             var c = Controller; c.enabled = false;
             transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f)); Yaw = yaw;
             Physics.SyncTransforms(); // else the controller moves on from where physics last saw it
-            c.enabled = true; flatVel = Vector3.zero; vy = 0f;
+            c.enabled = true; flatVel = Vector3.zero; vy = 0f; arc = false;
         }
 
         // the speed share in snow of this depth: 1 up to the knee, down to deepFactor at the waist and deeper (pure; tested)
@@ -156,9 +172,14 @@ namespace GE.Survival.Core
 
             var c = Controller;
             // on the ground: press down hard enough to follow the slope at this speed (else isGrounded flickers going downhill)
+            if (arc && vy < 0f && (c.isGrounded || riding)) arc = false;
             if (c.isGrounded && vy < 0f) vy = -Mathf.Max(4f, flatVel.magnitude * 1.2f);
-            vy -= s.gravity * Time.deltaTime;
-            c.Move((flatVel + Vector3.up * vy) * Time.deltaTime);
+            if (arc)
+            {
+                float up = ArcStep(ref vy, s.gravity, arcV, arcG, Time.deltaTime);
+                if ((c.Move(flatVel * Time.deltaTime + Vector3.up * up) & CollisionFlags.Above) != 0 && vy > 0f) { vy = 0f; arc = false; } // his head at a ceiling: down at once, no hanging under it
+            }
+            else { vy -= s.gravity * Time.deltaTime; c.Move((flatVel + Vector3.up * vy) * Time.deltaTime); }
             var v = c.velocity; v.y = 0f; Speed = v.magnitude;
             // riding on loose snow: the collider is the firm support below, so the snow's bearing holds the body here instead
             riding = false;

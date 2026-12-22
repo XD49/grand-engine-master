@@ -81,7 +81,7 @@ namespace GE.Survival.Playground.EditorTools
         }
         static void SlotSay(string s)
         {
-            if (slotWorst > 1f || slotWorstDeg > 0.5f) { string nm = s.Split('|')[0].Trim(); slotLines.Add($"{nm}: {slotWorst:0.0} cm, {slotWorstDeg:0} deg, {slotFrames} frames"); if (!nm.Contains("1.0 m gap")) fails.Add($"{nm}: the slot rule moves the camera {slotWorst:0.0} cm, {slotWorstDeg:0} deg outside the gap (limit 1 cm; {slotFrames} frames)"); }
+            if (slotWorst > 1f || slotWorstDeg > 0.5f) { string nm = s.Split('|')[0].Trim(); slotLines.Add($"{nm}: {slotWorst:0.0} cm, {slotWorstDeg:0} deg, {slotFrames} frames"); if (!nm.Contains("1.0 m gap") && !nm.StartsWith("9b gap") /* two test boxes under 1.5 m apart, and he falls in: a slot too */) fails.Add($"{nm}: the slot rule moves the camera {slotWorst:0.0} cm, {slotWorstDeg:0} deg outside the gap (limit 1 cm; {slotFrames} frames)"); }
             slotWorst = slotWorstDeg = 0f; slotFrames = 0;
         }
         static void SlotEnd() { SlotSay("the end"); log.AppendLine($"the slot rule: on in {slotOnAll} of {slotAll} frames; the camera moved by it over 1 cm in: {(slotLines.Count == 0 ? "nothing" : string.Join("; ", slotLines))}"); }
@@ -327,7 +327,7 @@ namespace GE.Survival.Playground.EditorTools
                 }
             }
             h.MixCopy.handsRun = true;
-            yield return Scramble(h, pick); yield return RealKeys(h, pick); yield return Walks(h, pick); yield return Jumps(h, pick);
+            yield return Scramble(h, pick); yield return RealKeys(h, pick); yield return Walks(h, pick); yield return Jumps(h, pick); yield return JumpReach(h, pick);
             // ---- 4. the outs on real shapes and a few blocks ----
             Log(""); Log("== 4. the cut and the let-go (asked from the given second on; taken as soon as offered) ==");
             foreach (var b in PlaygroundYard.Blocks) if (b.Row == 0 || (b.Row == 2 && !quick)) { int k = Mathf.RoundToInt((b.H - 0.4f) / 0.2f); if ((k == 2 || k == 5 || k == 9 || k == 13) && (all || ("out " + b.Name).Contains(pick))) outs.Add((b.Name, new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward)); }

@@ -27,6 +27,51 @@ namespace GE.Survival.Playground.EditorTools
             if (m.Jump > 15f) fails.Add($"{nm}: {m.JumpAt} moves {m.Jump:0.0} cm in one frame (limit 15)"); if (m.In > 0.15f || m.InS > 0.15f) /* the fall pose has his toes 8 cm under his feet: on a top tilted toward him they read 11-14 cm in it for about 0.1 s */ fails.Add($"{nm}: {m.InAt} is {m.In * 100f:0.0} cm inside the block, over 10 cm for {m.InS:0.00} s");
             yield return Frames(20);
         }
+        // ANIM-3 (Lead 12-23): the gaps the jump clears, its two settings over their range (0.5-1.0 m, 0.45-0.9 s), the low step and the catch. Alone: ANIM2_PICK="jump reach"
+        static IEnumerator JumpReach(PlaygroundHost h, string pick)
+        {
+            if (!string.IsNullOrEmpty(pick) && pick != "jump reach" && pick != "3 jump") yield break;
+            var w = h.Player; var act = w.GetComponent<MoveAct>(); var C = h.Climber; var M = h.Mix; var R = h.MixCopy.ledge; var J = act.settings; h.Input.enabled = false;
+            Log(""); Log($"== 9b. what the jump reaches (jump height {J.jumpM:0.00} m, air time {J.jumpAirS:0.00} s) ==");
+            PlaygroundYard.Block At(float hm) { foreach (var b in PlaygroundYard.Blocks) if (b.Row == 0 && Mathf.Abs(b.H - hm) < 0.05f) return b; return default; }
+            var tall = At(3.2f); var open = new Vector3(tall.X, 0f, tall.ZFront - 10f);
+            IEnumerator Stand(Vector3 at, float yaw) { w.Move = Vector2.zero; w.Sprint = false; w.Teleport(at + Vector3.up * 0.05f, yaw); h.Camera.ResetView(yaw); yield return Frames(20); }
+            // the gaps: two test boxes 30 m high, over everything in the yard; no climb down at their edge, the gap between them wider each time; he leaves 0.1 m before the edge
+            var a = GameObject.CreatePrimitive(PrimitiveType.Cube); var b9 = GameObject.CreatePrimitive(PrimitiveType.Cube); const float H9 = 30f; float z0 = open.z + 6f /* the yard's edge wall is just behind 'open' */; float dn0 = R.downFromM; R.downFromM = 0f; a.transform.localScale = b9.transform.localScale = new Vector3(3f, H9, 5f); a.transform.position = new Vector3(open.x, H9 * 0.5f, z0 - 2.5f);
+            foreach (var (what, run, sprint, from, to) in new[] { ("standing, W pressed with it", 0f, false, 1f, 3f), ("walking", 2.2f, false, 1.2f, 3.4f), ("sprinting", 3.8f, true, 2.2f, 5f) })
+            {
+                float best = 0f, miss = 0f;
+                for (float g = from; g <= to; g += 0.2f)
+                {
+                    b9.transform.position = new Vector3(open.x, H9 * 0.5f, z0 + g + 2.5f); Physics.SyncTransforms(); yield return Stand(new Vector3(open.x, H9, z0 - 0.1f - run), 0f); w.Yaw = 0f; w.Move = new Vector2(0f, 1f); w.Sprint = sprint;
+                    float t = 0f; if (run > 0f) while (t < 3f && w.transform.position.z < z0 - 0.1f) { t += Time.deltaTime; yield return null; } bool j9 = act.Jump("gate"); float zj = w.transform.position.z - z0; t = 0f; while (t < 1.1f && !(t > 0.2f && w.Grounded)) { t += Time.deltaTime; yield return null; }
+                    bool over = w.transform.position.y > H9 - 0.1f && w.transform.position.z > z0 + g - 0.35f; w.Move = Vector2.zero; w.Sprint = false; yield return Frames(6); over &= w.transform.position.y > H9 - 0.1f; Debug.Log($"ANIM2GAP {what} {g:0.0}: jumped {j9} at {zj:0.00}, speed {w.Speed:0.00}, down after {t:0.00} s at z {w.transform.position.z - z0:0.00}, y {w.transform.position.y:0.00}"); if (over) best = g; else { miss = g; break; }
+                }
+                Log($"9b gap, {what,-28} | clears {best:0.0} m{(miss > 0f ? $", falls in at {miss:0.0} m" : " (the widest tried)")}");
+            }
+            R.downFromM = dn0; Object.Destroy(a); Object.Destroy(b9); yield return null;
+            // the settings' range: at every corner the height and the time are what is set, his hips are at their highest at the top of the jump, and nothing jerks
+            {
+                float m0 = J.jumpM, s0 = J.jumpAirS; var hips = M.Anim.GetBoneTransform(HumanBodyBones.Hips);
+                foreach (var (hm, sec) in new[] { (m0, s0), (0.5f, 0.45f), (0.5f, 0.9f), (0.75f, 0.65f), (1f, 0.45f), (1f, 0.65f), (1f, 0.85f), (1f, 0.9f) })
+                {
+                    J.jumpM = hm; J.jumpAirS = sec; yield return Stand(open, 0f); yield return Frames(20); float y0 = w.transform.position.y, top = 0f, topT = 0f, air = 0f, hTop = 0f, hTopT = 0f, t = 0f, hp = hips.position.y, dv = 0f, dvT = 0f, vp = 0f, squat = 9f; string at = ""; act.Jump("gate"); var m = new WalkMeas(h);
+                    while (t < sec + 0.6f) { yield return null; float dt = Time.deltaTime; t += dt; m.Step(true); float y = w.transform.position.y - y0, hy = hips.position.y; if (y > top + 0.0005f) { top = y; topT = t; at = M.State; } if (hy > hTop + 0.0005f) { hTop = hy; hTopT = t; } if (!w.Grounded) { air += dt; float v = (hy - hp) / dt; if (t > 0.1f && v - vp < dv) { dv = v - vp; dvT = t; } vp = v; } else if (t > 0.2f) squat = Mathf.Min(squat, hy - w.transform.position.y); hp = hy; }
+                    string nm = $"9b range, {hm:0.00} m and {sec:0.00} s"; Log($"{nm,-30} | up {top:0.00} m, in the air {air:0.00} s | top at {topT:0.00} s, his hips' top at {hTopT:0.00} s ({at}) | hips' biggest change of speed in a frame {dv:0.0} m/s (at {dvT:0.00} s) | squat: hips {squat:0.00} m over the ground at the landing | most in a frame {m.Jump:0.0} cm ({m.JumpAt})");
+                    if (Mathf.Abs(top - hm) > 0.04f) fails.Add($"{nm}: he went {top:0.00} m up"); if (Mathf.Abs(air - sec) > 0.05f) fails.Add($"{nm}: he was {air:0.00} s in the air"); if (Mathf.Abs(hTopT - topT) > 0.08f) fails.Add($"{nm}: his hips are highest {hTopT - topT:+0.00;-0.00} s off the top of the jump (limit 0.08)"); if (m.Jump > 15f) fails.Add($"{nm}: {m.JumpAt} moves {m.Jump:0.0} cm in one frame (limit 15)"); if (squat > 0.75f) fails.Add($"{nm}: no landing squat (hips {squat:0.00} m)");
+                }
+                // the low step and the catch with the jump as it is set, and at 1 m
+                foreach (var (hm, sec) in new[] { (m0, s0), (1f, 0.85f) })
+                {
+                    J.jumpM = hm; J.jumpAirS = sec; Log($"9b with {hm:0.00} m and {sec:0.00} s:"); foreach (float bh in new[] { 0.4f, 0.6f }) { yield return JumpOn(At(bh), false, null); yield return JumpOn(At(bh), true, null); }
+                    foreach (float bh in new[] { 2.0f, 2.2f, 2.4f }) { var b = At(bh); var r = new Res(); float pre = Time.time; string nm = $"9b catch, {bh:0.0} m block"; yield return Try(new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward, r); Log(Line(nm, r)); Check(nm, r, true, bh); } h.Input.enabled = false;
+                }
+                J.jumpM = m0; J.jumpAirS = s0;
+            }
+            // the old jump by the settings
+            { float m0 = J.jumpM, s0 = J.jumpAirS; J.jumpM = 0.55f; J.jumpAirS = 0f; yield return Stand(open, 0f); float y0 = w.transform.position.y, top = 0f, air = 0f; act.Jump("gate"); for (int i = 0; i < 60; i++) { yield return null; top = Mathf.Max(top, w.transform.position.y - y0); if (!w.Grounded) air += Time.deltaTime; } J.jumpM = m0; J.jumpAirS = s0; Log($"9b the old jump by the settings (jumpM 0.55, jumpAirS 0) | up {top:0.00} m, in the air {air:0.00} s"); }
+            h.Input.enabled = true;
+        }
         static IEnumerator Jumps(PlaygroundHost h, string pick)
         {
             if (!string.IsNullOrEmpty(pick) && !"3 jump".Contains(pick)) yield break;
@@ -58,18 +103,18 @@ namespace GE.Survival.Playground.EditorTools
             // a. to d.: one Space; before it nothing / W for a moment / W for 1.5 s / W and Left Shift for 1.5 s
             foreach (var (name, pre, keys, wantM) in new[] { ("standing, no direction", 0f, new Key[0], 0f), ("standing, W pressed with it", 0f, new[] { Key.W }, 0.8f), ("walking", 1.5f, new[] { Key.W }, 1.0f), ("sprinting", 1.5f, new[] { Key.W, Key.LeftShift }, 2.0f) })
             {
-                yield return Place(open); var m = new WalkMeas(h); int j0 = act.Jumps, s0 = C.Starts, d0 = act.Dives; string states = "";
+                yield return Place(open); var m = new WalkMeas(h); int j0 = act.Jumps, s0 = C.Starts, d0 = act.Dives, fl0 = h.Body ? h.Body.Falls : 0; string states = "";
                 if (pre > 0f) { Keys(keys); float tp = 0f; while (tp < pre) { tp += Time.deltaTime; m.Step(true); yield return null; } }
                 var with = new Key[keys.Length + 1]; keys.CopyTo(with, 0); with[keys.Length] = Key.Space; float v0 = w.Speed; var p0 = w.transform.position; float y0 = p0.y, peak = 0f, air = 0f, t = 0f; Vector3 land = p0; bool up = false, down = false;
                 Keys(with); yield return null; yield return null; Keys(keys);
                 bool jt = System.Environment.GetEnvironmentVariable("ANIM2_JUMPTRACE") == "1"; /* the jump frame by frame, in the log */
-                int sn = 0; float sNext = 0f; void Shot(float tt) { if (!jt || framesDir == null || name != "standing, no direction" || tt < sNext) return; sNext += 0.05f; squareYaw = 90f; Still("jump_side", sn++, true); } /* with ANIM2_JUMPTRACE and ANIM2_FRAMES: side stills of the standing jump every 0.05 s */
+                int sn = 0; float sNext = 0f; void Shot(float tt) { if (!jt || framesDir == null || name != "standing, no direction" || tt < sNext) return; sNext += 0.05f; squareYaw = 270f; Still("jump_side", sn++, true); } /* with ANIM2_JUMPTRACE and ANIM2_FRAMES: side stills of the standing jump every 0.05 s */
                 while (t < 1.5f && !down) { t += Time.deltaTime; m.Step(true); Shot(t); if (jt) { var A9 = M.Anim; float lo9 = Mathf.Min(A9.GetBoneTransform(HumanBodyBones.LeftToes).position.y, A9.GetBoneTransform(HumanBodyBones.RightToes).position.y) - y0; Debug.Log($"ANIM2JUMP {name} t {t:0.000} walker up {w.transform.position.y - y0:0.00} grounded {w.Grounded} state {M.State} hips over walker {A9.GetBoneTransform(HumanBodyBones.Hips).position.y - w.transform.position.y:0.00} lower toe over the ground {lo9:0.00}"); }  if (!states.EndsWith(M.State)) states += (states == "" ? "" : " > ") + M.State; float y = w.transform.position.y - y0; peak = Mathf.Max(peak, y); if (!w.Grounded) { up = true; air += Time.deltaTime; } else if (up) { down = true; land = w.transform.position; } yield return null; }
                 Keys(); float t2 = 0f; while (t2 < 0.6f) { t2 += Time.deltaTime; m.Step(true); Shot(t + t2); if (jt) { var A9 = M.Anim; float lo9 = Mathf.Min(A9.GetBoneTransform(HumanBodyBones.LeftToes).position.y, A9.GetBoneTransform(HumanBodyBones.RightToes).position.y) - y0; Debug.Log($"ANIM2JUMP {name} t {t + t2:0.000} walker up {w.transform.position.y - y0:0.00} grounded {w.Grounded} state {M.State} hips over walker {A9.GetBoneTransform(HumanBodyBones.Hips).position.y - w.transform.position.y:0.00} lower toe over the ground {lo9:0.00}"); }  if (!states.EndsWith(M.State)) states += " > " + M.State; yield return null; }
                 float far = new Vector2(land.x - p0.x, land.z - p0.z).magnitude; string nm = "3 jump, " + name;
                 Log($"{nm,-44} | speed before {v0:0.00} m/s | up {peak:0.00} m | in the air {air:0.00} s | lands {far:0.00} m on | jumps {act.Jumps - j0}, climbs {C.Starts - s0}, dives {act.Dives - d0} | states {states} | most in a frame {m.Jump:0.0} cm ({m.JumpAt})");
                 if (act.Jumps - j0 != 1) fails.Add($"{nm}: {act.Jumps - j0} jumps (1 wanted)"); if (C.Starts != s0 || act.Dives != d0) fails.Add($"{nm}: a climb or a dive started");
-                if (!down) fails.Add($"{nm}: he did not come down in 1.5 s"); if (peak < 0.4f || peak > 0.65f) fails.Add($"{nm}: he went {peak:0.00} m up (0.4 to 0.65 wanted)");
+                if (!down) fails.Add($"{nm}: he did not come down in 1.5 s"); if (Mathf.Abs(peak - act.settings.jumpM) > 0.06f) fails.Add($"{nm}: he went {peak:0.00} m up ({act.settings.jumpM:0.00} wanted)"); if (Mathf.Abs(air - act.settings.jumpAirS) > 0.06f) fails.Add($"{nm}: he was {air:0.00} s in the air ({act.settings.jumpAirS:0.00} wanted)"); if (h.Body && h.Body.Falls != fl0 && h.Body.LastFallHurt > 0f) fails.Add($"{nm}: the jump on flat ground hurt {h.Body.LastFallHurt:0.0}");
                 if (far < wantM) fails.Add($"{nm}: he lands {far:0.00} m on (at least {wantM:0.0} wanted)"); if (!states.Contains("JumpUp") || !states.Contains("Fall")) fails.Add($"{nm}: the jump was not shown (states {states})");
                 if (m.Jump > 15f) fails.Add($"{nm}: {m.JumpAt} moves {m.Jump:0.0} cm in one frame (limit 15)");
             }
@@ -126,7 +171,7 @@ namespace GE.Survival.Playground.EditorTools
                 h.Input.enabled = false; w.Teleport(new Vector3(tall.X, 0.05f, tall.ZFront - 3f), 0f); h.Camera.ResetView(0f); yield return Frames(40); h.Input.enabled = true; yield return Frames(3);
                 bool still = M.Climbing || M.ClimbExiting; int j0 = act.Jumps; float y0 = w.transform.position.y, top = 0f; Keys(Key.Space); yield return null; yield return null; Keys(); for (int i = 0; i < 40; i++) { top = Mathf.Max(top, w.transform.position.y - y0); yield return null; }
                 string nm = "3 moved away in a climb down, then Space"; Log($"{nm,-44} | the climb down began {began}, a climb still on after the move {still}, jumps {act.Jumps - j0}, he rises {top:0.00} m");
-                if (!began) fails.Add($"{nm}: the climb down did not begin"); if (still) fails.Add($"{nm}: a climb is still on after he was moved"); if (act.Jumps - j0 != 1 || top < 0.3f) fails.Add($"{nm}: {act.Jumps - j0} jumps, he rises {top:0.00} m (1 jump of about 0.5 m wanted)");
+                if (!began) fails.Add($"{nm}: the climb down did not begin"); if (still) fails.Add($"{nm}: a climb is still on after he was moved"); if (act.Jumps - j0 != 1 || top < 0.3f) fails.Add($"{nm}: {act.Jumps - j0} jumps, he rises {top:0.00} m (1 jump wanted)");
             }
             // e. two taps of Space with W held: two jumps at most, no dive
             {
