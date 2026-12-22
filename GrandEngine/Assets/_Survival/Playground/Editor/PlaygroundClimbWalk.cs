@@ -17,7 +17,7 @@ namespace GE.Survival.Playground.EditorTools
         {
             readonly PlaygroundHost h; readonly LedgeFind.Query q; readonly Transform[] b; readonly Vector3[] prev; bool have; string trPrev = "";
             static readonly string[] Name = { "left hand", "right hand", "left toe", "right toe", "left knee", "right knee", "hips", "head" };
-            public float T, Jump, In, InS, StillS, HandsS; public string JumpAt = "", InAt = "", Dbg = ""; public Vector3 StillAt; Vector3 last, wPrev; int dbgN;
+            public float T, Jump, In, InS, StillS, HandsS; public string JumpAt = "", InAt = "", Dbg = ""; public Vector3 StillAt; Vector3 last, wPrev; int dbgN, tpPrev;
             public WalkMeas(PlaygroundHost host)
             {
                 h = host; var a = h.Mix.Anim; q = h.Climber.Query(); last = h.Player.transform.position;
@@ -27,7 +27,7 @@ namespace GE.Survival.Playground.EditorTools
             float Depth(Vector3 p) { /* how far a bone is inside a shape: the less of how far under its top it is and how far behind its side, seen from his own axis (a toe that stands on a low shoulder of a rock is not inside it) */ float under = LedgeFind.Ray(q, p + Vector3.up * 1.5f, Vector3.down, 3f, out var top) ? Mathf.Max(0f, top.point.y - p.y) : 0f; if (under <= 0f) return 0f; var o = h.Player.transform.position; o.y = Mathf.Clamp(p.y, o.y + 0.35f, o.y + 1.5f); var d = p - o; float len = d.magnitude; return len > 0.02f && LedgeFind.Ray(q, o, d / len, len, out var hit) ? Mathf.Min(under, len - hit.distance) : 0f; }
             public void Step(bool keyDown)
             {
-                float dt = Time.deltaTime; T += dt; float deep = 0f; string who = ""; var wNow = h.Player.transform.position; var wMove = have ? wNow - wPrev : Vector3.zero; wPrev = wNow; /* a limb's move in a frame is counted over his own move (a fall or a slide is not a jump of a limb) */
+                float dt = Time.deltaTime; T += dt; float deep = 0f; string who = ""; var wNow = h.Player.transform.position; var wMove = have ? wNow - wPrev : Vector3.zero; wPrev = wNow; if (h.Player.Teleports != tpPrev) { tpPrev = h.Player.Teleports; wMove = Vector3.zero; } /* ANIM-3: a climb that lets go puts the walker under his hips in one frame while the body stays: that is not a limb's jump (it read 168 cm off the back of face 65) */ /* a limb's move in a frame is counted over his own move (a fall or a slide is not a jump of a limb) */
                 for (int i = 0; i < b.Length; i++)
                 {
                     var p = b[i].position;

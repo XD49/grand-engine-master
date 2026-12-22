@@ -17,6 +17,8 @@ namespace GE.Survival.AnimMix
         public void ResetChain(float y) { chainY = y; Chain.Clear(); LiftedSteps = 0; ExitNote = ""; }
         /// <summary>Once a frame, from the host: the outs, then the next clip of the chain when one ends. False = a clip ended with the exits off (the bench's plain look at one clip): the host puts him back.</summary>
         int tpSeen; public int MovedOff { get; private set; } void Tp(Vector3 p, float yaw) { Player.Teleport(p, yaw); tpSeen = Player.Teleports; }
+        /// <summary>ANIM-3, for the free climb (Coder 6): puts him somewhere as part of a climb: the teleport guard in Tick does not take it for a move from outside</summary>
+        public void OwnMove(Vector3 p, float yaw) => Tp(p, yaw);
         public bool Tick()
         {
             if (Player.Teleports != tpSeen) { tpSeen = Player.Teleports; if (World && (Mix.Climbing || Mix.ClimbExiting)) /* the bench host places him itself as part of its exits */ { Mix.EndClimb(); Mix.Snap(Player.transform.eulerAngles.y); Chain.Clear(); MovedOff++; } catchUntil = 0f; downHeldT = 0f; LowTop = JumpCatch = false; tapT = -9f; } // ANIM-3: he was put somewhere by something that is not this climb (a respawn, a test): no climb, no catch and no climb down is left running
@@ -155,7 +157,7 @@ namespace GE.Survival.AnimMix
                 {
                     var a2 = at + rot * new Vector3(-0.30f, 0f, -c.face + d2.face); /* both are imported turned round: their root stands as this clip's does */ a2.y = lo ? edgeY - R.hangHandsY : edgeY - d2.top; float floor = Gy(a2.x, a2.z); chainY = floor;
                     Mix.Climb(d2, 1, a2, lo ? R.hangBracedFrom : 0f, lo ? R.hangToBracedS : R.hangDropBlendS, lo ? Cut(drop) : 0.1f, yaw);
-                    var fs = lo ? R.fallShift : R.hangFallShift; Mix.ClimbShift(Vector3.up * (floor - a2.y), fs.x, fs.y);
+                    var fs = lo ? R.fallShift : R.hangFallShift; Mix.ClimbShift(downFall ? Vector3.zero /* ANIM-3: he lets go where the fall begins: the clip is not stretched to a floor many metres down (a hand went 168 cm in a frame off the back of face 65) */ : Vector3.up * (floor - a2.y), fs.x, fs.y);
                     if (lo && (!World || R.hangLandOut)) Mix.ClimbSpin(s.climbDropTurn, s.climbDropTurnFrom, s.climbDropTurnTo); // 2c2: in the world he lands facing the wall, the camera behind him and outside it (turned away, the camera had to go between his back and the wall: only his head was in the picture)
                     Say($"turned round on the edge -> '{(lo ? "braced hang drop" : "freehang drop")}', falls {Mathf.Max(0f, a2.y - floor - (lo ? 0f : 0f)):0.00} m more than the clip"); return;
                 }

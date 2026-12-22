@@ -149,7 +149,8 @@ namespace GE.Survival.AnimMix
             else { d.FacePoint = last + fwd * 0.05f; d.FaceNormal = fwd; d.FaceDeg = 90f; }
             if (d.FaceDeg < q.WallFromDeg) { d.Verdict = "steep slope"; return d; }
             if (CrestFrom(q, Flat(d.FacePoint), -d.Out, lastY + 0.5f, lastY - 0.4f, out var c, out _, out _)) d.Edge = c;
-            d.Verdict = d.Height > r.downMax ? (d.Height <= r.downSeeM ? "hang and fall" : "too high") : d.Height <= r.downClimbTo ? "climb down" : "hang"; return d;
+            float topDeg = Mathf.Atan2(Mathf.Abs(lastY - feet.y), Mathf.Max(0.05f, Vector3.Dot(last - feet, fwd))) * Mathf.Rad2Deg; // ANIM-3 (Lead 12-23): the hang and fall only from a real edge: the top near level (the face is 75 deg or steeper by the line above)
+            d.Verdict = d.Height > r.downMax ? (d.Height <= r.downSeeM && topDeg <= r.downFallTopDeg ? "hang and fall" : "too high") : d.Height <= r.downClimbTo ? "climb down" : "hang"; return d;
         }
     }
 }
