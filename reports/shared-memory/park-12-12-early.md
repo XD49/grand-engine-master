@@ -1447,3 +1447,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director DECIDED "Unlock by gear": free climbing any angle via climbing gear (memory free-climb-by-gear). Not built; plan after ANIM-2.
 - Mixamo signed in again; Running Crawl / Crawling / Crawling Backwards copied untracked into coder5 worktree ArtSource/.../Singles_14/crawl/ for Coder 5 to import + commit (message queued).
 - ANIM-1q still waits for Play off on the laptop (Coder 2).
+
+## Update 316 (12-22)
+- ANIM-2 77879b6cd (coder5 branch): one-key climbs on ladder (150 blocks), built pieces, hull, land patch, 3 rocks (LD-ROCK-1 70ec6ef08 on main); crawl on 42-50 deg with Running Crawl. Gate red on 50 lines. My stills gate: going UP ok to show, going DOWN over 1.3 m not (arms flail, out of picture). Land patch: walk 87%, hands 8%, refused 5%; ledges at 5 of 2920 places.
+- Coder 2 asked to merge 77879b6cd to siege-join + eye check bench + Survival_Playground (not confirmed read; laptop was in Play, still on 5c0923bf4 at last report).
+- ANIM-2b ordered at Coder 5: down clips (Drop To Freehang / Stand To Freehang / Freehang Drop copied untracked to worktree Singles_14/hang/), Core FollowCamera grant for hang-drop + plain-fall camera fault, rifle in crawl, 90 cm readings, waist rock wrong pick, land slides, "wall from deg" 75 setting (58-75 deg faces refused for bare hands = gear band), hands under 10 cm, hip drop ease, crawl speed.
+- Coder 3 CW-11: three nights + ember test still running.
