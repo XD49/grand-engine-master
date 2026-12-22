@@ -1453,3 +1453,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 2 asked to merge 77879b6cd to siege-join + eye check bench + Survival_Playground (not confirmed read; laptop was in Play, still on 5c0923bf4 at last report).
 - ANIM-2b ordered at Coder 5: down clips (Drop To Freehang / Stand To Freehang / Freehang Drop copied untracked to worktree Singles_14/hang/), Core FollowCamera grant for hang-drop + plain-fall camera fault, rifle in crawl, 90 cm readings, waist rock wrong pick, land slides, "wall from deg" 75 setting (58-75 deg faces refused for bare hands = gear band), hands under 10 cm, hip drop ease, crawl speed.
 - Coder 3 CW-11: three nights + ember test still running.
+
+## Update 317 (12-22)
+- ANIM-2b 944d82f73 (coder5 branch) passed my stills gate: down over 1.3 m via Drop To Freehang + Freehang Drop stays in picture; fall camera jump 97 to 9 cm (FollowCameraClip.cs only); crawl rifle along back; wall-from-deg 75 live (faces under 75 refused for bare hands); gate red 31 lines (was 50). Open: hips out 0.5 s at 2-3 m landings, hands 10-22 cm on away/sideways tilted tops + 3 rocks, land bank 62 cm slide, hull wing plate 3.19 m, new bench reds.
+- Coder 2 told to merge 944d82f73 (replaces 77879b6cd) + eye check bench, Survival_Playground and a Survival_Loop camera feel walk. Not confirmed read; laptop last known on 5c0923bf4.
+- ANIM-2c ordered at Coder 5: bench reds, refuse top with no wall beneath, land hand-back point, tilt clip block to top plane, landing camera, hip speed line, honest crawl slide.
+- Coder 3 CW-11: 15 nights rerunning (~4 h) after probe fixes; ember hot time 2.7-3.7 game h (unchanged rule), fresh piece catches in 9 s; I must judge if too forgiving.
