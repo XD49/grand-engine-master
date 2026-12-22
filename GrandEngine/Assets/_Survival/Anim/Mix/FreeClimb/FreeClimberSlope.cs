@@ -108,6 +108,9 @@ namespace GE.Survival.AnimMix
         {
             if (!S.slope || Mix.Climbing || !Player.Grounded) return false;
             var feet = Player.transform.position;
+            if (Drop(feet, dir) < DownFrom) return false;
+            // the turn on the edge is on its way (FromTop counts the key's 0.2 s)
+            if (edgeT > 0f) return false;
             bool edge = false;
             for (float d = 0f; d < 1.7f; d += 0.15f)
             {
@@ -135,6 +138,28 @@ namespace GE.Survival.AnimMix
                 return true;
             }
             return false;
+        }
+        /// <summary>A way down taller than this is climbed down, a lower one he walks or drops off, m. A stand-in: Coder 5 owns the live setting, and this accessor is the one place to read it</summary>
+        float DownFrom => 2.5f;
+        /// <summary>How far down the first ground he could stand on is, going on the way he walks: from his feet, m (99: none within 12 m)</summary>
+        float Drop(Vector3 feet, Vector3 dir)
+        {
+            // a slope's own soft patches are not its foot: two samples running, well under the walking limit
+            int flat = 0;
+            for (float d = 0.3f; d < 12f; d += 0.3f)
+            {
+                bool hit = LedgeFind.Ray(Q, feet + dir * d + Vector3.up * 0.5f, Vector3.down, 60f, out var h);
+                float down = hit ? feet.y - h.point.y : 0f;
+                // down < 0.3: still the top he stands on
+                if (!hit || Deg(h.normal) >= WalkTop - 6f || down < 0.3f)
+                {
+                    flat = 0;
+                    continue;
+                }
+                flat++;
+                if (flat >= 2) return down;
+            }
+            return 99f;
         }
         bool StandHere(string how, float most = 0f)
         {

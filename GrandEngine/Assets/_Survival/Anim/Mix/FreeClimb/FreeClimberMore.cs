@@ -69,15 +69,54 @@ namespace GE.Survival.AnimMix
         /// <summary>Before the climb driver reads the key (it would hang him by bare hands, or refuse the height)</summary>
         internal void FromTop()
         {
-            if (!bound || !Able || Now != Mode.Off || taking) return; var kb = Keyboard.current; bool key = TestDown || (Climber.Input && Climber.Input.enabled && kb != null && kb.spaceKey.wasPressedThisFrame); TestDown = false; if (!key) return;
-            var dir = Held();
-            if (dir == Vector3.zero && kb != null && Climber.Input && Climber.Input.enabled)
-            {   // the direction key pressed in the very same frame: the walker has not heard of it yet
-                var m = new Vector3((kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f), 0f, (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f)); if (m != Vector3.zero) dir = MixClimber.Flat(Quaternion.Euler(0f, Cam ? Cam.Yaw : Player.Yaw, 0f) * m).normalized;
+            // the director, 12-23: Space at an edge is a jump, always. From a top he takes the face below by walking straight at its edge, and only where the way down is taller than a drop he would take
+            TestDown = false;
+            if (!bound || !Able || Now != Mode.Off || taking)
+            {
+                edgeT = 0f;
+                return;
             }
-            if (dir == Vector3.zero || !Player.Grounded || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy) return;
-            var feet = Player.transform.position; if (LedgeFind.Find(Q, feet, dir).Ok) return; // a ledge in front: the key climbs up it
-            if (!Below(feet, dir, out var p, out var n, out var why)) { TopNote = why; if (why != "no edge") Note = "no hold below: " + why; return; } if (Body && Body.Exhausted) { TopNote = Note = "no hold below: too tired"; return; }
+            var dir = Held();
+            if (dir == Vector3.zero || !Player.Grounded || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy)
+            {
+                edgeT = 0f;
+                return;
+            }
+            var feet = Player.transform.position;
+            // a ledge in front: that is a way up
+            if (LedgeFind.Find(Q, feet, dir).Ok)
+            {
+                edgeT = 0f;
+                return;
+            }
+            if (!Below(feet, dir, out var p, out var n, out var why))
+            {
+                edgeT = 0f;
+                TopNote = why;
+                if (why != "no edge" && belowEdge < EdgeNear) Note = "no hold below: " + why;
+                return;
+            }
+            // with bare hands a slope he can walk onto is taken from its brink (Brink); with the gear he turns round on its edge as on any face
+            bool slope = !Gear && S.slope && Deg(n) <= S.bareTo + 1f;
+            if (slope || belowEdge > EdgeNear || Vector3.Angle(MixClimber.Flat(n), dir) > EdgeDeg)
+            {
+                edgeT = 0f;
+                return;
+            }
+            if (Drop(feet, dir) < DownFrom)
+            {
+                edgeT = 0f;
+                TopNote = "low enough to drop off";
+                return;
+            }
+            edgeT += Time.deltaTime;
+            if (edgeT < EdgeHoldS) return;
+            edgeT = 0f;
+            if (Body && Body.Exhausted)
+            {
+                TopNote = Note = "no hold below: too tired";
+                return;
+            }
             downRules ??= new LedgeRules(); var keep = Climber.S.ledge; downRules.wallFromDeg = WalkTop; downRules.downMin = 0.5f; downRules.downClimbTo = 0f; downRules.downMax = 60f; downRules.hangFreeFrom = 0f; downRules.hangTailCutS = 0.3f; downRules.hangTurnCutS = 2.1f; downRules.topMaxDeg = keep.topMaxDeg; downRules.handSink = keep.handSink; downRules.startS = S.topBlendS; downRules.startSpeed = 1e6f; /* the blend counts the clip's 2.4 m between floor and edge as a way to go: it was always 1 s, with the clip nearly standing */
             Climber.S.ledge = downRules; bool ok = Climber.TryDown(feet, dir); Climber.S.ledge = keep; Climber.Query(); if (!ok) { TopNote = Note = "no hold below: " + Climber.LastDrop.Verdict; return; }
             tP = p; tN = n; taking = topView = true; viewV = 0f; upBy = leanW = nodA = 0f; for (int i = 0; i < 2; i++) { eOn[i] = eFix[i] = eGo[i] = false; eW[i] = 0f; } FromTops++; takeAt = Mathf.Lerp(1.3f, 1.8f, Mathf.InverseLerp(60f, 85f, Deg(n))); outBy = 0f; TopNote = Note = $"turns round on the edge onto the face ({Deg(n):0} deg)";
@@ -90,11 +129,14 @@ namespace GE.Survival.AnimMix
             if (Mathf.Abs(d) < 1f || (!taking && Now == Mode.Off)) { topView = taking; return; }
             viewV = Mathf.MoveTowards(viewV, Mathf.Clamp(Mathf.Abs(d) * 4f, 8f, S.turnDegS), S.turnAcc * dt); Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d), viewV * dt);
         }
+        // walking at the edge: this near it, m; this straight at it, deg; held this long, s
+        const float EdgeNear = 0.75f, EdgeDeg = 30f, EdgeHoldS = 0.2f;
+        float edgeT, belowEdge = 9f;
         bool Below(Vector3 feet, Vector3 dir, out Vector3 p, out Vector3 n, out string why)
         {
-            p = n = Vector3.zero; why = "no edge"; float edge = -1f, y = feet.y;
+            p = n = Vector3.zero; why = "no edge"; float edge = -1f, y = feet.y; belowEdge = 9f;
             for (float f = 0.05f; f < 1.35f; f += 0.1f) { if (LedgeFind.Down(Q, feet + dir * f + Vector3.up * 0.5f, 1.05f, out var g, out var gn, out _) && Deg(gn) < WalkTop) { y = g.y; continue; } edge = f - 0.1f; break; }
-            if (edge < -0.1f) return false; why = "nothing to hold";
+            if (edge < -0.1f) return false; belowEdge = edge; why = "nothing to hold";
             foreach (float d in new[] { 1.0f, 1.15f, 1.3f, 1.5f })
             {
                 var o = feet + dir * (edge + 0.35f + d / Mathf.Max(0.8f, Mathf.Tan(WalkTop * Mathf.Deg2Rad))); o.y = y - d; if (LedgeFind.Down(Q, new Vector3(o.x, y + 0.6f, o.z), 0.6f + d, out _, out _, out _)) { why = "too low"; continue; }
