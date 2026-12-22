@@ -1608,3 +1608,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 344 (12-23)
 - Stamina out = fall (walls) / tumble with damage (42-60 slopes), clips first, ragdoll later: DECIDED, ordered from Coder 6 after its top-edge change; clips in its worktree fall1/. See free-climb-by-gear.md.
 - Resume: "Read memory, park note Update 344 + story-v5 tail, continue as Lead."
+
+## Update 345 (12-23, director going to sleep)
+- Five Opus night jobs STARTED (director: "Yes. Start 1-5"): ART-CRASH-2 stage-1 props by hand (art-crash-props local_a24eaf8f), SND-NIGHT-1 (sound-designer local_4d629469), UI-NIGHT-1 (ui-designer local_88d3cb88), AUDIT-RAGDOLL-1 read only (audit-body local_596af0da), RAID-FIX-1 SwarmGate dive lines + scrap id split (coder-raider local_67ae5f01). Job 6 (new body into the one world) HELD until he approves the low-climb redo.
+- Fable coders running: Coder 5 climb redo, Coder 6 top edge then stamina fall by clips, Coder 3 patrol follow-ups + laptop hand-over note, LD update 6.
+- Morning: gate each result, then present with pictures, cons first. MEMORY.md trimmed to under 200 lines (12 idea pointers moved to index-archive.md).
+- Resume: "Read memory, park note Update 345 + story-v5 tail, continue as Lead."

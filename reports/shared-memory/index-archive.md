@@ -40,3 +40,17 @@ Dropped from the index on 2026-12-20 by the Lead (housekeeping). The memory file
 - [Night1 verdict 12-14](night1-play-verdict-12-14.md) — five fixes for this loop (no match, no carried
 - [Leave-camp proposal rejected](leave-camp-proposal-12-15.md) — 12-15 REJECTED as scripted; wants
 - [Full scope first](gun-building-idea-12-19.md) — 12-19: guns are FOUND (levels, rarity, some random
+
+## Moved from the index on 12-23 (undecided ideas and references; files kept)
+- [Swarm boss idea](swarm-boss-idea.md) — 12-09 not decided: boss of many small pieces forming a snake
+- [Avalanche idea](avalanche-idea.md) — 12-11 noted, not started: sluffing after the drift seam, slab
+- [Camp NPC idea](camp-npc-idea.md) — 12-12 not decided: found robots/people live in the camp mid game
+- [Hand-cut building idea](hand-cut-building-idea.md) — 12-13 not decided: build from self-cut pieces
+- [Low biome: geyser tundra idea](low-biome-geyser-idea.md) — 12-15 not decided: geyser tundra held by
+- [Boulder giant idea](boulder-giant-idea.md) — 12-15 not decided: late-game giants throw boulders; high
+- [Mountain legends (PARKED)](mountain-legends-direction.md) — 12-16: folklore experience first
+- [Combat formula note](combat-formula-note.md) — 12-18 for later: X/(X+K) diminishing-returns shape for
+- [Mocap webcam setup](mocap-webcam-setup.md) — 12-19: FreeMoCap + 4 webcams kit proposed; he buys cameras
+- [Video mocap reference](video-mocap-reference.md) — 12-18: phone video -> RGBMocap -> Blender retarget
+- [Build grid block idea](build-grid-block-idea.md) — 12-19 not decided: placed block makes a build grid in
+- [Leagues idea](leagues-idea.md) — 12-19 NOT decided: new content/balance only in a new league (fresh
