@@ -27,7 +27,8 @@ namespace GE.Survival.AnimMix
         public struct Drop
         {
             public string Verdict;                    // "climb down", "hang", or why not: "nothing", "too high"
-            public bool Ok => Verdict == "climb down" || Verdict == "hang";
+            public bool Ok => Verdict == "climb down" || Verdict == "hang"; /// <summary>ANIM-3: too high to climb down to the ground, not too high to see: he turns round on the edge, hangs and lets go</summary>
+            public bool Fall => Verdict == "hang and fall";
             public Vector3 Feet, Out, Edge, FacePoint, FaceNormal, Floor; public float Height, FaceDeg;
         }
         static readonly RaycastHit[] buf = new RaycastHit[24];
@@ -140,7 +141,7 @@ namespace GE.Survival.AnimMix
             if (edge < 0f) return d;
             d.Edge = last;
             var beyond = feet + fwd * (edge + 0.45f) + Vector3.up * 0.3f;
-            if (!Down(q, beyond, 0.3f + r.downMax + 0.6f, out d.Floor, out _, out _)) { d.Verdict = "too high"; d.Height = r.downMax + 1f; return d; }
+            if (!Down(q, beyond, 0.3f + Mathf.Max(r.downMax, r.downSeeM) + 0.6f, out d.Floor, out _, out _)) { d.Verdict = "too high"; d.Height = r.downMax + 1f; return d; }
             d.Height = lastY - d.Floor.y; if (d.Height < r.downMin) return d;
             // the face under the edge, looked at from out in front of it
             var o = feet + fwd * (edge + 0.6f); o.y = lastY - Mathf.Min(0.3f, d.Height * 0.5f);
@@ -148,7 +149,7 @@ namespace GE.Survival.AnimMix
             else { d.FacePoint = last + fwd * 0.05f; d.FaceNormal = fwd; d.FaceDeg = 90f; }
             if (d.FaceDeg < q.WallFromDeg) { d.Verdict = "steep slope"; return d; }
             if (CrestFrom(q, Flat(d.FacePoint), -d.Out, lastY + 0.5f, lastY - 0.4f, out var c, out _, out _)) d.Edge = c;
-            d.Verdict = d.Height > r.downMax ? "too high" : d.Height <= r.downClimbTo ? "climb down" : "hang"; return d;
+            d.Verdict = d.Height > r.downMax ? (d.Height <= r.downSeeM ? "hang and fall" : "too high") : d.Height <= r.downClimbTo ? "climb down" : "hang"; return d;
         }
     }
 }

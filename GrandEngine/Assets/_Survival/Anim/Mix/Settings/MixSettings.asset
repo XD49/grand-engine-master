@@ -525,6 +525,9 @@ MonoBehaviour:
     downNearM: 0.45
     downCancelS: 0.6
     downClearM: 1.5
+    downSeeM: 12
+    downRate: 1.5
+    downRateTall: 1.15
     catchJump: 1
     airTopTo: 2.15
     catchAtM: 1.75
