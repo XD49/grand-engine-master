@@ -60,8 +60,10 @@ namespace GE.Survival.AnimMix
             // B18 (Coder 2's real-key pass: on his back in 0.1 s read as a snap): it goes there and comes back in RifleMoveS, seen
             // B22 (Coder 2's real keys: after a let-go it went to his hands, back again, and to his hands 3 s later). While the body steps off the hold
             // its own stow is off for 0.2 s and this followed it: through the time it is kept on his back (StowKeepUntil) it does not ask the body
-            bool kept = Time.time < Mix.StowKeepUntil && !Mix.Aiming && !Mix.Dead;
-            bool want = rifle && stowK > 0f && (Mix.StowW > 0f || lieK > 0f || kept);
+            bool kept = Time.time < Mix.StowKeepUntil && !Mix.Dead;
+            // B23: aiming off the wall does not wait for the body's own stow to end first
+            bool body = Mix.StowW > 0f && !(Mix.Aiming && Now == Mode.Off && !Mix.Climbing);
+            bool want = rifle && stowK > 0f && (body || lieK > 0f || kept);
             rifleK = Mathf.MoveTowards(rifleK, want ? 1f : 0f, Mathf.Max(1e-4f, Time.deltaTime) / RifleMoveS);
             if (!rifle || rifleK <= 0f) return;
             if (backBones == null) RifleBones();

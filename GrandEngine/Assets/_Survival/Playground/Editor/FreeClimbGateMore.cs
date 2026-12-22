@@ -326,6 +326,72 @@ namespace GE.Survival.Playground.EditorTools
                 }
                 yield return Go(0.5f);
             }
+            if (Want("aim"))
+            {
+                // B23: the right mouse button aims in the playground now (Coder 5's 1dbad4857): on the hold it must change nothing, after a let-go the rifle comes at once
+                yield return Attach(Foot(f90), Vector3.forward);
+                yield return Go(3f, () => F.Hips.y > 2.5f);
+                Mv(0f, 0f);
+                yield return Go(1f);
+                var ab = new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftToes, HumanBodyBones.RightToes, HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, HumanBodyBones.Head };
+                var aNow = new Vector3[ab.Length];
+                float aimMost = 0f;
+                // after the free climb's own last word on the pose
+                System.Action after = () =>
+                {
+                    for (int i = 0; i < ab.Length; i++) aNow[i] = H.Mix.Anim.GetBoneTransform(ab[i]).position;
+                };
+                H.Mix.AfterPose += after;
+                yield return Go(0.1f);
+                var a0 = (Vector3[])aNow.Clone();
+                float aMost = 0f, rLow = 1f;
+                string aAt = "";
+                bool seen = false;
+                FreeClimbKeys.Aim(true);
+                yield return Go(1.5f, () =>
+                {
+                    seen |= H.Mix.Aiming;
+                    aimMost = Mathf.Max(aimMost, H.Mix.AimW);
+                    rLow = Mathf.Min(rLow, F.RifleK);
+                    for (int i = 0; i < ab.Length; i++)
+                    {
+                        float d = (aNow[i] - a0[i]).magnitude;
+                        if (d <= aMost) continue;
+                        aMost = d;
+                        aAt = ab[i].ToString();
+                    }
+                    return false;
+                });
+                H.Mix.AfterPose -= after;
+                Log($"-- aim held on the wall: aiming {seen} (the body's aim {aimMost:0.00}), a joint moves {aMost * 100f:0.0} cm at most ({aAt}), the rifle stays on his back {rLow:0.00}, on the wall {F.OnWall}");
+                if (!seen) Fail("aim: the right mouse button did not reach Mix.Aiming");
+                if (!F.OnWall || aMost > 0.12f || rLow < 0.99f) Fail($"aim held on the wall: {aAt} {aMost * 100f:0.0} cm off its hold, rifle {rLow:0.00}, on the wall {F.OnWall}");
+                FreeClimbKeys.Aim(false);
+                yield return Go(0.5f);
+                Tap(Key.LeftCtrl);
+                yield return Go(1f);
+                float k0 = F.RifleK, tHand = -1f, tt = 0f, last = F.RifleK;
+                int ups = 0;
+                FreeClimbKeys.Aim(true);
+                yield return Go(1.5f, () =>
+                {
+                    tt += Time.deltaTime;
+                    if (F.RifleK > last + 1e-4f) ups++;
+                    last = F.RifleK;
+                    if (tHand < 0f && F.RifleK <= 0f && H.Mix.StowW <= 0f) tHand = tt;
+                    return false;
+                });
+                FreeClimbKeys.Aim(false);
+                float back = 0f;
+                yield return Go(1f, () =>
+                {
+                    back = Mathf.Max(back, Mathf.Max(F.RifleK, H.Mix.StowW));
+                    return false;
+                });
+                Log($"   aim 1 s after a let-go: rifle on his back {k0:0.00}, in his hands {tHand:0.00} s later, went back {ups} frame(s); after the aim it goes to his back again {back:0.00}");
+                if (tHand < 0f || tHand > 0.6f || ups > 0) Fail($"aim after a let-go: the rifle is in his hands {tHand:0.00} s later (0.6 s at most), went back {ups} frame(s)");
+                if (back > 0.01f) Fail($"aim after a let-go: with the button up the rifle goes to his back again ({back:0.00})");
+            }
             if (Want("warn"))
             {   // CLIMB-2 B15: the body warns before his stamina runs out; hands and toes stay on the rock
                 Log($"-- the warning before his stamina runs out (switch {(F.S.tiredWarns ? "on" : "OFF")}): under {F.S.warnAt:0} / {F.S.warnHardAt:0} / {F.S.warnSlipAt:0}");

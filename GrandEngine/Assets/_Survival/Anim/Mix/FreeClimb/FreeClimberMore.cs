@@ -314,7 +314,9 @@ namespace GE.Survival.AnimMix
             bool on = Now != Mode.Off || topping || taking || lying != Lie.None;
             // B20 (the Lead, 12-23): after the hold the rifle stays on his back RifleKeepS more, by the body's own hook (MixBody.StowKeepUntil); aiming takes it off at once
             if (on) Mix.StowKeepUntil = Time.time + RifleKeepS;
-            bool kept = Time.time < Mix.StowKeepUntil && !Mix.Aiming && !Mix.Dead;
+            // B23: he aims after a let-go: the rifle comes to his hands and stays there (with the button up again it went to his back for the rest of the 3 s)
+            if (!on && Mix.Aiming) Mix.StowKeepUntil = 0f;
+            bool kept = Time.time < Mix.StowKeepUntil && !Mix.Dead;
             stowK = Mathf.MoveTowards(stowK, on || ((Mix.StowW > 0f || kept) && stowK > 0f) ? 1f : 0f, dt / 0.3f); if (stowK <= 0f || stowOut) return; var s = Climber.S; stowP0 = s.stowPos; stowL0 = s.stowLean; stowOut = true; float k = Mathf.SmoothStep(0f, 1f, stowK); s.stowPos = Vector3.Lerp(stowP0, S.stowPos, k); s.stowLean = Mathf.Lerp(stowL0, S.stowLean, k);
         }
         void StowBack() { if (!stowOut || Climber == null || !Climber.S) return; Climber.S.stowPos = stowP0; Climber.S.stowLean = stowL0; stowOut = false; }

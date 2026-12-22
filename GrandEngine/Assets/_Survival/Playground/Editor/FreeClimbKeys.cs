@@ -17,6 +17,13 @@ namespace GE.Survival.Playground.EditorTools
             kb = InputSystem.AddDevice<Keyboard>("FreeClimbKeyboard"); ms = InputSystem.AddDevice<Mouse>("FreeClimbMouse"); down.Clear(); taps.Clear(); dirty = true; Tick();
         }
         public static void End() { if (kb != null) InputSystem.RemoveDevice(kb); if (ms != null) InputSystem.RemoveDevice(ms); kb = null; ms = null; down.Clear(); taps.Clear(); }
+        /// <summary>The right mouse button: aim</summary>
+        public static void Aim(bool on)
+        {
+            if (ms == null) return;
+            var s = new MouseState();
+            InputSystem.QueueStateEvent(ms, on ? s.WithButton(MouseButton.Right) : s);
+        }
         public static void Hold(Key k, bool on) { if (on ? down.Add(k) : down.Remove(k)) dirty = true; }
         /// <summary>Down for three frames, then up.</summary>
         public static void Tap(Key k) { Hold(k, true); taps[k] = 3; }
