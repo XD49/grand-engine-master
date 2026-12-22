@@ -1604,3 +1604,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Climb redo ordered and APPROVED to build: Coder 5 (Space at edge = jump; jump clip sync; low step by normal jump with lift only when a low top is in front, not 0.75 m for all; climb-down only above a live threshold, stand-in 2.5 m, walk straight at edge within 30 deg held 0.2 s; mantle ~1.25 s both hands; 2.0-2.6 m ground case uses the air-catch path, director: "jump to ledge already looks quite right"). Coder 6 top-edge change approved (same threshold via one accessor). 14 climb clips: 6 up in use, 2 off, 6 down.
 - Coder 3 b9a3bbf39: first patrol built (CrashWatch/, patrolOn, master OFF). Facts: first evening NOT nearly free (1.40 warmth/s at waking, shiver after 39 s); 4 units take 100->25 health in 10 s (I set start values patrolN 3, bite 8); hold roof 3.9-4.2 m not climbable (fight spot 1 fails); plan F5 22 m off model; 6 thin dead trees 100-129 m. Ordered: arrival cue, grey ammo case import, laptop hand-over note for Coder 2. LD ordered update 6 (fight spot, tail fix).
 - Resume: "Read memory, park note Update 343 + story-v5 tail, continue as Lead."
+
+## Update 344 (12-23)
+- Stamina out = fall (walls) / tumble with damage (42-60 slopes), clips first, ragdoll later: DECIDED, ordered from Coder 6 after its top-edge change; clips in its worktree fall1/. See free-climb-by-gear.md.
+- Resume: "Read memory, park note Update 344 + story-v5 tail, continue as Lead."
