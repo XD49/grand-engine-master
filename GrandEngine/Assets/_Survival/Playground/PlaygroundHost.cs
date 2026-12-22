@@ -181,6 +181,8 @@ namespace GE.Survival.Playground
                 if (!Climber.Act) Climber.Act = Player.GetComponent<MoveAct>(); if (!Climber.Body) Climber.Body = Body;
                 if (!Climber.Tick()) { }
             }
+            // ANIM-3 (Lead 12-23, Coder 2): the right mouse button aims, as on the ANIM-1 bench (nothing set Mix.Aiming here)
+            { var ms = UnityEngine.InputSystem.Mouse.current; if (Mix) Mix.Aiming = Input.enabled && ms != null && ms.rightButton.isPressed; }
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null && Input.enabled)
             {

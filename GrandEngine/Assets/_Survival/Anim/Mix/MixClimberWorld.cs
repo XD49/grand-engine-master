@@ -94,6 +94,8 @@ namespace GE.Survival.AnimMix
             float nx = Mathf.SmoothDampAngle(cur, to, ref viewVel, R.viewBackS, viewTap ? R.viewBackTapDegS : R.viewBackDegS, Time.deltaTime); TurnView(Mathf.DeltaAngle(cur, nx));
             if (!busy) { viewBackT += Time.deltaTime; if (Mathf.Abs(Mathf.DeltaAngle(nx, to)) < 0.5f || viewBackT > R.viewBackEndS) viewDown = viewBack = false; }
         }
+        /// <summary>ANIM-3: both toes still over the top he stands on (the walker has not left it): the climb down can be dropped with the body where it is</summary>
+        bool FeetOnTop() { var A = Mix.Anim; float y = Player.transform.position.y; foreach (var b in new[] { HumanBodyBones.LeftToes, HumanBodyBones.RightToes }) { var t = A.GetBoneTransform(b); if (!t || Mathf.Abs(SupportAt(t.position) - y) > 0.15f || t.position.y - y > 0.3f || t.position.y - y < -0.1f) return false; } return true; }
         float viewLeft; bool downBraced, downFall; public int DownFalls { get; private set; }
         readonly object handsKey = new object(); public float HandsCap { get; private set; } = 1f;
         /// <summary>2f: he slides down a shape's face that is steeper than the hands top. A climb that holds him on such a face (gear) turns this off while it does.</summary>
@@ -145,7 +147,7 @@ namespace GE.Survival.AnimMix
                 HandsCap = cap; Player.SetSpeedShare(handsKey, cap);
             }
             // ANIM-3 (Lead 12-23, Coder 2's real keys): Space wins over the climb down the walk began, until his body has left the top (the first downCancelS of the clip): the climb is dropped and he jumps
-            { var kb0 = Keyboard.current; if (Input && Input.enabled && kb0 != null && kb0.spaceKey.wasPressedThisFrame && autoDown && Mix.Climbing && !Mix.ClimbExiting && Mix.ClimbNow != null && (Mix.ClimbNow.name == "climb drop to freehang" || Mix.ClimbNow.name == "climb down") && Mix.ClimbClipS < S.ledge.downCancelS) { Mix.EndClimb(); Mix.Snap(Player.transform.eulerAngles.y); Chain.Clear(); autoDown = false; DownCancels++; WorldNote = "the climb down dropped for a jump (Space)"; if (TurnView != null && viewTurned != 0f) TurnView(-viewTurned); /* the view goes back the way it had begun to turn */ viewTurned = viewLeft = 0f; viewDown = viewBack = false; SquareYaw = float.NaN; Player.SetSpeedShare(climbKey, 1f); if (Act) { Act.NoJump = false; spaceT = Time.time; Act.Jump("Space"); } return; } }
+            { var kb0 = Keyboard.current; if (Input && Input.enabled && kb0 != null && kb0.spaceKey.wasPressedThisFrame && autoDown && Mix.Climbing && !Mix.ClimbExiting && Mix.ClimbNow != null && (Mix.ClimbNow.name == "climb drop to freehang" || Mix.ClimbNow.name == "climb down") && Mix.ClimbTime < S.ledge.downCancelS /* real seconds since the climb down began: the clip joins slowly and stands near 0 s for the first 0.6 s */ && FeetOnTop()) { var hipsC = Mix.Anim.GetBoneTransform(HumanBodyBones.Hips); Mix.ReleaseClimb(hipsC.position, Player.Yaw, S.ledge.downCancelBlendS, Mix.transform.rotation, true); /* the walker has not moved: the body blends from where it is to over it, into the jump */ Chain.Clear(); autoDown = false; DownCancels++; WorldNote = "the climb down dropped for a jump (Space)"; if (TurnView != null && viewTurned != 0f) TurnView(-viewTurned); /* the view goes back the way it had begun to turn */ viewTurned = viewLeft = 0f; viewDown = viewBack = false; SquareYaw = float.NaN; Player.SetSpeedShare(climbKey, 1f); if (Act) { Act.NoJump = false; spaceT = Time.time; Act.Jump("Space"); } return; } }
             if (!Mix.Climbing) autoDown = false;
             if (busy || MoveAct.Busy) return;
             if (catchUntil > 0f)
@@ -243,7 +245,7 @@ namespace GE.Survival.AnimMix
             if (d.Verdict == "climb down")
             {
                 var c = Part("climb down"); if (c == null) return false; viewDown = true; viewBack = false; viewTap = true; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = feet.y - c.top;
-                Begin(d.Floor.y, d.Floor.y); Mix.ClimbRate = Mathf.Max(0.1f, R.downRate); SquareYaw = Heading(-d.Out); Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.down * (h - c.top), R.downShift.x, R.downShift.y);
+                Begin(d.Floor.y, d.Floor.y); Mix.ClimbRate = Mathf.Max(0.1f, R.downRate); SquareYaw = Heading(-d.Out); Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.down * (h - c.top), R.downShift.x, R.downShift.y, true);
                 WorldNote = $"down {h:0.00} m by 'climb down' (clip made for {c.top:0.00} m: {h - c.top:+0.00;-0.00} m made up)";
             }
             else
