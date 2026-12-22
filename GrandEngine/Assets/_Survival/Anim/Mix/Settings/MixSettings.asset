@@ -523,6 +523,7 @@ MonoBehaviour:
     downAtDeg: 30
     downHoldS: 0.2
     downNearM: 0.45
+    downCancelS: 0.6
     catchJump: 1
     airTopTo: 2.15
     catchAtM: 1.75

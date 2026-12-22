@@ -16,7 +16,7 @@ namespace GE.Survival.AnimMix
         /// <summary>ANIM-3: the last Space found a top under ledge.jumpTo in front: it was a jump</summary>
         public bool LowTop { get; private set; } /// <summary>ANIM-3: the last Space at a 2.0-2.4 m top was the jump with the catch to come; catches made that way; one is waited for</summary>
         public bool JumpCatch { get; private set; } public int JumpCatches { get; private set; } public bool CatchPending => catchUntil > 0f; float catchUntil, catchTop, catchPrevY; Vector3 catchFwd; /// <summary>ANIM-3: climbs down begun by walking at an edge</summary>
-        public int AutoDowns { get; private set; } float spaceT = -9f, downHeldT;
+        public int AutoDowns { get; private set; } float spaceT = -9f, downHeldT; bool autoDown; public int DownCancels { get; private set; }
         public int Starts { get; private set; } public int AirCatches { get; private set; } public int Refused { get; private set; } public bool TestKey; public Vector3 TestDir;
         public float HandErrCm { get; private set; } public string HandErrAt { get; private set; } = ""; public float HandsW { get; private set; } public float SlopeDeg { get; private set; } public bool HandsTopNow { get; private set; }
         float downH, viewTurned; public System.Func<float> ViewYaw; /* 2c2: the camera's yaw now, for the view to end behind him */ public System.Action<float> TurnView; // ANIM-2b: the host turns the camera's yaw by this many degrees (the view goes round with him on the edge)
@@ -144,6 +144,9 @@ namespace GE.Survival.AnimMix
                 { float deg = Mathf.Clamp(SlopeDeg, cl.handsFromDeg, Mathf.Max(cl.handsFromDeg, cl.handsToDeg - 0.01f)); if (MoveRules.Hands(cl, deg, true, Body.Spec.walkSpeed, out float share, out _)) { var fv = Player.FlatVelocity; var dn = Flat(Mix.SlopeNormal); float along = fv.sqrMagnitude > 1e-4f && dn.sqrMagnitude > 1e-6f ? Mathf.Abs(Vector3.Dot(fv.normalized, dn.normalized)) : 1f; /* 2e: the rules' speed is along the slope: over the map it is less by the slope along his way */ cap = Mathf.Clamp01(MoveRules.HandsMapShare(share, Mathf.Atan(Mathf.Tan(deg * Mathf.Deg2Rad) * along) * Mathf.Rad2Deg) / Mathf.Max(0.01f, Body.SpeedShare)); } }
                 HandsCap = cap; Player.SetSpeedShare(handsKey, cap);
             }
+            // ANIM-3 (Lead 12-23, Coder 2's real keys): Space wins over the climb down the walk began, until his body has left the top (the first downCancelS of the clip): the climb is dropped and he jumps
+            { var kb0 = Keyboard.current; if (Input && Input.enabled && kb0 != null && kb0.spaceKey.wasPressedThisFrame && autoDown && Mix.Climbing && !Mix.ClimbExiting && Mix.ClimbNow != null && (Mix.ClimbNow.name == "climb drop to freehang" || Mix.ClimbNow.name == "climb down") && Mix.ClimbClipS < S.ledge.downCancelS) { Mix.EndClimb(); Mix.Snap(Player.transform.eulerAngles.y); Chain.Clear(); autoDown = false; DownCancels++; WorldNote = "the climb down dropped for a jump (Space)"; if (TurnView != null && viewTurned != 0f) TurnView(-viewTurned); /* the view goes back the way it had begun to turn */ viewTurned = viewLeft = 0f; viewDown = viewBack = false; SquareYaw = float.NaN; Player.SetSpeedShare(climbKey, 1f); if (Act) { Act.NoJump = false; spaceT = Time.time; Act.Jump("Space"); } return; } }
+            if (!Mix.Climbing) autoDown = false;
             if (busy || MoveAct.Busy) return;
             if (catchUntil > 0f)
             {   // ANIM-3: the catch after the jump at a 2.0-2.4 m top: when the edge is catchAtM over his feet, or at the top of the jump
@@ -159,7 +162,7 @@ namespace GE.Survival.AnimMix
             {
                 var ft = Player.transform.position; var dr = LedgeFind.FindDrop(Query(), ft, hd);
                 if (dr.Ok) { var n = Flat(dr.FaceNormal); float ang = n.sqrMagnitude > 1e-4f ? Vector3.Angle(hd, n) : 0f; if (ang > 90f) ang = 180f - ang; atEdge = ft.y - dr.Floor.y >= Rl.downFromM && ang <= Rl.downAtDeg; near = Vector3.Dot(dr.Edge - ft, dr.Out) <= Rl.downNearM; /* the hold counts from where the drop is first read (1 m ahead): at a walk the last 0.45 m take 0.2 s */ }
-                if (atEdge && near && downHeldT + Time.deltaTime >= Rl.downHoldS && TryDown(ft, hd)) { Starts++; AutoDowns++; tapT = -9f; atEdge = false; }
+                if (atEdge && near && downHeldT + Time.deltaTime >= Rl.downHoldS && TryDown(ft, hd)) { Starts++; AutoDowns++; autoDown = true; tapT = -9f; atEdge = false; }
             }
             downHeldT = atEdge ? downHeldT + Time.deltaTime : 0f;
         }

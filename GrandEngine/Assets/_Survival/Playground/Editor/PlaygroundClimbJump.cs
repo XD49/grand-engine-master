@@ -76,6 +76,15 @@ namespace GE.Survival.Playground.EditorTools
                 Log($"{nm,-44} | climb over after {tw:0.00} s | climbs down begun by the walk {C.AutoDowns - a0}{(startT >= 0f ? $" (after {startT:0.00} s of W)" : "")}, jumps {act.Jumps - j0} | ends {fell:0.00} m lower | notes{states}");
                 if ((C.AutoDowns - a0 == 1) != want) fails.Add($"{nm}: {C.AutoDowns - a0} climbs down begun by the walk ({(want ? 1 : 0)} wanted)"); if (act.Jumps != j0) fails.Add($"{nm}: a jump"); if (fell < b.H - 0.3f) fails.Add($"{nm}: he ends {fell:0.00} m lower (the block is {b.H:0.0} m)");
             }
+            foreach (int late in new[] { 1, 12 })
+            {   // ANIM-3 (Lead 12-23, Coder 2): Space just after the walk began the climb down: the climb is dropped, he jumps off
+                var b = tall; foreach (var x in PlaygroundYard.Blocks) if (x.Row == 0 && Mathf.Abs(x.H - 2.4f) < 0.05f) b = x; Keys(); h.Input.enabled = false; w.Move = Vector2.zero; w.Teleport(new Vector3(b.X, b.H + 0.05f, b.ZFront + 1.2f), 180f); h.Camera.ResetView(180f); yield return Frames(40); h.Input.enabled = true; yield return Frames(3);
+                int a0 = C.AutoDowns, j0 = act.Jumps; var p0 = w.transform.position; Keys(Key.W); float t = 0f; while (t < 2.5f && C.AutoDowns == a0) { t += Time.deltaTime; yield return null; } bool began = C.AutoDowns != a0; yield return Frames(late);
+                Keys(Key.W, Key.Space); yield return null; yield return null; Keys(Key.W); bool on = M.Climbing; t = 0f; while (t < 1.5f) { t += Time.deltaTime; yield return null; } Keys(); yield return Frames(20);
+                string nm = $"3 Space {late} frames into the climb down the walk began, 2.4 m block"; float fell = p0.y - w.transform.position.y, out9 = p0.z - w.transform.position.z;
+                Log($"{nm,-44} | the climb down began {began}, still climbing after Space {on}, jumps {act.Jumps - j0}, he ends {out9:0.00} m out and {fell:0.00} m lower");
+                if (!began) fails.Add($"{nm}: the climb down did not begin"); if (on) fails.Add($"{nm}: still in the climb after Space"); if (act.Jumps - j0 != 1) fails.Add($"{nm}: {act.Jumps - j0} jumps (1 wanted)"); if (fell < 2f) fails.Add($"{nm}: he ends {fell:0.00} m lower (he should have jumped off: 2.4 m)");
+            }
             {   // ANIM-3 (Lead 12-23): moved away in the middle of a climb down (a respawn, a test): no climb is left running, the next Space is a plain jump
                 var b = tall; foreach (var x in PlaygroundYard.Blocks) if (x.Row == 0 && Mathf.Abs(x.H - 2.8f) < 0.05f) b = x; Keys(); h.Input.enabled = false; w.Move = Vector2.zero; w.Teleport(new Vector3(b.X, b.H + 0.05f, b.ZFront + 1.2f), 180f); h.Camera.ResetView(180f); yield return Frames(40); h.Input.enabled = true; yield return Frames(3);
                 int s0 = C.Starts; Keys(Key.W); float t = 0f; while (t < 2.5f && C.Starts == s0) { t += Time.deltaTime; yield return null; } bool began = C.Starts != s0; yield return Frames(30); Keys();
