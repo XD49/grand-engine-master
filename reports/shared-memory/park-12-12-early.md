@@ -1432,3 +1432,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 ## Update 312 (12-22)
 - Laptop siege-join = 5c0923bf4 (ANIM-1o). Coder 2 windowed: CAMERA FIXED (whole climbs 0.5-1.7 cm/frame, in picture; main scene unchanged); wall-down cut no longer enters the wall; box leg flick gone; climb-down slide faint. WORSE: climb-to-top right hand now waves in the air from 1.2 s (my release call). Also: late box cut pops 53 cm; S on box counted as cut; walking off the far side after a cut moves camera 97 cm; left hand 15.6.
 - ANIM-1p ordered from Coder 5: 3-way bench switch for the hand (plant full / release / low hand on the wall), cut pops at all times, S = let go, far-side fall camera cause, etc. Director to pick the hand setting by eye; proper fix = lip/rail on ledges or new clip (his + Art call).
+
+## Update 313 (12-22)
+- Director back on the bench: gun away on tall climbs; shared top-out (braced hang -> crouch -> stand); wants a traversable playground on real terrain. ANIM-1q + ANIM-2 ordered from Coder 5 (finish 1p pops first; three-way hand switch dropped). Separate Core fault found: normal follow camera jumps ~1 m / hips leave picture 0.4-0.5 s on any plain fall (not ordered yet). CW-11 15 nights still running at Coder 3.
