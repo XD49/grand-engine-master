@@ -1504,3 +1504,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - CW-11 2d7372dbb (coder3 branch), NOT to laptop: the axe + dead trees 5 m from the hull end the wreck-wood trips (tree felled in 16-34 s, stem = 570-1580 wreck pieces by weight); axe cuts a wreck piece into two sticks; fed wood rolled to his feet on seed 3 (dead of fire); miss one soft (71-75); miss two dead 04:07-04:44; carried-alone FLAG shipped (length rule blocked by felled stems); big log fires still burn 40 m off, he wakes at +18. CW-12 started (wood never rolls to feet, level floor, real-path nights). Report path asked.
 - DIRECTOR DECISIONS OWED: (a) no fellable trees within a radius of the crash; (b) axe cutting wreck pieces into sticks; (c) lead to hull A/B/C (B recommended); (d) what else the wreck holds; (e) landing camera after 2-3 m falls; (f) held-W wait feel.
 - Resume: "Read memory, park note Update 324, continue as Lead."
+
+## Update 325 (12-22)
+- Director agreed: no fellable trees near the crash; ordered as CW-13a at Coder 3 (after CW-12). See story-v5.
+- Resume: "Read memory, park note Update 325, continue as Lead."
