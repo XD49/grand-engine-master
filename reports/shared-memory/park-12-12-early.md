@@ -1594,3 +1594,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Opus side jobs DONE on main: SYS-WRECK-1 408025196 (keep coat +3 deg, tin, matches, flare, blanket, ammo case, ammo craft; cut gloves/scarf/goggles; 5 questions for director; bug note: scrap id shared SwarmLife.cs:525 / FrozenDead.cs:105); ART-CRASH-1 09a9cd494 (7 grey props, sheet); AUDIT-BODY-1 3e49076d8 (no rifle in Survival_Loop scene; nothing creates the new body in the one world; keep-out capsule Hold/HoldRig.cs:170; hands not busy on climbs; SwarmGate M2/M5 use removed dive; decisions owed: slopes from 42 become climbs in the real world? climb with full arms: refuse or drop?). Both sheets sent to the director, no answers yet.
 - Coder 3: patrol batch running; crash model tail 22 m nearer than LD plan, moving tail ammo case to the model marker.
 - Resume: "Read memory, park note Update 341 + story-v5 tail, continue as Lead."
+
+## Update 342 (12-23)
+- Director played merged build 65752bec9: climbing under 2.6 m all wrong (see climb-play-verdict-12-22.md, 12-23 section). Ordered Coder 5 (ten-line plan first; order: Space-at-edge = jump, jump sync, low step by normal jump, climb-down rule, mantle 1.5x longer + left hand, 2.0-2.6 jump-catch-pull in one flow) and Coder 6 (top edge). Grey props APPROVED. 157265a07 still waits for him to stop Play (Coder 2 needs editor closed ~6 min).
+- Resume: "Read memory, park note Update 342 + story-v5 tail, continue as Lead."

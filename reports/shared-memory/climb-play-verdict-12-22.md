@@ -14,3 +14,13 @@ metadata:
 
 **Why:** climbing must be quick and never take control away longer than the height deserves; one climbing language instead of crawl + climb.
 **How to apply:** low obstacles = instant step-up/mantle, hang only above ~1.8 m (number is the Lead's reading); Space = jump on open ground, climb at a wall; dodge on Left Ctrl only. OPEN (Lead's question, not answered): does the low slope band (42-60 deg) need gear or is it bare hands. Related: [[free-climb-by-gear]], [[animation-redo-mixamo]].
+
+## 12-23 second play (merged build 65752bec9, by hand)
+"For climbing I think many of it is wrong currently. Nothing under 2.6 looks right right now."
+- 0.4-0.6 m: no special animation; reach it with the NORMAL jump.
+- 0.8-1.8 m: too rushed now; about 1.5 times longer; left hand must reach the ledge for support.
+- 2.0-2.6 m: ledge grab is nice, but no dead hang: jump to the ledge and pull up as ONE continuous motion carried by the jump.
+- Climb DOWN only when the drop is a bit above fall-damage height; trigger = walk straight at the ledge (auto, no key). Lower: just drop.
+- Space at an edge must JUMP (across a hole), never climb down: "counter intuitive".
+- Jump animation and the body's real up/down are out of sync.
+**How to apply:** speed alone is not the measure; he judges whether the motion is what a real body would do at that height. Ordered from Coder 5 (plan first), Coder 6 for the top edge.
