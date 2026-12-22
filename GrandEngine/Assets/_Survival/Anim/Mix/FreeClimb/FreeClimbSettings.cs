@@ -69,7 +69,22 @@ namespace GE.Survival.AnimMix
         [Tooltip("The blend from the wall to standing (bottom and laid-back crest), s")] public float exitS = 0.48f;
         [Tooltip("Letting go: the blend into the fall, s")] public float dropS = 0.35f;
 
+        [Header("CLIMB-1b: catching a face in the air")]
+        [Tooltip("The move key toward a face in the air catches it. It costs this much stamina, and this much more for every m/s he falls at; falling faster than the third, m/s, his hands slip off")] public float catchCost = 8f;
+        public float catchPerMs = 2f, catchMaxMs = 9f;
+        [Tooltip("The face may be this far from his middle for a catch, m")] public float catchReach = 1.1f;
+
+        [Header("CLIMB-1b: tops he cannot stand on")]
+        [Tooltip("He looks for a place to stand this far to each side, m; and moves over a thin top at this speed, m/s")] public float asideMax = 2.2f;
+        public float overMs = 1.3f;
+
+        [Header("CLIMB-1b: the rifle on his back while he climbs")]
+        [Tooltip("From the chest, m (right, up, back); and its lean, deg: low and slanted, so it is not between the camera and his head")] public Vector3 stowPos = new Vector3(0.02f, -0.17f, -0.17f);
+        public float stowLean = 48f;
+
         [Header("Camera")]
+        [Tooltip("CLIMB-1b. The whole body is kept inside this share of the picture's height on the wall; the camera goes back (at most this far, m) and up or down for it, this smoothly, s")] public float camFill = 0.9f;
+        public float camBackMax = 1.8f, camFrameS = 0.3f;
         [Tooltip("The view is turned toward the face when it is more than this off it, deg; at most this fast, deg/s (0 = never)")] public float viewOffDeg = 80f;
         public float viewDegS = 90f;
     }

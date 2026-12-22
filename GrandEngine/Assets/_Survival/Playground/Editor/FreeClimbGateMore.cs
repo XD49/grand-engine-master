@@ -1,0 +1,98 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using GE.Survival.AnimMix;
+using GE.Survival.Core;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.Playground.EditorTools
+{
+    // CLIMB-1b's own parts: low (Space with the gear on), top (hold from the top), catch, early (keys too soon, keys held through), fall (its height), cost (cold, wind, tunings), sheets2
+    public static partial class FreeClimbGate
+    {
+        static float TopZ(PlaygroundFreeClimb.Face f) => f.Foot.z + 6f / Mathf.Tan(f.Deg * Mathf.Deg2Rad);
+        // from the flat top: W to the edge, Space there; W stays down
+        static IEnumerator OverEdge(Vector3 edge, Vector3 outw, float from = 1.3f)
+        {
+            yield return Put(edge - outw * from, outw); Mv(0f, 1f); yield return Go(3f, () => Vector3.Dot(edge - H.Player.transform.position, outw) < 0.45f); Tap(Key.Space); yield return Go(4f, () => F.OnWall || (OnFeet && H.Player.transform.position.y < edge.y - 0.5f));
+        }
+        sealed class Air : IEnvSource { public float C = 5f, Ms; public void Read(Walker w, Vector3 feet, ref EnvReading e) { e.Fed = true; e.FeltC = C; e.WindMs = Ms; e.Wind = new Vector2(0.01f, 0f); } }
+
+        static IEnumerator More(IReadOnlyList<PlaygroundFreeClimb.Face> fc)
+        {
+            var f65 = fc[1]; var f75 = fc[2]; var f90 = fc[4]; Vector3 Foot(PlaygroundFreeClimb.Face f, float dx = 0f) => f.Foot + new Vector3(dx, 0f, -0.9f); Vector3 Edge(PlaygroundFreeClimb.Face f, float dx = 0f) => new Vector3(f.X + dx, 6f, TopZ(f));
+            if (Want("low"))
+            {
+                Log("-- low faces: W held, then Space, gear off and gear on"); foreach (var s in PlaygroundYard.Shapes) { var l = LedgeFind.Find(H.Climber.Query(), s.At, s.Face); if (!l.Ok || (named != "" && !s.Name.Contains(named))) continue; yield return Pair($"{s.Name} ({l.Height:0.0} m ledge)", s.At - s.Face * 0.4f, s.Face); }
+                foreach (var b in PlaygroundYard.Blocks.Where(b => b.Row == 0 && (Mathf.Abs(b.H - 1f) < 0.05f || Mathf.Abs(b.H - 1.8f) < 0.05f || Mathf.Abs(b.H - 3.2f) < 0.05f))) if (named == "") yield return Pair(b.Name, new Vector3(b.X, 0f, b.ZFront - 0.9f), Vector3.forward);
+            }
+            if (Want("top"))
+            {
+                Log("-- taking hold from the top (W to the edge + Space), W still held for a second, then up again"); foreach (var f in fc)
+                {
+                    int n0 = F.FromTops; yield return OverEdge(Edge(f, f.Gap > 0f ? -2.6f : 0f), Vector3.back); bool on = F.OnWall; float y0 = F.Hips.y; if (!on) { Fail($"from the top, {f.Name}: not on the face ({F.TopNote}; {F.Note})"); Log($"   {f.Name}: {F.TopNote} | {rec}"); continue; }
+                    yield return Go(1f); float y1 = F.Hips.y; Mv(0f, 0f); yield return Go(0.4f); Mv(0f, -1f); yield return Go(1f); float y2 = F.Hips.y; Mv(0f, 1f); yield return Go(15f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f);
+                    Log($"   {f.Name}: {F.TopNote}; hips at {y0:0.0} m, W held on {y1:0.0}, S {y2:0.0}"); if (y1 > y0 - 0.1f) Fail($"from the top, {f.Name}: W held did not take him down ({y0:0.00} to {y1:0.00})"); Check($"{f.Name}: from the top, down, up again", rec, 5.8f);
+                }
+                foreach (float h in new[] { 1f, 1.8f, 2.4f, 3.2f }) { var b = PlaygroundYard.Blocks.First(x => x.Row == 0 && Mathf.Abs(x.H - h) < 0.05f); yield return OverEdge(new Vector3(b.X, b.H, b.ZFront), Vector3.back, 0.9f); bool on = F.OnWall; Mv(0f, 0f); yield return Go(0.5f); Mv(0f, -1f); yield return Go(8f, () => Settled(0.4f)); Mv(0f, 0f); yield return Go(0.7f); Log($"   block {h:0.0} m from its top: {(on ? "took hold" : "the bare-hands way")} ({F.TopNote}), ends at {H.Player.transform.position.y:0.0} m | {rec}"); if (H.Player.transform.position.y > 0.3f) Fail($"block {h:0.0} m from its top: did not get down"); }
+            }
+            if (Want("catch"))
+            {
+                Log("-- catching a face in the air"); foreach (var f in new[] { f75, f90 }) foreach (float wait in new[] { 0.1f, 0.25f, 0.4f, 0.55f, 0.7f })
+                {   // off the edge with W, then S back toward the face
+                    yield return Put(Edge(f, f.Gap > 0f ? -2.6f : 0f) + Vector3.forward * 1f, Vector3.back); Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z < TopZ(f) + 0.1f && !H.Player.Grounded); Mv(0f, 0f); yield return Go(wait); int c0 = F.Catches; float fell = 6f - H.Player.transform.position.y; Mv(0f, -1f); yield return Go(2f, () => F.OnWall || OnFeet); bool got = F.OnWall; Log($"   {f.Name}: walked off, S after {wait:0.00} s ({fell:0.0} m down): {(got ? "caught" : "missed")} ({F.CatchNote}), {rec.CamJerk:0.0} cm camera"); if (!got) { Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); if (F.OnWall) Fail("a miss that sticks"); continue; }
+                    Mv(0f, 0f); yield return Go(1f); Tap(Key.LeftCtrl); yield return Go(5f, () => Settled(0.5f)); yield return Go(0.7f); Check($"{f.Name}: caught after {wait:0.00} s", rec, float.NaN);
+                }
+                foreach (var (how, wait, stam, want) in new[] { ("let go, W again", 0.15f, 100f, true), ("let go, W again", 0.35f, 100f, true), ("let go, W again", 0.55f, 100f, true), ("let go, W again, tired", 0.25f, 6f, false), ("let go, W kept down", 0f, 100f, false), ("pushed off, W", 0.1f, 100f, true) })
+                {
+                    yield return Attach(Foot(f90), Vector3.forward); yield return Go(6f, () => F.Hips.y > 4.6f); if (how[0] == 'p') { Mv(0f, -1f); yield return Go(0.05f); Tap(Key.Space); yield return Go(1.5f, () => !F.OnWall); Mv(0f, 0f); } else { if (!how.Contains("kept")) { Mv(0f, 0f); yield return Go(0.2f); } H.Body.Stamina = stam; Tap(Key.LeftCtrl); yield return Go(0.5f, () => !F.OnWall); }
+                    int c0 = F.Catches; if (wait > 0f) { yield return Go(wait); Mv(0f, 1f); } yield return Go(3f, () => F.OnWall || Settled(0.2f)); bool got = F.Catches > c0; Log($"   {how} ({wait:0.00} s): {(got ? "caught" : "fell")} ({F.CatchNote})"); if (got != want) Fail($"catch, {how} {wait:0.00} s: {(got ? "caught" : "fell")}"); Mv(0f, 0f); yield return Go(0.8f); if (F.OnWall) Tap(Key.LeftCtrl); yield return Go(4f, () => Settled(0.5f)); yield return Go(0.7f); Check($"face 90: {how} {wait:0.00} s", rec, float.NaN);
+                }
+            }
+            if (Want("early"))
+            {
+                Log("-- keys pressed too soon"); foreach (var (what, x, y, at) in new[] { ("Space", 0f, 1f, 0.05f), ("Space", 0f, 1f, 0.2f), ("D and Space", 1f, 0f, 0.1f), ("a tap of D", 1f, 0f, 0.1f) })
+                {
+                    yield return Attach(Foot(f75, -2.6f), Vector3.forward); Mv(0f, 0f); yield return Go(at); var h0 = F.Hips; int b0 = F.Buffered; bool hop = false; if (x != 0f) Mv(x, 0f); if (what.Contains("Space")) Tap(Key.Space); yield return Go(0.1f); Mv(0f, 0f); yield return Go(1f, () => { hop |= F.Now == FreeClimber.Mode.Hop; return false; }); var d = F.Hips - h0; Log($"   {what} {at:0.00} s after he took hold: moved {d.x:0.00} m right, {d.y:0.00} m up, lunged {hop}, kept {F.Buffered - b0}"); if (what.Contains("Space") ? !hop : d.x < 0.08f) Fail($"early: {what} at {at:0.00} s was lost"); Tap(Key.LeftCtrl); Mv(0f, 0f); yield return Go(4f, () => Settled(0.5f));
+                }
+                Log("-- W held from 3 m away, through the hold, over the top and on"); foreach (var f in new[] { f65, f90 }) { yield return Put(f.Foot + Vector3.back * 3f, Vector3.forward); Mv(0f, 1f); yield return Go(4f, () => F.OnWall); yield return Go(25f, () => !F.OnWall); yield return Go(0.8f); Mv(0f, 0f); yield return Go(4f, () => Settled(0.5f)); yield return Go(0.7f); Log($"   attached {rec.Att} time(s)"); if (rec.Att != 1) Fail($"held W, {f.Name}: attached {rec.Att} times"); Check($"{f.Name}: W held all the way", rec, 5.8f); }
+                yield return Put(f90.Foot + Vector3.back * 3f, Vector3.forward); Mv(0f, 1f); FreeClimbKeys.Hold(Key.LeftShift, true); yield return Go(4f, () => F.OnWall); yield return Go(1.5f); FreeClimbKeys.Hold(Key.LeftShift, false); Mv(0f, -1f); yield return Go(8f, () => !F.OnWall); yield return Go(0.8f); int att = F.Attaches; Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f); Check("face 90: run at it with W and Shift, S down to the ground", rec, float.NaN); if (rec.Att != 1) Fail($"run at it: attached {rec.Att} times");
+            }
+            if (Want("fall"))
+            {
+                Log("-- the fall's height: from where he let go"); foreach (var (how, y) in new[] { ("up, let go", 3f), ("up, down, let go", 2.6f), ("from the top, down, let go", 3f), ("from the top, let go at once", 9f) })
+                {
+                    if (how[0] == 'u') { yield return Attach(Foot(f90), Vector3.forward); yield return Go(9f, () => F.Hips.y > (how.Contains("down") ? 4.6f : y)); if (how.Contains("down")) { Mv(0f, -1f); yield return Go(9f, () => F.Hips.y < y); } } else { yield return OverEdge(Edge(f90), Vector3.back); Mv(0f, 0f); yield return Go(0.3f); Mv(0f, -1f); yield return Go(9f, () => F.Hips.y < y); }
+                    Mv(0f, 0f); if (!F.OnWall) { Fail("fall: not on the wall for " + how); continue; } int n0 = H.Body.Falls; yield return Go(0.3f); Tap(Key.LeftCtrl); yield return Go(1f, () => !F.OnWall); float from = H.Player.transform.position.y; yield return Go(5f, () => Settled(0.5f)); float want = from - H.Player.transform.position.y; Log($"   {how}: feet {want:0.00} m up when he let go, the fall counted {H.Body.LastDropM:0.00} m, hurt {H.Body.LastFallHurt:0}, falls {H.Body.Falls - n0}"); if (H.Body.Falls == n0 && want > 0.6f || Mathf.Abs(H.Body.LastDropM - want) > 0.25f) Fail($"fall, {how}: counted {H.Body.LastDropM:0.00} m for {want:0.00}");
+                }
+            }
+            if (Want("cost"))
+            {
+                Log("-- what a climb costs in cold and wind (6 m, face 65 and face 90)"); var air = new Air(); WalkerEnv.Add(air); foreach (var f in new[] { f65, f90 }) foreach (var (name, c, w, cm, wm) in new[] { ("mild, still", 5f, 0f, 1f, 1f), ("cold x1.5", -10f, 0f, 1.5f, 1f), ("cold x2", -10f, 0f, 2f, 1f), ("wind 15 m/s x1.5", 5f, 15f, 1f, 1.5f), ("wind 15 m/s x2", 5f, 15f, 1f, 2f), ("both x1.5", -10f, 15f, 1.5f, 1.5f), ("both x2", -10f, 15f, 2f, 2f) })
+                { air.C = c; air.Ms = w; F.S.coldMul = cm; F.S.windMul = wm; yield return Attach(Foot(f), Vector3.forward); yield return Go(25f, () => !F.OnWall); Mv(0f, 0f); float top = rec.Top; yield return Go(4f, () => Settled(0.5f)); Log($"   {f.Name}, {name}: {F.Spent:0} of 100, {(H.Player.transform.position.y > 5.8f ? "on top" : $"fell off at hips {top:0.0} m")}, {rec.WallT:0.0} s"); }
+                WalkerEnv.Remove(air); H.Player.Env = default; H.Player.Wind = default; F.S.coldMul = F.S.windMul = 1f;
+                float dm = F.S.drainMove, dh = F.S.drainHold, lc = F.S.lungeCost; Log("-- tunings (move a second, hold a second, a lunge)"); foreach (var (name, m, h, l) in new[] { ("now", dm, dh, lc), ("A", 6.5f, 2f, 12f), ("B", 5f, 1.5f, 10f), ("C", 4f, 1f, 15f) })
+                {
+                    F.S.drainMove = m; F.S.drainHold = h; F.S.lungeCost = l; yield return Attach(Foot(f75, -2.6f), Vector3.forward); Mv(0f, 0f); yield return Go(0.6f); float s0 = H.Body.Stamina, y0 = F.Hips.y; Mv(0f, 1f); yield return Go(2f); float up = (F.Hips.y - y0) / (s0 - H.Body.Stamina) * 100f; Mv(0f, 0f); yield return Go(0.3f); s0 = H.Body.Stamina; float x0 = F.Hips.x; Mv(1f, 0f); yield return Go(1f); float sd = Mathf.Abs(F.Hips.x - x0) / (s0 - H.Body.Stamina) * 100f; Mv(0f, 0f); yield return Go(0.3f); s0 = H.Body.Stamina; y0 = F.Hips.y; Mv(0f, 1f); Tap(Key.Space); yield return Go(0.15f); Mv(0f, 0f); yield return Go(2f, () => F.Now == FreeClimber.Mode.On); float lu = F.Hips.y - y0, lcst = s0 - H.Body.Stamina; Tap(Key.LeftCtrl); yield return Go(4f, () => Settled(0.5f));
+                    yield return Attach(Foot(f75, -2.6f), Vector3.forward); yield return Go(3f); Mv(1f, 0f); yield return Go(6f, () => F.Note == "no hold that way"); Tap(Key.Space); yield return Go(0.2f); yield return Go(2.5f, () => F.Now == FreeClimber.Mode.On); Mv(0f, 1f); yield return Go(20f, () => !F.OnWall); Mv(0f, 0f); yield return Go(4f, () => Settled(0.5f)); float trip = F.Spent; bool top = H.Player.transform.position.y > 5.8f; Log($"   {name}: move {m}, hold {h}, lunge {l}: a full bar is {up:0.0} m up, or {sd:0.0} m sideways, or {100f / lcst:0.0} lunges of {lu:0.00} m ({lcst:0.0} each), or {100f / h:0} s of hanging; the 6 m face with the sideways trip and the gap {trip:0} of 100 ({(top ? "on top" : "fell")})");
+                }
+                F.S.drainMove = dm; F.S.drainHold = dh; F.S.lungeCost = lc;
+            }
+            if (Want("sheets2"))
+            {
+                rec = null; Log("-- sheets for the thin tops, the hold from the top and the catch"); foreach (var s in PlaygroundYard.Shapes.Where(x => x.Name.StartsWith("RockSlot")))
+                { yield return Put(s.At - s.Face * 0.4f, s.Face); rec = null; int a = F.Attaches, ov = F.Overs, asd = F.Asides; Film(0.35f); Mv(0f, 1f); yield return Go(2.5f, () => F.OnWall); if (F.Attaches == a) { shots = null; continue; } float felt = 0f; yield return Go(14f, () => { felt = F.FeelW > 0.9f ? felt + Time.deltaTime : 0f; return !F.OnWall || felt > 2.4f; }); Mv(0f, 0f); yield return Go(0.9f); if (F.Overs == ov && F.Asides == asd && felt < 2f) { shots = null; continue; } if (shots.Count > 12) shots.RemoveRange(0, shots.Count - 12); Log($"   {s.Name}: {F.Way}"); Sheet("sheet_thin_" + s.Name.Replace(", ", "_").Replace(" ", "_")); }
+                foreach (var f in new[] { f65, f90 }) { yield return Put(Edge(f) + Vector3.forward * 1.3f, Vector3.back); rec = null; Film(0.3f); Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z - TopZ(f) < 0.45f); Tap(Key.Space); yield return Go(4f, () => F.OnWall); yield return Go(1.2f); Sheet($"sheet_from_top_{f.Deg:0}"); }
+                yield return Attach(Foot(f90), Vector3.forward); yield return Go(6f, () => F.Hips.y > 4.6f); rec = null; Mv(0f, 0f); yield return Go(0.2f); Film(0.1f); Tap(Key.LeftCtrl); yield return Go(0.4f); Mv(0f, 1f); yield return Go(0.8f); Sheet("sheet_catch"); Mv(0f, 0f);
+            }
+        }
+        static IEnumerator Pair(string name, Vector3 at, Vector3 dir)
+        {
+            float y0 = 0f; foreach (bool gear in new[] { false, true })
+            {
+                yield return Put(at, dir, gear); Mv(0f, 1f); yield return Go(0.45f); bool stuck = F.OnWall; Tap(Key.Space); yield return Go(1f, () => H.Mix.Climbing || F.Now == FreeClimber.Mode.Hop); bool own = H.Mix.Climbing; yield return Go(9f, () => !own || !H.Mix.Climbing && !H.Mix.ClimbExiting); Mv(0f, 0f); yield return Go(3f, () => Settled(0.4f)); float y = H.Player.transform.position.y; if (!gear) y0 = y; Log($"   {name}, gear {(gear ? "on" : "off")}: {(stuck ? "stuck to it first, " : "")}{(own ? "Space climb" : "no Space climb (" + H.Climber.LastDrop.Verdict + "; " + F.Note + ")")}, ends at {y:0.0} m"); if (gear && Mathf.Abs(y - y0) > 0.3f && y < y0) Fail($"{name}: worse with the gear on ({y:0.0} m, bare hands {y0:0.0} m)");
+            }
+        }
+    }
+}

@@ -8,14 +8,15 @@ using GE.Survival.Core;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GE.Survival.Playground.EditorTools
 {
-    // CLIMB-1's bot gate: the real playground scene in Play, the walker moved by the same Move the keys set, everything read from the real camera and the real bones.
+    // CLIMB-1's bot gate: the real playground scene in Play, real keys pressed on a virtual keyboard (FreeClimbKeys; CLIMB-1b), everything read from the real camera and the real bones.
     // -batchmode -executeMethod GE.Survival.Playground.EditorTools.FreeClimbGate.Gate   (no -quit, no -nographics). FC_ONLY = part names, comma separated (lane,rocks,side,gap,lunge,down,slide,cut,yard,refuse,sheets)
-    public static class FreeClimbGate
+    public static partial class FreeClimbGate
     {
-        static string Out => Path.GetFullPath(Application.dataPath + "/../../reports/climb/climb1/");
+        static string Out => Path.GetFullPath(Application.dataPath + "/../../reports/climb/climb1b/");
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static int errors; static string firstError = ""; static double t0; static string only = "";
         static readonly StringBuilder log = new StringBuilder(); static readonly List<string> fails = new List<string>();
         static void Log(string s) { log.AppendLine(s); Debug.Log("CLIMB1 " + s); }
@@ -29,9 +30,9 @@ namespace GE.Survival.Playground.EditorTools
         static void OnLog(string msg, string stack, LogType type) { if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return; errors++; if (firstError == "") firstError = msg + " | " + (stack ?? "").Replace('\n', ' '); }
         static void Done(int code)
         {
-            running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureFramerate = 0; Log($"errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
+            running = false; FreeClimbKeys.End(); EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureFramerate = 0; Log($"errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
             bool ok = code == 0 && errors == 0 && fails.Count == 0; Log(ok ? "GATE PASSED" : $"GATE FAILED ({fails.Count} lines)"); foreach (var f in fails) Log("   FAIL " + f);
-            File.WriteAllText(Out + (only == "" ? "climb1_gate.txt" : "part_" + only.Replace(',', '_') + ".txt"), log.ToString()); EditorApplication.Exit(ok ? 0 : 1);
+            File.WriteAllText(Out + (only == "" ? "climb1b_gate.txt" : "part_" + only.Replace(',', '_') + ".txt"), log.ToString()); EditorApplication.Exit(ok ? 0 : 1);
         }
         static void Step()
         {
@@ -46,7 +47,7 @@ namespace GE.Survival.Playground.EditorTools
         {
             if (!running || over >= 0 || jobs.Count == 0) return;
             // a job that ends or starts another hands over in the same frame (a frame each was lost to the recorder, right at every attach and way out)
-            try { while (jobs.Count > 0) { var top = jobs.Peek(); if (!top.MoveNext()) jobs.Pop(); else if (top.Current is IEnumerator inner) jobs.Push(inner); else break; } if (jobs.Count == 0) over = 0; }
+            try { while (jobs.Count > 0) { var top = jobs.Peek(); if (!top.MoveNext()) jobs.Pop(); else if (top.Current is IEnumerator inner) jobs.Push(inner); else break; } if (jobs.Count == 0) over = 0; FreeClimbKeys.Tick(); }
             catch (System.Exception e) { Log("FAILED: exception " + e); over = 1; }
         }
         static IEnumerator Frames(int n) { int f = Time.frameCount + n; while (Time.frameCount < f) yield return null; }
@@ -56,7 +57,7 @@ namespace GE.Survival.Playground.EditorTools
         // ---- what is measured, every frame, from the real camera and bones ----
         sealed class Rec
         {
-            public float LateLimb, LateT = 9f; public string LateAt = "", OutAt = ""; public float T, WallT, OutS, OutBefore, OutDown, CamDown, OutWall, CamCm, CamJerk, LimbCm, LimbJerk, Top = -9f, Low = 99f, ErrCm, HipCm, HipJerk; public string LimbAt = "", JerkAt = "", ErrAt = "", Stops = "", CamJerkAt = "", InAt = ""; public int InShape, Att; float downT0; public Vector3 End; public bool Attached; public string Exit = "";
+            public float LateLimb, LateT = 9f; public string LateAt = "", OutAt = ""; public float T, WallT, OutS, OutBefore, OutDown, CamDown, OutWall, FeetOut, HandsOut, CamCm, CamJerk, LimbCm, LimbJerk, Top = -9f, Low = 99f, ErrCm, HipCm, HipJerk; public string FeetAt = "", LimbAt = "", JerkAt = "", ErrAt = "", Stops = "", CamJerkAt = "", InAt = ""; public int InShape, Att; float downT0; public Vector3 End; public bool Attached; public string Exit = "";
             readonly Vector3[] p = new Vector3[5], v = new Vector3[5]; readonly float[] js = new float[5]; Vector3 cp, cv; Vector3 tp, hp; string stop = ""; int n, hot; string last = ""; readonly int att0 = F.Attaches;
             static readonly string[] names = { "left hand", "right hand", "left toe", "right toe", "hips" }; static readonly Collider[] cols = new Collider[8];
             public void Step()
@@ -64,6 +65,7 @@ namespace GE.Survival.Playground.EditorTools
                 float dt = Time.deltaTime; T += dt; n++; LateT = F.OnWall || H.Mix.Climbing || H.Mix.ClimbExiting || F.Fade > 0f ? 0f : LateT + dt; bool late = LateT > 0.3f; /* off the wall, every blend over: walking, falling and landing are MixBody's own */ var cam = H.Camera.Cam; bool on = F.OnWall, down = Attached && !on && !H.Mix.Climbing && !H.Mix.ClimbExiting; /* off every climb: his own fall, landing, walk or crawl */ if (on) { WallT += dt; Attached = true; if (F.LimbErrCm > ErrCm) { ErrCm = F.LimbErrCm; ErrAt = F.LimbErrAt; } }
                 bool In(Vector3 q) { var s = cam.WorldToViewportPoint(q); return s.z > 0.05f && s.x > 0f && s.x < 1f && s.y > 0f && s.y < 1f; }
                 if (n > 2 && (!In(head.position) || !In(hips.position))) { if (!Attached) OutBefore += dt; else if (down) OutDown += dt; else OutS += dt; if (on) OutWall += dt; if (OutAt == "") OutAt = $" (from {T:0.0} s, {F.Now}, head {cam.WorldToViewportPoint(head.position)}, camera {(cam.transform.position - hips.position).magnitude:0.0} m away)"; }
+                if (n > 2 && (on || (Attached && !down))) { if (!In(bones[2].position) || !In(bones[3].position)) { FeetOut += dt; if (FeetAt == "") FeetAt = $" (from {T:0.0} s, {F.Now}, {F.Note}, left {cam.WorldToViewportPoint(bones[2].position)} right {cam.WorldToViewportPoint(bones[3].position)}, offset {F.CamOff})"; } if (!In(bones[0].position) || !In(bones[1].position)) HandsOut += dt; }
                 if (only.Contains("trace") && down && T - downT0 < 1.6f) { if (n % 3 == 0) Log($"   trace {T:0.00} head {cam.WorldToViewportPoint(head.position)} hips {cam.WorldToViewportPoint(hips.position)} at y {hips.position.y:0.00} walker y {H.Player.transform.position.y:0.00} target y {H.Mix.CamTarget.y:0.00} cam {cam.transform.position} pitch {H.Camera.Pitch:0} state {H.Mix.State} gr {H.Player.Grounded}"); } else if (!down) downT0 = T;
                 Top = Mathf.Max(Top, hips.position.y); Low = Mathf.Min(Low, hips.position.y); Att = F.Attaches - att0;
                 for (int i = 0; i < 5; i++)
@@ -84,7 +86,7 @@ namespace GE.Survival.Playground.EditorTools
                 foreach (var q in new[] { hips.position, head.position }) { int k = Physics.OverlapSphereNonAlloc(q, 0.04f, cols, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < k; i++) if (!cols[i].transform.IsChildOf(H.Player.transform)) { InShape++; if (InAt == "") InAt = $"{(q == hips.position ? "hips" : "head")} in {cols[i].name} at {T:0.0} s ({F.Now}, {F.Note})"; } }
                 string At(int i) => $"{names[i]} at {T:0.00} s, {F.Now}{(H.Mix.Climbing && !on ? " " + H.Mix.ClimbNow.name : "")}{(H.Mix.ClimbExiting ? " way out" : "")}";
             }
-            public override string ToString() => $"wall {WallT,5:0.0} s, hips {Low:0.0} to {Top:0.0} m, limb off by {ErrCm:0.0} cm{(ErrAt != "" ? " (" + ErrAt + ")" : "")}, out of picture {OutS:0.00} s{(OutBefore > 0f ? $" (and {OutBefore:0.00} s before he took hold)" : "")}{(OutDown > 0f ? $" (and {OutDown:0.00} s after the climb, on the ground or falling)" : "")}{OutAt}, worst frame: limb {LimbCm:0.0} cm ({LimbAt}), change {LimbJerk:0.0} cm ({JerkAt}), later on his feet or falling {LateLimb:0} cm, body {HipCm:0.0} cm change {HipJerk:0.0}, camera {CamCm:0.0} cm change {CamJerk:0.0} ({CamJerkAt}), after the climb {CamDown:0.0}, in a shape {InShape} frames{(InAt != "" ? " (" + InAt + ")" : "")}{(Stops != "" ? " | said: " + Stops : "")}";
+            public override string ToString() => $"wall {WallT,5:0.0} s, hips {Low:0.0} to {Top:0.0} m, limb off by {ErrCm:0.0} cm{(ErrAt != "" ? " (" + ErrAt + ")" : "")}, out of picture {OutS:0.00} s{(OutBefore > 0f ? $" (and {OutBefore:0.00} s before he took hold)" : "")}{(OutDown > 0f ? $" (and {OutDown:0.00} s after the climb, on the ground or falling)" : "")}{OutAt}, on the climb feet out {FeetOut:0.00} s{FeetAt}, hands out {HandsOut:0.00} s, worst frame: limb {LimbCm:0.0} cm ({LimbAt}), change {LimbJerk:0.0} cm ({JerkAt}), later on his feet or falling {LateLimb:0} cm, body {HipCm:0.0} cm change {HipJerk:0.0}, camera {CamCm:0.0} cm change {CamJerk:0.0} ({CamJerkAt}), after the climb {CamDown:0.0}, in a shape {InShape} frames{(InAt != "" ? " (" + InAt + ")" : "")}{(Stops != "" ? " | said: " + Stops : "")}";
         }
         static Rec rec; static List<Texture2D> shots; static float shotEvery, shotT;
         static IEnumerator Go(float s, System.Func<bool> until = null) { float t = 0f; while (t < s && (until == null || !until())) { yield return null; t += Time.deltaTime; rec?.Step(); if (shots != null && (shotT += Time.deltaTime) >= shotEvery) { shotT = 0f; shots.Add(Shot()); } } }
@@ -108,10 +110,10 @@ namespace GE.Survival.Playground.EditorTools
         static bool OnFeet => !F.OnWall && !H.Mix.Climbing && !H.Mix.ClimbExiting && H.Player.Grounded;
         static IEnumerator Put(Vector3 at, Vector3 dir, bool gear = true)
         {
-            F.TestLetGo = F.OnWall; H.Input.enabled = false; H.Player.Move = Vector2.zero; H.Player.Sprint = false; yield return Frames(3); for (int i = 0; i < 600 && (H.Mix.Climbing || H.Mix.ClimbExiting || F.OnWall); i++) yield return null;
-            float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; F.Gear = gear; H.GoTo(at + Vector3.up * 0.05f, yaw); H.Player.Yaw = yaw; H.Camera.Yaw = yaw; yield return Frames(50); if (own == null) own = Shared(); else Given($"before the run at {at}"); H.Body.ResetStamina(); rec = new Rec();
+            FreeClimbKeys.Begin(); H.Input.enabled = true; FreeClimbKeys.Move(0f, 0f); if (F.OnWall) Tap(Key.LeftCtrl); yield return Frames(3); for (int i = 0; i < 600 && (H.Mix.Climbing || H.Mix.ClimbExiting || F.OnWall); i++) yield return null;
+            float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; if (F.Gear != gear) { Tap(Key.N); yield return Frames(5); if (F.Gear != gear) Fail("the N key did not change the gear"); } H.GoTo(at + Vector3.up * 0.05f, yaw); H.Player.Yaw = yaw; H.Camera.Yaw = yaw; yield return Frames(50); if (own == null) own = Shared(); else Given($"before the run at {at}"); H.Body.ResetStamina(); rec = new Rec();
         }
-        static void Mv(float x, float y) { H.Player.Yaw = yawFor; H.Player.Move = new Vector2(x, y); } static float yawFor; static readonly string named = System.Environment.GetEnvironmentVariable("FC_NAME") ?? "";
+        static void Mv(float x, float y) => FreeClimbKeys.Move(x, y); static void Tap(Key k) => FreeClimbKeys.Tap(k); static float yawFor; static readonly string named = System.Environment.GetEnvironmentVariable("FC_NAME") ?? "";
         static IEnumerator Attach(Vector3 at, Vector3 dir, bool gear = true) { yield return Put(at, dir, gear); yawFor = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; Mv(0f, 1f); yield return Go(3f, () => F.OnWall); }
         const float DownOut = 0.25f, DownCam = 12f; // measured on the bare hands' own let-go (part base)
         static bool Want(string p) => only == "" || only.Split(',').Contains(p);
@@ -119,25 +121,24 @@ namespace GE.Survival.Playground.EditorTools
         {
             r.End = H.Player.transform.position; Log($"{name,-44} | {(r.Attached ? F.LastExit == "" ? "still on: " + F.Note : F.LastExit : "NOT ATTACHED: " + F.Note)} | ends on {Under():0} deg {(H.Player.Grounded ? "standing" : "NOT STANDING")} at {r.End.y:0.0} m, stamina spent {F.Spent:0} | {r}");
             if (mustAttach && !r.Attached) Fail(name + ": did not attach (" + F.Note + ")"); if (!r.Attached) return; if (F.OnWall) Fail(name + ": still on the wall (" + F.Note + ")"); else if (!H.Player.Grounded) Fail(name + ": not standing at the end");
-            if (!float.IsNaN(topY) && r.End.y < topY) Fail($"{name}: not on top ({r.End.y:0.0} m)"); if (r.ErrCm > 10f) Fail($"{name}: a held limb {r.ErrCm:0.0} cm off the surface ({r.ErrAt})"); if (r.OutS > 0.01f) Fail($"{name}: out of the picture {r.OutS:0.00} s"); if (r.OutDown > DownOut || r.CamDown > DownCam) Fail($"{name}: after the climb worse than a bare-hands let-go: out of the picture {r.OutDown:0.00} s, camera change {r.CamDown:0.0} cm"); if (r.InShape > 0) Fail($"{name}: {r.InAt}");
+            if (!float.IsNaN(topY) && r.End.y < topY) Fail($"{name}: not on top ({r.End.y:0.0} m)"); if (r.ErrCm > 10f) Fail($"{name}: a held limb {r.ErrCm:0.0} cm off the surface ({r.ErrAt})"); if (r.OutS > 0.01f) Fail($"{name}: out of the picture {r.OutS:0.00} s"); if (r.FeetOut > 0.05f || r.HandsOut > 0.05f) Fail($"{name}: not the whole body in the picture: feet out {r.FeetOut:0.00} s{r.FeetAt}, hands out {r.HandsOut:0.00} s"); if (r.OutDown > DownOut || r.CamDown > DownCam) Fail($"{name}: after the climb worse than a bare-hands let-go: out of the picture {r.OutDown:0.00} s, camera change {r.CamDown:0.0} cm"); if (r.InShape > 0) Fail($"{name}: {r.InAt}");
             if (r.LimbCm > limbCm) Fail($"{name}: a limb went {r.LimbCm:0.0} cm in a frame ({r.LimbAt})"); if (r.LimbJerk > 15f) Fail($"{name}: a pop, a limb's step changed by {r.LimbJerk:0.0} cm in a frame ({r.JerkAt})"); if (r.HipJerk > 14f && r.End.y > 0.5f) Fail($"{name}: the body's step changed by {r.HipJerk:0.0} cm in a frame"); if (r.CamJerk > 8f) Fail($"{name}: the camera's step changed by {r.CamJerk:0.0} cm in a frame");
         }
         static IEnumerator ToTop(string name, Vector3 at, Vector3 dir, float topY, bool must = true, float secs = 25f)
         {
             if (named != "" && !name.Contains(named)) yield break;
-            yield return Attach(at, dir); if (rec.Attached)
+            int ov0 = F.Overs, as0 = F.Asides; yield return Attach(at, dir); if (rec.Attached)
             {
-                yield return Go(secs, () => !F.OnWall || F.Note.StartsWith("cannot get up"));
-                if (F.OnWall && F.Now == FreeClimber.Mode.On) foreach (int sg in new[] { 1, -1 }) { if (!F.OnWall) break; string say = F.Note; float x0 = Vector3.Dot(F.Hips, Vector3.Cross(Vector3.up, dir)); Mv(sg, 0f); yield return Go(sg > 0 ? 1.6f : 3.2f, () => !F.OnWall); Mv(0f, 1f); yield return Go(3f, () => !F.OnWall); Log($"   {name}: {say}; tried {(sg > 0 ? "right" : "left")} ({Vector3.Dot(F.Hips, Vector3.Cross(Vector3.up, dir)) - x0:0.0} m): {(F.OnWall ? F.Note : F.LastExit)}"); }
-                if (F.OnWall) Mv(0f, 1f);
-                yield return Go(secs, () => !F.OnWall); Mv(0f, 0f); yield return Go(6f, () => Settled(0.5f)); if (F.OnWall) { var why = F.Note; Log($"   {name}: stopped at hips {F.Hips.y:0.0} m: {why} | {F.Dbg}"); F.TestLetGo = true; yield return Go(4f, () => Settled(0.5f)); } }
+                float felt = 0f, still = 0f; var was = F.Hips; string way = ""; yield return Go(secs, () => { felt = F.FeelW > 0.99f ? felt + Time.deltaTime : 0f; if (F.Way != way) { way = F.Way; } bool idle = F.Now == FreeClimber.Mode.On && (F.Hips - was).magnitude < 0.02f; if (!idle) was = F.Hips; still = idle && felt <= 0f ? still + Time.deltaTime : 0f; if (still > 1.2f) { Fail($"{name}: hung still for over a second without a sign ({F.Note})"); still = -99f; } return !F.OnWall || felt > 2f; });
+                if (F.OnWall && felt > 2f) { Log($"   {name}: {F.Way}; lets go"); Tap(Key.LeftCtrl); } Log($"   {name}: over {F.Overs - ov0}, aside {F.Asides - as0}{(F.Way != "" && F.Overs + F.Asides > ov0 + as0 ? ", " + F.Way : "")}");
+                yield return Go(secs, () => !F.OnWall); Mv(0f, 0f); yield return Go(6f, () => Settled(0.5f)); if (F.OnWall) { var why = F.Note; Log($"   {name}: stopped at hips {F.Hips.y:0.0} m: {why} | {F.Dbg}"); Tap(Key.LeftCtrl); yield return Go(4f, () => Settled(0.5f)); } }
             Mv(0f, 0f); yield return Go(0.7f); Check(name, rec, topY, must);
         }
 
         static IEnumerator Run()
         {
             while (true) { H = Object.FindAnyObjectByType<PlaygroundHost>(); if (H && H.Ready && Time.frameCount > 60) { F = H.GetComponent<FreeClimber>(); if (F && H.Body) break; } yield return null; }
-            Time.captureFramerate = 60; H.Input.enabled = false; var A = H.Mix.Anim; head = A.GetBoneTransform(HumanBodyBones.Head); hips = A.GetBoneTransform(HumanBodyBones.Hips);
+            Time.captureFramerate = 60; FreeClimbKeys.Begin(); var A = H.Mix.Anim; head = A.GetBoneTransform(HumanBodyBones.Head); hips = A.GetBoneTransform(HumanBodyBones.Hips);
             bones = new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftToes, HumanBodyBones.RightToes }.Select(A.GetBoneTransform).ToArray(); var fc = PlaygroundFreeClimb.Faces; var f65 = fc[1]; var f75 = fc[2]; var f90 = fc[4];
             Vector3 Foot(PlaygroundFreeClimb.Face f, float dx = 0f) => f.Foot + new Vector3(dx, 0f, -0.9f);
             Log("CLIMB-1 gate: the playground scene, 60 frames a second, the game's follow camera");
@@ -151,7 +152,7 @@ namespace GE.Survival.Playground.EditorTools
             {
                 Log("-- the 1 m gap"); foreach (int sg in new[] { 1, -1 })
                 {
-                    yield return Attach(Foot(f75, -sg * 2.6f), Vector3.forward); yield return Go(3f); Mv(sg, 0f); yield return Go(6f, () => F.Note == "no hold that way"); float at = F.Hips.x - f75.X; string stop = F.Note; yield return Go(0.4f); F.TestLunge = true; yield return Go(0.1f); string say = F.Note; yield return Go(2.5f, () => F.Now == FreeClimber.Mode.On); float to = F.Hips.x - f75.X;
+                    yield return Attach(Foot(f75, -sg * 2.6f), Vector3.forward); yield return Go(3f); Mv(sg, 0f); yield return Go(6f, () => F.Note == "no hold that way"); float at = F.Hips.x - f75.X; string stop = F.Note; yield return Go(0.4f); Tap(Key.Space); yield return Go(0.1f); string say = F.Note; yield return Go(2.5f, () => F.Now == FreeClimber.Mode.On); float to = F.Hips.x - f75.X;
                     Mv(0f, 0f); yield return Go(0.6f); Mv(0f, 1f); yield return Go(20f, () => !F.OnWall); Mv(0f, 0f); yield return Go(6f, () => Settled(0.5f)); yield return Go(0.7f); Log($"   stopped at the gap ({stop}) {at:0.00} m from its middle, {say}, landed {to:0.00} m on the other side"); if (to * sg < 0.5f) Fail("gap: not across"); Check($"face 75: across the gap to the {(sg > 0 ? "right" : "left")}, then up", rec, 5.8f);
                 }
             }
@@ -159,8 +160,8 @@ namespace GE.Survival.Playground.EditorTools
             {
                 Log("-- lunge up, push off"); foreach (var f in new[] { f65, f90 })
                 {
-                    yield return Attach(Foot(f), Vector3.forward); Mv(0f, 0f); yield return Go(0.8f); float y0 = F.Hips.y, s0 = H.Body.Stamina; F.TestLunge = true; yield return Go(0.1f); string say = F.Note; yield return Go(2.5f, () => F.Now == FreeClimber.Mode.On); float up = F.Hips.y - y0, cost = s0 - H.Body.Stamina; yield return Go(0.5f);
-                    Mv(0f, -1f); yield return Go(0.05f); F.TestLunge = true; yield return Go(2f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f); Log($"   {say}: up {up:0.00} m for {cost:0} stamina"); if (up < 0.3f) Fail("lunge up: only " + up.ToString("0.00")); Check(f.Name + ": lunge up, push off", rec, float.NaN);
+                    yield return Attach(Foot(f), Vector3.forward); Mv(0f, 0f); yield return Go(0.8f); float y0 = F.Hips.y, s0 = H.Body.Stamina; Tap(Key.Space); yield return Go(0.1f); string say = F.Note; yield return Go(2.5f, () => F.Now == FreeClimber.Mode.On); float up = F.Hips.y - y0, cost = s0 - H.Body.Stamina; yield return Go(0.5f);
+                    Mv(0f, -1f); yield return Go(0.05f); Tap(Key.Space); yield return Go(2f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f); Log($"   {say}: up {up:0.00} m for {cost:0} stamina"); if (up < 0.3f) Fail("lunge up: only " + up.ToString("0.00")); Check(f.Name + ": lunge up, push off", rec, float.NaN);
                 }
             }
             if (Want("slide"))
@@ -215,8 +216,8 @@ namespace GE.Survival.Playground.EditorTools
                     Rec worst = null; float wt = 0f, wj = -1f; int n = 0, bad = 0; for (float t = only.Contains("trace") ? 2.15f : 0.05f; t < (only.Contains("trace") ? 2.2f : 9f) && t < (how == "let go in a lunge" ? 0.95f : 3f); t += how == "let go in a lunge" ? 0.15f : 0.35f)
                     {
                         yield return Attach(Foot(f), Vector3.forward); if (!rec.Attached) { Fail($"cut: {f.Name} did not attach"); break; }
-                        if (how == "let go in a lunge") { yield return Go(1f); F.TestLunge = true; yield return Go(t); F.TestLetGo = true; } else { if (how == "let go sideways") { yield return Go(0.5f); Mv(1f, 0f); } yield return Go(t); if (how == "lunge") F.TestLunge = true; else if (how == "stamina out") H.Body.Stamina = 0.01f; else F.TestLetGo = true; }
-                        yield return Go(how == "lunge" ? 1.8f : 5f, () => how != "lunge" && !F.OnWall); if (how == "lunge" && F.OnWall) F.TestLetGo = true; Mv(0f, 0f); feetT = 0f; yield return Go(5f, () => Settled(0.5f)); n++;
+                        if (how == "let go in a lunge") { yield return Go(1f); Tap(Key.Space); yield return Go(t); Tap(Key.LeftCtrl); } else { if (how == "let go sideways") { yield return Go(0.5f); Mv(1f, 0f); } yield return Go(t); if (how == "lunge") Tap(Key.Space); else if (how == "stamina out") H.Body.Stamina = 0.01f; else Tap(Key.LeftCtrl); }
+                        yield return Go(how == "lunge" ? 1.8f : 5f, () => how != "lunge" && !F.OnWall); if (how == "lunge" && F.OnWall) Tap(Key.LeftCtrl); Mv(0f, 0f); feetT = 0f; yield return Go(5f, () => Settled(0.5f)); n++;
                         if (rec.LimbJerk > 15f || rec.OutS > 0.01f || rec.CamJerk > 8f || rec.OutDown > DownOut || rec.CamDown > DownCam || rec.InShape > 0 || !OnFeet) { bad++; Fail($"cut: {f.Name}, {how} at {t:0.00} s: {rec}"); } if (rec.LimbJerk > wj) { wj = rec.LimbJerk; worst = rec; wt = t; }
                     }
                     if (worst != null) Log($"{f.Name,-10} {how,-18} {n} moments, {bad} bad; the worst at {wt:0.00} s: {worst}");
@@ -226,11 +227,12 @@ namespace GE.Survival.Playground.EditorTools
             {
                 rec = null; Log("-- sheets (the real camera)");
                 yield return Put(Foot(f65), Vector3.forward); Film(0.75f); yawFor = 0f; Mv(0f, 1f); yield return Go(2f, () => F.OnWall); yield return Go(20f, () => !F.OnWall); Mv(0f, 0f); yield return Go(2f, () => Settled(0.5f)); yield return Go(0.8f); Sheet("sheet1_face65");
-                var tall = PlaygroundYard.Shapes.Where(x => x.Name.StartsWith("RockSlot_Tall")).ToList(); foreach (var s in tall) { yield return Put(s.At - s.Face * 0.4f, s.Face); yawFor = Mathf.Atan2(s.Face.x, s.Face.z) * Mathf.Rad2Deg; Film(0.6f); Mv(0f, 1f); yield return Go(2.5f, () => F.OnWall); if (!F.OnWall) { shots = null; continue; } yield return Go(15f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.5f); if (F.OnWall) F.TestLetGo = true; Sheet("sheet2_" + s.Name.Replace(", ", "_").Replace(" ", "_")); }
-                yield return Attach(Foot(f75, -2.6f), Vector3.forward); yield return Go(2.5f); rec = null; Film(0.4f); Mv(1f, 0f); yield return Go(6f, () => F.Note == "no hold that way"); yield return Go(0.2f); F.TestLunge = true; yield return Go(1.6f); Mv(1f, 0f); yield return Go(1f); Sheet("sheet3_sideways_and_gap"); F.TestLetGo = true; yield return Go(2f);
+                var tall = PlaygroundYard.Shapes.Where(x => x.Name.StartsWith("RockSlot_Tall")).ToList(); foreach (var s in tall) { yield return Put(s.At - s.Face * 0.4f, s.Face); yawFor = Mathf.Atan2(s.Face.x, s.Face.z) * Mathf.Rad2Deg; Film(0.6f); Mv(0f, 1f); yield return Go(2.5f, () => F.OnWall); if (!F.OnWall) { shots = null; continue; } yield return Go(15f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.5f); if (F.OnWall) Tap(Key.LeftCtrl); Sheet("sheet2_" + s.Name.Replace(", ", "_").Replace(" ", "_")); }
+                yield return Attach(Foot(f75, -2.6f), Vector3.forward); yield return Go(2.5f); rec = null; Film(0.4f); Mv(1f, 0f); yield return Go(6f, () => F.Note == "no hold that way"); yield return Go(0.2f); Tap(Key.Space); yield return Go(1.6f); Mv(1f, 0f); yield return Go(1f); Sheet("sheet3_sideways_and_gap"); Tap(Key.LeftCtrl); yield return Go(2f);
                 yield return Attach(Foot(f90), Vector3.forward); yield return Go(3.5f); rec = null; H.Body.Stamina = 4f; Film(0.25f); yield return Go(8f, () => !F.OnWall); Mv(0f, 0f); yield return Go(1.2f); Sheet("sheet4_out_of_stamina");
                 yield return Attach(Foot(fc[0]), Vector3.forward); yield return Go(20f, () => F.Hips.y > 4.6f); rec = null; Film(0.25f); yield return Go(12f, () => !F.OnWall); Mv(0f, 0f); yield return Go(1.2f); Sheet("sheet5_laid_back_crest");
             }
+            yield return More(fc);
             Log($"live settings: {JsonUtility.ToJson(Trim(F.S))}");
         }
         static FreeClimbSettings Trim(FreeClimbSettings s) { var c = Object.Instantiate(s); c.clips = new List<FreeClimbSettings.Clip>(); return c; }
