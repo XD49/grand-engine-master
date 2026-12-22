@@ -124,5 +124,7 @@ namespace GE.Survival.AnimMix
         [Tooltip("CLIMB-1d. While he takes hold the camera's follow point goes no faster than this, m/s, or than it already went in the fall: a catch never speeds the camera up")] public float catchCamMs = 6f;
         [Tooltip("CLIMB-1d. Over a sharp top he lies this low, deg from upright, with his hips this far over it, m: his hands reach the rock")] public float overLean = 62f;
         public float overHips = 0.30f;
+        [Tooltip("CLIMB-2. Across a ridge onto its far face his hips pass this much lower, m: turning round on it his shoulder swung out of his arm's reach of the crest")] public float ridgeLow = 0.06f;
+        [Tooltip("CLIMB-2. Just after taking hold, a hand that comes short of the rock brings him nearer to the face at this speed, m/s")] public float nearMs = 0.4f;
     }
 }

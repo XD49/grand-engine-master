@@ -194,7 +194,7 @@ namespace GE.Survival.AnimMix
         public bool StandingUp => Now == Mode.Over && overStand.HasValue && ovT > 0.6f; // the last part of a way over onto ground: his feet are under him, his hands let go
         void CrossTo(Vector3 to, Vector3 n, float way, Vector3? stand)
         {
-            b0 = Hips; b3 = to; float y = way + S.overHips, mid = (y - 0.125f * (b0.y + b3.y)) / 0.75f; mid = Mathf.Max(mid, stand.HasValue ? Mathf.Max(b0.y, way + 0.1f) : Mathf.Max(b0.y, b3.y)); /* onto ground: he stays low, he stands up last */ b1 = Along(b0, N); b2 = Along(b3, n); overStand = stand; ovT = 0f; aN = N; bN = n; ovYaw0 = yaw;
+            b0 = Hips; b3 = to; float y = way + S.overHips - (stand.HasValue ? 0f : S.ridgeLow), mid = (y - 0.125f * (b0.y + b3.y)) / 0.75f; mid = Mathf.Max(mid, stand.HasValue ? Mathf.Max(b0.y, way + 0.1f) : Mathf.Max(b0.y, b3.y)); /* onto ground: he stays low, he stands up last */ b1 = Along(b0, N); b2 = Along(b3, n); overStand = stand; ovT = 0f; aN = N; bN = n; ovYaw0 = yaw;
             Vector3 Along(Vector3 at, Vector3 fn) { var u = UpOn(fn); var o = new Vector3(at.x, mid, at.z); if (u.y < 0.3f) return o; return o + Vector3.ClampMagnitude(MixClimber.Flat(u) * ((mid - at.y) / u.y), 0.45f * MixClimber.Flat(b3 - b0).magnitude); } // up and down along the faces: straight up and down took him out of his hands' reach
             ovYaw1 = MixClimber.Heading(-MixClimber.Flat(n)); float len = 0f; var was = b0; for (int i = 1; i <= 10; i++) { var q = Bez(i * 0.1f); len += (q - was).magnitude; was = q; } ovDur = Mathf.Max(0.9f, len / Mathf.Max(0.3f, S.overMs)); Now = Mode.Over; Overs++; noTop = auto = false; Note = "over the top";
         }

@@ -107,7 +107,28 @@ namespace GE.Survival.Playground.EditorTools
             {
                 // in the rock: covered from above and from out in front of the face. How deep: to the nearest surface up, out, slanting or to a side
                 var n = F.FaceN; float Cut(Vector3 d, float far) { float hit = -1f; int k = Physics.RaycastNonAlloc(q + d * far, -d, rays, far, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < k; i++) if (!rays[i].collider.transform.IsChildOf(H.Player.transform) && rays[i].distance > 0f) hit = Mathf.Max(hit, far - rays[i].distance); return hit; }
-                float up = Cut(Vector3.up, 8f), front = Cut(n, 2f); if (up < 0f || front < 0f) return 0f; float b = Mathf.Min(up, front); foreach (var d in new[] { (n + Vector3.up).normalized, Vector3.Cross(n, Vector3.up).normalized, -Vector3.Cross(n, Vector3.up).normalized }) { float x = Cut(d, 2f); if (x >= 0f) b = Mathf.Min(b, x); } return b;
+                float up = Cut(Vector3.up, 8f), front = Cut(n, 2f); if (up < 0f || front < 0f) return 0f; float b = Mathf.Min(up, front);
+                // on the ground's own land only the firm part counts: a knee in the loose snow on top of it is a man kneeling in snow (99,-72: 11 cm of snow was read as rock)
+                float firm = Loose(q) ? H.Player.SupportHeight(q.x, q.z) - q.y : up;
+                if (firm < 0.02f)
+                {
+                    SnowDeep = Mathf.Max(SnowDeep, b);
+                    return 0f;
+                }
+                b = Mathf.Min(b, firm); foreach (var d in new[] { (n + Vector3.up).normalized, Vector3.Cross(n, Vector3.up).normalized, -Vector3.Cross(n, Vector3.up).normalized }) { float x = Cut(d, 2f); if (x >= 0f) b = Mathf.Min(b, x); } return b;
+            }
+            public static float SnowDeep;
+            // loose snow lies here, and what covers the point is the ground itself, not a rock on it
+            static bool Loose(Vector3 q)
+            {
+                if (!(H.Player.Ground is IFirmGround f) || !H.Player.Ground.Contains(q.x, q.z) || f.LooseDepth(q.x, q.z) < 0.02f) return false;
+                int k = Physics.RaycastNonAlloc(q + Vector3.up * 8f, Vector3.down, rays, 8f, ~0, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < k; i++)
+                {
+                    if (rays[i].collider.transform.IsChildOf(H.Player.transform)) continue;
+                    if (!LedgeFind.IsTerrain(rays[i].collider)) return false;
+                }
+                return k > 0;
             }
             static readonly RaycastHit[] rays = new RaycastHit[8];
             void Touch(float dt)
@@ -158,7 +179,7 @@ namespace GE.Survival.Playground.EditorTools
         static void Check(string name, Rec r, float topY, bool mustAttach = true, float limbCm = 30f)
         {
             r.End = H.Player.transform.position; Log($"{name,-44} | {(r.Attached ? F.LastExit == "" ? "still on: " + F.Note : F.LastExit : "NOT ATTACHED: " + F.Note)} | ends on {Under():0} deg {(H.Player.Grounded ? "standing" : "NOT STANDING")} at {r.End.y:0.0} m, stamina spent {F.Spent:0} | {r}");
-            if (r.Attached) { Log($"   touch {name}: a hand off the rock {r.AirOne:0.00} s at most ({r.AirAt}); in the rock: {r.Sinks}"); if (r.AirOne > HandOffS) Fail($"{name}: a hand off the rock {r.AirOne:0.00} s ({r.AirAt})"); if (r.SinkBad != "") Fail($"{name}: in the rock: {r.SinkBad}"); }
+            if (r.Attached) { Log($"   touch {name}: a hand off the rock {r.AirOne:0.00} s at most ({r.AirAt}); in the rock: {r.Sinks}{(Rec.SnowDeep > 0.03f ? $"; in loose snow {Rec.SnowDeep * 100f:0} cm" : "")}"); Rec.SnowDeep = 0f; if (r.AirOne > HandOffS) Fail($"{name}: a hand off the rock {r.AirOne:0.00} s ({r.AirAt})"); if (r.SinkBad != "") Fail($"{name}: in the rock: {r.SinkBad}"); }
             if (mustAttach && !r.Attached) Fail(name + ": did not attach (" + F.Note + ")"); if (!r.Attached) return; if (F.OnWall) Fail(name + ": still on the wall (" + F.Note + ")"); else if (!H.Player.Grounded) Fail(name + ": not standing at the end");
             if (!float.IsNaN(topY) && r.End.y < topY) Fail($"{name}: not on top ({r.End.y:0.0} m)"); if (r.ErrCm > 10f) Fail($"{name}: a held limb {r.ErrCm:0.0} cm off the surface ({r.ErrAt})"); if (r.OutS > 0.01f) Fail($"{name}: out of the picture {r.OutS:0.00} s"); if (r.FeetOut > 0.05f || r.HandsOut > 0.05f) Fail($"{name}: not the whole body in the picture: feet out {r.FeetOut:0.00} s{r.FeetAt}, hands out {r.HandsOut:0.00} s"); if (r.OutDown > DownOut || r.CamDown > DownCam) Fail($"{name}: after the climb worse than a bare-hands let-go: out of the picture {r.OutDown:0.00} s, camera change {r.CamDown:0.0} cm"); if (r.InShape > 0) Fail($"{name}: {r.InAt}");
             if (r.LimbCm > limbCm) Fail($"{name}: a limb went {r.LimbCm:0.0} cm in a frame ({r.LimbAt})"); if (r.LimbJerk > 15f) Fail($"{name}: a pop, a limb's step changed by {r.LimbJerk:0.0} cm in a frame ({r.JerkAt})"); if (r.HipJerk > 14f && r.End.y > 0.5f) Fail($"{name}: the body's step changed by {r.HipJerk:0.0} cm in a frame ({r.HipAt})"); if (!name.Contains("mouse swung") && (r.TurnDeg > TurnMax || r.TurnUp > 0f)) Fail($"{name}: the view was turned for him too fast: {r.TurnDeg:0} deg/s, the camera {r.TurnCm:0.0} cm in a frame"); if (r.OverBoth > 0.25f || r.OverOne > 0.35f) Fail($"{name}: hands in the air over the top: both {r.OverBoth:0.00} s, one {r.OverOne:0.00} s, up to {r.OverFar * 100f:0} cm ({r.OverAt})"); if (r.CamJerk > 8f && !name.Contains("mouse swung") /* the hand on the mouse did that */) Fail($"{name}: the camera's step changed by {r.CamJerk:0.0} cm in a frame");

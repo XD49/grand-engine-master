@@ -406,7 +406,7 @@ namespace GE.Survival.AnimMix
         void Weights(float dt)
         {
             float s = 0f; for (int i = 0; i < 5; i++) { w[i] = Mathf.MoveTowards(w[i], wTo[i], dt / Mathf.Max(0.02f, i == HopC && wTo[i] > 0f ? 0.1f : S.blendS)); s += w[i]; }
-            if (s < 1e-4f) { w[Left] = s = 1f; } for (int i = 0; i < 5; i++) w[i] /= s; pull = Mathf.MoveTowards(pull, Mathf.Clamp(pull + (need > 0f ? need : -0.02f), OnSlope ? S.slopePull : 0f, 0.12f + (OnSlope ? S.slopePull * 0.5f : 0f)), 0.15f * dt); need = 0f; dist = Dist() - pull; // a hand that cannot reach its hold brings him nearer to the face
+            if (s < 1e-4f) { w[Left] = s = 1f; } for (int i = 0; i < 5; i++) w[i] /= s; pull = Mathf.MoveTowards(pull, Mathf.Clamp(pull + (need > 0f ? need : -0.02f), OnSlope ? S.slopePull : 0f, 0.12f + (OnSlope ? S.slopePull * 0.5f : 0f)), (need > 0f && inT < NearFor ? S.nearMs : 0.15f) * dt); need = 0f; dist = Dist() - pull; // a hand that cannot reach its hold brings him nearer to the face
         }
         Vector3 HipsLocal() { var h = Vector3.zero; for (int i = 0; i < 5; i++) if (w[i] > 0f) h += w[i] * HipsOf(i); return h; }
         void Place()
@@ -456,6 +456,8 @@ namespace GE.Survival.AnimMix
             else { if (taking) EdgeRead(); var h = StepOff(hips.position, dt); T.rotation = (taking ? Lean() : Quaternion.Slerp(Quaternion.identity, lastTilt, Mathf.SmoothStep(0f, 1f, fade))) * T.rotation; T.position += h - hips.position + (taking ? OutOf() : Vector3.zero); if (taking) { var lift = LiftBy(); T.position += lift; } /* LiftBy turns him too: its place is read after it */ shown = h; limbW = Mathf.MoveTowards(limbW, 0f, dt / 0.15f); if (limbW <= 0f && footW <= 0f && sprT >= 9f) { EdgeHands(); return; } }
             for (int i = 0; i < 4; i++) Limbs(limb[i], dt); EdgeHands();
         }
+        // just after taking hold he may be too far out for both arms, s
+        const float NearFor = 1.2f;
         // a limb the clip holds still is held on the real surface; one that moves goes with the clip, kept out of the surface. Every change is eased from where the limb is
         void Limbs(Limb l, float dt)
         {
@@ -472,6 +474,12 @@ namespace GE.Survival.AnimMix
             var fix = real && Vector3.Dot(m - on, h.normal) < 0f ? on - m : Vector3.zero; l.Fix = fix == l.Fix ? fix : Vector3.Lerp(l.Fix, fix, 1f - Mathf.Exp(-dt / 0.05f)); // kept out of the surface, eased: over an edge the nearest way out turns from the face to the top
             Vector3 F() => l.Planted ? l.Pt : drag && real ? on : m + l.Fix;
             float arm = ((l.B.position - l.A.position).magnitude + (l.C.position - l.B.position).magnitude) * 0.985f; var heel = l.C.position - m;
+            // a hand in the air whose arm is too short for the rock in front of it: he comes nearer
+            if (l.Hand && real && Now == Mode.On && inT < NearFor && !l.Planted && l.Air > 0.05f)
+            {
+                float shortBy = (on + heel - l.A.position).magnitude - arm;
+                if (shortBy > 0f) need = Mathf.Max(need, shortBy);
+            }
             if (want && !l.Planted)
             {   // a hold he cannot reach is no hold: it is looked for nearer to the shoulder (or hip)
                 var at = on; for (int i = 0; i < 4; i++) { var d = on + heel - l.A.position; float far = d.magnitude - arm; if (far <= 0.005f) break; at -= Vector3.ProjectOnPlane(d, N).normalized * Mathf.Min(0.12f, far * 1.6f); if (!Probe(at, N, out var hr, S.reachMax)) break; h = hr; on = hr.point + hr.normal * off; }
