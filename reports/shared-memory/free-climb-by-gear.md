@@ -15,3 +15,5 @@ Director, 2026-12-22: "Unlock by gear." Free climbing on any angle (Breath of th
 **How to apply:** not built yet; needs a plan and his yes before building (after ANIM-2). Keep climb limits as live settings/profiles. See [[animation-redo-mixamo]].
 
 **12-22 DECIDED (director):** "we should be able to climb to 60 degree from the start and gear make it higher". Bare hands climb slopes/faces up to 60 deg from the start; gear needed above 60. The crawl is removed; one climbing language. (60 kept as a live setting.)
+
+**12-23 DECIDED (director):** "when we ran out of stamina we should fall not slide down, so we can take fall damage from that." Ordered from Coder 6: walls/steep faces = free fall with normal fall damage; 42-60 slopes = tumble with damage by height lost (Lead ruling, live switch); no gear catch at zero stamina; a warning before stamina runs out.
