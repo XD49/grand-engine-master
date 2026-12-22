@@ -241,6 +241,7 @@ namespace GE.Survival.AnimMix
         static void ResetStatics()
         {
             Trace = false;
+            FeetHold = true;
         }
         void Attach(Vector3 p, Vector3 n)
         {

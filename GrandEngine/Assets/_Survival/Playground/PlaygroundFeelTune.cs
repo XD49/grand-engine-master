@@ -25,6 +25,12 @@ namespace GE.Survival.Playground
         public static string FilePath => Path.Combine(Path.GetDirectoryName(Application.dataPath), "UserSettings", "PlaygroundTune.txt");
         /// <summary>The gate points this at a file of its own; null: the real one, and in batch mode none</summary>
         public static string TestPath;
+        // Play starts without a domain reload: a static lives into the next Play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            TestPath = null;
+        }
         static string UsePath => TestPath ?? (Application.isBatchMode ? null : FilePath);
 
         public float JumpHeight, JumpAir;
