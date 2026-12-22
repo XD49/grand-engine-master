@@ -1482,3 +1482,10 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 2 eye check of ANIM-2b 944d82f73: NO, not fit for the director. Laptop survival/siege-join = 944d82f73, editor on Survival_AnimMix, not in Play. Top fault: Space with W held cuts the climb and drops him back (MixClimber.cs 63-97, CutOK true on start ground, any move key cuts); also body sinks into block on 2.6/3.0 m down, one-frame limb jumps, 33 cm drop on Rock_Waist. Sent to Coder 5 as top of ANIM-2c with gate change (held-key pass, 15 cm one-frame jump line, body-inside-shape line). Coder 2 repeats the check on the next sha.
 - Director: "The wreck needs to have some stuff" (see story-v5). Asked him what else he wants in it.
 - Resume: "Read memory, park note Update 321, continue as Lead."
+
+## Update 322 (12-22)
+- LD-LEAD-1 dfaaaa450 on main (reports/level/ld-lead-1/): 3 options to lead wake spot to hull nose; LD + Lead pick B (ember trail of smouldering crate wood, scattered fan), A cold lamp = fallback. Site faults found: he wakes facing 54 deg away from the nose; nose invisible at 41 m at night; the hold 8 m away (lit, open-ended) competes as false shelter; a tree on the sight line. Shown to director, awaiting his pick.
+- CLIMB-1 6fa4eba24 (branch claude/coder6-freeclimb-0f9443): gear free climb works on lane 55-90 deg, tall rock, 6 of 7 generated cliffs; gate red 13 lines; stills pass. CLIMB-1b ordered (thin tops, grab from top / mid-air, input buffer, whole body in picture, real keys in gate, stamina tunings). Not on laptop; rebase on ANIM-2c when it lands.
+- Coder 5 ANIM-2c: quick gate 25 red (was 54), held-key fault gone by its gate; final runs ~1 h.
+- Coder 3 nights: hull+fed fire lives with 5 trips (seeds 1,2), miss one = warmth 71-75 no shiver (softer than target), miss two = dead 04:07-04:44; seed 3 rerun (pile too near). Carried-alone flag + axe at wake spot built, not run. FLAG: axe cuts a 1.1 m wreck piece into two sticks, ten sticks an armful = way round one piece a trip; awaiting probe numbers.
+- Resume: "Read memory, park note Update 322, continue as Lead."
