@@ -38,6 +38,23 @@ namespace GE.Survival.Playground.EditorTools
             PlaygroundYard.Block tall = default, low = default, mid = default; foreach (var b in PlaygroundYard.Blocks) if (b.Row == 0) { if (Mathf.Abs(b.H - 3.2f) < 0.05f) tall = b; if (Mathf.Abs(b.H - 0.8f) < 0.05f) low = b; if (Mathf.Abs(b.H - 1.4f) < 0.05f) mid = b; }
             IEnumerator Place(Vector3 at) { Keys(); h.Input.enabled = false; w.Move = Vector2.zero; w.Teleport(at + Vector3.up * 0.05f, 0f); h.Camera.ResetView(0f); yield return Frames(40); h.Input.enabled = true; yield return Frames(3); }
             var open = new Vector3(tall.X, 0f, tall.ZFront - 10f);
+            // ANIM-3 (Lead 12-23): aim: the right button of a mouse in the Input System, standing and walking; the rifle comes onto the view's line and goes back when it is let go
+            {
+                var oldM = Mouse.current; var ms = InputSystem.AddDevice<Mouse>("gate mouse"); ms.MakeCurrent(); void Right(bool d) { InputSystem.QueueStateEvent(ms, new MouseState().WithButton(MouseButton.Right, d)); }
+                float Off() => M.Rifle ? Vector3.Angle(M.Rifle.forward, h.Camera.transform.forward) : 999f;
+                foreach (bool walk in new[] { false, true })
+                {
+                    string nm = $"3 right mouse button, {(walk ? "walking" : "standing")}: he aims"; yield return Place(open + Vector3.forward * 4f); /* clear of the yard's south wall behind him */ h.Camera.Pitch = -10f; Right(false); if (walk) Keys(Key.W); yield return Frames(50);
+                    float off0 = Off(), w0 = M.AimW, yaw0 = h.Camera.Yaw; bool was = M.Aiming; if (!walk) Still("aim_before", 0); Right(true); float t = 0f, tOn = -1f, tFull = -1f, worstOff = 0f, yLo = 999f, yHi = -999f; var p0 = w.transform.position;
+                    while (t < 1.5f) { yield return null; t += Time.deltaTime; if (tOn < 0f && M.Aiming) tOn = t; if (tFull < 0f && M.AimW > 0.99f) tFull = t; if (t > 1f) { worstOff = Mathf.Max(worstOff, Off()); yLo = Mathf.Min(yLo, M.RifleYawOff); yHi = Mathf.Max(yHi, M.RifleYawOff); } }
+                    float on = M.AimW, went = (w.transform.position - p0).magnitude; bool held = M.Aiming; if (!walk) Still("aim_on", 0); Right(false); yield return Frames(60); float off = M.AimW; bool still = M.Aiming; Keys(); yield return Frames(10);
+                    Log($"{nm,-44} | before: aiming {was}, weight {w0:0.00}, rifle {off0:0} deg from the view | held 1.5 s: aiming after {tOn:0.00} s, whole after {tFull:0.00} s, weight {on:0.00}, rifle at most {worstOff:0.0} deg from the view in the last 0.5 s (to the side {yLo:+0;-0;0} to {yHi:+0;-0;0}), he went {went:0.0} m, the view turned {Mathf.DeltaAngle(yaw0, h.Camera.Yaw):0} deg | let go 1 s: aiming {still}, weight {off:0.00}");
+                    if (was || w0 > 0.01f) fails.Add($"{nm}: he aims before the button goes down"); if (!held || on < 0.99f) fails.Add($"{nm}: the button held 1.5 s: aiming {held}, weight {on:0.00} (1 wanted)"); if (worstOff > 10f) fails.Add($"{nm}: the rifle is {worstOff:0.0} deg from the view (limit 10)"); if (still || off > 0.01f) fails.Add($"{nm}: he goes on aiming after the button is let go (weight {off:0.00})"); if (walk && went < 1f) fails.Add($"{nm}: he does not walk while he aims ({went:0.0} m)");
+                }
+                // the input off (a menu): the button does nothing
+                { yield return Place(open); h.Input.enabled = false; Right(true); yield return Frames(20); if (M.Aiming) fails.Add("3 right mouse button, the input off: he aims"); Right(false); h.Input.enabled = true; yield return Frames(3); }
+                InputSystem.RemoveDevice(ms); if (oldM != null) oldM.MakeCurrent();
+            }
             // a. to d.: one Space; before it nothing / W for a moment / W for 1.5 s / W and Left Shift for 1.5 s
             foreach (var (name, pre, keys, wantM) in new[] { ("standing, no direction", 0f, new Key[0], 0f), ("standing, W pressed with it", 0f, new[] { Key.W }, 0.8f), ("walking", 1.5f, new[] { Key.W }, 1.0f), ("sprinting", 1.5f, new[] { Key.W, Key.LeftShift }, 2.0f) })
             {
