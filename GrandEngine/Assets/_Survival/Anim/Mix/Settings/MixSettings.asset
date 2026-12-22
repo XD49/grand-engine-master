@@ -870,3 +870,5 @@ MonoBehaviour:
   fallAfterS: 0.18
   groundGraceS: 0.1
   jumpUpS: 0.22
+  landFromM: 1
+  landFadeS: 0.15

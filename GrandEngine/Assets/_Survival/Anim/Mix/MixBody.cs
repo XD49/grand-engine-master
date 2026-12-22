@@ -177,7 +177,7 @@ namespace GE.Survival.AnimMix
         public bool HandPlanted(bool right, out Vector3 to) { var k = right ? plantR : plantL; to = k.To; return k.W >= 0.99f; }
         public void ClimbSpin(float deg, float fromS, float toS) { spinHave = false; spinDeg = deg; spinA = fromS; spinB = Mathf.Max(fromS + 0.01f, toS); }
         struct Pin { public bool On, Step, Rel, Off0; public float W, T, Dur, Lift; public Vector3 From, To, Shown; }
-        Pin pinL, pinR; float hopArmW;
+        Pin pinL, pinR; float hopArmW; float airTop;
         public bool PinnedL => pinL.On && !pinL.Step; public bool PinnedR => pinR.On && !pinR.Step; public bool SteppingL => pinL.On && pinL.Step && pinL.T < pinL.Dur; public bool SteppingR => pinR.On && pinR.Step && pinR.T < pinR.Dur;
         public void PinFoot(bool left, Vector3 toe, Vector3? now = null /* where the toe is shown, when the walker has just been moved (read off the bone it was wrong by that move: cut on a top tilted 30 deg, the toe held up on the real top fell 16 cm in the frame) */) { var t = left ? toeL : toeR; var k = new Pin { On = true, To = toe, From = toe, W = (now.HasValue ? (now.Value - toe).magnitude < 0.04f : t && (t.position - toe).magnitude < 0.04f) ? 1f : (left ? pinL.W : pinR.W) }; if (left) pinL = k; else pinR = k; } // at the toe already: held in full at once
         /// <summary>ANIM-3: a pinned foot is let go (it eases back to the clip over climbPinOutS)</summary>
@@ -618,14 +618,16 @@ namespace GE.Survival.AnimMix
 
             // ---- the air: a real fall (the capsule is off the ground), or the bench's hop (the body only) ----
             airT = Walker.Grounded ? 0f : airT + dt;
-            bool wasFalling = falling;
+            bool wasFalling = falling; /* airTop: the highest he was in this fall */
             if (hopT >= 0f) { hopT += dt; float u = hopT / Mathf.Max(0.1f, s.hopS); Lift = u >= 1f ? 0f : 4f * s.hopM * u * (1f - u); if (u >= 1f) hopT = -1f; }
             else Lift = 0f;
             if (climb != null || exiting) airT = 0f; // 2f: on a climb the walker is held off the ground: that is no fall (the way out ended with a 'landing', his hips 17 cm down in one frame with a foot still stepping up)
             if (act) { act.NoJump = climb != null || exiting || OnHands; if (act.Jumps != jumpsSeen) { jumpsSeen = act.Jumps; jumpT = 0f; } } // ANIM-3: the game's jump (MoveAct throws the walker up)
             if (jumpT >= 0f) { jumpT += dt; if ((Walker.Grounded && jumpT > 0.12f) || climb != null || jumpT > 3f) jumpT = -1f; }
             falling = !Dead && (hopT >= 0f || jumpT >= 0f || airT > s.fallAfterS);
-            if (wasFalling && !falling && !Dead) landUntil = Time.time + Mathf.Min(0.45f, Len("jump down") * 0.6f);
+            float wy9 = Walker.transform.position.y; if (falling) airTop = wasFalling ? Mathf.Max(airTop, wy9) : wy9;
+            // ANIM-3 (director 12-23: the jump clip and the body are not in sync): the landing clip is a jump down off a ledge, its body goes 0.5 m under its start: after a 0.5 m jump he stood to the shins in the ground for 0.4 s. A drop under landFromM has no landing clip: he unfolds from the fall pose to the idle or the walk
+            if (wasFalling && !falling && !Dead && airTop - wy9 >= s.landFromM) landUntil = Time.time + Mathf.Min(0.45f, Len("jump down") * 0.6f);
 
             // ---- stride ----
             if (moving)
@@ -649,9 +651,9 @@ namespace GE.Survival.AnimMix
                 else if (jumpT >= 0f && jumpT < Mathf.Min(s.jumpUpS, Len("jump up"))) Go("JumpUp", 0.12f);
                 else if (falling) Go("Fall", 0.15f);
                 else if (Time.time < landUntil && !(moving && Time.time > landUntil - 0.2f)) Go("Land", 0.06f);
-                else if (moving) Go(Crouched ? "CrouchMove" : "Move", s.fadeS);
+                else if (moving) Go(Crouched ? "CrouchMove" : "Move", State == "Fall" ? s.landFadeS : s.fadeS);
                 else if (turnT >= 0f) { Go((Crouched ? "CrouchTurn " : "Turn ") + (turnSign < 0 ? "L" : "R"), 0.1f, restartTurn); restartTurn = false; }
-                else Go(Crouched ? "CrouchIdle" : "Idle", s.fadeS);
+                else Go(Crouched ? "CrouchIdle" : "Idle", State == "Fall" ? s.landFadeS : s.fadeS);
             }
 
             // ---- aim ----
