@@ -1530,3 +1530,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 5: ANIM-2e 74d74ced3 (gradual hands from 36 deg, Move/ hands speed along slope + down/across 0.5 stamina, red 177 -> 134) + ANIM-2c3 33204477a (ends square to the wall; only climb-down lines rerun). ANIM-2f ordered (full gate rerun, S after landing, held W tilted tops, rock knee jump, scramble pose, clips wanted list). NOT on laptop.
 - Coder 6: CLIMB-1d f42696e46 (a32813e84 merged, calm catch camera, red 5 lines, cold/wind table; proposes x1.5). Sent to Coder 2 for a hand pass (not confirmed read). Laptop still a32813e84.
 - Resume: "Read memory, park note Update 329 + story-v5 tail, continue as Lead."
+
+## Update 330 (12-22)
+- Laptop survival/siege-join = f42696e46 (CLIMB-1d gear free climb on top of a32813e84), editor on Survival_AnimMix, not in Play. Coder 2 Input System pass: YES fit for the director to try (Survival_Playground, Play, N = gear on). Nobody hand-played. Gaps sent to Coder 6 as CLIMB-1e: C on the wall does nothing, W+Space same frame at a top edge, knees/toes sink 14-30 cm at top-outs and after let-go, right hand off 1.03 s at the 65 crest and 2.28 s after a catch on 90, hold-from-top camera 194 deg/s + block see-through + 2.5 s wait. Not gear (Coder 5): walking off the top of face 65 he stops bent below the edge with legs 69 cm in the block; toes/knees jump 20-86 cm with W held into low rocks.
+- Resume: "Read memory, park note Update 330 + story-v5 tail, continue as Lead."
