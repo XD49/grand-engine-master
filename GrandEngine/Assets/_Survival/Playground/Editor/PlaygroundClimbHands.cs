@@ -68,7 +68,7 @@ namespace GE.Survival.Playground.EditorTools
             while (t < secs)
             {
                 t += Time.deltaTime; float y = yawAt != null ? yawAt(t) : yaw; h.Camera.Yaw = y; w.Yaw = y; w.Move = move(t); m.Step();
-                if (shots != null && t >= next && shot < 8) { Still("2d_" + shots, shot++); next += secs / 8f; }
+                if (shots != null && t >= next && shot < 8) { Still("2d_" + shots, shot); Still("2e_side_" + shots, shot++, true); next += secs / 8f; } // 2e: the same moment from his side
                 yield return null;
             }
             w.Move = Vector2.zero;
@@ -135,16 +135,19 @@ namespace GE.Survival.Playground.EditorTools
             // generated land: the first stretch of hands ground on the patch that holds its angle for 2 m
             if (On("2d generated land") && c.Patch)
             {
-                bool found = false; Vector3 at = default; float yaw = 0f, deg = 0f, best = 0f;
+                bool found = false; Vector3 at = default; float yaw = 0f, deg = 0f, best = 0f; int nAll = 0, nWalk = 0, nStoop = 0, nHands = 0, nOver = 0, nRun05 = 0, nRun1 = 0, nRun2 = 0; // 2e: what share of the patch is hands ground, and how long its stretches are
                 for (float v = 4f; v < c.Patch.Size - 4f; v += 0.5f) for (float u = 4f; u < c.Patch.Size - 4f; u += 0.5f)
                 {
-                    float x = PlaygroundYard.PatchX + u, z = PlaygroundYard.PatchZ + v, d0 = c.PatchSlopeDeg(x, z); if (d0 < Q.HandsFromDeg + 0.5f || d0 > Q.TopMaxDeg - 1f) continue;
+                    float x = PlaygroundYard.PatchX + u, z = PlaygroundYard.PatchZ + v, d0 = c.PatchSlopeDeg(x, z); nAll++; if (d0 < Q.HandsFromDeg - 6f) nWalk++; else if (d0 < Q.HandsFromDeg) nStoop++; else if (d0 < Q.TopMaxDeg) nHands++; else nOver++;
+                    if (d0 < Q.HandsFromDeg + 0.5f || d0 > Q.TopMaxDeg - 1f) continue;
                     var g = new Vector3(c.PatchGround(x + 0.5f, z) - c.PatchGround(x - 0.5f, z), 0f, c.PatchGround(x, z + 0.5f) - c.PatchGround(x, z - 0.5f)).normalized;
                     // the longest way straight up the slope that stays hands ground (in quarter metres); the place under it must not be a wall
                     float run = 0f; for (float k = 0.25f; k <= 4f; k += 0.25f) { float dk = c.PatchSlopeDeg(x + g.x * k, z + g.z * k); if (dk < Q.HandsFromDeg || dk > Q.TopMaxDeg - 0.5f) break; run = k; }
+                    if (run >= 0.5f) nRun05++; if (run >= 1f) nRun1++; if (run >= 2f) nRun2++;
                     if (run <= best || c.PatchSlopeDeg(x - g.x * 0.6f, z - g.z * 0.6f) >= Q.TopMaxDeg) continue;
                     best = run; at = new Vector3(x - g.x * 0.6f, 0f, z - g.z * 0.6f); at.y = h.Ground.SurfaceHeight(at.x, at.z); yaw = Mathf.Atan2(g.x, g.z) * Mathf.Rad2Deg; deg = d0;
                 }
+                Log($"2e generated land, the patch sampled every 0.5 m ({nAll} points): under {Q.HandsFromDeg - 6f:0} deg {(float)nWalk / Mathf.Max(1, nAll):P1}, {Q.HandsFromDeg - 6f:0}-{Q.HandsFromDeg:0} deg (the stoop) {(float)nStoop / Mathf.Max(1, nAll):P1}, {Q.HandsFromDeg:0}-{Q.TopMaxDeg:0} deg (hands ground) {(float)nHands / Mathf.Max(1, nAll):P1}, steeper {(float)nOver / Mathf.Max(1, nAll):P1}; hands-ground points with hands ground straight up the slope for 0.5 m: {nRun05}, for 1 m: {nRun1}, for 2 m: {nRun2}");
                 found = best >= 0.75f; Log($"2d generated land: the longest stretch of hands ground straight up a slope on the patch is {best:0.00} m");
                 if (!found) { Log("2d generated land: no stretch of hands ground 0.75 m long on the patch"); fails.Add("2d generated land: no hands ground found on the patch to try"); }
                 else

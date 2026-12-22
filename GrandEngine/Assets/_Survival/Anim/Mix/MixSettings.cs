@@ -117,6 +117,8 @@ namespace GE.Survival.AnimMix
         [System.Serializable] public sealed class HandsStance { public string clip; public float speed; /* the loop's own ground speed, m/s: how fast its limbs go back under him while they are down */ public Vector2[] win = new Vector2[4]; public float[] low = new float[4]; } // per limb (left hand, right hand, left toe, right toe): x = where its stance begins in the loop (0..1), y = the share of the loop it lasts; low = its height over the clip's ground while down, m
         [Tooltip("Read by the import from the three crawl clips: when each hand and foot is down")] public List<HandsStance> handsStance = new List<HandsStance>();
         [Tooltip("He goes down onto his hands when the slope's hands share reaches the first, and stands up again under the second (shares of the blend band under the move rules' hands-from angle)")] public float handsOnAt = 0.85f, handsOffAt = 0.35f;
+        [Tooltip("ANIM-2e: the way onto his hands comes with the slope: from the second share above he stoops and sets his hands on the slope in front of him, more the steeper it is; at the move rules' hands angle he is on them whole. Off: the 2d switch")] public bool handsGradual = true;
+        [Tooltip("ANIM-2e: the stoop begins at this much of the way down (under it he walks upright); it is only for the way up: how far he faces up the slope (dot of his facing and the way up) from none of it to all of it")] public float handsPartFrom = 0.15f; public Vector2 handsPartFace = new Vector2(-0.1f, 0.5f);
         [Tooltip("Getting down onto the hands, s; pushing back up, s")] public float handsInS = 0.5f, handsOutS = 0.55f;
         [Tooltip("Hands and feet are held where they came down (off = the bare loop, as before 2d)")] public bool handsPlant = true;
         [Tooltip("ANIM-2d: backing down on his hands plays the way-up loop backwards (the same all-fours pose both ways). Off: the 'crawl back' clip (a belly crawl with a rest in it)")] public bool handsDownReverse = true;
@@ -181,6 +183,7 @@ namespace GE.Survival.AnimMix
         public float climbStepMin = 0.04f;
         [Tooltip("A pin takes hold / lets go over this long, s")] public float climbPinInS = 0.08f, climbPinOutS = 0.25f;
         [Tooltip("The rifle idle's toes, from the body's own place (import)")] public Vector3 idleToeL, idleToeR, idleHips;
+        [Tooltip("ANIM-2e: a climb cut short while his hips face within this of the view ends with him facing the view, deg (further round, he keeps the way his hips face)")] public float climbCutViewDeg = 60f;
         // part: a piece of another climb's way out (not a stand of its own). l0, r0: the toes at the clip's start, in the clip's space
         [System.Serializable] public class Climb { public string name; public Vector3 into; public float face, top, bottom, rise, length; public Vector3 end; public float endYaw; public bool loop, part; public Vector3 l0, r0, h0; public float endFace; }
         public List<Climb> climbs = new List<Climb>();

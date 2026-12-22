@@ -117,7 +117,7 @@ namespace GE.Survival.Playground.EditorTools
         static void Still(string name, int n, bool side = false)
         {
             if (string.IsNullOrEmpty(framesDir)) return; var cam = H.Camera.Cam; const int W = 640, Ht = 360;
-            if (side) { var p = H.Player.transform.position; var rt0 = H.Player.transform.right; cam.transform.position = p + rt0 * 2.4f + Vector3.up * 0.9f; cam.transform.LookAt(p + Vector3.up * 0.6f); } // the follow camera puts itself back next frame
+            if (side) { var p = H.Player.transform.position; var rt0 = H.Player.transform.right; cam.transform.position = p + rt0 * 2.6f + Vector3.up * 0.6f; cam.transform.LookAt(p + Vector3.up * 0.6f); /* 2e: level with him, so the ground under his hands is seen edge on */ } // the follow camera puts itself back next frame
             var rt = RenderTexture.GetTemporary(W, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
             var tex = new Texture2D(W, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
             File.WriteAllBytes(Path.Combine(framesDir, $"{name}_{n:00}.png"), tex.EncodeToPNG()); Object.DestroyImmediate(tex);

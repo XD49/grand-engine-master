@@ -105,7 +105,7 @@ namespace GE.Survival.AnimMix
             {
                 float cap = 1f; var cl = Body && Body.Settings ? Body.Settings.climb : null;
                 if (S.handsCapSpeed && cl != null && Body.Spec != null && Mix.OnHands && !Body.Hands && !busy)
-                { float deg = Mathf.Clamp(SlopeDeg, cl.handsFromDeg, Mathf.Max(cl.handsFromDeg, cl.handsToDeg - 0.01f)); if (MoveRules.Hands(cl, deg, true, Body.Spec.walkSpeed, out float share, out _)) cap = Mathf.Clamp01(share / Mathf.Max(0.01f, Body.SpeedShare)); }
+                { float deg = Mathf.Clamp(SlopeDeg, cl.handsFromDeg, Mathf.Max(cl.handsFromDeg, cl.handsToDeg - 0.01f)); if (MoveRules.Hands(cl, deg, true, Body.Spec.walkSpeed, out float share, out _)) { var fv = Player.FlatVelocity; var dn = Flat(Mix.SlopeNormal); float along = fv.sqrMagnitude > 1e-4f && dn.sqrMagnitude > 1e-6f ? Mathf.Abs(Vector3.Dot(fv.normalized, dn.normalized)) : 1f; /* 2e: the rules' speed is along the slope: over the map it is less by the slope along his way */ cap = Mathf.Clamp01(MoveRules.HandsMapShare(share, Mathf.Atan(Mathf.Tan(deg * Mathf.Deg2Rad) * along) * Mathf.Rad2Deg) / Mathf.Max(0.01f, Body.SpeedShare)); } }
                 HandsCap = cap; Player.SetSpeedShare(handsKey, cap);
             }
             if (busy || MoveAct.Busy) return;
@@ -193,7 +193,7 @@ namespace GE.Survival.AnimMix
             var c = Mix.ClimbNow;
             if (c.name == "climb braced to crouch" && HandsTopNow)
             {   // the top is steeper than he may walk: he comes over the crest onto his hands and does not stand up. The hands pose's clips are not in the set: the walk stands in for it
-                Finish(S.climbIdleS, Mix.ClimbYaw, Mix.HandsLayer ? " (the top is hands ground: no stand-up, he goes on on his hands)" : " (the top is hands ground: no stand-up; hands pose missing, the walk stands in)"); return true;
+                Finish(S.climbIdleS, Mix.ClimbYaw, Mix.HandsLayer ? " (the top is hands ground: no stand-up, he goes on on his hands)" : " (the top is hands ground: no stand-up; hands pose missing, the walk stands in)"); Mix.HandsAfterClimb(); return true;
             }
             return false;
         }

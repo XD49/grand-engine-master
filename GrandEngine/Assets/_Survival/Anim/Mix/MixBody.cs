@@ -61,7 +61,7 @@ namespace GE.Survival.AnimMix
         static readonly int pDirX = Animator.StringToHash("DirX"), pDirY = Animator.StringToHash("DirY"), pGait = Animator.StringToHash("Gait"), pRate = Animator.StringToHash("Rate"), pAim = Animator.StringToHash("Aim"), pGripL = Animator.StringToHash("GripL"), pGripR = Animator.StringToHash("GripR");
         Transform spine, chest, upper, handR, handL, armL, foreL, hips, upL, loL, ftL, toeL, upR, loR, ftR, toeR;
         readonly Transform[] thL = new Transform[3], thR = new Transform[3]; Transform tipIndexL, tipThumbL;
-        struct FootLock { public int Sw; public bool Planted, HavePrev; public Vector3 Toe, Prev, Off; public float W, Speed, MinToe; }
+        struct FootLock { public int Sw; public bool Planted, HavePrev, Pulled; public Vector3 Toe, Prev, Off; public float W, Speed, MinToe; }
         FootLock lockL, lockR; float hip, feetW;
         float dropT = -1f; Vector3 dropPos, dropVel; Quaternion dropRot, dropTo;
         static readonly RaycastHit[] hits = new RaycastHit[8];
@@ -639,7 +639,7 @@ namespace GE.Survival.AnimMix
             var s = Settings; bool busy = MoveAct.Busy; bool off = Dead || busy || (study != null && !exiting); PitchApplied = 0f;
             if (rolling) transform.rotation = Quaternion.Euler(0f, RollFacing(), 0f); // after MoveAct tipped the body: the clip does the rolling
             if (!off) HandsTilt(); else handsTiltDeg = 0f;
-            Feet(off || falling || hopT >= 0f || !Walker.Grounded || HandsLayerW > 0.3f);
+            Feet(off || falling || hopT >= 0f || !Walker.Grounded || (HandsLayerW > 0f && (limbFeet || limbFeetW > 0.5f)));
             if (!off) HandsLimbs();
             // ANIM-1o: after a climb the torso's bend to the view comes back over 0.25 s (it came back whole in the first frame of the last blend, of a cut and of a let-go: the hands jumped 10 to 17 cm)
             if (study != null && !exiting) { bendW = 0f; sinceClimb = 0f; } else { bendW = Mathf.MoveTowards(bendW, 1f, Time.deltaTime / 0.25f); sinceClimb += Time.deltaTime; }
@@ -683,7 +683,7 @@ namespace GE.Survival.AnimMix
                             if (exitT <= Time.deltaTime * 1.5f) exitFloor = low > -0.12f;
                             if (exitFloor && low < -0.03f) transform.position += Vector3.up * (-0.03f - low) * (1f - u * u * u);
                         }
-                        if (u >= 1f) { exiting = false; study = null; endOff = transform.position - Walker.transform.position; if (endOff.magnitude > 1.2f) endOff = Vector3.zero; endTau = 0.06f + endOff.magnitude * 0.35f; /* 2c: up to 1.2 m is eased away, the bigger the slower (over 30 cm was dropped whole in one frame: 41 cm on a rock) */ Snap(exitYaw); faceHold = true; holdCam = Cam ? Cam.Yaw : exitYaw; } // he keeps the facing he ended with till the player aims, moves or turns the camera
+                        if (u >= 1f) { exiting = false; study = null; endOff = transform.position - Walker.transform.position; if (endOff.magnitude > 1.2f) endOff = Vector3.zero; endTau = 0.06f + endOff.magnitude * 0.35f; /* 2c: up to 1.2 m is eased away, the bigger the slower (over 30 cm was dropped whole in one frame: 41 cm on a rock) */ Snap(exitYaw); handsWait = !handsTopOut; handsTopOut = false; faceHold = true; holdCam = Cam ? Cam.Yaw : exitYaw; } // he keeps the facing he ended with till the player aims, moves or turns the camera
                     }
                     if (climb != null)
                     {
@@ -851,13 +851,16 @@ namespace GE.Survival.AnimMix
             LockFrames++;
             int mode = Crouched ? s.crouchRelease : 0; var wayV = Walker.Controller.velocity; wayV.y = 0f;
             float fwd = dt > 0f && wayV.sqrMagnitude > 1e-4f ? Vector3.Dot(v, wayV.normalized) / dt : 0f; bool swing = mode == 1 && fwd > s.crouchSwingShare * Speed; k.Sw = swing ? k.Sw + 1 : 0;
-            if (!k.Planted && moving && low && k.Speed < slow && !swing) { k.Planted = true; k.Toe = toe; k.W = 1f; }
+            if (!lowHeld) k.Pulled = false;
+            // 2e: a foot let go because the clip pulled away is not planted again in the same stance (planted the next frame, it dropped the 25 cm it was easing back over: the toe went 25-32 cm in a frame up a 35-40 deg slope);
+            // and a foot planted while it still eases back is planted where it is shown
+            if (!k.Planted && moving && low && k.Speed < slow && !swing && !k.Pulled) { var shown = k.W > 0f ? k.Off * Mathf.SmoothStep(0f, 1f, k.W) : Vector3.zero; shown.y = 0f; k.Planted = true; k.Toe = toe + shown; k.W = 1f; }
             var pull = k.Toe - toe; pull.y = 0f;
             float reach = mode == 2 ? 0.45f : s.lockReleaseDist * (Crouched ? Mathf.Max(0.5f, s.crouchLockReach) : 1f);
             bool lifted = mode == 2 ? h >= k.MinToe + s.plantBand * 1.6f : !lowHeld, fast = mode != 2 && k.Speed > slow * 2.5f, swung = k.Sw >= 2;
             if (k.Planted && (!moving || lifted || fast || swung || pull.magnitude > reach))
             {
-                if (pull.magnitude > reach) { } else if (lifted) RelLift++; else if (swung) RelSwing++; else if (fast) RelFast++;
+                if (pull.magnitude > reach) k.Pulled = true; else if (lifted) RelLift++; else if (swung) RelSwing++; else if (fast) RelFast++;
                 k.Planted = false; k.Off = pull; k.W = 1f; Releases++; ReleaseJumpSum += pull.magnitude; ReleaseJumpMax = Mathf.Max(ReleaseJumpMax, pull.magnitude); if (pull.magnitude > reach) PullReleases++;
             }
             if (k.Planted) { LockedFrames++; return pull; }

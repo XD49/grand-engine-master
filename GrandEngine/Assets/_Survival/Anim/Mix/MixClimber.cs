@@ -101,6 +101,7 @@ namespace GE.Survival.AnimMix
             if ((CutOK && cut) || (cutBase && OnStartGround && back && landed && !TestDrop))
             {
                 chainY = sup; Cuts++; OutNote = $"cut at {Mix.ClimbTime:0.00} s of '{c.name}'";
+                { float view = ViewYaw != null ? ViewYaw() : Player.Yaw; if (Mathf.Abs(Mathf.DeltaAngle(face, view)) < s.climbCutViewDeg && (!World || TopY(IdleAt(view)) > TopY(IdleAt(face)) - 0.1f)) face = view; } // 2e: cut while he roughly faces the view, he ends facing it (the clip's hips are turned up to 41 deg from the way he climbs: he stood that far off the view after a cut on a low step)
                 
                 Finish(s.climbCutBlendS, face, " (cut short by the player)"); DropOK = CutOK = false; return;
             }
@@ -173,6 +174,14 @@ namespace GE.Survival.AnimMix
             Finish(s.climbIdleS, Mix.transform.eulerAngles.y + c.endFace, "");
         }
         // the last blend, to the rifle idle: the idle is put where his feet are (the foot nearer under him stays, the other stays too or takes one lifted step)
+        // 2e: where Finish would stand the idle for a facing (the same choice of foot): a cut asks before it turns him to the view (turned, the idle stood off a 0.4 m block's edge and he ended on the ground)
+        Vector3 IdleAt(float toYaw)
+        {
+            var s = S; var tl = Mix.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var tr = Mix.Anim.GetBoneTransform(HumanBodyBones.RightToes); var hp = Mix.Anim.GetBoneTransform(HumanBodyBones.Hips).position; var rq = Quaternion.Euler(0f, toYaw, 0f);
+            Vector3 toL = tl.position - rq * s.idleToeL, toR = tr.position - rq * s.idleToeR; bool keepL = Flat(toL + rq * s.idleHips - hp).magnitude <= Flat(toR + rq * s.idleHips - hp).magnitude;
+            bool okL = OnTop(toL + rq * (s.idleToeR - Vector3.forward * Heel)), okR = OnTop(toR + rq * (s.idleToeL - Vector3.forward * Heel)); if (okL != okR) keepL = okL;
+            return keepL ? toL : toR;
+        }
         void Finish(float bl, float toYaw, string why)
         {
             var s = S; var c = Mix.ClimbNow; var at = Mix.transform.position; float yaw = Mix.ClimbYaw;

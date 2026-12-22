@@ -13,7 +13,10 @@ namespace GE.Survival.AnimMix
         /// <summary>The real surface along a ray (the world driver gives it: colliders and the height grid). Null: the host's height map.</summary>
         public delegate bool CastFn(Vector3 from, Vector3 dir, float len, out Vector3 point, out Vector3 normal);
         public CastFn HandsCast;
-        public bool OnHands => handsOn;
+        public bool OnHands => handsFull; /// <summary>2e: part of the way down (a stoop with his hands on the slope in front of him) or all the way</summary>
+        public bool HandsPart => handsOn; public float HandsShare { get; private set; }
+        /// <summary>2e: the climb that just ended topped out onto hands ground: he goes on on his hands without waiting for a key</summary>
+        public void HandsAfterClimb() => handsTopOut = true;
         /// <summary>Limb 0..3 = left hand, right hand, left toe, right toe: is it held on the ground now; where</summary>
         public bool HandsDown(int i) => grip[i].On; public Vector3 HandsHold(int i) => grip[i].At;
         public int HandsPulled { get; private set; } public int HandsPlants { get; private set; } public float HandsHip => handsHip; public Vector3 SlopeNormal => slopeN; public float HandsPhase { get; private set; }
@@ -21,7 +24,7 @@ namespace GE.Survival.AnimMix
         public Transform HandsBone(int i) => i == 0 ? handL : i == 1 ? handR : i == 2 ? toeL : toeR;
 
         static readonly int hHands = Animator.StringToHash("Hands"); float handsTime;
-        bool handsOn; Vector3 slopeN = Vector3.up; float handsHip, handsRateNow, handsSign = 1f;
+        bool handsOn, handsFull, handsWait, handsTopOut, limbFeet, limbHands; float limbFeetW, limbHandsW; Vector3 slopeN = Vector3.up; float handsHip, handsRateNow, handsSign = 1f;
         struct Grip { public bool On, Has; public Vector3 At, Off, Shown; public float T, Dur, Lift; }
         readonly Grip[] grip = new Grip[4];
 
@@ -47,9 +50,26 @@ namespace GE.Survival.AnimMix
             }
             else slopeN = Vector3.up;
             bool can = climb == null && !exiting && !Dead && !rolling && !falling;
-            if (!handsOn && can && HandsW >= s.handsOnAt) handsOn = true; else if (handsOn && (!can || HandsW <= s.handsOffAt)) handsOn = false;
+            // 2e: after a climb he stands where it put him till the player moves (he went straight down onto his hands on a steep rock top, turning under a pinned foot)
+            if (handsWait && (moving || climb != null)) handsWait = false;
+            float share;
+            if (s.handsGradual)
+            {   // 2e: the way onto his hands comes with the slope. Under the rules' hands angle he stoops and puts his hands on the ground in front of him, more the steeper it gets, and only while he faces up it
+                // (there is no ground in reach of his hands down or across a slope he can still walk); at the rules' angle he is on his hands whole, whichever way he goes (he turns to face up it)
+                var upS = new Vector3(-slopeN.x, 0f, -slopeN.z); float facing = upS.sqrMagnitude > 1e-4f ? Vector3.Dot(f, upS.normalized) : 1f;
+                float g = Mathf.InverseLerp(s.handsOffAt, 1f, HandsW); bool ok = can && !handsWait;
+                handsFull = ok && (handsFull ? g > 0.5f : g >= 0.999f);
+                share = !ok ? 0f : handsFull ? 1f : g * Mathf.InverseLerp(s.handsPartFace.x, s.handsPartFace.y, facing);
+                handsOn = share >= (handsOn ? 0.02f : s.handsPartFrom); if (!handsOn) share = 0f;
+            }
+            else
+            {
+                if (!handsOn && can && !handsWait && HandsW >= s.handsOnAt) handsOn = true; else if (handsOn && (!can || HandsW <= s.handsOffAt)) handsOn = false;
+                handsFull = handsOn; share = handsOn ? 1f : 0f;
+            }
+            HandsShare = share;
             if (layerHands < 0) { handsLayerW = 0f; return; }
-            float to = handsOn && (stowW > 0.55f || !RifleOn) ? 1f : 0f; // the rifle is on his back before his hands go down
+            float to = handsOn && (stowW > 0.55f || !RifleOn) ? share : 0f; // the rifle is on his back before his hands go down
             handsLayerW = Mathf.MoveTowards(handsLayerW, to, dt / Mathf.Max(0.05f, to > handsLayerW ? s.handsInS : can ? s.handsOutS : 0.12f)); Anim.SetLayerWeight(layerHands, Mathf.SmoothStep(0f, 1f, handsLayerW));
             bool back = moving && dir.y < -0.35f; handsSign = Mathf.MoveTowards(handsSign, back && s.handsDownReverse ? -1f : 1f, dt * 5f);
             handsDir = Mathf.MoveTowards(handsDir, back && !s.handsDownReverse ? -1f : s.handsRun ? 1f : 0f, dt * 3f);
@@ -64,7 +84,7 @@ namespace GE.Survival.AnimMix
         /// <summary>On his hands he faces up the slope. False: the usual facing (the view).</summary>
         bool HandsFacing(out float yaw)
         {
-            yaw = BodyYaw; if (!handsOn || Settings.handsFaceDegS <= 0f) return false;
+            yaw = BodyYaw; if (!handsFull || Settings.handsFaceDegS <= 0f) return false;
             var up = new Vector3(-slopeN.x, 0f, -slopeN.z); if (up.sqrMagnitude < 0.04f) return true; // nearly level under him: he keeps the way he faces
             yaw = Mathf.Atan2(up.x, up.z) * Mathf.Rad2Deg; return true;
         }
@@ -91,7 +111,11 @@ namespace GE.Survival.AnimMix
         void HandsLimbs()
         {
             var s = Settings; float dt = Time.deltaTime;
-            float wH = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.95f, HandsLayerW)), wF = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.7f, HandsLayerW));
+            // 2e: a limb is held whole or not at all (a stoop that stays part of the way down must not hold its feet and hands by half): each pair comes in over a time once the pose is far enough down
+            limbFeet = HandsLayerW >= (limbFeet ? 0.25f : 0.3f); limbHands = HandsLayerW >= (limbHands ? 0.4f : 0.45f);
+            limbFeetW = Mathf.MoveTowards(limbFeetW, limbFeet ? 1f : 0f, dt / 0.2f); limbHandsW = Mathf.MoveTowards(limbHandsW, limbHands ? 1f : 0f, dt / 0.25f);
+            float wH = Mathf.SmoothStep(0f, 1f, limbHandsW), wF = Mathf.SmoothStep(0f, 1f, limbFeetW);
+            if (HandsLayerW <= 0.001f) { limbFeetW = limbHandsW = 0f; limbFeet = limbHands = false; }
             if (HandsLayerW <= 0.001f || layerHands < 0 || !handL || !handR || !toeL || !toeR || !armL || !armR || !upL || !upR) { for (int i = 0; i < 4; i++) grip[i] = default; handsHip = 0f; return; }
             var st = StanceNow(); bool moving = Mathf.Abs(handsRateNow) > 0.001f;
             float len = handsDir < -0.5f ? Len("crawl back") : handsDir > 0.5f ? Len("crawl run") : Len("crawl");
