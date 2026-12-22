@@ -253,15 +253,15 @@
    "x": 2.0,
    "y": -1.8,
    "size": 0.4,
-   "dies": "20:20",
-   "note": "his wake fire, low: out unless fed"
+   "dies": "23:30",
+   "note": "his wake fire: small but steady"
   },
   {
    "id": "F3",
    "x": 13.5,
    "y": -27.4,
    "size": 0.8,
-   "dies": "22:00",
+   "dies": "21:45",
    "note": "torn engine"
   },
   {
@@ -269,7 +269,7 @@
    "x": 25.0,
    "y": -16.5,
    "size": 0.9,
-   "dies": "22:00",
+   "dies": "23:00",
    "note": "wing fuel"
   },
   {
@@ -277,7 +277,7 @@
    "x": 16.52,
    "y": -53.61,
    "size": 0.7,
-   "dies": "22:00",
+   "dies": "22:30",
    "note": "tail break"
   },
   {
@@ -285,7 +285,7 @@
    "x": 15.0,
    "y": 20.0,
    "size": 0.6,
-   "dies": "23:00",
+   "dies": "00:30",
    "note": "fuel drums on the line to the nose"
   },
   {
@@ -301,7 +301,7 @@
    "x": 17.0,
    "y": -95.0,
    "size": 0.5,
-   "dies": "21:00",
+   "dies": "21:30",
    "note": "impact scar"
   },
   {
@@ -309,7 +309,7 @@
    "x": -25.0,
    "y": -12.5,
    "size": 0.6,
-   "dies": "21:00",
+   "dies": "22:00",
    "note": "ramp crates"
   },
   {
@@ -317,7 +317,7 @@
    "x": 52.0,
    "y": -2.0,
    "size": 0.6,
-   "dies": "21:00",
+   "dies": "22:15",
    "note": "right engine"
   }
  ],

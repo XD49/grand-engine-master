@@ -198,7 +198,7 @@ SHIVER = BUDGET / 2      # guess: shivering starts half-way through the budget (
 
 def lesson_marks(d, W2, s, k=1.0):
     """Lesson 1: the first hop (F1 -> F6) and the shiver line round the wake fire; the fire seen but out of reach.
-    Lesson 2: the wake fire F1 is low and goes out at 20:20 unless fed."""
+    Lesson 2: the way home from the tail, where F3 has gone cold."""
     f1, f6, f5, f8 = FIRES["F1"], FIRES["F6"], FIRES["F5"], FIRES["F8"]
     cx, cy = W2(f1["x"], f1["y"]); rr = (f1["r"] + SHIVER) * s
     for a in range(0, 360, 10): d.arc((cx - rr, cy - rr, cx + rr, cy + rr), a, a + 5, fill=COLD, width=int(3 * k))
@@ -212,9 +212,22 @@ def lesson_marks(d, W2, s, k=1.0):
     label(d, ps[0] - 250 * k, ps[1] - 12 * k, "LESSON 1: first hop %.0f m cold" % gap, COLD, int(17 * k))
     label(d, ps[0] - 250 * k, ps[1] + 10 * k, "shivers from here (%.1f m out)" % SHIVER, COLD, int(15 * k))
     label(d, cx - 130 * k, cy - rr - 22 * k, "shiver line round the wake fire", COLD, int(15 * k))
-    # lesson 2 on the wake fire
-    label(d, cx + 40 * k, cy - 2 * k, "LESSON 2: F1, his wake fire, is low:", FIRE, int(17 * k))
-    label(d, cx + 40 * k, cy + 20 * k, "out at 20:20 unless he feeds it", FIRE, int(15 * k))
+    label(d, cx + 40 * k, cy - 2 * k, "F1  his wake fire, out 23:30", FIRE, int(15 * k))
+    # lesson 2: the return route from the tail; F3 has gone cold
+    f3, f4 = FIRES["F3"], FIRES["F4"]
+    def edge(a, b):
+        g = math.atan2(b["y"] - a["y"], b["x"] - a["x"])
+        return (W2(a["x"] + a["r"] * math.cos(g), a["y"] + a["r"] * math.sin(g)),
+                W2(b["x"] - b["r"] * math.cos(g), b["y"] - b["r"] * math.sin(g)))
+    p, q = edge(f5, f4); d.line((p, q), fill=FIRE, width=int(6 * k))
+    p2, q2 = edge(f4, f1); d.line((p2, q2), fill=FIRE, width=int(4 * k))
+    x3, y3 = W2(f3["x"], f3["y"]); c = 16 * k
+    d.line((x3 - c, y3 - c, x3 + c, y3 + c), fill=INK, width=int(5 * k)); d.line((x3 - c, y3 + c, x3 + c, y3 - c), fill=INK, width=int(5 * k))
+    g54 = math.hypot(f4["x"] - f5["x"], f4["y"] - f5["y"]) - f4["r"] - f5["r"]
+    mx_, my_ = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+    label(d, mx_ - 330 * k, my_ + 22 * k, "LESSON 2: way home at 22:00,", FIRE, int(17 * k))
+    label(d, mx_ - 330 * k, my_ + 44 * k, "F3 is ash: %.0f m cold to F4" % g54, FIRE, int(15 * k))
+    label(d, x3 - 250 * k, y3 + 20 * k, "F3 cold ash by 21:45", INK, int(15 * k))
     sx_, sy_ = W2(0, 0); d.regular_polygon((sx_, sy_, 9 * k), 5, fill=INK)
     # seen but out of reach without a plan: F8 from F5
     a5, b8 = W2(f5["x"], f5["y"] - f5["r"]), W2(f8["x"], f8["y"] + f8["r"])
@@ -282,14 +295,14 @@ SHEET = SHEET.crop((0, 0, SHEET.width, max(P + 130, y + 20)))
 SHEET.save(os.path.join(OD, "LD-CRASH-3_field_plan.png")); print("plan sheet", SHEET.size, "table end", y)
 
 # =========================================================== sheet 2: the night shrinks toward the nose
-STEPS = [("20:00  he wakes by a low fire", "20:00", "F1", False),
-         ("21:00  wake fire ash (not fed), far spills out", "21:00", "F6", False),
-         ("22:00  the south is out: the tail is cut off", "22:00", "F6", False),
-         ("23:00  only the nose break and his big fire", "23:00", "BF", True)]
+STEPS = [("20:00  he wakes by his fire", "20:00", "F1", False),
+         ("22:00  F3, F8, F9 out: the south way home is cold", "22:00", "F1", False),
+         ("23:00  the south and east are out", "23:00", "F1", False),
+         ("00:30  only the nose break and his big fire", "00:30", "BF", True)]
 Q = 760
 S2 = Image.new("RGB", (2 * Q + 60, 2 * Q + 320), BG); d2 = ImageDraw.Draw(S2)
 d2.text((24, 16), "LD-CRASH-3  The night shrinks toward the nose", font=F(32, True), fill=INK)
-d2.text((24, 60), "His unfed wake fire dies first (20:20), then the far spills; the fuel by the nose burns longest (times are guesses).", font=F(18), fill=GREY)
+d2.text((24, 60), "Every fire lasts 1.5-4.5 hours, none the whole night; the far ones go first, the fuel by the nose lasts longest (times are guesses).", font=F(18), fill=GREY)
 d2.text((24, 84), "Badges = reach at that hour from the fire he is at (black = out of reach then; dark grey = needs coats; orange ring = needs his big fire).", font=F(18), fill=GREY)
 for i, (title, t, start, big) in enumerate(STEPS):
     alive = [k for k, f in FIRES.items() if tmin(f["dies"]) > tmin(t)]
@@ -300,7 +313,7 @@ for i, (title, t, start, big) in enumerate(STEPS):
     nreach = sum(1 for v in rq.values() if v is not None)
     d2.text((ox + Q - 250, oy + Q + 10), "%d of %d pieces in reach" % (nreach, len(PIECES)), font=F(17), fill=GREY)
 y2 = 120 + 2 * (Q + 60) + 4
-para(d2, 24, y2, "At 23:00 the hold (2) and the wake spot are cut off from the nose. F7 at the nose break goes out at 02:00. From then on his own fire is the only heat in the field until dawn. Anything he has not carried to the nose by then waits for day.", 2 * Q, 18)
+para(d2, 24, y2, "F1 at the wake spot goes out at 23:30, F6 at 00:30, F7 at the nose break at 02:00. From then on his own fire is the only heat in the field until dawn. Anything he has not carried to the nose by then waits for day.", 2 * Q, 18)
 S2.save(os.path.join(OD, "LD-CRASH-3_night_shrink.png")); print("shrink sheet", S2.size)
 
 # =========================================================== sheet 3: the two night stills
@@ -328,7 +341,7 @@ TEXT3 = {
     "wake": ("1  From the wake spot, facing the nose (37 m)",
              "He now wakes facing the nose (turned 54 degrees left from v02), beside F1, his low fire (out of frame). Ahead two flames read: F6 at 25 m, the first hop (17 m of it cold), and F7 at the nose's torn end (37 m). The trees on the line are gone: the forest round the wreck is burnt flat, stumps only. The nose itself does not read at 37 m without a light inside: F7 does the leading."),
     "tail": ("2  From the tail, the farthest piece in reach tonight (2 hops), looking back up the field",
-             "F5 is beside him (out of frame). Ahead: F3 (27 m) and F4 (39 m) clearly, F1 and F9 (54-57 m) faintly, small and low. The hold and the nose are gone in the fog. At 22:00 F3, F4 and F5 go out together; even if he fed F1, it is 54 m away, far over the budget. Stay too long at the tail and he is cut off.")}
+             "F5 is beside him (out of frame). Ahead: F3 (27 m) and F4 (39 m) clearly, F1 and F9 (54-57 m) faintly, small and low. The hold and the nose are gone in the fog. By 21:45 F3, his stop on the way down, is out; the way home is F4, 27 m of cold. F5 goes at 22:30, F4 at 23:00: stay too long at the tail and he is cut off.")}
 for i, nm in enumerate(("wake", "tail")):
     st = INFO["stills"][nm]; proj = projector(st)
     im3 = Image.open(os.path.join(RAW, "still_%s.png" % nm)).convert("RGB").resize((SW, SH), Image.LANCZOS)
@@ -353,14 +366,15 @@ S3 = S3.crop((0, 0, S3.width, 70 + SH + 130)); S3.save(os.path.join(OD, "LD-CRAS
 
 LESSON_TXT = [
  ("#Lesson 1: leaving a fire is dangerous", ""),
- ("Where", "He wakes by F1, a small low fire with nothing else warm near it. Every first hop out of it is long: F6 (on the line to the nose) 17 m of cold, F4 18 m, F3 19 m, F9 21 m. The hold's mouth is cold now (no fire), so the hold is no warm shortcut."),
+ ("Where", "He wakes by F1, a small fire with nothing warm near it. Every first hop out is long: F6 17 m of cold (on the line to the nose), F4 18 m, F3 19 m, F9 21 m. The hold's mouth is cold (no fire), so the hold is no warm shortcut."),
  ("What he feels", "Shivering starts half-way through the budget (12.5 m out, guess). On the first hop he shivers for the last 4-5 m, then steps into F6's ring with about 8 m to spare. He arrives, but he felt it."),
- ("Later hops", "Longer or more open: F3 to F5 is 16 m down the bare skid trail; F4 to F6 is 28 m and hidden behind the hold (no hop). From F5 he can see F8 burning 41 m away, but 32 m of it is cold: seen, out of reach without a plan (coats, or a fire of his own)."),
- ("If he misreads it", "He walks on past the shiver into the dark. Proposal for the first evening: past the budget he shivers hard, the view greys, he slows and loses health; he dies only at about twice the budget (50 m) from any heat. So turning back scares him and costs some health; only walking on and on kills him (respawn at the world spawn, gear left at the body)."),
- ("#Lesson 2: a fire goes out if nobody feeds it", ""),
- ("Where and when", "F1, his wake fire, is already low at 20:00 and goes out at 20:20 unless he feeds it (guess: one armful of sticks = 20 more minutes). The pallet spill (4) and the seat row (3) are in out-and-back reach, the axe lies 2 m away: cut, carry, feed is possible before he leaves."),
- ("How he cannot miss it", "From F6, the first hop, he can see F1 behind him (sight line clear). If he did not feed it, he watches it sink and go dark; coming back he finds cold ash and no warmth. If he fed it, it is still burning when he returns: the fed fire against the dead ones. From 21:00 the crash fires go out one by one and say it again."),
- ("If he misreads it", "He leaves without feeding and comes back to ash. On the first evening that only scares him: F6 is one hop away and burns until 23:00. But F1 is the only bridge between the north (F6, nose) and the south (F3, F4, F5): with F1 dead, the way back north from F4 is 28 m of cold behind the hold, just over the budget, so a south trip can cost health. Real death comes later in the night: after 02:00 his big fire is the only heat, and if he does not feed it, the cold kills. First-night proposal: the big fire burns at least an hour on the nose pile alone, so the first fail is a scare."),
+ ("Later hops", "Longer or more open: F3 to F5 is 16 m down the bare skid trail. From F5 he can see F8 burning 41 m away, but 32 m of it is cold: seen, out of reach without a plan (coats, or a fire of his own)."),
+ ("If he misreads it", "He walks on past the shiver into the dark. Proposal for the first evening: past the budget he shivers hard, the view greys, he slows and loses health; he dies only at about twice the budget (50 m) from any heat. So turning back scares him and costs some health; only walking on and on kills him."),
+ ("#Lesson 2: fires do not last the night", ""),
+ ("The rule", "Every crash fire burns a good while (1.5 to 4.5 hours), long enough to trust it and go exploring, and none lasts the night. Each has its own out-by time on the plan. Nothing dies in front of him on purpose: he finds out when he comes back."),
+ ("The return route", "About 21:00 he goes south for the tail: F1 to F3 (19 m cold), F3 to F5 (16 m). He loots the tail and the torn engine. Heading home about 22:00, he looks for F3, his stop on the way down: it went out at 21:45. Cold ash, and F5 to F1 is 54 m, far over."),
+ ("What he does then", "He sees F4 burning off to the side (38 m, clear line) and goes for it: 27 m of cold, 2 m over the budget. He arrives shivering hard with some health gone, warms up, then F4 to F1 (18 m) home. The lesson costs him on the way back; it is not a show."),
+ ("If he misreads it", "He waits at F5 instead: it goes out at 22:30 and F4 at 23:00, so waiting only makes it worse. If he dawdles past 23:00 the south has no way home and the cold kills him. On the first evening the fires give him an hour's slack, so a first misread costs health, not his life."),
 ]
 
 
@@ -373,7 +387,7 @@ crop = im4.crop((int(x0), int(y0), int(x1), int(y1))).convert("RGB")
 k4 = 1.0
 L4 = Image.new("RGB", (crop.width + 1060, max(crop.height + 120, 1200)), BG); e4 = ImageDraw.Draw(L4)
 e4.text((24, 16), "LD-CRASH-3  The two lessons of the first evening (no text, no UI)", font=F(32, True), fill=INK)
-e4.text((24, 60), "Blue = lesson 1 (leaving a fire is dangerous). Orange = lesson 2 (a fire goes out if nobody feeds it). Numbers are placeholders until Coder 3's.", font=F(18), fill=GREY)
+e4.text((24, 60), "Blue = lesson 1 (leaving a fire is dangerous). Orange = lesson 2 (fires do not last the night: he finds out on the way back). Numbers are placeholders until Coder 3's.", font=F(18), fill=GREY)
 L4.paste(crop, (20, 96)); e4.rectangle((20, 96, 20 + crop.width, 96 + crop.height), outline=INK, width=2)
 X4, W4c = crop.width + 50, 1060 - 70; y = 100
 for head, body in LESSON_TXT:

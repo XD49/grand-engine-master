@@ -94,17 +94,17 @@ piece(14, "Impact scar", (17.0, -92.0), [("wheel, gear leg, panels", "scrap", "d
 
 # ---------------- crash fires: (id, xy, size, dies at, note). Warmth ring radius is worked out on the sheet.
 TAIL_BREAK = (TAIL_M @ Vector((-1.6, 2.4, 0))).xy
-# Lessons (director 12-22): F1 is the small wake fire, already low: it goes out at 20:20 unless he feeds it (lesson 2).
+# Lessons (director 12-22): fires last a good while, none the whole night; he learns it on the way back (lesson 2: F3 is out by 21:45).
 # No other fire is near it: every first hop is 17-21 m of cold (lesson 1). The hold's mouth is cold (no F2 any more).
-FIRES = [("F1", (2.0, -1.8), 0.4, "20:20", "his wake fire, low: out unless fed"),
-         ("F3", (13.5, -27.4), 0.8, "22:00", "torn engine"),
-         ("F4", (25.0, -16.5), 0.9, "22:00", "wing fuel"),
-         ("F5", tuple(TAIL_BREAK), 0.7, "22:00", "tail break"),
-         ("F6", (15.0, 20.0), 0.6, "23:00", "fuel drums on the line to the nose"),
+FIRES = [("F1", (2.0, -1.8), 0.4, "23:30", "his wake fire: small but steady"),
+         ("F3", (13.5, -27.4), 0.8, "21:45", "torn engine"),
+         ("F4", (25.0, -16.5), 0.9, "23:00", "wing fuel"),
+         ("F5", tuple(TAIL_BREAK), 0.7, "22:30", "tail break"),
+         ("F6", (15.0, 20.0), 0.6, "00:30", "fuel drums on the line to the nose"),
          ("F7", tuple((NOSE_M @ Vector((-1.8, -2.6, 0))).xy), 0.7, "02:00", "nose break"),
-         ("F8", (17.0, -95.0), 0.5, "21:00", "impact scar"),
-         ("F9", (-25.0, -12.5), 0.6, "21:00", "ramp crates"),
-         ("F10", (52.0, -2.0), 0.6, "21:00", "right engine")]
+         ("F8", (17.0, -95.0), 0.5, "21:30", "impact scar"),
+         ("F9", (-25.0, -12.5), 0.6, "22:00", "ramp crates"),
+         ("F10", (52.0, -2.0), 0.6, "22:15", "right engine")]
 FIRE_C = coll("Fires_noexport")
 for fid, (x, y), size, dies, note in FIRES:
     for j, (dx, dy, hs, rs) in enumerate(((0, 0, 1.0, 0.55), (0.45, 0.25, 0.65, 0.4), (-0.35, 0.35, 0.75, 0.4), (0.1, -0.45, 0.55, 0.35))):
