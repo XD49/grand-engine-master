@@ -1428,3 +1428,7 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 311 (12-22)
 - ANIM-1o 5c0923bf4 (Coder 5): real camera rides him (worst frame 230-396 cm -> 1.3-10.8; wall-down let-go 16.7), in picture 16 of 18 runs; capsule pushed clear of blocks; cut windows earlier (box 0.12 s, to top 2.32 s); let-go/cut limbs 6.5-13.7 cm; right-hand plant fades before elbow locks. Red: wall up foot 3.5; climb-down foot slide 8.1 (new, from the push clear of the wall); wall-down + freehang let-go out of picture 0.05 s. Main-scene camera proof weak. Lead saw wall-up sheet: in picture. Coder 2 ordered to merge + repeat windowed check. Not on laptop until Coder 2 confirms.
+
+## Update 312 (12-22)
+- Laptop siege-join = 5c0923bf4 (ANIM-1o). Coder 2 windowed: CAMERA FIXED (whole climbs 0.5-1.7 cm/frame, in picture; main scene unchanged); wall-down cut no longer enters the wall; box leg flick gone; climb-down slide faint. WORSE: climb-to-top right hand now waves in the air from 1.2 s (my release call). Also: late box cut pops 53 cm; S on box counted as cut; walking off the far side after a cut moves camera 97 cm; left hand 15.6.
+- ANIM-1p ordered from Coder 5: 3-way bench switch for the hand (plant full / release / low hand on the wall), cut pops at all times, S = let go, far-side fall camera cause, etc. Director to pick the hand setting by eye; proper fix = lip/rail on ledges or new clip (his + Art call).
