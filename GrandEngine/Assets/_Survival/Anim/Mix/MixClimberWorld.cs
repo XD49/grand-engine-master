@@ -27,7 +27,7 @@ namespace GE.Survival.AnimMix
                 q.HandY = (x, z) => { float firm = FirmY != null ? FirmY(x, z) : Player.SupportHeight(x, z), top = SnowTopY != null ? SnowTopY(x, z) : firm; return Mathf.Max(firm, top - S.ledge.handSink); };
                 Mix.HandSurface = WorldHand; Mix.ClimbTopY = p => {   // the real top under the hand (a hand still out in front of the edge: the top just past the edge, on its own side of him)
                     if (!LastLedge.Ok) return float.NaN; var L = LastLedge; float inD = Vector3.Dot(p - L.Crest, L.Into); var x = inD < 0.05f ? p + L.Into * (0.05f - inD) : p; x.y = L.Crest.y + 0.5f;
-                    return LedgeFind.Down(q, x, 1f, out var top, out var tn, out _, true) && Vector3.Angle(tn, Vector3.up) <= q.TopMaxDeg + 10f ? top.y : float.NaN; }; Mix.ClimbFloor = p => LedgeFind.Down(q, p + Vector3.up * 0.45f, 1.3f, out var f, out _, out _) ? f.y : p.y - 2f;
+                    return LedgeFind.Down(q, x, 1f, out var top, out var tn, out _, true) && Vector3.Angle(tn, Vector3.up) <= q.TopMaxDeg + 10f ? top.y : float.NaN; }; Mix.FaceDepth = (p, into) => { if (!LedgeFind.Ray(q, p - into * 1f, into, 1f, out var fh) || fh.normal.y >= 0.5f || !LedgeFind.Ray(q, p + Vector3.up * 4f, Vector3.down, 4f, out var th)) return 0f; return (1f - fh.distance) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.2f, th.point.y - p.y)); }; Mix.ClimbFloor = p => LedgeFind.Down(q, p + Vector3.up * 0.45f, 1.3f, out var f, out _, out _) ? f.y : p.y - 2f;
             }
             var cl = Body && Body.Settings ? Body.Settings.climb : null; q.R = S.ledge;
             q.HandsFromDeg = cl != null && cl.handsFromDeg > 0f ? cl.handsFromDeg : 42f; float handsTo = cl != null && cl.handsFromDeg > 0f ? cl.handsToDeg : 45f;

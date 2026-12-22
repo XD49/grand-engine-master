@@ -112,7 +112,7 @@ namespace GE.Survival.Playground.EditorTools
         }
         sealed class Res
         {
-            public string Note = "", OutNote = ""; public bool Started, Stuck, InBlock, Grounded; public float Secs, BackS, CamDeg, BackDeg, SquareDeg = -1f, WalkedCm = -1f, HandErr, SlideCm, CamCm, OutS, Hip, HipV, JumpCm, InCm, InS; public string JumpAt = "", InAt = "", JumpDbg = ""; public bool Held; public string HipAt = ""; public int HandMiss; public string HandAt = ""; public Vector3 End;
+            public float LegCm, LegS, HangLegCm; public string HangLegAt = ""; public string LegAt = ""; public string Note = "", OutNote = ""; public bool Started, Stuck, InBlock, Grounded; public float Secs, BackS, CamDeg, BackDeg, SquareDeg = -1f, WalkedCm = -1f, HandErr, SlideCm, CamCm, OutS, Hip, HipV, JumpCm, InCm, InS; public string JumpAt = "", InAt = "", JumpDbg = ""; public bool Held; public string HipAt = ""; public int HandMiss; public string HandAt = ""; public Vector3 End;
         }
         static void Still(string name, int n, bool side = false)
         {
@@ -150,6 +150,11 @@ namespace GE.Survival.Playground.EditorTools
                 if (M.ClimbNow != null) into = Quaternion.Euler(0f, M.ClimbYaw, 0f) * M.ClimbNow.into; into.y = 0f; if (into.sqrMagnitude < 0.01f) return; into.Normalize(); float worst = 0f; string who = "";
                 foreach (int i in body) { if (!parts[i]) continue; var p = parts[i].position; if (LedgeFind.Ray(q, p - into * 1f, into, 1f, out var hit) && 1f - hit.distance > worst) { worst = 1f - hit.distance; who = partN[i]; } }
                 if (worst > 0.05f) r.InS += Time.deltaTime; if (worst * 100f > r.InCm) { r.InCm = worst * 100f; r.InAt = $"{who} at {t:0.00} s ({where})"; }
+                // ANIM-3: his knees and toes against the shape (the hang's legs were made for a ledge with nothing under it). Behind a face of it and under its top: inside
+                float legs = 0f; string leg = "";
+                for (int i = 4; i <= 7; i++) { if (!parts[i]) continue; var p = parts[i].position; if (LedgeFind.Ray(q, p - into * 1f, into, 1f, out var hit) && hit.normal.y < 0.5f /* a face, not a tilted top he stands on */ && 1f - hit.distance > legs && LedgeFind.Ray(q, p + Vector3.up * 4f, Vector3.down, 4f, out var over) && over.point.y - p.y > 0.08f /* on the top, a toe or a kneeling knee is in it by its own bone: not a leg in the wall */) { legs = 1f - hit.distance; leg = partN[i]; } }
+                if (legs > 0.05f) r.LegS += Time.deltaTime; if (legs * 100f > r.LegCm) { r.LegCm = legs * 100f; r.LegAt = $"{leg} at {t:0.00} s ({where})"; }
+                if (M.ClimbNow != null && (M.ClimbNow.name.Contains("freehang") || M.ClimbNow.name.Contains("braced")) && legs * 100f > r.HangLegCm) { r.HangLegCm = legs * 100f; r.HangLegAt = $"{leg} at {t:0.00} s ({where})"; }
             }
             while ((M.Climbing || M.ClimbExiting) && t < 16f)
             {
@@ -167,14 +172,14 @@ namespace GE.Survival.Playground.EditorTools
             if (shots != null) Still(shots, shot);
         }
         static string Line(string name, Res r) => !r.Started ? $"{name,-42} | NO START: {r.Note}"
-            : $"{name,-42} | {r.Secs,5:0.00} s | hands off the surface {r.HandErr,5:0.0} cm, {r.HandMiss,3} not planted | hips lowered {-r.Hip * 100f,4:0} cm, {r.HipV * 100f,4:0.0} cm a frame at most | biggest move in a frame {r.JumpCm,5:0.0} cm ({r.JumpAt}) | in the shape {r.InCm,4:0.0} cm, {r.InS:0.00} s{(r.InCm > 5f ? " (" + r.InAt + ")" : "")}{(r.OutNote != "" ? " | " + r.OutNote : "")} | slides after {r.SlideCm,4:0.0} cm | camera {r.CamCm,5:0.0} cm and {r.CamDeg,4:0.0} deg a frame, out of picture {r.OutS:0.00} s, ends {r.BackDeg,3:0} deg off his back{(r.SquareDeg >= 0f ? $", {r.SquareDeg:0} deg off square to the wall" : "")} | control back {r.BackS:0.00} s{(r.WalkedCm >= 0f ? $", then {r.WalkedCm:0} cm on with the key held" : "")} | ends {r.End.y,5:0.00} m up{(r.InBlock ? " IN THE BLOCK" : "")}{(r.Stuck ? " STUCK" : "")} | {r.Note}{(r.Hip < -0.1f ? " | hips: " + r.HipAt : "")}{(r.HandErr > 10f ? " | worst hand: " + r.HandAt : "")}{(r.JumpCm > 15f ? " | JUMP " + r.JumpDbg : "")}";
+            : $"{name,-42} | {r.Secs,5:0.00} s | hands off the surface {r.HandErr,5:0.0} cm, {r.HandMiss,3} not planted | hips lowered {-r.Hip * 100f,4:0} cm, {r.HipV * 100f,4:0.0} cm a frame at most | biggest move in a frame {r.JumpCm,5:0.0} cm ({r.JumpAt}) | in the shape {r.InCm,4:0.0} cm, {r.InS:0.00} s{(r.InCm > 5f ? " (" + r.InAt + ")" : "")} | knees and toes in it {r.LegCm,4:0.0} cm, {r.LegS:0.00} s{(r.LegCm > 5f ? " (" + r.LegAt + ")" : "")}{(r.OutNote != "" ? " | " + r.OutNote : "")} | slides after {r.SlideCm,4:0.0} cm | camera {r.CamCm,5:0.0} cm and {r.CamDeg,4:0.0} deg a frame, out of picture {r.OutS:0.00} s, ends {r.BackDeg,3:0} deg off his back{(r.SquareDeg >= 0f ? $", {r.SquareDeg:0} deg off square to the wall" : "")} | control back {r.BackS:0.00} s{(r.WalkedCm >= 0f ? $", then {r.WalkedCm:0} cm on with the key held" : "")} | ends {r.End.y,5:0.00} m up{(r.InBlock ? " IN THE BLOCK" : "")}{(r.Stuck ? " STUCK" : "")} | {r.Note}{(r.Hip < -0.1f ? " | hips: " + r.HipAt : "")}{(r.HandErr > 10f ? " | worst hand: " + r.HandAt : "")}{(r.JumpCm > 15f ? " | JUMP " + r.JumpDbg : "")}";
         static void Check(string name, Res r, bool mustStart, float topY = float.NaN, bool camera = true)
         {
             if (!r.Started) { if (mustStart) fails.Add($"{name}: did not start ({r.Note})"); return; }
             if (r.Stuck) fails.Add($"{name}: never ended"); if (r.InBlock) fails.Add($"{name}: ends inside the shape");
             if (!float.IsNaN(topY) && Mathf.Abs(r.End.y - topY) > 0.2f) fails.Add($"{name}: ends {r.End.y:0.00} m up, the place he should stand is {topY:0.00} m");
             if (r.HandErr > 10f) fails.Add($"{name}: a hand {r.HandErr:0.0} cm off the real surface (limit 10)"); if (r.SlideCm > 3f) fails.Add($"{name}: slides {r.SlideCm:0.0} cm after the hand-back (limit 3)");
-            if (r.JumpCm > 15f) fails.Add($"{name}: {r.JumpAt} moves {r.JumpCm:0.0} cm in one frame (limit 15)"); if (r.InCm > 10f) fails.Add($"{name}: {r.InAt} is {r.InCm:0.0} cm inside the shape, over 5 cm for {r.InS:0.00} s (limit 10 cm)"); if (r.Held && r.OutNote.StartsWith("let go")) fails.Add($"{name}: the held key let go ({r.OutNote})");
+            if (r.JumpCm > 15f) fails.Add($"{name}: {r.JumpAt} moves {r.JumpCm:0.0} cm in one frame (limit 15)"); if (r.HangLegCm > 5f) fails.Add($"{name}: {r.HangLegAt} is {r.HangLegCm:0.0} cm inside the face in a hang (limit 5 cm)"); if (r.InCm > 10f) fails.Add($"{name}: {r.InAt} is {r.InCm:0.0} cm inside the shape, over 5 cm for {r.InS:0.00} s (limit 10 cm)"); if (r.Held && r.OutNote.StartsWith("let go")) fails.Add($"{name}: the held key let go ({r.OutNote})");
             if (camera && r.CamCm > 15f) fails.Add($"{name}: the real camera moves {r.CamCm:0.0} cm in a frame (limit 15)"); if (camera && r.OutS > 0f) fails.Add($"{name}: out of the picture {r.OutS:0.00} s");
             if (camera && r.CamDeg > 12f) fails.Add($"{name}: the view turns {r.CamDeg:0.0} deg in one frame (limit 12)"); if (r.SquareDeg > 10f) fails.Add($"{name}: he or the view ends {r.SquareDeg:0} deg off square to the wall (limit 10)"); if (camera && r.BackDeg > 30f) fails.Add($"{name}: the camera ends {r.BackDeg:0} deg off his back (limit 30)");
         }

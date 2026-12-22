@@ -434,6 +434,7 @@ MonoBehaviour:
   climbTopTilt: 1
   climbHoldInJoin: 1
   climbKneeKeep: 1
+  climbLegsOut: 1
   climbHipsUp: 1
   handsClips: 1
   handsRunSpeed: 0.51961374

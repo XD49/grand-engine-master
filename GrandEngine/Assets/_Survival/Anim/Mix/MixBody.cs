@@ -116,6 +116,20 @@ namespace GE.Survival.AnimMix
         public delegate bool HandSurfaceFn(Vector3 model, int kind, bool right, out Vector3 real); public HandSurfaceFn HandSurface; public System.Func<Vector3, float> ClimbTopY; float warpL, warpR, warpVL, warpVR; public float HandWarp(bool right) => right ? warpR : warpL; public int HandMiss { get; private set; }
         /// <summary>ANIM-2 (world): the surface under a toe in a climb, m; a toe under it is lifted onto it</summary>
         public System.Func<Vector3, float> ClimbFloor;
+        // ANIM-3: the hang clips' legs were made for a ledge with nothing under it: on a wall a knee went 19-25 cm into the face. A knee, an ankle or a toe behind the real face is put back in front of it
+        // (the thigh, then the shin, then the foot: each turned about its own joint, what it loses into the wall made up downward). A pinned foot is left to its pin.
+        public System.Func<Vector3, Vector3, float> FaceDepth; // the world: how far this point is behind a face, looking this way, m (0 = in front of it or over its top)
+        static Vector3 OutOf(Vector3 v, Vector3 into, float d) { float len = v.magnitude, z = Mathf.Clamp(Vector3.Dot(v, into) - d, -len, len); var across = v - into * Vector3.Dot(v, into) + Vector3.down * 0.1f; return into * z + across.normalized * Mathf.Sqrt(Mathf.Max(0f, len * len - z * z)); }
+        readonly float[] legD = new float[6];
+        void LegOut(Pin k, Transform up, Transform lo, Transform ft, Transform toe, Vector3 into, int at)
+        {
+            if (!up || !lo || !ft || !toe) return; float w = 1f - Mathf.SmoothStep(0f, 1f, k.W), step = 2f * Time.deltaTime; // a pin taking the foot: the push goes as the pin comes; no push comes faster than 2 m/s or goes faster than 1 (18 cm in a frame as a pin took hold)
+            float D(int i, Vector3 p, float r) { float want = FaceDepth(p + into * r, into); legD[at + i] = Mathf.MoveTowards(legD[at + i], want, want < legD[at + i] ? step * 0.5f : step); return legD[at + i] * w; }
+            float d = D(0, lo.position, 0.07f); if (d > 0.002f) { var v = lo.position - up.position; up.rotation = Quaternion.FromToRotation(v, OutOf(v, into, d)) * up.rotation; }
+            d = D(1, ft.position, 0.05f); if (d > 0.002f) { var v = ft.position - lo.position; var r = ft.rotation; lo.rotation = Quaternion.FromToRotation(v, OutOf(v, into, d)) * lo.rotation; ft.rotation = r; }
+            d = climb.name == "climb braced to crouch" ? 0f /* on the way over the top the foot is not turned (a toe 16.7 cm in a frame) */ : D(2, toe.position, 0.03f); if (d > 0.002f) { var v = toe.position - ft.position; ft.rotation = Quaternion.FromToRotation(v, OutOf(v, into, d)) * ft.rotation; }
+        }
+        void LegsOut() { if (climb == null || FaceDepth == null || !Settings.climbLegsOut || !(climb.name.Contains("freehang") || climb.name.Contains("braced")) /* the hangs only: on the mantle and the wall climb the push threw a toe or a knee 18-22 cm in a frame */) { for (int i = 0; i < 6; i++) legD[i] = Mathf.MoveTowards(legD[i], 0f, 1.5f * Time.deltaTime); return; } var into = climbRot * climb.into; into.y = 0f; if (into.sqrMagnitude < 0.01f) return; into.Normalize(); LegOut(pinL, upL, loL, ftL, toeL, into, 0); LegOut(pinR, upR, loR, ftR, toeR, into, 3); }
         /// <summary>ANIM-2: 0..1 how far he is into the hands-on-the-ground state (the host tells it; the pose's clips are not in the set yet: the slot only puts the rifle away)</summary>
         public float HandsW;
         // ANIM-2: the hands state's own layer (all fours): its weight follows HandsW (the slope's share), the loop follows the walker's speed, the body is tilted to the slope
@@ -740,6 +754,7 @@ namespace GE.Survival.AnimMix
                     HandPlants(); if (handL) tr1 += $" plants handL {V(handL.position)}";
                     Pins(); if (loL && loR) tr1 += $" pins kneeL {V(loL.position)} kneeR {V(loR.position)} toeL {V(toeL.position)} toeR {V(toeR.position)} pinTo {V(pinL.To)} {V(pinR.To)} T {pinL.T:0.00}/{pinL.Dur:0.00} {pinR.T:0.00}/{pinR.Dur:0.00} ask {askL * 100f:0}/{askR * 100f:0}";
                     if (climb != null && ClimbFloor != null) { FloorFoot(pinL, upL, loL, ftL, toeL, hmL, true); FloorFoot(pinR, upR, loR, ftR, toeR, hmR, false); } else askL = askR = askVL = askVR = 0f;
+                    LegsOut();
                     if (climb != null || climbW > 0f) { if (gunBoxes == null) GunDepths(); ClimbRifle(); if (climb != null && RifleOn) GunDepths(); }
                     else Rifle.SetPositionAndRotation(handR.TransformPoint(s.gripPos), handR.rotation * s.gripRot);
                 }
