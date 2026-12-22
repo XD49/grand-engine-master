@@ -29,3 +29,5 @@ metadata:
 **12-23, amended minutes later:** "1m jump can look too floaty, so I want to try add just more air time first" -> height STAYS 0.51 m, default air time ~0.65 s (soft top); both sliders still in the panel so he can try 1 m himself.
 
 **12-23 verdict on 6b90ad184 (played by hand):** "overall it is a lot better now". Two asks: (1) fall / tumble animation "a bit too funny", wants other choices -> Lead fetched 6 Mixamo clips into Coder 6 worktree fall2/ (Falling A, Falling B, Falling Down, Falling Back Death, Standing Up, Stand Up), Coder 6 builds a live clip picker in the Tab panel; (2) turning from the ledge into the climb-down hold (gear on, face 90) the legs push out from the wall for a moment -> Coder 6.
+
+**12-23 DECIDED (director):** jump across a gap and catch the far ledge with the hands when the jump falls short: "yes it felt intuitive to have it". Bare hands, automatic catch, then the normal pull-up. Ordered from Coder 5 (after the jump air-time sha).
