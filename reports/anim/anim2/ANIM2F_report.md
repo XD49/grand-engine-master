@@ -60,3 +60,21 @@ No public method changed. LedgeFind untouched. New: `MixClimber.NarrowHold` (boo
 - Scramble: lanes 35/40 turn-back toe 18-19 cm, lane 45 foot of the slope toe 27 cm, the three lane 45 lines above, rock tall back toe.
 - RockSlot_Waist left side: left hand 16.5 cm at 0.10 s.
 - Not touched: rifle jump on box climb, letting go of 'climb drop to freehang', bench 'climb wall down' start, toe/knee snap at a wall before Space, walker pushed under the hull wing plate, land bank refusal note.
+
+## ANIM-2f2 (2026-12-22): walking off the top of face 65, W held into the low rocks
+
+Gaps first:
+- Going over the edge of face 65 a toe still moves 15-22 cm in one frame (7 lines) and is 20-31 cm inside the block for 0.15-0.28 s.
+- W held into the rocks: toe 16 cm in a frame on Waist front and back (limit 15); 1p6m back toe 19 cm inside for 2.0 s.
+- New red: '2d rock tall back, down (backing)' toe 18.8 cm in a frame.
+- The stop was reproduced only by letting W go at the edge (held W never stopped him here, on this code or on f42696e46). Not eye-checked with real hands on the laptop.
+- Face 65 in the gate is a copy built by the gate (the real one is on Coder 6's branch).
+
+Full playground gate: 115 red before, 125 after. The new section 8 (22 lines) adds 10 of them; without it 115 -> 115 (one 2d line gone, one new). Bench gate 15 items before and after. ClimbTests 9/9.
+
+What was wrong and what changed:
+- (a) A face of a shape steeper than the hands top held him: the move rules slide him only on the land's height map. Let go of W just past the edge, he stood on the 65 deg face on his hands, and W crept him down at the hands speed (0.6 m in 2.5 s). Now he slides down the fall line of any shape's face steeper than hands top + 2 deg (MixClimberWorld; `ledge.steepSlideOverDeg`). No hands state at a top's edge when his middle is just over such a face. Before: left 0.3-0.8 m under the top on 3 of 6 lines and still 4.6-5.7 m up after 2.5 s of W on all 6. After: at the foot on 4 of 6, on the top on 2 (let go before the edge), and W takes him down on all 6.
+- (b) A foot was lifted in full onto whatever was under its toe, so a toe that crossed a rock's steep side went 40 cm up in a frame. Now a face steeper than 55 deg is a wall for a foot (`footWallDeg`), the lift is eased at 3 m/s (`footRiseMs`), and while he is walked a toe is kept out of walls. Most in a frame: 39-43 cm on 8 of 12 rock sides before, 9.5-16.2 cm after.
+- Gate section 8: a limb's move is counted over his own move; inside-the-shape is the less of under-the-top and behind-the-side.
+
+New public members: MixClimber `SteepSlide` (set false by a climb that holds him on such a face, for Coder 6's gear climb) and `SteepSliding`.

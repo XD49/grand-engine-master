@@ -92,12 +92,32 @@ namespace GE.Survival.AnimMix
         }
         float viewLeft; bool downBraced;
         readonly object handsKey = new object(); public float HandsCap { get; private set; } = 1f;
+        /// <summary>2f: he slides down a shape's face that is steeper than the hands top. A climb that holds him on such a face (gear) turns this off while it does.</summary>
+        public bool SteepSlide = true; public bool SteepSliding { get; private set; } float steepV; readonly RaycastHit[] steepHits = new RaycastHit[8];
         void WorldTick()
         {
             if (Act) Act.InputOn = false; // one key, one reader: this driver takes Space and Left Ctrl, and hands the dive on
             var Q = Query(); float dt = Time.deltaTime; bool busy = Mix.Climbing || Mix.ClimbExiting;
             // the hands state comes in with the slope (it does not switch): from handsBlendDeg under the move rules' hands-from angle, in full at it
             SlopeDeg = LedgeFind.Ray(Q, Player.transform.position + Vector3.up * 0.6f, Vector3.down, 1.6f, out var gh) ? Vector3.Angle(gh.normal, Vector3.up) : 0f;
+            // 2f: a face of a shape steeper than the hands top holds nobody (the move rules slide him only on the land's own height map): let go of W just
+            // over the edge of a 65 deg face he stood on it on his hands, legs in the block, and W crept him down at the hands speed. He slides down its fall line.
+            {
+                var mv = Body && Body.Settings ? Body.Settings : null; float top = mv != null && mv.climb.handsFromDeg > 0f ? mv.climb.handsToDeg : 50f;
+                /* what his capsule rests on (its rim: the ray under his middle reads the flat ground when he is left on the rim at a face's foot) */ float rad = Player.Controller.radius; var from = Player.transform.position + Vector3.up * (rad + 0.3f); float restDeg = 0f, restD = 9f; var restN = Vector3.up; Collider restC = null;
+                int rn = Physics.SphereCastNonAlloc(from, rad * 0.95f, Vector3.down, steepHits, 0.3f + 0.12f, ~0, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < rn; i++) { var c = steepHits[i].collider; if (!c || c.transform.IsChildOf(Player.transform) || c.transform.IsChildOf(Mix.transform) || steepHits[i].distance <= 0f || steepHits[i].distance >= restD) continue; restD = steepHits[i].distance; restN = steepHits[i].normal; restC = c; }
+                if (restC) restDeg = Vector3.Angle(restN, Vector3.up);
+                bool steep = SteepSlide && !busy && S.ledge.steepSlideOverDeg > 0f && restC && restDeg >= top + S.ledge.steepSlideOverDeg && restDeg < 89f && !LedgeFind.IsTerrain(restC);
+                if (steep)
+                {
+                    float sin = Mathf.Sin(restDeg * Mathf.Deg2Rad), acc = mv != null ? mv.slope.slideAccel : 6f, max = mv != null ? mv.slope.slideTop : 9f;
+                    steepV = Mathf.Min(max, Mathf.Max(steepV, 0.5f) + acc * sin * dt); var down = Vector3.ProjectOnPlane(Vector3.down, restN).normalized;
+                    Player.Controller.Move(down * steepV * dt); SteepSliding = true; SlopeDeg = 0f; /* no hands state on it */
+                }
+                else { steepV = 0f; SteepSliding = false; }
+                /* at the edge of a top, his middle just over a face nobody can be on: he is on what his capsule rests on (he was on his hands there, bent over the edge) */ if (!steep && SlopeDeg >= top + S.ledge.steepSlideOverDeg && S.ledge.steepSlideOverDeg > 0f && !LedgeFind.IsTerrain(gh.collider)) SlopeDeg = Mathf.Min(SlopeDeg, restDeg);
+            }
             float want = busy || !Player.Grounded ? 0f : Body && Body.Hands ? 1f : Mathf.InverseLerp(Q.HandsFromDeg - S.ledge.handsBlendDeg, Q.HandsFromDeg, SlopeDeg);
             HandsW = Mathf.MoveTowards(HandsW, want, dt / Mathf.Max(0.02f, S.ledge.handsS)); Mix.HandsW = HandsW;
             // ANIM-2d: his hands and feet are set on the real surface (colliders, and the height grid at the height he stands on)

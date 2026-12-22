@@ -836,13 +836,36 @@ namespace GE.Survival.AnimMix
             if (!s.lockFeet) { lockL.Planted = lockR.Planted = false; }
             Vector3 tl = toeL.position + ol, tr = toeR.position + orr;
             float gl = bodyY, gr = bodyY;
-            if (s.groundFeet) { gl = GroundAt(tl.x, tl.z, bodyY + 0.6f); gr = GroundAt(tr.x, tr.z, bodyY + 0.6f); }
+            bool wallL = false, wallR = false; if (s.groundFeet) { gl = FootGround(tl, bodyY, out wallL); gr = FootGround(tr, bodyY, out wallR); }
             float hipWant = s.groundFeet ? Mathf.Clamp(bodyY - Mathf.Min(gl, gr), 0f, s.maxHipDrop) : 0f;
             hip = Mathf.Lerp(hip, hipWant, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, s.hipDampS))); HipDrop = hip;
             hips.position += Vector3.down * hip * feetW;
             // a foot goes up onto its step in full, down only as far as the hips let it (the trailing foot on a stair pushes off, it does not reach back down)
-            Place(upL, loL, ftL, pl + ol + Vector3.up * (Mathf.Clamp(gl - bodyY, -hip - 0.04f, 0.35f)), rl, lockL, bodyY, gl);
-            Place(upR, loR, ftR, pr + orr + Vector3.up * (Mathf.Clamp(gr - bodyY, -hip - 0.04f, 0.35f)), rr, lockR, bodyY, gr);
+            // 2f: the foot's way up onto its ground and its way back out of a wall are eased (footRiseMs): the ground under a toe that swings over the side of a rock is 40 cm higher from one frame to the next
+            float step = s.footRiseMs > 0f ? s.footRiseMs * dt : 9f; if (Time.frameCount != feetFrame + 1) { step = 9f; footOutL = footOutR = Vector3.zero; } /* the first frame his feet are set again (after a climb): no easing from where they were before it */ feetFrame = Time.frameCount;
+            footUpL = Mathf.MoveTowards(footUpL, Mathf.Clamp(gl - bodyY, -hip - 0.04f, 0.35f), step); footUpR = Mathf.MoveTowards(footUpR, Mathf.Clamp(gr - bodyY, -hip - 0.04f, 0.35f), step);
+            bool walls = s.groundFeet && s.footWallDeg > 0f, walked = Walker.Move.sqrMagnitude > 0.01f; /* only while he is walked: a foot that stands (after a climb down, toes at the wall) is not slid over the ground */ if (walls && !walked) goto feetPlace; /* asked for every toe: a toe well inside a steep side has no top over it within the ground ray's reach, so the ground under it reads as plain ground */ footOutL = Vector3.MoveTowards(footOutL, walls ? OutOfWall(upL, tl + Vector3.up * footUpL) : Vector3.zero, step); footOutR = Vector3.MoveTowards(footOutR, walls ? OutOfWall(upR, tr + Vector3.up * footUpR) : Vector3.zero, step);
+            feetPlace:
+            Place(upL, loL, ftL, pl + ol + footOutL + Vector3.up * footUpL, rl, lockL, bodyY, gl);
+            Place(upR, loR, ftR, pr + orr + footOutR + Vector3.up * footUpR, rr, lockR, bodyY, gr);
+        }
+        float footUpL, footUpR; Vector3 footOutL, footOutR; int feetFrame = -9;
+        // 2f: the ground a foot may stand on. A face steeper than footWallDeg, or a top more than a step over his feet, is a wall: the foot is not lifted onto it (W held into a rock: the toe went 40 cm up its side in a frame and stood inside it)
+        float FootGround(Vector3 toe, float bodyY, out bool wall)
+        {
+            wall = false; float g = Ground != null ? Ground(toe.x, toe.z) : Walker.transform.position.y; Vector3 nrm = Vector3.up; bool col = false;
+            int n = Physics.RaycastNonAlloc(new Vector3(toe.x, bodyY + 0.6f, toe.z), Vector3.down, hits, 1.6f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) { var c = hits[i].collider; if (!c || c.transform.IsChildOf(Walker.transform)) continue; if (hits[i].point.y > g) { g = hits[i].point.y; nrm = hits[i].normal; col = true; } }
+            var s = Settings; if (col && s.footWallDeg > 0f && Vector3.Angle(nrm, Vector3.up) > s.footWallDeg /* by its angle only: a top over his feet is his ground in the last blend of a climb, as before */) { wall = true; return bodyY; }
+            return g;
+        }
+        // how far the toe has to come back toward his hip to be outside the wall it is in (level, along the line from the hip joint)
+        Vector3 OutOfWall(Transform up, Vector3 toe)
+        {
+            var o = up.position; o.y = toe.y + 0.06f; var d = toe - o; d.y = 0f; float len = d.magnitude; if (len < 0.02f) return Vector3.zero; d /= len; const float keep = 0.07f;
+            int n = Physics.RaycastNonAlloc(o, d, hits, len + keep, ~0, QueryTriggerInteraction.Ignore); float near = 9f;
+            for (int i = 0; i < n; i++) { var c = hits[i].collider; if (!c || c.transform.IsChildOf(Walker.transform)) continue; if (Vector3.Angle(hits[i].normal, Vector3.up) <= Settings.footWallDeg) continue; /* ground that rises in front of the toe is not a wall */ near = Mathf.Min(near, hits[i].distance); }
+            return near > len + keep ? Vector3.zero : -d * Mathf.Min(len, len + keep - near);
         }
         void Place(Transform up, Transform lo, Transform foot, Vector3 goal, Quaternion rot, FootLock k, float bodyY, float g)
         {

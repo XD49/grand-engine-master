@@ -17,21 +17,21 @@ namespace GE.Survival.Playground.EditorTools
         {
             readonly PlaygroundHost h; readonly LedgeFind.Query q; readonly Transform[] b; readonly Vector3[] prev; bool have; string trPrev = "";
             static readonly string[] Name = { "left hand", "right hand", "left toe", "right toe", "left knee", "right knee", "hips", "head" };
-            public float T, Jump, In, InS, StillS, HandsS; public string JumpAt = "", InAt = "", Dbg = ""; public Vector3 StillAt; Vector3 last; int dbgN;
+            public float T, Jump, In, InS, StillS, HandsS; public string JumpAt = "", InAt = "", Dbg = ""; public Vector3 StillAt; Vector3 last, wPrev; int dbgN;
             public WalkMeas(PlaygroundHost host)
             {
                 h = host; var a = h.Mix.Anim; q = h.Climber.Query(); last = h.Player.transform.position;
                 b = new[] { a.GetBoneTransform(HumanBodyBones.LeftHand), a.GetBoneTransform(HumanBodyBones.RightHand), a.GetBoneTransform(HumanBodyBones.LeftToes), a.GetBoneTransform(HumanBodyBones.RightToes), a.GetBoneTransform(HumanBodyBones.LeftLowerLeg), a.GetBoneTransform(HumanBodyBones.RightLowerLeg), a.GetBoneTransform(HumanBodyBones.Hips), a.GetBoneTransform(HumanBodyBones.Head) };
                 prev = new Vector3[b.Length];
             }
-            float Depth(Vector3 p) => LedgeFind.Ray(q, p + Vector3.up * 1.5f, Vector3.down, 3f, out var hit) ? Mathf.Max(0f, -Vector3.Dot(p - hit.point, hit.normal)) : 0f;
+            float Depth(Vector3 p) { /* how far a bone is inside a shape: the less of how far under its top it is and how far behind its side, seen from his own axis (a toe that stands on a low shoulder of a rock is not inside it) */ float under = LedgeFind.Ray(q, p + Vector3.up * 1.5f, Vector3.down, 3f, out var top) ? Mathf.Max(0f, top.point.y - p.y) : 0f; if (under <= 0f) return 0f; var o = h.Player.transform.position; o.y = Mathf.Clamp(p.y, o.y + 0.35f, o.y + 1.5f); var d = p - o; float len = d.magnitude; return len > 0.02f && LedgeFind.Ray(q, o, d / len, len, out var hit) ? Mathf.Min(under, len - hit.distance) : 0f; }
             public void Step(bool keyDown)
             {
-                float dt = Time.deltaTime; T += dt; float deep = 0f; string who = "";
+                float dt = Time.deltaTime; T += dt; float deep = 0f; string who = ""; var wNow = h.Player.transform.position; var wMove = have ? wNow - wPrev : Vector3.zero; wPrev = wNow; /* a limb's move in a frame is counted over his own move (a fall or a slide is not a jump of a limb) */
                 for (int i = 0; i < b.Length; i++)
                 {
                     var p = b[i].position;
-                    if (have && i < 6) { float d = (p - prev[i]).magnitude * 100f; if (d > Jump) { Jump = d; JumpAt = $"{Name[i]} at {T:0.00} s"; } if (d > 15f && dbgN < 2) { dbgN++; Dbg += $"\n      {Name[i]} {d:0.0} cm at {T:0.00} s | before: {trPrev}\n      | at: {h.Mix.Trace}"; } }
+                    if (have && i < 6) { float d = (p - prev[i] - wMove).magnitude * 100f; if (d > Jump) { Jump = d; JumpAt = $"{Name[i]} at {T:0.00} s"; } if (d > 15f && dbgN < 2) { dbgN++; Dbg += $"\n      {Name[i]} {d:0.0} cm at {T:0.00} s | before: {trPrev}\n      | at: {h.Mix.Trace}"; } }
                     prev[i] = p; if (i >= 2) { float u = Depth(p); if (u > deep) { deep = u; who = Name[i]; } }
                 }
                 have = true; trPrev = h.Mix.Trace;
@@ -92,6 +92,18 @@ namespace GE.Survival.Playground.EditorTools
                 var m = new WalkMeas(h); string nm = "2f real keys: W" + (run ? " and Left Shift" : "") + " off the top of face 65, down its face"; yield return WalkKeys(h, new Vector3(foot.x, 6f, foot.z + run0 + 1.5f), 180f, 5f, m, run);
                 var p = w.transform.position; WalkLine(h, nm, m, $"ends {p.y:0.00} m up, {foot.z + run0 - p.z:0.00} m past the edge");
                 if (p.y > 0.3f && p.y < 5.7f) fails.Add($"{nm}: he ends {p.y:0.00} m up on the face (stopped {m.StillS:0.0} s with the key down at {6f - m.StillAt.y:0.00} m under the top): neither on the top nor at the foot");
+            }
+            // the key let go as he goes over the edge (stepped off slowly): he must not be left standing on the face, and W must take him on
+            for (int k = 0; k < 6; k++)
+            {
+                float past = -0.1f + 0.1f * k, edge = foot.z + run0; var m = new WalkMeas(h); string nm = $"2f W let go {past * 100f:0} cm past the edge of face 65";
+                h.Input.enabled = false; w.Move = Vector2.zero; w.Teleport(new Vector3(foot.x, 6.05f, edge + 1f), 180f); h.Camera.ResetView(180f); yield return Frames(40);
+                float t = 0f; while (t < 3f && w.transform.position.z > edge - past) { t += Time.deltaTime; w.Yaw = 180f; w.Move = new Vector2(0f, 1f); m.Step(false); yield return null; }
+                w.Move = Vector2.zero; t = 0f; while (t < 3f) { t += Time.deltaTime; m.Step(false); yield return null; } var p1 = w.transform.position;
+                t = 0f; while (t < 2.5f) { t += Time.deltaTime; w.Move = new Vector2(0f, 1f); m.Step(true); yield return null; } w.Move = Vector2.zero; var p2 = w.transform.position;
+                WalkLine(h, nm, m, $"3 s later {p1.y:0.00} m up and {edge - p1.z:0.00} m past the edge (slope under him {h.Climber.SlopeDeg:0} deg); after 2.5 s more of W {p2.y:0.00} m up");
+                if (p1.y > 0.3f && p1.y < 5.9f) fails.Add($"{nm}: he is left standing on the face, {6f - p1.y:0.00} m under the top");
+                if (p2.y > 0.3f) fails.Add($"{nm}: W held 2.5 s more, he is still {p2.y:0.00} m up");
             }
             foreach (var s in PlaygroundYard.Shapes)
             {
