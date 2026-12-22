@@ -108,6 +108,9 @@ namespace GE.Survival.AnimMix
         [Header("CLIMB-1b: the rifle on his back while he climbs")]
         [Tooltip("From the chest, m (right, up, back); and its lean, deg: low and slanted, so it is not between the camera and his head")] public Vector3 stowPos = new Vector3(0.02f, -0.17f, -0.17f);
         public float stowLean = 48f;
+        [Tooltip("CLIMB-2: where the rifle lies along his spine. Its middle this far up from the hips, m")] public float rifleUp = 0.20f;
+        [Tooltip("Its middle this far out from the spine, m")] public float rifleBack = 0.125f;
+        [Tooltip("Its slant across the back, deg: a little, so the barrel passes beside his head")] public float rifleLean = 12f;
 
         [Header("Camera")]
         [Tooltip("CLIMB-1b. The whole body is kept inside this share of the picture's height on the wall; the camera goes back (at most this far, m) and up or down for it, this smoothly, s")] public float camFill = 0.9f;

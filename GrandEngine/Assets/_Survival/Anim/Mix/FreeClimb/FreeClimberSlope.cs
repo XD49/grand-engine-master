@@ -65,15 +65,16 @@ namespace GE.Survival.AnimMix
         }
 
         // the lower the slope, the more he carries his weight on his feet: hips up off it, chest bent down to it, arms bent, the head still up
-        float liftW, downW; Vector3 bowAt; Transform spineB, neckB, chestC; Vector3 Lifted() => N * (S.slopeOut * liftW);
+        float liftW, downW; Vector3 bowAt; Transform spineB, neckB; Vector3 Lifted() => N * (S.slopeOut * liftW);
         void LiftStep(float dt) { float to = S.slope && (Now == Mode.On || Now == Mode.Corner) ? Mathf.InverseLerp(S.bareTo + 2f, SlopeFrom, FaceDeg) : 0f; liftW = Mathf.MoveTowards(liftW, to, dt / 0.35f); }
         void Bow()
         {
-            if (!spineB) { spineB = Mix.Anim.GetBoneTransform(HumanBodyBones.Spine); neckB = Mix.Anim.GetBoneTransform(HumanBodyBones.Neck); if (!neckB) neckB = Mix.Anim.GetBoneTransform(HumanBodyBones.Head); chestC = Mix.Anim.GetBoneTransform(HumanBodyBones.UpperChest); if (!chestC) chestC = Mix.Anim.GetBoneTransform(HumanBodyBones.Chest); }
+            if (!spineB) { spineB = Mix.Anim.GetBoneTransform(HumanBodyBones.Spine); neckB = Mix.Anim.GetBoneTransform(HumanBodyBones.Neck); if (!neckB) neckB = Mix.Anim.GetBoneTransform(HumanBodyBones.Head); }
             float dt = Mathf.Max(1e-4f, Time.deltaTime), v = Vector3.Dot(shown - bowAt, U) / dt; bowAt = shown; downW = Mathf.MoveTowards(downW, v < -0.12f && v > -3f ? 1f : 0f, dt / 0.35f);
             float a = S.slopeBow * liftW * Ease, up = a * 0.8f + S.slopeHead * downW * liftW * Ease; if (!spineB || (Mathf.Abs(a) < 0.05f && up < 0.05f)) return;
-            var ax = Vector3.Cross(U, -N).normalized; var rf = Mix.StowW > 0.5f ? Mix.Rifle : null; var c = chestC ? chestC : spineB; Vector3 rp = default; Quaternion rq = default; if (rf) { rp = c.InverseTransformPoint(rf.position); rq = Quaternion.Inverse(c.rotation) * rf.rotation; }
-            spineB.rotation = Quaternion.AngleAxis(a, ax) * spineB.rotation; if (neckB) neckB.rotation = Quaternion.AngleAxis(-up, ax) * neckB.rotation; if (rf) rf.SetPositionAndRotation(c.TransformPoint(rp), c.rotation * rq); // the rifle stays on the bent back
+            var ax = Vector3.Cross(U, -N).normalized;
+            spineB.rotation = Quaternion.AngleAxis(a, ax) * spineB.rotation;
+            if (neckB) neckB.rotation = Quaternion.AngleAxis(-up, ax) * neckB.rotation;
         }
     }
 }
