@@ -18,7 +18,10 @@ namespace GE.Survival.AnimMix
         /// <summary>How far the slipping boot is from its hold now, m</summary>
         public float SlipNowM { get; private set; }
 
-        float warnDeg, warnT, slipT = 9f, slipWait;
+        float warnDeg, warnT, slipT = 9f, slipWait, swayM;
+        readonly Vector3[] swayTip = new Vector3[4];
+        /// <summary>How far his body sways on the hold now, m each way</summary>
+        public float WarnSwayM => swayM;
         int slipLimb = 3;
 
         void WarnStep(float dt)
@@ -33,6 +36,9 @@ namespace GE.Survival.AnimMix
             WarnStage = st;
             float want = st >= 2 ? S.warnHardDeg : st == 1 ? S.warnDeg : 0f;
             warnDeg = Mathf.MoveTowards(warnDeg, want, Mathf.Max(1f, S.warnHardDeg) * dt / 0.4f);
+            // B19 (the Lead, 12-23: the shake could barely be seen from the game camera): his body sways too, small under warnHardAt, clear under warnSlipAt
+            float sway = st == 3 ? S.warnSwayHardM : st == 2 ? S.warnSwayM : 0f;
+            swayM = Mathf.MoveTowards(swayM, sway, Mathf.Max(0.01f, S.warnSwayHardM) * dt / 0.5f);
             warnT += dt;
             slipT += dt;
             if (st != 3) return;
@@ -49,6 +55,36 @@ namespace GE.Survival.AnimMix
         {
             SlipNowM = 0f;
             if (!bound || Now != Mode.On) return;
+            if (swayM > 0.0005f)
+            {
+                for (int i = 0; i < 4; i++) swayTip[i] = limb[i].C.position;
+                var across = Vector3.Cross(U, N).normalized;
+                float w = warnT * 2f * Mathf.PI;
+                var by = across * (swayM * (0.7f * Mathf.Sin(w * 1.1f) + 0.3f * Mathf.Sin(w * 2.7f + 1f)));
+                by += N * (swayM * 0.5f * Mathf.Sin(w * 0.8f + 2f));
+                by += U * (swayM * 0.4f * Mathf.Sin(w * 1.7f + 0.4f));
+                hips.position += by;
+                // his arms are near their full length on a hold: where a hand would come off it, his body stays that much nearer
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    for (int i = 0; i < 2; i++)
+                    {
+                        var l = limb[i];
+                        float len = (l.B.position - l.A.position).magnitude + (l.C.position - l.B.position).magnitude;
+                        var d = swayTip[i] - l.A.position;
+                        float over = d.magnitude - len * 0.99f;
+                        if (over > 0f) hips.position += d.normalized * over;
+                    }
+                }
+                // hands and toes stay where the hold has them
+                for (int i = 0; i < 4; i++)
+                {
+                    var l = limb[i];
+                    var keep = l.C.rotation;
+                    MixBody.TwoBone(l.A, l.B, l.C, swayTip[i]);
+                    l.C.rotation = keep;
+                }
+            }
             if (warnDeg > 0.01f)
             {
                 for (int i = 0; i < 4; i++)

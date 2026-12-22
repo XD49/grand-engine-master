@@ -14,9 +14,9 @@ namespace GE.Survival.Playground.EditorTools
         static float TopZ(PlaygroundFreeClimb.Face f) => f.Foot.z + 6f / Mathf.Tan(f.Deg * Mathf.Deg2Rad);
         // from the flat top: W to the edge and on; W stays down
         static float spaceT; const float TopMaxS = 2.2f;
-        static IEnumerator OverEdge(Vector3 edge, Vector3 outw, float from = 1.3f)
+        static IEnumerator OverEdge(Vector3 edge, Vector3 outw, float from = 1.3f, bool? gear = null)
         {
-            yield return PutTop(edge - outw * from, outw); Mv(0f, 1f); yield return Go(3f, () => Vector3.Dot(edge - H.Player.transform.position, outw) < 0.45f); spaceT = Time.time; yield return Go(4f, () => F.OnWall || (OnFeet && H.Player.transform.position.y < edge.y - 0.5f));
+            yield return PutTop(edge - outw * from, outw); if (gear.HasValue) F.Gear = gear.Value; /* Put gives him the gear back */ Mv(0f, 1f); yield return Go(3f, () => Vector3.Dot(edge - H.Player.transform.position, outw) < 0.45f); spaceT = Time.time; yield return Go(4f, () => F.OnWall || (OnFeet && H.Player.transform.position.y < edge.y - 0.5f));
         }
         static void Hands(string name) { Log($"   {name}: hands from the edge to the face: farthest {rec.HandFar * 100f:0} cm ({rec.HandAt}), one off for {rec.HandAir:0.00} s while he turns, both off {rec.HandBoth:0.00} s"); if (rec.HandBoth > 0.02f || rec.HandAir > 0.05f) Fail($"{name}: hands in the air (one {rec.HandAir:0.00} s, both {rec.HandBoth:0.00} s, up to {rec.HandFar * 100f:0} cm, {rec.HandAt})"); }
         // Put stands him on the ground: a built top needs him lifted onto it
@@ -39,7 +39,41 @@ namespace GE.Survival.Playground.EditorTools
                     float tOn = Time.time, down = -1f; yield return Go(1.5f, () => { if (down < 0f && F.EdgeW(1) <= 0f) down = Time.time - tOn; return false; }); float took = tOn - spaceT, hid = rec.Hid, off = Mathf.Abs(Mathf.DeltaAngle(H.Camera.Yaw, 0f)); Log($"   {f.Name}: on the face {took:0.00} s after he came to the edge, free to move after {took + down:0.00} s, rock between him and the camera {hid:0.00} s, the view ends {off:0} deg off square"); if (took > TopMaxS || hid > 0.05f || off > 5f) Fail($"from the top, {f.Name}: {took:0.00} s to the face, {hid:0.00} s behind rock, the view {off:0} deg off"); Hands(f.Name); Log($"   {f.Name}: his last hand left the edge {down:0.00} s after he took the face; only then W takes him down"); float y1 = F.Hips.y; Mv(0f, 0f); yield return Go(0.4f); Mv(0f, -1f); yield return Go(1f); float y2 = F.Hips.y; Mv(0f, 1f); yield return Go(15f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f);
                     Log($"   {f.Name}: {F.TopNote}; hips at {y0:0.0} m, W held on {y1:0.0}, S {y2:0.0}"); if (y1 > y0 - 0.1f) Fail($"from the top, {f.Name}: W held did not take him down ({y0:0.00} to {y1:0.00})"); Check($"{f.Name}: from the top, down, up again", rec, 5.8f);
                 }
-                foreach (float h in new[] { 1f, 1.8f, 2.4f, 3.2f }) { var b = PlaygroundYard.Blocks.First(x => x.Row == 0 && Mathf.Abs(x.H - h) < 0.05f); int f0 = H.Body.Falls; yield return OverEdge(new Vector3(b.X, b.H, b.ZFront), Vector3.back, 0.9f); bool on = F.OnWall; Mv(0f, 0f); yield return Go(0.5f); Mv(0f, -1f); yield return Go(8f, () => Settled(0.4f)); Mv(0f, 0f); yield return Go(0.7f); bool fell = H.Body.Falls != f0 && H.Body.LastFallHurt > 0f, tall = h > H.Climber.S.ledge.downFromM; /* from the walker's threshold on, either the hold or the body's own climb down takes him: never a fall that hurts */ Log($"   block {h:0.0} m from its top: {(on ? "took hold" : fell ? "FELL OFF IT, hurt" : tall ? "the body's own climb down" : "walked off it")} ({F.TopNote}), ends at {H.Player.transform.position.y:0.0} m | {rec}"); if (tall ? !on && fell : on) Fail($"block {h:0.0} m from its top: {(on ? "took hold, it is lower than a drop he would take" : "fell off it and was hurt, it is taller than a drop he would take")} ({F.TopNote})"); if (H.Player.transform.position.y > 0.3f) Fail($"block {h:0.0} m from its top: did not get down"); }
+                // B19: who takes a walk-off: under the walker's threshold a plain drop that does not hurt; over it the body's own climb down, the free climb's hold (gear on), or the body's hang and drop (gear off, from 3.2 m)
+                bool gearWas = F.Gear;
+                foreach (var (h, gear) in new[] { (1f, true), (1.4f, true), (1.6f, true), (1.8f, true), (2.4f, true), (3.2f, true), (3.2f, false), (6f, false) })
+                {
+                    Vector3 edge;
+                    if (h > 4f) edge = Edge(f90);
+                    else
+                    {
+                        var b = PlaygroundYard.Blocks.First(x => x.Row == 0 && Mathf.Abs(x.H - h) < 0.05f);
+                        edge = new Vector3(b.X, b.H, b.ZFront);
+                    }
+                    int f0 = H.Body.Falls;
+                    int a0 = H.Climber.AutoDowns;
+                    int d0 = H.Climber.DownFalls;
+                    yield return OverEdge(edge, Vector3.back, 0.9f, gear);
+                    bool on = F.OnWall;
+                    Mv(0f, 0f);
+                    yield return Go(0.5f);
+                    Mv(0f, -1f);
+                    yield return Go(10f, () => Settled(0.4f));
+                    string clip = H.Climber.DownFalls != d0 ? "it turns, hangs and lets go" : H.Climber.AutoDowns != a0 ? "the climb down" : "";
+                    Mv(0f, 0f);
+                    yield return Go(0.7f);
+                    bool fell = H.Body.Falls != f0 && H.Body.LastFallHurt > 0f, tall = h > H.Climber.S.ledge.downFromM;
+                    string who = on ? "the free climb's hold" : clip != "" ? $"the body's own climb ({clip})" : "a plain walk-off";
+                    Log($"   walk-off {h:0.0} m, gear {(gear ? "on" : "off")}: {who}{(fell ? $", a fall of {H.Body.LastDropM:0.00} m that hurt {H.Body.LastFallHurt:0.0}" : ", not hurt")} ({F.TopNote}), ends at {H.Player.transform.position.y:0.0} m | {rec}");
+                    if (!tall && (on || clip != "")) Fail($"walk-off {h:0.0} m, gear {(gear ? "on" : "off")}: {who}, it is lower than a drop he would take");
+                    if (!tall && fell) Fail($"walk-off {h:0.0} m: the plain drop hurt him ({H.Body.LastFallHurt:0.0})");
+                    if (tall && gear && fell && !on) Fail($"walk-off {h:0.0} m, gear on: he fell and was hurt ({who})");
+                    if (tall && gear && h >= 3.2f && !on) Fail($"walk-off {h:0.0} m, gear on: the free climb did not take the edge ({who})");
+                    if (tall && !gear && on) Fail($"walk-off {h:0.0} m, gear off: the free climb took hold");
+                    if (tall && !gear && clip == "") Fail($"walk-off {h:0.0} m, gear off: no climb of the body's own (a plain fall)");
+                    if (H.Player.transform.position.y > 0.3f) Fail($"walk-off {h:0.0} m, gear {(gear ? "on" : "off")}: did not get down");
+                }
+                F.Gear = gearWas;
             }
             if (Want("top") && named == "")
             {
@@ -85,7 +119,7 @@ namespace GE.Survival.Playground.EditorTools
             {
                 Log("-- catching a face in the air"); foreach (var f in new[] { f75, f90 }) foreach (float wait in new[] { 0.1f, 0.25f, 0.4f, 0.55f, 0.7f })
                 {   if (named != "" && !$"{f.Name} {wait:0.00}".Contains(named)) continue;   // off the edge with W, then S back toward the face
-                    yield return PutTop(Edge(f, f.Gap > 0f ? -2.6f : 0f) + Vector3.forward * 1f, Vector3.back); F.Gear = false; /* with the gear, walking at the edge takes the face: he walks off without it and has it on in the air */ Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z < TopZ(f) + 0.1f && !H.Player.Grounded); F.Gear = true; Mv(0f, 0f); yield return Go(wait); int c0 = F.Catches; float fell = 6f - H.Player.transform.position.y; Mv(0f, -1f); feetT = 0f; yield return Go(2f, () => F.OnWall || Settled(0.3f)); bool got = F.Catches > c0; if (!got && F.OnWall) { Log($"   {f.Name}: S after {wait:0.00} s: fell to the ground, S still held took the face from there"); } Log($"   {f.Name}: walked off, S after {wait:0.00} s ({fell:0.0} m down): {(got ? "caught" : "missed")} ({F.CatchNote}), {rec.CamJerk:0.0} cm camera"); if (!got) { Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); if (F.OnWall) { Tap(Key.LeftCtrl); yield return Go(3f, () => Settled(0.5f)); } yield return Go(0.7f); Check($"{f.Name}: missed after {wait:0.00} s", rec, float.NaN); continue; }
+                    yield return PutTop(Edge(f, f.Gap > 0f ? -2.6f : 0f) + Vector3.forward * 1f, Vector3.back); F.Gear = false; /* with the gear, walking at the edge takes the face: he walks off without it and has it on in the air */ /* B19: without the gear the body now turns and hangs on an edge this high at a walk: he runs off it (Shift) */ if (f.Gap <= 0f) FreeClimbKeys.Hold(Key.LeftShift, true); Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z < TopZ(f) + 0.1f && !H.Player.Grounded); FreeClimbKeys.Hold(Key.LeftShift, false); F.Gear = true; Mv(0f, 0f); yield return Go(wait); int c0 = F.Catches; float fell = 6f - H.Player.transform.position.y; Mv(0f, -1f); feetT = 0f; yield return Go(2f, () => F.OnWall || Settled(0.3f)); bool got = F.Catches > c0; if (!got && F.OnWall) { Log($"   {f.Name}: S after {wait:0.00} s: fell to the ground, S still held took the face from there"); } Log($"   {f.Name}: walked off, S after {wait:0.00} s ({fell:0.0} m down): {(got ? "caught" : "missed")} ({F.CatchNote}), {rec.CamJerk:0.0} cm camera"); if (!got) { Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); if (F.OnWall) { Tap(Key.LeftCtrl); yield return Go(3f, () => Settled(0.5f)); } yield return Go(0.7f); Check($"{f.Name}: missed after {wait:0.00} s", rec, float.NaN); continue; }
                     Mv(0f, 0f); yield return Go(1f); Tap(Key.LeftCtrl); yield return Go(5f, () => Settled(0.5f)); yield return Go(0.7f); Check($"{f.Name}: caught after {wait:0.00} s", rec, float.NaN);
                 }
                 foreach (var (how, wait, stam, want) in new[] { ("let go, W again", 0.15f, 100f, true), ("let go, W again", 0.35f, 100f, true), ("let go, W again", 0.55f, 100f, true), ("let go, W again, tired", 0.25f, 6f, false), ("let go, W kept down", 0f, 100f, false), ("pushed off, W", 0.1f, 100f, true) })

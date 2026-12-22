@@ -99,7 +99,11 @@ namespace GE.Survival.AnimMix
             }
             // with bare hands a slope he can walk onto is taken from its brink (Brink); with the gear he turns round on its edge as on any face
             bool slope = !Gear && S.slope && Deg(n) <= S.bareTo + 1f;
-            if (slope || belowEdge > EdgeNear || Vector3.Angle(MixClimber.Flat(n), dir) > EdgeDeg)
+            // B19 (the Lead, 12-23): above the body's own climb down (3.2 m) the body now hangs and drops, and it begins that 0.45 m from the edge.
+            // With the gear the hold has to be first there: its time counts from a metre out and it takes the edge at EdgeEarly
+            bool early = Gear && belowEdge <= EdgeSee && LedgeFind.FindDrop(Q, feet, dir).Fall;
+            Climber.Query();
+            if (slope || belowEdge > (early ? EdgeSee : EdgeNear) || Vector3.Angle(MixClimber.Flat(n), dir) > EdgeDeg)
             {
                 edgeT = 0f;
                 return;
@@ -112,6 +116,7 @@ namespace GE.Survival.AnimMix
             }
             edgeT += Time.deltaTime;
             if (edgeT < EdgeHoldS) return;
+            if (early && belowEdge > EdgeEarly) return;
             edgeT = 0f;
             if (Body && Body.Exhausted)
             {
@@ -132,6 +137,8 @@ namespace GE.Survival.AnimMix
         }
         // walking at the edge: this near it, m; this straight at it, deg; held this long, s
         const float EdgeNear = 0.75f, EdgeDeg = 30f, EdgeHoldS = 0.2f;
+        const float EdgeSee = 1.1f;
+        const float EdgeEarly = 0.6f;
         float edgeT, belowEdge = 9f;
         bool Below(Vector3 feet, Vector3 dir, out Vector3 p, out Vector3 n, out string why)
         {
@@ -361,7 +368,7 @@ namespace GE.Survival.AnimMix
                 float back = Mathf.Clamp((hi.y - lo.y) / (2f * k) - (hi.z + lo.z) * 0.5f, 0f, S.camBackMax), vMin = hi.y - k * (hi.z + back), vMax = lo.y + k * (lo.z + back), v = vMin > vMax ? (vMin + vMax) * 0.5f : Mathf.Clamp(0f, vMin, vMax); want = q * new Vector3(0f, Mathf.Clamp(v, -1.2f, 1.2f), -back);
                 if (want.y < 0f && LedgeFind.Ray(Q, new Vector3(c.x + want.x, c.y + 0.3f, c.z + want.z), Vector3.down, 2.5f, out var gp) && !(Now != Mode.Off && through.ContainsKey(gp.collider))) want.y = Mathf.Max(want.y, Mathf.Min(0f, gp.point.y + 0.45f - c.y)); // not so low that the ground pushes the camera in
             }
-            camOff = Vector3.SmoothDamp(camOff, want, ref camOffV, Mathf.Max(0.05f, S.camFrameS * (Now == Mode.Over || overT < 0.9f || Now == Mode.Hop || air || (caught && inT < 1f) || (!wall && Mix.Climbing) ? 0.4f : 0.6f) * (wall && want.y < camOff.y ? (overT < 0.9f ? 0.55f : 0.4f) : 1f)), 20f, dt); if (want == Vector3.zero && camOff.sqrMagnitude < 1e-7f) camOff = camOffV = Vector3.zero;
+            camOff = Vector3.SmoothDamp(camOff, want, ref camOffV, Mathf.Max(0.05f, S.camFrameS * (Now == Mode.Over || overT < 0.9f || Now == Mode.Hop || air || (caught && inT < 1f) || (!wall && Mix.Climbing) ? 0.4f : 0.6f) * (wall && want.y < camOff.y ? (overT < 0.9f ? 0.55f : 0.4f) : 1f)), !wall && Mix.Climbing ? 1.2f : 20f /* B19: the body's own climb down is 1.5 times faster now; the framing on top of it took the camera to 15.4 cm a frame (12.3 without) */, dt); if (want == Vector3.zero && camOff.sqrMagnitude < 1e-7f) camOff = camOffV = Vector3.zero;
         }
     }
 }

@@ -192,8 +192,8 @@ namespace GE.Survival.Playground
         }
         static readonly string[] News =
         {
-            "<b>NEW</b>  Space jumps, gaps too. A low step: jump. Middle climb: slower. 2.0 to 2.4 m: jump, catch, pull up.",
-            "<b>NEW</b>  Out of stamina he falls off a wall or tumbles down a slope, and it hurts. First his arms shake.",
+            "<b>NEW</b>  Walk off a ledge from 1.5 m up: he climbs down. Space in its first moment: he jumps instead.",
+            "<b>NEW</b>  Out of stamina he falls or tumbles, and it hurts. First he shakes. Tab: button 'tire him'.",
             "<b>NEW</b>  To your right: 0.5 m step, 1.4 m, 2.2 m, a gap. Keys 1-6: rock slopes. N: gear. C: yard.",
         };
 

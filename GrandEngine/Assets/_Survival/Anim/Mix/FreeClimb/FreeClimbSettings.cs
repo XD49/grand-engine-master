@@ -88,6 +88,9 @@ namespace GE.Survival.AnimMix
         [Tooltip("How far his elbows swing, deg each way: shaking / shaking hard; how fast, per s")]
         public float warnDeg = 10f;
         public float warnHardDeg = 50f;
+        [Tooltip("B19. His body sways on the hold under warnHardAt, and under warnSlipAt, m each way (hands and toes stay)")]
+        public float warnSwayM = 0.015f;
+        public float warnSwayHardM = 0.05f;
         public float warnHz = 9f;
         [Tooltip("The boot that slips goes this far down, m; it slips again after this long, s")]
         public float warnSlipM = 0.18f;
