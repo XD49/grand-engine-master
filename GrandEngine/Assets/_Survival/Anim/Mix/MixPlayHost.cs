@@ -106,6 +106,7 @@ namespace GE.Survival.AnimMix
             var go = Instantiate(mix.body, body.transform, false); go.name = "Mannequin_v03";
             var rifleMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "MixRifleProxy" }; rifleMat.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.21f));
             Mix = go.AddComponent<MixBody>(); Mix.Bind(MixCopy, Player, Camera, rifleMat);
+            Climber = gameObject.AddComponent<MixClimber>(); Climber.S = MixCopy; Climber.Mix = Mix; Climber.Player = Player; Climber.Input = Input; Climber.GroundY = (x, z) => Ground.SurfaceHeight(x, z); Climber.TurnView = d => Camera.Yaw += d; Climber.ViewYaw = () => Camera.Yaw;
             Mix.Meter = new FootSlideMeter(Mix.Anim); Mix.MeterGround = (x, z) => Ground.SurfaceHeight(x, z); Mix.Ground = (x, z) => Ground.SurfaceHeight(x, z);
             Ready = true;
             Debug.Log($"ANIM1 bench: ground {n}x{n} points, body {go.name}, {MixCopy.clips.Count} clips in the table");
@@ -156,87 +157,39 @@ namespace GE.Survival.AnimMix
             ClimbStop(); if (MixCopy.climbs.Count == 0) return; ClimbIndex = i; var c = MixCopy.climbs[i];
             var at = ClimbAt; at.y = Ground.SurfaceHeight(at.x, at.z); GoTo(at, 0f); AimLock = false;
             stand = new GameObject("Climb stand: " + c.name); stand.transform.position = Player.transform.position;
-            float top = Mathf.Min(c.top, 6f), bottom = Mathf.Max(c.bottom, -0.3f); var side = Vector3.Cross(Vector3.up, c.into);
+            float top = Mathf.Min(c.top, 6f), bottom = c.name == "climb freehang" ? -0.3f : Mathf.Max(c.bottom, -0.3f); // ANIM-1q: the free hang tops out braced on a wall like the others: its block goes down to the ground
             var b = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(b.GetComponent<Collider>()); b.transform.SetParent(stand.transform, false);
             b.transform.localPosition = c.into * (c.face + Deep * 0.5f) + Vector3.up * (top + bottom) * 0.5f; b.transform.localRotation = Quaternion.LookRotation(c.into);
             b.transform.localScale = new Vector3(3f, top - bottom, Deep); var m = b.GetComponent<Renderer>(); m.sharedMaterial = new Material(m.sharedMaterial) { color = new Color(0.42f, 0.45f, 0.5f) };
-            chainY = Player.transform.position.y + (c.loop ? 0f : c.name == "climb box" ? c.top : c.end.y + 0.01f); Chain.Clear(); LiftedSteps = 0;
+            Climber.ResetChain(Player.transform.position.y + (c.loop ? 0f : c.name == "climb box" ? c.top : c.end.y + 0.01f));
             if (c.loop && c.rise < 0f) Mix.Climb(c, loops, Player.transform.position + Vector3.up * (-c.rise * (loops - 1) - MixCopy.climbDownDy), 0f, 0.1f, Cut(c)); // the wall climb down begins up the wall and ends hanging, his hands 2.5 m over the ground
+            else if (c.name == "climb drop to freehang") { var R = MixCopy.ledge; Mix.Climb(c, loops, Player.transform.position, 0f, 0.02f, c.top < R.hangFreeFrom ? c.length - R.hangTurnCutS : R.hangTailCutS); } // 2c: the same tail cut as on real ground. The bench stands him on the ground under a block that is not there yet: the clip begins by a cut onto its top (a blend lifted him 2.4 m through the air)
             else Mix.Climb(c, loops, Player.transform.position, 0f, 0.1f, Cut(c));
             var over = Part("climb braced to crouch");
             if (c.loop && c.rise > 0f && over != null) { float topY = c.rise * (loops - 1) + MixCopy.climbUpDy + over.top; b.transform.localPosition = c.into * (c.face + Deep * 0.5f) + Vector3.up * (topY + bottom) * 0.5f; b.transform.localScale = new Vector3(3f, topY - bottom, Deep); }
-            standBlock = b; ExitNote = "";
+            standBlock = b; Mix.CamSnapNext();
         }
-        // ANIM-1i / 1j: the way out of each climb on the bench, as a chain of clips; the feet are pinned through each change of clip
-        GameObject standBlock; public string ExitNote = ""; public bool ExitsOn = true; public int ExitCount { get; private set; } public float ExitBlend { get; private set; }
+        // ANIM-2: the climb driver is its own component (MixClimber); the bench keeps the stand and these names for the gate
+        public MixClimber Climber { get; private set; }
         const float Deep = 2.6f; // the stands' blocks, front to back: room to stand up and take a step on top
-        public readonly List<string> Chain = new List<string>(); public int LiftedSteps { get; private set; } float chainY; public float ChainY => chainY;
-        MixSettings.Climb Part(string n) => MixCopy.climbs.Find(x => x.name == n);
-        static float Heading(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg; static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
-        float Cut(MixSettings.Climb c)
+        GameObject standBlock { get => Climber.StandBlock; set => Climber.StandBlock = value; }
+        float chainY { get => Climber.ChainY; set => Climber.ChainY = value; }
+        public List<string> Chain => Climber.Chain; public int LiftedSteps => Climber.LiftedSteps; public float ChainY => Climber.ChainY;
+        public string ExitNote { get => Climber.ExitNote; set => Climber.ExitNote = value; } public bool ExitsOn { get => Climber.ExitsOn; set => Climber.ExitsOn = value; } public int ExitCount => Climber.ExitCount; public float ExitBlend => Climber.ExitBlend;
+        public bool DropOK => Climber.DropOK; public bool CutOK => Climber.CutOK; public bool TestDrop { get => Climber.TestDrop; set => Climber.TestDrop = value; } public bool TestCut { get => Climber.TestCut; set => Climber.TestCut = value; }
+        public int Drops => Climber.Drops; public int Cuts => Climber.Cuts; public string OutNote => Climber.OutNote; public float ClearedCm { get => Climber.ClearedCm; set => Climber.ClearedCm = value; } public bool InBlock() => Climber.InBlock();
+        MixSettings.Climb Part(string n) => Climber.Part(n); float Cut(MixSettings.Climb c) => Climber.Cut(c);
+        // ANIM-1p: the walker put on the stand's top near its front edge, no climb (for the plain walk off the far side)
+        public bool PutOnTop(float yaw)
         {
-            var s = MixCopy;
-            switch (c.name)
-            {
-                case "climb box": return s.climbBoxCutS; case "climb down": return s.climbCutDown; case "climb freehang": return s.climbCutFreehang;
-                case "climb wall up": return c.length - s.climbUpAt; case "climb wall down": return c.length - s.climbDownAt; // a loop goes on under the blend: the next clip takes over while both hands hold
-                case "climb braced to crouch": return 0.03f; case "climb crouch to stand rifle": return 0.05f; case "climb braced drop": return 0.1f; case "climb to top": return 0.1f;
-            }
-            return 0f;
-        }
-        const float Heel = 0.22f; // toe to heel
-        /// <summary>Is this point over the stand's block (when he is up on it)? On the ground every point is.</summary>
-        bool OnTop(Vector3 p)
-        {
-            if (!standBlock || chainY < Ground.SurfaceHeight(p.x, p.z) + 0.3f) return true;
-            var l = standBlock.transform.InverseTransformPoint(p); var sc = standBlock.transform.lossyScale; return Mathf.Abs(l.x) * sc.x < sc.x * 0.5f - 0.03f && Mathf.Abs(l.z) * sc.z < sc.z * 0.5f - 0.03f;
-        }
-        void Say(string note) { ExitNote = note; Chain.Add(note); }
-        void ClimbOut()
-        {
-            var s = MixCopy; var c = Mix.ClimbNow; var at = Mix.transform.position; float yaw = Mix.ClimbYaw; var rot = Quaternion.Euler(0f, yaw, 0f);
-            var over = Part("climb braced to crouch"); var up = Part("climb crouch to stand rifle"); var drop = Part("climb braced drop");
-            var tl = Mix.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var tr = Mix.Anim.GetBoneTransform(HumanBodyBones.RightToes);
-            if (c.name == "climb wall up" && over != null && up != null)
-            {   // both hands hold: the upper one is the ledge's edge. Braced hang to crouch takes over, then he stands up
-                var a2 = at + rot * new Vector3(0f, s.climbUpDy, c.face - over.face); chainY = a2.y + over.top;
-                Mix.Climb(over, 1, a2, s.climbUpFrom, s.climbUpBlendS, Cut(over), yaw); Say($"wall up -> 'braced hang to crouch' from {s.climbUpFrom:0.00} s, blended {s.climbUpBlendS:0.00} s"); return;
-            }
-            if (c.name == "climb wall down" && drop != null)
-            {   // both hands hold, 2.5 m over the ground: he lets go, turns in the air and lands
-                var a2 = at + rot * new Vector3(0f, s.climbDownDy, c.face - drop.face); a2.y = Ground.SurfaceHeight(a2.x, a2.z); chainY = a2.y;
-                Mix.Climb(drop, 1, a2, 0f, s.climbDropBlendS, Cut(drop), yaw); Mix.ClimbSpin(s.climbDropTurn, s.climbDropTurnFrom, s.climbDropTurnTo);
-                Say($"wall down -> 'braced hang drop', blended {s.climbDropBlendS:0.00} s, turning {s.climbDropTurn:0} deg in the air"); return;
-            }
-            if ((c.name == "climb braced to crouch" || c.name == "climb box") && up != null)
-            {   // crouched on the top (the box: one foot on it): the stand-up clip is put where the foot that bears him is; the other foot steps to its place
-                bool box = c.name == "climb box"; if (box) chainY = at.y + c.top; float face = box ? yaw + Heading(c.into) : yaw, blend = box ? s.climbBoxStandS : s.climbStandBlendS; var r2 = Quaternion.Euler(0f, face, 0f);
-                bool left = box; var toe = (left ? tl : tr).position; var a2 = toe - r2 * (left ? up.l0 : up.r0); a2.y = chainY;
-                if (standBlock && !standBlock.GetComponent<Collider>()) standBlock.AddComponent<BoxCollider>();
-                // the box: his foot is on the very edge, and the clip would put the other foot behind it, off the top. He stands up as far in as it takes for that foot, heel too, to be on it
-                if (box) for (int i = 0; i < 9 && !OnTop(a2 + r2 * (up.r0 - Vector3.forward * Heel)); i++) a2 += r2 * Vector3.forward * 0.05f;
-                Mix.PinFoot(left, new Vector3(toe.x, a2.y + (left ? up.l0 : up.r0).y, toe.z)); Mix.StepFoot(!left, a2 + r2 * (left ? up.r0 : up.l0), blend, s.climbStepLift); LiftedSteps++;
-                Mix.Climb(up, 1, a2, 0f, blend, Cut(up), face); Say($"{(box ? "box" : "crouched on the top")} -> 'crouch to standing with rifle', blended {blend:0.00} s, {(left ? "left" : "right")} foot pinned, the other steps"); return;
-            }
-            // the last blend, to the rifle idle: the idle is put where his feet are (the foot nearer under him stays, the other stays too or takes one lifted step)
-            var hp = Mix.Anim.GetBoneTransform(HumanBodyBones.Hips).position; var fromRot = Quaternion.Euler(0f, Mix.transform.eulerAngles.y, 0f); float bl = s.climbIdleS;
-            Vector3 a = tl.position, b = tr.position; float toYaw = Mix.transform.eulerAngles.y + c.endFace; var rq = Quaternion.Euler(0f, toYaw, 0f);
-            Vector3 toL = a - rq * s.idleToeL, toR = b - rq * s.idleToeR; // the idle put on his left foot, or on his right: the one that moves his hips less
-            bool keepL = Flat(toL + rq * s.idleHips - hp).magnitude <= Flat(toR + rq * s.idleHips - hp).magnitude;
-            bool okL = OnTop(toL + rq * (s.idleToeR - Vector3.forward * Heel)), okR = OnTop(toR + rq * (s.idleToeL - Vector3.forward * Heel)); if (okL != okR) keepL = okL; // not the one that would put the other foot off the top
-            Vector3 to = keepL ? toL : toR; to.y = chainY;
-            bool high = to.y > Ground.SurfaceHeight(to.x, to.z) + 0.3f;
-            if (high && standBlock && !standBlock.GetComponent<Collider>()) standBlock.AddComponent<BoxCollider>(); // he ends on top: the top must hold him
-            if (high) Player.Teleport(to + Vector3.up * 0.02f, toYaw); else { Player.Place(to, toYaw); to = Player.transform.position; }
-            Vector3 gl = to + rq * s.idleToeL, gr = to + rq * s.idleToeR; gl.y = chainY + s.idleToeL.y; gr.y = chainY + s.idleToeR.y; string feet = "";
-            void Foot(bool isLeft, Vector3 now, Vector3 goal) { if (Flat(goal - now).magnitude < s.climbStepMin && Mathf.Abs(goal.y - now.y) < 0.06f) { Mix.PinFoot(isLeft, goal); feet += (isLeft ? "left" : "right") + " foot pinned, "; } else { Mix.StepFoot(isLeft, goal, bl, s.climbStepLift); LiftedSteps++; feet += $"{(isLeft ? "left" : "right")} foot steps {Flat(goal - now).magnitude * 100f:0} cm, "; } }
-            Foot(true, a, gl); Foot(false, b, gr);
-            Mix.ExitClimb(at, fromRot, hp, to, toYaw, bl); ExitBlend = bl; ExitCount++; Say($"{c.name} -> rifle idle, blended {bl:0.00} s, {feet}facing {Mathf.DeltaAngle(yaw, toYaw):+0;-0} deg from the way he climbed");
+            if (!standBlock) return false; if (Mix.Climbing) Mix.EndClimb(); if (!standBlock.GetComponent<Collider>()) standBlock.AddComponent<BoxCollider>();
+            var b = standBlock.GetComponent<Renderer>().bounds; var f = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float ext = Mathf.Abs(f.x) * b.extents.x + Mathf.Abs(f.z) * b.extents.z;
+            var p = b.center - f * (ext - 0.5f); p.y = b.max.y + 0.02f; Physics.SyncTransforms(); Player.Teleport(p, yaw); Camera.ResetView(yaw); Camera.ResetClip(); Mix.Snap(yaw); Mix.CamReset(); return true;
         }
         public void GoTo(Vector3 p, float yaw)
         {
             p.y = Mathf.Max(p.y, Ground.SurfaceHeight(p.x, p.z));
-            Player.Place(p, yaw); Camera.ResetView(yaw); Mix.Snap(yaw); if (Body) Body.ResetStamina();
+            Player.Place(p, yaw); Camera.ResetView(yaw); Camera.ResetClip(); Mix.Snap(yaw); Mix.CamReset(); if (Body) Body.ResetStamina();
         }
 
         void Hook()
@@ -272,7 +225,7 @@ namespace GE.Survival.AnimMix
                     if (kb.tabKey.wasPressedThisFrame) ShowReadout = !ShowReadout;
                 }
             }
-            if (Mix.Climbing && Mix.ClimbDone) { if (ExitsOn) ClimbOut(); else { ClimbStop(); var back = ClimbAt; back.y = Ground.SurfaceHeight(back.x, back.z); GoTo(back, 0f); } }
+            if (!Climber.Tick()) { ClimbStop(); var back = ClimbAt; back.y = Ground.SurfaceHeight(back.x, back.z); GoTo(back, 0f); }
             Mix.Aiming = AimLock || (play && ms != null && ms.rightButton.isPressed);
             // the live foot slide: the planted foot's speed over the ground, over the last 2 s of moving
             slideT += Time.deltaTime;
@@ -302,7 +255,7 @@ namespace GE.Survival.AnimMix
         {
             if (!Ready) return;
             GUI.color = Color.white; bool full = ShowReadout && !(Tune && Tune.Open);
-            string help = "ANIM-1   WASD Shift mouse   RMB aim (V keeps)   C crouch   J hop   K die/up   F facing   T turn steps   G rifle   Space climb   B climb clips   ` sliders   Tab   Home";
+            string help = "ANIM-1   WASD Shift mouse   RMB aim (V keeps)   C crouch   J hop   K die/up   F facing   T turn steps   G rifle   Space climb   B climb clips (S lets go, a move key cuts the end)   ` sliders   Tab   Home";
             GUI.Box(new Rect(10, 10, 980, full ? 100 : 26), GUIContent.none);
             GUI.Label(new Rect(16, 13, 970, 22), help);
             if (full) GUI.Label(new Rect(16, 33, 970, 70), Readout(), new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true });

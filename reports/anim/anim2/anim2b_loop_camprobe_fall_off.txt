@@ -1,0 +1,36 @@
+CAMP frames watched 7883; over 0.1 m: 2; inside the body: 0 (nearest the axis 0.64 m); under the snow: 0 (least above 0.25 m)
+CAMP the camera's distance from the head (the calm boom's travel with the pitch included): worst change in a frame 0.266 m (bank-to)
+CAMP worst jump in A-look: 0.052 m
+CAMP worst jump in A-sweep: 0.014 m
+CAMP worst jump in A-to: 0.044 m
+CAMP worst jump in A-walkin: 0.003 m
+CAMP worst jump in B-close: 0.003 m
+CAMP worst jump in B-look: 0.055 m
+CAMP worst jump in B-sweep: 0.003 m
+CAMP worst jump in B-to: 0.038 m
+CAMP worst jump in B-walkin: 0.009 m
+CAMP worst jump in bank-back: 0.042 m
+CAMP worst jump in bank-look: 0.000 m
+CAMP worst jump in bank-lookup: 0.019 m
+CAMP worst jump in bank-to: 0.370 m
+CAMP worst jump in carry-look: 0.030 m
+CAMP worst jump in carry-to: 0.000 m
+CAMP worst jump in carry: 0.045 m
+CAMP worst jump in drag-turn: 0.000 m
+CAMP worst jump in drag: 0.044 m
+CAMP worst jump in fire-down: 0.023 m
+CAMP worst jump in fire-look: 0.045 m
+CAMP worst jump in fire-to: 0.016 m
+CAMP worst jump in rock-back: 0.037 m
+CAMP worst jump in rock-look: 0.000 m
+CAMP worst jump in rock-round: 0.043 m
+CAMP worst jump in rock-to: 0.033 m
+CAMP worst jump in stand-behind: 0.093 m
+CAMP worst jump in stand-look: 0.093 m
+CAMP worst jump in stand-to: 0.093 m
+CAMP worst jump in stand: 0.001 m
+CAMP worst jump in trunk-back: 0.000 m
+CAMP worst jump in trunk-look: 0.000 m
+CAMP worst jump in trunk-to: 0.093 m
+CAMP worst jump in trunk-turn: 0.203 m
+CAMP worst jump in trunk-walk: 0.018 m

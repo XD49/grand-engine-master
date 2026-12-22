@@ -42,6 +42,12 @@ namespace GE.Survival.AnimMix.EditorTools
             if (!set) { Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(SettingsPath))); set = ScriptableObject.CreateInstance<MixSettings>(); AssetDatabase.CreateAsset(set, SettingsPath); }
             set.body = prefab; set.clips = table;
             { float lo = float.MaxValue; foreach (var c in table) if (c.name.StartsWith("walk crouching")) lo = Mathf.Min(lo, c.Speed); if (lo < 100f) { set.crouchNatural = lo; set.crouchSpeed = lo; Log($"crouch: the clips' own speed, slowest of the 8 directions: {lo:0.00} m/s; the bench crouch speed is set to it"); } }
+            {   // ANIM-2: the hands state's clips and their own speeds
+                float Sp(string n, float def) { if (!clips.TryGetValue(n, out var c)) return def; var t = table.FirstOrDefault(x => x.name == n); float v = t != null && t.Speed > 0.05f ? t.Speed : c.averageSpeed.magnitude; Log($"hands: '{n}' {c.length:0.00} s, {v:0.00} m/s"); return v > 0.05f ? v : def; }
+                set.handsClips = clips.ContainsKey("crawl run") && clips.ContainsKey("crawl") && clips.ContainsKey("crawl back");
+                set.handsRunSpeed = Sp("crawl run", set.handsRunSpeed); set.handsCrawlSpeed = Sp("crawl", set.handsCrawlSpeed); set.handsBackSpeed = Sp("crawl back", set.handsBackSpeed);
+            }
+            HandsStance(set, clips);
             Calibrate(set, clips, hands); Climbs(set, clips);
             EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
             Gaits(set);
@@ -150,6 +156,54 @@ namespace GE.Survival.AnimMix.EditorTools
             sb.AppendLine(); sb.AppendLine("drift of a held foot from the clip's toe at the end of each stance (= the snap at let-go a perfect lock would give), cm; clip ends cut a stance in two"); sb.Append(drift);
             File.WriteAllText("../reports/anim/anim1/anim1i_stance.txt", sb.ToString()); EditorApplication.Exit(0);
         }
+        // ANIM-2d: when is each hand and foot down in the three crawl loops? A limb is in stance while it is low (within 5 cm of its lowest) and goes back under the body (against the clip's way) at a third
+        // of the clip's speed or more; the longest such run of the loop is its stance window. MixBody holds the limb where it came down for that window.
+        static void HandsStance(MixSettings set, Dictionary<string, AnimationClip> clips)
+        {
+            set.handsStance.Clear(); string[] limb = { "left hand", "right hand", "left toe", "right toe" };
+            using (var s = new Sampler())
+            {
+                var A = s.Anim; var t = new[] { A.GetBoneTransform(HumanBodyBones.LeftHand), A.GetBoneTransform(HumanBodyBones.RightHand), A.GetBoneTransform(HumanBodyBones.LeftToes) ?? A.GetBoneTransform(HumanBodyBones.LeftFoot), A.GetBoneTransform(HumanBodyBones.RightToes) ?? A.GetBoneTransform(HumanBodyBones.RightFoot) };
+                foreach (var name in new[] { "crawl run", "crawl", "crawl back" })
+                {
+                    if (!clips.TryGetValue(name, out var clip)) { Log($"hands stance: '{name}' is not in the set"); continue; }
+                    const int N = 120; var P = new Vector3[4][]; for (int k = 0; k < 4; k++) P[k] = new Vector3[N];
+                    for (int i = 0; i < N; i++) { s.Pose(clip, clip.length * i / N); for (int k = 0; k < 4; k++) P[k][i] = t[k].position; }
+                    float sp = name == "crawl run" ? set.handsRunSpeed : name == "crawl" ? set.handsCrawlSpeed : set.handsBackSpeed, way = 1f, dt = clip.length / N;
+                    { int fwd = 0, back = 0; for (int k = 0; k < 4; k++) for (int i = 0; i < N; i++) { float vz = (P[k][(i + 1) % N].z - P[k][i].z) / dt; if (vz > 0.05f) fwd++; else if (vz < -0.05f) back++; } way = fwd > back ? -1f : 1f; } // a limb is down for the longer part of the loop: the way the limbs go for most of it is the stance (this also reads which way the clip travels)
+                    if (System.Environment.GetEnvironmentVariable("ANIM2D_DUMP") == "1") { var hp = A.GetBoneTransform(HumanBodyBones.Hips); var d = new StringBuilder(); for (int i = 0; i < N; i += 4) { s.Pose(clip, clip.length * i / N); d.Append($"\n   {i / (float)N:0.00}: hips z {hp.position.z * 100f:0} | LH z {P[0][i].z * 100f:0} y {P[0][i].y * 100f:0} | RH z {P[1][i].z * 100f:0} y {P[1][i].y * 100f:0} | LT z {P[2][i].z * 100f:0} y {P[2][i].y * 100f:0} | RT z {P[3][i].z * 100f:0} y {P[3][i].y * 100f:0}"); } Log($"dump '{name}' (cm):{d}"); }
+                    var row = new MixSettings.HandsStance { clip = name }; var sb = new StringBuilder(); var speeds = new List<float>();
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float min = float.MaxValue; for (int i = 0; i < N; i++) min = Mathf.Min(min, P[k][i].y);
+                        float peak = 0f; for (int i = 0; i < N; i++) { float vz = (P[k][(i + 1) % N].z - P[k][i].z) / dt * way; if (P[k][i].y < min + 0.06f) peak = Mathf.Max(peak, -vz); }
+                        var on = new bool[N]; for (int i = 0; i < N; i++) { float vz = (P[k][(i + 1) % N].z - P[k][i].z) / dt * way; on[i] = P[k][i].y < min + 0.06f && P[k][(i + 1) % N].y < min + 0.06f && vz < -Mathf.Min(0.3f * peak, 0.08f); }
+                        for (int i = 0; i < N; i++) if (!on[i] && on[(i + N - 1) % N] && (on[(i + 1) % N] || on[(i + 2) % N])) on[i] = true; // a gap of a frame or two is still stance
+                        int best = 0, at = 0; for (int i = 0; i < N; i++) { if (!on[i] || on[(i + N - 1) % N]) continue; int len = 0; while (len < N && on[(i + len) % N]) len++; if (len > best) { best = len; at = i; } }
+                        if (best == 0 && on[0]) { best = N; at = 0; }
+                        float travel = 0f; for (int i = 0; i < best; i++) travel += Mathf.Abs(P[k][(at + i + 1) % N].z - P[k][(at + i) % N].z);
+                        row.win[k] = new Vector2(at / (float)N, best / (float)N); row.low[k] = min; if (best > 0) speeds.Add(travel / (best * dt));
+                        float ymax = float.MinValue, zmin = float.MaxValue, zmax = float.MinValue; for (int i = 0; i < N; i++) { ymax = Mathf.Max(ymax, P[k][i].y); zmin = Mathf.Min(zmin, P[k][i].z); zmax = Mathf.Max(zmax, P[k][i].z); }
+                        sb.Append($"{(k > 0 ? "; " : "")}{limb[k]} down from {row.win[k].x:0.00} for {row.win[k].y:0.00} of the loop ({best * dt:0.00} s, {travel * 100f:0} cm back under him), {min * 100f:0} to {ymax * 100f:0} cm over the ground, {(zmax - zmin) * 100f:0} cm fore and aft");
+                    }
+                    speeds.Sort(); row.speed = speeds.Count > 0 ? speeds[speeds.Count / 2] : sp; set.handsStance.Add(row); Log($"hands stance '{name}' ({clip.length:0.00} s; settings speed {sp:0.00} m/s, its limbs go {(way > 0f ? "back" : "forward")} at {row.speed:0.00} m/s while down): {sb}");
+                }
+            }
+        }
+        // -executeMethod GE.Survival.AnimMix.EditorTools.MixImport.HandsStanceAndQuit: only this reading, from the clips as they are imported (no rebuild) -> MixSettings.asset, reports/anim/anim2/anim2d_stance.txt
+        public static void HandsStanceAndQuit()
+        {
+            int code = 0;
+            try
+            {
+                log.Clear(); var set = AssetDatabase.LoadAssetAtPath<MixSettings>(SettingsPath); var clips = new Dictionary<string, AnimationClip>();
+                foreach (var name in new[] { "crawl run", "crawl", "crawl back" }) { var c = AssetDatabase.LoadAllAssetsAtPath(ClipDir + name + ".fbx").OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__preview__")); if (c) clips[name] = c; }
+                HandsStance(set, clips); set.handsRateMin = 0.1f; EditorUtility.SetDirty(set); AssetDatabase.SaveAssets();
+                Directory.CreateDirectory("../reports/anim/anim2"); File.WriteAllText("../reports/anim/anim2/anim2d_stance.txt", log.ToString());
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; }
+            EditorApplication.Exit(code);
+        }
         public static void BuildAndQuit() { int code = 0; try { Build(); } catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code); }
 
         // ---------------- 1 import ----------------
@@ -189,9 +243,10 @@ namespace GE.Survival.AnimMix.EditorTools
             return avatar;
         }
 
-        static bool Loops(string n) => n.StartsWith("idle") || n.StartsWith("walk") || n.StartsWith("run") || n.StartsWith("sprint") || n == "jump loop" || n.StartsWith("climb wall");
+        static bool Loops(string n) => n.StartsWith("idle") || n.StartsWith("walk") || n.StartsWith("run") || n.StartsWith("sprint") || n == "jump loop" || n.StartsWith("climb wall") || n.StartsWith("crawl");
         static bool Climb(string n) => n.StartsWith("climb"); // the climbs keep their whole path in the pose (the code holds the body where the climb began)
-        static bool Turn(string n) => n.Contains("turn");
+        static bool Turn(string n) => n.Contains("turn") && !Turned(n);
+        static bool Turned(string n) => n == "climb freehang drop" || n == "climb braced drop turned";
         static bool Jump(string n) => n.StartsWith("jump");
 
         static Dictionary<string, AnimationClip> ImportClips(Avatar avatar)
@@ -215,6 +270,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     c.lockRootRotation = !Turn(name); c.keepOriginalOrientation = true;
                     c.lockRootHeightY = true; c.keepOriginalPositionY = !Jump(name); c.heightFromFeet = Jump(name);
                     c.lockRootPositionXZ = Climb(name); c.keepOriginalPositionXZ = true;
+                    c.rotationOffset = Turned(name) ? 180f : 0f; /* 2c: the two drops that follow the turn-round on the edge are imported turned round in their own root, so their root stands as that clip's does: a change of clip between roots 180 degrees apart flips the pose half way (limbs 43 to 50 cm in one frame) */
                     mi.clipAnimations = new[] { c };
                     mi.SaveAndReimport();
                     var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(a => !a.name.StartsWith("__preview__"));
@@ -333,10 +389,15 @@ namespace GE.Survival.AnimMix.EditorTools
                 // ANIM-1j, pieces of the ways out (names in Parts): a 1.64 m ledge he hangs braced from and climbs onto; a wall he hangs from and drops; the floor he stands up on
                 ("climb braced to crouch", Vector3.forward, 0.42f, 1.64f, -9f, 0f), ("climb braced drop", Vector3.forward, 0.42f, 99f, -9f, 0f), ("climb crouch to stand rifle", Vector3.forward, -99f, 0f, -9f, 0f),
                 ("climb to top", Vector3.forward, 0.45f, 1.60f, -9f, 0f),   // a 1.6 m ledge: both hands on it, up and over, ends standing
+                ("climb low b", Vector3.forward, 3.50f, 2.09f, -9f, 0f),  // ANIM-3 the mantle: he runs 3 m at a 2.1 m wall; from 1.75 s both hands are on its edge, he pushes up, a foot over, and stands
+                ("climb hop", Vector3.forward, 0.35f, 0.98f, -9f, 0f),    // ANIM-3 the low step: a jump up on the spot (Jumping Up): crouch to 0.42 s, feet 0.98 m up at its end, in the air; the code carries him onto the top
                 ("climb box", Vector3.left, 0.66f, 0.79f, -9f, 0f),        // a 0.8 m box on his left: he turns to it, both hands on top, a leg up; the clip ends there
                 ("climb freehang", Vector3.forward, 0.03f, 2.39f, 2.27f, 0f), // he hangs from a 2.4 m ledge (nothing under it: his legs swing in), then up onto it
                 ("climb wall up", Vector3.forward, 0.27f, 99f, -9f, 1.25f),  // a wall, hand over hand, 1.25 m a cycle
                 ("climb wall down", Vector3.forward, 0.36f, 99f, -9f, -1.18f),
+                // ANIM-2b, going down from height: he stands on a 2.42 m ledge 0.43 m from its edge, steps off turning round and ends hanging free from it (wrists 9 cm under the top, toes 2.17 m under it);
+                // and the release: hanging free from a 2.59 m ledge he lets go at 0.25 s and lands 0.43 m lower at 0.62 s
+                ("climb drop to freehang", Vector3.back, -0.43f, 2.42f, -9f, 0f), ("climb freehang drop", Vector3.back, 0.03f, 2.59f, -9f, 0f), ("climb braced drop turned", Vector3.back, 0.42f, 99f, -9f, 0f),
                 ("climb down", Vector3.back, -0.40f, 0.63f, -9f, 0f) };      // he starts crouched on a 0.63 m box and steps down off its front
             set.climbs.Clear();
             using (var s = new Sampler())
@@ -348,8 +409,9 @@ namespace GE.Survival.AnimMix.EditorTools
                     if (!clips.TryGetValue(r.n, out var clip)) { Log("  climb: clip missing: " + r.n); continue; }
                     s.Pose(clip, 0f); Vector3 l0 = tl.position, r0 = tr.position, h0 = hips.position;
                     s.Pose(clip, clip.length - 0.001f); var f = hips.forward; f.y = 0f;
-                    var c = new MixSettings.Climb { part = r.n == "climb braced to crouch" || r.n == "climb braced drop" || r.n == "climb crouch to stand rifle", l0 = l0, r0 = r0, h0 = h0, name = r.n, into = r.into, face = r.face, top = r.top, bottom = r.bottom, rise = r.rise, length = clip.length, loop = clip.isLooping,
+                    var c = new MixSettings.Climb { part = r.n == "climb braced to crouch" || r.n == "climb braced drop" || r.n == "climb braced drop turned" || r.n == "climb crouch to stand rifle" || r.n == "climb freehang drop", l0 = l0, r0 = r0, h0 = h0, name = r.n, into = r.into, face = r.face, top = r.top, bottom = r.bottom, rise = r.rise, length = clip.length, loop = clip.isLooping,
                         end = new Vector3(hips.position.x, Mathf.Min(tl.position.y, tr.position.y) - 0.01f, hips.position.z), endYaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg };
+                    if (Turned(c.name)) c.endFace = 180f;
                     if (c.name == "climb down") c.endFace = c.endYaw; // it ends stood square, turned: the others end facing the way their clip began
                     set.climbs.Add(c);
                     if (c.part) Log($"  (a piece of a way out) toes at its start: left {c.l0.x:+0.00;-0.00} right, {c.l0.z:+0.00;-0.00} forward, {c.l0.y:0.00} up; right {c.r0.x:+0.00;-0.00}, {c.r0.z:+0.00;-0.00}, {c.r0.y:0.00}");
@@ -412,7 +474,7 @@ namespace GE.Survival.AnimMix.EditorTools
             string[] deaths = { "death from the front", "death from the back", "death from right", "death from front headshot", "death from back headshot", "death crouching headshot front" };
             for (int i = 0; i < deaths.Length; i++) One("Death " + i, deaths[i]);
 
-            foreach (var cs in ctl.layers[0].stateMachine.states) cs.state.iKOnFeet = true; // Humanoid Foot IK: the feet go where the clip's own feet went (takes out the retarget's drift)
+            foreach (var cs in ctl.layers[0].stateMachine.states) cs.state.iKOnFeet = !(cs.state.name == "C:climb drop to freehang" || cs.state.name == "C:climb freehang drop" || cs.state.name == "C:climb braced drop turned"); /* 2c: his feet hang in the air in these three, and the animator's foot goals threw a toe 22 cm in the first frame of the change of clip */ // Humanoid Foot IK: the feet go where the clip's own feet went (takes out the retarget's drift)
             ctl.AddLayer("Aim (upper body)");
             var layers = ctl.layers; layers[1].avatarMask = mask; layers[1].defaultWeight = 0f; layers[1].blendingMode = AnimatorLayerBlendingMode.Override; ctl.layers = layers;
             var sm1 = ctl.layers[1].stateMachine;
@@ -432,6 +494,17 @@ namespace GE.Survival.AnimMix.EditorTools
             Hand("Hand L (fingers)", "GripL", "Hand_relaxed_L", "Grip_L_cup", HandMask(MaskL, true));
             Hand("Hand R (fingers)", "GripR", "Hand_relaxed_R", "Grip_R_pistolgrip", HandMask(MaskR, false));
             Log($"controller: {handLayers} hand layers (fingers and thumb of one hand each: relaxed .. grip)");
+            // ANIM-2: the hands-on-the-ground state: its own whole-body layer over the others (MixBody sets its weight by the slope): crawl back (-1) .. crawl (0) .. crawl run (1) by HandsDir, rate HandsRate
+            if (clips.ContainsKey("crawl run") && clips.ContainsKey("crawl") && clips.ContainsKey("crawl back"))
+            {
+                ctl.AddParameter("HandsDir", AnimatorControllerParameterType.Float); ctl.AddParameter("HandsRate", AnimatorControllerParameterType.Float);
+                ctl.AddLayer("Hands (all fours)"); int li = ctl.layers.Length - 1; var ls = ctl.layers; ls[li].defaultWeight = 0f; ls[li].blendingMode = AnimatorLayerBlendingMode.Override; ctl.layers = ls;
+                var t = new BlendTree { name = "Hands", blendType = BlendTreeType.Simple1D, blendParameter = "HandsDir", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
+                AssetDatabase.AddObjectToAsset(t, ctl); t.AddChild(C("crawl back"), -1f); t.AddChild(C("crawl"), 0f); t.AddChild(C("crawl run"), 1f);
+                var st = ctl.layers[li].stateMachine.AddState("Hands"); st.motion = t; st.speedParameter = "HandsRate"; st.speedParameterActive = true; st.iKOnFeet = true;
+                Log("controller: hands layer (all fours): crawl back .. crawl .. crawl run");
+            }
+            else Log("controller: NO hands layer: the crawl clips are not in the set (crawl run, crawl, crawl back)");
             EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets();
             Log($"controller: {Controller}: base layer {ctl.layers[0].stateMachine.states.Length} states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; {missing} clips missing; used {clips.Count - 0} clips");
             return ctl;

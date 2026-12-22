@@ -61,6 +61,7 @@ namespace GE.Survival.Core
 
         CharacterController cc; Vector3 flatVel; float vy;
         public Vector3 FlatVelocity => flatVel; // the walked velocity before gravity
+        public void Jump(float up) { vy = up; }
         public CharacterController Controller => cc ? cc : cc = GetComponent<CharacterController>();
         public bool Grounded => Controller.isGrounded || riding;
         bool Sinks => SinkInLooseSnow && Ground is IFirmGround;
@@ -95,8 +96,9 @@ namespace GE.Survival.Core
             Teleport(p, yaw);
         }
         // put it exactly there (it falls from there)
+        public int Teleports { get; private set; } // ANIM-3: how often he was put somewhere (a climb in progress ends when it was not the climb that moved him)
         public void Teleport(Vector3 p, float yaw)
-        {
+        { Teleports++;
             var c = Controller; c.enabled = false;
             transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f)); Yaw = yaw;
             Physics.SyncTransforms(); // else the controller moves on from where physics last saw it

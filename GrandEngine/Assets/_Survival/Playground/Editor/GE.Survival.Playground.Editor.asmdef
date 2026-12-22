@@ -4,7 +4,12 @@
     "references": [
         "GE.Survival.Core",
         "GE.Survival.Move",
-        "GE.Survival.Playground"
+        "GE.Survival.Playground",
+        "GE.Survival.AnimMix",
+        "GE.Survival.Anim",
+        "GE.Survival.Terrain",
+        "GE.Survival.World",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

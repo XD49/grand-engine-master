@@ -1,0 +1,17 @@
+LOOPC FAIL a thin trunk (15 cm) between the camera and the head is dithered (0 renderers) and does not move the camera (boom 1.57 -> least 0.47 m)
+LOOPC FAIL no frame jumps over 0.1 m (worst 0.374: CAMP bank-to f16798 dist 0.800 jump 0.374 boom 0.38/0.38 rise 0.17 orbit 0.0 axis 0.65 snow+1.79 near 0.030 faded 0 yaw -5588.8 pitch 12.0 lastHit /Terrain1b/Items (ITEMS-1)/items set by hand/boulder onTree - dragged thin tree hands 0)
+LOOPC FAIL the round is taken by F (not taken)
+LOOPC GATE FAILED
+LOOPC NOT: a thin trunk (15 cm) between the camera and the head is dithered (0 renderers) and does not move the camera (boom 1.57 -> least 0.47 m)
+LOOPC NOT: no frame jumps over 0.1 m (worst 0.374: CAMP bank-to f16798 dist 0.800 jump 0.374 boom 0.38/0.38 rise 0.17 orbit 0.0 axis 0.65 snow+1.79 near 0.030 faded 0 yaw -5588.8 pitch 12.0 lastHit /Terrain1b/Items (ITEMS-1)/items set by hand/boulder onTree - dragged thin tree hands 0)
+LOOPC NOT: the round is taken by F (not taken)
+LOOPC T0 take end [-30]: aimed nothing
+LOOPC T0 take end [-60]: aimed nothing
+LOOPC T0 take end [0]: aimed nothing
+LOOPC T0 take end [30]: aimed nothing
+LOOPC T0 take end [60]: aimed nothing
+LOOPC errors logged: 0
+LOOPC ok: CAM-CLIP and the snow top are on in Survival_Loop
+LOOPC ok: never inside the body (nearest the axis 0.65 m)
+LOOPC ok: never under the snow (least 0.25 m above the top)
+LOOPC ok: the repro: the tree moves at most 0.002 of the screen's width in a frame (A-sweep) while the view is swept at it (was 0.029 before CAM-CLIP)

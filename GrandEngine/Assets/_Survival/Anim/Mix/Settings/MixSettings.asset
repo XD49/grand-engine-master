@@ -22,6 +22,10 @@ MonoBehaviour:
     vx: 0.008125276
     vz: -0.011509899
     length: 1.6666667
+  - name: climb braced drop turned
+    vx: -0.008125365
+    vz: 0.0115101375
+    length: 1.6666667
   - name: climb braced hang
     vx: -0.01264352
     vz: -0.016829384
@@ -42,6 +46,10 @@ MonoBehaviour:
     vx: -0.009913138
     vz: 0.0026671586
     length: 3.4333334
+  - name: climb drop to freehang
+    vx: -0.13266355
+    vz: -0.7642378
+    length: 2.4
   - name: climb fall landing
     vx: 0.03592736
     vz: 0.013584638
@@ -50,10 +58,18 @@ MonoBehaviour:
     vx: -0.10264178
     vz: 0.12517034
     length: 3.8666668
+  - name: climb freehang drop
+    vx: -0.015319193
+    vz: 0.042784065
+    length: 1.3333334
   - name: climb hard landing
     vx: -0.1394303
     vz: -0.016183602
     length: 2
+  - name: climb hop
+    vx: 0.015705196
+    vz: -0.06882346
+    length: 0.8333334
   - name: climb idle to braced
     vx: 0.009922521
     vz: 0.044347357
@@ -74,6 +90,10 @@ MonoBehaviour:
     vx: 0.0038754088
     vz: -0.012460175
     length: 4.6333337
+  - name: climb stand to freehang
+    vx: 0.13367134
+    vz: -0.03418891
+    length: 1.7
   - name: climb to top
     vx: -0.028634876
     vz: 0.056672335
@@ -86,6 +106,18 @@ MonoBehaviour:
     vx: -0.22217517
     vz: 0.39936805
     length: 2
+  - name: crawl
+    vx: -0.006414405
+    vz: 0.35041055
+    length: 1.8000001
+  - name: crawl back
+    vx: 0.020355877
+    vz: -0.47377536
+    length: 2.0666668
+  - name: crawl run
+    vx: -0.06538026
+    vz: -0.5154841
+    length: 0.6666667
   - name: crouching turn 90 left
     vx: -0.23306355
     vz: -0.045109455
@@ -397,6 +429,176 @@ MonoBehaviour:
   lockBlendOut: 0.12
   crouchLockLoose: 2
   crouchLockReach: 1
+  climbHands: 1
+  climbHandS: 0.15
+  climbTopTilt: 1
+  climbHoldInJoin: 1
+  climbKneeKeep: 1
+  climbLegsOut: 1
+  climbHipsUp: 1
+  handsClips: 1
+  handsRunSpeed: 0.51961374
+  handsCrawlSpeed: 0.35046926
+  handsBackSpeed: 0.47421244
+  handsRun: 1
+  handsPitch: 1
+  handsRateMin: 0.1
+  handsRateMax: 1.6
+  stowCrawlPos: {x: 0, y: -0.22, z: -0.15}
+  stowCrawlLean: 35
+  handsReach: 0.3
+  handsStance:
+  - clip: crawl run
+    speed: 2.2094455
+    win:
+    - {x: 0.55, y: 0.59166664}
+    - {x: 0.1, y: 0.475}
+    - {x: 0.25833333, y: 0.5}
+    - {x: 0.7416667, y: 0.56666666}
+    low:
+    - -0.030470671
+    - -0.0069139055
+    - 0.021760516
+    - 0.028460069
+  - clip: crawl
+    speed: 0.5337649
+    win:
+    - {x: 0.15833333, y: 0.64166665}
+    - {x: 0.68333334, y: 0.60833335}
+    - {x: 0.033333335, y: 0.59166664}
+    - {x: 0.49166667, y: 0.65}
+    low:
+    - -0.07257713
+    - -0.07954979
+    - 0.0043597077
+    - -0.0011016895
+  - clip: crawl back
+    speed: 1.0179585
+    win:
+    - {x: 0.14166667, y: 0.16666667}
+    - {x: 0.51666665, y: 0.23333333}
+    - {x: 0.25, y: 0.16666667}
+    - {x: 0.15, y: 0.15}
+    low:
+    - -0.008973151
+    - -0.024520218
+    - 0.0062943385
+    - 0.027207728
+  handsOnAt: 0.85
+  handsOffAt: 0.35
+  handsGradual: 1
+  handsPartFrom: 0.15
+  handsPartFace: {x: -0.1, y: 0.5}
+  handsInS: 0.5
+  handsOutS: 0.55
+  handsPlant: 1
+  handsDownReverse: 1
+  handsStride: 0.5
+  handsFaceDegS: 160
+  handsSwingShare: 0.75
+  handsStepLift: 0.05
+  handsPullShare: 0.97
+  handsSettleS: 0.25
+  handsCapSpeed: 1
+  handsCamDrop: 0.9
+  ledge:
+    reach: 0.9
+    faceTurnDeg: 50
+    wallFromDeg: 75
+    topMaxDeg: 0
+    minHeight: 0.35
+    maxHeight: 3.2
+    minDepth: 0.4
+    headroom: 1.2
+    handRoom: 0.24
+    wallUnder: 0.45
+    cutStartBand: 0.2
+    holdCheck: 1
+    standDrop: 0.3
+    boxTo: 0.85
+    jumpTo: 0.7
+    jumpClearM: 0.2
+    jumpPushMs: 2.2
+    downFromM: 1.5
+    downAtDeg: 30
+    downHoldS: 0.2
+    downNearM: 0.45
+    downCancelS: 0.6
+    downClearM: 1.5
+    downSeeM: 12
+    downFallTopDeg: 20
+    mantleMinS: 1
+    downRate: 1.5
+    downRateTall: 1.15
+    catchJump: 1
+    airTopTo: 2.15
+    catchAtM: 1.75
+    catchTo: 2.5
+    topTo: 1.9
+    hangTo: 2.6
+    startS: 0.3
+    startSpeed: 2.2
+    quickRate: 2
+    quickFromS: 0.3
+    quickBodyBack: 0
+    quickFadeS: 0.4
+    mantleRate: 1.1
+    mantleFromS: 1.85
+    mantleFadeS: 0.4
+    mantleCutS: 0.75
+    mantlePinR: {x: 2.62, y: 2.92}
+    mantlePinL: 2.95
+    hopFromS: 0.25
+    hopFadeS: 0.2
+    hopRate: 1.2
+    hopIn: 0.2
+    hopCarryS: {x: 0.52, y: 0.83}
+    hopArms: 1
+    boxShift: {x: 0.2, y: 0.85}
+    downShift: {x: 0.65, y: 1.2}
+    fallShift: {x: 0.4, y: 0.78}
+    handSink: 0.25
+    downMin: 0.5
+    downClimbTo: 1.3
+    downMax: 3.2
+    downHangS: 0.6
+    hangHandsY: 2.52
+    hangFreeFrom: 2.3
+    hangTurnCutS: 1.15
+    hangToBracedS: 0.25
+    hangBracedFrom: 0.15
+    hangTailCutS: 0.5
+    hangDropBlendS: 0.2
+    hangFallShift: {x: 0.25, y: 0.62}
+    hangViewTurn: 180
+    viewBackS: 0.2
+    viewBackDegS: 420
+    viewBackTapDegS: 240
+    viewBackEndS: 0.6
+    viewBackDownAt: 0.5
+    hangLandOut: 0
+    hangViewS: {x: 0.1, y: 2.3}
+    hangViewRestDegS: 150
+    handsBlendDeg: 6
+    handsS: 0.25
+    steepSlideOverDeg: 2
+    tapS: 0.4
+    airCatch: 1
+    handsState: 1
+  stowS: 0.25
+  stowPos: {x: 0.03, y: 0.02, z: -0.17}
+  stowLean: 25
+  climbTopAt: 0.45
+  climbTopOutFrom: 0.18
+  climbHangAt: 0.35
+  climbHangFrom: 0
+  climbTopOutBlendS: 0.3
+  climbCamS: 0.12
+  climbCamBackS: 0.2
+  climbCutBlendS: 0.22
+  climbDropS: 0.26
+  crouchRelease: 1
+  crouchSwingShare: 0.15
   groundFeet: 1
   maxHipDrop: 0.12
   hipDampS: 0.08
@@ -449,9 +651,25 @@ MonoBehaviour:
   climbStepMin: 0.04
   climbPinInS: 0.08
   climbPinOutS: 0.25
+  climbPinOutMs: 2.2
+  climbLegReach: 0.975
+  footWallDeg: 55
+  footRiseMs: 3
   idleToeL: {x: 0.032276273, y: 0.0044911234, z: 0.43202987}
   idleToeR: {x: 0.2853294, y: 0.0068264473, z: -0.17173848}
   idleHips: {x: 0.024466066, y: 0.9531431, z: 0.01575915}
+  handsLow: 0.03
+  handsSpineDeg: 18
+  handsAcrossFeet: 0.55
+  handsTouchAt: 0.2
+  handsPartStoop: 0
+  handsLeanDeg: 22
+  climbHandToMs: 6
+  climbHandOverM: 0.05
+  climbPinToMs: 3.5
+  climbKneeDegS: 480
+  climbNarrowM: 1
+  climbCutViewDeg: 60
   climbs:
   - name: climb braced to crouch
     into: {x: 0, y: 0, z: 1}
@@ -513,6 +731,36 @@ MonoBehaviour:
     r0: {x: 0.09944464, y: 0.24773099, z: 0.29117528}
     h0: {x: 0.024827829, y: 0.9553536, z: 0.024758916}
     endFace: 0
+  - name: climb low b
+    into: {x: 0, y: 0, z: 1}
+    face: 3.5
+    top: 2.09
+    bottom: -9
+    rise: 0
+    length: 3.8333335
+    end: {x: 0.36092046, y: 2.0629349, z: 4.0542326}
+    endYaw: -17.015114
+    loop: 0
+    part: 0
+    l0: {x: -0.07248294, y: 0.39775777, z: -0.25113758}
+    r0: {x: -0.023766488, y: 0.006674397, z: -0.16225582}
+    h0: {x: 0.014059677, y: 0.8575825, z: 0.036577903}
+    endFace: 0
+  - name: climb hop
+    into: {x: 0, y: 0, z: 1}
+    face: 0.35
+    top: 0.98
+    bottom: -9
+    rise: 0
+    length: 0.8333334
+    end: {x: 0.06803547, y: 0.96539825, z: -0.064543895}
+    endYaw: 36.733902
+    loop: 0
+    part: 0
+    l0: {x: 0.037055798, y: 0.00527629, z: 0.35884386}
+    r0: {x: 0.18181247, y: 0.0044727162, z: -0.2161886}
+    h0: {x: 0.019424416, y: 0.9441854, z: 0.012708947}
+    endFace: 0
   - name: climb box
     into: {x: -1, y: 0, z: 0}
     face: 0.66
@@ -573,6 +821,51 @@ MonoBehaviour:
     r0: {x: -0.032392584, y: 1.3351232, z: 0.3780211}
     h0: {x: 0.0041212216, y: 2.2367964, z: 0.005158961}
     endFace: 0
+  - name: climb drop to freehang
+    into: {x: 0, y: 0, z: -1}
+    face: -0.43
+    top: 2.42
+    bottom: -9
+    rise: 0
+    length: 2.4
+    end: {x: -0.30485323, y: 0.22029427, z: 0.43223333}
+    endYaw: 178.33897
+    loop: 0
+    part: 0
+    l0: {x: 0.03835105, y: 2.421703, z: 0.3673658}
+    r0: {x: 0.18312863, y: 2.4208431, z: -0.20771086}
+    h0: {x: 0.020720474, y: 3.3606124, z: 0.021230185}
+    endFace: 0
+  - name: climb freehang drop
+    into: {x: 0, y: 0, z: -1}
+    face: 0.03
+    top: 2.59
+    bottom: -9
+    rise: 0
+    length: 1.3333334
+    end: {x: -0.020733422, y: -0.0055405693, z: 0.42210546}
+    endYaw: -136.83961
+    loop: 0
+    part: 1
+    l0: {x: 0.090443, y: 0.43474793, z: -0.005712188}
+    r0: {x: -0.052636128, y: 0.40214324, z: 0.11923425}
+    h0: {x: 0.00071193435, y: 1.4553871, z: -0.032183357}
+    endFace: 180
+  - name: climb braced drop turned
+    into: {x: 0, y: 0, z: -1}
+    face: 0.42
+    top: 99
+    bottom: -9
+    rise: 0
+    length: 1.6666667
+    end: {x: 0.2910682, y: -0.0055253166, z: 0.3473585}
+    endYaw: -136.86722
+    loop: 0
+    part: 1
+    l0: {x: 0.078153096, y: 1.2685076, z: -0.428185}
+    r0: {x: -0.16947995, y: 1.3832774, z: -0.4347981}
+    h0: {x: 0.00077014323, y: 1.6591945, z: 0.014731862}
+    endFace: 180
   - name: climb down
     into: {x: 0, y: 0, z: -1}
     face: -0.4
@@ -595,3 +888,7 @@ MonoBehaviour:
   hopS: 0.6
   ySmoothS: 0.07
   fallAfterS: 0.18
+  groundGraceS: 0.1
+  jumpUpS: 0.22
+  landFromM: 1
+  landFadeS: 0.3

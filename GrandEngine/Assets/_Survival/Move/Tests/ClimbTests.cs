@@ -21,6 +21,34 @@ namespace GE.Survival.Move.Tests
         }
 
         [Test]
+        public void HandsSpeedIsAlongTheSlope()
+        {   // ANIM-2e: the walker moves over the map: the share it is given climbs the rule's height a minute (45 deg: 10.5 m, was 14.8)
+            foreach (float deg in new[] { 42f, 45f, 49f })
+            {
+                Assert.IsTrue(MoveRules.Hands(C, deg, true, 1.5f, out float s, out _));
+                float rate = Mathf.Lerp(C.handsRateFrom, C.handsRateTo, Mathf.InverseLerp(C.handsFromDeg, C.handsRateToDeg, deg));
+                float map = MoveRules.HandsMapShare(s, deg) * 1.5f * C.walkSpeedMul;
+                Assert.AreEqual(rate, map * Mathf.Tan(deg * Mathf.Deg2Rad) * 60f, 0.01f);
+            }
+            Assert.AreEqual(10.5f, MoveRules.HandsMapShare(Share(45f), 45f) * 1.5f * C.walkSpeedMul * 60f, 0.01f); // tan 45 = 1
+        }
+        static float Share(float deg) { MoveRules.Hands(C, deg, true, 1.5f, out float s, out _); return s; }
+
+        [Test]
+        public void HandsDownAndAcrossCostHalfOfUp()
+        {
+            float rad = 45f * Mathf.Deg2Rad, up = MoveRules.ClimbCost(C, 10f * Mathf.Sin(rad), 45f, true); // 10 m along the slope, straight up
+            Assert.AreEqual(up * 0.5f, MoveRules.HandsOffUpCost(C, 10f * Mathf.Cos(rad), 45f, 1f, true), 1e-3f);   // the same 10 m straight down
+            Assert.AreEqual(up * 0.5f, MoveRules.HandsOffUpCost(C, 10f, 45f, 0f, true), 1e-3f);                    // 10 m level across
+            Assert.AreEqual(0f, MoveRules.HandsOffUpCost(C, 10f, 45f, -1f, true));                                 // uphill: the height cost has it
+            Assert.AreEqual(0f, MoveRules.HandsOffUpCost(C, 10f, 41f, 1f, true));                                  // not hands ground: free
+            Assert.AreEqual(0f, MoveRules.HandsOffUpCost(C, 10f, 50f, 1f, true));
+            Assert.AreEqual(0f, MoveRules.HandsOffUpCost(C, 10f, 45f, 1f, false));
+            var free = new ClimbRules { handsDownStaminaShare = 0f, handsAcrossStaminaShare = 0f };
+            Assert.AreEqual(0f, MoveRules.HandsOffUpCost(free, 10f, 45f, 1f, true)); Assert.AreEqual(0f, MoveRules.HandsOffUpCost(free, 10f, 45f, 0f, true));
+        }
+
+        [Test]
         public void NoHandsOnGroundThatTakesNone()
         {
             Assert.IsFalse(MoveRules.Hands(C, 45f, false, 1.5f, out _, out bool r)); Assert.IsFalse(r); // the old rules decide

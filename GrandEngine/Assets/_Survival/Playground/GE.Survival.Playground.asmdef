@@ -4,7 +4,10 @@
     "references": [
         "GE.Survival.Core",
         "GE.Survival.Move",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "GE.Survival.AnimMix",
+        "GE.Survival.Anim",
+        "GE.Survival.Loop"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
