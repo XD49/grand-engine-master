@@ -311,7 +311,7 @@ namespace GE.Survival.AnimMix
             else k.Have = false;
             // 2c: the clip's block is flat; the real top is a tilted plane. Near the top's height the hand rides the difference all the time, so it comes down on the real top, not on the flat one and then across
             float warp = 0f;
-            if (ClimbTopY != null && climb != null && s.climbHands && s.climbTopTilt && climb.top > -50f && climb.top < 50f && climb.face > -50f && !ClimbJoining)
+            if (ClimbTopY != null && climb != null && s.climbHands && s.climbTopTilt && climb.top > -50f && climb.top < 50f && climb.face > -50f && (!ClimbJoining || climb.name == "climb low b" /* ANIM-3: the slower mantle shows its hands on the edge right after the blend in: the ride is already there then (it began at nothing: a hand 22 cm over a rock for 2 frames) */))
             {
                 var l = ToClimb(hand.position); float h = l.y - climb.top, u = Vector3.Dot(l, climb.into) - climb.face;
                 float wz = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.5f, Mathf.Abs(h)))) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.3f, -0.05f, u));

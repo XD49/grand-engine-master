@@ -531,9 +531,9 @@ MonoBehaviour:
     quickFromS: 0.3
     quickBodyBack: 0
     quickFadeS: 0.4
-    mantleRate: 1.3
+    mantleRate: 1.1
     mantleFromS: 1.85
-    mantleFadeS: 0.34
+    mantleFadeS: 0.4
     mantleCutS: 0.75
     mantlePinR: {x: 2.62, y: 2.92}
     mantlePinL: 2.95
