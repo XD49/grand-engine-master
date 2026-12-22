@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using GE.Survival.AnimMix;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace GE.Survival.Playground.EditorTools
 {
@@ -59,6 +61,15 @@ namespace GE.Survival.Playground.EditorTools
             while (t < secs) { t += Time.deltaTime; h.Camera.Yaw = yaw; w.Yaw = yaw; w.Move = new Vector2(0f, 1f); m.Step(true); if (shots != null && t >= next && shot < 8) { Still("2f_" + shots, shot); Still("2f_side_" + shots, shot++, true); next += secs / 8f; } yield return null; }
             w.Move = Vector2.zero; yield return Frames(20);
         }
+        // the same with a keyboard in the Input System: W (and Left Shift) go through WalkerInput and the climb driver
+        static IEnumerator WalkKeys(PlaygroundHost h, Vector3 at, float yaw, float secs, WalkMeas m, bool run)
+        {
+            var set = InputSystem.settings; var bg0 = set.backgroundBehavior; var ed0 = set.editorInputBehaviorInPlayMode; set.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; set.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var old = Keyboard.current; var kb = InputSystem.AddDevice<Keyboard>("gate keys"); kb.MakeCurrent(); void Keys(params Key[] k) { InputSystem.QueueStateEvent(kb, new KeyboardState(k)); }
+            var w = h.Player; Keys(); h.Input.enabled = false; w.Move = Vector2.zero; w.Teleport(at + Vector3.up * 0.05f, yaw); h.Camera.ResetView(yaw); yield return Frames(40); h.Input.enabled = true; yield return Frames(3);
+            if (run) Keys(Key.W, Key.LeftShift); else Keys(Key.W); float t = 0f; while (t < secs) { t += Time.deltaTime; m.Step(true); yield return null; }
+            Keys(); yield return Frames(2); h.Input.enabled = false; InputSystem.RemoveDevice(kb); if (old != null && old.added) old.MakeCurrent(); set.backgroundBehavior = bg0; set.editorInputBehaviorInPlayMode = ed0; w.Move = Vector2.zero; yield return Frames(20);
+        }
         static void WalkLine(PlaygroundHost h, string nm, WalkMeas m, string ends)
         {
             Log($"{nm,-44} | {ends} | most in a frame {m.Jump:0.0} cm ({m.JumpAt}) | deepest in the shape {m.In * 100f:0} cm ({m.InAt}), over 10 cm for {m.InS:0.00} s | still with the key down {m.StillS:0.0} s | on his hands {m.HandsS:0.0} s{m.Dbg}");
@@ -69,11 +80,17 @@ namespace GE.Survival.Playground.EditorTools
         {
             if (!string.IsNullOrEmpty(pick) && !"2f walks".Contains(pick)) yield break;
             Log(""); Log("== 8. walking with no climb key (2f): W held off the top of the 6 m face of 65 degrees, and W held into the rocks ==");
-            var w = h.Player; Face65(out var foot, out float run); yield return Frames(3);
-            foreach (var (name, z, yaw) in new[] { ("down its face", foot.z + run + 1.5f, 180f), ("off its back", foot.z + run + 1.5f, 0f) })
+            var w = h.Player; Face65(out var foot, out float run0); yield return Frames(3);
+            foreach (var (name, z, yaw) in new[] { ("down its face", foot.z + run0 + 1.5f, 180f), ("off its back", foot.z + run0 + 1.5f, 0f) })
             {
                 var m = new WalkMeas(h); string nm = "2f walk off the top of face 65, " + name; yield return WalkRun(h, nm, new Vector3(foot.x, 6f, z), yaw, 8f, m, yaw > 90f ? "face65" : null);
-                var p = w.transform.position; WalkLine(h, nm, m, $"ends {p.y:0.00} m up, {(yaw > 90f ? foot.z + run - p.z : p.z - (foot.z + run + 3f)):0.00} m past the edge");
+                var p = w.transform.position; WalkLine(h, nm, m, $"ends {p.y:0.00} m up, {(yaw > 90f ? foot.z + run0 - p.z : p.z - (foot.z + run0 + 3f)):0.00} m past the edge");
+                if (p.y > 0.3f && p.y < 5.7f) fails.Add($"{nm}: he ends {p.y:0.00} m up on the face (stopped {m.StillS:0.0} s with the key down at {6f - m.StillAt.y:0.00} m under the top): neither on the top nor at the foot");
+            }
+            foreach (var run in new[] { false, true })
+            {
+                var m = new WalkMeas(h); string nm = "2f real keys: W" + (run ? " and Left Shift" : "") + " off the top of face 65, down its face"; yield return WalkKeys(h, new Vector3(foot.x, 6f, foot.z + run0 + 1.5f), 180f, 5f, m, run);
+                var p = w.transform.position; WalkLine(h, nm, m, $"ends {p.y:0.00} m up, {foot.z + run0 - p.z:0.00} m past the edge");
                 if (p.y > 0.3f && p.y < 5.7f) fails.Add($"{nm}: he ends {p.y:0.00} m up on the face (stopped {m.StillS:0.0} s with the key down at {6f - m.StillAt.y:0.00} m under the top): neither on the top nor at the foot");
             }
             foreach (var s in PlaygroundYard.Shapes)
