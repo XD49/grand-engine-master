@@ -1462,3 +1462,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 
 ## Update 318 (12-22)
 - Tokens: weekly all 46%, Fable 68%, natural reset Fri 25 Dec 22:00 TH. Director holds a FREE weekly reset (banner: use by Dec 24; card: expires 25 Dec) + 2 Fable resets (expire 9 Mar) + 2x usage until Jan 3 16:00 PST. Lead advice: spend up to near 100% first, he presses the weekly reset evening of 24 Dec TH; keep Fable resets. Only he can press it. Proposed extra work to burn budget is NOT approved yet.
+
+## Update 319 (12-22)
+- Director: "Yes run all 3. Full sprint. We have token to spend." Free weekly reset to be pressed by him evening 24 Dec TH; remind him.
+- Stream 1: Coder 6 started = local_be1e139d-46d7-42e0-8169-5baf67b52792 (name coder6-freeclimb, Opus, own worktree cut from claude/coder5-anim-34c05c), CLIMB-1 gear free-climb prototype, NEW files only under Anim/Mix/FreeClimb/, sends ten-line plan first and waits for my yes. Report reports/climb/climb1/CLIMB1_report.md.
+- Stream 2: Coder 5 ANIM-2c running, then ANIM-2d planted scramble (limb locks, up/down/across, entry/exit), no yes needed.
+- Stream 3: Coder 3 CW-11 nights + laptop hand-over + missed-feed lines + CW-12 level floor; Level Designer LD-LEAD-1 = 3 options with stills for leading the player wake spot to hull nose (reports/level/ld-lead-1/), I present to director.
+- Coder 2: merge 944d82f73 + eye check still owed (not confirmed read).
+- Lead context was 81% at Update 317: clear soon. Resume: "Read memory, park note Update 319, continue as Lead."
