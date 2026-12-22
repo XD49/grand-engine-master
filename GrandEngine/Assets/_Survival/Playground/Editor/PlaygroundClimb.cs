@@ -52,7 +52,7 @@ namespace GE.Survival.Playground.EditorTools
         // ---------------- the gate ----------------
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static int errors; static string firstError = ""; static double t0;
         static readonly StringBuilder log = new StringBuilder(); static readonly List<string> fails = new List<string>(); static string framesDir;
-        static void Log(string s) { log.AppendLine(s); Debug.Log("ANIM2 " + s); }
+        static void Log(string s) { SlotSay(s); log.AppendLine(s); Debug.Log("ANIM2 " + s); }
         public static void Gate()
         {
             running = true; errors = 0; firstError = ""; log.Clear(); fails.Clear(); Directory.CreateDirectory(Out);
@@ -65,15 +65,32 @@ namespace GE.Survival.Playground.EditorTools
         {
             running = false; EditorApplication.update -= Step; Application.logMessageReceived -= OnLog; Time.captureFramerate = 0;
             Log($"errors logged: {errors}" + (errors > 0 ? " (first: " + firstError + ")" : ""));
+            SlotEnd();
             bool ok = code == 0 && errors == 0 && fails.Count == 0; Log(ok ? "ANIM2 GATE PASSED" : $"ANIM2 GATE FAILED ({fails.Count} lines)"); foreach (var f in fails) Log("   FAIL " + f);
             string only = System.Environment.GetEnvironmentVariable("ANIM2_ONLY"); File.WriteAllText(Out + (string.IsNullOrEmpty(only) ? "anim2_gate.txt" : "anim2_gate_" + only + ".txt"), log.ToString());
             EditorApplication.Exit(ok ? 0 : 1);
         }
+        // ANIM-3: the slot rule against the camera without it, every frame of the whole gate: how far the camera is from the pose rules 1 to 6 gave
+        // that frame (OpenAt), kept by the line the frames belong to. Outside the gap it may be 1 cm at most.
+        static int slotFrames, slotLast = -1; static float slotWorst, slotWorstDeg; static readonly List<string> slotLines = new List<string>(); static int slotAll, slotOnAll;
+        static void SlotSee()
+        {
+            if (!EditorApplication.isPlaying || H == null || !H.Ready || H.Camera.Clip == null || Time.frameCount == slotLast) return; slotLast = Time.frameCount; slotAll++;
+            float d = (H.Camera.transform.position - H.Camera.OpenAt).magnitude * 100f, a = Quaternion.Angle(H.Camera.transform.rotation, H.Camera.OpenRot); if (H.Camera.SlotNow > 0f) { slotFrames++; slotOnAll++; }
+            slotWorst = Mathf.Max(slotWorst, d); slotWorstDeg = Mathf.Max(slotWorstDeg, a);
+        }
+        static void SlotSay(string s)
+        {
+            if (slotWorst > 1f || slotWorstDeg > 0.5f) { string nm = s.Split('|')[0].Trim(); slotLines.Add($"{nm}: {slotWorst:0.0} cm, {slotWorstDeg:0} deg, {slotFrames} frames"); if (!nm.Contains("1.0 m gap")) fails.Add($"{nm}: the slot rule moves the camera {slotWorst:0.0} cm, {slotWorstDeg:0} deg outside the gap (limit 1 cm; {slotFrames} frames)"); }
+            slotWorst = slotWorstDeg = 0f; slotFrames = 0;
+        }
+        static void SlotEnd() { SlotSay("the end"); log.AppendLine($"the slot rule: on in {slotOnAll} of {slotAll} frames; the camera moved by it over 1 cm in: {(slotLines.Count == 0 ? "nothing" : string.Join("; ", slotLines))}"); }
         static void Step()
         {
             if (!running) return;
             if (EditorApplication.timeSinceStartup - t0 > 7200) { Log("FAILED: timeout"); Done(1); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return;
+            SlotSee();
             try { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); if (jobs.Count == 0) Done(0); }
             catch (System.Exception e) { Log("FAILED: exception " + e); Done(1); }
         }
