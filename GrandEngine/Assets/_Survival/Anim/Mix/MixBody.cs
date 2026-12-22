@@ -82,14 +82,16 @@ namespace GE.Survival.AnimMix
             climb = c; climbLoops = Mathf.Max(1, loops); climbAt = Walker.transform.position; climbRot = Quaternion.Euler(0f, transform.eulerAngles.y, 0f); climbT0 = Time.time; ClimbDone = false; climbCut = 0f; inDur = 0f; exiting = false; spinDeg = 0f; pinL = pinR = default; ClimbClipS = 0f;
             Study("C:" + c.name);
         }
-        public void EndClimb() { endOff = Vector3.zero; relT = 1f; relDur = 0f; camRel = Vector3.zero; camRide = false; pinL = pinR = default; spinDeg = 0f; climb = null; exiting = false; EndStudy(); ClimbDone = false; ClimbInSurface = ClimbInBody = ClimbHandLift = 0f; transform.localPosition = Vector3.zero; }
+        /// <summary>ANIM-3: how fast the clips of the climb now play (1 = as made). Set before Climb; back to 1 when the climb ends.</summary>
+        public float ClimbRate = 1f;
+        public void EndClimb() { Anim.speed = 1f; ClimbRate = 1f; endOff = Vector3.zero; relT = 1f; relDur = 0f; camRel = Vector3.zero; camRide = false; pinL = pinR = default; spinDeg = 0f; climb = null; exiting = false; EndStudy(); ClimbDone = false; ClimbInSurface = ClimbInBody = ClimbHandLift = 0f; transform.localPosition = Vector3.zero; }
         // ANIM-1i: the way out of a climb. A climb can begin part-way into its clip, from another clip (the wall climb's top-out); it ends cutS before the
         // clip's end; ExitClimb blends to the rifle idle while the body is carried from where the clip held it to where the clip's pose ends.
         bool exiting, exitFloor; float exitT, exitDur, exitYaw, climbCut, inT, inDur; Vector3 exitFrom, exitTo, inFrom, exitHips; Quaternion exitRotFrom, exitRotTo;
         public bool ClimbExiting => exiting; public MixSettings.Climb ClimbNow => climb; public float ClimbClipS { get; private set; }
         public void Climb(MixSettings.Climb c, int loops, Vector3 at, float startS, float fade, float cutS, float yaw = float.NaN, bool fromHere = false)
         {
-            bool first = climb == null; if (first) pinL = pinR = default;
+            bool first = climb == null; if (first) pinL = pinR = default; Anim.speed = c.name == "climb crouch to stand rifle" ? 1f : Mathf.Max(0.1f, ClimbRate); /* the stand-up's lifted step runs on the clock: faster, a knee went 69 cm in a frame */ /* ANIM-3: a low climb plays faster */
             inFrom = !first || fromHere ? transform.position : at; shiftTot = shiftNow = Vector3.zero; inT = 0f; inDur = Mathf.Max(0.01f, fade); spinDeg = 0f;
             climb = c; climbLoops = Mathf.Max(1, loops); climbAt = at; climbRot = Quaternion.Euler(0f, float.IsNaN(yaw) ? transform.eulerAngles.y : yaw, 0f); climbT0 = Time.time; ClimbDone = false; climbCut = cutS; exiting = false; ClimbClipS = 0f; // 2c2: it held the end time of the climb before till the next Update (the view turn read it in between: the camera swung round and back)
             inRotFrom = first && !fromHere ? climbRot : Quaternion.Euler(0f, transform.eulerAngles.y, 0f); // ANIM-2 fromHere: a climb begun on real ground blends from where he stands to where the clip wants him
@@ -101,7 +103,7 @@ namespace GE.Survival.AnimMix
         {
             // from, hipsAt: where the clip held the body and its hips (given: the walker may already have been moved and turned to the end)
             exitFrom = from; exitRotFrom = fromRot; exitTo = to; exitRotTo = Quaternion.Euler(0f, yaw, 0f); exitYaw = yaw; exitT = 0f; exitDur = Mathf.Max(0.02f, blend); exitHips = hipsAt;
-            exiting = true; climb = null; ClimbDone = false; ClimbInSurface = ClimbInBody = ClimbHandLift = 0f;
+            exiting = true; climb = null; ClimbDone = false; ClimbInSurface = ClimbInBody = ClimbHandLift = 0f; Anim.speed = 1f; ClimbRate = 1f;
             State = Crouched ? "CrouchIdle" : "Idle"; Anim.CrossFadeInFixedTime(State, exitDur, 0);
         }
         // ANIM-1j: the ways out as chains of clips. A clip can follow another turned (yaw); the body can turn in the air about its hips (the drop);
@@ -254,7 +256,7 @@ namespace GE.Survival.AnimMix
         public string Dbg => $"aimL {AimLayerW:0.00} ik {ikW:0.00} feet {feetW:0.00} climbW {climbW:0.00} plant {plantL.W:0.00}/{plantR.W:0.00} pin {pinL.W:0.00}/{pinR.W:0.00} flat {ClimbFlatW:0.00} bend {bendW:0.00} | {(climb != null ? climb.name : "-")} t {ClimbTime:0.00} join {ClimbJoining} exit {exiting} pinOn {pinL.On}/{pinR.On} step {pinL.Step}/{pinR.Step} floorHip {floorHip * 100f:0} hm {hmL * 100f:0}/{hmR * 100f:0} warp {warpL * 100f:0}/{warpR * 100f:0} plantTo {plantL.To.y:0.00}/{plantR.To.y:0.00} shift {shiftNow.y:0.00} body {transform.position.x:0.00} {transform.position.y:0.00} {transform.position.z:0.00} yaw {transform.eulerAngles.y:0} walker {Walker.transform.position.y:0.00} state {State}"; Vector3 relP; Quaternion relRot;
         /// <summary>hipsAt: where his hips were before the walker was moved under him</summary>
         public void ReleaseClimb(Vector3 hipsAt, float yaw, float dur, Quaternion? rotWas = null)
-        {
+        { Anim.speed = 1f; ClimbRate = 1f;
             relRot = rotWas ?? transform.rotation; relP = hipsAt - (Walker.transform.position + Vector3.up * Settings.idleHips.y); relT = 0f; relDur = Mathf.Max(0.02f, dur);
             // ANIM-1o: the pins fade out (they were dropped in one frame: a toe went 28 cm)
             pinL.On = pinR.On = false; pinL.Step = pinR.Step = false; spinDeg = 0f; climb = null; exiting = false; study = null; ClimbDone = false; ClimbInSurface = ClimbInBody = ClimbHandLift = 0f; Snap(yaw);

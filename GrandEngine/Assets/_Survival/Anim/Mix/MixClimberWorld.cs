@@ -143,7 +143,7 @@ namespace GE.Survival.AnimMix
             if (Time.time - tapT <= S.ledge.tapS && held != Vector3.zero && Act) { tapT = -9f; Act.Dive(held, "double-tap Space"); } else tapT = Time.time;
             return false;
         }
-        void Begin(float floorY, float standY) { baseY = floorY; ResetChain(standY); HandErrCm = 0f; HandErrAt = ""; ClearedCm = 0f; HandsTopNow = false; SquareYaw = float.NaN; }
+        void Begin(float floorY, float standY) { baseY = floorY; ResetChain(standY); HandErrCm = 0f; HandErrAt = ""; ClearedCm = 0f; HandsTopNow = false; SquareYaw = float.NaN; Mix.ClimbRate = 1f; }
         float Fade(Vector3 at) => Mathf.Clamp(S.ledge.startS + Vector3.Distance(at, Mix.transform.position) / Mathf.Max(0.1f, S.ledge.startSpeed), 0.1f, 1f);
 
         public bool TryUp(Vector3 feet, Vector3 fwd)
@@ -182,7 +182,16 @@ namespace GE.Survival.AnimMix
             float faceD = Mathf.Max(near, crestD - 0.25f), yaw = Heading(l.Into) - Heading(c.into);
             var at = feet + l.Into * (faceD - c.face); float top = c.name == "climb wall up" ? S.climbUpDy + over.top : c.top;
             Begin(feet.y, l.Crest.y); HandsTopNow = l.HandsTop;
-            if (c.name == "climb box") { at.y = feet.y; Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.up * (l.Crest.y - feet.y - top), R.boxShift.x, R.boxShift.y); }
+            // ANIM-3 (director: 'under 1 m I press at the wall and the animation steps back and walks to the wall again'; 'under 1.8 m is a bit too slow'):
+            // a low step goes up from where he stands: the box clip begins after its still start, where its body is where he is, and is carried to its own place while he moves; low and middle climbs play faster
+            bool quick = c.name == "climb box" && R.quickRate > 0f; float rate = quick ? R.quickRate : c.name == "climb to top" && R.mantleRate > 0f ? R.mantleRate : 1f; Mix.ClimbRate = rate;
+            if (quick)
+            {
+                float s0 = Mathf.Clamp(R.quickFromS, 0f, c.length * 0.5f); var here = feet - l.Into * R.quickBodyBack; here.y = feet.y; var carry = at - here; carry.y = l.Crest.y - feet.y - top;
+                Mix.Climb(c, 1, here, s0, R.quickFadeS, Cut(c), yaw, true); Mix.ClimbShift(carry, Mathf.Max(0f, (R.boxShift.x - s0) / rate), Mathf.Max(0.05f, (R.boxShift.y - s0) / rate));
+            }
+            else
+if (c.name == "climb box") { at.y = feet.y; Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.up * (l.Crest.y - feet.y - top), R.boxShift.x, R.boxShift.y); }
             else { at.y = l.Crest.y - top; Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); }
             WorldNote = $"up {l.Height:0.00} m by '{c.name}' (clip made for {top:0.00} m: {l.Height - top:+0.00;-0.00} m made up), top {l.TopDeg:0} deg{(l.HandsTop ? " (hands)" : "")}, depth {l.Depth:0.0} m, face {l.FaceDeg:0} deg{(l.Terrain ? ", ground" : "")}";
             Chain.Add(WorldNote); return true;
