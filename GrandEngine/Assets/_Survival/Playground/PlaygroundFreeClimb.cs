@@ -17,7 +17,7 @@ namespace GE.Survival.Playground
             new Face { Name = "face 85", Deg = 85f, X = 30.5f, W = 4.5f }, new Face { Name = "face 90", Deg = 90f, X = 37.5f, W = 4.5f },
         };
         public PlaygroundHost Host { get; private set; } public FreeClimber Climb { get; private set; }
-        Font font; Material signMat; GUIStyle style;
+        Font font; Material signMat; GUIStyle style, rowStyle;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { var h = FindAnyObjectByType<PlaygroundHost>(); if (h && !h.GetComponent<PlaygroundFreeClimb>()) h.gameObject.AddComponent<PlaygroundFreeClimb>().Host = h; }
@@ -117,38 +117,54 @@ namespace GE.Survival.Playground
         GUIStyle big;
         void TopLines()
         {
-            style ??= new GUIStyle(GUI.skin.label) { fontSize = 16, richText = true };
+            style ??= new GUIStyle(GUI.skin.label) { fontSize = 16, richText = true, wordWrap = false };
             // always there, Tab or not
             GUI.Box(new Rect(420, 10, 330, 28), "");
             GUI.Label(new Rect(430, 12, 320, 24), $"<b>{Build()}</b>", style);
             if (Time.time - Host.LaneT < 4f && Host.Course != null)
             {
-                big ??= new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                big ??= new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false };
                 var l = Host.Course.Lanes[Host.LaneAt];
-                GUI.Label(new Rect(0, Screen.height * 0.1f, Screen.width, 40), $"{l.Name}   {l.Deg:0} degrees   ({PlaygroundCourse.GroundName(l)})", big);
+                // under the NEW lines, or under the build line when Tab has hidden them
+                float top = Host.ShowReadout ? 122f : 44f;
+                GUI.Label(new Rect(420, top, Mathf.Max(400f, Screen.width - 420f), 40), $"{l.Name}   {l.Deg:0} degrees   ({PlaygroundCourse.GroundName(l)})", big);
             }
             if (!Host.ShowReadout) return;
-            GUI.Box(new Rect(420, 42, 700, 72), "");
-            GUI.Label(new Rect(430, 44, 690, 22), "<b>NEW</b>  Walk into a rock slope and hold W: he climbs it with bare hands, 42 to 60 degrees. No crawl.", style);
-            GUI.Label(new Rect(430, 66, 690, 22), "<b>NEW</b>  Space jumps. At a low ledge Space hops or climbs up. Keys 1-6: rock slopes.", style);
-            GUI.Label(new Rect(430, 88, 690, 22), "<b>NEW</b>  N: climbing gear for steeper faces (C: the yard). M: the old crawl, to compare.", style);
+            // the box is as wide as its longest line: at 690 px the first line lost its last word
+            float wide = 0f;
+            foreach (var s in News) wide = Mathf.Max(wide, style.CalcSize(new GUIContent(s)).x);
+            GUI.Box(new Rect(420, 42, wide + 20f, 72), "");
+            for (int i = 0; i < News.Length; i++) GUI.Label(new Rect(430, 44 + 22 * i, wide + 4f, 22), News[i], style);
         }
+        static readonly string[] News =
+        {
+            "<b>NEW</b>  Walk into a rock slope and hold W: he climbs it with bare hands, 42 to 60 degrees. No crawl.",
+            "<b>NEW</b>  Space jumps. At a low ledge Space hops or climbs up. Keys 1-6: rock slopes.",
+            "<b>NEW</b>  N: climbing gear for steeper faces (C: the yard). M: the old crawl, to compare.",
+        };
 
         void OnGUI()
         {
             if (Host && Host.Ready) TopLines();
-            if (!Climb || !Host.ShowReadout) return; style ??= new GUIStyle(GUI.skin.label) { fontSize = 16, richText = true }; var b = Host.Body; var s = Climb.S;
-            GUI.Box(new Rect(10, 312, 760, 96), ""); string line = Climb.Gear ? "<b>CLIMBING GEAR: ON</b>   (N takes it off)" : "<b>CLIMBING GEAR: OFF</b>   (N puts it on)";
-            GUI.Label(new Rect(20, 316, 600, 24), line, style); GUI.Label(new Rect(20, 338, 740, 46), Climb.Gear ? "walk into a steep face = hold on; WASD climb; Space lunge (A / D sideways, S + Space push off); Left Ctrl let go\nfrom the top: walk at the edge + Space = turn round and hold; falling: press toward the face = catch it (costs stamina)" : s.slope ? $"bare hands: {Climb.SlopeFrom:0} to {s.bareTo:0} deg is all climbing: walk into the slope = hold on, walk out at the top; W goes where you look\nLeft Ctrl stands up on the slope; Space lunge; steeper than {s.bareTo:0} needs the gear   (M: back to the crawl)" : "bare hands: the crawl, as before   (M: climbing instead of the crawl)", style);
-            GUI.Label(new Rect(20, 382, 740, 24), Climb.Able ? $"{Climb.Note}   stamina {(b ? b.Stamina : 0f):0}" : "", style);
+            if (!Climb || !Host.ShowReadout) return; style ??= new GUIStyle(GUI.skin.label) { fontSize = 16, richText = true, wordWrap = false }; var b = Host.Body; var s = Climb.S;
+            string line = Climb.Gear ? "<b>CLIMBING GEAR: ON</b>   (N takes it off)" : "<b>CLIMBING GEAR: OFF</b>   (N puts it on)";
+            string help = Climb.Gear ? "walk into a steep face = hold on; WASD climb; Space lunge (A / D sideways, S + Space push off); Left Ctrl let go\nfrom the top: walk at the edge + Space = turn round and hold; falling: press toward the face = catch it (costs stamina)" : s.slope ? $"bare hands: {Climb.SlopeFrom:0} to {s.bareTo:0} deg is all climbing: walk into the slope = hold on, walk out at the top; W goes where you look\nLeft Ctrl stands up on the slope; Space lunge; steeper than {s.bareTo:0} needs the gear   (M: back to the crawl)" : "bare hands: the crawl, as before   (M: climbing instead of the crawl)";
+            // the box is as wide as the help lines: at 740 px the second one was cut in half
+            float helpW = Mathf.Max(740f, style.CalcSize(new GUIContent(help)).x);
+            GUI.Box(new Rect(10, 312, helpW + 20f, 96), "");
+            GUI.Label(new Rect(20, 316, 600, 24), line, style);
+            GUI.Label(new Rect(20, 338, helpW + 4f, 46), help, style);
+            GUI.Label(new Rect(20, 382, helpW, 24), Climb.Able ? $"{Climb.Note}   stamina {(b ? b.Stamina : 0f):0}" : "", style);
             if (!Climb.Able && !s.slope || Cursor.lockState == CursorLockMode.Locked) return;
-            float y = 414f; GUI.Box(new Rect(10, y, 460, 426), ""); y += 6f; // the mouse is free (Tab): the live settings
-            void Row(string n, ref float v, float lo, float hi) { GUI.Label(new Rect(20, y, 230, 22), $"{n}: {v:0.00}"); v = GUI.HorizontalSlider(new Rect(255, y + 6f, 200, 16), v, lo, hi); y += 22f; }
+            float y = 414f; GUI.Box(new Rect(10, y, 560, 426), ""); y += 6f; // the mouse is free (Tab): the live settings
+            rowStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = false };
+            // the label had 230 px: two of them wrapped and hid their value
+            void Row(string n, ref float v, float lo, float hi) { GUI.Label(new Rect(20, y, 330, 22), $"{n}: {v:0.00}", rowStyle); v = GUI.HorizontalSlider(new Rect(355, y + 6f, 200, 16), v, lo, hi); y += 22f; }
             Row("stamina a second, moving", ref s.drainMove, 0f, 30f); Row("stamina a second, holding", ref s.drainHold, 0f, 15f); Row("stamina for a lunge", ref s.lungeCost, 0f, 50f); Row("stamina for a catch, at no speed", ref s.catchCost, 0f, 40f); Row("drain x when cold (1 = off)", ref s.coldMul, 1f, 4f); Row("drain x in a 15 m/s wind (1 = off)", ref s.windMul, 1f, 4f);
             Row("speed up", ref s.rateUp, 0.5f, 2.5f); Row("speed down", ref s.rateDown, 0.5f, 2.5f); Row("speed sideways", ref s.rateSide, 0.5f, 2.5f); Row("slide speed, m/s", ref s.slideSpeed, 0.5f, 6f); Row("loose snow refused from, m", ref s.looseSnowMax, 0f, 1f); Row("overhang refused from, deg", ref s.overhangDeg, 60f, 120f);
             s.slope = GUI.Toggle(new Rect(20, y, 420, 22), s.slope, " climbing instead of the crawl (M)"); y += 22f; if (!s.slope) return;
             float from = Climb.SlopeFrom, was = from; Row("walking ends, climbing begins, deg", ref from, 40f, 56f); if (Mathf.Abs(from - was) > 0.01f) s.slopeFrom = from; Row("bare hands hold up to, deg", ref s.bareTo, 45f, 90f); Row("low band: stamina x (1 = 1 a metre up)", ref s.slopeCost, 0f, 5f); Row("low band: speed x", ref s.slopeRate, 0.4f, 1.6f);
-            s.slopeNeedsGear = GUI.Toggle(new Rect(20, y, 210, 22), s.slopeNeedsGear, " low band needs the gear"); s.slopePacked = GUI.Toggle(new Rect(235, y, 220, 22), s.slopePacked, " packed snow holds him too");
+            s.slopeNeedsGear = GUI.Toggle(new Rect(20, y, 260, 22), s.slopeNeedsGear, " low band needs the gear"); s.slopePacked = GUI.Toggle(new Rect(290, y, 260, 22), s.slopePacked, " packed snow holds him too");
         }
     }
 }
