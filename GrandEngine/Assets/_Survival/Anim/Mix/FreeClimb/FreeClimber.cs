@@ -236,6 +236,12 @@ namespace GE.Survival.AnimMix
             if (!Gear && Deg(n) > S.bareTo + 1f) { why = $"too steep for bare hands ({Deg(n):0} deg)"; return false; } return true;
         }
         public static bool Trace;
+        // Play starts without a domain reload: a static lives into the next Play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Trace = false;
+        }
         void Attach(Vector3 p, Vector3 n)
         {
             // taken near its top (a catch, a step back onto it from the edge): his hips came to the edge and both hands hung in the air over it. He takes it as far down as his hands need, if the ground is not in the way

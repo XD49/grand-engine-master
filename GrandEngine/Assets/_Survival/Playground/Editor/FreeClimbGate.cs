@@ -37,12 +37,12 @@ namespace GE.Survival.Playground.EditorTools
         static void Step()
         {
             if (!running) return; if (EditorApplication.timeSinceStartup - t0 > 5400) { Log("FAILED: timeout"); Done(1); return; }
-            if (over >= 0) { Done(over); return; } if (!EditorApplication.isPlaying || jobs.Count == 0 || looped) return;
+            if (over >= 0) { if (more != null && more()) return; Done(over); return; } if (!EditorApplication.isPlaying || jobs.Count == 0 || looped) return;
             // the bot runs in the player loop, once a game frame, after every LateUpdate and before the picture
-            looped = true; var loop = UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop(); for (int i = 0; i < loop.subSystemList.Length; i++) if (loop.subSystemList[i].type == typeof(UnityEngine.PlayerLoop.PreLateUpdate)) { var l = loop.subSystemList[i].subSystemList.ToList(); l.Add(new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(FreeClimbGate), updateDelegate = Tick }); loop.subSystemList[i].subSystemList = l.ToArray(); }
+            looped = true; var loop = UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop(); for (int i = 0; i < loop.subSystemList.Length; i++) if (loop.subSystemList[i].type == typeof(UnityEngine.PlayerLoop.PreLateUpdate)) { var l = loop.subSystemList[i].subSystemList.ToList(); l.RemoveAll(x => x.type == typeof(FreeClimbGate)); /* the loop of the Play before is kept */ l.Add(new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(FreeClimbGate), updateDelegate = Tick }); loop.subSystemList[i].subSystemList = l.ToArray(); }
             UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(loop);
         }
-        static bool looped; static int over = -1;
+        static bool looped; static int over = -1; static System.Func<bool> more; // a gate of more than one Play (FreeClimbGateTwice)
         static void Tick()
         {
             if (!running || over >= 0 || jobs.Count == 0) return;

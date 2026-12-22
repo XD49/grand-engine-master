@@ -38,6 +38,17 @@ namespace GE.Survival.Move
         public static MoveAct I => All.Count > 0 ? All[0] : null;
         public static bool Busy { get { if (Time.time < KnockedUntil) return true; foreach (var a in All) if (a && a.Now != Act.None) return true; return false; } }
         public static float KnockedUntil = -9f; // KNOCK-FIX: a knock-down (Swarm.KnockDown) holds Busy till he is up: no gun on the ground
+        // TWO-PLAYS (12-23): Play starts without a domain reload here, so a static lives into the next Play, whose clock starts at 0 again: KnockedUntil from a fall
+        // in the Play before held Busy (no jump, no climb, no hold) till the new clock had passed it
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            KnockedUntil = -9f;
+            All.Clear();
+            puff = null;
+            Puffs = 0;
+            Heard.Clear();
+        }
         public void Cancel() { if (Now != Act.None) End(); } // a knock-down ends a dive or climb
         [System.NonSerialized] public bool InputOn = true; // off: only the calls below act (the gates may still drive the keys)
 
