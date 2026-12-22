@@ -48,12 +48,19 @@ namespace GE.Survival.AnimMix
             rifleMid = lo.x > hi.x ? Vector3.zero : (lo + hi) * 0.5f;
         }
 
+        const float RifleMoveS = 0.35f;
+        float rifleK;
+        /// <summary>How far the rifle is on its way to his back, 0 to 1</summary>
+        public float RifleK => rifleK;
         void RifleOnBack()
         {
             RifleOff = RifleDeg = -1f;
             var rifle = Mix.Rifle;
             // down, it stays on his back whatever his hands do
-            if (!rifle || stowK <= 0f || (Mix.StowW <= 0f && lieK <= 0f)) return;
+            // B18 (Coder 2's real-key pass: on his back in 0.1 s read as a snap): it goes there and comes back in RifleMoveS, seen
+            bool want = rifle && stowK > 0f && (Mix.StowW > 0f || lieK > 0f);
+            rifleK = Mathf.MoveTowards(rifleK, want ? 1f : 0f, Mathf.Max(1e-4f, Time.deltaTime) / RifleMoveS);
+            if (!rifle || rifleK <= 0f) return;
             if (backBones == null) RifleBones();
             if (!neckR || !armL || !armR || !thighL || !thighR) return;
             RifleMiddle(rifle);
@@ -73,7 +80,7 @@ namespace GE.Survival.AnimMix
             var at = hips.position + along * S.rifleUp + back * (bulge + S.rifleBack);
             var rot = Quaternion.LookRotation(dir, Vector3.Cross(back, dir));
             var pos = at - rot * Vector3.Scale(rifleMid, rifle.lossyScale);
-            float w = Mathf.SmoothStep(0f, 1f, stowK) * Mathf.Max(Mathf.SmoothStep(0f, 1f, Mix.StowW), Mathf.SmoothStep(0f, 1f, lieK));
+            float w = Mathf.SmoothStep(0f, 1f, rifleK);
             rifle.SetPositionAndRotation(Vector3.Lerp(rifle.position, pos, w), Quaternion.Slerp(rifle.rotation, rot, w));
 
             if (w < 0.99f) return;

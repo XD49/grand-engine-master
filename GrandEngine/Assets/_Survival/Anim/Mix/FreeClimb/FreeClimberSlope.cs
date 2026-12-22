@@ -89,9 +89,13 @@ namespace GE.Survival.AnimMix
 
         // the hands' cost of today: by the metre of height, and holding still gives a share of the rest's refill back. Above it, over a few degrees, the wall's cost
         float lowY = float.NaN;
+        // B18: a metre sideways on a slope costs what a metre up costs (it cost nothing: a full bar was 200 m of slope)
+        Vector3 lowAt;
+        /// <summary>What a metre on a slope costs now, up or sideways</summary>
+        public float SlopeMetreCost => Body && Body.Settings ? Body.Settings.climb.staminaPerMetreUp * Body.Settings.climb.handsStaminaMul * S.slopeCost : 0f;
         bool LowDrain(Vector2 m, float dt)
         {
-            if (!OnSlope || !Body || Now == Mode.Push || !Body.Settings) { lowY = float.NaN; return false; } var c = Body.Settings.climb; var r = Body.Settings.stamina; float y = Hips.y; if (float.IsNaN(lowY) || Now != Mode.On) lowY = y;
+            if (!OnSlope || !Body || Now == Mode.Push || !Body.Settings) { lowY = float.NaN; return false; } var c = Body.Settings.climb; var r = Body.Settings.stamina; float y = Hips.y; if (float.IsNaN(lowY) || Now != Mode.On) { lowY = y; lowAt = Hips; } { var ax = Vector3.Cross(U, N); float sd = ax.sqrMagnitude > 1e-6f ? Mathf.Abs(Vector3.Dot(Hips - lowAt, ax.normalized)) : 0f; if (Now == Mode.On && sd < 0.5f) Drain(sd * c.staminaPerMetreUp * c.handsStaminaMul * S.slopeCost); lowAt = Hips; }
             if (y > lowY) { if (Now == Mode.On) Drain((y - lowY) * c.staminaPerMetreUp * c.handsStaminaMul * S.slopeCost); lowY = y; } else lowY = y;
             if (m == Vector2.zero && Now == Mode.On) { Body.Stamina = Mathf.Min(Mathf.Max(Body.Stamina, Mathf.Min(Body.Top, r.max)), Body.Stamina + r.refillRest * c.handsRestRegen * dt); if (Body.Exhausted && Body.Stamina >= r.recoverAt) Body.Exhausted = false; }
             return true;

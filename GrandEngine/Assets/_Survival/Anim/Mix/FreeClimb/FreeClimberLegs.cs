@@ -18,7 +18,8 @@ namespace GE.Survival.AnimMix
         {
             // B16: more than 6 s after a hold the face he was on (N) is not where he is: the walker's own climbs, jumps and falls are left as they are
             // (on a top tilted 20 degrees away this pushed a toe 38 cm into the block as the mantle ended)
-            if (Now == Mode.Off && !topping && !taking && seamT > 6f)
+            // B18: down on the ground his knees are on it by the clips' own making (a knee was turned 75 cm out of it in a frame of the roll)
+            if (lieK > 0f || (Now == Mode.Off && !topping && !taking && seamT > 6f))
             {
                 legsT = 9f;
                 toeFix[0] = toeFix[1] = Vector3.zero;

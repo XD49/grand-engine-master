@@ -1,0 +1,4 @@
+CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+CLIMB1    FAIL top of 55 rock, over the edge and down: the body's step changed by 26.1 cm in a frame (5.58 s, Off, stands up on the slope)
+CLIMB1    FAIL top of 60 rock, over the edge and down: the body's step changed by 26.3 cm in a frame (5.60 s, Off, stands up on the slope)
+CLIMB1 GATE FAILED (3 lines)

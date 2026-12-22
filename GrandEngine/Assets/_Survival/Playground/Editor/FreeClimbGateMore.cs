@@ -41,6 +41,46 @@ namespace GE.Survival.Playground.EditorTools
                 }
                 foreach (float h in new[] { 1f, 1.8f, 2.4f, 3.2f }) { var b = PlaygroundYard.Blocks.First(x => x.Row == 0 && Mathf.Abs(x.H - h) < 0.05f); int f0 = H.Body.Falls; yield return OverEdge(new Vector3(b.X, b.H, b.ZFront), Vector3.back, 0.9f); bool on = F.OnWall; Mv(0f, 0f); yield return Go(0.5f); Mv(0f, -1f); yield return Go(8f, () => Settled(0.4f)); Mv(0f, 0f); yield return Go(0.7f); bool fell = H.Body.Falls != f0 && H.Body.LastFallHurt > 0f, tall = h > H.Climber.S.ledge.downFromM; /* from the walker's threshold on, either the hold or the body's own climb down takes him: never a fall that hurts */ Log($"   block {h:0.0} m from its top: {(on ? "took hold" : fell ? "FELL OFF IT, hurt" : tall ? "the body's own climb down" : "walked off it")} ({F.TopNote}), ends at {H.Player.transform.position.y:0.0} m | {rec}"); if (tall ? !on && fell : on) Fail($"block {h:0.0} m from its top: {(on ? "took hold, it is lower than a drop he would take" : "fell off it and was hurt, it is taller than a drop he would take")} ({F.TopNote})"); if (H.Player.transform.position.y > 0.3f) Fail($"block {h:0.0} m from its top: did not get down"); }
             }
+            if (Want("top") && named == "")
+            {
+                // B18: W held through the body's own climb down, then S (toward the block) with no frame between: no hold till the keys have been up once
+                foreach (float h in new[] { 2f, 2.4f })
+                {
+                    var b = PlaygroundYard.Blocks.First(x => x.Row == 0 && Mathf.Abs(x.H - h) < 0.05f);
+                    bool gear = F.Gear;
+                    F.Gear = true;
+                    int d0 = F.DownHolds;
+                    yield return OverEdge(new Vector3(b.X, b.H, b.ZFront), Vector3.back, 0.9f);
+                    bool took = F.OnWall;
+                    yield return Go(6f, () => !H.Mix.Climbing && !H.Mix.ClimbExiting && OnFeet && H.Player.transform.position.y < 0.5f);
+                    bool held = false;
+                    Mv(0f, -1f);
+                    yield return Go(2f, () =>
+                    {
+                        held |= F.OnWall;
+                        return false;
+                    });
+                    float yHeld = H.Player.transform.position.y;
+                    Mv(0f, 0f);
+                    yield return Frames(3);
+                    Mv(0f, -1f);
+                    bool after = false;
+                    yield return Go(2.5f, () =>
+                    {
+                        after |= F.OnWall;
+                        return after;
+                    });
+                    Mv(0f, 0f);
+                    Tap(Key.LeftCtrl);
+                    yield return Go(2f, () => Settled(0.4f));
+                    F.Gear = gear;
+                    Log($"   gear on, block {h:0.0} m, W held over the edge: {(took ? "the free climb took the edge itself" : "the body's own climb down")}; held back {F.DownHolds - d0} time(s); S toward the block at once: {(held ? "TOOK HOLD" : "no hold")} (feet at {yHeld:0.00} m); keys up, S again: {(after ? "took hold" : "no hold")}");
+                    if (took) continue;
+                    if (held) Fail($"gear on, block {h:0.0} m: a new hold after the climb down with a key still held");
+                    if (F.DownHolds == d0) Fail($"gear on, block {h:0.0} m: the climb down did not hold the next hold back");
+                    if (!after) Fail($"gear on, block {h:0.0} m: the keys were up once, and he still takes no hold");
+                }
+            }
             if (Want("catch"))
             {
                 Log("-- catching a face in the air"); foreach (var f in new[] { f75, f90 }) foreach (float wait in new[] { 0.1f, 0.25f, 0.4f, 0.55f, 0.7f })
@@ -110,6 +150,23 @@ namespace GE.Survival.Playground.EditorTools
             {   // CLIMB-2 B15: the body warns before his stamina runs out; hands and toes stay on the rock
                 Log($"-- the warning before his stamina runs out (switch {(F.S.tiredWarns ? "on" : "OFF")}): under {F.S.warnAt:0} / {F.S.warnHardAt:0} / {F.S.warnSlipAt:0}");
                 yield return Attach(Foot(f90), Vector3.forward);
+                // B18: the rifle's way from his back to his hands is seen (it was there in 0.1 s)
+                yield return Go(0.6f);
+                float rifleWas = F.RifleK, rAt = 0f, rFrom = -1f, rTo = -1f;
+                Log($"   the rifle on the hold: mine {F.RifleK:0.00}, the body's own stow {H.Mix.StowW:0.00}, rifle {(H.Mix.Rifle ? H.Mix.Rifle.name : "none")}");
+                Mv(0f, 0f);
+                Tap(Key.LeftCtrl);
+                yield return Go(1.5f, () =>
+                {
+                    rAt += Time.deltaTime;
+                    if (rFrom < 0f && F.RifleK < rifleWas) rFrom = rAt;
+                    if (rTo < 0f && F.RifleK <= 0f) rTo = rAt;
+                    return false;
+                });
+                Log($"   the rifle: on his back {rifleWas:0.00} on the hold; let go: back in his hands over {(rTo >= 0f && rFrom >= 0f ? rTo - rFrom : -1f):0.00} s");
+                if (rifleWas < 0.99f) Fail($"the rifle was not on his back on the hold ({rifleWas:0.00})");
+                else if (rTo < 0f || rTo - rFrom < 0.25f) Fail($"the rifle came off his back in {(rTo < 0f ? -1f : rTo - rFrom):0.00} s (0.35 s is meant)");
+                yield return Attach(Foot(f90), Vector3.forward);
                 yield return Go(3f, () => F.Hips.y > 2f);
                 Mv(0f, 0f);
                 yield return Go(0.8f);
@@ -135,6 +192,19 @@ namespace GE.Survival.Playground.EditorTools
                     int s0 = F.Slips;
                     Vector3 lo = Vector3.one * 99f, hi = Vector3.one * -99f, hlo = lo, hhi = hi, tl = wTl.position, tr = wTr.position;
                     float far = 0f;
+                    // B18: what the game's own camera shows of it, calm and at the last stage: three frames each, 0.05 s apart
+                    if (k == 0 || k == 3)
+                    {
+                        shotW = 1280;
+                        Film(0.05f);
+                        yield return Go(0.16f, () =>
+                        {
+                            H.Body.Stamina = st;
+                            return false;
+                        });
+                        Sheet(k == 0 ? "warn_calm" : "warn_14", 3, 3);
+                        shotW = 480;
+                    }
                     yield return Go(3.2f, () =>
                     {
                         H.Body.Stamina = st;
@@ -301,6 +371,27 @@ namespace GE.Survival.Playground.EditorTools
                 foreach (float dg in new[] { 42f, 50f, 60f })
                 {
                     float r = dg * Mathf.Deg2Rad; var along = new Vector3(0f, Mathf.Sin(r), Mathf.Cos(r)); var nn = new Vector3(0f, Mathf.Cos(r), -Mathf.Sin(r)); box.transform.localScale = new Vector3(4f, 1f, 14f); box.transform.rotation = Quaternion.LookRotation(along, nn); box.transform.position = foot + along * 6f - nn * 0.5f; Physics.SyncTransforms(); var all = new List<Texture2D>();
+                    if (dg == 50f)
+                    {
+                        // B18: a metre sideways costs what a metre up costs
+                        yield return Put(foot - Vector3.forward * 1.3f, Vector3.forward);
+                        yawFor = 0f;
+                        rec = null;
+                        Mv(0f, 1f);
+                        yield return Go(3f);
+                        Mv(0f, 0f);
+                        yield return Go(0.3f);
+                        H.Body.Stamina = 80f;
+                        float s0 = H.Body.Stamina, x0 = F.Hips.x, y0 = F.Hips.y;
+                        Mv(1f, 0f);
+                        yield return Go(1.5f);
+                        float went = Mathf.Abs(F.Hips.x - x0), rose = Mathf.Max(0f, F.Hips.y - y0), spent = s0 - H.Body.Stamina, want = (went + rose) * F.SlopeMetreCost;
+                        Mv(0f, 0f);
+                        Log($"   slope 50, sideways {went:0.00} m (up {rose:0.00} m): stamina spent {spent:0.00}, {F.SlopeMetreCost:0.00} a metre makes {want:0.00}{(F.OnWall ? "" : " (NOT on the slope)")}");
+                        if (!F.OnWall || went < 0.3f) Fail($"slope 50: he did not go sideways on it ({went:0.00} m)");
+                        else if (spent < want * 0.7f || spent > want * 1.4f) Fail($"slope 50: {went:0.00} m sideways cost {spent:0.00} stamina, {want:0.00} is meant");
+                        yield return Go(0.3f);
+                    }
                     var up = new List<Texture2D>(); var down = new List<Texture2D>(); foreach (bool lifted in new[] { false, true })
                     {
                         F.S.slopeOut = lifted ? o0 : 0f; F.S.slopeBow = lifted ? b0 : 0f; yield return Put(foot - Vector3.forward * 1.3f, Vector3.forward); yawFor = 0f; rec = null; Mv(0f, 1f); yield return Go(3.4f); if (!F.OnWall) Log($"   side sheet {dg:0}: not on it ({F.Note})");
@@ -557,6 +648,48 @@ namespace GE.Survival.Playground.EditorTools
         static float downStep, downFar, downOutStep, downHipsLow, downT;
         static string downStepAt;
         static Vector3 downRel;
+        // B18 (Coder 2's real-key pass): a knee, toe or hand against his hips, and the camera against the walker, in one frame; watched 0.6 s past the end
+        static readonly HumanBodyBones[] downBones = { HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftToes, HumanBodyBones.RightToes, HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
+        static readonly Vector3[] downLimb = new Vector3[6];
+        static float downLimbStep, downCamStep, downAfter, downEndLimb;
+        static string downLimbAt, downCamAt;
+        static Vector3 downCam, downCamV;
+        static bool downHaveV;
+        static readonly bool trace = System.Environment.GetEnvironmentVariable("FC_TRACE") == "1";
+        static Quaternion downHipsR, downAnimR;
+        static bool downHave;
+        static void DownLimbs(string when, bool ended)
+        {
+            var cam = H.Camera.Cam.transform.position;
+            var camStep = cam - downCam;
+            for (int i = 0; i < 6; i++)
+            {
+                var b = H.Mix.Anim.GetBoneTransform(downBones[i]);
+                if (!b) continue;
+                var q = b.position - hips.position;
+                float d = (q - downLimb[i]).magnitude;
+                if (downHave && d > downLimbStep)
+                {
+                    downLimbStep = d;
+                    downLimbAt = $"{downBones[i]}, {when}; {F.DownState}";
+                }
+                if (downHave && d > 0.3f && trace) Log($"         TRACE {downBones[i]} {d * 100f:0} cm, hips turned {Quaternion.Angle(downHipsR, hips.rotation):0} deg, {q.magnitude * 100f:0} cm from the hips ({hips.name}), frame {Time.frameCount}, anim turned {Quaternion.Angle(downAnimR, H.Mix.Anim.transform.rotation):0} deg, {when}; {F.DownState}");
+                if (downHave && ended) downEndLimb = Mathf.Max(downEndLimb, d);
+                downLimb[i] = q;
+            }
+            float c = (camStep - downCamV).magnitude;
+            if (downHave && downHaveV && c > downCamStep)
+            {
+                downCamStep = c;
+                downCamAt = when;
+            }
+            downHipsR = hips.rotation;
+            downAnimR = H.Mix.Anim.transform.rotation;
+            downHaveV = downHave;
+            downCamV = camStep;
+            downCam = cam;
+            downHave = true;
+        }
         static void FilmSide(float every)
         {
             sideAt = hips.position;
@@ -571,12 +704,20 @@ namespace GE.Survival.Playground.EditorTools
             if (!on)
             {
                 downWas = false;
+                if (downSeen && downAfter < 0.6f)
+                {
+                    downAfter += Time.deltaTime;
+                    DownLimbs($"{downAfter:0.00} s after the clips", true);
+                }
                 return;
             }
             var rel = hips.position - H.Player.transform.position;
             if (!downSeen)
             {
                 downSeen = true;
+                downHave = downHaveV = false;
+                downLimbStep = downCamStep = downAfter = downEndLimb = 0f;
+                downLimbAt = downCamAt = "";
                 downStep = downFar = downOutStep = 0f;
                 downHipsLow = 9f;
                 downStepAt = "";
@@ -593,6 +734,7 @@ namespace GE.Survival.Playground.EditorTools
                 }
                 if (!F.IsDown) downOutStep = Mathf.Max(downOutStep, d);
             }
+            DownLimbs($"{F.DownNow} at {downT:0.00} s", !F.IsDown);
             downT += Time.deltaTime;
             downRel = rel;
             downWas = true;
@@ -618,6 +760,10 @@ namespace GE.Survival.Playground.EditorTools
                 return;
             }
             Log($"      shown down {downT:0.00} s; keys back {F.LastDownS:0.00} s after he stopped ({(free ? "no key: the whole get-up" : "W held: it cuts the get-up")}); the body against the walker: {downStep * 100f:0.0} cm in a frame at most ({downStepAt}), {downOutStep * 100f:0.0} cm while the clips fade out; his hips up to {downFar:0.00} m beside the walker, down to {downHipsLow:0.00} m over his feet");
+            Log($"      a limb against his hips: {downLimbStep * 100f:0.0} cm in a frame at most ({downLimbAt}), {downEndLimb * 100f:0.0} cm as the clips hand him back; the camera's step changes by {downCamStep * 100f:0.0} cm from one frame to the next at most ({downCamAt})");
+            // inside the clips a knee goes up to 75 cm in a frame (the clips' own, open): the hand-back to the walker is what is held here
+            if (downEndLimb > 0.4f) Fail($"tired, {where}: a limb jumps {downEndLimb * 100f:0.0} cm in a frame as the clips hand him back");
+            if (downCamStep > 0.12f) Fail($"tired, {where}: the camera's step changes by {downCamStep * 100f:0.0} cm in a frame ({downCamAt})");
             if (F.LastDownS > 2.05f) Fail($"tired, {where}: the keys were back {F.LastDownS:0.00} s after he stopped (2 s at most)");
             if (downStep > 0.14f) Fail($"tired, {where}: the body jumps {downStep * 100f:0.0} cm in a frame ({downStepAt})");
             if (downFar > 0.9f) Fail($"tired, {where}: his hips were {downFar:0.00} m beside the walker the camera follows");

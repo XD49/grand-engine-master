@@ -146,9 +146,10 @@ namespace GE.Survival.Playground.EditorTools
         }
         static Rec rec; static List<Texture2D> shots; static float shotEvery, shotT;
         static IEnumerator Go(float s, System.Func<bool> until = null) { float t = 0f; while (t < s && (until == null || !until())) { yield return null; t += Time.deltaTime; rec?.Step(); if (shots != null && (shotT += Time.deltaTime) >= shotEvery) { shotT = 0f; shots.Add(Shot()); } } }
+        static int shotW = 480;
         static Texture2D Shot()
         {
-            var cam = H.Camera.Cam; const int W = 480, Ht = 270; var rt = RenderTexture.GetTemporary(W, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; var cp = cam.transform.position; var cr = cam.transform.rotation; float fv = cam.fieldOfView; if (side != Vector3.zero) { cam.transform.position = sideAt + side; cam.transform.LookAt(sideAt); cam.fieldOfView = 40f; } cam.Render(); cam.transform.SetPositionAndRotation(cp, cr); cam.fieldOfView = fv; RenderTexture.active = rt;
+            var cam = H.Camera.Cam; int W = shotW, Ht = shotW * 9 / 16; var rt = RenderTexture.GetTemporary(W, Ht, 24); var old = cam.targetTexture; cam.targetTexture = rt; var cp = cam.transform.position; var cr = cam.transform.rotation; float fv = cam.fieldOfView; if (side != Vector3.zero) { cam.transform.position = sideAt + side; cam.transform.LookAt(sideAt); cam.fieldOfView = 40f; } cam.Render(); cam.transform.SetPositionAndRotation(cp, cr); cam.fieldOfView = fv; RenderTexture.active = rt;
             var tex = new Texture2D(W, Ht, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, Ht), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); return tex;
         }
         static void Sheet(string name, int cols = 4, int max = 12)

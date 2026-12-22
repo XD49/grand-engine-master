@@ -44,6 +44,8 @@ namespace GE.Survival.AnimMix
         public string DownNow => lying.ToString();
         /// <summary>How much of the picture is the fall clips, 0..1</summary>
         public float DownShown => lieK;
+        /// <summary>For the gate's lines: what the fall's clips are at</summary>
+        public string DownState => $"k {lieK:0.00} w {lieW[0]:0.00}/{lieW[1]:0.00}/{lieW[2]:0.00} at {lieAt[0]:0.00}/{lieAt[1]:0.00}/{lieAt[2]:0.00} up {upU:0.00} fade {fade:0.00} limbW {limbW:0.00} seamT {seamT:0.0} mix {Mix.State} climbing {Mix.Climbing}/{Mix.ClimbExiting} tumbling {tumbling} ph {rollPh:0.000} across {lieAcross.x:0.00},{lieAcross.z:0.00} n {lieN.x:0.00},{lieN.y:0.00},{lieN.z:0.00}";
         /// <summary>How long the last one took from where he stopped (or landed) to the keys back, s</summary>
         public float LastDownS { get; private set; }
         public int Downs { get; private set; }
@@ -97,10 +99,49 @@ namespace GE.Survival.AnimMix
             if (lieGraph.IsValid()) lieGraph.Destroy();
         }
 
+        // B18 (Coder 2's real-key pass: off face 90 he went from the wall pose to lying flat in the air in 0.1 s).
+        // Every joint goes from how it was last drawn on the hold to the clip's pose in this time, s; under it the clip is whole from the first frame
+        const float LieInS = 0.3f;
+        // he comes off the wall with this speed away from it, m/s
+        const float FallPushMs = 0.9f;
+        Quaternion[] lie0;
+        Quaternion lie0R, drawnR;
+        Vector3 lie0Off, drawnOff;
+        float lieInT = 9f;
+        void LieIn(float dt)
+        {
+            if (lie0 != null && lieInT < LieInS && lying != Lie.None)
+            {
+                lieInT += dt;
+                float k = Mathf.SmoothStep(0f, 1f, lieInT / LieInS);
+                var p = hips.position;
+                var r = hips.rotation;
+                for (int i = 0; i < bone.Length; i++) bone[i].localRotation = Quaternion.Slerp(lie0[i], bone[i].localRotation, k);
+                hips.SetPositionAndRotation(Vector3.Lerp(Player.transform.position + lie0Off, p, k), Quaternion.Slerp(lie0R, r, k));
+            }
+            drawnOff = hips.position - Player.transform.position;
+            drawnR = hips.rotation;
+        }
+
         void LieBegin(Lie how, Vector3 across, Vector3 n)
         {
             if (!S.fallClips || !LieBind()) return;
             airLand = lying == Lie.Air && how == Lie.Land;
+            if (lying == Lie.None && bone != null && lieK <= 0f)
+            {
+                lie0 ??= new Quaternion[bone.Length];
+                for (int i = 0; i < bone.Length; i++) lie0[i] = bone[i].localRotation;
+                lie0Off = drawnOff;
+                lie0R = drawnR;
+                lieInT = 0f;
+                // the hold's own way out of its pose ends here: it ran on under the clips and came back for a frame at the end of the get-up (a toe 1.6 m)
+                fade = 0f;
+                limbW = 0f;
+                footW = 0f;
+                lieK = 1f;
+                int first = how == Lie.Land || how == Lie.Air ? FlatC : how == Lie.GetUp ? UpC : RollC;
+                for (int i = 0; i < 3; i++) lieW[i] = i == first ? 1f : 0f;
+            }
             if (lying == Lie.None)
             {
                 Downs++;
@@ -135,7 +176,12 @@ namespace GE.Survival.AnimMix
             // a fall that will hurt is shown as one from the start: belly down, arms out, along the wall
             var feet = Player.transform.position;
             float drop = LedgeFind.Ray(Q, feet + Vector3.up * 0.3f, Vector3.down, 80f, out var h) ? h.distance - 0.3f : 80f;
-            if (Body.Settings.fall.Hurt(drop, 0f) > 0f) LieBegin(Lie.Air, Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward, Vector3.up);
+            if (Body.Settings.fall.Hurt(drop, 0f) > 0f)
+            {
+                LieBegin(Lie.Air, Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward, Vector3.up);
+                // B18: away from the wall as he comes off it
+                carryV = MixClimber.Flat(N).normalized * FallPushMs;
+            }
         }
 
         void LieStep(float dt)
