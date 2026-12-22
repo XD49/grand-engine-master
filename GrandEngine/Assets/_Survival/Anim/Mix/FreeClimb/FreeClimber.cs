@@ -163,8 +163,8 @@ namespace GE.Survival.AnimMix
         Vector3 Held() { var m = Vector2.ClampMagnitude(Player.Move, 1f); if (m.magnitude < 0.3f) return Vector3.zero; return MixClimber.Flat(Quaternion.Euler(0f, Player.Yaw, 0f) * new Vector3(m.x, 0f, m.y)).normalized; }
         void TryAttach(float dt)
         {
-            v0 = Vector3.ClampMagnitude((hips.position - lastHips) / dt, 6f); lastHips = hips.position; var dir = Held(); groundT = Player.Grounded ? 0f : groundT + dt; Released(dir, dt); EdgeStep(); if (Catch(dir)) return;
-            if (!Gear || needRelease || dir == Vector3.zero || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy || groundT > 0.3f || fade > 0f || (Body && Body.Exhausted)) { holdT = 0f; return; }
+            v0 = Vector3.ClampMagnitude((hips.position - lastHips) / dt, 6f); { float y = Player.transform.position.y; fallV = Mathf.Lerp(fallV, Mathf.Max(0f, (lastY - y) / dt), 0.6f); lastY = y; } lastHips = hips.position; var dir = Held(); groundT = Player.Grounded && !OnSteep() ? 0f : groundT + dt; Released(dir, dt); EdgeStep(); if (Catch(dir)) return;
+            if (!Gear || needRelease || dir == Vector3.zero || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy || groundT > 0.12f || fade > 0f || (Body && Body.Exhausted)) { holdT = 0f; return; }
             if (!Look(dir, out var p, out var n, out var why)) { holdT = 0f; if (why != null) Note = "no hold: " + why; return; }
             holdT += dt; if (holdT < S.attachHoldS) return;
             holdT = 0f; Attach(p, n);
@@ -180,7 +180,7 @@ namespace GE.Survival.AnimMix
             bool tall = LedgeFind.Ray(q, feet + Vector3.up * S.minFace - dir * 0.1f, dir, far, out var hi) && Deg(hi.normal) >= WalkTop;
             if (!tall)
             {   // a low face: Space climbs it with bare hands. Where that finds no ledge (a steep foot under a slope he can only crawl) the gear holds him too, if the steep part comes up to his hips
-                if (SpaceClimbs(feet, dir, into, lo.distance)) { why = "the face is too low (Space climbs it)"; return false; }
+                if (!inAir && SpaceClimbs(feet, dir, into, lo.distance)) { why = "the face is too low (Space climbs it)"; return false; }
                 if (!LedgeFind.Ray(q, feet + Vector3.up * 0.95f - dir * 0.1f, dir, far, out hi) || Deg(hi.normal) < WalkTop) { why = "the face is too low"; return false; }
             }
             why = Refuses(lo) ?? Refuses(hi); if (why != null) return false;
@@ -194,7 +194,7 @@ namespace GE.Survival.AnimMix
             caught = full = flip = false; skid = 0f; NoTopEnd(); bufS = playT = 0f; tapM = Vector2.zero; lastM = Vector2.one * 9f; pull = need = 0f; dist = Dist(); inT = 0f; outW = 0f; fade = 0f; Spent = 0f; LimbErrCm = 0f; LimbErrAt = ""; NoSurface = 0; foreach (var l in limb) { l.Have = l.Planted = false; l.ET = 9f; l.Wait = S.attachS * 0.7f; l.Fix = Vector3.zero; }
             Freeze(S.attachS);
             EdgeBack(); rules = Player.Rules is FromHere fh ? fh.Inner : Player.Rules; Player.Rules = null; Climber.Query(); handFn = Mix.HandSurface; floorFn = Mix.ClimbFloor; Mix.HandSurface = null; Mix.ClimbFloor = null;
-            Now = Mode.On; Attaches++; Note = $"on the wall: {FaceDeg:0} deg"; LastExit = ""; Place(); CamSoft();
+            Now = Mode.On; Attaches++; viewIn = Cam && Mathf.Abs(Mathf.DeltaAngle(Cam.Yaw, yaw)) > 60f; /* he backed onto it: the camera would stand between him and the face */ Note = $"on the wall: {FaceDeg:0} deg"; LastExit = ""; Place(); CamSoft();
         }
 
         // ---- moving ----
@@ -285,6 +285,7 @@ namespace GE.Survival.AnimMix
             Leave(Climber.S.climbUpBlendS, "top-out"); topping = true; EdgeHold(l.Stand);
             // on a leaning face the shared rule finds the top up to 45 cm over a toe and throws the foot onto it: here only a toe that is nearly up is set on the top; below it the feet are kept out of the face by Limbs()
             float wt = WalkTop, low = l.Crest.y - 0.5f; Mix.ClimbFloor = p => LedgeFind.Down(Q, p + Vector3.up * 0.12f, 1f, out var f, out var fn, out _) && Deg(fn) < wt && f.y > low ? f.y : p.y - 2f;
+            topFn = Mix.ClimbTopY; Mix.ClimbTopY = p => { float inD = Vector3.Dot(p - l.Crest, l.Into); var x = inD < 0.05f ? p + l.Into * (0.05f - inD) : p; x.y = l.Crest.y + 0.5f; return LedgeFind.Down(Q, x, 1f, out var top, out var tn, out _, true) && Deg(tn) < wt ? top.y : float.NaN; }; // the hands' top is this one, not the last ledge the bare hands looked at
             Climber.Chain.Add($"free climb {FaceDeg:0} deg -> 'braced hang to crouch'");
         }
         bool Walkable(float fwd, float len, out Vector3 g)
@@ -332,7 +333,8 @@ namespace GE.Survival.AnimMix
         void EdgeStep() { if (edgeRules == null || Mix.Climbing || Mix.ClimbExiting) return; var p = Player.transform.position; if (groundT > 0.2f || MixClimber.Flat(p - edgeAt).magnitude > 1.6f || !Straddles(p)) EdgeBack(); }
 
         // ---- letting go ----
-        void TopOver() { if (topping && Mix) Mix.ClimbFloor = floorFn; topping = false; } // the shared floor rule goes back as soon as the top-out's first clip is over: the bare-hands climbs must find it as it was
+        System.Func<Vector3, float> topFn;
+        void TopOver() { if (topping && Mix) { Mix.ClimbFloor = floorFn; Mix.ClimbTopY = topFn; } topping = false; } // the shared floor rule goes back as soon as the top-out's first clip is over: the bare-hands climbs must find it as it was
         void GiveBack() { if (rules != null) Player.Rules = new FromHere { Inner = rules }; rules = null; Mix.HandSurface = handFn; Mix.ClimbFloor = floorFn; }
         void Freeze(float s) { for (int i = 0; i < bone.Length; i++) pose0[i] = bone[i].localRotation; poseT = 0f; poseDur = Mathf.Max(0.02f, s); }
         void Leave(float s, string how) { Now = Mode.Off; fadeDur = Mathf.Max(0.02f, s); fade = 1f - Time.deltaTime / fadeDur; UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); // in step with MixBody's own blend, which starts this frame
@@ -411,7 +413,7 @@ namespace GE.Survival.AnimMix
             if (inT <= 0f) Mix.Climb(held, 1000, at, 0f, S.attachS, 0f, rot.eulerAngles.y); else if (outW >= 1f) Mix.Climb(held, 1000, at, 0f, 1e6f, 0f, rot.eulerAngles.y);
             Player.Teleport(Vector3.Lerp(walk0, c - Vector3.up * Climber.S.idleHips.y, e), yaw); Mix.transform.SetPositionAndRotation(at, rot); // the body hangs under the walker: moved with him
         }
-        float Ease => Mathf.SmoothStep(0f, 1f, outW); Vector3 Want() => Vector3.Lerp(hips0, Hips, Ease);
+        float Ease => Mathf.SmoothStep(0f, 1f, outW); Vector3 Want() => Vector3.Lerp(hips0, Hips, Ease) + (full ? MixClimber.Flat(N).normalized * (0.08f * Mathf.Sin(Mathf.PI * Ease)) : Vector3.zero); // from the top he comes round the edge, not through it
         Quaternion Tilt() { var u = U; return Quaternion.LookRotation(-N, u) * Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)); }
         Quaternion lastTilt = Quaternion.identity; float limbW, footW, poseT = 1f, poseDur;
         internal void Undo() { if (!tilted || !Mix) return; Mix.transform.SetPositionAndRotation(plainP, plainR); tilted = false; }
@@ -421,7 +423,7 @@ namespace GE.Survival.AnimMix
         // the fall after a let-go: the picture keeps up with him (at 0.12 s behind he is 35 cm under it by the time he lands, and his hips leave it)
         float downT; void CamFall() { if (clearT > 1.2f || camS >= 0f || Mix.Climbing) return; camS = Climber.S.climbCamS; camB = Climber.S.climbCamBackS; downT = Player.Grounded && clearT > 0.1f ? downT + Time.deltaTime : 0f; float k = Mathf.SmoothStep(0f, 1f, clearT / 0.25f) * (downT > 0f ? 0f : 1f); /* feet down: soft again, so the stop is eased */ Climber.S.climbCamS = Mathf.Lerp(camS, Mathf.Min(camS, 0.075f), k); Climber.S.climbCamBackS = Mathf.Lerp(camB, Mathf.Min(camB, 0.10f), k); }
         float camS = -1f, camB = -1f; void CamBack() { if (Climber != null && Climber.S) { if (camS >= 0f) Climber.S.climbCamS = camS; if (camB >= 0f) Climber.S.climbCamBackS = camB; } camS = camB = -1f; }
-        void AfterPose() { CamBack(); StowBack(); Pose(); Head(); Seams(Mathf.Max(1e-4f, Time.deltaTime)); }
+        void AfterPose() { CamBack(); StowBack(); Pose(); Head(); Seen(); Seams(Mathf.Max(1e-4f, Time.deltaTime)); }
         // the last word on every limb, on the wall and 1.5 s after it: it follows the pose exactly as long as that asks for no more than this change of step (and this step) against the body in one frame.
         // A foot set on ground half a metre higher as a way out ends, a pin that comes on at once, the first frame of taking hold: those are caught up with in 2 to 4 frames
         const float SeamStep = 0.16f, SeamChange = 0.09f; float seamT; bool seamHave; readonly Vector3[] sO = new Vector3[4], sV = new Vector3[4];
@@ -439,11 +441,11 @@ namespace GE.Survival.AnimMix
         }
         void Pose()
         {
-            float dt = Mathf.Max(1e-4f, Time.deltaTime); if (topping && !(Now == Mode.Off && Mix.Climbing && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb braced to crouch")) TopOver(); footW = topping ? 1f : Mathf.MoveTowards(footW, 0f, dt / 0.2f); if (Now == Mode.Off && fade <= 0f && footW <= 0f && limbW <= 0f && poseT >= poseDur) return; var T = Mix.transform; plainP = T.position; plainR = T.rotation; tilted = true;
+            float dt = Mathf.Max(1e-4f, Time.deltaTime); if (topping && !(Now == Mode.Off && Mix.Climbing && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb braced to crouch")) TopOver(); footW = topping ? 1f : Mathf.MoveTowards(footW, 0f, dt / 0.2f); if (Now == Mode.Off && fade <= 0f && footW <= 0f && limbW <= 0f && poseT >= poseDur && !taking) return; var T = Mix.transform; plainP = T.position; plainR = T.rotation; tilted = true;
             // taking hold: every joint goes from how it was last drawn (the aim's bend and the hands on the rifle end in one frame under this) to the clip's pose
             if (poseT < poseDur) { float k = Mathf.SmoothStep(0f, 1f, poseT / poseDur); poseT += dt; for (int i = 0; i < bone.Length; i++) bone[i].localRotation = Quaternion.Slerp(pose0[i], bone[i].localRotation, k); }
             if (Now != Mode.Off) { lastTilt = Quaternion.Slerp(Quaternion.identity, Tilt(), Ease); T.rotation = lastTilt * wantRot; T.position += Want() - hips.position; shown = hips.position; limbW = Ease; }
-            else { var h = hips.position; T.rotation = Quaternion.Slerp(Quaternion.identity, lastTilt, Mathf.SmoothStep(0f, 1f, fade)) * T.rotation; T.position += h - hips.position; shown = h; limbW = Mathf.MoveTowards(limbW, 0f, dt / 0.15f); if (limbW <= 0f && footW <= 0f) return; }
+            else { var h = hips.position; T.rotation = Quaternion.Slerp(Quaternion.identity, lastTilt, Mathf.SmoothStep(0f, 1f, fade)) * T.rotation; T.position += h - hips.position + (taking ? OutOf() : Vector3.zero); shown = h; limbW = Mathf.MoveTowards(limbW, 0f, dt / 0.15f); if (limbW <= 0f && footW <= 0f) return; }
             for (int i = 0; i < 4; i++) Limbs(limb[i], dt);
         }
         // a limb the clip holds still is held on the real surface; one that moves goes with the clip, kept out of the surface. Every change is eased from where the limb is
@@ -481,7 +483,7 @@ namespace GE.Survival.AnimMix
         // ---- the view ----
         void View(float dt)
         {
-            if (!Cam || S.viewDegS <= 0f) return; float d = Mathf.DeltaAngle(Cam.Yaw, yaw); if (Mathf.Abs(d) <= S.viewOffDeg) return;
+            if (!Cam || S.viewDegS <= 0f) return; float d = Mathf.DeltaAngle(Cam.Yaw, yaw); if (viewIn) { if (Mathf.Abs(d) < 8f) viewIn = false; else { viewV = Mathf.MoveTowards(viewV, Mathf.Clamp(Mathf.Abs(d) * 6f, 40f, full ? 220f : 600f), full ? 2500f : 5000f * dt); Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d), viewV * dt); return; } } viewV = 0f; if (Mathf.Abs(d) <= S.viewOffDeg) return;
             Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d) - S.viewOffDeg, S.viewDegS * dt);
         }
     }

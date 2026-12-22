@@ -15,8 +15,10 @@ namespace GE.Survival.Playground.EditorTools
         // from the flat top: W to the edge, Space there; W stays down
         static IEnumerator OverEdge(Vector3 edge, Vector3 outw, float from = 1.3f)
         {
-            yield return Put(edge - outw * from, outw); Mv(0f, 1f); yield return Go(3f, () => Vector3.Dot(edge - H.Player.transform.position, outw) < 0.45f); Tap(Key.Space); yield return Go(4f, () => F.OnWall || (OnFeet && H.Player.transform.position.y < edge.y - 0.5f));
+            yield return PutTop(edge - outw * from, outw); Mv(0f, 1f); yield return Go(3f, () => Vector3.Dot(edge - H.Player.transform.position, outw) < 0.45f); Tap(Key.Space); yield return Go(4f, () => F.OnWall || (OnFeet && H.Player.transform.position.y < edge.y - 0.5f));
         }
+        // Put stands him on the ground: a built top needs him lifted onto it
+        static IEnumerator PutTop(Vector3 at, Vector3 dir) { yield return Put(new Vector3(at.x, 0f, at.z) + dir * 6f, dir); H.Player.Teleport(at + Vector3.up * 0.05f, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg); yield return Frames(40); rec = new Rec(); }
         sealed class Air : IEnvSource { public float C = 5f, Ms; public void Read(Walker w, Vector3 feet, ref EnvReading e) { e.Fed = true; e.FeltC = C; e.WindMs = Ms; e.Wind = new Vector2(0.01f, 0f); } }
 
         static IEnumerator More(IReadOnlyList<PlaygroundFreeClimb.Face> fc)
@@ -41,7 +43,7 @@ namespace GE.Survival.Playground.EditorTools
             {
                 Log("-- catching a face in the air"); foreach (var f in new[] { f75, f90 }) foreach (float wait in new[] { 0.1f, 0.25f, 0.4f, 0.55f, 0.7f })
                 {   // off the edge with W, then S back toward the face
-                    yield return Put(Edge(f, f.Gap > 0f ? -2.6f : 0f) + Vector3.forward * 1f, Vector3.back); Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z < TopZ(f) + 0.1f && !H.Player.Grounded); Mv(0f, 0f); yield return Go(wait); int c0 = F.Catches; float fell = 6f - H.Player.transform.position.y; Mv(0f, -1f); yield return Go(2f, () => F.OnWall || OnFeet); bool got = F.OnWall; Log($"   {f.Name}: walked off, S after {wait:0.00} s ({fell:0.0} m down): {(got ? "caught" : "missed")} ({F.CatchNote}), {rec.CamJerk:0.0} cm camera"); if (!got) { Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); if (F.OnWall) Fail("a miss that sticks"); continue; }
+                    yield return PutTop(Edge(f, f.Gap > 0f ? -2.6f : 0f) + Vector3.forward * 1f, Vector3.back); Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z < TopZ(f) + 0.1f && !H.Player.Grounded); Mv(0f, 0f); yield return Go(wait); int c0 = F.Catches; float fell = 6f - H.Player.transform.position.y; Mv(0f, -1f); feetT = 0f; yield return Go(2f, () => F.OnWall || Settled(0.3f)); bool got = F.Catches > c0; if (!got && F.OnWall) { Log($"   {f.Name}: S after {wait:0.00} s: fell to the ground, S still held took the face from there"); } Log($"   {f.Name}: walked off, S after {wait:0.00} s ({fell:0.0} m down): {(got ? "caught" : "missed")} ({F.CatchNote}), {rec.CamJerk:0.0} cm camera"); if (!got) { Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); if (F.OnWall) { Tap(Key.LeftCtrl); yield return Go(3f, () => Settled(0.5f)); } yield return Go(0.7f); Check($"{f.Name}: missed after {wait:0.00} s", rec, float.NaN); continue; }
                     Mv(0f, 0f); yield return Go(1f); Tap(Key.LeftCtrl); yield return Go(5f, () => Settled(0.5f)); yield return Go(0.7f); Check($"{f.Name}: caught after {wait:0.00} s", rec, float.NaN);
                 }
                 foreach (var (how, wait, stam, want) in new[] { ("let go, W again", 0.15f, 100f, true), ("let go, W again", 0.35f, 100f, true), ("let go, W again", 0.55f, 100f, true), ("let go, W again, tired", 0.25f, 6f, false), ("let go, W kept down", 0f, 100f, false), ("pushed off, W", 0.1f, 100f, true) })
@@ -83,7 +85,7 @@ namespace GE.Survival.Playground.EditorTools
             {
                 rec = null; Log("-- sheets for the thin tops, the hold from the top and the catch"); foreach (var s in PlaygroundYard.Shapes.Where(x => x.Name.StartsWith("RockSlot")))
                 { yield return Put(s.At - s.Face * 0.4f, s.Face); rec = null; int a = F.Attaches, ov = F.Overs, asd = F.Asides; Film(0.35f); Mv(0f, 1f); yield return Go(2.5f, () => F.OnWall); if (F.Attaches == a) { shots = null; continue; } float felt = 0f; yield return Go(14f, () => { felt = F.FeelW > 0.9f ? felt + Time.deltaTime : 0f; return !F.OnWall || felt > 2.4f; }); Mv(0f, 0f); yield return Go(0.9f); if (F.Overs == ov && F.Asides == asd && felt < 2f) { shots = null; continue; } if (shots.Count > 12) shots.RemoveRange(0, shots.Count - 12); Log($"   {s.Name}: {F.Way}"); Sheet("sheet_thin_" + s.Name.Replace(", ", "_").Replace(" ", "_")); }
-                foreach (var f in new[] { f65, f90 }) { yield return Put(Edge(f) + Vector3.forward * 1.3f, Vector3.back); rec = null; Film(0.3f); Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z - TopZ(f) < 0.45f); Tap(Key.Space); yield return Go(4f, () => F.OnWall); yield return Go(1.2f); Sheet($"sheet_from_top_{f.Deg:0}"); }
+                foreach (var f in new[] { f65, f90 }) { yield return PutTop(Edge(f) + Vector3.forward * 1.3f, Vector3.back); rec = null; Film(0.3f); Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z - TopZ(f) < 0.45f); Tap(Key.Space); yield return Go(4f, () => F.OnWall); yield return Go(1.2f); Sheet($"sheet_from_top_{f.Deg:0}"); }
                 yield return Attach(Foot(f90), Vector3.forward); yield return Go(6f, () => F.Hips.y > 4.6f); rec = null; Mv(0f, 0f); yield return Go(0.2f); Film(0.1f); Tap(Key.LeftCtrl); yield return Go(0.4f); Mv(0f, 1f); yield return Go(0.8f); Sheet("sheet_catch"); Mv(0f, 0f);
             }
         }

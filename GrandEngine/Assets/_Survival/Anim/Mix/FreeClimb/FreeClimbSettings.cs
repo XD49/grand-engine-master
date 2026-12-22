@@ -71,7 +71,7 @@ namespace GE.Survival.AnimMix
 
         [Header("CLIMB-1b: catching a face in the air")]
         [Tooltip("The move key toward a face in the air catches it. It costs this much stamina, and this much more for every m/s he falls at; falling faster than the third, m/s, his hands slip off")] public float catchCost = 8f;
-        public float catchPerMs = 2f, catchMaxMs = 9f;
+        public float catchPerMs = 2f, catchMaxMs = 16f;
         [Tooltip("The face may be this far from his middle for a catch, m")] public float catchReach = 1.1f;
 
         [Header("CLIMB-1b: tops he cannot stand on")]
