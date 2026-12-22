@@ -1621,3 +1621,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 5 8aedec8df item 2 (mantle 1.27 s); item 3 in gate; must clear new reds (hand over waist rock, stair hand/toe, head in 2.6 m block) then one sha to merge-test. RAID-FIX-1 gate running. Coder 6 gate running.
 - Open for the director: UI 1A/1B, 2A/2B; stage-1 props verdict; item sheet (5 questions); slope climbing feel; LD con: greed gains nothing.
 - Resume: "Read memory, park note Update 346 + story-v5 tail, continue as Lead."
+
+## Update 347 (12-23 night)
+- MERGED climbing build b619fcf72 (Coder 6 tip: Coder 5 201672865 items 1-6 + stamina fall/tumble by clips + warning shake 50/30/14 + wall-fall pose + test pieces by the start) SENT to Coder 2 for a real-key pass (7 points); not confirmed read. Laptop still 157265a07 until Coder 2 answers.
+- Merge-test: Coder 6 gate 3 known reds; Coder 5 gate 73 (climb off) / 98 (climb on) vs 72; one real fault found and fixed (leg fix on the mantle, toe 38 cm). Open: 1.8 m walk-off hurts but climb-down starts at 2.0 m (ordered Coder 5 to align downFromM with the fall-damage start); first standing jump reds; 2.5-2.6 m keeps the old hang (open point for the director).
+- Coder 3 CW-18 batch running (field fires as heat stops, search action, fight spots solid). RAID-FIX-1 gate running, no report yet.
+- Resume: "Read memory, park note Update 347 + story-v5 tail, continue as Lead."
