@@ -1459,3 +1459,6 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 2 told to merge 944d82f73 (replaces 77879b6cd) + eye check bench, Survival_Playground and a Survival_Loop camera feel walk. Not confirmed read; laptop last known on 5c0923bf4.
 - ANIM-2c ordered at Coder 5: bench reds, refuse top with no wall beneath, land hand-back point, tilt clip block to top plane, landing camera, hip speed line, honest crawl slide.
 - Coder 3 CW-11: 15 nights rerunning (~4 h) after probe fixes; ember hot time 2.7-3.7 game h (unchanged rule), fresh piece catches in 9 s; I must judge if too forgiving.
+
+## Update 318 (12-22)
+- Tokens: weekly all 46%, Fable 68%, natural reset Fri 25 Dec 22:00 TH. Director holds a FREE weekly reset (banner: use by Dec 24; card: expires 25 Dec) + 2 Fable resets (expire 9 Mar) + 2x usage until Jan 3 16:00 PST. Lead advice: spend up to near 100% first, he presses the weekly reset evening of 24 Dec TH; keep Fable resets. Only he can press it. Proposed extra work to burn budget is NOT approved yet.
