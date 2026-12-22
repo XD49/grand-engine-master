@@ -599,6 +599,7 @@ MonoBehaviour:
   climbCamBackS: 0.2
   climbCutBlendS: 0.22
   climbDropS: 0.26
+  climbDropTurnDegS: 360
   crouchRelease: 1
   crouchSwingShare: 0.15
   groundFeet: 1
