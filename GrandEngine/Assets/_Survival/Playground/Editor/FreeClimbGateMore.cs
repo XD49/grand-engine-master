@@ -496,6 +496,103 @@ namespace GE.Survival.Playground.EditorTools
                 T.BackToBuilt();
                 yield return Go(0.2f);
             }
+            if (Want("turnfeet"))
+            {
+                // B25 (the director, 12-23: the legs push out too much from the ledge into the climb-down pose): how far his toes are from the face
+                Log("-- the turn from the top onto the face: his toes from the face");
+                FreeClimber.FeetHold = !only.Contains("before");
+                foreach (var (h, from) in new[] { (2.4f, 0.9f), (2.4f, 0.65f), (3.2f, 0.9f), (6f, 0.9f) })
+                {
+                    Vector3 edge;
+                    if (h > 4f) edge = Edge(f90);
+                    else
+                    {
+                        var b = PlaygroundYard.Blocks.First(x => x.Row == 0 && Mathf.Abs(x.H - h) < 0.05f);
+                        edge = new Vector3(b.X, b.H, b.ZFront);
+                    }
+                    var toe = new[] { H.Mix.Anim.GetBoneTransform(HumanBodyBones.LeftToes), H.Mix.Anim.GetBoneTransform(HumanBodyBones.RightToes) };
+                    var kneeB = new[] { H.Mix.Anim.GetBoneTransform(HumanBodyBones.LeftLowerLeg), H.Mix.Anim.GetBoneTransform(HumanBodyBones.RightLowerLeg) };
+                    int took = F.FromTops;
+                    float t = 0f, most = 0f, mostT = 0f, past = 0f, low = 0f, deep = 0f, stepMost = 0f, stepT = 0f;
+                    var was = new Vector3[4];
+                    bool have = false;
+                    string line = "", mostAt = "";
+                    int n = 0, stepK = 0;
+                    var fine = new List<string>();
+                    System.Action look = () =>
+                    {
+                        // from the moment the hips are past the edge
+                        bool begun = edge.z - hips.position.z > 0f && (F.OnWall || H.Mix.Climbing);
+                        float far = 0f;
+                        for (int i = 0; i < 2; i++)
+                        {
+                            foreach (var (q, k) in new[] { (toe[i].position, i), (kneeB[i].position, i + 2) })
+                            {
+                                float st = (q - was[k]).magnitude;
+                                if (have && st > stepMost)
+                                {
+                                    stepMost = st;
+                                    stepT = t;
+                                    stepK = k;
+                                }
+                                was[k] = q;
+                                if (q.y < edge.y - 0.1f) deep = Mathf.Max(deep, q.z - edge.z);
+                            }
+                            // a foot still over the top is on its way
+                            if (toe[i].position.y < edge.y - 0.05f) far = Mathf.Max(far, edge.z - toe[i].position.z);
+                        }
+                        have = true;
+                        if (only.Contains("fine")) fine.Add($"{t:0.000} {F.Now} toes {edge - toe[0].position} {edge - toe[1].position} knees {edge - kneeB[0].position} {edge - kneeB[1].position} hips {edge - hips.position}");
+                        if (!begun || t > 3f) return;
+                        if (far > 0.25f) past += Time.deltaTime;
+                        // both feet well under the edge: from here they belong at the face
+                        if ((!F.OnWall || F.InT < 0.7f) && toe[0].position.y < edge.y - 0.4f && toe[1].position.y < edge.y - 0.4f) low = Mathf.Max(low, far);
+                        if (far > most)
+                        {
+                            most = far;
+                            mostT = t;
+                            mostAt = $"{F.Now} {(H.Mix.Climbing && H.Mix.ClimbNow != null ? $"{H.Mix.ClimbNow.name} {H.Mix.ClimbClipS:0.00} s" : "")}";
+                        }
+                        if (n++ % 6 == 0) line += $" {t:0.00}:{(edge.z - toe[0].position.z) * 100f:0}/{(edge.z - toe[1].position.z) * 100f:0}@{edge.y - toe[0].position.y:0.0}";
+                    };
+                    yield return PutTop(edge + Vector3.forward * from, Vector3.back);
+                    F.Gear = true;
+                    yield return Go(0.4f);
+                    sideAt = edge + Vector3.down * 0.7f;
+                    side = new Vector3(-4.2f, 0.3f, -0.6f);
+                    int wasW = shotW;
+                    shotW = 640;
+                    H.Mix.AfterPose += look;
+                    Mv(0f, 1f);
+                    Film(0.0333f);
+                    yield return Go(3.2f, () =>
+                    {
+                        t += Time.deltaTime;
+                        return F.OnWall && F.InT > 1.2f;
+                    });
+                    H.Mix.AfterPose -= look;
+                    string nm = $"turn {h:0.0} m, from {from:0.00} m";
+                    var keep = shots;
+                    shots = new List<Texture2D>();
+                    foreach (float s in new[] { 1.3f, 1.5f, 1.7f, 1.8f, 2.0f, 2.13f }) shots.Add(keep[Mathf.Clamp(Mathf.RoundToInt(s / 0.0333f), 0, keep.Count - 1)]);
+                    Sheet($"turnfeet_{h:0.0}_{from:0.00}{(FreeClimber.FeetHold ? "" : "_before")}", 3, 6);
+                    shotW = wasW;
+                    side = Vector3.zero;
+                    Mv(0f, 0f);
+                    bool mine = F.FromTops > took;
+                    Log($"   {nm}: {(mine ? "the free climb" : "the body's own climb")}; toes at most {most * 100f:0} cm from the face at {mostT:0.00} s ({mostAt}), {low * 100f:0} cm once both feet are 0.4 m under the edge, over 25 cm for {past:0.00} s; knee or toe in the rock {deep * 100f:0} cm; most in a frame {stepMost * 100f:0} cm at {stepT:0.00} s ({new[] { "left toe", "right toe", "left knee", "right knee" }[stepK]})");
+                    if (mine)
+                    {
+                        if (most > 0.3f || low > 0.16f) Fail($"{nm}: his toes are {most * 100f:0} cm from the face as he turns (limit 30), {low * 100f:0} cm once they are under the edge (limit 16)");
+                        if (deep > 0.06f) Fail($"{nm}: a knee or toe is {deep * 100f:0} cm in the rock as he turns (limit 6)");
+                        if (stepMost > 0.2f) Fail($"{nm}: a knee or toe goes {stepMost * 100f:0} cm in a frame (limit 20)");
+                    }
+                    foreach (var x in fine) Log("     fine " + x);
+                    Log("     s:left/right cm@under the edge" + line);
+                    if (F.OnWall) Tap(Key.LeftCtrl);
+                    yield return Go(5f, () => Settled(0.5f));
+                }
+            }
             if (Want("aim"))
             {
                 // B23: the right mouse button aims in the playground now (Coder 5's 1dbad4857): on the hold it must change nothing, after a let-go the rifle comes at once

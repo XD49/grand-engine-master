@@ -1,0 +1,101 @@
+using UnityEngine;
+
+namespace GE.Survival.AnimMix
+{
+    // B25 (the director, 12-23: from the ledge into the climb-down pose the legs push out too much). The turn on the edge is a clip recorded over open air:
+    // his legs swing out behind him, toes up to 1.4 m from the face. Here a foot that is past the edge stays near the face and under his hips, the knee bent.
+    // What is asked for follows the clip's own foot, so it comes and goes with it
+    public sealed partial class FreeClimber
+    {
+        // a foot may be this far from the face as it goes over the edge, and this far once it is FeetUnder below it, m
+        const float FeetOver = 0.3f, FeetNear = 0.11f, FeetUnder = 0.35f;
+        // a foot stays at least this far under his hips, m: nearer, and the knee has no room between him and the face and goes far out to the side
+        const float FeetDrop = 0.66f;
+        // the clip changes as he takes the face: a foot follows at most this fast, m/s, a knee turns at most this fast, deg/s
+        const float FeetMost = 3f, KneeMost = 420f;
+        // after he has taken the face the hold's own feet are left alone from the first to the second of these, s
+        const float FeetFree = 0.7f, FeetFreeBy = 1.1f;
+        // the height of the ground he turned on
+        float tTop;
+        readonly Vector3[] feetAt = new Vector3[2];
+        readonly Vector3[] kneeTo = new Vector3[2];
+        readonly bool[] feetGo = new bool[2];
+
+        /// <summary>The gate's before-stills only: false leaves the clip's own legs</summary>
+        public static bool FeetHold = true;
+
+        void FeetIn(float dt)
+        {
+            bool on = FeetHold && (taking || (full && Now == Mode.On && inT < FeetFreeBy));
+            if (!on)
+            {
+                feetGo[0] = feetGo[1] = false;
+                return;
+            }
+            float ease = taking ? 1f : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FeetFree, FeetFreeBy, inT));
+            var outw = MixClimber.Flat(tN).normalized;
+            var side = Vector3.Cross(Vector3.up, outw);
+            for (int i = 0; i < 2; i++)
+            {
+                var l = limb[i + 2];
+                var toe = l.Tip.position;
+                float far = Vector3.Dot(toe - tP, tN);
+                // still over the top: the clip's own
+                float past = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.15f, far));
+                var to = toe;
+                to.y = Mathf.Min(to.y, hips.position.y - FeetDrop);
+                float most = Mathf.Lerp(FeetOver, FeetNear, Mathf.InverseLerp(0f, FeetUnder, tTop - to.y));
+                float d = Vector3.Dot(to - tP, tN);
+                if (d > most) to -= outw * ((d - most) / Mathf.Max(0.3f, Vector3.Dot(outw, tN)));
+                // not across under him
+                float a = Vector3.Dot(to - hips.position, side);
+                to += side * (Mathf.Clamp(a, -0.3f, 0.3f) - a);
+                to = Vector3.Lerp(toe, to, past);
+                if (!feetGo[i])
+                {
+                    if (far <= 0f) continue;
+                    feetGo[i] = true;
+                    feetAt[i] = toe;
+                    kneeTo[i] = Vector3.zero;
+                }
+                feetAt[i] = Vector3.MoveTowards(feetAt[i], Vector3.Lerp(feetAt[i], to, 1f - Mathf.Exp(-dt / 0.04f)), FeetMost * dt);
+                var goal = Vector3.Lerp(toe, feetAt[i], ease);
+                float w = Mathf.SmoothStep(0f, 1f, (goal - toe).magnitude / 0.2f);
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    MixBody.TwoBone(l.A, l.B, l.C, l.C.position + goal - l.Tip.position);
+                    KneeTo(l, i, outw, taking ? w : ease, pass == 0 ? KneeMost * dt : 0f);
+                }
+            }
+        }
+
+        // the knee goes the way his hips face and a little out to its own side; where the rock is there, further out to the side
+        void KneeTo(Limb l, int i, Vector3 outw, float w, float most)
+        {
+            var a = l.A.position;
+            var ax = l.C.position - a;
+            if (ax.sqrMagnitude < 1e-4f) return;
+            ax.Normalize();
+            var knee = Vector3.ProjectOnPlane(l.B.position - a, ax);
+            if (knee.sqrMagnitude < 1e-5f) return;
+            var across = (limb[3].A.position - limb[2].A.position).normalized;
+            var face = Vector3.Cross(across, Vector3.up).normalized;
+            var own = i == 0 ? -across : across;
+            var foot = Vector3.Project(l.B.position - a, ax);
+            for (float s = 0.35f; s < 3f; s *= 1.5f)
+            {
+                var want = Vector3.ProjectOnPlane(face + own * s, ax).normalized;
+                var at = a + foot + want * knee.magnitude;
+                if (Vector3.Dot(at - tP, tN) < 0.1f && s < 1.7f && at.y < tTop + 0.1f) continue;
+                want = Quaternion.AngleAxis(Vector3.SignedAngle(knee, want, ax) * w, ax) * knee.normalized;
+                if (kneeTo[i] == Vector3.zero) kneeTo[i] = knee.normalized;
+                // in the rock: out of it faster
+                var now = a + foot + Vector3.ProjectOnPlane(kneeTo[i], ax).normalized * knee.magnitude;
+                if (now.y < tTop + 0.1f && Vector3.Dot(now - tP, tN) < 0.03f) most *= 3f;
+                kneeTo[i] = Vector3.RotateTowards(kneeTo[i], want, most * Mathf.Deg2Rad, 0f);
+                l.A.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(knee, Vector3.ProjectOnPlane(kneeTo[i], ax), ax), ax) * l.A.rotation;
+                return;
+            }
+        }
+    }
+}
