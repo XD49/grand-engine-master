@@ -79,6 +79,19 @@ namespace GE.Survival.AnimMix
         [Tooltip("Getting up takes this long, s; from this far into it a move key cuts it, s")]
         public float getUpS = 1.5f;
         public float getUpCutS = 1.0f;
+        [Tooltip("On a hold his body warns before his stamina runs out (off: no sign till he falls)")]
+        public bool tiredWarns = true;
+        [Tooltip("Stamina left under which his arms shake / shake hard, his knees too / a boot slips (a lunge costs 12: from there one more and he falls)")]
+        public float warnAt = 50f;
+        public float warnHardAt = 30f;
+        public float warnSlipAt = 14f;
+        [Tooltip("How far his elbows swing, deg each way: shaking / shaking hard; how fast, per s")]
+        public float warnDeg = 10f;
+        public float warnHardDeg = 25f;
+        public float warnHz = 9f;
+        [Tooltip("The boot that slips goes this far down, m; it slips again after this long, s")]
+        public float warnSlipM = 0.18f;
+        public float warnSlipEveryS = 2.5f;
         [Tooltip("A rim of packed snow with walkable ground this near behind it does not stop his hands, m")] public float slopeRim = 1.3f;
         [Tooltip("The low band's stamina, times today's hands cost (1 per metre of height); its speed, times the wall's")] public float slopeCost = 1f;
         public float slopeRate = 1f;

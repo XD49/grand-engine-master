@@ -206,6 +206,7 @@ namespace GE.Survival.Playground.EditorTools
                 if (Mathf.Abs(p0.x - first.X) > 1f || p0.z < -6f || p0.z > 0f) Fail($"Play does not begin at the foot of {first.Name} ({p0})");
                 if (build.Contains("unknown")) Fail("the panel does not name the build");
             }
+             if (System.Environment.GetEnvironmentVariable("FC_OFF") == "1") { F.S.fallClips = false; F.S.tiredTumbles = false; F.S.tiredWarns = false; Log("   the switches are OFF: fallClips, tiredTumbles, tiredWarns"); }
              if (System.Environment.GetEnvironmentVariable("FC_SLOPE") == "0") { F.S.slope = false; Log("   the switch is OFF: the crawl"); }
             Time.captureFramerate = 60; FreeClimbKeys.Begin(); var A = H.Mix.Anim; head = A.GetBoneTransform(HumanBodyBones.Head); hips = A.GetBoneTransform(HumanBodyBones.Hips);
             bones = new[] { HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftToes, HumanBodyBones.RightToes }.Select(A.GetBoneTransform).ToArray(); var fc = PlaygroundFreeClimb.Faces; var f65 = fc[1]; var f75 = fc[2]; var f90 = fc[4];

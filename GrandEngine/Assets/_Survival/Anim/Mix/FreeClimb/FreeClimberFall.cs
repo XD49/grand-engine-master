@@ -12,12 +12,15 @@ namespace GE.Survival.AnimMix
     // The walker does all the moving; this is only the picture, laid over the finished pose like the hold itself.
     public sealed partial class FreeClimber
     {
-        enum Lie { None, Roll, Settle, Land, GetUp }
+        enum Lie { None, Roll, Settle, Air, Land, GetUp }
         const int RollC = 0, FlatC = 1, UpC = 2;
         // the roll clip turns once between these, s, and goes this far doing it, m
         const float RollFrom = 0.4f, RollTo = 2.5f, RollM = 1.14f;
         // the flat landing: from the moment his body meets the ground, s
         const float FlatFrom = 0.3f, FlatTo = 0.9f, FlatSpeed = 1.5f;
+        // the same clip begins in the air, belly down with his arms out: held there while he falls. There his hips are this far over his feet, m;
+        // from the air the landing is the clip from its start, at this speed; by this time in it the clip has his hips where the walker has them, s
+        const float AirHips = 1.0f, AirSpeed = 1.1f, AirTo = 0.2f;
         // the get-up clip lies still till the first of these and stands by the second, s; he ends turned this far from where his head lay, deg
         const float UpFrom = 2.0f, UpTo = 5.3f, UpTurn = 58f;
 
@@ -32,7 +35,7 @@ namespace GE.Survival.AnimMix
         readonly float[] lieAt = new float[3];
         float lieK, rollPh, lieT, upU;
         Vector3 lieAcross, lieN, lieWas, upStart, upEnd;
-        bool fallOut;
+        bool fallOut, airLand;
         int fallOutFalls;
         float fallOutGround;
 
@@ -97,6 +100,7 @@ namespace GE.Survival.AnimMix
         void LieBegin(Lie how, Vector3 across, Vector3 n)
         {
             if (!S.fallClips || !LieBind()) return;
+            airLand = lying == Lie.Air && how == Lie.Land;
             if (lying == Lie.None)
             {
                 Downs++;
@@ -109,7 +113,8 @@ namespace GE.Survival.AnimMix
             lieStopT = 0f;
             lieWas = Player.transform.position;
             if (how == Lie.Roll) rollPh = 0f;
-            if (how == Lie.Land) lieAt[FlatC] = FlatFrom;
+            if (how == Lie.Air) lieAt[FlatC] = 0f;
+            if (how == Lie.Land) lieAt[FlatC] = airLand ? 0f : FlatFrom;
         }
         void LieEnd()
         {
@@ -127,25 +132,34 @@ namespace GE.Survival.AnimMix
             fallOut = true;
             fallOutFalls = Body.Falls;
             fallOutGround = 0f;
+            // a fall that will hurt is shown as one from the start: belly down, arms out, along the wall
+            var feet = Player.transform.position;
+            float drop = LedgeFind.Ray(Q, feet + Vector3.up * 0.3f, Vector3.down, 80f, out var h) ? h.distance - 0.3f : 80f;
+            if (Body.Settings.fall.Hurt(drop, 0f) > 0f) LieBegin(Lie.Air, Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward, Vector3.up);
         }
 
         void LieStep(float dt)
         {
-            if (fallOut && lying == Lie.None)
+            if (fallOut && (lying == Lie.None || lying == Lie.Air))
             {
                 fallOutGround = Player.Grounded ? fallOutGround + dt : 0f;
                 if (Body.Falls != fallOutFalls)
                 {
                     fallOut = false;
                     // he lies along the wall, not with his head in it
-                    if (Body.LastFallHurt > 0f) LieBegin(Lie.Land, Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward, Vector3.up);
+                    if (Body.LastFallHurt > 0f) LieBegin(Lie.Land, lying == Lie.Air ? lieAcross : Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward, Vector3.up);
+                    else if (lying == Lie.Air) LieEnd();
                 }
-                else if (fallOutGround > 0.3f || Now != Mode.Off) fallOut = false;
+                else if (fallOutGround > 0.3f || Now != Mode.Off)
+                {
+                    fallOut = false;
+                    if (lying == Lie.Air) LieEnd();
+                }
             }
             if (!lieBound) return;
-            int want = lying == Lie.Land ? FlatC : lying == Lie.GetUp ? UpC : RollC;
+            int want = lying == Lie.Land || lying == Lie.Air ? FlatC : lying == Lie.GetUp ? UpC : RollC;
             float kTo = lying != Lie.None ? 1f : 0f;
-            lieK = Mathf.MoveTowards(lieK, kTo, dt / (lying == Lie.Land ? 0.28f : lying == Lie.None ? 0.25f : lying == Lie.Roll ? 0.4f : 0.2f));
+            lieK = Mathf.MoveTowards(lieK, kTo, dt / (lying == Lie.Air ? 0.35f : lying == Lie.Land ? 0.28f : lying == Lie.None ? 0.25f : lying == Lie.Roll ? 0.4f : 0.2f));
             if (lying != Lie.None || lieK > 0f)
             {
                 for (int i = 0; i < 3; i++)
@@ -159,8 +173,8 @@ namespace GE.Survival.AnimMix
                 lieOut.SetWeight(Mathf.SmoothStep(0f, 1f, lieK));
                 return;
             }
-            // no gun, no jump and no dive from the ground
-            MoveAct.KnockedUntil = Mathf.Max(MoveAct.KnockedUntil, Time.time + 0.1f);
+            // no gun, no jump and no dive from the ground (not in the air: there the move rules would forget the height he fell from)
+            if (lying != Lie.Air) MoveAct.KnockedUntil = Mathf.Max(MoveAct.KnockedUntil, Time.time + 0.1f);
             var feet = Player.transform.position;
             float moved = (feet - lieWas).magnitude;
             lieWas = feet;
@@ -204,7 +218,8 @@ namespace GE.Survival.AnimMix
             else if (lying == Lie.Land)
             {
                 lieStopT += dt;
-                lieAt[FlatC] += dt * FlatSpeed;
+                // from the air: the clip's own drop to the ground near its own speed (faster, his body would jump), the lying still after it quickly
+                lieAt[FlatC] += dt * (!airLand ? FlatSpeed : lieAt[FlatC] < 0.35f ? AirSpeed : 3f);
                 if (lieAt[FlatC] >= FlatTo) UpBegin();
             }
             else if (lying == Lie.GetUp)
@@ -249,7 +264,8 @@ namespace GE.Survival.AnimMix
             var frame = Quaternion.LookRotation(lieAcross, lieN);
             var feet = Player.transform.position;
             Vector3 ground = feet;
-            if (LedgeFind.Ray(Q, feet + Vector3.up * 0.6f, Vector3.down, 1.6f, out var h)) ground = h.point;
+            // in the air the walker carries him: the ground coming up under him is not his yet
+            if (lying != Lie.Air && LedgeFind.Ray(Q, feet + Vector3.up * 0.6f, Vector3.down, 1.6f, out var h)) ground = h.point;
             // where each clip has his hips over its own origin: taken out, the walker carries him
             Vector3 off = Vector3.zero;
             float sum = 0f;
@@ -257,7 +273,7 @@ namespace GE.Survival.AnimMix
             {
                 var at = lieClip[i].At(0, lieAt[i] / lieClip[i].length);
                 if (i == RollC) at = new Vector3(at.x, 0f, 0f);
-                else if (i == FlatC) at = new Vector3(at.x, 0f, at.z);
+                else if (i == FlatC) at = new Vector3(at.x, (at.y - AirHips) * (lying == Lie.Air ? 1f : airLand ? 1f - Mathf.InverseLerp(0f, AirTo, lieAt[i]) : 0f), at.z);
                 else
                 {
                     var a0 = lieClip[i].At(0, UpFrom / lieClip[i].length);

@@ -76,6 +76,73 @@ namespace GE.Survival.Playground.EditorTools
                 yield return ToTop("ridge 60, from the far side", PlaygroundFreeClimb.RidgeFoot + Vector3.forward * (2f * PlaygroundFreeClimb.RidgeH / Mathf.Tan(60f * Mathf.Deg2Rad) + 0.9f), Vector3.back, float.NaN); if (H.Player.transform.position.z > PlaygroundFreeClimb.FootZ + 0.5f) Fail("ridge, from the far side: not over it");
                 foreach (var (name, foot) in new[] { ("spire", PlaygroundFreeClimb.SpireFoot), ("overhang", PlaygroundFreeClimb.OverhangFoot) }) { yield return Attach(foot + Vector3.back * 0.9f, Vector3.forward); float felt = 0f; yield return Go(12f, () => { felt = F.FeelW > 0.99f ? felt + Time.deltaTime : 0f; return !F.OnWall || felt > 1.9f; }); string note = F.Note; bool sign = felt > 1.9f; float y = F.Hips.y; Mv(0f, 0f); yield return Go(0.5f); bool stops = F.FeelW < 0.1f; Mv(0f, -1f); yield return Go(10f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f); Log($"   {name}: {(sign ? "the sign" : "NO SIGN")} at hips {y:0.0} m ({F.Way}; {note}), the sign {(stops ? "ends" : "GOES ON")} when W is let go, climbs down again"); if (!sign || !stops) Fail($"{name}: no sign, or it goes on ({note}; {F.Way})"); Check(name + ": up to the sign, down", rec, float.NaN); }
             }
+            if (Want("warn"))
+            {   // CLIMB-2 B15: the body warns before his stamina runs out; hands and toes stay on the rock
+                Log($"-- the warning before his stamina runs out (switch {(F.S.tiredWarns ? "on" : "OFF")}): under {F.S.warnAt:0} / {F.S.warnHardAt:0} / {F.S.warnSlipAt:0}");
+                yield return Attach(Foot(f90), Vector3.forward);
+                yield return Go(3f, () => F.Hips.y > 2f);
+                Mv(0f, 0f);
+                yield return Go(0.8f);
+                var wa = H.Mix.Anim;
+                var wSh = wa.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+                var wEl = wa.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+                var wHa = wa.GetBoneTransform(HumanBodyBones.LeftHand);
+                var wTl = wa.GetBoneTransform(HumanBodyBones.LeftToes);
+                var wTr = wa.GetBoneTransform(HumanBodyBones.RightToes);
+                var left = new[] { 80f, 40f, 20f, 10f };
+                var swing = new float[4];
+                var stage = new int[4];
+                var slips = new int[4];
+                float boot = 0f, handMost = 0f;
+                for (int k = 0; k < 4; k++)
+                {
+                    float st = left[k];
+                    yield return Go(0.6f, () =>
+                    {
+                        H.Body.Stamina = st;
+                        return false;
+                    });
+                    int s0 = F.Slips;
+                    Vector3 lo = Vector3.one * 99f, hi = Vector3.one * -99f, hlo = lo, hhi = hi, tl = wTl.position, tr = wTr.position;
+                    float far = 0f;
+                    yield return Go(3.2f, () =>
+                    {
+                        H.Body.Stamina = st;
+                        var e = wEl.position - wSh.position;
+                        lo = Vector3.Min(lo, e);
+                        hi = Vector3.Max(hi, e);
+                        hlo = Vector3.Min(hlo, wHa.position);
+                        hhi = Vector3.Max(hhi, wHa.position);
+                        far = Mathf.Max(far, (wTl.position - tl).magnitude, (wTr.position - tr).magnitude);
+                        return false;
+                    });
+                    swing[k] = (hi - lo).magnitude * 100f;
+                    stage[k] = F.WarnStage;
+                    slips[k] = F.Slips - s0;
+                    float hand = (hhi - hlo).magnitude * 100f;
+                    if (k > 0) handMost = Mathf.Max(handMost, hand);
+                    if (k == 3) boot = far * 100f;
+                    Log($"   face 90, at rest with {st:0} stamina: stage {stage[k]}, his elbow swings {swing[k]:0.0} cm, his hand moves {hand:0.0} cm, a boot {far * 100f:0.0} cm, slips {slips[k]}{(F.OnWall ? "" : "; HE IS OFF THE WALL")}");
+                }
+                if (!F.OnWall) Fail("warn: he left the wall while it warned");
+                if (F.S.tiredWarns)
+                {
+                    for (int k = 0; k < 4; k++)
+                    {
+                        if (stage[k] != k) Fail($"warn: stage {stage[k]} with {left[k]:0} stamina (it is {k})");
+                    }
+                    if (swing[1] < swing[0] + 0.5f) Fail($"warn: under {F.S.warnAt:0} his elbow swings {swing[1]:0.0} cm, fresh {swing[0]:0.0}: no shake to see");
+                    if (swing[2] < swing[1] * 1.5f) Fail($"warn: under {F.S.warnHardAt:0} his elbow swings {swing[2]:0.0} cm, before {swing[1]:0.0}: no harder");
+                    if (handMost > 1.5f) Fail($"warn: his hand moves {handMost:0.0} cm on its hold while he shakes");
+                    if (slips[0] + slips[1] + slips[2] > 0) Fail("warn: a boot slipped above the last threshold");
+                    if (slips[3] < 1 || boot < 8f) Fail($"warn: under {F.S.warnSlipAt:0}: {slips[3]} slips, a boot went {boot:0.0} cm");
+                }
+                else if (stage[3] != 0 || slips[3] > 0 || swing[3] > swing[0] + 0.5f) Fail($"warn: switched off, stage {stage[3]}, slips {slips[3]}, elbow {swing[3]:0.0} cm for {swing[0]:0.0}");
+                H.Body.ResetStamina();
+                Tap(Key.LeftCtrl);
+                yield return Go(4f, () => Settled(0.5f));
+                yield return Go(0.5f);
+            }
             if (Want("tired"))
             {   // the director, 12-23: out of stamina he falls, and it hurts by the height; W stays down all the way, and must not catch him
                 Log($"-- out of stamina: a fall from the wall, down the slope on the 55 lane (switch {(F.S.tiredTumbles ? "on" : "OFF")}); W held throughout");
