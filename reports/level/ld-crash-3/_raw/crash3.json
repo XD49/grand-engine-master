@@ -1,0 +1,867 @@
+{
+ "pieces": [
+  {
+   "id": 1,
+   "name": "Hull nose",
+   "x": 22.9,
+   "y": 34.9,
+   "holds": [
+    [
+     "wood pile: enough to light, not to last",
+     "wood",
+     "night"
+    ],
+    [
+     "pilot + radio op: coats",
+     "cloth",
+     "night"
+    ],
+    [
+     "flight deck: radio parts",
+     "parts",
+     "day"
+    ]
+   ],
+   "note": "the only roof; big fire here"
+  },
+  {
+   "id": 2,
+   "name": "Cargo hold",
+   "x": 14.7,
+   "y": 3.8,
+   "holds": [
+    [
+     "2 crew strapped in: coats",
+     "cloth",
+     "night"
+    ],
+    [
+     "burst crate: cut to sticks",
+     "wood",
+     "night"
+    ],
+    [
+     "supply locker + bench",
+     "parts",
+     "day"
+    ]
+   ],
+   "note": "open both ends: not a shelter"
+  },
+  {
+   "id": 3,
+   "name": "Thrown seat row",
+   "x": 4.2,
+   "y": -5.6,
+   "holds": [
+    [
+     "C1: coat",
+     "cloth",
+     "night"
+    ],
+    [
+     "seat frames",
+     "scrap",
+     "day"
+    ]
+   ],
+   "note": "axe 2 m away"
+  },
+  {
+   "id": 4,
+   "name": "Pallet spill",
+   "x": -9.0,
+   "y": 4.6,
+   "holds": [
+    [
+     "5 pallets + 2 crates: cut to sticks",
+     "wood",
+     "night"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": 5,
+   "name": "Left wing",
+   "x": 31.0,
+   "y": -8.0,
+   "holds": [
+    [
+     "C5 under its edge: coat",
+     "cloth",
+     "night"
+    ],
+    [
+     "skin panels",
+     "scrap",
+     "day"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": 6,
+   "name": "Torn engine",
+   "x": 9.0,
+   "y": -22.0,
+   "holds": [
+    [
+     "C4 beside it: coat",
+     "cloth",
+     "night"
+    ],
+    [
+     "engine parts",
+     "parts",
+     "day"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": 7,
+   "name": "Tail",
+   "x": 13.5,
+   "y": -60.5,
+   "holds": [
+    [
+     "ammo locker + one weapon part",
+     "rifle",
+     "day"
+    ]
+   ],
+   "note": "far end is dark"
+  },
+  {
+   "id": 8,
+   "name": "Cargo ramp + crates",
+   "x": -28.0,
+   "y": -16.0,
+   "holds": [
+    [
+     "4 burst crates: cut to sticks",
+     "wood",
+     "night"
+    ],
+    [
+     "ramp plate",
+     "scrap",
+     "day"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": 9,
+   "name": "Right engine + wing root",
+   "x": 56.0,
+   "y": -1.0,
+   "holds": [
+    [
+     "engine parts",
+     "parts",
+     "day"
+    ],
+    [
+     "wing skin",
+     "scrap",
+     "day"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": 10,
+   "name": "Cabin floor",
+   "x": 2.0,
+   "y": 40.0,
+   "holds": [
+    [
+     "floor boards: cut to sticks",
+     "wood",
+     "night"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": 11,
+   "name": "Galley + crew lockers",
+   "x": -7.0,
+   "y": -34.5,
+   "holds": [
+    [
+     "blankets",
+     "cloth",
+     "night"
+    ],
+    [
+     "tins, stove parts",
+     "parts",
+     "day"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": 12,
+   "name": "Life-raft canister",
+   "x": 85.0,
+   "y": -40.0,
+   "holds": [
+    [
+     "raft cloth + rope",
+     "cloth",
+     "day"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": 13,
+   "name": "Cargo container",
+   "x": -60.0,
+   "y": -55.0,
+   "holds": [
+    [
+     "machine parts",
+     "parts",
+     "day"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "id": 14,
+   "name": "Impact scar",
+   "x": 17.0,
+   "y": -92.0,
+   "holds": [
+    [
+     "wheel, gear leg, panels",
+     "scrap",
+     "day"
+    ]
+   ],
+   "note": "burnt stumps only"
+  }
+ ],
+ "fires": [
+  {
+   "id": "F1",
+   "x": 7.2,
+   "y": -2.4,
+   "size": 1.0,
+   "dies": "00:30",
+   "note": "hold mouth (biggest)"
+  },
+  {
+   "id": "F2",
+   "x": 16.88,
+   "y": -3.79,
+   "size": 0.8,
+   "dies": "23:00",
+   "note": "under the wing stub"
+  },
+  {
+   "id": "F3",
+   "x": 12.2,
+   "y": -19.4,
+   "size": 0.8,
+   "dies": "22:00",
+   "note": "torn engine"
+  },
+  {
+   "id": "F4",
+   "x": 25.0,
+   "y": -16.5,
+   "size": 0.9,
+   "dies": "22:00",
+   "note": "wing fuel"
+  },
+  {
+   "id": "F5",
+   "x": 16.52,
+   "y": -53.61,
+   "size": 0.7,
+   "dies": "22:00",
+   "note": "tail break"
+  },
+  {
+   "id": "F6",
+   "x": 27.0,
+   "y": 10.0,
+   "size": 0.6,
+   "dies": "23:00",
+   "note": "fuel pool"
+  },
+  {
+   "id": "F7",
+   "x": 24.24,
+   "y": 27.77,
+   "size": 0.7,
+   "dies": "02:00",
+   "note": "nose break"
+  },
+  {
+   "id": "F8",
+   "x": 17.0,
+   "y": -95.0,
+   "size": 0.5,
+   "dies": "21:00",
+   "note": "impact scar"
+  },
+  {
+   "id": "F9",
+   "x": -25.0,
+   "y": -12.5,
+   "size": 0.6,
+   "dies": "21:00",
+   "note": "ramp crates"
+  },
+  {
+   "id": "F10",
+   "x": 52.0,
+   "y": -2.0,
+   "size": 0.6,
+   "dies": "21:00",
+   "note": "right engine"
+  }
+ ],
+ "nose_in": [
+  22.26,
+  31.48
+ ],
+ "mouth": [
+  22.0,
+  30.0
+ ],
+ "pile": [
+  18.66,
+  29.39
+ ],
+ "hops": [
+  {
+   "a": "F1",
+   "b": "F2",
+   "dist": 9.8,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F1",
+   "b": "F3",
+   "dist": 17.7,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F1",
+   "b": "F4",
+   "dist": 22.7,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F1",
+   "b": "F6",
+   "dist": 23.4,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": false,
+    "blocked_by": [
+     "DEB_Mid_Jam1",
+     "HULL_Mid"
+    ]
+   }
+  },
+  {
+   "a": "F1",
+   "b": "F7",
+   "dist": 34.6,
+   "ab": {
+    "clear": false,
+    "blocked_by": [
+     "HULL_Mid"
+    ]
+   },
+   "ba": {
+    "clear": false,
+    "blocked_by": [
+     "HULL_Mid"
+    ]
+   }
+  },
+  {
+   "a": "F1",
+   "b": "F9",
+   "dist": 33.7,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F1",
+   "b": "F10",
+   "dist": 44.8,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F2",
+   "b": "F3",
+   "dist": 16.3,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F2",
+   "b": "F4",
+   "dist": 15.1,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F2",
+   "b": "F5",
+   "dist": 49.8,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F2",
+   "b": "F6",
+   "dist": 17.1,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F2",
+   "b": "F7",
+   "dist": 32.4,
+   "ab": {
+    "clear": false,
+    "blocked_by": [
+     "HULL_Mid"
+    ]
+   },
+   "ba": {
+    "clear": false,
+    "blocked_by": [
+     "DEB_Mid_Jam1",
+     "HULL_Mid"
+    ]
+   }
+  },
+  {
+   "a": "F2",
+   "b": "F9",
+   "dist": 42.8,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F3",
+   "b": "F4",
+   "dist": 13.1,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F3",
+   "b": "F5",
+   "dist": 34.5,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F3",
+   "b": "F6",
+   "dist": 32.9,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F3",
+   "b": "F7",
+   "dist": 48.7,
+   "ab": {
+    "clear": false,
+    "blocked_by": [
+     "HULL_Mid"
+    ]
+   },
+   "ba": {
+    "clear": false,
+    "blocked_by": [
+     "DEB_Mid_Jam1",
+     "HULL_Mid"
+    ]
+   }
+  },
+  {
+   "a": "F3",
+   "b": "F9",
+   "dist": 37.8,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F4",
+   "b": "F5",
+   "dist": 38.1,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F4",
+   "b": "F6",
+   "dist": 26.6,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F4",
+   "b": "F7",
+   "dist": 44.3,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F5",
+   "b": "F8",
+   "dist": 41.4,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F6",
+   "b": "F7",
+   "dist": 18.0,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F10",
+   "b": "F2",
+   "dist": 35.2,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F10",
+   "b": "F3",
+   "dist": 43.4,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F10",
+   "b": "F4",
+   "dist": 30.6,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F10",
+   "b": "F6",
+   "dist": 27.7,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "F10",
+   "b": "F7",
+   "dist": 40.7,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "BF",
+   "b": "F1",
+   "dist": 37.1,
+   "ab": {
+    "clear": false,
+    "blocked_by": [
+     "HULL_Mid"
+    ]
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "BF",
+   "b": "F2",
+   "dist": 35.7,
+   "ab": {
+    "clear": false,
+    "blocked_by": [
+     "DEB_Mid_Jam1",
+     "HULL_Mid"
+    ]
+   },
+   "ba": {
+    "clear": false,
+    "blocked_by": [
+     "HULL_Mid"
+    ]
+   }
+  },
+  {
+   "a": "BF",
+   "b": "F4",
+   "dist": 48.1,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "BF",
+   "b": "F6",
+   "dist": 22.0,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "BF",
+   "b": "F7",
+   "dist": 4.2,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  },
+  {
+   "a": "BF",
+   "b": "F10",
+   "dist": 44.8,
+   "ab": {
+    "clear": true,
+    "blocked_by": []
+   },
+   "ba": {
+    "clear": true,
+    "blocked_by": []
+   }
+  }
+ ],
+ "wake_los": {
+  "clear": true,
+  "hit": null
+ },
+ "stumps": 202,
+ "wake_yaw": 53.7,
+ "hold": [
+  [
+   8.5,
+   -0.5
+  ],
+  [
+   20.82,
+   8.06
+  ]
+ ],
+ "plan": {
+  "cx": 12.0,
+  "cy": -26.0,
+  "ortho": 160.0,
+  "W": 1500,
+  "H": 1500
+ },
+ "stills": {
+  "wake": {
+   "eye": [
+    0.0,
+    0.0,
+    1.7
+   ],
+   "look": [
+    22.0,
+    30.0,
+    1.6
+   ],
+   "lens": 22.0,
+   "W": 1600,
+   "H": 900
+  },
+  "tail": {
+   "eye": [
+    13.48,
+    -54.15,
+    1.7
+   ],
+   "look": [
+    9.0,
+    -20.0,
+    1.4
+   ],
+   "lens": 22.0,
+   "W": 1600,
+   "H": 900
+  }
+ }
+}
