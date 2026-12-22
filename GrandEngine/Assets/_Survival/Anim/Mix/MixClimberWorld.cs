@@ -78,15 +78,15 @@ namespace GE.Survival.AnimMix
         }
         // 2c2: the drop turns him in the air (the braced drop lands him facing away from the wall) while the view had gone round to look at the wall: the player saw his front.
         // From the turn in the drop on, the view goes to where he faces, and is behind him by the time he has control (also after a cut or a let-go of a going-down)
-        bool viewDown, viewBack; float viewVel, viewBackT;
+        bool viewDown, viewBack, viewTap; float viewVel, viewBackT;
         void ViewBack()
         {
             if (!viewDown) return; var R = S.ledge; bool busy = Mix.Climbing || Mix.ClimbExiting; string nm = Mix.Climbing && Mix.ClimbNow != null ? Mix.ClimbNow.name : "";
             if (!viewBack && (!busy || ((nm == "climb braced drop turned" || nm == "climb freehang drop") && Mix.ClimbClipS >= S.climbDropTurnFrom) || (nm == "climb down" && Mix.ClimbClipS >= R.viewBackDownAt * Mix.ClimbNow.length))) { viewBack = true; viewVel = 0f; viewBackT = 0f; }
             if (!viewBack) return;
             if (ViewYaw == null || TurnView == null || R.viewBackS <= 0f) { viewDown = viewBack = false; return; }
-            viewLeft = 0f; viewTurned = 0f; var hips = Mix.Anim.GetBoneTransform(HumanBodyBones.Hips); float cur = ViewYaw(), to = Mix.Climbing && hips ? Heading(Flat(hips.forward)) : Player.Yaw;
-            float nx = Mathf.SmoothDampAngle(cur, to, ref viewVel, R.viewBackS, R.viewBackDegS, Time.deltaTime); TurnView(Mathf.DeltaAngle(cur, nx));
+            viewLeft = 0f; viewTurned = 0f; var hips = Mix.Anim.GetBoneTransform(HumanBodyBones.Hips); float cur = ViewYaw(), to = !float.IsNaN(SquareYaw) ? SquareYaw : Mix.Climbing && hips ? Heading(Flat(hips.forward)) : Player.Yaw; // 2c3: square to the wall (it followed his hips, which land turned 46-52 deg)
+            float nx = Mathf.SmoothDampAngle(cur, to, ref viewVel, R.viewBackS, viewTap ? R.viewBackTapDegS : R.viewBackDegS, Time.deltaTime); TurnView(Mathf.DeltaAngle(cur, nx));
             if (!busy) { viewBackT += Time.deltaTime; if (Mathf.Abs(Mathf.DeltaAngle(nx, to)) < 0.5f || viewBackT > R.viewBackEndS) viewDown = viewBack = false; }
         }
         float viewLeft; bool downBraced;
@@ -122,7 +122,7 @@ namespace GE.Survival.AnimMix
             if (Time.time - tapT <= S.ledge.tapS && held != Vector3.zero && Act) { tapT = -9f; Act.Dive(held, "double-tap Space"); } else tapT = Time.time;
             return false;
         }
-        void Begin(float floorY, float standY) { baseY = floorY; ResetChain(standY); HandErrCm = 0f; HandErrAt = ""; ClearedCm = 0f; HandsTopNow = false; }
+        void Begin(float floorY, float standY) { baseY = floorY; ResetChain(standY); HandErrCm = 0f; HandErrAt = ""; ClearedCm = 0f; HandsTopNow = false; SquareYaw = float.NaN; }
         float Fade(Vector3 at) => Mathf.Clamp(S.ledge.startS + Vector3.Distance(at, Mix.transform.position) / Mathf.Max(0.1f, S.ledge.startSpeed), 0.1f, 1f);
 
         public bool TryUp(Vector3 feet, Vector3 fwd)
@@ -173,16 +173,16 @@ namespace GE.Survival.AnimMix
             float h = feet.y - d.Floor.y, edgeD = Vector3.Dot(d.Edge - feet, d.Out);
             if (d.Verdict == "climb down")
             {
-                var c = Part("climb down"); if (c == null) return false; viewDown = true; viewBack = false; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = feet.y - c.top;
-                Begin(d.Floor.y, d.Floor.y); Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.down * (h - c.top), R.downShift.x, R.downShift.y);
+                var c = Part("climb down"); if (c == null) return false; viewDown = true; viewBack = false; viewTap = true; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = feet.y - c.top;
+                Begin(d.Floor.y, d.Floor.y); SquareYaw = Heading(-d.Out); Mix.Climb(c, 1, at, 0f, Fade(at), Cut(c), yaw, true); Mix.ClimbShift(Vector3.down * (h - c.top), R.downShift.x, R.downShift.y);
                 WorldNote = $"down {h:0.00} m by 'climb down' (clip made for {c.top:0.00} m: {h - c.top:+0.00;-0.00} m made up)";
             }
             else
             {
                 var c = Part("climb drop to freehang"); if (c == null) return false; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = d.Edge.y - c.top;
                 bool wall = false; { int hit = 0, asked = 0; for (float y = 0.5f; y <= 1.7f; y += 0.3f) { asked++; if (LedgeFind.Ray(Query(), d.Edge + d.Out * 0.6f + Vector3.down * y, -d.Out, 1.0f, out _)) hit++; } wall = hit * 2 > asked; }
-                bool lo = h < R.hangFreeFrom || wall; downH = h; downBraced = lo; viewTurned = 0f; viewDown = true; viewBack = false; /* 2c: a wall under the edge: the braced drop at any height (the free hang is made for an edge with nothing under it: his body hung 39 cm inside the block) */
-                Begin(d.Floor.y, d.Floor.y); Mix.Climb(c, 1, at, 0f, Fade(at), lo ? c.length - R.hangTurnCutS : R.hangTailCutS, yaw, true);
+                bool lo = h < R.hangFreeFrom || wall; downH = h; downBraced = lo; viewTurned = 0f; viewDown = true; viewBack = false; viewTap = false; /* 2c: a wall under the edge: the braced drop at any height (the free hang is made for an edge with nothing under it: his body hung 39 cm inside the block) */
+                Begin(d.Floor.y, d.Floor.y); SquareYaw = Heading(-d.Out); Mix.Climb(c, 1, at, 0f, Fade(at), lo ? c.length - R.hangTurnCutS : R.hangTailCutS, yaw, true);
                 WorldNote = $"down {h:0.00} m: 'drop to freehang' turns him round on the edge, then {(lo ? (wall ? "the braced drop (a wall under the edge)" : "the braced drop (too low to hang free)") : "'freehang drop'")}";
             }
             Chain.Add(WorldNote); return true;

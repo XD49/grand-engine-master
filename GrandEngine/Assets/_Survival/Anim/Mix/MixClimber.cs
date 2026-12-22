@@ -101,6 +101,7 @@ namespace GE.Survival.AnimMix
             if ((CutOK && cut) || (cutBase && OnStartGround && back && landed && !TestDrop))
             {
                 chainY = sup; Cuts++; OutNote = $"cut at {Mix.ClimbTime:0.00} s of '{c.name}'";
+                if (!float.IsNaN(SquareYaw)) { if (Mathf.Abs(Mathf.DeltaAngle(face, SquareYaw)) < 70f) face = SquareYaw; else SquareYaw = float.NaN; } else
                 { float view = ViewYaw != null ? ViewYaw() : Player.Yaw; if (Mathf.Abs(Mathf.DeltaAngle(face, view)) < s.climbCutViewDeg && (!World || TopY(IdleAt(view)) > TopY(IdleAt(face)) - 0.1f)) face = view; } // 2e: cut while he roughly faces the view, he ends facing it (the clip's hips are turned up to 41 deg from the way he climbs: he stood that far off the view after a cut on a low step)
                 
                 Finish(s.climbCutBlendS, face, " (cut short by the player)"); DropOK = CutOK = false; return;
@@ -171,7 +172,7 @@ namespace GE.Survival.AnimMix
                 Mix.PinFoot(left, new Vector3(toe.x, TopY(toe) + (left ? up.l0 : up.r0).y, toe.z)); Mix.StepFoot(!left, other, blend, s.climbStepLift); LiftedSteps++;
                 Mix.Climb(up, 1, a2, 0f, blend, Cut(up), face); Say($"{(box ? "box" : "crouched on the top")} -> 'crouch to standing with rifle', blended {blend:0.00} s, {(left ? "left" : "right")} foot pinned, the other steps"); return;
             }
-            Finish(s.climbIdleS, Mix.transform.eulerAngles.y + c.endFace, "");
+            Finish(s.climbIdleS, !float.IsNaN(SquareYaw) ? SquareYaw : Mix.transform.eulerAngles.y + c.endFace, "");
         }
         // the last blend, to the rifle idle: the idle is put where his feet are (the foot nearer under him stays, the other stays too or takes one lifted step)
         // 2e: where Finish would stand the idle for a facing (the same choice of foot): a cut asks before it turns him to the view (turned, the idle stood off a 0.4 m block's edge and he ended on the ground)
@@ -182,6 +183,8 @@ namespace GE.Survival.AnimMix
             bool okL = OnTop(toL + rq * (s.idleToeR - Vector3.forward * Heel)), okR = OnTop(toR + rq * (s.idleToeL - Vector3.forward * Heel)); if (okL != okR) keepL = okL;
             return keepL ? toL : toR;
         }
+        /// <summary>2c3: a going-down ends with him and the view square to the wall he came down: its heading, deg (NaN = no going-down, or it was cut while he faced another way). The clips end 46-81 deg off it: W then went slantwise into the wall</summary>
+        public float SquareYaw = float.NaN;
         void Finish(float bl, float toYaw, string why)
         {
             var s = S; var c = Mix.ClimbNow; var at = Mix.transform.position; float yaw = Mix.ClimbYaw;
