@@ -199,3 +199,4 @@
 - [Game concept 12-23](game-concept-12-23.md) — cold survival TPS + PoE-style gear from exploration unlocking buildings, vehicles, automation; vehicles modular like weapons; inventory/crafting/hauling polish later
 - [Checker session](checker-session.md) — 12-23: Opus checker reads every department report before the Lead; checker only, reports only; cross-review now allowed (tokens to spend)
 - [Always create demand](game-concept-12-23.md) — 12-23: early material works but falls short on purpose (wood-fed turret not enough → coal); each tier pushes to the next
+- [Realistic world, free tools](realistic-world-free-player.md) — 12-23: only cold/fire/environment stay realistic; player, weapons, buildings, vehicles judged by fun, not realism
