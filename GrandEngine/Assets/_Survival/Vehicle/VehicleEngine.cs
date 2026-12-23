@@ -14,7 +14,7 @@ namespace GE.Survival.Vehicle
         /// <summary>0 cold .. 1 at full heat</summary>
         public float Heat { get; private set; }
         /// <summary>Machines notice it from this far now, m</summary>
-        public float NoticeM => body && body.S != null ? body.S.noticeM * Heat : 0f;
+        public float NoticeM => body && body.S != null ? (VehicleModules.Has(body.S, VehicleModules.Heater) ? body.S.noticeHeaterM : body.S.noticeM) * Heat : 0f;
 
         void Awake() { body = GetComponent<VehicleBody>(); body.EngineOn = false; }
         void OnEnable() => HeatSources.Add(this);

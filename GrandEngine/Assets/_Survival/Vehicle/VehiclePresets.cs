@@ -16,6 +16,7 @@ namespace GE.Survival.Vehicle
             public List<string> hidden = new List<string>();
             public VehicleSpec now;
             public bool haveNow, tow;
+            public float homeM = 15f;
         }
         public const string Folder = "VehiclePresets";
         /// <summary>The gates give their own file; in batch without one nothing is read or written</summary>
@@ -32,6 +33,8 @@ namespace GE.Survival.Vehicle
             }
         }
 
+        /// <summary>How far the stand-in home reaches, m (kept with the rest)</summary>
+        public float HomeM { get => data.homeM; set => data.homeM = value; }
         readonly List<VehicleSpec> shipped = new List<VehicleSpec>();
         Data data = new Data();
         public string Note { get; private set; } = "";

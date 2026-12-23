@@ -30,6 +30,7 @@ namespace GE.Survival.Vehicle
             }
         }
 
+        static readonly string[] sounds = { "scout", "hauler", "crawler", "truck" };
         bool panel, typing;
         public bool PanelOpen => panel;
         Vector2 scroll;
@@ -141,9 +142,14 @@ namespace GE.Survival.Vehicle
             VehicleTracks.Ruts = GUILayout.Toggle(VehicleTracks.Ruts, "it draws ruts");
             GUILayout.EndHorizontal();
 
+            ModuleRows();
+
             Title("It runs on");
             var runs = (Runs)GUILayout.SelectionGrid((int)Spec.runs, new[] { "wheels", "tracks", "skis + track", "runners" }, 4);
             if (runs != Spec.runs) { Spec.runs = runs; Changed(true); }
+            Title("It sounds like");
+            int had = System.Array.IndexOf(sounds, VehicleSound.SetOf(Spec)), to2 = GUILayout.SelectionGrid(had, sounds, 4);
+            if (to2 != had) { Spec.sound = sounds[to2]; Changed(false); }
 
             GUILayout.BeginHorizontal();
             GUILayout.Label("find", GUILayout.Width(40f));

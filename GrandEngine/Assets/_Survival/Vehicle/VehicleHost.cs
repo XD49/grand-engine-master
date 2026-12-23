@@ -39,6 +39,7 @@ namespace GE.Survival.Vehicle
         public VehicleBody Car { get; private set; }
         public VehicleTracks Tracks { get; private set; }
         public VehicleEngine Engine { get; private set; }
+        public VehicleSound Sound { get; private set; }
         public VehicleTow Tow { get; private set; }
         public VehiclePresets Presets { get; private set; }
         /// <summary>The numbers in use: the vehicle reads these</summary>
@@ -119,6 +120,7 @@ namespace GE.Survival.Vehicle
 
             Presets = new VehiclePresets();
             Spec = Presets.Kept(out towOn) ?? Presets.Get(FirstPreset) ?? new VehicleSpec();
+            MakeHome();
             Ready = true;
             Debug.Log($"VEH ground {Ground.Nx}x{Ground.Nz} points, {Course.Lanes.Count} places, land {(land ? land.note : "NOT BAKED")}, built in {(Time.realtimeSinceStartup - t0) * 1000f:0} ms");
         }
@@ -221,7 +223,10 @@ namespace GE.Survival.Vehicle
             Car = go.AddComponent<VehicleBody>();
             Car.Ground = Ground;
             Car.Set(Spec);
+            Modules = new VehicleModules(Car);
             Engine = go.AddComponent<VehicleEngine>();
+            Sound = go.AddComponent<VehicleSound>();
+            Sound.Towed = () => Tow?.Sled;
             Tracks = go.AddComponent<VehicleTracks>();
             Tracks.Rig = rig;
             look = go.AddComponent<VehicleLook>();
@@ -440,6 +445,7 @@ namespace GE.Survival.Vehicle
         void OnDestroy()
         {
             Font.textureRebuilt -= OnFont;
+            if (Home != null) HomeAreas.Remove(Home);
             if (keepT >= 0f && Presets != null) Presets.Keep(Spec, towOn);
         }
     }

@@ -11,9 +11,13 @@ namespace GE.Survival.Vehicle
     [Serializable]
     public sealed class VehicleSpec
     {
+        /// <summary>Free module slots, 0 to 4, and what is in them ("" = empty). Changed only through VehicleModules</summary>
+        public int slots = 2;
+        public System.Collections.Generic.List<string> modules = new System.Collections.Generic.List<string>();
         public string name = "new vehicle";
         public string note = "";
         public Runs runs = Runs.SkisAndTrack;
+        [Tooltip("Which set of engine sounds: scout, hauler, crawler or truck; empty = by what it runs on")] public string sound = "";
 
         [Header("Drive")]
         [Tooltip("Mass, kg")] [Range(80f, 8000f)] public float massKg = 320f;
@@ -25,8 +29,15 @@ namespace GE.Survival.Vehicle
 
         [Header("Engine heat (a running engine draws machines like a fire)")]
         [Tooltip("Hot, machines notice it from this far, m (a small open fire: 14)")] [Range(0f, 120f)] public float noticeM = 40f;
+        [Tooltip("The same with a heater in a slot, m")] [Range(0f, 150f)] public float noticeHeaterM = 60f;
         [Tooltip("Running, it is at full heat after this long, s")] [Range(0f, 60f)] public float warmS = 5f;
         [Tooltip("Off, it is cold again after this long, s")] [Range(0f, 180f)] public float coolS = 20f;
+
+        [Header("Sound (nobody has judged these clips yet)")]
+        [Tooltip("The engine")] [Range(0f, 1.5f)] public float engineVol = 0.6f;
+        [Tooltip("Its track, at top speed")] [Range(0f, 1.5f)] public float trackVol = 0.4f;
+        [Tooltip("The towed sledge, at 4 m/s")] [Range(0f, 1.5f)] public float sledgeVol = 0.8f;
+        [Tooltip("He hears it from this far, m (machines go by its heat, not its noise)")] [Range(10f, 200f)] public float heardM = 60f;
 
         [Header("Turning")]
         [Tooltip("Turn rate when slow, deg/s")] [Range(5f, 200f)] public float turnSlow = 75f;
