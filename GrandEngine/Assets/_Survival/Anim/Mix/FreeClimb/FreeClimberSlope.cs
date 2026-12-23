@@ -293,6 +293,41 @@ namespace GE.Survival.AnimMix
             if (neckB) neckB.rotation = Quaternion.AngleAxis(-up, ax) * neckB.rotation;
         }
 
+        // B32: let go, MixBody holds his hips over the walker and gives them to the fall's pose, which sits half a metre lower, in the blend's last frames (15 cm in one).
+        // They go up or down against his own fall by no more than this, and take the rest up in the next frames
+        const float DropMs = 4.8f, DropMostS = 0.9f;
+        bool dropping;
+        float dropT, dropY, dropWalkY;
+        void DropBegin(Vector3 from, string how)
+        {
+            // a push-off has its own speed up and out
+            dropping = how != "pushed off";
+            dropT = 0f;
+            dropY = from.y;
+            dropWalkY = Player.transform.position.y;
+        }
+        Vector3 DropSoft(Vector3 to, float dt)
+        {
+            if (!dropping) return to;
+            float walkY = Player.transform.position.y;
+            float walked = walkY - dropWalkY;
+            dropWalkY = walkY;
+            dropT += dt;
+            if (taking || Now != Mode.Off || Mix.Climbing || dropT > DropMostS || Mathf.Abs(walked) > 1f)
+            {
+                dropping = false;
+                return to;
+            }
+            float most = DropMs * dt;
+            // the walker goes up here only where he was let go inside the block's edge and is pushed out of it (16 cm in one frame): that is not followed at once
+            float y = Mathf.Clamp(to.y, dropY + Mathf.Min(0f, walked) - most, dropY + most);
+            // the blend is over and he is where the pose has him
+            if (fade <= 0f && Mathf.Abs(y - to.y) < 0.002f) dropping = false;
+            dropY = y;
+            to.y = y;
+            return to;
+        }
+
         // stepping off onto his feet, the way out lifts the body in its first frame till the lower toe is on the ground (MixBody, 10 to 25 cm where that toe was still down the slope).
         // The hips start from where they were drawn and take that up over a quarter of a second
         const float StepOffS = 0.25f;

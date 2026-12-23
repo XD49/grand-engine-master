@@ -19,7 +19,7 @@ namespace GE.Survival.AnimMix
         // the slide: he lies still on his back between these, s
         const float SlideFrom = 1.9f, SlideTo = 2.5f;
         // he lies still this long where the slide ends before he gets up, s, and he goes from the hold onto his back in this time, s
-        const float SlideRestS = 0.35f, SlideInS = 0.5f;
+        const float SlideRestS = 0.28f, SlideInS = 0.5f;
 
         // a get-up: its clip lies still till From and stands by To, s; he ends turned Turn from where the clip's frame points, deg;
         // it takes Secs; the clip floats this far over the ground, m

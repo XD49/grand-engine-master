@@ -480,6 +480,7 @@ namespace GE.Survival.AnimMix
             Tp(p, yw);
             Mix.ReleaseClimb(h, yw, blend, rot);
             LetGos++;
+            DropBegin(h, how);
             clearT = 0f;
             Leave(blend, how);
         }
@@ -580,11 +581,11 @@ namespace GE.Survival.AnimMix
         }
         void Pose()
         {
-            float dt = Mathf.Max(1e-4f, Time.deltaTime); if (topping && !(Now == Mode.Off && Mix.Climbing && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb braced to crouch")) TopOver(); footW = topping ? 1f : Mathf.MoveTowards(footW, 0f, dt / 0.2f); if (Now == Mode.Off && sprT >= 9f && fade <= 0f && footW <= 0f && limbW <= 0f && poseT >= poseDur && !taking) return; var T = Mix.transform; plainP = T.position; plainR = T.rotation; tilted = true;
+            float dt = Mathf.Max(1e-4f, Time.deltaTime); if (topping && !(Now == Mode.Off && Mix.Climbing && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb braced to crouch")) TopOver(); footW = topping ? 1f : Mathf.MoveTowards(footW, 0f, dt / 0.2f); if (Now == Mode.Off && sprT >= 9f && fade <= 0f && footW <= 0f && limbW <= 0f && poseT >= poseDur && !taking && !dropping) return; var T = Mix.transform; plainP = T.position; plainR = T.rotation; tilted = true;
             // taking hold: every joint goes from how it was last drawn (the aim's bend and the hands on the rifle end in one frame under this) to the clip's pose
             if (poseT < poseDur) { float k = Mathf.SmoothStep(0f, 1f, poseT / poseDur); poseT += dt; for (int i = 0; i < bone.Length; i++) bone[i].localRotation = Quaternion.Slerp(pose0[i], bone[i].localRotation, k); }
             if (Now != Mode.Off) { lastTilt = full ? Quaternion.Slerp(Lean(), Tilt(), Ease) : Quaternion.Slerp(Quaternion.identity, Tilt(), Ease); if (pitch != 0f) lastTilt = Quaternion.AngleAxis(pitch, Vector3.Cross(U, N)) * lastTilt; T.rotation = lastTilt * wantRot; T.position += Want() - hips.position; if (full && (upBy > 0f || nodA > 0f || eW[1] > 0f)) { var lift = LiftBy(); T.position += lift; } shown = hips.position; limbW = Ease; Bow(); }
-            else { if (taking) EdgeRead(); var h = StepOff(hips.position, dt); T.rotation = (taking ? Lean() : Quaternion.Slerp(Quaternion.identity, lastTilt, Mathf.SmoothStep(0f, 1f, fade))) * T.rotation; T.position += h - hips.position + (taking ? OutOf() : Vector3.zero); if (taking) { var lift = LiftBy(); T.position += lift; } /* LiftBy turns him too: its place is read after it */ shown = h; limbW = Mathf.MoveTowards(limbW, 0f, dt / 0.15f); if (limbW <= 0f && footW <= 0f && sprT >= 9f) { EdgeHands(); return; } }
+            else { if (taking) EdgeRead(); var h = DropSoft(StepOff(hips.position, dt), dt); T.rotation = (taking ? Lean() : Quaternion.Slerp(Quaternion.identity, lastTilt, Mathf.SmoothStep(0f, 1f, fade))) * T.rotation; T.position += h - hips.position + (taking ? OutOf() : Vector3.zero); if (taking) { var lift = LiftBy(); T.position += lift; } /* LiftBy turns him too: its place is read after it */ shown = h; limbW = Mathf.MoveTowards(limbW, 0f, dt / 0.15f); if (limbW <= 0f && footW <= 0f && sprT >= 9f) { EdgeHands(); return; } }
             for (int i = 0; i < 4; i++) Limbs(limb[i], dt); EdgeHands();
         }
         // just after taking hold he may be too far out for both arms, s

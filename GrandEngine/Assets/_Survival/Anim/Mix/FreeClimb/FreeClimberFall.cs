@@ -48,6 +48,18 @@ namespace GE.Survival.AnimMix
         /// <summary>For the gate: the weight of the hold's own pose on his body now, 0 to 1</summary>
         public float HoldWeight => graph.IsValid() ? UnityEngine.Playables.PlayableOutputExtensions.GetWeight(output) : 0f;
         public string DownState => $"k {lieK:0.00} w {lieW[0]:0.00}/{lieW[1]:0.00}/{lieW[2]:0.00} at {lieAt[0]:0.00}/{lieAt[1]:0.00}/{lieAt[2]:0.00} up {upU:0.00} fade {fade:0.00} limbW {limbW:0.00} seamT {seamT:0.0} mix {Mix.State} climbing {Mix.Climbing}/{Mix.ClimbExiting} tumbling {tumbling} ph {rollPh:0.000} across {lieAcross.x:0.00},{lieAcross.z:0.00} n {lieN.x:0.00},{lieN.y:0.00},{lieN.z:0.00}";
+        /// <summary>For the gate: every fall clip that has a weight, the ground under him and how he lies on it</summary>
+        public string FootState
+        {
+            get
+            {
+                string s = $"k {lieK:0.00} n {Deg(lieN):0} deg up {upU:0.00} drag {dragW:0.00}";
+                for (int i = 0; i < LieN; i++) if (lieW[i] > 0f) s += $", {LieNames[i]} {lieW[i]:0.00} at {lieAt[i]:0.00}";
+                return s;
+            }
+        }
+        /// <summary>How fast he falls now, m/s</summary>
+        public float FallMs => fallV;
         /// <summary>How long the last one took from where he stopped (or landed) to the keys back, s</summary>
         public float LastDownS { get; private set; }
         public int Downs { get; private set; }
@@ -308,7 +320,8 @@ namespace GE.Survival.AnimMix
                 if (!tumbling)
                 {
                     lying = Lie.Settle;
-                    settleT = 0f;
+                    // B32: he has been still as long as the tumble took to call itself over: that is part of the rest, not before it
+                    settleT = tumbleStand;
                 }
             }
             else if (lying == Lie.Settle)

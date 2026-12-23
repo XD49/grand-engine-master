@@ -534,8 +534,11 @@ namespace GE.Survival.AnimMix
         }
         void LookThrough(float dt)
         {
-            QuickFade(Now != Mode.Off && edgeTake && inT < 0.7f);
-            var s = Cam.Settings; if (s == null) return; bool on = Behind(); if (!on && through.Count == 0) return; var q = Quaternion.Euler(Cam.Pitch, Cam.Yaw, 0f); var hd = outP + Vector3.up * 1.6f; var pv = outP + Vector3.up * (s.up + Cam.RiseNow) + Quaternion.Euler(0f, Cam.Yaw, 0f) * Vector3.right * s.right; var at = Cam.transform.position; landY = Player.transform.position.y + 0.2f;
+            var s = Cam.Settings; if (s == null) return; bool on = Behind();
+            // B32: turning round to a face or hopping back at it, the face named behind him goes see-through at once too
+            bool turnsTo = on && behind && Now == Mode.Off && (backTake || Mix.TurningTo || !Player.Grounded);
+            QuickFade((Now != Mode.Off && edgeTake && inT < 0.7f) || turnsTo);
+            if (!on && through.Count == 0) return; var q = Quaternion.Euler(Cam.Pitch, Cam.Yaw, 0f); var hd = outP + Vector3.up * 1.6f; var pv = outP + Vector3.up * (s.up + Cam.RiseNow) + Quaternion.Euler(0f, Cam.Yaw, 0f) * Vector3.right * s.right; var at = Cam.transform.position; landY = Player.transform.position.y + 0.2f;
             gone.Clear(); foreach (var c in through.Keys) gone.Add(c); foreach (var c in gone) through[c] += dt; if (on && behind) through[behind] = 0f;
             void Seen(Collider c, bool steep) { if (!c || LedgeFind.Own(Q, c)) return; if (through.ContainsKey(c)) through[c] = 0f; else if (on && steep) through[c] = 0f; }
             int n = Physics.SphereCastNonAlloc(pv, 0.2f, q * Vector3.back, seeHits, s.back + 0.4f, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) Seen(seeHits[i].collider, seeHits[i].distance <= 0f || Deg(seeHits[i].normal) >= WalkTop || !LedgeFind.IsTerrain(seeHits[i].collider));
