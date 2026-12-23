@@ -5,7 +5,7 @@
 Checked: the new page text, the sheet, `depth5.py` by reading, and the stricter `check5.py`, run again at 3.2 m and 2.9 m. I also ran my own mixes, neighbours and snow tests again with the stricter rule.
 
 1. **"The game's own 60 degrees" still stands** on the page (line 26) and the sheet. Our game uses 70.
-2. **The page gives the deepest point only, not the typical depth.** Way A's first shelf is 2.4 m at its deepest but typically 1.0 m, because its floor is uneven. The 1b page gives both. So "much like 1b" does not hold for that shelf.
+2. **The page gives the deepest point only, not the typical depth.** Way A's first shelf is 2.4 m at its deepest but typically 1.0 m across its width. `depth5.py` prints that number too. The 1b page gives both. So "much like 1b" does not hold for that shelf.
 3. **One shelf of way B is missing from the table:** about 19.4 m up, 2.9 m wide, 1.5 m deep at most.
 
 Holds up:
