@@ -1,0 +1,18 @@
+using System; using System.IO; using System.Collections.Generic; using GE.Survival.Terrain;
+static class P {
+  // Dump <outdir> <kind> <seeds...>; kind: live | w8 (8 km, 816 cells)
+  static void Main(string[] a) {
+    for (int k = 2; k < a.Length; k++) {
+      int seed = int.Parse(a[k]); var s = new ValleyNetSettings();
+      if (a[1] == "w8") { s.worldM = 8000f; s.cells = 816; }
+      var n = new ValleyNet(seed, s); string f = Path.Combine(a[0], a[1] + "_" + seed + ".bin");
+      using (var w = new BinaryWriter(File.Create(f))) {
+        w.Write(n.N); w.Write(n.Cell); w.Write(n.HasStart ? 1 : 0); w.Write(n.StartX); w.Write(n.StartZ); w.Write(n.Outlet);
+        foreach (var arr in new[] { n.H, n.Water, n.Area }) { var b = new byte[arr.Length * 4]; Buffer.BlockCopy(arr, 0, b, 0, b.Length); w.Write(b); }
+        w.Write(n.Junctions.Count); foreach (var j in n.Junctions) { w.Write(j.X); w.Write(j.Z); w.Write(j.Area); w.Write(j.Major ? 1 : 0); }
+        w.Write(n.Rivers.Count); foreach (var r in n.Rivers) { w.Write(r.X.Count); w.Write(r.From); w.Write(r.To); for (int i = 0; i < r.X.Count; i++) { w.Write(r.X[i]); w.Write(r.Z[i]); w.Write(r.Area[i]); w.Write(r.H[i]); } }
+      }
+      Console.WriteLine($"{a[1]} seed {seed}: used {n.UsedSeed} tries {n.Tries} start {(n.HasStart ? $"{n.StartX:F2},{n.StartZ:F2}" : "NONE")} fp {n.Fingerprint()} {n.BuildMs:F0} ms drain {n.AllDrain(out int bad)}");
+    }
+  }
+}
