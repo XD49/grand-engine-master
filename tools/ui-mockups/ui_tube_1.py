@@ -539,19 +539,40 @@ def ladder():
     return im
 
 
+def warming(share):
+    """the tube coming on: the picture opens from one bright line"""
+    im = L.back('day')
+    bezel(im, RCX, RCY, RR, TUBE, 'day')
+    q = TUBE * 2 - 8
+    full = A.crop(mapped('day'), RCX - q // 2, RCY - q // 2, q, q)
+    h = max(4, int(q * share))
+    pic = np.asarray(full.resize((q, h), Image.LANCZOS).convert('RGB'), float)
+    pic = pic + (np.array(PALE) - pic) * (.9 * (1 - share) ** 3)
+    y, x = np.mgrid[0:h, 0:q]
+    m = np.clip(TUBE - 6 - np.hypot(x - q / 2, y - h / 2), 0, 1)
+    if h > 8:
+        m = m * np.clip((.985 - np.hypot((x - q / 2) / (q / 2), (y - h / 2) / (h / 2))) * h / 2, 0, 1)
+    put(im, RCX - q // 2, RCY - h // 2, pic, m)
+    return A.crop(im, RCX - 412, RCY - 412, 824, 824)
+
+
 def p2():
     def glass(how, turn=322):
         return A.crop(hud('day', near=how, turn=turn), RCX - 412, RCY - 412, 824, 824)
+    on = [warming(k) for k in (.01, .45, 1)]
     s1, s2, st = glass('sweep', 60), glass('sweep', 322), glass('steady')
     N.sheet('2_the_map', 'The map, on M', 'Two ways. Both are one round tube over the middle of the screen. My pick is 1, the sweep.', [
-        ('Cons of both', B.NO(), ['Any map takes some of the fog away.', 'It covers him and what is in front of him.', 'He stands still or walks slowly while it is open.']),
+        ('Cons of both', B.NO(), ['Any map takes some of the fog away.', 'It covers him and what is in front of him.', 'The game does not stop while it is open.']),
+        ('Open and close', A.row(on, ['press M', '0.1 s', '0.2 s: on']), ['M again closes it, the same way back, in 0.1 s.', 'Aiming, shooting, running, jumping or a hit closes it at once.']),
+        ('The game goes on. What he risks', B.NO(), ['He can only walk, at half speed.', 'He cannot see what comes at him. He only hears it.', 'The cold goes on, and his fire burns down.', 'His countdowns go on too.']),
         ('1  The sweep: an arm goes round every 4 s', A.row([s1, s2], ['the arm lights it', 'then it fades']), ['He loses: a mark can be 4 s old.', 'He loses: he must wait a turn, with the map over his eyes.', 'He keeps: the fog. He knows something is there, not what it is.', 'He keeps: being afraid to look for too long.']),
         ('1  On the screen', A.row([mapped('day')], ['press M: what is near him now']), []),
         ('1  Wheel out', A.row([hud('day', far='sweep')], ['all the ground he has walked']), ['Black: he has never been there. Old ground is dim.', 'Marks stay where he last heard them, so they can be wrong.']),
         ('2  Steady: always on, always right', A.row([s2, st], ['1, the sweep', '2, steady']), ['He loses: the fright. He sees every machine at once.', 'He loses: getting lost.', 'He gets: one short look is enough.', 'He gets: a map he never has to doubt.']),
         ('2  Wheel out', A.row([hud('day', far='steady')], ['every mark is where it is now, machines too']), []),
+        ('With the pack', A.stack(A.row([mapped('day')], ['M: the map']), A.row([opened('day', [HOT, HEAT, ROOF])], ['Tab: the pack'])), ['Only one is open at a time. They need the same place.', 'Tab on the map: the map closes and the pack opens. M on the pack: the other way.', 'He loses: he cannot look at both at once.']),
         ('What the marks mean', legend(), ['An unknown mark gets its shape after he has stood by it.', 'On the map, red is only for machines and orange is only for heat.']),
-        ('How far it hears', ladder(), ['My numbers, not tested.', 'Machines show only with a listening part, a turret or a mast.', 'In a blizzard the reach is half, and snow fills the glass.'])], [])
+        ('How far it hears', ladder(), ['Not tested.', 'Machines show only with a listening part, a turret or a mast.', 'In a blizzard the reach is half, and snow fills the glass.'])], [])
 
 
 def p3():

@@ -9,7 +9,7 @@ These are pictures only. Nothing is built, and nothing was seen in motion.
 | Page | What it shows |
 |---|---|
 | `1_every_part.png` | Every part of the screen in the tube look, with the contrast table |
-| `2_the_map.png` | Two ways for the map, what the marks mean, how far it hears |
+| `2_the_map.png` | Open and close, what he risks, two ways for the map, the map and the pack, what the marks mean, how far it hears |
 | `3_four_lights.png` | The whole screen in four lights, and again with the map open |
 
 ## Cons first
@@ -75,6 +75,23 @@ Both ways are one round tube in the middle. The item bar and both corners stay f
 
 **Why 1:** it is what he described on 12-07: it scans, the picture fades, he waits for the next scan. It also makes looking cost something.
 
+**Open and close**
+- M opens it. One bright line opens into the picture in 0.2 s.
+- M again closes it, the same way back, in 0.1 s.
+- Aiming, shooting, running, jumping or a hit closes it at once.
+
+**The game goes on while it is open.** What he risks:
+- He can only walk, at half speed.
+- He cannot see what comes at him. He only hears it, so the machines must be heard coming.
+- The cold goes on, his fire burns down, and his countdowns run.
+- In 1 he needs up to 4 s of this for a full turn. In 2 he needs one short look. That is the biggest difference between the two.
+
+**With the pack (Tab)**
+- Only one is open at a time, because they need the same place on the screen.
+- Tab on the map closes the map and opens the pack. M on the pack does the opposite.
+- The con: he cannot look at both at once.
+- The other way was a small map beside the pack. I left it out: the free space there is 723 x 354, about half the height of the tube.
+
 **It shows**
 - Ground he has walked. In 1, old ground is dim.
 - His fire, his sled, his masts, and wrecks he has stood at.
@@ -88,7 +105,7 @@ Both ways are one round tube in the middle. The item bar and both corners stay f
 - How many machines there are, or what kind.
 - A line or an arrow to the way home.
 
-**How far it hears** (my numbers, not tested)
+**How far it hears** (not tested; 160 m and the blizzard half are my numbers)
 
 | | Reach |
 |---|---|
@@ -98,7 +115,7 @@ Both ways are one round tube in the middle. The item bar and both corners stay f
 | Round each mast he built | 300 m |
 | In a blizzard | half, with snow on the glass |
 
-80 m, 300 m and the 4 s turn come from the old EXP-1 brief.
+80 m, 300 m, the 4 s turn and half speed come from the old EXP-1 brief.
 
 **For Systems, not decided here:** when he gets the radar, what it costs, and if a sweep draws machines. EXP-1 had raiders walk to a sweep within 60 m.
 
