@@ -1,6 +1,8 @@
 # SND-WATCH-1: what the Watcher sounds like
 
 Sound Designer, 24 Dec 2026. 27 clips and 3 demos in `ArtSource/Sound/snd_watch_1/` (mono, 44.1 kHz, 16-bit WAV). Nothing is wired.
+**Version 2, after the Checker's note.** All 27 clips had a repeated scrap of up to 23 ms at the end, which made most loops jump once a round. It is cut off. Held loops are now exactly 8.000 s and search loops exactly 12.000 s. Cause and other files: `reports/sound/snd-tail-1/SND-TAIL-1.md`.
+
 Code read: `WatchGaze/GazeRig.cs` at `58383656a`. Rules read: SYS-WATCH-1 version 6.
 
 ## Listen to these three first
@@ -9,7 +11,7 @@ Each demo is the whole chain in 47 seconds: the scout's call, 1.5 s of silence, 
 
 | Demo | Made of | Character |
 |---|---|---|
-| `demo_a_whole_chain` | A steel stair rail played with a bow | Rough, wide, the least like music |
+| `demo_a_whole_chain` | A steel stair rail played with a bow. Its release alone uses a temple bell | Rough, wide, the least like music |
 | `demo_b_whole_chain` | A temple bell, a tam-tam, a bowed cymbal | Clear and cold. The steps are easiest to hear |
 | `demo_c_whole_chain` | A person blowing a 3 m pipe in an empty room | Closest to a voice, the lowest |
 
@@ -21,7 +23,8 @@ Each demo is the whole chain in 47 seconds: the scout's call, 1.5 s of silence, 
 - **Nobody has listened to these.** I cut and checked them by meter and spectrogram only. Please hear the demos before a Coder starts.
 - **A held tone can tire him.** Wanted can stay up for 100 s. Start quiet (volume 0.35) and let the steps do the work.
 - **Family C is close to a ship's horn.** The stand-in today is a train horn, so C changes the least.
-- **Low sound is weak on laptop speakers.** I cut the deepest part so that A and B keep most of their sound above 200 Hz. C keeps about two thirds below it.
+- **Low sound is weak on laptop speakers.** The held tone of A and B is mostly above 200 Hz; C has about two thirds below it. The search and the release are mostly below 200 Hz in all three families (62% to 92%), and so is "lost me" in B and C. On a laptop those will be faint.
+- **The held tone in A and B is not low.** SYS-WATCH-1 asks for a held low tone. The strongest note, from step 1 to step 4, runs from 283 to 476 Hz in A, 215 to 362 in B and 113 to 197 in C. Only C is truly low. I kept A higher so the wind does not hide it. If low matters more than being heard, C is the one that fits the rule.
 - **Two calls are close relatives.** Calls 1 and 2 are both bowed metal. Call 3, a door hinge, is the different one.
 - Sources are Freesound's preview mp3s, not the original files (those need a login).
 - **This replaces my SND-NIGHT-1 advice** to keep the Watcher silent. That advice came before sound had to carry the danger. The rule "no footsteps for the Watcher" still holds.
@@ -44,19 +47,24 @@ All Watcher sounds are 2D: they come from everywhere. The scout's call is 3D, at
 - **Lost me** is the same tone breaking up and sliding down.
 - **Searching** is the same voice, much lower. It drifts and never settles, with a far groan passing twice.
 - **Free** sinks away, with one soft far stroke, then nothing. The silence after it is the reward: leave 5 s without music or new sounds.
-- **Scout's call** opens with a hard metal strike as the lamp turns on him, climbs for 8 s, beats faster and faster, and is cut dead. That cut is the moment he is found.
+- **Scout's call** opens with a hard metal strike as the lamp turns on him, climbs for 8 s, beats faster and faster, and is cut dead. The cut means the call has got through. The gaze then turns (up to 5 s) and settles (5 s), and only then is he found.
 
 ## Wiring notes for the Coder
 
 | When in `GazeRig` | Do |
 |---|---|
-| `OnLocked` | Play `watch_lock` about 0.8 s later, so it lands with the pool (`narrowS` is 1 s). Fade the hold loop in over 1.5 s |
-| Locked again after a loss | The same, at volume 0.8 |
+| `OnFound`, and it goes to `Searching` | He is behind cover, so there is no `OnLocked`. Play `watch_lock` at volume 0.5 and pitch 0.8, once, then fade the search loop in over 2 s. He hears that it has come, not that it has him |
+| `OnFound`, and it locks | Nothing. `OnLocked` comes in the same moment and has the sound |
+| `OnLocked`, wide light | Play `watch_lock` about 0.8 s later, so it lands with the pool (`narrowS` is 1 s). Fade the hold loop in over 1.5 s |
+| `OnLocked`, light already small (he stepped back in: `Narrow` is near 1) | No wait. Fade the hold loop back in over 0.2 s. Play `watch_lock` at volume 0.8 only if the last one was 6 s ago or more |
+| Lock and loss in quick turns | Play `watch_lose` only if the hold loop has run for 1.5 s, and never twice within 4 s. Otherwise only fade the loops |
 | `State == Locked` | Hold 1 below wanted 60, hold 2 from 60, hold 3 from 75, hold 4 from 90. Crossfade over 1 s. Step down only when 3 under the line |
 | Seen poorly | Keep the hold loop, set its pitch to 0.94 and let its volume waver by a third |
-| `OnLostHim` | Fade the hold loop out in 0.2 s, play `watch_lose` |
+| `OnLostHim` | Fade the hold loop out in 0.2 s, play `watch_lose` (with the limits above) |
 | `Lost`, `Searching` | Fade the search loop in over 2 s. Pitch from 1.0 at wanted 60 down to 0.85 at 0, so he hears it giving up |
-| `OnBlinded` | Cut the hold loop at once and play `watch_lose` at pitch 1.15. Search loop at half volume until it sees again |
+| `OnBlinded` while the hold loop plays | Cut the hold loop at once and play `watch_lose` at pitch 1.15. Search loop at half volume until it sees again |
+| `OnBlinded` while it turns, holds or searches | No `watch_lose`: it never had him. If the search loop plays, drop it to half volume until it sees again |
+| A `watch_lock` still waiting its 0.8 s when he is lost or it is blinded | Cancel it |
 | `OnFreed` | Fade every loop out in 0.5 s, play `watch_free` |
 | Scout starts its call | Play `scout_call` at the scout. Out of sight, shot or flashed: fade it out in 0.1 s |
 
@@ -83,3 +91,37 @@ Every page was checked on 24 Dec 2026 and says **Creative Commons 0**. Free, not
 | https://freesound.org/s/530126/ "Ungreased Door Hinges Creak" | FullMetalJedi | `scout_call_03` |
 
 Rejected: 414121 (a software instrument, not a recording), 499526 and 266414 (already processed).
+
+## Measurements
+
+Taken from the files as they are now. Not heard, only measured. "Gap at the loop" is the step from the last sample to the first, as a part of full scale; under 0.05 there should be no click.
+
+| File | Seconds | Peak | RMS | Below 200 Hz | Above 1 kHz | Strongest note | Gap at the loop |
+|---|---|---|---|---|---|---|---|
+| `scout_call_01` | 8.000 | 0.65 | 0.125 | 5% | 19% | 380 Hz | - |
+| `scout_call_02` | 8.000 | 0.65 | 0.143 | 16% | 3% | 215 Hz | - |
+| `scout_call_03` | 8.000 | 0.65 | 0.070 | 9% | 19% | 380 Hz | - |
+| `watch_free_01` | 6.700 | 0.45 | 0.069 | 63% | 0% | 76 Hz | - |
+| `watch_free_02` | 6.700 | 0.45 | 0.108 | 79% | 0% | 129 Hz | - |
+| `watch_free_03` | 6.700 | 0.45 | 0.106 | 88% | 0% | 69 Hz | - |
+| `watch_hold_a_1` | 8.000 | 0.50 | 0.165 | 24% | 0% | 283 Hz | 0.004 |
+| `watch_hold_a_2` | 8.000 | 0.50 | 0.188 | 23% | 4% | 337 Hz | 0.031 |
+| `watch_hold_a_3` | 8.000 | 0.50 | 0.208 | 25% | 7% | 400 Hz | 0.008 |
+| `watch_hold_a_4` | 8.000 | 0.50 | 0.221 | 24% | 13% | 476 Hz | 0.014 |
+| `watch_hold_b_1` | 8.000 | 0.50 | 0.205 | 8% | 0% | 215 Hz | 0.006 |
+| `watch_hold_b_2` | 8.000 | 0.50 | 0.231 | 7% | 0% | 256 Hz | 0.013 |
+| `watch_hold_b_3` | 8.000 | 0.50 | 0.245 | 8% | 0% | 304 Hz | 0.001 |
+| `watch_hold_b_4` | 8.000 | 0.50 | 0.252 | 7% | 0% | 362 Hz | 0.010 |
+| `watch_hold_c_1` | 8.000 | 0.50 | 0.198 | 65% | 0% | 113 Hz | 0.011 |
+| `watch_hold_c_2` | 8.000 | 0.50 | 0.194 | 66% | 1% | 135 Hz | 0.007 |
+| `watch_hold_c_3` | 8.000 | 0.50 | 0.215 | 72% | 1% | 161 Hz | 0.017 |
+| `watch_hold_c_4` | 8.000 | 0.50 | 0.240 | 62% | 2% | 197 Hz | 0.009 |
+| `watch_lock_01` | 4.500 | 0.71 | 0.116 | 36% | 8% | 410 Hz | - |
+| `watch_lock_02` | 4.500 | 0.71 | 0.104 | 15% | 0% | 256 Hz | - |
+| `watch_lock_03` | 4.500 | 0.71 | 0.109 | 66% | 0% | 99 Hz | - |
+| `watch_lose_01` | 3.200 | 0.60 | 0.105 | 38% | 9% | 48 Hz | - |
+| `watch_lose_02` | 3.200 | 0.60 | 0.152 | 72% | 0% | 190 Hz | - |
+| `watch_lose_03` | 3.200 | 0.60 | 0.134 | 82% | 0% | 93 Hz | - |
+| `watch_search_a` | 12.000 | 0.45 | 0.143 | 62% | 0% | 169 Hz | 0.012 |
+| `watch_search_b` | 12.000 | 0.45 | 0.154 | 92% | 0% | 129 Hz | 0.004 |
+| `watch_search_c` | 12.000 | 0.45 | 0.139 | 67% | 0% | 68 Hz | 0.004 |
