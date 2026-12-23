@@ -28,3 +28,5 @@ His direction:
 **12-23 DECIDED (director): "Yes to 40".** Pack = 40 places (10 bar + 30 pack), replaces 10 + 20 from 12-16. Weight limit ~500 on top.
 
 **12-23 DECIDED ("Yes agree with lead suggestion"):** over 500 = slow walk, no run / jump / dodge, no stamina regain; hard top 600; climbing still allowed over 500 at double stamina cost.
+
+**12-23 DECIDED ("Yes to all ABC"):** worn clothes, two guns and tool weigh nothing; only metal and stone blocks are heavy on purpose; loot left in a wreck stays until he returns (saved).
