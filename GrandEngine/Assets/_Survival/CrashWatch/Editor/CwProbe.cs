@@ -1017,7 +1017,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ---- 1 (the rest). the fires through the evening; one cold piece on a dead one ----
             Say("  the fires, every half hour (the probe keeps him alive; nobody feeds anything):");
             int first = -1; WoodPiece pa = null, pb = null; float paT = -1f, pbT = -1f, paLit = -1f, pbLit = -1f; string paAt = "", pbAt = "", pbWhy = "";
-            int paE = 0, pbE = 0, pbI = -1, opens = 0; float paGone = -1f, pbGone = -1f; string paSaid = "", pbSaid = ""; Vector3 HotAt(int i) { var c = r.FirePoints[i]; float bd = 9f; var at = c; foreach (var q in r.FireWood[i]) foreach (var sg in q.S) if ((sg.S == SegState.Ember || sg.S == SegState.Burning) && Flat(sg.At - c).magnitude < bd) { bd = Flat(sg.At - c).magnitude; at = sg.At; } return at; }
+            int paE = 0, pbE = 0, pbI = -1; float paGone = -1f, pbGone = -1f; string paSaid = "", pbSaid = ""; Vector3 HotAt(int i) { var c = r.FirePoints[i]; float bd = 9f; var at = c; foreach (var q in r.FireWood[i]) foreach (var sg in q.S) if ((sg.S == SegState.Ember || sg.S == SegState.Burning) && Flat(sg.At - c).magnitude < bd) { bd = Flat(sg.At - c).magnitude; at = sg.At; } return at; }
             bool Lit(WoodPiece q) { if (q == null) return false; foreach (var sg in q.S) if (sg.S == SegState.Burning) return true; return false; }
             float until = Time.realtimeSinceStartup + 900f; int pileHot = 0;
             while (Time.realtimeSinceStartup < until)
@@ -1052,12 +1052,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             Say($"  a second one, later ({pbAt}): {(pb == null ? "not tried (no second fire was dead long enough)" : pbLit >= 0f ? $"in flame after {pbLit:0} s" : $"did NOT catch in {Time.time - pbT:0} s")}");
             void Rule(string which, WoodPiece q, int e, float lit, string said, float gone)
             {
-                if (q == null) return; float need = W.W.Set.sureCatchEmberS;
-                if (e > 0 && lit < 0f && gone >= 0f && gone < need && said.StartsWith("the fire is out")) { opens++; Say($"  OPEN the rule, the {which} piece: {e} ember segments still glowed, but the last went out {gone:0} s after the wood was laid and embers need up to {need:0} s: it did NOT catch; the game said: {said}. The director's words (12-22) are that hot embers always catch"); return; }
-                if (e > 0) Check(lit >= 0f, $"the rule, the {which} piece: {e} ember segments were left, so wood laid on them catches"); else Check(lit < 0f && said.StartsWith("the fire is out"), $"the rule, the {which} piece: no ember was left, so the fire is dead and wood does not catch; the game said: {(said == "" ? "NOTHING" : said)}"); }
+                if (q == null) return; string end = gone >= 0f ? $"; the fire's last own ember went {gone:0} s after it was laid" : "";
+                if (e > 0) Check(lit >= 0f, $"the rule, the {which} piece: {e} ember segments were left, so wood laid on them catches ({(lit >= 0f ? $"in flame after {lit:0} s" : "it did NOT")}{end})"); else Check(lit < 0f && said.StartsWith("the fire is out"), $"the rule, the {which} piece: no ember was left, so the fire is dead and wood does not catch; the game said: {(said == "" ? "NOTHING" : said)}"); }
             Rule("first", pa, paE, paLit, paSaid, paGone); Rule("second", pb, pbE, pbLit, pbSaid, pbGone);
             Check(pileHot == 0, $"the pile by the hull did not catch from a crash fire ({pileHot} of {r.PileWood.Count} pieces hot at the end)");
-            Say($"RESULT cw20 seed {T.Seed}: {(fails == 0 ? "PASS" : fails + " FAILED")}{(opens > 0 ? $", {opens} OPEN" : "")}"); In5.End(); Done(fails == 0 ? 0 : 1);
+            Say($"RESULT cw20 seed {T.Seed}: {(fails == 0 ? "PASS" : fails + " FAILED")}"); In5.End(); Done(fails == 0 ? 0 : 1);
         }
         static void Guard()
         {

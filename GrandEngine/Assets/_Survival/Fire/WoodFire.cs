@@ -28,6 +28,7 @@ namespace GE.Survival.Fire
         public float MeltKg;         // snow it has melted since the last write into the grid
         public float P;              // FOREST step 6: the throw power of the fire it burns in (kW x (1 + wind / throwWindMs)); 0 when not hot
         public byte HotTouch;        // SURE-CATCH (WORLD-CW-11): another piece's flame (1) or hot embers (2) touch it; worked out with CanCatch every heat pass, not saved
+        internal int HoldStep;       // EMBER-HOLD (WORLD-CW-20): the step (+ 1) in which fresh wood that is on its way to catching touched this ember; not saved
         public bool CanCatch;        // a flame touches it, or a fire over the threshold heats it: only then can its heat reach ignition
         public float SnowKg;         // DRY-1 (director 12-12): snow sitting on it, kg. Snow, not water: it soaks in only where heat melts it
         public bool Roofed;          // DRY-1: under a roof (no snow lands on it; it dries very slowly)
@@ -159,6 +160,7 @@ namespace GE.Survival.Fire
         [Tooltip("A fresh (never burnt) piece touching another piece's flame reaches ignition in this many real s at the latest (x the wet factor); a healthy fire is faster by the old heat rule; fades with the wind at the wood from windStripFromMs to nothing at windStripFullMs. 0 = off (the old rule alone)")] public float sureCatchS = 15f;
         [Tooltip("... touching only hot embers (no flame): in this many real s at the latest (30 s = 36 game minutes of a 10 minute night)")] public float sureCatchEmberS = 30f;
         [Tooltip("Touching = the gap between the surfaces is at most this, m (x (1 + upReach) straight above)")] public float sureGapM = 0.05f;
+        [Tooltip("EMBER-HOLD (WORLD-CW-20, Lead 12-23 on the director's 12-22 rule 'hot embers always catch'): an ember that fresh wood touches stays alive until that wood catches, however little is left of it. Not for wood that cannot catch (soaked, snowed under, a full gale), nor burnt wood; snow over the ember still puts it out. false = as before: the ember may die first")] public bool emberHolds = true;
         [Tooltip("Wood no flame touches, heated by a fire under the threshold, warms up to this share of ignition and no further")] [Range(0f, 1f)] public float noContactHeatMax = 0.95f;
         [Header("7: drying (DRY-1, director 12-12)")]
         [Tooltip("Falling snow sits on cold wood as snow, up to this much per m2 of its top, kg (20: about 13 cm of fresh snow)")] public float snowCapKgM2 = 20f;
@@ -333,7 +335,7 @@ namespace GE.Survival.Fire
             foreach (var p in Pieces)
             {
                 float wMs = pw[++pk], windF = Mathf.Clamp01(wMs / 8f);
-                if (live.Count == 0) { for (int i = 0; i < p.S.Length; i++) { var z = p.S[i]; z.Q = z.QOther = 0f; p.S[i] = z; } p.QAt = new Vector3(1e9f, 0f, 0f); if (Traces.Count > 0 && Traces.Contains(p)) traceWhy[p] = "no live segs: Q zeroed"; continue; }
+                if (live.Count == 0) { for (int i = 0; i < p.S.Length; i++) { var z = p.S[i]; z.Q = z.QOther = 0f; z.HotTouch = 0; /* CW-20: nothing glows anywhere, so nothing touches it (it kept the last touch and warmed from nothing) */ p.S[i] = z; } p.QAt = new Vector3(1e9f, 0f, 0f); if (Traces.Count > 0 && Traces.Contains(p)) traceWhy[p] = "no live segs: Q zeroed"; continue; }
                 var mid = p.Mid; bool far;
                 if (OldPass) { float near = 1e9f; foreach (var (lp, li) in live) if (lp.Held == p.Held || p.Held) near = Mathf.Min(near, (lp.S[li].At - mid).sqrMagnitude); far = Mathf.Sqrt(near) - p.Len * 0.5f - 0.35f > 0.5f; }
                 else
@@ -425,6 +427,7 @@ namespace GE.Survival.Fire
                             if (g.Buried) self = 0f; // no air: the glow dies
                             g.Heat = Mathf.Max(0f, g.Heat + (g.Q + self - cool * g.Heat - snowKw * s.emberSnowShare - coverKw) * dt / cap);
                             g.Kg = Mathf.Max(0f, g.Kg - Mathf.Min(g.Kg, s.emberShare * g.Kg0) / emberLife * dt * s.burnSpeed / Mathf.Max(0.1f, s.fuelLastsMul) * rate * eat);
+                            if (g.HoldStep == stepN + 1 && !g.Buried) { g.Kg = Mathf.Max(g.Kg, 0.021f * g.Kg0); g.Heat = Mathf.Max(g.Heat, 0.3f); } // EMBER-HOLD: it lives until the wood on it takes
                             if (g.Kg <= 0.02f * g.Kg0) { g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; }
                             else if (g.Heat < 0.3f) g.S = SegState.Cold; // out: charred wood, it can catch again
                             else if (g.Kg > s.emberShare * g.Kg0 && g.QOther + self - snowKw >= need * 1.2f && g.Wet < s.smotherWet && !smothered) g.S = SegState.Burning;
@@ -446,7 +449,8 @@ namespace GE.Survival.Fire
             for (int i = 0; i < p.S.Length; i++)
             {
                 var g = p.S[i]; g.Q = g.QOther = 0f; g.CanCatch = false; g.HotTouch = 0; byte hot = 0; if (g.S == SegState.Ash) { p.S[i] = g; continue; }
-                float q = 0f, qo = 0f; bool can = false; SegEnds(p, i, out var b0, out var b1); float side = p.Cm / 100f * p.Len / p.S.Length, along = Mathf.Min(1f, Mathf.Pow(s.alongFullCm / Mathf.Max(0.1f, p.Cm), s.alongPow));
+                float q = 0f, qo = 0f; bool can = false; bool holds = s.emberHolds && s.sureCatchS > 0f && g.S == SegState.Cold && !g.Charred && g.Wet < s.smotherWet && !g.Buried && g.Cover < s.coverOutShare && wMs < s.windStripFullMs && !(HeldNeverCatch && (p.Held || p.Carried));
+                SegEnds(p, i, out var b0, out var b1); float side = p.Cm / 100f * p.Len / p.S.Length, along = Mathf.Min(1f, Mathf.Pow(s.alongFullCm / Mathf.Max(0.1f, p.Cm), s.alongPow));
                 foreach (int ix in from)
                 {
                     var (lp, li) = live[ix];
@@ -465,6 +469,7 @@ namespace GE.Survival.Fire
                     float touch = s.contactShare / (1f + (gap / reach) * (gap / reach));
                     if (lp == p || gap <= s.contactGapM * (1f + s.upReach * up) || (src.P >= s.throwP && Thrown(d3, gap, wMs, windToward))) can = true;
                     if (lp != p && hot != 1 && gap <= s.sureGapM * (1f + s.upReach * up)) hot = src.S == SegState.Burning ? (byte)1 : src.S == SegState.Ember ? (byte)2 : hot;
+                    if (holds && lp != p && src.S == SegState.Ember && gap <= s.sureGapM * (1f + s.upReach * up)) lp.S[li].HoldStep = stepN + 1;
                     float d = Mathf.Max(0.1f, dist), rad = s.radShare * side / (4f * Mathf.PI * d * d);
                     float add = src.Kw * (touch + rad) * wind; if (lp != p) { q += add; qo += add; } else q += add * along;
                 }

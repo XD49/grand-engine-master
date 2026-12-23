@@ -162,7 +162,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             void Look(Vector3 tgt) { var d3 = tgt - Cam().transform.position; T.Camera.Yaw = Mathf.Atan2(d3.x, d3.z) * Mathf.Rad2Deg; T.Camera.Pitch = Mathf.Asin(Mathf.Clamp(-d3.normalized.y, -1f, 1f)) * Mathf.Rad2Deg; }
             void All(System.Func<WoodSeg, WoodSeg> to) { foreach (var q in wf.W.Pieces) if (!q.Held && Flat(q.Mid - at0).magnitude < 2.5f) for (int k = 0; k < q.S.Length; k++) q.S[k] = to(q.S[k]); }
             Vector3 Hot() { var m = at0; float bd = 9f; foreach (var q in wf.W.Pieces) if (!q.Held) foreach (var g in q.S) if ((g.S == SegState.Burning || g.S == SegState.Ember) && Flat(g.At - at0).magnitude < bd) { bd = Flat(g.At - at0).magnitude; m = g.At; } return m; }
-            foreach (string kind in new[] { "flames", "beside", "embers", "dead" })
+            foreach (string kind in new[] { "flames", "beside", "embers", "dying", "dead" })
             {
                 if (kind == "embers") All(g => { if (g.S == SegState.Burning) { g.S = SegState.Ember; g.Kg = Mathf.Min(g.Kg, wf.W.Set.emberShare * g.Kg0); } return g; });
                 if (kind == "dead") All(g => { if (g.S != SegState.Cold) { g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; g.Heat = 0f; } return g; });
@@ -177,12 +177,14 @@ namespace GE.Survival.CrashWatch.EditorTools
                     }
                 { float t = Time.time; while (Time.time - t < 1.6f) { Look(tgt + Vector3.up * 0.05f); Tick(); yield return null; } }
                 near = r.HotNear(p, out _); reach = 9f; foreach (var g in wf.W.Groups) if (!g.Held && g.Kw > 0f) reach = Mathf.Min(reach, Flat(g.At - wf.AimPoint).magnitude);
+                if (kind == "dying") All(g => { if (g.S == SegState.Burning || g.S == SegState.Ember) { g.S = SegState.Ember; g.Kg = Mathf.Min(g.Kg, 0.022f * g.Kg0); g.Heat = Mathf.Min(g.Heat, 0.35f); } return g; }); // its last moment
                 bool down = took && wf.SetDown(); string first = wf.LastSay; float t1 = Time.time, lit = -1f; string then = ""; float thenS = 0f; string was = r.CatchSaid;
-                while (Time.time - t1 < (kind == "embers" ? 50f : kind == "flames" ? 15f : kind == "dead" && then == "" ? 12f : 6f) && !(lit >= 0f && Time.time - t1 > lit + 1f)) { if (lit < 0f && p.AnyBurning) lit = Time.time - t1; if (wf.LastSay != first && then == "") { then = wf.LastSay; thenS = Time.time - t1; } Tick(); yield return null; }
+                while (Time.time - t1 < (kind == "embers" || kind == "dying" ? 50f : kind == "flames" ? 15f : kind == "dead" && then == "" ? 12f : 6f) && !(lit >= 0f && Time.time - t1 > lit + 1f)) { if (lit < 0f && p.AnyBurning) lit = Time.time - t1; if (wf.LastSay != first && then == "") { then = wf.LastSay; thenS = Time.time - t1; } Tick(); yield return null; }
                 string info = $"crosshair {(near > 8f ? "with no hot wood near" : $"{near * 100f:0} cm from hot wood")}, {(reach > 8f ? "no fire counted" : $"{reach:0.0} m from the fire's middle")}; the game said: \"{first}\"{(then != "" ? $", then after {thenS:0.0} s \"{then}\"" : "")}; {(lit >= 0f ? $"caught after {lit:0.0} s" : "did not catch")}"; bool onW = first.Contains("on the fire");
                 if (kind == "flames") Check22(down && onW && lit >= 0f, "set on the flames: " + info);
                 else if (kind == "beside") Check22(down && !onW && lit < 0f && near > 0.8f && reach < ArmfulSettings.Live.feedReachM, "set beside the fire, inside the old 1.6 m: " + info);
                 else if (kind == "embers") Check22(down && onW && lit >= 0f, "set on embers with no flame: " + info);
+                else if (kind == "dying") Check22(down && onW && lit >= 0f, "set on the last moment of the glow: " + info);
                 else Check22(down && !onW && lit < 0f && then.Contains("the fire is out"), "set on a dead fire: " + info);
                 if (wf.W.Pieces.Contains(p) && kind != "flames") wf.W.Pieces.Remove(p);
             }
