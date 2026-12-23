@@ -15,7 +15,7 @@ namespace GE.Survival.Vehicle
         void EndRide(Vector3 place, float yaw);
     }
 
-    // VEH-1: a STAND-IN for that, on the present body: he is carried by the seat, standing as he stood (the sitting poses come with ONE-1).
+    // VEH-1: a STAND-IN for that, on the present body: he is carried by the seat, crouched (the sitting poses come with ONE-1).
     [DefaultExecutionOrder(-40)]
     public sealed class VehicleStandInRider : MonoBehaviour, IRideBody
     {
@@ -46,6 +46,7 @@ namespace GE.Survival.Vehicle
                 Mix.FaceAim = false;
                 Mix.Aiming = false;
                 Mix.Ground = (x, z) => seat ? seat.position.y : 0f;
+                Mix.Study("CrouchIdle"); // held till he is out: left alone he stands, through a roof, or hangs in the fall pose if he got in off the ground
             }
             Follow();
         }
@@ -55,6 +56,7 @@ namespace GE.Survival.Vehicle
             if (Mix)
             {
                 Mix.Ground = ground;
+                Mix.EndStudy();
                 Mix.FaceAim = faceAim;
             }
             Player.Held = false;

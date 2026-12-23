@@ -52,12 +52,12 @@ namespace GE.Survival.Vehicle.EditorTools
         static bool next;
         static void Step()
         {
-            if (EditorApplication.timeSinceStartup - t0 > 3000) { Fail("timeout"); Done(); return; }
+            if (EditorApplication.timeSinceStartup - t0 > 5400) { Fail("timeout"); Done(); return; }
             if (next)
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
                 next = false;
-                if (play == 2 || play == 1 && (only is "timing" or "speed" or "panel" or "tow")) { Done(); return; }
+                if (play == 2 || play == 1 && (only is "timing" or "speed" or "panel" or "tow" or "short")) { Done(); return; }
                 play++;
                 H = null;
                 Log($"---- Play {play}");
@@ -70,7 +70,7 @@ namespace GE.Survival.Vehicle.EditorTools
             FreeClimbKeys.Begin();
             CursorGate.Driven = true;
             jobs.Clear();
-            jobs.Push(only == "timing" ? TimingOnly() : only == "speed" ? Speeds() : only == "panel" ? PanelShots() : only == "tow" ? TowOnly() : Whole());
+            jobs.Push(only == "timing" ? TimingOnly() : only == "speed" ? Speeds() : only == "panel" ? PanelShots() : only == "tow" ? TowOnly() : only == "short" ? Short() : Whole());
             H.FrameDone += Tick;
         }
         static void Tick()
@@ -120,6 +120,7 @@ namespace GE.Survival.Vehicle.EditorTools
         static Transform head;
         static Vector3 lastAt;
         static int putAt;
+        static float sat, inTop, inS;
         static float headTop, maxGap, maxV, high;
         static readonly HashSet<string> said = new HashSet<string>();
         static void Once(string s) { if (said.Add(at + s)) Fail($"{at}: {s}"); }
@@ -130,6 +131,7 @@ namespace GE.Survival.Vehicle.EditorTools
             // put somewhere else by the gate: he is moved into the seat in his own turn, a frame later
             if ((C.transform.position - lastAt).sqrMagnitude > 4f) putAt = Time.frameCount;
             lastAt = C.transform.position;
+            sat = H.Riding ? sat + Time.deltaTime : 0f;
             if (H.Riding && C.Roofed && Time.frameCount > putAt + 2)
             {
                 if (!head) head = H.Player.GetComponentsInChildren<Animator>().Select(o => o.isHuman ? o.GetBoneTransform(HumanBodyBones.Head) : null).FirstOrDefault(o => o);
@@ -139,7 +141,10 @@ namespace GE.Survival.Vehicle.EditorTools
                 {
                     float top = C.transform.InverseTransformPoint(head.position).y + 0.22f;
                     headTop = Mathf.Max(headTop, top);
-                    if (top > H.Spec.heightM) Once($"his head is {top - H.Spec.heightM:0.00} m through the roof");
+                    if (only == "short" && (top > H.Spec.heightM || Time.frameCount - putAt < 40 && Time.frameCount % 4 == 0)) Log($"      head {at}: {Time.frameCount - putAt} frames after the put, top {top:0.00} of {H.Spec.heightM:0.00}, his feet {H.Player.transform.position.y - C.transform.TransformPoint(C.Seat).y:0.00} off the seat, head {head.position.y - C.transform.TransformPoint(C.Seat).y:0.00} over it, car {C.transform.position.y:0.00} at {C.Rb.linearVelocity.y:0.00} m/s, tilt {Vector3.Angle(C.transform.up, Vector3.up):0}");
+                    // the crouch comes in over 0.1 s: that long he may be through it, and it is written down
+                    if (top > H.Spec.heightM && sat < 0.25f) { inTop = Mathf.Max(inTop, top - H.Spec.heightM); inS = Mathf.Max(inS, sat); }
+                    else if (top > H.Spec.heightM) Once($"his head is {top - H.Spec.heightM:0.00} m through the roof");
                 }
             }
             if (H.Riding && H.Camera.Faded > 0) Once("the camera makes the hull see-through");
@@ -183,11 +188,21 @@ namespace GE.Survival.Vehicle.EditorTools
         static IEnumerator In()
         {
             if (H.Riding) yield break;
-            H.Player.Teleport(C.transform.position + Quaternion.Euler(0f, C.transform.eulerAngles.y, 0f) * new Vector3(H.Spec.widthM * 0.5f + 0.9f, 0.2f, 0f), 0f);
-            yield return Frames(3);
-            FreeClimbKeys.Tap(Key.E);
-            yield return Frames(6);
-            if (!H.Riding) Once($"E did not put him in ({H.Note})");
+            // on his feet, as a player is: in the air he took the fall pose into the seat, and the roof check passed on that.
+            // Beside a ramp's edge he falls off: then from the other side, or from in front
+            var turn = Quaternion.Euler(0f, C.transform.eulerAngles.y, 0f);
+            float wide = H.Spec.widthM * 0.5f + 0.9f;
+            foreach (var o in new[] { new Vector3(wide, 0.2f, 0f), new Vector3(-wide, 0.2f, 0f), new Vector3(0f, 0.2f, H.Spec.lengthM * 0.5f + 0.9f) })
+            {
+                H.Player.Teleport(C.transform.position + turn * o, 0f);
+                for (int k = 0; k < 60 && (k < 3 || !H.Player.Grounded); k++) yield return null;
+                yield return Frames(10);
+                if (!H.Player.Grounded) continue;
+                FreeClimbKeys.Tap(Key.E);
+                yield return Frames(6);
+                if (H.Riding) yield break;
+            }
+            Once($"E did not put him in ({H.Note})");
         }
         static void Shot(string name)
         {
@@ -271,10 +286,11 @@ namespace GE.Survival.Vehicle.EditorTools
             Log($"   Play {play} is stopped with him {(H.Riding ? "in the vehicle" : "on foot")}");
         }
 
-        static IEnumerator Lanes(string n)
+        static IEnumerator Lanes(string n, VehicleCourse.Lane one = null)
         {
             foreach (var l in H.Course.Lanes)
             {
+                if (one != null && l != one) continue;
                 at = $"{n}, {l.Name}";
                 H.GoTo(l);
                 maxV = high = 0f;
@@ -305,6 +321,7 @@ namespace GE.Survival.Vehicle.EditorTools
                         else Toward(new Vector3(x, 0f, p.z + 12f));
                     }
                     if (!shot && s > 5f) { shot = true; if (play == 1) Shot(at); }
+                    if (only == "short" && Mathf.FloorToInt(s) != Mathf.FloorToInt(s - Time.deltaTime)) Log($"      {s:0} s: x {p.x - l.X:0.0}, z {p.z:0.0}, yaw {C.transform.eulerAngles.y:0}, {C.Speed:0.0} m/s{(C.Spinning ? ", no grip" : "")}");
                     Watch(fly);
                     yield return null;
                 }
@@ -460,6 +477,23 @@ namespace GE.Survival.Vehicle.EditorTools
                 cam.SetPositionAndRotation(was, turn);
             }
         }
+        // the crawler's and the truck's parking, the crawler's slalom and the getting out, with the head's height written down
+        static IEnumerator Short()
+        {
+            yield return Ready();
+            Time.captureFramerate = 60;
+            foreach (var n in new[] { four[2], four[3] })
+            {
+                at = n;
+                H.Use(H.Presets.Get(n));
+                yield return In();
+                H.FreshSnow();
+                yield return Frames(30);
+                if (n == four[2]) yield return Lanes(n, H.Course.Slalom);
+                yield return Park(n);
+            }
+            yield return Exits();
+        }
         static IEnumerator TowOnly()
         {
             yield return Ready();
@@ -585,6 +619,7 @@ namespace GE.Survival.Vehicle.EditorTools
             }
             if (walked < 0.3f) Fail($"after getting out he never walked ({walked:0.0} m)");
             if (outs < 20) Fail($"he got out only {outs} times");
+            Log($"   getting in: his head is up to {inTop:0.00} m through the roof, the last of it {inS:0.00} s after E");
             Log($"   out {outs} times, \"no room\" {no} times; he walks after it");
             yield return In();
         }

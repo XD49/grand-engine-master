@@ -38,6 +38,31 @@ namespace GE.Survival.Core.Tests
             finally { Clean(made); }
         }
 
+        // Coder 2's case (IndexOutOfRange 406 times out of Recheck): a jump of 1 km in one shift, then the ring and the far recheck.
+        // 64 pieces: the pieces drawn at the window's edge stay in it, 1 km further in. 16 (the game's window): every piece leaves.
+        [TestCase(64, -1, 0)] [TestCase(64, 1, 0)] [TestCase(64, 0, -1)] [TestCase(64, 0, 1)] [TestCase(64, -1, -1)] [TestCase(16, 1, 0)] [TestCase(16, -1, -1)]
+        public void AOneKilometreJumpThenTheRecheckReadsNoPointItNeverRemembered(int pieces, int sx, int sz)
+        {
+            const float cell = 2f; const int per = 16, jump = 32 * per; int n = per * pieces + 1; // 32 m pieces, 1024 m
+            var made = new List<GameObject>(); var look = new LookSettings();
+            bool fog = RenderSettings.fog; var mode = RenderSettings.fogMode; float f0 = RenderSettings.fogStartDistance, f1 = RenderSettings.fogEndDistance;
+            try
+            {
+                RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 5f; RenderSettings.fogEndDistance = 9000f; // the recheck only runs in a fog; every piece nearer than its end
+                System.Action<GroundData> land = d => { for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) d.SetGenerated(i, j, 0f, 0.4f, GroundKind.FrozenSoil); }; // flat: on rough land the misread points differ at once and the compare stops before it runs off the end
+                var g = new GroundData(Vector2.zero, n, n, cell); land(g);
+                var go = new GameObject("chunks"); made.Add(go); var ch = go.AddComponent<GroundChunks>();
+                float side = (n - 1) * cell; System.Func<int, float> at = s => s > 0 ? side - 1f : s < 0 ? 1f : side / 2f; // the edge on the side the window moves to
+                ch.RingNear = 80f; ch.RingFar = 5000f; ch.Focus = new Vector3(at(sx), 0f, at(sz));
+                ch.Build(g, per * cell, look, new Material(Shader.Find("Hidden/InternalErrorShader")));
+                g.Shift(sx * jump, sz * jump); land(g); ch.Focus += new Vector3(sx * 200f, 0f, sz * 200f);
+                Assert.DoesNotThrow(() => { for (int k = 0; k <= ch.ChunksX * ch.ChunksZ / ch.RecheckPerFrame + 1; k++) ch.Tick(); }, "a whole sweep of the recheck");
+                Assert.DoesNotThrow(() => g.MarkSnowChanged(0, 0, g.Nx - 1, g.Nz - 1));
+                ch.Flush(); Same(ch, g, look, "after the jump");
+            }
+            finally { RenderSettings.fog = fog; RenderSettings.fogMode = mode; RenderSettings.fogStartDistance = f0; RenderSettings.fogEndDistance = f1; Clean(made); }
+        }
+
         // every drawn piece against the plain whole fill, number for number (off = how far a height may be from it)
         static void Same(GroundChunks ch, GroundData g, LookSettings look, string when, float off = 0f)
         {
