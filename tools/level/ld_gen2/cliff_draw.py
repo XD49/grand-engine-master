@@ -30,7 +30,7 @@ def man(g,x,y,k,col=INK):   # 1.8 m tall at k px per metre, feet at x,y
     g.ellipse((x-.13*k,y-1.8*k,x+.13*k,y-1.54*k),fill=col); g.rounded_rectangle((x-.2*k,y-1.5*k,x+.2*k,y-.8*k),4,fill=col); g.line((x-.09*k,y-.85*k,x-.12*k,y),fill=col,width=int(.15*k)); g.line((x+.09*k,y-.85*k,x+.12*k,y),fill=col,width=int(.15*k))
 def ways():
     W=1080; S=Image.new('RGB',(W,1930),BG); g=ImageDraw.Draw(S); g.text((20,12),'Two ways up the same cliff',font=F(44,True),fill=INK)
-    g.text((20,70),'Side view, true scale. The cliff is 25 m high. The man is 1.8 m tall.',font=F(25),fill=INK); g.text((20,104),'Shelves are never more than 6 m apart, so a fall costs half his health, not his life.',font=F(25),fill=INK)
+    g.text((20,70),'Side view, true scale. The cliff is 25 m high. The man is 1.8 m tall.',font=F(25),fill=INK); g.text((20,104),'Shelves are 6 m apart. If a shelf stops his fall, it costs half his health.',font=F(25),fill=INK)
     def one(y0,title,face,shelf,notes,col):
         k=24.; g.text((20,y0),title,font=F(32,True),fill=INK); by=y0+800; x=130.; y=by; P=[(20,by),(x,y)]; mid=[]; fl=[]
         run=6.25/np.tan(np.radians(face))
@@ -48,8 +48,8 @@ def ways():
         lab(mid[0][0]+34,mid[0][1]-6,f'{face} degrees'); lab(mid[1][0]+34,mid[1][1]-6,'6 m of height'); lab(fl[2][0]+44,fl[2][1]+14,f'Shelf, {shelf:.0f} m deep')
         yy=y0+56
         for t in notes: g.text((20,yy),t,font=F(24),fill=INK); yy+=32
-    one(150,'With bare hands, from the first day',57,3.,['Four faces he can climb by hand (up to 60 degrees).','About 25 of 100 stamina, and about 40 seconds.','One such way each 450 m of cliff.'],HAND)
-    one(1040,'With climbing gear, anywhere on the line',75,2.,['Steep walls. Bare hands are refused.','One wall takes 35-47% of the bar, so he rests on a shelf.','About 55 seconds with rests.'],LINE)
+    one(150,'With bare hands, from the first day',57,3.,['Four faces he can climb by hand (up to 60 degrees).','About 13 of 100 stamina, and about 40 seconds.','One such way each 450 m of cliff.'],HAND)
+    one(1040,'With climbing gear, anywhere on the line',75,2.,['Steep walls. Bare hands are refused.','One wall takes 35-48% of the bar, so he rests on a shelf.','About 55 seconds with rests.'],LINE)
     S.save(f'{OUT}/cliff_ways.png'); print(S.size)
 if __name__=='__main__':
     if WHAT!='maps': ways()

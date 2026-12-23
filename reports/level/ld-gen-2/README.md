@@ -60,7 +60,7 @@ Pictures: `step1_cover.png` first, then `seed1.png`, `seed2.png`, `seed3.png`.
 ### 2. Climbing: cliffs that decide something
 
 - **Rule:** each heat step above the first has one cliff line, 55-70° steep, with ledges to rest on.
-- **Rule:** one way round on foot always stays open. It is long. The climb is short.
+- **My own rule, not a decision:** one way round on foot always stays open. It is long. The climb is short.
 - **Rule:** the climb saves at least 5 minutes, or leads to something worth having.
 - **Check:** time on foot against time with climbing, and a count of places that open only by climbing.
 - **Today:** 7-8% of the land is steep enough to climb. All of it is valley walls, and only 0.1-0.2% is over 60°, where climbing gear starts to matter.

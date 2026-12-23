@@ -8,14 +8,15 @@ Pictures: `cliff_still_seed1.png`, `cliff_ways.png`, then `cliff_seed1.png`, `cl
 
 ## Faults first
 
-1. **At this first line, climbing gear gives little more than bare hands.** It saves 5 minutes or more on only 9 / 13 / 2% of the land above. Gear earns its place at a second line, higher up (see below).
-2. **Climbing is needed for time, not to get there at all.** By the older rule one way on foot always stays open. So 99-100% of the land above can still be walked to.
-3. **Height alone rewards him with nothing.** From the cliff edge he sees 4-7% of the land within 2 km. From below it is 6-10%. So we must place the reward.
-4. **Little flat ground lies above:** 0.5 / 0.5 / 1.2 km² within 2 km. A second base up there has few good sites.
-5. **Some walks become very long:** 50, 62 and 73 minutes to the example places on the maps. That is a wall for anyone who misses the hand way. The hand ways must be seen from far.
-6. **A cliff top may be too safe.** Machines climb walls up to 1.5 m. They cannot follow him up, and he can shoot down. Systems should judge it.
-7. **Seed 2 is weaker than the others.** Its three gates are all 9-12 minutes away, so climbing saves less there.
-8. **Two numbers in my LD-GEN-2 were wrong.** He climbs at about 0.84 m a second, not 0.25. A fall costs 10 health at 2 m and 10 more for each metre after, so 8 m costs 70. I said shelves 8 m apart. It must be 6.
+1. **A closed line may clash with an older wish of the director.** On 14 Dec he asked for a flat, bare mountain foot he can simply walk up from the start, not every way out through a valley. With this line the nearest walk up is a gate 7-9 minutes away. Home moved into a valley on 17 Dec, so I do not know if the wish still holds. It is question 1.
+2. **At this first line, climbing gear gives little more than bare hands.** It saves 5 minutes or more on only 9 / 13 / 2% of the land above. Gear earns its place at a second line, higher up (see below).
+3. **Climbing is needed for time, not to get there at all.** My own rule (LD-GEN-2, not a decision) keeps one way on foot open. So he can still walk to 99-100% of the walkable ground above the line within 2 km. Of all land above, steep rock included, it is 90 / 93 / 91%.
+4. **Height alone rewards him with nothing.** From the cliff edge he sees 4-7% of the land within 2 km. From below it is 6-10%. So we must place the reward.
+5. **Little flat ground lies above:** 0.5 / 0.5 / 1.2 km² within 2 km. A second base up there has few good sites.
+6. **Some walks become very long:** 50, 62 and 73 minutes to the example places on the maps. That is a wall for anyone who misses the hand way. The hand ways must be seen from far.
+7. **A cliff top may be too safe.** Machines climb walls up to 1.5 m. They cannot follow him up, and he can shoot down. Systems should judge it.
+8. **Seed 2 is weaker than the others.** Its three gates are all 9-12 minutes away, so climbing saves less there.
+9. **Two numbers in my LD-GEN-2 were wrong.** He climbs at about 0.84 m a second, not 0.25. A fall costs 10 health at 2 m and 10 more for each metre after, so 8 m costs 70. I said shelves 8 m apart. It must be 6.
 
 ## Where the first line sits
 
@@ -53,10 +54,10 @@ So he loses almost nothing if he climbs, and 5 to 22 minutes if he does not.
 | Where | One place each 450 m of line, none within 250 m of the crash | Anywhere on the line |
 | Steepness | Faces of 57° (his limit is 60°) | Walls of 75° |
 | Shelves | Each 6 m of height, 3 m deep | Each 6 m of height, 2 m deep |
-| Stamina | About 25 of 100 for the whole way | 35-47 of 100 for each 6 m wall |
+| Stamina | About 13 of 100 for the whole way | 35-48 of 100 for each 6 m wall. A full bar is 12 m up |
 | Time for 25 m | About 40 s | About 55 s with rests |
-| A fall to the shelf below | About half his health | About half his health |
-| In a blizzard | Not worked out | 49-89 of 100 per wall, if cold and wind are switched on at x1.25 to x1.5. At x2 he falls |
+| A fall of 6 m, if the shelf stops him | Half his health | Half his health |
+| In a blizzard | Not worked out | 50-91 of 100 per wall, if cold and wind are switched on at x1.25 to x1.5. At x2 he falls |
 
 **How he finds a hand way:** the snowy shelves show as white steps in the dark rock, as in the still. No sign, no marker.
 
@@ -100,6 +101,9 @@ This was worked out with the second line alone. Both lines together were not run
 ## What is not verified
 
 - **Nothing was run in the game.** No one has climbed this cliff.
+- **Nobody tested that a shelf stops a fall.** They are only 2-3 m deep. If he tumbles past one, the game counts the whole height, and 11 m or more kills him from full health.
+- **The fall cost:** the director decided 10 health at 2 m. The 10 more for each metre is the Lead's number.
+- **The climbing numbers** are from Coder 6's newest test, CLIMB-1e, and the game's settings. The 13 is worked out: 0.5 for each metre.
 - **The times** use my walking speed for slopes, not the snow depth, cold or load. The walks cross lakes as if the ice holds.
 - **The still** is seed 1's real land with my cliff on it, rendered in Blender (Eevee, white day, fog). It is grey shapes, not the game's rock. The way in it has faces of about 50° (1% over 60°). A fifth of the steep rock beside it is under 60°, so he might get up there by hand too. The real one must be checked.
 - **Frozen waterfalls:** 10 / 12 / 8 streams fall over the line. Ice cannot be climbed, so each is a small closed gap.
@@ -108,7 +112,7 @@ This was worked out with the second line alone. Both lines together were not run
 
 ## For the director
 
-1. **Should the first cliff stand this near, 109-187 m from the crash?** My pick: yes. He sees "up" from the first minute.
+1. **May a closed cliff line, 109-187 m from the crash, replace the open mountain foot you asked for on 14 Dec?** My pick: yes. He sees "up" from the first minute, and climbing gets a use. If you still want to simply walk up from the start, I put one broad open slope near the crash. Then climbing saves less time there. I have not worked out how much.
 2. **May a walk round take 40 minutes or more, if a hand way is near?** My pick: yes, if the white steps can be seen from far. If not, I add a fourth gate.
 3. **Should the second line refuse bare hands completely?** My pick: yes. Then climbing gear is a big moment.
 
