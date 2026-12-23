@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-STATE-1 done: state row without names, and a detailed list in the inventory, as a build spec (reports/ui/ui-state-1/UI-STATE-1.md)",
-      "waiting": "Director: ammo lines pale; ammo number a, b or c; which font",
+      "doing": "UI-HUD-1 done: gun, ammo and injectors at the bottom right, only the heater on his body, as a build spec (reports/ui/ui-hud-1/UI-HUD-1.md)",
+      "waiting": "Director: which font",
       "blocked": ""
     }
   ]

@@ -167,8 +167,26 @@ def tiles(im, ts, light, x=X0, y=Y0, z=1.0, numbers=True, sink=False):
     return im
 
 
+def body(light, pose, worn=False):
+    """the scene with him in it. Nothing lit on him but the heater ring"""
+    k = (light, pose, PALE, 'left' if worn and pose == 'climb' else 'across')
+    if k not in B._c:
+        if pose == 'climb':
+            keep = A.line, F.glow, F.climb_still
+            A.line, F.glow = (lambda *a, **q: None), (lambda im, *a, **q: im)
+            if worn:
+                nr = B.no_rifle()
+                F.climb_still = lambda: nr
+            im = F.climb(light)
+            A.line, F.glow, F.climb_still = keep
+        else:
+            im = A.scene(light, pose, 0, None)
+        B._c[k] = im
+    return B.full(light, pose, None, None, ammo=PALE, inj=False, worn=worn)
+
+
 def frame(light, ts, worn=False, bar=True, life=.8, cold=.55, pose='low', **k):
-    im = B.full(light, pose, None, None, ammo=PALE, inj='dark', worn=worn)
+    im = body(light, pose, worn)
     if bar:
         im = N.lifebar(im, 40, 1016, life=life, cold=cold)
     return tiles(im, ts, light, **k)
@@ -189,7 +207,7 @@ def spec():
     z, ox, oy = 2, 150, 70
     im = Image.new('RGB', (W, 400), GREY)
     im = N.glow(im, lambda d: d.rectangle([ox, oy + 208, ox + 716, oy + 256], fill=(16, 17, 20, 255), outline=(70, 74, 82, 255)))
-    tiles(im, [HOT, HEAT, ROOF, INJ], 'fog', ox, oy, z)
+    tiles(im, [HOT, HEAT, ROOF], 'fog', ox, oy, z)
     d = ImageDraw.Draw(im)
     f, c = N.F(26, False), (120, 200, 210)
 
@@ -219,11 +237,11 @@ def pair(ts, w=535):
 
 
 def p1():
-    ts = [HOT, HEAT, ROOF, INJ]
-    g = pair([HOT, COLD, HEAT, ROOF, INJ], W)
+    ts = [HOT, HEAT, ROOF]
+    g = pair([HOT, COLD, HEAT, ROOF], W)
     N.sheet('1_state_row_v1', 'State row, version 1', 'A square, a glyph, and a countdown where there is a time.', [
-        ('True size, all four at once', four(ts), []),
-        ('The five glyphs, twice the size', A.stack(A.row([g], ['fed hot, fed cold, heated, sheltered, injector']), A.row([ImageOps.grayscale(g).convert('RGB')], ['the same with no colour'])),
+        ('True size, all three at once', four(ts), []),
+        ('The four glyphs, twice the size', A.stack(A.row([g], ['fed hot, fed cold, heated, sheltered']), A.row([ImageOps.grayscale(g).convert('RGB')], ['the same with no colour'])),
          ['Hot has steam. Cold has a snowflake.', 'So the two differ by shape, not only by colour.']),
         ('Hot and cold at true size', A.row([A.crop(frame(l, [t]), *CUT) for l, t in (('dark', HOT), ('dark', COLD))], ['fed hot', 'fed cold']), []),
         ('The whole screen', A.stack(A.row([frame('dark', [COLD, ROOF], worn=True)], ['dark night, cold meal, as if under a roof']), A.row([frame('day', [HOT], bar=False)], ['white snow, warm and unhurt: only the meal'])), []),
@@ -232,7 +250,7 @@ def p1():
         ('Cons', B.NO(), CONS1)], [])
 
 
-CONS1 = ['He must learn five glyphs. The names are in the inventory.', 'The snowflake can read as "you are cold".', 'The injector tile can read as "you have one", not "wait".', 'It still looks like Valheim. That is the choice for now.']
+CONS1 = ['He must learn four glyphs. The names are in the inventory.', 'The snowflake can read as "you are cold".', 'It still looks like Valheim. That is the choice for now.']
 
 # ---------------------------------------------------------------- the inventory, open. Place from C4 v02, counts from the 12-16 rule
 SL, SP = 60, 66                           # slot, slot to slot
@@ -294,7 +312,7 @@ BCNT = [1, 6, 1, 1, 1]
 
 
 def opened(light, ts, worn=False):
-    im = B.full(light, 'low', None, None, ammo=PALE, inj='dark', worn=worn)
+    im = body(light, 'low', worn)
     im = Image.blend(im, Image.new('RGB', im.size, (8, 9, 11)), .55)
     im = N.lifebar(im, 40, 1016, life=.8, cold=.55)
     plate(im, GX - 16, PY, SP * 10 - 6 + 32, 56 + SP * 2 + 10, 1, 5, .8)
@@ -303,28 +321,31 @@ def opened(light, ts, worn=False):
         im = item(im, GX + i % 10 * SP, PY + 56 + i // 10 * SP, PACK[i], (CNT + [0] * 20)[i], light)
     for i in range(10):
         im = item(im, GX + i * SP, 950, BAR[i], (BCNT + [0] * 10)[i], light)
+    import ui_hud_1 as H
+    im = H.injector(im, 'day', 2, 9)
+    im = H.gun(im, 'day', 'rifle', 32, 3)
     return states(im, ts) if ts else im
 
 
 def p2():
-    a = opened('day', [HOT, HEAT, ROOF, INJ])
+    a = opened('day', [HOT, HEAT, ROOF])
     b = opened('dark', [COLD, ROOF], True)
-    all5 = Image.new('RGB', (W, 24 + ROWH * 5 + 28), GREY)
-    states(all5, [HOT, COLD, HEAT, ROOF, INJ], (W - LW) // 2, 20)
+    all5 = Image.new('RGB', (W, 24 + ROWH * 4 + 28), GREY)
+    states(all5, [HOT, COLD, HEAT, ROOF], (W - LW) // 2, 20)
     N.sheet('2_inventory_detail', 'With the inventory open', 'A list says what each square means. It sits left of the pack.', [
-        ('The whole screen', A.stack(A.row([a], ['white snow, four states']), A.row([b], ['dark night, two states'])), []),
+        ('The whole screen', A.stack(A.row([a], ['white snow, three states']), A.row([b], ['dark night, two states'])), []),
         ('True size', A.row([A.crop(a, 0, 340, W, 460)], ['']), []),
-        ('All five lines, true size', all5, ['Hot and cold never show together. Here they are side by side to compare.', 'The degrees come from the meal: a ration bar says +2.']),
-        ('What it does', B.NO(), ['The small row hides while the list is up.', 'The pack never moves, with or without states.', 'No state: no list.']),
+        ('All four lines, true size', all5, ['Hot and cold never show together. Here they are side by side to compare.', 'The degrees come from the meal: a ration bar says +2.']),
+        ('What it does', B.NO(), ['The small row hides while the list is up.', 'The pack never moves, with or without states.', 'No state: no list.', 'The injector is not a state any more. Its square stays bottom right.']),
         ('Cons', B.NO(), CONS2)], [])
 
 
-CONS2 = ['"Faster" does not say how much.', 'Up to four lines is a lot of text at once.', 'It takes the whole left side. Clothes and pack gear must go on the right.', 'On a phone the small line is hard to read.']
+CONS2 = ['"Faster" does not say how much.', 'Up to three lines is a lot of text at once.', 'It takes the whole left side. Clothes and pack gear must go on the right.', 'On a phone the small line is hard to read.']
 
 
 def glyphs():
     """white on clear, 256 x 256 = the whole 64 px square, so each lies straight on its square"""
-    for g in ('fed_hot', 'fed_cold', 'flame', 'roof', 'tube'):
+    for g in ('fed_hot', 'fed_cold', 'flame', 'roof'):
         im = Image.new('RGBA', (256, 256), (255, 255, 255, 0))
         im.putalpha(shape(g, GLYPH * 4, 256, 256, 36, 36))
         im.save(os.path.join(N.ROOT, f'reports/ui/ui-state-1/glyph_{g}.png'))
