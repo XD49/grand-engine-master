@@ -1,11 +1,11 @@
 # SYS-STATE-1: every state he can be in
 
-Systems, 24 Dec 2026. A proposal. For the director, the UI Designer and the coders.
+Systems, 24 Dec 2026. The four rules in section 9 are decided; the numbers are first tries. For the director, the UI Designer and the coders.
 Picture: `SYS-STATE-1_sheet.png`. Sums: `sums.py`. Signs in the picture are the UI Designer's (UI-TOP-2).
 
 **My answer: eight signs.** Five are about his body. Three explain the feels-like number. Everything else he already sees somewhere else.
 
-**Decided by the director, 24 Dec:** all state signs go to the top of the screen, small. The bottom left keeps only the life and warmth bars. How they sit there is the UI Designer's next page (UI-TOP-3). This page only says which signs exist and what they do.
+**Decided by the director, 24 Dec:** all state signs go to the top of the screen, small. The bottom left keeps only the life and warmth bars. How they sit there is decided too (UI-TOP-3). This page only says which signs exist and what they do.
 
 How to read the "Source" column:
 - **Decided**: the director has said it.
@@ -15,8 +15,9 @@ How to read the "Source" column:
 ## 1. Cons first
 
 - **Eight signs are still many to learn.** They have no names on the screen (decided). Only the open pack explains them.
-- **Small signs make the clocks hard to read.** Only fed and oiled have one. At that size a shrinking edge may read better than numbers.
-- **Cutting "out of breath" needs more of the stamina glass.** The glass is approved for climbing only. It would have to show on the ground too. Question 3 asks for it.
+- **Small signs make the clocks hard to read.** Only fed and oiled have one. It is a line that gets shorter, not a number (decided).
+- **Cutting "out of breath" needs more of the stamina glass.** It must now show on the ground too (decided, section 9). That is new work for the UI.
+- **Frostbite without a lasting injury can make the cold cheap.** The Lead's warning. Try it, then judge.
 - **The hot meal changes the number, but its sign is not one of the three near the number.** He can wonder where 4 degrees come from. Section 5 has the fix.
 - **Oiled does nothing by itself.** It is only a warning. If fire is rarely near, the sign is noise.
 - **Too heavy and out of breath together are a trap.** Over 500 no stamina comes back. So he stays out of breath until he drops something.
@@ -43,11 +44,12 @@ Listed worst first. "On / off" uses two values, so a sign never flickers at the 
 | Sign | Numbers | Source |
 |---|---|---|
 | **Burning, standing in a fire** | Up to 10 health a second in a fire of 8 kW or more. Nothing under 3 kW. Embers: 1 a second | Code |
-| **Burning, oiled** | 8 health a second for 5 s, so 40 of 100. It goes with him when he runs | Mine |
+| **Burning, oiled** | 8 health a second for 5 s, so 40 of 100. It goes with him when he runs | Decided that it follows him only when oiled. Numbers mine |
 | **Frostbite** | Health falls at 1.5 times the speed his warmth fell. At -15 that is 2.3 a second, 43 s from full life | Code |
 | | No healing. A fire heals only with warmth over half. Food stops healing when warmth is empty | Code for the fire, SYS-FOOD-2 for food |
-| | No lasting injury. When warmth is back, it is over | Mine |
+| | No lasting injury. When warmth is back, it is over | Decided |
 | **Oiled** | Nothing, until a flame touches him or a spark lands on him. Then he burns, as above | Mine |
+| | Wears off after 90 s. Water never washes it off | Decided |
 | **Too heavy** | Slow walk, no run, jump or dodge. Climbing costs double. At 600 nothing more goes in | Decided |
 | | No stamina comes back | Decided |
 | | Walk at 60% | Mine |
@@ -71,7 +73,7 @@ Listed worst first. "On / off" uses two values, so a sign never flickers at the 
 | **Wet + fire** | From a hole: dry in 28 s at a good fire, 56 s at a weak one, over 8 minutes in the open. From the river: 19 s and 37 s |
 | **Wet + shelter** | Shelter does not dry him. He needs heat |
 | **Oiled + fire** | He catches fire when he touches the flame. Warming himself 2 m away is safe |
-| **Oiled + water** | Water does not wash oil off (mine, question 4) |
+| **Oiled + water** | Water does not wash oil off (decided) |
 | **Burning + water** | Stepping into water puts him out, and he is wet |
 | **Burning + snow** | A dive into snow puts him out. It costs 18 stamina. With no stamina, or over 500, he cannot dive and must let it burn out |
 | **Fed hot + cold** | +4 degrees, no more. A meal does not save a freezing man |
@@ -100,7 +102,7 @@ One rule: **a thing is told in one place only.**
 
 | Thing | Where he sees it | My call |
 |---|---|---|
-| **Out of breath** | The stamina glass by his hands. Empty until 30: 8 s standing, 5 s by a fire, 17 s walking | **Cut the sign.** Keep the rule. The glass must then show on the ground too, and look different until 30 is reached |
+| **Out of breath** | The stamina glass by his hands. Empty until 30: 8 s standing, 5 s by a fire, 17 s walking | **The sign is cut** (decided). The rule stays. The glass shows on the ground too, and look different until 30 is reached |
 | **Hot meal** | The fed sign, with steam | **Merge with fed.** He is only ever one of the two |
 | **Injector cooling** | Its own clock above the injector | Not a state of his body |
 | **Wanted** | The Watcher's light, sound and mark | Not a state of his body. No clock: it depends on hiding |
@@ -124,9 +126,9 @@ One rule: **a thing is told in one place only.**
 
 - At most eight signs at once: five about the body, three about the number.
 - The order of danger is the order of the table in section 2. My proposal: bad signs come first, so danger is always in the same place.
-- Your oil time was 1:35. Mine is 90 s, so 1:30 at the start.
+- Your oil time was 1:35. 90 s is decided, so 1:30 at the start.
 - Your burning text says "Lie in the snow". The key that does it is the dive.
-- "Frostbite" needs no other name if question 2 gets a yes.
+- "Frostbite" needs no other name: it is over when he is warm.
 
 ## 8. For the coders
 
@@ -148,12 +150,14 @@ One rule: **a thing is told in one place only.**
 
 **Build order:** fed, heated, sheltered, too heavy, wet and frostbite first. Burning in a fire next. Oiled and being on fire last, with the oil itself.
 
-## 9. Questions for the director
+## 9. Decided by the director, 24 Dec
 
-1. **Does fire follow him only when he is oiled?** My answer: yes. A dry man burns only while he stands in the fire, as today. Otherwise every camp fire becomes a danger.
-2. **Is frostbite over as soon as he is warm again?** My answer: yes. It already costs health. A lasting injury would punish him twice.
-3. **May the "out of breath" sign go?** My answer: yes, if the stamina glass also shows on the ground. You approved it for climbing only. It would show whenever his stamina is not full. If you want it for climbing only, the sign must stay.
-4. **Does oil on him wear off after 90 s, and nothing washes it off?** My answer: yes. Then stepping in oil matters for one fight, not for a whole trip.
+1. **Fire follows him only when he is oiled.** A dry man burns only while he stands in the fire.
+2. **Frostbite is over as soon as he is warm again.**
+3. **The "out of breath" sign goes.** The stamina glass also shows on the ground.
+4. **Oil on him wears off after 90 s, and water never washes it off.**
+
+Nothing is open on this page.
 
 ## 10. Not checked
 

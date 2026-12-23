@@ -8,6 +8,7 @@ def msled(x,y,c=INK,mods=()):
     R(x+10,y+62,x+128,y+92,GREY,14); W2(x+27,y+77,9,BG); W2(x+111,y+77,9,BG); L([(x+148,y+92),(x+206,y+92),(x+222,y+76)],7,c); L([(x+172,y+92),(x+160,y+62)],6,c)
     G([(x+6,y+62),(x+20,y+40),(x+110,y+40),(x+150,y+26),(x+192,y+46),(x+188,y+64)],c); L([(x+132,y+34),(x+120,y+10)],6,c)
 def crawl(x,y): R(x,y+58,x+216,y+96,GREY,19); [W2(x+22+i*34,y+77,11,BG) for i in range(6)]; R(x+6,y+30,x+212,y+60,INK,5); R(x+132,y-6,x+206,y+36,INK,8); R(x+164,y+4,x+198,y+24,BG,3); logs(x+22,y+18,8,10)
+def mono(x,y): L([(x-4,y+8),(x+224,y-8)],5,WARM); L([(x+8,y+7),(x+8,y+96)],6,INK); L([(x+212,y-7),(x+212,y+96)],6,INK); L([(x+110,y),(x+110,y+26)],5,DIM); R(x+62,y+26,x+158,y+74,INK,10); [R(x+a,y+38,x+a+30,y+56,WARM,3) for a in (74,114)]
 def train(x,y): L([(x-4,y+96),(x+224,y+96)],5,DIM); R(x+88,y+26,x+212,y+72,INK,8); R(x+88,y-4,x+128,y+40,INK,5); R(x+182,y+2,x+196,y+30,INK,2); R(x,y+34,x+78,y+72,INK,5); [W2(x+k,y+81,12,GREY) for k in (18,60,108,150,192)]
 T(40,26,"Vehicles",52,INK,True)
 y=P(40,96,"A proposal. Built like the guns: a frame with slots. All numbers can change.",29,1000,DIM)+14
@@ -19,14 +20,14 @@ y=P(40,y,"Each one brings home the heavy part for the next.",28,1000,DIM)+10
 for fn,n,part,job,a in ((sledge,"1. Sledge","Built today: 4 logs, 6 reeds","Brings logs home. He pulls it.",("4 logs","his walk","no fuel")),
 (msled,"2. Motor sled","Needs: a track drive, found","The long road between two bases.",("4 logs","up to 10 m/s","4 km a coal crate")),
 (crawl,"3. Crawler","Needs: a heavy engine, found","Big loads, and a night away from home.",("12 logs","4 m/s","1 km a coal crate")),
-(train,"4. Train","Late. The design approved on 5 December.","Machines do not hunt it, only the wagon he rides.",())):
+(mono,"4. Hanging monorail","Late. It replaces the ground train of 5 December.","The only one that climbs. Machines go for its pylons.",())):
     h=212 if a else 160
     R(30,y,1050,y+h,TILE); fn(56,y+36); T(310,y+12,n,34,INK,True); T(310,y+58,part,28,COLD,True); T(310,y+100,job,28)
     for x,t in zip((310,480,740),a): T(x,y+152,t,28,WARM,True)
     y+=h+12
 y+=20
-T(40,y,"Or a hanging monorail on top?",38,WARM,True); y+=52
-y=P(40,y,"Not decided. It would replace the ground train approved on 5 December.",28,1000,DIM)+10
+T(40,y,"The last step: a hanging monorail",38,WARM,True); y+=52
+y=P(40,y,"Decided, 24 December. It replaces the ground train.",28,1000,DIM)+10
 R(30,y,1050,y+330,TILE)
 hill=[(50,y+300),(200,y+292),(330,y+270),(440,y+296),(560,y+270),(690,y+190),(800,y+110),(880,y+92),(1030,y+84),(1030,y+312),(50,y+312)]; G(hill,GREY)
 G([(372,y+284),(440,y+298),(500,y+286),(500,y+296),(372,y+296)],COLD)
@@ -111,10 +112,7 @@ for h,t in (("Hauling","Today the sledge takes only logs. It must take any heavy
     R(30,y,1050,y+106,TILE); T(56,y+32,h,32,COLD,True); P(250,y+18,t,27,780); y+=118
 y=P(40,y+4,"Before all that: a plain grey sled to drive in the real world. Does the map feel right at that speed?",28,1000,INK,True)+24
 T(40,y,"Decided",38,WARM,True); y+=56
-for t in ("First engine vehicle after the second base.","Logs work, but coal or better is the real fuel.","Modules never add speed.","A broken vehicle waits where it stopped.","Sleep in the crawler, but no crafting in it.","A turret by itself: a quarter speed. Held: full speed.","No gun fires by itself on a vehicle.","A wrecked mount leaves the gun unhurt.","Each mount costs a core.","An automatic turret is loaded with fuel, and stops without it.","Logs are not enough on purpose. Coal is the answer."): W2(52,y+20,5,WARM); T(76,y,t,28); y+=44
+for t in ("First engine vehicle after the second base.","Logs work, but coal or better is the real fuel.","Modules never add speed.","A broken vehicle waits where it stopped.","Sleep in the crawler, but no crafting in it.","A turret by itself: a quarter speed. Held: full speed.","No gun fires by itself on a vehicle.","A wrecked mount leaves the gun unhurt.","Each mount costs a core.","An automatic turret is loaded with fuel, and stops without it.","Logs are not enough on purpose. Coal is the answer.","The last step is a hanging monorail, not a ground train.","Each vehicle brings home the part for the next.","Modules are changed only at home.","A running engine draws machines, as a fire does.","Fires at home may burn coal, as a comfort only."): W2(52,y+20,5,WARM); T(76,y,t,28); y+=44
 y+=22
-T(40,y,"Still to decide",38,WARM,True); y+=56
-for q,a in (("1. A hanging monorail instead of the ground train?","Yes. Only it climbs the mountain."),("2. Each vehicle brings home the part for the next?","Yes. Each one has a job from its first day."),("3. Modules swapped only at home?","Yes. The choice belongs to planning the trip."),("4. A running engine draws machines, as a fire does?","Yes. Speed then has a price."),("5. Does home want coal too?","Yes, as a comfort. The wood fire stays as it is on trial now.")):
-    y=P(40,y,q,30,1000,INK,True); y=P(40,y,"My answer: "+a[0].lower()+a[1:],28,1000,DIM)+14
 y=P(40,y,"Every other rule here is still only a proposal. The page lists 23.",28,1000,DIM)+20
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-VEHICLE-1_sheet.png"); print(y,H)

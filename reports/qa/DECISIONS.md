@@ -9,6 +9,22 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| A wall costs 3 sticks, a floor or roof 2. Replaces 6 of 18 Dec. | Approval Board card sys-cost-1, relayed by the Lead, SYS-COST-1 |
+| The lean-to is made from 24 sticks, not long poles. Replaces the real pieces of 12 Dec. | Approval Board card sys-cost-1, relayed by the Lead, SYS-COST-1 |
+| He may split logs at the tree and carry only sticks. | Approval Board card sys-cost-1, relayed by the Lead, SYS-COST-1 |
+| Fire follows him only when he is oiled. | Approval Board card sys-state-1, relayed by the Lead, SYS-STATE-1 |
+| Frostbite is over as soon as he is warm again. | Approval Board card sys-state-1, relayed by the Lead, SYS-STATE-1 |
+| The out-of-breath sign goes. The stamina glass shows on the ground too. | Approval Board card sys-state-1, relayed by the Lead, SYS-STATE-1 |
+| Oil on him wears off after 90 s. Water never washes it off. | Approval Board card sys-state-1, relayed by the Lead, SYS-STATE-1 |
+| He is free only when wanted reaches 0, not when he breaks line of sight. | Approval Board card sys-watch-1, relayed by the Lead, SYS-WATCH-1 |
+| Wanted falls twice as fast behind hard cover (30 s) as in trees or a blizzard (60 s). | Approval Board card sys-watch-1, relayed by the Lead, SYS-WATCH-1 |
+| A scout may find an open camp fire and bring a raid, never on the first night. Changes the calm camp of 19 Dec. | Approval Board card sys-watch-1, relayed by the Lead, SYS-WATCH-1 |
+| The last vehicle step is a hanging monorail. Replaces the ground train of 5 Dec. | Approval Board card vehicle-questions-1, relayed by the Lead, SYS-VEHICLE-1 |
+| Each vehicle brings home the part for the next one. | Approval Board card vehicle-questions-1, relayed by the Lead, SYS-VEHICLE-1 |
+| Vehicle modules are changed only at home. | Approval Board card vehicle-questions-1, relayed by the Lead, SYS-VEHICLE-1 |
+| A running engine draws machines, as a fire does. | Approval Board card vehicle-questions-1, relayed by the Lead, SYS-VEHICLE-1 |
+| Fires at home may burn coal, as a comfort only. | Approval Board card vehicle-questions-1, relayed by the Lead, SYS-VEHICLE-1 |
+| Weight on ice adds up over 8 m. Replaces 2 m of 23 Dec. | Approval Board card sys-env-1-ice, relayed by the Lead, SYS-ENV-1 |
 | The Watcher's voice = family A. | park-12-12-early (365 add 3), Approval Board card snd-watch-1, relayed by the Lead |
 | State signs hang on a thin rail at the top, layout C, clear of the halo. | lead/MORNING-12-24 item 2, park-12-12-early (365), UI-TOP-3 (`4f98a6bea`) |
 | The wanted line is 8 px. | lead/MORNING-12-24 item 2, park-12-12-early (365), UI-TOP-3 (`4f98a6bea`) |
@@ -42,7 +58,7 @@ I read the newest files in full. For older files I read the description and the 
 | One character first, then the joined world (climb, crash site, raid), playgrounds beside it. Every new playground has the same player, keys, inventory and UI. Debug on top is fine. | one-body-one-world-first |
 | One UI source. A change shows everywhere at once. Placeholder look until the final look is chosen. | one-body-one-world-first |
 | The core's pulse calls the Watcher, and that starts the raid. After that the core plays no part. | the-watcher-idea |
-| Found = the gaze follows him and the raid goes on. Free = the wanted level runs down. ("Breaks line of sight" is dropped in SYS-WATCH-1 version 5; that waits for his yes.) | the-watcher-idea |
+| Found = the gaze follows him and the raid goes on. Free = the wanted level runs down. ("Breaks line of sight" is dropped, 24 Dec.) | the-watcher-idea |
 | A raid called at the base still hits the base if he escapes. | the-watcher-idea |
 | Wanted is shown by beam, scouts and sound first. A small plain mark is only the fallback. | the-watcher-idea |
 | Nothing in the game or the HUD may look clean or new (standing verdict). | ui-ammo-and-stamina-picks, art-density-and-stages |
@@ -174,13 +190,10 @@ I read the newest files in full. For older files I read the description and the 
 
 ## Open: do not treat as decided
 
-- Which states get a sign, and four questions on them (SYS-STATE-1).
+- Which states get a sign (SYS-STATE-1). The four rules on them were decided on 24 Dec.
 - Whether edge parts other than the item bar also stand on the edges. The Lead's reading, shown for his check.
-- The Watcher: "free only when wanted has run down", in one sentence.
-- The Watcher: the two fall rates, 2 a second in full cover and 1 in a blizzard or trees.
 - The Watcher: +10 wanted for a new lock, and 5 s on the lost spot (SYS-WATCH-1).
 - What the lock light costs with a real raid in the pool. Not measured.
-- May a scout find an open camp fire and bring a raid home.
 - Where the sleeper raid sits in the crash world.
 - The blue flame: hotter, and hurts machines. His idea, 23 Dec. SYS-ENV-1 section 6a is a proposal.
 - Texture density of creatures and characters, and where "small prop" ends.
@@ -189,11 +202,9 @@ I read the newest files in full. For older files I read the description and the 
 - The font. B612 Bold is a stand-in (park-12-12-early, updates 354 and 355).
 - Verdict on the textured crash props (park-12-12-early, update 354).
 - Food details he was not asked about: eating time, heating time, injector crafting, berries.
-- The top step: hanging monorail instead of the ground train approved on 5 Dec (game-concept-12-23: "idea").
-- The vehicle and turret rules he was never asked about: 23 are listed in SYS-VEHICLE-1, section 9, and sorted in VEHICLE-QUESTIONS-1.
-- Weights on ice add up over 8 m. He approved 2 m. Marked in SYS-ENV-1 as changed since the approval.
+- The vehicle and turret rules he was never asked about: 23 are listed in SYS-VEHICLE-1, section 9, and sorted in VEHICLE-QUESTIONS-1. Its five questions were decided on 24 Dec.
 - What each item weighs (SYS-CARRY-1).
-- Sticks a piece: his yes of 18 Dec was 6 for a wall, floor or roof cell. The code uses 3 and 2. The Lead proposed 2 and 1 on 20 Dec, not answered (SYS-COST-1, checked, ready for him).
+- The price of stairs. The code uses 3 sticks; the card of 24 Dec did not ask about it (SYS-COST-1).
 - Oil as the fuel after coal, and whether the first turret waits for coal (SYS-DEMAND-1).
 - Whether crouching helps him hide from the Watcher. The code tests 1.6 m and 0.9 m always; SYS-WATCH-1 assumes it helps (LD-ROCK-1).
 - Rock-free ground: 200 m across at the crash, and some fields left bare (LD-ROCK-1). The decided 120 m of 17 Dec is the flat ground, not this.

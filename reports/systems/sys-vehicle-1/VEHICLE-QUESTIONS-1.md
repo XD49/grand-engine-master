@@ -1,6 +1,9 @@
 # VEHICLE-QUESTIONS-1: what the director still has to decide
 
 Systems, 24 Dec 2026. For the director, through the Lead.
+
+**Answered, 24 Dec: he said yes to all five questions in section 2.** Each one below is now decided at the price written under it. Section 3 still waits until he has driven.
+
 Picture: `VEHICLE-QUESTIONS-1_sheet.png`. The full design is `SYS-VEHICLE-1.md`. Numbers come from `sys_vehicle1_sim.py`, and all of them are first tries.
 
 SYS-VEHICLE-1 lists 23 rules he was never asked about. This page sorts them:
@@ -17,11 +20,11 @@ SYS-VEHICLE-1 lists 23 rules he was never asked about. This page sorts them:
 - **No vehicle before the monorail climbs a mountain.** The first ones only help on low ground.
 - **How much of the map a sled can reach is not measured.** If it is little, questions 2 to 4 matter less.
 
-## 2. Decide now
+## 2. Decided, 24 Dec
 
 ### 1. Is the last step a hanging monorail instead of the ground train?
 
-**My answer: yes.** It is the only one that climbs, and the goal of the game is up.
+**Decided: yes.** It is the only one that climbs, and the goal of the game is up.
 
 | | Ground train (approved 5 Dec) | Hanging monorail (his idea, 23 Dec) |
 |---|---|---|
@@ -39,21 +42,21 @@ SYS-VEHICLE-1 lists 23 rules he was never asked about. This page sorts them:
 
 ### 2. Does each vehicle bring home the part for the next one?
 
-**My answer: yes.** Sledge, motor sled, crawler, then rail. The part is always too heavy to carry.
+**Decided: yes.** Sledge, motor sled, crawler, then rail. The part is always too heavy to carry.
 
 - The sledge brings the track drive. The sled brings the heavy engine. The crawler brings the rail wheels.
 - **What a yes costs:** each engine vehicle also takes metal and one core of its tier. And he cannot skip a step. If he hates the sled, he still needs it once.
 
 ### 3. Are modules changed only at home?
 
-**My answer: yes.** Then he plans the trip before he leaves.
+**Decided: yes.** Then he plans the trip before he leaves.
 
 - **What a yes costs:** a wrong choice lasts the whole trip.
 - A gun can still be lifted out of its mount anywhere.
 
 ### 4. Does a running engine draw machines, as a fire does?
 
-**My answer: yes.** Machines already go for heat, so it needs no new rule. Speed then has a price.
+**Decided: yes.** Machines already go for heat, so it needs no new rule. Speed then has a price.
 
 - Noticed from 40 m. With the heater on, 60 m.
 - Switched off, it goes cold and quiet.
@@ -61,7 +64,7 @@ SYS-VEHICLE-1 lists 23 rules he was never asked about. This page sorts them:
 
 ### 5. Do fires at home want coal too?
 
-**My answer: yes, as a comfort only.** A coal heater burns until morning. The wood fire keeps the plan he approved to try: about two feedings a night.
+**Decided: yes, as a comfort only.** A coal heater burns until morning. The wood fire keeps the plan he approved to try: about two feedings a night.
 
 - **What a yes costs:** a coal heater ends the night feeding. That small job is part of the tension.
 - Coal opens together with stone: same pickaxe, same rock face.

@@ -24,8 +24,8 @@ P(56,y+62,"Once the Watcher has found him, the only way to be free is to let the
 R(30,y,1050,y+294,TILE); T(56,y+12,"The risks",32,RED,True); y+=60
 bl(("Getting free is slower now: 30 to 100 s.","If hiding means sitting still, it is dull.","If he cannot tell he is in the wide light, it is unfair.","A base hit after a clean escape can feel unfair.","Flashbangs can feed themselves: a quarter core saves a core."),dot=RED); y+=40
 H1("Decided")
-R(30,y,1050,y+26+10*44,TILE); y+=14
-bl(("The beat only starts it. Then the core plays no part.","Found: the Watcher follows him, and the raid keeps coming.","It keeps coming even after the fire is gone.","He gets free by letting wanted run down.","A blizzard and trees help hide him. Fog in the light does not.","The flashbang breaks the gaze. He carries two at most.","A raid called at home still hits home, even if he escapes.","He reads it from the light, the scouts and the sound.","The light is white only: wide to search, small on lock-on.","The world dims only while the gaze is on him."),COLD); y+=36
+R(30,y,1050,y+26+12*44,TILE); y+=14
+bl(("The beat only starts it. Then the core plays no part.","Found: the Watcher follows him, and the raid keeps coming.","It keeps coming even after the fire is gone.","He is free only when wanted reaches zero.","A blizzard and trees help hide him. Fog in the light does not.","The flashbang breaks the gaze. He carries two at most.","A raid called at home still hits home, even if he escapes.","He reads it from the light, the scouts and the sound.","The light is white only: wide to search, small on lock-on.","The world dims only while the gaze is on him.","Hard cover: free in 30 s. Trees or blizzard: 60 s.","A scout may find an open camp fire. Never on the first night."),COLD); y+=36
 H1("The chain")
 def panel(n,head,say,brk,draw):
     global y
@@ -106,9 +106,6 @@ H1("The first playground, in order")
 R(30,y,1050,y+246,TILE); y+=16
 bl(("1. The light turns, lands on the snow and follows him.","2. One sleeper's beat calls it. One raid on its own clock.","3. Wanted, trees, a roof, the chase. First play.","4. Two flashbangs. Second play.","5. Two scouts. Third play.")); y+=26
 y=P(40,y,"The raid on home is not in this first version.",28,1000,DIM)+20
-H1("To decide")
-for q,a in (("1. Is the one sentence at the top the rule you meant?","Yes. Hiding makes wanted fall. It does not free him by itself."),("2. Should real cover work twice as fast as trees?","Yes. Rock, wall or roof: 30 s. Blizzard or trees: 60 s. Otherwise he has no reason to look for good cover."),("3. May a scout find an open fire at his camp and bring a raid?","Yes, but not on the first night, and never through walls. This changes your 19 Dec rule that the camp stays calm.")):
-    y=P(40,y,q,30,1000,INK,True); y=P(40,y,"My answer: "+a[0].lower()+a[1:],28,1000,DIM)+14
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-WATCH-1_sheet.png"); print(y,H)
 import sys
 if len(sys.argv)>1:

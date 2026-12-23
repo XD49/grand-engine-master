@@ -3,17 +3,17 @@
 Systems, 24 Dec 2026, version 6. For the director, through the Lead. Phone sheet: `SYS-WATCH-1_sheet.png`. For the coder: `WATCH-PLAY-1_build_order.md`.
 Every number is a starting value for a live setting. Numbers marked **today** are read from the code. The rest are my guesses.
 
-## The rule, in one sentence (to confirm)
+## The rule, in one sentence (decided, 24 Dec)
 
 **Once the Watcher has found him, the only way to be free is to let the wanted level run down to zero: it rises while the Watcher sees him, and falls while it cannot see him well.**
 
-What this reading changes: the old "15 seconds out of sight and you are free" is gone. Hiding still matters, because it is what makes wanted fall.
+What this changes: the old "15 seconds out of sight and you are free" is gone. Hiding still matters, because it is what makes wanted fall.
 
-## Decided by the director, 23 Dec (the light: late 23 Dec)
+## Decided by the director, 23 and 24 Dec
 
 1. **The pulse only starts it.** After that, the core plays no further part.
 2. **Found** means the Watcher follows him and the raid keeps coming.
-3. **He gets free by letting wanted run down.** That it is the **only** way is my reading. It is a proposal until his yes.
+3. **He is free only when wanted reaches zero** (24 Dec). Breaking its line of sight alone never frees him.
 4. **The raid keeps coming even after the fire is gone.**
 5. **A blizzard and trees help hide him.** Fog alone does not, inside the light.
 6. **The flashbang** is the tool that breaks the gaze lock. **He carries two at most.**
@@ -22,7 +22,10 @@ What this reading changes: the old "15 seconds out of sight and you are free" is
 9. **The light is white only.** It never changes colour. While it searches it keeps the approved size, 160 m. Only on lock-on it narrows to 6 m radius on him.
 10. **The world dims only while the gaze is on him.** It fades in and out, and it is a sign that he is found.
 
-Everything else on this page is a proposal, and so is every number.
+11. **Wanted falls twice as fast behind hard cover (30 s) as in trees or a blizzard (60 s)** (24 Dec).
+12. **A scout may find an open camp fire and bring a raid, never on the first night** (24 Dec). It changes the rule of 19 Dec that the camp stays calm.
+
+Everything else on this page is a proposal, and so is every other number.
 
 ## Cons and gaps first
 
@@ -100,7 +103,7 @@ One hidden number, 0 to 100. Being found sets it to 60. **At 0 he is free.**
 
 These times need him to stay hidden. Each new lock costs him 10, so 5 to 10 s more.
 
-**The two fall rates are my addition** (question 2). The first version fell at 1 a second everywhere. Then a rock is no better than a tree. It is one setting: put it at 1 and both are the same.
+**The two fall rates are decided** (24 Dec): 30 s and 60 s from the first find. The first version fell at 1 a second everywhere. Then a rock is no better than a tree. It stays one setting, to tune in play.
 
 ### The light
 
@@ -193,7 +196,7 @@ The beam itself is never switched off, because he asked to see it all the time.
 - What they break is broken. After 90 s with nothing within 25 m, they leave.
 - **If he runs from home,** the chase follows him. So running saves the base from any more than the three waves, but not from those.
 - **If he leads a chase to his own door,** it is still aimed at him. But machines within 25 m of a building will attack it. So he should get free before he goes home.
-- **This changes an older rule** ("the camp stays calm", 19 Dec). A camp behind walls stays calm. A camp with an open fire can be found by a scout.
+- **This changes an older rule** ("the camp stays calm", 19 Dec), and he said yes to it. A camp behind walls stays calm. A camp with an open fire can be found by a scout.
 - Walls still hide him: a scout who sees no warm body and no fire calls nobody.
 
 ## 6. Scouts
@@ -240,9 +243,7 @@ It does not test the raid that still hits home. That needs a base, so it comes l
 
 ## Questions for the director
 
-1. **Is the one sentence at the top the rule you meant?** My answer: yes. Hiding no longer frees him by itself. It makes wanted fall.
-2. **Should real cover work twice as fast as trees?** My answer: yes. Wanted falls 2 a second behind rock, a wall or a roof, and 1 a second in a blizzard or under trees. From the first find that is 30 s or 60 s. With one speed for all, he has no reason to look for good cover.
-3. **May a scout find an open fire at his camp and bring a raid there?** My answer: yes, but never on the first night, and never through walls. **This changes your rule of 19 Dec, that the camp stays calm.** A camp behind walls still stays calm. If no, scouts are never a danger at home.
+Nothing is open. He answered all three on 24 December. That a wall hides the fire from a scout is my own part of rule 12.
 
 ## Not checked
 

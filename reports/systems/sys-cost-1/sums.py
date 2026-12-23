@@ -12,13 +12,13 @@ print(f"tree: cut {cut}, split {split}, {strikes} strikes, {per:.2f} s a strike 
 trip=2*DIST/WALK/60; print(f"round trip {trip:.2f} min; full pack {FREE//2} sticks, {FREE//20} blocks")
 def cost(**k): return k
 hutN=dict(wall=22,floor=16)
-items=[("campfire",cost(stone=3,stick=2,kindling=3)),("bench",cost(stick=12)),("lean-to",cost(stick=24)),("wood wall",cost(stick=2)),
-("floor",cost(stick=1)),("stairs",cost(stick=2)),("ammo box",cost(stick=2)),("fence box 2x2",cost(stick=4*2+4*1)),("stone wall",cost(block=3)),
-("hut",cost(stick=22*2+16)),("wood wall 10x2",cost(stick=40)),("stone wall 10x2",cost(block=60)),("hut stone walls",cost(block=66,stick=16))]
+items=[("campfire",cost(stone=3,stick=2,kindling=3)),("bench",cost(stick=12)),("lean-to",cost(stick=24)),("wood wall",cost(stick=3)),
+("floor",cost(stick=2)),("stairs",cost(stick=3)),("ammo box",cost(stick=2)),("fence box 2x2",cost(stick=4*3+4*2)),("stone wall",cost(block=3)),
+("hut",cost(stick=22*3+16*2)),("wood wall 10x2",cost(stick=60)),("stone wall 10x2",cost(block=60)),("hut stone walls",cost(block=66,stick=32))]
 for n,c in items:
     w=sum(W[k]*v for k,v in c.items()); print(f"{n:16} {c} weight {w:g}, in a pack {int(FREE//w)}, trips {ceil(w/FREE)}, trees {c.get('stick',0)/STICKS:.2f}, as logs in the arms {ceil(c.get('stick',0)/8)}")
 print("first day: hut + bench + campfire")
-for nm,wa,fl in (("12-18 rule",6,6),("code",3,2),("proposed",2,1)):
-    hut=22*wa+16*fl; s=hut+12+2+1; t=s/STICKS; trips=ceil(s*2/FREE)
+for nm,wa,fl,ax in (("12-18 rule",6,6,0),("DECIDED",3,2,3),("2 and 1",2,1,0)):
+    hut=22*wa+16*fl; s=hut+12+2+1+ax; t=s/STICKS; trips=ceil(s*2/FREE)
     chop=s/STICKS*tree; place=38*2/60; tot=chop+trips*trip+place
     print(f"{nm:10} axes {ceil(t*strikes/120)}, trees at 130 m {tot+(130-DIST)*2/WALK/60*trips:.1f} min, hut {hut}, all {s} sticks (weight {s*2}), {t:.1f} trees, trips {trips}, chop {chop:.1f} + walk {trips*trip:.1f} + place {place:.1f} = {tot:.1f} min = {tot/LIGHT:.0%} of light; big floor 6x6 on 4 poles two high {36*fl+8*wa}")

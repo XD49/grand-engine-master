@@ -8,7 +8,7 @@
 
 1. **Coal mining is not designed.** Until it is, wood's weakness only punishes him.
 2. **The third material is my choice.** The director said "coal or better". He has not named what is better. I use oil.
-3. **At home, wood does not fall short much.** A fire needs about two feedings a night, as approved to try. So a coal heater is a comfort, not a need.
+3. **At home, wood does not fall short much.** A fire needs about two feedings a night, as approved to try. So coal at home is a comfort, not a need (decided, 24 Dec).
 4. **Coal falls short only late,** when he owns a crawler. Until then nothing pushes him past coal.
 5. **The sledge cannot carry a crate today.** It takes logs only. The first coal needs that change.
 6. **Oil can run out.** It is only found, not made. A steady source needs automation, which is not designed.

@@ -32,24 +32,24 @@ Picture: `SYS-VEHICLE-1_sheet.png`. Sums: `sys_vehicle1_sim.py`. Code facts are 
 
 ## 3. The ladder
 
-Each frame needs a **base part** found by exploring. That part is too heavy to carry, so **each vehicle brings home the part for the next one.**
+Each frame needs a **base part** found by exploring. That part is too heavy to carry, so **each vehicle brings home the part for the next one** (decided, 24 Dec).
 
-| | 1. Sledge | 2. Motor sled | 3. Crawler | 4. Train (or monorail, 3c) |
+| | 1. Sledge | 2. Motor sled | 3. Crawler | 4. Hanging monorail (3c) |
 |---|---|---|---|---|
 | **Need it answers** | Logs, one at a time | The long road between two bases | A load and a night away from home | Outposts that never stop |
-| **Base part** | None: 4 logs + 6 reeds, as built today | **Track drive**, from a buried army sled. Comes home on the sledge | **Heavy engine**, from a wreck on higher ground. Comes home behind the motor sled | **Rail wheels**, from a dead train. Come home on the crawler. (My addition; not in the approved design) |
+| **Base part** | None: 4 logs + 6 reeds, as built today | **Track drive**, from a buried army sled. Comes home on the sledge | **Heavy engine**, from a wreck on higher ground. Comes home behind the motor sled | **Rail wheels**, from a dead train. Come home on the crawler (which part is mine) |
 | **Also costs** | - | Metal + a core of its tier | Metal + a core of its tier | Not set yet |
 | **When** | First hours (exists) | After the second base | Middle of the game | Late |
 | **Speed** | His walk, slower when loaded | Up to 10 m/s; 4-7 in loose snow on coal, 3-5 on logs | 4 m/s, nearly the same in any snow | Not set yet |
 | **Carries** | 4 logs | 4 logs with a rack, and can tow the sledge | 12 logs | Not set yet |
-| **Seats** | 0 | 2 | 4 | Gun wagon |
+| **Seats** | 0 | 2 | 4 | Not set yet |
 | **Fuel, one load** | None | Logs 2 km, coal 4 km | Logs 500 m, coal 1 km | Not set yet |
-| **Steepest** | He pulls it | 21° packed, 16° in 0.3 m loose; less with a load on logs, or towing | About 25° | Flat corridors |
-| **Deep snow** | Rides on top | Slows a lot | Its strength | Needs track |
+| **Steepest** | He pulls it | 21° packed, 16° in 0.3 m loose; less with a load on logs, or towing | About 25° | About 40° (my number) |
+| **Deep snow** | Rides on top | Slows a lot | Its strength | Hangs above it |
 | **Forest** | Yes | Only through gaps | No, unless he cuts a lane | No |
 
 - **The sledge breaks the "found base part" rule on purpose.** It already works, and its search is finding the big tree.
-- **The train design was approved on 12-05.** It does not set speed, load, cost or fuel. The director has since raised a hanging monorail in its place; section 3c compares them.
+- **The last step is the hanging monorail** (decided, 24 Dec). It replaces the ground train approved on 12-05. Section 3c has both.
 
 ## 3a. One rule for every tier: the early material falls short on purpose
 
@@ -76,7 +76,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 | **Turret fuel** | Logs: half the fight, 5 of the 10 night minutes | Coal | Decided. Numbers are mine (4b) |
 | **Engine fuel** | Logs: half the distance, and the swarm catches him uphill | Coal | Decided. Numbers are mine (3b) |
 | **Walls** | Wood: should hold small machines but not a wall breaker | Stone, then steel | The three tiers are decided. Where wood fails is my proposal |
-| **Heat at home** | Wood fire: big rounds, fed at dusk and about once more in the night, as approved to try | A coal heater that burns until morning | My proposal. It changes nothing about the wood fire |
+| **Heat at home** | Wood fire: big rounds, fed at dusk and about once more in the night, as approved to try | A coal heater that burns until morning | Decided, 24 Dec: allowed, as a comfort. What comfort means: SYS-COAL-1 |
 | **Hauling** | Arms: 1 log a trip. Sledge: 4 loads, at his walk | Sledge, then motor sled, then crawler | Fits already (SYS-CARRY-1) |
 | **Pack** | Holds 24 metal or 24 stone blocks | Sledge and crates | Fits already, for metal and stone only |
 | **Clothes** | A dead man's coat: +3 | Made clothes, then layers for height | Fits already |
@@ -135,9 +135,9 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 - **Only whole loads go in the tank:** no sticks and no loose lumps. Both have weight in the pack (SYS-CARRY-1: stick 2, coal lump 10, limit 500), but too little to stop him. A free pack holds 245 sticks, the wood of 30 logs. The rack and the sledge would lose their job. Coal cannot do this: the pack takes only 5 lumps (basket rule).
 - **He can mix loads.** The engine burns them in the order he put them in.
 
-## 3c. The top step: ground train or hanging monorail?
+## 3c. The top step: the hanging monorail
 
-**Not decided.** The director, 12-23: "The train for vehicle. It can be a hanging monorail." The ground train was approved on 12-05. This section sets the two side by side. All numbers are mine unless a source is named.
+**Decided, 24 Dec: the monorail, not the ground train.** The comparison stays here so the price of the choice is not forgotten. The director, 12-23: "The train for vehicle. It can be a hanging monorail." The ground train was approved on 12-05. This section sets the two side by side. All numbers are mine unless a source is named.
 
 **Cons of the monorail first**
 - **It can be too safe.** Machines cannot reach a car hanging 5 m up. The approved train had a fight in it: they attack the wagon he rides. That fight is lost unless the pylons are in danger.
@@ -189,7 +189,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 | Losing the gun car costs only that car | A wreck falls clear of the line, but the rail above must be repaired | |
 | | The map needs pylon spots, not flat corridors | |
 
-**My pick: the monorail instead of the ground train, not both.** Hauling across low ground already has the sled and the crawler. Nothing yet solves the climb. Two rail systems would be double the work for one late step.
+**Why the monorail, and not both.** Hauling across low ground already has the sled and the crawler. Nothing yet solves the climb. Two rail systems would be double the work for one late step.
 
 **Start with the smallest one:** one line, two ends, one car, no junctions and no signals. If one line up a mountain is not worth building, a network will not be either.
 
@@ -243,7 +243,7 @@ Both are the same Rare motor sled with 3 free slots, in made clothes, on coal, i
 **Changed**
 1. **Level** raises pulling power, not damage. That means more load and steeper ground, not more speed.
 2. **Drawbacks** are weight, heat and light, not less damage per shot.
-3. **Modules are swapped only at home**, not in the field. The choice belongs to planning the trip.
+3. **Modules are swapped only at home** (decided, 24 Dec), not in the field. The choice belongs to planning the trip.
 4. **Unique frames** give a new use, not a bigger number.
 
 **Cannot carry over**
@@ -356,7 +356,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 
 ## 5. Machines, damage and breakdown
 
-- **A running engine counts as a fire.** Machines already go for heat, so this needs no new sense. **The train is the exception:** machines do not hunt it. They attack only the wagon that players ride. A train that has stopped near a fight can also be hit. I would leave out noise at first. If parked sleds feel too safe, add it then.
+- **A running engine counts as a fire** (decided, 24 Dec). Machines already go for heat, so this needs no new sense. **The train was the exception:** machines did not hunt it, and whether the monorail keeps that is open. They attack the pylons near a car that players ride (mine). I would leave out noise at first. If parked sleds feel too safe, add it then.
 - **Switched off, it goes cold and quiet.** But a cold engine takes 25 s to start, and a warm one 5 s. Parking beside a fire keeps it warm. So he must choose: stay hidden, or be ready to leave.
 - **He outruns the swarm on the flat, but hardly on a hill.** The swarm runs at about 2.2 m/s, his walk on firm ground (in snow he does about 1.7). On coal, a loaded Hauler does 4.1 m/s on the flat; up 15° it does 1.9 and the swarm 1.7, too close to be safe. On logs they catch him already at 10°: 1.6 against 1.9.
 - **A breaker can catch a sled in a straight line.** It charges at 12 m/s for 34 m but turns badly. The answer is to turn.
@@ -428,32 +428,32 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 - An automatic turret is loaded with fuel and stops when it runs out. Same fuels as the engines: logs poor, coal or better proper.
 - Logs are not enough on purpose, in turrets and engines. The early material falls short, so each tier creates demand for the next (section 3a).
 
-### Questions for the director
+### Decided by the director, 24 Dec
 
-1. **Is the top step a hanging monorail instead of the ground train?** My answer: yes. It is the only one that climbs. It would replace the design approved on 12-05. (Asked before as number 9.)
-2. **Four steps, where each vehicle brings home the part for the next?** My answer: yes. Every vehicle then has a job from its first day.
-3. **Are modules swapped only at home?** My answer: yes. The choice then belongs to planning the trip.
-4. **Does a running engine draw machines, as a fire does?** My answer: yes. Speed then has a price, and switching off is a real choice.
-5. **Does home want coal too?** My answer: yes, as a comfort. A coal heater burns until morning. The wood fire stays as approved to try, about two feedings a night.
+1. **The last step is a hanging monorail, not the ground train.** It replaces the design approved on 12-05.
+2. **Each vehicle brings home the part for the next.**
+3. **Modules are changed only at home.**
+4. **A running engine draws machines, as a fire does.**
+5. **Fires at home may burn coal, as a comfort only.** The Lead's worry stays on record: a coal heater can end the night feeding and its tension. SYS-COAL-1 answers it.
 
 ### Open: rules he was never asked
 
-These are my rules. None is approved, wherever they stand on this page.
+These are my rules. Those marked **decided** got his yes on 24 Dec. No other is approved, wherever it stands on this page.
 
 **The 14 from the Checker**
 
 | | Rule | Section |
 |---|---|---|
-| 1 | Four steps, and each vehicle brings home the part for the next | 3 |
+| 1 | **Decided.** Each vehicle brings home the part for the next | 3 |
 | 2 | Engine vehicles cost metal and a core of their tier | 3 |
 | 3 | Only whole loads go in the tank, no sticks (was: only logs) | 3b |
 | 4 | Free slots 1, 2, 3, 4 by rarity | 4 |
 | 5 | The drawback of each module, such as the heater raising notice from 40 to 60 m | 4 |
 | 6 | Level gives pulling power, not speed | 4 |
-| 7 | Modules are swapped only at home | 4 |
+| 7 | **Decided.** Modules are swapped only at home | 4 |
 | 8 | Machines never drop a vehicle or a module | 4 |
 | 9 | No skill level limits vehicles, though one limits guns | 4 |
-| 10 | A running engine draws machines like a fire (not the train) | 5 |
+| 10 | **Decided.** A running engine draws machines like a fire. Whether the monorail's does too is open | 5 |
 | 11 | A cold engine needs 25 s to start, a warm one 5 s | 5 |
 | 12 | No random breakdowns | 5 |
 | 13 | Two seats on the sled, four in the crawler | 3, 5 |
@@ -463,14 +463,14 @@ These are my rules. None is approved, wherever they stand on this page.
 
 | | Rule | Section |
 |---|---|---|
-| 15 | The train needs rail wheels, found on a dead train. The approved train design does not say this | 3 |
+| 15 | The monorail needs rail wheels, found on a dead train | 3 |
 | 16 | Each module has its own level, raised like a gun's | 4 |
 | 17 | Oil is the third fuel, with the numbers for all three | 3b |
-| 18 | Coal opens together with stone, and fires at home want it too | 3b |
+| 18 | Coal opens together with stone. **Decided:** fires at home may burn it, as a comfort | 3b |
 | 19 | What a mount changes: aim, reach, recoil, magazines | 4b |
 | 20 | The other changes to the turret ladder and the answers to the weapon clashes | 4b |
-| 21 | If he picks the monorail: its slopes, speed, pylon cost, hoist, and that machines go for the pylons when players ride | 3c |
+| 21 | The monorail's slopes, speed, pylon cost, hoist, and that machines go for the pylons when players ride | 3c |
 | 22 | Turret fuel: burn time per load, 2 loads at most, half speed of turning and firing on logs, no fuel when held | 4b |
 | 23 | How the demand rule is kept fair, and where wood walls and wood fires fall short | 3a |
 
-**Asked above:** 1, 7, 10 and the home part of 18. They shape everything after them. The rest can wait until he has driven a grey sled.
+**The rest** can wait until he has driven a grey sled.

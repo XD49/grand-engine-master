@@ -7,36 +7,36 @@
 1. **Trips are the wrong test for wood.** Every wood building here fits in one pack. A full free pack holds 245 sticks.
 2. **The real cost is chopping.** One big tree takes about 3.9 minutes and gives 48 sticks. That is my sum from the code's numbers, not a timed run.
 3. **Splitting at the tree makes hauling logs pointless for building.** A log weighs 200. The 8 sticks inside it weigh 16. Logs still matter for fires, the turret and the sledge.
-4. **Two prices are in force and they disagree.** The director said yes to 6 sticks a wall on 12-18. The code uses 3. The Lead proposed 2 on 12-20, and I found no answer to it.
-5. **At 6 sticks the first hut does not fit in a day.** It takes 22 minutes, and the day has 20 minutes of light.
+4. **The first hut takes more than half the light** at the decided price: 11.6 of 20 minutes. With a tree far off, or a fight, there is little left of the day.
+5. **The stairs were not on his card.** The 3 sticks are the code's price, and I keep it.
 6. **The stone wall cannot be built today.** Mining is not designed. Its price is for later.
 7. **The fence box has no price of its own.** The 12-20 park note says a floor resting on walls replaced it. I priced the same shape from walls and floors.
 8. **The hut is for day two, not the crash day.** Decided 12-22: the first night is the wreck, and trees come on day two.
-9. **50 m to the trees is the Lead's test distance, not a measured one.** The code's default is 125 to 145 m. At 130 m each row in section 3 grows by 1.6 minutes.
+9. **50 m to the trees is the Lead's test distance, not a measured one.** The code's default is 125 to 145 m. At 130 m the hut takes 13 minutes.
 
 ## 2. The table
 
 Weights are on the 500 scale: stick 2, kindling 0.5, loose stone 2, stone block 20. The kit takes 9, so 491 is free. A trip is 50 m out and 50 m back, about 1 minute in 0.2 m of snow.
 
-| | **Cost (my pick)** | In the code today | Weight | **Trips, full pack** | One full pack builds |
+| | **Cost** | In the code today | Weight | **Trips, full pack** | One full pack builds |
 |---|---|---|---|---|---|
 | **Campfire** | 3 loose stones, 2 sticks, 3 kindling | Stone slab: 3 stones. The fire: any wood | 11.5 | **1** | 42 |
 | **Bench** | 12 sticks | 12 sticks | 24 | **1** | 20 |
-| **Lean-to** | 24 sticks | 21 long pieces, up to 2.4 m | 48 | **1** | 10 |
-| **Wood wall piece** | 2 sticks | 3 | 4 | **1** | 122 |
-| **Floor or roof piece** | 1 stick | 2 | 2 | **1** | 245 |
-| **Stairs** | 2 sticks | 3 | 4 | **1** | 122 |
-| **Fence box, 2x2** | 12 sticks (4 walls, 4 floors) | 20, from its pieces | 24 | **1** | 20 |
+| **Lean-to** | 24 sticks (decided) | 21 long pieces, up to 2.4 m | 48 | **1** | 10 |
+| **Wood wall piece** | 3 sticks (decided) | 3 | 6 | **1** | 81 |
+| **Floor or roof piece** | 2 sticks (decided) | 2 | 4 | **1** | 122 |
+| **Stairs** | 3 sticks (the code's price) | 3 | 6 | **1** | 81 |
+| **Fence box, 2x2** | 20 sticks (4 walls, 4 floors) | 20, from its pieces | 40 | **1** | 12 |
 | **Stone wall piece** | 3 stone blocks | Not built | 60 | **1** | 8 |
 
 **Bigger things made of these**
 
 | | Cost | Weight | Trips |
 |---|---|---|---|
-| **First hut** (section 3) | 60 sticks | 120 | 1 |
-| **Wood wall, 10 m long, 2 high** | 40 sticks | 80 | 1 |
+| **First hut** (section 3) | 98 sticks | 196 | 1 |
+| **Wood wall, 10 m long, 2 high** | 60 sticks | 120 | 1 |
 | **Stone wall, 10 m long, 2 high** | 60 blocks | 1200 | **3** |
-| **The hut with stone walls** | 66 blocks, 16 sticks | 1352 | **3** |
+| **The hut with stone walls** | 66 blocks, 32 sticks | 1384 | **3** |
 
 **So wood costs chopping, and stone costs hauling.** That gives the sledge a building job, and stone a different feel from wood.
 
@@ -44,20 +44,23 @@ Weights are on the 500 scale: stick 2, kindling 0.5, loose stone 2, stone block 
 
 **The hut:** 4x4 cells outside, 2 walls high, one doorway, a roof. That is 22 wall pieces and 16 roof pieces. Inside it is about 2.6 x 2.6 m.
 
-The sum adds the bench and the campfire. Trees are 50 m away.
+The sum adds the bench, the campfire and the stone axes he wears out. Trees are 50 m away.
 
-| Price: wall / floor | Sticks | Big trees | Stone axes used | Time | Share of the 20 min of light |
-|---|---|---|---|---|---|
-| **6 / 6** (12-18) | 243 | 5.1 | 5 | 22 min | 109% |
-| **3 / 2** (code) | 113 | 2.4 | 3 | 11 min | 57% |
-| **2 / 1** (Lead 12-20, my pick) | 75 | 1.6 | 2 | **8 min** | **41%** |
+| | Hut at **3 a wall, 2 a floor** (decided) |
+|---|---|
+| **Sticks** | 98 hut, 12 bench, 3 campfire, 3 for axes: **116** |
+| **Big trees** | 2.4 |
+| **Stone axes used** | 3, each 1 stick and 1 stone |
+| **Chopping** | 9.3 min |
+| **Walking and placing** | 2.3 min |
+| **In all** | **11.6 min, 58% of the light** |
+| **With the trees at 130 m** | 13 min, 66% |
 
-- **Why 2 / 1.** Under half the light goes to the hut. The rest is left for food, firewood and one look around.
-- **3 / 2 also fits,** and takes a bit more than half the light. It is the choice if 2 / 1 plays too easy.
-- **A 6x6 floor on four poles, two high,** costs 52 sticks at 2 / 1, 96 at 3 / 2 and 264 at 6 / 6. He asked for prices that let us "build a lot of cool things".
-- **Sticks found on the ground** are not counted. They make every row a little shorter.
-- **Each new axe costs 1 stick and 1 stone.** Making them is not in the time.
-- **The time has no fights, no firewood and no search for the tree.**
+- **What is left:** about 7 to 8 minutes of light for food, firewood and one look around.
+- **Not in the time:** fights, firewood, looking for the tree and the moment it takes to make an axe.
+- **Sticks found on the ground** are not counted. They make it a little shorter.
+- **A 6x6 floor on four poles, two high,** costs 96 sticks: 2 big trees, 8 minutes of chopping.
+- **The prices he did not take:** 6 and 6 is 22 minutes, 2 and 1 is 8. (Both without the axes' sticks.)
 
 **The lean-to stays the quick one.** 24 sticks is half a tree, about 2 minutes of chopping. It blocks wind on one side only.
 
@@ -65,13 +68,13 @@ The sum adds the bench and the campfire. Trees are 50 m away.
 
 | | |
 |---|---|
-| **Decided** | Three kinds of wood: log, stick, kindling. 6 sticks a wall, floor or roof cell (Lead's first number, his yes on 12-18). 1 m of log gives 8 sticks. 1 stick gives 3 kindling. A stack is 50. The slab goes under the fire. Wood wall first, stone later. Stair shape and floor reach. The bench costs sticks |
-| **In the code, never confirmed by the director as a price** | Bench 12. Slab 3 stones. Wall 3, floor 2, stairs 3 |
-| **Lead's proposal, not answered** | Wall 2, floor 1, stairs 2 |
-| **Mine** | Lean-to 24 sticks. Campfire's 2 sticks and 3 kindling. 3 blocks a stone wall piece. Every time in section 3 |
+| **Decided, 24 Dec** | **3 sticks a wall, 2 a floor or roof.** This replaces the 6 of 18 Dec. **Lean-to from 24 sticks. He may split logs at the tree and carry only sticks** |
+| **Decided before** | Three kinds of wood: log, stick, kindling. 1 m of log gives 8 sticks. 1 stick gives 3 kindling. A stack is 50. The slab goes under the fire. Wood wall first, stone later. Stair shape and floor reach. The bench costs sticks |
+| **In the code, never confirmed by the director as a price** | Bench 12. Slab 3 stones. Stairs 3 |
+| **Mine** | Campfire's 2 sticks and 3 kindling. 3 blocks a stone wall piece. Every time in section 3 |
 
 - **The campfire price never blocks a fire.** Loose wood and a match still burn anywhere. The stones only make it a camp with a building grid.
-- **The lean-to price changes something decided on 12-12:** it was a shelter filled with real pieces of wood. Long poles are no longer a kind of wood, so sticks are the simple way.
+- **The lean-to price replaces a decision of 12-12:** it was a shelter filled with real pieces of wood. Long poles are no longer a kind of wood, so sticks are the simple way.
 
 ## 5. How the time was counted
 
@@ -89,6 +92,4 @@ The sum adds the bench and the campfire. Trees are 50 m away.
 
 ## 7. Questions for the director
 
-1. **Wall 2 sticks and floor 1, in place of the 6 and 6 of 12-18? And stairs 2?** My pick: yes. The first hut then takes a bit under half the light of one day.
-2. **Lean-to from 24 sticks, in place of long poles?** My pick: yes. One kind of wood for all building.
-3. **May he split logs at the tree and carry only sticks?** My pick: yes. Wood then costs chopping, and stone is the heavy one.
+Nothing is open on this page. He answered all three on 24 December.

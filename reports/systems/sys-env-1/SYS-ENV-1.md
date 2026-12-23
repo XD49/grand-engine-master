@@ -2,14 +2,14 @@
 
 Systems, 12-23. **Approved by the director, 12-23: the ice and water plan, and the five answers in section 8.** The blue flame is only an idea for later (section 8a). The *start* numbers are still to be tuned in play. The new rules here are not built. The phone sheet is `SYS-ENV-1_sheet.png`. The sums are in `sums.py`.
 
-**Changed since the approval (12-24): weights on ice add up over 8 m, not 2 m.** The director has not seen this change yet.
+**Changed since the approval, and approved too (24 Dec): weights on ice add up over 8 m, not 2 m.**
 - **Why:** machines walk spread out. In the ice playground, 20 of them broke the river ice in 0 of 8 crossings at 6 m, and in 8 of 8 at 8 m. (Later full runs: 7 of 8, and 31 of 32 twice.)
 - **What stays:** how much ice holds. River ice still breaks at 14 small machines.
 - **The bad side:** at a thin edge, one small machine within 4 m of him now breaks the ice under both, even with an empty pack (140 kg on ice that holds 126). At 2 m it had to stand right beside him.
 - **Two players break it too.** Within 4 m of each other, with empty packs, they are 160 kg on that same edge.
 - **A loaded sled crosses that edge only alone.** It is 120 of the 126 kg. With one small machine within 4 m, the ice breaks. A sledge in tow adds to it too, but its weight on ice is not set yet.
 - **On today's edge, none of these breaks the ice.** They count for the 6 cm edge of this plan. The game's edge is still 7.5 cm, which holds 197 kg.
-- **My view:** keep 8 m. Without it the trap does not work. It is a slider, from 2 to 12, to try in play.
+- **8 m stays the start value.** Without it the trap does not work. It is a slider, from 2 to 12, to try in play.
 - **Also found:** a breaker that charges over the river ice is across before it breaks. A walking one goes through.
 
 - The order is already decided (12-23): ice and water first, falling stone next, oil last. This page follows it.

@@ -16,12 +16,12 @@ def train(x,y): R(x-60,y-34,x-4,y-6,INK,4); R(x-24,y-50,x-4,y-30,INK,3); R(x+4,y
 def q(n,ask,ans,cost,h,draw):
     global y
     y=P(40,y,n+". "+ask,31,1000,INK,True)+6; R(30,y,1050,y+h,TILE); draw(y); y+=h+10
-    y=P(40,y,"My answer: "+ans,29,1000,WARM,True); y=P(40,y,"The price: "+cost,27,1000,DIM)+26
+    y=P(40,y,"Decided: "+ans,29,1000,WARM,True); y=P(40,y,"The price: "+cost,27,1000,DIM)+26
 T(40,26,"Vehicles: what is left to decide",50,INK,True)
-y=P(40,96,"Five questions now. The rest can wait, or I would just do it.",29,1000,DIM)+14
+y=P(40,96,"You said yes to the first five on 24 December. The rest can wait.",29,1000,DIM)+14
 R(30,y,1050,y+302,TILE); T(56,y+12,"The risks",32,RED,True); y+=60
 bl(("You have not driven anything yet. The answers come without feel.","The hauler gets stuck pulling the sledge up 12 degrees. It needs more pull.","Most answers need coal, and coal mining is not designed.","Before the monorail, no vehicle climbs a mountain.","How much of the map a sled can reach is not measured."),RED); y+=36
-H1("Decide now")
+H1("Decided")
 def d1(t):
     g=t+290; L([(50,g),(400,g)],5,SNOW); L([(60,g-6),(340,g-6)],4,GREY); train(190,g-6); G([(340,g),(400,g-96),(400,g)],SNOW)
     T(56,t+16,"Ground train",29,INK,True); T(56,t+54,"Nearly flat ground only",26,DIM)
