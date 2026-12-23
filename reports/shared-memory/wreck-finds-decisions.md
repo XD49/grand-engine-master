@@ -15,3 +15,5 @@ metadata:
 Kept items: coat, tin of food, matches, flare, blanket, ammo case, first craft = ammo at the bench (1 powder + 1 metal = 45 rounds).
 
 **How to apply:** nothing is built yet; searchable crash bodies and the items go to the crash-site coder after food is decided. Known bug to route: machine scrap and soldiers' cloth share the item id "scrap" (SwarmLife.cs:525, FrozenDead.cs:105).
+
+**12-23, minutes later, food DECIDED simpler:** director rejected the Lead's "carried heat" idea: "I think it is too complicate. I think we just need to eat at the fire only. Dont need to carry hot food." Rule: tins are eaten only at a burning fire; eating gives one fed-and-warm state (warmth + faster stamina return) for a set time; no item heat, no slots, no hunger bar. Systems specs the numbers (SYS-FOOD-1). Lesson for the Lead: he wants the simplest rule that ties to the fire; do not add tracking systems (see [[fire-easy-juggling-hard]], [[one-point-per-sentence]]). A flask for one hot drink = possible later gear, not now.
