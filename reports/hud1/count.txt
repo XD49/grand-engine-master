@@ -1,0 +1,60 @@
+scene | Play | inputs | cameras of the player | new body | old body | ears | one HUD | lit by others, with test panels | without (` pressed) | where | canvases | OnGUI
+Survival_Playground | 1 | 1 | 1 | 1 | 0 | 1 | 0 | 187857 | 41227 | (x:430, y:17, width:857, height:996) | Inventory (PLAY-INV-1) | FloorTune, FreeClimbLine, MoveRig, PlaygroundFood, PlaygroundFreeClimb, PlaygroundHost, PlaygroundPack
+   ok   Survival_Playground, Play 1: one player with the new body
+   FAIL Survival_Playground, Play 1: one HUD and nobody else draws over the world
+Survival_Playground | 2 | 1 | 1 | 1 | 0 | 1 | 0 | 187857 | 41227 | (x:430, y:17, width:857, height:996) | Inventory (PLAY-INV-1) | FloorTune, FreeClimbLine, MoveRig, PlaygroundFood, PlaygroundFreeClimb, PlaygroundHost, PlaygroundPack
+   ok   Survival_Playground, Play 2: one player with the new body
+   FAIL Survival_Playground, Play 2: one HUD and nobody else draws over the world
+Survival_Loop | 1 | 1 | 1 | 0 | 1 | 1 | 0 | 68825 | 68825 | (x:30, y:532, width:1866, height:499) | Wood fire HUD, Snow HUD, Inventory HUD (LOOP-D) | AnimRig, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, HoldRig, LoopRig, MoveRig, NightHealth, PlayLog, TerrainOne, WoodAxe
+   FAIL Survival_Loop, Play 1: one player with the new body
+   FAIL Survival_Loop, Play 1: one HUD and nobody else draws over the world
+Survival_Loop | 2 | 1 | 1 | 0 | 1 | 1 | 0 | 68825 | 68825 | (x:30, y:532, width:1866, height:499) | Inventory HUD (LOOP-D), Snow HUD, Wood fire HUD | AnimRig, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, HoldRig, LoopRig, MoveRig, NightHealth, PlayLog, TerrainOne, WoodAxe
+   FAIL Survival_Loop, Play 2: one player with the new body
+   FAIL Survival_Loop, Play 2: one HUD and nobody else draws over the world
+Survival_SiegePlay | 1 | 1 | 1 | 0 | 1 | 1 | 0 | 82654 | 82654 | (x:15, y:525, width:1881, height:541) | Wood fire HUD, Inventory HUD (LOOP-D), Snow HUD | AnimRig, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, GridBuild, HoldRig, LoopGun, LoopRig, MoveRig, NightHealth, SwarmLife, SwarmPlay, ToolBar, TrunkRig, WoodAxe
+   FAIL Survival_SiegePlay, Play 1: one player with the new body
+   FAIL Survival_SiegePlay, Play 1: one HUD and nobody else draws over the world
+Survival_SiegePlay | 2 | 1 | 1 | 0 | 1 | 1 | 0 | 82654 | 82654 | (x:15, y:525, width:1881, height:541) | Inventory HUD (LOOP-D), Wood fire HUD, Snow HUD | AnimRig, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, GridBuild, HoldRig, LoopGun, LoopRig, MoveRig, NightHealth, SwarmLife, SwarmPlay, ToolBar, TrunkRig, WoodAxe
+   FAIL Survival_SiegePlay, Play 2: one player with the new body
+   FAIL Survival_SiegePlay, Play 2: one HUD and nobody else draws over the world
+Survival_BuildPlay | 1 | 1 | 1 | 0 | 1 | 1 | 0 | 71829 | 71829 | (x:10, y:532, width:1886, height:520) | Inventory HUD (LOOP-D), Wood fire HUD, Snow HUD | AnimRig, BuildPlayRules, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, HoldRig, LoopRig, MoveRig, NightHealth, ToolBar, TrunkRig, WoodAxe
+   FAIL Survival_BuildPlay, Play 1: one player with the new body
+   FAIL Survival_BuildPlay, Play 1: one HUD and nobody else draws over the world
+Survival_BuildPlay | 2 | 1 | 1 | 0 | 1 | 1 | 0 | 71829 | 71829 | (x:10, y:532, width:1886, height:520) | Inventory HUD (LOOP-D), Wood fire HUD, Snow HUD | AnimRig, BuildPlayRules, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, HoldRig, LoopRig, MoveRig, NightHealth, ToolBar, TrunkRig, WoodAxe
+   FAIL Survival_BuildPlay, Play 2: one player with the new body
+   FAIL Survival_BuildPlay, Play 2: one HUD and nobody else draws over the world
+Survival_GridPlay | 1 | 1 | 1 | 0 | 1 | 1 | 0 | 81836 | 81836 | (x:10, y:525, width:1886, height:527) | Wood fire HUD, Inventory HUD (LOOP-D), Snow HUD | AnimRig, BuildPlayRules, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, GridBuild, HoldRig, LoopGun, LoopRig, MoveRig, NightHealth, ToolBar, TrunkRig, WoodAxe
+   FAIL Survival_GridPlay, Play 1: one player with the new body
+   FAIL Survival_GridPlay, Play 1: one HUD and nobody else draws over the world
+Survival_GridPlay | 2 | 1 | 1 | 0 | 1 | 1 | 0 | 81836 | 81836 | (x:10, y:525, width:1886, height:527) | Inventory HUD (LOOP-D), Snow HUD, Wood fire HUD | AnimRig, BuildPlayRules, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, GridBuild, HoldRig, LoopGun, LoopRig, MoveRig, NightHealth, ToolBar, TrunkRig, WoodAxe
+   FAIL Survival_GridPlay, Play 2: one player with the new body
+   FAIL Survival_GridPlay, Play 2: one HUD and nobody else draws over the world
+Survival_GunPlay | 1 | 1 | 1 | 0 | 1 | 1 | 0 | 80590 | 81770 | (x:10, y:525, width:1886, height:527) | Snow HUD, Wood fire HUD, Inventory HUD (LOOP-D) | AnimRig, BuildPlayRules, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, HoldRig, LoopGun, LoopRig, MoveRig, NightHealth, ToolBar, TrunkRig, WoodAxe
+   FAIL Survival_GunPlay, Play 1: one player with the new body
+   FAIL Survival_GunPlay, Play 1: one HUD and nobody else draws over the world
+Survival_GunPlay | 2 | 1 | 1 | 0 | 1 | 1 | 0 | 80588 | 81770 | (x:10, y:525, width:1886, height:527) | Inventory HUD (LOOP-D), Wood fire HUD, Snow HUD | AnimRig, BuildPlayRules, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, HoldRig, LoopGun, LoopRig, MoveRig, NightHealth, ToolBar, TrunkRig, WoodAxe
+   FAIL Survival_GunPlay, Play 2: one player with the new body
+   FAIL Survival_GunPlay, Play 2: one HUD and nobody else draws over the world
+GATE FAILED (22 lines)
+   FAIL Survival_Playground, Play 1: one HUD and nobody else draws over the world
+   FAIL Survival_Playground, Play 2: one HUD and nobody else draws over the world
+   FAIL Survival_Loop, Play 1: one player with the new body
+   FAIL Survival_Loop, Play 1: one HUD and nobody else draws over the world
+   FAIL Survival_Loop, Play 2: one player with the new body
+   FAIL Survival_Loop, Play 2: one HUD and nobody else draws over the world
+   FAIL Survival_SiegePlay, Play 1: one player with the new body
+   FAIL Survival_SiegePlay, Play 1: one HUD and nobody else draws over the world
+   FAIL Survival_SiegePlay, Play 2: one player with the new body
+   FAIL Survival_SiegePlay, Play 2: one HUD and nobody else draws over the world
+   FAIL Survival_BuildPlay, Play 1: one player with the new body
+   FAIL Survival_BuildPlay, Play 1: one HUD and nobody else draws over the world
+   FAIL Survival_BuildPlay, Play 2: one player with the new body
+   FAIL Survival_BuildPlay, Play 2: one HUD and nobody else draws over the world
+   FAIL Survival_GridPlay, Play 1: one player with the new body
+   FAIL Survival_GridPlay, Play 1: one HUD and nobody else draws over the world
+   FAIL Survival_GridPlay, Play 2: one player with the new body
+   FAIL Survival_GridPlay, Play 2: one HUD and nobody else draws over the world
+   FAIL Survival_GunPlay, Play 1: one player with the new body
+   FAIL Survival_GunPlay, Play 1: one HUD and nobody else draws over the world
+   FAIL Survival_GunPlay, Play 2: one player with the new body
+   FAIL Survival_GunPlay, Play 2: one HUD and nobody else draws over the world

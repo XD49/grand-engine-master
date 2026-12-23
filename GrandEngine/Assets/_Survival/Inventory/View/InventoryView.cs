@@ -13,7 +13,7 @@ namespace GE.Survival.Inventory
     // A click outside with a stack picked drops it (Dropped). Nothing leaves its place before the second click: closing loses nothing.
     public sealed class InventoryView : MonoBehaviour
     {
-        public const float Cell = 60f, Pitch = 66f, PlateTop = 381f, Pad = 16f, Head = 50f, BarTop = 953f, WearPx = 4f;
+        public const float Cell = 60f, Pitch = 66f, PlateTop = 381f, Pad = 16f, Head = 50f, WearPx = 4f;
         const int Cols = 10;
         /// <summary>What a point of the screen is, when it is no place</summary>
         public const int OnPlate = -1, Outside = -2;
@@ -25,6 +25,8 @@ namespace GE.Survival.Inventory
         public bool Open { get; private set; }
         /// <summary>The bar stands this much higher, screen px (something else is at the bottom of the screen)</summary>
         public float LiftPx;
+        /// <summary>One place of the bar, from one to the next, and the bar's top, px at 1080; set before Begin (the one HUD has its own)</summary>
+        public float BarCell = Cell, BarPitch = Pitch, BarTop = 953f;
         /// <summary>Written at the right of the pack's title (the weight), and whether it stands out</summary>
         public string Aside = "";
         public bool AsideLoud;
@@ -48,6 +50,8 @@ namespace GE.Survival.Inventory
         }
         readonly List<Place> places = new List<Place>();
         Canvas hud;
+        // the canvas' own, or a part of the one HUD's canvas
+        RectTransform root;
         RectTransform barRoot, packRoot, dim;
         Text title, aside;
         Font font;
@@ -56,11 +60,12 @@ namespace GE.Survival.Inventory
         static readonly Color plate = C(14, 16, 19, 0.9f), edge = C(96, 104, 114, 0.8f), pale = C(190, 208, 224), ink = C(228, 234, 240), chosen = C(228, 234, 240), moving = C(232, 138, 40);
         static Color C(int r, int g, int b, float a = 1f) => new Color(r / 255f, g / 255f, b / 255f, a);
 
-        public void Begin(Inv inv, Font type)
+        /// <summary>into: the one HUD's canvas (1080 px high); none: a canvas of its own</summary>
+        public void Begin(Inv inv, Font type, RectTransform into = null)
         {
             Inv = inv;
             font = type ? type : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Make();
+            Make(into);
             Show(false);
         }
         public void Show(bool open)
@@ -71,8 +76,14 @@ namespace GE.Survival.Inventory
             dim.gameObject.SetActive(open);
         }
         /// <summary>The whole view, bar and all</summary>
-        public void Visible(bool on) => hud.enabled = on;
-        public bool IsVisible => hud && hud.enabled;
+        public void Visible(bool on)
+        {
+            if (hud) hud.enabled = on;
+            else root.gameObject.SetActive(on);
+        }
+        public bool IsVisible => hud ? hud.enabled : root && root.gameObject.activeSelf;
+        /// <summary>Over everything drawn in the same canvas</summary>
+        public void ToFront() => root.SetAsLastSibling();
         void Unpick()
         {
             Picked = -1;
@@ -83,12 +94,12 @@ namespace GE.Survival.Inventory
         static float U => Screen.height / 1080f;
         int Rows => Mathf.CeilToInt(Inv.PackSlots / (float)Cols);
         float Wide => Cols * Pitch - (Pitch - Cell);
-        float BarWide => Inv.BarSlots * Pitch - (Pitch - Cell);
+        float BarWide => Inv.BarSlots * BarPitch - (BarPitch - BarCell);
         // from the middle of the screen, from its top, px at 1080
         Rect PlateAt => new Rect(-Wide * 0.5f - Pad, PlateTop, Wide + 2f * Pad, Head + Rows * Pitch - (Pitch - Cell) + Pad);
         Rect CellAt(int i)
         {
-            if (i < Inv.BarSlots) return new Rect(-BarWide * 0.5f + i * Pitch, BarTop - LiftPx / U, Cell, Cell);
+            if (i < Inv.BarSlots) return new Rect(-BarWide * 0.5f + i * BarPitch, BarTop - LiftPx / U, BarCell, BarCell);
             int k = i - Inv.BarSlots;
             return new Rect(-Wide * 0.5f + k % Cols * Pitch, PlateTop + Head + k / Cols * Pitch, Cell, Cell);
         }
@@ -111,7 +122,7 @@ namespace GE.Survival.Inventory
             for (int i = 0; i < Inv.Size; i++)
                 if ((Open || i < Inv.BarSlots) && PlaceRect(i).Contains(p)) return i;
             if (Open && PlateRect.Contains(p)) return OnPlate;
-            var bar = OnScreen(new Rect(-BarWide * 0.5f, BarTop - LiftPx / U, BarWide, Cell));
+            var bar = OnScreen(new Rect(-BarWide * 0.5f, BarTop - LiftPx / U, BarWide, BarCell));
             if (bar.Contains(p)) return OnPlate;
             var l = LeftRoom;
             return new Rect(l.x * U, l.y * U, l.width * U, l.height * U).Contains(p) ? OnPlate : Outside;
@@ -173,7 +184,20 @@ namespace GE.Survival.Inventory
         }
 
         // ---- the drawing ----
-        void Make()
+        void Make(RectTransform into)
+        {
+            if (into)
+            {
+                root = new GameObject("bar and pack").AddComponent<RectTransform>();
+                root.SetParent(into, false);
+                root.anchorMin = Vector2.zero;
+                root.anchorMax = Vector2.one;
+                root.sizeDelta = Vector2.zero;
+            }
+            else OwnCanvas();
+            Fill();
+        }
+        void OwnCanvas()
         {
             hud = new GameObject("Inventory (PLAY-INV-1)").AddComponent<Canvas>();
             hud.transform.SetParent(transform, false);
@@ -183,7 +207,11 @@ namespace GE.Survival.Inventory
             cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             cs.referenceResolution = new Vector2(1920f, 1080f);
             cs.matchWidthOrHeight = 1f;
-            dim = Box(hud.transform, "darker world", C(0, 0, 0, 0.55f)).rectTransform;
+            root = (RectTransform)hud.transform;
+        }
+        void Fill()
+        {
+            dim = Box(root, "darker world", C(0, 0, 0, 0.55f)).rectTransform;
             dim.anchorMin = Vector2.zero;
             dim.anchorMax = Vector2.one;
             dim.sizeDelta = Vector2.zero;
@@ -201,7 +229,7 @@ namespace GE.Survival.Inventory
         RectTransform Group(string n)
         {
             var r = new GameObject(n).AddComponent<RectTransform>();
-            r.SetParent(hud.transform, false);
+            r.SetParent(root, false);
             r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 1f);
             r.sizeDelta = Vector2.zero;
             return r;
@@ -234,9 +262,9 @@ namespace GE.Survival.Inventory
                 key.text = ((i + 1) % 10).ToString();
             }
             o.Wear = Box(o.Rt, "wear", C(20, 20, 20, 0.9f)).rectTransform;
-            Low(o.Wear, Cell - 8f);
+            Low(o.Wear, at.width - 8f);
             o.Left = Box(o.Rt, "left", ink).rectTransform;
-            Low(o.Left, Cell - 8f);
+            Low(o.Left, at.width - 8f);
             return o;
         }
         static void Low(RectTransform r, float wide)
@@ -299,7 +327,7 @@ namespace GE.Survival.Inventory
 
         void LateUpdate()
         {
-            if (Inv == null || !hud) return;
+            if (Inv == null || !root) return;
             aside.text = Aside;
             aside.color = AsideLoud ? moving : ink;
             barRoot.anchoredPosition = new Vector2(0f, LiftPx / U);
@@ -326,7 +354,7 @@ namespace GE.Survival.Inventory
                 bool worn = w != null && !w.Full;
                 o.Wear.gameObject.SetActive(worn);
                 o.Left.gameObject.SetActive(worn);
-                if (worn) Low(o.Left, (Cell - 8f) * w.Share);
+                if (worn) Low(o.Left, (CellAt(i).width - 8f) * w.Share);
             }
         }
     }
