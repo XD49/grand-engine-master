@@ -73,6 +73,10 @@ namespace GE.Survival.Swarm
         // the carried core first, else the most thawed (only a lit fire thaws), else the first one armed. Waves come only from a thawing or carried one.
         public static readonly List<SwarmSleeper> All = new List<SwarmSleeper>();
         static SwarmSleeper claimant; static System.Func<float, float, bool> baseBlocked; static SwarmRig blockRig;
+        // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play:
+        // the last wave's cueUntil held the next Play's first cues back
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; }
         void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); }
         // SWARM-5: a scene saved with the old defaults (200 alive, 600 in all, waves 4-40, groups of 12) gets the new ones; a value
         // someone set by hand stays (the scene file is not touched)
@@ -277,8 +281,8 @@ namespace GE.Survival.Swarm
         // a wave: split into groups of at most groupMax, the groups shared round up to sidesMax sides (a big wave comes from
         // several sides at once); clumps and lines by turns
         // FIRST-RAID-1b (Lead 12-20): a cue where a wave comes from (Sound's wave_cue_legs; the horn behind the Alt+T switch); one at a time
-        public static bool WaveHorn; static float cueUntil = -99f;
-        void Cue(Vector3 at) { if (Time.time < cueUntil) return; cueUntil = Time.time + 8f; Sfx.Play(WaveHorn ? "wave_cue_horn" : "wave_cue_legs", at + Vector3.up, 1f); }
+        public static bool WaveHorn; static float cueUntil = -99f; public int Cues { get; private set; } // read-out (gates)
+        void Cue(Vector3 at) { if (Time.time < cueUntil) return; cueUntil = Time.time + 8f; Cues++; Sfx.Play(WaveHorn ? "wave_cue_horn" : "wave_cue_legs", at + Vector3.up, 1f); }
         int SpawnWave(int n, Vector3 player)
         {
             var S = settings; int groups = Mathf.Max(1, Mathf.CeilToInt(n / (float)Mathf.Max(1, S.groupMax))), sides = Mathf.Clamp(groups, 1, Mathf.Max(1, S.sidesMax));

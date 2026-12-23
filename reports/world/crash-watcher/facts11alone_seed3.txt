@@ -1,0 +1,20 @@
+=== WORLD-CW-11 (real pieces: hull fire in HULL_Nose: 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 7.6 m from his place (fire point F7, 4.1 m from the hull fire); 2 site fires within 30 m not laid) alone, seed 3 ===  start 20:00; a night is 10 real minutes (one game hour = 50 s)
+  the wood rule in this world: burnSpeed 3, fuelLastsMul 3, a 1 cm piece lives 120 s x cm^1.6, flame until 15 % is left, 5000 kJ/kg; felt warmth near a fire 11 C per kW (soft cap 70), edge 2.4 + 0.74 x sqrt(kW) m
+  by that rule, one dry piece burning well: stick 2 cm x 0.7 m: 0.11 kg, starts at 3.0 kW, flames 4.5 game hours (0.4 of this night); branch 4 cm x 1 m: 0.63 kg, starts at 5.7 kW, flames 13.5 game hours (1.3 of this night); log 11 cm x 0.45 m: 2.14 kg, starts at 3.8 kW, flames 68.2 game hours (6.5 of this night); the wreck lath 1.8 cm x 1.1 m: 0.14 kg, starts at 4.6 kW, flames 3.8 game hours (0.4 of this night)
+  the hull spot: in HULL_Nose, 40.7 m from where he wakes; body shelter 0.97; the fire's place 1.3 m from him, flame shelter 0.91
+  loose cold wood about him today, within 10 / 20 / 35 m: branch 8 / 8 / 8; stick 64 / 148 / 160; twig 43 / 86 / 96; nearest stick 0.9 m, nearest loose log none; one bar place holds 10 sticks; wood over 1 m or 1.5 kg is hauled, one piece a trip
+  the site's own fires hold 8 logs (11 cm): a burning piece can be taken by its cold end (carryFire True)
+  the wreck wood: 8 laths (1.8 cm x 1.1 m, dry) at each of the site's 1 fire points; from him: F0 8 m
+  alone: the hull fire's wood is taken away; he sits in the hull with no fire, and fetches nothing
+  the fire: 2 lit laths 1.3 m from him; he goes for one more lath whenever the fire is under 5.5 kW, but never sooner than 1 game hours after the last one (SURE-CATCH: a fresh piece touching flame catches within 15 s = 18 game minutes, on hot embers within 30 s = 36 game minutes)
+  20:05  Clear, open wind 0.7 m/s, air -10.3 C | him (at the fire): shelter 0.93, wind 0.1 m/s, fire heat +32.9, feels 22.6 C, warmth +2.35/s -> warmth 100, health 100 | fire 0.0 kW, 0 seg in flame, 0 ember, 0.00 kg of wood on it, snow on it 0.00 kg, fed 0
+  20:30  Clear, open wind 0.5 m/s, air -14.6 C | him (at the fire): shelter 0.93, wind 0.1 m/s, fire heat +0.0, feels -14.6 C, warmth -1.51/s -> warmth 70, health 100 | fire 0.0 kW, 0 seg in flame, 0 ember, 0.00 kg of wood on it, snow on it 0.00 kg, fed 0
+  21:00  Clear, open wind 0.5 m/s, air -15.6 C | him (at the fire): shelter 0.93, wind 0.1 m/s, fire heat +0.0, feels -15.6 C, warmth -1.62/s -> warmth 31, health 100 | fire 0.0 kW, 0 seg in flame, 0 ember, 0.00 kg of wood on it, snow on it 0.00 kg, fed 0
+  21:30  Clear, open wind 0.5 m/s, air -16.5 C | him (at the fire): shelter 0.93, wind 0.1 m/s, fire heat +0.0, feels -16.5 C, warmth -1.72/s -> warmth 0, health 83 | fire 0.0 kW, 0 seg in flame, 0 ember, 0.00 kg of wood on it, snow on it 0.00 kg, fed 0
+  22:00  Clear, open wind 0.5 m/s, air -17.3 C | him (at the fire): shelter 0.93, wind 0.1 m/s, fire heat +0.0, feels -17.3 C, warmth -1.80/s -> warmth 0, health 17 | fire 0.0 kW, 0 seg in flame, 0 ember, 0.00 kg of wood on it, snow on it 0.00 kg, fed 0
+  !! 22:06: he is dead of cold here (health 3); the probe keeps the body alive from here, so the warmth lines below are not real
+  22:30  Clear, open wind 0.5 m/s, air -18.0 C | him (at the fire): shelter 0.93, wind 0.1 m/s, fire heat +0.0, feels -18.0 C, warmth -1.87/s -> warmth 60, health 60 (kept alive) | fire 0.0 kW, 0 seg in flame, 0 ember, 0.00 kg of wood on it, snow on it 0.00 kg, fed 0
+  (the run ends here: he is dead)
+  RESULT alone: laths fetched 0; walks one way -; walked in all 0 m; feeds missed 0
+  RESULT warmth: lowest 0 at 21:22; lowest health 3; shivering (under 45) first 20:49, 77 game minutes in all; freezing (under 25) first 21:04, 62 game minutes; warmth 0 first 21:22, 44 game minutes; dead at 22:06
+  RESULT wood at the morning (22:51): 8 laths left on the site of 8; 0.00 kg unburnt on the fire; the probe put him back in place 0 times; fed pieces put back on the fire 0 times; feet in the flame 0.0 s

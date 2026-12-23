@@ -70,14 +70,13 @@ namespace GE.Survival.Items
         Result? building; int buildAt; Transform buildHolder;
 
         // ---- install ----
-        static bool hooked;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { hooked = false; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
-            if (!hooked) { hooked = true; SceneManager.sceneLoaded += (s, m) => Attach(); }
+            SceneManager.sceneLoaded -= Loaded; SceneManager.sceneLoaded += Loaded; // a named handler: Unity keeps it into the next Play (AUDIT-STATICS-1)
             Attach();
         }
+        static void Loaded(Scene s, LoadSceneMode m) => Attach();
         public static bool SwitchedOff => Off || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-noItems") >= 0;
         static void Attach()
         {

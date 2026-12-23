@@ -233,7 +233,7 @@ namespace GE.Survival.Loop.EditorTools
             Directory.CreateDirectory(Out + "gun4");
             Time.captureFramerate = 30;
             GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
-            Check(gun.RifleRounds == 315, $"0: the siege start pack: the rifle {gun.Frames[3].Mag} + {gun.RifleMags} magazines = {gun.RifleRounds} rounds ({gun.Mags} pistol magazines, {gun.Shells} shells)");
+            /* ONE-1: the first-raid preset (on by default) starts him with 12 spare magazines, the full setup with 6; the click that locks the mouse may fire a round or two of the first */ Check(LoopGun.RifleOnly ? gun.RifleMags == 12 && gun.RifleRounds > 12 * 45 : gun.RifleRounds == 315, $"0: the siege start pack: the rifle {gun.Frames[3].Mag} + {gun.RifleMags} magazines = {gun.RifleRounds} rounds ({gun.Mags} pistol magazines, {gun.Shells} shells)");
 
             // ===== 1. the box: a slab, the box on it, his rifle magazines in and back out =====
             var me = pl.transform.position; var fwd = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized;
@@ -258,10 +258,10 @@ namespace GE.Survival.Loop.EditorTools
             }
             g.Hold(GridBuild.Piece.Box); boxAt.y = o.Valley.Ground.SurfaceHeight(boxAt.x, boxAt.z) + 0.05f;
             yield return GateInput.LookAt(cam, boxAt, 1f); yield return Frames(3); GridBuild.GateLeft = true; yield return Frames(4);
-            var box = g.Boxes.FirstOrDefault(); int carried = gun.RifleMags;
+            var box = g.Boxes.FirstOrDefault(); int carried = gun.RifleMags, box0 = box != null ? box.Rifle : 0; /* the first-raid box comes with magazines in it */
             if (box != null) { yield return GateInput.LookAt(cam, box.Root.position + Vector3.up * 0.25f, 1f); yield return Frames(3); GridBuild.GateLeft = true; yield return Frames(4); }
             g.Hold(GridBuild.Piece.None); yield return Frames(3);
-            Check(slab != null && box != null && box.Rifle == carried && gun.RifleMags == 0, $"1: the box set and filled: it holds {box?.Mags} magazines, {box?.Shells} shells, {box?.Rifle} rifle magazines (he carried {carried}); '{g.LastLine}'");
+            Check(slab != null && box != null && box.Rifle == box0 + carried && gun.RifleMags == 0, $"1: the box set and filled: it holds {box?.Mags} magazines, {box?.Shells} shells, {box?.Rifle} rifle magazines (it came with {box0}, he carried {carried}); '{g.LastLine}'");
             if (box != null)
             {
                 yield return GateInput.Tap(Key.Digit4); yield return Frames(4);

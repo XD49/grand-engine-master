@@ -1,0 +1,257 @@
+=== WORLD-CW-14 the walk budget, the fires' lives, the ship pieces, seed 1 ===  start 20:00; one game hour = 50 s real; warmth a second = 0.104 x the felt number (zero rule True); shivering under 45, freezing under 25, collapse under 10
+  F1: 7.6 m from where he wakes, 38.4 m from the hull fire, 10 pieces (log 11cm, log 11cm, log 11cm, log 11cm, branch 4cm, branch 4cm, branch 4cm, stick 2cm, stick 2cm, stick 2cm); plan: big (4 logs): to the morning
+  F2: 17.3 m from where he wakes, 36.7 m from the hull fire, 6 pieces (branch 1.2cm, branch 1.2cm, branch 1.2cm, branch 1.2cm, twig 1.2cm, twig 1.2cm); plan: small (4 pieces of 1.2 cm): flames planned to 22:00
+  F3: 22.7 m from where he wakes, 53.9 m from the hull fire, 6 pieces (branch 1.7cm, branch 1.7cm, branch 1.7cm, branch 1.7cm, stick 1.7cm, stick 1.7cm); plan: small (4 pieces of 1.7 cm): flames planned to 23:30
+  F4: 30.0 m from where he wakes, 48.8 m from the hull fire, 6 pieces (branch 2.1cm, branch 2.1cm, branch 2.1cm, branch 2.1cm, stick 2cm, stick 2cm); plan: small (4 pieces of 2.1 cm): flames planned to 01:00
+  F5: 36.9 m from where he wakes, 64.1 m from the hull fire, 5 pieces (log 11cm, log 11cm, branch 4cm, stick 2cm, stick 2cm); plan: big (2 logs): to the morning
+  F6: 28.8 m from where he wakes, 22.6 m from the hull fire, 0 pieces (); plan: none (the hull night: no site fire within 30 m of the hull fire)
+  F7: 36.9 m from where he wakes, 4.6 m from the hull fire, 0 pieces (); plan: none (the hull night: no site fire within 30 m of the hull fire)
+  F8: 62.4 m from where he wakes, 92.5 m from the hull fire, 5 pieces (log 11cm, log 11cm, branch 4cm, stick 2cm, stick 2cm); plan: big (2 logs): to the morning
+  the hull fire: 40.0 m from where he wakes; the fire he wakes by: F1
+  F1 to the other laid fires, m: F2 10 F3 18 F4 23 F5 32 F8 58; the hull fire 38
+  F2 to the other laid fires, m: F1 10 F3 17 F4 15 F5 28 F8 56; the hull fire 37
+  F3 to the other laid fires, m: F1 18 F2 17 F4 15 F5 14 F8 40; the hull fire 54
+  F4 to the other laid fires, m: F1 23 F2 15 F3 15 F5 16 F8 44; the hull fire 49
+  F5 to the other laid fires, m: F1 32 F2 28 F3 14 F4 16 F8 28; the hull fire 64
+  F8 to the other laid fires, m: F1 58 F2 56 F3 40 F4 44 F5 28; the hull fire 93
+  the ship's pieces (LD model): name: m to the nearest laid fire (which) / m from the fire he wakes by / m from the hull fire
+    ENG_Stub: 2.8 (F2) / 9.7 / 34.0
+    ENG_Nacelle: 2.8 (F3) / 20.0 / 56.5
+    HULL_Nose: 2.8 (the hull fire) / 40.7 / 2.8
+    WING_Stub: 3.8 (F2) / 9.6 / 33.1
+    PT_Loot_Nose: 6.2 (the hull fire) / 44.0 / 6.2
+    HULL_Tail: 7.4 (F5) / 36.9 / 71.0
+    HULL_Mid: 8.1 (F2) / 9.9 / 29.6
+    PT_Log_05: 8.1 (F8) / 59.1 / 94.9
+    PT_Bench: 9.1 (F1) / 9.1 / 29.3
+    PT_Log_01: 9.1 (F1) / 9.1 / 47.3
+    PT_Log_02: 9.8 (F3) / 24.8 / 62.5
+    PT_Log_06: 10.0 (F8) / 57.9 / 89.4
+    PT_Loot_Mid: 10.7 (F2) / 13.8 / 26.2
+    PT_Loot_Tail: 11.5 (F5) / 41.0 / 75.3
+    PT_Log_04: 11.7 (F8) / 68.1 / 100.3
+    WING_Piece: 11.9 (F4) / 22.0 / 38.0
+    PT_Log_03: 13.3 (F8) / 68.6 / 104.3
+    loose debris (DEB_, 48 pieces): within 10 m of a fire 31, 20 m 48, 30 m 48, 40 m 48; the farthest 18.2 m
+  the open point for the cold: 98 m from where he wakes, shelter 0.00
+  walking (W) on the snow away from the wreck: 1.85 m/s over 8 s (4 s slices: 1.83); he says he is walking; height change -1.2 m
+  running (W + Shift) on the snow away from the wreck: 2.92 m/s over 22 s (4 s slices: 2.98 2.91 2.91 2.91 2.91); he says he is walking; height change -0.3 m
+  20:45  Clear, open wind 0.5 m/s, air -15.0 C
+      in the open: feels -15.0 C (wind on him 0.5, shelter 0.00): loses 1.56/s: shivering after 35 s = 65 m walking / 103 m running one way (half that out and back); freezing after 48 s = 89 / 140 m; warmth 0 after 64 s = 118 / 187 m
+      where he wakes: feels 16.6 C (fire heat +31.6, shelter 0.85): warmth +1.72/s | his place in the hull: feels 18.1 C (fire heat +33.1, shelter 0.93): warmth +1.88/s
+      F1 40.3 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 97 %); at 1.3 m: fire heat +32.3, feels 17.3 C, warmth +1.79/s (from shivering 45 to full in 31 s, from 0 in 56 s); warm to 14.0 m; light reach 19.1 m, strength 31.7
+      F2 11.3 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 56 %); at 1.3 m: fire heat +32.1, feels 17.0 C, warmth +1.77/s (from shivering 45 to full in 31 s, from 0 in 56 s); warm to 14.0 m; light reach 10.1 m, strength 11.2
+      F3 14.9 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 73 %); at 1.3 m: fire heat +32.4, feels 17.4 C, warmth +1.81/s (from shivering 45 to full in 30 s, from 0 in 55 s); warm to 14.0 m; light reach 11.6 m, strength 14.0
+      F4 16.7 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 81 %); at 1.3 m: fire heat +32.2, feels 17.2 C, warmth +1.79/s (from shivering 45 to full in 31 s, from 0 in 56 s); warm to 14.0 m; light reach 12.3 m, strength 15.8
+      F5 18.6 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 97 %); at 1.3 m: fire heat +32.6, feels 17.5 C, warmth +1.82/s (from shivering 45 to full in 30 s, from 0 in 55 s); warm to 14.0 m; light reach 13.0 m, strength 15.1
+      F8 18.8 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 97 %); at 1.3 m: fire heat +32.6, feels 17.5 C, warmth +1.82/s (from shivering 45 to full in 30 s, from 0 in 55 s); warm to 5.5 m; light reach 13.0 m, strength 16.9
+      the hull fire (unfed): at 1.3 m fire heat +33.2, feels 18.2 C, warmth +1.89/s; warm to 4.5 m; light reach 8.5 m, strength 8.3
+  21:00  Clear, open wind 0.5 m/s, air -15.5 C
+      in the open: feels -15.5 C (wind on him 0.5, shelter 0.00): loses 1.62/s: shivering after 34 s = 63 m walking / 99 m running one way (half that out and back); freezing after 46 s = 86 / 136 m; warmth 0 after 62 s = 115 / 181 m
+      where he wakes: feels 16.0 C (fire heat +31.6, shelter 0.85): warmth +1.67/s | his place in the hull: feels 17.5 C (fire heat +33.0, shelter 0.93): warmth +1.82/s
+      F1 39.8 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 96 %); at 1.3 m: fire heat +32.3, feels 16.8 C, warmth +1.74/s (from shivering 45 to full in 32 s, from 0 in 57 s); warm to 14.0 m; light reach 18.9 m, strength 30.3
+      F2 10.1 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 45 %); at 1.3 m: fire heat +32.0, feels 16.5 C, warmth +1.71/s (from shivering 45 to full in 32 s, from 0 in 58 s); warm to 14.0 m; light reach 9.5 m, strength 11.1
+      F3 14.1 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 66 %); at 1.3 m: fire heat +32.4, feels 16.9 C, warmth +1.76/s (from shivering 45 to full in 31 s, from 0 in 57 s); warm to 14.0 m; light reach 11.3 m, strength 14.2
+      F4 16.2 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 76 %); at 1.3 m: fire heat +32.2, feels 16.7 C, warmth +1.73/s (from shivering 45 to full in 32 s, from 0 in 58 s); warm to 14.0 m; light reach 12.1 m, strength 15.0
+      F5 18.4 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 96 %); at 1.3 m: fire heat +32.6, feels 17.1 C, warmth +1.77/s (from shivering 45 to full in 31 s, from 0 in 56 s); warm to 14.0 m; light reach 12.9 m, strength 15.1
+      F8 18.5 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 96 %); at 1.3 m: fire heat +32.6, feels 17.1 C, warmth +1.77/s (from shivering 45 to full in 31 s, from 0 in 56 s); warm to 5.5 m; light reach 12.9 m, strength 17.1
+      the hull fire (unfed): at 1.3 m fire heat +33.1, feels 17.6 C, warmth +1.83/s; warm to 4.5 m; light reach 8.3 m, strength 7.5
+  21:30  Clear, open wind 0.5 m/s, air -16.5 C
+      in the open: feels -16.5 C (wind on him 0.5, shelter 0.00): loses 1.71/s: shivering after 32 s = 60 m walking / 94 m running one way (half that out and back); freezing after 44 s = 81 / 128 m; warmth 0 after 58 s = 108 / 171 m
+      where he wakes: feels 14.8 C (fire heat +31.2, shelter 0.85): warmth +1.54/s | his place in the hull: feels 16.4 C (fire heat +32.8, shelter 0.93): warmth +1.70/s
+      F1 38.8 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 94 %); at 1.3 m: fire heat +32.3, feels 15.8 C, warmth +1.65/s (from shivering 45 to full in 33 s, from 0 in 61 s); warm to 14.0 m; light reach 18.7 m, strength 31.3
+      F2 7.6 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 26 %); at 1.3 m: fire heat +31.7, feels 15.2 C, warmth +1.58/s (from shivering 45 to full in 35 s, from 0 in 63 s); warm to 14.0 m; light reach 8.3 m, strength 8.7
+      F3 12.4 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 51 %); at 1.3 m: fire heat +32.4, feels 15.9 C, warmth +1.66/s (from shivering 45 to full in 33 s, from 0 in 60 s); warm to 14.0 m; light reach 10.6 m, strength 11.4
+      F4 15.0 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 65 %); at 1.3 m: fire heat +32.2, feels 15.8 C, warmth +1.64/s (from shivering 45 to full in 34 s, from 0 in 61 s); warm to 14.0 m; light reach 11.6 m, strength 14.2
+      F5 17.9 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 94 %); at 1.3 m: fire heat +32.6, feels 16.1 C, warmth +1.68/s (from shivering 45 to full in 33 s, from 0 in 60 s); warm to 14.0 m; light reach 12.7 m, strength 17.1
+      F8 17.8 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 94 %); at 1.3 m: fire heat +32.6, feels 16.1 C, warmth +1.68/s (from shivering 45 to full in 33 s, from 0 in 60 s); warm to 5.5 m; light reach 12.7 m, strength 15.9
+      the hull fire (unfed): at 1.3 m fire heat +32.9, feels 16.5 C, warmth +1.71/s; warm to 4.5 m; light reach 7.9 m, strength 7.5
+  22:00  Clear, open wind 0.5 m/s, air -17.3 C
+      in the open: feels -17.3 C (wind on him 0.5, shelter 0.00): loses 1.79/s: shivering after 31 s = 57 m walking / 90 m running one way (half that out and back); freezing after 42 s = 78 / 122 m; warmth 0 after 56 s = 103 / 163 m
+      where he wakes: feels 13.5 C (fire heat +30.8, shelter 0.85): warmth +1.40/s | his place in the hull: feels 15.3 C (fire heat +32.6, shelter 0.93): warmth +1.59/s
+      F1 37.6 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 92 %); at 1.3 m: fire heat +32.3, feels 15.0 C, warmth +1.56/s (from shivering 45 to full in 35 s, from 0 in 64 s); warm to 13.0 m; light reach 18.4 m, strength 26.2
+      F2 3.3 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 13 %); at 1.3 m: fire heat +27.2, feels 9.9 C, warmth +1.03/s (from shivering 45 to full in 53 s, from 0 in 97 s); warm to 14.0 m; light reach 5.4 m, strength 4.3
+      F3 10.8 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 39 %); at 1.3 m: fire heat +32.4, feels 15.2 C, warmth +1.58/s (from shivering 45 to full in 35 s, from 0 in 63 s); warm to 14.0 m; light reach 9.9 m, strength 11.0
+      F4 13.8 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 54 %); at 1.3 m: fire heat +32.2, feels 14.9 C, warmth +1.55/s (from shivering 45 to full in 35 s, from 0 in 64 s); warm to 14.0 m; light reach 11.2 m, strength 12.7
+      F5 17.3 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 93 %); at 1.3 m: fire heat +32.6, feels 15.3 C, warmth +1.59/s (from shivering 45 to full in 34 s, from 0 in 63 s); warm to 14.0 m; light reach 12.5 m, strength 16.3
+      F8 17.2 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 92 %); at 1.3 m: fire heat +32.6, feels 15.3 C, warmth +1.59/s (from shivering 45 to full in 34 s, from 0 in 63 s); warm to 5.5 m; light reach 12.4 m, strength 15.2
+      the hull fire (unfed): at 1.3 m fire heat +32.6, feels 15.4 C, warmth +1.60/s; warm to 4.0 m; light reach 7.5 m, strength 6.4
+  22:30  Clear, open wind 0.5 m/s, air -17.9 C
+      in the open: feels -17.9 C (wind on him 0.5, shelter 0.00): loses 1.87/s: shivering after 29 s = 55 m walking / 86 m running one way (half that out and back); freezing after 40 s = 75 / 117 m; warmth 0 after 54 s = 99 / 157 m
+      where he wakes: feels 12.3 C (fire heat +30.3, shelter 0.85): warmth +1.28/s | his place in the hull: feels 14.2 C (fire heat +32.1, shelter 0.93): warmth +1.48/s
+      F1 36.4 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 90 %); at 1.3 m: fire heat +32.3, feels 14.4 C, warmth +1.49/s (from shivering 45 to full in 37 s, from 0 in 67 s); warm to 13.0 m; light reach 18.1 m, strength 27.9
+      F2 1.9 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 7 %); at 1.3 m: fire heat +19.0, feels 1.1 C, warmth +0.11/s (from shivering 45 to full in 484 s, from 0 in 881 s); warm to 14.0 m; light reach 4.1 m, strength 2.8
+      F3 9.2 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 28 %); at 1.3 m: fire heat +32.3, feels 14.3 C, warmth +1.49/s (from shivering 45 to full in 37 s, from 0 in 67 s); warm to 14.0 m; light reach 9.1 m, strength 9.5
+      F4 12.5 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 45 %); at 1.3 m: fire heat +32.2, feels 14.2 C, warmth +1.48/s (from shivering 45 to full in 37 s, from 0 in 68 s); warm to 14.0 m; light reach 10.6 m, strength 12.0
+      F5 16.6 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 91 %); at 1.3 m: fire heat +32.6, feels 14.6 C, warmth +1.52/s (from shivering 45 to full in 36 s, from 0 in 66 s); warm to 14.0 m; light reach 12.2 m, strength 13.9
+      F8 16.6 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 91 %); at 1.3 m: fire heat +32.6, feels 14.6 C, warmth +1.52/s (from shivering 45 to full in 36 s, from 0 in 66 s); warm to 5.5 m; light reach 12.2 m, strength 14.8
+      the hull fire (unfed): at 1.3 m fire heat +32.1, feels 14.2 C, warmth +1.48/s; warm to 4.0 m; light reach 7.0 m, strength 6.2
+  23:00  Clear, open wind 0.5 m/s, air -18.5 C
+      in the open: feels -18.5 C (wind on him 0.5, shelter 0.00): loses 1.93/s: shivering after 29 s = 53 m walking / 83 m running one way (half that out and back); freezing after 39 s = 72 / 114 m; warmth 0 after 52 s = 96 / 152 m
+      where he wakes: feels 11.1 C (fire heat +29.6, shelter 0.85): warmth +1.16/s | his place in the hull: feels 12.9 C (fire heat +31.5, shelter 0.93): warmth +1.35/s
+      F1 35.2 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 89 %); at 1.3 m: fire heat +32.3, feels 13.8 C, warmth +1.43/s (from shivering 45 to full in 38 s, from 0 in 70 s); warm to 12.5 m; light reach 17.8 m, strength 26.6
+      F2 1.1 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 4 %); at 1.3 m: fire heat +10.8, feels -7.7 C, warmth -0.80/s; warm to 14.0 m; light reach 3.1 m, strength 1.7
+      F3 7.5 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 19 %); at 1.3 m: fire heat +32.0, feels 13.5 C, warmth +1.40/s (from shivering 45 to full in 39 s, from 0 in 71 s); warm to 14.0 m; light reach 8.2 m, strength 8.2
+      F4 11.2 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 36 %); at 1.3 m: fire heat +32.1, feels 13.6 C, warmth +1.41/s (from shivering 45 to full in 39 s, from 0 in 71 s); warm to 14.0 m; light reach 10.1 m, strength 11.4
+      F5 16.0 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 89 %); at 1.3 m: fire heat +32.6, feels 14.1 C, warmth +1.46/s (from shivering 45 to full in 38 s, from 0 in 68 s); warm to 5.0 m; light reach 12.0 m, strength 15.1
+      F8 16.0 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 89 %); at 1.3 m: fire heat +32.6, feels 14.1 C, warmth +1.46/s (from shivering 45 to full in 38 s, from 0 in 68 s); warm to 5.0 m; light reach 12.0 m, strength 14.6
+      the hull fire (unfed): at 1.3 m fire heat +31.4, feels 12.9 C, warmth +1.34/s; warm to 4.0 m; light reach 6.5 m, strength 5.5
+  23:30  Clear, open wind 0.5 m/s, air -19.0 C
+      in the open: feels -19.0 C (wind on him 0.5, shelter 0.00): loses 1.98/s: shivering after 28 s = 52 m walking / 81 m running one way (half that out and back); freezing after 38 s = 70 / 111 m; warmth 0 after 51 s = 94 / 148 m
+      where he wakes: feels 9.9 C (fire heat +28.9, shelter 0.85): warmth +1.03/s | his place in the hull: feels 11.3 C (fire heat +30.3, shelter 0.93): warmth +1.18/s
+      F1 34.0 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 87 %); at 1.3 m: fire heat +32.3, feels 13.3 C, warmth +1.38/s (from shivering 45 to full in 40 s, from 0 in 72 s); warm to 12.5 m; light reach 17.5 m, strength 26.4
+      F2 0.6 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 2 %); at 1.3 m: fire heat +6.2, feels -12.8 C, warmth -1.33/s; warm to 14.0 m; light reach 2.4 m, strength 1.2
+      F3 3.7 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 13 %); at 1.3 m: fire heat +28.8, feels 9.8 C, warmth +1.02/s (from shivering 45 to full in 54 s, from 0 in 98 s); warm to 14.0 m; light reach 5.8 m, strength 5.1
+      F4 10.0 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 28 %); at 1.3 m: fire heat +32.0, feels 13.0 C, warmth +1.35/s (from shivering 45 to full in 41 s, from 0 in 74 s); warm to 14.0 m; light reach 9.5 m, strength 10.1
+      F5 15.4 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 88 %); at 1.3 m: fire heat +32.6, feels 13.6 C, warmth +1.41/s (from shivering 45 to full in 39 s, from 0 in 71 s); warm to 5.0 m; light reach 11.8 m, strength 14.3
+      F8 15.3 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 87 %); at 1.3 m: fire heat +32.6, feels 13.6 C, warmth +1.41/s (from shivering 45 to full in 39 s, from 0 in 71 s); warm to 5.0 m; light reach 11.8 m, strength 14.4
+      the hull fire (unfed): at 1.3 m fire heat +30.2, feels 11.2 C, warmth +1.17/s; warm to 4.0 m; light reach 6.0 m, strength 4.6
+  00:00  Blizzard, open wind 3.9 m/s, air -19.4 C
+      in the open: feels -28.0 C (wind on him 3.9, shelter 0.00): loses 2.91/s: shivering after 19 s = 35 m walking / 55 m running one way (half that out and back); freezing after 26 s = 48 / 75 m; warmth 0 after 34 s = 64 / 100 m
+      where he wakes: feels 1.6 C (fire heat +21.0, shelter 0.85): warmth +0.16/s | his place in the hull: feels -0.2 C (fire heat +19.2, shelter 0.93): warmth -0.02/s
+      F1 37.0 kW (23 flame, 0 ember, 0 cold, 0 ash; wood left 85 %); at 1.3 m: fire heat +22.4, feels -4.8 C, warmth -0.50/s; warm to 9.5 m; light reach 18.3 m, strength 29.5
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -28.0 C, warmth -2.91/s; warm to 14.0 m; no light
+      F3 3.2 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 9 %); at 1.3 m: fire heat +19.8, feels -7.7 C, warmth -0.80/s; warm to 14.0 m; light reach 5.4 m, strength 4.5
+      F4 9.5 kW (12 flame, 0 ember, 0 cold, 0 ash; wood left 22 %); at 1.3 m: fire heat +21.9, feels -6.2 C, warmth -0.64/s; warm to 14.0 m; light reach 9.2 m, strength 9.6
+      F5 16.2 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 86 %); at 1.3 m: fire heat +23.9, feels -1.6 C, warmth -0.17/s; warm to 5.0 m; light reach 12.1 m, strength 15.5
+      F8 16.3 kW (11 flame, 0 ember, 0 cold, 0 ash; wood left 86 %); at 1.3 m: fire heat +24.0, feels -3.1 C, warmth -0.33/s; warm to 5.0 m; light reach 12.1 m, strength 15.3
+      the hull fire (unfed): at 1.3 m fire heat +19.3, feels -0.1 C, warmth -0.01/s; warm to 3.5 m; light reach 4.3 m, strength 3.1
+  00:30  Blizzard, open wind 6.0 m/s, air -19.7 C
+      in the open: feels -30.5 C (wind on him 6.0, shelter 0.00): loses 3.17/s: shivering after 17 s = 32 m walking / 51 m running one way (half that out and back); freezing after 24 s = 44 / 69 m; warmth 0 after 32 s = 58 / 92 m
+      where he wakes: feels -8.7 C (fire heat +16.0, shelter 0.85): warmth -0.90/s | his place in the hull: feels -5.6 C (fire heat +14.1, shelter 0.93): warmth -0.58/s
+      F1 35.9 kW (17 flame, 6 ember, 0 cold, 0 ash; wood left 82 %); at 1.3 m: fire heat +17.9, feels -11.8 C, warmth -1.23/s; warm to 9.5 m; light reach 18.0 m, strength 27.2
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -30.5 C, warmth -3.17/s; warm to 14.0 m; no light
+      F3 1.7 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 4 %); at 1.3 m: fire heat +10.7, feels -19.3 C, warmth -2.01/s; warm to 14.0 m; light reach 4.0 m, strength 2.6
+      F4 5.1 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 13 %); at 1.3 m: fire heat +16.5, feels -14.0 C, warmth -1.46/s; warm to 14.0 m; light reach 6.8 m, strength 6.0
+      F5 15.2 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 84 %); at 1.3 m: fire heat +19.6, feels -8.1 C, warmth -0.85/s; warm to 5.0 m; light reach 11.7 m, strength 14.5
+      F8 15.2 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 83 %); at 1.3 m: fire heat +19.9, feels -9.7 C, warmth -1.01/s; warm to 5.0 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +14.2, feels -5.5 C, warmth -0.57/s; warm to 3.5 m; light reach 3.7 m, strength 2.3
+  01:00  Blizzard, open wind 6.0 m/s, air -20.0 C
+      in the open: feels -30.8 C (wind on him 6.0, shelter 0.00): loses 3.21/s: shivering after 17 s = 32 m walking / 50 m running one way (half that out and back); freezing after 23 s = 43 / 68 m; warmth 0 after 31 s = 58 / 91 m
+      where he wakes: feels -12.0 C (fire heat +13.0, shelter 0.85): warmth -1.25/s | his place in the hull: feels -9.2 C (fire heat +10.8, shelter 0.93): warmth -0.96/s
+      F1 34.0 kW (17 flame, 6 ember, 0 cold, 0 ash; wood left 79 %); at 1.3 m: fire heat +17.9, feels -12.1 C, warmth -1.26/s; warm to 9.5 m; light reach 17.5 m, strength 26.3
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -30.8 C, warmth -3.21/s; warm to 14.0 m; no light
+      F3 0.8 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 2 %); at 1.3 m: fire heat +5.0, feels -25.4 C, warmth -2.64/s; warm to 14.0 m; light reach 2.7 m, strength 1.4
+      F4 3.3 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 8 %); at 1.3 m: fire heat +14.6, feels -16.2 C, warmth -1.69/s; warm to 14.0 m; light reach 5.4 m, strength 4.3
+      F5 14.3 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 81 %); at 1.3 m: fire heat +19.6, feels -8.5 C, warmth -0.88/s; warm to 5.0 m; light reach 11.4 m, strength 13.0
+      F8 14.9 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 81 %); at 1.3 m: fire heat +19.9, feels -10.0 C, warmth -1.04/s; warm to 5.0 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +10.8, feels -9.2 C, warmth -0.96/s; warm to 3.0 m; light reach 3.3 m, strength 2.0
+  01:30  Blizzard, open wind 6.0 m/s, air -20.2 C
+      in the open: feels -31.1 C (wind on him 6.0, shelter 0.00): loses 3.23/s: shivering after 17 s = 32 m walking / 50 m running one way (half that out and back); freezing after 23 s = 43 / 68 m; warmth 0 after 31 s = 57 / 90 m
+      where he wakes: feels -13.2 C (fire heat +11.9, shelter 0.85): warmth -1.38/s | his place in the hull: feels -11.9 C (fire heat +8.2, shelter 0.93): warmth -1.24/s
+      F1 32.4 kW (17 flame, 6 ember, 0 cold, 0 ash; wood left 77 %); at 1.3 m: fire heat +17.9, feels -12.3 C, warmth -1.28/s; warm to 9.5 m; light reach 17.1 m, strength 25.5
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -31.1 C, warmth -3.23/s; warm to 14.0 m; no light
+      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -30.0 C, warmth -3.12/s; warm to 14.0 m; no light
+      F4 2.1 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 5 %); at 1.3 m: fire heat +11.0, feels -20.1 C, warmth -2.09/s; warm to 14.0 m; light reach 4.3 m, strength 3.0
+      F5 13.6 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 79 %); at 1.3 m: fire heat +19.6, feels -8.7 C, warmth -0.91/s; warm to 5.0 m; light reach 11.1 m, strength 11.9
+      F8 14.0 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 78 %); at 1.3 m: fire heat +19.9, feels -10.2 C, warmth -1.07/s; warm to 5.0 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +8.2, feels -12.0 C, warmth -1.25/s; warm to 3.0 m; light reach 2.9 m, strength 1.6
+  02:00  Blizzard, open wind 6.0 m/s, air -20.3 C
+      in the open: feels -31.2 C (wind on him 6.0, shelter 0.00): loses 3.25/s: shivering after 17 s = 31 m walking / 49 m running one way (half that out and back); freezing after 23 s = 43 / 67 m; warmth 0 after 31 s = 57 / 90 m
+      where he wakes: feels -14.1 C (fire heat +11.2, shelter 0.85): warmth -1.47/s | his place in the hull: feels -14.0 C (fire heat +6.3, shelter 0.93): warmth -1.46/s
+      F1 30.8 kW (17 flame, 0 ember, 0 cold, 6 ash; wood left 74 %); at 1.3 m: fire heat +17.9, feels -12.5 C, warmth -1.30/s; warm to 9.5 m; light reach 16.7 m, strength 22.4
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -31.3 C, warmth -3.25/s; warm to 14.0 m; no light
+      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -30.2 C, warmth -3.14/s; warm to 14.0 m; no light
+      F4 1.3 kW (0 flame, 12 ember, 0 cold, 0 ash; wood left 3 %); at 1.3 m: fire heat +7.1, feels -24.1 C, warmth -2.51/s; warm to 14.0 m; light reach 3.4 m, strength 2.1
+      F5 13.0 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 77 %); at 1.3 m: fire heat +19.6, feels -8.9 C, warmth -0.93/s; warm to 5.0 m; light reach 10.8 m, strength 12.4
+      F8 13.3 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 76 %); at 1.3 m: fire heat +19.9, feels -10.4 C, warmth -1.08/s; warm to 5.0 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +6.2, feels -14.1 C, warmth -1.47/s; warm to 3.0 m; light reach 2.5 m, strength 1.3
+  02:30  Blizzard, open wind 6.0 m/s, air -20.4 C
+      in the open: feels -31.4 C (wind on him 6.0, shelter 0.00): loses 3.26/s: shivering after 17 s = 31 m walking / 49 m running one way (half that out and back); freezing after 23 s = 43 / 67 m; warmth 0 after 31 s = 57 / 90 m
+      where he wakes: feels -15.3 C (fire heat +10.1, shelter 0.85): warmth -1.59/s | his place in the hull: feels -15.6 C (fire heat +4.8, shelter 0.93): warmth -1.62/s
+      F1 30.0 kW (17 flame, 0 ember, 0 cold, 6 ash; wood left 71 %); at 1.3 m: fire heat +17.9, feels -12.6 C, warmth -1.31/s; warm to 9.0 m; light reach 16.4 m, strength 23.7
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -31.4 C, warmth -3.26/s; warm to 14.0 m; no light
+      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -30.3 C, warmth -3.15/s; warm to 14.0 m; no light
+      F4 0.6 kW (0 flame, 8 ember, 0 cold, 4 ash; wood left 2 %); at 1.3 m: fire heat +3.5, feels -27.9 C, warmth -2.90/s; warm to 2.5 m; light reach 2.4 m, strength 1.2
+      F5 12.5 kW (7 flame, 4 ember, 0 cold, 0 ash; wood left 75 %); at 1.3 m: fire heat +19.6, feels -9.0 C, warmth -0.94/s; warm to 5.0 m; light reach 10.6 m, strength 12.1
+      F8 12.5 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 74 %); at 1.3 m: fire heat +19.9, feels -10.5 C, warmth -1.09/s; warm to 5.0 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +4.7, feels -15.7 C, warmth -1.63/s; warm to 3.0 m; light reach 2.2 m, strength 0.9
+  03:00  Blizzard, open wind 6.0 m/s, air -20.5 C
+      in the open: feels -31.4 C (wind on him 6.0, shelter 0.00): loses 3.27/s: shivering after 17 s = 31 m walking / 49 m running one way (half that out and back); freezing after 23 s = 43 / 67 m; warmth 0 after 31 s = 57 / 89 m
+      where he wakes: feels -16.4 C (fire heat +9.1, shelter 0.85): warmth -1.70/s | his place in the hull: feels -16.8 C (fire heat +3.7, shelter 0.93): warmth -1.75/s
+      F1 28.6 kW (17 flame, 0 ember, 0 cold, 6 ash; wood left 69 %); at 1.3 m: fire heat +18.0, feels -12.6 C, warmth -1.31/s; warm to 9.0 m; light reach 16.1 m, strength 21.3
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -31.5 C, warmth -3.27/s; warm to 14.0 m; no light
+      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -30.4 C, warmth -3.16/s; warm to 14.0 m; no light
+      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -31.2 C, warmth -3.24/s; warm to 0.0 m; no light
+      F5 11.9 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 73 %); at 1.3 m: fire heat +19.5, feels -9.1 C, warmth -0.95/s; warm to 5.0 m; light reach 10.3 m, strength 11.2
+      F8 12.0 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 72 %); at 1.3 m: fire heat +19.9, feels -10.6 C, warmth -1.10/s; warm to 5.0 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +3.5, feels -16.9 C, warmth -1.76/s; warm to 2.5 m; light reach 1.9 m, strength 0.8
+  03:30  Blizzard, open wind 6.0 m/s, air -20.5 C
+      in the open: feels -31.5 C (wind on him 6.0, shelter 0.00): loses 3.27/s: shivering after 17 s = 31 m walking / 49 m running one way (half that out and back); freezing after 23 s = 42 / 67 m; warmth 0 after 31 s = 57 / 89 m
+      where he wakes: feels -17.3 C (fire heat +8.2, shelter 0.85): warmth -1.80/s | his place in the hull: feels -17.8 C (fire heat +2.7, shelter 0.93): warmth -1.85/s
+      F1 27.3 kW (17 flame, 0 ember, 0 cold, 6 ash; wood left 66 %); at 1.3 m: fire heat +18.0, feels -12.7 C, warmth -1.32/s; warm to 9.0 m; light reach 15.7 m, strength 21.4
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -31.5 C, warmth -3.28/s; warm to 14.0 m; no light
+      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -30.4 C, warmth -3.16/s; warm to 14.0 m; no light
+      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -31.2 C, warmth -3.24/s; warm to 0.0 m; no light
+      F5 11.4 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 71 %); at 1.3 m: fire heat +19.5, feels -9.2 C, warmth -0.96/s; warm to 4.5 m; light reach 10.1 m, strength 10.7
+      F8 11.4 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 70 %); at 1.3 m: fire heat +19.9, feels -10.7 C, warmth -1.11/s; warm to 4.5 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +2.6, feels -17.9 C, warmth -1.86/s; warm to 2.5 m; light reach 1.8 m, strength 0.7
+  04:00  Blizzard, open wind 6.0 m/s, air -20.5 C
+      in the open: feels -31.5 C (wind on him 6.0, shelter 0.00): loses 3.28/s: shivering after 17 s = 31 m walking / 49 m running one way (half that out and back); freezing after 23 s = 42 / 67 m; warmth 0 after 31 s = 57 / 89 m
+      where he wakes: feels -18.1 C (fire heat +7.4, shelter 0.85): warmth -1.88/s | his place in the hull: feels -20.5 C (fire heat +0.0, shelter 0.93): warmth -2.13/s
+      F1 25.1 kW (14 flame, 3 ember, 0 cold, 6 ash; wood left 64 %); at 1.3 m: fire heat +18.0, feels -12.7 C, warmth -1.32/s; warm to 9.0 m; light reach 15.0 m, strength 19.1
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -31.5 C, warmth -3.28/s; warm to 14.0 m; no light
+      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -30.4 C, warmth -3.17/s; warm to 0.0 m; no light
+      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -31.2 C, warmth -3.25/s; warm to 0.0 m; no light
+      F5 10.8 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 70 %); at 1.3 m: fire heat +19.5, feels -9.2 C, warmth -0.96/s; warm to 4.5 m; light reach 9.9 m, strength 11.3
+      F8 10.7 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 68 %); at 1.3 m: fire heat +19.9, feels -10.7 C, warmth -1.11/s; warm to 4.5 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +0.0, feels -20.5 C, warmth -2.13/s; warm to 0.0 m; no light
+  04:30  Blizzard, open wind 6.0 m/s, air -20.5 C
+      in the open: feels -31.5 C (wind on him 6.0, shelter 0.00): loses 3.28/s: shivering after 17 s = 31 m walking / 49 m running one way (half that out and back); freezing after 23 s = 42 / 67 m; warmth 0 after 31 s = 57 / 89 m
+      where he wakes: feels -19.0 C (fire heat +6.6, shelter 0.85): warmth -1.97/s | his place in the hull: feels -20.5 C (fire heat +0.0, shelter 0.93): warmth -2.13/s
+      F1 22.3 kW (9 flame, 8 ember, 0 cold, 6 ash; wood left 62 %); at 1.3 m: fire heat +18.0, feels -12.6 C, warmth -1.31/s; warm to 9.0 m; light reach 14.2 m, strength 17.4
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -31.5 C, warmth -3.28/s; warm to 14.0 m; no light
+      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -30.4 C, warmth -3.17/s; warm to 0.0 m; no light
+      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -31.2 C, warmth -3.25/s; warm to 0.0 m; no light
+      F5 10.3 kW (7 flame, 0 ember, 0 cold, 4 ash; wood left 68 %); at 1.3 m: fire heat +19.5, feels -9.2 C, warmth -0.96/s; warm to 4.5 m; light reach 9.6 m, strength 10.4
+      F8 8.4 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 66 %); at 1.3 m: fire heat +19.8, feels -10.8 C, warmth -1.12/s; warm to 4.5 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +0.0, feels -20.5 C, warmth -2.13/s; warm to 0.0 m; no light
+  05:00  Blizzard, open wind 6.0 m/s, air -19.4 C
+      in the open: feels -30.1 C (wind on him 6.0, shelter 0.00): loses 3.13/s: shivering after 18 s = 33 m walking / 51 m running one way (half that out and back); freezing after 24 s = 44 / 70 m; warmth 0 after 32 s = 59 / 93 m
+      where he wakes: feels -19.1 C (fire heat +5.2, shelter 0.85): warmth -1.98/s | his place in the hull: feels -19.4 C (fire heat +0.0, shelter 0.93): warmth -2.02/s
+      F1 20.8 kW (8 flame, 9 ember, 0 cold, 6 ash; wood left 60 %); at 1.3 m: fire heat +18.1, feels -11.2 C, warmth -1.17/s; warm to 9.0 m; light reach 13.7 m, strength 17.8
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -30.2 C, warmth -3.14/s; warm to 14.0 m; no light
+      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -29.1 C, warmth -3.03/s; warm to 0.0 m; no light
+      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -29.9 C, warmth -3.11/s; warm to 0.0 m; no light
+      F5 8.2 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 66 %); at 1.3 m: fire heat +19.3, feels -8.1 C, warmth -0.84/s; warm to 4.5 m; light reach 8.6 m, strength 8.0
+      F8 7.9 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 64 %); at 1.3 m: fire heat +19.7, feels -9.5 C, warmth -0.99/s; warm to 4.5 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +0.0, feels -19.4 C, warmth -2.02/s; warm to 0.0 m; no light
+  05:30  Blizzard, open wind 6.0 m/s, air -15.9 C
+      in the open: feels -25.7 C (wind on him 6.0, shelter 0.00): loses 2.67/s: shivering after 21 s = 38 m walking / 60 m running one way (half that out and back); freezing after 28 s = 52 / 82 m; warmth 0 after 37 s = 69 / 109 m
+      where he wakes: feels -15.8 C (fire heat +4.4, shelter 0.85): warmth -1.65/s | his place in the hull: feels -15.9 C (fire heat +0.0, shelter 0.93): warmth -1.65/s
+      F1 19.7 kW (8 flame, 9 ember, 0 cold, 6 ash; wood left 58 %); at 1.3 m: fire heat +18.1, feels -6.8 C, warmth -0.71/s; warm to 9.0 m; light reach 13.3 m, strength 18.6
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -25.7 C, warmth -2.67/s; warm to 14.0 m; no light
+      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -24.7 C, warmth -2.57/s; warm to 0.0 m; no light
+      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -25.4 C, warmth -2.64/s; warm to 0.0 m; no light
+      F5 7.8 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 65 %); at 1.3 m: fire heat +19.3, feels -3.9 C, warmth -0.40/s; warm to 4.5 m; light reach 8.4 m, strength 9.0
+      F8 7.4 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 63 %); at 1.3 m: fire heat +19.6, feels -5.2 C, warmth -0.54/s; warm to 4.0 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +0.0, feels -15.9 C, warmth -1.65/s; warm to 0.0 m; no light
+  06:00  Snowfall, open wind 1.2 m/s, air -11.5 C
+      in the open: feels -11.5 C (wind on him 1.2, shelter 0.00): loses 1.19/s: shivering after 46 s = 86 m walking / 135 m running one way (half that out and back); freezing after 63 s = 117 / 184 m; warmth 0 after 84 s = 156 / 245 m
+      where he wakes: feels -5.6 C (fire heat +5.8, shelter 0.85): warmth -0.59/s | his place in the hull: feels -11.5 C (fire heat +0.0, shelter 0.93): warmth -1.19/s
+      F1 15.4 kW (8 flame, 9 ember, 0 cold, 6 ash; wood left 57 %); at 1.3 m: fire heat +30.0, feels 18.5 C, warmth +1.93/s (from shivering 45 to full in 29 s, from 0 in 52 s); warm to 9.0 m; light reach 7.0 m, strength 8.1
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -11.5 C, warmth -1.19/s; warm to 14.0 m; no light
+      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -11.5 C, warmth -1.19/s; warm to 0.0 m; no light
+      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -11.5 C, warmth -1.19/s; warm to 0.0 m; no light
+      F5 6.3 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 64 %); at 1.3 m: fire heat +29.7, feels 18.2 C, warmth +1.89/s (from shivering 45 to full in 29 s, from 0 in 53 s); warm to 4.0 m; light reach 4.8 m, strength 4.3
+      F8 5.9 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 62 %); at 1.3 m: fire heat +29.6, feels 18.1 C, warmth +1.88/s (from shivering 45 to full in 29 s, from 0 in 53 s); warm to 4.0 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +0.0, feels -11.5 C, warmth -1.19/s; warm to 0.0 m; no light
+  06:30  Snowfall, open wind 1.2 m/s, air -7.6 C
+      in the open: feels -7.6 C (wind on him 1.2, shelter 0.00): loses 0.79/s: shivering after 69 s = 129 m walking / 203 m running one way (half that out and back); freezing after 95 s = 175 / 276 m; warmth 0 after 126 s = 234 / 368 m
+      where he wakes: feels -2.3 C (fire heat +5.4, shelter 0.85): warmth -0.24/s | his place in the hull: feels -7.6 C (fire heat +0.0, shelter 0.93): warmth -0.79/s
+      F1 15.1 kW (8 flame, 9 ember, 0 cold, 6 ash; wood left 56 %); at 1.3 m: fire heat +30.0, feels 22.4 C, warmth +2.33/s (from shivering 45 to full in 24 s, from 0 in 43 s); warm to 9.0 m; light reach 2.2 m, strength 0.5
+      F2 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -7.6 C, warmth -0.79/s; warm to 14.0 m; no light
+      F3 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -7.6 C, warmth -0.79/s; warm to 0.0 m; no light
+      F4 0.0 kW (0 flame, 0 ember, 0 cold, 12 ash; wood left 0 %); at 1.3 m: fire heat +0.0, feels -7.6 C, warmth -0.79/s; warm to 0.0 m; no light
+      F5 6.2 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 63 %); at 1.3 m: fire heat +29.6, feels 22.0 C, warmth +2.28/s (from shivering 45 to full in 24 s, from 0 in 44 s); warm to 4.0 m; light reach 2.1 m, strength 0.3
+      F8 5.8 kW (4 flame, 3 ember, 0 cold, 4 ash; wood left 61 %); at 1.3 m: fire heat +29.5, feels 21.9 C, warmth +2.27/s (from shivering 45 to full in 24 s, from 0 in 44 s); warm to 4.0 m; no light
+      the hull fire (unfed): at 1.3 m fire heat +0.0, feels -7.6 C, warmth -0.79/s; warm to 0.0 m; no light
+  each fire unfed, as laid today:
+    F1 (big (4 logs): to the morning): flames end never (to the morning); the last glow ends never (to the morning); no warmth at 1.3 m from never (to the morning)
+    F2 (small (4 pieces of 1.2 cm): flames planned to 22:00): flames end 21:52 (1.9 game h = 1.5 min of play after waking); the last glow ends 23:46 (3.8 game h = 3.1 min of play after waking); no warmth at 1.3 m from 23:46 (3.8 game h = 3.1 min of play after waking)
+    F3 (small (4 pieces of 1.7 cm): flames planned to 23:30): flames end 23:14 (3.2 game h = 2.7 min of play after waking); the last glow ends 01:02 (5.0 game h = 4.2 min of play after waking); no warmth at 1.3 m from 01:02 (5.0 game h = 4.2 min of play after waking)
+    F4 (small (4 pieces of 2.1 cm): flames planned to 01:00): flames end 00:26 (4.4 game h = 3.7 min of play after waking); the last glow ends 02:43 (6.7 game h = 5.6 min of play after waking); no warmth at 1.3 m from 02:43 (6.7 game h = 5.6 min of play after waking)
+    F5 (big (2 logs): to the morning): flames end never (to the morning); the last glow ends never (to the morning); no warmth at 1.3 m from never (to the morning)
+    F8 (big (2 logs): to the morning): flames end never (to the morning); the last glow ends never (to the morning); no warmth at 1.3 m from never (to the morning)
+    the hull fire (2 wreck pieces, unfed): no warmth at 1.3 m from 03:32 (7.5 game h = 6.3 min of play after waking)
+RESULT cw14 seed 1: walking 1.85 m/s, running 2.92 m/s

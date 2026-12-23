@@ -1,0 +1,13 @@
+=== WORLD-CW-17 the real loss of warmth from 20:00, seed 1: standing 8 m from the wake spot, 8 m from the nearest crash fire ===
+  20:00 (0 s): air -1.9 C, wind on him 0.7, fire heat +33.3, feels 31.4 C, warmth +3.27/s, warmth he would have 100
+  20:06 (5 s): air -13.4 C, wind on him 0.4, fire heat +0.0, feels -13.4 C, warmth -1.40/s, warmth he would have 96
+  20:12 (10 s): air -13.8 C, wind on him 0.4, fire heat +0.0, feels -13.8 C, warmth -1.44/s, warmth he would have 89
+  20:18 (15 s): air -14.1 C, wind on him 0.4, fire heat +0.0, feels -14.1 C, warmth -1.46/s, warmth he would have 82
+  20:24 (20 s): air -14.3 C, wind on him 0.4, fire heat +0.0, feels -14.3 C, warmth -1.49/s, warmth he would have 74
+  20:30 (25 s): air -14.5 C, wind on him 0.4, fire heat +0.0, feels -14.5 C, warmth -1.51/s, warmth he would have 67
+  20:36 (30 s): air -14.7 C, wind on him 0.4, fire heat +0.0, feels -14.7 C, warmth -1.53/s, warmth he would have 59
+  20:42 (35 s): air -15.0 C, wind on him 0.4, fire heat +0.0, feels -15.0 C, warmth -1.56/s, warmth he would have 51
+  20:48 (40 s): air -15.2 C, wind on him 0.4, fire heat +0.0, feels -15.2 C, warmth -1.58/s, warmth he would have 43
+  20:54 (45 s): air -15.4 C, wind on him 0.4, fire heat +0.0, feels -15.4 C, warmth -1.60/s, warmth he would have 36
+  21:00 (50 s): air -15.6 C, wind on him 0.4, fire heat +0.0, feels -15.6 C, warmth -1.62/s, warmth he would have 27
+RESULT cold seed 1: from 100 at waking he reaches 70 after 23 s, 45 after 39 s, 25 after 52 s, 0 after -1 s (-1 = not within 55 s)

@@ -74,6 +74,7 @@ namespace GE.Survival.Loop
         public static System.Func<bool> FClaimed;
         public static bool DigitsTaken; // GUN-PLAY-2: set by LoopGun (GunPlay): the number keys pick the weapon frame, not the bar
         public static bool WoodRules; // BUILD-PLAY-1: the director's wood rules on (LoopRig.buildPlayRules: the playground first, then Survival_Loop)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { WoodRules = OldBarSpawn = StillMode = false; StillCam = null; FClaimed = null; } // AUDIT-STATICS-1: Play starts without a domain reload
         public static string IdOf(WoodPiece p) => WoodRules && p.Kind == "twig" ? "kindling" : p.Kind; // BUILD-PLAY-1: kindling by name (the piece stays a "twig" to the fire)
 
         // ---------------- keys ----------------
@@ -528,6 +529,12 @@ namespace GE.Survival.Loop
             var sh = t.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0f, 0f, 0f, 0.7f);
             var r = t.rectTransform; r.anchorMin = r.anchorMax = r.pivot = pivot; r.anchoredPosition = pos; r.sizeDelta = box; return t;
         }
+        // RAID-FIX-1: the word under a thing in the pack: the fire's own word for wood, else the item table's name (never a raw id like machine_scrap)
+        public string ShownName(string id)
+        {
+            var n = WoodFire.NameOf(id); if (n != id) return n;
+            var row = items && items.Table != null ? items.Table.Row(id) : null; return row != null ? row.thing.ToLowerInvariant() : id.Replace('_', ' ');
+        }
         void LateUpdate()
         {
             if (Inv == null || one == null || one.Valley == null) return;
@@ -554,7 +561,7 @@ namespace GE.Survival.Loop
                 var s = Inv.Slots[i]; var c = cells[i];
                 c.box.color = i == pickA ? new Color(0.55f, 0.52f, 0.3f, 0.95f) : i == Inv.Selected ? new Color(0.58f, 0.58f, 0.58f, 0.95f) : new Color(0.3f, 0.3f, 0.3f, 0.9f);
                 c.rt.localScale = i == Inv.Selected ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
-                c.txt.text = s.Empty ? "" : $"{WoodFire.NameOf(s.Id)}\n{s.Count}";
+                c.txt.text = s.Empty ? "" : $"{ShownName(s.Id).Replace(' ', '\n')}\n{s.Count}";
                 var w = Inv.WornAt(i); bool worn = w != null && !w.Full; wears[i].back.gameObject.SetActive(worn);
                 if (worn) wears[i].fill.sizeDelta = new Vector2(wears[i].back.sizeDelta.x * w.Share, WearPx);
             }

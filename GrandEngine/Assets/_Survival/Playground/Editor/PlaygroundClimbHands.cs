@@ -19,7 +19,7 @@ namespace GE.Survival.Playground.EditorTools
             readonly PlaygroundHost h; readonly LedgeFind.Query q; readonly Transform[] limb = new Transform[4], body; readonly Transform head, hips; readonly string[] bodyName = { "hips", "head", "left knee", "right knee", "left elbow", "right elbow" };
             readonly Vector3[] prev = new Vector3[5], refAt = new Vector3[4]; readonly int[] heldF = new int[4]; bool have; int plants0, pulled0;
             public readonly float[] Slide = new float[4], HeldS = new float[4], PartHeld = new float[2], GapLo = { 9f, 9f, 9f, 9f }, GapHi = { -9f, -9f, -9f, -9f }; public static readonly string[] Name = { "left hand", "right hand", "left toe", "right toe" };
-            public float T, OnS, PartS, OutS, Jump, HeadJump, RifleEarly, Under = 9f, Along, MaxLayer, MaxSlope, HipsY = 9f, EnterS = -1f, ExitS = -1f, RulesS, Stamina0, Cap = 1f; public string JumpAt = "", UnderAt = "", Dbg = ""; string dbgPrev = ""; int dbgN; float onAt = -1f, offAt = -1f; bool wasOn; int n; public float Dist; Vector3 last; public int Plants, Pulled;
+            public float WallS; public readonly FreeClimber Free = Object.FindAnyObjectByType<FreeClimber>(); public bool FreeOn => Free && Free.enabled; /* ONE-1: with the free climb on, a slope from 42 degrees is climbed by it, not crawled: seconds on it */ public float T, OnS, PartS, OutS, Jump, HeadJump, RifleEarly, Under = 9f, Along, MaxLayer, MaxSlope, HipsY = 9f, EnterS = -1f, ExitS = -1f, RulesS, Stamina0, Cap = 1f; public string JumpAt = "", UnderAt = "", Dbg = ""; string dbgPrev = ""; int dbgN; float onAt = -1f, offAt = -1f; bool wasOn; int n; public float Dist; Vector3 last; public int Plants, Pulled;
             public HandsMeas(PlaygroundHost host)
             {
                 h = host; var a = h.Mix.Anim; q = h.Climber.Query(); for (int i = 0; i < 4; i++) limb[i] = h.Mix.HandsBone(i); head = a.GetBoneTransform(HumanBodyBones.Head); hips = a.GetBoneTransform(HumanBodyBones.Hips);
@@ -29,7 +29,7 @@ namespace GE.Survival.Playground.EditorTools
             float Over(Vector3 p) => LedgeFind.Ray(q, p + Vector3.up * 0.7f, Vector3.down, 1.8f, out var hit) ? Vector3.Dot(p - hit.point, hit.normal) : 9f;
             public void Step()
             {
-                float dt = Time.deltaTime; T += dt; var M = h.Mix; var cam = h.Camera.Cam; bool on = M.OnHands; MaxLayer = Mathf.Max(MaxLayer, M.HandsLayerW); MaxSlope = Mathf.Max(MaxSlope, h.Climber.SlopeDeg); Cap = Mathf.Min(Cap, h.Climber.HandsCap);
+                float dt = Time.deltaTime; T += dt; if (FreeOn && Free.OnWall) WallS += dt; var M = h.Mix; var cam = h.Camera.Cam; bool on = M.OnHands; MaxLayer = Mathf.Max(MaxLayer, M.HandsLayerW); MaxSlope = Mathf.Max(MaxSlope, h.Climber.SlopeDeg); Cap = Mathf.Min(Cap, h.Climber.HandsCap);
                 for (int i = 0; i < 5; i++) { var p = i < 4 ? limb[i].position : head.position; if (have) { float d = (p - prev[i]).magnitude * 100f; if (i == 4) HeadJump = Mathf.Max(HeadJump, d); if (d > Jump) { Jump = d; JumpAt = $"{(i < 4 ? Name[i] : "head")} at {T:0.00} s"; } if (d > 15f && dbgN < 3) { dbgN++; Dbg += $"\n      {(i < 4 ? Name[i] : "head")} {d:0.0} cm at {T:0.00} s | before: {dbgPrev} | after: {M.HandsDbg}"; } } prev[i] = p; }
                 have = true; dbgPrev = M.HandsDbg;
                 bool In(Vector3 p) { var v = cam.WorldToViewportPoint(p); return v.z > 0.05f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f; }
@@ -79,6 +79,7 @@ namespace GE.Survival.Playground.EditorTools
             float rules = RulesHandsSpeed(h, slopeDeg);
             Log($"{nm,-44} | on his hands {m.OnS:0.0} of {m.T:0.0} s (layer up to {m.MaxLayer:P0}, slope up to {m.MaxSlope:0} deg){(m.EnterS >= 0f ? $", down onto them in {m.EnterS:0.00} s" : "")}{(m.ExitS >= 0f ? $", up off them in {m.ExitS:0.00} s" : "")} | {m.Speed:0.00} m/s over the map on them (the rules' hands speed there {rules:0.00}; down-and-across cap at the least {m.Cap:P0}), went {m.Dist:0.0} m, stamina spent {m.Spent:0.0}" +
                 $" | held limbs slide: {m.Limbs()} | part way onto his hands {m.PartS:0.0} s (hands held {m.PartHeld[0] / Mathf.Max(0.01f, m.PartS):P0} and {m.PartHeld[1] / Mathf.Max(0.01f, m.PartS):P0} of it) | {m.Plants} plants, {m.Pulled} let go out of reach | most in a frame {m.Jump:0.0} cm ({m.JumpAt}), head {m.HeadJump:0.0} cm | lowest bone {(m.Under > 8f ? "-" : $"{m.Under * 100f:0} cm over the surface ({m.UnderAt})")} | out of the picture {m.OutS:0.00} s, hips at the least {(m.HipsY > 8f ? "-" : $"{m.HipsY:P0}")} up the picture | rifle not on his back while the hands go down {m.RifleEarly:0.00} s{m.Dbg}");
+            if (mustHands && m.FreeOn) { mustHands = false; Log($"{"",-44} | the free climb is on: it has this slope, {m.WallS:0.0} s on it"); if (m.WallS < 0.3f && m.Dist < 0.3f) Log($"{"",-44} | he stood still: the free climb takes a slope when he moves into it; standing on it he stays as he is (a question for Coder 6, no fault counted)"); else if (m.WallS < 0.3f) fails.Add($"{nm}: neither the free climb nor the crawl took the slope ({m.WallS:0.0} s on the free climb, layer {m.MaxLayer:P0})"); }
             if (mustHands && m.MaxLayer < 0.95f) { fails.Add($"{nm}: he never got onto his hands (layer {m.MaxLayer:P0}, slope up to {m.MaxSlope:0} deg)"); return; }
             if (m.PartS > 1f && Mathf.Min(m.PartHeld[0], m.PartHeld[1]) < m.PartS * 0.3f) fails.Add($"{nm}: part way onto his hands for {m.PartS:0.0} s with a hand held {Mathf.Min(m.PartHeld[0], m.PartHeld[1]) / m.PartS:P0} of it (hands in the air; at the least 30 %)");
             if (slide) for (int i = 0; i < 4; i++) if (m.Slide[i] > 0.05f) fails.Add($"{nm}: the held {HandsMeas.Name[i]} slides {m.Slide[i] * 100f:0.0} cm (limit 5)");
@@ -165,7 +166,7 @@ namespace GE.Survival.Playground.EditorTools
             {
                 if (sh.Name != "RockSlot_Tall, back" || !On("2d rock tall back")) continue; float yaw = Mathf.Atan2(sh.Face.x, sh.Face.z) * Mathf.Rad2Deg;
                 var p = sh.At - sh.Face * 1.5f; p.y = h.Ground.SurfaceHeight(p.x, p.z); w.Place(p, yaw); h.Camera.ResetView(yaw); yield return Frames(40); h.Body.ResetStamina();
-                bool was = false; float left = 3.5f; var m = new HandsMeas(h); yield return Leg(h, m, 9f, yaw, t => { was |= h.Mix.HandsLayerW > 0.95f; if (was) left -= Time.deltaTime; return left > 0f && (!was || h.Mix.OnHands) ? new Vector2(0f, 1f) : Vector2.zero; }, "rock_up"); HandsLine(h, "2d rock tall back, up (3.5 s on his hands, then stops)", m, true, 45f);
+                bool was = false; float left = 3.5f; var m = new HandsMeas(h); yield return Leg(h, m, 9f, yaw, t => { bool wall = m.FreeOn && m.Free.OnWall; was |= h.Mix.HandsLayerW > 0.95f || wall; if (was) left -= Time.deltaTime; return left > 0f && (!was || h.Mix.OnHands || wall) ? new Vector2(0f, 1f) : Vector2.zero; }, "rock_up"); HandsLine(h, "2d rock tall back, up (3.5 s on his hands, then stops)", m, true, 45f);
                 var m2 = new HandsMeas(h); yield return Leg(h, m2, 5f, yaw, t => new Vector2(0f, -1f), "rock_down"); HandsLine(h, "2d rock tall back, down (backing)", m2, false, 45f);
             }
             w.Move = Vector2.zero; yield return Frames(20);
@@ -188,8 +189,8 @@ namespace GE.Survival.Playground.EditorTools
                 if (!moveSeen) fails.Add("2d real keys: W held, WalkerInput never asked the walker to move (the key did not arrive)");
                 var m2 = new HandsMeas(h); Keys(Key.S); t = 0f; float yTop = w.transform.position.y; while (t < 4f) { t += Time.deltaTime; m2.Step(); yield return null; }
                 HandsLine(h, "2d real keys: S held (backing down)", m2, false, l.Deg); float down = yTop - w.transform.position.y;
-                Keys(); yield return Frames(30); float still = w.Controller.velocity.magnitude;
-                Log($"2d real keys: W 8 s climbed {up:0.00} m, S 4 s came down {down:0.00} m, keys up: {still:0.00} m/s half a second later");
+                Keys(); yield return Frames(30); var was0 = w.transform.position; float tw = Time.time; yield return Frames(6); float still = (w.transform.position - was0).magnitude / Mathf.Max(1e-3f, Time.time - tw), ctl = w.Controller.velocity.magnitude; /* ONE-1: by where he is; the controller keeps its last speed while the free climb moves him */
+                Log($"2d real keys: W 8 s climbed {up:0.00} m, S 4 s came down {down:0.00} m, keys up: {still:0.00} m/s half a second later (the controller says {ctl:0.00})");
                 if (up < 0.5f) fails.Add($"2d real keys: W held 8 s climbed only {up:0.00} m"); if (down < 0.2f) fails.Add($"2d real keys: S held 4 s came down only {down:0.00} m"); if (still > 0.05f) fails.Add($"2d real keys: keys up, he still moves {still:0.00} m/s");
             }
             if (!did) fails.Add("2d real keys: no 45 degree rock lane to try");

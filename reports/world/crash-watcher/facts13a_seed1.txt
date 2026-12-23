@@ -1,0 +1,23 @@
+=== WORLD-CW-13a the cleared zone and the tree trip, seed 1 ===  no tree he can fell within 90 m of the wake spot, a crash fire point or the hull fire; sight line 6 m
+  trees he can fell, made real at the wake spot, the hull and six stops 150 m out: 0; inside the zone: 0; the nearest to any crash fire point, the hull fire or the wake spot: none made real
+  nearest trees he can fell from where he wakes: none made real
+  nearest trees he can fell from the hull fire: none made real
+  nearest trees he can fell from the wood pile: none made real
+  the land's drawn scatter trees (TerrainTrees, not in the axe's list: nothing fells them): 66
+  taken away by the zone so far: 48 trees; standing in their place: 18 charred stumps, 26 charred snags, 4 flattened trunks (stand-in look)
+  the trip: from the wood pile to the zone's edge (the nearest a tree can stand; a dead tree of 13 strikes taken), 100.0 m, 21 s of felling there, and back; he runs (W + Shift)
+  trip 1 at 21:00: Clear, open wind 0.5 m/s; at the target it feels -15.6 C (shelter 0.11); warmth 100, health 100 at the pile
+      at the tree after 34 s of running (1.6 m short, side-steps 0): warmth 47, health 100
+      after 6 s there (a thin burnt tree's felling): warmth 36, health 100
+      after 21 s of felling: warmth 10, health 100
+      trip 1: DYING (health 12, the probe stops the trip before the scene restarts) 92 s into the trip, 26 m from the pile, on the way back; warmth reached 0 at 60 s (a wreck trip costs 3 to 15 warmth and no health)
+  trip 2 at 23:00: Clear, open wind 0.5 m/s; at the target it feels -18.5 C (shelter 0.11); warmth 100, health 100 at the pile
+      at the tree after 32 s of running (1.6 m short, side-steps 0): warmth 38, health 100
+      after 6 s there (a thin burnt tree's felling): warmth 23, health 100
+      after 21 s of felling: warmth 0, health 75
+      trip 2: DYING (health 12, the probe stops the trip before the scene restarts) 67 s into the trip, 75 m from the pile, on the way back; warmth reached 0 at 47 s (a wreck trip costs 3 to 15 warmth and no health)
+  trip 3 at 00:23: Blizzard, open wind 6.0 m/s; at the target it feels -30.0 C (shelter 0.11); warmth 100, health 100 at the pile
+      at the tree after 31 s of running (1.6 m short, side-steps 0): warmth 5, health 100
+      after 6 s there (a thin burnt tree's felling): warmth 0, health 77
+      trip 3: DYING at the tree (health 12), 51 s into the trip; warmth reached 0 at 33 s (a wreck trip costs 3 to 15 warmth and no health)
+RESULT cw15 seed 1: 3 trips

@@ -31,7 +31,13 @@ namespace GE.Survival.Swarm
         [Tooltip("The body (x across, y up, z long), m")] public Vector3 bodyM = new Vector3(2.0f, 1.3f, 3.0f);
     }
 
-    public static class SwarmTune { public static float BreakerStunS = 2.5f; } // the Alt+T value, kept for breakers born later
+    public static class SwarmTune // the Alt+T value, kept for breakers born later
+    {
+        const float StunS = 2.5f; public static float BreakerStunS = StunS;
+        // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { BreakerStunS = StunS; }
+    }
 
     public sealed class SwarmBreaker : MonoBehaviour, IHit
     {
@@ -73,6 +79,9 @@ namespace GE.Survival.Swarm
             var b = go.AddComponent<SwarmBreaker>(); b.settings.stunS = SwarmTune.BreakerStunS; face.y = 0f; b.yaw = face.sqrMagnitude > 1e-4f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : 0f; return b;
         }
 
+        // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { HuntsHim = null; Deferred = 0; Died = null; All.Clear(); System.Array.Clear(near, 0, near.Length); }
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
 
@@ -348,6 +357,9 @@ namespace GE.Survival.Swarm
         public float LastDownS { get; private set; }
         public float TipNow { get; private set; }                 // 0..1 how far over he is (seen)
         public static readonly List<string> Heard = new List<string>();
+        // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Heard.Clear(); }
         float until = -9f, t0, throwM, downS; bool on, rose; Vector3 dir, from; Walker w; CharacterController cc; Transform look; Quaternion lookBase; bool held;
         public bool Begin(Vector3 along, float m, float s)
         {
