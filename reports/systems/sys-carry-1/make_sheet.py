@@ -21,18 +21,21 @@ R(30,y,1050,y+392,TILE)
 for i,(n,v) in enumerate((("A typical first day",315),("The same day, and one wreck's small loot",370),("A long trip and one wreck's small loot",132),("The same trip, and a second wreck's",240))):
     yy=y+16+i*92; T(56,yy,n,27); T(800,yy,"%d of 500"%v,27,WARM,True); R(56,yy+42,1016,yy+62,BG,4); R(56,yy+42,56+1.92*v,yy+62,WARM,4)
 y+=406; y=P(40,y,"Small loot: no, in these four examples. They leave out the wrecks' metal.",28,1000,INK,True)+14
-R(30,y,1050,y+376,TILE); T(56,y+12,"Metal: he must leave some",32,RED,True); yy=y+62
-for t in ("One wreck has 40 metal. It weighs 800, so it can never all fit.","He takes all the small loot and 21 metal. The pack shows 484 of 500.","The other 19 waits there. With the sledge and 2 crates, all of it comes home in one trip.","Still a problem: if he takes the metal first, he may have to put 3 down for better finds.","My fix: holding F takes the small things first."): yy=P(56,yy,t,28,960)+8
-y+=398
+R(30,y,1050,y+466,TILE); T(56,y+12,"Metal: he must leave some",32,RED,True); yy=y+62
+for t in ("One wreck has 40 metal. It weighs 800, so it can never all fit.","Still a problem: if he takes the metal first, he may have to put 3 down for better finds.","My fix: holding F takes the small things first."): yy=P(56,yy,t,28,960)+8
+for n,v in (("Straight from home",21),("At the end of a full first day",6)):
+    T(56,yy,n,27); T(800,yy,"%d of 40"%v,27,WARM if v>9 else RED,True); R(56,yy+42,1016,yy+62,BG,4); R(56,yy+42,56+24*v,yy+62,WARM if v>9 else RED,4); yy+=84
+P(56,yy+4,"The rest waits there. With the sledge and crates it all comes home in one trip.",28,960)
+y+=488
 T(40,y,"What things weigh",38,WARM,True); y+=54
-rows=(("Stone block",20,20),("Metal",20,20),("Core",10,1),("Spare rifle",10,1),("Stick",2,50),("Loose stone",2,50),("Tin of food",1,10),("Rifle magazine",1,6),("Injector",1,2),("Component",1,50),("Ration bar",.5,20),("Powder",.5,50))
+rows=(("Stone block",20,20),("Metal",20,20),("Core",10,1),("Spare rifle",10,1),("Coal lump",10,5),("Stick",2,50),("Loose stone",2,50),("Tin of food",1,10),("Rifle magazine",1,6),("Injector",1,2),("Component",1,50),("Ration bar",.5,20),("Powder",.5,50))
 h=64+len(rows)*42; R(30,y,1050,y+h,TILE)
 for x,t in ((56,"Item"),(400,"One weighs"),(640,"In one place"),(850,"Full place")): T(x,y+12,t,26,DIM)
 for i,(n,w,s) in enumerate(rows):
     yy=y+52+i*42; c=RED if i<2 else INK; T(56,yy,n,28,c); T(400,yy,"%g"%w,28,c,True); T(640,yy,str(s),28); T(850,yy,"%g"%(w*s),28,WARM,True)
-y+=h+10; y=P(40,y,"In red: heavy on purpose, 24 fill the pack. In Valheim wood and stone weigh 2 as well. The page has all 39 items. Logs and crates never go in the pack.",26,1000,DIM)+22
+y+=h+10; y=P(40,y,"In red: heavy on purpose, 24 fill the pack. In Valheim wood and stone weigh 2 as well. The page has all 39 items. Logs and crates never go in the pack. Coal: 5 lumps at most, real amounts go in a crate.",26,1000,DIM)+22
 T(40,y,"The answer: haul it",38,WARM,True); y+=52
-y=P(40,y,"One load is 200: a log, a crate or an oil can. A crate holds 10 metal, 10 stone blocks or 100 sticks. The pack always comes along.",28,1000,DIM)+10
+y=P(40,y,"One load is 200: a log, a crate or an oil can. A crate holds 10 metal, 10 stone blocks, 20 coal or 100 sticks. The pack always comes along.",28,1000,DIM)+10
 def arms(x,y): man(x+20,y-4); crate(x+84,y+36,.8)
 def tow(x,y): msled(x-20,y-6); 
 for fn,n,v,t in ((lambda x,y: man(x+50,y-6,True),"Pack",491,"free, after his kit"),(arms,"In his arms",200,"1 load, slow, no run"),(sledge,"Sledge",800,"4 loads"),(msled,"Motor sled with a rack",800,"4 loads, faster. 1600 with the sledge in tow"),(crawl,"Crawler",2400,"12 loads")):
@@ -54,6 +57,6 @@ T(40,y,"At home: a storage box",38,WARM,True); y+=54
 R(30,y,1050,y+150,TILE); crate(66,y+34,1.5)
 yy=P(240,y+16,"24 places, no weight limit.",28,780,INK,True); P(240,yy+4,"The bench and building use what is in boxes within 5 m. One key puts away what the box already holds.",27,780); y+=176
 T(40,y,"To decide",38,WARM,True); y+=54
-for q,a in (("1. 40 places?","Yes. The small loot of two wrecks uses 29."),("2. Over 500: slow, no run, and a top at 600?","Yes. Without a low top, the sledge hardly matters."),("3. No weight for clothes, his two guns and his tool?","Yes. Better gear should never shrink the pack."),("4. Only metal and stone are heavy on purpose?","Yes. They are what the sledge is for."),("5. Is the crate the next hauling thing to build?","Yes. Without it, the sledge carries only logs."),("6. Bench and building use boxes within 5 m?","Yes. It removes the dullest carrying.")):
+for q,a in (("1. Over 500: slow walk, no run, jump, dodge or climb, no stamina back, and a top at 600?","Yes. Without a low top, the sledge hardly matters."),("2. No weight for clothes, his two guns and his tool?","Yes. Better gear should never shrink the pack."),("3. Only metal and stone are heavy on purpose?","Yes. They are what the sledge is for."),("4. What he leaves in a wreck stays until he comes back?","Yes. Then leaving metal is a plan, not a loss."),("5. Is the crate the next hauling thing to build?","Yes. Without it, the sledge carries only logs.")):
     y=P(40,y,q,29,1000,INK,True); y=P(40,y,"My answer: "+a[0].lower()+a[1:],27,1000,DIM)+12
 print(y); im.crop((0,0,W*S,int((y+30)*S))).resize((W,int(y+30)),Image.LANCZOS).save("SYS-CARRY-1_sheet.png")

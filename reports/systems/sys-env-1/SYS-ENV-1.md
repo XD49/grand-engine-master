@@ -11,10 +11,11 @@ Systems, 12-23. A proposal. The new rules here are not built. The phone sheet is
 
 - **All four are hazards by nature.** Without a use for him, they are four more ways to be punished. Each section below names the use first.
 - **Falling through ice is the easiest one to make unfair.** Snow hides the ice. The warning must come from sound and cracks, every time.
-- **Water is already very harsh.** On a mild day, a man who falls into the middle of a pond has 89 seconds before his warmth is gone (124 with the coat). That is air only; wind makes it shorter.
+- **Water is already very harsh.** On a mild day, a man who drops into 0.9 m of water has 89 seconds before his warmth is gone (124 with the coat). That can happen at a river mouth or in an opened hole, not in the thick middle of a pond. It is air only; wind makes it shorter.
+- **A fire on ice destroys its own floor.** It must show that long before it goes out (section 4, rule 5).
 - **Falling stone is the dearest.** Nothing like it exists in the game.
 - **Oil failed once** (12-12: it dripped and did not join the fire). It must pour as one pool before anything else about it is worth testing.
-- **None of the four is a main fight.** Shooting stays the fight (decided 12-19). These help him win it or lose it.
+- **None of the four is a main fight.** Shooting stays the fight. On 12-19 the director turned down weight and snow as the main siege fight: "I don't think weight and snow is fun." Falling stone is on the director's list of 12-23 as part of the world. These help him win it or lose it.
 - **Two things they all need do not exist yet:** machines do not react to water, and I found no rule that hurts a swarm machine by fire.
 
 ## 2. One table that joins them
@@ -27,9 +28,21 @@ No rule asks what a thing is. It only asks what reaches it.
 | **Water** | Wet. A push, where it flows | Cold: freezes over. Fire beside it: dries what it wetted |
 | **Falling stone** | A hard hit. Noise. A shake that can start more stones | A blast, a heavy body, a charge: starts. Slope: keeps it going. Deep snow: slows it |
 | **Oil** | Nothing until lit. Then strong heat and light | Flame or spark: burns. Slope: runs down. Snow: soaks it up. Water: carries it |
-| **Fire** (exists) | Heat, light | Wet and wind: weaker. Oil: flares |
+| **Fire** (exists) | Heat, light | Wet: weaker. Wind: blows out a small one, feeds a big one (below). Oil: flares |
 | **Machines** (exist) | Weight, noise | Heat: come to it. *New:* water stops the small ones. *New:* fire hurts them |
 | **Him** (exists) | Weight, more with a full pack | Wet, cold, hits |
+
+**Wind and fire, by size.** This is the approved fire brief, with the numbers in the code today. I add nothing.
+
+| Fire | What wind does |
+|---|---|
+| **Small, under 15 kW** (a fresh or dying fire) | Takes its heat. It starts at 5 m/s of wind at the fire and is full at 10. A wall, a pit or the hull stops it |
+| **About 15 kW** (a steady camp fire) | Neither helps nor harms |
+| **Big, over 15 kW** | Makes it hotter, and it eats its wood faster. Full from 30 kW, in 8 m/s of wind |
+| **Embers** | Glow and burn up faster |
+| **Really big, flames twice his height** | Throws embers downwind and can light trees (agreed, built later) |
+
+Wind also pushes the spread downwind at every size.
 
 **What the table gives for free:**
 - A fire on the ice draws machines onto it and thins it under them.
@@ -59,9 +72,13 @@ No rule asks what a thing is. It only asks what reaches it.
 **The rules**
 1. **Ice holds a weight.** Kilos = 3.5 x thickness x thickness, in cm.
 2. **Everything on one patch adds up** (2 m across, *start*). Landing from a jump counts double.
-3. **It warns, then breaks.** From 60% of the limit it creaks and white lines spread from the feet. Over the limit it holds 1.2 s more, then goes (*start*). He can step back.
-4. **Fire and hot things thin it.** A camp fire opens river ice in about 15 minutes of play, a big fire in 5 (*start*).
-5. **A blast or an axe breaks it at once.**
+3. **It creaks only when the load is close to the limit,** then breaks (*start*).
+   - **Under 90% of what it holds: silent.** Ice that will hold says nothing.
+   - **From 90% to 100%: it creaks,** and thin lines show at the feet. It means "nothing more here": no jump, no second body.
+   - **Over 100%: a loud crack and white lines run out.** It holds 1.2 s more, then goes. He can step back.
+   - **Lakes also boom in the cold when they are safe.** We leave that sound out.
+4. **Fire and hot things thin it.** A camp fire opens river ice in about 15 minutes of play, a big fire in 5 (*start*). It warns first (section 4, rule 5). A fire on a base of stones or green logs does not thin the ice.
+5. **A blast, an axe or a shovel breaks it at once.**
 6. **A hole freezes over in one night** to 5 cm: enough for him with an empty pack only. It is full again after three nights (*start*).
 
 | Ice | Holds | | Who | Weight for ice | Needs |
@@ -77,11 +94,25 @@ No rule asks what a thing is. It only asks what reaches it.
 - **The sled counts light** because its skis are wide. That keeps "the sled crosses, the crawler breaks through" from SYS-VEHICLE-1.
 - **The one number to change today:** pond edge from 7.5 to 6 cm. Then the pack decides whether he gets across.
 
+**What he hears at a 6 cm pond edge**
+
+| | Share of the limit | |
+|---|---|---|
+| Empty pack | 63% | Silent |
+| Pack up to 165 of 500 | Under 90% | Silent |
+| Pack 170 to 230 | 90 to 100% | Creaks, and holds |
+| Pack over 230 | Over 100% | Cracks, then breaks |
+| Motor sled, loaded | 95% | Creaks, and holds. It crosses the edge with nothing to spare |
+| Empty pack, landing a jump | 127% | Breaks. So: never jump at an edge |
+| Empty pack on night-old ice, 5 cm | 91% | Creaks, and holds |
+
+- **River ice under a swarm:** silent up to 11 bodies on one patch, creaks at 12 and 13, breaks at 14. So the sound also tells him the trap is nearly full.
+
 **What it is for**
 - **Exploring:** a frozen river is a flat road with no trees. With a full pack he walks around the thin places or makes two trips.
 - **Climbing:** bare hands and boots still refuse ice. A frozen waterfall waits for a later tool.
 - **Fights:** 14 small machines bunched on one patch break river ice. A breaker breaks it alone. He stands on the far bank and lets them come.
-- **Vehicles:** the river is the sled's fast road and the crawler's wall.
+- **Vehicles:** the river is the sled's fast road. For the crawler it is no road: it breaks through and must wade out slowly.
 
 **Cost: medium.** No new physics: it is a sum per patch. Break and hole change the ice numbers the game already saves. New: the crack picture and sound, telling machines the way is gone, and growing ice back by the hours he was away. Co-op: the host decides every break.
 
@@ -111,14 +142,24 @@ No rule asks what a thing is. It only asks what reaches it.
 2. **Fire dries him fast** (exists). Beside a fire that gives +10 degrees he is dry in 45 s; at +20 in 24 s.
 3. **Water stops a small machine.** It lives on heat, and water takes the heat. It goes dark and freezes in. A breaker only slows.
 4. **Flowing water pushes what is in it,** by speed and depth. It carries logs away downstream. It slides him only in rapids.
-5. **Water puts fire out and wets wood.** A fire over a hole it has melted drowns itself.
+5. **Water puts fire out and wets wood.** A fire built straight on ice can drown in its own meltwater. That is in the approved fire brief. It must be seen coming, in this order (*start*):
+
+| Ice left under it | What he sees and hears | On river ice, camp fire | Big fire |
+|---|---|---|---|
+| Two thirds | A dark pool of meltwater spreads round the wood | After 5 min | After 1 min 40 s |
+| One third | It hisses, white steam rises, the flame is lower | After 10 min | After 3 min 20 s |
+| None | The wood drops in and the fire is out | After 15 min | After 5 min |
+
+   - From the hiss he still has 5 minutes, or 1 min 40 s at a big fire. He can drag the burning wood to the bank.
+   - Wet wood is not lost. It dries and burns again.
+   - **It never happens on land, on a base, or suddenly.** If the play shows he misses the warning, drop the rule.
 
 **Seconds until his warmth is gone** (full bar, air only, no wind)
 
 | Where he fell in | Day | Day, coat | Night | Night, coat |
 |---|---|---|---|---|
 | River, 0.6 m | 137 | 240 | 101 | 148 |
-| Pond middle, 0.9 m | 89 | 124 | 73 | 94 |
+| Opened hole in a pond, or a river mouth, 0.9 m | 89 | 124 | 73 | 94 |
 
 **What it is for**
 - **Exploring:** a river is a line he must read: ice, stones, a log across, or wet legs and a fire on the far side.
@@ -220,7 +261,7 @@ The director decided the order of the four (12-23): ice and water, falling stone
 |---|---|---|---|
 | 1 | Ice warns and breaks; pond edge 6 cm | Its numbers and saves exist. It gives a fear and a trick at once | Medium |
 | 2 | Water stops small machines | Without it, broken ice does nothing in a fight | Small |
-| 3 | Fire, blast and axe open ice; the hole freezes over | Turns ice from a hazard into a tool | Medium |
+| 3 | Fire, blast, axe and shovel open ice; the hole freezes over | Turns ice from a hazard into a tool | Medium |
 | 4 | River current that pushes and carries logs | Finishes water. It changes where he can wade | Medium |
 | 5 | One stone rolls | Shows if it feels heavy, before anything is built on it | Medium |
 | 6 | A ledge of stones, started by a blast, then saved | Only if step 5 is liked | Large |
@@ -253,11 +294,11 @@ It covers steps 1, 2 and 3. The river current (step 4) comes in a second round, 
 | | Piece | Size | Needed for the first play? |
 |---|---|---|---|
 | a | Weight on a patch, against ice thickness | Small | Yes |
-| b | Crack lines and three sounds: creak, crack, break | Medium | Yes. Without it the ice is unfair |
+| b | Crack lines and three sounds: creak from 90%, crack from 100%, break | Medium | Yes. Without it the ice is unfair |
 | c | A hole opens, he and any body drop in, wet starts | Small | Yes |
 | d | Machines step on ice, fall in, go dark. The swarm sees the new hole | Medium | Yes. It is the test of the fun |
-| e | Launcher blast and axe open ice | Small | Yes |
-| f | A fire thins the ice under it | Small | Yes |
+| e | Launcher blast, axe and shovel open ice | Small | Yes |
+| f | A fire thins the ice under it, with pool, hiss and steam first | Medium | Yes. Never without the warning |
 | g | The hole freezes over, with a button to skip a night | Small | Can wait |
 | h | Holes kept in the save | Small | Can wait. The save already has a place for ice changes |
 
@@ -273,6 +314,7 @@ If it must be smaller, cut g and h first, then f. Never cut b or d.
 
 **It passes when**
 - He can say why the ice broke, every time.
+- The ice never creaked at a place that had plenty to spare.
 - He had time to step back, and sometimes did not.
 - He leads the machines onto the ice a second time without being asked.
 

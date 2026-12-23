@@ -29,6 +29,7 @@ if __name__ == "__main__":
     fill("first day + one wreck, no metal", add(KIT, first, small), HANDS)
     room = LIMIT - wt(add(KIT, small)); print("   wreck from home: kit and small loot %.1f, then %d metal; empty pack %d metal" % (wt(add(KIT, small)), room // I["metal"][0], FREE // I["metal"][0]))
     left = LIMIT - wt(add(KIT, prep, small)); print("   after one wreck, room for %.0f metal" % (left // I["metal"][0]))
+    fd = LIMIT - wt(add(KIT, first, small)); print("   wreck at the end of the first day: %.0f free, %d metal, %d left, %d more trips on foot" % (fd, fd // I["metal"][0], 40 - fd // I["metal"][0], math.ceil((40 - fd // I["metal"][0]) / (FREE // I["metal"][0]))))
     for L0 in (300, 400, 500, 600): print("   limit %3d: one wreck fills %.0f%%, two %.0f%%, sledge carries %.1f x the free pack" % (L0, 100 * wt(add(KIT, prep, small)) / L0, 100 * wt(add(KIT, prep, small, small2)) / L0, 4 * LOAD / (L0 - wt(KIT))))
     print("free pack: %d sticks, %d metal, %d stone; a crate %d sticks, %d metal, %d stone" % (tuple(FREE // I[i][0] for i in ("stick", "metal", "stone")) + tuple(LOAD // I[i][0] for i in ("stick", "metal", "stone"))))
     A, S, O = WALK * share(35), WALK * share(pull(4)), WALK * .6

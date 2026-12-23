@@ -35,7 +35,7 @@ for (px,py),b in zip(top,base): L([(px,py-6),(px,b)],9,INK); L([(px-14,py),(px+1
 L(top,6,WARM)
 cx,cy=445,y+187; L([(cx-24,cy),(cx-24,cy+20)],5,INK); L([(cx+24,cy),(cx+24,cy+20)],5,INK); R(cx-48,cy+18,cx+48,cy+62,INK,8); R(cx+14,cy+28,cx+38,cy+44,WARM,3); R(cx-36,cy+28,cx-12,cy+44,BG,3)
 T(56,y+16,"Up to 40°, over snow and rivers",28,INK,True); y+=342
-for h,c,ls in (("Cons",RED,("A pylon each 30 m: about 74 for 2.2 km.","Heavy loads need a hoist or a platform.","Machines cannot reach him, so it may be too safe.","One broken pylon stops the line.")),("Gains",COLD,("600 m up in about 3 min; on foot at least 17.","He climbs once to build it, then rides.","Keeps the approved automatic signals."))):
+for h,c,ls in (("Cons",RED,("A pylon each 30 m: about 74 for 2.2 km.","Heavy loads need a hoist or a platform.","Machines cannot reach him, so it may be too safe.","One broken pylon stops the line.","It cannot run over enemies, as a train can.","Slower on steep ground: 5 m/s, not 8.","No reason to climb the same way twice.")),("Gains",COLD,("600 m up in about 3 min; on foot at least 17.","He climbs once to build it, then rides.","Keeps the approved automatic signals."))):
     R(30,y,1050,y+66+len(ls)*42,TILE); T(56,y+12,h,32,c,True)
     for i,t in enumerate(ls): W2(66,y+80+i*42,5,c); T(86,y+60+i*42,t,28)
     y+=78+len(ls)*42
@@ -45,7 +45,7 @@ y=P(40,y,"Decided: the early material works, but falls short on purpose. So he w
 R(30,y,1050,y+126,TILE); T(56,y+12,"The danger",32,RED,True); P(56,y+62,"If coal is not within reach by then, weak logs only punish him.",28,960); y+=138
 R(30,y,1050,y+58+6*46,TILE)
 for x,t in ((56,"What"),(250,"Early"),(650,"Falls short, so he wants")): T(x,y+12,t,26,DIM)
-for i,(a,b,c) in enumerate((("Turret","Logs: half strength","Coal"),("Engine","Logs: half as far","Coal"),("Walls","Wood: a breaker gets in","Stone, then steel"),("Home heat","Wood: feed it all night","Coal heater"),("Hauling","Arms: 1 log a trip","Sledge, then motor sled"),("Clothes","A dead man's coat","Made clothes"))): T(56,y+54+i*46,a,28,INK,True); T(250,y+54+i*46,b,28); T(650,y+54+i*46,c,28,WARM,True)
+for i,(a,b,c) in enumerate((("Turret","Logs: half strength","Coal"),("Engine","Logs: half as far","Coal"),("Walls","Wood: a breaker gets in","Stone, then steel"),("Home heat","Wood: feed it twice a night","Coal heater"),("Hauling","Arms: 1 log a trip","Sledge, then motor sled"),("Clothes","A dead man's coat","Made clothes"))): T(56,y+54+i*46,a,28,INK,True); T(250,y+54+i*46,b,28); T(650,y+54+i*46,c,28,WARM,True)
 y+=58+6*46+12; y=P(40,y,"Walls and home heat are my proposals. Never for matches, the first night or small loot.",26,1000,DIM)+24
 T(40,y,"Fuel",38,WARM,True); y+=52
 y=P(40,y,"Decided: logs work, but coal or better is the real fuel. The numbers are proposals. One load is one place on the rack.",28,1000,DIM)+10
@@ -114,7 +114,7 @@ T(40,y,"Decided",38,WARM,True); y+=56
 for t in ("First engine vehicle after the second base.","Logs work, but coal or better is the real fuel.","Modules never add speed.","A broken vehicle waits where it stopped.","Sleep in the crawler, but no crafting in it.","A turret by itself: a quarter speed. Held: full speed.","No gun fires by itself on a vehicle.","A wrecked mount leaves the gun unhurt.","Each mount costs a core.","An automatic turret is loaded with fuel, and stops without it.","Logs are not enough on purpose. Coal is the answer."): W2(52,y+20,5,WARM); T(76,y,t,28); y+=44
 y+=22
 T(40,y,"Still to decide",38,WARM,True); y+=56
-for q,a in (("9. A hanging monorail instead of the ground train?","Yes. Only it climbs the mountain."),):
-    T(40,y,q,30,INK,True); T(40,y+40,"My answer: "+a[0].lower()+a[1:],28,DIM); y+=92
+for q,a in (("1. A hanging monorail instead of the ground train?","Yes. Only it climbs the mountain."),("2. Each vehicle brings home the part for the next?","Yes. Each one has a job from its first day."),("3. Modules swapped only at home?","Yes. The choice belongs to planning the trip."),("4. A running engine draws machines, as a fire does?","Yes. Speed then has a price."),("5. Does home want coal too?","Yes, as a comfort. The wood fire stays as approved.")):
+    y=P(40,y,q,30,1000,INK,True); y=P(40,y,"My answer: "+a[0].lower()+a[1:],28,1000,DIM)+14
 y=P(40,y,"Every other rule here is still only a proposal. The page lists 23.",28,1000,DIM)+20
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-VEHICLE-1_sheet.png"); print(y,H)

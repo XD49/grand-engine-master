@@ -13,7 +13,7 @@ def rows(y,rs,w=280):
 T(40,26,"Ice, water, stone, oil",52,INK,True)
 y=P(40,96,"A proposal. Order decided: ice and water, stone, then oil.",29,1000,DIM)+16
 T(40,y,"The catch, first",36,RED,True); y+=52
-for t in ("All four are ways to be hurt. Each needs a use for him, or it is only punishment.","Falling stone costs the most to build. Nothing like it exists.","Oil failed once. It must pour as one pool first."): y=P(48,y,"- "+t,28,980)+4
+for t in ("All four are ways to be hurt. Each needs a use for him, or it is only punishment.","Ice is the easiest one to make unfair, because snow hides it.","Falling stone costs the most to build. Nothing like it exists.","Oil failed once. It must pour as one pool first."): y=P(48,y,"- "+t,28,980)+4
 # ICE
 y+=26; T(40,y,"1. Ice: a road that counts weight",38,COLD,True); y+=62
 R(30,y,1050,y+330,TILE); t=y+150
@@ -22,9 +22,9 @@ G([(120,t),(330,t+140),(740,t+140),(940,t)],WATER)
 G([(120,t),(940,t),(880,t+12),(700,t+44),(400,t+44),(190,t+12)],ICE)
 man(215,t,INK,True); crack(215,t+2); man(360,t); [bot(500+i*34,t) for i in range(5)]; R(700,t-60,800,t-12,GREY,8); R(690,t-14,812,t,GREY,6)
 T(150,t-112,"full pack: cracks",24,WARM,True); T(478,t-62,"machines",24,RED,True); T(690,t-94,"crawler: through",24,INK,True)
-T(100,y+286,"edge 6 cm",24,INK); T(470,y+296-6,"middle 30 cm",24,INK); T(850,y+286,"edge 6 cm",24,INK)
+T(100,y+286,"edge 6 cm (now 7.5)",24,INK); T(470,y+296-6,"middle 30 cm",24,INK); T(850,y+286,"edge 6 cm",24,INK)
 y+=348
-y=rows(y,(("It warns","It creaks and white lines spread. Then he has 1.2 s to step back."),("Fire, blast, axe","open it. A hole freezes over in one night."),("His use","A flat road. A trap: 14 small machines on one patch break river ice.")))
+y=rows(y,(("Silent","It holds, with room to spare. An empty pack is always silent at the edge."),("Creaks","From 90% of the limit. It holds, but nothing more: no jump, no second body."),("Cracks","Over the limit. He has 1.2 s to step back. At an edge he only wets his feet."),("Opened by","fire, blast, axe or shovel. A hole freezes over in one night."),("His use","A flat road. A trap: 14 small machines on one patch break river ice.")))
 y+=14; T(40,y,"How thick must it be?",32,INK,True); y+=48
 for nm,v,c in (("Small machine",4.1,RED),("Him, empty",4.8,WARM),("Motor sled",5.9,WARM),("Him, full pack",7.2,WARM),("Breaker",24,RED),("Crawler",34,WARM)):
     T(48,y,nm,27); q=max(6,v*17); R(300,y+5,300+q,y+33,c,4); T(312+q,y,f"{v:g} cm",27,INK,True); y+=42
@@ -32,11 +32,27 @@ y=P(48,y+6,"River ice is 15 cm. Pond middle is 30 cm.",27,980,COLD,True)
 # WATER
 y+=34; T(40,y,"2. Water: cold you carry with you",38,COLD,True); y+=56
 y=P(48,y,"He cannot drown: ponds are waist deep. He gets wet, and wet makes the cold much stronger.",28,980)+16
-T(48,y,"Seconds until his warmth is gone",30,INK,True); y=P(48,y+40,"Fell into a pond. Full bar, no wind. Wind makes it shorter.",25,980,DIM)+6
+T(48,y,"Seconds until his warmth is gone",30,INK,True); y=P(48,y+40,"In 0.9 m of water: a river mouth or an opened hole. Full bar, no wind.",25,980,DIM)+6
 for nm,v in (("Day, with coat",124),("Day",89),("Night, with coat",94),("Night",73)):
     T(48,y,nm,27); q=v*4.6; R(300,y+5,300+q,y+33,COLD,4); T(312+q,y,f"{v} s",27,INK,True); y+=42
 y+=10
 y=rows(y,(("Dry again","At a good fire: 24 to 45 s. In the open: 8 minutes."),("Machines","New: water stops the small ones. A breaker only slows."),("His use","A moat. And a river that carries his logs down to him.")))
+T(40,y,"Fire on ice",32,INK,True); y+=48
+R(30,y,1050,y+250,TILE)
+for i,(a,b,s) in enumerate((("5 min","dark pool",1.1),("10 min","hiss, steam",.75),("15 min","drops in, out",0))):
+    x=60+i*330; th=(40,22,0)[i]; R(x,y+96,x+290,y+160,WATER,4); R(x,y+96,x+290,y+140,ICE,4)
+    G([(x+70,y+96),(x+220,y+96),(x+205,y+140-th),(x+85,y+140-th)],WATER)
+    if i==2: R(x+72,y+96,x+218,y+141,WATER,0)
+    yy=y+(100,108,128)[i]
+    L([(x+118,yy),(x+172,yy-8)],8,(120,92,64)); L([(x+118,yy-8),(x+172,yy)],8,(120,92,64))
+    if s: flame(x+145,yy-4,s)
+    if i==1:
+        for k in (-34,0,34): L([(x+145+k,y+58),(x+139+k,y+42),(x+151+k,y+26),(x+145+k,y+10)],4,INK)
+    T(x,y+170,a,27,WARM,True); T(x,y+206,b,26)
+y+=262
+y=P(48,y,"A camp fire on river ice. A big fire takes a third of the time. On a base of stones or green logs it never happens.",26,980,DIM)+12
+T(40,y,"Wind and fire",32,INK,True); y+=48
+y=rows(y,(("Small fire","Wind can blow it out. A wall or a pit saves it."),("Big fire","Wind feeds it: hotter, and it eats its wood faster.")))
 # STONE
 y+=26; T(40,y,"3. Falling stone: one good push",38,COLD,True); y+=62
 R(30,y,1050,y+380,TILE); b=y+340
@@ -61,7 +77,7 @@ y+=258
 y=rows(y,(("Too little","A 3 litre can makes a 3 m line. 10 litres make 10 m."),("Burns","50 seconds."),("His use","A trap lit when they stand in it. On a pond it burns them, then drops them through.")))
 # ORDER
 y+=26; T(40,y,"Build in this order",38,WARM,True); y+=56
-for i,t in enumerate(("Ice warns and breaks","Water stops small machines","Fire and blasts open ice. He plays these three together","A river that pushes, and carries logs","One stone rolls. Does it feel heavy?","A ledge of stones, started by a blast","Oil that runs and joins","Fire hurts machines. Oil on ice and water")): T(48,y,str(i+1),28,WARM,True); y=P(90,y,t,28,940)+6
+for i,t in enumerate(("Ice warns and breaks","Water stops small machines","Fire, blast and tools open ice. He plays 1 to 3 together","A river that pushes, and carries logs","One stone rolls. Does it feel heavy?","A ledge of stones, started by a blast","Oil that runs and joins","Fire hurts machines. Oil on ice and water")): T(48,y,str(i+1),28,WARM,True); y=P(90,y,t,28,940)+6
 y+=24; T(40,y,"First playground: ice and water",38,COLD,True); y+=56
 y=P(48,y,"Steps 1 to 3 in one play. A medium job. Grey blocks stand in for the sled and the crawler.",28,980)+14
 R(30,y,1050,y+560,SNOW); k=8; X=lambda m:60+m*k; Y=lambda m:y+30+m*6.6

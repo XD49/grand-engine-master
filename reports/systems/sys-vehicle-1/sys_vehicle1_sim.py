@@ -37,6 +37,11 @@ if __name__ == "__main__":
     for nm, share, k in (("rifle in hand", 1, 1), ("turret by itself", .25, 1), ("turret, 4x mods", .25, 4)):
         t = mag / (rps * share) + rel
         print("%-17s %3.0f damage/s, a 40-health body every %.1f s, %d magazines last %.0f s" % (nm, mag * dmg * k / t, 40 / (mag * dmg * k / t), box, box * t))
+    # turret by itself on fuel: game hours one load lasts, share of its full strength; it holds 2 loads; a game day is 20 real minutes
+    hour, night = 20 * 60 / 24, 10; full = mag * dmg / (mag / (rps * .25) + rel)
+    for nm, h, s in (("logs", 2, .5), ("coal", 8, 1), ("oil", 12, 1)):
+        print("turret on %-4s one load %2d h = %3.0f s, full %2d h, a %d h night %.2f loads, %d refills, %.0f damage/s" % (nm, h, h * hour, 2 * h, night, night / h, max(0, math.ceil(night / (2 * h)) - 1), full * s))
+    # one load is about 35 real kg here, for the pull. The pack scale of SYS-CARRY-1 calls the same load 200. They are two scales, not two loads.
     # fuel, one load of about 35 kg: name, share of the pull, times the range of logs (picked for play: logs 1, coal 2, oil 3)
     for nm, pull, far in (("logs", .7, 1), ("coal", 1, 2), ("oil", 1, 3)):
         k = KW * pull; f = lambda u: sled(k, B + 140, loose=.3, up=u)

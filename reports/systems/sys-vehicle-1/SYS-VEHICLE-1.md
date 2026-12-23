@@ -76,11 +76,17 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 | **Turret fuel** | Logs: half the fight, 4 of 10 night hours | Coal | Decided. Numbers are mine (4b) |
 | **Engine fuel** | Logs: half the distance, and the swarm catches him uphill | Coal | Decided. Numbers are mine (3b) |
 | **Walls** | Wood: should hold small machines but not a wall breaker | Stone, then steel | The three tiers are decided. Where wood fails is my proposal |
-| **Heat at home** | Wood fire: must be fed several times a night | A coal heater that burns until morning | My proposal. The crash night stays as decided: hull and a fed wood fire are enough |
+| **Heat at home** | Wood fire: big rounds, fed about twice a night, as approved | A coal heater that burns until morning | My proposal. It changes nothing about the wood fire |
 | **Hauling** | Arms: 1 log a trip. Sledge: 4 loads, at his walk | Sledge, then motor sled, then crawler | Fits already (SYS-CARRY-1) |
 | **Pack** | Holds 24 metal or 24 stone blocks | Sledge and crates | Fits already, for metal and stone only |
 | **Clothes** | A dead man's coat: +3 | Made clothes, then layers for height | Fits already |
 | **Guns** | An early gun falls behind as machines gain health each tier | Higher level and mods | Fits already (the x1.3 rule, to be tried) |
+
+**The wood fire at home is not made hungrier.**
+- Approved to try on 12-11: a steady fire of big rounds is fed about every 7 real minutes, on a day of 30 minutes. That is about 5.6 game hours.
+- A 10-hour night is then two feedings. An earlier version of this page said "several times", which was hungrier than approved. That was wrong.
+- The crash night stays as decided on 12-20 and 12-22: hull and a fed fire together, 5 to 6 trips for thin wreck wood. That is the crash site only.
+- **The bad side:** with only two feedings, coal at home is a comfort and not a need. The need for coal must come from the turret and the engines.
 
 **The two that need work first are walls and heat.** Both wait for the same thing: mining stone and coal.
 
@@ -125,7 +131,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 
 - **Stone and coal are one job:** same tool, same rock face, same crate. The walls go wood, stone, steel; the fuel goes logs, coal, oil. Each step at home and on the road opens at about the same time.
 - **The first coal comes home on logs.** A sled with a rack brings 4 crates from 2.2 km away and burns 2.2 logs doing it. After that, coal can fetch coal: 4 crates home for 1.1 burned.
-- **Only whole loads go in the tank:** no sticks and no loose lumps. Both have weight in the pack (SYS-CARRY-1: stick 2, coal lump 10, limit 500), but too little to stop him. A free pack holds 245 sticks, the wood of 30 logs, or 49 lumps, more than 2 crates of coal. The rack and the sledge would lose their job.
+- **Only whole loads go in the tank:** no sticks and no loose lumps. Both have weight in the pack (SYS-CARRY-1: stick 2, coal lump 10, limit 500), but too little to stop him. A free pack holds 245 sticks, the wood of 30 logs. The rack and the sledge would lose their job. Coal cannot do this: the pack takes only 5 lumps (basket rule).
 - **He can mix loads.** The engine burns them in the order he put them in.
 
 ## 3c. The top step: ground train or hanging monorail?
@@ -421,9 +427,13 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 - An automatic turret is loaded with fuel and stops when it runs out. Same fuels as the engines: logs poor, coal or better proper.
 - Logs are not enough on purpose, in turrets and engines. The early material falls short, so each tier creates demand for the next (section 3a).
 
-### Asked, no answer yet
+### Questions for the director
 
-9. **Is the top step a hanging monorail instead of the ground train?** My answer: yes. It is the only one that climbs. It would replace the design approved on 12-05, so the choice is his.
+1. **Is the top step a hanging monorail instead of the ground train?** My answer: yes. It is the only one that climbs. It would replace the design approved on 12-05. (Asked before as number 9.)
+2. **Four steps, where each vehicle brings home the part for the next?** My answer: yes. Every vehicle then has a job from its first day.
+3. **Are modules swapped only at home?** My answer: yes. The choice then belongs to planning the trip.
+4. **Does a running engine draw machines, as a fire does?** My answer: yes. Speed then has a price, and switching off is a real choice.
+5. **Does home want coal too?** My answer: yes, as a comfort. A coal heater burns until morning. The wood fire stays as approved, about two feedings a night.
 
 ### Open: rules he was never asked
 
@@ -462,4 +472,4 @@ These are my rules. None is approved, wherever they stand on this page.
 | 22 | Turret fuel: burn time per load, 2 loads at most, half speed of turning and firing on logs, no fuel when held | 4b |
 | 23 | How the demand rule is kept fair, and where wood walls and wood fires fall short | 3a |
 
-**Most worth asking first:** 1, 7 and 10. They shape everything after them. The rest can wait until he has driven a grey sled.
+**Asked above:** 1, 7, 10 and the home part of 18. They shape everything after them. The rest can wait until he has driven a grey sled.

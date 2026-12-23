@@ -15,7 +15,7 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 
 - **At 500 the limit is hardly felt on the first day.** That day fills 315. So the pack alone creates no wish for a sledge; logs, metal and stone must do it.
 - **For sticks he never needs the sledge.** The free pack holds 245.
-- **One wreck's metal still does not fit.** Its 40 metal weighs 800. If he takes the metal first, he may have to put some down for better finds (section 3).
+- **One wreck's metal still does not fit.** Its 40 metal weighs 800. He takes 21 if he comes straight from home, but only 6 at the end of a full first day. If he takes the metal first, he may have to put some down for better finds (section 3).
 - **A stick weighs 2 and one metal weighs 20.** That is for play, not real. The numbers must be shown, or it looks like a bug.
 - **40 places means a bigger pack screen.** It needs one more row of ten than today.
 - **The limit does nothing on the crash night.** That wood is longer than one hand can hold, so he carries one piece a trip. This was tuned on purpose.
@@ -73,8 +73,14 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 **A wreck with its metal: does he have to drop loot?** He has to leave some metal behind, on purpose.
 
 1. **What he sees.** The pack screen shows the weight, such as 484 of 500, and the weight of each piece of metal. Hold F stops at 500, and the rest stays in the wreck.
-2. **What he does, coming from home with only his kit.** He takes all the small loot and 21 metal. That is about half the metal.
-3. **What is left:** 19 metal. It stays there until he comes back, which is a rule I propose. A second trip on foot takes it all. If he brings the sledge and 2 crates, the whole wreck comes home in one trip.
+2. **How much metal he takes depends on what is already in the pack.** Both cases take all the small loot first:
+
+| | In the pack before the metal | Metal he takes, of 40 | Left behind | Later trips for it, pack only |
+|---|---|---|---|---|
+| **Best: straight from home, only his kit** | 64 | **21** | 19 | 1 |
+| **Common: at the end of the first day above** | 370 | **6** | 34 | 2 |
+
+3. **So a wreck met at the end of a day gives almost no metal.** That is the honest price of the limit. The metal stays there until he comes back, which is a rule I propose (question 4). With the sledge and crates, all that is left comes home in one trip in both cases.
 4. **Why this is not the frustrating case.** He leaves one known, heavy thing and can come back for it. He does not have to choose between small finds.
 5. **Where it can still frustrate him.** If he takes 24 metal first and then finds the small loot, he is at 544. He must put 3 metal down, or walk home slowly.
 6. **My fix for that:** hold F takes the small things first, and metal and stone last. It does not help if he finds the metal in one room and the small loot in the next.
@@ -101,7 +107,11 @@ Items the game does not have yet are included, so the numbers fit together.
 | Loose stone (cobble) | 2 | 50 | 100 |
 | Stone block | 20 | 20 | 400 |
 | Reeds | 0.5 | 50 | 25 |
-| Coal lump | 10 | 20 | 200 |
+| Coal lump (one place in the pack at most) | 10 | 5 | 50 |
+
+- **Coal follows the basket rule** (agreed 12-16): real amounts travel only in a crate, and "a few loose lumps" may sit in the pack.
+- **So the pack takes 5 lumps and no more,** a quarter of a crate. That is enough for a fire on the road. Weight alone would let 49 in, more than 2 crates.
+- The same will hold for ore and charcoal when the game has them.
 
 **From wrecks and machines** (metal is heavy on purpose)
 
@@ -168,7 +178,7 @@ Items the game does not have yet are included, so the numbers fit together.
 
 **One load is 200 on this scale.** It is a log, a crate or an oil can. SYS-VEHICLE-1 counts the same loads. Its script uses a number of its own for them, which the player never sees.
 
-**A crate** is a box he can lift. It holds 200 weight of anything small: 10 metal, 10 stone blocks, 20 coal lumps or 100 sticks. It costs 6 sticks. This is the director's basket rule from 12-16.
+**A crate** is a box he can lift. It holds 200 weight of anything small: 10 metal, 10 stone blocks, 20 coal lumps or 100 sticks. It costs 6 sticks. This is the director's basket rule from 12-16. For coal it is the only way to carry a real amount.
 
 | | Carries | Weight |
 |---|---|---|
@@ -237,7 +247,8 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 4. **A storage box.** I found none in the code.
 5. **Guns and ammo as items.** Today ammo is a counter and guns are not in the pack.
 6. **Two different ids for metal scrap and soldiers' cloth.** The Checker found this done on `survival/raid-fix-1` (`f5e2dfbbb`), not merged.
-7. **Keep pack weight apart from the carried load.** The game's load curve slows him from 10 kg, so this scale would stop him at once.
+7. **A limit of one place of 5 for coal,** and later for ore and charcoal. `weights.csv` now says 5.
+8. **Keep pack weight apart from the carried load.** The game's load curve slows him from 10 kg, so this scale would stop him at once.
 
 ## 9. Not checked
 
@@ -250,9 +261,10 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 
 The limit is answered: about 500.
 
-1. **40 places, 10 on the bar and 30 in the pack?** My answer: yes. Two wrecks already use 29.
-2. **Over 500: slow, no run, jump, dodge or climb, no stamina back, and a top at 600?** My answer: yes. Without a low top, the sledge hardly matters.
-3. **No weight for worn clothes, his two guns and his tool?** My answer: yes. Better gear should never shrink the pack.
-4. **Only metal and stone blocks are heavy on purpose?** My answer: yes. They are what the sledge is for.
-5. **Is the crate the next hauling thing to build?** My answer: yes. Without it, the sledge carries only logs.
-6. **Do the bench and building use boxes within 5 m?** My answer: yes. It removes the dullest carrying.
+1. **Over 500: slow walk, no run, jump, dodge or climb, no stamina back, and nothing more goes in at 600?** My answer: yes. Without a low top, the sledge hardly matters.
+2. **No weight for worn clothes, his two guns and his tool?** My answer: yes. Better gear should never shrink the pack.
+3. **Are metal and stone blocks the only things made heavy on purpose?** My answer: yes. They are what the sledge is for. Coal is held back by the basket rule, not by weight.
+4. **Does what he leaves in a wreck stay there until he comes back?** My answer: yes. Without that, leaving 19 or 34 metal behind is a loss and not a plan.
+5. **Is the crate the next hauling thing to build?** My answer: yes. Without it, the sledge carries only logs, and coal cannot come home.
+
+**The Lead can settle these two without the director:** 40 places, 10 on the bar and 30 in the pack (two wrecks already use 29); and the bench and building using boxes within 5 m.

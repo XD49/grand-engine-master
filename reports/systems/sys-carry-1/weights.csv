@@ -37,4 +37,4 @@ coat,Dead man's coat,5,1,no,no weight while worn
 clothes,Made clothes (set),10,1,no,no weight while worn
 pickaxe,Pickaxe,8,1,no,
 mount,Gun mount,30,1,no,
-coal,Coal lump,10,20,no,real amounts go in a crate
+coal,Coal lump,10,5,no,one place of 5 at most in the pack; real amounts go in a crate
