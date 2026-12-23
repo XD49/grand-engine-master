@@ -1,0 +1,513 @@
+{
+ "screen": [
+  1920,
+  1080
+ ],
+ "units": "px on a 1920 x 1080 screen; scale by screen height; left/top/width/height of the metal, without shadow or frost",
+ "module": {
+  "slot": 69,
+  "gap": 6,
+  "rim": 6,
+  "step": 75
+ },
+ "lines": {
+  "top": {
+   "bottom_row": 1005,
+   "second_row": 930,
+   "clock_row": 894,
+   "pack_rows": [
+    705,
+    780,
+    855,
+    930
+   ]
+  },
+  "left_block": [
+   0,
+   294
+  ],
+  "item_bar": [
+   582,
+   1338
+  ],
+  "right_block": [
+   1626,
+   1920
+  ]
+ },
+ "anchor": "keep the distance to this corner or edge when the screen is wider or narrower",
+ "pieces": {
+  "item_bar": {
+   "left": 582,
+   "top": 1005,
+   "width": 756,
+   "height": 75,
+   "anchor": "centre bottom",
+   "from_anchor": [
+    -378,
+    -75
+   ],
+   "made_of": "metal",
+   "shown": "always",
+   "note": "no lower rim: the slots end on the screen edge"
+  },
+  "slot": {
+   "left": 588,
+   "top": 1011,
+   "width": 69,
+   "height": 69,
+   "anchor": "centre bottom",
+   "from_anchor": [
+    -372,
+    -69
+   ],
+   "made_of": "metal",
+   "shown": "always",
+   "note": "10 of them, + 75 px each"
+  },
+  "slot_selected": {
+   "left": 588,
+   "top": 1011,
+   "width": 69,
+   "height": 69,
+   "anchor": "centre bottom",
+   "from_anchor": [
+    -372,
+    -69
+   ],
+   "made_of": "metal",
+   "shown": "over the slot in his hand",
+   "note": "+ 75 px for each slot"
+  },
+  "left_block": {
+   "left": 0,
+   "top": 1005,
+   "width": 294,
+   "height": 75,
+   "anchor": "left bottom",
+   "from_anchor": [
+    0,
+    -75
+   ],
+   "made_of": "metal",
+   "shown": "always",
+   "note": "life and warmth"
+  },
+  "life_tube": {
+   "left": 12,
+   "top": 1017,
+   "width": 243,
+   "height": 21,
+   "anchor": "left bottom",
+   "from_anchor": [
+    12,
+    -63
+   ],
+   "made_of": "glass",
+   "shown": "always",
+   "note": "clear bore. Liquid from the left, 243 px x life"
+  },
+  "warmth_tube": {
+   "left": 12,
+   "top": 1047,
+   "width": 243,
+   "height": 21,
+   "anchor": "left bottom",
+   "from_anchor": [
+    12,
+    -33
+   ],
+   "made_of": "glass",
+   "shown": "always",
+   "note": "clear bore. Liquid from the left, 243 px x warmth. Frost from the right end up to the liquid"
+  },
+  "healing_plate": {
+   "left": 261,
+   "top": 1017,
+   "width": 21,
+   "height": 21,
+   "anchor": "left bottom",
+   "from_anchor": [
+    261,
+    -63
+   ],
+   "made_of": "metal",
+   "shown": "always",
+   "note": "plus: lit while life is rising"
+  },
+  "warming_plate": {
+   "left": 261,
+   "top": 1047,
+   "width": 21,
+   "height": 21,
+   "anchor": "left bottom",
+   "from_anchor": [
+    261,
+    -33
+   ],
+   "made_of": "metal",
+   "shown": "always",
+   "note": "flame: lit while warmth is rising"
+  },
+  "right_block": {
+   "left": 1626,
+   "top": 1005,
+   "width": 294,
+   "height": 75,
+   "anchor": "right bottom",
+   "from_anchor": [
+    -294,
+    -75
+   ],
+   "made_of": "metal",
+   "shown": "gun in hand",
+   "note": "mirror of the left block"
+  },
+  "gun_well": {
+   "left": 1638,
+   "top": 1017,
+   "width": 132,
+   "height": 51,
+   "anchor": "right bottom",
+   "from_anchor": [
+    -282,
+    -63
+   ],
+   "made_of": "metal",
+   "shown": "gun in hand",
+   "note": ""
+  },
+  "rounds_glass": {
+   "left": 1776,
+   "top": 1017,
+   "width": 132,
+   "height": 51,
+   "anchor": "right bottom",
+   "from_anchor": [
+    -144,
+    -63
+   ],
+   "made_of": "glass",
+   "shown": "gun in hand",
+   "note": ""
+  },
+  "state_tile": {
+   "left": 0,
+   "top": 930,
+   "width": 69,
+   "height": 69,
+   "anchor": "left bottom",
+   "from_anchor": [
+    0,
+    -150
+   ],
+   "made_of": "metal",
+   "shown": "state on, pack closed",
+   "note": "up to 4, + 75 px each. Well 57 x 57"
+  },
+  "injector": {
+   "left": 1851,
+   "top": 930,
+   "width": 69,
+   "height": 69,
+   "anchor": "right bottom",
+   "from_anchor": [
+    -69,
+    -150
+   ],
+   "made_of": "metal",
+   "shown": "always",
+   "note": "well 57 x 57. No screen inside"
+  },
+  "fed_clock": {
+   "left": 0,
+   "top": 894,
+   "width": 69,
+   "height": 30,
+   "anchor": "left bottom",
+   "from_anchor": [
+    0,
+    -186
+   ],
+   "made_of": "metal",
+   "shown": "fed, pack closed",
+   "note": "glass 6 px in from each side. Always the first tile"
+  },
+  "injector_clock": {
+   "left": 1851,
+   "top": 894,
+   "width": 69,
+   "height": 30,
+   "anchor": "right bottom",
+   "from_anchor": [
+    -69,
+    -186
+   ],
+   "made_of": "metal",
+   "shown": "while the injector waits",
+   "note": "glass 6 px in from each side"
+  },
+  "open_panel": {
+   "left": 582,
+   "top": 657,
+   "width": 756,
+   "height": 342,
+   "anchor": "centre bottom",
+   "from_anchor": [
+    -378,
+    -423
+   ],
+   "made_of": "metal",
+   "shown": "pack open",
+   "note": "pack and by hand in one frame. 6 px bar at x 957. Title strip 663 to 699"
+  },
+  "pack_slot": {
+   "left": 588,
+   "top": 705,
+   "width": 69,
+   "height": 69,
+   "anchor": "centre bottom",
+   "from_anchor": [
+    -372,
+    -375
+   ],
+   "made_of": "metal",
+   "shown": "pack open",
+   "note": "5 across, 4 down, + 75 px each way"
+  },
+  "hand_row": {
+   "left": 963,
+   "top": 705,
+   "width": 369,
+   "height": 69,
+   "anchor": "centre bottom",
+   "from_anchor": [
+    3,
+    -375
+   ],
+   "made_of": "metal",
+   "shown": "pack open",
+   "note": "4 of them, + 75 px each"
+  },
+  "list_panel": {
+   "left": 0,
+   "top": 774,
+   "width": 444,
+   "height": 225,
+   "anchor": "left bottom",
+   "from_anchor": [
+    0,
+    -306
+   ],
+   "made_of": "metal",
+   "shown": "pack open",
+   "note": "three states. Takes the place of the tiles"
+  },
+  "list_row": {
+   "left": 6,
+   "top": 780,
+   "width": 432,
+   "height": 69,
+   "anchor": "left bottom",
+   "from_anchor": [
+    6,
+    -300
+   ],
+   "made_of": "metal",
+   "shown": "pack open",
+   "note": "3 of them, + 75 px each"
+  },
+  "list_clock_glass": {
+   "left": 357,
+   "top": 786,
+   "width": 75,
+   "height": 24,
+   "anchor": "left bottom",
+   "from_anchor": [
+    357,
+    -294
+   ],
+   "made_of": "glass",
+   "shown": "pack open and fed",
+   "note": ""
+  },
+  "map_ring": {
+   "left": 552,
+   "top": 93,
+   "width": 816,
+   "height": 816,
+   "anchor": "centre",
+   "from_anchor": [
+    -408,
+    -447
+   ],
+   "made_of": "metal",
+   "shown": "on M",
+   "note": "middle 960, 501. Clear glass radius 376"
+  },
+  "climb_line": {
+   "left": 1029,
+   "top": 630,
+   "width": 12,
+   "height": 144,
+   "anchor": "centre",
+   "from_anchor": [
+    69,
+    90
+   ],
+   "made_of": "metal",
+   "shown": "while he climbs",
+   "note": "slot 1032, 633, 6 x 138. Example place, beside him"
+  },
+  "prompt_plate": {
+   "left": 1113,
+   "top": 555,
+   "width": 171,
+   "height": 48,
+   "anchor": "centre",
+   "from_anchor": [
+    153,
+    15
+   ],
+   "made_of": "metal",
+   "shown": "near a thing",
+   "note": "example place: it moves with the thing. Stretch the middle for a longer word"
+  },
+  "hold_bar": {
+   "left": 1113,
+   "top": 609,
+   "width": 171,
+   "height": 15,
+   "anchor": "centre",
+   "from_anchor": [
+    153,
+    69
+   ],
+   "made_of": "metal",
+   "shown": "while he holds the key",
+   "note": "slot 6 px in, 3 px high"
+  }
+ },
+ "text": {
+  "rounds": {
+   "x": 1902,
+   "middle_y": 1042.5,
+   "side": "right",
+   "px": 60,
+   "font": "B612 Bold",
+   "note": "red at 10 or less"
+  },
+  "spare magazines": {
+   "x": 1764,
+   "middle_y": 1055,
+   "side": "right",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": "same as an item count"
+  },
+  "item count": {
+   "x": 651,
+   "middle_y": 1067,
+   "side": "right",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": "+ 75 px each"
+  },
+  "injector count": {
+   "x": 1908,
+   "middle_y": 980,
+   "side": "right",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": "same as an item count"
+  },
+  "key number": {
+   "x": 595,
+   "middle_y": 1024,
+   "side": "left",
+   "px": 16,
+   "font": "B612 Bold",
+   "note": "+ 75 px each"
+  },
+  "fed clock": {
+   "x": 34.5,
+   "middle_y": 909,
+   "side": "middle",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": ""
+  },
+  "injector clock": {
+   "x": 1885.5,
+   "middle_y": 909,
+   "side": "middle",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": ""
+  },
+  "pack title": {
+   "x": 594,
+   "middle_y": 681,
+   "side": "left",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": ""
+  },
+  "by hand title": {
+   "x": 969,
+   "middle_y": 681,
+   "side": "left",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": ""
+  },
+  "by hand word": {
+   "x": 1038,
+   "middle_y": 739.5,
+   "side": "left",
+   "px": 24,
+   "font": "B612 Bold",
+   "note": "+ 75 px each"
+  },
+  "state name": {
+   "x": 81,
+   "middle_y": 799,
+   "side": "left",
+   "px": 24,
+   "font": "B612 Bold",
+   "note": "+ 75 px each"
+  },
+  "state line": {
+   "x": 81,
+   "middle_y": 830,
+   "side": "left",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": "+ 75 px each"
+  },
+  "list clock": {
+   "x": 394.5,
+   "middle_y": 798,
+   "side": "middle",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": ""
+  },
+  "prompt key": {
+   "x": 1137,
+   "middle_y": 579,
+   "side": "middle",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": ""
+  },
+  "prompt word": {
+   "x": 1161,
+   "middle_y": 579,
+   "side": "left",
+   "px": 24,
+   "font": "B612 Bold",
+   "note": ""
+  }
+ }
+}
