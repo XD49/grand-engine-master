@@ -57,6 +57,18 @@ namespace GE.Survival.AnimMix
             return best;
         }
 
+        // B36: where the held key will take him over the ground. As he is let go the walker still has the yaw of his body; from the next frame it has the view's.
+        // Read from his body, a key held on looked like a new one when he had looked away, and he took hold again at once
+        Vector3 HeldByView()
+        {
+            if (!Cam) return Held();
+            float was = Player.Yaw;
+            Player.Yaw = Cam.Yaw;
+            var d = Held();
+            Player.Yaw = was;
+            return d;
+        }
+
         static Vector2 Quarter(Vector2 m, int turns)
         {
             for (int i = 0; i < turns; i++) m = new Vector2(m.y, -m.x);

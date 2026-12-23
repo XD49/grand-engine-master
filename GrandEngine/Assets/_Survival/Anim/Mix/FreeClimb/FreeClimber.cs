@@ -472,7 +472,7 @@ namespace GE.Survival.AnimMix
         void Freeze(float s) { for (int i = 0; i < bone.Length; i++) pose0[i] = bone[i].localRotation; poseT = 0f; poseDur = Mathf.Max(0.02f, s); }
         void Leave(float s, string how) { Now = Mode.Off; backTake = false; SteepSlide(true); topView = false; fadeDur = Mathf.Max(0.02f, s); fade = 1f - Time.deltaTime / fadeDur; UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); // in step with MixBody's own blend, which starts this frame
             needRelease = true;
-            leftAt = Player.transform.position; leftDir = Held(); leftT = 0f; NoTopEnd(); LastExit = how; Note = how;
+            leftAt = Player.transform.position; leftDir = HeldByView(); leftT = 0f; NoTopEnd(); LastExit = how; Note = how;
             LeftStanding = how == "top-out"; }
         public void LetGo(string how)
         {

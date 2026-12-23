@@ -36,6 +36,7 @@ namespace GE.Survival.Playground.EditorTools
             if (Want("edgespace")) yield return EdgeSpace();
             if (Want("back")) yield return BackTo();
             if (Want("built")) yield return BuiltIn();
+            if (Want("turned")) yield return Turned(PlaygroundFreeClimb.Faces);
             if (Want("down")) yield return DownToFoot();
             if (Want("life")) yield return FallLife();
             if (Want("foot")) yield return SlopeFoot();
