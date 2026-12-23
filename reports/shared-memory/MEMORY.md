@@ -12,7 +12,7 @@
 - [Context handoff](context-handoff.md) — lead self-clears + grand-engine-wake task wakes it (3 min)
 - [Team](team-agents-proposal.md) — 8 roles (Level Designer + UI Designer added 2026-12-02) as own chats
 - [UPS power-out](ups-power-out.md) — Power Guard: global hook + ~/.claude/power-guard scripts + Power
-- [Art density and stages](art-density-and-stages.md) — walls = 64 px/m DECIDED 12-23; budgets per metre (texels/m, verts/m); stage 0
+- [Art density and stages](art-density-and-stages.md) — DECIDED 12-23: 64 px/m buildings + large areas, 128 small props; verts per stage; nothing may look clean
 - [Design frame](design-frame-factorio-helldivers.md) — factory ~4x shorter than Factorio, fewer chores and
 - [Game title](game-title.md) — the game is "Grand Engine Master"; role 1 renamed Grand Mechanist (GM for
 - [Lead token management](lead-token-management.md) — pace to ~100% weekly by reset; hourly token-watch
@@ -200,3 +200,4 @@
 - [Checker session](checker-session.md) — 12-23: Opus checker reads every department report before the Lead; checker only, reports only; cross-review now allowed (tokens to spend)
 - [Always create demand](game-concept-12-23.md) — 12-23: early material works but falls short on purpose (wood-fed turret not enough → coal); each tier pushes to the next
 - [Realistic world, free tools](realistic-world-free-player.md) — 12-23: only cold/fire/environment stay realistic; player, weapons, buildings, vehicles judged by fun, not realism
+- [One body, one world first](one-body-one-world-first.md) — 12-23: combine climb + crash world + raid with the new character; same body/keys in every playground; raid = core pulse calls the Watcher
