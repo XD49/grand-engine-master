@@ -17,7 +17,8 @@ namespace GE.Survival.Playground
         static readonly string[] Fields =
         {
             "drainMove", "drainHold", "lungeCost", "catchCost", "coldMul", "windMul", "rateUp", "rateDown", "rateSide", "slideSpeed",
-            "looseSnowMax", "overhangDeg", "slopeFrom", "bareTo", "slopeCost", "slopeRate", "warnShake", "wallFall", "slopeTumble", "getUp", "pushFar", "topTakeS"
+            "looseSnowMax", "overhangDeg", "slopeFrom", "bareTo", "slopeCost", "slopeRate", "warnShake", "wallFall", "slopeTumble", "getUp", "pushFar", "topTakeS",
+            "lineOn", "lineOld", "lineSide", "lineUp", "lineLong", "lineThick"
         };
         const string JumpH = "jump height", JumpT = "jump air time", GapC = "gap catch";
         // the rows' ranges (the Lead, 12-23)
@@ -70,6 +71,7 @@ namespace GE.Survival.Playground
         {
             var field = typeof(FreeClimbSettings).GetField(f);
             if (field.FieldType == typeof(int)) field.SetValue(s, Mathf.RoundToInt(v));
+            else if (field.FieldType == typeof(bool)) field.SetValue(s, v > 0.5f);
             else field.SetValue(s, v);
         }
         float Now(string k) => k == JumpH ? JumpHeight : k == JumpT ? JumpAir : k == GapC ? (GapCatch ? 1f : 0f) : Get(k);

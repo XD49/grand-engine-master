@@ -113,6 +113,15 @@ namespace GE.Survival.AnimMix
         [Tooltip("Climbing down a low slope: his head lifted this much, deg, so it does not hang between his arms")] public float slopeHead = 32f;
         [Tooltip("Where his hips come to when he takes the slope he stands on, m up it from his feet")] public float slopeHipsUp = 0.62f;
 
+        [Header("UI-NIGHT-1, 1A: his stamina as a line beside him on a hold")]
+        public bool lineOn = true;
+        [Tooltip("The old stamina number stays on the screen too while he climbs")] public bool lineOld = false;
+        [Tooltip("From his hips to the line, m: to the right (less than 0: to the left); to its middle, up; how long it is, m; how thick, pixels of a 1080 screen")]
+        public float lineSide = 0.66f;
+        public float lineUp = -0.12f;
+        public float lineLong = 0.55f;
+        public float lineThick = 6f;
+
         [Header("Stamina")]
         [Tooltip("Spent a second: holding still; moving")] public float drainHold = 2f;
         public float drainMove = 6.5f;

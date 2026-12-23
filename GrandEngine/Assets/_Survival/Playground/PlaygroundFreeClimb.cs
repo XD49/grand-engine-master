@@ -58,8 +58,12 @@ namespace GE.Survival.Playground
             {
                 Lane(); Climb = gameObject.AddComponent<FreeClimber>(); var s = Resources.Load<FreeClimbSettings>("FreeClimbSettings"); if (!s) { Debug.LogError("CLIMB-1: no FreeClimbSettings"); enabled = false; return; }
                 Climb.S = Instantiate(s); Climb.S.name = s.name + " (Play copy)"; Climb.Climber = Host.Climber; Climb.Cam = Host.Camera;
+                Line = gameObject.AddComponent<FreeClimbLine>();
+                Line.Climb = Climb;
             }
             if (!Climb.Body) Climb.Body = Host.Body;
+            // the key help's box
+            if (Line) Line.BottomPx = Host.ShowReadout ? 106f : 0f;
             // B24: the sliders kept from the last Play, and the jump's own
             if (!Tune && Host.Player)
             {
@@ -126,6 +130,7 @@ namespace GE.Survival.Playground
         }
         void Rebuilt(Font f) { if (f == font && signMat) signMat.SetTexture("_BaseMap", f.material.mainTexture); }
         public PlaygroundFeelTune Tune { get; private set; }
+        public FreeClimbLine Line { get; private set; }
         void OnDestroy() { Font.textureRebuilt -= Rebuilt; }
         static void Wedge(Transform root, string name, float x, float w, float deg, Material mat)
         {
@@ -221,13 +226,13 @@ namespace GE.Survival.Playground
             GUI.Box(new Rect(10, hy, helpW + 20f, 96), "");
             GUI.Label(new Rect(20, hy + 4f, 600, 24), line, style);
             GUI.Label(new Rect(20, hy + 26f, helpW + 4f, 46), help, style);
-            GUI.Label(new Rect(20, hy + 70f, helpW, 24), Climb.Able ? $"{Climb.Note}   stamina {(b ? b.Stamina : 0f):0}   health {Health:0}{HurtNote}" : "", style);
+            GUI.Label(new Rect(20, hy + 70f, helpW, 24), Climb.Able ? $"{Climb.Note}{(Line && Line.HidesOld ? "" : $"   stamina {(b ? b.Stamina : 0f):0}")}   health {Health:0}{HurtNote}" : "", style);
             if (!Climb.Able && !s.slope || Cursor.lockState == CursorLockMode.Locked) return;
             // B22 (Coder 2: the walker's CLIMB YARD box lay over 'tire him'): the live settings stand at the right edge of the screen
             GUI.BeginGroup(new Rect(Mathf.Max(640f, Screen.width - 580f), 0f, 580f, Screen.height));
             try
             {
-            float y = Mathf.Max(120f, Mathf.Min(316f, hy - 778f)); GUI.Box(new Rect(10, y, 560, 770), ""); y += 6f; // the mouse is free (Tab): the live settings
+            float y = Mathf.Max(120f, Mathf.Min(316f, hy - 846f)); GUI.Box(new Rect(10, y, 560, 838), ""); y += 6f; // the mouse is free (Tab): the live settings
             rowStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = false };
             // the label had 230 px: two of them wrapped and hid their value
             void Row(string n, ref float v, float lo, float hi) { GUI.Label(new Rect(20, y, 330, 22), $"{n}: {v:0.00}", rowStyle); v = GUI.HorizontalSlider(new Rect(355, y + 6f, 200, 16), v, lo, hi); y += 22f; }
@@ -246,6 +251,21 @@ namespace GE.Survival.Playground
                 Tune.GapCatch = GUI.Toggle(new Rect(20, y, 530, 22), Tune.GapCatch, " a jump that falls short: his hands catch the far edge");
                 y += 22f;
             }
+            // UI-NIGHT-1, 1A: the line beside him, two sliders to a row
+            void Half(float x, string n, ref float v, float lo, float hi)
+            {
+                GUI.Label(new Rect(x, y, 160, 22), $"{n}: {v:0.00}", rowStyle);
+                v = GUI.HorizontalSlider(new Rect(x + 165f, y + 6f, 95, 16), v, lo, hi);
+            }
+            s.lineOn = GUI.Toggle(new Rect(20, y, 260, 22), s.lineOn, " climb stamina: the line beside him");
+            s.lineOld = GUI.Toggle(new Rect(290, y, 260, 22), s.lineOld, " the old stamina number too");
+            y += 22f;
+            Half(20f, "line: to the right, m", ref s.lineSide, -1.5f, 1.5f);
+            Half(290f, "line: up from hips, m", ref s.lineUp, -1f, 1.2f);
+            y += 22f;
+            Half(20f, "line: length, m", ref s.lineLong, 0.2f, 1.8f);
+            Half(290f, "line: thickness, px", ref s.lineThick, 2f, 16f);
+            y += 22f;
             // B26: the fall's clips, by eye; the next fall has what is set here
             void Choice(string n, ref int v, params string[] names)
             {
