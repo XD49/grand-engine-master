@@ -24,15 +24,54 @@ namespace GE.Survival.AnimMix
         /// <summary>The gate's before-stills only: false leaves the clip's own legs</summary>
         public static bool FeetHold = true;
 
+        // B27 (the director's film, 12-23): with the gear on, the body's own climb down from a lower block (its turn on the edge is the same clip) has the same legs:
+        // the same is asked of them there, till the feet come this near the ground, m (from the first to the second they go back to the clip's, at most this fast, m/s)
+        const float FeetFloor = 0.9f, FeetFloorBy = 0.3f, FeetLand = 5f;
+        // the feet are on their way back to the clip's: that is finished even when the climb is over
+        const float FeetHome = 0.02f;
+        bool theirDown;
+        bool theirHome;
+        float theirEase;
+        float theirFloor;
+
+        // is the body on its own way down off an edge? Where the face is, is read once as it begins
+        bool TheirDown()
+        {
+            bool now = FeetHold && Gear && Now == Mode.Off && !taking && Mix.Climbing && Mix.ClimbNow != null && Climber;
+            now = now && (Mix.ClimbNow.name == "climb drop to freehang" || Mix.ClimbNow.name == "climb braced drop turned");
+            if (now && !theirDown)
+            {
+                var d = Climber.LastDrop;
+                if (d.Verdict == "nothing" || d.FaceNormal == Vector3.zero) return false;
+                tP = d.FacePoint;
+                tN = d.FaceNormal;
+                tTop = d.Edge.y;
+                theirFloor = d.Edge.y - d.Height;
+                theirEase = 1f;
+            }
+            theirDown = now;
+            if (now) return true;
+            theirHome = theirHome && FeetHold && Now == Mode.Off && !taking;
+            if (theirHome) theirEase = 0f;
+            return theirHome;
+        }
+
         void FeetIn(float dt)
         {
-            bool on = FeetHold && (taking || (full && Now == Mode.On && inT < FeetFreeBy));
+            bool theirs = TheirDown();
+            bool on = theirs || (FeetHold && (taking || (full && Now == Mode.On && inT < FeetFreeBy)));
             if (!on)
             {
                 feetGo[0] = feetGo[1] = false;
                 return;
             }
-            float ease = taking ? 1f : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FeetFree, FeetFreeBy, inT));
+            float ease = taking || theirs ? 1f : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FeetFree, FeetFreeBy, inT));
+            if (theirs)
+            {
+                float over = Mathf.Min(limb[2].Tip.position.y, limb[3].Tip.position.y) - theirFloor;
+                theirEase = Mathf.Min(theirEase, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FeetFloorBy, FeetFloor, over)));
+                theirHome = false;
+            }
             var outw = MixClimber.Flat(tN).normalized;
             var side = Vector3.Cross(Vector3.up, outw);
             for (int i = 0; i < 2; i++)
@@ -50,7 +89,7 @@ namespace GE.Survival.AnimMix
                 // not across under him
                 float a = Vector3.Dot(to - hips.position, side);
                 to += side * (Mathf.Clamp(a, -0.3f, 0.3f) - a);
-                to = Vector3.Lerp(toe, to, past);
+                to = Vector3.Lerp(toe, to, theirs ? past * theirEase : past);
                 if (!feetGo[i])
                 {
                     if (far <= 0f) continue;
@@ -58,13 +97,14 @@ namespace GE.Survival.AnimMix
                     feetAt[i] = toe;
                     kneeTo[i] = Vector3.zero;
                 }
-                feetAt[i] = Vector3.MoveTowards(feetAt[i], Vector3.Lerp(feetAt[i], to, 1f - Mathf.Exp(-dt / 0.04f)), FeetMost * dt);
+                feetAt[i] = Vector3.MoveTowards(feetAt[i], Vector3.Lerp(feetAt[i], to, 1f - Mathf.Exp(-dt / 0.04f)), (theirs && theirEase < 1f ? FeetLand : FeetMost) * dt);
+                if (theirs && (feetAt[i] - toe).magnitude > FeetHome) theirHome = true;
                 var goal = Vector3.Lerp(toe, feetAt[i], ease);
                 float w = Mathf.SmoothStep(0f, 1f, (goal - toe).magnitude / 0.2f);
                 for (int pass = 0; pass < 3; pass++)
                 {
                     MixBody.TwoBone(l.A, l.B, l.C, l.C.position + goal - l.Tip.position);
-                    KneeTo(l, i, outw, taking ? w : ease, pass == 0 ? KneeMost * dt : 0f);
+                    KneeTo(l, i, outw, taking || theirs ? w : ease, pass == 0 ? KneeMost * dt : 0f);
                 }
             }
         }

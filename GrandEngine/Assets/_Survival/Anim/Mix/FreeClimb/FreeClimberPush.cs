@@ -25,7 +25,59 @@ namespace GE.Survival.AnimMix
             if (t < e) { P = pushAt + low + pushV * (t * t / (2f * e)); }
             else { pushV += Vector3.down * 9.81f * dt; P += pushV * dt; pushFree = true; }
             var o = MixClimber.Flat(N).normalized; bool wall = Physics.SphereCast(Hips, 0.2f, o, out var h, pushV.magnitude * dt + 0.15f, ~0, QueryTriggerInteraction.Ignore) && !LedgeFind.Own(Q, h.collider); if (wall) { pushV.x = pushV.z = 0f; pushFree = true; }
-            if (pushFree && (pushV.y <= 0f || wall)) { carryV = MixClimber.Flat(pushV); sprT = 0f; LetGo("pushed off"); }
+            if (pushFree && (pushV.y <= 0f || wall)) { carryV = MixClimber.Flat(pushV); sprT = 0f; LetGo("pushed off"); PushedOffStart(); }
+        }
+        // B27 (the director's film, 12-23): pushed off, he was back on his feet in the gap at once, S still down, and the next Space climbed the block behind him.
+        // From the push-off till he stands and has let the move keys go, nothing carried over from it counts: no hold with the key he left with (needRelease),
+        // the body's own climb takes no top (Space is only a jump), and a hold taken in that time goes up only on a new W or Space
+        bool pushedOff;
+        bool upWait;
+        bool upWas;
+        float pushedT;
+        float standT;
+        LedgeRules noTops;
+        LedgeRules theirRules;
+        const float PushStandS = 1.5f;
+        /// <summary>After a push-off, till he stands with the keys let go</summary>
+        public bool PushedOff => pushedOff;
+        /// <summary>In a hold taken after a push-off: up only on a new W or Space</summary>
+        public bool UpWaits => upWait;
+
+        void PushedOffStart()
+        {
+            pushedOff = true;
+            pushedT = 0f;
+            standT = 0f;
+            if (theirRules != null) return;
+            theirRules = Climber.S.ledge;
+            noTops = JsonUtility.FromJson<LedgeRules>(JsonUtility.ToJson(theirRules));
+            // every top is a step to it: nothing to climb
+            noTops.minHeight = 99f;
+            Climber.S.ledge = noTops;
+        }
+        void PushedOffEnd()
+        {
+            pushedOff = false;
+            if (theirRules == null) return;
+            if (Climber && Climber.S && Climber.S.ledge == noTops) Climber.S.ledge = theirRules;
+            theirRules = null;
+        }
+        void PushedOffStep(float dt)
+        {
+            if (!pushedOff) return;
+            pushedT += dt;
+            bool stands = Player.Grounded && pushedT > 0.1f;
+            standT = stands ? standT + dt : 0f;
+            bool keys = Held() != Vector3.zero;
+            if (Now != Mode.Off || Mix.Climbing || Mix.ClimbExiting || (stands && !keys) || standT > PushStandS) PushedOffEnd();
+        }
+        void UpWait(ref Vector2 m, bool space)
+        {
+            if (!upWait) return;
+            bool up = Player.Move.y > 0.3f;
+            if (space || (up && !upWas) || Player.Move.sqrMagnitude < 0.01f) upWait = false;
+            upWas = up;
+            if (upWait && m.y > 0f) m.y = 0f;
         }
         void PushEnd() { sprT = 9f; carryV = Vector3.zero; pitch = 0f; crT = 9f; }
         // in the air he keeps the speed he pushed off with; on his feet it is gone in a step

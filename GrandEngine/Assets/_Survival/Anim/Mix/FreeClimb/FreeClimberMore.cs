@@ -114,6 +114,12 @@ namespace GE.Survival.AnimMix
                 TopNote = "low enough to drop off";
                 return;
             }
+            if (!RoomOut(feet, dir, n))
+            {
+                edgeT = 0f;
+                TopNote = $"a gap: less than {Climber.S.ledge.downClearM:0.0} m clear out from the edge";
+                return;
+            }
             edgeT += Time.deltaTime;
             if (edgeT < EdgeHoldS) return;
             if (early && belowEdge > EdgeEarly) return;
@@ -134,6 +140,19 @@ namespace GE.Survival.AnimMix
             if (!topView || !Cam) return; float to = MixClimber.Heading(-MixClimber.Flat(taking ? tN : N)), d = Mathf.DeltaAngle(Cam.Yaw, to); if (taking && d > 120f) d -= 360f; // he turns to his left: the view goes the same way round
             if (Mathf.Abs(d) < 1f || (!taking && Now == Mode.Off)) { topView = taking; return; }
             viewV = Mathf.MoveTowards(viewV, Mathf.Clamp(Mathf.Abs(d) * 4f, 8f, S.turnDegS), S.turnAcc * dt); Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d), viewV * dt);
+        }
+        // B27: the body's own rule (MixSettings downClearM) holds with the gear on too: with another block that near across from the edge he is not turned round:
+        // he walks off or jumps the gap. Asked straight out from the face and along his way (at a slant past a corner his way alone read open air)
+        bool RoomOut(Vector3 feet, Vector3 dir, Vector3 n)
+        {
+            float room = Climber.S.ledge.downClearM;
+            if (room <= 0f) return true;
+            var edge = feet + dir * (belowEdge + 0.1f);
+            var outw = MixClimber.Flat(n).normalized;
+            foreach (var way in new[] { outw, dir })
+                for (float y = 0.3f; y <= 1.71f; y += 0.7f)
+                    if (LedgeFind.Ray(Q, edge + Vector3.down * y, way, room, out _)) return false;
+            return true;
         }
         // walking at the edge: this near it, m; this straight at it, deg; held this long, s
         const float EdgeNear = 0.75f, EdgeDeg = 30f, EdgeHoldS = 0.2f;

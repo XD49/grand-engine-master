@@ -503,10 +503,12 @@ namespace GE.Survival.Playground.EditorTools
                 // B25 (the director, 12-23: the legs push out too much from the ledge into the climb-down pose): how far his toes are from the face
                 Log("-- the turn from the top onto the face: his toes from the face");
                 FreeClimber.FeetHold = !only.Contains("before");
-                foreach (var (h, from) in new[] { (2.4f, 0.9f), (2.4f, 0.65f), (3.2f, 0.9f), (6f, 0.9f) })
+                foreach (var (h, from) in new[] { (2.4f, 0.9f), (2.4f, 0.65f), (3.2f, 0.9f), (6f, 0.9f), (2.2f, 1.3f), (2.2f, 0.9f) })
                 {
                     Vector3 edge;
                     if (h > 4f) edge = Edge(f90);
+                    // the block of the director's film, beside the gap: its side with nothing in front
+                    else if (h < 2.3f) edge = CornerTop(PlaygroundFreeClimb.FarZ.x);
                     else
                     {
                         var b = PlaygroundYard.Blocks.First(x => x.Row == 0 && Mathf.Abs(x.H - h) < 0.05f);
@@ -520,10 +522,13 @@ namespace GE.Survival.Playground.EditorTools
                     bool have = false;
                     string line = "", mostAt = "";
                     int n = 0, stepK = 0;
+                    float ground = edge.y - h, drop = 0f;
                     var fine = new List<string>();
                     System.Action look = () =>
                     {
                         // from the moment the hips are past the edge
+                        // the body's own way after the turn: the braced drop, he pushes off from the face to land. Said apart, not held to the limits
+                        bool away = H.Mix.Climbing && H.Mix.ClimbNow != null && H.Mix.ClimbNow.name == "climb braced drop turned";
                         bool begun = edge.z - hips.position.z > 0f && (F.OnWall || H.Mix.Climbing);
                         float far = 0f;
                         for (int i = 0; i < 2; i++)
@@ -541,7 +546,12 @@ namespace GE.Survival.Playground.EditorTools
                                 if (q.y < edge.y - 0.1f) deep = Mathf.Max(deep, q.z - edge.z);
                             }
                             // a foot still over the top is on its way
-                            if (toe[i].position.y < edge.y - 0.05f) far = Mathf.Max(far, edge.z - toe[i].position.z);
+                            // and one this near the ground is landing: he comes down a step out from the face
+                            if (toe[i].position.y < edge.y - 0.05f && toe[i].position.y > ground + 0.55f)
+                            {
+                                if (away) drop = Mathf.Max(drop, edge.z - toe[i].position.z);
+                                else far = Mathf.Max(far, edge.z - toe[i].position.z);
+                            }
                         }
                         have = true;
                         if (only.Contains("fine")) fine.Add($"{t:0.000} {F.Now} toes {edge - toe[0].position} {edge - toe[1].position} knees {edge - kneeB[0].position} {edge - kneeB[1].position} hips {edge - hips.position}");
@@ -570,6 +580,9 @@ namespace GE.Survival.Playground.EditorTools
                     yield return Go(3.2f, () =>
                     {
                         t += Time.deltaTime;
+                        // after the free climb's own last word on the pose
+                        H.Mix.AfterPose -= look;
+                        H.Mix.AfterPose += look;
                         return F.OnWall && F.InT > 1.2f;
                     });
                     H.Mix.AfterPose -= look;
@@ -583,9 +596,10 @@ namespace GE.Survival.Playground.EditorTools
                     Mv(0f, 0f);
                     bool mine = F.FromTops > took;
                     Log($"   {nm}: {(mine ? "the free climb" : "the body's own climb")}; toes at most {most * 100f:0} cm from the face at {mostT:0.00} s ({mostAt}), {low * 100f:0} cm once both feet are 0.4 m under the edge, over 25 cm for {past:0.00} s; knee or toe in the rock {deep * 100f:0} cm; most in a frame {stepMost * 100f:0} cm at {stepT:0.00} s ({new[] { "left toe", "right toe", "left knee", "right knee" }[stepK]})");
-                    if (mine)
+                    if (!mine) Log($"     then as he lets go and drops: toes at most {drop * 100f:0} cm from the face");
+                    if (FreeClimber.FeetHold)
                     {
-                        if (most > 0.3f || low > 0.16f) Fail($"{nm}: his toes are {most * 100f:0} cm from the face as he turns (limit 30), {low * 100f:0} cm once they are under the edge (limit 16)");
+                        if (most > 0.3f || low > (mine ? 0.16f : 0.2f)) Fail($"{nm}: his toes are {most * 100f:0} cm from the face as he turns (limit 30), {low * 100f:0} cm once they are under the edge (limit 16)");
                         if (deep > 0.06f) Fail($"{nm}: a knee or toe is {deep * 100f:0} cm in the rock as he turns (limit 6)");
                         if (stepMost > 0.2f) Fail($"{nm}: a knee or toe goes {stepMost * 100f:0} cm in a frame (limit 20)");
                     }

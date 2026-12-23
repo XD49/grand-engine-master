@@ -333,6 +333,7 @@ namespace GE.Survival.Playground.EditorTools
                 yield return Attach(Foot(fc[0]), Vector3.forward); yield return Go(20f, () => F.Hips.y > 4.6f); rec = null; Film(0.25f); yield return Go(12f, () => !F.OnWall); Mv(0f, 0f); yield return Go(1.2f); Sheet("sheet5_laid_back_crest");
             }
             yield return More(fc);
+            yield return FilmPart();
             Log($"live settings: {JsonUtility.ToJson(Trim(F.S))}");
         }
         static FreeClimbSettings Trim(FreeClimbSettings s) { var c = Object.Instantiate(s); c.clips = new List<FreeClimbSettings.Clip>(); return c; }
