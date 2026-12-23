@@ -1,5 +1,11 @@
 # ART-MM-4: pixel density and wall edges
 
+**DECIDED by the director, 12-23: "I choose 64 pixel/m."** Wall textures are 64 px per metre in wood, stone and steel, with sticks, blocks and plates fitted to the 1 m grid (the `Grid` textures).
+
+**Open question for the director, NOT decided:** should 64 also be the rule for other buildings and props, or stay a wall rule? The 12-01 lock says 64 at stage 1 and 128 at stage 2 for everything, so his answer also settles whether that 128 still stands.
+
+**The trim pieces are neither approved nor rejected.** A coder trial on a real wall in Unity comes next.
+
 All pictures are Blender, not Unity. Day light is matched by eye and number to the coder's stills (steel wall 79 of 255, snow 176).
 
 ## Cons and gaps first
@@ -44,7 +50,7 @@ How many screen pixels one metre of wall gets (1080p, the game's 70 degree view)
 
 **How to read sheets 7 to 9.** Left is today's 80. The middle is 64 with today's layout, drawn again for that size, so only the density changes. The right is the pick: 64 with the plates, sticks or blocks fitted to the 1 m grid. No trim is on these walls.
 
-**My pick: 64 px per metre, for all three tiers.** It is 128 px for 2 m. That fits the 1 m build grid exactly, which 1.6 m never can. The texture stays 128 px and covers 1.56 times more wall. The older art-density note proposed the same 64 for buildings; it was never confirmed.
+**My pick, now decided: 64 px per metre, for all three tiers.** It is 128 px for 2 m. That fits the 1 m build grid exactly, which 1.6 m never can. The texture stays 128 px and covers 1.56 times more wall. It matches stage 1 of the density lock of 12-01 (`reports/Studio - Locked.md`: 64, then 128 at stage 2). An earlier version of this report wrongly said that number was never confirmed.
 
 ## Part B: wall edges
 

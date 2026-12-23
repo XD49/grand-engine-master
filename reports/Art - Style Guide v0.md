@@ -89,6 +89,9 @@ For a PS2 feel a texel should cover **about 1–3 screen pixels** in the main vi
 
 ### 5.2 Texel density (texture pixels per metre)
 
+**Decided by the director, 2026-12-23: wall textures (wood, stone, steel) are 64 px per metre**, 128 px for 2 m, fitted to the 1 m build grid. For walls this replaces the stage 2 number below. See `reports/art/art-mm-4/ART-MM-4.md`.
+**Open question for the director, NOT decided:** should 64 also be the rule for other buildings and props, or stay a wall rule?
+
 | Stage | Texels per metre | Texture | What it means |
 |---|---|---|---|
 | **Stage 0, core** | none (flat colour from the palette). Optional 16 px/m checker to check the UV scale | none | Only the mechanic is being tested |
