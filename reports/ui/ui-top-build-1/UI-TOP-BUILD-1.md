@@ -31,7 +31,7 @@ Decided by the director on 24 December: layout C, wanted line 8 px, times as a l
 
 From back to front:
 
-1. The world, darker while he is locked on.
+1. The world. The HUD never darkens it (see section 3).
 2. The halo: rays, shade, wanted line.
 3. The rail.
 4. The signs.
@@ -68,7 +68,7 @@ From back to front:
 | 4 | 11 and over | blizzard, 15 |
 
 - Use `OpenWindMs`, the wind without shelter.
-- When the sign "sheltered" is on, use the `_lee` sprites. The tooth is grey then, and the blocks stay.
+- When the sign "sheltered" is on, use the `_lee` sprites. The tooth and the blocks are all grey then. Their number still shows the wind in the open.
 - Go down a step only 0.5 m/s under the line, so it does not flicker.
 
 ## 2. The signs and the rail
@@ -78,12 +78,12 @@ From back to front:
 | First sign on the left, its **right** side | 864 | 3 | 36, or 45 for one that hurts |
 | First sign on the right, its **left** side | 1056 | 3 | 36 |
 | Next sign, outwards | gap of 3 | 3 | |
-| Rail, left side | from 3 px past the last sign to 894 | -9 | 18 high |
-| Rail, right side | from 1026 to 3 px past the last sign | -9 | 18 high |
+| Rail, left side | from 6 px past the last sign to 894 | -9 | 18 high |
+| Rail, right side | from 1026 to 6 px past the last sign | -9 | 18 high |
 
 - A side with no signs has no rail.
 - `rail` is a sliced sprite: border 14 px of the file on all four sides, which is 7 px on the screen.
-- With all eight signs the row runs from x 648 to 1176.
+- With all eight signs the rail runs from x 648 to 1176. The last signs end at 654 and 1170.
 
 **The order rule.** From the ring outwards:
 
@@ -132,7 +132,7 @@ From back to front:
 |---|---|
 | Wanted is 0 | No halo |
 | Wanted over 0, not locked on (wandering, turning, lost, searching) | The line and its shade. No rays |
-| Locked on | The line brighter, with rays. The world is darker |
+| Locked on | The line brighter, with rays. The world gets darker too, but not by the HUD |
 | Blind, 10 s | No line. `halo_blind` at 840, 0, 240 x 180 |
 
 - The line is 8 px wide, 83 px from the middle of the ring.
@@ -172,7 +172,10 @@ a4   = 0.16 * exp(-d / 2.2) * on
 - Each layer goes over the one before with normal alpha blending.
 - The colours are blended in sRGB, like the pictures. In a linear project the shade and rays will look different. Compare with `2_cases.png` and tell me if they do.
 
-**The darker world while locked on:** the picture under the HUD times 0.60 by day and 0.72 at night. He decided that it dims. The amounts are mine. Fade in and out over 0.4 s (my first number).
+**The darker world while locked on: the HUD must not do it.** The Watcher's light code already does (`WatchBeamRig.Dim`, branch `survival/watch-beam-1`).
+- By day it takes the world to 0.55. It keeps the pool of light bright, and it does not darken under a roof. At night it does not darken.
+- If the HUD darkened too, the day would fall to about 0.33 and the pool would go dark.
+- My pictures were made with 0.60 by day and 0.72 at night. So the world in them does not match the game exactly, least of all at night. Compare the HUD, not the world.
 
 ## 4. When something changes
 
