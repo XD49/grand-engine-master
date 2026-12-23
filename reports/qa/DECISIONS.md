@@ -71,7 +71,7 @@ I read the newest files in full. For older files I read the description and the 
 | HUD quality bar: detailed, real grime, belongs in this world. Drawn metal brackets are rejected as "cheap graphic". | ui-ammo-and-stamina-picks |
 | Item bar flush on the bottom screen edge, no gap. | ui-ammo-and-stamina-picks |
 | Pack = 40 places: 10 on the bar, 30 in the pack. Replaces 10 + 20. | inventory-direction-12-16 |
-| Over 500 he is slow: no run, jump or dodge. Top 600. Climbing costs double stamina. | park-12-12-early (359), commit e96fb0f0c |
+| Over 500 he is slow: no run, jump or dodge. Stamina does not come back. Top 600. Climbing costs double stamina. | inventory-direction-12-16, park-12-12-early (359), commit e96fb0f0c |
 | 64 px per metre for buildings and large areas, 128 for small props, at every stage. Replaces the 1 Dec line. | art-density-and-stages |
 | Machines climb walls up to 1.5 m. Left loose for now. | enemy-must-be-aggressive |
 | The M map sweeps like an old, worn, low-res radar. Glitches get fewer with upgrades. | park-12-12-early (359), ui-ammo-and-stamina-picks |
