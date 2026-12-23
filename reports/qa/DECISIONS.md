@@ -1,6 +1,6 @@
 # Decision list (QA)
 
-Built from `reports/shared-memory/` at `96096d348`, 23 Dec 2026. Newest first.
+Built from `reports/shared-memory/` at `9dc09211a`, 23 Dec 2026. Newest first.
 The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
@@ -9,6 +9,19 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Pack = places, stacks and a weight limit, like Valheim but generous. Everyday items never feel tight. Only bulk (logs, stone, metal, heavy base parts) hits the limit. | inventory-direction-12-16 |
+| The first engine vehicle comes after the second base. | game-concept-12-23 |
+| Engines can burn logs, but coal or better is the proper fuel. | game-concept-12-23 |
+| Vehicle modules never add speed. | game-concept-12-23 |
+| A broken vehicle stays where it stopped. It is never lost. | game-concept-12-23 |
+| He can spend a night in the crawler. No crafting in it. | game-concept-12-23 |
+| A turret fires at a quarter speed by itself, full when held. The number is tuned in play. | game-concept-12-23 |
+| Guns fire by themselves only at home, never on a vehicle. | game-concept-12-23 |
+| A wrecked mount leaves the gun unhurt. Each mount costs a core. | game-concept-12-23 |
+| An automatic turret is loaded with fuel and stops when it runs out. Same fuels as the engines. Not a fire close by. | game-concept-12-23 |
+| The layout of the whole screen is approved. The look is open. | ui-ammo-and-stamina-picks |
+| On the wall the camera follows the mouse only. It is never forced behind him. | climb-play-verdict-12-22 |
+| Low things (0.4 to 0.6 m) are cleared by a normal jump. Sprint only on the ground. | climb-play-verdict-12-22 |
 | One weapon system for hand gun, base turret and vehicle mount: same items, slots and mods. | game-concept-12-23 |
 | Gun block at the far right edge. Injector square above it. Its countdown above the square. | ui-ammo-and-stamina-picks |
 | Only the heater stays on his body. Gun, ammo and injectors go on the right of the screen. Replaces 2A and the glowing magazine line. | ui-ammo-and-stamina-picks |
@@ -59,7 +72,7 @@ I read the newest files in full. For older files I read the description and the 
 | Six gun types, eight levels, guns are found. Two guns and one melee tool carried. No wear. | weapon-loot-decisions-12-19 |
 | The first sieges send one breaker. | balance-tiers-coop-decisions |
 | Building is one grid-block system. Fences are the Minecraft wall shape, in wood. | build-grid-block-idea |
-| Each enemy type drops exactly one named part. (The source is a design note by the Lead's ruling of 23 Dec, so treat this as unsure.) | thaw-siege-design |
+| Enemies drop components, wrecks give metal. Each enemy type drops exactly one named part (confirmed by the Lead, 23 Dec). | scrap-and-raw-materials-talk |
 | No cold by day on low ground (once clothed). Cold by height, night and storm. | free-day-hard-night, frozen-soldiers-first-clothes |
 | First clothes come from frozen soldiers. | frozen-soldiers-first-clothes |
 | Mods run in a fixed order first. Mods are limited by kind. One burst blast per enemy per trigger pull. | weapon-slots-direction |
@@ -71,7 +84,8 @@ I read the newest files in full. For older files I read the description and the 
 | Decision | Source |
 |---|---|
 | 8 km world, rough circle, blizzard ring at the edge. | island-world-idea |
-| Full inventory: 10 on the bar, about 20 above it. Bulk only by hauling. | inventory-direction-12-16 |
+| Full inventory: 10 on the bar, about 20 above it. Weight was added on 23 Dec. | inventory-direction-12-16 |
+| Basket rule: ore, coal and charcoal travel in bulk only in a container that is itself hauled. A few loose lumps may sit in the pack. | inventory-direction-12-16 |
 | Trees never come back. | gathering-rules-12-16 |
 | No unexplained pale patches on metal. | texture-every-light-area-explains-itself |
 | Life and warmth must be two separate reads. | exploration-and-cold-pillars |
@@ -98,7 +112,11 @@ I read the newest files in full. For older files I read the description and the 
 - The font. B612 Bold is a stand-in (park-12-12-early, updates 354 and 355).
 - Verdict on the textured crash props (park-12-12-early, update 354).
 - Food details he was not asked about: eating time, heating time, injector crafting, berries.
-- Vehicles: after base two, burning fire logs, no speed modules, never lost, a night in the crawler (game-concept-12-23: "still unanswered").
+- The top step: hanging monorail instead of the ground train approved on 5 Dec (game-concept-12-23: "idea").
+- The vehicle and turret rules he was never asked about: 22 are listed in SYS-VEHICLE-1, section 9.
+- Pack numbers: limit 100, 40 places, what each item weighs (SYS-CARRY-1).
+- The look of the screen: A, B or C (UI-LOOK-1).
+- Wall density 64 or 80, and the wall trim (ART-MM-4).
 - Gun mod sequence, gun building from parts, leagues, swarm boss.
 
 ## Records that clash
