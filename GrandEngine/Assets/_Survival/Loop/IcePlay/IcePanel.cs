@@ -94,7 +94,7 @@ namespace GE.Survival.Loop.IcePlay
             GUILayout.Label("Your pack weighs nothing in the game yet. This slider pretends: how heavy the ice thinks your pack is. It does not slow you.", st);
             s.packFill = Row($"Pack: {s.emptyKg + s.packFill / 500f * s.fullPackKg:0} kg with you in it", s.packFill, 0f, 500f, "0"); s.fullPackKg = Row("A full pack weighs, kg", s.fullPackKg, 0f, 250f, "0"); s.machineKg = Row("A small machine, kg", s.machineKg, 20f, 200f, "0"); s.breakerKg = Row("A breaker, kg", s.breakerKg, 500f, 5000f, "0");
             GUILayout.Label("Water and fire", big);
-            s.wetChillC = Row("Soaked feels colder by, deg", s.wetChillC, 0f, 40f, "0"); s.axeHoleM = Row("Axe hole, m across", s.axeHoleM, 1f, 3f, "0.0"); s.blastShare = Row("Blast hole, share of the blast", s.blastShare, 0.2f, 1.5f, "0.0");
+            s.wetChillC = Row("Soaked feels colder by, deg", s.wetChillC, 0f, 40f, "0"); s.axeHoleM = Row("Axe or shovel hole, m across", s.axeHoleM, 1f, 3f, "0.0"); s.blastShare = Row("Blast hole, share of the blast", s.blastShare, 0.2f, 1.5f, "0.0");
             s.fireThins = GUILayout.Toggle(s.fireThins, "  a fire thaws the ice under it"); s.fireSpeed = Row("Thaw speed (1 = real, 15 min)", s.fireSpeed, 1f, 20f, "0");
             GUILayout.BeginHorizontal(); if (B("Save")) Save(); if (B("Put back")) { UnityEngine.JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(host.ice), s); said = "the saved numbers are back"; } GUILayout.Label(said, st); GUILayout.EndHorizontal();
             GUILayout.EndScrollView(); GUILayout.EndArea();

@@ -1,0 +1,80 @@
+SWARMB ok: TWO0: Play starts without a domain reload (else this gate proves nothing)
+SWARMB ok: TWO1: the blast-off gate's switch took in the Play it was armed for
+SWARMB ok: TWO7: Play 1: HoldPiece.Words before the scene says 'twig' for a twig (its own word: twig), with LoopRig there 'kindling' (kindling)
+SWARMB ok: TWO8: Play 1: ItemsRig's scene-load handlers: 1 (want 1)
+SWARMB TWO other: Play 1: stair model there True
+SWARMB TWO: Play 1 stops at 28.3 s in the raid: 8 alive, 1 breaker(s), last cue at 13.3 s
+SWARMB ok: TWO6: the Play after a blast-off gate has its last pulse blast again
+SWARMB ok: TWO7: Play 2: HoldPiece.Words before the scene says 'twig' for a twig (its own word: twig), with LoopRig there 'kindling' (kindling)
+SWARMB ok: TWO8: Play 2: ItemsRig's scene-load handlers: 1 (want 1)
+SWARMB TWO other: Play 2: stair model there True
+SWARMB TWO other: GE.Survival.Core.FollowCamera.FadeShader: null -> object
+SWARMB TWO other: GE.Survival.Core.Sfx.clips: 0 in it -> 18 in it
+SWARMB TWO other: GE.Survival.Core.Sfx.loops: 0 in it -> 11 in it
+SWARMB TWO other: GE.Survival.Core.Sfx.pool: 0 in it -> 16 in it
+SWARMB TWO other: GE.Survival.Core.Sfx.next: 0 -> 13
+SWARMB TWO other: GE.Survival.Core.Sfx.root: null -> a destroyed object
+SWARMB TWO other: GE.Survival.Core.WalkerEnv.LastFeedMs: 0 -> 0.2375
+SWARMB TWO other: GE.Survival.Core.WalkerEnv.WorstFeedMs: 0 -> 4.7482
+SWARMB TWO other: GE.Survival.Hold.HoldPiece.wood: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FirePieces.cracks: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FirePieces.charUp: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FireView.Eye: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FireView.rankEye: (0.00, 0.00, 0.00) -> (-14.35, 2.52, -3.50)
+SWARMB TWO other: GE.Survival.FireScene.FireView.puff: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FireView.flameTex: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FireView.coalTex: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FireView.noiseTex: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FireView.flameMat: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FireView.glowMat: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FireView.bodyMat: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FireView.woodFlameMat: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.FireView.smokeTex: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.QuenchView.hissClip: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.QuenchView.puffMat: null -> a destroyed object
+SWARMB TWO other: GE.Survival.FireScene.ToolBarSettings.live: null -> object
+SWARMB TWO other: GE.Survival.FireScene.WoodBodies.made_n: 0 -> 2
+SWARMB TWO other: GE.Survival.FireScene.WoodBodies.prism: null -> a destroyed object
+SWARMB TWO other: GE.Survival.Items.ItemShapes.sphere: null -> object
+SWARMB TWO other: GE.Survival.Items.ItemShapes.cylinder: null -> object
+SWARMB TWO other: GE.Survival.Items.ItemShapes.cube: null -> object
+SWARMB TWO other: GE.Survival.Items.ItemShapes.mats: 0 in it -> 11 in it
+SWARMB TWO other: GE.Survival.Loop.LoopCraft.fSwingT: null -> RuntimeFieldInfo
+SWARMB TWO other: GE.Survival.Loop.LoopCraft.fSwingTool: null -> RuntimeFieldInfo
+SWARMB TWO other: GE.Survival.Loop.LoopCraft.mTiming: null -> RuntimeMethodInfo
+SWARMB TWO other: GE.Survival.Loop.LoopSound.Counts: 0 in it -> 2 in it
+SWARMB TWO other: GE.Survival.Loop.LoopGrip.fPick: null -> RuntimeFieldInfo
+SWARMB TWO other: GE.Survival.Loop.LoopGrip.sizeLook: null -> set
+SWARMB TWO other: GE.Survival.Loop.LoopGrip.sizeLookTried: False -> True
+SWARMB TWO other: GE.Survival.Loop.LoopInventory.onTop: null -> a destroyed object
+SWARMB TWO other: GE.Survival.Loop.LoopSwing.fT: null -> RuntimeFieldInfo
+SWARMB TWO other: GE.Survival.Loop.LoopSwing.fTool: null -> RuntimeFieldInfo
+SWARMB TWO other: GE.Survival.Loop.LoopSwing.mTiming: null -> RuntimeMethodInfo
+SWARMB TWO other: GE.Survival.Loop.GunPlay.LoopGun.has: 0 in it -> 1 in it
+SWARMB TWO other: GE.Survival.Loop.Grid.GridWall.stairModel: null -> object
+SWARMB TWO other: GE.Survival.Loop.Grid.GridWall.stairLooked: False -> True
+SWARMB TWO other: GE.Survival.Camp.LoopSfx.Voiced: 0 -> 3
+SWARMB ok: TWO2: statics before the scene loads, Play 1 against Play 2: 45 of Swarm, BreakCells and the loop read, 0 differ (46 of the other owners' differ, listed as 'TWO other')
+SWARMB ok: TWO3: Play 2's first wave came before Play 1's last cue (13.3 s) had run out: the cue check below can fail
+SWARMB TWO raid: sleepers: 2 | 2
+SWARMB TWO raid: breakers at the start: 0 | 0
+SWARMB TWO raid: sleeper A leads: 1 | 1
+SWARMB TWO raid: break cells: 3 | 3
+SWARMB TWO raid: break cells version: 3 | 3
+SWARMB TWO raid: breaker stun, s: 2.5 | 2.5
+SWARMB TWO raid: the rifle only: 1 | 1
+SWARMB TWO raid: body health: 20 | 20
+SWARMB TWO raid: most alive: 40 | 40
+SWARMB TWO raid: first wave, bodies: 12 | 12
+SWARMB TWO raid: cues with the first wave: 1 | 1
+SWARMB TWO raid: first wave after, s: 0.01 | 0.01
+SWARMB TWO raid: a breaker came with the waves: 1 | 1
+SWARMB TWO raid: hits for a kill: 2 | 2
+SWARMB TWO raid: kills counted: 1 | 1
+SWARMB TWO raid: breaker winds up: 1 | 1
+SWARMB TWO raid: it is the one hunting him: 1 | 1
+SWARMB TWO raid: its stun, s: 2.5 | 2.5
+SWARMB TWO raid: the blast killed: 4 | 4
+SWARMB ok: TWO4: the raid twice: 19 things compared, 0 differ
+SWARMB ok: TWO5: Play 1's raid did what a raid does (a wave with its cue, a breaker, a wind-up, the blast): not two empty raids
+SWARMB DONE: all ok

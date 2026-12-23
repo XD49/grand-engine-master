@@ -10,8 +10,9 @@ namespace GE.Survival.Loop.IcePlay
     public sealed class IceLook
     {
         const int Px = 6; // picture points a metre
-        readonly GroundData g; readonly Transform root; readonly Texture2D tex; readonly Color32[] px; readonly int w, h; bool touched;
-        readonly Material iceMat, waterMat, whiteMat, coreMat, slabMat;
+        readonly GroundData g; readonly Transform root; readonly Texture2D tex; readonly Color32[] px; readonly int w, h, iw, ih; bool touchedAll; // w, h: whole tiles; iw, ih: the part the ice uses
+        const int Tile = 128, Mips = 8; readonly Texture2D stage; readonly bool[] dirty; readonly Color32[][] mip = new Color32[Mips][]; readonly byte[] nShade, nFrost, nEdge; // the noise, made once
+        readonly Material iceMat, waterMat, whiteMat, creakMat, coreMat, slabMat;
         public int Lines { get; private set; }
         public Material Water => waterMat;
 
@@ -27,17 +28,25 @@ namespace GE.Survival.Loop.IcePlay
             waterMat = Lit("open water", new Color(0.012f, 0.022f, 0.03f), 0.45f, Color.black);
             iceMat = Lit("ice", Color.white, 0.72f, Color.black); iceMat.EnableKeyword("_ALPHATEST_ON"); iceMat.SetFloat("_AlphaClip", 1f); iceMat.SetFloat("_Cutoff", 0.5f); iceMat.renderQueue = (int)RenderQueue.AlphaTest;
             whiteMat = Lit("crack, white", new Color(0.93f, 0.97f, 1f), 0.2f, new Color(0.09f, 0.105f, 0.12f)); // a little of its own: read at night, not a lamp
+            creakMat = Lit("creak lines", new Color(0.93f, 0.97f, 1f), 0.2f, new Color(0.16f, 0.19f, 0.22f)); // its light is set for each web: it flashes at every creak
             coreMat = Lit("crack, core", new Color(0.01f, 0.02f, 0.03f), 0.9f, Color.black);
             slabMat = Lit("ice slab", new Color(0.42f, 0.52f, 0.57f), 0.7f, Color.black);
-            w = Mathf.CeilToInt(g.SizeX * Px); h = Mathf.CeilToInt(g.SizeZ * Px); px = new Color32[w * h];
-            tex = new Texture2D(w, h, TextureFormat.RGBA32, true) { name = "ice picture", wrapMode = TextureWrapMode.Clamp, anisoLevel = 8 };
+            iw = Mathf.CeilToInt(g.SizeX * Px); ih = Mathf.CeilToInt(g.SizeZ * Px); w = (iw + Tile - 1) / Tile * Tile; h = (ih + Tile - 1) / Tile * Tile; px = new Color32[w * h]; dirty = new bool[w / Tile * (h / Tile)]; for (int k = 0; k < Mips; k++) mip[k] = new Color32[(Tile >> k) * (Tile >> k)];
+            nShade = new byte[w * h]; nFrost = new byte[w * h]; nEdge = new byte[w * h];
+            for (int b = 0; b < ih; b++) for (int a = 0; a < iw; a++)
+                {
+                    float x = (a + 0.5f) / Px, z = (b + 0.5f) / Px, n1 = Mathf.PerlinNoise(x * 2.3f, z * 2.3f), n2 = Mathf.PerlinNoise(x * 0.35f + 40f, z * 0.35f), n3 = Mathf.PerlinNoise(x * 9f + 11f, z * 9f); int q = b * w + a;
+                    nShade[q] = (byte)Mathf.RoundToInt(Mathf.Clamp01((0.82f + 0.24f * n2 + 0.16f * n3) / 1.3f) * 255f); nFrost[q] = (byte)Mathf.RoundToInt(Mathf.Clamp01((n2 * n1 - 0.36f) * 2.2f) * 255f); nEdge[q] = (byte)Mathf.RoundToInt(Mathf.Clamp01(n1) * 255f);
+                }
+            stage = new Texture2D(Tile, Tile, TextureFormat.RGBA32, Mips, false) { name = "ice picture, one tile" };
+            tex = new Texture2D(w, h, TextureFormat.RGBA32, Mips, false) { name = "ice picture", wrapMode = TextureWrapMode.Clamp, anisoLevel = 8 };
             iceMat.SetTexture("_BaseMap", tex); Paint(0, 0, g.Nx - 1, g.Nz - 1); Tick();
             Sheet("open water", IceHost.Level - 0.03f, waterMat); Sheet("ice sheet", IceHost.Level + 0.012f, iceMat);
         }
         void Sheet(string name, float y, Material m)
         {
             var o = g.Origin; float x1 = o.x + g.SizeX, z1 = o.y + g.SizeZ;
-            var mesh = new Mesh { name = name, vertices = new[] { new Vector3(o.x, y, o.y), new Vector3(o.x, y, z1), new Vector3(x1, y, z1), new Vector3(x1, y, o.y) }, uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right }, triangles = new[] { 0, 1, 2, 0, 2, 3 } };
+            var mesh = new Mesh { name = name, vertices = new[] { new Vector3(o.x, y, o.y), new Vector3(o.x, y, z1), new Vector3(x1, y, z1), new Vector3(x1, y, o.y) }, uv = new[] { Vector2.zero, new Vector2(0f, g.SizeZ * Px / h), new Vector2(g.SizeX * Px / w, g.SizeZ * Px / h), new Vector2(g.SizeX * Px / w, 0f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 } };
             mesh.RecalculateNormals(); mesh.RecalculateTangents(); Show(name, mesh, false, m);
         }
         GameObject Show(string name, Mesh mesh, bool shadow, params Material[] m)
@@ -50,7 +59,7 @@ namespace GE.Survival.Loop.IcePlay
         // paint the picture over grid points i0..i1, j0..j1
         public void Paint(int i0, int j0, int i1, int j1)
         {
-            float cell = g.Cell; int a0 = Mathf.Max(0, Mathf.FloorToInt((i0 - 1) * cell * Px)), a1 = Mathf.Min(w - 1, Mathf.CeilToInt((i1 + 1) * cell * Px)), b0 = Mathf.Max(0, Mathf.FloorToInt((j0 - 1) * cell * Px)), b1 = Mathf.Min(h - 1, Mathf.CeilToInt((j1 + 1) * cell * Px));
+            float cell = g.Cell; int a0 = Mathf.Max(0, Mathf.FloorToInt((i0 - 1) * cell * Px)), a1 = Mathf.Min(iw - 1, Mathf.CeilToInt((i1 + 1) * cell * Px)), b0 = Mathf.Max(0, Mathf.FloorToInt((j0 - 1) * cell * Px)), b1 = Mathf.Min(ih - 1, Mathf.CeilToInt((j1 + 1) * cell * Px));
             for (int b = b0; b <= b1; b++) for (int a = a0; a <= a1; a++)
                 {
                     float x = (a + 0.5f) / Px, z = (b + 0.5f) / Px, fx = Mathf.Min(x / cell, g.Nx - 1.001f), fz = Mathf.Min(z / cell, g.Nz - 1.001f); int i = (int)fx, j = (int)fz; float u = fx - i, v = fz - j;
@@ -62,31 +71,66 @@ namespace GE.Survival.Loop.IcePlay
                         any = true; float t = g.IceAt(ii, jj); if (t >= GroundData.MinWalkIce) { have += k; cm += t * 100f * k; ws += k; }
                     }
                     if (!any) { px[b * w + a] = new Color32(60, 75, 82, 255); continue; }
-                    float n1 = Mathf.PerlinNoise(x * 2.3f, z * 2.3f), n2 = Mathf.PerlinNoise(x * 0.35f + 40f, z * 0.35f), n3 = Mathf.PerlinNoise(x * 9f + 11f, z * 9f);
-                    var c = Tone(ws > 0f ? cm / ws : 5f) * (0.82f + 0.24f * n2 + 0.16f * n3); c = Color.Lerp(c, new Color(0.6f, 0.66f, 0.7f), Mathf.Clamp01((n2 * n1 - 0.36f) * 2.2f) * 0.5f); // frost blown in patches
-                    c.a = have > 0.5f + (n1 - 0.5f) * 0.55f ? 1f : 0f; px[b * w + a] = c;
+                    int q0 = b * w + a; const float B = 1f / 255f;
+                    var c = Tone(ws > 0f ? cm / ws : 5f) * (nShade[q0] * B * 1.3f); c = Color.Lerp(c, new Color(0.6f, 0.66f, 0.7f), nFrost[q0] * B * 0.5f); // frost blown in patches
+                    c.a = have > 0.5f + (nEdge[q0] * B - 0.5f) * 0.55f ? 1f : 0f; px[q0] = c;
                 }
-            touched = true;
+            if (a0 == 0 && b0 == 0 && a1 == iw - 1 && b1 == ih - 1) { touchedAll = true; return; }
+            for (int b = b0 / Tile; b <= b1 / Tile; b++) for (int a = a0 / Tile; a <= a1 / Tile; a++) dirty[b * (w / Tile) + a] = true;
         }
-        public void Tick() { if (touched) { touched = false; tex.SetPixels32(px); tex.Apply(true); } Grow(); }
+        public float UploadMs { get; private set; } public float GrowMs { get; private set; } // read-outs (the slow-frame note)
+        public void Tick()
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (touchedAll) { touchedAll = false; System.Array.Clear(dirty, 0, dirty.Length); tex.SetPixels32(px); tex.Apply(true); }
+            else for (int k = 0; k < dirty.Length; k++) if (dirty[k]) { dirty[k] = false; Send(k % (w / Tile), k / (w / Tile)); }
+            UploadMs = (float)sw.Elapsed.TotalMilliseconds; FloatSome(); Grow(); Pulse(); GrowMs = (float)sw.Elapsed.TotalMilliseconds - UploadMs;
+        }
+        // one 21 m tile of the picture to the card (the whole picture took 4 to 8 ms for each hole)
+        void Send(int tx, int ty)
+        {
+            for (int y = 0; y < Tile; y++) System.Array.Copy(px, (ty * Tile + y) * w + tx * Tile, mip[0], y * Tile, Tile);
+            stage.SetPixels32(mip[0], 0);
+            for (int m = 1; m < Mips; m++)
+            {
+                int n = Tile >> m, n2 = n * 2; var s = mip[m - 1]; var d = mip[m];
+                for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+                    { Color32 a = s[y * 2 * n2 + x * 2], b = s[y * 2 * n2 + x * 2 + 1], c = s[(y * 2 + 1) * n2 + x * 2], e = s[(y * 2 + 1) * n2 + x * 2 + 1]; d[y * n + x] = new Color32((byte)((a.r + b.r + c.r + e.r + 2) >> 2), (byte)((a.g + b.g + c.g + e.g + 2) >> 2), (byte)((a.b + b.b + c.b + e.b + 2) >> 2), (byte)((a.a + b.a + c.a + e.a + 2) >> 2)); }
+                stage.SetPixels32(d, m);
+            }
+            stage.Apply(false); for (int m = 0; m < Mips; m++) Graphics.CopyTexture(stage, 0, m, 0, 0, Tile >> m, Tile >> m, tex, 0, m, tx * Tile >> m, ty * Tile >> m);
+        }
 
         // ---------------- the crack lines ----------------
         sealed class Seg { public Vector3 A, B; public float Wa, Wb, From; public bool Core; }
-        sealed class Web { public GameObject Go; public Mesh M; public readonly List<Seg> S = new List<Seg>(); public float Shown, Far, Speed; public bool Dirty = true; public Vector3 At; public float R; }
+        sealed class Web { public GameObject Go; public Mesh M; public readonly List<Seg> S = new List<Seg>(); public float Shown, Far, Speed; public bool Dirty = true, Small; public Vector3 At; public float R, Lit = -9f; public Renderer Rend; }
         readonly List<Web> webs = new List<Web>(); const int MaxWebs = 60;
         // small: the thin lines at the feet of a creak; else the long white lines that run out
         public void Crack(Vector3 at, bool small, float reach)
         {
-            var web = new Web { At = at, R = reach, Speed = small ? 1.6f : 9f }; float a0 = Random.value * 360f; int arms = small ? 6 : 11;
-            for (int k = 0; k < arms; k++) Arm(web, new Vector3(at.x, 0f, at.z), a0 + (k + Random.Range(-0.3f, 0.3f)) * 360f / arms, reach * Random.Range(0.6f, 1f), small ? 0.03f : 0.06f, 0f, !small, small ? 0 : 2);
+            var web = new Web { At = at, R = reach, Speed = small ? 4f : 9f, Small = small, Lit = Time.time }; float a0 = Random.value * 360f; int arms = small ? 7 : 11;
+            for (int k = 0; k < arms; k++) Arm(web, new Vector3(at.x, 0f, at.z), a0 + (k + Random.Range(-0.3f, 0.3f)) * 360f / arms, reach * Random.Range(0.6f, 1f), small ? 0.045f : 0.06f, 0f, !small, small ? 1 : 2);
             if (!small) foreach (float rr in new[] { 0.55f, 1.25f, 2.2f })
                 { // broken rings between the arms: it reads as a plate about to go
                     if (rr > reach) break; float an = Random.value * 60f;
                     for (int k = 0; k < 9; k++) { float s0 = an + k * 40f, s1 = s0 + Random.Range(22f, 40f), r0 = rr * Random.Range(0.88f, 1.12f), r1 = rr * Random.Range(0.88f, 1.12f); Add(web, P(at, s0, r0), P(at, s1, r1), 0.035f, 0.025f, rr, true); }
                 }
             web.S.Sort((x, y) => x.From.CompareTo(y.From)); foreach (var s in web.S) web.Far = Mathf.Max(web.Far, s.From + 0.4f);
-            web.M = new Mesh { name = "cracks" }; web.Go = Show("cracks", web.M, false, whiteMat, coreMat); webs.Add(web); Lines += web.S.Count;
+            web.M = new Mesh { name = "cracks" }; web.Go = Show("cracks", web.M, false, small ? creakMat : whiteMat, coreMat); web.Rend = web.Go.GetComponent<Renderer>(); webs.Add(web); Lines += web.S.Count;
             if (webs.Count > MaxWebs) { Object.Destroy(webs[0].Go); webs.RemoveAt(0); }
+        }
+        // every creak is seen: the lines already there flash again (he stands still, it creaks on); false = none here yet
+        public bool Flash(Vector3 at, float within)
+        {
+            bool any = false; foreach (var web in webs) { if (!web.Small) continue; var d = web.At - at; d.y = 0f; if (d.sqrMagnitude > within * within) continue; web.Lit = Time.time; any = true; Flashes++; }
+            return any;
+        }
+        public int Flashes { get; private set; } MaterialPropertyBlock block; static readonly int Em = Shader.PropertyToID("_EmissionColor"); static readonly Color creakGlow = new Color(0.8f, 0.92f, 1f);
+        public float FlashOn = 0.9f, FlashRest = 0.16f, FlashS = 0.9f; // how bright at the creak, how bright after it, s it takes
+        void Pulse()
+        {
+            if (block == null) block = new MaterialPropertyBlock();
+            foreach (var web in webs) { if (!web.Small || !web.Rend) continue; float k = Mathf.Clamp01(1f - (Time.time - web.Lit) / FlashS); block.SetColor(Em, creakGlow * Mathf.Lerp(FlashRest, FlashOn, k * k)); web.Rend.SetPropertyBlock(block, 0); }
         }
         static Vector3 P(Vector3 at, float deg, float r) => new Vector3(at.x + Mathf.Sin(deg * Mathf.Deg2Rad) * r, 0f, at.z + Mathf.Cos(deg * Mathf.Deg2Rad) * r);
         void Arm(Web web, Vector3 p, float deg, float len, float wide, float from, bool core, int forks)
@@ -126,10 +170,21 @@ namespace GE.Survival.Loop.IcePlay
         {
             for (int i = webs.Count - 1; i >= 0; i--) { var web = webs[i]; if (web.S.RemoveAll(s => !Sound(s.A) || !Sound(s.B)) > 0) web.Dirty = true; if (web.S.Count == 0) { Object.Destroy(web.Go); webs.RemoveAt(i); } }
         }
-        public void ClearAll() { foreach (var web in webs) Object.Destroy(web.Go); webs.Clear(); foreach (var s in slabs) Object.Destroy(s); slabs.Clear(); Lines = 0; }
+        public void ClearAll() { toFloat.Clear(); foreach (var web in webs) Object.Destroy(web.Go); webs.Clear(); foreach (var s in slabs) Object.Destroy(s); slabs.Clear(); Lines = 0; }
 
         // ---------------- the broken slabs ----------------
         readonly List<GameObject> slabs = new List<GameObject>();
+        readonly Queue<(Vector3 p, float t)> toFloat = new Queue<(Vector3, float)>(); // the slabs of a big hole come up over a few frames (all at once took 3 to 5 ms)
+        void FloatSome()
+        {
+            for (int n = 0; n < 3 && toFloat.Count > 0; n++)
+            {
+                var (p, t) = toFloat.Dequeue(); if (Sound(p)) continue;
+                var go = Show("slab", Slab(Random.Range(0.22f, 0.5f), t), true, slabMat); go.transform.position = new Vector3(p.x, IceHost.Level - t * 0.55f, p.z);
+                go.transform.rotation = Quaternion.Euler(Random.Range(-13f, 13f), Random.value * 360f, Random.Range(-13f, 13f)); slabs.Add(go);
+            }
+            while (slabs.Count > 90) { Object.Destroy(slabs[0]); slabs.RemoveAt(0); }
+        }
         public void Slabs(List<Vector3> discs, float thickM)
         {
             float t = Mathf.Clamp(thickM, 0.04f, 0.22f);
@@ -138,12 +193,9 @@ namespace GE.Survival.Loop.IcePlay
                 int n = Mathf.Clamp(Mathf.RoundToInt(d.y * 2.2f), 1, 7);
                 for (int k = 0; k < n; k++)
                 {
-                    var p = P(d, Random.value * 360f, d.y * Mathf.Sqrt(Random.value) * 0.85f); if (Sound(p)) continue;
-                    var go = Show("slab", Slab(Random.Range(0.22f, 0.5f), t), true, slabMat); go.transform.position = new Vector3(p.x, IceHost.Level - t * 0.55f, p.z);
-                    go.transform.rotation = Quaternion.Euler(Random.Range(-13f, 13f), Random.value * 360f, Random.Range(-13f, 13f)); slabs.Add(go);
+                    var p = P(d, Random.value * 360f, d.y * Mathf.Sqrt(Random.value) * 0.85f); if (!Sound(p)) toFloat.Enqueue((p, t));
                 }
             }
-            while (slabs.Count > 90) { Object.Destroy(slabs[0]); slabs.RemoveAt(0); }
         }
         static Mesh Slab(float r, float t)
         {
@@ -165,6 +217,6 @@ namespace GE.Survival.Loop.IcePlay
             var v = new List<Vector3> { Vector3.zero }; var t = new List<int>(); const int n = 28; for (int i = 0; i < n; i++) v.Add(P(Vector3.zero, i * 360f / n, 0.9f + 0.18f * Mathf.PerlinNoise(i * 0.7f, 3f))); for (int i = 0; i < n; i++) { t.Add(0); t.Add(1 + i); t.Add(1 + (i + 1) % n); }
             var m = new Mesh { name = "melt pool" }; m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); return Show("melt pool", m, false, waterMat);
         }
-        public void Close() { if (tex) Object.Destroy(tex); foreach (var m in new[] { iceMat, waterMat, whiteMat, coreMat, slabMat }) if (m) Object.Destroy(m); }
+        public void Close() { if (tex) Object.Destroy(tex); if (stage) Object.Destroy(stage); foreach (var m in new[] { iceMat, waterMat, whiteMat, creakMat, coreMat, slabMat }) if (m) Object.Destroy(m); }
     }
 }

@@ -17,7 +17,7 @@ namespace GE.Survival.Loop.IcePlay
         [Tooltip("How full his pack counts for the ice, of 500 (the pack itself has no weight in the game yet)")] public float packFill;
         [Tooltip("A landing counts this many times his weight")] public float landX = 2f;
         [Header("opening it")]
-        [Tooltip("An axe hit opens a hole this wide, m across")] public float axeHoleM = 1.4f;
+        [Tooltip("An axe or shovel hit opens a hole this wide, m across")] public float axeHoleM = 1.4f;
         [Tooltip("A blast opens the ice out to this share of its radius")] public float blastShare = 0.8f;
         [Header("fire on ice")]
         [Tooltip("Off: a fire does not touch the ice")] public bool fireThins = true;

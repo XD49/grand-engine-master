@@ -38,6 +38,13 @@ namespace GE.Survival.Loop.IcePlay
         public float UnderShare { get; private set; } public float UnderCm { get; private set; } public float UnderKg { get; private set; } public float UnderHolds { get; private set; } // at his feet now
         public float Ms { get; private set; }
 
+        // the same three calls, timed: they are the part of a slow frame no other clock sees
+        readonly System.Diagnostics.Stopwatch part = new System.Diagnostics.Stopwatch(); float webMs, hearMs, noteMs; public int Slow { get; private set; }
+        void Hear(string id, Vector3 at, float vol, float pitch) { part.Restart(); Sfx.Play(id, at, vol, pitch); hearMs += (float)part.Elapsed.TotalMilliseconds; }
+        void Web(Vector3 at, bool small, float reach) { part.Restart(); Look.Crack(at, small, reach); webMs += (float)part.Elapsed.TotalMilliseconds; }
+        void Note(string l) { part.Restart(); Debug.Log(l); noteMs += (float)part.Elapsed.TotalMilliseconds; }
+        public float WorstMs; public string WorstNote { get; private set; } = ""; float paintMs, groundMs, slabMs; // the slowest frame so far, by part (set WorstMs to 0 to start again)
+
         void Awake() => I = this;
         void OnDestroy() { if (I == this) I = null; LoopGun.Blasted -= Blast; if (dig && dig.IceHit == Axe) dig.IceHit = null; if (swarm && swarm.Blocked == WaterCell) swarm.Blocked = null; Look?.Close(); }
 
@@ -48,6 +55,7 @@ namespace GE.Survival.Loop.IcePlay
             if (g == null)
             {
                 g = host.Ground; Look = new IceLook(g, host.transform); LoopGun.Blasted += Blast;
+                foreach (var id in new[] { "wood_crack", "ice_crack_big", "log_drop_snow" }) Sfx.Play(id, IceHost.Camp, 0f); // read from the disk now, silent: the first crack of a Play took 5 to 8 ms
                 for (int n = 0; n < g.Nx * g.Nz; n++) if (g.HasWater(n % g.Nx, n / g.Nx)) wet.Add(n);
             }
             if (!fire) fire = FindAnyObjectByType<WoodFireRig>();
@@ -55,16 +63,19 @@ namespace GE.Survival.Loop.IcePlay
             if (!swarm && SwarmRig.I) { swarm = SwarmRig.I; swarm.SetSite(Vector3.zero); swarm.Blocked = WaterCell; }
             var sw = System.Diagnostics.Stopwatch.StartNew(); float dt = Mathf.Min(0.1f, Time.deltaTime);
             host.Player.Settings.wetChillC = S.wetChillC;
-            Bare();
-            Gather();
+            paintMs = groundMs = slabMs = webMs = hearMs = noteMs = 0f; double T() => sw.Elapsed.TotalMilliseconds;
+            Bare(); double a = T();
+            Gather(); double b = T();
             Step(dt);
-            Landing(dt);
-            Swim();
+            Landing(dt); double c = T();
+            Swim(); double d = T();
             Out(dt);
             Drive(dt);
-            if (S.fireThins) Thin(dt);
+            if (S.fireThins) Thin(dt); double e = T();
             Look.Tick();
-            Ms = (float)sw.Elapsed.TotalMilliseconds;
+            Ms = (float)T();
+            if (Ms > 5f) Slow++;
+            if (Ms > 5f || Ms > WorstMs) { string l = $"{Ms:0.0} ms: snow off {a:0.0}, weighing {b - a:0.0}, cracks and holes {c - b:0.0} (all holes: picture {paintMs:0.0}, the swarm's ground {groundMs:0.0}, slabs {slabMs:0.0}), drowned {d - c:0.0}, climb/blocks/fire {e - d:0.0}, picture to the card {Look.UploadMs:0.0}, lines {Look.GrowMs:0.0}; in those: new crack lines {webMs:0.0}, sounds {hearMs:0.0}, log lines {noteMs:0.0}"; if (Ms > WorstMs) { WorstMs = Ms; WorstNote = l; } if (Ms > 5f && Slow <= 30) Debug.Log("ICE slow " + l); }
         }
 
         // ---------------- the ground ----------------
@@ -136,8 +147,8 @@ namespace GE.Survival.Loop.IcePlay
                 var p = Patches[i]; bool over = p.Latched || p.Share > 1f;
                 if (over)
                 {
-                    if (!p.Cracked) { p.Cracked = true; Cracks++; p.Drawn = p.P; Sfx.Play("ice_crack_big", p.P, 1f, 1.2f); Look.Crack(p.P, false, S.patchM * 0.6f); }
-                    else if ((p.P - p.Drawn).sqrMagnitude > 1.3f * 1.3f) { p.Drawn = p.P; Sfx.Play("ice_crack_big", p.P, 0.7f, 1.4f); Look.Crack(p.P, false, S.patchM * 0.42f); } // the load walks on: the cracks run with it
+                    if (!p.Cracked) { p.Cracked = true; Cracks++; p.Drawn = p.P; Hear("ice_crack_big", p.P, 1f, 1.2f); Web(p.P, false, S.patchM * 0.6f); }
+                    else if ((p.P - p.Drawn).sqrMagnitude > 1.3f * 1.3f) { p.Drawn = p.P; Hear("ice_crack_big", p.P, 0.7f, 1.4f); Web(p.P, false, S.patchM * 0.42f); } // the load walks on: the cracks run with it
                     p.CrackT += dt; if (p.CrackT >= S.breakS) { Patches.RemoveAt(i); Break(p); continue; }
                 }
                 else
@@ -145,8 +156,9 @@ namespace GE.Survival.Loop.IcePlay
                     p.CrackT = Mathf.Max(0f, p.CrackT - dt * 0.5f); if (p.CrackT <= 0f) p.Cracked = false;
                     if (p.Share >= S.creakFrom && Time.time >= p.CreakAt)
                     {
-                        float k = Mathf.InverseLerp(S.creakFrom, 1f, p.Share); p.CreakAt = Time.time + Mathf.Lerp(1.7f, 0.8f, k); Creaks++; Sfx.Play("wood_crack", p.P, 0.55f + 0.35f * k, Mathf.Lerp(0.42f, 0.55f, k)); // a stand-in: a slow, low crack
-                        if ((p.P - p.Drawn).sqrMagnitude > 0.8f * 0.8f) { p.Drawn = p.P; foreach (var l in p.On) if (l.B == Body.Him || p.On.Count == 1 || Random.value < 0.35f) Look.Crack(l.P, true, l.B == Body.Him || l.B == Body.Machine ? 1.1f : 2.6f); }
+                        float k = Mathf.InverseLerp(S.creakFrom, 1f, p.Share); p.CreakAt = Time.time + Mathf.Lerp(1.7f, 0.8f, k); Creaks++; Hear("wood_crack", p.P, 0.55f + 0.35f * k, Mathf.Lerp(0.42f, 0.55f, k)); // a stand-in: a slow, low crack
+                        if ((p.P - p.Drawn).sqrMagnitude > 0.8f * 0.8f) { p.Drawn = p.P; foreach (var l in p.On) if (l.B == Body.Him || p.On.Count == 1 || Random.value < 0.35f) Web(l.P, true, l.B == Body.Him ? 2.4f : l.B == Body.Machine ? 1.3f : 2.8f); }
+                        else Look.Flash(p.P, S.patchM * 0.5f); // it creaks on under the same feet: the lines there flash again
                     }
                     if (Time.time - p.SeenT > 4f) Patches.RemoveAt(i);
                 }
@@ -190,25 +202,27 @@ namespace GE.Survival.Loop.IcePlay
                     }
             }
             if (n == 0) return 0; mid /= n; mid.y = IceHost.Level; Holes++; Why = why;
-            Changed(i0, j0, i1, j1); Look.Cut(); Look.Slabs(ds, thick);
-            Sfx.Play("ice_crack_big", mid, 1f, 0.78f); Sfx.Play("log_drop_snow", mid, 0.8f, 0.7f); // stand-ins: the break and the splash
-            Debug.Log($"ICE a hole of {n * g.Cell * g.Cell:0.0} m2 at {mid.x:0.0},{mid.z:0.0}: {why}"); return n;
+            Changed(i0, j0, i1, j1); var sw = System.Diagnostics.Stopwatch.StartNew(); Look.Cut(); Look.Slabs(ds, thick); slabMs += (float)sw.Elapsed.TotalMilliseconds;
+            Hear("ice_crack_big", mid, 1f, 0.78f); Hear("log_drop_snow", mid, 0.8f, 0.7f); // stand-ins: the break and the splash
+            Note($"ICE a hole of {n * g.Cell * g.Cell:0.0} m2 at {mid.x:0.0},{mid.z:0.0}: {why}"); return n;
         }
         // the ice here changed: the picture, and the swarm's ground (it must see that the way is gone)
         void Changed(int i0, int j0, int i1, int j1)
         {
-            Look.Paint(i0, j0, i1, j1);
+            var sw = System.Diagnostics.Stopwatch.StartNew(); Look.Paint(i0, j0, i1, j1); paintMs += (float)sw.Elapsed.TotalMilliseconds; sw.Restart();
             if (swarm) swarm.ReadGround(new Vector2(g.Origin.x + (i0 - 1) * g.Cell, g.Origin.y + (j0 - 1) * g.Cell), new Vector2(g.Origin.x + (i1 + 1) * g.Cell, g.Origin.y + (j1 + 1) * g.Cell));
+            groundMs += (float)sw.Elapsed.TotalMilliseconds;
         }
         readonly List<Vector3> one = new List<Vector3>();
+        public int ShovelHoles { get; private set; }
         void Blast(Vector3 p, float r)
         {
             if (g == null || Mathf.Abs(p.y - IceHost.Level) > r) return; one.Clear(); one.Add(new Vector3(p.x, r * S.blastShare, p.z)); if (Hole(one, "a blast") > 0) { BlastHoles++; }
         }
-        // the axe's hit point (Dig2Rig.IceHit): true = it was ice
+        // the axe's or the shovel's hit point (Dig2Rig.IceHit): true = it was ice
         bool Axe(Vector3 p)
         {
-            if (g == null || Mathf.Abs(p.y - IceHost.Level) > 0.35f || !IceUnder(p, out _)) return false; one.Clear(); one.Add(new Vector3(p.x, S.axeHoleM * 0.5f, p.z)); if (Hole(one, "his axe") > 0) AxeHoles++; return true;
+            if (g == null || Mathf.Abs(p.y - IceHost.Level) > 0.35f || !IceUnder(p, out _)) return false; one.Clear(); one.Add(new Vector3(p.x, S.axeHoleM * 0.5f, p.z)); bool sh = dig && dig.Tool == Dig2Tool.Shovel; if (Hole(one, sh ? "his shovel" : "his axe") > 0) { if (sh) ShovelHoles++; else AxeHoles++; } return true;
         }
         public void NewIce()
         {
@@ -223,9 +237,9 @@ namespace GE.Survival.Loop.IcePlay
             {
                 if (!swarm.IsAlive(k)) continue; var p = swarm.Pos[k]; if (!Open(p) && !(p.y < IceHost.Level - 0.15f && IceUnder(p, out _))) continue; // in the water, or down the broken edge of a hole
                 float yw = swarm.Yaw(k); swarm.Kill(k); Drowned++; Look.Drowned(p, yw);
-                if (now++ < 3) Sfx.Play("log_drop_snow", new Vector3(p.x, IceHost.Level, p.z), 0.6f, 1.1f);
+                if (now++ < 3) Hear("log_drop_snow", new Vector3(p.x, IceHost.Level, p.z), 0.6f, 1.1f);
             }
-            if (now > 0) Debug.Log($"ICE {now} small machines fell in and went dark ({Drowned} so far)");
+            if (now > 0) Note($"ICE {now} small machines fell in and went dark ({Drowned} so far)");
         }
 
         // he pulls himself out: he pushes toward the ice (or the bank) for a moment and climbs it, no key to find. The body's own climb;
@@ -257,7 +271,7 @@ namespace GE.Survival.Loop.IcePlay
         {
             foreach (var b in Blocks)
             {
-                bool wetNow = Open(b.T.position); if (wetNow && !b.Sunk) { b.Sunk = true; Sfx.Play("log_drop_snow", b.T.position, 1f, 0.6f); } if (!wetNow) b.Sunk = false;
+                bool wetNow = Open(b.T.position); if (wetNow && !b.Sunk) { b.Sunk = true; Hear("log_drop_snow", b.T.position, 1f, 0.6f); } if (!wetNow) b.Sunk = false;
                 if (b.Left > 0f && !(wetNow && b.B == Body.Sled)) { float v = wetNow ? 0.8f : b.B == Body.Sled ? 5f : 2.5f, m = Mathf.Min(b.Left, v * dt); var q = b.T.position + b.Dir * m; if (g.Contains(q.x, q.z)) { b.T.position = q; b.Left -= m; } else b.Left = 0f; } // the sled stops in water; the crawler wades out slowly
                 var p = b.T.position; float want = g.SurfaceHeight(p.x, p.z) + b.T.localScale.y * 0.5f + 0.02f; p.y = Mathf.MoveTowards(p.y, want, dt * 3f); b.T.position = p;
             }
@@ -278,7 +292,7 @@ namespace GE.Survival.Loop.IcePlay
             foreach (var m in Melts)
             {
                 if (m.Stage >= 3) continue; float leftShare = 1f - m.Gone / Mathf.Max(0.1f, m.Cm0); int st = leftShare <= 0f ? 3 : leftShare <= 1f / 3f ? 2 : leftShare <= 2f / 3f ? 1 : 0;
-                if (st != m.Stage) { m.Stage = st; Debug.Log($"ICE a fire on the ice: {(st == 1 ? "the dark pool" : st == 2 ? "hiss and steam" : "through: the wood drops in")}, {Mathf.Max(0f, m.Cm0 - m.Gone):0.0} of {m.Cm0:0} cm left, {m.Kw:0} kW"); if (st == 3) { Through(m); continue; } }
+                if (st != m.Stage) { m.Stage = st; Note($"ICE a fire on the ice: {(st == 1 ? "the dark pool" : st == 2 ? "hiss and steam" : "through: the wood drops in")}, {Mathf.Max(0f, m.Cm0 - m.Gone):0.0} of {m.Cm0:0} cm left, {m.Kw:0} kW"); if (st == 3) { Through(m); continue; } }
                 Shave(m, leftShare);
                 if (st >= 1)
                 {

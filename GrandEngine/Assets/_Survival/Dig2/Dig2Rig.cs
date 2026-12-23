@@ -58,7 +58,7 @@ namespace GE.Survival.Dig2
         public bool HasAimOverride; public Vector3 AimOverride;
         // CUT-1: the axe's strike (tool 5): the impact point goes here; true = it hit wood. Unset or false: the swing only misses
         public System.Func<Vector3, bool> AxeHit;
-        public System.Func<Vector3, bool> IceHit; // ENV-1: the axe's hit point when it met no wood; true = it was ice (unset outside the ice scene)
+        public System.Func<Vector3, bool> IceHit; // ENV-1: the axe's hit point when it met no wood, the shovel's when it met no snow; true = it was ice (unset outside the ice scene)
         // CUT-1b: the wood the axe is on (the wood scene's held target, where its guide line shows), or null. While it is set the
         // axe swings at it with the crosshair anywhere; AxeTimeMul slows the axe's whole swing (the director's 1.5)
         public System.Func<Vector3?> AxeTarget; public float AxeTimeMul = 1f;
@@ -476,7 +476,7 @@ namespace GE.Survival.Dig2
                     else
                     {
                         LastImpact = at; var op = OpHere(Dig2Tool.Shovel, at, CameraRight()); op.Target = ScoopVolume; // the press: one normal scoop
-                        var p = StrikeNow(op); Press.Struck(op.At, !p.Empty); if (p.Empty) Say("no snow here");
+                        var p = StrikeNow(op); Press.Struck(op.At, !p.Empty); if (p.Empty && (IceHit == null || !IceHit(at))) Say("no snow here"); // ENV-1: snow comes off first; on bare ice the blade opens it
                     }
                 }
                 if (swingT >= f.shovelWindUp + f.shovelStrike + f.shovelRecover) { swingT = -1f; rescoopWait = settings.shovel.rescoopPause; }

@@ -105,6 +105,9 @@ namespace GE.Survival.Loop.EditorTools
             Check(Mathf.Abs(mid - 30f) < 1.5f && thinnest < 6.5f && Mathf.Abs(Cm(-30f, -26f) - 15f) < 0.1f && Cm(20f, -26f) == 0f, $"0: pond {thinnest:0.0} to {mid:0.0} cm, river west {Cm(-30f, -26f):0.0} cm, east {Cm(20f, -26f):0.0} (open)");
             float camp = FlatD(N.Camp, new Vector3(IceHost.Mouth.x, 0f, IceHost.Mouth.y)); Check(camp > 34f && camp < 46f, $"0: the camp fire is {camp:0} m from the mouth, {W.W.Groups.Sum(q => q.Kw):0.0} kW");
 
+            bool only4 = System.Environment.GetEnvironmentVariable("ICE_ONLY") == "4"; // a quick run of part 4 alone, 32 crossings (the slow-frame hunt)
+            if (!only4 && System.Environment.GetEnvironmentVariable("ICE_ONLY") != "6")
+            {
             // ===== 1. each weight on each thickness (hand-made table: s silent, c creaks, b breaks) =====
             var who = new[] { ("he, no pack", 80f), ("he, full pack", 180f), ("a small machine", 60f), ("the sled", 120f), ("a breaker", 2000f), ("the crawler", 4000f) };
             var cms = new[] { 5f, 6f, 15f, 30f }; var want = new[] { "csss", "bbss", "ssss", "bcss", "bbbs", "bbbb" };
@@ -142,28 +145,38 @@ namespace GE.Survival.Loop.EditorTools
             Check(stuck == 0, $"3: 48 holes, one every 7.5 degrees, out by holding W only, {stuck} stuck:{outs}"); C.Health = 100f;
             if (stuck > 0) Shot("ice_stuck", null, null, "ENV-1: where he could not get out");
 
+            // ===== 3b. every creak is seen: he stands still on ice that creaks, by night: the lines flash each time =====
+            Flat(6f); F.S.packFill = 180f; yield return Put(-26f, 16f, 0f); yield return Seconds(0.5f); { int c0 = F.Creaks, l0 = F.Look.Lines, f0 = F.Look.Flashes; yield return Seconds(6f); Check(F.Creaks - c0 >= 3 && F.Look.Flashes - f0 >= F.Creaks - c0 - 1, $"3b: 6 s still on creaking ice: {F.Creaks - c0} creaks, {F.Look.Flashes - f0} flashes of the lines there"); } F.S.packFill = 0f;
+            }
+
+            if (System.Environment.GetEnvironmentVariable("ICE_ONLY") == "6") goto six;
             // ===== 4. twenty machines over the river's ice: he waits on the north bank; or he walks over it in front of them =====
-            int walked = 0, bed = 0; var ms = new List<float>(); var iceMs = new List<float>(); float swMs = 0f; int fell = 0;
+            int walked = 0, bed = 0; var ms = new List<float>(); var iceMs = new List<float>(); float swMs = 0f; int fell = 0; int nr = only4 ? 16 : 4; F.WorstMs = 0f; int gc0 = System.GC.CollectionCount(0), since = 999, slow = 0; float hitch = 0f;
+            var rec = new[] { "PlayerLoop", "EditorLoop", "GC.Collect", "Shader.CreateGPUProgram", "Gfx.WaitForPresentOnGfxThread", "Physics.Simulate", "Camera.Render" }.Select(q => (q, r: Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, q))).ToArray(); var rec2 = new[] { ("GC.Collect", Unity.Profiling.ProfilerCategory.Memory), ("Shader.CreateGPUProgram", Unity.Profiling.ProfilerCategory.Render), ("Gfx.WaitForPresentOnGfxThread", Unity.Profiling.ProfilerCategory.Render), ("Physics.Simulate", Unity.Profiling.ProfilerCategory.Physics), ("Inl_UniversalRenderPipeline.RenderSingleCameraInternal", Unity.Profiling.ProfilerCategory.Render) }.Select(q => (q: q.Item1, r: Unity.Profiling.ProfilerRecorder.StartNew(q.Item2, q.Item1))).ToArray();
             foreach (float patch in new[] { 8f }) for (int way = 0; way < 2; way++)
                 {
                     int runs = 0; string runsS = "";
-                    for (int r = 0; r < 4; r++)
+                    for (int r = 0; r < nr; r++)
                     {
-                        Normal(); F.S.patchM = patch; rig.Clear(); float x = -44f + r * 8f; yield return Put(x, way == 0 ? -14f : -33f, 0f); int d0 = F.Drowned, h0 = F.Holes, ck0 = F.Cracks;
+                        Normal(); F.S.patchM = patch; rig.Clear(); float x = -44f + r % 4 * 8f; since = 999; yield return Put(x, way == 0 ? -14f : -33f, 0f); int d0 = F.Drowned, h0 = F.Holes, ck0 = F.Cracks;
                         if (way == 0) P.Send20(); else rig.SpawnGroup(new Vector3(x, 0f, -43f), Vector3.forward, 20, SwarmRig.Shape.Clump); yield return Seconds(0.2f); int n0 = rig.Alive, most = 0; float t = Time.time, last = Real, peak = 0f; bool shot = false, wetHim = false; pl.Wet = 0f;
                         while (Time.time - t < 24f)
                         {
                             C.Health = 100f; C.Warmth = 100f; GateInput.Hold(Key.W, way == 1 && pl.transform.position.z < -15f); wetHim |= pl.WaterHere > 0.1f; int onIce = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { var p = rig.Pos[k]; if (F.Open(p)) walked++; else if (g.HasWater(Ix(g, p.x), Iz(g, p.z))) { onIce++; if (p.y < IceHost.Level - 0.15f) bed++; } }
-                            most = Mathf.Max(most, onIce); foreach (var q in F.Patches) peak = Mathf.Max(peak, q.Share); float now = Real; ms.Add((now - last) * 1000f); last = now; iceMs.Add(F.Ms); swMs = Mathf.Max(swMs, rig.UpdateMs);
-                            if (!shot && F.Cracks > ck0 && r < 2) { shot = true; Shot($"ice_machines_crack_{way}", new Vector3(x + 7f, 4.5f, -15f), new Vector3(x, -0.1f, -25f), $"ENV-1: twenty machines on the river ice, cracking (adds up over {patch:0} m)"); last = Real; }
+                            most = Mathf.Max(most, onIce); foreach (var q in F.Patches) peak = Mathf.Max(peak, q.Share); float now = Real; ms.Add((now - last) * 1000f); last = now; iceMs.Add(F.Ms); since++;
+                            if (ms[ms.Count - 1] > 50f) { slow++; hitch = Mathf.Max(hitch, ms[ms.Count - 1]); Debug.Log($"LOOPC measure slow frame {ms[ms.Count - 1]:0} ms, {since} frames after a still, {Time.time - t:0.0} s in: the ice {F.Ms:0.0}, the swarm {rig.UpdateMs:0.0}, holes so far {F.Holes - h0}, GC +{System.GC.CollectionCount(0) - gc0} (last frame: {string.Join(", ", rec.Concat(rec2).Where(q => q.r.Valid && q.r.LastValue > 1000000).Select(q => $"{q.q} {q.r.LastValue / 1e6:0.0}"))})"); }
+                            gc0 = System.GC.CollectionCount(0); swMs = Mathf.Max(swMs, rig.UpdateMs);
+                            if (!shot && F.Cracks > ck0 && r < 2) { shot = true; Shot($"ice_machines_crack_{way}", new Vector3(x + 7f, 4.5f, -15f), new Vector3(x, -0.1f, -25f), $"ENV-1: twenty machines on the river ice, cracking (adds up over {patch:0} m)"); last = Real; since = 0; }
                             yield return null;
                         }
                         GateInput.Hold(Key.W, false); if (F.Holes > h0) { runs++; if (r < 2) Shot($"ice_machines_hole_{way}", new Vector3(x + 7f, 4.5f, -15f), new Vector3(x, -0.1f, -25f), "ENV-1: the hole after them"); } fell += F.Drowned - d0; runsS += $" most on the ice {most}, peak {peak * 100f:0}%, {F.Drowned - d0} of {n0} fell in{(wetHim ? ", he too" : "")};";
                     }
-                    Debug.Log($"LOOPC measure 4: adds up over {patch:0} m, {(way == 0 ? "he waits on the bank" : "he walks over it in front of them")}: broke {runs} of 4:{runsS}");
+                    Debug.Log($"LOOPC measure 4: adds up over {patch:0} m, {(way == 0 ? "he waits on the bank" : "he walks over it in front of them")}: broke {runs} of {nr}:{runsS}");
                 }
-            Check(walked == 0 && bed == 0, $"4: small machines seen alive in open water: {walked}, on the bed: {bed} (every machine, every frame, 8 x 24 s)"); Check(fell > 0, $"4: {fell} fell in over the 8 runs");
+            Check(walked == 0 && bed == 0, $"4: small machines seen alive in open water: {walked}, on the bed: {bed} (every machine, every frame, {nr * 2} x 24 s)"); Check(fell > 0, $"4: {fell} fell in over the {nr * 2} runs");
             ms.Sort(); iceMs.Sort(); Check(iceMs[iceMs.Count * 99 / 100] < 1.5f, $"4: the ice's own work: middle {iceMs[iceMs.Count / 2]:0.00}, 99 of 100 under {iceMs[iceMs.Count * 99 / 100]:0.00}, worst {iceMs[iceMs.Count - 1]:0.00} ms; the swarm's worst {swMs:0.00}; whole frame in the editor: middle {ms[ms.Count / 2]:0.0}, 95 of 100 under {ms[ms.Count * 95 / 100]:0.0}, worst {ms[ms.Count - 1]:0} ms");
+            foreach (var q in rec.Concat(rec2)) q.r.Dispose(); Debug.Log($"LOOPC measure the ice's slowest frame: {F.WorstNote}; whole frames over 50 ms: {slow} of {ms.Count}, worst {hitch:0}"); { var sw = System.Diagnostics.Stopwatch.StartNew(); F.NewIce(); double a = sw.Elapsed.TotalMilliseconds; yield return null; Debug.Log($"LOOPC measure new ice over the whole pad: {a:0.0} ms, then {F.Look.UploadMs:0.0} ms to the card"); }
+            if (only4) { Done(); yield break; }
             // the river's open half: they must go round, never through
             Normal(); rig.Clear(); yield return Put(20f, -14f, 180f); { int d0 = F.Drowned, w0 = 0; rig.SpawnGroup(new Vector3(20f, 0f, -42f), Vector3.forward, 20, SwarmRig.Shape.Clump); float t = Time.time, near = 99f; while (Time.time - t < 30f) { C.Health = 100f; C.Warmth = 100f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { if (F.Open(rig.Pos[k])) w0++; near = Mathf.Min(near, FlatD(rig.Pos[k], pl.transform.position)); } yield return null; } Check(w0 == 0, $"4: across the open river from 20 machines, 30 s: {w0} in the water, {F.Drowned - d0} fell in through thin ice further along, the nearest came to {near:0.0} m, {rig.Alive} alive"); }
             rig.Clear();
@@ -173,8 +186,14 @@ namespace GE.Survival.Loop.EditorTools
             Normal(); yield return Put(-34f, -9.5f, 180f); { var b = SwarmBreaker.Make(On(-34f, -34f), Vector3.forward); float t = Time.time, low = 9f; bool outAgain = false; int br = F.Breaks; while (Time.time - t < 45f && !outAgain) { C.Health = 100f; C.Warmth = 100f; float y = b.transform.position.y; low = Mathf.Min(low, y); if (low < IceHost.Level - 0.3f && y > IceHost.Level - 0.05f && b.transform.position.z > -21f) outAgain = true; yield return null; } Check(F.Breaks > br && low < IceHost.Level - 0.3f && outAgain && b.Now != SwarmBreaker.State.Dead, $"5: the breaker broke through ({F.Breaks - br} breaks), stood at {low:0.00} m, {(outAgain ? $"was out on the north bank after {Time.time - t:0} s" : $"NOT out: at {b.transform.position}, {b.Now}")}"); if (b) Object.Destroy(b.gameObject); yield return null; }
 
             // ===== 6. blasts and the axe =====
-            Normal(); { yield return Put(-26f, 22f, 0f); int bh = F.BlastHoles; var gun = Object.FindAnyObjectByType<LoopGun>(); var blow = typeof(LoopGun).GetMethod("Blow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); blow.Invoke(gun, new object[] { On(-24f, 12f), 3f, 30f, false, 1f, null, -1 }); yield return null; Check(F.BlastHoles == bh + 1 && F.Open(On(-24f, 12f)), $"6: the launcher's blast (its own code called, not shot by hand) opens 30 cm: {F.Why}"); }
+            six: Normal(); { yield return Put(-26f, 22f, 0f); int bh = F.BlastHoles; var gun = Object.FindAnyObjectByType<LoopGun>(); var blow = typeof(LoopGun).GetMethod("Blow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); blow.Invoke(gun, new object[] { On(-24f, 12f), 3f, 30f, false, 1f, null, -1 }); yield return null; Check(F.BlastHoles == bh + 1 && F.Open(On(-24f, 12f)), $"6: the launcher's blast (its own code called, not shot by hand) opens 30 cm: {F.Why}"); }
             { var gun = Object.FindAnyObjectByType<LoopGun>(); Normal(); yield return Put(-26f, 16f, 0f); int ah = F.AxeHoles; int tries = 0; while (gun.FrameNow != GunFrame.Axe && tries++ < 4) yield return GateInput.Tap(Key.Digit3); bool axe = gun.FrameNow == GunFrame.Axe; yield return GateInput.LookAt(cam, On(-26f, 17.3f)); for (int k = 0; k < 4 && F.AxeHoles == ah; k++) { yield return GateInput.Click(); yield return Seconds(1.6f); } Check(axe && F.AxeHoles == ah + 1, $"6: his axe (the gun's axe frame: {axe}) on the ice in front of him: {F.AxeHoles - ah} hole ({F.Why})"); }
+            // the shovel (SYS-ENV-1 line 60). The loop gives him none yet, so the gate puts the dig rig's own shovel in his hands and holds its button
+            {
+                Normal(); F.NewIce(); yield return Put(-20f, 16f, 0f); var dig = O.Dig; var craft = Object.FindAnyObjectByType<LoopCraft>(); craft.enabled = false; var kit = Object.FindAnyObjectByType<NightScene>().settings.startKit; kit.Add("shovel"); bool ui = dig.UseInput, st = dig.Stowed; dig.UseInput = false; dig.Stowed = false; dig.SelectTool(Dig2Tool.Shovel); yield return GateInput.LookAt(cam, On(-20f, 17.3f)); int sw0 = dig.Swings; int h0 = F.Holes, s0 = F.ShovelHoles; float ts = Time.time;
+                dig.Hold = true; while (F.ShovelHoles == s0 && Time.time - ts < 5f) yield return null; dig.Hold = false; yield return Seconds(1f); Check(F.ShovelHoles == s0 + 1 && F.Holes == h0 + 1, $"6: the shovel on bare ice in front of him: {F.ShovelHoles - s0} hole ({F.Why}); swings {dig.Swings - sw0}, aim {dig.HasAim} in reach {dig.AimInReach} at {dig.AimPoint}, hit {dig.LastImpact}, tool {dig.Tool}");
+                kit.Remove("shovel"); dig.SelectTool(Dig2Tool.Axe); dig.UseInput = ui; dig.Stowed = st; craft.enabled = true;
+            }
             Check(errors == 0, $"errors so far {errors} {firstError}");
             Done();
         }
@@ -193,6 +212,9 @@ namespace GE.Survival.Loop.EditorTools
                 int ck = F.Cracks; F.S.packFill = 500f; while (F.Cracks == ck) yield return null; yield return Seconds(0.2f); Shot($"ice_{n}3_crack_early", null, null, $"ENV-1 {w}: 0.2 s into the crack"); yield return Seconds(0.6f); Shot($"ice_{n}4_crack", null, null, $"ENV-1 {w}: 0.8 s into the crack ({F.UnderShare * 100f:0}%)");
                 yield return Seconds(1.6f); Shot($"ice_{n}5_hole", null, null, $"ENV-1 {w}: in the hole"); O.Move.Place(On(-29f, 12f), 40f); cam.ResetView(40f); cam.Pitch = 20f; yield return Seconds(1f); Shot($"ice_{n}6_hole_edge", null, null, $"ENV-1 {w}: the hole from its edge");
             }
+            // he falls in at the river mouth, the deepest water of the pad
+            P.SetNight(false); Normal(); F.NewIce(); F.S.packFill = 0f; yield return Put(IceHost.Mouth.x, IceHost.Mouth.y + 6.5f, 180f); cam.Pitch = 20f; yield return Seconds(1f); GateInput.Hold(Key.W, true); float tm = Time.time; while (O.Valley.Player.transform.position.y > IceHost.Level - 0.6f && Time.time - tm < 6f) yield return null; GateInput.Hold(Key.W, false); yield return Seconds(0.4f);
+            Shot("ice_07_mouth", null, null, $"ENV-1 day: he walked into the river mouth, feet {IceHost.Level - O.Valley.Player.transform.position.y:0.0} m under the ice's top"); Check(O.Valley.Player.transform.position.y < IceHost.Level - 0.5f, "the river mouth: he is in deep water");
             Done();
         }
 
