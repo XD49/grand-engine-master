@@ -1,5 +1,5 @@
 import math
-src=open("../sys-food-2/make_sheet.py",encoding="utf-8").read(); exec(src[:src.index("def tin(")].replace("H=3900","H=6600"))
+src=open("../sys-food-2/make_sheet.py",encoding="utf-8").read(); exec(src[:src.index("def tin(")].replace("H=3900","H=7400"))
 def W2(x,y,r,c=GREY): E(x-r,y-r,x+r,y+r,c)
 def logs(x,y,n,r=11):
     for i in range(n): row=0 if i<(n+1)//2 else 1; k=i if row==0 else i-(n+1)//2; cx=x+k*(2*r+2)+row*(r+1); cy=y-row*(2*r-2); W2(cx,cy,r,(150,108,72)); W2(cx,cy,r*.5,(205,164,120))
@@ -12,19 +12,26 @@ def train(x,y): L([(x-4,y+96),(x+224,y+96)],5,DIM); R(x+88,y+26,x+212,y+72,INK,8
 T(40,26,"Vehicles",52,INK,True)
 y=P(40,96,"A proposal. Built like the guns: a frame with slots. All numbers can change.",29,1000,DIM)+14
 R(30,y,1050,y+196,TILE); T(56,y+12,"The limits first",32,RED,True)
-yy=P(56,y+58,"No vehicle climbs the mountain. It stops at 16-25°; he walks up to 50°.",28,960)
+yy=P(56,y+58,"No vehicle climbs the mountain. It stops at 16-25°; he climbs to 60°.",28,960)
 P(56,yy+6,"It comes late enough that he walked the road first. No module adds speed.",28,960); y+=222
 T(40,y,"Four steps",38,WARM,True); y+=50
 y=P(40,y,"Each one brings home the heavy part for the next.",28,1000,DIM)+10
 for fn,n,part,job,a in ((sledge,"1. Sledge","Built today: 4 logs, 6 reeds","Brings logs home. He pulls it.",("4 logs","his walk","no fuel")),
-(msled,"2. Motor sled","Needs: a track drive, found","The long road between two bases.",("4 logs","up to 10 m/s","1 log = 2 km")),
-(crawl,"3. Crawler","Needs: a heavy engine, found","Big loads, and a night away from home.",("12 logs","4 m/s","1 log = 500 m")),
-(train,"4. Train","Needs: rail wheels, found","Late. The design approved on 5 December.",())):
+(msled,"2. Motor sled","Needs: a track drive, found","The long road between two bases.",("4 logs","up to 10 m/s","4 km a coal crate")),
+(crawl,"3. Crawler","Needs: a heavy engine, found","Big loads, and a night away from home.",("12 logs","4 m/s","1 km a coal crate")),
+(train,"4. Train","Late. The design approved on 5 December.","Machines do not hunt it, only the wagon he rides.",())):
     h=212 if a else 160
     R(30,y,1050,y+h,TILE); fn(56,y+36); T(310,y+12,n,34,INK,True); T(310,y+58,part,28,COLD,True); T(310,y+100,job,28)
     for x,t in zip((310,480,740),a): T(x,y+152,t,28,WARM,True)
     y+=h+12
 y+=20
+T(40,y,"Fuel",38,WARM,True); y+=52
+y=P(40,y,"Decided: logs work, but coal or better is the real fuel. The numbers are proposals. One load is about 35 kg.",28,1000,DIM)+10
+def crate(x,y): R(x,y+34,x+130,y+92,(120,92,64),4); [W2(x+20+i*22,y+30-(i%2)*8,14,(70,74,80)) for i in range(5)]; L([(x+4,y+62),(x+126,y+62)],3,(80,60,42))
+def can(x,y): R(x+20,y+18,x+100,y+98,RED,8); R(x+30,y+4,x+66,y+20,RED,4); L([(x+34,y+36),(x+86,y+84)],5,BG); L([(x+86,y+36),(x+34,y+84)],5,BG)
+for fn,n,a,b,c in ((lambda x,y: logs(x+20,y+70,5,20),"Logs: poor",("2 km","weak pull"),"With a load on a 10° hill, the swarm catches him.",RED),(crate,"Coal: what engines are made for",("4 km","full pull"),"Mined with the stone, hauled home in crates.",WARM),(can,"Oil: better, later",("6 km","full pull, starts at once"),"Found in wrecks. It burns if the tank is hit.",COLD)):
+    R(30,y,1050,y+152,TILE); fn(80,y+26); T(310,y+12,n,32,c,True); T(310,y+56,a[0],28,INK,True); T(430,y+56,a[1],28,INK,True); T(310,y+98,b,27,DIM); y+=164
+y=P(40,y,"Distances are for the motor sled. The crawler goes a quarter as far.",25,1000,DIM)+24
 T(40,y,"One sled, two builds",38,WARM,True); y+=52
 y=P(40,y,"The engine and skis are always there. Three slots are free.",28,1000,DIM)+10
 def build(x,nm,mods,rows,say):
@@ -35,7 +42,7 @@ def build(x,nm,mods,rows,say):
 build(30,"Raider",("Gun mount","Plating","Light"),(("Speed","5.6 m/s",INK),("Cold","shivers at 690 m",RED),("Machines notice","from 40 m",INK),("Health","300",INK),("Fuel use","normal",INK)),"Short, fast strikes. He must stop to warm up.")
 build(550,"Hauler",("Heater","Cargo rack","Winch"),(("Speed","4.1 m/s, loaded",INK),("Cold","never shivers",WARM),("Machines notice","from 60 m",RED),("Health","200",INK),("Fuel use","more",INK)),"Goes far and warm. Draws machines, cannot shoot back.")
 y+=602
-y=P(40,y,"Calm day, made clothes, 0.3 m of loose snow.",25,1000,DIM)+24
+y=P(40,y,"Calm day, made clothes, on coal, 0.3 m of loose snow.",25,1000,DIM)+24
 T(40,y,"The same rules as the guns?",38,WARM,True); y+=58
 for h,c,ls in (("Same",COLD,("Levels 1-8 and five rarities.","Every module gives something and takes something.","Made plain at home; better ones found or raised.","If he dies, it stays where it is.")),
 ("Different",RED,("Level gives pulling power, not speed.","The price is weight, heat and light.","Modules are swapped only at home.","Machines never drop vehicles or modules."))):
@@ -66,22 +73,26 @@ def bars(title,note,rows,full):
         T(40,y,nm,27); R(400,y+5,400+max(5,420*v/full),y+33,c,4); T(412+max(5,420*v/full),y,lab,27,INK,True); y+=42
     y+=24
 bars("The ride is colder than the walk","Moving makes its own wind. How a calm day feels, before clothes.",(("Standing",4,"-4°",GREY),("Riding at 4 m/s",9.2,"-9°",COLD),("Riding at 8 m/s",11.5,"-11.5°",COLD)),13)
-bars("2.2 km, one way","",(("On foot",22,"22 min",GREY),("Sled in loose snow",6.6,"about 6.5 min",WARM)),25)
-T(40,y,"Where it stops",34,INK,True); y+=44
+bars("2.2 km, one way","",(("On foot",22,"22 min",GREY),("Sled on logs",9.3,"about 9.5 min",GREY),("Sled on coal",6.6,"about 6.5 min",WARM)),25)
+T(40,y,"Where it stops",34,INK,True); y+=60
 x0,y0=60,y+300
-for deg,lab,c,ln in ((16,"16° sled, loose snow",WARM,640),(25,"25° crawler",COLD,560),(50,"50° on foot",INK,370)):
+for deg,lab,c,ln in ((16,"16° sled, loose snow",WARM,640),(25,"25° crawler",COLD,560),(60,"60° climbing, bare hands",INK,330)):
     a=math.radians(deg); x1,y1=x0+ln*math.cos(a),y0-ln*math.sin(a); L([(x0,y0),(x1,y1)],8,c); T(x1+14,y1-22,lab,28,c,True)
 L([(x0,y0),(1010,y0)],5,GREY); y=y0+26
 y=P(40,y,"Also not: dense forest, or the storm at the edge. The crawler breaks through pond ice.",27,1000,DIM)+24
 T(40,y,"Machines",38,WARM,True); y+=56
-for h,t in (("A running engine counts as a fire.","They come for the heat. Switched off, it is hidden, but a cold engine needs 25 s to start."),("Safe on the flat, in danger uphill.","A loaded sled leaves the swarm behind on the flat. With a sledge in tow, they catch it on a 10° slope."),("If it stops in the swarm, it lasts about 5 s.","Then it lies there, with its load, until he fetches it. It is never lost for good.")):
+for h,t in (("A running engine counts as a fire.","They come for the heat. Switched off, it is hidden, but a cold engine needs 25 s to start."),("Safe on the flat, in danger uphill.","A loaded sled leaves the swarm behind on the flat. On logs, they catch it on a 10° hill."),("If it stops in the swarm, it lasts about 5 s.","Then it lies there, with its load, until he fetches it. It is never lost for good.")):
     R(30,y,1050,y+148,TILE); T(56,y+12,h,30,INK,True); P(56,y+58,t,27,960,DIM); y+=160
 y+=18
 T(40,y,"What must be ready first",38,WARM,True); y+=58
 for h,t in (("Hauling","Today the sledge takes only logs. It must take any heavy thing, by weight."),("Inventory","Items that keep their own level and slots, and a storage box."),("Crafting","A found part opens a recipe. One slot screen for guns and vehicles.")):
     R(30,y,1050,y+106,TILE); T(56,y+32,h,32,COLD,True); P(250,y+18,t,27,780); y+=118
 y=P(40,y+4,"Before all that: a plain grey sled to drive in the real world. Does the map feel right at that speed?",28,1000,INK,True)+24
-T(40,y,"To decide",38,WARM,True); y+=56
-for q,a in (("1. First engine vehicle only after the second base?","Yes. He should walk that road first."),("2. Does it burn the same logs as his fires?","Yes. Every trip then costs warmth at home."),("3. Modules never add speed?","Yes. Speed would skip the cold and the map."),("4. A broken vehicle waits where it stopped?","Yes. Fetching it is a trip of its own."),("5. Sleep in the crawler, but no crafting in it?","Yes. A night burns 8 of its 12 logs."),("6. A turret by itself fires at a quarter speed?","Yes. He stays the best gunner."),("7. No gun fires by itself on a vehicle?","Yes. Driving and shooting stay two jobs."),("8. A wrecked mount leaves the gun unhurt?","Yes. Only the mount is lost.")):
+T(40,y,"Decided",38,WARM,True); y+=56
+for t in ("First engine vehicle after the second base.","Logs work, but coal or better is the real fuel.","Modules never add speed.","A broken vehicle waits where it stopped.","Sleep in the crawler, but no crafting in it."): W2(52,y+20,5,WARM); T(76,y,t,28); y+=44
+y+=22
+T(40,y,"Still to decide",38,WARM,True); y+=56
+for q,a in (("6. A turret by itself fires at a quarter speed?","Yes. He stays the best gunner."),("7. No gun fires by itself on a vehicle?","Yes. Driving and shooting stay two jobs."),("8. A wrecked mount leaves the gun unhurt?","Yes. Only the mount is lost.")):
     T(40,y,q,30,INK,True); T(40,y+40,"My answer: "+a[0].lower()+a[1:],28,DIM); y+=92
+y=P(40,y,"Every other rule here is still only a proposal. The page lists 20.",28,1000,DIM)+20
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-VEHICLE-1_sheet.png"); print(y,H)

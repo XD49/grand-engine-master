@@ -1,11 +1,11 @@
 # SYS-VEHICLE-1: vehicles
 
-A proposal. Nothing is built or play-tested. One part is decided: guns are one system in the hand, the turret and the vehicle (section 4b). **Every vehicle number is mine.**
+A proposal. Nothing is built or play-tested. Section 9 lists what the director has decided, and which rules are still only mine. **Every vehicle number is mine.**
 Picture: `SYS-VEHICLE-1_sheet.png`. Sums: `sys_vehicle1_sim.py`. Code facts are from the crash-site branch (`778901e77`).
 
 ## 1. Cons first
 
-- **Vehicles do not solve the climb.** The goal is up, and a sled stops at about 16-21°. On foot he goes to 50°. The director's need for faster repeat climbs (12-16: a hanging line up the mountain) stays open and needs its own job.
+- **Vehicles do not solve the climb.** The goal is up, and a sled stops at about 16-21°. On foot he walks up to 42° and climbs to 60° with bare hands. Climbing gear takes him higher. The director's need for faster repeat climbs (12-16: a hanging line up the mountain) stays open and needs its own job.
 - **A ride can delete the walk.** If it comes early, he drives past everything we placed. So it comes after the second base, on ground he has already walked.
 - **Weapon mods can make him "broken". Vehicle modules must not.** Too much damage is fun. Too much speed skips the cold, the machines and the map.
 - **The base systems cannot carry this yet.** Today's sledge holds only logs, there can be only one, and I found no storage box in the code. Section 7 has the list.
@@ -17,7 +17,7 @@ Picture: `SYS-VEHICLE-1_sheet.png`. Sums: `sys_vehicle1_sim.py`. Code facts are 
 | Job | Yes or no |
 |---|---|
 | **Hauling** | Yes, the first job. Small things stay easy in the pack; big things need a ride. |
-| **Reach on low ground** | Yes. 2.2 km takes 22 min on foot and about 6.5 min on a sled in 0.3 m of loose snow. |
+| **Reach on low ground** | Yes. 2.2 km takes 22 min on foot and about 6.5 min on a sled burning coal (9.5 on logs), in 0.3 m of loose snow. |
 | **Shelter and heat on the move** | Only the crawler, and it burns fuel for it. |
 | **Mobile base** | Half. The crawler is a place to wait out a night. It has no bench, so home stays home. |
 | **Fighting from it** | Yes, for a passenger or with a gun mount. It is a way out of a fight, not a tank. |
@@ -35,20 +35,60 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 | | 1. Sledge | 2. Motor sled | 3. Crawler | 4. Train |
 |---|---|---|---|---|
 | **Need it answers** | Logs, one at a time | The long road between two bases | A load and a night away from home | Outposts that never stop |
-| **Base part** | None: 4 logs + 6 reeds, as built today | **Track drive**, from a buried army sled. Comes home on the sledge | **Heavy engine**, from a wreck on higher ground. Comes home behind the motor sled | **Rail wheels**, from a dead train. Come home on the crawler |
-| **Also costs** | - | Metal + a core of its tier | Metal + a core of its tier | As approved 12-05 |
+| **Base part** | None: 4 logs + 6 reeds, as built today | **Track drive**, from a buried army sled. Comes home on the sledge | **Heavy engine**, from a wreck on higher ground. Comes home behind the motor sled | **Rail wheels**, from a dead train. Come home on the crawler. (My addition; not in the approved design) |
+| **Also costs** | - | Metal + a core of its tier | Metal + a core of its tier | Not set yet |
 | **When** | First hours (exists) | After the second base | Middle of the game | Late |
-| **Speed** | His walk, slower when loaded | Up to 10 m/s; 4-7 in loose snow | 4 m/s, nearly the same in any snow | As approved |
-| **Carries** | 4 logs | 4 logs with a rack, and can tow the sledge | 12 logs | As approved |
+| **Speed** | His walk, slower when loaded | Up to 10 m/s; 4-7 in loose snow on coal, 3-5 on logs | 4 m/s, nearly the same in any snow | Not set yet |
+| **Carries** | 4 logs | 4 logs with a rack, and can tow the sledge | 12 logs | Not set yet |
 | **Seats** | 0 | 2 | 4 | Gun wagon |
-| **Fuel** | None | 1 log = 2 km | 1 log = 500 m | As approved |
-| **Steepest** | He pulls it | 21° packed, 16° in 0.3 m loose, 12-16° towing | About 25° | Flat corridors |
+| **Fuel, one load** | None | Logs 2 km, coal 4 km | Logs 500 m, coal 1 km | Not set yet |
+| **Steepest** | He pulls it | 21° packed, 16° in 0.3 m loose; less with a load on logs, or towing | About 25° | Flat corridors |
 | **Deep snow** | Rides on top | Slows a lot | Its strength | Needs track |
 | **Forest** | Yes | Only through gaps | No, unless he cuts a lane | No |
 
 - **The sledge breaks the "found base part" rule on purpose.** It already works, and its search is finding the big tree.
-- **Fuel is the same logs his fires burn.** Every trip is a choice: heat at home, or distance. Home to a place 2.2 km away and back costs the sled 2.2 logs and the crawler 8.8.
-- **Only logs go in the tank, not sticks.** Sticks weigh nothing in the pack, so they would give endless range. This is a game rule; a real engine would need far less wood.
+- **The train design was approved on 12-05 and stays as it is.** It does not set speed, load, cost or fuel.
+
+## 3b. Fuel: logs, coal, oil
+
+**Decided by the director, 12-23:** an engine may burn logs, but logs are the poor fuel. It is meant to run on coal or better. The numbers and the third fuel are my proposal.
+
+**Cons first**
+- **Coal needs mining, and mining is not designed.** Neither is hauling loose things. Until both exist, every engine runs on logs.
+- **Coal can end the choice between heat and distance.** If coal is plenty, trips cost nothing he cares about. So his fires at home should want coal as well.
+- **Better fuel makes a loaded sled faster.** The 10 m/s limit stays, but coal gets him closer to it. That is what more pull means. Modules still never add speed.
+
+**One load** is one log, one crate of coal or one can of oil. Each weighs about 35 kg and takes the same place on the rack.
+
+| One load | **Logs** (poor) | **Coal** (what engines are made for) | **Oil** (better, later) |
+|---|---|---|---|
+| **Pull** | 70% | Full | Full |
+| **Motor sled goes** | 2 km | 4 km | 6 km |
+| **Crawler goes** | 500 m | 1 km | 1.5 km |
+| **2.2 km out and back, sled** | 2.2 loads | 1.1 | 0.7 |
+| **The same, crawler** | 8.8 loads | 4.4 | 2.9 |
+| **One night in the crawler** | 8 loads | 4 | 2.7 |
+| **Loaded sled, flat, 0.3 m loose snow** | 2.9 m/s | 4.1 m/s | 4.1 m/s |
+| **Loaded sled, steepest in that snow** | 11.5° | 16.5° | 16.5° |
+| **Cold start** | 25 s | 25 s | 5 s |
+| **Its price** | Weak on hills | He must mine it and haul it home | It burns if the tank is bitten or shot |
+
+- **What coal changes most is the hill.** Up 10° in loose snow, a loaded sled on logs does 1.6 m/s and the swarm 1.9. They catch him. On coal it does 2.3 and gets away.
+- **The crawler is a coal machine.** It holds 12 loads. A 2.2 km trip with one night out costs 16.8 logs, so it does not fit. On coal it costs 8.4.
+- **Oil does not pull harder than coal.** It goes farther and starts at once, but it is dangerous. A third step in pull would turn fuel into a speed upgrade.
+
+**Where each comes from**
+
+| | Where | How it gets home |
+|---|---|---|
+| **Logs** | Trees, from the first day | The sledge, as today |
+| **Coal** | Mined with a pickaxe from dark bands in rock faces. It opens together with stone, one step farther out and higher than wood | In crates, on the sledge or the sled. A few loose lumps fit in the pack, for a fire only |
+| **Oil** | Found first, in cans in wrecks and dead machines. A steady source can come with automation | In cans, on a rack |
+
+- **Stone and coal are one job:** same tool, same rock face, same crate. The walls go wood, stone, steel; the fuel goes logs, coal, oil. Each step at home and on the road opens at about the same time.
+- **The first coal comes home on logs.** A sled with a rack brings 4 crates from 2.2 km away and burns 2.2 logs doing it. After that, coal can fetch coal: 4 crates home for 1.1 burned.
+- **Only whole loads go in the tank:** no sticks and no loose lumps. Both weigh nothing in the pack, so they would give endless range.
+- **He can mix loads.** The engine burns them in the order he put them in.
 
 ## 4. Modules: the weapon system on a vehicle
 
@@ -57,6 +97,8 @@ A vehicle is a **frame with slots**, like a gun. It has a level (1-8) and a rari
 **Two kinds of slot**
 - **Fixed places, always filled:** the engine, and what it runs on (skis or tracks). Without them it does not move. They can be upgraded, never left empty.
 - **Free slots:** Worn 1, Normal 2, Rare 3, Special 4. Unique has 4 and one rule no other frame has. (Slot counts for guns are not decided yet; they should match.)
+
+**A module can be upgraded too.** It has its own level, raised at home like a gun's. A higher level makes its gift stronger, never the vehicle faster.
 
 **Free modules.** Each one gives something and takes something.
 
@@ -72,7 +114,7 @@ A vehicle is a **frame with slots**, like a gun. It has a level (1-8) and a rari
 
 ### One frame, two builds
 
-Both are the same Rare motor sled with 3 free slots, in made clothes, in 0.3 m of loose snow.
+Both are the same Rare motor sled with 3 free slots, in made clothes, on coal, in 0.3 m of loose snow. On logs the Raider does 3.9 m/s and the loaded Hauler 2.9.
 
 | | **Raider** | **Hauler** |
 |---|---|---|
@@ -102,7 +144,7 @@ Both are the same Rare motor sled with 3 free slots, in made clothes, in 0.3 m o
 4. **Unique frames** give a new use, not a bigger number.
 
 **Cannot carry over**
-1. **Stacking multipliers.** No module adds speed. (A gun on a mount keeps its own mods.) 10 m/s is the limit for the sled.
+1. **Stacking speed.** No module adds speed. (A gun on a mount keeps its own mods.) 10 m/s is the limit for the sled.
 2. **Empty slots everywhere.** A gun fires with no mods; a vehicle without an engine is scenery.
 3. **Drops from bodies.** Machines drop components, never a vehicle or a module.
 4. **Carrying two.** He drives one. Others stay parked where he left them.
@@ -184,9 +226,9 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 
 ## 5. Machines, damage and breakdown
 
-- **A running engine counts as a fire.** Machines already go for heat, so this needs no new sense. I would leave out noise at first. If parked sleds feel too safe, add it then.
+- **A running engine counts as a fire.** Machines already go for heat, so this needs no new sense. **The train is the exception:** machines do not hunt it. They attack only the wagon that players ride. A train that has stopped near a fight can also be hit. I would leave out noise at first. If parked sleds feel too safe, add it then.
 - **Switched off, it goes cold and quiet.** But a cold engine takes 25 s to start, and a warm one 5 s. Parking beside a fire keeps it warm. So he must choose: stay hidden, or be ready to leave.
-- **He outruns the swarm on the flat, but hardly on a hill.** The swarm runs at about his walking speed, about 2.2 m/s. A loaded Hauler does 4.1 m/s on the flat. Up a 15° slope it does 1.9 and the swarm 1.7. With the sledge in tow, they catch him on a 10° slope.
+- **He outruns the swarm on the flat, but hardly on a hill.** The swarm runs at about 2.2 m/s, his walk on firm ground (in snow he does about 1.7). On coal, a loaded Hauler does 4.1 m/s on the flat; up 15° it does 1.9 and the swarm 1.7, too close to be safe. On logs they catch him already at 10°: 1.6 against 1.9.
 - **A breaker can catch a sled in a straight line.** It charges at 12 m/s for 34 m but turns badly. The answer is to turn.
 - **It does not win a fight by itself.** Three machines biting take 42 health a second, so a 200-health sled that stops in the swarm lasts about 5 s. Running over a body slows it and hurts it. Only the crawler crushes small ones.
 - **No random breakdowns.** It breaks only from a cause he can see: bites, a hard hit, a fall, thin ice, an empty tank.
@@ -230,23 +272,62 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 ## 8. Not checked
 
 - How much of the map a sled can reach. This matters most, and the land tool could measure ground under 16° and 21°.
+- Three crawler numbers are guesses with no sum behind them: 4 m/s, about 25°, and 8 logs a night.
+- The fuel numbers follow real heat per kilogram (wood 1, coal about 2, oil about 3). The 70% pull on logs is my pick.
 - The driving numbers are simple sums of weight, drag and engine power. They show which way things go, not how it feels.
 - The -4° day is the director's first-clothes number, with no wind added.
 - Turret numbers (a quarter of the speed, 14 m, 3 magazines) are starting values. How many turrets make a siege boring is not tested; the siege simulator could show it.
 - The 40 m, 60 m, start times and health are guesses to try.
 
-## 9. Questions for the director
+## 9. Decided, asked and never asked
 
-All eight are open.
+### Decided by the director, 12-23
 
-1. **Does the first engine vehicle wait until after the second base?** My answer: yes. He should first walk that road and hate it.
-2. **Does it burn the same logs as the fires?** My answer: yes. One fuel makes every trip cost warmth at home.
-3. **Can modules never add speed?** My answer: yes, never. They change what it does, not how fast the map goes by.
-4. **Does a broken vehicle stay where it stopped, never lost for good?** My answer: yes. Fetching it is a trip of its own.
-5. **Can he spend a night in the crawler, but not craft in it?** My answer: yes. One night costs 8 of its 12 logs.
+- The first engine vehicle waits until after the second base.
+- Engines may burn logs, but coal or better is what they are meant for (section 3b).
+- Modules never add speed.
+- A broken vehicle stays where it stopped and is never lost.
+- He can spend a night in the crawler, but not craft in it.
+- Guns are one system in the hand, the turret and the vehicle (section 4b).
 
-**New, from the one weapon system**
+### Asked, no answer yet
 
 6. **Does a turret fire at a quarter speed by itself, and at full speed when someone holds it?** My answer: yes. It helps him, but he is still the best gunner.
 7. **Do guns fire by themselves only at home, never on a vehicle?** My answer: yes. Driving and shooting stay two jobs.
 8. **When a mount is wrecked, does the gun lie there unhurt?** My answer: yes. Guns do not wear out, and a good gun is too much to lose to one bad raid.
+
+### Open: rules he was never asked
+
+These are my rules. None is approved, wherever they stand on this page.
+
+**The 14 from the Checker**
+
+| | Rule | Section |
+|---|---|---|
+| 1 | Four steps, and each vehicle brings home the part for the next | 3 |
+| 2 | Engine vehicles cost metal and a core of their tier | 3 |
+| 3 | Only whole loads go in the tank, no sticks (was: only logs) | 3b |
+| 4 | Free slots 1, 2, 3, 4 by rarity | 4 |
+| 5 | The drawback of each module, such as the heater raising notice from 40 to 60 m | 4 |
+| 6 | Level gives pulling power, not speed | 4 |
+| 7 | Modules are swapped only at home | 4 |
+| 8 | Machines never drop a vehicle or a module | 4 |
+| 9 | No skill level limits vehicles, though one limits guns | 4 |
+| 10 | A running engine draws machines like a fire (not the train) | 5 |
+| 11 | A cold engine needs 25 s to start, a warm one 5 s | 5 |
+| 12 | No random breakdowns | 5 |
+| 13 | Two seats on the sled, four in the crawler | 3, 5 |
+| 14 | The crawler breaks pond ice | 6 |
+
+**Added since, or found by the Checker beside the 14**
+
+| | Rule | Section |
+|---|---|---|
+| 15 | The train needs rail wheels, found on a dead train. The approved train design does not say this | 3 |
+| 16 | Each module has its own level, raised like a gun's | 4 |
+| 17 | Oil is the third fuel, with the numbers for all three | 3b |
+| 18 | Coal opens together with stone, and fires at home want it too | 3b |
+| 19 | What a mount changes: aim, reach, recoil, magazines, a core each, a fire close by | 4b |
+| 20 | The changes to the turret ladder and the answers to the weapon clashes | 4b |
+
+**Most worth asking first:** 1, 7 and 10. They shape everything after them. The rest can wait until he has driven a grey sled.

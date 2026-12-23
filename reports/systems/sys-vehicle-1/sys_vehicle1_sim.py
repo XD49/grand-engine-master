@@ -1,3 +1,4 @@
+# Speeds are on coal (full pull) unless a line says logs.
 # SYS-VEHICLE-1: what a ride costs in warmth, how far it reaches, and two builds of one frame. All vehicle numbers are proposals.
 # From the game: wind chill (Snow/Felt.cs), 0.104 warmth/s a degree, shiver at 45, one game hour 50 s, loose snow drag 0.3 per m (LoopSettings.sledgeMuPerM),
 # a walk in snow about 1.67 m/s, breaker charge 12 m/s for 34 m, a bite 14 with a 1 s cycle and 3 biting at once.
@@ -35,7 +36,10 @@ if __name__ == "__main__":
     for nm, share, k in (("rifle in hand", 1, 1), ("turret by itself", .25, 1), ("turret, 4x mods", .25, 4)):
         t = mag / (rps * share) + rel
         print("%-17s %3.0f damage/s, a 40-health body every %.1f s, %d magazines last %.0f s" % (nm, mag * dmg * k / t, 40 / (mag * dmg * k / t), box, box * t))
-    for nm, kmlog, cap in (("sled", 2, 4), ("crawler", .5, 12)): print(nm, "home and back 2.2 km: %.1f logs of %d" % (4.4 / kmlog, cap))
+    # fuel, one load of about 35 kg: name, share of the pull, times the range of logs (real heat per kg: wood 1, coal about 2, oil about 3)
+    for nm, pull, far in (("logs", .7, 1), ("coal", 1, 2), ("oil", 1, 3)):
+        k = KW * pull; f = lambda u: sled(k, B + 140, loose=.3, up=u)
+        print("%-4s 4.4 km: sled %.1f loads, crawler %.1f, with a night %.1f of 12; Raider %.1f m/s, loaded Hauler %.1f, up 10 / 15 deg %.1f / %.1f, steepest loaded %.1f" % (nm, 4.4 / 2 / far, 8.8 / far, (8.8 + 8) / far, sled(k, A, loose=.3), f(0), f(10), f(15), steep(k, B + 140, loose=.3)))
     for kg, lab in ((155, "sledge 4 logs"),):
         for up in (0, 10):
             for lo in (0, .2): print("hand sledge pull", up, "deg loose", lo, "%.0f kg" % (kg * (.06 + .3 * lo + math.sin(math.radians(up)))))
