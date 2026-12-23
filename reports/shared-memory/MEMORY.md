@@ -191,4 +191,4 @@
 - [First night: fire + shelter](first-night-fire-and-shelter.md) — 12-20 DECIDED: hull alone freezes, fire alone freezes, hull + fed fire survives
 - [Free climb by gear](free-climb-by-gear.md) — 12-22 DECIDED: any-angle climbing unlocked by climbing gear; bare hands keep walk/hands/ledge limits
 - [Climb play verdict 12-22](climb-play-verdict-12-22.md) — low climbs too slow, crawl removed, jump on Space; 12-23: jump height kept, more air time first; shake down by 1/3
-- [Military painted metal](military-painted-metal.md) — 12-23: metal is military painted hardware (Metal Slug as reference), not dark forged steel; scope + colour level not confirmed
+- [Metal look = Frontier v01 pictures](military-painted-metal.md) — 12-23: target look is his Frontier v01 mood pictures (dark frosted steel, warm light); Metal Slug idea withdrawn

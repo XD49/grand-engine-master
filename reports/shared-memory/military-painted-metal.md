@@ -1,14 +1,14 @@
 ---
 name: military-painted-metal
-description: 12-23 director - metal look is now military painted hardware (Metal Slug as reference), not dark forged steel
+description: 12-23 metal look target = the Frontier v01 mood pictures (dark frosted industrial steel, warm light on cold); the Metal Slug / military idea was withdrawn minutes later
 metadata:
   type: project
 ---
 
-12-23, director, while ordering the Material Maker trial (ART-MM-1): "Dont need to be dark steel now. Now its more military style metalslug style metal."
+12-23, director, during the Material Maker trial order (ART-MM-1). First: "Dont need to be dark steel now. Now its more military style metalslug style metal." Minutes later he WITHDREW it: "In sorry. Just try to have this looks", linking his artifact "Frontier v01: trips, outposts, siren, blizzard" (https://claude.ai/artifact/VtQ4WfCQD5dySwJ4n8uet7). Same pictures are in the repo: `reports/explore/world/frontier_v01/` (02_outpost, 03_siren_board, 04_blizzard show the metal best).
 
-Lead's reading (mine, not his words): painted military hardware. Olive drab / khaki / field grey paint over steel, chunky panels, bold rivets and bolts, chipped paint, rust streaks, soot. Metal Slug is a look reference only, never copied.
+So the target look for metal and props is those mood pictures. Lead's reading (mine): dark grey to blue-grey bare and old-painted industrial steel, almost no colour; local brown-red rust at seams and bolts; frost and packed snow on top faces; thick bolted plate, pipes, cables; the only colour is light (orange fire, small red/green lamps), so roughness matters more than hue.
 
-**Why:** the rebel crash story (see [[story-v5-rebel-crash]]) makes the wreck and gear military, and he no longer wants the forged dark steel of [[ps2-art-style]] / [[elden-ring-cyberpunk]].
+**Why:** he wants art judged against pictures he already likes, not a new style word. Fits [[washed-out-look]], [[elden-ring-cyberpunk]] and [[dark-world-light-is-the-tool]].
 
-**How to apply:** art briefs for metal say painted military plate, not dark forged steel. NOT yet confirmed: whether [[washed-out-look]] still holds or he wants more colour; the trial shows both levels for him to pick. Whether this covers the whole game (machines, enemies) or only the rebel wreck is also not confirmed; ask before changing enemy art.
+**How to apply:** art briefs point at the Frontier v01 pictures and put the matching picture beside each render. Do not brief "military / Metal Slug". Art trial ART-MM-1 runs in session art-crash-props.
