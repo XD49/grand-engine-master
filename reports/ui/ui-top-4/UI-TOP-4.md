@@ -1,6 +1,8 @@
 # UI-TOP-4: the top of the screen on four real backgrounds
 
-Pictures only. Nothing is built. Layout C, 8 px and lines for time are still my picks from UI-TOP-3. The director has not chosen yet.
+Pictures only. Nothing is built.
+
+**Fixed, decided by the director on 24 Dec 2026 (UI-TOP-3):** layout C, the wanted line at 8 px, times as a line that gets shorter, what hurts him nearest to the ring with bad left and good right. Every picture here shows exactly that. Only the shade or the gutter behind the line is still open.
 
 | Page | What it shows |
 |---|---|

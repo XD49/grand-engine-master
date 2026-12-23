@@ -9,7 +9,8 @@ from shape import Piece, fbm, clip, lin
 W, H, CX, CY = 144, 126, 72, 60                         # the ring hangs from the top edge: its first 3 px are cut off by the screen
 RO, RG, RI = 63, 57, 44                                 # outer rim, groove from 44 to 57, number glass inside 41
 DX, DY, DA, DB = 72, 88, 66, 31                         # the dish of D, seen at a slant
-MARKS = [(40, 1, 1), (-90, 3, 1), (180, 3, 1), (-90, 1, 0), (60, 4, 1), (120, 1, 1), (-50, 2, 1), (-90, 4, 1), (180, 4, 1)]    # from where (0 = ahead, + = right), strength 1 to 4, does it reach him
+MARKS = [(40, 1, 1), (-90, 3, 1), (180, 3, 1), (-90, 1, 0), (60, 4, 1), (120, 1, 1), (-50, 2, 1), (-90, 4, 1), (180, 4, 1)]
+MARKS += [(0, s, on) for s in (1, 2, 3, 4) for on in (1, 0)]    # from where (0 = ahead, + = right), strength 1 to 4, does it reach him
 rad = np.radians
 
 

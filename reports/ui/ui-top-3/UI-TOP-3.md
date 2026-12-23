@@ -1,5 +1,17 @@
 # UI-TOP-3: a thicker wanted line, and all states at the top
 
+**DECIDED by the director, 24 Dec 2026: "For UI i like all your pick".**
+
+| Question | Decided |
+|---|---|
+| 1. Layout | **C**, the thin rail |
+| 2. Wanted line | **8 px** |
+| 3. Times | **A line that gets shorter.** This replaces the countdown numbers of 23 December for the states |
+| 4. Order | **Bad left, good right. What hurts him stands nearest to the ring** |
+
+- Not decided by this: the two smaller proposals below, the slow blink in the last ten seconds and the good signs that fade when he aims.
+- The weak line by day is fixed in [UI-TOP-4](../ui-top-4/UI-TOP-4.md). The build sheet is [UI-TOP-BUILD-1](../ui-top-build-1/UI-TOP-BUILD-1.md).
+
 UI Designer, 24 Dec 2026. For the director, through the Lead. Pictures only. The approved frame, bars, item bar, gun block and injector are not changed.
 
 **My answer: yes, all states can move to the top.** It works if they stay small, hang on the top edge and leave the halo free.
@@ -49,7 +61,7 @@ Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.
 
 - While it sees him, the line sits in its own light. The higher the danger, the softer its edge.
 - At 100 the circle is closed and the rays are strong, so the danger still shows. The exact length at 60 is what suffers.
-- I have not fixed this. Less light around the line would help, but it makes the halo you liked weaker.
+- Fixed later, in UI-TOP-4. Less light around the line would help, but it makes the halo you liked weaker.
 
 ## The three layouts
 
@@ -105,7 +117,7 @@ Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.
 - The bottom left keeps only life and warmth, as you said.
 - Wanted is still not a sign. It is the halo.
 
-## Questions for the director
+## Questions for the director (all four answered on 24 Dec: my answers)
 
 1. **Which layout: A, B or C?** My answer: C.
 2. **Which wanted line: 5, 8 or 12 px?** My answer: 8.
