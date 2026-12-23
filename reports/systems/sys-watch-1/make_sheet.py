@@ -11,10 +11,10 @@ def scout(x,y,c=COLD,way=-1): R(x-13,y-66,x+13,y-38,c,5); L([(x-7,y-38),(x-13,y)
 def ring(x,y,r,c=WARM): d.ellipse([v*S for v in (x-r,y-r*.32,x+r,y+r*.32)],outline=c,width=3*S)
 T(40,26,"The Watcher brings the raid",50,INK,True)
 y=P(40,96,"A proposal. All new numbers can change.",29,1000,DIM)+14
-R(30,y,1050,y+250,TILE); T(56,y+12,"The risks first",32,RED,True); yy=y+60
-for t in ("It may feel like the same raid with a light on it.","Fog cannot hide him from the gaze. There is always fog.","If he cannot tell he is in the light, hiding is unfair.","One scout alone is easy with a rifle."):
+R(30,y,1050,y+294,TILE); T(56,y+12,"The risks first",32,RED,True); yy=y+60
+for t in ("It may feel like the same raid with a light on it.","Fog cannot hide him from the gaze. There is always fog.","Flashbangs can feed themselves: a quarter core saves a core.","If he cannot tell he is in the light, hiding is unfair.","One scout alone is easy with a rifle."):
     E(60,yy+14,70,yy+24,RED); T(86,yy,t,28); yy+=44
-y+=276
+y+=320
 T(40,y,"The chain",38,WARM,True); y+=56
 def panel(n,head,say,brk,draw):
     global y
@@ -28,16 +28,36 @@ panel("2","The Watcher notices","Always, from anywhere. The beat goes through th
 panel("3","The gaze turns","Up to 5 s to turn. It holds for 5 s, then it calls.","Break it: fire out in time, or a flash.",a3)
 panel("4","The raid comes","Each beat calls one wave, but only while the gaze holds.","Break it: get out of its sight.",a4)
 y=P(40,y+6,"The first raid keeps its size: 9 waves, from 2 up to 16 machines, at most 84 in all.",28,1000,DIM)+24
-T(40,y,"Breaking the gaze",38,WARM,True); y+=56
+T(40,y,"The escape",38,WARM,True); y+=56
 R(30,y,1050,y+390,TILE); g=y+300
 L([(50,g),(1030,g)],5,SNOW)
 G([(150,y+30),(330,g),(610,g),(610,g-84)],AMB); L([(50,g),(1030,g)],5,SNOW)
 eye(150,y+34); R(604,g-86,622,g,INK,2); man(470,g,RED); man(660,g,COLD); man(925,g,COLD)
 T(425,g+8,"seen",27,RED,True); T(610,g+8,"hidden by a wall",27,COLD,True); T(832,g+8,"out of the light",27,COLD,True)
-T(330,g+44,"pool of light: 80 m wide",26,DIM); y+=404
-R(30,y,1050,y+186,TILE)
-T(56,y+12,"A flash blinds the eye for 10 s",31,INK,True); T(56,y+54,"No wave comes. Be out of sight when it ends. Then 30 s before the next.",27)
-T(56,y+100,"Or stay unseen",31,INK,True); T(56,y+142,"25 s, then it starts to give up. From its peak, it lets go after about 65 s.",27); y+=212
+T(330,g+44,"pool of light: 60 m wide",26,DIM); y+=404
+R(30,y,1050,y+64+4*46,TILE); T(56,y+12,"Throw a flash at his own feet, in the light",31,INK,True)
+for i,t in enumerate(("It need not reach the eye. The eye is staring there.","The eye goes blind for 10 s. The light goes out.","Machines near him are stunned for 2 s, then hunt again.","A wave already on the field still comes. No new one does.")): E(61,y+77+i*46,71,y+87+i*46,WARM); T(86,y+62+i*46,t,28)
+y+=262
+# the 10 s, then the search
+R(30,y,1050,y+330,TILE); T(56,y+12,"Then he has 10 seconds",31,INK,True); bx,bw=60,960; sc=bw/32; by=y+122
+for a0,a1,c,t in ((0,10,GREY,"eye blind"),(10,30,WARM,"it searches near by"),(30,32,COLD,"")):
+    R(bx+a0*sc,by,bx+a1*sc-4,by+56,c,6); T(bx+a0*sc+16,by+8,t,28,BG,True)
+E(bx-2,by-34,bx+22,by-10,INK); T(bx+30,by-44,"flash",27,INK,True)
+for v,t in ((0,"0"),(10,"10 s"),(30,"30 s")): T(bx+v*sc-(0 if v==0 else 26),by+62,t,26,DIM)
+T(bx+10*sc-60,by-44,"run 30 m or get behind cover",27,COLD,True)
+P(56,y+232,"Hidden at 10 s: the light has lost him. Still in the open: it finds him at once. After 30 s it goes back to the wide search.",27,960); y+=342
+R(30,y,1050,y+104,TILE); T(56,y+12,"No flash? Stay unseen.",31,INK,True); T(56,y+56,"Free, but slow: the light lets go after about 65 s, not 10.",28); y+=130
+T(40,y,"The core pays for its own escape",38,WARM,True); y+=56
+R(30,y,1050,y+250,TILE); g=y+130
+def bomb(x,y): R(x-13,y-30,x+13,y+22,INK,5); R(x-7,y-42,x+7,y-28,GREY,2); R(x-13,y-8,x+13,y+2,WARM,0)
+def arr(x,y): L([(x,y),(x+56,y)],5,DIM); G([(x+52,y-12),(x+74,y),(x+52,y+12)],DIM)
+E(80,g-44,164,g+40,WARM); E(102,g-22,142,g+18,TILE); arr(190,g)
+for i in range(4): bomb(306+i*42,g+4)
+arr(466,g); eye(618,g-2,24,False); L([(580,g+34),(656,g-38)],7,RED); arr(690,g); E(810,g-44,894,g+40,WARM); E(832,g-22,872,g+18,TILE)
+for x,t in ((76,"1 core"),(286,"4 flashes"),(566,"1 escape"),(790,"the next core")): T(x,y+26,t,28,INK,True)
+T(56,y+200,"The first is free: the core's last beat is the same flash.",28,WARM,True); y+=264
+for t in ("One escape costs a quarter of a core.","Brakes: two carried at most, and 20 s of rest between.","The same core is wanted for gear. That is the real choice."): E(45,y+15,55,y+25,COLD); T(70,y,t,28); y+=44
+y+=26
 T(40,y,"Scouts",38,WARM,True); y+=52
 y=P(40,y,"Lone walkers with one lamp. They never bite. They look, and they call.",28,1000,DIM)+10
 R(30,y,1050,y+300,TILE); g=y+214
@@ -60,13 +80,13 @@ for i,(h,s,c) in enumerate((("Unnoticed","The beam wanders over the whole land."
     eye(ex,ey,12); T(x+20,y+150,h,31,c,True); P(x+20,y+194,s,27,296)
 y+=356
 T(40,y,"Try it cheaply first",38,WARM,True); y+=56
-for h,c,ls in (("In",COLD,("Today's siege, one sleeper, behind a switch.","The eye and its beam. No body, no mountain.","Snow that brightens inside the light.","Two scouts, one raid, three flashbangs in a box.")),("Left out",RED,("Crafting, parts, blizzard, radar rings.","Scouts in the big world, and the climb.")),("It works if",WARM,("He looks up at the beam without being told.","Once, he breaks the raid on purpose."))):
+for h,c,ls in (("In",COLD,("Today's siege, one sleeper, behind a switch.","The eye and its beam. No body, no mountain.","Snow that brightens inside the light.","Two scouts, one raid, two flashbangs in a box.")),("Left out",RED,("Crafting, parts, blizzard, radar rings.","Scouts in the big world, and the climb.")),("It works if",WARM,("He looks up at the beam without being told.","Once, he gets away from the gaze on purpose."))):
     R(30,y,1050,y+66+len(ls)*42,TILE); T(56,y+12,h,32,c,True)
     for i,t in enumerate(ls): E(61,y+75+i*42,71,y+85+i*42,c); T(86,y+60+i*42,t,28)
     y+=78+len(ls)*42
 y+=18
 T(40,y,"To decide",38,WARM,True); y+=56
-for q,a in (("1. Does a core go silent when he pulls it out?","Yes. Today it beats until he is 150 m away."),("2. Can a flash blind the eye, so no wave comes for 10 s?","Yes, but only once each 30 s."),("3. Does a scout's call bring 4 machines, not only the gaze?","Yes. Or the call is an empty threat."),("4. In the light, does only solid cover hide him, not fog?","Yes. Outside the light, fog still hides him."),("5. Does a blizzard help him?","Yes. The eye forgets him twice as fast.")):
+for q,a in (("1. Does a core go silent when he pulls it out?","Yes. Today it beats until he is 150 m away."),("2. The flash only has to go off in the light?","Yes. He throws it at his feet and runs."),("3. Two flashbangs carried at most?","Yes. More would take away the danger."),("4. In the light, only solid cover hides him, not fog?","Yes. Outside the light, fog still hides him."),("5. A scout's call brings 4 machines, not only the gaze?","Yes. Or the call is an empty threat.")):
     y=P(40,y,q,30,1000,INK,True); y=P(40,y,"My answer: "+a[0].lower()+a[1:],28,1000,DIM)+14
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-WATCH-1_sheet.png"); print(y,H)
 import sys
