@@ -6,7 +6,7 @@ namespace GE.Survival.Vehicle
 {
     // VEH-1: the driving ground, one grid of the game's own kind (GroundData, 0.5 m). Lanes run north (+z) from z = 0, side by side along x:
     //   300 m straights 12 m wide: packed, 0.3 m loose, 0.6 m loose, rock, ice
-    //   slopes of 30 m at 15, 25, 35 degrees, each packed and with 0.3 m loose; a flat top, then an easy way down behind
+    //   slopes of 30 m at 15, 25, 35 degrees, each packed and with 0.3 m loose, then the sled's two limits from SYS-VEHICLE-1 (21 packed, 16 loose); a flat top, then an easy way down behind
     //   a bump field and a slalom, both on packed snow; a 200 m square of the game's generated land to the east
     // The grid cannot hold a bump under about 1 m, so ridges, rocks and posts are solid objects.
     public sealed class VehicleCourse
@@ -22,7 +22,7 @@ namespace GE.Survival.Vehicle
             public float TopZ => FootZ + SlopeM * Mathf.Cos(SlopeDeg * Mathf.Deg2Rad);
         }
         public const float Cell = 0.5f, Pitch = 14f, FootZ = 25f, SlopeM = 30f, TopM = 16f, DownDeg = 12f, PackedM = 0.3f, LooseBedM = 0.1f;
-        public const float X0 = -12f, Z0 = -26f, Z1 = 326f, LandX = 206f, LandZ = 10f;
+        public const float X0 = -12f, Z0 = -26f, Z1 = 326f, LandX = 234f, LandZ = 10f;
 
         public readonly List<Lane> Lanes = new List<Lane>();
         public VehicleLand Land;
@@ -44,17 +44,17 @@ namespace GE.Survival.Vehicle
             Next("60 cm loose").Loose = 0.6f;
             Next("rock").Kind = GroundKind.Rock;
             Next("ice").Kind = GroundKind.Ice;
-            foreach (float d in new[] { 15f, 25f, 35f }) foreach (float loose in new[] { 0f, 0.3f })
+            foreach (var (d, loose) in new[] { (15f, 0f), (15f, 0.3f), (25f, 0f), (25f, 0.3f), (35f, 0f), (35f, 0.3f), (21f, 0f), (16f, 0.3f) })
             {
                 var l = Next($"{d:0} deg {(loose > 0f ? "loose" : "packed")}");
                 l.SlopeDeg = d;
                 l.Loose = loose;
                 l.End = l.TopZ + TopM;
             }
-            Bumps = Add("bumps", 160f);
+            Bumps = Add("bumps", 188f);
             Bumps.Half = 8f;
             Bumps.End = 110f;
-            Slalom = Add("slalom", 184f);
+            Slalom = Add("slalom", 212f);
             Slalom.Half = 9f;
             Slalom.End = 190f;
             if (!land) return;

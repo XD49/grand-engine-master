@@ -3,11 +3,11 @@ using UnityEngine;
 
 namespace GE.Survival.Vehicle
 {
-    // VEH-1: PLACEHOLDER boxes, drawn from the sizes in the panel, until Art's three grey hulls are in (rule: visible models come from Art). Only drawn: the solid part is VehicleBody's hull.
+    // VEH-1: Art's three grey hulls (ART-VEH-1), stretched to the sizes in the panel. The towed sledge, and a hull that is missing, stay PLACEHOLDER boxes. Only drawn: the solid part is VehicleBody's hull.
     [DefaultExecutionOrder(150)]
     public sealed class VehicleLook : MonoBehaviour
     {
-        public sealed class Kit { public Material Hull, Run, Glass; public Font Font; public Material Sign; }
+        public sealed class Kit { public Material Hull, Run, Glass, Clear; public Font Font; public Material Sign; }
         public float Bar; // the draw bar of a towed one, m
         Transform root;
         VehicleBody body;
@@ -36,6 +36,7 @@ namespace GE.Survival.Vehicle
             }
             void Part(Transform t, float up, bool turns, bool rolls, float r, params VehicleBody.Place[] on) => parts.Add((t, on, up, turns, rolls, r));
             var P = b.Places;
+            if (Art(s, P, kit)) return;
             switch (s.runs)
             {
                 case Runs.Wheels:
@@ -95,6 +96,41 @@ namespace GE.Survival.Vehicle
             }
             foreach (float side in new[] { -1f, 1f }) Sign(kit, new Vector3(side * (s.widthM * 0.5f + 0.02f), s.bellyM + hullH * 0.45f, 0f), Quaternion.Euler(0f, -side * 90f, 0f), Mathf.Clamp(s.lengthM * 0.09f, 0.12f, 0.35f));
         }
+        /// <summary>Art's hull is drawn (not the boxes)</summary>
+        public bool FromArt { get; private set; }
+        /// <summary>The model as it stands, for the gate</summary>
+        public Transform Root => root;
+        // the sizes the three were made for: x wide, y high, z long
+        bool Art(VehicleSpec s, List<VehicleBody.Place> P, Kit kit)
+        {
+            FromArt = false;
+            string n = s.runs == Runs.SkisAndTrack ? "Sled" : s.runs == Runs.Tracks ? "Crawler" : s.runs == Runs.Wheels ? "Truck" : null;
+            var made = n == "Sled" ? new Vector3(1.1f, 1.1f, 2.8f) : n == "Crawler" ? new Vector3(2.5f, 2.4f, 4.6f) : new Vector3(2f, 2.1f, 4.6f);
+            var model = n == null ? null : Resources.Load<GameObject>("VehicleHulls/VEH1_" + n);
+            if (!model) return false;
+            root.name = "ART-VEH-1 " + n;
+            var go = Instantiate(model, root, false);
+            go.transform.localPosition = Vector3.zero;
+            root.localScale = new Vector3(s.widthM / made.x, s.heightM / made.y, s.lengthM / made.z);
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var m = r.sharedMaterials;
+                for (int k = 0; k < m.Length; k++) m[k] = m[k] && m[k].name.Contains("Run") ? kit.Run : m[k] && m[k].name.Contains("Glass") ? kit.Clear : kit.Hull;
+                r.sharedMaterials = m;
+            }
+            foreach (var t in go.GetComponentsInChildren<Transform>())
+            {
+                bool ski = t.name.Contains("_Ski_"), wheel = t.name.Contains("_Wheel_"), track = t.name.Contains("_Track");
+                if (!ski && !wheel && !track) continue;
+                var at = root.InverseTransformPoint(t.position);
+                bool one = n == "Sled" && track;
+                var on = P.FindAll(c => (n != "Sled" || c.Steers == ski) && (one || c.At.x * at.x > 0f) && (!wheel || c.At.z * at.z > 0f)).ToArray();
+                if (on.Length == 0) continue;
+                t.SetParent(root, true);
+                parts.Add((t, on, at.y, wheel ? on[0].Steers : ski, wheel, Mathf.Max(0.1f, at.y * root.localScale.y)));
+            }
+            return FromArt = true;
+        }
         void Sign(Kit kit, Vector3 at, Quaternion rot, float high)
         {
             if (!kit.Font) return;
@@ -124,7 +160,7 @@ namespace GE.Survival.Vehicle
                 foreach (var c in p.On) g += Mathf.Clamp(c.Give, -most, most);
                 g /= p.On.Length;
                 var at = p.T.localPosition;
-                at.y = Mathf.Lerp(at.y, p.Up + g, 1f - Mathf.Exp(-Time.deltaTime * 25f));
+                at.y = Mathf.Lerp(at.y, p.Up + g / root.localScale.y, 1f - Mathf.Exp(-Time.deltaTime * 25f));
                 p.T.localPosition = at;
                 if (p.Turns || p.Rolls) p.T.localRotation = Quaternion.Euler(0f, p.Turns ? steer : 0f, 0f) * Quaternion.Euler(p.Rolls ? rolled / p.R * Mathf.Rad2Deg : 0f, 0f, 0f);
             }

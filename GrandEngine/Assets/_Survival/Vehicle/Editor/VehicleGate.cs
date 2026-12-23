@@ -57,7 +57,7 @@ namespace GE.Survival.Vehicle.EditorTools
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
                 next = false;
-                if (play == 2 || play == 1 && (only is "timing" or "speed" or "panel")) { Done(); return; }
+                if (play == 2 || play == 1 && (only is "timing" or "speed" or "panel" or "tow")) { Done(); return; }
                 play++;
                 H = null;
                 Log($"---- Play {play}");
@@ -70,7 +70,7 @@ namespace GE.Survival.Vehicle.EditorTools
             FreeClimbKeys.Begin();
             CursorGate.Driven = true;
             jobs.Clear();
-            jobs.Push(only == "timing" ? TimingOnly() : only == "speed" ? Speeds() : only == "panel" ? PanelShots() : Whole());
+            jobs.Push(only == "timing" ? TimingOnly() : only == "speed" ? Speeds() : only == "panel" ? PanelShots() : only == "tow" ? TowOnly() : Whole());
             H.FrameDone += Tick;
         }
         static void Tick()
@@ -118,6 +118,8 @@ namespace GE.Survival.Vehicle.EditorTools
         // ---------------- helpers ----------------
         static string at = "";
         static Transform head;
+        static Vector3 lastAt;
+        static int putAt;
         static float headTop, maxGap, maxV, high;
         static readonly HashSet<string> said = new HashSet<string>();
         static void Once(string s) { if (said.Add(at + s)) Fail($"{at}: {s}"); }
@@ -125,7 +127,10 @@ namespace GE.Survival.Vehicle.EditorTools
         static void Watch(float flyM)
         {
             Body(C, "the vehicle", flyM);
-            if (H.Riding && C.Roofed)
+            // put somewhere else by the gate: he is moved into the seat in his own turn, a frame later
+            if ((C.transform.position - lastAt).sqrMagnitude > 4f) putAt = Time.frameCount;
+            lastAt = C.transform.position;
+            if (H.Riding && C.Roofed && Time.frameCount > putAt + 2)
             {
                 if (!head) head = H.Player.GetComponentsInChildren<Animator>().Select(o => o.isHuman ? o.GetBoneTransform(HumanBodyBones.Head) : null).FirstOrDefault(o => o);
                 // the head bone is at the neck: 0.22 m more to the crown
@@ -251,6 +256,7 @@ namespace GE.Survival.Vehicle.EditorTools
                 yield return Park(n);
                 yield return Flip(n);
             }
+            yield return Hulls();
             yield return Towing(only == "quick" ? new[] { "sledge hauler" } : four);
             yield return Exits();
             if (play == 1 && only == "") yield return Ends();
@@ -382,28 +388,147 @@ namespace GE.Survival.Vehicle.EditorTools
                 foreach (var l in H.Course.Lanes)
                 {
                     at = $"{n} towing, {l.Name}";
+                    if (l.Land) { yield return TowLand(l, only == "tow"); continue; }
                     H.GoTo(l);
                     maxV = maxGap = 0f;
-                    float s = 0f, x0 = C.transform.position.x, z0 = C.transform.position.z, late = 0f, z8 = 0f, fly = l.SlopeDeg > 0f || l.Land ? 20f : 4f;
+                    float s = 0f, x0 = C.transform.position.x, z0 = C.transform.position.z, late = 0f, z8 = 0f, fly = l.SlopeDeg > 0f ? 20f : 4f;
                     for (; s < 12f; s += Time.deltaTime)
                     {
                         var p = C.transform.position;
-                        if (l.Land) Toward(new Vector3(p.x + 15f, 0f, l.Half + VehicleCourse.LandZ + 45f * Mathf.Sin((p.x - x0) * 0.04f)));
-                        else Toward(new Vector3(l.X + (l == H.Course.Slalom ? 5f * Mathf.Sin(p.z * 0.15f) : 0f), 0f, p.z + 8f));
+                        Toward(new Vector3(l.X + (l == H.Course.Slalom ? 5f * Mathf.Sin(p.z * 0.15f) : 0f), 0f, p.z + 8f));
                         if (s < 9f) { late = s; z8 = p.z; }
                         Watch(fly);
                         yield return null;
                     }
                     if (play == 1 && l == H.Course.Lanes[1]) Shot(at);
-                    float steady = l.Land ? 0f : (C.transform.position.z - z8) / Mathf.Max(0.1f, s - late);
+                    float steady = (C.transform.position.z - z8) / Mathf.Max(0.1f, s - late);
                     // backwards into the bar, steering: it folds, it must not break
                     Keys(-1f, 1f);
                     yield return Go(3f, fly);
                     Keys(0f, 0f);
-                    Log($"   {at}: {(l.Land ? C.transform.position.x - x0 : z8 - z0):0} m in 9 s, then {steady:0.0} m/s, hitch at most {maxGap * 100f:0.0} cm apart");
+                    Log($"   {at}: {z8 - z0:0} m in 9 s, then {steady:0.0} m/s, hitch at most {maxGap * 100f:0.0} cm apart");
                 }
                 H.SetTow(false);
             }
+        }
+
+        // Art's hull is the one drawn, its moving parts hang where Art's table puts them (stretched to the preset), and it is as big as the solid box
+        static IEnumerator Hulls()
+        {
+            foreach (var n in four)
+            {
+                at = n + " hull";
+                H.Use(H.Presets.Get(n));
+                H.GoTo(H.Course.Lanes[0]);
+                yield return Go(1.5f);
+                var look = C.GetComponent<VehicleLook>();
+                if (!look.FromArt) { Fail($"{at}: Art's hull is not drawn"); continue; }
+                var z = look.Root.localScale;
+                int parts = 0;
+                foreach (Transform p in look.Root)
+                {
+                    bool ski = p.name.Contains("_Ski_"), wheel = p.name.Contains("_Wheel_"), track = p.name.Contains("_Track");
+                    if (!ski && !wheel && !track) continue;
+                    parts++;
+                    var want = ski ? new Vector3(0.468f, 0f, 0.98f) : wheel ? new Vector3(0.85f, 0.6f, 1.564f) : p.name == "Sled_Track" ? new Vector3(0f, 0.165f, -0.62f) : new Vector3(0.938f, 0.45f, 0f);
+                    if (p.name.EndsWith("_L") || p.name.EndsWith("BL") || p.name.EndsWith("FL")) want.x = -want.x;
+                    if (p.name.Contains("_Wheel_B")) want.z = -want.z;
+                    var off = p.localPosition - want;
+                    if (Mathf.Abs(off.x) > 0.01f || Mathf.Abs(off.z) > 0.01f || Mathf.Abs(off.y) > C.S.travelM / z.y + 0.02f) Fail($"{at}: {p.name} is at {p.localPosition:0.00}, Art's place is {want:0.00}");
+                }
+                if (parts != (C.S.runs == Runs.Wheels ? 4 : C.S.runs == Runs.Tracks ? 2 : 3)) Fail($"{at}: {parts} moving parts found");
+                var back = Quaternion.Inverse(C.transform.rotation);
+                Bounds? all = null;
+                foreach (var f in look.Root.GetComponentsInChildren<MeshFilter>())
+                {
+                    var b = f.sharedMesh.bounds;
+                    for (int k = 0; k < 8; k++)
+                    {
+                        var q = back * (f.transform.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3(k % 2 * 2 - 1, k / 2 % 2 * 2 - 1, k / 4 * 2 - 1))) - C.transform.position);
+                        if (all == null) all = new Bounds(q, Vector3.zero); else { var a = all.Value; a.Encapsulate(q); all = a; }
+                    }
+                }
+                var size = all.Value.size;
+                if (Mathf.Abs(size.x - C.S.widthM) > 0.15f || Mathf.Abs(size.z - C.S.lengthM) > 0.15f) Fail($"{at}: drawn {size:0.00}, the preset is {C.S.widthM:0.00} wide, {C.S.lengthM:0.00} long");
+                Log($"   {at}: {parts} moving parts in place, drawn {size.x:0.00} x {size.y:0.00} x {size.z:0.00} m, stretched {z:0.00}");
+                if (play != 1) continue;
+                var cam = H.Camera.Cam.transform;
+                var (was, turn) = (cam.position, cam.rotation);
+                cam.position = C.transform.TransformPoint(new Vector3(C.S.widthM * 0.9f + 1.8f, C.S.heightM + 0.5f, C.S.lengthM * 0.5f + 2.6f));
+                cam.LookAt(C.transform.TransformPoint(new Vector3(0f, C.S.heightM * 0.45f, 0f)));
+                Shot(at);
+                cam.SetPositionAndRotation(was, turn);
+            }
+        }
+        static IEnumerator TowOnly()
+        {
+            yield return Ready();
+            yield return Hulls();
+            foreach (var n in four)
+            {
+                at = n + " towing";
+                H.Use(H.Presets.Get(n));
+                H.SetTow(true);
+                H.FreshSnow();
+                yield return Frames(30);
+                yield return In();
+                var l = H.Course.Square;
+                at = $"{n} towing, {l.Name}";
+                yield return TowLand(l, true);
+                H.SetTow(false);
+            }
+        }
+        // the same weaving way over the game's land as without the sledge, as long; what it covers is measured along the way it went, and standing still with W down is a fault
+        static IEnumerator TowLand(VehicleCourse.Lane l, bool trace)
+        {
+            H.GoTo(l);
+            maxV = maxGap = 0f;
+            yield return Go(0.5f);
+            float x0 = C.transform.position.x, s = 0f, way = 0f, way9 = -1f, still = 0f, longest = 0f, slip = 0f, next = 0f;
+            var was = C.transform.position;
+            Vector3 stuckAt = default;
+            float needN = 0f, haveN = 0f;
+            for (; s < 45f; s += Time.deltaTime)
+            {
+                var p = C.transform.position;
+                if (p.x > H.Course.X1 - 25f) break;
+                Toward(new Vector3(p.x + 15f, 0f, l.Half + VehicleCourse.LandZ + 45f * Mathf.Sin((p.x - x0) * 0.04f)));
+                float d = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(was.x, was.z));
+                was = p;
+                way += d;
+                if (C.Spinning) slip += Time.deltaTime;
+                if (s > 2f && C.Rb.linearVelocity.magnitude < 0.3f) { still += Time.deltaTime; if (still > longest) 
+                    {
+                        longest = still;
+                        stuckAt = p;
+                        // what the numbers of this preset give here, and what this slope and snow ask
+                        var v = C.S;
+                        var t = H.Tow.Sled;
+                        float a = Mathf.Asin(C.transform.forward.y), b = Mathf.Asin(t.transform.forward.y), w = v.massKg * 9.81f, u = t.S.massKg * 9.81f;
+                        haveN = Mathf.Min(v.engineN, v.gripSnow * w * Mathf.Cos(a));
+                        needN = w * (Mathf.Sin(a) + (v.drag + v.snowDrag * C.LooseNow) * Mathf.Cos(a)) + u * (Mathf.Sin(b) + (t.S.drag + t.S.snowDrag * t.LooseNow) * Mathf.Cos(b));
+                    }
+ } else still = 0f;
+                if (way9 < 0f && s >= 9f) way9 = way;
+                if (trace && s >= next)
+                {
+                    next += 1f;
+                    var t = H.Tow.Sled;
+                    Log($"      {s:0} s: {way:0.0} m, x {p.x - x0:0.0} z {p.z:0.0}, {C.Speed:0.0} m/s, nose up {-Mathf.DeltaAngle(0f, C.transform.eulerAngles.x):0} deg, yaw {C.transform.eulerAngles.y:0}, places down {C.DownShare:0.00}, {C.On}{(C.Spinning ? ", NO GRIP" : "")}; sledge {t.Speed:0.0} m/s, yaw {t.transform.eulerAngles.y:0}, down {t.DownShare:0.00}, {t.On}");
+                }
+                Watch(20f);
+                yield return null;
+            }
+            float net = C.transform.position.x - x0, end = C.Rb.linearVelocity.magnitude;
+            Log($"   {at}: {way9:0} m of way in 9 s; {way:0} m of way and {net:0} m across in {s:0.0} s, {end:0.0} m/s at the end, top {maxV:0.0} m/s, no grip {slip:0.0} s, longest stand {longest:0.0} s, hitch at most {maxGap * 100f:0.0} cm apart");
+            if (longest > 3f)
+            {
+                string why = $"stops for {longest:0.0} s with W down at {stuckAt}: it can push {haveN:0} N, the slope, the snow and the sledge ask {needN:0} N";
+                if (haveN > needN * 1.1f) Fail($"{at}: {why}"); else Log($"      TOO HEAVY FOR IT, not a fault of the hitch: {why}");
+            }
+            Keys(-1f, 1f);
+            yield return Go(3f, 20f);
+            Keys(0f, 0f);
         }
 
         // out of it in many places: he is never put inside anything

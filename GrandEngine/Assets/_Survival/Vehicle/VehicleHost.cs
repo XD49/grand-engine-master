@@ -79,7 +79,7 @@ namespace GE.Survival.Vehicle
             Chunks.transform.SetParent(world, false);
             Chunks.Build(Ground, settings.generation.chunkSize, Look, settings.groundMaterial);
             Chunks.MaxRebuildsPerFrame = 4; // as the one world draws its ground
-            kit = new VehicleLook.Kit { Hull = Lit("placeholder hull", 0.42f), Run = Lit("placeholder runs", 0.13f), Glass = Lit("placeholder glass", 0.25f) };
+            kit = new VehicleLook.Kit { Hull = Lit("placeholder hull", 0.42f), Run = Lit("placeholder runs", 0.13f), Glass = Lit("placeholder glass", 0.25f), Clear = Clear() };
             Course.Solids(world, Lit("test rock", 0.3f), Lit("test post", 0.15f));
             Signs();
             Fence();
@@ -125,6 +125,20 @@ namespace GE.Survival.Vehicle
             var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = n };
             m.SetColor("_BaseColor", new Color(grey, grey, grey * 1.04f));
             m.SetFloat("_Smoothness", 0.15f);
+            return m;
+        }
+
+        static Material Clear()
+        {
+            var m = Lit("hull glass", 0.35f);
+            m.SetColor("_BaseColor", new Color(0.35f, 0.37f, 0.4f, 0.35f));
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             return m;
         }
 
