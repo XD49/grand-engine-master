@@ -112,6 +112,9 @@ namespace GE.Survival.Vehicle
             r.Input = Input;
             r.Mix = Mix;
             Rider = r;
+            var last = gameObject.AddComponent<VehicleRiderLean>();
+            last.Rider = r;
+            last.Then = () => FrameDone?.Invoke();
 
             Presets = new VehiclePresets();
             Spec = Presets.Kept(out towOn) ?? Presets.Get(FirstPreset) ?? new VehicleSpec();
@@ -238,6 +241,19 @@ namespace GE.Survival.Vehicle
             Touch();
         }
         /// <summary>Another vehicle in the same place</summary>
+        /// <summary>To another preset; this one keeps its unsaved numbers</summary>
+        public void Switch(string n)
+        {
+            Presets.Leave(Spec);
+            if (Presets.AsLeft(n) is { } s) Use(s);
+        }
+        /// <summary>Back to the saved numbers</summary>
+        public void Undo()
+        {
+            if (Presets.Get(Spec.name) is not { } was) return;
+            Presets.DropDraft(Spec.name);
+            Use(was);
+        }
         public void Use(VehicleSpec s)
         {
             Spec = s;
@@ -416,7 +432,6 @@ namespace GE.Survival.Vehicle
         void LateUpdate()
         {
             if (Chunks && Ready) GroundCost();
-            FrameDone?.Invoke();
         }
         void OnDestroy()
         {

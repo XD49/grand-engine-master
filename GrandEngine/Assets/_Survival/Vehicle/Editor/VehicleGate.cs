@@ -248,12 +248,27 @@ namespace GE.Survival.Vehicle.EditorTools
                 if (H.Presets.Names().Contains(c.name)) Fail("a deleted preset is still in the list");
                 var file = H.Presets.Export(s, Path.GetFullPath("Temp"));
                 if (!JsonUtility.FromJson<VehicleSpec>(File.ReadAllText(file)).Same(s)) Fail("the exported file is not the preset");
+                // tuned, not saved, then another vehicle and back
+                H.Use(H.Presets.Get(four[0]));
+                float was = H.Spec.massKg;
+                H.Spec.massKg = 444f;
+                H.Switch(four[2]);
+                if (H.Spec.name != four[2]) Fail("the switch did not take the other preset");
+                H.Spec.brake = 0.66f;
+                H.Switch(four[0]);
+                if (H.Spec.massKg != 444f) Fail($"an unsaved number was lost by driving another vehicle ({H.Spec.massKg})");
+                H.Undo();
+                if (H.Spec.massKg != was || H.Presets.HasDraft(four[0])) Fail("Undo does not bring the saved number back");
+                H.Switch(four[1]);
+                if (H.Presets.HasDraft(four[0])) Fail("an unchanged preset is marked as changed");
             }
             else
             {
                 at = "presets after a restart";
                 if (H.Presets.Get(Mine)?.massKg != 333f) Fail("the saved preset did not come through the restart");
                 if (H.Spec.name != Mine || H.Spec.brake != 0.77f) Fail($"the unsaved number did not come through the restart ({H.Spec.name}, brake {H.Spec.brake})");
+                if (H.Presets.AsLeft(four[2]).brake != 0.66f) Fail("the other vehicle's unsaved number did not come through the restart");
+                H.Presets.DropDraft(four[2]);
                 if (H.TowOn) Fail("the tow is on, it was left off");
             }
             var list = only == "quick" ? four.Take(1).ToArray() : four;
@@ -461,7 +476,10 @@ namespace GE.Survival.Vehicle.EditorTools
                     var b = f.sharedMesh.bounds;
                     for (int k = 0; k < 8; k++)
                     {
-                        var q = back * (f.transform.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3(k % 2 * 2 - 1, k / 2 % 2 * 2 - 1, k / 4 * 2 - 1))) - C.transform.position);
+                        var corner = b.center + Vector3.Scale(b.extents, new Vector3(k % 2 * 2 - 1, k / 2 % 2 * 2 - 1, k / 4 * 2 - 1));
+                        // a wheel is round: turned, the corners of its box stand out further than it does
+                        var world = f.name.Contains("_Wheel_") ? f.transform.position + look.Root.rotation * Vector3.Scale(f.transform.lossyScale, corner) : f.transform.TransformPoint(corner);
+                        var q = back * (world - C.transform.position);
                         if (all == null) all = new Bounds(q, Vector3.zero); else { var a = all.Value; a.Encapsulate(q); all = a; }
                     }
                 }
@@ -491,7 +509,9 @@ namespace GE.Survival.Vehicle.EditorTools
                 yield return Frames(30);
                 if (n == four[2]) yield return Lanes(n, H.Course.Slalom);
                 yield return Park(n);
+                yield return Flip(n);
             }
+            yield return Hulls();
             yield return Exits();
         }
         static IEnumerator TowOnly()
@@ -699,6 +719,23 @@ namespace GE.Survival.Vehicle.EditorTools
                 Log(line.ToString());
             }
         }
+        // The main thread's own work in cycles: a frame that is long on the clock but not here was waiting (another program had the core, or the picture was not ready)
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern System.IntPtr GetCurrentThread();
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool QueryThreadCycleTime(System.IntPtr thread, out ulong cycles);
+        static double Cycles() { QueryThreadCycleTime(GetCurrentThread(), out ulong c); return c; }
+        static double cyclesPerMs;
+        static void CountCycles()
+        {
+            // the fastest of many short spins: the one nobody interrupted
+            cyclesPerMs = 0;
+            for (int k = 0; k < 60; k++)
+            {
+                double c0 = Cycles();
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                while (sw.Elapsed.TotalMilliseconds < 2.0) { }
+                cyclesPerMs = System.Math.Max(cyclesPerMs, (Cycles() - c0) / sw.Elapsed.TotalMilliseconds);
+            }
+        }
         static IEnumerator TimingOnly() { yield return Ready(); yield return Timing(); }
         // the snow redraw at 10 m/s, in real time, each part alone
         static IEnumerator Timing()
@@ -716,6 +753,7 @@ namespace GE.Survival.Vehicle.EditorTools
             s.topMs = 10.6f;
             H.Use(s);
             yield return In();
+            CountCycles();
             Log("   10 m/s in loose snow, ms:   frame mid / 95% / worst    the snow's own work, all of it: mid / 95% / worst    mean    its parts at 95%: marks, ground, ruts   frames");
             // VEH_PAIR=1: the old way and the new one by turns, three times each, so whatever else the PC does falls on both
             bool pair = System.Environment.GetEnvironmentVariable("VEH_PAIR") == "1";
@@ -738,6 +776,11 @@ namespace GE.Survival.Vehicle.EditorTools
                     var ru = new List<float>();
                     var mk = new List<float>();
                     var sum = new List<float>();
+                    var own = new List<float>();
+                    float worst = 0f;
+                    string worstIs = "";
+                    double c0 = Cycles();
+                    int gc = System.GC.CollectionCount(0);
                     float v = 0f;
                     int seen = H.Chunks.Rebuilds;
                     for (float t = 0f; t < 20f && C.transform.position.z < 270f; t += Time.unscaledDeltaTime)
@@ -751,8 +794,17 @@ namespace GE.Survival.Vehicle.EditorTools
                             mk.Add(H.Tracks.Ms);
                             sum.Add(gr[^1] + ru[^1] + mk[^1]);
                             v += C.Speed;
+                            float mine = (float)((Cycles() - c0) / cyclesPerMs);
+                            own.Add(mine);
+                            if (fr[^1] > worst)
+                            {
+                                worst = fr[^1];
+                                worstIs = $"{worst:0.0} on the clock, {mine:0.0} its own work, snow {sum[^1]:0.0} on the clock (marks {mk[^1]:0.0}, ground {gr[^1]:0.0}, ruts {ru[^1]:0.0}), memory clean-ups {System.GC.CollectionCount(0) - gc}";
+                            }
                         }
                         seen = H.Chunks.Rebuilds;
+                        c0 = Cycles();
+                        gc = System.GC.CollectionCount(0);
                         yield return null;
                     }
                     Keys(0f, 0f, true);
@@ -765,8 +817,10 @@ namespace GE.Survival.Vehicle.EditorTools
                     ru.Sort();
                     mk.Sort();
                     sum.Sort();
+                    own.Sort();
                     float At(List<float> a, float q) => a[Mathf.Clamp((int)(a.Count * q), 0, a.Count - 1)];
                     Log($"   {loose * 100f:0} cm, {what,-12} at {v:0.0} m/s   {At(fr, 0.5f),5:0.0} / {At(fr, 0.95f),5:0.0} / {fr[^1],5:0.0}      {At(sum, 0.5f),5:0.0} / {At(sum, 0.95f),5:0.0} / {sum[^1],5:0.0}   {sum.Average(),4:0.0}      {At(mk, 0.95f):0.0}, {At(gr, 0.95f):0.0}, {At(ru, 0.95f):0.0}   {fr.Count}");
+                    Log($"      its own work, all of the frame: {At(own, 0.5f):0.0} / {At(own, 0.95f):0.0} / {own[^1]:0.0}; the worst frame: {worstIs}");
                 }
             VehicleTracks.Press = VehicleTracks.Ruts = true;
             VehicleTracks.BatchM = 1f;

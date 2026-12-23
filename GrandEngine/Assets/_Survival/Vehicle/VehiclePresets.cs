@@ -12,6 +12,7 @@ namespace GE.Survival.Vehicle
         [Serializable] sealed class Data
         {
             public List<VehicleSpec> saved = new List<VehicleSpec>();
+            public List<VehicleSpec> drafts = new List<VehicleSpec>();
             public List<string> hidden = new List<string>();
             public VehicleSpec now;
             public bool haveNow, tow;
@@ -60,9 +61,23 @@ namespace GE.Survival.Vehicle
             var l = new List<string>();
             foreach (var s in shipped) if (!data.hidden.Contains(s.name)) l.Add(s.name);
             foreach (var s in data.saved) if (!l.Contains(s.name)) l.Add(s.name);
+            foreach (var s in data.drafts) if (!l.Contains(s.name)) l.Add(s.name);
             return l;
         }
         public VehicleSpec Get(string name) => (data.saved.Find(s => s.name == name) ?? shipped.Find(s => s.name == name))?.Copy();
+        // Each vehicle keeps its own unsaved numbers while he drives another one, through a Play restart too: only Save, Undo or Delete ends them
+        /// <summary>He goes to another vehicle: what he changed on this one stays with its name</summary>
+        public void Leave(VehicleSpec s)
+        {
+            var c = s.Copy(string.IsNullOrWhiteSpace(s.name) ? "no name" : s.name.Trim());
+            data.drafts.RemoveAll(o => o.name == c.name);
+            if (!c.Same(Get(c.name))) data.drafts.Add(c);
+            Write();
+        }
+        /// <summary>The preset as he left it, saved or not</summary>
+        public VehicleSpec AsLeft(string name) => data.drafts.Find(s => s.name == name)?.Copy() ?? Get(name);
+        public bool HasDraft(string name) => data.drafts.Exists(s => s.name == name);
+        public void DropDraft(string name) { if (data.drafts.RemoveAll(s => s.name == name) > 0) Write(); }
         public bool Shipped(string name) => shipped.Exists(s => s.name == name) && !data.saved.Exists(s => s.name == name);
 
         public void Save(VehicleSpec s)
@@ -71,6 +86,7 @@ namespace GE.Survival.Vehicle
             s.name = s.name.Trim();
             data.saved.RemoveAll(o => o.name == s.name);
             data.saved.Add(s.Copy());
+            data.drafts.RemoveAll(o => o.name == s.name);
             data.hidden.Remove(s.name);
             Note = $"saved \"{s.name}\"";
             Write();
@@ -83,6 +99,7 @@ namespace GE.Survival.Vehicle
         public void Delete(string name)
         {
             bool mine = data.saved.RemoveAll(s => s.name == name) > 0, ship = shipped.Exists(s => s.name == name);
+            data.drafts.RemoveAll(s => s.name == name);
             if (!mine && ship && !data.hidden.Contains(name)) data.hidden.Add(name);
             Note = mine && ship ? $"your \"{name}\" is gone, the project's own is back" : $"deleted \"{name}\"";
             Write();

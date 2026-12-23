@@ -52,6 +52,7 @@ namespace GE.Survival.Vehicle
         }
         public void EndRide(Vector3 place, float yaw)
         {
+            Straighten();
             seat = null;
             if (Mix)
             {
@@ -70,6 +71,46 @@ namespace GE.Survival.Vehicle
             Player.transform.SetPositionAndRotation(seat.position, Quaternion.Euler(0f, yaw, 0f));
             Player.Yaw = yaw;
         }
-        void Update() { if (seat) Follow(); }
+        void Update()
+        {
+            Straighten();
+            if (seat) Follow();
+        }
+
+        // MixBody stands him upright in every frame. Upright in a vehicle that leans or rolls over, his head comes out through the roof: so the finished pose is
+        // turned about the seat, and turned back before MixBody's next step
+        Vector3 wasAt;
+        Quaternion wasTurned;
+        bool leaned;
+        public void Lean()
+        {
+            if (!seat || !Mix || leaned) return;
+            var t = Mix.transform;
+            wasAt = t.localPosition;
+            wasTurned = t.localRotation;
+            leaned = true;
+            var q = seat.rotation * Quaternion.Inverse(Quaternion.Euler(0f, seat.eulerAngles.y, 0f));
+            // on the seat exactly: MixBody eases his height, and in a fall that left him up to 17 cm behind it, through the roof
+            t.SetPositionAndRotation(seat.position + q * (Vector3.up * Mix.Lift), q * t.rotation);
+        }
+        void Straighten()
+        {
+            if (!leaned) return;
+            leaned = false;
+            if (Mix) { Mix.transform.localPosition = wasAt; Mix.transform.localRotation = wasTurned; }
+        }
+    }
+
+    // the last thing in the frame, after MixBody has posed him
+    [DefaultExecutionOrder(900)]
+    public sealed class VehicleRiderLean : MonoBehaviour
+    {
+        public VehicleStandInRider Rider;
+        public System.Action Then;
+        void LateUpdate()
+        {
+            if (Rider) Rider.Lean();
+            Then?.Invoke();
+        }
     }
 }

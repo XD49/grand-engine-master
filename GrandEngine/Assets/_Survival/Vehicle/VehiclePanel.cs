@@ -98,7 +98,9 @@ namespace GE.Survival.Vehicle
             {
                 if (k > 0 && k % 3 == 0) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
                 k++;
-                if (GUILayout.Toggle(n == Spec.name, n, GUI.skin.button, GUILayout.Width(122f)) && n != Spec.name) Use(Presets.Get(n));
+                bool his = n == Spec.name;
+                bool changed = his ? !Spec.Same(Presets.Get(n)) : Presets.HasDraft(n);
+                if (GUILayout.Toggle(his, changed ? n + " *" : n, GUI.skin.button, GUILayout.Width(122f)) && !his) Switch(n);
             }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
@@ -108,14 +110,14 @@ namespace GE.Survival.Vehicle
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Save")) { Presets.Save(Spec); Touch(); }
-            if (GUILayout.Button("Copy")) { var c = Spec.Copy(Presets.FreeName(Spec.name)); Presets.Save(c); Use(c); }
-            if (GUILayout.Button("Undo changes") && Presets.Get(Spec.name) is { } was) Use(was);
+            if (GUILayout.Button("Copy")) { var c = Spec.Copy(Presets.FreeName(Spec.name)); Presets.Leave(Spec); Presets.Save(c); Use(c); }
+            if (GUILayout.Button("Undo changes")) Undo();
             if (GUILayout.Button("Delete")) DeletePreset();
             if (GUILayout.Button("Export file")) Presets.Export(Spec);
             GUILayout.EndHorizontal();
             if (Presets.Hidden > 0 && GUILayout.Button("Show the deleted project presets again")) Presets.ShowAll();
             var kept = Presets.Get(Spec.name);
-            GUILayout.Label((kept == null ? "not saved yet" : kept.Same(Spec) ? "saved" : "CHANGED, not saved under its name (kept as it is for the next Play)") + (Presets.Note == "" ? "" : "   -   " + Presets.Note));
+            GUILayout.Label((kept == null ? "not saved yet" : kept.Same(Spec) ? "saved" : "* CHANGED, not saved (kept while you drive another, and for the next Play)") + (Presets.Note == "" ? "" : "   -   " + Presets.Note));
             if (Spec.note != "") GUILayout.Label(Spec.note);
 
             Title("Go to");
