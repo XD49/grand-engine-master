@@ -46,6 +46,12 @@ SND-NIGHT-1 has hands and feet **on the wall**, the slip warning, the grit that 
 
 Code read on `survival/one-1`.
 
+**Missing today, needed first:**
+- **Rock in `FallHurt`.** `OnBuilt` calls anything 0.2 m or more above the ground "built". So landing on a cover rock plays `fall_land_thud_wood`. It needs a third answer, rock, asked before "built".
+- **Two clips of SND-NIGHT-1.** `fall_land_thud_rock` and `climb_catch` are in no code and not in the game's `Sfx` folder. Copy them from `ArtSource/Sound/snd_night_1/`.
+- **A reach per sound.** `Sfx` uses 45 m for everything. The "Carries" column needs new code. Until then, all of these carry 45 m.
+- **A crouch on the ground.** I know of none. `rock_hand_rest` waits for it.
+
 1. **`WalkPlayFeel.Under()` never says rock.** It looks at snow only. It needs two new answers, asked after ice and before crust:
    - rock with less than 3 cm of snow: `rock`
    - rock with 3 to 8 cm of snow: `rocksnow`
@@ -54,8 +60,8 @@ Code read on `survival/one-1`.
 3. The names fit: `"footstep_" + kind` finds both sets.
 4. **`rock_ledge_catch` or `climb_catch`?** Catching the top edge plays `rock_ledge_catch`. Catching the middle of a wall plays `climb_catch`. Never both.
 5. **`rock_ledge_over`** takes the place of `climb_ledge` when the edge is rock. Skip the `footstep_packed` that `MoveAct` plays at the end: two steps are already in the clip.
-6. **`rock_jump_land`** only when the fall costs no health. When it hurts, `fall_land_thud_rock` plays instead.
-7. **`rock_slip`** needs a moment in the game. I know of none today. Proposal: on snowy rock steeper than 35°, at most once in 6 s. It should not make him fall.
+6. **`rock_jump_land`** only when the fall costs no health. From a 1 m drop, `FallHurt` already plays a thud at 0.8 there. On rock, this clip takes its place. Never both. When it hurts, `fall_land_thud_rock` plays instead.
+7. **`rock_slip`** is one foot that slips and holds. It is **not** `MoveBody.Sliding`, the real slide on ground too steep to stand on: this clip ends with a foot that holds. No such moment exists today. Proposal: he walks on snowy rock steeper than 35° and `Sliding` is false, at most once in 6 s. It is sound only and does not make him fall.
 8. **`rock_hand_rest`** once, when he crouches within 0.6 m of a rock. Not again for 10 s.
 
 All depths, angles and times are my proposals. Nobody has tried them.

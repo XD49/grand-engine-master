@@ -141,17 +141,17 @@ From the saved files. "Fastest rise" for a loop is only its first sample, so ign
 
 | Loop | At the join, dB | Normal range, dB |
 |---|---|---|
-| `sledge_drag_firm_loop_01` | 6.000 | 0.50 | 0.103 | 737 Hz | 8% | 2% | 33 dB | 0.003 |
-| `sledge_drag_loose_loop_01` | 8.000 | 0.42 | 0.111 | 496 Hz | 17% | 0% | 35 dB | 0.000 |
-| `veh_crawler_idle_loop_01` | 10.377 | 0.50 | 0.087 | 827 Hz | 26% | 5% | 39 dB | 0.038 |
-| `veh_crawler_load_loop_01` | 11.783 | 0.65 | 0.224 | 1065 Hz | 30% | 8% | 32 dB | 0.037 |
-| `veh_hauler_idle_loop_01` | 7.768 | 0.45 | 0.095 | 684 Hz | 34% | 1% | 29 dB | 0.005 |
-| `veh_hauler_load_loop_01` | 6.187 | 0.60 | 0.162 | 1273 Hz | 17% | 10% | 35 dB | 0.044 |
-| `veh_scout_idle_loop_01` | 6.295 | 0.45 | 0.146 | 363 Hz | 35% | 0% | 35 dB | 0.011 |
-| `veh_scout_load_loop_01` | 6.023 | 0.55 | 0.206 | 587 Hz | 16% | 0% | 34 dB | 0.009 |
-| `veh_tracks_loop_01` | 2.570 | 0.50 | 0.148 | 851 Hz | 13% | 0% | 33 dB | 0.006 |
-| `veh_truck_idle_loop_01` | 9.673 | 0.45 | 0.162 | 713 Hz | 13% | 1% | 35 dB | 0.006 |
-| `veh_truck_load_loop_01` | 7.264 | 0.60 | 0.287 | 643 Hz | 26% | 1% | 37 dB | 0.068 |
+| `sledge_drag_firm_loop_01` | -20.2 to -19.2 | -21.5 to -18.1 |
+| `sledge_drag_loose_loop_01` | -19.2 to -18.3 | -21.4 to -17.5 |
+| `veh_crawler_idle_loop_01` | -20.6 to -12.7 | -24.3 to -16.9 |
+| `veh_crawler_load_loop_01` | -13.6 to -12.9 | -14.3 to -11.3 |
+| `veh_hauler_idle_loop_01` | -23.4 to -22.3 | -25.0 to -17.0 |
+| `veh_hauler_load_loop_01` | -15.9 to -14.5 | -19.8 to -13.0 |
+| `veh_scout_idle_loop_01` | -19.4 to -17.4 | -19.4 to -14.3 |
+| `veh_scout_load_loop_01` | -15.1 to -14.1 | -14.6 to -12.8 |
+| `veh_tracks_loop_01` | -17.6 to -15.3 | -19.2 to -15.0 |
+| `veh_truck_idle_loop_01` | -16.6 to -15.6 | -16.7 to -15.0 |
+| `veh_truck_load_loop_01` | -11.6 to -11.3 | -11.3 to -10.5 |
 
 The crawler idle is loud at the join because its steam beat falls exactly there.
 
