@@ -1,4 +1,25 @@
-# Check: VEH-1 and PART-REDRAW, second delivery
+# Check: VEH-1 and PART-REDRAW
+
+## Part of the third delivery, `c034058be`
+
+**NO NEW VERDICT YET. The SEND BACK stands until the rest is in.** What is saved so far holds.
+
+Checked: the five files in `reports/vehicle/veh1/final/` and the audit code. All five name one sha, `4e54d2746`. Nothing was run. `hulls.png` was not opened again.
+
+**Answered:**
+- Part against whole pictures: at most 2 of 255 different, in three scenes.
+- The 1 km jump test: 7 cases, all passed. All 88 core tests passed.
+- Siege gate and dig gate: passed.
+
+**Still missing, and Coder 4 says so:** the vehicle gate with the new slopes, the climb gate, a crash world walk that moves, and the report with its gaps.
+
+**To explain in the report:**
+1. **The audit has two numbers with no limit.** Triangles split the other way: 2212 in the siege, 4803 in the crash world. Worst snow cover difference: 0.126 and 0.223. Only the height is judged.
+2. **The worst height is 18 mm in the siege, and it still counts as 0 points over.** The limit grows with distance in fog. The file does not say how far away that point was, or what its limit was.
+3. **The dig audit's second Play redrew nothing.** Its "0 points" proves nothing.
+4. **He stood still in both crash world runs.** So nothing yet proves the redraw while he walks through the big world. That includes the older run at `f8bbd8914`.
+
+## Second delivery, `99c958a4d`
 
 **SEND BACK for proof only.** The towing answer holds. The ground redraw is shared by every scene, and none of its gate results is saved.
 
