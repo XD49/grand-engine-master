@@ -377,13 +377,13 @@ namespace GE.Survival.Core
         }
         // gates: the kept pieces that wait for nothing, against a whole fill now. gapM = the worst height; over = vertices further off than the piece's own
         // redraw threshold; quads = triangles split the other way; cover = the worst snow cover / packed share. Returns the pieces compared.
-        public int CompareKept(out float gapM, out int over, out int quads, out float cover)
+        public int CompareKept(out float gapM, out int over, out int quads, out float cover, float late = 0f)
         {
             gapM = cover = 0f; over = quads = 0; int seen = 0; if (filters == null) return 0;
             foreach (var k in kept)
             {
                 if (k.N < 0 || dirty.Contains(k.N) || touched.ContainsKey(k.N) || k.Look != LookNow() || k.Hide != HideUnder) continue;
-                int cx = k.N % ChunksX, cz = k.N / ChunksX; float eps = Mathf.Max(EpsFor(cx, cz), k.Eps) + 1e-4f; seen++;
+                int cx = k.N % ChunksX, cz = k.N / ChunksX; float eps = Mathf.Max(EpsFor(cx, cz), k.Eps) + late + 1e-4f; seen++;
                 var f = FillChunkArrays(Data, look, cx * CellsPerChunk, cz * CellsPerChunk, CellsPerChunk, new MeshArrays()); HideIn(f, cx, cz, Box.All);
                 for (int v = 0; v < f.VertexCount; v++)
                 {
