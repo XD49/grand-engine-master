@@ -16,20 +16,21 @@ MonoBehaviour:
   radiusM: 6
   onHim: 0
   white: {r: 0.86, g: 0.93, b: 1, a: 1}
-  litInside: 2.5
+  litInside: 4
   litDay: 0.35
   litNight: 0.25
   edge: 0.45
   core: 0.55
   rim: 0.22
-  relief: 0.85
+  relief: 1
   dayTint: 0.75
   daySurround: 0.1
   surroundReach: 1.7
   dayGain: 1.7
   dayLift: 0.45
   nightLight: 0.5
-  backShare: 0.25
+  shadowDark: 0.3
+  shadowSoftM: 0.04
   foundDim: 0.45
   foundInS: 0.8
   foundOutS: 2.5
@@ -47,7 +48,6 @@ MonoBehaviour:
   airUpM: 2500
   lockInS: 1
   lockOutS: 1
-  snowRelief: 0
   blocker: 1
   blockS: 0.4
   roofM: 30
