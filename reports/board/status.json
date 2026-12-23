@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "Three looks for the approved screen layout drawn, pick A worn steel (reports/ui/ui-look-1)",
-      "waiting": "Director: which look (A, B or C), and which font",
+      "doing": "Cold tube look drawn on every screen part, and two ways for the map on M, pick 1 the sweep (reports/ui/ui-tube-1)",
+      "waiting": "Director: which map (1 sweep or 2 steady), and which font",
       "blocked": ""
     }
   ]
