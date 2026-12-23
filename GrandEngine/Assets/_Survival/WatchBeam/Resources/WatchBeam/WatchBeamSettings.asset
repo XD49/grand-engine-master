@@ -16,6 +16,9 @@ MonoBehaviour:
   radiusM: 6
   onHim: 0
   white: {r: 0.86, g: 0.93, b: 1, a: 1}
+  litInside: 2.5
+  litDay: 0.35
+  litNight: 0.25
   edge: 0.45
   core: 0.55
   rim: 0.22
@@ -44,7 +47,7 @@ MonoBehaviour:
   airUpM: 2500
   lockInS: 1
   lockOutS: 1
-  snowRelief: 0.12
+  snowRelief: 0
   blocker: 1
   blockS: 0.4
   roofM: 30
@@ -52,4 +55,4 @@ MonoBehaviour:
   autoInS: 0.3
   autoShare: 0.7
   autoOutS: 3
-  followMps: 3.2
+  followMps: 2.3

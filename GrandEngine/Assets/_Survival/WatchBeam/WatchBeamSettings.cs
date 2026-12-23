@@ -12,6 +12,8 @@ namespace GE.Survival.WatchBeam
         [Tooltip("LOCKED ON: the light is on him and stays on him (the panel's button, until the game itself locks on)")] public bool onHim = false;
         // the director, 12-24: "I like the light white only. Confirm." Searching and locked. Linear, as the shader takes it
         [Tooltip("White: the Watcher's own search light (CrashWatchSettings)")] public Color white = new Color(0.86f, 0.93f, 1f);
+        [Tooltip("Lit strength inside the pool, on all that is in it: him, snow, trees, crates, machines. 1 = the first look (12-24 morning)")] [Range(0f, 6f)] public float litInside = 2.5f;
+        [Tooltip("What each step of it adds, by day / at night (linear light on white snow)")] [Range(0f, 2f)] public float litDay = 0.35f; [Range(0f, 2f)] public float litNight = 0.25f;
         [Tooltip("The soft edge, share of the half width")] [Range(0.02f, 1f)] public float edge = 0.45f;
         [Tooltip("The bright middle: the light has fallen to a third at this share of the half width")] [Range(0.1f, 2f)] public float core = 0.55f;
         [Tooltip("The light left near the rim, share of the middle's")] [Range(0f, 1f)] public float rim = 0.22f;
@@ -43,7 +45,7 @@ namespace GE.Survival.WatchBeam
         [Header("Lock-on (the director 12-23): while the Watcher searches nothing here is drawn or changed; the light is only for the lock")]
         [Tooltip("Seconds for the light to narrow from the search's landing onto him, while the search ribbon fades / to fade away on release")] [Range(0.05f, 5f)] public float lockInS = 1f;
         [Range(0.05f, 5f)] public float lockOutS = 1f;
-        [Tooltip("Relief on the snow itself: more shows the prints, and the snow's triangles as blocks")] [Range(0f, 1f)] public float snowRelief = 0.12f;
+        [Tooltip("Relief on the snow itself: more shows the prints, and the snow's triangles as blocks")] [Range(0f, 1f)] public float snowRelief = 0f;
         [Header("Something between him and the eye (a wall, a roof, rock, a hill): the lock light goes out. No shadow shapes")]
         public bool blocker = true;
         [Tooltip("Seconds for the light to go out / to come back")] [Range(0.05f, 5f)] public float blockS = 0.4f;
@@ -53,6 +55,6 @@ namespace GE.Survival.WatchBeam
         [Tooltip("Seconds he must be in the search light. The search sweeps over him fast (about a second a pass near the crash site): long times never lock")] [Range(0f, 10f)] public float autoInS = 0.3f;
         [Tooltip("In the search light = this near the middle of its beam, share of its half width (its edge is too faint to see)")] [Range(0.1f, 1f)] public float autoShare = 0.7f;
         [Tooltip("Seconds he must be outside the pool before it lets go")] [Range(0f, 20f)] public float autoOutS = 3f;
-        [Tooltip("Self-lock only: how fast the light can follow him, m/s (on hard ground he walks 2.6 and sprints 4.6; in deep snow 1.8 and 2.8). It stops while a hill hides him from the eye")] [Range(0f, 10f)] public float followMps = 3.2f; // Coder 2's first number, NOT Systems': theirs goes here when it comes
+        [Tooltip("Self-lock only: how fast the light can follow him, m/s (on hard ground he walks 2.6 and sprints 4.6; in deep snow 1.8 and 2.8). It stops while a hill hides him from the eye")] [Range(1f, 5f)] public float followMps = 2.3f; // Systems, WATCH-PLAY-1 build order
     }
 }

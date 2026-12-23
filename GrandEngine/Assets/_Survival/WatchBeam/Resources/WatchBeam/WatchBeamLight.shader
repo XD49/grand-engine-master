@@ -19,7 +19,8 @@ Shader "GE/WatchBeamLight"
         float4 _WbB;   // light put on dark things by day, the pool's gain, the view's dimming outside it, the shaft's strength (the air seen from outside)
         float4 _WbFlat; // the beam is flattened this way (xyz) by this much (w), so the pool is round on the ground
         float4 _WbR;   // the bright middle's size, light left at the rim, relief, the shaft's extra brightness from afar
-        float4 _WbHim; // his feet, w how high above the landing point the ground between hides the shaft's foot (at night, when that ground is not seen)
+        float4 _WbHim; // w: how high above the landing point the ground between hides the shaft's foot (at night, when that ground is not seen)
+        float4 _WbLit; // the added light inside the pool (0 = the first look), snow's own brightness in the view, the ground's slope x and z
         float _WbHim2; // relief on the snow
         float _WbThin; // the shaft's least radius, share of the distance to where it lands
         float _WbFull; // 1: the mesh is the whole view (while the view is dimmed)
@@ -58,12 +59,17 @@ Shader "GE/WatchBeamLight"
             else w = ComputeWorldSpacePosition(uv, raw, UNITY_MATRIX_I_VP);
             float d = distance(w, cam), x = Axis(w) / _WbP.x; if (x > _WbP.z) return false;
             if (!Sky(raw) && d < 280 && x < 1) // the ring needs no facing
-            {   // the normal from the nearer neighbour each way (no wrong edges on his outline)
-                float2 px = 1.0 / _ScaledScreenParams.xy; float3 r = At(uv + float2(px.x, 0)) - w, l = w - At(uv - float2(px.x, 0)), u = At(uv + float2(0, px.y)) - w, o = w - At(uv - float2(0, px.y));
-                float3 n = cross(dot(r, r) < dot(l, l) ? r : l, dot(u, u) < dot(o, o) ? u : o); float len = length(n); n = len > 1e-9 ? n / len : float3(0, 1, 0); if (dot(n, cam - w) < 0) n = -n;
-                float3 h = w - _WbHim.xyz; float him = smoothstep(0.3, 0.5, h.y) * (1 - smoothstep(0.8, 1.1, length(h.xz))); // full relief on him; little on the snow, whose triangles and prints would light up as blocks
-                float g = dot(n, -_WbDir.xyz) / max(0.15, -_WbDir.y); // 1 on level snow: slopes toward the eye catch more, prints and far sides less
-                face = lerp(lerp(1, clamp(g, _WbP.w, 1.3), lerp(_WbHim2, _WbR.z, him)), 1, saturate((d - 80) / 200)); // far off the slopes are smaller than a pixel
+            {
+                float2 hh = w.xz - _WbLand.xz; float thing = smoothstep(0.3, 0.5, w.y - _WbLand.y - dot(_WbLit.zw, hh)); // what stands up out of the ground: him, trees, crates, machines
+                thing = max(thing, saturate(_WbQ.x * 4) * (1 - smoothstep(0.2, 0.45, dot(SampleSceneColor(uv), float3(0.2126, 0.7152, 0.0722)) / _WbLit.y))); // by day also what is much darker than snow: his legs, a crate's foot
+                float rel = lerp(_WbHim2, _WbR.z, thing);
+                [branch] if (rel > 0.001) // flat snow needs no facing: its triangles and prints would light up as blocks
+                {   // the normal from the nearer neighbour each way (no wrong edges on an outline)
+                    float2 px = 1.0 / _ScaledScreenParams.xy; float3 r = At(uv + float2(px.x, 0)) - w, l = w - At(uv - float2(px.x, 0)), u = At(uv + float2(0, px.y)) - w, o = w - At(uv - float2(0, px.y));
+                    float3 n = cross(dot(r, r) < dot(l, l) ? r : l, dot(u, u) < dot(o, o) ? u : o); float len = length(n); n = len > 1e-9 ? n / len : float3(0, 1, 0); if (dot(n, cam - w) < 0) n = -n;
+                    float g = dot(n, -_WbDir.xyz) / max(0.15, -_WbDir.y); // 1 on level snow: slopes toward the eye catch more, far sides less
+                    face = lerp(lerp(1, clamp(g, _WbP.w, 1.3), rel), 1, saturate((d - 80) / 200)); // far off the slopes are smaller than a pixel
+                }
             }
             float seen = lerp(1, _WbQ.w, Fog(d)) * _WbCol.w;
             pool = (1 - smoothstep(1 - _WbP.y, 1 + 1e-3, x)) * lerp(_WbR.y, 1, exp(-x * x / (_WbR.x * _WbR.x))) * seen; // bright middle, falling off
@@ -100,7 +106,11 @@ Shader "GE/WatchBeamLight"
                 float A2 = dot(a, a), B = dot(a, b), C = dot(b, b) - R * R, disc = B * B - A2 * C; if (disc <= 0 || A2 < 1e-8) return 0;
                 // the light on the surface itself, added: at night on all, by day on what is darker than snow
                 float pool, ring, face; float3 add = 0; float lum = dot(SampleSceneColor(uv), float3(0.2126, 0.7152, 0.0722)), put = _WbQ.z / (1 + 4 * lum) + _WbB.x * saturate(1 - lum / 0.25);
-                [branch] if (put > 0.004 && Lit(uv, raw, cam, pool, ring, face)) add = Tint() * pool * face * put; // sunlit snow needs none
+                [branch] if ((put > 0.004 || _WbLit.x > 0.001) && Lit(uv, raw, cam, pool, ring, face))
+                {
+                    float3 c = SampleSceneColor(uv); // a strong lamp on all of it: dark things keep a good half of what white snow gets, and their own colour
+                    add = Tint() * pool * face * (put + _WbLit.x * lerp(1, min(2, c / max(lum, 1e-3)), 0.6) * lerp(0.6, 1, saturate(lum / _WbLit.y)));
+                }
                 float away = smoothstep(150, 900, distance(cam, _WbLand.xyz)); float s = sqrt(disc), t0 = max(0, (-B - s) / A2), t1 = min(L, (-B + s) / A2); if (t1 <= t0) return float4(add, 0);
                 t1 = min(t1, t0 + 8 * R); float dt = (t1 - t0) / 4, j = InterleavedGradientNoise(i.p.xy, 0), sum = 0;
                 for (int n = 0; n < 4; n++)

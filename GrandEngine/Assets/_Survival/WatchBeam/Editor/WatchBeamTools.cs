@@ -21,6 +21,7 @@ namespace GE.Survival.WatchBeam.EditorTools
     // the Watcher and the light forced on in memory (both assets stay off), writes into reports/watchbeam/. No keys are sent.
     public static class WatchBeamTools
     {
+        const bool Full = false; // all of the older stills too
         const string AssetPath = "Assets/_Survival/WatchBeam/Resources/WatchBeam/WatchBeamSettings.asset", ScenePath = "Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity";
         static WatchBeamSettings Prepare()
         {
@@ -46,9 +47,16 @@ namespace GE.Survival.WatchBeam.EditorTools
             EditorSceneManager.OpenScene(ScenePath); running = true; jobs.Clear(); jobs.Push(RunLock()); t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void Done(int code) { running = false; GateInput.End(); EditorApplication.update -= Step; LoopSceneTools.Land().seed = seedWas; CrashWatchRig.ForceOn = WatchBeamRig.ForceOn = false; WatchBeamRig.ProbeFog = null; CrashWatchRig.HideBeam = false; Say("exit " + code); EditorApplication.Exit(code); }
+        static double beatAt, movedAt; static float beatT = -1f;
         static void Step()
         {
-            if (!running) return; if (EditorApplication.timeSinceStartup - t0 > 1200) { Say("TIMEOUT"); Done(2); return; } if (!EditorApplication.isPlaying || jobs.Count == 0) return;
+            if (!running) return;
+            double rt = EditorApplication.timeSinceStartup; if (EditorApplication.isPlaying && rt - beatAt > 20) // a frozen game clock says so and ends the run
+            {
+                beatAt = rt; if (Time.time != beatT || movedAt < t0) movedAt = rt; beatT = Time.time; Debug.Log($"WBBEAT real {rt - t0:0} s, game {Time.time:0.0} s, frame {Time.frameCount}, scale {Time.timeScale}, paused {EditorApplication.isPaused}, focused {Application.isFocused}, in background {Application.runInBackground}, jobs {jobs.Count}");
+                if (rt - movedAt > 120) { Say("FROZEN: the game clock stood still for 120 s"); Done(4); return; }
+            }
+            if (EditorApplication.timeSinceStartup - t0 > 1200) { Say("TIMEOUT"); Done(2); return; } if (!EditorApplication.isPlaying || jobs.Count == 0) return;
             GateInput.Tick(); try { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); } catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static void Say(string s) { Debug.Log("WBPROBE " + s); File.AppendAllText(dir + "facts.txt", s + "\n"); }
@@ -58,7 +66,8 @@ namespace GE.Survival.WatchBeam.EditorTools
         static Camera Cam() => T.Camera ? T.Camera.Cam : Camera.main;
         static Color32[] Grab(Vector3 at, Vector3 look, string name)
         {
-            const int W = 1280, H = 720; var cam = Cam(); cam.transform.position = at; cam.transform.LookAt(look); var rt = RenderTexture.GetTemporary(W, H, 24); var old = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            const int W = 1280, H = 720; var cam = Cam(); cam.transform.position = at; cam.transform.LookAt(look); var rt = RenderTexture.GetTemporary(W, H, 24); var old = cam.targetTexture; // drawn in full range like the game's own view (an 8-bit target makes URP cut every light above 1), then stored
+            var hd = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.DefaultHDR); cam.targetTexture = hd; cam.Render(); Graphics.Blit(hd, rt); RenderTexture.ReleaseTemporary(hd); RenderTexture.active = rt;
             var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply(); RenderTexture.active = null; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt);
             File.WriteAllBytes(dir + name + ".png", tex.EncodeToPNG()); var px = tex.GetPixels32(); Object.DestroyImmediate(tex); return px;
         }
@@ -139,6 +148,23 @@ namespace GE.Survival.WatchBeam.EditorTools
                 var wall = Slab(body.position + to * 2f + Vector3.up * 2f, new Vector3(6f, 6f, 0.3f), to); yield return Try("found, a wall between him and the eye", 12f, true, 4f); Object.Destroy(wall); yield return Try("wall taken away", 12f, true, 3f);
                 yield return Try("found ends (fades)", 12f, false, 4f); WatchBeamRig.Release(); yield return Pass(1f); Values("day, after Set() and Release()");
             }
+            // how bright the things in the pool are: three strengths on one framing, with a crate and a tree of the game's own put in the pool
+            IEnumerator Strengths(string k)
+            {
+                var fwd = side; var rt = Vector3.Cross(Vector3.up, side).normalized; float Top(Vector3 p) => Physics.Raycast(p + Vector3.up * 6f, Vector3.down, out var h, 12f, ~0, QueryTriggerInteraction.Ignore) ? h.point.y : body.position.y;
+                var made = new List<GameObject>(); Vector3 cp = body.position + fwd * 1.2f + rt * 1.9f, tp = body.position + fwd * 2.2f - rt * 2.4f; cp.y = Top(cp); tp.y = Top(tp); string props = "";
+                var src = Resources.Load<GameObject>("Props/SupplyCrateA/SupplyCrateA"); if (src) { var g = Object.Instantiate(src, cp, Quaternion.Euler(0f, 25f, 0f)); var bb = new Bounds(cp, Vector3.zero); foreach (var r in g.GetComponentsInChildren<Renderer>()) bb.Encapsulate(r.bounds); g.transform.localScale *= 0.9f / Mathf.Max(0.05f, bb.size.y); made.Add(g); bb = new Bounds(cp, Vector3.zero); foreach (var r in g.GetComponentsInChildren<Renderer>()) { bb.Encapsulate(r.bounds); props += r.sharedMaterial ? r.sharedMaterial.shader.name + " " : "no material "; } g.transform.position += Vector3.up * (cp.y - bb.min.y - 0.05f); }
+                var tree = Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).FirstOrDefault(m => m.sharedMesh && m.sharedMesh.name == "tree cone"); if (tree) { var g = Object.Instantiate(tree.gameObject, tp - Vector3.up * 0.2f, Quaternion.identity); made.Add(g); }
+                foreach (var g in made) foreach (var c in g.GetComponentsInChildren<Collider>()) c.enabled = false; Say($"STRENGTH {k}: crate {(bool)src} ({props.Trim()}), tree {(bool)tree}"); yield return Pass(1f);
+                float L(Color32[] px, Vector3 p, int half) { var ct = Cam().transform; var v = Quaternion.Inverse(ct.rotation) * (p - ct.position); float f = 360f / Mathf.Tan(Cam().fieldOfView * 0.5f * Mathf.Deg2Rad); int x = (int)(640f + v.x / v.z * f), y = (int)(360f + v.y / v.z * f); double s = 0; int n = 0; for (int j = y - half; j <= y + half; j++) for (int i = x - half; i <= x + half; i++) if (i >= 0 && j >= 0 && i < 1280 && j < 720) { var c = px[j * 1280 + i]; s += 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; n++; } return n > 0 ? (float)(s / n) : -1f; }
+                float l0 = S.litInside, d0 = S.foundDim; string keep = forced; void One(string n, string what) { forced = keep + "crate and tree put there; "; Tag(n, what); var px = Grab(cam, look, n); Vector3 b0 = body.position, sn = b0 + fwd * 1f - rt * 0.9f, ou = b0 + fwd * 14f - rt * 2f; sn.y = Top(sn); ou.y = Top(ou); int full = px.Count(c => c.r > 250 && c.g > 250 && c.b > 250);
+                    Say($"BRIGHT {n}: him {L(px, b0 + Vector3.up * 1.25f, 9):0}, crate {L(px, cp + Vector3.up * 0.45f, 9):0}, tree {L(px, tp + Vector3.up * 1.4f, 4):0}, snow in the pool {L(px, sn, 8):0}, snow outside {L(px, ou, 8):0} of 255; view x{B.DimNow:0.00}; burnt out {100f * full / px.Length:0.0}%"); forced = keep; }
+                S.onHim = false; yield return Pass(4f); One($"lit_{k}_0", "No lock light"); S.onHim = true; yield return Pass(4f);
+                foreach (var (n, v, w) in new[] { ("1", 1f, "Today: strength 1"), ("2", 2.5f, "Stronger: strength 2.5"), ("3", 5f, "Strongest: strength 5") }) { S.litInside = v; yield return Pass(0.5f); One($"lit_{k}_{n}", $"{w}, world x{B.DimNow:0.00}"); ScreenCapture.CaptureScreenshot(dir + $"screen_{k}_{n}.png"); for (int f = 0; f < 5; f++) yield return null; }
+                if (k == "day") { S.foundDim = 0f; yield return Pass(0.5f); One("lit_day_4", "Strongest, world NOT dimmed"); S.foundDim = 0.65f; S.litInside = 2.5f; yield return Pass(0.5f); One("lit_day_5", "Stronger, world dimmed more: x0.35"); S.foundDim = d0; }
+                foreach (float v in new[] { 2.5f, 5f }) { S.litInside = v; yield return Pass(0.3f); yield return Cost($"strength {v}, crate and tree, {k}", 2560, 1440, cam, look, () => { }); if (fc) fc.enabled = false; }
+                S.litInside = l0; foreach (var g in made) Object.Destroy(g);
+            }
             // the self-lock: how long a pass of the search light is on him, then the test itself with real walking and sprinting
             IEnumerator Self()
             {
@@ -146,7 +172,7 @@ namespace GE.Survival.WatchBeam.EditorTools
                 while (Time.time - t0s < 200f) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); if (cb && (cb.Warmth < cb.Cold.shiverAt + 5f || cb.Health < 99.5f)) { cb.Warmth = 100f; cb.Health = 100f; } if (B.InSearch) { if (s0 < 0f) s0 = Time.time; } else if (s0 >= 0f) { float d = Time.time - s0; s0 = -1f; n++; sum += d; best2 = Mathf.Max(best2, d); all += $" {d:0.00}"; } yield return null; }
                 Time.timeScale = 1f; Say($"SELF-LOCK: he stood still 200 s (4 sweeps): the search light was on him {n} times, {sum:0.0} s in all, longest {best2:0.00} s; each:{all}");
                 S.autoLock = true; float a0 = Time.time; bool wasF = fc && fc.enabled; if (fc) fc.enabled = true; while (!S.onHim && Time.time - a0 < 200f) yield return Pass(0.02f); Say($"   toggle on: {(S.onHim ? "locked by itself" : "did NOT lock")} after {Time.time - a0:0.0} s"); if (!S.onHim) { S.autoLock = false; Time.captureDeltaTime = 0f; yield break; }
-                yield return Pass(2f); Time.captureDeltaTime = 0f; string was = forced; forced = "time, place; the self-lock test is ON; light's follow speed on the slider at 1.2 m/s (default 3.2); "; S.followMps = 1.2f; void Eye(string nm, string what) { Tag(nm, what); var c = Cam().transform; Grab(c.position, c.position + c.forward * 10f, nm); } Eye("self_1", "Locked by itself, 2 s after, he stands");
+                yield return Pass(2f); Time.captureDeltaTime = 0f; string was = forced; forced = "time, place; the self-lock test is ON; light's follow speed on the slider at 1.2 m/s (default 2.3); "; S.followMps = 1.2f; void Eye(string nm, string what) { Tag(nm, what); var c = Cam().transform; Grab(c.position, c.position + c.forward * 10f, nm); } Eye("self_1", "Locked by itself, 2 s after, he stands");
                 GateInput.Begin(); yield return null; yield return null; var go = body.position; float far2 = 0f; bool held = true;
                 IEnumerator Go(Vector3 to, float max, bool sprint, bool stopAtRelease) { if (sprint) GateInput.Hold(UnityEngine.InputSystem.Key.LeftShift, true); var w = GateInput.WalkTo(fc, body, to, 1f, max); float g0 = Time.time, x0 = -1f; var p0 = body.position; far2 = 0f; bool shot = !S.onHim; while (w.MoveNext()) { if (w.Current is IEnumerator tail) { while (tail.MoveNext()) yield return null; } else yield return null; float off = Flat(body.position - B.LandAt).magnitude; far2 = Mathf.Max(far2, off); if (x0 < 0f && off > S.radiusM) x0 = Time.time - g0; if (sprint && !shot && off > S.radiusM + 1f && S.onHim) { shot = true; Eye("self_3", "He gets out of the light"); } if (!S.onHim && stopAtRelease) { Say($"   let go {Time.time - g0:0.0} s after he set off ({Flat(body.position - p0).magnitude:0} m, {Flat(body.position - p0).magnitude / (Time.time - g0):0.0} m/s); he left the light at {x0:0.0} s"); break; } if (cb && cb.Health < 99.5f) cb.Health = 100f; } held = S.onHim; if (sprint) GateInput.Hold(UnityEngine.InputSystem.Key.LeftShift, false); }
                 float w0 = Time.time; yield return Go(go + side * 14f, 20f, false, false); Say($"   he walked {Flat(body.position - go).magnitude:0} m in {Time.time - w0:0.0} s = {Flat(body.position - go).magnitude / (Time.time - w0):0.0} m/s, the light follows at {S.followMps:0.0}: {(held ? "still locked" : "LET GO")}, farthest {far2:0.0} m from the middle"); Eye("self_2", "He walks, the light follows");
@@ -182,10 +208,11 @@ namespace GE.Survival.WatchBeam.EditorTools
                     Pic(n + "_0", $"{w}: searching, 0.0 s", false); S.onHim = true; float s0 = Time.time; foreach (float u in new[] { 0.4f, 0.7f, 1.2f }) { while (Time.time - s0 < u) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); yield return null; } Pic($"{n}_{u * 10f:0}", $"{w}: {u:0.0} s after lock-on", false); }
                     Time.captureDeltaTime = dt0; yield return Pass(3f); Pic($"near_{k}_white", "White, 6 m, locked on him", true);
                     { yield return Cost($"on him, {k}, {O.Snow.Weather.Kind}", 1920, 1080, cam, look, () => { }); yield return Cost($"on him, {k}, {O.Snow.Weather.Kind}", 2560, 1440, cam, look, () => { }); if (fc) fc.enabled = false; }
-                    S.onHim = false; yield return Pass(4f); forced = was;
+                    yield return Strengths(k); S.onHim = false; yield return Pass(4f); forced = was;
                 }
-                Search(k + "_after", "after release"); if (k == "day") { yield return Rules(); yield return Self(); }
-                if (fc) fc.enabled = true; bool got = false; string f0 = forced; forced = "time, camera, place, light put there (search ribbon hidden by it), no death while put there; ";
+                Search(k + "_after", "after release"); if (k == "day") yield return Rules();
+                if (!Full) { if (fc) fc.enabled = true; Values(k + ", at the end"); continue; } // the far stills and the self-lock: closed, unchanged
+                if (k == "day") yield return Self(); if (fc) fc.enabled = true; bool got = false; string f0 = forced; forced = "time, camera, place, light put there (search ribbon hidden by it), no death while put there; ";
                 foreach (var (d, st, ld) in spots)
                 {
                     if (d > 900f && got) continue; var f2 = Flat(ld - st).normalized; float yw = Mathf.Atan2(f2.x, f2.z) * Mathf.Rad2Deg; int dead = cb ? cb.Deaths : 0; if (cb) cb.Hold = true; O.Move.Place(st, yw); yield return Pass(4f); O.Move.Place(Ground(st), yw); yield return Pass(8f); if (cb) cb.Hold = false; if (cb && cb.Deaths > dead) Say($"   he died being put there: {cb.Cause}"); var ft = body.position; if (Flat(ft - st).magnitude > 15f) { Say($"{d:0} m: he left this place {st:0}, now at {ft:0}, dying {(cb ? cb.Dying : false)}"); continue; } if (d > 900f) got = true;

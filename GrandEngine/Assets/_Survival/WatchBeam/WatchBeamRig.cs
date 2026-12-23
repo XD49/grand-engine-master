@@ -128,7 +128,7 @@ namespace GE.Survival.WatchBeam
             if (Seen) aim = Vector3.MoveTowards(aim, him.position, S.followMps * dt);
             var off = him.position - aim; off.y = 0f; OutFor = off.magnitude > S.radiusM ? OutFor + dt : 0f; if (OutFor >= S.autoOutS && OutFor > 0f) { S.onHim = auto = false; InFor = 0f; }
         }
-        Vector3 hisAt; float foot;
+        float foot;
         // how high above the landing point the ground between hides it from the camera: seen by day, but in a night blizzard the shaft looked cut with a knife there
         float Hidden(Vector3 to)
         {
@@ -138,7 +138,7 @@ namespace GE.Survival.WatchBeam
         }
         void Follow()
         {
-            if (!cw) cw = CrashWatchRig.I; var him = one && one.Valley != null ? one.Valley.Player : null; if (him) hisAt = him.transform.position; if (cw && cw.Built && cw.S && him) Auto(him.transform); bool locked = S.onHim && cw && cw.Built && cw.S && him;
+            if (!cw) cw = CrashWatchRig.I; var him = one && one.Valley != null ? one.Valley.Player : null; if (cw && cw.Built && cw.S && him) Auto(him.transform); bool locked = S.onHim && cw && cw.Built && cw.S && him;
             if (locked && !wasLocked)
             {
                 bool fresh = lk <= 0f; fromLand = !fresh ? land : cw.S.beamOn && cw.BeamLands ? cw.BeamLandAt : him.transform.position; fromW = fresh ? Mathf.Max(cw.S.beamEndWidthM, S.radiusM * 2f) : width;
@@ -170,13 +170,16 @@ namespace GE.Survival.WatchBeam
             Place(airGo.transform, dir, -Mathf.Max(S.airUpM, along), along, Ra);
             var flat = Squash(dir);
             foot = Mathf.Lerp(foot, Hidden(land), 1f - Mathf.Exp(-4f * Time.unscaledDeltaTime));
+            // stronger than the first look: more light on all in the pool, out to nearer its rim, and off the snow onto the sides turned away
+            float more = Mathf.Max(0f, S.litInside - 1f), m3 = Mathf.Clamp01(more / 3f), rim = Mathf.Lerp(S.rim, Mathf.Max(S.rim, 0.6f), m3), back = Mathf.Lerp(S.backShare, Mathf.Max(S.backShare, 0.55f), m3); var lit = new Vector4(more * Mathf.Lerp(S.litNight, S.litDay, Day), Mathf.Lerp(0.05f, 0.5f, Day), 0f, 0f);
+            if (cw && cw.T && cw.T.Gen != null) { var g = cw.T.Gen; lit.z = Mathf.Clamp((g.Height(land.x + 3f, land.z) - g.Height(land.x - 3f, land.z)) / 6f, -1f, 1f); lit.w = Mathf.Clamp((g.Height(land.x, land.z + 3f) - g.Height(land.x, land.z - 3f)) / 6f, -1f, 1f); }
             foreach (var m in new[] { mulMat, airMat })
             {
-                m.SetVector(idFlat, flat); m.SetVector(idR, new Vector4(S.core, S.rim, S.relief, Mathf.Lerp(S.farNight, S.farDay, Day)));
-                m.SetVector("_WbHim", new Vector4(hisAt.x, hisAt.y, hisAt.z, foot)); m.SetFloat("_WbHim2", S.snowRelief); m.SetVector(idEye, eye); m.SetVector(idLand, land); m.SetVector(idDir, dir); m.SetTexture(idLut, lut);
+                m.SetVector(idFlat, flat); m.SetVector(idR, new Vector4(S.core, rim, S.relief, Mathf.Lerp(S.farNight, S.farDay, Day)));
+                m.SetVector("_WbHim", new Vector4(0f, 0f, 0f, foot)); m.SetVector("_WbLit", lit); m.SetFloat("_WbHim2", S.snowRelief); m.SetVector(idEye, eye); m.SetVector(idLand, land); m.SetVector(idDir, dir); m.SetTexture(idLut, lut);
                 m.SetVector(idCol, new Vector4(colour.r, colour.g, colour.b, Mathf.Clamp01(strength)));
-                m.SetVector(idP, new Vector4(R, S.edge, S.surroundReach, S.backShare)); m.SetVector(idQ, new Vector4(S.dayTint * Day, S.daySurround * Day, S.nightLight * (1f - Day), Mathf.Lerp(S.cutNight, S.cutDay, Day) * (1f - Blizzard)));
-                m.SetVector(idA, new Vector4(Mathf.Lerp(Mathf.Lerp(S.airNight, S.airDay, Day), S.airBlizzardNear, Blizzard), Mathf.Max(S.airUpM, along), Mathf.Lerp(0.4f, 1f, Day), LutMaxM)); m.SetVector(idB, new Vector4(S.dayLift * Day, Mathf.Lerp(1f, S.dayGain, Day), DimNow, Mathf.Lerp(Mathf.Lerp(S.shaftNight, S.shaftDay, Day), S.airBlizzard, Blizzard)));
+                m.SetVector(idP, new Vector4(R, S.edge, S.surroundReach, back)); m.SetVector(idQ, new Vector4(S.dayTint * Day, S.daySurround * Day, S.nightLight * (1f - Day) * Mathf.Min(1f, S.litInside), Mathf.Lerp(S.cutNight, S.cutDay, Day) * (1f - Blizzard)));
+                m.SetVector(idA, new Vector4(Mathf.Lerp(Mathf.Lerp(S.airNight, S.airDay, Day), S.airBlizzardNear, Blizzard), Mathf.Max(S.airUpM, along), Mathf.Lerp(0.4f, 1f, Day), LutMaxM)); m.SetVector(idB, new Vector4(S.dayLift * Day * Mathf.Min(1f, S.litInside), Mathf.Lerp(1f, S.dayGain, Day * Mathf.Min(1f, S.litInside)), DimNow, Mathf.Lerp(Mathf.Lerp(S.shaftNight, S.shaftDay, Day), S.airBlizzard, Blizzard)));
             }
         }
         void Place(Transform t, Vector3 dir, float from, float to, float r) { t.SetPositionAndRotation(land + dir * (from + to) * 0.5f, Quaternion.LookRotation(dir, Mathf.Abs(dir.y) > 0.99f ? Vector3.forward : Vector3.up)); t.localScale = new Vector3(r * 2f, r * 2f, to - from); }
@@ -213,11 +216,12 @@ namespace GE.Survival.WatchBeam
             if (Btn("block", "Light goes out behind walls, rock, roofs: " + (S.blocker ? "ON" : "off"))) S.blocker = !S.blocker; GUILayout.Label($"{(Blocked ? "something hides him from the eye" : "clear to the eye")}{(UnderRoof ? "; under a roof, no dimming" : "")}");
             if (Btn("auto", "TEST: lock by itself in the search light: " + (S.autoLock ? "ON" : "off"))) { S.autoLock = !S.autoLock; if (!S.autoLock && auto) S.onHim = false; }
             GUILayout.Label(S.onHim ? auto ? $"locked by itself; outside the light {OutFor:0.0} s{(Seen ? "" : ", a hill hides him")}" : "locked by the button" : $"searching; in the search light {InFor:0.0} s");
-            S.autoInS = Row("Self-lock after, s in the light", S.autoInS, 0f, 10f); S.autoOutS = Row("Lets go after, s outside it", S.autoOutS, 0f, 20f); S.followMps = Row("It follows him at, m/s", S.followMps, 0f, 10f); S.autoShare = Row("Search light counts to, share", S.autoShare, 0.1f, 1f);
+            S.autoInS = Row("Self-lock after, s in the light", S.autoInS, 0f, 10f); S.autoOutS = Row("Lets go after, s outside it", S.autoOutS, 0f, 20f); S.followMps = Row("It follows him at, m/s", S.followMps, 1f, 5f); S.autoShare = Row("Search light counts to, share", S.autoShare, 0.1f, 1f);
             S.lockInS = Row("Lock-on: seconds to narrow", S.lockInS, 0.05f, 5f); S.lockOutS = Row("Release: seconds to fade", S.lockOutS, 0.05f, 5f);
+            S.litInside = Row("Lit strength inside the pool", S.litInside, 0f, 6f); S.foundDim = Row("World dimming on lock (day)", S.foundDim, 0f, 0.9f);
             S.radiusM = Row("Light radius, m", S.radiusM, 1f, 60f); S.edge = Row("Soft edge", S.edge, 0.02f, 1f); S.core = Row("Bright middle, size", S.core, 0.1f, 2f); S.rim = Row("Light left near the rim", S.rim, 0f, 1f); S.relief = Row("Snow relief in the light", S.relief, 0f, 1f);
             S.dayTint = Row("Day: colour on snow", S.dayTint, 0f, 1f); S.daySurround = Row("Day: darker round it", S.daySurround, 0f, 0.8f); S.surroundReach = Row("Day: dark ring reach", S.surroundReach, 1.1f, 4f);
-            S.foundDim = Row("Found: the day dims by", S.foundDim, 0f, 0.9f); S.foundInS = Row("Found: seconds to dim", S.foundInS, 0.05f, 10f); S.foundOutS = Row("Found: seconds to come back", S.foundOutS, 0.05f, 10f);
+            S.foundInS = Row("Found: seconds to dim", S.foundInS, 0.05f, 10f); S.foundOutS = Row("Found: seconds to come back", S.foundOutS, 0.05f, 10f);
             S.dayGain = Row("Day: pool brightness", S.dayGain, 0.5f, 2f); S.dayLift = Row("Day: light on him, rock, trees", S.dayLift, 0f, 1f); S.nightLight = Row("Night: brightness", S.nightLight, 0f, 2f); S.backShare = Row("Light on far sides", S.backShare, 0f, 1f); S.snowRelief = Row("Relief on the snow", S.snowRelief, 0f, 1f);
             S.cutDay = Row("Seen through fog, day", S.cutDay, 0f, 1f); S.cutNight = Row("Seen through fog, night", S.cutNight, 0f, 1f);
             S.airDay = Row("Lit air, day", S.airDay, 0f, 1f); S.airNight = Row("Lit air, night", S.airNight, 0f, 1f); S.airBlizzard = Row("Lit air, blizzard", S.airBlizzard, 0f, 1f); S.airBlizzardNear = Row("Lit air, blizzard, near", S.airBlizzardNear, 0f, 1f); S.farDay = Row("Shaft at 1 km, brighter, day", S.farDay, 1f, 5f); S.farNight = Row("Shaft at 1 km, brighter, night", S.farNight, 1f, 5f); S.shaftDay = Row("Shaft from afar, day", S.shaftDay, 0f, 1f); S.shaftNight = Row("Shaft from afar, night", S.shaftNight, 0f, 1f); S.shaftMinDeg = Row("Shaft, never thinner than, deg", S.shaftMinDeg, 0f, 3f); S.airUpM = Row("Shaft, height up the beam, m", S.airUpM, 10f, 2000f);
