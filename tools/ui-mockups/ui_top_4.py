@@ -226,6 +226,7 @@ def label(im, s, k, st):
     m += ['Drawn by me: the ring, the line, the signs' + (', the rays, the dimmed world.' if st[1] else '.')]
     m += ['The middle of the top edge of a 3840 x 2160 screen, pixel for pixel.', 'The interface is drawn at this size.'] if k == 2 else []
     m += ['No flakes: the still has none.'] if s == 'white' else []
+    m += ['MISSING: no light falls round him. In the game it would.'] if st[1] else []
     m = '\n'.join(m)
     f = N.F(20 if k == 1 else 26)
     b = d.multiline_textbbox((x, y), m, font=f, spacing=6)

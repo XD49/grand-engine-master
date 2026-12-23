@@ -428,17 +428,51 @@ def hud(l, worn=True):
     return im
 
 
-def p4():
-    def full(l, view):
-        im = hud(l)
-        tube(im, l, 1.45, view=view)
+BACK = L.back                                            # ui_top_1 and 2 put their own background here when they load
+LOW = 580                                               # where the map's middle has to be on the whole screen: under the ring and the wanted line, over the item bar (it was 476)
+
+
+def full(l, view='near', states=(), v=-18, wind=(180, 3, 1), halo=None, y=LOW, clear=False):
+    """the decided screen of 24 Dec 2026: UI-TOP-4's ring, line and signs at the top, only the bars at the bottom left. halo = (how much he is wanted, does it see him)"""
+    global Y0
+    import ui_top_4 as W
+    N.OUT = OUT                                         # ui_top_4 sets its own folder when it loads
+    k = {'day': 'fog', 'bliz': 'white', 'fire': 'hearth', 'dark': 'dark'}[l]
+    W.LIGHT[0], old, keep = l, W.L.back, Y0
+
+    def behind(*a, **q):
+        im = BACK(l).copy()
+        if halo and halo[1]:
+            d = W.SEEN[k]
+            im = Image.fromarray((np.asarray(im, float) * np.array([d, d * 1.01, d * 1.03])).clip(0, 255).astype('uint8'))
+        if halo:
+            W.halo(im, *halo)
+        if not clear:
+            tube(im, l, 1.45, view=view)
         return im
-    ims = {l: full(l, 'near') for l, _ in LIGHTS}
-    N.sheet('4_whole_screen', 'The whole screen, four lights', TRY + 'The other parts sit flush on the screen edges, and nothing is clean.', [
-        ('Cons', B.NO(), ['It covers him and what is in front of him, as before.']),
-        ('M: near', A.stack(*[A.row([ims[l]], [NAMES[l]]) for l, _ in LIGHTS]), []),
-        ('Wheel out: all the ground he has walked', A.stack(A.row([full('day', 'far')], ['white day']), A.row([full('dark', 'far')], ['dark night'])), ['Marks are smaller here, so shapes are rougher.']),
-        ('True size', A.row([cut(ims['day'])], ['on a 1080 screen, a little enlarged']), [])], [])
+    W.L.back, Y0 = behind, y
+    try:
+        im = W.U.screen(l, 'aim', .62, .5, n=9, spare=2, wait=None, inj=2, ts=[])
+    finally:
+        W.L.back, Y0 = old, keep
+    W.V.lc(im, list(states), l)
+    W.P.weather(im, 'A', v, wind, l)
+    return im
+
+
+def p4():
+    sh = lambda ims, tx: A.stack(*[A.row([a], [b]) for a, b in zip(ims, tx)])
+    ims = [full('day', states=['wet'], v=-8, wind=(40, 1, 1), halo=(.35, 0)),
+           full('bliz', states=['frost', 'load'], v=-34, wind=(60, 4, 1)),
+           full('fire', states=['fire', 'fed'], v=3, wind=(-90, 1, 0)),
+           full('dark', states=['wet', 'load', 'fed'], halo=(.60, 1))]
+    old = full('dark', states=['wet', 'load', 'fed'], halo=(.60, 1), y=476)
+    N.sheet('4_whole_screen', 'The whole screen with the map open', TRY + 'The top is the layout decided on 24 December. The signs, the numbers and the wanted line are examples I set.', [
+        ('Cons', B.NO(), ['It covers him and what is in front of him, as before.', 'It now covers more of the ground at his feet, and less of the sky.', 'It is tight: about 10 px free over and under the map.']),
+        ('What gives way: the map', A.stack(A.row([old.crop((480, 0, 1440, 1080)), ims[3].crop((480, 0, 1440, 1080))], ['23 Dec: it covers the line', 'now: 104 px lower'])), ['Same size. Nothing at the top or bottom moves or hides.', 'He must still see that he is hunted while he reads the map.']),
+        ('M: near', sh(ims, ['white day. Wanted 35, he hides', 'blizzard, drawn by me. Not wanted', 'night by a fire. Not wanted', 'dark night. Wanted 60, its light is on him (1)']), ['(1) The still has no light falling on him. I drew only the rays and the darker world.']),
+        ('Wheel out: all the ground he has walked', sh([full('day', 'far', ['wet'], -8, (40, 1, 1), (.35, 0)), full('dark', 'far', ['wet', 'load', 'fed'])], ['white day', 'dark night']), ['Marks are smaller here, so shapes are rougher.']),
+        ('True size', A.row([ims[0].crop((530, 0, 1390, 1080))], ['on a 1080 screen, a little enlarged']), [])], [])
 
 
 def gif():

@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "The build sheet and sprites for the top of the screen (reports/ui/ui-top-build-1)",
-      "waiting": "Director: dark shade or steel gutter behind the line (reports/ui/ui-top-4); the worn radar and its three steps (reports/ui/ui-map-2)",
+      "doing": "The map moved clear of the wanted line, whole screen redrawn (reports/ui/ui-map-2); build sheet for the top is done (reports/ui/ui-top-build-1)",
+      "waiting": "Director: dark shade or steel gutter behind the line (reports/ui/ui-top-4); the worn radar and its three steps, and three questions on it (reports/ui/ui-map-2)",
       "blocked": ""
     }
   ]

@@ -7,9 +7,11 @@ These are pictures only. Nothing is built. The ring is the steel one Art rendere
 | `1_one_turn.png` | One turn of 4 s in six stills, in the four lights |
 | `2_the_faults.png` | Which faults are always there, which have a cause, and what a fault may never do |
 | `3_reading_and_tubes.png` | The worst case with numbers, and three tubes |
-| `4_whole_screen.png` | The whole screen in four lights, near and wheeled out |
+| `4_whole_screen.png` | The whole screen in four lights, near and wheeled out. Redrawn on 24 Dec with the decided layout |
 
 ## Cons first
+- **The map had to move down.** In the pictures of 23 December it covered the ring and the wanted line. See "What gives way".
+- There it covers more of the ground at his feet. About 10 px stay free over and under it.
 - It is worse at its job, and he must learn to read it.
 - Marks are blocks now. A far mark is a guess until he has met one.
 - Faults make him want a second turn, so the map stays over his eyes longer.
@@ -17,6 +19,21 @@ These are pictures only. Nothing is built. The ring is the steel one Art rendere
 - Four causes is a lot. He will understand the blizzard at once, the others later.
 - A machine behind the dead corner is drawn too near. In my picture it is 71 m away and drawn at about 40 m.
 - The three tubes look close to each other in a still. He will feel the reach and the missed marks more than the picture.
+
+## What gives way: the map
+Nothing at the top moves or hides. He must still see that he is hunted while he reads the map.
+
+| On a 1080 screen | From the top, px |
+|---|---|
+| The wanted line and its shade end | 157 |
+| The map with its steel | 166 to 993 |
+| The item bar starts | 1004 |
+
+- The map keeps its size. Its middle goes from y 476 to **y 580**, which is 104 px lower.
+- While its light is on him, the rays run in behind the map.
+- Pages 1 to 3 show the map alone, so they do not change.
+- The Photoshop files of UI-PSD-1 still have the map at the old height. Move the whole map group down by 104 px.
+- I measured the contrast table again at the new height, for the first tube. Every number is the same.
 
 ## The look
 - **Grid:** 125 x 125 dots across the glass. One dot is 6 px on a 1080 screen.
@@ -41,7 +58,7 @@ In the game the stuck arm, the smear and the drop should come on some turns only
 | Blizzard | It hears half as far. Static fills the rest | Go home, or trust your ears |
 | He is freezing | It takes 1.6 s to warm up, from the middle out. Normal is 0.2 s | Look before you go out |
 | A hit | The map closes, as before. Opened again within 3 s, it still shakes | Get away first |
-| Near the Watcher | The picture tears sideways. Nothing else does this | Something is here. It never says where |
+| Near the Watcher (question 1) | The picture tears sideways. Nothing else does this | Something is here. It never says where |
 
 1.6 s, 3 s and what counts as "near the Watcher" are for Systems. The first two are my guesses.
 
@@ -88,14 +105,20 @@ The director decided: a better tube is less glitchy, and even the best one is no
 - The causes stay on all three. A blizzard still halves the best one.
 - 120 m and the middle tube are my idea. What they cost is for Systems.
 
+## Questions for the director
+1. **May the map give a hint of the Watcher?** On 23 December we said the map never shows it. The tear shows no place and no direction, but it does tell him it is near. My pick: yes, keep the tear. If no, the tear goes and nothing else changes.
+2. **False echoes: a red mark with no machine there?** My pick: never.
+3. **The scale line with its number, left out here: bring it back?** My pick: leave it out. The rings already show how far it hears.
+
 ## What is real and what is drawn
 - The day, fire and dark scenes are game stills. He and his gear are pasted in. The blizzard is drawn by me.
 - The ground on the map is the real height picture of seed 1. I placed every mark.
 - Seen moving only as a small looping picture made from my own stills, not in the game.
 
 ## Locks
-Checked against `reports/Studio - Locked.md`. Two notes:
+Checked against `reports/Studio - Locked.md`. Notes:
+- The signs, the wanted line and the numbers in `4_whole_screen.png` are examples I set.
 - 12-06 said "no pixel font". The N on the glass is now made of dots, like all the rest. It is the only letter.
-- The scale line and its number from UI-TUBE-1 are gone in this version, near and wheeled out. Say if he wants them back.
+- The scale line and its number from UI-TUBE-1 are gone in this version. That is question 3.
 
 Made by `tools/ui-mockups/ui_map_2.py`.

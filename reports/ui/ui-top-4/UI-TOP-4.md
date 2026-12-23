@@ -14,7 +14,8 @@ Pictures only. Nothing is built.
 | `6_all_levels.png` | Every level on every background, and the eight signs |
 
 ## Faults first
-- The blizzard still has no flying snow and is grey, not white. A thicker blizzard in the game is not tested.
+- **The blizzard is not proved.** The still has no flying snow and is grey, not white. The blizzard rows in the table count only for that still.
+- **In the fog and fire screens its light is on him, but no light falls round him.** The beam in those stills lands far away. I drew only the rays and the darker world. It says so on the pictures now.
 - The Watcher's real beam and the rays of the halo are both white. In the blizzard the beam passes close to the ring, and the two can be mixed up for a moment.
 - The dark shade makes the line about 8 px wider on each side, and it pulls the look more on a white day.
 - The line glows less than before.
