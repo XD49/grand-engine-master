@@ -1,4 +1,17 @@
-# Check: ART-ROCK-1, seven cover rocks
+# Check: ART-ROCK-1 v2, seven cover rocks
+
+**PASS WITH NOTES.** All six points are answered on the page at `fbec50805`. Two stay open, and the page names both.
+
+1. **The heights still do not match LD-ROCK-1's groups.** 4, 2.6, 2, 1.5 and 1.1 m do not exist as rocks. The Lead must say which page changes.
+2. **Whether he is seen under an overhang is untested.** The coder steps now ask for it.
+
+Fixed: the sheet gives the hidden ground for sunk rocks (5.2, 4.9, 4.3, 4.4 and 0.3 m²), the same as the page. The 19 and 36 degree angles are in a table. D's width is right. Coder step 1 points to the new snow.
+
+For the director, as before: whether crouching should help him hide.
+
+---
+
+## Older check: ART-ROCK-1, seven cover rocks
 
 **PASS WITH NOTES.** Rocks A, B and C can go to a Coder for a try as the main rock of a group. D and E can only be the second rock, as the page says.
 

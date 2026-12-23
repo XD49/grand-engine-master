@@ -1,4 +1,12 @@
-# Check: ART-ROCK-1b, the snow at the foot of the cover rocks
+# Check: ART-ROCK-1b v2, the snow at the foot of the cover rocks
+
+**PASS.** Both points are fixed at `fbec50805`. The sheet now shows rocks A to E sunk 0.4 m, and con 6 says what sinking hides. ART-ROCK-1's coder step 1 points to `v02_snow`.
+
+Not proved yet, and the page says so: the look in Unity.
+
+---
+
+## Older check: ART-ROCK-1b, the snow at the foot of the cover rocks
 
 **PASS WITH NOTES.** The three new snow pictures can replace the old ones.
 

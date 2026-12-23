@@ -1,4 +1,12 @@
-# Check: ART-KINDLING-2, burning stages for the kindling heap
+# Check: ART-KINDLING-2 v2, burning stages for the kindling heap
+
+**PASS.** All three points are fixed at `fbec50805`. Embers now need 15% or less wood left, and a flame that goes out early keeps its stage. Step 0 puts the fresh heap in first. The page gives the detail per metre.
+
+Not proved yet, and the page says so: the switches under real flames, and many heaps in one place.
+
+---
+
+## Older check: ART-KINDLING-2, burning stages for the kindling heap
 
 **PASS WITH NOTES.** The models can go to a Coder. Fix coder step 5 first, or the heap will show the wrong stage in wind and snow.
 

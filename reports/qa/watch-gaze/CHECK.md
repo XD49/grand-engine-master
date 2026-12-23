@@ -1,4 +1,26 @@
-# Check: WATCH-GAZE step 1
+# Check: WATCH-GAZE step 2, a core's beat calls the gaze
+
+**PASS WITH NOTES.** Accept the step. The old points 1, 2 and 4 are fixed, and 5 in the crash world. Point 3 is open.
+
+Checked: `96fa37a13`: the report, `GazeCalls.cs`, the changes in `GazeRig.cs`, the fact files and the six stills. Compared with SYS-WATCH-1. Nothing was run.
+
+1. **The world still stays dim for 5 s after it has lost him.** Decided: it dims only while the gaze is on him. It needs a separate switch in Coder 2's light. The report says so. Fix it before he plays.
+2. **The stills do not say that the beat was given by hand.** There is no core in the crash world. Standing rule: anything forced is written on the still. This holds for stills 2 to 6.
+3. **Still 5 does not show what its name says.** "Lost behind cover" should show the light waiting on the lost spot. I see no light in the picture, only him beside a fire.
+4. **The blind light goes pale only in the crash world.** The report's gap list says the wide light is not drawn on the siege field, but not that the pale look is missing there too.
+5. **The two scenes prove different halves.** A real core's beat was checked only on the siege field. Hiding and escape were checked only in the crash world, on seeds 1 and 2. No run has both.
+6. **A carried or dropped core being silent was not tested.** It is in the code, but the siege field run counted "silent 0". The report states it without saying so.
+7. **One failure is not explained:** seed 3, "the fire out during the hold", failed twice and passed the third time. The report says so.
+
+Matches the rules and the fact files:
+- Found 6.3, 6.2, 6.3 and 5.0 s after the beat. Locked again 18.0 to 18.1 s after a flash. Free after 29 s hidden.
+- A beat does nothing while he is found. The fire out before it settles takes the call back. A flash in those seconds stops it.
+
+Still missing, and the report says so: a core at the crash site, trees as "seen poorly", the raid clock, sliders on a panel, any check by day.
+
+---
+
+## Older check: WATCH-GAZE step 1
 
 **PASS WITH NOTES.** Accept the step. Fix points 1 to 3 before he plays it.
 
