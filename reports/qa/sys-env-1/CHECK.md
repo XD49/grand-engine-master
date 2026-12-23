@@ -1,27 +1,43 @@
 # Check: SYS-ENV-1
 
-**PASS WITH NOTES.** The order and the approved rules are right, and the sums hold. Three rules make ice or fire less dependable than decided (1, 2 and 3).
+**PASS WITH NOTES.** All round-four points are fixed. The blue flame is honestly marked as a proposal, but on its own numbers "it wins the fight without him" is a real risk, and the brakes on the page do not remove it.
 
-Checked: `reports/systems/sys-env-1/` at `fb4a3247c`, page, sheet and sums, against `ice-and-wet-decisions-12-15`, `fire-realistic-oil-weapon`, `fire-easy-juggling-hard`, and the decided order. I ran the sums again.
+Checked: `reports/systems/sys-env-1/` at `ffbd20a5e`, page and sheet. I ran `sums.py` again. All numbers match.
 
-1. **The ice warns when it is safe.**
-   - Rule 3 (line 62): it creaks from 60% of the limit. The new 6 cm pond edge holds 126, and he weighs 80 with an empty pack. That is 63%.
-   - So it creaks on every edge crossing, even when it will hold. On ice one night old (88) he is at 91%.
-   - The page's own line 57: "a crack must always mean danger, or he cannot trust it."
-2. **The fire row says "Wet and wind: weaker" (line 30).** The approved fire brief says wind feeds big fires and blows out only small flames. Built from this table, wind would weaken every fire.
-3. **A fire can drown itself in its own melt hole, with no warning given.**
-   - Rule 5 (line 114). By the page's numbers, a fire on river ice goes in about 15 minutes, a big one in 5.
-   - The page says snow hides the ice. Its only warning is for weight, not for a fire thinning the ice.
-   - `fire-easy-juggling-hard`: "no hidden fail rules". It is not among the questions.
-4. **"A man who falls into the middle of a pond has 89 seconds" (line 14, also on the sheet) cannot happen as written.** The middle is 30 cm and holds 3,150. He can fall in only at thin ice or an opened hole.
-5. **Landing from a jump is not worked out for a light man.** It counts double (line 61): 80 becomes 160, over the edge's 126. So a jump with an empty pack breaks the edge. The sums only show the full pack.
-6. **The shovel is dropped.** The page quotes "Axe and shovel break it" (line 46). Rule 5, the playground list and the sheet have the axe only.
-7. **The crawler and the river disagree inside the page.** Line 84: the river is "the crawler's wall". Line 127: "The crawler wades 0.6 m slowly", and the river is 0.6 m.
-8. **Falling stone as a weapon: an earlier rejection is not mentioned.**
-   - 12-19, `thaw-siege-design`: "I don't think weight and snow is fun."
-   - That was about the main siege fight. This page keeps shooting as the fight, and falling stone is on his own 12-23 list, so it is not a clash.
-9. **Missing on the sheet:** that the pond edge changes from 7.5 to 6 cm, that an edge only wets his feet, and the page's con that ice is the easiest to make unfair.
+## Blue flame (section 6a)
 
-Declared by the page: cold times are without wind, and nothing was tried in the game.
+1. **"Wins the fight without him" is real on the page's own numbers.**
+   - Ten small machines at the edge die in about 4 s. His rifle needs about 6 s.
+   - Machines come to heat, and this fire calls them from 1.7 times as far.
+   - One crate burns 2 min 45 s. That is about 40 times the 4 s a group needs.
+   - Its own pass test asks for under a quarter of the kills. These numbers point the other way.
+   - It clashes with a decision: "The fight is shooting, swarm and reload" (`thaw-siege-design`).
+   - The page names this risk first. The sheet's catch box leaves out the rifle comparison.
+2. **The breaker is a thin brake.** It is the only machine that can stop the fire. The first sieges send one breaker (`balance-tiers-coop-decisions`). Once he shoots it, nothing answers the flame.
+3. **The page does not say what a small machine does when it arrives.**
+   - At a wood fire it pulls burning wood out. At a blue one the 4 s figure needs it to stand still at the edge.
+   - Does it stand, go for the coal, or attack the blower? `enemy-must-be-aggressive` says raiders destroy the nearest building, and the blower is one.
+   - The kill numbers depend on this answer.
+4. **"A wood fire does not hurt machines" strains the approved build rule.**
+   - Rule: "no behaviour may ask what a thing is, only what it gives off and what it reacts to" (`systemic-game`).
+   - The wind table on the same page has wood fires over 30 kW. Rule 5 makes the kind of fire decide, not its heat.
+   - It is put to the director as question 1, without naming this clash.
+5. **It adds nine rules and a building to fire.** On 12-12 he wanted "few, visible, natural rules", after 21 rules read as bugs (`fire-v2-direction`). The page does not mention it.
+6. **Wind is left out of its fuel table.** By the page's wind table, a fire over 30 kW burns hotter and faster in wind. So 2 min 45 s is the calm-air number.
 
-Matches: the order (ice and water, stone, oil), the approved ice, wet and oil rules as quoted, and every number I compared on the page and sheet. Its own numbers are marked as a start.
+**Does it make fire less dependable? The wood fire: no.** It keeps its heat, its wind rules and its ice warnings. Two cautions:
+- The blue fire hurts him at 1 to 2 m, 10 a second. A wood fire hurts him only when he stands in it. So the safe place to warm up changes with the colour.
+- The page says blue is hard to see by day. Then white coals and a roar carry the warning.
+
+**Heat dilemma:** the page says "part of an answer" and "open". That is correct. **Create demand:** it fits, once coal exists. The page says coal is not in the game.
+
+## Ice and water
+
+7. **An ordinary loaded pack always breaks a pond edge.**
+   - The edge breaks over 230. SYS-CARRY-1's first day fills 315, and 370 with one wreck.
+   - The cost is wet feet only. The page gives the 230 but does not connect it to those packs.
+8. **Day length does not agree.** The page counts 10 game hours as 8 min 20 s, which is a 20-minute day. The recorded plan is 30 minutes: 20 of day and 10 of night (`first-30-minutes-plan`, `fuel-day-clock-big-rounds`). I found no later decision. On 30 minutes the crate times become 12 min 30 s and 4 min 10 s.
+
+Fixed since the last check: creak from 90%, wind by fire size, the fire-on-ice warning, falling in only at a river mouth or a hole, jump landing, shovel, crawler on river ice, and the 12-19 rejection of weight and snow as the main fight.
+
+Matches: the five approved answers are written as decided, on page and sheet. The build order is ice and water, stone, oil. The blue flame is marked new and undecided everywhere.

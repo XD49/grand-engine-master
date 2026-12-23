@@ -1,22 +1,23 @@
-# Check: SYS-VEHICLE-1, demand rule
+# Check: SYS-VEHICLE-1
 
-**PASS WITH NOTES.** The turret on logs is clearly not enough, and coal is clearly the answer. One line about the home fire needs a check against an earlier decision.
+**PASS WITH NOTES.** The home fire now follows the approved rule, and the bad side of that is stated. One number problem is left: two day lengths on one page.
 
-Checked: `reports/systems/sys-vehicle-1/` at `d0aab43bf` and later, sections 3a, 3b and 4b, the sheet and the sums, against `game-concept-12-23`. I ran the sums again.
+Checked: only the changes at `bde129c43`, page and sheet. I ran the script again. The turret fuel table matches.
 
-1. **Home fire: "must be fed several times a night" (line 79). Unsure if this changes a decision.**
-   - The sheet is stronger: "Wood: feed it all night".
-   - `fuel-day-clock-big-rounds`, approved to try on 12-11: a steady fire of big rounds is fed about every 7 real minutes.
-   - No burn time is given, so I cannot tell if the fire here is the same or hungrier. If hungrier, it makes fire less dependable.
-   - The page marks it as a proposal and leaves the crash night as decided.
-2. **The turret's fuel table is not in the sums script.**
-   - 11 damage a second, 2 bodies against 4, and 5 loads a night are only explained in the text. I checked them by hand and they are right.
-   - The page says misses and slow turning are not counted, so 2 and 4 will be lower in play.
-3. **The rule rests on coal that is not in the game.** The page says so (line 62), and gives a stopgap of 70% on logs. It is not hidden.
-4. **The sheet asks one question, number 9.** The page says 1, 7 and 10 are most worth asking first.
-5. **The sheet's monorail cons still miss three points that are on the page:** running over enemies is lost, it slows on steep ground, and he has no reason to repeat a climb.
-6. **The script still counts a load as 35.** The page uses 200, on the new pack scale.
+1. **Two day lengths are used.**
+   - The wood fire uses 30 minutes: 7 real minutes = 5.6 game hours (line 86).
+   - The turret sums use 20 minutes (`sys_vehicle1_sim.py:40`).
+   - The recorded plan is 30: 20 of day and 10 of night (`first-30-minutes-plan`). I found no later decision.
+   - "Twice a night" holds on either length only if wood burns on the day clock, as approved. On a 20-minute day the 7 minutes become 4 min 40 s.
+   - SYS-ENV-1 and SYS-CARRY-1 use 20 as well. One ruling fixes all three pages.
+2. **Coal at home is now only a comfort.** The page says so plainly. It then rests the need for coal on the turret and the engines. That is a proposal, and it is question 5.
+3. **"Fed about twice a night" is approved to try, not locked** (`fuel-day-clock-big-rounds`: "a feel test, not a lock"). The page says "approved to try". The sheet says only "as approved".
 
-Fixed since the last check: "weigh nothing" is gone, the load is 200, and the 2 loads held against the 5 needed is stated.
+Fixed since the last check:
+- "Several times a night" is gone, and the page says it was wrong.
+- The turret fuel table is in the script: logs 5 loads and 2 refills, coal 1.25 and 0, oil 0.83 and 0.
+- Three monorail cons are on the sheet.
+- Coal lumps cannot replace the crate, because the pack takes only 5.
+- Five questions, the same on page and sheet.
 
-Matches: the quote of his demand rule, 22 damage a second, ten magazines in 200 s, monorail 3.1 min against 17.5 on foot. It agrees with SYS-ENV-1 on the crawler and pond ice.
+Matches: all eleven lines in the sheet's "Decided" list. The monorail is marked not decided, and as replacing the train of 5 December.

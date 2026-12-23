@@ -1,6 +1,6 @@
 # Decision list (QA)
 
-Built from `reports/shared-memory/` at `fb4a3247c`, 23 Dec 2026. Newest first.
+Built from `reports/shared-memory/` at `a7b786257`, 23 Dec 2026. Newest first.
 The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
@@ -10,11 +10,16 @@ I read the newest files in full. For older files I read the description and the 
 | Decision | Source |
 |---|---|
 | Only the environment is realistic: cold, fire, snow, wind, weather, terrain. It must stay dependable. The player, weapons, buildings and vehicles are judged by fun and readability. | realistic-world-free-player |
+| Walls are 64 px per metre (128 px for 2 m), fitted to the 1 m grid: wood, stone and steel. | art-density-and-stages |
+| Ice and water plan approved. Falling in does not kill him, he climbs out soaked. | realistic-world-free-player |
+| Water kills small machines and only slows a breaker. | realistic-world-free-player |
+| Fallen stones stay for good. A rock fall kills him only if he is already hurt; a big stone takes 60 of 100. | realistic-world-free-player |
+| The oil can is 10 litres. | realistic-world-free-player |
 | Environment build order: ice and water first, falling stone next, oil last. | realistic-world-free-player |
 | Tools may have unreal logic, but they must look serious and cool. Never silly or comic. | realistic-world-free-player |
 | Always create demand. An early material works but falls short on purpose. Wood in a turret is not enough; coal is the answer. | game-concept-12-23 |
 | Carry limit about 500, on Valheim's weight scale (Valheim: 300). It need not be realistic. | inventory-direction-12-16 |
-| HUD look v1 = B, cold tube ("let's just go with it first"). For the HUD it replaces the old scope rule of one glow colour and no typed text. | ui-ammo-and-stamina-picks |
+| HUD look: full cold tube (B) is superseded. A TRY, not decided: metal brackets on everything like the approved iced life bar, cold tube only as inset windows (rounds, injector), real item pictures in the item bar. | ui-ammo-and-stamina-picks |
 | No minimap. The full map opens on M only, and it is the CRT radar. | ui-ammo-and-stamina-picks |
 | Pack = places, stacks and a weight limit, like Valheim but generous. Everyday items never feel tight. Only bulk (logs, stone, metal, heavy base parts) hits the limit. | inventory-direction-12-16 |
 | The first engine vehicle comes after the second base. | game-concept-12-23 |
@@ -124,7 +129,10 @@ I read the newest files in full. For older files I read the description and the 
 
 ## Open: do not treat as decided
 
-- Wall density, 64 or 80 px per metre (ART-MM-4). Waiting for the director.
+- The HUD metal bracket look (UI-FRAME-1). He asked to try it.
+- The blue flame: hotter, and hurts machines. His idea, 23 Dec. SYS-ENV-1 section 6a is a proposal.
+- Whether 64 px per metre also holds for other buildings and props. The 1 Dec lock says 64 at stage 1 and 128 at stage 2.
+- Wall trim pieces (ART-MM-4). Not approved or rejected.
 - Heater ring = warmth, and orange = heat only (food-and-healing-system: "he did not answer those two").
 - The font. B612 Bold is a stand-in (park-12-12-early, updates 354 and 355).
 - Verdict on the textured crash props (park-12-12-early, update 354).
@@ -133,11 +141,12 @@ I read the newest files in full. For older files I read the description and the 
 - The vehicle and turret rules he was never asked about: 22 are listed in SYS-VEHICLE-1, section 9.
 - Pack numbers apart from the limit: places, and what each item weighs (SYS-CARRY-1).
 - Whether his body weight and heavy movement may be loosened. The Lead reads the liked feel as staying (realistic-world-free-player: "do not loosen them without asking").
-- Wall density 64 or 80, and the wall trim (ART-MM-4). He is waiting to see 64 beside 80.
 - Gun mod sequence, gun building from parts, leagues, swarm boss.
 
 ## Records that clash
 
+- Day length. `first-30-minutes-plan` and `fuel-day-clock-big-rounds` say 30 minutes. SYS-ENV-1, SYS-CARRY-1 and the turret sums in SYS-VEHICLE-1 use 20. No later decision found.
+- `reports/Studio - Locked.md` stops at 8 December. The stale lines are in `reports/qa/locks-stale/LIST.md`.
 - `food-and-healing-system` still puts the injector square bottom left. `ui-ammo-and-stamina-picks` is later and puts it on the right. The Lead confirmed the right side on 23 Dec.
 - The description line of `ui-ammo-and-stamina-picks` still names 2A and the glowing line. Its own text replaces them.
 - `gathering-rules-12-16` says trees never come back. `thaw-siege-design` says they grow back. Lead's ruling, 23 Dec: they never come back, and `thaw-siege-design` is a design note, not a decision.

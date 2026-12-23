@@ -1,21 +1,20 @@
-# Check: SYS-CARRY-1 v3
+# Check: SYS-CARRY-1
 
-**PASS WITH NOTES.** The limit is 500 and the metal case is answered openly. One loose end goes against an agreed rule: coal in the pack.
+**PASS WITH NOTES.** Every round-four point is fixed, and the sums give the page's numbers. Two notes are for the Lead.
 
-Checked: `reports/systems/sys-carry-1/` at `d0aab43bf` and later, page, sheet and sums, against `inventory-direction-12-16`. I ran the sums again.
+Checked: only the changes at `bde129c43`, page and sheet. I ran the script again.
 
-1. **The pack can carry coal in bulk. The basket rule says it should not.**
-   - Agreed 12-16: "bulk resources (ore, coal, charcoal) travel in real amounts only in a container that is itself a hauled object... a few loose lumps may sit in the inventory."
-   - A lump weighs 10 (line 104), so 49 fit in the pack. That is nearly 2.5 crates.
-   - Line 171 uses the basket rule for the crate only. The page does not say the pack breaks it, and does not ask him.
-   - SYS-VEHICLE-1 depends on coal needing the rack and the sledge.
-2. **The metal answer is the best case only** (page line 76, and the sheet).
-   - It says 21 metal "coming from home with only his kit".
-   - After the page's own first day (370 with one wreck's small loot), 130 is left. That is 6 metal. This case is not on the page or the sheet.
-3. **Question 4 is not the whole table.** It asks "only metal and stone blocks are heavy on purpose?" A coal lump is 10, and 49 fill the pack. The sheet's table leaves coal out.
-4. **"It stays there until he comes back" (line 77) is a new rule.** The page calls it a proposal, but it is not in the questions.
-5. **The sheet's over-limit question leaves out two effects:** no jump, dodge or climb, and no stamina back. They are in another box on the sheet. The page's question has them all.
+1. **40 places is handed to the Lead to settle.** The pack of 10 on the bar and about 20 above it was agreed with the director on 12-16 (`inventory-direction-12-16`). So 40 changes something he agreed to. Whether that needs his yes is the Lead's call.
+2. **Day length does not agree with the record.** The page says "One game day is 20 minutes" (line 199). The recorded plan is 30 (`first-30-minutes-plan`). Only the "game days" column changes. Trips and minutes stay.
+3. **UI-FRAME-1 breaks this page's log rule.** Its item bar holds two logs. This page says a log never goes in the pack, and that matches the decision. The fix belongs to UI.
+4. **UI-FRAME-1's pack still shows 20 places and no weight figure.** This page needs both changed.
+5. **The script runs only from its own folder,** with the SYS-VEHICLE-1 folder on the Python path. The page does not say so.
 
-Fixed since v2: the wreck with metal, the first day plus a wreck, the over-limit rules as a question, the scrap id, the 40 places against today's 30, and the conflict with the vehicle page.
+Fixed since the last check:
+- Metal at the end of the first day: 6 fit, 34 stay, 2 more trips. Page and sheet agree.
+- Coal: one place of 5 lumps, with the basket rule quoted.
+- Metal left in a wreck is now question 4.
+- The over-limit question is complete on the sheet.
+- Five questions, the same on page and sheet.
 
-Matches: every number on the page and sheet, and the limit of about 500.
+Matches: limit 500, logs and crates never in the pack, only bulk hits the limit.
