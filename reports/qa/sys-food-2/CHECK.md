@@ -1,4 +1,26 @@
-# Check: SYS-FOOD-2
+# Check: SYS-FOOD-2 version 3
+
+**PASS WITH NOTES.** All nine earlier notes are answered. One other page must follow.
+
+Checked at `971afed6b`: the page, the sheet and the script. I ran the script, and its numbers match the tables.
+
+1. **SYS-STATE-1 still has version 2's cold food** (line 56): 0.4 health a second for 45 s. Version 3 says 0.2 for 90 s. The total is the same, 18.
+2. **SYS-VEHICLE-1 still has the old bite sum** (line 364): "Three machines biting take 42 health a second", so a 200-health sled lasts 5 s. This page now says three machines take 20, and 42 needs more waiting behind. With three, the sled lasts about 10 s. UI-VEH-1 copied the 5 s.
+3. **The berry numbers have no sum.** You say so in your message. The page does not mark them as guesses.
+4. **The cold numbers in Coder 4's build must change.** The page says so. Until then the build and this page differ.
+
+Holds up:
+- One machine 7 a second, three 20, three with more behind 42. Death after 15, 5 and 2.4 s.
+- Coat and no coat are both given: 96 and 82 health in the thaw, a bite each 23 or 26 s.
+- Cold food is now weaker in every row, as he decided on 23 Dec ("less effective").
+- "No cold food during a hot meal" is written as a proposal.
+- The sheet opens with its weak points.
+
+For the director: the three questions on the page (refill at the bench, 20 s and 3 s, berries first).
+
+---
+
+## Older check: SYS-FOOD-2
 
 **PASS WITH NOTES.** The three answers he gave still hold. One row of the injector table is wrong and should be corrected.
 

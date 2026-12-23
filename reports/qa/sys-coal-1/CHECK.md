@@ -1,4 +1,23 @@
-# Check: SYS-COAL-1, coal at home
+# Check: SYS-COAL-1 version 2, coal at home
+
+**PASS WITH NOTES.** All seven notes are answered. Two facts should reach the director before he answers question 1.
+
+Checked at `6e5e11919`: the page, the sheet and `sums.py`, which I ran again.
+
+1. **Question 1 takes back more than his wish of 17 Dec** (section 8, sheet "To decide"). It says "a part of your wish". Before that wish a log flamed 17 minutes in shelter. Now it would be 7. So logs would burn less than half as long as before he asked for more. The 17 is on the page, but not in the question or on the sheet.
+2. **In the open night wind a log would last 3 minutes, not 20** (section 3). That makes an outdoor fire less dependable, and he asked for fire to be dependable (`fire-easy-juggling-hard`). The page says it, the sheet does not. It also touches the raid, where a core thaws beside a fire.
+3. **"The heat stays as it is" is read, not run.** The page says so. It fits the code: `fuelLastsMul` changes only the wood burnt away (`WoodFire.cs` line 71). But the 7-minute limit itself does not exist yet.
+
+Holds up:
+- Every number in both tables matches my run.
+- `lifeS`, `lifePow`, forest fires and crash fires are now left alone, and the far-away fire is named.
+- The commit of 17 Dec and the heater on the approved card are now named in the questions.
+
+For the director, with notes 1 and 2 beside it: question 1. Then question 2.
+
+---
+
+## Older check: SYS-COAL-1, coal at home
 
 **SEND BACK.** The finding is right: a log flames about 50 minutes. But the two settings that make it 7 minutes also change how hot fires burn, and the page does not say so.
 

@@ -1,4 +1,25 @@
-# Check: WATCH-BEAM-1, trodden snow drawn joined, shadow picture 1024
+# Check: WATCH-BEAM-1, the joined snow code (second read)
+
+**PASS WITH NOTES.** I found no fault in the code. Three things are right by reading only: no run shows them.
+
+Checked: `PrintSheets.cs` and `SnowPrints.cs` at `066c5b099`, line by line, with the ground window (`GroundData.Shift`), the tests and the bench tool. The Lead has confirmed the Core permission.
+
+The Lead's four questions:
+
+1. **Does a piece trodden again leave its sheet in the same frame? Yes, in the frame it is redrawn.** `BuildTile` calls `Built`, which wipes the piece out of the sheet and switches its own drawing on. No hole and no double. Within 12 m of the focus, the redraw is in the frame of the step. Farther away it can wait for the 3 ms budget, and shows the old shape until then. That was so before this change.
+2. **Is anything lost on save and load? No, by reading.** Presses, hidden points and lift are kept and stored as before. The change does not touch them. A sheet is only a drawing and is made again after loading.
+3. **What happens at a sheet border? Nothing new.** A sheet takes whole 1 m pieces, copied byte for byte. So a sheet border is the same as the border between two pieces today. When the ground window moves, world positions stay fixed, so the sheets stay in the right place.
+4. **The doubled memory: about 9 KB more for each full piece, twice.** Once in graphics memory, once in main memory, because the meshes stay readable. For the 1,970 pieces of the raid that is at most about 18 MB each. This is my sum (144 points of 56 bytes, 600 indices), not a measurement. It grows with the trodden ground inside the window.
+
+Notes:
+
+1. **No test covers the joining.** Sheets are made only in Play. The window test (`WindowShiftTests.cs`) runs outside Play, so it never has a sheet. Save and load, and a window move with sheets, were not run.
+2. **Snowfall and drift were not measured.** When the snow top moves more than 3 mm, trodden pieces are redrawn. Each one leaves its sheet and joins again after 0.5 s. In a long blizzard the gain may be smaller, and the joining work steady. The bench runs do not cover it.
+3. **Joining copies the whole sheet again** each time one piece in it comes to rest, at most twice a second for a sheet and one sheet a frame. That fits the measured 0.39 to 3.74 ms.
+
+---
+
+## Older check: WATCH-BEAM-1, trodden snow drawn joined, shadow picture 1024
 
 **PASS WITH NOTES.** The numbers in the message match the facts file. The gain in a moving raid is not proved.
 

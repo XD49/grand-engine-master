@@ -1,4 +1,20 @@
-# Check: SYS-CLIMB-1, stamina on the two cliff lines
+# Check: SYS-CLIMB-1 version 2, stamina on the two cliff lines
+
+**PASS.** All five notes are answered.
+
+Checked at `6e5e11919`: the page, the sheet and `sums.py`, which I ran again.
+
+- Over 500, rest now gives nothing back. The second cliff is "No" in any weather, on the page and on the sheet.
+- The high-ground note of 20 Dec is on the page. The rule stays switched off until he says yes, and question 3 says so.
+- The storm sums now use the code's rule. They give 50 and 68, 66 and 91 for a 6 m wall. Coder 6 measured 49 to 50 and 66 to 68, 66 to 67 and 89 to 91. At x2 he fell, as the page says.
+- Their pair of settings (x1.2 and x1.3) was not run. The page says so.
+- The three gear spots are marked as not placed.
+
+For the director: the three questions, after his answer on the cliff lines themselves. Those are not decided.
+
+---
+
+## Older check: SYS-CLIMB-1, stamina on the two cliff lines
 
 **SEND BACK.** The rows for a pack over 500 forget a decided rule: over 500 his stamina does not come back.
 
