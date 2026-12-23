@@ -195,6 +195,8 @@ I read the newest files in full. For older files I read the description and the 
 - What each item weighs (SYS-CARRY-1).
 - Sticks a piece: his yes of 18 Dec was 6 for a wall, floor or roof cell. The code uses 3 and 2. The Lead proposed 2 and 1 on 20 Dec, not answered (SYS-COST-1, checked, ready for him).
 - Oil as the fuel after coal, and whether the first turret waits for coal (SYS-DEMAND-1).
+- Whether crouching helps him hide from the Watcher. The code tests 1.6 m and 0.9 m always; SYS-WATCH-1 assumes it helps (LD-ROCK-1).
+- Rock-free ground: 200 m across at the crash, and some fields left bare (LD-ROCK-1). The decided 120 m of 17 Dec is the flat ground, not this.
 - Whether his body weight and heavy movement may be loosened. The Lead reads the liked feel as staying (realistic-world-free-player: "do not loosen them without asking").
 - Gun mod sequence, gun building from parts, leagues, swarm boss.
 
