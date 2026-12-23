@@ -8,6 +8,9 @@ Version 3 moves everything to Valheim's scale, with a limit of 500.
 - **40 places:** 10 on the bar and 30 in the pack.
 - **Over 500:** a slow walk, no run, no jump, no dodge, and no stamina back. **At 600** nothing more goes in.
 - **He can still climb over 500, at double the stamina** (the Lead's change, the director agreed).
+- **Worn clothes, his two guns and his tool weigh nothing.**
+- **Only metal and stone blocks are heavy on purpose.**
+- **What he leaves in a wreck stays there until he comes back.** The save keeps it.
 
 Every other number here is my proposal, and nothing is play-tested.
 Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the code: `weights.csv`. Code facts are from Coder 6's branch (`ebde0a087`).
@@ -85,7 +88,7 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 | **Best: straight from home, only his kit** | 64 | **21** | 19 | 1 |
 | **Common: at the end of the first day above** | 370 | **6** | 34 | 2 |
 
-3. **So a wreck met at the end of a day gives almost no metal.** That is the honest price of the limit. The metal stays there until he comes back, which is a rule I propose (question 2). With the sledge and crates, all that is left comes home in one trip in both cases.
+3. **So a wreck met at the end of a day gives almost no metal.** That is the honest price of the limit. The metal stays there until he comes back, which is decided. With the sledge and crates, all that is left comes home in one trip in both cases.
 4. **Why this is not the frustrating case.** He leaves one known, heavy thing and can come back for it. He does not have to choose between small finds.
 5. **Where it can still frustrate him.** If he takes 24 metal first and then finds the small loot, he is at 544. He must put 3 metal down, or walk home slowly.
 6. **My fix for that:** hold F takes the small things first, and metal and stone last. It does not help if he finds the metal in one room and the small loot in the next.
@@ -251,9 +254,10 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 3. **The crate, and a sledge that takes any load.** Today it takes 4 logs only, so metal and stone cannot go on it.
 4. **A storage box.** I found none in the code.
 5. **Guns and ammo as items.** Today ammo is a counter and guns are not in the pack.
-6. **Two different ids for metal scrap and soldiers' cloth.** The Checker found this done on `survival/raid-fix-1` (`f5e2dfbbb`), not merged.
-7. **A limit of one place of 5 for coal,** and later for ore and charcoal. `weights.csv` now says 5.
-8. **Keep pack weight apart from the carried load.** The game's load curve slows him from 10 kg, so this scale would stop him at once.
+6. **Each wreck's leftover loot in the save** (decided). I did not check if the save has a place for it.
+7. **Two different ids for metal scrap and soldiers' cloth.** The Checker found this done on `survival/raid-fix-1` (`f5e2dfbbb`), not merged.
+8. **A limit of one place of 5 for coal,** and later for ore and charcoal. `weights.csv` now says 5.
+9. **Keep pack weight apart from the carried load.** The game's load curve slows him from 10 kg, so this scale would stop him at once.
 
 ## 9. Not checked
 
@@ -264,12 +268,8 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 
 ## 10. Questions for the director
 
-**Answered, 12-23:** the limit of 500, 40 places, the rules over 500 with climbing at double stamina, and the top at 600.
+**Answered, 12-23:** the limit of 500, 40 places, the rules over 500 with climbing at double stamina, the top at 600, no weight for what he wears and holds, only metal and stone heavy, and loot that stays in a wreck.
 
-**Still unanswered.** The Lead takes these to him one by one.
-1. **No weight for worn clothes, his two guns and his tool?** My answer: yes. Better gear should never shrink the pack.
-2. **Does what he leaves in a wreck stay there until he comes back?** My answer: yes. Without that, leaving 19 or 34 metal behind is a loss and not a plan.
-3. **Are metal and stone blocks the only things made heavy on purpose?** My answer: yes. They are what the sledge is for. Coal is held back by the basket rule, not by weight.
-4. **Do the bench and building use what is in boxes within 5 m?** My answer: yes. Else he carries the same things twice, from the box to the bench.
-
-**For the Lead:** the crate is the next hauling thing to build. Without it, the sledge carries only logs, and coal cannot come home.
+**Still open**
+1. **Do the bench and building use what is in boxes within 5 m?** My answer: yes. Else he carries the same things twice, from the box to the bench.
+2. **Is the crate the next hauling thing to build?** My answer: yes. Without it, the sledge carries only logs, and coal cannot come home.
