@@ -2,6 +2,97 @@
 
 Made by opening each saved file again in code. Lowest layer first. Left and top are in px on a 1920 x 1080 screen. Rendered metal has its shadow and frost in the picture, so it is larger than its box in the grid table.
 
+## 4_climbing_v5.psd
+
+1920 x 1080, 80 layers, 8.5 MB
+
+| Flattened, against the same screen put together by Art's code | Biggest difference, of 255 | Pixels off by more than 3 |
+|---|---|---|
+| climbing | 2 | 0 |
+
+| Group | Layer | Left | Top | Width | Height | Shown |
+|---|---|---|---|---|---|---|
+| background | he climbs, white day | 0 | 0 | 1920 | 1080 | yes |
+| item bar | item bar frame metal | 578 | 1001 | 765 | 103 | yes |
+| item bar/slot 1, axe | slot 1 metal | 585 | 1008 | 75 | 75 | yes |
+| item bar/slot 1, axe | slot 1 axe picture | 595 | 1014 | 57 | 63 | yes |
+| item bar/slot 1, axe | slot 1 wear line | 594 | 1071 | 57 | 5 | yes |
+| item bar/slot 1, axe | slot 1 key number | 590 | 1012 | 20 | 25 | yes |
+| item bar/slot 2, match | slot 2 metal | 660 | 1008 | 75 | 75 | yes |
+| item bar/slot 2, match | slot 2 match picture | 666 | 1028 | 65 | 39 | yes |
+| item bar/slot 2, match | slot 2 count | 695 | 1053 | 36 | 27 | yes |
+| item bar/slot 2, match | slot 2 key number | 664 | 1012 | 21 | 25 | yes |
+| item bar/slot 3, stick | slot 3 metal | 735 | 1008 | 75 | 75 | yes |
+| item bar/slot 3, stick | slot 3 stick picture | 744 | 1016 | 59 | 63 | yes |
+| item bar/slot 3, stick | slot 3 count | 770 | 1053 | 36 | 27 | yes |
+| item bar/slot 3, stick | slot 3 key number | 740 | 1012 | 20 | 25 | yes |
+| item bar/slot 4, kindling | slot 4 metal | 810 | 1008 | 75 | 75 | yes |
+| item bar/slot 4, kindling | slot 4 kindling picture | 817 | 1029 | 63 | 36 | yes |
+| item bar/slot 4, kindling | slot 4 count | 845 | 1053 | 37 | 27 | yes |
+| item bar/slot 4, kindling | slot 4 key number | 814 | 1012 | 21 | 25 | yes |
+| item bar/slot 5, cobble | slot 5 metal | 885 | 1008 | 75 | 75 | yes |
+| item bar/slot 5, cobble | slot 5 cobble picture | 891 | 1021 | 65 | 53 | yes |
+| item bar/slot 5, cobble | slot 5 count | 932 | 1053 | 24 | 27 | yes |
+| item bar/slot 5, cobble | slot 5 key number | 889 | 1012 | 21 | 25 | yes |
+| item bar/slot 6, tin | slot 6 metal | 960 | 1008 | 75 | 75 | yes |
+| item bar/slot 6, tin | slot 6 tin picture | 966 | 1024 | 65 | 47 | yes |
+| item bar/slot 6, tin | slot 6 count | 1008 | 1053 | 23 | 27 | yes |
+| item bar/slot 6, tin | slot 6 key number | 964 | 1012 | 22 | 25 | yes |
+| item bar/slot 7, flare | slot 7 metal | 1035 | 1008 | 75 | 75 | yes |
+| item bar/slot 7, flare | slot 7 flare picture | 1043 | 1016 | 61 | 63 | yes |
+| item bar/slot 7, flare | slot 7 count | 1083 | 1053 | 23 | 27 | yes |
+| item bar/slot 7, flare | slot 7 key number | 1039 | 1012 | 21 | 25 | yes |
+| item bar/slot 8, empty | slot 8 metal | 1110 | 1008 | 75 | 75 | yes |
+| item bar/slot 8, empty | slot 8 shade | 1114 | 1012 | 67 | 67 | yes |
+| item bar/slot 8, empty | slot 8 key number | 1114 | 1012 | 22 | 25 | yes |
+| item bar/slot 9, empty | slot 9 metal | 1185 | 1008 | 75 | 75 | yes |
+| item bar/slot 9, empty | slot 9 shade | 1189 | 1012 | 67 | 67 | yes |
+| item bar/slot 9, empty | slot 9 key number | 1189 | 1012 | 22 | 25 | yes |
+| item bar/slot 10, empty | slot 10 metal | 1260 | 1008 | 75 | 75 | yes |
+| item bar/slot 10, empty | slot 10 shade | 1264 | 1012 | 67 | 67 | yes |
+| item bar/slot 10, empty | slot 10 key number | 1263 | 1012 | 23 | 25 | yes |
+| item bar/in his hand | selection marker | 584 | 1007 | 77 | 73 | yes |
+| life and warmth | life block metal | 0 | 1002 | 299 | 78 | yes |
+| life and warmth/life tube | life liquid | 12 | 1020 | 151 | 16 | yes |
+| life and warmth/life tube | life liquid, low | 12 | 1020 | 49 | 16 | hidden |
+| life and warmth/life tube | life glass | 12 | 1017 | 243 | 21 | yes |
+| life and warmth/life tube | life frost | 166 | 1012 | 90 | 30 | hidden |
+| life and warmth/life tube | life frost, low | 139 | 1012 | 117 | 31 | hidden |
+| life and warmth/warmth tube | warmth liquid | 12 | 1050 | 122 | 16 | yes |
+| life and warmth/warmth tube | warmth liquid, low | 12 | 1050 | 49 | 16 | hidden |
+| life and warmth/warmth tube | warmth glass | 12 | 1047 | 243 | 21 | yes |
+| life and warmth/warmth tube | warmth frost | 139 | 1042 | 117 | 31 | yes |
+| life and warmth/warmth tube | warmth frost, low | 64 | 1042 | 192 | 31 | hidden |
+| life and warmth | healing sign, dark | 258 | 1014 | 27 | 27 | yes |
+| life and warmth | healing sign, lit | 258 | 1014 | 27 | 27 | hidden |
+| life and warmth | warming sign, dark | 260 | 1044 | 24 | 28 | hidden |
+| life and warmth | warming sign, lit | 260 | 1044 | 24 | 28 | yes |
+| gun | gun block metal | 1623 | 1002 | 297 | 78 | yes |
+| gun | rifle picture | 1641 | 1018 | 126 | 43 | yes |
+| gun | rounds number 9, low | 1857 | 1009 | 49 | 62 | yes |
+| gun | rounds number 32 | 1819 | 1008 | 87 | 66 | hidden |
+| gun | spare magazine picture | 1734 | 1040 | 22 | 26 | yes |
+| gun | spare magazine number | 1746 | 1041 | 23 | 28 | yes |
+| gun | injector feet | 1861 | 989 | 51 | 24 | yes |
+| injector | injector tile metal | 1848 | 927 | 72 | 78 | yes |
+| injector | injector picture, waiting | 1860 | 939 | 52 | 55 | yes |
+| injector | injector picture, ready | 1860 | 939 | 52 | 55 | hidden |
+| injector | injector count | 1890 | 966 | 22 | 28 | yes |
+| injector/injector countdown | injector clock metal | 1849 | 891 | 71 | 47 | yes |
+| injector/injector countdown | injector clock number | 1859 | 897 | 52 | 24 | yes |
+| states/fed | fed metal | 0 | 928 | 73 | 85 | yes |
+| states/fed | fed picture | 10 | 939 | 48 | 51 | yes |
+| states/fed/fed clock | fed clock metal | 0 | 891 | 74 | 47 | yes |
+| states/fed/fed clock | fed clock number | 9 | 897 | 50 | 24 | yes |
+| states/heated | heated metal | 61 | 927 | 88 | 86 | yes |
+| states/heated | heated picture | 89 | 939 | 41 | 51 | yes |
+| states/sheltered | sheltered metal | 136 | 928 | 88 | 85 | yes |
+| states/sheltered | sheltered picture | 159 | 941 | 50 | 47 | yes |
+| climb stamina, only while he climbs | stamina hand metal | 1023 | 625 | 26 | 158 | yes |
+| climb stamina, only while he climbs | stamina hand liquid | 1030 | 685 | 10 | 86 | yes |
+| climb stamina, only while he climbs | stamina hand liquid, low | 1030 | 741 | 10 | 30 | hidden |
+| climb stamina, only while he climbs | stamina hand glass | 1028 | 633 | 14 | 138 | yes |
+
 ## 1_screen_v5.psd
 
 1920 x 1080, 90 layers, 12.9 MB

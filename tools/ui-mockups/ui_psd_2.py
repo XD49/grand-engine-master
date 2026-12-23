@@ -189,28 +189,32 @@ def packparts(t):
             t.add(p, k + ' row clock number', lambda im: U.text(im, 'list clock', clock(b[3]), WHITE, D, 'list clock number', glass=True))
 
 
-FILES = ('1_screen_v5.psd', '2_map_on_M_v5.psd', '3_open_pack_v5.psd')
+FILES = ('1_screen_v5.psd', '2_map_on_M_v5.psd', '3_open_pack_v5.psd', '4_climbing_v5.psd')
 CLIMB = 'he climbs, white day'
+ONLY = [f for f in FILES if f[0] in ''.join(sys.argv[1:])]      # python ui_psd_2.py 4 -> writes that file only; the check reads all
 
 
 def build():
     four = [(P.BN[l], L.back(l)) for l, _ in F.LIGHTS]
-    for f in FILES:
+    for f in ONLY or FILES:
         t = Tree()
-        pics = four + [(CLIMB, S.body(D, 'climb', True, .55))] if f[0] == '1' else four if f[0] == '2' else [(P.BN[l], L.back(l) if l == 'bliz' else S.body(l, 'low', True, .55)) for l, _ in F.LIGHTS]
+        pics = four + [(CLIMB, S.body(D, 'climb', True, .55))] if f[0] == '1' else [(CLIMB, S.body(D, 'climb', True, .55))] if f[0] == '4' else four if f[0] == '2' else [(P.BN[l], L.back(l) if l == 'bliz' else S.body(l, 'low', True, .55)) for l, _ in F.LIGHTS]
         for i, (n, im) in enumerate(pics):
             t.put('background', n, im.convert('RGBA'), 0, 0, i == 0)
         if f[0] == '1':
             hudparts(t, .62, .5, False, True, 9, 2, 9)
             climbs(t), prompt(t)
             t.add('aim', 'aim cross', lambda im: im.paste(P.N.cross(im)))
+        elif f[0] == '4':                               # stamina B showing, in the only picture where it belongs
+            hudparts(t, .62, .5, False, True, 9, 2, 9)
+            climbs(t)
         elif f[0] == '2':
             hudparts(t, .8, .5, True, True, 32, 2, None)
             mapparts(t)
         else:
             hudparts(t, .8, .55, True, True, 32, 3, 9, False)
             packparts(t)
-        t.save(f, (CL, PR, MAPS[1], 'injector/injector countdown' if f[0] == '2' else ''))
+        t.save(f, ('' if f[0] == '4' else CL, PR, MAPS[1], 'injector/injector countdown' if f[0] == '2' else ''))
         print('saved', f, flush=True)
 
 
@@ -232,7 +236,7 @@ def views():
     pk = (D, 'pack', .8, .55, True, True, 32, 3, 9)
     low = ('life liquid', 'life liquid, low', 'warmth liquid', 'warmth liquid, low', 'warmth frost', 'warmth frost, low', 'warming sign, dark', 'warming sign, lit')
     m = (D, 'map', .8, .5, True, True, 32, 2, None)
-    return {FILES[0]: [('playing', (), lambda: s(D)), ('low', low, lambda: s(D, 'play', .2, .2, False, False)), ('with the prompt', (PR,), lambda: s(D, 'prompt')), ('climbing', (P.BN[D], CLIMB, 'aim', CL), lambda: s(D, 'climb'))],
+    return {FILES[3]: [('climbing', (), lambda: s(D, 'climb'))], FILES[0]: [('playing', (), lambda: s(D)), ('low', low, lambda: s(D, 'play', .2, .2, False, False)), ('with the prompt', (PR,), lambda: s(D, 'prompt')), ('climbing', (P.BN[D], CLIMB, 'aim', CL), lambda: s(D, 'climb'))],
             FILES[1]: [('map, near', (), lambda: s(*m)), ('map, wheeled out', ('1 near', '2 wheel out'), far)], FILES[2]: [('pack', (), lambda: s(*pk)), ('pack, too heavy', ('pack weight', 'pack weight, too heavy'), heavy)]}
 
 

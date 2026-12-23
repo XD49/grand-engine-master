@@ -4,7 +4,7 @@
 
 ## Cons and gaps in v5
 - **Opened in Photopea, not in Photoshop.** Photopea is another program that reads .psd files. Photoshop itself is still not tried.
-- **The metal of the open pack is a stand-in.** I cut it together from Art's 6-row panel. Art should render the 3-row one.
+- **The metal of the open pack is a stand-in.** I cut it together from Art's 6-row panel. Art's real one is on the way and goes into the next files.
 - **The items are dirtier than in the v4 picture he approved.** Art added soot and rust to them after that, from the Checker's note. He has not seen that change.
 - **A moved slot leaves a hole.** There is no metal behind it.
 - **The liquid and frost are still cut to their level.** Another level needs a new picture from me. A low one is there, hidden.
@@ -24,14 +24,15 @@
 | `1_screen_v5.psd` | Playing screen. Hidden: the pick-up prompt, and the stamina glass with the climbing picture |
 | `2_map_on_M_v5.psd` | The worn radar. Near is shown, wheeled out is hidden |
 | `3_open_pack_v5.psd` | Pack with 30 places, by hand, state list. Hidden: the "too heavy" weight |
+| `4_climbing_v5.psd` | He climbs, and the stamina glass by his hands is showing. Hidden: a low level |
 
 - Every slot, pack place, by-hand row and state row has its own metal now, in its own group. Move the group and everything in it moves.
 - Stamina A and C are out. He chose B.
 - Every layer: [LAYERS_v5.md](LAYERS_v5.md).
 
 ## What I checked in v5
-- **Photopea opened all three.** It found all 90, 94 and 162 layers with the right name, place and size. Its picture and mine differ by 2 of 255 at most.
-- I also compared eight views with the same screens put together by Art's code. The biggest difference is 3 of 255.
+- **Photopea opened all four.** It found all 90, 94, 162 and 80 layers with the right name, place and size. Its picture and mine differ by 2 of 255 at most.
+- I also compared nine views with the same screens put together by Art's code. The biggest difference is 3 of 255.
 - The script that reads his changes knows the v5 files.
 
 Made by `tools/ui-mockups/ui_psd_2.py`.

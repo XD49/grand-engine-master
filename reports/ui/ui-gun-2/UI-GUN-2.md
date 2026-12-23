@@ -24,6 +24,10 @@ From his sketch of 23 December, and his word of 24 December that it can be short
 - **Why A:** it keeps everything he approved at the same size, and still ends 75 px sooner than today.
 - **Why not narrower than B:** the rounds glass is 132 px, plus 6 px of frame on each side.
 
+## Art's own narrow version
+- Art draws B another way: the injector lies in a flat strip on top, and the gun keeps its full size below it.
+- **That is better than my B.** Its con: the injector jumps to the corner when he puts the gun away.
+
 ## Lines, the same in both (1920 x 1080)
 | Thing | Left | Top | Width | Height |
 |---|---|---|---|---|
