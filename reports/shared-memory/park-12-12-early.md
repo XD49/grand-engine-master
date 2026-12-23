@@ -1749,3 +1749,12 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - For the director in the morning, one by one with pictures: UI-TOP-3; swarm cost + shadow size; LD-GEN-2; three Systems Watcher questions (free only at wanted 0; cover 30 s vs trees 60 s; scout may find an open camp fire); state table; then older open items (toe 30 cm, boxes 5 m, crate, vehicle questions, retiring scenes in ONE-1 sha 7, sleeper raid place).
 - Resume line: "Read memory, park note Update 364 + no-one-waits-on-lead, continue as Lead."
 - 364 add: SND-WATCH-1 delivered on main 079280663 (27 clips + demo_a/b/c, 47 s each, ArtSource/Sound/snd_watch_1/, all CC0, not wired). Director must LISTEN and pick family A/B/C (Sound's pick A, unheard by anyone). Sound is on ENV-1 ice sounds.
+
+## Update 365 (12-24, ~04:45, after the clear; director asleep)
+- Refilled the four empty queues: Art (ART-CRASH-FIX hulls inside out in CrashSite_v02, ART-ROCK-1 cover rocks, ART-KINDLING-2 burn stages); Level Designer (LD-ROCK-1 generator rule, LD-CLIFF-1); Systems (two wording fixes, SYS-COST-1 build costs, SYS-DEMAND-1 tier table); UI (UI-TOP-4 day contrast, UI-MAP-2). Lead ruling: rocks before the 8 km map (told the director on the morning page, he may turn it).
+- Raider: ruling sent, a fair bot death is not red (own line + one rerun). Coders 3, 4, 5, 6, raider were all mid-gate, not refilled. Coder 2 (laptop) swarm cost + shadow size not in yet.
+- New rule for the shared folder: nobody uses `git pull --autostash` (LD's pull removed Systems' open edits; nothing lost; stash 7b814e904 left alone).
+- Morning page for the director: reports/lead/MORNING-12-24.md (sound pick, UI-TOP-3 four questions, state list four, Watcher three, land four, vehicles five, ice 2 m -> 8 m, older items). Lead opened UI-TOP-3 sheets 1, 2, 6, LD-GEN-2 step 1, LD-CRASH-4 seed 1. NOT opened: Systems' three sheets, ART crate/wall pages, LD seeds 2-3.
+- Checker open points: WATCH-GAZE points 1-3 fixed per Coder 3 (not re-checked); VEH-1 still SEND BACK for proof; SND-WATCH-1 loops click, recut before wiring; ONE-1 needs the breaker fix 37a1c3e91 joined.
+- list_sessions without linked:true costs ~20k tokens; always pass linked:true.
+- Resume line: "Read memory, park note Update 365 + no-one-waits-on-lead, continue as Lead."
