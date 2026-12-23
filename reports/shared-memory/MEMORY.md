@@ -202,3 +202,4 @@
 - [Realistic world, free tools](realistic-world-free-player.md) — 12-23: only cold/fire/environment stay realistic; player, weapons, buildings, vehicles judged by fun, not realism
 - [One body, one world first](one-body-one-world-first.md) — 12-23: combine climb + crash world + raid with the new character; same body/keys in every playground; raid = core pulse calls the Watcher
 - [Look before sending stills](look-before-sending-stills.md) — 12-23: open every picture first; stills must be in the approved look (white day, fog), orders name the look
+- [No one waits on the Lead](no-one-waits-on-lead.md) — 12-24: queues of 2+, continue after each push, Checker gets deliveries direct, Lead refills idle sessions first
