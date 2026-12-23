@@ -32,13 +32,22 @@ namespace GE.Survival.Swarm.EditorTools
 
         // before any Awake, after the resets (SubsystemRegistration)
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void TwoRead() { if (twoPlay > 0) twoStart[twoPlay] = Statics(); }
+        static void TwoRead() { if (twoPlay > 0) { twoStart[twoPlay] = Statics(); twoWord[twoPlay] = HoldWord(); } }
+        // CHECK raid-fix-1: two things a static's value does not show: what HoldPiece.Words answers (LoopRig puts the wood names in and
+        // must take them out), and how many scene-load handlers ItemsRig has (one, however many Plays)
+        static readonly string[] twoWord = new string[3];
+        static string HoldWord() => GE.Survival.Hold.HoldPiece.Words == null ? "null" : GE.Survival.Hold.HoldPiece.Words("twig");
+        static int ItemHandlers()
+        {
+            var f = typeof(UnityEngine.SceneManagement.SceneManager).GetField("sceneLoaded", AnyStatic); if (f == null) return -1; // -1: Unity's own field was renamed: the check fails, it does not pass blind
+            return f.GetValue(null) is System.Delegate d ? d.GetInvocationList().Count(h => h.Method.DeclaringType.FullName.StartsWith("GE.Survival.Items.ItemsRig")) : 0;
+        }
 
         public static void TwoPlays()
         {
             EditorSceneManager.OpenScene(SiegeScene);
             running = true; fails.Clear(); jobs.Clear(); t0 = EditorApplication.timeSinceStartup;
-            twoStopping = false; twoCueCaught = false; twoPlay = 1; twoStart[1] = twoStart[2] = null; BlastOffNextPlay(); jobs.Push(TwoRaid(1));
+            twoStopping = false; twoCueCaught = false; twoPlay = 1; twoStart[1] = twoStart[2] = null; twoWord[1] = twoWord[2] = null; BlastOffNextPlay(); jobs.Push(TwoRaid(1));
             Check(EditorSettings.enterPlayModeOptionsEnabled && (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) != 0, "TWO0: Play starts without a domain reload (else this gate proves nothing)");
             EditorApplication.update += TwoStep;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
@@ -70,6 +79,8 @@ namespace GE.Survival.Swarm.EditorTools
             { if (Time.time - t > 120f) { Check(false, $"TWO1: Play {play}: the siege scene never got ready"); yield break; } yield return null; }
             if (play == 1) { Check(SwarmSleeper.GateBlastOff, "TWO1: the blast-off gate's switch took in the Play it was armed for"); SwarmSleeper.GateBlastOff = false; }
             else Check(!SwarmSleeper.GateBlastOff, "TWO6: the Play after a blast-off gate has its last pulse blast again");
+            Check(twoWord[play] == "twig" && HoldWord() == "kindling", $"TWO7: Play {play}: HoldPiece.Words before the scene says '{twoWord[play]}' for a twig (its own word: twig), with LoopRig there '{HoldWord()}' (kindling)");
+            int ih = ItemHandlers(); Check(ih == 1, $"TWO8: Play {play}: ItemsRig's scene-load handlers: {ih} (want 1)");
             GateInput.Begin(); yield return Frames(2);
             var A = Named("Sleeper A") ?? SwarmSleeper.All[0]; var host = rig.Host; var pl = host.Player; var life = rig.GetComponent<SwarmLife>(); var S = A.settings;
             // three wall pieces, far behind him: cells for BreakCells (they are left standing when Play 1 stops)
