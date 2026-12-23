@@ -112,3 +112,4 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - First coal: on foot with the sledge, below the first cliff line (cliff_coal.py). Seed 2 has no such ground at the cliff's foot.
 - LD-GEN-2 step 1 points to LD-ROCK-1. LD-CRASH-4: random raid side today, no hand-placed rock.
 - Run: LDGEN2_DATA must point at the dump.cs output; it lives in a scratch folder and can be made again.
+- LD-CLIFF-1 checked, PASS WITH NOTES, notes worked in (d488bef1f). Question 1 now asks whether a closed line may replace the open mountain foot he asked for on 14 Dec. If no: one broad open slope near the crash, then run cliff.py and cliff_more.py again.
