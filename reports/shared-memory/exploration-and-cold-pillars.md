@@ -88,3 +88,5 @@ Lead's opinion given the same turn (mine, not approved): agree on no hunger; foo
 
 ## 12-16: hunger and water are OPEN again
 Director: "I don't even know if we need hunger or water or not, so this first loop will tell." So: the first playable loop has NO hunger and NO thirst; decide after playing it. Do not argue either way before then.
+
+**12-24: cold display changed by the director:** cold is now a second amber warmth bar on the HUD (v4 screen), not ice over the red life bar. See [[ui-ammo-and-stamina-picks]].
