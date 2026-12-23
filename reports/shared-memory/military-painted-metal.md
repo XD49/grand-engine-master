@@ -22,3 +22,5 @@ So the target look for metal and props is those mood pictures. Lead's reading (m
 **12-23 (director):** asks whether pixel density is too high and wants different densities tried; and wall edges look "like texture been cut off": wants a horizontal detail on the top edge / where seams meet (wood bracing, metal rail). Art ART-MM-4: three densities (about 40/80/160 px per metre) side by side + trim pieces (top cap, base, seam cover, corner) as models for all three tiers.
 
 **12-23 DECIDED (director):** "I choose 64 pixel/m" for walls (Art pick: 64 px/m, pieces fitted to the 1 m grid; ART-MM-4 5e6a2fc08). Trim pieces not yet judged; whether 64 applies beyond walls is open.
+
+**12-23 DECIDED (director):** "64 for buildings and large area, 128 for small props" (px per metre; replaces the 12-01 lock of 64 then 128 for everything).

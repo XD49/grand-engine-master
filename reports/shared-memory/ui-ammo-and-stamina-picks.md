@@ -34,3 +34,5 @@ Lead's reading (mine): he likes information carried on the body, near where the 
 **12-23 night DECIDED (director):** "I also want the shortcut UI to be align to the bottom... now it have a little bit of gap and it make it feel like it blocking more of the view." Item bar flush on the bottom screen edge, no gap; my reading (Lead): anchor other edge parts to their edges too, shown for his check.
 
 **12-23 night, the HUD quality bar (director):** "The UI need to be detailed and real grimes looks and felt like it belong in this world". Judge every HUD try against this: detailed, real grime with a cause, same material and wear as the world's wrecks; drawn/clean = "cheap graphic".
+
+**12-23 standing verdict (director):** "Currently everything looks too clean. That is all I ask." Nothing in UI or art may look clean or new. Radar glitches are an upgrade path (better tube = fewer glitches) but even the best "still needs to look not too clean".
