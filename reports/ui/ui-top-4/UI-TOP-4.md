@@ -20,7 +20,7 @@ Pictures only. Nothing is built. Layout C, 8 px and lines for time are still my 
 - Eight signs at once are a lot. I forced all eight to show them.
 
 ## The fix by day
-**1. A dark, uneven shade on both sides of the line. My pick.** It was there only while he hides, and thin. Now it is there always and the line's own light no longer washes it out. The rays start outside it.
+**1. A dark, uneven shade on both sides of the line. My pick.** Before, it was there only by day and only while he hides. Now it is there always and the line's own light no longer washes it out. The rays start outside it.
 
 **2. A worn steel gutter the line lies in.** It is even stronger. But it is a second dial around the first one, and it covers the most sky.
 
@@ -35,8 +35,12 @@ My floor is 3. Each number is the weakest of seven places along the line, just o
 | Fog, now | 6.2 / 5.6 | 7.2 / 7.7 | 6.9 / 7.6 | 6.5 / 7.5 |
 | Blizzard, before | 5.0 / 4.6 | 2.3 / 3.2 | 2.0 / 3.1 | 1.7 / 3.0 |
 | Blizzard, now | 6.5 / 6.0 | 7.5 / 8.1 | 7.1 / 7.9 | 6.6 / 7.8 |
+| Dark night, before | 8.5 / 8.8 | 3.9 / 6.9 | 3.0 / 6.7 | 2.2 / 6.2 |
 | Dark night, now | 12.3 / 12.4 | 10.0 / 12.2 | 9.3 / 12.1 | 8.3 / 11.7 |
+| By the fire, before | 8.5 / 8.8 | 3.9 / 6.9 | 3.1 / 6.7 | 2.2 / 6.2 |
 | By the fire, now | 12.3 / 12.4 | 10.0 / 12.2 | 9.3 / 12.1 | 8.3 / 11.7 |
+
+At 100 the line was also too weak at night (2.2). The same shade fixes that.
 
 The weakest sign on its plate is 4.2 (frostbite, dark night).
 
