@@ -3,6 +3,8 @@
     "rootNamespace": "GE.Survival.Hud.EditorTools",
     "references": [
         "GE.Survival.Hud",
+        "GE.Survival.Core",
+        "GE.Survival.Loop",
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.View",
         "UnityEngine.UI",

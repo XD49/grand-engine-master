@@ -37,6 +37,9 @@ namespace GE.Survival.Hud
         [Tooltip("Under this much life or warmth the liquid warns")] [Range(0f, 1f)] public float lifeLow = 0.25f;
         [Tooltip("Under this much of the magazine the rounds warn")] [Range(0f, 1f)] public float roundsLow = 0.25f;
         [Tooltip("The item bar: one place and from one place to the next, px at 1080")] public float barCell = 69f, barPitch = 75f, barTop = 1011f;
+        [Tooltip("The open pack: one place and from one to the next, the top of its plate without the row of handmade things, from there to its first row, the plate's rim at the sides and below, px at 1080")]
+        public float packCell = 69f, packPitch = 75f, packTop = 732f, packHead = 48f, packPad = 6f, packFoot = 4f;
+        [Tooltip("With the pack open the message's middle is this far over the pack's plate, px at 1080")] public float messageOverPack = 40.5f;
         public List<Part> parts = new List<Part>();
 
         /// <summary>Goes up with every change: GameHud lays itself out again</summary>

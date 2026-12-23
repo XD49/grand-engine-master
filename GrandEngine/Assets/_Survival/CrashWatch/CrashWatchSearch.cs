@@ -166,9 +166,12 @@ namespace GE.Survival.CrashWatch
             if (Aimed == null || !hold || needUp) { HoldT = 0f; return; }
             HoldT += Time.deltaTime; if (HoldT >= S.searchHoldS) Search(Aimed);
         }
+        // HUD-1 step 2: for the one HUD
+        public string SearchWord => Aimed == null ? "" : HoldT > 0f ? "searching" : $"{WordOf(Aimed.Row.model)}: hold to search";
+        public float SearchShare => Aimed == null ? -1f : Mathf.Clamp01(HoldT / Mathf.Max(0.1f, S.searchHoldS));
         void OnGUI()
         {
-            if (Aimed == null) return;
+            if (Aimed == null || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 15 }; st.normal.textColor = new Color(1f, 1f, 1f, 0.8f);
             GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), HoldT > 0f ? "searching..." : $"{WordOf(Aimed.Row.model)}: hold F to search", st);
             if (HoldT > 0f) { float w = 120f, k = Mathf.Clamp01(HoldT / Mathf.Max(0.1f, S.searchHoldS)); var bar = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.5f + 68f, w, 4f); GUI.color = new Color(1f, 1f, 1f, 0.25f); GUI.DrawTexture(bar, Texture2D.whiteTexture); GUI.color = new Color(1f, 1f, 1f, 0.85f); GUI.DrawTexture(new Rect(bar.x, bar.y, w * k, 4f), Texture2D.whiteTexture); GUI.color = Color.white; }

@@ -94,6 +94,12 @@ namespace GE.Survival.FireScene
             // LIFE-BAR-1 fix (Lead 12-14): drawn over ColdBody's screen frost, hurt vignette and death fade (IMGUI: lower depth is on top)
             GUI.depth = -10;
             if (Event.current.type != EventType.Repaint || !ns || !ns.settings || !body) return;
+            if (GE.Survival.Core.OldHud.Off)
+            {
+                // the one HUD has the bars; the key help stands clear above them
+                if (one && one.Snow) one.Snow.LiftHelp(Screen.height * 0.17f);
+                return;
+            }
             var st = ns.settings; float h = Screen.height, w = h * 0.22f, t = h * 0.012f, x = h * 0.03f, y = h - h * 0.035f - t;
             var old = GUI.color;
             // LIFE-BAR-1: the ice life bar where the bars were (its lowest spike on their bottom line); stamina a thin line over it

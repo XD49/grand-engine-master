@@ -21,7 +21,7 @@ namespace GE.Survival.Hud
     {
         void Draw(HudState s)
         {
-            if (Pack && Pack.Inv != null) Show(HudParts.BarPlate);
+            if (Pack && Pack.IsVisible) Show(HudParts.BarPlate);
             DrawLife(s);
             DrawRow(s);
             DrawGun(s);
@@ -33,7 +33,11 @@ namespace GE.Survival.Hud
                 DrawPrompt(s);
                 if (s.Aim) Show(HudParts.Aim);
             }
-            if (!string.IsNullOrEmpty(s.Message)) Write(HudParts.Message, s.Message);
+            if (string.IsNullOrEmpty(s.Message)) return;
+            Write(HudParts.Message, s.Message, s.MessageLoud);
+            if (!Pack || !Pack.Open || !byName.TryGetValue(HudParts.Message, out var m)) return;
+            // over the open pack, whatever stands on top of it
+            m.Now.y = Pack.PlateHighAt - look.messageOverPack - m.P.at.height * 0.5f;
         }
         void DrawLife(HudState s)
         {

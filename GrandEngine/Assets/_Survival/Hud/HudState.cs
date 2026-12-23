@@ -44,11 +44,25 @@ namespace GE.Survival.Hud
 
         // ---- the one line of words ----
         public string Message;
+        /// <summary>It warns (over the weight limit)</summary>
+        public bool MessageLoud;
+
+        // ---- for whoever fills it ----
+        /// <summary>"F  take stick" as a prompt: the key is what stands before the first two spaces</summary>
+        public void Prompt(string line, float hold = None)
+        {
+            if (string.IsNullOrEmpty(line)) return;
+            int gap = line.IndexOf("  ", System.StringComparison.Ordinal);
+            bool key = gap == 1;
+            PromptKey = key ? line.Substring(0, 1) : null;
+            PromptWord = key ? line.Substring(gap).Trim() : line.Trim();
+            PromptHold = hold;
+        }
 
         public void Clear()
         {
             Life = Warmth = Climb = FedLeftS = Reload = InjectorWaitS = PromptHold = None;
-            Healing = Warming = Heated = Sheltered = Aim = false;
+            Healing = Warming = Heated = Sheltered = Aim = MessageLoud = false;
             ClimbAt = null;
             Fed = FedKind.No;
             Gun = PromptKey = PromptWord = Message = null;

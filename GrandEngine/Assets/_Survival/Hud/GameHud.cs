@@ -15,6 +15,24 @@ namespace GE.Survival.Hud
         public HudLook look;
         public readonly HudState State = new HudState();
         public InventoryView Pack { get; private set; }
+        /// <summary>Everything on the bottom edge stands this much higher, screen px (a test panel lies there)</summary>
+        public float LiftPx;
+        /// <summary>All of it away, whatever is told (a run is over)</summary>
+        public bool Hidden;
+        /// <summary>A gate's camera that sees only the UI: the HUD is drawn by it instead of over the screen</summary>
+        public Camera StillCam;
+
+        /// <summary>The scene's HUD, made if there is none; null: the look is not in the project</summary>
+        public static GameHud Get()
+        {
+            var h = FindAnyObjectByType<GameHud>();
+            if (h) return h;
+            var look = Resources.Load<HudLook>("HudLook");
+            if (!look) return null;
+            h = new GameObject("HUD").AddComponent<GameHud>();
+            h.look = look;
+            return h;
+        }
 
         sealed class Shown
         {
@@ -59,6 +77,12 @@ namespace GE.Survival.Hud
             Pack.BarCell = look.barCell;
             Pack.BarPitch = look.barPitch;
             Pack.BarTop = look.barTop;
+            Pack.PackCell = look.packCell;
+            Pack.PackPitch = look.packPitch;
+            Pack.PackTop = look.packTop;
+            Pack.PackHead = look.packHead;
+            Pack.PackPad = look.packPad;
+            Pack.PackFoot = look.packFoot;
             Pack.Begin(inv, look.font, root);
             return Pack;
         }
@@ -138,7 +162,7 @@ namespace GE.Survival.Hud
         }
         static float Share(HudSide s) => s == HudSide.Low ? 0f : s == HudSide.Middle ? 0.5f : 1f;
         // a part in another one goes where that one is, and stays with that one's edge
-        static void Place(Shown s)
+        void Place(Shown s)
         {
             var at = s.Now;
             var top = s;
@@ -147,6 +171,7 @@ namespace GE.Survival.Hud
                 top = top.In;
                 at.position += top.Now.position;
             }
+            if (top.P.up == HudSide.Low) at.y -= LiftPx * 1080f / Screen.height;
             var a = new Vector2(Share(top.P.across), Share(top.P.up));
             s.Rt.anchorMin = s.Rt.anchorMax = a;
             s.Rt.pivot = new Vector2(0f, 1f);
@@ -159,6 +184,8 @@ namespace GE.Survival.Hud
         {
             if (!look || !canvas) return;
             if (laid != look.Version) Lay();
+            Canvas();
+            if (Pack) Pack.LiftPx = LiftPx;
             foreach (var s in all)
             {
                 s.On = false;
@@ -174,6 +201,20 @@ namespace GE.Survival.Hud
                 if (on) Place(s);
             }
             State.Clear();
+        }
+        bool still;
+        void Canvas()
+        {
+            canvas.enabled = !Hidden;
+            if (still != (bool)StillCam)
+            {
+                still = StillCam;
+                canvas.renderMode = still ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay;
+            }
+            if (!still) return;
+            canvas.worldCamera = StillCam;
+            canvas.planeDistance = StillCam.nearClipPlane * 1.05f;
+            foreach (var t in canvas.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 5;
         }
         static bool Seen(Shown s, int deep) => s.On && s.P.shown && (s.P.with != HudWith.HidesWithIt || s.In == null || deep > 8 || Seen(s.In, deep + 1));
         Shown Show(string name)

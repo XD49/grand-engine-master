@@ -196,12 +196,12 @@ namespace GE.Survival.Playground
                 GUI.Box(new Rect(420, 10, 330, 28), "");
                 GUI.Label(new Rect(430, 12, 320, 24), $"<b>{Build()}</b>", style);
             }
-            if (Time.time - Host.LaneT < 4f && Host.Course != null)
+            if (Host.ShowReadout && Time.time - Host.LaneT < 4f && Host.Course != null)
             {
                 big ??= new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false };
                 var l = Host.Course.Lanes[Host.LaneAt];
-                // under the NEW lines, or near the top when the panel is hidden
-                float top = Host.ShowReadout ? 144f : 44f;
+                // under the NEW lines
+                float top = 144f;
                 GUI.Label(new Rect(420, top, Mathf.Max(400f, Screen.width - 420f), 40), $"{l.Name}   {l.Deg:0} degrees   ({PlaygroundCourse.GroundName(l)})", big);
             }
             if (!Host.ShowReadout) return;

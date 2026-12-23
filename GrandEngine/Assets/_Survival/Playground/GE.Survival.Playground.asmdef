@@ -12,7 +12,8 @@
         "GE.Survival.Fire",
         "GE.Survival.FireScene",
         "GE.Survival.Inventory",
-        "GE.Survival.Inventory.View"
+        "GE.Survival.Inventory.View",
+        "GE.Survival.Hud"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

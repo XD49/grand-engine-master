@@ -20,6 +20,13 @@ MonoBehaviour:
   barCell: 69
   barPitch: 75
   barTop: 1011
+  packCell: 69
+  packPitch: 75
+  packTop: 732
+  packHead: 48
+  packPad: 6
+  packFoot: 4
+  messageOverPack: 40.5
   parts:
   - name: bar plate
     layer: item bar metal
@@ -403,7 +410,7 @@ MonoBehaviour:
     shown: 1
   - name: gun name
     layer: rifle picture
-    inside: {x: 0, y: 0, z: 0, w: 0}
+    inside: {x: 0, y: 0, z: 24, w: 0}
     picture: {fileID: 0}
     parent: gun plate
     with: 2
@@ -411,7 +418,7 @@ MonoBehaviour:
       serializedVersion: 2
       x: 15
       y: 13
-      width: 126
+      width: 102
       height: 43
     across: 2
     up: 0
@@ -751,14 +758,14 @@ MonoBehaviour:
     with: 0
     at:
       serializedVersion: 2
-      x: 660
-      y: 936
-      width: 600
+      x: 588
+      y: 944.5
+      width: 744
       height: 40
     across: 1
     up: 0
     color: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
-    warn: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
+    warn: {r: 0.9098039, g: 0.5411765, b: 0.15686275, a: 1}
     fontPx: 24
     align: 4
     shown: 1

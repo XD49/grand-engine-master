@@ -13,7 +13,7 @@ namespace GE.Survival.Hud.EditorTools
     // Layers are found by name, hidden ones too (what he sees only while climbing is hidden). Pictures, colours and letters in the look are never touched.
     public static class HudImport
     {
-        public const string LookPath = "Assets/_Survival/Hud/Settings/HudLook.asset", ScenePath = "Assets/_Survival/Scenes/Survival_Hud.unity", Screen1 = "1_screen_v4.psd";
+        public const string LookPath = "Assets/_Survival/Hud/Resources/HudLook.asset", ScenePath = "Assets/_Survival/Scenes/Survival_Hud.unity", Screen1 = "1_screen_v4.psd";
         public static string Positions => Path.GetFullPath(Application.dataPath + "/../../reports/ui/ui-psd-1/positions.json");
         // a drawn plate this near to a side of the screen goes on to it: Art's rendered metal is bigger and reaches it
         const float FlushPx = 6f;
@@ -189,7 +189,8 @@ namespace GE.Survival.Hud.EditorTools
             on = HudParts.GunPlate;
             yield return P(on, "gun block metal", H, L, plate, inside: V(3f, 3f, 0f, 0f));
             yield return P(HudParts.InjectorFeet, "injector feet", H, L, well, parent: on);
-            yield return P(HudParts.GunName, "rifle picture", H, L, pale, 24, parent: on);
+            // the names stand where the rifle's picture was, 24 px less wide: PISTOL ran into a spare count of two figures
+            yield return P(HudParts.GunName, "rifle picture", H, L, pale, 24, inside: V(0f, 0f, 24f, 0f), parent: on);
             yield return P(HudParts.GunSpare, "spare magazine number", H, L, ink, 20, align: TextAnchor.MiddleRight, parent: on);
             yield return P(HudParts.GunRounds, "rounds number 32", H, L, ink, 48, red, TextAnchor.MiddleRight, parent: on);
             yield return P(HudParts.GunReload, "gun block metal", H, L, amber, inside: V(13f, 70f, 12f, 4f), parent: on);
@@ -216,7 +217,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return P(HudParts.PromptHold, "hold bar metal", M, M, amber, inside: V(9f, 7f, 11f, 11f), parent: on);
 
             yield return P(HudParts.Aim, "aim cross", M, M, C(236, 240, 244, 0.9f));
-            yield return P(HudParts.Message, "", M, L, ink, 24, at: new Rect(660f, 936f, 600f, 40f));
+            yield return P(HudParts.Message, "", M, L, ink, 24, amber, at: new Rect(588f, 944.5f, 744f, 40f));
         }
 
         // ---- the test scene ----

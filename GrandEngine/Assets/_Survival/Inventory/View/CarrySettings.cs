@@ -9,7 +9,7 @@ namespace GE.Survival.Inventory
     public enum OverLimit { Nothing, NoRun, NoRunNoRest, Slow }
 
     // The director, 12-23: "similar to Valheim right now first, stack limit + weight limit". The one table of what a thing weighs, the
-    // limit, and what being over it does. Systems replaces the numbers in the asset (Inventory/Settings/CarrySettings.asset), no code;
+    // limit, and what being over it does. Systems replaces the numbers in the asset (Inventory/Resources/CarrySettings.asset), no code;
     // the menu 'GE/Playground/Carry weights from Systems' table' reads them from the csv.
     // The weight is by kind: Inventory.cs stays as it is and knows nothing of it.
     [CreateAssetMenu(menuName = "GE/Survival/Carry settings")]

@@ -65,7 +65,7 @@ namespace GE.Survival.Loop
 
         [Header("The inventory (step D): weightless, one-hand things only")]
         [Tooltip("Places on the bar (keys 1-0)")] public int barSlots = 10;
-        [Tooltip("Places in the pack (Tab shows it)")] public int packSlots = 20;
+        [Tooltip("Places in the pack (Tab shows it)")] public int packSlots = 30;
         [Tooltip("Twigs one place holds")] public int stackTwig = 20;
         [Tooltip("Sticks one place holds")] public int stackStick = 10;
         [Tooltip("BUILD-PLAY-1: sticks one place holds where the wood rules are on (the building unit)")] public int stackStickBuild = 50;

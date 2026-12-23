@@ -467,6 +467,11 @@ namespace GE.Survival.Snow
         void Hud()
         {
             if (!big) return;
+            // HUD-1 step 2: the one HUD draws the player's things; F3's rows and H's help still show
+            bool old = !GE.Survival.Core.OldHud.Off;
+            big.enabled = signs.enabled = info.enabled = old || InfoRowsShown;
+            help.enabled = old || GE.Survival.Core.OldHud.Help;
+            hud.enabled = big.enabled || help.enabled;
             var r = Now; float tr = Trend, th = settings.felt.trendPerSecond; var hs = settings.hud;
             // SNOW-UI-1: the shown number is the few seconds' average, held against flicker at the half degree
             shownFelt = shownFelt == int.MinValue ? Mathf.RoundToInt(smoothFelt) : SnowHud.Hold(shownFelt, smoothFelt, hs.holdBand);

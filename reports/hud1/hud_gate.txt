@@ -29,30 +29,31 @@
    ok   forty places, each drawn where a click finds it
    ok   a stack goes from the bar to the pack by two clicks
 -- each value alone: its own parts and no other
-   ok   nothing: 1 parts
-   ok   life: 5 parts
-   ok   life at 0: 4 parts
-   ok   warm: 5 parts
-   ok   no warmth: 5 parts
-   ok   sheltered: 3 parts
+   ok   the item bar has its plate
+   ok   nothing: 0 parts
+   ok   life: 4 parts
+   ok   life at 0: 3 parts
+   ok   warm: 4 parts
+   ok   no warmth: 4 parts
+   ok   sheltered: 2 parts
    ok   alone, 'sheltered' stands first in the row
-   ok   cold food: 5 parts
+   ok   cold food: 4 parts
    ok   61 s is written 1:01
-   ok   a tool with no rounds: 3 parts
-   ok   the last rounds: 4 parts
-   ok   no injector left: 4 parts
-   ok   climb line: 4 parts
+   ok   a tool with no rounds: 2 parts
+   ok   the last rounds: 3 parts
+   ok   no injector left: 3 parts
+   ok   climb line: 3 parts
    ok   the line empties from its top
-   ok   a long prompt: 4 parts
+   ok   a long prompt: 3 parts
    ok   the plate goes on behind a long word (430 px)
-   ok   aim: 2 parts
-   ok   message: 2 parts
+   ok   aim: 1 parts
+   ok   message: 1 parts
 -- the gun block made double, the injector put in it, by the look alone
-   ok   injector in the block, no gun: 6 parts
+   ok   injector in the block, no gun: 5 parts
    ok   it is in the double block, (x:1636.00, y:970.00, width:60.00, height:60.00)
    ok   the block moves, and what is in it goes along
-   ok   the injector hidden with the block: 1 parts
-   ok   the injector alone again: 4 parts
+   ok   the injector hidden with the block: 0 parts
+   ok   the injector alone again: 3 parts
 -- the giver goes away
    ok   nothing stays on the screen after its giver
    ok   no value and no bar: 0 points of the screen are lit

@@ -398,6 +398,8 @@ namespace GE.Survival.Loop
             if (!RunOver && dead && settings.runEndsWhenFireDies && Time.time - startedAt > settings.graceS) { RunOver = true; Debug.Log("LOOPC run over: the fire is dead"); }
         }
 
+        /// <summary>What the tree under his fists says; empty: none</summary>
+        public string TreeLine => Working == null ? "" : Thin(Working) ? $"{TreeWord(Working)}  {Strikes} / {FistStrikes(Working)}   hold left mouse" : "too strong for bare hands";
         void OnGUI()
         {
             if (!settings) return;
@@ -410,9 +412,9 @@ namespace GE.Survival.Loop
                 GUI.Label(new Rect(0, Screen.height * 0.52f, Screen.width, Screen.height * 0.06f), "R  start again", st);
                 return;
             }
-            if (Working != null)
+            if (Working != null && !GE.Survival.Core.OldHud.Off)
             {
-                string s = Thin(Working) ? $"{TreeWord(Working)}  {Strikes} / {FistStrikes(Working)}   hold left mouse" : "too strong for bare hands";
+                string s = TreeLine;
                 var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(13, Screen.height / 48) };
                 GUI.Label(new Rect(0, Screen.height * 0.56f, Screen.width, 30), s, st);
             }

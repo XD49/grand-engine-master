@@ -650,7 +650,7 @@ namespace GE.Survival.FireScene
 
         void MakeHud()
         {
-            var c = new GameObject("Wood fire HUD").AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 50; c.transform.SetParent(transform, false);
+            var c = new GameObject("Wood fire HUD").AddComponent<Canvas>(); hudCanvas = c; c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 50; c.transform.SetParent(transform, false);
             var cs = c.gameObject.AddComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(1280, 720);
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             cross = Label(c.transform, font, 22, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f)); cross.text = "+";
@@ -675,8 +675,13 @@ namespace GE.Survival.FireScene
             return (h > 0.05f ? $"heating {h * 100f:0}%, " : "") + (p.Wet > 0.3f ? "wet" : p.Wet > 0.18f ? "damp" : "dry") + (ch ? ", charred" : "");
         }
         static string KgWords(float kg) => kg < 0.1f ? $"{Mathf.Max(1f, kg * 1000f):0} g" : $"{kg:0.0} kg";
+        // HUD-1 step 2: the words of this rig for the one HUD, which writes them in its own places
+        public string SayNow => Time.unscaledTime < sayUntil ? LastSay : "";
+        Canvas hudCanvas;
         void Hud()
         {
+            hudCanvas.enabled = !GE.Survival.Core.OldHud.Off || DebugShown || !string.IsNullOrEmpty(Note);
+            cross.enabled = aimText.enabled = sayText.enabled = handsText.enabled = !GE.Survival.Core.OldHud.Off;
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : ""; noteText.text = Note;
             // FIRE2-HOLD: with a piece in the hand F sets it down (beyond the hands' reach: a toss onto the crosshair), Z adds a light piece to the armful
             var a = Aimed; var m = Matches > 0 ? MatchPick : null; string held = Live != null ? (StackAimed ? "     F add to armful" : "") + "     Q set down" + (Hands.Count > 1 ? (FireNearAim() != null ? "     hold Q lay all on the fire" : "     hold Q drop all") : "") : "";

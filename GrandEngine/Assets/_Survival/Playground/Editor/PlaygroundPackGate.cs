@@ -470,7 +470,10 @@ namespace GE.Survival.Playground.EditorTools
             all = new HashSet<object>(P.OnGround.SelectMany(l => l.Things));
             Log("G1 the keys");
             Say(P && P.On && !P.Open && P.Inv.Total == 0 && P.Inv.Selected == -1, $"on when new, closed, empty; {P.Inv.BarSlots} on the bar and {P.Inv.PackSlots} above");
-            Say(P.Inv.BarSlots == P.Numbers.barSlots && P.Inv.StackOf("stick") == P.Numbers.stackStick && P.Inv.StackOf("cobble") == P.Carry.StackOf("cobble"), $"the game's numbers: sticks {P.Inv.StackOf("stick")}, kindling {P.Inv.StackOf("kindling")}, cobbles {P.Inv.StackOf("cobble")} to a place");
+            Say(P.Inv.BarSlots == P.Numbers.barSlots && P.Inv.StackOf("stick") == P.Carry.StackOf("stick") && P.Carry.StackOf("stick") == 50 && P.Inv.StackOf("cobble") == P.Carry.StackOf("cobble"), $"the game's numbers: sticks {P.Inv.StackOf("stick")}, kindling {P.Inv.StackOf("kindling")}, cobbles {P.Inv.StackOf("cobble")} to a place");
+            // the fifteen sticks here never fill a place of 50: for the steps below ten do
+            var table = P.Inv.StackOf;
+            P.Inv.StackOf = id => id == "stick" ? 10 : table(id);
             int buried = P.OnGround.Count(l => l.Go.GetComponentsInChildren<Renderer>().Any(r => Physics.CheckSphere(r.bounds.center + Vector3.up * 0.25f, 0.2f)));
             Say(buried == 0, $"{buried} of the {P.OnGround.Count} test things lie in a block");
             yield return Key1(Key.Backquote);
@@ -689,6 +692,13 @@ namespace GE.Survival.Playground.EditorTools
             Say(!P.On && P.LimitKg == 55f && P.Over == OverLimit.Slow, "the switch is off, the limit 55 kg and the rule 'slow', as he left them");
             P.SetCarry(P.Carry.limitKg, P.Carry.over);
             Say(!File.ReadAllText(PackFile).Contains("limit") && !File.ReadAllText(PackFile).Contains("over"), "back at the asset's numbers nothing is kept: new ones from Systems will show");
+            P.Switch(true);
+            yield return Frames(3);
+            P.StandDown();
+            P.SetCarry(55f, OverLimit.Slow);
+            yield return Frames(3);
+            Say(!P.On && !P.View.IsVisible && File.ReadAllText(PackFile).Contains("on=1"), "stood down for the world's pack: off, and the file still says on");
+            P.SetCarry(P.Carry.limitKg, P.Carry.over);
             P.Switch(true);
             yield return Frames(3);
             all = new HashSet<object>(P.OnGround.SelectMany(l => l.Things));

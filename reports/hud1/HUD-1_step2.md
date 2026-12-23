@@ -1,0 +1,47 @@
+# HUD-1 step 2: the one HUD in every scene, one pack screen (Coder 6, 12-24)
+Base: survival/one-1 beebf173b.
+
+## Gaps
+- Off the screen now: "feels like", the wind and the clock. F3 brings the old rows. UI-TOP-3 gives them a place.
+- Key hints, the gun's effect and key lines and the test lines show only with H.
+- Weight is shown in the world, but being too heavy does nothing there. Only the playground has that rule.
+- Item places show names, not pictures.
+- Art's pack_panel.png is not used. The plate is drawn flat.
+- The gun's name stands 12 px left of the v4 picture: PISTOL ran into a spare count of two figures.
+- The life bar shows the lower of two counts (LoopGun.Hp and ColdBody.Health). They should become one.
+- The Playground has two packs once ONE-1 sha 3 is in: joined after that sha.
+- `machine_scrap` and `twig` have no row in Systems' table. They keep the old stacks, 5 and 20.
+
+## Stack sizes, now from Systems' table (Inventory/Resources/CarrySettings.asset)
+| Thing | Old | New |
+|---|---|---|
+| matches | 20 | 50 |
+| stick, world | 10 (50 under the build rules) | 50 |
+| stick, playground | 10 | 50 |
+| stick, the table's own row | 0 | 50 |
+| kindling | 20 | 50 |
+| cobble, reeds, scrap, component, powder | 5 | 50 |
+| burnt wood, tin, officer's find, shell, flare, flashbang | 5 | 10 |
+| bar, stone, metal | 5 | 20 |
+| magazine (mag) | 5 | 16 |
+| rifle magazine | 5 | 6 |
+| injector | 5 | 2 |
+| rifle, launcher | 5 | 1 |
+| core, axe | 1 | 1 |
+Any other thing was 5 and has its row's value. Pack places in the world: 20 to 30, and 10 in the bar as before.
+
+## Gates on this code
+| Gate | Result |
+|---|---|
+| HudGate.Hud, Pack, Food, stamina line on the screen | passed |
+| Pack pictures; stamina line in batch; Build, Grid, easy Siege; Swarm Life and SiegeTwo | passed, before the last small edits (two guards, StandDown, the gun name's margin) |
+| HudGate.Count, six scenes, two Plays each | one HUD, nobody else draws. 10 red: the old body in the five world scenes (ONE-1) |
+| Clicks in the world's pack (new), five scenes | passed: axe by hand, move, half, drop |
+| LoopTools.GunPlayGate | 1 red, the same on the base |
+| LoopTools.Gate | 20 red, 19 the same on the base. The other: the first strike counted 2 for 1 in the check's window |
+| LoopTools.PlayT0 | 4 red, the same on the base |
+| LoopGate | stopped at 25 min on both. 9 red the same. Two only here: the twig at -3 cm (the base passes at -3 cm), 22 of 3154 frames over 50 ms (the base did not get that far) |
+
+Cost, Survival_Loop in the editor, by turns: old drawing 12.4 ms a frame, the one HUD 13.1 ms; 2 and 3 frames over 50 ms. See cost.txt.
+
+Checks corrected with the new HUD: SwarmGate R (the count is no longer in the name's text), FreeClimbGate linescreen (measures the HUD's glass), the pack gate (stick from the table).

@@ -310,7 +310,7 @@ namespace GE.Survival.Playground
         void OnGUI()
         {
             if (!Host || !Host.Ready) return;
-            if (Camp && Event.current.type == EventType.Repaint)
+            if (Camp && !GE.Survival.Core.OldHud.Off && Event.current.type == EventType.Repaint)
             {
                 float u = Screen.height / 1080f;
                 Hud.Draw();

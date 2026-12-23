@@ -45,6 +45,8 @@ namespace GE.Survival.Hud.EditorTools
                     double t = EditorApplication.timeSinceStartup;
                     while (Of("WalkerInput").Count == 0 && EditorApplication.timeSinceStartup - t < WaitS) yield return null;
                     yield return Wait(SettleS);
+                    // the world pauses itself when its window loses the focus, and writes that on the screen
+                    if (Time.timeScale == 0f) yield return Tap(Key.P);
                     yield return CountOne(n, play);
                     yield return Play(false);
                 }
@@ -77,6 +79,37 @@ namespace GE.Survival.Hud.EditorTools
             Log($"{scene} | {play} | {inputs} | {cams} | {body} | {old} | {ears} | {huds.Count} | {with.Count} | {seen.Count} | {less.Box} | {canvases} | {gui}");
             Say(inputs == 1 && cams == 1 && ears == 1 && body == 1 && old == 0, $"{scene}, Play {play}: one player with the new body");
             Say(huds.Count == 1 && less.Count == 0 && canvases == "", $"{scene}, Play {play}: one HUD and nobody else draws over the world");
+            if (play == 1 && huds.Count == 1) yield return ToSee(scene, (GameHud)huds[0]);
+        }
+        // for the eye: the scene as he sees it, and with the pack open by its own key; the wide and the small screen in the first two scenes
+        static IEnumerator ToSee(string scene, GameHud hud)
+        {
+            // with the test panels as this Play began
+            yield return Tap(Key.Backquote);
+            yield return Frames(3);
+            yield return Shot();
+            Save(shot, $"see_{scene}");
+            yield return Tap(Key.Tab);
+            yield return Frames(6);
+            Say(hud.Pack && hud.Pack.Open, $"{scene}: Tab opens the one pack screen, {(hud.Pack ? hud.Pack.TitleWritten : "none")}");
+            yield return Shot();
+            Save(shot, $"see_{scene}_pack");
+            if (scene == live[0] || scene == live[1])
+            {
+                foreach (var s in new[] { new Vector2Int(2560, 1080), new Vector2Int(1280, 720) })
+                {
+                    Size(s.x, s.y);
+                    yield return Frames(12);
+                    yield return Shot();
+                    Save(shot, $"see_{scene}_pack_{s.x}x{s.y}");
+                }
+                Size(1920, 1080);
+                yield return Frames(12);
+            }
+            yield return WorldClicks(scene, hud);
+            yield return Tap(Key.Tab);
+            yield return Frames(3);
+            Say(hud.Pack && !hud.Pack.Open, $"{scene}: Tab closes it");
         }
         static IEnumerator Tap(Key k)
         {

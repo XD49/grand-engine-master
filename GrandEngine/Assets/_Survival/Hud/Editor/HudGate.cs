@@ -238,26 +238,28 @@ namespace GE.Survival.Hud.EditorTools
             H.Pack.Show(false);
 
             Log("-- each value alone: its own parts and no other");
+            Say(H.OnScreen.Contains(HudParts.BarPlate), "the item bar has its plate");
+            // the plate goes with the bar: from here there is neither
             H.Pack.Visible(false);
             B.Nothing();
-            yield return Alone("nothing", () => { }, HudParts.BarPlate);
-            yield return Alone("life", () => B.life = 0.5f, HudParts.BarPlate, HudParts.LifePlate, HudParts.LifeGlass, HudParts.LifeRed, HudParts.Plus);
-            yield return Alone("life at 0", () => B.life = 0f, HudParts.BarPlate, HudParts.LifePlate, HudParts.LifeGlass, HudParts.Plus);
-            yield return Alone("warm", () => B.warmth = 1f, HudParts.BarPlate, HudParts.LifePlate, HudParts.WarmGlass, HudParts.Warm, HudParts.Flame);
-            yield return Alone("no warmth", () => B.warmth = 0f, HudParts.BarPlate, HudParts.LifePlate, HudParts.WarmGlass, HudParts.Frost, HudParts.Flame);
-            yield return Alone("sheltered", () => B.sheltered = true, HudParts.BarPlate, HudParts.ShelteredPlate, HudParts.Sheltered);
+            yield return Alone("nothing", () => { });
+            yield return Alone("life", () => B.life = 0.5f, HudParts.LifePlate, HudParts.LifeGlass, HudParts.LifeRed, HudParts.Plus);
+            yield return Alone("life at 0", () => B.life = 0f, HudParts.LifePlate, HudParts.LifeGlass, HudParts.Plus);
+            yield return Alone("warm", () => B.warmth = 1f, HudParts.LifePlate, HudParts.WarmGlass, HudParts.Warm, HudParts.Flame);
+            yield return Alone("no warmth", () => B.warmth = 0f, HudParts.LifePlate, HudParts.WarmGlass, HudParts.Frost, HudParts.Flame);
+            yield return Alone("sheltered", () => B.sheltered = true, HudParts.ShelteredPlate, HudParts.Sheltered);
             Say(Mathf.Abs(H.Drawn(HudParts.ShelteredPlate).x - look.Full(look.Of(HudParts.FedPlate)).x) < 0.6f, "alone, 'sheltered' stands first in the row");
-            yield return Alone("cold food", () => { B.fed = FedKind.Cold; B.fedLeftS = 61f; }, HudParts.BarPlate, HudParts.FedPlate, HudParts.FedCold, HudParts.FedClockPlate, HudParts.FedClock);
+            yield return Alone("cold food", () => { B.fed = FedKind.Cold; B.fedLeftS = 61f; }, HudParts.FedPlate, HudParts.FedCold, HudParts.FedClockPlate, HudParts.FedClock);
             Say(H.Written(HudParts.FedClock) == "1:01", "61 s is written 1:01");
-            yield return Alone("a tool with no rounds", () => B.gun = "Axe", HudParts.BarPlate, HudParts.GunPlate, HudParts.GunName);
-            yield return Alone("the last rounds", () => { B.gun = "Rifle"; B.rounds = 9; B.magazine = 45; }, HudParts.BarPlate, HudParts.GunPlate, HudParts.GunName, HudParts.GunRounds);
-            yield return Alone("no injector left", () => B.injectors = 0, HudParts.BarPlate, HudParts.InjectorPlate, HudParts.Injector, HudParts.InjectorCount);
-            yield return Alone("climb line", () => B.climb = 0.2f, HudParts.BarPlate, HudParts.ClimbPlate, HudParts.ClimbGlass, HudParts.ClimbFill);
+            yield return Alone("a tool with no rounds", () => B.gun = "Axe", HudParts.GunPlate, HudParts.GunName);
+            yield return Alone("the last rounds", () => { B.gun = "Rifle"; B.rounds = 9; B.magazine = 45; }, HudParts.GunPlate, HudParts.GunName, HudParts.GunRounds);
+            yield return Alone("no injector left", () => B.injectors = 0, HudParts.InjectorPlate, HudParts.Injector, HudParts.InjectorCount);
+            yield return Alone("climb line", () => B.climb = 0.2f, HudParts.ClimbPlate, HudParts.ClimbGlass, HudParts.ClimbFill);
             Say(Mathf.Abs(H.Drawn(HudParts.ClimbFill).yMax - look.Full(look.Of(HudParts.ClimbFill)).yMax) < 0.6f, "the line empties from its top");
-            yield return Alone("a long prompt", () => { B.promptKey = "F"; B.promptWord = "hold to search the frozen soldier"; }, HudParts.BarPlate, HudParts.PromptPlate, HudParts.PromptKey, HudParts.PromptWord);
+            yield return Alone("a long prompt", () => { B.promptKey = "F"; B.promptWord = "hold to search the frozen soldier"; }, HudParts.PromptPlate, HudParts.PromptKey, HudParts.PromptWord);
             Say(H.Drawn(HudParts.PromptPlate).width > 300f, $"the plate goes on behind a long word ({H.Drawn(HudParts.PromptPlate).width:0} px)");
-            yield return Alone("aim", () => B.aim = true, HudParts.BarPlate, HudParts.Aim);
-            yield return Alone("message", () => B.message = "too heavy", HudParts.BarPlate, HudParts.Message);
+            yield return Alone("aim", () => B.aim = true, HudParts.Aim);
+            yield return Alone("message", () => B.message = "too heavy", HudParts.Message);
 
             Log("-- the gun block made double, the injector put in it, by the look alone");
             var block = look.Of(HudParts.GunPlate);
@@ -268,7 +270,7 @@ namespace GE.Survival.Hud.EditorTools
             inj.with = HudWith.ShowsIt;
             inj.at = new Rect(10f, 40f, 60f, 60f);
             look.Touch();
-            string[] tile = { HudParts.BarPlate, HudParts.InjectorPlate, HudParts.Injector, HudParts.InjectorCount };
+            string[] tile = { HudParts.InjectorPlate, HudParts.Injector, HudParts.InjectorCount };
             yield return Alone("injector in the block, no gun", () => B.injectors = 2, tile.Append(HudParts.GunPlate).Append(HudParts.InjectorFeet).ToArray());
             var at = H.Drawn(HudParts.InjectorPlate);
             Say(Near(at, new Rect(1636f, 970f, 60f, 60f)) && Near(H.Drawn(HudParts.GunPlate), block.at), $"it is in the double block, {at}");
@@ -278,7 +280,7 @@ namespace GE.Survival.Hud.EditorTools
             Say(Near(H.Drawn(HudParts.InjectorPlate), new Rect(1536f, 970f, 60f, 60f)), "the block moves, and what is in it goes along");
             inj.with = HudWith.HidesWithIt;
             look.Touch();
-            yield return Alone("the injector hidden with the block", () => B.injectors = 2, HudParts.BarPlate);
+            yield return Alone("the injector hidden with the block", () => B.injectors = 2);
             block.at = block0;
             inj.at = inj0;
             inj.parent = "";

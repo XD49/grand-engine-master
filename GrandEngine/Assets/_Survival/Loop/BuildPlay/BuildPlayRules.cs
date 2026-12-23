@@ -118,6 +118,8 @@ namespace GE.Survival.Loop.BuildPlay
         void OnGUI()
         {
             if (!started) return;
+            // HUD-1 step 2: a test line, not the player's: with H, or with the sliders open
+            if (GE.Survival.Core.OldHud.Off && !GE.Survival.Core.OldHud.Help && !PanelOpen) return;
             GUI.color = Color.white;
             GUI.Label(new Rect(10, Screen.height - 46, 900, 20), $"BUILD-PLAY   {BuildPlayHost.Where(one.Valley.Player.transform.position)}   wind {(WindOn ? windOnMs : 0f):0} m/s (F11)   ` sliders   piles: logs, sticks, kindling come back");
             if (!PanelOpen) return;

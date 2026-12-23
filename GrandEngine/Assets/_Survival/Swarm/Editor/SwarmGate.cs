@@ -539,8 +539,8 @@ namespace GE.Survival.Swarm.EditorTools
             life.settings.scrapChance = ch0; foreach (var p in fell) { pl.Place(p + Vector3.up * 0.1f, 0f); yield return Seconds(0.3f); }
             int dropped = life.ScrapsDropped - d0, took = life.ScrapsTaken - t0k, m = inv.Inv.CountOf(mine) - m0, c = inv.Inv.CountOf(Cloth);
             Check(mine != Cloth && dropped == 3 && took == 3 && m == 3 && c == c0, $"R: 3 machines killed, he goes over each: scraps dropped {dropped}, taken {took}; pack: '{mine}' +{m}, cloth '{Cloth}' {c0} -> {c} (unchanged)");
-            inv.PackShown = true; yield return Frames(3); var words = new List<string>(); foreach (var tx in Object.FindObjectsByType<UnityEngine.UI.Text>(FindObjectsSortMode.None)) if (tx.isActiveAndEnabled && tx.text.Contains("scrap")) words.Add(tx.text.Replace('\n', ' '));
-            Check(inv.ShownName(mine) == "machine scrap" && words.Exists(w => w.StartsWith("machine scrap ")) && words.Exists(w => w.StartsWith("cloth scrap ")) && !words.Exists(w => w.Contains("_")), $"R: the pack's words: {string.Join(" | ", words)} (no raw id)");
+            inv.PackShown = true; yield return Frames(3); var words = new List<string>(); foreach (var tx in Object.FindObjectsByType<UnityEngine.UI.Text>(FindObjectsSortMode.None)) if (tx.isActiveAndEnabled && tx.text.Contains("scrap")) { words.Add(tx.text.Replace('\n', ' ')); Log($"R: '{tx.text}' is written by {tx.name} under {tx.transform.parent.name}"); }
+            Check(inv.ShownName(mine) == "machine scrap" && words.Exists(w => w == "machine scrap" || w.StartsWith("machine scrap ")) && words.Exists(w => w == "cloth scrap" || w.StartsWith("cloth scrap ")) && !words.Exists(w => w.Contains("_")), $"R: the pack's words: {string.Join(" | ", words)} (no raw id)");
             inv.PackShown = false;
             inv.TakeOne(Cloth); while (inv.Inv.CountOf(mine) > m0) inv.TakeOne(mine);
         }
