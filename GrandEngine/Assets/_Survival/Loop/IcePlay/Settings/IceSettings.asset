@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce364ac601541124987956016c2df84a, type: 3}
+  m_Name: IceSettings
+  m_EditorClassIdentifier: GE.Survival.IcePlay::GE.Survival.Loop.IcePlay.IceSettings
+  strength: 3.5
+  edgeCm: 6
+  middleCm: 30
+  riverCm: 15
+  edgeBandM: 4
+  edgeRampM: 7
+  patchM: 8
+  creakFrom: 0.9
+  breakS: 1.2
+  emptyKg: 80
+  fullPackKg: 100
+  machineKg: 60
+  breakerKg: 2000
+  sledKg: 120
+  crawlerKg: 4000
+  packFill: 0
+  landX: 2
+  axeHoleM: 1.4
+  blastShare: 0.8
+  fireThins: 1
+  campKw: 25
+  cmPerMin: 1
+  bigX: 3
+  fireSpeed: 1
+  wetChillC: 15

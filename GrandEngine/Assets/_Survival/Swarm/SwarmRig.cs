@@ -167,11 +167,18 @@ namespace GE.Survival.Swarm
         }
         public bool InWindow(Vector3 p) => hgt != null && p.x >= fo.x && p.z >= fo.y && p.x < fo.x + fnx * fc && p.z < fo.y + fnz * fc;
         // the same ground the one world reads (the host's GroundData: firm ground + snow); off its grid or blocked by the world = closed
-        public void ReadGround()
+        public void ReadGround() => ReadCells(0, 0, fnx - 1, fnz - 1);
+        // ENV-1: only the cells this box touches (a hole in the ice): the flow is made again round it
+        public void ReadGround(Vector2 min, Vector2 max)
+        {
+            if (hgt == null || Host == null || Host.Ground == null) return; // not set up yet: the set-up reads it all
+            ReadCells(Mathf.Max(0, Mathf.FloorToInt((min.x - fo.x) / fc)), Mathf.Max(0, Mathf.FloorToInt((min.y - fo.y) / fc)), Mathf.Min(fnx - 1, Mathf.FloorToInt((max.x - fo.x) / fc)), Mathf.Min(fnz - 1, Mathf.FloorToInt((max.y - fo.y) / fc)));
+        }
+        void ReadCells(int x0, int z0, int x1, int z1)
         {
             var g = Host.Ground;
-            for (int z = 0; z < fnz; z++)
-                for (int x = 0; x < fnx; x++)
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
                 {
                     float wx = fo.x + (x + 0.5f) * fc, wz = fo.y + (z + 0.5f) * fc; int c = z * fnx + x;
                     bool on = g.Contains(wx, wz) && (Blocked == null || !Blocked(wx, wz));

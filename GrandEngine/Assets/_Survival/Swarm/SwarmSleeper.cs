@@ -396,6 +396,7 @@ namespace GE.Survival.Swarm
                 if (!b || b.Now == SwarmBreaker.State.Dead) continue; var d = b.transform.position - c; d.y = 0f; if (d.sqrMagnitude >= p2) continue;
                 b.Blast((d.sqrMagnitude > 1e-3f ? d.normalized : transform.forward) * S.blastThrowM, S.blastDownS); BlastBreakers++;
             }
+            GE.Survival.Loop.GunPlay.LoopGun.TellBlast(c, S.blastKillM); // ENV-1: ice opens under it
             // seen: the snow thrown up over the whole push ring (the ring racing out is drawn in Rings), the core flares
             var dust = rig ? rig.GetComponent<SwarmDust>() : null; if (dust) dust.Burst(c, 1.5f, S.blastPushM, 320, 8f, 3.5f);
             if (rig) for (int i = 0; i < 8; i++) rig.Debris(c + Random.insideUnitSphere * 1.5f + Vector3.up, 6, Vector3.up * 3f, 6f);

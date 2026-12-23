@@ -58,6 +58,7 @@ namespace GE.Survival.Dig2
         public bool HasAimOverride; public Vector3 AimOverride;
         // CUT-1: the axe's strike (tool 5): the impact point goes here; true = it hit wood. Unset or false: the swing only misses
         public System.Func<Vector3, bool> AxeHit;
+        public System.Func<Vector3, bool> IceHit; // ENV-1: the axe's hit point when it met no wood; true = it was ice (unset outside the ice scene)
         // CUT-1b: the wood the axe is on (the wood scene's held target, where its guide line shows), or null. While it is set the
         // axe swings at it with the crosshair anywhere; AxeTimeMul slows the axe's whole swing (the director's 1.5)
         public System.Func<Vector3?> AxeTarget; public float AxeTimeMul = 1f;
@@ -429,7 +430,7 @@ namespace GE.Survival.Dig2
             if (swingTool == Dig2Tool.Axe && AxeTarget?.Invoke() is Vector3 wood) { LastImpact = wood; Strikes++; if (AxeHit == null || !AxeHit(wood)) Say("the axe bites only wood: aim at a tree, a trunk or a round"); return; }
             if (!Dig2Rules.ImpactPoint(Chest, HasAim, AimPoint, settings.feel.reach, out var at)) { Say("nothing in reach: the swing misses"); return; }
             LastImpact = at; var at2 = new Vector2(at.x, at.z);
-            if (swingTool == Dig2Tool.Axe) { Strikes++; if (AxeHit == null || !AxeHit(at)) Say("the axe bites only wood: aim at a tree, a trunk or a round"); return; }
+            if (swingTool == Dig2Tool.Axe) { Strikes++; if ((AxeHit == null || !AxeHit(at)) && (IceHit == null || !IceHit(at))) Say("the axe bites only wood: aim at a tree, a trunk or a round"); return; }
             if (swingTool == Dig2Tool.Level)
             {
                 if (!Dig2Rules.LevelTarget(Mode, Stake, settings.level.stakeReach, at2, LevelSet, LevelTarget, Fine.GroundHeight(at.x, at.z), out float target, out string why)) { Say(why); return; }

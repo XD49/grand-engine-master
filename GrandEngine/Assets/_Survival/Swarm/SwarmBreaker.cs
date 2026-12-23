@@ -23,6 +23,7 @@ namespace GE.Survival.Swarm
         [Tooltip("Charge speed, m/s; turn rate in the charge, deg/s (it turns badly); the charge ends after this far, m")] public float chargeMs = 12f, turnDeg = 14f, chargeM = 34f;
         [Tooltip("After the charge (or a smash) it stands this long, s")] public float recoverS = 2.2f;
         [Tooltip("Health; a shot on the shell does this share of its damage (the vent: all)")] public float hp = 100f, armourX = 0.08f;
+        [Tooltip("ENV-1: in open water it wades: this share of its speed (walk and charge)")] public float wadeX = 0.35f;
         [Tooltip("A hit on the player: health (or warmth) points; thrown back this far, m; down for this long, s")] public float hurt = 45f, throwM = 4f, downS = 1.8f;
         [Tooltip("SIEGE-DEATH: after it lost him (he went down) it picks him up again within this, m, or when shot; it never winds up on him for this long after he wakes, s; it stands this near the lit fire, m")] public float noticeM = 20f, wokeGraceS = 8f, homeM = 8f;
         [Tooltip("MOVE-1: the charge keeps the line it had at the end of the wind-up (off: it turns turnDeg a second toward him)")] public bool lockLine = true;
@@ -166,8 +167,8 @@ namespace GE.Survival.Swarm
                         if (to == Vector3.zero) break;
                         float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, 60f * dt);
                         if (Hunting && !fresh && dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
-                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * dt;
-                        if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { Move(next); Steps(S.walkMs * dt, 0.55f); }
+                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * Wade * dt;
+                        if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { Move(next); Steps(S.walkMs * Wade * dt, 0.55f); }
                         else if (Hunting && !fresh && dist <= S.chargeFromM * 1.6f) { Go(State.WindUp); WindT = now; if (Whine.clip) Whine.Play(); } // a wall in the way: it winds up to smash it
                         break;
                     }
@@ -188,7 +189,7 @@ namespace GE.Survival.Swarm
                         Lowered = Mathf.MoveTowards(Lowered, 0.5f, dt * 3f); Glow = Mathf.MoveTowards(Glow, 0.6f, dt);
                         if (!S.lockLine) { float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, S.turnDeg * dt); } // MOVE-1: the line is locked at the end of the wind-up
                         ChargeTurned = Mathf.Abs(Mathf.DeltaAngle(chargeYaw0, yaw));
-                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float step = S.chargeMs * dt;
+                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float step = S.chargeMs * Wade * dt;
                         var nose = transform.position + fwd * (S.bodyM.z * 0.5f + 0.4f + step);
                         var cell = CellAt(nose);
                         if (cell != null)
@@ -250,7 +251,7 @@ namespace GE.Survival.Swarm
             foreach (var sl in SwarmSleeper.All) if (sl) for (int k = -1; k <= 1; k++) if (sl.Blocks(nose + side * half * k)) { at = sl.Front; return "a sleeper"; }
             if (host.Ground != null) for (int k = -1; k <= 1; k++)
             {   // a face, not a slope: this much rise within the last half metre
-                var n = nose + side * half * 0.8f * k; var b = n - fwd * 0.5f;
+                var n = nose + side * half * 0.8f * k; var b = n - fwd * 0.5f; if (host.Ground.WaterDepth(b.x, b.z) > 0.05f || Wade < 1f) continue; // ENV-1: the edge of a hole in the ice, from the water, is no rock face
                 if (host.Ground.SurfaceHeight(n.x, n.z) - host.Ground.SurfaceHeight(b.x, b.z) > S.crashRiseM * 0.5f) { at = n; return "a rock face"; }
             }
             float gy = host.Ground != null ? host.Ground.SurfaceHeight(nose.x, nose.z) : transform.position.y; // a solid thing: a rock, a block, a crate, at its chest height
@@ -275,6 +276,7 @@ namespace GE.Survival.Swarm
             Debug.Log($"BREAKER crashed into {what} ({LastCrashOn}) after a {ChargeRan:0.0} m charge: stunned {settings.stunS:0.0} s");
             Go(State.Stunned);
         }
+        float Wade { get { var p = transform.position; return host.Ground != null && host.Ground.WaterDepth(p.x, p.z) > 0.2f ? settings.wadeX : 1f; } } // ENV-1: open water only slows it
         void Move(Vector3 p) { if (host.Ground != null) p.y = host.Ground.SurfaceHeight(p.x, p.z); transform.position = p; }
         void Steps(float m, float loud)
         {

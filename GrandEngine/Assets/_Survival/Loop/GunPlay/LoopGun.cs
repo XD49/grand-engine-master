@@ -718,8 +718,12 @@ namespace GE.Survival.Loop.GunPlay
         }
 
         // a blast: every target in r takes dmg (not 'not': the burst's first target); the player too when hurtsMe (the launcher's)
+        // ENV-1: every blast, where and how wide (the launcher's here; the sleeper's too): the ice listens
+        public static event System.Action<Vector3, float> Blasted; public static void TellBlast(Vector3 p, float r) => Blasted?.Invoke(p, r);
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetBlasted() { Blasted = null; }
         void Blow(Vector3 p, float r, float dmg, bool hurtsMe, float pitch, IHit not = null, int burstPull = -1)
         {
+            Blasted?.Invoke(p, r);
             Blasts++; blastHit.Clear(); if (not != null) blastHit.Add(not);
             var once = burstPull >= 0 && burstOncePerPull ? BurstSet(burstPull) : null;
             foreach (var b in blasts) if (!b.T.gameObject.activeSelf) { b.T.gameObject.SetActive(true); b.T.position = p; b.At = Time.time; b.R = r; break; }
@@ -855,6 +859,7 @@ namespace GE.Survival.Loop.GunPlay
             if (Melee()) { EnemySwings++; LoopCraft.ExtraStrikes++; return true; } // an enemy hit wears the axe like a wood strike (Lead 12-19)
             var wood = axeTargetOrig?.Invoke();
             if (wood is Vector3 wp && axeHitOrig != null) { WoodChops++; axeHitOrig(wp); return true; } // the wood rule as it is (its own sounds, wear, refusals)
+            if (dig && dig.IceHit != null && dig.HasAim && dig.AimInReach && dig.IceHit(dig.AimPoint)) return true; // ENV-1: ice under the crosshair
             Misses++; Snd("axe_whoosh", "pickup_rustle", Me + Vector3.up * 1.2f, 0.5f, Random.Range(0.82f, 0.92f)); var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized; Arc(Me + Vector3.up * 1.1f, f, Reach, Cone);
             return true;
         }
