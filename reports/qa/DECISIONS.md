@@ -9,6 +9,10 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| State signs hang on a thin rail at the top, layout C, clear of the halo. | lead/MORNING-12-24 item 2, park-12-12-early (365), UI-TOP-3 (`4f98a6bea`) |
+| The wanted line is 8 px. | lead/MORNING-12-24 item 2, park-12-12-early (365), UI-TOP-3 (`4f98a6bea`) |
+| Times on the state signs are a line that gets shorter, not numbers. Replaces "countdown only" of 23 Dec for the signs. | lead/MORNING-12-24 item 2, park-12-12-early (365), UI-TOP-3 (`4f98a6bea`) |
+| Sign order: bad on the left, good on the right, what hurts him nearest the ring. | lead/MORNING-12-24 item 2, park-12-12-early (365), UI-TOP-3 (`4f98a6bea`) |
 | The Watcher's light is white only, searching and locked. The orange lock test is closed. The 6 m pool, the sound and the dimming tell him he is caught. | the-watcher-idea |
 | Lock light approved (`63fb1f1ad`): white, 6 m radius pool, one-sided from its eye, cast shadows, strength 4, only while locked. | the-watcher-idea |
 | While it searches, his earlier approved light stays unchanged. | the-watcher-idea |
@@ -77,7 +81,7 @@ I read the newest files in full. For older files I read the description and the 
 | One weapon system for hand gun, base turret and vehicle mount: same items, slots and mods. | game-concept-12-23 |
 | Gun block at the far right edge. Injector square above it. Its countdown above the square. | ui-ammo-and-stamina-picks |
 | Only the heater stays on his body. Gun, ammo and injectors go on the right of the screen. Replaces 2A and the glowing magazine line. | ui-ammo-and-stamina-picks |
-| States are plain signs like Valheim: Fed, Heated, Sheltered. Countdown only, no names. Names and detail go in the inventory. (Their place changed on 24 Dec.) | food-and-healing-system |
+| States are plain signs like Valheim: Fed, Heated, Sheltered. Countdown only, no names. Names and detail go in the inventory. (On 24 Dec their place changed, and a shortening line replaced the countdown.) | food-and-healing-system |
 | A familiar UI first when it is practical. "On the body" is an idea, not a rule. | practical-ui-first |
 | Every body-UI page must include the heat pack. | ui-ammo-and-stamina-picks |
 | After any hurt, fire and food healing wait 5 s. The injector does not. | food-and-healing-system |
@@ -169,7 +173,6 @@ I read the newest files in full. For older files I read the description and the 
 
 ## Open: do not treat as decided
 
-- How the state signs sit at the top, their order, how thick the wanted line is, and whether a line replaces the countdown he chose on 23 Dec (UI-TOP-3).
 - Which states get a sign, and four questions on them (SYS-STATE-1).
 - Whether edge parts other than the item bar also stand on the edges. The Lead's reading, shown for his check.
 - The Watcher: "free only when wanted has run down", in one sentence.
