@@ -24,3 +24,5 @@ His direction:
 **12-23 correction (director, minutes later):** "The pack then shouldnt be that small. I dont want player to feel frustrate." Keep stacks + weight limit, but generous: everyday items never feel tight; only bulk (logs, stone, metal, heavy base parts) hits the limit and needs sledge/vehicles. Do not design for "too small".
 
 **12-23 (director):** "Valheim carry weight is 300.. we can have abit more too maybe like 500.. does[n't] need to be realistic." Carry limit about 500 on Valheim's weight scale.
+
+**12-23 DECIDED (director): "Yes to 40".** Pack = 40 places (10 bar + 30 pack), replaces 10 + 20 from 12-16. Weight limit ~500 on top.
