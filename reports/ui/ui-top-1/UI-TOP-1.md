@@ -10,7 +10,6 @@ UI Designer, 24 Dec 2026. For the director, through the Lead. Pictures only. Not
 | [4](4_temperature_A_to_E.png) | **Question 2:** the temperature, A B C D E |
 | [5](5_wind.png) | **Question 3:** the wind, cloth or needle |
 | [2](2_eye_in_four_lights.png) | The eye in four lights, true size |
-| [3](3_lock_on_white_or_orange.png) | Lock-on: white or orange |
 | [4b](4b_temperature_in_four_lights.png) | The five temperatures in four lights, true size |
 | [6](6_frost_on_the_glass.png) | Frost at 0, -10 and -30 |
 | [7](7_my_pick_in_four_lights.png) | My pick on the whole screen, in four lights |
@@ -69,7 +68,7 @@ Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.
 
 **Searching** has no wanted number yet, so the slit there is a fixed small opening.
 
-**White or orange on lock-on:** I would keep white. On this screen orange means warmth.
+**The light is white in every state.** The director decided this on 12-24. The orange test (sheet 3) is closed and taken out.
 
 ## The wind
 
@@ -103,7 +102,7 @@ At night the dial's face is dimmed less than the metal, as the approved bars alr
 - Dials are allowed when they are well made (12-24).
 - Red is not used. The words are plain.
 - Feels-like 0 is the balance: under it warmth drains, over it warmth fills (12-13).
-- The beam is white (12-23).
+- The Watcher's light is white only (12-24).
 - The places and lines of the approved screen are kept.
 
 ## For the director

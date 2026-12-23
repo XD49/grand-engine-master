@@ -11,7 +11,7 @@ import hud3 as A3
 
 OUT = os.path.join(N.ROOT, 'reports/ui/ui-top-1')
 os.makedirs(OUT, exist_ok=True)
-COLD, ORANGE, PALE = (150, 182, 205), (244, 132, 44), (228, 236, 242)
+COLD, PALE = (150, 182, 205), (228, 236, 242)          # PALE = the eye's light: white in every state (director, 12-24)
 EX, EW, EH = 888, 144, 75                               # the eye: over slots 5 and 6, its middle is x 960
 FX = 300                                                # next to the life block: free in every state of the screen
 clip = lambda v: np.clip(v, 0, 1)
@@ -698,20 +698,6 @@ def lights_eye():
     N.sheet('2_eye_in_four_lights', 'The eye in four lights', 'True size. Dusk and the night blizzard are my own darkening of the day and blizzard stills.', rows, [])
 
 
-def lock():
-    q = []
-    for s in ('day', 'night'):
-        o = []
-        for c in (PALE, ORANGE):
-            i = base(s)
-            draweye(i, 'B', .9, 1, SC[s], 0, c)
-            o.append(i.crop((EX - 60, 0, EX + EW + 60, 130)).resize((528, 260), LS))
-        q.append(strip(o, ['stays white', 'turns orange'], 10))
-    N.sheet('3_lock_on_white_or_orange', 'The moment it locks on: white or orange', 'White is decided. Orange is only the test. Drawn on B, twice as large.', [
-        ('Cons of orange', U.B.NO(), ['On this screen orange already means warmth: the bar, the fire and the hot food.', 'An orange eye says "good" in that language.']),
-        ('White day', q[0], []), ('Night', q[1], ['My pick: white. The light that comes on in the eye is the signal.'])], [])
-
-
 def trio(k, s='day', shift=False):
     q = []
     for v, w in ((-18, .55), (0, .2), (8, 0)):
@@ -854,5 +840,5 @@ def check():
 
 if __name__ == '__main__':
     N.OUT = OUT
-    for f in (sys.argv[1:] or ['check', 'eyes', 'lights_eye', 'lock', 'feels', 'lights_feel', 'wind', 'frost', 'screens', 'grid']):
+    for f in (sys.argv[1:] or ['check', 'eyes', 'lights_eye', 'feels', 'lights_feel', 'wind', 'frost', 'screens', 'grid']):
         globals()[f]()
