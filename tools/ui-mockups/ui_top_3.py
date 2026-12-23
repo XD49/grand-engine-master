@@ -221,9 +221,10 @@ def times():
     sign(b, 'fed', CX + FROM + (Q + 3) * GOOD(n).index('fed'), 3, Q, 'day', line=False, num=True, seed=2)
     night = top('night', 'C', n, HUN)
     pk = O.base('day', kind='pack', ts=[])
-    lc(pk, n, 'day')
+    n4 = [q for q in n if q != 'load']                  # the pack in this picture holds 196 of 500: not too heavy
+    lc(pk, n4, 'day')
     P.weather(pk, 'A', -18, (-90, 3, 1), 'day')
-    P.openlist(pk, n, 'day')
+    P.openlist(pk, n4, 'day')
     rows = [('Cons first', U.B.NO(), ['This changes something you decided. On 23 December you said "only have the countdown". A line has no countdown.', 'The line does not say how many seconds. Two signs with half a line can have very different times.', 'He must open the pack to know exactly.']),
             ('1  A line that gets shorter   (my pick)', crop(a, 150), ['True size.']), ('', zoomed(a), ['Twice as large. Oiled is half gone. Fed has most of its time left. The times come from Systems.']),
             ('The same at night, halo at 100', zoomed(night), []),
