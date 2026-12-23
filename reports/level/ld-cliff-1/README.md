@@ -69,6 +69,7 @@ These are my proposals, except the first.
 2. **Light things above the hand ways, heavy things near the gates.** A core or a clothing find goes where he climbs. Coal and metal go where a sled can pass.
    - **The very first coal lies below the first line.** He must reach it on foot, pulling the sledge, because the motor sled comes only after the second base (Systems' proposal, SYS-DEMAND-1).
    - There is room for it on all three seeds: 0.2 / 0.7 / 0.6 km² of ground, 400-1500 m of walking from the crash, never steeper than 16°. The 16° is my guess for the sledge.
+   - **Seed 2 depends on that guess.** If the sledge only manages 10°, the ground falls to 0.2 / 0.01 / 0.3 km². Seed 2 then has almost none.
    - **Seed 2 needs care.** None of that ground is at the foot of the new cliff. If coal must sit in a rock face, seed 2 needs a small face of its own.
 3. **A base with only three doors.** Machines that cannot climb must come through a gate.
 4. **A price: the Watcher.** It sees 85 / 76 / 76% of the land above the line, and 74 / 82 / 62% below. The new cliff also hides 4-8 points more of the land below, so home gets a little safer.

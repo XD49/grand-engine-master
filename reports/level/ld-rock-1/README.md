@@ -11,7 +11,7 @@ Pictures: `rock_groups.png` first, then `rocks_seed1.png`, `rocks_seed2.png`, `r
 
 ## Faults first
 
-1. **Low rocks hide nobody.** The Watcher looks down at about 25°. The game tests two points on him, 1.6 m and 0.9 m up, and it does not lower them when he crouches.
+1. **Low rocks hide nobody today.** This holds only until the code is changed: the director decided on 24 Dec that crouching helps him hide. The Watcher looks down at about 25°. The game tests two points on him, 1.6 m and 0.9 m up, and it does not lower them when he crouches.
 2. **Only Art's rocks A, B and C can lead a group.** Sunk into the snow, they still show 3 m or more. D can only be the second rock. E hides almost nobody.
 3. **The Watcher sees just as much land as before.** 83%, 83% and 76% within 1 km. Rocks hide spots, not land: all of them together shade less than 0.1%.
 4. **One hand-placed rock does not fix seed 2.** His longest run home stays 98 m, and a sprint on firm snow is 45 m. Seeds 1 and 3 have the same hole, 82 m and 94 m. Step 7 fixes all three, but it breaks the spacing rule there: 5-6 groups each, nearly all only 21-40 m from the next one. It can look like a row.
@@ -69,7 +69,7 @@ The percentages count seen ground of 30° or less, without lakes. The run home e
    - **Turn the long side to the Watcher,** plus or minus 30°. Then about 7 / 9 / 12 m² or more stay hidden. From the narrow end it is 0-6 m². The snowy side may face the wrong way.
    - Keep 1.5 m between the tall rock and open ground on the hidden side, so he and the machines can pass.
    - Put the middle of the whole group on the spot, not the middle of its first rock. Otherwise the long groups reach into the sled road.
-   - Sink A to E by 0.2-0.4 m. Do not sink the low ones.
+   - Sink A to E by 0.2-0.4 m. Do not sink the low ones. They are there for the look until crouching works, then they hide him too.
 7. **Mend the way home from the first sleeper.** Find the longest run between two hiding places on the way to the crash. Put one group in its middle, always a Lone rock. Repeat until no run is over 45 m.
    - **This step may break two limits:** groups may stand 20 m apart instead of 62, and in a bare field (one does, on seed 3). All other limits hold.
    - With only 3-4 groups the longest run is 45 / 50 / 51 m. That is one sprint in ankle-deep snow (57 m), but not on firm snow.
