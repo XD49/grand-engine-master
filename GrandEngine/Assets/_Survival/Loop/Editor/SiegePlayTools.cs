@@ -366,15 +366,61 @@ namespace GE.Survival.Loop.EditorTools
                 }
                 Shot("siege_5_core_taken", pl.transform.position - away * -3f + Vector3.up * 2.2f + side * 1.5f, pl.transform.position + Vector3.up * 1.2f, "SIEGE: the core on his back, glowing");
                 var goal = A.transform.position + new Vector3(170f, 0f, -40f); goal.y = o.Valley.Ground.SurfaceHeight(goal.x, goal.z);
-                float tr = Time.time; int deathsRun = cb.Deaths;
+                float tr = Time.time; int deathsRun = cb.Deaths; float rtT = -9f, rtH = cb.Health; var rt0 = pl.transform.position; int rtB = life ? life.Bites : 0; var brk = Object.FindObjectsByType<SwarmBreaker>(FindObjectsSortMode.None);
+                var trace = new System.Text.StringBuilder(); string runCause = ""; var runAt = pl.transform.position; int stuckN2 = 0;
+                // he looks where he runs: of 11 headings round the way out (up to 75 deg off it) the one with the most room between the machines, no bank in the way, and across the line
+                // of a breaker that winds up or charges. Keys and camera only. (He ran blind in a straight line before: into whatever stood on it, dead in about 1 run of 3.)
+                float off = 0f, offT = -9f; bool blind = System.Environment.GetEnvironmentVariable("SIEGE_BLIND") == "1";
+                float Pick(Vector3 me, Vector3 gd)
+                {
+                    float best = -1e9f, pick = 0f;
+                    for (int a = -5; a <= 5; a++)
+                    {
+                        float deg = a * 15f, cost = Mathf.Abs(deg) * 0.02f + Mathf.Abs(deg - off) * 0.01f; var h = Quaternion.Euler(0f, deg, 0f) * gd;
+                        for (float m = 0.5f; m <= 14f; m += 0.5f)
+                        {   // a bank he cannot run up: more than 0.5 m of rise in half a metre
+                            var p0 = me + h * (m - 0.5f); var p1 = me + h * m; if (o.Valley.Ground.SurfaceHeight(p1.x, p1.z) - o.Valley.Ground.SurfaceHeight(p0.x, p0.z) > 0.5f) { cost += (15f - m) * 1.5f; break; }
+                        }
+                        for (int k = 0; k < rig.Count; k++)
+                        {
+                            if (!rig.IsAlive(k)) continue; var v = rig.Pos[k] - me; v.y = 0f; float al = Vector3.Dot(v, h); if (al < -1f || al > 14f) continue;
+                            float ac = (v - h * al).magnitude; if (ac < 5f) cost += (5f - ac) * (15f - Mathf.Max(0f, al)) * 0.05f;
+                        }
+                        foreach (var q in brk)
+                        {
+                            if (!q) continue; var v = q.transform.position - me; v.y = 0f; float dq = v.magnitude; if (dq > 26f) continue;
+                            if (q.Now == SwarmBreaker.State.WindUp || q.Now == SwarmBreaker.State.Charge) cost += Mathf.Abs(Vector3.Dot(h, v / Mathf.Max(0.1f, dq))) * 6f; // across its line
+                            else if (Vector3.Dot(h, v.normalized) > 0.5f) cost += (26f - dq) * 0.2f;
+                        }
+                        if (-cost > best) { best = -cost; pick = deg; }
+                    }
+                    return pick;
+                }
                 GateInput.Hold(Key.LeftShift, true);
                 while (!A.Escaped && Time.time - tr < 120f && cb.Deaths == deathsRun)
                 {
                     float now = Time.realtimeSinceStartup; realMs.Add((now - lastReal) * 1000f); lastReal = now; if (siegeKeep) { cb.Health = 100f; cb.Warmth = 100f; }
-                    var d = goal - pl.transform.position; d.y = 0f; AimStep(cam, pl.transform.position + d.normalized * 20f + Vector3.up * 1.2f, 30f); GateInput.Hold(Key.W, true);
+                    if (cb.Dying && runCause == "") runCause = cb.Cause;
+                    if (Time.time - rtT >= 0.5f)
+                    {   // the way out, twice a second: what is near him and what hurts him
+                        rtT = Time.time; var me = pl.transform.position;
+                        if (Time.time - tr > 1f && FlatD(me, runAt) < 0.25f && !cb.Dying && stuckN2 < 12)
+                        {   // W is held and he does not move: a bank, a thing, or he is knocked down (see BREAKER hit just before)
+                            stuckN2++; var hd = cam.transform.forward; hd.y = 0f; hd.Normalize(); var G = o.Valley.Ground;
+                            var on = Physics.OverlapCapsule(me + Vector3.up * 0.35f, me + Vector3.up * 1.6f, 0.75f, ~0, QueryTriggerInteraction.Ignore).Where(c => !c.transform.IsChildOf(pl.transform)).Select(c => $"{c.transform.parent?.name}/{c.name} {c.GetType().Name} {c.bounds.size}").Take(6);
+                            Debug.Log($"LOOPC SIEGE STANDS STILL (a bank, a thing, or knocked down) at {me} heading {hd} ({Time.time - tr:0.0} s): ground {G.SurfaceHeight(me.x, me.z) - me.y:0.00}, rise ahead at 0.5/1/2 m {G.SurfaceHeight(me.x + hd.x * 0.5f, me.z + hd.z * 0.5f) - me.y:0.00}/{G.SurfaceHeight(me.x + hd.x, me.z + hd.z) - me.y:0.00}/{G.SurfaceHeight(me.x + hd.x * 2f, me.z + hd.z * 2f) - me.y:0.00}; W down {GateInput.Down(Key.W)}; touching [{string.Join(" | ", on)}]");
+                            if (stuckN2 == 1) Shot("siege_5_stuck", me + new Vector3(3f, 3.5f, -4f), me + Vector3.up * 0.6f, "SIEGE: he does not move with W held");
+                        }
+                        runAt = me; float nb = 999f, ahead = 999f; int in3 = 0; var gd = goal - me; gd.y = 0f; gd.Normalize();
+                        for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { float dk = FlatD(rig.Pos[k], me); nb = Mathf.Min(nb, dk); if (dk < 3f) in3++; var v = rig.Pos[k] - me; v.y = 0f; if (Vector3.Dot(v.normalized, gd) > 0.85f) ahead = Mathf.Min(ahead, dk); }
+                        string bs = string.Join(" ", brk.Where(q => q).Select(q => $"{q.Now} {FlatD(q.transform.position, me):0.0} m"));
+                        trace.Append($"[{Time.time - tr:0.0}s gone {FlatD(me, rt0):0.0} m, hp {cb.Health:0} ({cb.Health - rtH:+0;-0;0}), bites {(life ? life.Bites - rtB : 0)}, nearest {nb:0.0}, ahead {ahead:0.0}, within 3 m {in3}, off {off:0}, fire {FlatD(me, spot):0.0} m, breaker {bs}] "); rtH = cb.Health;
+                    }
+                    var d = goal - pl.transform.position; d.y = 0f; if (!blind && Time.time - offT > 0.25f) { offT = Time.time; off = Pick(pl.transform.position, d.normalized); } d = Quaternion.Euler(0f, off, 0f) * d; AimStep(cam, pl.transform.position + d.normalized * 20f + Vector3.up * 1.2f, 30f); GateInput.Hold(Key.W, true);
                     yield return null;
                 }
                 GateInput.Hold(Key.W, false); GateInput.Hold(Key.LeftShift, false);
+                Debug.Log($"LOOPC SIEGE RUN {(blind ? "blind, a straight line" : "looking where he runs")}: bites {(life ? life.Bites - rtB : 0)}, health {cb.Health:0}, cause '{runCause}': {trace}");
                 Check(A.Escaped, $"5: the run: escaped {A.Escaped} in {Time.time - tr:0} s, {FlatD(pl.transform.position, A.transform.position):0} m from the sleeper; died on the way {cb.Deaths - deathsRun}");
                 yield return Seconds(2f);
                 Shot("siege_5_escaped", pl.transform.position + new Vector3(-6f, 4f, -4f), pl.transform.position + Vector3.up, "SIEGE: escaped: the core dark, the swarm loses him");

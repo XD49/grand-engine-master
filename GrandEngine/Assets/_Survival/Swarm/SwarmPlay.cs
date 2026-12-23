@@ -36,10 +36,19 @@ namespace GE.Survival.Swarm
         {
             if (SwarmSleeper.All.Count == 0) return; SwarmSleeper slp = SwarmSleeper.All[0]; foreach (var s in SwarmSleeper.All) if (s.Leads) slp = s; var S = slp.settings; // shown: the one that leads; set: all of them
             float w = 430f, x = Screen.width - w - 12f, y = 60f;
-            float hgt = 1460f; GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
+            float hgt = 1460f + (SwarmSleeper.WatcherRaid ? 144f : 28f); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none); GUI.Box(new Rect(x - 8f, y - 8f, w + 16f, hgt), GUIContent.none);
             GUI.Label(new Rect(x, y, w, 24f), $"siege (Alt+T closes)   thaw {slp.Thaw:0.00}   pulses {slp.Pulses}   spawned {slp.Spawned}", st); y += 30f;
             // FIRST-RAID-1 (director 12-20): the first raid on (the rifle, an easier raid) or off (the scene's full setup back)
             if (FirstRaid.I) { bool fr = GUI.Toggle(new Rect(x, y, w, 24f), FirstRaid.I.On, "  first raid: the rifle only, easier (off = the full setup)", st); if (fr != FirstRaid.I.On) FirstRaid.I.Set(fr); y += 30f; }
+            // WATCH-PLAY-1 step 2: the Watcher's raid (off = the raid as it was)
+            SwarmSleeper.WatcherRaid = GUI.Toggle(new Rect(x, y, w, 24f), SwarmSleeper.WatcherRaid, "  the Watcher's raid: a beat only calls it, its clock sends the waves (off = as before)", st); y += 28f;
+            if (SwarmSleeper.WatcherRaid && RaidClock.Ensure() is RaidClock rc && rc)
+            {
+                GUI.Label(new Rect(x, y, w, 24f), $"raid clock {(rc.Running ? "runs" : "stands")}   wave {rc.Wave} of {rc.Waves}   next in {(rc.NextWaveS < 0f ? "-" : rc.NextWaveS.ToString("0"))} s   sent {rc.Sent}", st); y += 28f;
+                if (GUI.Button(new Rect(x, y, 200f, 24f), rc.Running ? "stop it (as if free)" : "start it (as if found)")) { if (rc.Running) rc.End(); else rc.Begin(slp, rig.Host.Player.transform.position); } y += 28f;
+                rc.settings.speed = Mathf.Round(Row(ref y, x, w, "assault speed (1 = the table)", rc.settings.speed, 0.5f, 2f, "0.00") * 20f) / 20f;
+                rc.settings.size = Mathf.Round(Row(ref y, x, w, "assault size (1 = the table)", rc.settings.size, 0.25f, 2f, "0.00") * 20f) / 20f;
+            }
             S.wave.x = Mathf.Round(Row(ref y, x, w, "wave at the start", S.wave.x, 1f, 30f, "0"));
             S.wave.y = Mathf.Round(Row(ref y, x, w, "wave at the end", S.wave.y, 2f, 80f, "0"));
             S.thawS = Mathf.Round(Row(ref y, x, w, "thaw length, s", S.thawS, 60f, 600f, "0") / 10f) * 10f;
