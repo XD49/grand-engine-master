@@ -1,4 +1,34 @@
-# Check: WATCH-GAZE step 2, a core's beat calls the gaze
+# Check: WATCH-GAZE joined to the raid clock
+
+**PASS WITH NOTES.** The join follows SYS-WATCH-1, and the dimming fault is fixed. One explanation in the report cannot be right, and two claims need better proof.
+
+Checked at `1cf7b34f5`: the report, the whole code change, `RaidClock.cs`, and the fact files. Nothing was run. No new stills are in this sha.
+
+1. **The slow run (8.8 s, not 5) was not one long frame** (gap 2). The game adds at most 0.33 s for one frame (`TimeManager.asset`, Maximum Allowed Timestep), and these times are game time. So 3.8 s in "turning" took at least 12 frames. The cause is still open, in the moment that starts the raid. The new log line with the frame number will help.
+2. **Seed 3 has no fact file from after the bot fix.** The report says "Fixed; seeds 1 to 3 pass". `facts25_seed3.txt` and `facts24_seed3.txt` are last changed in the step before (`96fa37a13`), so nothing in this sha shows a new run. The new dimming line is there for seeds 1 and 2 only, as the report says.
+3. **The flash hold is shown by a number, not by a wave.** The bot reads the time to the next wave, then sets him free 0.2 s later. No run shows a wave that really came 10 s late.
+4. **Free, then found again, was not run with the raid joined.** The raid should go on where it stopped (SYS-WATCH-1). The clock's own gate showed that. The joined run ends before a second "found".
+5. **Small, by reading: the Insert test key starts the raid at wave 1 each time he is found.** It gives no sleeper, and the clock then begins from zero, round the place he stood. Good to know before anyone tests with it.
+6. **Small: the flash numbers differ.** The report says 14.4 to 24.2 s. The fact file says 14.0 to 23.8.
+
+My notes on step 2:
+- **1, dimming: closed.** 4 s into the wait the pool is at 1.00 and the dimming at 0.00. Other callers of the light keep the old behaviour.
+- **2 and 3, stills: open** until the new set comes. The caption text is right in the code.
+- **4, 5, 6: closed as notes.** The report names all three as gaps.
+- **8, the seed 3 failure: explained.** The old code had the wait behind a comment mark, as the report says. My number 7 was crouching, and that stays open.
+
+Holds up:
+- A beat makes no machine. Found starts wave 1 (2 machines). With the fire out, wave 2 (3 machines) comes after 22.0 s. Free stops the clock.
+- 10 machines alive at the end fits three waves: 2, 3 and 5.
+- The main switch is still off in the settings, so the first raid stays as he liked it. The crash world has its own switch, off.
+
+Not hooked yet, and the report says so: the last blast blinding the eye, and his death ending the raid. SYS-WATCH-1 asks for both. The build order has death in step 3, his first play, and the blast in step 4.
+
+For the Lead: the report names two rulings of yours, the edit in Coder 2's light and no raid clock at the crash site. I have no other source for them.
+
+---
+
+## Older check: WATCH-GAZE step 2, a core's beat calls the gaze
 
 **PASS WITH NOTES.** Accept the step. The old points 1, 2 and 4 are fixed, and 5 in the crash world. Point 3 is open.
 
