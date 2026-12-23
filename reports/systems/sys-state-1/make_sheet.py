@@ -10,21 +10,21 @@ def bl(ls,dot=COLD,z=28,step=44):
     for t in ls: E(61,y+15,71,y+25,dot); T(86,y,t,z); y+=step
 def X(x,y,z): L([(x,y),(x+z,y+z)],7,RED); L([(x+z,y),(x,y+z)],7,RED)
 T(40,26,"Every state he can be in",50,INK,True)
-y=P(40,96,"A proposal. My answer: eight signs. The rest he already sees somewhere else.",29,1000,DIM)+14
+y=P(40,96,"A proposal. My answer: eight signs. All go at the top, small, as you decided.",29,1000,DIM)+14
 R(30,y,1050,y+346,TILE); T(56,y+12,"The risks",32,RED,True); y+=60
-bl(("Eight signs are many to learn. They have no names on the screen.","Two changes to the layout you approved: questions 5 and 6.","Oiled does nothing by itself. It is only a warning.","Over 500 and out of breath is a trap: he must drop something.","The hot meal warms him, but its sign is not beside the number.","Wet can show no clock. It depends on the fire he finds."),RED); y+=36
+bl(("Eight signs are many to learn. They have no names on the screen.","Small signs at the top make the clocks of fed and oiled hard to read.","Oiled does nothing by itself. It is only a warning.","Over 500 and out of breath is a trap: he must drop something.","The hot meal warms him, but its sign is not near the number.","Wet can show no clock. It depends on the fire he finds."),RED); y+=36
 def row(k,name,c,a,b,e):
     global y
     R(30,y,1050,y+168,TILE); sign(k,50,y+32); T(178,y+12,name,33,c,True)
     T(178,y+58,a,27); T(178,y+92,b,27); T(178,y+126,e,27,DIM); y+=180
-H1("In the row, worst first")
+H1("About his body, worst first")
 row("burning","Burning",RED,"In a fire: up to 10 health a second.","Oiled and lit: 8 a second for 5 s, and it follows him.","Ends: step out. If oiled: dive in snow, or water.")
 row("frost","Frostbite",RED,"Warmth is empty. Health falls: 2.3 a second at -15.","Fire and food cannot heal him.","Ends: warm again. No lasting injury.")
 row("oiled","Oiled",INK,"He stood in an oil pool.","One touch of flame, or one spark, sets him on fire.","Ends: after 90 s. Water does not wash it off.")
 row("heavy","Too heavy",INK,"Over 500. No run, jump or dodge.","No stamina comes back. Climbing costs double.","Ends: at 500 or less.")
 row("fed","Fed, hot or cold",WARM,"Hot tin: +4 degrees, stamina and health, 90 s.","Cold tin: stamina and less health, no warmth, 45 s.","Ends: with its clock. Steam on the sign = hot.")
 y+=8
-H1("Beside the feels-like number")
+H1("They explain the feels-like number")
 row("wet","Wet",COLD,"River: -7.5 degrees. Fallen in a hole: -11.","Dry at a good fire: river 19 s, hole 28 s. In the open: minutes.","Ends: dry.")
 row("heated","Heated",WARM,"+8 degrees at a weak fire, +17 at a good one.","Stamina twice as fast. He heals. He dries.","Ends: away from the fire.")
 row("shelter","Sheltered",INK,"Half of the wind or more is blocked.","It only takes away the wind's cold. It gives no heat.","Ends: back in the wind.")
@@ -56,7 +56,7 @@ y+=18
 R(30,y,1050,y+176,TILE); y=P(56,y+16,"Never add: hunger, thirst, tiredness, bleeding, broken leg, poison, illness, too hot.",29,960,INK,True)
 P(56,y+6,"Each one is a chore with its own cure.",27,960,DIM); y+=86
 H1("To decide")
-for q,a in (("1. Does fire follow him only when he is oiled?","Yes. A dry man burns only while he stands in the fire, as today."),("2. Is frostbite over as soon as he is warm again?","Yes. It already costs health."),("3. May the \"out of breath\" sign go?","Yes, if the stamina glass also shows on the ground. You approved it for climbing only."),("4. Does oil on him wear off after 90 s, with nothing to wash it off?","Yes. It then matters for one fight, not a whole trip."),("5. May heated and sheltered move from the row to the number?","Yes. They explain the number. You approved them in the row."),("6. May bad signs come first in the row?","Yes. Danger is then always in the same corner. The price: fed moves when a bad sign appears.")):
+for q,a in (("1. Does fire follow him only when he is oiled?","Yes. A dry man burns only while he stands in the fire, as today."),("2. Is frostbite over as soon as he is warm again?","Yes. It already costs health."),("3. May the \"out of breath\" sign go?","Yes, if the stamina glass also shows on the ground. You approved it for climbing only."),("4. Does oil on him wear off after 90 s, with nothing to wash it off?","Yes. It then matters for one fight, not a whole trip.")):
     y=P(40,y,q,30,1000,INK,True); y=P(40,y,"My answer: "+a[0].lower()+a[1:],28,1000,DIM)+14
 P(40,y,"Signs: UI Designer, UI-TOP-2. Numbers: some from the game's code, some first tries; the page says which.",24,1000,DIM); y+=70
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-STATE-1_sheet.png"); print(y,H)

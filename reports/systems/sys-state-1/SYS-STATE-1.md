@@ -3,7 +3,9 @@
 Systems, 24 Dec 2026. A proposal. For the director, the UI Designer and the coders.
 Picture: `SYS-STATE-1_sheet.png`. Sums: `sums.py`. Signs in the picture are the UI Designer's (UI-TOP-2).
 
-**My answer: eight signs.** Five in the row, three beside the feels-like number. Everything else he already sees somewhere else.
+**My answer: eight signs.** Five are about his body. Three explain the feels-like number. Everything else he already sees somewhere else.
+
+**Decided by the director, 24 Dec:** all state signs go to the top of the screen, small. The bottom left keeps only the life and warmth bars. How they sit there is the UI Designer's next page (UI-TOP-3). This page only says which signs exist and what they do.
 
 How to read the "Source" column:
 - **Decided**: the director has said it.
@@ -13,9 +15,9 @@ How to read the "Source" column:
 ## 1. Cons first
 
 - **Eight signs are still many to learn.** They have no names on the screen (decided). Only the open pack explains them.
-- **Two things here change a layout the director approved.** The approved row is fed, heated, sheltered, bottom left. I move heated and sheltered to the number, and fed loses its fixed place. Questions 5 and 6 ask for it.
+- **Small signs make the clocks hard to read.** Only fed and oiled have one. At that size a shrinking edge may read better than numbers.
 - **Cutting "out of breath" needs more of the stamina glass.** The glass is approved for climbing only. It would have to show on the ground too. Question 3 asks for it.
-- **The hot meal changes the number, but its sign is not beside the number.** He can wonder where 4 degrees come from. Section 5 has the fix.
+- **The hot meal changes the number, but its sign is not one of the three near the number.** He can wonder where 4 degrees come from. Section 5 has the fix.
 - **Oiled does nothing by itself.** It is only a warning. If fire is rarely near, the sign is noise.
 - **Too heavy and out of breath together are a trap.** Over 500 no stamina comes back. So he stays out of breath until he drops something.
 - **Being on fire is new work.** Today the fire only hurts him while he stands in it.
@@ -25,13 +27,13 @@ How to read the "Source" column:
 
 Listed worst first. "On / off" uses two values, so a sign never flickers at the edge.
 
-| | Sign | Good or bad | Where | How he gets it | How it ends | Clock |
+| | Sign | Good or bad | About | How he gets it | How it ends | Clock |
 |---|---|---|---|---|---|---|
-| 1 | **Burning** | Bad, hurts | Row | Stands in a flame or on embers. Or he is oiled and touches a flame | Steps out. If oiled: burns out, a dive into snow, or water | No |
-| 2 | **Frostbite** | Bad, hurts | Row | Warmth is empty | Warmth is back at 5 of 100 | No |
-| 3 | **Oiled** | Bad, warning | Row | Stands in an unlit oil pool for 1 s | Wears off, or it burns away | Yes, 90 s |
-| 4 | **Too heavy** | Bad, slows | Row | Pack over 500 | Pack at 500 or less | No |
-| 5 | **Fed** (cold or hot) | Good | Row | Eats | Time runs out | Yes, by the food |
+| 1 | **Burning** | Bad, hurts | Body | Stands in a flame or on embers. Or he is oiled and touches a flame | Steps out. If oiled: burns out, a dive into snow, or water | No |
+| 2 | **Frostbite** | Bad, hurts | Body | Warmth is empty | Warmth is back at 5 of 100 | No |
+| 3 | **Oiled** | Bad, warning | Body | Stands in an unlit oil pool for 1 s | Wears off, or it burns away | Yes, 90 s |
+| 4 | **Too heavy** | Bad, slows | Body | Pack over 500 | Pack at 500 or less | No |
+| 5 | **Fed** (cold or hot) | Good | Body | Eats | Time runs out | Yes, by the food |
 | 6 | **Wet** | Bad, colder | Number | Wades or falls in water. On at 10% wet | Dries. Off at 5% | No |
 | 7 | **Heated** | Good | Number | A fire gives him 5 degrees or more | Under 4 degrees | No |
 | 8 | **Sheltered** | Good | Number | Half of the wind is blocked where he stands | Under 40% blocked | No |
@@ -81,8 +83,8 @@ Listed worst first. "On / off" uses two values, so a sign never flickers at the 
 
 ## 5. Which ones explain the feels-like number
 
-- Wet, heated and sheltered change the number, so they stand beside it.
-- The hot meal changes it too, but it has a clock, so it stays in the row.
+- Wet, heated and sheltered change the number, so they should be the signs nearest to it.
+- The hot meal changes it too, but it has a clock, so it stays with the body signs.
 - **The fix: the open pack shows the number as a sum.** For example:
 
 | Air | Wind | Fire | Hot meal | Wet | Feels like |
@@ -120,8 +122,8 @@ One rule: **a thing is told in one place only.**
 
 ## 7. For the UI Designer
 
-- The row holds five at most, so it never reaches your limit of six.
-- The order of danger is the order of the table in section 2.
+- At most eight signs at once: five about the body, three about the number.
+- The order of danger is the order of the table in section 2. My proposal: bad signs come first, so danger is always in the same place.
 - Your oil time was 1:35. Mine is 90 s, so 1:30 at the start.
 - Your burning text says "Lie in the snow". The key that does it is the dive.
 - "Frostbite" needs no other name if question 2 gets a yes.
@@ -152,8 +154,6 @@ One rule: **a thing is told in one place only.**
 2. **Is frostbite over as soon as he is warm again?** My answer: yes. It already costs health. A lasting injury would punish him twice.
 3. **May the "out of breath" sign go?** My answer: yes, if the stamina glass also shows on the ground. You approved it for climbing only. It would show whenever his stamina is not full. If you want it for climbing only, the sign must stay.
 4. **Does oil on him wear off after 90 s, and nothing washes it off?** My answer: yes. Then stepping in oil matters for one fight, not for a whole trip.
-5. **May heated and sheltered move from the row to the feels-like number?** My answer: yes. They explain the number. You approved them in the row, bottom left.
-6. **May bad signs come first in the row?** My answer: yes. The danger is then always in the same corner. The price: fed moves to the right when a bad sign appears.
 
 ## 10. Not checked
 
