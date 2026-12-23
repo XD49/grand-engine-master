@@ -1,7 +1,7 @@
 # LD-GEN-2: three seed maps from the generator's own data (net 9.8 m cells). LDGEN2_DATA=<dump folder> python maps.py <outdir>
 import sys; from routes import *; from PIL import Image, ImageDraw, ImageFont
 F=lambda n,b=False: ImageFont.truetype('C:/Windows/Fonts/'+('segoeuib' if b else 'segoeui')+'.ttf',n)
-OUT=sys.argv[1]; SZ=1040; PAD=20; BG=(228,230,232); INK=(28,30,34)
+OUT=(sys.argv+['.'])[1]; SZ=1040; PAD=20; BG=(228,230,232); INK=(28,30,34)
 def shade(d):
     gz,gx=np.gradient(d['H'],d['cell']); n=1/np.sqrt(1+gx**2+gz**2); L=np.clip((-gx*-.6+gz*.6+.55)*n,0,1.2); return .45+.45*L
 def rgb(g): return np.repeat((np.clip(g,0,1)*255)[...,None],3,2)

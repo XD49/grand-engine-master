@@ -62,4 +62,4 @@ def run():
     d,p=P[1]; q=p['q']; o=M_.OUT
     sheet('First sleeper and first scout',[f"Seed 1, round the crash. The land is real data, 9.8 m a cell. North is up.",f"The sleeper is {q['D']:.0f} m from the crash. Rings: the crash field, and 200 m (a shot is heard)."],[(big(d,p),'1. Where they are',leg),(close(d,p),'2. The sleeper place, close up',[('dash',INK,'57 m: one sprint, ankle-deep'),('line',(20,20,24),'His run to cover'),('line',SC,'First waves, 40-55 m out'),('box',(75,80,88),'Hidden from the Watcher')])],f'{o}/crash4_seed1.png')
     sheet('The same rules on two more lands',['Same marks as on the seed 1 page. The script picked these places, not a person.','Seed 2 has the weakest place: see the page text.'],[(big(*P[s]),f"Seed {s}: sleeper {P[s][1]['q']['D']:.0f} m out, cover {P[s][1]['hide'][2]:.0f} m away",leg) for s in(2,3)],f'{o}/crash4_seeds2_3.png')
-run()
+if __name__=="__main__": run()
