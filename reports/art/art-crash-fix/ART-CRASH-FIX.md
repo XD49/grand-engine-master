@@ -25,6 +25,8 @@ Sheet: `ART-CRASH-FIX_sheet.png`. New file: `ArtSource/Levels/CrashSite/v02b_fac
 3. No code change is needed. `BothSides()` in `CrashWatchRig.cs` can stay. It is for rays and shelter, not for drawing.
 4. Look at: each hull from outside, the floor inside each hull, and the snow banks.
 5. Run the hull shelter check again. The colliders use the same mesh.
+6. Test the snow banks too, not only their look. A bank he can stand on gets its collider from this mesh (`CrashWatchRig.cs` line 299 on `survival/one-1`), and it is not made two-sided like the hulls. Walk on them, shoot at them and climb them.
+7. Run the playground yard's checks again. `PlaygroundYard.cs` line 81 loads the same model.
 
 ## For the Level Designer
 `tools/blender/make_ld_crashsite_v02.py` still has the fault, in `fuselage()` and `ridge()`. I did not change the script. If it is run again, run `flip_faces.py` after it.
