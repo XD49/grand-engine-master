@@ -123,7 +123,7 @@ namespace GE.Survival.Camp
             if (b.Cap) b.Cap.gameObject.SetActive(false); if (b.Look) b.Look.sharedMaterial = searched;
             int got = 0; for (int i = 0; i < b.Scraps; i++) if (inv && inv.Inv != null && inv.Inv.Add("scrap", "scrap") >= 0) got++;
             Sfx.Play("pickup_rustle", b.At, 1f, 0.8f);
-            if (rig) rig.Say(got > 0 ? $"cloth scraps x{got} (the bench makes clothes of {S.scrapsForClothes})" : "no room in the pack for the cloth", 4f);
+            if (rig) rig.Say(got > 0 ? $"cloth scrap x{got} (the bench makes clothes of {S.scrapsForClothes})" : "no room in the pack for the cloth", 4f);
             PlayLog.Note($"corpse searched at {b.At.x:0},{b.At.z:0}");
             return got;
         }
@@ -133,7 +133,7 @@ namespace GE.Survival.Camp
         {
             if (ClothesOn) return "CLOTHES   worn\n\n";
             int c = inv && inv.Inv != null ? inv.Inv.CountOf("scrap") : 0;
-            return c >= S.scrapsForClothes ? $"CLOTHES   cloth scraps {c} / {S.scrapsForClothes}   READY: F here makes them\n\n" : $"CLOTHES   cloth scraps {c} / {S.scrapsForClothes} (from the frozen soldiers)\n\n";
+            return c >= S.scrapsForClothes ? $"CLOTHES   cloth scrap {c} / {S.scrapsForClothes}   READY: F here makes them\n\n" : $"CLOTHES   cloth scrap {c} / {S.scrapsForClothes} (from the frozen soldiers)\n\n";
         }
         public bool MakeClothes()
         {

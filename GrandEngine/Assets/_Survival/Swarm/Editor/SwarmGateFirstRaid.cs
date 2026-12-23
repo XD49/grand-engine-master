@@ -222,7 +222,10 @@ namespace GE.Survival.Swarm.EditorTools
         }
         static float RigUp() => SwarmRig.ThrowFlightS + SwarmSleeper.All[0].settings.blastDownS + 0.4f;
         // PULSE-1: the bot siege with the last pulse blast switched off (the same gate, the switch off for this run)
-        public static void SiegeGateBlastOff() { SwarmSleeper.GateBlastOff = true; GE.Survival.Loop.EditorTools.LoopTools.SiegeGate(); }
+        public static void SiegeGateBlastOff() { BlastOffNextPlay(); GE.Survival.Loop.EditorTools.LoopTools.SiegeGate(); }
+        // for ONE Play: set once in Play (the reset at its start clears one set before it), then the handler takes itself off, so the next Play has its blast (AUDIT-STATICS-1 F12)
+        static void BlastOffNextPlay() { EditorApplication.playModeStateChanged -= BlastOffOnce; EditorApplication.playModeStateChanged += BlastOffOnce; }
+        static void BlastOffOnce(PlayModeStateChange s) { if (s != PlayModeStateChange.EnteredPlayMode) return; EditorApplication.playModeStateChanged -= BlastOffOnce; SwarmSleeper.GateBlastOff = true; }
         static string V(Vector3 v) => $"({v.x:0.00}, {v.y:0.00}, {v.z:0.00})";
         static IEnumerator RunLook()
         {
