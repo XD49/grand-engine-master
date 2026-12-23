@@ -34,17 +34,20 @@ namespace GE.Survival.WatchBeam.EditorTools
         static TerrainOne T; static OneRig O; static CrashWatchRig R; static WatchBeamRig B => WatchBeamRig.I;
         public static void ProbeAndQuit()
         {
-            dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/watchbeam/")); Directory.CreateDirectory(dir); File.WriteAllText(dir + "facts.txt", "");
+            wkHold = null; CrashWatchRig.HideBeam = true; dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/watchbeam/")); Directory.CreateDirectory(dir); File.WriteAllText(dir + "facts.txt", "");
             CwTools.Prepare(); CrashWatchRig.ForceOn = true; WatchBeamRig.ForceOn = true; var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = 1; // in memory only
-            EditorSceneManager.OpenScene(ScenePath); running = true; jobs.Clear(); jobs.Push(Run()); t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+            EditorSceneManager.OpenScene(ScenePath); running = true; jobs.Clear(); jobs.Push(System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-wbDim") >= 0 ? RunDim() : Run()); t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
-        static void Done(int code) { running = false; EditorApplication.update -= Step; LoopSceneTools.Land().seed = seedWas; CrashWatchRig.ForceOn = WatchBeamRig.ForceOn = false; WatchBeamRig.ProbeFog = null; Say("exit " + code); EditorApplication.Exit(code); }
+        static void Done(int code) { running = false; EditorApplication.update -= Step; LoopSceneTools.Land().seed = seedWas; CrashWatchRig.ForceOn = WatchBeamRig.ForceOn = false; WatchBeamRig.ProbeFog = null; CrashWatchRig.HideBeam = false; Say("exit " + code); EditorApplication.Exit(code); }
         static void Step()
         {
             if (!running) return; if (EditorApplication.timeSinceStartup - t0 > 1200) { Say("TIMEOUT"); Done(2); return; } if (!EditorApplication.isPlaying || jobs.Count == 0) return;
-            try { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); } catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
+            Warm(); try { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); } catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static void Say(string s) { Debug.Log("WBPROBE " + s); File.AppendAllText(dir + "facts.txt", s + "\n"); }
+        static float warm = 100f; // the cold drains the screen's colour (ColdBody): held warm for the stills, but for one
+        static WeatherKind? wkHold; // the world changes the weather again within seconds
+        static void Warm() { if (wkHold.HasValue && O && O.Snow && O.Snow.Weather != null && O.Snow.Weather.Kind != wkHold.Value) O.Snow.SetWeatherNow(wkHold.Value); var cb = Object.FindAnyObjectByType<ColdBody>(); if (cb) { cb.Hold = true; cb.Warmth = warm; cb.Health = 100f; } }
         static IEnumerator Seconds(float s) { float u = Time.time + s; while (Time.time < u) yield return null; }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         static Vector3 Ground(Vector3 p) { p.y = T.Gen.Height(p.x, p.z); return p; }
@@ -52,7 +55,7 @@ namespace GE.Survival.WatchBeam.EditorTools
         static IEnumerator Weather(string kind)
         {
             var c = O.DaySettings.clock; T.SetFog(fog0); WatchBeamRig.ProbeFog = null; float h = kind.StartsWith("night") ? 0f : 13f; var wk = kind == "day" ? WeatherKind.Clear : kind.EndsWith("blizzard") ? WeatherKind.Blizzard : WeatherKind.Calm;
-            float t = Time.time, hold = wk == WeatherKind.Blizzard ? 12f : 6f; O.Clock.Set(CrashWatchRig.HourToT(c, h));
+            wkHold = wk; float t = Time.time, hold = wk == WeatherKind.Blizzard ? 12f : 6f; O.Clock.Set(CrashWatchRig.HourToT(c, h));
             while (Time.time - t < hold) { if (O.Snow.Weather.Kind != wk) O.Snow.SetWeatherNow(wk); yield return null; }
             // this scene's own blizzard does not white out here (by day never; at night after the calm dusk minutes): its approved numbers forced
             if (kind == "blizzard") WatchBeamRig.ProbeFog = () => { RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 1f; RenderSettings.fogEndDistance = 14f; };
@@ -83,40 +86,83 @@ namespace GE.Survival.WatchBeam.EditorTools
             cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(tex); foreach (var g in extra) Object.DestroyImmediate(g); if (fc) fc.enabled = true; ms[0].Sort(); ms[1].Sort(); double a = ms[0][ms[0].Count / 2], b = ms[1][ms[1].Count / 2];
             Say($"COST {name} {w}x{h}: frame {a:0.00} ms with one light, {b:0.00} ms with {N} more -> {(b - a) / N:0.000} ms for one light (median of 40, wall clock with a GPU read-back)");
         }
+        // the director's stills: 3 / 6 / 12 m, the four colours, the day's dimming off and on, the fade in frames. He stands in the light by
+        // the panel's own test switch (nobody calls Set). Brightness read off the stills (0..255, mean of a patch)
+        static float Patch(Color32[] p, float x0, float x1, float y0, float y1) { double s = 0; int n = 0; for (int y = (int)(y0 * 720); y < (int)(y1 * 720); y++) for (int x = (int)(x0 * 1280); x < (int)(x1 * 1280); x++) { var c = p[y * 1280 + x]; s += 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; n++; } return (float)(s / n); }
+        static IEnumerator RunDim()
+        {
+            float t = Time.time; T = null;
+            while (Time.time - t < 300f) { T = Object.FindAnyObjectByType<TerrainOne>(); O = Object.FindAnyObjectByType<OneRig>(); R = CrashWatchRig.I; var n = Object.FindAnyObjectByType<NightScene>(); if (T && T.Ready && O && O.Ready && n && n.Done && R && R.Built && R.CrashLaid) break; yield return null; }
+            if (!R || !R.Built || !B) { Say("did not come up"); Done(2); yield break; }
+            yield return Seconds(3f); fog0 = T.FogMode; var S = B.S; var sp = R.SpawnAt; var toEye = Flat(R.EyeAt - sp).normalized; var side = Vector3.Cross(Vector3.up, toEye); float a0 = S.foundDim;
+            Vector3 land = sp; float best = 1e9f; for (int a = 0; a < 36; a++) for (float d = 90f; d <= 220f; d += 26f) { var p = Ground(sp + Quaternion.Euler(0f, a * 10f, 0f) * Vector3.forward * d); float s = T.Gen.SlopeDeg(p.x, p.z, 30f) + T.Gen.SlopeDeg(p.x, p.z, 8f); if (s < best && R.Sight(p + Vector3.up * 2f, R.EyeAt, out _)) { best = s; land = p; } }
+            O.Move.Place(land, Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg); yield return Seconds(10f); var feet = T.Player.transform.position; land = feet; WatchBeamRig.Release(); S.onHim = true; var fc = T.Camera;
+            Vector3 cam = feet - side * 5f + Vector3.up * 2.6f, look = feet + side * 6f + Vector3.up * 1.2f, wide = feet - side * 20f + Vector3.up * 11f;
+            Say($"he stands {Vector3.Distance(R.EyeAt, feet):0} m from the eye, the beam comes in at {Mathf.Asin(-(land - R.EyeAt).normalized.y) * Mathf.Rad2Deg:0} deg");
+            foreach (var k in new[] { "day", "night" })
+            {
+                yield return Weather(k); if (fc) fc.enabled = false;
+                IEnumerator Shot(string name) { yield return Seconds(1.5f); var px = Grab(cam, look, name); Say($"{name}: light {(B.LandAt - T.Player.transform.position).magnitude:0.00} m from his feet, found {B.Found:0.00}, view x{B.DimNow:0.00}; mean brightness: ground by him {Patch(px, 0.56f, 0.66f, 0.22f, 0.34f):0}, far snow {Patch(px, 0.3f, 0.7f, 0.72f, 0.8f):0}, sky {Patch(px, 0.55f, 0.8f, 0.9f, 0.99f):0}"); }
+                S.pick = BeamColour.Yellow; foreach (float r in new[] { 3f, 6f, 12f }) { S.radiusM = r; yield return Shot($"r{r:00}_{k}_play"); Grab(wide, feet, $"r{r:00}_{k}_wide"); }
+                S.radiusM = 6f; foreach (BeamColour c in System.Enum.GetValues(typeof(BeamColour))) { S.pick = c; yield return Shot($"c_{k}_{c}"); Grab(wide, feet, $"c_{k}_{c}_wide"); }
+                S.pick = BeamColour.Yellow; if (k == "day") { foreach (var (v, fd) in new[] { ("off", 0f), ("on45", 0.45f), ("on65", 0.65f) }) { S.foundDim = fd; yield return Shot("dim_" + v); } S.foundDim = a0; }
+                yield return Cost($"on him, 6 m, {k}, dimming {(k == "day" ? "on" : "off")}", 1920, 1080, cam, look, () => { }); yield return Cost($"on him, 6 m, {k}, dimming {(k == "day" ? "on" : "off")}", 2560, 1440, cam, look, () => { });
+                if (fc) fc.enabled = true;
+            }
+            yield return Weather("day");
+            {   // the fade as frames: the light comes onto him, then leaves (a fixed 0.02 s a frame while it is filmed)
+                if (fc) fc.enabled = false; float dt0 = Time.captureDeltaTime; void On() => WatchBeamRig.Set(R.EyeAt, land, S.radiusM * 2f, S.Colour, 1f); void Off() => WatchBeamRig.Set(R.EyeAt, land + side * 40f, S.radiusM * 2f, S.Colour, 1f);
+                Off(); yield return Seconds(S.foundOutS + 1f); Time.captureDeltaTime = 0.02f; yield return null; Grab(cam, look, "fade_in_0"); Say($"fade in, frame 0: the light is not on him yet, view x{B.DimNow:0.00}"); float s0 = Time.time;
+                for (int f = 1; f <= 3; f++) { while (B.Found < f / 3f - 0.001f) { On(); yield return null; } Grab(cam, look, $"fade_in_{f}"); Say($"fade in, frame {f}: {Time.time - s0:0.00} s after the light reached him, view x{B.DimNow:0.00}"); }
+                s0 = Time.time; for (int f = 1; f <= 3; f++) { while (B.Found > 1f - f / 3f + 0.001f) { Off(); yield return null; } Grab(cam, look, $"fade_out_{f}"); Say($"fade out, frame {f}: {Time.time - s0:0.00} s after the light left him, view x{B.DimNow:0.00}"); }
+                Time.captureDeltaTime = dt0; if (fc) fc.enabled = true;
+            }
+            // how far the small pool still reads: the light stays at one place, he stands off
+            foreach (float d in new[] { 50f, 300f })
+            {
+                Vector3 st = land; bool ok = false; for (float m = 1f; m <= 1.21f && !ok; m += 0.1f) for (int a = 0; a < 48 && !ok; a++) { var p = Ground(land + Quaternion.Euler(0f, a * 7.5f, 0f) * side * d * m); if (T.Gen.SlopeDeg(p.x, p.z, 6f) < 14f && R.Sight(p + Vector3.up * 2.6f, land + Vector3.up, out _)) { st = p; ok = true; } }
+                if (!ok) { Say($"{d:0} m: no clear line"); continue; } var f2 = Flat(land - st).normalized; O.Move.Place(st, Mathf.Atan2(f2.x, f2.z) * Mathf.Rad2Deg); yield return Seconds(12f); st = T.Player.transform.position; Say($"he stands {Vector3.Distance(st, land):0} m from the light");
+                foreach (var k in new[] { "day", "night" }) { yield return Weather(k); yield return Pair($"far{d:000}_{k}", st - f2 * 5f + Vector3.up * 2.6f, land, () => WatchBeamRig.Set(R.EyeAt, land, S.radiusM * 2f, S.Colour, 1f), $"the 6 m pool from {d:0} m, {k}"); }
+            }
+            Done(0);
+        }
         static IEnumerator Run()
         {
             float t = Time.time; T = null;
             while (Time.time - t < 300f) { T = Object.FindAnyObjectByType<TerrainOne>(); O = Object.FindAnyObjectByType<OneRig>(); R = CrashWatchRig.I; var n = Object.FindAnyObjectByType<NightScene>(); if (T && T.Ready && O && O.Ready && n && n.Done && R && R.Built && R.CrashLaid) break; yield return null; }
             if (!R || !R.Built || !B) { Say($"did not come up: watcher {(R ? "yes" : "no")}, light {(B ? "yes" : "no")}"); Done(2); yield break; }
             yield return Seconds(3f); fog0 = T.FogMode; var S = B.S; var sp = R.SpawnAt; var toEye = Flat(R.EyeAt - sp).normalized;
-            Say($"seed {T.Seed}; eye {R.EyeAt.y - sp.y:0} m above the crash site, {Vector3.Distance(R.EyeAt, sp):0} m away; light {S.widthM:0} m wide; {SystemInfo.graphicsDeviceName}");
+            Say($"seed {T.Seed}; eye {R.EyeAt.y - sp.y:0} m above the crash site, {Vector3.Distance(R.EyeAt, sp):0} m away; light {S.radiusM:0} m radius; {SystemInfo.graphicsDeviceName}");
             // a flat open place 90 to 220 m from the crash site, in the eye's sight
             Vector3 land = sp; float best = 1e9f; for (int a = 0; a < 36; a++) for (float d = 90f; d <= 220f; d += 26f) { var p = Ground(sp + Quaternion.Euler(0f, a * 10f, 0f) * Vector3.forward * d); float s = T.Gen.SlopeDeg(p.x, p.z, 30f) + T.Gen.SlopeDeg(p.x, p.z, 8f); if (s < best && R.Sight(p + Vector3.up * 2f, R.EyeAt, out _)) { best = s; land = p; } }
             Say($"the light lands {Flat(land - sp).magnitude:0} m from the crash site, slope sum {best:0} deg");
-            System.Action aim = () => WatchBeamRig.Set(R.EyeAt, land, S.widthM, S.colour, 1f), aside = () => WatchBeamRig.Set(R.EyeAt, land + Vector3.Cross(Vector3.up, toEye) * 60f, S.widthM, S.colour, 1f);
+            System.Action aim = () => WatchBeamRig.Set(R.EyeAt, land, S.radiusM * 2f, S.Colour, 1f), aside = () => WatchBeamRig.Set(R.EyeAt, land + Vector3.Cross(Vector3.up, toEye) * 60f, S.radiusM * 2f, S.Colour, 1f);
             var kinds = new[] { "day", "fog", "night", "blizzard", "nightblizzard" };
             foreach (float d in new[] { 5f, 50f, 300f, 1000f })
             {   // he stands on flat ground that far from the light with a clear line to it; the camera is behind him, as in play
                 var side = Vector3.Cross(Vector3.up, toEye); var tries = new List<Vector3>();
                 if (d < 10f) tries.Add(land);
-                else for (float m = 1f; m <= 1.21f; m += 0.1f) for (int a = 0; a < 48; a++) { var p = Ground(land + Quaternion.Euler(0f, a * 7.5f, 0f) * side * d * m); if (T.Gen.SlopeDeg(p.x, p.z, 6f) < 12f && R.Sight(p + Vector3.up * 2.6f, land + Vector3.up * 1f, out _)) tries.Add(p); }
+                else for (float m = 1f; m <= (d > 900f ? 1.31f : 1.21f); m += 0.1f) for (int a = 0; a < 48; a++) { var p = Ground(land + Quaternion.Euler(0f, a * 7.5f, 0f) * side * d * m); if (T.Gen.SlopeDeg(p.x, p.z, 6f) < (d > 900f ? 28f : 12f) && R.Sight(p + Vector3.up * 2.6f, land + Vector3.up * 1f, out _)) tries.Add(p); }
                 Vector3 feet = sp; bool ok = false; int tried = 0;
                 foreach (var p in tries) { if (tried++ >= 4) break; var to = d < 10f ? side : Flat(land - p); O.Move.Place(p, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg); yield return Seconds(12f); feet = T.Player.transform.position; if (Flat(feet - p).magnitude < 15f) { ok = true; break; } }
+                bool there = ok; if (!ok && tries.Count > 0) { feet = tries[0]; ok = true; Say($"{d:0} m: he did not stay at the {tried} places tried: the camera alone stands there"); }
                 if (!ok) { Say($"--- {d:0} m: NO STILL: {tries.Count} flat places with a clear line, he did not stay at the {tried} tried"); continue; }
                 var fwd = d < 10f ? side : Flat(land - feet).normalized; var cam = feet - fwd * 5f + Vector3.up * 2.6f; var look = d < 10f ? feet + Vector3.up * 1f : land + Vector3.up;
-                Say($"--- {d:0} m: he stands {Flat(feet - land).magnitude:0} m from the middle of the light, the camera 5 m behind him, 2.6 m up ({tries.Count} places had a clear line)");
+                Say($"--- {d:0} m: {(there ? "he stands" : "the place is")} {Flat(feet - land).magnitude:0} m from the middle of the light, the camera 5 m behind, 2.6 m up ({tries.Count} places had a clear line)");
                 foreach (var k in kinds)
                 {
                     yield return Weather(k); yield return Pair($"{d:0000}m_{k}", cam, look, aim, $"{d:0} m, {k}");
+                    if (d < 10f && k == "fog") { warm = 25f; yield return Seconds(4f); yield return Pair("0005m_fog_freezing", cam, look, aim, "he is at 25 warmth: the cold takes the screen's colour"); warm = 100f; yield return Seconds(4f); }
                     if (d < 10f && (k == "fog" || k == "night")) yield return Pair($"0005m_{k}_outside", cam, look, aside, $"he stands outside the light, {k}");
                     if (d < 10f && (k == "fog" || k == "blizzard")) { yield return Cost("inside the light, " + k, 1920, 1080, cam, look, aim); yield return Cost("inside the light, " + k, 2560, 1440, cam, look, aim); }
+                    if (d == 50f && k == "night") yield return Cost("from 50 m, night", 1920, 1080, cam, look, aim); if (d < 10f && k == "night") { yield return Cost("inside the light, night", 1920, 1080, cam, look, aim); yield return Cost("inside the light, night", 2560, 1440, cam, look, aim); }
                     if (d == 50f && k == "fog") yield return Cost("from 50 m, fog", 1920, 1080, cam, look, aim);
                 }
             }
             // the known gap: no shadow yet. The wreck in the light, and the search beam's own landing (nobody calls Set)
-            O.Move.Place(sp, 0f); yield return Seconds(12f); yield return Weather("fog"); var wc = Ground(sp + Vector3.Cross(Vector3.up, toEye) * 26f) + Vector3.up * 4f; System.Action wreck = () => WatchBeamRig.Set(R.EyeAt, sp, S.widthM, S.colour, 1f);
+            O.Move.Place(sp, 0f); yield return Seconds(12f); yield return Weather("fog"); var wc = Ground(sp + Vector3.Cross(Vector3.up, toEye) * 26f) + Vector3.up * 4f; System.Action wreck = () => WatchBeamRig.Set(R.EyeAt, sp, S.radiusM * 2f, S.Colour, 1f);
             yield return Pair("wreck_fog", wc, sp + Vector3.up * 2f, wreck, "the wreck in the light, day fog (no shadow behind it yet)"); yield return Weather("night"); yield return Pair("wreck_night", wc, sp + Vector3.up * 2f, wreck, "the wreck in the light, night");
-            WatchBeamRig.Release(); yield return Seconds(1f); float keep = R.S.beamLandGlow; Say($"following the search beam: lands {(R.BeamLands ? "yes" : "no")}, the light is {Vector3.Distance(B.LandAt, R.BeamLandAt):0.00} m from its landing point, strength {B.Strength:0.0}; old glow slider {keep:0.00}, ribbon end {R.S.beamEndWidthM:0} m (asset: {R.Defaults.beamLandGlow:0.00}, {R.Defaults.beamEndWidthM:0} m)");
+            CrashWatchRig.HideBeam = false; WatchBeamRig.Release(); yield return Seconds(1f); float keep = R.S.beamLandGlow; Say($"following the search beam: lands {(R.BeamLands ? "yes" : "no")}, the light is {Vector3.Distance(B.LandAt, R.BeamLandAt):0.00} m from its landing point, strength {B.Strength:0.0}; old glow slider {keep:0.00}, ribbon end {R.S.beamEndWidthM:0} m (asset: {R.Defaults.beamLandGlow:0.00}, {R.Defaults.beamEndWidthM:0} m)");
             var e = sp + Vector3.up * 3f; if (T.Camera) T.Camera.enabled = false; yield return null; Grab(e, B.LandAt, "search_night_on"); Done(0);
         }
     }

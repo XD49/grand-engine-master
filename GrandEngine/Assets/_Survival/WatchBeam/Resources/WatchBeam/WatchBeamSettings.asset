@@ -13,20 +13,30 @@ MonoBehaviour:
   m_Name: WatchBeamSettings
   m_EditorClassIdentifier: GE.Survival.WatchBeam::GE.Survival.WatchBeam.WatchBeamSettings
   on: 0
-  widthM: 50
-  colour: {r: 1, g: 0.62, b: 0.2, a: 1}
+  radiusM: 6
+  onHim: 0
+  pick: 1
+  white: {r: 0.86, g: 0.93, b: 1, a: 1}
+  yellow: {r: 1, g: 0.62, b: 0.2, a: 1}
+  orange: {r: 1, g: 0.3333, b: 0.0917, a: 1}
+  blue: {r: 0.22, g: 0.5, b: 1, a: 1}
   edge: 0.3
   dayTint: 0.75
   daySurround: 0.35
   surroundReach: 1.7
+  dayGain: 1.2
   dayLift: 0.45
   nightLight: 0.5
   backShare: 0.25
+  foundDim: 0.45
+  foundInS: 0.8
+  foundOutS: 2.5
   cutDay: 0.6
   cutNight: 0.6
   airDay: 0.1
   airNight: 0.12
   airBlizzard: 0.55
+  airFar: 3
   airUpM: 200
   oldGlowKeep: 0.15
   ribbonFits: 0

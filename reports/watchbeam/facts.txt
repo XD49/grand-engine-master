@@ -1,0 +1,36 @@
+he stands 2315 m from the eye, the beam comes in at 29 deg
+r03_day_play: light 0.00 m from his feet, found 1.00, view x0.55; mean brightness: ground by him 178, far snow 121, sky 107
+r06_day_play: light 0.00 m from his feet, found 1.00, view x0.55; mean brightness: ground by him 180, far snow 122, sky 107
+r12_day_play: light 0.00 m from his feet, found 1.00, view x0.55; mean brightness: ground by him 180, far snow 129, sky 112
+c_day_White: light 0.00 m from his feet, found 1.00, view x0.55; mean brightness: ground by him 198, far snow 123, sky 106
+c_day_Yellow: light 0.00 m from his feet, found 1.00, view x0.55; mean brightness: ground by him 180, far snow 122, sky 106
+c_day_Orange: light 0.00 m from his feet, found 1.00, view x0.55; mean brightness: ground by him 162, far snow 122, sky 106
+c_day_Blue: light 0.00 m from his feet, found 1.00, view x0.55; mean brightness: ground by him 169, far snow 122, sky 106
+dim_off: light 0.00 m from his feet, found 1.00, view x1.00; mean brightness: ground by him 181, far snow 169, sky 152
+dim_on45: light 0.00 m from his feet, found 1.00, view x0.55; mean brightness: ground by him 180, far snow 122, sky 106
+dim_on65: light 0.00 m from his feet, found 1.00, view x0.35; mean brightness: ground by him 180, far snow 92, sky 78
+COST on him, 6 m, day, dimming on 1920x1080: frame 5.99 ms with one light, 11.02 ms with 20 more -> 0.252 ms for one light (median of 40, wall clock with a GPU read-back)
+COST on him, 6 m, day, dimming on 2560x1440: frame 6.87 ms with one light, 15.58 ms with 20 more -> 0.435 ms for one light (median of 40, wall clock with a GPU read-back)
+r03_night_play: light 0.00 m from his feet, found 1.00, view x1.00; mean brightness: ground by him 130, far snow 27, sky 29
+r06_night_play: light 0.00 m from his feet, found 1.00, view x1.00; mean brightness: ground by him 135, far snow 29, sky 29
+r12_night_play: light 0.00 m from his feet, found 1.00, view x1.00; mean brightness: ground by him 135, far snow 40, sky 36
+c_night_White: light 0.00 m from his feet, found 1.00, view x1.00; mean brightness: ground by him 159, far snow 30, sky 29
+c_night_Yellow: light 0.00 m from his feet, found 1.00, view x1.00; mean brightness: ground by him 135, far snow 29, sky 29
+c_night_Orange: light 0.00 m from his feet, found 1.00, view x1.00; mean brightness: ground by him 103, far snow 29, sky 29
+c_night_Blue: light 0.00 m from his feet, found 1.00, view x1.00; mean brightness: ground by him 110, far snow 29, sky 29
+COST on him, 6 m, night, dimming off 1920x1080: frame 7.59 ms with one light, 11.56 ms with 20 more -> 0.198 ms for one light (median of 40, wall clock with a GPU read-back)
+COST on him, 6 m, night, dimming off 2560x1440: frame 6.42 ms with one light, 12.02 ms with 20 more -> 0.280 ms for one light (median of 40, wall clock with a GPU read-back)
+fade in, frame 0: the light is not on him yet, view x1.00
+fade in, frame 1: 0.28 s after the light reached him, view x0.87
+fade in, frame 2: 0.54 s after the light reached him, view x0.66
+fade in, frame 3: 0.80 s after the light reached him, view x0.55
+fade out, frame 1: 0.84 s after the light left him, view x0.67
+fade out, frame 2: 1.68 s after the light left him, view x0.89
+fade out, frame 3: 2.50 s after the light left him, view x1.00
+he stands 50 m from the light
+far050_day: the 6 m pool from 50 m, day; pixels changed by more than 6/255: 2.7% (flakes and fire count too), strongest 130; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.23
+far050_night: the 6 m pool from 50 m, night; pixels changed by more than 6/255: 3.7% (flakes and fire count too), strongest 110; day 0.00, blizzard 0.00, fog share at 18 m 0.56, at the light 1.00
+he stands 301 m from the light
+far300_day: the 6 m pool from 300 m, day; pixels changed by more than 6/255: 0.4% (flakes and fire count too), strongest 132; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.98
+far300_night: the 6 m pool from 300 m, night; pixels changed by more than 6/255: 0.4% (flakes and fire count too), strongest 73; day 0.00, blizzard 0.00, fog share at 18 m 0.56, at the light 1.00
+exit 0
