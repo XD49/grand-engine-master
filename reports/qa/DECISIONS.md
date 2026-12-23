@@ -123,7 +123,7 @@ I read the newest files in full. For older files I read the description and the 
 | The flash stuns everyone 2 s, the Watcher longer. 1 core = about 4 flashbangs. | flashbang-escape-idea |
 | The Watcher has the one-eye face. | the-watcher-idea |
 | Player animation comes from Mixamo. | animation-redo-mixamo |
-| Floors on any wall height, 3 m cantilever, fall hurt 10 per 2 m. | floor-and-structure-decisions-12-20 |
+| Floors on any wall height, 3 m cantilever. A 2 m fall costs 10 health. (10 more for each further metre is the Lead's number.) | floor-and-structure-decisions-12-20 |
 | A placed ammo box refills his magazines when he stands near it. | first-raid-one-fun |
 | Six gun types, eight levels, guns are found. Two guns and one melee tool carried. No wear. | weapon-loot-decisions-12-19 |
 | The first sieges send one breaker. | balance-tiers-coop-decisions |
@@ -197,6 +197,7 @@ I read the newest files in full. For older files I read the description and the 
 - Oil as the fuel after coal, and whether the first turret waits for coal (SYS-DEMAND-1).
 - Whether crouching helps him hide from the Watcher. The code tests 1.6 m and 0.9 m always; SYS-WATCH-1 assumes it helps (LD-ROCK-1).
 - Rock-free ground: 200 m across at the crash, and some fields left bare (LD-ROCK-1). The decided 120 m of 17 Dec is the flat ground, not this.
+- A closed cliff line round the start (LD-CLIFF-1). On 14 Dec he asked for a mountain foot he can simply walk up from the start (terrain-direction-12-14). "One way on foot always stays open" is the Level Designer's own rule, not a decision.
 - Whether his body weight and heavy movement may be loosened. The Lead reads the liked feel as staying (realistic-world-free-player: "do not loosen them without asking").
 - Gun mod sequence, gun building from parts, leagues, swarm boss.
 
