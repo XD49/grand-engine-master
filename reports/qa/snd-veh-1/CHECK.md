@@ -1,4 +1,24 @@
-# Check: SND-VEH-1, engine and sledge sounds
+# Check: SND-VEH-1 version 2, engine and sledge sounds
+
+**PASS WITH NOTES.** All six earlier notes are answered. One table on the page is broken. The clips are fine to wire.
+
+Checked at `d75e20948`: the page, all 19 clips and the demo by meter, and the Freesound pages of the four new sources. I cannot listen.
+
+1. **"The joins" table shows the wrong numbers.** It has three columns, "at the join" and "normal range" in dB. The rows are copied from the measurements table: seconds, peak, loudness. The first version (`913c8dfb6`) had the right rows. The line about the crawler's loud join now has no number behind it.
+2. **The board card must get the new demo.** Card snd-veh-1 was made before version 2, and the old starts used the recording tagged as talking. This is for the Lead.
+
+Holds up:
+- All four starts are exactly 5.000 s and end in silence.
+- Lengths, peaks, loudness and loop gaps match the measurements table for all 19 clips.
+- Three rows of the blizzard table, summed again by me, are within 2 dB.
+- 460783 and 539514 are out of the source list. The four new sources are Creative Commons 0, and none mentions voices or music software.
+- Missing code is named: engine on and off, cold or warm, a one-shot without pitch change.
+
+For the director: listen to the new demo (89 s). Nobody has.
+
+---
+
+## Older check: SND-VEH-1, engine and sledge sounds
 
 **PASS WITH NOTES.** The clips can go to Coder 4. Fix the start timing and the voice question first.
 
