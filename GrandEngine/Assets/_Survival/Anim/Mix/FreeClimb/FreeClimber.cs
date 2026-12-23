@@ -173,7 +173,7 @@ namespace GE.Survival.AnimMix
                 noGoWaits = true;
             }
             NoGoStep(dt);
-            BackKey(ref m);
+            KeepKeys(ref m);
             Early(ref m, ref lunge, dt);
             if (inT < 0.12f && Now == Mode.On) { var g = (caught ? v0 : MixClimber.Flat(v0)) * (dt * (1f - inT / 0.12f)); hips0 += g; walk0 += g; } // he comes in with the speed he had
             inT += dt; outW = Mathf.Clamp01(inT / Mathf.Max(0.05f, takeS));
@@ -210,7 +210,7 @@ namespace GE.Survival.AnimMix
             }
             if (Now == Mode.Off) return;
             CamSoft();
-            Weights(dt); Place(); View(dt);
+            Weights(dt); Place(); if (outW >= 1f) topView = false;
         }
         void Drain(float x)
         {
@@ -290,7 +290,7 @@ namespace GE.Survival.AnimMix
             caught = full = flip = false; skid = 0f; NoTopEnd(); bufS = playT = 0f; tapM = Vector2.zero; lastM = Vector2.one * 9f; need = 0f; pull = S.slope && Deg(n) <= S.bareTo + 1f ? S.slopePull : 0f; dist = Dist() - pull; inT = 0f; outW = 0f; fade = 0f; Spent = 0f; LimbErrCm = 0f; LimbErrAt = ""; NoSurface = 0; foreach (var l in limb) { l.Have = l.Planted = false; l.ET = 9f; l.Wait = takeS * 0.7f; l.Air = 0.05f; l.Keep = 0f; l.Fix = Vector3.zero; }
             Freeze(takeS); PushEnd();
             EdgeBack(); rules = Player.Rules is FromHere fh ? fh.Inner : Player.Rules; Player.Rules = null; Climber.Query(); handFn = Mix.HandSurface; floorFn = Mix.ClimbFloor; Mix.HandSurface = null; Mix.ClimbFloor = null;
-            Now = Mode.On; Attaches++; if (!topView) viewV = 0f; viewIn = !topView && Cam && Mathf.Abs(Mathf.DeltaAngle(Cam.Yaw, yaw)) > 60f; /* he backed onto it: the camera would stand between him and the face */ Note = $"on the wall: {FaceDeg:0} deg"; LastExit = ""; Place(); CamSoft();
+            Now = Mode.On; Attaches++; keyNew = true; keyKept = false; keySide = 0f; Note = $"on the wall: {FaceDeg:0} deg"; LastExit = ""; Place(); CamSoft();
         }
 
         // ---- moving ----
@@ -466,7 +466,7 @@ namespace GE.Survival.AnimMix
         }
         void GiveBack() { if (rules != null) Player.Rules = new FromHere { Inner = rules }; rules = null; Mix.HandSurface = handFn; Mix.ClimbFloor = floorFn; }
         void Freeze(float s) { for (int i = 0; i < bone.Length; i++) pose0[i] = bone[i].localRotation; poseT = 0f; poseDur = Mathf.Max(0.02f, s); }
-        void Leave(float s, string how) { Now = Mode.Off; backTake = false; backKey = Vector2.zero; SteepSlide(true); viewIn = topView = false; /* the turn of the view ends with the hold: left on, the next fall in front of a face had the camera stopped by it */ fadeDur = Mathf.Max(0.02f, s); fade = 1f - Time.deltaTime / fadeDur; UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); // in step with MixBody's own blend, which starts this frame
+        void Leave(float s, string how) { Now = Mode.Off; backTake = false; SteepSlide(true); topView = false; fadeDur = Mathf.Max(0.02f, s); fade = 1f - Time.deltaTime / fadeDur; UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); // in step with MixBody's own blend, which starts this frame
             needRelease = true;
             leftAt = Player.transform.position; leftDir = Held(); leftT = 0f; NoTopEnd(); LastExit = how; Note = how;
             LeftStanding = how == "top-out"; }
@@ -633,13 +633,6 @@ namespace GE.Survival.AnimMix
             if (Now == Mode.On && !real && limbW > 0.99f && v < S.plantSpeed) NoSurface++;
         }
         public string Dbg => string.Join(" ", System.Array.ConvertAll(limb, l => l == null ? "-" : l.Planted ? "1" : "0")) + $" w {w[0]:0.0}/{w[1]:0.0}/{w[2]:0.0}/{w[3]:0.0}/{w[4]:0.0} ph {phV:0.00}/{phH:0.00} dist {dist:0.00}";
-
-        // ---- the view ----
-        void View(float dt)
-        {
-            if (!Cam || S.viewDegS <= 0f) return; if (topView) { TopTurn(dt); return; } if (OnSlope) { viewIn = false; viewV = 0f; return; } /* on a slope the keys follow the view, not the view the slope */ float d = Mathf.DeltaAngle(Cam.Yaw, yaw); if (viewIn) { if (Mathf.Abs(d) < 2f) viewIn = false; else { viewV = Mathf.MoveTowards(viewV, Mathf.Clamp(Mathf.Abs(d) * 4f, 8f, S.turnDegS), S.turnAcc * dt); Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d), viewV * dt); return; } } viewV = 0f; if (Mathf.Abs(d) <= S.viewOffDeg) return;
-            Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d) - S.viewOffDeg, S.viewDegS * dt);
-        }
     }
 
     /// <summary>The tilt onto the face is laid over the finished pose; it is taken off again before anything reads the body the next frame</summary>

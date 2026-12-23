@@ -47,22 +47,8 @@ namespace GE.Survival.AnimMix
             holdT = 0f;
             backTake = true;
             Attach(p, n);
-            backKey = Player.Move;
             BackTakes++;
             return true;
-        }
-
-        // the key that took him to the face means another way once he has turned (S: down, and off again): it counts anew when it is let go or changed
-        Vector2 backKey;
-        void BackKey(ref Vector2 m)
-        {
-            if (backKey == Vector2.zero) return;
-            if (Vector2.Distance(Player.Move, backKey) > 0.3f)
-            {
-                backKey = Vector2.zero;
-                return;
-            }
-            m = Vector2.zero;
         }
 
         // how far he has turned, and how far his body has come to the face

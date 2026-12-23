@@ -12,16 +12,15 @@ namespace GE.Survival.AnimMix
         const float EdgeBlendLeast = 0.2f, EdgeBlendMost = 0.7f;
         // the walker stands again a frame or two after the hold is dropped: so long the jump is asked for, s
         const float EdgeJumpS = 0.12f;
-        float edgeJumpT, edgeBack, edgeBackS;
+        float edgeJumpT;
         Vector3 edgeFrom;
-        float edgeTurned, edgeYaw;
+        float edgeYaw;
         /// <summary>For the gate: how often Space at the edge dropped the hold for a jump</summary>
         public int EdgeJumps { get; private set; }
         void EdgeKeep()
         {
             edgeFrom = Player.transform.position;
             edgeYaw = Mix.transform.eulerAngles.y;
-            edgeTurned = 0f;
         }
         void EdgeJump()
         {
@@ -31,9 +30,6 @@ namespace GE.Survival.AnimMix
             GiveBack();
             Tp(edgeFrom, edgeYaw);
             if (Cam) Player.Yaw = Cam.Yaw;
-            // the view goes back the way it had begun to turn, in the same time
-            edgeBack = edgeTurned;
-            edgeBackS = blend;
             Mix.ReleaseClimb(h, edgeYaw, blend, rot, true);
             Leave(blend, "the hold dropped for a jump (Space)");
             // he never left the top: a face may be taken again as after any jump
@@ -46,13 +42,6 @@ namespace GE.Survival.AnimMix
         }
         void EdgeJumpStep(float dt)
         {
-            if (edgeBack != 0f)
-            {
-                float was = edgeBack;
-                edgeBack = Mathf.MoveTowards(edgeBack, 0f, Mathf.Max(20f, Mathf.Abs(edgeTurned) * 1.5f) * dt / Mathf.Max(0.05f, edgeBackS));
-                if (Now != Mode.Off || !Cam) edgeBack = 0f;
-                else Cam.Yaw -= was - edgeBack;
-            }
             if (edgeJumpT <= 0f) return;
             edgeJumpT -= dt;
             if (Now != Mode.Off || !Climber.Act)
