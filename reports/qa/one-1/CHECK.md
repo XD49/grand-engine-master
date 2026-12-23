@@ -1,39 +1,21 @@
-# Check: ONE-1 plan facts
+# Check: ONE-1 sha 2, one player rig
 
-**PASS WITH NOTES.** The player and HUD lists are a sound base, but no gate named in the file counts players or HUDs, and eight approved abilities are not on the list.
+**PASS WITH NOTES.** Accept. The gate file shows one player, one camera, one body and one listener at every moment it counts.
 
-Checked: `ONE-1_coder5_plan_facts.md` (shared notes, 60 lines), Coder 6's red line note, and the code at `92019c23e` by reading. Nothing was run. The file does not hold the eight-sha plan or its gate for one player and one HUD. If those lines are in a message, I have not seen them.
+Checked: `survival/one-1` at `1e017d397`: the report, `player_rig_gate.txt`, `PlayerRig.cs`, `PlayerCount.cs`, the gate code and the plan. Nothing was run.
 
-## Which gate line lets a second player or HUD through
+1. **The gate does not walk by real keys.**
+   - The plan, line 18: "In every live scene, by real keys."
+   - The gate turns the keys off and drives the walker. The report does not list this as a gap.
+2. **The count can miss a second camera or body.**
+   - It counts only cameras with `FollowCamera` (`PlayerCount.cs` line 44). A vehicle's own camera would not show.
+   - It counts `MixBody` parts (line 54) and the name `ColdMannequin` (line 60). It does not look at what is drawn.
+   - This matters at sha 7, when the vehicle joins.
+3. **"The same 55, 67 and 20 lines" has no file.** Only the lists of sha 1 are saved. The same goes for the passes of Two Plays, Pack and Food.
+4. **The breaker fix is not on this branch.** `37a1c3e91` on `survival/env-1` must be joined. It explains the Life fault that sha 1 left open.
+5. **Not run:** siege, raid, life, floor, stair, gun, crash and bench gates, and the EditMode tests. The report says so.
+6. **Death and the real vehicle are not counted yet.** Death waits for sha 4, the vehicle for sha 7. The report says so.
+7. **Walk and camera numbers still live in two places.** Other scenes read the old ones. The gate goes red if they differ. The report says so.
+8. **The gaps stand last in the report.** Cons go first (`always-frank`).
 
-1. **Line 58, all of it.**
-   - It lists the old gates: climb, food, pack, siege, swarm, crash world. Each opens its own scene and tests its own feature.
-   - I searched the code: no gate counts players, cameras, bodies or HUDs. All of them can be green with a second one present.
-   - Missing: one count, in every live scene, after things added at run time, and again on a second Play.
-2. **Line 48, the debug list, is the widest hole for a second HUD.**
-   - `PlaygroundPack` and `PlaygroundFood` are on it, and they also create the pack view and the state row that line 38 and 41 move.
-   - `TerrainOne` is on it, and it is also a player builder (line 7). It draws a map on screen.
-   - An exemption by file name lets player HUD through. It has to be by what is drawn.
-3. **Line 47: `LoopGun` is on the exempt list and on the "moves" list (line 39).** A check that skips the file skips the aim mark and rounds too.
-4. **Three drawing files are on neither list:** `AnimRig`, `DigRig` (tool row and aim cross) and `SurvivalWorld`.
-5. **A count of `Walker` alone gives false results.** `MoveRig.MakeWalker` makes walkers for enemies and stand-ins. The count must be of the player: input, camera and body.
-6. **A scene-file check is not enough.** `CrashWatchPatrol` adds the gun and swarm at run time (line 20), and `PlaygroundPack` attaches itself.
-
-## Missing from the ability list
-
-The order was "capable at shooting climbing hauling picking up item as what I have approve", with inventory and UI, "for every playground" (`one-body-one-world-first`).
-
-7. **Approved, and not named anywhere in the file:**
-   - jump on Space and dodge on Ctrl only (`climb-play-verdict-12-22`)
-   - mouse-only camera on the wall (same file)
-   - fall damage, except as a stamina fall (`free-climb-by-gear`)
-   - lighting a fire and feeding it
-   - building pieces and the ammo box (`first-raid-one-fun`)
-   - two guns and one melee tool (`weapon-loot-decisions-12-19`)
-   - the coat worn at once (`wreck-finds-decisions`)
-   - thrown flare and flashbang (`wreck-finds-decisions`, `flashbang-escape-idea`). I found no code for either, so they are "later", but the file should say so.
-8. **HUD parts approved and not in the table:** the map on M, the injector's countdown as its own part, and the heat pack on his body (`ui-ammo-and-stamina-picks`).
-9. **Line 60 keeps five live playgrounds.** The file does not say what happens to the other scenes in lines 9 to 13. They keep the old body, and he said "I dont want to test with broken mannequin". Retired or converted should be written down.
-10. **`SurvivalWorld` is marked "not checked" (line 13).** The code answers it: it builds its own camera and player (`SurvivalWorld.cs:77`, `:84`).
-
-Matches: all eight builders exist in the code and I found no ninth, the merge is marked "not compiled", and every red line must get a name before it goes forward.
+Matches: one builder, one settings file, 10 waiting lines each named with its sha, both holes I named in the plan are taken in.

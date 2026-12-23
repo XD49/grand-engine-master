@@ -1,9 +1,23 @@
 # Decision list (QA)
 
-Built from `reports/shared-memory/` at `722d00f97`, 23 Dec 2026. Newest first.
+Built from `reports/shared-memory/` at `c83e09b7f`, 24 Dec 2026. Newest first.
 The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
+
+## 24 December
+
+| Decision | Source |
+|---|---|
+| The Watcher's light is white only, searching and locked. The orange lock test is closed. The 6 m pool, the sound and the dimming tell him he is caught. | the-watcher-idea |
+| Lock light approved (`63fb1f1ad`): white, 6 m radius pool, one-sided from its eye, cast shadows, strength 4, only while locked. | the-watcher-idea |
+| While it searches, his earlier approved light stays unchanged. | the-watcher-idea |
+| HUD look of UI-PSD-1 v4 approved. | ui-ammo-and-stamina-picks |
+| Stamina = option B, glass by his hands. Replaces the 1A line. | ui-ammo-and-stamina-picks |
+| Cold = a second, amber bar under the life bar. Replaces "ice over the red" of 14 Dec. | ui-ammo-and-stamina-picks, exploration-and-cold-pillars |
+| The v4 gun block with the separate injector above it stays. The taller block is rejected. | ui-ammo-and-stamina-picks |
+| UI-TOP-1 rejected. Feels-like and wind go back to the top middle, in one piece if possible. | ui-ammo-and-stamina-picks |
+| Dials and needles are fine if drawn well and fitting the world. Only comic execution is rejected. | no-comic-gauges |
 
 ## 23 December
 
@@ -76,7 +90,6 @@ I read the newest files in full. For older files I read the description and the 
 | Wall by day: not too much contrast. Check the scale. Columns get their own texture. | military-painted-metal |
 | Player-built wall tiers: wood first, stone later (mined and hauled), steel late. Mining and stone hauling are not designed yet. | military-painted-metal |
 | Grey-box crash props approved. The textured ones have no recorded answer. | story-v5-rebel-crash |
-| Climb stamina = 1A, a thin line beside him. | ui-ammo-and-stamina-picks |
 | Jump height stays 0.51 m, more air time first. Gap catch with bare hands. | climb-play-verdict-12-22 |
 | Space at an edge jumps. Walking off climbs down. No push-off into another ledge for now. | climb-play-verdict-12-22 |
 | Out of stamina = he falls and takes fall damage. | free-climb-by-gear |
@@ -130,7 +143,6 @@ I read the newest files in full. For older files I read the description and the 
 | Bots prove no bugs. Balance is the director's. | bots-check-bugs-only |
 | Dark is wanted. Add or tune lights, never ambient light. | dark-world-light-is-the-tool |
 | Trains (late): raiders don't hunt trains, only the wagon that players ride. | train-system-approved |
-| No dial faces with needles. | no-comic-gauges |
 
 ## Standing rules
 
@@ -153,13 +165,12 @@ I read the newest files in full. For older files I read the description and the 
 
 ## Open: do not treat as decided
 
-- The new HUD grid (UI-GRID-1) and the glass bars. A try, waiting for his word.
-- Cold as a second amber bar. The approved life bar of 14 Dec shows cold as ice over the red (exploration-and-cold-pillars).
-- Stamina in glass (B or C). Decided is A, the line.
+- The top of the screen: weather piece, the eye, and the state row for many states (UI-TOP-2).
 - Whether edge parts other than the item bar also stand on the edges. The Lead's reading, shown for his check.
 - The Watcher: "free only when wanted has run down", in one sentence.
 - The Watcher: the two fall rates, 2 a second in full cover and 1 in a blizzard or trees.
-- The Watcher's light on the ground: about 6 m radius ("might be better"). Its colour: white, yellow or orange.
+- The Watcher: +10 wanted for a new lock, and 5 s on the lost spot (SYS-WATCH-1).
+- What the lock light costs with a real raid in the pool. Not measured.
 - May a scout find an open camp fire and bring a raid home.
 - Where the sleeper raid sits in the crash world.
 - The blue flame: hotter, and hurts machines. His idea, 23 Dec. SYS-ENV-1 section 6a is a proposal.
