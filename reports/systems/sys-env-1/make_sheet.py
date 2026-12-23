@@ -1,4 +1,4 @@
-src=open("../sys-food-2/make_sheet.py",encoding="utf-8").read(); exec(src[:src.index("def tin(")].replace("H=3900","H=7000"))
+src=open("../sys-food-2/make_sheet.py",encoding="utf-8").read(); exec(src[:src.index("def tin(")].replace("H=3900","H=9000"))
 SNOW=(214,224,232); WATER=(38,74,104); ICE=(150,196,222); ROCK=(92,98,106); EARTH=(62,58,55)
 def man(x,y,c=INK,pack=False):
     E(x-9,y-74,x+9,y-56,c); R(x-10,y-54,x+10,y-22,c,5); L([(x-5,y-24),(x-7,y)],7,c); L([(x+5,y-24),(x+7,y)],7,c)
@@ -11,7 +11,7 @@ def rows(y,rs,w=280):
     for a,b in rs: T(48,y,a,28,WARM,True); y=max(P(48+w,y,b,28,1000-w-10),y+36)+8
     return y
 T(40,26,"Ice, water, stone, oil",52,INK,True)
-y=P(40,96,"A proposal. Order decided: ice and water, stone, then oil.",29,1000,DIM)+16
+y=P(40,96,"Approved: ice and water, and five answers. New to decide: the blue flame.",29,1000,DIM)+16
 T(40,y,"The catch, first",36,RED,True); y+=52
 for t in ("All four are ways to be hurt. Each needs a use for him, or it is only punishment.","Ice is the easiest one to make unfair, because snow hides it.","Falling stone costs the most to build. Nothing like it exists.","Oil failed once. It must pour as one pool first."): y=P(48,y,"- "+t,28,980)+4
 # ICE
@@ -75,9 +75,30 @@ for i,(nm,sub,top) in enumerate((("Dug channel","burns well",EARTH),("Snow","soa
     T(x+4,y+158,nm,27,INK,True); T(x+4,y+194,sub,25,DIM)
 y+=258
 y=rows(y,(("Too little","A 3 litre can makes a 3 m line. 10 litres make 10 m."),("Burns","50 seconds."),("His use","A trap lit when they stand in it. On a pond it burns them, then drops them through.")))
+# BLUE
+BLU=(92,150,255)
+def bflame(x,y,s=1):
+    for k,h in ((-26,30),(-9,44),(9,38),(26,28)): G([(x+k*s,y-h*s),(x+(k+9)*s,y-8*s),(x+(k-9)*s,y-8*s)],BLU)
+    R(x-38*s,y-12*s,x+38*s,y,(255,246,226),4)
+y+=26; T(40,y,"5. New: the blue flame",38,BLU,True); y+=62
+R(30,y,1050,y+234,TILE); T(56,y+12,"The catch",32,RED,True); yy=y+60
+for t in ("It can win the fight without him. Shooting must stay the fight.","Blue is hard to see by day. White coals and a roar must tell him.","It needs coal, which is not in the game yet.","Lit at home, it brings the fight home."): yy=P(56,yy,"- "+t,28,960)+6
+y+=246
+R(30,y,520,y+290,TILE); R(535,y,1050,y+290,TILE); b=y+190
+T(54,y+12,"Wood: yellow",30,WARM,True); L([(50,b),(500,b)],4,GREY); flame(390,b,1.5); L([(355,b-4),(425,b-4)],10,(120,92,64)); [bot(x,b) for x in (110,170,230)]; L([(262,b-16),(318,b-16)],4,INK); L([(306,b-24),(318,b-16),(306,b-8)],4,INK)
+P(54,b+14,"They come, and pull the burning wood away.",26,440,DIM)
+T(559,y+12,"Coal and a blower: blue",30,BLU,True); L([(555,b),(1030,b)],4,GREY)
+E(745,b-9,935,b+9,(52,66,98)); bflame(840,b,1.4); R(960,b-46,1016,b,GREY,5); E(972,b-37,1004,b-5,BG); L([(960,b-14),(896,b-8)],7,GREY)
+bot(610,b); bot(672,b); G([(752,b),(760,b-14),(786,b-10),(792,b)],(92,58,56)); L([(700,b-16),(734,b-16)],4,INK); L([(724,b-24),(734,b-16),(724,b-8)],4,INK); T(958,b-80,"blower",24,DIM)
+P(559,b+14,"They come from farther, and burn. So does he.",26,470,DIM); y+=306
+y=rows(y,(("Heat","45 kW: three times a camp fire. Wind cannot blow it out."),("Hurts","30 a second in the flame, 10 at its edge. It reaches 2 m."),("Small one","Dead in 1.3 s in the flame, 4 s at the edge. Running through, it lives."),("Breaker","Takes half. It smashes the blower, and the fire goes yellow."),("Calls them","From 1.7 times as far as a wood fire."),("On ice","Through river ice in 2.5 min. A camp fire takes 15."),("Bait and trap","Good at a siege and on ice. Bad at home.")))
+y+=8; T(40,y,"One crate of coal lasts",32,INK,True); y+=50
+for nm,v,lab,c in (("Plain coal fire",500,"8 min 20 s",WARM),("Blue flame",167,"2 min 45 s",BLU)): T(48,y,nm,28); R(300,y+4,300+v*.9,y+32,c,4); T(312+v*.9,y,lab,28,INK,True); y+=44
+y=P(48,y+4,"One siege takes 2 crates. So he lights it for a while, never all night.",28,980)+4
 # ORDER
 y+=26; T(40,y,"Build in this order",38,WARM,True); y+=56
-for i,t in enumerate(("Ice warns and breaks","Water stops small machines","Fire, blast and tools open ice. He plays 1 to 3 together","A river that pushes, and carries logs","One stone rolls. Does it feel heavy?","A ledge of stones, started by a blast","Oil that runs and joins","Fire hurts machines. Oil on ice and water")): T(48,y,str(i+1),28,WARM,True); y=P(90,y,t,28,940)+6
+for i,t in enumerate(("Ice warns and breaks","Water kills small machines","Fire, blast and tools open ice. He plays 1 to 3 together","A river that pushes, and carries logs","One stone rolls. Does it feel heavy?","A ledge of stones, started by a blast","Oil that runs and joins","Burning oil hurts machines. Oil on ice and water")): T(48,y,str(i+1),28,WARM,True); y=P(90,y,t,28,940)+6
+y=P(48,y,"The blue flame needs step 3 and coal. It could come before 5.",26,980,DIM)
 y+=24; T(40,y,"First playground: ice and water",38,COLD,True); y+=56
 y=P(48,y,"Steps 1 to 3 in one play. A medium job. Grey blocks stand in for the sled and the crawler.",28,980)+14
 R(30,y,1050,y+560,SNOW); k=8; X=lambda m:60+m*k; Y=lambda m:y+30+m*6.6
@@ -92,8 +113,10 @@ flame(X(100),Y(24),1); L([(X(96),Y(24)),(X(68),Y(38))],4,(190,90,30)); T(X(84),Y
 [bot(X(8+m*4),Y(56)) for m in range(5)]
 y+=580
 y=rows(y,(("It passes if","he knows why the ice broke, and he leads machines onto it again without being asked."),("Can wait","Freezing over and saving the holes. The river's push comes in the second round.")))
-y+=24; T(40,y,"Questions",38,WARM,True); y+=56
-for i,(q,a) in enumerate((("Does breaking through the ice kill him?","No. He climbs out soaked and races for a fire."),("Does water kill the small machines?","Yes. It only slows a breaker."),("Do fallen stones stay for good?","Yes. The map always leaves another way."),("Can a rock fall kill him?","Only if he is already hurt. A big stone takes 60 of 100."),("Is the oil can 10 litres, not 3?","Yes. Then it is a load in his arms."))):
+y+=24; T(40,y,"Decided",38,WARM,True); y+=56
+for t in ("Falling through the ice does not kill him.","Water kills the small machines and slows a breaker.","Fallen stones stay for good.","A rock fall kills him only if he is already hurt.","The oil can is 10 litres."): y=P(48,y,"- "+t,28,980)+4
+y+=24; T(40,y,"To decide",38,WARM,True); y+=56
+for i,(q,a) in enumerate((("Does only the blue flame hurt machines, and a wood fire not?","Yes. The colour tells him, and coal is worth fetching. Burning oil hurts them too."),("Does it also call them from farther away?","Yes. Bait and trap in one, away from home."))):
     y=P(48,y,f"{i+1}. {q}",29,980,INK,True)+2; y=P(84,y,"My answer: "+a,28,940,COLD)+14
 y=int(y+24); print(y); im=im.crop((0,0,W*S,y*S)).resize((W,y),Image.LANCZOS); im.save("SYS-ENV-1_sheet.png")
 import sys

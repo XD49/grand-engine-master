@@ -1,6 +1,6 @@
 # SYS-ENV-1: ice, water, oil, falling stone
 
-Systems, 12-23. A proposal. The new rules here are not built. The phone sheet is `SYS-ENV-1_sheet.png`. The sums are in `sums.py`.
+Systems, 12-23. **Approved by the director, 12-23: the ice and water plan, and the five answers in section 8.** The blue flame (section 6a) is a new proposal. The *start* numbers are still to be tuned in play. The new rules here are not built. The phone sheet is `SYS-ENV-1_sheet.png`. The sums are in `sums.py`.
 
 - The order is already decided (12-23): ice and water first, falling stone next, oil last. This page follows it.
 - The environment is the realistic half, so these rules lean on how the real thing behaves.
@@ -29,7 +29,7 @@ No rule asks what a thing is. It only asks what reaches it.
 | **Falling stone** | A hard hit. Noise. A shake that can start more stones | A blast, a heavy body, a charge: starts. Slope: keeps it going. Deep snow: slows it |
 | **Oil** | Nothing until lit. Then strong heat and light | Flame or spark: burns. Slope: runs down. Snow: soaks it up. Water: carries it |
 | **Fire** (exists) | Heat, light | Wet: weaker. Wind: blows out a small one, feeds a big one (below). Oil: flares |
-| **Machines** (exist) | Weight, noise | Heat: come to it. *New:* water stops the small ones. *New:* fire hurts them |
+| **Machines** (exist) | Weight, noise | Heat: come to it. *Decided:* water kills the small ones. *Proposed:* a blue flame and burning oil hurt them, a wood fire does not |
 | **Him** (exists) | Weight, more with a full pack | Wet, cold, hits |
 
 **Wind and fire, by size.** This is the approved fire brief, with the numbers in the code today. I add nothing.
@@ -253,6 +253,69 @@ So with the warning he has about five seconds. That is enough to run sideways, a
 
 **First version to try:** one shallow channel, one 10-litre can, one match. It passes when he pours a line and the whole line burns.
 
+## 6a. The blue flame (new, proposal)
+
+The director's idea, 12-23: a hotter fire, shown blue, that hurts machines.
+
+**Cons**
+- **It can win the fight without him.** Machines come to heat. If the heat also kills them, he can stand back and watch. Shooting must stay the fight.
+- **At the edge it is about as strong as his rifle.** Ten small machines that stop there die in about 4 s. The rifle needs about 6 s, one after the other.
+- **Blue is hard to see by day.** In a blue-grey world it can also read as cold. White-hot coals and a loud roar must tell him, not the colour alone.
+- **It needs coal, and coal is not in the game yet.** So it cannot come first.
+- **It brings a fight home.** Lit at the camp, it calls machines to the one place that should stay calm.
+
+**The real thing, plainly**
+- A yellow flame is yellow because of glowing soot. A blue flame has almost none: the gas burns cleanly, with enough air.
+- Hard coal does this. Short blue flames stand over the bed of hot coals.
+- Fresh coal turns the flame yellow for a while, until its smoke has burned off.
+- More air from below makes coal burn hotter and faster.
+- Wood does not burn blue. With a blower it burns bigger and brighter, but yellow.
+- Oil burns blue only as a fine spray in a burner. A pool of it burns yellow and black.
+- **One correction:** blue does not always mean hottest. In a coal fire the white coals are the hottest part. The blue is the sign that it burns well.
+
+**The rules** (every number is a *start*)
+1. **Coal and a blower make it blue. Nothing else does.** The blower is a box he builds beside the fire: 10 metal and 5 components. It runs on the heat of the fire, so it is not a second thing to feed.
+2. **It shows its state.** Fresh coal: yellow for 15 s. Then blue, over white coals, with a roar. Low coal: it drops back to yellow.
+3. **It gives 45 kW.** That is three times the 15 kW line, so wind cannot blow it out.
+4. **It burns whatever stands in it, him too:**
+
+| | In the flame (to 1 m) | At its edge (1 to 2 m) |
+|---|---|---|
+| **Hurt a second** | 30 | 10 |
+| **Small machine, 40 health** | Dead in 1.3 s | Dead in 4 s |
+| **Small machine that runs straight through** | Loses about 17 of 40, and lives | |
+| **Breaker, 100 health** (thick shell: half) | 6.7 s | 20 s |
+| **Him, 100 health** | 3.3 s | 10 s |
+
+   - A wood fire hurts him 10 a second today, and only when he stands in it.
+   - He feeds it from the blower's side. A plate there keeps the heat off him.
+5. **A wood fire does not hurt machines.** They still pull burning wood out of it, as today. So yellow means "they come", and blue means "they come and burn".
+6. **Machines notice it from 1.7 times as far.** Three times the heat feels the same at 1.7 times the distance: 70 m instead of 40. The 40 is my planned number from SYS-VEHICLE-1. In the code today they notice burning wood from 14 m, which would become 24.
+7. **The breaker is its answer.** It smashes the blower. The fire falls back to yellow and stops hurting them. So he must still shoot the breaker.
+8. **On ice it is the most dangerous fire.** It goes through river ice in 2.5 minutes, against 15 for a camp fire. The warnings stay: pool at 50 s, hiss and steam at 1 min 40 s.
+9. **Water, thrown snow and an empty blower box end it** like any fire.
+
+**What it costs in fuel**
+
+| One crate of coal | Heat | Lasts |
+|---|---|---|
+| As a plain coal fire | 15 kW | 10 game hours (8 min 20 s) |
+| As a blue flame | 45 kW | 3 h 20 min (2 min 45 s) |
+
+- The same coal gives three times the heat for a third of the time.
+- A siege of 3 to 5 minutes takes 2 crates. A whole night takes 3.
+
+**Bait and trap at once: is that good?**
+- **Good at a siege.** Hot fire is then something he wants, not only something that brings trouble. That is part of an answer to the open heat dilemma of 12-10: a reason to want more heat.
+- **Good on ice.** One crate lasts just long enough to open river ice under everything that came to it.
+- **Bad at home.** So it is a tool he lights for a while, never the night heater. The plain coal fire is that.
+- **It creates demand.** Wood calls them. Coal and metal make the call hurt.
+- **The brake is the coal, the breaker and the short reach.** If those three are not enough, lower the edge from 10 to 5 a second first.
+
+**Cost: medium.** New: a blower to build, heat that hurts machines, the blue look and its sound. The heat, the ice and the way they come to fire are already planned or built. Co-op: the host decides the hurt, as for bullets.
+
+**First version to try:** the ice playground with one wood fire and one blue fire 30 m apart, and 20 machines. Coal comes from a button. **It passes when** he uses the blue fire on purpose, and fewer than a quarter of the kills come from it.
+
 ## 7. Build order
 
 The director decided the order of the four (12-23): ice and water, falling stone, oil. This is the order inside it.
@@ -260,13 +323,14 @@ The director decided the order of the four (12-23): ice and water, falling stone
 | | Step | Why here | Size |
 |---|---|---|---|
 | 1 | Ice warns and breaks; pond edge 6 cm | Its numbers and saves exist. It gives a fear and a trick at once | Medium |
-| 2 | Water stops small machines | Without it, broken ice does nothing in a fight | Small |
+| 2 | Water kills small machines | Without it, broken ice does nothing in a fight | Small |
 | 3 | Fire, blast, axe and shovel open ice; the hole freezes over | Turns ice from a hazard into a tool | Medium |
 | 4 | River current that pushes and carries logs | Finishes water. It changes where he can wade | Medium |
 | 5 | One stone rolls | Shows if it feels heavy, before anything is built on it | Medium |
 | 6 | A ledge of stones, started by a blast, then saved | Only if step 5 is liked | Large |
 | 7 | Oil runs and joins, in a channel | Last, as decided | Medium |
-| 8 | Fire hurts machines; oil on ice and water | Needs steps 3 and 7 | Medium |
+| 8 | Burning oil hurts machines; oil on ice and water | Needs steps 3 and 7 | Medium |
+| ? | The blue flame, if he says yes | Needs step 3 and coal. It does not need oil, so it can come before steps 5 to 8 | Medium |
 
 **Stop rule:** steps 1-3 go to him as one play. If leading machines onto the ice is not fun there, the ledge of stones (step 6) should wait.
 
@@ -322,11 +386,16 @@ The bot checks only for bugs: nobody stuck under the ice, no machine walking on 
 
 ## 8. Questions for the director
 
-1. **Does breaking through the ice kill him?** My answer: no. The water is waist deep. He climbs out soaked and races for a fire. The cold may kill him, the hole does not.
-2. **Does water kill the small machines?** My answer: yes, and it only slows a breaker. That is what makes ice a trap.
-3. **Do the stones of a rock fall stay where they land for good?** My answer: yes. The world remembers. The map must then always leave another way round.
-4. **Can a rock fall kill him?** My answer: only when he is already hurt. A big stone takes 60 of 100 and puts him down, and he always gets the warning.
-5. **Is the oil can 10 litres instead of 3?** My answer: yes. It makes a 10 m line. A can is then one load in his arms, not something for the pack.
+**Open: the blue flame**
+1. **Does only the blue flame hurt machines, and a wood fire not?** My answer: yes. The colour then tells him what a fire does, and coal is worth fetching. Burning oil hurts them too, because it sticks to them.
+2. **Does the blue flame also call them from farther away?** My answer: yes. It is bait and trap in one, and it stays away from home. Without the pull it is only a better wall.
+
+**Decided, 12-23** (the director approved; passed on by the Lead)
+1. **Breaking through the ice does not kill him.** The water is waist deep. He climbs out soaked and races for a fire. The cold may kill him, the hole does not.
+2. **Water kills the small machines.** It only slows a breaker.
+3. **The stones of a rock fall stay where they land for good.** So the map must always leave another way round.
+4. **A rock fall kills him only when he is already hurt.** A big stone takes 60 of 100 and puts him down, and he always gets the warning.
+5. **The oil can is 10 litres instead of 3.** It makes a 10 m line, and is one load in his arms.
 
 ## 9. Not checked
 
@@ -334,8 +403,10 @@ The bot checks only for bugs: nobody stuck under the ice, no machine walking on 
 - The speed of ice growing back and the weight of machines are my own numbers.
 - The cold times use the test night's air (+0.5 by day, -2 by night) without wind.
 - The real facts "water takes heat many times faster", "ice slows its own growth" and "snow puts burning oil out" are general knowledge; the searches did not confirm them word for word.
+- Blue flame: the searches confirmed blue flames over hard coal, the wait after fresh coal, and that more air burns coal hotter. That wood and pooled oil do not burn blue is general knowledge. All the game numbers are mine.
 
 **Sources**
+- Blue flame: [coal stove manual](https://www.manualslib.com/manual/2427764/Ussc-1869.html?page=9), [hand-fired coal stoves](https://hearth.com/talk/wiki/starting-and-maintaining-a-hand-fired-coal-stove), [smiths on blue fire](https://www.iforgeiron.com/topic/32818-blue-fire/) (a forum)
 - Ice: [Minnesota DNR, thickness](https://dnr.state.mn.us/safety/ice/thickness.html), [ice conditions](https://dnr.state.mn.us/safety/ice/ice-formations-conditions.html), [North Dakota Game and Fish](https://gf.nd.gov/ice-safety), [bearing strength](https://lakeice.squarespace.com/bearing-strength)
 - Cold water: [1-10-1](https://csbc.ca/1-10-1-principle/), and [a critic of it](https://www.coldwatersafety.org/1-10-1-myth)
 - Stone: [Dorren's review](https://dare.uva.nl/id/7d3f3c9c-c8cd-4997-9d12-04da93d9e6d8), [USGS Vermont](https://www.usgs.gov/publications/slope-failures-northern-vermont-usa), [USGS Whitney Portal](https://pubs.usgs.gov/publication/70235911)

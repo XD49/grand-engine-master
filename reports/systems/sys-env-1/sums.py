@@ -21,3 +21,10 @@ for n,m in (("bare",.4),("deep snow",.6)):
     h=20;b=h/tan(radians(40)); g=9.81; v=sqrt(2*g*(h-m*b)); a=g*(sin(radians(40))-m*cos(radians(40))); print(f"  {n:9} speed at foot {v:4.1f} m/s, time {v/a:3.1f} s, runs on {(h-m*b)/m:4.1f} m over flat")
 for dia in (.5,1,2.4): print(f"  stone {dia} m: {pi/6*dia**3*2600:.0f} kg")
 print("FIRE ON ICE: MJ to melt 1 m2 x 10 cm:",.1*917*.334, "; hours at 1 kW going down:",.1*917*334/3600)
+
+print("BLUE FLAME: 45 kW, 30/s to 1 m, 10/s from 1 to 2 m; a game hour is 50 s")
+v=4.8; print(f"  small body running through the middle loses {30*2/v+10*2/v:.0f} of 40; stopped: flame {40/30:.1f} s, edge {40/10:.1f} s")
+print(f"  breaker at half: {100/15:.1f} s, {100/5:.0f} s; him {100/30:.1f} s, {100/10:.0f} s")
+c=15*10; print(f"  a crate = {c} kW-hours: blue lasts {c/45:.2f} h = {c/45*50:.0f} s, plain {c/15:.0f} h = {c/15*50:.0f} s; a night {10/(c/45):.0f} crates; a 5 min siege {300/(c/45*50):.1f}")
+print(f"  noticed from x{(45/15)**.5:.2f}: 40 m -> {40*(45/15)**.5:.0f} m; river ice {15*60/(3*2):.0f} s (3 x the heat on half the area), warnings {150/3:.0f} and {300/3:.0f} s")
+print(f"  rifle: 10 bodies of 40 health at 45 x 10 a magazine, 10 a second, 2 s reload: {400/(450/6.5):.1f} s")
