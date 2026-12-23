@@ -258,10 +258,10 @@ namespace GE.Survival.Swarm
             var c = new Vector3(nose.x, gy + 0.85f, nose.z); int hits = Physics.OverlapBoxNonAlloc(c, new Vector3(half * 0.9f, 0.4f, 0.25f), near, Quaternion.LookRotation(fwd), ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < hits; i++)
             {
-                var h = near[i]; if (!h || h.attachedRigidbody || h.transform.IsChildOf(transform) || h is CharacterController || h is TerrainCollider || h.GetComponentInParent<Walker>()) continue;
+                var h = near[i]; if (!h || h.attachedRigidbody || h.transform.IsChildOf(transform) || h is CharacterController || h is TerrainCollider || h.GetComponentInParent<GroundChunks>() || h.GetComponentInParent<Walker>()) continue; // the ground itself is no rock (a side slope reaches into this box): its faces are found above
                 if (SwarmRig.I && h.transform.IsChildOf(SwarmRig.I.transform)) continue;
                 if (h.GetComponentInParent<SwarmWallCell>()) continue; // (anything with a rigidbody is skipped above: loose wood, a held piece, the hold's body keep-out that follows him) // wall cells: smashed (above), not crashed into whole
-                at = h.ClosestPoint(transform.position); LastCrashOn = h.name;
+                at = h is MeshCollider mc && !mc.convex ? c : h.ClosestPoint(transform.position); /* ClosestPoint takes no non-convex mesh */ LastCrashOn = h.name;
                 if (h.GetComponentInParent<SwarmSleeper>()) return "a sleeper";
                 return h.name.ToLower().Contains("tree") || h.name.ToLower().Contains("trunk") ? "a tree" : "a rock";
             }
