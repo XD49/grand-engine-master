@@ -8,7 +8,7 @@ Models: `ArtSource/Props/CliffKit/v05_way/`.
 
 1. Nothing has run in Unity. All pictures are Blender, and my fog is a copy of the day fog.
 2. At 150 m he sees a pale column and a notch. He cannot see single steps from there.
-   **It is still faint:** the way is only about 4 grey steps of 255 paler than the wall, and the sky about 23. The fog takes the rest.
+   **It is still faint:** the way is only about 4 grey steps of 255 paler than the wall, and the sky is about 23 paler than the wall.
 3. How well it reads in the real fog and on a moving screen is not known.
 4. **The notch needs the ground behind it to dip about 2 m.** If the ground stays level, it closes the notch.
 5. The two cones are open underneath. They must sit on or slightly in the ground.
