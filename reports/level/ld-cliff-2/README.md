@@ -41,9 +41,13 @@ Level Designer, 24 Dec 2026. A short note for the Lead. Nothing is built. Sizes 
 **Three rules for whoever places the pieces**
 
 - **Bury plain walls by up to 2 m, but never a Ledge_4b or a hand way.** Art's new lowest ledge is 4.2 m up and bare hands reach 3.2 m. The Checker got onto it from about 0.9 m of snow. So it goes only where the ground meets its foot.
-  - **Deep snow will still lift him onto that ledge at times.** I accept that. It is a dead end: the Checker found no way on to the top. If that annoys players, use Art's older Ledge_6, 5.6 m up.
+  - **Deep snow will still lift him onto that ledge at times.** I accept that. It is a dead end: the Checker found no way on to the top. That was tested with up to 2 m of snow, and with plain walls beside the ledges. If that annoys players, use Art's older Ledge_6, 5.6 m up.
 - **No row 1 ledge beside a hand way.** From the cone he steps straight onto it. Keep two plain pieces on each side. Art's demo line has only one.
-- **The dip:** about 2 m deep and 3.5 m wide at the bottom, as Art says. It must be back at full height at the piece's edges, 8 m apart, or the bare back of the rock shows. It runs back about 8 m, then the ground rises again.
+- **The dip follows the shape of the notch,** about 2 m deep. It runs back about 8 m, then the ground rises again.
+  - Way A: about 2.2 m wide at the bottom and 5 m at the top. Its middle is 0.5 m left of the piece's middle, seen from the front.
+  - Way B: about 2.5 m wide at the bottom and 4.5 m at the top. Its middle is 0.8 m to the right.
+  - Art's 3.5 m is the width halfway up. Ground cut that wide at full depth would show up to about 1 m of bare rock back.
+  - The ground must be back at full height at the piece's edges, 8 m apart. All these sizes were measured by the Checker on Art's models.
 
 **The price of less wander:** the line follows the hills' own height more closely. It looks a little calmer. On seed 1 the typical walk round falls from 43 to 33 minutes, so climbing saves less there. **On seed 2 the far places get worse:** the slowest tenth goes from over 59 to over 66 minutes. On seed 3 it gets better, from over 80 to over 48.
 
