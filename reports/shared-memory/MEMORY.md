@@ -196,3 +196,5 @@
 - [Wreck finds decisions](wreck-finds-decisions.md) — 12-23: coat worn at once (+3), flare lure yes, no hunger bar, food = warmth + stamina but unlike Valheim (OPEN, SYS-FOOD-1), scarf/gloves/goggles cut
 - [Food + healing system](food-and-healing-system.md) — 12-23: hot/cold food, half-bar health injector, warmth = better regen, fishing/foraging/farming later, no Valheim-style timer (exploring)
 - [Practical UI first](practical-ui-first.md) — 12-23: on-body UI is only an idea to explore; familiar (Valheim-style buff row) first if practical, refine later
+- [Game concept 12-23](game-concept-12-23.md) — cold survival TPS + PoE-style gear from exploration unlocking buildings, vehicles, automation; vehicles modular like weapons; inventory/crafting/hauling polish later
+- [Checker session](checker-session.md) — 12-23: Opus checker reads every department report before the Lead; checker only, reports only; cross-review now allowed (tokens to spend)
