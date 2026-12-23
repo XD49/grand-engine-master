@@ -150,6 +150,7 @@ namespace GE.Survival.AnimMix
             theirsWas = theirs;
             if (dt <= 0f) return;
             PushedOffStep(dt);
+            EdgeJumpStep(dt);
             overT = Now == Mode.Over ? 0f : overT + dt; NoCrawl(); Stow(dt); TumbleStep(dt); LieStep(dt); WarnStep(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
             if (Now == Mode.Off)
             {
@@ -159,8 +160,19 @@ namespace GE.Survival.AnimMix
             var kb = Keyboard.current; bool keys = Climber.Input && Climber.Input.enabled && kb != null; var m = Vector2.ClampMagnitude(Player.Move, 1f); if (m.magnitude < 0.3f) m = Vector2.zero;
             if (Mathf.Abs(m.x) < 0.25f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) < 0.25f * Mathf.Abs(m.x)) m.y = 0f;
             bool lunge = TestLunge || (keys && kb.spaceKey.wasPressedThisFrame), drop = TestLetGo || (keys && kb.leftCtrlKey.wasPressedThisFrame); TestLunge = TestLetGo = false;
-            // a Space a moment too late at the edge was meant as the jump: it is no push-off from the hold
-            if (edgeTake && inT < EdgeSpaceS) lunge = false;
+            // a Space a moment too late at the edge was meant as the jump: it is the jump
+            if (lunge && edgeTake && inT < EdgeCancelS && Now == Mode.On)
+            {
+                EdgeJump();
+                return;
+            }
+            // later still it is no push-off from the hold (W is still down, and means down here): he shows that he cannot
+            if (lunge && edgeTake && inT < EdgeSpaceS)
+            {
+                lunge = false;
+                noGoWaits = true;
+            }
+            NoGoStep(dt);
             Early(ref m, ref lunge, dt);
             if (inT < 0.12f && Now == Mode.On) { var g = (caught ? v0 : MixClimber.Flat(v0)) * (dt * (1f - inT / 0.12f)); hips0 += g; walk0 += g; } // he comes in with the speed he had
             inT += dt; outW = Mathf.Clamp01(inT / Mathf.Max(0.05f, takeS));
@@ -260,6 +272,8 @@ namespace GE.Survival.AnimMix
         {
             PushedOffEnd();
             edgeTake = false;
+            noGoWaits = false;
+            noGoT = 9f;
             // taken near its top (a catch, a step back onto it from the edge): his hips came to the edge and both hands hung in the air over it. He takes it as far down as his hands need, if the ground is not in the way
             if (!topView && !Probe(p + UpOn(n) * 0.62f, n, out _)) for (int i = 1; i < 12; i++) { var q = p - UpOn(n) * (0.1f * i); var qn = n; if (LedgeFind.Down(Q, q + n * 0.48f, 1.15f, out _, out _, out _)) break; if (!HoldAt(ref q, ref qn, out _)) continue; p = q; n = qn; break; }
             if (Trace) Debug.Log($"   at {p} n {n} full {full} hand {Probe(p + UpOn(n) * 0.62f, n, out _)} feet {Player.transform.position} low {LedgeFind.Down(Q, p - UpOn(n) * 0.1f + n * 0.48f, 1.15f, out _, out _, out _)}");
@@ -485,7 +499,7 @@ namespace GE.Survival.AnimMix
             if (side) { for (float d = own; d <= S.lungeSideMax + 0.01f; d += 0.06f) if (Land(d)) break; if (found < 0f) for (float d = own - 0.1f; d >= 0.5f; d -= 0.1f) if (Land(d)) break; }
             else for (float d = S.lungeUp; d >= 0.35f; d -= 0.08f) if (Land(d)) break;
             if (found > 0f && Physics.SphereCast(Hips, 0.22f, dir, out var hit, found, ~0, QueryTriggerInteraction.Ignore) && !LedgeFind.Own(Q, hit.collider) && Vector3.Angle(hit.normal, N) > 50f) { found = -1f; why = "something in the way"; }
-            if (found < 0f) { Note = "no lunge: " + why; return; }
+            if (found < 0f) { Note = "no lunge: " + why; NoGo(); return; }
             Drain(S.lungeCost); Lunges++; hop = c; hopIn = !side ? 4 : m.x < 0f ? 5 : 6; hopT = c == hopU ? S.hopUpFrom : 0f; crT = 0f; hopEnd = c == hopU ? 0.86f : 0.88f; hopA = c == hopU ? 0.27f : c == hopL ? 0.27f : 0.2f; hopB = c == hopU ? 0.5f : c == hopL ? 0.5f : 0.42f;
             aP = P; aN = N; bP = lp; bN = ln; Now = Mode.Hop; Note = $"lunge {(side ? m.x < 0f ? "left" : "right" : "up")} {found:0.00} m";
         }
@@ -529,7 +543,7 @@ namespace GE.Survival.AnimMix
             if (inT <= 0f) Mix.Climb(held, 1000, at, 0f, takeS, 0f, rot.eulerAngles.y); else if (outW >= 1f) Mix.Climb(held, 1000, at, 0f, 1e6f, 0f, rot.eulerAngles.y);
             Tp(Vector3.Lerp(walk0, c - Vector3.up * Climber.S.idleHips.y, e), yaw); Mix.transform.SetPositionAndRotation(at, rot); // the body hangs under the walker: moved with him
         }
-        float Ease => Mathf.SmoothStep(0f, 1f, outW); Vector3 Want() => (edgeTake ? OverEdge() : Vector3.Lerp(hips0, Hips, Ease)) + Crouched() + Lifted() + (full ? MixClimber.Flat(N).normalized * (0.08f * Mathf.Sin(Mathf.PI * Ease)) : Vector3.zero); // from the top he comes round the edge, not through it
+        float Ease => Mathf.SmoothStep(0f, 1f, outW); Vector3 Want() => (edgeTake ? OverEdge() : Vector3.Lerp(hips0, Hips, Ease)) + Crouched() + NoGoBy() + Lifted() + (full ? MixClimber.Flat(N).normalized * (0.08f * Mathf.Sin(Mathf.PI * Ease)) : Vector3.zero); // from the top he comes round the edge, not through it
         Quaternion Tilt() { var u = U; return Quaternion.LookRotation(-N, u) * Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)); }
         Quaternion lastTilt = Quaternion.identity; float limbW, footW, poseT = 1f, poseDur;
         internal void Undo() { if (!tilted || !Mix) return; Mix.transform.SetPositionAndRotation(plainP, plainR); tilted = false; }

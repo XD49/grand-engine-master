@@ -7,7 +7,7 @@ namespace GE.Survival.AnimMix
     public sealed partial class FreeClimber
     {
         float crT = 9f, pitch, sprT = 9f; Vector3 pushAt; readonly Vector3[] sprO = new Vector3[4]; readonly bool[] sprOff = new bool[4]; bool pushFree;
-        public float PushT => Now == Mode.Push ? gT : -1f; public bool Crouching => (Now == Mode.Hop && crT < S.crouchS) || (Now == Mode.Push && gT < S.pushCrouchS);
+        public float PushT => Now == Mode.Push ? gT : -1f; public bool Crouching => (Now == Mode.Hop && crT < S.crouchS) || (Now == Mode.Push && gT < S.pushCrouchS) || NoGoOn;
         float CrouchW => Now == Mode.Hop ? crT < S.crouchS ? Mathf.SmoothStep(0f, 1f, crT / S.crouchS) : 1f - Mathf.SmoothStep(0f, 1f, (crT - S.crouchS) / Mathf.Max(0.02f, S.extendS)) : 0f;
         void Crouch(float dt) { crT += dt; pitch = 0f; }
         Vector3 Crouched() => CrouchW > 0f ? (-N * S.crouchIn - U * S.crouchDown) * CrouchW : Vector3.zero;

@@ -101,6 +101,12 @@ namespace GE.Survival.AnimMix
                 edgeT = 0f;
                 return;
             }
+            // the jump has begun and he is still on the ground in that frame: the hold took him out of it (Space 0.21 to 0.23 m from the edge did nothing)
+            if (edgeJumpT > 0f || (Climber.Act && Climber.Act.InJump))
+            {
+                edgeT = 0f;
+                return;
+            }
             var feet = Player.transform.position;
             // a ledge in front: that is a way up
             if (LedgeFind.Find(Q, feet, dir).Ok)
@@ -167,6 +173,7 @@ namespace GE.Survival.AnimMix
             tN = n;
             tTop = feet.y;
             FromTops++;
+            EdgeKeep();
             Attach(p, n);
             edgeTake = true;
             flip = true;
@@ -208,7 +215,10 @@ namespace GE.Survival.AnimMix
         {
             if (!topView || !Cam) return; float to = MixClimber.Heading(-MixClimber.Flat(taking ? tN : N)), d = Mathf.DeltaAngle(Cam.Yaw, to); if (taking && d > 120f) d -= 360f; // he turns to his left: the view goes the same way round
             if (Mathf.Abs(d) < 1f || (!taking && Now == Mode.Off)) { topView = taking; return; }
-            viewV = Mathf.MoveTowards(viewV, Mathf.Clamp(Mathf.Abs(d) * 4f, 8f, S.turnDegS), S.turnAcc * dt); Cam.Yaw += Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d), viewV * dt);
+            viewV = Mathf.MoveTowards(viewV, Mathf.Clamp(Mathf.Abs(d) * 4f, 8f, S.turnDegS), S.turnAcc * dt);
+            float by = Mathf.Sign(d) * Mathf.Min(Mathf.Abs(d), viewV * dt);
+            Cam.Yaw += by;
+            edgeTurned += by;
         }
         // is there nothing this near across from the edge? Asked straight out from the face and along his way
         bool RoomOut(Vector3 feet, Vector3 dir, Vector3 n, float room)

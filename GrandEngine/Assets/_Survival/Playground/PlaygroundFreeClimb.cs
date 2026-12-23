@@ -227,7 +227,7 @@ namespace GE.Survival.Playground
             GUI.BeginGroup(new Rect(Mathf.Max(640f, Screen.width - 580f), 0f, 580f, Screen.height));
             try
             {
-            float y = Mathf.Max(120f, Mathf.Min(316f, hy - 754f)); GUI.Box(new Rect(10, y, 560, 746), ""); y += 6f; // the mouse is free (Tab): the live settings
+            float y = Mathf.Max(120f, Mathf.Min(316f, hy - 778f)); GUI.Box(new Rect(10, y, 560, 770), ""); y += 6f; // the mouse is free (Tab): the live settings
             rowStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = false };
             // the label had 230 px: two of them wrapped and hid their value
             void Row(string n, ref float v, float lo, float hi) { GUI.Label(new Rect(20, y, 330, 22), $"{n}: {v:0.00}", rowStyle); v = GUI.HorizontalSlider(new Rect(355, y + 6f, 200, 16), v, lo, hi); y += 22f; }
@@ -257,7 +257,20 @@ namespace GE.Survival.Playground
             }
             Choice("wall fall", ref s.wallFall, "A today", "B arms out", "C hands + knees");
             Choice("slope tumble", ref s.slopeTumble, "A roll (today)", "B slide on his back");
-            Choice("get up", ref s.getUp, "A today", "B slow", "C quick");
+            // from his hands and knees and from his back only one clip begins as he lies: those are not a choice
+            void Only(string n, string what)
+            {
+                bool was = GUI.enabled;
+                GUI.enabled = false;
+                GUI.Label(new Rect(20, y, 110, 22), n, rowStyle);
+                GUI.Button(new Rect(130f, y, 421f, 22), what);
+                GUI.enabled = was;
+                y += 24f;
+            }
+            if (s.wallFall == 2) Only("get up, wall", "from his hands and knees (wall fall C has one)");
+            else Choice("get up, wall", ref s.getUp, "A today", "B slow", "C quick");
+            if (s.slopeTumble == 1) Only("get up, slope", "from the back (slope tumble B has one)");
+            else Choice("get up, slope", ref s.getUp, "A today", "B slow", "C quick");
             Row("stamina a second, moving", ref s.drainMove, 0f, 30f); Row("stamina a second, holding", ref s.drainHold, 0f, 15f); Row("stamina for a lunge", ref s.lungeCost, 0f, 50f); Row("stamina for a catch, at no speed", ref s.catchCost, 0f, 40f); Row("drain x when cold (1 = off)", ref s.coldMul, 1f, 4f); Row("drain x in a 15 m/s wind (1 = off)", ref s.windMul, 1f, 4f);
             Row("speed up", ref s.rateUp, 0.5f, 2.5f); Row("speed down", ref s.rateDown, 0.5f, 2.5f); Row("speed sideways", ref s.rateSide, 0.5f, 2.5f); Row("slide speed, m/s", ref s.slideSpeed, 0.5f, 6f); Row("loose snow refused from, m", ref s.looseSnowMax, 0f, 1f); Row("overhang refused from, deg", ref s.overhangDeg, 60f, 120f);
             s.slope = GUI.Toggle(new Rect(20, y, 420, 22), s.slope, " climbing instead of the crawl (M)"); y += 22f; if (!s.slope) return;

@@ -61,8 +61,9 @@ namespace GE.Survival.AnimMix
             lieAt[AirB] = Mathf.Repeat(lieAt[AirB] + dt, lieClip[AirB].clip.length);
             airCT += dt;
             lieAt[AirC] = Mathf.PingPong(airCT, AirCTo);
-            slideT += dt;
-            lieAt[SlideC] = SlideFrom + Mathf.PingPong(slideT * 0.5f, SlideTo - SlideFrom);
+            // the clip's own rocking by the speed he slides at
+            slideT += dt * Mathf.Clamp(dragV / 3f, 0f, 1.5f);
+            lieAt[SlideC] = SlideFrom + Mathf.PingPong(slideT, SlideTo - SlideFrom);
         }
         float airCT, slideT;
 

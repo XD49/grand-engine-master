@@ -203,7 +203,8 @@ namespace GE.Survival.AnimMix
             lieT = 0f;
             lieStopT = 0f;
             lieWas = Player.transform.position;
-            if (how == Lie.Roll) rollPh = 0f;
+            if (how == Lie.Roll) rollPh = dragV = dragW = 0f;
+            if (how == Lie.Air) rowW = 0f;
             if (how == Lie.Air)
             {
                 lieAt[FlatC] = lieAt[AirB] = 0f;
@@ -298,6 +299,7 @@ namespace GE.Survival.AnimMix
                 }
             }
             lieAcross = Vector3.ProjectOnPlane(lieAcross, lieN).normalized;
+            LifeStep(moved, dt);
             PickTimes(dt);
             if (lying == Lie.Roll)
             {
@@ -411,6 +413,7 @@ namespace GE.Survival.AnimMix
             var p = ground + frame * local;
             var r = frame * Quaternion.Inverse(D.rotation) * dollHips.rotation;
             hips.SetPositionAndRotation(Vector3.Lerp(hips.position, p, k), Quaternion.Slerp(hips.rotation, r, k));
+            LifePose();
             return true;
         }
     }
