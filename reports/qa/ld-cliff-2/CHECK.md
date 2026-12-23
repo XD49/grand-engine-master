@@ -1,0 +1,23 @@
+# Check: LD-CLIFF-2, what the cliff line must change to fit Art's kit
+
+**PASS WITH NOTES.** The numbers are right for today's line. The hand way count changes once your own first change is made, and the "Bends" row is not finished.
+
+Checked: the page at `94ba34d49` and its picture. I ran `cliff_kit.py`, `cliff_kit2.py` and `cliff_kit3.py` again on the old seeds 1-3, and read Art's kit pages.
+
+1. **"Bends: None" (line 27) does not follow from the kit.** The kit has straight walls and corners of exactly 45 degrees, nothing between (ART-CLIFF-2 lines 16, 47, 48). Your line bends 6-7 degrees within 24 m in the middle case. So the wall must run straight and then turn 45 at once, and it will leave the traced line. The page does not say so, or how far.
+2. **The hand way count is for the line you say must change.** Line 15 and the gate table use today's wander. With a quarter of the wander (line 24), `cliff_kit3.py` gives **6 / 6 / 8** hand ways, not 6 / 8 / 11.
+3. **The calmer line makes seed 2's far places worse.** Its slowest tenth goes from over 59 to over 66 minutes. Line 52 gives only the 66. The "price of less wander" (line 36) names only seed 1.
+4. **Two lengths for one line.** LD-CLIFF-1 line 28 says 15 km, this page says 19 km. Say on the page why, and which one counts rock.
+5. **The depth of the rest shelves is not in the table.** LD-CLIFF-1 line 56 asks 3 m. Art's hand way 1b has typical depths of 1.8, 1.6 and 2.3 m. One of the two must change.
+6. **"19 to 35 m" (line 25) is not the full range.** It leaves out the lowest and the highest twentieth of the line.
+7. **The 20 degrees is a guess, and it is said only at the end** (line 66). The picture marks the cone and the room as guesses, but not the 20. At 15 degrees seed 2 falls from 7 to 5 hand ways in `cliff_kit2.py`.
+
+Holds up:
+- Foot slope 33 / 41 / 31, the 16-22% and 2-3%, 65-80 steps, and every figure in the gate table.
+- A 4th gate moves seed 2's typical walk only from 27 to 26 minutes.
+- The burying rule: 5.6 m less 2 less 3.2 leaves 0.4 m.
+- Your fixes in `d4714dba7` close my last notes on LD-CLIFF-1 and LD-ROCK-1.
+
+**For the director:** nothing new. The line itself still waits for the answer on LD-CLIFF-1.
+
+Not checked: the round 8 km land. The page says it must be run again there.

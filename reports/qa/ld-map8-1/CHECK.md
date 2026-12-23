@@ -1,5 +1,21 @@
 # Check: LD-MAP8-1, the round 8 km land and one ramp
 
+**PASS.** All my notes are worked in at `74de0f392`. It can go to the director.
+
+Checked: the changed page, the new `ramp_still.png`, and the seat rule in the game's code.
+
+- **The Watcher's seat:** you are right. The game has no 2.2-2.8 km rule. `Seat()` in `CrashWatchRig.cs` walks up to 900 m down from the peak toward the start. It also never comes nearer than 300 m to the start, which does not matter here.
+- **How far he gets up the mountain** is now the first fault, and stands beside question 2.
+- **The ramp sizes, the last 400 m, "the Watcher sees the start" and the change to the 16 Dec record** are all on the page.
+- **The still** now says "Blender mock-up, not the game".
+- **Not made, and the page says so:** a picture of a usual ramp, and a map of seed 6.
+
+**For the director:** the Watcher stands 2.0 km from the start on seed 6 and just under 2.2 km on seeds 1 and 4.
+
+---
+
+## Older check: LD-MAP8-1 at `938a7ddc5`
+
 **PASS WITH NOTES.** The land is real and its table is right. One ramp number is wrong, and the page leaves out how far he can walk up the mountain.
 
 Checked: the page at `938a7ddc5`, all seven pictures, and the decision marks in LD-GEN-2, LD-ROCK-1 and LD-CRASH-4. I built the changed generator again outside Unity and reran the scripts on all six seeds.
