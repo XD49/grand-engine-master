@@ -14,12 +14,16 @@ clip = lambda a: np.clip(a, 0, 1)
 class Piece:
     def __init__(s, w, h, pad=16, seed=1):
         s.w, s.h, s.pad, s.seed = w, h, pad, seed; s.sh = ((h+2*pad)*Q, (w+2*pad)*Q); y, x = np.mgrid[0:s.sh[0], 0:s.sh[1]]; s.X, s.Y = (x+.5)/Q-pad, (y+.5)/Q-pad; z = lambda: np.zeros(s.sh)
-        s.H = np.full(s.sh, -1.); s.bare, s.dark, s.shield, s.hit, s.oilsrc, s.rustsrc, s.sootsrc, s.rub, s.mark, s.black, s.scr, s.scrR, s.cu = [z() for _ in range(13)]; s.see = np.ones(s.sh); s.glass = np.zeros(s.sh, bool); s.noice = np.zeros(s.sh, bool); s.quiet = np.ones(s.sh); s.nb = 0; s.rng = np.random.default_rng(seed*7+1); s.bv = .5+.95*fbm(s.sh, 70, seed+900, 2); s.win = []; s.iced = z()
+        s.H = np.full(s.sh, -1.); s.bare, s.dark, s.shield, s.hit, s.oilsrc, s.rustsrc, s.sootsrc, s.rub, s.mark, s.black, s.scr, s.scrR, s.cu, s.grim, s.drip = [z() for _ in range(15)]; s.see = np.ones(s.sh); s.glass = np.zeros(s.sh, bool); s.noice = np.zeros(s.sh, bool); s.quiet = np.ones(s.sh); s.nb = 0; s.rng = np.random.default_rng(seed*7+1); s.bv = .5+.95*fbm(s.sh, 70, seed+900, 2); s.win = []; s.iced = z()
     def rb(s, x, y, w, h, r=3): qx = np.abs(s.X-x-w/2)-w/2+r; qy = np.abs(s.Y-y-h/2)-h/2+r; return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0))+np.minimum(np.maximum(qx, qy), 0)-r
     def cb(s, x, y, w, h, c=5): return np.maximum(s.rb(x, y, w, h, .01), (np.abs(s.X-x-w/2)+np.abs(s.Y-y-h/2)-(w+h)/2+c)*.7071)
     def up(s, d, z, ch=2.): c = ch*s.bv; s.H = np.where(d < 0, np.maximum(s.H, z-np.clip(c+d, 0, c)), s.H)                      # hand-ground bevel: its width wanders
     def tube(s, d, z, r): s.H = np.where(np.abs(d) < r, np.maximum(s.H, z+np.sqrt(np.maximum(r*r-d*d, 0))-r), s.H)
     def cut(s, d, z, ch=1.5, dark=.0): s.H = np.where(d < 0, np.minimum(s.H, z+np.clip(ch+d, 0, ch)*1.6), s.H); s.dark = np.maximum(s.dark, (d < -.5)*dark)
+    def settle(s, x, y, w, h, k=1.):                                     # dirt lies where nobody wipes: banked along the bottom, in the corners, along the walls. Dirty water comes off the top lip
+        d = s.rb(x, y, w, h, 2); m = d < 0; cx = np.minimum(np.abs(s.X-x), np.abs(s.X-x-w)); cy = np.minimum(np.abs(s.Y-y), np.abs(s.Y-y-h)); R = min(w, h); n = fbm(s.sh, 14, s.seed+610, 3); b = fbm(s.sh, 60, s.seed+611, 2)
+        g = np.maximum.reduce([clip(1-(y+h-s.Y)/(R*(.16+.5*b)))*1.05, clip(1-np.hypot(cx, cy)/(R*.42))*1.1, clip(1+d/(R*.13))*.85]); st = fbm(s.sh, 34, s.seed+613, 4); g = np.maximum(g, clip((st-.40)*3.2)*.62)   # old stains across the open plate
+        s.grim = np.maximum(s.grim, m*clip((g+(n-.5)*.8*(g > .02))*1.25)*k); s.drip = np.maximum(s.drip, (m & (s.Y-y < 2.5))*clip((fbm(s.sh, 9, s.seed+612, 2)-.42)*4)*k)
     def lip(s, d, w=2., hgt=1.2): s.H = np.where((d >= 0) & (d < w), s.H+hgt*np.clip(np.minimum(d, w-d)/(w*.3), 0, 1), s.H)
     def box(s, x, y, r): a = [int(v) for v in ((y-r+s.pad)*Q, (y+r+s.pad)*Q+1, (x-r+s.pad)*Q, (x+r+s.pad)*Q+1)]; return np.s_[max(a[0], 0):max(a[1], 1), max(a[2], 0):max(a[3], 1)]
     def calm(s, x, y, w, h, k=.2, soft=4): s.quiet = np.minimum(s.quiet, k+(1-k)*clip((s.rb(x, y, w, h, 4)+soft)/soft))                 # numbers and item pictures sit here: grime stays off
@@ -35,7 +39,7 @@ class Piece:
             elif kind == "slot": top = base+hgt*.7-(d/r)**4*.9; top = np.where(np.abs(X*np.cos(a)+Y*np.sin(a)) < max(.42, r*.15), base+.1, top); H = np.where(d < r*.95, np.maximum(H, top), H)
             else: top = base+hgt*.95-np.clip(d-r*.7, 0, 9)*.8; top = np.where(d < r*.42, base-.3, top); H = np.where(d < r*.9, np.maximum(H, top), H); s.black[k] = np.maximum(s.black[k], (d < r*.4)*.8)
         s.H[k] = H; s.hit[k] = np.maximum(s.hit[k], clip(1.5-np.abs(d-r*1.3)/(r*.7))*g.uniform(.3, 1)); s.rustsrc[k] = np.maximum(s.rustsrc[k], (np.abs(d-r*1.25) < r*.25)*g.choice([.15, .5, 1.], p=[.4, .35, .25])*(1 if kind != "gone" else 1.3))
-        if g.random() < .45 and kind in ("hex", "allen"): s.oilsrc[k] = np.maximum(s.oilsrc[k], (d < r*.9)*g.uniform(.6, 1))
+        if g.random() < .65 and kind in ("hex", "allen"): s.oilsrc[k] = np.maximum(s.oilsrc[k], (d < r*.9)*g.uniform(.6, 1))
         s.shield[k] = np.maximum(s.shield[k], (d < r)*.6)
     def weld(s, x0, y0, x1, y1, r=1.5):
         n = max(2, int(np.hypot(x1-x0, y1-y0)/(r*.8))); g = s.rng
@@ -68,13 +72,13 @@ class Piece:
         U = (fbm(s.sh, 130, s.seed+500, 2)-.5)*1.5*Q*.8; V = (fbm(s.sh, 130, s.seed+501, 2)-.5)*1.5*Q*.8; Z = np.zeros(s.sh); lock = clip(ND.gaussian_filter((s.quiet < .9).astype(float), 5)*1.6); U *= 1-lock; V *= 1-lock
         for x, y, R, dx, dy, dz in s.win: f = clip(1-np.hypot(s.X-x, s.Y-y)/R)**1.3; f *= .75+.5*fbm(s.sh, 26, s.seed+502, 2); U += f*dx*Q; V += f*dy*Q; Z += f*dz*(.4+1.2*fbm(s.sh, 20, s.seed+503, 2)); s.hit = np.maximum(s.hit, clip(f*1.6))
         yy, xx = np.mgrid[0:s.sh[0], 0:s.sh[1]]; mp = lambda a, o=1: ND.map_coordinates(a, [yy-V, xx-U], order=o, mode="nearest")
-        for n in "H bare dark shield hit oilsrc rustsrc sootsrc rub mark black cu".split(): setattr(s, n, mp(getattr(s, n)))
+        for n in "H bare dark shield hit oilsrc rustsrc sootsrc rub mark black cu grim drip".split(): setattr(s, n, mp(getattr(s, n)))
         s.see = mp(s.see, 0); s.glass = mp(s.glass.astype(float), 0) > .5; s.noice = mp(s.noice.astype(float), 0) > .5; s.H = np.where(s.H > 0, s.H-Z, s.H)
     def window(s, x, y, w, h, z=2., r=4, bez=3.5, bolts=False):
         d = s.rb(x, y, w, h, r); f = float(np.median(s.H[(d > 0) & (d < bez)])); s.H = np.where((d >= 0) & (d < bez), np.maximum(s.H, f+1.8*clip(np.minimum(d+.25, bez-d)/1.1)), s.H); g = d < 0; dome = clip(1-((s.X-x-w/2)/(w/2))**2)*clip(1-((s.Y-y-h/2)/(h/2))**2); s.H = np.where(g, z+dome**.42*5., s.H); s.glass |= g; s.noice |= d < bez*.6
         # what is on the glass: fog and frost from the corners, dust along the bottom, scratches
         R = min(w, h); cx = np.minimum(np.abs(s.X-x), np.abs(s.X-x-w)); cy = np.minimum(np.abs(s.Y-y), np.abs(s.Y-y-h)); corner = np.hypot(cx, cy)/(R*(.40 if R > 50 else .24)); side = np.minimum(cx, cy)/(R*.10); n = fbm(s.sh, 16 if R > 50 else 7, s.seed+300, 3); fern = np.maximum(clip(1-np.abs(fbm(s.sh, 10, s.seed+301, 3)-.5)*11), .75*clip(1-np.abs(fbm(s.sh, 4.5, s.seed+302, 2)-.5)*7))*.7+.42*fbm(s.sh, 3, s.seed+303, 2); left = np.where((s.X < x+w*.5), 1., .5)*np.where(s.Y > y+h*.5, 1.1, .85)
-        s.fog = getattr(s, "fog", np.zeros(s.sh)); s.fern = getattr(s, "fern", np.zeros(s.sh)); a = clip((1.05*left-corner)*1.1+(n-.5)*.9); a = np.maximum(a, clip(1-side)*.35); s.fog = np.where(g, clip(a)*.55, s.fog); s.fern = np.where(g, clip(fern)*clip((1.0*left-corner)*2.2+(n-.5)*1.2), s.fern)
+        s.fog = getattr(s, "fog", np.zeros(s.sh)); s.fern = getattr(s, "fern", np.zeros(s.sh)); a = clip((1.05*left-corner)*1.1+(n-.5)*.9); a = np.maximum(a, clip(1-side)*.35); dust = np.maximum(clip(1-(y+h-s.Y)/(R*(.10+.22*n))), clip(1-np.minimum(cx, cy)/(R*.07)))*.8; s.smut = np.where(g, clip(dust+(n-.5)*.5*(dust > .02)), getattr(s, 'smut', np.zeros(s.sh))); s.fog = np.where(g, clip(a)*.55, s.fog); s.fern = np.where(g, clip(fern)*clip((1.0*left-corner)*2.2+(n-.5)*1.2), s.fern)
     def grind(s, n=None):                                                # knocks and scratches: a few groups, each from one accident
         s.soften(); g = np.random.default_rng(s.seed+5); area = s.w*s.h
         for _ in range(n if n is not None else int(area/2600)+2): s.dent(g.uniform(0, s.w), g.uniform(0, s.h), g.uniform(2, 6), g.uniform(.25, 1.))
@@ -98,7 +102,7 @@ class Piece:
         T = lin(tex("colour", "RGB")); T = T/T.mean((0, 1)); T = 1+(T-1)*(.55*q[..., None]+.15); ro = np.clip(tex("rough", "L")/255*.9, .45, .9); me = np.full(s.sh, .15)
         c = lin(PAINT)*T; e = s.H-ND.gaussian_filter(s.H, 1.6*Q); wide = s.H-ND.gaussian_filter(s.H, 4*Q); edge = clip((e-.45)*1.6)*on; near = ND.gaussian_filter(ND.maximum_filter(edge, int(3*Q)), 3); cav = clip((-e-.25)*.8+(-wide-.8)*.18)*on
         # paint gone: where something caused it (edge, bolt, knock, scratch); a slow noise only decides which of those places
-        big, mid = fbm(s.sh, 85, s.seed+40, 3), fbm(s.sh, 27, s.seed+41, 4); cause = np.maximum.reduce([near*.75, s.hit*.95, s.rub*.8, ND.gaussian_filter(s.scrR, 3)*1.3, clip((big-.60)*4)*.75])*(.3+.7*q); f = cause*.62*1.12+(mid-.5)*.86+(big-.5)*.95-(1-q)*.13-s.mark*.12; gone = clip((f-.42)*16)*nog*on*(1-clip(s.black*1.5)); gone *= s.see > .99; gone = np.maximum(gone, clip(s.scr*.8+s.scrR*1.2)*(.25+.75*q)*nog)
+        big, mid = fbm(s.sh, 85, s.seed+40, 3), fbm(s.sh, 27, s.seed+41, 4); cause = np.maximum.reduce([near*.75, s.hit*.95, s.rub*.8, ND.gaussian_filter(s.scrR, 3)*1.3, clip((big-.60)*4)*.75])*(.3+.7*q); f = cause*.62*1.12+(mid-.5)*.86+(big-.5)*.95-(1-q)*.13-s.mark*.12; gone = clip((f-.395)*16)*nog*on*(1-clip(s.black*1.5)); gone *= s.see > .99; gone = np.maximum(gone, clip(s.scr*.8+s.scrR*1.2)*(.25+.75*q)*nog)
         s.H = np.where(on & nog, s.H-gone*.38, s.H); st = lin(STEEL)*(1+(T-1)*.7); c = c*(1-gone[..., None])+st*gone[..., None]; ro = ro*(1-gone)+.52*gone; me = me*(1-gone)+.45*gone
         brk = clip((ND.maximum_filter(gone, 5)-gone)*1.4)*(1-gone); c = mix(c, lin((128, 134, 130)), brk*.30*q)                          # the broken lip of the paint
         c = mix(c, lin(STENCIL), s.mark*(1-gone)*.88)
@@ -113,8 +117,11 @@ class Piece:
         o = s.run(s.oilsrc*1.3, .9955, s.seed+60, 7)*(.2+.8*q)*nog; c = mix(c, lin((22, 20, 18)), clip(o*1.1)*.80); ro = ro*(1-o*.8)+.18*o*.8
         ic = s.run((s.iced > .35)*1.1, .994, s.seed+61, 6)*(.2+.8*q)*nog*(s.iced < .2); c = mix(c, c*.42, clip(ic*1.2)); ro = ro*(1-ic*.6)+.28*ic*.6; tide = clip(1-np.abs(ic-.16)/.035)*(ic > .1); c = mix(c, lin((122, 128, 128)), tide*.22*q)          # a thin tide line where the meltwater dried
         so = s.run(clip(s.sootsrc*1.4), .9965, s.seed+62, 26, True)*nog*(.25+.75*q); c = mix(c, lin((15, 14, 14)), clip(so*1.15)*.88); ro = np.maximum(ro, so*.95)
-        c = c*(1-s.dark[..., None]); c = mix(c, lin((20, 20, 21))*T, clip(s.black)*nog); c = mix(c, lin((186, 106, 62)), clip(s.cu)); me = me*(1-clip(s.black))*(1-clip(s.cu))+.5*clip(s.cu); c = mix(c, lin((226, 232, 238)), s.bare); me *= 1-s.bare
-        if s.glass.any(): g = s.glass; sc = clip(s.scr*.7+s.scrR)*(.3+.7*q); fo = clip(s.fog*(.35+.65*q)+.02); fe = s.fern*(.15+.85*q); c = np.where(g[..., None], lin((9, 14, 17)), c); k = np.where(g, clip(fo*.5+sc*.16), 0); c = mix(c, lin((112, 126, 138)), k); c = mix(c, lin((186, 199, 212)), np.where(g, fe*.75, 0)); me[g] = 0; ro = np.where(g, np.clip(.09+fo*.5+fe*.5+sc*.3, .05, .8), ro)
+        c = c*(1-s.dark[..., None])
+        # settled dirt and old water marks. Dark, so white numbers on top gain; soft, so pictures stay clear
+        fl = s.run(clip(s.drip), .9965, s.seed+63, 5)*nog*(s.H < 12); g = clip(s.grim+fl*.75)*nog*on; crumb = fbm(s.sh, 2.6, s.seed+64, 2); c = mix(c, lin((41, 35, 28))*(.7+.6*crumb[..., None]), g*.80); c = mix(c, lin((70, 46, 32)), clip((g-.62)*2)*clip((mid-.45)*5)*.55*(.4+.6*q)); ro = np.maximum(ro, g*.95); me = me*(1-g*.8); s.film = g
+        c = c; c = mix(c, lin((20, 20, 21))*T, clip(s.black)*nog); c = mix(c, lin((186, 106, 62)), clip(s.cu)); me = me*(1-clip(s.black))*(1-clip(s.cu))+.5*clip(s.cu); c = mix(c, lin((226, 232, 238)), s.bare); me *= 1-s.bare
+        if s.glass.any(): g = s.glass; sc = clip(s.scr*.7+s.scrR)*(.3+.7*q); fo = clip(s.fog*(.35+.65*q)+.02); fe = s.fern*(.15+.85*q); c = np.where(g[..., None], lin((9, 14, 17)), c); k = np.where(g, clip(fo*.5+sc*.16), 0); c = mix(c, lin((112, 126, 138)), k); c = mix(c, lin((186, 199, 212)), np.where(g, fe*.75, 0)); u = np.where(g, s.smut, 0); c = mix(c, lin((46, 40, 32)), u*.7); me[g] = 0; ro = np.where(g, np.clip(.09+u*.6+fo*.5+fe*.5+sc*.3, .05, .8), ro)
         i = s.iced; k = clip(i*1.7); c = mix(c, lin((168, 184, 200)), k*.92); c = mix(c, lin((206, 217, 228)), clip((i-.55)*2)); me = me*(1-k); ro = ro*(1-k)+.5*k
-        s.C, s.M, s.R = clip(c), clip(me), np.clip(ro, .05, 1); return s
+        s.see = np.where(s.see < 1, clip(s.see+(.95-s.see)*s.film), s.see); s.C, s.M, s.R = clip(c), clip(me), np.clip(ro, .05, 1); return s
     def save(s, path): np.savez_compressed(path, H=s.H.astype("f4"), C=s.C.astype("f4"), M=s.M.astype("f4"), R=s.R.astype("f4"), S=s.see.astype("f4"), pad=s.pad, w=s.w, h=s.h)

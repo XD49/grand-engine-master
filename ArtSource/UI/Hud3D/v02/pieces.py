@@ -2,7 +2,7 @@
 # Pieces on a screen edge have no rim there: the plate runs on past the screen.
 import sys, os, numpy as np; from shape import *
 SL, SP = 69, 75; WP = 162; FAR = 60                                       # WP: the prompt plate for the word 'search'; longer words stretch its middle
-def well(p, x, y, w, h, z=1.2, dark=.36, lip=1.3, r=3, calm=.25): d = p.rb(x, y, w, h, r); p.lip(d, 1.9, lip) if lip else None; p.cut(d, z, 1.6, dark); p.calm(x+3, y+3, w-6, h-6, calm); return d
+def well(p, x, y, w, h, z=1.2, dark=.36, lip=1.3, r=3, calm=.25): d = p.rb(x, y, w, h, r); p.lip(d, 1.9, lip) if lip else None; p.cut(d, z, 1.6, dark); p.calm(x+3, y+3, w-6, h-6, calm); p.settle(x, y, w, min(h, 69 if h > 120 else h)); return d
 def corner(p, x, y, sx, sy, a=17, t=2.2, b=4., kind=None):
     x0, y0 = (x if sx > 0 else x-a), (y if sy > 0 else y-a); d = np.maximum(p.cb(x0, y0, a, a, 4), ((p.X-x)*sx+(p.Y-y)*sy-a*1.25)*.7071); m = (d < -1) & (p.H > 0); p.up(d, (float(np.median(p.H[m])) if m.any() else 8)+t, 1.1); q = a*.42; p.bolt(x+sx*q, y+sy*q, b, kind=kind)
 def item_bar():                                                          # box top is 75 px above the bottom of the screen: the slots end on the edge
@@ -24,7 +24,7 @@ def slot_selected():
     p = Piece(SL, SL, 10, 12); d = p.rb(0, 0, SL, SL, 3); k = np.abs(d+.6)-3.1; p.H = np.where(k < 0, 13.5-np.clip(1.3+k, 0, 1.3), p.H)
     for sx, x in ((1, -3.6), (-1, SL+3.6)):
         for sy, y in ((1, -3.6), (-1, SL+3.6)): p.up(np.minimum(np.maximum(np.abs((p.X-x)*sx-8)-8, np.abs((p.Y-y)*sy-2.6)-2.6), np.maximum(np.abs((p.X-x)*sx-2.6)-2.6, np.abs((p.Y-y)*sy-8)-8)), 15.2, 1.2)
-    n = fbm(p.sh, 18, 5, 3); p.bare = (p.H > 0)*(1-clip((n-.60)*9)*.75)*.96; return p                                      # white-painted clamps, chipped: must stay the brightest thing in the bar
+    n = fbm(p.sh, 18, 5, 3); p.bare = (p.H > 0)*(1-clip((n-.53)*9)*.8)*.96; return p                                      # white-painted clamps, chipped: must stay the brightest thing in the bar
 def gun_housing():                                                       # box is 309 px from the right edge and 100 px from the bottom
     p = Piece(312, 104, 30, 23); G = 7; p.up(p.cb(-G, -G, 319+FAR, 111+FAR, 11), 9, 2.8); p.up(p.cb(1, -1, 187, 106+FAR, 7), 11, 1.6); p.up(p.cb(186, -1, 126+FAR, 106+FAR, 9), 13, 2.)
     p.pipe([(-19, 160), (-19, 84), (-18, 58), (-11, 46), (2, 44)], 4.4, 4, "hose"); p.up(p.rb(-9, 37, 7, 14, 1.5), 14, 1.2); p.up(p.rb(-3, 39, 4, 10, 1), 13, 1)                                    # hose into the left side
@@ -57,7 +57,7 @@ def life_ice():
         for _ in range(58): x, h, b, l = g.uniform(0, 357), g.uniform(3, 8.6), g.uniform(1., 2.3), g.uniform(-1.8, 1.8); t = clip(-d/h); q = np.abs(p.X-x-l*t)/(b*(1-t)+.01); a = np.maximum(a, np.where((d < 1) & (-d < h) & (q < 1), (1-q)*.75+.25, 0))
     a[(p.rb(9, 6, 340, 12, 1.5) < .4)] = 0; a[a < .2] = 0; p.iced = a; p.H = np.where(a > 0, 6+a*3., -1.); return p
 def plus_plate():
-    p = Piece(24, 24, 10, 8); p.up(p.cb(0, 0, 24, 24, 5), 7, 2.); p.up(p.rb(-14, 8, 18, 7, 1), 5, 1.4); p.cut(p.rb(3.5, 3.5, 17, 17, 3), 2.5, 1.2, .5); p.calm(5, 5, 14, 14, .1, 2); p.grind(1); p.ice(.6, 1.4); return p
+    p = Piece(24, 24, 10, 8); p.up(p.cb(0, 0, 24, 24, 5), 7, 2.); p.up(p.rb(-14, 8, 18, 7, 1), 5, 1.4); p.cut(p.rb(3.5, 3.5, 17, 17, 3), 2.5, 1.2, .5); p.settle(3.5, 3.5, 17, 17, .7); p.calm(5, 5, 14, 14, .1, 2); p.grind(1); p.ice(.6, 1.4); return p
 def climb_line():
     p = Piece(13, 158, 12, 9); p.up(p.rb(0, 0, 13, 158, 3), 7, 2.); p.cut(p.rb(4, 4, 5, 150, 1), 1., .8, .6); p.calm(4, 4, 5, 150, .1, 1); p.up(p.cb(-2.5, -4, 18, 9, 3), 9, 1.6); p.up(p.cb(-3.5, 153, 20, 10, 3), 9, 1.6); p.up(p.rb(-1.5, 102, 16, 5, 1), 8.4, 1.); p.cut(p.rb(4, 101, 5, 7, .1), 1., .1, .6); p.bolt(1.2, .4, 2., 1.4, False, "hex"); p.bolt(11.6, 158, 2., 1.4, False, "slot"); p.weld(11.6, 40, 11.6, 58, .8); p.bend(13, -4, 13, -2.4, 2, 1); p.grind(3); p.ice(.8, 2.); return p
 def prompt_plate(w=WP):
@@ -73,16 +73,16 @@ def pack_panel():                                                        # a loc
     for i in range(5): p.up(p.rb(8.5, 38.5+i*SP, 376, 3., 1), 6.2 if i != 2 else 5.4, 1.)
     corner(p, -9, -9, 1, 1, 30, 2.4, 4.6, "hex"); corner(p, w+9, h+9, -1, -1, 26, 2.2, 4.2, "slot"); corner(p, -9, h+9, 1, -1, 24, 2.6, 4., "hex"); p.bolt(w+1, 1, 4., kind="gone"); p.weld(w-16, 3, w+3, 3, 1.3); p.weld(w-2, 6, w-2, 20, 1.3)          # one corner plate is gone: its hole and its weld are left
     p.up(p.cb(w-3, 150, 20, 52, 4), 14, 1.8); p.up(p.rb(w+2, 160, 7, 32, 3), 17.5, 2.); p.rub = np.maximum(p.rub, clip(1.2-np.maximum(p.rb(w-3, 154, 20, 44, 4), 0)/9)); p.bolt(w+13, 155, 2.1, 1.3, False, "allen"), p.bolt(w+13, 197, 2.1, 1.3, False, "allen")
-    p.louvre(268, 14.5, 50, 3, 6.8, 1.); p.stencil("07", 326, 9, 22, worn=.42); p.stamp("44-0712-K", 122, 16, 11, .9); p.bolt(110, 0, 3.2, kind="rivet"), p.bolt(122, 0, 3.2, kind="rivet"), p.bolt(250, .5, 3.4, kind="hex"), p.bolt(92, h, 3.4, kind="slot"), p.bolt(236, h, 3., kind="rivet"), p.bolt(248, h, 3., kind="rivet"), p.bolt(w-1, 268, 3.3, kind="hex")
+    p.settle(9, 9, w-18, 30, .9); p.louvre(268, 14.5, 50, 3, 6.8, 1.); p.stencil("07", 326, 9, 22, worn=.42); p.stamp("44-0712-K", 122, 16, 11, .9); p.bolt(110, 0, 3.2, kind="rivet"), p.bolt(122, 0, 3.2, kind="rivet"), p.bolt(250, .5, 3.4, kind="hex"), p.bolt(92, h, 3.4, kind="slot"), p.bolt(236, h, 3., kind="rivet"), p.bolt(248, h, 3., kind="rivet"), p.bolt(w-1, 268, 3.3, kind="hex")
     p.weld(9.8, 118, 9.8, 190, 1.4); p.calm(14, 12, 60, 24, .15); p.bend(-7, h+7, 40, 5, -6, 2.6); p.bend(w+7, 60, 30, -4, 0, 1.6); p.grind(16); p.ice(1., 3.); return p
 def hand_panel():
     w, h = 405, 183; p = Piece(w, h, 24, 73); panel(p, w, h)
     for i in range(2): well(p, 16, 42+i*66, 373, 60, .9, .42, 1., 3, .3)
     corner(p, -9, h+9, 1, -1, 25, 2.4, 4.2, "slot"); corner(p, w+9, -9, -1, 1, 31, 2.4, 4.6, "hex"); p.bolt(1, 1, 4., kind="allen"); p.bolt(w-1, h-1, 3.8, kind="hex"); p.up(p.cb(236, -8.5, 74, 21, 4), 13.6, 1.4); p.weld(240, 13.2, 304, 13.2, 1.3); p.bolt(242, -2, 2.6, 1.6, False, "rivet"), p.bolt(304, -2, 2.6, 1.6, False, "rivet"); p.stamp("REP 2", 256, -7, 12, .9); p.stencil("B", 356, 13, 19, worn=.46)       # a mended place, stamped by whoever did it
-    p.pipe([(118, 260), (120, h+8), (126, h-2), (142, h-4), (168, h-3.6)], 2.6, 9, "cable", "cut"); p.clamp(140, h-4, 5, 10, 15); p.bolt(300, h, 3.2, kind="slot"); p.bolt(66, 0, 3.2, kind="hex"); p.weld(w-10, 60, w-10, 104, 1.3); p.calm(14, 12, 90, 24, .15); p.bend(w+7, h+7, 36, -6, -5, 2.4); p.grind(8); p.ice(1., 3.); return p
+    p.settle(9, 9, w-18, 30, .9); p.pipe([(118, 260), (120, h+8), (126, h-2), (142, h-4), (168, h-3.6)], 2.6, 9, "cable", "cut"); p.clamp(140, h-4, 5, 10, 15); p.bolt(300, h, 3.2, kind="slot"); p.bolt(66, 0, 3.2, kind="hex"); p.weld(w-10, 60, w-10, 104, 1.3); p.calm(14, 12, 90, 24, .15); p.bend(w+7, h+7, 36, -6, -5, 2.4); p.grind(8); p.ice(1., 3.); return p
 def list_panel():                                                        # hangs on the left edge of the screen
     w, h = 565, 264; p = Piece(w, h, 24, 78); panel(p, w, h, left=False); corner(p, w+9, -9, -1, 1, 28, 2.4, 4.4, "hex"); corner(p, w+9, h+9, -1, -1, 24, 2.4, 4., "slot"); p.window(467, 15, 80, 28, 2.6, 6, 4); [p.up(p.rb(8, 88*i+4.2, 541, 2.6, 1), 6. if i == 1 else 5.4, 1.) for i in (1, 2)]
-    for i in range(3): p.calm(88, 88*i+14, 370 if i == 0 else 420, 66, .14)
+    for i in range(3): p.settle(2, 88*i+8, 548, 80); p.calm(88, 88*i+14, 370 if i == 0 else 420, 66, .14)
     p.calm(475, 16, 64, 26, .1, 3); p.calm(460, 44, 90, 34, .2); p.louvre(478, 116, 58, 5, 7.6, .9); p.stencil("07", 494, 200, 28, worn=.45); p.stamp("CREW", 420, 238, 11, .9)
     for x, y, k in ((60, 1, "hex"), (150, 1, "rivet"), (162, 1, "rivet"), (330, 1, "slot"), (112, h-1, "hex"), (290, h-1, "gone"), (410, h-1, "rivet"), (422, h-1, "rivet"), (w-1, 176, "slot")): p.bolt(x, y, 3.3, kind=k)
     p.weld(210, h-9.6, 268, h-9.6, 1.3); p.bend(w+7, 120, 34, -5, 0, 1.8); p.bend(w+7, h+7, 34, -5, -6, 2); p.grind(12); p.ice(1., 3.); return p

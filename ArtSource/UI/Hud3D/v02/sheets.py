@@ -19,7 +19,7 @@ cr = lambda i, b, k=2: i.crop(b).resize(((b[2]-b[0])*k, (b[3]-b[1])*k), Image.LA
 P = Image.open(S+"prop_front.png"); P = P.crop(P.getbbox()); P = P.resize((round(P.width*1000/P.height), 1000), Image.LANCZOS); x = P.width+40; m = Image.new("RGB", (1080, 1020), SNOW); m.paste(P, (20, 10), P); q = Image.open("png/pack_panel@2x.png").crop((0, 20, 1080-x, 680)); m.paste(q, (x, 0), q); q = Image.open("png/gun_housing@2x.png").crop((0, 10, 1080-x, 268)); m.paste(q, (x, 720), q)
 LK = Image.open(S+"prop_front.png").crop((330, 330, 560, 640)).resize((530, 714), Image.LANCZOS); bg = Image.new("RGB", LK.size, SNOW); bg.paste(LK, (0, 0), LK); hd = on("pack_panel", (520, 60, 840, 491)).resize((530, 714), Image.LANCZOS)
 sheet("1_beside_the_locker", "HUD metal beside our real locker", "CF_Locker_Standing_Closed from the crash field, dark steel paint. Same light on both.", [
-    ("Cons first", "The HUD is much sharper than the locker, as it is seen up close.\nChips have a crisp lip here and are soft on the locker.\nThe HUD has more brown rust than the locker door.\nThe locker has bigger bare patches."),
+    ("Cons first", "The HUD is much sharper than the locker, as it is seen up close.\nChips have a crisp lip here and are soft on the locker.\nThe locker is now the cleaner of the two: it needs dirt.\nThe locker has bigger bare patches."),
     ("Locker, pack panel, gun block. HUD: 4K file at 100 %", m), ("Closer: locker door, then pack panel at 1.7 x", pair(bg, hd, 20))])
 D, X, Mp, Pk, Cl = (o("F_"+n) for n in ("day", "pack", "map", "pick", "climb"))
 sheet("2_every_piece_100", "Every piece at 100 %", "Full weight. 100 % is one picture pixel for one pixel on a 1080p screen.", [
@@ -29,7 +29,7 @@ sheet("2_every_piece_100", "Every piece at 100 %", "Full weight. 100 % is one pi
     ("Pack panel, 100 %", X.crop((730, 490, 1190, 890))), ("By hand panel, 100 %", X.crop((1150, 660, 1610, 890))), ("State list, 100 %", X.crop((0, 490, 600, 800))),
     ("Map ring, top, 100 %", Mp.crop((540, 50, 1390, 330))), ("Map ring, 3 x", cr(Mp, (1140, 90, 1420, 330), 3)),
     ("Prompt plate and hold bar, 100 % then 3 x", col(Pk.crop((1080, 520, 1290, 615)), cr(Pk, (1080, 520, 1290, 615), 3))), ("Climb line, 100 % and 3 x", pair(Cl.crop((960, 600, 1090, 790)), cr(Cl, (960, 600, 1090, 790), 3)))])
-E3 = (("drawn, UI-FRAME-1", o("D_day")), ("first round, full", Image.open(S+"V1_day.png").convert("RGB")), ("now, full", D), ("now, light", o("L_day")))
+E3 = (("drawn, UI-FRAME-1", o("D_day")), ("first round, full", Image.open(S+"V1_day.png").convert("RGB")), ("before the dirt pass, full", o("V2_day")), ("now, full", D), ("now, light", o("L_day")))
 sheet("3_on_the_edges", "Everything stands on its edge", "Item bar, gun block, injector, state row, life bar, state list.", [
     ("Cons first", f"Full covers {a['F'][0]:.1f} % of the screen. First round 7.2 %, drawn {a['D'][0]:.1f} %, light {a['L'][0]:.1f} %.\nSo full still hides a little more than the drawn one.\nThe state row touches the left edge, not the bottom:\nthe life bar and the food clock are under it.\nThe lower icicles of the life bar are off the screen.\nThe pack stays put, so the gap above the bar grew.")]
     + [(t, fit(i)) for t, i in E3] + [("Bottom left, 2 x: "+t, cr(i, (0, 895, 540, 1080))) for t, i in E3] + [("Bottom right, 2 x: "+t, cr(i, (1380, 820, 1920, 1080))) for t, i in E3])
