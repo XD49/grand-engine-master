@@ -804,7 +804,7 @@ namespace GE.Survival.AnimMix
                     HandPlants(); if (handL) tr1 += $" plants handL {V(handL.position)}";
                     Pins(); if (loL && loR) tr1 += $" pins kneeL {V(loL.position)} kneeR {V(loR.position)} toeL {V(toeL.position)} toeR {V(toeR.position)} pinTo {V(pinL.To)} {V(pinR.To)} T {pinL.T:0.00}/{pinL.Dur:0.00} {pinR.T:0.00}/{pinR.Dur:0.00} ask {askL * 100f:0}/{askR * 100f:0}";
                     if (climb != null && ClimbFloor != null) { FloorFoot(pinL, upL, loL, ftL, toeL, hmL, true); FloorFoot(pinR, upR, loR, ftR, toeR, hmR, false); } else askL = askR = askVL = askVR = 0f;
-                    LegsOut();
+                    LegsOut(); NearWall();
                     if (climb != null || climbW > 0f) { if (gunBoxes == null) GunDepths(); ClimbRifle(); if (climb != null && RifleOn) GunDepths(); }
                     else Rifle.SetPositionAndRotation(handR.TransformPoint(s.gripPos), handR.rotation * s.gripRot);
                 }
