@@ -750,7 +750,7 @@ namespace GE.Survival.AnimMix
                 void Bend(Transform b, float share) { if (!b) return; float k = share / total; b.rotation = Quaternion.AngleAxis(yaw * k, Vector3.up) * Quaternion.AngleAxis(pitch * k, right) * b.rotation; }
                 Bend(spine, s.pitchSpine); Bend(chest, s.pitchChest); Bend(upper, s.pitchUpper);
             }
-            RifleArms();
+            RifleArms(); OffFace(armR, foreR, handR);
             if (Rifle)
             {
                 if (Rifle.gameObject.activeSelf != RifleOn) Rifle.gameObject.SetActive(RifleOn);
@@ -884,7 +884,7 @@ namespace GE.Survival.AnimMix
             }
             else LeftHandError = dropT >= 0f ? 0f : Rifle && handL ? Vector3.Distance(handL.position, Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown)) : 0f;
             if (Meter != null && MeterGround != null) { var f = Walker.Controller.velocity; f.y = 0f; if (f.sqrMagnitude > 1e-4f) Meter.Forward = f; Meter.Sample(MeterGround, Time.deltaTime); }
-            CamStep(); AfterPose?.Invoke(); RifleTaken();
+            OffFace(armL, foreL, handL); CamStep(); AfterPose?.Invoke(); RifleTaken();
         }
 
         // Art's thumb joints, set on the bones (Humanoid gives the two outer thumb joints one axis each and misses the pose)

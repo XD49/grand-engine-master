@@ -74,6 +74,16 @@ namespace GE.Survival.AnimMix
         }
         float airArm;
 
+        // ANIM-3 (Coder 2, 12-23: after a let-go the left hand went 15 to 27 cm into the block): the fall clip reaches forward for the rifle, and he falls close along the face. Till he is down and clear of it both hands stay in front of it
+        Vector3 facePt, faceInto; float faceT = -9f;
+        /// <summary>He let go of an edge: crest = a point on it, into = into the wall</summary>
+        public void FallAlong(Vector3 crest, Vector3 into) { facePt = crest; faceInto = into; faceT = Time.time; }
+        void OffFace(Transform a, Transform b, Transform h)
+        {
+            float t = Time.time - faceT; if (t > Settings.fallFaceS || climb != null || Dead || !h) return; float w = Mathf.InverseLerp(Settings.fallFaceS, Settings.fallFaceS - 0.4f, t); var p = h.position; if (p.y > facePt.y + 0.02f) return;
+            float d = Vector3.Dot(p - facePt, faceInto) + 0.06f; if (d <= 0f) return; w *= Mathf.InverseLerp(0.02f, -0.12f, p.y - facePt.y); var q = h.rotation; TwoBone(a, b, h, p - faceInto * (d * w)); h.rotation = q;
+        }
+
         /// <summary>The body has the last word: once his hand has it, it is in his hand (the gear climb brings it back on its own clock); what the hand was off it by is gone in a moment</summary>
         void RifleTaken()
         {

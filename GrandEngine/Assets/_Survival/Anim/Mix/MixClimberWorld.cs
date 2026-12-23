@@ -154,7 +154,7 @@ namespace GE.Survival.AnimMix
             if (busy || MoveAct.Busy) return;
             if (turnLeft > 0f) { turnLeft -= Time.deltaTime; if (turnLeft > 0f) return; Player.SetSpeedShare(turnKey, 1f); Key(turnInto); if (!Mix.Climbing && catchUntil <= 0f) Mix.FaceFree(); return; } // turned round: now the climb, or the jump and the catch
             if (Mix.TurningTo && catchUntil <= 0f) Mix.FaceFree(); // the catch did not come
-            if (GapCatch()) return;
+            AwayTick(); if (GapCatch()) return;
             if (catchUntil > 0f)
             {   // ANIM-3: the catch after the jump at a 2.0-2.4 m top: when the edge is catchAtM over his feet, or at the top of the jump
                 if (Time.time > catchUntil || (Player.Grounded && Time.time > catchUntil - 0.8f)) catchUntil = 0f;
@@ -178,6 +178,14 @@ namespace GE.Survival.AnimMix
         public bool Hanging => gapHang && Mix.Climbing && Mix.ClimbHeld; /// <summary>Catches of a far edge at the end of a jump; the test's own pull-up key; why the last jump at an edge was no catch</summary>
         public int GapCatches { get; private set; } public bool TestPull; public string GapNote { get; private set; } = ""; public float HangS { get; private set; } bool gapHang, HangLetGo, airHold; Vector3 gapGo; float gapGoT = -9f; float gapPrevY = float.NaN;
         void OnDisable() { airHold = gapHang = false; if (Player) { Player.Held = false; Player.SetSpeedShare(turnKey, 1f); } turnLeft = 0f; }
+        // ANIM-3: he let go of an edge: his hands stay out of the face, and off a hang he drifts a small step away from it as he falls (he came down with a toe 12 cm in the wall)
+        Vector3 awayV; float awayT;
+        void LetGoAway(Vector3 hipsAt, bool hang)
+        {
+            var l = LastLedge; if (!l.Ok || l.Into == Vector3.zero) return; var to = l.Crest - hipsAt; if (to.y < 0f || Flat(to).magnitude > 1.2f) return; // the climb up at this edge, not an older one
+            Mix.FallAlong(l.Crest, l.Into); if (hang && S.ledge.hangAwayM > 0f) { awayT = S.ledge.hangAwayS; awayV = -l.Into * (S.ledge.hangAwayM / Mathf.Max(0.05f, awayT)); }
+        }
+        void AwayTick() { if (awayT <= 0f) return; if (Mix.Climbing) { awayT = 0f; return; } float dt = Mathf.Min(awayT, Time.deltaTime); awayT -= dt; var cc = Player.GetComponent<CharacterController>(); if (cc && cc.enabled) cc.Move(awayV * dt); }
         void HangTick()
         {
             if (!gapHang) return; HangLetGo = false; if (!Mix.Climbing) { gapHang = false; TestPull = false; return; }
