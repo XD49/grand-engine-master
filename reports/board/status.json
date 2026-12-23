@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "Cold tube look drawn on every screen part, and two ways for the map on M, pick 1 the sweep (reports/ui/ui-tube-1)",
-      "waiting": "Director: which map (1 sweep or 2 steady), and which font",
+      "doing": "Metal bracket on every screen part, glass only for running numbers, real item pictures in the slots, a try (reports/ui/ui-frame-1)",
+      "waiting": "Director: is this the right metal, and which map (1 sweep or 2 steady)",
       "blocked": ""
     }
   ]
