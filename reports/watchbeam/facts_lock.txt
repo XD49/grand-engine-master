@@ -1,73 +1,67 @@
 the approved search look: CrashWatchSettings.asset (blob 64567ed5) with its code defaults: end width 160 m, landing glow 1, white 0.86 / 0.93 / 1
 he walked 5.3 m along the view line, then was put back
 --- day: 13:00, Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 86, health 100
-SAME search_day (13:00, Snowfall): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 170722 pixels here, most 27; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 433 m off
+SAME search_day (13:00, Snowfall): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 168590 pixels here, most 33; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 440 m off
 SETTINGS day, before any lock-on: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
 after Esc the cursor is None
-button panel: open False, locked False, test off, sound silent, White -> open True, locked False, test off, sound silent, White
-button lock: open True, locked False, test off, sound silent, White -> open True, locked True, test off, sound silent, White
+button panel: open False, locked False, blocker ON, self-lock off -> open True, locked False, blocker ON, self-lock off
+button auto: open True, locked False, blocker ON, self-lock off -> open True, locked False, blocker ON, self-lock ON
+button auto: open True, locked False, blocker ON, self-lock ON -> open True, locked False, blocker ON, self-lock off
+button lock: open True, locked False, blocker ON, self-lock off -> open True, locked True, blocker ON, self-lock off
    2 s later: lock 1.00, light 0.00 m from his feet, strength 1.00, ribbon colour RGBA(0.000, 0.000, 0.000, 1.000)
-button lock: open True, locked True, test off, sound silent, White -> open True, locked False, test off, sound silent, White
+button lock: open True, locked True, blocker ON, self-lock off -> open True, locked False, blocker ON, self-lock off
    2 s later: lock 0.00, light 0.00 m from his feet, strength 0.00, ribbon colour RGBA(0.860, 0.930, 1.000, 1.000)
-button turn: open True, locked False, test off, sound silent, White -> open True, locked False, test ON, sound silent, White
-button lock: open True, locked False, test ON, sound silent, White -> open True, locked True, test ON, sound PLAYS, White
-   2 s later: lock 1.00, light 0.00 m from his feet, strength 1.00, ribbon colour RGBA(0.000, 0.000, 0.000, 1.000)
-button lock: open True, locked True, test ON, sound PLAYS, White -> open True, locked False, test ON, sound PLAYS, White
-button turn: open True, locked False, test ON, sound PLAYS, White -> open True, locked False, test off, sound PLAYS, White
-button panel: open True, locked False, test off, sound PLAYS, White -> open False, locked False, test off, sound PLAYS, White
+button block: open True, locked False, blocker ON, self-lock off -> open True, locked False, blocker off, self-lock off
+button block: open True, locked False, blocker off, self-lock off -> open True, locked False, blocker ON, self-lock off
+button panel: open True, locked False, blocker ON, self-lock off -> open False, locked False, blocker ON, self-lock off
 SETTINGS day, after the panel's locks and releases: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
 lock_day_white_0: light 0.00 m from his feet, lock 0.00, strength 0.00, view x1.00; ground by him 169, ground near 176, far snow 164, sky 171
-lock_day_white_4: light 836.98 m from his feet, lock 0.42, strength 0.38, view x1.00; ground by him 169, ground near 176, far snow 165, sky 171
-lock_day_white_7: light 292.08 m from his feet, lock 0.70, strength 0.78, view x1.00; ground by him 169, ground near 176, far snow 165, sky 171
-lock_day_white_12: light 0.00 m from his feet, lock 1.00, strength 1.00, view x0.90; ground by him 180, ground near 203, far snow 158, sky 163
-near_day_white: light 0.00 m from his feet, lock 1.00, strength 1.00, view x0.55; ground by him 163, ground near 197, far snow 122, sky 126
-COST on him, day, Snowfall 1920x1080: frame 6.70 ms with one light, 12.08 ms with 20 more -> 0.269 ms for one light (median of 40, wall clock with a GPU read-back)
-COST on him, day, Snowfall 2560x1440: frame 7.26 ms with one light, 16.81 ms with 20 more -> 0.477 ms for one light (median of 40, wall clock with a GPU read-back)
-lock_day_orange_0: light 0.00 m from his feet, lock 0.00, strength 0.00, view x1.00; ground by him 169, ground near 176, far snow 164, sky 171
-lock_day_orange_4: light 227.66 m from his feet, lock 0.42, strength 0.38, view x1.00; ground by him 170, ground near 176, far snow 165, sky 171
-lock_day_orange_7: light 70.36 m from his feet, lock 0.72, strength 0.81, view x1.00; ground by him 170, ground near 177, far snow 165, sky 171
-lock_day_orange_12: light 0.00 m from his feet, lock 1.00, strength 1.00, view x0.84; ground by him 164, ground near 182, far snow 151, sky 157
-near_day_orange: light 0.00 m from his feet, lock 1.00, strength 1.00, view x0.55; ground by him 148, ground near 177, far snow 121, sky 126
-   the stand-in sound is playing
-SAME search_day_after (13:00, Snowfall): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 69436 pixels here, most 24; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 1009 m off
+lock_day_white_4: light 849.64 m from his feet, lock 0.42, strength 0.38, view x0.76; ground by him 148, ground near 155, far snow 144, sky 149
+lock_day_white_7: light 262.59 m from his feet, lock 0.72, strength 0.81, view x0.56; ground by him 126, ground near 134, far snow 122, sky 128
+lock_day_white_12: light 0.00 m from his feet, lock 1.00, strength 1.00, view x0.55; ground by him 156, ground near 197, far snow 121, sky 126
+near_day_white: light 0.00 m from his feet, lock 1.00, strength 1.00, view x0.55; ground by him 156, ground near 197, far snow 121, sky 126
+COST on him, day, Snowfall 1920x1080: frame 7.95 ms with one light, 14.68 ms with 20 more -> 0.337 ms for one light (median of 40, wall clock with a GPU read-back)
+COST on him, day, Snowfall 2560x1440: frame 8.15 ms with one light, 17.00 ms with 20 more -> 0.442 ms for one light (median of 40, wall clock with a GPU read-back)
+SAME search_day_after (13:00, Snowfall): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 163374 pixels here, most 36; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 402 m off
 SETTINGS day_after, after release: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
+RULE searching, he stands inside a 160 m light: strength 0.00, parts drawn 0, view x1.00, blocked False, roof False, ribbon RGBA(0.860, 0.930, 1.000, 1.000)
+RULE found, open sky: strength 1.00, parts drawn 2, view x0.55, blocked False, roof False, ribbon RGBA(0.000, 0.000, 0.000, 1.000)
+RULE found, a slab roof over him: strength 1.00, parts drawn 2, view x1.00, blocked False, roof True, ribbon RGBA(0.000, 0.000, 0.000, 1.000)
+RULE roof taken away: strength 1.00, parts drawn 2, view x0.55, blocked False, roof False, ribbon RGBA(0.000, 0.000, 0.000, 1.000)
+RULE found, a wall between him and the eye: strength 0.00, parts drawn 0, view x1.00, blocked True, roof False, ribbon RGBA(0.000, 0.000, 0.000, 1.000)
+RULE wall taken away: strength 1.00, parts drawn 2, view x0.55, blocked False, roof False, ribbon RGBA(0.000, 0.000, 0.000, 1.000)
+RULE found ends (fades): strength 0.00, parts drawn 0, view x1.00, blocked False, roof False, ribbon RGBA(0.860, 0.930, 1.000, 1.000)
+SETTINGS day, after Set() and Release(): 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
+SELF-LOCK: he stood still 200 s (4 sweeps): the search light was on him 1 times, 0.5 s in all, longest 0.54 s; each: 0.54
+   toggle on: locked by itself after 94.3 s
+   he walked 13 m in 7.3 s = 1.8 m/s, the light follows at 1.2: still locked, farthest 4.4 m from the middle
+   let go 4.4 s after he set off (12 m, 2.7 m/s); he left the light at 1.4 s
+SETTINGS day, after the self-lock let go: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
 he stands 1001 m from the light: Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 100, health 100
-far1000_day_White: day, White; pixels changed by more than 6/255: 1.4% (flakes and fire count too), strongest 139; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 1.00
-far1000_day_Orange: day, Orange; pixels changed by more than 6/255: 1.3% (flakes and fire count too), strongest 144; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 1.00
-he stands 301 m from the light: Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 99, health 100
-far0300_day_White: day, White; pixels changed by more than 6/255: 1.3% (flakes and fire count too), strongest 148; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.98
-far0300_day_Orange: day, Orange; pixels changed by more than 6/255: 1.3% (flakes and fire count too), strongest 146; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.98
+far1000_day_White: day, White; pixels changed by more than 6/255: 1.4% (flakes and fire count too), strongest 147; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 1.00
+he stands 301 m from the light: Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 100, health 100
+far0300_day_White: day, White; pixels changed by more than 6/255: 1.3% (flakes and fire count too), strongest 135; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.98
 he stands 50 m from the light: Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 99, health 100
-far0050_day_White: day, White; pixels changed by more than 6/255: 3.7% (flakes and fire count too), strongest 146; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.23
-far0050_day_Orange: day, Orange; pixels changed by more than 6/255: 3.7% (flakes and fire count too), strongest 142; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.23
+far0050_day_White: day, White; pixels changed by more than 6/255: 3.7% (flakes and fire count too), strongest 145; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.23
 SETTINGS day, at the end: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
-he walked 5.3 m along the view line, then was put back
+he walked 5.4 m along the view line, then was put back
 --- night: 00:00, Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 81, health 100
-SAME search_night (00:00, Blizzard): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 34700 pixels here, most 59; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 983 m off
+SAME search_night (00:00, Blizzard): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 86767 pixels here, most 64; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 575 m off
 SETTINGS night, before any lock-on: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
 lock_night_white_0: light 5.53 m from his feet, lock 0.00, strength 0.00, view x1.00; ground by him 45, ground near 12, far snow 70, sky 73
-lock_night_white_4: light 609.68 m from his feet, lock 0.42, strength 0.38, view x1.00; ground by him 46, ground near 12, far snow 70, sky 73
-lock_night_white_7: light 212.76 m from his feet, lock 0.70, strength 0.78, view x1.00; ground by him 46, ground near 12, far snow 70, sky 73
-lock_night_white_12: light 0.00 m from his feet, lock 1.00, strength 1.00, view x1.00; ground by him 86, ground near 119, far snow 72, sky 73
-near_night_white: light 0.00 m from his feet, lock 1.00, strength 1.00, view x1.00; ground by him 86, ground near 119, far snow 72, sky 73
-COST on him, night, Blizzard 1920x1080: frame 22.65 ms with one light, 30.48 ms with 20 more -> 0.391 ms for one light (median of 40, wall clock with a GPU read-back)
-COST on him, night, Blizzard 2560x1440: frame 15.69 ms with one light, 23.64 ms with 20 more -> 0.397 ms for one light (median of 40, wall clock with a GPU read-back)
-lock_night_orange_0: light 0.00 m from his feet, lock 0.00, strength 0.00, view x1.00; ground by him 46, ground near 12, far snow 70, sky 73
-lock_night_orange_4: light 301.81 m from his feet, lock 0.40, strength 0.35, view x1.00; ground by him 46, ground near 12, far snow 70, sky 73
-lock_night_orange_7: light 100.60 m from his feet, lock 0.70, strength 0.78, view x1.00; ground by him 46, ground near 12, far snow 70, sky 73
-lock_night_orange_12: light 0.00 m from his feet, lock 1.00, strength 1.00, view x1.00; ground by him 66, ground near 73, far snow 71, sky 73
-near_night_orange: light 0.00 m from his feet, lock 1.00, strength 1.00, view x1.00; ground by him 66, ground near 73, far snow 71, sky 73
-   the stand-in sound is playing
-SAME search_night_after (00:00, Blizzard): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 20270 pixels here, most 33; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 1431 m off
+lock_night_white_4: light 355.53 m from his feet, lock 0.42, strength 0.38, view x1.00; ground by him 46, ground near 12, far snow 70, sky 73
+lock_night_white_7: light 109.88 m from his feet, lock 0.72, strength 0.81, view x1.00; ground by him 46, ground near 12, far snow 70, sky 73
+lock_night_white_12: light 0.00 m from his feet, lock 1.00, strength 1.00, view x1.00; ground by him 79, ground near 117, far snow 72, sky 73
+near_night_white: light 0.00 m from his feet, lock 1.00, strength 1.00, view x1.00; ground by him 79, ground near 117, far snow 72, sky 73
+COST on him, night, Blizzard 1920x1080: frame 19.31 ms with one light, 25.98 ms with 20 more -> 0.334 ms for one light (median of 40, wall clock with a GPU read-back)
+COST on him, night, Blizzard 2560x1440: frame 14.90 ms with one light, 22.77 ms with 20 more -> 0.394 ms for one light (median of 40, wall clock with a GPU read-back)
+SAME search_night_after (00:00, Blizzard): with against without: 0 of 921600 pixels differ, most 0/255; with against with (control): 0, most 0; the search ribbon itself is 34885 pixels here, most 38; WatchBeam draws 0 parts, view x1.000, lock 0.00, beam lands True 1182 m off
 SETTINGS night_after, after release: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
 he stands 1001 m from the light: Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 100, health 100
 far1000_night_White: night, White; pixels changed by more than 6/255: 1.4% (flakes and fire count too), strongest 94; day 0.00, blizzard 1.00, fog share at 18 m 0.96, at the light 1.00
-far1000_night_Orange: night, Orange; pixels changed by more than 6/255: 1.4% (flakes and fire count too), strongest 97; day 0.00, blizzard 1.00, fog share at 18 m 0.96, at the light 1.00
-he stands 301 m from the light: Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 97, health 100
-far0300_night_White: night, White; pixels changed by more than 6/255: 1.3% (flakes and fire count too), strongest 60; day 0.00, blizzard 1.00, fog share at 18 m 0.96, at the light 1.00
-far0300_night_Orange: night, Orange; pixels changed by more than 6/255: 1.3% (flakes and fire count too), strongest 59; day 0.00, blizzard 1.00, fog share at 18 m 0.96, at the light 1.00
-he stands 50 m from the light: Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 94, health 100
-far0050_night_White: night, White; pixels changed by more than 6/255: 3.5% (flakes and fire count too), strongest 51; day 0.00, blizzard 1.00, fog share at 18 m 0.96, at the light 1.00
-far0050_night_Orange: night, Orange; pixels changed by more than 6/255: 3.4% (flakes and fire count too), strongest 51; day 0.00, blizzard 1.00, fog share at 18 m 0.96, at the light 1.00
+he stands 301 m from the light: Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 98, health 100
+far0300_night_White: night, White; pixels changed by more than 6/255: 1.3% (flakes and fire count too), strongest 59; day 0.00, blizzard 1.00, fog share at 18 m 0.96, at the light 1.00
+he stands 50 m from the light: Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 96, health 100
+far0050_night_White: night, White; pixels changed by more than 6/255: 3.3% (flakes and fire count too), strongest 60; day 0.00, blizzard 1.00, fog share at 18 m 0.96, at the light 1.00
 SETTINGS night, at the end: 40 CrashWatch settings compared with the asset, 0 differ; beamOn True (asset True), beamColour RGBA(0.860, 0.930, 1.000, 1.000) (asset RGBA(0.860, 0.930, 1.000, 1.000)), end width 160 (asset 160), landing glow 1 (asset 1)
 exit 0

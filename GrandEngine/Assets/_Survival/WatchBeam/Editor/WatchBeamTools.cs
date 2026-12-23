@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using GE.Survival.CrashWatch;
 using GE.Survival.CrashWatch.EditorTools;
 using GE.Survival.FireScene;
@@ -127,6 +128,30 @@ namespace GE.Survival.WatchBeam.EditorTools
             IEnumerator Pass(float sec) { float u = Time.time + sec; while (Time.time < u) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); if (cb && (cb.Warmth < cb.Cold.shiverAt + 5f || cb.Health < 99.5f)) { cb.Warmth = 100f; cb.Health = 100f; warmNote = "warmth and health topped up"; } yield return null; } }
             string Sky() => $"{O.Snow.Weather.Kind}, fog {RenderSettings.fogMode} density {RenderSettings.fogDensity:0.000}, wind {O.Snow.Weather.WindMs:0.0} m/s, fall {O.Snow.Weather.FallCmPerHour:0.00} cm/h, sun {(RenderSettings.sun ? RenderSettings.sun.intensity : -1f):0.00}, warmth {(cb ? cb.Warmth : -1f):0}, health {(cb ? cb.Health : -1f):0}";
             Vector3 cam = default, look = default, wide = default, feet = default;
+            // Set(): the search dims and draws nothing wherever he stands; the lock dims; a roof stops the dimming; a wall puts the light out
+            IEnumerator Rules()
+            {
+                string St() => $"strength {B.Strength:0.00}, parts drawn {Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Count(m => m.enabled && m.name.StartsWith("watch beam"))}, view x{B.DimNow:0.00}, blocked {B.Blocked}, roof {B.UnderRoof}, ribbon {R.S.beamColour}";
+                IEnumerator Try(string n, float w, bool f, float s) { float t = Time.time + s; while (Time.time < t) { WatchBeamRig.Set(R.EyeAt, body.position, w, S.white, 1f, f); yield return null; } Say($"RULE {n}: {St()}"); }
+                GameObject Slab(Vector3 at, Vector3 size, Vector3 fwd) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = "probe slab"; g.transform.SetPositionAndRotation(at, Quaternion.LookRotation(fwd)); g.transform.localScale = size; return g; }
+                yield return Try("searching, he stands inside a 160 m light", 160f, false, 3f); yield return Try("found, open sky", 12f, true, 3f); var to = Flat(R.EyeAt - body.position).normalized;
+                var roof = Slab(body.position + Vector3.up * 3.2f - to * 0.8f, new Vector3(3f, 0.2f, 3f), to); yield return Try("found, a slab roof over him", 12f, true, 4f); Object.Destroy(roof); yield return Try("roof taken away", 12f, true, 3f);
+                var wall = Slab(body.position + to * 2f + Vector3.up * 2f, new Vector3(6f, 6f, 0.3f), to); yield return Try("found, a wall between him and the eye", 12f, true, 4f); Object.Destroy(wall); yield return Try("wall taken away", 12f, true, 3f);
+                yield return Try("found ends (fades)", 12f, false, 4f); WatchBeamRig.Release(); yield return Pass(1f); Values("day, after Set() and Release()");
+            }
+            // the self-lock: how long a pass of the search light is on him, then the test itself with real walking and sprinting
+            IEnumerator Self()
+            {
+                var fr = Ground(land + side * 3f); O.Move.Place(fr, Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg); yield return Pass(6f); float t0s = Time.time, s0 = -1f, best2 = 0f, sum = 0f; int n = 0; string all = ""; Time.timeScale = 3f; Time.captureDeltaTime = 0.02f;
+                while (Time.time - t0s < 200f) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); if (cb && (cb.Warmth < cb.Cold.shiverAt + 5f || cb.Health < 99.5f)) { cb.Warmth = 100f; cb.Health = 100f; } if (B.InSearch) { if (s0 < 0f) s0 = Time.time; } else if (s0 >= 0f) { float d = Time.time - s0; s0 = -1f; n++; sum += d; best2 = Mathf.Max(best2, d); all += $" {d:0.00}"; } yield return null; }
+                Time.timeScale = 1f; Say($"SELF-LOCK: he stood still 200 s (4 sweeps): the search light was on him {n} times, {sum:0.0} s in all, longest {best2:0.00} s; each:{all}");
+                S.autoLock = true; float a0 = Time.time; bool wasF = fc && fc.enabled; if (fc) fc.enabled = true; while (!S.onHim && Time.time - a0 < 200f) yield return Pass(0.02f); Say($"   toggle on: {(S.onHim ? "locked by itself" : "did NOT lock")} after {Time.time - a0:0.0} s"); if (!S.onHim) { S.autoLock = false; Time.captureDeltaTime = 0f; yield break; }
+                yield return Pass(2f); Time.captureDeltaTime = 0f; string was = forced; forced = "time, place; the self-lock test is ON; light's follow speed on the slider at 1.2 m/s (default 3.2); "; S.followMps = 1.2f; void Eye(string nm, string what) { Tag(nm, what); var c = Cam().transform; Grab(c.position, c.position + c.forward * 10f, nm); } Eye("self_1", "Locked by itself, 2 s after, he stands");
+                GateInput.Begin(); yield return null; yield return null; var go = body.position; float far2 = 0f; bool held = true;
+                IEnumerator Go(Vector3 to, float max, bool sprint, bool stopAtRelease) { if (sprint) GateInput.Hold(UnityEngine.InputSystem.Key.LeftShift, true); var w = GateInput.WalkTo(fc, body, to, 1f, max); float g0 = Time.time, x0 = -1f; var p0 = body.position; far2 = 0f; bool shot = !S.onHim; while (w.MoveNext()) { if (w.Current is IEnumerator tail) { while (tail.MoveNext()) yield return null; } else yield return null; float off = Flat(body.position - B.LandAt).magnitude; far2 = Mathf.Max(far2, off); if (x0 < 0f && off > S.radiusM) x0 = Time.time - g0; if (sprint && !shot && off > S.radiusM + 1f && S.onHim) { shot = true; Eye("self_3", "He gets out of the light"); } if (!S.onHim && stopAtRelease) { Say($"   let go {Time.time - g0:0.0} s after he set off ({Flat(body.position - p0).magnitude:0} m, {Flat(body.position - p0).magnitude / (Time.time - g0):0.0} m/s); he left the light at {x0:0.0} s"); break; } if (cb && cb.Health < 99.5f) cb.Health = 100f; } held = S.onHim; if (sprint) GateInput.Hold(UnityEngine.InputSystem.Key.LeftShift, false); }
+                float w0 = Time.time; yield return Go(go + side * 14f, 20f, false, false); Say($"   he walked {Flat(body.position - go).magnitude:0} m in {Time.time - w0:0.0} s = {Flat(body.position - go).magnitude / (Time.time - w0):0.0} m/s, the light follows at {S.followMps:0.0}: {(held ? "still locked" : "LET GO")}, farthest {far2:0.0} m from the middle"); Eye("self_2", "He walks, the light follows");
+                yield return Go(body.position + side * 60f, 30f, true, true); if (held) Say($"   Shift held: NOT let go, farthest {far2:0.0} m, outside {B.OutFor:0.0} s"); GateInput.End(); S.autoLock = false; S.onHim = false; yield return Pass(2f); Values("day, after the self-lock let go"); forced = was; if (fc) fc.enabled = wasF;
+            }
             // he stands past his own track, so the prints of a 7 m walk lie in the light
             IEnumerator Stand(bool walk)
             {
@@ -147,27 +172,27 @@ namespace GE.Survival.WatchBeam.EditorTools
                 Say($"--- {k}: {O.Clock.Face}, {Sky()}"); if (fc) fc.enabled = false; Search(k, "before any lock-on");
                 if (k == "day")
                 {
-                    if (fc) fc.enabled = true; string St() => $"open {B.PanelOpen}, locked {S.onHim}, test {(S.turnOrange ? "ON" : "off")}, sound {(B.SoundOn ? "PLAYS" : "silent")}, {S.pick}"; GateInput.Begin(); yield return null; yield return null; yield return Seconds(0.5f); yield return GateInput.Tap(UnityEngine.InputSystem.Key.Escape); Say($"after Esc the cursor is {Cursor.lockState}");
-                    foreach (var b in new[] { "panel", "lock", "lock", "turn", "lock" }) { yield return Press(b, St); yield return Seconds(b == "lock" ? 2f : 0.3f); if (b == "lock") Say($"   2 s later: lock {B.Lock:0.00}, light {Vector3.Distance(B.LandAt, body.position):0.00} m from his feet, strength {B.Strength:0.00}, ribbon colour {R.S.beamColour}"); }
-                    foreach (var b in new[] { "lock", "turn", "panel" }) yield return Press(b, St); GateInput.End(); yield return Pass(4f); if (fc) fc.enabled = false; Values("day, after the panel's locks and releases");
+                    if (fc) fc.enabled = true; string St() => $"open {B.PanelOpen}, locked {S.onHim}, blocker {(S.blocker ? "ON" : "off")}, self-lock {(S.autoLock ? "ON" : "off")}"; GateInput.Begin(); yield return null; yield return null; yield return Seconds(0.5f); yield return GateInput.Tap(UnityEngine.InputSystem.Key.Escape); Say($"after Esc the cursor is {Cursor.lockState}");
+                    foreach (var b in new[] { "panel", "auto", "auto", "lock", "lock", "block", "block" }) { yield return Press(b, St); yield return Seconds(b == "lock" ? 2f : 0.3f); if (b == "lock") Say($"   2 s later: lock {B.Lock:0.00}, light {Vector3.Distance(B.LandAt, body.position):0.00} m from his feet, strength {B.Strength:0.00}, ribbon colour {R.S.beamColour}"); }
+                    foreach (var b in new[] { "panel" }) yield return Press(b, St); GateInput.End(); yield return Pass(4f); if (fc) fc.enabled = false; Values("day, after the panel's locks and releases");
                 }
-                // the lock as frames, white and the orange test
-                foreach (bool or in new[] { false, true })
+                // the lock as frames, in white
                 {
-                    string n = $"lock_{k}_{(or ? "orange" : "white")}"; S.turnOrange = or; float dt0 = Time.captureDeltaTime; Time.captureDeltaTime = 0.02f; string w = or ? "TEST orange" : "White"; string was = forced; forced += "lock-on pressed; ";
+                    string n = $"lock_{k}_white"; float dt0 = Time.captureDeltaTime; Time.captureDeltaTime = 0.02f; string w = "White"; string was = forced; forced += "lock-on pressed; ";
                     Pic(n + "_0", $"{w}: searching, 0.0 s", false); S.onHim = true; float s0 = Time.time; foreach (float u in new[] { 0.4f, 0.7f, 1.2f }) { while (Time.time - s0 < u) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); yield return null; } Pic($"{n}_{u * 10f:0}", $"{w}: {u:0.0} s after lock-on", false); }
-                    Time.captureDeltaTime = dt0; yield return Pass(3f); Pic($"near_{k}_{(or ? "orange" : "white")}", $"{(or ? "TEST: orange" : "White")}, 6 m, locked on him", true); if (or) Say($"   the stand-in sound {(B.SoundOn ? "is playing" : "is over")}");
-                    if (!or) { yield return Cost($"on him, {k}, {O.Snow.Weather.Kind}", 1920, 1080, cam, look, () => { }); yield return Cost($"on him, {k}, {O.Snow.Weather.Kind}", 2560, 1440, cam, look, () => { }); if (fc) fc.enabled = false; }
-                    S.onHim = false; yield return Pass(4f); S.turnOrange = false; forced = was;
+                    Time.captureDeltaTime = dt0; yield return Pass(3f); Pic($"near_{k}_white", "White, 6 m, locked on him", true);
+                    { yield return Cost($"on him, {k}, {O.Snow.Weather.Kind}", 1920, 1080, cam, look, () => { }); yield return Cost($"on him, {k}, {O.Snow.Weather.Kind}", 2560, 1440, cam, look, () => { }); if (fc) fc.enabled = false; }
+                    S.onHim = false; yield return Pass(4f); forced = was;
                 }
-                Search(k + "_after", "after release");
+                Search(k + "_after", "after release"); if (k == "day") { yield return Rules(); yield return Self(); }
                 if (fc) fc.enabled = true; bool got = false; string f0 = forced; forced = "time, camera, place, light put there (search ribbon hidden by it), no death while put there; ";
                 foreach (var (d, st, ld) in spots)
                 {
                     if (d > 900f && got) continue; var f2 = Flat(ld - st).normalized; float yw = Mathf.Atan2(f2.x, f2.z) * Mathf.Rad2Deg; int dead = cb ? cb.Deaths : 0; if (cb) cb.Hold = true; O.Move.Place(st, yw); yield return Pass(4f); O.Move.Place(Ground(st), yw); yield return Pass(8f); if (cb) cb.Hold = false; if (cb && cb.Deaths > dead) Say($"   he died being put there: {cb.Cause}"); var ft = body.position; if (Flat(ft - st).magnitude > 15f) { Say($"{d:0} m: he left this place {st:0}, now at {ft:0}, dying {(cb ? cb.Dying : false)}"); continue; } if (d > 900f) got = true;
                     var at = ft - f2 * 5f + Vector3.up * 2.6f; var lk = ld + Vector3.up * (d * 0.06f); Say($"he stands {Vector3.Distance(ft, ld):0} m from the light: {Sky()}");
-                    foreach (var c in new[] { BeamColour.White, BeamColour.Orange }) { S.pick = c; Tag($"far{d:0000}_{k}_{c}_on", $"{(c == BeamColour.White ? "White" : "TEST: orange")}, 6 m, from {d:0} m"); yield return Pair($"far{d:0000}_{k}_{c}", at, lk, () => { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); WatchBeamRig.Set(R.EyeAt, ld, S.radiusM * 2f, S.Colour, 1f); }, $"{k}, {c}"); }
-                    S.pick = BeamColour.White; WatchBeamRig.Release(); yield return Pass(0.5f);
+                    float dim0 = S.foundDim; S.foundDim = 0f; // he is not in this light: no dimming in the far stills
+                    { const string c = "White"; Tag($"far{d:0000}_{k}_{c}_on", $"White, 6 m, from {d:0} m"); yield return Pair($"far{d:0000}_{k}_{c}", at, lk, () => { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); WatchBeamRig.Set(R.EyeAt, ld, S.radiusM * 2f, S.white, 1f, true); }, $"{k}, {c}"); }
+                    WatchBeamRig.Release(); S.foundDim = dim0; yield return Pass(0.5f);
                 }
                 forced = f0; yield return Pass(3f); Values(k + ", at the end");
             }
