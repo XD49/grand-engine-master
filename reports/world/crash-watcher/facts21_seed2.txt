@@ -1,12 +1,12 @@
 === WORLD-CW-19 the crash start after the merge, seed 2 ===
   ok   the OLD body: ColdMannequin on True, its body 'Mannequin'; new-body parts in the scene 0; animators on him: Body: Mannequin (avatar Mannequin_v01Avatar); 
-  open snow, standing, one tap: jumps 1, climbs 0, dodges 0; highest 0.52 m over where he pressed; ended +0.01 m, 0.0 m on; health 100
-  open snow, walking, one tap: jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended -1.35 m, 3.6 m on; health 100
-  open snow, walking, two quick taps (it was the dodge before the merge): jumps 1, climbs 0, dodges 0; highest 0.53 m over where he pressed; ended -1.48 m, 3.9 m on; health 100
-  where he wakes, standing, one tap: jumps 1, climbs 0, dodges 0; highest 0.53 m over where he pressed; ended +0.00 m, 0.0 m on; health 100
-  in the hull beside the hull fire, standing, one tap: jumps 1, climbs 0, dodges 0; highest 0.49 m over where he pressed; ended +0.04 m, 0.0 m on; health 100
+  open snow, standing, one tap: jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended +0.01 m, 0.0 m on; health 100
+  open snow, walking, one tap: jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended -1.39 m, 3.7 m on; health 100
+  open snow, walking, two quick taps (it was the dodge before the merge): jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended -1.51 m, 4.0 m on; health 100
+  where he wakes, standing, one tap: jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended +0.00 m, 0.0 m on; health 100
+  in the hull beside the hull fire, standing, one tap: jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended +0.04 m, 0.0 m on; health 100
   at the bench stack, walking in from side 1, one tap: jumps 0, climbs 1, dodges 0; highest 1.07 m over where he pressed; ended -0.08 m, 2.2 m on; health 100
-  at the bench stack, walking in from side 2, one tap: jumps 1, climbs 0, dodges 0; highest 0.52 m over where he pressed; ended +0.12 m, 0.6 m on; health 100
-  at the bench stack, walking in from side 3, one tap: jumps 1, climbs 0, dodges 0; highest 0.53 m over where he pressed; ended -0.22 m, 1.1 m on; health 100
-  at the bench stack, walking in from side 4, one tap: jumps 0, climbs 1, dodges 0; highest 0.67 m over where he pressed; ended +0.59 m, 2.2 m on; health 100
+  at the bench stack, walking in from side 2, one tap: jumps 1, climbs 0, dodges 0; highest 0.51 m over where he pressed; ended +0.13 m, 0.7 m on; health 100
+  at the bench stack, walking in from side 3, one tap: jumps 1, climbs 0, dodges 0; highest 0.54 m over where he pressed; ended -0.23 m, 1.1 m on; health 100
+  at the bench stack, walking in from side 4, one tap: jumps 0, climbs 1, dodges 0; highest 0.68 m over where he pressed; ended +0.59 m, 2.2 m on; health 100
 RESULT cw21 seed 2: PASS
