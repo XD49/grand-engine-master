@@ -1,6 +1,6 @@
 # Decision list (QA)
 
-Built from `reports/shared-memory/` at `9dc09211a`, 23 Dec 2026. Newest first.
+Built from `reports/shared-memory/` at `0abdf4f0e`, 23 Dec 2026. Newest first.
 The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
@@ -9,6 +9,11 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Only the environment is realistic: cold, fire, snow, wind, weather, terrain. It must stay dependable. The player, weapons, buildings and vehicles are judged by fun and readability. | realistic-world-free-player |
+| Always create demand. An early material works but falls short on purpose. Wood in a turret is not enough; coal is the answer. | game-concept-12-23 |
+| Carry limit about 500, on Valheim's weight scale (Valheim: 300). It need not be realistic. | inventory-direction-12-16 |
+| HUD look v1 = B, cold tube ("let's just go with it first"). For the HUD it replaces the old scope rule of one glow colour and no typed text. | ui-ammo-and-stamina-picks |
+| No minimap. The full map opens on M only, and it is the CRT radar. | ui-ammo-and-stamina-picks |
 | Pack = places, stacks and a weight limit, like Valheim but generous. Everyday items never feel tight. Only bulk (logs, stone, metal, heavy base parts) hits the limit. | inventory-direction-12-16 |
 | The first engine vehicle comes after the second base. | game-concept-12-23 |
 | Engines can burn logs, but coal or better is the proper fuel. | game-concept-12-23 |
@@ -19,7 +24,7 @@ I read the newest files in full. For older files I read the description and the 
 | Guns fire by themselves only at home, never on a vehicle. | game-concept-12-23 |
 | A wrecked mount leaves the gun unhurt. Each mount costs a core. | game-concept-12-23 |
 | An automatic turret is loaded with fuel and stops when it runs out. Same fuels as the engines. Not a fire close by. | game-concept-12-23 |
-| The layout of the whole screen is approved. The look is open. | ui-ammo-and-stamina-picks |
+| The layout of the whole screen is approved. | ui-ammo-and-stamina-picks |
 | On the wall the camera follows the mouse only. It is never forced behind him. | climb-play-verdict-12-22 |
 | Low things (0.4 to 0.6 m) are cleared by a normal jump. Sprint only on the ground. | climb-play-verdict-12-22 |
 | One weapon system for hand gun, base turret and vehicle mount: same items, slots and mods. | game-concept-12-23 |
@@ -106,6 +111,12 @@ I read the newest files in full. For older files I read the description and the 
 | Low poly, 128 px textures. | ps2-art-style |
 | No mp4 in commits. | no-videos-in-commits |
 
+## How the checker uses "realistic world, free player"
+
+- Not a finding: a tool, weapon, building or vehicle rule that is unrealistic.
+- A finding: anything that makes cold, fire or weather less dependable.
+- Source: the Lead's ruling, 23 Dec, from realistic-world-free-player.
+
 ## Open: do not treat as decided
 
 - Heater ring = warmth, and orange = heat only (food-and-healing-system: "he did not answer those two").
@@ -114,9 +125,9 @@ I read the newest files in full. For older files I read the description and the 
 - Food details he was not asked about: eating time, heating time, injector crafting, berries.
 - The top step: hanging monorail instead of the ground train approved on 5 Dec (game-concept-12-23: "idea").
 - The vehicle and turret rules he was never asked about: 22 are listed in SYS-VEHICLE-1, section 9.
-- Pack numbers: limit 100, 40 places, what each item weighs (SYS-CARRY-1).
-- The look of the screen: A, B or C (UI-LOOK-1).
-- Wall density 64 or 80, and the wall trim (ART-MM-4).
+- Pack numbers apart from the limit: places, and what each item weighs (SYS-CARRY-1).
+- Whether his body weight and heavy movement may be loosened. The Lead reads the liked feel as staying (realistic-world-free-player: "do not loosen them without asking").
+- Wall density 64 or 80, and the wall trim (ART-MM-4). He is waiting to see 64 beside 80.
 - Gun mod sequence, gun building from parts, leagues, swarm boss.
 
 ## Records that clash
