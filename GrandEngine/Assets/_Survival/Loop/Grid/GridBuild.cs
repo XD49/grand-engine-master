@@ -77,6 +77,7 @@ namespace GE.Survival.Loop.Grid
         bool aimOk; string aimWhy = ""; Slab aimSlab; Cell aimCell; Vector2Int aimK; int aimLv; Vector3 aimAt; bool aimHas;
         public Vector2Int AimK => aimK; public int AimLevel => aimLv; public bool AimOk => aimOk; public string AimWhy => aimWhy; public bool GhostPole => ghostPole && ghostPole.gameObject.activeSelf;
         public static bool GateB, GateLeft, GateRight; // the gate's presses (real input is read too)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetGate() { GateTurn = GateB = GateLeft = GateRight = false; } // AUDIT-STATICS-1: Play starts without a domain reload
 
         void Update()
         {

@@ -128,6 +128,7 @@ namespace GE.Survival.Loop.GunPlay
         public readonly Dictionary<string, int> Heard = new Dictionary<string, int>();
         public readonly HashSet<string> HeardStandIn = new HashSet<string>();
         public static bool GateTrigger, GateAim, GateReload; // the gate's pull / aim / reload (the real input path is the mouse and R)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetGate() { GateTrigger = GateAim = GateReload = false; } // AUDIT-STATICS-1: Play starts without a domain reload
         public bool Ready { get; private set; }
         public readonly List<Vector3> ClumpAt = new List<Vector3>();
         public readonly List<GunDummy> Rushers = new List<GunDummy>();

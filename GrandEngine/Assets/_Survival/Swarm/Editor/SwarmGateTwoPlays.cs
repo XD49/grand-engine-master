@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using GE.Survival.Core;
 using GE.Survival.FireScene;
+using GE.Survival.Loop;
 using GE.Survival.Loop.EditorTools;
 using GE.Survival.Loop.GunPlay;
 using GE.Survival.Loop.Grid;
@@ -37,7 +38,7 @@ namespace GE.Survival.Swarm.EditorTools
         {
             EditorSceneManager.OpenScene(SiegeScene);
             running = true; fails.Clear(); jobs.Clear(); t0 = EditorApplication.timeSinceStartup;
-            twoStopping = false; twoCueCaught = false; twoPlay = 1; twoStart[1] = twoStart[2] = null; jobs.Push(TwoRaid(1));
+            twoStopping = false; twoCueCaught = false; twoPlay = 1; twoStart[1] = twoStart[2] = null; BlastOffNextPlay(); jobs.Push(TwoRaid(1));
             Check(EditorSettings.enterPlayModeOptionsEnabled && (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) != 0, "TWO0: Play starts without a domain reload (else this gate proves nothing)");
             EditorApplication.update += TwoStep;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
@@ -67,6 +68,8 @@ namespace GE.Survival.Swarm.EditorTools
             var did = twoDid[play] = new Dictionary<string, float>(); float t = Time.time; SwarmRig rig = null; LoopGun gun = null;
             while ((rig = R) == null || rig.Host == null || !rig.Host.Ready || (gun = Object.FindAnyObjectByType<LoopGun>()) == null || !gun.Ready || SwarmSleeper.All.Count == 0 || Time.time - t < 4f)
             { if (Time.time - t > 120f) { Check(false, $"TWO1: Play {play}: the siege scene never got ready"); yield break; } yield return null; }
+            if (play == 1) { Check(SwarmSleeper.GateBlastOff, "TWO1: the blast-off gate's switch took in the Play it was armed for"); SwarmSleeper.GateBlastOff = false; }
+            else Check(!SwarmSleeper.GateBlastOff, "TWO6: the Play after a blast-off gate has its last pulse blast again");
             GateInput.Begin(); yield return Frames(2);
             var A = Named("Sleeper A") ?? SwarmSleeper.All[0]; var host = rig.Host; var pl = host.Player; var life = rig.GetComponent<SwarmLife>(); var S = A.settings;
             // three wall pieces, far behind him: cells for BreakCells (they are left standing when Play 1 stops)
@@ -109,6 +112,8 @@ namespace GE.Survival.Swarm.EditorTools
             SwarmTune.BreakerStunS = 5f; SwarmSleeper.WaveHorn = true; SwarmSleeper.BoomAlt = true; SwarmSleeper.GateTake = true; SwarmSleeper.GateBlastOff = true;
             SwarmRig.RelaxPasses = 1; SwarmRig.GateOldMove = true; SwarmRig.PileWhy = true; SwarmRig.PressN[1] = 1; SwarmRig.PressSaid[1] = "left"; SwarmLife.Players.Add(pl.transform); LoopGun.HeavyShot = false;
             var kd = pl.GetComponent<KnockDown>(); if (!kd) kd = pl.gameObject.AddComponent<KnockDown>(); kd.Begin(-fwd, 2f, 2f); SwarmBreaker.Deferred = 5; yield return Seconds(0.3f);
+            LoopGun.GateTrigger = LoopGun.GateAim = LoopGun.GateReload = true; GridBuild.GateTurn = GridBuild.GateB = GridBuild.GateLeft = GridBuild.GateRight = true; LoopCraft.ExtraStrikes = 7; // the loop's own (AUDIT-STATICS-1)
+            LoopInventory.OldBarSpawn = LoopInventory.StillMode = LoopInventory.WoodRules = true; LoopInventory.StillCam = Camera.main; LoopInventory.FClaimed = () => true;
             Log($"TWO: Play 1 stops at {Time.time:0.0} s in the raid: {rig.Alive} alive, {SwarmBreaker.All.Count} breaker(s), last cue at {twoLastCue:0.0} s");
         }
 
@@ -124,7 +129,7 @@ namespace GE.Survival.Swarm.EditorTools
                 if (was != kv.Value) (own ? off : others).Add($"{kv.Key}: {was} -> {kv.Value}");
             }
             foreach (var o in off) Log($"TWO off: {o}"); foreach (var o in others) Log($"TWO other: {o}");
-            Check(mine > 20 && off.Count == 0, $"TWO2: statics before the scene loads, Play 1 against Play 2: {mine} of Swarm and BreakCells read, {off.Count} differ{(off.Count > 0 ? ": " + string.Join("; ", off) : "")} ({others.Count} of the other owners' differ, listed as 'TWO other')");
+            Check(mine > 20 && off.Count == 0, $"TWO2: statics before the scene loads, Play 1 against Play 2: {mine} of Swarm, BreakCells and the loop read, {off.Count} differ{(off.Count > 0 ? ": " + string.Join("; ", off) : "")} ({others.Count} of the other owners' differ, listed as 'TWO other')");
             // 2. what the raid did
             Check(twoCueCaught, $"TWO3: Play 2's first wave came before Play 1's last cue ({twoLastCue:0.0} s) had run out: the cue check below can fail");
             var d1 = twoDid[1]; var d2 = twoDid[2]; var diff = new List<string>();
@@ -133,7 +138,9 @@ namespace GE.Survival.Swarm.EditorTools
             Check(d1["cues with the first wave"] == 1 && d1["first wave, bodies"] > 0 && d1["a breaker came with the waves"] == 1 && d1["breaker winds up"] == 1 && d1["the blast killed"] > 0 && d1["break cells"] >= 3,
                 "TWO5: Play 1's raid did what a raid does (a wave with its cue, a breaker, a wind-up, the blast): not two empty raids");
         }
-        static bool Own(string key) => key.StartsWith("GE.Survival.Swarm.") || key.StartsWith("GE.Survival.Core.BreakCells.");
+        static readonly string[] LoopOwn = { "LoopGun.GateTrigger", "LoopGun.GateAim", "LoopGun.GateReload", "GridBuild.GateTurn", "GridBuild.GateB", "GridBuild.GateLeft", "GridBuild.GateRight", "LoopCraft.ExtraStrikes",
+            "LoopInventory.OldBarSpawn", "LoopInventory.StillMode", "LoopInventory.StillCam", "LoopInventory.FClaimed", "LoopInventory.WoodRules", "WoodFire.NameHook" };
+        static bool Own(string key) => key.StartsWith("GE.Survival.Swarm.") || key.StartsWith("GE.Survival.Core.BreakCells.") || LoopOwn.Any(o => key.EndsWith("." + o));
 
         static Dictionary<string, string> Statics()
         {

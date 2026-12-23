@@ -47,6 +47,8 @@ namespace GE.Survival.Loop
 
         void Say(string s) { Note = s; noteUntil = Time.unscaledTime + 3f; if (rig) rig.Say(s, settings ? settings.wordS : 2f); }
 
+        // AUDIT-STATICS-1: these three outlive the scene: a next Play, or a scene with wood and no LoopRig, must not call this dead rig
+        void OnDisable() { if (WoodFire.NameHook == WholeName) WoodFire.NameHook = null; LoopInventory.WoodRules = false; GE.Survival.Hold.HoldPiece.Words = k => k; }
         void Update()
         {
             if (!rig) { rig = GetComponent<WoodFireRig>(); ns = GetComponent<NightScene>(); craft = GetComponent<LoopCraft>(); one = FindAnyObjectByType<OneRig>(); if (!GetComponent<LoopSwing>()) gameObject.AddComponent<LoopSwing>(); if (!GetComponent<LoopGrip>()) gameObject.AddComponent<LoopGrip>(); if (!GetComponent<LoopFeedback>()) gameObject.AddComponent<LoopFeedback>(); if (!GetComponent<LoopHaul>()) { var hl = gameObject.AddComponent<LoopHaul>(); hl.settings = settings; } } // step F's haul in any loop scene
