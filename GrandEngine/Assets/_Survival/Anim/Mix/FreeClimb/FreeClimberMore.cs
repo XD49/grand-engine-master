@@ -399,15 +399,60 @@ namespace GE.Survival.AnimMix
 
         // ---- the rifle on his back ----
         float stowK; bool stowOut; Vector3 stowP0; float stowL0;
-        const float RifleKeepS = 3f;
+        // B29 (the director, 12-23: "the gun is not in the hand after the climb"): no time from the let-go any more. It stays on his back in the air,
+        // and comes to his hands when his feet have been on the ground this long: a new hold taken at once finds it still there
+        const float RifleFeetS = 0.25f;
+        bool rifleKept;
+        float rifleFeetT;
+        bool rifleFeet;
+        // let go of: the body's own way down from 1 runs together with mine, not before it
+        bool rifleFreed;
+        float bodyStowWas;
+        /// <summary>Off the hold, the rifle waits on his back for his feet to be down</summary>
+        public bool RifleKept => rifleKept;
+        // real ground under his feet: brushing a face on the way down counts as grounded for a frame
+        bool GroundUnder()
+        {
+            if (!Player.Grounded) return false;
+            return LedgeFind.Down(Q, Player.transform.position + Vector3.up * 0.4f, 0.9f, out _, out var gn, out _) && Deg(gn) <= S.bareTo + 1f;
+        }
+        void RifleKeep(bool on, float dt)
+        {
+            // the body puts it away for a climb of its own, or its way is over: it counts again
+            if (Mix.StowW <= 0f || Mix.StowW > bodyStowWas + 1e-4f) rifleFreed = false;
+            bodyStowWas = Mix.StowW;
+            if (on)
+            {
+                rifleKept = true;
+                rifleFeetT = 0f;
+                rifleFeet = false;
+                rifleFreed = false;
+            }
+            else if (rifleKept)
+            {
+                bool body = Mix.Climbing || Mix.ClimbExiting;
+                // he is about to take hold again: after a push-off with the keys down toward it, or already pressing on a face
+                bool again = !needRelease && (holdT > 0f || (pushedOff && Held() != Vector3.zero));
+                // from the first touch on: jumping about after it does not put it off
+                rifleFeet |= !body && GroundUnder();
+                if (rifleFeet && !body && !again) rifleFeetT += dt;
+                // aiming brings it at once, and it stays (B23)
+                if (Mix.Aiming || Mix.Dead || rifleFeetT >= RifleFeetS)
+                {
+                    rifleKept = false;
+                    rifleFreed = true;
+                    Mix.StowKeepUntil = 0f;
+                }
+            }
+            // the body puts it away for a climb of its own, or its way is over: it counts again
+            // the body's own hook is a time: a few frames ahead
+            if (rifleKept) Mix.StowKeepUntil = Time.time + Mathf.Max(0.1f, dt * 3f);
+        }
         void Stow(float dt)
         {
             bool on = Now != Mode.Off || topping || taking || lying != Lie.None;
-            // B20 (the Lead, 12-23): after the hold the rifle stays on his back RifleKeepS more, by the body's own hook (MixBody.StowKeepUntil); aiming takes it off at once
-            if (on) Mix.StowKeepUntil = Time.time + RifleKeepS;
-            // B23: he aims after a let-go: the rifle comes to his hands and stays there (with the button up again it went to his back for the rest of the 3 s)
-            if (!on && Mix.Aiming) Mix.StowKeepUntil = 0f;
-            bool kept = Time.time < Mix.StowKeepUntil && !Mix.Dead;
+            RifleKeep(on, dt);
+            bool kept = rifleKept && !Mix.Dead;
             stowK = Mathf.MoveTowards(stowK, on || ((Mix.StowW > 0f || kept) && stowK > 0f) ? 1f : 0f, dt / 0.3f); if (stowK <= 0f || stowOut) return; var s = Climber.S; stowP0 = s.stowPos; stowL0 = s.stowLean; stowOut = true; float k = Mathf.SmoothStep(0f, 1f, stowK); s.stowPos = Vector3.Lerp(stowP0, S.stowPos, k); s.stowLean = Mathf.Lerp(stowL0, S.stowLean, k);
         }
         void StowBack() { if (!stowOut || Climber == null || !Climber.S) return; Climber.S.stowPos = stowP0; Climber.S.stowLean = stowL0; stowOut = false; }

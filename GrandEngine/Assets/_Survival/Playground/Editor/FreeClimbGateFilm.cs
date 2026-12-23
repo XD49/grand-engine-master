@@ -32,6 +32,7 @@ namespace GE.Survival.Playground.EditorTools
             if (Want("gapedge")) yield return GapEdge();
             if (Want("gappush")) yield return GapPush();
             if (Want("gapcatch")) yield return GapCatch();
+            if (Want("rifle")) yield return RifleExits();
             if (Want("leg14")) yield return Leg14();
         }
 

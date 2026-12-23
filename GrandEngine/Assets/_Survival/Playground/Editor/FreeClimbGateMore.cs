@@ -691,7 +691,7 @@ namespace GE.Survival.Playground.EditorTools
                 FreeClimbKeys.Aim(false);
                 yield return Go(0.5f);
                 Tap(Key.LeftCtrl);
-                yield return Go(1f);
+                yield return Go(0.35f);
                 float k0 = F.RifleK, tHand = -1f, tt = 0f, last = F.RifleK;
                 int ups = 0;
                 FreeClimbKeys.Aim(true);
@@ -710,7 +710,7 @@ namespace GE.Survival.Playground.EditorTools
                     back = Mathf.Max(back, Mathf.Max(F.RifleK, H.Mix.StowW));
                     return false;
                 });
-                Log($"   aim 1 s after a let-go: rifle on his back {k0:0.00}, in his hands {tHand:0.00} s later, went back {ups} frame(s); after the aim it goes to his back again {back:0.00}");
+                Log($"   aim 0.35 s after a let-go: rifle on his back {k0:0.00}, in his hands {tHand:0.00} s later, went back {ups} frame(s); after the aim it goes to his back again {back:0.00}");
                 if (tHand < 0f || tHand > 0.6f || ups > 0) Fail($"aim after a let-go: the rifle is in his hands {tHand:0.00} s later (0.6 s at most), went back {ups} frame(s)");
                 if (back > 0.01f) Fail($"aim after a let-go: with the button up the rifle goes to his back again ({back:0.00})");
             }
@@ -740,8 +740,8 @@ namespace GE.Survival.Playground.EditorTools
                     if (rTo < 0f && F.RifleK <= 0f) rTo = rAt;
                     return false;
                 });
-                Log($"   the rifle: on his back {rifleWas:0.00} on the hold; let go: it stays there {rFrom:0.00} s (3 s is meant), then back in his hands over {(rTo >= 0f && rFrom >= 0f ? rTo - rFrom : -1f):0.00} s");
-                if (rFrom < 2.5f || rFrom > 3.6f) Fail($"the rifle stayed on his back {rFrom:0.00} s after the let-go (3 s is meant)");
+                Log($"   the rifle: on his back {rifleWas:0.00} on the hold; let go: it stays there {rFrom:0.00} s (his way down and 0.25 s on his feet), then back in his hands over {(rTo >= 0f && rFrom >= 0f ? rTo - rFrom : -1f):0.00} s");
+                if (rFrom < 0.25f || rFrom > 1.2f) Fail($"the rifle stayed on his back {rFrom:0.00} s after the let-go (0.25 to 1.2 s)");
                 if (rTurns != 1) Fail($"the rifle moved {rTurns} times after the let-go (Left Ctrl), once is meant");
                 // B22: the same leaving by S at the bottom (Coder 2's real keys: to his hands, back, and to his hands again)
                 yield return Attach(Foot(f90), Vector3.forward);
@@ -764,14 +764,14 @@ namespace GE.Survival.Playground.EditorTools
                             turns++;
                         }
                         last = F.RifleK;
-                        if (at < 2.5f) low = Mathf.Min(low, F.RifleK);
+                        if (!H.Player.Grounded) low = Mathf.Min(low, F.RifleK);
                         if (from < 0f && F.RifleK < 0.999f) from = at;
                         if (to < 0f && F.RifleK <= 0f) to = at;
                         return false;
                     });
-                    Log($"   the rifle, down by S to the ground{(off ? " (STILL ON THE WALL)" : "")}: on his back {from:0.00} s more (lowest {low:0.00} in 2.5 s), then to his hands over {(to >= 0f && from >= 0f ? to - from : -1f):0.00} s, moved {turns} time(s)");
+                    Log($"   the rifle, down by S to the ground{(off ? " (STILL ON THE WALL)" : "")}: on his back {from:0.00} s more (lowest {low:0.00} in the air), then to his hands over {(to >= 0f && from >= 0f ? to - from : -1f):0.00} s, moved {turns} time(s)");
                     if (off) Fail("the rifle: S did not bring him off the wall at the bottom");
-                    else if (turns != 1 || low < 0.99f) Fail($"the rifle moved {turns} times after he left by S at the bottom (lowest {low:0.00} in the first 2.5 s), once is meant");
+                    else if (turns != 1 || low < 0.99f) Fail($"the rifle moved {turns} times after he left by S at the bottom (lowest {low:0.00} in the air), once is meant");
                 }
                 if (rifleWas < 0.99f) Fail($"the rifle was not on his back on the hold ({rifleWas:0.00})");
                 else if (rTo < 0f || rTo - rFrom < 0.25f) Fail($"the rifle came off his back in {(rTo < 0f ? -1f : rTo - rFrom):0.00} s (0.35 s is meant)");
