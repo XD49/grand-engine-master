@@ -18,12 +18,14 @@ def H1(t):
 def bomb(x,y): R(x-13,y-30,x+13,y+22,INK,5); R(x-7,y-42,x+7,y-28,GREY,2); R(x-13,y-8,x+13,y+2,WARM,0)
 def house(x,y,c=INK): G([(x-46,y-44),(x,y-84),(x+46,y-44)],c); R(x-36,y-46,x+36,y,c,2); R(x-10,y-28,x+10,y,WARM,1)
 T(40,26,"The Watcher brings the raid",50,INK,True)
-y=P(40,96,"The six rules under \"Decided\" are fixed. The rest is a proposal.",29,1000,DIM)+14
-R(30,y,1050,y+294,TILE); T(56,y+12,"The risks first",32,RED,True); y+=60
-bl(("Putting the fire out no longer stops the raid.","Hiding may be too easy.","If he cannot tell he is in the light, hiding is unfair.","A base hit after a clean escape can feel unfair.","Flashbangs can feed themselves: a quarter core saves a core."),dot=RED); y+=40
+y=P(40,96,"What is under \"Decided\" is fixed. The rest is a proposal.",29,1000,DIM)+14
+R(30,y,1050,y+226,TILE); T(56,y+12,"The rule, in one sentence",32,WARM,True)
+P(56,y+62,"Once the Watcher has found him, the only way to be free is to let the wanted level run down to zero. It rises while the Watcher sees him, and falls while it cannot see him well.",30,960,INK,True); y+=250
+R(30,y,1050,y+294,TILE); T(56,y+12,"The risks",32,RED,True); y+=60
+bl(("Getting free is slower now: 30 to 100 s.","If hiding means sitting still, it is dull.","If he cannot tell he is in the light, it is unfair.","A base hit after a clean escape can feel unfair.","Flashbangs can feed themselves: a quarter core saves a core."),dot=RED); y+=40
 H1("Decided")
-R(30,y,1050,y+26+6*44,TILE); y+=14
-bl(("The beat only starts it. Then the core plays no part.","Found: the Watcher follows him, and the raid keeps coming.","Free: break its sight, or let wanted run down.","The flashbang breaks the gaze.","A raid called at home still hits home, even if he escapes.","He reads it from the light, the scouts and the sound."),COLD); y+=36
+R(30,y,1050,y+26+8*44,TILE); y+=14
+bl(("The beat only starts it. Then the core plays no part.","Found: the Watcher follows him, and the raid keeps coming.","It keeps coming even after the fire is gone.","Free: when wanted has run down (reading to confirm).","A blizzard and trees help hide him. Fog in the light does not.","The flashbang breaks the gaze. He carries two at most.","A raid called at home still hits home, even if he escapes.","He reads it from the light, the scouts and the sound."),COLD); y+=36
 H1("The chain")
 def panel(n,head,say,brk,draw):
     global y
@@ -36,39 +38,39 @@ def a4(x,y): E(x+178,y+160,x+326,y+204,AMB); sleeper(x+270,y+186); man(x+214,y+1
 panel("1","A core beats","A warm sleeper's core. Seen and heard, as today.","Stop it: fire out at once.",a1)
 panel("2","The Watcher notices","Always, from anywhere. The beat goes through the ground, even in fog.","Stop it: he cannot.",a2)
 panel("3","The gaze settles","Up to 5 s to turn, then it holds for 5 s.","Stop it: fire out in time, or a flash.",a3)
-panel("4","Found","The light follows him. Machines keep coming, with or without the core.","Stop it: get free.",a4)
+panel("4","Found","The light follows him. Machines keep coming, with or without the core.","Stop it: let wanted run down.",a4)
 y+=10
 H1("The raid has two parts")
-for n,a,b in (("1. The assault","Aimed at the place. The first raid: 9 waves, 2 up to 16 machines, as today.",WARM),("2. The chase","Aimed at him. 4 to 8 machines each 15 s, until he is free.",RED)):
+for n,a,b in (("1. The assault","Aimed at the place. The first raid: 9 waves, 2 up to 16 machines, as today.",WARM),("2. The chase","Aimed at him. 8 machines each 15 s, down to 1 as wanted falls.",RED)):
     R(30,y,1050,y+112,TILE); T(56,y+12,n,32,b,True); P(56,y+58,a,28,960); y+=124
 y+=16
-H1("Way 1: out of its sight for 15 s")
+H1("How well does it see him?")
 R(30,y,1050,y+390,TILE); g=y+300
 G([(150,y+30),(330,g),(610,g),(610,g-84)],AMB); L([(50,g),(1030,g)],5,SNOW)
 eye(150,y+34); R(604,g-86,622,g,INK,2); man(470,g,RED); man(660,g,COLD); man(925,g,COLD)
-T(425,g+8,"seen",27,RED,True); T(610,g+8,"hidden by a wall",27,COLD,True); T(832,g+8,"out of the light",27,COLD,True)
+T(405,g+8,"rises",27,RED,True); T(610,g+8,"falls fast",27,COLD,True); T(862,g+8,"falls fast",27,COLD,True)
 T(330,g+44,"light: 50 m wide",26,DIM); y+=402
-for x,h,c,ls in ((30,"Hides him",COLD,("Rock, ridge, cave","Hull, roof, wall","Outside the light")),(374,"Half",WARM,("Blizzard","Trees","")),(718,"Does not",RED,("Fog in the light","Night",""))):
-    R(x,y,x+332,y+206,TILE); T(x+20,y+12,h,31,c,True)
-    for i,t in enumerate(ls): T(x+20,y+62+i*44,t,28)
-y+=222
-y=P(40,y,"He can outrun the light by sprinting, not by walking. If the sleeper is still thawing, its next beat starts it again.",28,1000,DIM)+22
-H1("A flash makes it quick")
-R(30,y,1050,y+330,TILE); T(56,y+12,"Thrown at his own feet, in the light",31,INK,True); bx,bw=60,960; sc=bw/20; by=y+122
-for a0,a1_,c,t in ((0,10,GREY,"eye blind: run 25 m or hide"),(10,15,WARM,"stay hidden"),(15,20,COLD,"free")):
+for x,h,c,ls in ((30,"Not at all",COLD,("Rock, roof, cave","Close to a wall","Outside the light","Falls 2 a second")),(374,"Poorly",WARM,("Blizzard","Trees","","Falls 1 a second")),(718,"Well",RED,("In the open light","Fog and night","do not help","Rises 4 in 10 s"))):
+    R(x,y,x+332,y+256,TILE); T(x+20,y+12,h,31,c,True)
+    for i,t in enumerate(ls): T(x+20,y+62+i*44+(6 if i==3 else 0),t,28,c if i==3 else INK,i==3)
+y+=272
+R(30,y,1050,y+246,TILE); T(56,y+12,"Time to be free",31,INK,True); T(560,y+16,"wanted 60",27,DIM); T(800,y+16,"wanted 100",27,DIM)
+for i,(t,a,b,c) in enumerate((("Hidden completely","30 s","50 s",COLD),("Blizzard or trees","60 s","100 s",WARM),("In the open light","never","never",RED))): T(56,y+66+i*56,t,29); T(560,y+66+i*56,a,29,c,True); T(800,y+66+i*56,b,29,c,True)
+y+=262
+R(30,y,1050,y+202,TILE); y+=16
+bl(("Found sets wanted to 60. Machines come until it is 0.","A shot while hidden stops the fall for 5 s.","Killing machines never raises it.","When it loses him, the light searches round that spot.")); y+=26
+y=P(40,y,"He can outrun the light by sprinting, not by walking. If the sleeper is still thawing after he is free, its next beat starts it again.",28,1000,DIM)+22
+H1("The flashbang breaks the gaze")
+R(30,y,1050,y+330,TILE); T(56,y+12,"Thrown at his own feet, in the light",31,INK,True); bx,bw=60,960; sc=bw/40; by=y+122
+for a0,a1_,c,t in ((0,10,GREY,"eye blind"),(10,30,WARM,"stay hidden, it searches"),(30,40,COLD,"free")):
     R(bx+a0*sc,by,bx+a1_*sc-4,by+56,c,6); T(bx+a0*sc+16,by+8,t,28,BG,True)
 E(bx-2,by-34,bx+22,by-10,INK); T(bx+30,by-44,"flash",27,INK,True)
-for v,t in ((0,"0"),(10,"10 s"),(15,"15 s")): T(bx+v*sc-(0 if v==0 else 26),by+62,t,26,DIM)
-P(56,y+232,"Still in the open at 10 s: it finds him at once. Machines near him are stunned for 2 s, then hunt again.",27,960); y+=342
+for v,t in ((0,"0"),(10,"10 s"),(30,"30 s")): T(bx+v*sc-(0 if v==0 else 26),by+62,t,26,DIM)
+P(56,y+232,"From wanted 60. All machines are stunned for 2 s. In 10 s he can sprint out of the light.",27,960); y+=342
 R(30,y,1050,y+202,TILE); y+=16
 bl(("The core's last blast is the same flash, free.","One core makes 4. He carries two at most.","Then the eye cannot be blinded again for 20 s.","He wants the same core for gear. That is the real choice."),dot=WARM); y+=32
-H1("Way 2: let \"wanted\" run down")
-y=P(40,y-4,"One hidden number, 0 to 100. At 0 he is free.",28,1000,DIM)+10
-R(30,y,1050,y+22+4*50,TILE); y+=14
-for t,v,c in (("The eye sees him well","rises",RED),("Blizzard, or under trees","falls 1 a second",COLD),("He fires a gun while half hidden","stops falling for 5 s",WARM),("He kills machines","no change",DIM)): T(56,y,t,28); T(640,y,v,28,c,True); y+=50
-y=P(40,y+18,"60 to 100 s, chased all the way, but by fewer and fewer machines.",28,1000,DIM)+22
 H1("How he reads it")
-for i,(h,t,c) in enumerate((("Found","Amber light on him. It gets brighter. A low tone climbs.",RED),("Losing him","The light flickers, then stands still and fades.",WARM),("Free","The light swings away. The tone lets go. Wind.",COLD))):
+for i,(h,t,c) in enumerate((("Found","Amber light on him. It gets brighter. A low tone climbs.",RED),("Losing him","The light flickers or slides off him and searches. The tone sinks.",WARM),("Free","The light swings away. The tone lets go. Wind.",COLD))):
     x=30+i*344; R(x,y,x+332,y+344,TILE); mount(x+70,y+130,.7); ex,ey=x+70,y+44
     if i==0: G([(ex+8,ey),(x+200,y+130),(x+310,y+130)],AMB); E(x+196,y+120,x+314,y+142,WARM); man(x+256,y+134)
     if i==1: [G([(ex+8,ey),(x+a,y+130),(x+a+16,y+130)],AMB) for a in (170,206,240)]; man(x+306,y+134,COLD)
@@ -82,7 +84,7 @@ E(376,cy-7,424,cy+7,INK); T(440,cy-20,"losing him",28); L([(690,cy),(738,cy)],3,
 H1("Does home still get hit?")
 R(30,y,1050,y+250,TILE); T(56,y+12,"Yes, if the raid was called there",32,RED,True)
 g=y+168; L([(50,g),(430,g)],5,SNOW); house(330,g); [bug(80+k*48,g-(k%2)*8) for k in range(4)]
-P(470,y+64,"Three waves, about 14 machines, even if he escapes. The chase follows him, not the house.",28,560); T(56,y+200,"Called in the wild, or by nobody: home is never touched.",28,COLD,True); y+=276
+P(470,y+64,"Three waves, about 14 machines, even if he escapes. The chase follows him, not the house.",28,560); T(56,y+200,"Called in the wild: home is safe, unless he leads them there.",28,COLD,True); y+=276
 H1("Scouts")
 y=P(40,y-4,"Lone walkers with one lamp. They never bite. They look, and they call.",28,1000,DIM)+10
 R(30,y,1050,y+270,TILE); g=y+194
@@ -92,11 +94,11 @@ scout(600,g,way=1); R(730,g-86,748,g,INK,2); man(850,g,COLD); fl(920,g,.8)
 T(590,y+14,"A wall between: walks past",28,COLD,True); T(590,g+14,"no warmth or light to see",26,DIM); y+=284
 R(30,y,1050,y+114,TILE); y+=14
 bl(("Four rifle shots stop it. The noise brings other scouts.","Or axe it, flash it, or step out of its sight.")); y+=40
-H1("Try it cheaply first")
-R(30,y,1050,y+202,TILE); y+=16
-bl(("Today's siege behind a switch. The eye and its light only.","One rock and one roof to hide behind. Two flashbangs.","Two scouts last. Home, blizzard and trees come later.","It works if he gets free on purpose, and knows why.")); y+=36
+H1("The first playground, in order")
+R(30,y,1050,y+246,TILE); y+=16
+bl(("1. The light turns, lands on the snow and follows him.","2. One sleeper's beat calls it. One raid on its own clock.","3. Wanted, trees, a roof, the chase. First play.","4. Two flashbangs. Second play.","5. Two scouts. Third play.")); y+=36
 H1("To decide")
-for q,a in (("1. Does the raid go on if he puts the fire out?","Yes. It follows from your rule, but it is harder."),("2. Fog does not hide him in the light, but a blizzard or trees half do?","Yes. Bad weather becomes a friend."),("3. Two flashbangs carried at most?","Yes. More would take away the danger.")):
+for q,a in (("1. Is the one sentence at the top the rule you meant?","Yes. Hiding makes wanted fall. It does not free him by itself."),("2. May a scout find an open fire at his camp and bring a raid?","Yes, but not on the first night, and never through walls.")):
     y=P(40,y,q,30,1000,INK,True); y=P(40,y,"My answer: "+a[0].lower()+a[1:],28,1000,DIM)+14
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-WATCH-1_sheet.png"); print(y,H)
 import sys
