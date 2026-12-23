@@ -14,3 +14,5 @@ Director, 23 Dec 2026, his own summary of the game as it stands:
 **Why:** this is the frame to check proposals against: exploration finds base parts, base parts unlock buildings, vehicles and automation; gear is slotted and modular everywhere.
 
 **How to apply:** use this sentence when judging scope; vehicles reuse the weapon slot rules ([[weapon-slots-direction]], [[weapon-loot-decisions-12-19]]). Related: [[simulation-sandbox-survival]], [[main-loop-subnautica-first]], [[train-system-approved]].
+
+**12-23 DECIDED (director):** "weapons on vehicle is the same system in weapon we carry... So it is the same system as the turret too." One weapon system for hand gun, base turret and vehicle mount (same items, slots, mods). Systems amends SYS-VEHICLE-1; [[base-defence-turret-ladder]] must be checked against it. The other four vehicle questions (engine vehicle after base two, burns fire logs, modules never add speed, broken vehicle never lost, night in the crawler) are still unanswered.
