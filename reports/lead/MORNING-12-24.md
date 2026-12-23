@@ -75,7 +75,20 @@ You have not driven anything yet, so these are answered without feel.
 - Reason: with 2 m a crowd of machines never broke the ice.
 - It needs your yes. Page: [SYS-ENV-1](../systems/sys-env-1/SYS-ENV-1.md).
 
-## 8. Still waiting from before
+## 8. Build costs (SYS-COST-1)
+
+Page: [SYS-COST-1](../systems/sys-cost-1/SYS-COST-1.md), [sheet](../systems/sys-cost-1/SYS-COST-1_sheet.png). Checker has it, no verdict yet.
+
+Three prices exist today: 6 sticks a wall (your yes, 18 Dec), 3 in the game, 2 proposed.
+A first hut with bench and campfire takes 26 min at 6, 13 min at 3, 9.5 min at 2. The light lasts 20 min.
+
+1. Wall 2 sticks, floor 1, stairs 2? Systems: yes. Me: no, keep what is in the game (3 and 2). The hull is his first shelter, so the hut is not needed on night one. 13 min of 20 is a real choice against exploring. 9.5 is too easy.
+2. Lean-to from 24 sticks, not long poles? Systems: yes. Me: yes.
+3. May he split logs at the tree and carry only sticks? Systems: yes. Me: yes.
+
+My fault with it: one full pack carries wood for 122 walls. So weight never limits wood, only chopping does (about 4.6 min a big tree, not timed in the game). Hauling only starts to matter with stone, and stone cannot be mined yet.
+
+## 9. Still waiting from before
 
 - Climb-down toe 30 cm.
 - Benches and builds use boxes within 5 m.
@@ -93,7 +106,7 @@ You have not driven anything yet, so these are answered without feel.
 
 - Art: crash hulls fixed in the file ([sheet](../art/art-crash-fix/ART-CRASH-FIX_sheet.png), Blender only; Coder 3 swaps it into the game next). Now cover rocks, then kindling burn stages.
 - Level Designer: rock rule for the generator, then cliff lines.
-- Systems: build costs, then the "always create demand" table.
+- Systems: the "always create demand" table.
 - UI: day contrast, then the map on M.
 - Sound: recutting the Watcher loops, then state cues, then vehicle engines.
 - Coders 3, 4, 5, 6 and the raider: gates running.
