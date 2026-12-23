@@ -103,7 +103,7 @@ namespace GE.Survival.Playground.EditorTools
             }
             // CLIMB-1e: a hand off the rock on the wall (the longest time in one go), and how deep knees and toes are in the rock, each phase on its own
             public string HipAt = ""; readonly float[] airT = new float[2]; public float AirOne; public string AirAt = ""; sealed class Dip { public float Max, S, At; public string How = ""; } readonly Dictionary<string, Dip> dips = new Dictionary<string, Dip>(); Transform[] knee; static readonly string[] dipN = { "left knee", "right knee", "left toe", "right toe" };
-            static float Deep(Vector3 q)
+            public static float Deep(Vector3 q)
             {
                 // in the rock: covered from above and from out in front of the face. How deep: to the nearest surface up, out, slanting or to a side
                 var n = F.FaceN; float Cut(Vector3 d, float far) { float hit = -1f; int k = Physics.RaycastNonAlloc(q + d * far, -d, rays, far, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < k; i++) if (!rays[i].collider.transform.IsChildOf(H.Player.transform) && rays[i].distance > 0f) hit = Mathf.Max(hit, far - rays[i].distance); return hit; }
@@ -313,9 +313,11 @@ namespace GE.Survival.Playground.EditorTools
                 foreach (var (ice, name) in new[] { (true, "ice"), (false, "loose snow") })
                 {
                     var lane = H.Course.Lanes.Where(l => ice ? l.Ground == Footing.Rock : l.Ground == Footing.Deep).OrderByDescending(l => l.Deg).ThenByDescending(l => l.SnowM).FirstOrDefault(); if (lane.Deg <= 0f) { Log($"   no {name} lane"); continue; }
-                    var gd = H.Course.Data; if (ice) for (int j = 0; j < gd.Nz; j++) for (int i = 0; i < gd.Nx; i++) { var q = gd.PointAt(i, j); if (Mathf.Abs(q.x - lane.X) < 2.1f && q.z > -1f && q.z < 6f) gd.SetGenerated(i, j, gd.GroundAt(i, j), 0f, GroundKind.Ice); } // no steep ice in the playground: the 70 deg rock lane is called ice for the test
+                    var gd = H.Course.Data; var iced = new List<(int, int, float, float)>(); if (ice) for (int j = 0; j < gd.Nz; j++) for (int i = 0; i < gd.Nx; i++) { var q = gd.PointAt(i, j); if (Mathf.Abs(q.x - lane.X) < 2.1f && q.z > -1f && q.z < 6f) { iced.Add((i, j, gd.GroundAt(i, j), gd.SnowAt(i, j))); gd.SetGenerated(i, j, gd.GroundAt(i, j), 0f, GroundKind.Ice); } } // no steep ice in the playground: the 70 deg rock lane is called ice for the test
                     yield return Put(H.Course.At(lane, -0.7f), Vector3.forward); yawFor = 0f; string note = ""; bool stuck = false; Mv(0f, 1f); for (int i = 0; i < 60 && !stuck; i++) { yield return null; stuck |= F.OnWall; if (F.Note.StartsWith("no hold")) note = F.Note; }
                     bool lk = F.Look(Vector3.forward, out _, out _, out var lw); LedgeFind.Ray(H.Climber.Query(), H.Player.transform.position + Vector3.up * 0.5f, Vector3.forward, 5f, out var lh); Mv(0f, 0f); Log($"   look {lk} {lw}, at {H.Player.transform.position}, 0.5 m up: {Vector3.Angle(lh.normal, Vector3.up):0} deg {lh.distance:0.00} m away, now {F.Note}"); Log($"   {lane.Deg:0} deg {name}: {(stuck ? "STUCK" : "refused")} ({note})"); if (stuck || !note.Contains(name)) Fail($"{name}: not refused ({note})");
+                    // rock again: the parts after this climb that lane
+                    foreach (var (i, j, y, snow) in iced) gd.SetGenerated(i, j, y, snow, GroundKind.Rock);
                 }
                 { float keep = F.S.overhangDeg; F.S.overhangDeg = 80f; yield return Attach(Foot(f90), Vector3.forward); Mv(0f, 0f); Log($"   overhang limit set to 80, face 90: {(rec.Attached ? "STUCK" : "refused")} ({F.Note})"); if (rec.Attached) Fail("overhang limit does not refuse"); F.S.overhangDeg = keep; }
             }

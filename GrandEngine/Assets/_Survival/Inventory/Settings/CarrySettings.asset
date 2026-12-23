@@ -13,126 +13,130 @@ MonoBehaviour:
   m_Name: CarrySettings
   m_EditorClassIdentifier: GE.Survival.Inventory.View::GE.Survival.Inventory.CarrySettings
   packPlaces: 30
-  limitKg: 100
+  limitKg: 500
   over: 2
   slowTimes: 0.6
-  topKg: 150
+  topKg: 600
+  holdTakesAll: 0
+  takeLast:
+  - metal
+  - stone
   otherKg: 1
   weights:
   - id: stick
-    kg: 0.5
+    kg: 2
     stack: 0
   - id: kindling
-    kg: 0.1
+    kg: 0.5
     stack: 50
   - id: burnt
-    kg: 1
+    kg: 5
     stack: 10
   - id: cobble
-    kg: 1
-    stack: 20
+    kg: 2
+    stack: 50
   - id: reeds
-    kg: 0.1
+    kg: 0.5
     stack: 50
   - id: matches
     kg: 0
     stack: 50
   - id: scrap
-    kg: 0.2
+    kg: 1
     stack: 50
   - id: core
-    kg: 5
+    kg: 10
     stack: 1
   - id: axe
-    kg: 2
+    kg: 5
     stack: 1
   - id: tin
     kg: 1
     stack: 10
   - id: bar
-    kg: 0.3
+    kg: 0.5
     stack: 20
   - id: officer
     kg: 1
     stack: 10
   - id: injector
-    kg: 0.5
+    kg: 1
     stack: 2
   - id: rifle_mag
-    kg: 0.5
+    kg: 1
     stack: 6
   - id: mag
-    kg: 0.3
+    kg: 0.5
     stack: 16
   - id: shell
-    kg: 0.5
+    kg: 2
     stack: 10
   - id: rifle
-    kg: 4
+    kg: 10
     stack: 1
   - id: launcher
-    kg: 8
+    kg: 20
     stack: 1
   - id: stone
-    kg: 7
-    stack: 10
+    kg: 20
+    stack: 20
   - id: metal
-    kg: 4
+    kg: 20
     stack: 20
   - id: component
-    kg: 0.3
+    kg: 1
     stack: 50
   - id: powder
-    kg: 0.2
+    kg: 0.5
     stack: 50
   - id: flare
-    kg: 0.5
+    kg: 1
     stack: 10
   - id: flashbang
-    kg: 0.5
+    kg: 1
     stack: 10
   - id: blanket
-    kg: 1
+    kg: 3
     stack: 1
   - id: pistol
-    kg: 1
-    stack: 1
-  - id: shotgun
     kg: 4
     stack: 1
+  - id: shotgun
+    kg: 10
+    stack: 1
   - id: sniper
-    kg: 6
+    kg: 15
     stack: 1
   - id: mg
-    kg: 10
+    kg: 25
     stack: 1
   - id: pistol_mag
-    kg: 0.3
+    kg: 0.5
     stack: 10
   - id: shotgun_shells
-    kg: 0.5
+    kg: 1
     stack: 10
   - id: sniper_clip
-    kg: 0.3
+    kg: 0.5
     stack: 10
   - id: mg_belt
-    kg: 3
+    kg: 5
     stack: 4
   - id: mod
-    kg: 0.5
+    kg: 1
     stack: 1
   - id: coat
-    kg: 3
-    stack: 1
-  - id: clothes
     kg: 5
     stack: 1
-  - id: pickaxe
-    kg: 3
-    stack: 1
-  - id: mount
+  - id: clothes
     kg: 10
     stack: 1
+  - id: pickaxe
+    kg: 8
+    stack: 1
+  - id: mount
+    kg: 30
+    stack: 1
   - id: coal
-    kg: 3
-    stack: 10
+    kg: 10
+    stack: 20

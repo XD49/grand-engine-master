@@ -29,11 +29,14 @@ namespace GE.Survival.Inventory
             }
         }
         [Tooltip("Places in the pack, the bar's ten not counted")] public int packPlaces = 30;
-        [Tooltip("He carries this much before the rule below begins, kg")] public float limitKg = 100f;
+        [Tooltip("He carries this much before the rule below begins, kg")] public float limitKg = 500f;
         [Tooltip("Over the limit. NoRunNoRest: he cannot run and rest does not bring his stamina back (Valheim). Slow: Systems' proposal, the numbers below")]
         public OverLimit over = OverLimit.NoRunNoRest;
         [Tooltip("Slow only: his speed over the limit, times")] [Range(0.2f, 1f)] public float slowTimes = 0.6f;
-        [Tooltip("Slow only: nothing more goes in over this, kg")] public float topKg = 150f;
+        [Tooltip("Slow only: nothing more goes in over this, kg")] public float topKg = 600f;
+        [Tooltip("F held: off, all of the nearest thing's kind; on, everything in reach, the small things first, the kinds below last (Systems' proposal)")]
+        public bool holdTakesAll;
+        [Tooltip("F held takes these last, in this order, whatever they weigh")] public List<string> takeLast = new List<string> { "metal", "stone" };
         [Tooltip("A kind that is not in the table, kg")] public float otherKg = 1f;
         [Tooltip("One of each kind. Systems' first table (reports/systems/sys-carry-1/weights.csv), not play-tested")]
         public List<Row> weights = new List<Row>();

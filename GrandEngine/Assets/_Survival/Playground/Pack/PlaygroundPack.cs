@@ -61,6 +61,8 @@ namespace GE.Survival.Playground
         /// <summary>The limit and what being over it does: the asset's, or what the test panel's row says (kept through a Play restart)</summary>
         public float LimitKg { get; private set; }
         public OverLimit Over { get; private set; }
+        /// <summary>F held takes everything in reach, small things first; else all of the nearest kind</summary>
+        public bool HoldAll { get; private set; }
         // a limit pulled over the top takes the top with it
         float TopKg => Mathf.Max(Carry.topKg, LimitKg);
         /// <summary>What he carries in the pack and on the bar, kg</summary>
@@ -114,6 +116,12 @@ namespace GE.Survival.Playground
             Over = over;
             Keep();
         }
+        public void SetHoldAll(bool all)
+        {
+            if (all == HoldAll) return;
+            HoldAll = all;
+            Keep();
+        }
         // a limit or a rule is kept only while it is not the asset's: new numbers from Systems are never hidden by an old file
         void Keep()
         {
@@ -121,6 +129,7 @@ namespace GE.Survival.Playground
             string s = On ? "on=1" : "on=0";
             if (!Mathf.Approximately(LimitKg, Carry.limitKg)) s += "\nlimit=" + LimitKg.ToString("R", CultureInfo.InvariantCulture);
             if (Over != Carry.over) s += "\nover=" + (int)Over;
+            if (HoldAll != Carry.holdTakesAll) s += "\nhold=" + (HoldAll ? 1 : 0);
             Directory.CreateDirectory(Path.GetDirectoryName(UsePath));
             File.WriteAllText(UsePath, s);
         }
@@ -128,12 +137,14 @@ namespace GE.Survival.Playground
         {
             LimitKg = Carry.limitKg;
             Over = Carry.over;
+            HoldAll = Carry.holdTakesAll;
             if (UsePath == null || !File.Exists(UsePath)) return;
             foreach (var line in File.ReadAllLines(UsePath))
             {
                 string v = line.Substring(line.IndexOf('=') + 1).Trim();
                 if (line.StartsWith("on=")) On = v != "0";
                 else if (line.StartsWith("limit=") && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out float kg)) LimitKg = kg;
+                else if (line.StartsWith("hold=")) HoldAll = v != "0";
                 else if (line.StartsWith("over=") && int.TryParse(v, out int o)) Over = (OverLimit)Mathf.Clamp(o, 0, 3);
             }
         }
@@ -319,6 +330,11 @@ namespace GE.Survival.Playground
                 Say("nothing there to take");
                 return;
             }
+            if (HoldAll)
+            {
+                TakeEverything();
+                return;
+            }
             string id = first.Id, why = "";
             int n = 0;
             foreach (var l in OnGround.FindAll(x => x.Id == id && InReach(x, out _)))
@@ -327,6 +343,33 @@ namespace GE.Survival.Playground
                 if (why != "") break;
             }
             Say(n > 0 ? $"took {Many(id, n)} ({Inv.CountOf(id)}){(why != "" ? ": " + why : "")}" : why);
+        }
+
+        // F held, the other way: everything in reach, light before heavy, metal and stone last. A kind that does not fit is left, the next is tried
+        void TakeEverything()
+        {
+            var near = OnGround.FindAll(x => InReach(x, out _));
+            near.Sort((a, b) =>
+            {
+                int c = Carry.takeLast.IndexOf(a.Id).CompareTo(Carry.takeLast.IndexOf(b.Id));
+                if (c == 0) c = Carry.KgOf(a.Id).CompareTo(Carry.KgOf(b.Id));
+                return c != 0 ? c : string.CompareOrdinal(a.Id, b.Id);
+            });
+            int n = 0;
+            string left = "", what = "";
+            var refused = new HashSet<string>();
+            foreach (var l in near)
+            {
+                if (refused.Contains(l.Id)) continue;
+                int k = TakeUp(l, out string why, true);
+                if (k > 0) what = Many(l.Id, k);
+                n += k;
+                if (why == "") continue;
+                refused.Add(l.Id);
+                left = why;
+            }
+            string end = left != "" ? ": " + left : "";
+            Say(n == 0 ? left : n == 1 ? $"took {what}{end}" : $"took {n} things{end}");
         }
 
         // in front of him on whatever is there; off a wall: behind him, down at its foot
@@ -560,12 +603,15 @@ namespace GE.Survival.Playground
                 // right of the switch: the limit and its rule, live
                 GUI.Box(new Rect(680f, 188f, 560f, 28f), "");
                 GUI.Label(new Rect(690f, 192f, 150f, 22f), $"carry limit {LimitKg:0} kg");
-                float kg = Mathf.Round(GUI.HorizontalSlider(new Rect(840f, 198f, 150f, 16f), LimitKg, 5f, 300f));
+                float kg = Mathf.Round(GUI.HorizontalSlider(new Rect(840f, 198f, 150f, 16f), LimitKg, 5f, 800f));
                 // the slider rounds: it speaks only when it was moved
                 if (Mathf.Abs(kg - LimitKg) < 0.51f) kg = LimitKg;
                 var over = Over;
                 if (GUI.Button(new Rect(1000f, 191f, 232f, 22f), "over it: " + Rules[(int)Over])) over = (OverLimit)(((int)Over + 1) % 4);
                 SetCarry(kg, over);
+                // what F held does, under it
+                GUI.Box(new Rect(680f, 218f, 560f, 28f), "");
+                if (GUI.Button(new Rect(690f, 221f, 542f, 22f), "F held takes: " + (HoldAll ? "everything in reach, small things first" : "all of the nearest kind"))) SetHoldAll(!HoldAll);
             }
             if (!On || Event.current.type != EventType.Repaint) return;
             float u = Screen.height / 1080f;

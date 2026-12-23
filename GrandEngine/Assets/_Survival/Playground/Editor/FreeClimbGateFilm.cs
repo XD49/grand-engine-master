@@ -35,6 +35,8 @@ namespace GE.Survival.Playground.EditorTools
             if (Want("rifle")) yield return RifleExits();
             if (Want("edgespace")) yield return EdgeSpace();
             if (Want("back")) yield return BackTo();
+            if (Want("built")) yield return BuiltIn();
+            if (Want("down")) yield return DownToFoot();
             if (Want("life")) yield return FallLife();
             if (Want("foot")) yield return SlopeFoot();
             if (Want("ctrl")) yield return EdgeCtrl();

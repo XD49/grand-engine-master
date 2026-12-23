@@ -38,6 +38,7 @@ namespace GE.Survival.AnimMix
         bool fallOut, airLand;
         int fallOutFalls;
         float fallOutGround;
+        float fallOutTop;
 
         /// <summary>He is down: rolling, landing flat or getting up. The keys do nothing till it ends</summary>
         public bool IsDown => lying != Lie.None;
@@ -69,12 +70,14 @@ namespace GE.Survival.AnimMix
         sealed class Still : IWalkRules
         {
             public IWalkRules Inner;
+            public FreeClimber Of;
             public void Step(Walker w, Vector3 dir, bool sprint, float dt, ref WalkStep st)
             {
                 if (Inner == null) return;
                 Inner.Step(w, Vector3.zero, false, dt, ref st);
                 // the rule that forgets the height he let go at is for one step only
                 if (Inner is FromHere f) Inner = f.Inner;
+                if (Of) Of.DownHill(dt, ref st);
             }
         }
 
@@ -176,6 +179,8 @@ namespace GE.Survival.AnimMix
                 for (int i = 0; i < bone.Length; i++) bone[i].localRotation = Quaternion.Slerp(lie0[i], bone[i].localRotation, k);
                 hips.SetPositionAndRotation(Vector3.Lerp(Player.transform.position + lie0Off, p, k), Quaternion.Slerp(lie0R, r, k));
             }
+            // last, after the way in from the hold: that pulled him into the ground again
+            LieClear();
             drawnOff = hips.position - Player.transform.position;
             drawnR = hips.rotation;
         }
@@ -207,7 +212,7 @@ namespace GE.Survival.AnimMix
             if (lying == Lie.None)
             {
                 Downs++;
-                if (!(Player.Rules is Still)) Player.Rules = new Still { Inner = Player.Rules };
+                if (!(Player.Rules is Still)) Player.Rules = new Still { Inner = Player.Rules, Of = this };
             }
             lying = how;
             lieAcross = across;
@@ -229,7 +234,7 @@ namespace GE.Survival.AnimMix
         {
             lying = Lie.None;
             LastDownS = lieStopT;
-            if (Player.Rules is Still s) Player.Rules = s.Inner;
+            if (!tumbling && Player.Rules is Still s) Player.Rules = s.Inner;
         }
         void RollBegin()
         {
@@ -242,6 +247,7 @@ namespace GE.Survival.AnimMix
             fallOut = true;
             fallOutFalls = Body.Falls;
             fallOutGround = 0f;
+            fallOutTop = Player.transform.position.y;
             // a fall that will hurt is shown as one from the start: belly down, arms out, along the wall
             var feet = Player.transform.position;
             float drop = LedgeFind.Ray(Q, feet + Vector3.up * 0.3f, Vector3.down, 80f, out var h) ? h.distance - 0.3f : 80f;
@@ -258,7 +264,9 @@ namespace GE.Survival.AnimMix
             if (fallOut && (lying == Lie.None || lying == Lie.Air))
             {
                 fallOutGround = Player.Grounded ? fallOutGround + dt : 0f;
-                if (Body.Falls != fallOutFalls)
+                // the wall stands on a slope he cannot walk on: he goes on down it
+                if ((Body.Falls != fallOutFalls || fallOutGround > 0.1f) && Now == Mode.Off && TumbleOn(fallOutTop, fallOutFalls)) fallOut = false;
+                else if (Body.Falls != fallOutFalls)
                 {
                     fallOut = false;
                     // he lies along the wall, not with his head in it
@@ -422,6 +430,7 @@ namespace GE.Survival.AnimMix
             Vector3 ground = feet;
             // in the air the walker carries him: the ground coming up under him is not his yet
             if (lying != Lie.Air && LedgeFind.Ray(Q, feet + Vector3.up * 0.6f, Vector3.down, 1.6f, out var h)) ground = h.point;
+            ground.y = feet.y + GroundSoft(ground.y - feet.y);
             // where each clip has his hips over its own origin: taken out, the walker carries him
             Vector3 off = Vector3.zero;
             float sum = 0f;

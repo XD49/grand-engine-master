@@ -159,13 +159,15 @@ namespace GE.Survival.Playground.EditorTools
             back = H.Body.Stamina - 50f;
         }
         // Systems' proposal, the fourth rule: slower, no run, stamina stands still, no new hold, a top; F held stops at the limit
+        // the test stones alone are over this one, kg
+        const float TestKg = 250f;
         static IEnumerator PackSlow()
         {
             float was = P.Kg;
-            P.SetCarry(P.Carry.limitKg, OverLimit.NoRun);
+            P.SetCarry(TestKg, OverLimit.NoRun);
             yield return RunTry();
             float walk = runBest;
-            P.SetCarry(P.Carry.limitKg, OverLimit.Slow);
+            P.SetCarry(TestKg, OverLimit.Slow);
             yield return RunTry();
             Say(!ranOnce && Mathf.Abs(runBest / walk - P.Carry.slowTimes) < 0.1f, $"rule 'slow': {runBest:0.0} m/s against his walk of {walk:0.0}, no run");
             yield return RestTry();
@@ -182,8 +184,8 @@ namespace GE.Survival.Playground.EditorTools
             FreeClimbKeys.Hold(Key.F, false);
             yield return Frames(6);
             Say(P.Inv.CountOf("metal") == 0 && P.Note.Contains("stopped"), $"F held takes nothing over the limit: '{P.Note}'");
-            for (int k = 0; k < 9; k++) yield return Key1(Key.F);
-            Say(P.Kg <= 150f && P.Kg > 146f && P.Note.Contains("too heavy"), $"taps go on to {P.Kg:0.0} kg, then: '{P.Note}'");
+            for (int k = 0; k < 15; k++) yield return Key1(Key.F);
+            Say(P.Kg <= P.Carry.topKg && P.Kg > P.Carry.topKg - P.Carry.KgOf("metal") && P.Note.Contains("too heavy"), $"taps go on to {P.Kg:0.0} kg, then: '{P.Note}'");
             Whole("at the top");
             // the metal out again
             yield return Key1(Key.Tab);
@@ -191,6 +193,39 @@ namespace GE.Survival.Playground.EditorTools
             yield return ClickOut();
             yield return Key1(Key.Tab);
             Say(Mathf.Abs(P.Kg - was) < 0.001f, "the metal is out again");
+            yield return PackHoldAll();
+        }
+        // F held, Systems' way: everything in reach, small things first, metal last though a machine gun weighs more; the limit leaves room for one metal
+        static IEnumerator PackHoldAll()
+        {
+            float limit = P.LimitKg, was = P.Kg;
+            Say(!P.HoldAll, "F held takes one kind, as built");
+            var at = H.Player.transform.position + H.Player.transform.forward * 0.3f;
+            foreach (var id in new[] { "mg", "component", "component", "component" })
+            {
+                var thing = new object();
+                all.Add(thing);
+                P.Lay(id, thing, at);
+            }
+            P.SetHoldAll(true);
+            Say(File.ReadAllText(PackFile).Contains("hold=1"), "the choice is kept");
+            P.SetCarry(was + 3f * P.Carry.KgOf("component") + P.Carry.KgOf("mg") + P.Carry.KgOf("metal") + 0.5f, OverLimit.Slow);
+            FreeClimbKeys.Hold(Key.F, true);
+            yield return Go(0.6f);
+            FreeClimbKeys.Hold(Key.F, false);
+            yield return Frames(6);
+            int parts = P.Inv.CountOf("component"), guns = P.Inv.CountOf("mg"), metal = P.Inv.CountOf("metal");
+            Say(parts == 3 && guns == 1 && metal == 1 && P.Kg <= P.LimitKg + 0.001f, $"F held, everything: {parts} components, {guns} machine gun, then {metal} metal, {P.Kg:0.0} of {P.LimitKg:0.0} kg: '{P.Note}'");
+            Whole("after taking everything");
+            foreach (var id in new[] { "mg", "component", "component", "component" }) all.Remove(P.Take(id));
+            yield return Key1(Key.Tab);
+            yield return ClickPlace(System.Array.FindIndex(P.Inv.Slots, s => s.Id == "metal"));
+            yield return ClickOut();
+            yield return Key1(Key.Tab);
+            Say(Mathf.Abs(P.Kg - was) < 0.001f, "all of it is out again");
+            P.SetHoldAll(false);
+            P.SetCarry(limit, OverLimit.Slow);
+            Say(!File.ReadAllText(PackFile).Contains("hold"), "as built again: nothing kept");
         }
         static IEnumerator PackWeight()
         {
@@ -229,7 +264,10 @@ namespace GE.Survival.Playground.EditorTools
             yield return Go(0.6f);
             FreeClimbKeys.Hold(Key.F, false);
             yield return Frames(6);
-            Say(P.Inv.CountOf("stone") == 15 && P.TooHeavy, $"fifteen stone blocks: {P.Kg:0.0} of {P.LimitKg:0} kg: over, and nothing refused");
+            Say(P.Inv.CountOf("stone") == 15 && !P.TooHeavy, $"fifteen stone blocks: {P.Kg:0.0} of {P.LimitKg:0} kg: still under it");
+            P.SetCarry(TestKg, P.Carry.over);
+            yield return Frames(3);
+            Say(P.TooHeavy, $"limit {TestKg:0} kg for the test: over it, and nothing refused");
             yield return Key1(Key.Tab);
             WeightRight("after the stones");
             yield return Key1(Key.Tab);
@@ -245,11 +283,11 @@ namespace GE.Survival.Playground.EditorTools
             P.SetCarry(P.LimitKg, OverLimit.Nothing);
             yield return RunTry();
             Say(ranOnce, "rule 'nothing': he runs with it");
-            P.SetCarry(200f, OverLimit.NoRunNoRest);
+            P.SetCarry(400f, OverLimit.NoRunNoRest);
             yield return RunTry();
-            Say(ranOnce && !P.TooHeavy, "limit 200 kg: under it, he runs");
+            Say(ranOnce && !P.TooHeavy, "limit 400 kg: under it, he runs");
             yield return PackSlow();
-            P.SetCarry(P.Carry.limitKg, P.Carry.over);
+            P.SetCarry(TestKg, P.Carry.over);
 
             // on the slope, bare hands or not, holding still
             {
@@ -278,6 +316,7 @@ namespace GE.Survival.Playground.EditorTools
             WeightRight("after the stones went out");
             yield return Key1(Key.Tab);
             Say(P.Inv.CountOf("stone") == 0 && !P.TooHeavy, $"stones dropped: {P.Kg:0.0} kg, under it");
+            P.SetCarry(P.Carry.limitKg, P.Carry.over);
             yield return RunTry();
             bool ranAgain = ranOnce;
             yield return RestTry();
@@ -589,9 +628,13 @@ namespace GE.Survival.Playground.EditorTools
             yield return Stand(Patch(PlaygroundPack.StoneZ) + new Vector3(0.4f, 0f, -1.2f));
             yield return Go(3f);
             yield return PackPicture("day_stones");
-            FreeClimbKeys.Hold(Key.F, true);
-            yield return Go(0.6f);
-            FreeClimbKeys.Hold(Key.F, false);
+            foreach (float z in new[] { PlaygroundPack.StoneZ, PlaygroundPack.MetalZ })
+            {
+                yield return Stand(Patch(z));
+                FreeClimbKeys.Hold(Key.F, true);
+                yield return Go(0.6f);
+                FreeClimbKeys.Hold(Key.F, false);
+            }
             yield return Go(3f);
             yield return PackPicture("day_too_heavy_closed");
             yield return Key1(Key.Tab);

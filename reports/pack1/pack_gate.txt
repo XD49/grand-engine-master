@@ -1,7 +1,7 @@
 -- PLAY-INV-1, two Plays in one Unity; domain reload is off, as he plays
 G1 the keys
    ok   on when new, closed, empty; 10 on the bar and 30 above
-   ok   the game's numbers: sticks 10, kindling 50, cobbles 20 to a place
+   ok   the game's numbers: sticks 10, kindling 50, cobbles 50 to a place
    ok   0 of the 63 test things lie in a block
    ok   ` closes the test panel
    ok   panel closed: 1 picks the bar's first place, no lane jump
@@ -56,39 +56,46 @@ G8 the picture's places
    ok   drawn where the clicks find them (at most 0.0 px off on 640 x 480), no two overlap
    ok   the list's room (40, 381, 325 wide) ends left of the pack; the pack did not move
 G8b the weight
-   ok   stick is in the table (0.50 kg)
-   ok   kindling is in the table (0.10 kg)
-   ok   cobble is in the table (1.00 kg)
-   ok   stone is in the table (7.00 kg)
-   ok   metal is in the table (4.00 kg)
-   ok   limit 100 kg, over it: no run and no stamina back; he is under it with 10.5
-   ok   as he stands: 10.5 kg, on the pack's title too
-   ok   after a move: 10.5 kg, on the pack's title too
+   ok   stick is in the table (2.00 kg)
+   ok   kindling is in the table (0.50 kg)
+   ok   cobble is in the table (2.00 kg)
+   ok   stone is in the table (20.00 kg)
+   ok   metal is in the table (20.00 kg)
+   ok   limit 500 kg, over it: no run and no stamina back; he is under it with 39.0
+   ok   as he stands: 39.0 kg, on the pack's title too
+   ok   after a move: 39.0 kg, on the pack's title too
    ok   a move changes no weight
-   ok   after a split: 10.5 kg, on the pack's title too
+   ok   after a split: 39.0 kg, on the pack's title too
    ok   a split changes no weight
-   ok   after a drop: 9.5 kg, on the pack's title too
-   ok   the drop took 1.0 kg off him (2 sticks)
+   ok   after a drop: 35.0 kg, on the pack's title too
+   ok   the drop took 4.0 kg off him (2 sticks)
    ok   taken back: the same weight again
    ok   under the limit he runs (3.5 m/s)
    ok   and rest gives stamina back (+12.5 in 4 s)
-   ok   fifteen stone blocks: 115.5 of 100 kg: over, and nothing refused
-   ok   after the stones: 115.5 kg, on the pack's title too
+   ok   fifteen stone blocks: 339.0 of 500 kg: still under it
+   ok   limit 250 kg for the test: over it, and nothing refused
+   ok   after the stones: 339.0 kg, on the pack's title too
    ok   over it, Shift does not run: he walks (2.2 m/s)
    ok   and rest gives nothing back (0.00 in 4 s)
    ok   rule 'no run' only: no run, stamina comes back (+20.1)
    ok   rule 'nothing': he runs with it
-   ok   limit 200 kg: under it, he runs
+   ok   limit 400 kg: under it, he runs
    ok   rule 'slow': 1.3 m/s against his walk of 2.2, no run
    ok   its stamina stands still (0.00 in 4 s)
    ok   and he takes no hold on a slope
-   ok   F held takes nothing over the limit: 'stopped at 100 kg, a tap of F takes one more'
-   ok   taps go on to 147.5 kg, then: 'too heavy: nothing more over 150 kg'
+   ok   F held takes nothing over the limit: 'stopped at 250 kg, a tap of F takes one more'
+   ok   taps go on to 599.0 kg, then: 'too heavy: nothing more over 600 kg'
    ok   at the top: 63 things in the pack and on the ground, 63 made, none lost or doubled
    ok   the metal is out again
+   ok   F held takes one kind, as built
+   ok   the choice is kept
+   ok   F held, everything: 3 components, 1 machine gun, then 1 metal, 387.0 of 387.5 kg: 'took 5 things: stopped at 388 kg, a tap of F takes one more'
+   ok   after taking everything: 67 things in the pack and on the ground, 67 made, none lost or doubled
+   ok   all of it is out again
+   ok   as built again: nothing kept
    ok   holding still on the 50 slope, over it: stamina 0.0 in 4 s
-   ok   after the stones went out: 10.5 kg, on the pack's title too
-   ok   stones dropped: 10.5 kg, under it
+   ok   after the stones went out: 39.0 kg, on the pack's title too
+   ok   stones dropped: 39.0 kg, under it
    ok   he runs and rests again (+12.5), and the walker has its own rules back
    ok   after the weight: 63 things in the pack and on the ground, 63 made, none lost or doubled
 G9 the switch
@@ -96,7 +103,7 @@ G9 the switch
    ok   what he had is kept
 G10 the second Play
    STATIC left over from the first Play: GE.Survival.Core.BreakCells.<Version>k__BackingField: 36 -> 108
-   608 static fields in the game: 607 the same at the start of both Plays, 0 made once and kept
+   609 static fields in the game: 608 the same at the start of both Plays, 0 made once and kept
    ok   the switch is off, the limit 55 kg and the rule 'slow', as he left them
    ok   back at the asset's numbers nothing is kept: new ones from Systems will show
    ok   an empty pack, 63 things on the ground

@@ -43,6 +43,8 @@ namespace GE.Survival.AnimMix
         float pushedT;
         float standT;
         float quietT;
+        float pushTop;
+        int pushFalls;
         LedgeRules noTops;
         LedgeRules theirRules;
         const float PushStandS = 0.6f;
@@ -58,6 +60,8 @@ namespace GE.Survival.AnimMix
         void PushedOffStart()
         {
             pushedOff = true;
+            pushTop = Player.transform.position.y;
+            pushFalls = Body.Falls;
             pushDown = pushKeysUp = false;
             pushedT = standT = quietT = 0f;
             if (theirRules != null) return;
@@ -87,10 +91,13 @@ namespace GE.Survival.AnimMix
         void PushedOffStep(float dt)
         {
             if (!pushedOff) return;
+            // he goes down the slope he landed on, and gets up at its foot: only then is his Space or his key looked at again
+            if (tumbling || lying != Lie.None) return;
             pushedT += dt;
             var kb = UnityEngine.InputSystem.Keyboard.current;
             bool space = kb != null && kb.spaceKey.wasPressedThisFrame;
             quietT = space ? 0f : quietT + dt;
+            if (pushedT >= 0.1f && TumbleOn(pushTop, pushFalls)) return;
             pushDown |= FeetDown();
             if (pushDown) standT += dt;
             if (pushDown && Held() == Vector3.zero) pushKeysUp = true;

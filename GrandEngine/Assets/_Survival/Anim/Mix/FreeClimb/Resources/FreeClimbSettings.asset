@@ -10652,9 +10652,9 @@ MonoBehaviour:
   slopePacked: 0
   tiredTumbles: 1
   fallClips: 1
-  wallFall: 0
+  wallFall: 2
   slopeTumble: 0
-  getUp: 0
+  getUp: 1
   getUpS: 1.5
   getUpCutS: 1
   tiredWarns: 1
@@ -10666,7 +10666,7 @@ MonoBehaviour:
   warnSwayM: 0.01
   warnSwayHardM: 0.0333
   warnHz: 9
-  warnShake: 1
+  warnShake: 0.22
   warnSlipM: 0.18
   warnSlipEveryS: 2.5
   slopeRim: 1.3
@@ -10680,10 +10680,10 @@ MonoBehaviour:
   slopeHipsUp: 0.62
   lineOn: 1
   lineOld: 0
-  lineSide: 0.66
-  lineUp: -0.12
-  lineLong: 0.55
-  lineThick: 6
+  lineSide: 0.63
+  lineUp: -0.26
+  lineLong: 0.32
+  lineThick: 8.19
   drainHold: 2
   drainMove: 6.5
   lungeCost: 12

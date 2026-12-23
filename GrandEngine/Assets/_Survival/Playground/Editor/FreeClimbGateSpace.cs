@@ -145,10 +145,10 @@ namespace GE.Survival.Playground.EditorTools
                 yield return Attach(PlaygroundFreeClimb.TallFoot + new Vector3(0f, 0f, -0.9f), Vector3.forward);
                 yield return Go(20f, () => H.Player.transform.position.y >= 6f);
                 F.S.wallFall = pick;
-                F.S.slopeTumble = 0;
+                F.S.slopeTumble = Built.slopeTumble;
                 yield return LifeOne($"wall fall {"ABCDE"[pick]}, 6 m", "Air", $"life_air_{"ABCDE"[pick]}", 0.05f, pick == 0 ? 0.15f : 9f);
             }
-            F.S.wallFall = 0;
+            F.S.wallFall = Built.wallFall;
             foreach (int slide in new[] { 1, 2 })
             foreach (string lane in new[] { "50 rock", "55 rock", "60 rock" })
             {
@@ -166,7 +166,7 @@ namespace GE.Survival.Playground.EditorTools
                 F.S.slopeTumble = slide;
                 yield return LifeOne($"slope tumble {"ABC"[slide]}, {lane}, 8 m", "Roll", $"life_{(slide == 1 ? "slide" : "seat")}_{lane.Substring(0, 2)}", 0.12f, 0.35f);
                 bare = false;
-                F.S.slopeTumble = 0;
+                F.S.slopeTumble = Built.slopeTumble;
             }
         }
 

@@ -159,7 +159,7 @@ namespace GE.Survival.AnimMix
             if (Now == Mode.Off)
             {
                 if (fade > 0f) { fade = Mathf.Max(0f, fade - dt / Mathf.Max(0.02f, fadeDur)); UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); }
-                if (lying == Lie.None && !NoTake) TryAttach(dt); return;
+                if (lying == Lie.None && !tumbling && !NoTake) TryAttach(dt); return;
             }
             var kb = Keyboard.current; bool keys = Climber.Input && Climber.Input.enabled && kb != null; var m = Vector2.ClampMagnitude(Player.Move, 1f); if (m.magnitude < 0.3f) m = Vector2.zero;
             if (Mathf.Abs(m.x) < 0.25f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) < 0.25f * Mathf.Abs(m.x)) m.y = 0f;
@@ -189,7 +189,7 @@ namespace GE.Survival.AnimMix
             // the director, 12-23: out of stamina he falls, and the fall hurts by its height. No slide, no grace
             if (Now == Mode.On && Body && Body.Exhausted)
             {
-                if (!OnSlope)
+                if (!OnSlope && !(S.slope && S.tiredTumbles && FaceDeg <= DownMostDeg))
                 {
                     LetGo("out of stamina: he falls");
                     FallOutBegin();
@@ -478,6 +478,7 @@ namespace GE.Survival.AnimMix
         {
             if (Now == Mode.Off) return; var h = shown; float yw = yaw; var p = h - Vector3.up * Climber.S.idleHips.y; Clear(ref p, yw);
             if (LedgeFind.Down(Q, h, 1.2f, out var g, out var gn, out _) && Deg(gn) < Mathf.Max(WalkTop, HandsTop)) p.y = Mathf.Max(p.y, g.y + 0.02f);
+            if (how == "pushed off" || tumbleNow) ClearOfSlope(ref p, h);
             var rot = Mix.transform.rotation;
             // on a face that leans back he goes into the low slide pose, hips half a metre lower than the fall's: that takes longer
             float blend = how == "pushed off" ? S.pushAirS : FaceDeg < 75f ? S.dropS * 1.5f : S.dropS;
