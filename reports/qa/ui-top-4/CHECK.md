@@ -9,4 +9,6 @@ Checked: the page, and the new fog and fire screens. I did not open the dark scr
 - **The blizzard:** the page says it is not proved, and that its rows count only for that still.
 - The numbers in the table came out the same when I ran the check on the first version.
 
+Small point, nothing to wait for: in the fire screen the world is darkened at night. The game's light code does not darken at night. UI-TOP-BUILD-1 says so, this page does not.
+
 For the director: shade or steel gutter. The shade makes the mark wider than the 8 px he approved, about 8 px more on each side. The page says so.
