@@ -91,17 +91,17 @@ namespace GE.Survival.Camp
             OnTheirGround(); Search(); Wrap();
         }
 
-        // SOLDIERS-GROUND (Lead's grant 12-23): Lay runs when only the ground near the start is loaded, and the height asked further out is
-        // that of the loaded edge: far soldiers hung up to 41 m in the air. Which places and what they hold stay as they were; each thing
-        // laid is put on its own ground: the land's height at once, the snow's top when that ground is loaded (once: digging later is his)
-        readonly HashSet<Transform> onGround = new HashSet<Transform>(); float groundT = -9f; public int Grounded { get; private set; }
+        // SOLDIERS-GROUND (Lead's grant 12-23, 12-24): Lay runs when only the ground near the start is loaded, and the height asked further
+        // out is that of the loaded edge: far soldiers hung up to 109 m in the air. Which places and what they hold stay as they were. A
+        // thing whose ground is not loaded yet is not there; it is placed on the snow's top, once, when its ground comes (digging later is his)
+        readonly HashSet<Transform> onGround = new HashSet<Transform>(); float groundT = -9f; public int Grounded { get; private set; } public int Waiting => root ? root.childCount - onGround.Count : 0;
         void OnTheirGround()
         {
-            if (!root || Time.time - groundT < 0.5f || onGround.Count >= root.childCount) return; groundT = Time.time; var g = T.Ground;
+            if (!root || Time.time - groundT < 0.25f || onGround.Count >= root.childCount) return; groundT = Time.time; var g = T.Ground;
             foreach (Transform c in root)
             {
-                if (onGround.Contains(c)) continue; var p = c.position; bool there = g.Contains(p.x, p.z); float d = (there ? g.SurfaceHeight(p.x, p.z) : T.Gen.Height(p.x, p.z)) - p.y; if (there) onGround.Add(c);
-                if (Mathf.Abs(d) < (there ? 0.3f : 1.5f)) continue; if (there || Mathf.Abs(d) > 3f) Grounded++; c.position = p + Vector3.up * d; foreach (var b in Bodies) if (b.Root == c) b.At += Vector3.up * d;
+                if (onGround.Contains(c)) continue; var p = c.position; bool there = g.Contains(p.x, p.z); if (c.gameObject.activeSelf != there) c.gameObject.SetActive(there); if (!there) continue;
+                onGround.Add(c); float d = g.SurfaceHeight(p.x, p.z) - p.y; if (Mathf.Abs(d) < 0.3f) continue; Grounded++; c.position = p + Vector3.up * d; foreach (var b in Bodies) if (b.Root == c) b.At += Vector3.up * d;
             }
         }
 

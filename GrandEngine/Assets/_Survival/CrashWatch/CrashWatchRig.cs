@@ -980,17 +980,32 @@ namespace GE.Survival.CrashWatch
                 float t = Time.time / Mathf.Max(1f, S.beamSweepS) * Mathf.PI * 2f;
                 var to = SpawnAt - EyeAt; float reach = Flat(to).magnitude * (1f + S.beamReachSwing * Mathf.Sin(t * 0.37f + 1.3f));
                 var flat = Quaternion.Euler(0f, S.beamSweepDeg * Mathf.Sin(t), 0f) * Flat(to).normalized;
-                BeamDir = (new Vector3(flat.x * reach, to.y, flat.z * reach)).normalized;
+                SwingDir = (new Vector3(flat.x * reach, to.y, flat.z * reach)).normalized; BeamDir = GazeAim.HasValue ? (GazeAim.Value - EyeAt).normalized : SwingDir;
                 var c = S.beamColour; c.a = Mathf.Lerp(S.beamNight, S.beamDay, day); beamMat.SetColor("_Color", c);
                 // where it lands: walk the line over the generator's ground, then halve in
-                var sw = System.Diagnostics.Stopwatch.StartNew(); var gen = T.Gen; float maxL = Mathf.Max(100f, S.beamLengthM), step = 32f, a = 0f, b = -1f;
-                for (float d = step; d <= maxL; d += step) { var q = EyeAt + BeamDir * d; if (q.y <= gen.Height(q.x, q.z)) { b = d; break; } a = d; }
-                BeamLands = b > 0f;
-                if (BeamLands) { for (int i = 0; i < 7; i++) { float m = (a + b) * 0.5f; var q = EyeAt + BeamDir * m; if (q.y <= gen.Height(q.x, q.z)) b = m; else a = m; } BeamLen = b; } else BeamLen = maxL;
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                if (GazeAim.HasValue) { BeamLands = true; BeamLen = Vector3.Distance(EyeAt, GazeAim.Value); } // WATCH-GAZE: the gaze has found the ground itself
+                else { BeamLands = March(BeamDir, out float len); BeamLen = len; }
                 BeamLandAt = EyeAt + BeamDir * BeamLen; BeamMarchMs = sw.Elapsed.TotalMilliseconds;
                 beamMat.SetFloat("_Open", BeamLands ? 0f : 1f);
                 if (landGlowMat) { var lc = S.beamColour; lc.a = Mathf.Lerp(S.beamNight, S.beamDay, day) * S.beamLandGlow; landGlowMat.SetColor("_Color", lc); }
             }
+        }
+        // WATCH-GAZE (Lead 12-24): the Watcher's mind lives in _Survival/WatchGaze/. It hands a landing point here and the approved search
+        // ribbon runs to it; null = my own slow swing, as before. SwingLandAt: where that swing lands now (the gaze turns back to it)
+        [System.NonSerialized] public Vector3? GazeAim;
+        public Vector3 SwingDir { get; private set; }
+        public Vector3 SwingLandAt { get { if (SwingDir == Vector3.zero) return SpawnAt; March(SwingDir, out float len); return EyeAt + SwingDir * len; } }
+        // the height of the ground the player can stand on: the real snow where it is loaded, the generator's land beyond
+        public float GroundY(float x, float z) => T.Ground != null && T.Ground.Contains(x, z) ? T.Ground.SurfaceHeight(x, z) : T.Gen.Height(x, z);
+        // where a line from the eye meets the ground: walk it, then halve in
+        bool March(Vector3 dir, out float len)
+        {
+            float maxL = Mathf.Max(100f, S.beamLengthM), step = 32f, a = 0f, b = -1f;
+            for (float d = step; d <= maxL; d += step) { var q = EyeAt + dir * d; if (q.y <= GroundY(q.x, q.z)) { b = d; break; } a = d; }
+            if (b <= 0f) { len = maxL; return false; }
+            for (int i = 0; i < 7; i++) { float m = (a + b) * 0.5f; var q = EyeAt + dir * m; if (q.y <= GroundY(q.x, q.z)) b = m; else a = m; }
+            len = b; return true;
         }
         void MakeBeam()
         {

@@ -20,7 +20,7 @@
       galley: locker: held [blanket], the game said: found: blanket
   ok   8 of 8 places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it
   ok   35 of 35 soldiers searched by a held F
-  ok   every soldier lies on his ground (the worst 0.35 m off; 18 moved there)
+  ok   every soldier lies on his ground (the worst 0.35 m off; 9 moved there)
       (his F also picked up from the ground: powder tin x1)
       (his F also picked up from the ground: twig x2)
   ok   everything came out once: tin 2 of 2, matches 2 of 2, scrap 56 of 56, flare 1 of 1, injector 5 of 5, blanket 1 of 1, bar 9 of 9, coats worn 1
@@ -34,13 +34,13 @@
   ok   the same seed gives the same contents in the same places in the second Play
   ok   the second Play: seat row: crewman is searched and the coat is on
       the wood words, at F1, by his own hand:
-  ok   set on the flames: crosshair 1 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.9 s
-  ok   set beside the fire, inside the old 1.6 m: crosshair 113 cm from hot wood, 1.5 m from the fire's middle; the game said: "set the stick down"; did not catch
-  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 103 cm from hot wood, 1.4 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.7 s
-  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 28 cm from hot wood, 0.0 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.6 s
-  ok   set on embers with no flame: crosshair 3 cm from hot wood, 0.2 m from the fire's middle; the game said: "the stick on the fire", then after 6.1 s "the stick caught"; caught after 6.1 s
-  ok   set on the last moment of the glow: crosshair 3 cm from hot wood, 0.2 m from the fire's middle; the game said: "the stick on the fire", then after 15.1 s "the stick caught"; caught after 15.1 s
-  ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.4 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
+  ok   set on the flames: crosshair 1 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire"; caught after 0.8 s
+  ok   set beside the fire, inside the old 1.6 m: crosshair 109 cm from hot wood, 1.5 m from the fire's middle; the game said: "set the stick down"; did not catch
+  ok   hold Q, four sticks, from the edge of the 1.6 m: crosshair 99 cm from hot wood, 1.4 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 0.6 s
+  ok   hold Q, four sticks, the fire's middle burnt out: crosshair 25 cm from hot wood, 0.0 m from the middle; the game said: "laid the armful on the fire (4, 2 layers)"; the nearest stick 0 cm from hot wood; caught after 1.2 s
+  ok   set on embers with no flame: crosshair 2 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 3.8 s "the stick caught"; caught after 3.8 s
+  ok   set on the last moment of the glow: crosshair 2 cm from hot wood, 0.4 m from the fire's middle; the game said: "the stick on the fire", then after 11.6 s "the stick caught"; caught after 11.6 s
+  ok   set on a dead fire: crosshair with no hot wood near, no fire counted; the game said: "set the stick down", then after 1.2 s "the fire is out: the stick will not catch, it needs a flame"; did not catch
   ok   Play 3 starts clean: no coat, no clothes, no search movement or weight rule left from the Play before
 === WORLD-CW-20 the search, seed 1, Play 3, the switch OFF ===
   ok   35 frozen soldiers lie in the world

@@ -27,14 +27,14 @@ namespace GE.Survival.CrashWatch.EditorTools
             var y0 = new Dictionary<Transform, float>(); foreach (Transform c in root) y0[c] = c.position.y; int far = 0, edge = 0; float worstEdge = 0f;
             foreach (var b in fd.Bodies) if (!T.Ground.Contains(b.At.x, b.At.z)) { far++; float d = T.Ground.SurfaceHeight(b.At.x, b.At.z) - T.Gen.Height(b.At.x, b.At.z); if (Mathf.Abs(d) > 1.5f) { edge++; worstEdge = Mathf.Max(worstEdge, Mathf.Abs(d)); } }
             Say($"      {fd.Bodies.Count} soldiers, {far} of them past the loaded ground; there the old height was over 1.5 m wrong for {edge} (worst {worstEdge:0.0} m)");
-            float worst = 0f, worstSnow = 0f; int n = 0, not = 0; string bad = "";
-            foreach (var b in fd.Bodies) if (!T.Ground.Contains(b.At.x, b.At.z)) worst = Mathf.Max(worst, Mathf.Abs(b.At.y - T.Gen.Height(b.At.x, b.At.z)));
-            Check22(worst <= 3f, $"seen from afar, before he goes there: the worst {worst:0.00} m from the land's height");
+            float worstSnow = 0f; int n = 0, not = 0, shown = 0; string bad = ""; foreach (Transform c in root) if (c.gameObject.activeSelf && !T.Ground.Contains(c.position.x, c.position.z)) shown++;
+            Check22(shown == 0 && fd.Waiting >= far, $"nothing is shown where the ground is not loaded yet ({fd.Waiting} things wait for their ground)");
             foreach (Transform c in new List<Transform>(Kids(root)))
             {
                 var at = c.position; float t = Time.time, ok = -1f;
                 while (Time.time - t < 25f && (ok < 0f || Time.time - ok < 1.2f)) { bool there = T.Ground.Contains(at.x, at.z); var q = at + Vector3.right * 1.5f; q.y = there ? T.Ground.SurfaceHeight(q.x, q.z) + 0.05f : at.y + 0.3f; if (Flat(pt.position - q).magnitude > 20f || !there) O.Move.Place(q, 0f); if (cb) { cb.Warmth = 100f; cb.Health = 100f; } bool hit = there && Physics.Raycast(q + Vector3.up * 1.5f, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore); if (!hit) ok = -1f; else if (ok < 0f) ok = Time.time; yield return null; }
-                if (ok < 0f) { not++; bad += $"{c.name} at {Flat(at - sp).magnitude:0} m: its ground did not come; "; continue; }
+                if (ok >= 0f && !c.gameObject.activeSelf) { float tw = Time.time; while (!c.gameObject.activeSelf && Time.time - tw < 2f) yield return null; }
+                if (ok < 0f || !c.gameObject.activeSelf) { not++; bad += $"{c.name} at {Flat(at - sp).magnitude:0} m: its ground did not come or it is not shown; "; continue; }
                 float d = Mathf.Abs(c.position.y - T.Ground.SurfaceHeight(c.position.x, c.position.z)); n++; if (d > 0.6f) { not++; bad += $"{c.name} at {Flat(at - sp).magnitude:0} m: {d:0.00} m; "; } worstSnow = Mathf.Max(worstSnow, d);
             }
             Check22(not == 0, $"all {n} things laid (soldiers, rings, logs) lie on their ground, the worst {worstSnow:0.00} m off; {fd.Grounded} moves made{(bad != "" ? "; NOT: " + bad : "")}");
