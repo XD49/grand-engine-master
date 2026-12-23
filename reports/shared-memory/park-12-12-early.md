@@ -1758,3 +1758,4 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Checker open points: WATCH-GAZE points 1-3 fixed per Coder 3 (not re-checked); VEH-1 still SEND BACK for proof; SND-WATCH-1 loops click, recut before wiring; ONE-1 needs the breaker fix 37a1c3e91 joined.
 - list_sessions without linked:true costs ~20k tokens; always pass linked:true.
 - Resume line: "Read memory, park note Update 365 + no-one-waits-on-lead, continue as Lead."
+- 365 add: director DECIDED UI-TOP-3 = all picks (rail C, 8 px, times as line, hurts nearest ring); sent to UI (build sheet for Coder 6, then UI-TOP-4, UI-MAP-2), Coder 6, Checker. In since 365: ART-CRASH-FIX 42a2c7eac (Coder 3 crash swaps the fbx next), SND-ENV-1 bf7b90617 (Sound queue: SND-WATCH-1 fixes, SND-STATE-1, SND-VEH-1), SYS-COST-1 345a3152e (Lead position 3/2, Systems 2/1; on the morning page item 8).

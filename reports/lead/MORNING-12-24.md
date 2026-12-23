@@ -15,6 +15,8 @@ Take them one at a time, in this order.
 
 ## 2. All states at the top (UI-TOP-3)
 
+**DECIDED 24 Dec: all four picks below (C, 8 px, the line, what hurts nearest).** Nothing left to answer here.
+
 Pictures: [halo](../ui/ui-top-3/1_halo_three_lines.png), [states](../ui/ui-top-3/2_states_at_the_top.png), [whole screen in four lights](../ui/ui-top-3/6_my_pick_in_four_lights.png).
 
 1. **Layout:** A beside the ring, B an arc, C a thin rail? UI picks C. I pick C: it is the only one that leaves the halo whole at 100.
