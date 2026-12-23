@@ -1,6 +1,6 @@
 # Decision list (QA)
 
-Built from `reports/shared-memory/` at `a4c38b51d`, 23 Dec 2026. Newest first.
+Built from `reports/shared-memory/` at `f81fbd180`, 23 Dec 2026. Newest first.
 The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
@@ -25,6 +25,7 @@ I read the newest files in full. For older files I read the description and the 
 | Metal look = the Frontier v01 pictures. "Metal Slug" is withdrawn. | military-painted-metal |
 | Material Maker for walls, not props. | military-painted-metal |
 | Wall by day: not too much contrast. Check the scale. Columns get their own texture. | military-painted-metal |
+| Player-built wall tiers: wood first, stone later (mined and hauled), steel late. Mining and stone hauling are not designed yet. | military-painted-metal |
 | Grey-box crash props approved. The textured ones have no recorded answer. | story-v5-rebel-crash |
 | Climb stamina = 1A, a thin line beside him. | ui-ammo-and-stamina-picks |
 | Jump height stays 0.51 m, more air time first. Gap catch with bare hands. | climb-play-verdict-12-22 |
@@ -93,7 +94,6 @@ I read the newest files in full. For older files I read the description and the 
 - The font. B612 Bold is a stand-in (park-12-12-early, updates 354 and 355).
 - Verdict on the textured crash props (park-12-12-early, update 354).
 - Food details he was not asked about: eating time, heating time, injector crafting, berries.
-- Stone wall: built by the player, or world only (park-12-12-early, update 355).
 - Gun mod sequence, gun building from parts, leagues, swarm boss.
 
 ## Records that clash
