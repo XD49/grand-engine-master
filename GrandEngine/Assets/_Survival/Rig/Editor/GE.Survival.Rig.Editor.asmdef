@@ -1,0 +1,22 @@
+{
+    "name": "GE.Survival.Rig.Editor",
+    "rootNamespace": "GE.Survival.Rig.EditorTools",
+    "references": [
+        "GE.Survival.Core",
+        "GE.Survival.Move",
+        "GE.Survival.Anim",
+        "GE.Survival.AnimMix",
+        "GE.Survival.Rig"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

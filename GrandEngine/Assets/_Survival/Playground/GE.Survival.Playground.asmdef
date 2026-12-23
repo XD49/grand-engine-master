@@ -6,6 +6,7 @@
         "GE.Survival.Move",
         "Unity.InputSystem",
         "GE.Survival.AnimMix",
+        "GE.Survival.Rig",
         "GE.Survival.Anim",
         "GE.Survival.Loop",
         "GE.Survival.Food",

@@ -17,7 +17,7 @@ namespace GE.Survival.Playground
             new Face { Name = "face 55", Deg = 55f, X = 7f, W = 4.5f }, new Face { Name = "face 65", Deg = 65f, X = 14f, W = 4.5f }, new Face { Name = "face 75 with a 1 m gap", Deg = 75f, X = 22f, W = 9f, Gap = 1f },
             new Face { Name = "face 85", Deg = 85f, X = 30.5f, W = 4.5f }, new Face { Name = "face 90", Deg = 90f, X = 37.5f, W = 4.5f },
         };
-        public PlaygroundHost Host { get; private set; } public FreeClimber Climb { get; private set; }
+        public PlaygroundHost Host { get; private set; } /* ONE-1 sha 2: the free climb is the player rig's */ public FreeClimber Climb => Host && Host.Rig ? Host.Rig.Free : null;
         Font font; Material signMat; GUIStyle style, rowStyle;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -56,14 +56,13 @@ namespace GE.Survival.Playground
         {
             HealthStep();
             if (!Host || !Host.Ready || !Host.Climber) return;
-            if (!Climb)
+            if (!Climb) return;
+            if (!Line)
             {
-                Lane(); Climb = gameObject.AddComponent<FreeClimber>(); var s = Resources.Load<FreeClimbSettings>("FreeClimbSettings"); if (!s) { Debug.LogError("CLIMB-1: no FreeClimbSettings"); enabled = false; return; }
-                Climb.S = Instantiate(s); Climb.S.name = s.name + " (Play copy)"; Climb.Climber = Host.Climber; Climb.Cam = Host.Camera;
+                Lane();
                 Line = gameObject.AddComponent<FreeClimbLine>();
                 Line.Climb = Climb;
             }
-            if (!Climb.Body) Climb.Body = Host.Body;
             // the key help's box
             if (Line) Line.BottomPx = Host.ShowReadout ? 106f : 0f;
             // B24: the sliders kept from the last Play, and the jump's own
@@ -77,7 +76,6 @@ namespace GE.Survival.Playground
                 }
             }
             var kb = Keyboard.current; if (kb != null && Host.Input.enabled && kb.nKey.wasPressedThisFrame) Climb.Gear = !Climb.Gear;
-            if (kb != null && Host.Input.enabled && kb.mKey.wasPressedThisFrame) Climb.S.slope = !Climb.S.slope; // CLIMB-2 B: the switch
             // CLIMB-1e: C goes back to the start from the wall too (the host's own C waits till no climb is on)
             if (kb != null && Host.Input.enabled && kb.cKey.wasPressedThisFrame && Climb.OnWall) { Climb.LetGo("back to the start (C)"); Host.GoTo(Host.StartPoint); }
         }
@@ -296,7 +294,7 @@ namespace GE.Survival.Playground
             else Choice("get up, slope", ref s.getUp, "A first", "B slow", "C quick");
             Row("stamina a second, moving", ref s.drainMove, 0f, 30f); Row("stamina a second, holding", ref s.drainHold, 0f, 15f); Row("stamina for a lunge", ref s.lungeCost, 0f, 50f); Row("stamina for a catch, at no speed", ref s.catchCost, 0f, 40f); Row("drain x when cold (1 = off)", ref s.coldMul, 1f, 4f); Row("drain x in a 15 m/s wind (1 = off)", ref s.windMul, 1f, 4f);
             Row("speed up", ref s.rateUp, 0.5f, 2.5f); Row("speed down", ref s.rateDown, 0.5f, 2.5f); Row("speed sideways", ref s.rateSide, 0.5f, 2.5f); Row("slide speed, m/s", ref s.slideSpeed, 0.5f, 6f); Row("loose snow refused from, m", ref s.looseSnowMax, 0f, 1f); Row("overhang refused from, deg", ref s.overhangDeg, 60f, 120f);
-            s.slope = GUI.Toggle(new Rect(20, y, 420, 22), s.slope, " climbing instead of the crawl (M)"); y += 22f; if (!s.slope) return;
+            s.slope = GUI.Toggle(new Rect(20, y, 420, 22), s.slope, " climbing instead of the crawl"); y += 22f; if (!s.slope) return;
             float from = Climb.SlopeFrom, was = from; Row("walking ends, climbing begins, deg", ref from, 40f, 56f); if (Mathf.Abs(from - was) > 0.01f) s.slopeFrom = from; Row("bare hands hold up to, deg", ref s.bareTo, 45f, 90f); Row($"slope stamina x (= {Climb.SlopeMetreCost:0.00} a metre)", ref s.slopeCost, 0f, 5f); Row("low band: speed x", ref s.slopeRate, 0.4f, 1.6f);
             s.slopeNeedsGear = GUI.Toggle(new Rect(20, y, 260, 22), s.slopeNeedsGear, " low band needs the gear"); s.slopePacked = GUI.Toggle(new Rect(290, y, 260, 22), s.slopePacked, " packed snow holds him too"); y += 22f; s.tiredTumbles = GUI.Toggle(new Rect(20, y, 530, 22), s.tiredTumbles, " out of stamina on a slope: he goes down it and is hurt (off: he rests)"); y += 22f; s.fallClips = GUI.Toggle(new Rect(20, y, 530, 22), s.fallClips, " out of stamina: shown with the fall clips (roll, flat landing, get-up)"); y += 22f; s.tiredWarns = GUI.Toggle(new Rect(20, y, 530, 22), s.tiredWarns, " his body warns under 50 / 30 / 14 stamina (shake, hard shake, a boot slips)");
             }

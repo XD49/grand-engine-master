@@ -1,0 +1,62 @@
+ONE-1 player rig gate, Survival_Playground; domain reload is off, as he plays
+
+== 0. the one settings asset ==
+   ok   PlayerRigSettings holds the numbers the Playground had before the rig
+   ok   the asset is the one a scene loads
+
+== 1. after the start ==
+   after the start: players 1, PlayerRig 1, player cameras 1, key sets 1, bodies 1, old bodies 0, listeners 1 | GameHud 0, other drawers 8
+      draws outside the one HUD: Canvas: Inventory (PLAY-INV-1); OnGUI: FloorTune on FloorTune (FLOOR-1b); OnGUI: FreeClimbLine on Playground; OnGUI: MoveRig on MoveRig; OnGUI: PlaygroundFood on Playground; OnGUI: PlaygroundFreeClimb on Playground; OnGUI: PlaygroundHost on Playground; OnGUI: PlaygroundPack on Playground
+   ok   the rig was built from the one asset
+   ok   the keys and the camera point at the rig's walker
+   ok   the walk, the camera and the camera-against-the-world numbers are the asset's own
+   ok   body yes, climbs yes, free climb yes
+   ok   the Playground host hands out the rig's parts, none of its own
+   ok   the Playground's free-climb panel reads the rig's free climb
+
+== 2. after everything added at run time is in (pack, food, panels): 120 frames ==
+   after the run-time additions: players 1, PlayerRig 1, player cameras 1, key sets 1, bodies 1, old bodies 0, listeners 1 | GameHud 0, other drawers 8
+      draws outside the one HUD: Canvas: Inventory (PLAY-INV-1); OnGUI: FloorTune on FloorTune (FLOOR-1b); OnGUI: FreeClimbLine on Playground; OnGUI: MoveRig on MoveRig; OnGUI: PlaygroundFood on Playground; OnGUI: PlaygroundFreeClimb on Playground; OnGUI: PlaygroundHost on Playground; OnGUI: PlaygroundPack on Playground
+   ok   the move rules on him are the asset the settings name
+   ok   the climbs know his move rules
+
+== 3. he walks (keys off, the walker driven): 1 s forward ==
+   ok   he went 2.25 m
+
+== 4. in a vehicle seat and out of it (Ride / EndRide; no sitting clips yet: he is carried as he stands) ==
+   ok   riding, his keys are off
+   ok   he follows the seat: at most 0.0 cm off over 60 frames (3 m)
+   ok   walking, the jump and dodge, the free climb and the aim are off
+   in the vehicle: players 1, PlayerRig 1, player cameras 1, key sets 1, bodies 1, old bodies 0, listeners 1 | GameHud 0, other drawers 8
+      draws outside the one HUD: Canvas: Inventory (PLAY-INV-1); OnGUI: FloorTune on FloorTune (FLOOR-1b); OnGUI: FreeClimbLine on Playground; OnGUI: MoveRig on MoveRig; OnGUI: PlaygroundFood on Playground; OnGUI: PlaygroundFreeClimb on Playground; OnGUI: PlaygroundHost on Playground; OnGUI: PlaygroundPack on Playground
+   ok   out of it: every key is back as it was
+   ok   he stands where he was put: 0.00 m off
+   after the vehicle: players 1, PlayerRig 1, player cameras 1, key sets 1, bodies 1, old bodies 0, listeners 1 | GameHud 0, other drawers 8
+      draws outside the one HUD: Canvas: Inventory (PLAY-INV-1); OnGUI: FloorTune on FloorTune (FLOOR-1b); OnGUI: FreeClimbLine on Playground; OnGUI: MoveRig on MoveRig; OnGUI: PlaygroundFood on Playground; OnGUI: PlaygroundFreeClimb on Playground; OnGUI: PlaygroundHost on Playground; OnGUI: PlaygroundPack on Playground
+   ok   after the vehicle he walks: 2.09 m in 1 s
+
+== 5. death and respawn ==
+   not counted: the Playground has no death yet (waiting for sha 4)
+
+== 6. the second Play in the same Unity ==
+   ok   nothing of the player is left between the Plays
+   second Play, after the start: players 1, PlayerRig 1, player cameras 1, key sets 1, bodies 1, old bodies 0, listeners 1 | GameHud 0, other drawers 8
+      draws outside the one HUD: Canvas: Inventory (PLAY-INV-1); OnGUI: FloorTune on FloorTune (FLOOR-1b); OnGUI: FreeClimbLine on Playground; OnGUI: MoveRig on MoveRig; OnGUI: PlaygroundFood on Playground; OnGUI: PlaygroundFreeClimb on Playground; OnGUI: PlaygroundHost on Playground; OnGUI: PlaygroundPack on Playground
+   second Play, after the run-time additions: players 1, PlayerRig 1, player cameras 1, key sets 1, bodies 1, old bodies 0, listeners 1 | GameHud 0, other drawers 8
+      draws outside the one HUD: Canvas: Inventory (PLAY-INV-1); OnGUI: FloorTune on FloorTune (FLOOR-1b); OnGUI: FreeClimbLine on Playground; OnGUI: MoveRig on MoveRig; OnGUI: PlaygroundFood on Playground; OnGUI: PlaygroundFreeClimb on Playground; OnGUI: PlaygroundHost on Playground; OnGUI: PlaygroundPack on Playground
+   ok   second Play: body, climbs, free climb and move rules are there
+   ok   second Play: he walks 2.09 m in 1 s
+
+== waiting lines (red on purpose, each named): 10 ==
+   WAIT after the start: 0 GameHud, must be 1 (waiting for sha 5)
+   WAIT after the start: draws on the screen outside the one HUD: Canvas: Inventory (PLAY-INV-1) (waiting for sha 5)
+   WAIT after the start: draws on the screen outside the one HUD: OnGUI: FloorTune on FloorTune (FLOOR-1b) (waiting for sha 5)
+   WAIT after the start: draws on the screen outside the one HUD: OnGUI: FreeClimbLine on Playground (waiting for sha 5)
+   WAIT after the start: draws on the screen outside the one HUD: OnGUI: MoveRig on MoveRig (waiting for sha 5)
+   WAIT after the start: draws on the screen outside the one HUD: OnGUI: PlaygroundFood on Playground (waiting for sha 5)
+   WAIT after the start: draws on the screen outside the one HUD: OnGUI: PlaygroundFreeClimb on Playground (waiting for sha 5)
+   WAIT after the start: draws on the screen outside the one HUD: OnGUI: PlaygroundHost on Playground (waiting for sha 5)
+   WAIT after the start: draws on the screen outside the one HUD: OnGUI: PlaygroundPack on Playground (waiting for sha 5)
+   WAIT after death and respawn: the Playground has no death yet, so nothing to count (waiting for sha 4)
+
+PLAYER RIG GATE PASSED (the player lines are green; 10 waiting lines)

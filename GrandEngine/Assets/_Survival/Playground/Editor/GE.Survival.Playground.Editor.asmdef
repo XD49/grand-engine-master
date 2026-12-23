@@ -6,6 +6,8 @@
         "GE.Survival.Move",
         "GE.Survival.Playground",
         "GE.Survival.AnimMix",
+        "GE.Survival.Rig",
+        "GE.Survival.Rig.Editor",
         "GE.Survival.Anim",
         "GE.Survival.Terrain",
         "GE.Survival.World",

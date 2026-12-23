@@ -1,12 +1,14 @@
 using GE.Survival.AnimMix;
 using GE.Survival.Core;
 using GE.Survival.Move;
+using GE.Survival.Rig;
 using UnityEngine;
 
 namespace GE.Survival.Playground
 {
-    // PLAY-1: the ground host of Survival_Playground. Makes the camera, look, the game's own walker (ValleySettings.walker) and
-    // the bench ground; MoveRig (one-scene mode, the game's MoveSettings) puts the game's move rules on the walker untouched.
+    // PLAY-1: the ground host of Survival_Playground. Makes the look and the bench ground; the player (camera, walker, keys, body,
+    // climbs) is the one PlayerRig (ONE-1 sha 2), built from the one PlayerRigSettings asset. MoveRig (one-scene mode, the game's
+    // MoveSettings) puts the game's move rules on the walker untouched.
     // Readout (top left): slope under the feet, speed along the ground, climb rate, stamina, state.
     // Keys: WASD/Shift/mouse as the game; 1..9, 0 jump to a lane foot (next/prev lane with ] and [); Home = overview start.
     public sealed class PlaygroundHost : MonoBehaviour, IGroundHost
@@ -15,7 +17,9 @@ namespace GE.Survival.Playground
         [SerializeField] MoveSettings move; // only for its review look (the bright daylight the move bench uses), when reviewLightOnStart
         [SerializeField] MixSettings mix;        // ANIM-2: the player's body (the Mixamo set) and its climbs
         [SerializeField] PlaygroundPatch patch;  // ANIM-2: the baked square of generated land
-        public MixBody Mix { get; private set; } public MixClimber Climber { get; private set; } public MixSettings MixCopy { get; private set; }
+        /// <summary>ONE-1 sha 2: the one player. What follows (Mix, Climber, Player, Camera, Input) is read from it</summary>
+        public PlayerRig Rig { get; private set; }
+        public MixBody Mix => Rig ? Rig.Mix : null; public MixClimber Climber => Rig ? Rig.Climber : null; public MixSettings MixCopy => Rig ? Rig.MixCopy : null;
         public float PatchWalk, PatchHands, PatchRefused;
 #if UNITY_EDITOR
         public void EditorSet(ValleySettings s, MoveSettings m) { settings = s; move = m; }
@@ -26,9 +30,9 @@ namespace GE.Survival.Playground
         public PlaygroundCourse Course { get; private set; }
         public GroundData Ground { get; private set; }
         public GroundChunks Chunks { get; private set; }
-        public Walker Player { get; private set; }
-        public FollowCamera Camera { get; private set; }
-        public WalkerInput Input { get; private set; }
+        public Walker Player => Rig ? Rig.Player : null;
+        public FollowCamera Camera => Rig ? Rig.Cam : null;
+        public WalkerInput Input => Rig ? Rig.Input : null;
         public Vector3 StartPoint { get; private set; }
         public bool Ready { get; private set; }
         event System.Action IGroundHost.WindowMoved { add { } remove { } }
@@ -42,30 +46,17 @@ namespace GE.Survival.Playground
         public bool ShowReadout = true;
         /// <summary>PLAY-INV-1: the number keys are the pack's bar; they jump to the lanes only while the test panel is open</summary>
         [System.NonSerialized] public bool DigitsTaken;
-        [Tooltip("The camera against the world, live in Play (7 = the slot rule; slotOn off = the old tight spot)")] public CamClip camClip = new CamClip(); // ANIM-3
         float lastY, lastT; Vector3 lastP;
 
         void Awake()
         {
             if (!settings) { Debug.LogError("PlaygroundHost: no ValleySettings asset"); enabled = false; return; }
-            var camGo = new GameObject("Camera"); camGo.transform.SetParent(transform, false); camGo.tag = "MainCamera";
-            var cam = camGo.AddComponent<UnityEngine.Camera>(); cam.farClipPlane = 1500f;
-            Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = settings.camera; Camera.Clip = camClip; // CAM-CLIP on, as the loop has it
-            camGo.AddComponent<AudioListener>();
+            var rs = PlayerRigSettings.Load();
+            if (!rs) { Debug.LogError("PlaygroundHost: no PlayerRigSettings asset (menu Survival > Player Rig)"); enabled = false; return; }
+            if (mix && mix != rs.mix) Debug.LogError("PlaygroundHost: the scene names another body than the player's settings; the player's settings are used");
+            Rig = PlayerRig.Build(gameObject, rs, 1500f);
             var look = new GameObject("Look").AddComponent<SurvivalLook>(); look.transform.SetParent(transform, false);
-            look.Settings = JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(Look)); look.Cam = cam; look.Sun = SurvivalLook.MakeSun(look.transform); look.Apply();
-
-            var body = new GameObject("Player"); body.transform.SetParent(transform, false);
-            body.AddComponent<CharacterController>();
-            Player = body.AddComponent<Walker>(); Player.Settings = settings.walker; Player.ApplyBody();
-            var shape = GameObject.CreatePrimitive(PrimitiveType.Capsule); shape.name = "Body";
-            Destroy(shape.GetComponent<Collider>()); shape.transform.SetParent(body.transform, false);
-            shape.transform.localPosition = new Vector3(0f, settings.walker.height * 0.5f, 0f);
-            shape.transform.localScale = new Vector3(settings.walker.radius * 2f, settings.walker.height * 0.5f, settings.walker.radius * 2f);
-            if (settings.bodyMaterial) shape.GetComponent<Renderer>().sharedMaterial = settings.bodyMaterial;
-            if (mix && mix.body) shape.GetComponent<Renderer>().enabled = false; // the mannequin stands in it
-            Camera.Target = Player;
-            Input = gameObject.AddComponent<WalkerInput>(); Input.Walker = Player; Input.Cam = Camera;
+            look.Settings = JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(Look)); look.Cam = Rig.Cam.Cam; look.Sun = SurvivalLook.MakeSun(look.transform); look.Apply();
 
             float t0 = Time.realtimeSinceStartup;
             Course = new PlaygroundCourse { Patch = patch }; Ground = Course.Build();
@@ -77,21 +68,13 @@ namespace GE.Survival.Playground
             { int gl = Course.Lanes.FindIndex(l => l.Name == FirstLane); if (gl >= 0) PlaygroundYard.Gaps(root, Course.Lanes[gl].X, (x, z) => Course.Data.SurfaceHeight(x, z), (s, at, rot, h) => Text(root, s, at, rot, h)); }
             Fence(root);
             signMat.SetTexture("_BaseMap", font.material.mainTexture);
-            Player.Ground = Ground; Camera.SnowTop = (x, z) => Ground.SurfaceHeight(x, z);
+            Rig.World(Ground, (x, z) => Ground.SurfaceHeight(x, z), (x, z) => Ground.FirmHeight(x, z));
             StartPoint = PlaygroundYard.Start; // ANIM-2: he starts in the climb yard (Home / 1-9 still go to the lanes; C comes back here)
             Player.Place(StartPoint, 0f); Camera.ResetView(0f);
             // CLIMB-2: Play begins at the foot of a rock slope, where walking forward shows the climbing (C still goes to the yard)
             int first = Course.Lanes.FindIndex(l => l.Name == FirstLane);
-            if (first >= 0) GoToLane(first, -3f);
-            if (mix && mix.body)
-            {   // the player's real body and its climbs, as the animation bench has them (one driver: MixClimber), on the real ground
-                MixCopy = Instantiate(mix); MixCopy.name = mix.name + " (Play copy)";
-                var go = Instantiate(mix.body, body.transform, false); go.name = "Mannequin_v03";
-                var rifleMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "MixRifleProxy" }; rifleMat.SetColor("_BaseColor", new Color(0.2f, 0.2f, 0.21f));
-                Mix = go.AddComponent<MixBody>(); Mix.Bind(MixCopy, Player, Camera, rifleMat); Mix.Ground = (x, z) => Ground.SurfaceHeight(x, z);
-                Climber = gameObject.AddComponent<MixClimber>(); Climber.S = MixCopy; Climber.Mix = Mix; Climber.Player = Player; Climber.Input = Input; Climber.World = true;
-                Climber.ViewYaw = () => Camera.Yaw; Climber.GroundY = (x, z) => Ground.SurfaceHeight(x, z); Climber.FirmY = (x, z) => Ground.FirmHeight(x, z); Climber.SnowTopY = (x, z) => Ground.SurfaceHeight(x, z);
-            }
+            if (first >= 0) { LaneAt = first; LaneT = Time.time; Rig.Enter(Course.At(Course.Lanes[first], -3f), 0f); }
+            else Rig.Enter(StartPoint, 0f);
             var cr = move ? move.climb : null; if (cr != null) Course.PatchShares(cr.handsFromDeg, cr.handsToDeg, out PatchWalk, out PatchHands, out PatchRefused);
             Debug.Log($"PLAY yard: {PlaygroundYard.Blocks.Count} blocks, {PlaygroundYard.Shapes.Count} real-shape places, missing: {(PlaygroundYard.Missing.Count == 0 ? "nothing" : string.Join("; ", PlaygroundYard.Missing))}; generated land {(patch ? patch.note : "not baked")}: walk {PatchWalk:P0}, hands {PatchHands:P0}, refused {PatchRefused:P0}");
             Ready = true;
@@ -180,13 +163,6 @@ namespace GE.Survival.Playground
         void Update()
         {
             if (!Ready) return;
-            if (Climber)
-            {
-                if (!Climber.Act) Climber.Act = Player.GetComponent<MoveAct>(); if (!Climber.Body) Climber.Body = Body;
-                if (!Climber.Tick()) { }
-            }
-            // ANIM-3 (Lead 12-23, Coder 2): the right mouse button aims, as on the ANIM-1 bench (nothing set Mix.Aiming here)
-            { var ms = UnityEngine.InputSystem.Mouse.current; if (Mix) Mix.Aiming = Input.enabled && ms != null && ms.rightButton.isPressed; }
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null && Input.enabled)
             {
