@@ -1,0 +1,39 @@
+light 6 m radius, Yellow, shaft day 0.60 night 0.50 blizzard 0.55, 800 m up
+--- he stands 50 m from the light; his feet are 5.27 m above the generator's ground
+far0050_day: 6 m, day; pixels changed by more than 6/255: 3.9% (flakes and fire count too), strongest 137; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.23
+farc0050_White: day, White; pixels changed by more than 6/255: 3.9% (flakes and fire count too), strongest 136; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.23
+farc0050_Yellow: day, Yellow; pixels changed by more than 6/255: 3.9% (flakes and fire count too), strongest 138; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.23
+farc0050_Orange: day, Orange; pixels changed by more than 6/255: 3.9% (flakes and fire count too), strongest 141; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.23
+farc0050_Blue: day, Blue; pixels changed by more than 6/255: 3.7% (flakes and fire count too), strongest 130; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.23
+COST from 50 m, day 2560x1440: frame 7.91 ms with one light, 10.57 ms with 20 more -> 0.133 ms for one light (median of 40, wall clock with a GPU read-back)
+far0050_fog: 6 m, fog; pixels changed by more than 6/255: 3.8% (flakes and fire count too), strongest 143; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.23
+far0050_night: 6 m, night; pixels changed by more than 6/255: 3.8% (flakes and fire count too), strongest 133; day 0.00, blizzard 0.00, fog share at 18 m 0.56, at the light 1.00
+COST from 50 m, night 2560x1440: frame 9.96 ms with one light, 11.00 ms with 20 more -> 0.052 ms for one light (median of 40, wall clock with a GPU read-back)
+far0050_blizzard: 6 m, blizzard; pixels changed by more than 6/255: 2.9% (flakes and fire count too), strongest 75; day 1.00, blizzard 1.00, fog share at 18 m 1.00, at the light 1.00
+far0050_nightblizzard: 6 m, nightblizzard; pixels changed by more than 6/255: 3.6% (flakes and fire count too), strongest 63; day 0.00, blizzard 1.00, fog share at 18 m 0.96, at the light 1.00
+--- he stands 301 m from the light; his feet are 0.19 m above the generator's ground
+far0300_day: 6 m, day; pixels changed by more than 6/255: 2.3% (flakes and fire count too), strongest 141; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.98
+farc0300_White: day, White; pixels changed by more than 6/255: 1.7% (flakes and fire count too), strongest 131; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.98
+farc0300_Yellow: day, Yellow; pixels changed by more than 6/255: 1.7% (flakes and fire count too), strongest 137; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.98
+farc0300_Orange: day, Orange; pixels changed by more than 6/255: 1.6% (flakes and fire count too), strongest 133; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.98
+farc0300_Blue: day, Blue; pixels changed by more than 6/255: 1.5% (flakes and fire count too), strongest 119; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.98
+COST from 300 m, day 2560x1440: frame 8.63 ms with one light, 9.01 ms with 20 more -> 0.019 ms for one light (median of 40, wall clock with a GPU read-back)
+far0300_fog: 6 m, fog; pixels changed by more than 6/255: 1.3% (flakes and fire count too), strongest 148; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 0.98
+far0300_night: 6 m, night; pixels changed by more than 6/255: 1.4% (flakes and fire count too), strongest 81; day 0.00, blizzard 0.00, fog share at 18 m 0.56, at the light 1.00
+COST from 300 m, night 2560x1440: frame 9.32 ms with one light, 8.37 ms with 20 more -> -0.048 ms for one light (median of 40, wall clock with a GPU read-back)
+far0300_blizzard: 6 m, blizzard; pixels changed by more than 6/255: 0.9% (flakes and fire count too), strongest 81; day 1.00, blizzard 1.00, fog share at 18 m 1.00, at the light 1.00
+far0300_nightblizzard: 6 m, nightblizzard; pixels changed by more than 6/255: 1.3% (flakes and fire count too), strongest 59; day 0.00, blizzard 1.00, fog share at 18 m 0.96, at the light 1.00
+--- he stands 1000 m from the light; his feet are 0.20 m above the generator's ground
+far1000_day: 6 m, day; pixels changed by more than 6/255: 0.8% (flakes and fire count too), strongest 135; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 1.00
+COST from 1000 m, day 2560x1440: frame 6.57 ms with one light, 6.94 ms with 20 more -> 0.019 ms for one light (median of 40, wall clock with a GPU read-back)
+far1000_fog: 6 m, fog; pixels changed by more than 6/255: 0.4% (flakes and fire count too), strongest 145; day 1.00, blizzard 0.00, fog share at 18 m 0.06, at the light 1.00
+far1000_night: 6 m, night; pixels changed by more than 6/255: 1.0% (flakes and fire count too), strongest 184; day 0.00, blizzard 0.00, fog share at 18 m 0.56, at the light 1.00
+COST from 1000 m, night 2560x1440: frame 10.96 ms with one light, 12.12 ms with 20 more -> 0.058 ms for one light (median of 40, wall clock with a GPU read-back)
+far1000_blizzard: 6 m, blizzard; pixels changed by more than 6/255: 0.2% (flakes and fire count too), strongest 84; day 1.00, blizzard 1.00, fog share at 18 m 1.00, at the light 1.00
+far1000_nightblizzard: 6 m, nightblizzard; pixels changed by more than 6/255: 0.4% (flakes and fire count too), strongest 62; day 0.00, blizzard 1.00, fog share at 18 m 0.96, at the light 1.00
+walk, day: he went 15.3 m in 8.5 s, 420 frames; the light was never more than 0.000 m from his feet, found never under 1.00; search ribbon away
+walk, night: he went 15.3 m in 8.4 s, 410 frames; the light was never more than 0.000 m from his feet, found never under 1.00; search ribbon away
+following the search beam: ribbon back True, its end 12 m (asset 160), old glow 0.15; the light 0.00 m from its landing point
+search_day: the landing point is 365 m off, in clear sight True
+search_night: the landing point is 811 m off, in clear sight True
+exit 0
