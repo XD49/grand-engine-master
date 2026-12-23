@@ -122,7 +122,7 @@ namespace GE.Survival.AnimMix
                 var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into; var hipsWas = hips.position; var rotWas = Mix.transform.rotation; var p = dropAt;
                 if (StandBlock && !StandBlock.GetComponent<Collider>()) StandBlock.AddComponent<BoxCollider>();
                 Drops++; OutNote = $"{(fallNow ? "too high to climb down: he lets go" : "let go")} at {Mix.ClimbTime:0.00} s of '{c.name}', {p.y - Gy(p.x, p.z):0.00} m up"; Chain.Add(c.name + (fallNow ? " -> lets go (too high to climb down: a real fall)" : " -> let go (the drop key)")); if (fallNow) { DownFalls++; downFall = false; }
-                Tp(p, face); ClearOfBlock(face); Mix.ReleaseClimb(hipsWas, face, s.climbDropS * (Hanging ? 1.4f : 1f) /* the arms are straight up: a hand went 17 cm in a frame */, rotWas); ExitCount++; DropOK = CutOK = false;
+                bool hung = Hanging; Tp(p, face); ClearOfBlock(face); Mix.ReleaseClimb(hipsWas, face, s.climbDropS * (Hanging ? 1.4f : 1f) /* the arms are straight up: a hand went 17 cm in a frame */, rotWas, false, fallNow); if (World) LetGoAway(hipsWas, hung); ExitCount++; DropOK = CutOK = false;
             }
         }
         // the walker's capsule out of the block, level (on its top he is not in it)

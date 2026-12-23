@@ -67,6 +67,8 @@ namespace GE.Survival.Core
         // ANIM-3 (director 12-23, a jump that hangs): this jump has its own gravity while he goes slower up or down than softV: softG
         // instead of the walk's. Faster than that (the take-off, the way down, a long fall) it is the walk's own. The step is exact, so
         // the height and the time are the same at any frame rate. It ends on the ground, at a ceiling and on a teleport
+        /// <summary>ANIM-3: in the air of a jump with no move key held he keeps his speed and loses only this much of it, m/s each second (under 0: he stops as he does on the ground). The jump sets it</summary>
+        public float AirBrake { get; set; } = -1f;
         bool arc; float arcV, arcG;
         public void Jump(float up, float softV, float softG) { vy = up; arc = true; arcV = Mathf.Max(0f, softV); arcG = Mathf.Max(0.1f, softG); }
         /// <summary>One step of the jump: v is the speed up, m/s, and goes on to the end of the step; returns the way up, m (pure; tested)</summary>
@@ -170,6 +172,7 @@ namespace GE.Survival.Core
                 want = st.Target; rate = st.Rate; turn = st.TurnDeg; sprinting = st.Sprinting;
             }
             if (speedShares.Count > 0) want *= HeldSpeedShare;
+            if (AirBrake >= 0f && !Controller.isGrounded && !riding && m.sqrMagnitude < 1e-4f && HeldSpeedShare > 0.99f) { rate = AirBrake; want = Vector3.zero; }
             flatVel = Vector3.MoveTowards(flatVel, want, rate * Time.deltaTime);
             SprintShare = Mathf.MoveTowards(SprintShare, sprinting ? 1f : 0f, Time.deltaTime * 3f);
 
