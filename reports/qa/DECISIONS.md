@@ -9,6 +9,12 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Crouching helps him hide from the Watcher. The code does not do it yet. | Approval Board, 24 Dec, relayed by the Lead, LD-ROCK-1 |
+| Fields may stay fully bare, up to about 170 m from cover. About 30% of the ground is bare on purpose. | Approval Board, 24 Dec, relayed by the Lead, LD-ROCK-1 |
+| The land generator may cut short ramps for the sled. His note: "The ramps need to looks natural okay". | Approval Board, 24 Dec, relayed by the Lead, LD-GEN-2 |
+| The first sleeper lies about 400 m from the crash. | Approval Board, 24 Dec, relayed by the Lead, LD-CRASH-4 |
+| Rocks to hide behind first, then the 8 km map. | Approval Board, 24 Dec, relayed by the Lead, LD-GEN-2 |
+| The look of the cover rocks is approved (ART-ROCK-1 with the snow of 1b). | Approval Board, 24 Dec, relayed by the Lead, ART-ROCK-1, ART-ROCK-1b |
 | A wall costs 3 sticks, a floor or roof 2. Replaces 6 of 18 Dec. | Approval Board card sys-cost-1, relayed by the Lead, SYS-COST-1 |
 | The lean-to is made from 24 sticks, not long poles. Replaces the real pieces of 12 Dec. | Approval Board card sys-cost-1, relayed by the Lead, SYS-COST-1 |
 | He may split logs at the tree and carry only sticks. | Approval Board card sys-cost-1, relayed by the Lead, SYS-COST-1 |
@@ -206,8 +212,7 @@ I read the newest files in full. For older files I read the description and the 
 - What each item weighs (SYS-CARRY-1).
 - The price of stairs. The code uses 3 sticks; the card of 24 Dec did not ask about it (SYS-COST-1).
 - Oil as the fuel after coal, and whether the first turret waits for coal (SYS-DEMAND-1).
-- Whether crouching helps him hide from the Watcher. The code tests 1.6 m and 0.9 m always; SYS-WATCH-1 assumes it helps (LD-ROCK-1).
-- Rock-free ground: 200 m across at the crash, and some fields left bare (LD-ROCK-1). The decided 120 m of 17 Dec is the flat ground, not this.
+- The rock-free 200 m across at the crash (LD-ROCK-1). The decided 120 m of 17 Dec is the flat ground, not this.
 - A closed cliff line round the start (LD-CLIFF-1). On 14 Dec he asked for a mountain foot he can simply walk up from the start (terrain-direction-12-14). "One way on foot always stays open" is the Level Designer's own rule, not a decision.
 - Whether his body weight and heavy movement may be loosened. The Lead reads the liked feel as staying (realistic-world-free-player: "do not loosen them without asking").
 - Gun mod sequence, gun building from parts, leagues, swarm boss.

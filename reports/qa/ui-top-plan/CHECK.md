@@ -9,11 +9,17 @@ Checked: `UI-TOP_coder6_plan.md` in the shared notes, against UI-TOP-BUILD-1 at 
 3. **"The clock goes" must mean only the fed clock.** The sheet keeps the injector's clock and its number.
 4. **Wind direction:** the sheet needs the side the wind comes from, which is the game's wind turned by 180 degrees. The plan does not name it. Its step 2 check (camera turned) would catch it.
 
+5. **The stamina glass must also show on the ground** (added after the first version of this check).
+   - Decided 24 Dec, card sys-state-1: the out-of-breath sign goes, and the glass shows on the ground too.
+   - The plan keeps "the glass only while climbing". That was the older state.
+   - My first version called that right. That was my mistake.
+   - The other three questions of SYS-STATE-1 are decided too, all as Systems proposed.
+
 Holds up:
 - Values nobody gives yet: wanted, locked on, blind, oiled, on fire. The list agrees with the sheet. Not drawing them is right.
 - Felt temperature and open wind exist: `WalkerEnv.cs` lines 18 and 23.
 - The blink in the last ten seconds and the fading good signs are not decided. Leaving them out is right.
 - The sign list as data and the shade as its own part are right: both are still open with the director.
-- Stamina glass only while climbing: that is what he approved.
+- No out-of-breath sign: decided.
 
 For the Lead: Coder 6's question, whether the ring shows in the Playground.

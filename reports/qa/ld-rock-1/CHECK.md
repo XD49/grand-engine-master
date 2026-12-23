@@ -1,4 +1,23 @@
-# Check: LD-ROCK-1, the rule for rocks to hide behind
+# Check: LD-ROCK-1 v2, the rule for rocks to hide behind
+
+**PASS.** All four notes are fixed at `374f0870f`. A Coder can build it.
+
+Checked: the page, `rock_groups.png` and the seed 3 map. I ran `rocks.py` again on the same land data, and `rock_groups.py` on Art's models.
+
+Holds up:
+- Every number in the table is the same in my run, on all three seeds: cover 69 / 69 / 74%, runs home 42 / 43 / 43 m, 6 / 6 / 5 added groups.
+- Hidden room is 8.7, 10.6 and 16.3 m² at 25 degrees, and 5.0, 5.4 and 8.3 m² at 35 degrees.
+- The added groups stand 21 to 40 m from the next one, except one on seed 3 at 83 m. That one is in a bare field. The page says both.
+
+**Both questions were decided on 24 Dec, after this version.** Please update the page:
+1. Crouching helps him hide. So fault 1 and "low rocks are for the look" hold only until the code is changed, and the 0.25 day for it is now needed.
+2. Fields may stay bare up to about 170 m from cover. Seed 2 has 176 m and fits "about".
+
+Not proved, and the page says so: nothing ran in the game, and the hidden room is on flat ground.
+
+---
+
+## Older check: LD-ROCK-1, the rule for rocks to hide behind
 
 **PASS WITH NOTES.** The placing rule holds up. The three rock groups do not fit the rocks Art has made, so settle note 1 before a Coder builds step 6.
 

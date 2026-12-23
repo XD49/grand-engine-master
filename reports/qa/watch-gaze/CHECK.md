@@ -10,7 +10,8 @@ Checked: `96fa37a13`: the report, `GazeCalls.cs`, the changes in `GazeRig.cs`, t
 4. **The blind light goes pale only in the crash world.** The report's gap list says the wide light is not drawn on the siege field, but not that the pale look is missing there too.
 5. **The two scenes prove different halves.** A real core's beat was checked only on the siege field. Hiding and escape were checked only in the crash world, on seeds 1 and 2. No run has both.
 6. **A carried or dropped core being silent was not tested.** It is in the code, but the siege field run counted "silent 0". The report states it without saying so.
-7. **One failure is not explained:** seed 3, "the fire out during the hold", failed twice and passed the third time. The report says so.
+7. **New decision, 24 Dec: crouching helps him hide.** `SightFree` always tests 1.6 m and 0.9 m over his feet, so it does not help yet. This came after the delivery and is not a fault of it.
+8. **One failure is not explained:** seed 3, "the fire out during the hold", failed twice and passed the third time. The report says so.
 
 Matches the rules and the fact files:
 - Found 6.3, 6.2, 6.3 and 5.0 s after the beat. Locked again 18.0 to 18.1 s after a flash. Free after 29 s hidden.

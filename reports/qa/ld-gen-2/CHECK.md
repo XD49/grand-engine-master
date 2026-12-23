@@ -1,4 +1,14 @@
-# Check: LD-GEN-2, what the land generator should do next
+# Check: LD-GEN-2 v2, what the land generator should do next
+
+**PASS.** All three notes are fixed at `374f0870f`. The climbing speed and fall numbers are corrected too.
+
+Decided on 24 Dec: rocks first, then the 8 km map. Short sled ramps are allowed, with the director's note "The ramps need to looks natural okay". The page should carry both and his note.
+
+One old number stays on purpose: "climbing saves 3 minutes for 4 / 2 / 6%" used a climbing speed that is too low. The page says the real share is higher.
+
+---
+
+## Older check: LD-GEN-2, what the land generator should do next
 
 **PASS WITH NOTES.** The order can go to the director. Three lines are now behind newer pages.
 

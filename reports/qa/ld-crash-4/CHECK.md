@@ -1,4 +1,16 @@
-# Check: LD-CRASH-4, the first sleeper and the first scout
+# Check: LD-CRASH-4 v2, the first sleeper and the first scout
+
+**PASS.** All three notes are fixed at `374f0870f`.
+
+Checked: the changed lines and, by my own run of `rocks.py`, the rock distances: 69 / 32 / 35 m from the sleeper, and runs home of 42 / 43 / 43 m. I did not run the 47-50 m and 100 m for the scout's crossing again.
+
+Decided on 24 Dec: the first sleeper lies about 400 m from the crash. The three places are 402, 359 and 377 m away in a straight line.
+
+The pictures are from before the rocks, with the later raid side. The page says so.
+
+---
+
+## Older check: LD-CRASH-4, the first sleeper and the first scout
 
 **PASS WITH NOTES.** The places follow Systems' rules. It can go to the director as a proposal.
 

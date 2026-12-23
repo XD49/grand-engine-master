@@ -1,4 +1,18 @@
-# Check: LD-CLIFF-1, the first cliff line
+# Check: LD-CLIFF-1 v2, the first cliff line
+
+**PASS.** All notes are fixed at `d488bef1f`. It can go to the director as a proposal.
+
+Checked: the page, the redrawn `cliff_ways.png`, and `cliff_coal.py`, which I ran again.
+
+- Bare hands now cost about 13 stamina on the page and the picture. The gear numbers are from CLIMB-1e.
+- The clash with his wish of 14 Dec is fault 1 and question 1.
+- First coal (added at `374f0870f`): 0.2 / 0.7 / 0.6 km² is the same in my run. **On seed 2 it depends on the guess of 16 degrees:** at 10 degrees only 0.01 km² is left. The page names the guess, but not this.
+
+For the director: the page's three questions. The closed line is not decided.
+
+---
+
+## Older check: LD-CLIFF-1, the first cliff line
 
 **PASS WITH NOTES.** The land numbers are right. Fix the bare-hand stamina, and show the director the clash in point 1 before he answers.
 
