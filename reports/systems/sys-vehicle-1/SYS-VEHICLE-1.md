@@ -73,18 +73,18 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 
 | | Early, and where it falls short | Next | Where it stands |
 |---|---|---|---|
-| **Turret fuel** | Logs: half the fight, 4 of 10 night hours | Coal | Decided. Numbers are mine (4b) |
+| **Turret fuel** | Logs: half the fight, 5 of the 10 night minutes | Coal | Decided. Numbers are mine (4b) |
 | **Engine fuel** | Logs: half the distance, and the swarm catches him uphill | Coal | Decided. Numbers are mine (3b) |
 | **Walls** | Wood: should hold small machines but not a wall breaker | Stone, then steel | The three tiers are decided. Where wood fails is my proposal |
-| **Heat at home** | Wood fire: big rounds, fed about twice a night, as approved | A coal heater that burns until morning | My proposal. It changes nothing about the wood fire |
+| **Heat at home** | Wood fire: big rounds, fed at dusk and about once more in the night, as approved to try | A coal heater that burns until morning | My proposal. It changes nothing about the wood fire |
 | **Hauling** | Arms: 1 log a trip. Sledge: 4 loads, at his walk | Sledge, then motor sled, then crawler | Fits already (SYS-CARRY-1) |
 | **Pack** | Holds 24 metal or 24 stone blocks | Sledge and crates | Fits already, for metal and stone only |
 | **Clothes** | A dead man's coat: +3 | Made clothes, then layers for height | Fits already |
 | **Guns** | An early gun falls behind as machines gain health each tier | Higher level and mods | Fits already (the x1.3 rule, to be tried) |
 
 **The wood fire at home is not made hungrier.**
-- Approved to try on 12-11: a steady fire of big rounds is fed about every 7 real minutes, on a day of 30 minutes. That is about 5.6 game hours.
-- A 10-hour night is then two feedings. An earlier version of this page said "several times", which was hungrier than approved. That was wrong.
+- Approved to try on 12-11: a steady fire of big rounds is fed about every 7 real minutes, on a day of 30 minutes.
+- The night is 10 minutes. So he feeds it at dusk and about once more before morning: two feedings. An earlier version of this page said "several times", which was hungrier than approved. That was wrong.
 - The crash night stays as decided on 12-20 and 12-22: hull and a fed fire together, 5 to 6 trips for thin wreck wood. That is the crash site only.
 - **The bad side:** with only two feedings, coal at home is a comfort and not a need. The need for coal must come from the turret and the engines.
 
@@ -293,13 +293,13 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 - **No gun heat.** Guns have none today, and I do not add it here.
 - **An automatic turret is loaded with fuel, and stops when it runs out.** Decided by the director, 12-23: "I meant fuel in the turret." Its fuels are the engines' (section 3b): logs are poor, coal or better is proper. A fire close by does not power it.
   - **Cons:** it is one more thing to feed, and it can go out in the middle of a raid. Each extra turret costs more fuel.
-  - **First burn rates, my proposal, to tune in play:**
+  - **First burn rates, my proposal, to tune in play.** A day is 30 real minutes, 20 of light and 10 of night (Lead, 12-23):
 
 | | **Logs** | **Coal** (crates) | **Oil** (cans) |
 |---|---|---|---|
-| **One load lasts** | 2 game hours (1 min 40 s) | 8 hours (6 min 40 s) | 12 hours (10 min) |
-| **Full, with 2 loads** | 4 hours | 16 hours | 24 hours |
-| **A 10-hour night** | 5 loads, 2 refills | 1.25 loads, no refill | 0.8 loads, no refill |
+| **One load lasts** | 2 min 30 s | 10 min | 15 min |
+| **Full, with 2 loads** | 5 min | 20 min | 30 min |
+| **A night, 10 min** | 4 loads, 1 refill | 1 load, no refill | 0.7 loads, no refill |
 | **Turns** | Half speed | Full | Full |
 | **Fires** | Half as fast | Full | Full |
 | **Rifle turret, damage a second** | 11 | 22 | 22 |
@@ -307,7 +307,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 
   - Also my proposal: it holds 2 loads, burns only while switched on, and needs no fuel when a player holds it.
   - **Logs are not enough on purpose.** The director, 12-23: a turret fed with wood "should be not enough, and it should push the player to use coal instead." So on logs it cannot last the night, and it cannot fight properly even when he keeps it fed.
-  - **What he feels:** he leaves the fight twice a night to feed it, and small groups still get through. Five logs a night is more than half the first big tree. One crate of coal runs it 8 hours at full strength.
+  - **What he feels:** he leaves the fight once a night to feed it, and small groups still get through. Four logs a night is half the first big tree. One crate of coal runs it the whole night at full strength. If one refill is too easy, a load of logs should last less.
   - **The bad side:** the turret cost him a core, and on logs it disappoints. Until he has coal, his way out is to hold it himself: then it fires at full speed and needs no fuel.
   - **What this needs:** coal within reach when the first turret stands. If coal comes much later, start the log turret at 70% and lower it when coal is in the game.
   - **How I got 2 and 4:** a body walks the 14 m reach in about 7 s and has 40 health. Slow turning and missed shots are not counted, so both will be lower in play.
@@ -433,7 +433,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 2. **Four steps, where each vehicle brings home the part for the next?** My answer: yes. Every vehicle then has a job from its first day.
 3. **Are modules swapped only at home?** My answer: yes. The choice then belongs to planning the trip.
 4. **Does a running engine draw machines, as a fire does?** My answer: yes. Speed then has a price, and switching off is a real choice.
-5. **Does home want coal too?** My answer: yes, as a comfort. A coal heater burns until morning. The wood fire stays as approved, about two feedings a night.
+5. **Does home want coal too?** My answer: yes, as a comfort. A coal heater burns until morning. The wood fire stays as approved to try, about two feedings a night.
 
 ### Open: rules he was never asked
 

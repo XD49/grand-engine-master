@@ -22,9 +22,12 @@ for n,m in (("bare",.4),("deep snow",.6)):
 for dia in (.5,1,2.4): print(f"  stone {dia} m: {pi/6*dia**3*2600:.0f} kg")
 print("FIRE ON ICE: MJ to melt 1 m2 x 10 cm:",.1*917*.334, "; hours at 1 kW going down:",.1*917*334/3600)
 
-print("BLUE FLAME: 45 kW, 30/s to 1 m, 10/s from 1 to 2 m; a game hour is 50 s")
-v=4.8; print(f"  small body running through the middle loses {30*2/v+10*2/v:.0f} of 40; stopped: flame {40/30:.1f} s, edge {40/10:.1f} s")
-print(f"  breaker at half: {100/15:.1f} s, {100/5:.0f} s; him {100/30:.1f} s, {100/10:.0f} s")
-c=15*10; print(f"  a crate = {c} kW-hours: blue lasts {c/45:.2f} h = {c/45*50:.0f} s, plain {c/15:.0f} h = {c/15*50:.0f} s; a night {10/(c/45):.0f} crates; a 5 min siege {300/(c/45*50):.1f}")
-print(f"  noticed from x{(45/15)**.5:.2f}: 40 m -> {40*(45/15)**.5:.0f} m; river ice {15*60/(3*2):.0f} s (3 x the heat on half the area), warnings {150/3:.0f} and {300/3:.0f} s")
-print(f"  rifle: 10 bodies of 40 health at 45 x 10 a magazine, 10 a second, 2 s reload: {400/(450/6.5):.1f} s")
+print("BLUE FLAME: 45 kW, 30/s to 1 m; edge 1 to 2 m. The day is 30 real minutes, 20 light and 10 night: a game hour is 75 s")
+v,out,grab=4.8,2.0,.3                      # m/s in, m/s dragging out (mine), s to bite (mine)
+tf,te=.5/v+grab+.5/out, 1/v+1/out          # in to 0.5 m of the middle and back: s in the flame, s at the edge
+for e in (4,10):
+    print(f"  edge {e:2}/s: one lump costs {30*tf+e*te:.0f} of 40 ({tf:.2f} s flame, {te:.2f} s edge); straight through {30*2/v+e*2/v:.0f}; ten standing at the edge {40/e:.0f} s; breaker at half {200/e:.0f} s; him {100/e:.0f} s")
+print(f"  in the flame: small {40/30:.1f} s, breaker {100/15:.1f} s, him {100/30:.1f} s; blower 300 health, 5 gnawing at 6/s: {300/30:.0f} s")
+print(f"  rifle: ten of 40 health at 45 x 10 a magazine, 10 a second, 2 s reload: {400/(450/6.5):.1f} s")
+H,N=75,600; c=15*10; b=c/45*H; print(f"  a crate: plain {c/15*H:.0f} s, blue {b:.0f} s, in 8 m/s wind {b/1.6:.0f} s; a night {N/b:.1f} crates; a siege of 3 to 5 min {180/b:.1f} to {300/b:.1f}")
+print(f"  noticed from x{(45/15)**.5:.2f}: 40 m -> {40*(45/15)**.5:.0f} m, 14 -> {14*(45/15)**.5:.0f}; river ice {15*60/(3*2):.0f} s (3 x the heat on half the area)")

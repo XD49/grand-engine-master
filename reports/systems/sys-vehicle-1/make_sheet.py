@@ -79,7 +79,7 @@ def vgun(x,y): msled(x,y+12); L([(x+70,y+52),(x+70,y+34)],8,GREY); gun(x+42,y+20
 T(40,y,"One gun, three places",38,WARM,True); y+=52
 y=P(40,y,"Decided: the same gun moves between all three. Aim and recoil are proposals.",28,1000,DIM)+10
 for fn,h,ls in ((man,"In his hands",("Full speed. Two guns at most.",)),
-(tur,"Turret at home",("Held by a player: full speed, no kick.","By itself: a quarter speed, turns slowly, and runs on fuel loaded in it.","On logs it fights at half strength and stops after 4 of the 10 night hours. On coal it lasts the night.")),
+(tur,"Turret at home",("Held by a player: full speed, no kick.","By itself: a quarter speed, turns slowly, and runs on fuel loaded in it.","On logs it fights at half strength and stops after 5 of the 10 night minutes. One coal crate lasts the night.")),
 (vgun,"On a vehicle",("The driver shoots straight ahead, a passenger all round.","It never fires by itself."))):
     e=80 if len(ls)>2 else 0; R(30,y,1050,y+186+e,TILE); fn(56,y+38); T(310,y+12,h,32,INK,True); q=y+58
     for t in ls: q=P(310,q,t,27,710)+4
@@ -114,7 +114,7 @@ T(40,y,"Decided",38,WARM,True); y+=56
 for t in ("First engine vehicle after the second base.","Logs work, but coal or better is the real fuel.","Modules never add speed.","A broken vehicle waits where it stopped.","Sleep in the crawler, but no crafting in it.","A turret by itself: a quarter speed. Held: full speed.","No gun fires by itself on a vehicle.","A wrecked mount leaves the gun unhurt.","Each mount costs a core.","An automatic turret is loaded with fuel, and stops without it.","Logs are not enough on purpose. Coal is the answer."): W2(52,y+20,5,WARM); T(76,y,t,28); y+=44
 y+=22
 T(40,y,"Still to decide",38,WARM,True); y+=56
-for q,a in (("1. A hanging monorail instead of the ground train?","Yes. Only it climbs the mountain."),("2. Each vehicle brings home the part for the next?","Yes. Each one has a job from its first day."),("3. Modules swapped only at home?","Yes. The choice belongs to planning the trip."),("4. A running engine draws machines, as a fire does?","Yes. Speed then has a price."),("5. Does home want coal too?","Yes, as a comfort. The wood fire stays as approved.")):
+for q,a in (("1. A hanging monorail instead of the ground train?","Yes. Only it climbs the mountain."),("2. Each vehicle brings home the part for the next?","Yes. Each one has a job from its first day."),("3. Modules swapped only at home?","Yes. The choice belongs to planning the trip."),("4. A running engine draws machines, as a fire does?","Yes. Speed then has a price."),("5. Does home want coal too?","Yes, as a comfort. The wood fire stays as it is on trial now.")):
     y=P(40,y,q,30,1000,INK,True); y=P(40,y,"My answer: "+a[0].lower()+a[1:],28,1000,DIM)+14
 y=P(40,y,"Every other rule here is still only a proposal. The page lists 23.",28,1000,DIM)+20
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-VEHICLE-1_sheet.png"); print(y,H)

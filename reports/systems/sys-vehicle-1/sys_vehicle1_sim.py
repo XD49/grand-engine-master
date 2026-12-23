@@ -1,9 +1,9 @@
 # Speeds are on coal (full pull) unless a line says logs.
 # SYS-VEHICLE-1: what a ride costs in warmth, how far it reaches, and two builds of one frame. All vehicle numbers are proposals.
-# From the game: wind chill (Snow/Felt.cs), 0.104 warmth/s a degree, shiver at 45, one game hour 50 s, loose snow drag 0.3 per m (LoopSettings.sledgeMuPerM),
+# From the game: wind chill (Snow/Felt.cs), 0.104 warmth/s a degree, shiver at 45, one game hour 75 s (a day is 30 real minutes: 20 light, 10 night), loose snow drag 0.3 per m (LoopSettings.sledgeMuPerM),
 # a walk in snow about 1.67 m/s, breaker charge 12 m/s for 34 m, a bite 14 with a 1 s cycle and 3 biting at once.
 import math
-K, DAY_S, WALK = 0.104, 24 * 50, 1.67
+K, DAY_S, WALK = 0.104, 24 * 75, 1.67
 def chill(air, v):
     k = v * 3.6
     if k < 4.8 or air > 10: return air
@@ -37,8 +37,8 @@ if __name__ == "__main__":
     for nm, share, k in (("rifle in hand", 1, 1), ("turret by itself", .25, 1), ("turret, 4x mods", .25, 4)):
         t = mag / (rps * share) + rel
         print("%-17s %3.0f damage/s, a 40-health body every %.1f s, %d magazines last %.0f s" % (nm, mag * dmg * k / t, 40 / (mag * dmg * k / t), box, box * t))
-    # turret by itself on fuel: game hours one load lasts, share of its full strength; it holds 2 loads; a game day is 20 real minutes
-    hour, night = 20 * 60 / 24, 10; full = mag * dmg / (mag / (rps * .25) + rel)
+    # turret by itself on fuel: game hours one load lasts, share of its full strength; it holds 2 loads; a day is 30 real minutes, the night 10 of them = 8 game hours
+    hour, night = 30 * 60 / 24, 8; full = mag * dmg / (mag / (rps * .25) + rel)
     for nm, h, s in (("logs", 2, .5), ("coal", 8, 1), ("oil", 12, 1)):
         print("turret on %-4s one load %2d h = %3.0f s, full %2d h, a %d h night %.2f loads, %d refills, %.0f damage/s" % (nm, h, h * hour, 2 * h, night, night / h, max(0, math.ceil(night / (2 * h)) - 1), full * s))
     # one load is about 35 real kg here, for the pull. The pack scale of SYS-CARRY-1 calls the same load 200. They are two scales, not two loads.

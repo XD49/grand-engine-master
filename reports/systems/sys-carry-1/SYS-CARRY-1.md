@@ -17,7 +17,7 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 - **For sticks he never needs the sledge.** The free pack holds 245.
 - **One wreck's metal still does not fit.** Its 40 metal weighs 800. He takes 21 if he comes straight from home, but only 6 at the end of a full first day. If he takes the metal first, he may have to put some down for better finds (section 3).
 - **A stick weighs 2 and one metal weighs 20.** That is for play, not real. The numbers must be shown, or it looks like a bug.
-- **40 places means a bigger pack screen.** It needs one more row of ten than today.
+- **40 places changes something he agreed to.** On 12-16 it was 10 on the bar and about 20 in the pack. It also needs one more row of ten on the screen. It is question 1.
 - **The limit does nothing on the crash night.** That wood is longer than one hand can hold, so he carries one piece a trip. This was tuned on purpose.
 - **"First day" and "a wreck" are my example lists.** The real amounts of loot are not decided. If they change, the check in section 3 must be run again.
 
@@ -196,7 +196,7 @@ Items the game does not have yet are included, so the numbers fit together.
 
 ## 7. The three trips at 500
 
-He walks at 1.67 m/s in snow. The sums use 0.2 m of loose snow on flat ground and 5 s to lift or set down each load. One game day is 20 minutes. Cutting, mining and rests are not counted. The sledge must be able to take crates, which it cannot today.
+He walks at 1.67 m/s in snow. The sums use 0.2 m of loose snow on flat ground and 5 s to lift or set down each load. A day is 30 real minutes: 20 of light and 10 of night (Lead, 12-23). Cutting, mining and rests are not counted. The sledge must be able to take crates, which it cannot today.
 
 ### Wood
 
@@ -236,7 +236,7 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 | **Crawler and pack** | 1 | 5 min | 9 min |
 
 - **On foot it is possible but slow.** That fits the wish not to frustrate him.
-- **The first stone can lie at 300 to 800 m.** With the sledge, even the far one takes less than a game day.
+- **The first stone can lie at 300 to 800 m.** With the sledge the far one takes 18 minutes. That just fits in the 20 minutes of light. On foot it takes 48 minutes, more than a day and a half.
 - **For one wall the crawler gains nothing over the motor sled.** It is for bigger jobs.
 
 ## 8. What the code needs
@@ -261,10 +261,10 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 
 The limit is answered: about 500.
 
-1. **Over 500: slow walk, no run, jump, dodge or climb, no stamina back, and nothing more goes in at 600?** My answer: yes. Without a low top, the sledge hardly matters.
-2. **No weight for worn clothes, his two guns and his tool?** My answer: yes. Better gear should never shrink the pack.
-3. **Are metal and stone blocks the only things made heavy on purpose?** My answer: yes. They are what the sledge is for. Coal is held back by the basket rule, not by weight.
+1. **40 places, instead of the 30 you agreed to on 12-16 (10 on the bar and 20 in the pack)?** My answer: yes, 10 and 30. Two wrecks already use 29 of 30, and every new kind of item takes a place. If he says no, 30 still works for the first day.
+2. **Over 500: slow walk, no run, jump, dodge or climb, no stamina back, and nothing more goes in at 600?** My answer: yes. Without a low top, the sledge hardly matters.
+3. **No weight for worn clothes, his two guns and his tool?** My answer: yes. Better gear should never shrink the pack.
 4. **Does what he leaves in a wreck stay there until he comes back?** My answer: yes. Without that, leaving 19 or 34 metal behind is a loss and not a plan.
-5. **Is the crate the next hauling thing to build?** My answer: yes. Without it, the sledge carries only logs, and coal cannot come home.
+5. **Are metal and stone blocks the only things made heavy on purpose?** My answer: yes. They are what the sledge is for. Coal is held back by the basket rule, not by weight.
 
-**The Lead can settle these two without the director:** 40 places, 10 on the bar and 30 in the pack (two wrecks already use 29); and the bench and building using boxes within 5 m.
+**The Lead can settle these two without the director:** the crate is the next hauling thing to build (without it, the sledge carries only logs, and coal cannot come home); and the bench and building use boxes within 5 m.

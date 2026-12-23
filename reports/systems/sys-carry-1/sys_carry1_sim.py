@@ -16,7 +16,7 @@ FREE = LIMIT - wt(KIT)
 pull = lambda loads: (15 + KG * loads) * (.06 + .3 * SNOW)
 def trip(m, out, home, loads): return m / out + m / home + 2 * HANDLE * loads
 def show(nm, m, trips, out, home, loads):
-    t = trips * trip(m, out, home, loads); print("   %-28s %2d trips, %5.1f min, %.1f game days" % (nm, trips, t / 60, t / 1200))
+    t = trips * trip(m, out, home, loads); print("   %-28s %2d trips, %5.1f min, %.1f days of 30 min" % (nm, trips, t / 60, t / 1800))
 def fill(nm, k, extra=0): print("%-34s weight %5.1f of %d (%.0f%%), places %d of 30 or 40" % (nm, wt(k), LIMIT, 100 * wt(k) / LIMIT, places(k) + extra))
 if __name__ == "__main__":
     HANDS = 3                                                        # two guns and a tool stand in the bar: places, no weight

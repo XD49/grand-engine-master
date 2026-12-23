@@ -13,7 +13,7 @@ bx,bw=210,800; u=bw/600
 R(bx,y+70,bx+9*u,y+124,GREY,0); R(bx+9*u,y+70,bx+500*u,y+124,WARM,0); R(bx+500*u,y+70,bx+600*u,y+124,RED,0)
 T(bx+200*u,y+80,"Free 491",28,BG,True); T(bx+500*u+22,y+80,"Heavy",28,BG,True); T(bx-4,y+30,"Kit 9",26,DIM)
 for v in (500,600): T(bx+v*u-24,y+30,str(v),28,INK,True)
-yy=P(bx,y+140,"40 places: 10 on the bar, 30 in the pack.",28,810,INK,True)
+yy=P(bx,y+140,"Asked: 40 places, 10 on the bar and 30 in the pack.",28,810,INK,True)
 yy=P(bx,yy+4,"Clothes, his two guns and his tool have no weight.",27,810)
 P(bx,yy+4,"Up to 500: no cost at all. Over 500: slow walk, no run, jump, dodge or climb, and no stamina back. At 600 nothing more goes in.",27,810); y+=342
 T(40,y,"Does he ever have to drop loot?",38,WARM,True); y+=54
@@ -51,12 +51,12 @@ def trips(title,note,rows,full):
 trips("1. The first big tree","8 logs, 130 m away",(("On foot, a log in his arms",8,27,RED),("Sledge",2,7,WARM)),27)
 trips("2. A wreck","All the small loot and 40 metal, 600 m away",(("Pack only",2,24,RED),("Sledge and pack",1,12,WARM)),24)
 trips("3. Stone for a wall 10 m long","60 blocks, 300 m away",(("Pack only",3,18,RED),("Sledge and pack",1,7,WARM),("Motor sled and pack",1,2.5,COLD),("Crawler and pack",1,4.5,COLD)),18)
-y=P(40,y,"Flat ground, 0.2 m of loose snow. Cutting, mining and rests not counted. A game day is 20 min.",25,1000,DIM)+8
-y=P(40,y,"From 800 m the same wall takes 48 min on foot and 18 min with the sledge.",28,1000)+22
+y=P(40,y,"Flat ground, 0.2 m of loose snow. Cutting, mining and rests not counted. A day is 30 min: 20 light, 10 night.",25,1000,DIM)+8
+y=P(40,y,"From 800 m the same wall takes 48 min on foot and 18 min with the sledge. Only the sledge fits in the 20 min of light.",28,1000)+22
 T(40,y,"At home: a storage box",38,WARM,True); y+=54
 R(30,y,1050,y+150,TILE); crate(66,y+34,1.5)
 yy=P(240,y+16,"24 places, no weight limit.",28,780,INK,True); P(240,yy+4,"The bench and building use what is in boxes within 5 m. One key puts away what the box already holds.",27,780); y+=176
 T(40,y,"To decide",38,WARM,True); y+=54
-for q,a in (("1. Over 500: slow walk, no run, jump, dodge or climb, no stamina back, and a top at 600?","Yes. Without a low top, the sledge hardly matters."),("2. No weight for clothes, his two guns and his tool?","Yes. Better gear should never shrink the pack."),("3. Only metal and stone are heavy on purpose?","Yes. They are what the sledge is for."),("4. What he leaves in a wreck stays until he comes back?","Yes. Then leaving metal is a plan, not a loss."),("5. Is the crate the next hauling thing to build?","Yes. Without it, the sledge carries only logs.")):
+for q,a in (("1. 40 places, instead of the 30 agreed on 16 December?","Yes. Two wrecks already use 29 of 30."),("2. Over 500: slow walk, no run, jump, dodge or climb, no stamina back, and a top at 600?","Yes. Without a low top, the sledge hardly matters."),("3. No weight for clothes, his two guns and his tool?","Yes. Better gear should never shrink the pack."),("4. What he leaves in a wreck stays until he comes back?","Yes. Then leaving metal is a plan, not a loss."),("5. Only metal and stone are heavy on purpose?","Yes. They are what the sledge is for.")):
     y=P(40,y,q,29,1000,INK,True); y=P(40,y,"My answer: "+a[0].lower()+a[1:],27,1000,DIM)+12
 print(y); im.crop((0,0,W*S,int((y+30)*S))).resize((W,int(y+30)),Image.LANCZOS).save("SYS-CARRY-1_sheet.png")
