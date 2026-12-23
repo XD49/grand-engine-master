@@ -211,6 +211,13 @@ namespace GE.Survival.Swarm.EditorTools
             // the test row is 40 m with open ends: most go round (the design: round if shorter). For the gnaw check close the ends, so the
             // row spans the field and gnawing through is the only way
             var openB = rig.Blocked; rig.Blocked = (x, z) => (Mathf.Abs(x) > 19.6f && z > -16.6f && z < -15.4f) || (openB != null && openB(x, z)); rig.ReadGround();
+            {   // 5a (SWARM-3): the row is 1.4 m, under the climb height: they go over it and gnaw nothing
+                int cl = rig.Climbs, gz = life.Gnaws, bz = Broken(); rig.SpawnGroup(OnGround(rig, 0f, -45f), Vector3.forward, 10, SwarmRig.Shape.Clump);
+                float tc = Time.time; int over = 0; while (Time.time - tc < 30f && over < 10) { over = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Pos[k].z > -15f) over++; yield return null; }
+                Check(over == 10 && rig.Climbs - cl >= 10 && life.Gnaws == gz && Broken() == bz, $"5a: the wall row, climb height {rig.settings.climbWallM:0.0} m: {over} of 10 over in {Time.time - tc:0.0} s, climbs {rig.Climbs - cl} ({rig.settings.climbWallS:0.0} s each), gnawed {life.Gnaws - gz} frames, broken {Broken() - bz}");
+                rig.Clear(); yield return Frames(3);
+            }
+            float climb0 = rig.settings.climbWallM; rig.settings.climbWallM = 0f; yield return Frames(3); // too high to climb: now they must gnaw
             int g0 = life.Gnaws; int broken0 = Broken(); rig.SpawnGroup(OnGround(rig, 0f, -45f), Vector3.forward, 10, SwarmRig.Shape.Clump);
             float tg = Time.time, firstBreak = -1f; bool gShot = false; var crossX = new List<float>(); var lastZ = new Dictionary<int, float>();
             { var cells = Object.FindObjectsByType<SwarmWallCell>(FindObjectsSortMode.None); Log($"5: {cells.Length} wall cells; first bounds {(cells.Length > 0 ? cells[0].Bounds.ToString() : "-")}"); }
@@ -227,10 +234,10 @@ namespace GE.Survival.Swarm.EditorTools
                 if (firstBreak >= 0f && Time.time - tg > firstBreak + 4f) break;
                 yield return null;
             }
-            rig.Blocked = openB; rig.ReadGround();
+            rig.settings.climbWallM = climb0; rig.Blocked = openB; rig.ReadGround();
             int through = 0; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k) && rig.Pos[k].z > -15f) through++;
             Log($"5: crossed z=-16 at x: {string.Join(", ", crossX.ConvertAll(x => x.ToString("0.0")))}");
-            Check(life.Gnaws - g0 > 0 && Broken() > broken0, $"5: the wall row (ends closed): gnawed {life.Gnaws - g0} frames, cells broken {Broken() - broken0}, first after {firstBreak:0.0} s; {through} of {rig.Alive} through");
+            Check(life.Gnaws - g0 > 0 && Broken() > broken0, $"5: the wall row (ends closed, climbing off): gnawed {life.Gnaws - g0} frames, cells broken {Broken() - broken0}, first after {firstBreak:0.0} s; {through} of {rig.Alive} through");
 
             // ===== 6. ledges and pockets: a ring of 120, none left unreachable =====
             rig.Clear(); yield return Frames(3);
@@ -577,9 +584,9 @@ namespace GE.Survival.Swarm.EditorTools
                 Object.Destroy(blk); yield return Frames(2);
             }
             {   // Space in the open, one tap: nothing
-                body.ResetStamina(); pl.Place(spot + Vector3.up * 0.1f, 0f); yield return Frames(2); int d0 = act.Dives, c0 = act.Climbs; var p0 = pl.transform.position;
+                body.ResetStamina(); pl.Place(spot + Vector3.up * 0.1f, 0f); yield return Frames(2); int d0 = act.Dives, c0 = act.Climbs, j0 = act.Jumps; var p0 = pl.transform.position;
                 GateInput.Hold(W, true); yield return Seconds(0.3f); yield return GateInput.Tap(UnityEngine.InputSystem.Key.Space); yield return Seconds(0.8f); GateInput.Hold(W, false); yield return Seconds(0.3f);
-                Check(act.Dives == d0 && act.Climbs == c0 && act.Now == GE.Survival.Move.MoveAct.Act.None, $"M1c: one tap of Space in the open, walking: no jump, no dive, no climb (dives {act.Dives - d0}, climbs {act.Climbs - c0})");
+                Check(act.Jumps == j0 + 1 && act.Dives == d0 && act.Climbs == c0 && act.Now == GE.Survival.Move.MoveAct.Act.None, $"M1c: one tap of Space in the open, walking: one jump (ANIM-3), no dive, no climb (jumps {act.Jumps - j0}, dives {act.Dives - d0}, climbs {act.Climbs - c0})");
             }
 
             // M2. dive each way on Left Ctrl (the only binding since ANIM-3), from a stand and on the walk, on the flat; M2c: double-tap Space never dives
@@ -638,8 +645,8 @@ namespace GE.Survival.Swarm.EditorTools
                 float t = Time.time; bool shot = false; while (act.Now != GE.Survival.Move.MoveAct.Act.None && Time.time - t < 3f) { if (!shot && act.Now == GE.Survival.Move.MoveAct.Act.Prone) { shot = true; yield return Shot("m3_dive_deep_snow", pl.transform.position + new Vector3(4f, 1.6f, -2f), pl.transform.position + Vector3.up * 0.3f); } yield return null; }
                 var mv = pl.transform.position - p0; mv.y = 0f;
                 float k = act.LastDiveWant / M.diveM; // the walk's snow share when he threw himself
-                Check(act.Dives == d0 + 1 && k < 0.97f && Mathf.Abs(mv.magnitude - act.LastDiveWant) < 0.35f && mv.magnitude < minM,
-                    $"M3: a dive in the deepest snow found here (walk share x{k:0.00} as he threw himself; the siege scene has no waist-deep snow): asked {act.LastDiveWant:0.00} m (= {M.diveM:0.0} x {k:0.00}), went {mv.magnitude:0.00} m (flat {minM:0.00}); still {shot}");
+                Check(act.Dives == d0 + 1 && k < 0.97f && Mathf.Abs(act.LastDiveM - act.LastDiveWant) < 0.15f && act.LastDiveM < M.diveM * 0.97f, // the dive itself: the steps before the key are not the dive
+                    $"M3: a dive in the deepest snow found here (walk share x{k:0.00} as he threw himself; the siege scene has no waist-deep snow): asked {act.LastDiveWant:0.00} m (= {M.diveM:0.0} x {k:0.00}), the dive went {act.LastDiveM:0.00} m, with the steps before it {mv.magnitude:0.00} (flat, with steps, {minM:0.00}); still {shot}");
             }
 
             // M4. no stamina: a seen and heard "no"
@@ -1121,6 +1128,7 @@ namespace GE.Survival.Swarm.EditorTools
             Log($"F: sleepers {Flat(ab):0} m apart (B lit, leads {b.Leads}); the wake spot {Flat(wake - ap):0} m from A, {Flat(wake - bp):0} m from B; health on {cb.Cold.healthOn}");
             var fw = (b.FireSpot - wake); fw.y = 0f; fw.Normalize();
             var br = SwarmBreaker.Make(OnGround(rig, wake.x + fw.x * 14f, wake.z + fw.z * 14f), -fw); yield return Frames(3);
+            var fl = Object.FindAnyObjectByType<SwarmLife>(); float bite0 = fl.settings.biteHurt; fl.settings.biteHurt = 0f; // the breaker's deaths are the test: he has 30 health and the lit sleeper's waves bite
             int deaths = 0; bool allOk = true; var lines = new List<string>();
             for (int round = 1; round <= 3; round++)
             {
@@ -1148,7 +1156,7 @@ namespace GE.Survival.Swarm.EditorTools
             }
             bool oneLine = !lines.Exists(l => l.Contains("froze"));
             Check(allOk && deaths == 3 && oneLine, $"F: three breaker deaths in a row, two sleepers: {deaths} of 3 clean; lines said after the wakes: {string.Join(" / ", lines)}");
-            yield return Shot("f_after_three_deaths", null, null);
+            fl.settings.biteHurt = bite0; yield return Shot("f_after_three_deaths", null, null);
             cb.WakeAt = oldWake; holdCold = true; cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f;
             if (br) Object.Destroy(br.gameObject); Object.Destroy(b.gameObject); a.GateFaceC = -1f; rig.Clear(); yield return Frames(2);
         }
