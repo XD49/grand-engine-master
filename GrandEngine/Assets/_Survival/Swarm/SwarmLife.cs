@@ -515,6 +515,7 @@ namespace GE.Survival.Swarm
             go.transform.SetParent(transform, false); go.transform.position = at + Vector3.up * 0.05f; go.transform.rotation = Quaternion.Euler(Random.Range(-20f, 20f), Random.value * 360f, Random.Range(-20f, 20f));
             go.transform.localScale = new Vector3(0.22f, 0.05f, 0.14f); scraps.Add(go); ScrapsDropped++;
         }
+        public const string MachineScrap = "machine_scrap"; // never "scrap": that is the frozen soldiers' cloth (ItemTable, Camp/FrozenDead), which the bench makes clothes of
         void Scraps(Vector3 me)
         {
             float r2 = settings.scrapTakeM * settings.scrapTakeM;
@@ -522,7 +523,7 @@ namespace GE.Survival.Swarm
             {
                 var s = scraps[i]; if (!s) { scraps.RemoveAt(i); continue; }
                 var d = s.transform.position - me; d.y = 0f; if (d.sqrMagnitude > r2) continue;
-                if (!inv || inv.Inv == null || inv.Inv.Add("scrap", "scrap") < 0) { if (fire) fire.Say("no room in the pack for the scrap", 1f); continue; }
+                if (!inv || inv.Inv == null || inv.Inv.Add(MachineScrap, MachineScrap) < 0) { if (fire) fire.Say("no room in the pack for the scrap", 1f); continue; }
                 Sfx.Play("stone_clack", s.transform.position, 0.6f, 1.4f); if (fire) fire.Say("scrap", 1.5f);
                 Destroy(s); scraps.RemoveAt(i); ScrapsTaken++;
             }
