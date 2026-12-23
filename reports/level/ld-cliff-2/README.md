@@ -4,27 +4,38 @@ Level Designer, 24 Dec 2026. A short note for the Lead. Nothing is built. **The 
 
 **Two answers**
 
-1. **The line needs five changes.** The biggest: a hand way with a cone fits on only about a fifth to a third of the line.
+1. **The line needs six changes.** The two biggest: the ground must be shaped to fit the pieces, and a hand way with a cone fits on only about a fifth to a third of the line.
 2. **No 4th gate on seed 2.** It hardly changes the typical walk. Seed 2 lacks a hand way near home, and a gate does not mend that.
 
 ![A hand way from the side and from the front](hand_way.png)
 
 ## Faults first
 
-1. **My line runs along valley sides that are already steep.** The ground at the foot has a middle slope of 33 / 41 / 31 degrees on seeds 1 / 2 / 3. A cone of snow would slide off.
-2. **With the cone, there are far fewer hand ways.** 6 / 8 / 11 in all, where LD-CLIFF-1 said 17 / 15 / 19.
-3. **Seed 2 has only one hand way within 1.5 km,** and it is 1.3 km from the crash.
-4. **The ground above is steep too,** 42-48 degrees. Behind a notch the player would mostly see a snowy hillside, not sky. I do not know if it reads in fog.
-5. **It is a lot of rock.** Traced in 8 m steps the line is about 19 km. That is about 2300 columns of three pieces, or 5-6 million triangles on the whole map. There is no far version yet.
+1. **The pieces cannot follow my line, and the ground does not fit under them.** Art's walls are straight and turn only by 45 degrees. My line bends softly, 6-7 degrees in 24 m. I laid the pieces along it with a script:
+
+   | | Close to the line | In between | Few corners |
+   |---|---|---|---|
+   | Pieces that are corners | 44-46% | 24% | 14-15% |
+   | Off the line, middle case | 1.2-1.3 m | 1.6-1.8 m | 2.6-2.7 m |
+   | Off the line, worst twentieth | 3 m or more | about 5 m or more | 7 m or more |
+
+   In all three, the ground changes by more than 0.5 m from one piece to the next on 70-77% of the steps. On slopes this steep, 1-3 m to the side is already 1-2 m up or down.
+2. **My line runs along valley sides that are already steep.** The ground at the foot has a middle slope of 33 / 41 / 31 degrees on seeds 1 / 2 / 3. A cone of snow would slide off.
+3. **With the cone, there are far fewer hand ways.** 6 / 8 / 11 in all on today's line, where LD-CLIFF-1 said 17 / 15 / 19. **On the calmer line I ask for below it is 6 / 6 / 8.**
+4. **Seed 2 has only one hand way within 1.5 km,** and it is 1.3 km from the crash.
+5. **The ground above is steep too,** 42-48 degrees. Behind a notch the player would mostly see a snowy hillside, not sky. I do not know if it reads in fog.
+6. **It is a lot of rock.** Traced in 8 m steps the line is about 19 km. That is about 2300 columns of three pieces, or 5-6 million triangles on the whole map. (LD-CLIFF-1 says 15 km. That was a rough count of map squares along his first land only. This one traces the whole edge, closed loops too, so it is the one that counts rock.) There is no far version yet.
 
 ## What must change in the line
 
 | | Today | Art's kit needs | Change |
 |---|---|---|---|
-| **Level** | The foot falls more than 0.5 m within 8 m on 16-22% of the line | Pieces that join must stand level | **Let the line wander only a quarter as much.** Then it is 2-3%, and level stretches grow from about 45 m to about 170-250 m |
-| **Height** | 19 to 35 m. Only 18-37% is 20-26 m | Always 24 m | **Set the top 24 m over the foot,** instead of lifting the land by 18 m |
+| **Ground** | The cliff follows the ground | Level ground under straight pieces | **Lay the pieces first, then shape the fine ground to them:** a level strip at the foot, a strip at the top. In between, about a quarter corners |
+| **Level** | The foot falls more than 0.5 m within 8 m on 16-22% of the line | Pieces that join must stand level | **Let the line wander only a quarter as much.** Then it is 2-3% on the line itself, so less ground has to be moved, and level stretches grow from about 45 m to about 170-250 m |
+| **Height** | 19 to 35 m, leaving out the lowest and highest twentieth. Only 18-37% is 20-26 m | Always 24 m | **Set the top 24 m over the foot,** instead of lifting the land by 18 m |
 | **Hand ways** | Any place, drawn by lot | 10 m of room at the foot, 20 degrees or less, and a dip behind the top | **Only take places that fit, nearest to the crash first** |
-| **Bends** | Any angle | 45 degrees | None. Only 2-4% of the line bends more than that within 24 m |
+| **Bends** | Soft, any angle | Straight, then 45 degrees at once | See fault 1. A piece that turns 15 degrees would help most |
+| **Rest shelves** | 3 m deep (LD-CLIFF-1) | The hand way 1b has 1.6-2.3 m | **I take Art's.** Nobody has tested if a shelf stops a fall, at either depth. If the game test fails, Art makes them deeper |
 | **Gates** | A ramp through the line | The cliff's ends must run into a slope | **Let the cliff sink into the hill on both sides of each gate.** That is 6 ends on the map |
 
 **Three rules for whoever places the pieces**
@@ -33,11 +44,11 @@ Level Designer, 24 Dec 2026. A short note for the Lead. Nothing is built. **The 
 - **No row 1 ledge beside a hand way.** The cone lifts him towards it. Keep two plain pieces on each side.
 - **The dip:** about 2 m deep and 8 m wide, one piece. It runs back about 8 m, then the ground rises again.
 
-**The price of less wander:** the line follows the hills' own height more closely. It looks a little calmer. On seed 1 the typical walk round falls from 43 to 33 minutes, so climbing saves less there.
+**The price of less wander:** the line follows the hills' own height more closely. It looks a little calmer. On seed 1 the typical walk round falls from 43 to 33 minutes, so climbing saves less there. **On seed 2 the far places get worse:** the slowest tenth goes from over 59 to over 66 minutes. On seed 3 it gets better, from over 80 to over 48.
 
 ## The 4th gate
 
-Hand ways here are only those where a cone fits. Wander is as in LD-CLIFF-1.
+Hand ways here are only those where a cone fits. Wander is as in LD-CLIFF-1, not the calmer line.
 
 | Land above the line, within 2 km | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|
@@ -49,21 +60,23 @@ Hand ways here are only those where a cone fits. Wander is as in LD-CLIFF-1.
 | The 4th gate is | 32 min away | 19 min away | 29 min away |
 
 - **On seed 2 it only helps the far places.** Land more than 40 minutes away falls from 20% to 14%.
-- **With the calmer line it helps seed 2 not at all.** The slowest tenth stays over 66 minutes.
+- **With the calmer line it helps seed 2 not at all.** The slowest tenth is over 66 minutes with three gates and with four.
 - **The better fix for seed 2:** make room for one hand way 300-600 m from the crash. Lay a fan of rubble at the foot, the way the sled ramps are made in LD-MAP8-1. I have not worked out a place.
 
 ## What I need from Art
 
-1. **A step piece,** for where one level stretch meets the next, about 2 m higher or lower. There are 65-80 such places on a map. A gully or a big boulder would do.
-2. **A far version** of the pieces.
-3. **The cone's size.** I used 4 m high and 14 m wide. That is my guess.
+1. **A wall that turns 15 degrees,** left and right. My line bends softly nearly everywhere.
+2. **A step piece,** for where one level stretch meets the next, about 2 m higher or lower. There are 65-80 such places on a map. A gully or a big boulder would do.
+3. **A far version** of the pieces.
+4. **The cone's size.** I used 4 m high and 14 m wide. That is my guess.
 
 ## How sure is this?
 
 - **These are the old 5 km seeds.** On the round 8 km land everything moves, so this must be run again there.
 - **On the 8 km land the rule needs one more change.** The land sinks at the storm's edge. "The lowest eighth" must leave that edge out, or it will count as his first land.
 - **It is coarse.** One point each 9.8 m. The level figures come from straight lines between those points, so the real ground is rougher.
-- **20 degrees for the cone** is my guess.
+- **20 degrees for the cone** is my guess. At 15 degrees seed 2 falls from 7 to 5 hand ways (places drawn by lot).
+- **The laying script is simple.** It looks only a few pieces ahead. A better one would find a somewhat closer fit.
 - **The hand ways still count as free climbing** at 0.84 m a second. Art's way goes from ledge to ledge, so the time and stamina will be different.
 
-Scripts: `tools/level/ld_gen2/cliff_kit.py` (the line against the kit), `cliff_kit2.py` (hand ways and 4th gate), `cliff_kit3.py` (calmer line, nearest first), `cliff_kit_draw.py` (the picture).
+Scripts: `tools/level/ld_gen2/cliff_kit.py` (the line against the kit), `cliff_kit2.py` (hand ways and 4th gate), `cliff_kit3.py` (calmer line, nearest first), `cliff_kit4.py` (the pieces laid along the line), `cliff_kit_draw.py` (the picture).

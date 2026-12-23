@@ -34,4 +34,4 @@ x=P(-9.5,0)[0]; d.ellipse((x-6,1450-37,x+6,1450-25),fill=I); d.rectangle((x-6,14
 def lab(x,y,t,to):
     w=d.textlength(t,font=F(25)); d.line((x+w/2,y+18,*to),fill=I,width=3); d.rectangle((x,y,x+w+16,y+38),fill=(250,250,250),outline=I); tx(x+8,y,t,25)
 lab(620,912,'Notch, 2 m deep, 8 m wide',P(1.5,23.2)); lab(60,1480,'Person, 1.8 m',(x,1448)); lab(700,1480,'Cone, about 14 m wide',P(3.5,1.6)); lab(60,1040,'Steep pieces, 8 m wide',P(-14,13)); lab(730,1130,'Hand pieces',P(2.4,15))
-tx(20,1604,'Cone height and room are my guesses. The kit sizes are Art’s.',26,False); S.save(sys.argv[1])
+tx(20,1604,'The cone, the 10 m and the 20 degrees are my guesses. The kit sizes are Art’s.',26,False); S.save(sys.argv[1])
