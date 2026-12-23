@@ -1,0 +1,7 @@
+{
+    "name": "GE.Survival.Vehicle.Editor",
+    "rootNamespace": "GE.Survival.Vehicle.EditorTools",
+    "references": ["GE.Survival.Vehicle", "GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Anim", "GE.Survival.AnimMix", "GE.Survival.Terrain", "GE.Survival.Playground.Editor", "Unity.InputSystem"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

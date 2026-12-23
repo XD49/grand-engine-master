@@ -1,0 +1,6 @@
+{
+    "name": "GE.Survival.Vehicle",
+    "rootNamespace": "GE.Survival.Vehicle",
+    "references": ["GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Anim", "GE.Survival.AnimMix", "Unity.InputSystem"],
+    "autoReferenced": false
+}

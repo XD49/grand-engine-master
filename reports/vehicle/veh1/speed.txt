@@ -1,0 +1,11 @@
+VEH-1 gate; domain reload is off, as he plays; only speed
+---- Play 1
+   light scout: packed 8.7 m/s; 30 cm loose 7.6 m/s; 60 cm loose 6.2 m/s;
+   light scout towing: packed 8.3 m/s; 30 cm loose 6.4 m/s; 60 cm loose 3.9 m/s;
+   sledge hauler: packed 6.1 m/s; 30 cm loose 5.4 m/s; 60 cm loose 4.5 m/s;
+   sledge hauler towing: packed 5.7 m/s; 30 cm loose 4.0 m/s; 60 cm loose 1.4 m/s;
+   heavy crawler: packed 4.0 m/s; 30 cm loose 3.9 m/s; 60 cm loose 3.8 m/s;
+   heavy crawler towing: packed 3.9 m/s; 30 cm loose 3.6 m/s; 60 cm loose 3.3 m/s;
+   wheeled truck: packed 13.4 m/s; 30 cm loose 7.4 m/s; 60 cm loose 0.3 m/s;
+   wheeled truck towing: packed 13.0 m/s; 30 cm loose 6.0 m/s; 60 cm loose 0.2 m/s;
+==== PASSED, 73 s
