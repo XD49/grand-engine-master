@@ -34,8 +34,8 @@ top=[(110,y+206),(330,y+188),(560,y+186),(690,y+106),(800,y+30),(960,y+24)]; bas
 for (px,py),b in zip(top,base): L([(px,py-6),(px,b)],9,INK); L([(px-14,py),(px+14,py)],7,INK)
 L(top,6,WARM)
 cx,cy=445,y+187; L([(cx-24,cy),(cx-24,cy+20)],5,INK); L([(cx+24,cy),(cx+24,cy+20)],5,INK); R(cx-48,cy+18,cx+48,cy+62,INK,8); R(cx+14,cy+28,cx+38,cy+44,WARM,3); R(cx-36,cy+28,cx-12,cy+44,BG,3)
-T(56,y+16,"30-40° up, over snow and rivers",28,INK,True); y+=342
-for h,c,ls in (("Cons",RED,("A pylon each 30 m: about 74 for 2.2 km.","Heavy loads need a hoist or a platform.","Machines cannot reach him, so it may be too safe.","One broken pylon stops the line.")),("Gains",COLD,("The only vehicle that gets up the mountain.","He climbs once to build it, then rides.","Keeps the approved automatic signals."))):
+T(56,y+16,"Up to 40°, over snow and rivers",28,INK,True); y+=342
+for h,c,ls in (("Cons",RED,("A pylon each 30 m: about 74 for 2.2 km.","Heavy loads need a hoist or a platform.","Machines cannot reach him, so it may be too safe.","One broken pylon stops the line.")),("Gains",COLD,("600 m up in about 3 min; on foot at least 17.","He climbs once to build it, then rides.","Keeps the approved automatic signals."))):
     R(30,y,1050,y+66+len(ls)*42,TILE); T(56,y+12,h,32,c,True)
     for i,t in enumerate(ls): W2(66,y+80+i*42,5,c); T(86,y+60+i*42,t,28)
     y+=78+len(ls)*42
@@ -48,7 +48,7 @@ for x,t in ((56,"What"),(250,"Early"),(650,"Falls short, so he wants")): T(x,y+1
 for i,(a,b,c) in enumerate((("Turret","Logs: half strength","Coal"),("Engine","Logs: half as far","Coal"),("Walls","Wood: a breaker gets in","Stone, then steel"),("Home heat","Wood: feed it all night","Coal heater"),("Hauling","Arms: 1 log a trip","Sledge, then motor sled"),("Clothes","A dead man's coat","Made clothes"))): T(56,y+54+i*46,a,28,INK,True); T(250,y+54+i*46,b,28); T(650,y+54+i*46,c,28,WARM,True)
 y+=58+6*46+12; y=P(40,y,"Walls and home heat are my proposals. Never for matches, the first night or small loot.",26,1000,DIM)+24
 T(40,y,"Fuel",38,WARM,True); y+=52
-y=P(40,y,"Decided: logs work, but coal or better is the real fuel. The numbers are proposals. One load is about 35 kg.",28,1000,DIM)+10
+y=P(40,y,"Decided: logs work, but coal or better is the real fuel. The numbers are proposals. One load is one place on the rack.",28,1000,DIM)+10
 def crate(x,y): R(x,y+34,x+130,y+92,(120,92,64),4); [W2(x+20+i*22,y+30-(i%2)*8,14,(70,74,80)) for i in range(5)]; L([(x+4,y+62),(x+126,y+62)],3,(80,60,42))
 def can(x,y): R(x+20,y+18,x+100,y+98,RED,8); R(x+30,y+4,x+66,y+20,RED,4); L([(x+34,y+36),(x+86,y+84)],5,BG); L([(x+86,y+36),(x+34,y+84)],5,BG)
 for fn,n,a,b,c in ((lambda x,y: logs(x+20,y+70,5,20),"Logs: poor",("2 km","weak pull"),"With a load on a 10° hill, the swarm catches him.",RED),(crate,"Coal: what engines are made for",("4 km","full pull"),"Mined with the stone, hauled home in crates.",WARM),(can,"Oil: better, later",("6 km","full pull, starts at once"),"Found in wrecks. It burns if the tank is hit.",COLD)):

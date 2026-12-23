@@ -166,7 +166,7 @@ Items the game does not have yet are included, so the numbers fit together.
 
 ## 6. The chain
 
-**One load is 200 on this scale.** It is a log, a crate or an oil can. SYS-VEHICLE-1 calls the same load 35 kg, for its driving sums. The two scales are kept apart on purpose.
+**One load is 200 on this scale.** It is a log, a crate or an oil can. SYS-VEHICLE-1 counts the same loads. Its script uses a number of its own for them, which the player never sees.
 
 **A crate** is a box he can lift. It holds 200 weight of anything small: 10 metal, 10 stone blocks, 20 coal lumps or 100 sticks. It costs 6 sticks. This is the director's basket rule from 12-16.
 

@@ -32,12 +32,12 @@ if __name__ == "__main__":
         for h in (0, 6): f, d, t, r = ride(v, 6 + h); print("      made clothes, heater +%d: feels %.1f, shiver after %s" % (h, f, "never" if d == 0 else "%.0f s, %.0f m" % (t, r)))
     for nm, m in (("Raider", A), ("Hauler 4 logs", B + 140)): print(nm, "up 10 / 15 deg in 0.3 m loose: %.1f / %.1f m/s" % (sled(KW, m, loose=.3, up=10), sled(KW, m, loose=.3, up=15)))
     for deg in (10, 15): print("up %d deg: swarm %.1f m/s, loaded Hauler with the sledge in tow %.1f" % (deg, 1.5 * 1.45 * (1 - .8 * math.tan(math.radians(deg))), sled(KW, B + 140, 155, .3, up=deg)))
-    print("monorail: 2.2 km = %d pylons, %d loads, %.1f crawler trips; 600 m of height: rail at 40 deg, 2 m/s %.1f min; on foot on an even 20 deg path %.1f min" % (math.ceil(2200 / 30), 2 * math.ceil(2200 / 30), 2 * math.ceil(2200 / 30) / 12, 600 / math.sin(math.radians(40)) / 2 / 60, 600 / math.sin(math.radians(20)) / WALK / 60))
+    print("monorail: 2.2 km = %d pylons, %d loads, %.1f crawler trips; 600 m of height: rail at 40 deg, 5 m/s %.1f min; on foot on an even 20 deg path %.1f min" % (math.ceil(2200 / 30), 2 * math.ceil(2200 / 30), 2 * math.ceil(2200 / 30) / 12, 600 / math.sin(math.radians(40)) / 5 / 60, 600 / math.sin(math.radians(20)) / WALK / 60))
     mag, rps, dmg, rel, box = 45, 10, 10, 2, 10  # LoopGun rifle; box = magazines in one ammo box
     for nm, share, k in (("rifle in hand", 1, 1), ("turret by itself", .25, 1), ("turret, 4x mods", .25, 4)):
         t = mag / (rps * share) + rel
         print("%-17s %3.0f damage/s, a 40-health body every %.1f s, %d magazines last %.0f s" % (nm, mag * dmg * k / t, 40 / (mag * dmg * k / t), box, box * t))
-    # fuel, one load of about 35 kg: name, share of the pull, times the range of logs (real heat per kg: wood 1, coal about 2, oil about 3)
+    # fuel, one load of about 35 kg: name, share of the pull, times the range of logs (picked for play: logs 1, coal 2, oil 3)
     for nm, pull, far in (("logs", .7, 1), ("coal", 1, 2), ("oil", 1, 3)):
         k = KW * pull; f = lambda u: sled(k, B + 140, loose=.3, up=u)
         print("%-4s 4.4 km: sled %.1f loads, crawler %.1f, with a night %.1f of 12; Raider %.1f m/s, loaded Hauler %.1f, up 10 / 15 deg %.1f / %.1f, steepest loaded %.1f" % (nm, 4.4 / 2 / far, 8.8 / far, (8.8 + 8) / far, sled(k, A, loose=.3), f(0), f(10), f(15), steep(k, B + 140, loose=.3)))

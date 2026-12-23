@@ -3,6 +3,8 @@
 A proposal. Nothing is built or play-tested. Section 9 lists what the director has decided, and which rules are still only mine. **Every vehicle number is mine.**
 Picture: `SYS-VEHICLE-1_sheet.png`. Sums: `sys_vehicle1_sim.py`. Code facts are from the crash-site branch (`778901e77`).
 
+**How numbers are argued here** (the director, 12-23): only the world is realistic: cold, wind, snow, ice, fire. Vehicles, guns, turrets and weights are judged by play. So each vehicle number stands on what it does to a trip or a fight, never on what a real machine does.
+
 ## 1. Cons first
 
 - **The first three vehicles do not solve the climb.** The goal is up, and a sled stops at about 16-21°. On foot he walks up to 42° and climbs to 60° with bare hands. Climbing gear takes him higher. The director's need for faster repeat climbs (12-16: a hanging line up the mountain) is answered only by the monorail (section 3c), and that comes late.
@@ -91,7 +93,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 - **Coal can end the choice between heat and distance.** If coal is plenty, trips cost nothing he cares about. So his fires at home should want coal as well.
 - **Better fuel makes a loaded sled faster.** The 10 m/s limit stays, but coal gets him closer to it. That is what more pull means. Modules still never add speed.
 
-**One load** is one log, one crate of coal or one can of oil. Each weighs about 35 kg in these driving sums and takes the same place on the rack. On the pack's scale the same load is 200 (SYS-CARRY-1).
+**One load** is one log, one crate of coal or one can of oil. Each takes one place on the rack and weighs 200 on the pack's scale (SYS-CARRY-1), so he only has to count loads.
 
 **Logs are not enough on purpose** (decided, section 3a). An engine on logs goes half as far, pulls 30% less, and gets caught uphill. I kept my numbers, because they already do this.
 
@@ -108,6 +110,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 | **Cold start** | 25 s | 25 s | 5 s |
 | **Its price** | Weak on hills | He must mine it and haul it home | It burns if the tank is bitten or shot |
 
+- **Why coal goes twice as far:** the 2.2 km trip out and back costs a sled 2.2 logs, so fuel eats half of its 4-load rack. On coal it eats about a quarter. He feels that as more cargo home.
 - **What coal changes most is the hill.** Up 10° in loose snow, a loaded sled on logs does 1.6 m/s and the swarm 1.9. They catch him. On coal it does 2.3 and gets away.
 - **The crawler is a coal machine.** It holds 12 loads. A 2.2 km trip with one night out costs 16.8 logs, so it does not fit. On coal it costs 8.4.
 - **Oil does not pull harder than coal.** It goes farther and starts at once, but it is dangerous. A third step in pull would turn fuel into a speed upgrade.
@@ -134,22 +137,22 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 - **Two things he approved are lost.** A train runs over the enemy, and rides out to mow them down. A hung car does neither at ground level.
 - **Every span costs a pylon.** At one pylon each 30 m, 2.2 km needs about 74. At one load of stone and one of steel each, that is 148 loads, or 13 crawler trips.
 - **Heavy things must be lifted.** A ground wagon is loaded from the snow. A hung car needs a platform or a hoist.
-- **It is slow on steep ground:** about 2 m/s.
+- **It slows on steep ground:** 5 m/s, against 8 on the flat.
 - **One broken pylon stops the whole line.**
 - **It removes repeat climbs.** That is its purpose, but if it comes early it also removes the mountain.
 
 **What it gains**
 - **It climbs.** This is the biggest gain. The director asked for a faster way up on 12-16 and named a hanging monorail then. No other vehicle on this page can do it.
-- **Real ones do this.** Suspended rails in mines work on 30° slopes, and on 40° with a toothed rail ([Mining Technology](https://www.mining-technology.com/sponsored/exploring-the-technical-side-of-the-monorail-system-benefits-of-suspended-transport-for-mining/)). A mine railway also suits a world that runs on coal.
+- **The ride up is short.** 600 m of height takes about 3 min at 40°, against at least 17 on foot. That is long enough to look out over the land, and too short to get bored.
 - **It ignores the ground.** Deep snow, drifts, rivers and boulders pass below. Nothing has to be cleared.
 - **It needs no flat corridors.** The ground train did, and this map is mostly slopes.
 - **It looks right.** A lamp moving through fog, high above the snow, on a line he built himself.
 
 | | **Ground train** | **Hanging monorail** |
 |---|---|---|
-| **Steepest** | Nearly flat | 30°, or 40° with a toothed rail |
-| **Speed** | Fast on the flat | About 8 m/s on the flat, 2 m/s on steep ground |
-| **600 m of height** | Cannot | About 8 min at 40°. On foot at least 17 min, on an even 20° path |
+| **Steepest** | Nearly flat | 40° |
+| **Speed** | Fast on the flat | About 8 m/s on the flat, 5 m/s on steep ground |
+| **600 m of height** | Cannot | About 3 min at 40°. On foot at least 17 min, on an even 20° path |
 | **Deep snow** | Track must be kept clear | Hangs above it |
 | **River** | Needs a bridge | One long span |
 | **Building cost** | Track on every metre, plus flat ground | One pylon each 30 m, plus rail. On a cliff, a bracket in the rock and no stone |
@@ -160,7 +163,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 ### How the hard parts would work
 
 - **Loading:** the car has a hoist. It can lower its hook anywhere on the line and lift one load at a time, slowly. At a station he builds a platform at car height from the floor and stair blocks, and loads at walking level.
-- **Slopes:** plain rail up to 15°. Toothed rail up to 40°, at double the steel. Steeper than that, the line must zigzag or go round.
+- **Slopes:** one kind of rail, up to 40°. Steeper than that, the line must zigzag or go round. The limit is there so that he has to find a route. (I dropped the second, toothed rail: it only copied real mines and added a part to make.)
 - **He must climb it first.** Each pylon is placed by hand, on the spot. So the first climb is always on foot, and the line is his reward. The car carries the parts for the next span to the end of the line.
 - **Signals:** unchanged. The game places them, one car per stretch between them.
 - **Junctions:** a piece of rail swings from one line to the other, on a pylon with a frame. It is slower and dearer than a ground switch, so there should be few. Two lines can cross without a junction, one above the other.
@@ -200,7 +203,7 @@ A vehicle is a **frame with slots**, like a gun. It has a level (1-8) and a rari
 | **Heater** | +6° for everyone aboard | Machines notice it from 60 m, not 40 m; more fuel |
 | **Cargo rack** | 4 logs or crates | Weight; the load can fall off if it tips |
 | **Gun mount** | Holds any gun, with its mods (section 4b). Costs a core. The driver fires only straight ahead; a passenger can turn it. | One of the few free slots; weight; three magazines at a time |
-| **Plating** | +100 health | 50 kg, so slower |
+| **Plating** | +100 health | Weight, so slower |
 | **Light** | Sees the ground at night | Machines see it too |
 | **Winch** | Pulls it up one steep bank, or out of a hole | Slow, and he must stand still |
 | **Snow blade** | Leaves a packed road behind it (crawler only) | Slow while down |
@@ -392,10 +395,11 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 ## 8. Not checked
 
 - How much of the map a sled can reach. This matters most, and the land tool could measure ground under 16° and 21°.
-- The monorail's 30° and 40° come from a mining supplier's article. The 2 m/s matches one real mine locomotive (7.2 km/h). Its other numbers are guesses.
+- All monorail numbers are guesses, chosen for the length of the ride and the work of building it. Too fast a ride could make the mountain feel small.
 - Three crawler numbers are guesses with no sum behind them: 4 m/s, about 25°, and 8 logs a night.
-- The fuel numbers follow real heat per kilogram (wood 1, coal about 2, oil about 3). The 70% pull on logs is my pick.
-- The driving numbers are simple sums of weight, drag and engine power. They show which way things go, not how it feels.
+- The fuel steps (logs 1, coal 2, oil 3 times the distance) are picked so each step is easy to feel and to count. The 70% pull on logs is picked so the swarm catches him uphill.
+- The speeds and slopes come out of one simple sum, so that load, snow and fuel all pull the same way. The sum is a tool, not a reason. If a number is not fun on the grey sled, change the number.
+- What must hold is the play: he outruns the swarm on the flat, not uphill on logs, and the mountain is climbed on foot first.
 - The -4° day is the director's first-clothes number, with no wind added.
 - Turret numbers (a quarter of the speed, 14 m, 3 magazines) are starting values. How many turrets make a siege boring is not tested; the siege simulator could show it.
 - The 40 m, 60 m, start times and health are guesses to try.
