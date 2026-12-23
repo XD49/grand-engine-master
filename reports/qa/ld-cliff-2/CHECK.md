@@ -1,5 +1,30 @@
 # Check: LD-CLIFF-2, what the cliff line must change to fit Art's kit
 
+**PASS WITH NOTES.** Third version (`dae27d9b4`). It agrees with Art's new pieces now, except for one width.
+
+Checked: the page, the new picture and the changed drawing script. I measured the notch in Art's models `Hand_A3` and `Hand_B3`.
+
+1. **The dip is not 3.5 m wide at the bottom.** Art's page gives 3.5 m without saying where. In the models that is the width halfway up:
+
+   | | Way A | Way B |
+   |---|---|---|
+   | At the bottom | about 2.2 m | about 2.5 m |
+   | Halfway up, 1 m deep | about 3.3 m | about 3.4 m |
+   | At the top | about 5 m | about 4.5 m |
+
+   Ground cut 3.5 m wide at full depth would show up to about 1 m of the bare back of the rock at one side. The page line "The dip" and the picture both need this.
+2. **The notch is not in the middle of the piece.** Its bottom lies about 0.5 m left of the middle on way A, and about 0.8 m right on way B, seen from the front. The page does not say so.
+3. **"No way on to the top" from Ledge_4b was tested with up to 2 m of snow,** with the ledges straight above each other and plain walls beside them. Deeper snow is not tested.
+
+Holds up:
+- The rock is at full height at the piece's edges. I measured 8.0 m at both sides of both pieces, so that rule is right. It was marked "not tested" in the message.
+- The burying rule, the two plain pieces, the cone sizes and the shelf depths match Art's models and my own tests.
+- The hand way counts do not change: the numbers did not move, and only the drawing script was changed.
+
+---
+
+## Older check: LD-CLIFF-2, what the cliff line must change to fit Art's kit
+
 **PASS.** Second version (`c80261005`). All six notes are worked in, and the new first fault holds.
 
 Checked: the changed page, the new picture, and `cliff_kit4.py`, which I read and ran again on seeds 1-3. It joins the pieces the way Art's page says (ART-CLIFF-2, "For the Level Designer and the coder", point 5).
