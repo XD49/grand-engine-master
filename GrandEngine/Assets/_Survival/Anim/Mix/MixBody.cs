@@ -703,7 +703,7 @@ namespace GE.Survival.AnimMix
             }
 
             // ---- aim ----
-            ActStep(dt); AimW = Mathf.MoveTowards(AimW, Aiming && Acting == ArmAct.None && !Dead && !AimLocked ? 1f : 0f, dt / Mathf.Max(0.02f, s.aimS));
+            ActStep(dt); AimW = Mathf.MoveTowards(AimW, Aiming && Acting == ArmAct.None && !Dead && !AimLocked ? 1f : 0f, dt / Mathf.Max(0.02f, reachT >= 0f && !tookIt ? Mathf.Max(s.aimS, s.reachAimS * 0.5f * reachFar) : s.aimS)); // ANIM-5: his hand is still on its way to the rifle: the aim comes with it (a hand went 19 cm in a frame)
             Anim.SetFloat(pAim, AimW);
             string wantAim = Crouched ? "CrouchAim" : "Aim";
             if (aimState != wantAim) { aimState = wantAim; Anim.CrossFadeInFixedTime(wantAim, 0.2f, 1); }

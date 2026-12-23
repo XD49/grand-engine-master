@@ -327,7 +327,7 @@ namespace GE.Survival.Playground.EditorTools
                 }
             }
             h.MixCopy.handsRun = true;
-            yield return Scramble(h, pick); yield return RealKeys(h, pick); yield return Walks(h, pick); yield return Jumps(h, pick); yield return JumpReach(h, pick); yield return JumpAcross(h, pick); yield return Facing(h, pick); yield return RifleHands(h, pick); yield return NearWall(h, pick); yield return Arms(h, pick);
+            yield return Scramble(h, pick); yield return RealKeys(h, pick); yield return Walks(h, pick); yield return Jumps(h, pick); yield return JumpReach(h, pick); yield return JumpAcross(h, pick); yield return Facing(h, pick); yield return RifleHands(h, pick); yield return NearWall(h, pick); yield return Exits(h, pick); yield return Arms(h, pick);
             // ---- 4. the outs on real shapes and a few blocks ----
             Log(""); Log("== 4. the cut and the let-go (asked from the given second on; taken as soon as offered) ==");
             foreach (var b in PlaygroundYard.Blocks) if (b.Row == 0 || (b.Row == 2 && !quick)) { int k = Mathf.RoundToInt((b.H - 0.4f) / 0.2f); if ((k == 2 || k == 5 || k == 9 || k == 13) && (all || ("out " + b.Name).Contains(pick))) outs.Add((b.Name, new Vector3(b.X, 0f, b.ZFront - 0.55f), Vector3.forward)); }

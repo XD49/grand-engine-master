@@ -8,10 +8,11 @@ namespace GE.Survival.AnimMix
     // (the swap, one moment), and brings it round to the front. The rifle's place and his arms are one thing, driven from here.
     public sealed partial class MixBody
     {
-        float relaxW, reachT = -1f, tookW, runArm; bool tookIt; Vector3 backP, tookP; Quaternion backQ = Quaternion.identity, tookQ = Quaternion.identity;
+        float relaxW, relaxFrom, reachFar = 1f, reachT = -1f, tookW, runArm; bool tookIt; Vector3 backP, tookP; Quaternion backQ = Quaternion.identity, tookQ = Quaternion.identity;
         Quaternion bArmL, bForeL, bHandL, bArmR, bForeR, bHandR; Vector3 dArmL, dForeL, dArmR, dForeR; bool haveRest;
         /// <summary>How far his arms hang instead of holding the rifle, 0 to 1; his hand is on its way to the rifle or back with it</summary>
-        public float RelaxW => relaxW; public bool Reaching => reachT >= 0f;
+        public float RelaxW => relaxW; public bool Reaching => reachT >= 0f; /// <summary>How far his hand was from the rifle when it set off, m</summary>
+        public float ReachM { get; private set; }
         bool OffWall => climb == null || climb.name == "climb crouch to stand rifle"; // the last clip of the gear climb's way over the edge: he stands up in it
         bool Kept => OffWall && !Dead && RifleOn && (!Aiming || ActStow || MoveAct.KnockedUntil > Time.time /* knocked down he takes nothing */) && !rolling && Time.time < StowKeepUntil;
 
@@ -28,14 +29,16 @@ namespace GE.Survival.AnimMix
         void RifleArms()
         {
             var s = Settings; float dt = Time.deltaTime; bool kept = Kept; if (!haveRest) return;
-            if (reachT < 0f && !kept && relaxW > 0.5f && stowW > 0.95f && climb == null && !exiting && !Dead && !rolling && RifleOn) { reachT = 0f; tookIt = false; }
+            // off every climb, also the quick ways out (his arms are not hanging yet: they go there while he reaches) and when he aims at once
+            if (reachT < 0f && !kept && stowW > 0.95f && climb == null && !handsOn && handsLayerW <= 0f && !Dead && !rolling && RifleOn) { reachT = 0f; tookIt = false; relaxFrom = relaxW; ReachM = Vector3.Distance(handR.position, chestB.TransformPoint(backP)); reachFar = Mathf.Clamp(ReachM / Mathf.Max(0.1f, s.reachFarM) + s.reachHigh * Mathf.Max(0f, handR.position.y - armR.position.y), exiting ? s.reachExit : 1f, 2.1f); /* from over his head it has further to go; while the way out still carries him the two add up */ }
             if (reachT >= 0f)
             {
                 if (climb != null || Dead || rolling || !RifleOn) reachT = -1f;
-                else { reachT += dt / Mathf.Max(0.05f, Aiming ? s.reachAimS : s.reachS); if (!tookIt && kept) reachT = -1f; else if (reachT >= 1f) reachT = -1f; }
+                else { reachT += dt / Mathf.Max(0.05f, (Aiming ? s.reachAimS : s.reachS) * (tookIt ? 1f : reachFar)); if (!tookIt && kept) reachT = -1f; else if (reachT >= 1f) reachT = -1f; }
             }
             if (reachT >= 0f && tookIt) relaxW = 1f - Mathf.SmoothStep(0f, 1f, (reachT - 0.5f) / 0.5f);
-            else if (reachT < 0f) relaxW = Mathf.MoveTowards(relaxW, kept ? 1f : 0f, dt / (kept ? Mathf.Max(0.05f, s.restArmS) : 0.15f));
+            else if (reachT >= 0f) relaxW = Mathf.Lerp(relaxFrom, 1f, Mathf.SmoothStep(0f, 1f, reachT / 0.5f));
+            else relaxW = Mathf.MoveTowards(relaxW, kept ? 1f : 0f, dt / (kept ? Mathf.Max(0.05f, s.restArmS) : 0.15f));
             if (relaxW > 0f) Hang((reachT >= 0f ? relaxW : Mathf.SmoothStep(0f, 1f, relaxW)) * (1f - Mathf.SmoothStep(0f, 1f, actClipW)));
             if (reachT < 0f) return;
             var rp = chestB.TransformPoint(backP); var rq = chestB.rotation * backQ;
