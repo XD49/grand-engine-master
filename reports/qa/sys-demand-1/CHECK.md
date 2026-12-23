@@ -1,5 +1,20 @@
 # Check: SYS-DEMAND-1, wood to coal to oil
 
+**PASS.** Second version (`37358a278`). Systems' part of all seven notes is fixed. It can go to the director.
+
+Checked: the page and the sheet.
+
+- **The first coal** comes home on foot with the sledge, now in SYS-VEHICLE-1 too.
+- **The sledge cannot carry a crate yet.** This is now weak point 5 on the page. The sheet does not show it.
+- **The sheet** now says what is decided, that the numbers are proposals, that the night's fuel is a guess, and that the kills will be lower in play.
+- **Still open, for the Level Designer:** LD-GEN-2 line 107 puts the first coal "one step out, on a sled road". It must be in reach on foot.
+
+For the director: the page's three questions.
+
+---
+
+## Earlier check
+
 **PASS WITH NOTES.** What is marked as decided is right, and the sums are right. Three pages disagree about how the first coal comes home.
 
 Checked: the page, the sheet and `sums.py` at `6d67a42ac`, against the decisions, SYS-VEHICLE-1, SYS-CARRY-1 and LD-GEN-2.

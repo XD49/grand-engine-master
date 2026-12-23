@@ -1,5 +1,20 @@
 # Check: SND-WATCH-1, what the Watcher sounds like
 
+**PASS.** Versions 2 and 3 (`f03fcd805`, `ac5268c20`). All nine notes are answered. Nothing blocks the wiring once a family is picked.
+
+Checked: all 33 files by meter, the page's table, and the wiring rows against `GazeRig.cs` at `58383656a`. I cannot listen.
+
+- **The loops are clean.** Held loops are exactly 8.000 s, search loops 12.000 s. The largest gap at the join is 0.031.
+- **The table is right** for length, peak, loudness and share of low sound.
+- **The new "found behind cover" clips** exist in all three families, 3.6 s each. They are not in the demos, and the page says so.
+- **The waiting and limit times are proposals,** not heard or tried. Sound told me so, but the page does not say it at the wiring table. Add that line.
+
+For the director: which family, A, B or C. He has not heard them.
+
+---
+
+## Earlier check
+
 **PASS WITH NOTES.** The three demos can go to the director. The loops must be cut again before a Coder wires them: most of them jump once in every round.
 
 Checked: the page at `079280663`, all 30 files by meter, the gaze code at `58383656a`, SYS-WATCH-1, and the nine source pages. I cannot listen, so nothing here is about how it sounds.

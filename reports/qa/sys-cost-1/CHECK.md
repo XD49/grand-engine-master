@@ -1,5 +1,21 @@
 # Check: SYS-COST-1, what each building costs
 
+**PASS.** Second version (`37358a278`). All five points are fixed, on the page and on the sheet. It can go to the director.
+
+Checked: the page, the sheet, and `sums.py`, which I ran again.
+
+- **The times are right:** one big tree 3.9 min. The hut takes 22, 11 or 8 min, which is 109, 57 or 41% of the light.
+- **The hut is for day two,** as decided on 22 December.
+- **6 logs** now also stands in SYS-CARRY-1 and SYS-VEHICLE-1.
+- **50 m to the trees** is named as a test distance. At 130 m it is 1.6 min more.
+- **New axes** are counted. Making them is not in the time, and the page says so. The sheet does not.
+
+For the director: the page's three questions.
+
+---
+
+## Earlier check
+
 **SEND BACK.** One number under every time on the page is wrong. The fix is small, and the main conclusion survives.
 
 Checked: the page, the sheet and `sums.py` at `345a3152e`, the code at `1e017d397`, the wood decisions and SYS-CARRY-1. I timed nothing.
