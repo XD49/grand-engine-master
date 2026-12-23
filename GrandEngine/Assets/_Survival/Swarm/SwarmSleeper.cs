@@ -46,6 +46,14 @@ namespace GE.Survival.Swarm
 
     public sealed class SwarmSleeper : MonoBehaviour
     {
+        // WATCH-PLAY-1 step 2 (Lead 12-24): the Watcher's raid. Off = today's raid. On: a beat is still seen and heard but makes no
+        // wave and no breaker (the RaidClock sends them once the gaze has found him); a pulled or dropped core is silent: no beat, no
+        // call, no pull of the swarm, no escape line.
+        public static bool WatcherRaid;
+        public static event System.Action<SwarmSleeper, Vector3, bool> Beat; // every beat, before any wave: the sleeper, where, is its fire lit
+        public static event System.Action<SwarmSleeper> Blasted;             // the core's last blast went off (once)
+        bool CorePulls => (Taken || Dropped) && !Escaped && !WatcherRaid;    // the swarm answers the core itself, off its sleeper
+        bool claimedSwitch;
         public SleeperSettings settings = new SleeperSettings();
         public bool layFire = true; // lay a fire (kindling, sticks, split logs) at the spot and a log pile beside it, unlit
         public float Thaw { get; private set; }           // 0..1
@@ -76,7 +84,7 @@ namespace GE.Survival.Swarm
         // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play:
         // the last wave's cueUntil held the next Play's first cues back
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; }
+        static void ResetStatics() { All.Clear(); claimant = null; baseBlocked = null; blockRig = null; cueUntil = -99f; WaveHorn = BoomAlt = false; GateTake = GateBlastOff = false; WatcherRaid = false; Beat = null; Blasted = null; }
         void OnEnable() { if (!All.Contains(this)) All.Add(this); Swarm5(); }
         // SWARM-5: a scene saved with the old defaults (200 alive, 600 in all, waves 4-40, groups of 12) gets the new ones; a value
         // someone set by hand stays (the scene file is not touched)
@@ -91,17 +99,18 @@ namespace GE.Survival.Swarm
         public bool Leads => claimant == this;
         // SIEGE-DEATH: where the breakers go back to when they lose him: the leading (lit, thawing) sleeper's fire spot
         // CORE-DROP: they sit on the dropped core and leave him be unless he comes this near it (no death loop at a wake spot near it)
-        public static bool Guarding(Vector3 me) { var l = Leader(); if (!l || !l.Dropped || l.Escaped) return false; var d = me - l.DropAt; d.y = 0f; return d.magnitude > l.settings.dropGuardM; }
-        public static Vector3? LitSite() { var l = Leader(); return l ? (l.Dropped ? l.DropAt : l.FireSpot) : (Vector3?)null; }
+        public static bool Guarding(Vector3 me) { var l = Leader(); if (!l || !l.Dropped || l.Escaped) return false; if (WatcherRaid) return false; var d = me - l.DropAt; d.y = 0f; return d.magnitude > l.settings.dropGuardM; }
+        public static Vector3? LitSite() { var l = Leader(); return l ? (l.Dropped && !WatcherRaid ? l.DropAt : l.FireSpot) : (Vector3?)null; }
         static SwarmSleeper Leader()
         {
+            if (WatcherRaid && RaidClock.I && RaidClock.I.Running && RaidClock.I.Source && RaidClock.I.Source.setUp) return RaidClock.I.Source; // the raid's own place leads while it runs
             SwarmSleeper best = null; float bt = 0f;
-            foreach (var s in All) { if (!s.setUp) continue; if ((s.Taken || s.Dropped) && !s.Escaped) return s; if (s.Thaw > bt) { bt = s.Thaw; best = s; } }
+            foreach (var s in All) { if (!s.setUp) continue; if (s.CorePulls) return s; if (s.Thaw > bt) { bt = s.Thaw; best = s; } }
             return best;
         }
         void Claim()
         {
-            claimant = this; rig.SetSite(Dropped ? DropAt : transform.position); rig.FollowPlayer = Taken && !Escaped; rig.Target = Dropped ? DropAt : FireSpot;
+            claimant = this; claimedSwitch = WatcherRaid; bool dropped = Dropped && !WatcherRaid; rig.SetSite(dropped ? DropAt : transform.position); rig.FollowPlayer = Taken && !Escaped && !WatcherRaid; rig.Target = dropped ? DropAt : FireSpot;
         }
         public bool Blocks(Vector3 p) => Inside(p.x, p.z); // MOVE-1: the breaker crashes into it
         bool Inside(float x, float z)
@@ -183,7 +192,7 @@ namespace GE.Survival.Swarm
             Find(); if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
             var S = settings; float now = Time.time, dt = Time.deltaTime; var pl = rig.Host.Player.transform;
             if (!setUp) Arm();
-            { var ld = Leader(); if (ld == this && claimant != this) Claim(); }
+            { var ld = Leader(); if (ld == this && (claimant != this || claimedSwitch != WatcherRaid)) Claim(); }
             // lay it once; again if the wood fire was set up anew (a new piece pool loses the laid fire: seen in the gate 12-19)
             if (layFire && fire && fire.Ready && (!laid || laidW != fire.W)) { laid = true; laidW = fire.W; laidSet.Clear(); LayFire(); }
             if (Taken && !Escaped && cbody && cbody.Dying) Drop(pl.position); // he fell with it
@@ -204,7 +213,7 @@ namespace GE.Survival.Swarm
         {
             var S = settings;
             {
-                setUp = true; blockedSet = true;
+                setUp = true; blockedSet = true; RaidClock.Ensure();
                 if (blockRig != rig) { blockRig = rig; var prev = rig.Blocked; baseBlocked = prev; } // what blocked the flow before any sleeper (kept once)
                 var b0 = baseBlocked; rig.Blocked = (x, z) => { foreach (var s in All) if (s.setUp && s.Inside(x, z)) return true; return b0 != null && b0(x, z); };
                 if (claimant == null || claimant == this || !claimant.isActiveAndEnabled) Claim();
@@ -228,7 +237,7 @@ namespace GE.Survival.Swarm
             // ---- pulses ----
             if (!Escaped)
             {
-                bool go = Taken || Dropped || (Thaw >= S.pulseFrom && FireLit); // the fire out: the pulses (and so the waves) stop with it
+                bool go = CorePulls || (!Taken && !Dropped && Thaw >= S.pulseFrom && FireLit); // the fire out: the pulses (and so the waves) stop with it
                 if (!go) nextPulse = -1f;
                 if (go && nextPulse < 0f) nextPulse = now;
                 bool quiet = Quiet(now); if (!quiet && quietLog) { quietLog = false; Debug.Log($"SLEEPER the quiet after the blast is over ({S.blastQuietS:0.0} s): the pulses go on"); }
@@ -239,7 +248,7 @@ namespace GE.Survival.Swarm
             // ---- the take ----
             if ((Thawed || Dropped) && !Taken && !(cbody && cbody.Dying)) TakeIt(pl);
             // ---- carried: the escape line ----
-            if (Taken && !Escaped) { var d = pl.position - transform.position; d.y = 0f; if (d.magnitude >= S.escapeM) Escape(); }
+            if (Taken && !Escaped && !WatcherRaid) { var d = pl.position - transform.position; d.y = 0f; if (d.magnitude >= S.escapeM) Escape(); }
             // ---- seen: the core's glow (brighter with the thaw), the flash of a pulse ----
             flash = Mathf.Max(0f, flash - dt / 0.8f);
             float asleep = Taken || Dropped || FireLit ? 1f : 0f; // the fire out: the core's glow goes out with it (the thaw kept)
@@ -260,6 +269,7 @@ namespace GE.Survival.Swarm
         {
             var S = settings; Pulses++; PulseTimes.Add(Time.time); flash = 1f;
             var at = Taken ? pl.position : Dropped ? DropAt : transform.position; at.y = rig.Host.Ground.SurfaceHeight(at.x, at.z) + 0.25f;
+            Beat?.Invoke(this, at, FireLit);
             rings.Add((Time.time, at));
             // heard: the knock and the whine, 3D near, flat (and quieter) far, so the far player still hears it call
             var src = Taken ? pl.position + Vector3.up : core.position; /* dropped: the core on the snow */ float far = Vector3.Distance(src, rig.Host.Camera ? rig.Host.Camera.transform.position : pl.position);
@@ -267,6 +277,7 @@ namespace GE.Survival.Swarm
             else { float v = Mathf.Lerp(0.8f, 0.25f, Mathf.InverseLerp(40f, 160f, far)); Sfx.Play2D("core_pulse_knock", v, 0.9f); Sfx.Play2D("core_whine_rise", v * 0.5f, 0.9f + 0.25f * Thaw); }
             int wave = 0;
             if (Taken) { if (life) life.Call(pl.position, S.callM); }
+            else if (WatcherRaid) { } // the beat only calls the Watcher: the raid clock sends the machines
             else if (Dropped) { } // no call to him and no wave: they are already gathering on the core
             else
             {
@@ -282,45 +293,24 @@ namespace GE.Survival.Swarm
         // several sides at once); clumps and lines by turns
         // FIRST-RAID-1b (Lead 12-20): a cue where a wave comes from (Sound's wave_cue_legs; the horn behind the Alt+T switch); one at a time
         public static bool WaveHorn; static float cueUntil = -99f; public int Cues { get; private set; } // read-out (gates)
-        void Cue(Vector3 at) { if (Time.time < cueUntil) return; cueUntil = Time.time + 8f; Cues++; Sfx.Play(WaveHorn ? "wave_cue_horn" : "wave_cue_legs", at + Vector3.up, 1f); }
+        void Cue(Vector3 at) { if (Time.time < cueUntil) return; Cues++; CueAt(at); }
         int SpawnWave(int n, Vector3 player)
         {
-            var S = settings; int groups = Mathf.Max(1, Mathf.CeilToInt(n / (float)Mathf.Max(1, S.groupMax))), sides = Mathf.Clamp(groups, 1, Mathf.Max(1, S.sidesMax));
-            float a0 = Random.value * 360f; int made = 0, left = n;
-            for (int gi = 0; gi < groups; gi++)
-            {
-                int size = Mathf.CeilToInt(left / (float)(groups - gi)); left -= size;
-                float side = a0 + (gi % sides) * 360f / sides + Random.Range(-18f, 18f), extra = (gi / sides) * 7f; // more groups on one side come from further back
-                var p = Spot(side, extra, player); if (p == null) continue;
-                made += rig.SpawnGroup(p.Value, FireSpot - p.Value, size, (Pulses + gi) % 3 == 0 ? SwarmRig.Shape.Line : SwarmRig.Shape.Clump);
-                if (gi == 0) Cue(p.Value);
-            }
+            int made = SwarmWaves.Send(rig, settings, transform.position, FireSpot, n, player, Pulses, Cue);
             Spawned += made; return made;
-        }
-        // an open reachable spot spawnM out round the sleeper near this bearing, not near the player
-        Vector3? Spot(float bearingDeg, float extraM, Vector3 player)
-        {
-            var S = settings; var g = rig.Host.Ground;
-            for (int tries = 0; tries < 16; tries++)
-            {
-                float a = (bearingDeg + (tries == 0 ? 0f : Random.Range(-40f, 40f) * (1f + tries / 8f))) * Mathf.Deg2Rad, r = Random.Range(S.spawnM.x, S.spawnM.y) + extraM;
-                var p = transform.position + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r;
-                if (!g.Contains(p.x, p.z) || !rig.Reachable(p)) continue;
-                var dp = p - player; dp.y = 0f; if (dp.magnitude < S.notNearPlayerM) continue;
-                p.y = g.SurfaceHeight(p.x, p.z); return p;
-            }
-            return null;
         }
         void SpawnBreaker(Vector3 player)
         {
-            var p = Spot(Random.value * 360f, 8f, player); if (p == null) return;
+            var p = SwarmWaves.Spot(rig, settings, transform.position, Random.value * 360f, 8f, player); if (p == null) return;
             SwarmBreaker.Make(p.Value, player - p.Value); Breakers++; Debug.Log($"SLEEPER a wall breaker comes ({SwarmBreaker.All.Count + 1} alive)");
         }
+        // the raid clock's waves carry the same cue
+        internal static void CueAt(Vector3 at) { if (Time.time < cueUntil) return; cueUntil = Time.time + 8f; Sfx.Play(WaveHorn ? "wave_cue_horn" : "wave_cue_legs", at + Vector3.up, 1f); }
         // gates: freeze it again (the thaw, the ice, the core back in its window; the counts from zero)
         public void Refreeze()
         {
             if (Dropped || core.parent != transform) { core.SetParent(transform, false); if (coreHomeSet) core.localPosition = coreHome; core.localRotation = Quaternion.identity; }
-            Dropped = false; Drops = 0;
+            Dropped = false; Drops = 0; if (RaidClock.I) RaidClock.I.Forget(this);
             Thaw = 0f; Taken = false; Escaped = false; Pulses = 0; Spawned = 0; MaxAliveSeen = 0; Breakers = 0; nextPulse = -1f; flash = 0f; TakenT = -1f; ThawT = -1f; BlastT = -1f; FirstBackS = -1f;
             PulseTimes.Clear(); WaveSizes.Clear(); rings.Clear(); if (carried) Destroy(carried.gameObject); carried = null;
             core.gameObject.SetActive(true); ice.gameObject.SetActive(true); Ice(); if (life) life.Lost = false; if (Leads) { rig.FollowPlayer = false; rig.Target = FireSpot; }
@@ -350,7 +340,7 @@ namespace GE.Survival.Swarm
             carried.SetParent(pl, false); carried.localPosition = new Vector3(0f, 1.25f, -0.32f); carried.localScale = Vector3.one * 0.32f;
             carried.GetComponent<Renderer>().sharedMaterial = Lit(new Color(0.35f, 0.2f, 0.12f), coreGlow * 1.5f, 0.6f);
             var l = new GameObject("carried core light").AddComponent<Light>(); l.transform.SetParent(carried, false); l.type = LightType.Point; l.color = coreGlow; l.range = 6f; l.intensity = 0.4f; l.shadows = LightShadows.None;
-            Claim(); rig.FollowPlayer = true; // the swarm's flow now leads to him (this sleeper leads now)
+            Claim(); rig.FollowPlayer = !WatcherRaid; // the swarm's flow now leads to him (this sleeper leads now)
             Debug.Log($"SLEEPER core taken{(ThawT > 0f ? $" {Time.time - ThawT:0.0} s after the thaw" : "")}{(inPack ? " into the pack" : " (no inventory row yet: carried flag only)")}");
         }
         void Escape()
@@ -384,6 +374,7 @@ namespace GE.Survival.Swarm
         {
             var S = settings; var c = transform.position; var g = rig && rig.Host != null ? rig.Host.Ground : null; if (g != null) c.y = g.SurfaceHeight(c.x, c.z) + 0.25f;
             BlastT = Time.time; quietLog = S.blastQuietS > 0f; blastAt = c; BlastKilled = 0; BlastThrown = 0; BlastBreakers = 0; flash = 1.6f;
+            if (RaidClock.I) RaidClock.I.Hold(S.blastQuietS); // no new wave from the Watcher's raid either
             float k2 = S.blastKillM * S.blastKillM, p2 = S.blastPushM * S.blastPushM;
             if (rig) for (int k = 0; k < rig.Count; k++)
             {
@@ -408,6 +399,7 @@ namespace GE.Survival.Swarm
             // the view shakes (he is not hurt): hardest inside the push ring, none past 60 m
             shakeK0 = Mathf.Lerp(1f, 0f, Mathf.InverseLerp(S.blastPushM, 60f, far)); if (!gun) gun = FindAnyObjectByType<GE.Survival.Loop.GunPlay.LoopGun>();
             Debug.Log($"SLEEPER last pulse blast: killed {BlastKilled} within {S.blastKillM:0} m, threw {BlastThrown} out to {S.blastPushM:0} m back {S.blastThrowM:0} m (down {S.blastDownS:0.0} s), breakers thrown {BlastBreakers}; {rig?.Alive} alive after");
+            Blasted?.Invoke(this);
         }
         void AfterThaw(float now)
         {

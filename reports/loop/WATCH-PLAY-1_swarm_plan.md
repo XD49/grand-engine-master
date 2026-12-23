@@ -13,6 +13,6 @@ Coder (raider), 24 Dec 2026. Plan only, no code written. Size: step 2 is medium,
 9. **Two new orders for a machine:** "go to where the eye last saw him", and "leave": walk away and be gone after 90 s. The second does not exist today.
 10. **The scene-name trap.** `FirstRaid` starts only in a scene called `Survival_SiegePlay`. A copy loses the raid without an error. So: a switch in the same scene, off by default, and a gate line that fails when the siege scene has no first raid. Before the switch lands, all old siege checks must pass with it off.
 
-**One decision needed:** should this version leave out the base raid (Systems' page), or include it (the Lead's question)? I suggest leaving it out: it is the only thing that needs the second window.
+**Decided by the director (12-23), so it is in the plan:** a raid called at the base still hits the base if he escapes. Step 3b, after the chase: the clock runs its table to the end at the base, and the base keeps its own window (points 7 and 8). Only the order is mine: steps 2 and 3 work with one window, so they come first.
 
 **Start:** after ONE-1 puts the new character in the siege scene.

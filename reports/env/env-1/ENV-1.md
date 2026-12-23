@@ -33,6 +33,7 @@ Every number here is in the files in [gates/](gates/). The bots look only for bu
 
 - **Why it changed:** 20 machines walk spread out. River ice of 15 cm holds 13 of them and breaks under 14. 14 never stood on one 6 m patch.
 - **Measured:** at 6 m it broke in 0 of 8 crossings. At 8 m it broke in 8 of 8 in that run (`patch_6m_against_8m.txt`).
+- **That run ends "GATE FAILED":** he was stuck in one hole, and in line 5 a breaker did not get through. Only its 6 m and 8 m counts are used here. The final gate is clean: 48 holes, nobody stuck, 8 of 8 broke.
 - **It is a start value.** The slider "Weights add up across, m" goes from 2 to 12.
 - **SYS-ENV-1 still says 2 m** and "14 bodies on one patch". Systems should correct it.
 
@@ -60,7 +61,9 @@ Every number here is in the files in [gates/](gates/). The bots look only for bu
 - The first crack of a Play also read its sound from the disk (5 to 8 ms). It is now read at the start.
 - **Now:** 5.8, 7.1 and 5.6 ms in three full runs. Before the slab change, two long runs had 20 and 12 ms. Long runs meet more bad moments, so the gain is likely, not proved.
 
-**The one frame of 414 ms.** It is still there: others of up to 446 ms came in later runs.
+**The one frame of 414 ms.** It is still there: others of up to 446 ms came in later runs. The cause is not proved. Coder 4 has one of 437.9 ms with 375.9 ms counted as snow work; it is not known if it is the same.
+
+**Before any ice still is sent on,** write on the picture: old body, old screen text, not the game.
 - In all of them the ice and the swarm together took under 2 ms.
 - In one, physics took 322 ms. In most, no single part was named.
 - They come and go. Three full runs on almost the same code had 12, 0 and 13 frames over 50 ms.

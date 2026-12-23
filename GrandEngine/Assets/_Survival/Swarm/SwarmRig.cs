@@ -147,6 +147,7 @@ namespace GE.Survival.Swarm
             Died?.Invoke(k, Pos[k]);
             Corpse(k);
         }
+        public void Remove(int k) { if (k < 0 || k >= Count || alive[k] == 0) return; PileLeave(k, true); alive[k] = 0; Alive--; } // taken away: no corpse, no scrap, no kill
         public event System.Action<int, Vector3> Died; // agent, where (SwarmLife: scrap drops, a dragged piece let go)
         public void Clear() { piles.Clear(); for (int i = 0; i < Max; i++) PileReset(i); for (int i = 0; i < Count; i++) alive[i] = 0; Count = 0; Alive = 0; corpseN = 0; debrisN = 0; }
         public bool IsAlive(int k) => k >= 0 && k < Count && alive[k] != 0;
@@ -310,6 +311,7 @@ namespace GE.Survival.Swarm
         Vector2 FlowOf(int k) { var f = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; return f.Ready ? f.Dir[Idx(Pos[k])] : Vector2.zero; }
         public Vector2 FlowAt(Vector3 p) => main != null && main.Ready ? main.Dir[Idx(p)] : Vector2.zero;
         public string FlowNote(int k) { var f = Doing[k] == Mode.Chase && !FollowPlayer ? toPlayer : main; if (!InWindow(Pos[k])) return "off window"; int i = Idx(Pos[k]); return $"{Doing[k]} {(f == main ? "main" : "toPlayer")} ready {f.Ready} cost {(f.Ready ? f.Cost[i] : -1)} wall {wall[i]} open {open[i]}"; } // gates
+        public bool FlowReady => main != null && main.Ready; // a wave can be placed (Reachable answers)
         public bool Reachable(Vector3 p) => main != null && main.Ready && InWindow(p) && main.Cost[Idx(p)] != int.MaxValue; // the flow to the target reaches here
         public bool WallAt(Vector3 p) => wall != null && InWindow(p) && wall[Idx(p)] != 0;
 
