@@ -25,7 +25,7 @@ R(30,y,1050,y+294,TILE); T(56,y+12,"The risks",32,RED,True); y+=60
 bl(("Getting free is slower now: 30 to 100 s.","If hiding means sitting still, it is dull.","If he cannot tell he is in the wide light, it is unfair.","A base hit after a clean escape can feel unfair.","Flashbangs can feed themselves: a quarter core saves a core."),dot=RED); y+=40
 H1("Decided")
 R(30,y,1050,y+26+10*44,TILE); y+=14
-bl(("The beat only starts it. Then the core plays no part.","Found: the Watcher follows him, and the raid keeps coming.","It keeps coming even after the fire is gone.","He gets free by letting wanted run down.","A blizzard and trees help hide him. Fog in the light does not.","The flashbang breaks the gaze. He carries two at most.","A raid called at home still hits home, even if he escapes.","He reads it from the light, the scouts and the sound.","The light is white: wide to search, small on lock-on.","The world dims only while the gaze is on him."),COLD); y+=36
+bl(("The beat only starts it. Then the core plays no part.","Found: the Watcher follows him, and the raid keeps coming.","It keeps coming even after the fire is gone.","He gets free by letting wanted run down.","A blizzard and trees help hide him. Fog in the light does not.","The flashbang breaks the gaze. He carries two at most.","A raid called at home still hits home, even if he escapes.","He reads it from the light, the scouts and the sound.","The light is white only: wide to search, small on lock-on.","The world dims only while the gaze is on him."),COLD); y+=36
 H1("The chain")
 def panel(n,head,say,brk,draw):
     global y
@@ -85,7 +85,6 @@ for i,(h,t,c) in enumerate((("Found","Small white light on him. The world dims. 
     if i==2: L([(ex,ey),(x+320,y+66)],3,DIM); man(x+256,y+134,COLD)
     eye(ex,ey,12); T(x+20,y+150,h,31,c,True); P(x+20,y+194,t,27,296)
 y+=358
-y=P(40,y,"To test, not decided: on lock-on the light turns from white to orange, with a strong sound.",28,1000,DIM)+16
 R(30,y,1050,y+150,TILE); T(56,y+12,"Only if that fails: one small mark on the right",31,INK,True)
 cy=y+98
 eye(100,cy,14); T(136,cy-20,"found",28)

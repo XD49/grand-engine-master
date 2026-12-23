@@ -37,7 +37,7 @@ Size: S = small, M = medium, L = the biggest piece. The director can play after 
 - An eye point high up, 2.2 km from the field and about 1000 m up. The present beam runs from it to the light on the snow. No body.
 - Six states: **wandering, turning, locked, lost, searching, blind.** Lost = the 5 s on the old spot.
 - **White. 160 m wide in every state but locked and lost. There it is 12 m.** The world dims in locked only.
-- One switch for the test: on lock-on, white turns to orange with a strong sound. Off at first.
+- Lock-on is told by the small light, the sound and the dimming. The colour never changes.
 - A test key that calls it to where he stands.
 
 **Done when:**
@@ -115,7 +115,6 @@ All on the test panel, in one group, saved with the panel's own save.
 | | Settle time, s | 5 | 0 to 15 |
 | | Light width when locked, m | 12 (decided) | 6 to 120 |
 | | Light width when searching, m | 160 (decided) | 12 to 240 |
-| | Orange and a strong sound on lock-on | off | off / on |
 | | World dims by, when locked | 0.45 (Coder 2's) | 0 to 0.9 |
 | | Follow speed, m a second | 2.3 | 1 to 5 |
 | | Stays on the lost spot, s | 5 | 0 to 15 |

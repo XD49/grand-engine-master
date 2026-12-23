@@ -19,10 +19,8 @@ What this reading changes: the old "15 seconds out of sight and you are free" is
 6. **The flashbang** is the tool that breaks the gaze lock. **He carries two at most.**
 7. **A raid called at his base still hits the base, even if he escapes.** Escaping saves him, not his walls.
 8. **Wanted is shown first by the beam, the scouts and sound.** A small plain mark is only the fallback.
-9. **The light is white.** While it searches it keeps the approved size, 160 m. Only on lock-on it narrows to 6 m radius on him.
+9. **The light is white only.** It never changes colour. While it searches it keeps the approved size, 160 m. Only on lock-on it narrows to 6 m radius on him.
 10. **The world dims only while the gaze is on him.** It fades in and out, and it is a sign that he is found.
-
-**To test, not decided:** on lock-on the light turns from white to orange, with a strong sound.
 
 Everything else on this page is a proposal, and so is every number.
 
@@ -164,7 +162,7 @@ One core makes about 4 (decided).
 | **Not seen** | Off him. It opens wide and searches near by. The world is bright again. | The tone sinks step by step | Machines go to where it last saw him |
 | **Free** | Swings away to the far land | One low release, then wind | No new wave |
 
-**To test:** the change from white to orange, with a strong sound, at the moment of lock-on. Off at first, so he can compare.
+**Lock-on is told by three things:** the small 12 m light, the sound and the dimming.
 
 The beam itself is never switched off, because he asked to see it all the time.
 
