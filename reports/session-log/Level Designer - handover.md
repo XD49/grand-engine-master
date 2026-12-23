@@ -105,3 +105,10 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - If both are built, rocks are placed after the cliffs, so the rock numbers must be run again.
 - Older job with the same name LD-ROCK-1 = the three climbing rocks (70ec6ef08).
 - Questions for the director stand at the end of both pages.
+
+## 2026-12-24 Correction pass (374f0870f)
+- LD-ROCK-1 v2: groups are Lone rock (B + low), Two stones (C + E + low), Long wall (A + D). Only A, B or C lead. Hidden 9 / 11 / 16 m2, measured on the real models by rock_groups.py (Blender). Long side to the Watcher, within 30 degrees.
+- Way home: 45 m now needs 6 / 6 / 5 added groups, not 3-4. They stand 21-40 m apart and break the 62 m spacing there. With 3-4 groups the runs are 45 / 50 / 51 m.
+- First coal: on foot with the sledge, below the first cliff line (cliff_coal.py). Seed 2 has no such ground at the cliff's foot.
+- LD-GEN-2 step 1 points to LD-ROCK-1. LD-CRASH-4: random raid side today, no hand-placed rock.
+- Run: LDGEN2_DATA must point at the dump.cs output; it lives in a scratch folder and can be made again.
