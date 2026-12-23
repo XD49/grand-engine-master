@@ -8,7 +8,7 @@
 
 1. **Coal mining is not designed.** Until it is, wood's weakness only punishes him.
 2. **The third material is my choice.** The director said "coal or better". He has not named what is better. I use oil.
-3. **At home, wood does not fall short much.** A fire needs about two feedings a night, as approved to try. So coal at home is a comfort, not a need (decided, 24 Dec).
+3. **At home, wood does not fall short much.** The plan is about two feedings a night, as approved to try. In the code a log burns 50 minutes, so today it is one (SYS-COAL-1). So coal at home is a comfort, not a need (decided, 24 Dec).
 4. **Coal falls short only late,** when he owns a crawler. Until then nothing pushes him past coal.
 5. **The sledge cannot carry a crate today.** It takes logs only. The first coal needs that change.
 6. **Oil can run out.** It is only found, not made. A steady source needs automation, which is not designed.
@@ -19,14 +19,13 @@
 
 | | Wood | Coal | Oil |
 |---|---|---|---|
-| **Campfire** | Lights and feeds every fire | A few lumps burn longer (no number yet) | Not for a campfire |
-| Home heater | None. The open fire: about two feedings a night | Burns until morning on one filling | Not needed |
+| **Campfire** | Lights and feeds every fire | 5 lumps hold a bed of embers for one night. Wood still gives the warmth (proposed, SYS-COAL-1) | Not for a campfire |
 | **Turret on fuel** | Half speed. 4 logs a night, one refill in the fight | Its full own speed. 1 crate a night | Its full own speed. 15 min a can |
 | **Vehicle engine** | 70% pull. Sled goes 2 km a log | Full pull. 4 km a crate | Full pull. 6 km a can, starts in 5 s |
 | **Where it falls short, on purpose** | **The turret cannot hold the night.** Uphill, the swarm catches a loaded sled | **The far trip eats the cargo.** To the edge of the land and back, a crawler burns all 12 of its loads | **It burns if the tank is hit,** and the cans run out |
 | **How he sees it** | Weak flame on the turret, "Weak fuel" | A rack full of fuel, with no room for loot | Few cans, and fire when hit |
 | **What he goes to find** | A pickaxe, then dark bands in rock faces, farther and higher | Cans in wrecks and dead machines | A steady source: automation |
-| **The job it keeps** | Lights every fire. Builds walls | Runs the home: turrets, heater, short trips | Far trips. A fire weapon |
+| **The job it keeps** | Lights every fire. Builds walls | Runs the turrets and short trips. Keeps the home fire alive | Far trips. A fire weapon |
 
 **A turret's own speed** is a quarter of the gun's speed in his hands (decided, 12-23). Logs halve that again.
 
@@ -76,5 +75,5 @@ So coal is right for the middle of the land, and oil opens the edge.
 ## 6. Questions for the director
 
 1. **Is oil the material after coal?** My pick: yes. He already wanted oil as a fire weapon, so one thing gets two uses.
-2. **Should coal fall short on distance, and not at home?** My pick: yes. Home gets calm with coal, and the push points outward.
+2. **Should coal fall short on distance, and not at home?** My pick: yes. At home coal is only a comfort, and the push points outward.
 3. **Does the first turret wait until coal can be mined?** My pick: yes. A weak turret with no answer in reach only feels broken.

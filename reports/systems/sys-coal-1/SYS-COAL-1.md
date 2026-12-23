@@ -1,0 +1,98 @@
+# SYS-COAL-1: coal at home, as a comfort only
+
+Systems, 24 Dec 2026. A proposal, for the director through the Lead. Picture: `SYS-COAL-1_sheet.png`. Sums: `sums.py`. Nothing here was run in Unity.
+
+**The rule in one sentence:** coal keeps the fire alive, wood keeps him warm.
+
+**Decided, 24 Dec:** fires at home may burn coal, as a comfort only. **On record from the Lead:** a coal heater can end the night feeding, and that feeding is the tension the director approved to try.
+
+## 1. Weak points first
+
+1. **The night feeding is already gone in the game, before any coal.** A log flames about 50 minutes in shelter, and the night is 10. He lays logs at dusk and is done. So coal is not the real danger to the tension. The log is.
+2. **The coal rule only means something if logs burn shorter.** Question 1 asks for that. If the answer is no, coal at home gives nothing he can feel.
+3. **Shorter logs go against a wish on record.** The code makes wood last three times longer and names the director, 17 Dec. I found no quote. It would also cost wood: about 4 logs a night for one fire, two thirds of a big tree.
+4. **Every comfort takes some fear away.** With coal, one missed feeding no longer hurts him. That is the comfort, and also its price.
+5. **It is a small gift for a new material.** The big reasons for coal stay the turret and the engines.
+6. **I counted a calm, closed hut.** Wind and a blizzard were not counted. Both make every number harder.
+
+## 2. What wood does today
+
+From the fire's own rule in the code. The night lasts 10 minutes.
+
+| Piece | Flames in shelter | Flames in the night wind, 6 m/s | Feedings in a night, in shelter |
+|---|---|---|---|
+| Wreck piece, 1.8 cm | 3.1 min | 1.3 min | 5 to 6 trips, as decided for the crash night |
+| Stick, 2 cm | 3.7 min | 1.5 min | about 3 |
+| **Log, 10 cm** | **50 min** | 20 min | **0 after dusk** |
+| Round, 25 cm | 3.5 hours | 1.4 hours | 0 |
+
+- **Where the "two feedings a night" came from:** the plan of 11 Dec, a big round each 7 minutes. The code has moved on since. My pages SYS-VEHICLE-1 and SYS-DEMAND-1 repeated the old plan as if it were true. I have corrected them.
+- **One log alone does not hold a fire.** It takes two or more. So one feeding means two logs.
+
+## 3. First, wood: a log should last 7 minutes
+
+**My proposal:** a log flames 7 minutes, so the night asks for two feedings: at dusk, and once in the dark.
+
+| Piece | Today | Proposed |
+|---|---|---|
+| Wreck piece | 3.1 min | 3.1 min. The crash night does not change |
+| Stick | 3.7 min | 3.3 min |
+| **Log** | **50 min** | **7 min** |
+| Round | 3.5 hours | 10.5 min |
+
+- Thicker wood still burns longer, only not by so much. It is two settings of the fire: `lifeS` 120 to 234, `lifePow` 1.6 to 0.46.
+- **What is less true to life:** a real log outlasts a stick by far more.
+- **A side effect:** crash fires made of logs would also burn down in minutes. Coder 3 must check them.
+
+## 4. Then, coal: it holds the fire
+
+1. **Coal does not light by itself.** He lays it on burning wood.
+2. **5 loose lumps hold a bed for one night.** That is one place in the pack, weight 50. More lumps do nothing.
+3. **The bed gives +4 degrees.** A good wood fire gives +17.
+4. **A log laid on the bed catches** within 30 seconds. No match, no kindling. That is already the game's rule for hot embers.
+5. **No new building.** Coal goes on the fire he has.
+6. **Not on the crash night.** There is no coal yet.
+
+**What one mistake costs him**, in made clothes, in a closed hut, with 7-minute logs:
+
+| | Wood only | With a coal bed |
+|---|---|---|
+| **Fed at dusk and once more** | Warm all night | The same |
+| **The second feeding comes 1 min late** | Nothing lost | Nothing lost |
+| **The second feeding is missed** | Warmth is empty, 31 health lost by dawn | He shivers at dawn. No health lost |
+| **No wood at all that night** | Dead after 6.3 min | Alive at dawn with 44 health |
+
+At the coldest hour he feels +9 at a good fire, -4 at a coal bed, and -8 with no fire.
+
+So a man with coal still gets up for wood. If he does not, he has a bad night, but he keeps his fire.
+
+## 5. The other ways I looked at
+
+| Coal does this | Feedings left in the night | Why not |
+|---|---|---|
+| Burns hot until morning (my first idea) | 0 | The Lead's worry, exactly |
+| Burns twice as long as wood | 0 | 14 minutes is already longer than the night |
+| Burns hotter, as long as wood | 1 | A good fire already warms him. He would not feel it |
+| **Holds a small bed (my pick)** | **1** | Its cost: one mistake is forgiven |
+
+**The limit to remember:** anything at home that gives full heat for more than 10 minutes ends the night feeding.
+
+## 6. What it means for the rest
+
+- **The turret stays the reason for coal.** It burns a crate of 20 lumps a night. The bed takes 5.
+- **On coal, the turret needs no refill at night.** Then the fire is the only thing he still has to feed in the dark. That is a reason to keep it.
+- **Wood stays in use to the end.** Every night needs logs, also in a rich home.
+- **Machines:** a coal bed is a small fire, and they notice it as one. No special rule.
+- **When the feeding may end:** later, when a machine at home does it for him. That belongs to automation, which is not designed.
+
+## 7. Not verified
+
+- The burn times come from the code's formula. They fit two tests: Coder 2's table of split logs, and Coder 3's wreck wood. Nobody has timed a log in the camp itself.
+- The night's cold follows the game's curve from -4 to -14, and clothes give +6. The hut is taken as free of wind.
+- The +4, the 5 lumps and the 7 minutes are first tries.
+- Whether getting up once in the night is fun. The director approved it only to try.
+
+## 8. Questions for the director
+
+1. **Should a log burn 7 minutes, so he feeds the fire once in the night?** My pick: yes. Today a load laid at dusk is still burning the next night, and nothing pulls him out of bed. If you like the calm night, say no, and coal at home can wait.
+2. **Does coal only hold the fire, with wood still needed for warmth?** My pick: yes. It forgives one mistake and does not end the feeding.

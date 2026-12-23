@@ -46,7 +46,7 @@ y=P(40,y,"Decided: the early material works, but falls short on purpose. So he w
 R(30,y,1050,y+126,TILE); T(56,y+12,"The danger",32,RED,True); P(56,y+62,"If coal is not within reach by then, weak logs only punish him.",28,960); y+=138
 R(30,y,1050,y+58+6*46,TILE)
 for x,t in ((56,"What"),(250,"Early"),(650,"Falls short, so he wants")): T(x,y+12,t,26,DIM)
-for i,(a,b,c) in enumerate((("Turret","Logs: half strength","Coal"),("Engine","Logs: half as far","Coal"),("Walls","Wood: a breaker gets in","Stone, then steel"),("Home heat","Wood: feed it twice a night","Coal heater"),("Hauling","Arms: 1 log a trip","Sledge, then motor sled"),("Clothes","A dead man's coat","Made clothes"))): T(56,y+54+i*46,a,28,INK,True); T(250,y+54+i*46,b,28); T(650,y+54+i*46,c,28,WARM,True)
+for i,(a,b,c) in enumerate((("Turret","Logs: half strength","Coal"),("Engine","Logs: half as far","Coal"),("Walls","Wood: a breaker gets in","Stone, then steel"),("Home heat","Wood: feed it twice a night","Coal keeps it alive"),("Hauling","Arms: 1 log a trip","Sledge, then motor sled"),("Clothes","A dead man's coat","Made clothes"))): T(56,y+54+i*46,a,28,INK,True); T(250,y+54+i*46,b,28); T(650,y+54+i*46,c,28,WARM,True)
 y+=58+6*46+12; y=P(40,y,"Walls and home heat are my proposals. Never for matches, the first night or small loot.",26,1000,DIM)+24
 T(40,y,"Fuel",38,WARM,True); y+=52
 y=P(40,y,"Decided: logs work, but coal or better is the real fuel. The numbers are proposals. One load is one place on the rack.",28,1000,DIM)+10

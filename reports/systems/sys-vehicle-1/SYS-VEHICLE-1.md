@@ -76,7 +76,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 | **Turret fuel** | Logs: half the fight, 5 of the 10 night minutes | Coal | Decided. Numbers are mine (4b) |
 | **Engine fuel** | Logs: half the distance, and the swarm catches him uphill | Coal | Decided. Numbers are mine (3b) |
 | **Walls** | Wood: should hold small machines but not a wall breaker | Stone, then steel | The three tiers are decided. Where wood fails is my proposal |
-| **Heat at home** | Wood fire: big rounds, fed at dusk and about once more in the night, as approved to try | A coal heater that burns until morning | Decided, 24 Dec: allowed, as a comfort. What comfort means: SYS-COAL-1 |
+| **Heat at home** | Wood fire: fed at dusk and about once more in the night, as approved to try. **In the code a log burns 50 minutes, so he feeds only at dusk** | Coal in the same fire. It keeps the fire alive, and wood keeps him warm | Decided, 24 Dec: coal allowed, as a comfort. What comfort means is my proposal: SYS-COAL-1 |
 | **Hauling** | Arms: 1 log a trip. Sledge: 4 loads, at his walk | Sledge, then motor sled, then crawler | Fits already (SYS-CARRY-1) |
 | **Pack** | Holds 24 metal or 24 stone blocks | Sledge and crates | Fits already, for metal and stone only |
 | **Clothes** | A dead man's coat: +3 | Made clothes, then layers for height | Fits already |
@@ -84,7 +84,8 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 
 **The wood fire at home is not made hungrier.**
 - Approved to try on 12-11: a steady fire of big rounds is fed about every 7 real minutes, on a day of 30 minutes.
-- The night is 10 minutes. So he feeds it at dusk and about once more before morning: two feedings. An earlier version of this page said "several times", which was hungrier than approved. That was wrong.
+- **The code does not do this today.** A log flames about 50 minutes in shelter, so one load at dusk is enough. SYS-COAL-1 asks for shorter logs.
+- The plan: the night is 10 minutes, so he feeds it at dusk and about once more before morning: two feedings. An earlier version of this page said "several times", which was hungrier than approved. That was wrong.
 - The crash night stays as decided on 12-20 and 12-22: hull and a fed fire together, 5 to 6 trips for thin wreck wood. That is the crash site only.
 - **The bad side:** with only two feedings, coal at home is a comfort and not a need. The need for coal must come from the turret and the engines.
 
