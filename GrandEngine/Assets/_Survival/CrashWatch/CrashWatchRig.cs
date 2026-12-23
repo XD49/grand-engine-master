@@ -163,7 +163,7 @@ namespace GE.Survival.CrashWatch
         float G(float x, float z) => T.Ground.SurfaceHeight(x, z);
 
         void OnEnable() { RenderPipelineManager.beginCameraRendering += OnCam; }
-        void OnDisable() { RenderPipelineManager.beginCameraRendering -= OnCam; if (I == this) I = null; }
+        void OnDisable() { if (fire && fire.LandsOn == LandsOnFire) fire.LandsOn = null; catchWait.Clear(); RenderPipelineManager.beginCameraRendering -= OnCam; if (I == this) I = null; }
 
         void Update()
         {
@@ -364,9 +364,11 @@ namespace GE.Survival.CrashWatch
         readonly List<(Vector3 a, Vector3 b, float r, float left)> hotSegs = new List<(Vector3, Vector3, float, float)>(); public Vector3 FeedMid { get; private set; }
         void FeedTick()
         {
+            fire.LandsOn = LandsOnFire;
+            foreach (var p in handsWere) if (CrashLaid && !fire.Hands.Contains(p) && fire.W.Pieces.Contains(p) && !p.AnyHot) catchWait[p] = Time.time;
             if (S.feedLays && CrashLaid && fire.Fed > fedWas)
                 foreach (var p in handsWere) if (!fire.Hands.Contains(p) && fire.W.Pieces.Contains(p)) LayOnFire(p);
-            fedWas = fire.Fed; handsWere.Clear(); handsWere.AddRange(fire.Hands); HearthTick();
+            fedWas = fire.Fed; handsWere.Clear(); handsWere.AddRange(fire.Hands); HearthTick(); CatchTick();
         }
         // CW-19: a thin lath that burns thinner is woken by the shared rest rule and creeps down the hull floor: after some hours the whole hull
         // fire lay 1 m from where he feeds it (seed 2). The hull fire's own wood and what is laid on it burns down where it lies: sideways it
@@ -409,9 +411,10 @@ namespace GE.Survival.CrashWatch
             bool hadP = fire.PlacedAt.TryGetValue(p.Id, out float t0), hadC = fire.CaughtAfter.TryGetValue(p.Id, out float c0); fire.PlaceAt(p, (a + b) * 0.5f, b - a, false); p.A = a; p.B = b; p.Layout();
             if (hadP) fire.PlacedAt[p.Id] = t0; if (hadC) fire.CaughtAfter[p.Id] = c0; // it was not laid anew
         }
-        bool LayOnFire(WoodPiece p)
+        // the hot part of any fire's wood nearest the crosshair, m from it (its point, or its line of sight); fills hotSegs
+        Vector3? probeAim; public float HotNear(WoodPiece p, out Vector3 at)
         {
-            var aim = fire.AimPoint; var eye = one.Valley.Camera.Cam.transform; float near = float.MaxValue; Vector3 at = aim; hotSegs.Clear();
+            var aim = probeAim ?? fire.AimPoint; var eye = one.Valley.Camera.Cam.transform; float near = float.MaxValue; at = aim; hotSegs.Clear();
             foreach (var o in fire.W.Pieces)
             {
                 if (o == p || o.Held) continue;
@@ -419,9 +422,38 @@ namespace GE.Survival.CrashWatch
                 {
                     if (o.S[i].S != SegState.Burning && o.S[i].S != SegState.Ember) continue;
                     WoodFire.SegEnds(o, i, out var a, out var b); hotSegs.Add((a, b, o.R, (o.S[i].S == SegState.Burning ? 1f : 0.5f) * Mathf.Clamp01(o.S[i].Kg0 > 0f ? o.S[i].Kg / o.S[i].Kg0 : 0f))); WoodFire.Closest(eye.position, eye.position + eye.forward * 8f, a, b, out var l1, out var l2);
-                    float d = Mathf.Min(Flat((a + b) * 0.5f - aim).magnitude, (l2 - l1).magnitude * S.feedOnM / Mathf.Max(0.05f, S.feedLookM)); if (d < near) { near = d; at = (a + b) * 0.5f; }
+                    float d = Mathf.Min(Flat((a + b) * 0.5f - aim).magnitude, probeAim != null ? 9f : (l2 - l1).magnitude * S.feedOnM / Mathf.Max(0.05f, S.feedLookM)); if (d < near) { near = d; at = (a + b) * 0.5f; }
                 }
             }
+            return near;
+        }
+        // CW-20 (Lead 12-23): the words "on the fire" are said only for wood the crash lays on the hot wood (the same test, S.feedOnM)
+        bool LandsOnFire(WoodPiece p) => !S.feedLays || !CrashLaid || HotNear(p, out _) <= S.feedOnM;
+        // probe only: a piece laid as his hand lays it with the crosshair on this point
+        public bool ProbeLay(WoodPiece p, Vector3 aim) { probeAim = aim; bool ok = LayOnFire(p); probeAim = null; catchWait[p] = Time.time; return ok; }
+        // CW-20 (Lead 12-23, "every action answers"): cold wood he put by a crash fire that will not catch says so. The rule itself is the fire's:
+        // fresh wood on a flame or an ember catches; a fire with no ember left is dead and needs a flame brought to it
+        readonly Dictionary<WoodPiece, float> catchWait = new Dictionary<WoodPiece, float>(); readonly List<WoodPiece> catchDone = new List<WoodPiece>(); public string CatchSaid { get; private set; } = "";
+        void CatchTick()
+        {
+            if (catchWait.Count == 0) return; catchDone.Clear();
+            foreach (var kv in catchWait)
+            {
+                var p = kv.Key; float t = Time.time - kv.Value; if (p == fire.Dragged || fire.Hands.Contains(p) || !fire.W.Pieces.Contains(p) || t > 120f) { catchDone.Add(p); continue; } if (p.Held && t < 3f) continue; /* still falling: the hold counts it as held until it rests; on hard ground it can creep for many seconds, so he is answered after 3 */
+                if (p.AnyHot) { catchDone.Add(p); if (t > 3f) Told($"the {p.Name} caught"); continue; }
+                if (t < 1.2f) continue; // it comes to rest first
+                float gap = 9f, place = 9f; foreach (var o in fire.W.Pieces) { if (o == p || o.Held || !o.AnyHot) continue; for (int i = 0; i < o.S.Length; i++) { if (o.S[i].S != SegState.Burning && o.S[i].S != SegState.Ember) continue; WoodFire.SegEnds(o, i, out var a, out var b); WoodFire.Closest(a, b, p.A, p.B, out var c1, out var c2); gap = Mathf.Min(gap, Mathf.Max(0f, (c2 - c1).magnitude - o.R - p.R)); } }
+                if (gap <= fire.W.Set.contactGapM) { if (t < S.noCatchSayS) continue; catchDone.Add(p); if (Flat(p.Mid - one.Valley.Player.transform.position).magnitude < 8f) Told($"the {p.Name} has not caught: it needs a flame"); continue; }
+                void Near(Vector3 f) { WoodFire.Closest(p.A, p.B, f, f + Vector3.up * 0.01f, out var e1, out _); place = Mathf.Min(place, Flat(e1 - f).magnitude); }
+                for (int i = 0; i < FirePoints.Count && i < FireWood.Count; i++) if (FireWood[i].Count > 0) Near(FirePoints[i]); if (HullNightLaid) Near(HullFireAt);
+                Debug.Log($"CW wood: the {p.Name} at rest cold, {gap:0.00} m from hot wood, {place:0.00} m from a crash fire's middle"); catchDone.Add(p); if (gap <= S.feedOnM) Told($"the {p.Name} lies beside the fire: it will not catch there"); else if (place <= S.feedOnM) Told($"the fire is out: the {p.Name} will not catch, it needs a flame");
+            }
+            foreach (var p in catchDone) catchWait.Remove(p);
+        }
+        void Told(string m) { CatchSaid = m; fire.Say(m, 5f); }
+        bool LayOnFire(WoodPiece p)
+        {
+            var aim = probeAim ?? fire.AimPoint; var eye = one.Valley.Camera.Cam.transform; float near = HotNear(p, out var at);
             if (near > S.feedOnM)
             {
                 float ad = float.MaxValue, rd = float.MaxValue; Vector3 hm = Vector3.zero; foreach (var h in hotSegs) { var c = (h.a + h.b) * 0.5f; hm += c / hotSegs.Count; ad = Mathf.Min(ad, Flat(c - aim).magnitude); WoodFire.Closest(eye.position, eye.position + eye.forward * 8f, h.a, h.b, out var l1, out var l2); rd = Mathf.Min(rd, (l2 - l1).magnitude); }

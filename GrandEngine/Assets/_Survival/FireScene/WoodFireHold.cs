@@ -148,10 +148,11 @@ namespace GE.Survival.FireScene
         }
 
         // F with the hand full: the top piece goes where the ghost shows (else it drops with the hand's swing); the next comes up
+        public System.Func<WoodPiece, bool> LandsOn; // CW-20 (Lead's grant): a scene whose fires lay the piece themselves says whether it will lie on the hot wood (null: the reach alone, as before)
         public bool SetDown()
         {
             var p = Live; if (p == null) { Say("nothing in the hands"); return false; }
-            var fg = FireNearAim(); bool onFire = fg != null; if (onFire) { Fed++; FedAt = fg.At; } Hold.LetGo(); Off(p); Debug.Log(Hold.LastSay); Say(onFire ? $"the {p.Name} on the fire" : $"set the {p.Name} down"); NextUp(); return true; // AUDIT 12-17: plain words on screen, the hold's numbers to the log
+            var fg = FireNearAim(); bool onFire = fg != null && (LandsOn == null || LandsOn(p)); if (onFire) { Fed++; FedAt = fg.At; } Hold.LetGo(); Off(p); Debug.Log(Hold.LastSay); Say(onFire ? $"the {p.Name} on the fire" : $"set the {p.Name} down"); NextUp(); return true; // AUDIT 12-17: plain words on screen, the hold's numbers to the log
         }
         public bool TakeIntoHand(WoodPiece p) => p != null && !p.Held && TwinOf(p) != null && HoldTake(p, p.AnyHot); // LOOP-D: the bar's next piece comes up into the hand
         public bool PutAway(WoodPiece p) { if (p == null || p != Live) return false; Hold.LetGo(); Hands.Remove(p); Live = null; p.Held = false; airborne.Remove(p); return true; } // LOOP-D

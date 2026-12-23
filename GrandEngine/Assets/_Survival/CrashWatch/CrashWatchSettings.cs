@@ -93,11 +93,16 @@ namespace GE.Survival.CrashWatch
         [Tooltip("CW-19: a piece set down on a fire at the crash lies across its hot wood and stays there (off: the hand lets it fall beside the wood, and on the sloped hull floor it rolls away)")] public bool feedLays = true;
         [Tooltip("... when the crosshair is this near hot wood, m (further off he is only putting it down near the fire)")] public float feedOnM = 0.8f;
         [Tooltip("... or when he looks at it: the crosshair's line passes this near hot wood, m (a hump of the sloped floor in between can hold the crosshair's point short of the fire)")] public float feedLookM = 0.4f;
+        [Tooltip("CW-20: a piece lying against embers that has not caught after this, s: the game says so (fresh dry wood on an ember catches within about 40 s)")] public float noCatchSayS = 45f;
         [Tooltip("WORLD-CW-18: model parts whose names start like this are made solid, so he can stand on them (the Level Designer's two fight spots: the bench stack by the hold, the snow bank at the nose). The other banks and markers stay walk-through")] public string[] solidParts = { "MRK_Bench_", "BERM_NoseBank" };
         [Tooltip("The axe never lies nearer a crash fire than this, m")] public float axeFromFireM = 1.5f;
         [Tooltip("THE search switch. Off: nothing at the crash can be searched (the ammo cases stay)")] public bool searchOn = true;
         [Tooltip("Hold F this long to search, s (the frozen soldier's time) / within this, m / aimed within this, degrees")] public float searchHoldS = 1.5f; public float searchReachM = 2f, searchAimDeg = 30f;
         [Tooltip("A thing to search is never laid nearer a fire, his place in the hull or the pile than this, m / the model's own orange marker within this of one is put away, m")] public float findClearM = 1.5f, findHidesMarkerM = 2f;
+        [Tooltip("CW-20: this many injectors lie in the wreck, each on a crewman the seed picks")] public int wreckInjectors = 1;
+        [Tooltip("CW-20: the frozen soldiers: this share of them has an injector / a ration bar as well as the cloth (which ones: the seed)")] [Range(0f, 1f)] public float soldierInjector = 0.125f; [Range(0f, 1f)] public float soldierBar = 0.25f;
+        [Tooltip("CW-20: he carries at most this many injectors; one more stays where it lies")] public int injectorsMost = 2;
+        [Tooltip("CW-20: a dead man's coat is put on at once: feels-like + this, deg C. Not on top of the made clothes. Lost on death")] public float coatC = 3f;
         [Tooltip("THE TABLE (director's choice = an edit here): every place at the crash that holds something. Stand-in contents after the Systems proposal SYS-WRECK-1 (not decided). What a thing DOES is not built: it only enters the pack")]
         public Find[] finds =
         {
@@ -109,12 +114,6 @@ namespace GE.Survival.CrashWatch
             new Find { name = "under the wing: crewman", model = FindModel.CrewSide, at = new Vector2(31f, -8f), holds = "cloth" },
             new Find { name = "by the engine: crewman", model = FindModel.CrewSlumped, at = new Vector2(8.3f, -32.5f), holds = "cloth" },
             new Find { name = "galley: locker", model = FindModel.LockerDown, at = new Vector2(-7f, -34.5f), holds = "blanket" },
-            new Find { name = "kit bag, south-east", model = FindModel.KitBag, at = new Vector2(33f, -27f), holds = "cloth" },
-            new Find { name = "kit bag, south-west", model = FindModel.KitBag, at = new Vector2(-31f, -40f), holds = "cloth" },
-            new Find { name = "kit bag, east", model = FindModel.KitBag, at = new Vector2(46f, -5f), holds = "cloth" },
-            new Find { name = "kit bag, far south", model = FindModel.KitBag, at = new Vector2(5f, -84f), holds = "cloth" },
-            new Find { name = "kit bag, west", model = FindModel.KitBag, at = new Vector2(-46f, -20f), holds = "cloth" },
-            new Find { name = "kit bag, north-east", model = FindModel.KitBag, at = new Vector2(59f, 27f), holds = "cloth" },
             new Find { name = "the hold", model = FindModel.AmmoCase, at = new Vector2(17.5f, 6.5f), holds = "magazine, powder tin" },
             new Find { name = "the tail", model = FindModel.AmmoCase, at = new Vector2(15.6f, -43.2f), holds = "magazine, powder tin" },
             new Find { name = "thrown, north-east", model = FindModel.AmmoCase, at = new Vector2(40f, 24f), holds = "magazine, powder tin" },
