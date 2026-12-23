@@ -6,8 +6,8 @@ namespace GE.Survival.AnimMix
     // then the body leaves and the legs and arms, still on the rock, stretch. S + Space: the feet leave last, the stretched limbs stay with him in the air and give way to the fall's own pose, and he flies on at the speed he pushed with
     public sealed partial class FreeClimber
     {
-        float crT = 9f, pitch, sprT = 9f; Vector3 carryV, pushAt; readonly Vector3[] sprO = new Vector3[4]; readonly bool[] sprOff = new bool[4]; bool pushFree;
-        public float PushT => Now == Mode.Push ? gT : -1f; public bool Crouching => (Now == Mode.Hop && crT < S.crouchS) || (Now == Mode.Push && gT < S.crouchS);
+        float crT = 9f, pitch, sprT = 9f; Vector3 pushAt; readonly Vector3[] sprO = new Vector3[4]; readonly bool[] sprOff = new bool[4]; bool pushFree;
+        public float PushT => Now == Mode.Push ? gT : -1f; public bool Crouching => (Now == Mode.Hop && crT < S.crouchS) || (Now == Mode.Push && gT < S.pushCrouchS);
         float CrouchW => Now == Mode.Hop ? crT < S.crouchS ? Mathf.SmoothStep(0f, 1f, crT / S.crouchS) : 1f - Mathf.SmoothStep(0f, 1f, (crT - S.crouchS) / Mathf.Max(0.02f, S.extendS)) : 0f;
         void Crouch(float dt) { crT += dt; pitch = 0f; }
         Vector3 Crouched() => CrouchW > 0f ? (-N * S.crouchIn - U * S.crouchDown) * CrouchW : Vector3.zero;
@@ -19,40 +19,55 @@ namespace GE.Survival.AnimMix
         }
         void Pushing(float dt)
         {
-            gT += dt; float c = S.crouchS, e = Mathf.Max(0.05f, S.pushS); var low = -N * S.crouchIn - U * S.crouchDown;
+            gT += dt; float c = Mathf.Max(0.02f, S.pushCrouchS), e = Mathf.Max(0.05f, S.pushS); var low = (-N * S.crouchIn - U * S.crouchDown) * 0.5f;
             if (gT < c) { float k = Mathf.SmoothStep(0f, 1f, gT / c); P = pushAt + low * k; pitch = -S.pushLean * 0.5f * k; return; }
             float t = gT - c; pitch = Mathf.Lerp(-S.pushLean * 0.5f, S.pushLean, Mathf.SmoothStep(0f, 1f, t / e));
             if (t < e) { P = pushAt + low + pushV * (t * t / (2f * e)); }
-            else { pushV += Vector3.down * 9.81f * dt; P += pushV * dt; pushFree = true; }
+            else pushFree = true;
             var o = MixClimber.Flat(N).normalized; bool wall = Physics.SphereCast(Hips, 0.2f, o, out var h, pushV.magnitude * dt + 0.15f, ~0, QueryTriggerInteraction.Ignore) && !LedgeFind.Own(Q, h.collider); if (wall) { pushV.x = pushV.z = 0f; pushFree = true; }
-            if (pushFree && (pushV.y <= 0f || wall)) { carryV = MixClimber.Flat(pushV); sprT = 0f; LetGo("pushed off"); PushedOffStart(); }
+            if (!pushFree) return;
+            // the stretch is over: the fall's own pose from here on
+            var way = MixClimber.Flat(N).normalized;
+            float done = Mathf.Max(0f, Vector3.Dot(P - pushAt, way));
+            sprT = 0f;
+            LetGo("pushed off");
+            Fly(way, wall ? 0f : Mathf.Max(0f, S.pushFar - done), S.pushOut, true);
+            PushedOffStart();
         }
-        // B27 (the director's film, 12-23): pushed off, he was back on his feet in the gap at once, S still down, and the next Space climbed the block behind him.
-        // From the push-off till he stands and has let the move keys go, nothing carried over from it counts: no hold with the key he left with (needRelease),
-        // the body's own climb takes no top (Space is only a jump), and a hold taken in that time goes up only on a new W or Space
+        // B27 (the director, 12-23: he is out of it as fast as possible, and it is no jump to another wall yet).
+        // From the push-off till his feet are on the ground nothing takes hold: no face, no edge, and Space does nothing.
+        // Down there it goes on till Space has been still for PushQuietS and the move keys were let go once (or he stands PushStandS): keys hammered in the air do not climb the next block
         bool pushedOff;
-        bool upWait;
-        bool upWas;
+        bool pushDown;
+        bool pushKeysUp;
         float pushedT;
         float standT;
+        float quietT;
         LedgeRules noTops;
         LedgeRules theirRules;
-        const float PushStandS = 1.5f;
-        /// <summary>After a push-off, till he stands with the keys let go</summary>
+        const float PushStandS = 0.6f;
+        const float PushQuietS = 0.35f;
+        const float PushMostS = 6f;
+        /// <summary>After a push-off: nothing takes hold yet</summary>
         public bool PushedOff => pushedOff;
-        /// <summary>In a hold taken after a push-off: up only on a new W or Space</summary>
-        public bool UpWaits => upWait;
+        /// <summary>The body's own ledge rules, also while a push-off has others in their place</summary>
+        public LedgeRules BodyRules => theirRules ?? Climber.S.ledge;
+        /// <summary>Off the wall, and nothing of the climb is left in his pose</summary>
+        public bool Neutral => Now == Mode.Off && fade <= 0f && sprT >= 9f;
 
         void PushedOffStart()
         {
             pushedOff = true;
-            pushedT = 0f;
-            standT = 0f;
+            pushDown = pushKeysUp = false;
+            pushedT = standT = quietT = 0f;
             if (theirRules != null) return;
             theirRules = Climber.S.ledge;
             noTops = JsonUtility.FromJson<LedgeRules>(JsonUtility.ToJson(theirRules));
             // every top is a step to it: nothing to climb
             noTops.minHeight = 99f;
+            // nor an edge for his hands (Coder 5's gap catch): a push-off is no jump
+            noTops.gapCatch = false;
+            noTops.airCatch = false;
             Climber.S.ledge = noTops;
         }
         void PushedOffEnd()
@@ -62,51 +77,85 @@ namespace GE.Survival.AnimMix
             if (Climber && Climber.S && Climber.S.ledge == noTops) Climber.S.ledge = theirRules;
             theirRules = null;
         }
+        // ground, or a slope he can hold with bare hands: not a steep face his feet brush
+        bool FeetDown()
+        {
+            if (!Player.Grounded || pushedT < 0.1f) return false;
+            if (!LedgeFind.Down(Q, Player.transform.position + Vector3.up * 0.4f, 0.9f, out _, out var gn, out _)) return true;
+            return Deg(gn) <= S.bareTo + 1f;
+        }
         void PushedOffStep(float dt)
         {
             if (!pushedOff) return;
             pushedT += dt;
-            bool stands = Player.Grounded && pushedT > 0.1f;
-            standT = stands ? standT + dt : 0f;
-            bool keys = Held() != Vector3.zero;
-            if (Now != Mode.Off || Mix.Climbing || Mix.ClimbExiting || (stands && !keys) || standT > PushStandS) PushedOffEnd();
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            bool space = kb != null && kb.spaceKey.wasPressedThisFrame;
+            quietT = space ? 0f : quietT + dt;
+            pushDown |= FeetDown();
+            if (pushDown) standT += dt;
+            if (pushDown && Held() == Vector3.zero) pushKeysUp = true;
+            bool still = pushDown && quietT > PushQuietS && (pushKeysUp || standT > PushStandS);
+            if (still || pushedT > PushMostS) PushedOffEnd();
         }
-        void UpWait(ref Vector2 m, bool space)
+        void PushEnd()
         {
-            if (!upWait) return;
-            bool up = Player.Move.y > 0.3f;
-            if (space || (up && !upWas) || Player.Move.sqrMagnitude < 0.01f) upWait = false;
-            upWas = up;
-            if (upWait && m.y > 0f) m.y = 0f;
+            sprT = 9f;
+            flying = false;
+            pitch = 0f;
+            crT = 9f;
         }
-        void PushEnd() { sprT = 9f; carryV = Vector3.zero; pitch = 0f; crT = 9f; }
-        // in the air he keeps the speed he pushed off with; on his feet it is gone in a step
+        // out from the wall in the air. The push's own way (only): this far and no further, whatever key is down
+        bool flying;
+        bool flyOnly;
+        float flySpeed;
+        float flyLeft;
+        Vector3 flyDir;
+        Vector3 flyAt;
+        void Fly(Vector3 dir, float far, float speed, bool only)
+        {
+            flying = true;
+            flyOnly = only;
+            flyDir = dir;
+            flyLeft = far;
+            flySpeed = speed;
+            flyAt = Player.transform.position;
+        }
         void Carry(float dt)
         {
             if (sprT < 9f)
             {
-                sprT += Player.Grounded ? dt * 3f : dt;
+                sprT += dt;
                 if (sprT > S.pushAirS) sprT = 9f;
             }
-            if (carryV == Vector3.zero) return;
-            if (Mix.Climbing || Now != Mode.Off)
+            if (!flying) return;
+            // pushed off low he comes down before he is all the way out: he goes on to there
+            if (Mix.Climbing || Now != Mode.Off || (Player.Grounded && !flyOnly) || flyLeft <= 0.02f && Player.Grounded)
             {
-                carryV = Vector3.zero;
+                flying = false;
                 return;
             }
-            // W back toward the wall takes the speed away: he can still catch it
-            bool back = Vector3.Dot(Held(), carryV) < -0.3f * carryV.magnitude;
-            if (Player.Grounded) carryV = Vector3.MoveTowards(carryV, Vector3.zero, 18f * dt);
-            else if (back) carryV = Vector3.MoveTowards(carryV, Vector3.zero, S.pushBrake * dt);
+            // it ends softly
+            float v = Mathf.Clamp(flyLeft * 12f, 0.3f, flySpeed);
+            if (!flyOnly) flyAt = Player.transform.position;
+            float go = Mathf.Min(flyLeft, v * dt);
+            flyLeft -= go;
+            flyAt += flyDir * go;
+            var to = MixClimber.Flat(flyAt - Player.transform.position);
             // on the ground pressed down too: a purely sideways move tells the walker he is in the air
             var down = Player.Grounded ? Vector3.down * 0.05f : Vector3.zero;
-            Player.Controller.Move(carryV * dt + down);
+            Player.Controller.Move(Vector3.ClampMagnitude(to, 0.2f) + down);
+            // something stands in the way: no further
+            if (MixClimber.Flat(flyAt - Player.transform.position).magnitude > 0.05f)
+            {
+                flyAt = Player.transform.position;
+                flyLeft = 0f;
+            }
         }
         /// <summary>Hands and feet in the push-off: on their holds while he crouches and stretches (the hands leave first, the feet as the legs are straight), then stretched toward the wall, then the fall's own pose. True: the limb is done</summary>
         bool PushLimb(Limb l, Vector3 m, float dt)
         {
             bool air = Now == Mode.Off && sprT < 9f; if (Now != Mode.Push && !air) return false; int i = System.Array.IndexOf(limb, l); l.Planted = false; l.Keep = 0f; l.Air = 0f; var keep = l.C.rotation; var heel = l.C.position - m;
-            float arm = ((l.B.position - l.A.position).magnitude + (l.C.position - l.B.position).magnitude) * 0.985f, t = gT - S.crouchS; Vector3 goal;
+            float arm = ((l.B.position - l.A.position).magnitude + (l.C.position - l.B.position).magnitude) * 0.985f, t = gT - S.pushCrouchS; Vector3 goal;
             if (!air && !sprOff[i])
             {
                 goal = l.Out; bool far = (goal + heel - l.A.position).magnitude > arm; if (t > 0f && (far || (l.Hand && t > S.pushS * S.handsOffAt) || pushFree)) { sprOff[i] = true; sprO[i] = goal - hips.position; }

@@ -10281,17 +10281,18 @@ MonoBehaviour:
   lungeSideMax: 1.9
   lungeRate: 1.3
   pushOut: 2.8
-  pushUp: 1
+  pushUp: 0.4
+  pushFar: 0.7
+  pushCrouchS: 0.04
   crouchS: 0.11
   crouchIn: 0.14
   crouchDown: 0.19
   extendS: 0.12
   hopUpFrom: 0.09
-  pushS: 0.24
+  pushS: 0.08
   handsOffAt: 0.55
   pushLean: 14
-  pushBrake: 14
-  pushAirS: 0.4
+  pushAirS: 0.12
   airHand: {x: 0.36, y: 0.42, z: 0.5}
   airFoot: {x: 0.14, y: -0.72, z: 0.56}
   slope: 1
@@ -10358,6 +10359,7 @@ MonoBehaviour:
   startPhase: 0.42
   handAirS: 0.2
   topBlendS: 0.35
+  topTakeS: 0.3
   topRate: 1.2
   catchCamMs: 6
   overLean: 62

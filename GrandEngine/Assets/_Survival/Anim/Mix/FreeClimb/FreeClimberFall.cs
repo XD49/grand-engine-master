@@ -236,7 +236,7 @@ namespace GE.Survival.AnimMix
             {
                 LieBegin(Lie.Air, Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward, Vector3.up);
                 // B18: away from the wall as he comes off it
-                carryV = MixClimber.Flat(N).normalized * FallPushMs;
+                Fly(MixClimber.Flat(N).normalized, 99f, FallPushMs, false);
             }
         }
 

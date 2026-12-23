@@ -55,7 +55,7 @@ namespace GE.Survival.AnimMix
         internal void KeepSpace()
         {
             if (!bound || !Climber.Act) return;
-            if (Now != Mode.Off || taking || AtSlope()) Climber.Act.NoJump = true;
+            if (Now != Mode.Off || taking || pushedOff || AtSlope()) Climber.Act.NoJump = true;
         }
         bool AtSlope()
         {

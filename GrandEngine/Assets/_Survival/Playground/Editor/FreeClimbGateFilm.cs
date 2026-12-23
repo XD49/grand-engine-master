@@ -31,20 +31,22 @@ namespace GE.Survival.Playground.EditorTools
         {
             if (Want("gapedge")) yield return GapEdge();
             if (Want("gappush")) yield return GapPush();
+            if (Want("gapcatch")) yield return GapCatch();
             if (Want("leg14")) yield return Leg14();
         }
 
         // ---- 1: the edge toward the gap ----
         static IEnumerator GapEdge()
         {
-            Log("-- the edge toward the 1 m gap: no turn onto the face, with the gear on too; Space jumps it");
+            Log("-- the edge toward the 1 m gap: walking at it with the gear on is the hold under it, bare hands walk off; Space jumps it");
             float farEdge = PlaygroundFreeClimb.FarZ.y;
             foreach (bool gear in new[] { true, false })
                 foreach (string how in new[] { "walks on", "walks on at a slant", "runs on", "Space at the edge", "Space at the edge at a slant", "the other way, nothing in front", "the other way, a block 1.35 m across", "the other way, a block 1.7 m across" })
                 {
                     bool back = how.StartsWith("the other");
                     float across = how.Contains("1.35") ? 1.35f : how.Contains("1.7") ? 1.7f : 0f;
-                    bool open = back && across != 1.35f;
+                    // the body's own rule for bare hands: 1.5 m clear, or he walks off
+                    bool open = gear || (back && across != 1.35f);
                     var dir = back ? Vector3.back : Vector3.forward;
                     float edgeZ = back ? PlaygroundFreeClimb.FarZ.x : farEdge;
                     GameObject other = null;
@@ -79,9 +81,10 @@ namespace GE.Survival.Playground.EditorTools
                     Log($"   {nm}: turned onto the face {turned}, climbs down begun {climbedDown}, jumps {jumped}; now {Where()} ({F.TopNote} | {H.Climber.WorldNote})");
                     FreeClimbKeys.Hold(Key.LeftShift, false);
                     Mv(0f, 0f);
-                    if (open)
+                    if (open && !jumpsIt)
                     {
                         if (turned + climbedDown == 0) Fail($"{nm}: he does not go down the face");
+                        if (gear && (turned == 0 || !F.OnWall)) Fail($"{nm}: he is not in the hold ({Where()}, {F.TopNote})");
                     }
                     else
                     {
@@ -98,15 +101,18 @@ namespace GE.Survival.Playground.EditorTools
         // ---- 3: the push-off across the gap ----
         static IEnumerator GapPush()
         {
-            Log("-- the push-off from the far block's face, the near block 1 m behind him: no climb without a new key");
+            Log("-- the push-off from the far block's face, the near block 1 m behind him: nothing takes hold till his feet are down");
             float open = PlaygroundFreeClimb.FarZ.x;
             float face = open;
             float top = CornerTop(open + 1f).y;
-            // how: the keys after the push-off
-            foreach (string how in new[] { "S and Space let go", "S held, Space let go", "S and Space held", "S held, Space again 0.02 s after", "S held, Space again 0.10 s after", "S held, Space again 0.40 s after", "W pressed in the air, held", "S let go and pressed again, held", "S let go and pressed again, then Space after the catch", "S let go, stands 0.5 s, S and Space again" })
+            var cc = H.Player.Controller;
+            // the director, 12-23: from the push-off till his feet are down nothing takes hold and Space does nothing; hammered keys end with him standing in the gap
+            foreach (string how in new[] { "S and Space let go", "S held, Space let go", "S and Space held", "S held, Space at 10 Hz", "keys let go, Space at 10 Hz", "W held from the air on, Space at 10 Hz", "W held from the air on", "S let go and pressed again, held", "stands 0.8 s, then S and Space" })
             {
                 string nm = $"push-off, {how}";
-                // as he came there: from the top, turned round onto the face, a little down; the block behind him stands 1 m away
+                bool spam = how.EndsWith("10 Hz");
+                bool anew = how.StartsWith("stands");
+                // as he came there: from the top onto the face, a little down; the block behind him stands 1 m away
                 yield return PutTop(CornerTop(open + 0.65f), Vector3.back);
                 F.Gear = true;
                 Mv(0f, 1f);
@@ -124,9 +130,13 @@ namespace GE.Survival.Playground.EditorTools
                 Physics.SyncTransforms();
                 yield return Go(0.2f);
                 float hips = top - F.Hips.y;
-                int starts = H.Climber.Starts, air = H.Climber.AirCatches, jc = H.Climber.JumpCatches, mine = F.Catches;
-                float t = 0f, begun = -1f, caught = -1f, off = -1f, high = -9f;
-                string began = "", pend = "", line = "";
+                // the block behind him stops him before the set distance: this much room he has
+                float room = PlaygroundFreeClimb.GapM - (face - H.Player.transform.position.z) - cc.radius - cc.skinWidth;
+                float want = Mathf.Min(F.S.pushFar, room);
+                int starts = H.Climber.Starts, jumps = H.Climber.Act.Jumps;
+                float t = 0f, begun = -1f, held = -1f, off = -1f, down = -1f, calm = -1f, high = -9f, far = 0f;
+                float z0 = H.Player.transform.position.z;
+                string began = "", line = "";
                 int n = 0;
                 bool again = false;
                 Mv(0f, -1f);
@@ -134,54 +144,122 @@ namespace GE.Survival.Playground.EditorTools
                 yield return Go(2.6f, () =>
                 {
                     t += Time.deltaTime;
-                    if (t > 0.1f && how != "S and Space held") { if (!again) FreeClimbKeys.Hold(Key.Space, false); }
-                    if (t > 0.12f && how == "S and Space let go") Mv(0f, 0f);
+                    if (spam) FreeClimbKeys.Hold(Key.Space, Mathf.Repeat(t, 0.1f) < 0.05f);
+                    else if (how != "S and Space held" && !again && t > 0.05f) FreeClimbKeys.Hold(Key.Space, false);
                     if (off < 0f && !F.OnWall) off = t;
-                    if (how == "W pressed in the air, held" && off > 0f && t > off + 0.02f) Mv(0f, 1f);
-                    if (how.StartsWith("S held, Space again") && !again && off > 0f && t > off + float.Parse(how.Split(' ')[4], System.Globalization.CultureInfo.InvariantCulture))
+                    bool air = off > 0f && t > off + 0.02f;
+                    if (how.StartsWith("S and Space let go") || how.StartsWith("keys let go") || anew) { if (t > 0.05f && !again) Mv(0f, 0f); }
+                    if (how.StartsWith("W held") && air) Mv(0f, 1f);
+                    if (how.StartsWith("S let go and") && air) Mv(0f, t > off + 0.06f ? -1f : 0f);
+                    if (down < 0f && off > 0f && H.Player.Grounded) down = t;
+                    if (anew && !again && down > 0f && t > down + 0.8f)
                     {
                         again = true;
+                        Mv(0f, -1f);
                         Tap(Key.Space);
                     }
-                    if (how.StartsWith("S let go and") && off > 0f && t > off + 0.02f) Mv(0f, t > off + 0.06f ? -1f : 0f);
-                    if (how.StartsWith("S let go, stands") && off > 0f)
-                    {
-                        Mv(0f, t > off + 0.6f ? -1f : 0f);
-                        if (!again && t > off + 0.65f)
-                        {
-                            again = true;
-                            Tap(Key.Space);
-                        }
-                    }
-                    if (caught < 0f && off > 0f && F.OnWall) caught = t;
-                    if (how.EndsWith("after the catch") && !again && caught > 0f && t > caught + 0.6f)
-                    {
-                        again = true;
-                        Tap(Key.Space);
-                    }
-                    if (pend == "" && H.Climber.CatchPending) pend = $"; the body's catch is waiting from {t:0.00} s";
+                    if (calm < 0f && off > 0f && F.Neutral) calm = t;
+                    if (held < 0f && off > 0f && F.OnWall) held = t;
                     if (begun < 0f && H.Climber.Starts > starts)
                     {
                         begun = t;
                         began = $"'{(H.Mix.ClimbNow != null ? H.Mix.ClimbNow.name : "?")}', {H.Climber.WorldNote}";
                     }
                     high = Mathf.Max(high, H.Player.transform.position.y - top);
+                    if (off > 0f && t < off + 0.45f) far = Mathf.Max(far, z0 - H.Player.transform.position.z);
                     if (n++ % 9 == 0) line += $" {t:0.00}:{face - H.Player.transform.position.z:0.00}/{H.Player.transform.position.y - top:0.00}{(F.OnWall ? "h" : H.Mix.Climbing ? "c" : H.Player.Grounded ? "g" : "a")}";
                     return false;
                 });
+                string ends = Where();
+                bool stood = H.Player.Grounded && !F.OnWall && !H.Mix.Climbing && H.Player.transform.position.y < top - 1.5f;
+                int jumped = H.Climber.Act.Jumps - jumps;
                 FreeClimbKeys.Hold(Key.Space, false);
                 Mv(0f, 0f);
-                Log($"   {nm}: hips {hips:0.00} m under the top; leaves at {off:0.00} s; my hold after it {(caught < 0f ? "none" : $"at {caught:0.00} s")}; the body's climb {(begun < 0f ? "none" : $"at {begun:0.00} s, {began}")} (air {H.Climber.AirCatches - air}, jump {H.Climber.JumpCatches - jc}){pend}; ends {Where()}");
+                Log($"   {nm}: hips {hips:0.00} m under the top; off the wall {off:0.00} s after the key, the fall's own pose {calm - off:0.00} s later, {far:0.00} m out ({room:0.00} m of room), feet down at {down:0.00} s; hold {(held < 0f ? "none" : $"at {held:0.00} s")}; the body's climb {(begun < 0f ? "none" : $"at {begun:0.00} s, {began}")}; jumps {jumped}; ends {ends}");
                 Log("     s:m from the face/m over the top (h hold, c climb, a air, g ground)" + line);
-                bool key = again && !how.StartsWith("S held");
-                if (caught >= 0f && (how.StartsWith("S held") || how.StartsWith("S and Space held"))) Fail($"{nm}: the S he pushed off with, still down, takes hold of the block behind him at {caught:0.00} s");
-                if (key && how.Contains("stands") && begun < 0f && caught < 0f) Fail($"{nm}: new keys do nothing");
-                if (begun >= 0f && !key) Fail($"{nm}: the body climbs the block behind him at {begun:0.00} s with no new key ({began})");
-                if (high > -0.3f && !key && begun < 0f) Fail($"{nm}: he ends up on top without a new key");
+                bool early(float at) => at >= 0f && (down < 0f || at < down);
+                if (early(held) || early(begun)) Fail($"{nm}: something takes hold before his feet are down (hold {held:0.00} s, climb {begun:0.00} s, down {down:0.00} s)");
+                if (far < want - 0.1f || far > want + 0.15f) Fail($"{nm}: {far:0.00} m out ({want:0.00} m wanted: {F.S.pushFar:0.00} set, {room:0.00} of room)");
+                if (calm < 0f || calm - off > 0.15f) Fail($"{nm}: the fall's own pose comes {calm - off:0.00} s after he left the wall (limit 0.15)");
+                if (!anew && !how.Contains("held") && !stood) Fail($"{nm}: he does not end on his feet in the gap ({ends})");
+                if (spam && (!stood || held >= 0f || begun >= 0f || jumped > 0)) Fail($"{nm}: Space hammered: hold {held:0.00} s, climb {begun:0.00} s, jumps {jumped}, ends {ends}");
+                if (anew && held < 0f && begun < 0f && jumped == 0) Fail($"{nm}: new keys do nothing");
+                if (spam)
+                {
+                    // the keys rest: Space is the jump (or the climb) again
+                    yield return Go(0.6f);
+                    int j0 = H.Climber.Act.Jumps, s0 = H.Climber.Starts;
+                    Tap(Key.Space);
+                    yield return Go(0.4f);
+                    if (H.Climber.Act.Jumps == j0 && H.Climber.Starts == s0) Fail($"{nm}: 0.6 s after the last key Space still does nothing");
+                }
                 if (F.OnWall) Tap(Key.LeftCtrl);
                 yield return Go(5f, () => Settled(0.4f));
                 Object.Destroy(near);
                 yield return null;
+            }
+        }
+
+        // ---- the Lead, 12-23: the jump across 2.5 m, gear on the same as gear off ----
+        static IEnumerator GapCatch()
+        {
+            Log("-- a jump from the 2.2 m block to the level one across 2.5 m: his hands take the far edge, gear on the same as off");
+            float edge = PlaygroundYard.GapFromZ.y;
+            float farZ = PlaygroundYard.GapLevelZ.x;
+            float x = PlaygroundYard.GapAtX;
+            float topY = PlaygroundYard.GapGroundY + PlaygroundYard.GapH;
+            foreach (string how in new[] { "W let go in the air, then Space", "W let go in the air, then S", "W held" })
+            {
+                var says = new string[2];
+                foreach (bool gear in new[] { false, true })
+                {
+                    string nm = $"across 2.5 m, {(gear ? "gear on" : "bare hands")}, {how}";
+                    yield return PutTop(new Vector3(x, topY, edge - 1.6f), Vector3.forward);
+                    F.Gear = gear;
+                    int gc = H.Climber.GapCatches, mine = F.Attaches, jumps = H.Climber.Act.Jumps;
+                    float t = 0f, at = -1f, hang = 0f;
+                    bool jumped = false;
+                    Mv(0f, 1f);
+                    yield return Go(3f, () =>
+                    {
+                        if (!jumped && edge - H.Player.transform.position.z < 0.35f)
+                        {
+                            jumped = true;
+                            Tap(Key.Space);
+                        }
+                        if (jumped) t += Time.deltaTime;
+                        // the walker stops in the air within 0.2 s of the key
+                        if (how != "W held" && farZ - H.Player.transform.position.z < 0.75f) Mv(0f, 0f);
+                        if (at < 0f && H.Climber.GapCatches > gc) at = t;
+                        return at >= 0f || F.OnWall || (t > 0.3f && H.Player.Grounded);
+                    });
+                    bool caught = H.Climber.GapCatches > gc;
+                    if (how != "W held" && caught)
+                    {
+                        yield return Go(1.2f, () =>
+                        {
+                            if (H.Climber.Hanging) hang += Time.deltaTime;
+                            return false;
+                        });
+                        if (hang < 0.4f) Fail($"{nm}: he does not hang ({hang:0.00} s)");
+                        if (how.EndsWith("Space")) Tap(Key.Space);
+                        else Mv(0f, -1f);
+                        yield return Go(0.2f);
+                        Mv(0f, 0f);
+                    }
+                    yield return Go(4f, () => Settled(0.4f));
+                    Mv(0f, 0f);
+                    float up = H.Player.transform.position.y - topY;
+                    bool top = up > -0.2f && H.Player.transform.position.z > farZ - 0.1f;
+                    int took = F.Attaches - mine;
+                    says[gear ? 1 : 0] = $"{(caught ? "caught" : "not caught")}, {(top ? "on the far top" : up < -1.5f ? "on the ground" : "between")}, my holds {took}";
+                    Log($"   {nm}: jumps {H.Climber.Act.Jumps - jumps}, {says[gear ? 1 : 0]}; at {at:0.00} s, hangs {hang:0.00} s; {up:0.00} m from the top ({H.Climber.GapNote} | {F.Note})");
+                    if (!caught) Fail($"{nm}: his hands do not take the far edge ({H.Climber.GapNote})");
+                    if (caught && top != !how.EndsWith("S")) Fail($"{nm}: ends {up:0.00} m from the far top");
+                    if (F.OnWall) Tap(Key.LeftCtrl);
+                    yield return Go(3f, () => Settled(0.4f));
+                }
+                if (says[0] != says[1]) Fail($"across 2.5 m, {how}: gear off '{says[0]}', gear on '{says[1]}'");
             }
         }
 

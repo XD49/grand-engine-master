@@ -122,7 +122,7 @@ namespace GE.Survival.Playground.EditorTools
                     yield return PutTop(Edge(f, f.Gap > 0f ? -2.6f : 0f) + Vector3.forward * 1f, Vector3.back); F.Gear = false; /* with the gear, walking at the edge takes the face: he walks off without it and has it on in the air */ /* B19: without the gear the body now turns and hangs on an edge this high at a walk: he runs off it (Shift) */ if (f.Gap <= 0f) FreeClimbKeys.Hold(Key.LeftShift, true); Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z < TopZ(f) + 0.1f && !H.Player.Grounded); FreeClimbKeys.Hold(Key.LeftShift, false); F.Gear = true; Mv(0f, 0f); yield return Go(wait); int c0 = F.Catches; float fell = 6f - H.Player.transform.position.y; Mv(0f, -1f); feetT = 0f; yield return Go(2f, () => F.OnWall || Settled(0.3f)); bool got = F.Catches > c0; if (!got && F.OnWall) { Log($"   {f.Name}: S after {wait:0.00} s: fell to the ground, S still held took the face from there"); } Log($"   {f.Name}: walked off, S after {wait:0.00} s ({fell:0.0} m down): {(got ? "caught" : "missed")} ({F.CatchNote}), {rec.CamJerk:0.0} cm camera"); if (!got) { Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); if (F.OnWall) { Tap(Key.LeftCtrl); yield return Go(3f, () => Settled(0.5f)); } yield return Go(0.7f); Check($"{f.Name}: missed after {wait:0.00} s", rec, float.NaN); continue; }
                     Mv(0f, 0f); yield return Go(1f); Tap(Key.LeftCtrl); yield return Go(5f, () => Settled(0.5f)); yield return Go(0.7f); Check($"{f.Name}: caught after {wait:0.00} s", rec, float.NaN);
                 }
-                foreach (var (how, wait, stam, want) in new[] { ("let go, W again", 0.15f, 100f, true), ("let go, W again", 0.35f, 100f, true), ("let go, W again", 0.55f, 100f, true), ("let go, W again, tired", 0.25f, 6f, false), ("let go, W kept down", 0f, 100f, false), ("pushed off, W", 0.1f, 100f, true) })
+                foreach (var (how, wait, stam, want) in new[] { ("let go, W again", 0.15f, 100f, true), ("let go, W again", 0.35f, 100f, true), ("let go, W again", 0.55f, 100f, true), ("let go, W again, tired", 0.25f, 6f, false), ("let go, W kept down", 0f, 100f, false), ("pushed off, W", 0.1f, 100f, false) })
                 {
                     yield return Attach(Foot(f90), Vector3.forward); yield return Go(6f, () => F.Hips.y > 4.6f); if (how[0] == 'p') { Mv(0f, -1f); yield return Go(0.05f); Tap(Key.Space); yield return Go(1.5f, () => !F.OnWall); Mv(0f, 0f); } else { if (!how.Contains("kept")) { Mv(0f, 0f); yield return Go(0.2f); } H.Body.Stamina = stam; Tap(Key.LeftCtrl); yield return Go(0.5f, () => !F.OnWall); }
                     int c0 = F.Catches; if (wait > 0f) { yield return Go(wait); Mv(0f, 1f); } yield return Go(3f, () => F.OnWall || Settled(0.2f)); bool got = F.Catches > c0; Log($"   {how} ({wait:0.00} s): {(got ? "caught" : "fell")} ({F.CatchNote})"); if (got != want) Fail($"catch, {how} {wait:0.00} s: {(got ? "caught" : "fell")}"); Mv(0f, 0f); yield return Go(0.8f); if (F.OnWall) Tap(Key.LeftCtrl); yield return Go(4f, () => Settled(0.5f)); yield return Go(0.7f); Check($"face 90: {how} {wait:0.00} s", rec, float.NaN);
@@ -378,7 +378,7 @@ namespace GE.Survival.Playground.EditorTools
                 float shakeBuilt = F.S.warnShake;
                 var N2 = new GameObject("gate tune").AddComponent<PlaygroundFeelTune>();
                 N2.enabled = false;
-                N2.Begin(F.S, H.Player, act);
+                N2.Begin(F.S, H.Player, act, F);
                 Log($"   restart: written '{wrote}'; as built shake {shakeBuilt:0.0}; read again: shake {F.S.warnShake:0.0}, speed up {F.S.rateUp:0.00}, jump {N2.JumpHeight:0.00} m {N2.JumpAir:0.00} s");
                 if (F.S.wallFall != 2 || F.S.slopeTumble != 1 || F.S.getUp != 0 || shakeBuilt != 1f || F.S.warnShake != 2.5f || Mathf.Abs(F.S.rateUp - 1.77f) > 0.001f || Mathf.Abs(N2.JumpHeight - 0.6f) > 0.001f || Mathf.Abs(N2.JumpAir - 0.9f) > 0.001f) Fail("the sliders did not come through the restart");
                 Object.Destroy(N2.gameObject);
@@ -517,12 +517,15 @@ namespace GE.Survival.Playground.EditorTools
                     var toe = new[] { H.Mix.Anim.GetBoneTransform(HumanBodyBones.LeftToes), H.Mix.Anim.GetBoneTransform(HumanBodyBones.RightToes) };
                     var kneeB = new[] { H.Mix.Anim.GetBoneTransform(HumanBodyBones.LeftLowerLeg), H.Mix.Anim.GetBoneTransform(HumanBodyBones.RightLowerLeg) };
                     int took = F.FromTops;
+                    float took0 = 0f;
                     float t = 0f, most = 0f, mostT = 0f, past = 0f, low = 0f, deep = 0f, stepMost = 0f, stepT = 0f;
                     var was = new Vector3[4];
                     bool have = false;
                     string line = "", mostAt = "";
                     int n = 0, stepK = 0;
                     float ground = edge.y - h, drop = 0f;
+                    float kick = 0f, kickT = 0f, rest = 0f, stride = 0f;
+                    var hipWas = Vector3.zero;
                     var fine = new List<string>();
                     System.Action look = () =>
                     {
@@ -535,7 +538,8 @@ namespace GE.Survival.Playground.EditorTools
                         {
                             foreach (var (q, k) in new[] { (toe[i].position, i), (kneeB[i].position, i + 2) })
                             {
-                                float st = (q - was[k]).magnitude;
+                                // against his own hips: the whole body goes over the edge fast
+                                float st = (q - was[k] - (hips.position - hipWas)).magnitude;
                                 if (have && st > stepMost)
                                 {
                                     stepMost = st;
@@ -554,7 +558,21 @@ namespace GE.Survival.Playground.EditorTools
                             }
                         }
                         have = true;
-                        if (only.Contains("fine")) fine.Add($"{t:0.000} {F.Now} toes {edge - toe[0].position} {edge - toe[1].position} knees {edge - kneeB[0].position} {edge - kneeB[1].position} hips {edge - hips.position}");
+                        hipWas = hips.position;
+                        // the first half is still the step he walked with
+                        if (F.OnWall && F.InT <= F.S.topTakeS * 0.5f) stride = Mathf.Max(stride, hips.position.z - Mathf.Min(toe[0].position.z, toe[1].position.z));
+                        else if (F.OnWall)
+                        {
+                            // B28: legs under him: how far a toe is out beyond his own hips
+                            float beyond = hips.position.z - Mathf.Min(toe[0].position.z, toe[1].position.z);
+                            if (beyond > kick)
+                            {
+                                kick = beyond;
+                                kickT = F.InT;
+                            }
+                            if (F.InT > F.S.topTakeS + 0.15f) rest = Mathf.Max(rest, far);
+                        }
+                        if (only.Contains("fine")) fine.Add($"{t:0.000} {F.Now} in {F.InT:0.00} toes {edge - toe[0].position} {edge - toe[1].position} knees {edge - kneeB[0].position} {edge - kneeB[1].position} hips {edge - hips.position}");
                         if (!begun || t > 3f) return;
                         if (far > 0.25f) past += Time.deltaTime;
                         // both feet well under the edge: from here they belong at the face
@@ -580,6 +598,7 @@ namespace GE.Survival.Playground.EditorTools
                     yield return Go(3.2f, () =>
                     {
                         t += Time.deltaTime;
+                        if (took0 <= 0f && F.OnWall) took0 = t;
                         // after the free climb's own last word on the pose
                         H.Mix.AfterPose -= look;
                         H.Mix.AfterPose += look;
@@ -589,19 +608,21 @@ namespace GE.Survival.Playground.EditorTools
                     string nm = $"turn {h:0.0} m, from {from:0.00} m";
                     var keep = shots;
                     shots = new List<Texture2D>();
-                    foreach (float s in new[] { 1.3f, 1.5f, 1.7f, 1.8f, 2.0f, 2.13f }) shots.Add(keep[Mathf.Clamp(Mathf.RoundToInt(s / 0.0333f), 0, keep.Count - 1)]);
+                    foreach (float s in new[] { took0 - 0.07f, took0 + 0.05f, took0 + 0.12f, took0 + 0.19f, took0 + 0.3f, took0 + 0.6f }) shots.Add(keep[Mathf.Clamp(Mathf.RoundToInt(s / 0.0333f), 0, keep.Count - 1)]);
                     Sheet($"turnfeet_{h:0.0}_{from:0.00}{(FreeClimber.FeetHold ? "" : "_before")}", 3, 6);
                     shotW = wasW;
                     side = Vector3.zero;
                     Mv(0f, 0f);
                     bool mine = F.FromTops > took;
-                    Log($"   {nm}: {(mine ? "the free climb" : "the body's own climb")}; toes at most {most * 100f:0} cm from the face at {mostT:0.00} s ({mostAt}), {low * 100f:0} cm once both feet are 0.4 m under the edge, over 25 cm for {past:0.00} s; knee or toe in the rock {deep * 100f:0} cm; most in a frame {stepMost * 100f:0} cm at {stepT:0.00} s ({new[] { "left toe", "right toe", "left knee", "right knee" }[stepK]})");
+                    if (!mine) Fail($"turn {h:0.0} m, from {from:0.00} m: he does not go into the hold ({F.TopNote})");
+                    Log($"   {nm}: {(mine ? "the free climb" : "the body's own climb")}; toes at most {most * 100f:0} cm from the face at {mostT:0.00} s ({mostAt}), {low * 100f:0} cm once both feet are 0.4 m under the edge, over 25 cm for {past:0.00} s; out beyond his hips {stride * 100f:0} cm in the first half of the take (his step), then {kick * 100f:0} cm at {kickT:0.00} s of the take, once in the hold {rest * 100f:0} cm from the face; knee or toe in the rock {deep * 100f:0} cm; most in a frame {stepMost * 100f:0} cm at {stepT:0.00} s ({new[] { "left toe", "right toe", "left knee", "right knee" }[stepK]})");
                     if (!mine) Log($"     then as he lets go and drops: toes at most {drop * 100f:0} cm from the face");
                     if (FreeClimber.FeetHold)
                     {
-                        if (most > 0.3f || low > (mine ? 0.16f : 0.2f)) Fail($"{nm}: his toes are {most * 100f:0} cm from the face as he turns (limit 30), {low * 100f:0} cm once they are under the edge (limit 16)");
+                        if (kick > 0.15f) Fail($"{nm}: his toes are {kick * 100f:0} cm out beyond his hips as he goes over (limit 15)");
+                        if (rest > 0.25f) Fail($"{nm}: his toes are {rest * 100f:0} cm from the face once he is in the hold (limit 25)");
                         if (deep > 0.06f) Fail($"{nm}: a knee or toe is {deep * 100f:0} cm in the rock as he turns (limit 6)");
-                        if (stepMost > 0.2f) Fail($"{nm}: a knee or toe goes {stepMost * 100f:0} cm in a frame (limit 20)");
+                        if (stepMost > 0.2f) Fail($"{nm}: a knee or toe goes {stepMost * 100f:0} cm in a frame against his hips (limit 20)");
                     }
                     foreach (var x in fine) Log("     fine " + x);
                     Log("     s:left/right cm@under the edge" + line);
@@ -1001,7 +1022,7 @@ namespace GE.Survival.Playground.EditorTools
             if (Want("push") || Want("away"))
             {
                 Log("-- how far a jump takes him: S + Space must fly, a sideways lunge with nothing to land on must not leave the wall");
-                // S + Space, then W pressed in the flight and kept down: he takes the wall again
+                // S + Space, then W pressed in the flight and kept down: nothing takes hold till his feet are down (the director, 12-23)
                 foreach (var f in new[] { f65, f90 }) foreach (float wait in new[] { 0.15f, 0.3f, 0.45f, 0.7f })
                 {
                     string nm = $"{f.Name}: S + Space, W held from {wait:0.00} s";
@@ -1016,11 +1037,10 @@ namespace GE.Survival.Playground.EditorTools
                     yield return Go(wait);
                     Mv(0f, 1f);
                     float t = 0f;
-                    yield return Go(3f, () => { t += Time.deltaTime; return F.Catches > c0 || Settled(0.3f); });
+                    yield return Go(3f, () => { t += Time.deltaTime; return F.Catches > c0 || H.Player.Grounded; });
                     bool got = F.Catches > c0;
                     Log($"   {nm}: {(got ? $"caught {t:0.00} s after W" : "fell")} ({F.CatchNote})");
-                    // from 0.7 s he is out of reach of the wall: that one is only written down
-                    if (!got && wait < 0.6f) Fail($"{nm}: fell ({F.CatchNote})");
+                    if (got || (F.OnWall && !H.Player.Grounded)) Fail($"{nm}: he takes the wall again in the air ({F.CatchNote})");
                     Mv(0f, 0f);
                     yield return Go(0.8f);
                     if (F.OnWall) Tap(Key.LeftCtrl);
@@ -1050,9 +1070,12 @@ namespace GE.Survival.Playground.EditorTools
                     var fly = H.Player.transform.position - start;
                     float drop = -fly.y;
                     fly.y = 0f;
-                    float want = 0.8f * F.S.pushOut * air;
+                    float want = 0.8f * F.S.pushFar;
+                    // he hung a step out from the face already, and a slope goes on under him
+                    float most = F.S.pushFar + 0.35f;
                     Log($"   {f.Name}, S + Space: comes down {fly.magnitude:0.00} m from where he pushed, {drop:0.0} m lower, {air:0.00} s in the air (at least {want:0.00} m wanted)");
                     if (air < 0.2f) Fail($"{f.Name}, S + Space: he did not fly ({air:0.00} s, {F.Note})");
+                    if (f.Deg > 80f && fly.magnitude > most) Fail($"{f.Name}, S + Space: {fly.magnitude:0.00} m out, {most:0.00} m at the most wanted");
                     if (fly.magnitude < want) Fail($"{f.Name}, S + Space: drops {fly.magnitude:0.00} m from the wall in {air:0.00} s, {want:0.00} m wanted");
                     yield return Go(3f, () => Settled(0.4f));
                 }

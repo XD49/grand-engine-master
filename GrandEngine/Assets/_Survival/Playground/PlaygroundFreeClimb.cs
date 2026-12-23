@@ -67,7 +67,7 @@ namespace GE.Survival.Playground
                 if (act)
                 {
                     Tune = gameObject.AddComponent<PlaygroundFeelTune>();
-                    Tune.Begin(Climb.S, Host.Player, act);
+                    Tune.Begin(Climb.S, Host.Player, act, Climb);
                 }
             }
             var kb = Keyboard.current; if (kb != null && Host.Input.enabled && kb.nKey.wasPressedThisFrame) Climb.Gear = !Climb.Gear;
@@ -227,7 +227,7 @@ namespace GE.Survival.Playground
             GUI.BeginGroup(new Rect(Mathf.Max(640f, Screen.width - 580f), 0f, 580f, Screen.height));
             try
             {
-            float y = Mathf.Max(120f, Mathf.Min(316f, hy - 688f)); GUI.Box(new Rect(10, y, 560, 680), ""); y += 6f; // the mouse is free (Tab): the live settings
+            float y = Mathf.Max(120f, Mathf.Min(316f, hy - 754f)); GUI.Box(new Rect(10, y, 560, 746), ""); y += 6f; // the mouse is free (Tab): the live settings
             rowStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = false };
             // the label had 230 px: two of them wrapped and hid their value
             void Row(string n, ref float v, float lo, float hi) { GUI.Label(new Rect(20, y, 330, 22), $"{n}: {v:0.00}", rowStyle); v = GUI.HorizontalSlider(new Rect(355, y + 6f, 200, 16), v, lo, hi); y += 22f; }
@@ -237,10 +237,14 @@ namespace GE.Survival.Playground
             if (Tune && Tune.Changed > 0 && GUI.Button(new Rect(290, y, 260, 22), $"all as built ({Tune.Changed} changed)")) Tune.BackToBuilt();
             y += 26f;
             Row("warning shake (arms and body), x", ref s.warnShake, 0f, 3f);
+            Row("push-off: this far out, m", ref s.pushFar, 0.3f, 2f);
+            Row("over the edge into the hold, s", ref s.topTakeS, 0.15f, 0.6f);
             if (Tune)
             {
                 Row("jump height, m", ref Tune.JumpHeight, PlaygroundFeelTune.JumpLeastM, PlaygroundFeelTune.JumpMostM);
                 Row("jump air time, s", ref Tune.JumpAir, PlaygroundFeelTune.AirLeastS, PlaygroundFeelTune.AirMostS);
+                Tune.GapCatch = GUI.Toggle(new Rect(20, y, 530, 22), Tune.GapCatch, " a jump that falls short: his hands catch the far edge");
+                y += 22f;
             }
             // B26: the fall's clips, by eye; the next fall has what is set here
             void Choice(string n, ref int v, params string[] names)

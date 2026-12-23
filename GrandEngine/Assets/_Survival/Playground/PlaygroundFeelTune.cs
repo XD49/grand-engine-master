@@ -17,9 +17,9 @@ namespace GE.Survival.Playground
         static readonly string[] Fields =
         {
             "drainMove", "drainHold", "lungeCost", "catchCost", "coldMul", "windMul", "rateUp", "rateDown", "rateSide", "slideSpeed",
-            "looseSnowMax", "overhangDeg", "slopeFrom", "bareTo", "slopeCost", "slopeRate", "warnShake", "wallFall", "slopeTumble", "getUp"
+            "looseSnowMax", "overhangDeg", "slopeFrom", "bareTo", "slopeCost", "slopeRate", "warnShake", "wallFall", "slopeTumble", "getUp", "pushFar", "topTakeS"
         };
-        const string JumpH = "jump height", JumpT = "jump air time";
+        const string JumpH = "jump height", JumpT = "jump air time", GapC = "gap catch";
         // the rows' ranges (the Lead, 12-23)
         public const float JumpLeastM = 0.5f, JumpMostM = 1f, AirLeastS = 0.45f, AirMostS = 0.9f;
         public static string FilePath => Path.Combine(Path.GetDirectoryName(Application.dataPath), "UserSettings", "PlaygroundTune.txt");
@@ -34,6 +34,10 @@ namespace GE.Survival.Playground
         static string UsePath => TestPath ?? (Application.isBatchMode ? null : FilePath);
 
         public float JumpHeight, JumpAir;
+        /// <summary>A jump that falls short ends with his hands on the far edge (Coder 5)</summary>
+        public bool GapCatch = true;
+        bool gapSet;
+        FreeClimber climb;
         FreeClimbSettings s;
         Walker walker;
         MoveAct act;
@@ -43,8 +47,9 @@ namespace GE.Survival.Playground
         public int Changed { get; private set; }
         public float Gravity => walker && walker.Settings != null ? walker.Settings.gravity : 0f;
 
-        public void Begin(FreeClimbSettings settings, Walker w, MoveAct a)
+        public void Begin(FreeClimbSettings settings, Walker w, MoveAct a, FreeClimber c)
         {
+            climb = c;
             s = settings;
             walker = w;
             act = a;
@@ -52,6 +57,9 @@ namespace GE.Survival.Playground
             foreach (var f in Fields) built[f] = Get(f);
             built[JumpH] = a.settings.jumpM;
             built[JumpT] = a.settings.jumpAirS;
+            GapCatch = !c.Climber || c.BodyRules.gapCatch;
+            gapSet = GapCatch;
+            built[GapC] = GapCatch ? 1f : 0f;
             JumpHeight = built[JumpH];
             JumpAir = built[JumpT];
             Load();
@@ -64,7 +72,7 @@ namespace GE.Survival.Playground
             if (field.FieldType == typeof(int)) field.SetValue(s, Mathf.RoundToInt(v));
             else field.SetValue(s, v);
         }
-        float Now(string k) => k == JumpH ? JumpHeight : k == JumpT ? JumpAir : Get(k);
+        float Now(string k) => k == JumpH ? JumpHeight : k == JumpT ? JumpAir : k == GapC ? (GapCatch ? 1f : 0f) : Get(k);
         string Text()
         {
             var moved = built.Where(b => Mathf.Abs(Now(b.Key) - b.Value) > 0.0005f).Select(b => b.Key + "=" + Now(b.Key).ToString("0.####", CultureInfo.InvariantCulture)).ToArray();
@@ -84,6 +92,7 @@ namespace GE.Survival.Playground
                 if (!float.TryParse(line.Substring(i + 1), NumberStyles.Float, CultureInfo.InvariantCulture, out float v)) continue;
                 if (k == JumpH) JumpHeight = v;
                 else if (k == JumpT) JumpAir = v;
+                else if (k == GapC) GapCatch = v > 0.5f;
                 else Set(k, v);
             }
         }
@@ -101,6 +110,7 @@ namespace GE.Survival.Playground
             {
                 if (b.Key == JumpH) JumpHeight = b.Value;
                 else if (b.Key == JumpT) JumpAir = b.Value;
+                else if (b.Key == GapC) GapCatch = b.Value > 0.5f;
                 else Set(b.Key, b.Value);
             }
         }
@@ -129,6 +139,10 @@ namespace GE.Survival.Playground
         {
             act.settings.jumpM = Mathf.Clamp(JumpHeight, JumpLeastM, JumpMostM);
             act.settings.jumpAirS = Mathf.Clamp(JumpAir, AirLeastS, AirMostS);
+            // only when it was moved here: the walker gate sets the rule itself
+            if (GapCatch == gapSet || !climb || !climb.Climber) return;
+            gapSet = GapCatch;
+            climb.BodyRules.gapCatch = GapCatch;
         }
     }
 }

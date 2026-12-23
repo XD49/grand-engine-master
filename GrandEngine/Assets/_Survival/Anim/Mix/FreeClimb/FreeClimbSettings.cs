@@ -52,17 +52,18 @@ namespace GE.Survival.AnimMix
         [Tooltip("How far a lunge goes, m: up; sideways at most (it lands on the nearest hold from its own hop length on)")] public float lungeUp = 0.9f;
         public float lungeSideMax = 1.9f;
         [Tooltip("The lunge clips' playback")] public float lungeRate = 1.3f;
-        [Tooltip("Pushing off backwards: out from the face, m/s; up, m/s")] public float pushOut = 2.8f;
-        public float pushUp = 1.0f;
+        [Tooltip("Pushing off backwards: out from the face, m/s; up, m/s; and this far out in all, m (the director, 12-23: not so far)")] public float pushOut = 2.8f;
+        public float pushUp = 0.4f;
+        public float pushFar = 0.7f;
+        [Tooltip("S + Space: the crouch before it, s")] public float pushCrouchS = 0.04f;
 
         [Header("CLIMB-2 A: the push")]
         [Tooltip("Every lunge begins, in the key's frame, with a crouch into the wall this long, s; this far into it and down, m; and the body is back on the clip's own path after this long, s")] public float crouchS = 0.11f;
         public float crouchIn = 0.14f, crouchDown = 0.19f, extendS = 0.12f;
         [Tooltip("The hop-up clip stands still at its start: it is played from here (share of the clip)")] public float hopUpFrom = 0.09f;
-        [Tooltip("S + Space: legs and arms stretch for this long, s; the hands leave the rock at this share of it; he leans in by half of this and out by all of it, deg")] public float pushS = 0.24f;
+        [Tooltip("S + Space: legs and arms stretch for this long, s; the hands leave the rock at this share of it; he leans in by half of this and out by all of it, deg")] public float pushS = 0.08f;
         public float handsOffAt = 0.55f, pushLean = 14f;
-        [Tooltip("The key back toward the wall takes this much of his flying-off speed, m/s per s")] public float pushBrake = 14f;
-        [Tooltip("In the air the stretched limbs give way to the fall's pose over this long, s; where hands and feet are held till then, m from the hips (to the side, up, toward the wall)")] public float pushAirS = 0.4f;
+        [Tooltip("In the air the stretched limbs give way to the fall's pose over this long, s; where hands and feet are held till then, m from the hips (to the side, up, toward the wall)")] public float pushAirS = 0.12f;
         public Vector3 airHand = new Vector3(0.36f, 0.42f, 0.5f), airFoot = new Vector3(0.14f, -0.72f, 0.56f);
 
         [Header("CLIMB-2 B: climbing instead of the crawl")]
@@ -150,7 +151,9 @@ namespace GE.Survival.AnimMix
         [Tooltip("CLIMB-1d. When he takes a face behind him (a catch, a step back onto it, from the top) the view is turned round to it: at most this fast, deg/s; gathering and losing speed by this much, deg/s a second")] public float turnDegS = 140f;
         public float turnAcc = 500f;
         [Tooltip("CLIMB-1e. Where in the up clip he begins (0 to 1): here both hands and both feet hold; and a hand off the rock for this long, s, holds on where it is")] public float startPhase = 0.42f, handAirS = 0.2f;
-        [Tooltip("CLIMB-1e. Taking hold from the top: the blend into the turn on the edge, s; the turn is played this many times as fast as it was recorded")] public float topBlendS = 0.35f; public float topRate = 1.2f;
+        [Tooltip("CLIMB-1e. Taking hold from the top: the blend into the turn on the edge, s; the turn is played this many times as fast as it was recorded")] public float topBlendS = 0.35f;
+        [Tooltip("With the gear, walking at an edge: straight into the hold under it, s (the director, 12-23: no turn on the edge)")] public float topTakeS = 0.3f;
+         public float topRate = 1.2f;
         [Tooltip("CLIMB-1d. While he takes hold the camera's follow point goes no faster than this, m/s, or than it already went in the fall: a catch never speeds the camera up")] public float catchCamMs = 6f;
         [Tooltip("CLIMB-1d. Over a sharp top he lies this low, deg from upright, with his hips this far over it, m: his hands reach the rock")] public float overLean = 62f;
         public float overHips = 0.30f;
