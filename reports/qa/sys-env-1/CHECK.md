@@ -1,5 +1,12 @@
 # Check: SYS-ENV-1
 
+## 24 December: the ice change, second pass, `0aee84671`
+
+**PASS.** The three facts are in, and the sums are right. The 8 m patch still needs the director's yes.
+
+- **One line on the sheet now clashes with the line marked NEW.** "An empty pack is always silent at the edge" is true only when he is alone.
+- Systems is right that a sledge in tow has no weight on ice yet. My first pass said too firmly that it breaks the edge.
+
 ## 24 December: the ice change, `7fbbd51ce`
 
 **PASS WITH NOTES.** The 8 m patch is marked on the page and on the sheet as changed since the approval. It still needs the director's yes.

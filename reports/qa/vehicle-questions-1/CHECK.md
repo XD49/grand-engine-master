@@ -1,5 +1,17 @@
 # Check: VEHICLE-QUESTIONS-1, what is left to decide on vehicles
 
+## Second pass, `0e01116e7`
+
+**PASS.** It can go to the director. All nine notes are fixed, on the page and the sheet.
+
+Checked: the changed lines, the whole sheet, and the truck numbers against `gate.txt` (`99c958a4d`). They match.
+
+- The skill level is now question 11. It names his weapon decision and says it goes against it.
+- Section 5 is split: four rules follow from a decision, three are Systems' own.
+- All 23 rules still have a place.
+
+## First pass, `cddda2593`
+
 **PASS WITH NOTES.** Fix notes 1 to 3 before the director sees it. All 23 rules have a place. Not all eight in section 5 follow from a decision.
 
 Checked: main `cddda2593`: page and sheet. SYS-VEHICLE-1 and its sums (run again). Coder 4's `gate.txt`, `speed.txt` and `tow.txt` at `99c958a4d`. Nothing was driven.

@@ -10,3 +10,10 @@ Director, 23 Dec 2026: "Department do not review each other because we want to s
 Started as session `checker` = local_ac38356e-69f9-4ccf-8d5d-c1dc59c9a8b5 (Opus, read-only, shares main). It keeps `reports/qa/DECISIONS.md` and writes `reports/qa/<job>/CHECK.md` with PASS / PASS WITH NOTES / SEND BACK. Checks: against recorded decisions, across departments, claims vs proof, gaps, form.
 
 **How to apply:** send each new delivery (path + sha) to the checker before presenting it; present its verdict with the delivery. Lead's plan (mine): judge it after two days by real faults caught vs time added. This relaxes [[no-cross-talk]] for the checker only.
+
+**State, 24 Dec 2026 (written by the Checker at its handoff):**
+- Departments send deliveries straight to the Checker ([[no-one-waits-on-lead]]). Faults go straight back to them, one line to the Lead.
+- Done: VEHICLE-QUESTIONS-1, SYS-ENV-1 (ice over 8 m), SYS-STATE-1 and UI-TOP-2 all PASS.
+- Waiting for a re-delivery: VEH-1 (SEND BACK, Coder 4), WATCH-GAZE (Coder 3) and ONE-1 (Coder 5), ENV-1 (raider coder), all PASS WITH NOTES. Next expected: UI-TOP-3.
+- In the shared folder: `git fetch`, then `git merge --ff-only`, then commit by path. Never autostash: it took Systems' unsaved edits on 24 Dec.
+- Resume line: "Read reports/qa/DECISIONS.md and memory checker-session, continue as Checker."

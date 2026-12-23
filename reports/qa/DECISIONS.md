@@ -12,6 +12,9 @@ I read the newest files in full. For older files I read the description and the 
 | The Watcher's light is white only, searching and locked. The orange lock test is closed. The 6 m pool, the sound and the dimming tell him he is caught. | the-watcher-idea |
 | Lock light approved (`63fb1f1ad`): white, 6 m radius pool, one-sided from its eye, cast shadows, strength 4, only while locked. | the-watcher-idea |
 | While it searches, his earlier approved light stays unchanged. | the-watcher-idea |
+| Weather piece = UI-TOP-2 version A: a ring round the feels-like number, top centre. | ui-ammo-and-stamina-picks |
+| The Watcher's attention = version 5: a white halo closing round that ring. The wanted line may be a bit thicker. | ui-ammo-and-stamina-picks |
+| All state signs go to the top, small. Bottom left keeps only the life and warmth bars. Replaces the state row bottom left. | ui-ammo-and-stamina-picks |
 | HUD look of UI-PSD-1 v4 approved. | ui-ammo-and-stamina-picks |
 | Stamina = option B, glass by his hands. Replaces the 1A line. | ui-ammo-and-stamina-picks |
 | Cold = a second, amber bar under the life bar. Replaces "ice over the red" of 14 Dec. | ui-ammo-and-stamina-picks, exploration-and-cold-pillars |
@@ -74,7 +77,7 @@ I read the newest files in full. For older files I read the description and the 
 | One weapon system for hand gun, base turret and vehicle mount: same items, slots and mods. | game-concept-12-23 |
 | Gun block at the far right edge. Injector square above it. Its countdown above the square. | ui-ammo-and-stamina-picks |
 | Only the heater stays on his body. Gun, ammo and injectors go on the right of the screen. Replaces 2A and the glowing magazine line. | ui-ammo-and-stamina-picks |
-| State row first, plain like Valheim: Fed, Heated, Sheltered. Countdown only, no names. Names and detail go in the inventory. | food-and-healing-system |
+| States are plain signs like Valheim: Fed, Heated, Sheltered. Countdown only, no names. Names and detail go in the inventory. (Their place changed on 24 Dec.) | food-and-healing-system |
 | A familiar UI first when it is practical. "On the body" is an idea, not a rule. | practical-ui-first |
 | Every body-UI page must include the heat pack. | ui-ammo-and-stamina-picks |
 | After any hurt, fire and food healing wait 5 s. The injector does not. | food-and-healing-system |
@@ -166,7 +169,8 @@ I read the newest files in full. For older files I read the description and the 
 
 ## Open: do not treat as decided
 
-- The top of the screen: weather piece, the eye, and the state row for many states (UI-TOP-2).
+- How the state signs sit at the top, their order, and whether small countdowns can be read (UI-TOP-3).
+- Which states get a sign, and four questions on them (SYS-STATE-1).
 - Whether edge parts other than the item bar also stand on the edges. The Lead's reading, shown for his check.
 - The Watcher: "free only when wanted has run down", in one sentence.
 - The Watcher: the two fall rates, 2 a second in full cover and 1 in a blizzard or trees.
