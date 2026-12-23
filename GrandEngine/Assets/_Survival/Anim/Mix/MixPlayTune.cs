@@ -57,6 +57,9 @@ namespace GE.Survival.AnimMix
             Add("left hand", "elbow swung under the gun, share", 0f, 1f, () => x.elbowDown, v => x.elbowDown = v);
             Add("aim", "aim in / out, s", 0.02f, 0.6f, () => x.aimS, v => x.aimS = v);
             Add("aim", "aiming: spine turn onto the aim, deg", -40f, 40f, () => x.aimYawFix, v => x.aimYawFix = v, "0.0");
+            Add("rifle", "raised for a wall in front of the muzzle (0 off, 1 on)", 0f, 1f, () => x.nearRaise ? 1f : 0f, v => x.nearRaise = v > 0.5f, "0");
+            Add("rifle", "... stays this far off the wall, m", 0f, 0.3f, () => x.nearGapM, v => x.nearGapM = v);
+            Add("rifle", "... comes up in, s", 0.02f, 0.4f, () => x.nearUpS, v => x.nearUpS = v);
             Add("rifle", "left hand held on the fore-end", 0f, 1f, () => x.leftHand, v => x.leftHand = v);
             Add("rifle", "finger poses (0 = the clip's open hand)", 0f, 1f, () => x.handPose, v => x.handPose = v);
             Add("rifle", "fingers close / open in, s", 0.02f, 0.6f, () => x.gripS, v => x.gripS = v);

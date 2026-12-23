@@ -188,6 +188,11 @@ namespace GE.Survival.AnimMix
         void AwayTick() { if (awayT <= 0f) return; if (Mix.Climbing) { awayT = 0f; return; } float dt = Mathf.Min(awayT, Time.deltaTime); awayT -= dt; var cc = Player.GetComponent<CharacterController>(); if (cc && cc.enabled) cc.Move(awayV * dt); }
         void HangTick()
         {
+            if (flowT >= 0f)
+            {   // ANIM-4 (Coder 2, 12-23): W let go just after the catch: he meant to hang (the hands take the edge 0.8 s into the jump, a frame or two before the key is up)
+                if (!Mix.Climbing || Time.time - flowT > S.ledge.gapLetGoS) flowT = -1f;
+                else if (HeldDir() == Vector3.zero) { flowT = -1f; gapStart = true; bool ok = TryUp(Player.transform.position, LastLedge.Into); gapStart = false; if (ok) { Mix.ClimbLegsJoin = true; gapHang = true; hangPull = HangLetGo = false; HangS = 0f; Mix.ClimbHoldAt = S.climbHangAt - 0.1f; GapNote += ", W let go: he hangs"; } }
+            }
             if (!gapHang) return; HangLetGo = false; if (!Mix.Climbing) { gapHang = false; TestPull = false; return; }
             var kb = Keyboard.current; bool play = Input && Input.enabled && kb != null; hangPull |= TestPull || (play && kb.spaceKey.wasPressedThisFrame) || Vector3.Dot(HeldDir(), LastLedge.Into) > 0.5f; TestPull = false;
             if (!Mix.ClimbHeld) return; // the hands come onto the edge first; a key pressed on the way counts then
@@ -205,9 +210,9 @@ namespace GE.Survival.AnimMix
             float inD = Vector3.Dot(l.Crest - feet, l.Into), arm = new Vector2(inD, l.Height - 1.45f).magnitude; if (arm > R.gapArmM) { GapNote = $"no catch: the edge {arm:0.00} m from his shoulders"; return false; }
             if (LedgeFind.Down(Query(), l.Crest - l.Into * 0.45f, R.gapClearM, out _, out _, out _)) { GapNote = "no catch: the ground is too near under the edge"; return false; }
             bool flow = Vector3.Dot(held, l.Into) > 0.5f; gapStart = !flow; gapSlow = 1f + ang / 200f; bool ok = TryUp(feet, l.Into); gapStart = false; gapSlow = 1f; if (!ok) { GapNote = "no catch: " + WorldNote; return false; }
-            Starts++; AirCatches++; GapCatches++; tapT = -9f; gapPrevY = float.NaN; Mix.ClimbBrake(Vector3.up * vy, R.gapBrakeS); gapHang = !flow; hangPull = HangLetGo = false; HangS = 0f; if (!flow) Mix.ClimbHoldAt = S.climbHangAt - 0.1f; GapNote = $"caught {l.Height:0.00} m over his feet, {ang:0} deg off"; return true;
+            Starts++; AirCatches++; GapCatches++; tapT = -9f; gapPrevY = float.NaN; Mix.ClimbBrake(Vector3.up * vy, R.gapBrakeS); gapHang = !flow; flowT = flow ? Time.time : -1f; hangPull = HangLetGo = false; HangS = 0f; if (!flow) Mix.ClimbHoldAt = S.climbHangAt - 0.1f; GapNote = $"caught {l.Height:0.00} m over his feet, {ang:0} deg off"; return true;
         }
-        bool gapStart, gapPull, hangPull; float gapSlow = 1f; /* caught slantwise he turns as well: a little longer */
+        float flowT = -1f; bool gapStart, gapPull, hangPull; float gapSlow = 1f; /* caught slantwise he turns as well: a little longer */
         readonly object turnKey = new object(); float turnLeft; Vector3 turnInto; bool viewStay; /// <summary>He is turning round to a wall behind or beside him, to climb it; how often he has</summary>
         public bool TurningRound => turnLeft > 0f; public int TurnRounds { get; private set; }
         void TurnOff() { turnLeft = 0f; Player.SetSpeedShare(turnKey, 1f); Mix.FaceFree(); }
