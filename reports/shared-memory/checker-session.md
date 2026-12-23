@@ -13,7 +13,7 @@ Started as session `checker` = local_ac38356e-69f9-4ccf-8d5d-c1dc59c9a8b5 (Opus,
 
 **State, 24 Dec 2026 (written by the Checker at its handoff):**
 - Departments send deliveries straight to the Checker ([[no-one-waits-on-lead]]). Faults go straight back to them, one line to the Lead.
-- Done: VEHICLE-QUESTIONS-1, SYS-ENV-1 (ice over 8 m), SYS-STATE-1, UI-TOP-2 and UI-TOP-3 all PASS. SND-WATCH-1 PASS WITH NOTES (loops click, recut before wiring).
+- Done: VEHICLE-QUESTIONS-1, SYS-ENV-1 (ice over 8 m), SYS-STATE-1, UI-TOP-2 and UI-TOP-3 all PASS. SND-WATCH-1 PASS WITH NOTES (loops click, recut before wiring). ART-CRASH-FIX, SND-ENV-1 and SYS-DEMAND-1 PASS WITH NOTES. SYS-COST-1 SEND BACK (axe stamina 2.25, not 4). f03fcd805 has SND-WATCH-1 v2 and SND-TAIL-1, not checked yet.
 - Waiting for a re-delivery: VEH-1 (SEND BACK, Coder 4), WATCH-GAZE (Coder 3) and ONE-1 (Coder 5), ENV-1 (raider coder), all PASS WITH NOTES. VEH-1: part of the proof is in and holds; vehicle gate, climb gate, crash walk and report still missing.
 - In the shared folder: `git fetch`, then `git merge --ff-only`, then commit by path. Never autostash: it took Systems' unsaved edits on 24 Dec.
 - Resume line: "Read reports/qa/DECISIONS.md and memory checker-session, continue as Checker."
