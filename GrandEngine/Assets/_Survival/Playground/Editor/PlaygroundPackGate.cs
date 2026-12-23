@@ -158,7 +158,7 @@ namespace GE.Survival.Playground.EditorTools
             yield return Go(4f);
             back = H.Body.Stamina - 50f;
         }
-        // Systems' proposal, the fourth rule: slower, no run, stamina stands still, no new hold, a top; F held stops at the limit
+        // the director's rule: slower, no run, jump or dodge, stamina stands still, the climb costs double, a top; F held stops at the limit
         // the test stones alone are over this one, kg
         const float TestKg = 250f;
         static IEnumerator PackSlow()
@@ -172,12 +172,9 @@ namespace GE.Survival.Playground.EditorTools
             Say(!ranOnce && Mathf.Abs(runBest / walk - P.Carry.slowTimes) < 0.1f, $"rule 'slow': {runBest:0.0} m/s against his walk of {walk:0.0}, no run");
             yield return RestTry();
             Say(Mathf.Abs(back) < 0.01f, $"its stamina stands still ({back:0.00} in 4 s)");
-            Lane("50 rock", -1.2f, out var foot);
-            yield return OnLane(foot);
-            Mv(0f, 1f);
-            yield return Go(4f, () => F.OnWall);
-            Say(!F.OnWall, "and he takes no hold on a slope");
-            Mv(0f, 0f);
+            yield return PackActs();
+            yield return PackClimb();
+            P.SetCarry(TestKg, OverLimit.Slow);
             yield return Stand(Patch(PlaygroundPack.MetalZ));
             FreeClimbKeys.Hold(Key.F, true);
             yield return Go(0.6f);
@@ -194,6 +191,147 @@ namespace GE.Survival.Playground.EditorTools
             yield return Key1(Key.Tab);
             Say(Mathf.Abs(P.Kg - was) < 0.001f, "the metal is out again");
             yield return PackHoldAll();
+        }
+        static int jumped, dived, refused;
+        static IEnumerator ActTry()
+        {
+            var act = H.Climber.Act;
+            yield return Stand(new Vector3(LaneX, 0f, -18f));
+            H.Body.ResetStamina();
+            jumped = -act.Jumps;
+            Tap(Key.Space);
+            yield return Go(1.2f);
+            Mv(0f, 1f);
+            yield return Go(0.5f);
+            Tap(Key.Space);
+            yield return Go(1.2f);
+            Mv(0f, 0f);
+            yield return Go(0.5f);
+            jumped += act.Jumps;
+            dived = -act.Dives;
+            refused = -act.Refusals;
+            Mv(0f, 1f);
+            yield return Go(0.4f);
+            Tap(Key.LeftCtrl);
+            yield return Go(0.3f);
+            Mv(0f, 0f);
+            yield return Go(3f, () => act.Now == GE.Survival.Move.MoveAct.Act.None);
+            yield return Go(0.3f);
+            dived += act.Dives;
+            refused += act.Refusals;
+        }
+        static IEnumerator PackActs()
+        {
+            float dive = H.Climber.Act.settings.diveStamina;
+            P.SetCarry(TestKg, OverLimit.Slow);
+            yield return ActTry();
+            Say(jumped == 0, $"over it, Space twice (standing, walking): {jumped} jumps");
+            Say(dived == 0 && refused == 1 && H.Body.Stamina > 99f, $"over it, Left Ctrl: {dived} dodges, he shows that he cannot {refused} time, stamina {H.Body.Stamina:0}: '{P.Note}'");
+            yield return Stand(new Vector3(LaneX, 0f, -18f));
+            Tap(Key.Space);
+            yield return Go(0.4f);
+            Say(P.Note == "too heavy to jump", $"and Space is answered: '{P.Note}'");
+            P.SetCarry(400f, OverLimit.Slow);
+            yield return ActTry();
+            Say(jumped == 2 && dived == 1 && refused == 0, $"under it: {jumped} jumps, {dived} dodge");
+            Say(H.Climber.Act.settings.diveStamina == dive, $"the dodge costs {H.Climber.Act.settings.diveStamina:0} as before");
+        }
+        // what a climb costs him on the 90 face: holding, moving, a leap, a catch
+        static float hold1, move1, leap1, catch1, slope1;
+        static bool climbed;
+        static IEnumerator Take90()
+        {
+            yield return Put(PlaygroundFreeClimb.Faces[4].Foot + Vector3.back * 0.9f, Vector3.forward);
+            // nothing is measured on his limbs here
+            rec = null;
+            Mv(0f, 1f);
+            yield return Go(3f, () => F.OnWall);
+        }
+        static IEnumerator ClimbTry(float limit)
+        {
+            P.SetCarry(limit, OverLimit.Slow);
+            yield return Take90();
+            climbed = F.OnWall;
+            yield return Go(1.5f);
+            Mv(0f, 0f);
+            yield return Go(0.8f);
+            H.Body.ResetStamina();
+            yield return Go(2f);
+            hold1 = (100f - H.Body.Stamina) / 2f;
+            H.Body.ResetStamina();
+            Mv(1f, 0f);
+            yield return Go(1f);
+            move1 = 100f - H.Body.Stamina;
+            Mv(0f, 0f);
+            yield return Go(0.8f);
+            int n = F.Lunges;
+            float s0 = H.Body.Stamina, t0 = Time.time;
+            Mv(0f, 1f);
+            Tap(Key.Space);
+            yield return Go(1f, () => F.Lunges > n);
+            leap1 = F.Lunges > n ? s0 - H.Body.Stamina : -1f;
+            yield return Go(1.6f);
+            Mv(0f, 0f);
+            yield return Go(0.4f);
+            // let go and taken again in the air
+            H.Body.ResetStamina();
+            Tap(Key.LeftCtrl);
+            yield return Go(0.5f, () => !F.OnWall);
+            yield return Go(0.25f);
+            s0 = H.Body.Stamina;
+            int c0 = F.Catches;
+            Mv(0f, 1f);
+            yield return Go(1.5f, () => F.Catches > c0 || H.Player.Grounded);
+            catch1 = F.Catches > c0 ? s0 - H.Body.Stamina : -1f;
+            Log($"   limit {limit:0}: {F.CatchNote}");
+            Mv(0f, 0f);
+            yield return Go(0.5f);
+            if (F.OnWall) Tap(Key.LeftCtrl);
+            yield return Go(6f, () => Settled(0.5f));
+            yield return Go(1f);
+            // the slope for hands: by the metre
+            Lane("50 rock", -1.2f, out var foot);
+            yield return OnLane(foot);
+            Mv(0f, 1f);
+            yield return Go(6f, () => F.OnWall);
+            climbed &= F.OnWall;
+            yield return Go(0.8f);
+            H.Body.ResetStamina();
+            float y0 = F.Hips.y;
+            yield return Go(1.5f);
+            slope1 = F.OnWall ? (100f - H.Body.Stamina) / Mathf.Max(0.1f, F.Hips.y - y0) : -1f;
+            Mv(0f, 0f);
+            yield return Go(0.3f);
+            Tap(Key.LeftCtrl);
+            yield return Go(5f, () => Settled(0.4f));
+        }
+        static IEnumerator PackClimb()
+        {
+            bool gear = F.Gear;
+            yield return ClimbTry(400f);
+            Say(climbed && leap1 > 0f && catch1 > 0f, "under it he climbs, leaps and catches");
+            float h = hold1, m = move1, l = leap1, c = catch1, s = slope1;
+            yield return ClimbTry(TestKg);
+            Say(climbed && P.TooHeavy, "over it he still takes the 90 face and the 50 slope");
+            void Twice(string what, float one, float two) => Say(one > 0f && Mathf.Abs(two / one - P.Carry.climbTimes) < 0.25f, $"{what}: {one:0.00} under it, {two:0.00} over it (x{two / one:0.00})");
+            Twice("holding still, a second", h, hold1);
+            Twice("moving, a second", m, move1);
+            Twice("a leap", l, leap1);
+            Twice("a catch", c, catch1);
+            Twice("the slope, a metre up", s, slope1);
+            // under the limit again while he hangs
+            yield return Take90();
+            yield return Go(1f);
+            Mv(0f, 0f);
+            yield return Go(0.5f);
+            P.SetCarry(400f, OverLimit.Slow);
+            yield return Frames(2);
+            H.Body.ResetStamina();
+            yield return Go(2f);
+            Say(F.OnWall && Mathf.Abs((100f - H.Body.Stamina) / 2f / h - 1f) < 0.1f, $"under it again on the wall: {(100f - H.Body.Stamina) / 2f:0.00} a second, the normal cost");
+            Tap(Key.LeftCtrl);
+            yield return Go(5f, () => Settled(0.4f));
+            F.Gear = gear;
         }
         // F held, Systems' way: everything in reach, small things first, metal last though a machine gun weighs more; the limit leaves room for one metal
         static IEnumerator PackHoldAll()
@@ -231,7 +369,7 @@ namespace GE.Survival.Playground.EditorTools
         {
             Log("G8b the weight");
             foreach (var id in P.Kinds.Keys) Say(P.Carry.Knows(id), $"{id} is in the table ({P.Carry.KgOf(id):0.00} kg)");
-            Say(P.LimitKg == P.Carry.limitKg && P.Over == OverLimit.NoRunNoRest && !P.TooHeavy, $"limit {P.LimitKg:0} kg, over it: no run and no stamina back; he is under it with {P.Kg:0.0}");
+            Say(P.LimitKg == P.Carry.limitKg && P.Over == OverLimit.Slow && !P.TooHeavy, $"limit {P.LimitKg:0} kg, over it: slow, no run, jump or dodge, no stamina back; he is under it with {P.Kg:0.0}");
             yield return Key1(Key.Tab);
             WeightRight("as he stands");
             float was = P.Kg;
@@ -635,7 +773,12 @@ namespace GE.Survival.Playground.EditorTools
                 yield return Go(0.6f);
                 FreeClimbKeys.Hold(Key.F, false);
             }
+            // F held stops at the limit: two taps more bring him over it
+            yield return Frames(6);
+            yield return Key1(Key.F);
+            yield return Key1(Key.F);
             yield return Go(3f);
+            Say(P.TooHeavy, $"for the picture he is over it: {P.Kg:0.0} kg");
             yield return PackPicture("day_too_heavy_closed");
             yield return Key1(Key.Tab);
             yield return ClickPlace(System.Array.FindIndex(P.Inv.Slots, s => s.Id == "kindling"));

@@ -61,7 +61,7 @@ G8b the weight
    ok   cobble is in the table (2.00 kg)
    ok   stone is in the table (20.00 kg)
    ok   metal is in the table (20.00 kg)
-   ok   limit 500 kg, over it: no run and no stamina back; he is under it with 39.0
+   ok   limit 500 kg, over it: slow, no run, jump or dodge, no stamina back; he is under it with 39.0
    ok   as he stands: 39.0 kg, on the pack's title too
    ok   after a move: 39.0 kg, on the pack's title too
    ok   a move changes no weight
@@ -75,14 +75,28 @@ G8b the weight
    ok   fifteen stone blocks: 339.0 of 500 kg: still under it
    ok   limit 250 kg for the test: over it, and nothing refused
    ok   after the stones: 339.0 kg, on the pack's title too
-   ok   over it, Shift does not run: he walks (2.2 m/s)
+   ok   over it, Shift does not run: he walks (1.3 m/s)
    ok   and rest gives nothing back (0.00 in 4 s)
    ok   rule 'no run' only: no run, stamina comes back (+20.1)
    ok   rule 'nothing': he runs with it
    ok   limit 400 kg: under it, he runs
    ok   rule 'slow': 1.3 m/s against his walk of 2.2, no run
    ok   its stamina stands still (0.00 in 4 s)
-   ok   and he takes no hold on a slope
+   ok   over it, Space twice (standing, walking): 0 jumps
+   ok   over it, Left Ctrl: 0 dodges, he shows that he cannot 1 time, stamina 100: 'too heavy to dodge'
+   ok   and Space is answered: 'too heavy to jump'
+   ok   under it: 2 jumps, 1 dodge
+   ok   the dodge costs 18 as before
+   limit 400: caught the face at 5.1 m/s for 18 stamina
+   ok   under it he climbs, leaps and catches
+   limit 250: caught the face at 5.1 m/s for 36 stamina
+   ok   over it he still takes the 90 face and the 50 slope
+   ok   holding still, a second: 2.02 under it, 4.03 over it (x2.00)
+   ok   moving, a second: 6.61 under it, 13.22 over it (x2.00)
+   ok   a leap: 12.11 under it, 24.22 over it (x2.00)
+   ok   a catch: 18.22 under it, 36.44 over it (x2.00)
+   ok   the slope, a metre up: 0.59 under it, 1.18 over it (x2.00)
+   ok   under it again on the wall: 2.02 a second, the normal cost
    ok   F held takes nothing over the limit: 'stopped at 250 kg, a tap of F takes one more'
    ok   taps go on to 599.0 kg, then: 'too heavy: nothing more over 600 kg'
    ok   at the top: 63 things in the pack and on the ground, 63 made, none lost or doubled
@@ -103,7 +117,11 @@ G9 the switch
    ok   what he had is kept
 G10 the second Play
    STATIC left over from the first Play: GE.Survival.Core.BreakCells.<Version>k__BackingField: 36 -> 108
-   609 static fields in the game: 608 the same at the start of both Plays, 0 made once and kept
+   STATIC left over from the first Play: GE.Survival.Core.Sfx.clips: 0 entries -> 4 entries
+   STATIC left over from the first Play: GE.Survival.Core.Sfx.pool: 0 entries -> 16 entries
+   STATIC left over from the first Play: GE.Survival.Core.Sfx.next: 0 -> 6
+   STATIC left over from the first Play: GE.Survival.Core.Sfx.root: null -> a destroyed object
+   609 static fields in the game: 604 the same at the start of both Plays, 0 made once and kept
    ok   the switch is off, the limit 55 kg and the rule 'slow', as he left them
    ok   back at the asset's numbers nothing is kept: new ones from Systems will show
    ok   an empty pack, 63 things on the ground

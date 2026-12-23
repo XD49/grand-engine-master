@@ -44,7 +44,7 @@ namespace GE.Survival.AnimMix
         {
             if (edgeJumpT <= 0f) return;
             edgeJumpT -= dt;
-            if (Now != Mode.Off || !Climber.Act)
+            if (Now != Mode.Off || !Climber.Act || NoJump)
             {
                 edgeJumpT = 0f;
                 return;

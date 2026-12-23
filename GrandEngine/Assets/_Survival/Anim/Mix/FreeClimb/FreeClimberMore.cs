@@ -58,7 +58,7 @@ namespace GE.Survival.AnimMix
                 return false;
             }
             float v = fallV, cost = v < 1.5f || (Player.Grounded && Deg(n) <= S.bareTo + 1f) ? 0f : S.catchCost + S.catchPerMs * v;
-            if (v > S.catchMaxMs) { CatchNote = Note = $"no catch: falling too fast ({v:0.0} m/s)"; return false; } if (Body && (Body.Exhausted || Body.Stamina < cost)) { CatchNote = Note = "no catch: too tired"; return false; }
+            if (v > S.catchMaxMs) { CatchNote = Note = $"no catch: falling too fast ({v:0.0} m/s)"; return false; } if (Body && (Body.Exhausted || Body.Stamina < cost * CostTimes)) { CatchNote = Note = "no catch: too tired"; return false; }
             // caught, he still skids down the face for v x 0.09 s: with the ground nearer than that he skids only as far as there is room, and with none he lands
             float slip = v;
             // (asked from the new hold: Hips is still where his last hold was, and after one near the ground no fall could be caught any more)
@@ -72,7 +72,7 @@ namespace GE.Survival.AnimMix
                 }
                 slip = Mathf.Min(v, room / 0.09f);
             }
-            var vel = v0; clearT = 9f; caughtNow = true; Attach(p, n); caughtNow = false; caught = true; v0 = vel; skid = slip; Drain(cost); Catches++; CatchNote = Note = $"caught the face at {v:0.0} m/s for {cost:0} stamina"; return true;
+            var vel = v0; clearT = 9f; caughtNow = true; Attach(p, n); caughtNow = false; caught = true; v0 = vel; skid = slip; Drain(cost); Catches++; CatchNote = Note = $"caught the face at {v:0.0} m/s for {cost * CostTimes:0} stamina"; return true;
         }
         // Coder 5's gap catch: a jump that falls short ends with his hands on the far edge, with the gear on too. While that edge can still come into his reach the face under it is left alone
         bool EdgeComes(Vector3 dir)

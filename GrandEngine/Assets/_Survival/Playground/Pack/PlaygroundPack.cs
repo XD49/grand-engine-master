@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using GE.Survival.AnimMix;
 using GE.Survival.Core;
 using GE.Survival.Inventory;
 using GE.Survival.Loop;
@@ -511,8 +512,7 @@ namespace GE.Survival.Playground
             // after a click or a key of the last frame, and before the walker takes this frame's step
             Kg = Carry.Weigh(Inv);
             load.Before(Host.Player);
-            if (climb && climb.Climb) climb.Climb.NoRest = Rule == OverLimit.NoRunNoRest || Rule == OverLimit.Slow;
-            if (climb && climb.Climb) climb.Climb.NoTake = Rule == OverLimit.Slow;
+            Burden();
             View.Aside = $"{Kg:0.0} / {LimitKg:0} kg";
             View.AsideLoud = TooHeavy;
             View.LiftPx = Host.ShowReadout ? 106f : 0f;
@@ -535,6 +535,43 @@ namespace GE.Survival.Playground
             }
             if (!Host.ShowReadout) Digits(kb);
             HandKeys(kb);
+        }
+        // over the limit: no jump and no dodge, and the climb costs more. Set anew each frame, before the climb driver reads Space and Left Ctrl
+        float diveWas = -1f;
+        int refusedWas;
+        bool jumpAsked;
+        void Burden()
+        {
+            bool slow = Rule == OverLimit.Slow;
+            var free = climb ? climb.Climb : null;
+            if (free)
+            {
+                free.NoRest = slow || Rule == OverLimit.NoRunNoRest;
+                free.NoJump = slow;
+                free.CostTimes = slow ? Carry.climbTimes : 1f;
+            }
+            var act = Host.Climber ? Host.Climber.Act : null;
+            if (!act) return;
+            if (jumpAsked && Standing(free)) Say("too heavy to jump");
+            jumpAsked = false;
+            if (!slow) return;
+            var kb = Keyboard.current;
+            // the body takes the flag back at the end of every frame
+            if (Host.Player.Grounded) act.NoJump = true;
+            jumpAsked = kb != null && kb.spaceKey.wasPressedThisFrame && Host.Input.enabled && Standing(free);
+            // a dodge he cannot pay: the walker's own 'he cannot', a stumble and a breath
+            refusedWas = act.Refusals;
+            diveWas = act.settings.diveStamina;
+            act.settings.diveStamina = float.MaxValue;
+        }
+        bool Standing(FreeClimber free) => Host.Player.Grounded && !Host.Climber.Mix.Climbing && !Host.Climber.Mix.ClimbExiting && !(free && free.OnWall);
+        void LateUpdate()
+        {
+            if (diveWas < 0f) return;
+            var act = Host.Climber.Act;
+            act.settings.diveStamina = diveWas;
+            diveWas = -1f;
+            if (act.Refusals > refusedWas) Say("too heavy to dodge");
         }
         void OpenKeys(Keyboard kb)
         {
@@ -619,7 +656,7 @@ namespace GE.Survival.Playground
             if (TooHeavy) Line($"too heavy: {Kg:0.0} / {LimitKg:0} kg      {Rules[(int)Over]}", 934f - View.LiftPx / u, 20f, u, 1f, heavy);
             if (Note != "") Line(Note, Open ? 900f : 728f, 20f, u, Mathf.Clamp01(noteT / 0.3f));
         }
-        static readonly string[] Rules = { "nothing happens", "no run", "no run, no stamina back", "slow, no run, no climb, top" };
+        static readonly string[] Rules = { "nothing happens", "no run", "no run, no stamina back", "slow: no run, jump or dodge" };
         static readonly Color ink = new Color(0.89f, 0.92f, 0.94f), heavy = new Color(0.91f, 0.54f, 0.16f);
         void Line(string s, float y, float px, float u, float a) => Line(s, y, px, u, a, ink);
         void Line(string s, float y, float px, float u, float a, Color c)

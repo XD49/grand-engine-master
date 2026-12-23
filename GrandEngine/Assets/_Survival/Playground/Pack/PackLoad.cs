@@ -32,8 +32,13 @@ namespace GE.Survival.Playground
             inner.Step(w, dir, sprint && rule == OverLimit.Nothing, dt, ref st);
             if (b && rule == OverLimit.NoRunNoRest) b.Stamina = Mathf.Min(b.Stamina, was);
             if (rule != OverLimit.Slow) return;
-            // Systems' proposal: his walk costs nothing and gives nothing back, and is slower
-            if (b) b.Stamina = was;
+            // his walk costs nothing and gives nothing back, and is slower; a slope on his hands is a climb and costs more
+            if (b && b.Hands && b.Stamina < was)
+            {
+                b.Stamina = Mathf.Max(0f, was - (was - b.Stamina) * Pack.Carry.climbTimes);
+                if (b.Stamina <= 0f) b.Exhausted = true;
+            }
+            else if (b) b.Stamina = was;
             st.Target *= Pack.Carry.slowTimes;
         }
     }

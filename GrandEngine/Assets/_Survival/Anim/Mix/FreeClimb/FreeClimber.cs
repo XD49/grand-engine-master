@@ -19,8 +19,10 @@ namespace GE.Survival.AnimMix
         public FreeClimbSettings S; public MixClimber Climber; public MoveBody Body; public FollowCamera Cam;
         /// <summary>He carries too much: holding still on a slope does not bring stamina back</summary>
         [System.NonSerialized] public bool NoRest;
-        /// <summary>He takes no new hold (one he has, he keeps)</summary>
-        [System.NonSerialized] public bool NoTake;
+        /// <summary>He carries too much: no jump from the ground, and none at an edge he has just taken (a leap on the wall is climbing)</summary>
+        [System.NonSerialized] public bool NoJump;
+        /// <summary>All that a climb costs him, times this (2: he carries too much)</summary>
+        [System.NonSerialized] public float CostTimes = 1f;
         public bool Gear; // the switch
         MixBody Mix => Climber.Mix; Walker Player => Climber.Player;
 
@@ -159,13 +161,13 @@ namespace GE.Survival.AnimMix
             if (Now == Mode.Off)
             {
                 if (fade > 0f) { fade = Mathf.Max(0f, fade - dt / Mathf.Max(0.02f, fadeDur)); UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); }
-                if (lying == Lie.None && !tumbling && !NoTake) TryAttach(dt); return;
+                if (lying == Lie.None && !tumbling) TryAttach(dt); return;
             }
             var kb = Keyboard.current; bool keys = Climber.Input && Climber.Input.enabled && kb != null; var m = Vector2.ClampMagnitude(Player.Move, 1f); if (m.magnitude < 0.3f) m = Vector2.zero;
             if (Mathf.Abs(m.x) < 0.25f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) < 0.25f * Mathf.Abs(m.x)) m.y = 0f;
             bool lunge = TestLunge || (keys && kb.spaceKey.wasPressedThisFrame), drop = TestLetGo || (keys && kb.leftCtrlKey.wasPressedThisFrame); TestLunge = TestLetGo = false;
             // a Space a moment too late at the edge was meant as the jump: it is the jump
-            if (lunge && edgeTake && inT < EdgeCancelS && Now == Mode.On)
+            if (lunge && !NoJump && edgeTake && inT < EdgeCancelS && Now == Mode.On)
             {
                 EdgeJump();
                 return;
@@ -219,7 +221,7 @@ namespace GE.Survival.AnimMix
         void Drain(float x)
         {
             float feel = Player.Env.Fed ? Mathf.Lerp(1f, S.coldMul, Mathf.InverseLerp(S.coldFromC, S.coldFullC, Player.Env.FeltC + Player.Env.ChillC)) : 1f, /* the wind's share of what he feels is taken out: it has its own multiplier */ wind = Player.Env.Fed ? Mathf.Lerp(1f, S.windMul, Mathf.InverseLerp(5f, 15f, Player.Env.WindMs)) : 1f;
-            float was = Body.Stamina; Body.Stamina = Mathf.Max(0f, was - x * feel * wind); Body.StaminaSpent += was - Body.Stamina; Spent += was - Body.Stamina; if (Body.Stamina <= 0f) Body.Exhausted = true;
+            float was = Body.Stamina; Body.Stamina = Mathf.Max(0f, was - x * CostTimes * feel * wind); Body.StaminaSpent += was - Body.Stamina; Spent += was - Body.Stamina; if (Body.Stamina <= 0f) Body.Exhausted = true;
         }
 
         // ---- taking hold ----

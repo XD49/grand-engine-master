@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: GE.Survival.Inventory.View::GE.Survival.Inventory.CarrySettings
   packPlaces: 30
   limitKg: 500
-  over: 2
+  over: 3
   slowTimes: 0.6
+  climbTimes: 2
   topKg: 600
   holdTakesAll: 0
   takeLast:
@@ -139,4 +140,4 @@ MonoBehaviour:
     stack: 1
   - id: coal
     kg: 10
-    stack: 20
+    stack: 5

@@ -5,7 +5,7 @@ using Inv = GE.Survival.Inventory.Inventory;
 
 namespace GE.Survival.Inventory
 {
-    /// <summary>What happens while he carries more than the limit. Only Slow refuses to take more up, at its top</summary>
+    /// <summary>What happens while he carries more than the limit. Slow is the director's (12-23); only it refuses to take more up, at its top</summary>
     public enum OverLimit { Nothing, NoRun, NoRunNoRest, Slow }
 
     // The director, 12-23: "similar to Valheim right now first, stack limit + weight limit". The one table of what a thing weighs, the
@@ -30,9 +30,10 @@ namespace GE.Survival.Inventory
         }
         [Tooltip("Places in the pack, the bar's ten not counted")] public int packPlaces = 30;
         [Tooltip("He carries this much before the rule below begins, kg")] public float limitKg = 500f;
-        [Tooltip("Over the limit. NoRunNoRest: he cannot run and rest does not bring his stamina back (Valheim). Slow: Systems' proposal, the numbers below")]
-        public OverLimit over = OverLimit.NoRunNoRest;
+        [Tooltip("Over the limit. Slow (the director, 12-23): a slow walk, no run, no jump, no dodge, no stamina back, climbing costs more; the numbers below. NoRunNoRest: only no run and no stamina back (Valheim)")]
+        public OverLimit over = OverLimit.Slow;
         [Tooltip("Slow only: his speed over the limit, times")] [Range(0.2f, 1f)] public float slowTimes = 0.6f;
+        [Tooltip("Slow only: what climbing costs over the limit, times")] [Range(1f, 4f)] public float climbTimes = 2f;
         [Tooltip("Slow only: nothing more goes in over this, kg")] public float topKg = 600f;
         [Tooltip("F held: off, all of the nearest thing's kind; on, everything in reach, the small things first, the kinds below last (Systems' proposal)")]
         public bool holdTakesAll;
