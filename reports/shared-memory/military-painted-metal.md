@@ -20,3 +20,5 @@ So the target look for metal and props is those mood pictures. Lead's reading (m
 **12-23 wall tiers DECIDED (director):** "Stone should also be able to mine and haul later. So we should be able to build stone wall later as the upgrade from wood wall." Player-built wall tiers: wood (day one) -> stone (mined + hauled, later) -> steel (late). Art ART-MM-3 makes wood then a full stone set. Mining + stone hauling are not designed yet. See [[wood-and-building-rules-12-18]].
 
 **12-23 (director):** asks whether pixel density is too high and wants different densities tried; and wall edges look "like texture been cut off": wants a horizontal detail on the top edge / where seams meet (wood bracing, metal rail). Art ART-MM-4: three densities (about 40/80/160 px per metre) side by side + trim pieces (top cap, base, seam cover, corner) as models for all three tiers.
+
+**12-23 DECIDED (director):** "I choose 64 pixel/m" for walls (Art pick: 64 px/m, pieces fitted to the 1 m grid; ART-MM-4 5e6a2fc08). Trim pieces not yet judged; whether 64 applies beyond walls is open.
