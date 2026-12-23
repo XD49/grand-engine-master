@@ -1,13 +1,18 @@
 # UI-STATE-1: state row, version 1
 
-Approved by the director on 12-23 with two changes, both done here: no names in the row, and a detailed list in the inventory. The injector moved to the bottom right the same day, see [UI-HUD-1](../ui-hud-1/UI-HUD-1.md). Nothing is built. Checked against locks: nothing there covers this.
+Approved by the director on 12-23 with two changes, both done here: no names in the row, and a detailed list in the inventory. The injector moved to the bottom right the same day, see [UI-HUD-1](../ui-hud-1/UI-HUD-1.md). Corrected on 12-23 after the check in `reports/qa/ui-state-1/CHECK.md`: section 2 is redrawn on the real inventory.
+
+**Built so far:** the row, in the playground on Coder 6's branch (`bf2bfdd03`, FOOD-1), off by default. The list is not built. Checked against locks: nothing there covers this.
 
 ## Cons
 
 - He must learn four glyphs. Their names are only in the inventory.
 - The snowflake on Fed cold can read as "you are cold".
 - In the list, "faster" does not say how much.
-- The list takes the left side. Clothes and pack gear must go on the right.
+- The pack as built is light grey and the list is dark. They do not match yet.
+- Up to three lines is a lot of text at once.
+- The row still looks like Valheim. That is the choice for now.
+- The list takes the left side, and the by-hand box has the right. Clothes and pack gear have no place yet.
 - On a phone-size picture the small line in the list is hard to read.
 
 ## 1. The row
@@ -20,10 +25,11 @@ Picture: [1_state_row_v1.png](1_state_row_v1.png). All sizes are px at 1920 x 10
 |---|---|---|---|---|
 | Fed hot | `glyph_fed_hot`, a bowl with steam | orange | yes, from 1:30 | a hot meal lasts |
 | Fed cold | `glyph_fed_cold`, a bowl with a snowflake | pale | yes, from 0:45 | a cold meal lasts |
-| Heated | `glyph_flame` | orange | no | a fire warms him |
-| Sheltered | `glyph_roof` | pale | no | the cold rule counts him as sheltered |
+| Heated | `glyph_flame` | orange | no | a fire gives him 1 degree or more, as built |
+| Sheltered | `glyph_roof` | pale | no | he stands under a roof, as built in the playground |
 
 - Fed hot and Fed cold share one place. He has one meal at a time. They differ by shape, not only by colour.
+- **Sheltered in the real cold rule** is a scale from 0 to 1, not yes or no. My start for the night scenes: show it from 0.5. Not tested.
 - The times are for a tin, from SYS-FOOD-2. Other meals last longer. Read them from the game, do not write them into the UI.
 
 **Place and size**
@@ -78,8 +84,9 @@ Picture: [2_inventory_detail.png](2_inventory_detail.png)
 | Heated | no | A fire warms you. Warmer heals faster |
 | Sheltered | no | Less wind, so you lose warmth slower |
 
+- For 5 s after a hurt, fire and food heal nothing, but these lines stay the same. The plus beside the life bar says it, see [UI-HUD-1](../ui-hud-1/UI-HUD-1.md).
 - The degrees come from the meal: +4 for a tin and an officer's ration, +2 for a ration bar.
-- "Warmer heals faster" needs the warmth rule. The director said yes to it on 12-23. It is not built.
+- "Warmer heals faster" needs the warmth rule. The director said yes to it on 12-23. It is built in the playground.
 
 **The numbers behind "faster"** (SYS-FOOD-2)
 
@@ -95,7 +102,7 @@ They are not on the screen, because "0.4 health a second" means little to a play
 
 | Part | Value |
 |---|---|
-| List plate | 40 from the left, top at 380, 565 wide |
+| List plate | 40 from the left, top at 516, 565 wide. The top is level with the top of the pack |
 | Height | 88 for each state |
 | Square | 64, the same one as in the row, 12 from the plate's edge |
 | Name | 24 px, 90 from the plate's left |
@@ -105,16 +112,28 @@ They are not on the screen, because "0.4 health a second" means little to a play
 - The order is the same as in the row.
 - The small row hides while the inventory is open. The list replaces it.
 - The time keeps counting in the list.
+- Tab opens the pack and the list together.
 - The pack never moves, with or without states.
 - No state, no list.
 - The injector has no line here. Its square stays at the bottom right while the inventory is open, and he sees the item in his pack.
 
-**The inventory in the picture is a stand-in**
-- There is no inventory in the survival game yet, and no newer mock-up than **C4 make grid v02** (5 December).
-- I kept its placement: pack in the middle, bar at the bottom, darker world behind.
-- The counts follow the rule of 16 December: 10 on the bar and 20 above it.
-- I did not keep its steel plates and yellow. They belong to the old Engine look.
-- The items and their counts are examples.
+**The pack in the picture is the built one**
+
+I was wrong before: the survival game has an inventory. It is `Inventory/Inventory.cs` and `Loop/LoopInventory.cs` on the coder branches. I read it at `bf2bfdd03`. Its numbers are for 1280 x 720, so here they are 1.5 times larger.
+
+| Part | At 1920 x 1080 |
+|---|---|
+| Bar | 10 places, keys 1 to 0, left 588, top 915, 744 wide |
+| Pack | 20 places, 5 wide and 4 high, left 763, top 516, 393 x 354 |
+| One place | 69 x 69, 75 from edge to edge |
+| By-hand box | left 1179, top 687, 405 x 183 |
+| Free area left of the pack | 723 x 354. The list takes 565, so 158 stay free |
+
+- An item is its name and its count, as built. There are no item pictures yet.
+- The stacks follow the code: 20 matches, 20 kindling, 50 sticks where the wood rules are on, 5 of most others.
+- The items are examples.
+- The two by-hand rows show only their names here. In the game they also say what they need.
+- **Later:** the pack in the same dark colours as the list. Only the colours change. The last picture on the page shows it.
 
 ## On his body
 
@@ -125,7 +144,7 @@ They are not on the screen, because "0.4 health a second" means little to a play
 
 - **Real:** the places and his body are game stills.
 - **Put together by me:** his body and Art's heater pack, placed in the scenes.
-- **Drawn by me:** the row, glyphs, list, pack and bar. The life bar is my copy of the one in the game.
+- **Drawn by me:** the row, glyphs, list, pack, bar and by-hand box. The last three copy the sizes and greys in the code. The life bar is my copy of the one in the game.
 - **No still of him inside a shelter.** The "as if under a roof" picture shows him outside.
 - **Left out:** the whole-screen pictures of the row do not show the gun block, though he holds a rifle.
 - **Not tested:** the fades, the blink and the 1 s wait are my starting numbers. Nothing was seen in motion, and nobody new has been asked what the glyphs mean.

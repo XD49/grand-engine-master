@@ -1,6 +1,8 @@
 # UI-HUD-1: gun, ammo and injectors, bottom right
 
-Director, 12-23: only the heater stays on his body, and the right side shows the gun, the ammo and the injectors. This replaces the ammo lines on the magazines (2A) and the injector tubes on his arm. His second change the same day: the gun at the far right, the injector on top of it, and its countdown above that. Nothing is built. Checked against locks: only the old Engine HUD rows are near this, and none covers it.
+Director, 12-23: only the heater stays on his body, and the right side shows the gun, the ammo and the injectors. This replaces the ammo lines on the magazines (2A) and the injector tubes on his arm. His second change the same day: the gun at the far right, the injector on top of it, and its countdown above that. Corrected on 12-23 after the check in `reports/qa/ui-hud-1/CHECK.md`.
+
+**Built so far:** the injector square, in the playground on Coder 6's branch (`bf2bfdd03`, FOOD-1), off by default. **Not built:** the gun plate, the 1 s of use, the knocked-down red, the grey on a wall, and the healing plus. Checked against locks: only the old Engine HUD rows are near this, and none covers it.
 
 ## Cons
 
@@ -10,6 +12,9 @@ Director, 12-23: only the heater stays on his body, and the right side shows the
 - The gun block is on screen all the time he holds a gun.
 - The spare count is whole magazines. A reload throws away the rounds left in the old one, and nothing shows that.
 - Four plain numbers stand near each other: rounds, spares, injectors, seconds.
+- With everything on, six things stand along the bottom of the screen.
+- The healing plus is small. In a fight he can miss it.
+- His second gun is not shown. He sees it only on his body.
 - It looks like most shooters. That is the choice for now.
 
 ## The injector wait: I agree with the move
@@ -63,7 +68,7 @@ The numbers are right-aligned, so three digits (a machine gun) fit without movin
 | Text outline | 2 px, near black, 85 %, slightly soft |
 | Dark night | all but the red at 80 % brightness |
 
-Orange is not used here. It stays for heat. Type: B612 Bold, as a stand-in.
+Orange is not used here. Keeping it for heat is my proposal; the director has not answered it. Type: B612 Bold, as a stand-in.
 
 ## When it shows
 
@@ -108,12 +113,37 @@ The shotgun, sniper and machine gun numbers in the picture are examples.
 
 | State | What shows |
 |---|---|
-| Ready | white tube, and the count, 1 or 2 |
-| One goes in | the square starts full and drains over 2.5 s. The count drops and the wait starts |
-| Waiting | grey tube, count, and the seconds above it |
+| Ready | pale tube, and the count, 1 or 2 |
+| 1. He uses one, 1 s | the square fills from the bottom. The count does not change yet |
+| 2. It works, 2.5 s | the square drains. The count drops by one and the wait starts at 0:15 |
+| Knocked down during the 1 s | the fill stops and turns red for 0.4 s, then goes. The count is the same and there is no wait, so he can try again at once |
+| On a wall | grey tube, no seconds: he cannot use one there |
+| 3. Waiting | grey tube, count, and the seconds above it |
 | None left | grey tube, grey 0, no seconds |
 
+- He carries 2 at most, so the count is 1 or 0 during a wait, unless he picks one up.
+- A normal hurt does not stop the 1 s. Only a knock-down does, or a climb or dive.
+- Fill and drain are the same pale colour. The direction and the count tell them apart.
+- The 0.4 s is my start.
+
 None left is grey, not red: it is not a danger until he is hurt, and then the life bar is already red.
+
+## Healing, or waiting after a hurt
+
+SYS-FOOD-2 asks for this, and the first version did not show it. It is a small plus beside the life bar.
+
+| State | The plus |
+|---|---|
+| Fire or food heals him now | white |
+| Just hurt, and fire or food would heal him: 5 s | only its outline, grey |
+| Nothing would heal him here | no plus |
+
+- 24 x 24, left 410, top 1016, level with the life bar. `glyph_heal.png`.
+- It shows only while the life bar shows.
+- No number: 5 s is short, and there are four numbers already.
+- It does not say how fast he heals.
+- The injector has its own square, so it does not light the plus.
+- **For the coder:** white when `WarmHeal + FoodHeal` is above 0. Outline when `HurtWait` is above 0 and either would heal him without it.
 
 ## On his body
 
@@ -124,7 +154,7 @@ None left is grey, not red: it is not a danger until he is hurt, and then the li
 
 - This replaces `RifleCounter` in `LoopGun.cs`: the words RELOADING and EMPTY, the `45 / 45`, "3 spare magazines", and the orange for the last rounds.
 - `Mag`, `rifleLowAt`, `RifleMags`, `Mags`, `Shells`, `Reloading` and `ReloadS` already hold what the gun plate needs.
-- The injector is not built, so its square waits for it.
+- The injector square is built in `Food/FoodHud.cs`. `InjectShare` already holds the 1 s. `BrokenOff` says when it stopped, but it also fires for eating, so check which one it was.
 - The other temporary line at the bottom right (the pack's own) must move or go. It sits under this block.
 
 ## What is real and what is drawn
@@ -133,6 +163,7 @@ None left is grey, not red: it is not a danger until he is hurt, and then the li
 - **Put together by me:** his body and Art's heater pack in the scenes, and the rifle at the side of the pack in the climb.
 - **Drawn by me:** every glyph, plate and number. The life bar and the stamina line are my copies of the built ones.
 - **The gun shapes are mine.** They must be redrawn when the real guns exist.
+- **The item bar is the built one:** 10 places in the middle, copied from `LoopInventory.cs`.
 - **Not tested:** nothing was seen in motion. Whether the red is noticed in a fight needs a play.
 
 ## Files
@@ -140,4 +171,5 @@ None left is grey, not red: it is not a danger until he is hurt, and then the li
 - White on clear, 600 x 180: `gun_rifle.png`, `gun_pistol.png`, `gun_shotgun.png`, `gun_sniper.png`, `gun_machine_gun.png`, `gun_launcher.png`
 - White on clear, 112 x 120: `ammo_magazine.png`, `ammo_round.png`
 - White on clear, 256 x 256, covers the whole square: `glyph_injector.png`
+- White on clear, 96 x 96: `glyph_heal.png`
 - Script: `tools/ui-mockups/ui_hud_1.py`

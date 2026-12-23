@@ -167,7 +167,7 @@ def tiles(im, ts, light, x=X0, y=Y0, z=1.0, numbers=True, sink=False):
     return im
 
 
-def body(light, pose, worn=False):
+def body(light, pose, worn=True, warm=1.0):
     """the scene with him in it. Nothing lit on him but the heater ring"""
     k = (light, pose, PALE, 'left' if worn and pose == 'climb' else 'across')
     if k not in B._c:
@@ -182,11 +182,11 @@ def body(light, pose, worn=False):
         else:
             im = A.scene(light, pose, 0, None)
         B._c[k] = im
-    return B.full(light, pose, None, None, ammo=PALE, inj=False, worn=worn)
+    return B.full(light, pose, None, None, ammo=PALE, inj=False, worn=worn, warm=warm)
 
 
-def frame(light, ts, worn=False, bar=True, life=.8, cold=.55, pose='low', **k):
-    im = body(light, pose, worn)
+def frame(light, ts, bar=True, life=.8, cold=.55, pose='low', **k):
+    im = itembar(body(light, pose, True, cold if bar else 1.0))
     if bar:
         im = N.lifebar(im, 40, 1016, life=life, cold=cold)
     return tiles(im, ts, light, **k)
@@ -240,55 +240,78 @@ def p1():
     ts = [HOT, HEAT, ROOF]
     g = pair([HOT, COLD, HEAT, ROOF], W)
     N.sheet('1_state_row_v1', 'State row, version 1', 'A square, a glyph, and a countdown where there is a time.', [
+        ('Cons', B.NO(), CONS1),
         ('True size, all three at once', four(ts), []),
         ('The four glyphs, twice the size', A.stack(A.row([g], ['fed hot, fed cold, heated, sheltered']), A.row([ImageOps.grayscale(g).convert('RGB')], ['the same with no colour'])),
          ['Hot has steam. Cold has a snowflake.', 'So the two differ by shape, not only by colour.']),
         ('Hot and cold at true size', A.row([A.crop(frame(l, [t]), *CUT) for l, t in (('dark', HOT), ('dark', COLD))], ['fed hot', 'fed cold']), []),
-        ('The whole screen', A.stack(A.row([frame('dark', [COLD, ROOF], worn=True)], ['dark night, cold meal, as if under a roof']), A.row([frame('day', [HOT], bar=False)], ['white snow, warm and unhurt: only the meal'])), []),
+        ('The whole screen', A.stack(A.row([frame('dark', [COLD, ROOF])], ['dark night, cold meal, as if under a roof']), A.row([frame('day', [HOT], bar=False)], ['white snow, warm and unhurt: only the meal'])), []),
         ('Sizes, in px at 1080p', spec(), []),
-        ('Later: numbers off', A.row([A.crop(frame(l, ts, numbers=False, sink=True), *CUT) for l in ('dark', 'day')], ['dark night', 'white snow']), ['One switch. The colour sinks instead.']),
-        ('Cons', B.NO(), CONS1)], [])
+        ('Later: numbers off', A.row([A.crop(frame(l, ts, numbers=False, sink=True), *CUT) for l in ('dark', 'day')], ['dark night', 'white snow']), ['One switch. The colour sinks instead.'])], [])
 
 
 CONS1 = ['He must learn four glyphs. The names are in the inventory.', 'The snowflake can read as "you are cold".', 'It still looks like Valheim. That is the choice for now.']
 
-# ---------------------------------------------------------------- the inventory, open. Place from C4 v02, counts from the 12-16 rule
-SL, SP = 60, 66                           # slot, slot to slot
-GX = 960 - (SP * 10 - 6) // 2             # left of the grid
-PY = 380                                  # top of the plates
-LX, LW, ROWH = 40, GX - 16 - 12 - 40, 88  # the list: left, width, one state
+# ---------------------------------------------------------------- the inventory as built: LoopInventory.cs at bf2bfdd03
+# its sizes are for 1280 x 720, so x 1.5 here: place 46 -> 69, gap 4 -> 6, bar 64 -> 96 from the bottom
+SL, SP = 69, 75
+BARX, BARY = 960 - (SP * 10 - 6) // 2, 1080 - 96 - 69      # 588, 915
+PW, PH = SP * 5 - 6 + 24, 354                             # the pack plate: 5 wide, 4 high
+PX, PY = 960 - (PW + 1) // 2, 1080 - 210 - 354            # 763, 516
+LX, LW, ROWH = 40, 565, 88                                # the list: left, width, one state
+g = lambda v: (int(v * 255),) * 3
+BAR = [('axe', 1, .6), ('match', 12), ('stick', 24), ('kindling', 20)] + [None] * 6
+PACK = [('stick', 50), ('kindling', 7), ('flake', 3), ('cobble', 5)] + [None] * 16
 
 
-def item(im, x, y, it, n, light):
-    k = SL / 81
+def fill(im, x, y, w, h, c, a):
+    im.paste(Image.blend(im.crop((x, y, x + w, y + h)), Image.new('RGB', (w, h), c), a), (x, y))
 
-    def ic(d):
-        c = (190, 200, 210, 255)
-        P = lambda *q: [(x + a * k, y + b * k) for a, b in q]
-        L = lambda a, b, w: d.line(P(a, b), fill=c, width=w)
-        if it == 'axe':
-            L((24, 62), (54, 24), 5)
-            d.polygon(P((42, 20), (64, 26), (60, 46), (50, 34)), fill=c)
-        if it == 'match':
-            d.rectangle(P((20, 34), (60, 58)), outline=c, width=3)
-            L((30, 30), (52, 20), 3)
-        if it == 'tin':
-            d.rectangle(P((25, 26), (57, 60)), outline=c, width=3)
-            d.ellipse(P((25, 19), (57, 33)), outline=c, width=3)
-        if it == 'stick':
-            for o in (0, 12, 24):
-                L((18 + o, 58), (38 + o, 22), 4)
-        if it == 'flare':
-            d.rectangle(P((35, 32), (46, 64)), fill=c)
-            for q in ((40, 12), (28, 18), (52, 18)):
-                L((40, 28), q, 3)
-    plate(im, x, y, SL, SL, 1, 3, .86)
+
+def words(im, x, y, s, px, anchor='mm', c=(242, 242, 242)):
+    d = ImageDraw.Draw(im)
+    d.text((x + 1, y + 1), s, font=N.F(px, False), fill=(0, 0, 0), anchor=anchor, align='center')
+    d.text((x, y), s, font=N.F(px, False), fill=c, anchor=anchor, align='center')
+
+
+def place(im, x, y, it, key='', light='day', skin=False):
+    if skin:
+        plate(im, x, y, SL, SL, 1, 4, .86)
+    else:
+        fill(im, x, y, SL, SL, g(.3), .9)
+    if key:
+        words(im, x + 5, y + 2, key, 15, 'la')
     if it:
-        im = N.glow(im, ic) if it != 'tube' else im
-        if it == 'tube':
-            ink(im, shape('tube', 40, SL, SL, 10, 8), (x, y), (190, 200, 210), 1, 'day')
-        if n > 1:
-            label(im, x + SL - 5, y + SL - 12, str(n), 17, 'day', anchor='r')
+        words(im, x + SL // 2, y + SL // 2, f'{it[0]}\n{it[1]}', 19)
+        if len(it) > 2:
+            fill(im, x + 6, y + SL - 9, SL - 12, 4, g(.08), .9)
+            fill(im, x + 6, y + SL - 9, int((SL - 12) * it[2]), 4, g(.85), .95)
+
+
+def itembar(im, skin=False):
+    """the ten places. In the game they are always there"""
+    for i, it in enumerate(BAR):
+        place(im, BARX + i * SP, BARY, it, str((i + 1) % 10), skin=skin)
+    return im
+
+
+def packgrid(im, skin=False):
+    if skin:
+        plate(im, PX, PY, PW, PH, 1, 5, .8)
+        plate(im, 1179, 687, 405, 183, 1, 5, .8)
+    else:
+        fill(im, PX, PY, PW, PH, g(.12), .85)
+        fill(im, 1179, 687, 405, 183, g(.12), .85)
+    words(im, 960, PY + 18, 'pack   (Tab closes; click two places to swap)', 18)
+    for i, it in enumerate(PACK):
+        place(im, PX + 12 + i % 5 * SP, PY + 42 + i // 5 * SP, it, skin=skin)
+    words(im, 1381, 705, 'by hand   (click to make)', 19)
+    for i, t in enumerate(('AXE', 'BENCH')):
+        if skin:
+            plate(im, 1191, 729 + i * 69, 381, 63, 1, 4, .86)
+        else:
+            fill(im, 1191, 729 + i * 69, 381, 63, g(.26), .9)
+        words(im, 1203, 760 + i * 69, t, 18, 'lm', g(.62))
     return im
 
 
@@ -305,42 +328,49 @@ def states(im, ts, x=LX, y=PY, w=LW):
     return im
 
 
-PACK = ['stick', 'tin', 'match', 'flare', 'tube'] + [None] * 15
-CNT = [14, 2, 1, 3, 2]
-BAR = ['axe', 'stick', 'tin', 'match', 'flare'] + [None] * 5
-BCNT = [1, 6, 1, 1, 1]
-
-
-def opened(light, ts, worn=False):
-    im = body(light, 'low', worn)
-    im = Image.blend(im, Image.new('RGB', im.size, (8, 9, 11)), .55)
-    im = N.lifebar(im, 40, 1016, life=.8, cold=.55)
-    plate(im, GX - 16, PY, SP * 10 - 6 + 32, 56 + SP * 2 + 10, 1, 5, .8)
-    label(im, GX, PY + 30, 'Pack', 24, 'day', anchor='l')
-    for i in range(20):
-        im = item(im, GX + i % 10 * SP, PY + 56 + i // 10 * SP, PACK[i], (CNT + [0] * 20)[i], light)
-    for i in range(10):
-        im = item(im, GX + i * SP, 950, BAR[i], (BCNT + [0] * 10)[i], light)
+def opened(light, ts, skin=False):
     import ui_hud_1 as H
-    im = H.injector(im, 'day', 2, 9)
-    im = H.gun(im, 'day', 'rifle', 32, 3)
+    im = body(light, 'low', True, .55)
+    im = N.lifebar(im, 40, 1016, life=.8, cold=.55)
+    H.heal(im, light, True)
+    packgrid(itembar(im, skin), skin)
+    H.injector(im, light, 1, 9)
+    H.gun(im, light, 'rifle', 32, 3)
     return states(im, ts) if ts else im
+
+
+def places():
+    """where the list goes, half size"""
+    im = opened('day', [HOT, HEAT, ROOF])
+    im = Image.blend(im, Image.new('RGB', im.size, GREY), .35)
+    d = ImageDraw.Draw(im)
+    f, c = N.F(44, False), (20, 90, 105)
+    d.rectangle([LX, PY, PX - 1, 870], outline=c, width=4)
+    for x0, x1, y, t in ((LX, LX + LW, 470, '565'), (LX + LW, PX, 470, '158')):
+        d.line([(x0, y), (x1, y)], fill=c, width=4)
+        for x in (x0, x1):
+            d.line([(x, y - 14), (x, y + 14)], fill=c, width=4)
+        d.text(((x0 + x1) / 2, y - 34), t, font=f, fill=c, anchor='mm')
+    d.text((LX + 330, 828), 'free: 723 x 354', font=f, fill=c, anchor='mm')
+    return im
 
 
 def p2():
     a = opened('day', [HOT, HEAT, ROOF])
-    b = opened('dark', [COLD, ROOF], True)
+    b = opened('dark', [COLD, ROOF])
     all5 = Image.new('RGB', (W, 24 + ROWH * 4 + 28), GREY)
     states(all5, [HOT, COLD, HEAT, ROOF], (W - LW) // 2, 20)
-    N.sheet('2_inventory_detail', 'With the inventory open', 'A list says what each square means. It sits left of the pack.', [
+    N.sheet('2_inventory_detail', 'With the inventory open', 'The pack as it is built, and a list that says what each square means.', [
+        ('Cons', B.NO(), CONS2),
         ('The whole screen', A.stack(A.row([a], ['white snow, three states']), A.row([b], ['dark night, two states'])), []),
-        ('True size', A.row([A.crop(a, 0, 340, W, 460)], ['']), []),
+        ('True size', A.row([A.crop(a, 0, 480, W, 420)], ['']), []),
+        ('Where the list goes', A.row([places()], ['px at 1080p']), ['Its top is level with the top of the pack.']),
         ('All four lines, true size', all5, ['Hot and cold never show together. Here they are side by side to compare.', 'The degrees come from the meal: a ration bar says +2.']),
-        ('What it does', B.NO(), ['The small row hides while the list is up.', 'The pack never moves, with or without states.', 'No state: no list.', 'The injector is not a state any more. Its square stays bottom right.']),
-        ('Cons', B.NO(), CONS2)], [])
+        ('What it does', B.NO(), ['Tab opens the pack and the list together.', 'The small row hides while the list is up.', 'No state: no list.']),
+        ('Later: the pack in the same colours', A.row([opened('day', [HOT, HEAT, ROOF], True)], ['only the colours change']), [])], [])
 
 
-CONS2 = ['"Faster" does not say how much.', 'Up to three lines is a lot of text at once.', 'It takes the whole left side. Clothes and pack gear must go on the right.', 'On a phone the small line is hard to read.']
+CONS2 = ['The pack is light grey and the list is dark. They do not match yet.', '"Faster" does not say how much.', 'Up to three lines is a lot of text at once.', 'On a phone the small line is hard to read.']
 
 
 def glyphs():

@@ -71,14 +71,31 @@ def gun(im, light, g='rifle', n=45, spare=3, kind='mag', low=10, load=None, x=GX
     return im
 
 
-def injector(im, light, n=2, wait=None, using=None, x=IX, y=IY, z=1.0):
-    """n = carried; wait = seconds to the next; using = how much of the shot is in, 0 to 1"""
+def heal(im, light, on, x=410, y=1016, z=1.0):
+    """the plus beside the life bar. on: healing. off: waiting after a hurt, only its outline"""
+    q = int(24 * z)
+    m = mask([R(35, 4, 65, 96), R(4, 35, 96, 65)], q, q, 100, 100)
+    if on:
+        ink(im, m, (x, y), WHITE, 1, light, edge=2)
+    else:
+        ink(im, m, (x, y), (30, 33, 38), 1, 'day', edge=2)
+        ink(im, S.rim(m, 3), (x, y), (150, 158, 168), 1, light)
+    return im
+
+
+def injector(im, light, n=2, wait=None, using=None, x=IX, y=IY, z=1.0, press=None, broken=None, wall=False):
+    """n = carried; wait = seconds to the next; using = how much of the shot is in, 0 to 1;
+    press = how far the 1 s of use is; broken = the same, when a knock stopped it; wall = he cannot use it now"""
     q = int(64 * z)
     plate(im, x, y, q, q, 1, 4, .86)
     if using is not None:
         h = int((q - 8 * z) * (1 - using))
         im.paste(tuple(int(v * .42 * S.DIMMED[light]) for v in PALE), (int(x + 4 * z), int(y + q - 4 * z - h), int(x + q - 4 * z), int(y + q - 4 * z)))
-    on = n and (wait is None or using is not None)
+    for v, c in ((press, PALE), (broken, RD)):
+        if v is not None:
+            h = int((q - 8 * z) * v)
+            im.paste(tuple(int(u * (.42 if c is PALE else .6) * S.DIMMED[light]) for u in c), (int(x + 4 * z), int(y + q - 4 * z - h), int(x + q - 4 * z), int(y + q - 4 * z)))
+    on = n and (wait is None or using is not None) and not wall
     ink(im, shape('tube', 46 * z, q, q, 1 * z, 9 * z), (x, y), PALE if on else DIM, 1, light)
     label(im, x + q - 7 * z, y + q - 17 * z, str(n), 24, light, z, anchor='r', col=WHITE if n else DIM)
     if wait and n:
@@ -90,10 +107,14 @@ CUT = (1385, 800, 535, 280)
 HOT, COLD, HEAT, ROOF = S.HOT, S.COLD, S.HEAT, S.ROOF
 
 
-def hud(light, pose='low', ts=(), bar=True, g=dict(), inj=dict(), worn=False, life=.8, cold=.55, aim=False):
-    im = S.body(light, pose, worn)
+def hud(light, pose='low', ts=(), bar=True, g=dict(), inj=dict(), life=.8, cold=.55, aim=False, items=True, plus=None):
+    im = S.body(light, pose, True, cold if bar else 1.0)
+    if items:
+        S.itembar(im)
     if bar:
         im = N.lifebar(im, 40, 1016, life=life, cold=cold)
+        if plus is not None:
+            heal(im, light, plus)
     S.tiles(im, ts, light)
     if inj is not None:
         injector(im, light, **inj)
@@ -103,7 +124,7 @@ def hud(light, pose='low', ts=(), bar=True, g=dict(), inj=dict(), worn=False, li
 
 
 def cell(light, g=None, inj=None):
-    return A.crop(hud(light, 'low', (), False, g, inj), *CUT)
+    return A.crop(hud(light, 'low', (), False, g, inj, items=False), *CUT)
 
 
 TOP = 832                                 # the top of the whole stack, with the wait showing
@@ -132,7 +153,7 @@ def spec():
     im = Image.new('RGB', (W, 730), GREY)
     X, Y = lambda x: ox + (x - GX) * z, lambda y: oy + y * z
     gun(im, 'fog', 'rifle', 45, 3, x=X(GX), y=Y(GY), z=z)
-    injector(im, 'fog', 2, 9, x=X(IX), y=Y(IY), z=z)
+    injector(im, 'fog', 1, 9, x=X(IX), y=Y(IY), z=z)
     d, h, v, f, c = dims(im)
     h(X(GX), X(GX + GW), Y(GY) - 22, '')
     d.text((X(GX) + 200, Y(GY) - 44), '312', font=f, fill=c, anchor='mm')
@@ -162,20 +183,28 @@ def p1():
     n = [n for _, n in LIGHTS]
     k = lambda *a: [cell('dark', *x) for x in a]
     N.sheet('1_gun_block', 'Gun, ammo and injectors', 'Gun at the far right. Injector on top of it, its wait above that.', [
+        ('Cons', B.NO(), CONS),
         ('True size, four lights', A.stack(A.row(c[:2], n[:2]), A.row(c[2:], n[2:])), []),
         ('Ammo', A.stack(
             A.row(k((full, dict(n=2)), (dict(n=9, spare=3), dict(n=2))), ['full: 45, and 3 magazines', '10 or fewer: red']),
             A.row(k((dict(n=0, spare=3), dict(n=2)), (dict(n=9, spare=3, load=.6), dict(n=2))), ['empty: red 0', 'reloading: grey, a bar fills, 2 s']),
             A.row(k((dict(n=31, spare=0), dict(n=2)), (dict(n=0, spare=0), dict(n=2))), ['last magazine: red 0 below', 'nothing left'])), []),
         ('Injectors', A.stack(
-            A.row(k((full, dict(n=2)), (full, dict(n=1, wait=15, using=.4))), ['two, ready', 'one goes in: the square drains, 2.5 s']),
-            A.row(k((full, dict(n=1, wait=9)), (full, dict(n=0))), ['grey: 9 s to the next', 'none left'])), []),
+            A.row(k((full, dict(n=2)), (full, dict(n=2, press=.6))), ['two, ready', '1. he uses one: it fills, 1 s']),
+            A.row(k((full, dict(n=1, wait=15, using=.4)), (full, dict(n=1, wait=9))), ['2. it works: it drains, 2.5 s', '3. grey: 9 s to the next']),
+            A.row(k((full, dict(n=2, broken=.6)), (full, dict(n=0))), ['knocked down: red, still 2', 'none left'])), ['Knocked down in the first second: he keeps the injector and can try again at once.']),
+        ('Healing or waiting, true size', healing(), ['The plus sits beside the life bar.', 'No plus: nothing heals him here.']),
         ('Which gun: room for all six', six(), ['Only the shape changes. The numbers stay in place.', 'These shapes are mine. Only the rifle is close to a model we have.']),
-        ('Sizes, in px at 1080p', spec(), []),
-        ('Cons', B.NO(), CONS)], [])
+        ('Sizes, in px at 1080p', spec(), [])], [])
 
 
 CONS = ['The corner is taller: 180 px, and 208 while he waits. It was 104.', 'With the gun away, the injector stands alone over an empty corner.', 'The corner is far from the aim point. In a fight he can miss the red.', 'The gun block is up all the time he holds a gun.', 'The spare count is magazines. A half-full one he throws away is not shown.', 'Four plain numbers near each other: rounds, spares, injectors, seconds.']
+
+
+def healing():
+    def c(l, plus):
+        return A.crop(hud(l, 'low', [HOT], True, None, None, .7, .5, False, False, plus), 0, 800, 535, 280)
+    return A.stack(A.row([c('dark', True), c('dark', False)], ['healing', 'just hurt: waits 5 s']), A.row([c('day', True), c('day', False)], ['healing', 'just hurt: waits 5 s']))
 
 
 def six():
@@ -191,17 +220,18 @@ def six():
 
 def p2():
     top = lambda i, x, y, w, h: A.crop(i, x, y, w, h)
-    fight = hud('fire', 'aim', [HOT, HEAT, ROOF], True, dict(n=9, spare=2), dict(n=1, wait=9), True, .62, .35, True)
-    walk = hud('day', 'low', [], False, dict(n=45, spare=3), dict(n=2), True)
-    away = hud('dark', 'climb', [HOT], True, None, dict(n=2), True, .8, .5)
+    fight = hud('fire', 'aim', [HOT, HEAT, ROOF], True, dict(n=9, spare=2), dict(n=1, wait=9), .62, .5, True, True, False)
+    walk = hud('day', 'low', [], False, dict(n=45, spare=3), dict(n=2))
+    away = hud('dark', 'climb', [HOT], True, None, dict(n=2, wall=True), .8, .5, False, True, True)
     away = N.vline(away, 1022, 620, 150, .62, False)
-    calm = hud('dark', 'climb', [HOT], False, None, None, True)
+    calm = hud('dark', 'climb', [HOT], False, None, None)
     calm = N.vline(calm, 1022, 620, 150, .62, False)
-    N.sheet('2_whole_screen', 'The whole screen', 'Left: him. Right: gun and injectors. Middle: free.', [
-        ('Everything on at once', A.row([fight], ['a fight by the fire: hurt, cold, low, waiting']), ['The stamina line cannot join this. It shows only on a climb, and then the gun is away.']),
+    N.sheet('2_whole_screen', 'The whole screen', 'Left: him. Middle: his ten items. Right: gun and injectors.', [
+        ('Cons', B.NO(), ['With everything on, six things stand along the bottom.', 'The plus is small. In a fight he can miss it.']),
+        ('Everything on at once', A.row([fight], ['a fight by the fire: just hurt, half warm, low, waiting']), ['The stamina line cannot join this. It shows only on a climb, and then the gun is away.', 'His second gun is not shown.']),
         ('Does it reach into the play area? No', A.row([room(fight)], ['px from the aim point to the stack']), ['It stays in the lowest quarter of the screen.']),
-        ('Rifle in hand, warm and unhurt', A.row([walk], ['only the gun and the injectors']), []),
-        ('Rifle away', A.stack(A.row([away], ['climbing, hurt: life, meal, injector, stamina line']), A.row([calm], ['climbing, unhurt: meal and stamina line'])), []),
+        ('Rifle in hand, warm and unhurt', A.row([walk], ['the gun, the injectors and the item bar']), []),
+        ('Rifle away', A.stack(A.row([away], ['climbing, hurt: the injector is grey, no hand is free']), A.row([calm], ['climbing, unhurt'])), []),
         ('True size: both corners, a fight', A.stack(top(fight, 0, 800, 1080, 280), top(fight, 840, 800, 1080, 280)), ['Top: left corner. Bottom: right corner.'])], [])
 
 
@@ -217,6 +247,7 @@ def files():
         out('gun_' + g, gunmask(g, 4))
     out('ammo_magazine', ammomask('mag', 4))
     out('ammo_round', ammomask('round', 4))
+    out('glyph_heal', mask([R(35, 4, 65, 96), R(4, 35, 96, 65)], 96, 96, 100, 100))
     out('glyph_injector', shape('tube', 184, 256, 256, 4, 36))
 
 

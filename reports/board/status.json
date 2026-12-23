@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-HUD-1 v2 done: gun at the far right, injector on top of it, its wait above that, only the heater on his body, as a build spec (reports/ui/ui-hud-1/UI-HUD-1.md)",
+      "doing": "Checker's fixes done: state list drawn on the real pack (reports/ui/ui-state-1), injector use, knock-down and healing plus added (reports/ui/ui-hud-1)",
       "waiting": "Director: which font",
       "blocked": ""
     }
