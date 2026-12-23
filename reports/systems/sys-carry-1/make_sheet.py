@@ -48,7 +48,7 @@ def trips(title,note,rows,full):
     for i,(n,k,m,c) in enumerate(rows):
         yy=y+98+i*76; T(56,yy,n,27); T(700,yy,"%d trip%s, %g min"%(k,"" if k==1 else "s",m),27,c,True); R(56,yy+38,56+960*m/full,yy+54,c,3)
     y+=h+12
-trips("1. The first big tree","8 logs, 130 m away",(("On foot, a log in his arms",8,27,RED),("Sledge",2,7,WARM)),27)
+trips("1. The first big tree","6 logs, 130 m away",(("On foot, a log in his arms",6,20,RED),("Sledge",2,7,WARM)),20)
 trips("2. A wreck","All the small loot and 40 metal, 600 m away",(("Pack only",2,24,RED),("Sledge and pack",1,12,WARM)),24)
 trips("3. Stone for a wall 10 m long","60 blocks, 300 m away",(("Pack only",3,18,RED),("Sledge and pack",1,7,WARM),("Motor sled and pack",1,2.5,COLD),("Crawler and pack",1,4.5,COLD)),18)
 y=P(40,y,"Flat ground, 0.2 m of loose snow. Cutting, mining and rests not counted. A day is 30 min: 20 light, 10 night.",25,1000,DIM)+8

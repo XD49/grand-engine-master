@@ -17,7 +17,7 @@ def swall(x,y): cube(x+8,y+28,58,56,STN,SD); [L([(x+8,y+28+h),(x+66,y+28+h)],3,S
 T(40,26,"What each building costs",50,INK,True)
 y=P(40,96,"A proposal. Nothing here was timed in the game.",29,1000,DIM)+14
 R(30,y,1050,y+232,TILE); T(56,y+12,"The weak points",32,RED,True); y+=62
-for t in ("Trips say little for wood: every piece fits in one pack.","The real cost is chopping: one big tree is about 4.6 minutes.","No tree stands near the crash. The first day needs a forest.","Stone cannot be mined yet. Its price is for later."):
+for t in ("Trips say little for wood: every piece fits in one pack.","The real cost is chopping: one big tree is about 3.9 minutes.","The first night is the wreck. The hut is for day two.","Stone cannot be mined yet. Its price is for later."):
     E(61,y+13,71,y+23,RED); T(86,y,t,27); y+=40
 y+=30; H1("One table")
 y=P(40,y,"The pack is full at 500. The trip is 50 m out and 50 m back, about 1 minute in snow.",27,1000,DIM)+10
@@ -31,7 +31,7 @@ for fn,n,a,k in ((wall,"Wood","40 sticks, weight 80",1),(swall,"Stone","60 block
     R(30,y,1050,y+112,TILE); fn(50,y+8); T(168,y+14,n,32,INK,True); T(168,y+60,a,26,DIM)
     for i in range(k): x=600+i*66; R(x,y+34,x+44,y+84,COLD,9); R(x+8,y+58,x+36,y+78,TILE,3); L([(x+12,y+34),(x+16,y+24),(x+28,y+24),(x+32,y+34)],4,COLD)
     T(820,y+38,f"{k} full pack{'s' if k>1 else ''}",30,WARM,True); y+=122
-y+=20; H1("The first hut, in one day")
+y+=20; H1("The first hut, on day two")
 y0=y; R(30,y,1050,y+300,TILE)
 def hut(ox,oy):
     c=46
@@ -46,14 +46,14 @@ def hut(ox,oy):
         for j in range(4): a=ox+i*c+j*24; b=oy-j*20; G([(a,b),(a+c-3,b),(a+c+21,b-18),(a+24,b-18)],tuple(v+26 for v in WOOD))
     x=ox+c+23; g=oy+2*c; E(x-9,g-80,x+9,g-62,INK); L([(x,g-62),(x,g-30)],10,INK); L([(x,g-32),(x-8,g)],6,INK); L([(x,g-32),(x+8,g)],6,INK)
 hut(70,y+150); T(420,y+24,"22 walls, 16 roof pieces",32,INK,True); T(420,y+74,"4 x 4 m outside, 2 walls high",28,DIM); T(420,y+114,"2.6 x 2.6 m inside, one doorway",28,DIM)
-P(420,y+166,"Below: the hut, a bench and a campfire. Chopping, walking and placing. No firewood, no fights.",27,600); y+=318
+P(420,y+166,"Below: with a bench and a campfire, trees 50 m away. At 130 m, add 1.6 minutes. No firewood, no fights.",27,600); y+=318
 y=P(40,y,"How much of the 20 minutes of light it takes:",28,1000)+8
 X,WW=330,470
-for n,s,m,st,c in (("6 a wall, 6 a floor","agreed 12-18",25.6,243,RED),("3 a wall, 2 a floor","in the game now",13.1,113,GREY),("2 a wall, 1 a floor","my pick",9.5,75,WARM)):
-    T(40,y,n,26,INK,True); T(40,y+32,s,23,DIM); R(X,y+6,X+WW*m/20,y+52,c,5); T(X+WW*m/20+12 if m<12 else X+14,y+12,f"{m:.0f} min, {st} sticks" if m!=9.5 else "9.5 min, 75 sticks",26,INK,True); y+=78
+for n,s,m,st,c in (("6 a wall, 6 a floor","agreed 12-18",21.9,243,RED),("3 a wall, 2 a floor","in the game now",11.4,113,GREY),("2 a wall, 1 a floor","my pick",8.3,75,WARM)):
+    T(40,y,n,26,INK,True); T(40,y+32,s,23,DIM); R(X,y+6,X+WW*m/20,y+52,c,5); T(X+WW*m/20+12 if m<10 else X+14,y+12,f"{m:.0f} min, {st} sticks",26,INK,True); y+=78
 L([(X+WW,y-240),(X+WW,y-10)],3,COLD); T(X+WW-60,y-6,"sunset",24,COLD); y+=44
 H1("To decide")
-for q,a in (("1. Wall 2 sticks and floor 1, not 6 and 6? Stairs 2?","My answer: yes. The first hut takes about half a day of light."),("2. Lean-to from 24 sticks, not long poles?","My answer: yes. One kind of wood for all building."),("3. May he split logs at the tree and carry only sticks?","My answer: yes. Then stone is the heavy one.")):
+for q,a in (("1. Wall 2 sticks and floor 1, not 6 and 6? Stairs 2?","My answer: yes. The first hut takes under half a day of light."),("2. Lean-to from 24 sticks, not long poles?","My answer: yes. One kind of wood for all building."),("3. May he split logs at the tree and carry only sticks?","My answer: yes. Then stone is the heavy one.")):
     y=P(40,y,q,30,1000,INK,True); y=P(40,y,a,28,1000,WARM)+16
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-COST-1_sheet.png"); print(im.size)
 if len(sys.argv)>1:

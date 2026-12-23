@@ -6,8 +6,8 @@ def rnd(x): return int(x+.5)
 LOGS=6; STICKS=LOGS*8; MID=.28
 cut=rnd((1+3*(MID-.15)/.25)*2*2*.6); split=ceil(28/6)
 strikes=50+LOGS*(cut+split)
-# a swing 1.5 s, 4 stamina of 100; empty = 2 s wait, then 5 a second standing still
-per=(25*1.5+2+20)/25; tree=strikes*per/60
+# a swing 1.5 s, 2.25 stamina of 100 (swingCost, MoveSettings.asset); empty = 2 s wait, then 5 a second standing still
+n=100/2.25; per=(n*1.5+2+20)/n; tree=strikes*per/60
 print(f"tree: cut {cut}, split {split}, {strikes} strikes, {per:.2f} s a strike with rests, {tree:.1f} min, {STICKS} sticks")
 trip=2*DIST/WALK/60; print(f"round trip {trip:.2f} min; full pack {FREE//2} sticks, {FREE//20} blocks")
 def cost(**k): return k
@@ -21,4 +21,4 @@ print("first day: hut + bench + campfire")
 for nm,wa,fl in (("12-18 rule",6,6),("code",3,2),("proposed",2,1)):
     hut=22*wa+16*fl; s=hut+12+2+1; t=s/STICKS; trips=ceil(s*2/FREE)
     chop=s/STICKS*tree; place=38*2/60; tot=chop+trips*trip+place
-    print(f"{nm:10} hut {hut}, all {s} sticks (weight {s*2}), {t:.1f} trees, trips {trips}, chop {chop:.1f} + walk {trips*trip:.1f} + place {place:.1f} = {tot:.1f} min = {tot/LIGHT:.0%} of light; big floor 6x6 on 4 poles two high {36*fl+8*wa}")
+    print(f"{nm:10} axes {ceil(t*strikes/120)}, trees at 130 m {tot+(130-DIST)*2/WALK/60*trips:.1f} min, hut {hut}, all {s} sticks (weight {s*2}), {t:.1f} trees, trips {trips}, chop {chop:.1f} + walk {trips*trip:.1f} + place {place:.1f} = {tot:.1f} min = {tot/LIGHT:.0%} of light; big floor 6x6 on 4 poles two high {36*fl+8*wa}")

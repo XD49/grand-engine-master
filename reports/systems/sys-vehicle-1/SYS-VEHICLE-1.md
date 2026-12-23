@@ -130,7 +130,8 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 | **Oil** | Found first, in cans in wrecks and dead machines. A steady source can come with automation | In cans, on a rack |
 
 - **Stone and coal are one job:** same tool, same rock face, same crate. The walls go wood, stone, steel; the fuel goes logs, coal, oil. Each step at home and on the road opens at about the same time.
-- **The first coal comes home on logs.** A sled with a rack brings 4 crates from 2.2 km away and burns 2.2 logs doing it. After that, coal can fetch coal: 4 crates home for 1.1 burned.
+- **The very first coal comes home on foot, with the sledge** (SYS-DEMAND-1). The motor sled comes after the second base, and the first turret needs coal before that. The sledge must first learn to take crates.
+- **Coal from farther out first comes home on logs.** A sled with a rack brings 4 crates from 2.2 km away and burns 2.2 logs doing it. After that, coal can fetch coal: 4 crates home for 1.1 burned.
 - **Only whole loads go in the tank:** no sticks and no loose lumps. Both have weight in the pack (SYS-CARRY-1: stick 2, coal lump 10, limit 500), but too little to stop him. A free pack holds 245 sticks, the wood of 30 logs. The rack and the sledge would lose their job. Coal cannot do this: the pack takes only 5 lumps (basket rule).
 - **He can mix loads.** The engine burns them in the order he put them in.
 
@@ -307,7 +308,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 
   - Also my proposal: it holds 2 loads, burns only while switched on, and needs no fuel when a player holds it.
   - **Logs are not enough on purpose.** The director, 12-23: a turret fed with wood "should be not enough, and it should push the player to use coal instead." So on logs it cannot last the night, and it cannot fight properly even when he keeps it fed.
-  - **What he feels:** he leaves the fight once a night to feed it, and small groups still get through. Four logs a night is half the first big tree. One crate of coal runs it the whole night at full strength. If one refill is too easy, a load of logs should last less.
+  - **What he feels:** he leaves the fight once a night to feed it, and small groups still get through. Four logs a night is two thirds of a big tree (6 logs). One crate of coal runs it the whole night at full strength. If one refill is too easy, a load of logs should last less.
   - **The bad side:** the turret cost him a core, and on logs it disappoints. Until he has coal, his way out is to hold it himself: then it fires at full speed and needs no fuel.
   - **What this needs:** coal within reach when the first turret stands. If coal comes much later, start the log turret at 70% and lower it when coal is in the game.
   - **How I got 2 and 4:** a body walks the 14 m reach in about 7 s and has 40 health. Slow turning and missed shots are not counted, so both will be lower in play.

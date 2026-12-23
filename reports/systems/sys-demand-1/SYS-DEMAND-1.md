@@ -10,7 +10,8 @@
 2. **The third material is my choice.** The director said "coal or better". He has not named what is better. I use oil.
 3. **At home, wood does not fall short much.** A fire needs about two feedings a night, as approved to try. So a coal heater is a comfort, not a need.
 4. **Coal falls short only late,** when he owns a crawler. Until then nothing pushes him past coal.
-5. **Oil can run out.** It is only found, not made. A steady source needs automation, which is not designed.
+5. **The sledge cannot carry a crate today.** It takes logs only. The first coal needs that change.
+6. **Oil can run out.** It is only found, not made. A steady source needs automation, which is not designed.
 
 ## 2. The table
 
@@ -20,12 +21,14 @@
 |---|---|---|---|
 | **Campfire** | Lights and feeds every fire | A few lumps burn longer (no number yet) | Not for a campfire |
 | Home heater | None. The open fire: about two feedings a night | Burns until morning on one filling | Not needed |
-| **Turret on fuel** | Half speed. 4 logs a night, one refill in the fight | Full speed. 1 crate a night | Full speed. 15 min a can |
+| **Turret on fuel** | Half speed. 4 logs a night, one refill in the fight | Its full own speed. 1 crate a night | Its full own speed. 15 min a can |
 | **Vehicle engine** | 70% pull. Sled goes 2 km a log | Full pull. 4 km a crate | Full pull. 6 km a can, starts in 5 s |
 | **Where it falls short, on purpose** | **The turret cannot hold the night.** Uphill, the swarm catches a loaded sled | **The far trip eats the cargo.** To the edge of the land and back, a crawler burns all 12 of its loads | **It burns if the tank is hit,** and the cans run out |
 | **How he sees it** | Weak flame on the turret, "Weak fuel" | A rack full of fuel, with no room for loot | Few cans, and fire when hit |
 | **What he goes to find** | A pickaxe, then dark bands in rock faces, farther and higher | Cans in wrecks and dead machines | A steady source: automation |
 | **The job it keeps** | Lights every fire. Builds walls | Runs the home: turrets, heater, short trips | Far trips. A fire weapon |
+
+**A turret's own speed** is a quarter of the gun's speed in his hands (decided, 12-23). Logs halve that again.
 
 **Decided in this table:** wood is not enough for the turret, and logs are the poor engine fuel. Everything else is mine, or approved only to try.
 
@@ -38,7 +41,7 @@
 | **Logs** | 4 | 1 | 2 |
 | **Coal** | 1 | 0 | 4 |
 
-Four logs are two thirds of a big tree, every night.
+Four logs are two thirds of a big tree, every night. Both kill numbers will be lower in play, because slow turning and misses are not counted.
 
 **Coal to oil: a crawler, one night out, 12 loads of room**
 
@@ -50,11 +53,13 @@ Four logs are two thirds of a big tree, every night.
 
 So coal is right for the middle of the land, and oil opens the edge.
 
+**This sum rests on a guess.** SYS-VEHICLE-1 guesses that a night in the crawler burns 8 logs, which is 4 coal. A smaller number leaves coal some room.
+
 ## 4. The order he meets it
 
 1. **Wood** runs everything in the first hours.
 2. **The first turret** stands after the first siege, because it costs a core. That night wood fails.
-3. **Coal must be in reach that same day, on foot with the sledge.** The motor sled comes only later, so a coal place that needs it is too far for the first one. If coal is not there, start the log turret at 70% and lower it later.
+3. **Coal must be in reach that same day, on foot with the sledge.** The motor sled comes only later, so the first coal must not need it. Coal farther out may. If coal is not there, start the log turret at 70% and lower it later.
 4. **The sled** comes after the second base. It makes coal worth hauling.
 5. **The crawler** makes the edge reachable, and coal fails there.
 

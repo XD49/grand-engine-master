@@ -33,7 +33,7 @@ if __name__ == "__main__":
     for L0 in (300, 400, 500, 600): print("   limit %3d: one wreck fills %.0f%%, two %.0f%%, sledge carries %.1f x the free pack" % (L0, 100 * wt(add(KIT, prep, small)) / L0, 100 * wt(add(KIT, prep, small, small2)) / L0, 4 * LOAD / (L0 - wt(KIT))))
     print("free pack: %d sticks, %d metal, %d stone; a crate %d sticks, %d metal, %d stone" % (tuple(FREE // I[i][0] for i in ("stick", "metal", "stone")) + tuple(LOAD // I[i][0] for i in ("stick", "metal", "stone"))))
     A, S, O = WALK * share(35), WALK * share(pull(4)), WALK * .6
-    print("first tree: 8 logs, 130 m"); show("arms", 130, 8, WALK, A, 1); show("sledge", 130, 2, WALK, S, 4)
+    print("first tree: 6 logs, 130 m"); show("arms", 130, 6, WALK, A, 1); show("sledge", 130, 2, WALK, S, 4)
     METAL = 40; L = wt(small) + METAL * I["metal"][0]; print("wreck loot 600 m: small %.1f, with %d metal %.1f" % (wt(small), METAL, L))
     show("pack", 600, math.ceil(L / FREE), WALK, WALK, 0); show("pack, over the limit to 600", 600, math.ceil(L / (FREE + MOST - LIMIT)), WALK, O, 0)
     show("pack and a crate in arms", 600, math.ceil(L / (FREE + LOAD)), WALK, A, 1); n = math.ceil((L - FREE) / (LOAD // I['metal'][0] * I['metal'][0])); show("sledge and pack, %d crates" % n, 600, 1 if n <= 4 else 2, WALK, WALK * share(pull(n)), n)

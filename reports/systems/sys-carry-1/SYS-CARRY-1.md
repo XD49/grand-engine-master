@@ -210,11 +210,11 @@ He walks at 1.67 m/s in snow. The sums use 0.2 m of loose snow on flat ground an
 
 **The crash night:** 6 pieces, 7 m away. On foot 6 trips, 1.3 minutes. With a sledge it would be 1 trip, but he cannot have one yet: it costs 4 logs, 6 reeds and a bench.
 
-**The first big tree:** 8 logs, 130 m away.
+**The first big tree:** 6 logs, 130 m away. (Corrected 24 December: the test run gave 6, not 8.)
 
 | | Trips | Time |
 |---|---|---|
-| **On foot, a log in his arms** | 8 | 27 min |
+| **On foot, a log in his arms** | 6 | 20 min |
 | **Sledge** | 2 | **7 min** |
 
 The pack limit changes nothing here. **This is the trip that sells the sledge.**
