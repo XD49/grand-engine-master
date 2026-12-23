@@ -1,4 +1,24 @@
-# Check: SYS-COST-1, what each building costs
+# Check: SYS-COST-1 and the five cards of 24 December
+
+**PASS WITH NOTES.** All 16 decisions are written in as he gave them. One line on the vehicle sheet is out of date.
+
+Checked at `611d403dd`: the changes in SYS-COST-1, SYS-STATE-1, SYS-WATCH-1, SYS-ENV-1, SYS-VEHICLE-1, VEHICLE-QUESTIONS-1, SYS-DEMAND-1 and `DECISIONS.md`. I opened the five redrawn sheets and ran `sums.py` again. The answers come from the Lead's relay; I did not see the board.
+
+1. **The vehicle sheet still calls coal at home a proposal.** Under "One rule for every tier" it says "Walls and home heat are my proposals". The same sheet lists coal at home under "Decided", and the page table says decided. Only walls are still a proposal.
+2. **An open point was missing from `DECISIONS.md`.** Whether the monorail draws machines stood only in SYS-VEHICLE-1. The old train row (raiders do not hunt trains) also read as if it still held. I fixed both.
+3. **"About 7 to 8 minutes" of light left** (SYS-COST-1, line 59) is 8.4 with trees at 50 m and 6.8 at 130 m. Small.
+4. **UI-TOP-3 line 102 still calls the stamina glass on the ground an open question.** That is the UI Designer's page, not a fault of this delivery.
+
+Holds up:
+- **Nothing still open was taken out of the list.** Each removed line has an answer from 24 December. Stairs, the choice of signs and the other vehicle rules stay open.
+- **The sums:** 98 + 12 + 3 + 3 = 116 sticks. 11.6 min at 50 m (58% of the light) and 13.2 min at 130 m (66%).
+- **The missing axe time** and the test distance are stated on the page.
+
+For the director: nothing new now. The monorail question can wait; it is the last vehicle step.
+
+---
+
+## Older check: SYS-COST-1, what each building costs
 
 **PASS.** Second version (`37358a278`). All five points are fixed, on the page and on the sheet. It can go to the director.
 

@@ -172,7 +172,7 @@ I read the newest files in full. For older files I read the description and the 
 | Life and warmth must be two separate reads. | exploration-and-cold-pillars |
 | Bots prove no bugs. Balance is the director's. | bots-check-bugs-only |
 | Dark is wanted. Add or tune lights, never ambient light. | dark-world-light-is-the-tool |
-| Trains (late): raiders don't hunt trains, only the wagon that players ride. | train-system-approved |
+| Trains (late): raiders don't hunt trains, only the wagon that players ride. (Made for the ground train, which the monorail replaced on 24 Dec. Whether it holds for the monorail is open.) | train-system-approved |
 
 ## Standing rules
 
@@ -209,6 +209,7 @@ I read the newest files in full. For older files I read the description and the 
 - Verdict on the textured crash props (park-12-12-early, update 354).
 - Food details he was not asked about: eating time, heating time, injector crafting, berries.
 - The vehicle and turret rules he was never asked about: 23 are listed in SYS-VEHICLE-1, section 9, and sorted in VEHICLE-QUESTIONS-1. Its five questions were decided on 24 Dec.
+- Whether the monorail draws machines like any running engine, or is left alone except where players ride, as the ground train was (SYS-VEHICLE-1, section 5).
 - What each item weighs (SYS-CARRY-1).
 - The price of stairs. The code uses 3 sticks; the card of 24 Dec did not ask about it (SYS-COST-1).
 - Oil as the fuel after coal, and whether the first turret waits for coal (SYS-DEMAND-1).
