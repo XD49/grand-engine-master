@@ -82,13 +82,13 @@ You have not driven anything yet, so these are answered without feel.
 Page: [SYS-COST-1](../systems/sys-cost-1/SYS-COST-1.md), [sheet](../systems/sys-cost-1/SYS-COST-1_sheet.png). Checker has it, no verdict yet.
 
 Three prices exist today: 6 sticks a wall (your yes, 18 Dec), 3 in the game, 2 proposed.
-A first hut with bench and campfire takes 26 min at 6, 13 min at 3, 9.5 min at 2. The light lasts 20 min.
+A first hut with bench and campfire takes 22 min at 6, 11 min at 3, 8 min at 2 (corrected 24 Dec: the first sheet used the fist's stamina cost for the axe; the Checker caught it). The light lasts 20 min.
 
-1. Wall 2 sticks, floor 1, stairs 2? Systems: yes. Me: no, keep what is in the game (3 and 2). The hull is his first shelter, so the hut is not needed on night one. 13 min of 20 is a real choice against exploring. 9.5 is too easy.
+1. Wall 2 sticks, floor 1, stairs 2? Systems: yes. Me: no, keep what is in the game (3 and 2). The hull is his first shelter, so the hut is not needed on night one. With the corrected times, 11 against 8 min, my preference is weak: 3 and 2 is in the game already.
 2. Lean-to from 24 sticks, not long poles? Systems: yes. Me: yes.
 3. May he split logs at the tree and carry only sticks? Systems: yes. Me: yes.
 
-My fault with it: one full pack carries wood for 122 walls. So weight never limits wood, only chopping does (about 4.6 min a big tree, not timed in the game). Hauling only starts to matter with stone, and stone cannot be mined yet.
+My fault with it: one full pack carries wood for 122 walls. So weight never limits wood, only chopping does (about 3.9 min a big tree, not timed in the game). Hauling only starts to matter with stone, and stone cannot be mined yet.
 
 ## 9. Still waiting from before
 
