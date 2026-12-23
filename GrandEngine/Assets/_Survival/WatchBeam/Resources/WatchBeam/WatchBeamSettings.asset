@@ -36,7 +36,9 @@ MonoBehaviour:
   airDay: 0.1
   airNight: 0.12
   airBlizzard: 0.55
-  airFar: 3
-  airUpM: 200
+  shaftDay: 0.6
+  shaftNight: 0.5
+  shaftMinDeg: 1.2
+  airUpM: 800
   oldGlowKeep: 0.15
-  ribbonFits: 0
+  ribbonFits: 1

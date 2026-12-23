@@ -56,9 +56,9 @@ namespace GE.Survival.WatchBeam
             DimNow = Hide ? 1f : (1f - S.foundDim * Day * Mathf.SmoothStep(0f, 1f, Found) * Mathf.Clamp01(strength));
         }
         Mesh box; GameObject mulGo, airGo; MeshRenderer mulR, airR; OneRig one; DayFog fog; Texture2D lut; Color[] px; const int LutN = 256; const float LutMaxM = 8000f;
-        CrashWatchRig cw; float cwGlow0, cwEnd0; bool cwHeld;
+        CrashWatchRig cw; float cwGlow0, cwEnd0; bool cwHeld, cwHid, cwOn0;
         static readonly int idEye = Shader.PropertyToID("_WbEye"), idLand = Shader.PropertyToID("_WbLand"), idDir = Shader.PropertyToID("_WbDir"), idCol = Shader.PropertyToID("_WbCol"), idP = Shader.PropertyToID("_WbP"),
-            idQ = Shader.PropertyToID("_WbQ"), idA = Shader.PropertyToID("_WbA"), idB = Shader.PropertyToID("_WbB"), idFull = Shader.PropertyToID("_WbFull"), idFlat = Shader.PropertyToID("_WbFlat"), idLut = Shader.PropertyToID("_WbFog");
+            idQ = Shader.PropertyToID("_WbQ"), idA = Shader.PropertyToID("_WbA"), idB = Shader.PropertyToID("_WbB"), idFull = Shader.PropertyToID("_WbFull"), idThin = Shader.PropertyToID("_WbThin"), idFlat = Shader.PropertyToID("_WbFlat"), idLut = Shader.PropertyToID("_WbFog");
 
         void Awake()
         {
@@ -88,7 +88,7 @@ namespace GE.Survival.WatchBeam
         }
         void Follow()
         {
-            if (!cw) cw = CrashWatchRig.I; bool ok = cw && cw.Built && cw.S && cw.S.beamOn && cw.BeamLands; Hold(ok);
+            if (!cw) cw = CrashWatchRig.I; bool ok = cw && cw.Built && cw.S && (cwHid ? cwOn0 : cw.S.beamOn) && cw.BeamLands; Hold(ok);
             var him = one && one.Valley != null ? one.Valley.Player : null;
             if (S.onHim && cw && cw.Built && him) { eye = cw.EyeAt; land = him.transform.position; width = S.radiusM * 2f; colour = S.Colour; strength = 1f; return; }
             if (!ok) { strength = 0f; return; }
@@ -97,7 +97,9 @@ namespace GE.Survival.WatchBeam
         // CrashWatch's settings are its Play copy: the asset is never written; put back when this lets go
         void Hold(bool on)
         {
-            if (!cw || !cw.S) { cwHeld = false; return; }
+            if (!cw || !cw.S) { cwHeld = cwHid = false; return; }
+            bool away = S && S.onHim && !called && cw.Built; // the test switch: the search ribbon is away (it would sweep elsewhere)
+            if (away && !cwHid) { cwHid = true; cwOn0 = cw.S.beamOn; cw.S.beamOn = false; } else if (!away && cwHid) { cwHid = false; cw.S.beamOn = cwOn0; }
             if (on) { if (!cwHeld) { cwHeld = true; cwGlow0 = cw.S.beamLandGlow; cwEnd0 = cw.S.beamEndWidthM; } cw.S.beamLandGlow = cwGlow0 * S.oldGlowKeep; cw.S.beamEndWidthM = S.ribbonFits ? S.radiusM * 2f : cwEnd0; }
             else if (cwHeld) { cwHeld = false; cw.S.beamLandGlow = cwGlow0; cw.S.beamEndWidthM = cwEnd0; }
         }
@@ -112,7 +114,8 @@ namespace GE.Survival.WatchBeam
             for (int i = 0; i < LutN; i++) { float u = (i + 0.5f) / LutN; px[i] = new Color(FogShare(u * u * LutMaxM), 0f, 0f); } lut.SetPixels(px); lut.Apply(false);
             var dir = (land - eye).normalized; float R = width * 0.5f, down = Mathf.Clamp(Mathf.Sqrt(dir.x * dir.x + dir.z * dir.z) / Mathf.Max(0.12f, -dir.y), 0f, 6f);
             float reach = R * S.surroundReach, along = reach * down + 40f; // the footprint runs long along a slanted beam; 40 m more for the relief
-            Place(mulGo.transform, dir, -along, along, reach); Place(airGo.transform, dir, -Mathf.Max(S.airUpM, along), along, R);
+            Place(mulGo.transform, dir, -along, along, reach); var cm = Camera.main; float thin = Mathf.Tan(S.shaftMinDeg * 0.5f * Mathf.Deg2Rad), Ra = cm ? Mathf.Max(R, (Vector3.Distance(cm.transform.position, land) + 30f) * thin) : R; airMat.SetFloat(idThin, thin);
+            Place(airGo.transform, dir, -Mathf.Max(S.airUpM, along), along, Ra);
             var flat = Squash(dir);
             foreach (var m in new[] { mulMat, airMat })
             {
@@ -120,11 +123,11 @@ namespace GE.Survival.WatchBeam
                 m.SetVector(idEye, eye); m.SetVector(idLand, land); m.SetVector(idDir, dir); m.SetTexture(idLut, lut);
                 m.SetVector(idCol, new Vector4(colour.r, colour.g, colour.b, Mathf.Clamp01(strength)));
                 m.SetVector(idP, new Vector4(R, S.edge, S.surroundReach, S.backShare)); m.SetVector(idQ, new Vector4(S.dayTint * Day, S.daySurround * Day, S.nightLight * (1f - Day), Mathf.Lerp(S.cutNight, S.cutDay, Day) * (1f - Blizzard)));
-                m.SetVector(idA, new Vector4(Mathf.Lerp(Mathf.Lerp(S.airNight, S.airDay, Day), S.airBlizzard, Blizzard), Mathf.Max(S.airUpM, along), Mathf.Lerp(0.4f, 1f, Day), LutMaxM)); m.SetVector(idB, new Vector4(S.dayLift * Day, Mathf.Lerp(1f, S.dayGain, Day), DimNow, S.airFar));
+                m.SetVector(idA, new Vector4(Mathf.Lerp(Mathf.Lerp(S.airNight, S.airDay, Day), S.airBlizzard, Blizzard), Mathf.Max(S.airUpM, along), Mathf.Lerp(0.4f, 1f, Day), LutMaxM)); m.SetVector(idB, new Vector4(S.dayLift * Day, Mathf.Lerp(1f, S.dayGain, Day), DimNow, Mathf.Lerp(Mathf.Lerp(S.shaftNight, S.shaftDay, Day), S.airBlizzard, Blizzard)));
             }
         }
         void Place(Transform t, Vector3 dir, float from, float to, float r) { t.SetPositionAndRotation(land + dir * (from + to) * 0.5f, Quaternion.LookRotation(dir, Mathf.Abs(dir.y) > 0.99f ? Vector3.forward : Vector3.up)); t.localScale = new Vector3(r * 2f, r * 2f, to - from); }
-        void OnDestroy() { Hold(false); foreach (var o in new Object[] { mulMat, airMat, quad, box, lut, S }) if (o) Destroy(o); if (I == this) I = null; }
+        void OnDestroy() { if (S) S.onHim = false; Hold(false); foreach (var o in new Object[] { mulMat, airMat, quad, box, lut, S }) if (o) Destroy(o); if (I == this) I = null; }
 
         // ---- the panel: its own small button under CrashWatch's "Watcher" button; the sliders change the Play copy only ----
         bool open; Vector2 scroll;
@@ -142,7 +145,7 @@ namespace GE.Survival.WatchBeam
             S.foundDim = Row("Found: the day dims by", S.foundDim, 0f, 0.9f); S.foundInS = Row("Found: seconds to dim", S.foundInS, 0.05f, 10f); S.foundOutS = Row("Found: seconds to come back", S.foundOutS, 0.05f, 10f);
             S.dayGain = Row("Day: pool brightness", S.dayGain, 0.5f, 2f); S.dayLift = Row("Day: light on him, rock, trees", S.dayLift, 0f, 1f); S.nightLight = Row("Night: brightness", S.nightLight, 0f, 2f); S.backShare = Row("Light on far sides", S.backShare, 0f, 1f);
             S.cutDay = Row("Seen through fog, day", S.cutDay, 0f, 1f); S.cutNight = Row("Seen through fog, night", S.cutNight, 0f, 1f);
-            S.airDay = Row("Lit air, day", S.airDay, 0f, 1f); S.airNight = Row("Lit air, night", S.airNight, 0f, 1f); S.airBlizzard = Row("Lit air, blizzard", S.airBlizzard, 0f, 1f); S.airFar = Row("Lit air, stronger far off", S.airFar, 1f, 6f); S.airUpM = Row("Lit air, height up the beam, m", S.airUpM, 10f, 600f);
+            S.airDay = Row("Lit air, day", S.airDay, 0f, 1f); S.airNight = Row("Lit air, night", S.airNight, 0f, 1f); S.airBlizzard = Row("Lit air, blizzard", S.airBlizzard, 0f, 1f); S.shaftDay = Row("Shaft from afar, day", S.shaftDay, 0f, 1f); S.shaftNight = Row("Shaft from afar, night", S.shaftNight, 0f, 1f); S.shaftMinDeg = Row("Shaft, never thinner than, deg", S.shaftMinDeg, 0f, 3f); S.airUpM = Row("Shaft, height up the beam, m", S.airUpM, 10f, 2000f);
             var k = S.Colour; k.r = Row("This colour: red", k.r, 0f, 1f); k.g = Row("This colour: green", k.g, 0f, 1f); k.b = Row("This colour: blue", k.b, 0f, 1f);
             if (S.pick == BeamColour.White) S.white = k; else if (S.pick == BeamColour.Orange) S.orange = k; else if (S.pick == BeamColour.Blue) S.blue = k; else S.yellow = k;
             GUILayout.EndScrollView(); GUILayout.EndArea();

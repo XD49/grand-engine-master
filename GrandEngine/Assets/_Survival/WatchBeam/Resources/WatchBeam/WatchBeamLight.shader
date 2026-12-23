@@ -16,8 +16,9 @@ Shader "GE/WatchBeamLight"
         float4 _WbP;   // half width, soft edge, dark ring reach (half widths), share on faces turned away
         float4 _WbQ;   // day tint, day ring, night gain, the share that cuts through fog
         float4 _WbA;   // air strength, up the beam m, air brightness, fog table's end m
-        float4 _WbB;   // light put on dark things by day, the pool's gain, the view's dimming outside it, the lit air's gain far off
+        float4 _WbB;   // light put on dark things by day, the pool's gain, the view's dimming outside it, the shaft's strength (the air seen from outside)
         float4 _WbFlat; // the beam is flattened this way (xyz) by this much (w), so the pool is round on the ground
+        float _WbThin; // the shaft's least radius, share of the distance to where it lands
         float _WbFull; // 1: the mesh is the whole view (while the view is dimmed)
         CBUFFER_END
         struct A { float4 p : POSITION; };
@@ -89,7 +90,7 @@ Shader "GE/WatchBeamLight"
                 float2 uv = GetNormalizedScreenSpaceUV(i.p); float raw = SampleSceneDepth(uv); float3 cam = _WorldSpaceCameraPos;
                 float3 end = ComputeWorldSpacePosition(uv, Sky(raw) ? 0.5 : raw, UNITY_MATRIX_I_VP); float3 v = end - cam; float L = length(v); v /= L; if (Sky(raw)) L = 1e5;
                 // the eye's line through the round beam
-                float3 D = _WbDir.xyz, q = cam - _WbLand.xyz; float3 a = Across(v), b = Across(q); float R = _WbP.x;
+                float3 D = _WbDir.xyz, q = cam - _WbLand.xyz; float3 a = Across(v), b = Across(q); float R = max(_WbP.x, distance(cam, _WbLand.xyz) * _WbThin); // the shaft only, never the pool
                 float A2 = dot(a, a), B = dot(a, b), C = dot(b, b) - R * R, disc = B * B - A2 * C; if (disc <= 0 || A2 < 1e-8) return 0;
                 // the light on the surface itself, added: at night on all, by day on what is darker than snow
                 float pool, ring, face; float3 add = 0; float lum = dot(SampleSceneColor(uv), float3(0.2126, 0.7152, 0.0722)), put = _WbQ.z / (1 + 4 * lum) + _WbB.x * saturate(1 - lum / 0.45);
@@ -98,11 +99,11 @@ Shader "GE/WatchBeamLight"
                 t1 = min(t1, t0 + 8 * R); float dt = (t1 - t0) / 5, j = InterleavedGradientNoise(i.p.xy, 0), sum = 0;
                 for (int n = 0; n < 5; n++)
                 {
-                    float t = t0 + (n + j) * dt; float3 w = cam + v * t; float x = Axis(w) / R, up = -dot(w - _WbLand.xyz, D);
+                    float t = t0 + (n + j) * dt; float3 w = cam + v * t; float x = length(Across(w - _WbLand.xyz)) / R, up = -dot(w - _WbLand.xyz, D);
                     float g = saturate(1 - x * x) * smoothstep(_WbA.y, _WbA.y * 0.3, up);
                     sum += g * lerp(1, max(_WbQ.w, 0.25), Fog(t));
                 }
-                float k = (1 - exp(-1.5 * sum * dt / R)) * _WbA.x / 0.78 * _WbCol.w; k = min(0.85, k * lerp(1, _WbB.w, smoothstep(100, 900, t0))); // 1.5: whole width through the middle = about the set strength
+                float k = (1 - exp(-1.5 * sum * dt / R)) / 0.78 * lerp(_WbA.x, _WbB.w, smoothstep(15, 60, t0)) * _WbCol.w; k = min(0.9, k); // 1.5: whole width through the middle = about the set strength
                 return float4(_WbCol.rgb * _WbA.z * k + add, k * lerp(0.3, 1, saturate(_WbQ.x)));
             }
             ENDHLSL

@@ -36,10 +36,12 @@ namespace GE.Survival.WatchBeam
         [Header("The lit air")]
         [Tooltip("The air in the light glows: by day / at night / in a blizzard, when he looks through the whole width of it")] [Range(0f, 1f)] public float airDay = 0.1f;
         [Range(0f, 1f)] public float airNight = 0.12f, airBlizzard = 0.55f;
-        [Tooltip("The lit air is this many times stronger at 900 m and more (from 1 at 100 m), so the light still shows")] [Range(1f, 6f)] public float airFar = 3f;
-        [Tooltip("How far up the beam the air glows, m")] [Range(10f, 600f)] public float airUpM = 200f;
-        [Header("The old landing glow (CrashWatch)")]
+        [Tooltip("The SHAFT: the same air seen from outside, from 60 m off and more (nearer than 15 m it is the line above). It carries the light where the small pool is too flat to see. By day / at night; a blizzard keeps its own")] [Range(0f, 1f)] public float shaftDay = 0.6f;
+        [Range(0f, 1f)] public float shaftNight = 0.5f;
+        [Tooltip("The shaft is never thinner than this on screen, degrees (12 m is 0.7 degrees at 1000 m)")] [Range(0f, 3f)] public float shaftMinDeg = 1.2f;
+        [Tooltip("How far up the beam the air glows, m (it thins out from a third of this)")] [Range(10f, 2000f)] public float airUpM = 800f;
+        [Header("The search beam's old look (CrashWatch, its Play copy only)")]
         [Tooltip("Its strength kept while this is on (its own slider's value x this)")] [Range(0f, 1f)] public float oldGlowKeep = 0.15f;
-        [Tooltip("The drawn ribbon narrows to the pool's width where it lands")] public bool ribbonFits = false;
+        [Tooltip("The search ribbon narrows to the pool's width where it lands (it is away while the test switch is on)")] public bool ribbonFits = true;
     }
 }
