@@ -49,7 +49,7 @@ The weakest sign on its plate is 4.2 (frostbite, dark night).
 
 ## What is real and what is drawn
 - **Real:** the world. Four game stills from Coder 3's crash and Watcher work, 19 to 20 December, 1280 x 720. The beams in them are the game's own. They are old grey-box stills.
-- **Changed by me:** their test words are painted out. They are blown up 1.5 times for 1080p and 3 times for 4K. The world is dimmed where its light is on him (to 60 % by day, 72 % at night. The amount is mine).
+- **Changed by me:** their test words are painted out. They are blown up 1.5 times for 1080p and 3 times for 4K. The world is dimmed where its light is on him (to 60 % by day, 72 % at night. The amount is mine). The game's own light code takes the day to 55 % and does not darken the night, so the fire screen is darker here than in the game.
 - **Drawn by me:** the ring, the line, the rays, the signs and their numbers. The bottom of the screen is the approved v4 look.
 - **The 4K crops:** the interface is drawn again at that size, from Art's metal and my ring at double size. It is not blown up. The small wear on the signs falls differently there.
 
