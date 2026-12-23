@@ -385,7 +385,7 @@ Made by opening each saved file again in code. Lowest layer first. Left and top 
 | injector | injector count | 1890 | 966 | 22 | 28 | yes |
 | injector/injector countdown | injector clock metal | 1849 | 891 | 71 | 47 | yes |
 | injector/injector countdown | injector clock number | 1859 | 897 | 52 | 24 | yes |
-| open pack | pack frame metal | 578 | 611 | 766 | 399 | yes |
+| open pack | pack frame metal | 578 | 611 | 766 | 398 | yes |
 | open pack/by hand title | by hand title metal | 585 | 618 | 750 | 42 | yes |
 | open pack/by hand title | by hand title | 588 | 624 | 88 | 33 | yes |
 | open pack/pack title | pack title metal | 585 | 735 | 750 | 42 | yes |

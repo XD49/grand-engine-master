@@ -4,7 +4,6 @@
 
 ## Cons and gaps in v5
 - **Opened in Photopea, not in Photoshop.** Photopea is another program that reads .psd files. Photoshop itself is still not tried.
-- **The metal of the open pack is a stand-in.** I cut it together from Art's 6-row panel. Art's real one is on the way and goes into the next files.
 - **The items are dirtier than in the v4 picture he approved.** Art added soot and rust to them after that, from the Checker's note. He has not seen that change.
 - **A moved slot leaves a hole.** There is no metal behind it.
 - **The liquid and frost are still cut to their level.** Another level needs a new picture from me. A low one is there, hidden.

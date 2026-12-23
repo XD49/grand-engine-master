@@ -369,7 +369,8 @@ def check():
     boxes = [(n, BOX[n][0] + dx, *BOX[n][1:]) for n, dx in play]
     tops = sorted({b[2] for b in boxes})
     assert tops == [894, 930, 1005], tops
-    for p in PIECES:
+    grid = [p for p in PIECES if not p[0].startswith('stamina')]        # the glass by his hands follows his body, not the grid
+    for p in grid:
         assert all(v % 3 == 0 for v in p[1:5]), p
     for i, a in enumerate(boxes):                       # nothing overlaps, and the gap up and across inside a block is always 6
         for b in boxes[i + 1:]:
@@ -383,7 +384,7 @@ def check():
     for n in ('open_panel', 'list_panel'):
         assert BOX[n][1] + BOX[n][3] == 999
     for hh, r in ((720, 2 / 3), (1080, 1), (1440, 4 / 3), (2160, 2)):
-        assert all(abs(v * r - round(v * r)) < 1e-9 for p in PIECES for v in p[1:5]), hh
+        assert all(abs(v * r - round(v * r)) < 1e-9 for p in grid for v in p[1:5]), hh
     for t in NEWLINE.values():
         w = ImageFont.truetype(S.B612, 80).getlength(t) / 4
         assert 81 + w <= 438 - G, (t, w)
