@@ -437,6 +437,31 @@ namespace GE.Survival.AnimMix.EditorTools
             AssetDatabase.DeleteAsset(Mask); AssetDatabase.CreateAsset(mask, Mask); return mask;
         }
 
+        // ANIM-FOOD-1: two layers under 'Hands (all fours)': one for the upper body, one for all of him; a state 'Act <kind>' for each clip 'act <kind>.fbx' there is. MixBody sets the time and the weight
+        static readonly (string kind, string clip, bool whole)[] Acts = { ("Eat", "act eat", false), ("SetDown", "act set down", true), ("PickUp", "act pick up", true), ("Search", "act search", true) };
+        static void ActLayers(AnimatorController ctl, AvatarMask mask, Dictionary<string, AnimationClip> clips)
+        {
+            for (int i = ctl.layers.Length - 1; i > 0; i--) if (ctl.layers[i].name == MixBody.ActUpper || ctl.layers[i].name == MixBody.ActWhole) ctl.RemoveLayer(i);
+            int made = 0; foreach (bool whole in new[] { false, true })
+            {
+                ctl.AddLayer(whole ? MixBody.ActWhole : MixBody.ActUpper); var sm = ctl.layers[ctl.layers.Length - 1].stateMachine; sm.AddState("None");
+                foreach (var a in Acts) if (a.whole == whole && clips.TryGetValue(a.clip, out var c)) { var st = sm.AddState("Act " + a.kind); st.motion = c; st.iKOnFeet = whole; made++; }
+                var ls = ctl.layers.ToList(); var l = ls[ls.Count - 1]; l.avatarMask = whole ? null : mask; l.defaultWeight = 0f; l.blendingMode = AnimatorLayerBlendingMode.Override;
+                int at = ls.FindIndex(x => x.name.StartsWith("Hands (all")); if (at >= 0) { ls.RemoveAt(ls.Count - 1); ls.Insert(at, l); } ctl.layers = ls.ToArray();
+            }
+            Log($"controller: act layers with {made} of {Acts.Length} clips; layers: {string.Join(", ", ctl.layers.Select(l => l.name))}");
+        }
+        /// <summary>Only the two act layers, on the controller there is (its other layers and its id stay)</summary>
+        public static void ActLayersAndQuit()
+        {
+            int code = 0; try
+            {
+                var ctl = AssetDatabase.LoadAssetAtPath<AnimatorController>(Controller); var clips = Directory.GetFiles(ClipDir, "act *.fbx").Select(p => p.Replace('\\', '/')).Select(p => (Path.GetFileNameWithoutExtension(p), AssetDatabase.LoadAllAssetsAtPath(p).OfType<AnimationClip>().FirstOrDefault(a => !a.name.StartsWith("__preview__")))).Where(p => p.Item2).ToDictionary(p => p.Item1, p => p.Item2);
+                ActLayers(ctl, AssetDatabase.LoadAssetAtPath<AvatarMask>(Mask), clips); EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets();
+            }
+            catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);
+        }
+
         static AnimatorController MakeController(Dictionary<string, AnimationClip> clips, AvatarMask mask, Dictionary<string, AnimationClip> hands)
         {
             AssetDatabase.DeleteAsset(Controller);
@@ -505,6 +530,7 @@ namespace GE.Survival.AnimMix.EditorTools
                 Log("controller: hands layer (all fours): crawl back .. crawl .. crawl run");
             }
             else Log("controller: NO hands layer: the crawl clips are not in the set (crawl run, crawl, crawl back)");
+            ActLayers(ctl, mask, clips);
             EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets();
             Log($"controller: {Controller}: base layer {ctl.layers[0].stateMachine.states.Length} states (Idle, Move = walk/run/sprint 8-way by Gait, CrouchIdle, CrouchMove 8-way, 4 turns, JumpUp/Fall/Land, 6 deaths), layer 2 upper-body aim; {missing} clips missing; used {clips.Count - 0} clips");
             return ctl;

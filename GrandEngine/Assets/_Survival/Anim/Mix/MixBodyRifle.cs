@@ -13,7 +13,7 @@ namespace GE.Survival.AnimMix
         /// <summary>How far his arms hang instead of holding the rifle, 0 to 1; his hand is on its way to the rifle or back with it</summary>
         public float RelaxW => relaxW; public bool Reaching => reachT >= 0f;
         bool OffWall => climb == null || climb.name == "climb crouch to stand rifle"; // the last clip of the gear climb's way over the edge: he stands up in it
-        bool Kept => OffWall && !Dead && RifleOn && (!Aiming || MoveAct.KnockedUntil > Time.time /* knocked down he takes nothing */) && !rolling && Time.time < StowKeepUntil;
+        bool Kept => OffWall && !Dead && RifleOn && (!Aiming || ActStow || MoveAct.KnockedUntil > Time.time /* knocked down he takes nothing */) && !rolling && Time.time < StowKeepUntil;
 
         void RestBind()
         {   // the pose he is built in (arms out to the sides), as seen from the body
@@ -36,7 +36,7 @@ namespace GE.Survival.AnimMix
             }
             if (reachT >= 0f && tookIt) relaxW = 1f - Mathf.SmoothStep(0f, 1f, (reachT - 0.5f) / 0.5f);
             else if (reachT < 0f) relaxW = Mathf.MoveTowards(relaxW, kept ? 1f : 0f, dt / (kept ? Mathf.Max(0.05f, s.restArmS) : 0.15f));
-            if (relaxW > 0f) Hang(reachT >= 0f ? relaxW : Mathf.SmoothStep(0f, 1f, relaxW));
+            if (relaxW > 0f) Hang((reachT >= 0f ? relaxW : Mathf.SmoothStep(0f, 1f, relaxW)) * (1f - Mathf.SmoothStep(0f, 1f, actClipW)));
             if (reachT < 0f) return;
             var rp = chestB.TransformPoint(backP); var rq = chestB.rotation * backQ;
             if (!tookIt)

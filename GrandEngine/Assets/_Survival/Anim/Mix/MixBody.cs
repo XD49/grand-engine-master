@@ -703,7 +703,7 @@ namespace GE.Survival.AnimMix
             }
 
             // ---- aim ----
-            AimW = Mathf.MoveTowards(AimW, Aiming && !Dead && !AimLocked ? 1f : 0f, dt / Mathf.Max(0.02f, s.aimS));
+            ActStep(dt); AimW = Mathf.MoveTowards(AimW, Aiming && Acting == ArmAct.None && !Dead && !AimLocked ? 1f : 0f, dt / Mathf.Max(0.02f, s.aimS));
             Anim.SetFloat(pAim, AimW);
             string wantAim = Crouched ? "CrouchAim" : "Aim";
             if (aimState != wantAim) { aimState = wantAim; Anim.CrossFadeInFixedTime(wantAim, 0.2f, 1); }
@@ -715,7 +715,7 @@ namespace GE.Survival.AnimMix
 
             // ---- fingers: the right hand grips while it holds the rifle; the left while it is held on the fore-end; else relaxed ----
             float gs = dt / Mathf.Max(0.02f, s.gripS);
-            gripR = Mathf.MoveTowards(gripR, RifleOn && !Dead && stowW < 0.3f && (study == null || exiting) ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && stowW < 0.3f && (study == null || exiting) && (!busy || (rolling && !rollMirror && s.rollLeftHand > 0.5f)) && s.leftHand > 0.5f ? 1f : 0f, gs);
+            gripR = Mathf.MoveTowards(gripR, RifleOn && !Dead && stowW < 0.3f && (study == null || exiting) ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && stowW < 0.3f && (study == null || exiting) && (!busy || (rolling && !rollMirror && s.rollLeftHand > 0.5f)) && s.leftHand > 0.5f && !(actKind == ArmAct.Inject && !actOut && actU < s.act.beltOff) && actClipW < 0.3f ? 1f : 0f, gs);
             if (layerL >= 0) { Anim.SetFloat(pGripL, gripL); Anim.SetLayerWeight(layerL, s.handPose * (1f - HandsLayerW)); }
             if (layerR >= 0) { Anim.SetFloat(pGripR, gripR); Anim.SetLayerWeight(layerR, s.handPose * (1f - HandsLayerW)); }
 
@@ -804,7 +804,7 @@ namespace GE.Survival.AnimMix
                     HandPlants(); if (handL) tr1 += $" plants handL {V(handL.position)}";
                     Pins(); if (loL && loR) tr1 += $" pins kneeL {V(loL.position)} kneeR {V(loR.position)} toeL {V(toeL.position)} toeR {V(toeR.position)} pinTo {V(pinL.To)} {V(pinR.To)} T {pinL.T:0.00}/{pinL.Dur:0.00} {pinR.T:0.00}/{pinR.Dur:0.00} ask {askL * 100f:0}/{askR * 100f:0}";
                     if (climb != null && ClimbFloor != null) { FloorFoot(pinL, upL, loL, ftL, toeL, hmL, true); FloorFoot(pinR, upR, loR, ftR, toeR, hmR, false); } else askL = askR = askVL = askVR = 0f;
-                    LegsOut(); NearWall();
+                    LegsOut(); ActRifle(); NearWall();
                     if (climb != null || climbW > 0f) { if (gunBoxes == null) GunDepths(); ClimbRifle(); if (climb != null && RifleOn) GunDepths(); }
                     else Rifle.SetPositionAndRotation(handR.TransformPoint(s.gripPos), handR.rotation * s.gripRot);
                 }
@@ -812,6 +812,7 @@ namespace GE.Survival.AnimMix
             StowStep();
             Thumbs();
             ikW = Mathf.MoveTowards(ikW, (off && !(rolling && !Dead)) || !RifleOn || stowW > 0.2f ? 0f : s.leftHand * (rolling ? (rollMirror ? 0f : Mathf.Clamp01(s.rollLeftHand)) : 1f), Time.deltaTime / (sinceClimb < 0.8f || ownGo ? 0.5f : 0.2f)); // ANIM-1o: after a climb the left hand goes back to the fore-end slower and eased (it has a metre to go: 0.2 s straight was 25 cm in a frame)
+            float ikAll = ikW; ikW *= (1f - ActEase) * (1f - actClipW); // ANIM-FOOD-1: his left hand is at something else
             if (Rifle && handL && armL && foreL && ikW > 0.001f)
             {
                 var goal = Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown); var rot = Rifle.rotation * s.leftRot;
@@ -883,6 +884,7 @@ namespace GE.Survival.AnimMix
                 }
             }
             else LeftHandError = dropT >= 0f ? 0f : Rifle && handL ? Vector3.Distance(handL.position, Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown)) : 0f;
+            ikW = ikAll; ActLeft();
             if (Meter != null && MeterGround != null) { var f = Walker.Controller.velocity; f.y = 0f; if (f.sqrMagnitude > 1e-4f) Meter.Forward = f; Meter.Sample(MeterGround, Time.deltaTime); }
             OffFace(armL, foreL, handL); CamStep(); AfterPose?.Invoke(); RifleTaken();
         }
