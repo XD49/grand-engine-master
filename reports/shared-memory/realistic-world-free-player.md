@@ -16,3 +16,5 @@ Director, 23 Dec 2026, after playing with the weapon and module idea: "I want to
 **12-23 DECIDED ("Agree"):** environment build order: ice + water first, falling stone next, oil last.
 
 **12-23 late APPROVED (director):** "For ice and water plan. Approve. However we can add a blue flame fire which maybe shown as hotter and this blue flame can hurt the machine." SYS-ENV-1 ice + water plan and its five answers approved (falling in does not kill, he climbs out soaked; water kills small machines; fallen stones stay; rock fall kills only if already hurt, big stone 60/100; oil can 10 l). Ice rule: silent under 90% load, creak 90-100%, break above. Blue flame = his new idea (hotter fire that hurts machines): Systems proposal ordered, not decided. ENV-1 playground plan asked from the raider coder (session local_67ae5f01...).
+
+**12-23 night (director) blue flame PARKED as an idea for later:** not a bonfire; "something like flamethrower or a grenade"; fuel = oil + another hard-to-find substance that raises heat (easy to understand). Taken out of the environment plan.
