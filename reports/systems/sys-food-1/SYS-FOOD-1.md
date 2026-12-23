@@ -1,131 +1,77 @@
-# SYS-FOOD-1: how food works (three options)
+# SYS-FOOD-1: eat at the fire (version 2)
 
-For the director to pick one. Nothing is built. **Every number marked (P) is my proposal.**
-Picture: `SYS-FOOD-1_sheet.png`. The sums: `sys_food1_sim.py`.
+The director's rule, 12-23: he eats at the fire only. This replaces the three options; they are in git at `9199881ba`.
+Nothing is built. **Every number marked (P) is my proposal.** The sums: `sys_food1_sim.py`. Picture: the tin on `../sys-wreck-1/SYS-WRECK-1_sheet.png`.
 
-**The thing to differ from:** Valheim gives three food slots, each raising max health and max stamina on a timer.
+## The rule
 
-**What all three share:** no hunger, no slots, no bigger bars, one food at a time, no timer icon. He never has to eat.
+1. A tin is frozen when he finds it. Frozen, it does nothing.
+2. He sets it at a burning fire. It is hot after 20 s and stays hot while that fire burns.
+3. He eats it there. He is now **fed: +4 degrees and +2 stamina a second, for 90 s (P)**.
+4. The 90 s run only while he is away from a fire.
+5. Eating again only refills the 90 s. It never stacks. Nothing bad happens when it ends.
 
-**My pick: A, hot food,** with two changes to the Lead's idea (section 2).
+## Cons first
 
-## 1. Cons first
+- **A careful player still does not need food on a calm first evening.** It makes his trips safer, not possible.
+- **Waiting 20 s can feel long.** With the coat on, his fire stops are only 13-18 s. That is why the tin should keep heating while he is out: set it down, go, come back to a hot meal.
+- **It does not help a long walk.** 90 s is about 150 m on foot. After that he needs a new fire, so matches matter more.
+- **It softens greed if he is patient.** Greedy with a patrol loses 26 health. If he waits 20 s and eats first, he loses 0.
+- **Only two tins exist.** Until other wrecks hold more, food is a rare find.
+- **These are sums, not a play.** The climbing values are from Coder 6's current branch.
 
-**About all three**
-- **Food does little on a calm first evening.** The careful player never needs a tin. He keeps both.
-- **The stamina half does almost nothing that evening.** Walking costs no stamina. It pays when he climbs or runs.
-- **There are only two tins.** Nothing in the game makes more food. Without a second source, food is a wreck find and not a system. See question 2.
-- **These are sums, not a play.** The climbing and stamina values are from Coder 6's current branch.
+## The numbers
 
-**About A, hot food (the Lead's idea)**
-- **As first written, it does nothing on a wall.** Stamina does not come back while he hangs; it only drains. A faster refill gives 0 extra seconds on a 15 s climb.
-- **Reheating can become a chore.** If he must place the tin, wait and pick it up, he does that before every trip.
-- **Cooling hardly matters on the first evening.** The best play is to eat at the fire just before he leaves. Cooling only counts on trips of a few minutes.
-- **Code cost: medium.** Each tin needs its own heat, which changes every second, is saved, and stops tins from stacking. Items can already carry their own value (axe wear, in `Inventory.cs`), so it is not a new system.
-- **It is weakest in an emergency.** A cold tin gives nothing.
+**Degrees, not a slower drain.** The game shows one "feels like" number, and everything that warms him is inside it. Degrees also stay weak in the blizzard. A 30% slower drain would give 29 s there instead of 24.
 
-**About B, body fuel**
-- **He cannot easily see how much is left.** Breath alone is a rough sign.
-- **There is no choice in it.** He eats before every trip, because it never goes to waste.
-- **It softens the first night most.** The greedy player with a patrol loses 0 health instead of 26.
-
-**About C, borrowed strength**
-- **It punishes eating.** Some players will feel cheated by the weak time after it.
-- **It is close to a potion.** Instant stamina is the least realistic of the three.
-- **It can kill.** Eaten too early, the weak time hits him far from the fire.
-
-## 2. Option A: hot food (my pick)
-
-*Food is heat he carries. Eat it hot, or it is only a tin.*
-
-1. **Heating:** a tin in his pack warms by itself while he stands at a fire, 15 s (P). No placing, no button.
-2. **Cooling:** it loses heat at the same "feels like" cold that he does. Wind and blizzard are already in that number.
-3. **Eating:** hold a key 1.5 s (P). It gives +8 degrees and +2 stamina a second for 30 s (P). A half-hot tin lasts 15 s.
-4. **On the wall:** the +2 works everywhere, also while he climbs. This is my main change.
-5. **The body shows it:** the tin steams from his pack and the steam thins as it cools. After eating, his breath is thick and the frost pulls back.
-
-**How long a tin stays hot (P)**
-
-| It feels like | Time until cold | Heat left after a 4 min walk |
+| Coat on, one meal | No food | Fed |
 |---|---|---|
-| -5 | 15 min | 73% |
-| -10 | 7 min | 45% |
-| -18 (23:00, first night) | 4 min | 0 |
-| -29 (blizzard) | 2.5 min | 0 |
+| In the open before he shivers, 21:00 | 41 s | **60 s** |
+| Same, 23:00 | 35 s | **47 s** |
+| Same, blizzard | 21 s | **24 s** |
+| Bare-hand climb, full bar to empty | 15 s | **22 s** |
+| Running, full bar to empty | 60 s | **168 s** |
 
-**My two changes:** it heats by itself, which removes the chore. The stamina works on the wall, which gives climbing a reason to eat.
+- **The stamina must also work on the wall.** Stamina never comes back while he hangs. A faster refill alone would add 0 s to a climb.
+- **The wall can be about 110 m from the fire.** Closer than that, he gets the whole 22 s.
+- **Running is nearly free while fed.** A run costs 1.7 stamina a second and food gives 2. I think this is good: eat, then run. If it is too strong, give +1.
+- **Two tins do not make the night trivial.** They cover 3 min, never at once, and add only 3 s to each blizzard trip. The hull and the fire still decide the night.
 
-**Why I pick it:** it makes the fire matter more, it follows our rule that things react to heat, and the player can guess the rule without being told. Neither of the others needs the fire.
+## The two evenings
 
-## 3. Option B: body fuel
+Same routes and finds as SYS-WRECK-1. Bites are not counted.
 
-*Food is fuel. The body burns it only when it needs it.*
-
-1. He eats it cold or hot, any time. No heating.
-2. It holds 40 s of burning (P). It burns only while he is losing warmth or stamina.
-3. While it burns: +5 degrees and +1.5 stamina a second (P). By a fire it stops and waits.
-4. Different from Valheim: no clock. Rest is free, and hard work uses it up.
-5. The body shows it: thick, fast breath while it burns, thin breath when it is gone.
-
-**Code cost:** small. One number on the body.
-
-## 4. Option C: borrowed strength
-
-*Food gives now and takes back later.*
-
-1. He can eat it anywhere, also hanging on a wall with one hand.
-2. At once: +60 stamina, and +8 degrees for 20 s (P).
-3. Then 40 s weak: -3 degrees, and stamina returns at a third of the speed (P).
-4. Different from Valheim: it is a loan, and the skill is when to take it. Be at a fire when it ends.
-5. The body shows it: a flush and strong breath, then heavy steps and shaking hands.
-
-**Code cost:** small to medium. A state on the body, plus an eating move on the wall for Art.
-
-## 5. Numbers
-
-The coat (+3) is on in every row, because it is decided. One tin is eaten.
-
-| | No food | A hot | B fuel | C loan |
-|---|---|---|---|---|
-| **In the open before he shivers** | | | | |
-| 21:00 | 41 s | **60 s** | 57 s | 53 s |
-| 23:00 | 35 s | **50 s** | 48 s | 45 s |
-| Blizzard | 20 s | **30 s** | 25 s | 27 s |
-| **Climbing, bare hands** | | | | |
-| Full bar to empty | 15 s | 22 s | 20 s | **25 s** |
-| Same, but he starts very cold (warmth 14) | 11 s | 16 s | 14 s | **20 s** |
-| Rest needed on a ledge in a 30 s climb | 21 s | 9 s | 9 s | 9 s |
-| **Running, full bar to empty** | 60 s | 90 s | 96 s | 96 s |
-
-C is counted at its best moment. Eaten too early, it gives less.
-A very cold man climbs a shorter time because the game already lowers the top of his stamina bar below 50 warmth. Food that warms him helps there too.
-
-**The two evenings** (Level Designer's routes, my finds, game health rate, bites not counted)
-
-| | No food | A hot | B fuel | C loan |
-|---|---|---|---|---|
-| Careful: health lost | 0 | 0 | 0 | 0 |
-| Careful: tins left | 2 | 2 | 2 | 2 |
-| Careful + 20 s patrol: seconds shivering | 7 | 7 | 0 | 0 |
-| Greedy: seconds shivering | 25 | 23 | 12 | 25 |
-| Greedy + 20 s patrol: health lost | 26 | **26** | 0 | 2 |
-
-- **A leaves the danger in.** The greedy player rushes out before his tin is hot, so it cannot save that trip.
-- **B and C forgive that mistake.** He can eat straight from the body he found it on.
-- **Careful + patrol with A:** his fire stop before that trip is 13 s, and the tin needs 15 s. He leaves 2 s too early. If he waits for the steam, he eats it hot, gets about 25 more warmth and does not shiver.
-
-## 6. Day two and later
-
-| | A hot | B fuel | C loan |
+| | No food | Fed for the trip after the pallet | Waits 20 s, fed for the pallet trip |
 |---|---|---|---|
-| **Long walks** | Sets how far he can go and still have a hot meal. A new fire on the way (matches) resets it. | Eat and forget. Lasts longer in mild weather. | Kept for trouble. |
-| **Climbs** | Heat it at the foot of the wall, eat, climb 22 s. A reason to camp below a climb. | Eat at the start. | Eat on the wall when the arms shake. |
-| **Blizzard** | +9 s in the open. It cools in 2.5 min, so it is a short dash. | +5 s. | +6 s, then a weak time in the worst place. |
-| **Better food later** | Holds heat longer, or gives more. A lined flask can be a bench item. | More fuel. | Smaller debt. |
-| **Risk of going stale** | Medium: one more stop at the fire. | High: always the same habit. | Low. |
+| **Careful:** health lost / seconds shivering | 0 / 0 | 0 / 0 | 0 / 0 |
+| **Careful + 20 s patrol:** health / shivering | 0 / 7 | **0 / 0** | 0 / 10 |
+| **Greedy:** health / shivering | 0 / 25 | 0 / 23 | 0 / 14 |
+| **Greedy + 20 s patrol:** health / shivering | 26 / 45 | 26 / 43 | **0 / 34** |
+| Done and warm, careful / greedy | 23:07 / 00:10 | 23:01 / 00:01 | 23:31 / 00:24 |
 
-## 7. Questions only you can answer
+- **Careful:** at 20:34 he sets the tin by the first fire and fetches the pallet wood. He comes back, eats, and leaves at 21:24. He returns at 76, was 65. The second tin is still in his pack for the blizzard.
+- **Greedy:** he rushes out for the 69 s pallet trip with the tin uneaten. He comes back at 14, eats, and his next trip ends at 57, was 41.
+- **The lesson is simple:** eat before the big trip, not after it.
 
-1. **Which one: A, B or C?** My answer: A, with the two changes.
-2. **If A: may he refill the empty tin with snow and heat it as hot water?** My answer: yes, at half strength (+4 degrees, +1 stamina). Then the tin is a tool he keeps, and food never runs out. The con: it is free warmth before every trip, so it must stay weak.
-3. **Does food also heal?** On 12-14 you said health comes back only from food. The game now gives health back by itself when he is warm. My answer: leave healing out of food for now, and decide it with the health bar.
+## How he knows
+
+- **The tin:** frost melts off, then it steams and hisses. Hot is seen and heard.
+- **The body:** the frost edge pulls back when he eats. His breath is thick and steaming while he is fed, and thin again when it ends.
+- **One mark, yes, but no icon and no timer.** Breath is hard to see from behind and in snow, and he must know before he starts a climb. So the stamina line beside him turns warm orange while he is fed, and fades back in the last 10 s (P). The "feels like" line also says "hot food +4°", as it does for clothes.
+
+## Day two and later
+
+- **Climbs:** make a fire at the foot of the wall, eat, climb 22 s. Food and matches become the climbing kit.
+- **Long trips:** each new fire is a place to eat. Tins and matches decide how far he goes.
+- **Blizzard:** one short dash of 24 s instead of 21.
+- **More food:** tins in other wrecks, as a reason to visit them. Better food can last longer; it never stacks.
+- **Possible later gear, not in this job:** a flask that carries one hot drink.
+
+## Different from Valheim
+
+Valheim: three slots of farmed and cooked food, eaten anywhere, raise max health and max stamina.
+Ours: one found tin, eaten only at a fire, gives one warm state and no bigger bars.
+
+## One question for the director
+
+**May the tin keep heating while he is away?** My answer: yes. It removes the waiting, and it gives him a reason to come back to the same fire. If the fire dies, the tin freezes again and is not lost.

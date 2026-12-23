@@ -5,7 +5,7 @@ R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..
 p = os.path.join(R, "tools", "level", "ld_crash3_v5.py")
 src = open(p, encoding="utf-8").read(); src = src[:src.index("CAREFUL = evening")]
 K = 0.104                                   # warmth a second per degree (LoopNight.asset zeroK)
-TIN_S, TIN_C = 30.0, 8.0                    # proposal: a hot tin eaten = +8 for 30 s
+TIN_S, TIN_C = 90.0, 4.0                    # proposal (SYS-FOOD-1 v2): a hot tin eaten at the fire = +4 for 90 s
 
 def seconds(loss, coat, tin, bar=100.0, to=45.0):
     r = loss - K * coat; need = bar - to

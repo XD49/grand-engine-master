@@ -1,7 +1,7 @@
 # SYS-WRECK-1: what the wreck finds do (proposal)
 
-For the director to decide. Nothing is built. **Every number marked (P) is my proposal.**
-Picture: `SYS-WRECK-1_sheet.png`. The sums: `sys_wreck1_sim.py` and `sys_wreck1_replay.py`.
+**Answered by the director on 12-23** (section 5). Food changed after that: he eats at the fire only (`../sys-food-1/SYS-FOOD-1.md`). Nothing is built. **Every number marked (P) is my proposal.**
+Picture: `SYS-WRECK-1_sheet.png`. The sums: `sys_wreck1_sim.py` and `sys_wreck1_replay.py`. The rows with food: `../sys-food-1/sys_food1_sim.py`.
 
 **Short version:** keep seven (coat, tins, matches, flare, blanket, ammo case, ammo craft). Cut three (gloves, scarf, goggles).
 
@@ -15,7 +15,7 @@ Picture: `SYS-WRECK-1_sheet.png`. The sums: `sys_wreck1_sim.py` and `sys_wreck1_
 - **Matches do not light wreck wood.** A match lights wood up to 1.5 cm. Wreck wood is 1.8 cm. He must first cut a stick and shave it into kindling.
 - **The blanket does little tonight.** The nose already blocks 86-100% of the wind. Its value is camps from day two.
 - **Ammo barely tempts tonight.** The patrol needs about 8 body hits. He wakes with 90 rounds.
-- **The tin does nothing for a careful player in the calm evening.** He never gets cold enough to need it. He saves it for the blizzard.
+- **A careful player does not need a tin in the calm evening.** It only makes his trips safer.
 - **Nothing at the crash can be searched yet.** The crash has markers only. The search exists on the frozen soldiers.
 - **What I did not measure:** all seconds are sums from the game's rates, not a play. The blanket and the flare have no measured numbers.
 
@@ -29,7 +29,7 @@ With nothing on, that is **33 s at 21:00, 29 s at 23:00 and 18 s in the blizzard
 | Item | What it does | Number (P) | More seconds at 21:00 / 23:00 / blizzard | Day two and later |
 |---|---|---|---|---|
 | **Coat** KEEP | Worn at once, it makes every place feel a little warmer. | +3 degrees. Only one is worn. Other bodies give cloth. | **+8 / +6 / +2** | Coat + 3 cloth at the bench = full clothes, +6. Lost on death, like clothes now. |
-| **Tin of food** KEEP | Heated by a fire and eaten, it warms him for a short time. | 20 s by a fire, then +8 degrees for 30 s. Cold tin: nothing. 2 tins. | **+15 / +13 / +7**, once each | The warm-up for a long walk. More tins in other wrecks. |
+| **Tin of food** KEEP | Heated and eaten at a fire, it keeps him warm and strong for the next trip. | Frozen when found. 20 s at a fire, then +4 degrees and +2 stamina a second for 90 s away from the fire. 2 tins, never stacked. | **+11 / +8 / +3**, once each | Eat at the foot of a wall: a bare-hand climb lasts 22 s, not 15. More tins in other wrecks. |
 | **Matches** KEEP | Start a fire where none burns. | 2 matches. Each needs kindling. | 0 by themselves. A new fire is a new place to refill. | Camp anywhere. |
 | **Flare** KEEP | Lit and thrown, its light and heat pull the machines to it. | Burns 40 s. Pulls machines that are more than 25 m from him. 1 flare. | 0 | Break off a fight, or cross open ground. |
 | **Blanket** KEEP | Hung up, it stops the wind for whatever is behind it. | Blocks the wind on one side, 2 m wide. | 0 / 0 / about **+11**, only behind it (target, not measured) | A camp anywhere. It moves with him. |
@@ -44,14 +44,14 @@ With nothing on, that is **33 s at 21:00, 29 s at 23:00 and 18 s in the blizzard
 - **Gloves:** cold only shakes his aim by 0.45 degrees. He may never notice it stop.
 - **Goggles:** they do nothing before the blizzard, and in the blizzard he should be inside.
 
-**Together:** coat + hot tin gives 60 s at 21:00 (+26), 50 s at 23:00 (+21) and 30 s in the blizzard (+11). It lasts for one outing per tin.
+**Together:** coat + a meal gives 60 s at 21:00 (+26), 47 s at 23:00 (+18) and 24 s in the blizzard (+6). It lasts for one trip per tin.
 
 ### Seen, heard, and what it needs
 
 | Item | When he gets it | When it works | In the game already? | From code | From art |
 |---|---|---|---|---|---|
 | **Coat** | Snow brushed off, cloth rustle. The body is left in its shirt. | He wears it. The screen shows "clothes +3°". Frost creeps in later. | Part. `FrozenDead.cs`: search 1.5 s, clothes `clothesC` 6. Shown by `SnowRig.cs`. | A +3 step before the +6. Search on the crash bodies. | Coat on the player. Body without a coat. |
-| **Tin** | A clink. | By the fire it steams, then hisses when hot. Eating: warm breath, frost edge pulls back. "hot food +8°" fades out. | New. No food in the game. | Heat an item by a fire. A timed + in the felt temperature. | Tin, closed and open. Steam. |
+| **Tin** | A frozen clink. | At the fire the frost melts, then it steams and hisses. Eating: thick breath, frost edge pulls back. The stamina line turns warm orange while it lasts. | New. No food in the game. | Set a tin at a fire, heat it, eat it there. One timed state: degrees and stamina. | Tin: frozen, hot, open. Steam. |
 | **Matches** | A box rattle. | Strike, flame in the hand. If the wood is too thick, it burns out with the refusal sound. | Yes. `LoopInventory.cs`, `WoodFire.cs` `tinderCm` 1.5. | Put them in the search. | Matchbox. |
 | **Flare** | A tube knock. | Loud hiss, red light on the snow and fog. Machines turn their heads, then walk to it. | New. The patrol already walks to the strongest fire (`CrashWatchPatrol.cs`, not committed yet). | A thrown light and heat source that this rule counts. | Flare, red light, smoke. |
 | **Blanket** | A heavy cloth pull. | It flaps in the wind. Behind it the wind sound drops and snow stops passing. | Part. Windbreaks exist (`ExtraWalls` in `SnowRig.cs`). | Hang and take down. Count it as a windbreak. | Blanket, folded and hung, moving. |
@@ -90,42 +90,38 @@ With no items my version gives the README's wood and finds, and the same 6-7 hea
 | Seconds shivering | 0 | 0 | 42 | 23 |
 | Health lost to cold | 0 | 0 | 18 (README: 6) | **0** |
 | Tightest return | 5 s before the shiver | 11 s before the shiver | bar empty | 9 s before empty |
-| With a 20 s patrol fight: shivering | 15 | 7 | 62 | 43 |
+| With a 20 s patrol fight: shivering | 15 | 0 | 62 | 43 |
 | With a 20 s patrol fight: health lost to cold | 0 | 0 | 76 | **26** |
 
 **Careful evening**
 1. **20:00, 7 s out:** he takes the coat from the seat row.
-2. **20:09, 25 s out:** the hold crewmen give a tin, matches and a cloth. He comes back warm.
+2. **20:09, 25 s out:** the hold crewmen give a tin, matches and a cloth. He comes back warm and sets the frozen tin by the fire.
 3. **20:39, 25 s out:** he takes 3 wood from the spilled pallet. He is back at 73, was 62.
-4. **21:24, 26 s out:** he takes 1 wood and the ammo case. He is back at 65, was 55.
-5. **22:16, 24 s out:** the nose gives the flare and the second tin. He is back at 62, was 54.
-6. **23:07:** he is warm and done, 34 clock minutes earlier. That is about 28 s of play, enough for one more short outing. If he plans for the coat from the start, he gets 5 wood and 7 finds.
+4. **By the fire:** the tin is hot when he comes back. He eats it.
+5. **21:24, 26 s out:** he takes 1 wood and the ammo case. He is back at 76, was 55.
+6. **22:10, 24 s out:** the nose gives the flare and the second tin. He is back at 62, was 54.
+7. **23:01:** he is warm and done, 40 clock minutes earlier. That is about 33 s of play, enough for one more short outing. If he plans for the coat from the start, he gets 5 wood and 7 finds.
 
-He enters the blizzard with 2 tins, the flare and the matches. The bench would cost all 4 of his wood, and the fire needs about 3. So he does not craft tonight.
+He enters the blizzard with 1 tin, the flare and the matches. The bench would cost all 4 of his wood, and the fire needs about 3. So he does not craft tonight.
 
 **Greedy evening**
 1. **20:00 and 20:09:** the same two outings as the careful player.
 2. **20:39, 69 s out:** he takes 9 wood in one trip. He shivers for 23 s and is back at 14. Before, he came back empty with 18 health gone.
-3. **By the fire, 42 s:** he heats the tin while he waits.
-4. **22:52, 37 s out:** he eats the tin and takes 3 wood and the ammo case. He is back at 66, was 30.
-5. **23:56:** he is warm and done. He has 12 wood, so he can pay for the bench and make one magazine in the blizzard.
+3. **By the fire, 42 s:** he heats the tin while he warms up, and eats it.
+4. **22:52, 37 s out:** he takes 3 wood and the ammo case. He is back at 57, was 30.
+5. **00:01:** he is warm and done. He has 12 wood, so he can pay for the bench and make one magazine in the blizzard.
 
-He has no flare and no second tin. If he uses the coat to stay out even longer, he is back to losing health.
+He has no flare and no second tin. If he uses the coat to stay out even longer, he is back to losing health. If he waits 20 s and eats before the big trip, the patrol costs him 0 health instead of 26.
 
 **Is the night still a night?** In the blizzard the coat gives only +2 s, so the hull and the fire still decide it. The calm evening does get softer.
 
-## 5. Questions only you can answer
+## 5. The director's answers (12-23)
 
-1. **Can he wear a dead man's coat at once, or must he make all clothes at the bench?**
-   My answer: wear it, at half strength (+3). The bench makes it whole (+6).
-2. **Is it fine that the coat takes away the greedy player's cold damage?**
-   My answer: yes. The patrol still makes greed expensive (26 health). If you want the sting back, use +1: it costs him 3 health, but the coat then buys only 2 s.
-3. **Is food only warmth, with no hunger bar?**
-   My answer: yes, only warmth. A hunger bar is one more chore.
-4. **May a flare pull the machines away from him?**
-   My answer: yes. The flashbang stuns near him, and the flare moves them away. If the two feel the same in play, drop the flare.
-5. **Do you agree to cut gloves, scarf and goggles?**
-   My answer: yes. Gloves return with climbing, goggles with storms.
+1. **Wear a dead man's coat at once:** yes, at +3. The bench makes it +6.
+2. **The coat may remove the greedy player's cold damage:** yes.
+3. **Food:** no hunger bar. It gives warmth and stamina, and he eats at the fire only.
+4. **A flare pulls the machines away from him:** yes.
+5. **Cut gloves, scarf and goggles:** yes.
 
 ## 6. Found on the way, not fixed
 

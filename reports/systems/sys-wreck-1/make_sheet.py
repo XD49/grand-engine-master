@@ -44,10 +44,10 @@ def gloves(i):
     i.line([(74,70),(90,48)],10)
 def goggles(i): i.ell(6,30,48,72,o=i.c,w=8); i.ell(52,30,94,72,o=i.c,w=8); i.line([(46,46),(54,46)],7)
 T(40,28,"What the wreck finds do",52,INK,True)
-P(40,98,"A proposal. Every number is for the director to change.",30,1000,DIM)
+P(40,98,"The director agreed to these items on 12-23. All numbers are still proposals.",30,1000,DIM)
 P(40,142,"Seconds = extra time in the open before he shivers. With nothing on: 33 s at 21:00, 29 s at 23:00.",30,1000,COLD)
 items=[(coat,"Coat","Makes every place feel a little warmer.","+3°","+8 s at 21:00, +6 s at 23:00"),
-(tin,"Tin of food","Heat it by a fire, eat it, stay out longer once.","+8° for 30 s","+15 s at 21:00, +13 s at 23:00"),
+(tin,"Tin of food","Heat and eat it at a fire. Next trip: warmer and stronger. A climb lasts 22 s, not 15.","+4° for 90 s","+11 s at 21:00, +8 s at 23:00"),
 (matches,"Matches","Start a fire where none burns. Needs kindling.","2 matches","+0 s, but a new place to warm up"),
 (flare,"Flare","Throw it: machines walk to its light and heat.","burns 40 s","+0 s"),
 (blanket,"Blanket","Hang it up: no wind behind it.","1 side, 2 m","+0 s calm, about +11 s in the blizzard"),
@@ -63,13 +63,13 @@ def tile(k,y,n):
     else: T(x+390,y+66,sec,28,COLD); P(x+140,y+124,job,29,w-160)
 for k in range(7): tile(k,y0+(k//2)*(th+g),k)
 y=y0+3*(th+g)+190+24
-T(40,y,"I would cut these three",38,RED,True); y+=58
+T(40,y,"Cut for now",38,RED,True); y+=58
 cw=(1020-2*g)//3
 for n,(fn,nm,why) in enumerate(((scarf,"Scarf","Only a second, smaller coat."),(gloves,"Gloves","He would not feel it. Keep for climbing."),(goggles,"Goggles","No use before the blizzard. Keep for storms."))):
     x=x0+n*(cw+g); d.rounded_rectangle([x*S,y*S,(x+cw)*S,(y+262)*S],radius=16*S,fill=CUTT); fn(I(x+18,y+16,(110,118,126))); T(x+134,y+44,nm,32,DIM,True); P(x+20,y+128,why,27,cw-36,DIM)
 y+=286
 T(40,y,"Health lost to cold in the first evening",38,INK,True); y+=52
-T(40,y,"Same route, same wood. Grey: no items. Orange: coat and tins.",28,DIM); y+=50
+T(40,y,"Same route, same wood. Grey: no items. Orange: coat and a meal.",28,DIM); y+=50
 rows=[("Careful",0,0),("Careful + patrol fight",0,0),("Greedy",18,0),("Greedy + patrol fight",76,26)]
 for nm,a,b in rows:
     T(40,y+12,nm,30)
