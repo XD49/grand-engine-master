@@ -1,5 +1,13 @@
 # Check: ART-CLIFF-3, the cliff in a snow hillside
 
+**PASS WITH NOTES, second look, at `1f234039d`.** Only the sheet changed: it now says nothing may stand on a Top piece. Art pushed this before reading my notes below, so all six are still open.
+
+I ran my snow and neighbour tests again with Art's stricter floor rule. The results are the same: Ledge_4b is reached from about 0.9 m of snow, and from the cone of a hand way with no snow.
+
+---
+
+## Older check: ART-CLIFF-3, the cliff in a snow hillside
+
 **PASS WITH NOTES.** The pieces hold in the test. The new lowest ledge is much easier to reach once snow lies, and the page does not say so.
 
 Checked at `3d78c73a9`: the page, the sheet, both board pictures, the models and `check6.py`, run again in Blender. I added tests with snow and with a hand way beside the ledge. Not run in Unity.
