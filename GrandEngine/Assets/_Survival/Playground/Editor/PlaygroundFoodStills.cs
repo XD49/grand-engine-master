@@ -60,7 +60,7 @@ namespace GE.Survival.Playground.EditorTools
             Row("on", 1f);
             yield return Frames(4);
             H.ShowReadout = false;
-            var roof = new Vector3(CampX + PlaygroundFoodCamp.RoofX, 0f, PlaygroundFoodCamp.Z);
+            var roof = new Vector3(CampX + PlaygroundFoodCamp.RoofX, 0f, PlaygroundFoodCamp.RoofZ);
 
             // a dark night: a cold meal under the roof, hurt, the wait after an injector
             yield return Take(-1);

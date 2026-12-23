@@ -11,7 +11,7 @@ namespace GE.Survival.Playground
     // a post that bites, and a roofed corner. It is made when the food switch goes on and is gone when it goes off.
     public sealed class PlaygroundFoodCamp : MonoBehaviour
     {
-        public const float Z = -19f, PickM = 1.5f, DummyX = 7f, RoofX = -7f, RoofHalf = 1.6f, RoofH = 2.5f;
+        public const float Z = -19f, PickM = 1.5f, DummyX = 7f, RoofX = -4f, RoofZ = -27f, RoofHalf = 1.6f, RoofH = 2.5f;
         /// <summary>He is at the fire from this near its middle, m</summary>
         public const float AtFireM = 2.6f;
         /// <summary>A taken thing lies there again after this long, s: a test place does not run out</summary>
@@ -113,7 +113,8 @@ namespace GE.Survival.Playground
             Part(d, PrimitiveType.Cylinder, "post", new Vector3(0f, 0.8f, 0f), new Vector3(0.35f, 0.8f, 0.35f), post, true);
             jaw = Part(d, PrimitiveType.Cube, "jaw", new Vector3(0f, 1.35f, 0f), new Vector3(0.5f, 0.22f, 0.5f), bite).GetComponent<Renderer>();
 
-            RoofAt = On(laneX + RoofX, Z);
+            // on the bare floor behind the lanes: beside the fire it stood in 80 cm of snow
+            RoofAt = On(laneX + RoofX, RoofZ);
             var r = new GameObject("roofed corner").transform;
             r.SetParent(transform, false);
             r.position = RoofAt;

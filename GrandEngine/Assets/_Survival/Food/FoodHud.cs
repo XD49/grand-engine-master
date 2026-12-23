@@ -41,6 +41,17 @@ namespace GE.Survival.Food
         public float Bright = 1f;
         /// <summary>The state row stands this much higher, screen px (something else is at the bottom of the screen)</summary>
         public float LiftPx;
+        /// <summary>The injector square stands this far further left, screen px: a panel lies along the right edge</summary>
+        public float InjLeftPx;
+        /// <summary>Where the injector square is, screen px</summary>
+        public Rect InjRect
+        {
+            get
+            {
+                float u = Screen.height / 1080f;
+                return R((Screen.width - InjLeftPx) / u - InjRight - Square, InjY, Square, Square, u);
+            }
+        }
         /// <summary>The tiles on the screen, left to right</summary>
         public readonly List<Shown> Tiles = new List<Shown>();
         public float InjectorAlpha { get; private set; }
@@ -144,7 +155,7 @@ namespace GE.Survival.Food
                 Drawn++;
             }
             if (InjectorAlpha <= 0f) return;
-            float x = Screen.width / u - InjRight - Square, al = InjectorAlpha;
+            float x = (Screen.width - InjLeftPx) / u - InjRight - Square, al = InjectorAlpha;
             bool going = now.Flow > 0f, none = now.Injectors <= 0;
             Plate(x, InjY, u, al);
             if (going) Fill(x, InjY, u, now.Flow, pale, al);

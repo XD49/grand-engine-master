@@ -46,6 +46,10 @@ the cold, a roof, death
    ok   at no warmth the cold takes, a second: -4.68 (wanted -4.68, within 0.15)
    ok   what the cold takes is no hurt: no wait
    ok   under the roof the row shows Sheltered
+   ok   he stands on bare ground there: 0 cm of snow, sunk 0 cm
+   ok   and the fire does not reach him there
+   ok   Tab open: the injector square ends at 632 px, the climb panel begins at 650 px
+   ok   Tab closed: the square is back in its corner
    ok   health stops at: 1.00 (wanted 1.00, within 0.05)
    ok   with that row off he dies
    ok   he begins again after, s: 3.02 (wanted 3.00, within 0.10)

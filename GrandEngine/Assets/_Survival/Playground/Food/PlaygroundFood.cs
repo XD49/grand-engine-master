@@ -283,6 +283,11 @@ namespace GE.Survival.Playground
             return s;
         }
 
+        /// <summary>Tab's panels are open and the mouse is free</summary>
+        bool PanelShown => Host.ShowReadout && Cursor.lockState != CursorLockMode.Locked;
+        /// <summary>The left edge of the climb's own panel, screen px (as PlaygroundFreeClimb draws it)</summary>
+        public static float ClimbPanelX => Mathf.Max(640f, Screen.width - 580f) + 10f;
+
         void Show(Vector3 feet, float dt)
         {
             var gun = Host.Mix.RifleOn && !Man.OnWall && !Dead;
@@ -290,6 +295,7 @@ namespace GE.Survival.Playground
             Hud.Numbers = Place.Numbers;
             // the climb panel's key help lies along the bottom of the screen while Tab shows it
             Hud.LiftPx = Host.ShowReadout ? 106f : 0f;
+            Hud.InjLeftPx = PanelShown ? Screen.width - ClimbPanelX : 0f;
             Hud.Bright = Mathf.Lerp(0.8f, 1f, Mathf.Max(FireView.WoodDay(), Mathf.Clamp01(Man.FireC / 10f)));
             Hud.Step(new FoodHud.State
             {
@@ -321,7 +327,7 @@ namespace GE.Survival.Playground
                 if (hint != "") Hud.Text(hint, mid, 830f, 22f, Color.white, 1f, u);
                 if (Note != "") Hud.Text(Note, mid, 796f, 20f, new Color(0.8f, 0.85f, 0.9f), Mathf.Clamp01(noteT / 0.3f), u);
             }
-            if (Host.ShowReadout && Cursor.lockState != CursorLockMode.Locked) Panel();
+            if (PanelShown) Panel();
         }
 
         Vector2 scroll;
