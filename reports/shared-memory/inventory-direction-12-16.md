@@ -26,3 +26,5 @@ His direction:
 **12-23 (director):** "Valheim carry weight is 300.. we can have abit more too maybe like 500.. does[n't] need to be realistic." Carry limit about 500 on Valheim's weight scale.
 
 **12-23 DECIDED (director): "Yes to 40".** Pack = 40 places (10 bar + 30 pack), replaces 10 + 20 from 12-16. Weight limit ~500 on top.
+
+**12-23 DECIDED ("Yes agree with lead suggestion"):** over 500 = slow walk, no run / jump / dodge, no stamina regain; hard top 600; climbing still allowed over 500 at double stamina cost.
