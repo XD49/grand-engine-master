@@ -36,3 +36,5 @@ Lead's reading (mine): he likes information carried on the body, near where the 
 **12-23 night, the HUD quality bar (director):** "The UI need to be detailed and real grimes looks and felt like it belong in this world". Judge every HUD try against this: detailed, real grime with a cause, same material and wear as the world's wrecks; drawn/clean = "cheap graphic".
 
 **12-23 standing verdict (director):** "Currently everything looks too clean. That is all I ask." Nothing in UI or art may look clean or new. Radar glitches are an upgrade path (better tube = fewer glitches) but even the best "still needs to look not too clean".
+
+**12-23 night verdict on ART-HUD-1 (rendered 3D metal, dirt pass):** "I like the look of dirt pass full", "the looks is quite right now" = LOOK accepted, full version. NOT accepted: layout, "so many heights and no alignment... It needs alignment" (UI-GRID-1 + ART-HUD-2 ordered). New idea to try: bars "more like a barometer... a glass container", combine glass + gauge + old metal + screen (glass tube with a level, not a needle dial). Injector count same size/style as other item counts. Ten slots kept.
