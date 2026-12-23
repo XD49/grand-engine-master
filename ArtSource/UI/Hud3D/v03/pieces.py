@@ -60,7 +60,7 @@ def _liquid(kind, l, r, up=False, seed=3):
     p.H = np.where(m, 2+np.sqrt(np.maximum(r*r-a*a, 0))*.5, -1.); q = clip(np.sqrt(np.maximum(1-d*d, 0))); n = fbm(p.sh, 26, seed, 3); L = clip(q**1.7*1.02+(n-.5)*.4); c = lin(deep)*(1-L[..., None])+lin(body)*L[..., None]
     g = np.exp(-((d-.42)/.26)**2)*(.55+.45*n); c = c*(1-g[..., None])+lin(hot)*g[..., None]                  # light from the top left gathers low in the liquid
     s = clip((d-.55)*3)*clip((fbm(p.sh, 7, seed+4, 2)-.42)*5)*.6; c = c*(1-s[..., None]*.75)                  # silt on the bottom
-    e = np.exp(-((end+.9)/.8)**2)*(1-.5*np.abs(d)); c = c*(1-.7*e[..., None])+lin(hot)*1.15*.7*e[..., None]   # a bright skin at the end
+    e = clip(1.5-np.abs(end+1.7)/1.0)*(1-.35*np.abs(d)**3)*.95; c = c*(1-e[..., None])+lin((238, 234, 224))*e[..., None]   # the level: a pale skin about 2 px wide, so it reads by brightness and not by colour alone
     k = np.random.default_rng(seed)
     for _ in range(max(3, int(l/26))): t, v, z = k.uniform(4, l-8), k.uniform(-.7, -.2)*r, k.uniform(.5, 1.3); h = np.hypot(b-t, a-v); o = np.exp(-((h-z)/.32)**2)*.7; c = c*(1-o[..., None])+lin(hot)*o[..., None]
     p.C, p.M, p.R, p.see = clip(c*1.25), np.zeros(p.sh), np.full(p.sh, .75), np.ones(p.sh); return p
@@ -105,17 +105,17 @@ def liquid_bar_low(): return _liquid("life_low", HL, HB, seed=29)
 def glass_hand(): return _glass(VL, VR, True, 27, 10, .30)
 def glass_bar(): return _glass(HL, HR, seed=37, marks=10, low=.30)
 # ---- pack open: one door as wide as the item bar, over the same ten columns; the state list is as high
-PH = 342; HD = 48                                                        # four rows + head + rim
+PH = 492; HD = 48; ROWS = 6                                              # six rows of five = 30 places (director, 12-23: 10 on the bar + 30) + head + rim
 def pack_panel():
     w, h = 756, PH; p = Piece(w, h, 24, 71); plate(p, w, h, b=4, c=9, z=8.6)                                                            # stands on the item bar: a thin lip closes the last gap
     for x in (6, 381): well(p, x, 6, 369, 36, .9, .22, 0, 3, .6)
-    for r in range(4):
+    for r in range(ROWS):
         for i in range(5): well(p, 6+i*SP, HD+r*SP, SL, SL, .8, .42, 0, 3, .3)
         well(p, 381, HD+r*SP, 369, SL, .9, .42, 0, 3, .3); p.up(p.rb(6, HD+r*SP-5.4, 369, 4.8, 1), 10 if r != 2 else 9.2, 1.4); p.up(p.rb(381, HD+r*SP-5.4, 369, 4.8, 1), 10, 1.4)
-    p.up(p.rb(375.4, 3, 5.2, h, .8), 11.5, 1.6); [p.weld(378, y, 378, y+22, 1.1) for y in (60, 214)]                                    # the post in the middle stands on the gap between slot 5 and 6
+    p.up(p.rb(375.4, 3, 5.2, h, .8), 11.5, 1.6); [p.weld(378, y, 378, y+22, 1.1) for y in (60, 214, 366)]                                    # the post in the middle stands on the gap between slot 5 and 6
     for c in ((0, 0, 1, 1, "hex"), (w, 0, -1, 1, "hex")): corner(p, *c[:4], 17, 2.2, 3.2, c[4])
     p.louvre(292, 13, 44, 3, 6.6, 1.); p.stencil("07", 344, 13, 21, worn=.42); p.stamp("44-0712-K", 128, 17, 11, .9); p.up(p.cb(560, .4, 74, 5.4, 1.5), 12, 1.2); p.stamp("REP 2", 620, 17, 11, .9)
-    for x, y, k in ((120, 3, "rivet"), (132, 3, "rivet"), (250, 3, "hex"), (566, 3.2, "rivet"), (628, 3.2, "rivet"), (3, 150, "slot"), (3, 300, "hex"), (w-3, 200, "hex"), (w-3, 318, "slot")): p.bolt(x, y, 2.4, 1.7, False, k)
+    for x, y, k in ((120, 3, "rivet"), (132, 3, "rivet"), (250, 3, "hex"), (566, 3.2, "rivet"), (628, 3.2, "rivet"), (3, 150, "slot"), (3, 300, "hex"), (3, 452, "slot"), (w-3, 200, "hex"), (w-3, 318, "slot"), (w-3, 436, "hex")): p.bolt(x, y, 2.4, 1.7, False, k)
     p.calm(10, 10, 66, 28, .12); p.calm(385, 10, 96, 28, .12); p.bend(w, 110, 26, -2, 0, 1.4); p.grind(20); p.ice(.85, 1.7); return p
 LW = 444
 def list_panel():
