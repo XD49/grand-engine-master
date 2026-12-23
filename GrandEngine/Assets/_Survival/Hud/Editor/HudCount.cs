@@ -87,10 +87,28 @@ namespace GE.Survival.Hud.EditorTools
             mine.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             mine.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             var kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
-            InputSystem.QueueStateEvent(kb, new KeyboardState(k));
-            yield return Frames(3);
-            InputSystem.QueueStateEvent(kb, new KeyboardState());
-            yield return Frames(3);
+            // Unity mutes a keyboard when its window loses the focus, and still calls it enabled: off and on again takes that away
+            bool hadRun = Application.runInBackground;
+            Application.runInBackground = true;
+            InputSystem.DisableDevice(kb);
+            InputSystem.EnableDevice(kb);
+            yield return Frames(2);
+            // sent and read in the game's own input updates: from the editor's update one sees, and may write, the editor's copy of the keyboard
+            int step = 0, came = 0;
+            void InGame()
+            {
+                if (UnityEngine.InputSystem.LowLevel.InputState.currentUpdateType != InputUpdateType.Dynamic) return;
+                if (kb[k].wasPressedThisFrame) came++;
+                step++;
+                if (step == 2) InputSystem.QueueStateEvent(kb, new KeyboardState(k));
+                if (step == 5) InputSystem.QueueStateEvent(kb, new KeyboardState());
+            }
+            InputSystem.onAfterUpdate += InGame;
+            yield return Frames(12);
+            InputSystem.onAfterUpdate -= InGame;
+            if (came != 1) Log($"   the key came through {came} times in {step} updates");
+            if (came != 1) Say(false, "the key that closes the test panels did not come through once: the count without them is not to be trusted");
+            Application.runInBackground = hadRun;
             mine.backgroundBehavior = hadBack;
             mine.editorInputBehaviorInPlayMode = hadIn;
         }
