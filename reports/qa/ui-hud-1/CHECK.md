@@ -2,6 +2,8 @@
 
 **PASS WITH NOTES.** The layout is the one he asked for. Two pictures show states that do not fit the rules, and one injector state is missing.
 
+Second round, 23 Dec: `18ad3f28b` is the version checked here. No newer one was committed when I looked, so the findings stand. The Lead has confirmed the injector on the right.
+
 Checked: `reports/ui/ui-hud-1/UI-HUD-1.md`, both pictures, SYS-FOOD-2, and `LoopGun.cs` at `c48cb579a`.
 
 1. **The 1 s of use has no state** (lines 109 to 114).

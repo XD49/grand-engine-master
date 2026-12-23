@@ -1,6 +1,6 @@
 # Decision list (QA)
 
-Built from `reports/shared-memory/` at `f81fbd180`, 23 Dec 2026. Newest first.
+Built from `reports/shared-memory/` at `96096d348`, 23 Dec 2026. Newest first.
 The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| One weapon system for hand gun, base turret and vehicle mount: same items, slots and mods. | game-concept-12-23 |
 | Gun block at the far right edge. Injector square above it. Its countdown above the square. | ui-ammo-and-stamina-picks |
 | Only the heater stays on his body. Gun, ammo and injectors go on the right of the screen. Replaces 2A and the glowing magazine line. | ui-ammo-and-stamina-picks |
 | State row first, plain like Valheim: Fed, Heated, Sheltered. Countdown only, no names. Names and detail go in the inventory. | food-and-healing-system |
@@ -58,9 +59,10 @@ I read the newest files in full. For older files I read the description and the 
 | Six gun types, eight levels, guns are found. Two guns and one melee tool carried. No wear. | weapon-loot-decisions-12-19 |
 | The first sieges send one breaker. | balance-tiers-coop-decisions |
 | Building is one grid-block system. Fences are the Minecraft wall shape, in wood. | build-grid-block-idea |
-| Each enemy type drops exactly one named part. | thaw-siege-design |
+| Each enemy type drops exactly one named part. (The source is a design note by the Lead's ruling of 23 Dec, so treat this as unsure.) | thaw-siege-design |
 | No cold by day on low ground (once clothed). Cold by height, night and storm. | free-day-hard-night, frozen-soldiers-first-clothes |
 | First clothes come from frozen soldiers. | frozen-soldiers-first-clothes |
+| Mods run in a fixed order first. Mods are limited by kind. One burst blast per enemy per trigger pull. | weapon-slots-direction |
 | Every playground uses the game's own code and settings. No playground-only copies. | playground-standard |
 | Every player action has a seen or heard answer. | every-action-answers |
 
@@ -70,10 +72,12 @@ I read the newest files in full. For older files I read the description and the 
 |---|---|
 | 8 km world, rough circle, blizzard ring at the edge. | island-world-idea |
 | Full inventory: 10 on the bar, about 20 above it. Bulk only by hauling. | inventory-direction-12-16 |
+| Trees never come back. | gathering-rules-12-16 |
 | No unexplained pale patches on metal. | texture-every-light-area-explains-itself |
 | Life and warmth must be two separate reads. | exploration-and-cold-pillars |
 | Bots prove no bugs. Balance is the director's. | bots-check-bugs-only |
 | Dark is wanted. Add or tune lights, never ambient light. | dark-world-light-is-the-tool |
+| Trains (late): raiders don't hunt trains, only the wagon that players ride. | train-system-approved |
 | No dial faces with needles. | no-comic-gauges |
 
 ## Standing rules
@@ -94,10 +98,11 @@ I read the newest files in full. For older files I read the description and the 
 - The font. B612 Bold is a stand-in (park-12-12-early, updates 354 and 355).
 - Verdict on the textured crash props (park-12-12-early, update 354).
 - Food details he was not asked about: eating time, heating time, injector crafting, berries.
+- Vehicles: after base two, burning fire logs, no speed modules, never lost, a night in the crawler (game-concept-12-23: "still unanswered").
 - Gun mod sequence, gun building from parts, leagues, swarm boss.
 
 ## Records that clash
 
-- `food-and-healing-system` still puts the injector square bottom left. `ui-ammo-and-stamina-picks` is later and puts it on the right. I use the later one.
+- `food-and-healing-system` still puts the injector square bottom left. `ui-ammo-and-stamina-picks` is later and puts it on the right. The Lead confirmed the right side on 23 Dec.
 - The description line of `ui-ammo-and-stamina-picks` still names 2A and the glowing line. Its own text replaces them.
-- `gathering-rules-12-16` says trees never come back. `thaw-siege-design` (18 Dec) says "at the end trees have to grow back too".
+- `gathering-rules-12-16` says trees never come back. `thaw-siege-design` says they grow back. Lead's ruling, 23 Dec: they never come back, and `thaw-siege-design` is a design note, not a decision.
