@@ -11,6 +11,7 @@ Take them one at a time, in this order.
 - Sound picks A. Nobody has heard them by ear, me included.
 - Use headphones. Most of the search and release sound is below 200 Hz and a laptop speaker loses it.
 - Known fault: the loops click once a round. Sound recuts them before wiring. The demos do not show the click.
+- Also to hear, no decision needed: ice sounds, `ArtSource/Sound/snd_env_1/demo_thin_ice_in_blizzard.wav` (15 s). 44 clips, not wired, the Checker has not passed it yet.
 
 ## 2. All states at the top (UI-TOP-3)
 
@@ -90,9 +91,9 @@ You have not driven anything yet, so these are answered without feel.
 
 ## Running now
 
-- Art: crash hulls are inside out (fix), cover rocks, kindling burn stages.
+- Art: crash hulls fixed in the file ([sheet](../art/art-crash-fix/ART-CRASH-FIX_sheet.png), Blender only; Coder 3 swaps it into the game next). Now cover rocks, then kindling burn stages.
 - Level Designer: rock rule for the generator, then cliff lines.
 - Systems: build costs, then the "always create demand" table.
 - UI: day contrast, then the map on M.
-- Sound: ice sounds. Loops to recut.
+- Sound: recutting the Watcher loops, then state cues, then vehicle engines.
 - Coders 3, 4, 5, 6 and the raider: gates running.
