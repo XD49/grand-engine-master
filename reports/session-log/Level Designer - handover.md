@@ -132,3 +132,4 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Asked of Art through the page: a step piece, a far version, the cone's size.
 - On the 8 km land: leave the sinking edge out of "the lowest eighth", and run everything again.
 - Checker passed LD-ROCK-1, LD-GEN-2, LD-CRASH-4, LD-CLIFF-1 (436fa1a59); its four page notes are in (d4714dba7).
+- LD-MAP8-1: Checker PASS WITH NOTES (94530be6c), all notes worked in. New first fault: on foot he stops half way up the big mountain (366-396 of about 760 m); bare hands reach the top on seeds 2, 3, 4 only. The game has no rule for the Watcher's distance: CrashWatchRig.Seat puts him up to 900 m down from the peak.

@@ -2,7 +2,7 @@
 import sys,os; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','ld_gen2'))
 from routes import *
 def seat(d):
-    # the seat: on the line from the top toward the start, the lowest spot within 300-900 m of the top (as in the game's rule of 2.2-2.8 km); eye about 890 m over the seat (measured on the three live seeds: 854-917)
+    # the seat: on the line from the top toward the start, the lowest spot within 300-900 m of the top (the game's rule: CrashWatchRig.Seat, at most 900 m out for a 1000 m figure; it has no rule for the distance to the start); eye about 890 m over the seat (measured on the three live seeds: 854-917)
     i=int(np.where(d['E8']>0,d['H'],-1).argmax()); px,pz=d['X'].flat[i],d['Z'].flat[i]; sx,sz=d['start']; r=np.hypot(px-sx,pz-sz); ux,uz=(sx-px)/r,(sz-pz)/r
     t=np.arange(300,min(r-1000,900)+1,8.); h=hat(d,px+ux*t,pz+uz*t); k=int(h.argmin()); x,z=px+ux*t[k],pz+uz*t[k]
     return dict(peak=(px,pz),top=d['H'].flat[i]-d['h0'],peakD=r,seat=(x,z),seatD=np.hypot(x-sx,z-sz),seatH=h[k]-d['h0'],eye=(x,z,h[k]+890.))
