@@ -1,5 +1,5 @@
 """Reads the Photoshop file the director saved and prints where every layer is now, and what changed.
-   python ui_psd_read.py <his file.psd> [1_screen_v2.psd | 2_map_on_M_v2.psd | 3_open_pack_v2.psd | the first ones, without _v2]
+   python ui_psd_read.py <his file.psd> [1_screen_v3.psd | 2_map_on_M_v3.psd | 3_open_pack_v3.psd | the older ones, with _v2 or nothing]
    The second name says which of our files it started as. Left out: the one whose layer names fit best.
    Writes <his file>_spec.json and <his file>_changes.md beside his file. Layers are matched by name."""
 import json

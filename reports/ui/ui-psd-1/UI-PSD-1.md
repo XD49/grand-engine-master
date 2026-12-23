@@ -1,6 +1,62 @@
 # UI-PSD-1: the screen as Photoshop files
 
-**Use the v2 files.** They have Art's rendered 3D metal, and every edge part touches its screen edge.
+**Use the v3 files.** v3 is v2 with wear on everything I draw myself, and with the worn radar as the map.
+
+## Cons and gaps in v3
+- **v3 has not been opened in Photoshop.** It is written by the same code as the first files, which did open there.
+- **The wear on words, numbers and item pictures is part of the picture.** He cannot take it off. The dirt on the glass is separate and can be hidden.
+- **The rounds number is the weakest number now.** Red 9 has contrast 3.4. It was 3.9.
+- **The rifle, the stone and the plate are still plain shapes with dirt on them.** Wear does not make them good pictures. They need real renders.
+- **The waiting injector is still hard to make out.**
+- **The arm of the radar is part of the map picture.** He cannot turn it.
+- The other v2 cons below still hold.
+
+## What is worn, and why
+| Part | Wear | Cause |
+|---|---|---|
+| Words, item counts, signs | Chipped and greyed paint | Years of hands |
+| Key numbers on the item bar | Dirt only, no chips | They are 16 px. A chip would eat them |
+| Rounds, clocks, injector count | Uneven light, a few dead specks | Old phosphor |
+| Glass over the rounds, clocks, injector count and life bar | Scratches, dirt at the rim, frost on the rounds only | Grit, his glove, the cold |
+| Item pictures, rifle, injector | Soot low down, scuffs | Use |
+| Map | See `reports/ui/ui-map-2` | |
+
+Contrast of the numbers, before and after wear, lowest of four lights:
+
+| | Before | After |
+|---|---|---|
+| Rounds, red | 3.9 | 3.4 |
+| Item count | 4.9 | 4.4 |
+| Key number | 4.3 | 5.2 |
+| Injector countdown | 6.0 | 5.4 |
+| Spare magazines | 7.8 | 5.7 |
+| Fed clock | 6.9 | 6.4 |
+| Injector count | 9.0 | 8.3 |
+
+My floor is 3. The key number probably rose because the dirt darkened the picture behind it.
+
+## The v3 files
+| File | What is in it | Layers | Size |
+|---|---|---|---|
+| `1_screen_v3.psd` | Playing screen. Climb line and pick-up prompt are there, hidden | 108 | 13.1 MB |
+| `2_map_on_M_v3.psd` | The worn radar, first tube. Near is shown, wheeled out is hidden | 111 | 15.5 MB |
+| `3_open_pack_v3.psd` | Pack, made by hand, state list | 141 | 13.9 MB |
+
+- Every layer: [LAYERS_v3.md](LAYERS_v3.md). The dirt layers end in `glass wear`.
+- In the map, he can move or hide him, his home, the machine, north, the dirt and the crack one by one.
+- The Steady map is gone, because the director chose Sweep.
+- The places are the same as in v2.
+
+## What I checked in v3
+- A test build with my wear switched off matches the same screens put together by Art's own code. The final files differ from it only by the wear and the moves. The one mismatch is the key numbers, up to 1 px, as in v2.
+- The radar in pieces matches the radar drawn in one go. The biggest difference is 3 of 255.
+- The script reads all three v3 files and reports no change on an untouched one.
+
+---
+
+# v2 (rendered metal, no wear on my layers)
+
+They have Art's rendered 3D metal, and every edge part touches its screen edge.
 
 ## Cons and gaps first
 - **v2 has not been opened in Photoshop.** The first files opened there. v2 is written by the same code and checked only in code.
@@ -63,7 +119,7 @@ A new set then takes one command: `python tools/ui-mockups/ui_psd_1.py`, or with
 - Checked against locks: same layout and no minimap. The edge places follow the director's newest word.
 
 ## What I need back
-1. The saved `.psd`, with layers kept, not flattened.
+1. The saved v3 `.psd`, with layers kept, not flattened.
 2. Layer names left as they are. The script finds each part by its name.
 
 ---
