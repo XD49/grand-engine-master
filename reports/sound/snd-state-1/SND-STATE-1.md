@@ -2,6 +2,7 @@
 
 Sound Designer, 24 Dec 2026. For the director, the Checker and the coders. Rules from `SYS-STATE-1.md`.
 16 clips and 1 demo in `ArtSource/Sound/snd_state_1/`.
+**Do not wire these files.** SND-STATE-2 replaces the clips. The rules on this page stay.
 
 **Hear this first:** `demo_states.wav` (42 s). The five bad states play in a blizzard. Then the wind drops and the three good ones play.
 
@@ -99,7 +100,7 @@ Decibels over the blizzard bed at 0.5, in four ranges of pitch (Hz). Loudest 0.4
 
 ## Sources
 
-All CC0. Each page was opened today and says so. No synthesis: cutting, layering, slowing and filtering only.
+All CC0. Each page was opened today and says so. No synthesis by me: cutting, layering, slowing and filtering only. **One source breaks my own rule:** 539514 was built from samples in music software. It is gone in SND-STATE-2.
 
 | Freesound | Title, by | Used in |
 |---|---|---|

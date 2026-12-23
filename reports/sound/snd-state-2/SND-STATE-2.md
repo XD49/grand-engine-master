@@ -1,6 +1,7 @@
 # SND-STATE-2: more versions, and one man's breath
 
 Sound Designer, 24 Dec 2026. For the Lead, the Checker and the coders. Follows SND-STATE-1.
+**Version 2, same day.** The ticking metal in the heated cues came from a file built in music software (539514). It is replaced by a real wood stove warming up.
 24 clips and 1 demo in `ArtSource/Sound/snd_state_2/`. **This folder replaces `snd_state_1` whole.** The four wet and oiled clips are the same files.
 
 **Hear this first:** `demo_states_2.wav` (54 s). It has three parts:
@@ -25,7 +26,7 @@ Sound Designer, 24 Dec 2026. For the Lead, the Checker and the coders. Follows S
 |---|---|---|
 | Sheltered on, sheltered off | 1 version each | 3 each. `_01` is the old one |
 | Heated on | 1 | 3. All with the new man's breath out. `_03` also has his coat opening |
-| Heated off | 1 | 3. `_01` is the old one. `_02` has other ticks and teeth. `_03` has a quick breath in instead of teeth |
+| Heated off | 1 | 3. `_01` is the old one with new ticks. `_02` has other ticks and teeth. `_03` has a quick breath in instead of teeth |
 | Burning, frostbite, heavy, fed: on and off | Five people | One man, 444726. Swallow and gulp excepted |
 | Oiled, wet | 1 | Same files |
 
@@ -50,7 +51,7 @@ Decibels. Loudest 0.4 s of each clip, **at its volume in the game**. Four column
 | `state_heated_on_01` | 0.6 | -10 | 0 | +10 | +13 | -8 | +3 |
 | `state_heated_on_02` | 0.6 | -10 | -2 | +13 | +10 | -10 | +5 |
 | `state_heated_on_03` | 0.6 | -9 | -3 | +9 | +15 | -11 | +2 |
-| `state_heated_off_01` | 0.6 | -16 | -8 | -7 | +7 | -15 | -14 |
+| `state_heated_off_01` | 0.6 | -17 | -8 | -3 | +8 | -16 | -11 |
 | `state_heated_off_02` | 0.6 | -16 | -3 | -8 | -3 | -11 | -16 |
 | `state_heated_off_03` | 0.6 | -37 | 0 | +7 | +8 | -8 | 0 |
 | `state_sheltered_on_01` | 0.6 | -7 | +5 | +3 | +4 | -3 | -4 |
@@ -74,11 +75,12 @@ All rules of SND-STATE-1 stay. Two notes:
 
 ## Sources
 
-The sources of SND-STATE-1, without 519201 and 398944, and without our `fall_gasp_01` and `effort_breath_01`. New:
+The sources of SND-STATE-1, without 519201, 398944 and 539514, and without our `fall_gasp_01` and `effort_breath_01`. New:
 
 | Freesound | Title, by | Used in |
 |---|---|---|
 | 444726 | Male Breathing Exhale Grunts, gtrempe | all breaths, gasps and grunts here |
+| 624429 | closed_wood_stove_heating_up_01, wwstudioswastaken | ticks in heated on and off |
 
 CC0, page opened today. "Studio recording of a male breathing, in/out, grunting." No synthesis: cutting, layering, slowing and filtering only.
 
@@ -94,12 +96,12 @@ From the saved files.
 | `state_fed_on` | 1.550 | 0.40 | 0.051 | 973 Hz | 9% | 0% | 30 dB | - |
 | `state_frostbite_off` | 1.260 | 0.42 | 0.061 | 1667 Hz | 0% | 8% | 21 dB | - |
 | `state_frostbite_on` | 1.350 | 0.71 | 0.071 | 4583 Hz | 0% | 37% | 38 dB | - |
-| `state_heated_off_01` | 0.900 | 0.28 | 0.032 | 1619 Hz | 10% | 15% | 36 dB | - |
-| `state_heated_off_02` | 0.850 | 0.28 | 0.023 | 1306 Hz | 6% | 12% | 29 dB | - |
-| `state_heated_off_03` | 1.000 | 0.28 | 0.051 | 1124 Hz | 5% | 2% | 35 dB | - |
+| `state_heated_off_01` | 0.770 | 0.28 | 0.034 | 1431 Hz | 10% | 11% | 36 dB | - |
+| `state_heated_off_02` | 0.850 | 0.28 | 0.023 | 1265 Hz | 6% | 11% | 33 dB | - |
+| `state_heated_off_03` | 1.000 | 0.28 | 0.051 | 1129 Hz | 5% | 1% | 35 dB | - |
 | `state_heated_on_01` | 1.700 | 0.36 | 0.068 | 1256 Hz | 5% | 0% | 14 dB | - |
-| `state_heated_on_02` | 1.750 | 0.36 | 0.057 | 1192 Hz | 6% | 0% | 14 dB | - |
-| `state_heated_on_03` | 1.650 | 0.36 | 0.051 | 1241 Hz | 14% | 2% | 13 dB | - |
+| `state_heated_on_02` | 1.750 | 0.36 | 0.057 | 1188 Hz | 6% | 0% | 16 dB | - |
+| `state_heated_on_03` | 1.650 | 0.36 | 0.051 | 1249 Hz | 13% | 2% | 13 dB | - |
 | `state_heavy_off` | 1.280 | 0.40 | 0.066 | 1706 Hz | 0% | 9% | 38 dB | - |
 | `state_heavy_on` | 1.190 | 0.71 | 0.165 | 1243 Hz | 8% | 7% | 32 dB | - |
 | `state_oiled_off` | 0.700 | 0.40 | 0.036 | 1680 Hz | 5% | 19% | 30 dB | - |
