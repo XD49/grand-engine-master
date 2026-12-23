@@ -51,7 +51,9 @@ namespace GE.Survival.Vehicle
         public bool Upright => transform.up.y > 0.35f;
         public float SteerNow => steerNow;
         public Vector3 HitchBack => new Vector3(0f, 0.3f, -S.lengthM * 0.5f);
-        public Vector3 Seat => S.runs == Runs.SkisAndTrack ? new Vector3(0f, S.bellyM + (S.heightM - S.bellyM) * 0.6f, -S.lengthM * 0.12f) : new Vector3(0f, S.heightM * 0.55f, S.lengthM * 0.12f);
+        public const float HeadRoomM = 1.45f; // the stand-in's head over his seat, and a little air
+        public bool Roofed => S.runs == Runs.Wheels || S.runs == Runs.Tracks;
+        public Vector3 Seat => Roofed ? new Vector3(0f, Mathf.Max(0.1f, Mathf.Min(S.seatM, S.heightM - HeadRoomM)), S.lengthM * 0.12f) : new Vector3(0f, S.seatM, -S.lengthM * 0.12f);
 
         const float Gravity = 9.81f, StickHz = 2.2f, SlipPerS = 14f;
         float steerNow, sinceDriven;

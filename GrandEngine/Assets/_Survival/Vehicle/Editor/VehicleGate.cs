@@ -117,13 +117,26 @@ namespace GE.Survival.Vehicle.EditorTools
 
         // ---------------- helpers ----------------
         static string at = "";
-        static float maxGap, maxV, high;
+        static Transform head;
+        static float headTop, maxGap, maxV, high;
         static readonly HashSet<string> said = new HashSet<string>();
         static void Once(string s) { if (said.Add(at + s)) Fail($"{at}: {s}"); }
         // looked at in every frame of every drive
         static void Watch(float flyM)
         {
             Body(C, "the vehicle", flyM);
+            if (H.Riding && C.Roofed)
+            {
+                if (!head) head = H.Player.GetComponentsInChildren<Animator>().Select(o => o.isHuman ? o.GetBoneTransform(HumanBodyBones.Head) : null).FirstOrDefault(o => o);
+                // the head bone is at the neck: 0.22 m more to the crown
+                if (!head) Once("no head bone found to check the roof with");
+                else
+                {
+                    float top = C.transform.InverseTransformPoint(head.position).y + 0.22f;
+                    headTop = Mathf.Max(headTop, top);
+                    if (top > H.Spec.heightM) Once($"his head is {top - H.Spec.heightM:0.00} m through the roof");
+                }
+            }
             if (H.Riding && H.Camera.Faded > 0) Once("the camera makes the hull see-through");
             if (H.Tow == null) return;
             Body(H.Tow.Sled, "the sledge", flyM);
@@ -505,6 +518,7 @@ namespace GE.Survival.Vehicle.EditorTools
                 H.FreshSnow();
                 yield return Frames(30);
                 yield return In();
+                headTop = 0f;
                 var line = new StringBuilder($"   {n}{(tow ? " towing" : "")}:");
                 foreach (var l in H.Course.Lanes.Take(3))
                 {
@@ -520,6 +534,8 @@ namespace GE.Survival.Vehicle.EditorTools
                     line.Append($" {l.Name} {(C.transform.position.z - z) / 4f:0.0} m/s;");
                     Keys(0f, 0f);
                 }
+                if (C.Roofed) line.Append($" his crown at most {headTop:0.00} m up, the roof at {H.Spec.heightM:0.00} m;");
+                if (!tow) Shot("seat " + n);
                 Log(line.ToString());
             }
         }

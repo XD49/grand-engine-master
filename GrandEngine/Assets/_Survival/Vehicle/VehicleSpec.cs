@@ -55,6 +55,7 @@ namespace GE.Survival.Vehicle
         [Tooltip("Length, m")] [Range(1f, 9f)] public float lengthM = 2.8f;
         [Tooltip("Width, m")] [Range(0.5f, 4.5f)] public float widthM = 1.1f;
         [Tooltip("Height, m")] [Range(0.4f, 4f)] public float heightM = 1.1f;
+        [Tooltip("Seat above the ground, m (under a roof it stays low enough for his head)")] [Range(0.1f, 3f)] public float seatM = 0.76f;
         [Tooltip("Belly above the ground, m")] [Range(0.05f, 1.2f)] public float bellyM = 0.25f;
 
         [Header("Tow (a stand-in sledge, its load is only a weight)")]

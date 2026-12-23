@@ -8,7 +8,7 @@ namespace GE.Survival.Vehicle
     public sealed partial class VehicleHost
     {
         public sealed class Row { public FieldInfo F; public string Group, Tip; public float Min, Max; public bool Shape; }
-        static readonly HashSet<string> shapes = new HashSet<string> { "lengthM", "widthM", "heightM", "bellyM", "hitchM" };
+        static readonly HashSet<string> shapes = new HashSet<string> { "lengthM", "widthM", "heightM", "seatM", "bellyM", "hitchM" };
         static List<Row> rows;
         /// <summary>Every slider there is</summary>
         public static List<Row> Rows

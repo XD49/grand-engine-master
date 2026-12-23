@@ -37,5 +37,6 @@
     "camBack": 6.0,
     "camUp": 2.0,
     "camWiden": 10.0,
-    "camSwing": 1.600000023841858
+    "camSwing": 1.600000023841858,
+    "seatM": 0.76
 }
