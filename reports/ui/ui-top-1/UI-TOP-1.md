@@ -2,41 +2,60 @@
 
 UI Designer, 24 Dec 2026. For the director, through the Lead. Pictures only. Nothing on the approved screen is changed.
 
-**My pick: eye B (a lid of metal blades) and feels-like 2 (a lying glass in one line with the amber bar), with the cloth strip for the wind.**
+**My pick: eye B (a lid of metal blades), temperature E (the worn dial), and the cloth for the wind.**
 
 | Sheet | What it shows |
 |---|---|
-| [1](1_eye_three_ways.png) | The eye, three ways, all states |
+| [1](1_eye_three_ways.png) | **Question 1:** the eye, A B C, all states |
+| [4](4_temperature_A_to_E.png) | **Question 2:** the temperature, A B C D E |
+| [5](5_wind.png) | **Question 3:** the wind, cloth or needle |
 | [2](2_eye_in_four_lights.png) | The eye in four lights, true size |
 | [3](3_lock_on_white_or_orange.png) | Lock-on: white or orange |
-| [4](4_feels_like_four_ways.png) | Feels-like, four ways |
-| [4b](4b_feels_like_in_four_lights.png) | The same four in four lights, true size |
-| [5](5_wind.png) | The wind, and being sheltered |
+| [4b](4b_temperature_in_four_lights.png) | The five temperatures in four lights, true size |
 | [6](6_frost_on_the_glass.png) | Frost at 0, -10 and -30 |
 | [7](7_my_pick_in_four_lights.png) | My pick on the whole screen, in four lights |
 | [8](8_grid.png) | Grid lines, and the open pack |
 
 Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.png), [night](screen_3_night.png), [night blizzard](screen_4_night_blizzard.png).
 
+## New in this version
+
+- **The dial is added as E.** My old rule "no needle" is gone: dials are fine, comicky looks are not.
+- **The letters.** The old numbers 1, 2, 3, 4 are now A, B, C, D.
+- **My pick changed** from the lying glass to the dial.
+
 ## Cons first
 
 **The eye**
 - **It gives the mystery away.** You decided that he first sees only the beam, and the face only by climbing. This eye is on the screen from the first raid.
-- **It repeats what he already gets.** The beam, the sound, the dark world and the machines tell most of it. What it adds is how much wanted is left while he hides.
+- **It repeats what he already gets** from the beam, the sound and the machines. What it adds is how much wanted is left while he hides.
 - **It pulls his look to the top** while machines come at him.
-- **80 and 100 look nearly the same** at true size. 0, 35, 60 and 100 are easy to tell apart.
+- **80 and 100 look nearly the same** at true size.
 - **B is a human eye.** The Watcher's own eye is one small round light. A is closer to it, but A reads as a camera.
 
-**Feels-like**
-- **More hardware in the lower left.** With 2, the metal runs almost without a gap from the left edge to the item bar.
-- **2 ends at 30 under zero.** In a hard blizzard only the number still moves.
-- **The liquid changes colour at zero.** A real thermometer does not. I chose it so the glass and the amber bar speak one language.
+**The dial**
+- **It is the biggest and lightest thing in the corner,** 144 x 150 px.
+- **With the pack open, the state list covers its upper half.** The number stays in sight.
+- **At true size he reads the direction of the needle, not the marks.** The printed 20 and 40 are hard to read. The number does that job.
 
-**The wind**
-- **The cloth is small, and always blows to the right.** It does not tell where the wind comes from.
+**The cloth**
+- **It always blows to the right.** It does not tell where the wind comes from.
 
 **The frost**
 - **On the amber bar, frost already means lost warmth.** So the new frost stays on its top edge there.
+
+## The temperature
+
+| | Good | Bad |
+|---|---|---|
+| **E Worn dial** (my pick) | Zero is straight up: left = he loses warmth, right = he gains. From -40 to +40 | The largest and lightest. Half covered by the open pack |
+| **A Standing thermometer** (the Lead's pick) | Everybody knows it. From -40 to +20 | 231 px tall. The open pack covers its glass |
+| **B Lying glass** | Low, in line with the amber bar. In sight with the pack open | Ends at -30. Looks like a third bar |
+| **C Only the number** | Smallest and fastest | Least like an instrument |
+| **D Storm glass** (my own idea) | Ice needles grow in it as it gets colder | Slowest to read. As tall as A |
+
+- **Why the dial is not comicky:** no coloured zones, no bold white needle, no clean face. It has old enamel, thin marks, a thin dark needle, dull brass, and the same paint, rust and snow as the frame.
+- **A at the left end** is drawn too. There the approved life block and signs must move 81 px to the right, so that needs the director's yes.
 
 ## How to read the eye
 
@@ -46,59 +65,51 @@ Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.
 - **Blind from a flash:** no light and no pupil, only a grey stain.
 - **Nothing at all** when it does not know you, and again when you are free.
 
-**One thing differs from the order.** The order says locked on = wide open. But SYS-WATCH-1 sets wanted to 60 when he is found. So the eye opens to 60 and lights up, and is wide open only at 100. Otherwise the opening would mean two things.
+**One thing differs from the first order.** It said locked on = wide open. But SYS-WATCH-1 sets wanted to 60 when he is found. So the eye opens to 60 and lights up, and is wide open only at 100.
 
 **Searching** has no wanted number yet, so the slit there is a fixed small opening.
 
 **White or orange on lock-on:** I would keep white. On this screen orange means warmth.
 
-## Feels-like
-
-| | Good | Bad |
-|---|---|---|
-| **2 Lying glass** (my pick) | In line with the amber bar. Nothing approved moves. In sight with the pack open | Ends at -30 and +30 |
-| **1 Standing thermometer** (the Lead's pick) | Everybody knows it. Shows -40 to +20 | 231 px tall. The state list of the open pack covers it |
-| **3 Only the number** | Smallest and fastest | Least like an instrument |
-| **4 Storm glass** (my own idea) | Ice needles grow in it as it gets colder. Nothing else looks like it | Slowest to read. As tall as 1 |
-
-- **1 at the left end** is drawn too. There the life and warmth block and the state signs must move 81 px to the right. They are approved, so that needs the director's yes.
-- **2 is beside the amber bar, not above it.** Above it is the row of state signs, so there is no room without moving them.
-- **Zero** is the long white line in 1, 2 and 4. In 3 it is a small mark under the number.
-
 ## The wind
 
-- Hanging = still air. Straight out = storm.
+- **A Cloth** (my pick): hanging = still air, straight out = storm. In the game it would move.
+- **B Small dial:** the same family as E, but its needle is thin at true size, and two dials side by side look alike.
 - **Sheltered:** the cloth hangs, and the approved roof sign is on. So no new sign is needed.
 
 ## What I measured
 
 | | Lowest contrast | Floor |
 |---|---|---|
-| The feels-like number, all four ways, all four lights, with frost | 11.7 | 4.5 |
+| The feels-like number, all five, all four lights, with frost | 7.7 | 4.5 |
+| The dial's needle against its face | 3.4 | 3 |
 | The rounds number with the new frost at -34 | 6.0 | 4.5 |
-| Eye A / B / C: the lit opening against the lid | 3.5 / 3.2 / 3.8, all on a white day | 3 |
+| Eye A / B / C: the lit opening against the lid | 3.5 / 3.2 / 3.8 | 3 |
 
-The frost never grows over a number or over the middle of a bar.
+At night the dial's face is dimmed less than the metal, as the approved bars already are.
 
 ## What is real and what is mine
 
-- **Art's approved render:** the plates, the wells, the glass and the liquid are cut from it and put together anew. Art has not made these pieces.
+- **The dials are modelled and rendered by me,** with Art's own metal tool and Art's own light. They are mock-ups, not Art's work. Art's folder is not changed.
+- **Cut from Art's approved render:** the plates, the wells, the glass and the liquid of A to D, and the plate of the eye.
 - **Drawn by me:** the eyes, the cloth, the ice needles, the bottle of the storm glass and the new frost.
-- **The scenes** are old stills. Dusk is the day still made darker, and the night blizzard is the blizzard still made darker.
-- **Not drawn:** the world going dark while the gaze is on him, and every movement: the lid, the cloth and the frost growing.
+- **The scenes** are old stills. Dusk and the night blizzard are older stills that I darkened.
+- **Not drawn:** the world going dark while the gaze is on him, and every movement.
 - **The three state signs are the usual examples.** "Heated" and "sheltered" do not fit every temperature shown.
 - **Not tested** in the game.
 
 ## Checked against the decisions
 
-- No needle and no dial (12-09). Red is not used. The words are plain.
+- Dials are allowed when they are well made (12-24).
+- Red is not used. The words are plain.
 - Feels-like 0 is the balance: under it warmth drains, over it warmth fills (12-13).
-- The beam is white (12-23). A mark for wanted was only a fallback (12-23); the director now asks for it himself.
-- The places and lines of the approved screen are kept, and everything stands flush to the edge.
+- The beam is white (12-23).
+- The places and lines of the approved screen are kept.
 
 ## For the director
 
 1. **The eye:** B, A, C, or none? My pick: B.
-2. **Feels-like:** 2, 1, 3 or 4? My pick: 2.
+2. **The temperature:** E, A, B, C or D? My pick: E.
+3. **The wind:** cloth or needle? My pick: cloth.
 
-Tool: `tools/ui-mockups/ui_top_1.py`
+Tools: `tools/ui-mockups/ui_top_1.py`, `tools/ui-mockups/dial_v01/`

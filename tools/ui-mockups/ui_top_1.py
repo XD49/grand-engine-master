@@ -504,13 +504,50 @@ def windbox(im, wind, light, x):
     windwell(im, x + 9, 1015, 60, 53, wind, light)
 
 
-FEEL = {1: one, 2: two, 3: three, 4: four}
+_dial = {}
+
+
+def dialpiece(im, name, x, y, light, pad=24):
+    """a piece from dial_v01/png: made here in Art's method and rendered in Art's light"""
+    if name not in _dial:
+        a = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dial_v01/png', name + '.png')).convert('RGBA'), float)
+        _dial[name] = a[..., :3], a[..., 3] / 255
+    c, a = _dial[name]
+    k = np.array(F.DIMM[light])
+    if light == 'dark' and name in ('dial', 'wdial'):   # a level must read at night: like the liquid, the face is dimmed less than the metal
+        yy, xx = np.mgrid[0:c.shape[0], 0:c.shape[1]]
+        X, Y, q = (72, 66, 51) if name == 'dial' else (37.5, 38, 25)
+        m = clip((q - np.hypot(xx - pad - X, yy - pad - Y)) / 1.5) * ((yy - pad < 112) | (name != 'dial'))
+        k = k * (1 + .30 * m[..., None])
+    L.put(im, x - pad, y - pad, np.clip(c * k, 0, 255), a)
+
+
+def winddial(im, wind, light, x, y=1005):
+    from dial_v01.dial import WINDS
+    w = min(WINDS, key=lambda q: abs(q - wind * 100))
+    for n in ('wdial', f'wneedle_{w}', 'glass_wdial'):
+        dialpiece(im, n, x, y, light)
+
+
+def five(im, v, wind, light, x=FX):
+    """5: a barometer face with a needle. Zero straight up, cold to the left, warm to the right"""
+    for n in ('dial', f'needle_{v}', 'glass_dial'):
+        dialpiece(im, n, x, 930, light)
+    num(im, say(v), x + 72, 1059, 24, light)
+
+
+FEEL = {1: one, 2: two, 3: three, 4: four, 5: five, 6: five}
+LET = {1: 'A', 2: 'B', 3: 'C', 4: 'D', 5: 'E', 6: 'E'}                    # 6 = the dial with the small wind dial instead of the cloth
 
 
 def feel(im, k, v, wind, light, x=FX):
     FEEL[k](im, v, wind, light, x)
     if k in (1, 4):
         windbox(im, wind, light, x + 81)
+    if k == 5:
+        windbox(im, wind, light, x + 150)
+    if k == 6:
+        winddial(im, wind, light, x + 150)
     return im
 
 
@@ -534,15 +571,21 @@ def rime(im, b, much, seed, light, keep=None):
 
 def frosted(im, v, light, eyeon=True, k=2, x=FX, clocks=True, wait=False):
     m = clip(-v / 30) ** .8
-    nb = {1: (x + 9, 1030, 58, 26), 2: (x + 66, 1015, 64, 20), 3: (x + 124, 1017, 84, 36), 4: (x + 9, 1030, 58, 26)}[k]
+    nb = {1: (x + 9, 1030, 58, 26), 2: (x + 66, 1015, 64, 20), 3: (x + 124, 1017, 84, 36), 4: (x + 9, 1030, 58, 26), 5: (x + 44, 1048, 56, 22)}[min(k, 5)]
     g = [((12, 1017, 243, 21), None), ((RX_ + 150, 1017, 132, 51), (RX_ + 196, 1022, 82, 42))]
     if clocks:
         g += [((6, 900, 57, 18), (12, 902, 45, 14))]
     if wait:
         g += [((1857, 900, 57, 18), (1863, 902, 45, 14))]
-    g += {1: [((x + 6, 1017, 63, 51), nb)], 2: [((x + 58, 1012, 80, 26), nb), ((x + 14, 1047, 168, 21), None)], 3: [((x + 87, 1015, 129, 53), nb)], 4: [((x + 6, 1017, 63, 51), nb), ((x + 14, 863, 38, 140), None)]}[k]
+    g += {1: [((x + 6, 1017, 63, 51), nb)], 2: [((x + 58, 1012, 80, 26), nb), ((x + 14, 1047, 168, 21), None)], 3: [((x + 87, 1015, 129, 53), nb)], 4: [((x + 6, 1017, 63, 51), nb), ((x + 14, 863, 38, 140), None)], 5: [((x + 38, 1047, 68, 24), nb)]}[min(k, 5)]
     for i, (b, kp) in enumerate(g):
         rime(im, b, m, 300 + i, light, kp)
+    if k >= 5:                                          # the round glass: from the rim, never to the middle of the scale
+        yy, xx = np.mgrid[0:104, 0:104]
+        d = np.hypot(xx - 51.5, yy - 51.5) / 52
+        c1, c2 = WN.cloud(104, 104, 14, 341), WN.cloud(104, 104, 2.6, 342, 2)
+        f = clip((m * .10 - (1 - d) + (c1 - .5) * .16 * m + (c2 - .5) * .10 * m) * 9) * (.55 + .5 * c2) * (d < 1) * clip((84 - yy) / 22) * (m > 0)
+        L.put(im, x + 20, 944, np.zeros((104, 104, 3)) + np.array((200, 214, 224)) * (.80 if light == 'dark' else 1), f * .9)
     b = (12, 1047, 243, 21)                             # the amber bar: only its top edge, because there the frost already means warmth he has lost
     rime(im, b[:3] + (8,), m * .8, 330, light)
     if eyeon:                                           # the eye's corners
@@ -578,8 +621,12 @@ def full(s, eye_, st, k, v, wind, col=PALE, **q):
     im = base(s, **q)
     if eye_ and st[1] is not None:
         draweye(im, eye_, st[1], st[2], SC[s], st[3], col, st[4])
+    top = im.crop((0, 700, 447, 1003))
     feel(im, k, v, wind, SC[s])
-    return frosted(im, v, SC[s], bool(eye_ == 'B' and st[1] is not None), k, FX, q.get('kind') != 'pack', q.get('wait'))
+    frosted(im, v, SC[s], bool(eye_ == 'B' and st[1] is not None), k, FX, q.get('kind') != 'pack', q.get('wait'))
+    if q.get('kind') == 'pack':                         # the open state list lies over whatever stands higher than the bottom row
+        im.paste(top, (0, 700))
+    return im
 
 
 # ---------------------------------------------------------------- the sheets
@@ -678,16 +725,21 @@ def corner(im, w=600, y=840):
 
 
 def feels():
-    N.sheet('4_feels_like_four_ways', 'Feels like: four ways to show it', 'Pictures only. Glass and metal are cut from the approved pieces. The cloth and the ice are drawn by me. Strips are true size.', [
-        ('Cons of all four', U.B.NO(), ['They put more hardware in the lower left corner.', 'They stand 6 px from the life block, so the metal runs almost to the item bar.']),
-        ('The rule they all show', U.B.NO(), ['Zero is the long white line.', 'Under it the liquid is pale, and the amber bar falls.', 'Over it the liquid is amber, and the amber bar fills.']),
-        ('2  A lying glass   (my pick)', trio(2), ['+ Lies in one line with the amber bar it explains. Nothing approved moves.', '+ Stays in sight when the pack is open.', '- It ends at 30 under and 30 over zero. Colder than that, only the number tells.']),
-        ('2 in the corner, larger', corner(feel(base('day'), 2, -18, .55, 'day')), []),
-        ('1  A standing thermometer', trio(1), ['+ The one everybody knows. Room from 40 under to 20 over zero.', '- 231 px tall. The open pack\'s state list covers its glass.']),
-        ('1 at the left end, as asked', corner(shifted('day', -18, .55)), ['The approved block and the three signs must move 81 px to the right.', 'Then it stays in sight with the pack open. It needs your yes.']),
-        ('3  Only the number', trio(3), ['+ The smallest, and the fastest to read.', '- The least like an instrument. Zero is only a small mark.']),
-        ('4  A storm glass   (my own idea)', trio(4), ['An old weather glass: ice needles grow in it as it gets colder. At zero they are gone.', '+ The most beautiful, and nobody else has it.', '- The slowest to read, and as tall as the thermometer.']),
-        ('4 in the corner, larger', corner(feel(base('day'), 4, -26, .55, 'day')), [])], [])
+    big = lambda k, v=-18: corner(feel(base('day'), k, v, .55, 'day'), 600, 850)
+    N.sheet('4_temperature_A_to_E', 'Question 2: how do we show "feels like"?', 'Five ways. Pictures only. Small strips are true size, the corners are 1.8 times larger.', [
+        ('Cons of all five', U.B.NO(), ['They put more metal in the lower left corner.', 'They stand 6 px from the life block.']),
+        ('What they all show', U.B.NO(), ['Zero has the longest mark.', 'Under zero the amber bar falls. Over zero it fills.', 'The small box beside it is the wind (next sheet).']),
+        ('E  A worn dial   (my pick)', big(5), ['- The biggest and lightest thing in the corner: 144 x 150 px.', '- With the pack open, the state list covers its upper half. The number stays in sight.', '+ Read without reading: needle left of the top = you lose warmth, right = you gain.', '+ Room from 40 under to 40 over zero.']),
+        ('True size', trio(5), []),
+        ('A  A standing thermometer   (the Lead\'s pick)', big(1), ['- 231 px tall. The open pack covers its glass.', '+ The one everybody knows.']),
+        ('True size', trio(1), []),
+        ('A at the left end, as asked', corner(shifted('day', -18, .55), 600, 850), ['The approved block and signs must move 81 px to the right. That needs your yes.']),
+        ('B  A lying glass', big(2), ['- It ends at 30 under zero. Colder than that, only the number tells.', '- It looks like a third bar.', '+ The lowest one. In sight with the pack open.']),
+        ('True size', trio(2), []),
+        ('C  Only the number', big(3), ['- The least like an instrument.', '+ The smallest and the fastest.']),
+        ('True size', trio(3), []),
+        ('D  A storm glass', big(4, -26), ['- The slowest to read, and as tall as A.', '+ Ice needles grow in it as it gets colder. Nobody else has it.']),
+        ('True size', trio(4), [])], [])
 
 
 def wind():
@@ -698,11 +750,18 @@ def wind():
         cloth(i, 7, 9, 66, 53, w, 'day')
         q.append(i.resize((208, 187), LS))
     ts = [U.STS[2]]
-    a = feel(base('day', ts=ts), 2, -9, 0, 'day')
-    b = feel(base('day', ts=[]), 2, -18, .75, 'day')
-    N.sheet('5_wind', 'The wind: a torn strip of cloth', 'No needle, no number. The feels-like number already holds the wind.', [
-        ('Cons', U.B.NO(), ['It is small. It tells none, some, strong and storm, not metres a second.', 'It always blows to the right. It does not show where the wind comes from.']),
-        ('From still air to a storm', strip(q, ['still', 'light', 'some', 'strong', 'storm'], 8), []),
+    a = feel(base('day', ts=ts), 5, -9, 0, 'day')
+    b = feel(base('day', ts=[]), 5, -18, .75, 'day')
+    v = []
+    for w in (0, .3, .5, .75, 1):
+        i = Image.new('RGB', (80, 80), (92, 96, 100))
+        winddial(i, w, 'day', 2, 3)
+        v.append(i.resize((208, 208), LS))
+    pair = [feel(base('day'), k, -18, .75, 'day').crop((292, 900, 562, 1080)).resize((535, 357), LS) for k in (5, 6)]
+    N.sheet('5_wind', 'The wind: cloth or needle', 'Drawn beside the dial. The feels-like number already holds the wind.', [
+        ('Side by side, twice as large', strip(pair, ['A  cloth', 'B  needle'], 10), []),
+        ('A  A torn strip of cloth   (my pick)', strip(q, ['still', 'light', 'some', 'strong', 'storm'], 8), ['- It always blows to the right. It does not show where the wind comes from.', '+ It moves. The eye finds it without looking.']),
+        ('B  A small dial with a needle', strip(v, ['still', 'light', 'some', 'strong', 'storm'], 8), ['- At true size the needle is thin, and two dials side by side look alike.', '+ One family with the temperature dial.']),
         ('In the wind', corner(b), ['The cloth stands out. The number is low.']),
         ('The same wind, behind a wall', corner(a), ['The cloth hangs, the roof sign is on, and the number is better.', 'So "sheltered" needs no new sign.'])], [])
 
@@ -710,7 +769,7 @@ def wind():
 def frost():
     rows = []
     for v, w in ((0, .1), (-10, .4), (-30, .9)):
-        i = full('day', 'B', STATES[2], 2, v, w, wait=9)
+        i = full('day', 'B', STATES[2], 5, v, w, wait=9)
         a = i.crop((0, 880, 582, 1080)).resize((PW, 371), LS)
         b = i.crop((1620, 880, 1920, 1080)).resize((556, 371), LS)
         c = i.crop((EX - 4, 0, EX + EW + 4, 80)).resize((514, 271), LS)
@@ -727,16 +786,16 @@ SHOTS = [('day', STATES[1], -8, .3), ('dusk', STATES[2], -15, .5), ('night', STA
 def screens():
     rows, res = [], {}
     for i, (s, st, v, w) in enumerate(SHOTS):
-        im = full(s, 'B', st, 2, v, w)
+        im = full(s, 'B', st, 5, v, w)
         im.save(f'{OUT}/screen_{i + 1}_{ {"day": "white_day", "dusk": "dusk", "night": "night", "nbliz": "night_blizzard"}[s]}.png')
         rows.append((f'{NAMES[s]}: {st[0][0].lower() + st[0][1:]}, feels like {say(v)[:-1]}', im.resize((PW, 607), LS), []))
         rows.append(('True size', im.crop((420, 0, 1500, 110)), []))
         rows.append(('', im.crop((0, 885, 1080, 1080)), []))
-    N.sheet('7_my_pick_in_four_lights', 'My pick on the whole screen, in four lights', 'Eye B with the lying glass 2. The darkening of the world while it holds you is not drawn.', rows, [])
+    N.sheet('7_my_pick_in_four_lights', 'My pick on the whole screen, in four lights', 'Eye B with the dial E and the cloth. The darkening of the world while it holds you is not drawn.', rows, [])
 
 
 def grid():
-    im = full('day', 'B', STATES[2], 2, -18, .55)
+    im = full('day', 'B', STATES[2], 5, -18, .55)
     im = Image.blend(im, Image.new('RGB', im.size, (18, 20, 24)), .28)
     d = ImageDraw.Draw(im, 'RGBA')
     for x in [FX + i * 75 for i in range(3)] + [588 + i * 75 for i in range(10)]:
@@ -749,22 +808,22 @@ def grid():
         d.rectangle([1500, y - 14, 1570, y + 14], fill=(12, 13, 16, 235))
         d.text((1535, y), str(y), font=N.F(22), fill=U.MG, anchor='mm')
     im.save(OUT + '/8_grid_lines.png')
-    pk = full('day', None, STATES[0], 2, -18, .55, kind='pack')
+    pk = full('day', None, STATES[0], 5, -18, .55, kind='pack')
     N.sheet('8_grid', 'Where they stand', 'The same columns and lines as the approved screen.', [
-        ('The whole screen', im.resize((PW, 607), LS), ['The eye is 144 x 75 and hangs from the top. Its middle is the middle of the screen, over slots 5 and 6.', 'The lying glass is 276 x 75, in the bottom row. Its glass has the same middle line as the amber bar.']),
+        ('The whole screen', im.resize((PW, 607), LS), ['The eye is 144 x 75 and hangs from the top. Its middle is the middle of the screen, over slots 5 and 6.', 'The dial is 144 x 150: two columns wide, from the line of the state signs to the bottom edge. The cloth is one column.']),
         ('The eye, true size', im.crop((420, 0, 1500, 110)), []), ('The corner, true size', im.crop((0, 885, 1080, 1080)), []),
-        ('With the pack open', pk.crop((0, 590, 1350, 1080)).resize((PW, 392), LS), ['Nothing touches. The state list ends one line higher.'])], [])
+        ('With the pack open', pk.crop((0, 590, 1350, 1080)).resize((PW, 392), LS), ['The state list covers the upper half of the dial. The number and the cloth stay in sight.'])], [])
 
 
 def lights_feel():
     rows = []
-    for k in (2, 1, 3, 4):
+    for k in (1, 2, 3, 4, 5):
         q = []
         for s, v, w in (('day', -8, .3), ('dusk', -15, .5), ('night', -18, .2), ('nbliz', -34, 1)):
             i = feel(base(s), k, v, w, SC[s])
-            q.append(i.crop((296, 840, 562 if k != 2 else 580, 1080)).crop((0, 0 if k in (1, 4) else 150, 266, 240)))
-        rows.append((f'{k}', strip(q, ['white day', 'dusk', 'night', 'night blizzard'], 4), []))
-    N.sheet('4b_feels_like_in_four_lights', 'Feels like in four lights', 'True size, before any frost. Strip 2 is cut at its right end.', rows, [])
+            q.append(i.crop((296, 840, 562 if k != 2 else 580, 1080)).crop((0, {1: 0, 4: 0, 5: 80}.get(k, 150), 266, 240)))
+        rows.append((LET[k], strip(q, ['white day', 'dusk', 'night', 'night blizzard'], 4), []))
+    N.sheet('4b_temperature_in_four_lights', 'The five in four lights', 'True size, before any frost. Strip B is cut at its right end.', rows, [])
 
 
 def check():
@@ -777,6 +836,12 @@ def check():
                 im = frosted(im, v, SC[s], False, k)
                 for n, m, x, y in READ + [q for q in U.READ if q[0] == 'rounds']:
                     worst.setdefault((k if n == 'feels' else 'rounds', n), []).append((U.ratio(im, m, x, y), s, v))
+        for v in (-34, -18, 0, 8):                      # the needle against the face
+            g = L.lum(np.asarray(frosted(feel(base(s), 5, v, .5, SC[s]), v, SC[s], False, 5), float))
+            a = np.radians(v * 3)
+            P = lambda q, o=0: g[int(round(996 - np.cos(a) * q + np.sin(a) * o)), int(round(FX + 72 + np.sin(a) * q + np.cos(a) * o))]
+            n_, f_ = np.median([min(P(q, o) for o in (-1.5, -.7, 0, .7, 1.5)) for q in range(12, 38)]), np.median([P(q, o) for q in range(12, 34) for o in (-8, 8)])
+            worst.setdefault(('dial', 'needle on face'), []).append(((f_ + .05) / (n_ + .05), s, v))
         for k in 'ABC':                                 # the open part against the lid, found at 60
             im = base(s)
             draweye(im, k, .6, 1, SC[s])
