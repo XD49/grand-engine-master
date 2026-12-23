@@ -6,6 +6,9 @@ Systems, 12-23. **Approved by the director, 12-23: the ice and water plan, and t
 - **Why:** machines walk spread out. In the ice playground, 20 of them broke the river ice in 0 of 8 crossings at 6 m, and in 8 of 8 at 8 m. (Later full runs: 7 of 8, and 31 of 32 twice.)
 - **What stays:** how much ice holds. River ice still breaks at 14 small machines.
 - **The bad side:** at a thin edge, one small machine within 4 m of him now breaks the ice under both, even with an empty pack (140 kg on ice that holds 126). At 2 m it had to stand right beside him.
+- **Two players break it too.** Within 4 m of each other, with empty packs, they are 160 kg on that same edge.
+- **A loaded sled crosses that edge only alone.** It is 120 of the 126 kg. With one small machine within 4 m, the ice breaks. A sledge in tow adds to it too, but its weight on ice is not set yet.
+- **On today's edge, none of these breaks the ice.** They count for the 6 cm edge of this plan. The game's edge is still 7.5 cm, which holds 197 kg.
 - **My view:** keep 8 m. Without it the trap does not work. It is a slider, from 2 to 12, to try in play.
 - **Also found:** a breaker that charges over the river ice is across before it breaks. A walking one goes through.
 
@@ -110,7 +113,7 @@ Wind also pushes the spread downwind at every size.
 | Pack up to 165 of 500 | Under 90% | Silent |
 | Pack 170 to 230 | 90 to 100% | Creaks, and holds |
 | Pack over 230. The first day's pack in SYS-CARRY-1 is 315, or 370 with one wreck | Over 100% | Cracks, then breaks. So a normally loaded man always breaks a pond edge, and gets wet feet |
-| Motor sled, loaded | 95% | Creaks, and holds. It crosses the edge with nothing to spare |
+| Motor sled, loaded | 95% | Creaks, and holds. It crosses the edge with nothing to spare, and only alone |
 | Empty pack, landing a jump | 127% | Breaks. So: never jump at an edge |
 | Empty pack on night-old ice, 5 cm | 91% | Creaks, and holds |
 

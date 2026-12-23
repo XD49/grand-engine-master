@@ -5,7 +5,7 @@ for n,c in (("skin, the least he can walk on",5),("pond edge today",7.5),("pond 
 for n,k in (("him, empty",80),("him, full pack (500 -> +100)",180),("him, full pack, landing a jump x2",360),("motor sled, loaded (wide skis)",120),("one small machine",60),("breaker",2000),("crawler",4000)): print(f"  {n:34} {k:5} needs {sqrt(k/3.5):5.1f} cm")
 print("  small machines packed on one patch to break river ice:",787/60)
 print("CREAK from 90% of the limit, break over 100%")
-for n,k,c in (("empty, 6 cm edge",80,6),("empty, landing a jump",160,6),("empty, 5 cm skin",80,5),("empty + one machine within 4 m, 6 cm edge",140,6),("sled, 6 cm edge",120,6),("11 bodies, river",660,15),("12 bodies, river",720,15),("13 bodies, river",780,15),("14 bodies, river",840,15)): print(f"  {n:24} {100*k/(3.5*c*c):4.0f}%")
+for n,k,c in (("empty, 6 cm edge",80,6),("empty, landing a jump",160,6),("empty, 5 cm skin",80,5),("empty + one machine within 4 m, 6 cm edge",140,6),("two players, 6 cm edge",160,6),("sled + one machine, 6 cm edge",180,6),("two players, 7.5 cm edge",160,7.5),("sled + one machine, 7.5 cm edge",180,7.5),("sled, 6 cm edge",120,6),("11 bodies, river",660,15),("12 bodies, river",720,15),("13 bodies, river",780,15),("14 bodies, river",840,15)): print(f"  {n:24} {100*k/(3.5*c*c):4.0f}%")
 print("  pack that creaks at the edge from",round((.9*126-80)*5),"and breaks over",round((126-80)*5))
 print("WET: full bar 100, loses 0.104/s per degree under 0; soaked = -15; share = depth/1.2; air only, no wind")
 for place,dep in (("river",.6),("pond middle",.9)):
