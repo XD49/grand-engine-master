@@ -526,8 +526,8 @@ namespace GE.Survival.Swarm
             {
                 var s = scraps[i]; if (!s) { scraps.RemoveAt(i); continue; }
                 var d = s.transform.position - me; d.y = 0f; if (d.sqrMagnitude > r2) continue;
-                if (!inv || inv.Inv == null || inv.Inv.Add(MachineScrap, MachineScrap) < 0) { if (fire) fire.Say("no room in the pack for the scrap", 1f); continue; }
-                Sfx.Play("stone_clack", s.transform.position, 0.6f, 1.4f); if (fire) fire.Say("scrap", 1.5f);
+                if (!inv || inv.Inv == null || inv.Inv.Add(MachineScrap, MachineScrap) < 0) { if (fire) fire.Say("no room in the pack for the machine scrap", 1f); continue; }
+                Sfx.Play("stone_clack", s.transform.position, 0.6f, 1.4f); if (fire) fire.Say("machine scrap", 1.5f);
                 Destroy(s); scraps.RemoveAt(i); ScrapsTaken++;
             }
         }

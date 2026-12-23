@@ -71,6 +71,7 @@ namespace GE.Survival.Loop.Grid
         public int Placed, Removed, Refused, BoxTakes, BoxFills, BoxEmptyVisits, WallStages; public string LastLine = "";
 
         WoodFireRig rig; LoopInventory inv; OneRig one; LoopGun gun;
+        [System.NonSerialized] public Material WallPanelMat, WallPostMat; // MAT-WALL-2: what new wall pieces wear (null: the grey-box wood, as before)
         Material floorMat, stoneMat, woodMat, darkMat, ghostOk, ghostNo, cellMat, crateMat, magMat;
         Transform root, ghost, ghostPole; readonly Transform[] ghostArms = new Transform[4]; GameObject ghostWall, ghostBox, ghostSlab, ghostFloor, ghostStair; Transform ghostStairLook; Material ghostStairMat; GridFloor aimFloor; float aimTopY; float readT;
         bool aimOk; string aimWhy = ""; Slab aimSlab; Cell aimCell; Vector2Int aimK; int aimLv; Vector3 aimAt; bool aimHas;
@@ -330,7 +331,7 @@ namespace GE.Survival.Loop.Grid
         public GridWall SetWall(Slab s, Vector2Int k, int lv, int stairFace = -1)
         {
             var at = PieceBase(s, k, lv);
-            var w = GridWall.Make(s.Root, at, s.Yaw, woodMat, darkMat, (wl, st) => { WallStages++; if (st >= 3) { Say(Time.time - creakSaidT < 2.5f ? creakLine + "  (a wall piece is broken)" : "a wall piece is broken: a gap"); ReshapeAround(wl.S, wl.K, wl.Level); WindDrop(wl); Support(wl.S, wl.transform.position); sag.Add(wl.S); } });
+            var w = GridWall.Make(s.Root, at, s.Yaw, WallPanelMat ? WallPanelMat : woodMat, darkMat, (wl, st) => { WallStages++; if (st >= 3) { Say(Time.time - creakSaidT < 2.5f ? creakLine + "  (a wall piece is broken)" : "a wall piece is broken: a gap"); ReshapeAround(wl.S, wl.K, wl.Level); WindDrop(wl); Support(wl.S, wl.transform.position); sag.Add(wl.S); } }, WallPostMat);
             w.S = s; w.K = k; w.Level = lv; w.MaxHp = wallHp; w.Damage(0f); s.Walls.Add(w);
             if (stairFace >= 0) { w.BeStair(stairFace, stairStepM, woodMat, floorMat); StairsLaid++; }
             ReshapeAround(s, k, lv); WindIn(w); Support(s, w.transform.position);
