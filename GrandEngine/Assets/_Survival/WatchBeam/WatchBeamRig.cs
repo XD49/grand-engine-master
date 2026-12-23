@@ -175,7 +175,7 @@ namespace GE.Survival.WatchBeam
             foreach (var m in new[] { mulMat, airMat, castMat })
             {
                 m.SetVector(idFlat, flat); m.SetVector(idR, new Vector4(S.core, rim, S.relief, Mathf.Lerp(S.farNight, S.farDay, Day)));
-                m.SetVector("_WbHim", new Vector4(0f, 0f, 0f, foot)); m.SetVector("_WbLit", lit); m.SetVector("_WbShX", shX); m.SetVector("_WbShY", shY); m.SetVector("_WbShZ", shZ); m.SetVector("_WbShP", shP); if (shD) { m.SetTexture("_WbSh", shD); m.SetTexture("_WbShN", shN); } m.SetVector(idEye, eye); m.SetVector(idLand, land); m.SetVector(idDir, dir); m.SetTexture(idLut, lut);
+                m.SetVector("_WbHim", new Vector4(0f, 0f, 0f, foot)); m.SetVector("_WbLit", lit); m.SetVector("_WbShX", shX); m.SetVector("_WbShY", shY); m.SetVector("_WbShZ", shZ); m.SetVector("_WbShP", shP); if (shD) { m.SetTexture("_WbSh", shD); } m.SetVector(idEye, eye); m.SetVector(idLand, land); m.SetVector(idDir, dir); m.SetTexture(idLut, lut);
                 m.SetVector(idCol, new Vector4(colour.r, colour.g, colour.b, Mathf.Clamp01(strength)));
                 m.SetVector(idP, new Vector4(R, S.edge, S.surroundReach, S.shadowDark * Day)); m.SetVector(idQ, new Vector4(S.dayTint * Day, S.daySurround * Day, S.nightLight * (1f - Day) * Mathf.Min(1f, S.litInside), Mathf.Lerp(S.cutNight, S.cutDay, Day) * (1f - Blizzard)));
                 m.SetVector(idA, new Vector4(Mathf.Lerp(Mathf.Lerp(S.airNight, S.airDay, Day), S.airBlizzardNear, Blizzard), Mathf.Max(S.airUpM, along), Mathf.Lerp(0.4f, 1f, Day), LutMaxM)); m.SetVector(idB, new Vector4(S.dayLift * Day * Mathf.Min(1f, S.litInside), Mathf.Lerp(1f, S.dayGain, Day * Mathf.Min(1f, S.litInside)), DimNow, Mathf.Lerp(Mathf.Lerp(S.shaftNight, S.shaftDay, Day), S.airBlizzard, Blizzard)));
@@ -193,7 +193,7 @@ namespace GE.Survival.WatchBeam
             float share = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(20f, 45f, R)); shOn = draw && share > 0f; shP = Vector4.zero; if (!shOn) return; Rays = dir;
             if (!shD)
             {
-                shD = new RenderTexture(ShN, ShN, 32, RenderTextureFormat.Shadowmap) { name = "watch beam shadow depth", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp }; shN = new RenderTexture(ShN, ShN, 0, RenderTextureFormat.RGFloat, RenderTextureReadWrite.Linear) { name = "watch beam facing", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp }; shD.Create(); shN.Create();
+                shD = new RenderTexture(ShN, ShN, 32, RenderTextureFormat.Shadowmap) { name = "watch beam shadow depth", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp }; shD.Create();
                 var g = new GameObject("watch beam shadow view"); g.transform.SetParent(transform, false); shCam = g.AddComponent<Camera>(); shCam.enabled = false; shCam.orthographic = true; shCam.aspect = 1f; shCam.nearClipPlane = 0f; // never drawn by itself: it only says what to cull
             }
             float half = R + 1.5f, down = Mathf.Min(R / Mathf.Max(0.12f, new Vector2(dir.x, dir.z).magnitude) + 12f, 80f), len = ShUp + down, texel = 2f * half / ShN; var rot = Quaternion.LookRotation(dir, Mathf.Abs(dir.y) > 0.99f ? Vector3.forward : Vector3.up); Vector3 r = rot * Vector3.right, u = rot * Vector3.up;
@@ -201,7 +201,7 @@ namespace GE.Survival.WatchBeam
             float k = 0.5f / half; shX = new Vector4(r.x * k, r.y * k, r.z * k, 0.5f - ox * k); shY = new Vector4(u.x * k, u.y * k, u.z * k, 0.5f - oy * k); shZ = new Vector4(dir.x, dir.y, dir.z, -oz); shP = new Vector4(len, texel, share, S.shadowSoftM / texel);
             shCam.transform.SetPositionAndRotation(r * ox + u * oy + dir * oz, rot); shCam.orthographicSize = half; shCam.farClipPlane = len;
         }
-        void NoPicture() { shOn = false; shP = Vector4.zero; if (shD) { shD.Release(); Destroy(shD); shN.Release(); Destroy(shN); shD = shN = null; } if (shCam) { Destroy(shCam.gameObject); shCam = null; } }
+        void NoPicture() { shOn = false; shP = Vector4.zero; if (shD) { shD.Release(); Destroy(shD); shD = null; } if (shN) { shN.Release(); Destroy(shN); shN = null; } if (shCam) { Destroy(shCam.gameObject); shCam = null; } }
         void OnEnable() => RenderPipelineManager.beginCameraRendering += Picture;
         void OnDisable() { RenderPipelineManager.beginCameraRendering -= Picture; shOn = false; }
         void Picture(ScriptableRenderContext ctx, Camera cam)
@@ -209,11 +209,16 @@ namespace GE.Survival.WatchBeam
             if (!shOn || !shD || !shCam || cam.cameraType != CameraType.Game || !cam.CompareTag("MainCamera")) return;
             if (!shCam.TryGetCullingParameters(out var cp)) return; cp.cullingOptions = CullingOptions.None; cp.shadowDistance = 0f; shCam.cullingMask = cam.cullingMask; cp.cullingMask = (uint)cam.cullingMask; var seen = ctx.Cull(ref cp);
             var ds = new DrawingSettings(shTags[0], new SortingSettings(shCam) { criteria = SortingCriteria.OptimizeStateChanges }) { overrideMaterial = castMat, overrideMaterialPassIndex = 2, enableInstancing = true, perObjectData = PerObjectData.None }; for (int i = 1; i < shTags.Length; i++) ds.SetShaderPassName(i, shTags[i]);
+            var dn = ds; dn.overrideMaterialPassIndex = 3; int w = cam.pixelWidth, h = cam.pixelHeight; // the same things once more from the camera, for their smooth surface directions
+            if (!shN || shN.width != w || shN.height != h) { if (shN) { shN.Release(); Destroy(shN); } shN = new RenderTexture(w, h, 32, RenderTextureFormat.ARGB2101010, RenderTextureReadWrite.Linear) { name = "watch beam surface directions", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp }; shN.Create(); }
+            mulMat.SetTexture("_WbShN", shN); airMat.SetTexture("_WbShN", shN);
             shCmd ??= new CommandBuffer { name = "Watch beam shadow picture" }; shCmd.Clear();
             for (int i = 0; i <= ProbeCopies; i++)
             {
                 var lp = new RendererListParams(seen, ds, new FilteringSettings(RenderQueueRange.opaque, cam.cullingMask)); var list = ctx.CreateRendererList(ref lp);
-                shCmd.SetRenderTarget(shN.colorBuffer, shD.depthBuffer); shCmd.SetViewport(new Rect(0, 0, ShN, ShN)); shCmd.ClearRenderTarget(true, true, new Color(1f, 9999f, 0f, 1f), 1f); shCmd.DrawRendererList(list);
+                shCmd.SetRenderTarget(shD); shCmd.SetViewport(new Rect(0, 0, ShN, ShN)); shCmd.ClearRenderTarget(true, false, Color.clear, 1f); shCmd.DrawRendererList(list);
+                var np = new RendererListParams(seen, dn, new FilteringSettings(RenderQueueRange.opaque, cam.cullingMask)); var nl = ctx.CreateRendererList(ref np);
+                shCmd.SetGlobalMatrix("_WbVP", GL.GetGPUProjectionMatrix(cam.projectionMatrix, true) * cam.worldToCameraMatrix); shCmd.SetRenderTarget(shN); shCmd.SetViewport(new Rect(0, 0, w, h)); shCmd.ClearRenderTarget(true, true, Color.clear, 1f); shCmd.DrawRendererList(nl);
             }
             ctx.ExecuteCommandBuffer(shCmd); ctx.Submit();
         }
