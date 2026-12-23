@@ -40,12 +40,12 @@ def rdp(P, tol):
 def grid(s):
     x = np.linspace(-4, 4, NX)[:, None]*np.ones((1, NZ)); z = np.linspace(0, 8, NZ)[None, :]+wave(x); b = F.legal(F.shared(x, z)[0], x, z); y = s["f"](x, z, s); w = sm(0, .3, 4-np.abs(x)); y = b+(y-b)*w; y[:, 0], y[:, -1] = b[:, 0], b[:, -1]; return x, y, z
 def build(name, s, tris=640):
-    x, y, z = grid(s); P = np.stack([x, y, z], 2); kz, kx = rdp(P[0], .035), rdp(P[:, 0], .045); snap = lambda i, L: min(L, key=lambda q: abs(q-i))
+    x, y, z = grid(s); P = np.stack([x, y, z], 2); kz, kx = rdp(P[0], .035), rdp(P[:, 0], .045); kt = rdp(P[:, -1], .06) if s.get("crisp") else kx; snap = lambda i, L: min(L, key=lambda q: abs(q-i))
     me = bpy.data.meshes.new(name); idx = lambda i, j: i*NZ+j; me.from_pydata([tuple(p) for p in P.reshape(-1, 3)], [], [(idx(i, j), idx(i+1, j), idx(i+1, j+1), idx(i, j+1)) for i in range(NX-1) for j in range(NZ-1)]); b = bmesh.new(); b.from_mesh(me); b.verts.ensure_lookup_table(); tm = {}
     for i in range(NX):
         for j in range(NZ):
             if i in (0, NX-1) and j not in kz: tm[b.verts[idx(i, j)]] = b.verts[idx(i, snap(j, kz))]
-            elif j in (0, NZ-1) and i not in kx: tm[b.verts[idx(i, j)]] = b.verts[idx(snap(i, kx), j)]
+            elif j in (0, NZ-1) and i not in (kt if j else kx): tm[b.verts[idx(i, j)]] = b.verts[idx(snap(i, kt if j else kx), j)]
     bmesh.ops.weld_verts(b, targetmap=tm); bmesh.ops.triangulate(b, faces=b.faces); b.to_mesh(me); b.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
     b = bmesh.new(); b.from_mesh(me); bd = [v.index for v in b.verts if v.is_boundary]; want = {tuple(round(c, 3) for c in b.verts[i].co) for i in bd} if not b.verts.ensure_lookup_table() else 0; b.free(); g = o.vertex_groups.new(name="in"); g.add([v.index for v in me.vertices if v.index not in set(bd)], 1, "REPLACE")
     n0 = len(me.polygons); m = o.modifiers.new("d", "DECIMATE"); m.ratio = tris/n0; m.vertex_group = "in"; m.vertex_group_factor = 1000; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="d"); o.vertex_groups.clear()
@@ -91,9 +91,11 @@ def paint(o, no, ph, col, done, T):
     if DRAPE:                                                                 # how far under a lip is this point? look down from a hand behind it
         under = np.full(len(P), 9.)
         for i in np.nonzero(H[:, 2] < .6)[0]:
-            p = V(P[i]); q = LIP.ray_cast(p+V((0, .22, .75)), V((0, 0, -1)), .75)
+            p = V(P[i]); q = LIP.ray_cast(p+V((0, .22, LOOK)), V((0, 0, -1)), LOOK)
             if q[0] is not None and q[1].z > .75: under[i] = q[0].z-p.z
         s = np.where(under < DRAPE*(.55+1.1*mid+.5*(fine-.5)), np.maximum(s, .75+.3*(fine-.5)), s)
+    if STRIP: s = np.where(h > .3, np.maximum(s, STRIP(P, mid, fine, big)), s)
+    if BAND: s = np.where((under > DRAPE*(.55+1.1*mid+.5*(fine-.5))) & (under < BAND*(.65+.7*mid)), np.minimum(s, -.15+.5*(big-.5)), s)      # bare dark rock right under a snowy lip, so the step shows
     out[1] = s        # walls stay dark rock with a little dust; white only on what a man could stand on and as thin lines where a bed meets the next
     col[Y, X] = K.snowed(*out, AO); done[Y, X] = True; bpy.data.meshes.remove(w)
 def bent(o, s, row=0):
@@ -111,19 +113,21 @@ def bent(o, s, row=0):
 def info(o): b = bmesh.new(); b.from_mesh(o.data); c = [v.co for v in b.verts]; print("PIECE", o.name, "tris", len(b.faces), "open", sum(not e.is_manifold for e in b.edges), "size", [round(max(p[i] for p in c)-min(p[i] for p in c), 2) for i in range(3)], "volume %.0f" % b.calc_volume(signed=True)); b.free()
 SHEETS = [("Walls", ["A", "B", "C", "Out", "In"]), ("Shelves", ["Shelf_6", "Shelf_4", "Shelf_2", "End_R", "End_L"])]
 PRE, BLEND, TRIS, DRAPE = "CliffSteep", "CliffSteep_v02.blend", 640, 0                # DRAPE: snow hanging over the lip of a ledge, m (hand ways only)
+STRIP, EXTRA, BAND, LOOK = None, None, 0, .75                                                           # ART-CLIFF-1c: snow patches in the hand way; loose pieces with their own paint (sheet name, {name: maker}, painter)
 def main():
     global K
     import rocks as K
-    bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(); bpy.context.preferences.filepaths.save_version = 0; f0 = {n: build(n, s, TRIS) for n, s in KIT.items()}; ph = K.photo() if MODE == "all" else None; no = 0
-    for tag, ns in [q for q in SHEETS if os.environ.get("ONLY", q[0]) == q[0]] if MODE == "all" else []:
+    bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(); bpy.context.preferences.filepaths.save_version = 0; f0 = {n: build(n, s, TRIS) for n, s in KIT.items()}; ph = K.photo() if MODE == "all" else None; no = 0; sheets = list(SHEETS)
+    if EXTRA: f0.update({n: f(n) for n, f in EXTRA[1].items()}); sheets.append((EXTRA[0], [n[6:] for n in EXTRA[1]]))
+    for tag, ns in [q for q in sheets if os.environ.get("ONLY", q[0]) == q[0]] if MODE == "all" else []:
         obs = [f0[("Cliff_" if n[:4] == "Hand" else "Cliff_Steep_")+n] for n in ns]; T = 2048; hid = {o.name: [d.value for d in o.data.attributes["hid"].data] for o in obs}; print("FITS", tag, K.pack(obs, T, lambda o, f: hid[o.name][f.index])); col, done = np.zeros((T, T, 3)), np.zeros((T, T), bool)
         only = os.environ.get("PIECES"); os.environ.get("PIECES")
-        for o in [o for o in obs if not only or o.name.split("_")[-1] in only.split(",")]: paint(o, no, ph, col, done, T); no += 1
+        for o in [o for o in obs if not only or o.name.split("_")[-1] in only.split(",")]: (EXTRA[2] if EXTRA and tag == EXTRA[0] else paint)(o, no, ph, col, done, T); no += 1
         png = f"{H0}/{PRE}_{tag}_{T}.png"; K.save(col, done, png, T); print("USED", tag, "%.0f%%" % (done.mean()*100)); m = bpy.data.materials.new(PRE+"_"+tag); m.use_nodes = True; t = m.node_tree; b = t.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = .95; b.inputs["Specular IOR Level"].default_value = .2; i = t.nodes.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(png); t.links.new(i.outputs[0], b.inputs["Base Color"])
         for o in obs: o.data.materials.clear(); o.data.materials.append(m)
     done = []
-    for n, s in KIT.items():
-        o = f0[n]
+    for n, o in list(f0.items()):
+        s = KIT.get(n, {})
         if "bend" not in s: done.append(o); continue
         q = [bent(o, s, r) for r in range(3 if s["bend"][0] == "corner" else 1)]; bpy.data.objects.remove(o); done += q
         if len(q) == 1: q[0].name = q[0].data.name = n
