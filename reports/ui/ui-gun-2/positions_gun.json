@@ -1,0 +1,155 @@
+{
+ "status": "TO TRY. Not picked by the director. Do not build it yet.",
+ "screen": [
+  1920,
+  1080
+ ],
+ "lines": {
+  "top": 930,
+  "cut": [
+   993,
+   1011
+  ],
+  "bottom_row": 1005
+ },
+ "same_in_both": {
+  "injector_tile": {
+   "left": 1851,
+   "top": 930,
+   "width": 69,
+   "height": 69,
+   "from_bottom_right": [
+    -69,
+    -150
+   ]
+  },
+  "injector_well": {
+   "left": 1857,
+   "top": 936,
+   "width": 57,
+   "height": 57,
+   "from_bottom_right": [
+    -63,
+    -144
+   ]
+  },
+  "injector_picture": {
+   "left": 1860,
+   "top": 939,
+   "width": 50,
+   "height": 50,
+   "from_bottom_right": [
+    -60,
+    -141
+   ]
+  },
+  "injector_count": {
+   "x": 1908,
+   "middle_y": 980,
+   "side": "right",
+   "size": 20
+  },
+  "countdown_glass": {
+   "left": 1857,
+   "top": 936,
+   "width": 57,
+   "height": 24,
+   "from_bottom_right": [
+    -63,
+    -144
+   ]
+  },
+  "countdown": {
+   "x": 1885.5,
+   "middle_y": 948,
+   "side": "middle",
+   "size": 20
+  },
+  "rounds_glass": {
+   "left": 1782,
+   "top": 1011,
+   "width": 132,
+   "height": 63,
+   "from_bottom_right": [
+    -138,
+    -69
+   ]
+  },
+  "rounds": {
+   "x": 1902,
+   "middle_y": 1042.5,
+   "side": "right",
+   "size": 60
+  }
+ },
+ "no_gun": "only injector_tile stays, same place, same count, same countdown inside",
+ "A": {
+  "block": {
+   "left": 1701,
+   "top": 930,
+   "width": 219,
+   "height": 150,
+   "from_bottom_right": [
+    -219,
+    -150
+   ]
+  },
+  "gun_well": {
+   "left": 1707,
+   "top": 936,
+   "width": 132,
+   "height": 57,
+   "from_bottom_right": [
+    -213,
+    -144
+   ]
+  },
+  "gun_picture_width": 118,
+  "spare_well": {
+   "left": 1707,
+   "top": 1011,
+   "width": 57,
+   "height": 63,
+   "from_bottom_right": [
+    -213,
+    -69
+   ]
+  },
+  "spare": {
+   "x": 1750,
+   "middle_y": 1042.5,
+   "side": "right",
+   "size": 20
+  }
+ },
+ "B": {
+  "block": {
+   "left": 1776,
+   "top": 930,
+   "width": 144,
+   "height": 150,
+   "from_bottom_right": [
+    -144,
+    -150
+   ]
+  },
+  "gun_well": {
+   "left": 1782,
+   "top": 936,
+   "width": 57,
+   "height": 57,
+   "from_bottom_right": [
+    -138,
+    -144
+   ]
+  },
+  "gun_picture_width": 51,
+  "spare_well": "none: in the gun well, under the gun",
+  "spare": {
+   "x": 1833,
+   "middle_y": 980,
+   "side": "right",
+   "size": 20
+  }
+ }
+}
