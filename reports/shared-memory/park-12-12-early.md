@@ -1650,3 +1650,13 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - TOKENS: Fable weekly 94%, all models 62%, natural reset Fri 25 Dec 22:00 TH. Director asked to move every chat except the Lead to Opus: DONE (Coder 3, 5, 6, Level Designer now claude-opus-5-6; side jobs already Opus). Lead stays on Fable. Free weekly reset still unused: ask him to press it when the Lead Fable meter is nearly out, at the latest evening 24 Dec; after it, coders may go back to Fable.
 - Coder 5 1dbad4857 (cancel window 0.25 s, climb-down sooner, bench hand jumps) to be merged by Coder 6 after its items 2-6; Coder 5 has a grant to fix Core/FollowCameraClip.cs tight-spot rule (gap camera) behind a switch.
 - Resume: "Read memory, park note Update 351 + story-v5 tail, continue as Lead."
+
+## Update 352 (12-23, ~09:00)
+- LAPTOP: survival/siege-join = a69dfb904 (Coder 2 key pass done). DIRECTOR SAID "Stop all testing on the laptop": Coder 2 confirmed stopped; NO tests and NO new builds on the laptop until the director lifts it.
+- READY, HELD ON THIS PC: Coder 6 tip 219e5ff20 (branch claude/coder6-freeclimb-0f9443) = a69dfb904 + rifle back 0.6 s after landing + 5 Coder-2 faults fixed + Coder 5 d94864451 (smooth turn-round to a wall behind him, arms/rifle agree, W released in air keeps speed, hands out of block) + backing into a face takes no hold without Space, edge-into-hold 0.37 s. Climb gate 8 red (3 new marginal), walker 68, two-Plays pass. Not played by hand. Send to Coder 2 only after the director lifts the stop.
+- Coder 5 tip d94864451; open: muzzle into wall on drop from hang, toe 12 cm into ground on landing, leg 72 cm wide on the 1.4 m climb (clip climb low b), gap camera, 2.5-2.6 m old hang.
+- Coder 3: CW-19 merge of climbing into the crash branch local (11ad7feb3), found old fault seed 2 fed wood lands 67-87 cm off the fire; no final sha yet. Crash world keeps the old body; job 6 (new body into crash world) still HELD, I proposed starting it, no answer.
+- All four coders/LD on Opus; Lead on Fable (94% at last check). Free weekly reset unused, press by evening 24 Dec.
+- Director told: GitHub 2FA email is genuine, enable by 13 Jan 2027 (he must do it himself).
+- Decisions 12-23 are in climb-play-verdict-12-22.md.
+- Resume line: "Read memory, park note Update 352 + story-v5 tail, continue as Lead."
