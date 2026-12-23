@@ -13,23 +13,25 @@ namespace GE.Survival.Vehicle
         public int Who = 40;
         public static bool Press, Ruts;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Press = Ruts = true; BatchM = 1f; }
+        static void ResetStatics() { Press = Ruts = true; BatchM = 1f; SpreadMs = 2f; }
         public const float StepM = 0.15f;
         // Any change of the ground's snow draws a whole 32 m piece of ground again (6 to 9 ms), and at 10 m/s a mark every 0.15 m did that in every frame. So the marks wait and go in
         // together, once each metre driven: the ruts in one frame, the packing in the next. The front of it leads by more than that, so nothing is seen to come late. BatchM 0 = at once.
         public static float BatchM;
+        // A batch's marks together cost up to 10 ms in one frame: so each frame takes marks for this long at most and leaves the rest to the next. 0 = the whole batch at once.
+        public static float SpreadMs;
         /// <summary>What the last frame's marks cost, ms (without the redraw)</summary>
         public float Ms { get; private set; }
 
         struct Waiting { public Vector3 P; public Vector2 Ahead; public float Half, Floor, Sunk; }
-        readonly List<Waiting> ruts = new List<Waiting>(), packs = new List<Waiting>();
+        List<Waiting> ruts = new List<Waiting>(), packs = new List<Waiting>(), rutsNow = new List<Waiting>(), packsNow = new List<Waiting>();
         VehicleBody body;
         Vector3[] last = new Vector3[0];
         Vector3 flushedAt;
         float flushedT;
-        bool packNext;
+        int doing, next; // 0 nothing, 1 the ruts, 2 the packing; the next mark of the batch
 
-        public void Forget() { last = new Vector3[0]; ruts.Clear(); packs.Clear(); packNext = false; }
+        public void Forget() { last = new Vector3[0]; ruts.Clear(); packs.Clear(); rutsNow.Clear(); packsNow.Clear(); doing = next = 0; }
 
         void FixedUpdate()
         {
@@ -52,22 +54,51 @@ namespace GE.Survival.Vehicle
         void Update()
         {
             Ms = 0f;
-            if (ruts.Count + packs.Count == 0 || !Rig || !Rig.Ready) return;
+            if (ruts.Count + packs.Count + rutsNow.Count + packsNow.Count == 0 || !Rig || !Rig.Ready) return;
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
-            if (packNext)
+            if (doing == 0 && ((transform.position - flushedAt).sqrMagnitude >= BatchM * BatchM || Time.time - flushedT > 0.5f))
             {
-                packNext = false;
-                foreach (var w in packs) Rig.Pack.Pass(Rig.Settings.pack, Who, w.P.x, w.P.z, Mathf.Max(w.Half, 0.36f), Time.time, w.Sunk);
-                packs.Clear();
-            }
-            else if ((transform.position - flushedAt).sqrMagnitude >= BatchM * BatchM || Time.time - flushedT > 0.5f)
-            {
-                // the back runs in the front's rut: where the leading edge of a mark is pressed already there is nothing to draw (a mark costs about 0.3 ms)
-                foreach (var w in ruts) if (Rig.Prints.TopHeight(w.P.x + w.Ahead.x, w.P.z + w.Ahead.y) > w.Floor + 0.015f) Rig.Prints.PressDisc(w.P.x, w.P.z, w.Half, w.Floor);
-                ruts.Clear();
+                // the next batch: what has waited until now
+                (ruts, rutsNow) = (rutsNow, ruts);
+                (packs, packsNow) = (packsNow, packs);
+                next = 0;
+                doing = 1;
                 flushedAt = transform.position;
                 flushedT = Time.time;
-                packNext = packs.Count > 0;
+            }
+            // half a batch or more already waits behind this one: it goes faster, so the marks never fall far back
+            float behind = BatchM > 0f ? (transform.position - flushedAt).magnitude / BatchM * 2f : 1f;
+            bool Over() => SpreadMs > 0f && (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency >= SpreadMs * Mathf.Max(1f, behind);
+            if (doing == 1)
+            {
+                // the back runs in the front's rut: where the leading edge of a mark is pressed already there is nothing to draw (a mark costs about 0.3 ms)
+                for (; next < rutsNow.Count; next++)
+                {
+                    if (next > 0 && Over()) break;
+                    var w = rutsNow[next];
+                    if (Rig.Prints.TopHeight(w.P.x + w.Ahead.x, w.P.z + w.Ahead.y) > w.Floor + 0.015f) Rig.Prints.PressDisc(w.P.x, w.P.z, w.Half, w.Floor);
+                }
+                if (next >= rutsNow.Count)
+                {
+                    rutsNow.Clear();
+                    next = 0;
+                    doing = packsNow.Count > 0 ? 2 : 0;
+                }
+            }
+            else if (doing == 2)
+            {
+                for (; next < packsNow.Count; next++)
+                {
+                    if (next > 0 && Over()) break;
+                    var w = packsNow[next];
+                    Rig.Pack.Pass(Rig.Settings.pack, Who, w.P.x, w.P.z, Mathf.Max(w.Half, 0.36f), Time.time, w.Sunk);
+                }
+                if (next >= packsNow.Count)
+                {
+                    packsNow.Clear();
+                    next = 0;
+                    doing = 0;
+                }
             }
             Ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
         }

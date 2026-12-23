@@ -29,7 +29,7 @@ namespace GE.Survival.Core
             if (on == CollideOnFirm) return;
             CollideOnFirm = on;
             if (filters == null) return;
-            for (int n = 0; n < filters.Length; n++) { dirty.Add(n); bakedFirm[n] = null; }
+            for (int n = 0; n < filters.Length; n++) { dirty.Add(n); whole.Add(n); bakedFirm[n] = null; }
             if (rebuildNow) Flush();
         }
 
@@ -38,7 +38,12 @@ namespace GE.Survival.Core
         public System.Func<int, int, bool> HideUnder;
         public const float HiddenDrop = 0.3f;
         // mark the chunks around a point for a rebuild (a hidden point changed)
-        public void Touch(int i, int j) { if (Data != null && filters != null) OnCellChanged(i, j); }
+        public void Touch(int i, int j)
+        {
+            if (Data == null || filters == null) return;
+            if (Data.InRegionMark) MarkBox(i, j, i, j, false); // the box mark decides whether to redraw; the next redraw must take this point with it
+            else OnCellChanged(i, j);
+        }
 
         LookSettings look; Material material; MaterialPropertyBlock block;
 
@@ -79,7 +84,7 @@ namespace GE.Survival.Core
             if (firmMeshes[n]) Gone(firmMeshes[n]);
             Gone(filters[n].gameObject);
             filters[n] = null; colliders[n] = null; firmMeshes[n] = null; shownTop[n] = shownCover[n] = shownPacked[n] = null; bakedFirm[n] = null;
-            dirty.Remove(n); stale.Remove(n); tracked.Remove(n); shown.Remove(n);
+            dirty.Remove(n); stale.Remove(n); tracked.Remove(n); shown.Remove(n); touched.Remove(n); whole.Remove(n); Drop(n);
         }
         static void Gone(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); } // the edit-mode tests drive the ring too
         // ring mode: drop the far chunks, then draw the nearest missing ones (all of them when `all`: the start, a teleport)
@@ -135,6 +140,7 @@ namespace GE.Survival.Core
         void OnShifted(int di, int dj)
         {
             ShiftsTaken++; sweep = -1; shiftFrame = Time.frameCount;
+            touched.Clear(); foreach (var k in kept) k.N = -1; // new slots, new coordinates: every piece's next redraw is a whole one
             if (filters == null) return;
             if (di % CellsPerChunk != 0 || dj % CellsPerChunk != 0)
             {
@@ -154,6 +160,8 @@ namespace GE.Survival.Core
             {
                 int cx = n % ChunksX - dcx, cz = n / ChunksX - dcz, m = cz * ChunksX + cx;
                 nf[m] = filters[n]; nc[m] = colliders[n]; nm[m] = firmMeshes[n]; nb[m] = bakedFirm[n]; nt[m] = shownTop[n]; ncv[m] = shownCover[n]; np[m] = shownPacked[n];
+                // a piece at the window's edge remembers a shorter ring than one further in: it cannot be compared in its new slot (IndexOutOfRange in Moved)
+                if (Edge(n % ChunksX, n / ChunksX) != Edge(cx, cz) && nt[m] != null) nt[m] = System.Array.Empty<float>();
                 ns.Add(m); if (dirty.Contains(n)) nd.Add(m); if (tracked.Contains(n)) ntr.Add(m); if (stale.TryGetValue(n, out var t)) nst[m] = t;
                 if (nf[m]) { nf[m].name = $"Chunk {cx},{cz}"; if (nc[m]) nc[m].name = $"Chunk {cx},{cz} ground"; }
             }
@@ -179,7 +187,8 @@ namespace GE.Survival.Core
             for (int cz = cz0; cz <= cz1; cz++) for (int cx = cx0; cx <= cx1; cx++)
             {
                 int n = cz * ChunksX + cx;
-                if (RedrawEps <= 0f || dirty.Contains(n) || shownTop?[n] == null || Moved(cx, cz, i0, j0, i1, j1, EpsFor(cx, cz))) Mark(n);
+                if (RedrawEps <= 0f || dirty.Contains(n) || shownTop?[n] == null || Moved(cx, cz, i0, j0, i1, j1, EpsFor(cx, cz))) { if (filters[n] != null) Grow(n, i0, j0, i1, j1); Mark(n, false); }
+                else { var k = KeptOf(n); if (k != null) k.Eps = Mathf.Max(k.Eps, EpsFor(cx, cz)); } // left as drawn, this far off at most
             }
         }
         // how far a vertex's normal (and bend) reads, in points: 1 as before, EdgeWide with the SNOW-EDGE look
@@ -191,13 +200,20 @@ namespace GE.Survival.Core
             ri0 = Mathf.Max(0, cx * CellsPerChunk - r); rj0 = Mathf.Max(0, cz * CellsPerChunk - r);
             ri1 = Mathf.Min(Data.Nx - 1, (cx + 1) * CellsPerChunk + r); rj1 = Mathf.Min(Data.Nz - 1, (cz + 1) * CellsPerChunk + r);
         }
-        // SNOW-EDGE: did any of the chunk's own points (not its ring) change height since it was last drawn
-        bool OwnMoved(int cx, int cz)
+        // which sides of the chunk's ring the grid cuts short
+        int Edge(int cx, int cz)
+        {
+            Ring(cx, cz, out int ri0, out int rj0, out int ri1, out int rj1); int r = NormalReach;
+            return (ri0 - (cx * CellsPerChunk - r)) + 64 * (rj0 - (cz * CellsPerChunk - r)) + 4096 * ((cx + 1) * CellsPerChunk + r - ri1) + (1 << 20) * ((cz + 1) * CellsPerChunk + r - rj1);
+        }
+        // SNOW-EDGE: did any of the chunk's own points (not its ring) change height since it was last drawn (within the box only)
+        bool OwnMoved(int cx, int cz, Box b)
         {
             int n = cz * ChunksX + cx; var top = shownTop?[n]; if (top == null) return true;
             Ring(cx, cz, out int ri0, out int rj0, out int ri1, out int rj1); int rw = ri1 - ri0 + 1;
             if (top.Length != rw * (rj1 - rj0 + 1)) return true; // the ring width changed (OldEdge toggled)
             int i0 = cx * CellsPerChunk, j0 = cz * CellsPerChunk, i1 = Mathf.Min(i0 + CellsPerChunk, Data.Nx - 1), j1 = Mathf.Min(j0 + CellsPerChunk, Data.Nz - 1);
+            i0 = Mathf.Max(i0, b.I0); j0 = Mathf.Max(j0, b.J0); i1 = Mathf.Min(i1, b.I1); j1 = Mathf.Min(j1, b.J1);
             for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++)
                 if (Data.SurfaceAt(i, j) != top[(j - rj0) * rw + (i - ri0)]) return true;
             return false;
@@ -208,6 +224,7 @@ namespace GE.Survival.Core
             Ring(cx, cz, out int ri0, out int rj0, out int ri1, out int rj1); int rw = ri1 - ri0 + 1, n = cz * ChunksX + cx;
             int a0 = Mathf.Max(i0, ri0), a1 = Mathf.Min(i1, ri1), b0 = Mathf.Max(j0, rj0), b1 = Mathf.Min(j1, rj1);
             var top = shownTop[n]; var cov = shownCover[n]; var pk = shownPacked[n];
+            if (top.Length != rw * (rj1 - rj0 + 1)) return true; // remembered with another ring (a window shift, OldEdge toggled)
             for (int j = b0; j <= b1; j++) for (int i = a0; i <= a1; i++)
             {
                 int k = (j - rj0) * rw + (i - ri0);
@@ -244,15 +261,15 @@ namespace GE.Survival.Core
                 sweep = (sweep + 1) % total; int n = sweep, cx = n % ChunksX, cz = n / ChunksX;
                 if (dirty.Contains(n) || shownTop[n] == null) continue;
                 float eps = EpsFor(cx, cz); if (eps >= RedrawFarEps) continue; // still as coarse as it may be
-                if (Moved(cx, cz, 0, 0, Data.Nx - 1, Data.Nz - 1, eps)) Mark(n);
+                if (Moved(cx, cz, 0, 0, Data.Nx - 1, Data.Nz - 1, eps)) Mark(n, true);
             }
         }
-        void Remember(int cx, int cz)
+        void Remember(int cx, int cz, Box b)
         {
             Ring(cx, cz, out int ri0, out int rj0, out int ri1, out int rj1); int rw = ri1 - ri0 + 1, len = rw * (rj1 - rj0 + 1), n = cz * ChunksX + cx;
             if (shownTop[n] == null || shownTop[n].Length != len) { shownTop[n] = new float[len]; shownCover[n] = new float[len]; shownPacked[n] = new float[len]; }
             var top = shownTop[n]; var cov = shownCover[n]; var pk = shownPacked[n];
-            for (int j = rj0; j <= rj1; j++) for (int i = ri0; i <= ri1; i++)
+            for (int j = Mathf.Max(rj0, b.J0); j <= Mathf.Min(rj1, b.J1); j++) for (int i = Mathf.Max(ri0, b.I0); i <= Mathf.Min(ri1, b.I1); i++)
             {
                 int k = (j - rj0) * rw + (i - ri0); top[k] = Data.SurfaceAt(i, j);
                 cov[k] = look != null ? CoverAt(Data, look, i, j) : 0f; pk[k] = look != null ? PackedTopAt(Data, i, j) : 0f;
@@ -308,23 +325,80 @@ namespace GE.Survival.Core
         void OnCellChanged(int i, int j)
         {
             if (Data.InRegionMark) return; // OnRegionChanged has it
-            // a point on a chunk edge belongs to both chunks; its neighbours' normals change too, so mark every chunk within one cell
+            MarkBox(i, j, i, j, true);
+        }
+        // a point on a chunk edge belongs to both chunks; its neighbours' normals change too (NormalReach): every chunk that near
+        void MarkBox(int i0, int j0, int i1, int j1, bool redraw)
+        {
             int r = NormalReach; // SNOW-EDGE: the wider normals
-            for (int dj = -r; dj <= r; dj++) for (int di = -r; di <= r; di++)
+            int cx0 = Mathf.Clamp((i0 - 1 - r) / CellsPerChunk, 0, ChunksX - 1), cx1 = Mathf.Clamp((i1 + r) / CellsPerChunk, 0, ChunksX - 1);
+            int cz0 = Mathf.Clamp((j0 - 1 - r) / CellsPerChunk, 0, ChunksZ - 1), cz1 = Mathf.Clamp((j1 + r) / CellsPerChunk, 0, ChunksZ - 1);
+            for (int cz = cz0; cz <= cz1; cz++) for (int cx = cx0; cx <= cx1; cx++)
             {
-                int ii = i + di, jj = j + dj; if (!Data.InRange(ii, jj)) continue;
-                int cx = Mathf.Min(ii / CellsPerChunk, ChunksX - 1), cz = Mathf.Min(jj / CellsPerChunk, ChunksZ - 1);
-                Mark(cz * ChunksX + cx);
-                if (ii % CellsPerChunk == 0 && cx > 0) Mark(cz * ChunksX + cx - 1);
-                if (jj % CellsPerChunk == 0 && cz > 0) Mark((cz - 1) * ChunksX + cx);
-                if (ii % CellsPerChunk == 0 && jj % CellsPerChunk == 0 && cx > 0 && cz > 0) Mark((cz - 1) * ChunksX + cx - 1);
+                int n = cz * ChunksX + cx; if (filters[n] == null) continue;
+                Grow(n, i0, j0, i1, j1); if (redraw) Mark(n, false);
             }
+        }
+
+        // ---- PART-REDRAW: only the touched part of a piece is filled again ----
+        // A foot or a runner touches a few points of a 65 x 65 piece. Each piece remembers the box of its touched points; the pieces touched last keep their
+        // arrays, so only the box (and the vertices whose normals reach into it) is worked out again. The mesh is still sent whole. Any doubt = the whole
+        // piece, as before: the first redraw, a window shift, another look, a slow-sweep redraw. WholePieces = always whole (the old way).
+        public static bool WholePieces;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetPart() { WholePieces = false; }
+        public int PartRebuilds { get; private set; } // of Rebuilds, those that filled only a part (gates)
+        struct Box { public int I0, J0, I1, J1; public static Box All => new Box { I1 = int.MaxValue, J1 = int.MaxValue }; }
+        readonly Dictionary<int, Box> touched = new Dictionary<int, Box>(); readonly HashSet<int> whole = new HashSet<int>();
+        void Grow(int n, int i0, int j0, int i1, int j1)
+        {
+            if (touched.TryGetValue(n, out var b)) { i0 = Mathf.Min(i0, b.I0); j0 = Mathf.Min(j0, b.J0); i1 = Mathf.Max(i1, b.I1); j1 = Mathf.Max(j1, b.J1); }
+            touched[n] = new Box { I0 = i0, J0 = j0, I1 = i1, J1 = j1 };
+        }
+        const int KeptPieces = 8; // about 330 KB each
+        sealed class Kept
+        {
+            public int N = -1, Used; public readonly MeshArrays A = new MeshArrays(); public float Eps; // Eps: how far a small box change was left undrawn here
+            public System.Func<int, int, bool> Hide; public int Look;
+        }
+        readonly List<Kept> kept = new List<Kept>(); int keptTick;
+        Kept KeptOf(int n) { for (int k = 0; k < kept.Count; k++) if (kept[k].N == n) return kept[k]; return null; }
+        void Drop(int n) { var k = KeptOf(n); if (k != null) k.N = -1; }
+        Kept Keep(int n)
+        {
+            Kept best = null; foreach (var k in kept) if (best == null || (k.N < 0 ? -1 : k.Used) < (best.N < 0 ? -1 : best.Used)) best = k;
+            if (best == null || (best.N >= 0 && kept.Count < KeptPieces)) kept.Add(best = new Kept());
+            best.N = n; return best;
+        }
+        // everything the drawing reads besides the ground itself
+        int LookNow()
+        {
+            var h = System.HashCode.Combine(OldDrawing, OldEdge, EdgeWide, EdgeBlend);
+            return look == null ? h : System.HashCode.Combine(h, look.snow, look.frozenSoil, look.rubble, look.rock, look.ice, look.snowCoverDepth);
+        }
+        // gates: the kept pieces that wait for nothing, against a whole fill now. gapM = the worst height; over = vertices further off than the piece's own
+        // redraw threshold; quads = triangles split the other way; cover = the worst snow cover / packed share. Returns the pieces compared.
+        public int CompareKept(out float gapM, out int over, out int quads, out float cover)
+        {
+            gapM = cover = 0f; over = quads = 0; int seen = 0; if (filters == null) return 0;
+            foreach (var k in kept)
+            {
+                if (k.N < 0 || dirty.Contains(k.N) || touched.ContainsKey(k.N) || k.Look != LookNow() || k.Hide != HideUnder) continue;
+                int cx = k.N % ChunksX, cz = k.N / ChunksX; float eps = Mathf.Max(EpsFor(cx, cz), k.Eps) + 1e-4f; seen++;
+                var f = FillChunkArrays(Data, look, cx * CellsPerChunk, cz * CellsPerChunk, CellsPerChunk, new MeshArrays()); HideIn(f, cx, cz, Box.All);
+                for (int v = 0; v < f.VertexCount; v++)
+                {
+                    float g = Mathf.Abs(f.Vertices[v].y - k.A.Vertices[v].y); gapM = Mathf.Max(gapM, g); if (g > eps) over++;
+                    cover = Mathf.Max(cover, Mathf.Max(Mathf.Abs(f.Cover[v].x - k.A.Cover[v].x), Mathf.Abs(f.Cover[v].y - k.A.Cover[v].y)));
+                }
+                for (int t = 2; t < f.IndexCount; t += 6) if (f.Triangles[t] != k.A.Triangles[t]) quads++;
+            }
+            return seen;
         }
 
         // SMOOTH-1: a player's edit (a scoop, a swing) rebuilds only the chunks it marked itself. Before, the strike called Flush()
         // and paid for every chunk the drift, snowfall or fire had queued for the per-frame budget too (81 ms, 14 chunks, laptop).
         readonly HashSet<int> tracked = new HashSet<int>(); bool tracking;
-        void Mark(int n) { if (filters != null && filters[n] == null) return; dirty.Add(n); if (tracking) tracked.Add(n); } // ring mode: a chunk not drawn is made fresh when it is
+        void Mark(int n, bool all) { if (filters != null && filters[n] == null) return; dirty.Add(n); if (all) whole.Add(n); if (tracking) tracked.Add(n); } // ring mode: a chunk not drawn is made fresh when it is
         public void BeginTrack() { tracked.Clear(); tracking = true; }
         public int FlushTracked()
         {
@@ -467,28 +541,45 @@ namespace GE.Survival.Core
             if (!mesh) { mesh = new Mesh { name = $"Ground {cx},{cz}" }; filters[n].sharedMesh = mesh; }
             // PERF-1 (c): one set of arrays reused for every chunk (was ~450 KB of new arrays per chunk)
             int ci0 = cx * CellsPerChunk, cj0 = cz * CellsPerChunk;
-            var a = FillChunkArrays(Data, look, ci0, cj0, CellsPerChunk, buf);
-            if (HideUnder != null)
+            // PART-REDRAW: a kept piece fills only its touched box
+            bool small = touched.TryGetValue(n, out var box) && !whole.Contains(n) && !WholePieces; int lookNow = LookNow();
+            var k = KeptOf(n);
+            bool part = small && k != null && k.Look == lookNow && k.Hide == HideUnder && EpsFor(cx, cz) >= k.Eps * 0.9f; // walked up to: its coarse far drawing goes, whole
+            if (!part && small && k == null && (box.I1 - box.I0 + 1) * (box.J1 - box.J0 + 1) * 4 <= CellsPerChunk * CellsPerChunk) k = Keep(n);
+            if (!part) box = Box.All;
+            touched.Remove(n); whole.Remove(n);
+            var a = k != null ? k.A : buf;
+            if (k != null) { k.Used = ++keptTick; k.Look = lookNow; k.Hide = HideUnder; if (!part) k.Eps = 0f; }
+            if (part)
             {
-                int w = Mathf.Min(ci0 + CellsPerChunk, Data.Nx - 1) - ci0 + 1;
-                for (int v = 0; v < a.VertexCount; v++)
-                {
-                    int gi = ci0 + v % w, gj = cj0 + v / w;
-                    if (HideUnder(gi, gj)) a.Vertices[v].y = Mathf.Min(Data.FirmAt(gi, gj), Data.GroundAt(gi, gj)) - HiddenDrop;
-                }
+                int r = NormalReach, i1 = Mathf.Min(ci0 + CellsPerChunk, Data.Nx - 1), j1 = Mathf.Min(cj0 + CellsPerChunk, Data.Nz - 1);
+                FillPart(Data, look, ci0, cj0, CellsPerChunk, a, Mathf.Max(ci0, box.I0 - r), Mathf.Max(cj0, box.J0 - r), Mathf.Min(i1, box.I1 + r), Mathf.Min(j1, box.J1 + r));
+                PartRebuilds++;
             }
+            else FillChunkArrays(Data, look, ci0, cj0, CellsPerChunk, a);
+            HideIn(a, cx, cz, box);
             // the drawn mesh is made in today's frame: back to zero; the collider keeps the offset its own (older) mesh needs
             var was = filters[n].transform.localPosition;
-            a.ApplyTo(mesh); filters[n].transform.localPosition = Vector3.zero;
+            a.ApplyTo(mesh, part); filters[n].transform.localPosition = Vector3.zero;
             if (was != Vector3.zero && colliders[n]) colliders[n].transform.localPosition += was;
             // SNOW-EDGE: the wider normals redraw a chunk for a change beside it; its own heights (the drawn collider) may be the same
-            bool ownMoved = HideUnder != null || OwnMoved(cx, cz);
-            Remember(cx, cz);
+            bool ownMoved = HideUnder != null || OwnMoved(cx, cz, box);
+            Remember(cx, cz, box);
             // the collider (PERF-1 d): the firm collider only if the firm heights moved; the drawn-mesh collider only if its own points moved
             bool changed = CollideOnFirm ? FirmChanged(n) : ownMoved;
             if (!changed && !stale.ContainsKey(n)) { BakesSkipped++; return; }
             if (bakeNow || BakeForBody(n)) Bake(n);
             else if (!stale.ContainsKey(n)) stale[n] = Time.realtimeSinceStartup;
+        }
+
+        // the points a finer layer draws drop under the ground; within the box and the vertices round it that were just filled
+        void HideIn(MeshArrays a, int cx, int cz, Box b)
+        {
+            if (HideUnder == null) return;
+            int r = NormalReach, i0 = cx * CellsPerChunk, j0 = cz * CellsPerChunk, i1 = Mathf.Min(i0 + CellsPerChunk, Data.Nx - 1), j1 = Mathf.Min(j0 + CellsPerChunk, Data.Nz - 1), w = i1 - i0 + 1;
+            int a0 = Mathf.Max(i0, b.I0 - r), b0 = Mathf.Max(j0, b.J0 - r), a1 = Mathf.Min(i1, b.I1 == int.MaxValue ? i1 : b.I1 + r), b1 = Mathf.Min(j1, b.J1 == int.MaxValue ? j1 : b.J1 + r);
+            for (int gj = b0; gj <= b1; gj++) for (int gi = a0; gi <= a1; gi++)
+                if (HideUnder(gi, gj)) a.Vertices[(gj - j0) * w + gi - i0].y = Mathf.Min(Data.FirmAt(gi, gj), Data.GroundAt(gi, gj)) - HiddenDrop;
         }
 
         // Pure: fills `mesh` with the surface points [i0..i0+n] x [j0..j0+n] (clamped to the data). Normals come from the whole
@@ -532,11 +623,13 @@ namespace GE.Survival.Core
             var tris = new int[(w - 1) * (h - 1) * 6]; TrianglesInto(d, i0, j0, w, h, tris); return tris;
         }
         // the same into `tris` (at least (w - 1) (h - 1) 6 long)
-        public static void TrianglesInto(GroundData d, int i0, int j0, int w, int h, int[] tris)
+        public static void TrianglesInto(GroundData d, int i0, int j0, int w, int h, int[] tris) => TrianglesInto(d, i0, j0, w, tris, 0, 0, w - 2, h - 2);
+        // only the quads qi0..qi1 x qj0..qj1 of a piece w points wide
+        static void TrianglesInto(GroundData d, int i0, int j0, int w, int[] tris, int qi0, int qj0, int qi1, int qj1)
         {
-            int t = 0;
-            for (int j = 0; j < h - 1; j++) for (int i = 0; i < w - 1; i++)
+            for (int j = qj0; j <= qj1; j++) for (int i = qi0; i <= qi1; i++)
             {
+                int t = (j * (w - 1) + i) * 6;
                 int a = j * w + i, gi = i0 + i, gj = j0 + j;
                 float h00 = d.SurfaceAt(gi, gj), h10 = d.SurfaceAt(gi + 1, gj), h01 = d.SurfaceAt(gi, gj + 1), h11 = d.SurfaceAt(gi + 1, gj + 1);
                 if (!OldDrawing && Mathf.Abs(h00 - h11) < Mathf.Abs(h10 - h01) - 1e-4f)
@@ -559,9 +652,9 @@ namespace GE.Survival.Core
             // PERF-1 (c): the arrays may be longer than the chunk (a reused buffer); these say how much is used
             public int VertexCount, IndexCount;
             internal Vector3[] Firm; internal int[] FirmTris; internal int FirmCount;   // the firm collider's reused buffer
-            public void ApplyTo(Mesh mesh)
+            public void ApplyTo(Mesh mesh, bool sameSize = false)
             {
-                mesh.Clear();
+                if (!sameSize) mesh.Clear();
                 mesh.indexFormat = VertexCount > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
                 mesh.SetVertices(Vertices, 0, VertexCount); mesh.SetNormals(Normals, 0, VertexCount); mesh.SetColors(Colors, 0, VertexCount);
                 mesh.SetUVs(0, Cover, 0, VertexCount); if (Bend != null) mesh.SetUVs(1, Bend, 0, VertexCount); mesh.SetTriangles(Triangles, 0, IndexCount, 0, false); mesh.RecalculateBounds();
@@ -577,8 +670,14 @@ namespace GE.Survival.Core
             if (a.Bend == null || a.Bend.Length < a.Vertices.Length) a.Bend = new Vector2[a.Vertices.Length];
             if (a.Triangles == null || a.Triangles.Length < ni) a.Triangles = new int[ni];
             a.VertexCount = nv; a.IndexCount = ni;
+            return FillPart(d, look, i0, j0, n, a, i0, j0, i1, j1);
+        }
+        // PART-REDRAW: only the vertices a0..a1 x b0..b1 (grid points inside the piece) and the quads that touch them, into arrays already filled once
+        static MeshArrays FillPart(GroundData d, LookSettings look, int i0, int j0, int n, MeshArrays a, int a0, int b0, int a1, int b1)
+        {
+            int i1 = Mathf.Min(i0 + n, d.Nx - 1), j1 = Mathf.Min(j0 + n, d.Nz - 1), w = i1 - i0 + 1, h = j1 - j0 + 1;
             var vs = a.Vertices; var ns = a.Normals; var cs = a.Colors; var uv = a.Cover;
-            for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
+            for (int j = b0 - j0; j <= b1 - j0; j++) for (int i = a0 - i0; i <= a1 - i0; i++)
             {
                 int gi = i0 + i, gj = j0 + j, v = j * w + i;
                 vs[v] = d.PointAt(gi, gj);
@@ -603,7 +702,7 @@ namespace GE.Survival.Core
                 else cs[v] = Color.white;
                 if (look == null || OldDrawing) uv[v] = default; // a reused buffer: clear what this path does not write
             }
-            TrianglesInto(d, i0, j0, w, h, a.Triangles);
+            TrianglesInto(d, i0, j0, w, a.Triangles, Mathf.Max(0, a0 - i0 - 1), Mathf.Max(0, b0 - j0 - 1), Mathf.Min(w - 2, a1 - i0), Mathf.Min(h - 2, b1 - j0));
             return a;
         }
 
@@ -649,7 +748,7 @@ namespace GE.Survival.Core
         void Clear()
         {
             if (Data != null) { Data.CellChanged -= OnCellChanged; Data.RegionChanged -= OnRegionChanged; Data.Shifted -= OnShifted; }
-            dirty.Clear();
+            dirty.Clear(); touched.Clear(); whole.Clear(); kept.Clear();
             if (filters != null) foreach (var f in filters) if (f && f.sharedMesh) Destroy(f.sharedMesh);
             if (firmMeshes != null) foreach (var m in firmMeshes) if (m) Destroy(m);
             firmMeshes = null;

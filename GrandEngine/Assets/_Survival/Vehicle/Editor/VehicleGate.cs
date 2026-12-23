@@ -557,9 +557,15 @@ namespace GE.Survival.Vehicle.EditorTools
             H.Use(s);
             yield return In();
             Log("   10 m/s in loose snow, ms:   frame mid / 95% / worst    the snow's own work, all of it: mid / 95% / worst    mean    its parts at 95%: marks, ground, ruts   frames");
+            // VEH_PAIR=1: the old way and the new one by turns, three times each, so whatever else the PC does falls on both
+            bool pair = System.Environment.GetEnvironmentVariable("VEH_PAIR") == "1";
+            var alone = new[] { (false, false, 1f, 2f, false, "no marks"), (true, true, 0f, 0f, false, "both at once"), (true, false, 1f, 2f, false, "packs only"), (false, true, 1f, 2f, false, "ruts only"), (true, true, 1f, 2f, false, "both") };
+            var turns = Enumerable.Range(1, 3).SelectMany(k => new[] { (true, true, 1f, 0f, true, $"before {k}"), (true, true, 1f, 0f, false, $"part {k}"), (true, true, 1f, 2f, false, $"spread {k}") }).ToArray();
             foreach (float loose in new[] { 0.3f, 0.6f })
-                foreach (var (press, ruts, batch, what) in new[] { (false, false, 1f, "no marks"), (true, true, 0f, "both at once"), (true, false, 1f, "packs only"), (false, true, 1f, "ruts only"), (true, true, 1f, "both") })
+                foreach (var (press, ruts, batch, spread, whole, what) in pair ? turns : alone)
                 {
+                    GroundChunks.WholePieces = whole;
+                    VehicleTracks.SpreadMs = spread;
                     H.FreshSnow();
                     VehicleTracks.Press = press;
                     VehicleTracks.Ruts = ruts;
@@ -604,6 +610,8 @@ namespace GE.Survival.Vehicle.EditorTools
                 }
             VehicleTracks.Press = VehicleTracks.Ruts = true;
             VehicleTracks.BatchM = 1f;
+            VehicleTracks.SpreadMs = 2f;
+            GroundChunks.WholePieces = false;
             H.FreshSnow();
             yield return Frames(30);
             QualitySettings.vSyncCount = vs;
