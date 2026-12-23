@@ -72,11 +72,11 @@ def vgun(x,y): msled(x,y+12); L([(x+70,y+52),(x+70,y+34)],8,GREY); gun(x+42,y+20
 T(40,y,"One gun, three places",38,WARM,True); y+=52
 y=P(40,y,"Decided: the same gun moves between all three. Aim and recoil are proposals.",28,1000,DIM)+10
 for fn,h,ls in ((man,"In his hands",("Full speed. Two guns at most.",)),
-(tur,"Turret at home",("Held by a player: full speed, no kick.","By itself: a quarter speed, turns slowly, and runs on fuel loaded in it.")),
+(tur,"Turret at home",("Held by a player: full speed, no kick.","By itself: a quarter speed, turns slowly, and runs on fuel loaded in it.","Full of logs it lasts 8 of the 10 night hours. He must refill once. Coal lasts the night.")),
 (vgun,"On a vehicle",("The driver shoots straight ahead, a passenger all round.","It never fires by itself."))):
-    R(30,y,1050,y+186,TILE); fn(56,y+38); T(310,y+12,h,32,INK,True); q=y+58
+    e=80 if len(ls)>2 else 0; R(30,y,1050,y+186+e,TILE); fn(56,y+38); T(310,y+12,h,32,INK,True); q=y+58
     for t in ls: q=P(310,q,t,27,710)+4
-    y+=198
+    y+=198+e
 R(30,y,1050,y+190,TILE); T(56,y+12,"The price",32,RED,True)
 q=P(56,y+58,"Decided: each mount costs a core, so turrets stay few.",28,960)
 P(56,q+6,"If a mount is wrecked, the gun lies there unhurt.",28,960); y+=216

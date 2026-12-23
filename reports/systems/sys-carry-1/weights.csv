@@ -1,5 +1,5 @@
 id,name,weight,stack,in_code,note
-stick,Stick,0.5,50,yes,the building unit
+stick,Stick,0.3,50,yes,the building unit
 kindling,Kindling,0.1,50,yes,a handful
 burnt,Burnt light piece,1,10,yes,any other one-hand wood
 cobble,Loose stone (cobble),1,20,yes,stack was 5

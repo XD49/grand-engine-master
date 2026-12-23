@@ -1,4 +1,4 @@
-# SYS-CARRY-1: table for the playground pack (version 2)
+# SYS-CARRY-1: table for the playground pack (version 2, stick now 0.3)
 
 **This replaces the first table (limit 50).** The director wants a pack that does not frustrate (12-23).
 Nothing here is approved or play-tested. Keep every number tunable. The full list is `weights.csv`. Items not in the code yet have ids I made up.
@@ -19,13 +19,13 @@ Nothing here is approved or play-tested. Keep every number tunable. The full lis
 
 **Taking things**
 - Tap F may take him over 100, and the pack screen says so.
-- Hold F stops at 100.
+- Hold F stops at 100. It takes the small things first, and metal and stone last.
 
 **The ones the playground has now**
 
 | id | Weight | Stack |
 |---|---|---|
-| `stick` | 0.5 | 50 |
+| `stick` | 0.3 | 50 |
 | `kindling` | 0.1 | 50 |
 | `cobble` | 1 | 20 |
 | `tin` | 1 | 10 |

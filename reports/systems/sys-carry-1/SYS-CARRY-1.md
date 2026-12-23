@@ -10,8 +10,8 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 ## 1. Cons first
 
 - **The sledge now matters less for metal.** For the wreck trip below it halves the time (13 minutes against 24). With the small pack it saved nearly three quarters.
-- **For sticks he never needs the sledge.** The free pack holds 190. So logs, stone and metal must be what makes him want one.
-- **The target is a promise about small things only.** If he picks up every piece of metal he sees, he will still fill the pack.
+- **For sticks he never needs the sledge.** The free pack holds 316. So logs, stone and metal must be what makes him want one.
+- **The target holds for small things only.** One wreck's metal alone weighs 160. If he takes the metal first, he may have to put some down for better finds (section 3).
 - **40 places means a bigger pack screen.** It needs one more row of ten than today.
 - **Metal and stone feel heavier than the rest.** The numbers must be shown, or this looks like a bug.
 - **The limit does nothing on the crash night.** That wood is longer than one hand can hold, so he carries one piece a trip. This was tuned on purpose.
@@ -46,24 +46,37 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 
 | | Weight, of 100 | Places used |
 |---|---|---|
-| **A typical first day** | 83 | 19 |
-| **A long trip and a whole wreck, without its metal** | 52 | 20 |
-| **The same, and a second whole wreck** | 92 | 29 |
+| **A typical first day** | 75 | 19 |
+| **The same day, and one wreck's small loot** | 98 | 24 |
+| **A long trip and one wreck's small loot** | 48 | 20 |
+| **The same trip, and a second wreck's small loot** | 88 | 29 |
 
-- **First day:** 40 sticks, 20 kindling, 10 loose stones, 6 reeds, food, cloth, 10 components, powder, a flare, a blanket and 8 metal. The metal, sticks and stones are 62 of the 83. Those he chooses to take.
-- **Two wrecks in one trip still fit.** He drops nothing small. After one wreck he also has room for 12 metal.
+**These four leave out the wrecks' metal.** One wreck's 40 metal weighs 160, so it can never all fit. See "The metal" below.
+
+- **First day:** 40 sticks, 20 kindling, 10 loose stones, 6 reeds, food, cloth, 10 components, powder, a flare, a blanket and 8 metal. The metal, sticks and stones are 54 of the 75. Those he chooses to take.
+- **First day and a wreck is the tight one:** 2 to spare. With a stick at 0.5 it was 106, over the limit. So I made the stick 0.3.
+
+**The metal: does he have to drop loot?** Small loot: no, in these four examples. Metal: he has to leave some behind, on purpose.
+
+1. **What he sees.** The pack screen shows the weight, such as 97 of 100, and the weight of each piece of metal. Hold F stops at 100, and the rest stays in the wreck.
+2. **What he does, coming from home with only his kit.** He takes all the small loot and 17 metal. With nothing else in the pack he could take 23.
+3. **What is left:** 23 metal. It stays there until he comes back, which is a rule I propose. A second trip on foot takes it all. The sledge with 3 crates takes it too, and leaves his pack free.
+4. **Why this is not the frustrating case.** He leaves one known, heavy thing and can come back for it. He does not have to choose between small finds.
+5. **Where it can still frustrate him.** If he takes 23 metal first and then finds the small loot, he is at about 120. He must put 6 metal down, or walk home slowly. That is dropping loot for loot.
+6. **My fix for that:** hold F takes the small things first, and metal and stone last. It does not help if he finds the metal in one room and the small loot in the next.
+
 - **Is 10 + 20 enough? For the first day, yes. For two wrecks, only just:** 29 of 30. Every new kind of item takes a place, and each mod takes its own. So I propose 10 + 30.
 
-**Why 100 and not another number**
+**Why 100 and not another number** (wrecks without their metal)
 
-| Limit | One wreck fills | Two wrecks fill | Sledge load against the free pack |
+| Limit | Long trip and one wreck | And a second wreck | Sledge load against the free pack |
 |---|---|---|---|
-| 50 | 103% | 183% | 3.1 times |
-| 80 | 64% | 115% | 1.9 times |
-| **100** | **52%** | **92%** | **1.5 times** |
-| 120 | 43% | 76% | 1.2 times |
+| 50 | 95% | 175% | 3.1 times |
+| 80 | 59% | 110% | 1.9 times |
+| **100** | **48%** | **88%** | **1.5 times** |
+| 120 | 40% | 73% | 1.2 times |
 
-100 is the lowest of these that holds two wrecks. Any higher, and the sledge starts to lose its job.
+100 is the lowest of these that holds the small loot of two wrecks. Any higher, and the sledge starts to lose its job.
 
 ## 4. Too heavy to carry in number, on purpose
 
@@ -81,7 +94,7 @@ Items the game does not have yet are included, so the numbers fit together.
 
 | Item | Weight | Stack | Full stack weighs |
 |---|---|---|---|
-| Stick | 0.5 | 50 | 25 |
+| Stick | 0.3 | 50 | 15 |
 | Kindling | 0.1 | 50 | 5 |
 | Burnt light piece | 1 | 10 | 10 |
 | Loose stone (cobble) | 1 | 20 | 20 |
@@ -154,7 +167,7 @@ Items the game does not have yet are included, so the numbers fit together.
 
 **One load weighs about 35.** It is a log, a crate or an oil can. SYS-VEHICLE-1 uses the same load.
 
-**A crate** is a box he can lift. It holds 35 weight of anything small: 8 metal, 5 stone blocks or 70 sticks. It costs 6 sticks. This is the director's basket rule from 12-16.
+**A crate** is a box he can lift. It holds 35 weight of anything small: 8 metal, 5 stone blocks or 116 sticks. It costs 6 sticks. This is the director's basket rule from 12-16.
 
 | | Carries | Weight |
 |---|---|---|
@@ -197,7 +210,7 @@ Everything small in it weighs 24. It also holds 40 metal, so 184 in all.
 | **Pack and a crate in his arms** | 2 | 30 min |
 | **Sledge with 3 crates, and the pack** | 1 | **13 min** |
 
-- **On the first trip on foot he takes everything small and 17 metal.** Nothing is dropped. The rest of the metal is a reason to come back.
+- **On the first trip on foot he takes everything small and 17 metal.** The other 23 metal stays in the wreck for the second trip.
 - A crate in his arms does not help here. It saves no trip and slows him down.
 
 ### Stone for a wall
@@ -233,7 +246,7 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 
 ## 10. Questions for the director
 
-1. **Limit 100 and 10 + 30 places?** My answer: yes. Two wrecks of small loot fit in one trip.
+1. **Limit 100 and 10 + 30 places?** My answer: yes. The small loot of two wrecks fits in one trip.
 2. **No weight for worn clothes, his two guns and his tool?** My answer: yes. Better gear should never shrink the pack.
 3. **Only metal and stone blocks are heavy on purpose?** My answer: yes. They are what the sledge is for.
 4. **Is the crate the next hauling thing to build?** My answer: yes. Without it, the sledge carries only logs.

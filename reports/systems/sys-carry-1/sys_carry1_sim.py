@@ -26,6 +26,8 @@ if __name__ == "__main__":
     first = dict(stick=40, kindling=20, cobble=10, reeds=6, tin=2, bar=3, scrap_cloth=8, component=10, powder=5, flare=1, blanket=1, coat=1, metal=8)
     print("kit %.1f, free %.1f" % (wt(KIT), FREE))
     fill("first day", add(KIT, first), HANDS); fill("long trip + one wreck, no metal", add(KIT, prep, small), HANDS); fill("... + a second wreck, no metal", add(KIT, prep, small, small2), HANDS)
+    fill("first day + one wreck, no metal", add(KIT, first, small), HANDS)
+    room = LIMIT - wt(add(KIT, small)); print("   wreck from home: kit and small loot %.1f, then %d metal; empty pack %d metal" % (wt(add(KIT, small)), room // I["metal"][0], FREE // I["metal"][0]))
     left = LIMIT - wt(add(KIT, prep, small)); print("   after one wreck, room for %.0f metal" % (left // I["metal"][0]))
     for L0 in (50, 60, 80, 100, 120): print("   limit %3d: one wreck fills %.0f%%, two %.0f%%, sledge carries %.1f x the free pack" % (L0, 100 * wt(add(KIT, prep, small)) / L0, 100 * wt(add(KIT, prep, small, small2)) / L0, 140 / (L0 - wt(KIT))))
     print("free pack: %d sticks, %d metal, %d stone; a crate %d sticks, %d metal, %d stone" % (tuple(FREE // I[i][0] for i in ("stick", "metal", "stone")) + tuple(LOAD // I[i][0] for i in ("stick", "metal", "stone"))))

@@ -87,7 +87,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 
 - **Stone and coal are one job:** same tool, same rock face, same crate. The walls go wood, stone, steel; the fuel goes logs, coal, oil. Each step at home and on the road opens at about the same time.
 - **The first coal comes home on logs.** A sled with a rack brings 4 crates from 2.2 km away and burns 2.2 logs doing it. After that, coal can fetch coal: 4 crates home for 1.1 burned.
-- **Only whole loads go in the tank:** no sticks and no loose lumps. Both weigh nothing in the pack, so they would give endless range.
+- **Only whole loads go in the tank:** no sticks and no loose lumps. Both have weight in the pack (SYS-CARRY-1: stick 0.3, coal lump 3), but too little to stop him. A free pack holds 316 sticks, the wood of 39 logs, or 31 lumps, almost 3 crates of coal. The rack and the sledge would lose their job.
 - **He can mix loads.** The engine burns them in the order he put them in.
 
 ## 3c. The top step: ground train or hanging monorail?
@@ -258,6 +258,9 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 | **Oil** (a can) | 1 in 12 game hours | 10 min | 0.8 | Full speed |
 
   - Also my proposal: it holds 2 loads, burns only while switched on, and needs no fuel when a player holds it.
+  - **On logs it stops 2 hours before the night ends.** Two loads of logs last 8 of the 10 hours. Two of coal last 16, two of oil 24.
+  - **I intend this.** Logs are the poor fuel, so he must refill once in the night. Coal ends that chore. A bigger hold would take away the reason to fetch coal.
+  - **The bad side:** if he sleeps through, the turret is dead for the last 2 hours. It must show clearly that its fuel is low.
 - **By itself, a rifle turret** does about 22 damage a second. It kills one swarm body (40 health) in about 2 s. Ten magazines last it a little over 3 minutes.
 
 ### What does not move freely, and why
@@ -410,6 +413,6 @@ These are my rules. None is approved, wherever they stand on this page.
 | 19 | What a mount changes: aim, reach, recoil, magazines | 4b |
 | 20 | The other changes to the turret ladder and the answers to the weapon clashes | 4b |
 | 21 | If he picks the monorail: its slopes, speed, pylon cost, hoist, and that machines go for the pylons when players ride | 3c |
-| 22 | Turret fuel: burn time per load, 2 loads at most, slower turning on logs, no fuel when held | 4b |
+| 22 | Turret fuel: burn time per load, 2 loads at most (so logs need one refill a night), slower turning on logs, no fuel when held | 4b |
 
 **Most worth asking first:** 1, 7 and 10. They shape everything after them. The rest can wait until he has driven a grey sled.
