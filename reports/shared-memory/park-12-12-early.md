@@ -1710,3 +1710,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Still to ask him, one by one: bench/building use boxes within 5 m; crate next to build; five vehicle questions; monorail vs train; day-light darkness of upright faces; statics owners; new body into the crash world; sound listening; LD-CRASH-3 layout.
 - Resume: "Read memory, park note Update 359 + story-v5 tail, continue as Lead."
 
+## Update 360 (12-23, ~22:15)
+- Direction approved: one character + one HUD for every scene, then join climb + crash world + raid, playgrounds beside it ([[one-body-one-world-first]]). ONE-1 = Coder 5, eight shas, APPROVED, sha 1 (join) started; Coder 6 builds the one HUD after sha 1 (plan first), tip e96fb0f0c (10+30, over-500 rules; climb/walker gates still red ~55/75 lines, to be named). VEH-1 vehicle playground = Coder 4, approved, building on siege-join 14ab78a70 in own folder; Art owes three grey hulls (not ordered yet). Coder 2 (laptop) may code: WATCH-BEAM-1 plan asked (beam must light the snow).
+- Watcher: pulse calls the Watcher = raid cause; escape rules decided ([[the-watcher-idea]]); SYS-WATCH-1 on main 7fa831455, three questions open for the director (raid goes on if fire put out; fog vs blizzard/trees hiding; two flashbangs max).
+- ART-HUD-1 dirt pass 788ac8f25 shown to him; open: dirt pass for crash props, full vs light, ten vs eight slots. Sent to checker with SYS-WATCH-1 and the ONE-1 plan.
+- Coder 3 CW-20 not finished (ember rule: touching live embers always catch, ordered). Raider coder: life gate answers 4a4943e4c on survival/env-1; ENV-1 status asked.
+- Also open for him: where the sleeper raid sits in the crash world (before ONE-1 sha 8).
+- Resume: "Read memory, park note Update 360 + story-v5 tail, continue as Lead."
+
