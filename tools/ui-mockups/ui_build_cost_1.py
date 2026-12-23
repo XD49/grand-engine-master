@@ -8,10 +8,10 @@ GREEN, HOLLOW = (120, 168, 128), (222, 230, 238)
 
 
 # ---------------------------------------------------------------- the plate: the approved "F" plate and its line, with a stick in place of the key
-def plate(im, x, y, have, need, light):
+def plate(im, x, y, have, need, light, item='stick'):
     ok = have >= need
     A3.whole(im, 'prompt_plate', x, y, light)
-    U.pic(im, 'stick', x + 8, y + 3, 42, light, 1.0 if ok else .75)
+    U.pic(im, item, x + 8, y + 3, 42, light, 1.0 if ok else .75)
     s = str(need) if ok else f'{have}/{need}'
     T.words(im, x + 112, y + 25, s, 32, WHITE, light, 'm', False, name='build cost')
     if not ok:                                                    # rail C: a white bar = it holds him back
@@ -81,18 +81,30 @@ def cam(p, h=2.2, pitch=19.7, fov=60):
     return 960 + f * x / d, 540 - f * u / d
 
 
-def leanghost(n=24):
-    """a slope of poles on a ridge between two posts: 24 sticks in all"""
-    X0, X1, Z0, Z1, H = 1.0, 3.5, 5.4, 7.0, 1.5
-    th = .05
+def leanghost():
+    """the lean-to as it is in the code (LeanTo.cs, 13 Dec): 2 posts, a ridge, 6 poles, 12 cover branches = 21 pieces"""
+    CX, Z0 = 2.3, 5.4
     o = []
-    for x in (X0, X1):
-        o.append([cam((x - th, 0, Z0)), cam((x + th, 0, Z0)), cam((x + th, H, Z0)), cam((x - th, H, Z0))])
-    o.append([cam((X0 - .1, H, Z0)), cam((X1 + .1, H, Z0)), cam((X1 + .1, H + .1, Z0)), cam((X0 - .1, H + .1, Z0))])
-    for i in range(21):
-        x = X0 + (X1 - X0) * i / 20
-        o.append([cam((x - th, H, Z0)), cam((x + th, H, Z0)), cam((x + th, 0, Z1)), cam((x - th, 0, Z1))])
-    return o[:n]
+
+    def bar(a, b, r, up=False):                                    # a round pole seen as a flat strip
+        a, b = np.array(a, float), np.array(b, float)
+        p, q = np.array(cam(a)), np.array(cam(b))
+        n = np.array([-(q - p)[1], (q - p)[0]]) / max(np.hypot(*(q - p)), 1e-6)
+        k = lambda v: r * 540 / np.tan(np.radians(30)) / v[2]
+        o.append([p + n * k(a), q + n * k(b), q - n * k(b), p - n * k(a)])
+    for x in (-1.1, 1.1):
+        bar((CX + x, 0, Z0), (CX + x, 1.4, Z0), .04)
+    bar((CX - 1.2, 1.44, Z0), (CX + 1.2, 1.44, Z0), .04)
+    top = 1.4 + .08 + .03
+    back = np.sqrt(4 - top ** 2)
+    for i in range(6):
+        x = CX - 1 + 2 * i / 5
+        bar((x, 0, Z0 + back), (x, top * 1.1, Z0 - back * .1), .03)
+    for r in range(4):
+        t = (r + .5) / 4
+        for c in (-.85, 0, .85):
+            bar((CX + c - .5, top * t, Z0 + back * (1 - t)), (CX + c + .5, top * t, Z0 + back * (1 - t)), .02)
+    return o
 
 
 def hollow(im, ps):
@@ -108,6 +120,16 @@ def hollow(im, ps):
     a = np.asarray(im, float)
     im.paste(Image.fromarray((a * (1 - h) + c * h).astype('uint8')))
     return poly(im, ps, None, tuple(int(v) for v in c), 2, .9)
+
+
+def others():
+    """the other pieces that cost something in the game now"""
+    o = []
+    for have, need, it in ((3, 3, 'stick'), (2, 2, 'stick'), (1, 3, 'cobble')):
+        im = Image.new('RGB', (1920, 1080), (150, 156, 162))
+        plate(im, 100, 100, have, need, 'day', it)
+        o.append(im.crop((85, 85, 286, 180)))
+    return strip(o, ['stair', 'ammo box', 'stone slab, 1 of 3'], 10)
 
 
 def fits(im, ps):
@@ -164,9 +186,10 @@ def main():
             ('1  The price by the ghost   (my pick)', full(A['wall_ok']), []),
             ('Wall, 3 sticks', pair('wall_ok', 'wall_lacks', bx((985, 350))), ['True size. Enough: only the price.', 'Not enough: what he has / what it needs, a white bar on top, and the ghost turns grey with a hatch.', 'One short piece of the line for every stick. The empty ones are what he lacks.', 'It is the approved plate of the F prompt, with a stick in place of the key.']),
             ('Floor, 2 sticks', pair('floor_ok', 'floor_lacks', bx((1620, 650))), ['He has 8, or 1.']),
-            ('Lean-to, 24 sticks', strip([A[a].crop((1060, 280, 1700, 660)).resize((535, 318), LS) for a in ('lean_ok', 'lean_lacks')], ['he has enough', 'he lacks some'], 10), ['A little smaller than true size. He has 31, or 14.', 'The shape of the lean-to is my guess: no lean-to of sticks is in the game yet.']), ('', full(A['lean_lacks']), ['The whole screen: 10 sticks short. The item bar shows the same 14.']),
+            ('Lean-to, 24 sticks', strip([A[a].crop((1060, 280, 1700, 660)).resize((535, 318), LS) for a in ('lean_ok', 'lean_lacks')], ['he has enough', 'he lacks some'], 10), ['A little smaller than true size. He has 31, or 14.', 'The shape is the lean-to that is in the code since 13 Dec: 21 real pieces of wood. The price of 24 sticks is newer, so the shape may change.']), ('', full(A['lean_lacks']), ['The whole screen: 10 sticks short. The item bar shows the same 14.']),
+            ('The other pieces with a price', others(), ['True size. Stair 3 sticks, ammo box 2, stone slab 3 stones. A stone slab shows a stone.', 'These are the prices in the game now. The stair is still open with you.']),
             ('The same at night', night.crop((640, 150, 1720, 660)), ['I darkened the day still by hand.']),
-            ('What is wrong in the game now', NO(), ['The ghost stays green when he has no sticks. Only the click says no.', 'So he walks round, finds the place, clicks, and hears no. The grey ghost says it before.', 'Grey with a hatch is your own lock of 2 December for "cannot be built here". Today the game shows red for it.', 'Con: the same grey for a bad place and for too few sticks. The white bar on the plate is what tells them apart.']),
+            ('What is wrong in the game now', NO(), ['The ghost stays green when he has too few sticks. The click says no.', 'When he picks a piece with B, a line of text gives the price and what he has. Then the ghost says yes anyway.', 'So he walks round, finds the place, clicks, and hears no. The grey ghost says it before.', 'Grey with a hatch is a lock of 2 December, from the old factory game, for "cannot be built". Does it still hold? Today the game shows red.', 'Con: the same grey for a bad place and for too few sticks. The white bar on the plate is what tells them apart.']),
             ('2  Always above the item bar', strip([b_ok.crop(bx((960, 880))), b_no.crop(bx((960, 880)))], ['he has enough', 'he lacks some'], 10), ['+ Always in the same place, as in many building games. The middle stays free.', '- His eyes are on the ghost. He has to look down for every piece.', '- Low on the screen it covers his own body.'])]
     N.sheet('1_what_it_costs', 'What it costs, while he places it', 'Pictures only. Real game stills from 19 and 20 Dec with the old body. The green wall ghost is the game\'s own. The floor ghost, the lean-to ghost and every grey ghost are drawn by me.', rows, [])
     base = ['MOCK-UP, not a game screen.']

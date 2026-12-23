@@ -3,6 +3,7 @@
 ![The eight signs](1_the_eight_signs.png)
 
 ## Cons first
+- Fed cold has a snowflake, and so has frostbite. White and good against red and bad must keep them apart.
 - New players will not know the signs. Only the open pack has the names.
 - Wet and oiled are both white, and both about a liquid.
 - The stamina glass now stands in the picture after every sprint, near where he aims.
@@ -11,6 +12,12 @@
 - "Out of breath" is gone. The stamina glass shows it, also on the ground.
 - Frostbite is over as soon as he is warm.
 - Oil wears off after 90 s. Water does not wash it.
+- Fire follows him only when he is oiled.
+
+## Still open
+- **Which states get a sign is not decided.** He decided only the rules above.
+- Fed has two looks, hot and cold. He never has both.
+- A ninth sign, "draws machines", is my proposal in [UI-VEH-1](../ui-veh-1/UI-VEH-1.md).
 
 ## My proposal, not decided
 - A white mark on the glass at 30, only while he is out of breath. He can sprint again when the level is over it.
