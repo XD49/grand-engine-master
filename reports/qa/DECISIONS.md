@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The Watcher's voice = family A. | park-12-12-early (365 add 3), Approval Board card snd-watch-1, relayed by the Lead |
 | State signs hang on a thin rail at the top, layout C, clear of the halo. | lead/MORNING-12-24 item 2, park-12-12-early (365), UI-TOP-3 (`4f98a6bea`) |
 | The wanted line is 8 px. | lead/MORNING-12-24 item 2, park-12-12-early (365), UI-TOP-3 (`4f98a6bea`) |
 | Times on the state signs are a line that gets shorter, not numbers. Replaces "countdown only" of 23 Dec for the signs. | lead/MORNING-12-24 item 2, park-12-12-early (365), UI-TOP-3 (`4f98a6bea`) |
@@ -178,7 +179,6 @@ I read the newest files in full. For older files I read the description and the 
 - The Watcher: "free only when wanted has run down", in one sentence.
 - The Watcher: the two fall rates, 2 a second in full cover and 1 in a blizzard or trees.
 - The Watcher: +10 wanted for a new lock, and 5 s on the lost spot (SYS-WATCH-1).
-- The Watcher's voice: family A, B or C. He has not heard them (SND-WATCH-1).
 - What the lock light costs with a real raid in the pool. Not measured.
 - May a scout find an open camp fire and bring a raid home.
 - Where the sleeper raid sits in the crash world.
