@@ -1,6 +1,6 @@
 # Decision list (QA)
 
-Built from `reports/shared-memory/` at `193934ce8`, 23 Dec 2026. Newest first.
+Built from `reports/shared-memory/` at `722d00f97`, 23 Dec 2026. Newest first.
 The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
@@ -9,10 +9,18 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Only the director changes what he approved. A test, a coder or the Lead never overrides it, not even for a moment in a still. A change is a proposal that needs his yes first. | look-before-sending-stills |
+| No still may show a forced look as the game. Anything forced (sky, fog, light) is written on the still. | look-before-sending-stills |
+| The world dims only while the gaze is on him. It fades in and out and is also the found signal. No permanent day dimming. | the-watcher-idea |
+| The raid keeps coming after the fire is gone. | the-watcher-idea |
+| A blizzard and trees help hide him. Fog alone does not. | the-watcher-idea |
+| He carries two flashbangs at most. | the-watcher-idea |
+| HUD look accepted: the rendered metal of ART-HUD-1, full dirt version. | ui-ammo-and-stamina-picks |
+| The HUD needs alignment: fewer heights, one grid. The injector count looks like an item count. Ten slots stay. | ui-ammo-and-stamina-picks |
 | One character first, then the joined world (climb, crash site, raid), playgrounds beside it. Every new playground has the same player, keys, inventory and UI. Debug on top is fine. | one-body-one-world-first |
 | One UI source. A change shows everywhere at once. Placeholder look until the final look is chosen. | one-body-one-world-first |
 | The core's pulse calls the Watcher, and that starts the raid. After that the core plays no part. | the-watcher-idea |
-| Found = the gaze follows him and the raid goes on. Free = he breaks line of sight, or the wanted level runs down. | the-watcher-idea |
+| Found = the gaze follows him and the raid goes on. Free = the wanted level runs down. ("Breaks line of sight" is dropped in SYS-WATCH-1 version 5; that waits for his yes.) | the-watcher-idea |
 | A raid called at the base still hits the base if he escapes. | the-watcher-idea |
 | Wanted is shown by beam, scouts and sound first. A small plain mark is only the fallback. | the-watcher-idea |
 | Nothing in the game or the HUD may look clean or new (standing verdict). | ui-ammo-and-stamina-picks, art-density-and-stages |
@@ -34,7 +42,7 @@ I read the newest files in full. For older files I read the description and the 
 | Tools may have unreal logic, but they must look serious and cool. Never silly or comic. | realistic-world-free-player |
 | Always create demand. An early material works but falls short on purpose. Wood in a turret is not enough; coal is the answer. | game-concept-12-23 |
 | Carry limit about 500, on Valheim's weight scale (Valheim: 300). It need not be realistic. | inventory-direction-12-16 |
-| HUD look: the full cold tube (B) is superseded. The new look is open. | ui-ammo-and-stamina-picks |
+| HUD look: the full cold tube (B) is superseded. | ui-ammo-and-stamina-picks |
 | No minimap. The full map opens on M only, and it is the CRT radar. | ui-ammo-and-stamina-picks |
 | Pack = places, stacks and a weight limit, like Valheim but generous. Everyday items never feel tight. Only bulk (logs, stone, metal, heavy base parts) hits the limit. | inventory-direction-12-16 |
 | The first engine vehicle comes after the second base. | game-concept-12-23 |
@@ -46,7 +54,7 @@ I read the newest files in full. For older files I read the description and the 
 | Guns fire by themselves only at home, never on a vehicle. | game-concept-12-23 |
 | A wrecked mount leaves the gun unhurt. Each mount costs a core. | game-concept-12-23 |
 | An automatic turret is loaded with fuel and stops when it runs out. Same fuels as the engines. Not a fire close by. | game-concept-12-23 |
-| The layout of the whole screen is approved. | ui-ammo-and-stamina-picks |
+| The layout of the whole screen is approved: what sits where. Its alignment was reopened that night. | ui-ammo-and-stamina-picks |
 | On the wall the camera follows the mouse only. It is never forced behind him. | climb-play-verdict-12-22 |
 | Low things (0.4 to 0.6 m) are cleared by a normal jump. Sprint only on the ground. | climb-play-verdict-12-22 |
 | One weapon system for hand gun, base turret and vehicle mount: same items, slots and mods. | game-concept-12-23 |
@@ -131,6 +139,7 @@ I read the newest files in full. For older files I read the description and the 
 | Frank, cons first, no praise. | always-frank |
 | One point per sentence. | one-point-per-sentence |
 | No build before his yes to the plan. | plan-needs-approval |
+| Every still is shot in the approved look: weather, body and HUD. | look-before-sending-stills |
 | Pictures for every visual choice, one for each item he approves. | cards-need-visuals |
 | No casino words in player text. | hide-casino-words |
 | Low poly. Texture density follows the 64/128 rule of 23 Dec. | ps2-art-style |
@@ -144,9 +153,14 @@ I read the newest files in full. For older files I read the description and the 
 
 ## Open: do not treat as decided
 
-- The HUD look: ART-HUD-1 rendered metal is a try. Full or light is not chosen.
+- The new HUD grid (UI-GRID-1) and the glass bars. A try, waiting for his word.
+- Cold as a second amber bar. The approved life bar of 14 Dec shows cold as ice over the red (exploration-and-cold-pillars).
+- Stamina in glass (B or C). Decided is A, the line.
 - Whether edge parts other than the item bar also stand on the edges. The Lead's reading, shown for his check.
-- SYS-WATCH-1's three questions: raid goes on if the fire is put out, blizzard and trees half hide him, two flashbangs at most.
+- The Watcher: "free only when wanted has run down", in one sentence.
+- The Watcher: the two fall rates, 2 a second in full cover and 1 in a blizzard or trees.
+- The Watcher's light on the ground: about 6 m radius ("might be better"). Its colour: white, yellow or orange.
+- May a scout find an open camp fire and bring a raid home.
 - Where the sleeper raid sits in the crash world.
 - The blue flame: hotter, and hurts machines. His idea, 23 Dec. SYS-ENV-1 section 6a is a proposal.
 - Texture density of creatures and characters, and where "small prop" ends.
