@@ -37,3 +37,5 @@ metadata:
 **12-23 DECIDED (director, after the phone video; corrects the Lead reading):** (1) he was not trying to jump the gap, but the gap jump is still wanted (Space at the edge jumps, walking off climbs down). (2) Leg push: "that whole beat can be removed, go straight to holding the ledge". (3) Push-off: to a neutral pose as fast as possible, not pushed so far; push-off into another ledge would be a FEATURE later, remove it for now ("now it looks like a bug"); he had spammed Space. Ordered from Coder 6.
 
 **12-23 DECIDED (director):** the camera/body whip comes from pressing Space to climb with his back to the wall (walking backward). Fix: "the character should turn around smoothly instead" (still climbs the wall behind him, real blended turn, camera does not whip). Ordered from Coder 5. Also 12-23: gap catch built (a327069d3), second-Play fix 7b06651a2 on the laptop.
+
+**12-23 DECIDED (director):** climb stamina shown as UI option 1A, a thin line beside him ("1A agree. For climbing"); spec reports/ui/ui-night-1/UI-NIGHT-1.md; ordered from Coder 6 with panel sliders; place to be checked in the real behind-the-back camera. Ammo 2A/2B asked next.
