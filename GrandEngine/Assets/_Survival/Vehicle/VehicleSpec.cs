@@ -23,6 +23,11 @@ namespace GE.Survival.Vehicle
         [Tooltip("Brake, as a share of the weight (the grip can be less)")] [Range(0.05f, 1.5f)] public float brake = 0.6f;
         [Tooltip("W let go: how hard it slows by itself, as a share of the weight")] [Range(0f, 0.6f)] public float coast = 0.04f;
 
+        [Header("Engine heat (a running engine draws machines like a fire)")]
+        [Tooltip("Hot, machines notice it from this far, m (a small open fire: 14)")] [Range(0f, 120f)] public float noticeM = 40f;
+        [Tooltip("Running, it is at full heat after this long, s")] [Range(0f, 60f)] public float warmS = 5f;
+        [Tooltip("Off, it is cold again after this long, s")] [Range(0f, 180f)] public float coolS = 20f;
+
         [Header("Turning")]
         [Tooltip("Turn rate when slow, deg/s")] [Range(5f, 200f)] public float turnSlow = 75f;
         [Tooltip("Turn rate at top speed, deg/s")] [Range(2f, 150f)] public float turnFast = 45f;

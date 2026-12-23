@@ -42,8 +42,11 @@ namespace GE.Survival.Fire
         float ShelterAt(Vector2 xz);                        // the drift's own shelter here, 0 open .. 1 full lee (a wall, a rise upwind)
     }
 
-    public sealed class WoodPiece
+    public sealed class WoodPiece : GE.Survival.Core.IHeatSource
     {
+        // VEH-2: burning, it is heat that machines notice (HeatSources), from their own distance for a small fire; the hot place is its nearer end
+        float GE.Survival.Core.IHeatSource.NoticeM => 0f;
+        Vector3 GE.Survival.Core.IHeatSource.HotPlace(Vector3 from) => (A - from).sqrMagnitude < (B - from).sqrMagnitude ? A : B;
         public string Kind; public float Cm, Len; public string Name => WoodFire.NameHook?.Invoke(this) ?? WoodFire.NameOf(Kind); public Vector3 A, B; public WoodSeg[] S; public bool Held; public int Id;
         public bool Fixed; // LEAN-TO 1 (Coder 4): held in a structure by rule (frozen where it was put; the rest rule never moves it)
         internal bool WasHeld; // DRY-1: picking it up shakes the snow off once

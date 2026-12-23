@@ -72,12 +72,12 @@ namespace GE.Survival.Vehicle
 
         void Small()
         {
-            float w = 560f, x = (Screen.width - w) * 0.5f, y = Screen.height - 74f;
+            float w = 700f, x = (Screen.width - w) * 0.5f, y = Screen.height - 74f;
             GUI.Box(new Rect(x, y, w, 64f), GUIContent.none);
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
             string state = (Car.Spinning ? "   NO GRIP" : "") + (Car.Sliding ? "   SLIDING" : "") + (Car.Upright ? "" : "   ON ITS SIDE (R)");
-            GUI.Label(new Rect(x, y + 2f, w, 20f), $"{Spec.name}   {Car.Rb.linearVelocity.magnitude:0.0} m/s   {Car.On}   slope {Car.SlopeDeg:0} deg{state}", st);
-            GUI.Label(new Rect(x, y + 21f, w, 20f), Time.time - noteT < 3f ? Note : Riding ? "W S drive   A D steer   Space brake   E out   R upright   Tab panel" : Near() ? "E get in   R upright   Tab panel" : "walk to the vehicle   Tab panel", st);
+            GUI.Label(new Rect(x, y + 2f, w, 20f), $"{Spec.name}   {Car.Rb.linearVelocity.magnitude:0.0} m/s   {Car.On}   slope {Car.SlopeDeg:0} deg   engine {(Engine.On ? "on" : "OFF")}, machines notice it from {Engine.NoticeM:0} m{state}", st);
+            GUI.Label(new Rect(x, y + 21f, w, 20f), Time.time - noteT < 3f ? Note : Riding ? "W S drive   A D steer   Space brake   T engine   E out   R upright   Tab panel" : Near() ? "E get in   T engine   R upright   Tab panel" : "walk to the vehicle   Tab panel", st);
             GUI.Label(new Rect(x, y + 40f, w, 20f), "PLACEHOLDER hull, stand-in rider pose" + (Tow != null ? ", stand-in sledge" : ""), st);
         }
 
