@@ -175,6 +175,7 @@ I read the newest files in full. For older files I read the description and the 
 - The Watcher: "free only when wanted has run down", in one sentence.
 - The Watcher: the two fall rates, 2 a second in full cover and 1 in a blizzard or trees.
 - The Watcher: +10 wanted for a new lock, and 5 s on the lost spot (SYS-WATCH-1).
+- The Watcher's voice: family A, B or C. He has not heard them (SND-WATCH-1).
 - What the lock light costs with a real raid in the pool. Not measured.
 - May a scout find an open camp fire and bring a raid home.
 - Where the sleeper raid sits in the crash world.
