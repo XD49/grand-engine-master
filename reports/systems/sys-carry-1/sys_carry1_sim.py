@@ -1,35 +1,42 @@
-# SYS-CARRY-1: what a trip brings home. Reads weights.csv. Limit, places, loads and prices are proposals.
+# SYS-CARRY-1: what a trip brings home. Reads weights.csv. Limit, places, loads and prices are proposals. Version 2: a generous pack.
 # From the game: walk in snow about 1.67 m/s; carried load -> speed 10 kg 1, 30 kg .75, 50 kg .5 (MoveSettings load);
 # stamina .045 a kg over 20 a metre (MoveSettings.asset); sledge 15 kg, pull = weight x (.06 + .3 per m of loose snow) (LoopSettings).
 import csv, math, sys
 sys.path.insert(0, "../sys-vehicle-1")
 from sys_vehicle1_sim import sled
 I = {r["id"]: (float(r["weight"]), int(r["stack"])) for r in csv.DictReader(open("weights.csv", encoding="utf-8"))}
-LIMIT, MOST, LOAD, WALK, SNOW, HANDLE = 50, 75, 35, 1.67, .2, 5      # HANDLE: s to pick up or put down one load
+LIMIT, MOST, PLACES, LOAD, WALK, SNOW, HANDLE = 100, 150, 40, 35, 1.67, .2, 5      # HANDLE: s to pick up or put down one load
+ON = {"rifle", "axe", "clothes", "coat", "pickaxe"}                # worn, or in the two gun places and the tool place: no weight
 def wt(k): return sum(I[i][0] * n for i, n in k.items())
 def places(k): return sum(math.ceil(n / I[i][1]) for i, n in k.items())
+def add(*ks): return {i: sum(k.get(i, 0) for k in ks) for i in {i for k in ks for i in k}}
 def share(kg): return 1 if kg <= 10 else 1 - (kg - 10) * .0125 if kg <= 50 else .5
-KIT = dict(rifle=1, axe=1, rifle_mag=6, injector=2, tin=1, matches=10, clothes=1)
+KIT = dict(rifle_mag=6, injector=2, tin=1, matches=10)
 FREE = LIMIT - wt(KIT)
 pull = lambda loads: (15 + LOAD * loads) * (.06 + .3 * SNOW)
 def trip(m, out, home, loads): return m / out + m / home + 2 * HANDLE * loads
 def show(nm, m, trips, out, home, loads):
-    t = trips * trip(m, out, home, loads); print("   %-26s %2d trips, %5.1f min, %.1f game days" % (nm, trips, t / 60, t / 1200))
+    t = trips * trip(m, out, home, loads); print("   %-28s %2d trips, %5.1f min, %.1f game days" % (nm, trips, t / 60, t / 1200))
+def fill(nm, k, extra=0): print("%-34s weight %5.1f of %d (%.0f%%), places %d of 30 or 40" % (nm, wt(k), LIMIT, 100 * wt(k) / LIMIT, places(k) + extra))
 if __name__ == "__main__":
-    print("kit %.1f, free %.1f; places in the kit without worn clothes %d" % (wt(KIT), FREE, places(KIT) - 1))
-    prep = dict(tin=3, bar=10, matches=10, flare=5, flashbang=5, kindling=20, stick=20); print("extra for a long trip %.1f, %d places" % (wt(prep), places(prep)))
-    print("free pack holds: %d sticks = %.1f logs split; sledge with 4 logs = 32 sticks; 4 crates = %d sticks" % (FREE / .5, FREE / .5 / 8, 4 * LOAD / .5))
-    print("speed: log in arms %.2f, sledge full %.2f (pull %.1f), stamina a metre %.2f / %.2f" % (WALK * share(35), WALK * share(pull(4)), pull(4), max(0, 35 - 20) * .045, max(0, pull(4) - 20) * .045))
+    HANDS = 3                                                        # two guns and a tool stand in the bar: places, no weight
+    prep = dict(tin=3, bar=10, matches=10, flare=5, flashbang=5, kindling=20, stick=20)
+    small = dict(powder=16, component=10, shotgun=1, shotgun_shells=4, mod=2, coat=1, scrap_cloth=8, tin=3, bar=4, flare=3)
+    small2 = dict(powder=16, component=10, pistol=1, pistol_mag=4, mod=2, coat=1, scrap_cloth=8, tin=3, bar=4, blanket=1, core=1, officer=1, coal=5)
+    first = dict(stick=40, kindling=20, cobble=10, reeds=6, tin=2, bar=3, scrap_cloth=8, component=10, powder=5, flare=1, blanket=1, coat=1, metal=8)
+    print("kit %.1f, free %.1f" % (wt(KIT), FREE))
+    fill("first day", add(KIT, first), HANDS); fill("long trip + one wreck, no metal", add(KIT, prep, small), HANDS); fill("... + a second wreck, no metal", add(KIT, prep, small, small2), HANDS)
+    left = LIMIT - wt(add(KIT, prep, small)); print("   after one wreck, room for %.0f metal" % (left // I["metal"][0]))
+    for L0 in (50, 60, 80, 100, 120): print("   limit %3d: one wreck fills %.0f%%, two %.0f%%, sledge carries %.1f x the free pack" % (L0, 100 * wt(add(KIT, prep, small)) / L0, 100 * wt(add(KIT, prep, small, small2)) / L0, 140 / (L0 - wt(KIT))))
+    print("free pack: %d sticks, %d metal, %d stone; a crate %d sticks, %d metal, %d stone" % (tuple(FREE // I[i][0] for i in ("stick", "metal", "stone")) + tuple(LOAD // I[i][0] for i in ("stick", "metal", "stone"))))
     A, S, O = WALK * share(35), WALK * share(pull(4)), WALK * .6
-    print("crash night: 6 pieces, 7 m away"); show("one piece a trip", 7, 6, WALK, WALK, .5); show("all at once", 7, 1, WALK, WALK, 3)
     print("first tree: 8 logs, 130 m"); show("arms", 130, 8, WALK, A, 1); show("sledge", 130, 2, WALK, S, 4)
-    loot = dict(metal=50, powder=16, component=10, shotgun=1, shotgun_shells=4, mod=2, coat=1, scrap_cloth=8, tin=3, bar=4, flare=3)
-    L = wt(loot); print("wreck loot 600 m: %.1f weight, %d places" % (L, places(loot)))
-    show("pack", 600, math.ceil(L / FREE), WALK, WALK, 0); show("pack, over the limit to 75", 600, math.ceil(L / (FREE + 25)), WALK, O, 0)
-    show("pack and a crate in arms", 600, math.ceil(L / (FREE + LOAD)), WALK, A, 1); show("sledge and pack", 600, math.ceil(L / (FREE + 4 * LOAD)), WALK, S, 3)
-    print("   if there were no top at 75: one slow trip %.1f min" % (trip(600, WALK, O, 0) / 60))
-    N = 20 * 4; inp = int((FREE - 3) // 5); c = LOAD // 5; print("stone wall 10 x 2 m: %d blocks, %d weight, 800 m; pack holds %d, a crate %d" % (N, N * 5, inp, c))
-    show("pack", 800, math.ceil(N / inp), WALK, WALK, 0); show("pack and a crate in arms", 800, math.ceil(N / (inp + c)), WALK, A, 1); show("sledge and pack", 800, math.ceil(N / (inp + 4 * c)), WALK, S, 4)
-    M = 335; e, l, w = sled(4, M, loose=SNOW), sled(4, M + 140, loose=SNOW), sled(4, M + 140, 155, SNOW); print("   sled speeds empty %.1f loaded %.1f towing %.1f; towing 1 empty %.1f" % (e, l, w, sled(4, M, 15, SNOW)))
-    show("motor sled", 800, math.ceil(N / (inp + 4 * c)), e, l, 4); show("motor sled towing sledge", 800, math.ceil(N / (inp + 8 * c)), sled(4, M, 15, SNOW), w, 8); show("crawler", 800, math.ceil(N / (inp + 12 * c)), 4, 4, 12)
-    print("carry: pack %d, free %.0f, sledge %d, sled+sledge %d, crawler %d" % (LIMIT, FREE, 4 * LOAD, 8 * LOAD, 12 * LOAD))
+    METAL = 40; L = wt(small) + METAL * I["metal"][0]; print("wreck loot 600 m: small %.1f, with %d metal %.1f" % (wt(small), METAL, L))
+    show("pack", 600, math.ceil(L / FREE), WALK, WALK, 0); show("pack, over the limit to 150", 600, math.ceil(L / (FREE + MOST - LIMIT)), WALK, O, 0)
+    show("pack and a crate in arms", 600, math.ceil(L / (FREE + LOAD)), WALK, A, 1); n = math.ceil((L - FREE) / 32); show("sledge and pack, %d crates" % n, 600, 1 if n <= 4 else 2, WALK, WALK * share(pull(n)), n)
+    N, w = 20 * 3, I["stone"][0]; inp, c = int(FREE // w), int(LOAD // w)
+    for m in (300, 800):
+        print("stone wall 10 x 2 m: %d blocks, %d weight, %d m; pack holds %d, a crate %d" % (N, N * w, m, inp, c))
+        show("pack", m, math.ceil(N / inp), WALK, WALK, 0); show("pack and a crate in arms", m, math.ceil(N / (inp + c)), WALK, A, 1); show("sledge and pack", m, math.ceil(N / (inp + 4 * c)), WALK, S, 4)
+        M = 335; e, l, t = sled(4, M, loose=SNOW), sled(4, M + 140, loose=SNOW), sled(4, M + 140, 155, SNOW)
+        show("motor sled", m, math.ceil(N / (inp + 4 * c)), e, l, 4); show("motor sled towing sledge", m, math.ceil(N / (inp + 8 * c)), sled(4, M, 15, SNOW), t, 8); show("crawler", m, math.ceil(N / (inp + 12 * c)), 4, 4, 12)
