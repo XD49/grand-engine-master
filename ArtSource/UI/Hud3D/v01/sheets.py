@@ -18,7 +18,7 @@ sheet("1_drawn_against_rendered", "HUD hardware: drawn, then rendered", "A try, 
     + [(t, fit(o(k+"_day"))) for k, t in KS] + [("Item bar, 1.5 x: "+t, fit(o(k+"_day").crop((575, 900 if k == "D" else 980, 1295, 1000 if k == "D" else 1080)))) for k, t in KS]
     + [("Right corner, 2 x: "+t, o(k+"_day").crop((1420, 815, 1920, 1060)).resize((1000, 490), Image.LANCZOS)) for k, t in KS] + [("Left corner, 2 x: "+t, o(k+"_day").crop((20, 895, 540, 1055)).resize((1040, 320), Image.LANCZOS)) for k, t in KS])
 sheet("2_four_lights", "The four stills", "White day, blizzard (drawn by the UI Designer), fire at night, dark night.", [(f"{n}: {t}", fit(o(f"{k}_{l}"))) for l, n in C.F.LIGHTS for k, t in KS[1:]])
-sheet("3_pack_map_climb_prompt", "Pack, map, climbing, picking up", "Same places as UI-FRAME-1.", [(f"{n}: {t}", fit(o(f"{k}_{f}"))) for f, n in (("pack", "Pack"), ("map", "Map on M")) for k, t in KS] + [(f"Climbing, then picking up: {t}", pair(o(k+"_climb").crop((760, 500, 1294, 800)), o(k+"_pick").crop((913, 430, 1447, 730)))) for k, t in KS])
+sheet("3_pack_map_climb_prompt", "Pack, map, climbing, picking up", "Same places as UI-FRAME-1, except the item bar, now on the bottom edge.", [(f"{n}: {t}", fit(o(f"{k}_{f}"))) for f, n in (("pack", "Pack"), ("map", "Map on M")) for k, t in KS] + [(f"Climbing, then picking up: {t}", pair(o(k+"_climb").crop((760, 500, 1294, 800)), o(k+"_pick").crop((913, 430, 1447, 730)))) for k, t in KS])
 rows = C.F.ROWS; W = 1080; im = Image.new("RGB", (W, 90+74*len(rows)), (28, 31, 37)); d = ImageDraw.Draw(im)
 for i, (_, n) in enumerate(C.F.LIGHTS): d.text((440+i*170, 44), {"night by a fire": "fire"}.get(n, n), font=F_(30), fill=(236, 240, 245), anchor="mm")
 for j, r in enumerate(rows):
