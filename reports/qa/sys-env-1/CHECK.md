@@ -1,5 +1,19 @@
 # Check: SYS-ENV-1
 
+## 24 December: the ice change, `7fbbd51ce`
+
+**PASS WITH NOTES.** The 8 m patch is marked on the page and on the sheet as changed since the approval. It still needs the director's yes.
+
+Checked: the changed lines, the sheet, and the test files on `survival/env-1` (`07e432d09`). All the test numbers match.
+
+1. **The bad side is told only for one machine.** By the same sum, two players within 4 m of each other break a 6 cm edge (160 kg on 126). Co-op is planned (`coop-plan`).
+2. **A loaded sled uses 120 of the 126 kg at that edge.** Anything beside it or towed behind it now breaks the ice. The page still says it crosses.
+3. **All of this is for a 6 cm edge. The game has 7.5 cm today** (line 95). That holds 197 kg, so today neither case breaks. The page does not say it.
+
+## 23 December: the blue flame and the rest, `ffbd20a5e`
+
+The blue flame has since been parked by the director as an idea for later.
+
 **PASS WITH NOTES.** All round-four points are fixed. The blue flame is honestly marked as a proposal, but on its own numbers "it wins the fight without him" is a real risk, and the brakes on the page do not remove it.
 
 Checked: `reports/systems/sys-env-1/` at `ffbd20a5e`, page and sheet. I ran `sums.py` again. All numbers match.

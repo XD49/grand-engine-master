@@ -182,14 +182,15 @@ I read the newest files in full. For older files I read the description and the 
 - Verdict on the textured crash props (park-12-12-early, update 354).
 - Food details he was not asked about: eating time, heating time, injector crafting, berries.
 - The top step: hanging monorail instead of the ground train approved on 5 Dec (game-concept-12-23: "idea").
-- The vehicle and turret rules he was never asked about: 22 are listed in SYS-VEHICLE-1, section 9.
+- The vehicle and turret rules he was never asked about: 23 are listed in SYS-VEHICLE-1, section 9, and sorted in VEHICLE-QUESTIONS-1.
+- Weights on ice add up over 8 m. He approved 2 m. Marked in SYS-ENV-1 as changed since the approval.
 - What each item weighs (SYS-CARRY-1).
 - Whether his body weight and heavy movement may be loosened. The Lead reads the liked feel as staying (realistic-world-free-player: "do not loosen them without asking").
 - Gun mod sequence, gun building from parts, leagues, swarm boss.
 
 ## Records that clash
 
-- Day length is settled at 30 minutes. SYS-ENV-1, SYS-CARRY-1 and the turret sums in SYS-VEHICLE-1 were worked out at 20.
+- Settled: day length is 30 minutes. SYS-ENV-1, SYS-CARRY-1 and SYS-VEHICLE-1 all use it since `fc4ff3860`.
 - `reports/Studio - Locked.md` stops at 8 December. The stale lines are in `reports/qa/locks-stale/LIST.md`.
 - `food-and-healing-system` still puts the injector square bottom left. `ui-ammo-and-stamina-picks` is later and puts it on the right. The Lead confirmed the right side on 23 Dec.
 - The description line of `ui-ammo-and-stamina-picks` still names 2A and the glowing line. Its own text replaces them.
