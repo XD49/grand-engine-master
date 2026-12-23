@@ -1,5 +1,5 @@
 import math
-src=open("../sys-food-2/make_sheet.py",encoding="utf-8").read(); exec(src[:src.index("def tin(")].replace("H=3900","H=5200"))
+src=open("../sys-food-2/make_sheet.py",encoding="utf-8").read(); exec(src[:src.index("def tin(")].replace("H=3900","H=6600"))
 def W2(x,y,r,c=GREY): E(x-r,y-r,x+r,y+r,c)
 def logs(x,y,n,r=11):
     for i in range(n): row=0 if i<(n+1)//2 else 1; k=i if row==0 else i-(n+1)//2; cx=x+k*(2*r+2)+row*(r+1); cy=y-row*(2*r-2); W2(cx,cy,r,(150,108,72)); W2(cx,cy,r*.5,(205,164,120))
@@ -43,6 +43,21 @@ for h,c,ls in (("Same",COLD,("Levels 1-8 and five rarities.","Every module gives
     for i,t in enumerate(ls): W2(66,y+80+i*42,5,c); T(86,y+60+i*42,t,28)
     y+=78+len(ls)*42
 y+=18
+def gun(x,y,c=WARM): R(x,y,x+64,y+13,c,3); R(x+60,y+3,x+104,y+9,c,2); L([(x+6,y+8),(x-14,y+18)],9,c); L([(x+34,y+12),(x+30,y+32)],8,c)
+def man(x,y): W2(x+60,y+12,13,INK); L([(x+60,y+30),(x+58,y+66)],22,INK); L([(x+56,y+66),(x+44,y+104)],10,INK); L([(x+60,y+66),(x+74,y+104)],10,INK); gun(x+72,y+34)
+def tur(x,y): L([(x+96,y+52),(x+96,y+82)],14,GREY); L([(x+96,y+78),(x+56,y+104)],9,GREY); L([(x+96,y+78),(x+136,y+104)],9,GREY); R(x+74,y+42,x+120,y+56,GREY,4); gun(x+66,y+28)
+def vgun(x,y): msled(x,y+12); L([(x+70,y+52),(x+70,y+34)],8,GREY); gun(x+42,y+20)
+T(40,y,"One gun, three places",38,WARM,True); y+=52
+y=P(40,y,"Decided: the same gun moves between all three. The rules below are proposals.",28,1000,DIM)+10
+for fn,h,ls in ((man,"In his hands",("Full speed. Two guns at most.",)),
+(tur,"Turret at home",("Held by a player: full speed, no kick.","By itself: a quarter speed, turns slowly, and needs a fire close by.")),
+(vgun,"On a vehicle",("The driver shoots straight ahead, a passenger all round.","It never fires by itself."))):
+    R(30,y,1050,y+186,TILE); fn(56,y+38); T(310,y+12,h,32,INK,True); q=y+58
+    for t in ls: q=P(310,q,t,27,710)+4
+    y+=198
+R(30,y,1050,y+190,TILE); T(56,y+12,"The risk",32,RED,True)
+q=P(56,y+58,"A strong gun could win the siege for him. So each mount costs a rare core.",28,960)
+P(56,q+6,"If a mount is wrecked, the gun lies there unhurt.",28,960); y+=216
 def bars(title,note,rows,full):
     global y
     T(40,y,title,34,INK,True); y+=48
@@ -67,6 +82,6 @@ for h,t in (("Hauling","Today the sledge takes only logs. It must take any heavy
     R(30,y,1050,y+106,TILE); T(56,y+32,h,32,COLD,True); P(250,y+18,t,27,780); y+=118
 y=P(40,y+4,"Before all that: a plain grey sled to drive in the real world. Does the map feel right at that speed?",28,1000,INK,True)+24
 T(40,y,"To decide",38,WARM,True); y+=56
-for q,a in (("1. First engine vehicle only after the second base?","Yes. He should walk that road first."),("2. Does it burn the same logs as his fires?","Yes. Every trip then costs warmth at home."),("3. Modules never add speed?","Yes. Speed would skip the cold and the map."),("4. A broken vehicle waits where it stopped?","Yes. Fetching it is a trip of its own."),("5. Sleep in the crawler, but no crafting in it?","Yes. A night burns 8 of its 12 logs.")):
+for q,a in (("1. First engine vehicle only after the second base?","Yes. He should walk that road first."),("2. Does it burn the same logs as his fires?","Yes. Every trip then costs warmth at home."),("3. Modules never add speed?","Yes. Speed would skip the cold and the map."),("4. A broken vehicle waits where it stopped?","Yes. Fetching it is a trip of its own."),("5. Sleep in the crawler, but no crafting in it?","Yes. A night burns 8 of its 12 logs."),("6. A turret by itself fires at a quarter speed?","Yes. He stays the best gunner."),("7. No gun fires by itself on a vehicle?","Yes. Driving and shooting stay two jobs."),("8. A wrecked mount leaves the gun unhurt?","Yes. Only the mount is lost.")):
     T(40,y,q,30,INK,True); T(40,y+40,"My answer: "+a[0].lower()+a[1:],28,DIM); y+=92
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-VEHICLE-1_sheet.png"); print(y,H)
