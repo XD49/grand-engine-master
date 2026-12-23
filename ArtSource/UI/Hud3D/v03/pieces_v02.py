@@ -1,0 +1,1 @@
+import importlib.util as U, os, sys; _d = os.path.dirname(os.path.abspath(__file__))+"/../v02"; sys.path.append(_d); _s = U.spec_from_file_location("hud_v02_pieces", _d+"/pieces.py"); _m = U.module_from_spec(_s); _s.loader.exec_module(_m); well, corner, panel = _m.well, _m.corner, _m.panel

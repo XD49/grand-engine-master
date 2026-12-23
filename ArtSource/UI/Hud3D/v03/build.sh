@@ -1,0 +1,2 @@
+# bash build.sh <scratch folder> [piece names]: model, render, export, compose.  sheets.py comes after and needs ART-HUD-1's F_*.png in the same folder.  About 5 min for everything
+set -e -o pipefail; S=$1; shift; rm -rf $S/h3 $S/r3; python pieces.py $S/h3 "$@"; "/c/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup -P ../v02/render_hud.py -- $S/h3 $S/r3 2>&1 | { grep -E "Error|line [0-9]+," || true; }; python finish.py $S/r3; python make_screens.py $S
