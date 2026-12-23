@@ -14,6 +14,7 @@ Decided by the director on 24 December: layout C, wanted line 8 px, times as a l
 
 - **Not tried in Unity.** I built the top again from these sprites and numbers in Python. It matches UI-TOP-4. The halo formula has never run as a shader.
 - **The shade behind the wanted line is my pick, not decided.** The other way is a steel gutter. Keep the shade as one part, so it can be swapped.
+- **If the gutter is picked:** its metal is `steeltex(300, 160, 4)`, one picture pixel per screen pixel at 1080p. It is 19 px wide round the line. The inner 13 px are darkened to 0.42, and a lighter rim runs along both edges. The exact numbers are in `tools/ui-mockups/ui_top_4.py`, under `MODE[0] == 'steel'`.
 - **The list of eight signs is not decided** (SYS-STATE-1). Build from a list, so a sign can be added or cut.
 - **"The Watcher is blind" is redrawn.** He saw the broken pieces in UI-TOP-2. The darker shade round them is new.
 - **Some values have no giver yet:** wanted, locked on, blind, oiled, burning. A value nobody gives is not drawn, as in your plan.
@@ -68,7 +69,7 @@ From back to front:
 | 4 | 11 and over | blizzard, 15 |
 
 - Use `OpenWindMs`, the wind without shelter.
-- When the sign "sheltered" is on, use the `_lee` sprites. The tooth and the blocks are all grey then. Their number still shows the wind in the open.
+- When the sign "sheltered" is on, use the `_lee` sprites. The tooth and the blocks are all grey then. Their number still shows the wind in the open. **Corrected 24 Dec:** case 8 in `2_cases.png` showed them white by mistake. Pictures in `ui-top-4` and `ui-signs-1` with all eight signs still do. The text is right.
 - Go down a step only 0.5 m/s under the line, so it does not flicker.
 
 ## 2. The signs and the rail

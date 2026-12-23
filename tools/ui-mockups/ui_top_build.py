@@ -268,7 +268,7 @@ def cases():
          ('Wanted 35, locked on: rays, brighter line, darker world', dict(states=['load'], left={}, level=.35)),
          ('Wanted 100, locked on, frostbite and burning', dict(states=['burn', 'frost', 'wet'], left={}, level=1.0)),
          ('The Watcher is blind (new: first shown here)', dict(states=['fed'], left=dict(fed=.8), level=None, locked=False, isblind=True)),
-         ('All eight, dark night, wanted 60, not locked on', dict(states=EIGHT, left=LEFT, level=.6, locked=False, s='dark', wind=(180, 4, 1)))]
+         ('All eight, dark night, wanted 60, not locked on. Shelter: grey wind', dict(states=EIGHT, left=LEFT, level=.6, locked=False, s='dark', wind=(180, 4, 0)))]
     w, h, r = 1200, 340, 460
     o = Image.new('RGB', (w * 2 + 20, 90 + r * 4 - 40), (20, 21, 26))
     d = ImageDraw.Draw(o)
