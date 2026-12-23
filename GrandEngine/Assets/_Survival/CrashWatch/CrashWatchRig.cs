@@ -172,7 +172,7 @@ namespace GE.Survival.CrashWatch
             // the night scene laid its start (first frame, a restart, a new seed): lay mine over it
             if (laidW != fire.W || laidRestarts != ns.Restarts) { laidW = fire.W; laidRestarts = ns.Restarts; LayStart(); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
-            HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick();
+            HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
 
@@ -355,6 +355,51 @@ namespace GE.Survival.CrashWatch
                 foreach (var p in FireWood[i]) for (int k = 0; k < p.S.Length; k++) { var g = p.S[k]; if (g.S != SegState.Burning) continue; g.S = SegState.Ember; g.Kg = Mathf.Min(g.Kg, fire.W.Set.emberShare * g.Kg0); p.S[k] = g; any = true; } // down to its glowing share, so the fire's own rule keeps it an ember
                 if (any) FiresHeld++;
             }
+        }
+        // CW-19 (Lead 12-23: "every piece lands on the fire on every seed"): the hand let a fed lath go 3 cm over the bare floor beside the hot
+        // wood, and the hull floor falls up to 43 cm per metre, so the round lath rolled 60-140 cm off while the game said "on the fire".
+        // A piece the game has just counted as fed is laid level across the hot wood under the crosshair and frozen there (the wood's own rest
+        // rule moves it on when what holds it burns away)
+        readonly List<WoodPiece> handsWere = new List<WoodPiece>(); int fedWas; public int FeedsLaid { get; private set; } public float FeedGapM { get; private set; } = -1f;
+        readonly List<(Vector3 a, Vector3 b, float r, WoodPiece p)> hotSegs = new List<(Vector3, Vector3, float, WoodPiece)>();
+        void FeedTick()
+        {
+            if (S.feedLays && CrashLaid && fire.Fed > fedWas)
+                foreach (var p in handsWere) if (!fire.Hands.Contains(p) && fire.W.Pieces.Contains(p)) LayOnFire(p);
+            fedWas = fire.Fed; handsWere.Clear(); handsWere.AddRange(fire.Hands);
+        }
+        bool LayOnFire(WoodPiece p)
+        {
+            var aim = fire.AimPoint; float near = float.MaxValue; Vector3 at = aim; hotSegs.Clear();
+            foreach (var o in fire.W.Pieces)
+            {
+                if (o == p || o.Held) continue;
+                for (int i = 0; i < o.S.Length; i++)
+                {
+                    if (o.S[i].S != SegState.Burning && o.S[i].S != SegState.Ember) continue;
+                    WoodFire.SegEnds(o, i, out var a, out var b); hotSegs.Add((a, b, o.R, o)); float d = Flat((a + b) * 0.5f - aim).magnitude; if (d < near) { near = d; at = (a + b) * 0.5f; }
+                }
+            }
+            if (near > S.feedOnM) return false;
+            hotSegs.RemoveAll(h => Flat((h.a + h.b) * 0.5f - at).magnitude > 1f);
+            var feet = one.Valley.Player.transform.position; var held = Flat(p.B - p.A); float r = WoodFireRig.VisR(p), sure = fire.W.Set.sureGapM, best = float.MaxValue, gapB = 9f; Vector3 bAt = at, bDir = Vector3.right;
+            foreach (var h in hotSegs)
+            {
+                var c = (h.a + h.b) * 0.5f; if (Flat(c - at).magnitude > 0.35f) continue;
+                for (int k = 0; k < 12; k++)
+                {
+                    var dir = Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward; var a = c - dir * (p.Len * 0.5f); var b = c + dir * (p.Len * 0.5f); a.y = b.y = fire.RestY(a, b, r, p);
+                    float gap = 9f; int touch = 0; foreach (var q in hotSegs) { WoodFire.Closest(q.a, q.b, a, b, out var c1, out var c2); float g = Mathf.Max(0f, (c2 - c1).magnitude - q.r - p.R); gap = Mathf.Min(gap, g); if (g <= sure) touch++; }
+                    // it touches hot wood; as much of it as can be; low (along the slope's level line, not one end in the air); its ends off his feet; near the way he holds it
+                    float score = (gap > sure ? 10f + gap * 10f : 0f) - 0.05f * Mathf.Min(touch, 6) + Mathf.Max(0f, a.y - c.y) + (held.sqrMagnitude > 1e-4f ? 0.1f * Vector3.Angle(dir, Vector3.Dot(dir, held) < 0f ? -held : held) / 90f : 0f);
+                    WoodFire.Closest(a, b, feet, feet + Vector3.up * 0.01f, out var e1, out _); score += Mathf.Max(0f, 0.7f - Flat(e1 - feet).magnitude);
+                    if (score < best) { best = score; bAt = c; bDir = dir; gapB = gap; }
+                }
+            }
+            if (best == float.MaxValue) return false;
+            fire.PlaceAt(p, bAt, bDir, false); var t = fire.TwinOf(p);
+            if (t != null) { t.Thaw(); var rot = Quaternion.FromToRotation(Vector3.up, p.B - p.A); var mid = (p.A + p.B) * 0.5f; t.transform.SetPositionAndRotation(mid, rot); if (t.Body) { t.Body.position = mid; t.Body.rotation = rot; } t.Freeze(); } // the hand's own twin of it: the same place, still
+            FeedsLaid++; FeedGapM = gapB; Debug.Log($"CW feed: the {p.Name} laid across the hot wood, {gapB * 100f:0.0} cm between them, crosshair {near * 100f:0} cm from hot wood"); return true;
         }
         // probe only (never in play): -cwF7 <m> lays F7 this far from the hull fire, on the line it lies on, for the Lead's question
         static float ProbeF7M { get { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-cwF7"); return i >= 0 && i + 1 < a.Length && float.TryParse(a[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f) ? f : -1f; } }
