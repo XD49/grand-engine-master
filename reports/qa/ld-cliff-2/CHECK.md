@@ -1,5 +1,14 @@
 # Check: LD-CLIFF-2, what the cliff line must change to fit Art's kit
 
+**PASS.** Fourth version (`e5181f353`). All three notes below are worked in, on the page and in the picture.
+
+- The widths, the offsets and the snow limit match what I measured and tested.
+- One thing is not mine: "it runs back about 8 m" is the Level Designer's own number. I measured the notch in the rock, not how far the ground must run back.
+
+---
+
+## Older check: LD-CLIFF-2, what the cliff line must change to fit Art's kit
+
 **PASS WITH NOTES.** Third version (`dae27d9b4`). It agrees with Art's new pieces now, except for one width.
 
 Checked: the page, the new picture and the changed drawing script. I measured the notch in Art's models `Hand_A3` and `Hand_B3`.
