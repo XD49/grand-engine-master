@@ -2,6 +2,11 @@
 
 **A try, not decided.** These are pictures only. Nothing is built, and nothing was seen in motion.
 
+**Fixed after the check (`reports/qa/ui-frame-1/CHECK.md`):**
+- The log is out of the item bar. A log is hauled, never carried in the pack. Slot 5 is now a cobble.
+- Matches, stick and kindling now have three different shapes: a box, one stick, a tied bundle. Sheet 2 shows them side by side at true size.
+- Every stand-in picture has an orange corner on every sheet. The corner is a note, not part of the screen.
+
 | Page | What it shows |
 |---|---|
 | `1_every_part.png` | The approved bar it copies, then every part in metal, with the contrast table |
@@ -15,8 +20,10 @@
 - Grey steel on a grey world can look dull.
 - The names are gone from the slots. The picture must do the job alone.
 - Stick, axe and rifle are long and thin, so they are small in a square.
-- Kindling and stick are both pale wood. They can be mixed up.
-- White numbers on metal are weaker than on black glass. They pass, but the key number passes by a hair: 4.6 on snow, and the limit is 4.5.
+- Matches show as a box, so one match and a full box look the same. Only the number tells.
+- White numbers on metal are weaker than on black glass. They pass, but the key number fell from 10.3 to 5.3 on snow. The limit is 4.5.
+- At night the metal is a quarter darker, the life bar too. The approved bar was never dimmed.
+- The injector is hard to read while it waits: it is dim, and its count covers part of it.
 - Each new item needs a model before it can have a picture.
 
 ## 1. The bar it copies
@@ -49,21 +56,22 @@ My rule: glass only for a number that changes while he fights or waits.
 
 | Item | Where the picture comes from |
 |---|---|
-| Axe, log, stick, food tin, bench | Our real models |
-| Rifle, kindling | The grey boxes the game shows now |
+| Axe, stick, food tin, bench | Our real models |
+| Rifle | The grey boxes the game shows now |
+| Kindling | The shape the game draws, made shorter. The cord round it is mine |
 | Coat | Cut off one of our body models. There is no coat model of its own |
-| Injector, flare, match, flake, cobble | **No model. My stand-ins** |
+| Injector, flare, matches, flake, cobble | **No model. My stand-ins** |
 
 **How they would be made**
 - One small scene with a fixed camera, a fixed light and a clear back.
 - Each model goes in, and a 276 px picture comes out. That is 4 times the slot, for big screens.
-- Long things always lie from bottom left to top right.
-- Then 40% of the colour is taken out, and dark things are made brighter.
+- One long thing lies from bottom left to top right. Bundles and boxes lie flat.
+- Then 40% of the colour is taken out, dark things are made brighter, and very pale things a little darker.
 - When a model changes, the same script makes the new picture: `tools/ui-mockups/ui_frame_1_items.py`.
 
 **What I changed on the real models, for the picture only**
 - The axe handle is 1.6 times thicker and its head 1.5 times bigger.
-- The sticks are 1.5 times thicker.
+- The stick is 2.6 times thicker.
 - Without this they nearly vanish at true size.
 
 **The slot**
@@ -92,13 +100,13 @@ Before is the full glass look of UI-TUBE-1. Both are measured the same way.
 | Countdown | 5.4 → 10.2 | 5.4 → 10.2 | 11.5 → 11.4 | 10.3 → 10.7 | 4.5 |
 | Injectors | 14.0 → 14.8 | 14.0 → 14.8 | 14.6 → 14.8 | 13.0 → 13.3 | 4.5 |
 | Spare magazines | 13.5 → 8.9 | 13.4 → 8.9 | 13.9 → 10.1 | 12.8 → 9.8 | 4.5 |
-| Item count | 5.7 → 4.9 | 5.7 → 4.9 | 5.9 → 6.1 | 5.6 → 6.4 | 4.5 |
-| Key number | 10.3 → 4.6 | 10.3 → 4.6 | 10.8 → 5.7 | 9.6 → 6.0 | 4.5 |
+| Item count | 5.7 → 5.3 | 5.7 → 5.3 | 5.9 → 6.6 | 5.6 → 6.8 | 4.5 |
+| Key number | 10.3 → 5.3 | 10.3 → 5.3 | 10.8 → 6.5 | 9.6 → 6.7 | 4.5 |
 | Weakest picture | 4.7 | 4.7 | 4.0 | 3.4 | 3 |
 
-- Everything measured passes.
+- Everything measured passes. The orange corners were off while I measured.
 - My first try failed on item count, key number and pictures. I darkened the slots, put a wider dark edge round the numbers and brightened the pictures.
-- The picture row is kind to itself: it measures the brightest third of the picture, not all of it.
+- The picture row is kind to itself: it measures the brightest third of the picture, not all of it. So it does not prove that a picture is recognised.
 - Not measured: the injector picture while it waits, which is dim on purpose, the state list, the prompt and the marks on the map.
 
 ## What is real and what is drawn

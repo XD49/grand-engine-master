@@ -133,6 +133,10 @@ def picture(name, q, flip=False):
             if b[-len(b) // 3:].mean() >= .34:
                 break
             c = np.clip(c * 1.09 + 3, 0, 236)
+        for _ in range(12):                          # and a pale one is held down, so the count over it stays clear
+            if L.lum(c)[al > .9].mean() <= .36:
+                break
+            c = c * .95
         _pic[name, q, flip] = np.clip(c, 0, 236), al
     return _pic[name, q, flip]
 
@@ -147,6 +151,17 @@ def place(im, name, x, y, q, light, flip=False, faint=1.0):
 
 
 # ---------------------------------------------------------------- the parts, at the approved places
+STAND = {'injector', 'flare', 'match', 'flake', 'cobble', 'coat'}     # no model of their own
+MARK = [True]
+
+
+def standin(im, name, x, y, q):
+    """an orange corner on the SHEET, not a part of the HUD: this picture is a stand-in"""
+    if MARK[0] and name in STAND:
+        k = max(13, q // 5)
+        ImageDraw.Draw(im).polygon([(x + q - k, y), (x + q - 1, y), (x + q - 1, y + k - 1)], fill=(240, 150, 58))
+
+
 def slotin(im, x, y, it, light, key='', seed=0, on=False):
     q = S.SL
     well(im, x, y, q, q, light, 60 + seed, tuple(v + 10 for v in SLOT) if on else SLOT if it else tuple(int(v * .74) for v in SLOT))
@@ -162,11 +177,13 @@ def slotin(im, x, y, it, light, key='', seed=0, on=False):
         m = np.zeros((q, q))
         m[:3], m[-3:], m[:, :3], m[:, -3:] = 1, 1, 1, 1
         put(im, x, y, np.ones((q, q, 3)) * np.array((226, 233, 240)) * T.SMALLM[light], m * box(q, q, 3))
+    if it:
+        standin(im, it[0], x, y, q)
     if key:
         say(im, x + 7, y + 13, key, 16, (222, 228, 234), light, 'l', 'key number')
 
 
-BAR = [('axe', 1, .6), ('match', 12), ('stick', 24), ('kindling', 20), ('log', 2), ('tin', 3), ('flare', 2), None, None, None]
+BAR = [('axe', 1, .6), ('match', 12), ('stick', 24), ('kindling', 20), ('cobble', 4), ('tin', 3), ('flare', 2), None, None, None]
 PACK = [('stick', 50), ('kindling', 7), ('flake', 3), ('cobble', 5), ('coat', 1)] + [None] * 15
 
 
@@ -242,6 +259,7 @@ def injector(im, light, n, wait=None, x=H.IX, y=H.IY):
     bracket(im, x, y, 64, 64, light, 51, None)
     well(im, x + 5, y + 5, 54, 54, light, 52)
     place(im, 'injector', x + 4, y + 5, 46, light, faint=.45 if wait or not n else 1)
+    standin(im, 'injector', x, y, 64)
     glass(im, x + 34, y + 32, 24, 26, light, 53)
     T.words(im, x + 46, y + 45.5, str(n), 22, WHITE if n else (150, 158, 168), light, name='injectors')
     if wait:
@@ -351,6 +369,7 @@ ROWS = ['red rounds', 'countdown', 'injectors', 'spare magazines', 'item count',
 
 def measure():
     out = {}
+    MARK[0] = False
     for new in (0, 1):
         metal(bool(new))
         for l, _ in LIGHTS:
@@ -370,6 +389,7 @@ def measure():
             low.append(((max(p, b) + .05) / (min(p, b) + .05), n))
         out['picture', l, 1] = min(low)[0]
         print(l, sorted((round(a, 1), n) for a, n in low)[:4])
+    MARK[0] = True
     return out
 
 
@@ -394,7 +414,7 @@ def table():
 
 
 # ---------------------------------------------------------------- pages
-TRY = 'A try, not decided. '
+TRY = 'A try, not decided. Orange corner: my stand-in picture, no model of its own. The corner is a note, not part of the screen. '
 grow = T.grow
 
 
@@ -420,7 +440,7 @@ def p1():
     prompt(pk[0], 'day', 1180, 560, 'search'), prompt(pk[1], 'dark', 1180, 560, 'search', .6)
     a, b = T.opened('day', [HOT, HEAT, ROOF]), T.opened('dark', [COLD, ROOF])
     N.sheet('1_every_part', 'Metal brackets, glass for the numbers', TRY + 'The approved layout has not moved.', [
-        ('Cons', B.NO(), ['It is heavier. The item bar is now one strip of steel, 762 px wide.', 'Grey steel on a grey world: it can look dull.', 'In the slots the names are gone. A picture must do the job alone.', 'Two looks on one screen: metal and glass.']),
+        ('Cons', B.NO(), ['It is heavier. The item bar is now one strip of steel, 762 px wide.', 'Grey steel on a grey world: it can look dull.', 'In the slots the names are gone. A picture must do the job alone.', 'Key numbers are weaker: 10.3 before, 5.3 now, on snow.', 'Two looks on one screen: metal and glass.']),
         ('The whole screen', A.row([day], ['white day, a fight']), []),
         ('What it copies', ref(), ['File: ArtSource/Board/Cold/life_bar_v05/life_bar_v05.png', 'He said: I like this life bar version already.', 'Same steel, same edge, same rivets, same red, same ice.', 'Ice is only ever on the life bar. On other parts it would lie about the cold.']),
         ('The right corner, 2 x', A.stack(A.row([grow(bl, 1380, 822, 540, 230, 2)], ['blizzard, drawn by me']), A.row([grow(dk, 1380, 822, 540, 230, 2)], ['dark night'])), ['The rifle is the grey-box model in the game now.', 'The injector is my stand-in. There is no model yet.']),
@@ -435,9 +455,9 @@ def p1():
         ('The pack at true size', A.stack(A.crop(a, 0, 490, W, 400), A.crop(b, 700, 490, W, 400)), [])], [])
 
 
-REAL = [('axe', 'axe', 'real model', 1), ('log', 'log', 'real model, one cut from the log pile', 1), ('stick', 'stick', 'real model, three from the bundle', 1), ('tin', 'food tin', 'real model, one cut from the stack', 1),
-        ('rifle', 'rifle', 'the grey boxes in the game', 2), ('kindling', 'kindling', 'the shape the game draws', 2), ('coat', 'coat', 'cut off a body model of ours. No coat of its own', 2),
-        ('injector', 'injector', 'no model. My stand-in', 0), ('flare', 'flare', 'no model. My stand-in', 0), ('match', 'match', 'no model. My stand-in', 0), ('flake', 'flake', 'no model. My stand-in', 0), ('cobble', 'cobble', 'no model. My stand-in', 0)]
+REAL = [('axe', 'axe', 'real model', 1), ('stick', 'stick', 'real model, one from the bundle', 1), ('tin', 'food tin', 'real model, one cut from the stack', 1),
+        ('rifle', 'rifle', 'the grey boxes in the game', 2), ('kindling', 'kindling', 'the shape the game draws, shorter. The cord is mine', 2), ('coat', 'coat', 'cut off a body model of ours. No coat of its own', 2),
+        ('injector', 'injector', 'no model. My stand-in', 0), ('flare', 'flare', 'no model. My stand-in', 0), ('match', 'matches', 'no model. My stand-in: the box', 0), ('flake', 'flake', 'no model. My stand-in', 0), ('cobble', 'cobble', 'no model. My stand-in', 0)]
 
 
 def roll():
@@ -449,6 +469,7 @@ def roll():
         bracket(im, 40, y + 13, 150, 150, 'day', i, 'corners')
         well(im, 50, y + 23, 130, 130, 'day', i + 30)
         place(im, k, 55, y + 28, 120, 'day')
+        standin(im, k, 40, y + 13, 150)
         bracket(im, 224, y + 47, 81, 81, 'day', i + 5, None)
         slotin(im, 230, y + 53, (k, 1), 'day', '', i)
         d.text((345, y + 66), n, font=N.F(36), fill=N.TXT, anchor='lm')
@@ -467,13 +488,37 @@ def kinds():
     return im
 
 
+def woods():
+    """matches, stick, kindling side by side: 3 x, then true size in the four lights"""
+    three = [('match', 12), ('stick', 24), ('kindling', 20)]
+    def strip(l, col):
+        q = Image.new('RGB', (S.SP * 3 + 24, 93), col)
+        bracket(q, 6, 6, S.SP * 3 + 12, 81, l, 4, None)
+        for i, it in enumerate(three):
+            slotin(q, 15 + i * S.SP, 12, it, l, str(i + 2), i)
+        return q
+    big = strip('day', (120, 126, 133))
+    im = Image.new('RGB', (W, 300 + 160), (120, 126, 133))
+    b = big.resize((big.width * 3, big.height * 3), Image.LANCZOS)
+    im.paste(b, ((W - b.width) // 2, 10))
+    d = ImageDraw.Draw(im)
+    for i, (l, n) in enumerate(LIGHTS):
+        col = {'day': (176, 180, 184), 'bliz': (186, 191, 196), 'fire': (70, 38, 18), 'dark': (16, 18, 21)}[l]
+        d.rectangle([i * 270, 300, i * 270 + 269, 460], fill=col)
+        q = strip(l, col)
+        im.paste(q, (i * 270 + (270 - q.width) // 2, 312))
+        d.text((i * 270 + 135, 432), {'night by a fire': 'fire'}.get(n, n), font=N.F(28), fill=(20, 22, 26) if l in ('day', 'bliz') else N.TXT, anchor='mm')
+    return A.stack(A.row([im], ['top: 3 x. Below: true size']))
+
+
 def p2():
     metal()
     N.sheet('2_item_pictures', 'Real pictures in the slots', TRY + 'Left: big. Right: true size in a slot.', [
-        ('Cons', B.NO(), ['Stick, axe and rifle are long and thin, so they are small in a square.', 'I made the axe handle 1.6 x and the sticks 1.5 x thicker, or they vanish.', 'Kindling and stick are both pale wood. They can be mixed up.', 'A new item cannot go in the game until it has a model.']),
+        ('Cons', B.NO(), ['Stick, axe and rifle are long and thin, so they are small in a square.', 'I made the axe handle 1.6 x, its head 1.5 x and the stick 2.6 x thicker, or they vanish.', 'Matches show as a box, so one match and a full box look the same. Only the number tells.', 'A new item cannot go in the game until it has a model.']),
         ('A slot, 3 x', kinds(), ['When he picks a thing, its name shows over the bar for 2 s. My call, not drawn.']),
-        ('Every item', roll(), []),
-        ('How we make them', B.NO(), ['One small scene: fixed camera, fixed light, clear back.', 'Each model is put in it and a picture is saved, 276 px, for big screens too.', 'Long things always lie from bottom left to top right.', 'Then 40 % of the colour is taken out, so they sit in our grey world.', 'Dark things are made brighter, or they sink in the metal.', 'When a model changes, the same script makes a new picture.']),
+        ('Three that looked alike', woods(), ['A box, one stick, a tied bundle. Before, all three were pale sticks on the same slant.']),
+        ('Every item', roll(), ['No log here. It is hauled, so it never sits in a slot.']),
+        ('How we make them', B.NO(), ['One small scene: fixed camera, fixed light, clear back.', 'Each model is put in it and a picture is saved, 276 px, for big screens too.', 'One long thing lies from bottom left to top right. Bundles and boxes lie flat.', 'Then 40 % of the colour is taken out, so they sit in our grey world.', 'Dark things are made brighter, and very pale things a little darker.', 'When a model changes, the same script makes a new picture.']),
         ('What is missing', B.NO(), ['No model at all: injector, flare, match, flake, cobble.', 'Only grey boxes: rifle, kindling.', 'No model of its own: the coat.', 'The flare has an orange band, not red. Red is only for danger.'])], [])
 
 
@@ -498,7 +543,7 @@ def p4():
     two = (('day', 'bliz'), ('fire', 'dark'))
     crops = lambda d, *b: A.stack(*[A.row([A.crop(d[l], *b) for l in k], [NAMES[l] for l in k]) for k in two])
     N.sheet('4_four_lights', 'The whole screen, four lights', TRY + 'A fight: just hurt, low on rounds. Then the map.', [
-        ('Cons', B.NO(), ['By day the steel is darker than the snow, so it stands out.', 'At night I dim the metal by a quarter. The approved bar was never dimmed.']),
+        ('Cons', B.NO(), ['By day the steel is darker than the snow, so it stands out.', 'At night I dim the metal by a quarter, the life bar too. The approved bar was never dimmed.']),
         ('In a fight', A.stack(*[A.row([ims[l]], [NAMES[l]]) for l, _ in LIGHTS]), []),
         ('The map open', A.stack(*[A.row([ms[l]], [NAMES[l]]) for l, _ in LIGHTS]), []),
         ('Contrast: full glass, and now', table(), ['Small grey: the last sheet. White: now.', 'Good is 4.5 for small text, 3 for the big number and pictures.']),

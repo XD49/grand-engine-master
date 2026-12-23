@@ -2,6 +2,7 @@
    blender -b -P tools/ui-mockups/ui_frame_1_items.py   -> reports/ui/ui-frame-1/_items/<item>.png (276 x 276, clear back)"""
 import math
 import os
+import sys
 import bpy
 from mathutils import Matrix, Vector
 
@@ -100,22 +101,17 @@ def rifle_side():                               # for the gun block: flat, not o
     return rifle()[0], (0, 0, 0), .01
 
 
-def log():
-    o = load('Props/Pickups/LogPile/d0_256_A/LogPileA_d0_256.blend', ('LogPileA_Body',))[0]
-    return keep(o, lambda a, b: abs(a.x + .39) < .02 and abs(b.x - .42) < .02), (0, 0, -14), 30
-
-
 def stick():
     o = load('Props/SticksBundle/d0_256_A/SticksBundleA_d0.blend', ('SticksBundleA_Body',))[0]
     k = keep(o, lambda a, b: b.x - a.x > .5)
     k.sort(key=lambda q: min(v.co.z for v in q.data.vertices))
-    for q in k[3:]:
+    for q in k[1:]:
         bpy.data.objects.remove(q)
-    for q in k[:3]:                             # thicker than they are, or they are 2 px in a slot
+    for q in k[:1]:                             # ONE stick, thicker than it is, or it is 2 px in a slot
         c = sum((v.co for v in q.data.vertices), Vector()) / len(q.data.vertices)
         for v in q.data.vertices:
-            v.co.y, v.co.z = c.y + (v.co.y - c.y) * 1.5, c.z + (v.co.z - c.z) * 1.5
-    return k[:3], (0, 0, 0), 40
+            v.co.y, v.co.z = c.y + (v.co.y - c.y) * 2.6, c.z + (v.co.z - c.z) * 2.6
+    return k[:1], (0, 0, 0), 42
 
 
 def tin():
@@ -154,22 +150,25 @@ def flare():                                    # NO MODEL: mine
     return [prim('cyl', b, (0, 0, 0), (.016, .016, .17), q), prim('cyl', w, (-.03, 0, 0), (.0166, .0166, .04), q), prim('cyl', c, (.098, 0, 0), (.0185, .0185, .032), q, bevel=.002), prim('cyl', c, (-.09, 0, 0), (.0172, .0172, .014), q)], (0, 0, 0), 40
 
 
-def kindling():                                 # the game's own code shape: LoopWood.BundleMesh
+def kindling():                                 # the game's own code shape, LoopWood.BundleMesh, made shorter. The cord is mine
     import random
     rnd = random.Random(7)
-    m = mat('split wood', (.40, .27, .135), .9)
-    q, L = (0, math.radians(90), 0), 6.2
+    m, t = mat('split wood', (.40, .27, .135), .9), mat('cord', (.035, .035, .04), .9)
+    q, L = (0, math.radians(90), 0), 4.0
     rods = [(0, 0, .45)] + [(math.cos(a) * .8, math.sin(a) * .8, .4) for a in ((i + .3 * rnd.random()) * math.pi / 4 for i in range(8))]
-    return [prim('cyl', m, (rnd.uniform(-.1, .1), y, z), (r, r, L * rnd.uniform(.92, 1)), q, 6) for y, z, r in rods], (0, 0, 0), 36
+    return [prim('cyl', m, (rnd.uniform(-.35, .35), y, z), (r, r, L * rnd.uniform(.85, 1.05)), q, 6) for y, z, r in rods] + [prim('cyl', t, (0, 0, 0), (1.24, 1.24, .42), q, 20)], (0, 0, 24), 0
 
 
-def match():                                    # NO MODEL: mine
-    w, h = mat('match wood', (.58, .44, .27), .9), mat('match head', (.07, .045, .04), .9)
-    out = []
-    for i, z in enumerate((-.011, 0, .011)):
-        x = (-.004, .004, -.001)[i]
-        out += [prim('box', w, (x, 0, z), (.05, .003, .003)), prim('cyl', h, (x + .026, 0, z), (.0024, .0018, .007), (0, math.radians(90), 0), 8)]
-    return out, (0, 0, 0), 40
+def match():                                    # NO MODEL: mine. The box, half open
+    c, k, w, h = mat('card', (.13, .16, .19), .9), mat('strike', (.03, .03, .033), .9), mat('match wood', (.58, .44, .27), .9), mat('match head', (.07, .045, .04), .9)
+    pale = mat('label', (.50, .51, .50), .9)
+    out = [prim('box', c, (0, 0, 0), (.036, .054, .016), bevel=.0008), prim('box', k, (0, -.0272, 0), (.034, .0008, .011)), prim('box', pale, (0, 0, .0082), (.022, .034, .0006))]
+    out += [prim('box', pale, (.026, 0, -.0055), (.026, .050, .002)), prim('box', pale, (.0385, 0, -.001), (.0015, .050, .011)),
+            prim('box', pale, (.026, -.0245, -.001), (.026, .0015, .011)), prim('box', pale, (.026, .0245, -.001), (.026, .0015, .011))]
+    for i in range(7):
+        y = -.0195 + i * .0065
+        out += [prim('box', w, (.018, y, .001), (.028, .0032, .0032)), prim('cyl', h, (.033, y, .001), (.0027, .002, .007), (0, math.radians(90), 0), 8)]
+    return out, (0, 0, -28), 0
 
 
 def rock(seed, squash, col, sharp):
@@ -204,7 +203,9 @@ def bench():
     return [q for q in sc.objects if q.type == 'MESH'], (0, 0, 20), 0
 
 
-ITEMS = [bench, axe, rifle, rifle_side, log, stick, tin, coat, injector, flare, kindling, match, flake, cobble]
+ITEMS = [bench, axe, rifle, rifle_side, stick, tin, coat, injector, flare, kindling, match, flake, cobble]      # no log: it is hauled, never in a slot
+if '--' in sys.argv:                            # only some: ... -P this.py -- stick match
+    ITEMS = [f for f in ITEMS if f.__name__ in sys.argv]
 
 # ---- one camera, one light
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
