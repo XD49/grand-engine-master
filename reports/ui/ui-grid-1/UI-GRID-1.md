@@ -73,7 +73,12 @@ Made by `tools/ui-mockups/ui_grid_1.py`.
 - **"By hand" is one row above it**, with two things. A third thing needs one more row, 75 px higher.
 - **The weight** stands at the right end of the pack title. Over 500 it turns red. The place is my proposal.
 - **Stamina is the glass by his hands** (B, decided). `climb_line` is out of the table.
-- **Warmth as a second tube is a change.** The approved rule of 14 December was ice over the red life bar. This page did not say so. It needs his word.
+- **Warmth as a second tube is a change.** The approved rule of 14 December was ice over the red life bar. This page did not say so. **He approved the amber bar on 24 December.**
+- **The one-line message** ("too heavy to jump") stands above the item bar: middle 960 / 964.5, size 24, at most 744 px wide.
+  - That is the middle of the state row and of the injector. Coder 6 has it at 956, so it moves down 8.5 px.
+  - With the pack open that place is covered. Then the line stands one row above the pack: middle 960 / 574.5.
+  - It has no metal behind it. On snow the white alone is too weak (1.8 to 2.3, the floor is 4.5), so **the dark edge around the letters must stay.**
 - Contrast on Art's metal: every word and small number is 5.3 or more.
 - Sheet: `5_pack_30_places.png`. Table: `positions.json`, now written by `tools/ui-mockups/ui_pack_30.py`. Do not run `ui_grid_1.py` alone: it writes the old pack.
 - Sheets 1 to 4 still show the old pack and plain metal.
+- Picture: `6_message_place.png`, from the top: white day, blizzard, dark, climbing, pack open. Old stills, the line is drawn in.

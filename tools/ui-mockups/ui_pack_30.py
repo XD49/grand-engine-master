@@ -24,7 +24,9 @@ NEW = [
 ]
 GONE = ('open_panel', 'pack_slot', 'hand_row', 'climb_line')
 NTEXT = [('pack title', X5 + 6, 756, 'left', 20, ''), ('pack weight', X5 + 738, 756, 'right', 20, 'what he carries / 500. Red over 500. Proposal, the place is not decided'),
-         ('by hand title', X5 + 6, 639, 'left', 20, ''), ('by hand word', X5 + 75, 697.5, 'left', 24, '+ 375 px')]
+         ('by hand title', X5 + 6, 639, 'left', 20, ''), ('by hand word', X5 + 75, 697.5, 'left', 24, '+ 375 px'),
+         ('message', 960, 964.5, 'middle', 24, 'one line, at most 744 px. The middle of the state row and the injector. White, with a dark edge around the letters'),
+         ('message, pack open', 960, 574.5, 'middle', 24, 'the same line, one row above the open pack')]
 kg_ = [KG]
 
 

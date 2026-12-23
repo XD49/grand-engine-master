@@ -12,11 +12,20 @@
 - **"+4 degrees" in the state list is a proposal**, not a decision.
 - **The scene behind is an old still**, with the old body and grey boxes. The blizzard is drawn by me.
 
-## Two bars or one: this needs his word
-- On 14 December he approved one bar: cold is told by ice that creeps over the red life bar.
-- The order for the glass said "the life and cold bars", so I drew two tubes: life in red, warmth in amber.
-- My pages never said that this replaces the ice rule. They should have.
-- He has now approved the look with two tubes in it, but nobody asked him about the ice.
+## Decided on 24 December
+- **Cold is the amber warmth bar.** It replaces the ice over the red life bar (rule of 14 December). My pages should have named that change.
+- **The gun block stays as it is in these files,** with the injector on its own above it.
+
+## The Checker's seven notes
+| Note | Now |
+|---|---|
+| Pack has 20 places | 30, in 3 rows of 10 |
+| Not opened in a reader | All four v5 files opened in Photopea without a fault. Not tried in Photoshop |
+| He cannot move a single slot | Every slot, row and title is its own group with its own metal |
+| The level of a bar cannot be edited | Still so. A low level is there, hidden |
+| The amber bar was not named as a change | Named, and he approved it |
+| Two kinds of pictures in one frame | **The scene behind is an old still:** old body, grey boxes. Only the interface on top is new. The blizzard is drawn by me |
+| "+4 degrees" was not marked | A proposal. **"You heal faster" at a fire** is his rule, but its number is not set |
 
 ## The v5 files
 | File | What is in it |

@@ -558,6 +558,22 @@
    "px": 24,
    "font": "B612 Bold",
    "note": "+ 375 px"
+  },
+  "message": {
+   "x": 960,
+   "middle_y": 964.5,
+   "side": "middle",
+   "px": 24,
+   "font": "B612 Bold",
+   "note": "one line, at most 744 px. The middle of the state row and the injector. White, with a dark edge around the letters"
+  },
+  "message, pack open": {
+   "x": 960,
+   "middle_y": 574.5,
+   "side": "middle",
+   "px": 24,
+   "font": "B612 Bold",
+   "note": "the same line, one row above the open pack"
   }
  }
 }

@@ -1,5 +1,8 @@
 # UI-GUN-2: lines for the taller gun block
 
+**CLOSED, 24 December. Both were rejected.** His words: "I like 'today approved' the most. So no to A and B."
+The gun block and the separate injector stay as in v4. Do not build anything on this page.
+
 A try. Not picked, so the main `positions.json` is not changed and nobody builds it yet.
 From his sketch of 23 December, and his word of 24 December that it can be shorter across.
 
