@@ -135,6 +135,9 @@ namespace GE.Survival.Swarm
             return best;
         }
         public static SwarmLife I { get; private set; }
+        // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { I = null; Players.Clear(); dark = null; }
         void Sight(Vector3 me, float now)
         {
             var S = settings; int n = rig.Count; if (n == 0) return; float r2 = S.reachM * S.reachM;

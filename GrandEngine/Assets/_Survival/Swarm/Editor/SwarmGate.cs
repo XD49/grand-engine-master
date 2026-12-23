@@ -524,13 +524,14 @@ namespace GE.Survival.Swarm.EditorTools
         {
             var pl = rig.Host.Player; var life = rig.GetComponent<SwarmLife>(); var inv = Object.FindAnyObjectByType<GE.Survival.Loop.LoopInventory>();
             if (!inv || inv.Inv == null) { Check(false, "R: no pack in the scene"); yield break; }
-            rig.Clear(); yield return Frames(2); var spot = FlatSpot(rig, rig.Host.StartPoint); pl.Place(spot + Vector3.up * 0.1f, 0f); yield return Frames(3);
+            rig.Clear(); yield return Frames(2); var spot = FlatSpot(rig, rig.Host.StartPoint); pl.Place(spot + Vector3.up * 0.1f, 0f); yield return Seconds(1f); var me = pl.transform.position; // where he really stands
             const string Cloth = "scrap"; string mine = SwarmLife.MachineScrap; float ch0 = life.settings.scrapChance; life.settings.scrapChance = 1f;
             inv.Inv.Add(Cloth, Cloth); int c0 = inv.Inv.CountOf(Cloth), m0 = inv.Inv.CountOf(mine), t0k = life.ScrapsTaken, d0 = life.ScrapsDropped;
-            for (int i = 0; i < 3; i++) { var p = OnGround(rig, spot.x + (i - 1) * 0.5f, spot.z + 0.5f); int k = rig.Spawn(p, 180f); yield return null; rig.HitAgent(k, 999f, p + Vector3.up * 0.5f, false); }
-            life.settings.scrapChance = ch0; yield return Seconds(1f);
+            var fell = new List<Vector3>(); // the swarm keeps bodies out from between him and the camera (3 m behind his back), so one dies further off: he goes over each
+            for (int i = 0; i < 3; i++) { var p = OnGround(rig, me.x + (i - 1) * 0.5f, me.z + 0.5f); int k = rig.Spawn(p, 180f); yield return null; Log($"R: machine {i + 1} dies {Flat(rig.Pos[k] - pl.transform.position):0.00} m from him (he is {Flat(me - spot):0.00} m from the spot asked)"); fell.Add(rig.Pos[k]); rig.HitAgent(k, 999f, rig.Pos[k] + Vector3.up * 0.5f, false); }
+            life.settings.scrapChance = ch0; foreach (var p in fell) { pl.Place(p + Vector3.up * 0.1f, 0f); yield return Seconds(0.3f); }
             int dropped = life.ScrapsDropped - d0, took = life.ScrapsTaken - t0k, m = inv.Inv.CountOf(mine) - m0, c = inv.Inv.CountOf(Cloth);
-            Check(mine != Cloth && dropped == 3 && took == 3 && m == 3 && c == c0, $"R: 3 machines killed at his feet: scraps dropped {dropped}, taken {took}; pack: '{mine}' +{m}, cloth '{Cloth}' {c0} -> {c} (unchanged)");
+            Check(mine != Cloth && dropped == 3 && took == 3 && m == 3 && c == c0, $"R: 3 machines killed, he goes over each: scraps dropped {dropped}, taken {took}; pack: '{mine}' +{m}, cloth '{Cloth}' {c0} -> {c} (unchanged)");
             inv.TakeOne(Cloth); while (inv.Inv.CountOf(mine) > m0) inv.TakeOne(mine);
         }
         static Vector3 FlatSpot(SwarmRig rig, Vector3 near)
