@@ -14,8 +14,9 @@ RD = (226, 70, 56)
 DIM = (112, 120, 130)
 OUT = 'reports/ui/ui-hud-1'
 # ---------------------------------------------------------------- places, px at 1920 x 1080
-IX, IY = 1816, 936                        # the injector square, 64
-GX, GY, GW, GH = 1492, 936, 312, 104      # the gun plate
+IX, IY = 1816, 860                        # the injector square, 64, on top of the gun plate
+WAIT = -17                                # the wait, middle of the text, from the top of the square
+GX, GY, GW, GH = 1568, 936, 312, 104      # the gun plate
 GUNW = 150                                # gun picture, 150 x 45
 BIG, SPARE = 64, 30                       # text
 
@@ -81,7 +82,7 @@ def injector(im, light, n=2, wait=None, using=None, x=IX, y=IY, z=1.0):
     ink(im, shape('tube', 46 * z, q, q, 1 * z, 9 * z), (x, y), PALE if on else DIM, 1, light)
     label(im, x + q - 7 * z, y + q - 17 * z, str(n), 24, light, z, anchor='r', col=WHITE if n else DIM)
     if wait and n:
-        label(im, x + q / 2, y + (S.TIME_Y - S.Y0) * z, clock(wait), 22, light, z)
+        label(im, x + q / 2, y + WAIT * z, clock(wait), 22, light, z)
     return im
 
 
@@ -105,30 +106,53 @@ def cell(light, g=None, inj=None):
     return A.crop(hud(light, 'low', (), False, g, inj), *CUT)
 
 
-def spec():
-    z, ox, oy = 2, 40, 80
-    im = Image.new('RGB', (W, 560), GREY)
-    gun(im, 'fog', 'rifle', 45, 3, x=ox, y=oy, z=z)
-    injector(im, 'fog', 2, 9, x=ox + 648, y=oy, z=z)
+TOP = 832                                 # the top of the whole stack, with the wait showing
+
+
+def dims(im, f=None, c=(120, 200, 210)):
     d = ImageDraw.Draw(im)
-    f, c = N.F(26, False), (120, 200, 210)
+    f = f or N.F(26, False)
 
     def h(x0, x1, y, t):
         d.line([(x0, y), (x1, y)], fill=c, width=2)
         for x in (x0, x1):
             d.line([(x, y - 7), (x, y + 7)], fill=c, width=2)
-        d.text(((x0 + x1) / 2, y - 18), t, font=f, fill=c, anchor='mm')
+        d.text(((x0 + x1) / 2, y - 20), t, font=f, fill=c, anchor='mm')
 
-    def v(y0, y1, x, t):
+    def v(y0, y1, x, t, side=1):
         d.line([(x, y0), (x, y1)], fill=c, width=2)
         for y in (y0, y1):
             d.line([(x - 7, y), (x + 7, y)], fill=c, width=2)
-        d.text((x + 14, (y0 + y1) / 2), t, font=f, fill=c, anchor='lm')
-    h(ox, ox + 624, oy - 22, '312')
-    h(ox + 648, ox + 776, oy - 22, '64')
-    v(oy, oy + 208, ox + 800, '104')
-    for i, t in enumerate(('gun plate: left 1492, top 936', 'injector square: left 1816, top 936, right edge 40 from the side', 'big number 64, spare number 30, injector count 24, time 22', 'gun picture 150 x 45, magazine 28 x 30')):
-        d.text((ox, oy + 250 + i * 50), t, font=f, fill=c, anchor='lm')
+        d.text((x + 14 * side, (y0 + y1) / 2), t, font=f, fill=c, anchor='lm' if side > 0 else 'rm')
+    return d, h, v, f, c
+
+
+def spec():
+    z, ox, oy = 2, 110, 60 - TOP * 2
+    im = Image.new('RGB', (W, 730), GREY)
+    X, Y = lambda x: ox + (x - GX) * z, lambda y: oy + y * z
+    gun(im, 'fog', 'rifle', 45, 3, x=X(GX), y=Y(GY), z=z)
+    injector(im, 'fog', 2, 9, x=X(IX), y=Y(IY), z=z)
+    d, h, v, f, c = dims(im)
+    h(X(GX), X(GX + GW), Y(GY) - 22, '')
+    d.text((X(GX) + 200, Y(GY) - 44), '312', font=f, fill=c, anchor='mm')
+    v(Y(IY), Y(IY + 64), X(IX) - 24, '64', -1)
+    v(Y(GY), Y(GY + GH), X(GX) - 24, '104', -1)
+    v(Y(TOP), Y(GY + GH), X(GX + GW) + 30, '208 in all')
+    for i, t in enumerate(('gun plate: left 1568, top 936, 40 from the right and the bottom', 'injector square: left 1816, top 860, 12 above the plate', 'wait: 22, middle at y 843, over the middle of the square', 'big number 64, spare number 30, injector count 24')):
+        d.text((40, Y(GY + GH) + 46 + i * 50), t, font=f, fill=c, anchor='lm')
+    return im
+
+
+def room(im):
+    """how far the stack is from the aim point"""
+    im = im.copy()
+    d, h, v, f, c = dims(im, N.F(44, False), (150, 225, 235))
+    d.rectangle([GX - 6, TOP - 4, GX + GW + 6, GY + GH + 6], outline=c, width=3)
+    v(540, TOP - 4, 1720, '292', 1)
+    h(960, GX - 6, 660, '608')
+    d.line([(960, 560), (960, 680)], fill=c, width=2)
+    d.line([(980, 540), (1740, 540)], fill=c, width=2)
     return im
 
 
@@ -137,7 +161,7 @@ def p1():
     c = [cell(l, dict(n=32, spare=3), dict(n=2)) for l, _ in LIGHTS]
     n = [n for _, n in LIGHTS]
     k = lambda *a: [cell('dark', *x) for x in a]
-    N.sheet('1_gun_block', 'Gun, ammo and injectors', 'One block, bottom right. Nothing on his body but the heater.', [
+    N.sheet('1_gun_block', 'Gun, ammo and injectors', 'Gun at the far right. Injector on top of it, its wait above that.', [
         ('True size, four lights', A.stack(A.row(c[:2], n[:2]), A.row(c[2:], n[2:])), []),
         ('Ammo', A.stack(
             A.row(k((full, dict(n=2)), (dict(n=9, spare=3), dict(n=2))), ['full: 45, and 3 magazines', '10 or fewer: red']),
@@ -151,7 +175,7 @@ def p1():
         ('Cons', B.NO(), CONS)], [])
 
 
-CONS = ['The corner is far from the aim point. In a fight he can miss the red.', 'The gun block is up all the time he holds a gun.', 'The spare count is magazines. A half-full one he throws away is not shown.', 'Four plain numbers near each other: rounds, spares, injectors, seconds.', 'It looks like most shooters. That is the choice for now.']
+CONS = ['The corner is taller: 180 px, and 208 while he waits. It was 104.', 'With the gun away, the injector stands alone over an empty corner.', 'The corner is far from the aim point. In a fight he can miss the red.', 'The gun block is up all the time he holds a gun.', 'The spare count is magazines. A half-full one he throws away is not shown.', 'Four plain numbers near each other: rounds, spares, injectors, seconds.']
 
 
 def six():
@@ -175,7 +199,8 @@ def p2():
     calm = N.vline(calm, 1022, 620, 150, .62, False)
     N.sheet('2_whole_screen', 'The whole screen', 'Left: him. Right: gun and injectors. Middle: free.', [
         ('Everything on at once', A.row([fight], ['a fight by the fire: hurt, cold, low, waiting']), ['The stamina line cannot join this. It shows only on a climb, and then the gun is away.']),
-        ('Rifle in hand, warm and unhurt', A.row([walk], ['only the gun block']), []),
+        ('Does it reach into the play area? No', A.row([room(fight)], ['px from the aim point to the stack']), ['It stays in the lowest quarter of the screen.']),
+        ('Rifle in hand, warm and unhurt', A.row([walk], ['only the gun and the injectors']), []),
         ('Rifle away', A.stack(A.row([away], ['climbing, hurt: life, meal, injector, stamina line']), A.row([calm], ['climbing, unhurt: meal and stamina line'])), []),
         ('True size: both corners, a fight', A.stack(top(fight, 0, 800, 1080, 280), top(fight, 840, 800, 1080, 280)), ['Top: left corner. Bottom: right corner.'])], [])
 

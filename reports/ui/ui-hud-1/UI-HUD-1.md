@@ -1,9 +1,11 @@
 # UI-HUD-1: gun, ammo and injectors, bottom right
 
-Director, 12-23: only the heater stays on his body, and the right side shows the gun, the ammo and the injectors. This replaces the ammo lines on the magazines (2A) and the injector tubes on his arm. Nothing is built. Checked against locks: only the old Engine HUD rows are near this, and none covers it.
+Director, 12-23: only the heater stays on his body, and the right side shows the gun, the ammo and the injectors. This replaces the ammo lines on the magazines (2A) and the injector tubes on his arm. His second change the same day: the gun at the far right, the injector on top of it, and its countdown above that. Nothing is built. Checked against locks: only the old Engine HUD rows are near this, and none covers it.
 
 ## Cons
 
+- The corner is taller: 180 px, and 208 while he waits. Side by side it was 104.
+- With the gun away, the injector square stands alone over an empty corner.
 - The corner is far from the aim point. In a fight he can miss the red number.
 - The gun block is on screen all the time he holds a gun.
 - The spare count is whole magazines. A reload throws away the rounds left in the old one, and nothing shows that.
@@ -18,8 +20,8 @@ Director, 12-23: only the heater stays on his body, and the right side shows the
 
 ## Pictures
 
-- [1_gun_block.png](1_gun_block.png): true size in four lights, every state, six guns, sizes
-- [2_whole_screen.png](2_whole_screen.png): everything on, only the gun, and the rifle away
+- [1_gun_block.png](1_gun_block.png): true size in four lights, every state, six guns, sizes and heights
+- [2_whole_screen.png](2_whole_screen.png): everything on, the distance to the aim point, only the gun, and the rifle away
 
 ## Place and size
 
@@ -27,8 +29,8 @@ All sizes are px at 1920 x 1080, and scale with the screen height. Measure from 
 
 | Part | Value |
 |---|---|
-| Gun plate | left 1492, top 936, 312 x 104, corner radius 4 |
-| Injector square | left 1816, top 936, 64 x 64, corner radius 4 |
+| Gun plate | left 1568, top 936, 312 x 104, corner radius 4 |
+| Injector square | left 1816, top 860, 64 x 64, corner radius 4. Its right side is level with the plate's, 12 above it |
 | Gap to the screen | 40 right and 40 bottom |
 | Gun picture | 150 x 45, at 14, 11 inside the plate |
 | Big number, rounds in the gun | 64 px, right side 16 from the plate's edge, middle 50 down |
@@ -36,9 +38,18 @@ All sizes are px at 1920 x 1080, and scale with the screen height. Measure from 
 | Spare number | 30 px, 52 from the plate's left, middle 78 down |
 | Reload bar | 118 x 6, at 178, 88 inside the plate |
 | Injector count | 24 px, right side 7 from the square's edge, middle 47 down |
-| Injector wait | 22 px, centred under the square, middle at y 1017, written `0:09` |
+| Injector wait | 22 px, centred above the square, middle at y 843, written `0:09` |
+| **Whole stack** | **208 high with the wait, 180 without.** Top at y 832 or 860 |
 
 The numbers are right-aligned, so three digits (a machine gun) fit without moving anything.
+
+**Does it climb into the play area? No.**
+
+- With the wait showing, its top is at 77 % of the screen height. It stays in the lowest quarter.
+- From the aim point it starts 608 to the right and 292 down.
+- It is 80 higher than the state row on the left, which starts at 912.
+- Only the small square and its number are that high. The wide plate is as low as before.
+- Checked on stills at 16:9. Not checked in play, or against an enemy coming in from the right.
 
 ## Colours
 
@@ -67,7 +78,7 @@ Orange is not used here. It stays for heat. Type: B612 Bold, as a stand-in.
 - "Hurt" means the life bar is showing.
 - The gun plate comes at once when he takes a gun, and fades in 0.3 s when he puts it away.
 - Aiming changes nothing. A block that comes only while aiming would hide the count when he decides whether to fight.
-- The injector square keeps its place when the gun plate is gone.
+- The injector square keeps its place when the gun plate is gone, so it never jumps when he takes the gun.
 - The climb stamina line stays as built, beside him. It never meets the gun plate.
 
 ## Ammo states
@@ -99,7 +110,7 @@ The shotgun, sniper and machine gun numbers in the picture are examples.
 |---|---|
 | Ready | white tube, and the count, 1 or 2 |
 | One goes in | the square starts full and drains over 2.5 s. The count drops and the wait starts |
-| Waiting | grey tube, count, and the seconds under it |
+| Waiting | grey tube, count, and the seconds above it |
 | None left | grey tube, grey 0, no seconds |
 
 None left is grey, not red: it is not a danger until he is hurt, and then the life bar is already red.
