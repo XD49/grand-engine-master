@@ -55,7 +55,7 @@ def wood():
     p.both(f)
     def pole(p, k, y, z, r, sides, xs, off, v=(.0, .2), mi=0): A = [math.radians(d) for d in sides]; q = [(k*(y+r*math.cos(a)), z+r*math.sin(a)) for a in A]; n = len(q)-1; p.sweep([(q[i], q[i+1], (v[0]+(v[1]-v[0])*i/n, v[0]+(v[1]-v[0])*(i+1)/n)) for i in range(n)], xs, (k*y, z), off, True, mi)
     p = D["Wood_Belt"] = Piece(up=1.)
-    def g(k): pole(p, k, H+.035, .92, .058, (-110, -45, 15, 75, 130), (0, .27, .5), bend); pole(p, k, H+.035, .915, .070, (-120, -35, 40, 130), (.225, .305), lambda i: (.012, -.008), ROPE)
+    def g(k): pole(p, k, H+.035, .92, .058, (-110, -45, 15, 75, 130), (0, .27, .5), bend)
     p.both(g)
     p = D["Wood_Base"] = Piece(); p.both(lambda k: pole(p, k, H+.045, .03, .075, (-30, 25, 80, 135), (0, .5), lambda i: (0, 0)))
     p = D["Wood_SeamV"] = Piece(up=1.)
@@ -68,7 +68,7 @@ def wood():
         for i in range(3): (s0, y0), (s1, y1) = q[i], q[i+1]; O = V((0, k*y0, 0)); Q = V((0, k*y1, 0)); L = (b-a).length; v = (.02+.055*i, .075+.055*i); p.face([a+n*s0+O, b+n*s0+O, b+n*s1+Q, a+n*s1+Q], [(0, v[0]), (L, v[0]), (L, v[1]), (0, v[1])], (0, k*.1, .48), 0, True)
     p.both(e)
     p = D["Wood_Post"] = Piece(); tube(p, .27, 0, 1, 10, (0, 1), mi=1, once=True)
-    p = D["Wood_Corner"] = Piece(); tube(p, .272, .845, .885, 10, (.2, .2375), r1=.298); tube(p, .298, .885, .945, 10, (.2375, .3125)); tube(p, .298, .945, .985, 10, (.3125, .35), r1=.272)
+    p = D["Wood_Corner"] = Piece(); [(tube(p, .274, z, z+.0375, 10, (v, v+.0375), r1=.305), tube(p, .305, z+.0375, z+.075, 10, (v+.0375, v+.075), r1=.274)) for z, v in ((.84, .2), (.915, .275))]
     p = D["Wood_PostCap"] = Piece(); N = 10; R = [(.27*math.cos(i*2*math.pi/N), .27*math.sin(i*2*math.pi/N)) for i in range(N)]; zt = lambda x, y: 1.075+.17*x+.06*y
     for i in range(N): A, B = R[i], R[(i+1) % N]; p.face([(*A, 1), (*B, 1), (*B, zt(*B)), (*A, zt(*A))], [(i*2/N, 0), ((i+1)*2/N, 0), ((i+1)*2/N, zt(*B)-1), (i*2/N, zt(*A)-1)], (0, 0, 1.02), 1, True)
     p.face([(*q, zt(*q)) for q in R], [(.25+q[0]*.86, .75+q[1]*.86) for q in R], (0, 0, 0))
@@ -77,7 +77,7 @@ def wood():
 def stone():
     D = {}; g = .003
     for n, sd in (("Stone_CapA", 3), ("Stone_CapB", 8)):
-        p = D[n] = Piece(sd, up=float(sd == 8)); p.block(g, .5-g, -.262, .262, .85, .985 if sd == 3 else 1.0, .028, .006, u=sd*.11)
+        p = D[n] = Piece(sd, up=float(sd == 8)); p.block(-.007, .507, -.262, .262, .85, .985 if sd == 3 else 1.0, .028, .006, u=sd*.11)
     p = D["Stone_Belt"] = Piece(5); p.both(lambda k: p.block(g, .5-g, *sorted((k*(H-.02), k*(H+.04))), .855, .995, .012, .007, skip="b" if k < 0 else "f", u=k*.3))
     p = D["Stone_Base"] = Piece(6, up=1.); p.both(lambda k: p.block(g, .5-g, *sorted((k*(H-.05), k*(H+.09))), -.08, .24+.02*k, .035, .010, skip="db" if k < 0 else "df", u=k*.2))
     p = D["Stone_SeamV"] = Piece(7)

@@ -5,16 +5,23 @@ All pictures are Blender, not Unity. Day light is matched by eye and number to t
 ## Cons and gaps first
 
 1. Nothing here has run in the game yet.
-2. My density pick (64 px per metre) is not one of the three compared. It sits between 40 and 80. It is shown only in the "new texture" walls on sheets 4 and 5.
-3. So sheet 4 changes two things at once: today's wall is 80 px per metre, the new one is 64.
-4. The new texture alone helps little. Most of the gain comes from the trim models.
+2. At 3 m, 64 is slightly softer than 80. Thin scratches, small chips and wood grain lose a little. Sheets 7 to 9 show it.
+3. Sheet 4 changes two things at once: today's wall is 80 px per metre, the new one is 64. Sheets 7 to 9 separate the two.
+4. The new texture alone helps the edges little. Most of the gain comes from the trim models.
 5. Trim makes the walls busier. A long base wall will show its grid more than today.
-6. The stone seam piece looks like a small pillar. Use it every 4 m or so, not at every joint.
-7. The wood rope reads as rope by firelight. By day it reads as thin planks.
-8. Cap stones have open joints of about 1 cm. From some angles a thin slit of sky shows between two stones.
-9. Trim for broken and leaning walls is not made. For now, hide the trim on those stages.
-10. T and cross joints use the same post pieces, but I rendered only straight walls, ends and L corners.
-11. The character is about 605 px per metre. Any of these walls is far coarser than the character. This is an existing gap, not solved here.
+6. The stone seam piece is too busy at every 1 m joint. At 4 m it is quiet. A long wall with none also looks fine, so it is optional (sheet 10).
+7. At 10 m the rope is only a paler band. The twist reads from about 3 m and closer.
+8. Trim for broken and leaning walls is not made. For now, hide the trim on those stages.
+9. T and cross joints use the same post pieces, but I rendered only straight walls, ends and L corners.
+10. The character is about 605 px per metre. Any of these walls is far coarser than the character. This is an existing gap, not solved here.
+
+## Changed in the second round
+
+- **64 beside 80:** three new sheets, `ART-MM-4_7_Pick_64_Steel.png`, `_8_Pick_64_Wood.png`, `_9_Pick_64_Stone.png`. The pick is named on each.
+- **Rope:** now two fat turns with a slanted twist, paler than the bark, and modelled as two rolls. It reads as rope by day at 3 m.
+- **Rail:** the small lashings along the wood rail are gone. They looked like square blocks, and the post rope already holds the rail.
+- **Cap stones:** they now touch, so no slit of sky shows between them.
+- **Long stone wall:** `ART-MM-4_10_Rope_And_Long_Stone_Wall.png`, 12 m, with the seam piece every 4 m, with none, and at every joint.
 
 ## Part A: pixel density
 
@@ -22,11 +29,11 @@ Sheets: `ART-MM-4_1_Density_Steel.png`, `_2_Density_Wood.png`, `_3_Density_Stone
 
 How many screen pixels one metre of wall gets (1080p, the game's 70 degree view):
 
-| Distance | Screen px per metre | 40 | 80 (today) | 160 |
-|---|---|---|---|---|
-| 3 m | 257 | blurred 6x | 3x | 1.6x |
-| 10 m | 77 | 2x | one to one | wasted |
-| 25 m | 31 | about one to one | wasted | wasted |
+| Distance | Screen px per metre | 40 | 64 (pick) | 80 (today) | 160 |
+|---|---|---|---|---|---|
+| 3 m | 257 | blurred 6x | 4x | 3x | 1.6x |
+| 10 m | 77 | 2x | 1.2x | one to one | wasted |
+| 25 m | 31 | about one to one | wasted | wasted | wasted |
 
 - **40:** too low near the camera. Bolts become blobs and stone joints smear at 3 m. It holds up well at 10 m.
 - **80:** clear at 3 m and still soft like PS2.
@@ -34,6 +41,8 @@ How many screen pixels one metre of wall gets (1080p, the game's 70 degree view)
 - **Smooth or hard pixels:** hard squares (point sampling) look like PS1, worst at 40. Keep smooth (bilinear), as the game does now.
 
 **His question, "is it too high?"** A little, yes. It can go down slightly, but not to 40.
+
+**How to read sheets 7 to 9.** Left is today's 80. The middle is 64 with today's layout, drawn again for that size, so only the density changes. The right is the pick: 64 with the plates, sticks or blocks fitted to the 1 m grid. No trim is on these walls.
 
 **My pick: 64 px per metre, for all three tiers.** It is 128 px for 2 m. That fits the 1 m build grid exactly, which 1.6 m never can. The texture stays 128 px and covers 1.56 times more wall. The older art-density note proposed the same 64 for buildings; it was never confirmed.
 
@@ -53,23 +62,23 @@ Sheets: `ART-MM-4_4_Edges_Before_After.png`, `_5_Ends_Corners_Snow_Heights.png`,
 | Piece | Steel | Wood | Stone |
 |---|---|---|---|
 | Cap, 0.5 m | 20 | 32 | 12 (CapA or CapB) |
-| Belt at each 1 m level, 0.5 m | 12 | 44 | 20 |
+| Belt at each 1 m level, 0.5 m | 12 | 32 | 20 |
 | Base, 0.5 m | 8 | 12 | 16 |
 | SeamV, upright cover over a panel joint | 12 | 8 | 60 |
-| Corner, dresses a post, 1 m high | 32 | 60 (lashing) | 48 (quoins) |
+| Corner, dresses a post, 1 m high | 32 | 80 (rope) | 48 (quoins) |
 | PostCap | 26 | 28 | 26 |
 | PostBase | 16 | 20 | 16 |
 | Extra | - | Post 20, Brace 12 | - |
 
 Snow, shared by the tiers: Snow_Cap 28, Snow_CapEnd 14, Snow_CapEndRound 14, Snow_Post 26.
 
-The whole 5 m by 2 m wall in the pictures adds 660 triangles in steel, 1360 in wood, 876 in stone, without snow. One plain straight metre, 2 m high, adds 80, 176 and 96.
+The whole 5 m by 2 m wall in the pictures adds 660 triangles in steel, 1320 in wood, 876 in stone, without snow. One plain straight metre, 2 m high, adds 80, 152 and 96.
 
 **Snow.** Caps, belts and bases are ledges for the shader's snow. The snow pieces hang about 3 cm over the cap, so snow on top is visible from the ground.
 
 ## For the coder
 
-Models, in `ArtSource/Materials/MaterialMakerTrial/v4_density_trim/models/`: `WallTrim_Steel.fbx`, `WallTrim_Wood.fbx`, `WallTrim_Stone.fbx`, `WallTrim_Snow.fbx`. I read them back after export: names, sizes, triangles and UVs are right.
+Models, in `ArtSource/Materials/MaterialMakerTrial/v4_density_trim/models/`: `WallTrim_Steel.fbx`, `WallTrim_Wood.fbx`, `WallTrim_Stone.fbx`, `WallTrim_Snow.fbx`. I read them back after export: names, sizes and triangles are right, and every piece has its UV layer. How they sit and map in Unity is not checked.
 
 Textures, in `.../v4_density_trim/tex/`, each as `_Dry` and `_Frosted`, 128 px for 2 m:
 - Walls: `PlateGrid`, `WoodGrid`, `StoneGrid`.
@@ -80,7 +89,7 @@ Placement:
 - Each piece's origin is the middle of the cell's foot, like the wall piece. Place it at the cell and level, with no offset.
 - Cap, Belt, Base and snow strips cover one arm, from the cell middle to the cell edge. Turn them with the arm. A straight cell uses two.
 - Cap goes on the top level. Belt goes on every level that has a wall above it. Base goes on the lowest level.
-- SeamV sits on the cell edge at +0.5 m. It is made for both faces of the wall.
+- SeamV sits on the cell edge at +0.5 m. For stone use it every 4 m at most. It is made for both faces of the wall.
 - Corner goes on every level of a post. PostCap goes on its top level. PostBase goes on its lowest level.
 - Wood_Post is round and replaces the square wood post.
 - Wood_Brace sits in the middle of a cell. Turn it half round to flip the slope.
@@ -93,4 +102,6 @@ Materials and collision:
 - The cap fills the top 0.125 m. If the player can stand on walls, raise that collider from 0.875 m to 1.0 m.
 - Bases go 8 cm into the ground, to hide small gaps on uneven snow.
 
-Rebuild: `make_density.py`, `make_grid.py`, `export4.py` (textures), `trim.py` (models), `render_density.py`, `render_trim.py`, `sheet_trim.py` (pictures).
+Rebuild: `make_density.py`, `make_grid.py`, `export4.py` (textures), `trim.py` (models), `render_density.py`, `render_trim.py`, `render_64.py`, `sheet_trim.py` (pictures).
+
+The `_64` textures (102 px for 1.6 m) are only for the comparison. Do not import them; use the `Grid` ones.

@@ -67,12 +67,13 @@ vec2 wt_p(vec2 u) { u = fract(vec2(u.x, 1.0-u.y)); return vec2(u.x*2.0, fract(u.
 vec2 wt_e(vec2 p) { return vec2((fract(p.x*2.0)-0.5)*0.5, p.y-0.75); }
 float wt_r(vec2 p) { vec2 q = wt_e(p); float a = atan(q.y, q.x); return length(q)*(1.0+0.03*sin(a*2.0+floor(p.x*2.0))+0.02*sin(a*5.0)); }
 vec4 wt_b(vec2 u) { return wk_cell(fract(vec2(u.x+0.004*sin(u.y*60.0), u.y)), vec2(5.0, 40.0), vec2(0.95, 0.7), 0.5); }
-float wt_c(vec2 p) { return fract((p.y-0.2)/0.0375); }
-float wk_gap(vec2 u) { vec2 p = wt_p(u); if (p.y < 0.2) return wt_b(u).x*0.12; if (p.y < 0.35) return 0.030*(0.5-abs(wt_c(p)-0.5)); if (p.y < 0.5) return 0.02+0.02*sin(p.y*90.0+2.0*sin(p.x*6.2832)); return 0.247-wt_r(p); }
-float wk_height(vec2 u) { vec2 p = wt_p(u); if (p.y < 0.2) return 0.2+0.4*smoothstep(0.0, 0.035, wk_gap(u)); if (p.y < 0.35) { float c = wt_c(p); return 0.2+0.55*sqrt(max(0.0, 1.0-pow(2.0*c-1.0, 2.0)))+0.12*sin(6.2832*(p.x*16.0+c)); } if (p.y < 0.5) return 0.5+0.1*sin(p.y*90.0+2.0*sin(p.x*6.2832)); float r = wt_r(p); return 0.5+0.06*sin(6.2832*r/0.05)-0.3*smoothstep(0.235, 0.250, r); }
+float wt_c(vec2 p) { return fract((p.y-0.2)/0.075); }                 // two fat turns of rope, 7.5 cm each
+float wt_t(vec2 p) { return fract(p.x*12.0+0.9*wt_c(p)); }              // its twist: a slanted strand every 8 cm (5 px)
+float wk_gap(vec2 u) { vec2 p = wt_p(u); if (p.y < 0.2) return wt_b(u).x*0.12; if (p.y < 0.35) return min(0.075*(0.5-abs(wt_c(p)-0.5)), 0.004+0.0833*(0.5-abs(wt_t(p)-0.5))); if (p.y < 0.5) return 0.02+0.02*sin(p.y*90.0+2.0*sin(p.x*6.2832)); return 0.247-wt_r(p); }
+float wk_height(vec2 u) { vec2 p = wt_p(u); if (p.y < 0.2) return 0.2+0.4*smoothstep(0.0, 0.035, wk_gap(u)); if (p.y < 0.35) { float c = wt_c(p); return 0.2+0.55*sqrt(max(0.0, 1.0-pow(2.0*c-1.0, 2.0)))-0.22*pow(abs(2.0*wt_t(p)-1.0), 2.0); } if (p.y < 0.5) return 0.5+0.1*sin(p.y*90.0+2.0*sin(p.x*6.2832)); float r = wt_r(p); return 0.5+0.06*sin(6.2832*r/0.05)-0.3*smoothstep(0.235, 0.250, r); }
 float wk_edge(vec2 u) { return 1.0-clamp(wk_gap(u)/0.030, 0.0, 1.0); }
-float wk_seam(vec2 u) { vec2 p = wt_p(u); float k = p.y < 0.2 ? 0.022 : p.y < 0.35 ? 0.006 : 0.008; return 1.0-smoothstep(0.0, k, wk_gap(u)); }
-float wk_tone(vec2 u) { vec2 p = wt_p(u); if (p.y < 0.2) return 0.35*wt_b(u).w; if (p.y < 0.35) return 0.75+0.25*sin(6.2832*(p.x*16.0+wt_c(p))); if (p.y < 0.5) return 0.8; return 0.6+0.4*sin(6.2832*wt_r(p)/0.05); }
+float wk_seam(vec2 u) { vec2 p = wt_p(u); float k = p.y < 0.2 ? 0.022 : p.y < 0.35 ? 0.018 : 0.008; return 1.0-smoothstep(0.0, k, wk_gap(u)); }
+float wk_tone(vec2 u) { vec2 p = wt_p(u); if (p.y < 0.2) return 0.35*wt_b(u).w; if (p.y < 0.35) return 1.0-0.25*wt_t(p); if (p.y < 0.5) return 0.5; return 0.4+0.3*sin(6.2832*wt_r(p)/0.05); }
 float wk_char(vec2 u) { vec2 p = wt_p(u); return p.y < 0.2 ? 0.45 : p.y < 0.35 ? 0.0 : 0.25; }
 """
 # stone trim: rough dressed faces, no joints (each cap stone and quoin is its own model); drill marks along the top of the 0-0.3 strip
@@ -85,7 +86,7 @@ float wk_edge(vec2 u) { vec2 p = st_p(u); float d = p.y < 0.3 ? min(p.y, 0.3-p.y
 float wk_seam(vec2 u) { return 0.0*u.x; }
 float wk_tone(vec2 u) { return 0.45+0.35*wk_h(floor(st_p(u)*vec2(2.0, 1.0))+2.0); }
 """
-K["WoodGrid"] = dict(K["WoodStick"], gl=stick); K["BarkGrid"] = dict(K["WoodBark"], gl=bark); K["TrimWood"] = dict(K["WoodBark"], gl=wtrim, grain=(5, 34), wide=(3, 9), col=((.46, .42, .385), (.60, .555, .51)), h=1.0)
+K["WoodGrid"] = dict(K["WoodStick"], gl=stick); K["BarkGrid"] = dict(K["WoodBark"], gl=bark); K["TrimWood"] = dict(K["WoodBark"], gl=wtrim, grain=(5, 34), wide=(3, 9), col=((.53, .49, .44), (.67, .62, .56)), tone=(.72, 1.), h=1.0)
 K["StoneGrid"] = dict(K["StoneBlock"], gl=block); K["ColumnGrid"] = dict(K["StoneColumn"], gl=column); K["TrimStone"] = dict(K["StoneBlock"], gl=strim, tone=(.78, .94), h=.8)
 src = KIND[KIND.index("def kind("):KIND.index("if __name__")].replace('name in ("StoneBlock", "StoneColumn")', 'name in ("StoneGrid", "ColumnGrid", "TrimStone")').replace('name.startswith("Wood")', 'name in ("WoodGrid", "BarkGrid", "TrimWood")').replace('name == "WoodStick"', 'name == "WoodGrid"'); exec(src, k)
 for n in ("WoodGrid", "BarkGrid", "TrimWood", "StoneGrid", "ColumnGrid", "TrimStone"):
