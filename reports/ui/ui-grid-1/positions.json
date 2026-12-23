@@ -16,11 +16,11 @@
    "second_row": 930,
    "clock_row": 894,
    "pack_rows": [
-    705,
     780,
     855,
     930
-   ]
+   ],
+   "hand_row": 663
   },
   "left_block": [
    0,
@@ -247,48 +247,6 @@
    "shown": "while the injector waits",
    "note": "glass 6 px in from each side"
   },
-  "open_panel": {
-   "left": 582,
-   "top": 657,
-   "width": 756,
-   "height": 342,
-   "anchor": "centre bottom",
-   "from_anchor": [
-    -378,
-    -423
-   ],
-   "made_of": "metal",
-   "shown": "pack open",
-   "note": "pack and by hand in one frame. 6 px bar at x 957. Title strip 663 to 699"
-  },
-  "pack_slot": {
-   "left": 588,
-   "top": 705,
-   "width": 69,
-   "height": 69,
-   "anchor": "centre bottom",
-   "from_anchor": [
-    -372,
-    -375
-   ],
-   "made_of": "metal",
-   "shown": "pack open",
-   "note": "5 across, 4 down, + 75 px each way"
-  },
-  "hand_row": {
-   "left": 963,
-   "top": 705,
-   "width": 369,
-   "height": 69,
-   "anchor": "centre bottom",
-   "from_anchor": [
-    3,
-    -375
-   ],
-   "made_of": "metal",
-   "shown": "pack open",
-   "note": "4 of them, + 75 px each"
-  },
   "list_panel": {
    "left": 0,
    "top": 774,
@@ -345,20 +303,6 @@
    "shown": "on M",
    "note": "middle 960, 501. Clear glass radius 376"
   },
-  "climb_line": {
-   "left": 1029,
-   "top": 630,
-   "width": 12,
-   "height": 144,
-   "anchor": "centre",
-   "from_anchor": [
-    69,
-    90
-   ],
-   "made_of": "metal",
-   "shown": "while he climbs",
-   "note": "slot 1032, 633, 6 x 138. Example place, beside him"
-  },
   "prompt_plate": {
    "left": 1113,
    "top": 555,
@@ -386,6 +330,104 @@
    "made_of": "metal",
    "shown": "while he holds the key",
    "note": "slot 6 px in, 3 px high"
+  },
+  "open_panel": {
+   "left": 582,
+   "top": 615,
+   "width": 756,
+   "height": 384,
+   "anchor": "centre bottom",
+   "from_anchor": [
+    -378,
+    -465
+   ],
+   "made_of": "metal",
+   "shown": "pack open",
+   "note": "by hand above, pack below, in one frame. 6 px bars"
+  },
+  "hand_title": {
+   "left": 588,
+   "top": 621,
+   "width": 744,
+   "height": 36,
+   "anchor": "centre bottom",
+   "from_anchor": [
+    -372,
+    -459
+   ],
+   "made_of": "metal",
+   "shown": "pack open",
+   "note": ""
+  },
+  "hand_row": {
+   "left": 588,
+   "top": 663,
+   "width": 369,
+   "height": 69,
+   "anchor": "centre bottom",
+   "from_anchor": [
+    -372,
+    -417
+   ],
+   "made_of": "metal",
+   "shown": "pack open",
+   "note": "2 of them, + 375 px"
+  },
+  "pack_title": {
+   "left": 588,
+   "top": 738,
+   "width": 744,
+   "height": 36,
+   "anchor": "centre bottom",
+   "from_anchor": [
+    -372,
+    -342
+   ],
+   "made_of": "metal",
+   "shown": "pack open",
+   "note": "the weight stands at its right end"
+  },
+  "pack_slot": {
+   "left": 588,
+   "top": 780,
+   "width": 69,
+   "height": 69,
+   "anchor": "centre bottom",
+   "from_anchor": [
+    -372,
+    -300
+   ],
+   "made_of": "metal",
+   "shown": "pack open",
+   "note": "30: 10 across, 3 down, + 75 px each way. The same rows as list_row"
+  },
+  "stamina_hand": {
+   "left": 1025,
+   "top": 623,
+   "width": 20,
+   "height": 158,
+   "anchor": "centre",
+   "from_anchor": [
+    65,
+    83
+   ],
+   "made_of": "metal",
+   "shown": "while he climbs",
+   "note": "example place, by his hands. Art's own size, not on the 3 px step"
+  },
+  "stamina_glass": {
+   "left": 1028,
+   "top": 633,
+   "width": 14,
+   "height": 138,
+   "anchor": "centre",
+   "from_anchor": [
+    68,
+    93
+   ],
+   "made_of": "glass",
+   "shown": "while he climbs",
+   "note": "middle of the glass is x 1035. Liquid from below, 138 px x stamina"
   }
  },
  "text": {
@@ -445,30 +487,6 @@
    "font": "B612 Bold",
    "note": ""
   },
-  "pack title": {
-   "x": 594,
-   "middle_y": 681,
-   "side": "left",
-   "px": 20,
-   "font": "B612 Bold",
-   "note": ""
-  },
-  "by hand title": {
-   "x": 969,
-   "middle_y": 681,
-   "side": "left",
-   "px": 20,
-   "font": "B612 Bold",
-   "note": ""
-  },
-  "by hand word": {
-   "x": 1038,
-   "middle_y": 739.5,
-   "side": "left",
-   "px": 24,
-   "font": "B612 Bold",
-   "note": "+ 75 px each"
-  },
   "state name": {
    "x": 81,
    "middle_y": 799,
@@ -508,6 +526,38 @@
    "px": 24,
    "font": "B612 Bold",
    "note": ""
+  },
+  "pack title": {
+   "x": 594,
+   "middle_y": 756,
+   "side": "left",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": ""
+  },
+  "pack weight": {
+   "x": 1326,
+   "middle_y": 756,
+   "side": "right",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": "what he carries / 500. Red over 500. Proposal, the place is not decided"
+  },
+  "by hand title": {
+   "x": 594,
+   "middle_y": 639,
+   "side": "left",
+   "px": 20,
+   "font": "B612 Bold",
+   "note": ""
+  },
+  "by hand word": {
+   "x": 663,
+   "middle_y": 697.5,
+   "side": "left",
+   "px": 24,
+   "font": "B612 Bold",
+   "note": "+ 375 px"
   }
  }
 }

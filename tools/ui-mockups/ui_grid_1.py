@@ -1,5 +1,6 @@
 """UI-GRID-1: one grid for the whole screen. Everything is placed from the table PIECES, nothing by eye.
-   python ui_grid_1.py        -> reports/ui/ui-grid-1/: positions.json, true size screens, the sheets, and the checks"""
+   python ui_grid_1.py        -> reports/ui/ui-grid-1/: positions.json, true size screens, the sheets, and the checks
+   The pack here is the old one (20 places). ui_pack_30.py puts the decided 30 places over it and writes positions.json: run that one last."""
 import json
 import os
 import sys

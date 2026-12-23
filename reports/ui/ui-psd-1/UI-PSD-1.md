@@ -1,9 +1,49 @@
 # UI-PSD-1: the screen as Photoshop files
 
-**Use the v4 files.** They stand on the new grid (UI-GRID-1), in Art's new metal and glass (ART-HUD-2).
+**Use the v5 files.** v5 is v4 with 30 places in the pack, stamina in glass by his hands, and every slot as its own layer.
+
+## Cons and gaps in v5
+- **Opened in Photopea, not in Photoshop.** Photopea is another program that reads .psd files. Photoshop itself is still not tried.
+- **The metal of the open pack is a stand-in.** I cut it together from Art's 6-row panel. Art should render the 3-row one.
+- **The items are dirtier than in the v4 picture he approved.** Art added soot and rust to them after that, from the Checker's note. He has not seen that change.
+- **A moved slot leaves a hole.** There is no metal behind it.
+- **The liquid and frost are still cut to their level.** Another level needs a new picture from me. A low one is there, hidden.
+- **The weight, 196 / 500, is my proposal.** Its place on the screen is not decided.
+- **"+4 degrees" in the state list is a proposal**, not a decision.
+- **The scene behind is an old still**, with the old body and grey boxes. The blizzard is drawn by me.
+
+## Two bars or one: this needs his word
+- On 14 December he approved one bar: cold is told by ice that creeps over the red life bar.
+- The order for the glass said "the life and cold bars", so I drew two tubes: life in red, warmth in amber.
+- My pages never said that this replaces the ice rule. They should have.
+- He has now approved the look with two tubes in it, but nobody asked him about the ice.
+
+## The v5 files
+| File | What is in it |
+|---|---|
+| `1_screen_v5.psd` | Playing screen. Hidden: the pick-up prompt, and the stamina glass with the climbing picture |
+| `2_map_on_M_v5.psd` | The worn radar. Near is shown, wheeled out is hidden |
+| `3_open_pack_v5.psd` | Pack with 30 places, by hand, state list. Hidden: the "too heavy" weight |
+
+- Every slot, pack place, by-hand row and state row has its own metal now, in its own group. Move the group and everything in it moves.
+- Stamina A and C are out. He chose B.
+- Every layer: [LAYERS_v5.md](LAYERS_v5.md).
+
+## What I checked in v5
+- **Photopea opened all three.** It found all 90, 94 and 162 layers with the right name, place and size. Its picture and mine differ by 2 of 255 at most.
+- I also compared eight views with the same screens put together by Art's code. The biggest difference is 3 of 255.
+- The script that reads his changes knows the v5 files.
+
+Made by `tools/ui-mockups/ui_psd_2.py`.
+
+---
+
+# v4 (20 places)
+
+v4 stands on the new grid (UI-GRID-1), in Art's new metal and glass (ART-HUD-2).
 
 ## Cons and gaps in v4
-- **v4 has not been opened in Photoshop.** It is written by the same code as the first files, which did open there.
+- **v4 has not been opened in Photoshop.** It was opened in Photopea on 24 December: all 87, 84 and 105 layers had the right name, place and size, and the pictures matched mine within 2 of 255.
 - **The liquid is cut to its level.** He can move it, but to show another level he needs a new picture from me. A low one is there, hidden.
 - **The frost is cut to the level too.** If he moves the liquid, the frost does not follow.
 - **The drawn metal is gone.** v3 had it hidden. Now there is only Art's metal.

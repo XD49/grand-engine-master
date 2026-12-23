@@ -1,5 +1,5 @@
-"""UI-PSD-1 v4: the grid screen (UI-GRID-1) in Art's rendered metal and glass (ART-HUD-2) as layered Photoshop files.
-   python ui_psd_2.py   -> reports/ui/ui-psd-1/*_v4.psd, opened again, checked against the screens put together by Art's code, and listed
+"""UI-PSD-1 v5: the grid screen (UI-GRID-1) in Art's rendered metal and glass (ART-HUD-2) as layered Photoshop files.
+   python ui_psd_2.py   -> reports/ui/ui-psd-1/*_v5.psd, opened again, checked against the screens put together by Art's code, and listed
    Read his file back with:  python ui_psd_read.py <his file.psd>
    Art's code and pictures are only read. Places come from the table in ui_grid_1.py."""
 import json
@@ -12,13 +12,15 @@ import ui_psd_1 as P
 sys.path.insert(0, os.path.join(P.N.ROOT, 'ArtSource/UI/Hud3D/v03'))
 import hud3 as A3                                       # Art's: puts their metal into my grid screens
 U = A3.U
+import ui_pack_30 as K
+PACKMETAL = K.use(A3)                                   # 30 places, and stamina B
 from ui_psd_1 import F, S, H, L, M2, WN, WHITE, HOT, HEAT, ROOF, OR, shape, clock, solve, cut
 D, G, Q, ST, X5 = 'day', U.G, U.Q, U.ST, U.X5
 P.moved = lambda path: (0, 0)                           # the old builder moves the item bar by itself
 P.WORN[0] = P.MOVE[0] = False                           # everything drawn by ui_grid_1 is worn already, and stands on the grid already
 M2.C.whole = A3.whole                                   # the radar draws itself with Art's first ring: use the one with the dirt pass
 KS = ('fed', 'heated', 'sheltered')
-CLA, CLB, CLC, PR = 'climb stamina A, line', 'climb stamina B, glass by his hands', 'climb stamina C, glass on the item bar', 'pick-up prompt, only near a thing'
+CL, PR = 'climb stamina, only while he climbs', 'pick-up prompt, only near a thing'
 MAPS = ('map on M/1 near', 'map on M/2 wheel out')
 
 
@@ -28,6 +30,22 @@ class Tree(P.Tree):
 
     def metal(self, path, piece, x, y, name=None):
         self.add(path, name or piece.replace('_', ' ') + ' metal', lambda im: A3.whole(im, piece, x, y, D))
+
+
+    def cutmetal(self, path, piece, x, y, parts, name):
+        """Art's one picture, cut in the middle of the gaps, so each place moves with its own metal.
+        parts: (group, name, box). What no part takes is the frame. Put together it is the same picture"""
+        c, a = A3.sprite(piece)
+        pic = np.dstack([c, np.round(a * 255)]).clip(0, 255).astype('uint8')
+        x0, y0 = A3.R(x) - A3.PAD[piece], A3.R(y) - A3.PAD[piece]
+        rest, out = pic.copy(), []
+        for g, n, (bx, by, bw, bh) in parts:
+            s = np.s_[max(by - 3 - y0, 0):max(by + bh + 3 - y0, 0), bx - 3 - x0:bx + bw + 3 - x0]
+            out.append((g, n, pic[s].copy(), bx - 3, max(by - 3, y0)))
+            rest[s][..., 3] = 0
+        for g, n, q, qx, qy in [(path, name, rest, x0, y0)] + out:
+            im, dx, dy = cut(q)
+            self.put(g, n, im, qx + dx, qy + dy, True)
 
 
 def orange(b):
@@ -68,9 +86,10 @@ def vessel(t, g, k, share, low, ice):
 
 def hudparts(t, hp, warm, healing, warming, n, spare, wait, states=True):
     g = 'item bar'
-    t.metal(g, 'item_bar', *U.BOX['item_bar'][:2])
+    gs = [f'{g}/slot {i + 1}' + (f', {it[0]}' if it else ', empty') for i, it in enumerate(F.BAR)]
+    t.cutmetal(g, 'item_bar', *U.BOX['item_bar'][:2], [(gs[i], f'slot {i + 1} metal', (X5 + i * ST, 1011, Q, Q)) for i in range(10)], 'item bar frame metal')
     for i, it in enumerate(F.BAR):
-        slot(t, f'{g}/slot {i + 1}' + (f', {it[0]}' if it else ', empty'), f'slot {i + 1}', X5 + i * ST, 1011, it, str((i + 1) % 10), i * ST)
+        slot(t, gs[i], f'slot {i + 1}', X5 + i * ST, 1011, it, str((i + 1) % 10), i * ST)
     t.add(g + '/in his hand', 'selection marker', lambda im: A3.whole(im, 'slot_selected', X5, 1011, D))
     g = 'life and warmth'
     t.metal(g, 'life_block', 0, 1005)
@@ -108,20 +127,11 @@ def clockparts(t, g, k, s):
 
 
 def climbs(t):
-    x, y, w, h = U.BOX['climb_line']
-    for n, s, c, on in (('climb line fill', .62, WHITE, True), ('climb line fill, low', .22, F.RD, False)):
-        if on:
-            t.metal(CLA, 'climb_line', x, y)
-        q = int((h - 6) * s)
-        t.add(CLA, n, lambda im: L.put(im, x + 3, y + h - 3 - q, np.ones((q, 6, 3)) * np.array(c), .72 + .28 * WN.cloud(6, q, 9, 4)), on)
-    t.metal(CLB, 'stamina_hand', 1025, 623)
-    t.metal(CLC, 'stamina_bar', X5 + 3 * ST, 975)
+    """the glass by his hands: option B, decided 12-23"""
+    t.metal(CL, 'stamina_hand', 1025, 623)
     for s, low, on in ((.62, '', True), (.22, '_low', False)):
-        n = ' liquid' + ', low' * bool(low)
-        t.add(CLB, 'stamina hand' + n, lambda im: A3.liquid(im, 'liquid_hand' + low, 1035 - 4.8, 633, D, s, 138, True), on)
-        t.add(CLC, 'stamina bar' + n, lambda im: A3.liquid(im, 'liquid_bar' + low, X5 + 3 * ST + 14, 987 - 5.6, D, s, 266), on)
-    t.add(CLB, 'stamina hand glass', lambda im: A3.whole(im, 'glass_hand', 1028, 633, D))
-    t.add(CLC, 'stamina bar glass', lambda im: A3.whole(im, 'glass_bar', X5 + 3 * ST + 14, 979, D))
+        t.add(CL, 'stamina hand liquid' + ', low' * bool(low), lambda im: A3.liquid(im, 'liquid_hand' + low, 1035 - 4.8, 633, D, s, 138, True), on)
+    t.add(CL, 'stamina hand glass', lambda im: A3.whole(im, 'glass_hand', 1028, 633, D))
 
 
 def prompt(t):
@@ -152,21 +162,24 @@ def mapparts(t):
 
 def packparts(t):
     g = 'open pack'
-    t.metal(g, 'pack_panel', *U.BOX['open_panel'][:2])
+    ps = [f'{g}/place {i + 1}' + (f', {K.PACK[i][0]}' if i < len(K.PACK) else ', empty') for i in range(30)]
+    parts = [(f'{g}/{k} title', f'{k} title metal', U.BOX[b]) for k, b in (('by hand', 'hand_title'), ('pack', 'pack_title'))]
+    parts += [(f'{g}/make {k}', f'make {k} metal', (X5 + i * 5 * ST, 663, 369, Q)) for i, k in enumerate(K.HAND)]
+    parts += [(ps[i], f'place {i + 1} metal', (X5 + i % 10 * ST, 780 + i // 10 * ST, Q, Q)) for i in range(30)]
+    t.cutmetal(g, 'pack_panel', *U.BOX['open_panel'][:2], parts, 'pack frame metal')
     for k in ('pack title', 'by hand title'):
-        t.add(g, k, lambda im: U.text(im, k, k[:-6], WHITE, D))
-    for i, it in enumerate(F.PACK):
-        dx, dy = i % 5 * ST, i // 5 * ST
-        slot(t, f'{g}/place {i + 1}' + (f', {it[0]}' if it else ', empty'), f'place {i + 1}', X5 + dx, 705 + dy, it, '', dx, 705 + dy - 1011)
-    for i, k in enumerate(('axe', 'bench', None, None)):
-        n, q = f'make {k or i + 1}', (X5 + 5 * ST, 705 + i * ST, 369, Q)
-        if k:
-            t.add(f'{g}/{n}', n + ' picture', lambda im: U.pic(im, k, q[0] + 6, q[1] + 5, 59, D))
-            t.add(f'{g}/{n}', n + ' word', lambda im: U.text(im, 'by hand word', k, WHITE, D, dy=i * ST))
-        else:
-            shade(t, f'{g}/{n}, empty', n, *q)
+        t.add(f'{g}/{k}', k, lambda im: U.text(im, k, k[:-6], WHITE, D))
+    for kg in (196, 540):
+        t.add(g + '/pack title', 'pack weight' + ', too heavy' * (kg > 500), lambda im: U.text(im, 'pack weight', f'{kg} / 500', K.OVER if kg > 500 else WHITE, D), kg < 500)
+    for i in range(30):
+        dx, dy = i % 10 * ST, i // 10 * ST
+        slot(t, ps[i], f'place {i + 1}', X5 + dx, 780 + dy, K.PACK[i] if i < len(K.PACK) else None, '', dx, 780 + dy - 1011)
+    for i, k in enumerate(K.HAND):
+        n, x = f'make {k}', X5 + i * 5 * ST
+        t.add(f'{g}/{n}', n + ' picture', lambda im: U.pic(im, k, x + 6, 668, 59, D))
+        t.add(f'{g}/{n}', n + ' word', lambda im: U.text(im, 'by hand word', k, WHITE, D, dx=i * 5 * ST))
     g = 'state list'
-    t.metal(g, 'list_panel', *U.BOX['list_panel'][:2])
+    t.cutmetal(g, 'list_panel', *U.BOX['list_panel'][:2], [(f'{g}/{k} row', k + ' row metal', (6, 780 + i * ST, 432, Q)) for i, k in enumerate(KS)], 'state list frame metal')
     for i, (b, k) in enumerate(zip((HOT, HEAT, ROOF), KS)):
         p = f'{g}/{k} row'
         t.add(p, k + ' picture', lambda im: U.sign(im, shape(b[1], 42, Q, Q, 13, 13), 3, 780 + i * ST, orange(b), D, f'list {b[1]}'))
@@ -176,7 +189,7 @@ def packparts(t):
             t.add(p, k + ' row clock number', lambda im: U.text(im, 'list clock', clock(b[3]), WHITE, D, 'list clock number', glass=True))
 
 
-FILES = ('1_screen_v4.psd', '2_map_on_M_v4.psd', '3_open_pack_v4.psd')
+FILES = ('1_screen_v5.psd', '2_map_on_M_v5.psd', '3_open_pack_v5.psd')
 CLIMB = 'he climbs, white day'
 
 
@@ -197,7 +210,7 @@ def build():
         else:
             hudparts(t, .8, .55, True, True, 32, 3, 9, False)
             packparts(t)
-        t.save(f, (CLA, CLB, CLC, PR, MAPS[1], 'injector/injector countdown' if f[0] == '2' else ''))
+        t.save(f, (CL, PR, MAPS[1], 'injector/injector countdown' if f[0] == '2' else ''))
         print('saved', f, flush=True)
 
 
@@ -210,21 +223,21 @@ def views():
         im = s(*m)
         M2.tube = tube
         return im
-    st = lambda k: (P.BN[D], CLIMB, 'aim', k)
 
-    def climbing(k):
-        A3.STAM[:] = k, .62
-        im = s(D, 'climb')
-        A3.STAM[:] = 'line', .62
+    def heavy():
+        K.kg_[0] = 540
+        im = s(*pk)
+        K.kg_[0] = K.KG
         return im
+    pk = (D, 'pack', .8, .55, True, True, 32, 3, 9)
     low = ('life liquid', 'life liquid, low', 'warmth liquid', 'warmth liquid, low', 'warmth frost', 'warmth frost, low', 'warming sign, dark', 'warming sign, lit')
     m = (D, 'map', .8, .5, True, True, 32, 2, None)
-    return {FILES[0]: [('playing', (), lambda: s(D)), ('low', low, lambda: s(D, 'play', .2, .2, False, False)), ('with the prompt', (PR,), lambda: s(D, 'prompt'))] + [(f'climbing, {n}', st(n), lambda k=k: climbing(k)) for k, n in (('line', CLA), ('hand', CLB), ('bar', CLC))],
-            FILES[1]: [('map, near', (), lambda: s(*m)), ('map, wheeled out', ('1 near', '2 wheel out'), far)], FILES[2]: [('pack', (), lambda: s(D, 'pack', .8, .55, True, True, 32, 3, 9))]}
+    return {FILES[0]: [('playing', (), lambda: s(D)), ('low', low, lambda: s(D, 'play', .2, .2, False, False)), ('with the prompt', (PR,), lambda: s(D, 'prompt')), ('climbing', (P.BN[D], CLIMB, 'aim', CL), lambda: s(D, 'climb'))],
+            FILES[1]: [('map, near', (), lambda: s(*m)), ('map, wheeled out', ('1 near', '2 wheel out'), far)], FILES[2]: [('pack', (), lambda: s(*pk)), ('pack, too heavy', ('pack weight', 'pack weight, too heavy'), heavy)]}
 
 
 def check():
-    md = ['# Every layer in the v4 files', '', 'Made by opening each saved file again in code. Lowest layer first. Left and top are in px on a 1920 x 1080 screen. Rendered metal has its shadow and frost in the picture, so it is larger than its box in the grid table.', '']
+    md = ['# Every layer in the v5 files', '', 'Made by opening each saved file again in code. Lowest layer first. Left and top are in px on a 1920 x 1080 screen. Rendered metal has its shadow and frost in the picture, so it is larger than its box in the grid table.', '']
     pj = os.path.join(P.OUT, 'positions.json')
     spec = json.load(open(pj, encoding='utf8'))
     bad = []
@@ -247,8 +260,9 @@ def check():
         md += ['', '| Group | Layer | Left | Top | Width | Height | Shown |', '|---|---|---|---|---|---|---|']
         md += [f"| {q['group']} | {q['name']} | {q['left']} | {q['top']} | {q['width']} | {q['height']} | {'yes' if q['shown'] else 'hidden'} |" for q in r] + ['']
         print(f, len(r), 'layers', round(os.path.getsize(p) / 1e6, 1), 'MB', flush=True)
-    open(os.path.join(P.OUT, 'LAYERS_v4.md'), 'w', encoding='utf8').write('\n'.join(md))
+    open(os.path.join(P.OUT, 'LAYERS_v5.md'), 'w', encoding='utf8').write('\n'.join(md))
     json.dump(spec, open(pj, 'w', encoding='utf8'), indent=1)
+    print('pack metal:', PACKMETAL)
     print('differs:', bad or 'nowhere')
 
 

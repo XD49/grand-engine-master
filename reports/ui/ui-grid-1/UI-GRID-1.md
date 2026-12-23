@@ -67,3 +67,13 @@ The metal in these pictures is plain blocks, drawn by me, to judge the places. A
 ui-hud-1 (12-23): states over life, item bar at the bottom, gun far right, injector above it, no minimap, map on M only, climb line beside him, states without names while playing. All kept.
 
 Made by `tools/ui-mockups/ui_grid_1.py`.
+
+## 24 December: 30 places, and stamina B
+- **The pack is 3 rows of 10**, in the same ten columns as the item bar. Its rows are the same three lines as the state list: 780, 855, 930.
+- **"By hand" is one row above it**, with two things. A third thing needs one more row, 75 px higher.
+- **The weight** stands at the right end of the pack title. Over 500 it turns red. The place is my proposal.
+- **Stamina is the glass by his hands** (B, decided). `climb_line` is out of the table.
+- **Warmth as a second tube is a change.** The approved rule of 14 December was ice over the red life bar. This page did not say so. It needs his word.
+- Contrast on Art's metal: every word and small number is 5.3 or more.
+- Sheet: `5_pack_30_places.png`. Table: `positions.json`, now written by `tools/ui-mockups/ui_pack_30.py`. Do not run `ui_grid_1.py` alone: it writes the old pack.
+- Sheets 1 to 4 still show the old pack and plain metal.
