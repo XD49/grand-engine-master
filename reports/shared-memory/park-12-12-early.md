@@ -1660,3 +1660,8 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director told: GitHub 2FA email is genuine, enable by 13 Jan 2027 (he must do it himself).
 - Decisions 12-23 are in climb-play-verdict-12-22.md.
 - Resume line: "Read memory, park note Update 352 + story-v5 tail, continue as Lead."
+
+## Update 353 (12-23, later)
+- Director LIFTED the laptop stop ("you can use laptop now"). LAPTOP: survival/siege-join = 219e5ff20 (Coder 2 key pass: no blocker), waiting for the director to play. Try first: back to the 2.2 m block S + Space; gear on, Space late at the 1 m gap; climb + let go, watch the rifle; Tab slope tumble B on 55 and 60.
+- HELD ON THIS PC: Coder 6 tip 6bd59f1e1 (B32: slope-foot pause 0.18 s, Ctrl let-go hip step 9 cm, quicker fade; 0.60 s hiding not reproduced, ask Coder 2 where it started and whether see-through counted). Coder 5 fixing: muzzle 31-33 cm into a block when standing close (weapon-up near wall), gap catch at 2.7 m side climbs instead of hanging, toe in ground, leg wide on 1.4 m; no reach-back on quick exits is BY DESIGN (swap 0.25 s vs reach 0.4 s). Next: Coder 5 sha -> Coder 6 merges -> one sha -> Coder 2, after the director has played 219e5ff20.
+- Resume line: "Read memory, park note Update 353 + story-v5 tail, continue as Lead."
