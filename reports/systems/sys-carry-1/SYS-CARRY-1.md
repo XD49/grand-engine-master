@@ -5,6 +5,9 @@ Version 3 moves everything to Valheim's scale, with a limit of 500.
 - Stacks and a weight limit, as in Valheim.
 - "The pack then shouldn't be that small. I don't want the player to feel frustrated."
 - "Valheim carry weight is 300. We can have a bit more too, maybe like 500. Doesn't need to be realistic."
+- **40 places:** 10 on the bar and 30 in the pack.
+- **Over 500:** a slow walk, no run, no jump, no dodge, and no stamina back. **At 600** nothing more goes in.
+- **He can still climb over 500, at double the stamina** (the Lead's change, the director agreed).
 
 Every other number here is my proposal, and nothing is play-tested.
 Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the code: `weights.csv`. Code facts are from Coder 6's branch (`ebde0a087`).
@@ -17,7 +20,8 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 - **For sticks he never needs the sledge.** The free pack holds 245.
 - **One wreck's metal still does not fit.** Its 40 metal weighs 800. He takes 21 if he comes straight from home, but only 6 at the end of a full first day. If he takes the metal first, he may have to put some down for better finds (section 3).
 - **A stick weighs 2 and one metal weighs 20.** That is for play, not real. The numbers must be shown, or it looks like a bug.
-- **40 places changes something he agreed to.** On 12-16 it was 10 on the bar and about 20 in the pack. It also needs one more row of ten on the screen. It is question 1, still unanswered.
+- **40 places needs one more row of ten on the pack screen.** It replaces the 10 + 20 of 12-16.
+- **An overloaded climb is short, and it cannot be repeated.** With full stamina he climbs about 8 seconds instead of 15. Over 500 the stamina does not come back, so after one wall he must drop something. That is the price. If it feels like a trap, warn him on the pack screen before changing the rule.
 - **The limit does nothing on the crash night.** That wood is longer than one hand can hold, so he carries one piece a trip. This was tuned on purpose.
 - **"First day" and "a wreck" are my example lists.** The real amounts of loot are not decided. If they change, the check in section 3 must be run again.
 
@@ -25,7 +29,7 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 
 | | Valheim | Today | **Ours** |
 |---|---|---|---|
-| **Places** | 32 | 10 + 20 | **10 + 30**, not answered yet |
+| **Places** | 32 | 10 + 20 | **10 + 30**, decided |
 | **Weight limit** | 300 | None | **500** (decided, "maybe like 500") |
 | **Free, after his kit** | - | - | **491** |
 
@@ -39,8 +43,9 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 | | |
 |---|---|
 | **500 or less** | Normal |
-| **Over 500** | Walks at 60% speed. No run, jump, dodge or climb. Stamina does not come back |
-| **600** | Nothing more goes in |
+| **Over 500** (decided) | Slow walk: 60% speed is my start value. No run, jump or dodge. Stamina does not come back |
+| **Climbing over 500** (decided) | Allowed. Everything on the wall costs double stamina |
+| **600** (decided) | Nothing more goes in |
 
 - Tap F can take him over 500. Hold F, which takes everything near, stops at 500. So he goes over only by choice.
 - The top at 600 lets him bring one thing too many. It does not let him walk a whole wreck home in one slow trip.
@@ -68,7 +73,7 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 **Yes, for small loot, with much to spare.** These four leave out the wrecks' metal.
 
 - **First day:** 40 sticks, 20 kindling, 10 loose stones, 6 reeds, food, cloth, 10 components, powder, a flare, a blanket and 8 metal. The metal, sticks and stones are 260 of the 315. Those he chooses to take.
-- **Is 10 + 20 places enough? For the first day, yes. For two wrecks, only just:** 29 of 30. Every new kind of item takes a place, and each mod takes its own. So I propose 10 + 30.
+- **Is 10 + 20 places enough? For the first day, yes. For two wrecks, only just:** 29 of 30. Every new kind of item takes a place, and each mod takes its own. So it is 10 + 30 now (decided).
 
 **A wreck with its metal: does he have to drop loot?** He has to leave some metal behind, on purpose.
 
@@ -80,7 +85,7 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 | **Best: straight from home, only his kit** | 64 | **21** | 19 | 1 |
 | **Common: at the end of the first day above** | 370 | **6** | 34 | 2 |
 
-3. **So a wreck met at the end of a day gives almost no metal.** That is the honest price of the limit. The metal stays there until he comes back, which is a rule I propose (question 4). With the sledge and crates, all that is left comes home in one trip in both cases.
+3. **So a wreck met at the end of a day gives almost no metal.** That is the honest price of the limit. The metal stays there until he comes back, which is a rule I propose (question 2). With the sledge and crates, all that is left comes home in one trip in both cases.
 4. **Why this is not the frustrating case.** He leaves one known, heavy thing and can come back for it. He does not have to choose between small finds.
 5. **Where it can still frustrate him.** If he takes 24 metal first and then finds the small loot, he is at 544. He must put 3 metal down, or walk home slowly.
 6. **My fix for that:** hold F takes the small things first, and metal and stone last. It does not help if he finds the metal in one room and the small loot in the next.
@@ -241,7 +246,7 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 
 ## 8. What the code needs
 
-1. **Weight on every item,** and the limit. Places stay at 10 + 20 until he answers question 1. Coder 6 is on the weight.
+1. **Weight on every item,** the limit, 40 places, and climbing at double cost over 500. Coder 6 is on it. The final table is `FIRST-TABLE.md`.
 2. **No weight for worn clothes, the two guns and the tool.** This needs places for them, or a rule that skips them.
 3. **The crate, and a sledge that takes any load.** Today it takes 4 logs only, so metal and stone cannot go on it.
 4. **A storage box.** I found none in the code.
@@ -259,12 +264,12 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 
 ## 10. Questions for the director
 
-The limit is answered: about 500.
+**Answered, 12-23:** the limit of 500, 40 places, the rules over 500 with climbing at double stamina, and the top at 600.
 
-1. *(Still unanswered, 12-23. Until then it stays at 30.)* **40 places, instead of the 30 you agreed to on 12-16 (10 on the bar and 20 in the pack)?** My answer: yes, 10 and 30. Two wrecks already use 29 of 30, and every new kind of item takes a place. If he says no, 30 still works for the first day.
-2. **Over 500: slow walk, no run, jump, dodge or climb, no stamina back, and nothing more goes in at 600?** My answer: yes. Without a low top, the sledge hardly matters.
-3. **No weight for worn clothes, his two guns and his tool?** My answer: yes. Better gear should never shrink the pack.
-4. **Does what he leaves in a wreck stay there until he comes back?** My answer: yes. Without that, leaving 19 or 34 metal behind is a loss and not a plan.
-5. **Are metal and stone blocks the only things made heavy on purpose?** My answer: yes. They are what the sledge is for. Coal is held back by the basket rule, not by weight.
+**Still unanswered.** The Lead takes these to him one by one.
+1. **No weight for worn clothes, his two guns and his tool?** My answer: yes. Better gear should never shrink the pack.
+2. **Does what he leaves in a wreck stay there until he comes back?** My answer: yes. Without that, leaving 19 or 34 metal behind is a loss and not a plan.
+3. **Are metal and stone blocks the only things made heavy on purpose?** My answer: yes. They are what the sledge is for. Coal is held back by the basket rule, not by weight.
+4. **Do the bench and building use what is in boxes within 5 m?** My answer: yes. Else he carries the same things twice, from the box to the bench.
 
-**The Lead can settle these two without the director:** the crate is the next hauling thing to build (without it, the sledge carries only logs, and coal cannot come home); and the bench and building use boxes within 5 m.
+**For the Lead:** the crate is the next hauling thing to build. Without it, the sledge carries only logs, and coal cannot come home.

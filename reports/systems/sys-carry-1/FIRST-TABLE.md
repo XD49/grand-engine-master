@@ -1,21 +1,48 @@
-# SYS-CARRY-1: table for the playground pack (version 3, limit 500)
+# SYS-CARRY-1: final table for the pack (version 4)
 
-**This replaces every earlier table.** The director set the limit at about 500, on Valheim's scale (12-23).
-The other numbers are proposals. Nothing is play-tested. Keep every number tunable. The full list is `weights.csv`. Items not in the code yet have ids I made up.
+**This replaces every earlier table.** Nothing is play-tested, so keep every number tunable. The full list is `weights.csv`. Items not in the code yet have ids I made up.
 
-**The pack**
-- Places: 10 on the bar + **30** in the pack (today 20). **Still unanswered (12-23):** the director agreed to 20 on 12-16. Build with 20 until he answers.
-- Weight limit: **500**.
+**Decided by the director, 12-23**
+
+| | |
+|---|---|
+| **Places** | 10 on the bar + 30 in the pack = 40 |
+| **Limit** | 500. Up to 500 the pack costs nothing |
+| **Top** | 600. Nothing more goes in |
+| **Over 500** | Slow walk. No run, no jump, no dodge. Stamina does not come back |
+| **Climbing over 500** | Allowed, at **double** the stamina |
+
+**Start values (mine)**
+- Slow walk: 60% speed. Walking over 500 does not drain stamina either.
+
+**What "double" covers (my reading, on your numbers of today)**
+
+| On the wall | Up to 500 | Over 500 |
+|---|---|---|
+| Moving, a second | 6.5 | 13 |
+| Holding still, a second | 2 | 4 |
+| A leap on the wall, or a push-off | 12 | 24 |
+| Catching a face in the air | 8, and 2 for each m/s | 16, and 4 for each m/s |
+| Slopes he climbs on hands, for each metre up | 0.5 | 1 |
+
+- Resting on a slope gives nothing back over 500.
+- A full bar is about 15 s of climbing, and about 8 s over 500.
+- A leap on the wall counts as climbing. The jump from the ground stays off.
+- If he goes under 500 on the wall, the normal costs return at once.
+
+**What this changes in your build** (read at `e0ea28d49`, not run)
+- The rule is set to `NoRunNoRest`. It should be `Slow`, with 0.6 and 600 as they are.
+- `Slow` sets `NoTake`, so he cannot take hold of a wall. That must go: he can climb now.
+- `FreeClimber.Drain` looks like the one place for the double. The catch also checks if he has enough stamina, so it needs the double cost too.
+- 30 places in the pack is already in your settings.
+
+**Not decided yet. Build it this way until the director answers**
 - Worn clothes, his two guns and his tool have no weight. A spare gun in the pack counts.
-- Something held in the arms or pulled on a rope does not count. The haul rules handle that already.
+- Only metal and stone are heavy on purpose.
 
-**Do not send this weight to `Walker.SetLoad`.** That curve slows him from 10 kg. Up to 500, the pack costs nothing.
+**Do not send this weight to `Walker.SetLoad`.** That curve slows him from 10 kg.
 
-**Over 500**
-- He walks at 60% speed.
-- No run, jump, dodge or climb.
-- Stamina does not come back. It does not drain either.
-- At **600** nothing more goes in.
+Something held in the arms or pulled on a rope does not count. The haul rules handle that already.
 
 **Taking things**
 - Tap F may take him over 500, and the pack screen says so.
