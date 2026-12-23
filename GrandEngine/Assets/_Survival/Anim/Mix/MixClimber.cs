@@ -23,7 +23,6 @@ namespace GE.Survival.AnimMix
         {
             if (Player.Teleports != tpSeen) { tpSeen = Player.Teleports; if (World && (Mix.Climbing || Mix.ClimbExiting)) /* the bench host places him itself as part of its exits */ { Mix.EndClimb(); Mix.Snap(Player.transform.eulerAngles.y); Chain.Clear(); MovedOff++; } catchUntil = 0f; downHeldT = 0f; LowTop = JumpCatch = false; tapT = -9f; } // ANIM-3: he was put somewhere by something that is not this climb (a respawn, a test): no climb, no catch and no climb down is left running
             if (World) WorldTick();
-            ViewTick();
             Outs();
             if (Mix.Climbing && Mix.ClimbDone) { if (ExitsOn) ClimbOut(); else return false; }
             return true;
@@ -119,6 +118,7 @@ namespace GE.Survival.AnimMix
             }
             if ((DropOK || fallNow) && drop)
             {
+                if (fallNow && !float.IsNaN(SquareYaw) && Mathf.Abs(Mathf.DeltaAngle(face, SquareYaw)) < 90f) face = SquareYaw; /* ANIM-6: square to the wall (his hips are turned 36 deg in the clip there: he fell, landed and stood that far off, then turned back) */
                 var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into; var hipsWas = hips.position; var rotWas = Mix.transform.rotation; var p = dropAt;
                 if (StandBlock && !StandBlock.GetComponent<Collider>()) StandBlock.AddComponent<BoxCollider>();
                 Drops++; OutNote = $"{(fallNow ? "too high to climb down: he lets go" : "let go")} at {Mix.ClimbTime:0.00} s of '{c.name}', {p.y - Gy(p.x, p.z):0.00} m up"; Chain.Add(c.name + (fallNow ? " -> lets go (too high to climb down: a real fall)" : " -> let go (the drop key)")); if (fallNow) { DownFalls++; downFall = false; }

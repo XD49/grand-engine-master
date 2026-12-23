@@ -85,7 +85,7 @@ namespace GE.Survival.AnimMix
         // W is where he looks: with the view swung round to look down, W takes him down
         void TurnKeys(ref Vector2 m)
         {
-            if (!OnSlope || m == Vector2.zero || !Cam || topView || flip || playT > 0f) return; float a = Mathf.DeltaAngle(yaw, Cam.Yaw); if (Mathf.Abs(a) < 30f) return; // near enough: straight up stays straight up
+            if (!OnSlope || m == Vector2.zero || !Cam || topView || flip || keyKept || playT > 0f) return; float a = Mathf.DeltaAngle(yaw, Cam.Yaw); if (Mathf.Abs(a) < 30f) return; // near enough: straight up stays straight up
             var v = Quaternion.Euler(0f, a, 0f) * new Vector3(m.x, 0f, m.y); m = new Vector2(v.x, v.z); if (Mathf.Abs(m.x) < 0.35f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) < 0.35f * Mathf.Abs(m.x)) m.y = 0f;
         }
 

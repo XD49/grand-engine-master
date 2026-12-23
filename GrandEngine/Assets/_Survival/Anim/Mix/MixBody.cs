@@ -111,7 +111,7 @@ namespace GE.Survival.AnimMix
         public void ExitClimb(Vector3 from, Quaternion fromRot, Vector3 hipsAt, Vector3 to, float yaw, float blend)
         {
             // from, hipsAt: where the clip held the body and its hips (given: the walker may already have been moved and turned to the end)
-            exitFrom = from; exitRotFrom = fromRot; exitTo = to; exitRotTo = Quaternion.Euler(0f, yaw, 0f); exitYaw = yaw; exitT = 0f; exitDur = Mathf.Max(0.02f, blend); exitHips = hipsAt;
+            exitFrom = from; exitRotFrom = fromRot; exitTo = to; exitRotTo = Quaternion.Euler(0f, yaw, 0f); exitYaw = yaw; exitT = 0f; exitDur = Mathf.Max(0.02f, blend); exitHips = hipsAt; exitHip0 = HipYaw() + Mathf.DeltaAngle(transform.eulerAngles.y, fromRot.eulerAngles.y); exitTurn = Mathf.Abs(Mathf.DeltaAngle(fromRot.eulerAngles.y, yaw)) > 90f;
             exiting = true; climb = null; ClimbDone = false; ClimbInSurface = ClimbInBody = ClimbHandLift = 0f; Anim.speed = 1f; ClimbRate = 1f; ClimbHoldAt = float.NaN; ClimbHeld = false; holdV = 1f;
             State = Crouched ? "CrouchIdle" : "Idle"; Anim.CrossFadeInFixedTime(State, exitDur, 0);
         }
@@ -128,7 +128,8 @@ namespace GE.Survival.AnimMix
         {
             if (!hips) return; hipY0 = HipYaw(); hipY1 = hipsYaw; noSpin = joinLine = true; joinH0 = hips.position; joinH1 = hipsAt;
         }
-        bool noSpin; float hipY0, hipY1; float HipYaw() { var r = Anim.GetBoneTransform(HumanBodyBones.RightUpperLeg).position - Anim.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position; return Mathf.Atan2(-r.z, r.x) * Mathf.Rad2Deg; }
+        bool exitTurn; float exitHip0; /* ANIM-6: a clip that ends with its root turned half round: the root turns back under the blend, and the blended pose may go the other way round: his hips are held to the short way */
+        bool noSpin; float hipY0, hipY1; public float HipsYaw => HipYaw(); float HipYaw() { var r = Anim.GetBoneTransform(HumanBodyBones.RightUpperLeg).position - Anim.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position; return Mathf.Atan2(-r.z, r.x) * Mathf.Rad2Deg; }
         // ANIM-1j: the ways out as chains of clips. A clip can follow another turned (yaw); the body can turn in the air about its hips (the drop);
         // a foot is pinned where it stands through a change of clip, or carried to its new place in one lifted step.
         Quaternion inRotFrom = Quaternion.identity; float spinDeg, spinA, spinB, holdCam; bool spinHave, joinLine, faceHold; Vector3 spinPivot, joinH0, joinH1;
@@ -304,10 +305,10 @@ namespace GE.Survival.AnimMix
         string tr0 = "", tr1 = ""; static string V(Vector3 p) => $"({p.x:0.00} {p.y:0.00} {p.z:0.00})"; public string Trace => tr0 + " | " + tr1 + (Rifle ? " rifle " + V(Rifle.position) : "") + (handL ? " end handL " + V(handL.position) : "");
         public string Dbg => $"aimL {AimLayerW:0.00} ik {ikW:0.00} feet {feetW:0.00} climbW {climbW:0.00} plant {plantL.W:0.00}/{plantR.W:0.00} pin {pinL.W:0.00}/{pinR.W:0.00} flat {ClimbFlatW:0.00} bend {bendW:0.00} | {(climb != null ? climb.name : "-")} t {ClimbTime:0.00} join {ClimbJoining} exit {exiting} pinOn {pinL.On}/{pinR.On} step {pinL.Step}/{pinR.Step} floorHip {floorHip * 100f:0} hm {hmL * 100f:0}/{hmR * 100f:0} warp {warpL * 100f:0}/{warpR * 100f:0} plantTo {plantL.To.y:0.00}/{plantR.To.y:0.00} shift {shiftNow.y:0.00} body {transform.position.x:0.00} {transform.position.y:0.00} {transform.position.z:0.00} yaw {transform.eulerAngles.y:0} walker {Walker.transform.position.y:0.00} state {State}"; Vector3 relP; Quaternion relRot;
         /// <summary>hipsAt: where his hips were before the walker was moved under him</summary>
-        bool relEase, relHip; float relHip0, relHip1;
+        bool relEase, relHip, relHold; float relHip0, relHip1, relYaw; /* ANIM-6: relHold: let go of a wall he keeps facing it until he is down (he turned on to the view as he fell, under the blend: all the way round, 76 deg in one frame) */
         public void ReleaseClimb(Vector3 hipsAt, float yaw, float dur, Quaternion? rotWas = null, bool easeOut = false, bool keepHips = false)
         { Anim.speed = 1f; ClimbRate = 1f; ClimbHoldAt = float.NaN; ClimbHeld = false; holdV = 1f;
-            relRot = rotWas ?? transform.rotation; relP = hipsAt - (Walker.transform.position + Vector3.up * Settings.idleHips.y); relT = 0f; relDur = Mathf.Max(0.02f, dur, Mathf.Abs(Mathf.DeltaAngle(relRot.eulerAngles.y, yaw)) / Mathf.Max(1f, Settings.climbDropTurnDegS)); /* ANIM-3: a big turn takes its time, as in a cut (150 deg in 0.26 s: a hand 22 cm a frame) */ relEase = easeOut; relHip0 = HipYaw() + Mathf.DeltaAngle(transform.eulerAngles.y, relRot.eulerAngles.y); relHip1 = yaw + 45f; /* the fall pose stands half sideways */ relHip = keepHips && (!Cam || Mathf.Abs(Mathf.DeltaAngle(yaw, Cam.Yaw)) < 60f /* else he turns on to the view as he falls */) && Mathf.Abs(Mathf.DeltaAngle(relRot.eulerAngles.y, yaw)) > 90f && Mathf.Abs(Mathf.DeltaAngle(relHip0, relHip1)) < 90f; /* he faces that way already, only the root of the clip is half a turn off: he spun all the way round in the fall */
+            relRot = rotWas ?? transform.rotation; relP = hipsAt - (Walker.transform.position + Vector3.up * Settings.idleHips.y); relT = 0f; relDur = Mathf.Max(0.02f, dur, Mathf.Abs(Mathf.DeltaAngle(relRot.eulerAngles.y, yaw)) / Mathf.Max(1f, Settings.climbDropTurnDegS)); /* ANIM-3: a big turn takes its time, as in a cut (150 deg in 0.26 s: a hand 22 cm a frame) */ relEase = easeOut; relHip0 = HipYaw() + Mathf.DeltaAngle(transform.eulerAngles.y, relRot.eulerAngles.y); relHip1 = yaw + 45f; /* the fall pose stands half sideways */ relHold = true; relYaw = yaw; relHip = keepHips && Mathf.Abs(Mathf.DeltaAngle(relRot.eulerAngles.y, yaw)) > 90f && Mathf.Abs(Mathf.DeltaAngle(relHip0, relHip1)) < 90f; /* he faces that way already, only the root of the clip is half a turn off: he spun all the way round in the fall */
             // ANIM-1o: the pins fade out (they were dropped in one frame: a toe went 28 cm)
             pinL.On = pinR.On = false; pinL.Step = pinR.Step = false; spinDeg = 0f; climb = null; exiting = false; study = null; ClimbDone = false; ClimbInSurface = ClimbInBody = ClimbHandLift = 0f; Snap(yaw);
             // ANIM-1o: one blend into the fall pose, as long as the body takes to come over the walker; the state is held for that long (it went to the idle first, then to the fall: a hand from over his head did 17 cm a frame)
@@ -515,7 +516,7 @@ namespace GE.Survival.AnimMix
                 var side = (th - fingerL * Vector3.Dot(th, fingerL)).normalized; palmL = -Vector3.Cross(fingerL, side).normalized; haveHandL = palmL.sqrMagnitude > 0.5f;
             }
             Rifle = BuildRifle(s.rifleLength, rifleMat).transform; Rifle.SetParent(transform, false);
-            chestB = Anim.GetBoneTransform(HumanBodyBones.UpperChest) ?? Anim.GetBoneTransform(HumanBodyBones.Chest) ?? Anim.GetBoneTransform(HumanBodyBones.Spine); if (chestB) { chestBind = Quaternion.Inverse(chestB.rotation) * transform.rotation; RestBind(); }
+            chestB = Anim.GetBoneTransform(HumanBodyBones.UpperChest) ?? Anim.GetBoneTransform(HumanBodyBones.Chest) ?? Anim.GetBoneTransform(HumanBodyBones.Spine); if (chestB) { chestBind = Quaternion.Inverse(chestB.rotation) * transform.rotation; RestBind(); } headB = Anim.GetBoneTransform(HumanBodyBones.Head); if (headB) headBind = Quaternion.Inverse(headB.rotation) * transform.rotation;
             layerL = Anim.GetLayerIndex("Hand L (fingers)"); layerR = Anim.GetLayerIndex("Hand R (fingers)"); layerHands = Anim.GetLayerIndex("Hands (all fours)");
             BodyYaw = cam ? cam.Yaw : w.transform.eulerAngles.y;
             State = "Idle";
@@ -588,7 +589,14 @@ namespace GE.Survival.AnimMix
         public void Study(string state) { study = state; turnT = -1f; Go(state, 0.1f, true); }
         public void EndStudy() { study = null; }
 
-        void Go(string state, float fade, bool restart = false) { if (State == state && !restart) return; State = state; if (restart) Anim.CrossFadeInFixedTime(state, fade, 0, 0f); else Anim.CrossFadeInFixedTime(state, fade, 0); }
+        bool jumpSlow; float bendOut, bentYaw, bentPitch; Vector3 bentRight = Vector3.right;
+        void Bends(float yaw, float pitch, Vector3 right)
+        {
+            var s = Settings; float total = (spine ? s.pitchSpine : 0f) + (chest ? s.pitchChest : 0f) + (upper ? s.pitchUpper : 0f); if (total < 1e-3f) total = 1f;
+            void Bend(Transform b, float share) { if (!b) return; float k = share / total; b.rotation = Quaternion.AngleAxis(yaw * k, Vector3.up) * Quaternion.AngleAxis(pitch * k, right) * b.rotation; }
+            Bend(spine, s.pitchSpine); Bend(chest, s.pitchChest); Bend(upper, s.pitchUpper);
+        }
+        void Go(string state, float fade, bool restart = false, float from = 0f) { if (State == state && !restart) return; State = state; if (restart) Anim.CrossFadeInFixedTime(state, fade, 0, from); else Anim.CrossFadeInFixedTime(state, fade, 0); }
         float Len(string clip) { var c = Settings.Find(clip); return c != null && c.length > 0.05f ? c.length : 0.8f; }
 
         void Update()
@@ -614,14 +622,18 @@ namespace GE.Survival.AnimMix
                 if (wasBusy) { wasBusy = false; BodyYaw = rollYawPending ? rollYaw : transform.eulerAngles.y; if (rollYawPending) { backT = 0f; backDur = s.rollTurnBackS; } rollYawPending = false; twistC = Mathf.DeltaAngle(BodyYaw, aimYaw); }
                 if (Dead) { twistC = 0f; }
                 else if (HandsFacing(out float handsYaw)) { BodyYaw = Mathf.MoveTowardsAngle(BodyYaw, handsYaw, s.handsFaceDegS * dt); BodyYaw = Mathf.Repeat(BodyYaw, 360f); turnT = -1f; twistC = 0f; faceHold = false; } // ANIM-2d: on his hands he faces up the slope
+                else if (relHold && (relT < relDur || (!Walker.Grounded && !Aiming)))
+                {   // ANIM-6: BodyYaw was read back from the half blended root as well
+                    BodyYaw = Mathf.Repeat(relYaw, 360f); turnT = backT = -1f; settleT = 0f; twistC = Mathf.DeltaAngle(BodyYaw, aimYaw); faceHold = true; holdCam = aimYaw;
+                }
                 else if (TurningTo)
                 {   // ANIM-3: turned to a wall he is about to climb, the aim left where it is; he keeps facing it till the climb begins or FaceFree
                     toT += dt; float ut = Mathf.Clamp01(toT / toS); BodyYaw = Mathf.Repeat(toFrom + toBy * Even(ut), 360f); turnT = ut < 1f ? toT : -1f; twistC = Mathf.DeltaAngle(BodyYaw, aimYaw); faceHold = false;
                 }
-                else if (!FaceAim) { BodyYaw = Walker.transform.eulerAngles.y; turnT = -1f; twistC = 0f; }
+                else if (!FaceAim) { relHold = false; BodyYaw = Walker.transform.eulerAngles.y; turnT = -1f; twistC = 0f; }
                 else
                 {
-                    float d = Mathf.DeltaAngle(BodyYaw, aimYaw); twistC = d + 360f * Mathf.Round((twistC - d) / 360f);
+                    if (relHold) { relHold = false; if (Aiming) BackEase(); } float d = Mathf.DeltaAngle(BodyYaw, aimYaw); twistC = d + 360f * Mathf.Round((twistC - d) / 360f);
                     if (Mathf.Abs(twistC) > 360f) twistC -= 360f * Mathf.Sign(twistC); // more than a whole turn behind: drop the whole turn
                     float cap = Mathf.Max(30f, s.faceDegS) * dt, step = 0f;
                     bool eased = false; if (faceHold && !Aiming && (moving || Mathf.Abs(Mathf.DeltaAngle(aimYaw, holdCam)) > 15f) && Mathf.Abs(twistC) > s.ledge.faceDeg) { faceHold = false; BackEase(); } // ANIM-3: he climbed a wall behind the view: round again without a swing
@@ -691,10 +703,11 @@ namespace GE.Survival.AnimMix
             Anim.SetFloat(pDirX, dir.x); Anim.SetFloat(pDirY, dir.y); Anim.SetFloat(pGait, gaitNow); Anim.SetFloat(pRate, Rate);
 
             // ---- the state ----
+            if (jumpSlow && (State != "JumpUp" || study != null || jumpT < 0f)) { jumpSlow = false; if (climb == null) Anim.speed = 1f; }
             if (!Dead && !rolling && study == null && !(relT < relDur))
             {
                 if (hopT >= 0f) Go(hopT < Mathf.Min(s.hopS * 0.4f, Len("jump up")) ? "JumpUp" : "Fall", 0.1f);
-                else if (jumpT >= 0f && jumpT < Mathf.Min(Mathf.Max(s.jumpUpS, act ? act.JumpRiseS * s.jumpUpShare : 0f), Len("jump up"))) Go("JumpUp", 0.12f);
+                else if (jumpT >= 0f && jumpT < Mathf.Min(Mathf.Max(s.jumpUpS, act ? act.JumpRiseS * s.jumpUpShare : 0f), Len("jump up"))) { if (State != "JumpUp") { jumpSlow = true; Anim.speed = Mathf.Clamp((Len("jump up") - s.jumpFromS) / Mathf.Max(0.05f, Mathf.Max(s.jumpUpS, act ? act.JumpRiseS * s.jumpUpShare : 0f)), 0.4f, 1f); /* his legs come up as long as he rises */ Go("JumpUp", s.jumpFadeS, true, s.jumpFromS / Anim.speed /* the animator counts in slowed seconds */); } } // ANIM-6: from its push-off: MoveAct throws him up in the frame of the key, and the clip still crouched for the jump
                 else if (falling) Go("Fall", jumpT >= 0f && act ? Mathf.Max(0.15f, act.JumpRiseS * s.jumpFoldShare) : 0.15f);
                 else if (Time.time < landUntil && !(moving && Time.time > landUntil - 0.2f)) Go("Land", 0.06f);
                 else if (moving) Go(Crouched ? "CrouchMove" : "Move", State == "Fall" ? s.landFadeS : s.fadeS);
@@ -703,7 +716,7 @@ namespace GE.Survival.AnimMix
             }
 
             // ---- aim ----
-            AimW = Mathf.MoveTowards(AimW, Aiming && !Dead && !AimLocked ? 1f : 0f, dt / Mathf.Max(0.02f, s.aimS));
+            ActStep(dt); AimW = Mathf.MoveTowards(AimW, Aiming && Acting == ArmAct.None && !Dead && !AimLocked ? 1f : 0f, dt / Mathf.Max(0.02f, reachT >= 0f && !tookIt ? Mathf.Max(s.aimS, s.reachAimS * 0.5f * reachFar) : s.aimS)); // ANIM-5: his hand is still on its way to the rifle: the aim comes with it (a hand went 19 cm in a frame)
             Anim.SetFloat(pAim, AimW);
             string wantAim = Crouched ? "CrouchAim" : "Aim";
             if (aimState != wantAim) { aimState = wantAim; Anim.CrossFadeInFixedTime(wantAim, 0.2f, 1); }
@@ -715,7 +728,7 @@ namespace GE.Survival.AnimMix
 
             // ---- fingers: the right hand grips while it holds the rifle; the left while it is held on the fore-end; else relaxed ----
             float gs = dt / Mathf.Max(0.02f, s.gripS);
-            gripR = Mathf.MoveTowards(gripR, RifleOn && !Dead && stowW < 0.3f && (study == null || exiting) ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && stowW < 0.3f && (study == null || exiting) && (!busy || (rolling && !rollMirror && s.rollLeftHand > 0.5f)) && s.leftHand > 0.5f ? 1f : 0f, gs);
+            gripR = Mathf.MoveTowards(gripR, RifleOn && !Dead && stowW < 0.3f && (study == null || exiting) ? 1f : 0f, gs); gripL = Mathf.MoveTowards(gripL, RifleOn && !Dead && stowW < 0.3f && (study == null || exiting) && (!busy || (rolling && !rollMirror && s.rollLeftHand > 0.5f)) && s.leftHand > 0.5f && !(actKind == ArmAct.Inject && !actOut && actU < s.act.beltOff) && actClipW < 0.3f ? 1f : 0f, gs);
             if (layerL >= 0) { Anim.SetFloat(pGripL, gripL); Anim.SetLayerWeight(layerL, s.handPose * (1f - HandsLayerW)); }
             if (layerR >= 0) { Anim.SetFloat(pGripR, gripR); Anim.SetLayerWeight(layerR, s.handPose * (1f - HandsLayerW)); }
 
@@ -735,10 +748,10 @@ namespace GE.Survival.AnimMix
             var s = Settings; bool busy = MoveAct.Busy; bool off = Dead || busy || (study != null && !exiting); PitchApplied = 0f;
             if (rolling) transform.rotation = Quaternion.Euler(0f, RollFacing(), 0f); // after MoveAct tipped the body: the clip does the rolling
             if (!off) HandsTilt(); else handsTiltDeg = 0f;
-            Feet(off || falling || hopT >= 0f || !OnGround || (HandsLayerW > 0f && (limbFeet || limbFeetW > 0.5f)));
+            ActHips(); Feet(off || falling || hopT >= 0f || !OnGround || (HandsLayerW > 0f && (limbFeet || limbFeetW > 0.5f)));
             if (!off) HandsLimbs();
             // ANIM-1o: after a climb the torso's bend to the view comes back over 0.25 s (it came back whole in the first frame of the last blend, of a cut and of a let-go: the hands jumped 10 to 17 cm)
-            if (study != null && !exiting) { bendW = 0f; sinceClimb = 0f; } else if (TurningTo) bendW = Mathf.MoveTowards(bendW, 0f, Time.deltaTime / 0.15f); /* he looks at the wall, not back over his shoulder at the aim */ else { bendW = Mathf.MoveTowards(bendW, 1f, Time.deltaTime / 0.25f); sinceClimb += Time.deltaTime; }
+            if (study != null && !exiting) { bendW = 0f; sinceClimb = 0f; bendOut = Mathf.MoveTowards(bendOut, 0f, Time.deltaTime / 0.25f); float bo = Mathf.SmoothStep(0f, 1f, bendOut); if (bo > 0f) Bends(bentYaw * bo, bentPitch * bo, bentRight); /* ANIM-6: and it goes the same way as a climb begins (it was dropped whole: his chest turned 14 deg over his hips in one frame) */ } else if (TurningTo) bendW = Mathf.MoveTowards(bendW, 0f, Time.deltaTime / 0.15f); /* he looks at the wall, not back over his shoulder at the aim */ else { bendW = Mathf.MoveTowards(bendW, 1f, Time.deltaTime / 0.25f); sinceClimb += Time.deltaTime; }
             if (!off)
             {
                 float aimYaw = Cam ? Cam.Yaw : BodyYaw; float bw = Mathf.SmoothStep(0f, 1f, bendW) * (1f - Mathf.SmoothStep(0f, 1f, HandsLayerW)); // ANIM-2d: on his hands the torso does not bend to the view
@@ -746,9 +759,7 @@ namespace GE.Survival.AnimMix
                 float follow = Twist * s.twistShare * Mathf.Lerp(s.twistRelaxed, 1f, AimW); // RMB up: the torso does not follow the camera
                 float yaw = (follow + Mathf.Lerp(RifleOn ? s.restYawFix * s.restYawShare : 0f, s.aimYawFix, AimW)) * bw;
                 var right = Quaternion.Euler(0f, BodyYaw + follow, 0f) * Vector3.right; PitchApplied = pitch;
-                float total = (spine ? s.pitchSpine : 0f) + (chest ? s.pitchChest : 0f) + (upper ? s.pitchUpper : 0f); if (total < 1e-3f) total = 1f;
-                void Bend(Transform b, float share) { if (!b) return; float k = share / total; b.rotation = Quaternion.AngleAxis(yaw * k, Vector3.up) * Quaternion.AngleAxis(pitch * k, right) * b.rotation; }
-                Bend(spine, s.pitchSpine); Bend(chest, s.pitchChest); Bend(upper, s.pitchUpper);
+                Bends(yaw, pitch, right); bentYaw = yaw; bentPitch = pitch; bentRight = right; bendOut = 1f;
             }
             RifleArms(); OffFace(armR, foreR, handR);
             if (Rifle)
@@ -772,6 +783,7 @@ namespace GE.Survival.AnimMix
                     {   // the crossfade to the idle is linear in time, so the body is carried linearly with it: the pose's hips stay where they are
                         exitT += Time.deltaTime; float u = Mathf.Clamp01(exitT / exitDur);
                         transform.SetPositionAndRotation(Vector3.Lerp(exitFrom, exitTo, u), Quaternion.Slerp(exitRotFrom, exitRotTo, u)); // straight in time, like the animator's own blend (ANIM-1m tried easing it: the two then disagree and the legs jump 18 cm)
+                        if (exitTurn && hips && u < 1f) { float cor = Mathf.DeltaAngle(HipYaw(), Mathf.LerpAngle(exitHip0, exitYaw + s.idleHipYaw, u)); transform.rotation = Quaternion.Euler(0f, cor * (1f - Mathf.SmoothStep(0f, 1f, (u - 0.75f) / 0.25f)), 0f) * transform.rotation; }
                         if (hips)
                         {   // the body turns while the pose's own turn blends out, which swings the hips on an arc: they are held on the straight line from where they were to over the end place
                             var want = Vector3.Lerp(exitHips, exitTo + exitRotTo * s.idleHips, u * u * (3f - 2f * u)); var fix = want - hips.position; fix.y = 0f; transform.position += fix; // the line ends where the idle has its hips, so nothing is left to let go of at the end
@@ -804,7 +816,7 @@ namespace GE.Survival.AnimMix
                     HandPlants(); if (handL) tr1 += $" plants handL {V(handL.position)}";
                     Pins(); if (loL && loR) tr1 += $" pins kneeL {V(loL.position)} kneeR {V(loR.position)} toeL {V(toeL.position)} toeR {V(toeR.position)} pinTo {V(pinL.To)} {V(pinR.To)} T {pinL.T:0.00}/{pinL.Dur:0.00} {pinR.T:0.00}/{pinR.Dur:0.00} ask {askL * 100f:0}/{askR * 100f:0}";
                     if (climb != null && ClimbFloor != null) { FloorFoot(pinL, upL, loL, ftL, toeL, hmL, true); FloorFoot(pinR, upR, loR, ftR, toeR, hmR, false); } else askL = askR = askVL = askVR = 0f;
-                    LegsOut(); NearWall();
+                    LegsOut(); ActRifle(); NearWall();
                     if (climb != null || climbW > 0f) { if (gunBoxes == null) GunDepths(); ClimbRifle(); if (climb != null && RifleOn) GunDepths(); }
                     else Rifle.SetPositionAndRotation(handR.TransformPoint(s.gripPos), handR.rotation * s.gripRot);
                 }
@@ -812,6 +824,7 @@ namespace GE.Survival.AnimMix
             StowStep();
             Thumbs();
             ikW = Mathf.MoveTowards(ikW, (off && !(rolling && !Dead)) || !RifleOn || stowW > 0.2f ? 0f : s.leftHand * (rolling ? (rollMirror ? 0f : Mathf.Clamp01(s.rollLeftHand)) : 1f), Time.deltaTime / (sinceClimb < 0.8f || ownGo ? 0.5f : 0.2f)); // ANIM-1o: after a climb the left hand goes back to the fore-end slower and eased (it has a metre to go: 0.2 s straight was 25 cm in a frame)
+            float ikAll = ikW; ikW *= (1f - ActEase) * (1f - actClipW); // ANIM-FOOD-1: his left hand is at something else
             if (Rifle && handL && armL && foreL && ikW > 0.001f)
             {
                 var goal = Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown); var rot = Rifle.rotation * s.leftRot;
@@ -883,6 +896,7 @@ namespace GE.Survival.AnimMix
                 }
             }
             else LeftHandError = dropT >= 0f ? 0f : Rifle && handL ? Vector3.Distance(handL.position, Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown)) : 0f;
+            ikW = ikAll; ActLeft();
             if (Meter != null && MeterGround != null) { var f = Walker.Controller.velocity; f.y = 0f; if (f.sqrMagnitude > 1e-4f) Meter.Forward = f; Meter.Sample(MeterGround, Time.deltaTime); }
             OffFace(armL, foreL, handL); CamStep(); AfterPose?.Invoke(); RifleTaken();
         }

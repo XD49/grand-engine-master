@@ -1,0 +1,105 @@
+ANIM-2 gate. Limits (live, MixSettings.ledge): climbs 0.35-3.20 m, box under 0.9, to top under 1.9, free hang under 2.6, wall climb over; top at least 0.4 m deep, 1.2 m of room; wall from 75 deg, top up to 50 deg (the move rules' hands top), hands ground from 42 deg; down 0.5-1.3 m by the climb down, to 3.2 m by the hang and drop
+yard: 150 blocks, 17 real-shape places; not in the project: nothing
+generated land: walk 87 %, hands 8 %, refused 5 % of its area
+
+== 1. the ladders: the climb key at every block (whole climb, no input) ==
+
+== 2. going down: the same key at the edge of every level block (stood on its top, facing out) ==
+
+== 2c. the second climb of a run: up a block, then down it at once; and down, then up at once (the view is not reset) ==
+
+== 2b. walking off the edge of a level block (no key; the follow camera's own clip: the fall is looked ahead 0.8 s) ==
+
+== 3. real shapes ==
+
+== 5. hands on the ground (move rules: walk under 42 deg, hands to 50; the blend begins 6 deg before; hands layer in the controller; clip speeds run 0.52, crawl 0.35, back 0.47 m/s) ==
+
+== 6. the scramble (2d): on his hands from 85 % of the slope's share, up again under 35 %; down onto them over 0.50 s, up over 0.55 s; he faces up the slope; backing down plays the way-up loop backwards; stride share 0.50; down and across no faster than the rules' way up: on; the picture comes down 0.90 m ==
+   stance windows 'crawl run' (2.21 m/s): left hand 0.55+0.59, right hand 0.10+0.48, left toe 0.26+0.50, right toe 0.74+0.57
+   stance windows 'crawl' (0.53 m/s): left hand 0.16+0.64, right hand 0.68+0.61, left toe 0.03+0.59, right toe 0.49+0.65
+   stance windows 'crawl back' (1.02 m/s): left hand 0.14+0.17, right hand 0.52+0.23, left toe 0.25+0.17, right toe 0.15+0.15
+
+== 9h. the jump on one beat, no sprint in the air, no spin in a climb down, the view is his alone (real keys) ==
+9h jump, standing            | after Space: the body leaves 0 ms, the toes leave 17 ms, legs straightest (167 deg) 17 ms, top 300 ms (0.51 m, 0.65 s in the air), lands 650 ms | deepest crouch before 161 deg at 0 ms, the clip's own rise most at 133 ms | most in a frame 15.0 cm (right knee at 0.18 s)
+9h jump, walking             | after Space: the body leaves 0 ms, the toes leave 17 ms, legs straightest (135 deg) 0 ms, top 300 ms (0.51 m, 0.65 s in the air), lands 650 ms | deepest crouch before 135 deg at 0 ms, the clip's own rise most at 83 ms | most in a frame 13.0 cm (right toe at 0.05 s)
+9h jump, sprinting           | after Space: the body leaves 0 ms, the toes leave 17 ms, legs straightest (126 deg) 67 ms, top 300 ms (0.51 m, 0.65 s in the air), lands 650 ms | deepest crouch before 110 deg at 0 ms, the clip's own rise most at 83 ms | most in a frame 10.0 cm (left hand at 0.67 s)
+9h jump, walking backward    | after Space: the body leaves 0 ms, the toes leave 0 ms, legs straightest (155 deg) 17 ms, top 300 ms (0.51 m, 0.65 s in the air), lands 650 ms | deepest crouch before 154 deg at 0 ms, the clip's own rise most at 83 ms | most in a frame 9.4 cm (right hand at 0.67 s)
+9h air, walks off a 3.2 m top, Shift in the air      | leaves at 2.2 m/s, in the air 2.2 to 2.2 m/s, sprint share 0.00 -> 0.00..0.00, field of view changes 0.0 deg | 1.6 s after the landing the sprint share is 1.00
+9h air, walks, jumps, Shift in the air               | leaves at 2.2 m/s, in the air 2.2 to 2.2 m/s, sprint share 0.00 -> 0.00..0.00, field of view changes 0.0 deg | 1.6 s after the landing the sprint share is 1.00
+9h air, stands, jumps, W and Shift in the air        | leaves at 0.0 m/s, in the air 0.0 to 2.2 m/s, sprint share 0.00 -> 0.00..0.00, field of view changes 0.0 deg | 1.6 s after the landing the sprint share is 1.00
+9h air, sprints, jumps, holds Shift                  | leaves at 3.5 m/s, in the air 3.5 to 3.5 m/s, sprint share 1.00 -> 1.00..1.00, field of view changes 0.0 deg | 1.6 s after the landing the sprint share is 1.00
+9h air, sprints, jumps, lets Shift go in the air     | leaves at 3.5 m/s, in the air 3.5 to 3.5 m/s, sprint share 1.00 -> 1.00..1.00, field of view changes 0.0 deg | 1.6 s after the landing the sprint share is 0.00
+9h down 1.4 m, walks backward                              | in all: hips 0 deg (at most 48 apart), chest 0 (33), head 0 | most in a frame 12.8 deg (hips at 0.15 s), chest over hips 6.4 a frame (0.15 s), 18 at most | view turned by the climb 0.0 deg | 32.9 cm (left knee at 0.78 s)
+9h down 1.4 m, walks 135 off                               | in all: hips -42 deg (at most 70 apart), chest -27 (49), head 2 | most in a frame 11.6 deg (hips at 0.07 s), chest over hips 2.4 a frame (0.22 s), 20 at most | view turned by the climb 0.0 deg | 26.3 cm (left knee at 0.98 s)
+9h down 1.4 m, walks 90 off                                | in all: hips -42 deg (at most 58 apart), chest -27 (53), head 2 | most in a frame 10.6 deg (hips at 0.03 s), chest over hips 3.7 a frame (0.87 s), 17 at most | view turned by the climb 0.0 deg | 33.4 cm (left toe at 0.78 s)
+9h down 1.4 m, walks 45 off                                | in all: hips -42 deg (at most 68 apart), chest -27 (70), head 2 | most in a frame 15.1 deg (hips at 0.07 s), chest over hips 4.4 a frame (0.08 s), 17 at most | view turned by the climb 0.0 deg | 25.6 cm (right knee at 0.98 s)
+9h down 1.4 m, walks forward                               | in all: hips -42 deg (at most 68 apart), chest -27 (70), head 2 | most in a frame 11.8 deg (chest at 0.03 s), chest over hips 2.3 a frame (0.88 s), 17 at most | view turned by the climb 0.0 deg | 27.2 cm (right toe at 0.78 s)
+9h down 2.2 m, walks backward                              | in all: hips 0 deg (at most 80 apart), chest -1 (96), head 0 | most in a frame 9.2 deg (head at 0.90 s), chest over hips 5.1 a frame (0.08 s), 37 at most | view turned by the climb 0.0 deg | 14.1 cm (right toe at 0.75 s)
+9h down 2.2 m, walks 135 off                               | in all: hips -42 deg (at most 91 apart), chest -27 (58), head 2 | most in a frame 13.8 deg (hips at 0.15 s), chest over hips 7.8 a frame (0.15 s), 32 at most | view turned by the climb 0.0 deg | 26.3 cm (left knee at 0.98 s)
+9h down 2.2 m, walks 90 off                                | in all: hips 48 deg (at most 108 apart), chest 65 (118), head 92 | most in a frame 10.6 deg (hips at 0.03 s), chest over hips 3.6 a frame (1.53 s), 20 at most | view turned by the climb 0.0 deg | 12.2 cm (right toe at 0.52 s)
+9h down 2.2 m, walks 45 off                                | in all: hips -3 deg (at most 28 apart), chest -4 (46), head -3 | most in a frame 4.1 deg (chest at 1.12 s), chest over hips 3.2 a frame (1.17 s), 28 at most | view turned by the climb 0.0 deg | 25.6 cm (right knee at 0.98 s)
+9h down 2.2 m, walks forward                               | in all: hips -222 deg (at most 268 apart), chest -205 (267), head -178 | most in a frame 11.8 deg (chest at 0.03 s), chest over hips 3.6 a frame (1.57 s), 20 at most | view turned by the climb 0.0 deg | 30.3 cm (right toe at 1.77 s)
+9h down 2.6 m, walks backward                              | in all: hips 0 deg (at most 81 apart), chest 1 (97), head 0 | most in a frame 12.8 deg (hips at 0.15 s), chest over hips 6.3 a frame (0.15 s), 36 at most | view turned by the climb 0.0 deg | 14.0 cm (right toe at 0.75 s)
+9h down 2.6 m, walks 135 off                               | in all: hips -42 deg (at most 91 apart), chest -26 (58), head 3 | most in a frame 13.8 deg (hips at 0.15 s), chest over hips 7.8 a frame (0.15 s), 32 at most | view turned by the climb 0.0 deg | 26.3 cm (left knee at 0.98 s)
+9h down 2.6 m, walks 90 off                                | in all: hips 48 deg (at most 108 apart), chest 65 (118), head 92 | most in a frame 10.6 deg (hips at 0.03 s), chest over hips 3.6 a frame (1.53 s), 20 at most | view turned by the climb 0.0 deg | 12.2 cm (right toe at 0.52 s)
+9h down 2.6 m, walks 45 off                                | in all: hips -3 deg (at most 28 apart), chest -3 (47), head -3 | most in a frame 4.1 deg (chest at 1.12 s), chest over hips 3.5 a frame (1.20 s), 28 at most | view turned by the climb 0.0 deg | 25.6 cm (right knee at 0.98 s)
+9h down 2.6 m, walks forward                               | in all: hips -222 deg (at most 267 apart), chest -205 (266), head -178 | most in a frame 11.8 deg (chest at 0.03 s), chest over hips 3.6 a frame (1.60 s), 20 at most | view turned by the climb 0.0 deg | 32.2 cm (right toe at 1.78 s)
+9h down 3.2 m, walks backward                              | in all: hips 0 deg (at most 79 apart), chest 0 (100), head 0 | most in a frame 12.8 deg (hips at 0.15 s), chest over hips 6.3 a frame (0.15 s), 34 at most | view turned by the climb 0.0 deg | 14.0 cm (right toe at 0.75 s)
+9h down 3.2 m, walks 135 off                               | in all: hips -42 deg (at most 91 apart), chest -26 (58), head 3 | most in a frame 13.8 deg (hips at 0.15 s), chest over hips 7.8 a frame (0.15 s), 32 at most | view turned by the climb 0.0 deg | 26.3 cm (left knee at 0.98 s)
+9h down 3.2 m, walks 90 off                                | in all: hips 48 deg (at most 107 apart), chest 64 (121), head 93 | most in a frame 10.6 deg (hips at 0.03 s), chest over hips 3.6 a frame (1.53 s), 21 at most | view turned by the climb 0.0 deg | 12.8 cm (right hand at 2.05 s)
+9h down 3.2 m, walks 45 off                                | in all: hips -3 deg (at most 29 apart), chest -3 (47), head -3 | most in a frame 4.1 deg (chest at 1.12 s), chest over hips 3.5 a frame (1.20 s), 27 at most | view turned by the climb 0.0 deg | 25.5 cm (left toe at 0.98 s)
+9h down 3.2 m, walks forward                               | in all: hips -222 deg (at most 268 apart), chest -206 (267), head -177 | most in a frame 11.8 deg (chest at 0.03 s), chest over hips 3.6 a frame (1.57 s), 21 at most | view turned by the climb 0.0 deg | 30.3 cm (right toe at 1.77 s)
+9h gear, down 1.4 m, walks backward                        | in all: hips 0 deg (at most 48 apart), chest -1 (33), head 0 | most in a frame 12.8 deg (hips at 0.15 s), chest over hips 6.3 a frame (0.15 s), 17 at most | view turned by the climb 0.0 deg | 32.5 cm (left toe at 0.78 s)
+9h gear, down 1.4 m, walks 135 off                         | in all: hips -42 deg (at most 70 apart), chest -27 (49), head 2 | most in a frame 11.6 deg (hips at 0.07 s), chest over hips 2.4 a frame (0.22 s), 20 at most | view turned by the climb 0.0 deg | 26.3 cm (left knee at 0.98 s)
+9h gear, down 1.4 m, walks 90 off                          | in all: hips -42 deg (at most 58 apart), chest -27 (53), head 2 | most in a frame 10.6 deg (hips at 0.03 s), chest over hips 3.7 a frame (0.87 s), 17 at most | view turned by the climb 0.0 deg | 25.1 cm (right toe at 0.78 s)
+9h gear, down 1.4 m, walks 45 off                          | in all: hips -42 deg (at most 68 apart), chest -27 (70), head 2 | most in a frame 15.1 deg (hips at 0.07 s), chest over hips 4.4 a frame (0.08 s), 17 at most | view turned by the climb 0.0 deg | 25.5 cm (left toe at 0.98 s)
+9h gear, down 1.4 m, walks forward                         | in all: hips -42 deg (at most 68 apart), chest -27 (70), head 2 | most in a frame 11.8 deg (chest at 0.03 s), chest over hips 2.3 a frame (0.88 s), 17 at most | view turned by the climb 0.0 deg | 27.2 cm (right toe at 0.78 s)
+9h gear, down 2.2 m, walks backward                        | in all: hips 0 deg (at most 62 apart), chest -2 (76), head 0 | most in a frame 5.2 deg (hips at 0.05 s), chest over hips 5.1 a frame (0.08 s), 40 at most | view turned by the climb 0.0 deg | 15.5 cm (left hand at 0.77 s)
+9h gear, down 2.2 m, walks 135 off                         | in all: hips -42 deg (at most 91 apart), chest -27 (58), head 2 | most in a frame 13.8 deg (hips at 0.15 s), chest over hips 7.8 a frame (0.15 s), 32 at most | view turned by the climb 0.0 deg | 26.3 cm (left knee at 0.98 s)
+9h gear, down 2.2 m, walks 90 off                          | in all: hips 48 deg (at most 106 apart), chest 64 (118), head 92 | most in a frame 10.6 deg (hips at 0.03 s), chest over hips 4.0 a frame (0.98 s), 23 at most | view turned by the climb 0.0 deg | 19.1 cm (right toe at 0.60 s)
+9h gear, down 2.2 m, walks 45 off                          | in all: hips -3 deg (at most 28 apart), chest -5 (47), head -4 | most in a frame 4.1 deg (chest at 1.12 s), chest over hips 3.2 a frame (1.17 s), 28 at most | view turned by the climb 0.0 deg | 25.6 cm (right knee at 0.98 s)
+9h gear, down 2.2 m, walks forward                         | in all: hips 138 deg (at most 190 apart), chest 154 (216), head 182 | most in a frame 11.8 deg (chest at 0.03 s), chest over hips 4.0 a frame (0.98 s), 23 at most | view turned by the climb 0.0 deg | 16.1 cm (left hand at 1.37 s)
+9h gear, down 2.6 m, walks backward                        | in all: hips 0 deg (at most 64 apart), chest -1 (91), head -1 | most in a frame 12.8 deg (hips at 0.15 s), chest over hips 6.3 a frame (0.15 s), 40 at most | view turned by the climb 0.0 deg | 15.5 cm (left hand at 0.77 s)
+9h gear, down 2.6 m, walks 135 off                         | in all: hips -42 deg (at most 91 apart), chest -26 (58), head 3 | most in a frame 13.8 deg (hips at 0.15 s), chest over hips 7.8 a frame (0.15 s), 32 at most | view turned by the climb 0.0 deg | 26.3 cm (left knee at 0.98 s)
+9h gear, down 2.6 m, walks 90 off                          | in all: hips 48 deg (at most 106 apart), chest 64 (118), head 92 | most in a frame 10.6 deg (hips at 0.03 s), chest over hips 4.0 a frame (0.98 s), 23 at most | view turned by the climb 0.0 deg | 19.1 cm (right toe at 0.60 s)
+9h gear, down 2.6 m, walks 45 off                          | in all: hips -3 deg (at most 28 apart), chest -4 (47), head -3 | most in a frame 4.1 deg (chest at 1.12 s), chest over hips 3.5 a frame (1.20 s), 28 at most | view turned by the climb 0.0 deg | 25.6 cm (right knee at 0.98 s)
+9h gear, down 2.6 m, walks forward                         | in all: hips 138 deg (at most 190 apart), chest 154 (216), head 182 | most in a frame 11.8 deg (chest at 0.03 s), chest over hips 4.0 a frame (0.98 s), 23 at most | view turned by the climb 0.0 deg | 15.6 cm (right toe at 0.60 s)
+9h gear, down 3.2 m, walks backward                        | in all: hips 0 deg (at most 67 apart), chest -1 (94), head -1 | most in a frame 12.8 deg (hips at 0.15 s), chest over hips 6.3 a frame (0.15 s), 40 at most | view turned by the climb 0.0 deg | 15.5 cm (left hand at 0.77 s)
+9h gear, down 3.2 m, walks 135 off                         | in all: hips -42 deg (at most 91 apart), chest -26 (58), head 3 | most in a frame 13.8 deg (hips at 0.15 s), chest over hips 7.8 a frame (0.15 s), 32 at most | view turned by the climb 0.0 deg | 26.3 cm (left knee at 0.98 s)
+9h gear, down 3.2 m, walks 90 off                          | in all: hips 48 deg (at most 106 apart), chest 64 (118), head 92 | most in a frame 10.6 deg (hips at 0.03 s), chest over hips 4.0 a frame (0.98 s), 23 at most | view turned by the climb 0.0 deg | 19.1 cm (right toe at 0.60 s)
+9h gear, down 3.2 m, walks 45 off                          | in all: hips -3 deg (at most 28 apart), chest -4 (47), head -3 | most in a frame 4.1 deg (chest at 1.12 s), chest over hips 3.5 a frame (1.20 s), 28 at most | view turned by the climb 0.0 deg | 25.6 cm (right knee at 0.98 s)
+9h gear, down 3.2 m, walks forward                         | in all: hips 138 deg (at most 190 apart), chest 154 (216), head 182 | most in a frame 11.8 deg (chest at 0.03 s), chest over hips 4.0 a frame (0.98 s), 23 at most | view turned by the climb 0.0 deg | 15.6 cm (right toe at 0.60 s)
+9h up 0.8 m, the view 0 off the wall                       | up after 1.3 s | view turned by the climb 0.0 deg
+9h up 0.8 m, the view 180 off the wall                     | up after 2.1 s | view turned by the climb 0.0 deg
+9h up 0.8 m, the view 90 off the wall                      | up after 1.9 s | view turned by the climb 0.0 deg
+9h up 1.4 m, the view 0 off the wall                       | up after 1.3 s | view turned by the climb 0.0 deg
+9h up 1.4 m, the view 180 off the wall                     | up after 2.1 s | view turned by the climb 0.0 deg
+9h up 1.4 m, the view 90 off the wall                      | up after 1.9 s | view turned by the climb 0.0 deg
+9h up 1.8 m, the view 0 off the wall                       | up after 1.3 s | view turned by the climb 0.0 deg
+9h up 1.8 m, the view 180 off the wall                     | up after 2.1 s | view turned by the climb 0.0 deg
+9h up 1.8 m, the view 90 off the wall                      | up after 1.9 s | view turned by the climb 0.0 deg
+9h up 2.2 m, the view 0 off the wall                       | up after 1.4 s | view turned by the climb 0.0 deg
+9h up 2.2 m, the view 180 off the wall                     | up after 2.3 s | view turned by the climb 0.0 deg
+9h up 2.2 m, the view 90 off the wall                      | up after 2.1 s | view turned by the climb 0.0 deg
+9h gear, face 90, W, the view on the wall                  | the key held 0.9 s on: 69 cm up, -1 cm down | let go, then S: -63 cm, then W: 63 cm | view turned by the climb 0.0 deg | 9.8 cm (left knee at 0.58 s)
+9h gear, face 90, S, his back to the wall                  | the key held 0.9 s on: 62 cm up, 0 cm down | let go, then S: -42 cm, then W: 44 cm | view turned by the climb 0.0 deg | 9.8 cm (left knee at 1.08 s)
+9h gear, face 90, A, the wall at his left                  | the key held 0.9 s on: 62 cm up, 0 cm down | let go, then S: -42 cm, then W: 44 cm | view turned by the climb 0.0 deg | 9.8 cm (left hand at 0.13 s)
+9h gear, face 90, D, the wall at his right                 | the key held 0.9 s on: 62 cm up, 0 cm down | let go, then S: -42 cm, then W: 44 cm | view turned by the climb 0.0 deg | 10.2 cm (left hand at 0.13 s)
+9h gear, face 90, W, then he looks away from the wall      | the key held 0.9 s on: 69 cm up, -1 cm down | let go, then S: -63 cm, then W: 63 cm | view turned by the climb 0.0 deg | 9.8 cm (left knee at 0.58 s)
+9h gear, face 90, S, his back to it, then he looks at the wall | the key held 0.9 s on: 62 cm up, 0 cm down | let go, then S: -42 cm, then W: 44 cm | view turned by the climb 0.0 deg | 9.8 cm (left knee at 1.08 s)
+9h gear, face 90, W, then he looks 90 to the side          | the key held 0.9 s on: 69 cm up, -1 cm down | let go, then S: -63 cm, then W: 63 cm | view turned by the climb 0.0 deg | 9.8 cm (left knee at 0.58 s)
+9h gear, sideways A, the view on the wall                  | -31 cm to the right of the picture | view turned by the climb 0.0 deg
+9h gear, sideways D, the view on the wall                  | 31 cm to the right of the picture | view turned by the climb 0.0 deg
+9h gear, sideways A, he looks away from the wall           | -31 cm to the right of the picture | view turned by the climb 0.0 deg
+9h gear, sideways D, he looks away from the wall           | 31 cm to the right of the picture | view turned by the climb 0.0 deg
+9h gear, sideways A, he looks 60 to the side               | -31 cm to the right of the picture | view turned by the climb 0.0 deg
+9h gear, sideways D, he looks 60 to the side               | 31 cm to the right of the picture | view turned by the climb 0.0 deg
+9h gap hang, the view 0 off, W                             | hung 0.9 s, ends on the top | view turned by the climb 0.0 deg
+9h gap hang, the view 0 off, S                             | hung 0.9 s, ends let go, on the ground | view turned by the climb 0.0 deg
+9h gap hang, the view 180 off, W                           | hung 0.9 s, ends on the top | view turned by the climb 0.0 deg
+9h gap hang, the view 180 off, S                           | hung 0.9 s, ends let go, on the ground | view turned by the climb 0.0 deg
+
+== 4. the cut and the let-go (asked from the given second on; taken as soon as offered) ==
+errors logged: 0
+the slot rule: on in 0 of 19750 frames; the camera moved by it over 1 cm in: nothing
+ANIM2 GATE PASSED

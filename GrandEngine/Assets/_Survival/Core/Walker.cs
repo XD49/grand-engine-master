@@ -59,7 +59,7 @@ namespace GE.Survival.Core
         public float Speed;    // current flat speed, m/s
         public float SprintShare; // 0..1 how much of a sprint we are in (the camera reads it)
 
-        CharacterController cc; Vector3 flatVel; float vy;
+        CharacterController cc; Vector3 flatVel; float vy, airTop; bool airSprint;
         /// <summary>ANIM-3: he hangs or climbs over a gap: the body stays where it is (no walk, no gravity). Without it the hidden body fell on under a climb begun in the air</summary>
         public bool Held; public int HeldFrames { get; private set; }
         public Vector3 FlatVelocity => flatVel; // the walked velocity before gravity
@@ -158,7 +158,10 @@ namespace GE.Survival.Core
             if (WaterHere > 0f) SpeedFactor *= SnowSlow(WaterHere, s.wadeFreeDepth, s.wadeDeepDepth, s.wadeFactor);
             Wet = WetStep(s, Wet, WaterHere, Env.Fed ? Env.HeatC : 0f, Time.deltaTime);
             var m = Vector2.ClampMagnitude(Move, 1f);
-            bool sprinting = Sprint && m.y > 0.1f;
+            // ANIM-6 (director 12-23: Shift in the air made him faster): a sprint begins and ends on the ground. In the air he keeps the one he left it with, at the speed he had, whatever Shift does
+            bool ground = Controller.isGrounded || riding;
+            if (ground) { airSprint = Sprint; airTop = flatVel.magnitude; }
+            bool run = airSprint && m.y > 0.1f, sprinting = run;
             float top = (sprinting ? s.sprintSpeed : s.walkSpeed) * SpeedFactor;
             var want = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y) * top;
             if (Held) { HeldFrames++; flatVel = Vector3.zero; vy = 0f; arc = false; Speed = 0f; return; }
@@ -168,13 +171,14 @@ namespace GE.Survival.Core
             {
                 var dir = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y);
                 var st = new WalkStep { Target = want, Rate = rate, TurnDeg = turn, Sprinting = sprinting };
-                Rules.Step(this, dir, Sprint && m.y > 0.1f, Time.deltaTime, ref st);
+                Rules.Step(this, dir, run, Time.deltaTime, ref st);
                 want = st.Target; rate = st.Rate; turn = st.TurnDeg; sprinting = st.Sprinting;
             }
+            if (!ground && run) want = Vector3.ClampMagnitude(want, Mathf.Max(airTop, s.walkSpeed)); // the run-up had not reached the full sprint: it is not reached in the air
             if (speedShares.Count > 0) want *= HeldSpeedShare;
             if (AirBrake >= 0f && !Controller.isGrounded && !riding && m.sqrMagnitude < 1e-4f && HeldSpeedShare > 0.99f) { rate = AirBrake; want = Vector3.zero; }
             flatVel = Vector3.MoveTowards(flatVel, want, rate * Time.deltaTime);
-            SprintShare = Mathf.MoveTowards(SprintShare, sprinting ? 1f : 0f, Time.deltaTime * 3f);
+            if (ground) SprintShare = Mathf.MoveTowards(SprintShare, sprinting ? 1f : 0f, Time.deltaTime * 3f);
 
             var c = Controller;
             // on the ground: press down hard enough to follow the slope at this speed (else isGrounded flickers going downhill)
