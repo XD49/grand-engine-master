@@ -1,6 +1,6 @@
 # SYS-WATCH-1: the pulse calls the Watcher, the Watcher brings the raid
 
-Systems, 23 Dec 2026, version 5. For the director, through the Lead. Phone sheet: `SYS-WATCH-1_sheet.png`. For the coder: `WATCH-PLAY-1_build_order.md`.
+Systems, 24 Dec 2026, version 6. For the director, through the Lead. Phone sheet: `SYS-WATCH-1_sheet.png`. For the coder: `WATCH-PLAY-1_build_order.md`.
 Every number is a starting value for a live setting. Numbers marked **today** are read from the code. The rest are my guesses.
 
 ## The rule, in one sentence (to confirm)
@@ -9,16 +9,20 @@ Every number is a starting value for a live setting. Numbers marked **today** ar
 
 What this reading changes: the old "15 seconds out of sight and you are free" is gone. Hiding still matters, because it is what makes wanted fall.
 
-## Decided by the director, 23 Dec
+## Decided by the director, 23 Dec (the light: late 23 Dec)
 
 1. **The pulse only starts it.** After that, the core plays no further part.
 2. **Found** means the Watcher follows him and the raid keeps coming.
-3. **He gets free by letting wanted run down.** The exact reading, the sentence above, waits for his yes.
+3. **He gets free by letting wanted run down.** That it is the **only** way is my reading. It is a proposal until his yes.
 4. **The raid keeps coming even after the fire is gone.**
 5. **A blizzard and trees help hide him.** Fog alone does not, inside the light.
 6. **The flashbang** is the tool that breaks the gaze lock. **He carries two at most.**
 7. **A raid called at his base still hits the base, even if he escapes.** Escaping saves him, not his walls.
 8. **Wanted is shown first by the beam, the scouts and sound.** A small plain mark is only the fallback.
+9. **The light is white.** While it searches it keeps the approved size, 160 m. Only on lock-on it narrows to 6 m radius on him.
+10. **The world dims only while the gaze is on him.** It fades in and out, and it is a sign that he is found.
+
+**To test, not decided:** on lock-on the light turns from white to orange, with a strong sound.
 
 Everything else on this page is a proposal, and so is every number.
 
@@ -27,11 +31,12 @@ Everything else on this page is a proposal, and so is every number.
 1. **Getting free is slower now.** It takes 30 s at best, and 100 s at worst. If hiding means sitting still behind a rock, it is dull. The searching light and the machines must keep him moving.
 2. **It may feel like the same raid with a light on it.** I keep the first raid's wave sizes, because it is already fun. The new feel must come from the gaze and the escape.
 3. **A player who lights a fire too early cannot take it back.** Putting it out only stops the thaw (decision 4).
-4. **He may not see that he is in the light.** Today the beam is a drawn ribbon and lights nothing. The snow round him must visibly change.
-5. **A base hit after a clean escape can feel unfair** (section 5). He must be able to hear or see that it is happening.
-6. **Flashbangs can feed themselves.** One costs a quarter of a core and saves a whole core.
-7. **One scout is easy with a rifle.** The danger is the second one, who hears the shots.
-8. **Not built yet:** the following gaze, the sight checks, scouts, flashbangs, a light that falls on the snow (Coder 2, WATCH-BEAM-1). In the build, a carried core still beats until he is 150 m away.
+4. **The wide light is hard to read.** Locked on is clear: a small white light, and the world dims. But he may not know that he stands in the 160 m light and has 3 s left.
+5. **The small light is easy to leave.** In the open, sprinting could become a routine. The wide search and the 10 extra wanted are there to stop that.
+6. **A base hit after a clean escape can feel unfair** (section 5). He must be able to hear or see that it is happening.
+7. **Flashbangs can feed themselves.** One costs a quarter of a core and saves a whole core.
+8. **One scout is easy with a rifle.** The danger is the second one, who hears the shots.
+9. **Not built yet:** the following gaze, the sight checks, scouts, flashbangs. Coder 2's light exists on a branch, but it still shines through rock and roofs. In the build, a carried core still beats until he is 150 m away.
 
 ## 1. The chain
 
@@ -39,8 +44,10 @@ Everything else on this page is a proposal, and so is every number.
 |---|---|---|---|
 | **1. A core beats** | A sleeper's core, once warm, gives off a beat. | The core flares, a ring runs over the snow, a knock and a whine (today). | Fire out before the gaze has settled |
 | **2. The Watcher notices** | It reacts to any beat in the 8 km world. The beat goes through the ground, so fog, storm, night and hills do not stop it. | The far beam stops its slow search. | Nothing |
-| **3. The gaze settles** | It turns 15° a second, so up to 5 s inside its search arc. Then it holds for 5 s. | One hard hit, then a held low tone. The light lands on the snow. | Fire out in those seconds, or a flash |
-| **4. Found** | **From here the core does not matter.** The gaze follows him. The raid runs on its own clock. | The light stays on him. Machines come. | Let wanted run down to zero |
+| **3. The gaze settles** | It turns 15° a second, so up to 5 s inside its search arc. Then it holds for 5 s. | One hard hit, then a held low tone. The wide light stops on the place. | Fire out in those seconds, or a flash |
+| **4. Found** | **From here the core does not matter.** The gaze follows him. The raid runs on its own clock. | The light narrows onto him. The world dims. Machines come. | Let wanted run down to zero |
+
+**If he is already behind cover when the gaze has settled,** he still counts as found, but the light stays wide and searches.
 
 **What can start it:** a sleeper warmed by any flame within 2.5 m, the core's last beat, or a scout's finished call (section 6).
 **What never starts it:** a core on his back, in the snow or in a box. Pulled out, it is silent.
@@ -75,12 +82,13 @@ One hidden number, 0 to 100. Being found sets it to 60. **At 0 he is free.**
 
 | How well it sees him | When | Wanted |
 |---|---|---|
-| **Well** | In its light with nothing between. Fog and night do not help. | **Rises 4 each 10 s** |
+| **Well** | In its light with nothing between. Fog and night do not help. | **Rises 4 each 10 s**, in the small light or the wide one |
 | **Poorly** | In its light, but in a blizzard or under trees | **Falls 1 each second** |
 | **Not at all** | Behind rock or a wall, under a roof, in a cave, or outside its light | **Falls 2 each second** |
 
 | Also | Wanted |
 |---|---|
+| It locks on him again | Rises 10 |
 | A scout finishes another call | Rises 10, and the light goes to that place |
 | He fires a gun while it sees him poorly or not at all | Stops falling for 5 s |
 | He kills machines | No change. Defending himself is never punished. |
@@ -92,15 +100,40 @@ One hidden number, 0 to 100. Being found sets it to 60. **At 0 he is free.**
 | Blizzard or trees | 60 s | 100 s | About 7, or 22 |
 | Hidden completely | 30 s | 50 s | About 2, or 10 |
 
-The first version of this table fell at 1 a second everywhere. I added the faster fall for real cover, because otherwise a rock is no better than a tree. It is one setting: put it at 1 and both are the same.
+These times need him to stay hidden. Each new lock costs him 10, so 5 to 10 s more.
+
+**The two fall rates are my addition** (question 2). The first version fell at 1 a second everywhere. Then a rock is no better than a tree. It is one setting: put it at 1 and both are the same.
 
 ### The light
 
-- It is 50 m wide and follows him at 2.3 m a second.
-- He walks at about 2.2 on firm snow and sprints at about 3.5 (today). So walking never shakes it. Sprinting does, in about 21 s from the middle.
-- In ankle-deep snow the same sprint takes about 52 s. His full stamina is 60 s of sprint (today), so there he needs cover instead.
-- **When it loses him,** it stays on that spot for 5 s. Then it searches round it, up to 80 m out, at 10 m a second, until wanted is empty.
-- **If it touches him in the open for 1 s,** it follows him again. Wanted rises from where it stands. It does not jump back to 60.
+**Decided: it is white, and it has two sizes.**
+
+| | Searching | Locked on him |
+|---|---|---|
+| **Size on the ground** | 160 m wide, the approved Watcher setting | **6 m radius, so 12 m wide** |
+| **The world** | As it is | Dims while the gaze is on him, and comes back after |
+
+My proposals for how it moves:
+
+- **It follows him at 2.3 m a second.** He walks at about 2.2 on firm snow and sprints at about 3.5 (today). So walking never shakes it, at any size.
+- **A sprint leaves the small light in about 5 s,** after about 18 m. In ankle-deep snow it takes about 12 s and 35 m.
+- **When it loses him,** the small light stays on that spot for 5 s. Then it opens to 160 m and searches, up to 80 m out, at 10 m a second, until wanted is empty.
+- **The wide light then lies over him at once,** because he is only about 25 m away. So a sprint does not free him. It buys time to reach cover.
+- **In the open in the wide light for 3 s:** it locks on again. This was 1 s. With a light this wide, 1 s would give him no chance.
+- **Each new lock adds 10 to wanted.** This is new. Without it, he could sprint and rest in the open until wanted is empty, because the small light is so easy to leave.
+
+**What one sprint buys, from the lock to the next lock**
+
+| | Time | Distance to find cover in |
+|---|---|---|
+| Firm snow | about 13 s | about 45 m |
+| Ankle-deep snow | about 20 s | about 57 m |
+| Firm snow, with a flashbang | about 18 s | about 63 m |
+| Ankle-deep snow, with a flashbang | about 18 s | about 50 m |
+
+Deep snow gives more time only because the light stays on him longer. All that time he is seen, and the machines come. There a flashbang saves him 12 s in the light.
+
+- One such sprint costs about a fifth of his stamina on firm snow (today's drain).
 - The machines go to where it last saw him. So cover close to that spot is dangerous.
 
 **Wall height matters.** The eye looks down at about 24°. A 2.2 m wall hides a standing man only within about 1 m of it, or a crouched one within about 2.7 m. A roof or a rock face is far better.
@@ -112,8 +145,9 @@ One core makes about 4 (decided).
 - **Everything is stunned for 2 s** (decided): every machine in the raid.
 - **The Watcher is blind for 10 s,** and it loses him. The beam stays in the sky, but it goes pale and drifts off him.
 - Those 10 s count as "not at all", so wanted falls by 20. No new wave comes in that time.
-- **What it buys:** a way out of the light in the open. In 10 s he sprints about 35 m, and the edge is 25 m away. In ankle-deep snow he makes about 28 m.
-- **If he is still in the open when it looks again,** it searches from where it lost him and will likely find him.
+- **What it buys:** 18 s before it can lock on again: 10 s blind, 5 s on the lost spot, 3 s in the wide light. The edge of the small light is no problem any more: he is out in about 2 s, in any snow.
+- **Why still 10 s:** at the old size he needed it to get out of the light. Now he needs it to reach cover up to about 60 m away. It also keeps the 20 points off wanted.
+- **If he is still in the open after that,** it locks on again.
 - **Where:** it must go off inside the light, under open sky. He can throw it at his own feet.
 - **The core's last blast is the same flash, free.** It teaches the tool.
 - **Rest:** after a thrown flash the eye cannot be blinded again for 20 s. The free blast does not start this rest.
@@ -124,11 +158,13 @@ One core makes about 4 (decided).
 
 | State | The light | Sound | The rest |
 |---|---|---|---|
-| Not noticed | Pale, wide, wandering (today) | Wind | |
-| **Found, seen well** | Amber, 50 m wide, on him. Brighter as wanted rises. The day dims. | A held low tone, one step higher at 60, 75 and 90 | Machines, more each wave |
-| **Seen poorly** | Amber, but it flickers and breaks up | The tone wavers and sinks | Fewer machines each wave |
-| **Not seen** | Pale amber, off him, searching near by. Dimmer as wanted falls. | The tone sinks step by step | Machines go to where it last saw him |
+| Not noticed | White, wide, wandering (today) | Wind | |
+| **Locked on** | White, 12 m wide, on him. The world dims. Brighter as wanted rises. | A held low tone, one step higher at 60, 75 and 90 | Machines, more each wave |
+| **Seen poorly** | White, but it flickers and breaks up | The tone wavers and sinks | Fewer machines each wave |
+| **Not seen** | Off him. It opens wide and searches near by. The world is bright again. | The tone sinks step by step | Machines go to where it last saw him |
 | **Free** | Swings away to the far land | One low release, then wind | No new wave |
+
+**To test:** the change from white to orange, with a strong sound, at the moment of lock-on. Off at first, so he can compare.
 
 The beam itself is never switched off, because he asked to see it all the time.
 
@@ -200,12 +236,15 @@ All of it sits behind one switch, off by default. Off is the first raid exactly 
 
 One pulse source, the Watcher with its light on the snow, two scouts, one raid. The full order, traps and live settings are in `WATCH-PLAY-1_build_order.md`.
 
+It does not test the raid that still hits home. That needs a base, so it comes later.
+
 **It passes if** he lets wanted run down on purpose once, and can say what made it fall. **It fails if** he does not know when he is free.
 
 ## Questions for the director
 
 1. **Is the one sentence at the top the rule you meant?** My answer: yes. Hiding no longer frees him by itself. It makes wanted fall.
-2. **May a scout find an open fire at his camp and bring a raid there?** My answer: yes, but never on the first night, and never through walls. Otherwise home is never in danger from scouts.
+2. **Should real cover work twice as fast as trees?** My answer: yes. Wanted falls 2 a second behind rock, a wall or a roof, and 1 a second in a blizzard or under trees. From the first find that is 30 s or 60 s. With one speed for all, he has no reason to look for good cover.
+3. **May a scout find an open fire at his camp and bring a raid there?** My answer: yes, but never on the first night, and never through walls. **This changes your rule of 19 Dec, that the camp stays calm.** A camp behind walls still stays calm. If no, scouts are never a danger at home.
 
 ## Not checked
 
@@ -216,4 +255,5 @@ One pulse source, the Watcher with its light on the snow, two scouts, one raid. 
 - The eye's real angle at the siege place. 24° is the Watcher's height in view from the spawn.
 - Whether machines appearing 40 to 55 m away can be seen popping in on a clear day.
 - How much 14 machines break at a base with nobody home. It must be a real loss, so judge the number in play.
-- Coder 2's plan for the light on the snow. I have not seen it. I only list what the raid needs from it.
+- How the light looks. I read Coder 2's branch at `d3e0893a6`, I did not see it run.
+- All times above are sums from his speeds, not measured. Weight and slope change them.
