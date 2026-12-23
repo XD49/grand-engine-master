@@ -7,7 +7,10 @@
         "Unity.InputSystem",
         "GE.Survival.AnimMix",
         "GE.Survival.Anim",
-        "GE.Survival.Loop"
+        "GE.Survival.Loop",
+        "GE.Survival.Food",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

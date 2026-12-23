@@ -9,6 +9,8 @@
         "GE.Survival.Anim",
         "GE.Survival.Terrain",
         "GE.Survival.World",
+        "GE.Survival.Food",
+        "GE.Survival.FireScene",
         "Unity.InputSystem"
     ],
     "includePlatforms": [

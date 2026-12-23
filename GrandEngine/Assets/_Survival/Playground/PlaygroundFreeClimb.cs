@@ -25,6 +25,8 @@ namespace GE.Survival.Playground
 
         /// <summary>The playground's own health, so a fall's cost can be read: 100, less what the fall rules take; full again with the stamina (a lane key, R)</summary>
         public float Health { get; private set; } = 100f;
+        /// <summary>FOOD-1: a heal or a bite from outside (minus = a hurt)</summary>
+        public void AddHealth(float v) => Health = Mathf.Clamp(Health + v, 0f, 100f);
         public string HurtNote { get; private set; } = "";
         MoveBody hurtOf;
         float spentWas;
