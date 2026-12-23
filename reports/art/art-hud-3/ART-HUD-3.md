@@ -1,6 +1,8 @@
 # ART-HUD-3: the gun block taller and narrower, with the injector inside
 
-A try on the approved look. Nothing is decided. Pictures are on an old still, not the game.
+**CLOSED 12-24. The director said no to A and to B. The gun block of the approved screen stays, with the injector above it.** Do not import `v04_gun`. Only the pack panel at the end of this report is in use.
+
+Pictures are on an old still, not the game.
 
 - Sheets: `1_gun_block_two_ways.png`, `2_four_lights.png`
 - Full screens: `A_1` to `A_5`, `B_1` to `B_5`
@@ -41,7 +43,7 @@ A try on the approved look. Nothing is decided. Pictures are on an old still, no
 - Reloading: the old number goes grey and a bar fills. This is the rule from UI-HUD-1.
 - No gun in hand: only the injector is left, one 75 px square in the corner.
 
-## My pick: A
+## My pick was A (written before his no)
 
 - It is his sketch.
 - The injector has its own place and a bigger picture.
