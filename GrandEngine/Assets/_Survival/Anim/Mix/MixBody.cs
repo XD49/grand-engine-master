@@ -671,7 +671,7 @@ namespace GE.Survival.AnimMix
             if (act) { act.NoJump = climb != null || exiting || OnHands; if (act.Jumps != jumpsSeen) { jumpsSeen = act.Jumps; jumpT = 0f; jumpFrom = Walker.transform.position.y; } } // ANIM-3: the game's jump (MoveAct throws the walker up)
             bool jumped = jumpT >= 0f; if (jumpT >= 0f) { jumpT += dt; if ((Walker.Grounded && jumpT > 0.12f) || climb != null || jumpT > 3f) jumpT = -1f; }
             falling = !Dead && (hopT >= 0f || jumpT >= 0f || airT > s.fallAfterS);
-            float wy9 = Walker.transform.position.y; if (falling) airTop = wasFalling ? Mathf.Max(airTop, wy9) : wy9;
+            float wy9 = Walker.transform.position.y; if (wasFalling && !falling) landT = Time.time; if (falling) airTop = wasFalling ? Mathf.Max(airTop, wy9) : wy9;
             // ANIM-3 (director 12-23: the jump clip and the body are not in sync): the landing clip is a jump down off a ledge, its body goes 0.5 m under its start: after a 0.5 m jump he stood to the shins in the ground for 0.4 s. A drop under landFromM has no landing clip: he unfolds from the fall pose to the idle or the walk
             if (wasFalling && !falling && !Dead && airTop - wy9 >= s.landFromM && (!jumped || jumpFrom - wy9 >= s.landJumpM) /* a jump on level ground, 1 m high, has none either */) landUntil = Time.time + Mathf.Min(0.45f, Len("jump down") * 0.6f);
 
@@ -800,11 +800,11 @@ namespace GE.Survival.AnimMix
                         }
                         if (on && (climb.loop ? nt >= climbLoops - climbCut / climb.length : nt * climb.length >= climb.length * 0.995f - climbCut)) ClimbDone = true;
                     }
-                    FloorHips(); if (loL && loR) tr1 = $"floorHips kneeL {V(loL.position)} kneeR {V(loR.position)}";
+                    LandFloor(); FloorHips(); LegsIn(); if (loL && loR) tr1 = $"floorHips kneeL {V(loL.position)} kneeR {V(loR.position)}";
                     HandPlants(); if (handL) tr1 += $" plants handL {V(handL.position)}";
                     Pins(); if (loL && loR) tr1 += $" pins kneeL {V(loL.position)} kneeR {V(loR.position)} toeL {V(toeL.position)} toeR {V(toeR.position)} pinTo {V(pinL.To)} {V(pinR.To)} T {pinL.T:0.00}/{pinL.Dur:0.00} {pinR.T:0.00}/{pinR.Dur:0.00} ask {askL * 100f:0}/{askR * 100f:0}";
                     if (climb != null && ClimbFloor != null) { FloorFoot(pinL, upL, loL, ftL, toeL, hmL, true); FloorFoot(pinR, upR, loR, ftR, toeR, hmR, false); } else askL = askR = askVL = askVR = 0f;
-                    LegsOut();
+                    LegsOut(); NearWall();
                     if (climb != null || climbW > 0f) { if (gunBoxes == null) GunDepths(); ClimbRifle(); if (climb != null && RifleOn) GunDepths(); }
                     else Rifle.SetPositionAndRotation(handR.TransformPoint(s.gripPos), handR.rotation * s.gripRot);
                 }
