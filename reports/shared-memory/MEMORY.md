@@ -70,7 +70,7 @@
 - [Base defence turret ladder](base-defence-turret-ladder.md) — 12-09 approved: Factorio-style tower
 - [Weather system approved](weather-system-approved.md) — 12-09: white day, white-out blizzard, dark night
 - [Inventory + campfire](inventory-and-campfire.md) — 12-09 approved to try: 10 slots with stacks, big
-- [No comic gauges](no-comic-gauges.md) — 12-09: dial with needle rejected as comicky; show state by the
+- [No comic LOOKS](no-comic-gauges.md) — 12-24 corrected: dials are fine if drawn well and fitting the world; only comicky execution is rejected
 - [Washed-out look](washed-out-look.md) — 12-09: models + character must sit in the scene, all grey and
 - [Tripo: two wallets](tripo-two-wallets.md) — API wallet (50 left) and MCP/Studio are separate accounts
 - [Map: procedural ground, hand-made places](map-procedural-ground-handmade-places.md) — 12-09 director likes it: seed-made…
