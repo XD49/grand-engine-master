@@ -15,16 +15,19 @@ MonoBehaviour:
   on: 0
   radiusM: 6
   onHim: 0
-  pick: 1
+  pick: 0
   white: {r: 0.86, g: 0.93, b: 1, a: 1}
   yellow: {r: 1, g: 0.62, b: 0.2, a: 1}
   orange: {r: 1, g: 0.3333, b: 0.0917, a: 1}
   blue: {r: 0.22, g: 0.5, b: 1, a: 1}
-  edge: 0.3
+  edge: 0.45
+  core: 0.55
+  rim: 0.22
+  relief: 0.85
   dayTint: 0.75
-  daySurround: 0.35
+  daySurround: 0.1
   surroundReach: 1.7
-  dayGain: 1.2
+  dayGain: 1.7
   dayLift: 0.45
   nightLight: 0.5
   backShare: 0.25
@@ -36,10 +39,16 @@ MonoBehaviour:
   airDay: 0.1
   airNight: 0.12
   airBlizzard: 0.55
+  airBlizzardNear: 0.18
   shaftDay: 0.6
   shaftNight: 0.5
-  shaftMinDeg: 1.2
-  airUpM: 800
-  oldGlowKeep: 0.15
-  ribbonFits: 1
-  ribbonTint: 1
+  shaftMinDeg: 1.8
+  farDay: 1.5
+  farNight: 2
+  airUpM: 2500
+  lockInS: 1
+  lockOutS: 1
+  turnOrange: 0
+  turnS: 0.8
+  turnSound: wave_cue_horn_01
+  turnVolume: 1

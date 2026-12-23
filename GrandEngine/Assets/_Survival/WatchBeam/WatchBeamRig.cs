@@ -10,7 +10,7 @@ namespace GE.Survival.WatchBeam
     // WATCH-BEAM-1 stage 1: a pool of light where the gaze lands, on snow, rock, trees, the hull and him, drawn from the camera's
     // depth picture after the fog veil and the far land. No real light (by day the ground shader caps one at 1.25 x flat snow) and
     // NO SHADOWS yet: it shines through rock and roofs. One entry: Set(eye, landing point, width, colour, strength).
-    // Nobody calling Set = it follows CrashWatch's search beam (read only; its glow and ribbon width change on the Play copy only).
+    // Only for the LOCK: while the Watcher searches, its approved ribbon is alone and this draws and changes nothing.
     [DefaultExecutionOrder(7100)] // after CrashWatchRig (7000) has aimed the beam and DayFog (6150) has set the fog
     public sealed class WatchBeamRig : MonoBehaviour
     {
@@ -38,7 +38,7 @@ namespace GE.Survival.WatchBeam
         {
             if (!I) return; I.called = true; I.eye = eye; I.land = landing; I.width = widthM; I.colour = colour; I.strength = strength;
         }
-        public static void Release() { if (I) { I.called = false; I.strength = 0f; } } // back to following the search beam
+        public static void Release() { if (I) { I.called = false; I.strength = 0f; } } // back to the search
 
         bool called; Vector3 eye, land; float width, strength; Color colour;
         public Vector3 LandAt => land; public float Strength => strength; public float Blizzard { get; private set; } public float Day { get; private set; } = 1f;
@@ -51,14 +51,14 @@ namespace GE.Survival.WatchBeam
         void Dim()
         {
             var pl = one && one.Valley != null ? one.Valley.Player : null; bool on = false;
-            if (pl && strength > 0.001f && !Hide) { var d = (land - eye).normalized; var sq = Squash(d); var q = pl.transform.position + Vector3.up - land; q -= d * Vector3.Dot(q, d); on = (q + (Vector3)sq * Vector3.Dot(q, sq) * sq.w).magnitude < width * 0.5f; }
+            if (pl && strength > 0.001f && !Hide && (called || S.onHim)) { var d = (land - eye).normalized; var sq = Squash(d); var q = pl.transform.position + Vector3.up - land; q -= d * Vector3.Dot(q, d); on = (q + (Vector3)sq * Vector3.Dot(q, sq) * sq.w).magnitude < width * 0.5f; }
             Found = Mathf.MoveTowards(Found, on ? 1f : 0f, Time.deltaTime / Mathf.Max(0.05f, on ? S.foundInS : S.foundOutS));
-            DimNow = Hide ? 1f : (1f - S.foundDim * Day * Mathf.SmoothStep(0f, 1f, Found) * Mathf.Clamp01(strength));
+            DimNow = Hide ? 1f : (1f - S.foundDim * Day * Mathf.SmoothStep(0f, 1f, Found));
         }
         Mesh box; GameObject mulGo, airGo; MeshRenderer mulR, airR; OneRig one; DayFog fog; Texture2D lut; Color[] px; const int LutN = 256; const float LutMaxM = 8000f;
-        CrashWatchRig cw; float cwGlow0, cwEnd0; Color cwCol0; bool cwHeld, cwHid, cwOn0;
+        CrashWatchRig cw; Color cwCol0; bool cwHeld;
         static readonly int idEye = Shader.PropertyToID("_WbEye"), idLand = Shader.PropertyToID("_WbLand"), idDir = Shader.PropertyToID("_WbDir"), idCol = Shader.PropertyToID("_WbCol"), idP = Shader.PropertyToID("_WbP"),
-            idQ = Shader.PropertyToID("_WbQ"), idA = Shader.PropertyToID("_WbA"), idB = Shader.PropertyToID("_WbB"), idFull = Shader.PropertyToID("_WbFull"), idThin = Shader.PropertyToID("_WbThin"), idFlat = Shader.PropertyToID("_WbFlat"), idLut = Shader.PropertyToID("_WbFog");
+            idQ = Shader.PropertyToID("_WbQ"), idA = Shader.PropertyToID("_WbA"), idB = Shader.PropertyToID("_WbB"), idFull = Shader.PropertyToID("_WbFull"), idThin = Shader.PropertyToID("_WbThin"), idR = Shader.PropertyToID("_WbR"), idFlat = Shader.PropertyToID("_WbFlat"), idLut = Shader.PropertyToID("_WbFog");
 
         void Awake()
         {
@@ -86,28 +86,40 @@ namespace GE.Survival.WatchBeam
             if (RenderSettings.fogMode == FogMode.Linear) return fog && fog.On ? Mathf.Clamp01(fog.ShareAt(d)) : Mathf.Clamp01((d - RenderSettings.fogStartDistance) / Mathf.Max(0.01f, RenderSettings.fogEndDistance - RenderSettings.fogStartDistance));
             float k = RenderSettings.fogDensity * d; return 1f - Mathf.Exp(RenderSettings.fogMode == FogMode.ExponentialSquared ? -k * k : -k);
         }
+        // Searching: nothing of ours is drawn and nothing of CrashWatch's is changed. Locked on (S.onHim): from the search's landing and
+        // width the light narrows onto him while the search ribbon fades; on release it fades where it is and the ribbon comes back
+        float lk; bool wasLocked; Vector3 fromLand; float fromW, lockAt; AudioSource snd;
+        public float Lock => lk; // 0 searching .. 1 locked on
         void Follow()
         {
-            if (!cw) cw = CrashWatchRig.I; bool ok = cw && cw.Built && cw.S && (cwHid ? cwOn0 : cw.S.beamOn) && cw.BeamLands; Hold(ok);
-            var him = one && one.Valley != null ? one.Valley.Player : null;
-            if (S.onHim && cw && cw.Built && him) { eye = cw.EyeAt; land = him.transform.position; width = S.radiusM * 2f; colour = S.Colour; strength = 1f; return; }
-            if (!ok) { strength = 0f; return; }
-            eye = cw.EyeAt; land = cw.BeamLandAt; width = S.radiusM * 2f; colour = S.Colour; strength = 1f;
+            if (!cw) cw = CrashWatchRig.I; var him = one && one.Valley != null ? one.Valley.Player : null; bool locked = S.onHim && cw && cw.Built && cw.S && him;
+            if (locked && !wasLocked)
+            {
+                bool fresh = lk <= 0f; fromLand = !fresh ? land : cw.S.beamOn && cw.BeamLands ? cw.BeamLandAt : him.transform.position; fromW = fresh ? Mathf.Max(cw.S.beamEndWidthM, S.radiusM * 2f) : width; lockAt = Time.time;
+                if (S.turnOrange) Sound();
+            }
+            wasLocked = locked; lk = Mathf.MoveTowards(lk, locked ? 1f : 0f, Time.deltaTime / Mathf.Max(0.05f, locked ? S.lockInS : S.lockOutS)); float e = Mathf.SmoothStep(0f, 1f, lk); Ribbon(1f - e);
+            if (lk <= 0f || !cw) { strength = 0f; return; }
+            if (locked) { eye = cw.EyeAt; land = Vector3.Lerp(fromLand, him.transform.position, e); width = Mathf.Lerp(fromW, S.radiusM * 2f, e); colour = S.turnOrange ? Color.Lerp(S.Colour, S.orange, Mathf.SmoothStep(0f, 1f, (Time.time - lockAt) / Mathf.Max(0.05f, S.turnS))) : S.Colour; }
+            strength = e;
         }
-        // CrashWatch's settings are its Play copy: the asset is never written; put back when this lets go
-        void Hold(bool on)
+        void Sound()
         {
-            if (!cw || !cw.S) { cwHeld = cwHid = false; return; }
-            bool away = S && S.onHim && !called && cw.Built; // the test switch: the search ribbon is away (it would sweep elsewhere)
-            if (away && !cwHid) { cwHid = true; cwOn0 = cw.S.beamOn; cw.S.beamOn = false; } else if (!away && cwHid) { cwHid = false; cw.S.beamOn = cwOn0; }
-            if (on) { if (!cwHeld) { cwHeld = true; cwGlow0 = cw.S.beamLandGlow; cwEnd0 = cw.S.beamEndWidthM; cwCol0 = cw.S.beamColour; } cw.S.beamLandGlow = cwGlow0 * S.oldGlowKeep; cw.S.beamEndWidthM = S.ribbonFits ? S.radiusM * 2f : cwEnd0;
-                cw.S.beamColour = S.ribbonTint ? S.Colour.gamma : cwCol0; } // its material takes the screen's values, ours are linear
-            else if (cwHeld) { cwHeld = false; cw.S.beamLandGlow = cwGlow0; cw.S.beamEndWidthM = cwEnd0; cw.S.beamColour = cwCol0; }
+            var c = Resources.Load<AudioClip>("Sfx/" + S.turnSound); if (!c) { Debug.LogWarning("WATCHBEAM: no sound " + S.turnSound); return; }
+            if (!snd) { snd = gameObject.AddComponent<AudioSource>(); snd.playOnAwake = false; snd.spatialBlend = 0f; } snd.Stop(); snd.clip = c; snd.volume = S.turnVolume; snd.Play();
+        }
+        public bool SoundOn => snd && snd.isPlaying;
+        // the search ribbon and its landing glow ADD their colour: black is none. CrashWatch's Play copy only, put back exactly at share 1
+        void Ribbon(float share)
+        {
+            if (!cw || !cw.S) { cwHeld = false; return; }
+            if (share < 1f) { if (!cwHeld) { cwHeld = true; cwCol0 = cw.S.beamColour; } var c = cwCol0 * share; c.a = cwCol0.a; cw.S.beamColour = c; }
+            else if (cwHeld) { cwHeld = false; cw.S.beamColour = cwCol0; }
         }
         void LateUpdate()
         {
             if (!one) one = FindAnyObjectByType<OneRig>(); if (!fog) fog = FindAnyObjectByType<DayFog>();
-            ProbeFog?.Invoke(); if (!called) Follow(); else Hold(false);
+            ProbeFog?.Invoke(); if (!called) Follow(); else { lk = 0f; wasLocked = false; if (!cw) cw = CrashWatchRig.I; Ribbon(1f - Mathf.Clamp01(strength)); }
             Day = one && one.Clock != null ? Mathf.Clamp01(one.Clock.Light) : 1f; Dim();
             bool draw = strength > 0.001f && width > 0.1f && !Hide && (land - eye).sqrMagnitude > 1f; bool dim = DimNow < 0.999f; airR.enabled = draw; mulR.enabled = !Hide && Day > 0.01f && (draw || dim); if (!draw && !mulR.enabled) return;
             mulGo.GetComponent<MeshFilter>().sharedMesh = dim ? quad : box; mulMat.SetFloat(idFull, dim ? 1f : 0f); if (!draw) strength = 0f; // fading back after the light has gone: the pass only dims
@@ -120,15 +132,15 @@ namespace GE.Survival.WatchBeam
             var flat = Squash(dir);
             foreach (var m in new[] { mulMat, airMat })
             {
-                m.SetVector(idFlat, flat);
+                m.SetVector(idFlat, flat); m.SetVector(idR, new Vector4(S.core, S.rim, S.relief, Mathf.Lerp(S.farNight, S.farDay, Day)));
                 m.SetVector(idEye, eye); m.SetVector(idLand, land); m.SetVector(idDir, dir); m.SetTexture(idLut, lut);
                 m.SetVector(idCol, new Vector4(colour.r, colour.g, colour.b, Mathf.Clamp01(strength)));
                 m.SetVector(idP, new Vector4(R, S.edge, S.surroundReach, S.backShare)); m.SetVector(idQ, new Vector4(S.dayTint * Day, S.daySurround * Day, S.nightLight * (1f - Day), Mathf.Lerp(S.cutNight, S.cutDay, Day) * (1f - Blizzard)));
-                m.SetVector(idA, new Vector4(Mathf.Lerp(Mathf.Lerp(S.airNight, S.airDay, Day), S.airBlizzard, Blizzard), Mathf.Max(S.airUpM, along), Mathf.Lerp(0.4f, 1f, Day), LutMaxM)); m.SetVector(idB, new Vector4(S.dayLift * Day, Mathf.Lerp(1f, S.dayGain, Day), DimNow, Mathf.Lerp(Mathf.Lerp(S.shaftNight, S.shaftDay, Day), S.airBlizzard, Blizzard)));
+                m.SetVector(idA, new Vector4(Mathf.Lerp(Mathf.Lerp(S.airNight, S.airDay, Day), S.airBlizzardNear, Blizzard), Mathf.Max(S.airUpM, along), Mathf.Lerp(0.4f, 1f, Day), LutMaxM)); m.SetVector(idB, new Vector4(S.dayLift * Day, Mathf.Lerp(1f, S.dayGain, Day), DimNow, Mathf.Lerp(Mathf.Lerp(S.shaftNight, S.shaftDay, Day), S.airBlizzard, Blizzard)));
             }
         }
         void Place(Transform t, Vector3 dir, float from, float to, float r) { t.SetPositionAndRotation(land + dir * (from + to) * 0.5f, Quaternion.LookRotation(dir, Mathf.Abs(dir.y) > 0.99f ? Vector3.forward : Vector3.up)); t.localScale = new Vector3(r * 2f, r * 2f, to - from); }
-        void OnDestroy() { if (S) S.onHim = false; Hold(false); foreach (var o in new Object[] { mulMat, airMat, quad, box, lut, S }) if (o) Destroy(o); if (I == this) I = null; }
+        void OnDestroy() { Ribbon(1f); foreach (var o in new Object[] { mulMat, airMat, quad, box, lut, S }) if (o) Destroy(o); if (I == this) I = null; }
 
         // ---- the panel: its own small button under CrashWatch's "Watcher" button; the sliders change the Play copy only ----
         bool open; Vector2 scroll; Vector2 areaAt;
@@ -158,13 +170,16 @@ namespace GE.Survival.WatchBeam
             var r = new Rect(Screen.width - 400f, 172f, 388f, Mathf.Min(430f, Screen.height - 190f)); GUI.Box(r, ""); areaAt = new Vector2(r.x + 8f, r.y + 6f); GUILayout.BeginArea(new Rect(r.x + 8f, r.y + 6f, r.width - 16f, r.height - 12f)); scroll = GUILayout.BeginScrollView(scroll);
             float Row(string n, float v, float lo, float hi) { GUILayout.BeginHorizontal(); GUILayout.Label($"{n}  {v:0.00}", GUILayout.Width(210f)); v = GUILayout.HorizontalSlider(v, lo, hi); GUILayout.EndHorizontal(); return v; }
             GUILayout.BeginHorizontal(); foreach (BeamColour c in System.Enum.GetValues(typeof(BeamColour))) if (Btn(c.ToString(), c == S.pick ? "[" + c + "]" : c.ToString())) S.pick = c; GUILayout.EndHorizontal();
-            if (Btn("onHim", S.onHim ? "TEST: the light is on him (press: follow the search beam)" : "TEST: put the light on him")) S.onHim = !S.onHim;
-            S.radiusM = Row("Light radius, m", S.radiusM, 1f, 60f); S.edge = Row("Soft edge", S.edge, 0.02f, 1f);
-            S.dayTint = Row("Day: amber on snow", S.dayTint, 0f, 1f); S.daySurround = Row("Day: darker round it", S.daySurround, 0f, 0.8f); S.surroundReach = Row("Day: dark ring reach", S.surroundReach, 1.1f, 4f);
+            if (Btn("lock", S.onHim ? "RELEASE (back to the search)" : "LOCK ON NOW")) S.onHim = !S.onHim;
+            if (Btn("turn", "TEST: white to orange on lock-on, with a sound: " + (S.turnOrange ? "ON" : "off"))) S.turnOrange = !S.turnOrange;
+            GUILayout.Label("Its sound is a STAND-IN (" + S.turnSound + ")"); S.turnS = Row("Test: seconds to orange", S.turnS, 0.05f, 5f); S.turnVolume = Row("Test: sound volume", S.turnVolume, 0f, 1f);
+            S.lockInS = Row("Lock-on: seconds to narrow", S.lockInS, 0.05f, 5f); S.lockOutS = Row("Release: seconds to fade", S.lockOutS, 0.05f, 5f);
+            S.radiusM = Row("Light radius, m", S.radiusM, 1f, 60f); S.edge = Row("Soft edge", S.edge, 0.02f, 1f); S.core = Row("Bright middle, size", S.core, 0.1f, 2f); S.rim = Row("Light left near the rim", S.rim, 0f, 1f); S.relief = Row("Snow relief in the light", S.relief, 0f, 1f);
+            S.dayTint = Row("Day: colour on snow", S.dayTint, 0f, 1f); S.daySurround = Row("Day: darker round it", S.daySurround, 0f, 0.8f); S.surroundReach = Row("Day: dark ring reach", S.surroundReach, 1.1f, 4f);
             S.foundDim = Row("Found: the day dims by", S.foundDim, 0f, 0.9f); S.foundInS = Row("Found: seconds to dim", S.foundInS, 0.05f, 10f); S.foundOutS = Row("Found: seconds to come back", S.foundOutS, 0.05f, 10f);
             S.dayGain = Row("Day: pool brightness", S.dayGain, 0.5f, 2f); S.dayLift = Row("Day: light on him, rock, trees", S.dayLift, 0f, 1f); S.nightLight = Row("Night: brightness", S.nightLight, 0f, 2f); S.backShare = Row("Light on far sides", S.backShare, 0f, 1f);
             S.cutDay = Row("Seen through fog, day", S.cutDay, 0f, 1f); S.cutNight = Row("Seen through fog, night", S.cutNight, 0f, 1f);
-            S.airDay = Row("Lit air, day", S.airDay, 0f, 1f); S.airNight = Row("Lit air, night", S.airNight, 0f, 1f); S.airBlizzard = Row("Lit air, blizzard", S.airBlizzard, 0f, 1f); S.shaftDay = Row("Shaft from afar, day", S.shaftDay, 0f, 1f); S.shaftNight = Row("Shaft from afar, night", S.shaftNight, 0f, 1f); S.shaftMinDeg = Row("Shaft, never thinner than, deg", S.shaftMinDeg, 0f, 3f); S.airUpM = Row("Shaft, height up the beam, m", S.airUpM, 10f, 2000f);
+            S.airDay = Row("Lit air, day", S.airDay, 0f, 1f); S.airNight = Row("Lit air, night", S.airNight, 0f, 1f); S.airBlizzard = Row("Lit air, blizzard", S.airBlizzard, 0f, 1f); S.airBlizzardNear = Row("Lit air, blizzard, near", S.airBlizzardNear, 0f, 1f); S.farDay = Row("Shaft at 1 km, brighter, day", S.farDay, 1f, 5f); S.farNight = Row("Shaft at 1 km, brighter, night", S.farNight, 1f, 5f); S.shaftDay = Row("Shaft from afar, day", S.shaftDay, 0f, 1f); S.shaftNight = Row("Shaft from afar, night", S.shaftNight, 0f, 1f); S.shaftMinDeg = Row("Shaft, never thinner than, deg", S.shaftMinDeg, 0f, 3f); S.airUpM = Row("Shaft, height up the beam, m", S.airUpM, 10f, 2000f);
             var k = S.Colour; k.r = Row("This colour: red", k.r, 0f, 1f); k.g = Row("This colour: green", k.g, 0f, 1f); k.b = Row("This colour: blue", k.b, 0f, 1f);
             if (S.pick == BeamColour.White) S.white = k; else if (S.pick == BeamColour.Orange) S.orange = k; else if (S.pick == BeamColour.Blue) S.blue = k; else S.yellow = k;
             GUILayout.EndScrollView(); GUILayout.EndArea();

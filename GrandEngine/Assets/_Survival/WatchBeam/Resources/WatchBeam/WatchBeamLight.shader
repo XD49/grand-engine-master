@@ -18,6 +18,7 @@ Shader "GE/WatchBeamLight"
         float4 _WbA;   // air strength, up the beam m, air brightness, fog table's end m
         float4 _WbB;   // light put on dark things by day, the pool's gain, the view's dimming outside it, the shaft's strength (the air seen from outside)
         float4 _WbFlat; // the beam is flattened this way (xyz) by this much (w), so the pool is round on the ground
+        float4 _WbR;   // the bright middle's size, light left at the rim, relief, the shaft's extra brightness from afar
         float _WbThin; // the shaft's least radius, share of the distance to where it lands
         float _WbFull; // 1: the mesh is the whole view (while the view is dimmed)
         CBUFFER_END
@@ -58,10 +59,12 @@ Shader "GE/WatchBeamLight"
             {   // the normal from the nearer neighbour each way (no wrong edges on his outline)
                 float2 px = 1.0 / _ScaledScreenParams.xy; float3 r = At(uv + float2(px.x, 0)) - w, l = w - At(uv - float2(px.x, 0)), u = At(uv + float2(0, px.y)) - w, o = w - At(uv - float2(0, px.y));
                 float3 n = cross(dot(r, r) < dot(l, l) ? r : l, dot(u, u) < dot(o, o) ? u : o); float len = length(n); n = len > 1e-9 ? n / len : float3(0, 1, 0); if (dot(n, cam - w) < 0) n = -n;
-                face = lerp(lerp(_WbP.w, 1, saturate(dot(n, -_WbDir.xyz) * 2.2)), 1, saturate((d - 80) / 200)); // flat snow under a 24 degree beam is near full; far off the slopes are smaller than a pixel
+                float g = dot(n, -_WbDir.xyz) / max(0.15, -_WbDir.y); // 1 on level snow: slopes toward the eye catch more, prints and far sides less
+                face = lerp(lerp(1, clamp(g, _WbP.w, 1.6), _WbR.z), 1, saturate((d - 80) / 200)); // far off the slopes are smaller than a pixel
             }
             float seen = lerp(1, _WbQ.w, Fog(d)) * _WbCol.w;
-            pool = (1 - smoothstep(1 - _WbP.y, 1 + 1e-3, x)) * seen; ring = smoothstep(1 - _WbP.y, 1.05, x) * (1 - smoothstep(1.05, _WbP.z, x)) * seen; return true;
+            pool = (1 - smoothstep(1 - _WbP.y, 1 + 1e-3, x)) * lerp(_WbR.y, 1, exp(-x * x / (_WbR.x * _WbR.x))) * seen; // bright middle, falling off
+            ring = smoothstep(1 - _WbP.y, 1.05, x) * (1 - smoothstep(1.05, _WbP.z, x)) * seen; return true;
         }
         ENDHLSL
         Pass
@@ -95,16 +98,16 @@ Shader "GE/WatchBeamLight"
                 // the light on the surface itself, added: at night on all, by day on what is darker than snow
                 float pool, ring, face; float3 add = 0; float lum = dot(SampleSceneColor(uv), float3(0.2126, 0.7152, 0.0722)), put = _WbQ.z / (1 + 4 * lum) + _WbB.x * saturate(1 - lum / 0.45);
                 [branch] if (put > 0.004 && Lit(uv, raw, cam, pool, ring, face)) add = Tint() * pool * face * put; // sunlit snow needs none
-                float s = sqrt(disc), t0 = max(0, (-B - s) / A2), t1 = min(L, (-B + s) / A2); if (t1 <= t0) return float4(add, 0);
+                float away = smoothstep(150, 900, distance(cam, _WbLand.xyz)); float s = sqrt(disc), t0 = max(0, (-B - s) / A2), t1 = min(L, (-B + s) / A2); if (t1 <= t0) return float4(add, 0);
                 t1 = min(t1, t0 + 8 * R); float dt = (t1 - t0) / 5, j = InterleavedGradientNoise(i.p.xy, 0), sum = 0;
                 for (int n = 0; n < 5; n++)
                 {
                     float t = t0 + (n + j) * dt; float3 w = cam + v * t; float x = length(Across(w - _WbLand.xyz)) / R, up = -dot(w - _WbLand.xyz, D);
-                    float g = saturate(1 - x * x) * smoothstep(_WbA.y, _WbA.y * 0.3, up);
-                    sum += g * lerp(1, max(_WbQ.w, 0.25), Fog(t));
+                    float g = saturate(1 - x * x) * smoothstep(_WbA.y, _WbA.y * 0.3, up) * lerp(1, smoothstep(-0.3 * R, 2.5 * R, up), smoothstep(15, 60, t0)); // from afar the foot melts into the ground, no cut
+                    sum += g * lerp(1, max(_WbQ.w, lerp(0.25, 0.6, away)), Fog(t));
                 }
                 float k = (1 - exp(-1.5 * sum * dt / R)) / 0.78 * lerp(_WbA.x, _WbB.w, smoothstep(15, 60, t0)) * _WbCol.w; k = min(0.9, k); // 1.5: whole width through the middle = about the set strength
-                return float4(_WbCol.rgb * _WbA.z * k + add, k * lerp(0.3, 1, saturate(_WbQ.x)));
+                return float4(_WbCol.rgb * _WbA.z * lerp(1, _WbR.w, away) * k + add, k * lerp(0.3, 1, saturate(_WbQ.x)));
             }
             ENDHLSL
         }
