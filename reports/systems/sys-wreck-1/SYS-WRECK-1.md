@@ -1,6 +1,6 @@
 # SYS-WRECK-1: what the wreck finds do (proposal)
 
-**Answered by the director on 12-23** (section 5). Food changed after that: he eats at the fire only (`../sys-food-1/SYS-FOOD-1.md`). Nothing is built. **Every number marked (P) is my proposal.**
+**Answered by the director on 12-23** (section 5). Food changed after that: hot at a fire, or cold anywhere with less effect (`../sys-food-2/SYS-FOOD-2.md`). Nothing is built. **Every number marked (P) is my proposal.**
 Picture: `SYS-WRECK-1_sheet.png`. The sums: `sys_wreck1_sim.py` and `sys_wreck1_replay.py`. The rows with food: `../sys-food-1/sys_food1_sim.py`.
 
 **Short version:** keep seven (coat, tins, matches, flare, blanket, ammo case, ammo craft). Cut three (gloves, scarf, goggles).
@@ -29,7 +29,7 @@ With nothing on, that is **33 s at 21:00, 29 s at 23:00 and 18 s in the blizzard
 | Item | What it does | Number (P) | More seconds at 21:00 / 23:00 / blizzard | Day two and later |
 |---|---|---|---|---|
 | **Coat** KEEP | Worn at once, it makes every place feel a little warmer. | +3 degrees. Only one is worn. Other bodies give cloth. | **+8 / +6 / +2** | Coat + 3 cloth at the bench = full clothes, +6. Lost on death, like clothes now. |
-| **Tin of food** KEEP | Heated and eaten at a fire, it keeps him warm and strong for the next trip. | Frozen when found. 20 s at a fire, then +4 degrees and +2 stamina a second for 90 s away from the fire. 2 tins, never stacked. | **+11 / +8 / +3**, once each | Eat at the foot of a wall: a bare-hand climb lasts 22 s, not 15. More tins in other wrecks. |
+| **Tin of food** KEEP | Heated and eaten at a fire, it keeps him warm and strong for the next trip. | Frozen when found. 20 s at a fire, then +4 degrees and +2 stamina a second for 90 s from the moment he eats. 2 tins, never stacked. | **+11 / +8 / +3**, once each | Eat at the foot of a wall: a bare-hand climb lasts 22 s, not 15. More tins in other wrecks. |
 | **Matches** KEEP | Start a fire where none burns. | 2 matches. Each needs kindling. | 0 by themselves. A new fire is a new place to refill. | Camp anywhere. |
 | **Flare** KEEP | Lit and thrown, its light and heat pull the machines to it. | Burns 40 s. Pulls machines that are more than 25 m from him. 1 flare. | 0 | Break off a fight, or cross open ground. |
 | **Blanket** KEEP | Hung up, it stops the wind for whatever is behind it. | Blocks the wind on one side, 2 m wide. | 0 / 0 / about **+11**, only behind it (target, not measured) | A camp anywhere. It moves with him. |
@@ -119,7 +119,7 @@ He has no flare and no second tin. If he uses the coat to stay out even longer, 
 
 1. **Wear a dead man's coat at once:** yes, at +3. The bench makes it +6.
 2. **The coat may remove the greedy player's cold damage:** yes.
-3. **Food:** no hunger bar. It gives warmth and stamina, and he eats at the fire only.
+3. **Food:** no hunger bar. Hot at a fire: warmth, stamina and health. Cold anywhere: stamina and health, weaker. See SYS-FOOD-2.
 4. **A flare pulls the machines away from him:** yes.
 5. **Cut gloves, scarf and goggles:** yes.
 

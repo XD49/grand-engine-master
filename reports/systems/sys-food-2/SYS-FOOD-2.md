@@ -1,117 +1,131 @@
-# SYS-FOOD-2: the full food system
+# SYS-FOOD-2: food and healing (version 2)
 
-For the director to decide. Nothing is built or play-tested. **Every food number is my proposal.**
+Version 2 follows the director's answers of 12-23. Version 1 is in git at `dfd65e29c`.
+Nothing is built or play-tested. **Every new number is my proposal.**
 Picture: `SYS-FOOD-2_sheet.png`. Sums: `sys_food2_sim.py`. Code facts are from the crash-site branch (`60e93929f`).
 
-## 1. Where the outline breaks
+## 1. Cons first
 
-- **He already heals for free.** Today health comes back by itself at 0.67 a second when he is warm and not losing warmth, so at any good fire. Empty to full takes 150 s. If that stays, health from food means almost nothing.
-  **Fix:** the fire heals him only up to half (50). Food does the rest.
-- **Healing would never end at a fire.** The meal's time stops there, so its healing would run on for ever.
-  **Fix:** a meal gives a fixed amount of health, not health for a time.
-- **Cheap cold food could stretch a hot meal.** He eats one tin hot, then keeps it going with cold bars.
-  **Fix:** cold food eaten during a hot meal gives only its health. The warmth, stamina and time stay as they were.
-- **On a flat day in made clothes, food gives no warmth he needs.** He loses nothing there. Food then matters for climbs, high ground, night and wounds only. I think that is right.
-- **Dying is a full heal.** He wakes with 100 health. He also loses all he carries, so I would leave it, but watch for it.
+- **The raid happens at a fire.** The core only thaws beside a real fire, so "warmth heals better" heals him all through the raid. In the 120 s thaw the fire alone can give 96 health, about two injectors for free.
+  **Fix:** after any hurt, healing from fire and food waits 5 s. Only the injector works at once.
+- **Slow, single bites stop mattering.** Even with that wait, one bite every 23 s heals away at a good fire. The danger must come from groups.
+- **Two injectors double what he can take.** Without healing the 8th bite kills him; with two injectors, the 15th. If raids become too easy, change the count first.
+- **At a fire, food healing is small.** From 30 health he is full in 87 s, or 51 s with a hot tin. Food healing matters away from the fire.
+- **Away from a fire he heals slower than today.** Today he heals at 0.67 a second as soon as he is not losing warmth. With this rule a flat day in made clothes gives 0.
+- **I have no count of real bites in a raid.** The bot took 0, and his own plays were not logged. So I use limits here, not averages.
+- **It is now three ways to heal.** That is only clear if each has one job: injector = in the fight, fire = after the fight, food = on the road.
 
-## 2. The rules
+## 2. Healing: three sources
 
-1. **One state: fed.** It is hot or cold, and it has a time. No slots, no hunger bar, nothing bad when it ends.
-2. **Hot:** heated 20 s at a burning fire and eaten there. It gives warmth, stamina and health.
-3. **Cold:** eaten anywhere, even frozen. It gives stamina and health only.
-4. **Eating takes 3 s standing still with both hands.** So he cannot eat on a wall or in a fight.
-5. **Eating again refills, never adds up.** A hot meal replaces a cold one.
-6. **The time runs only while he is away from a fire.**
-7. **A tin set down by a fire keeps heating while he is out.** If the fire dies, it freezes again. The pack never tracks heat.
-8. **Food heals 0.5 health a second** until its amount is used up. It does not heal while his warmth is empty.
-
-## 3. The foods
-
-| Food | What it is for | Hot | Cold | Where |
-|---|---|---|---|---|
-| **Tin** | The plain meal at the fire | +4°, +2 stamina/s, 40 health, 90 s | +1 stamina/s, 20 health, 45 s | Wrecks near home. 2 in the first wreck. |
-| **Ration bar** | The food for the trail and the wall | +2°, +1.5 stamina/s, 30 health, 90 s | **+1.5 stamina/s, 25 health, 75 s** | Frozen soldiers, 1 in 4 |
-| **Officer's ration** | The long trip | +4°, +2 stamina/s, 60 health, **240 s** | +1 stamina/s, 30 health, 120 s | High or far wrecks, where he needs made clothes. 1 in each. |
-| **Fish** (only if food can come back) | The food that never runs out | Same as a tin | +0.5 stamina/s, 10 health, 45 s | Under river ice |
-
-## 4. The tests
-
-**A 15 s bare-hand climb** (full bar to empty)
-
-| No food | Fish cold | Tin or officer's cold | Bar, hot or cold | Tin, officer's or fish hot |
-|---|---|---|---|---|
-| 15 s | 17 s | 18 s | 20 s | 22 s |
-
-**After a fight.** He ends it with 30 health and sits by a fire.
-
-| | Health he reaches | Time |
-|---|---|---|
-| Today, no food | 100 | 104 s |
-| New rule, no food | 50 | 30 s |
-| + tin cold / hot | 70 / 90 | 70 / 110 s |
-| + bar cold / hot | 75 / 80 | 80 / 90 s |
-| + officer's cold / hot | 80 / 100 | 90 / 130 s |
-
-- **Food never saves him inside a fight.** In a 20 s fight it heals 10. One swarm bite takes 14, one patrol bite 8, a breaker 45.
-- A hot tin is worth about 5 patrol bites, or 3 swarm bites.
-
-**A 300 m walk on day two** (180 s in snow, starting warm)
-
-| | No food or cold food | Hot tin | Hot officer's ration |
+| | Job | How fast | Limit |
 |---|---|---|---|
-| Flat, day, made clothes | arrives full | full | full |
-| Flat, day, dead man's coat only | shivers at the end | arrives at 72 | arrives full |
-| High ground, day, made clothes (feels -6, my guess) | bar empty at 268 m, loses 18 health | arrives at 25 | arrives at 63 |
-| Night, 21:00, made clothes | **dies on the way** | bar empty at 224 m, loses 70 health | bar empty at 274 m, loses 14 health |
+| **Injector** | In the fight | 50 health in 2.5 s | Carries 2 |
+| **Warmth** | After the fight | The warmer he feels, the faster | None when he feels 0 or colder |
+| **Food** | On the road | 0.4 health a second while fed | One meal at a time |
 
-So food stretches a night walk but does not replace a fire halfway.
+### Injector
 
-**The blizzard, coat on:** 21 s before he shivers, 24 s with a hot tin, 21 s with any cold food.
+1. **Carry 2.** A bigger pouch can come later as gear.
+2. **1 s to use.** He can walk. He cannot fire, run or climb during that second.
+3. **Then it works by itself for 2.5 s.** He can fire, run and dodge.
+4. **15 s before the next one.**
+5. **A breaker's knock-down stops the 1 s use.** The injector is not lost.
+6. **Health only.** No warmth, no stamina: those belong to fire and food.
 
-**The first evening, coat on**
+**Where it comes from**
+- **Found first:** 1 in the first wreck, then on about 1 in 8 frozen soldiers. That is 3 to 6 within 600 m of the start.
+- **Made later:** the empty one stays in the pack. At the bench, 1 empty + 1 fluid from a dead breaker = 1 full. So a raid can pay back about one injector, never a pile.
 
-| | Cold tin or none | Hot tin after the pallet trip | Waits 20 s, eats hot before the pallet trip |
+**Against the first raid** (a bite takes 14, a breaker 45, at most 3 machines bite at once)
+
+| | |
+|---|---|
+| One injector undoes | 3.6 bites, or 1 breaker hit |
+| Two injectors undo, in one raid | 7 bites |
+| One machine biting him | takes 14 a second, the injector gives 20: he wins |
+| Three machines biting him | take 42 a second: he dies in 2.4 s from full health |
+| An injector used while three bite | buys 1.2 s, less than the time to use it and the wait after |
+
+So it rewards getting out first and then healing. It does not let him stand in the swarm.
+
+### Warmth: one rule
+
+**Health a second = 0.04 x the degrees he feels above 0, at most 1.**
+
+| He feels | Example | Health a second | From 30 to full |
 |---|---|---|---|
-| Careful: health lost to cold / seconds shivering | 0 / 0 | 0 / 0 | 0 / 0 |
-| Careful + patrol fight | 0 / 7 | 0 / 0 | 0 / 10 |
-| Greedy | 0 / 25 | 0 / 23 | 0 / 14 |
-| Greedy + patrol fight | 26 / 45 | 26 / 43 | 0 / 34 |
+| 0 or colder | Night, storm, or a flat day in made clothes | 0 | never |
+| +8 | Weak fire | 0.32 | 219 s |
+| +17 | Good fire, no coat | 0.68 (today 0.67) | 103 s |
+| +20 | Good fire and coat | 0.8 | 87 s |
 
-Bites are not counted. With the new healing rule they now last: a careful player bitten to 40 health sleeps at 50 unless he spends a tin.
+**Does the one rule hold? Yes, with two guards:**
+- It waits 5 s after any hurt.
+- It starts only when his warmth is at least half, as today. A frozen man warms up first, then heals.
 
-**Is it still hard?** Yes. Cold food never warms him, a fall still costs 10 health at 2 m, and wounds stop healing for free. The healing rule makes the game harder than today.
+It also rewards a bigger fire, a coat and shelter without any new rule.
 
-**Is it a chore?** No meal is ever needed. I expect 2 or 3 a day (one day is 20 min): before a climb, before a long trip, after a fight.
+## 3. Food
 
-## 5. Where food comes from
+1. **One state: fed, hot or cold.** No slots, no hunger bar, nothing bad when it ends.
+2. **Hot:** heated 20 s at a burning fire and eaten there. Warmth, stamina and health.
+3. **Cold:** eaten anywhere, even frozen. Stamina and health only, and less.
+4. **The time counts from the moment he eats.**
+5. **A new meal starts the time again. It never adds up.** Hot replaces cold. He cannot eat cold food while a hot meal lasts, so cheap food cannot stretch a hot one.
+6. **Eating takes 3 s standing still with both hands.** Not on a wall, not in a fight.
+7. **Food heals 0.4 a second while fed.** It waits 5 s after a hurt, and stops while his warmth is empty.
+8. Still a proposal: a tin set down by a fire keeps heating while he is away. If the fire dies, it freezes again.
 
-**A. Found only.** Wrecks and frozen soldiers.
-- About 24 to 50 soldiers lie within 600 m of the start, so 6 to 12 bars, plus the 2 tins. At 2 or 3 meals a day that is about 3 to 6 days.
-- Good: every meal is a reason to visit a new wreck. Nothing new to build.
-- Bad: the land near home runs empty for ever. If he runs out, he is stuck at half health.
+| Food | For | Hot | Cold | Where |
+|---|---|---|---|---|
+| **Tin** | The plain meal | +4°, +2 stamina/s, 90 s (36 health) | +1 stamina/s, 45 s (18 health) | Wrecks near home. 2 in the first. |
+| **Ration bar** | The trail and the wall | +2°, +1.5 stamina/s, 90 s (36 health) | +1.5 stamina/s, 75 s (30 health) | 1 in 4 frozen soldiers |
+| **Officer's ration** | The long trip | +4°, +2 stamina/s, 240 s (96 health) | +1 stamina/s, 120 s (48 health) | High or far wrecks, 1 in each |
 
-**B. Found + fish later.** He breaks river ice with the axe and waits about 40 s by the open water. One fish per hole, and that hole gives no more until the next day.
-- Good: a long game never runs dry. Raw fish is poor, so it pulls him back to the fire.
-- Bad: waiting is close to a chore. Falling in makes him wet. It needs ice he can break, which I did not find in the code.
+**What the new time rule changes**
+- **He should eat last, just before he leaves.** A tin eaten 40 s too early gives only 50 s on the road.
+- **On the 300 m high walk** (feels -6, my guess) he then arrives at 9 warmth instead of 25.
+- **The two first evenings do not change.** Those trips are 25 to 90 s, and most of the meal covers them even if he eats 18 s early.
+- **It is simpler.** Healing can now be a plain rate, because the time always ends.
 
-**My answer: build A now, add B when found food runs thin.** The world is one long world, so it will.
+**The tests**
 
-## 6. Seen and heard
+| | No food | Cold tin | Cold bar | Hot tin | Hot officer's |
+|---|---|---|---|---|---|
+| Bare-hand climb, full bar to empty | 15 s | 18 s | 20 s | 22 s | 22 s |
+| In the open at 21:00, coat on | 41 s | 41 s | 41 s | 60 s | 60 s |
+| In the open in the blizzard, coat on | 21 s | 21 s | 21 s | 24 s | 24 s |
+| 30 health, flat day, no fire: ends at | 30 | 48 | 60 | 80 | 100 |
+| 300 m at night in made clothes: warmth gone at | 163 m | 163 m | 163 m | 223 m | 272 m |
 
-- **Fed hot:** the stamina line beside him turns warm orange. The frost edge pulls back. Thick steaming breath.
-- **Fed cold:** the same line in a pale tint. No steam, no change to the frost.
-- **Ending:** the tint fades over the last 10 s. No icon, no timer.
-- **Healing:** the life bar shows and climbs slowly until the meal's health is used up.
-- **Sounds:** frost cracks, then a hiss when hot. A hard crunch for frozen food.
-- **Risk:** pale on snow is hard to see. UI should test it on a white ground first.
+First evening, coat on, health lost to cold: careful 0, greedy 0, greedy with a patrol fight 26. If he waits 20 s and eats hot before the big trip: 0.
 
-## 7. Later gear, not specced
+**Still hard?** Yes. Food never beats a night walk, a blizzard or a fall. **A chore?** No meal is ever needed.
 
-- **Flask:** holds one hot drink, so a small hot effect away from a fire.
-- **Cooking pot:** joins two foods into one longer meal.
+## 4. Where food comes from: a ladder
 
-## 8. Questions for the director
+| Step | What | When it unlocks | The catch |
+|---|---|---|---|
+| **1. Found** | Tins, ration bars, officer's rations | From the start, by reach: near, then high and far | It runs out |
+| **2a. Picked** | Frozen berries at the edge of living forest | Day two, no tool | Weak food, comes back slowly |
+| **2b. Fished** | Fish under river ice | An axe, and ice he can break | Cold, wet, waiting. Raw fish is poor: cook it. |
+| **3. Farmed** | A heated grow house | Factory stage: spare heat, power and glass | Takes fuel from other things, and its heat draws machines |
 
-1. **Fire heals only to half, food does the rest?** My answer: yes. Without it, food healing is not felt.
-2. **Food found only, or fish later too?** My answer: found first, fish later.
-3. **These three foods first (tin, ration bar, officer's ration)?** My answer: yes. If he wants fewer, drop the officer's ration until there is a high wreck to put it in.
+- Steps 2 and 3 are outlines only.
+- Each step costs something different: walking, then time in the cold, then factory heat.
+- I did not find breakable ice in the code, so picking should come before fishing.
+
+## 5. What the player must be able to know
+
+For the UI Designer; no display is proposed here.
+- **Fed or not.**
+- **Hot or cold.**
+- **About to end:** about 10 s before, so he does not start a climb on it.
+- **Is he healing now, or waiting after a hurt?**
+- **Injectors:** how many are left, one is working, and when the next is allowed.
+
+## 6. Questions for the director
+
+1. **After a hurt, fire and food healing wait 5 s?** My answer: yes. Without it, the thaw fire heals him through the raid.
+2. **Carry 2 injectors, 15 s apart?** My answer: yes. Start hard, then raise it if raids feel unfair.
+3. **No healing at all when he feels 0 or colder, except food and injector?** My answer: yes. It makes the fire the place to recover.

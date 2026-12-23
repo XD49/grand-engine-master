@@ -1,5 +1,7 @@
 # SYS-FOOD-1: eat at the fire (version 2)
 
+> **Replaced by `../sys-food-2/SYS-FOOD-2.md` (12-23):** cold food is allowed, food heals, and the time counts from the moment he eats.
+
 The director's rule, 12-23: he eats at the fire only. This replaces the three options; they are in git at `9199881ba`.
 Nothing is built. **Every number marked (P) is my proposal.** The sums: `sys_food1_sim.py`. Picture: the tin on `../sys-wreck-1/SYS-WRECK-1_sheet.png`.
 
