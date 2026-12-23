@@ -10366,3 +10366,9 @@ MonoBehaviour:
   overHips: 0.3
   ridgeLow: 0.06
   nearMs: 0.15
+  lineOn: 1
+  lineOld: 0
+  lineSide: 0.66
+  lineUp: -0.12
+  lineLong: 0.55
+  lineThick: 6

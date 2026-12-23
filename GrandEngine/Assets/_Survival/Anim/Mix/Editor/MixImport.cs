@@ -263,7 +263,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     else mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
                     var def = mi.defaultClipAnimations; if (def.Length == 0) { Log($"  {name}: NO animation take in the file"); break; }
                     var c = def.OrderByDescending(d => d.lastFrame - d.firstFrame).First();
-                    c.name = name; c.loopTime = Loops(name); c.loopPose = false;
+                    c.name = name; c.loopTime = Loops(name); c.loopPose = name == "walk backward" || name == "walk crouching backward right"; /* ANIM-4: these two takes end one frame short of their start: a toe went 21 and 19 cm in one frame at every loop */
                     // root: the facing stays in the pose except in the turns (their turn is dropped: the code turns the body); the
                     // height stays in the pose (the jumps: from the feet, the code lifts the body); the travel is never in the pose,
                     // and with Apply Root Motion off it is dropped: every clip plays in place.

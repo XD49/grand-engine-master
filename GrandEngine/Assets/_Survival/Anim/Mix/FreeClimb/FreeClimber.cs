@@ -409,7 +409,7 @@ namespace GE.Survival.AnimMix
         bool Stand(Vector3 g, string how)
         {
             float yw = yaw; if (!Clear(ref g, yw)) return false;
-            GiveBack(); var from = From(); Tp(g + Vector3.up * 0.02f, yw); Mix.ExitClimb(from, Quaternion.Euler(0f, yaw, 0f), shown, g, yw, S.exitS); Leave(S.exitS, how); stepOff = true; if (how.StartsWith("over")) EdgeHold(g); return true;
+            GiveBack(); var from = From(); Tp(g + Vector3.up * 0.02f, yw); Mix.ExitClimb(from, Quaternion.Euler(0f, yaw, 0f), shown, g, yw, S.exitS); Leave(S.exitS, how); LeftStanding = true; stepOff = true; if (how.StartsWith("over")) EdgeHold(g); return true;
         }
         // the body hangs under the walker: where it was drawn (its hips as last seen, without the tilt) is read before the walker is moved
         Vector3 shown; Quaternion wantRot = Quaternion.identity; Vector3 From() => Mix.transform.position + shown - hips.position;
@@ -468,7 +468,8 @@ namespace GE.Survival.AnimMix
         void Freeze(float s) { for (int i = 0; i < bone.Length; i++) pose0[i] = bone[i].localRotation; poseT = 0f; poseDur = Mathf.Max(0.02f, s); }
         void Leave(float s, string how) { Now = Mode.Off; backTake = false; backKey = Vector2.zero; SteepSlide(true); viewIn = topView = false; /* the turn of the view ends with the hold: left on, the next fall in front of a face had the camera stopped by it */ fadeDur = Mathf.Max(0.02f, s); fade = 1f - Time.deltaTime / fadeDur; UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); // in step with MixBody's own blend, which starts this frame
             needRelease = true;
-            leftAt = Player.transform.position; leftDir = Held(); leftT = 0f; NoTopEnd(); LastExit = how; Note = how; }
+            leftAt = Player.transform.position; leftDir = Held(); leftT = 0f; NoTopEnd(); LastExit = how; Note = how;
+            LeftStanding = how == "top-out"; }
         public void LetGo(string how)
         {
             if (Now == Mode.Off) return; var h = shown; float yw = yaw; var p = h - Vector3.up * Climber.S.idleHips.y; Clear(ref p, yw);
