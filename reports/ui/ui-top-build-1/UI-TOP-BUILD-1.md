@@ -70,7 +70,10 @@ From back to front:
 
 - Use `OpenWindMs`, the wind without shelter.
 - When the sign "sheltered" is on, use the `_lee` sprites. The tooth and the blocks are all grey then. Their number still shows the wind in the open. **Corrected 24 Dec:** case 8 in `2_cases.png` showed them white by mistake. Pictures in `ui-top-4` and `ui-signs-1` with all eight signs still do. The text is right.
-- Go down a step only 0.5 m/s under the line, so it does not flicker.
+- Go down a step only a little under its line, so it does not flicker:
+  - 4 to 3 blocks: under 10.5 m/s. 3 to 2: under 6.5. 2 to 1: under 2.5.
+  - **1 to none: under 0.6 m/s.** So clear weather, 0.5 m/s, always shows none.
+  - **Corrected 24 Dec.** The old rule said 0.5 m/s under every line. For the first block that was 0.25, so a block stayed on in clear weather. The Checker found it. 0.6 is my number, not tried in the game.
 
 ## 2. The signs and the rail
 
