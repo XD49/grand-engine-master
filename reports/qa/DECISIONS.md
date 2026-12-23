@@ -1,6 +1,6 @@
 # Decision list (QA)
 
-Built from `reports/shared-memory/` at `0abdf4f0e`, 23 Dec 2026. Newest first.
+Built from `reports/shared-memory/` at `fb4a3247c`, 23 Dec 2026. Newest first.
 The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
@@ -10,6 +10,8 @@ I read the newest files in full. For older files I read the description and the 
 | Decision | Source |
 |---|---|
 | Only the environment is realistic: cold, fire, snow, wind, weather, terrain. It must stay dependable. The player, weapons, buildings and vehicles are judged by fun and readability. | realistic-world-free-player |
+| Environment build order: ice and water first, falling stone next, oil last. | realistic-world-free-player |
+| Tools may have unreal logic, but they must look serious and cool. Never silly or comic. | realistic-world-free-player |
 | Always create demand. An early material works but falls short on purpose. Wood in a turret is not enough; coal is the answer. | game-concept-12-23 |
 | Carry limit about 500, on Valheim's weight scale (Valheim: 300). It need not be realistic. | inventory-direction-12-16 |
 | HUD look v1 = B, cold tube ("let's just go with it first"). For the HUD it replaces the old scope rule of one glow colour and no typed text. | ui-ammo-and-stamina-picks |
@@ -79,6 +81,7 @@ I read the newest files in full. For older files I read the description and the 
 | Building is one grid-block system. Fences are the Minecraft wall shape, in wood. | build-grid-block-idea |
 | Enemies drop components, wrecks give metal. Each enemy type drops exactly one named part (confirmed by the Lead, 23 Dec). | scrap-and-raw-materials-talk |
 | No cold by day on low ground (once clothed). Cold by height, night and storm. | free-day-hard-night, frozen-soldiers-first-clothes |
+| Weight and snow rejected as the siege fight. The fight is shooting, swarm and reload. | thaw-siege-design |
 | First clothes come from frozen soldiers. | frozen-soldiers-first-clothes |
 | Mods run in a fixed order first. Mods are limited by kind. One burst blast per enemy per trigger pull. | weapon-slots-direction |
 | Every playground uses the game's own code and settings. No playground-only copies. | playground-standard |
@@ -89,6 +92,8 @@ I read the newest files in full. For older files I read the description and the 
 | Decision | Source |
 |---|---|
 | 8 km world, rough circle, blizzard ring at the edge. | island-world-idea |
+| Ice and wet rules approved (15 Dec): thick in the middle, thin near shore and moving water. It cracks and warns, then breaks under any load. Axe or shovel breaks it. A hole freezes over slowly. Wading or falling in = wet, and wet makes cold much stronger. | ice-and-wet-decisions-12-15 |
+| Fire brief approved (10 Dec): wind feeds big fires and blows out small flames. Oil is a liquid fuel on the ground. | fire-realistic-oil-weapon |
 | Full inventory: 10 on the bar, about 20 above it. Weight was added on 23 Dec. | inventory-direction-12-16 |
 | Basket rule: ore, coal and charcoal travel in bulk only in a container that is itself hauled. A few loose lumps may sit in the pack. | inventory-direction-12-16 |
 | Trees never come back. | gathering-rules-12-16 |
@@ -119,6 +124,7 @@ I read the newest files in full. For older files I read the description and the 
 
 ## Open: do not treat as decided
 
+- Wall density, 64 or 80 px per metre (ART-MM-4). Waiting for the director.
 - Heater ring = warmth, and orange = heat only (food-and-healing-system: "he did not answer those two").
 - The font. B612 Bold is a stand-in (park-12-12-early, updates 354 and 355).
 - Verdict on the textured crash props (park-12-12-early, update 354).

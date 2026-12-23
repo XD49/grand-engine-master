@@ -1,22 +1,19 @@
-# Check: ART-MM-4
+# Check: ART-MM-4, round two
 
-**PASS WITH NOTES.** The models are as described. The density he is asked to approve is not in the density comparison.
+**PASS WITH NOTES.** 64 beside 80 is now a fair comparison. In the middle panel only the density changes.
 
-Checked: `reports/art/art-mm-4/` at `edbe97928`. I opened all six sheets and read the four fbx files back in Blender.
+Checked: `reports/art/art-mm-4/` at `5e6a2fc08`. I opened sheets 7 to 10, read the build scripts, and compared the 64 and 80 textures.
 
-1. **The pick, 64 px per metre, was never compared.**
-   - Sheets 1 to 3 show 40, 80 and 160. The report says so (gap 2). The sheets do not say what the pick is.
-   - A yes to 64 from these sheets would be a yes to something he has not seen side by side.
-2. **Sheet 4 changes two things at once.** "Today" is 80 and the new wall is 64, with new joints too. The report says so (gap 3). The sheet does not.
-3. **No sheet carries a con or the pick.** They are only in the text.
-4. **By day his body is about as dark as the wall in all three tiers.**
-   - The open point from the wall trial, "not too much contrast" by day, is not mentioned.
-5. **The cap raises the solid top of the wall from 0.875 m to 1.0 m.** It is only a note for the coder. Whether he can still climb or shoot over it was not asked or tested.
-6. **"The character is about 605 px per metre" has no source.**
-7. **Not run in the game. No trim for broken walls. T and cross joints not pictured.** All declared.
+1. **Sheets 7 to 10 show no cons.** "At 3 m, 64 is slightly softer than 80" is only in the text (line 8). He decides from the sheets.
+2. **The right panel changes two things:** density and layout. It is labelled. Only left against middle answers the density question.
+3. **The middle texture is drawn again at the lower size, not shrunk.** The plates, sticks and blocks sit in the same place. Small stains and chips can differ a little.
+4. **Sheet 10 marks the seam every 4 m as Art's pick. The text calls it optional** (line 12).
+5. **Sheet 4 still mixes density and joints.** The text says so. The sheet does not.
+6. **By day his body is still about as dark as the wall.** His point "not too much contrast" by day is not covered by these sheets.
+7. **"About 605 px per metre" for the character still has no source** (line 16).
+8. **The solid top still rises from 0.875 m to 1.0 m.** It is a note for the coder. Climbing or shooting over it is not tested.
+9. **Not run in the game.** Declared.
 
-Matches:
-- Every piece named in the report exists in the fbx files. All triangle counts are exact, snow included. Each has one UV layer.
-- One plain metre adds 80, 176 and 96 triangles. I did not count the 5 m wall totals again.
-- New textures are 128 px, so the 128 px rule holds. All named files exist, dry and frosted.
-- Screen pixels per metre: 257, 77 and 31.
+Fixed since round one: 64 is compared with 80 for all three materials, and each sheet names the pick.
+
+Matches: same camera, body, light and wall in the left and middle panels. Average brightness of the two textures is within 2%.

@@ -1,24 +1,24 @@
-# Check: raid fix, statics reset
+# Check: raid fix, gate results
 
-**PASS WITH NOTES.** The code covers every item the audit gave this owner. There is no test result to prove it.
+**PASS WITH NOTES.** The statics fix is now proven. The siege result is weaker: it shows no clear harm, not that nothing changed.
 
-Checked: `survival/raid-fix-1` at `97ec2849f`, against `reports/audit/audit-statics-1/` (section 3, Coder 4's items, and F12). Code read with git, nothing run.
+Checked: `survival/raid-fix-1` at `94d24cfda`, `reports/raid-fix-1/GATES.md` and the diff. I ran nothing.
 
-1. **No gate result is committed.**
-   - The commit adds these switches to the TwoPlays gate. No pass line, log or report for this commit is on any branch, or in the shared notes.
-   - The only `twoplays.txt` is from the climbing gate, not this one.
-2. **"TwoPlays covers all of these" is not fully true.**
-   - `HoldPiece.Words` is reset in the code, but it is not in the gate's list (`SwarmGateTwoPlays.cs:141`).
-   - The scene-load handler of ItemsRig (F10) is not tested either. The gate compares values, and a doubled handler is not a value.
-3. **The gate plays the same scene twice.**
-   - The fault in F2 and F9 shows when a loop scene is followed by a scene without LoopRig. That order is not tested.
-4. **For `WoodFire.NameHook` the gate can only see "set" or "empty".** A hook left pointing at the wrong thing would pass.
-5. **It is only on this branch.** Main and the crash branch do not have it.
-6. **Items of other owners are still open:** F1, F3, F4, F5, F7, F8, F13 and the CrashWatchRig half of F10. They were not part of this job.
+1. **The bot siege passes 2 of 4 on the branch and 2 of 4 on the base.**
+   - The failures differ. Branch: died on the run twice. Base: died on the run once, and once did not reach the fire.
+   - Four runs each cannot show that they are equal.
+   - The branch runs are numbered 0 to 3 and the base runs 1 to 4. If there was a base run 0, it is not listed.
+2. **The M1c line claims more than it checks.**
+   - It says "one tap of Space in the open: no jump". The gate counts only dives and climbs (`SwarmGate.cs`, M1c). It never reads the jump count.
+   - In the same commit, `MoveAct.cs` jumps on Space when there is nothing to climb. That is the 12-22 decision. So the line is out of date, not the game.
+3. **The life gate was not run on this code.** Its check 5 failed earlier on both branch and base. The file says so, but gives no lines.
+4. **46 statics of other owners still differ between plays** (TWO2). The line says they are listed as "TWO other". That list is not in the file.
+5. **The M5 line is cut off in the middle:** "crashed into a rock g". The file says lines are copied from the logs.
+6. **Still not covered, and declared:** a loop scene followed by a scene without LoopRig, and whether NameHook points at the right thing.
 
-Matches, item by item in the code:
-- LoopRig clears NameHook, WoodRules and `HoldPiece.Words` when it goes.
-- LoopCraft, LoopGun, GridBuild and LoopInventory reset their switches at the start of Play.
-- ItemsRig uses one named handler.
-- The F12 handler removes itself after one Play.
-- I found no editor code that sets these before Play, so the resets undo no gate.
+Fixed since the last check: gate results are committed, `HoldPiece.Words` and the ItemsRig handler are tested, and the earlier claim "TwoPlays covers all" is corrected.
+
+Matches:
+- With the fixes taken out, the gate fails on 3 checks. So the new checks do catch the faults.
+- The commit changes only the gate, its assembly reference and the results file. No game code changed.
+- TwoPlays and SiegeTwo: every listed line is ok with the fixes in.
