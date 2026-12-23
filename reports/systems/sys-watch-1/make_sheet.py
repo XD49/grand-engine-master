@@ -18,11 +18,12 @@ def H1(t):
 def bomb(x,y): R(x-13,y-30,x+13,y+22,INK,5); R(x-7,y-42,x+7,y-28,GREY,2); R(x-13,y-8,x+13,y+2,WARM,0)
 def house(x,y,c=INK): G([(x-46,y-44),(x,y-84),(x+46,y-44)],c); R(x-36,y-46,x+36,y,c,2); R(x-10,y-28,x+10,y,WARM,1)
 T(40,26,"The Watcher brings the raid",50,INK,True)
-y=P(40,96,"A proposal. All new numbers can change.",29,1000,DIM)+14
+y=P(40,96,"The six rules under \"Decided\" are fixed. The rest is a proposal.",29,1000,DIM)+14
 R(30,y,1050,y+294,TILE); T(56,y+12,"The risks first",32,RED,True); y+=60
-bl(("Putting the fire out no longer stops the raid.","Hiding may be too easy.","If he cannot tell he is in the light, hiding is unfair.","Home still gets hit after he escapes.","Flashbangs can feed themselves: a quarter core saves a core."),dot=RED); y+=40
-H1("Your rule")
-y=P(40,y-4,"The beat only starts it. Once he is found, the core plays no further part. The gaze follows him and the raid goes on until he is free.",29,1000)+20
+bl(("Putting the fire out no longer stops the raid.","Hiding may be too easy.","If he cannot tell he is in the light, hiding is unfair.","A base hit after a clean escape can feel unfair.","Flashbangs can feed themselves: a quarter core saves a core."),dot=RED); y+=40
+H1("Decided")
+R(30,y,1050,y+26+6*44,TILE); y+=14
+bl(("The beat only starts it. Then the core plays no part.","Found: the Watcher follows him, and the raid keeps coming.","Free: break its sight, or let wanted run down.","The flashbang breaks the gaze.","A raid called at home still hits home, even if he escapes.","He reads it from the light, the scouts and the sound."),COLD); y+=36
 H1("The chain")
 def panel(n,head,say,brk,draw):
     global y
@@ -51,7 +52,7 @@ for x,h,c,ls in ((30,"Hides him",COLD,("Rock, ridge, cave","Hull, roof, wall","O
     R(x,y,x+332,y+206,TILE); T(x+20,y+12,h,31,c,True)
     for i,t in enumerate(ls): T(x+20,y+62+i*44,t,28)
 y+=222
-y=P(40,y,"He can outrun the light by sprinting, not by walking. While the sleeper still beats, he cannot get free.",28,1000,DIM)+22
+y=P(40,y,"He can outrun the light by sprinting, not by walking. If the sleeper is still thawing, its next beat starts it again.",28,1000,DIM)+22
 H1("A flash makes it quick")
 R(30,y,1050,y+330,TILE); T(56,y+12,"Thrown at his own feet, in the light",31,INK,True); bx,bw=60,960; sc=bw/20; by=y+122
 for a0,a1_,c,t in ((0,10,GREY,"eye blind: run 25 m or hide"),(10,15,WARM,"stay hidden"),(15,20,COLD,"free")):
@@ -74,7 +75,7 @@ for i,(h,t,c) in enumerate((("Found","Amber light on him. It gets brighter. A lo
     if i==2: L([(ex,ey),(x+320,y+66)],3,DIM); man(x+256,y+134,COLD)
     eye(ex,ey,12); T(x+20,y+150,h,31,c,True); P(x+20,y+194,t,27,296)
 y+=358
-R(30,y,1050,y+150,TILE); T(56,y+12,"And one small mark on the right of the screen",31,INK,True)
+R(30,y,1050,y+150,TILE); T(56,y+12,"Only if that fails: one small mark on the right",31,INK,True)
 cy=y+98
 eye(100,cy,14); T(136,cy-20,"found",28)
 E(376,cy-7,424,cy+7,INK); T(440,cy-20,"losing him",28); L([(690,cy),(738,cy)],3,GREY); T(754,cy-20,"free: it goes away",28); y+=176
@@ -95,7 +96,7 @@ H1("Try it cheaply first")
 R(30,y,1050,y+202,TILE); y+=16
 bl(("Today's siege behind a switch. The eye and its light only.","One rock and one roof to hide behind. Two flashbangs.","Two scouts last. Home, blizzard and trees come later.","It works if he gets free on purpose, and knows why.")); y+=36
 H1("To decide")
-for q,a in (("1. Does home still get hit after he escapes?","Yes, three small waves, if it was called there."),("2. Does the raid go on if he puts the fire out?","Yes. It follows from your rule, but it is harder."),("3. Fog does not hide him in the light, but a blizzard or trees half do?","Yes. Bad weather becomes a friend."),("4. One small eye mark on the screen?","Yes, and we try to remove it later."),("5. Two flashbangs carried at most?","Yes. More would take away the danger.")):
+for q,a in (("1. Does the raid go on if he puts the fire out?","Yes. It follows from your rule, but it is harder."),("2. Fog does not hide him in the light, but a blizzard or trees half do?","Yes. Bad weather becomes a friend."),("3. Two flashbangs carried at most?","Yes. More would take away the danger.")):
     y=P(40,y,q,30,1000,INK,True); y=P(40,y,"My answer: "+a[0].lower()+a[1:],28,1000,DIM)+14
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-WATCH-1_sheet.png"); print(y,H)
 import sys

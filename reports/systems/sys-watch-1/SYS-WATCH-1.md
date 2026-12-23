@@ -1,9 +1,18 @@
 # SYS-WATCH-1: the pulse calls the Watcher, the Watcher brings the raid
 
-Systems, 23 Dec 2026, version 3. For the director, through the Lead. Phone sheet: `SYS-WATCH-1_sheet.png`.
+Systems, 23 Dec 2026, version 4. For the director, through the Lead. Phone sheet: `SYS-WATCH-1_sheet.png`.
 Every number is a starting value for a live setting. Numbers marked **today** are read from the code. The rest are my guesses.
 
-**The director's rule (23 Dec), the base of this page:** the pulse only starts it. Once the Watcher has found him, its gaze follows him and the raid keeps coming. The core plays no further part. Out of its sight, or with the wanted value empty, he is free.
+## Decided by the director, 23 Dec
+
+1. **The pulse only starts it.** After that, the core plays no further part.
+2. **Found** means the Watcher follows him and the raid keeps coming.
+3. **He is free** when he breaks line of sight, or when the wanted level runs down.
+4. **The flashbang** is the tool that breaks the gaze lock.
+5. **A raid called at his base still hits the base, even if he escapes.** Escaping saves him, not his walls.
+6. **The wanted level is shown first by the beam, the scouts and sound.** A small plain mark is only the fallback.
+
+Everything else on this page is a proposal, and so is every number.
 
 ## Cons and gaps first
 
@@ -11,7 +20,7 @@ Every number is a starting value for a live setting. Numbers marked **today** ar
 2. **It may feel like the same raid with a light on it.** I keep the first raid's wave sizes, because it is already fun. The new feel must come from the gaze and the escape.
 3. **Hiding could be too easy.** Any rock that hides him for 15 s ends the chase. The machines close to him are what makes that hard.
 4. **He may not see that he is in the light.** Today the beam is a drawn ribbon and lights nothing. The snow round him must visibly change.
-5. **Home still gets hit after he escapes** (section 5). That can feel unfair.
+5. **A base hit after a clean escape can feel unfair** (section 5). He must be able to hear or see that it is happening.
 6. **Flashbangs can feed themselves.** One costs a quarter of a core and saves a whole core.
 7. **One scout is easy with a rifle.** The danger is the second one, who hears the shots.
 8. **Not built yet:** the following gaze, the sight checks, scouts, flashbangs. In the build, a carried core still beats until he is 150 m away.
@@ -28,7 +37,7 @@ Every number is a starting value for a live setting. Numbers marked **today** ar
 **What can start it:** a sleeper warmed by any flame within 2.5 m, the core's last beat, or a scout's finished call (section 6).
 **What never starts it:** a core on his back, in the snow or in a box. Pulled out, it is silent.
 
-**While the sleeper still beats, he cannot get free.** Each new beat calls the eye back to that place. Escape starts when the core is pulled or the fire is out.
+**If he gets free while the sleeper is still thawing, the next beat starts it again.** So a lasting escape needs the core pulled or the fire out.
 
 ## 2. The raid, once he is found
 
@@ -120,17 +129,16 @@ One hidden number, 0 to 100. A beat or a scout's call sets it to at least 60.
 | **Near search** | Pale, wide, sweeping close by | A slow pulse in the wind | A scout's lamp may come |
 | **Free** | Swings away to the far land | One low release, then wind | |
 
-**Is a small HUD mark still needed? My answer: yes, start with one.**
-- The beam comes from above and behind. In a fight he looks at the machines, not at the sky.
+**The fallback mark (decided: only a fallback).** It is off at first. Turn it on only if he plays and cannot tell when he is found or free.
 - One small plain eye on the right side with the other marks. **Open** = found. **Half shut** = losing him. **Gone** = free.
 - No number, no bar, no dial.
-- It sits behind a switch. If he reads the light and the tone without it, remove it.
+- The likely reason we would need it: the beam comes from above and behind, and in a fight he looks at the machines.
 
 **The radar (M)** shows a beat or a scout's call as a fading ring. It never shows the Watcher, a scout or a count.
 
 ## 5. What happens to home
 
-**Does the raid still hit the base after he escapes? My answer: yes, if it was called there.** The assault is aimed at a place, and a base cannot run away. The chase is aimed at him, and that ends.
+**Decided: a raid called at his base still hits it, even if he escapes.** How big it is stays a proposal. The assault is aimed at a place, and a base cannot run away. The chase is aimed at him, and that ends.
 
 **Cons**
 - He can do everything right and still come home to broken walls.
@@ -188,7 +196,7 @@ A dropped core still draws machines by its warmth, as today.
 
 A copy of the siege scene, with the switch on.
 
-**In:** the eye as a point high up 2.2 km away with today's beam, one sleeper, the raid clock and the chase, snow that brightens in the light, one rock and one roof to hide behind, the wanted value on the test panel, the small eye mark with its own switch, two flashbangs in a box, two scouts.
+**In:** the eye as a point high up 2.2 km away with today's beam, one sleeper, the raid clock and the chase, snow that brightens in the light, one rock and one roof to hide behind, the wanted value on the test panel, the fallback eye mark behind a switch, off, two flashbangs in a box, two scouts.
 
 **Order:** 1. gaze and raid clock. 2. The escape. 3. Scouts. He can play after each step.
 
@@ -198,11 +206,9 @@ A copy of the siege scene, with the switch on.
 
 ## Questions for the director
 
-1. **Does home still get hit after he escapes, if the raid was called there?** My answer: yes, three small waves. Otherwise running away is the best way to defend a base.
-2. **Once he is found, does the raid go on even if he puts the fire out?** My answer: yes. It follows from your rule, but it is harder than the raid you liked.
-3. **Fog does not hide him inside the light, but a blizzard or trees half hide him?** My answer: yes. Bad weather then becomes a friend.
-4. **One small eye mark on the screen for found, losing him and free?** My answer: yes, and we try to remove it later.
-5. **Does he carry two flashbangs at most?** My answer: yes. One is a plan, two is a second chance, more is no danger.
+1. **Once he is found, does the raid go on even if he puts the fire out?** My answer: yes. It follows from decision 1, but it is harder than the raid you liked.
+2. **Fog does not hide him inside the light, but a blizzard or trees half hide him?** My answer: yes. Bad weather then becomes a friend.
+3. **Does he carry two flashbangs at most?** My answer: yes. One is a plan, two is a second chance, more is no danger.
 
 ## Not checked
 
