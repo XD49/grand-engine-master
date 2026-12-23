@@ -40,6 +40,8 @@ namespace GE.Survival.Playground
         public float ClimbRate { get; private set; }   // m/min, smoothed
         public float GroundSpeed { get; private set; } // m/s along the ground (3D), smoothed
         public bool ShowReadout = true;
+        /// <summary>PLAY-INV-1: the number keys are the pack's bar; they jump to the lanes only while the test panel is open</summary>
+        [System.NonSerialized] public bool DigitsTaken;
         [Tooltip("The camera against the world, live in Play (7 = the slot rule; slotOn off = the old tight spot)")] public CamClip camClip = new CamClip(); // ANIM-3
         float lastY, lastT; Vector3 lastP;
 
@@ -192,15 +194,17 @@ namespace GE.Survival.Playground
                 if (kb.leftBracketKey.wasPressedThisFrame) GoToLane(LaneAt - 1);
                 if (kb.homeKey.wasPressedThisFrame) GoToLane(0);
                 if (kb.cKey.wasPressedThisFrame && !(Mix && Mix.Climbing)) GoTo(StartPoint);
-                for (int n = 1; n <= 9; n++)
+                bool lanes = ShowReadout || !DigitsTaken;
+                for (int n = 1; lanes && n <= 9; n++)
                 {
                     if (!kb[UnityEngine.InputSystem.Key.Digit1 + (n - 1)].wasPressedThisFrame) continue;
                     int to = Course.Lanes.FindIndex(l => l.Name == NumberLanes[n - 1]);
                     if (to >= 0) GoToLane(to, -3f);
                 }
                 if (kb.gKey.wasPressedThisFrame && Body) Body.Snowshoes = !Body.Snowshoes; // PLAY-1: snowshoes test key
-            if (kb.digit0Key.wasPressedThisFrame) GoToLane(Course.Lanes.Count - PlaygroundCourse.LongAngles.Length);
-                if (kb.tabKey.wasPressedThisFrame) ShowReadout = !ShowReadout;
+            if (lanes && kb.digit0Key.wasPressedThisFrame) GoToLane(Course.Lanes.Count - PlaygroundCourse.LongAngles.Length);
+                // PLAY-INV-1 (Lead 12-23): Tab is the pack, as in the game; the test panel has the key it has on the animation bench
+                if (kb.backquoteKey.wasPressedThisFrame) ShowReadout = !ShowReadout;
             }
             var p = Player.transform.position; float dt = Time.time - lastT;
             if (dt > 0f && lastT > 0f)
@@ -232,7 +236,7 @@ namespace GE.Survival.Playground
                 Line($"hands {c.handsFromDeg:0}-{c.handsToDeg:0} deg (x{c.handsStaminaMul:0.#} cost)   walk x{c.walkSpeedMul:0.00}");
                 Line(b == null || !b.Snowshoes ? $"snowshoes OFF (G)" : $"snowshoes ON (G): snow depth x{c.snowshoeDepthMul:0.##} up to {c.snowshoeSlopeMaxDeg:0} deg" + (b.SnowshoesHelp ? "" : "  - too steep, no help"));
             }
-            Line("] [ next/prev lane   1-6 rock 40-70   7-9 packed 45-55   0 long slopes   G snowshoes   Tab hide");
+            Line("] [ next/prev lane   1-6 rock 40-70   7-9 packed 45-55   0 long slopes   G snowshoes   ` hide");
             if (Climber)
             {
                 GUI.Box(new Rect(10, 220, 620, 84), GUIContent.none); y = 224;

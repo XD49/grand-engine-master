@@ -1,0 +1,412 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace GE.Survival.Playground.EditorTools
+{
+    // PLAY-INV-1's gate: the real playground, real keys and real mouse clicks, two Plays in one Unity (domain reload off, as the director plays).
+    // -batchmode -executeMethod GE.Survival.Playground.EditorTools.FreeClimbGate.Pack   (no -quit, no -nographics). Writes reports/pack1/pack_gate.txt
+    // In a window, FreeClimbGate.PackStills: the pictures, 1920 x 1080, by day and by night.
+    public static partial class FreeClimbGate
+    {
+        static PlaygroundPack P;
+        static string PackOut => Path.GetFullPath(Application.dataPath + "/../../reports/pack1/");
+        static string PackFile => Path.GetFullPath(Application.dataPath + "/../Temp/pack_gate_switch.txt");
+        static HashSet<object> all;
+
+        static void PackBegin(string name, IEnumerator job)
+        {
+            running = true;
+            errors = 0;
+            firstError = "";
+            log.Clear();
+            fails.Clear();
+            only = name;
+            Directory.CreateDirectory(Out);
+            Directory.CreateDirectory(PackOut);
+            if (File.Exists(PackFile)) File.Delete(PackFile);
+            System.Environment.SetEnvironmentVariable("PLAYGROUND_PACK_FILE", PackFile);
+            Application.logMessageReceived += OnLog;
+            PlaygroundTools.MakeScene();
+            EditorSceneManager.OpenScene(PlaygroundTools.ScenePath);
+            jobs.Clear();
+            jobs.Push(job);
+            t0 = EditorApplication.timeSinceStartup;
+            EditorApplication.update += Step;
+            EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+        }
+        public static void Pack()
+        {
+            plays = 1;
+            more = PackNext;
+            PackBegin("pack", PackFirst());
+            bool off = EditorSettings.enterPlayModeOptionsEnabled && (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) != 0;
+            Log($"-- PLAY-INV-1, two Plays in one Unity; domain reload is {(off ? "off, as he plays" : "ON")}");
+            if (!off) Fail("domain reload is on: the second Play proves nothing");
+        }
+        static bool PackNext()
+        {
+            if (over != 0 || plays == 3)
+            {
+                bool ok = over == 0 && errors == 0 && fails.Count == 0;
+                File.WriteAllText(PackOut + "pack_gate.txt", log + $"errors logged: {errors} {firstError}\n{(ok ? "GATE PASSED" : "GATE FAILED")}\n" + string.Join("\n", fails.Select(f => "   FAIL " + f)) + "\n");
+                return false;
+            }
+            if (plays == 1)
+            {
+                plays = 2;
+                FreeClimbKeys.End();
+                EditorApplication.isPlaying = false;
+                return true;
+            }
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return true;
+            plays = 3;
+            looped = false;
+            jobs.Clear();
+            jobs.Push(PackSecond());
+            over = -1;
+            EditorApplication.isPlaying = true;
+            return true;
+        }
+
+        static IEnumerator PackReady()
+        {
+            yield return Ready();
+            P = H.GetComponent<PlaygroundPack>();
+            yield return Frames(5);
+        }
+        static IEnumerator Key1(Key k)
+        {
+            Tap(k);
+            yield return Frames(7);
+        }
+        static Vector2 Mid(Rect r) => new Vector2(r.center.x, Screen.height - r.center.y);
+        static IEnumerator ClickPlace(int i, bool right = false)
+        {
+            FreeClimbKeys.Click(Mid(P.View.PlaceRect(i)), right);
+            yield return Frames(7);
+        }
+        static IEnumerator ClickOut()
+        {
+            FreeClimbKeys.Click(new Vector2(Screen.width * 0.9f, Screen.height * 0.8f));
+            yield return Frames(7);
+        }
+        static float LaneX => H.Course.Lanes.First(l => l.Name == PlaygroundHost.FirstLane).X;
+        static Vector3 Patch(float z) => new Vector3(LaneX + PlaygroundPack.TestX - 0.4f, 0f, z - 0.3f);
+        static string Shown(int i) => P.View.Written(i);
+        static int CountAt(int i) => P.Inv.Slots[i].Count;
+        static string IdAt(int i) => P.Inv.Slots[i].Id;
+        // every thing that was made is once in the pack or once on the ground
+        static void Whole(string when)
+        {
+            var now = P.Inv.Slots.SelectMany(s => s.Things).Concat(P.OnGround.SelectMany(l => l.Things)).ToList();
+            Say(now.Count == all.Count && new HashSet<object>(now).SetEquals(all), $"{when}: {now.Count} things in the pack and on the ground, {all.Count} made, none lost or doubled");
+        }
+        static float FlatFar(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+
+        static IEnumerator PackFirst()
+        {
+            yield return PackReady();
+            first = Statics();
+            H.GoToLane(H.Course.Lanes.FindIndex(l => l.Name == PlaygroundHost.FirstLane), -3f);
+            all = new HashSet<object>(P.OnGround.SelectMany(l => l.Things));
+            Log("G1 the keys");
+            Say(P && P.On && !P.Open && P.Inv.Total == 0 && P.Inv.Selected == -1, $"on when new, closed, empty; {P.Inv.BarSlots} on the bar and {P.Inv.PackSlots} above");
+            Say(P.Inv.BarSlots == P.Numbers.barSlots && P.Inv.StackOf("stick") == P.Numbers.stackStick && P.Inv.StackOf("cobble") == P.Numbers.stackOther, $"the game's numbers: sticks {P.Inv.StackOf("stick")}, kindling {P.Inv.StackOf("kindling")}, cobbles {P.Inv.StackOf("cobble")} to a place");
+            int buried = P.OnGround.Count(l => l.Go.GetComponentsInChildren<Renderer>().Any(r => Physics.CheckSphere(r.bounds.center + Vector3.up * 0.25f, 0.2f)));
+            Say(buried == 0, $"{buried} of the {P.OnGround.Count} test things lie in a block");
+            yield return Key1(Key.Backquote);
+            Say(!H.ShowReadout, "` closes the test panel");
+            yield return Key1(Key.Digit1);
+            Say(H.LaneAt == H.Course.Lanes.FindIndex(l => l.Name == PlaygroundHost.FirstLane) && P.Inv.Selected == 0, "panel closed: 1 picks the bar's first place, no lane jump");
+            yield return Key1(Key.Digit1);
+            Say(P.Inv.Selected == -1, "1 again: hands empty");
+            yield return Key1(Key.Backquote);
+            yield return Key1(Key.Digit6);
+            Say(H.ShowReadout && H.Course.Lanes[H.LaneAt].Name == PlaygroundHost.NumberLanes[5] && P.Inv.Selected == -1, $"panel open: 6 jumps to lane {H.Course.Lanes[H.LaneAt].Name}, the bar does not change");
+            yield return Key1(Key.Digit3);
+
+            Log("G2 open and closed");
+            yield return Stand(Free);
+            Mv(0f, 1f);
+            yield return Go(1f);
+            float fast = H.Player.Speed;
+            Tap(Key.Tab);
+            yield return Go(0.6f);
+            var at = H.Player.transform.position;
+            Tap(Key.Space);
+            FreeClimbKeys.Aim(true);
+            bool aimed = false;
+            float top = 0f;
+            yield return Go(1f, () =>
+            {
+                aimed |= H.Mix.Aiming;
+                top = Mathf.Max(top, H.Player.transform.position.y - at.y);
+                return false;
+            });
+            FreeClimbKeys.Aim(false);
+            Say(P.Open && !H.Input.enabled && !H.ShowReadout, "Tab opens it, the test panel goes away, the walk keys are off");
+            Say(fast > 0.7f && FlatFar(at, H.Player.transform.position) < 0.02f, $"W still held: he stands (walked {fast:0.0} m/s before, moved {FlatFar(at, H.Player.transform.position):0.000} m since)");
+            Say(!aimed && top < 0.02f, $"the right button does not aim and Space does not jump ({top:0.000} m)");
+            yield return Key1(Key.Tab);
+            yield return Go(1f);
+            Say(!P.Open && H.Input.enabled && FlatFar(at, H.Player.transform.position) > 0.5f, $"Tab closes it and he walks on ({FlatFar(at, H.Player.transform.position):0.0} m)");
+            Mv(0f, 0f);
+            yield return Key1(Key.Tab);
+            yield return Key1(Key.Escape);
+            Say(!P.Open && H.Input.enabled, "Esc closes it too");
+            yield return Key1(Key.Tab);
+            yield return Key1(Key.Backquote);
+            Say(!P.Open && H.ShowReadout, "` while it is open: the pack closes, the test panel opens");
+            yield return Key1(Key.Backquote);
+
+            Log("G3 taking up");
+            yield return Stand(Patch(PlaygroundPack.StickZ));
+            Say(P.Hint.Contains("take stick"), $"by the sticks it says '{P.Hint}'");
+            yield return Key1(Key.F);
+            Say(P.Inv.CountOf("stick") == 1 && IdAt(0) == "stick", $"F takes one: '{P.Note}'");
+            FreeClimbKeys.Hold(Key.F, true);
+            yield return Go(0.6f);
+            FreeClimbKeys.Hold(Key.F, false);
+            yield return Frames(6);
+            int max = P.Inv.StackOf("stick");
+            Say(P.Inv.CountOf("stick") == 15 && CountAt(0) == max && CountAt(1) == 15 - max, $"F held takes the rest: places of {CountAt(0)} and {CountAt(1)}: '{P.Note}'");
+            Say(Shown(0) == $"stick|{max}" && Shown(1) == $"stick|{15 - max}" && Shown(2) == "|", $"the bar shows {Shown(0)} and {Shown(1)}");
+            yield return Key1(Key.F);
+            Say(P.Inv.CountOf("stick") == 15 && P.Note.Contains("nothing"), $"F with nothing there: '{P.Note}'");
+            yield return Stand(Patch(PlaygroundPack.KindlingZ));
+            FreeClimbKeys.Hold(Key.F, true);
+            yield return Go(0.6f);
+            FreeClimbKeys.Hold(Key.F, false);
+            yield return Frames(6);
+            Say(P.Inv.CountOf("kindling") == 10 && IdAt(2) == "kindling", $"ten kindling: '{P.Note}'");
+            Whole("after taking");
+
+            Log("G4 moving, by real clicks");
+            yield return Key1(Key.Tab);
+            yield return ClickPlace(1);
+            Say(P.View.Picked == 1 && P.View.PickedN == 5, "a click picks the 5 sticks");
+            yield return ClickPlace(15);
+            Say(IdAt(15) == "stick" && CountAt(15) == 5 && P.Inv.Slots[1].Empty, "they lie in the pack's sixth place");
+            yield return ClickPlace(0);
+            yield return ClickPlace(2);
+            Say(IdAt(0) == "kindling" && IdAt(2) == "stick", "sticks and kindling change places");
+            yield return ClickPlace(2, true);
+            Say(P.View.PickedN == 5, "a right click picks half of ten");
+            yield return ClickPlace(20);
+            Say(CountAt(2) == 5 && CountAt(20) == 5 && IdAt(20) == "stick", "half goes to an empty place");
+            yield return ClickPlace(2, true);
+            yield return ClickPlace(0);
+            Say(CountAt(2) == 5 && IdAt(0) == "kindling" && P.Note.Contains("half"), $"half onto another kind: nothing moves: '{P.Note}'");
+            yield return ClickPlace(15);
+            yield return ClickPlace(2);
+            Say(CountAt(2) == 10 && P.Inv.Slots[15].Empty, "a stack onto its own kind tops it up");
+            yield return ClickPlace(20);
+            yield return ClickPlace(2);
+            Say(CountAt(2) == 10 && CountAt(20) == 5, "onto a full one: what does not fit stays");
+            yield return ClickPlace(20);
+            yield return Key1(Key.Tab);
+            Say(CountAt(20) == 5 && P.View.Picked < 0, "closed with a stack picked: it is where it was");
+            Whole("after moving");
+
+            Log("G5 putting down and taking back");
+            yield return Stand(Free);
+            yield return Key1(Key.Digit3);
+            yield return Key1(Key.Q);
+            Say(P.Inv.CountOf("stick") == 14 && P.Nearest() != null && P.Nearest().Id == "stick", $"Q puts one stick down: '{P.Note}'");
+            yield return Key1(Key.F);
+            Say(P.Inv.CountOf("stick") == 15 && P.Nearest() == null, "F takes it back");
+            yield return Key1(Key.Tab);
+            yield return ClickPlace(0);
+            yield return ClickOut();
+            Say(P.Inv.CountOf("kindling") == 0 && P.Nearest() != null && P.Nearest().Things.Count == 10, $"a click outside drops the stack: '{P.Note}'");
+            yield return ClickPlace(20, true);
+            FreeClimbKeys.Click(new Vector2(P.View.PlateRect.x + 20f, Screen.height - P.View.PlateRect.y - 6f));
+            yield return Frames(7);
+            Say(P.Inv.CountOf("stick") == 15 && P.View.PickedN == 3, "a click on the pack's plate drops nothing");
+            P.View.LeftHigh = 264f;
+            var room = P.View.LeftRoom;
+            float u = Screen.height / 1080f;
+            FreeClimbKeys.Click(new Vector2(room.center.x * u, Screen.height - room.center.y * u));
+            yield return Frames(7);
+            Say(P.Inv.CountOf("stick") == 15, "a click on the list's room drops nothing");
+            P.View.LeftHigh = 0f;
+            yield return Key1(Key.Tab);
+            float lies = P.Nearest().Go.transform.position.y - H.Ground.SurfaceHeight(P.Nearest().At.x, P.Nearest().At.z);
+            Say(Mathf.Abs(lies) < 0.02f, $"it lies on the snow ({lies:0.000} m)");
+            yield return Key1(Key.F);
+            Say(P.Inv.CountOf("kindling") == 10 && P.Nearest() == null, $"F takes the stack back in one: '{P.Note}'");
+            Whole("after dropping");
+
+            Log("G6 full, and a carry limit");
+            var filler = new List<int>();
+            for (int i = 0; i < P.Inv.Size; i++)
+            {
+                if (!P.Inv.Slots[i].Empty) continue;
+                P.Inv.Slots[i].Id = "filler " + i;
+                P.Inv.Slots[i].Things.Add("filler");
+                filler.Add(i);
+            }
+            yield return Stand(Patch(PlaygroundPack.CobbleZ));
+            int lay = P.OnGround.Count;
+            yield return Key1(Key.F);
+            Say(P.OnGround.Count == lay && P.Note.Contains("full"), $"a full pack takes nothing: '{P.Note}'");
+            foreach (int i in filler)
+            {
+                P.Inv.Slots[i].Things.Clear();
+                P.Inv.Slots[i].Id = null;
+            }
+            P.Kinds["cobble"].Most = () => 2;
+            FreeClimbKeys.Hold(Key.F, true);
+            yield return Go(0.6f);
+            FreeClimbKeys.Hold(Key.F, false);
+            yield return Frames(6);
+            Say(P.Inv.CountOf("cobble") == 2 && P.Note.Contains("2 at most"), $"a kind he carries 2 of at most: '{P.Note}'");
+            P.Kinds["cobble"].Most = null;
+            Whole("after the full pack");
+
+            Log("G7 on the wall");
+            yield return ToWall(PlaygroundFreeClimb.Faces[4].Foot + new Vector3(0f, 0f, -0.9f));
+            yield return Go(1.8f);
+            Mv(0f, 0f);
+            yield return Go(0.5f);
+            at = H.Player.transform.position;
+            yield return Key1(Key.F);
+            Say(P.Note.Contains("wall"), $"F on the wall: '{P.Note}'");
+            yield return Key1(Key.Tab);
+            int stick = System.Array.FindIndex(P.Inv.Slots, s => s.Id == "stick");
+            yield return ClickPlace(stick);
+            Tap(Key.Space);
+            yield return ClickOut();
+            yield return Go(0.5f);
+            var low = P.OnGround.Last();
+            Say(F.OnWall && (H.Player.transform.position - at).magnitude < 0.05f, $"he hangs where he hung ({(H.Player.transform.position - at).magnitude:0.000} m), Space and the clicks do nothing to him");
+            Say(low.Id == "stick" && at.y > 1f && low.At.y < 0.3f, $"a stack dropped from {at.y:0.0} m lies at {low.At.y:0.00} m, {FlatFar(low.At, at):0.0} m from the wall's foot");
+            yield return Key1(Key.Tab);
+            Mv(0f, 1f);
+            yield return Go(0.6f);
+            Say(H.Player.transform.position.y > at.y + 0.1f, "closed: he climbs on");
+            Mv(0f, 0f);
+            Tap(Key.LeftCtrl);
+            yield return Go(5f, () => Settled(0.4f));
+            yield return Stand(low.At + new Vector3(0f, 0f, -0.6f));
+            yield return Key1(Key.F);
+            Whole("after the wall");
+
+            Log("G8 the picture's places");
+            yield return Key1(Key.Tab);
+            yield return Frames(3);
+            float off = 0f;
+            bool cross = false;
+            for (int i = 0; i < P.Inv.Size; i++)
+            {
+                off = Mathf.Max(off, P.View.DrawnOff(i));
+                for (int k = 0; k < i; k++) cross |= P.View.PlaceRect(i).Overlaps(P.View.PlaceRect(k));
+            }
+            var before = P.View.PlateRect;
+            P.View.LeftHigh = 352f;
+            room = P.View.LeftRoom;
+            Say(off < 1.5f && !cross, $"drawn where the clicks find them (at most {off:0.0} px off on {Screen.width} x {Screen.height}), no two overlap");
+            Say(before == P.View.PlateRect && room.xMax * u <= before.x, $"the list's room ({room.x:0}, {room.y:0}, {room.width:0} wide) ends left of the pack; the pack did not move");
+            P.View.LeftHigh = 0f;
+            yield return Key1(Key.Tab);
+
+            Log("G9 the switch");
+            P.Switch(false);
+            yield return Frames(3);
+            yield return Key1(Key.Tab);
+            yield return Key1(Key.Digit6);
+            Say(!P.Open && !P.View.IsVisible && H.Course.Lanes[H.LaneAt].Name == PlaygroundHost.NumberLanes[5], "off: no bar, Tab does nothing, the numbers jump to the lanes");
+            Say(P.Inv.CountOf("stick") == 15, "what he had is kept");
+        }
+
+        static IEnumerator PackSecond()
+        {
+            yield return PackReady();
+            Log("G10 the second Play");
+            Tell(first, Statics());
+            Say(!P.On, "the switch is off, as he left it");
+            P.Switch(true);
+            yield return Frames(3);
+            all = new HashSet<object>(P.OnGround.SelectMany(l => l.Things));
+            Say(P.Inv.Total == 0 && P.Inv.Selected == -1 && !P.Open && all.Count == 33, $"an empty pack, {all.Count} things on the ground");
+            H.GoToLane(H.Course.Lanes.FindIndex(l => l.Name == PlaygroundHost.FirstLane), -3f);
+            yield return Stand(Patch(PlaygroundPack.StickZ));
+            yield return Key1(Key.F);
+            yield return Key1(Key.Tab);
+            Say(P.Open && P.Inv.CountOf("stick") == 1, "F takes, Tab opens");
+            yield return ClickPlace(0);
+            yield return ClickPlace(12);
+            Say(IdAt(12) == "stick", "a click moves");
+            yield return ClickPlace(12);
+            yield return ClickOut();
+            yield return Key1(Key.Tab);
+            Say(!P.Open && H.Input.enabled && P.Inv.Total == 0, "dropped and closed, once each: nothing of the first Play listens too");
+            Whole("second Play");
+        }
+
+        // ---- the pictures ----
+        public static void PackStills()
+        {
+            more = null;
+            PackBegin("packstills", PackPictures());
+            PlayModeWindow.SetViewType(PlayModeWindow.PlayModeViewTypes.GameView);
+            PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "Pack1 1920x1080");
+        }
+        static IEnumerator PackPicture(string name)
+        {
+            yield return Frames(4);
+            ScreenCapture.CaptureScreenshot(PackOut + name + ".png");
+            yield return Frames(4);
+            Log($"   {name}: {Screen.width} x {Screen.height}");
+        }
+        static IEnumerator PackPictures()
+        {
+            yield return PackReady();
+            H.GoToLane(H.Course.Lanes.FindIndex(l => l.Name == PlaygroundHost.FirstLane), -3f);
+            Cursor.lockState = CursorLockMode.None;
+            yield return Go(4.5f);
+            yield return PackPicture("day_test_panel");
+            yield return Key1(Key.Backquote);
+            yield return Stand(Patch(PlaygroundPack.StickZ) + new Vector3(0.4f, 0f, -1.4f));
+            yield return PackPicture("day_closed_sticks");
+            FreeClimbKeys.Hold(Key.F, true);
+            yield return Go(0.6f);
+            FreeClimbKeys.Hold(Key.F, false);
+            yield return Stand(Patch(PlaygroundPack.KindlingZ));
+            FreeClimbKeys.Hold(Key.F, true);
+            yield return Go(0.6f);
+            FreeClimbKeys.Hold(Key.F, false);
+            yield return Stand(Patch(PlaygroundPack.CobbleZ));
+            FreeClimbKeys.Hold(Key.F, true);
+            yield return Go(0.6f);
+            FreeClimbKeys.Hold(Key.F, false);
+            yield return Frames(6);
+            yield return Key1(Key.Digit1);
+            yield return Key1(Key.Tab);
+            yield return ClickPlace(1);
+            yield return ClickPlace(14);
+            yield return Go(3f);
+            yield return PackPicture("day_open");
+            yield return ClickPlace(0, true);
+            yield return PackPicture("day_open_half_picked");
+            yield return ClickOut();
+            yield return Key1(Key.Tab);
+            yield return PackPicture("day_dropped_bundle");
+            Light("night");
+            yield return Go(3f);
+            yield return PackPicture("night_closed");
+            yield return Key1(Key.Tab);
+            yield return PackPicture("night_open");
+            Log($"   open: the mouse is {Cursor.lockState}");
+            yield return Key1(Key.Escape);
+            Log($"   closed with Esc: the mouse is {Cursor.lockState}");
+            Say(!P.Open && H.Input.enabled && Cursor.lockState == CursorLockMode.Locked, "in a window, Esc closes the pack and the mouse is his view again");
+        }
+    }
+}

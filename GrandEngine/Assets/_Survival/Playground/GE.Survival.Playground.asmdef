@@ -10,7 +10,9 @@
         "GE.Survival.Loop",
         "GE.Survival.Food",
         "GE.Survival.Fire",
-        "GE.Survival.FireScene"
+        "GE.Survival.FireScene",
+        "GE.Survival.Inventory",
+        "GE.Survival.Inventory.View"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

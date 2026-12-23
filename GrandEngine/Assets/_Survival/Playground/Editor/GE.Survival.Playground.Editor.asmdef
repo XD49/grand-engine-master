@@ -11,6 +11,9 @@
         "GE.Survival.World",
         "GE.Survival.Food",
         "GE.Survival.FireScene",
+        "GE.Survival.Loop",
+        "GE.Survival.Inventory",
+        "GE.Survival.Inventory.View",
         "Unity.InputSystem"
     ],
     "includePlatforms": [

@@ -1,0 +1,17 @@
+{
+    "name": "GE.Survival.Inventory.View",
+    "rootNamespace": "GE.Survival.Inventory",
+    "references": [
+        "GE.Survival.Inventory",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,72 @@
+-- PLAY-INV-1, two Plays in one Unity; domain reload is off, as he plays
+G1 the keys
+   ok   on when new, closed, empty; 10 on the bar and 20 above
+   ok   the game's numbers: sticks 10, kindling 20, cobbles 5 to a place
+   ok   0 of the 33 test things lie in a block
+   ok   ` closes the test panel
+   ok   panel closed: 1 picks the bar's first place, no lane jump
+   ok   1 again: hands empty
+   ok   panel open: 6 jumps to lane 70 rock, the bar does not change
+G2 open and closed
+   ok   Tab opens it, the test panel goes away, the walk keys are off
+   ok   W still held: he stands (walked 1.0 m/s before, moved 0.000 m since)
+   ok   the right button does not aim and Space does not jump (0.000 m)
+   ok   Tab closes it and he walks on (1.0 m)
+   ok   Esc closes it too
+   ok   ` while it is open: the pack closes, the test panel opens
+G3 taking up
+   ok   by the sticks it says 'F  take stick      hold F  all in reach'
+   ok   F takes one: 'took stick (1)'
+   ok   F held takes the rest: places of 10 and 5: 'took stick x14 (15)'
+   ok   the bar shows stick|10 and stick|5
+   ok   F with nothing there: 'nothing there to take'
+   ok   ten kindling: 'took kindling x10 (10)'
+   ok   after taking: 33 things in the pack and on the ground, 33 made, none lost or doubled
+G4 moving, by real clicks
+   ok   a click picks the 5 sticks
+   ok   they lie in the pack's sixth place
+   ok   sticks and kindling change places
+   ok   a right click picks half of ten
+   ok   half goes to an empty place
+   ok   half onto another kind: nothing moves: 'half a stack does not change places: there is kindling there'
+   ok   a stack onto its own kind tops it up
+   ok   onto a full one: what does not fit stays
+   ok   closed with a stack picked: it is where it was
+   ok   after moving: 33 things in the pack and on the ground, 33 made, none lost or doubled
+G5 putting down and taking back
+   ok   Q puts one stick down: 'put down stick (14 left)'
+   ok   F takes it back
+   ok   a click outside drops the stack: 'dropped kindling x10'
+   ok   a click on the pack's plate drops nothing
+   ok   a click on the list's room drops nothing
+   ok   it lies on the snow (0.000 m)
+   ok   F takes the stack back in one: 'took kindling x10 (10)'
+   ok   after dropping: 33 things in the pack and on the ground, 33 made, none lost or doubled
+G6 full, and a carry limit
+   ok   a full pack takes nothing: 'the pack is full'
+   ok   a kind he carries 2 of at most: 'took cobble x2 (2): he carries 2 at most: cobble'
+   ok   after the full pack: 33 things in the pack and on the ground, 33 made, none lost or doubled
+G7 on the wall
+   ok   F on the wall: 'both hands are on the wall'
+   ok   he hangs where he hung (0.000 m), Space and the clicks do nothing to him
+   ok   a stack dropped from 1.4 m lies at 0.00 m, 0.8 m from the wall's foot
+   ok   closed: he climbs on
+   ok   after the wall: 33 things in the pack and on the ground, 33 made, none lost or doubled
+G8 the picture's places
+   ok   drawn where the clicks find them (at most 0.0 px off on 640 x 480), no two overlap
+   ok   the list's room (40, 381, 325 wide) ends left of the pack; the pack did not move
+G9 the switch
+   ok   off: no bar, Tab does nothing, the numbers jump to the lanes
+   ok   what he had is kept
+G10 the second Play
+   STATIC left over from the first Play: GE.Survival.Core.BreakCells.<Version>k__BackingField: 36 -> 108
+   605 static fields in the game: 604 the same at the start of both Plays, 0 made once and kept
+   ok   the switch is off, as he left it
+   ok   an empty pack, 33 things on the ground
+   ok   F takes, Tab opens
+   ok   a click moves
+   ok   dropped and closed, once each: nothing of the first Play listens too
+   ok   second Play: 33 things in the pack and on the ground, 33 made, none lost or doubled
+errors logged: 0 
+GATE PASSED
+

@@ -197,21 +197,22 @@ namespace GE.Survival.Playground
             {
                 big ??= new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false };
                 var l = Host.Course.Lanes[Host.LaneAt];
-                // under the NEW lines, or under the build line when Tab has hidden them
-                float top = Host.ShowReadout ? 122f : 44f;
+                // under the NEW lines, or under the build line when the panel is hidden
+                float top = Host.ShowReadout ? 144f : 44f;
                 GUI.Label(new Rect(420, top, Mathf.Max(400f, Screen.width - 420f), 40), $"{l.Name}   {l.Deg:0} degrees   ({PlaygroundCourse.GroundName(l)})", big);
             }
             if (!Host.ShowReadout) return;
             // the box is as wide as its longest line: at 690 px the first line lost its last word
             float wide = 0f;
             foreach (var s in News) wide = Mathf.Max(wide, style.CalcSize(new GUIContent(s)).x);
-            GUI.Box(new Rect(420, 42, wide + 20f, 72), "");
+            GUI.Box(new Rect(420, 42, wide + 20f, 6f + 22f * News.Length), "");
             for (int i = 0; i < News.Length; i++) GUI.Label(new Rect(430, 44 + 22 * i, wide + 4f, 22), News[i], style);
         }
         static readonly string[] News =
         {
+            "<b>NEW</b>  Tab: pack. 1 to 0: its bar. F takes, Q puts down (things lie to your left). ` hides this panel; while it shows, 1 to 0 jump to the slopes.",
             "<b>NEW</b>  Walk off a ledge from 1.5 m up: he climbs down. Space in its first moment: he jumps instead.",
-            "<b>NEW</b>  Out of stamina he falls or tumbles, and it hurts. First he shakes. Tab: button 'tire him'.",
+            "<b>NEW</b>  Out of stamina he falls or tumbles, and it hurts. First he shakes. ` panel: button 'tire him'.",
             "<b>NEW</b>  To your right: 0.5 m step, 1.4 m, 2.2 m, a gap. Keys 1-6: rock slopes. N: gear. C: yard.",
         };
 
@@ -234,7 +235,7 @@ namespace GE.Survival.Playground
             GUI.BeginGroup(new Rect(Mathf.Max(640f, Screen.width - 580f), 0f, 580f, Screen.height));
             try
             {
-            float y = Mathf.Max(120f, Mathf.Min(316f, hy - 846f)); GUI.Box(new Rect(10, y, 560, 838), ""); y += 6f; // the mouse is free (Tab): the live settings
+            float y = Mathf.Max(120f, Mathf.Min(316f, hy - 846f)); GUI.Box(new Rect(10, y, 560, 838), ""); y += 6f; // the mouse is free (Esc): the live settings
             rowStyle ??= new GUIStyle(GUI.skin.label) { wordWrap = false };
             // the label had 230 px: two of them wrapped and hid their value
             void Row(string n, ref float v, float lo, float hi) { GUI.Label(new Rect(20, y, 330, 22), $"{n}: {v:0.00}", rowStyle); v = GUI.HorizontalSlider(new Rect(355, y + 6f, 200, 16), v, lo, hi); y += 22f; }
