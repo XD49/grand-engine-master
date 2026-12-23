@@ -1748,3 +1748,4 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Lead overnight: read Checker's report, open every picture before the morning, keep queues full, prepare ONE morning page for the director.
 - For the director in the morning, one by one with pictures: UI-TOP-3; swarm cost + shadow size; LD-GEN-2; three Systems Watcher questions (free only at wanted 0; cover 30 s vs trees 60 s; scout may find an open camp fire); state table; then older open items (toe 30 cm, boxes 5 m, crate, vehicle questions, retiring scenes in ONE-1 sha 7, sleeper raid place).
 - Resume line: "Read memory, park note Update 364 + no-one-waits-on-lead, continue as Lead."
+- 364 add: SND-WATCH-1 delivered on main 079280663 (27 clips + demo_a/b/c, 47 s each, ArtSource/Sound/snd_watch_1/, all CC0, not wired). Director must LISTEN and pick family A/B/C (Sound's pick A, unheard by anyone). Sound is on ENV-1 ice sounds.
