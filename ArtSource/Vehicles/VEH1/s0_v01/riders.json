@@ -1,0 +1,65 @@
+{
+ "Sled seat 1": {
+  "crown": 1.637,
+  "over_cushion": 0.877,
+  "roof_above": null,
+  "shoulders": [
+   -0.51,
+   0.51
+  ]
+ },
+ "Sled seat 2": {
+  "crown": 1.691,
+  "over_cushion": 0.891,
+  "roof_above": null,
+  "shoulders": [
+   -0.51,
+   0.51
+  ]
+ },
+ "Crawler seat 1": {
+  "crown": 1.843,
+  "over_cushion": 0.893,
+  "roof_above": 0.495,
+  "shoulders": [
+   -0.28,
+   0.28
+  ]
+ },
+ "Crawler seat 2": {
+  "crown": 1.844,
+  "over_cushion": 0.894,
+  "roof_above": 0.494,
+  "shoulders": [
+   -0.6,
+   -0.13
+  ]
+ },
+ "Crawler seat 3": {
+  "crown": 1.844,
+  "over_cushion": 0.894,
+  "roof_above": 0.494,
+  "shoulders": [
+   0.12,
+   0.59
+  ]
+ },
+ "Crawler seat 4": {
+  "crown": 1.844,
+  "over_cushion": 0.894,
+  "roof_above": 0.494,
+  "shoulders": [
+   -0.24,
+   0.23
+  ]
+ },
+ "Truck seat 1": {
+  "crown": 1.843,
+  "over_cushion": 0.893,
+  "roof_above": 0.195,
+  "shoulders": [
+   -0.31,
+   0.31
+  ]
+ }
+}
