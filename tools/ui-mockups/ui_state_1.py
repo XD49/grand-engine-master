@@ -1,5 +1,5 @@
-"""UI-STATE-1: a small state sign on screen (fed / warmed / sheltered). Pictures only.
-   python ui_state_1.py [digits]   -> reports/ui/ui-state-1/"""
+"""UI-STATE-1: the plain state row (square, glyph, name, countdown). Pictures only.
+   python ui_state_1.py [12]   -> reports/ui/ui-state-1/"""
 import os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops, ImageOps
@@ -8,18 +8,11 @@ from ui_body_1 import OR, PALE, BG, W
 OUT = os.path.join(N.ROOT, 'reports/ui/ui-state-1')
 os.makedirs(OUT, exist_ok=True)
 N.OUT = OUT
-STENCIL = os.path.join(N.ROOT, 'reports/ui/ui-ammo-2/_fonts/AllertaStencil-Regular.ttf')
+B612 = os.path.join(N.ROOT, 'reports/ui/ui-ammo-2/_fonts/B612-Bold.ttf')
 LIGHTS = F.LIGHTS
 SS = 4
 DARK = (10, 11, 13)
 DIMMED = {'fire': .95, 'dark': .8, 'day': 1.0, 'fog': 1.0}
-
-
-def S(fed=None, fire=False, roof=False, wet=False):
-    return dict(fed=fed, fire=fire, roof=roof, wet=wet)
-
-
-ALLON = S(('hot', .75), True, True)
 
 
 # ---------------------------------------------------------------- small shapes, as masks in a 100 x 100 box
@@ -110,284 +103,120 @@ def plate(im, x, y, w, h, a=1.0, r=5, op=.74, line=True):
         im.paste(Image.new('RGB', (w, h), (96, 104, 114)), (int(x), int(y)), rim(m, 2).point(lambda v: int(v * .8 * a)))
 
 
-hue = lambda s: OR if s['fed'] and s['fed'][0] == 'hot' else PALE
-listed = lambda s: [(n, c, k) for n, c, k, on in (('pot', hue(s), s['fed'] and s['fed'][1], s['fed']), ('flame', OR, 1, s['fire']), ('roof', PALE, 1, s['roof']), ('drop', PALE, 1, s['wet'])) if on]
+# ---------------------------------------------------------------- the row. All numbers are px at 1920 x 1080
+X0, Y0, SQ, PITCH = 40, 888, 64, 112      # first square: left, top, size; square to square
+NAME_Y, TIME_Y = 966, 991                 # middle of the text lines
+NAME_PX, TIME_PX, GLYPH = 20, 22, 44
+WHITE = (228, 234, 240)
+#        name, glyph, colour, seconds left (None = no countdown), its full time, glyph's nudge down
+HOT = ('Fed hot', 'pot', OR, 72, 90, -6)
+COLD = ('Fed cold', 'pot', PALE, 31, 45, -6)
+HEAT = ('Heated', 'flame', OR, None, 0, 0)
+ROOF = ('Sheltered', 'roof', PALE, None, 0, 0)
+INJ = ('Injector', 'tube', PALE, 9, 15, 0)
+clock = lambda s: f'{s // 60}:{s % 60:02d}'
 
 
-# ---------------------------------------------------------------- the five looks; x, y = bottom left corner
-_n = F.noise(400, 80, 21, ((9, .5), (4, .3), (2, .2)))
+def label(im, cx, cy, s, px, light, z=1.0, edge=2):
+    f = ImageFont.truetype(B612, int(px * z * SS))
+    w, h = int(f.getlength(s) / SS) + 12, int(px * z * 1.6)
+    m = Image.new('L', (w * SS, h * SS))
+    ImageDraw.Draw(m).text((w * SS / 2, h * SS / 2), s, font=f, fill=255, anchor='mm')
+    ink(im, m.resize((w, h), Image.LANCZOS), (cx - w / 2, cy - h / 2), WHITE, 1, light, edge=edge)
 
 
-def l_plate(im, x, y, s, light, a=1.0, z=1.0):
-    """A: painted steel plates with one word. The paint wears off as the meal runs out."""
-    for i, (n, c, k) in enumerate(listed(s)):
-        w, h = int(158 * z), int(40 * z)
-        Y = int(y - h - i * (h + 6 * z))
-        plate(im, x, Y, w, h, a, 3, .9)
-        m = Image.new('L', (w * SS, h * SS))
-        d = ImageDraw.Draw(m)
-        d.text((w * SS / 2, h * SS / 2), {'pot': 'FED', 'flame': 'WARM', 'roof': 'SHELTER', 'drop': 'WET'}[n], font=ImageFont.truetype(STENCIL, int(27 * z * SS)), fill=255, anchor='mm')
-        for sx in (9, 149):
-            d.ellipse([(sx - 2.5) * z * SS, (20 - 2.5) * z * SS, (sx + 2.5) * z * SS, (20 + 2.5) * z * SS], fill=120)
-        m = m.resize((w, h), Image.LANCZOS)
-        full = m
-        if k < 1:
-            nz = np.asarray(Image.fromarray((_n[:40, :158] * 255).astype('uint8')).resize((w, h)), float) / 255
-            nz = np.argsort(np.argsort(nz.ravel())).reshape(h, w) / (w * h)
-            m = Image.fromarray((np.asarray(m, float) * np.clip((k - nz) * 6 + .5, 0, 1)).astype('uint8'))
-        ink(im, full, (x, Y), (70, 74, 80), a, light)
-        ink(im, m, (x, Y), c, a, light)
+def tiles(im, ts, light, x=X0, y=Y0, z=1.0, names=True, numbers=True, sink=False):
+    q = int(SQ * z)
+    for i, (n, g, c, t, full, dy) in enumerate(ts):
+        X, Y = int(x + i * PITCH * z), int(y)
+        plate(im, X, Y, q, q, 1, 4, .86)
+        if sink:
+            h = max(2, int((q - 8 * z) * (t / full if t else 1)))
+            w = int(q - 8 * z)
+            im.paste(tuple(int(v * .42 * DIMMED[light]) for v in c), (int(X + 4 * z), int(Y + q - 4 * z - h), int(X + 4 * z + w), int(Y + q - 4 * z)))
+        ink(im, shape(g, GLYPH * z, q, q, 10 * z, (10 + dy) * z), (X, Y), c, 1, light)
+        if names:
+            label(im, X + q / 2, Y + (NAME_Y - Y0) * z, n, NAME_PX, light, z)
+        if numbers and t:
+            label(im, X + q / 2, Y + (TIME_Y - Y0) * z, clock(t), TIME_PX, light, z)
     return im
 
 
-def l_square(im, x, y, s, light, a=1.0, z=1.0):
-    """B: a square for each state. The colour sinks as the meal runs out."""
-    t = int(62 * z)
-    for i, (n, c, k) in enumerate(listed(s)):
-        X, Y = int(x + i * (t + 8 * z)), int(y - t)
-        plate(im, X, Y, t, t, a, 4)
-        h = int((t - 8) * k)
-        im.paste(Image.new('RGB', (t - 8, max(1, h)), tuple(int(v * .42 * DIMMED[light]) for v in c)), (X + 4, Y + t - 4 - h), Image.new('L', (t - 8, max(1, h)), int(230 * a)))
-        ink(im, shape(n, 42 * z, t, t, 10 * z, 10 * z), (X, Y), tuple(int(v * (.55 + .45 * min(1, k * 3))) for v in c), a, light)
-    return im
+def frame(light, ts, worn=False, bar=True, life=.8, cold=.55, pose='low', **k):
+    im = B.full(light, pose, None, None, ammo=PALE, inj='dark', worn=worn)
+    if bar:
+        im = N.lifebar(im, 40, 1016, life=life, cold=cold)
+    return tiles(im, ts, light, **k)
 
 
-def l_sign(im, x, y, s, light, a=1.0, z=1.0):
-    """C: one square, one picture. Roof on top, pot in the middle, fire below."""
-    t = int(100 * z)
-    if not listed(s):
-        return im
-    X, Y = int(x), int(y - t)
-    plate(im, X, Y, t, t, a, 5, .86)
-    r = Image.new('L', (t * SS, t * SS))
-    ImageDraw.Draw(r).line([(10 * z * SS, 30 * z * SS), (50 * z * SS, 9 * z * SS), (90 * z * SS, 30 * z * SS)], fill=255, width=int(6.5 * z * SS), joint='curve')
-    r = r.resize((t, t), Image.LANCZOS)
-    P = (66 * z, t, t, 17 * z, 5 * z)
-    p = shape('pot', *P)
-    fl = shape('flame', 26 * z, t, t, 37 * z, 68 * z)
-    for x0 in (15, 65):
-        fl = ImageChops.lighter(fl, shape('flame', 20 * z, t, t, x0 * z, 73 * z))
-    off = (92, 99, 107)
-    ink(im, r, (X, Y), PALE if s['roof'] else off, a if s['roof'] else a * .5, light)
-    ink(im, rim(p, 2), (X, Y), hue(s) if s['fed'] else off, a if s['fed'] else a * .6, light)
-    if s['fed']:
-        ink(im, shape('pot', *P, max(.14, s['fed'][1])), (X, Y), hue(s), a, light)
-    ink(im, fl, (X, Y), OR if s['fire'] else off, a if s['fire'] else a * .5, light, halo=s['fire'])
-    if s['wet']:
-        for dx in (5, 79):
-            ink(im, shape('drop', 16 * z, t, t, dx * z, 42 * z), (X, Y), PALE, a, light)
-    return im
+CUT = (0, 800, 535, 280)
 
 
-def l_strip(im, x, y, s, light, a=1.0, z=1.0):
-    """D: on the life bar. The meal is a thin line over it, the others small marks on its end."""
-    im = N.lifebar(im, x, y - 26, life=.8, cold=.55)
-    if s['fed']:
-        L = 358
-        plate(im, x, y - 41, L, 8, a, 1, .8, False)
-        im.paste(tuple(int(v * DIMMED[light]) for v in hue(s)), (int(x) + 1, int(y) - 40, int(x + 1 + (L - 2) * s['fed'][1]), int(y) - 34))
-    X = x + 370
-    for n, c, k in listed(s):
-        if n != 'pot':
-            ink(im, shape(n, 32, 34, 34, 1, 1), (X, y - 31), c, a, light, edge=2)
-            X += 42
-    return im
-
-
-def l_bare(im, x, y, s, light, a=1.0, z=1.0):
-    """E: no box. Marks beside his shoulder, only for a moment."""
-    for i, (n, c, k) in enumerate(listed(s)):
-        t = int(46 * z)
-        Y = y - t - i * (t + 10 * z)
-        f = shape(n, t, t, t, 0, 0)
-        ink(im, rim(f, 2) if k < 1 else f, (x, Y), c, a, light, edge=2)
-        if k < 1:
-            ink(im, shape(n, t, t, t, 0, 0, .4 * 0 + k), (x, Y), c, a, light)
-    return im
-
-
-HIM = (628, 742)
-CORNER = (40, 1040)
-
-
-def lifeup(im, on=True, life=.8, cold=.55):
-    return N.lifebar(im, 40, 1016, life=life, cold=cold) if on else im
-
-
-def world(light, pose='low', worn=False, st=None, how=None, inj='dark'):
-    return B.full(light, pose, st, how, ammo=PALE, inj=inj, worn=worn)
-
-
-def shot(look, light, s, a=1.0, bar=True, **k):
-    im = world(light, **k)
-    if look is l_strip:
-        return look(im, *CORNER, s, light, a)
-    if look is l_bare:
-        return look(im, *HIM, s, light, a)
-    return look(lifeup(im, bar), 40, 1002 if bar else 1040, s, light, a)
-
-
-def big(look, sts):
-    """the look at twice its size on flat dark, so its parts can be seen"""
-    ims = []
-    for s, _ in sts:
-        if look is l_strip:
-            im = Image.new('RGB', (470, 100), (38, 42, 48))
-            look(im, 10, 85, s, 'fog')
-            im = look(im, 10, 85, s, 'fog')
-        else:
-            im = Image.new('RGB', (470, 330), (38, 42, 48))
-            n = len(listed(s))
-            if look is l_sign:
-                im = Image.new('RGB', (300, 260), (38, 42, 48))
-                look(im, 50, 230, s, 'fog', 1, 2)
-            elif look is l_square:
-                w = n * 105 - 12
-                look(im, (470 - w) // 2, 212, s, 'fog', 1, 1.5)
-            elif look is l_plate:
-                look(im, 100, 255 if n > 1 else 195, s, 'fog', 1, 1.7)
-            else:
-                look(im, 195, 310 if n > 1 else 205, s, 'fog', 1, 1.8)
-        ims.append(im)
-    t = [A.row(ims[i:i + 2], [n for _, n in sts[i:i + 2]]) for i in range(0, len(ims), 2)] if look is not l_sign else [A.row(ims[i:i + 3], [n for _, n in sts[i:i + 3]], px=28) for i in range(0, len(ims), 3)]
-    return A.stack(*t)
-
-
-STS4 = [(ALLON, 'fed hot, warm, sheltered'), (S(('hot', .15)), 'hot meal, nearly out'), (S(('cold', .75)), 'fed cold'), (S(('cold', .5), False, True), 'fed cold, sheltered')]
-STS6 = STS4[:1] + [(S(('hot', .15)), 'nearly out')] + [(S(('cold', .75)), 'fed cold'), (S(None, True), 'only by a fire'), (S(None, False, True), 'only sheltered'), (S(None, True, True, True), 'later: wet')]
-STS6[0] = (ALLON, 'all three')
-CUT = (0, 780, 535, 300)
-CUTHIM = (560, 540, 535, 400)
-
-
-def four(look, s=ALLON, cut=None, **k):
-    cut = cut or (CUTHIM if look is l_bare else CUT)
-    t = [A.crop(shot(look, l, s, **k), *cut) for l, _ in LIGHTS]
+def four(ts, **k):
+    t = [A.crop(frame(l, ts, **k), *CUT) for l, _ in LIGHTS]
     n = [n for _, n in LIGHTS]
     return A.stack(A.row(t[:2], n[:2]), A.row(t[2:], n[2:]))
 
 
-def look_page(name, title, sub, look, cons, pros, sts=STS4):
-    N.sheet(name, title, sub, [('Close up', big(look, sts), []), ('True size, four lights', four(look), []),
-                               ('The whole screen', A.row([shot(look, 'dark', ALLON)], ['dark night']), []),
-                               ('Cons', B.NO(), cons), ('Pros', B.NO(), pros)], [])
-
-
-# ---------------------------------------------------------------- pages
-def p1():
-    rows = [('pot', OR, 'Fed', 'Nothing shows it', 'mark'), ('roof', PALE, 'Sheltered', 'He sees a roof, not if it counts', 'mark'), ('flame', OR, 'Warmed by fire', 'He sees fire, not its reach', 'mark'),
-            ('drop', PALE, 'Wet (later)', 'It stays on after the water', 'mark'), ('wind', PALE, 'Wind, blizzard (later)', 'Snow and sound already say it', 'no mark'), ('tube', PALE, 'Injector waiting', 'The tube on his arm says it', 'no mark')]
-    H = 128
-    im = Image.new('RGB', (W, H * len(rows)), (26, 29, 35))
+def spec():
+    """the measures, at twice the size"""
+    z, ox, oy = 2, 150, 70
+    im = Image.new('RGB', (W, 470), (38, 42, 48))
+    im = N.glow(im, lambda d: d.rectangle([ox, oy + 256, W, oy + 256 + 48], fill=(16, 17, 20, 255), outline=(70, 74, 82, 255)))
+    tiles(im, [HOT, HEAT, ROOF, INJ], 'fog', ox, oy, z)
     d = ImageDraw.Draw(im)
-    for i, (g, c, a, b, m) in enumerate(rows):
-        y = i * H
-        on = m == 'mark'
-        if i:
-            d.line([(40, y), (W - 40, y)], fill=(56, 60, 68))
-        ink(im, shape(g, 70, 74, 74, 2, 2), (44, y + 27), c if on else (92, 98, 106), 1, 'day')
-        d.text((150, y + 40), a, font=N.F(38), fill=(236, 239, 242) if on else (150, 156, 164), anchor='lm')
-        d.text((150, y + 88), b, font=N.F(34, False), fill=(160, 166, 174), anchor='lm')
-        d.text((W - 44, y + 64), m, font=N.F(36), fill=(236, 239, 242) if on else (120, 126, 134), anchor='rm')
-    N.sheet('1_which_states_get_a_mark', '1  Which states get a mark', 'A mark is only for what he cannot see or hear.', [
-        ('The states', im, ['Three marks now, one later.', 'Fed hot is orange. Fed cold is pale. It is one mark, not two.'])], [])
+    f, c = N.F(26, False), (120, 200, 210)
+
+    def h(x0, x1, y, t):
+        d.line([(x0, y), (x1, y)], fill=c, width=2)
+        for x in (x0, x1):
+            d.line([(x, y - 7), (x, y + 7)], fill=c, width=2)
+        d.text(((x0 + x1) / 2, y - 18), t, font=f, fill=c, anchor='mm')
+
+    def v(y0, y1, x, t):
+        d.line([(x, y0), (x, y1)], fill=c, width=2)
+        for y in (y0, y1):
+            d.line([(x - 7, y), (x + 7, y)], fill=c, width=2)
+        d.text((x - 14, (y0 + y1) / 2), t, font=f, fill=c, anchor='rm')
+    h(ox, ox + 128, oy - 22, '64')
+    h(ox + 224, ox + 448, oy - 22, '112')
+    v(oy, oy + 128, ox - 24, '64')
+    d.text((ox - 38, oy + 156), 'name 20', font=f, fill=c, anchor='rm')
+    d.text((ox - 38, oy + 206), 'time 22', font=f, fill=c, anchor='rm')
+    d.text((ox + 20, oy + 280), 'life bar, 40 from the left, top at 1016', font=f, fill=c, anchor='lm')
+    d.text((ox, oy + 345), 'first square: 40 from the left, top at 888', font=f, fill=c, anchor='lm')
+    return im
+
+
+def p1():
+    ts = [HOT, HEAT, ROOF, INJ]
+    N.sheet('1_state_row_v1', 'State row, version 1', 'A square, a glyph, a name, and a countdown where there is a time.', [
+        ('True size, all four at once', four(ts), []),
+        ('The whole screen', A.stack(A.row([frame('dark', [COLD, ROOF], worn=True)], ['dark night, cold meal, as if under a roof']), A.row([frame('day', [HOT], bar=False)], ['white snow, warm and unhurt: only the meal'])), []),
+        ('Sizes, in px at 1080p', spec(), []),
+        ('Order, left to right', A.row([A.crop(tiles(Image.new('RGB', (535, 170), (38, 42, 48)), t, 'fog', 40, 24), 0, 0, 535, 170) for t in ([HOT, HEAT, ROOF, INJ], [ROOF, INJ])], ['Fed, Heated, Sheltered, Injector', 'one ends: the rest close up']),
+         ['Hot and cold share one place. He has one meal at a time.', 'The injector is last. It is short, so nothing moves when it goes.']),
+        ('Cons', B.NO(), ['It looks like Valheim. That is the choice for now.', 'Four names is a lot of words for our screen.', 'Names are the longest part, and need translating.', 'On a phone the names are hard to read.'])], [])
 
 
 def p2():
-    look_page('2_look_A_plates', 'A  Painted plates', 'A steel plate with one word. The paint wears off as the meal runs out.', l_plate,
-              ['It is text. You asked for fewer words on screen.', 'Three words is what Valheim shows under its icons.', 'It needs translating for other languages.', 'Worn paint looks like dirt before it looks like time.'],
-              ['Nothing to learn.', 'The strongest flavour of the five.'])
+    ts = [HOT, HEAT, ROOF, INJ]
+    c = lambda l, **k: A.crop(frame(l, ts, **k), *CUT)
+    two = lambda **k: A.row([c('dark', **k), c('day', **k)], ['dark night', 'white snow'])
+    N.sheet('2_later_less_familiar', 'Later: less like Valheim', 'The same row with things switched off. Nothing is redrawn.', [
+        ('Numbers off: the colour sinks', two(numbers=False, sink=True), ['Con: he sees about how much, not how many seconds.']),
+        ('Names off too', two(numbers=False, names=False, sink=True), ['Con: he must know the glyphs by then.', 'So names could show only the first few times.'])], [])
 
 
-def p3():
-    look_page('3_look_B_squares', 'B  Squares that sink', 'One square for each state. The colour sinks as the meal runs out. No number.', l_square,
-              ['The closest to Valheim: a row of icon squares.', 'The row changes length, so a mark moves when another goes.', 'It gets longer with each new state.'],
-              ['The closest to what you said: squares with what he has.', 'Easy to add to.'])
+def glyphs():
+    """white on clear, 256 x 256 = the whole 64 px square, so each lies straight on its square"""
+    for g, dy in (('pot', -6), ('flame', 0), ('roof', 0), ('tube', 0)):
+        im = Image.new('RGBA', (256, 256), (255, 255, 255, 0))
+        im.putalpha(shape(g, GLYPH * 4, 256, 256, 40, (10 + dy) * 4))
+        im.save(os.path.join(N.ROOT, f'reports/ui/ui-state-1/glyph_{g}.png'))
 
 
-def p4():
-    look_page('4_look_C_one_sign', 'C  One sign  (my pick)', 'One square, one picture: a pot over a fire under a roof. Each part lights when it is true.', l_sign,
-              ['He has to learn it once.', 'It holds four states at most. A fifth does not fit.', 'The parts are small: the whole sign is 100 px, the pot 54.', 'A pot says food, but he may have eaten a tin.'],
-              ['It never moves and never grows.', 'It shows what is missing too: a dark roof means find one.', 'Not a row of icons, so it does not look like Valheim.', 'The meal sinks inside the pot. No number, no ring.'], STS6)
-
-
-def p5():
-    look_page('5_look_D_on_the_life_bar', 'D  On the life bar', 'The meal is a thin line on top of the life bar. Fire and roof are small marks at its end.', l_strip,
-              ['A thin line over a life bar means stamina in most games.', 'It cannot show without the life bar, so the bar is up more often.', 'Three things in one bar: life, frost and meal.'],
-              ['The smallest: one corner, one block.', 'The meal line is long, so it is the easiest to judge.'])
-
-
-def p6():
-    look_page('6_look_E_beside_him', 'E  Marks beside him', 'No box. They show by his shoulder for 3 seconds when something changes, then go.', l_bare,
-              ['Near the aim point. It gets in the way in a fight.', 'Floating marks beside a body look like a phone game.', 'Without a box it needs a dark edge to read on snow.', 'It must hide while he aims, so he misses changes then.', 'A change he does not see is gone. There is nothing to look at later.'],
-              ['He cannot miss it.', 'The corner stays empty.'])
-
-
-def at(light, where, s=ALLON):
-    im = world(light)
-    if where == 'corner':
-        return l_sign(lifeup(im), 40, 1002, s, light)
-    if where == 'bar':
-        im = N.bar(im, 2, [('axe', 0), ('match', 2), ('tin', 1)])
-        return l_sign(im, 1106, 1021, s, light)
-    return l_sign(im, 590, 742, s, light)
-
-
-def p7():
-    r = lambda w: A.row([at('dark', w)], ['dark night'])
-    two = lambda w, c: A.row([A.crop(at('fire', w), *c), A.crop(at('day', w), *c)], ['by a fire', 'white snow'])
-    N.sheet('7_where_it_sits', '7  Where it sits', 'The same sign in three places. The whole screens are about phone size.', [
-        ('In the corner, on the life bar  (my pick)', A.stack(r('corner'), two('corner', CUT)), ['Life, frost and state in one corner.', 'Con: far from his eyes. A change there needs a sound.']),
-        ('Beside the item bar', A.stack(r('bar'), two('bar', (780, 860, 535, 220))), ['Con: the item bar hides after 2 seconds, so the sign stands alone.', 'Con: it can read as one more item.']),
-        ('Beside him', A.stack(r('him'), two('him', CUTHIM)), ['Con: it covers the place he walks into on the left.', 'Pro: closest to his eyes.'])], [])
-
-
-def p8():
-    C = (0, 860, 430, 220)
-    # moment, state, life bar up?, sign up in the 'on change' version?
-    T = [('eats by the fire', 'fire', S(('hot', 1), True), False, True), ('10 s later', 'fire', S(('hot', .97), True), False, False), ('walks off, warm', 'dark', S(('hot', .9)), False, True),
-         ('half the meal later', 'dark', S(('hot', .55)), False, False), ('getting cold', 'dark', S(('hot', .4)), True, True), ('10 s of meal left', 'dark', S(('hot', .06)), True, True)]
-
-    def strip(always):
-        t = []
-        for n, l, s, b, on in T:
-            im = lifeup(world(l), b, 1.0, .4)
-            if always or on:
-                im = l_sign(im, 40, 1002 if b else 1040, s, l)
-            t.append(A.crop(im, *C))
-        n = [x[0] for x in T]
-        return A.stack(A.row(t[:3], n[:3], px=29), A.row(t[3:], n[3:], px=29))
-    N.sheet('8_always_or_on_change', '8  Always there, or only on a change', 'The same walk, twice.', [
-        ('Always there', strip(True), ['What he loses: a quiet screen. At home, by a fire, it never goes.', 'He stops seeing it, so he can miss the end.', 'Pro: he can check it at any moment.']),
-        ('On a change, and with the life bar  (my pick)', strip(False), ['It shows 3 seconds when a part turns on or off.', 'It shows for the last 10 seconds of the meal.', 'It stays while the life bar is up: hurt or getting cold.', 'What he loses: warm and unhurt, he cannot check the meal.', 'So opening the item bar shows it too.'])], [])
-
-
-def p9():
-    st = ('hot', .55)
-    s = S(st)
-    cut = (0, 472, 1080, 608)
-
-    def v(l, how, worn=True):
-        return A.crop(l_sign(lifeup(world(l, 'low', worn, st if how else None, how)), 40, 1002, s, l), *cut)
-    two = lambda how: A.stack(A.row([v('dark', how)], ['dark night']), A.row([v('day', how)], ['white snow']))
-    N.sheet('9_with_the_body_lights', '9  With the lights on his body', 'True size. The meal is about half gone.', [
-        ('The sign takes the meal  (my pick)', two(None), ['Left on his body: heater ring and ammo.', 'Con: the meal is no longer on him. He looks at a corner to see it.']),
-        ('Both: the hood line and the sign', two('hood'), ['Con: the same thing twice. The two must always agree.', 'Con: the hood line is one more light on him.', 'Pro: he sees the meal without looking away from the walk.'])], [])
-
-
-def p10():
-    f = lambda l, pose, s, worn, bar=True, a=1: l_sign(lifeup(world(l, pose, worn), bar, .9, .5), 40, 1002 if bar else 1040, s, l) if a else lifeup(world(l, pose, worn), bar)
-    one = lambda im, n: A.row([im], [n])
-    N.sheet('10_my_pick_in_play', '10  My pick in play', 'One sign in the corner. It comes and goes with the life bar.', [
-        ('First night, no heater', A.stack(one(f('fire', 'low', S(('hot', 1), True), False, False), 'eats at the fire: pot fills, fire lit'),
-                                           one(f('dark', 'low', S(('hot', .5)), False), 'walking away, getting cold: fire dark, pot sinking')), []),
-        ('With the heater', A.stack(one(world('day', 'low', True), 'warm and unhurt: nothing on the screen'),
-                                    one(f('fog', 'aim', S(('cold', .6), False, True), True), 'cold meal, under a roof')), []),
-        ('The end of the meal', A.row([A.crop(f('dark', 'low', S(('hot', .08)), True), *CUT), A.crop(f('dark', 'low', S(None), True), *CUT)], ['last 10 seconds', 'gone']),
-         ['The last bit flickers. Then the pot goes dark, he shudders, and there is one sound.', 'With all parts dark, the sign goes away.'])], [])
-
-
-ALL = {'1': p1, '2': p2, '3': p3, '4': p4, '5': p5, '6': p6, '7': p7, '8': p8, '9': p9, 'x': p10}
 if __name__ == '__main__':
-    for k in sys.argv[1] if len(sys.argv) > 1 else ALL:
-        ALL[k]()
+    glyphs()
+    for k in sys.argv[1] if len(sys.argv) > 1 else '12':
+        dict(zip('12', (p1, p2)))[k]()

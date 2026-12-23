@@ -1,106 +1,100 @@
-# UI-STATE-1: a small sign for fed, warmed and sheltered
+# UI-STATE-1: state row, version 1
 
-Pictures only. Nothing is built. Checked against locks: nothing there covers this.
+A plain, familiar row first, as the director asked on 12-23. Nothing is built. Checked against locks: nothing there covers this.
 
-## Short answer
+The five earlier looks are dropped. They are in git at `860594051`.
 
-- **His idea works, and it is better than my line on the hood.** The hood line goes.
-- **My pick is C: one square with one picture in it.** A pot over a fire under a roof.
-- **Each part lights when it is true.** Roof = sheltered. Fire = warmed. Pot = fed.
-- **The meal sinks inside the pot.** Orange is hot, pale is cold. No number, no ring, no words.
-- **It sits in the bottom left corner, on the life bar.**
-- **It shows on a change, and whenever the life bar is up.** Warm and unhurt, the screen is empty.
+## Cons
 
-**Cons of my pick**
-- He has to learn the picture once.
-- It holds four states: these three, and wet later. A fifth does not fit.
-- The corner is far from his eyes. Each change needs a small sound, or he misses it.
-- The parts are small: the whole sign is 100 px at 1080p, the pot 54 px.
-- On a phone-size picture the pot and roof still read. The small side flames do not.
-- A pot says "food", but he may have eaten a tin.
-- Warm and unhurt, he cannot check the meal. So opening the item bar must show the sign too.
+- It looks like Valheim. That is the choice for now.
+- Four names is a lot of words for our quiet screen.
+- Fed shows for the whole meal, so the corner is rarely empty after eating.
+- When one state ends, the ones to its right move over.
+- On a phone-size picture the names are hard to read.
+- Names need translating later. A longer word will not fit the 112 px spacing.
 
-**Why I still pick it:** Valheim's look is a row of icons with names and countdowns. This is one picture that changes. It also shows what is missing: a dark roof means "find one".
+## The spec
 
-## Which states get a mark
+Picture: [1_state_row_v1.png](1_state_row_v1.png). All sizes are px at 1920 x 1080, and scale with the screen height.
 
-[Page 1](1_which_states_get_a_mark.png). The rule: a mark is only for what he cannot see or hear.
+**The tiles, left to right**
 
-| State | Mark? | Why |
-|---|---|---|
-| Fed, hot or cold | yes | Nothing else shows it. One mark, two colours |
-| Sheltered | yes | He sees a roof, but not whether it counts |
-| Warmed by a fire | yes | He sees the fire, but not how far it reaches. The weakest of the three |
-| Wet, later | yes | It stays after he leaves the water |
-| Wind or blizzard, later | no | Snow and sound already say it |
-| Injector waiting | no | The dim tube on his arm says it |
+| Tile | Glyph | Colour | Countdown | Shows while |
+|---|---|---|---|---|
+| Fed hot | `glyph_pot` | orange | yes, from 1:30 | a hot meal lasts |
+| Fed cold | `glyph_pot` | pale | yes, from 0:45 | a cold meal lasts |
+| Heated | `glyph_flame` | orange | no | a fire warms him |
+| Sheltered | `glyph_roof` | pale | no | the cold rule counts him as sheltered |
+| Injector | `glyph_tube` | pale | yes, from 0:15 | he must wait for the next one |
 
-## The five looks
+- Fed hot and Fed cold share one place. He has one meal at a time.
+- The times come from SYS-FOOD-2 (tin, injector). Read them from the game, do not write them into the UI.
 
-| Look | Main con | Main pro |
-|---|---|---|
-| [A: painted plates](2_look_A_plates.png), the paint wears off | It is words, and he wants fewer | Nothing to learn |
-| [B: squares that sink](3_look_B_squares.png) | The closest to Valheim | The closest to what he said |
-| [**C: one sign, my pick**](4_look_C_one_sign.png) | Learn it once, four states at most | Never moves, never grows |
-| [D: on the life bar](5_look_D_on_the_life_bar.png) | The meal line looks like stamina | The smallest, and the easiest to judge |
-| [E: marks beside him](6_look_E_beside_him.png), 3 s only | In the way in a fight | He is likely to see it |
+**Place and size**
 
-**Second choice:** B, if he wants a row he can add to. It must stay without names and numbers.
+| Part | Value |
+|---|---|
+| First square | 40 from the left, top at 888 |
+| Square | 64 x 64, corner radius 4 |
+| Square to square | 112, left edge to left edge |
+| Glyph | the PNG covers the whole square, tinted |
+| Name | 20 px, centred under the square, middle at y 966 |
+| Countdown | 22 px, centred, middle at y 991, written `1:12` |
+| Life bar, as now | 40 from the left, top at 1016 |
 
-## Where it sits
+The row keeps its place when the life bar is hidden.
 
-[Page 7](7_where_it_sits.png)
-- **Corner, on the life bar (my pick).** Life, frost and state in one place. Con: far from his eyes.
-- **Beside the item bar.** Con: the item bar hides after 2 s, and the sign can read as one more item.
-- **Beside him.** Con: it covers the ground on his left. Pro: closest to his eyes.
+**Colours and backing**
 
-It has a dark backing, so it reads on dark night, by a fire, on white snow and in fog.
+| Part | Value |
+|---|---|
+| Square | 14, 16, 19 at 86 % |
+| Square edge | 1 px, 96, 104, 114 at 80 % |
+| Orange | 232, 138, 40 |
+| Pale | 190, 208, 224 |
+| Text | 228, 234, 240 |
+| Text outline | 2 px, near black, 85 %, slightly soft. This is what makes it read on snow |
+| Dark night | glyphs and text at 80 % brightness |
 
-## Always there, or only on a change
+**Type:** B612 Bold, as a stand-in. The game's font is not picked yet.
 
-[Page 8](8_always_or_on_change.png)
-- **Always there:** he loses the quiet screen. At home by a fire it never goes, so he stops seeing it.
-- **On a change (my pick):** he loses the free look at the meal while he is warm and unhurt.
+**When it shows**
 
-It shows:
-- 3 s when a part turns on or off
-- the last 10 s of a meal
-- as long as the life bar is up
-- when he opens the item bar
+- A tile is there while its state is true. It appears and goes with a 0.2 s fade.
+- No state, no row.
+- When one goes, the rest close up to the left.
+- Heated and Sheltered wait 1 s before they change. If not, they blink at the edge of a fire or a roof.
+- In the last 10 s, the Fed tile blinks slowly, once a second.
+- A new meal restarts the countdown in the same tile.
+- The countdown rounds up, so it never shows 0:00.
 
-If he stands at the edge of a fire or a roof, a part could blink on and off. It needs about 1 s of delay before it changes.
+**Two switches from the start:** numbers on or off, names on or off. Then the later version needs no new work on the layout.
 
-## With the lights on his body
+**Not in version 1:** wet, wind and blizzard. Each can be one more tile.
 
-[Page 9](9_with_the_body_lights.png)
-- **The sign takes the meal (my pick).** Heater ring and ammo stay on his body. The injectors stay dark until needed.
-- **Both, hood line and sign.** Con: the same thing twice, and one more light on him. Pro: he sees the meal without looking away.
-- This drops the hood line from UI-BODY-1. The hood slot and its climbing problem go with it.
-- Orange still means heat only. The sign follows the same rule.
+## Later, if he wants it less familiar
 
-[Page 10](10_my_pick_in_play.png) shows my pick in play, from the first night to the heater, and the end of a meal.
+Picture: [2_later_less_familiar.png](2_later_less_familiar.png)
+- **Numbers off:** the colour in the square sinks instead. Con: he sees about how much, not how many seconds.
+- **Names off too:** con: he must know the glyphs by then.
 
-## What it needs if the answer is yes
+## On his body
 
-- **Art:** nothing on the body. The sign is a small flat picture, and I can deliver it.
-- **Coder:** the sign with three on or off parts and one level, plus the show and hide rules above.
-- **Systems:** one clear yes or no for "sheltered" and "warmed", the same ones the cold rule uses.
-- **Sound:** one soft sound for a part turning on, one for off, and the meal's end from UI-FED-1.
-- **Animation:** the shudder when the meal ends, as before.
+- **Stays:** heater ring = warmth, and the ammo.
+- **Goes:** the meal line on the hood. The row has the meal.
+- **The injector tubes on his arm** still show how many he carries. The wait is now in the row.
+- Nothing new goes on the body for this.
 
 ## What is real and what is drawn
 
-- **Real:** the places and his body are game stills. The life bar and item bar are my simple copies of the ones in the game.
-- **Put together by me:** his body was cut out and placed in the scenes. The heater pack is Art's model, drawn by me, with a stand-in head.
-- **Drawn by me:** every sign, plate and mark.
-- **No still of him inside a shelter.** The "under a roof" picture shows him outside.
-- **Look A uses the Allerta Stencil font.** The game's font is not picked yet.
-- **Not tested:** anything in motion. I have not shown the sign to someone new, so "learn it once" is my guess.
+- **Real:** the places and his body are game stills.
+- **Put together by me:** his body and Art's heater pack, placed in the scenes.
+- **Drawn by me:** the row and glyphs. The life bar is my copy of the one in the game.
+- **No still of him inside a shelter.** The "as if under a roof" picture shows him outside.
+- **Not tested:** the fades, the blink and the 1 s wait are my starting numbers. Nothing was seen in motion.
 
-## Questions for the director
+## Files
 
-1. **Which look: A, B, C, D or E?** My answer: C.
-2. **Always there, or only on a change?** My answer: on a change, and with the life bar.
-3. **Drop the meal line on the hood?** My answer: yes.
-
-Script: `tools/ui-mockups/ui_state_1.py`
+- Glyphs, white on clear, 256 x 256: `glyph_pot.png`, `glyph_flame.png`, `glyph_roof.png`, `glyph_tube.png`
+- Font: `reports/ui/ui-ammo-2/_fonts/B612-Bold.ttf`
+- Script: `tools/ui-mockups/ui_state_1.py`

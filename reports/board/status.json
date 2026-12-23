@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-STATE-1 done: one small sign for fed, warmed, sheltered (reports/ui/ui-state-1/UI-STATE-1.md). Pick C: a pot over a fire under a roof, on the life bar",
-      "waiting": "Director: state sign look A-E; always or on change; drop the hood line; ring shows warmth or nothing; ammo lines pale; ammo number a, b or c; which font",
+      "doing": "UI-STATE-1 done: plain state row v1 as a build spec, fed, heated, sheltered, injector (reports/ui/ui-state-1/UI-STATE-1.md)",
+      "waiting": "Director: ammo lines pale; ammo number a, b or c; which font",
       "blocked": ""
     }
   ]
