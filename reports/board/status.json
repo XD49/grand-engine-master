@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-BODY-1 done: everything on him with the heater pack (reports/ui/ui-body-1/UI-BODY-1.md). Pick: meal on the hood, ring = his warmth, orange = heat only",
-      "waiting": "Director: meal on hood or pack frame; ring shows warmth or nothing; ammo lines pale; ammo number a, b or c; which font",
+      "doing": "UI-STATE-1 done: one small sign for fed, warmed, sheltered (reports/ui/ui-state-1/UI-STATE-1.md). Pick C: a pot over a fire under a roof, on the life bar",
+      "waiting": "Director: state sign look A-E; always or on change; drop the hood line; ring shows warmth or nothing; ammo lines pale; ammo number a, b or c; which font",
       "blocked": ""
     }
   ]
