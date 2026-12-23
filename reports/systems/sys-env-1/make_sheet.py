@@ -11,7 +11,7 @@ def rows(y,rs,w=280):
     for a,b in rs: T(48,y,a,28,WARM,True); y=max(P(48+w,y,b,28,1000-w-10),y+36)+8
     return y
 T(40,26,"Ice, water, stone, oil",52,INK,True)
-y=P(40,96,"Approved: ice and water, and five answers.",29,1000,DIM)+16
+y=P(40,96,"Approved: ice and water, and five answers. One change since: marked NEW.",29,1000,DIM)+16
 T(40,y,"The catch, first",36,RED,True); y+=52
 for t in ("All four are ways to be hurt. Each needs a use for him, or it is only punishment.","Ice is the easiest one to make unfair, because snow hides it.","Falling stone costs the most to build. Nothing like it exists.","Oil failed once. It must pour as one pool first."): y=P(48,y,"- "+t,28,980)+4
 # ICE
@@ -24,7 +24,7 @@ man(215,t,INK,True); crack(215,t+2); man(360,t); [bot(500+i*34,t) for i in range
 T(150,t-112,"full pack: cracks",24,WARM,True); T(478,t-62,"machines",24,RED,True); T(690,t-94,"crawler: through",24,INK,True)
 T(100,y+286,"edge 6 cm (now 7.5)",24,INK); T(470,y+296-6,"middle 30 cm",24,INK); T(850,y+286,"edge 6 cm",24,INK)
 y+=348
-y=rows(y,(("Silent","It holds, with room to spare. An empty pack is always silent at the edge."),("Creaks","From 90% of the limit. It holds, but nothing more: no jump, no second body."),("Cracks","Over the limit. He has 1.2 s to step back. At an edge he only wets his feet."),("Opened by","fire, blast, axe or shovel. A hole freezes over in one night."),("His use","A flat road. A trap: 14 small machines on one patch break river ice.")))
+y=rows(y,(("Silent","It holds, with room to spare. An empty pack is always silent at the edge."),("Creaks","From 90% of the limit. It holds, but nothing more: no jump, no second body."),("Cracks","Over the limit. He has 1.2 s to step back. At an edge he only wets his feet."),("Opened by","fire, blast, axe or shovel. A hole freezes over in one night."),("His use","A flat road. A trap: 14 small machines break river ice."),("NEW","Weights add up over 8 m, not 2 m. Machines walk spread out, so at 6 m the trap never broke. The price: at a thin edge, one machine within 4 m of him breaks the ice under both.")))
 y+=14; T(40,y,"How thick must it be?",32,INK,True); y+=48
 for nm,v,c in (("Small machine",4.1,RED),("Him, empty",4.8,WARM),("Motor sled",5.9,WARM),("Him, full pack",7.2,WARM),("Breaker",24,RED),("Crawler",34,WARM)):
     T(48,y,nm,27); q=max(6,v*17); R(300,y+5,300+q,y+33,c,4); T(312+q,y,f"{v:g} cm",27,INK,True); y+=42

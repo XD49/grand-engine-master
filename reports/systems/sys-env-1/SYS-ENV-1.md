@@ -2,6 +2,13 @@
 
 Systems, 12-23. **Approved by the director, 12-23: the ice and water plan, and the five answers in section 8.** The blue flame is only an idea for later (section 8a). The *start* numbers are still to be tuned in play. The new rules here are not built. The phone sheet is `SYS-ENV-1_sheet.png`. The sums are in `sums.py`.
 
+**Changed since the approval (12-24): weights on ice add up over 8 m, not 2 m.** The director has not seen this change yet.
+- **Why:** machines walk spread out. In the ice playground, 20 of them broke the river ice in 0 of 8 crossings at 6 m, and in 8 of 8 at 8 m. (Later full runs: 7 of 8, and 31 of 32 twice.)
+- **What stays:** how much ice holds. River ice still breaks at 14 small machines.
+- **The bad side:** at a thin edge, one small machine within 4 m of him now breaks the ice under both, even with an empty pack (140 kg on ice that holds 126). At 2 m it had to stand right beside him.
+- **My view:** keep 8 m. Without it the trap does not work. It is a slider, from 2 to 12, to try in play.
+- **Also found:** a breaker that charges over the river ice is across before it breaks. A walking one goes through.
+
 - The order is already decided (12-23): ice and water first, falling stone next, oil last. This page follows it.
 - The environment is the realistic half, so these rules lean on how the real thing behaves.
 - **One clock on all three pages:** a day is 30 real minutes, 20 of light and 10 of night (Lead, 12-23). Times here are real minutes.
@@ -72,7 +79,7 @@ Wind also pushes the spread downwind at every size.
 
 **The rules**
 1. **Ice holds a weight.** Kilos = 3.5 x thickness x thickness, in cm.
-2. **Everything on one patch adds up** (2 m across, *start*). Landing from a jump counts double.
+2. **Everything on one patch adds up** (8 m across, *start*; it was 2 m when approved). Landing from a jump counts double.
 3. **It creaks only when the load is close to the limit,** then breaks (*start*).
    - **Under 90% of what it holds: silent.** Ice that will hold says nothing.
    - **From 90% to 100%: it creaks,** and thin lines show at the feet. It means "nothing more here": no jump, no second body.
@@ -107,12 +114,12 @@ Wind also pushes the spread downwind at every size.
 | Empty pack, landing a jump | 127% | Breaks. So: never jump at an edge |
 | Empty pack on night-old ice, 5 cm | 91% | Creaks, and holds |
 
-- **River ice under a swarm:** silent up to 11 bodies on one patch, creaks at 12 and 13, breaks at 14. So the sound also tells him the trap is nearly full.
+- **River ice under a swarm:** silent up to 11 bodies within one 8 m patch, creaks at 12 and 13, breaks at 14. So the sound also tells him the trap is nearly full.
 
 **What it is for**
 - **Exploring:** a frozen river is a flat road with no trees. With a full pack he walks around the thin places or makes two trips.
 - **Climbing:** bare hands and boots still refuse ice. A frozen waterfall waits for a later tool.
-- **Fights:** 14 small machines bunched on one patch break river ice. A breaker breaks it alone. He stands on the far bank and lets them come.
+- **Fights:** 14 small machines within 8 m break river ice. They do not have to be bunched. A walking breaker breaks it alone; a charging one is across too soon. He stands on the far bank and lets them come.
 - **Vehicles:** the river is the sled's fast road. For the crawler it is no road: it breaks through and must wade out slowly.
 
 **Cost: medium.** No new physics: it is a sum per patch. Break and hole change the ice numbers the game already saves. New: the crack picture and sound, telling machines the way is gone, and growing ice back by the hours he was away. Co-op: the host decides every break.
