@@ -249,10 +249,10 @@ namespace GE.Survival.AnimMix.EditorTools
         static bool Turned(string n) => n == "climb freehang drop" || n == "climb braced drop turned";
         static bool Jump(string n) => n.StartsWith("jump");
 
-        static Dictionary<string, AnimationClip> ImportClips(Avatar avatar)
+        static Dictionary<string, AnimationClip> ImportClips(Avatar avatar, string only = "*.fbx")
         {
             var res = new Dictionary<string, AnimationClip>(); int copied = 0, own = 0;
-            foreach (var path in Directory.GetFiles(ClipDir, "*.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p))
+            foreach (var path in Directory.GetFiles(ClipDir, only).Select(p => p.Replace('\\', '/')).OrderBy(p => p))
             {
                 string name = Path.GetFileNameWithoutExtension(path);
                 for (int pass = 0; pass < 2; pass++)
@@ -269,7 +269,7 @@ namespace GE.Survival.AnimMix.EditorTools
                     // and with Apply Root Motion off it is dropped: every clip plays in place.
                     c.lockRootRotation = !Turn(name); c.keepOriginalOrientation = true;
                     c.lockRootHeightY = true; c.keepOriginalPositionY = !Jump(name); c.heightFromFeet = Jump(name);
-                    c.lockRootPositionXZ = Climb(name); c.keepOriginalPositionXZ = true;
+                    c.lockRootPositionXZ = Climb(name) || name.StartsWith("act "); c.keepOriginalPositionXZ = true;
                     c.rotationOffset = Turned(name) ? 180f : 0f; /* 2c: the two drops that follow the turn-round on the edge are imported turned round in their own root, so their root stands as that clip's does: a change of clip between roots 180 degrees apart flips the pose half way (limbs 43 to 50 cm in one frame) */
                     mi.clipAnimations = new[] { c };
                     mi.SaveAndReimport();
@@ -438,14 +438,14 @@ namespace GE.Survival.AnimMix.EditorTools
         }
 
         // ANIM-FOOD-1: two layers under 'Hands (all fours)': one for the upper body, one for all of him; a state 'Act <kind>' for each clip 'act <kind>.fbx' there is. MixBody sets the time and the weight
-        static readonly (string kind, string clip, bool whole)[] Acts = { ("Eat", "act eat", false), ("SetDown", "act set down", true), ("PickUp", "act pick up", true), ("Search", "act search", true) };
+        static readonly (string kind, string clip, bool whole, bool mirror)[] Acts = { ("Eat", "act eat", false, false), ("SetDown", "act set down", true, true), ("PickUp", "act pick up", true, true), ("Search", "act search low", true, false), ("SearchHigh", "act search high", true, false) }; // Mixamo's Drinking (left hand), Putting Down and Picking Up (right hand: mirrored), Opening A Lid, Rummaging
         static void ActLayers(AnimatorController ctl, AvatarMask mask, Dictionary<string, AnimationClip> clips)
         {
             for (int i = ctl.layers.Length - 1; i > 0; i--) if (ctl.layers[i].name == MixBody.ActUpper || ctl.layers[i].name == MixBody.ActWhole) ctl.RemoveLayer(i);
             int made = 0; foreach (bool whole in new[] { false, true })
             {
                 ctl.AddLayer(whole ? MixBody.ActWhole : MixBody.ActUpper); var sm = ctl.layers[ctl.layers.Length - 1].stateMachine; sm.AddState("None");
-                foreach (var a in Acts) if (a.whole == whole && clips.TryGetValue(a.clip, out var c)) { var st = sm.AddState("Act " + a.kind); st.motion = c; st.iKOnFeet = whole; made++; }
+                foreach (var a in Acts) if (a.whole == whole && clips.TryGetValue(a.clip, out var c)) { var st = sm.AddState("Act " + a.kind); st.motion = c; st.mirror = a.mirror; st.iKOnFeet = whole; made++; }
                 var ls = ctl.layers.ToList(); var l = ls[ls.Count - 1]; l.avatarMask = whole ? null : mask; l.defaultWeight = 0f; l.blendingMode = AnimatorLayerBlendingMode.Override;
                 int at = ls.FindIndex(x => x.name.StartsWith("Hands (all")); if (at >= 0) { ls.RemoveAt(ls.Count - 1); ls.Insert(at, l); } ctl.layers = ls.ToArray();
             }
@@ -456,7 +456,7 @@ namespace GE.Survival.AnimMix.EditorTools
         {
             int code = 0; try
             {
-                var ctl = AssetDatabase.LoadAssetAtPath<AnimatorController>(Controller); var clips = Directory.GetFiles(ClipDir, "act *.fbx").Select(p => p.Replace('\\', '/')).Select(p => (Path.GetFileNameWithoutExtension(p), AssetDatabase.LoadAllAssetsAtPath(p).OfType<AnimationClip>().FirstOrDefault(a => !a.name.StartsWith("__preview__")))).Where(p => p.Item2).ToDictionary(p => p.Item1, p => p.Item2);
+                var ctl = AssetDatabase.LoadAssetAtPath<AnimatorController>(Controller); var clips = ImportClips(ClipRig(), "act *.fbx");
                 ActLayers(ctl, AssetDatabase.LoadAssetAtPath<AvatarMask>(Mask), clips); EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets();
             }
             catch (System.Exception e) { Debug.LogException(e); code = 1; } EditorApplication.Exit(code);

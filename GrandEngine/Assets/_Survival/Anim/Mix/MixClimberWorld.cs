@@ -153,7 +153,7 @@ namespace GE.Survival.AnimMix
             if (turnLeft > 0f && (busy || MoveAct.Busy || !Player.Grounded)) TurnOff();
             if (busy || MoveAct.Busy) return;
             if (turnLeft > 0f) { turnLeft -= Time.deltaTime; if (turnLeft > 0f) return; Player.SetSpeedShare(turnKey, 1f); Key(turnInto); if (!Mix.Climbing && catchUntil <= 0f) Mix.FaceFree(); return; } // turned round: now the climb, or the jump and the catch
-            if (Mix.TurningTo && catchUntil <= 0f) Mix.FaceFree(); // the catch did not come
+            if (Mix.TurningTo && catchUntil <= 0f && !Mix.ActFaces) Mix.FaceFree(); // the catch did not come
             AwayTick(); if (GapCatch()) return;
             if (catchUntil > 0f)
             {   // ANIM-3: the catch after the jump at a 2.0-2.4 m top: when the edge is catchAtM over his feet, or at the top of the jump

@@ -515,7 +515,7 @@ namespace GE.Survival.AnimMix
                 var side = (th - fingerL * Vector3.Dot(th, fingerL)).normalized; palmL = -Vector3.Cross(fingerL, side).normalized; haveHandL = palmL.sqrMagnitude > 0.5f;
             }
             Rifle = BuildRifle(s.rifleLength, rifleMat).transform; Rifle.SetParent(transform, false);
-            chestB = Anim.GetBoneTransform(HumanBodyBones.UpperChest) ?? Anim.GetBoneTransform(HumanBodyBones.Chest) ?? Anim.GetBoneTransform(HumanBodyBones.Spine); if (chestB) { chestBind = Quaternion.Inverse(chestB.rotation) * transform.rotation; RestBind(); }
+            chestB = Anim.GetBoneTransform(HumanBodyBones.UpperChest) ?? Anim.GetBoneTransform(HumanBodyBones.Chest) ?? Anim.GetBoneTransform(HumanBodyBones.Spine); if (chestB) { chestBind = Quaternion.Inverse(chestB.rotation) * transform.rotation; RestBind(); } headB = Anim.GetBoneTransform(HumanBodyBones.Head); if (headB) headBind = Quaternion.Inverse(headB.rotation) * transform.rotation;
             layerL = Anim.GetLayerIndex("Hand L (fingers)"); layerR = Anim.GetLayerIndex("Hand R (fingers)"); layerHands = Anim.GetLayerIndex("Hands (all fours)");
             BodyYaw = cam ? cam.Yaw : w.transform.eulerAngles.y;
             State = "Idle";
@@ -735,7 +735,7 @@ namespace GE.Survival.AnimMix
             var s = Settings; bool busy = MoveAct.Busy; bool off = Dead || busy || (study != null && !exiting); PitchApplied = 0f;
             if (rolling) transform.rotation = Quaternion.Euler(0f, RollFacing(), 0f); // after MoveAct tipped the body: the clip does the rolling
             if (!off) HandsTilt(); else handsTiltDeg = 0f;
-            Feet(off || falling || hopT >= 0f || !OnGround || (HandsLayerW > 0f && (limbFeet || limbFeetW > 0.5f)));
+            ActHips(); Feet(off || falling || hopT >= 0f || !OnGround || (HandsLayerW > 0f && (limbFeet || limbFeetW > 0.5f)));
             if (!off) HandsLimbs();
             // ANIM-1o: after a climb the torso's bend to the view comes back over 0.25 s (it came back whole in the first frame of the last blend, of a cut and of a let-go: the hands jumped 10 to 17 cm)
             if (study != null && !exiting) { bendW = 0f; sinceClimb = 0f; } else if (TurningTo) bendW = Mathf.MoveTowards(bendW, 0f, Time.deltaTime / 0.15f); /* he looks at the wall, not back over his shoulder at the aim */ else { bendW = Mathf.MoveTowards(bendW, 1f, Time.deltaTime / 0.25f); sinceClimb += Time.deltaTime; }
