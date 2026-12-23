@@ -12,6 +12,8 @@ Page: `ART-KINDLING-2_sheet.png`. Models: `ArtSource/Props/Kindling/v02_burn/Kin
 6. There is no burning version of the piece in the hand.
 7. The "today" rod on the page is redrawn by me at about 2 cm thick. It is not a game picture.
 8. When many heaps burn on one spot, their ash beds will lie through each other. I did not test a pile.
+9. **The fresh heap (ART-KINDLING-1) must go into the game first.** The Checker found no kindling model on any pushed branch. Today `Bundles()` still draws a bundle made in code.
+10. Detail is not even. The rule for small things is 128 px per metre. The ash bed has 128. The twigs of the lit heaps have about 150 to 160 (middle value), like the fresh heap. The short stubs of the later stages have more, up to about 1000.
 
 ## The stages
 
@@ -31,14 +33,16 @@ The footprint stays within 5 cm of the fresh heap.
 
 Read in `survival/env-1`: `Loop/LoopWood.cs` and `Fire/WoodFire.cs`.
 
+0. Put in the fresh heap of ART-KINDLING-1 first, with its A or B choice for each piece. The steps below need it.
 1. Copy `KindlingBurn_v02.fbx`, `KindlingBurn_256.png` (colour) and `KindlingBurn_glow_256.png` (glow). The FBX holds eight meshes, named `KindlingBurn_A_Lit` and so on.
 2. Make one material for all eight: dull, no metal, the glow picture as emission, strength about 2.
 3. Use the same position, turn and A or B choice as the fresh heap. The pivot is the same. Do not scale.
 4. `Bundles()` skips a piece when `AnyHot` is true. For kindling, show a stage there instead, and hide the straight charred rod.
-5. Pick the stage from the wood left, which is the sum of `Kg` over the sum of `Kg0`. My guess for the limits, please tune:
+5. Pick the stage from the wood left, which is the sum of `Kg` over the sum of `Kg0`. The 60% is my guess, please tune:
    - some part burning and more than 60% left: Lit
    - some part burning and 60% or less left: Half
-   - no part burning, only embers: Embers
+   - no part burning, and 15% or less left: Embers. Use the game's own `emberShare` for the 15%.
+   - **no part burning, but more than that left: keep the stage it has.** Wind, wet snow or too little heat can put the flame out with most of the wood left, and it can flame again (`WoodFire.cs`, the Burning and Ember cases).
 6. Never step back to an earlier stage. Remember the last one for each piece.
 7. **If the fire is put out,** the piece is no longer hot, and `Bundles()` would show the fresh brown heap again. Keep the last stage and set its glow to 0.
 8. Cold ash: when the piece is removed, leave a `Cold` mesh in its place. It should fade or be snowed over after a while.

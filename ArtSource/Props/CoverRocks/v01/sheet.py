@@ -12,7 +12,8 @@ for x in range(0, 1920, 28): q.line((x, L, x+15, L), (200, 60, 30), 4)
 q.text((8, L-46), "3 m", (200, 60, 30), f(34))
 for v, n in zip((.117, .312, .486, .701, .913), ("A 3.5 m", "B 3.4 m", "C 3.1 m", "D 2.97 m", "E 2.6 m")): b = q.textbbox((0, 0), n, f(40))[2]; q.text((1920*v-b/2, 34), n, (40, 42, 46), f(40))
 y += pic(p)+16
-I = dict(A=("A  Overhang pile, 3.9 m", "best: 7.5 m² hidden"), B=("B  Layered stack, 3.8 m", "good from every side"), C=("C  Leaning slabs, 3.5 m", "7.5 m² hidden"), D=("D  Broken wall, 3.4 m", "widest: 4.8 m"), E=("E  Split boulder, 3.0 m", "weak: 1.7 m² hidden"), Low_A=("Low A, 1.9 m", "hides him only if crouching counts"), Low_B=("Low B, 1.9 m", "hides him only if crouching counts"))
+for s in ("Hidden ground below: a whole man, rock sunk 0.4 m, eye at 27 degrees, best long side.", "The rocks in these pictures are not sunk. The snow is the first version."): t(s, 32, (170, 176, 184))
+y += 10; I = dict(A=("A  Overhang pile, 3.9 m", "hides 5.2 m², sunk 0.4 m"), B=("B  Layered stack, 3.8 m", "hides 4.9 m², good from every side"), C=("C  Leaning slabs, 3.5 m", "hides 4.3 m²"), D=("D  Broken wall, 3.4 m", "7.3 m wide, hides 4.4 m²"), E=("E  Split boulder, 3.0 m", "weak, hides 0.3 m²"), Low_A=("Low A, 1.9 m", "hides him only if crouching counts"), Low_B=("Low B, 1.9 m", "hides him only if crouching counts"))
 for n, (a, b) in I.items():
     t(f"{a}:  {b}", 44); h = 0
     for i, v in enumerate(("front_day", "back_day")): h = pic(im(f"{n}_{v}").crop((0, 80, 1200, 780)), i*726, 714); d.text((i*726+14, y+8), ("snowy, windward side", "bare, lee side")[i], (40, 42, 46), f(28))

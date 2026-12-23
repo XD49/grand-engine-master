@@ -15,6 +15,9 @@ Page: `ART-ROCK-1_sheet.png`. Models: `ArtSource/Props/CoverRocks/v01/`.
 7. Snow is painted on. It does not grow, melt or take footprints. A second picture without snow is included, in case the game's own snow should do it.
 8. Detail is 64 px per metre on A and D, 62 on B, C and the low ones, 60 on E. Exact 64 did not fit the sheets.
 9. No far version (LOD) was made.
+10. **Heights that LD-ROCK-1's groups use and this set does not have:** 4, 2.6, 2, 1.5 and 1.1 m. One of the two pages must change.
+11. **He may be seen under an overhang.** The Watcher's sight line starts 0.4 m in front of him, so it can start inside the rock, and the game does not count a hit from the inside. The Checker read this in the code. Nobody has tested it.
+12. The snow in this page's pictures is the first version. The newer snow is in `reports/art/art-rock-1b/`.
 
 ## What existed
 
@@ -22,7 +25,7 @@ The Level Designer's three climbing rocks (`Levels/TraversePlayground/Rocks_v01`
 
 ## The set
 
-Hidden ground is what a man 1.8 m tall and 0.6 m wide can stand on without being seen. The eye looks down at 27 degrees, the Level Designer's hardest case. At 22 degrees there is more.
+Hidden ground is what a man 1.8 m tall and 0.6 m wide can stand on without being seen. The rocks are **not sunk** here. The eye looks down at 27 degrees, about the middle of the 19 to 36 degrees in LD-ROCK-1. The next section has the sunk rocks, and the steepest and flattest angles.
 
 | Rock | High x wide x deep, m | Triangles | Hidden, windward side | Lee side | Two ends |
 |---|---|---|---|---|---|
@@ -50,12 +53,22 @@ The rule asks for at least two big rocks that show 3 m or more after sinking 0.2
 
 - The two numbers are for the man behind the windward side and behind the lee side.
 - "The game's two points" are 1.6 m and 0.9 m up, as LD-ROCK-1 describes them. I did not read that code myself.
-- At 35 degrees, the steepest places, A, B and C still hide 4.4 to 4.6 m² by the game's test, on their better side.
+- LD-ROCK-1 gives 19 to 36 degrees. The same rocks, sunk 0.4 m, at both ends of that. Each cell is windward side / lee side, in m²:
+
+| Rock | 19 degrees, whole man | 19 degrees, two points | 36 degrees, whole man | 36 degrees, two points |
+|---|---|---|---|---|
+| A | 8.8 / 6.0 | 12.2 / 8.8 | 3.0 / 1.3 | 4.4 / 2.2 |
+| B | 8.1 / 6.7 | 11.7 / 10.3 | 3.0 / 2.2 | 4.3 / 3.7 |
+| C | 7.4 / 4.1 | 11.1 / 7.1 | 2.4 / 0.4 | 4.2 / 1.3 |
+| D | 6.6 / 7.7 | 10.3 / 11.6 | 1.4 / 2.6 | 2.5 / 4.1 |
+| E | 1.4 / 1.2 | 3.0 / 2.7 | 0 / 0 | 0.1 / 0.1 |
+
+- At the steepest angle E hides nobody.
 - Each group needs one rock of 3 m or more, so use A, B or C for that. D and E can only be the second rock.
 
 ## For the coder
 
-1. Copy the seven `.fbx` files and `CoverRocks_Big1_Snow_1024.png`, `CoverRocks_Big2_Snow_1024.png`, `CoverRocks_Small_Snow_512.png`.
+1. Copy the seven `.fbx` files from `CoverRocks/v01/`. Copy the three pictures `CoverRocks_Big1_Snow_1024.png`, `CoverRocks_Big2_Snow_1024.png` and `CoverRocks_Small_Snow_512.png` from **`CoverRocks/v02_snow/`**, not from v01. The names are the same.
 2. Make three materials, dull (smoothness about 0.05), no metal. Big1 is A and D. Big2 is B, C and both low rocks. Small is E.
 3. The pivot is on the ground in the middle. Each rock goes 0.5 m below it, so it can stand on a gentle slope without a gap. For the rule's sinking, move A to E down 0.2 to 0.4 m more. Leave the two low rocks at 0.
 4. Use a mesh collider that is not convex. The rocks have overhangs, and a convex one would fill them.
@@ -63,6 +76,7 @@ The rule asks for at least two big rocks that show 3 m or more after sinking 0.2
 6. For cover, put a long side towards the Watcher, and never an end. Turning by half a circle keeps the cover.
 7. Do not scale below 1. The heights are what hides him.
 8. Placing is the Level Designer's: on the Watcher's side of the player, and off the 8 m sled road.
+9. **Try this first:** stand pressed under the overhangs of A and B with the Watcher looking. If he is seen, tell me. See con 11.
 
 ## Checked
 

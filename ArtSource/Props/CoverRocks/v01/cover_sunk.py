@@ -3,7 +3,7 @@ import sys, os, math; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:
 for n in NAMES:
     b = bmesh.new(); b.from_mesh(D[n].data); T = BVHTree.FromBMesh(b); top = max(v.co.z for v in b.verts); b.free(); r = []
     for sink in (.2, .4):
-        for el in (22, 27, 35):
+        for el in (19, 27, 36):
             for who in ("man", "game", "crouch"):
                 cell = []
                 for az in (0, 180):
