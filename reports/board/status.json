@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-NIGHT-1 done: climb stamina, ammo, pick-ups, all together (reports/ui/ui-night-1/UI-NIGHT-1.md). Picks 1A and 2A",
-      "waiting": "Lead: stamina 1A or 1B, ammo 2A or 2B, which test text stays",
+      "doing": "UI-AMMO-2 done: glowing ammo lines (reports/ui/ui-ammo-2/UI-AMMO-2.md). The stock hides the loaded magazine, so its line goes on the stock end. Pick c",
+      "waiting": "Director: ammo number a, b or c",
       "blocked": ""
     }
   ]
