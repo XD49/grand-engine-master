@@ -164,7 +164,7 @@ crop = lambda im, h=200: im.crop((420, 0, 1500, h))
 # ---------------------------------------------------------------- the sheets
 def halos():
     q = lambda s, st, w=(-90, 3, 1): P.scene(s, 'E', st, 'A', -18, w).crop((CX - 133, 0, CX + 133, 190))
-    rows = [('Cons first', U.B.NO(), ['A thicker line covers more sky, and it pulls the look more.', 'On a white day, while he hides, it needs a dark shade beside it. Pure white on white cannot be seen.']),
+    rows = [('Cons first', U.B.NO(), ['A thicker line covers more sky, and it pulls the look more.', 'On a white day it is weak. While he hides, it is white on white, and needs a dark shade beside it.', 'While it sees him, the line sits in its own light. Its edge gets softer as the danger grows: only 1.75 to 1 at 100. I want 3.']),
             ('What changed besides the thickness', U.B.NO(), ['The line now has one even thickness. Only its length says how much you are wanted.', 'The rays start outside the line, and the light between line and ring is weaker. So the line stays a line at 100.'])]
     for t, nm in (('thin', '1  5 px'), ('middle', '2  8 px   (my pick)'), ('thick', '3  12 px')):
         TH[0] = t
@@ -193,7 +193,12 @@ def layouts():
         rows += [(nm, crop(top('day', k, THREE)), ['3 states']), ('', crop(top('day', k, SIX)), ['6 states']), ('', crop(top('day', k, TEN)), ['10 states']),
                  (k + ' with the halo at 100, day', crop(top('day', k, TEN, HUN), 240), []), (k + ' with the halo at 100, night', crop(top('night', k, TEN, HUN), 240), ls)]
         if k == 'C':
-            rows += [('C with the eight Systems proposes', crop(top('day', k, EIGHT)), ['Systems cuts "out of breath" (the stamina glass shows it) and the injector (it has its own clock).', 'Then it is five against three, and more even.'])]
+            old = ORDER[:]
+            ORDER.sort(key=lambda q: q != 'wet')
+            other = top('day', 'C', EIGHT)
+            ORDER[:] = old
+            rows += [('C with the eight Systems proposes', crop(top('day', k, EIGHT)), ['Systems cuts "out of breath" (the stamina glass shows it) and the injector (it has its own clock).', 'Then it is five against three, and more even.']),
+                     ('The other order: the number first', crop(other), ['Wet stands nearest even when something hurts him. Systems wants this. Then what hurts is not always in the same place.'])]
     N.sheet('2_states_at_the_top', 'All states at the top', 'Pictures only. True size: this is how small they are. The injector is drawn here to fill up the ten. It already has its own clock at the right.', rows, [])
 
 
@@ -202,7 +207,7 @@ def zoomed(im, x0=600, x1=1140, h=110):
 
 
 def times():
-    n = ['tired', 'oil', 'wet', 'fed', 'fire']
+    n = ['load', 'oil', 'wet', 'fed', 'fire']
     a = top('day', 'C', n)
     b = P.scene('day', None, FREE, None, 0, None)
     lc(b, n, 'day', line=False)
@@ -213,13 +218,13 @@ def times():
         if q == 'oil':
             sign(b, q, x - Q, 3, Q, 'day', line=False, num=True, seed=i)
         x -= Q + 3
-    sign(b, 'fed', CX + FROM, 3, Q, 'day', line=False, num=True, seed=1)
+    sign(b, 'fed', CX + FROM + (Q + 3) * GOOD(n).index('fed'), 3, Q, 'day', line=False, num=True, seed=2)
     night = top('night', 'C', n, HUN)
     pk = O.base('day', kind='pack', ts=[])
     lc(pk, n, 'day')
     P.weather(pk, 'A', -18, (-90, 3, 1), 'day')
     P.openlist(pk, n, 'day')
-    rows = [('Cons first', U.B.NO(), ['The line does not say how many seconds. Two signs with half a line can have very different times.', 'He must open the pack to know exactly.']),
+    rows = [('Cons first', U.B.NO(), ['This changes something you decided. On 23 December you said "only have the countdown". A line has no countdown.', 'The line does not say how many seconds. Two signs with half a line can have very different times.', 'He must open the pack to know exactly.']),
             ('1  A line that gets shorter   (my pick)', crop(a, 150), ['True size.']), ('', zoomed(a), ['Twice as large. Oiled is half gone. Fed has most of its time left. The times come from Systems.']),
             ('The same at night, halo at 100', zoomed(night), []),
             ('2  Numbers for the two that matter most', crop(b, 150), ['True size. Fed and oiled: food runs out, and oil burns.']),
@@ -241,13 +246,14 @@ def fresh():
     gl = ['before', '0.0 s', '0.3 s', '0.9 s', '1.1 s: rests']
     fl = [None, (BIG, .95), (BIG, 0), (BIG, .95), (BIG, 0)]
     fn = ['before', '0.0 s', '0.2 s', '0.4 s', '0.6 s: rests']
-    w1 = [None, (Q, .95), (Q, 0), (Q, .95), (Q, 0)]
+    w1 = [None, (54, 0), (54, 0), (45, 0), (Q, 0)]
+    wn = ['before', '0.0 s', '0.3 s', '0.5 s', '0.6 s: rests']
     rows = [('Cons first', U.B.NO(), ['In a fight he may still miss it. The sound and his body must say it too.', 'When a new one comes, the others move aside. Places are not fixed.', 'Stills only. The speed must be judged moving.']),
             ('1  It comes large, then shrinks   (my pick)', strip(fr('day', 'frost', grow), gl, 5), ['For states that hurt. Here: frostbite. It comes at 72 px, twice a normal sign, lit red. It stays large for about a second.']),
             ('The same at night, halo at 100', strip(fr('night', 'frost', grow, HUN), gl, 5), []),
             ('2  It only flashes twice', strip(fr('day', 'frost', fl), fn, 5), ['Smaller and quieter. At night with the halo at 100 it is easy to miss:']),
             ('', strip(fr('night', 'frost', fl, HUN), fn, 5), []),
-            ('What I would do', strip(fr('day', 'wet', w1), fn, 5), ['Burning and frostbite: large, then shrink.', 'Wet, oiled, too heavy, out of breath: two flashes in white, as here with "wet".', 'Good states: no flash. They just appear.'])]
+            ('What I would do', strip(fr('day', 'wet', w1), wn, 5), ['Burning and frostbite: large, then shrink.', 'Wet, oiled, too heavy: a little larger, then shrink, as here with "wet". No flash. White light is only for the Watcher.', 'Good states just appear.'])]
     N.sheet('4_a_new_bad_state', 'How he notices a new bad state', 'Pictures only. A piece of the top, left of the ring, true size. Red only for what hurts.', rows, [])
 
 
@@ -263,7 +269,7 @@ def bad():
 
 
 SHOTS = [('day', 'white_day', LV[0], -8, (40, 1, 1), ['fed', 'fire'], 'by a fire, hiding, wanted 35'), ('dusk', 'dusk', LV[2], -18, (-90, 3, 1), ['oil', 'fed'], 'seen, wanted 60, strong wind from the left'),
-         ('night', 'night', LV[3], -18, (180, 3, 1), ['load', 'tired', 'oil', 'wet', 'fed'], 'seen, wanted 100, five states'), ('nbliz', 'night_blizzard', LV[0], -34, (60, 4, 1), ['frost', 'tired', 'fed'], 'hiding, wanted 35, frostbite')]
+         ('night', 'night', LV[3], -18, (180, 3, 1), ['load', 'oil', 'wet', 'fed'], 'seen, wanted 100, four states'), ('nbliz', 'night_blizzard', LV[0], -34, (60, 4, 1), ['frost', 'fed'], 'hiding, wanted 35, frostbite')]
 
 
 def screens():

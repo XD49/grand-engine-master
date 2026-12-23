@@ -24,8 +24,9 @@ Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.
 - The bottom left was safer. Nothing far away is ever there.
 - Warmth, wind, wanted and all states are now in one place. In a bad moment they all change there at once.
 - The signs are 36 px, about half of the old size. New players will not know them. Only the open pack has names.
+- **A full row is too much.** It gets bad with seven or more at once, and the full list from Systems is eight. All eight together should be very rare.
 - With ten states the row is 594 px wide, about a third of the screen. It hangs to the left, because most states are bad.
-- The line does not tell him the seconds. He must open the pack.
+- **The time line changes what you decided.** On 23 December you said "remove the text and only have the countdown". The line has no countdown. He must open the pack for the seconds.
 - When a new state comes, the others move. Places are not fixed.
 
 ## The wanted line
@@ -35,7 +36,20 @@ Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.
 - The line now has one thickness at every level. Only its length is the level.
 - Wind = blocks with a tooth, on dark metal, inside the rim. Wanted = one smooth line of light, outside the rim.
 - The worst case is on sheet 1: a storm from behind and a low wanted level, both at the bottom. They still read as two things.
-- **By day, while he hides, it is still weak against the white sky: 2.6 to 1, and I want 3.** I put a dark shade beside it. Against that shade it is 5.4 to 1.
+- **More than the thickness changed in the halo you liked.** The rays now start outside the line, and the light between line and ring is weaker. This keeps the line a line at 100.
+
+**By day the line is still too weak. I want 3 to 1:**
+
+| By day, 8 px | Beside the line | At its edge | Against the open sky |
+|---|---|---|---|
+| Hides, 35 | 3.3 | 5.4 | **2.6** |
+| Seen, 35 | **2.6** | **2.3** | 4.9 |
+| Seen, 60 | **2.2** | **2.0** | 3.9 |
+| Seen, 100 | **1.8** | **1.75** | 3.0 |
+
+- While it sees him, the line sits in its own light. The higher the danger, the softer its edge.
+- At 100 the circle is closed and the rays are strong, so the danger still shows. The exact length at 60 is what suffers.
+- I have not fixed this. Less light around the line would help, but it makes the halo you liked weaker.
 
 ## The three layouts
 
@@ -47,12 +61,13 @@ Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.
 
 - In all three the signs stay readable at 100. Each has its own dark plate, and the light goes behind it.
 - Bad is on the left, good is on the right.
-- Nearest to the ring: first what hurts, then what changes the number (wet, fire, shelter), then the rest.
+- Nearest to the ring: first what hurts, then what changes the number (wet, fire, shelter), then the rest. Systems wants the number signs nearest always. Sheet 2 shows both, and question 4 asks.
 - A state that hurts is larger (45 px) and red.
 
 ## Times
 
 - A thin line on the sign gets shorter. No number.
+- In its last ten seconds the line blinks slowly (a proposal).
 - The old clocks above the two bars are gone. The injector keeps its own clock at the right.
 - Exact times are in the open pack, as decided.
 - I tried numbers for fed and oiled. They are 17 px high, hang 20 px lower, and change every second. I would not take them.
@@ -60,13 +75,19 @@ Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.
 ## A new bad state
 
 - Burning and frostbite: the sign comes at twice the size, lit red, and shrinks into place in about a second.
-- Wet, oiled, too heavy: two white flashes.
+- Wet, oiled, too heavy: a little larger, then it shrinks. No flash, because white light is only for the Watcher.
+- The other way on sheet 4 is two flashes without growing. It is quieter and easier to miss.
 - Good states just appear.
 - In a fight he can still miss it. Sound and his body must say it too.
+
+## One more proposal
+
+- When he aims, the good signs fade away and give the sky back. Not drawn.
 
 ## Together with SYS-STATE-1
 
 - Systems proposes eight signs, without "out of breath" and the injector. I agree. Sheet 2 has a picture of the eight.
+- Cutting "out of breath" needs the stamina glass on the ground too. You approved it for climbing only. That is question 3 in SYS-STATE-1, and still open. My whole screens show neither.
 - With eight it is five against three. That is my real case. Ten is only the test you asked for.
 - Oil lasts 90 s, as Systems writes. "Dive into the snow" replaces "lie in the snow".
 
@@ -88,6 +109,7 @@ Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.
 
 1. **Which layout: A, B or C?** My answer: C.
 2. **Which wanted line: 5, 8 or 12 px?** My answer: 8.
-3. **Times as a line, or numbers for fed and oiled?** My answer: the line.
+3. **Do the times change from the countdown you chose on 23 December to a line?** My answer: yes, because the signs are so small now. The other way is numbers for fed and oiled.
+4. **Is the order right: bad on the left, good on the right, and what hurts nearest to the ring?** My answer: yes. The other way is wet always nearest, because it changes the number.
 
 Made by `tools/ui-mockups/ui_top_3.py`.
