@@ -1732,3 +1732,11 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Coder 2 building WATCH-BEAM-1 per approved plan on survival/watch-beam-1; Lead opens stills before the director sees them.
 - Fable at ~1% (all-models ~70%+ left): Lead moves to Opus 5.6 until the reset; free weekly reset must be pressed by the evening of 24 Dec.
 - Resume line: "Read memory, park note Update 362 + story-v5 tail, continue as Lead."
+
+## Update 363 (12-24, ~02:00, after compaction)
+- Sent to director, opened first: Watcher lock-on stills wb4 (Coder 2 ed1d59df2, survival/watch-beam-1) and UI-TOP-1 mock-ups (be6cd15a4: eye A/B/C, temperature A-E, wind cloth/needle). WAITING for his picks: which eye, which temperature, which wind. Lead position: eye B, dial E, cloth.
+- Coder 2 ordered (not confirmed read): fix blocky lit footprints, orange tint on far view by day, hard shaft foot at 50 m night; auto-lock toggle; dimming + pool follow LOCK state only; no shining through rock/roofs (cost first). Shadows stage held for director.
+- Coder 3 crash: d8551f68d accepted; Watcher gaze plan APPROVED (_Survival/WatchGaze/), builds to SYS-WATCH-1 v6 (b01b55303): white, search cone untouched 160 m, 6 m pool only on lock. Owes four raid-clock hook signatures for the raider coder.
+- Coder 5: ONE-1 sha 1 beebf173b (survival/one-1) accepted, on to sha 2; no scene deleted before director's word (sha 7). Coder 6: bf55d62f2 accepted, HUD step 2 started on sha 1. Raider: ENV-1 report + gates pending, then life gate F and siege line 5. Coder 4: gates running, 1 km jump test next.
+- Still to bring the director one by one: SYS-WATCH-1 three questions (free only by wanted running down; cover twice as fast as trees 30 s / 60 s; scout may find an open camp fire, never first night), small light waits 5 s on lost spot (or 0), each new lock +10 wanted; climb-down toe; boxes within 5 m; crate; vehicle questions; sleeper raid place; retiring old scenes; removed HUD cables.
+- Usage: reset done, next reset 12-25 22:00 TH. MEMORY.md still over 200 lines.
