@@ -1,6 +1,6 @@
 # Decision list (QA)
 
-Built from `reports/shared-memory/` at `a7b786257`, 23 Dec 2026. Newest first.
+Built from `reports/shared-memory/` at `193934ce8`, 23 Dec 2026. Newest first.
 The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
@@ -9,6 +9,21 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| One character first, then the joined world (climb, crash site, raid), playgrounds beside it. Every new playground has the same player, keys, inventory and UI. Debug on top is fine. | one-body-one-world-first |
+| One UI source. A change shows everywhere at once. Placeholder look until the final look is chosen. | one-body-one-world-first |
+| The core's pulse calls the Watcher, and that starts the raid. After that the core plays no part. | the-watcher-idea |
+| Found = the gaze follows him and the raid goes on. Free = he breaks line of sight, or the wanted level runs down. | the-watcher-idea |
+| A raid called at the base still hits the base if he escapes. | the-watcher-idea |
+| Wanted is shown by beam, scouts and sound first. A small plain mark is only the fallback. | the-watcher-idea |
+| Nothing in the game or the HUD may look clean or new (standing verdict). | ui-ammo-and-stamina-picks, art-density-and-stages |
+| HUD quality bar: detailed, real grime, belongs in this world. Drawn metal brackets are rejected as "cheap graphic". | ui-ammo-and-stamina-picks |
+| Item bar flush on the bottom screen edge, no gap. | ui-ammo-and-stamina-picks |
+| Pack = 40 places: 10 on the bar, 30 in the pack. Replaces 10 + 20. | inventory-direction-12-16 |
+| Over 500 he is slow: no run, jump or dodge. Top 600. Climbing costs double stamina. | park-12-12-early (359), commit e96fb0f0c |
+| 64 px per metre for buildings and large areas, 128 for small props, at every stage. Replaces the 1 Dec line. | art-density-and-stages |
+| Machines climb walls up to 1.5 m. Left loose for now. | enemy-must-be-aggressive |
+| The M map sweeps like an old, worn, low-res radar. Glitches get fewer with upgrades. | park-12-12-early (359), ui-ammo-and-stamina-picks |
+| Game day = 30 minutes, 20 + 10 (the Lead's ruling). | park-12-12-early (359) |
 | Only the environment is realistic: cold, fire, snow, wind, weather, terrain. It must stay dependable. The player, weapons, buildings and vehicles are judged by fun and readability. | realistic-world-free-player |
 | Walls are 64 px per metre (128 px for 2 m), fitted to the 1 m grid: wood, stone and steel. | art-density-and-stages |
 | Ice and water plan approved. Falling in does not kill him, he climbs out soaked. | realistic-world-free-player |
@@ -19,7 +34,7 @@ I read the newest files in full. For older files I read the description and the 
 | Tools may have unreal logic, but they must look serious and cool. Never silly or comic. | realistic-world-free-player |
 | Always create demand. An early material works but falls short on purpose. Wood in a turret is not enough; coal is the answer. | game-concept-12-23 |
 | Carry limit about 500, on Valheim's weight scale (Valheim: 300). It need not be realistic. | inventory-direction-12-16 |
-| HUD look: full cold tube (B) is superseded. A TRY, not decided: metal brackets on everything like the approved iced life bar, cold tube only as inset windows (rounds, injector), real item pictures in the item bar. | ui-ammo-and-stamina-picks |
+| HUD look: the full cold tube (B) is superseded. The new look is open. | ui-ammo-and-stamina-picks |
 | No minimap. The full map opens on M only, and it is the CRT radar. | ui-ammo-and-stamina-picks |
 | Pack = places, stacks and a weight limit, like Valheim but generous. Everyday items never feel tight. Only bulk (logs, stone, metal, heavy base parts) hits the limit. | inventory-direction-12-16 |
 | The first engine vehicle comes after the second base. | game-concept-12-23 |
@@ -99,7 +114,7 @@ I read the newest files in full. For older files I read the description and the 
 | 8 km world, rough circle, blizzard ring at the edge. | island-world-idea |
 | Ice and wet rules approved (15 Dec): thick in the middle, thin near shore and moving water. It cracks and warns, then breaks under any load. Axe or shovel breaks it. A hole freezes over slowly. Wading or falling in = wet, and wet makes cold much stronger. | ice-and-wet-decisions-12-15 |
 | Fire brief approved (10 Dec): wind feeds big fires and blows out small flames. Oil is a liquid fuel on the ground. | fire-realistic-oil-weapon |
-| Full inventory: 10 on the bar, about 20 above it. Weight was added on 23 Dec. | inventory-direction-12-16 |
+| Full inventory with a bar of 10. Size and weight were changed on 23 Dec. | inventory-direction-12-16 |
 | Basket rule: ore, coal and charcoal travel in bulk only in a container that is itself hauled. A few loose lumps may sit in the pack. | inventory-direction-12-16 |
 | Trees never come back. | gathering-rules-12-16 |
 | No unexplained pale patches on metal. | texture-every-light-area-explains-itself |
@@ -118,7 +133,7 @@ I read the newest files in full. For older files I read the description and the 
 | No build before his yes to the plan. | plan-needs-approval |
 | Pictures for every visual choice, one for each item he approves. | cards-need-visuals |
 | No casino words in player text. | hide-casino-words |
-| Low poly, 128 px textures. | ps2-art-style |
+| Low poly. Texture density follows the 64/128 rule of 23 Dec. | ps2-art-style |
 | No mp4 in commits. | no-videos-in-commits |
 
 ## How the checker uses "realistic world, free player"
@@ -129,9 +144,12 @@ I read the newest files in full. For older files I read the description and the 
 
 ## Open: do not treat as decided
 
-- The HUD metal bracket look (UI-FRAME-1). He asked to try it.
+- The HUD look: ART-HUD-1 rendered metal is a try. Full or light is not chosen.
+- Whether edge parts other than the item bar also stand on the edges. The Lead's reading, shown for his check.
+- SYS-WATCH-1's three questions: raid goes on if the fire is put out, blizzard and trees half hide him, two flashbangs at most.
+- Where the sleeper raid sits in the crash world.
 - The blue flame: hotter, and hurts machines. His idea, 23 Dec. SYS-ENV-1 section 6a is a proposal.
-- Whether 64 px per metre also holds for other buildings and props. The 1 Dec lock says 64 at stage 1 and 128 at stage 2.
+- Texture density of creatures and characters, and where "small prop" ends.
 - Wall trim pieces (ART-MM-4). Not approved or rejected.
 - Heater ring = warmth, and orange = heat only (food-and-healing-system: "he did not answer those two").
 - The font. B612 Bold is a stand-in (park-12-12-early, updates 354 and 355).
@@ -139,13 +157,13 @@ I read the newest files in full. For older files I read the description and the 
 - Food details he was not asked about: eating time, heating time, injector crafting, berries.
 - The top step: hanging monorail instead of the ground train approved on 5 Dec (game-concept-12-23: "idea").
 - The vehicle and turret rules he was never asked about: 22 are listed in SYS-VEHICLE-1, section 9.
-- Pack numbers apart from the limit: places, and what each item weighs (SYS-CARRY-1).
+- What each item weighs (SYS-CARRY-1).
 - Whether his body weight and heavy movement may be loosened. The Lead reads the liked feel as staying (realistic-world-free-player: "do not loosen them without asking").
 - Gun mod sequence, gun building from parts, leagues, swarm boss.
 
 ## Records that clash
 
-- Day length. `first-30-minutes-plan` and `fuel-day-clock-big-rounds` say 30 minutes. SYS-ENV-1, SYS-CARRY-1 and the turret sums in SYS-VEHICLE-1 use 20. No later decision found.
+- Day length is settled at 30 minutes. SYS-ENV-1, SYS-CARRY-1 and the turret sums in SYS-VEHICLE-1 were worked out at 20.
 - `reports/Studio - Locked.md` stops at 8 December. The stale lines are in `reports/qa/locks-stale/LIST.md`.
 - `food-and-healing-system` still puts the injector square bottom left. `ui-ammo-and-stamina-picks` is later and puts it on the right. The Lead confirmed the right side on 23 Dec.
 - The description line of `ui-ammo-and-stamina-picks` still names 2A and the glowing line. Its own text replaces them.
