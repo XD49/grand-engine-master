@@ -124,3 +124,11 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The rings on the giant are the game's shelfEveryM 50 rule, not mine.
 - Next for LD: refit crash, sleeper, scouts, rocks (rocks.py has seats typed in for the old seeds 1-3; use check8.seat), after the Lead says go.
 - Questions open: storm about 2 km from home on one side (my pick yes); one big mountain or more (my pick one).
+
+## 2026-12-24 LD-CLIFF-2 the cliff line against Art's kit (94ba34d49)
+- Page: reports/level/ld-cliff-2/README.md. Scripts: tools/level/ld_gen2/cliff_kit.py, cliff_kit2.py, cliff_kit3.py, cliff_kit_draw.py. Sent to the Checker, no verdict yet.
+- Five changes: wander x0.25, top 24 m over the foot, hand ways only where a cone fits (10 m, 20 degrees), 45 degree bends are fine, cliff sinks into the hill at gates.
+- With the cone only 6 / 8 / 11 hand ways fit. Seed 2: one within 1.5 km. A 4th gate only helps its far places; better a rubble fan for one hand way near the crash.
+- Asked of Art through the page: a step piece, a far version, the cone's size.
+- On the 8 km land: leave the sinking edge out of "the lowest eighth", and run everything again.
+- Checker passed LD-ROCK-1, LD-GEN-2, LD-CRASH-4, LD-CLIFF-1 (436fa1a59); its four page notes are in (d4714dba7).
