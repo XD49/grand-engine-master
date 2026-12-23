@@ -23,6 +23,10 @@ namespace GE.Survival.Swarm
         bool saved; float hp0, thaw0, brFrom0; int alive0, br0, hunt0, bite0, spareMax0;
         LoopGun gun; bool gunDone;
 
+        // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play.
+        // The first raid's own switches in LoopGun too (its other statics are the gun's owner's)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { I = null; LoopGun.RifleOnly = false; LoopGun.HeavyShot = true; LoopGun.GateHold = false; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { SceneManager.sceneLoaded -= Loaded; SceneManager.sceneLoaded += Loaded; Loaded(SceneManager.GetActiveScene(), LoadSceneMode.Single); }
         static void Loaded(Scene s, LoadSceneMode m)

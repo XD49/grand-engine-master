@@ -29,6 +29,9 @@ namespace GE.Survival.Core
         // standing pieces rise unbroken from the ground in the cell at this world point (0 = none); top = the highest of them.
         // A gap (a window's empty middle, a broken piece) ends the count: a piece hanging above a gap does not add to it.
         static readonly List<IWallStack> stacks = new List<IWallStack>();
+        // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { all.Clear(); stacks.Clear(); Version = 0; }
         public static void RegisterStack(IWallStack s) { if (s != null && !stacks.Contains(s)) stacks.Add(s); }
         public static void UnregisterStack(IWallStack s) => stacks.Remove(s);
         public static int PiecesHigh(Vector3 world) => PiecesHigh(world, out _);

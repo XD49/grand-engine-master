@@ -212,6 +212,7 @@ namespace GE.Survival.Loop
         public Bench TheBench { get; private set; }
         public bool PlacingBench { get; private set; }
         public static int ExtraStrikes; // GUN-PLAY-3b: landed axe strikes that are not the wood rule's (an enemy hit): they wear the axe too
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStrikes() { ExtraStrikes = 0; } // AUDIT-STATICS-1: Play starts without a domain reload; a new axe must not take the last Play's wear
         const string PlaceNote = "left mouse or F: set the bench here"; int placedFrom;
         public bool ListShown;
         public static System.Func<bool> BenchHook; public static System.Func<string> BenchLine; // FROZEN-1 (Coder 4, Lead grant 12-18): the clothes at the bench
