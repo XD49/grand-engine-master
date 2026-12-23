@@ -33,7 +33,7 @@
     },
     {
       "dept": "level",
-      "doing": "LD-CRASH-3 update 6 done (eb84f4886): sheet on Coder 3 measured values and the laid model, reachable fight spots; waiting on the director's comments",
+      "doing": "LD-GEN-2 done (3d3d612d1): what the land generator should do next, rocks to hide behind first. LD-CRASH-4 done (a7cf453cc): first sleeper about 400 m from the crash, first scout on the way. Waiting on the director",
       "waiting": "Director comments on update 5",
       "blocked": ""
     },

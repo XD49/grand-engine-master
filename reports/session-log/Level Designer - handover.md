@@ -87,3 +87,12 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Fight spots: the hold's roof is out (3.9-4.2 m). Spot 1 = bench stack by the hold (0.9 m). Spot 2 = the nose's snow bank (1.9 m, walk-up, on route A). Roof option: the outer wing leaned as a ramp (not advised).
 - Systems proposal SYS-WRECK-1 not decided: if approved, the 6 kit-bag marks go and their finds move onto crew and ammo marks.
 - Guesses still open: 6 sticks a crate, item positions, health lost a second at 0.
+
+
+## 2026-12-24 LD-GEN-2 (3d3d612d1) and LD-CRASH-4 (a7cf453cc)
+- LD-GEN-2: reports/level/ld-gen-2/README.md, seed1-3.png, step1_cover.png. Tools: tools/level/ld_gen2/ (dump.cs.txt is compiled with copies of ValleyNet.cs + Noise.cs by Unity's bundled Roslyn, outside Unity; the .py files read the dumps through LDGEN2_DATA).
+- Findings: Watcher sees 76-77% of the land; no cliff closes anything; land is mirrored past the 5 km edge (903 m from the start on seed 1); the 8 km world is decided but not in the code. Watcher seats are typed in for seeds 1-3 only.
+- Order proposed: 1 cover rocks (1 day), 2 8 km map, 3 sled roads, 4 cliff lines, 5 ice, 6 places + materials.
+- LD-CRASH-4: reports/level/ld-crash-4/README.md, crash4_seed1.png, crash4_seeds2_3.png (sites.py, crash4.py). Sleeper 359-402 m out, first scout's line at 236-249 m, second scout about 380 m beyond the sleeper. Seed 2 needs one placed rock.
+- Two questions each for the director at the end of the pages.
+- Git: do not use --autostash in the shared folder while another session has open edits. It took Systems' vehicle files away for some seconds (nothing lost, they rewrote them; the copy is still in the stash as 7b814e904).
