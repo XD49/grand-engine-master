@@ -13,7 +13,8 @@ How to read the "Source" column:
 ## 1. Cons first
 
 - **Eight signs are still many to learn.** They have no names on the screen (decided). Only the open pack explains them.
-- **Cutting "out of breath" removes a sign the UI Designer has already drawn.** The stamina glass must then say it alone.
+- **Two things here change a layout the director approved.** The approved row is fed, heated, sheltered, bottom left. I move heated and sheltered to the number, and fed loses its fixed place. Questions 5 and 6 ask for it.
+- **Cutting "out of breath" needs more of the stamina glass.** The glass is approved for climbing only. It would have to show on the ground too. Question 3 asks for it.
 - **The hot meal changes the number, but its sign is not beside the number.** He can wonder where 4 degrees come from. Section 5 has the fix.
 - **Oiled does nothing by itself.** It is only a warning. If fire is rarely near, the sign is noise.
 - **Too heavy and out of breath together are a trap.** Over 500 no stamina comes back. So he stays out of breath until he drops something.
@@ -42,17 +43,20 @@ Listed worst first. "On / off" uses two values, so a sign never flickers at the 
 | **Burning, standing in a fire** | Up to 10 health a second in a fire of 8 kW or more. Nothing under 3 kW. Embers: 1 a second | Code |
 | **Burning, oiled** | 8 health a second for 5 s, so 40 of 100. It goes with him when he runs | Mine |
 | **Frostbite** | Health falls at 1.5 times the speed his warmth fell. At -15 that is 2.3 a second, 43 s from full life | Code |
-| | No healing by fire or food, because warmth is under half | Code, and the food rules |
+| | No healing. A fire heals only with warmth over half. Food stops healing when warmth is empty | Code for the fire, SYS-FOOD-2 for food |
 | | No lasting injury. When warmth is back, it is over | Mine |
 | **Oiled** | Nothing, until a flame touches him or a spark lands on him. Then he burns, as above | Mine |
 | **Too heavy** | Slow walk, no run, jump or dodge. Climbing costs double. At 600 nothing more goes in | Decided |
-| | Walk at 60%. No stamina comes back | Speed mine, stamina code |
-| **Fed, cold** | Stamina, and no warmth. Tin: +1 a second for 45 s | Decided in kind, numbers mine (SYS-FOOD-2) |
-| **Fed, hot** | Warmth, stamina and health. Tin: +4 degrees, +2 stamina and 0.4 health a second for 90 s | The same |
+| | No stamina comes back | Decided |
+| | Walk at 60% | Mine |
+| **Fed, cold** | Stamina and health, both weaker, and no warmth. Tin: +1 stamina and 0.4 health a second for 45 s, so 18 health | Decided in kind, numbers mine (SYS-FOOD-2) |
+| **Fed, hot** | Warmth, stamina and health. Tin: +4 degrees, +2 stamina and 0.4 health a second for 90 s, so 36 health | The same |
 | **Wet** | Up to -15 degrees when soaked. River 0.6 m: -7.5. Hole 0.9 m: -11 | Code |
 | **Heated** | Adds degrees: about +8 at a weak fire, +17 at a good one | SYS-FOOD-2 |
 | | Stamina comes back twice as fast. It dries him | Code |
-| | Heals 0.04 health a second for each degree he feels above 0, at most 1. Only with warmth over half | Mine (SYS-FOOD-2), rule decided |
+| | Heals 0.04 health a second for each degree he feels above 0, at most 1 | Mine (SYS-FOOD-2) |
+| | No healing by itself at feels-like 0 or colder | Decided |
+| | Only with warmth over half | Code, and SYS-FOOD-2 |
 | **Sheltered** | Takes away the wind part of the cold, by the share of wind blocked. No heat of its own | Code |
 
 **All bad things together stop healing.** After any hurt, fire and food wait 5 s (decided). Burning and frostbite count as hurts. The injector still works.
@@ -62,10 +66,10 @@ Listed worst first. "On / off" uses two values, so a sign never flickers at the 
 | Together | What happens |
 |---|---|
 | **Wet + cold** | They add. A night that feels -15 feels -26 when he comes out of a hole. Warmth lasts 37 s instead of 64 |
-| **Wet + fire** | Dry in 28 s at a good fire, 56 s at a weak one. In the open: over 8 minutes |
+| **Wet + fire** | From a hole: dry in 28 s at a good fire, 56 s at a weak one, over 8 minutes in the open. From the river: 19 s and 37 s |
 | **Wet + shelter** | Shelter does not dry him. He needs heat |
 | **Oiled + fire** | He catches fire when he touches the flame. Warming himself 2 m away is safe |
-| **Oiled + water** | Water does not wash oil off |
+| **Oiled + water** | Water does not wash oil off (mine, question 4) |
 | **Burning + water** | Stepping into water puts him out, and he is wet |
 | **Burning + snow** | A dive into snow puts him out. It costs 18 stamina. With no stamina, or over 500, he cannot dive and must let it burn out |
 | **Fed hot + cold** | +4 degrees, no more. A meal does not save a freezing man |
@@ -94,7 +98,7 @@ One rule: **a thing is told in one place only.**
 
 | Thing | Where he sees it | My call |
 |---|---|---|
-| **Out of breath** | The stamina glass by his hands. Empty until 30: 8 s standing, 5 s by a fire, 17 s walking | **Cut the sign.** Keep the rule. The glass must look different until 30 is reached |
+| **Out of breath** | The stamina glass by his hands. Empty until 30: 8 s standing, 5 s by a fire, 17 s walking | **Cut the sign.** Keep the rule. The glass must then show on the ground too, and look different until 30 is reached |
 | **Hot meal** | The fed sign, with steam | **Merge with fed.** He is only ever one of the two |
 | **Injector cooling** | Its own clock above the injector | Not a state of his body |
 | **Wanted** | The Watcher's light, sound and mark | Not a state of his body. No clock: it depends on hiding |
@@ -129,7 +133,7 @@ One rule: **a thing is told in one place only.**
 | Burning | Fire hurt over 0, or on fire | Fire hurt 0, and not on fire | Fire hurt yes. On fire: not found |
 | Frostbite | Warmth 0 | Warmth 5 | The drain yes. The sign no |
 | Oiled | 1 s in an unlit pool | 90 s, or burnt | Not found |
-| Too heavy | Weight over 500 | 500 or less | Yes |
+| Too heavy | Weight over 500 | 500 or less | Yes, in the playground pack only |
 | Fed | Meal eaten | Time out | Yes, in the food playground |
 | Wet | 0.10 | 0.05 | The amount yes. The sign no |
 | Heated | +5 | +4 | The heat yes. +5 is already the line for faster stamina |
@@ -137,7 +141,7 @@ One rule: **a thing is told in one place only.**
 
 - **One list.** Each state gives its name, sign, place, danger order and seconds left. The screen only reads the list.
 - **Saved with the game:** how wet, oil time left, meal and its time left.
-- **After death:** all states are cleared.
+- **After death:** all states are cleared (mine).
 - **Co-op:** each player has their own. Another player's states show only on that body.
 
 **Build order:** fed, heated, sheltered, too heavy, wet and frostbite first. Burning in a fire next. Oiled and being on fire last, with the oil itself.
@@ -146,8 +150,10 @@ One rule: **a thing is told in one place only.**
 
 1. **Does fire follow him only when he is oiled?** My answer: yes. A dry man burns only while he stands in the fire, as today. Otherwise every camp fire becomes a danger.
 2. **Is frostbite over as soon as he is warm again?** My answer: yes. It already costs health. A lasting injury would punish him twice.
-3. **May the "out of breath" sign go?** My answer: yes. The stamina glass you approved already shows it.
+3. **May the "out of breath" sign go?** My answer: yes, if the stamina glass also shows on the ground. You approved it for climbing only. It would show whenever his stamina is not full. If you want it for climbing only, the sign must stay.
 4. **Does oil on him wear off after 90 s, and nothing washes it off?** My answer: yes. Then stepping in oil matters for one fight, not for a whole trip.
+5. **May heated and sheltered move from the row to the feels-like number?** My answer: yes. They explain the number. You approved them in the row, bottom left.
+6. **May bad signs come first in the row?** My answer: yes. The danger is then always in the same corner. The price: fed moves to the right when a bad sign appears.
 
 ## 10. Not checked
 
