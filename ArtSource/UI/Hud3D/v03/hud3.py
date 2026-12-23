@@ -34,11 +34,7 @@ def bezel(im, cx, cy, R_, r, light, seed=3, only=None):
 # ---- 12-23 checker's notes: 30 places in the pack, nothing clean, a screen without the gun
 import inspect; GUN = [True]; _right = U.right
 def right(im, light, n, spare): _right(im, light, n, spare) if GUN[0] else None
-U.right = right; UP = 150; x_, y_, w_, h_ = U.BOX["open_panel"]; U.BOX["open_panel"] = x_, y_-UP, w_, h_+UP
-for k_ in ("pack title", "by hand title", "by hand word"): t_ = U.TX[k_]; U.TX[k_] = (t_[0], t_[1]-UP)+tuple(t_[2:])
-src = inspect.getsource(U.openpack)
-for a_, b_ in (("705", str(705-UP)), ("663", str(663-UP)), ("('axe', 'bench', None, None)", "('axe', 'bench', None, None, None, None)"), ("enumerate(F.PACK)", "enumerate(F.PACK+[None]*(30-len(F.PACK)))")): assert a_ in src, a_; src = src.replace(a_, b_)
-exec(src, U.__dict__)
+U.right = right      # the pack is the UI Designer's own 3 rows of 10 (ui_pack_30.py), put in at the end of this file
 KIND = dict(axe="steel", match="card", stick="wood", kindling="wood", cobble="stone", flake="stone", tin="steel", flare="card", coat="cloth", bench="steel", rifle_side="steel", injector="steel"); _pic = F.picture; _pc = {}
 def cloud(sh, s, seed): n = ND.gaussian_filter(np.random.default_rng(seed).random(sh), s, mode="wrap"); return clip((n-n.mean())/(n.std()*4+1e-9)+.5)
 def picture(name, q, flip=False):                                        # an item as it comes out of a pack: soot in the hollows, rust or mud, worn edges, rime on top
@@ -79,3 +75,5 @@ def area():                                                              # share
     try: U.screen("day")
     finally: L.back = bk; [setattr(q, "put", put) for q in mods]
     return round(100*float((m > .5).mean()), 2)
+
+import ui_pack_30; ui_pack_30.use(sys.modules[__name__])                 # 30 places, and the stamina glass by his hands (both decided 12-23)

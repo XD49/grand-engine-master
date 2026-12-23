@@ -23,7 +23,7 @@ Layers of a tube, bottom to top: block, liquid, glass, frost.
 |injector_tile|1851|930|1837|916|97|97|14|always|bottom right|
 |injector_feet|1851|930|1837|916|97|97|14|gun in hand|bottom right. Under injector_tile. Hide it together with gun_block|
 |clock_tab|1851|894|1837|880|97|58|14|injector waits|bottom right. The fed clock is the same picture at 0, 894|
-|pack_panel|582|507|558|483|804|540|24|pack open|bottom centre|
+|pack_panel|582|615|558|591|804|432|24|pack open|bottom centre|
 |list_panel|0|774|-24|750|492|273|24|pack open|bottom left|
 |map_ring|552|93|528|69|864|864|24|on M|middle. File is in ../v02/png|
 |climb_line|1029|630|1017|618|36|168|12|climbing|option A. Example place|
