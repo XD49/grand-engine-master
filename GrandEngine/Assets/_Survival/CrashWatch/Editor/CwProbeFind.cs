@@ -133,7 +133,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Check22(bad == 0 && done == se.Spots.Count, $"{done} of {se.Spots.Count} places in the wreck searched by a held F of 1.5 s, none by 1 s, each dark after it");
             int bdone = 0; float offG = 0f; var miss = new List<string>();
             foreach (var b in fd.Bodies) { Want(se.HeldBy(b)); yield return AtBody(b); bool ok = aimed; offG = Mathf.Max(offG, Mathf.Abs(T.Ground.SurfaceHeight(b.At.x, b.At.z) - b.At.y)); yield return HoldF(1.8f); if (ok && b.Searched) bdone++; else miss.Add($"{b.Cause} at {Flat(b.At - sp).magnitude:0} m from the wake spot: aimed {ok}, searched {b.Searched}; the snow top lies {T.Ground.SurfaceHeight(b.At.x, b.At.z) - b.At.y:+0.00;-0.00} m over him; {(why.Length > 260 ? why.Substring(0, 260) : why)}"); Bank(); }
-            Check22(miss.Count == 0, $"{bdone} of {nb} soldiers searched by a held F"); foreach (var m in miss) Say("      missed: " + m); Check22(offG < 0.6f, $"every soldier lies on his ground (the worst {offG:0.00} m off; {se.Grounded} moved there)");
+            Check22(miss.Count == 0, $"{bdone} of {nb} soldiers searched by a held F"); foreach (var m in miss) Say("      missed: " + m); Check22(offG < 0.6f, $"every soldier lies on his ground (the worst {offG:0.00} m off; {fd.Grounded} moved there)");
             if (miss.Count == 0) { bool same = true; string t = ""; foreach (var kv in took) if (!expect.ContainsKey(kv.Key)) Say($"      (his F also picked up from the ground: {kv.Key} x{kv.Value})"); foreach (var kv in expect) { took.TryGetValue(kv.Key, out int g); if (g != kv.Value) same = false; t += $"{kv.Key} {g} of {kv.Value}, "; } Check22(same && coats == 1, $"everything came out once: {t}coats worn {coats}"); }
             { var s = se.Spots[0]; yield return AtSpot(s); float coat0 = FrozenDead.CoatC; bool offered = aimed; yield return HoldF(1.8f); Check22(!offered && s.Left.Count == 0 && V.CountOf("coat") == 0 && FrozenDead.CoatC == coat0, "a searched place is not offered again and gives nothing"); }
             Check22(begins > 0 && stops > 0 && lastShare > 0.9f, $"the search movement's call site: {begins} begun, {stops} let go early, the last share {lastShare:0.00}"); FrozenDead.SearchMove = null;
@@ -164,6 +164,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             Vector3 Hot() { var m = at0; float bd = 9f; foreach (var q in wf.W.Pieces) if (!q.Held) foreach (var g in q.S) if ((g.S == SegState.Burning || g.S == SegState.Ember) && Flat(g.At - at0).magnitude < bd) { bd = Flat(g.At - at0).magnitude; m = g.At; } return m; }
             foreach (string kind in new[] { "flames", "beside", "embers", "dying", "dead" })
             {
+                if (kind == "embers") yield return Armful22(r, cb, wf, stand, yaw, at0, q => Look(q + Vector3.up * 0.05f)); // after "beside": it stirs the fire
                 if (kind == "embers") All(g => { if (g.S == SegState.Burning) { g.S = SegState.Ember; g.Kg = Mathf.Min(g.Kg, wf.W.Set.emberShare * g.Kg0); } return g; });
                 if (kind == "dead") All(g => { if (g.S != SegState.Cold) { g.S = SegState.Ash; g.Kg = 0f; g.Kw = 0f; g.Heat = 0f; } return g; });
                 O.Move.Place(stand, yaw); { float t = Time.time; while (Time.time - t < 0.5f) { Tick(); yield return null; } }

@@ -108,25 +108,11 @@ namespace GE.Survival.CrashWatch
             say = left.Count == 0 ? $"found: {s}" : got > 0 ? $"found: {s} ({Left(left, inv)}: the rest stays on him)" : $"{Left(left, inv)}: it stays on him"; return left.Count == 0;
         }
 
-        // FrozenDead lays its dead when only the ground near the start is loaded, so the far ones got the height of the loaded edge and hung
-        // up to 41 m in the air (seed 1: 9 of 35, one with an injector). Each is put on its own ground: the land's height at once, the
-        // snow's top when that ground is loaded
-        readonly HashSet<Transform> onGround = new HashSet<Transform>(); float groundT; public int Grounded { get; private set; }
-        void GroundSoldiers()
-        {
-            if (Time.time - groundT < 0.5f) return; groundT = Time.time; var fd = FrozenDead.I; if (!fd || fd.Bodies.Count == 0 || !fd.Bodies[0].Root) return; var g = one.Valley.Ground; if (g == null) return;
-            foreach (Transform c in fd.Bodies[0].Root.parent)
-            {
-                if (onGround.Contains(c)) continue; var p = c.position; bool there = g.Contains(p.x, p.z); float d = (there ? g.SurfaceHeight(p.x, p.z) : r.T.Gen.Height(p.x, p.z)) - p.y; if (there) onGround.Add(c);
-                if (Mathf.Abs(d) < (there ? 0.3f : 1.5f)) continue; if (there || Mathf.Abs(d) > 3f) Grounded++; c.position = p + Vector3.up * d; foreach (var b in fd.Bodies) if (b.Root == c) b.At = new Vector3(b.At.x, b.At.y + d, b.At.z);
-            }
-        }
-
         void Begin()
         {
             Clear(); I = this; one = FindAnyObjectByType<OneRig>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || Aimed != null || tookFrame == Time.frameCount; }
-            laid = false; onGround.Clear(); beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
+            laid = false; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
         }
         // laid once the hull night is (its fire, his place and the pile must be known), or after a short wait
         public bool Laid => laid;
@@ -210,7 +196,7 @@ namespace GE.Survival.CrashWatch
         {
             if (!r || !r.CrashLaid || one == null) return;
             if (!laid) { if (S.hullNight && !r.HullNightLaid && Time.time - beganAt < 40f) return; LaySpots(); }
-            GroundSoldiers(); var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false;
+            var best = InAim(); var kb = Keyboard.current; bool hold = kb != null && kb.fKey.isPressed; if (!hold) needUp = false;
             if (moving && (best != Aimed || !hold)) { moving = false; if (Aimed != null) FrozenDead.Searching(Aimed.At, S.searchHoldS, -1f); }
             if (best != Aimed) HoldT = 0f; Aimed = best;
             if (Aimed == null || !hold || needUp) { HoldT = 0f; return; }

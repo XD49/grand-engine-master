@@ -87,8 +87,22 @@ namespace GE.Survival.Camp
             if (!inv) inv = GetComponent<GE.Survival.Loop.LoopInventory>() ?? FindAnyObjectByType<GE.Survival.Loop.LoopInventory>();
             if (!one || !T || !T.Ready || T.Ground == null || !camp || !ns || !ns.Done || one.Valley == null || !one.Valley.Player) return;
             var wsh = GetComponent<WindShelter>(); bool bankWait = wsh && settings.wind != null && settings.wind.on && settings.wind.startBank && !wsh.Bank && Time.time - bankT0 < 30f; // the bank first (the near one keeps off it)
-            if (camp.StonesLaid != laidFor && camp.StonesLaid > 0 && !bankWait) { laidFor = camp.StonesLaid; Lay(); }
-            Search(); Wrap();
+            if (camp.StonesLaid != laidFor && camp.StonesLaid > 0 && !bankWait) { laidFor = camp.StonesLaid; Lay(); onGround.Clear(); Grounded = 0; groundT = -9f; }
+            OnTheirGround(); Search(); Wrap();
+        }
+
+        // SOLDIERS-GROUND (Lead's grant 12-23): Lay runs when only the ground near the start is loaded, and the height asked further out is
+        // that of the loaded edge: far soldiers hung up to 41 m in the air. Which places and what they hold stay as they were; each thing
+        // laid is put on its own ground: the land's height at once, the snow's top when that ground is loaded (once: digging later is his)
+        readonly HashSet<Transform> onGround = new HashSet<Transform>(); float groundT = -9f; public int Grounded { get; private set; }
+        void OnTheirGround()
+        {
+            if (!root || Time.time - groundT < 0.5f || onGround.Count >= root.childCount) return; groundT = Time.time; var g = T.Ground;
+            foreach (Transform c in root)
+            {
+                if (onGround.Contains(c)) continue; var p = c.position; bool there = g.Contains(p.x, p.z); float d = (there ? g.SurfaceHeight(p.x, p.z) : T.Gen.Height(p.x, p.z)) - p.y; if (there) onGround.Add(c);
+                if (Mathf.Abs(d) < (there ? 0.3f : 1.5f)) continue; if (there || Mathf.Abs(d) > 3f) Grounded++; c.position = p + Vector3.up * d; foreach (var b in Bodies) if (b.Root == c) b.At += Vector3.up * d;
+            }
         }
 
         // ---------------- search ----------------
