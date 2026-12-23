@@ -4,11 +4,12 @@ using UnityEngine;
 namespace GE.Survival.AnimMix
 {
     // ANIM-4 (Coder 2's key pass, 12-23): what is close to him in the walk's poses. The rifle comes up across his chest when a wall is nearer than its muzzle, by no more than it needs;
+    // the landing squat stays on the ground; the mantle's wide leg comes in.
     public sealed partial class MixBody
     {
-        float nearW, nearV, nearAsk, nearYaw, nearRate; bool nearSeen;
-        /// <summary>How far the rifle is raised for a wall in front of it, 0 to 1; what the wall asks for now</summary>
-        public float NearW => nearW; public float NearAsk => nearAsk;
+        float nearW, nearV, nearAsk, nearYaw, nearRate, landLift; bool nearSeen; float landT = -9f;
+        /// <summary>How far the rifle is raised for a wall in front of it, 0 to 1; what the wall asks for now; how far the landing pose is lifted out of the ground, m</summary>
+        public float NearW => nearW; public float NearAsk => nearAsk; public float LandLift => landLift;
         static readonly RaycastHit[] nearHits = new RaycastHit[16];
 
         void NearPose(float w, Vector3 p0, Quaternion q0, Quaternion frame, out Vector3 hp, out Quaternion rq)
@@ -49,5 +50,23 @@ namespace GE.Survival.AnimMix
             if (!chestB || !armR || !foreR || !handR || Dead) return; // a climb begins with it raised: it goes down into the climb's own arms, no snap
             NearPose(Mathf.Clamp01(nearW), p0, q0, frame, out var h1, out var r1); TwoBone(armR, foreR, handR, h1); handR.rotation = r1 * Quaternion.Inverse(s.gripRot);
         }
+
+        /// <summary>The landing clip is a jump down off a ledge: its body goes half a metre under its start. After a fall his lower toe is kept on the ground, the squat stays</summary>
+        void LandFloor()
+        {
+            var s = Settings; float dt = Time.deltaTime; if (!hips || !toeL || !toeR) return; bool on = s.landOnGround && climb == null && !exiting && !Dead && !rolling && !falling && Time.time - landT < 1.5f; float want = 0f;
+            if (on) { float U(Transform t) => GroundAt(t.position.x, t.position.z, Walker.transform.position.y + 0.4f) - t.position.y; want = Mathf.Clamp(Mathf.Max(U(toeL), U(toeR)) - 0.01f, 0f, 0.8f); }
+            landLift = Mathf.MoveTowards(landLift, want, (want > landLift ? 4f : 2f) * dt); if (landLift > 0f) hips.position += Vector3.up * landLift;
+        }
+
+        /// <summary>The mantle's clip swings the right leg out to the side (72 cm from the hips): past mantleLegM only a share of it is shown</summary>
+        void LegIn(Transform up, Transform lo, Transform ft, Transform toe, float side)
+        {
+            if (!up || !lo || !ft || !toe || !hips) return; var s = Settings; var rt = Quaternion.Euler(0f, climbRot.eulerAngles.y, 0f) * Vector3.right * side; if (Mathf.Abs(Vector3.Dot(climbRot * climb.into, rt)) > 0.5f) return;
+            float over = Vector3.Dot(toe.position - hips.position, rt) - s.ledge.mantleLegM; if (over <= 0f) return;
+            // eased in from the line on: no corner in the toe's path
+            float cut = over * over / (over + 0.05f) * (1f - s.ledge.mantleLegShare); LegTo(up, lo, ft, ft.position - rt * (cut * climbW));
+        }
+        void LegsIn() { if (climb == null || climb.name != "climb low b" || Settings.ledge.mantleLegShare >= 1f) return; LegIn(upL, loL, ftL, toeL, -1f); LegIn(upR, loR, ftR, toeR, 1f); }
     }
 }
