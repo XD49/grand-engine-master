@@ -15,11 +15,7 @@ MonoBehaviour:
   on: 0
   radiusM: 6
   onHim: 0
-  pick: 0
   white: {r: 0.86, g: 0.93, b: 1, a: 1}
-  yellow: {r: 1, g: 0.62, b: 0.2, a: 1}
-  orange: {r: 1, g: 0.3333, b: 0.0917, a: 1}
-  blue: {r: 0.22, g: 0.5, b: 1, a: 1}
   edge: 0.45
   core: 0.55
   rim: 0.22
@@ -36,10 +32,10 @@ MonoBehaviour:
   foundOutS: 2.5
   cutDay: 0.6
   cutNight: 0.6
-  airDay: 0.1
+  airDay: 0.03
   airNight: 0.12
   airBlizzard: 0.55
-  airBlizzardNear: 0.18
+  airBlizzardNear: 0.12
   shaftDay: 0.6
   shaftNight: 0.5
   shaftMinDeg: 1.8
@@ -48,7 +44,12 @@ MonoBehaviour:
   airUpM: 2500
   lockInS: 1
   lockOutS: 1
-  turnOrange: 0
-  turnS: 0.8
-  turnSound: wave_cue_horn_01
-  turnVolume: 1
+  snowRelief: 0.12
+  blocker: 1
+  blockS: 0.4
+  roofM: 30
+  autoLock: 0
+  autoInS: 0.3
+  autoShare: 0.7
+  autoOutS: 3
+  followMps: 3.2
