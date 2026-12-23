@@ -93,7 +93,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 while (lost == l0 && Time.time - walkT < 20f) { if (T.Camera) T.Camera.Yaw = yawIn; Keep(); yield return null; }
                 yield return Wait(0.8f); In5.Hold(Key.W, false); float wLost = g.Wanted;
                 Check22(lost == l0 + 1 && g.LostBy == "something solid came between", $"he walked behind {what}: lost after {Time.time - walkT - 0.8f:0.0} s ({g.LostBy})");
-                yield return Wait(1.5f); Shot("5_lost_behind_cover", (pt.position + g.LandAt) * 0.5f + Quaternion.Euler(0f, 90f, 0f) * toEye * (14f + Vector3.Distance(pt.position, g.LandAt)) + Vector3.up * 6f, (pt.position + g.LandAt) * 0.5f + Vector3.up * 1f, "FORCED: the beat was given by hand (no core here), the hour is the crash night. He is behind cover: the pool waits on the spot it lost him");
+                yield return Wait(1.5f); Shot("5_lost_behind_cover", (pt.position + g.LandAt) * 0.5f + Quaternion.Euler(0f, 90f, 0f) * toEye * (14f + Vector3.Distance(pt.position, g.LandAt)) + Vector3.up * 6f, (pt.position + g.LandAt) * 0.5f + Vector3.up * 1f, "FORCED: the beat was given by hand (no core here), the hour is the crash night. He is behind cover: the light is out (it goes out whole while something hides him); the gaze waits on the spot it lost him");
                 yield return Until(() => g.State == GazeState.Searching, 10f); yield return Wait(3f);
                 Shot("6_searching_wide", Behind(pt.position, 10f, 4f), pt.position + Vector3.up * 2f + toEye * 30f, "FORCED: the beat was given by hand (no core here), the hour is the crash night. It searches wide round the lost spot; he hides");
                 bool again = false; float tf = Time.time; while (g.Found && Time.time - tf < 90f) { again |= g.State == GazeState.Locked; Keep(); yield return null; }
@@ -161,12 +161,20 @@ namespace GE.Survival.CrashWatch.EditorTools
             { var rc = RaidClock.I; yield return Until(() => rc && rc.Wave >= 2, 30f); float w2 = rc && rc.Wave >= 2 ? rc.WaveTimes[1] - rc.WaveTimes[0] : -1f;
               Check22(rc && rc.Running && rc.Wave >= 2 && Mathf.Abs(w2 - 22f) < 0.5f && rc.WaveSizes[1] == 3, $"the fire is out and the raid goes on: wave 2 ({(rc && rc.Wave >= 2 ? rc.WaveSizes[1] : 0)} machines) came {w2:0.0} s after wave 1 (Systems: 22)");
               float n0 = rc.NextWaveS; bool fl = g.Blind(); yield return Wait(0.2f); float n1 = rc.NextWaveS;
-              Check22(fl && n1 - n0 > S.blindS - 1f, $"a flash: the next wave was {n0:0.0} s off and is now {n1:0.0} s off (held for the {S.blindS:0} s blind time)"); }
+              Check22(fl && n1 - n0 > S.blindS - 1f, $"a flash: the next wave was {n0:0.0} s off and is now {n1:0.0} s off (held for the {S.blindS:0} s blind time)");
+              int k0 = rc.Wave; float tfl = Time.time - 0.2f; yield return Until(() => rc.Wave > k0, 60f); float came = Time.time - tfl;
+              Check22(rc.Wave == k0 + 1 && Mathf.Abs(came - (n0 + S.blindS)) < 1f && g.Found, $"the wave after the flash really came late: wave {k0 + 1} was {n0:0.0} s off at the flash and came {came:0.0} s after it (the {S.blindS:0} s hold); he is still found ({g.State})"); }
             // free, then: the fire out before it settles
             g.LetGo(); yield return null; Check22(RaidClock.I && !RaidClock.I.Running, "free: the raid clock stopped (the living machines stay)"); yield return Until(() => g.State == GazeState.Wandering, 60f); int f0 = found; tk = calls.Taken; B.GateLit = 1; yield return Until(() => calls.Taken > tk, 60f);
             bool called2 = calls.Taken == tk + 1; yield return Until(() => g.State == GazeState.Holding, 60f); yield return Wait(1.5f); B.GateLit = 0; yield return Wait(0.5f); bool back = g.State == GazeState.Returning || g.State == GazeState.Wandering;
             yield return Until(() => g.State == GazeState.Wandering, 60f); yield return Wait(S.settleS + 1f);
             Check22(called2 && back && calls.TakenBack == 1 && found == f0 && g.Free, "lit again: the next beat called it; the fire out 1.5 s into the hold: the call is taken back and he is never found");
+            {   // free, then found again by the same sleeper: the raid goes on where it stopped
+                var rc = RaidClock.I; int w0 = rc ? rc.Wave : -1; B.GateLit = 1; yield return Until(() => g.Found, 90f); bool run = rc && rc.Running && rc.Source == B; int wNow = rc ? rc.Wave : -1; float nx = rc ? rc.NextWaveS : -1f; float tf = Time.time;
+                yield return Until(() => rc && rc.Wave > w0, 40f);
+                Check22(g.Found && run && wNow == w0 && rc.Wave == w0 + 1, $"free, then found again by the same sleeper: the clock runs again from wave {w0} (not from wave 1); wave {w0 + 1} was {nx:0.0} s off at found and came {Time.time - tf:0.0} s after it, {(rc && rc.Wave > w0 ? rc.WaveSizes[w0] : 0)} machines");
+                g.LetGo(); yield return null;
+            }
             Say($"      beats {calls.Beats}: called {calls.Taken}, did nothing {calls.Unheard}, silent {calls.Silent}, taken back {calls.TakenBack}; machines alive {rig.Alive} (the raid clock sent them; a beat itself makes none)");
             Say($"RESULT cw26 the siege field: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
         }

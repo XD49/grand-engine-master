@@ -1,0 +1,14 @@
+=== ART-CRASH-FIX, seed 2: the hour is SET to 12:00, the weather is the game's own (Snowfall, wind 1.2 m/s) ===
+  HULL_Nose: 44.1 m2 under its roof; the floor was found under 17.5 m2 of that; it lies 26 cm under the snow on average; it stands OVER the snow on 5.6 m2 (highest 35 cm over, at 37.1, -102.7)
+  ok   HULL_Nose: the hull floor is there under the roof
+  HULL_Mid: 69.4 m2 under its roof; the floor was found under 19.1 m2 of that; it lies 33 cm under the snow on average; it stands OVER the snow on 5.1 m2 (highest 35 cm over, at 21.7, -130.4)
+  ok   HULL_Mid: the hull floor is there under the roof
+  HULL_Tail: 43.7 m2 under its roof; the floor was found under 28.3 m2 of that; it lies -3 cm under the snow on average; it stands OVER the snow on 16.3 m2 (highest 35 cm over, at 12.2, -172.3)
+  ok   HULL_Tail: the hull floor is there under the roof
+  snow banks: 17 in the model, 1 with a collider (the others are look only)
+  ok   a line from above hits every solid bank (1 of 1)
+  ok   a shot from outside, 8 ways round at half height, hits the bank (8 of 8; a miss can be a line past a thin end)
+  ok   a body let fall from 3 m over BERM_NoseBank lands on it (it stops on the bank; its top is -1.4 m over the snow beside it)
+      he was set on its top with the bot's own placing and is 201 cm under the top after 2 s (the placing puts him on the snow, so this may be the bot and not the bank)
+  NOT done by the bot: walking up a bank and climbing it by the keys
+RESULT cw27 seed 2: PASS

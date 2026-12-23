@@ -39,3 +39,13 @@
 
 ## The seed 3 line that failed twice
 The cause is found, and it was my bot. The wait for "turned away" had slipped behind a comment mark. The line was then read 0.3 s after the fire went out, in the middle of the turn back. The game was right each time. Fixed; seeds 1 to 3 pass.
+
+## Added after the Checker's notes on 1cf7b34f5
+1. Gap 2 above is WRONG as written. The game caps one frame at 0.33 s, so 3.8 s in "turning" was at least 12 frames, not one long frame. The cause is open. The log now prints the angle at the start of each turn and the frame. Three runs since then all turned 1.0 degree in 3 to 4 frames.
+2. Seed 3 after the bot fix: the run gave the same fact file as the one in 96fa37a13, so git shows no change.
+3. New line: the wave after the flash really came late. Wave 4 was 14.0 s off at the flash and came 24.0 s after it. He was still found.
+4. New line: free, then found again by the same sleeper. The clock ran on from wave 4, not from wave 1. Wave 5 came 15.0 s after found, 10 machines.
+5. True as you read it: the Insert key gives no sleeper, so a raid started that way begins at wave 1 each time. It is a test key only.
+6. The flash numbers in the table came from an earlier run. The fact file is right: 14.0 to 23.8 s.
+7. Still 5 again shows no pool. Coder 2's light goes out whole while something hides him from the eye, so there is no pool to show while he is behind cover. The caption was wrong, not the camera. The still now shows him hidden with the light out.
+8. The stills' captions are in `reports/world/crash-watcher/stills_gaze_hull.txt`. Stills 2 to 6 say FORCED.

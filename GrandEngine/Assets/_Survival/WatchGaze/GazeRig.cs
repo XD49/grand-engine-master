@@ -173,7 +173,7 @@ namespace GE.Survival.WatchGaze
         // the gaze swings toward a place at its turn speed; true: it is there
         bool Turn(Vector3 eye, Vector3 to, float dt)
         {
-            if (turnT != stateT) { turnT = stateT; dir = (LandAt - eye).normalized; } // the way it looks is kept through the turn: the landing point on rough ground does not steer it
+            if (turnT != stateT) { turnT = stateT; dir = (LandAt - eye).normalized; Debug.Log($"WATCHGAZE the turn starts: {Vector3.Angle(dir, (to - eye).normalized):0.0} degrees to go at {S.turnDegS:0} a second; it lands at {LandAt}, the slow search at {Host.WanderAt}, called to {to}"); } // the way it looks is kept through the turn: the landing point on rough ground does not steer it
             var b = (to - eye).normalized; float left = Vector3.Angle(dir, b), step = S.turnDegS * dt;
             if (left <= step) { LandAt = to; return true; }
             dir = Vector3.RotateTowards(dir, b, step * Mathf.Deg2Rad, 0f);
