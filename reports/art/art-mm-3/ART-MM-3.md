@@ -1,5 +1,17 @@
 # ART-MM-3: wood and stone walls beside the steel one
 
+## Update 12-24: both walls complete, at 64 px per metre
+
+Sheets: `ART-MM-3_5_Wood_Wall_Complete.png` and `ART-MM-3_6_Stone_Wall_Complete.png`, cons at the top of each.
+
+- **No new model or texture in this update.** The pieces were delivered in ART-MM-4 (`5e6a2fc08`). These two pages show them per wall, with the cons on the page.
+- Not in Unity yet.
+- Wood has its own round log column with rope, a top rail and slanted braces.
+- Stone has its own block column and a row of cap stones on top. It has no slanted brace; that is my choice, because a dry stone wall has none.
+- How to place the pieces: `reports/art/art-mm-4/ART-MM-4.md`, "For the coder". Use the `Grid` textures there, not the 80 px ones below.
+
+Everything below is the first delivery, at 80 px per metre.
+
 Sheets: `ART-MM-3_1_Wood_Stone_Steel.png` (all three side by side), `_2_Wood.png`, `_3_Stone.png`, `_4_Game_Day_Estimate.png`.
 
 ## Cons and gaps
