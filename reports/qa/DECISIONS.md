@@ -169,7 +169,7 @@ I read the newest files in full. For older files I read the description and the 
 
 ## Open: do not treat as decided
 
-- How the state signs sit at the top, their order, and whether small countdowns can be read (UI-TOP-3).
+- How the state signs sit at the top, their order, how thick the wanted line is, and whether a line replaces the countdown he chose on 23 Dec (UI-TOP-3).
 - Which states get a sign, and four questions on them (SYS-STATE-1).
 - Whether edge parts other than the item bar also stand on the edges. The Lead's reading, shown for his check.
 - The Watcher: "free only when wanted has run down", in one sentence.

@@ -1,5 +1,16 @@
 # Check: UI-TOP-3, a thicker wanted line and all states at the top
 
+## Second pass, `900bc8943`
+
+**PASS.** It can go to the director. Nine of the ten notes are fixed. The tenth, the weak line by day, is named with all its numbers and left open.
+
+Checked: the changed lines of the page and the script, sheets 3, 4 and 6 whole, the new order picture on sheet 2, and the script's `check` again. The table on the page matches it.
+
+- **Still open: by day the wanted line stays under the page's own aim of 3 to 1.** It is 1.75 at the edge when wanted is 100. The page says a fix would weaken the halo he liked, so that is his choice. It is in the text, but not among the four questions.
+- **One new slip on sheet 3.** The open pack lists "Too heavy: over 500", while the pack below it reads 196 of 500.
+
+## First pass, `da114a80c`
+
 **PASS WITH NOTES.** It follows his two picks and his order to move all states up. Fix notes 1 to 4 before he sees it.
 
 Checked: main `da114a80c`: the page, all seven sheets, and the day, night and blizzard screens at full size. Dusk was seen on sheet 6 only. The script's `check` was run again. Nothing was seen moving.
