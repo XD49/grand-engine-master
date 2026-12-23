@@ -217,7 +217,7 @@ Both are the same Rare motor sled with 3 free slots, in made clothes, on coal, i
 - Guns fire by themselves only at home, never on a vehicle.
 - A wrecked mount leaves the gun unhurt.
 - Each mount costs a core.
-- An automatic turret needs burning fuel.
+- An automatic turret is loaded with fuel and stops when it runs out. Same fuels as the engines: logs poor, coal or better proper.
 
 Every other rule and number below is my proposal.
 
@@ -241,16 +241,23 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 | **Speed of fire** | Full | Manned: full. By itself: a quarter | Full |
 | **Recoil** | As today | No kick; the aim spreads half as much | Parked: like the turret. Moving: like the hand |
 | **Ammo** | His magazines | 3 of the same magazines, loaded by hand. Later from an ammo box beside it | 3 of the same magazines, loaded by hand |
-| **Power** | None | Manned: none. By itself: its own burning fuel | None |
+| **Power** | None | Manned: none. By itself: the fuel loaded in it | None |
 | **What it costs him** | One of two gun places | He stands still and cannot dodge | A free slot on the vehicle |
 
 - **Moving a gun takes a few seconds, anywhere.** The mount itself is only fitted at home.
 - **A gun in a mount does not count as one of his two.** It cannot follow him, so it is not a third gun in his hands.
 - **No gun heat.** Guns have none today, and I do not add it here.
-- **By itself, a turret runs only while it burns fuel.** It uses the engines' fuels: logs are poor, coal or better is proper (section 3b).
-  - **How this differs from my first idea:** a "fire close by" let one camp fire run every turret around it for free; now each turret has its own burner and tank.
-  - **Which I would build:** the burner, as the director worded it. A turret can then stand on a wall far from the fire, and each extra one costs fuel. The bad side is one more thing to feed. The Lead is confirming this reading.
-  - **My numbers:** one log runs it 4 game hours, one crate of coal 8, one can of oil 12. On logs it also turns slower (70%). It burns only while switched on. A held turret needs no fuel.
+- **An automatic turret is loaded with fuel, and stops when it runs out.** Decided by the director, 12-23: "I meant fuel in the turret." Its fuels are the engines' (section 3b): logs are poor, coal or better is proper. A fire close by does not power it.
+  - **Cons:** it is one more thing to feed, and it can go out in the middle of a raid. Each extra turret costs more fuel.
+  - **First burn rates, my proposal, to tune in play:**
+
+| One load | Burns | Real time | Loads for a 10-hour night | Turns |
+|---|---|---|---|---|
+| **Logs** | 1 in 4 game hours | 3 min 20 s | 2.5 | 70% speed |
+| **Coal** (a crate) | 1 in 8 game hours | 6 min 40 s | 1.25 | Full speed |
+| **Oil** (a can) | 1 in 12 game hours | 10 min | 0.8 | Full speed |
+
+  - Also my proposal: it holds 2 loads, burns only while switched on, and needs no fuel when a player holds it.
 - **By itself, a rifle turret** does about 22 damage a second. It kills one swarm body (40 health) in about 2 s. Ten magazines last it a little over 3 minutes.
 
 ### What does not move freely, and why
@@ -270,7 +277,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 | A better turret is an upgrade | There are now two things to improve | Better gun, or better mount. "Bigger gun" (stage 4) is a machine gun or launcher in the same mount |
 | Loaded with pistol clips | Each gun has its own magazines | The magazines of the gun inside. Stage 1 stays loaded by hand |
 | Belt-fed clips (stage 3) | There are no belts now; the ammo box came later (12-20) | An ammo box beside the mount. Belts can come with automation |
-| Works only in the warm area; freezes outside | That warm area came from the Engine, which is gone | By itself it burns its own fuel. Fuel out, turret stops. It can stand anywhere at home |
+| Works only in the warm area; freezes outside | That warm area came from the Engine, which is gone | By itself it burns the fuel loaded in it. Fuel out, turret stops. It can stand anywhere at home |
 | Slow to turn, slow to fire, "not that good" | Fixed 1 shot a second would make every gun the same | A quarter of the gun's own speed (decided; tune in play) |
 | Price 24 iron bars + 12 scrap, after raid 2 (never confirmed) | No iron bars now; cores open machines | One core (decided), plus metal and components |
 | Expensive, "we can only afford one" | A cheap mount and spare guns would break this | The core keeps it rare |
@@ -363,7 +370,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 - Guns fire by themselves only at home, never on a vehicle.
 - A wrecked mount leaves the gun unhurt.
 - Each mount costs a core.
-- An automatic turret needs burning fuel. (I read this as its own burner and tank. The Lead is confirming.)
+- An automatic turret is loaded with fuel and stops when it runs out. Same fuels as the engines: logs poor, coal or better proper.
 
 ### Asked, no answer yet
 
@@ -403,6 +410,6 @@ These are my rules. None is approved, wherever they stand on this page.
 | 19 | What a mount changes: aim, reach, recoil, magazines | 4b |
 | 20 | The other changes to the turret ladder and the answers to the weapon clashes | 4b |
 | 21 | If he picks the monorail: its slopes, speed, pylon cost, hoist, and that machines go for the pylons when players ride | 3c |
-| 22 | Turret fuel: hours per load, slower turning on logs, no fuel when held | 4b |
+| 22 | Turret fuel: burn time per load, 2 loads at most, slower turning on logs, no fuel when held | 4b |
 
 **Most worth asking first:** 1, 7 and 10. They shape everything after them. The rest can wait until he has driven a grey sled.

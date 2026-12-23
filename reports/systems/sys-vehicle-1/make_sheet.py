@@ -72,7 +72,7 @@ def vgun(x,y): msled(x,y+12); L([(x+70,y+52),(x+70,y+34)],8,GREY); gun(x+42,y+20
 T(40,y,"One gun, three places",38,WARM,True); y+=52
 y=P(40,y,"Decided: the same gun moves between all three. Aim and recoil are proposals.",28,1000,DIM)+10
 for fn,h,ls in ((man,"In his hands",("Full speed. Two guns at most.",)),
-(tur,"Turret at home",("Held by a player: full speed, no kick.","By itself: a quarter speed, turns slowly, and runs only while it burns fuel.")),
+(tur,"Turret at home",("Held by a player: full speed, no kick.","By itself: a quarter speed, turns slowly, and runs on fuel loaded in it.")),
 (vgun,"On a vehicle",("The driver shoots straight ahead, a passenger all round.","It never fires by itself."))):
     R(30,y,1050,y+186,TILE); fn(56,y+38); T(310,y+12,h,32,INK,True); q=y+58
     for t in ls: q=P(310,q,t,27,710)+4
@@ -104,7 +104,7 @@ for h,t in (("Hauling","Today the sledge takes only logs. It must take any heavy
     R(30,y,1050,y+106,TILE); T(56,y+32,h,32,COLD,True); P(250,y+18,t,27,780); y+=118
 y=P(40,y+4,"Before all that: a plain grey sled to drive in the real world. Does the map feel right at that speed?",28,1000,INK,True)+24
 T(40,y,"Decided",38,WARM,True); y+=56
-for t in ("First engine vehicle after the second base.","Logs work, but coal or better is the real fuel.","Modules never add speed.","A broken vehicle waits where it stopped.","Sleep in the crawler, but no crafting in it.","A turret by itself: a quarter speed. Held: full speed.","No gun fires by itself on a vehicle.","A wrecked mount leaves the gun unhurt.","Each mount costs a core.","An automatic turret needs burning fuel."): W2(52,y+20,5,WARM); T(76,y,t,28); y+=44
+for t in ("First engine vehicle after the second base.","Logs work, but coal or better is the real fuel.","Modules never add speed.","A broken vehicle waits where it stopped.","Sleep in the crawler, but no crafting in it.","A turret by itself: a quarter speed. Held: full speed.","No gun fires by itself on a vehicle.","A wrecked mount leaves the gun unhurt.","Each mount costs a core.","An automatic turret is loaded with fuel, and stops without it."): W2(52,y+20,5,WARM); T(76,y,t,28); y+=44
 y+=22
 T(40,y,"Still to decide",38,WARM,True); y+=56
 for q,a in (("9. A hanging monorail instead of the ground train?","Yes. Only it climbs the mountain."),):
