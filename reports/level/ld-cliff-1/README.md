@@ -117,4 +117,6 @@ This was worked out with the second line alone. Both lines together were not run
 2. **May a walk round take 40 minutes or more, if a hand way is near?** My pick: yes, if the white steps can be seen from far. If not, I add a fourth gate.
 3. **Should the second line refuse bare hands completely?** My pick: yes. Then climbing gear is a big moment.
 
+**After Art's cliff kit (24 Dec):** five changes and the answer on a 4th gate are in LD-CLIFF-2.
+
 Scripts: `tools/level/ld_gen2/cliff.py` (the rule), `cliff_more.py`, `cliff_coal.py` (coal on foot), `cliff_draw.py`, `cliff_patch.py`, `cliff_still.py`, `cliff_still_label.py`.
