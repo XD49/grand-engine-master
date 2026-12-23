@@ -11,7 +11,9 @@ day = ld("day_3m_now"); mask = day[..., 0] > 1.7*day[..., 2]; px, py = hit(2.937
 def wall(state, rule):
     c, m, _, _ = plate(NEW, state, wx, wy, rule); c = c*(1-m[..., None]); q, m2, _, _ = post(NEW, state, np.where(px > 0, px-3, px+3), py, 0); q = q*(1-m2[..., None])
     return np.where(on[..., None], q, c)
-T = "D:/Game Dev/GE-raidfix/GrandEngine/Assets/_Survival/Loop/Grid/MatTrial/"; t = lambda n: np.asarray(Image.open(T+n).convert("RGBA"), float)/255
+import io, subprocess                                                    # the plate the stills were taken with, from that commit: the working copy has been replaced by newer pictures since
+GIT = ["git", "-C", "D:/Game Dev/GE-raidfix"]; run = lambda *c, i=None: subprocess.run(GIT+list(c), input=i, capture_output=True, check=True).stdout
+t = lambda n: np.asarray(Image.open(io.BytesIO(run("lfs", "smudge", i=run("show", "c4c982b62:GrandEngine/Assets/_Survival/Loop/Grid/MatTrial/"+n)))).convert("RGBA"), float)/255
 old = lin(take(t("Plate_Dry_colour.png")[..., :3], wx/1.6, wy/1.6))*(1-take(t("Plate_Dry_mask.png")[..., :3], wx/1.6, wy/1.6)[..., :1]); part = np.zeros((H, W), bool); part[220:480, 420:980] = True
 def rel(light, alb, x=1.):                                             # light from the green channel (brown paint tells little about blue); the small rest, shine and tint, comes from the coder's real dry plate
     n = ld(light+"_3m_now"); k = (n/BROWN)[..., 1:2]; rest = ld(light+"_3m_dry")[part].mean(0)-(k*old)[part].mean(0); return np.where(mask[..., None], (k*alb+rest)*x, n)
