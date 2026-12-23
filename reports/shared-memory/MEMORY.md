@@ -193,3 +193,4 @@
 - [Climb play verdict 12-22](climb-play-verdict-12-22.md) — low climbs too slow, crawl removed, jump on Space; 12-23: jump height kept, more air time first; shake down by 1/3
 - [Metal look = Frontier v01 pictures](military-painted-metal.md) — 12-23: target look is his Frontier v01 mood pictures (dark frosted steel, warm light); Metal Slug idea withdrawn
 - [UI picks: stamina 1A, ammo 2A](ui-ammo-and-stamina-picks.md) — 12-23: stamina line beside him; ammo on belt + aim point, his idea: glowing line on magazines; design round UI-AMMO-2 first
+- [Wreck finds decisions](wreck-finds-decisions.md) — 12-23: coat worn at once (+3), flare lure yes, no hunger bar, food = warmth + stamina but unlike Valheim (OPEN, SYS-FOOD-1), scarf/gloves/goggles cut
