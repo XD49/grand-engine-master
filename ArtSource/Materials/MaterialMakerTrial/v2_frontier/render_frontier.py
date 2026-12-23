@@ -2,7 +2,7 @@
 import bpy, sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__)); MM = HERE; S1 = HERE+"/../../../Props/CrashField/v02_stage1/render_crashfield_s1.py"
 src = open(S1).read().split("for n in NAMES:")[0]; __file__ = S1; exec(src); HERE = MM
-PROP = NAMES[0]; TALL = "Standing" in PROP; fam = "CF_Locker_Standing" if TALL else "CF_AmmoCase"; o = bpy.data.objects[PROP]; snowmat = bpy.data.materials["snow"]
+PROP = NAMES[0]; TALL = "Standing" in PROP; fam = "CF_Locker_Standing" if "Locker" in PROP else "CF_AmmoCase"; o = bpy.data.objects[PROP]; snowmat = bpy.data.materials["snow"]
 for g in G.values(): g.hide_render = True
 wall.hide_render = True; o.hide_render = False; o.location = (0, 0, 0); me = o.data; cur = me.materials[0]; atlas = me.uv_layers[0].name
 FOG = []

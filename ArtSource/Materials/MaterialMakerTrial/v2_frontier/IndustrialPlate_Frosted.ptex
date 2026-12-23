@@ -120,7 +120,7 @@
     "longdesc": "Plates, post, bars and bolts",
     "code": "",
     "instance": "",
-    "global": "\nfloat fr_per(float a) { return abs(fract(a+0.5)-0.5); }\nfloat fr_right(vec2 u) { return step(0.55, u.x); }\nfloat fr_post(vec2 u) { return fr_per(u.x)-0.034; }\nfloat fr_bar(vec2 u) { float d = fr_per(u.y)-0.021; return u.x > 0.55 ? min(d, abs(u.y-0.62)-0.021) : d; }\nfloat fr_seam(vec2 u) { float d = abs(u.x-0.55); return u.x < 0.55 ? min(d, abs(u.y-0.40)) : d; }\nfloat fr_bolt(vec2 u) {\n\tfloat y8 = (fract(u.y*8.0)-0.5)/8.0; float x8 = (fract(u.x*8.0)-0.5)/8.0;\n\tfloat d = min(length(vec2(fr_per(u.x), y8)), length(vec2(u.x-0.583, y8)));\n\td = min(d, length(vec2(x8, fr_per(u.y)))); if (u.x > 0.55) d = min(d, length(vec2(x8, u.y-0.62))); else d = min(d, length(vec2(x8, u.y-0.433)));\n\treturn d-0.0115; }\nfloat fr_raised(vec2 u) { u = fract(u); float h = 0.17*smoothstep(0.004, -0.004, fr_bar(u)); h = max(h, 0.24*smoothstep(0.004, -0.004, fr_post(u))); return h+0.26*sqrt(clamp(-fr_bolt(u)/0.0115, 0.0, 1.0)); }\nfloat fr_h(vec2 u) { u = fract(u); float h = 0.45+fr_raised(u); float cover = max(step(fr_bar(u), 0.0), step(fr_post(u), 0.0)); return h-0.30*(1.0-cover)*smoothstep(0.0085, 0.003, fr_seam(u)); }\nfloat fr_edge(vec2 u) { float d = min(min(abs(fr_post(u)), abs(fr_bar(u))), min(fr_seam(u)-0.007, max(fr_bolt(u), 0.0)+0.003)); return 1.0-clamp(d/0.035, 0.0, 1.0); }\nfloat fr_hollow(vec2 u) { float d = min(max(fr_post(u), 0.0)+step(fr_post(u), 0.0), max(fr_bar(u), 0.0)+step(fr_bar(u), 0.0)); d = min(d, fr_seam(u)); d = min(d, abs(fr_bolt(u)-0.003)*1.5); return 1.0-clamp(d/0.030, 0.0, 1.0); }\nfloat fr_below(vec2 u) { float t = u.y; if (u.x > 0.55 && u.y > 0.62) t = u.y-0.62; if (u.x < 0.55 && u.y > 0.40) t = min(t, u.y-0.40+0.10); return 1.0-clamp(t/0.42, 0.0, 1.0); }\nfloat fr_ledge(vec2 u) { float t = fr_per(u.y+0.021); float up = fract(-u.y-0.021+0.5)-0.5; if (u.x > 0.55 && abs(u.y-0.60) < abs(up)) up = 0.599-u.y; return up < -0.008 ? 0.0 : (1.0-clamp(up/0.05, 0.0, 1.0)); }\nfloat fr_drift(vec2 u) { float up = 1.0-u.y; if (u.x > 0.55 && u.y < 0.60) up = 0.60-u.y; return 1.0-clamp(up/0.30, 0.0, 1.0); }\nfloat fr_corner(vec2 u) { float d = max(fr_post(u), 0.0)+step(fr_post(u), 0.0); d = min(d, fr_seam(u)); return 1.0-clamp(d/0.045, 0.0, 1.0); }\n",
+    "global": "\nfloat fr_per(float a) { return abs(fract(a+0.5)-0.5); }\nfloat fr_right(vec2 u) { return step(0.55, u.x); }\nfloat fr_post(vec2 u) { return fr_per(u.x)-0.034; }\nfloat fr_bar(vec2 u) { float d = fr_per(u.y)-0.021; return u.x > 0.55 ? min(d, abs(u.y-0.62)-0.021) : d; }\nfloat fr_seam(vec2 u) { float d = abs(u.x-0.55); return u.x < 0.55 ? min(d, abs(u.y-0.40)) : d; }\nfloat fr_bolt(vec2 u) {\n\tfloat y8 = (fract(u.y*8.0)-0.5)/8.0; float x8 = (fract(u.x*8.0)-0.5)/8.0;\n\tfloat d = min(length(vec2(fr_per(u.x), y8)), length(vec2(u.x-0.583, y8)));\n\td = min(d, length(vec2(x8, fr_per(u.y)))); if (u.x > 0.55) d = min(d, length(vec2(x8, u.y-0.62))); else d = min(d, length(vec2(x8, u.y-0.433)));\n\treturn d-0.0115; }\nfloat fr_raised(vec2 u) { u = fract(u); float h = 0.17*smoothstep(0.004, -0.004, fr_bar(u)); h = max(h, 0.24*smoothstep(0.004, -0.004, fr_post(u))); return h+0.26*sqrt(clamp(-fr_bolt(u)/0.0115, 0.0, 1.0)); }\nfloat fr_h(vec2 u) { u = fract(u); float h = 0.45+fr_raised(u); float cover = max(step(fr_bar(u), 0.0), step(fr_post(u), 0.0)); return h-0.30*(1.0-cover)*smoothstep(0.0085, 0.003, fr_seam(u)); }\nfloat fr_edge(vec2 u) { float d = min(min(abs(fr_post(u)), abs(fr_bar(u))), min(fr_seam(u)-0.007, max(fr_bolt(u), 0.0)+0.003)); return 1.0-clamp(d/0.035, 0.0, 1.0); }\nfloat fr_hollow(vec2 u) { float d = min(max(fr_post(u), 0.0)+step(fr_post(u), 0.0), max(fr_bar(u), 0.0)+step(fr_bar(u), 0.0)); d = min(d, fr_seam(u)); d = min(d, abs(fr_bolt(u)-0.003)*1.5); return 1.0-clamp(d/0.030, 0.0, 1.0); }\nfloat fr_below(vec2 u) { float t = u.y; if (u.x > 0.55 && u.y > 0.62) t = u.y-0.62; if (u.x < 0.55 && u.y > 0.40) t = min(t, u.y-0.40+0.10); return 1.0-clamp(t/0.42, 0.0, 1.0); }\nfloat fr_ledge(vec2 u) { float t = fr_per(u.y+0.021); float up = fract(-u.y-0.021+0.5)-0.5; if (u.x > 0.55 && abs(u.y-0.60) < abs(up)) up = 0.599-u.y; return up < -0.008 ? 0.0 : (1.0-clamp(up/0.05, 0.0, 1.0)); }\nfloat fr_tone(vec2 u) { if (fr_post(u) < 0.0 || fr_bar(u) < 0.0) return 0.35; if (u.x > 0.55) return u.y < 0.62 ? 0.56 : 0.46; return u.y < 0.40 ? 0.44 : 0.66; }\nfloat fr_drift(vec2 u) { float up = 1.0-u.y; if (u.x > 0.55 && u.y < 0.60) up = 0.60-u.y; return 1.0-clamp(up/0.30, 0.0, 1.0); }\nfloat fr_corner(vec2 u) { float d = max(fr_post(u), 0.0)+step(fr_post(u), 0.0); d = min(d, fr_seam(u)); return 1.0-clamp(d/0.045, 0.0, 1.0); }\n",
     "parameters": [],
     "inputs": [
      {
@@ -186,6 +186,12 @@
       "f": "mix(0.20, fr_drift(fract($uv)), $fr($uv))",
       "shortdesc": "Drift",
       "longdesc": "Drift"
+     },
+     {
+      "type": "f",
+      "f": "mix(0.50, fr_tone(fract($uv)), $fr($uv))",
+      "shortdesc": "Tone",
+      "longdesc": "Tone"
      }
     ]
    }
@@ -347,16 +353,16 @@
      "points": [
       {
        "pos": 0.32,
-       "r": 0.225,
-       "g": 0.235,
-       "b": 0.25,
+       "r": 0.195,
+       "g": 0.205,
+       "b": 0.22,
        "a": 1
       },
       {
        "pos": 0.68,
-       "r": 0.315,
-       "g": 0.325,
-       "b": 0.34,
+       "r": 0.3,
+       "g": 0.31,
+       "b": 0.325,
        "a": 1
       }
      ]
@@ -586,16 +592,16 @@
      "points": [
       {
        "pos": 0.32,
-       "r": 0.345,
-       "g": 0.355,
-       "b": 0.34,
+       "r": 0.375,
+       "g": 0.386,
+       "b": 0.372,
        "a": 1
       },
       {
        "pos": 0.68,
-       "r": 0.43,
-       "g": 0.435,
-       "b": 0.41,
+       "r": 0.535,
+       "g": 0.54,
+       "b": 0.512,
        "a": 1
       }
      ]
@@ -786,7 +792,7 @@
    },
    "parameters": {
     "blend_type": 0,
-    "amount": 0.62
+    "amount": 0.88
    },
    "seed_int": 0,
    "seed": 0
@@ -1369,7 +1375,7 @@
    },
    "parameters": {
     "blend_type": 0,
-    "amount": 0.45
+    "amount": 0.75
    },
    "seed_int": 0,
    "seed": 0
@@ -1611,6 +1617,52 @@
    "seed": 0
   },
   {
+   "name": "tone",
+   "type": "colorize",
+   "node_position": {
+    "x": 660,
+    "y": 3600
+   },
+   "parameters": {
+    "gradient": {
+     "type": "Gradient",
+     "interpolation": 1,
+     "points": [
+      {
+       "pos": 0.0,
+       "r": 0.5,
+       "g": 0.5,
+       "b": 0.5,
+       "a": 1
+      },
+      {
+       "pos": 1.0,
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 1
+      }
+     ]
+    }
+   },
+   "seed_int": 0,
+   "seed": 0
+  },
+  {
+   "name": "c6b",
+   "type": "blend",
+   "node_position": {
+    "x": 4290,
+    "y": 240
+   },
+   "parameters": {
+    "blend_type": 2,
+    "amount": 1
+   },
+   "seed_int": 0,
+   "seed": 0
+  },
+  {
    "name": "frost_col",
    "type": "colorize",
    "node_position": {
@@ -1646,7 +1698,7 @@
    "name": "c7",
    "type": "blend",
    "node_position": {
-    "x": 4290,
+    "x": 4620,
     "y": 240
    },
    "parameters": {
@@ -1661,7 +1713,7 @@
    "type": "math",
    "node_position": {
     "x": 660,
-    "y": 3600
+    "y": 3840
    },
    "parameters": {
     "op": 2,
@@ -1803,7 +1855,7 @@
    "type": "tones_step",
    "node_position": {
     "x": 660,
-    "y": 3840
+    "y": 4080
    },
    "parameters": {
     "value": 0.06,
@@ -1846,47 +1898,16 @@
    "seed": 0
   },
   {
-   "name": "snow_col",
-   "type": "colorize",
+   "name": "save_snowledge",
+   "type": "export",
    "node_position": {
-    "x": 330,
-    "y": 8640
+    "x": 2640,
+    "y": 720
    },
    "parameters": {
-    "gradient": {
-     "type": "Gradient",
-     "interpolation": 1,
-     "points": [
-      {
-       "pos": 0.3,
-       "r": 0.7,
-       "g": 0.735,
-       "b": 0.78,
-       "a": 1
-      },
-      {
-       "pos": 0.7,
-       "r": 0.82,
-       "g": 0.85,
-       "b": 0.885,
-       "a": 1
-      }
-     ]
-    }
-   },
-   "seed_int": 0,
-   "seed": 0
-  },
-  {
-   "name": "albedo",
-   "type": "blend",
-   "node_position": {
-    "x": 4620,
-    "y": 240
-   },
-   "parameters": {
-    "blend_type": 0,
-    "amount": 1
+    "size": 9,
+    "format": 0,
+    "suffix": "$project_snowledge"
    },
    "seed_int": 0,
    "seed": 0
@@ -1896,23 +1917,7 @@
    "type": "math",
    "node_position": {
     "x": 2640,
-    "y": 720
-   },
-   "parameters": {
-    "op": 14,
-    "default_in1": 0,
-    "default_in2": 0.0,
-    "clamp": false
-   },
-   "seed_int": 0,
-   "seed": 0
-  },
-  {
-   "name": "d2",
-   "type": "math",
-   "node_position": {
-    "x": 2970,
-    "y": 480
+    "y": 960
    },
    "parameters": {
     "op": 14,
@@ -1927,7 +1932,7 @@
    "name": "dull",
    "type": "math",
    "node_position": {
-    "x": 3300,
+    "x": 2970,
     "y": 480
    },
    "parameters": {
@@ -1944,7 +1949,7 @@
    "type": "colorize",
    "node_position": {
     "x": 330,
-    "y": 8880
+    "y": 8640
    },
    "parameters": {
     "gradient": {
@@ -1976,7 +1981,7 @@
    "type": "colorize",
    "node_position": {
     "x": 330,
-    "y": 9120
+    "y": 8880
    },
    "parameters": {
     "gradient": {
@@ -2022,7 +2027,7 @@
    "type": "colorize",
    "node_position": {
     "x": 330,
-    "y": 9360
+    "y": 9120
    },
    "parameters": {
     "gradient": {
@@ -2053,7 +2058,7 @@
    "name": "metal",
    "type": "blend",
    "node_position": {
-    "x": 3630,
+    "x": 3300,
     "y": 480
    },
    "parameters": {
@@ -2068,7 +2073,7 @@
    "type": "colorize",
    "node_position": {
     "x": 330,
-    "y": 9600
+    "y": 9360
    },
    "parameters": {
     "gradient": {
@@ -2077,16 +2082,16 @@
      "points": [
       {
        "pos": 0.3,
-       "r": 0.5,
-       "g": 0.5,
-       "b": 0.5,
+       "r": 0.44,
+       "g": 0.44,
+       "b": 0.44,
        "a": 1
       },
       {
        "pos": 0.7,
-       "r": 0.64,
-       "g": 0.64,
-       "b": 0.64,
+       "r": 0.66,
+       "g": 0.66,
+       "b": 0.66,
        "a": 1
       }
      ]
@@ -2100,7 +2105,7 @@
    "type": "colorize",
    "node_position": {
     "x": 330,
-    "y": 9840
+    "y": 9600
    },
    "parameters": {
     "gradient": {
@@ -2109,16 +2114,16 @@
      "points": [
       {
        "pos": 0.3,
-       "r": 0.4,
-       "g": 0.4,
-       "b": 0.4,
+       "r": 0.32,
+       "g": 0.32,
+       "b": 0.32,
        "a": 1
       },
       {
        "pos": 0.7,
-       "r": 0.54,
-       "g": 0.54,
-       "b": 0.54,
+       "r": 0.48,
+       "g": 0.48,
+       "b": 0.48,
        "a": 1
       }
      ]
@@ -2146,7 +2151,7 @@
    "type": "colorize",
    "node_position": {
     "x": 330,
-    "y": 10080
+    "y": 9840
    },
    "parameters": {
     "gradient": {
@@ -2177,7 +2182,7 @@
    "name": "rough",
    "type": "blend",
    "node_position": {
-    "x": 3630,
+    "x": 3300,
     "y": 720
    },
    "parameters": {
@@ -2188,11 +2193,11 @@
    "seed": 0
   },
   {
-   "name": "hh_w0",
+   "name": "h9_w0",
    "type": "math",
    "node_position": {
     "x": 660,
-    "y": 4080
+    "y": 4320
    },
    "parameters": {
     "op": 2,
@@ -2204,23 +2209,23 @@
    "seed": 0
   },
   {
-   "name": "hh_w1",
+   "name": "h9_w1",
    "type": "math",
    "node_position": {
     "x": 330,
-    "y": 10320
+    "y": 10080
    },
    "parameters": {
     "op": 2,
     "default_in1": 0,
-    "default_in2": 0.16,
+    "default_in2": 0.45,
     "clamp": false
    },
    "seed_int": 0,
    "seed": 0
   },
   {
-   "name": "hh_s1",
+   "name": "h9_s1",
    "type": "math",
    "node_position": {
     "x": 990,
@@ -2236,11 +2241,11 @@
    "seed": 0
   },
   {
-   "name": "hh_w2",
+   "name": "h9_w2",
    "type": "math",
    "node_position": {
     "x": 330,
-    "y": 10560
+    "y": 10320
    },
    "parameters": {
     "op": 2,
@@ -2252,7 +2257,7 @@
    "seed": 0
   },
   {
-   "name": "hh_s2",
+   "name": "h9_s2",
    "type": "math",
    "node_position": {
     "x": 1320,
@@ -2268,7 +2273,7 @@
    "seed": 0
   },
   {
-   "name": "hh_w3",
+   "name": "h9_w3",
    "type": "math",
    "node_position": {
     "x": 2310,
@@ -2277,50 +2282,18 @@
    "parameters": {
     "op": 2,
     "default_in1": 0,
-    "default_in2": 0.02,
+    "default_in2": 0.035,
     "clamp": false
    },
    "seed_int": 0,
    "seed": 0
   },
   {
-   "name": "hh_s3",
-   "type": "math",
-   "node_position": {
-    "x": 2640,
-    "y": 960
-   },
-   "parameters": {
-    "op": 0,
-    "default_in1": 0,
-    "default_in2": 0.0,
-    "clamp": false
-   },
-   "seed_int": 0,
-   "seed": 0
-  },
-  {
-   "name": "hs",
+   "name": "h9_s3",
    "type": "math",
    "node_position": {
     "x": 2640,
     "y": 1200
-   },
-   "parameters": {
-    "op": 2,
-    "default_in1": 0,
-    "default_in2": 0.16,
-    "clamp": false
-   },
-   "seed_int": 0,
-   "seed": 0
-  },
-  {
-   "name": "h9",
-   "type": "math",
-   "node_position": {
-    "x": 2970,
-    "y": 720
    },
    "parameters": {
     "op": 0,
@@ -2378,7 +2351,7 @@
    "type": "math",
    "node_position": {
     "x": 330,
-    "y": 10800
+    "y": 10560
    },
    "parameters": {
     "op": 0,
@@ -2415,7 +2388,7 @@
    "type": "math",
    "node_position": {
     "x": 660,
-    "y": 4320
+    "y": 4560
    },
    "parameters": {
     "op": 0,
@@ -2674,7 +2647,7 @@
    "type": "math",
    "node_position": {
     "x": 2970,
-    "y": 960
+    "y": 720
    },
    "parameters": {
     "op": 0,
@@ -2711,7 +2684,7 @@
    "type": "math",
    "node_position": {
     "x": 3300,
-    "y": 720
+    "y": 960
    },
    "parameters": {
     "op": 0,
@@ -2748,7 +2721,7 @@
    "type": "math",
    "node_position": {
     "x": 3630,
-    "y": 960
+    "y": 480
    },
    "parameters": {
     "op": 0,
@@ -2944,7 +2917,7 @@
    "type": "math",
    "node_position": {
     "x": 330,
-    "y": 11040
+    "y": 10800
    },
    "parameters": {
     "op": 2,
@@ -2960,7 +2933,7 @@
    "type": "math",
    "node_position": {
     "x": 330,
-    "y": 11280
+    "y": 11040
    },
    "parameters": {
     "op": 2,
@@ -2976,7 +2949,7 @@
    "type": "math",
    "node_position": {
     "x": 660,
-    "y": 4560
+    "y": 4800
    },
    "parameters": {
     "op": 0,
@@ -3064,7 +3037,7 @@
    "name": "save_metal",
    "type": "export",
    "node_position": {
-    "x": 3960,
+    "x": 3630,
     "y": 720
    },
    "parameters": {
@@ -3079,7 +3052,7 @@
    "name": "save_rough",
    "type": "export",
    "node_position": {
-    "x": 3960,
+    "x": 3630,
     "y": 960
    },
    "parameters": {
@@ -3894,6 +3867,24 @@
    "to_port": 1
   },
   {
+   "from": "plate",
+   "from_port": 9,
+   "to": "tone",
+   "to_port": 0
+  },
+  {
+   "from": "tone",
+   "from_port": 0,
+   "to": "c6b",
+   "to_port": 0
+  },
+  {
+   "from": "c6",
+   "from_port": 0,
+   "to": "c6b",
+   "to_port": 1
+  },
+  {
    "from": "grain",
    "from_port": 0,
    "to": "frost_col",
@@ -3906,7 +3897,7 @@
    "to_port": 0
   },
   {
-   "from": "c6",
+   "from": "c6b",
    "from_port": 0,
    "to": "c7",
    "to_port": 1
@@ -4020,28 +4011,10 @@
    "to_port": 1
   },
   {
-   "from": "grain",
-   "from_port": 0,
-   "to": "snow_col",
-   "to_port": 0
-  },
-  {
-   "from": "snow_col",
-   "from_port": 0,
-   "to": "albedo",
-   "to_port": 0
-  },
-  {
-   "from": "c7",
-   "from_port": 0,
-   "to": "albedo",
-   "to_port": 1
-  },
-  {
    "from": "snow",
    "from_port": 0,
-   "to": "albedo",
-   "to_port": 2
+   "to": "save_snowledge",
+   "to_port": 0
   },
   {
    "from": "rust",
@@ -4056,25 +4029,13 @@
    "to_port": 1
   },
   {
-   "from": "frost_seen",
-   "from_port": 0,
-   "to": "d2",
-   "to_port": 0
-  },
-  {
-   "from": "snow",
-   "from_port": 0,
-   "to": "d2",
-   "to_port": 1
-  },
-  {
    "from": "d1",
    "from_port": 0,
    "to": "dull",
    "to_port": 0
   },
   {
-   "from": "d2",
+   "from": "frost_seen",
    "from_port": 0,
    "to": "dull",
    "to_port": 1
@@ -4190,79 +4151,61 @@
   {
    "from": "plate",
    "from_port": 0,
-   "to": "hh_w0",
+   "to": "h9_w0",
    "to_port": 0
   },
   {
    "from": "wide",
    "from_port": 0,
-   "to": "hh_w1",
+   "to": "h9_w1",
    "to_port": 0
   },
   {
-   "from": "hh_w0",
+   "from": "h9_w0",
    "from_port": 0,
-   "to": "hh_s1",
+   "to": "h9_s1",
    "to_port": 0
   },
   {
-   "from": "hh_w1",
+   "from": "h9_w1",
    "from_port": 0,
-   "to": "hh_s1",
+   "to": "h9_s1",
    "to_port": 1
   },
   {
    "from": "grain",
    "from_port": 0,
-   "to": "hh_w2",
+   "to": "h9_w2",
    "to_port": 0
   },
   {
-   "from": "hh_s1",
+   "from": "h9_s1",
    "from_port": 0,
-   "to": "hh_s2",
+   "to": "h9_s2",
    "to_port": 0
   },
   {
-   "from": "hh_w2",
+   "from": "h9_w2",
    "from_port": 0,
-   "to": "hh_s2",
+   "to": "h9_s2",
    "to_port": 1
   },
   {
    "from": "paint_left",
    "from_port": 0,
-   "to": "hh_w3",
+   "to": "h9_w3",
    "to_port": 0
   },
   {
-   "from": "hh_s2",
+   "from": "h9_s2",
    "from_port": 0,
-   "to": "hh_s3",
+   "to": "h9_s3",
    "to_port": 0
   },
   {
-   "from": "hh_w3",
+   "from": "h9_w3",
    "from_port": 0,
-   "to": "hh_s3",
-   "to_port": 1
-  },
-  {
-   "from": "snow",
-   "from_port": 0,
-   "to": "hs",
-   "to_port": 0
-  },
-  {
-   "from": "hh_s3",
-   "from_port": 0,
-   "to": "h9",
-   "to_port": 0
-  },
-  {
-   "from": "hs",
-   "from_port": 0,
-   "to": "h9",
+   "to": "h9_s3",
    "to_port": 1
   },
   {
@@ -4452,7 +4395,7 @@
    "to_port": 0
   },
   {
-   "from": "h9",
+   "from": "h9_s3",
    "from_port": 0,
    "to": "height_out",
    "to_port": 0
@@ -4500,7 +4443,7 @@
    "to_port": 0
   },
   {
-   "from": "albedo",
+   "from": "c7",
    "from_port": 0,
    "to": "Material",
    "to_port": 0
@@ -4524,7 +4467,7 @@
    "to_port": 4
   },
   {
-   "from": "albedo",
+   "from": "c7",
    "from_port": 0,
    "to": "save_colour",
    "to_port": 0
