@@ -55,8 +55,13 @@ The metal in these pictures is plain blocks, drawn by me, to judge the places. A
 - Contrast in four lights: small text 5.7 or more (floor 4.5), white rounds 5.6, red rounds 3.1 (floor 3).
 
 ## Not checked
-- Not seen in the game. Not with Art's new metal: contrast must be measured again on it.
-- The .psd files still have the old layout. They change when Art's pieces land.
+- Not seen in the game.
+
+## Later the same night: Art's metal landed (bf9eea6a7, ee1b84309)
+- The same check passes on it: small text 6.1 or more, white rounds 6.0, red rounds 3.1.
+- Small feet and joints stand in the 6 px gaps, and the open panels have a 4 px lip. I keep them: they show what holds the pieces, and no line moves.
+- The injector's feet show only with the gun block.
+- The .psd files are on the grid now: `reports/ui/ui-psd-1`, v4.
 
 ## Checked against locks
 ui-hud-1 (12-23): states over life, item bar at the bottom, gun far right, injector above it, no minimap, map on M only, climb line beside him, states without names while playing. All kept.

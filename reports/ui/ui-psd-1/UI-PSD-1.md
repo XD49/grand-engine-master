@@ -1,6 +1,41 @@
 # UI-PSD-1: the screen as Photoshop files
 
-**Use the v3 files.** v3 is v2 with wear on everything I draw myself, and with the worn radar as the map.
+**Use the v4 files.** They stand on the new grid (UI-GRID-1), in Art's new metal and glass (ART-HUD-2).
+
+## Cons and gaps in v4
+- **v4 has not been opened in Photoshop.** It is written by the same code as the first files, which did open there.
+- **The liquid is cut to its level.** He can move it, but to show another level he needs a new picture from me. A low one is there, hidden.
+- **The frost is cut to the level too.** If he moves the liquid, the frost does not follow.
+- **The drawn metal is gone.** v3 had it hidden. Now there is only Art's metal.
+- **The item bar, the open pack and the state list are one picture each.** A single slot cannot move.
+- **The red rounds number is the weakest text**, contrast 3.1. My floor is 3.
+- **A bit of cable still sticks out at the lower left of the map ring.** It is in Art's picture.
+- The words and pictures cannot be edited as text, as before.
+
+## The v4 files
+| File | What is in it | Layers | Size |
+|---|---|---|---|
+| `1_screen_v4.psd` | Playing screen. Hidden: the pick-up prompt, and Art's three stamina choices A, B and C | 87 | 12.8 MB |
+| `2_map_on_M_v4.psd` | The worn radar. Near is shown, wheeled out is hidden | 84 | 14.7 MB |
+| `3_open_pack_v4.psd` | Pack, by hand, state list | 105 | 12.6 MB |
+
+- A tube is a group: liquid, low liquid (hidden), glass, frost, low frost (hidden).
+- The injector's feet are in the group `gun`, so they hide with the gun.
+- Every layer: [LAYERS_v4.md](LAYERS_v4.md). The places in the grid: `reports/ui/ui-grid-1/positions.json`.
+
+## What I checked in v4
+- I opened each saved file again and compared nine views with the same screens put together by Art's code. The biggest difference is 3 of 255.
+- The first check found a real fault: the item bar had slid off the screen. It is fixed.
+- The script that reads his changes knows all three files and reports no change on an untouched one.
+- My contrast and layout check passes on Art's metal in four lights: small text 6.1 or more, white rounds 6.0, red rounds 3.1.
+
+Made by `tools/ui-mockups/ui_psd_2.py`.
+
+---
+
+# v3 (old places, worn radar)
+
+v3 is v2 with wear on everything I draw myself, and with the worn radar as the map.
 
 ## Cons and gaps in v3
 - **v3 has not been opened in Photoshop.** It is written by the same code as the first files, which did open there.
