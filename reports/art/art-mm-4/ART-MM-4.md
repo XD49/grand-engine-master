@@ -10,7 +10,7 @@ All pictures are Blender, not Unity. Day light is matched by eye and number to t
 4. The new texture alone helps the edges little. Most of the gain comes from the trim models.
 5. Trim makes the walls busier. A long base wall will show its grid more than today.
 6. The stone seam piece is too busy at every 1 m joint. At 4 m it is quiet. A long wall with none also looks fine, so it is optional (sheet 10).
-7. At 10 m the rope is only a paler band. The twist reads from about 3 m and closer.
+7. I rendered the rope only up to about 3 m. Farther out I expect its twist to fade into a paler band; that is not checked.
 8. Trim for broken and leaning walls is not made. For now, hide the trim on those stages.
 9. T and cross joints use the same post pieces, but I rendered only straight walls, ends and L corners.
 10. The character is about 605 px per metre. Any of these walls is far coarser than the character. This is an existing gap, not solved here.
