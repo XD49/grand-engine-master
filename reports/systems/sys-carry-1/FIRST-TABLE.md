@@ -4,7 +4,7 @@
 The other numbers are proposals. Nothing is play-tested. Keep every number tunable. The full list is `weights.csv`. Items not in the code yet have ids I made up.
 
 **The pack**
-- Places: 10 on the bar + **30** in the pack (today 20). **Not decided:** the director agreed to 20 on 12-16. Build with 20 until he answers.
+- Places: 10 on the bar + **30** in the pack (today 20). **Still unanswered (12-23):** the director agreed to 20 on 12-16. Build with 20 until he answers.
 - Weight limit: **500**.
 - Worn clothes, his two guns and his tool have no weight. A spare gun in the pack counts.
 - Something held in the arms or pulled on a rope does not count. The haul rules handle that already.

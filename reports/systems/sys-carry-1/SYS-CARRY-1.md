@@ -17,7 +17,7 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 - **For sticks he never needs the sledge.** The free pack holds 245.
 - **One wreck's metal still does not fit.** Its 40 metal weighs 800. He takes 21 if he comes straight from home, but only 6 at the end of a full first day. If he takes the metal first, he may have to put some down for better finds (section 3).
 - **A stick weighs 2 and one metal weighs 20.** That is for play, not real. The numbers must be shown, or it looks like a bug.
-- **40 places changes something he agreed to.** On 12-16 it was 10 on the bar and about 20 in the pack. It also needs one more row of ten on the screen. It is question 1.
+- **40 places changes something he agreed to.** On 12-16 it was 10 on the bar and about 20 in the pack. It also needs one more row of ten on the screen. It is question 1, still unanswered.
 - **The limit does nothing on the crash night.** That wood is longer than one hand can hold, so he carries one piece a trip. This was tuned on purpose.
 - **"First day" and "a wreck" are my example lists.** The real amounts of loot are not decided. If they change, the check in section 3 must be run again.
 
@@ -25,7 +25,7 @@ Picture: `SYS-CARRY-1_sheet.png`. Sums: `sys_carry1_sim.py`. Item list for the c
 
 | | Valheim | Today | **Ours** |
 |---|---|---|---|
-| **Places** | 32 | 10 + 20 | **10 + 30** |
+| **Places** | 32 | 10 + 20 | **10 + 30**, not answered yet |
 | **Weight limit** | 300 | None | **500** (decided, "maybe like 500") |
 | **Free, after his kit** | - | - | **491** |
 
@@ -241,7 +241,7 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 
 ## 8. What the code needs
 
-1. **Weight on every item,** the limit, and 40 places. Coder 6 is on the weight.
+1. **Weight on every item,** and the limit. Places stay at 10 + 20 until he answers question 1. Coder 6 is on the weight.
 2. **No weight for worn clothes, the two guns and the tool.** This needs places for them, or a rule that skips them.
 3. **The crate, and a sledge that takes any load.** Today it takes 4 logs only, so metal and stone cannot go on it.
 4. **A storage box.** I found none in the code.
@@ -261,7 +261,7 @@ A wall 10 m long and 2 m high is 20 pieces. At 3 blocks each (my price) that is 
 
 The limit is answered: about 500.
 
-1. **40 places, instead of the 30 you agreed to on 12-16 (10 on the bar and 20 in the pack)?** My answer: yes, 10 and 30. Two wrecks already use 29 of 30, and every new kind of item takes a place. If he says no, 30 still works for the first day.
+1. *(Still unanswered, 12-23. Until then it stays at 30.)* **40 places, instead of the 30 you agreed to on 12-16 (10 on the bar and 20 in the pack)?** My answer: yes, 10 and 30. Two wrecks already use 29 of 30, and every new kind of item takes a place. If he says no, 30 still works for the first day.
 2. **Over 500: slow walk, no run, jump, dodge or climb, no stamina back, and nothing more goes in at 600?** My answer: yes. Without a low top, the sledge hardly matters.
 3. **No weight for worn clothes, his two guns and his tool?** My answer: yes. Better gear should never shrink the pack.
 4. **Does what he leaves in a wreck stay there until he comes back?** My answer: yes. Without that, leaving 19 or 34 metal behind is a loss and not a plan.

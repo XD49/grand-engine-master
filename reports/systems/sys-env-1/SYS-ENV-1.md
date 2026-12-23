@@ -1,6 +1,6 @@
 # SYS-ENV-1: ice, water, oil, falling stone
 
-Systems, 12-23. **Approved by the director, 12-23: the ice and water plan, and the five answers in section 8.** The blue flame (section 6a) is a new proposal. The *start* numbers are still to be tuned in play. The new rules here are not built. The phone sheet is `SYS-ENV-1_sheet.png`. The sums are in `sums.py`.
+Systems, 12-23. **Approved by the director, 12-23: the ice and water plan, and the five answers in section 8.** The blue flame is only an idea for later (section 8a). The *start* numbers are still to be tuned in play. The new rules here are not built. The phone sheet is `SYS-ENV-1_sheet.png`. The sums are in `sums.py`.
 
 - The order is already decided (12-23): ice and water first, falling stone next, oil last. This page follows it.
 - The environment is the realistic half, so these rules lean on how the real thing behaves.
@@ -30,7 +30,7 @@ No rule asks what a thing is. It only asks what reaches it.
 | **Falling stone** | A hard hit. Noise. A shake that can start more stones | A blast, a heavy body, a charge: starts. Slope: keeps it going. Deep snow: slows it |
 | **Oil** | Nothing until lit. Then strong heat and light | Flame or spark: burns. Slope: runs down. Snow: soaks it up. Water: carries it |
 | **Fire** (exists) | Heat, light | Wet: weaker. Wind: blows out a small one, feeds a big one (below). Oil: flares |
-| **Machines** (exist) | Weight, noise | Heat: come to it. *Decided:* water kills the small ones. *Proposed:* heat over 1,200° hurts them. A blown coal fire reaches that, a wood fire never does (section 6a) |
+| **Machines** (exist) | Weight, noise | Heat: come to it. *Decided:* water kills the small ones. *Proposed:* burning oil on them hurts them |
 | **Him** (exists) | Weight, more with a full pack | Wet, cold, hits |
 
 **Wind and fire, by size.** This is the approved fire brief, with the numbers in the code today. I add nothing.
@@ -254,103 +254,6 @@ So with the warning he has about five seconds. That is enough to run sideways, a
 
 **First version to try:** one shallow channel, one 10-litre can, one match. It passes when he pours a line and the whole line burns.
 
-## 6a. The blue flame (new, proposal)
-
-The director's idea, 12-23: a hotter fire, shown blue, that hurts machines.
-
-**Cons**
-- **It could win the fight without him.** That was true of my first numbers. Ten machines standing at its edge died in 4 s, and his rifle needs 6 s for ten. The numbers and the behaviour below are changed for that. Only a play can show if it is enough.
-- **Blue is hard to see by day.** In a blue-grey world it can also read as cold. White-hot coals and a loud roar must tell him, not the colour alone.
-- **It needs coal, and coal is not in the game yet.** So it cannot come first.
-- **It adds a building and several rules to fire.** On 12-12 he asked for few, visible, natural rules. That is why the hurt is one heat rule, not a list of fires.
-- **It brings a fight home.** Lit at the camp, it calls machines to the one place that should stay calm.
-- **The safe place to warm up changes.** A wood fire hurts him only when he stands in it. This one reaches 2 m.
-
-**The real thing, plainly**
-- A yellow flame is yellow because of glowing soot. A blue flame has almost none: the gas burns cleanly, with enough air.
-- Hard coal does this. Short blue flames stand over the bed of hot coals.
-- Fresh coal turns the flame yellow for a while, until its smoke has burned off.
-- More air from below makes coal burn hotter and faster.
-- Wood does not burn blue. With a blower it burns bigger and brighter, but yellow.
-- Oil burns blue only as a fine spray in a burner. A pool of it burns yellow and black.
-- **One correction:** blue does not always mean hottest. In a coal fire the white coals are the hottest part. The blue is the sign that it burns well.
-
-### One heat rule, for every body
-
-**A body is hurt when the fire on it is hotter than the body can stand.** The rule never asks what kind of fire it is, or who stands in it. (*All numbers are a start.*)
-
-| How hot | | What can stand it |
-|---|---|---|
-| Wood fire, any size | 900° | Machines, not him |
-| Plain coal, or wood with a blower | 1,100° | Machines, not him |
-| **Machine's limit** | **1,200°** | |
-| **Coal with a blower: blue** | **1,400°** | Nobody |
-
-- **A bigger wood fire gives more heat, but it is not hotter.** So size alone never passes the limit.
-- **His own limit is far lower,** so every flame burns him.
-- **Burning oil on a body** stops it from cooling. It counts as 400° more, so 1,300°: over the limit.
-- **Frankly:** a real machine would also suffer in a wood fire. The limit is a choice for the game, so that wood stays bait and coal is worth fetching.
-
-### The other rules (every number is a *start*)
-
-1. **Coal and a blower make it blue.** The blower is a box he builds 2 m from the fire: 10 metal and 5 components, 300 health. The fire's own heat runs it, so it is not a second thing to feed.
-2. **It shows its state.** Fresh coal: yellow for 15 s. Then blue, over white coals, with a roar. Low coal or no blower: yellow again, and it stops hurting machines.
-3. **It gives 45 kW,** three times the 15 kW line. Wind cannot blow it out. Wind of 8 m/s makes it eat its coal up to 1.6 times as fast.
-4. **Machines notice it from 1.7 times as far as a wood fire.** Three times the heat feels the same at 1.7 times the distance: 70 m instead of 40. The 40 is my planned number from SYS-VEHICLE-1. In the code today they notice burning wood from 14 m, which would become 24.
-5. **On ice it is the most dangerous fire.** It goes through river ice in 2.5 minutes, against 15 for a camp fire. The warnings stay: pool at 50 s, hiss and steam at 1 min 40 s.
-
-### What a small machine does when it gets there
-
-**It never stops at the edge, and it does not circle the fire.** It does what it does today. The blower counts as a building.
-
-| What it came for (its share today, when he is not in reach) | What it does at a blue fire | What it costs it |
-|---|---|---|
-| **The fire** (45%) | Runs into the flame, bites out a burning lump and drags it 4.5 m away. 4 at once at most. Rests 10 s, then comes again | About 22 of its 40 health each time. **It dies on its second lump** |
-| **A building** (35%) | Goes for the nearest one, often the blower, and gnaws it (6 a second each) | Nothing. The blower stands outside the heat. **He must shoot these** |
-| **Guarding the place** (20%) | Walks round it, 7 m out | Nothing |
-| **Him,** once he is within 25 m | Comes for him first, as today | About 14 if it runs straight through the fire |
-| **A breaker** | Charges him, and smashes what is in its way | Half the hurt: thick shell |
-
-- **Five of them break the blower in 10 s.** Then the fire is yellow. So the blue flame has to be defended with the gun, like any building.
-- **Each kill costs him coal.** One machine carries off one lump and dies at the second. A crate is 20 lumps, so it is about 10 to 20 kills at the very most, and each stolen lump also shortens the fire.
-- **What it mostly does is soften them.** After one lump, 18 health is left: 2 rifle hits instead of 4.
-
-### How much it hurts, a second
-
-| | **In the flame** (to 1 m) | **At its edge** (1 to 2 m), start | At its edge, my first number |
-|---|---|---|---|
-| **Hurt** | 30 | **4** | 10 |
-| **Ten small machines, if they stood still** | All dead in 1.3 s | **All dead in 10 s** | All dead in 4 s |
-| **His rifle, the same ten** | | **6 s** | 6 s |
-| **Breaker, 100 health** (half) | 6.7 s | 50 s | 20 s |
-| **Him, 100 health** | 3.3 s | 25 s | 10 s |
-
-- **At 4 the rifle is faster. At 10 the fire was.** So it starts at 4.
-- A wood fire hurts him 10 a second today, when he stands in it.
-- He feeds it from the blower's side. A plate there keeps the heat off him.
-
-### What it costs in fuel
-
-| One crate of coal, in calm air | Heat | Lasts |
-|---|---|---|
-| As a plain coal fire | 15 kW | 12 min 30 s, longer than the 10-minute night |
-| As a blue flame | 45 kW | 4 min 10 s |
-
-- The same coal gives three times the heat for a third of the time.
-- A siege of 3 to 5 minutes takes 1 to 2 crates. A whole night takes 2.4, so 3.
-- In a wind of 8 m/s a crate lasts about 2 min 35 s.
-
-### Bait and trap at once: is that good?
-
-- **Good at a siege.** Hot fire is then something he wants, not only something that brings trouble. That is part of an answer to the open heat dilemma of 12-10: a reason to want more heat.
-- **Good on ice.** One crate is enough to open river ice under what came to it.
-- **Bad at home.** So it is a tool he lights for a while, never the night heater. The plain coal fire is that.
-- **It creates demand.** Wood calls them. Coal and metal make the call hurt.
-
-**Cost: medium.** New: a blower to build, one heat rule for bodies, coal lumps they can drag, the blue look and its sound. Co-op: the host decides the hurt, as for bullets.
-
-**First version to try:** the ice playground with one wood fire and one blue fire 30 m apart, and 20 machines. Coal comes from a button. **It passes when** he uses the blue fire on purpose, and fewer than a quarter of the kills come from it. If it is more, the flame's 30 goes down next.
-
 ## 7. Build order
 
 The director decided the order of the four (12-23): ice and water, falling stone, oil. This is the order inside it.
@@ -365,7 +268,6 @@ The director decided the order of the four (12-23): ice and water, falling stone
 | 6 | A ledge of stones, started by a blast, then saved | Only if step 5 is liked | Large |
 | 7 | Oil runs and joins, in a channel | Last, as decided | Medium |
 | 8 | Burning oil hurts machines; oil on ice and water | Needs steps 3 and 7 | Medium |
-| ? | The blue flame, if he says yes | Needs step 3 and coal. It does not need oil, so it can come before steps 5 to 8 | Medium |
 
 **Stop rule:** steps 1-3 go to him as one play. If leading machines onto the ice is not fun there, the ledge of stones (step 6) should wait.
 
@@ -421,9 +323,7 @@ The bot checks only for bugs: nobody stuck under the ice, no machine walking on 
 
 ## 8. Questions for the director
 
-**Open: the blue flame**
-1. **Do machines stand heat up to a limit that only a blown coal fire passes?** My answer: yes. It is one rule for all fires. Wood, however big, stays bait. Blue tells him the limit is passed, and coal is worth fetching.
-2. **Does the blue flame also call them from farther away?** My answer: yes. It is bait and trap in one, and it stays away from home. Without the pull it is only a better wall.
+Nothing is open on this page.
 
 **Decided, 12-23** (the director approved; passed on by the Lead)
 1. **Breaking through the ice does not kill him.** The water is waist deep. He climbs out soaked and races for a fire. The cold may kill him, the hole does not.
@@ -432,16 +332,22 @@ The bot checks only for bugs: nobody stuck under the ice, no machine walking on 
 4. **A rock fall kills him only when he is already hurt.** A big stone takes 60 of 100 and puts him down, and he always gets the warning.
 5. **The oil can is 10 litres instead of 3.** It makes a 10 m line, and is one load in his arms.
 
+## 8a. Ideas for later
+
+**The blue flame.** The director's idea, 12-23. Not planned, not in the build order.
+- It is a weapon: a flamethrower or a grenade, not a camp fire.
+- Its fuel is oil and one rare substance that makes the fire hotter. The substance may be hard to find, but the recipe is easy to understand.
+- My earlier version, a coal fire with a blower, is dropped.
+- **Worth keeping:** one heat rule. A machine can stand heat up to a limit. An ordinary fire stays under it, and the blue flame passes it. So no rule has to ask what kind of fire it is.
+
 ## 9. Not checked
 
 - I did not open Unity. "Missing" means I searched the code and did not find it. Coder 3 should confirm for ice, and whoever owns the fire for oil.
 - The speed of ice growing back and the weight of machines are my own numbers.
 - The cold times use the test night's air (+0.5 by day, -2 by night) without wind.
 - The real facts "water takes heat many times faster", "ice slows its own growth" and "snow puts burning oil out" are general knowledge; the searches did not confirm them word for word.
-- Blue flame: the searches confirmed blue flames over hard coal, the wait after fresh coal, and that more air burns coal hotter. That wood and pooled oil do not burn blue, and how hot each fire is, is general knowledge. What the machines do is read from the swarm code. How long one stays in the flame for a lump (0.65 s) is my estimate. All the game numbers are mine.
 
 **Sources**
-- Blue flame: [coal stove manual](https://www.manualslib.com/manual/2427764/Ussc-1869.html?page=9), [hand-fired coal stoves](https://hearth.com/talk/wiki/starting-and-maintaining-a-hand-fired-coal-stove), [smiths on blue fire](https://www.iforgeiron.com/topic/32818-blue-fire/) (a forum)
 - Ice: [Minnesota DNR, thickness](https://dnr.state.mn.us/safety/ice/thickness.html), [ice conditions](https://dnr.state.mn.us/safety/ice/ice-formations-conditions.html), [North Dakota Game and Fish](https://gf.nd.gov/ice-safety), [bearing strength](https://lakeice.squarespace.com/bearing-strength)
 - Cold water: [1-10-1](https://csbc.ca/1-10-1-principle/), and [a critic of it](https://www.coldwatersafety.org/1-10-1-myth)
 - Stone: [Dorren's review](https://dare.uva.nl/id/7d3f3c9c-c8cd-4997-9d12-04da93d9e6d8), [USGS Vermont](https://www.usgs.gov/publications/slope-failures-northern-vermont-usa), [USGS Whitney Portal](https://pubs.usgs.gov/publication/70235911)
