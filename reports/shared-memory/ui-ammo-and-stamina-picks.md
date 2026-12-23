@@ -12,3 +12,5 @@ metadata:
 Lead's reading (mine): he likes information carried on the body, near where the eyes are, and lit so it works in the dark (fits [[dark-world-light-is-the-tool]], [[no-comic-gauges]], [[lead-judges-ui-information]]). The glow line could also show rounds left in the loaded magazine.
 
 **How to apply:** 2A is NOT ordered for building yet. UI Designer runs UI-AMMO-2 (design solutions with the glowing line, three versions to pick from, `reports/ui/ui-ammo-2/`). Bring him that before any coder builds ammo UI. Belt and magazines need Art and fit [[modular-character-equipment]].
+
+**12-23 (director, on the fed/injector body-light pages):** "UI. Dont forget the heater too ? I still like the design. Dont know if we take it from firemaker or not. But the design is still there." So every body-UI page must include the heat pack on his back ([[pack-is-a-kin-corpse]], [[cold-hurts-and-back-gauge]]); its origin (fire maker corpse or not) is open, the design is kept. UI Designer ordered UI-BODY-1 (`reports/ui/ui-body-1/`): all lights on him with the heater worn, merge to stay under ~4 light sets, one colour rule. Fed display pick (wick etc.) waits for that page.
