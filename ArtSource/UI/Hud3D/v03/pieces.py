@@ -38,7 +38,7 @@ def gun_block():                                                         # botto
     for x, y, k in ((5, 15, "hex"), (5, 60, "slot"), (289, 37.5, "hex"), (147, 66, "allen")): p.bolt(x, y, 2.5, 1.7, False, k)
     p.bolt(72, 3, 2.3, 1.5, False, "gone"); p.bolt(150, 3, 2.3, 1.5, False, "rivet"); p.bolt(160, 3, 2.3, 1.5, False, "rivet"); p.grind(5); p.ice(.85, 1.6); return p
 def _tile(v, l=0, r=0):                                                   # exactly one slot; two feet stand on the block below, one step of 6 px
-    p = Piece(SL, SL, 14, 41+v*13); [p.up(p.rb(x, 60, 10, 20, 1), 5, 1.5) for x in (12, 47)]
+    p = Piece(SL, SL, 14, 41+v*13); [p.up(p.rb(x, 60, 10, 20, 1), 5, 1.5) for x in (12, 47) if v < 3]
     if v in (1, 2): [p.up(p.rb(-12, y, 24, 8, 1), 5, 1.5) for y in (14, 47)]
     plate(p, SL, SL, l=l, r=r, c=6); well(p, 6, 6, 57, 57, 1.2, .40, 1., 4, .14); K = (("hex", "slot", "hex", "rivet"), ("rivet", "hex", "gone", "hex"), ("slot", "hex", "rivet", "allen"), ("hex", "gone", "slot", "hex"))[v]; [p.bolt(x, y, 2.6, 1.7, False, k) for (x, y), k in zip(((4, 4), (65, 4), (4, 65), (65, 65)), K)]
     if v == 0: p.weld(65, 18, 65, 42, 1.1)
@@ -49,6 +49,7 @@ def tile_a(): return _tile(0, l=FAR)
 def tile_b(): return _tile(1)
 def tile_c(): return _tile(2)
 def injector_tile(): return _tile(3, r=FAR)
+def injector_feet(): p = Piece(SL, SL, 14, 80); [p.up(p.rb(x, 60, 10, 20, 1), 5, 1.5) for x in (12, 47)]; return p      # under the injector, shown only with the gun block
 def clock_tab():
     p = Piece(SL, 30, 14, 77); [p.up(p.rb(x, 22, 10, 18, 1), 5, 1.5) for x in (12, 47)]; p.up(p.cb(0, 0, SL, 30, 5), 8, 2.2); p.window(6, 6, 57, 18, 3., 4, 2.8); p.calm(9, 7, 51, 16, .08, 3); p.weld(18, 28, 40, 28, .9); p.grind(1); p.ice(.7, 1.5); return p
 # ---- the vessel's own layers
@@ -131,7 +132,7 @@ def prompt_plate(w=171):
     p.weld(10, 46, 30, 46, 1.); p.grind(3); p.ice(.8, 1.7); return p
 def hold_bar(w=171): p = Piece(w, 15, 10, 32); p.up(p.rb(0, 0, w, 15, 3), 6, 1.8); p.cut(p.rb(6, 5, w-12, 5, 1), 1., .8, .6); p.calm(6, 5, w-12, 5, .1, 1); p.weld(w*.7, 1, w*.7, 4, .9); p.grind(1); return p
 RAW = "liquid_life liquid_life_low liquid_warmth liquid_warmth_low glass_life glass_warmth frost liquid_hand liquid_hand_low liquid_bar liquid_bar_low glass_hand glass_bar".split()
-ALL = [f for f in (item_bar, life_block, gun_block, tile_a, tile_b, tile_c, injector_tile, clock_tab, stamina_hand, stamina_bar, pack_panel, list_panel, climb_line, prompt_plate, hold_bar)]+[globals()[n] for n in RAW]
+ALL = [f for f in (item_bar, life_block, gun_block, tile_a, tile_b, tile_c, injector_tile, injector_feet, clock_tab, stamina_hand, stamina_bar, pack_panel, list_panel, climb_line, prompt_plate, hold_bar)]+[globals()[n] for n in RAW]
 if __name__ == "__main__":
     O, *N = sys.argv[1:]; os.makedirs(O, exist_ok=True)
     for f in ALL:

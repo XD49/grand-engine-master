@@ -49,3 +49,4 @@
 - A tube is four pictures: block, liquid, glass, frost.
 - Cut the liquid to its level, and keep its last 9 px as the round end.
 - Frost needs a soft edge that follows the level.
+- Hide `injector_feet` together with the gun block, or the injector stands on nothing.

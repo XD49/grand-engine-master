@@ -1,7 +1,7 @@
 # ART-HUD-2: the UI Designer's own grid screens (tools/ui-mockups/ui_grid_1.py: places, text, pictures) with the rendered metal and glass in place of the plain blocks.  Their files are called, never edited.
 import os, sys; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.abspath(HERE+"/../../../../tools/ui-mockups"))
 import ui_grid_1 as U; from ui_grid_1 import F, L, T, S, N, H; import numpy as np; from PIL import Image, ImageDraw; clip = lambda v: np.clip(v, 0, 1)
-PAD = dict(item_bar=24, slot_selected=10, life_block=24, gun_block=24, tile_a=14, tile_b=14, tile_c=14, injector_tile=14, clock_tab=14, stamina_hand=12, stamina_bar=14, pack_panel=24, list_panel=24, climb_line=12, prompt_plate=14, hold_bar=10, map_ring=24, glass_life=6, glass_warmth=6, frost=8, glass_hand=6, glass_bar=6); PAD.update({"liquid_"+k: 6 for k in ("life", "life_low", "warmth", "warmth_low", "hand", "hand_low", "bar", "bar_low")})
+PAD = dict(item_bar=24, slot_selected=10, life_block=24, gun_block=24, tile_a=14, tile_b=14, tile_c=14, injector_tile=14, injector_feet=14, clock_tab=14, stamina_hand=12, stamina_bar=14, pack_panel=24, list_panel=24, climb_line=12, prompt_plate=14, hold_bar=10, map_ring=24, glass_life=6, glass_warmth=6, frost=8, glass_hand=6, glass_bar=6); PAD.update({"liquid_"+k: 6 for k in ("life", "life_low", "warmth", "warmth_low", "hand", "hand_low", "bar", "bar_low")})
 TL, TR, TB, LOW, CAP = 243, 10.5, 8., .25, 9; SLOW = .30; _c = {}
 def path(n): p = f"{HERE}/png/{n}.png"; return p if os.path.exists(p) else f"{HERE}/../v02/png/{n}.png"
 def sprite(n):
@@ -21,7 +21,9 @@ def vessel(im, name, share, col, light, ice=0., low=.25):
     x, y, w, h = U.BOX[name]; k = name.split("_")[0]; my = y+h/2; liquid(im, f"liquid_{k}"+"_low"*(share <= LOW), x, my-TB, light, share, TL); whole(im, "glass_"+k, x, y, light)
     if ice > .02: frost(im, x, y, light, TL*share, .75+.25*(share <= LOW)) if k == "warmth" else frost(im, x, y, light, TL*max(share, .5), .8)
 AT = {11: "item_bar", 21: "life_block", 23: "gun_block", 40: "tile_a", 41: "tile_b", 42: "tile_c", 51: "injector_tile", 77: "clock_tab", 71: "pack_panel", 78: "list_panel", 9: "climb_line", 31: "prompt_plate", 34: "hold_bar"}
-def bracket(im, x, y, w, h, light, seed=1, *a, **k): whole(im, AT[seed], x, y, light) if seed in AT else None
+def bracket(im, x, y, w, h, light, seed=1, *a, **k):
+    if seed == 51: whole(im, "injector_feet", x, y, light)               # only while the gun block shows
+    whole(im, AT[seed], x, y, light) if seed in AT else None
 def well(im, x, y, w, h, light, seed=2, col=None, r=3):                  # places with nothing in them are darker
     if col is not None and col == tuple(int(v*.74) for v in F.SLOT): L.put(im, x+1, y+1, np.zeros((h-2, w-2, 3)), np.full((h-2, w-2), .26))
 _slot = U.slot; no = lambda *a, **k: None

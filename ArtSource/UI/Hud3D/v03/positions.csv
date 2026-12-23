@@ -14,6 +14,7 @@ tile_a,0,930,-14,916,97,97,14,first state,bottom left
 tile_b,75,930,61,916,97,97,14,second state,"bottom left. A fourth state uses this one again, at 225"
 tile_c,150,930,136,916,97,97,14,third state,bottom left
 injector_tile,1851,930,1837,916,97,97,14,always,bottom right
+injector_feet,1851,930,1837,916,97,97,14,gun in hand,bottom right. Under injector_tile. Hide it together with gun_block
 clock_tab,1851,894,1837,880,97,58,14,injector waits,"bottom right. The fed clock is the same picture at 0, 894"
 pack_panel,582,657,558,633,804,390,24,pack open,bottom centre
 list_panel,0,774,-24,750,492,273,24,pack open,bottom left
