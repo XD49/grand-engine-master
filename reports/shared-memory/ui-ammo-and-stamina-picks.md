@@ -22,3 +22,5 @@ Lead's reading (mine): he likes information carried on the body, near where the 
 **12-23 (director):** "I like the current layout of the whole screen right now (not the look yet, its too clean)". Layout APPROVED (state row bottom left above life bar, item bar, gun far right, injector above it, countdown above). Look is open: UI-LOOK-1 ordered (three looks, worn field equipment, Frontier v01 mood).
 
 **12-23 look PICKED (director):** "I like B Cold tube the most.. lets just go with it first.. I might want the radar I was telling you since the beginning as the map next too." HUD look v1 = B cold tube (CRT readout); the old scope rule (one glow colour, no typed text) gives way for the HUD. UI-TUBE-1 ordered: B across the whole layout + CRT radar map ([[fog-and-crt-map]]).
+
+**12-23 DECIDED (director):** "we can remove the minimap... only open full map when press m". No corner radar/minimap; the CRT radar is the full map only, on M.
