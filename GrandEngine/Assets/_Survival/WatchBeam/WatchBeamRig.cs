@@ -35,13 +35,13 @@ namespace GE.Survival.WatchBeam
         public WatchBeamSettings S;
         // ---- the one entry. Call it each frame before this LateUpdate (7100), or once: it holds until Release. found = the gaze is LOCKED on him:
         // only then is anything drawn or dimmed; false = the search, all left to its approved ribbon. widthM is the whole width (12 = the 6 m pool) ----
-        public static void Set(Vector3 eye, Vector3 landing, float widthM, Color colour, float strength, bool found = false)
+        public static void Set(Vector3 eye, Vector3 landing, float widthM, Color colour, float strength, bool found = false, bool dim = true) // dim (Coder 3, Lead's ruling 12-24): false = the pool is drawn but the view is not dimmed (the 5 s on the lost spot); the default is as before
         {
-            if (!I) return; I.called = true; I.found = found; if (!found) return; I.eye = eye; I.land = landing; I.width = widthM; I.colour = colour; I.asked = strength; // not found: a light still fading out stays where it was
+            if (!I) return; I.called = true; I.found = found; I.dims = dim; if (!found) return; I.eye = eye; I.land = landing; I.width = widthM; I.colour = colour; I.asked = strength; // not found: a light still fading out stays where it was
         }
-        public static void Release() { if (I) { I.called = I.found = false; I.asked = I.strength = 0f; } } // back to the search, at once (for a fade: found = false first)
+        public static void Release() { if (I) { I.dims = true; I.called = I.found = false; I.asked = I.strength = 0f; } } // back to the search, at once (for a fade: found = false first)
 
-        bool called, found; float asked, clear = 1f, checkAt; readonly RaycastHit[] hits = new RaycastHit[16];
+        bool called, found, dims = true; float asked, clear = 1f, checkAt; readonly RaycastHit[] hits = new RaycastHit[16];
         public bool Blocked { get; private set; } public bool UnderRoof { get; private set; }
         Vector3 eye, land; float width, strength; Color colour;
         public Vector3 LandAt => land; public float Strength => strength; public float Blizzard { get; private set; } public float Day { get; private set; } = 1f;
@@ -71,7 +71,7 @@ namespace GE.Survival.WatchBeam
         }
         void Dim()
         {
-            bool on = strength > 0.001f && !Hide && !UnderRoof && !Blocked && (called ? found : S.onHim);
+            bool on = strength > 0.001f && !Hide && !UnderRoof && !Blocked && (called ? found && dims : S.onHim);
             Found = Mathf.MoveTowards(Found, on ? 1f : 0f, Time.deltaTime / Mathf.Max(0.05f, on ? S.foundInS : S.foundOutS));
             DimNow = Hide ? 1f : (1f - S.foundDim * Day * Mathf.SmoothStep(0f, 1f, Found));
         }

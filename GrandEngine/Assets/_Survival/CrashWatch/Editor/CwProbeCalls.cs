@@ -55,15 +55,15 @@ namespace GE.Survival.CrashWatch.EditorTools
             bool fire = true; var core = open + Quaternion.Euler(0f, 90f, 0f) * toEye * 15f; core.y = Y(core);
             float ang = Vector3.Angle(g.Host.WanderAt - r.EyeAt, core - r.EyeAt); bool b1 = calls.Beat(core, () => fire), b2 = calls.Beat(core, () => fire); float tb = Time.time;
             yield return Until(() => g.State == GazeState.Holding, 60f); yield return Wait(2.5f);
-            Shot("2_wide_light_on_him", Behind(pt.position, 9f, 3.2f), pt.position + Vector3.up * 2f + toEye * 30f, "the beat called it: the wide light stands on the place, not locked yet");
+            Shot("2_wide_light_on_him", Behind(pt.position, 9f, 3.2f), pt.position + Vector3.up * 2f + toEye * 30f, "FORCED: the beat was given by hand (no core here), the hour is the crash night. The beat called it: the wide light stands on the place, not locked yet");
             yield return Until(() => g.Found, 30f); float foundS = Time.time - tb;
             Check22(b1 && !b2 && calls.Taken == 1 && calls.Unheard == 1, "a beat while he is free calls the gaze; a second beat while it is coming does nothing");
             Check22(g.Found && found == 1 && Mathf.Abs(foundS - (ang / S.turnDegS + S.settleS)) < 0.7f && Mathf.Abs(calls.FoundAfterS - foundS) < 0.2f, $"found {foundS:0.0} s after the beat (a turn of {ang:0} degrees, then {S.settleS:0} s)");
             Check22(g.State == GazeState.Locked && locked == 1, $"he stood 15 m from the beat in the open: it locked on him (state {g.State})");
             yield return Until(() => g.Narrow >= 1f, 5f); yield return Wait(1.5f);
             Check22(Flat(pt.position - g.LandAt).magnitude < 0.5f && Mathf.Abs(g.WidthM - S.lockedWidthM) < 0.01f && wb.Strength > 0.99f, $"the pool is {g.WidthM:0} m wide and lands {Flat(pt.position - g.LandAt).magnitude:0.00} m from his feet");
-            Shot("3_locked_his_view", Behind(pt.position, 5f, 2.4f), pt.position + Vector3.up * 1.4f + toEye * 6f, "locked: the pool on him, seen from behind him toward the eye");
-            { var side = Quaternion.Euler(0f, 90f, 0f) * toEye; Shot("4_locked_from_the_side", pt.position + side * 26f + Vector3.up * 7f, pt.position + Vector3.up * 3f, "locked: the pool and the shaft from the side, 26 m off"); }
+            Shot("3_locked_his_view", Behind(pt.position, 5f, 2.4f), pt.position + Vector3.up * 1.4f + toEye * 6f, "FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool on him, seen from behind him toward the eye");
+            { var side = Quaternion.Euler(0f, 90f, 0f) * toEye; Shot("4_locked_from_the_side", pt.position + side * 26f + Vector3.up * 7f, pt.position + Vector3.up * 3f, "FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool and the shaft from the side, 26 m off"); }
 
             // ---- while he is found a beat does nothing, and the fire going out does not free him ----
             int t0 = calls.Taken, u0 = calls.Unheard; float w0 = g.Wanted; var st0 = g.State; for (int i = 0; i < 3; i++) { calls.Beat(core, () => fire); yield return Wait(0.5f); }
@@ -93,9 +93,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                 while (lost == l0 && Time.time - walkT < 20f) { if (T.Camera) T.Camera.Yaw = yawIn; Keep(); yield return null; }
                 yield return Wait(0.8f); In5.Hold(Key.W, false); float wLost = g.Wanted;
                 Check22(lost == l0 + 1 && g.LostBy == "something solid came between", $"he walked behind {what}: lost after {Time.time - walkT - 0.8f:0.0} s ({g.LostBy})");
-                yield return Wait(1.5f); Shot("5_lost_behind_cover", pt.position + Quaternion.Euler(0f, 90f, 0f) * toEye * 14f + Vector3.up * 4f - toEye * 4f, pt.position + Vector3.up * 1.5f, "he is behind cover: the pool waits on the spot it lost him");
+                yield return Wait(1.5f); Shot("5_lost_behind_cover", (pt.position + g.LandAt) * 0.5f + Quaternion.Euler(0f, 90f, 0f) * toEye * (14f + Vector3.Distance(pt.position, g.LandAt)) + Vector3.up * 6f, (pt.position + g.LandAt) * 0.5f + Vector3.up * 1f, "FORCED: the beat was given by hand (no core here), the hour is the crash night. He is behind cover: the pool waits on the spot it lost him");
                 yield return Until(() => g.State == GazeState.Searching, 10f); yield return Wait(3f);
-                Shot("6_searching_wide", Behind(pt.position, 10f, 4f), pt.position + Vector3.up * 2f + toEye * 30f, "it searches wide round the lost spot; he hides");
+                Shot("6_searching_wide", Behind(pt.position, 10f, 4f), pt.position + Vector3.up * 2f + toEye * 30f, "FORCED: the beat was given by hand (no core here), the hour is the crash night. It searches wide round the lost spot; he hides");
                 bool again = false; float tf = Time.time; while (g.Found && Time.time - tf < 90f) { again |= g.State == GazeState.Locked; Keep(); yield return null; }
                 Check22(!again && g.Locks == lk0 && freed == 1 && !g.Found, $"he stayed hidden: never locked again, wanted ran down from {wLost:0} and he was free after {Time.time - tf + 4.5f:0} s");
             }
@@ -103,7 +103,7 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ---- the fire out before it has settled: the call is taken back ----
             O.Move.Place(open, yaw); yield return Wait(1f); fire = true; int f0 = found; bool b3 = calls.Beat(core, () => fire); yield return Until(() => g.State == GazeState.Holding, 60f); yield return Wait(2f); fire = false; yield return Wait(0.3f);
-            bool back = g.State == GazeState.Returning || g.State == GazeState.Wandering; // a short way back is over in a frame yield return Until(() => g.State == GazeState.Wandering, 60f); yield return Wait(S.settleS + 1f);
+            bool back = g.State == GazeState.Returning || g.State == GazeState.Wandering; yield return Until(() => g.State == GazeState.Wandering, 60f); yield return Wait(S.settleS + 1f); // (a short way back is over in a frame)
             Check22(b3 && back && calls.TakenBack == 1 && found == f0 && g.Free && g.State == GazeState.Wandering, $"the fire out 2 s into the hold: the call is taken back, it turns away and he is never found (beat taken {b3}, turned back {back}, taken back {calls.TakenBack}, found {found - f0} more, state {g.State})");
             // ---- a flash while it holds stops the call (SYS-WATCH-1): he is not found; a new beat calls it again from zero ----
             fire = true; f0 = found; int tk0 = calls.Taken; calls.Beat(core, () => fire); yield return Until(() => g.State == GazeState.Holding, 60f); yield return Wait(2f); bool fl = g.Blind(); float pale0 = r.GazeShare; yield return Wait(1.5f); float paleB = r.GazeShare; bool blindNow = g.State == GazeState.Blind && !g.Found;
@@ -145,23 +145,29 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // the fire lit: the first beat calls it
             int p0 = B.Pulses; B.GateLit = 1; B.GateFaceC = 80f; B.GateSetThaw(0.15f); yield return Until(() => B.Pulses > p0, 40f); float tb = Time.time; float ang = Vector3.Angle(g.Host.WanderAt - eye, B.transform.position - eye); yield return null; yield return null;
+            int alive0 = rig.Alive; Check22(SwarmSleeper.WatcherRaid && calls.RaidOn && alive0 == 0 && (RaidClock.I == null || !RaidClock.I.Running), $"the raid switch is on with the gaze: the beat made no machine ({alive0} alive) and the clock stands");
             Check22(B.Pulses > p0 && calls.Taken == 1 && (g.State == GazeState.Turning || g.State == GazeState.Holding) && calls.Source == B, $"the fire lit: the sleeper's first beat called the gaze (state {g.State}, {ang:0} degrees to turn)");
             yield return Until(() => g.Found, 60f); float foundS = Time.time - tb;
             Check22(g.Found && found == 1 && Mathf.Abs(foundS - (ang / S.turnDegS + S.settleS)) < 1f, $"found {foundS:0.0} s after the first beat (Systems: about 10 s)");
             yield return Until(() => g.State == GazeState.Locked && g.Narrow >= 1f, 15f); yield return Wait(1.5f);
             Check22(g.State == GazeState.Locked && Flat(pt.position - g.LandAt).magnitude < 0.6f && Mathf.Abs(g.LandAt.y - pt.position.y) < 0.6f && (wb.LandAt - g.LandAt).magnitude < 0.01f && wb.Strength > 0.99f,
                 $"he stood in the open by the fire: locked, the pool {g.WidthM:0} m wide, {Flat(pt.position - g.LandAt).magnitude:0.00} m from his feet on the field's own ground; Coder 2's light is set there (strength {wb.Strength:0.00}, the view drawn times {wb.DimNow:0.00})");
+            { var rc = RaidClock.I; Check22(rc && rc.Running && rc.Source == B && rc.Wave == 1 && rc.Sent == 2 && Mathf.Abs(rc.WaveTimes[0] - (tb + foundS)) < 0.3f, $"found started the raid clock: wave 1 ({(rc ? rc.Sent : 0)} machines) came {(rc && rc.WaveTimes.Count > 0 ? rc.WaveTimes[0] - (tb + foundS) : -1f):0.0} s after found; wave 2 in {(rc ? rc.NextWaveS : -1f):0} s"); }
             // beats go on while he is found: nothing; the fire out: still found
             int tk = calls.Taken, bt = calls.Beats; yield return Until(() => calls.Beats >= bt + 2, 60f);
             Check22(calls.Beats >= bt + 2 && calls.Taken == tk && g.Found, $"{calls.Beats - bt} more beats while he is found: none called it again");
             B.GateLit = 0; yield return Wait(6f); int pOut = B.Pulses; yield return Wait(4f);
             Check22(g.Found && freed == 0 && B.Pulses == pOut, $"the fire out after he is found: he is still found (state {g.State}, wanted {g.Wanted:0}); the beats stopped");
+            { var rc = RaidClock.I; yield return Until(() => rc && rc.Wave >= 2, 30f); float w2 = rc && rc.Wave >= 2 ? rc.WaveTimes[1] - rc.WaveTimes[0] : -1f;
+              Check22(rc && rc.Running && rc.Wave >= 2 && Mathf.Abs(w2 - 22f) < 0.5f && rc.WaveSizes[1] == 3, $"the fire is out and the raid goes on: wave 2 ({(rc && rc.Wave >= 2 ? rc.WaveSizes[1] : 0)} machines) came {w2:0.0} s after wave 1 (Systems: 22)");
+              float n0 = rc.NextWaveS; bool fl = g.Blind(); yield return Wait(0.2f); float n1 = rc.NextWaveS;
+              Check22(fl && n1 - n0 > S.blindS - 1f, $"a flash: the next wave was {n0:0.0} s off and is now {n1:0.0} s off (held for the {S.blindS:0} s blind time)"); }
             // free, then: the fire out before it settles
-            g.LetGo(); yield return Until(() => g.State == GazeState.Wandering, 60f); int f0 = found; tk = calls.Taken; B.GateLit = 1; yield return Until(() => calls.Taken > tk, 60f);
+            g.LetGo(); yield return null; Check22(RaidClock.I && !RaidClock.I.Running, "free: the raid clock stopped (the living machines stay)"); yield return Until(() => g.State == GazeState.Wandering, 60f); int f0 = found; tk = calls.Taken; B.GateLit = 1; yield return Until(() => calls.Taken > tk, 60f);
             bool called2 = calls.Taken == tk + 1; yield return Until(() => g.State == GazeState.Holding, 60f); yield return Wait(1.5f); B.GateLit = 0; yield return Wait(0.5f); bool back = g.State == GazeState.Returning || g.State == GazeState.Wandering;
             yield return Until(() => g.State == GazeState.Wandering, 60f); yield return Wait(S.settleS + 1f);
             Check22(called2 && back && calls.TakenBack == 1 && found == f0 && g.Free, "lit again: the next beat called it; the fire out 1.5 s into the hold: the call is taken back and he is never found");
-            Say($"      beats {calls.Beats}: called {calls.Taken}, did nothing {calls.Unheard}, silent {calls.Silent}, taken back {calls.TakenBack}; machines alive {rig.Alive} (today's waves still come with each beat: the raid clock is not built)");
+            Say($"      beats {calls.Beats}: called {calls.Taken}, did nothing {calls.Unheard}, silent {calls.Silent}, taken back {calls.TakenBack}; machines alive {rig.Alive} (the raid clock sent them; a beat itself makes none)");
             Say($"RESULT cw26 the siege field: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
         }
     }

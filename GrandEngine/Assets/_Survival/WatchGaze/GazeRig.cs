@@ -63,7 +63,7 @@ namespace GE.Survival.WatchGaze
 
         Vector3 dir; float stateT, openT, blindUntil = -99f, restUntil = -99f, sightT = -9f, lockT; Vector3 target, lockFrom, searchTo, drift; int searchN; bool released = true, fromBlind; float pale = 1f; float turnT = -1f; public string LostBy { get; private set; } = "";
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        void Go(GazeState s) { if (s != GazeState.Lost) fromBlind = false; State = s; stateT = Time.time; }
+        void Go(GazeState s) { if (s != GazeState.Lost) fromBlind = false; Debug.Log($"WATCHGAZE {State} -> {s} at {Time.time:0.00} s, frame {Time.frameCount} (wanted {Wanted:0}; it lands {Vector3.Distance(LandAt, target):0} m from the called place)"); State = s; stateT = Time.time; }
         float SearchW => Host.DrawsWide && Host.WideWidthM > 0f ? Host.WideWidthM : S.searchWidthM;
         Vector3 OnGround(Vector3 p) { p.y = Host.Surface(p.x, p.z); return p; }
 
@@ -166,7 +166,7 @@ namespace GE.Survival.WatchGaze
             Host.Wide(State == GazeState.Wandering ? (Vector3?)null : LandAt);
             pale = Mathf.MoveTowards(pale, State == GazeState.Blind ? S.blindPale : 1f, dt * 2f); Host.Pale(pale); // blind: the wide light goes pale and drifts
             // white only (the director 12-24). found = the lock: pool, shaft and dimming; without it the light fades and the search ribbon is alone
-            if (e > 0f && WatchBeamRig.I) { WatchBeamRig.Set(eye, LandAt, WidthM, WatchBeamRig.I.S.white, e, small); released = false; }
+            if (e > 0f && WatchBeamRig.I) { WatchBeamRig.Set(eye, LandAt, WidthM, WatchBeamRig.I.S.white, e, small, State == GazeState.Locked /* dims only while on him, not on the lost spot */); released = false; }
             else if (!released) { WatchBeamRig.Release(); released = true; }
         }
 

@@ -65,9 +65,10 @@ namespace GE.Survival.CrashWatch.EditorTools
             float sprintS = Time.time - ts, sprintMs = Flat(pt.position - from).magnitude / Mathf.Max(0.1f, sprintS); In5.Hold(Key.LeftShift, false); In5.Hold(Key.W, false);
             Check22(lost == lost0 + 1 && g.State == GazeState.Lost, $"a sprint ({sprintMs:0.00} m a second against its {S.followMs:0.0}) left the light after {sprintS:0.0} s ({g.LostBy})");
             // ---- lost: it waits on the spot, opens, and in the open has him again ----
-            float tl = Time.time; yield return Until(() => g.State == GazeState.Searching, 15f); float stayS = Time.time - tl; float smallOn = g.Narrow; float wS = g.Wanted;
+            float tl = Time.time; yield return Wait(4f); float dimLost = wb ? wb.Found : -1f, strLost = wb ? wb.Strength : -1f; bool stillLost = g.State == GazeState.Lost; yield return Until(() => g.State == GazeState.Searching, 15f); float stayS = Time.time - tl; float smallOn = g.Narrow; float wS = g.Wanted;
             yield return Until(() => g.State == GazeState.Locked, 40f); float againS = Time.time - tl; float wL = g.Wanted;
             Check22(Mathf.Abs(stayS - S.lostStayS) < 0.3f && smallOn > 0.9f, $"lost: the small light stayed {stayS:0.0} s on the spot, then opened");
+            Check22(stillLost && dimLost < 0.1f && strLost > 0.9f, $"4 s into the wait on the lost spot the pool is still drawn (strength {strLost:0.00}) and the dimming is off (its share {dimLost:0.00})");
             Check22(g.State == GazeState.Locked && g.Locks == 2 && wL - wS > S.lockAdds - 2f * 40f * 0 - 9f && wL > wS, $"he stood in the open: locked again {againS:0.0} s after it lost him; wanted {wS:0.0} -> {wL:0.0} (a new lock adds {S.lockAdds:0})");
             yield return Until(() => g.Narrow >= 1f, 5f); yield return Wait(1f); Check22(OffXZ() < 0.5f, $"the second lock lands {OffXZ():0.00} m from his feet");
 

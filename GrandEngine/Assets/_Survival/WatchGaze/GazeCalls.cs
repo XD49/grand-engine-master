@@ -7,8 +7,7 @@ namespace GE.Survival.WatchGaze
     // WATCH-GAZE step 2 (Lead 12-24; Systems' build order): a core's beat calls the gaze. Only while he is free: a beat while he is
     // found, or while the gaze is already coming, does nothing. The fire out before the gaze has settled: the call is taken back.
     // After "found" the fire no longer matters. A carried or dropped core is silent.
-    // It reads the sleepers' public beat counter each frame (Swarm/ has no beat event yet; no edit there). Any other pulse source
-    // (a test key, a core in another scene) calls Beat() itself.
+    // It listens to SwarmSleeper.Beat (the raider coder's hook). Any other pulse source (a test key) calls Beat() itself.
     public sealed class GazeCalls : MonoBehaviour
     {
         public GazeRig Gaze;
@@ -20,8 +19,7 @@ namespace GE.Survival.WatchGaze
         public float FoundAfterS { get; private set; } = -1f; // the last call: seconds from the beat to "found"
         public Vector3 CalledAt { get; private set; }
         public SwarmSleeper Source { get; private set; }
-        System.Func<bool> lit; bool mine, hooked; float calledT = -1f;
-        readonly Dictionary<SwarmSleeper, int> seen = new Dictionary<SwarmSleeper, int>();
+        System.Func<bool> lit; bool mine, hooked, hooked2; float calledT = -1f;
 
         // a beat at a place. stillLit: asked each frame until the gaze settles; false = the call is taken back (null: never)
         public bool Beat(Vector3 at, System.Func<bool> stillLit = null, SwarmSleeper source = null)
@@ -31,17 +29,28 @@ namespace GE.Survival.WatchGaze
             Taken++; mine = true; lit = stillLit; Source = source; CalledAt = at; calledT = Time.time; FoundAfterS = -1f;
             Debug.Log($"WATCHGAZE a beat at ({at.x:0},{at.z:0}) calls the gaze"); return true;
         }
+        // ---- the raid clock (Swarm/RaidClock, the raider coder's): found starts it, free ends it, a flash holds it ----
+        public bool RaidOn => Gaze && Gaze.Ready && Gaze.S && (Gaze.Host is FieldGazeHost ? Gaze.S.raidOnField : Gaze.S.raidInCrash);
+        bool raidWas;
+        void Raid()
+        {
+            bool on = RaidOn; if (on) SwarmSleeper.WatcherRaid = true; else if (raidWas) { SwarmSleeper.WatcherRaid = false; if (RaidClock.I) RaidClock.I.End(); } // the switch goes off at each Play: set each frame
+            raidWas = on;
+        }
+        void OnSleeperBeat(SwarmSleeper s, Vector3 at, bool fireLit) { if (!s || s.Taken || s.Dropped) { Silent++; return; } var src = s; Beat(s.transform.position, () => src && src.FireLit, s); }
+        void OnEnable() { SwarmSleeper.Beat += OnSleeperBeat; }
+        void OnDisable() { SwarmSleeper.Beat -= OnSleeperBeat; if (raidWas) { SwarmSleeper.WatcherRaid = false; if (RaidClock.I) RaidClock.I.End(); } }
         void Update()
         {
-            if (!Gaze) return;
-            if (!hooked) { hooked = true; Gaze.OnFound += _ => { if (calledT >= 0f) { FoundAfterS = Time.time - calledT; calledT = -1f; Debug.Log($"WATCHGAZE found {FoundAfterS:0.0} s after the beat"); } }; }
-            foreach (var s in SwarmSleeper.All)
+            if (!Gaze) return; Raid();
+            if (!hooked)
             {
-                if (!s) continue; if (!seen.TryGetValue(s, out int n)) { seen[s] = s.Pulses; continue; }
-                if (s.Pulses == n) continue; seen[s] = s.Pulses; if (s.Pulses < n) continue; // frozen again
-                if (s.Taken || s.Dropped) { Silent++; continue; }
-                var src = s; Beat(s.transform.position, () => src && src.FireLit, s);
+                hooked = true;
+                Gaze.OnFound += at => { if (RaidOn) { var c = RaidClock.Ensure(); if (c) c.Begin(Source, Source ? Source.transform.position : at); } };
+                Gaze.OnFreed += () => { if (RaidClock.I) RaidClock.I.End(); };
+                Gaze.OnBlinded += () => { if (RaidOn && RaidClock.I) RaidClock.I.Hold(Gaze.S.blindS); };
             }
+            if (!hooked2) { hooked2 = true; Gaze.OnFound += _ => { if (calledT >= 0f) { FoundAfterS = Time.time - calledT; calledT = -1f; Debug.Log($"WATCHGAZE found {FoundAfterS:0.0} s after the beat"); } }; }
             if (!mine) return;
             if (Gaze.State != GazeState.Turning && Gaze.State != GazeState.Holding) { mine = false; return; }
             if (lit != null && !lit()) { mine = false; calledT = -1f; if (Gaze.CallOff()) { TakenBack++; Debug.Log("WATCHGAZE the fire went out before it settled: the call is taken back"); } }

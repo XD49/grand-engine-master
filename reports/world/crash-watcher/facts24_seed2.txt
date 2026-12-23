@@ -2,15 +2,16 @@
   ok   switched on and not called: the old slow search runs alone (state Wandering, the pool's strength 0.00)
       he stands in the open 30 m from the wake spot; the eye is 2378 m off and looks down at 27 degrees
   ok   a call is taken once; a second call while it is coming is refused
-  ok   it turned 20.1 degrees in 1.4 s (15 a second), wide all the way, and he was not found yet
+  ok   it turned 22.6 degrees in 1.6 s (15 a second), wide all the way, and he was not found yet
   ok   it held 5.0 s, then he was found: wanted 60, state Locked
   ok   locked: the light is 12 m wide and lands 0.00 m from his feet, +0.00 m in height (his feet -0.15 m from the snow's top; the generator's land there is -0.4 m off)
   ok   Coder 2's light is set there at full strength, and the ribbon runs to the same place (the day dims to 1.00, daylight 0.00)
-  ok   seen well for 5 s: wanted 61.0 -> 63.0
-  ok   a 15 s walk (1.88 m a second): locked all the way, he was never more than 0.0 m from its middle
-  ok   a sprint (3.00 m a second against its 2.3) left the light after 8.6 s (he left the pool)
+  ok   seen well for 5 s: wanted 61.0 -> 63.1
+  ok   a 15 s walk (1.87 m a second): locked all the way, he was never more than 0.0 m from its middle
+  ok   a sprint (2.99 m a second against its 2.3) left the light after 8.6 s (he left the pool)
   ok   lost: the small light stayed 5.0 s on the spot, then opened
-  ok   he stood in the open: locked again 8.0 s after it lost him; wanted 62.4 -> 73.6 (a new lock adds 10)
+  ok   4 s into the wait on the lost spot the pool is still drawn (strength 1.00) and the dimming is off (its share 0.00)
+  ok   he stood in the open: locked again 8.0 s after it lost him; wanted 62.4 -> 73.5 (a new lock adds 10)
   ok   the second lock lands 0.00 m from his feet
   ok   a flash: blind for 10.0 s, the lock broken, wanted fell by 20.0; a second flash at once was refused
   ok   after the blind time it waited on the lost spot, searched and locked again in the open (18.1 s after the flash; Systems: 18); a flash inside the 20 s rest was refused
