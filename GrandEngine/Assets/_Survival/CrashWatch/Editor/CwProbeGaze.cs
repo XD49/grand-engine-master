@@ -35,7 +35,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             {
                 var d = Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward; var q = sp + d * (30f + ring * 10f); if (!T.Ground.Contains(q.x, q.z)) continue; q.y = T.Ground.SurfaceHeight(q.x, q.z);
                 if (Physics.CheckCapsule(q + Vector3.up * 0.5f, q + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue; bool flat = true;
-                for (float m = 5f; m <= 60f && flat; m += 5f) { var w = q + d * m; if (!T.Ground.Contains(w.x, w.z) || Mathf.Abs(T.Ground.SurfaceHeight(w.x, w.z) - q.y) > m * 0.25f + 1f || Physics.CheckSphere(new Vector3(w.x, T.Ground.SurfaceHeight(w.x, w.z) + 1.2f, w.z), 0.5f, ~0, QueryTriggerInteraction.Ignore)) flat = false; }
+                for (float m = 5f; m <= 60f && flat; m += 5f) { var w = q + d * m; if (!T.Ground.Contains(w.x, w.z) || Mathf.Abs(T.Ground.SurfaceHeight(w.x, w.z) - q.y) > m * 0.25f + 1f || Physics.CheckSphere(new Vector3(w.x, T.Ground.SurfaceHeight(w.x, w.z) + 1.2f, w.z), 0.5f, ~0, QueryTriggerInteraction.Ignore) || !g.SightFree(new Vector3(w.x, T.Ground.SurfaceHeight(w.x, w.z), w.z))) flat = false; }
                 if (!flat) continue; O.Move.Place(q, a * 30f); yield return Wait(0.6f); if (!g.SightFree(pt.position)) continue; open = q; run = d; got = true;
             }
             if (!got) { Check22(false, "no open place with a free line to the eye and 60 m to run was found near the wreck"); In5.End(); Say($"RESULT cw24 seed {T.Seed}: {fails22} FAILED"); Done(1); yield break; }
@@ -59,11 +59,11 @@ namespace GE.Survival.CrashWatch.EditorTools
             // ---- a walk never shakes it ----
             int notLocked = 0; float far = 0f; var from = pt.position; In5.Hold(Key.W, true); { float t = Time.time; while (Time.time - t < 15f) { if (T.Camera) T.Camera.Yaw = yaw; if (g.State != GazeState.Locked) notLocked++; far = Mathf.Max(far, OffXZ()); Keep(); yield return null; } }
             float walkMs = Flat(pt.position - from).magnitude / 15f;
-            Check22(notLocked == 0 && far < S.lockedWidthM * 0.5f, $"a 15 s walk ({walkMs:0.00} m a second): locked all the way, he was never more than {far:0.0} m from its middle");
+            Check22(notLocked == 0 && far < S.lockedWidthM * 0.5f, $"a 15 s walk ({walkMs:0.00} m a second): locked all the way, he was never more than {far:0.0} m from its middle{(notLocked > 0 ? $"; LOST: {g.LostBy}" : "")}");
             // ---- a sprint leaves it ----
             from = pt.position; int lost0 = lost; In5.Hold(Key.LeftShift, true); float ts = Time.time; while (lost == lost0 && Time.time - ts < 40f) { if (T.Camera) T.Camera.Yaw = yaw; Keep(); yield return null; }
             float sprintS = Time.time - ts, sprintMs = Flat(pt.position - from).magnitude / Mathf.Max(0.1f, sprintS); In5.Hold(Key.LeftShift, false); In5.Hold(Key.W, false);
-            Check22(lost == lost0 + 1 && g.State == GazeState.Lost, $"a sprint ({sprintMs:0.00} m a second against its {S.followMs:0.0}) left the light after {sprintS:0.0} s");
+            Check22(lost == lost0 + 1 && g.State == GazeState.Lost, $"a sprint ({sprintMs:0.00} m a second against its {S.followMs:0.0}) left the light after {sprintS:0.0} s ({g.LostBy})");
             // ---- lost: it waits on the spot, opens, and in the open has him again ----
             float tl = Time.time; yield return Until(() => g.State == GazeState.Searching, 15f); float stayS = Time.time - tl; float smallOn = g.Narrow; float wS = g.Wanted;
             yield return Until(() => g.State == GazeState.Locked, 40f); float againS = Time.time - tl; float wL = g.Wanted;

@@ -19,7 +19,6 @@ namespace GE.Survival.WatchGaze
         [Tooltip("Search reach round the lost spot, m")] [Range(20f, 200f)] public float searchReachM = 80f;
         [Tooltip("Search speed, m a second")] [Range(2f, 40f)] public float searchMs = 10f;
         [Tooltip("In the open in the search light before it locks on again, s")] [Range(0f, 10f)] public float relockS = 3f;
-        [Tooltip("The light's colour (decided: white, the Watcher's own eye)")] public Color colour = new Color(0.86f, 0.93f, 1f);
         [Tooltip("Sight checks a second")] [Range(1f, 30f)] public float sightHz = 4f;
         [Header("Wanted (0 = free)")]
         [Range(10f, 100f)] public float wantedFound = 60f;

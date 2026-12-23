@@ -60,7 +60,7 @@ namespace GE.Survival.WatchGaze
         // seen only poorly where he stands (a blizzard, trees): the scene tells; null = never (step 3)
         public System.Func<Vector3, bool> Poorly;
 
-        float stateT, openT, blindUntil = -99f, restUntil = -99f, sightT = -9f, lockT; Vector3 target, lockFrom, searchTo, drift; int searchN; bool released = true;
+        Vector3 dir; float stateT, openT, blindUntil = -99f, restUntil = -99f, sightT = -9f, lockT; Vector3 target, lockFrom, searchTo, drift; int searchN; bool released = true; float turnT = -1f; public string LostBy { get; private set; } = "";
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         void Go(GazeState s) { State = s; stateT = Time.time; }
         float SearchW => Host.DrawsWide && Host.WideWidthM > 0f ? Host.WideWidthM : S.searchWidthM;
@@ -131,7 +131,7 @@ namespace GE.Survival.WatchGaze
                     if (k < 1f) LandAt = Vector3.Lerp(lockFrom, feet, k);
                     else { var p = Vector3.MoveTowards(Flat(LandAt), Flat(feet), S.followMs * dt); float off = (p - Flat(feet)).magnitude; p.y = off < 1f ? Mathf.Lerp(feet.y, Host.Surface(p.x, p.z), off) : Host.Surface(p.x, p.z); LandAt = p; }
                     bool inPool = Flat(feet - LandAt).magnitude <= Mathf.Max(WidthM, S.lockedWidthM) * 0.5f;
-                    if (k >= 1f && !(inPool && LineFree)) { LostAt = LandAt; Go(GazeState.Lost); OnLostHim?.Invoke(); }
+                    if (k >= 1f && !(inPool && LineFree)) { LostBy = !inPool ? "he left the pool" : "something solid came between"; LostAt = LandAt; Go(GazeState.Lost); OnLostHim?.Invoke(); }
                     break;
                 }
                 case GazeState.Lost:
@@ -163,20 +163,23 @@ namespace GE.Survival.WatchGaze
 
             // drawn: the wide search light is the host's own where it has one; the pool (and all of it on a bare field) is Coder 2's
             Host.Wide(State == GazeState.Wandering ? (Vector3?)null : LandAt);
-            float pale = State == GazeState.Blind ? S.blindPale : 1f;
-            if (!Host.DrawsWide) { WatchBeamRig.Set(eye, LandAt, WidthM, S.colour, pale); released = false; }
-            else if (e > 0f) { WatchBeamRig.Set(eye, LandAt, WidthM, S.colour, e); released = false; }
+            // white only (the director 12-24). found = the lock: pool, shaft and dimming; without it the light fades and the search ribbon is alone
+            if (e > 0f && WatchBeamRig.I) { WatchBeamRig.Set(eye, LandAt, WidthM, WatchBeamRig.I.S.white, e, small); released = false; }
             else if (!released) { WatchBeamRig.Release(); released = true; }
         }
 
         // the gaze swings toward a place at its turn speed; true: it is there
         bool Turn(Vector3 eye, Vector3 to, float dt)
         {
-            var a = (LandAt - eye).normalized; var b = (to - eye).normalized; float left = Vector3.Angle(a, b), step = S.turnDegS * dt;
+            if (turnT != stateT) { turnT = stateT; dir = (LandAt - eye).normalized; } // the way it looks is kept through the turn: the landing point on rough ground does not steer it
+            var b = (to - eye).normalized; float left = Vector3.Angle(dir, b), step = S.turnDegS * dt;
             if (left <= step) { LandAt = to; return true; }
-            var d = Vector3.RotateTowards(a, b, step * Mathf.Deg2Rad, 0f); float y = Mathf.Lerp(LandAt.y, to.y, step / left); var p = LandAt;
-            for (int i = 0; i < 4; i++) { float len = d.y < -1e-4f ? (eye.y - y) / -d.y : Vector3.Distance(eye, to); p = eye + d * len; y = Host.Surface(p.x, p.z); }
-            p.y = y; LandAt = p; return false;
+            dir = Vector3.RotateTowards(dir, b, step * Mathf.Deg2Rad, 0f);
+            // where that line meets the ground: walk it, then halve in
+            float far = Vector3.Distance(eye, to) + 1500f, lo = 0f, hi = -1f;
+            for (float d = 32f; d <= far; d += 32f) { var q = eye + dir * d; if (q.y <= Host.Surface(q.x, q.z)) { hi = d; break; } lo = d; }
+            if (hi < 0f) hi = lo = far; else for (int i = 0; i < 7; i++) { float m = (lo + hi) * 0.5f; var q = eye + dir * m; if (q.y <= Host.Surface(q.x, q.z)) hi = m; else lo = m; }
+            LandAt = eye + dir * hi; return false;
         }
         void Settle(Vector3 feet, bool poorly)
         {
