@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-STATE-1 done: plain state row v1 as a build spec, fed, heated, sheltered, injector (reports/ui/ui-state-1/UI-STATE-1.md)",
+      "doing": "UI-STATE-1 done: state row without names, and a detailed list in the inventory, as a build spec (reports/ui/ui-state-1/UI-STATE-1.md)",
       "waiting": "Director: ammo lines pale; ammo number a, b or c; which font",
       "blocked": ""
     }
