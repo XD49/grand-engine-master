@@ -13,7 +13,8 @@ Models: `ArtSource/Props/CliffKit/v05_way/`.
 4. **The notch needs the ground behind it to dip about 2 m.** If the ground stays level, it closes the notch.
 5. The two cones are open underneath. They must sit on or slightly in the ground.
 6. Each way has some steps of about 2.9 m, close to his full reach of 3.2 m.
-7. Snow is painted on. There is no far version (LOD).
+7. **No place to rest is 3 m deep, as LD-CLIFF-1 asks. Way B is the weak one: 1.7 m at most, and its places slope.** See the table under my test.
+8. Snow is painted on. There is no far version (LOD).
 
 ## What changed
 
@@ -45,6 +46,22 @@ A, B and the cones have one picture of 2048 each, at 64 px per metre.
 | Control: cone and the steep shelf pieces | stops, as it must | stops, as it must |
 
 - The test leaves out lying snow, his jump, and the game's own ledge finder.
+- After delivery I made the test stricter, so that it never counts space inside the rock. The results stayed the same.
+
+Places to rest, counting only floor with 1.2 m of free room above it (`depth5.py`):
+
+| Way | Height | Deepest | Width |
+|---|---|---|---|
+| A | about 5.8 m | 2.4 m | 5.3 m |
+| A | about 11.9 m | 2.2 m | 5.0 m |
+| A | about 17.7 m | 2.8 m | 4.9 m |
+| B, sloping | 4.2 to 5.8 m | 1.7 m | 4.7 m |
+| B, sloping | 8.1 to 9.2 m | 1.6 m | 3.6 m |
+| B, sloping | 13.0 to 14.2 m | 1.7 m | 5.1 m |
+| B, sloping | 16.3 to 17.2 m | 1.6 m | 3.2 m |
+
+- Way A is much like the ART-CLIFF-1b shelves, which LD-CLIFF-2 takes for now. Way B is shallower than those.
+- Nobody has tested if a shelf stops a fall, at any depth.
 
 ## For the Level Designer and the coder
 
@@ -60,4 +77,4 @@ A, B and the cones have one picture of 2048 each, at 64 px per metre.
 - The six rock pieces are closed. All eight files were read back: right size, one material, scale 1.
 - I opened every picture on the page.
 
-Rebuild: `way.py`, `check5.py`, `render5.py`, `sheet5.py`. It uses the rock face, paint and export of `v02/cliff2.py`, which got new switches that are off for older pieces.
+Rebuild: `way.py`, `check5.py`, `depth5.py`, `render5.py`, `sheet5.py`. It uses the rock face, paint and export of `v02/cliff2.py`, which got new switches that are off for older pieces.

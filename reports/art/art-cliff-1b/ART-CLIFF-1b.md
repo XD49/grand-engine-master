@@ -27,6 +27,14 @@ Page: `ART-CLIFF-1b_sheet.png`. Models: `ArtSource/Props/CliffKit/v03_hand/`. Th
 
 One way up with a 2.9 m reach, in steps: 2.4, 0.9, 2.6, 2.7, 1.7, 1.8, 2.8, 2.9, 2.7, 0.8, 2.9 m. Shelves to rest on lie at about 5.9, 12.1 and 17.7 m.
 
+**The rest shelves are not 3 m deep, as LD-CLIFF-1 asks.** I left this out at first. The Checker measured it, counting only floor with 1.2 m of free room above it. LD-CLIFF-2 takes these depths for now, until the game shows if a shelf stops a fall.
+
+| Shelf | Deepest | Typical |
+|---|---|---|
+| about 5.9 m up | 2.1 m | 1.8 m |
+| about 12.1 m up | 2.2 m | 1.6 m |
+| about 17.7 m up | 2.8 m | 2.3 m |
+
 The test leaves out lying snow, his jump, and the game's own ledge finder.
 
 ## The pieces

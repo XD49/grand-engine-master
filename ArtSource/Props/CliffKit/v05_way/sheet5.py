@@ -6,7 +6,7 @@ def t(s, z, c=(225, 228, 232)):
 def pic(p, x=0, w=W): p = p.resize((w, round(p.height*w/p.width)), Image.LANCZOS); S.paste(p, (x, y)); return p.height
 def tag(x, s): b = d.textbbox((x+12, y), s, font=f(32)); d.rectangle((x, y, b[2]+12, y+44), (24, 26, 29)); d.text((x+12, y), s, (255, 214, 150), f(32))
 t("ART-CLIFF-1c: two hand ways he can see from far", 56); t("Cons first", 42, (230, 190, 130))
-for s in ("Blender pictures, not the game. My fog is a copy of the day fog.", "At 150 m it is a pale line and a notch. He cannot see the steps yet.", "The notch needs the ground behind it to dip about 2 m.", "Snow on the rock is painted on."): t("-  "+s, 36)
+for s in ("Blender pictures, not the game. My fog is a copy of the day fog.", "At 150 m it is a pale line and a notch. He cannot see the steps yet.", "The notch needs the ground behind it to dip about 2 m.", "No rest place is 3 m deep. Way B has 1.7 m at most, and it slopes.", "Nothing may stand on A3 or B3.", "Snow on the rock is painted on."): t("-  "+s, 36)
 y += 14
 for k, n in (("A", "Way A, broken blocks"), ("B", "Way B, slanting ramps")):
     t(n+": 150 m, day fog, true 60 degrees, whole view", 42); y += pic(im(k+"_far150_eye"))+16

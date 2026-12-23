@@ -5,7 +5,7 @@ def t(s, z, c=(225, 228, 232)):
     global y; d.text((20, y), s, c, f(z)); y += round(z*1.4)
 def pic(p, x=0, w=W): p = p.resize((w, round(p.height*w/p.width)), Image.LANCZOS); S.paste(p, (x, y)); return p.height
 t("ART-CLIFF-3: the cliff set into a snow hillside", 56); t("Cons first", 42, (230, 190, 130))
-for s in ("Blender pictures, not the game.", "The hillside is a mock-up by me, not our real ground.", "Our ground must be cut like this in Unity, and that is not tried.", "Snow on the rock is painted on."): t("-  "+s, 36)
+for s in ("Blender pictures, not the game.", "The hillside is a mock-up by me, not our real ground.", "Our ground must be cut like this in Unity, and that is not tried.", "Nothing may stand on a Top piece.", "Snow on the rock is painted on."): t("-  "+s, 36)
 y += 14; t("48 m line in day fog, from 52 m, 60 degree view", 44); y += pic(im("hill_day"))+16
 t("The same by firelight, from 36 m", 44); y += pic(im("hill_night"))+16
 t("From 150 m, day fog, true 60 degrees, whole view", 44); y += pic(im("hill_far150_eye"))+16

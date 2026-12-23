@@ -13,13 +13,14 @@ def test(name, items):
     for n, x, y, z in items: k = len(v); v += [q.co+V((x, y, z)) for q in D[n].data.vertices]; f += [[i+k for i in p.vertices] for p in D[n].data.polygons]
     v += [V((-30, -30, 0)), V((30, -30, 0)), V((30, 30, 0)), V((-30, 30, 0))]; f.append([len(v)-4+i for i in range(4)]); T = BVHTree.FromPolygons(v, f); cn = D[items[0][0]].data; CT = BVHTree.FromPolygons([q.co for q in cn.vertices], [p.vertices[:] for p in cn.polygons]); hc = lambda c: (CT.ray_cast(V((x0+c[0]*G+.003, y0+c[1]*G+.002, 40)), V((0, 0, -1)))[0] or V((0, 0, 0))).z; G = .1; x0, y0, nx, ny = -11.95, -3.95, 240, 125; fl = {}
     free = lambda p, d, l: T.ray_cast(p, d, l)[0] is None
+    hollow = lambda p: (lambda u: u[0] is not None and u[1].z > .05)(T.ray_cast(p+V((0, 0, .03)), V((0, 0, 1))))      # the first rock over him shows its upper side: he is inside a piece, not on it
     for i in range(nx):
         for j in range(ny):
             z = 40.
             for _ in range(30):
                 h = T.ray_cast(V((x0+i*G+.003, y0+j*G+.002, z)), V((0, 0, -1)))
                 if h[0] is None: break
-                if h[1].z > .766 and h[0].z > -.01 and free(h[0]+V((0, 0, .03)), V((0, 0, 1)), 1.2): fl.setdefault((i, j), []).append(h[0].z)
+                if h[1].z > .766 and h[0].z > -.01 and free(h[0]+V((0, 0, .03)), V((0, 0, 1)), 1.2) and not hollow(h[0]): fl.setdefault((i, j), []).append(h[0].z)
                 z = h[0].z-.02
     near = lambda c, z, t: next((q for q in fl.get(c, ()) if abs(q-z) < t), None); seen = {}; Q = deque()
     for c, L in fl.items():
