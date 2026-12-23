@@ -1,0 +1,140 @@
+=== WORLD-CW-11 the axe, the trees; CW-13 facts: the wreck parts, a bigger fire, seed 2 ===
+  hull fire in HULL_Nose: 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 7.0 m from his place (fire point F7, 5.7 m from the hull fire); 2 site fires within 30 m not laid
+  the axe (120 strikes) lies 2.2 m from where he wakes, 25 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+  where he wakes -> the hull fire: 39.7 m; -> the pile: 36.5 m
+  the axe taken: standing where he wakes and turned to it, the Loop's own aim names it; F's own take gave 1 thing(s): axes in the inventory 0 -> 1, strikes left 120 / 120; the rig says taken True; bundles left 0
+  the axe on a wreck piece (1.8 cm x 1.1 m, a "branch"): the cut rule offers a cut 0.7 m from its end (thin poles are cut into 0.7 m lengths, one swing): it leaves 0.7 m and 0.4 m; a piece of 1.8 cm made by a cut is named by its thickness: "stick"
+  the axe on hull parts, crates, drums, seats: nothing (they are not wood pieces or trees; no rule reads them)
+  trees standing about where he wakes (the ones made real now: 33): within 20 m 3, 40 m 7, 80 m 33
+    8.8 m: burnt burnt, butt 9 cm, top 4 cm, 3.5 m tall; 4 axe strikes to fell = 6 s at 1.6 s a strike (8 game minutes, rests not counted); the stem holds 6.1 kg = 44 wreck pieces by weight; by the burn rule a piece as thick as its butt flames 49.5 game hours
+    12.9 m: burnt burnt, butt 9 cm, top 4 cm, 3.5 m tall; 4 axe strikes to fell = 6 s at 1.6 s a strike (8 game minutes, rests not counted); the stem holds 6.1 kg = 44 wreck pieces by weight; by the burn rule a piece as thick as its butt flames 49.5 game hours
+    15.3 m: burnt burnt, butt 9 cm, top 4 cm, 3.5 m tall; 4 axe strikes to fell = 6 s at 1.6 s a strike (8 game minutes, rests not counted); the stem holds 6.1 kg = 44 wreck pieces by weight; by the burn rule a piece as thick as its butt flames 49.5 game hours
+    21.4 m: big tree, butt 30 cm, top 8 cm, 14.0 m tall; 13 axe strikes to fell = 21 s at 1.6 s a strike (25 game minutes, rests not counted); the stem holds 220.6 kg = 1577 wreck pieces by weight; by the burn rule a piece as thick as its butt flames 339.5 game hours
+  trees standing about the hull fire (the ones made real now: 33): within 20 m 6, 40 m 17, 80 m 33
+    5.0 m: dead tree, butt 28 cm, top 9 cm, 6.2 m tall; 12 axe strikes to fell = 19 s at 1.6 s a strike (23 game minutes, rests not counted); the stem holds 91.6 kg = 654 wreck pieces by weight; by the burn rule a piece as thick as its butt flames 308.4 game hours
+    8.1 m: dead tree, butt 35 cm, top 11 cm, 6.9 m tall; 18 axe strikes to fell = 29 s at 1.6 s a strike (35 game minutes, rests not counted); the stem holds 153.0 kg = 1093 wreck pieces by weight; by the burn rule a piece as thick as its butt flames 431.7 game hours
+    9.3 m: dead tree, butt 37 cm, top 11 cm, 8.5 m tall; 21 axe strikes to fell = 34 s at 1.6 s a strike (40 game minutes, rests not counted); the stem holds 215.8 kg = 1542 wreck pieces by weight; by the burn rule a piece as thick as its butt flames 479.0 game hours
+    17.1 m: big tree, butt 30 cm, top 8 cm, 14.0 m tall; 13 axe strikes to fell = 21 s at 1.6 s a strike (25 game minutes, rests not counted); the stem holds 220.6 kg = 1577 wreck pieces by weight; by the burn rule a piece as thick as its butt flames 339.5 game hours
+  the cold where he wakes at 20:12: feels 18.3 C (wind 0.2 m/s, shelter 0.78): warmth +1.90/s by the body rule, so 100 warmth lasts for ever of work out there
+  the wreck's parts (LD model CrashSite_v02), m from the hull fire / m from where he wakes / size m:
+    HULL_Nose_BulkL: 1.6 / 40.8 / 1.7 x 3.8 x 0.8
+    HULL_Nose_BulkTop: 1.7 / 41.4 / 1.5 x 1.7 x 0.8
+    HULL_Nose: 2.3 / 42.0 / 9.1 x 5.1 x 11.9
+    HULL_Nose_BulkR: 2.5 / 41.9 / 1.7 x 3.8 x 0.8
+    HULL_Nose_Bunk: 2.7 / 41.8 / 2.1 x 0.9 x 2.5
+    HULL_Nose_Rack: 3.0 / 42.6 / 1.9 x 2.2 x 1.9
+    PT_Crew_07: 3.3 / 42.9 / a point
+    MRK_Crew_07: 3.3 / 42.9 / 1.8 x 0.5 x 1.2 (no collider: walked through)
+    HULL_Nose_SeatL: 5.0 / 44.3 / 1.0 x 1.2 x 0.9
+    PT_Crew_06: 5.1 / 44.4 / a point
+    MRK_Crew_06: 5.1 / 44.4 / 1.2 x 0.4 x 1.8 (no collider: walked through)
+    HULL_Nose_SeatR: 5.2 / 44.8 / 1.0 x 1.2 x 0.9
+    PT_Fire_07: 5.7 / 36.9 / a point
+    PT_Loot_Nose: 5.7 / 45.1 / a point
+    HULL_Nose_Console: 6.4 / 45.8 / 2.5 x 1.0 x 1.6
+    DEB_PropBlade_06: 8.2 / 38.7 / 1.4 x 2.5 x 0.2
+    DEB_Panel_28: 8.7 / 46.6 / 2.4 x 1.0 x 1.7
+    DEB_Panel_14: 10.5 / 40.3 / 1.7 x 1.3 x 2.5
+    DEB_Panel_04: 12.5 / 28.4 / 2.3 x 1.4 x 2.7
+    DEB_Wheel_05: 12.8 / 32.3 / 1.3 x 1.4 x 1.5
+    DEB_Seat_19: 15.7 / 24.4 / 0.8 x 0.7 x 0.8
+    DEB_Panel_25: 17.9 / 33.1 / 2.4 x 1.2 x 2.5
+    DEB_Drum_03: 18.3 / 24.1 / 0.7 x 0.9 x 0.7
+    DEB_Seat_16: 19.1 / 28.4 / 0.9 x 0.7 x 0.9
+    DEB_Panel_26: 21.2 / 19.7 / 2.6 x 0.7 x 2.7
+    PT_Fire_06: 23.5 / 28.8 / a point
+    DEB_PropBlade_33: 25.4 / 14.3 / 0.9 x 2.6 x 0.7
+    MRK_Mid_SupplyLocker: 25.7 / 18.8 / 0.9 x 1.8 x 0.8 (no collider: walked through)
+    DEB_Mid_Jam2: 26.1 / 21.2 / 2.0 x 1.1 x 2.4
+    DEB_Mid_Jam1: 26.5 / 21.1 / 2.9 x 2.4 x 3.0
+    PT_Loot_Mid: 26.5 / 18.7 / a point
+    MRK_Bench_CrateB: 28.8 / 12.8 / 1.0 x 0.8 x 1.2 (no collider: walked through)
+    MRK_Bench_Pallet: 29.3 / 12.2 / 2.5 x 0.1 x 1.9 (no collider: walked through)
+    PT_Bench: 29.3 / 12.2 / a point
+    HULL_Mid: 29.9 / 15.3 / 16.4 x 4.5 x 9.7
+    MRK_Bench_CrateA: 29.9 / 11.5 / 1.0 x 0.8 x 1.2 (no collider: walked through)
+    DEB_Mid_SeatsL: 30.0 / 13.4 / 9.1 x 0.5 x 3.8
+    MRK_Crew_03: 30.5 / 16.7 / 1.8 x 0.3 x 1.1 (no collider: walked through)
+    PT_Crew_03: 30.5 / 16.7 / a point
+    DEB_Mid_Crate1: 30.8 / 14.4 / 1.8 x 1.3 x 1.9
+    MRK_Crew_02: 31.8 / 11.2 / 1.8 x 0.3 x 1.1 (no collider: walked through)
+    PT_Crew_02: 31.8 / 11.3 / a point
+    DEB_Mid_SeatsR: 32.2 / 14.7 / 9.1 x 0.5 x 3.8
+    WING_Stub: 33.5 / 16.5 / 5.4 x 0.8 x 6.9
+    ENG_Stub: 34.4 / 16.8 / 4.2 x 1.9 x 3.0
+    DEB_Crate_27: 35.2 / 20.4 / 1.5 x 1.1 x 1.5
+    PT_Fire_02: 37.2 / 17.3 / a point
+    PT_Fire_01: 38.4 / 7.6 / a point
+    DEB_PropBlade_35: 38.9 / 19.7 / 1.3 x 2.4 x 0.7
+    WING_Piece: 38.9 / 29.5 / 10.8 x 1.0 x 13.8
+    MRK_Axe_Head: 39.1 / 4.3 / 0.3 x 0.1 x 0.1 (no collider: walked through)
+    PT_Axe: 39.5 / 4.1 / a point
+    MRK_Axe_Haft: 39.5 / 4.1 / 0.9 x 0.0 x 0.3 (no collider: walked through)
+    PT_Spawn: 39.7 / 0.0 / a point
+    PT_Crew_01: 40.7 / 7.0 / a point
+    MRK_Crew_01: 40.7 / 7.0 / 1.8 x 0.3 x 0.7 (no collider: walked through)
+    PT_Crew_05: 42.5 / 24.9 / a point
+    MRK_Crew_05: 42.5 / 24.9 / 1.6 x 0.3 x 1.6 (no collider: walked through)
+    DEB_Panel_29: 43.1 / 20.5 / 2.6 x 1.1 x 2.0
+    DEB_Drum_01: 45.4 / 18.6 / 1.0 x 0.6 x 0.7
+    DEB_Seat_12: 47.0 / 24.0 / 0.9 x 0.7 x 0.9
+    MRK_Log_01: 47.2 / 9.6 / 2.4 x 0.4 x 3.7 (no collider: walked through)
+    PT_Log_01: 47.2 / 9.6 / a point
+    PT_Fire_04: 49.6 / 30.0 / a point
+    DEB_Crate_24: 51.3 / 18.9 / 1.4 x 1.2 x 1.4
+    DEB_Seat_08: 51.3 / 25.3 / 0.6 x 0.7 x 0.7
+    MRK_Crew_04: 52.3 / 22.6 / 0.7 x 0.3 x 1.8 (no collider: walked through)
+    PT_Crew_04: 52.3 / 22.6 / a point
+    PT_Fire_03: 54.2 / 22.7 / a point
+    DEB_PropBlade_22: 55.8 / 30.0 / 0.5 x 2.5 x 1.3
+    DEB_Crate_36: 55.9 / 26.9 / 1.2 x 1.0 x 1.2
+    ENG_Nacelle: 56.8 / 24.2 / 4.9 x 2.6 x 4.1
+    DEB_Drum_21: 58.2 / 29.5 / 0.9 x 0.6 x 1.1
+    DEB_Panel_34: 58.2 / 38.4 / 2.0 x 1.0 x 2.5
+    DEB_Wheel_32: 59.0 / 34.9 / 1.2 x 1.4 x 1.5
+    PT_Log_02: 62.7 / 27.3 / a point
+    MRK_Log_02: 62.7 / 27.3 / 0.5 x 0.5 x 5.5 (no collider: walked through)
+    PT_Fire_05: 64.7 / 36.9 / a point
+    DEB_Tail_Shelf: 68.6 / 39.7 / 1.5 x 1.8 x 2.7
+    DEB_Tail_Crate: 70.9 / 40.5 / 2.7 x 1.5 x 2.0
+    HULL_Tail: 71.5 / 41.4 / 8.4 x 4.4 x 12.4
+    HULL_Tail_Fin: 75.1 / 44.4 / 2.4 x 5.2 x 4.7
+    PT_Loot_Tail: 75.8 / 45.3 / a point
+    HULL_Tail_StabR: 76.1 / 44.4 / 3.8 x 0.5 x 3.4
+    HULL_Tail_StabL: 76.1 / 46.9 / 5.1 x 0.7 x 3.8
+    MRK_Tail_AmmoLocker: 76.5 / 45.8 / 1.3 x 1.8 x 0.9 (no collider: walked through)
+    DEB_Crate_15: 83.0 / 49.6 / 1.2 x 0.9 x 1.2
+    DEB_Drum_07: 83.4 / 55.4 / 0.9 x 0.6 x 1.1
+    DEB_Panel_17: 83.8 / 54.1 / 2.2 x 1.7 x 2.7
+    DEB_Panel_10: 85.2 / 53.9 / 2.5 x 1.1 x 2.4
+    DEB_Snapped_04: 88.5 / 56.5 / 0.5 x 2.0 x 0.5
+    DEB_Crate_31: 88.5 / 59.2 / 1.3 x 1.1 x 1.4
+    DEB_Crate_13: 88.5 / 57.3 / 1.4 x 1.1 x 1.4
+    PT_Log_06: 90.1 / 62.9 / a point
+    MRK_Log_06: 90.1 / 62.9 / 1.3 x 0.4 x 5.0 (no collider: walked through)
+    DEB_Panel_09: 92.4 / 64.5 / 2.6 x 0.5 x 2.7
+    PT_Fire_08: 93.1 / 62.4 / a point
+    DEB_Snapped_03: 94.0 / 65.6 / 0.5 x 2.3 x 0.5
+    DEB_Crate_11: 94.6 / 64.1 / 1.0 x 0.9 x 1.0
+    PT_Log_05: 95.4 / 62.2 / a point
+    MRK_Log_05: 95.4 / 62.2 / 5.0 x 0.5 x 6.8 (no collider: walked through)
+    DEB_Seat_30: 98.2 / 69.4 / 0.6 x 0.7 x 0.7
+    DEB_Crate_20: 99.4 / 68.8 / 1.3 x 1.0 x 1.3
+    DEB_Snapped_02: 99.6 / 67.0 / 0.5 x 2.4 x 0.5
+    MRK_Log_04: 101.1 / 72.6 / 1.0 x 0.5 x 6.0 (no collider: walked through)
+    PT_Log_04: 101.1 / 72.6 / a point
+    DEB_Panel_18: 102.2 / 72.8 / 2.4 x 1.0 x 1.9
+    DEB_Drum_02: 103.3 / 72.0 / 0.9 x 0.6 x 0.6
+    DEB_Panel_23: 104.7 / 72.4 / 2.5 x 1.3 x 2.5
+    PT_Log_03: 104.8 / 71.6 / a point
+    MRK_Log_03: 104.8 / 71.6 / 3.4 x 0.5 x 6.6 (no collider: walked through)
+    DEB_Snapped_01: 105.0 / 75.4 / 0.5 x 1.7 x 0.5
+    DEB_Snapped_00: 109.5 / 76.9 / 0.5 x 2.1 x 0.5
+  a bigger fire by the wood rule (the warm edge is the lit pool's edge; felt warmth near it before the body's cap):
+    2.5 kW: warm and lit to 3.6 m; felt +27 C at 1.3 m, +14 C at 3 m, +0 C at 5 m
+    5 kW: warm and lit to 4.1 m; felt +50 C at 1.3 m, +35 C at 3 m, +0 C at 5 m
+    9 kW: warm and lit to 4.6 m; felt +64 C at 1.3 m, +53 C at 3 m, +0 C at 5 m
+    18 kW: warm and lit to 5.5 m; felt +69 C at 1.3 m, +64 C at 3 m, +23 C at 5 m
+    36 kW: warm and lit to 6.8 m; felt +70 C at 1.3 m, +67 C at 3 m, +50 C at 5 m
+    72 kW: warm and lit to 8.7 m; felt +70 C at 1.3 m, +69 C at 3 m, +62 C at 5 m
+    one wreck piece: 0.14 kg, about 4.6 kW fresh, flames 3.8 game hours whatever the fire's size: more pieces at once make the fire wider and hotter, not longer; only thicker wood burns longer
