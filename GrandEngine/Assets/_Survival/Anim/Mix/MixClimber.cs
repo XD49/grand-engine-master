@@ -95,15 +95,15 @@ namespace GE.Survival.AnimMix
             // where a let-go would put the capsule: under his hips, clear of the wall. ANIM-1p: if that is on the block (his hips are over the top) there is nothing to let go of: no let-go there
             var dropInto = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into; var dropAt = hips.position; dropAt.y = Mathf.Min(tl.position.y, tr.position.y) - 0.02f;
             if (hasFace && u > -0.35f) dropAt -= dropInto * (u + 0.35f);
-            dropAt.y = Mathf.Max(dropAt.y, Gy(dropAt.x, dropAt.z) + 0.02f); bool dropOnBlock = SupportAt(dropAt) > Gy(dropAt.x, dropAt.z) + 0.1f;
+            dropAt.y = Mathf.Max(dropAt.y, Gy(dropAt.x, dropAt.z) + 0.02f); bool OnBlock(Vector3 p) => SupportAt(p) > (Hanging ? hips.position.y : Gy(p.x, p.z) + 0.1f); /* hanging on a far edge: the floor under him can be a floor over the ground (a slab, a rock): it is no block to him, S did nothing there */ bool dropOnBlock = OnBlock(dropAt);
             // ANIM-1p: just outside the block the capsule still caught its edge and he stood there instead of falling (the freehang, let go at 1.3 s): it goes out till its whole width is clear
-            if (!dropOnBlock) { float rad = Player.Controller.radius + 0.06f; for (int i = 0; i < 12 && SupportAt(dropAt + dropInto * rad) > Gy(dropAt.x, dropAt.z) + 0.1f; i++) dropAt -= dropInto * 0.05f; }
-            DropOK = !landed && !dropOnBlock && !Mix.ClimbJoining && Mix.ClimbTime > 0.4f && (!hasFace || u < 0.05f) && hips.position.y - Gy(hips.position.x, hips.position.z) > 0.3f;
+            if (!dropOnBlock) { float rad = Player.Controller.radius + 0.06f; for (int i = 0; i < 12 && OnBlock(dropAt + dropInto * rad); i++) dropAt -= dropInto * 0.05f; }
+            DropOK = !landed && !dropOnBlock && !Mix.ClimbJoining && (Mix.ClimbTime > 0.4f || Hanging) && (!hasFace || u < 0.05f) && hips.position.y - Gy(hips.position.x, hips.position.z) > 0.3f;
             var kb = Keyboard.current; bool play = Input.enabled && kb != null;
             // ANIM-1p: S / back lets go while any part of him is still off the surface he ends on (both feet are not down on it yet), also when the cut is on offer; forward, sideways or a dodge cut the tail.
             // With all of him on it, back cuts like any move
             bool fallNow = World && downFall && !landed && !dropOnBlock && ((c.name == "climb braced drop turned" && Mix.ClimbClipS >= s.ledge.fallShift.x) || (c.name == "climb drop to freehang" && !downBraced && Mix.ClimbClipS >= c.length - s.ledge.hangTailCutS - 0.06f)); // ANIM-3: too high to be let down to the ground: at the end of the turn on the edge he lets go, and falls for real from the hang
-            bool back = TestDrop || fallNow || (play && kb.sKey.isPressed && backFresh);
+            bool back = TestDrop || fallNow || (play && kb.sKey.isPressed && backFresh) || (Hanging && (HangLetGo || (play && (kb.sKey.isPressed || kb.leftCtrlKey.wasPressedThisFrame))));
             bool early = World && c.name == "climb low b" && Mix.ClimbTime < s.ledge.mantleMinS; // ANIM-3 (Lead 12-23, Coder 2: W held gave control back after 0.77 s at 1.4 m, a tap after 1.35 s): a held move key cuts only the settle at the end of the mantle, not the climb
             bool cut = TestCut || (!back && moveFresh && !early && Player.Move.sqrMagnitude > 0.25f && !(play && kb.sKey.isPressed)) || (back && landed) || (play && (kb.spaceKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame)), drop = back && !landed;
             float face = Heading(Flat(hips.forward));
@@ -122,7 +122,7 @@ namespace GE.Survival.AnimMix
                 var into = Quaternion.Euler(0f, Mix.ClimbYaw, 0f) * c.into; var hipsWas = hips.position; var rotWas = Mix.transform.rotation; var p = dropAt;
                 if (StandBlock && !StandBlock.GetComponent<Collider>()) StandBlock.AddComponent<BoxCollider>();
                 Drops++; OutNote = $"{(fallNow ? "too high to climb down: he lets go" : "let go")} at {Mix.ClimbTime:0.00} s of '{c.name}', {p.y - Gy(p.x, p.z):0.00} m up"; Chain.Add(c.name + (fallNow ? " -> lets go (too high to climb down: a real fall)" : " -> let go (the drop key)")); if (fallNow) { DownFalls++; downFall = false; }
-                Tp(p, face); ClearOfBlock(face); Mix.ReleaseClimb(hipsWas, face, s.climbDropS, rotWas); ExitCount++; DropOK = CutOK = false;
+                Tp(p, face); ClearOfBlock(face); Mix.ReleaseClimb(hipsWas, face, s.climbDropS * (Hanging ? 1.4f : 1f) /* the arms are straight up: a hand went 17 cm in a frame */, rotWas); ExitCount++; DropOK = CutOK = false;
             }
         }
         // the walker's capsule out of the block, level (on its top he is not in it)
