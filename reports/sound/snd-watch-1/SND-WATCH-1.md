@@ -1,6 +1,6 @@
 # SND-WATCH-1: what the Watcher sounds like
 
-Sound Designer, 24 Dec 2026. 27 clips and 3 demos in `ArtSource/Sound/snd_watch_1/` (mono, 44.1 kHz, 16-bit WAV). Nothing is wired.
+Sound Designer, 24 Dec 2026. 30 clips and 3 demos in `ArtSource/Sound/snd_watch_1/` (mono, 44.1 kHz, 16-bit WAV). Nothing is wired.
 **Version 2, after the Checker's note.** All 27 clips had a repeated scrap of up to 23 ms at the end, which made most loops jump once a round. It is cut off. Held loops are now exactly 8.000 s and search loops exactly 12.000 s. Cause and other files: `reports/sound/snd-tail-1/SND-TAIL-1.md`.
 
 Code read: `WatchGaze/GazeRig.cs` at `58383656a`. Rules read: SYS-WATCH-1 version 6.
@@ -37,12 +37,14 @@ All Watcher sounds are 2D: they come from everywhere. The scout's call is 3D, at
 |---|---|---|---|---|---|---|---|
 | 1 | **Lock-on** | `watch_lock_01` (A), `02` (B), `03` (C) | 4.5 s | one-shot | It has me | 1.0 | **highest** |
 | 2 | **Held tone** | `watch_hold_a_1..4`, `b_1..4`, `c_1..4` | 8 s | **loop** | It still sees me, and how bad it is | 0.35 to 0.55 | high |
+| 1b | **Found behind cover** | `watch_found_01..03` (A, B, C) | 3.6 s | one-shot | It has come here, but it does not see me | 0.7 | high |
 | 3a | **Lost me** | `watch_lose_01..03` (A, B, C) | 3.2 s | one-shot | Now: run for cover | 0.7 | high |
 | 3b | **Searching** | `watch_search_a`, `b`, `c` | 12 s | **loop** | It is still looking. Stay hidden | 0.4 | medium |
 | 4 | **Free** | `watch_free_01..03` (A, B, C) | 6.7 s | one-shot | It let go | 0.8 | high |
 | 5 | **A scout finds him** | `scout_call_01..03` | 8.0 s | one-shot | Who is calling, where, and how long I have | 1.0 | **highest** |
 
 - **Lock-on** is a blow, not a horn: a steel cage hit with a hammer, and a big struck or blown body under it. The held tone is already inside its tail, so the loop can fade in under it.
+- **Found behind cover** is a dull far blow. The voice leans in, does not take hold, and sinks. It is not in the demos.
 - **Held tone** climbs three semitones at each step. Each step is also rougher and brighter, so it reads even to someone who cannot hear pitch well.
 - **Lost me** is the same tone breaking up and sliding down.
 - **Searching** is the same voice, much lower. It drifts and never settles, with a far groan passing twice.
@@ -53,7 +55,7 @@ All Watcher sounds are 2D: they come from everywhere. The scout's call is 3D, at
 
 | When in `GazeRig` | Do |
 |---|---|
-| `OnFound`, and it goes to `Searching` | He is behind cover, so there is no `OnLocked`. Play `watch_lock` at volume 0.5 and pitch 0.8, once, then fade the search loop in over 2 s. He hears that it has come, not that it has him |
+| `OnFound`, and it goes to `Searching` | He is behind cover, so there is no `OnLocked`. Play `watch_found` once, then fade the search loop in over 2 s. He hears that it has come, not that it has him |
 | `OnFound`, and it locks | Nothing. `OnLocked` comes in the same moment and has the sound |
 | `OnLocked`, wide light | Play `watch_lock` about 0.8 s later, so it lands with the pool (`narrowS` is 1 s). Fade the hold loop in over 1.5 s |
 | `OnLocked`, light already small (he stepped back in: `Narrow` is near 1) | No wait. Fade the hold loop back in over 0.2 s. Play `watch_lock` at volume 0.8 only if the last one was 6 s ago or more |
@@ -101,6 +103,9 @@ Taken from the files as they are now. Not heard, only measured. "Gap at the loop
 | `scout_call_01` | 8.000 | 0.65 | 0.125 | 5% | 19% | 380 Hz | - |
 | `scout_call_02` | 8.000 | 0.65 | 0.143 | 16% | 3% | 215 Hz | - |
 | `scout_call_03` | 8.000 | 0.65 | 0.070 | 9% | 19% | 380 Hz | - |
+| `watch_found_01` | 3.600 | 0.55 | 0.139 | 27% | 10% | 361 Hz | - |
+| `watch_found_02` | 3.600 | 0.55 | 0.170 | 21% | 0% | 225 Hz | - |
+| `watch_found_03` | 3.600 | 0.55 | 0.155 | 67% | 0% | 85 Hz | - |
 | `watch_free_01` | 6.700 | 0.45 | 0.069 | 63% | 0% | 76 Hz | - |
 | `watch_free_02` | 6.700 | 0.45 | 0.108 | 79% | 0% | 129 Hz | - |
 | `watch_free_03` | 6.700 | 0.45 | 0.106 | 88% | 0% | 69 Hz | - |
