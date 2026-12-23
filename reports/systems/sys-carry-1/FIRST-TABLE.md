@@ -18,7 +18,7 @@ The full list is `weights.csv` (id, weight, stack). Items not in the code yet ha
 - Back to normal at 50 or less.
 
 **Taking things**
-- Tap F may take him over 50, and the pack screen says so.
+- Tap F may take him over 50, and the pack screen says so. **At 75 nothing more goes in** (added after the trip sums: without a top, one slow trip with everything nearly matches the sledge).
 - Hold F stops at 50.
 
 **The ones the playground has now**
