@@ -13,7 +13,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.Vehicle.EditorTools
 {
     // VEH-1: the gate. It looks for bugs only; how it drives is for the director. Two Plays in one Unity (domain reload off, as he plays), real key presses.
-    //   VEH_ONLY=timing: the snow redraw at 10 m/s alone. VEH_ONLY=speed: what the presets settle at in fresh snow. VEH_ONLY=quick: one preset. VEH_STILLS=<folder>: pictures on the way.
+    //   VEH_ONLY=timing: the snow redraw at 10 m/s alone. VEH_ONLY=speed: what the presets settle at in fresh snow. VEH_ONLY=panel: pictures of the panel (in a window). VEH_ONLY=quick: one preset. VEH_STILLS=<folder>: pictures on the way.
     public static class VehicleGate
     {
         const string Out = "../reports/vehicle/veh1/";
@@ -57,7 +57,7 @@ namespace GE.Survival.Vehicle.EditorTools
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
                 next = false;
-                if (play == 2 || play == 1 && (only == "timing" || only == "speed")) { Done(); return; }
+                if (play == 2 || play == 1 && (only is "timing" or "speed" or "panel")) { Done(); return; }
                 play++;
                 H = null;
                 Log($"---- Play {play}");
@@ -70,7 +70,7 @@ namespace GE.Survival.Vehicle.EditorTools
             FreeClimbKeys.Begin();
             CursorGate.Driven = true;
             jobs.Clear();
-            jobs.Push(only == "timing" ? TimingOnly() : only == "speed" ? Speeds() : Whole());
+            jobs.Push(only == "timing" ? TimingOnly() : only == "speed" ? Speeds() : only == "panel" ? PanelShots() : Whole());
             H.FrameDone += Tick;
         }
         static void Tick()
@@ -471,6 +471,25 @@ namespace GE.Survival.Vehicle.EditorTools
             }
             H.SetTow(false);
             Log($"   {n} slider ends driven over the ridges with the sledge on");
+        }
+
+        // the panel, which batch mode never draws: run in a window (no -batchmode), pictures of the whole Game view
+        static IEnumerator PanelShots()
+        {
+            yield return Ready();
+            var dir = string.IsNullOrEmpty(stills) ? Path.GetFullPath(Out) : stills;
+            Directory.CreateDirectory(dir);
+            yield return In();
+            Keys(1f, 0f);
+            yield return Go(4f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "panel_closed.png"));
+            yield return Frames(5);
+            Keys(0f, 0f);
+            FreeClimbKeys.Tap(Key.Tab);
+            yield return Frames(20);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, "panel_open.png"));
+            yield return Frames(10);
+            Log("   panel pictures written to " + dir);
         }
 
         // the speeds the presets settle at, each lane once in fresh snow, alone and with the sledge

@@ -399,7 +399,11 @@ namespace GE.Survival.Vehicle
         }
         /// <summary>Every frame, when all has moved (the gates)</summary>
         public event System.Action FrameDone;
-        void LateUpdate() => FrameDone?.Invoke();
+        void LateUpdate()
+        {
+            if (Chunks && Ready) GroundCost();
+            FrameDone?.Invoke();
+        }
         void OnDestroy()
         {
             Font.textureRebuilt -= OnFont;

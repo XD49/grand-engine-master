@@ -37,6 +37,16 @@ namespace GE.Survival.Vehicle
         readonly HashSet<string> closed = new HashSet<string>();
         float frameMs, worstMs, worstT;
 
+        // the ground keeps its last figure, the building of it at the start too: shown only while something is redrawn
+        float groundMs;
+        int groundSeen = -1;
+        void GroundCost()
+        {
+            if (groundSeen >= 0 && Chunks.Rebuilds != groundSeen) groundMs = Chunks.LastRebuildMs;
+            else groundMs = Mathf.MoveTowards(groundMs, 0f, Time.unscaledDeltaTime * 10f);
+            groundSeen = Chunks.Rebuilds;
+        }
+
         public void ShowPanel(bool on)
         {
             panel = on;
@@ -77,8 +87,9 @@ namespace GE.Survival.Vehicle
             GUI.Box(area, GUIContent.none);
             GUI.Box(area, GUIContent.none);
             GUILayout.BeginArea(new Rect(area.x + 8f, area.y + 6f, area.width - 16f, area.height - 12f));
-            scroll = GUILayout.BeginScrollView(scroll, false, true);
-            GUILayout.Label($"frame {frameMs:0.0} ms, worst {worstMs:0.0}   snow: marks {Tracks.Ms:0.00}, ground {Chunks.LastRebuildMs:0.0}, ruts {rig.Prints.LastFlushMs:0.0} ms");
+            scroll = GUILayout.BeginScrollView(scroll, false, true, GUIStyle.none, GUI.skin.verticalScrollbar);
+            GUILayout.BeginVertical(GUILayout.Width(area.width - 40f));
+            GUILayout.Label($"frame {frameMs:0.0} ms, worst {worstMs:0.0}   snow: marks {Tracks.Ms:0.00}, ground {groundMs:0.0}, ruts {rig.Prints.LastFlushMs:0.0} ms");
 
             Title("Presets");
             GUILayout.BeginHorizontal();
@@ -87,7 +98,7 @@ namespace GE.Survival.Vehicle
             {
                 if (k > 0 && k % 3 == 0) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
                 k++;
-                if (GUILayout.Toggle(n == Spec.name, n, GUI.skin.button, GUILayout.Width(128f)) && n != Spec.name) Use(Presets.Get(n));
+                if (GUILayout.Toggle(n == Spec.name, n, GUI.skin.button, GUILayout.Width(122f)) && n != Spec.name) Use(Presets.Get(n));
             }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
@@ -114,7 +125,7 @@ namespace GE.Survival.Vehicle
             {
                 if (k > 0 && k % 4 == 0) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
                 k++;
-                if (GUILayout.Button(l.Name, GUILayout.Width(96f))) GoTo(l);
+                if (GUILayout.Button(l.Land ? "game's land" : l.Name, GUILayout.Width(95f))) GoTo(l);
             }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
@@ -157,6 +168,7 @@ namespace GE.Survival.Vehicle
                 r.F.SetValue(Spec, to);
                 Changed(r.Shape);
             }
+            GUILayout.EndVertical();
             GUILayout.EndScrollView();
             GUILayout.EndArea();
             // while he types a name the letters are not keys; Enter, Tab or Esc ends it
