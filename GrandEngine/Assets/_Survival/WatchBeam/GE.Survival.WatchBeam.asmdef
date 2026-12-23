@@ -1,0 +1,14 @@
+{
+    "name": "GE.Survival.WatchBeam",
+    "rootNamespace": "GE.Survival.WatchBeam",
+    "references": ["GE.Survival.Core", "GE.Survival.One", "GE.Survival.Camp", "GE.Survival.CrashWatch"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
