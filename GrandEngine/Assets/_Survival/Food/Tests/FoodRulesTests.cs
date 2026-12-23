@@ -128,6 +128,29 @@ namespace GE.Survival.Food.Tests
         }
 
         [Test]
+        public void TheInjectorComesOutOfHisPackAtTheEndOnly()
+        {
+            var (r, m) = New(-5f);
+            int pack = 0;
+            r.InPack = () => pack;
+            r.OutOfPack = () => pack--;
+            Assert.IsFalse(r.Inject(out string why));
+            Assert.AreEqual("no injector", why);
+            pack = 2;
+            Assert.IsTrue(r.Inject(out why), why);
+            Run(r, 0.5f);
+            // he drops them in the middle of it
+            r.Stop("dropped");
+            Run(r, 2f);
+            Assert.AreEqual(2, pack);
+            Assert.AreEqual(0f, m.Healed);
+            Assert.IsTrue(r.Inject(out why), why);
+            Run(r, 1.05f);
+            Assert.AreEqual(1, pack);
+            Assert.AreEqual(1, r.Injectors);
+        }
+
+        [Test]
         public void AKnockDownStopsTheUseAndTheInjectorIsKept()
         {
             var (r, m) = New();

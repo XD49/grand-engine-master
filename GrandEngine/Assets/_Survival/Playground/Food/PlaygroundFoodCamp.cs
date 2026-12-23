@@ -11,7 +11,7 @@ namespace GE.Survival.Playground
     // a post that bites, and a roofed corner. It is made when the food switch goes on and is gone when it goes off.
     public sealed class PlaygroundFoodCamp : MonoBehaviour
     {
-        public const float Z = -19f, PickM = 1.5f, DummyX = 7f, RoofX = -7f, RoofHalf = 1.6f, RoofH = 2.5f;
+        public const float Z = -19f, DummyX = 7f, RoofX = -7f, RoofHalf = 1.6f, RoofH = 2.5f;
         /// <summary>He is at the fire from this near its middle, m</summary>
         public const float AtFireM = 2.6f;
         /// <summary>A taken thing lies there again after this long, s: a test place does not run out</summary>
@@ -26,6 +26,8 @@ namespace GE.Survival.Playground
             public GameObject Go;
             public float GoneT;
             public bool There => GoneT <= 0f;
+            /// <summary>The same thing as the pack knows it: F takes it</summary>
+            public PlaygroundPack.Lying Lying;
         }
         /// <summary>A food set down by the fire</summary>
         public sealed class Set
@@ -121,7 +123,8 @@ namespace GE.Survival.Playground
             Part(r, PrimitiveType.Cube, "back wall", new Vector3(-RoofHalf, RoofH * 0.5f, 0f), new Vector3(0.12f, RoofH, RoofHalf * 2f), metal, true);
             foreach (float z in new[] { -RoofHalf, RoofHalf }) Part(r, PrimitiveType.Cube, "post", new Vector3(RoofHalf, RoofH * 0.5f, z), new Vector3(0.12f, RoofH, 0.12f), wood, true);
         }
-        GameObject Body(int food, Vector3 at)
+        /// <summary>A food, or with -1 an injector, standing on that point</summary>
+        public GameObject Body(int food, Vector3 at)
         {
             var t = new GameObject(food < 0 ? "injector" : s.foods[food].name).transform;
             t.SetParent(transform, false);
@@ -189,7 +192,9 @@ namespace GE.Survival.Playground
             {
                 if (t.There) continue;
                 t.GoneT -= dt;
-                if (t.There) t.Go.SetActive(true);
+                if (!t.There) continue;
+                t.Go.SetActive(true);
+                Back?.Invoke(t);
             }
             Keep(burn);
             Fire.Step(dt, Vector2.right, 0f);
@@ -213,33 +218,28 @@ namespace GE.Survival.Playground
             jaw.transform.localPosition = new Vector3(0f, 1.35f - 0.35f * snapT / 0.2f, 0f);
         }
 
-        public Thing Near(Vector3 feet)
-        {
-            Thing best = null;
-            float bd = PickM;
-            foreach (var t in Things)
-            {
-                float d = Flat(t.At - feet);
-                if (!t.There || d > bd) continue;
-                bd = d;
-                best = t;
-            }
-            return best;
-        }
+        /// <summary>A taken thing lies there again</summary>
+        public System.Action<Thing> Back;
         public void Take(Thing t)
         {
             t.GoneT = AgainS;
             t.Go.SetActive(false);
         }
+        public bool Room => Heating.Count < BesideFire;
+        /// <summary>Where the next one is set down: on his side of the fire, close to the flames</summary>
+        public Vector3 NextAt(out int place)
+        {
+            int free = 0;
+            while (Heating.Exists(h => h.Place == free)) free++;
+            place = free;
+            var at = FireAt + Quaternion.Euler(0f, (free - 1) * 35f, 0f) * Vector3.forward * 0.62f;
+            at.y = ground(at.x, at.z);
+            return at;
+        }
         public bool SetDown(int food)
         {
-            if (Heating.Count >= BesideFire) return false;
-            int place = 0;
-            while (Heating.Exists(h => h.Place == place)) place++;
-            // on his side of the fire, close to the flames
-            float a = (place - 1) * 35f;
-            var at = FireAt + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 0.62f;
-            at.y = ground(at.x, at.z);
+            if (!Room) return false;
+            var at = NextAt(out int place);
             Heating.Add(new Set { Food = food, Place = place, Go = Body(food, at) });
             return true;
         }

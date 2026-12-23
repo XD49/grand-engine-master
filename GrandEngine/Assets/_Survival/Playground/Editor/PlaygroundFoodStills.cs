@@ -73,7 +73,10 @@ namespace GE.Survival.Playground.EditorTools
             Row("fire", 0f);
             Row("air", -8f);
             E.Man.SetWarmth(70f);
+            yield return Hand(0);
             Tap(Key.Z);
+            yield return Go(1.2f);
+            yield return Picture("night_eating");
             yield return Go(5f, () => E.Rules.Fed);
             C.AddHealth(35f - C.Health);
             yield return Go(1.2f);
@@ -87,6 +90,7 @@ namespace GE.Survival.Playground.EditorTools
             Row("fire", 1f);
             yield return Stand(ByFire, 180f);
             yield return Go(60f, () => !E.Rules.Fed);
+            yield return Hand(1);
             Tap(Key.E);
             yield return Go(12f);
             yield return Picture("fire_tin_heating");
@@ -96,6 +100,11 @@ namespace GE.Survival.Playground.EditorTools
             C.AddHealth(60f - C.Health);
             yield return Go(3f);
             yield return Picture("fire_hot_meal");
+            Tap(Key.Tab);
+            yield return Go(0.4f);
+            yield return Picture("pack_open_state_list");
+            Tap(Key.Tab);
+            yield return Go(0.4f);
 
             // a white day, the same; then the numbers off, and Tab's panel
             Light("day");

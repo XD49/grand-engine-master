@@ -12,6 +12,8 @@ namespace GE.Survival.Playground
     public sealed class PlaygroundFoodPlace
     {
         public bool On, Numbers = true, FireBurns = true, StopsAt1 = true;
+        /// <summary>A meal gives stamina also while he carries too much</summary>
+        public bool HeavyToo = true;
         /// <summary>The air as he feels it, degrees; the fire comes on top</summary>
         public float AirC;
         public float Bite = 14f, BiteEvery = 1f, BiteReach = 1.5f;
@@ -56,6 +58,7 @@ namespace GE.Survival.Playground
             T("numbers", "numbers on the squares", () => p.Numbers, v => p.Numbers = v);
             T("fire", "the camp fire burns", () => p.FireBurns, v => p.FireBurns = v);
             T("stopsAt1", "health stops at 1 (off: he can die)", () => p.StopsAt1, v => p.StopsAt1 = v);
+            T("heavyToo", "a meal gives stamina when too heavy too", () => p.HeavyToo, v => p.HeavyToo = v);
             R("air", "air feels, deg", -30f, 20f, () => p.AirC, v => p.AirC = v);
             R("bite", "post: bite, health", 0f, 60f, () => p.Bite, v => p.Bite = v);
             R("biteEvery", "post: every, s", 0.3f, 5f, () => p.BiteEvery, v => p.BiteEvery = v);

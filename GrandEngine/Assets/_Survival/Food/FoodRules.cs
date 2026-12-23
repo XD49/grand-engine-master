@@ -58,7 +58,11 @@ namespace GE.Survival.Food
         float eatT;
 
         // ---- the injector ----
-        public int Injectors { get; private set; }
+        public int Injectors => InPack != null ? InPack() : own;
+        /// <summary>His pack holds the injectors: how many, and one out of it. Not set: they are counted here</summary>
+        public Func<int> InPack;
+        public Action OutOfPack;
+        int own;
         public bool Injecting { get; private set; }
         public float InjectShare => Injecting ? Mathf.Clamp01(useT / Mathf.Max(0.01f, S.injUseS)) : 0f;
         /// <summary>How much of the shot is still to come, 1 to 0</summary>
@@ -127,7 +131,7 @@ namespace GE.Survival.Food
         public bool TakeInjector()
         {
             if (Injectors >= Mathf.RoundToInt(S.injCarry)) return false;
-            Injectors++;
+            own++;
             return true;
         }
 
@@ -136,6 +140,11 @@ namespace GE.Survival.Food
         {
             HurtWait = S.hurtWaitS;
             if (Eating) Break("hurt");
+        }
+        /// <summary>Broken off from outside (what he used is not in his pack any more); nothing is lost</summary>
+        public void Stop(string why)
+        {
+            if (Eating || Injecting) Break(why);
         }
         void Break(string why)
         {
@@ -206,7 +215,8 @@ namespace GE.Survival.Food
                 else if ((useT += dt) >= S.injUseS - 1e-4f)
                 {
                     Injecting = false;
-                    Injectors--;
+                    if (InPack != null) OutOfPack?.Invoke();
+                    else own--;
                     flowLeft = S.injOverS;
                     Wait = S.injWaitS;
                     Injected?.Invoke();
@@ -225,7 +235,7 @@ namespace GE.Survival.Food
             EndMeal();
             Eating = Injecting = false;
             flowLeft = Wait = HurtWait = 0f;
-            Injectors = Mathf.Max(0, injectors);
+            own = Mathf.Max(0, injectors);
         }
     }
 

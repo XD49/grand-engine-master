@@ -20,6 +20,8 @@ namespace GE.Survival.Playground
         public float AirC;
         /// <summary>The camp's fire on him, degrees</summary>
         public float FireC;
+        /// <summary>A meal gives stamina also while he carries too much (a row)</summary>
+        public bool HeavyToo = true;
         public float Warmth100 { get; private set; } = 100f;
 
         public PlaygroundFoodMan(PlaygroundHost h, PlaygroundFreeClimb c)
@@ -35,6 +37,7 @@ namespace GE.Survival.Playground
         public void AddStamina(float v)
         {
             var b = host.Body;
+            if (!HeavyToo && climb.Climb && climb.Climb.NoRest) return;
             if (b) b.Stamina = Mathf.Min(b.Top, b.Stamina + v);
         }
         public bool OnWall

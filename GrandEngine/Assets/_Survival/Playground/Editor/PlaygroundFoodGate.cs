@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using GE.Survival.AnimMix;
 using GE.Survival.Food;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -168,20 +169,32 @@ namespace GE.Survival.Playground.EditorTools
             yield return Take(0);
             yield return Take(0);
             yield return Take(1);
-            Say(E.Pack[0] == 2 && E.Pack[1] == 1, $"E took {E.Pack[0]} tins and {E.Pack[1]} bar");
+            Say(E.Has(0) == 2 && E.Has(1) == 1, $"F took {E.Has(0)} tins and {E.Has(1)} bar into the pack");
+            Say(E.Pack.Inv.Total == 3 && Mathf.Abs(E.Pack.Kg - 2.5f) < 0.01f, $"they weigh {E.Pack.Kg:0.0} kg there (the table: 1, 1 and 0.5)");
+            Tap(Key.Z);
+            yield return Frames(6);
+            Say(!E.Rules.Eating && E.Note.Contains("in the hand"), $"Z with empty hands: '{E.Note}'");
             yield return Stand(ByFire);
             Log($"   by the fire he feels {E.Man.FeltC:0.0} degrees; 6 m off {E.Camp.FireC(ByFire + new Vector3(0f, 0f, 4.5f)):0.0}, 12 m off {E.Camp.FireC(ByFire + new Vector3(0f, 0f, 10.5f)):0.0}");
+            yield return Hand(0);
             Tap(Key.E);
             yield return Frames(6);
-            Say(E.Camp.Heating.Count == 1 && E.Pack[0] == 1, "E set one tin by the fire");
+            Say(E.Camp.Heating.Count == 1 && E.Has(0) == 1, $"E set the tin in his hand by the fire (the movement takes {H.Mix.Settings.act.reachS:0.0} s)");
             float t = Time.time;
             yield return Go(30f, () => E.Camp.HotOne != null);
             Num("the tin is hot after, s", Time.time - t, 20f, 0.3f);
             t = Time.time;
             Tap(Key.Z);
-            yield return Go(6f, () => E.Rules.Fed);
+            bool armsEat = false, heldTin = false;
+            yield return Go(6f, () =>
+            {
+                armsEat |= H.Mix.Acting == ArmAct.Eat;
+                heldTin |= H.Mix.ActHand.childCount > 0;
+                return E.Rules.Fed;
+            });
             Num("eaten after, s", Time.time - t, 3f, 0.15f);
-            Say(E.Rules.FedHot && E.Rules.Meal == 0 && E.Camp.Heating.Count == 0 && E.Pack[0] == 1, "he is fed hot by the tin; the one in the pack is still there");
+            Say(armsEat && heldTin, $"his arms eat ({armsEat}), the tin is in his left hand ({heldTin})");
+            Say(E.Rules.FedHot && E.Rules.Meal == 0 && E.Camp.Heating.Count == 0 && E.Has(0) == 1, "he is fed hot by the tin; the one in the pack is still there");
             Num("it lasts, s", E.Rules.Left, 90f, 0.1f);
             Num("it warms, degrees", E.Rules.MealC, 4f, 0.01f);
             Tap(Key.Z);
@@ -190,6 +203,14 @@ namespace GE.Survival.Playground.EditorTools
             yield return Go(1.6f);
             Say(E.Hud.Tiles.Count == 2 && E.Hud.Tiles[0].What == FoodHud.Tile.FedHot && E.Hud.Tiles[1].What == FoodHud.Tile.Heated, "the row: " + string.Join(", ", E.Hud.Tiles.Select(x => x.What)));
             Say(E.Hud.FedTime == FoodHud.Clock(E.Rules.Left) || E.Hud.FedTime.StartsWith("1:2"), $"the countdown reads {E.Hud.FedTime} with {E.Rules.Left:0.0} s left");
+            Say(H.Mix.ActHand.childCount == 0, "his hand is empty again");
+            Tap(Key.Tab);
+            yield return Frames(6);
+            var room = E.Pack.View.LeftRoom;
+            Say(E.Pack.Open && E.Hud.ListHigh == 176f && room.height == 176f && room.x == 40f && room.y == 516f && Mathf.Abs(room.width - 565f) < 1f, $"the pack open: two states listed left of it, {room}: '{E.Hud.Line(FoodHud.Tile.FedHot)}'");
+            Tap(Key.Tab);
+            yield return Frames(6);
+            Say(!E.Pack.Open && E.Pack.View.LeftHigh == 0f, "closed: the list is gone");
             // the walker's own refill is the same in both seconds, so the difference is the meal's
             var gain = new float[2];
             for (int i = 0; i < 2; i++)
@@ -207,28 +228,38 @@ namespace GE.Survival.Playground.EditorTools
             Row("tin.hotS", 5f);
             yield return Go(100f, () => !E.Rules.Fed);
             Row("tin.hotS", 90f);
-            Tap(Key.Q);
             yield return Stand(Free);
+            yield return Hand(1);
             Tap(Key.Z);
             yield return Go(1f);
-            int packed = E.Pack.Sum();
+            int packed = Foods;
             Say(E.Rules.Eating, "he begins a cold one away from the fire");
             Mv(0f, 1f);
             yield return Go(0.5f);
             Mv(0f, 0f);
-            Say(!E.Rules.Eating && !E.Rules.Fed && E.Pack.Sum() == packed, "he walks: broken off, nothing eaten");
+            Say(!E.Rules.Eating && !E.Rules.Fed && Foods == packed, "he walks: broken off, nothing eaten");
             yield return Go(0.8f);
-            int kind = E.Chosen;
+            // put down in the middle of it: nothing is eaten, it lies there, and F takes it up again
+            Tap(Key.Z);
+            yield return Go(1f);
+            Tap(Key.Q);
+            yield return Frames(6);
+            Say(!E.Rules.Eating && !E.Rules.Fed && Foods == packed - 1, $"put down while he eats it: '{E.Note}'");
+            Tap(Key.F);
+            yield return Frames(6);
+            Say(Foods == packed, "F takes it up again");
+            yield return Hand(1);
+            int kind = E.FoodInHand;
             Tap(Key.Z);
             yield return Go(5f, () => E.Rules.Fed);
-            Say(E.Rules.Fed && !E.Rules.Hot && E.Rules.MealC == 0f && E.Pack.Sum() == packed - 1, $"cold {E.Settings.foods[kind].name}: fed cold, no warmth");
+            Say(E.Rules.Fed && !E.Rules.Hot && E.Rules.MealC == 0f && Foods == packed - 1, $"cold {E.Settings.foods[kind].name}: fed cold, no warmth");
             Num("it lasts, s", E.Rules.Left, E.Settings.foods[kind].coldS, 0.1f);
 
             Log("G4 the injector");
             yield return Take(-1);
             yield return Take(-1);
             yield return Take(-1);
-            Say(E.Rules.Injectors == 2, $"he took 3 times and carries {E.Rules.Injectors}: '{E.Note}'");
+            Say(E.Rules.Injectors == 2, $"he took 3 times and carries {E.Rules.Injectors}: '{E.Pack.Note}'");
             yield return Stand(new Vector3(CampX + PlaygroundFoodCamp.DummyX - 1f, 0f, PlaygroundFoodCamp.Z));
             yield return Go(12f, () => C.Health < 50f);
             float low = C.Health;
@@ -249,9 +280,10 @@ namespace GE.Survival.Playground.EditorTools
             t = Time.time;
             Tap(Key.X);
             float slowest = 99f;
-            bool aimed = false, climbOn = false;
+            bool aimed = false, climbOn = false, armsInject = false;
             yield return Go(3f, () =>
             {
+                armsInject |= H.Mix.Acting == ArmAct.Inject && H.Mix.ActHand.childCount > 0;
                 if (E.Rules.Injecting && E.Rules.InjectShare > 0.1f)
                 {
                     aimed |= H.Mix.Aiming;
@@ -263,6 +295,7 @@ namespace GE.Survival.Playground.EditorTools
             Num("used after, s", Time.time - t, 1f, 0.12f);
             Say(ran > slowest + 0.8f && slowest < H.Player.Settings.walkSpeed + 0.3f && slowest > 0.5f, $"with the run key down he slows from {ran:0.0} to {slowest:0.0} m/s and still walks (walk speed {H.Player.Settings.walkSpeed:0.0})");
             Say(!aimed && !climbOn, "he does not aim and takes hold of nothing meanwhile");
+            Say(armsInject, "his left arm does it, the injector in the hand");
             Num("the wait begins, s", E.Rules.Wait, 15f, 0.1f);
             yield return Go(0.4f);
             Say(E.Hud.WaitTime == "0:15" && F.enabled, $"the square: count {E.Rules.Injectors}, wait {E.Hud.WaitTime}, shot left {E.Rules.FlowShare:P0}; climbing is back");
@@ -348,13 +381,19 @@ namespace GE.Survival.Playground.EditorTools
             yield return Go(6f, () => !E.Dead);
             Num("he begins again after, s", Time.time - t, 3f, 0.1f);
             yield return Frames(3);
-            Say(!H.Mix.Dead && C.Health > 99f && E.Pack.Sum() == 0 && E.Rules.Injectors == 0 && H.Player.transform.position.z > -4f, $"on his feet at the start: health {C.Health:0}, nothing carried");
+            Say(!H.Mix.Dead && C.Health > 99f && Foods == 0 && E.Rules.Injectors == 0 && H.Player.transform.position.z > -4f, $"on his feet at the start: health {C.Health:0}, nothing carried");
 
             Log("the switch goes off again");
+            yield return Take(0);
+            yield return Hand(0);
+            Tap(Key.Q);
+            yield return Frames(4);
+            yield return Take(1);
             Row("on", 0f);
             yield return Frames(4);
+            Say(E.Pack.Inv.Total == 0 && !E.Pack.OnGround.Exists(l => l.Id == "tin" || l.Id == "bar" || l.Id == "officer" || l.Id == "injector"), "no food in the pack and none on the ground, the put down tin neither");
             var left = Names().Where(n => !offNames.TryGetValue(n.Key, out int was) || n.Value > was).ToList();
-            var ours = left.Where(n => !n.Key.StartsWith("Sfx/") && !n.Key.Contains("/Snow prints ")).ToList();
+            var ours = left.Where(n => !n.Key.StartsWith("Sfx/") && !n.Key.Contains("/Snow prints ") && !n.Key.EndsWith("/act hand")).ToList();
             Say(!E.Camp && ours.Count == 0, $"the camp is gone; new since before it, besides the sound player and his tracks in the snow: {(ours.Count == 0 ? "nothing" : string.Join(", ", ours.Select(n => n.Key + " x" + n.Value)))}");
             yield return Walked(d);
             Say(Far(a, d) < 0.02f, $"the walk is the one from before ({Far(a, d):0.0000})");
@@ -373,7 +412,21 @@ namespace GE.Survival.Playground.EditorTools
             yield return Go(0.5f);
             Log($"   Play is stopped {(E.Rules.Injecting ? "in the middle of an injection" : "")}");
         }
-        // next to a thing of this kind that lies there, and E
+        static int Foods => E.Has(0) + E.Has(1) + E.Has(2);
+        // the bar's place with this food, by its number key
+        static IEnumerator Hand(int food)
+        {
+            string id = E.Settings.foods[food].id;
+            int at = System.Array.FindIndex(E.Pack.Inv.Slots, x => x.Id == id);
+            if (at < 0 || at > 9)
+            {
+                Say(false, $"no {id} on the bar");
+                yield break;
+            }
+            if (E.Pack.Inv.Selected != at) Tap(at == 9 ? Key.Digit0 : Key.Digit1 + at);
+            yield return Frames(6);
+        }
+        // next to a thing of this kind that lies there, and F
         static IEnumerator Take(int food)
         {
             var t = E.Camp.Things.Find(x => x.Food == food && x.There);
@@ -383,7 +436,7 @@ namespace GE.Survival.Playground.EditorTools
                 yield break;
             }
             yield return Stand(t.At);
-            Tap(Key.E);
+            Tap(Key.F);
             yield return Frames(6);
         }
 
@@ -394,10 +447,11 @@ namespace GE.Survival.Playground.EditorTools
             Tell(first, Statics());
             Say(E.Place.On && E.Camp, "the switch is on, as it was left");
             Say(E.Place.Bite == 20f && E.Settings.foods[0].hotC == 6f && E.Settings.injCarry == 3f && E.Tune.Changed == 4, $"the three numbers are as they were left ({E.Tune.Changed} rows changed)");
-            Say(E.Pack.Sum() == 0 && E.Rules.Injectors == 0 && !E.Rules.Fed && C.Health > 99f && F.enabled, "he himself is new: nothing carried, not fed, unhurt");
+            Say(Foods == 0 && E.Rules.Injectors == 0 && !E.Rules.Fed && C.Health > 99f && F.enabled, "he himself is new: nothing carried, not fed, unhurt");
             yield return Take(0);
             yield return Take(-1);
             yield return Stand(Free);
+            yield return Hand(0);
             Tap(Key.Z);
             yield return Go(5f, () => E.Rules.Fed);
             Say(E.Rules.Fed && !E.Rules.Hot, "he eats at once");

@@ -13,6 +13,8 @@ namespace GE.Survival.Food
         {
             public bool FedHot, FedCold, Heated, Sheltered;
             public float Left, Total;
+            /// <summary>Degrees the meal warms him</summary>
+            public float MealC;
             /// <summary>The injector square is wanted: gun in hands, hurt, or waiting</summary>
             public bool Injector;
             public int Injectors;
@@ -31,8 +33,10 @@ namespace GE.Survival.Food
 
         public const float RowX = 40f, RowY = 912f, Square = 64f, Pitch = 76f, TimeY = 993f, TimePx = 22f, Inset = 4f;
         public const float InjRight = 40f, InjY = 860f, InjWaitY = 843f, CountPx = 24f, CountRight = 7f, CountY = 47f;
+        /// <summary>The list left of the pack: one state, px at 1080</summary>
+        public const float ListPitch = 88f, ListIn = 12f, ListTextX = 90f;
         public const float FadeS = 0.2f, SettleS = 1f, BlinkFromS = 10f;
-        static readonly Color back = C(14, 16, 19, 0.86f), edge = C(96, 104, 114, 0.8f), orange = C(232, 138, 40), pale = C(190, 208, 224), text = C(228, 234, 240), grey = C(112, 120, 130);
+        static readonly Color back = C(14, 16, 19, 0.86f), edge = C(96, 104, 114, 0.8f), plate = C(14, 16, 19, 0.92f), line = C(176, 186, 197), orange = C(232, 138, 40), pale = C(190, 208, 224), text = C(228, 234, 240), grey = C(112, 120, 130);
         static Color C(int r, int g, int b, float a = 1f) => new Color(r / 255f, g / 255f, b / 255f, a);
 
         /// <summary>Off: the colour in the square sinks instead</summary>
@@ -128,11 +132,44 @@ namespace GE.Survival.Food
             font = Resources.Load<Font>("Food/B612-Bold");
         }
 
-        public void Draw()
+        /// <summary>The list's height, px at 1080; none: 0</summary>
+        public float ListHigh => ListPitch * Tiles.Count;
+        public static string Name(Tile t) => t == Tile.FedHot ? "Fed hot" : t == Tile.FedCold ? "Fed cold" : t.ToString();
+        public string Line(Tile t) => t switch
+        {
+            Tile.FedHot => $"+{now.MealC:0.#} degrees, stamina and health return faster",
+            Tile.FedCold => "Stamina and health return faster, no warmth",
+            Tile.Heated => "A fire warms you. Warmer heals faster",
+            _ => "Less wind, so you lose warmth slower",
+        };
+        // UI-STATE-1, 2: the same squares, each with its name, its time and what it does
+        void DrawList(Rect at, float u)
+        {
+            if (Tiles.Count == 0) return;
+            GUI.DrawTexture(R(at.x, at.y, at.width, ListHigh, u), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, plate, 0f, 4f * u);
+            for (int i = 0; i < Tiles.Count; i++)
+            {
+                var t = Tiles[i];
+                bool fed = t.What == Tile.FedHot || t.What == Tile.FedCold;
+                float y = at.y + ListPitch * i, x = at.x + ListIn;
+                var col = t.What == Tile.FedHot || t.What == Tile.Heated ? orange : pale;
+                Plate(x, y + ListIn, u, t.Alpha);
+                if (!Numbers) Fill(x, y + ListIn, u, fed && now.Total > 0f ? now.Left / now.Total : 1f, col, t.Alpha);
+                Glyph(glyphs[(int)t.What], x, y + ListIn, u, col, t.Alpha);
+                Text(Name(t.What), at.x + ListTextX, y + 30f, 24f, text, t.Alpha, u, TextAnchor.MiddleLeft);
+                if (fed && FedTime != "" && t.On) Text(FedTime, at.xMax - 16f, y + 30f, 24f, text, t.Alpha, u, TextAnchor.MiddleRight);
+                Text(Line(t.What), at.x + ListTextX, y + 60f, 20f, line, t.Alpha, u, TextAnchor.MiddleLeft);
+                Drawn++;
+            }
+        }
+
+        /// <summary>list: the room left of the open pack, px at 1080; the list stands there instead of the row</summary>
+        public void Draw(Rect? list = null)
         {
             if (glyphs == null) Load();
             float u = Screen.height / 1080f, up = LiftPx / u;
-            foreach (var t in Tiles)
+            if (list.HasValue) DrawList(list.Value, u);
+            else foreach (var t in Tiles)
             {
                 bool fed = t.What == Tile.FedHot || t.What == Tile.FedCold;
                 float a = t.Alpha * (fed ? Blink : 1f), y = RowY - up;
