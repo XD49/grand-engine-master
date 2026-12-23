@@ -49,6 +49,39 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 - **The sledge breaks the "found base part" rule on purpose.** It already works, and its search is finding the big tree.
 - **The train design was approved on 12-05.** It does not set speed, load, cost or fuel. The director has since raised a hanging monorail in its place; section 3c compares them.
 
+## 3a. One rule for every tier: the early material falls short on purpose
+
+**Decided by the director, 12-23,** about a turret fed with wood: it "should be not enough, and it should push the player to use coal instead. Always create demand, so it pushes the player to progress."
+
+**The rule:** the early material works, but falls short on purpose. Each tier creates demand for the next.
+
+**Cons first**
+- **It can feel like a broken thing, not a weak one.** He paid for a turret and it fights badly. The game must show the reason on the turret: a weak flame, slow turning, and the words "Weak fuel".
+- **If the answer is not in the game, the rule only punishes.** Coal mining is not designed. A turret that can only burn logs must not ship as the normal case.
+- **If everything falls short at once, nothing feels good.** So one shortage at a time.
+
+**How I would keep it fair** (mine, to approve)
+1. The early thing is enough for its own step. It falls short at the next one.
+2. He can see what falls short, and why.
+3. The answer is within reach when he feels the need.
+4. The early thing keeps a small job. Logs still light every fire.
+5. Never for the basics: matches, the first night and small loot in the pack. The director already ruled that those must not frustrate.
+
+**Where it applies**
+
+| | Early, and where it falls short | Next | Where it stands |
+|---|---|---|---|
+| **Turret fuel** | Logs: half the fight, 4 of 10 night hours | Coal | Decided. Numbers are mine (4b) |
+| **Engine fuel** | Logs: half the distance, and the swarm catches him uphill | Coal | Decided. Numbers are mine (3b) |
+| **Walls** | Wood: should hold small machines but not a wall breaker | Stone, then steel | The three tiers are decided. Where wood fails is my proposal |
+| **Heat at home** | Wood fire: must be fed several times a night | A coal heater that burns until morning | My proposal. The crash night stays as decided: hull and a fed wood fire are enough |
+| **Hauling** | Arms: 1 log a trip. Sledge: 4 loads, at his walk | Sledge, then motor sled, then crawler | Fits already (SYS-CARRY-1) |
+| **Pack** | Holds 24 metal or 24 stone blocks | Sledge and crates | Fits already, for metal and stone only |
+| **Clothes** | A dead man's coat: +3 | Made clothes, then layers for height | Fits already |
+| **Guns** | An early gun falls behind as machines gain health each tier | Higher level and mods | Fits already (the x1.3 rule, to be tried) |
+
+**The two that need work first are walls and heat.** Both wait for the same thing: mining stone and coal.
+
 ## 3b. Fuel: logs, coal, oil
 
 **Decided by the director, 12-23:** an engine may burn logs, but logs are the poor fuel. It is meant to run on coal or better. The numbers and the third fuel are my proposal.
@@ -58,7 +91,9 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 - **Coal can end the choice between heat and distance.** If coal is plenty, trips cost nothing he cares about. So his fires at home should want coal as well.
 - **Better fuel makes a loaded sled faster.** The 10 m/s limit stays, but coal gets him closer to it. That is what more pull means. Modules still never add speed.
 
-**One load** is one log, one crate of coal or one can of oil. Each weighs about 35 kg and takes the same place on the rack.
+**One load** is one log, one crate of coal or one can of oil. Each weighs about 35 kg in these driving sums and takes the same place on the rack. On the pack's scale the same load is 200 (SYS-CARRY-1).
+
+**Logs are not enough on purpose** (decided, section 3a). An engine on logs goes half as far, pulls 30% less, and gets caught uphill. I kept my numbers, because they already do this.
 
 | One load | **Logs** (poor) | **Coal** (what engines are made for) | **Oil** (better, later) |
 |---|---|---|---|
@@ -87,7 +122,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 
 - **Stone and coal are one job:** same tool, same rock face, same crate. The walls go wood, stone, steel; the fuel goes logs, coal, oil. Each step at home and on the road opens at about the same time.
 - **The first coal comes home on logs.** A sled with a rack brings 4 crates from 2.2 km away and burns 2.2 logs doing it. After that, coal can fetch coal: 4 crates home for 1.1 burned.
-- **Only whole loads go in the tank:** no sticks and no loose lumps. Both have weight in the pack (SYS-CARRY-1: stick 0.3, coal lump 3), but too little to stop him. A free pack holds 316 sticks, the wood of 39 logs, or 31 lumps, almost 3 crates of coal. The rack and the sledge would lose their job.
+- **Only whole loads go in the tank:** no sticks and no loose lumps. Both have weight in the pack (SYS-CARRY-1: stick 2, coal lump 10, limit 500), but too little to stop him. A free pack holds 245 sticks, the wood of 30 logs, or 49 lumps, more than 2 crates of coal. The rack and the sledge would lose their job.
 - **He can mix loads.** The engine burns them in the order he put them in.
 
 ## 3c. The top step: ground train or hanging monorail?
@@ -251,17 +286,23 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
   - **Cons:** it is one more thing to feed, and it can go out in the middle of a raid. Each extra turret costs more fuel.
   - **First burn rates, my proposal, to tune in play:**
 
-| One load | Burns | Real time | Loads for a 10-hour night | Turns |
-|---|---|---|---|---|
-| **Logs** | 1 in 4 game hours | 3 min 20 s | 2.5 | 70% speed |
-| **Coal** (a crate) | 1 in 8 game hours | 6 min 40 s | 1.25 | Full speed |
-| **Oil** (a can) | 1 in 12 game hours | 10 min | 0.8 | Full speed |
+| | **Logs** | **Coal** (crates) | **Oil** (cans) |
+|---|---|---|---|
+| **One load lasts** | 2 game hours (1 min 40 s) | 8 hours (6 min 40 s) | 12 hours (10 min) |
+| **Full, with 2 loads** | 4 hours | 16 hours | 24 hours |
+| **A 10-hour night** | 5 loads, 2 refills | 1.25 loads, no refill | 0.8 loads, no refill |
+| **Turns** | Half speed | Full | Full |
+| **Fires** | Half as fast | Full | Full |
+| **Rifle turret, damage a second** | 11 | 22 | 22 |
+| **Swarm bodies it kills before one reaches it** | 2 | 4 | 4 |
 
   - Also my proposal: it holds 2 loads, burns only while switched on, and needs no fuel when a player holds it.
-  - **On logs it stops 2 hours before the night ends.** Two loads of logs last 8 of the 10 hours. Two of coal last 16, two of oil 24.
-  - **I intend this.** Logs are the poor fuel, so he must refill once in the night. Coal ends that chore. A bigger hold would take away the reason to fetch coal.
-  - **The bad side:** if he sleeps through, the turret is dead for the last 2 hours. It must show clearly that its fuel is low.
-- **By itself, a rifle turret** does about 22 damage a second. It kills one swarm body (40 health) in about 2 s. Ten magazines last it a little over 3 minutes.
+  - **Logs are not enough on purpose.** The director, 12-23: a turret fed with wood "should be not enough, and it should push the player to use coal instead." So on logs it cannot last the night, and it cannot fight properly even when he keeps it fed.
+  - **What he feels:** he leaves the fight twice a night to feed it, and small groups still get through. Five logs a night is more than half the first big tree. One crate of coal runs it 8 hours at full strength.
+  - **The bad side:** the turret cost him a core, and on logs it disappoints. Until he has coal, his way out is to hold it himself: then it fires at full speed and needs no fuel.
+  - **What this needs:** coal within reach when the first turret stands. If coal comes much later, start the log turret at 70% and lower it when coal is in the game.
+  - **How I got 2 and 4:** a body walks the 14 m reach in about 7 s and has 40 health. Slow turning and missed shots are not counted, so both will be lower in play.
+- **By itself, on coal, a rifle turret** does about 22 damage a second. It kills one swarm body (40 health) in about 2 s. Ten magazines last it a little over 3 minutes.
 
 ### What does not move freely, and why
 
@@ -374,6 +415,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 - A wrecked mount leaves the gun unhurt.
 - Each mount costs a core.
 - An automatic turret is loaded with fuel and stops when it runs out. Same fuels as the engines: logs poor, coal or better proper.
+- Logs are not enough on purpose, in turrets and engines. The early material falls short, so each tier creates demand for the next (section 3a).
 
 ### Asked, no answer yet
 
@@ -413,6 +455,7 @@ These are my rules. None is approved, wherever they stand on this page.
 | 19 | What a mount changes: aim, reach, recoil, magazines | 4b |
 | 20 | The other changes to the turret ladder and the answers to the weapon clashes | 4b |
 | 21 | If he picks the monorail: its slopes, speed, pylon cost, hoist, and that machines go for the pylons when players ride | 3c |
-| 22 | Turret fuel: burn time per load, 2 loads at most (so logs need one refill a night), slower turning on logs, no fuel when held | 4b |
+| 22 | Turret fuel: burn time per load, 2 loads at most, half speed of turning and firing on logs, no fuel when held | 4b |
+| 23 | How the demand rule is kept fair, and where wood walls and wood fires fall short | 3a |
 
 **Most worth asking first:** 1, 7 and 10. They shape everything after them. The rest can wait until he has driven a grey sled.

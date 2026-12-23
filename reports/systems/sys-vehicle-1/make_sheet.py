@@ -1,5 +1,5 @@
 import math
-src=open("../sys-food-2/make_sheet.py",encoding="utf-8").read(); exec(src[:src.index("def tin(")].replace("H=3900","H=8200"))
+src=open("../sys-food-2/make_sheet.py",encoding="utf-8").read(); exec(src[:src.index("def tin(")].replace("H=3900","H=9400"))
 def W2(x,y,r,c=GREY): E(x-r,y-r,x+r,y+r,c)
 def logs(x,y,n,r=11):
     for i in range(n): row=0 if i<(n+1)//2 else 1; k=i if row==0 else i-(n+1)//2; cx=x+k*(2*r+2)+row*(r+1); cy=y-row*(2*r-2); W2(cx,cy,r,(150,108,72)); W2(cx,cy,r*.5,(205,164,120))
@@ -40,6 +40,13 @@ for h,c,ls in (("Cons",RED,("A pylon each 30 m: about 74 for 2.2 km.","Heavy loa
     for i,t in enumerate(ls): W2(66,y+80+i*42,5,c); T(86,y+60+i*42,t,28)
     y+=78+len(ls)*42
 y+=18
+T(40,y,"One rule for every tier",38,WARM,True); y+=52
+y=P(40,y,"Decided: the early material works, but falls short on purpose. So he wants the next one.",28,1000,DIM)+10
+R(30,y,1050,y+126,TILE); T(56,y+12,"The danger",32,RED,True); P(56,y+62,"If coal is not within reach by then, weak logs only punish him.",28,960); y+=138
+R(30,y,1050,y+58+6*46,TILE)
+for x,t in ((56,"What"),(250,"Early"),(650,"Falls short, so he wants")): T(x,y+12,t,26,DIM)
+for i,(a,b,c) in enumerate((("Turret","Logs: half strength","Coal"),("Engine","Logs: half as far","Coal"),("Walls","Wood: a breaker gets in","Stone, then steel"),("Home heat","Wood: feed it all night","Coal heater"),("Hauling","Arms: 1 log a trip","Sledge, then motor sled"),("Clothes","A dead man's coat","Made clothes"))): T(56,y+54+i*46,a,28,INK,True); T(250,y+54+i*46,b,28); T(650,y+54+i*46,c,28,WARM,True)
+y+=58+6*46+12; y=P(40,y,"Walls and home heat are my proposals. Never for matches, the first night or small loot.",26,1000,DIM)+24
 T(40,y,"Fuel",38,WARM,True); y+=52
 y=P(40,y,"Decided: logs work, but coal or better is the real fuel. The numbers are proposals. One load is about 35 kg.",28,1000,DIM)+10
 def crate(x,y): R(x,y+34,x+130,y+92,(120,92,64),4); [W2(x+20+i*22,y+30-(i%2)*8,14,(70,74,80)) for i in range(5)]; L([(x+4,y+62),(x+126,y+62)],3,(80,60,42))
@@ -72,7 +79,7 @@ def vgun(x,y): msled(x,y+12); L([(x+70,y+52),(x+70,y+34)],8,GREY); gun(x+42,y+20
 T(40,y,"One gun, three places",38,WARM,True); y+=52
 y=P(40,y,"Decided: the same gun moves between all three. Aim and recoil are proposals.",28,1000,DIM)+10
 for fn,h,ls in ((man,"In his hands",("Full speed. Two guns at most.",)),
-(tur,"Turret at home",("Held by a player: full speed, no kick.","By itself: a quarter speed, turns slowly, and runs on fuel loaded in it.","Full of logs it lasts 8 of the 10 night hours. He must refill once. Coal lasts the night.")),
+(tur,"Turret at home",("Held by a player: full speed, no kick.","By itself: a quarter speed, turns slowly, and runs on fuel loaded in it.","On logs it fights at half strength and stops after 4 of the 10 night hours. On coal it lasts the night.")),
 (vgun,"On a vehicle",("The driver shoots straight ahead, a passenger all round.","It never fires by itself."))):
     e=80 if len(ls)>2 else 0; R(30,y,1050,y+186+e,TILE); fn(56,y+38); T(310,y+12,h,32,INK,True); q=y+58
     for t in ls: q=P(310,q,t,27,710)+4
@@ -104,10 +111,10 @@ for h,t in (("Hauling","Today the sledge takes only logs. It must take any heavy
     R(30,y,1050,y+106,TILE); T(56,y+32,h,32,COLD,True); P(250,y+18,t,27,780); y+=118
 y=P(40,y+4,"Before all that: a plain grey sled to drive in the real world. Does the map feel right at that speed?",28,1000,INK,True)+24
 T(40,y,"Decided",38,WARM,True); y+=56
-for t in ("First engine vehicle after the second base.","Logs work, but coal or better is the real fuel.","Modules never add speed.","A broken vehicle waits where it stopped.","Sleep in the crawler, but no crafting in it.","A turret by itself: a quarter speed. Held: full speed.","No gun fires by itself on a vehicle.","A wrecked mount leaves the gun unhurt.","Each mount costs a core.","An automatic turret is loaded with fuel, and stops without it."): W2(52,y+20,5,WARM); T(76,y,t,28); y+=44
+for t in ("First engine vehicle after the second base.","Logs work, but coal or better is the real fuel.","Modules never add speed.","A broken vehicle waits where it stopped.","Sleep in the crawler, but no crafting in it.","A turret by itself: a quarter speed. Held: full speed.","No gun fires by itself on a vehicle.","A wrecked mount leaves the gun unhurt.","Each mount costs a core.","An automatic turret is loaded with fuel, and stops without it.","Logs are not enough on purpose. Coal is the answer."): W2(52,y+20,5,WARM); T(76,y,t,28); y+=44
 y+=22
 T(40,y,"Still to decide",38,WARM,True); y+=56
 for q,a in (("9. A hanging monorail instead of the ground train?","Yes. Only it climbs the mountain."),):
     T(40,y,q,30,INK,True); T(40,y+40,"My answer: "+a[0].lower()+a[1:],28,DIM); y+=92
-y=P(40,y,"Every other rule here is still only a proposal. The page lists 22.",28,1000,DIM)+20
+y=P(40,y,"Every other rule here is still only a proposal. The page lists 23.",28,1000,DIM)+20
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-VEHICLE-1_sheet.png"); print(y,H)
