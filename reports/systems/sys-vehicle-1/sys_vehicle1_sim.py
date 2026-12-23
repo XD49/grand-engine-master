@@ -1,0 +1,38 @@
+# SYS-VEHICLE-1: what a ride costs in warmth, how far it reaches, and two builds of one frame. All vehicle numbers are proposals.
+# From the game: wind chill (Snow/Felt.cs), 0.104 warmth/s a degree, shiver at 45, one game hour 50 s, loose snow drag 0.3 per m (LoopSettings.sledgeMuPerM),
+# a walk in snow about 1.67 m/s, breaker charge 12 m/s for 34 m, a bite 14 with a 1 s cycle and 3 biting at once.
+import math
+K, DAY_S, WALK = 0.104, 24 * 50, 1.67
+def chill(air, v):
+    k = v * 3.6
+    if k < 4.8 or air > 10: return air
+    p = k ** .16; return 13.12 + .6215 * air - 11.37 * p + .3965 * air * p
+AIR = -4.0                                   # a calm flat day feels -4 with no clothes (first-heater-unlock-idea)
+def ride(v, gear): f = chill(AIR, v) + gear; d = max(0, -f * K); t = 55 / d if d else 9e9; return f, d, t, t * v
+G, TRACK, SNOWMU, GRIP = 9.81, .12, .30, .50   # proposals: track drag on packed snow, extra per m of loose snow, grip of the track
+def sled(kw, kg, tow=0, loose=.1, cap=10, grip=GRIP, up=0):
+    a = math.radians(up); mu = TRACK + SNOWMU * loose; tm = .06 + SNOWMU * loose
+    need = G * (kg * (mu * math.cos(a) + math.sin(a)) + tow * (tm * math.cos(a) + math.sin(a)))
+    if need > grip * kg * G * math.cos(a): return 0.0
+    return min(cap, kw * 1000 / need)
+def steep(kw, kg, tow=0, loose=.1, grip=GRIP):
+    a = 0
+    while a < 45 and sled(kw, kg, tow, loose, 99, grip, a) > 1.5: a += .5
+    return a
+if __name__ == "__main__":
+    for r in (2200, 4000): print("one way", r, "m: walk %.1f min = %.1f game days," % (r / WALK / 60, r / WALK / DAY_S), "at 8 m/s %.1f min, at 4 m/s %.1f min" % (r / 8 / 60, r / 4 / 60))
+    for v in (0, 4, 8, 12):
+        for g in (3, 6): print("ride %2d m/s clothes +%d: feels %.1f, loses %.2f/s, shiver after %.0f s, %.0f m" % ((v, g) + ride(v, g)))
+    R, KW, SLED = 90, 4, 180                 # rider kg, engine kW, bare sled kg
+    A, B = SLED + R + 20 + 50 + 5, SLED + R + 30 + 15 + 20   # raider: mount, plating, light. hauler: heater, rack, winch
+    for nm, m in (("bare", SLED + R), ("Raider", A), ("Hauler empty", B), ("Hauler 4 logs", B + 140)):
+        v = sled(KW, m, loose=.3); print("%-14s %d kg: packed %.1f m/s, 0.3 m loose %.1f, 0.6 m loose %.1f, steepest %.0f deg (0.3 loose %.0f)" % (nm, m, sled(KW, m, loose=0), v, sled(KW, m, loose=.6), steep(KW, m, loose=0), steep(KW, m, loose=.3)))
+        print("      + sledge with 4 logs in tow: packed %.1f, steepest %.0f" % (sled(KW, m, 155, 0), steep(KW, m, 155, 0)))
+        for h in (0, 6): f, d, t, r = ride(v, 6 + h); print("      made clothes, heater +%d: feels %.1f, shiver after %s" % (h, f, "never" if d == 0 else "%.0f s, %.0f m" % (t, r)))
+    for nm, m in (("Raider", A), ("Hauler 4 logs", B + 140)): print(nm, "up 10 / 15 deg in 0.3 m loose: %.1f / %.1f m/s" % (sled(KW, m, loose=.3, up=10), sled(KW, m, loose=.3, up=15)))
+    for deg in (10, 15): print("up %d deg: swarm %.1f m/s, loaded Hauler with the sledge in tow %.1f" % (deg, 1.5 * 1.45 * (1 - .8 * math.tan(math.radians(deg))), sled(KW, B + 140, 155, .3, up=deg)))
+    for nm, kmlog, cap in (("sled", 2, 4), ("crawler", .5, 12)): print(nm, "home and back 2.2 km: %.1f logs of %d" % (4.4 / kmlog, cap))
+    for kg, lab in ((155, "sledge 4 logs"),):
+        for up in (0, 10):
+            for lo in (0, .2): print("hand sledge pull", up, "deg loose", lo, "%.0f kg" % (kg * (.06 + .3 * lo + math.sin(math.radians(up)))))
+    for hp in (200, 300, 800): print("frame", hp, "hp: bites", math.ceil(hp / 14), "seconds with 3 biting %.1f" % (hp / 42))
