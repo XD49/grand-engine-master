@@ -1,0 +1,40 @@
+id,name,weight,stack,in_code,note
+stick,Stick,0.5,50,yes,the building unit
+kindling,Kindling,0.1,50,yes,a handful
+burnt,Burnt light piece,1,10,yes,any other one-hand wood
+cobble,Loose stone (cobble),1,20,yes,stack was 5
+reeds,Reeds,0.1,50,yes,cord for the sledge
+matches,Matches,0,50,yes,no weight
+scrap_cloth,Cloth from soldiers,0.2,50,yes,the code calls it scrap; machine scrap uses the same id
+core,Core,5,1,yes,one a place
+axe,Stone axe,2,1,yes,
+tin,Tin of food,1,10,playground,
+bar,Ration bar,0.3,20,playground,
+officer,Officer's ration,1,10,playground,
+injector,Injector,0.5,2,playground,he carries 2 at most
+rifle_mag,Rifle magazine (45),0.5,6,counter,6 spare at most today
+mag,Light gun magazine,0.3,16,counter,16 at most today
+shell,Launcher shell,0.5,10,counter,20 at most today
+rifle,Rifle,4,1,counter,not an item yet
+launcher,Launcher,8,1,counter,not an item yet
+stone,Stone block,7,10,no,mined
+metal,Metal,4,20,no,from wrecks
+component,Component,0.3,50,no,from machines
+powder,Powder,0.2,50,no,for ammo
+flare,Flare,0.5,10,no,
+flashbang,Flashbang,0.5,10,no,
+blanket,Blanket,1,1,no,
+pistol,Pistol,1,1,no,
+shotgun,Shotgun,4,1,no,
+sniper,Sniper rifle,6,1,no,
+mg,Machine gun,10,1,no,
+pistol_mag,Pistol magazine,0.3,10,no,
+shotgun_shells,Shotgun shells (10),0.5,10,no,
+sniper_clip,Sniper clip (5),0.3,10,no,
+mg_belt,Machine gun belt (100),3,4,no,
+mod,Gun mod,0.5,1,no,
+coat,Dead man's coat,3,1,no,no weight while worn
+clothes,Made clothes (set),5,1,no,no weight while worn
+pickaxe,Pickaxe,3,1,no,
+mount,Gun mount,10,1,no,
+coal,Coal lump,3,10,no,real amounts go in a crate

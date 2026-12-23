@@ -872,11 +872,11 @@ namespace GE.Survival.Playground.EditorTools
                 var pg = Object.FindAnyObjectByType<PlaygroundFreeClimb>();
                 // B26: the panel's choices: "wall1", "wall2", "slope1", "up1", "up2" beside "tired"
                 string picks = "";
-                F.S.wallFall = Want("wall1") && only != "" ? 1 : Want("wall2") && only != "" ? 2 : 0;
-                F.S.slopeTumble = Want("slope1") && only != "" ? 1 : 0;
+                F.S.wallFall = Want("wall1") && only != "" ? 1 : Want("wall2") && only != "" ? 2 : Want("wall3") && only != "" ? 3 : Want("wall4") && only != "" ? 4 : 0;
+                F.S.slopeTumble = Want("slope1") && only != "" ? 1 : Want("slope2") && only != "" ? 2 : 0;
                 F.S.getUp = Want("up1") && only != "" ? 1 : Want("up2") && only != "" ? 2 : 0;
-                if (F.S.wallFall + F.S.slopeTumble + F.S.getUp > 0) picks = $"_{"ABC"[F.S.wallFall]}{"AB"[F.S.slopeTumble]}{"ABC"[F.S.getUp]}";
-                Log($"   the fall's clips: wall {"ABC"[F.S.wallFall]}, slope {"AB"[F.S.slopeTumble]}, get up {"ABC"[F.S.getUp]}");
+                if (F.S.wallFall + F.S.slopeTumble + F.S.getUp > 0) picks = $"_{"ABCDE"[F.S.wallFall]}{"ABC"[F.S.slopeTumble]}{"ABC"[F.S.getUp]}";
+                Log($"   the fall's clips: wall {"ABCDE"[F.S.wallFall]}, slope {"ABC"[F.S.slopeTumble]}, get up {"ABC"[F.S.getUp]}");
                 foreach (float up in new[] { 3f, 6f, 10f })
                 {
                     yield return Attach(PlaygroundFreeClimb.TallFoot + new Vector3(0f, 0f, -0.9f), Vector3.forward);

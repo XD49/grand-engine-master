@@ -148,7 +148,7 @@ namespace GE.Survival.AnimMix
         bool LowDrain(Vector2 m, float dt)
         {
             if (!OnSlope || !Body || Now == Mode.Push || !Body.Settings) { lowY = float.NaN; return false; } var c = Body.Settings.climb; var r = Body.Settings.stamina; LowPay(c.staminaPerMetreUp * c.handsStaminaMul * S.slopeCost);
-            if (m == Vector2.zero && Now == Mode.On) { Body.Stamina = Mathf.Min(Mathf.Max(Body.Stamina, Mathf.Min(Body.Top, r.max)), Body.Stamina + r.refillRest * c.handsRestRegen * dt); if (Body.Exhausted && Body.Stamina >= r.recoverAt) Body.Exhausted = false; }
+            if (m == Vector2.zero && Now == Mode.On && !NoRest) { Body.Stamina = Mathf.Min(Mathf.Max(Body.Stamina, Mathf.Min(Body.Top, r.max)), Body.Stamina + r.refillRest * c.handsRestRegen * dt); if (Body.Exhausted && Body.Stamina >= r.recoverAt) Body.Exhausted = false; }
             return true;
         }
 

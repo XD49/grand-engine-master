@@ -1,8 +1,8 @@
 -- PLAY-INV-1, two Plays in one Unity; domain reload is off, as he plays
 G1 the keys
-   ok   on when new, closed, empty; 10 on the bar and 20 above
-   ok   the game's numbers: sticks 10, kindling 20, cobbles 5 to a place
-   ok   0 of the 33 test things lie in a block
+   ok   on when new, closed, empty; 10 on the bar and 30 above
+   ok   the game's numbers: sticks 10, kindling 50, cobbles 20 to a place
+   ok   0 of the 63 test things lie in a block
    ok   ` closes the test panel
    ok   panel closed: 1 picks the bar's first place, no lane jump
    ok   1 again: hands empty
@@ -21,7 +21,7 @@ G3 taking up
    ok   the bar shows stick|10 and stick|5
    ok   F with nothing there: 'nothing there to take'
    ok   ten kindling: 'took kindling x10 (10)'
-   ok   after taking: 33 things in the pack and on the ground, 33 made, none lost or doubled
+   ok   after taking: 63 things in the pack and on the ground, 63 made, none lost or doubled
 G4 moving, by real clicks
    ok   a click picks the 5 sticks
    ok   they lie in the pack's sixth place
@@ -32,7 +32,7 @@ G4 moving, by real clicks
    ok   a stack onto its own kind tops it up
    ok   onto a full one: what does not fit stays
    ok   closed with a stack picked: it is where it was
-   ok   after moving: 33 things in the pack and on the ground, 33 made, none lost or doubled
+   ok   after moving: 63 things in the pack and on the ground, 63 made, none lost or doubled
 G5 putting down and taking back
    ok   Q puts one stick down: 'put down stick (14 left)'
    ok   F takes it back
@@ -41,32 +41,69 @@ G5 putting down and taking back
    ok   a click on the list's room drops nothing
    ok   it lies on the snow (0.000 m)
    ok   F takes the stack back in one: 'took kindling x10 (10)'
-   ok   after dropping: 33 things in the pack and on the ground, 33 made, none lost or doubled
+   ok   after dropping: 63 things in the pack and on the ground, 63 made, none lost or doubled
 G6 full, and a carry limit
    ok   a full pack takes nothing: 'the pack is full'
    ok   a kind he carries 2 of at most: 'took cobble x2 (2): he carries 2 at most: cobble'
-   ok   after the full pack: 33 things in the pack and on the ground, 33 made, none lost or doubled
+   ok   after the full pack: 63 things in the pack and on the ground, 63 made, none lost or doubled
 G7 on the wall
    ok   F on the wall: 'both hands are on the wall'
    ok   he hangs where he hung (0.000 m), Space and the clicks do nothing to him
    ok   a stack dropped from 1.4 m lies at 0.00 m, 0.8 m from the wall's foot
    ok   closed: he climbs on
-   ok   after the wall: 33 things in the pack and on the ground, 33 made, none lost or doubled
+   ok   after the wall: 63 things in the pack and on the ground, 63 made, none lost or doubled
 G8 the picture's places
    ok   drawn where the clicks find them (at most 0.0 px off on 640 x 480), no two overlap
    ok   the list's room (40, 381, 325 wide) ends left of the pack; the pack did not move
+G8b the weight
+   ok   stick is in the table (0.50 kg)
+   ok   kindling is in the table (0.10 kg)
+   ok   cobble is in the table (1.00 kg)
+   ok   stone is in the table (7.00 kg)
+   ok   metal is in the table (4.00 kg)
+   ok   limit 100 kg, over it: no run and no stamina back; he is under it with 10.5
+   ok   as he stands: 10.5 kg, on the pack's title too
+   ok   after a move: 10.5 kg, on the pack's title too
+   ok   a move changes no weight
+   ok   after a split: 10.5 kg, on the pack's title too
+   ok   a split changes no weight
+   ok   after a drop: 9.5 kg, on the pack's title too
+   ok   the drop took 1.0 kg off him (2 sticks)
+   ok   taken back: the same weight again
+   ok   under the limit he runs (3.5 m/s)
+   ok   and rest gives stamina back (+12.5 in 4 s)
+   ok   fifteen stone blocks: 115.5 of 100 kg: over, and nothing refused
+   ok   after the stones: 115.5 kg, on the pack's title too
+   ok   over it, Shift does not run: he walks (2.2 m/s)
+   ok   and rest gives nothing back (0.00 in 4 s)
+   ok   rule 'no run' only: no run, stamina comes back (+20.1)
+   ok   rule 'nothing': he runs with it
+   ok   limit 200 kg: under it, he runs
+   ok   rule 'slow': 1.3 m/s against his walk of 2.2, no run
+   ok   its stamina stands still (0.00 in 4 s)
+   ok   and he takes no hold on a slope
+   ok   F held takes nothing over the limit: 'stopped at 100 kg, a tap of F takes one more'
+   ok   taps go on to 147.5 kg, then: 'too heavy: nothing more over 150 kg'
+   ok   at the top: 63 things in the pack and on the ground, 63 made, none lost or doubled
+   ok   the metal is out again
+   ok   holding still on the 50 slope, over it: stamina 0.0 in 4 s
+   ok   after the stones went out: 10.5 kg, on the pack's title too
+   ok   stones dropped: 10.5 kg, under it
+   ok   he runs and rests again (+12.5), and the walker has its own rules back
+   ok   after the weight: 63 things in the pack and on the ground, 63 made, none lost or doubled
 G9 the switch
    ok   off: no bar, Tab does nothing, the numbers jump to the lanes
    ok   what he had is kept
 G10 the second Play
    STATIC left over from the first Play: GE.Survival.Core.BreakCells.<Version>k__BackingField: 36 -> 108
-   605 static fields in the game: 604 the same at the start of both Plays, 0 made once and kept
-   ok   the switch is off, as he left it
-   ok   an empty pack, 33 things on the ground
+   608 static fields in the game: 607 the same at the start of both Plays, 0 made once and kept
+   ok   the switch is off, the limit 55 kg and the rule 'slow', as he left them
+   ok   back at the asset's numbers nothing is kept: new ones from Systems will show
+   ok   an empty pack, 63 things on the ground
    ok   F takes, Tab opens
    ok   a click moves
    ok   dropped and closed, once each: nothing of the first Play listens too
-   ok   second Play: 33 things in the pack and on the ground, 33 made, none lost or doubled
+   ok   second Play: 63 things in the pack and on the ground, 63 made, none lost or doubled
 errors logged: 0 
 GATE PASSED
 

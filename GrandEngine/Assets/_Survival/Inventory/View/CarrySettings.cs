@@ -1,0 +1,54 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Inv = GE.Survival.Inventory.Inventory;
+
+namespace GE.Survival.Inventory
+{
+    /// <summary>What happens while he carries more than the limit. Only Slow refuses to take more up, at its top</summary>
+    public enum OverLimit { Nothing, NoRun, NoRunNoRest, Slow }
+
+    // The director, 12-23: "similar to Valheim right now first, stack limit + weight limit". The one table of what a thing weighs, the
+    // limit, and what being over it does. Systems replaces the numbers in the asset (Inventory/Settings/CarrySettings.asset), no code;
+    // the menu 'GE/Playground/Carry weights from Systems' table' reads them from the csv.
+    // The weight is by kind: Inventory.cs stays as it is and knows nothing of it.
+    [CreateAssetMenu(menuName = "GE/Survival/Carry settings")]
+    public sealed class CarrySettings : ScriptableObject
+    {
+        [Serializable]
+        public sealed class Row
+        {
+            public string id;
+            public float kg;
+            [Tooltip("One place holds this many (0: what the game's own numbers say)")] public int stack;
+            public Row(string id, float kg, int stack)
+            {
+                this.id = id;
+                this.kg = kg;
+                this.stack = stack;
+            }
+        }
+        [Tooltip("Places in the pack, the bar's ten not counted")] public int packPlaces = 30;
+        [Tooltip("He carries this much before the rule below begins, kg")] public float limitKg = 100f;
+        [Tooltip("Over the limit. NoRunNoRest: he cannot run and rest does not bring his stamina back (Valheim). Slow: Systems' proposal, the numbers below")]
+        public OverLimit over = OverLimit.NoRunNoRest;
+        [Tooltip("Slow only: his speed over the limit, times")] [Range(0.2f, 1f)] public float slowTimes = 0.6f;
+        [Tooltip("Slow only: nothing more goes in over this, kg")] public float topKg = 150f;
+        [Tooltip("A kind that is not in the table, kg")] public float otherKg = 1f;
+        [Tooltip("One of each kind. Systems' first table (reports/systems/sys-carry-1/weights.csv), not play-tested")]
+        public List<Row> weights = new List<Row>();
+
+        Row Of(string id) => weights.Find(r => r.id == id);
+        public bool Knows(string id) => Of(id) != null;
+        public float KgOf(string id) => Of(id)?.kg ?? otherKg;
+        /// <summary>How many of a kind one place holds; 0: the table does not say</summary>
+        public int StackOf(string id) => Of(id)?.stack ?? 0;
+        public float Weigh(Inv inv)
+        {
+            float kg = 0f;
+            foreach (var s in inv.Slots)
+                if (!s.Empty) kg += s.Count * KgOf(s.Id);
+            return kg;
+        }
+    }
+}

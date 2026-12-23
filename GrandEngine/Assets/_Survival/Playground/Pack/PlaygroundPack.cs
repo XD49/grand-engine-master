@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using GE.Survival.Core;
 using GE.Survival.Inventory;
@@ -56,6 +57,17 @@ namespace GE.Survival.Playground
         public LoopSettings Numbers { get; private set; }
         public readonly Dictionary<string, Kind> Kinds = new Dictionary<string, Kind>();
         public readonly List<Lying> OnGround = new List<Lying>();
+        public CarrySettings Carry { get; private set; }
+        /// <summary>The limit and what being over it does: the asset's, or what the test panel's row says (kept through a Play restart)</summary>
+        public float LimitKg { get; private set; }
+        public OverLimit Over { get; private set; }
+        // a limit pulled over the top takes the top with it
+        float TopKg => Mathf.Max(Carry.topKg, LimitKg);
+        /// <summary>What he carries in the pack and on the bar, kg</summary>
+        public float Kg { get; private set; }
+        public bool TooHeavy => On && Kg > LimitKg + 0.001f;
+        /// <summary>What the weight does to him now</summary>
+        public OverLimit Rule => TooHeavy ? Over : OverLimit.Nothing;
         /// <summary>The switch in the test panel, kept through a Play restart</summary>
         public bool On { get; private set; } = true;
         public bool Open => View && View.Open;
@@ -67,6 +79,7 @@ namespace GE.Survival.Playground
         bool fDone, giveBack;
         int dropped;
         PlaygroundFreeClimb climb;
+        PackLoad load;
         Transform ground;
         readonly List<Material> mats = new List<Material>();
         Material bundleMat;
@@ -91,24 +104,55 @@ namespace GE.Survival.Playground
             fDownAt = -1f;
             Hint = "";
             if (ground) ground.gameObject.SetActive(on);
+            Keep();
+        }
+        /// <summary>The test panel's row: another limit, another rule</summary>
+        public void SetCarry(float limitKg, OverLimit over)
+        {
+            if (Mathf.Approximately(limitKg, LimitKg) && over == Over) return;
+            LimitKg = limitKg;
+            Over = over;
+            Keep();
+        }
+        // a limit or a rule is kept only while it is not the asset's: new numbers from Systems are never hidden by an old file
+        void Keep()
+        {
             if (UsePath == null) return;
+            string s = On ? "on=1" : "on=0";
+            if (!Mathf.Approximately(LimitKg, Carry.limitKg)) s += "\nlimit=" + LimitKg.ToString("R", CultureInfo.InvariantCulture);
+            if (Over != Carry.over) s += "\nover=" + (int)Over;
             Directory.CreateDirectory(Path.GetDirectoryName(UsePath));
-            File.WriteAllText(UsePath, on ? "on=1" : "on=0");
+            File.WriteAllText(UsePath, s);
+        }
+        void Recall()
+        {
+            LimitKg = Carry.limitKg;
+            Over = Carry.over;
+            if (UsePath == null || !File.Exists(UsePath)) return;
+            foreach (var line in File.ReadAllLines(UsePath))
+            {
+                string v = line.Substring(line.IndexOf('=') + 1).Trim();
+                if (line.StartsWith("on=")) On = v != "0";
+                else if (line.StartsWith("limit=") && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out float kg)) LimitKg = kg;
+                else if (line.StartsWith("over=") && int.TryParse(v, out int o)) Over = (OverLimit)Mathf.Clamp(o, 0, 3);
+            }
         }
 
         void Awake()
         {
             Host = GetComponent<PlaygroundHost>();
-            On = UsePath == null || !File.Exists(UsePath) || File.ReadAllText(UsePath).Trim() != "on=0";
             var refs = Resources.Load<PlaygroundPackRefs>("PlaygroundPackRefs");
             Numbers = refs ? refs.loop : null;
-            if (!Numbers)
+            Carry = refs ? refs.carry : null;
+            if (!Numbers || !Carry)
             {
                 Debug.LogError("PLAY-INV-1: no game numbers (Resources/PlaygroundPackRefs)");
                 enabled = false;
                 return;
             }
-            Inv = new Inv(Numbers.barSlots, Numbers.packSlots) { StackOf = StackOf };
+            Recall();
+            load = new PackLoad { Pack = this };
+            Inv = new Inv(Numbers.barSlots, Carry.packPlaces) { StackOf = StackOf };
             // nothing in the hand, as the game begins
             Inv.Selected = -1;
             font = Resources.Load<Font>("Food/B612-Bold");
@@ -125,7 +169,7 @@ namespace GE.Survival.Playground
         }
 
         // ---- kinds ----
-        int StackOf(string id) => Kinds.TryGetValue(id, out var k) && k.Stack > 0 ? k.Stack : Numbers.stackOther;
+        int StackOf(string id) => Carry.StackOf(id) > 0 ? Carry.StackOf(id) : Kinds.TryGetValue(id, out var k) && k.Stack > 0 ? k.Stack : Numbers.stackOther;
         public string NameOf(string id) => Kinds.TryGetValue(id, out var k) ? k.Name : id;
         string Many(string id, int n) => n > 1 ? $"{NameOf(id)} x{n}" : NameOf(id);
         public void Know(Kind k) => Kinds[k.Id] = k;
@@ -137,6 +181,7 @@ namespace GE.Survival.Playground
             why = "";
             if (Kinds.TryGetValue(id, out var k) && k.Most != null && Inv.CountOf(id) >= k.Most()) why = $"he carries {k.Most()} at most: {NameOf(id)}";
             else if (!Inv.HasRoom(id)) why = "the pack is full";
+            else if (Over == OverLimit.Slow && Carry.Weigh(Inv) + Carry.KgOf(id) > TopKg) why = $"too heavy: nothing more over {TopKg:0} kg";
             return why == "";
         }
         public bool Add(string id, object thing, out string why)
@@ -228,11 +273,11 @@ namespace GE.Survival.Playground
             return best;
         }
         // all of it that fits; what does not fit stays where it lies
-        int TakeUp(Lying l, out string why)
+        int TakeUp(Lying l, out string why, bool toLimit = false)
         {
             int n = 0;
             why = "";
-            while (l.Things.Count > 0 && Add(l.Id, l.Things[l.Things.Count - 1], out why))
+            while (l.Things.Count > 0 && Room(l.Id, toLimit, ref why) && Add(l.Id, l.Things[l.Things.Count - 1], out why))
             {
                 l.Things.RemoveAt(l.Things.Count - 1);
                 n++;
@@ -247,6 +292,13 @@ namespace GE.Survival.Playground
             OnGround.Remove(l);
             Destroy(l.Go);
             return n;
+        }
+        // Slow only: F held stops at the limit, a tap goes over it
+        bool Room(string id, bool toLimit, ref string why)
+        {
+            if (!toLimit || Over != OverLimit.Slow || Carry.Weigh(Inv) + Carry.KgOf(id) <= LimitKg + 0.001f) return true;
+            why = $"stopped at {LimitKg:0} kg, a tap of F takes one more";
+            return false;
         }
         void TakeNearest()
         {
@@ -271,7 +323,7 @@ namespace GE.Survival.Playground
             int n = 0;
             foreach (var l in OnGround.FindAll(x => x.Id == id && InReach(x, out _)))
             {
-                n += TakeUp(l, out why);
+                n += TakeUp(l, out why, true);
                 if (why != "") break;
             }
             Say(n > 0 ? $"took {Many(id, n)} ({Inv.CountOf(id)}){(why != "" ? ": " + why : "")}" : why);
@@ -348,28 +400,35 @@ namespace GE.Survival.Playground
             var wood = Mat("stick", new Color(0.36f, 0.25f, 0.15f));
             var thin = Mat("kindling", new Color(0.5f, 0.38f, 0.22f));
             var stone = Mat("cobble", new Color(0.36f, 0.37f, 0.39f));
+            var block = Mat("stone block", new Color(0.3f, 0.31f, 0.33f));
+            var iron = Mat("metal", new Color(0.16f, 0.17f, 0.19f));
             var flat = Quaternion.Euler(0f, 0f, 90f);
             Know(new Kind { Id = "stick", Name = "stick", Stack = LoopInventory.WoodRules ? Numbers.stackStickBuild : Numbers.stackStick, Look = () => Body("stick", PrimitiveType.Cylinder, new Vector3(0f, 0.03f, 0f), new Vector3(0.06f, 0.4f, 0.06f), flat, wood) });
             Know(new Kind { Id = "kindling", Name = "kindling", Stack = Numbers.stackKindling, Look = () => Body("kindling", PrimitiveType.Cylinder, new Vector3(0f, 0.015f, 0f), new Vector3(0.03f, 0.15f, 0.03f), flat, thin) });
             Know(new Kind { Id = "cobble", Name = "cobble", Stack = Numbers.stackOther, Look = () => Body("cobble", PrimitiveType.Sphere, new Vector3(0f, 0.06f, 0f), new Vector3(0.2f, 0.14f, 0.16f), Quaternion.identity, stone) });
+            Know(new Kind { Id = "stone", Name = "stone block", Stack = Numbers.stackOther, Look = () => Body("stone block", PrimitiveType.Cube, new Vector3(0f, 0.09f, 0f), new Vector3(0.21f, 0.18f, 0.26f), Quaternion.identity, block) });
+            Know(new Kind { Id = "metal", Name = "metal", Stack = Numbers.stackOther, Look = () => Body("metal", PrimitiveType.Cube, new Vector3(0f, 0.03f, 0f), new Vector3(0.2f, 0.06f, 0.28f), Quaternion.identity, iron) });
             int lane = Mathf.Max(0, Host.Course.Lanes.FindIndex(l => l.Name == PlaygroundHost.FirstLane));
             float x = Host.Course.Lanes[lane].X + TestX;
-            void Patch(string id, int n, float z)
+            void Patch(string id, int n, float z, float turn = 47f)
             {
                 for (int k = 0; k < n; k++)
                 {
                     var at = new Vector3(x - 0.24f * (k % 5), 0f, z - 0.32f * (k / 5));
                     at.y = Host.Course.Data.SurfaceHeight(at.x, at.z);
-                    Lay(id, new object(), at).Go.transform.rotation = Quaternion.Euler(0f, k * 47f, 0f);
+                    Lay(id, new object(), at).Go.transform.rotation = Quaternion.Euler(0f, k * turn, 0f);
                 }
             }
             Patch("stick", 15, StickZ);
             Patch("kindling", 10, KindlingZ);
             Patch("cobble", 8, CobbleZ);
+            // the heavy ones, to try the limit (not in the game yet: Systems' table has them)
+            Patch("stone", 15, StoneZ, 0f);
+            Patch("metal", 15, MetalZ, 0f);
             ground.gameObject.SetActive(On);
         }
         /// <summary>From the start lane: the test things, to his left, in the strip between the lane and the gap blocks (those begin at -2.5)</summary>
-        public const float TestX = -1.1f, StickZ = -4f, KindlingZ = -8.5f, CobbleZ = -13f;
+        public const float TestX = -1.1f, StickZ = -4f, KindlingZ = -8.5f, CobbleZ = -13f, StoneZ = -16f, MetalZ = -19.5f;
 
         // ---- open, close, keys ----
         void OpenUp()
@@ -406,6 +465,13 @@ namespace GE.Survival.Playground
             if (!ground) TestThings();
             if (giveBack) GiveBack();
             Host.DigitsTaken = On;
+            // after a click or a key of the last frame, and before the walker takes this frame's step
+            Kg = Carry.Weigh(Inv);
+            load.Before(Host.Player);
+            if (climb && climb.Climb) climb.Climb.NoRest = Rule == OverLimit.NoRunNoRest || Rule == OverLimit.Slow;
+            if (climb && climb.Climb) climb.Climb.NoTake = Rule == OverLimit.Slow;
+            View.Aside = $"{Kg:0.0} / {LimitKg:0} kg";
+            View.AsideLoud = TooHeavy;
             View.LiftPx = Host.ShowReadout ? 106f : 0f;
             View.Visible(On);
             if (noteT > 0f && (noteT -= Time.unscaledDeltaTime) <= 0f) Note = "";
@@ -489,12 +555,28 @@ namespace GE.Survival.Playground
                 GUI.Box(new Rect(420f, 188f, 250f, 28f), "");
                 Switch(GUI.Toggle(new Rect(430f, 192f, 235f, 22f), On, " PACK (Tab, 1 to 0, F, Q)", toggle));
             }
+            if (Host.ShowReadout && Cursor.lockState != CursorLockMode.Locked)
+            {
+                // right of the switch: the limit and its rule, live
+                GUI.Box(new Rect(680f, 188f, 560f, 28f), "");
+                GUI.Label(new Rect(690f, 192f, 150f, 22f), $"carry limit {LimitKg:0} kg");
+                float kg = Mathf.Round(GUI.HorizontalSlider(new Rect(840f, 198f, 150f, 16f), LimitKg, 5f, 300f));
+                // the slider rounds: it speaks only when it was moved
+                if (Mathf.Abs(kg - LimitKg) < 0.51f) kg = LimitKg;
+                var over = Over;
+                if (GUI.Button(new Rect(1000f, 191f, 232f, 22f), "over it: " + Rules[(int)Over])) over = (OverLimit)(((int)Over + 1) % 4);
+                SetCarry(kg, over);
+            }
             if (!On || Event.current.type != EventType.Repaint) return;
             float u = Screen.height / 1080f;
             if (Hint != "") Line(Hint, 760f, 22f, u, 1f);
+            if (TooHeavy) Line($"too heavy: {Kg:0.0} / {LimitKg:0} kg      {Rules[(int)Over]}", 934f - View.LiftPx / u, 20f, u, 1f, heavy);
             if (Note != "") Line(Note, Open ? 900f : 728f, 20f, u, Mathf.Clamp01(noteT / 0.3f));
         }
-        void Line(string s, float y, float px, float u, float a)
+        static readonly string[] Rules = { "nothing happens", "no run", "no run, no stamina back", "slow, no run, no climb, top" };
+        static readonly Color ink = new Color(0.89f, 0.92f, 0.94f), heavy = new Color(0.91f, 0.54f, 0.16f);
+        void Line(string s, float y, float px, float u, float a) => Line(s, y, px, u, a, ink);
+        void Line(string s, float y, float px, float u, float a, Color c)
         {
             style ??= new GUIStyle { alignment = TextAnchor.MiddleCenter, wordWrap = false, font = font };
             style.fontSize = Mathf.Max(8, Mathf.RoundToInt(px * u));
@@ -502,7 +584,7 @@ namespace GE.Survival.Playground
             style.normal.textColor = new Color(0.02f, 0.02f, 0.03f, 0.45f * a);
             foreach (var o in new[] { new Vector2(1.5f, 0f), new Vector2(-1.5f, 0f), new Vector2(0f, 1.5f), new Vector2(0f, -1.5f), new Vector2(1f, 1f), new Vector2(-1f, -1f) })
                 GUI.Label(new Rect(r.x + o.x, r.y + o.y, r.width, r.height), s, style);
-            style.normal.textColor = new Color(0.89f, 0.92f, 0.94f, a);
+            style.normal.textColor = new Color(c.r, c.g, c.b, a);
             GUI.Label(r, s, style);
         }
     }

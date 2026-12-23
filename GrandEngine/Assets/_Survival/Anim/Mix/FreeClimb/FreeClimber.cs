@@ -17,6 +17,10 @@ namespace GE.Survival.AnimMix
     {
         public enum Mode { Off, On, Hop, Corner, Slide, Push, Over }
         public FreeClimbSettings S; public MixClimber Climber; public MoveBody Body; public FollowCamera Cam;
+        /// <summary>He carries too much: holding still on a slope does not bring stamina back</summary>
+        [System.NonSerialized] public bool NoRest;
+        /// <summary>He takes no new hold (one he has, he keeps)</summary>
+        [System.NonSerialized] public bool NoTake;
         public bool Gear; // the switch
         MixBody Mix => Climber.Mix; Walker Player => Climber.Player;
 
@@ -155,7 +159,7 @@ namespace GE.Survival.AnimMix
             if (Now == Mode.Off)
             {
                 if (fade > 0f) { fade = Mathf.Max(0f, fade - dt / Mathf.Max(0.02f, fadeDur)); UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); }
-                if (lying == Lie.None) TryAttach(dt); return;
+                if (lying == Lie.None && !NoTake) TryAttach(dt); return;
             }
             var kb = Keyboard.current; bool keys = Climber.Input && Climber.Input.enabled && kb != null; var m = Vector2.ClampMagnitude(Player.Move, 1f); if (m.magnitude < 0.3f) m = Vector2.zero;
             if (Mathf.Abs(m.x) < 0.25f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) < 0.25f * Mathf.Abs(m.x)) m.y = 0f;

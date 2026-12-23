@@ -278,8 +278,8 @@ namespace GE.Survival.Playground
                     if (GUI.Toggle(new Rect(130f + w * i, y, w - 4f, 22), v == i, names[i], GUI.skin.button)) v = i;
                 y += 24f;
             }
-            Choice("wall fall", ref s.wallFall, "A today", "B arms out", "C hands + knees");
-            Choice("slope tumble", ref s.slopeTumble, "A roll (today)", "B slide on his back");
+            Choice("wall fall", ref s.wallFall, "A today", "B arms out", "C hands", "D back", "E roll out");
+            Choice("slope tumble", ref s.slopeTumble, "A roll (today)", "B on his back", "C on his seat");
             // from his hands and knees and from his back only one clip begins as he lies: those are not a choice
             void Only(string n, string what)
             {
@@ -290,9 +290,9 @@ namespace GE.Survival.Playground
                 GUI.enabled = was;
                 y += 24f;
             }
-            if (s.wallFall == 2) Only("get up, wall", "from his hands and knees (wall fall C has one)");
+            if (s.wallFall >= 2) Only("get up, wall", s.wallFall == 2 ? "from his hands and knees (wall fall C has one)" : s.wallFall == 3 ? "from the back (wall fall D has one)" : "out of the roll (wall fall E has one)");
             else Choice("get up, wall", ref s.getUp, "A today", "B slow", "C quick");
-            if (s.slopeTumble == 1) Only("get up, slope", "from the back (slope tumble B has one)");
+            if (s.slopeTumble >= 1) Only("get up, slope", s.slopeTumble == 1 ? "from the back (slope tumble B has one)" : "from his seat (slope tumble C has one)");
             else Choice("get up, slope", ref s.getUp, "A today", "B slow", "C quick");
             Row("stamina a second, moving", ref s.drainMove, 0f, 30f); Row("stamina a second, holding", ref s.drainHold, 0f, 15f); Row("stamina for a lunge", ref s.lungeCost, 0f, 50f); Row("stamina for a catch, at no speed", ref s.catchCost, 0f, 40f); Row("drain x when cold (1 = off)", ref s.coldMul, 1f, 4f); Row("drain x in a 15 m/s wind (1 = off)", ref s.windMul, 1f, 4f);
             Row("speed up", ref s.rateUp, 0.5f, 2.5f); Row("speed down", ref s.rateDown, 0.5f, 2.5f); Row("speed sideways", ref s.rateSide, 0.5f, 2.5f); Row("slide speed, m/s", ref s.slideSpeed, 0.5f, 6f); Row("loose snow refused from, m", ref s.looseSnowMax, 0f, 1f); Row("overhang refused from, deg", ref s.overhangDeg, 60f, 120f);

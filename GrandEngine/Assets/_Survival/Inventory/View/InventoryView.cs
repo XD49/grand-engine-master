@@ -25,6 +25,9 @@ namespace GE.Survival.Inventory
         public bool Open { get; private set; }
         /// <summary>The bar stands this much higher, screen px (something else is at the bottom of the screen)</summary>
         public float LiftPx;
+        /// <summary>Written at the right of the pack's title (the weight), and whether it stands out</summary>
+        public string Aside = "";
+        public bool AsideLoud;
         /// <summary>How tall the panel on the left is now, px at 1080; its clicks drop nothing</summary>
         public float LeftHigh;
         /// <summary>The place picked by the first click (-1: none) and how many of it move</summary>
@@ -46,7 +49,7 @@ namespace GE.Survival.Inventory
         readonly List<Place> places = new List<Place>();
         Canvas hud;
         RectTransform barRoot, packRoot, dim;
-        Text title;
+        Text title, aside;
         Font font;
         int shownVersion = -1, shownSelected = -2, shownPicked = -2, shownN = -1;
 
@@ -191,6 +194,8 @@ namespace GE.Survival.Inventory
             Put(Box(packRoot, "plate", plate).rectTransform, new Rect(p.x + 1f, p.y + 1f, p.width - 2f, p.height - 2f));
             title = Write(packRoot, 24, TextAnchor.MiddleLeft, ink);
             Put(title.rectTransform, new Rect(p.x + Pad, p.y + 8f, p.width - 2f * Pad, 34f));
+            aside = Write(packRoot, 24, TextAnchor.MiddleRight, ink);
+            Put(aside.rectTransform, new Rect(p.x + Pad, p.y + 8f, p.width - 2f * Pad, 34f));
             for (int i = 0; i < Inv.Size; i++) places.Add(MakePlace(i));
         }
         RectTransform Group(string n)
@@ -280,6 +285,9 @@ namespace GE.Survival.Inventory
 
         /// <summary>What a place shows (the gate reads it): its name and count as written</summary>
         public string Written(int i) => places[i].Name.text + "|" + places[i].Count.text;
+        /// <summary>The title line as written, and the px (at 1080) left between its two ends</summary>
+        public string TitleWritten => title.text + "|" + aside.text;
+        public float TitleGap => title.rectTransform.rect.width - title.preferredWidth - aside.preferredWidth;
         /// <summary>How far a place is drawn from where a click finds it, screen px</summary>
         public float DrawnOff(int i)
         {
@@ -292,6 +300,8 @@ namespace GE.Survival.Inventory
         void LateUpdate()
         {
             if (Inv == null || !hud) return;
+            aside.text = Aside;
+            aside.color = AsideLoud ? moving : ink;
             barRoot.anchoredPosition = new Vector2(0f, LiftPx / U);
             if (Picked >= 0 && Inv.Slots[Picked].Count < PickedN) Unpick();
             if (shownVersion == Inv.Version && shownSelected == Inv.Selected && shownPicked == Picked && shownN == PickedN) return;
@@ -299,7 +309,7 @@ namespace GE.Survival.Inventory
             shownSelected = Inv.Selected;
             shownPicked = Picked;
             shownN = PickedN;
-            title.text = Picked < 0 ? "Pack" : $"Pack      {NameOf(Inv.Slots[Picked].Id)} x{PickedN}: click a place, or outside to drop";
+            title.text = Picked < 0 ? "Pack" : $"{NameOf(Inv.Slots[Picked].Id)} x{PickedN}: a place, or outside = drop";
             for (int i = 0; i < places.Count; i++)
             {
                 var s = Inv.Slots[i];

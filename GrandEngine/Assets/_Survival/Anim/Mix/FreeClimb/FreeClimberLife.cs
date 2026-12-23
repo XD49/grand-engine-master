@@ -20,7 +20,7 @@ namespace GE.Survival.AnimMix
         {
             dragV = Mathf.Lerp(dragV, moved / Mathf.Max(1e-4f, dt), 1f - Mathf.Exp(-dt / 0.1f));
             dragM += moved;
-            bool slides = lying == Lie.Roll && slidePick == 1;
+            bool slides = lying == Lie.Roll && Slides;
             dragW = Mathf.MoveTowards(dragW, slides ? Mathf.InverseLerp(DragFrom, DragFull, dragV) : 0f, dt / 0.3f);
             bool rows = lying == Lie.Air && airPick == 0;
             if (rows && rowW <= 0f) rowT = 0f;
@@ -47,7 +47,7 @@ namespace GE.Survival.AnimMix
         void Drag(float w)
         {
             // down the slope, his feet first
-            var on = lieAcross;
+            var on = SlideWay;
             var up = lieN;
             var side = Vector3.Cross(up, on).normalized;
             var at = hips.position;
@@ -61,6 +61,13 @@ namespace GE.Survival.AnimMix
                 float j = Jolt(2f + i), j2 = Jolt(8f + i);
                 if (l.Hand)
                 {
+                    if (slidePick == 2)
+                    {
+                        // sitting: his hands brake behind him, a bump throws one off the snow
+                        Aim(l.A, l.B, side * (s * 0.6f) - on * (0.45f + 0.35f * j2) + up * (-0.55f + 0.7f * j * j), w * 0.85f);
+                        Aim(l.B, l.C, side * (s * (0.1f + 0.3f * j)) - on * 0.45f + up * (-0.8f + 0.8f * j * j), w * 0.85f);
+                        continue;
+                    }
                     // his arms trail behind him, thrown up by the bumps
                     // out to his own side first: from beside his hips straight to over his head there is no one way round
                     Aim(l.A, l.B, side * s + up * 0.15f, w);

@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: PlaygroundPackRefs
   m_EditorClassIdentifier: GE.Survival.Playground::GE.Survival.Playground.PlaygroundPackRefs
   loop: {fileID: 11400000, guid: 96ca0d9a8c389104e8713dd0e65b0fc2, type: 2}
+  carry: {fileID: 11400000, guid: 45351c41c53e9184e91efbad241b2ede, type: 2}

@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using GE.Survival.Inventory;
+using GE.Survival.Move;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -109,6 +111,180 @@ namespace GE.Survival.Playground.EditorTools
         }
         static float FlatFar(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
+        // the weight counted here kind by kind, against what the pack says
+        static float Weighed()
+        {
+            float kg = 0f;
+            foreach (var row in P.Carry.weights) kg += P.Inv.CountOf(row.id) * row.kg;
+            return kg;
+        }
+        static void WeightRight(string when)
+        {
+            Say(Mathf.Abs(P.Kg - Weighed()) < 0.001f && P.View.TitleWritten.EndsWith($"{P.Kg:0.0} / {P.LimitKg:0} kg"), $"{when}: {P.Kg:0.0} kg, on the pack's title too");
+        }
+        // Shift and W from a standstill: his best speed, m/s, and whether the run came on
+        static IEnumerator OnLane(Vector3 foot)
+        {
+            Mv(0f, 0f);
+            H.GoTo(foot + Vector3.up * 0.05f, 0f);
+            H.Player.Yaw = 0f;
+            H.Camera.Yaw = 0f;
+            yield return Frames(20);
+        }
+        static float runBest;
+        static bool ranOnce;
+        static IEnumerator RunTry()
+        {
+            yield return Stand(new Vector3(LaneX, 0f, -18f));
+            H.Body.ResetStamina();
+            runBest = 0f;
+            ranOnce = false;
+            FreeClimbKeys.Hold(Key.LeftShift, true);
+            Mv(0f, 1f);
+            yield return Go(1.6f, () =>
+            {
+                runBest = Mathf.Max(runBest, H.Player.Speed);
+                ranOnce |= H.Body.Sprinting;
+                return false;
+            });
+            FreeClimbKeys.Hold(Key.LeftShift, false);
+            Mv(0f, 0f);
+            yield return Go(0.5f);
+        }
+        static float back;
+        static IEnumerator RestTry()
+        {
+            H.Body.Stamina = 50f;
+            yield return Go(4f);
+            back = H.Body.Stamina - 50f;
+        }
+        // Systems' proposal, the fourth rule: slower, no run, stamina stands still, no new hold, a top; F held stops at the limit
+        static IEnumerator PackSlow()
+        {
+            float was = P.Kg;
+            P.SetCarry(P.Carry.limitKg, OverLimit.NoRun);
+            yield return RunTry();
+            float walk = runBest;
+            P.SetCarry(P.Carry.limitKg, OverLimit.Slow);
+            yield return RunTry();
+            Say(!ranOnce && Mathf.Abs(runBest / walk - P.Carry.slowTimes) < 0.1f, $"rule 'slow': {runBest:0.0} m/s against his walk of {walk:0.0}, no run");
+            yield return RestTry();
+            Say(Mathf.Abs(back) < 0.01f, $"its stamina stands still ({back:0.00} in 4 s)");
+            Lane("50 rock", -1.2f, out var foot);
+            yield return OnLane(foot);
+            Mv(0f, 1f);
+            yield return Go(4f, () => F.OnWall);
+            Say(!F.OnWall, "and he takes no hold on a slope");
+            Mv(0f, 0f);
+            yield return Stand(Patch(PlaygroundPack.MetalZ));
+            FreeClimbKeys.Hold(Key.F, true);
+            yield return Go(0.6f);
+            FreeClimbKeys.Hold(Key.F, false);
+            yield return Frames(6);
+            Say(P.Inv.CountOf("metal") == 0 && P.Note.Contains("stopped"), $"F held takes nothing over the limit: '{P.Note}'");
+            for (int k = 0; k < 9; k++) yield return Key1(Key.F);
+            Say(P.Kg <= 150f && P.Kg > 146f && P.Note.Contains("too heavy"), $"taps go on to {P.Kg:0.0} kg, then: '{P.Note}'");
+            Whole("at the top");
+            // the metal out again
+            yield return Key1(Key.Tab);
+            yield return ClickPlace(System.Array.FindIndex(P.Inv.Slots, s => s.Id == "metal"));
+            yield return ClickOut();
+            yield return Key1(Key.Tab);
+            Say(Mathf.Abs(P.Kg - was) < 0.001f, "the metal is out again");
+        }
+        static IEnumerator PackWeight()
+        {
+            Log("G8b the weight");
+            foreach (var id in P.Kinds.Keys) Say(P.Carry.Knows(id), $"{id} is in the table ({P.Carry.KgOf(id):0.00} kg)");
+            Say(P.LimitKg == P.Carry.limitKg && P.Over == OverLimit.NoRunNoRest && !P.TooHeavy, $"limit {P.LimitKg:0} kg, over it: no run and no stamina back; he is under it with {P.Kg:0.0}");
+            yield return Key1(Key.Tab);
+            WeightRight("as he stands");
+            float was = P.Kg;
+            int from = System.Array.FindIndex(P.Inv.Slots, s => s.Id == "stick" && s.Count > 3);
+            int free = System.Array.FindLastIndex(P.Inv.Slots, s => s.Empty);
+            yield return ClickPlace(from);
+            yield return ClickPlace(free);
+            WeightRight("after a move");
+            Say(P.Kg == was, "a move changes no weight");
+            yield return ClickPlace(free, true);
+            yield return ClickPlace(from);
+            WeightRight("after a split");
+            Say(P.Kg == was && P.Inv.Slots[from].Count > 0 && P.Inv.Slots[free].Count > 0, "a split changes no weight");
+            int out1 = P.Inv.Slots[free].Count;
+            yield return ClickPlace(free);
+            yield return ClickOut();
+            WeightRight("after a drop");
+            Say(Mathf.Abs(was - P.Kg - out1 * P.Carry.KgOf("stick")) < 0.001f, $"the drop took {was - P.Kg:0.0} kg off him ({out1} sticks)");
+            yield return Key1(Key.Tab);
+            yield return Key1(Key.F);
+            Say(Mathf.Abs(P.Kg - was) < 0.001f, "taken back: the same weight again");
+
+            yield return RunTry();
+            float fast = runBest;
+            Say(ranOnce, $"under the limit he runs ({fast:0.0} m/s)");
+            yield return RestTry();
+            Say(back > 3f, $"and rest gives stamina back (+{back:0.0} in 4 s)");
+            yield return Stand(Patch(PlaygroundPack.StoneZ));
+            FreeClimbKeys.Hold(Key.F, true);
+            yield return Go(0.6f);
+            FreeClimbKeys.Hold(Key.F, false);
+            yield return Frames(6);
+            Say(P.Inv.CountOf("stone") == 15 && P.TooHeavy, $"fifteen stone blocks: {P.Kg:0.0} of {P.LimitKg:0} kg: over, and nothing refused");
+            yield return Key1(Key.Tab);
+            WeightRight("after the stones");
+            yield return Key1(Key.Tab);
+            yield return RunTry();
+            Say(!ranOnce && runBest > 0.7f && runBest < fast - 0.5f, $"over it, Shift does not run: he walks ({runBest:0.0} m/s)");
+            yield return RestTry();
+            Say(Mathf.Abs(back) < 0.01f, $"and rest gives nothing back ({back:0.00} in 4 s)");
+            P.SetCarry(P.LimitKg, OverLimit.NoRun);
+            yield return RunTry();
+            bool ran = ranOnce;
+            yield return RestTry();
+            Say(!ran && back > 3f, $"rule 'no run' only: no run, stamina comes back (+{back:0.0})");
+            P.SetCarry(P.LimitKg, OverLimit.Nothing);
+            yield return RunTry();
+            Say(ranOnce, "rule 'nothing': he runs with it");
+            P.SetCarry(200f, OverLimit.NoRunNoRest);
+            yield return RunTry();
+            Say(ranOnce && !P.TooHeavy, "limit 200 kg: under it, he runs");
+            yield return PackSlow();
+            P.SetCarry(P.Carry.limitKg, P.Carry.over);
+
+            // on the slope, bare hands or not, holding still
+            {
+                Lane("50 rock", -1.2f, out var foot);
+                yield return OnLane(foot);
+                Mv(0f, 1f);
+                yield return Go(12f, () => F.OnWall);
+                yield return Go(1.5f);
+            }
+            Mv(0f, 0f);
+            yield return Go(1f);
+            bool held = F.OnWall;
+            yield return RestTry();
+            Say(held && F.OnWall && back < 0.01f, $"holding still on the 50 slope, over it: stamina {back:0.0} in 4 s");
+            Tap(Key.LeftCtrl);
+            yield return Go(5f, () => Settled(0.4f));
+
+            // the stones out again, by the pack
+            yield return Stand(Free);
+            yield return Key1(Key.Tab);
+            for (int k = 0; k < 2; k++)
+            {
+                yield return ClickPlace(System.Array.FindIndex(P.Inv.Slots, s => s.Id == "stone"));
+                yield return ClickOut();
+            }
+            WeightRight("after the stones went out");
+            yield return Key1(Key.Tab);
+            Say(P.Inv.CountOf("stone") == 0 && !P.TooHeavy, $"stones dropped: {P.Kg:0.0} kg, under it");
+            yield return RunTry();
+            bool ranAgain = ranOnce;
+            yield return RestTry();
+            Say(ranAgain && back > 3f && H.Player.Rules is MoveBody, $"he runs and rests again (+{back:0.0}), and the walker has its own rules back");
+            Whole("after the weight");
+        }
+
         static IEnumerator PackFirst()
         {
             yield return PackReady();
@@ -117,7 +293,7 @@ namespace GE.Survival.Playground.EditorTools
             all = new HashSet<object>(P.OnGround.SelectMany(l => l.Things));
             Log("G1 the keys");
             Say(P && P.On && !P.Open && P.Inv.Total == 0 && P.Inv.Selected == -1, $"on when new, closed, empty; {P.Inv.BarSlots} on the bar and {P.Inv.PackSlots} above");
-            Say(P.Inv.BarSlots == P.Numbers.barSlots && P.Inv.StackOf("stick") == P.Numbers.stackStick && P.Inv.StackOf("cobble") == P.Numbers.stackOther, $"the game's numbers: sticks {P.Inv.StackOf("stick")}, kindling {P.Inv.StackOf("kindling")}, cobbles {P.Inv.StackOf("cobble")} to a place");
+            Say(P.Inv.BarSlots == P.Numbers.barSlots && P.Inv.StackOf("stick") == P.Numbers.stackStick && P.Inv.StackOf("cobble") == P.Carry.StackOf("cobble"), $"the game's numbers: sticks {P.Inv.StackOf("stick")}, kindling {P.Inv.StackOf("kindling")}, cobbles {P.Inv.StackOf("cobble")} to a place");
             int buried = P.OnGround.Count(l => l.Go.GetComponentsInChildren<Renderer>().Any(r => Physics.CheckSphere(r.bounds.center + Vector3.up * 0.25f, 0.2f)));
             Say(buried == 0, $"{buried} of the {P.OnGround.Count} test things lie in a block");
             yield return Key1(Key.Backquote);
@@ -316,7 +492,10 @@ namespace GE.Survival.Playground.EditorTools
             P.View.LeftHigh = 0f;
             yield return Key1(Key.Tab);
 
+            yield return PackWeight();
+
             Log("G9 the switch");
+            P.SetCarry(55f, OverLimit.Slow);
             P.Switch(false);
             yield return Frames(3);
             yield return Key1(Key.Tab);
@@ -330,11 +509,13 @@ namespace GE.Survival.Playground.EditorTools
             yield return PackReady();
             Log("G10 the second Play");
             Tell(first, Statics());
-            Say(!P.On, "the switch is off, as he left it");
+            Say(!P.On && P.LimitKg == 55f && P.Over == OverLimit.Slow, "the switch is off, the limit 55 kg and the rule 'slow', as he left them");
+            P.SetCarry(P.Carry.limitKg, P.Carry.over);
+            Say(!File.ReadAllText(PackFile).Contains("limit") && !File.ReadAllText(PackFile).Contains("over"), "back at the asset's numbers nothing is kept: new ones from Systems will show");
             P.Switch(true);
             yield return Frames(3);
             all = new HashSet<object>(P.OnGround.SelectMany(l => l.Things));
-            Say(P.Inv.Total == 0 && P.Inv.Selected == -1 && !P.Open && all.Count == 33, $"an empty pack, {all.Count} things on the ground");
+            Say(P.Inv.Total == 0 && P.Inv.Selected == -1 && !P.Open && all.Count == 63, $"an empty pack, {all.Count} things on the ground");
             H.GoToLane(H.Course.Lanes.FindIndex(l => l.Name == PlaygroundHost.FirstLane), -3f);
             yield return Stand(Patch(PlaygroundPack.StickZ));
             yield return Key1(Key.F);
@@ -403,6 +584,20 @@ namespace GE.Survival.Playground.EditorTools
             yield return PackPicture("night_closed");
             yield return Key1(Key.Tab);
             yield return PackPicture("night_open");
+            yield return Key1(Key.Tab);
+            Light("day");
+            yield return Stand(Patch(PlaygroundPack.StoneZ) + new Vector3(0.4f, 0f, -1.2f));
+            yield return Go(3f);
+            yield return PackPicture("day_stones");
+            FreeClimbKeys.Hold(Key.F, true);
+            yield return Go(0.6f);
+            FreeClimbKeys.Hold(Key.F, false);
+            yield return Go(3f);
+            yield return PackPicture("day_too_heavy_closed");
+            yield return Key1(Key.Tab);
+            yield return ClickPlace(System.Array.FindIndex(P.Inv.Slots, s => s.Id == "kindling"));
+            yield return PackPicture("day_too_heavy_open");
+            Say(P.View.TitleGap > 20f, $"the title and the weight do not touch ({P.View.TitleGap:0} px between them)");
             Log($"   open: the mouse is {Cursor.lockState}");
             yield return Key1(Key.Escape);
             Log($"   closed with Esc: the mouse is {Cursor.lockState}");

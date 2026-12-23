@@ -192,7 +192,7 @@ namespace GE.Survival.AnimMix
                 lie0Off = drawnOff;
                 lie0R = drawnR;
                 lieInT = 0f;
-                lieInS = how == Lie.Roll && slidePick == 1 ? SlideInS : LieInS;
+                lieInS = how == Lie.Roll && Slides || how == Lie.Air && airPick == 4 ? SlideInS : LieInS;
                 // the hold's own way out of its pose ends here: it ran on under the clips and came back for a frame at the end of the get-up (a toe 1.6 m)
                 fade = 0f;
                 // B21 (Coder 2's real keys on 2041598b1: after the get-up he stood frozen in the hold's pose, a foot a metre up). The hold's output is lowered
@@ -222,7 +222,7 @@ namespace GE.Survival.AnimMix
                 lieAt[FlatC] = lieAt[AirB] = 0f;
                 airCT = 0f;
             }
-            if (how == Lie.Land) lieAt[LandC] = LandCFrom;
+            if (how == Lie.Land) if (LandClip != FlatC) lieAt[LandClip] = LandFrom;
             if (how == Lie.Land) lieAt[FlatC] = airLand ? 0f : FlatFrom;
         }
         void LieEnd()
@@ -235,7 +235,7 @@ namespace GE.Survival.AnimMix
         {
             var d = Vector3.ProjectOnPlane(Vector3.down, N).normalized;
             // the slide goes feet first: its clip has his head behind its origin
-            LieBegin(Lie.Roll, S.slopeTumble == 1 ? d : Vector3.Cross(d, N).normalized, N);
+            LieBegin(Lie.Roll, SlopeFrame(Mathf.Clamp(S.slopeTumble, 0, 2), d, N), N);
         }
         void FallOutBegin()
         {
@@ -247,7 +247,7 @@ namespace GE.Survival.AnimMix
             float drop = LedgeFind.Ray(Q, feet + Vector3.up * 0.3f, Vector3.down, 80f, out var h) ? h.distance - 0.3f : 80f;
             if (Body.Settings.fall.Hurt(drop, 0f) > 0f)
             {
-                LieBegin(Lie.Air, Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward, Vector3.up);
+                LieBegin(Lie.Air, AirFrame(S.wallFall), Vector3.up);
                 // B18: away from the wall as he comes off it
                 Fly(MixClimber.Flat(N).normalized, 99f, FallPushMs, false);
             }
@@ -262,7 +262,7 @@ namespace GE.Survival.AnimMix
                 {
                     fallOut = false;
                     // he lies along the wall, not with his head in it
-                    if (Body.LastFallHurt > 0f) LieBegin(Lie.Land, lying == Lie.Air ? lieAcross : Quaternion.Euler(0f, yaw + 90f, 0f) * Vector3.forward, Vector3.up);
+                    if (Body.LastFallHurt > 0f) LieBegin(Lie.Land, lying == Lie.Air ? lieAcross : AirFrame(S.wallFall), Vector3.up);
                     else if (lying == Lie.Air) LieEnd();
                 }
                 else if (fallOutGround > 0.3f || Now != Mode.Off)
@@ -280,7 +280,7 @@ namespace GE.Survival.AnimMix
             {
                 for (int i = 0; i < LieN; i++)
                 {
-                    if (lying != Lie.None) lieW[i] = Mathf.MoveTowards(lieW[i], i == want ? 1f : 0f, dt / (lieK < 0.5f ? 0.01f : 0.2f));
+                    if (lying != Lie.None) lieW[i] = Mathf.MoveTowards(lieW[i], i == want ? 1f : 0f, dt / (lieK < 0.5f ? 0.01f : lying == Lie.GetUp && lieW[SitC] > 0f ? SitUpInS : 0.2f));
                     lieMix.SetInputWeight(i, lieW[i]);
                 }
             }
@@ -306,7 +306,7 @@ namespace GE.Survival.AnimMix
                 {
                     // across the fall line of the ground he is on now
                     var d = Vector3.ProjectOnPlane(Vector3.down, h.normal).normalized;
-                    var a = slidePick == 1 ? d : Vector3.Cross(d, h.normal).normalized;
+                    var a = SlopeFrame(slidePick, d, h.normal);
                     lieAcross = Vector3.Slerp(lieAcross, a, Mathf.Clamp01(4f * dt)).normalized;
                 }
             }
@@ -329,7 +329,7 @@ namespace GE.Survival.AnimMix
                 lieStopT += dt;
                 settleT += dt;
                 // on his back there is no turn to finish: he lies a moment
-                if (slidePick == 1)
+                if (Slides)
                 {
                     if (settleT >= SlideRestS) UpBegin();
                 }
@@ -345,12 +345,12 @@ namespace GE.Survival.AnimMix
             else if (lying == Lie.Land)
             {
                 lieStopT += dt;
-                if (LandClip == LandC)
+                if (LandClip != FlatC)
                 {
-                    float was = lieAt[LandC];
-                    lieAt[LandC] = Mathf.Min(LandCTo, was + dt * LandCSpeed);
-                    LandCWalk(was, lieAt[LandC]);
-                    if (lieAt[LandC] >= LandCTo) UpBegin();
+                    float was = lieAt[LandClip];
+                    lieAt[LandClip] = Mathf.Min(LandTo, was + dt * LandSpeed);
+                    LandWalk(was, lieAt[LandClip]);
+                    if (lieAt[LandClip] >= LandTo) UpBegin();
                 }
                 else
                 {
@@ -365,7 +365,7 @@ namespace GE.Survival.AnimMix
                 upU = Mathf.Min(1f, upU + dt / rise.Secs);
                 lieAt[rise.Clip] = Mathf.Lerp(rise.From, rise.To, upU);
                 // the walker goes where the clip's hips go, so the body is over him when the keys come back
-                var to = Vector3.Lerp(upStart, upEnd, Mathf.SmoothStep(0f, 1f, upU));
+                var to = Vector3.Lerp(upStart, upEnd, UpWay);
                 var step = MixClimber.Flat(to - feet);
                 if (step.sqrMagnitude > 1e-8f) Player.Controller.Move(step);
                 lieWas = Player.transform.position;
@@ -394,6 +394,23 @@ namespace GE.Survival.AnimMix
             Tp(upStart, yw);
         }
 
+        // As the clips hand him back he can be half a turn from where his walk has him (W held: he turns round at once). The short way
+        // round then changes sides from one frame to the next and he jumps: here every joint and the hips keep the way round they began with.
+        Quaternion[] backWas;
+        bool backOn;
+        Quaternion BackTurn(int i, Quaternion from, Quaternion to, float k)
+        {
+            var d = Quaternion.Inverse(from) * to;
+            bool flip = backOn ? Quaternion.Dot(d, backWas[i]) < 0f : d.w < 0f;
+            if (flip) d = new Quaternion(-d.x, -d.y, -d.z, -d.w);
+            backWas[i] = d;
+            var axis = new Vector3(d.x, d.y, d.z);
+            float s = axis.magnitude;
+            if (s < 1e-5f) return from;
+            float deg = 2f * Mathf.Atan2(s, d.w) * Mathf.Rad2Deg;
+            return from * Quaternion.AngleAxis(deg * k, axis / s);
+        }
+
         // after the pose: the clips' own frame is laid on the ground under the walker
         bool LiePose()
         {
@@ -417,15 +434,17 @@ namespace GE.Survival.AnimMix
             if (sum > 1e-4f) off /= sum;
             // his joints, from the skeleton the clips play on
             var D = doll.transform;
+            if (backWas == null || backWas.Length != bone.Length + 1) backWas = new Quaternion[bone.Length + 1];
             for (int i = 0; i < bone.Length; i++)
             {
                 if (bone[i] == hips) continue;
-                bone[i].localRotation = Quaternion.Slerp(bone[i].localRotation, dollBone[i].localRotation, k);
+                bone[i].localRotation = lying == Lie.None ? BackTurn(i, bone[i].localRotation, dollBone[i].localRotation, k) : Quaternion.Slerp(bone[i].localRotation, dollBone[i].localRotation, k);
             }
             var local = Quaternion.Inverse(D.rotation) * (dollHips.position - D.position) - off;
             var p = ground + frame * local;
             var r = frame * Quaternion.Inverse(D.rotation) * dollHips.rotation;
-            hips.SetPositionAndRotation(Vector3.Lerp(hips.position, p, k), Quaternion.Slerp(hips.rotation, r, k));
+            hips.SetPositionAndRotation(Vector3.Lerp(hips.position, p, k), lying == Lie.None ? BackTurn(bone.Length, hips.rotation, r, k) : Quaternion.Slerp(hips.rotation, r, k));
+            backOn = lying == Lie.None;
             LifePose();
             return true;
         }
