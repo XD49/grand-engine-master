@@ -11,7 +11,7 @@ Level Designer, 24 Dec 2026. A short note for the Lead. Nothing is built. **The 
 
 ## Faults first
 
-1. **The pieces cannot follow my line, and the ground does not fit under them.** Art's walls are straight and turn only by 45 degrees. My line bends softly, 6-7 degrees in 24 m. I laid the pieces along it with a script:
+1. **The pieces cannot follow my line, and the ground does not fit under them.** Art's walls are straight and turn only by 45 degrees. My line bends softly, 6-7 degrees in 24 m. I laid the pieces along the calmer line (see below) with a script:
 
    | | Close to the line | In between | Few corners |
    |---|---|---|---|
@@ -65,8 +65,8 @@ Hand ways here are only those where a cone fits. Wander is as in LD-CLIFF-1, not
 
 ## What I need from Art
 
-1. **A wall that turns 15 degrees,** left and right. My line bends softly nearly everywhere.
-2. **A step piece,** for where one level stretch meets the next, about 2 m higher or lower. There are 65-80 such places on a map. A gully or a big boulder would do.
+1. **A wall that turns 15 degrees,** left and right. My line bends softly nearly everywhere. The Checker tried it with my script, against the middle column of fault 1: the wall is 0.8 m off the line instead of 1.6-1.8, 18-20% of the pieces turn instead of 24%, and the ground changes by more than 0.5 m on 39-48% of the steps instead of 71-77%.
+2. **A step piece,** for where one level stretch meets the next, about 2 m higher or lower. There are 65-80 such places on a map, once the ground is shaped to the pieces. Before that there are far more. A gully or a big boulder would do.
 3. **A far version** of the pieces.
 4. **The cone's size.** I used 4 m high and 14 m wide. That is my guess.
 
