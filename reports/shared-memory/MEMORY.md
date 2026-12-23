@@ -12,7 +12,7 @@
 - [Context handoff](context-handoff.md) — lead self-clears + grand-engine-wake task wakes it (3 min)
 - [Team](team-agents-proposal.md) — 8 roles (Level Designer + UI Designer added 2026-12-02) as own chats
 - [UPS power-out](ups-power-out.md) — Power Guard: global hook + ~/.claude/power-guard scripts + Power
-- [Art density and stages](art-density-and-stages.md) — budgets per metre (texels/m, verts/m); stage 0
+- [Art density and stages](art-density-and-stages.md) — walls = 64 px/m DECIDED 12-23; budgets per metre (texels/m, verts/m); stage 0
 - [Design frame](design-frame-factorio-helldivers.md) — factory ~4x shorter than Factorio, fewer chores and
 - [Game title](game-title.md) — the game is "Grand Engine Master"; role 1 renamed Grand Mechanist (GM for
 - [Lead token management](lead-token-management.md) — pace to ~100% weekly by reset; hourly token-watch
