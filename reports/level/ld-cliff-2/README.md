@@ -1,6 +1,6 @@
 # LD-CLIFF-2: what my cliff line must change to fit Art's kit
 
-Level Designer, 24 Dec 2026. A short note for the Lead. Nothing is built. **The line itself still waits for the director's answer on LD-CLIFF-1.**
+Level Designer, 24 Dec 2026. A short note for the Lead. Nothing is built. Sizes follow Art's newest pieces, ART-CLIFF-1c and ART-CLIFF-3. **The line itself still waits for the director's answer on LD-CLIFF-1.**
 
 **Two answers**
 
@@ -35,14 +35,15 @@ Level Designer, 24 Dec 2026. A short note for the Lead. Nothing is built. **The 
 | **Height** | 19 to 35 m, leaving out the lowest and highest twentieth. Only 18-37% is 20-26 m | Always 24 m | **Set the top 24 m over the foot,** instead of lifting the land by 18 m |
 | **Hand ways** | Any place, drawn by lot | 10 m of room at the foot, 20 degrees or less, and a dip behind the top | **Only take places that fit, nearest to the crash first** |
 | **Bends** | Soft, any angle | Straight, then 45 degrees at once | See fault 1. A piece that turns 15 degrees would help most |
-| **Rest shelves** | 3 m deep (LD-CLIFF-1) | The hand way 1b has 1.6-2.3 m | **I take Art's.** Nobody has tested if a shelf stops a fall, at either depth. If the game test fails, Art makes them deeper |
+| **Rest shelves** | 3 m deep (LD-CLIFF-1) | Typical depth: way A 1.0, 1.6 and 1.9 m going up; way B 1.4-1.7 m, two of its three slant | **I take Art's for the first game test.** He can stand and rest on them. I do not count on them to stop a fall, least of all the 1.0 m one. If they must, Art makes them deeper |
 | **Gates** | A ramp through the line | The cliff's ends must run into a slope | **Let the cliff sink into the hill on both sides of each gate.** That is 6 ends on the map |
 
 **Three rules for whoever places the pieces**
 
-- **Never bury the bottom row by more than 2 m.** The first ledge is 5.6 m up and bare hands reach 3.2 m. With 2 m buried, only 0.4 m is left for lying snow.
-- **No row 1 ledge beside a hand way.** The cone lifts him towards it. Keep two plain pieces on each side.
-- **The dip:** about 2 m deep and 8 m wide, one piece. It runs back about 8 m, then the ground rises again.
+- **Bury plain walls by up to 2 m, but never a Ledge_4b or a hand way.** Art's new lowest ledge is 4.2 m up and bare hands reach 3.2 m. The Checker got onto it from about 0.9 m of snow. So it goes only where the ground meets its foot.
+  - **Deep snow will still lift him onto that ledge at times.** I accept that. It is a dead end: the Checker found no way on to the top. If that annoys players, use Art's older Ledge_6, 5.6 m up.
+- **No row 1 ledge beside a hand way.** From the cone he steps straight onto it. Keep two plain pieces on each side. Art's demo line has only one.
+- **The dip:** about 2 m deep and 3.5 m wide at the bottom, as Art says. It must be back at full height at the piece's edges, 8 m apart, or the bare back of the rock shows. It runs back about 8 m, then the ground rises again.
 
 **The price of less wander:** the line follows the hills' own height more closely. It looks a little calmer. On seed 1 the typical walk round falls from 43 to 33 minutes, so climbing saves less there. **On seed 2 the far places get worse:** the slowest tenth goes from over 59 to over 66 minutes. On seed 3 it gets better, from over 80 to over 48.
 
@@ -68,7 +69,8 @@ Hand ways here are only those where a cone fits. Wander is as in LD-CLIFF-1, not
 1. **A wall that turns 15 degrees,** left and right. My line bends softly nearly everywhere. The Checker tried it with my script, against the middle column of fault 1: the wall is 0.8 m off the line instead of 1.6-1.8, 18-20% of the pieces turn instead of 24%, and the ground changes by more than 0.5 m on 39-48% of the steps instead of 71-77%.
 2. **A step piece,** for where one level stretch meets the next, about 2 m higher or lower. There are 65-80 such places on a map, once the ground is shaped to the pieces. Before that there are far more. A gully or a big boulder would do.
 3. **A far version** of the pieces.
-4. **The cone's size.** I used 4 m high and 14 m wide. That is my guess.
+
+The cone's size is known now: way A 14.6 m wide and 3.0 m high, way B 11.2 m and 2.7 m. I had guessed 14 m and 4 m. The hand way counts stay, because they ask for 10 m of room and not for a cone size.
 
 ## How sure is this?
 
