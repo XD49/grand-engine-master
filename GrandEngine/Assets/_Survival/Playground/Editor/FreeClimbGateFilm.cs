@@ -39,6 +39,7 @@ namespace GE.Survival.Playground.EditorTools
             if (Want("foot")) yield return SlopeFoot();
             if (Want("ctrl")) yield return EdgeCtrl();
             if (Want("seen")) yield return TurnSeen();
+            if (Want("near")) yield return RifleNear();
             if (Want("leg14")) yield return Leg14();
         }
 
