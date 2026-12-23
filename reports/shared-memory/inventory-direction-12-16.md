@@ -22,3 +22,5 @@ His direction:
 **12-23 DECIDED (director):** "For inventory i think let's go with similar to valheim right now first where stack limit + weight limit. Which people already consider that too small. And we solve that with our own vehicles and hauling." Pack = slots + stacks + a weight limit, small on purpose; sledge, vehicles and hauling are the answer. Coder 6 adds weight to the playground pack (PLAY-INV-1); Systems SYS-CARRY-1 gives weights, limit and trip numbers. See [[game-concept-12-23]].
 
 **12-23 correction (director, minutes later):** "The pack then shouldnt be that small. I dont want player to feel frustrate." Keep stacks + weight limit, but generous: everyday items never feel tight; only bulk (logs, stone, metal, heavy base parts) hits the limit and needs sledge/vehicles. Do not design for "too small".
+
+**12-23 (director):** "Valheim carry weight is 300.. we can have abit more too maybe like 500.. does[n't] need to be realistic." Carry limit about 500 on Valheim's weight scale.

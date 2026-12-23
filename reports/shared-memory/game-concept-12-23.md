@@ -22,3 +22,5 @@ Director, 23 Dec 2026, his own summary of the game as it stands:
 **12-23 turret rules DECIDED (director, all "Agree"):** turret fires at a quarter speed by itself, full when held (number to tune); guns fire by themselves only at home, never on a vehicle; a wrecked mount leaves the gun unhurt; "each mount cost a core"; "automatic turret need burning fuel" (his word is fuel; Systems proposed a fire close by; reading to confirm). Also 12-23: "The train for vehicle. It can be hanging monorail" (idea, Systems weighing it against the approved ground train).
 
 **12-23 confirmed:** "I meant fuel in the turret": an automatic turret is loaded with fuel and stops when it runs out (same fuel ladder as engines), not "a fire close by".
+
+**12-23 design rule (director):** "turret if fed with wood should be not enough... and it should push player to use coal instead.. always create demand... so it push player to progress." The early material works but falls short on purpose; each tier creates demand for the next (logs vs coal for turrets and engines). Waiting to see 64 vs 80 px/m before deciding wall density.
