@@ -26,7 +26,7 @@ namespace GE.Survival.Move
         [Tooltip("ANIM-3 jump (Space with nothing to climb): this high, m (0 = no jump); not again within this of the last, s")] public float jumpM = 0.51f, jumpAgainS = 0.25f;
         [Tooltip("ANIM-3 (director 12-23): the jump is this long in the air on level ground, s: over what the walk's gravity alone gives (0.45 s for 0.51 m, 0.63 s for 1 m), he hangs at the top for the rest; under it, the jump is that much quicker up and down. 0 = the walk's gravity all the way (with jumpM 0.55: the old jump)")] public float jumpAirS = 0.65f;
         [Tooltip("ANIM-3: the hang begins this far through the way up, as a share of the time that the walk's gravity alone would take up (smaller = a longer and flatter arc, larger = a quick rise and a short, floating top)")] [Range(0.2f, 0.95f)] public float jumpHangFrom = 0.63f;
-        [Tooltip("ANIM-3 jump: in the air he covers this much more ground than the walk alone would (1 = none): a running jump reaches further than a walk of the same time")] public float jumpReach = 1.3f;
+        [Tooltip("ANIM-3 jump: in the air he covers this much more ground than the walk alone would (1 = none): a running jump reaches further than a walk of the same time")] public float jumpReach = 1.3f; [Tooltip("ANIM-3 (Coder 2, 12-23: W let go in the air killed his speed, and he fell into the gap): with no move key held in the air of a jump he keeps his speed but for this much, m/s each second (under 0 = he stops at once, as on the ground)")] public float jumpBrake = 0.5f;
     }
 
     public sealed class MoveAct : MonoBehaviour
@@ -85,7 +85,7 @@ namespace GE.Survival.Move
 
         void Awake() { w = GetComponent<Walker>(); cc = GetComponent<CharacterController>(); body = GetComponent<MoveBody>(); }
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
-        void OnDisable() { All.Remove(this); End(); }
+        void OnDisable() { All.Remove(this); if (w) w.AirBrake = -1f; End(); }
 
         Vector3 HeldDir()
         {
@@ -97,6 +97,7 @@ namespace GE.Survival.Move
         void Update()
         {
             if (!w) return;
+            w.AirBrake = jumpAir && Now == Act.None ? settings.jumpBrake : -1f;
             if (Now != Act.None) { jumpAir = false; Step(); return; }
             if (jumpAir) { if ((w.Grounded && Time.time - jumpT > 0.1f) || Time.time - jumpT > 3f || NoJump) jumpAir = false; else if (cc && cc.enabled) { if (jumpPush != Vector3.zero && w.Move.sqrMagnitude < 0.01f) { if (jumpPushY > float.MinValue && transform.position.y >= jumpPushY) { jumpPushY = float.MinValue; } if (jumpPushY == float.MinValue) cc.Move(jumpPush * Time.deltaTime); } else if (settings.jumpReach > 1f) cc.Move(w.FlatVelocity * ((settings.jumpReach - 1f) * Time.deltaTime)); } }
             var kb = Keyboard.current; if (!InputOn || kb == null || Held) return;
