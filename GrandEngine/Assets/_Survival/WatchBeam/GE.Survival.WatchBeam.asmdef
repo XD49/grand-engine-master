@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.WatchBeam",
     "rootNamespace": "GE.Survival.WatchBeam",
-    "references": ["GE.Survival.Core", "GE.Survival.One", "GE.Survival.Camp", "GE.Survival.CrashWatch"],
+    "references": ["GE.Survival.Core", "GE.Survival.One", "GE.Survival.Camp", "GE.Survival.CrashWatch", "Unity.InputSystem"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

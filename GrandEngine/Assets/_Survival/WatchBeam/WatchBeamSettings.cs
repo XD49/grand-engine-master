@@ -43,5 +43,6 @@ namespace GE.Survival.WatchBeam
         [Header("The search beam's old look (CrashWatch, its Play copy only)")]
         [Tooltip("Its strength kept while this is on (its own slider's value x this)")] [Range(0f, 1f)] public float oldGlowKeep = 0.15f;
         [Tooltip("The search ribbon narrows to the pool's width where it lands (it is away while the test switch is on)")] public bool ribbonFits = true;
+        [Tooltip("The search ribbon takes the shaft's colour while they share a line")] public bool ribbonTint = true;
     }
 }

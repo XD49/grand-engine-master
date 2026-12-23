@@ -42,3 +42,4 @@ MonoBehaviour:
   airUpM: 800
   oldGlowKeep: 0.15
   ribbonFits: 1
+  ribbonTint: 1

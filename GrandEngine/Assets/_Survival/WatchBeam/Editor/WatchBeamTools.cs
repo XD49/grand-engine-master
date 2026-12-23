@@ -35,9 +35,9 @@ namespace GE.Survival.WatchBeam.EditorTools
         static TerrainOne T; static OneRig O; static CrashWatchRig R; static WatchBeamRig B => WatchBeamRig.I;
         public static void ProbeAndQuit()
         {
-            wkHold = null; CrashWatchRig.HideBeam = true; dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/watchbeam/")); Directory.CreateDirectory(dir); File.WriteAllText(dir + "facts.txt", "");
+            wkHold = null; natural = false; CrashWatchRig.HideBeam = true; dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/watchbeam/")); Directory.CreateDirectory(dir); File.WriteAllText(dir + "facts.txt", "");
             CwTools.Prepare(); CrashWatchRig.ForceOn = true; WatchBeamRig.ForceOn = true; var land = LoopSceneTools.Land(); seedWas = land.seed; land.seed = 1; // in memory only
-            EditorSceneManager.OpenScene(ScenePath); running = true; jobs.Clear(); var args = System.Environment.GetCommandLineArgs(); jobs.Push(System.Array.IndexOf(args, "-wbFar") >= 0 ? RunFar() : System.Array.IndexOf(args, "-wbDim") >= 0 ? RunDim() : Run()); t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
+            EditorSceneManager.OpenScene(ScenePath); running = true; jobs.Clear(); var args = System.Environment.GetCommandLineArgs(); jobs.Push(System.Array.IndexOf(args, "-wbReal") >= 0 ? RunReal() : System.Array.IndexOf(args, "-wbCheck") >= 0 ? RunCheck() : System.Array.IndexOf(args, "-wbFar") >= 0 ? RunFar() : System.Array.IndexOf(args, "-wbDim") >= 0 ? RunDim() : Run()); t0 = EditorApplication.timeSinceStartup; EditorApplication.update += Step; EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
         static void Done(int code) { running = false; GateInput.End(); EditorApplication.update -= Step; LoopSceneTools.Land().seed = seedWas; CrashWatchRig.ForceOn = WatchBeamRig.ForceOn = false; WatchBeamRig.ProbeFog = null; CrashWatchRig.HideBeam = false; Say("exit " + code); EditorApplication.Exit(code); }
         static void Step()
@@ -48,7 +48,8 @@ namespace GE.Survival.WatchBeam.EditorTools
         static void Say(string s) { Debug.Log("WBPROBE " + s); File.AppendAllText(dir + "facts.txt", s + "\n"); }
         static float warm = 100f; // the cold drains the screen's colour (ColdBody): held warm for the stills, but for one
         static WeatherKind? wkHold; // the world changes the weather again within seconds
-        static void Warm() { if (wkHold.HasValue && O && O.Snow && O.Snow.Weather != null && O.Snow.Weather.Kind != wkHold.Value) O.Snow.SetWeatherNow(wkHold.Value); var cb = Object.FindAnyObjectByType<ColdBody>(); if (cb) { cb.Hold = true; cb.Warmth = warm; cb.Health = 100f; } }
+        static bool natural; // the game's own look: no weather set, no warmth held
+        static void Warm() { if (natural) return; if (wkHold.HasValue && O && O.Snow && O.Snow.Weather != null && O.Snow.Weather.Kind != wkHold.Value) O.Snow.SetWeatherNow(wkHold.Value); var cb = Object.FindAnyObjectByType<ColdBody>(); if (cb) { cb.Hold = true; cb.Warmth = warm; cb.Health = 100f; } }
         static IEnumerator Seconds(float s) { float u = Time.time + s; while (Time.time < u) yield return null; }
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
         static Vector3 Ground(Vector3 p) { p.y = T.Gen.Height(p.x, p.z); return p; }
@@ -174,6 +175,104 @@ namespace GE.Survival.WatchBeam.EditorTools
                 WatchBeamRig.Hide = false; Grab(e, B.LandAt + Vector3.up * dd * 0.12f, $"search_{k}"); Say($"search_{k}: the landing point is {dd:0} m off, in clear sight {seen}"); if (fc) fc.enabled = true;
             }
             Done(0);
+        }
+        static string PathOf(Transform x) { string s = x.name; while (x.parent) { x = x.parent; s = x.name + "/" + s; } return s; }
+        // a click on the virtual mouse (Input System), no OS input
+        static IEnumerator Press(string key, System.Func<string> state)
+        {
+            if (!B.ButtonAt.TryGetValue(key, out var r)) { Say($"button {key}: not drawn"); yield break; } string was = state(); var p = r.center;
+            yield return GateInput.ClickAt(new Vector2(p.x, B.ScreenH - p.y)); for (int i = 0; i < 4; i++) yield return null; string a = state(); Say($"button {key}: {was} -> {a}{(a == was ? "  NO CHANGE" : "")}");
+        }
+        static int Specks(Color32[] p) { int n = 0; for (int y = 410; y < 455; y++) for (int x = 588; x < 634; x++) if (p[(719 - y) * 1280 + x].r < 110) n++; return n; }
+        // the stills for the director: the game's own day (13:00) and night, nothing set but the clock; what was set is written on each still
+        static string warmNote = "warmth not held";
+        static void Tag(string name, string what) { var cb = Object.FindAnyObjectByType<ColdBody>(); File.AppendAllText(dir + "labels.txt", $"{name}|{what}|Weather: {O.Snow.Weather.Kind} (the game's own), {O.Clock.Face}. Set by the test: the time; {warmNote}{(cb ? $" ({cb.Warmth:0})" : "")}\n"); }
+        static IEnumerator RunReal()
+        {
+            bool only = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-wbOnly1000") >= 0; natural = true; File.WriteAllText(dir + "labels.txt", ""); float t = Time.time; T = null;
+            while (Time.time - t < 300f) { T = Object.FindAnyObjectByType<TerrainOne>(); O = Object.FindAnyObjectByType<OneRig>(); R = CrashWatchRig.I; var n = Object.FindAnyObjectByType<NightScene>(); if (T && T.Ready && O && O.Ready && n && n.Done && R && R.Built && R.CrashLaid) break; yield return null; }
+            if (!R || !R.Built || !B) { Say("did not come up"); Done(2); yield break; }
+            yield return Seconds(3f); var S = B.S; var sp = R.SpawnAt; var toEye = Flat(R.EyeAt - sp).normalized; var side = Vector3.Cross(Vector3.up, toEye); var fc = T.Camera; var cb = Object.FindAnyObjectByType<ColdBody>(); var ck = O.DaySettings.clock; float hour = 13f; var body = T.Player.transform;
+            Vector3 land = sp; float best = 1e9f; for (int a = 0; a < 36; a++) for (float d = 90f; d <= 220f; d += 26f) { var p = Ground(sp + Quaternion.Euler(0f, a * 10f, 0f) * Vector3.forward * d); float s = T.Gen.SlopeDeg(p.x, p.z, 30f) + T.Gen.SlopeDeg(p.x, p.z, 8f); if (s < best && R.Sight(p + Vector3.up * 2f, R.EyeAt, out _)) { best = s; land = p; } }
+            var spots = new List<(float d, Vector3 st, Vector3 ld)>(); var rnd = new System.Random(7); int far = 0;
+            foreach (float d in new[] { 50f, 300f }) { bool ok = false; for (float m = 1f; m <= 1.21f && !ok; m += 0.1f) for (int a = 0; a < 48 && !ok; a++) { var p = Ground(land + Quaternion.Euler(0f, a * 7.5f, 0f) * side * d * m); if (T.Gen.SlopeDeg(p.x, p.z, 6f) < 14f && R.Sight(p + Vector3.up * 2.6f, land + Vector3.up, out _)) { spots.Add((d, p, land)); ok = true; } } if (!ok) Say($"{d:0} m: no clear line"); }
+            for (int i = 0; i < 20000 && far < 14; i++)
+            {
+                var st = Ground(sp + Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f) * Vector3.forward * (100f + 900f * (float)rnd.NextDouble())); if (T.Gen.SlopeDeg(st.x, st.z, 6f) > 9f || T.Gen.SlopeDeg(st.x, st.z, 25f) > 9f) continue;
+                var ld = Ground(st + Quaternion.Euler(0f, (float)rnd.NextDouble() * 360f, 0f) * Vector3.forward * 1000f); if (T.Gen.SlopeDeg(ld.x, ld.z, 30f) > 25f) continue;
+                if (R.Sight(st + Vector3.up * 2f, ld + Vector3.up, out _) && R.Sight(ld + Vector3.up * 2f, R.EyeAt, out _)) { spots.Add((1000f, st, ld)); far++; }
+            }
+            // seconds pass with the clock kept at the hour; he is only topped up when the cold would change the screen (and it is written on the still)
+            bool keep = true; IEnumerator Pass(float sec) { float u = Time.time + sec; while (Time.time < u) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); if (keep && cb && (cb.Warmth < cb.Cold.shiverAt + 5f || cb.Health < 99.5f)) { cb.Warmth = 100f; cb.Health = 100f; warmNote = "warmth put back to 100 when low"; } yield return null; } }
+            string Sky() => $"{O.Snow.Weather.Kind}, clear sky {O.Snow.Weather.ClearSky:0.00}, camera {Cam().clearFlags}, fog {RenderSettings.fogMode} {RenderSettings.fogStartDistance:0}-{RenderSettings.fogEndDistance:0} m, density {RenderSettings.fogDensity:0.000}, air {RenderSettings.fogColor}, sun {(RenderSettings.sun ? RenderSettings.sun.intensity : -1f):0.00}, wind {O.Snow.Weather.WindMs:0.0} m/s, fall {O.Snow.Weather.FallCmPerHour:0.00} cm/h, warmth {(cb ? cb.Warmth : -1f):0}, health {(cb ? cb.Health : -1f):0}";
+            Vector3 cam = default, look = default, wide = default, feet = default;
+            IEnumerator Stand() { O.Move.Place(land, Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg); yield return Pass(10f); feet = body.position; WatchBeamRig.Release(); S.onHim = true; cam = feet - side * 5f + Vector3.up * 2.6f; look = feet + side * 6f + Vector3.up * 1.2f; wide = feet - side * 20f + Vector3.up * 11f; }
+            IEnumerator Shot(string name, string what, bool both) { yield return Pass(3f); if (fc) fc.enabled = false; Cam().transform.position = cam; yield return null; yield return null; Tag(name, what); var px = Grab(cam, look, name); if (both) { Tag(name + "_wide", what); Grab(wide, feet, name + "_wide"); } Say($"{name}: light {Vector3.Distance(B.LandAt, body.position):0.00} m from his feet, found {B.Found:0.00}, view x{B.DimNow:0.00}; ground by him {Patch(px, 0.56f, 0.66f, 0.22f, 0.34f):0}, far snow {Patch(px, 0.3f, 0.7f, 0.72f, 0.8f):0}, sky {Patch(px, 0.55f, 0.8f, 0.9f, 0.99f):0}"); if (fc) fc.enabled = true; }
+            IEnumerator Colours(string k) { S.radiusM = 6f; foreach (BeamColour c in System.Enum.GetValues(typeof(BeamColour))) { S.pick = c; yield return Shot($"near_{k}_{c}", $"{c}, 6 m, he is in it", true); } S.pick = BeamColour.Yellow; }
+            IEnumerator WarmPair(string k)
+            {
+                keep = false; warmNote = "warmth not held"; S.pick = BeamColour.Yellow; S.radiusM = 6f; yield return Shot($"warm_{k}_free", "his own warmth", false); Say($"   his own: {Sky()}"); float w = cb.Warmth, hl = cb.Health;
+                cb.Warmth = 100f; cb.Health = 100f; cb.Hold = true; warmNote = "warmth HELD at 100"; yield return Shot($"warm_{k}_held", "warmth held at 100", false); cb.Hold = false; cb.Warmth = w; cb.Health = hl; warmNote = "warmth not held"; keep = true;
+            }
+            if (only) spots.RemoveAll(x => x.d < 900f);
+            foreach (var k in only ? new[] { "day", "night" } : new[] { "day", "dusk", "night" })
+            {
+                hour = k == "day" ? 13f : k == "dusk" ? 19.6f : 0f; if (k != "night") yield return Stand();
+                if (k == "dusk") yield return Pass(12f);
+                if (k == "night") { keep = false; Time.timeScale = 4f; float w0 = Time.time; while (Time.time - w0 < 400f && !(O.Snow.Weather.Kind != WeatherKind.Clear && Time.time - w0 > 230f)) { if (cb.Health < 60f) { cb.Health = 60f; warmNote = "health kept from falling under 60"; } yield return Pass(0.5f); } Time.timeScale = 1f; yield return Pass(8f); if (Vector3.Distance(body.position, feet) > 3f) { Say("he moved in the wait (blown or woke elsewhere)"); yield return Stand(); } }
+                Say($"--- {k}: {O.Clock.Face}, {Sky()}"); if (k == "dusk") { yield return Colours(k); Say($"   after: {Sky()}"); continue; }
+                if (!only) { yield return WarmPair(k); if (k == "day") { foreach (float r in new[] { 3f, 6f, 12f }) { S.radiusM = r; yield return Shot($"r{r:00}_day", $"Yellow, radius {r:0} m", true); } S.radiusM = 6f; } yield return Colours(k); } S.onHim = false; bool got = false;
+                foreach (var (d, st, ld) in spots)
+                {
+                    if (d > 900f && got) continue; var f2 = Flat(ld - st).normalized; O.Move.Place(st, Mathf.Atan2(f2.x, f2.z) * Mathf.Rad2Deg); yield return Pass(12f); var ft = body.position; if (Flat(ft - st).magnitude > 15f) { Say($"{d:0} m: he left this place: {Flat(ft - st).magnitude:0} m away, {ft.y - st.y:0.0} m in height, warmth {cb.Warmth:0}, dying {cb.Dying}"); continue; } if (d > 900f) got = true;
+                    var at = ft - f2 * 5f + Vector3.up * 2.6f; var lk = ld + Vector3.up * (d * 0.06f); Say($"he stands {Vector3.Distance(ft, ld):0} m from the light: {Sky()}");
+                    foreach (BeamColour c in System.Enum.GetValues(typeof(BeamColour))) { S.pick = c; Tag($"far{d:0000}_{k}_{c}_on", $"{c}, 6 m, from {d:0} m"); yield return Pair($"far{d:0000}_{k}_{c}", at, lk, () => { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); WatchBeamRig.Set(R.EyeAt, ld, S.radiusM * 2f, S.Colour, 1f); }, $"{k}, {c}"); }
+                    S.pick = BeamColour.Yellow; WatchBeamRig.Release(); yield return Pass(0.5f);
+                }
+                yield return null;
+            }
+            // the dark flecks: the same view at night over snow he has not walked, then after he has walked it once
+            if (!only)
+            {
+                keep = true; var l0 = land; land = Ground(land + toEye * 9f); yield return Stand(); yield return Shot("steps_before", "Yellow, 6 m, snow not walked yet", false); GateInput.Begin(); yield return null; yield return null; var fr = body.position; var walk = GateInput.WalkTo(fc, body, fr + side * 7f, 0.8f, 20f);
+                while (walk.MoveNext()) { if (walk.Current is IEnumerator tail) { while (tail.MoveNext()) yield return null; continue; } yield return null; }
+                GateInput.End(); Say($"he walked {Flat(body.position - fr).magnitude:0.0} m along the view line"); yield return Stand(); yield return Shot("steps_after", "Yellow, 6 m, after he walked straight ahead and was put back", false);
+            }
+            Done(0);
+        }
+        static IEnumerator RunCheck()
+        {
+            float t = Time.time; T = null;
+            while (Time.time - t < 300f) { T = Object.FindAnyObjectByType<TerrainOne>(); O = Object.FindAnyObjectByType<OneRig>(); R = CrashWatchRig.I; var n = Object.FindAnyObjectByType<NightScene>(); if (T && T.Ready && O && O.Ready && n && n.Done && R && R.Built && R.CrashLaid) break; yield return null; }
+            if (!R || !R.Built || !B) { Say("did not come up"); Done(2); yield break; }
+            yield return Seconds(3f); fog0 = T.FogMode; var S = B.S; var sp = R.SpawnAt; var toEye = Flat(R.EyeAt - sp).normalized; var side = Vector3.Cross(Vector3.up, toEye);
+            Vector3 land = sp; float best = 1e9f; for (int a = 0; a < 36; a++) for (float d = 90f; d <= 220f; d += 26f) { var p = Ground(sp + Quaternion.Euler(0f, a * 10f, 0f) * Vector3.forward * d); float s = T.Gen.SlopeDeg(p.x, p.z, 30f) + T.Gen.SlopeDeg(p.x, p.z, 8f); if (s < best && R.Sight(p + Vector3.up * 2f, R.EyeAt, out _)) { best = s; land = p; } }
+            O.Move.Place(land, Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg); yield return Seconds(10f); var body = T.Player.transform; GateInput.Begin(); yield return null; yield return null;
+            // 2. the panel's buttons
+            string St() => $"open {B.PanelOpen}, {S.pick}, on him {S.onHim}"; yield return Seconds(0.5f); yield return GateInput.Tap(UnityEngine.InputSystem.Key.Escape); Say($"after Esc the cursor is {Cursor.lockState}"); yield return Press("panel", St); yield return Seconds(0.3f);
+            foreach (var k in new[] { "White", "Orange", "Blue", "Yellow", "onHim" }) yield return Press(k, St); yield return Seconds(0.3f); Say($"after the test button: the light is {Vector3.Distance(B.LandAt, body.position):0.00} m from his feet, search ribbon {(R.S.beamOn ? "SHOWN" : "away")}"); yield return Press("onHim", St); yield return Press("panel", St); GateInput.End();
+            // the flecks: the order of the far run again (blizzard, the day walk, the night walk); stopped where they show, then each thing away in turn
+            yield return Weather("nightblizzard"); yield return Seconds(8f); float nearLow = 0f; bool found = false;
+            foreach (var k in new[] { "day", "night" })
+            {
+                O.Move.Place(land, Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg); yield return Seconds(10f); yield return Weather(k); WatchBeamRig.Release(); S.onHim = true; GateInput.Begin(); yield return null; yield return null; yield return Seconds(1f);
+                var from = body.position; var walk = GateInput.WalkTo(T.Camera, body, from + side * 16f, 0.8f, 25f); int shot = 0;
+                while (!found && walk.MoveNext())
+                {
+                    if (walk.Current is IEnumerator tail) { while (tail.MoveNext()) yield return null; continue; } yield return null; if (k != "night" || shot >= 14 || Flat(body.position - from).magnitude < 0.5f + shot) continue;
+                    var c = Cam().transform; int n = Specks(Grab(c.position, c.position + c.forward * 10f, $"fleck_walk_{shot++}")); Say($"flecks, night, {Flat(body.position - from).magnitude:0.0} m: {n} dark pixels"); found = n > 25;
+                }
+                GateInput.End(); if (!found) { S.onHim = false; continue; }
+                Time.timeScale = 0f; yield return null; yield return null; var ct = Cam().transform; Vector3 cp = ct.position, cl = cp + ct.forward * 10f; int n0 = Specks(Grab(cp, cl, "fleck_frozen")); Say($"frozen: {n0} dark pixels");
+                float near0 = Cam().nearClipPlane; for (float d = 0.5f; d < 60f; d *= 1.15f) { Cam().nearClipPlane = d; if (Specks(Grab(cp, cl, "fleck_tmp")) < n0 / 4) { Say($"gone once nothing nearer than {d:0.0} m is drawn (he is {Vector3.Distance(cp, body.position + Vector3.up * 1.4f):0.0} m off)"); break; } nearLow = d; } Cam().nearClipPlane = near0;
+                var hits = new List<(int, string)>(); int tried = 0;
+                foreach (var r in Object.FindObjectsByType<Renderer>()) { if (!r.enabled || !r.gameObject.activeInHierarchy || r.transform.IsChildOf(B.transform)) continue; if (r.bounds.SqrDistance(cp) > 3600f) continue; tried++; r.enabled = false; int n = Specks(Grab(cp, cl, "fleck_tmp")); r.enabled = true; if (n < n0 * 0.8f) hits.Add((n, $"{PathOf(r.transform)} [{r.GetType().Name}, {(r.sharedMaterial ? r.sharedMaterial.name : "no material")}], size {r.bounds.size}, {Vector3.Distance(r.bounds.center, body.position):0.0} m from him")); }
+                hits.Sort((x, y) => x.Item1.CompareTo(y.Item1)); Say($"{tried} drawn things within 60 m tried, {hits.Count} of them take flecks away:"); foreach (var h in hits.GetRange(0, Mathf.Min(8, hits.Count))) Say($"   {n0} -> {h.Item1}: {h.Item2}");
+                if (hits.Count == 0) foreach (var m in Object.FindObjectsByType<MonoBehaviour>()) { if (!m || !m.isActiveAndEnabled || m == B || !(m.GetType().Namespace ?? "").StartsWith("GE.") || m is WatchBeamRig) continue; m.enabled = false; yield return null; yield return null; int n = Specks(Grab(cp, cl, "fleck_tmp")); if (m) m.enabled = true; yield return null; if (n < n0 * 0.8f) Say($"   script off, {n0} -> {n}: {m.GetType().FullName} on {PathOf(m.transform)}"); }
+                WatchBeamRig.Hide = true; yield return null; yield return null; Grab(cp, cl, "fleck_nolight"); WatchBeamRig.Hide = false; Time.timeScale = 1f; File.Delete(dir + "fleck_tmp.png");
+            }
+            if (!found) Say("the flecks did not come this time"); S.onHim = false;
+            WatchBeamRig.Set(R.EyeAt, land, 12f, S.Colour, 0f); yield return null; yield return null; Say($"let go: ribbon colour {R.S.beamColour} (asset {R.Defaults.beamColour}), end {R.S.beamEndWidthM:0} m, glow {R.S.beamLandGlow:0.00}, on {R.S.beamOn}"); Done(0);
         }
         static IEnumerator Run()
         {

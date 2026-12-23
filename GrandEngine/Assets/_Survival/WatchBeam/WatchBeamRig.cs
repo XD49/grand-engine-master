@@ -56,7 +56,7 @@ namespace GE.Survival.WatchBeam
             DimNow = Hide ? 1f : (1f - S.foundDim * Day * Mathf.SmoothStep(0f, 1f, Found) * Mathf.Clamp01(strength));
         }
         Mesh box; GameObject mulGo, airGo; MeshRenderer mulR, airR; OneRig one; DayFog fog; Texture2D lut; Color[] px; const int LutN = 256; const float LutMaxM = 8000f;
-        CrashWatchRig cw; float cwGlow0, cwEnd0; bool cwHeld, cwHid, cwOn0;
+        CrashWatchRig cw; float cwGlow0, cwEnd0; Color cwCol0; bool cwHeld, cwHid, cwOn0;
         static readonly int idEye = Shader.PropertyToID("_WbEye"), idLand = Shader.PropertyToID("_WbLand"), idDir = Shader.PropertyToID("_WbDir"), idCol = Shader.PropertyToID("_WbCol"), idP = Shader.PropertyToID("_WbP"),
             idQ = Shader.PropertyToID("_WbQ"), idA = Shader.PropertyToID("_WbA"), idB = Shader.PropertyToID("_WbB"), idFull = Shader.PropertyToID("_WbFull"), idThin = Shader.PropertyToID("_WbThin"), idFlat = Shader.PropertyToID("_WbFlat"), idLut = Shader.PropertyToID("_WbFog");
 
@@ -100,8 +100,9 @@ namespace GE.Survival.WatchBeam
             if (!cw || !cw.S) { cwHeld = cwHid = false; return; }
             bool away = S && S.onHim && !called && cw.Built; // the test switch: the search ribbon is away (it would sweep elsewhere)
             if (away && !cwHid) { cwHid = true; cwOn0 = cw.S.beamOn; cw.S.beamOn = false; } else if (!away && cwHid) { cwHid = false; cw.S.beamOn = cwOn0; }
-            if (on) { if (!cwHeld) { cwHeld = true; cwGlow0 = cw.S.beamLandGlow; cwEnd0 = cw.S.beamEndWidthM; } cw.S.beamLandGlow = cwGlow0 * S.oldGlowKeep; cw.S.beamEndWidthM = S.ribbonFits ? S.radiusM * 2f : cwEnd0; }
-            else if (cwHeld) { cwHeld = false; cw.S.beamLandGlow = cwGlow0; cw.S.beamEndWidthM = cwEnd0; }
+            if (on) { if (!cwHeld) { cwHeld = true; cwGlow0 = cw.S.beamLandGlow; cwEnd0 = cw.S.beamEndWidthM; cwCol0 = cw.S.beamColour; } cw.S.beamLandGlow = cwGlow0 * S.oldGlowKeep; cw.S.beamEndWidthM = S.ribbonFits ? S.radiusM * 2f : cwEnd0;
+                cw.S.beamColour = S.ribbonTint ? S.Colour.gamma : cwCol0; } // its material takes the screen's values, ours are linear
+            else if (cwHeld) { cwHeld = false; cw.S.beamLandGlow = cwGlow0; cw.S.beamEndWidthM = cwEnd0; cw.S.beamColour = cwCol0; }
         }
         void LateUpdate()
         {
@@ -130,16 +131,34 @@ namespace GE.Survival.WatchBeam
         void OnDestroy() { if (S) S.onHim = false; Hold(false); foreach (var o in new Object[] { mulMat, airMat, quad, box, lut, S }) if (o) Destroy(o); if (I == this) I = null; }
 
         // ---- the panel: its own small button under CrashWatch's "Watcher" button; the sliders change the Play copy only ----
-        bool open; Vector2 scroll;
+        bool open; Vector2 scroll; Vector2 areaAt;
+        public bool PanelOpen => open; public float ScreenH { get; private set; }
+        public readonly System.Collections.Generic.Dictionary<string, Rect> ButtonAt = new System.Collections.Generic.Dictionary<string, Rect>(); // where each button is on the screen, y down
+        bool wasFree; string hit; // the click is read on the Input System's mouse, as the Watcher panel does: free cursor only (as the last frame left it: the walker re-locks on a click)
+        void Update()
+        {
+            var ms = UnityEngine.InputSystem.Mouse.current; if (ms != null && wasFree && ms.leftButton.wasPressedThisFrame)
+            {
+                var m = ms.position.ReadValue(); var p = new Vector2(m.x, Screen.height - m.y);
+                foreach (var kv in ButtonAt) if ((kv.Key == "panel" || open) && kv.Value.Contains(p)) { hit = kv.Key; break; }
+                if (hit == "panel") { open = !open; hit = null; }
+            }
+            wasFree = Cursor.lockState != CursorLockMode.Locked;
+        }
+        bool Btn(string key, string text)
+        {
+            var r = GUILayoutUtility.GetRect(new GUIContent(text), GUI.skin.button); GUI.Box(r, text, GUI.skin.button); if (Event.current.type != EventType.Repaint) return false;
+            ButtonAt[key] = new Rect(r.position + areaAt - scroll, r.size); if (hit != key) return false; hit = null; return true;
+        }
         void OnGUI()
         {
             if (!S) return; var b = new Rect(Screen.width - 112f, 74f, 100f, 26f);
-            if (GUI.Button(b, open ? "Light: close" : "Beam light")) open = !open; if (!open) return;
+            ScreenH = Screen.height; ButtonAt["panel"] = b; GUI.Box(b, open ? "Light: close" : "Beam light", GUI.skin.button); if (!open) return;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
-            var r = new Rect(Screen.width - 400f, 172f, 388f, Mathf.Min(430f, Screen.height - 190f)); GUI.Box(r, ""); GUILayout.BeginArea(new Rect(r.x + 8f, r.y + 6f, r.width - 16f, r.height - 12f)); scroll = GUILayout.BeginScrollView(scroll);
+            var r = new Rect(Screen.width - 400f, 172f, 388f, Mathf.Min(430f, Screen.height - 190f)); GUI.Box(r, ""); areaAt = new Vector2(r.x + 8f, r.y + 6f); GUILayout.BeginArea(new Rect(r.x + 8f, r.y + 6f, r.width - 16f, r.height - 12f)); scroll = GUILayout.BeginScrollView(scroll);
             float Row(string n, float v, float lo, float hi) { GUILayout.BeginHorizontal(); GUILayout.Label($"{n}  {v:0.00}", GUILayout.Width(210f)); v = GUILayout.HorizontalSlider(v, lo, hi); GUILayout.EndHorizontal(); return v; }
-            GUILayout.BeginHorizontal(); foreach (BeamColour c in System.Enum.GetValues(typeof(BeamColour))) if (GUILayout.Button(c == S.pick ? "[" + c + "]" : c.ToString())) S.pick = c; GUILayout.EndHorizontal();
-            if (GUILayout.Button(S.onHim ? "TEST: the light is on him (press: follow the search beam)" : "TEST: put the light on him")) S.onHim = !S.onHim;
+            GUILayout.BeginHorizontal(); foreach (BeamColour c in System.Enum.GetValues(typeof(BeamColour))) if (Btn(c.ToString(), c == S.pick ? "[" + c + "]" : c.ToString())) S.pick = c; GUILayout.EndHorizontal();
+            if (Btn("onHim", S.onHim ? "TEST: the light is on him (press: follow the search beam)" : "TEST: put the light on him")) S.onHim = !S.onHim;
             S.radiusM = Row("Light radius, m", S.radiusM, 1f, 60f); S.edge = Row("Soft edge", S.edge, 0.02f, 1f);
             S.dayTint = Row("Day: amber on snow", S.dayTint, 0f, 1f); S.daySurround = Row("Day: darker round it", S.daySurround, 0f, 0.8f); S.surroundReach = Row("Day: dark ring reach", S.surroundReach, 1.1f, 4f);
             S.foundDim = Row("Found: the day dims by", S.foundDim, 0f, 0.9f); S.foundInS = Row("Found: seconds to dim", S.foundInS, 0.05f, 10f); S.foundOutS = Row("Found: seconds to come back", S.foundOutS, 0.05f, 10f);
