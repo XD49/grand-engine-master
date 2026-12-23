@@ -361,7 +361,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 - **Switched off, it goes cold and quiet.** But a cold engine takes 25 s to start, and a warm one 5 s. Parking beside a fire keeps it warm. So he must choose: stay hidden, or be ready to leave.
 - **He outruns the swarm on the flat, but hardly on a hill.** The swarm runs at about 2.2 m/s, his walk on firm ground (in snow he does about 1.7). On coal, a loaded Hauler does 4.1 m/s on the flat; up 15° it does 1.9 and the swarm 1.7, too close to be safe. On logs they catch him already at 10°: 1.6 against 1.9.
 - **A breaker can catch a sled in a straight line.** It charges at 12 m/s for 34 m but turns badly. The answer is to turn.
-- **It does not win a fight by itself.** Three machines biting take 42 health a second, so a 200-health sled that stops in the swarm lasts about 5 s. Running over a body slows it and hurts it. Only the crawler crushes small ones.
+- **It does not win a fight by itself.** Three machines take about 20 health a second, so a 200-health sled that stops lasts about 10 s with three on it. In a swarm, with more waiting to bite, they take up to 42, and it lasts about 5 s. Running over a body slows it and hurts it. Only the crawler crushes small ones.
 - **No random breakdowns.** It breaks only from a cause he can see: bites, a hard hit, a fall, thin ice, an empty tank.
 - **A broken vehicle stops; it is never destroyed.** A few pieces of metal make it crawl home. Real repair is at home. This is the soft part: the hard part is that it lies where it broke, with the load on it.
 - **The Watcher:** a light or a hot engine on its mountain should draw its gaze. This waits until its rules are decided.

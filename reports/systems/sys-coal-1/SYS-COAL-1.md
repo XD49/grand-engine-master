@@ -10,7 +10,7 @@ Systems, 24 Dec 2026, version 2 (corrected after the Checker's note). A proposal
 
 1. **The night feeding is already gone in the game, before any coal.** A log flames about 50 minutes in shelter, and the night is 10. He lays logs at dusk and is done. So coal is not the real danger to the tension. The log is.
 2. **The coal rule only means something if logs burn shorter.** Question 1 asks for that. If the answer is no, coal at home gives nothing he can feel.
-3. **Shorter logs undo a wish of the director's.** On 17 Dec they asked that wood last three times longer in the fire for the same warmth (commit `7abc8ed3c`, through the Lead). My rule keeps that for sticks and takes it from logs. It also costs wood: about 4 logs a night for one fire, two thirds of a big tree.
+3. **Shorter logs undo a wish of the director's.** On 17 Dec they asked that wood last three times longer in the fire for the same warmth (commit `7abc8ed3c`, through the Lead). My rule keeps that for sticks. For logs it takes back more than the wish gave: 17 minutes before it, 50 now, 7 with my rule. It also costs wood: about 4 logs a night for one fire, two thirds of a big tree.
 4. **Coal does less than on the card they approved.** That card's picture showed a coal heater burning until morning. Here coal only keeps the fire alive.
 5. **It needs new code, not only a setting.** My first version changed two settings. That was wrong: they also set the heat, and forest fires use them too.
 6. **Every comfort takes some fear away.** With coal, one missed feeding no longer hurts him. That is the comfort, and also its price.
@@ -44,7 +44,7 @@ From the fire's own rule in the code. The night lasts 10 minutes.
 
 - **The heat stays as it is.** Only the wood burns away faster. That is how the rule of 17 Dec works too (`fuelLastsMul`), only the other way round. So a good fire stays +17.
 - **Everything up to 3 cm thick is unchanged.** Those pieces flame under 7 minutes already.
-- **In the open wind** of the night, 6 m/s, a log would last about 3 minutes, not 20. So he needs a wall or a roof round the fire.
+- **In the open wind** of the night, 6 m/s, a log would last about 3 minutes, not 20. So he needs a wall or a roof round the fire. **That makes an open fire less dependable, and the director wants fire to be dependable.** A frozen core thaws in 2 minutes beside a fire, so one log just covers it.
 - **What is less true to life:** a real log outlasts a stick by far more, and here it gives up most of its heat for nothing.
 - **Undoing the x3 alone is not enough.** A log would still flame 17 minutes, longer than the night.
 
@@ -104,5 +104,5 @@ So a man with coal still gets up for wood. If he does not, he has a bad night, b
 
 ## 8. Questions for the director
 
-1. **Should a log burn 7 minutes, so he feeds the fire once in the night?** My pick: yes. **It takes back a part of your wish of 17 Dec:** wood should last three times longer. Sticks keep that, logs do not. Today a load laid at dusk is still burning the next night, and nothing pulls him out of bed. If you like the calm night, say no, and coal at home can wait.
+1. **Should a log burn 7 minutes, so he feeds the fire once in the night?** My pick: yes. **It takes back more than your wish of 17 Dec gave.** Then you asked that wood last three times longer. A log flamed 17 minutes before that, 50 now, and would flame 7. Sticks keep your three times. In the open night wind a log would last 3 minutes, not 20. Today a load laid at dusk is still burning the next night, and nothing pulls him out of bed. If you like the calm night, say no, and coal at home can wait.
 2. **Does coal only hold the fire, with wood still needed for warmth?** My pick: yes. **The card you approved showed a heater that burns until morning. This does less.** It forgives one mistake and does not end the feeding.

@@ -122,7 +122,7 @@ First evening, coat on, health lost to cold: careful 0, greedy 0, greedy with a 
 | Step | What | When it unlocks | The catch |
 |---|---|---|---|
 | **1. Found** | Tins, ration bars, officer's rations | From the start, by reach: near, then high and far | It runs out |
-| **2a. Picked** | Frozen berries at the edge of living forest. A handful is a small cold meal: half a tin's time | Day two, no tool. Question 3 | Always cold. A bush is full again after 3 days |
+| **2a. Picked** | Frozen berries at the edge of living forest. A handful is a small cold meal: half a tin's time (a guess) | Day two, no tool. Question 3 | Always cold. A bush is full again after 3 days (a guess) |
 | **2b. Fished** | Fish under river ice | An axe, and ice he can break | Cold, wet, waiting. Raw fish is poor: cook it. |
 | **3. Farmed** | A heated grow house | Factory stage: spare heat, power and glass | Takes fuel from other things, and its heat draws machines |
 
@@ -143,6 +143,7 @@ For the UI Designer; no display is proposed here.
 
 - Nothing was played. The numbers are sums from the game's own rules.
 - The bite times are read from the code, not timed in a fight. I have no count of real bites in a raid.
+- The berry numbers are guesses. No sum stands behind them.
 - Whether 3 s of eating and 20 s of heating feel right.
 
 ## 7. Questions for the director
