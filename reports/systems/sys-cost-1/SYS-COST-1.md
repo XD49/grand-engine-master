@@ -56,7 +56,7 @@ The sum adds the bench, the campfire and the stone axes he wears out. Trees are 
 | **In all** | **11.6 min, 58% of the light** |
 | **With the trees at 130 m** | 13 min, 66% |
 
-- **What is left:** about 7 to 8 minutes of light for food, firewood and one look around.
+- **What is left:** about 7 to 8.5 minutes of light for food, firewood and one look around.
 - **Not in the time:** fights, firewood, looking for the tree and the moment it takes to make an axe.
 - **Sticks found on the ground** are not counted. They make it a little shorter.
 - **A 6x6 floor on four poles, two high,** costs 96 sticks: 2 big trees, 8 minutes of chopping.
