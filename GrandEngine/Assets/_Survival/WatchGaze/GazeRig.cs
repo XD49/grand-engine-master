@@ -32,11 +32,12 @@ namespace GE.Survival.WatchGaze
         static void Attach()
         {
             if (!SwitchedOn || I) return; var s = Resources.Load<WatchGazeSettings>("WatchGaze/WatchGazeSettings"); if (!s) s = ScriptableObject.CreateInstance<WatchGazeSettings>();
-            var go = new GameObject("Watcher gaze (WATCH-GAZE)"); I = go.AddComponent<GazeRig>(); I.S = Instantiate(s); I.S.name = "WatchGazeSettings (Play copy)";
+            var go = new GameObject("Watcher gaze (WATCH-GAZE)"); I = go.AddComponent<GazeRig>(); I.Calls = go.AddComponent<GazeCalls>(); I.Calls.Gaze = I; I.S = Instantiate(s); I.S.name = "WatchGazeSettings (Play copy)";
             Debug.Log("WATCHGAZE: the switch is ON");
         }
 
         public WatchGazeSettings S;
+        public GazeCalls Calls { get; private set; } // step 2: a core's beat calls it
         public IGazeHost Host { get; private set; }
         public bool Ready => Host != null && Host.Ready;
 
@@ -60,9 +61,9 @@ namespace GE.Survival.WatchGaze
         // seen only poorly where he stands (a blizzard, trees): the scene tells; null = never (step 3)
         public System.Func<Vector3, bool> Poorly;
 
-        Vector3 dir; float stateT, openT, blindUntil = -99f, restUntil = -99f, sightT = -9f, lockT; Vector3 target, lockFrom, searchTo, drift; int searchN; bool released = true; float turnT = -1f; public string LostBy { get; private set; } = "";
+        Vector3 dir; float stateT, openT, blindUntil = -99f, restUntil = -99f, sightT = -9f, lockT; Vector3 target, lockFrom, searchTo, drift; int searchN; bool released = true, fromBlind; float pale = 1f; float turnT = -1f; public string LostBy { get; private set; } = "";
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
-        void Go(GazeState s) { State = s; stateT = Time.time; }
+        void Go(GazeState s) { if (s != GazeState.Lost) fromBlind = false; State = s; stateT = Time.time; }
         float SearchW => Host.DrawsWide && Host.WideWidthM > 0f ? Host.WideWidthM : S.searchWidthM;
         Vector3 OnGround(Vector3 p) { p.y = Host.Surface(p.x, p.z); return p; }
 
@@ -80,7 +81,7 @@ namespace GE.Survival.WatchGaze
         public bool Blind(bool free = false)
         {
             if (!Ready || State == GazeState.Wandering || State == GazeState.Returning) return false; if (!free && Time.time < restUntil) return false;
-            if (State == GazeState.Turning || State == GazeState.Holding) { Found = true; Wanted = S.wantedFound; OnFound?.Invoke(LandAt); } // a flash in the last seconds does not undo the call
+            // a flash while it turns or holds stops the call: he is not found, and a new beat must call it again from zero (SYS-WATCH-1)
             blindUntil = Time.time + S.blindS; if (!free) restUntil = Time.time + S.blindS + S.blindRestS; LostAt = LandAt; var d = Flat(LandAt - Host.Him.position); drift = d.sqrMagnitude > 0.01f ? d.normalized : Vector3.forward;
             Go(GazeState.Blind); OnBlinded?.Invoke(); return true;
         }
@@ -111,7 +112,7 @@ namespace GE.Survival.WatchGaze
             }
             if (!Host.Ready) return;
             float dt = Time.deltaTime; var feet = Host.Him.position; var eye = Host.Eye; float wide = SearchW;
-            if (S.testKeys && Keyboard.current != null) { var kb = Keyboard.current; if (kb.insertKey.wasPressedThisFrame) Call(feet); if (kb.deleteKey.wasPressedThisFrame) Blind(); if (kb.pageDownKey.wasPressedThisFrame) LetGo(); }
+            if (S.testKeys && Keyboard.current != null) { var kb = Keyboard.current; if (kb.insertKey.wasPressedThisFrame) { if (Calls) Calls.Beat(feet); else Call(feet); } if (kb.deleteKey.wasPressedThisFrame) Blind(); if (kb.pageDownKey.wasPressedThisFrame) LetGo(); }
             if (Time.time - sightT >= 1f / Mathf.Max(1f, S.sightHz)) { sightT = Time.time; LineFree = State != GazeState.Wandering && SightFree(feet); }
 
             // the light's width: the pool when locked or waiting on the lost spot, wide otherwise
@@ -135,7 +136,7 @@ namespace GE.Survival.WatchGaze
                     break;
                 }
                 case GazeState.Lost:
-                    if (Flat(feet - LandAt).magnitude <= S.lockedWidthM * 0.5f && LineFree && !poorly) { lockFrom = LandAt; lockT = Time.time - S.narrowS; Go(GazeState.Locked); OnLocked?.Invoke(); } // he stepped back into it
+                    if (!fromBlind && Flat(feet - LandAt).magnitude <= S.lockedWidthM * 0.5f && LineFree && !poorly) { lockFrom = LandAt; lockT = Time.time - S.narrowS; Go(GazeState.Locked); OnLocked?.Invoke(); } // he stepped back into it
                     else if (StateS >= S.lostStayS) StartSearch();
                     break;
                 case GazeState.Searching:
@@ -147,7 +148,7 @@ namespace GE.Survival.WatchGaze
                 }
                 case GazeState.Blind:
                     LandAt = OnGround(LandAt + drift * S.blindDriftMs * dt);
-                    if (Time.time >= blindUntil) { LandAt = OnGround(LostAt); StartSearch(); }
+                    if (Time.time >= blindUntil) { if (!Found) Go(GazeState.Returning); else { LandAt = OnGround(LostAt); fromBlind = true; Go(GazeState.Lost); } } // then the 5 s on the lost spot, then the wide search: 10 + 5 + 3 = 18 s to a new lock
                     break;
                 case GazeState.Returning: if (Turn(eye, Host.WanderAt, dt)) Go(GazeState.Wandering); break;
             }
@@ -163,6 +164,7 @@ namespace GE.Survival.WatchGaze
 
             // drawn: the wide search light is the host's own where it has one; the pool (and all of it on a bare field) is Coder 2's
             Host.Wide(State == GazeState.Wandering ? (Vector3?)null : LandAt);
+            pale = Mathf.MoveTowards(pale, State == GazeState.Blind ? S.blindPale : 1f, dt * 2f); Host.Pale(pale); // blind: the wide light goes pale and drifts
             // white only (the director 12-24). found = the lock: pool, shaft and dimming; without it the light fades and the search ribbon is alone
             if (e > 0f && WatchBeamRig.I) { WatchBeamRig.Set(eye, LandAt, WidthM, WatchBeamRig.I.S.white, e, small); released = false; }
             else if (!released) { WatchBeamRig.Release(); released = true; }
@@ -191,11 +193,11 @@ namespace GE.Survival.WatchGaze
         // round the lost spot, never knowing where he is: a widening turn of points, out to the reach
         void NextSearch() { searchN++; float r = S.searchReachM * Mathf.Sqrt(((searchN - 1) % 8 + 1) / 8f), a = searchN * 137.5f * Mathf.Deg2Rad; searchTo = LostAt + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r; }
 
-        void OnDestroy() { if (Host != null) Host.Wide(null); if (!released) WatchBeamRig.Release(); if (I == this) I = null; }
+        void OnDestroy() { if (Host != null) { Host.Wide(null); Host.Pale(1f); } if (!released) WatchBeamRig.Release(); if (I == this) I = null; }
         void OnGUI()
         {
             if (!S || !S.readout || !Ready) return;
-            GUI.Label(new Rect(12f, Screen.height - 54f, 700f, 22f), $"GAZE {State} | wanted {Wanted:0} | sees him {Sees} | light {WidthM:0} m" + (S.testKeys ? "   [Insert call, Delete flash, PgDn let go]" : ""));
+            GUI.Label(new Rect(12f, Screen.height - 54f, 700f, 22f), $"GAZE {State} | wanted {Wanted:0} | sees him {Sees} | light {WidthM:0} m{(Calls ? $" | beats {Calls.Beats}, called {Calls.Taken}" : "")}" + (S.testKeys ? "   [Insert = a core beat where he stands, Delete flash, PgDn let go]" : ""));
         }
     }
 }

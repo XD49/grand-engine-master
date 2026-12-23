@@ -1,0 +1,11 @@
+=== WATCH-GAZE step 2, the siege field: a real sleeper's beat (host FieldGazeHost, first raid on) ===
+      he stands 12 m from sleeper B; the eye is 2417 m off, 1000 m up; a free line to it: True
+  ok   no fire lit: no beat, the gaze wanders (state Wandering, beats 0)
+  ok   the fire lit: the sleeper's first beat called the gaze (state Holding, 1 degrees to turn)
+  ok   found 5.0 s after the first beat (Systems: about 10 s)
+  ok   he stood in the open by the fire: locked, the pool 12 m wide, 0.00 m from his feet on the field's own ground; Coder 2's light is set there (strength 1.00, the view drawn times 0.55)
+  ok   2 more beats while he is found: none called it again
+  ok   the fire out after he is found: he is still found (state Locked, wanted 78); the beats stopped
+  ok   lit again: the next beat called it; the fire out 1.5 s into the hold: the call is taken back and he is never found
+      beats 4: called 2, did nothing 2, silent 0, taken back 1; machines alive 16 (today's waves still come with each beat: the raid clock is not built)
+RESULT cw26 the siege field: PASS

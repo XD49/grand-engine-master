@@ -124,7 +124,13 @@ namespace GE.Survival.CrashWatch.EditorTools
             foreach (var s in se.Spots)
             {
                 Want(s.Left); bool coat = s.Left.Exists(q => q.word == "coat"); yield return AtSpot(s); float c0 = SnowRig.ClothesC;
-                yield return HoldF(1.0f); bool early = s.Searched; yield return HoldF(1.8f);
+                // the 1 s hold, measured: the key is let go a frame or two late, and on slow frames that has run past 1.5 s (the one-off failures on a busy PC).
+                // "early" = searched before the game itself had counted its full hold time
+                var fdS = Object.FindAnyObjectByType<GE.Survival.Camp.FrozenDead>(); float gameFrom = -1f, gameHeld = -1f; In5.Hold(Key.F, true);
+                void Seen() { if (!fdS) return; if (gameFrom < 0f && fdS.SearchT > 0f) gameFrom = Time.time - fdS.SearchT; if (gameHeld < 0f && s.Searched && gameFrom >= 0f) gameHeld = Time.time - gameFrom; }
+                { float u = Time.time + 1.0f; while (Time.time < u) { Keep(); In5.Tick(); Seen(); yield return null; } }
+                In5.Hold(Key.F, false); { float u = Time.time + 0.25f; while (Time.time < u) { Keep(); In5.Tick(); Seen(); yield return null; } }
+                float needS = fdS ? fdS.settings.frozen.searchHoldS : 1.5f; bool early = s.Searched && !(gameHeld >= needS - 0.05f); if (s.Searched && !early) Say($"      (slow frames: the game itself counted a hold of {gameHeld:0.00} s on {s.Row.name} from the bot's 1 s hold, so it was searched rightly)"); yield return HoldF(1.8f);
                 bool dark = s.Look.Length > 0 && s.Look[0].sharedMaterial && s.Look[0].sharedMaterial.name.Contains("searched");
                 if (!aimed || early || !s.Searched || !dark) { bad++; Say($"      NOT right: {s.Row.name}: aimed {aimed}, gave way early {early}, searched {s.Searched}, dark {dark}"); } else done++;
                 if (coat) { yield return Wait(0.3f); felt = SnowRig.ClothesC - c0; Check22(Mathf.Approximately(felt, set.coatC) && V.CountOf("coat") == 0, $"the coat goes on at once: clothes warmth {c0:0} -> {SnowRig.ClothesC:0} C, none in the pack"); }

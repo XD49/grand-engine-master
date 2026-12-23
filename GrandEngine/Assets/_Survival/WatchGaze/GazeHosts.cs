@@ -16,6 +16,7 @@ namespace GE.Survival.WatchGaze
         bool DrawsWide { get; }                   // the host draws the wide search light itself (the crash world's approved ribbon)
         float WideWidthM { get; }                 // that light's width, m (0: the gaze's own setting)
         void Wide(Vector3? land);                 // the wide light goes here; null = the host's own slow search
+        void Pale(float share);                   // the wide light keeps this share of its strength (blind); 1 = as approved
         bool FarBlocked(Vector3 eye, Vector3 at); // land too far for colliders stands between
     }
 
@@ -32,6 +33,7 @@ namespace GE.Survival.WatchGaze
         public bool DrawsWide => true;
         public float WideWidthM => cw.S.beamEndWidthM;
         public void Wide(Vector3? land) { if (cw) cw.GazeAim = land; }
+        public void Pale(float share) { if (cw) cw.GazeShare = share; }
         public bool FarBlocked(Vector3 eye, Vector3 at) => !cw.Sight(eye, at, out _);
     }
 
@@ -49,6 +51,7 @@ namespace GE.Survival.WatchGaze
         public bool DrawsWide => false;
         public float WideWidthM => 0f;
         public void Wide(Vector3? land) { }
+        public void Pale(float share) { }
         public bool FarBlocked(Vector3 eye, Vector3 at) => false;
     }
 }

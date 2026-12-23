@@ -76,7 +76,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return Until(() => g.State != GazeState.Blind, 20f); float blindS = Time.time - tb, fell = wb0 - g.Wanted;
             Check22(b1 && !b2 && wasBlind && blinded == 1 && Mathf.Abs(blindS - S.blindS) < 0.3f && Mathf.Abs(fell - S.blindS * S.fallNot) < 1f, $"a flash: blind for {blindS:0.0} s, the lock broken, wanted fell by {fell:0.0}; a second flash at once was refused");
             yield return Until(() => g.State == GazeState.Locked, 40f); bool b3 = g.Blind();
-            Check22(g.State == GazeState.Locked && !b3, $"after the blind time it searched and locked again in the open ({Time.time - tb - blindS:0.0} s); a flash inside the {S.blindRestS:0} s rest was refused");
+            Check22(g.State == GazeState.Locked && !b3 && Mathf.Abs(Time.time - tb - (S.blindS + S.lostStayS + S.relockS)) < 1f, $"after the blind time it waited on the lost spot, searched and locked again in the open ({Time.time - tb:0.0} s after the flash; Systems: 18); a flash inside the {S.blindRestS:0} s rest was refused");
 
             // ---- let go, and back to the old search ----
             g.LetGo(); yield return Until(() => g.State == GazeState.Wandering, 60f); yield return Wait(1.5f);

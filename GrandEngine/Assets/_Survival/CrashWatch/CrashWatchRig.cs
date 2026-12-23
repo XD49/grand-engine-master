@@ -981,19 +981,20 @@ namespace GE.Survival.CrashWatch
                 var to = SpawnAt - EyeAt; float reach = Flat(to).magnitude * (1f + S.beamReachSwing * Mathf.Sin(t * 0.37f + 1.3f));
                 var flat = Quaternion.Euler(0f, S.beamSweepDeg * Mathf.Sin(t), 0f) * Flat(to).normalized;
                 SwingDir = (new Vector3(flat.x * reach, to.y, flat.z * reach)).normalized; BeamDir = GazeAim.HasValue ? (GazeAim.Value - EyeAt).normalized : SwingDir;
-                var c = S.beamColour; c.a = Mathf.Lerp(S.beamNight, S.beamDay, day); beamMat.SetColor("_Color", c);
+                var c = S.beamColour; c.a = Mathf.Lerp(S.beamNight, S.beamDay, day) * GazeShare; beamMat.SetColor("_Color", c);
                 // where it lands: walk the line over the generator's ground, then halve in
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 if (GazeAim.HasValue) { BeamLands = true; BeamLen = Vector3.Distance(EyeAt, GazeAim.Value); } // WATCH-GAZE: the gaze has found the ground itself
                 else { BeamLands = March(BeamDir, out float len); BeamLen = len; }
                 BeamLandAt = EyeAt + BeamDir * BeamLen; BeamMarchMs = sw.Elapsed.TotalMilliseconds;
                 beamMat.SetFloat("_Open", BeamLands ? 0f : 1f);
-                if (landGlowMat) { var lc = S.beamColour; lc.a = Mathf.Lerp(S.beamNight, S.beamDay, day) * S.beamLandGlow; landGlowMat.SetColor("_Color", lc); }
+                if (landGlowMat) { var lc = S.beamColour; lc.a = Mathf.Lerp(S.beamNight, S.beamDay, day) * S.beamLandGlow * GazeShare; landGlowMat.SetColor("_Color", lc); }
             }
         }
         // WATCH-GAZE (Lead 12-24): the Watcher's mind lives in _Survival/WatchGaze/. It hands a landing point here and the approved search
         // ribbon runs to it; null = my own slow swing, as before. SwingLandAt: where that swing lands now (the gaze turns back to it)
         [System.NonSerialized] public Vector3? GazeAim;
+        [System.NonSerialized] public float GazeShare = 1f; // WATCH-GAZE: the ribbon keeps this share of its strength (the eye blind); 1 = as approved
         public Vector3 SwingDir { get; private set; }
         public Vector3 SwingLandAt { get { if (SwingDir == Vector3.zero) return SpawnAt; March(SwingDir, out float len); return EyeAt + SwingDir * len; } }
         // the height of the ground the player can stand on: the real snow where it is loaded, the generator's land beyond
