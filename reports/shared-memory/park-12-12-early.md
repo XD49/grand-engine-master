@@ -1726,3 +1726,9 @@ He will NOT test anything until it is ready; Lead watches a full bot play-throug
 - Director has NOT tried ENV-1 ice or VEH-1: both wait for the one rig (his rule).
 - Still to bring him, one by one: Systems' sentence "free only by wanted running down" (replaces "break line of sight") + two fall rates (2 cover / 1 blizzard-trees); may a scout find an open camp fire and bring a raid (changes 12-19 calm camp rule); climb-down toe 30 cm at approved 1.5x; boxes within 5 m; crate; vehicle questions; sleeper raid place (before ONE-1 sha 8); radar false echoes; sound 67 clips; LD-CRASH-3.
 - Reminders: free weekly reset press by evening 24 Dec; MEMORY.md over 200 lines, trim.
+
+## Update 362 (12-24 early)
+- Director DECIDED: HUD v4 look approved; stamina = glass B; Watcher light white, search cone = approved CrashWatch asset untouched, 6 m pool only on lock-on; white->orange + sound on lock-on is a TEST behind a switch. Gun block: TRY double height with injector inside, and narrower than his sketch (ART-HUD-3, Art + UI Designer, messages queued).
+- Coder 2 building WATCH-BEAM-1 per approved plan on survival/watch-beam-1; Lead opens stills before the director sees them.
+- Fable at ~1% (all-models ~70%+ left): Lead moves to Opus 5.6 until the reset; free weekly reset must be pressed by the evening of 24 Dec.
+- Resume line: "Read memory, park note Update 362 + story-v5 tail, continue as Lead."
