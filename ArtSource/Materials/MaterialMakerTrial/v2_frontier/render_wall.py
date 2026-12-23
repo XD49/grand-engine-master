@@ -14,7 +14,7 @@ def rule(m, state):                                                    # what th
             if isinstance(v, (int, float)): q.default_value = v
             else: L(v, q)
         return n.outputs[0]
-    col = b.inputs["Base Color"].links[0].from_socket; ro = b.inputs["Roughness"].links[0].from_socket; k = mth("MULTIPLY_ADD", s.outputs[0], 1.0, .50); v = t.nodes.new("ShaderNodeVectorMath"); v.operation = "SCALE"; L(col, v.inputs[0]); L(k, v.inputs["Scale"]); L(v.outputs[0], b.inputs["Base Color"]); L(mth("ADD", ro, mth("MULTIPLY_ADD", s.outputs[1], .30, -.15)), b.inputs["Roughness"])
+    col = b.inputs["Base Color"].links[0].from_socket; ro = b.inputs["Roughness"].links[0].from_socket; k = mth("MULTIPLY_ADD", s.outputs[0], .44, .78); v = t.nodes.new("ShaderNodeVectorMath"); v.operation = "SCALE"; L(col, v.inputs[0]); L(k, v.inputs["Scale"]); L(v.outputs[0], b.inputs["Base Color"]); L(mth("ADD", ro, mth("MULTIPLY_ADD", s.outputs[1], .30, -.15)), b.inputs["Roughness"])
     if state == "Frosted":
         su = t.nodes.new("ShaderNodeUVMap"); su.uv_map = "wall"; n = t.nodes.new("ShaderNodeTexImage"); n.image = bpy.data.images.load(NEW+"/128/IndustrialPlate_Frosted_snowledge.png", check_existing=True); n.image.colorspace_settings.name = "Non-Color"; L(su.outputs[0], n.inputs[0])
         g = t.nodes.new("ShaderNodeClamp"); L(mth("MULTIPLY", mth("SUBTRACT", mth("ADD", s.outputs[2], mth("MULTIPLY", n.outputs[0], .35)), .82), 9.), g.inputs[0]); f = mth("MULTIPLY", g.outputs[0], n.outputs[0]); x = t.nodes.new("ShaderNodeMix"); x.data_type = "RGBA"; L(f, x.inputs["Factor"]); L(v.outputs[0], x.inputs[6]); x.inputs[7].default_value = (.56, .60, .66, 1); L(x.outputs[2], b.inputs["Base Color"])

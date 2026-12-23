@@ -2,7 +2,7 @@
 # Material Maker 1.8 opens a small window for a few seconds and needs the graphics card. It crashes at random, so each export is tried up to 8 times.
 import subprocess, sys, os, time
 HERE = os.path.dirname(os.path.abspath(__file__)); MM = os.environ.get("MM", "C:/Users/User/Tools/MaterialMaker/material_maker_1_8_windows/material_maker.exe")
-for g in sys.argv[1:] or ["IndustrialPlate_Dry", "IndustrialPlate_Frosted", "IndustrialSheet_Dry", "IndustrialSheet_Frosted", "IndustrialWall"]:
+for g in sys.argv[1:] or ["IndustrialPlate_Dry", "IndustrialPlate_Frosted", "IndustrialSheet_Dry", "IndustrialSheet_Frosted", "IndustrialPost_Dry", "IndustrialPost_Frosted", "IndustrialWall"]:
     for size in ((256,) if "EdgeWear" in g else (128,) if g == "IndustrialWall" else (128, 512)):
         out = f"{HERE}/edges" if size == 256 else f"{HERE}/{size}"; os.makedirs(out, exist_ok=True); t = time.time()
         for n in range(1, 9):
