@@ -414,8 +414,11 @@ namespace GE.Survival.AnimMix
         {
             var s = Settings; bool want = climb != null && !Dead && RifleOn && Tall(climb.name) && !((climb.name.StartsWith("climb braced drop") || climb.name == "climb freehang drop") && ClimbClipS > climb.length - 0.5f);
             if (climb == null && !exiting && !Dead && RifleOn && (handsOn || handsLayerW > 0.45f)) want = true; // ANIM-2: on his hands he cannot hold it
-            if (climb == null && !exiting && !Dead && RifleOn && !Aiming && Time.time < StowKeepUntil) want = true;
+            if (Kept || (Reaching && !tookIt)) want = true; /* ANIM-3: till his hand has it, it stays on his back (MixBodyRifle) */
             stowW = Mathf.MoveTowards(stowW, want ? 1f : 0f, Time.deltaTime / Mathf.Max(0.05f, s.stowS));
+            // ANIM-3: off the wall it comes back from where it was shown on his back, and the body has the last word on it (the gear climb's own clock was 0.35 s behind his arms)
+            if (stowW >= 1f) { latP = backP; latQ = backQ; ownT = 0f; } bool back = !want && OffWall && Rifle && chestB && RifleOn && !Dead && !handsOn && handsLayerW <= 0f && tookW <= 0f; ownT = back ? ownT + Time.deltaTime : 9f * (stowW >= 1f ? 0f : 1f); ownGo = back && ownT < 0.8f;
+            if (ownGo) { float ub = Mathf.SmoothStep(0f, 1f, stowW); var rb = chestB.rotation; ownP = Vector3.Lerp(Rifle.position, chestB.TransformPoint(latP), ub) + rb * chestBind * Vector3.right * (0.22f * Mathf.Sin(ub * Mathf.PI)); ownQ = Quaternion.Slerp(Rifle.rotation, rb * latQ, ub); Rifle.SetPositionAndRotation(ownP, ownQ); return; } ownGo = false;
             if (stowW <= 0f || !Rifle || !chestB) return;
             float cw = Mathf.SmoothStep(0f, 1f, handsLayerW); // ANIM-2b: on his hands the spine is level: the rifle lies across his back, not along it
             var r = chestB.rotation * chestBind;
@@ -512,7 +515,7 @@ namespace GE.Survival.AnimMix
                 var side = (th - fingerL * Vector3.Dot(th, fingerL)).normalized; palmL = -Vector3.Cross(fingerL, side).normalized; haveHandL = palmL.sqrMagnitude > 0.5f;
             }
             Rifle = BuildRifle(s.rifleLength, rifleMat).transform; Rifle.SetParent(transform, false);
-            chestB = Anim.GetBoneTransform(HumanBodyBones.UpperChest) ?? Anim.GetBoneTransform(HumanBodyBones.Chest) ?? Anim.GetBoneTransform(HumanBodyBones.Spine); if (chestB) chestBind = Quaternion.Inverse(chestB.rotation) * transform.rotation;
+            chestB = Anim.GetBoneTransform(HumanBodyBones.UpperChest) ?? Anim.GetBoneTransform(HumanBodyBones.Chest) ?? Anim.GetBoneTransform(HumanBodyBones.Spine); if (chestB) { chestBind = Quaternion.Inverse(chestB.rotation) * transform.rotation; RestBind(); }
             layerL = Anim.GetLayerIndex("Hand L (fingers)"); layerR = Anim.GetLayerIndex("Hand R (fingers)"); layerHands = Anim.GetLayerIndex("Hands (all fours)");
             BodyYaw = cam ? cam.Yaw : w.transform.eulerAngles.y;
             State = "Idle";
@@ -591,7 +594,7 @@ namespace GE.Survival.AnimMix
         void Update()
         {
             if (!Anim || !Walker || Settings == null) return;
-            var s = Settings; float dt = Time.deltaTime; if (dt <= 0f) return;
+            var s = Settings; float dt = Time.deltaTime; if (dt <= 0f) return; RifleWas();
             Walker.SetSpeedShare(this, Crouched && !Dead ? (WalkSpeed > 0.1f ? Mathf.Clamp(s.crouchSpeed / WalkSpeed, 0.05f, 1f) : s.crouchShare) : 1f);
             var v = Walker.Controller.velocity; v.y = 0f; Speed = v.magnitude; bool moving = Speed > s.moveFrom && !Dead;
             float aimYaw = Cam ? Cam.Yaw : Walker.Yaw; bool busy = MoveAct.Busy;
@@ -706,7 +709,7 @@ namespace GE.Survival.AnimMix
             if (aimState != wantAim) { aimState = wantAim; Anim.CrossFadeInFixedTime(wantAim, 0.2f, 1); }
             bool legsOnly = State == "Move" || State == "CrouchMove" || State == "Fall" || State == "Land" || State == "JumpUp";
             HandsState(dt, moving);
-            AimLayerW = (Dead ? 0f : AimW * (legsOnly ? s.aimLayer : 1f)) * (1f - HandsLayerW);
+            AimLayerW = (Dead ? 0f : AimW * (legsOnly ? s.aimLayer : 1f)) * (1f - HandsLayerW) * (1f - relaxW) /* he aims once he has it */;
             hopArmW = Mathf.MoveTowards(hopArmW, climb != null && climb.name == "climb hop" && RifleOn && !Dead ? s.ledge.hopArms : 0f, dt / 0.12f); AimLayerW = Mathf.Max(AimLayerW, hopArmW); /* ANIM-3: on the low hop his arms keep the rifle (the clip throws both arms over his head) */
             Anim.SetLayerWeight(1, AimLayerW);
 
@@ -747,6 +750,7 @@ namespace GE.Survival.AnimMix
                 void Bend(Transform b, float share) { if (!b) return; float k = share / total; b.rotation = Quaternion.AngleAxis(yaw * k, Vector3.up) * Quaternion.AngleAxis(pitch * k, right) * b.rotation; }
                 Bend(spine, s.pitchSpine); Bend(chest, s.pitchChest); Bend(upper, s.pitchUpper);
             }
+            RifleArms();
             if (Rifle)
             {
                 if (Rifle.gameObject.activeSelf != RifleOn) Rifle.gameObject.SetActive(RifleOn);
@@ -807,7 +811,7 @@ namespace GE.Survival.AnimMix
             }
             StowStep();
             Thumbs();
-            ikW = Mathf.MoveTowards(ikW, (off && !(rolling && !Dead)) || !RifleOn || stowW > 0.2f ? 0f : s.leftHand * (rolling ? (rollMirror ? 0f : Mathf.Clamp01(s.rollLeftHand)) : 1f), Time.deltaTime / (sinceClimb < 0.8f ? 0.5f : 0.2f)); // ANIM-1o: after a climb the left hand goes back to the fore-end slower and eased (it has a metre to go: 0.2 s straight was 25 cm in a frame)
+            ikW = Mathf.MoveTowards(ikW, (off && !(rolling && !Dead)) || !RifleOn || stowW > 0.2f ? 0f : s.leftHand * (rolling ? (rollMirror ? 0f : Mathf.Clamp01(s.rollLeftHand)) : 1f), Time.deltaTime / (sinceClimb < 0.8f || ownGo ? 0.5f : 0.2f)); // ANIM-1o: after a climb the left hand goes back to the fore-end slower and eased (it has a metre to go: 0.2 s straight was 25 cm in a frame)
             if (Rifle && handL && armL && foreL && ikW > 0.001f)
             {
                 var goal = Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown); var rot = Rifle.rotation * s.leftRot;
@@ -880,7 +884,7 @@ namespace GE.Survival.AnimMix
             }
             else LeftHandError = dropT >= 0f ? 0f : Rifle && handL ? Vector3.Distance(handL.position, Rifle.TransformPoint(s.leftPos + Vector3.down * s.leftDown)) : 0f;
             if (Meter != null && MeterGround != null) { var f = Walker.Controller.velocity; f.y = 0f; if (f.sqrMagnitude > 1e-4f) Meter.Forward = f; Meter.Sample(MeterGround, Time.deltaTime); }
-            CamStep(); AfterPose?.Invoke();
+            CamStep(); AfterPose?.Invoke(); RifleTaken();
         }
 
         // Art's thumb joints, set on the bones (Humanoid gives the two outer thumb joints one axis each and misses the pose)
