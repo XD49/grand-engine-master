@@ -1,5 +1,33 @@
 # Check: LD-CLIFF-2, what the cliff line must change to fit Art's kit
 
+**PASS.** Second version (`c80261005`). All six notes are worked in, and the new first fault holds.
+
+Checked: the changed page, the new picture, and `cliff_kit4.py`, which I read and ran again on seeds 1-3. It joins the pieces the way Art's page says (ART-CLIFF-2, "For the Level Designer and the coder", point 5).
+
+- **Every number in the table of fault 1 comes out the same.** So does the 70-77%.
+- **"A piece that turns 15 degrees would help most" had no test.** I ran a copy of the script with 15-degree turns added. It holds, against the same corner price:
+
+| Calmer line, seeds 1-3 | 45 degrees only | With 15 degrees too |
+|---|---|---|
+| Off the line, middle case | 1.6-1.8 m | 0.8 m |
+| Pieces that turn | 24% | 18-20% |
+| Ground changes over 0.5 m from piece to piece | 71-77% | 39-48% |
+
+Small notes, no new version needed:
+
+1. The table in fault 1 is for the calmer line. The page does not say so. Today's line gives nearly the same: 44-48% corners, 1.2 m off.
+2. The 65-80 step places (line 69) count on the line itself. They hold only after the ground is shaped to the pieces.
+3. How much ground must be moved is not given. The middle change from piece to piece is 1.0-1.3 m, and your script prints it.
+4. Even with 15-degree pieces the ground must still be shaped.
+
+**For the Lead:** the page now asks Art for one more piece, a wall that turns 15 degrees left and right. The rest shelves are answered too: the Designer takes Art's 1.6-2.3 m. That a shelf stops a fall is still not tested.
+
+Not checked: the round 8 km land.
+
+---
+
+## Older check: LD-CLIFF-2 at `94ba34d49`
+
 **PASS WITH NOTES.** The numbers are right for today's line. The hand way count changes once your own first change is made, and the "Bends" row is not finished.
 
 Checked: the page at `94ba34d49` and its picture. I ran `cliff_kit.py`, `cliff_kit2.py` and `cliff_kit3.py` again on the old seeds 1-3, and read Art's kit pages.
