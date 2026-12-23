@@ -2,6 +2,8 @@
 
 Level Designer, 24 Dec 2026. A proposal, for the director through the Lead.
 
+**DECIDED by the director, 24 Dec: yes to all. Rocks first, then the 8 km map. About 30% of the ground stays bare. Short ramps are allowed, in the director's words: "The ramps need to looks natural okay". The map and a ramp are in LD-MAP8-1.**
+
 **My answer: do rocks to hide behind first. One coder, one day. Then the 8 km map that is already decided.**
 
 Pictures: `step1_cover.png` first, then `seed1.png`, `seed2.png`, `seed3.png`.
@@ -114,7 +116,7 @@ Pictures: `step1_cover.png` first, then `seed1.png`, `seed2.png`, `seed3.png`.
 | Step | What | Size | What the director sees |
 |---|---|---|---|
 | **1** | **Rocks to hide behind,** 1 km round the start | 1 day | He runs from rock to rock under the light, instead of over a bare field |
-| **2** | **The 8 km map** (decided 16 Dec), rough round, with giants. No mirrored land | 4 days | The Watcher sits on a whole mountain. He can walk any way for 3 km |
+| **2** | **The 8 km map** (decided 16 Dec), rough round, with giants. No mirrored land | 4 days | The Watcher sits on a whole mountain. (My first line here, "he can walk any way for 3 km", was wrong: see LD-MAP8-1) |
 | **3** | **Sled roads** and two joined valleys | 2-4 days | He drives a grey sled from home to a second base site |
 | **4** | **Cliff lines with ledges** | 4 days | One goal, two ways: a long walk round or a short climb |
 | **5** | **Ice that is thick, thin or open** | 2 days | He looks at a river and picks where to cross |
@@ -138,8 +140,8 @@ Pictures: `step1_cover.png` first, then `seed1.png`, `seed2.png`, `seed3.png`.
 
 ## For the director
 
-1. **Is 30% bare ground right?** My answer: yes. Without bare ground, the light is not a threat.
-2. **May the generator change the land for a sled road?** My answer: yes, but only short ramps. The valleys stay as the rivers cut them.
+1. **Is 30% bare ground right?** DECIDED: yes. Without bare ground, the light is not a threat.
+2. **May the generator change the land for a sled road?** DECIDED: yes, but only short ramps. The valleys stay as the rivers cut them.
 
 ## Running the check on another seed
 

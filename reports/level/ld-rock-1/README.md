@@ -83,7 +83,7 @@ The percentages count seen ground of 30° or less, without lakes. The run home e
 | Steps 1-6, on top of the item placer | 1.5 |
 | Step 7 | 0.5 |
 | A check in the game on three seeds: is he really hidden behind each kind of group? | 0.5 |
-| Lower the two test points when he crouches (only if question 1 is yes) | 0.25 |
+| Lower the two test points when he crouches (decided: yes) | 0.25 |
 
 Art's rocks are done, so no art time is left in this.
 
@@ -102,7 +102,7 @@ My first guess in LD-GEN-2 was 1 day in all. It was too low.
 
 ## For the director
 
-1. **Should crouching help him hide?** My pick: yes. Then Art's two low rocks give him 1-2 m² each, and crouching gets a use. SYS-WATCH-1 already assumes it helps, but the code does not do it.
-2. **Is it right that some fields stay fully bare, up to about 170 m from cover?** My pick: yes. That is where the Watcher is frightening.
+1. **Should crouching help him hide?** DECIDED 24 Dec: yes. Then Art's two low rocks give him 1-2 m² each, and crouching gets a use. SYS-WATCH-1 already assumes it helps, but the code does not do it.
+2. **Is it right that some fields stay fully bare, up to about 170 m from cover?** DECIDED 24 Dec: yes. That is where the Watcher is frightening.
 
 Scripts: `tools/level/ld_gen2/rocks.py` (the rule), `rock_groups.py` (hidden room on Art's models) and `rocks_draw.py`.

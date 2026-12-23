@@ -118,7 +118,7 @@ The first scout's line crosses the way there, at least 205 m from the crash and 
 
 ## For the director
 
-1. **Is about 400 m, 4 minutes on foot, right for the first sleeper?** My answer: yes.
-2. **Should the first scout stand on the way there, before the sleeper?** My answer: yes, by day.
+1. **Is about 400 m, 4 minutes on foot, right for the first sleeper?** DECIDED 24 Dec: yes.
+2. **Should the first scout stand on the way there, before the sleeper?** DECIDED 24 Dec: yes. (By day was my pick.)
 
 Script: `tools/level/ld_gen2/crash4.py` and `sites.py`, on the data from LD-GEN-2.

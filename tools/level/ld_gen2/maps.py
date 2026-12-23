@@ -35,6 +35,7 @@ def sheet(title,sub,blocks,path):
             if kind=='box': g.rectangle((x,yy+4,x+38,yy+32),fill=col,outline=INK)
             elif kind=='tri': g.polygon([(x+19,yy+5),(x+32,yy+30),(x+6,yy+30)],fill=col,outline=INK)
             elif kind=='rock': g.polygon([(x+7,yy+30),(x+13,yy+8),(x+25,yy+7),(x+31,yy+30)],fill=col)
+            elif kind=='ramp': g.rectangle((x+11,yy+10,x+27,yy+26),fill=col,outline=(150,30,30),width=4)
             elif kind=='dot': g.ellipse((x+7,yy+6,x+31,yy+30),fill=col,outline=INK,width=3)
             else:
                 for q in ([(0,38)] if kind=='line' else [(0,14),(24,38)]): g.line((x+q[0],yy+18,x+q[1],yy+18),fill=col,width=8)
