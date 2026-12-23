@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-AMMO-2 done: glowing ammo lines (reports/ui/ui-ammo-2/UI-AMMO-2.md). The stock hides the loaded magazine, so its line goes on the stock end. Pick c",
-      "waiting": "Director: ammo number a, b or c",
+      "doing": "UI-AMMO-2 done: glowing ammo lines (reports/ui/ui-ammo-2/UI-AMMO-2.md). The stock hides the loaded magazine, so its line goes on the stock end. Pick c. Font pages added, pick B612 Bold with a dark outline",
+      "waiting": "Director: ammo number a, b or c; which font",
       "blocked": ""
     }
   ]

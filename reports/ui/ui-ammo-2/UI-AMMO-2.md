@@ -86,6 +86,75 @@ If c feels too blind in play, b is a small change.
 
 Script: `tools/ui-mockups/ui_ammo_2.py`, camera maths in `ammo_view.py`. Source stills in `_raw/`.
 
-## Question for the director
+## Fonts (added 23 Dec)
 
-- a, b or c?
+**My pick: B612 Bold, with a thin dark outline.** It was made for aircraft cockpit screens.
+
+Pages:
+
+6. Type in real use, four lights: [part 1](6_type_in_use_part1.png), [part 2](6_type_in_use_part2.png)
+7. [Can the digits be told apart](7_digits.png)
+8. [What type needs on snow](8_on_snow.png)
+9. [Phone size](9_phone_size.png)
+
+### Where we show type today
+
+- Rounds by the aim point: 40 px bold, plus the words "RELOADING" and "EMPTY".
+- Item bar count: 21 px. This is the smallest and hardest place.
+- Pick-up prompt: 30 px in my mock-ups. The search test text in the build is 15 px.
+- All of it uses Unity's built-in plain font, which has the same shapes as Arimo.
+- The Tab test panel is not for players, so I left it.
+
+### The six, cons first
+
+The last four columns show the share of the ink that differs between two digits, so higher is better.
+
+| Font | Con | Pro | 1/7 | 3/8 | 6/8 | 0/8 |
+|---|---|---|---|---|---|---|
+| Arimo Bold (the plain control) | No character; looks like a test build | Every word reads | 61% | 28% | 24% | 30% |
+| **B612 Bold (my pick)** | A bit soft and round: instrument, not worn metal | Strong strokes, open 3, steady while counting | 60% | 51% | 34% | 35% |
+| Barlow Condensed SemiBold | Narrow: its 6 and 8 are the most alike | Least room; you approved it on 2 Dec for the old screens | 52% | 44% | 17% | 26% |
+| Routed Gothic | Thin, fades first; the widest | Closest to the Frontier control panel | 71% | 48% | 28% | 44% |
+| Share Tech Mono | Feels like a computer | Steady while counting; suits an old screen | 62% | 41% | 32% | 26% |
+| Allerta Stencil | Cuts make words busy; a small 8 looks broken | Strongest flavour; best 6/8 and 0/8 | 71% | 44% | 43% | 61% |
+
+- The percentages are a rough shape check, not a reading test. They favour thin strokes.
+- I would keep stencil type for painted plates in the world, not for the screen.
+- Picking B612 replaces the Barlow Condensed approval for these marks.
+
+### Outline or backing on snow?
+
+- Yes, it needs one. Plain light type is lost on snow, and the soft shadow I used before is weak.
+- My pick is a 2 px dark outline.
+- A dark plate reads best, but it puts a box beside the aim point all the time.
+- **The aim mark needs the same outline.** Without it, it nearly vanishes on snow.
+- The item bar count already sits on a dark slot, so it needs nothing.
+
+### Licences
+
+All six are SIL Open Font License 1.1: free in a sold game. The licence text must ship with the font, and the font may not be sold alone. Nothing was paid for.
+
+| Font | Source |
+|---|---|
+| Arimo | github.com/google/fonts, ofl/arimo |
+| B612 | github.com/google/fonts, ofl/b612 |
+| Barlow Condensed | github.com/google/fonts, ofl/barlowcondensed (already in `fonts/`) |
+| Routed Gothic | github.com/dse/routed-gothic |
+| Share Tech Mono | github.com/google/fonts, ofl/sharetechmono |
+| Allerta Stencil | github.com/google/fonts, ofl/allertastencil |
+
+Files and licence texts are in `_fonts/`. Nothing was put in `GrandEngine/Assets`.
+
+### What is real and what I drew
+
+- Real: the four places. The crewman is Art's grey box, pasted in and re-lit.
+- Drawn: all type, the key, the aim mark and the item bar. Unity may draw edges slightly differently.
+- All digits are set to the same height, so no font wins by being bigger.
+- I painted out test text in the snow still. The mannequin at its right edge belongs to that still.
+
+Script: `tools/ui-mockups/ui_fonts_1.py`.
+
+## Questions for the director
+
+- Ammo number: a, b or c?
+- Font: B612 Bold, or another of the six?
