@@ -151,7 +151,7 @@ def place(im, name, x, y, q, light, flip=False, faint=1.0):
 
 
 # ---------------------------------------------------------------- the parts, at the approved places
-STAND = {'injector', 'flare', 'match', 'flake', 'cobble', 'coat'}     # no model of their own
+STAND = {'injector', 'flare', 'match', 'flake', 'cobble', 'coat', 'kindling'}     # no model of their own
 MARK = [True]
 
 
@@ -197,16 +197,21 @@ def tex(n, k=1):
     return Image.open(f'{V5}/textures/{n}{"@2x" if k == 2 else ""}.png').convert('RGBA')
 
 
-def v05(hp, ice, k=1):
+def v05(hp, ice, k=1, only='metal back fill shadow frost rim'):
     """the approved bar, from its own files, in its own order (HANDOFF.md). Clear picture, 24 px spare above and below"""
     im = Image.new('RGBA', (400 * k, 72 * k))
     X, Y = 4 * k, 24 * k
-    A_ = lambda t, x, y: im.alpha_composite(t, (int(x), int(y)))
+    now = ['metal']
+    A_ = lambda t, x, y: im.alpha_composite(t, (int(x), int(y))) if now[0] in only.split() else None
     A_(tex('lb_housing', k), X, Y)
+    now[0] = 'back'
     A_(tex('lb_backwall', k), X + 9 * k, Y + 6 * k)
     n, q = int(340 * hp) * k, int(340 * ice) * k
+    now[0] = 'fill'
     A_(Image.new('RGBA', (n, 12 * k), (138, 40, 34, 255)), X + 9 * k, Y + 6 * k)
+    now[0] = 'shadow'
     A_(tex('lb_inner_shadow', k), X + 9 * k, Y + 6 * k)
+    now[0] = 'frost'
     t = tex('lb_frost_tile', k)
     strip = Image.new('RGBA', (340 * k, 12 * k))
     for i in range(5):
@@ -219,6 +224,7 @@ def v05(hp, ice, k=1):
         A_(fade(strip.crop((n, 0, q, 12 * k)), 163), X + 9 * k + n, Y + 6 * k)
         if ice < 1:
             A_(tex('lb_slot_front', k), X + 9 * k + q, Y + 6 * k)
+    now[0] = 'rim'
     c = int(358 * ice) * k
     if c:
         A_(tex('lb_rim_top', k).crop((0, 0, c, 16 * k)), X, Y - 8 * k)
@@ -329,18 +335,23 @@ def pack(im, light, ts):
         say(im, S.LX + 92, Y + 47, t[5], 20, (214, 220, 227), light, 'l', 'state line')
 
 
-def bezel(im, cx, cy, R, r, light, seed=3):
+def bezel(im, cx, cy, R, r, light, seed=3, only=None):
     """the map's frame: the same steel as the bars, round, on four feet"""
     k = np.array(DIMM[light])
-    for a in (45, 135, 225, 315):                   # the feet
+    for a in (45, 135, 225, 315) if only in (None, 'feet') else ():     # the feet
         t = brushed(96, 96, STEEL, seed + a)
         t[:1], t[-1:] = (152, 158, 166), (52, 54, 58)
         fx, fy = cx + np.cos(np.radians(a)) * (R - 6), cy + np.sin(np.radians(a)) * (R - 6)
         put(im, fx - 48, fy - 48, t * k, box(96, 96, 7))
+    if only == 'feet':
+        for a in (45, 135, 225, 315):
+            rivet(im, cx + np.cos(np.radians(a)) * (R + 38), cy + np.sin(np.radians(a)) * (R + 38), light, 4)
+        return
     q = R * 2 + 2
     y, x = np.mgrid[0:q, 0:q] - R
     d = np.hypot(x, y)
-    put(im, cx - R + 2, cy - R + 4, np.zeros((q, q, 3)), np.clip(R + 1 - d, 0, 1) * .35)
+    if only != 'glass':
+        put(im, cx - R + 2, cy - R + 4, np.zeros((q, q, 3)), np.clip(R + 1 - d, 0, 1) * .35 * (1 if only is None else np.clip(d - r - 8, 0, 1)))
     c = brushed(q, q, STEEL, seed)
     up = np.clip(-(x * .4 + y) / R, -1, 1)[..., None]
     lip = np.clip(1.8 - np.abs(d - R + 1.5), 0, 1)[..., None]
@@ -350,11 +361,18 @@ def bezel(im, cx, cy, R, r, light, seed=3):
     g = np.array([8, 13, 17]) + np.clip(1 - d / r, 0, 1)[..., None] * np.array([12, 21, 27])
     g[(np.arange(q) + cy - R) % 3 == 0] *= .66
     m = np.clip(r - d + .5, 0, 1)[..., None]
-    put(im, cx - R, cy - R, c * k * (1 - m) + g * m, np.clip(R - d + .5, 0, 1))
+    if only == 'glass':                             # goes a little under the ring, so no gap shows when the ring moves
+        put(im, cx - R, cy - R, g, np.clip(r + 3 - d, 0, 1))
+        return
+    if only == 'ring':
+        put(im, cx - R, cy - R, c * k, np.clip(R - d + .5, 0, 1) * (1 - m[..., 0]))
+    else:
+        put(im, cx - R, cy - R, c * k * (1 - m) + g * m, np.clip(R - d + .5, 0, 1))
     for a in (45, 135, 225, 315):
         c_, s_ = np.cos(np.radians(a)), np.sin(np.radians(a))
         rivet(im, cx + c_ * (R + r) / 2, cy + s_ * (R + r) / 2, light, 5)
-        rivet(im, cx + c_ * (R + 38), cy + s_ * (R + 38), light, 4)
+        if only is None:
+            rivet(im, cx + c_ * (R + 38), cy + s_ * (R + 38), light, 4)
 
 
 def metal(on=True):
@@ -456,7 +474,7 @@ def p1():
 
 
 REAL = [('axe', 'axe', 'real model', 1), ('stick', 'stick', 'real model, one from the bundle', 1), ('tin', 'food tin', 'real model, one cut from the stack', 1),
-        ('rifle', 'rifle', 'the grey boxes in the game', 2), ('kindling', 'kindling', 'the shape the game draws, shorter. The cord is mine', 2), ('coat', 'coat', 'cut off a body model of ours. No coat of its own', 2),
+        ('rifle', 'rifle', 'the grey boxes in the game', 2), ('kindling', 'kindling', 'my stand-in: a loose heap. Art makes the ground model', 0), ('coat', 'coat', 'cut off a body model of ours. No coat of its own', 2),
         ('injector', 'injector', 'no model. My stand-in', 0), ('flare', 'flare', 'no model. My stand-in', 0), ('match', 'matches', 'no model. My stand-in: the box', 0), ('flake', 'flake', 'no model. My stand-in', 0), ('cobble', 'cobble', 'no model. My stand-in', 0)]
 
 
@@ -516,10 +534,10 @@ def p2():
     N.sheet('2_item_pictures', 'Real pictures in the slots', TRY + 'Left: big. Right: true size in a slot.', [
         ('Cons', B.NO(), ['Stick, axe and rifle are long and thin, so they are small in a square.', 'I made the axe handle 1.6 x, its head 1.5 x and the stick 2.6 x thicker, or they vanish.', 'Matches show as a box, so one match and a full box look the same. Only the number tells.', 'A new item cannot go in the game until it has a model.']),
         ('A slot, 3 x', kinds(), ['When he picks a thing, its name shows over the bar for 2 s. My call, not drawn.']),
-        ('Three that looked alike', woods(), ['A box, one stick, a tied bundle. Before, all three were pale sticks on the same slant.']),
+        ('Three that looked alike', woods(), ['A box, one stick, a crumbled heap. The heap is what the director asked for.']),
         ('Every item', roll(), ['No log here. It is hauled, so it never sits in a slot.']),
-        ('How we make them', B.NO(), ['One small scene: fixed camera, fixed light, clear back.', 'Each model is put in it and a picture is saved, 276 px, for big screens too.', 'One long thing lies from bottom left to top right. Bundles and boxes lie flat.', 'Then 40 % of the colour is taken out, so they sit in our grey world.', 'Dark things are made brighter, and very pale things a little darker.', 'When a model changes, the same script makes a new picture.']),
-        ('What is missing', B.NO(), ['No model at all: injector, flare, match, flake, cobble.', 'Only grey boxes: rifle, kindling.', 'No model of its own: the coat.', 'The flare has an orange band, not red. Red is only for danger.'])], [])
+        ('How we make them', B.NO(), ['One small scene: fixed camera, fixed light, clear back.', 'Each model is put in it and a picture is saved, 276 px, for big screens too.', 'One long thing lies from bottom left to top right. Heaps and boxes lie flat.', 'Then 40 % of the colour is taken out, so they sit in our grey world.', 'Dark things are made brighter, and very pale things a little darker.', 'When a model changes, the same script makes a new picture.']),
+        ('What is missing', B.NO(), ['No model at all: injector, flare, match, flake, cobble.', 'Kindling: Art makes a ground model, a loose heap.', 'Only grey boxes: rifle.', 'No model of its own: the coat.', 'The flare has an orange band, not red. Red is only for danger.'])], [])
 
 
 def p3():

@@ -4,7 +4,7 @@
 
 **Fixed after the check (`reports/qa/ui-frame-1/CHECK.md`):**
 - The log is out of the item bar. A log is hauled, never carried in the pack. Slot 5 is now a cobble.
-- Matches, stick and kindling now have three different shapes: a box, one stick, a tied bundle. Sheet 2 shows them side by side at true size.
+- Matches, stick and kindling now have three different shapes: a box, one stick, a loose crumbled heap. Sheet 2 shows them side by side at true size.
 - Every stand-in picture has an orange corner on every sheet. The corner is a note, not part of the screen.
 
 | Page | What it shows |
@@ -58,14 +58,14 @@ My rule: glass only for a number that changes while he fights or waits.
 |---|---|
 | Axe, stick, food tin, bench | Our real models |
 | Rifle | The grey boxes the game shows now |
-| Kindling | The shape the game draws, made shorter. The cord round it is mine |
+| Kindling | My stand-in, a loose heap. Art's model is in ArtSource/Props/Kindling |
 | Coat | Cut off one of our body models. There is no coat model of its own |
 | Injector, flare, matches, flake, cobble | **No model. My stand-ins** |
 
 **How they would be made**
 - One small scene with a fixed camera, a fixed light and a clear back.
 - Each model goes in, and a 276 px picture comes out. That is 4 times the slot, for big screens.
-- One long thing lies from bottom left to top right. Bundles and boxes lie flat.
+- One long thing lies from bottom left to top right. Heaps and boxes lie flat.
 - Then 40% of the colour is taken out, dark things are made brighter, and very pale things a little darker.
 - When a model changes, the same script makes the new picture: `tools/ui-mockups/ui_frame_1_items.py`.
 

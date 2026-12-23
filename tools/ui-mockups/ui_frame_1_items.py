@@ -150,13 +150,41 @@ def flare():                                    # NO MODEL: mine
     return [prim('cyl', b, (0, 0, 0), (.016, .016, .17), q), prim('cyl', w, (-.03, 0, 0), (.0166, .0166, .04), q), prim('cyl', c, (.098, 0, 0), (.0185, .0185, .032), q, bevel=.002), prim('cyl', c, (-.09, 0, 0), (.0172, .0172, .014), q)], (0, 0, 0), 40
 
 
-def kindling():                                 # the game's own code shape, LoopWood.BundleMesh, made shorter. The cord is mine
+def kindling():                                 # MINE: a loose crumbled heap, dropped and left where it falls. Art's ground model replaces it
     import random
-    rnd = random.Random(7)
-    m, t = mat('split wood', (.40, .27, .135), .9), mat('cord', (.035, .035, .04), .9)
-    q, L = (0, math.radians(90), 0), 4.0
-    rods = [(0, 0, .45)] + [(math.cos(a) * .8, math.sin(a) * .8, .4) for a in ((i + .3 * rnd.random()) * math.pi / 4 for i in range(8))]
-    return [prim('cyl', m, (rnd.uniform(-.35, .35), y, z), (r, r, L * rnd.uniform(.85, 1.05)), q, 6) for y, z, r in rods] + [prim('cyl', t, (0, 0, 0), (1.24, 1.24, .42), q, 20)], (0, 0, 24), 0
+    rnd = random.Random(11)
+    woods = [mat(f'split wood {i}', c, .95) for i, c in enumerate(((.42, .29, .15), (.33, .215, .11), (.50, .37, .21), (.20, .135, .08)))]
+    bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0))
+    floor = bpy.context.object
+    bpy.ops.rigidbody.object_add(type='PASSIVE')
+    floor.rigid_body.friction = 1
+    out = []
+    for i in range(46):
+        chip = i % 3 == 2
+        L, w, t = (rnd.uniform(.5, 1.1), rnd.uniform(.35, .6), rnd.uniform(.09, .16)) if chip else (rnd.uniform(1.6, 3.6), rnd.uniform(.17, .36), rnd.uniform(.14, .28))
+        a, q = rnd.uniform(0, 6.28), rnd.uniform(0, .9)
+        o = prim('box', rnd.choice(woods), (q * math.cos(a), q * math.sin(a), .5 + i * .22), (L, w, t), (rnd.uniform(-.5, .5), rnd.uniform(-.6, .6), rnd.uniform(0, 6.28)))
+        for v in o.data.vertices:               # split, not sawn: one end thin, corners broken
+            k = rnd.uniform(.15, .75) if v.co.x > 0 else rnd.uniform(.6, 1.15)
+            v.co = Vector((v.co.x * rnd.uniform(.82, 1.08), v.co.y * k, v.co.z * k))
+        bpy.ops.rigidbody.object_add(type='ACTIVE')
+        o.rigid_body.friction, o.rigid_body.angular_damping, o.rigid_body.linear_damping = 1, .5, .2
+        out.append(o)
+    sc.rigidbody_world.point_cache.frame_end = 260
+    for f in range(1, 241):
+        sc.frame_set(f)
+    dg = bpy.context.evaluated_depsgraph_get()
+    pose = [o.evaluated_get(dg).matrix_world.copy() for o in out]
+    bpy.ops.rigidbody.world_remove()
+    bpy.data.objects.remove(floor)
+    keepers = []
+    for o, m in zip(out, pose):
+        o.matrix_world = m
+        if math.hypot(*m.translation[:2]) < 2.6:
+            keepers.append(o)
+        else:
+            bpy.data.objects.remove(o)
+    return keepers, (0, 0, 20), 0
 
 
 def match():                                    # NO MODEL: mine. The box, half open

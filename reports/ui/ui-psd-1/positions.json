@@ -1,0 +1,3104 @@
+{
+ "1_screen.psd": [
+  {
+   "group": "background",
+   "name": "white day",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": true
+  },
+  {
+   "group": "background",
+   "name": "blizzard, drawn by UI",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": false
+  },
+  {
+   "group": "background",
+   "name": "night by a fire",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": false
+  },
+  {
+   "group": "background",
+   "name": "dark night",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": false
+  },
+  {
+   "group": "background",
+   "name": "he climbs, white day",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": false
+  },
+  {
+   "group": "item bar",
+   "name": "item bar steel",
+   "left": 579,
+   "top": 909,
+   "width": 764,
+   "height": 84,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 frame",
+   "left": 588,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 axe picture",
+   "left": 595,
+   "top": 918,
+   "width": 57,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 wear line",
+   "left": 594,
+   "top": 975,
+   "width": 57,
+   "height": 5,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 key number",
+   "left": 590,
+   "top": 916,
+   "width": 20,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 frame",
+   "left": 663,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 match picture",
+   "left": 666,
+   "top": 932,
+   "width": 65,
+   "height": 39,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 count",
+   "left": 695,
+   "top": 957,
+   "width": 36,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 key number",
+   "left": 664,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 frame",
+   "left": 738,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 stick picture",
+   "left": 744,
+   "top": 920,
+   "width": 59,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 count",
+   "left": 770,
+   "top": 957,
+   "width": 36,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 key number",
+   "left": 740,
+   "top": 916,
+   "width": 20,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 frame",
+   "left": 813,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 kindling picture",
+   "left": 817,
+   "top": 933,
+   "width": 63,
+   "height": 36,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 count",
+   "left": 845,
+   "top": 957,
+   "width": 37,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 key number",
+   "left": 814,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 frame",
+   "left": 888,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 cobble picture",
+   "left": 891,
+   "top": 925,
+   "width": 65,
+   "height": 53,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 count",
+   "left": 932,
+   "top": 957,
+   "width": 24,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 key number",
+   "left": 889,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 frame",
+   "left": 963,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 tin picture",
+   "left": 966,
+   "top": 928,
+   "width": 65,
+   "height": 47,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 count",
+   "left": 1008,
+   "top": 957,
+   "width": 23,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 key number",
+   "left": 964,
+   "top": 916,
+   "width": 22,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 frame",
+   "left": 1038,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 flare picture",
+   "left": 1043,
+   "top": 920,
+   "width": 61,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 count",
+   "left": 1083,
+   "top": 957,
+   "width": 23,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 key number",
+   "left": 1039,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 8, empty",
+   "name": "slot 8 frame",
+   "left": 1113,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 8, empty",
+   "name": "slot 8 key number",
+   "left": 1114,
+   "top": 916,
+   "width": 22,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 9, empty",
+   "name": "slot 9 frame",
+   "left": 1188,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 9, empty",
+   "name": "slot 9 key number",
+   "left": 1189,
+   "top": 916,
+   "width": 22,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 10, empty",
+   "name": "slot 10 frame",
+   "left": 1263,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 10, empty",
+   "name": "slot 10 key number",
+   "left": 1263,
+   "top": 916,
+   "width": 23,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar",
+   "name": "selection marker",
+   "left": 588,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life bar metal",
+   "left": 40,
+   "top": 1016,
+   "width": 358,
+   "height": 24,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life bar slot",
+   "left": 49,
+   "top": 1022,
+   "width": 340,
+   "height": 12,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life red",
+   "left": 49,
+   "top": 1022,
+   "width": 210,
+   "height": 12,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life slot shadow",
+   "left": 49,
+   "top": 1022,
+   "width": 340,
+   "height": 3,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "ice in the slot",
+   "left": 49,
+   "top": 1022,
+   "width": 170,
+   "height": 12,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "ice on the metal",
+   "left": 40,
+   "top": 1008,
+   "width": 188,
+   "height": 40,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "healing plus metal",
+   "left": 401,
+   "top": 1016,
+   "width": 26,
+   "height": 27,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "healing plus dark",
+   "left": 400,
+   "top": 1015,
+   "width": 26,
+   "height": 26,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "healing plus lit",
+   "left": 400,
+   "top": 1015,
+   "width": 26,
+   "height": 26,
+   "shown": false
+  },
+  {
+   "group": "state row/fed",
+   "name": "fed metal",
+   "left": 40,
+   "top": 912,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "state row/fed",
+   "name": "fed picture",
+   "left": 50,
+   "top": 921,
+   "width": 44,
+   "height": 47,
+   "shown": true
+  },
+  {
+   "group": "state row/fed",
+   "name": "fed clock metal",
+   "left": 35,
+   "top": 979,
+   "width": 76,
+   "height": 31,
+   "shown": true
+  },
+  {
+   "group": "state row/fed",
+   "name": "fed clock tube",
+   "left": 38,
+   "top": 982,
+   "width": 68,
+   "height": 23,
+   "shown": true
+  },
+  {
+   "group": "state row/fed",
+   "name": "fed clock number",
+   "left": 48,
+   "top": 981,
+   "width": 48,
+   "height": 24,
+   "shown": true
+  },
+  {
+   "group": "state row/heated",
+   "name": "heated metal",
+   "left": 116,
+   "top": 912,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "state row/heated",
+   "name": "heated picture",
+   "left": 130,
+   "top": 921,
+   "width": 38,
+   "height": 47,
+   "shown": true
+  },
+  {
+   "group": "state row/sheltered",
+   "name": "sheltered metal",
+   "left": 192,
+   "top": 912,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "state row/sheltered",
+   "name": "sheltered picture",
+   "left": 201,
+   "top": 923,
+   "width": 46,
+   "height": 43,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector metal",
+   "left": 1816,
+   "top": 860,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector picture, waiting",
+   "left": 1820,
+   "top": 865,
+   "width": 47,
+   "height": 50,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector picture, ready",
+   "left": 1819,
+   "top": 865,
+   "width": 49,
+   "height": 51,
+   "shown": false
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector count tube",
+   "left": 1848,
+   "top": 890,
+   "width": 28,
+   "height": 30,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector count",
+   "left": 1853,
+   "top": 893,
+   "width": 18,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector/injector countdown",
+   "name": "injector clock metal",
+   "left": 1806,
+   "top": 829,
+   "width": 76,
+   "height": 31,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector/injector countdown",
+   "name": "injector clock tube",
+   "left": 1809,
+   "top": 832,
+   "width": 68,
+   "height": 23,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector/injector countdown",
+   "name": "injector clock number",
+   "left": 1818,
+   "top": 831,
+   "width": 50,
+   "height": 23,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "gun metal",
+   "left": 1568,
+   "top": 936,
+   "width": 314,
+   "height": 107,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "gun picture well",
+   "left": 1580,
+   "top": 946,
+   "width": 172,
+   "height": 84,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rifle picture",
+   "left": 1583,
+   "top": 948,
+   "width": 168,
+   "height": 54,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "spare magazine picture",
+   "left": 1590,
+   "top": 997,
+   "width": 26,
+   "height": 34,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "spare magazine number",
+   "left": 1613,
+   "top": 997,
+   "width": 27,
+   "height": 35,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rounds tube",
+   "left": 1760,
+   "top": 946,
+   "width": 110,
+   "height": 84,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rounds number 9, low",
+   "left": 1815,
+   "top": 954,
+   "width": 52,
+   "height": 65,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rounds number 32",
+   "left": 1774,
+   "top": 952,
+   "width": 92,
+   "height": 70,
+   "shown": false
+  },
+  {
+   "group": "climb stamina line, only while he climbs",
+   "name": "climb line metal",
+   "left": 1018,
+   "top": 616,
+   "width": 15,
+   "height": 161,
+   "shown": false
+  },
+  {
+   "group": "climb stamina line, only while he climbs",
+   "name": "climb line fill",
+   "left": 1022,
+   "top": 677,
+   "width": 5,
+   "height": 93,
+   "shown": false
+  },
+  {
+   "group": "climb stamina line, only while he climbs",
+   "name": "climb line fill, low",
+   "left": 1022,
+   "top": 740,
+   "width": 5,
+   "height": 30,
+   "shown": false
+  },
+  {
+   "group": "pick-up prompt, only near a thing",
+   "name": "prompt metal",
+   "left": 1099,
+   "top": 536,
+   "width": 164,
+   "height": 51,
+   "shown": false
+  },
+  {
+   "group": "pick-up prompt, only near a thing",
+   "name": "prompt key metal",
+   "left": 1109,
+   "top": 545,
+   "width": 32,
+   "height": 33,
+   "shown": false
+  },
+  {
+   "group": "pick-up prompt, only near a thing",
+   "name": "prompt key letter",
+   "left": 1112,
+   "top": 546,
+   "width": 23,
+   "height": 28,
+   "shown": false
+  },
+  {
+   "group": "pick-up prompt, only near a thing",
+   "name": "prompt word",
+   "left": 1145,
+   "top": 543,
+   "width": 89,
+   "height": 34,
+   "shown": false
+  },
+  {
+   "group": "pick-up prompt, only near a thing",
+   "name": "prompt hold bar metal",
+   "left": 1100,
+   "top": 586,
+   "width": 162,
+   "height": 16,
+   "shown": false
+  },
+  {
+   "group": "pick-up prompt, only near a thing",
+   "name": "prompt hold bar fill",
+   "left": 1104,
+   "top": 590,
+   "width": 91,
+   "height": 5,
+   "shown": false
+  },
+  {
+   "group": "aim",
+   "name": "aim cross",
+   "left": 943,
+   "top": 523,
+   "width": 35,
+   "height": 35,
+   "shown": true
+  }
+ ],
+ "2_map_on_M.psd": [
+  {
+   "group": "background",
+   "name": "white day",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": true
+  },
+  {
+   "group": "background",
+   "name": "blizzard, drawn by UI",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": false
+  },
+  {
+   "group": "background",
+   "name": "night by a fire",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": false
+  },
+  {
+   "group": "background",
+   "name": "dark night",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": false
+  },
+  {
+   "group": "item bar",
+   "name": "item bar steel",
+   "left": 579,
+   "top": 909,
+   "width": 764,
+   "height": 84,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 frame",
+   "left": 588,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 axe picture",
+   "left": 595,
+   "top": 918,
+   "width": 57,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 wear line",
+   "left": 594,
+   "top": 975,
+   "width": 57,
+   "height": 5,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 key number",
+   "left": 590,
+   "top": 916,
+   "width": 20,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 frame",
+   "left": 663,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 match picture",
+   "left": 666,
+   "top": 932,
+   "width": 65,
+   "height": 39,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 count",
+   "left": 695,
+   "top": 957,
+   "width": 36,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 key number",
+   "left": 664,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 frame",
+   "left": 738,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 stick picture",
+   "left": 744,
+   "top": 920,
+   "width": 59,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 count",
+   "left": 770,
+   "top": 957,
+   "width": 36,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 key number",
+   "left": 740,
+   "top": 916,
+   "width": 20,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 frame",
+   "left": 813,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 kindling picture",
+   "left": 817,
+   "top": 933,
+   "width": 63,
+   "height": 36,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 count",
+   "left": 845,
+   "top": 957,
+   "width": 37,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 key number",
+   "left": 814,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 frame",
+   "left": 888,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 cobble picture",
+   "left": 891,
+   "top": 925,
+   "width": 65,
+   "height": 53,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 count",
+   "left": 932,
+   "top": 957,
+   "width": 24,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 key number",
+   "left": 889,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 frame",
+   "left": 963,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 tin picture",
+   "left": 966,
+   "top": 928,
+   "width": 65,
+   "height": 47,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 count",
+   "left": 1008,
+   "top": 957,
+   "width": 23,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 key number",
+   "left": 964,
+   "top": 916,
+   "width": 22,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 frame",
+   "left": 1038,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 flare picture",
+   "left": 1043,
+   "top": 920,
+   "width": 61,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 count",
+   "left": 1083,
+   "top": 957,
+   "width": 23,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 key number",
+   "left": 1039,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 8, empty",
+   "name": "slot 8 frame",
+   "left": 1113,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 8, empty",
+   "name": "slot 8 key number",
+   "left": 1114,
+   "top": 916,
+   "width": 22,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 9, empty",
+   "name": "slot 9 frame",
+   "left": 1188,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 9, empty",
+   "name": "slot 9 key number",
+   "left": 1189,
+   "top": 916,
+   "width": 22,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 10, empty",
+   "name": "slot 10 frame",
+   "left": 1263,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 10, empty",
+   "name": "slot 10 key number",
+   "left": 1263,
+   "top": 916,
+   "width": 23,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar",
+   "name": "selection marker",
+   "left": 588,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life bar metal",
+   "left": 40,
+   "top": 1016,
+   "width": 358,
+   "height": 24,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life bar slot",
+   "left": 49,
+   "top": 1022,
+   "width": 340,
+   "height": 12,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life red",
+   "left": 49,
+   "top": 1022,
+   "width": 272,
+   "height": 12,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life slot shadow",
+   "left": 49,
+   "top": 1022,
+   "width": 340,
+   "height": 3,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "ice in the slot",
+   "left": 49,
+   "top": 1022,
+   "width": 170,
+   "height": 12,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "ice on the metal",
+   "left": 40,
+   "top": 1008,
+   "width": 188,
+   "height": 40,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "healing plus metal",
+   "left": 401,
+   "top": 1016,
+   "width": 26,
+   "height": 27,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "healing plus dark",
+   "left": 400,
+   "top": 1015,
+   "width": 26,
+   "height": 26,
+   "shown": false
+  },
+  {
+   "group": "life bar",
+   "name": "healing plus lit",
+   "left": 400,
+   "top": 1015,
+   "width": 26,
+   "height": 26,
+   "shown": true
+  },
+  {
+   "group": "state row/fed",
+   "name": "fed metal",
+   "left": 40,
+   "top": 912,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "state row/fed",
+   "name": "fed picture",
+   "left": 50,
+   "top": 921,
+   "width": 44,
+   "height": 47,
+   "shown": true
+  },
+  {
+   "group": "state row/fed",
+   "name": "fed clock metal",
+   "left": 35,
+   "top": 979,
+   "width": 76,
+   "height": 31,
+   "shown": true
+  },
+  {
+   "group": "state row/fed",
+   "name": "fed clock tube",
+   "left": 38,
+   "top": 982,
+   "width": 68,
+   "height": 23,
+   "shown": true
+  },
+  {
+   "group": "state row/fed",
+   "name": "fed clock number",
+   "left": 48,
+   "top": 981,
+   "width": 48,
+   "height": 24,
+   "shown": true
+  },
+  {
+   "group": "state row/heated",
+   "name": "heated metal",
+   "left": 116,
+   "top": 912,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "state row/heated",
+   "name": "heated picture",
+   "left": 130,
+   "top": 921,
+   "width": 38,
+   "height": 47,
+   "shown": true
+  },
+  {
+   "group": "state row/sheltered",
+   "name": "sheltered metal",
+   "left": 192,
+   "top": 912,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "state row/sheltered",
+   "name": "sheltered picture",
+   "left": 201,
+   "top": 923,
+   "width": 46,
+   "height": 43,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector metal",
+   "left": 1816,
+   "top": 860,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector picture, waiting",
+   "left": 1820,
+   "top": 865,
+   "width": 47,
+   "height": 50,
+   "shown": false
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector picture, ready",
+   "left": 1819,
+   "top": 865,
+   "width": 49,
+   "height": 51,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector count tube",
+   "left": 1848,
+   "top": 890,
+   "width": 28,
+   "height": 30,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector count",
+   "left": 1853,
+   "top": 893,
+   "width": 18,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector/injector countdown",
+   "name": "injector clock metal",
+   "left": 1806,
+   "top": 829,
+   "width": 76,
+   "height": 31,
+   "shown": false
+  },
+  {
+   "group": "gun block/injector/injector countdown",
+   "name": "injector clock tube",
+   "left": 1809,
+   "top": 832,
+   "width": 68,
+   "height": 23,
+   "shown": false
+  },
+  {
+   "group": "gun block/injector/injector countdown",
+   "name": "injector clock number",
+   "left": 1818,
+   "top": 831,
+   "width": 50,
+   "height": 23,
+   "shown": false
+  },
+  {
+   "group": "gun block/gun",
+   "name": "gun metal",
+   "left": 1568,
+   "top": 936,
+   "width": 314,
+   "height": 107,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "gun picture well",
+   "left": 1580,
+   "top": 946,
+   "width": 172,
+   "height": 84,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rifle picture",
+   "left": 1583,
+   "top": 948,
+   "width": 168,
+   "height": 54,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "spare magazine picture",
+   "left": 1590,
+   "top": 997,
+   "width": 26,
+   "height": 34,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "spare magazine number",
+   "left": 1613,
+   "top": 997,
+   "width": 27,
+   "height": 35,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rounds tube",
+   "left": 1760,
+   "top": 946,
+   "width": 110,
+   "height": 84,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rounds number 9, low",
+   "left": 1815,
+   "top": 954,
+   "width": 52,
+   "height": 65,
+   "shown": false
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rounds number 32",
+   "left": 1774,
+   "top": 952,
+   "width": 92,
+   "height": 70,
+   "shown": true
+  },
+  {
+   "group": "map on M",
+   "name": "map feet",
+   "left": 627,
+   "top": 143,
+   "width": 665,
+   "height": 665,
+   "shown": true
+  },
+  {
+   "group": "map on M",
+   "name": "map glass",
+   "left": 582,
+   "top": 98,
+   "width": 757,
+   "height": 757,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map range rings (1)",
+   "left": 589,
+   "top": 105,
+   "width": 742,
+   "height": 742,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map sweep light (1)",
+   "left": 586,
+   "top": 182,
+   "width": 374,
+   "height": 547,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map ground lines (1)",
+   "left": 760,
+   "top": 137,
+   "width": 420,
+   "height": 707,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map sweep arm (1)",
+   "left": 724,
+   "top": 177,
+   "width": 242,
+   "height": 305,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map fire (1)",
+   "left": 1002,
+   "top": 373,
+   "width": 38,
+   "height": 50,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map wreck (1)",
+   "left": 748,
+   "top": 251,
+   "width": 56,
+   "height": 35,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map metal (1)",
+   "left": 1036,
+   "top": 714,
+   "width": 32,
+   "height": 32,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map sled (1)",
+   "left": 869,
+   "top": 560,
+   "width": 54,
+   "height": 31,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map warm thing (1)",
+   "left": 1149,
+   "top": 193,
+   "width": 30,
+   "height": 30,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map raider (1)",
+   "left": 1220,
+   "top": 578,
+   "width": 36,
+   "height": 34,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map him (1)",
+   "left": 946,
+   "top": 456,
+   "width": 28,
+   "height": 39,
+   "shown": true
+  },
+  {
+   "group": "map on M/1 near, the sweep",
+   "name": "map north letter (1)",
+   "left": 945,
+   "top": 108,
+   "width": 28,
+   "height": 33,
+   "shown": true
+  },
+  {
+   "group": "map on M/2 near, steady",
+   "name": "map range rings (2)",
+   "left": 589,
+   "top": 105,
+   "width": 742,
+   "height": 742,
+   "shown": false
+  },
+  {
+   "group": "map on M/2 near, steady",
+   "name": "map ground lines (2)",
+   "left": 759,
+   "top": 136,
+   "width": 423,
+   "height": 708,
+   "shown": false
+  },
+  {
+   "group": "map on M/2 near, steady",
+   "name": "map fire (2)",
+   "left": 1001,
+   "top": 371,
+   "width": 40,
+   "height": 53,
+   "shown": false
+  },
+  {
+   "group": "map on M/2 near, steady",
+   "name": "map wreck (2)",
+   "left": 748,
+   "top": 251,
+   "width": 56,
+   "height": 35,
+   "shown": false
+  },
+  {
+   "group": "map on M/2 near, steady",
+   "name": "map metal (2)",
+   "left": 1036,
+   "top": 714,
+   "width": 32,
+   "height": 32,
+   "shown": false
+  },
+  {
+   "group": "map on M/2 near, steady",
+   "name": "map sled (2)",
+   "left": 868,
+   "top": 559,
+   "width": 56,
+   "height": 32,
+   "shown": false
+  },
+  {
+   "group": "map on M/2 near, steady",
+   "name": "map warm thing (2)",
+   "left": 1148,
+   "top": 192,
+   "width": 32,
+   "height": 32,
+   "shown": false
+  },
+  {
+   "group": "map on M/2 near, steady",
+   "name": "map raider (2)",
+   "left": 1219,
+   "top": 577,
+   "width": 38,
+   "height": 36,
+   "shown": false
+  },
+  {
+   "group": "map on M/2 near, steady",
+   "name": "map him (2)",
+   "left": 946,
+   "top": 456,
+   "width": 28,
+   "height": 39,
+   "shown": false
+  },
+  {
+   "group": "map on M/2 near, steady",
+   "name": "map north letter (2)",
+   "left": 945,
+   "top": 108,
+   "width": 28,
+   "height": 33,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map ground (3)",
+   "left": 587,
+   "top": 103,
+   "width": 746,
+   "height": 747,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map fire 1 (3)",
+   "left": 947,
+   "top": 460,
+   "width": 27,
+   "height": 33,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map wreck 1 (3)",
+   "left": 913,
+   "top": 449,
+   "width": 36,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map metal 1 (3)",
+   "left": 953,
+   "top": 505,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map warm thing 1 (3)",
+   "left": 966,
+   "top": 442,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map wreck 2 (3)",
+   "left": 1127,
+   "top": 358,
+   "width": 36,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map metal 2 (3)",
+   "left": 1197,
+   "top": 324,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map metal 3 (3)",
+   "left": 1117,
+   "top": 223,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map warm thing 2 (3)",
+   "left": 1263,
+   "top": 415,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map sled 1 (3)",
+   "left": 927,
+   "top": 489,
+   "width": 36,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map mast 1 (3)",
+   "left": 799,
+   "top": 544,
+   "width": 29,
+   "height": 34,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map metal 4 (3)",
+   "left": 686,
+   "top": 592,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map wreck 3 (3)",
+   "left": 828,
+   "top": 398,
+   "width": 36,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map metal 5 (3)",
+   "left": 883,
+   "top": 297,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map raider 1 (3)",
+   "left": 876,
+   "top": 337,
+   "width": 25,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map what he hears (3)",
+   "left": 819,
+   "top": 273,
+   "width": 93,
+   "height": 93,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map him (3)",
+   "left": 854,
+   "top": 308,
+   "width": 22,
+   "height": 26,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map north letter (3)",
+   "left": 949,
+   "top": 113,
+   "width": 22,
+   "height": 25,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map scale line (3)",
+   "left": 894,
+   "top": 790,
+   "width": 64,
+   "height": 17,
+   "shown": false
+  },
+  {
+   "group": "map on M/3 far, the sweep",
+   "name": "map scale text (3)",
+   "left": 964,
+   "top": 786,
+   "width": 69,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map ground (4)",
+   "left": 587,
+   "top": 103,
+   "width": 746,
+   "height": 747,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map fire 1 (4)",
+   "left": 947,
+   "top": 460,
+   "width": 27,
+   "height": 33,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map wreck 1 (4)",
+   "left": 913,
+   "top": 449,
+   "width": 36,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map metal 1 (4)",
+   "left": 953,
+   "top": 505,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map warm thing 1 (4)",
+   "left": 966,
+   "top": 442,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map wreck 2 (4)",
+   "left": 1127,
+   "top": 358,
+   "width": 36,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map metal 2 (4)",
+   "left": 1197,
+   "top": 324,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map metal 3 (4)",
+   "left": 1117,
+   "top": 223,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map warm thing 2 (4)",
+   "left": 1263,
+   "top": 415,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map sled 1 (4)",
+   "left": 927,
+   "top": 489,
+   "width": 36,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map mast 1 (4)",
+   "left": 799,
+   "top": 544,
+   "width": 29,
+   "height": 34,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map metal 4 (4)",
+   "left": 686,
+   "top": 592,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map wreck 3 (4)",
+   "left": 828,
+   "top": 398,
+   "width": 36,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map metal 5 (4)",
+   "left": 883,
+   "top": 297,
+   "width": 22,
+   "height": 22,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map raider 1 (4)",
+   "left": 981,
+   "top": 503,
+   "width": 25,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map raider 2 (4)",
+   "left": 995,
+   "top": 493,
+   "width": 25,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map raider 3 (4)",
+   "left": 813,
+   "top": 576,
+   "width": 25,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map him (4)",
+   "left": 854,
+   "top": 308,
+   "width": 22,
+   "height": 26,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map north letter (4)",
+   "left": 949,
+   "top": 113,
+   "width": 22,
+   "height": 25,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map scale line (4)",
+   "left": 894,
+   "top": 790,
+   "width": 64,
+   "height": 17,
+   "shown": false
+  },
+  {
+   "group": "map on M/4 far, steady",
+   "name": "map scale text (4)",
+   "left": 964,
+   "top": 786,
+   "width": 69,
+   "height": 24,
+   "shown": false
+  },
+  {
+   "group": "map on M",
+   "name": "map ring",
+   "left": 552,
+   "top": 68,
+   "width": 819,
+   "height": 821,
+   "shown": true
+  }
+ ],
+ "3_open_pack.psd": [
+  {
+   "group": "background",
+   "name": "white day",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": true
+  },
+  {
+   "group": "background",
+   "name": "blizzard, drawn by UI",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": false
+  },
+  {
+   "group": "background",
+   "name": "night by a fire",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": false
+  },
+  {
+   "group": "background",
+   "name": "dark night",
+   "left": 0,
+   "top": 0,
+   "width": 1920,
+   "height": 1080,
+   "shown": false
+  },
+  {
+   "group": "item bar",
+   "name": "item bar steel",
+   "left": 579,
+   "top": 909,
+   "width": 764,
+   "height": 84,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 frame",
+   "left": 588,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 axe picture",
+   "left": 595,
+   "top": 918,
+   "width": 57,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 wear line",
+   "left": 594,
+   "top": 975,
+   "width": 57,
+   "height": 5,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 1, axe",
+   "name": "slot 1 key number",
+   "left": 590,
+   "top": 916,
+   "width": 20,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 frame",
+   "left": 663,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 match picture",
+   "left": 666,
+   "top": 932,
+   "width": 65,
+   "height": 39,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 count",
+   "left": 695,
+   "top": 957,
+   "width": 36,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 2, match",
+   "name": "slot 2 key number",
+   "left": 664,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 frame",
+   "left": 738,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 stick picture",
+   "left": 744,
+   "top": 920,
+   "width": 59,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 count",
+   "left": 770,
+   "top": 957,
+   "width": 36,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 3, stick",
+   "name": "slot 3 key number",
+   "left": 740,
+   "top": 916,
+   "width": 20,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 frame",
+   "left": 813,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 kindling picture",
+   "left": 817,
+   "top": 933,
+   "width": 63,
+   "height": 36,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 count",
+   "left": 845,
+   "top": 957,
+   "width": 37,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 4, kindling",
+   "name": "slot 4 key number",
+   "left": 814,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 frame",
+   "left": 888,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 cobble picture",
+   "left": 891,
+   "top": 925,
+   "width": 65,
+   "height": 53,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 count",
+   "left": 932,
+   "top": 957,
+   "width": 24,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 5, cobble",
+   "name": "slot 5 key number",
+   "left": 889,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 frame",
+   "left": 963,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 tin picture",
+   "left": 966,
+   "top": 928,
+   "width": 65,
+   "height": 47,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 count",
+   "left": 1008,
+   "top": 957,
+   "width": 23,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 6, tin",
+   "name": "slot 6 key number",
+   "left": 964,
+   "top": 916,
+   "width": 22,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 frame",
+   "left": 1038,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 flare picture",
+   "left": 1043,
+   "top": 920,
+   "width": 61,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 count",
+   "left": 1083,
+   "top": 957,
+   "width": 23,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 7, flare",
+   "name": "slot 7 key number",
+   "left": 1039,
+   "top": 916,
+   "width": 21,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 8, empty",
+   "name": "slot 8 frame",
+   "left": 1113,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 8, empty",
+   "name": "slot 8 key number",
+   "left": 1114,
+   "top": 916,
+   "width": 22,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 9, empty",
+   "name": "slot 9 frame",
+   "left": 1188,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 9, empty",
+   "name": "slot 9 key number",
+   "left": 1189,
+   "top": 916,
+   "width": 22,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 10, empty",
+   "name": "slot 10 frame",
+   "left": 1263,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "item bar/slot 10, empty",
+   "name": "slot 10 key number",
+   "left": 1263,
+   "top": 916,
+   "width": 23,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "item bar",
+   "name": "selection marker",
+   "left": 588,
+   "top": 915,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life bar metal",
+   "left": 40,
+   "top": 1016,
+   "width": 358,
+   "height": 24,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life bar slot",
+   "left": 49,
+   "top": 1022,
+   "width": 340,
+   "height": 12,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life red",
+   "left": 49,
+   "top": 1022,
+   "width": 272,
+   "height": 12,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "life slot shadow",
+   "left": 49,
+   "top": 1022,
+   "width": 340,
+   "height": 3,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "ice in the slot",
+   "left": 49,
+   "top": 1022,
+   "width": 184,
+   "height": 12,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "ice on the metal",
+   "left": 40,
+   "top": 1008,
+   "width": 205,
+   "height": 40,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "healing plus metal",
+   "left": 401,
+   "top": 1016,
+   "width": 26,
+   "height": 27,
+   "shown": true
+  },
+  {
+   "group": "life bar",
+   "name": "healing plus dark",
+   "left": 400,
+   "top": 1015,
+   "width": 26,
+   "height": 26,
+   "shown": false
+  },
+  {
+   "group": "life bar",
+   "name": "healing plus lit",
+   "left": 400,
+   "top": 1015,
+   "width": 26,
+   "height": 26,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector metal",
+   "left": 1816,
+   "top": 860,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector picture, waiting",
+   "left": 1820,
+   "top": 865,
+   "width": 47,
+   "height": 50,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector picture, ready",
+   "left": 1819,
+   "top": 865,
+   "width": 49,
+   "height": 51,
+   "shown": false
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector count tube",
+   "left": 1848,
+   "top": 890,
+   "width": 28,
+   "height": 30,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector",
+   "name": "injector count",
+   "left": 1853,
+   "top": 893,
+   "width": 18,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector/injector countdown",
+   "name": "injector clock metal",
+   "left": 1806,
+   "top": 829,
+   "width": 76,
+   "height": 31,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector/injector countdown",
+   "name": "injector clock tube",
+   "left": 1809,
+   "top": 832,
+   "width": 68,
+   "height": 23,
+   "shown": true
+  },
+  {
+   "group": "gun block/injector/injector countdown",
+   "name": "injector clock number",
+   "left": 1818,
+   "top": 831,
+   "width": 50,
+   "height": 23,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "gun metal",
+   "left": 1568,
+   "top": 936,
+   "width": 314,
+   "height": 107,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "gun picture well",
+   "left": 1580,
+   "top": 946,
+   "width": 172,
+   "height": 84,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rifle picture",
+   "left": 1583,
+   "top": 948,
+   "width": 168,
+   "height": 54,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "spare magazine picture",
+   "left": 1590,
+   "top": 997,
+   "width": 26,
+   "height": 34,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "spare magazine number",
+   "left": 1613,
+   "top": 997,
+   "width": 27,
+   "height": 35,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rounds tube",
+   "left": 1760,
+   "top": 946,
+   "width": 110,
+   "height": 84,
+   "shown": true
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rounds number 9, low",
+   "left": 1815,
+   "top": 954,
+   "width": 52,
+   "height": 65,
+   "shown": false
+  },
+  {
+   "group": "gun block/gun",
+   "name": "rounds number 32",
+   "left": 1774,
+   "top": 952,
+   "width": 92,
+   "height": 70,
+   "shown": true
+  },
+  {
+   "group": "pack",
+   "name": "pack metal",
+   "left": 763,
+   "top": 516,
+   "width": 395,
+   "height": 357,
+   "shown": true
+  },
+  {
+   "group": "pack",
+   "name": "pack title",
+   "left": 775,
+   "top": 526,
+   "width": 55,
+   "height": 34,
+   "shown": true
+  },
+  {
+   "group": "pack/place 1, stick",
+   "name": "place 1 frame",
+   "left": 775,
+   "top": 558,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 1, stick",
+   "name": "place 1 stick picture",
+   "left": 781,
+   "top": 563,
+   "width": 59,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "pack/place 1, stick",
+   "name": "place 1 count",
+   "left": 807,
+   "top": 600,
+   "width": 37,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "pack/place 2, kindling",
+   "name": "place 2 frame",
+   "left": 850,
+   "top": 558,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 2, kindling",
+   "name": "place 2 kindling picture",
+   "left": 854,
+   "top": 576,
+   "width": 63,
+   "height": 36,
+   "shown": true
+  },
+  {
+   "group": "pack/place 2, kindling",
+   "name": "place 2 count",
+   "left": 895,
+   "top": 600,
+   "width": 23,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "pack/place 3, flake",
+   "name": "place 3 frame",
+   "left": 925,
+   "top": 558,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 3, flake",
+   "name": "place 3 flake picture",
+   "left": 934,
+   "top": 563,
+   "width": 53,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "pack/place 3, flake",
+   "name": "place 3 count",
+   "left": 970,
+   "top": 600,
+   "width": 23,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "pack/place 4, cobble",
+   "name": "place 4 frame",
+   "left": 1000,
+   "top": 558,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 4, cobble",
+   "name": "place 4 cobble picture",
+   "left": 1003,
+   "top": 568,
+   "width": 65,
+   "height": 53,
+   "shown": true
+  },
+  {
+   "group": "pack/place 4, cobble",
+   "name": "place 4 count",
+   "left": 1045,
+   "top": 600,
+   "width": 23,
+   "height": 28,
+   "shown": true
+  },
+  {
+   "group": "pack/place 5, coat",
+   "name": "place 5 frame",
+   "left": 1075,
+   "top": 558,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 5, coat",
+   "name": "place 5 coat picture",
+   "left": 1078,
+   "top": 563,
+   "width": 64,
+   "height": 63,
+   "shown": true
+  },
+  {
+   "group": "pack/place 6, empty",
+   "name": "place 6 frame",
+   "left": 775,
+   "top": 633,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 7, empty",
+   "name": "place 7 frame",
+   "left": 850,
+   "top": 633,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 8, empty",
+   "name": "place 8 frame",
+   "left": 925,
+   "top": 633,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 9, empty",
+   "name": "place 9 frame",
+   "left": 1000,
+   "top": 633,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 10, empty",
+   "name": "place 10 frame",
+   "left": 1075,
+   "top": 633,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 11, empty",
+   "name": "place 11 frame",
+   "left": 775,
+   "top": 708,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 12, empty",
+   "name": "place 12 frame",
+   "left": 850,
+   "top": 708,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 13, empty",
+   "name": "place 13 frame",
+   "left": 925,
+   "top": 708,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 14, empty",
+   "name": "place 14 frame",
+   "left": 1000,
+   "top": 708,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 15, empty",
+   "name": "place 15 frame",
+   "left": 1075,
+   "top": 708,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 16, empty",
+   "name": "place 16 frame",
+   "left": 775,
+   "top": 783,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 17, empty",
+   "name": "place 17 frame",
+   "left": 850,
+   "top": 783,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 18, empty",
+   "name": "place 18 frame",
+   "left": 925,
+   "top": 783,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 19, empty",
+   "name": "place 19 frame",
+   "left": 1000,
+   "top": 783,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "pack/place 20, empty",
+   "name": "place 20 frame",
+   "left": 1075,
+   "top": 783,
+   "width": 69,
+   "height": 69,
+   "shown": true
+  },
+  {
+   "group": "made by hand",
+   "name": "by hand metal",
+   "left": 1179,
+   "top": 687,
+   "width": 407,
+   "height": 186,
+   "shown": true
+  },
+  {
+   "group": "made by hand",
+   "name": "by hand title",
+   "left": 1191,
+   "top": 695,
+   "width": 88,
+   "height": 33,
+   "shown": true
+  },
+  {
+   "group": "made by hand/make axe",
+   "name": "make axe frame",
+   "left": 1195,
+   "top": 729,
+   "width": 373,
+   "height": 60,
+   "shown": true
+  },
+  {
+   "group": "made by hand/make axe",
+   "name": "make axe picture",
+   "left": 1203,
+   "top": 732,
+   "width": 52,
+   "height": 58,
+   "shown": true
+  },
+  {
+   "group": "made by hand/make axe",
+   "name": "make axe word",
+   "left": 1262,
+   "top": 749,
+   "width": 48,
+   "height": 25,
+   "shown": true
+  },
+  {
+   "group": "made by hand/make bench",
+   "name": "make bench frame",
+   "left": 1195,
+   "top": 795,
+   "width": 373,
+   "height": 60,
+   "shown": true
+  },
+  {
+   "group": "made by hand/make bench",
+   "name": "make bench picture",
+   "left": 1200,
+   "top": 797,
+   "width": 58,
+   "height": 60,
+   "shown": true
+  },
+  {
+   "group": "made by hand/make bench",
+   "name": "make bench word",
+   "left": 1263,
+   "top": 809,
+   "width": 73,
+   "height": 31,
+   "shown": true
+  },
+  {
+   "group": "state list",
+   "name": "state list metal",
+   "left": 40,
+   "top": 516,
+   "width": 567,
+   "height": 267,
+   "shown": true
+  },
+  {
+   "group": "state list/fed row",
+   "name": "fed metal",
+   "left": 54,
+   "top": 528,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "state list/fed row",
+   "name": "fed picture",
+   "left": 64,
+   "top": 537,
+   "width": 44,
+   "height": 47,
+   "shown": true
+  },
+  {
+   "group": "state list/fed row",
+   "name": "fed name",
+   "left": 127,
+   "top": 528,
+   "width": 99,
+   "height": 32,
+   "shown": true
+  },
+  {
+   "group": "state list/fed row",
+   "name": "fed clock tube",
+   "left": 505,
+   "top": 529,
+   "width": 84,
+   "height": 32,
+   "shown": true
+  },
+  {
+   "group": "state list/fed row",
+   "name": "fed clock number",
+   "left": 517,
+   "top": 531,
+   "width": 58,
+   "height": 27,
+   "shown": true
+  },
+  {
+   "group": "state list/fed row",
+   "name": "fed line",
+   "left": 126,
+   "top": 560,
+   "width": 443,
+   "height": 34,
+   "shown": true
+  },
+  {
+   "group": "state list/heated row",
+   "name": "heated metal",
+   "left": 54,
+   "top": 616,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "state list/heated row",
+   "name": "heated picture",
+   "left": 68,
+   "top": 625,
+   "width": 38,
+   "height": 47,
+   "shown": true
+  },
+  {
+   "group": "state list/heated row",
+   "name": "heated name",
+   "left": 126,
+   "top": 616,
+   "width": 91,
+   "height": 32,
+   "shown": true
+  },
+  {
+   "group": "state list/heated row",
+   "name": "heated line",
+   "left": 126,
+   "top": 648,
+   "width": 383,
+   "height": 33,
+   "shown": true
+  },
+  {
+   "group": "state list/sheltered row",
+   "name": "sheltered metal",
+   "left": 54,
+   "top": 704,
+   "width": 66,
+   "height": 67,
+   "shown": true
+  },
+  {
+   "group": "state list/sheltered row",
+   "name": "sheltered picture",
+   "left": 63,
+   "top": 715,
+   "width": 46,
+   "height": 43,
+   "shown": true
+  },
+  {
+   "group": "state list/sheltered row",
+   "name": "sheltered name",
+   "left": 125,
+   "top": 704,
+   "width": 121,
+   "height": 32,
+   "shown": true
+  },
+  {
+   "group": "state list/sheltered row",
+   "name": "sheltered line",
+   "left": 126,
+   "top": 736,
+   "width": 374,
+   "height": 33,
+   "shown": true
+  }
+ ]
+}
