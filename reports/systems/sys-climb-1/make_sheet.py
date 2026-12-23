@@ -28,16 +28,16 @@ T(56,t+20,"He sees the ropes from far,",27,INK); T(56,t+54,"on a wall he cannot 
 y=t+540
 H1("The first cliff, bare hands")
 y=P(40,y,"Stamina for the whole 25 m. The full width is 100.",27,1000,DIM)+10
-for n,v,c in (("Today",13,GREY),("My pick",25,WARM),("My pick, pack over 500",50,WARM),("My pick, worst storm",39,WARM),("Over 500 and storm",78,RED)):
+for n,v,c in (("Today",13,GREY),("My pick",25,WARM),("My pick, pack over 500",50,WARM),("My pick, blizzard",36,WARM),("Over 500 and blizzard",72,RED)):
     T(40,y+4,n,27,INK,True); R(400,y+6,980,y+40,(44,52,62),5); R(400,y+6,400+5.8*v,y+40,c,5); T(400+5.8*v+12,y+5,str(v),27,INK,True); y+=52
-y=P(40,y+4,"Rested, he always makes it. Tired or loaded, he stops on a shelf.",28,1000)+26
+y=P(40,y+4,"Rested, he always makes it. Tired, he rests on a shelf. Over 500, rest gives nothing back: he starts with enough, or puts things down.",28,1000)+26
 H1("What the gear changes")
 R(30,y,1050,y+272,TILE); T(430,y+12,"Bare hands",27,DIM,True); T(740,y+12,"With gear",27,COLD,True)
 for i,(a,b_,c) in enumerate((("Where he can climb","each 450 m","anywhere"),("The easy way costs","25","13"),("A steep wall of 6 m","cannot","35 to 48"),("Chased","finds a way up","up the nearest wall"),("The second cliff","cannot","yes, light"))):
     T(56,y+54+i*42,a,27,INK,True); T(430,y+54+i*42,b_,27); T(740,y+54+i*42,c,27,COLD,True)
-y+=292; y=P(40,y,"Light means a pack up to 500. Over that he only just makes it. In a storm he falls.",27,1000,DIM)+26
+y+=292; y=P(40,y,"Light means a pack up to 500. Over that he falls on the second cliff, in any weather, because rest gives nothing back.",27,1000,DIM)+26
 H1("The gear")
-bl(("Two ice axes, boot spikes and gloves, on a dead climber.","He puts it on and climbs that wall at once.","Three places, on different sides of home. All reached by hand.","A niche out of the wind, with a little dry wood for a fire."),COLD); y+=20
+bl(("Two ice axes, boot spikes and gloves, on a dead climber.","He puts it on and climbs that wall at once.","Three places, on different sides of home. Not placed yet.","A niche out of the wind, with a little dry wood for a fire."),COLD); y+=20
 H1("How long his warmth lasts up there")
 y=P(40,y,"A calm day, in made clothes, without a fire.",27,1000,DIM)+10
 R(30,y,1050,y+186,TILE)
@@ -47,9 +47,9 @@ for i,(n,v) in enumerate((("Top of the first cliff",("no hurry","5 min","no hurr
     for x,s in zip((520,700,880),v): T(x,y+52+i*42,s,27,RED if s in("2 min","3 min") else INK)
 y+=212
 H1("Safe on top?")
-y=P(40,y,"Machines climb 1.5 m. So my rule: a machine that cannot reach him for 15 seconds stops standing in his fire. It hides, goes round by a gate, or breaks his buildings.",28,1000)+26
+y=P(40,y,"Machines climb 1.5 m. So my rule: a machine that cannot reach him for 15 seconds stops standing in his fire. It hides, goes round by a gate, or breaks his buildings. You liked high ground on 20 December, so this stays switched off until you say yes.",28,1000)+26
 H1("To decide")
-for q,a in (("1. Should the first cliff cost a quarter of his stamina, not an eighth?","My pick: yes. Tired or loaded, he must plan."),("2. Does he find the gear on a dead climber under the second cliff, and use it at once?","My pick: yes. The other way: carry a part home and build it at the bench."),("3. Should machines that cannot reach him leave, and not stand and die?","My pick: yes. Else every cliff top is a free win.")):
+for q,a in (("1. Should the first cliff cost a quarter of his stamina, not an eighth?","My pick: yes. Tired or loaded, he must plan first."),("2. Does he find the gear on a dead climber under the second cliff, and use it at once?","My pick: yes. The other way: carry a part home and build it at the bench."),("3. Should machines that cannot reach him leave, and not stand and die?","My pick: yes. Else every cliff top is a free win. High ground still wins time. To keep it as it is, say no.")):
     y=P(40,y,q,30,1000,INK,True)+2; y=P(40,y,a,28,1000,WARM)+16
 y=P(40,y+4,"Sums from the game's settings and Coder 6's climbing test. Not played.",24,1000,DIM)+20
 assert y<4600; im=im.crop((0,0,W*S,int(y)*S)).resize((W,int(y)),Image.LANCZOS); im.save("SYS-CLIMB-1_sheet.png"); print(im.size)

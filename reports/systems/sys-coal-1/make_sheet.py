@@ -11,8 +11,8 @@ def logs(x,y): [ (R(x+a,y+b,x+a+74,y+b+18,WOOD,8), E(x+a+58,y+b,x+a+76,y+b+18,(2
 def lumps(x,y,n=5): [G([(x+i*26+a,y+b) for a,b in ((0,12),(8,0),(20,2),(24,14),(14,22),(3,20))],(84,90,98)) for i in range(n)]
 T(40,26,"Coal at home",52,INK,True)
 y=P(40,96,"A proposal. Coal keeps the fire alive. Wood keeps him warm.",29,1000,DIM)+14
-R(30,y,1050,y+222,TILE); T(56,y+12,"The weak points",32,RED,True); y+=62
-bl(("The night feeding is already gone in the game: logs burn too long.","Coal only means something if logs burn shorter.","Shorter logs cost more wood: about 4 a night.","With coal, one mistake at night no longer hurts him."),RED,27,60)
+R(30,y,1050,y+336,TILE); T(56,y+12,"The weak points",32,RED,True); y+=62
+bl(("The night feeding is already gone in the game: logs burn too long.","Coal only means something if logs burn shorter.","Shorter logs take back a part of your wish of 17 December: wood lasts three times longer.","The card you approved showed a heater that burns until morning. This does less.","With coal, one mistake at night no longer hurts him."),RED,27,60)
 y+=28; H1("How long wood burns")
 y=P(40,y,"In shelter. The blue line is one whole night, 10 minutes.",27,1000,DIM)+12
 top=y
@@ -42,7 +42,7 @@ y=yy+290
 H1("Why not a heater that burns until morning?")
 bl(("Anything with full heat for over 10 minutes ends the feeding.","On coal, the turret needs no refill at night.","So the fire is the last thing he must get up for.","Later, a machine at home may do the feeding."),COLD); y+=22
 H1("To decide")
-for q,a in (("1. Should a log burn 7 minutes, so he feeds the fire once in the night?","My pick: yes. Today a load laid at dusk still burns the next night."),("2. Does coal only hold the fire, with wood still needed for warmth?","My pick: yes. It forgives one mistake.")):
+for q,a in (("1. Should a log burn 7 minutes, so he feeds the fire once in the night?","My pick: yes. It takes back your three times longer, for logs only. Sticks keep it. Today a load laid at dusk still burns the next night."),("2. Does coal only hold the fire, with wood still needed for warmth?","My pick: yes. It is less than the heater on the card you approved. It forgives one mistake and keeps the feeding.")):
     y=P(40,y,q,30,1000,INK,True)+2; y=P(40,y,a,28,1000,WARM)+16
 y=P(40,y+4,"Sums from the game's own fire and cold rules, in a closed hut and made clothes. No wind or blizzard counted. Not played.",24,1000,DIM)+20
 assert y<4200; im=im.crop((0,0,W*S,int(y)*S)).resize((W,int(y)),Image.LANCZOS); im.save("SYS-COAL-1_sheet.png"); print(im.size)

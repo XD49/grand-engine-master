@@ -4,10 +4,10 @@
 import math
 FL=1-math.sqrt(.15); NIGHT=10.0; K=.104; HX=1.5; GOOD=17; BED=4; CLOTH=6
 def life(cm,lifeS=120,pow_=1.6,mul=3,speed=3): return lifeS*cm**pow_/speed*mul/60
-def show(nm,**k):
+def show(nm,cap=1e9,**k):
     print(nm)
     for n,cm in (("wreck piece",1.8),("stick",2.0),("log",10.2),("round",25)):
-        L=life(cm,**k); print("  %-12s flames %.1f min in shelter, %.1f in 6 m/s wind, embers %.1f more"%(n,L*FL,L*FL/2.5,L*.3))
+        L=min(life(cm,**k),cap/FL); print("  %-12s flames %.1f min in shelter, %.1f in 6 m/s wind, embers %.1f more"%(n,L*FL,L*FL/2.5,L*.3))
 def air(t): return -4-10*(1-(1-t/NIGHT)**3)      # dusk -4, end of night -14, the code's curve
 def night(fed,burn,coal,cloth=CLOTH):               # fed = minutes he feeds; returns lowest warmth, health at dawn, minute the warmth is empty
     w=h=100.0; t=0; dt=1/60; low=100; e=dead=None
@@ -24,7 +24,8 @@ def night(fed,burn,coal,cloth=CLOTH):               # fed = minutes he feeds; re
         t+=dt
     return "lowest warmth %.0f, health at dawn %.0f, warmth empty at %s"%(low,h,e)
 if __name__=="__main__":
-    show("IN THE GAME NOW"); show("MY PROPOSAL (lifeS 234, pow 0.46)",lifeS=234,pow_=.46)
+    show("IN THE GAME NOW"); show("MY PROPOSAL: no piece flames over 7 min (only the burning away, heat as today)",cap=7); show("WITHOUT THE x3 OF 17 DEC",mul=1)
+    print("unchanged up to %.1f cm"%((7/FL/life(1))**(1/1.6)))
     b=7.0
     for nm,f in (("both feedings",(0,b)),("second one missed",(0,)),("second one 1 min late",(0,b+1)),("both missed",())):
         for c in (0,1): print("%-22s %-5s"%(nm,"coal" if c else "wood"),night(f,b,c), "| no clothes:",night(f,b,c,0))
