@@ -85,7 +85,7 @@ No rule asks what a thing is. It only asks what reaches it.
 
 **Cost: medium.** No new physics: it is a sum per patch. Break and hole change the ice numbers the game already saves. New: the crack picture and sound, telling machines the way is gone, and growing ice back by the hours he was away. Co-op: the host decides every break.
 
-**First version to try:** one pond with three thicknesses and one camp fire. He walks it empty, then with a full pack, then leads 20 machines over it.
+**First version to try:** one pond with three thicknesses and one camp fire. He walks it empty, then with a full pack, then leads 20 machines over it. Section 7a gives the full size.
 
 ## 4. Water
 
@@ -128,7 +128,7 @@ No rule asks what a thing is. It only asks what reaches it.
 
 **Cost: small for 1-3, medium for 4.** Floating logs need new movement code, because wood today only knows slopes and snow. A log in the river must be saved where it stops. Co-op: the host moves the logs.
 
-**First version to try:** the same pond, plus 30 m of open river. He falls in with a fire 40 m away, then without one.
+**First version to try:** the same pond, plus 30 m of open river. He falls in with a fire 40 m away. It is one playground with the ice (section 7a).
 
 ## 5. Falling stone
 
@@ -214,22 +214,69 @@ So with the warning he has about five seconds. That is enough to run sideways, a
 
 ## 7. Build order
 
-The order of the four is decided. This is the order inside it.
+The director decided the order of the four (12-23): ice and water, falling stone, oil. This is the order inside it.
 
 | | Step | Why here | Size |
 |---|---|---|---|
 | 1 | Ice warns and breaks; pond edge 6 cm | Its numbers and saves exist. It gives a fear and a trick at once | Medium |
 | 2 | Water stops small machines | Without it, broken ice does nothing in a fight | Small |
 | 3 | Fire, blast and axe open ice; the hole freezes over | Turns ice from a hazard into a tool | Medium |
-| 4 | One stone rolls | Shows if it feels heavy, before anything is built on it | Medium |
-| 5 | A ledge of stones, started by a blast, then saved | Only if step 4 is liked | Large |
-| 6 | River current that carries logs | A hauling gift. Nothing waits for it | Medium |
+| 4 | River current that pushes and carries logs | Finishes water. It changes where he can wade | Medium |
+| 5 | One stone rolls | Shows if it feels heavy, before anything is built on it | Medium |
+| 6 | A ledge of stones, started by a blast, then saved | Only if step 5 is liked | Large |
 | 7 | Oil runs and joins, in a channel | Last, as decided | Medium |
 | 8 | Fire hurts machines; oil on ice and water | Needs steps 3 and 7 | Medium |
 
-Step 6 sits after stone, because the ice steps already give water its job. It can move up if hauling gets dull.
+**Stop rule:** steps 1-3 go to him as one play. If leading machines onto the ice is not fun there, the ledge of stones (step 6) should wait.
 
-**Stop rule:** steps 1-3 go to him as one play. If leading machines onto the ice is not fun there, step 5 should wait.
+## 7a. The first playground: ice and water
+
+It covers steps 1, 2 and 3. The river current (step 4) comes in a second round, so he does not wait for it.
+
+**Cons**
+- **It is three steps in one play, so it is a medium job, not a quick try.** Step 1 alone would only show him a new way to get hurt.
+- **Vehicles are not built.** A grey block with the sled's or the crawler's weight stands in for them. It shows the ice, not the driving.
+- **It cannot show a long river road.** That needs the one world.
+
+**The pad: 120 x 80 m, flat, with the same player, pack, fire, swarm and settings as the one world**
+
+| Place | Size | Why this size |
+|---|---|---|
+| Pond | 40 x 30 m, 6 cm at the edge, 30 cm in the middle, 0.9 m deep | A walk of at most 27 s. Room to lead 20 machines |
+| River mouth on the pond | Open water 0.9 m deep, then ice that thickens over 25 m | The one place where he can fall in deep |
+| River | 120 m long, 12 m wide. Half has 15 cm ice, half is open | The road, the moat and the machine trap |
+| Camp fire | 40 m from the river mouth | A walk of at most 27 s, out of the 89 s he has |
+| Weight blocks | 120 and 4,000 | Sled and crawler |
+
+**What gets built**
+
+| | Piece | Size | Needed for the first play? |
+|---|---|---|---|
+| a | Weight on a patch, against ice thickness | Small | Yes |
+| b | Crack lines and three sounds: creak, crack, break | Medium | Yes. Without it the ice is unfair |
+| c | A hole opens, he and any body drop in, wet starts | Small | Yes |
+| d | Machines step on ice, fall in, go dark. The swarm sees the new hole | Medium | Yes. It is the test of the fun |
+| e | Launcher blast and axe open ice | Small | Yes |
+| f | A fire thins the ice under it | Small | Yes |
+| g | The hole freezes over, with a button to skip a night | Small | Can wait |
+| h | Holes kept in the save | Small | Can wait. The save already has a place for ice changes |
+
+If it must be smaller, cut g and h first, then f. Never cut b or d.
+
+**Sliders on the panel:** ice strength, edge thickness, seconds from crack to break, size of a patch, weight of his full pack, how cold wet feels.
+
+**What he does**
+1. He crosses the pond with an empty pack, then with a full one.
+2. He falls in at the river mouth and runs for the fire.
+3. He leads 20 machines over the river ice.
+4. He blows the ice open behind him and shoots across the gap.
+
+**It passes when**
+- He can say why the ice broke, every time.
+- He had time to step back, and sometimes did not.
+- He leads the machines onto the ice a second time without being asked.
+
+The bot checks only for bugs: nobody stuck under the ice, no machine walking on open water, and the frame time with 20 machines on cracking ice.
 
 ## 8. Questions for the director
 

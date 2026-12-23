@@ -61,7 +61,21 @@ y+=258
 y=rows(y,(("Too little","A 3 litre can makes a 3 m line. 10 litres make 10 m."),("Burns","50 seconds."),("His use","A trap lit when they stand in it. On a pond it burns them, then drops them through.")))
 # ORDER
 y+=26; T(40,y,"Build in this order",38,WARM,True); y+=56
-for i,t in enumerate(("Ice warns and breaks","Water stops small machines","Fire and blasts open ice. He plays these three together","One stone rolls. Does it feel heavy?","A ledge of stones, started by a blast","A river that carries logs","Oil that runs and joins","Fire hurts machines. Oil on ice and water")): T(48,y,str(i+1),28,WARM,True); y=P(90,y,t,28,940)+6
+for i,t in enumerate(("Ice warns and breaks","Water stops small machines","Fire and blasts open ice. He plays these three together","A river that pushes, and carries logs","One stone rolls. Does it feel heavy?","A ledge of stones, started by a blast","Oil that runs and joins","Fire hurts machines. Oil on ice and water")): T(48,y,str(i+1),28,WARM,True); y=P(90,y,t,28,940)+6
+y+=24; T(40,y,"First playground: ice and water",38,COLD,True); y+=56
+y=P(48,y,"Steps 1 to 3 in one play. A medium job. Grey blocks stand in for the sled and the crawler.",28,980)+14
+R(30,y,1050,y+560,SNOW); k=8; X=lambda m:60+m*k; Y=lambda m:y+30+m*6.6
+DK=(30,40,48)
+R(X(0),Y(58),X(60),Y(70),ICE,8); R(X(60),Y(58),X(118),Y(70),WATER,8)
+E(X(20),Y(8),X(66),Y(42),ICE); E(X(28),Y(14),X(58),Y(36),(112,164,196))
+G([(X(60),Y(58)),(X(70),Y(58)),(X(63),Y(29)),(X(54),Y(33))],WATER)
+T(X(32),Y(18),"Pond 40 x 30 m",25,DK,True); T(X(34),Y(24),"30 cm thick",23,DK); T(X(3),Y(8),"edge 6 cm",25,DK,True)
+T(X(71),Y(42),"river mouth: he falls in here",25,DK,True)
+T(X(3),Y(61),"River ice 15 cm: lead 20 machines here",25,DK,True); T(X(84),Y(61),"open water",25,INK,True)
+flame(X(100),Y(24),1); L([(X(96),Y(24)),(X(68),Y(38))],4,(190,90,30)); T(X(84),Y(9),"fire, 40 m away",25,DK,True)
+[bot(X(8+m*4),Y(56)) for m in range(5)]
+y+=580
+y=rows(y,(("It passes if","he knows why the ice broke, and he leads machines onto it again without being asked."),("Can wait","Freezing over and saving the holes. The river's push comes in the second round.")))
 y+=24; T(40,y,"Questions",38,WARM,True); y+=56
 for i,(q,a) in enumerate((("Does breaking through the ice kill him?","No. He climbs out soaked and races for a fire."),("Does water kill the small machines?","Yes. It only slows a breaker."),("Do fallen stones stay for good?","Yes. The map always leaves another way."),("Can a rock fall kill him?","Only if he is already hurt. A big stone takes 60 of 100."),("Is the oil can 10 litres, not 3?","Yes. Then it is a load in his arms."))):
     y=P(48,y,f"{i+1}. {q}",29,980,INK,True)+2; y=P(84,y,"My answer: "+a,28,940,COLD)+14
