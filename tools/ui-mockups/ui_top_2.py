@@ -685,13 +685,37 @@ SHOTS = [('day', 'white_day', ST[1], -8, (40, 1, 1), ('fire',), ['fed'], 'search
          ('night', 'night', ST[3], -18, (180, 3, 1), ('wet',), ['load', 'tired', 'oil', 'fed'], 'wanted 100, wet, wind from behind'), ('nbliz', 'night_blizzard', ST[4], -34, (60, 4, 1), (), ['frost', 'tired', 'fed'], 'hiding, it falls: 35')]
 
 
+STILL = 'Mock-up. The world under the UI is an old grey-box still with the old body'
+FORCED = dict(day=STILL + '.\nThe UI is drawn on it.', night=STILL + '.\nThe UI is drawn on it.',
+              dusk=STILL + ',\ndarkened by hand to look like dusk. The UI is drawn on it.', nbliz=STILL + ',\ndarkened by hand, with drawn snow. The UI is drawn on it.')
+
+
+def forced(im, s):
+    """what is not real is written on the still itself, in the empty part of the sky"""
+    d = ImageDraw.Draw(im, 'RGBA')
+    b = d.multiline_textbbox((24, 24), FORCED[s], font=N.F(22))
+    d.rectangle([b[0] - 10, b[1] - 8, b[2] + 10, b[3] + 8], fill=(14, 15, 18, 215))
+    d.multiline_text((24, 24), FORCED[s], font=N.F(22), fill=(226, 230, 234))
+
+
+def stamina(im, x, y, v, light):
+    """the approved glass by his hands (option B), Art's own pieces. x = the middle of the glass, y = its upper end"""
+    A3.whole(im, 'stamina_hand', x - 10, y - 10, light)
+    A3.liquid(im, 'liquid_hand' + '_low' * (v < .25), x - 4.8, y, light, v, 138, True)
+    A3.whole(im, 'glass_hand', x - 7, y, light)
+
+
 def screens():
     rows = []
     for i, (s, f, st, v, w, why, r, t) in enumerate(SHOTS):
         im = scene(s, 'E', st, 'A', v, w, why, r)
+        if 'tired' in r:                                # out of breath: the approved stamina glass is nearly empty
+            stamina(im, *((948, 690) if s == 'night' else (948, 660)), .10, SC[s])
+        crop = im.copy()
+        forced(im, s)
         im.save(f'{OUT}/screen_{i + 1}_{f}.png')
-        rows += [(f'{NAMES[s]}: {t}', im.resize((PW, 607), LS), []), ('The top, true size', im.crop((420, 0, 1500, 250)), []), ('The corner, true size', im.crop((0, 885, 1080, 1080)), [])]
-    N.sheet('5_my_pick_in_four_lights', 'My pick on the whole screen, in four lights', 'Weather A, halo 5, and the short row. The approved parts are not changed. Dusk and the night blizzard are my own darkening of older stills.', rows, [])
+        rows += [(f'{NAMES[s]}: {t}', im.resize((PW, 607), LS), []), ('The top, true size', crop.crop((420, 0, 1500, 250)), []), ('The corner, true size', crop.crop((0, 885, 1080, 1080)), [])]
+    N.sheet('5_my_pick_in_four_lights', 'My pick on the whole screen, in four lights', 'Weather A, halo 5, and the short row. The approved parts are not changed. The world is old grey-box stills with the old body. Dusk and the night blizzard are darkened by hand.', rows, [])
 
 
 def grid():

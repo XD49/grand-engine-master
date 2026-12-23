@@ -20,7 +20,8 @@ Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.
 - The ring is dark and stands in the sky, where the Watcher's light will be.
 - He must learn that the bottom of the ring means "behind me".
 - The ring and the halo are two circles close together. One is wind, the other is the Watcher.
-- The halo shows him a piece of the Watcher before he has climbed to see it.
+- **The halo is a level gauge for wanted.** The older decision has only a small plain mark, as a fallback after the beam, the scouts and the sound. A yes to the halo replaces that.
+- The halo shows him a piece of the Watcher before he has climbed to see it. The older decision shows only the beam at first. That needs your yes.
 - The halo does not say where the Watcher stands. Only eye 3 does.
 - On a white day the halo is weak while he hides.
 - "Heated" and "sheltered" leave the approved row. That needs your yes.
@@ -54,7 +55,9 @@ Whole screens at true size: [day](screen_1_white_day.png), [dusk](screen_2_dusk.
 
 - The ring (A) and the arrow dish (D) are modelled and rendered by me, with Art's metal and light. Art has not seen them.
 - The cloth, the blowing snow, all light and all frost are drawn.
-- Dusk and the night blizzard are older stills that I darkened.
+- The world under the UI is old grey-box stills with the old body and the flat hull. It is not today's game.
+- Dusk and the night blizzard are such stills, darkened by hand. Each single screen now says this on the picture.
+- The stamina glass (option B, approved) is on the two "out of breath" screens, nearly empty. It is Art's own piece. It was approved for climbing; here he stands, so its place is an example.
 - How much the world dims while it sees you is my guess.
 - What oil does, and its time, are my guess.
 - Nothing has been seen moving, and nothing has been tried in the game.
