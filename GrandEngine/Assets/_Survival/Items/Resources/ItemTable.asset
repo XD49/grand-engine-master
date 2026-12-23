@@ -334,3 +334,25 @@ MonoBehaviour:
     seen: A sharp dark chip
     gives: 'Struck off an edge rock with a cobble; the axe''s blade'
     note: 'LOOP (12-17): never placed by the land (all densities 0); only laid by Q from the inventory'
+  - id: machine_scrap
+    thing: Machine scrap
+    subs: 
+    place: 0
+    minM: 0
+    maxM: 0
+    maxSlopeDeg: 0
+    perHa: 0
+    perBankM: 0
+    perTree: 0
+    tree: 0
+    patch: {x: 1, y: 1}
+    patchR: 0
+    spacingM: 0
+    beat: 0
+    shape: 0
+    size: {x: 0.22, y: 0.05, z: 0.14}
+    grey: 0.3
+    carry: 1
+    seen: Dropped by a broken raider
+    gives: Nothing yet
+    note: 'RAID-FIX-1 (12-23): never placed by the land (all densities 0); SwarmLife drops it. Not the soldiers'' cloth (scrap)'
