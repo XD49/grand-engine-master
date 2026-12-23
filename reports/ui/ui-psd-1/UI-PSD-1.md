@@ -4,7 +4,7 @@
 - **There was a dialog in Photoshop that I could not read.** All three files opened in Photoshop 2026 on this PC, and it showed my group names. After the third file a dialog box was open. I could not see it, because nobody was there to allow me to look. It may be a warning about the file or an ordinary Photoshop message.
 - **I have not saved a file from Photoshop.** The script that reads his changes is tested on a copy I edited in code, not on a file Photoshop saved.
 - **The metal is still the drawn one he called cheap.** Art has since rendered the same parts in 3D (`reports/art/art-hud-1`). That metal is not in these files.
-- **The item bar is at the UI-FRAME-1 place, 89 px above the bottom edge.** His later word is flush to the bottom. In the file, move the group `item bar` down 89 px.
+- **The item bar is at the UI-FRAME-1 place, 90 px above the bottom edge.** His later word is flush to the bottom. In the file, move the group `item bar` down 90 px.
 - **The parts are lit for the white day.** On the other three backgrounds they look too bright, because the game dims them there.
 - **Text is a picture.** He can move and scale it, but not type in it.
 - **Making a part bigger makes it soft.** Every part is at true screen size. Large changes need a new drawing.
