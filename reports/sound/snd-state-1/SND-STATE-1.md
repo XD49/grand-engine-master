@@ -3,7 +3,7 @@
 Sound Designer, 24 Dec 2026. For the director, the Checker and the coders. Rules from `SYS-STATE-1.md`.
 16 clips and 1 demo in `ArtSource/Sound/snd_state_1/`.
 
-**Hear this first:** `demo_states.wav` (43 s). The five bad states play in a blizzard. Then the wind drops and the three good ones play.
+**Hear this first:** `demo_states.wav` (42 s). The five bad states play in a blizzard. Then the wind drops and the three good ones play.
 
 ## Cons first
 
@@ -13,8 +13,9 @@ Sound Designer, 24 Dec 2026. For the director, the Checker and the coders. Rules
 4. **Teeth and the frost crackle are thin and high.** They cut through wind, but may sound small on big speakers.
 5. **Heavy is the busiest cue.** Leather, metal and a grunt in 1.2 s. If he carries no metal, the rattle is a lie.
 6. **Oiled may sound like mud.** I found no recording of thick oil on clothes. It is mud and wet squelch, slowed down.
-7. **`state_wet_off` and `state_fed_off` disappear in a blizzard.** That is on purpose: nothing is dangerous then.
-8. **A few things already have a sound.** Diving into snow, wading and eating do. These cues sit on top of them.
+7. **`state_wet_off`, `state_fed_off` and `state_fed_on` get lost in a blizzard.** That is on purpose: nothing is dangerous then.
+8. **Cold and hot food share one sound.** The two have different effects and signs, but he hears no difference.
+9. **A few things already have a sound.** Diving into snow, wading and eating do. These cues sit on top of them.
 
 ## The clips
 
@@ -43,7 +44,7 @@ All are one-shots, mono, 44.1 kHz.
 
 ## Do they cut through a blizzard?
 
-Decibels over the blizzard bed at 0.5, in four ranges of pitch (Hz). Loudest 0.4 s of each clip. Good states are measured at 0.6, all others at 1.0.
+Decibels over the blizzard bed at 0.5, in four ranges of pitch (Hz). Loudest 0.4 s of each clip. Good states are measured at 0.6, all others at 1.0. The "off" cues of the bad states play at 0.7 or 0.8, so in the game they are 2 to 3 dB lower than here.
 
 | Clip | 60-200 | 200-600 | 600-2k | 2-8k |
 |---|---|---|---|---|
@@ -71,16 +72,30 @@ Decibels over the blizzard bed at 0.5, in four ranges of pitch (Hz). Loudest 0.4
 
 `Sfx.Play("state_<name>_on")` and `Sfx.Play("state_<name>_off")` from the one list of states. Play them at his body.
 
+**Two code changes are needed first.** Read in `Sfx.cs` on `survival/one-1`:
+- A way to play without pitch change. `Sfx.Shot` always changes pitch by up to 6%. Needed for rule 7.
+- A way to stop a one-shot. `shiver` is one, and `Sfx` cannot stop it. Needed for rule 9.
+
+**Four groups.** "Bad news" cues warn. "Good news" cues relieve.
+
+| Group | Cues |
+|---|---|
+| Danger | burning on, frostbite on, oiled on, heavy on, wet on |
+| Danger over | burning off, frostbite off, oiled off, heavy off, wet off |
+| Comfort | fed on, heated on, sheltered on |
+| Comfort over | fed off, heated off, sheltered off |
+
 1. **Never the same clip twice within 8 s.** For sheltered and heated, 20 s.
-2. **Wait before a good cue.** Play sheltered or heated only after the state has held for 1 s. Walking past a rock should be silent.
-3. **One bad cue at a time.** If two come on together, play the higher one in the list. Play the next 0.6 s later.
-4. **Good cues wait.** No good cue within 2 s of a bad one, or in a fight. Skip it, do not queue it.
-5. **Loading a save and dying play nothing.**
-6. **No pitch change on burning, frostbite, heavy, fed and heated.** They have a voice in them. `Sfx` changes pitch by 6%.
-7. **Burning needs a loop under it.** Use `fire_small_loop` at 0.5 on his body for as long as he burns.
-8. **Frostbite:** stop `shiver` for 1.5 s when `state_frostbite_on` plays. Both are teeth and cloth.
-9. **Wet:** after `ice_break` or `splash_big`, delay `state_wet_on` until he climbs out.
-10. **Another player's states:** play the bad ones only, at that body.
+2. **Wait before comfort.** Play sheltered or heated on only after the state has held for 1 s. Walking past a rock should be silent.
+3. **One danger cue at a time.** If two come on together, play the higher one in the list. Play the next 0.6 s later.
+4. **The other three groups give way.** None of them within 2 s of a danger cue, or in a fight. Skip it, do not queue it.
+5. **No "off" without its "on".** If the "on" was skipped, skip the "off" too. Keep one yes/no per state for this.
+6. **Loading a save and dying play nothing.**
+7. **No pitch change on burning, frostbite, heavy, fed and heated.** They have a voice in them. `Sfx` changes pitch by 6%.
+8. **Burning needs a loop under it.** Use `fire_small_loop` at 0.5 on his body for as long as he burns.
+9. **Frostbite:** stop `shiver` for 1.5 s when `state_frostbite_on` plays. Both are teeth and cloth.
+10. **Wet:** after `ice_break` or `splash_big`, delay `state_wet_on` until he climbs out.
+11. **Another player's states:** play the danger cues only, at that body.
 
 ## Sources
 

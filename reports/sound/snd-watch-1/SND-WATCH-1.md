@@ -15,7 +15,9 @@ Each demo is the whole chain in 47 seconds: the scout's call, 1.5 s of silence, 
 | `demo_b_whole_chain` | A temple bell, a tam-tam, a bowed cymbal | Clear and cold. The steps are easiest to hear |
 | `demo_c_whole_chain` | A person blowing a 3 m pipe in an empty room | Closest to a voice, the lowest |
 
-**My pick is A.** By meter it is the only one with much sound above 1000 Hz at wanted 75 and up, so wind hides it least. It is also the hardest to hum, and a tune would kill the dread. B is second.
+**Decided 24 Dec: family A.** The director approved it on the board. He heard the first demos, before the scrap at the end was cut off.
+
+**My pick was A.** By meter it is the only one with much sound above 1000 Hz at wanted 75 and up, so wind hides it least. It is also the hardest to hum, and a tune would kill the dread. B is second.
 **Pick one family for the Watcher. Do not mix them:** it is one thing, so it has one voice. The three scouts' calls can be mixed freely.
 
 ## Cons first
@@ -53,6 +55,8 @@ All Watcher sounds are 2D: they come from everywhere. The scout's call is 3D, at
 
 ## Wiring notes for the Coder
 
+**All waiting and limit times here (0.8 s, 1.5 s, 4 s, 6 s and the fades) are my proposals.** Nobody has heard or tried them.
+
 | When in `GazeRig` | Do |
 |---|---|
 | `OnFound`, and it goes to `Searching` | He is behind cover, so there is no `OnLocked`. Play `watch_found` once, then fade the search loop in over 2 s. He hears that it has come, not that it has him |
@@ -72,7 +76,7 @@ All Watcher sounds are 2D: they come from everywhere. The scout's call is 3D, at
 
 - **`Sfx.Play` picks at random among `_01.._09`.** So copy only the chosen family's lock, lose and free files into the game, or give them their own names.
 - **`Sfx` fades a 3D sound out at 45 m.** A scout calls from up to 40 m, so its call would be almost silent there. Give it its own source with a reach of about 150 m.
-- `Sfx` one-shots shift pitch by up to 6%. Play `watch_lock`, `watch_lose` and `watch_free` without that, or they go out of tune with the loop.
+- `Sfx` one-shots shift pitch by up to 6%. Play `watch_lock`, `watch_found`, `watch_lose` and `watch_free` without that (a code change: `Sfx.Shot` has no way to turn it off today), or they go out of tune with the loop.
 - Wind down by a third while he is locked helps the tone more than turning the tone up. It suits the dimming too.
 - By meter at volume 0.4, the held tone of A at wanted 60 is over our blizzard loop between 200 and 2000 Hz, by 2 to 6 dB. In light wind all three are clear.
 
