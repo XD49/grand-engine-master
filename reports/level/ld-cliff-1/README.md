@@ -66,6 +66,9 @@ These are my proposals, except the first.
 
 1. **The next heat step.** Decided: the next material sits higher and colder. At the game's 0.06° for each metre, the edge is about 2-5° colder than the crash.
 2. **Light things above the hand ways, heavy things near the gates.** A core or a clothing find goes where he climbs. Coal and metal go where a sled can pass.
+   - **The very first coal lies below the first line.** He must reach it on foot, pulling the sledge, because the motor sled comes only after the second base (Systems' proposal, SYS-DEMAND-1).
+   - There is room for it on all three seeds: 0.2 / 0.7 / 0.6 km² of ground, 400-1500 m of walking from the crash, never steeper than 16°. The 16° is my guess for the sledge.
+   - **Seed 2 needs care.** None of that ground is at the foot of the new cliff. If coal must sit in a rock face, seed 2 needs a small face of its own.
 3. **A base with only three doors.** Machines that cannot climb must come through a gate.
 4. **A price: the Watcher.** It sees 85 / 76 / 76% of the land above the line, and 74 / 82 / 62% below. The new cliff also hides 4-8 points more of the land below, so home gets a little safer.
 
@@ -109,4 +112,4 @@ This was worked out with the second line alone. Both lines together were not run
 2. **May a walk round take 40 minutes or more, if a hand way is near?** My pick: yes, if the white steps can be seen from far. If not, I add a fourth gate.
 3. **Should the second line refuse bare hands completely?** My pick: yes. Then climbing gear is a big moment.
 
-Scripts: `tools/level/ld_gen2/cliff.py` (the rule), `cliff_more.py`, `cliff_draw.py`, `cliff_patch.py`, `cliff_still.py`, `cliff_still_label.py`.
+Scripts: `tools/level/ld_gen2/cliff.py` (the rule), `cliff_more.py`, `cliff_coal.py` (coal on foot), `cliff_draw.py`, `cliff_patch.py`, `cliff_still.py`, `cliff_still_label.py`.

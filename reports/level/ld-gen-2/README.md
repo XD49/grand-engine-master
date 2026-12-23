@@ -64,8 +64,8 @@ Pictures: `step1_cover.png` first, then `seed1.png`, `seed2.png`, `seed3.png`.
 - **Rule:** the climb saves at least 5 minutes, or leads to something worth having.
 - **Check:** time on foot against time with climbing, and a count of places that open only by climbing.
 - **Today:** 7-8% of the land is steep enough to climb. All of it is valley walls, and only 0.1-0.2% is over 60°, where climbing gear starts to matter.
-- **Today:** climbing saves 3 minutes or more for only 4 / 2 / 6% of the ground. (Climbing at 0.25 m/s, my guess.)
-- **Falls:** 10 health for each 2 m. So rest ledges sit no more than 8 m apart (my guess).
+- **Today:** climbing saves 3 minutes or more for only 4 / 2 / 6% of the ground. (I guessed climbing at 0.25 m/s. It is 0.84, so the real share is higher. See LD-CLIFF-1.)
+- **Falls:** 10 health at 2 m, and 10 more for each metre after. So rest ledges sit no more than 6 m apart (corrected, see LD-CLIFF-1).
 - **Cost:** 4 days. It is the hardest one to make look natural.
 
 ### 3. Vehicles: valleys that join up
@@ -104,7 +104,7 @@ Pictures: `step1_cover.png` first, then `seed1.png`, `seed2.png`, `seed3.png`.
 
 - **Rule:** cold is the hard limit and distance the soft one, as agreed on 16 Dec. A thing may lie lower than its band, never a higher one inside a lower band.
 - **Rule:** each unlock lies in 2-3 spots on different sides of home.
-- **Rule:** wood near home falls short on purpose. The first coal is one step out, on a sled road.
+- **Rule:** wood near home falls short on purpose. The very first coal can be reached on foot, pulling the sledge, the same day as the first turret (Systems' proposal, SYS-DEMAND-1). Coal farther out may need the motor sled.
 - **Check:** kilos per band, and minutes for the trip there and back.
 - **Today:** the land rises 476 / 475 / 459 m above the start, leaving out the top 1%. The top two of eight equal steps hold about 1% of the land. The giant mountains fix that, and they are not switched on.
 - **Cost:** 2 days, after the 8 km map.
@@ -122,10 +122,12 @@ Pictures: `step1_cover.png` first, then `seed1.png`, `seed2.png`, `seed3.png`.
 
 ### Step 1 in detail
 
+**Replaced by LD-ROCK-1** (`reports/level/ld-rock-1/README.md`): rocks that show 3 m or more, 100 m clear round the start, about 2.5 days. The list below and the 1 day in the table are the old first idea.
+
 - **Make it from:** the boulders already in the game. They have collision.
 - **Where:** gentle ground (30° or less) that the Watcher sees, more than 60 m from other cover. Not on water, not within 30 m of the start, not on the crash site.
 - **How many:** my test needed 155 groups on seed 1 to go from 22% to 70%.
-- **Must also work:** the Watcher's sight check has to be stopped by these rocks. I do not know if it is today.
+- **Must also work:** the Watcher's sight check has to be stopped by these rocks. From the code it is: any solid body within 400 m stops it. Not tested in the game.
 - **Good if:** the count reads 65-75% on seeds 1, 2 and 3, and he reaches a rock on most sprints.
 - **Bad if:** it looks like a rock garden. Then use fewer and bigger rocks.
 - **Survives step 2:** it is a placing rule, so it runs again on the new map.

@@ -42,21 +42,7 @@ def place(d,sleeper=None,keep=()):
 def after(d,R):
     from scipy.spatial import cKDTree
     q=cKDTree(R[:,1:]).query(np.c_[d['X'].ravel(),d['Z'].ravel()])[0].reshape(d['X'].shape); return np.minimum(d['dc'],q)
-# ---- one rock group and its shadow. A rock = a cone stump: base ellipse, top 62% of it. (x across the eye line, y away from the eye)
-def shadow(rocks,elev,pts=(1.6,.9),step=.1):
-    g=np.arange(-9,9.01,step); x,y=np.meshgrid(g,g); hid=np.ones(x.shape,bool); t=np.tan(np.radians(elev)); solid=np.zeros(x.shape,bool)
-    def inside(x,y,h):
-        o=np.zeros(x.shape,bool)
-        for rx,ry,H,w,dp in rocks:
-            k=1-.38*np.clip(h/H,0,1); o|=(h<=H)&(((x-rx)/(w/2*k))**2+((y-ry)/(dp/2*k))**2<1)
-        return o
-    solid=inside(x,y,np.zeros_like(x)+.05)
-    for p in pts:
-        b=np.zeros(x.shape,bool)
-        for r in np.arange(0,11,.05): b|=inside(x,y-r,p+r*t*np.ones_like(x))
-        hid&=b
-    return x,y,hid&~solid,solid
-GROUPS={'A tall stone':[(0,0,3.5,4.4,3.2),(-3.4,.9,2.0,2.4,2.2),(3.2,1.8,1.1,1.6,1.4)],'A low wall':[(-1.7,0,3.0,3.8,3.),(2.1,.4,2.6,3.4,2.6),(4.9,1.2,1.1,1.5,1.3)],'A giant':[(0,0,4.0,5.0,3.8),(3.7,1.2,1.5,2.0,1.8)]}
+# ---- the groups' hidden floor is measured on Art's real models: rock_groups.py
 def hop(d,S,R):   # the longest single run he must make from the sleeper to the crash field, going from cover to cover the best way
     from scipy.sparse.csgraph import minimum_spanning_tree; from scipy.spatial.distance import cdist
     v=d['v']; e=(~v)&(edt(~v)*d['cell']<15)&(d['D']<900)&(d['sl']<=42); P=np.vstack([[S],np.c_[d['X'][e],d['Z'][e]],R[:,1:][np.hypot(R[:,1]-d['start'][0],R[:,2]-d['start'][1])<900] if len(R) else np.zeros((0,2))]); s=np.array(d['start'])
@@ -71,21 +57,21 @@ def hop(d,S,R):   # the longest single run he must make from the sleeper to the 
     c=[bi]
     while fr[c[-1]]>=0: c.append(fr[c[-1]])
     return best,P[c[::-1]]
-RUN=57.
-def mend(d,S,R,most=6):   # the way home from the first sleeper: a rock in the middle of the longest run, till no run is over one sprint
-    X,Z=d['X'],d['Z']; s=np.array(d['start']); ok=(d['sl']<=30)&(d['dr']>ROAD)&(edt(d['W']<=0)*d['cell']>12)&(edt(d['A']<1.5e6)*d['cell']>12)&(np.hypot(X-S[0],Z-S[1])>28)&(d['D']>START); add=[]
+RUN=45.; NEAR=20.   # one sprint on firm snow; in this step only, groups may stand this near to each other, and in a bare field
+def mend(d,S,R,most=9):   # the way home from the first sleeper: a group in the middle of the longest run, till no run is over one sprint
+    X,Z=d['X'],d['Z']; s=np.array(d['start']); c=d['cell']; ok=(d['sl']<=25)&(d['dr']>ROAD)&(edt(d['W']<=0)*c>12)&(edt(d['A']<1.5e6)*c>12)&(np.hypot(X-S[0],Z-S[1])>28)&(d['D']>START); add=[]
     first=hop(d,S,R)[0]
     for _ in range(most):
         b,P=hop(d,S,R)
         if b<=RUN: break
-        u=(s-P[-1])/np.hypot(*(s-P[-1])); P=np.vstack([P,P[-1]+u*max(np.hypot(*(s-P[-1]))-100,0)]); L=np.hypot(*np.diff(P,axis=0).T); i=L.argmax(); m=(P[i]+P[i+1])/2; t=np.where(ok,np.hypot(X-m[0],Z-m[1]),1e9); j=t.argmin(); q=(X.flat[j],Z.flat[j])
+        u=(s-P[-1])/np.hypot(*(s-P[-1])); P=np.vstack([P,P[-1]+u*max(np.hypot(*(s-P[-1]))-100,0)]); L=np.hypot(*np.diff(P,axis=0).T); i=L.argmax(); m=(P[i]+P[i+1])/2
+        t=np.where(ok&(np.min([np.hypot(X-q[1],Z-q[2]) for q in R],0)>=NEAR),np.hypot(X-m[0],Z-m[1]),1e9); j=t.argmin(); q=(X.flat[j],Z.flat[j])
         if t.min()>25: break
         add.append(q); R=np.vstack([R,(9.,*q)])
-    return first,b if b<=RUN else hop(d,S,R)[0],add,R
+    return first,hop(d,S,R)[0],add,R
 def seedplan(s):
     d=prep(s); p=plan(d); S=p['S']; R=place(d,S); f,l,add,R=mend(d,S,R); d['runs']=(hop(d,S,np.zeros((0,3)))[0],f,l); return d,p,S,add,R
 if __name__=='__main__':
-    for k,g in GROUPS.items(): print(k,[(e,round(float(shadow(g,e)[2].sum()*.01),1)) for e in(20,25,30,35)])
     for s in(1,2,3):
         d,p,S,keep,R=seedplan(s); a=after(d,R); z=(d['D']<1000)&(d['sl']<=30)&(d['W']<=0)&d['v']; z2=(d['sl']<=30)&(d['W']<=0)&d['v']; r1=(np.hypot(R[:,1]-d['start'][0],R[:,2]-d['start'][1])<1000).sum(); el=np.degrees(np.arctan2(d['E'][2]-d['H'],np.hypot(d['X']-d['E'][0],d['Z']-d['E'][1])))
         from scipy.spatial import cKDTree

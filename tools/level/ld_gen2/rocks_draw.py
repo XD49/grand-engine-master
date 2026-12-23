@@ -1,4 +1,4 @@
-# LD-ROCK-1 pictures: python rocks_draw.py <outdir>
+# LD-ROCK-1 pictures: python rocks_draw.py <outdir> <groups.npz from rock_groups.py> [groups]
 from rocks import *
 OUT=sys.argv[1]; SL=(196,140,40)
 def rk(m,x,z,col=(40,42,48),k=1.): p,r=m.p(x,z); m.g.polygon([(p-9*k,r+7*k),(p-4*k,r-8*k),(p+6*k,r-9*k),(p+10*k,r+7*k)],fill=col,outline=(255,255,255))
@@ -23,26 +23,25 @@ def groupsheet():
     w=1080; I=Image.new('RGB',(w,2500),BG); g=ImageDraw.Draw(I); T=lambda x,y,t,n=25,b=False,c=INK:g.text((x,y),t,font=F(n,b),fill=c)
     T(20,12,'What a rock must be to hide him',44,True); T(20,72,'The Watcher looks down at about 25°. The game tests two points on him,'); T(20,104,'1.6 m and 0.9 m up. If it sees either one, it sees him.')
     T(20,156,'1. From the side: only tall rocks work',32,True); y=210
-    for H,txt,ok in((1.1,'Crouch-height rock, 1.1 m: he is seen',0),(2.0,'2 m: hidden only pressed against it',1),(3.5,'3.5 m: hidden up to 3 m behind it',1)):
+    for H,txt,ok in((1.9,'Low rock, 1.9 m: he is seen',0),(3.0,'3 m: hidden only close behind it',1),(3.5,'3.5 m: hidden up to 3 m behind it',1)):
         g.rectangle((20,y,1060,y+300),fill=(214,217,220)); gy=y+262; k=52; g.rectangle((20,gy,1060,y+300),fill=(243,244,245)); rx=360; rw=H*1.0*k/2
         g.polygon([(rx-rw,gy),(rx-rw*.62,gy-H*k),(rx+rw*.62,gy-H*k),(rx+rw,gy)],fill=(92,96,104),outline=INK); tn=np.tan(np.radians(25)); ex=rx+rw*.62
         L=H*k/tn; g.polygon([(ex,gy-H*k),(ex+L,gy),(rx+rw,gy)],fill=(158,163,170)); ux=max(ex-330,ex-(gy-H*k-y-6)/tn); g.line((ux,gy-H*k-(ex-ux)*tn,ex+L,gy),fill=(150,60,90),width=5)
-        mx=rx+rw+(.5 if H<1.5 else .28 if H<3 else 1.1)*k; g.rounded_rectangle((mx-13,gy-1.8*k,mx+13,gy),12,fill=(30,32,36) if ok else (150,60,90)); 
+        mx=rx+rw+(.5 if H<2 else .45 if H<3.2 else 1.1)*k; g.rounded_rectangle((mx-13,gy-1.8*k,mx+13,gy),12,fill=(30,32,36) if ok else (150,60,90)); 
         for q in(1.6,.9): g.ellipse((mx-7,gy-q*k-7,mx+7,gy-q*k+7),fill=(255,255,255))
         T(600,y+16,txt.split(': ')[0],28,True); T(600,y+54,txt.split(': ')[1],26); y+=316
     T(20,y+8,'Dark line: its sight. Grey behind the rock: out of its sight.',24); y+=60
     T(20,y,'2. The three groups, from above',32,True); y+=54
-    names=[('A tall stone','4 of 10'),('A low wall','4 of 10'),('A giant','2 of 10')]; k=27
-    for i,(n,sh) in enumerate(names):
-        X0=20+i*350; G=GROUPS[n]; g.rectangle((X0,y,X0+340,y+420),fill=(243,244,245)); x,yy,hid,sol=shadow(G,25); cx,cy=X0+155,y+140
-        im=np.zeros((*x.shape,3),'u1')+np.array((243,244,245),'u1'); im[hid]=(150,156,164); im[sol]=(92,96,104)
-        J=Image.fromarray(im).resize((int(18*k),int(18*k)),Image.BICUBIC); J=J.crop((int(9*k-155),int(9*k-125),int(9*k+185),int(9*k+164))); I.paste(J,(X0,y+15 if False else y)); cy=y+125
-        for rx,ry,H,ww,dp in G: 
-            t=f'{H:g} m'; tw=g.textlength(t,font=F(22,True)); small=H<1.6; T(min(X0+155+rx*k-tw/2,X0+336-tw),cy+ry*k-(-dpx(G,rx)*k/2-4 if small else 14),t,22,True,INK if small else (255,255,255))
-        a=hid.sum()*.01; g.ellipse((X0+155+G[0][0]*k-7,cy+(G[0][4]/2+.8)*k-7,X0+155+G[0][0]*k+7,cy+(G[0][4]/2+.8)*k+7),fill=(20,20,24),outline=(255,255,255),width=2)
-        T(X0+10,y+290,n,28,True); T(X0+10,y+328,f'{sh} groups',24); T(X0+10,y+362,f'hidden floor: {a:.0f} m²',24)
-    y+=432; T(20,y,'The Watcher is at the top of each drawing. Grey: he can stand there unseen.',24); T(20,y+34,'Black dot: him, to size. Small rocks are for the look, not for hiding.',24); y+=80
+    Q=np.load(sys.argv[2]) if len(sys.argv)>2 and sys.argv[2].endswith('.npz') else None; k=21; L=Q['g']; o=-L[0]
+    for i,(n,sh,rk_,cx0) in enumerate((('Lone rock','4 of 10',(('B',0),('low',4.0)),1.2),('Two stones','4 of 10',(('C',-2.6),('E',2.9),('low',6.6)),1.6),('Long wall','2 of 10',(('A',-3.2),('D',3.2)),0))):
+        X0=20+i*350; H,S_=Q[n+'|H'],Q[n+'|S']; im=np.zeros((*H.shape,3),'u1')+np.array((243,244,245),'u1'); im[H]=(150,156,164); im[S_]=(92,96,104); z=int(28.2*k)
+        J=Image.fromarray(im).resize((z,z),Image.BICUBIC); cx=(o+cx0)*k; cy0=o*k; J=J.crop((int(cx-170),int(cy0-90),int(cx+170),int(cy0+190))); g.rectangle((X0,y,X0+340,y+420),fill=(243,244,245)); I.paste(J,(X0,y))
+        for t_,rx in rk_:
+            tw=g.textlength(t_,font=F(22,True)); yy=y+90+(0 if t_!='low' else 1.2*k); g.text((X0+170+(rx-cx0)*k-tw/2,yy-15),t_,font=F(22,True),fill=(255,255,255),stroke_width=3,stroke_fill=(60,64,72))
+        r=np.argwhere(H); m=r[np.argmin(((r-r.mean(0))**2).sum(1))]; px,py=X0+170+(L[m[1]]-cx0)*k,y+90+L[m[0]]*k; g.ellipse((px-6,py-6,px+6,py+6),fill=(20,20,24),outline=(255,255,255),width=2)
+        T(X0+10,y+290,n,28,True); T(X0+10,y+328,f'{sh} groups',24); T(X0+10,y+362,f'hidden floor: {H.sum()*.04:.0f} m²',24)
+    y+=432; T(20,y,"Art's real rocks (ART-ROCK-1), sunk 0.3 m. The Watcher is at the top of each drawing.",24); T(20,y+34,'Grey: he can stand there unseen. Dot: him, to size. "Low" rocks are for the look.',24); y+=80
     I=I.crop((0,0,w,y+10)); I.save(f'{OUT}/rock_groups.png'); print(I.size)
 groupsheet()
-if len(sys.argv)<3:
+if (sys.argv+['x','x'])[3]!='groups':
     for s in(1,2,3): seedsheet_(s)

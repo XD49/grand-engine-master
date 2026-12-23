@@ -9,12 +9,14 @@ Level Designer, 24 Dec 2026. A proposal, for the director through the Lead. Noth
 
 Pictures: `crash4_seed1.png` first, then `crash4_seeds2_3.png`.
 
+**Corrected the same day,** after Checker's notes and the rock rule LD-ROCK-1. The pictures are from before the rocks. Their red arcs show where waves will come from later, not today.
+
 ## Cons first
 
-1. **The best cover is close to where the machines come from.** The first waves come from the Watcher's side. A rock hides him from the Watcher only if it stands on that same side. So he runs partly toward the waves.
-2. **The way home is open.** On seed 1, 64% of the most hidden way is in the Watcher's sight, 313 m of it in one stretch. A sprint buys 45-57 m.
-3. **If the first scout finishes its call, he has nowhere near to hide.** On seeds 1 and 2 the nearest cover is 133-146 m away. The cover rocks in LD-GEN-2, step 1, fix this.
-4. **Seed 2 has a weak place.** No steep side, one small hidden patch 49 m away, and the whole way home is seen.
+1. **The best cover is close to where the machines come from, once waves come from the Watcher's side.** SYS-WATCH-1 plans that. Today's raid clock picks a random side, so it is not so yet. A rock hides him from the Watcher only if it stands on that same side. So he runs partly toward the waves.
+2. **The way home is open.** On seed 1, 64% of the most hidden way is in the Watcher's sight, 313 m of it in one stretch. A sprint buys 45-57 m. With LD-ROCK-1 no run is over 45 m on any of the three seeds.
+3. **Without the rocks, he has nowhere near to hide if the first scout finishes its call.** On seeds 1 and 2 the nearest cover is 133-146 m away. With LD-ROCK-1 it is 47-50 m from the crossing, just over one sprint on firm snow. At the worst end of the scout's line it is still about 100 m.
+4. **Seed 2 has a weak place.** No steep side, one small hidden patch 49 m away, and the whole way home is seen. With LD-ROCK-1 a rock group stands 32 m from the sleeper, and the runs home are 43 m or less.
 5. **He may miss the first scout.** It walks a 236 m line. That takes about 2 minutes one way.
 6. **The way out is a bit empty.** Four minutes with only one scout and the light far off.
 
@@ -48,8 +50,8 @@ The numbers count possible spots (flat, seen by the Watcher, dry) with cover wit
 1. He carries wood out by day, and his fire things.
 2. He lights a fire within 2.5 m of it. The ice needs 180 s of flame.
 3. The first beat calls the Watcher. In the test it found him about 6 s later.
-4. The first waves come from 40-55 m out, on the Watcher's side.
-5. He takes the core and breaks for the hillside. Behind it he is free after about 30 s, if nothing finds him.
+4. The first waves come from 40-55 m out. Today the side is random. Later it is the Watcher's side.
+5. He takes the core and breaks for the hillside. Behind it he is free after about 30 s at best. Each new find adds 5 s, and a shot stops the count for 5 s.
 6. He goes home by the hidden way.
 
 **When:** from the first morning on. I would not lock it. If he goes at night, that is his choice.
@@ -98,7 +100,7 @@ A sleeper's place must be:
 
 The first scout's line crosses the way there, at least 205 m from the crash and 100 m from the sleeper.
 
-**If a seed has no such place:** put one big rock 40 m from the best flat spot, on the Watcher's side. Seed 2 needs this too.
+**If a seed has no such place:** take the best flat spot. LD-ROCK-1 then puts cover near it and mends the way home (its step 7). No rock is placed by hand. The nearest group stands 69 / 32 / 35 m from the sleeper on seeds 1 / 2 / 3.
 
 ## What is needed
 
