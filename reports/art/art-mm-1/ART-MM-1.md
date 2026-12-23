@@ -1,61 +1,73 @@
-# ART-MM-1: Material Maker trial
+# ART-MM-1: Material Maker trial, Frontier v01 look
 
-**Verdict: yes for large flat shared surfaces (hull walls, floors, plates). No for props.** Keep our paint script for props.
+**Verdict: use it for large shared surfaces (hull walls, floors, plates). Keep our paint script for props, but make its colours darker, towards these pictures.**
 
-Sheets: `ART-MM-1_CF_Locker_Standing.png` (hull plate), `ART-MM-1_CF_AmmoCase_Closed.png` (forged steel).
+Look at these, in this order:
+1. `ART-MM-1b_1_Wall.png`: the plate on a wall beside mood pictures 02 and 04. The strongest result.
+2. `ART-MM-1b_2_Locker.png`: target, current look and new look.
+3. `ART-MM-1b_3_Ammocase.png`: the same for the ammo case.
+
+The first round (`ART-MM-1_CF_*.png`, forged steel and hull plate) is superseded. The olive military plate was cancelled before it was finished and is not in the repo.
 
 ## Cons and gaps
-- On both props the current look is better.
-- The tile does not know the model. On the locker a seam and rivets cut across the door, the louvres are harder to read and the "07" is gone.
-- The ammo case loses its label, pale rim and dark latches. At 15 m by fire it is a darker, plainer box.
-- At 128 px very close, frost and wear turn into soft pale spots. That breaks the "no blurry pale patches" rule on small props.
-- The forged steel is the weaker material. On a flat wall it looks closer to rock than to steel.
-- The repeat shows: on the wall the same rust patch comes back every 1.6 m.
-- The program crashes at random during export, with no message. Details below.
-- There was no approved hull wall texture to put beside the wall picture, so that picture has no "now" side.
+- The props lose what makes them props: the "07", the ammo label, the dark latches. A tile cannot place those.
+- The dry ammo case is plain. At night by the fire the current one reads better.
+- By day fog, the dry wall and dry props are flat and low in contrast. Our metal looks calmer than the pictures there.
+- Very close at 128 px, frost and paint patches on props go soft. The pictures are sharper than our style allows.
+- The repeat shows on the frosted wall: the same snowy bar comes back every 1.6 m.
+- The thick frames, pipes and cables in the pictures are shapes, not texture. A material alone will not give that look.
+- The mood pictures have lamps, smoke and snowfall in them. My renders have only one light and distance fog, so part of the difference is the scene.
+- There is no current wall texture to compare with.
 - Nothing was tested in Unity.
 
-## Can sessions use it?
-- Yes. Export works from the command line with no clicking. One graph at one size takes about 6 seconds.
-- It does not work fully hidden. It needs the graphics card and opens a small window for a few seconds.
-- A graph is a plain text file (JSON), so a session can write and change one without the window.
-- I never used the program's own editing window, so I cannot say how pleasant it is by hand.
+## What I read in the pictures (measured)
+- The metal is dark and nearly grey: the cabinet in picture 03 averages 43, 44, 47 out of 255.
+- Plates are big, seams are thin and dark, bolts are small and few.
+- Dirt and rust run straight down from bars and bolts.
+- Snow lies on ledges and tops. It does not outline things.
+- By fire the metal shines broad and dull.
+
+## One graph with sliders: yes
+- Sliders: Paint, Rust, Grime, Frost, Snow, Frame. All four looks are the same graph with other slider values.
+- Dry and Frosted are the pair you asked for.
+- I added Frame: 1 gives plates, post, bars and bolts for walls; 0 gives plain sheet for props. On the locker, the snowy bar looked like a painted white stripe.
+- The plate layout is a small piece of our own code inside the graph. The rest is standard nodes.
+
+## Command line: yes
+- `python export_frontier.py` exports everything with no clicking, about 13 seconds per graph and size.
+- It needs the graphics card and opens a small window for a few seconds.
+- I never used the program's own editing window. The sliders are set in the file by script, and I have not tried them by hand.
 
 ## The crash
-- Version 1.8 crashed on most of my first exports, and 1.7 did the same. The program's own example graphs also crashed at times.
-- It happens while the first shader is being built. Graphs that build slowly crash far less. That is my best reading from tests, not a proven cause.
-- Workaround: the steel and edge graphs carry extra nodes that change nothing visible, and the export script tries again up to 8 times.
-- Last count: steel 12 of 12 exports worked, hull plate 10 of 12. After that every export in the script worked first time.
+- In the first round the program crashed at random during export, in 1.8 and in 1.7. The workaround is extra nodes that change nothing visible, plus up to 8 tries.
+- This round, all 24 exports of this plate worked on the first try. The cause is still not proven.
 
 ## Does wear follow the model?
-- Flat tile: no. Wear sits only where the tile puts it (hammer ridges, seams, rivets).
-- The program can bake edges from a model, but only with the model loaded in its window, not from the command line.
-- Way round it, tested: we bake a picture of the model's edges, and a small graph breaks it into chips. That works (last pair on each sheet), but it needs one extra picture per prop. The ammo case result is still heavier than I would ship.
+- Flat tile: no.
+- With one baked edge picture per prop: yes. I kept it faint this time, and it is hard to see in fog (last pair on the prop sheets).
+- Snow on top faces needs a small rule in the game's shader: faces that look up turn white. The graph exports a `_snowtop` picture that makes the snow edge ragged. In these renders Blender does that rule.
 
-## What it cannot do for us
-- Labels, numbers, latches or snow placed on a certain part of a prop, unless we feed it pictures of where they go.
-- A 128 px export takes one sample per pixel and does not average, so fine detail gets grainy. Shrinking the 512 px export should be smoother; I did not test that.
+## File sizes (4 pictures: colour, metal, roughness, normal)
+| | 128 px | 512 px |
+|---|---|---|
+| Plate, dry | 100 KB | 938 KB |
+| Plate, frosted | 109 KB | 1010 KB |
+| Sheet, dry | 93 KB | 868 KB |
+| Sheet, frosted | 110 KB | 1015 KB |
 
-## Time
-- About 30 minutes of session time in total, 13:17 to 13:47. Close to half went on the crash.
-- Hardest: the crash, and making the steel read as hammered metal. It went through confetti, cracked mud and leather first.
-
-## File sizes
-| | 128 px, 4 pictures | 512 px, 4 pictures | graph |
-|---|---|---|---|
-| Forged steel | 117 KB | 1318 KB | 35 KB |
-| Hull plate | 101 KB | 1206 KB | 30 KB |
-
-- For comparison, our own ammo case set is 40 KB and the locker set is 136 KB, but each of those serves one prop. A tile serves every wall.
+- Each graph file is 73 KB. The `_snowtop` picture is extra.
 - One tile covers 1.6 m, so 128 px gives 80 px per metre, the same as the lockers.
 
-## What I would do with it
-- Use it for a small shared set: hull plate, floor plate, bare wall.
-- Break the repeat with a second plate version or decals before it goes on a long wall.
-- Leave props on the paint script.
+## Time
+- About 45 minutes of session time in all, 13:17 to 14:00, both rounds and the cancelled one together.
+- Hardest: the crash in round one. In this round, frost and snow: they went through white outlines and camouflage patches first.
 
-## Files and source
-- Material Maker 1.8, Windows build, from the project's GitHub releases (RodZill4/material-maker). Free, MIT. The checksum matched. It is in `C:/Users/User/Tools/MaterialMaker/` (201 MB). I also fetched 1.7 to test the crash and removed it again.
-- `ArtSource/Materials/MaterialMakerTrial/`: graphs (`.ptex`), `128/`, `512/`, `edges/`, and the scripts `make_graphs.py`, `export_graphs.py`, `bake_edges.py`, `render_mm.py`, `sheet_mm.py`.
-- `make_graphs.py` overwrites the graphs, so save hand edits under another name.
-- Renders: Blender 5.1, Eevee with ray tracing, same camera and light as the stage 1 renders.
+## What I would do next
+- Make a second plate layout, or decals, to break the repeat on long walls.
+- Try the plate on one real wall in Unity before making more.
+
+## Files
+- `ArtSource/Materials/MaterialMakerTrial/v2_frontier/`: 4 graphs (`.ptex`), `128/`, `512/`, and the scripts `make_frontier.py`, `export_frontier.py`, `render_frontier.py`, `sheet_frontier.py`.
+- `make_frontier.py` overwrites the graphs, so save hand edits under another name.
+- Program: Material Maker 1.8, free, MIT, from the project's GitHub releases, in `C:/Users/User/Tools/MaterialMaker/`, outside the repo.
+- Renders: Blender 5.1, Eevee with ray tracing.
