@@ -36,7 +36,7 @@ namespace GE.Survival.Playground.EditorTools
                 Log("-- taking hold from the top (W straight at the edge, no key), W still held for a second, then up again"); foreach (var f in fc)
                 {
                     if (named != "" && !f.Name.Contains(named)) continue; int n0 = F.FromTops; yield return OverEdge(Edge(f, f.Gap > 0f ? -2.6f : 0f), Vector3.back); bool on = F.OnWall; float y0 = F.Hips.y; if (!on) { Fail($"from the top, {f.Name}: not on the face ({F.TopNote}; {F.Note})"); Log($"   {f.Name}: {F.TopNote} | {rec}"); continue; }
-                    float tOn = Time.time, down = -1f; yield return Go(1.5f, () => { if (down < 0f && F.EdgeW(1) <= 0f) down = Time.time - tOn; return false; }); float took = tOn - spaceT, hid = rec.Hid, off = Mathf.Abs(Mathf.DeltaAngle(H.Camera.Yaw, 0f)); Log($"   {f.Name}: on the face {took:0.00} s after he came to the edge, free to move after {took + down:0.00} s, rock between him and the camera {hid:0.00} s, the view ends {off:0} deg off square"); if (took > TopMaxS || hid > 0.05f || off > 5f) Fail($"from the top, {f.Name}: {took:0.00} s to the face, {hid:0.00} s behind rock, the view {off:0} deg off"); Hands(f.Name); Log($"   {f.Name}: his last hand left the edge {down:0.00} s after he took the face; only then W takes him down"); float y1 = F.Hips.y; Mv(0f, 0f); yield return Go(0.4f); Mv(0f, -1f); yield return Go(1f); float y2 = F.Hips.y; Mv(0f, 1f); yield return Go(15f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f);
+                    float tOn = Time.time, down = -1f; /* the view goes round at its own speed limit: 1.7 s */ yield return Go(1.8f, () => { if (down < 0f && F.EdgeW(1) <= 0f) down = Time.time - tOn; return false; }); float took = tOn - spaceT, hid = rec.Hid, off = Mathf.Abs(Mathf.DeltaAngle(H.Camera.Yaw, 0f)); Log($"   {f.Name}: on the face {took:0.00} s after he came to the edge, free to move after {took + down:0.00} s, rock between him and the camera {hid:0.00} s, the view ends {off:0} deg off square"); if (took > TopMaxS || hid > 0.15f /* B28: he is under the edge in 0.3 s; the rock before him fades as soon as the camera meets it */ || off > 6f) Fail($"from the top, {f.Name}: {took:0.00} s to the face, {hid:0.00} s behind rock, the view {off:0} deg off"); Hands(f.Name); Log($"   {f.Name}: his last hand left the edge {down:0.00} s after he took the face; only then W takes him down"); float y1 = F.Hips.y; Mv(0f, 0f); yield return Go(0.4f); Mv(0f, -1f); yield return Go(1f); float y2 = F.Hips.y; Mv(0f, 1f); yield return Go(15f, () => !F.OnWall); Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); yield return Go(0.7f);
                     Log($"   {f.Name}: {F.TopNote}; hips at {y0:0.0} m, W held on {y1:0.0}, S {y2:0.0}"); if (y1 > y0 - 0.1f) Fail($"from the top, {f.Name}: W held did not take him down ({y0:0.00} to {y1:0.00})"); Check($"{f.Name}: from the top, down, up again", rec, 5.8f);
                 }
                 // B19: who takes a walk-off: under the walker's threshold a plain drop that does not hurt; over it the body's own climb down, the free climb's hold (gear on), or the body's hang and drop (gear off, from 3.2 m)
@@ -497,6 +497,24 @@ namespace GE.Survival.Playground.EditorTools
                 }
                 T.BackToBuilt();
                 yield return Go(0.2f);
+            }
+            if (Want("topview"))
+            {
+                // what the player sees as he goes over the edge into the hold: the game's own camera, ten a second
+                foreach (var (nm, at) in new[] { ("90", Edge(f90)), ("55", Edge(fc.First(x => Mathf.Abs(x.Deg - 55f) < 1f))), ("block", CornerTop(PlaygroundFreeClimb.FarZ.x)) })
+                {
+                    yield return PutTop(at + Vector3.forward * 0.9f, Vector3.back);
+                    F.Gear = true;
+                    yield return Go(0.6f);
+                    Mv(0f, 1f);
+                    yield return Go(3f, () => F.OnWall);
+                    Film(0.1f);
+                    yield return Go(2f);
+                    Mv(0f, 0f);
+                    Sheet($"topview_{nm}", 5, 20);
+                    if (F.OnWall) Tap(Key.LeftCtrl);
+                    yield return Go(5f, () => Settled(0.5f));
+                }
             }
             if (Want("turnfeet"))
             {

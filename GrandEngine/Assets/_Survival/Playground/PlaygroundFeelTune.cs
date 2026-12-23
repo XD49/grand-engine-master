@@ -135,11 +135,18 @@ namespace GE.Survival.Playground
             JumpStep();
         }
         // Coder 5's jump has both as live settings: how high, and how long in the air
+        float heightSet = -1f;
+        float airSet = -1f;
         void JumpStep()
         {
-            act.settings.jumpM = Mathf.Clamp(JumpHeight, JumpLeastM, JumpMostM);
-            act.settings.jumpAirS = Mathf.Clamp(JumpAir, AirLeastS, AirMostS);
-            // only when it was moved here: the walker gate sets the rule itself
+            // only when it was moved here: the walker gate sets these itself
+            if (JumpHeight != heightSet || JumpAir != airSet)
+            {
+                heightSet = JumpHeight;
+                airSet = JumpAir;
+                act.settings.jumpM = Mathf.Clamp(JumpHeight, JumpLeastM, JumpMostM);
+                act.settings.jumpAirS = Mathf.Clamp(JumpAir, AirLeastS, AirMostS);
+            }
             if (GapCatch == gapSet || !climb || !climb.Climber) return;
             gapSet = GapCatch;
             climb.BodyRules.gapCatch = GapCatch;

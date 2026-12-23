@@ -166,7 +166,8 @@ namespace GE.Survival.AnimMix
             inT += dt; outW = Mathf.Clamp01(inT / Mathf.Max(0.05f, takeS));
             bool offNow = gearWas && !Gear; gearWas = Gear; if (!Able || (offNow && FaceDeg > S.bareTo + 3f)) { LetGo(Able ? "the gear was taken off: too steep for bare hands" : S.slope ? "the gear was taken off" : "no gear on, and climbing slopes is switched off"); return; }
             if (drop) { if (OnSlope && StandHere("stands up on the slope", S.bareTo + 2f)) return; LetGo("let go (Left Ctrl)"); return; }
-            TurnKeys(ref m); if (LowDrain(m, dt)) { } else if (Body && Now != Mode.Push) Drain((m != Vector2.zero && Now != Mode.Slide ? S.drainMove : S.drainHold) * dt);
+            TurnKeys(ref m);
+            if (LowDrain(m, dt)) { } else if (Body && Now != Mode.Push) Drain((m != Vector2.zero && Now != Mode.Slide ? S.drainMove : S.drainHold) * dt);
             if (lunge && Now == Mode.On && outW >= 1f) Lunge(m);
             // the director, 12-23: out of stamina he falls, and the fall hurts by its height. No slide, no grace
             if (Now == Mode.On && Body && Body.Exhausted)
@@ -513,7 +514,7 @@ namespace GE.Survival.AnimMix
         void Weights(float dt)
         {
             float s = 0f; for (int i = 0; i < 5; i++) { w[i] = Mathf.MoveTowards(w[i], wTo[i], dt / Mathf.Max(0.02f, i == HopC && wTo[i] > 0f ? 0.1f : S.blendS)); s += w[i]; }
-            if (s < 1e-4f) { w[Left] = s = 1f; } for (int i = 0; i < 5; i++) w[i] /= s; pull = Mathf.MoveTowards(pull, Mathf.Clamp(pull + (need > 0f ? need : -0.02f), OnSlope ? S.slopePull : 0f, 0.12f + (OnSlope ? S.slopePull * 0.5f : 0f)), (need > 0f && inT < NearFor ? S.nearMs : 0.15f) * dt); need = 0f; dist = Dist() - pull; // a hand that cannot reach its hold brings him nearer to the face
+            if (s < 1e-4f) { w[Left] = s = 1f; } for (int i = 0; i < 5; i++) w[i] /= s; pull = Mathf.MoveTowards(pull, Mathf.Clamp(pull + (need > 0f ? need : -0.02f), OnSlope ? S.slopePull : 0f, 0.12f + (OnSlope ? S.slopePull * 0.5f : 0f)), (need > 0f && inT < NearFor ? (edgeTake ? EdgeNearMs : S.nearMs) : 0.15f) * dt); need = 0f; dist = Dist() - pull; // a hand that cannot reach its hold brings him nearer to the face
         }
         Vector3 HipsLocal() { var h = Vector3.zero; for (int i = 0; i < 5; i++) if (w[i] > 0f) h += w[i] * HipsOf(i); return h; }
         void Place()

@@ -190,7 +190,11 @@ namespace GE.Survival.AnimMix
         }
         // over the edge he goes out first, then down: straight at it his legs went through the corner
         bool edgeTake;
+        // on the way over the edge, before he is at the hold: no hand can be on the rock yet
+        public bool GoingOver => Now == Mode.On && edgeTake && inT < takeS;
         const float EdgeSpaceS = 0.5f;
+        // over the edge he hangs too far out for one arm: he comes in this fast, m/s
+        const float EdgeNearMs = 0.6f;
         Vector3 OverEdge()
         {
             float o = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.6f, outW));
@@ -414,7 +418,7 @@ namespace GE.Survival.AnimMix
         float overT = 9f; // since he was last on his way over a top: there the camera does fall behind rock
         System.Func<bool> lead0, leadMe; // the camera's look-ahead for a fall: he moves down a wall fast, but he does not fall
         void CamBind() { if (!Cam || Cam.Follow == null) return; follow0 = Cam.Follow; followMe = Follows; Cam.Follow = followMe; lead0 = Cam.FallLeadOff; leadMe = () => (Now != Mode.Off && Now != Mode.Over && overT > 0.6f) || (fade > 0f && Player && Player.Grounded) || (lead0 != null && lead0()); Cam.FallLeadOff = leadMe; turn0 = Climber.TurnView; if (turn0 != null) { turnMe = d => { if (!taking && Now == Mode.Off) turn0(d); }; Climber.TurnView = turnMe; } see0 = Cam.SeeThrough; seeMe = c => (through.Count > 0 && c && through.ContainsKey(c)) || (see0 != null && see0(c)); Cam.SeeThrough = seeMe; snow0 = Cam.SnowTop; if (snow0 != null) { snowMe = (x, z) => { float y = snow0(x, z); return land ? Mathf.Min(y, landY) : y; }; Cam.SnowTop = snowMe; } }
-        void CamFree() { StowBack(); through.Clear(); land = false; topView = false; Brisk(false); if (Climber && turnMe != null && Climber.TurnView == turnMe) Climber.TurnView = turn0; if (Cam && followMe != null && Cam.Follow == followMe) Cam.Follow = follow0; if (Cam && leadMe != null && Cam.FallLeadOff == leadMe) Cam.FallLeadOff = lead0; if (Cam && seeMe != null && Cam.SeeThrough == seeMe) Cam.SeeThrough = see0; if (Cam && snowMe != null && Cam.SnowTop == snowMe) Cam.SnowTop = snow0; follow0 = null; }
+        void CamFree() { QuickFade(false); StowBack(); through.Clear(); land = false; topView = false; Brisk(false); if (Climber && turnMe != null && Climber.TurnView == turnMe) Climber.TurnView = turn0; if (Cam && followMe != null && Cam.Follow == followMe) Cam.Follow = follow0; if (Cam && leadMe != null && Cam.FallLeadOff == leadMe) Cam.FallLeadOff = lead0; if (Cam && seeMe != null && Cam.SeeThrough == seeMe) Cam.SeeThrough = see0; if (Cam && snowMe != null && Cam.SnowTop == snowMe) Cam.SnowTop = snow0; follow0 = null; }
         // with the face behind him the camera stands between him and it: it was pushed up to his neck, and took 0.6 s to come back. So with the gear on, a face he could take behind him does not stop the camera:
         // it goes back into the rock (whose inside is not drawn) and the whole man stays in the picture while the view turns round. A face looked through stays so till the camera is out of it, so it never jumps
         System.Func<Collider, bool> see0, seeMe; System.Func<float, float, float> snow0, snowMe; readonly System.Collections.Generic.Dictionary<Collider, float> through = new System.Collections.Generic.Dictionary<Collider, float>(); readonly System.Collections.Generic.List<Collider> gone = new System.Collections.Generic.List<Collider>();
@@ -423,14 +427,36 @@ namespace GE.Survival.AnimMix
         bool away;
         bool Behind()
         {
-            if (!Able) return false; if (topView) { behind = null; return Mathf.Abs(Mathf.DeltaAngle(Cam.Yaw, MixClimber.Heading(-MixClimber.Flat(tN)))) > 100f && hips.position.y < tP.y + 0.6f; } if (viewIn) { behind = null; return true; } 
+            if (!Able) return false; if (topView)
+            {
+                // B28: he is under the edge in 0.3 s and the view needs 1.6 s to come round: the face is looked through from the take on, till the camera is out of the rock
+                behind = LedgeFind.Ray(Q, tP + tN * 0.3f, -tN, 1.5f, out var under) ? under.collider : null;
+                return Mathf.Abs(Mathf.DeltaAngle(Cam.Yaw, MixClimber.Heading(-MixClimber.Flat(tN)))) > 20f;
+            }
+            if (viewIn) { behind = null; return true; } 
             // CLIMB-1e: on the wall with the view swung round past the face: the camera is in the rock behind him. The same: he looks out over the land with his whole body in the picture (it was pushed up to 0.5 m from his neck, 1.3 m in one frame)
             float off = Now == Mode.Off || Now == Mode.Over ? 0f : Mathf.Abs(Mathf.DeltaAngle(Cam.Yaw, MixClimber.Heading(-MixClimber.Flat(N)))); away = off > (away ? 26f : 33f); if (away) { behind = LedgeFind.Ray(Q, hips.position + N * 0.3f, -N, 1.5f, out var held) ? held.collider : null; return true; } // named at once: the shared camera also looks ahead along the turn
             if (Now != Mode.Off || Mix.Climbing || Mix.ClimbExiting) return false; var back = -(Quaternion.Euler(0f, Cam.Yaw, 0f) * Vector3.forward);
             behind = null; if (groundT <= 0f && Vector3.Dot(Held(), back) < 0.5f) return false; foreach (float y in groundT <= 0f ? new[] { 1.1f, 0.5f } : new[] { 1.1f, 0.5f, -0.3f, -1.1f, -2f }) if (LedgeFind.Ray(Q, Player.transform.position + Vector3.up * y, back, 2.6f, out var h) && Deg(h.normal) >= WalkTop && Refuses(h) == null) { behind = h.collider; return true; } return false;
         }
+        // over the edge he is gone behind it in 0.2 s: the rock fades that much faster for this moment
+        float fadeWas = -1f;
+        const float EdgeFadeS = 0.04f;
+        void QuickFade(bool on)
+        {
+            if (Cam == null || Cam.Clip == null || on == fadeWas >= 0f) return;
+            if (on)
+            {
+                fadeWas = Cam.Clip.fadeS;
+                Cam.Clip.fadeS = EdgeFadeS;
+                return;
+            }
+            Cam.Clip.fadeS = fadeWas;
+            fadeWas = -1f;
+        }
         void LookThrough(float dt)
         {
+            QuickFade(Now != Mode.Off && edgeTake && inT < 0.7f);
             var s = Cam.Settings; if (s == null) return; bool on = Behind(); if (!on && through.Count == 0) return; var q = Quaternion.Euler(Cam.Pitch, Cam.Yaw, 0f); var hd = outP + Vector3.up * 1.6f; var pv = outP + Vector3.up * (s.up + Cam.RiseNow) + Quaternion.Euler(0f, Cam.Yaw, 0f) * Vector3.right * s.right; var at = Cam.transform.position; landY = Player.transform.position.y + 0.2f;
             gone.Clear(); foreach (var c in through.Keys) gone.Add(c); foreach (var c in gone) through[c] += dt; if (on && behind) through[behind] = 0f;
             void Seen(Collider c, bool steep) { if (!c || LedgeFind.Own(Q, c)) return; if (through.ContainsKey(c)) through[c] = 0f; else if (on && steep) through[c] = 0f; }
@@ -447,7 +473,7 @@ namespace GE.Survival.AnimMix
             if (taking) b = Vector3.Lerp(b, hipsP + Vector3.down, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 1.05f, Mix.ClimbClipS))); if (Now == Mode.Off) topB = b - hipsP; else if (full && inT < 1.1f) b = Vector3.Lerp(hipsP + topB, b, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 1.1f, inT)));
             Frame(b, dt); var raw = b + camOff;
             if (!haveOut || (raw - outP).magnitude > 2f) { outP = raw; outV = Vector3.zero; haveOut = true; return outP; }
-            var v = raw - outP; if (((Now == Mode.Off && clearT < 2.5f) || (Now != Mode.Off && inT < Mathf.Max(caught ? 1f : 0.6f, takeS + 0.4f))) && bound) { v = outV * f + Vector3.ClampMagnitude(v - outV * f, 0.058f * f); if (Now != Mode.Off) v = Vector3.ClampMagnitude(v, Mathf.Max(outV.magnitude * f, S.catchCamMs / 60f * f)); } outV = v / f; outP += v; LookThrough(dt); return outP;
+            var v = raw - outP; if (((Now == Mode.Off && clearT < 2.5f) || (Now != Mode.Off && (inT < Mathf.Max(caught ? 1f : 0.6f, takeS + 0.4f) || (edgeTake && inT < 2.5f && v.magnitude > 0.03f)))) && bound) { v = outV * f + Vector3.ClampMagnitude(v - outV * f, 0.058f * f); if (Now != Mode.Off) v = Vector3.ClampMagnitude(v, Mathf.Max(outV.magnitude * f, S.catchCamMs / 60f * f)); } outV = v / f; outP += v; LookThrough(dt); return outP;
         }
         Transform toeA, toeB; Vector3 Low() { if (!toeA) { toeA = Mix.Anim.GetBoneTransform(HumanBodyBones.LeftToes); toeB = Mix.Anim.GetBoneTransform(HumanBodyBones.RightToes); } return (toeA.position.y < toeB.position.y ? toeA : toeB).position - Vector3.up * 0.2f; }
         // where he was last drawn: the pose before the climb is laid over it (what the bones say when the camera asks) is somewhere else
