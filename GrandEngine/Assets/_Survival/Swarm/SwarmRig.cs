@@ -65,6 +65,9 @@ namespace GE.Survival.Swarm
     {
         public SwarmSettings settings = new SwarmSettings();
         public static SwarmRig I { get; private set; }
+        // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { I = null; RelaxPasses = RelaxPasses0; GateOldMove = PileWhy = false; PressN.Clear(); PressSaid.Clear(); }
         public IGroundHost Host;
 
         // ---------------- the agents (struct of arrays) ----------------
@@ -308,7 +311,7 @@ namespace GE.Survival.Swarm
         public bool InWindowPub(Vector3 p) => InWindow(p);
         // SWARM-5 (Lead 12-19, bodies piled on him): after the moves, any two shells closer than the hard floor are set apart (each half the
         // overlap, twice over), then the non-biters are put back outside his keep-out. Bodies never stand in each other or on him.
-        public static int RelaxPasses = 3; // gates may set it (SWARM_RELAX) to find what the passes hide
+        const int RelaxPasses0 = 3; public static int RelaxPasses = RelaxPasses0; // gates may set it (SWARM_RELAX) to find what the passes hide
         public int Relaxed { get; private set; } public int RelaxRefused; // read-outs (gates): pair corrections made / refused (into a closed cell)
         public bool OpenPub(Vector3 a, Vector3 b) => Open(a, b);
         bool Open(Vector3 a, Vector3 b) { if (!InWindow(a) || !InWindow(b)) return true; int ia = Idx(a), ib = Idx(b); return ia == ib || (StepCost(ia, ib) >= 0 && wall[ib] == 0); } // never set into a closed cell

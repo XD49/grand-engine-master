@@ -56,13 +56,13 @@ namespace GE.Survival.Loop.Grid
         public Vector3 Mid => transform.position + Vector3.up * 0.5f;
         public Vector3 Top => transform.position + Vector3.up * (Stair || HasPole || Tall ? PoleH : ArmH);
 
-        public static GridWall Make(Transform parent, Vector3 basePos, float yaw, Material wood, Material dark, System.Action<GridWall, int> onStage)
+        public static GridWall Make(Transform parent, Vector3 basePos, float yaw, Material wood, Material dark, System.Action<GridWall, int> onStage, Material post = null) // MAT-WALL-2: the post may wear its own material (null: the wall's)
         {
             var go = new GameObject("wood wall piece (GRID-2)"); go.transform.SetParent(parent, true);
             go.transform.SetPositionAndRotation(basePos, Quaternion.Euler(0f, yaw, 0f));
             var w = go.AddComponent<GridWall>(); w.onStage = onStage; w.Hp = w.MaxHp;
             w.body = new GameObject("body").transform; w.body.SetParent(go.transform, false);
-            w.pole = Part(w.body, PrimitiveType.Cube, Vector3.zero, Vector3.one, wood).transform; w.pole.name = "pole";
+            w.pole = Part(w.body, PrimitiveType.Cube, Vector3.zero, Vector3.one, post ? post : wood).transform; w.pole.name = "pole";
             for (int i = 0; i < 4; i++) { w.arms[i] = Part(w.body, PrimitiveType.Cube, Vector3.zero, Vector3.one, wood).transform; w.arms[i].name = "arm " + i; }
             // the cracks: dark splits on all four faces (shown from stage 2)
             w.cracks = new GameObject("cracks"); w.cracks.transform.SetParent(w.body, false);
