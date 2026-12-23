@@ -12,3 +12,5 @@ So the target look for metal and props is those mood pictures. Lead's reading (m
 **Why:** he wants art judged against pictures he already likes, not a new style word. Fits [[washed-out-look]], [[elden-ring-cyberpunk]] and [[dark-world-light-is-the-tool]].
 
 **How to apply:** art briefs point at the Frontier v01 pictures and put the matching picture beside each render. Do not brief "military / Metal Slug". Art trial ART-MM-1 runs in session art-crash-props.
+
+**12-23 Material Maker verdict (director):** "Agree with wall yes, prop no and trying it on one real wall in unity." Material Maker (free, exports from the command line in ~13 s) = walls, floors, large plates. Props keep our paint script, darkened towards the Frontier pictures. Trial files: `ArtSource/Materials/MaterialMakerTrial/v2_frontier/`, report `reports/art/art-mm-1/`. Unity wall test = MAT-WALL-1 (coder-raider), `reports/art/mat-wall-1/`. ozz-animation was asked about and dropped (C++ runtime, no use on Unity).
