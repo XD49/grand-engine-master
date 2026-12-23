@@ -1,0 +1,10 @@
+# SYS-CLIMB-1: stamina and warmth on the two cliff lines. Inputs: MoveSettings.asset (0.25 x 2 = 0.5 a metre, rest 5/s after 2 s),
+# CLIMB-1e (35-48 a 6 m wall of 75 deg), LD-CLIFF-1 heights, 0.06 deg a metre, -4 on a calm day at the crash, clothes +6, 0.104 a second a degree.
+H=25; WORST=1.2*1.3
+for n,a in (("bare, today",.5),("bare, my pick",1.0),("gear on a hand way, my pick",.5)):
+    print("%-28s 25 m: %.1f | too heavy x2: %.1f | worst storm: %.1f | both: %.1f"%(n,a*H,a*H*2,a*H*WORST,a*H*2*WORST))
+for lo in (35,48): print("gear, one 6 m wall:",lo,"| x2:",lo*2,"| storm: %.0f | both: %.0f"%(lo*WORST,lo*2*WORST))
+print("gear, 25 m of wall: %.0f-%.0f"%(35*H/6,48*H/6),"| rest from 4 to 96+: %.0f s"%(92/5+2))
+print("a calm cold day (-7 felt) costs x%.2f"%(1+.2*7/30))
+for n,hs in (("top of line 1",(38,89,41)),("foot of line 2",(80,127,80)),("top of line 2",(105,152,105))):
+    print(n,[ "%+.1f felt, warmth lasts %s"%(f,"%.1f min"%(100/.104/-f/60) if f<0 else "for good") for f in (-4-.06*h+6 for h in hs)],"in the coat (+3):",["%.1f min"%(100/.104/-(f-3)/60) for f in (-4-.06*h+6 for h in hs)])
