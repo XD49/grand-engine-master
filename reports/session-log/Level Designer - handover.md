@@ -113,3 +113,14 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-GEN-2 step 1 points to LD-ROCK-1. LD-CRASH-4: random raid side today, no hand-placed rock.
 - Run: LDGEN2_DATA must point at the dump.cs output; it lives in a scratch folder and can be made again.
 - LD-CLIFF-1 checked, PASS WITH NOTES, notes worked in (d488bef1f). Question 1 now asks whether a closed line may replace the open mountain foot he asked for on 14 Dec. If no: one broad open slope near the crash, then run cliff.py and cliff_more.py again.
+
+## 2026-12-24 LD-MAP8-1 the round 8 km land and one ramp (938a7ddc5)
+- Page: reports/level/ld-map8-1/README.md. Tools: tools/level/ld_gen8/. Sent to the Checker, no verdict yet.
+- DECIDED by the director 24 Dec: rocks first, then the 8 km map; about 30% bare ground; short ramps ("The ramps need to looks natural okay"); first sleeper about 400 m out, first scout on the way; crouching hides; fields bare up to about 170 m from cover. LD-CLIFF-1 is NOT answered: do not build on the cliff line.
+- Round rule: make_round.py patches a copy of ValleyNet.cs; roundR 0 gives today's land bit for bit (fingerprint 17980900390205314243, seed 1). roundR 3200, fade 800, edge +-300 m, one trunk valley, one 750 m giant. Dump: `dotnet dump.dll out m 3200 8000 816 750 1410 1700 1 2 3 4 5 6`, compiled with Unity's bundled Roslyn, then set LDGEN2_DATA to the out folder.
+- Data and dump.dll are in this session's scratch folder (gen8/) and can be made again.
+- Ramps are rubble fans: only add ground, 15 degrees at the top, 8 at the foot. Laid by fan.py after the land, not in the changed C# copy.
+- Corrected: "he can walk any way for 3 km" (LD-GEN-2) was wrong; the storm is 1.7-2.2 km off on the nearest side.
+- The rings on the giant are the game's shelfEveryM 50 rule, not mine.
+- Next for LD: refit crash, sleeper, scouts, rocks (rocks.py has seats typed in for the old seeds 1-3; use check8.seat), after the Lead says go.
+- Questions open: storm about 2 km from home on one side (my pick yes); one big mountain or more (my pick one).
