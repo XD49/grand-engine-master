@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "Checker's fixes done: state list drawn on the real pack (reports/ui/ui-state-1), injector use, knock-down and healing plus added (reports/ui/ui-hud-1)",
-      "waiting": "Director: which font",
+      "doing": "Three looks for the approved screen layout drawn, pick A worn steel (reports/ui/ui-look-1)",
+      "waiting": "Director: which look (A, B or C), and which font",
       "blocked": ""
     }
   ]
