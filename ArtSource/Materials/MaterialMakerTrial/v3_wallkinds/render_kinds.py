@@ -28,11 +28,11 @@ def mesh(vs, faces, uvs, ms, mi=None, smooth=False):                   # faces w
     [me.materials.append(m) for m in ms]
     for i, p in enumerate(me.polygons): p.material_index = mi[i] if mi else 0; p.use_smooth = smooth and len(p.vertices) == 4
     o = bpy.data.objects.new("o", me); sc.collection.objects.link(o); OBJ.append(o); return o
-def box(x0, x1, y0, y1, z0, z1, m, top, U):                            # U(metres along, metres up, side) -> uv
+def box(x0, x1, y0, y1, z0, z1, m, top, U, TU=lambda x, y: (x, y)):                            # U(metres along, metres up, side) -> uv
     P = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]; vs = [(*p, z0) for p in P]+[(*p, z1) for p in P]; F, uv = [], []; run = [0, x1-x0, y1-y0, x1-x0, y1-y0]
     for i in range(4):
         j = (i+1) % 4; F.append((i, j, j+4, i+4)); L = run[i+1]; s = x0 if i == 0 else i*.37; uv.append([U(s, z0, i, L, 0), U(s+L, z0, i, L, 1), U(s+L, z1, i, L, 1), U(s, z1, i, L, 0)])
-    F.append((4, 5, 6, 7)); uv.append([(x0, y0), (x1, y0), (x1, y1), (x0, y1)]); mesh(vs, F, uv, [m, top], [0, 0, 0, 0, 1])
+    F.append((4, 5, 6, 7)); uv.append([TU(*q) for q in P]); mesh(vs, F, uv, [m, top], [0, 0, 0, 0, 1])
 def log(a, b, r, bark, end, cell, sides=10):                           # bark wraps once round (0.25 m radius = 1.57 m round = one tile), a cut ring disc on each end
     a, b = V(a), V(b); ax = (b-a).normalized(); s = ax.orthogonal().normalized(); t = ax.cross(s); ln = (b-a).length; vs = [tuple(e+(s*math.cos(g)+t*math.sin(g))*r) for e in (a, b) for g in [i*2*math.pi/sides for i in range(sides)]]; F, uv = [], []; rep = max(.5, round(r/.25*2)/2)
     for i in range(sides): j = (i+1) % sides; F.append((i, j, j+sides, i+sides)); u0, u1 = i/sides*rep, (i+1)/sides*rep; uv.append([(u0, 0), (u1, 0), (u1, ln/1.6), (u0, ln/1.6)])
@@ -54,7 +54,10 @@ def kit(kind, st, x, wide):                                            # wall fr
         log((e+.25, .1875, 0), (e+.25, .1875, 2.1), .25, bk, en, 3); log((x+1.0, -1.75, .2), (x+.75, -.55, .2), .2, bk, en, 0)
         for k, (dx, dy, dz) in enumerate(((0, 0, 0), (.19, .02, 0), (.38, -.01, 0), (.10, .0, .125), (.29, .02, .125))): stick((x+1.45+dx, -1.6+dy, dz), (x+1.5+dx, -.62+dy, dz), .17, m, bk, k*2)
     elif kind == "Stone":
-        m = mat(A, f"StoneWall_{st}"); f = lambda a, z, i, L, r: (a/1.6+i*.3, z/1.6); box(x, e, -.06, .44, 0, 2, m, snow if fr else m, f); box(e, e+.65, -.135, .515, 0, 2.1, m, snow if fr else m, lambda a, z, i, L, r: (a/1.6+.41+i*.3, z/1.6+.37))
+        m, c = mat(A, f"StoneBlock_{st}"), mat(A, f"StoneColumn_{st}"); box(x, e, -.0625, .4375, 0, 2, m, snow if fr else m, lambda a, z, i, L, r: (a/1.6+i*.3, z/1.6)); box(e, e+.65, -.1375, .5125, 0, 2.2, c, snow if fr else c, lambda a, z, i, L, r: ((.4+.8*(i % 2)+(r-.5)*L)/1.6, z/1.6))
+        one = lambda a, z, i, L, r: ((.4+(r-.5)*min(L, .7))/1.6, .02+(z % .45)/1.6*.9); box(x+.55, x+1.15, -1.45, -1.05, 0, .38, c, c, one, lambda a, b: (.75+(a-x-1.15)*.6, .125+(b+1.2)*.5)); box(x+1.3, x+1.75, -1.3, -.95, 0, .3, c, c, one, lambda a, b: (.75+(a-x-1.15)*.6, .125+(b+1.2)*.5))
+        rock = flat("terrain rock", tuple(((v+.055)/1.055)**2.4 for v in (.40, .39, .38))); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=(x-1.0, .5, .3)); o = bpy.context.object; o.scale = (.95, .7, 1.15); o.data.materials.append(rock); OBJ.append(o)
+        for v in o.data.vertices: h = math.sin(v.co.x*7+v.co.y*13+v.co.z*5)*43758.5; v.co *= .82+.32*(h-math.floor(h))
     else:
         m, p = mat(B, f"IndustrialPlate_{st}"), mat(B, f"IndustrialPost_{st}"); box(x, e, 0, .375, 0, 2, m, snow if fr else m, lambda a, z, i, L, r: (a/1.6, z/1.6)); box(e, e+.5, -.0625, .4375, 0, 2.1, p, snow if fr else p, lambda a, z, i, L, r: ((.2667+.5333*(i % 3)+(r-.5)*L)/1.6, z/1.6))
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.sensor_fit = "VERTICAL"
@@ -65,8 +68,8 @@ def light(n, tiers):
     for k, em in FOG: k.inputs[1].default_value = -d; em.inputs[0].default_value = (*c, 1); em.inputs[1].default_value = 1
 for tag in TAGS:
     kind, st = tag.split("_"); [bpy.data.objects.remove(o) for o in OBJ]; OBJ.clear(); T = kind == "Tiers"
-    if T: [kit(k, st, x, 2.4) for k, x in (("Wood", -5.05), ("Stone", -1.5), ("Steel", 2.15))]; body(-1.82, -.5); body(1.86, -.5); fire.location = (.1, -3.4, .7); views = {"": ((0, -9.6, 1.75), (0, 0, .85), 36)}
-    else: kit(kind, st, -2.4, 3.6); body(-2.0, -.6); fire.location = (2.6, -1.5, .55); views = {"": ((.2, -4.1, 1.7), (-.1, 0, .92), 50), "_close": ((1.0, -1.75, 1.55), (1.15, 0, 1.15), 55)}
+    if T: [kit(k, st, x, 2.4) for k, x in (("Wood", -5.05), ("Stone", -1.5), ("Steel", 2.15))]; bpy.data.objects.remove(OBJ.pop(next(i for i, o in enumerate(OBJ) if o.data.materials[0].name == "terrain rock"))); body(-1.82, -.5); body(1.86, -.5); fire.location = (.1, -3.4, .7); views = {"": ((0, -9.6, 1.75), (0, 0, .85), 36)}
+    else: kit(kind, st, -2.4, 3.6); body(-2.0 if kind != "Stone" else -1.6, -.6); fire.location = (2.6, -1.5, .55); views = {"": ((.2, -4.1, 1.7), (-.1, 0, .92), 50), "_close": ((1.0, -1.75, 1.55), (1.15, 0, 1.15), 55)}
     for lt in ("night", "day", "fog"):
         light(lt, T)
         for v, a in views.items():
