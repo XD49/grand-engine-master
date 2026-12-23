@@ -148,6 +148,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Rule | Source |
 |---|---|
+| No one waits on the Lead. Each delivery goes to the Checker and the Lead at once, and the department starts its next job. Faults go straight back to the department (24 Dec). | no-one-waits-on-lead |
 | Frank, cons first, no praise. | always-frank |
 | One point per sentence. | one-point-per-sentence |
 | No build before his yes to the plan. | plan-needs-approval |
