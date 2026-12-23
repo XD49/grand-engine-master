@@ -67,7 +67,7 @@ namespace GE.Survival.AnimMix
         // the view goes round with him on the edge (bench and world alike)
         void ViewTick()
         {
-            bool turning = Mix.Climbing && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb drop to freehang";
+            bool turning = Mix.Climbing && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb drop to freehang" && !viewStay;
             if (!turning) ViewBack();
             if (!turning)
             {   // the turn-round was handed on before the view was all the way round (the low drop cuts it short): the rest follows, at an even rate. Not after a cut or a let-go back to his feet.
@@ -86,7 +86,7 @@ namespace GE.Survival.AnimMix
         bool viewDown, viewBack, viewTap; float viewVel, viewBackT;
         void ViewBack()
         {
-            if (!viewDown) return; var R = S.ledge; bool busy = Mix.Climbing || Mix.ClimbExiting; string nm = Mix.Climbing && Mix.ClimbNow != null ? Mix.ClimbNow.name : "";
+            if (viewStay) viewDown = viewBack = false; if (!viewDown) return; var R = S.ledge; bool busy = Mix.Climbing || Mix.ClimbExiting; string nm = Mix.Climbing && Mix.ClimbNow != null ? Mix.ClimbNow.name : "";
             if (!viewBack && (!busy || ((nm == "climb braced drop turned" || nm == "climb freehang drop") && Mix.ClimbClipS >= S.climbDropTurnFrom) || (nm == "climb down" && Mix.ClimbClipS >= R.viewBackDownAt * Mix.ClimbNow.length))) { viewBack = true; viewVel = 0f; viewBackT = 0f; }
             if (!viewBack) return;
             if (ViewYaw == null || TurnView == null || R.viewBackS <= 0f) { viewDown = viewBack = false; return; }
@@ -150,12 +150,15 @@ namespace GE.Survival.AnimMix
             { var kb0 = Keyboard.current; if (Input && Input.enabled && kb0 != null && kb0.spaceKey.wasPressedThisFrame && autoDown && Mix.Climbing && !Mix.ClimbExiting && Mix.ClimbNow != null && (Mix.ClimbNow.name == "climb drop to freehang" || Mix.ClimbNow.name == "climb down") && Mix.ClimbTime < S.ledge.downCancelS /* real seconds since the climb down began: the clip joins slowly and stands near 0 s for the first 0.6 s */ && (Mix.ClimbTime < 0.12f /* he is still in his stride, a foot in the air: Space right as it began did nothing */ || FeetOnTop())) { var hipsC = Mix.Anim.GetBoneTransform(HumanBodyBones.Hips); Mix.ReleaseClimb(hipsC.position, Player.Yaw, S.ledge.downCancelBlendS, Mix.transform.rotation, true); /* the walker has not moved: the body blends from where it is to over it, into the jump */ Chain.Clear(); autoDown = false; DownCancels++; WorldNote = "the climb down dropped for a jump (Space)"; if (TurnView != null && viewTurned != 0f) TurnView(-viewTurned); /* the view goes back the way it had begun to turn */ viewTurned = viewLeft = 0f; viewDown = viewBack = false; SquareYaw = float.NaN; Player.SetSpeedShare(climbKey, 1f); if (Act) { Act.NoJump = false; spaceT = Time.time; Act.Jump("Space"); } return; } }
             if (!Mix.Climbing) autoDown = false;
             if (!Mix.Climbing) airHold = false; Player.Held = airHold; HangTick();
+            if (turnLeft > 0f && (busy || MoveAct.Busy || !Player.Grounded)) TurnOff();
             if (busy || MoveAct.Busy) return;
+            if (turnLeft > 0f) { turnLeft -= Time.deltaTime; if (turnLeft > 0f) return; Player.SetSpeedShare(turnKey, 1f); Key(turnInto); if (!Mix.Climbing && catchUntil <= 0f) Mix.FaceFree(); return; } // turned round: now the climb, or the jump and the catch
+            if (Mix.TurningTo && catchUntil <= 0f) Mix.FaceFree(); // the catch did not come
             if (GapCatch()) return;
             if (catchUntil > 0f)
             {   // ANIM-3: the catch after the jump at a 2.0-2.4 m top: when the edge is catchAtM over his feet, or at the top of the jump
                 if (Time.time > catchUntil || (Player.Grounded && Time.time > catchUntil - 0.8f)) catchUntil = 0f;
-                else if (!Player.Grounded && catchTop - Player.transform.position.y >= S.ledge.jumpTo) { var ft = Player.transform.position; bool top = ft.y <= catchPrevY; catchPrevY = ft.y; if (catchTop - ft.y <= S.ledge.catchAtM || top) { if (TryUp(ft, catchFwd)) { Starts++; AirCatches++; JumpCatches++; catchUntil = 0f; tapT = -9f; return; } else if (top) catchUntil = 0f; } }
+                else if (!Player.Grounded && catchTop - Player.transform.position.y >= S.ledge.jumpTo) { var ft = Player.transform.position; bool top = ft.y <= catchPrevY; catchPrevY = ft.y; if (catchTop - ft.y <= S.ledge.catchAtM || top) { if (TryUpFaced(ft, catchFwd)) { Starts++; AirCatches++; JumpCatches++; catchUntil = 0f; tapT = -9f; return; } else if (top) catchUntil = 0f; } }
             }
             var kb = Keyboard.current; bool play = Input && Input.enabled && kb != null;
             if (play && kb.leftCtrlKey.wasPressedThisFrame) { var d = HeldDir(); if (d != Vector3.zero && Act) Act.Dive(d, "Left Ctrl"); return; }
@@ -174,7 +177,7 @@ namespace GE.Survival.AnimMix
         /// <summary>He hangs by his hands on the edge he caught: W or Space pulls him up, S or Left Ctrl lets go</summary>
         public bool Hanging => gapHang && Mix.Climbing && Mix.ClimbHeld; /// <summary>Catches of a far edge at the end of a jump; the test's own pull-up key; why the last jump at an edge was no catch</summary>
         public int GapCatches { get; private set; } public bool TestPull; public string GapNote { get; private set; } = ""; public float HangS { get; private set; } bool gapHang, HangLetGo, airHold; Vector3 gapGo; float gapGoT = -9f; float gapPrevY = float.NaN;
-        void OnDisable() { airHold = gapHang = false; if (Player) Player.Held = false; }
+        void OnDisable() { airHold = gapHang = false; if (Player) { Player.Held = false; Player.SetSpeedShare(turnKey, 1f); } turnLeft = 0f; }
         void HangTick()
         {
             if (!gapHang) return; HangLetGo = false; if (!Mix.Climbing) { gapHang = false; TestPull = false; return; }
@@ -189,7 +192,7 @@ namespace GE.Survival.AnimMix
             if (!air || vy >= 0f || catchUntil > 0f || -vy > R.gapMaxMs) return false;
             var feet = Player.transform.position; var held = HeldDir(); var go = held != Vector3.zero ? held : Player.FlatVelocity.magnitude > 0.5f ? Flat(Player.FlatVelocity).normalized : Vector3.zero; if (go != Vector3.zero) { gapGo = go; gapGoT = Time.time; } else if (Time.time - gapGoT < 0.4f) go = gapGo; /* W let go just before the edge */ else { GapNote = "no catch: he is not moving at it"; return false; }
             var l = LedgeFind.Find(Query(), feet, go); if (!l.Ok) return false; if (Vector3.Dot(l.Crest - feet, l.Into) < 0.75f) Mix.AirFace = l.Into;
-            float ang = Mathf.Max(Vector3.Angle(go, l.Into), Vector3.Angle(Flat(Quaternion.Euler(0f, Player.Yaw, 0f) * Vector3.forward), l.Into)); if (ang > R.gapFaceDeg) { GapNote = $"no catch: {ang:0} deg off the edge"; return false; }
+            float ang = Mathf.Max(Vector3.Angle(go, l.Into), Vector3.Angle(Flat(Quaternion.Euler(0f, Player.Yaw, 0f) * Vector3.forward), l.Into)); ang = Mathf.Max(ang, OffFacing(l.Into)); if (ang > R.gapFaceDeg) { GapNote = $"no catch: {ang:0} deg off the edge"; return false; }
             if (l.Height < R.gapFromM || l.Height > R.gapToM) { GapNote = $"no catch: the edge {l.Height:0.00} m over his feet"; return false; }
             float inD = Vector3.Dot(l.Crest - feet, l.Into), arm = new Vector2(inD, l.Height - 1.45f).magnitude; if (arm > R.gapArmM) { GapNote = $"no catch: the edge {arm:0.00} m from his shoulders"; return false; }
             if (LedgeFind.Down(Query(), l.Crest - l.Into * 0.45f, R.gapClearM, out _, out _, out _)) { GapNote = "no catch: the ground is too near under the edge"; return false; }
@@ -197,13 +200,32 @@ namespace GE.Survival.AnimMix
             Starts++; AirCatches++; GapCatches++; tapT = -9f; gapPrevY = float.NaN; Mix.ClimbBrake(Vector3.up * vy, R.gapBrakeS); gapHang = !flow; hangPull = HangLetGo = false; HangS = 0f; if (!flow) Mix.ClimbHoldAt = S.climbHangAt - 0.1f; GapNote = $"caught {l.Height:0.00} m over his feet, {ang:0} deg off"; return true;
         }
         bool gapStart, gapPull, hangPull; float gapSlow = 1f; /* caught slantwise he turns as well: a little longer */
+        readonly object turnKey = new object(); float turnLeft; Vector3 turnInto; bool viewStay; /// <summary>He is turning round to a wall behind or beside him, to climb it; how often he has</summary>
+        public bool TurningRound => turnLeft > 0f; public int TurnRounds { get; private set; }
+        void TurnOff() { turnLeft = 0f; Player.SetSpeedShare(turnKey, 1f); Mix.FaceFree(); }
+        // a wall behind or beside him, within the same reach as one in front, that he can climb: he turns to it first. A low step is the plain jump and needs no turn
+        bool TurnFirst(Vector3 feet, Vector3 fwd)
+        {
+            var l = LedgeFind.Find(Query(), feet, fwd); if (!l.Ok || l.Height < S.ledge.jumpTo || Faces(l.Into)) return false;
+            float off = OffFacing(l.Into); LastLedge = l; turnInto = l.Into; turnLeft = Mathf.Max(S.ledge.turnMinS, S.ledge.turnRoundS * off / 180f); Mix.TurnTo(Heading(l.Into), turnLeft); Player.SetSpeedShare(turnKey, 0f); TurnRounds++; WorldNote = $"turns round {off:0} deg to the wall first ({turnLeft:0.00} s)"; return true;
+        }
+        /// <summary>How far a direction is off where his body looks, degrees; and whether he faces that way (ledge.faceDeg)</summary>
+        public float OffFacing(Vector3 to) { var f = Flat(Mix.transform.forward); to = Flat(to); return f.sqrMagnitude < 1e-4f || to.sqrMagnitude < 1e-4f ? 0f : Vector3.Angle(f, to); }
+        public bool Faces(Vector3 to) => OffFacing(to) <= S.ledge.faceDeg;
+        // the climb the player asked for with a key, or that comes by itself in the air: only at what he faces. The climb looks where the held key points: with S held that was behind him, and it turned him round
+        bool TryUpFaced(Vector3 feet, Vector3 fwd)
+        {
+            var l = LedgeFind.Find(Query(), feet, fwd); if (l.Verdict == "nothing" || l.Into == Vector3.zero || Faces(l.Into)) return TryUp(feet, fwd);
+            LastLedge = new LedgeFind.Ledge { Verdict = "nothing", Feet = feet }; LastDrop = new LedgeFind.Drop { Verdict = "nothing" }; WorldNote = $"no climb: the wall is {OffFacing(l.Into):0} deg off where he faces"; return false;
+        }
         /// <summary>Space. A ledge in front: up it. Else a jump, at an edge too (director 12-23: Space at a drop tried to climb down when he wanted to jump a hole). down: the climb down is asked for (the gate; in play it is not on Space).</summary>
         public bool Key(Vector3 held, bool down = false)
         {
             var fwd = held != Vector3.zero ? held : Flat(Mix.transform.forward).normalized; var feet = Player.transform.position;
             LowTop = false; JumpCatch = false;
+            if (Player.Grounded && TurnFirst(feet, fwd)) return true;
             if (Player.Grounded || TestKey) { if (TryUp(feet, fwd) || (down && TryDown(feet, fwd))) { Starts++; tapT = -9f; return true; } }
-            else if (S.ledge.airCatch && TryUp(feet, fwd)) { Starts++; AirCatches++; return true; }
+            else if (S.ledge.airCatch && TryUpFaced(feet, fwd)) { Starts++; AirCatches++; return true; }
             else if (S.ledge.airCatch && LowTop) { catchUntil = Time.time + 0.9f; catchTop = LastLedge.Crest.y; catchFwd = fwd; catchPrevY = float.MinValue; } /* the 1 m jump has him so high that the edge is under jumpTo over his feet, too low to take: he takes it as he comes down past it (or lands on the top) */ /* ANIM-3: in the air at an edge within reach: he takes it */
             if (!LowTop && !JumpCatch && (LastLedge.Verdict != "nothing" || LastDrop.Verdict != "nothing")) Refused++;
             if (Act && Player.Grounded && LowTop) { var R = S.ledge; Act.Jump("Space", Mathf.Max(Act.settings.jumpM, LastLedge.Height + R.jumpClearM), LastLedge.Into * R.jumpPushMs, LastLedge.Height - 0.05f); } /* the same jump, with just the lift the top needs; no move key: carried onto it */
@@ -219,7 +241,7 @@ namespace GE.Survival.AnimMix
             var R = S.ledge; var l = LedgeFind.Find(Query(), feet, fwd); LastLedge = l; LastDrop = new LedgeFind.Drop { Verdict = "nothing" };
             if (!l.Ok) { WorldNote = $"no climb: {l.Verdict}" + (l.Height > 0f ? $" ({l.Height:0.00} m)" : ""); return false; }
             if (R.jumpTo > 0f && l.Height < R.jumpTo) { LowTop = true; WorldNote = $"low top ({l.Height:0.00} m): the jump"; return false; } // ANIM-3 (director 12-23): a low step has no move of its own: the normal jump takes him onto it
-            if (R.catchJump && Player.Grounded && l.Height >= R.topTo && l.Height < R.catchTo /* 2.6 m read 2.1 m over his feet at the top of the jump: the mantle put his head 11.7 cm in the block */) { JumpCatch = true; catchFwd = fwd; catchTop = l.Crest.y; WorldNote = $"top {l.Height:0.00} m: the jump, then the catch"; return false; } // ANIM-3 (director 12-23): no dead hang: Space throws him up with the normal jump and he takes the edge by himself near the top of it, as Space in the air does
+            if (R.catchJump && Player.Grounded && l.Height >= R.topTo && l.Height < R.catchTo /* 2.6 m read 2.1 m over his feet at the top of the jump: the mantle put his head 11.7 cm in the block */) { JumpCatch = true; catchFwd = l.Into /* straight at the wall: along a slanted key it read the corner he slides toward */; catchTop = l.Crest.y; WorldNote = $"top {l.Height:0.00} m: the jump, then the catch"; return false; } // ANIM-3 (director 12-23): no dead hang: Space throws him up with the normal jump and he takes the edge by himself near the top of it, as Space in the air does
             string name = gapStart ? "climb freehang" : l.Height < (R.jumpTo > 0f ? 0f : R.boxTo) ? (R.hopFromS > 0f && Part("climb hop") != null ? "climb hop" : "climb box") : l.Height < (Player.Grounded ? R.topTo : Mathf.Max(R.topTo, R.airTopTo)) ? (R.mantleFromS > 0f && Part("climb low b") != null ? "climb low b" : "climb to top") : l.Height < R.hangTo ? "climb freehang" : "climb wall up";
             var c = Part(name); var over = Part("climb braced to crouch"); if (c == null || over == null) { WorldNote = "no climb: clip missing"; return false; }
             // 2c: the wall-up walks his feet up a wall: a top with no face under it (a wing plate) is no climb
@@ -271,7 +293,7 @@ namespace GE.Survival.AnimMix
         }
         public bool TryDown(Vector3 feet, Vector3 fwd)
         {
-            var R = S.ledge; var s = S; var d = LedgeFind.FindDrop(Query(), feet, fwd); LastDrop = d;
+            var R = S.ledge; var s = S; var d = LedgeFind.FindDrop(Query(), feet, fwd); LastDrop = d; viewStay = !Faces(d.Out); bool backed = OffFacing(d.Out) > 180f - R.faceDeg; // backward or sideways over the edge: the view is left to the player
             if (!d.Ok && !d.Fall) { if (d.Verdict != "nothing") WorldNote = $"no climb down: {d.Verdict} ({d.Height:0.00} m)"; return false; }
             float h = feet.y - d.Floor.y, edgeD = Vector3.Dot(d.Edge - feet, d.Out);
             if (d.Verdict == "climb down")
@@ -285,7 +307,7 @@ namespace GE.Survival.AnimMix
                 var c = Part("climb drop to freehang"); if (c == null) return false; float yaw = Heading(-d.Out) - Heading(c.into); var at = feet + d.Out * (edgeD + c.face); at.y = d.Edge.y - c.top;
                 bool wall = false; { int hit = 0, asked = 0; for (float y = 0.5f; y <= 1.7f; y += 0.3f) { asked++; if (LedgeFind.Ray(Query(), d.Edge + d.Out * 0.6f + Vector3.down * y, -d.Out, 1.0f, out _)) hit++; } wall = hit * 2 > asked; }
                 bool lo = h < R.hangFreeFrom || wall; downH = h; downBraced = lo; viewTurned = 0f; viewDown = true; viewBack = false; viewTap = false; /* 2c: a wall under the edge: the braced drop at any height (the free hang is made for an edge with nothing under it: his body hung 39 cm inside the block) */
-                Begin(d.Floor.y, d.Floor.y); downFall = d.Fall; Mix.ClimbRate = Mathf.Max(0.1f, d.Fall ? R.downRate : Mathf.Lerp(R.downRate, R.downRateTall, Mathf.InverseLerp(R.hangTo, R.downMax, h))); /* the long drops at full rate left the camera behind (out of the picture 0.10 s at 3.0 m) */ SquareYaw = Heading(-d.Out); Mix.Climb(c, 1, at, 0f, Fade(at), lo ? c.length - R.hangTurnCutS : R.hangTailCutS, yaw, true);
+                Begin(d.Floor.y, d.Floor.y); downFall = d.Fall; Mix.ClimbRate = Mathf.Max(0.1f, d.Fall ? R.downRate : Mathf.Lerp(R.downRate, R.downRateTall, Mathf.InverseLerp(R.hangTo, R.downMax, h))); if (backed) Mix.ClimbRate = Mathf.Max(0.1f, R.downBackRate); /* the long drops at full rate left the camera behind (out of the picture 0.10 s at 3.0 m) */ SquareYaw = Heading(-d.Out); Mix.Climb(c, 1, at, backed ? R.downBackFromS : 0f, backed ? R.downBackFadeS : Fade(at), lo ? c.length - R.hangTurnCutS : R.hangTailCutS, yaw, true); if (backed) Mix.ClimbNoSpin(d.Edge + d.Out * 0.37f, Heading(-d.Out) + 16f); // where the clip has his hips as the hands take the edge
                 WorldNote = d.Fall ? $"down {h:0.00} m: 'drop to freehang' turns him round on the edge, then he lets go: a real fall" : $"down {h:0.00} m: 'drop to freehang' turns him round on the edge, then {(lo ? (wall ? "the braced drop (a wall under the edge)" : "the braced drop (too low to hang free)") : "'freehang drop'")}";
             }
             Chain.Add(WorldNote); return true;
