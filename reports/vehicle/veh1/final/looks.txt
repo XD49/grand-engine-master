@@ -1,0 +1,24 @@
+All of this file: sha 4e54d2746, 12-24, looks.sh / GroundLookGate.Run. Other Unity programs were running.
+== part against whole, picture for picture, 4e54d2746
+exit 0
+exit 0
+exit 0
+Survival_SiegePlay: at -14,-3, least snow 30 cm
+   near: 214 pixels differ, by 1/255 at most (the same picture taken twice: 0, 0/255)
+   top: 0 pixels differ, by 0/255 at most (the same picture taken twice: 0, 0/255)
+   low: 0 pixels differ, by 0/255 at most (the same picture taken twice: 0, 0/255)
+Survival_SiegePlay: same, 59 part redraws
+Survival_Loop: at 10,-132, least snow 35 cm
+   near: 343 pixels differ, by 2/255 at most (the same picture taken twice: 0, 0/255)
+   top: 0 pixels differ, by 0/255 at most (the same picture taken twice: 0, 0/255)
+   low: 0 pixels differ, by 0/255 at most (the same picture taken twice: 0, 0/255)
+Survival_Loop: same, 75 part redraws
+Survival_Playground: at 264,-1, least snow 45 cm
+   near: 0 pixels differ, by 0/255 at most (the same picture taken twice: 0, 0/255)
+   top: 0 pixels differ, by 0/255 at most (the same picture taken twice: 0, 0/255)
+   low: 0 pixels differ, by 0/255 at most (the same picture taken twice: 0, 0/255)
+Survival_Playground: same, 41 part redraws
+Ground check of the same three runs:
+Play 1 (Survival_SiegePlay): 138 redraws, 60 of them in part; 778 pieces compared, worst height 2.33 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 0, worst cover 0.007
+Play 1 (Survival_Loop): 387 redraws, 93 of them in part; 616 pieces compared, worst height 8.92 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 14, worst cover 0.223
+Play 1 (Survival_Playground): 252 redraws, 41 of them in part; 25 pieces compared, worst height 0.00 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 0, worst cover 0.000

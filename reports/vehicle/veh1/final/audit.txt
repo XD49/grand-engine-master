@@ -1,0 +1,8 @@
+All of this file: sha 4e54d2746, 12-24, GROUND_AUDIT. Rows for vehicle and climb follow when those runs end.
+== siege, 4e54d2746, start 03:51
+Play 1 (Survival_SiegePlay): 1224 redraws, 1136 of them in part; 9933 pieces compared, worst height 18.05 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 2212, worst cover 0.126
+== dig3, 4e54d2746, start 03:57
+Play 1 (Survival_Dig3): 36 redraws, 35 of them in part; 1727 pieces compared, worst height 0.00 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 0, worst cover 0.000
+Play 2 (Survival_Dig3): 0 redraws, 0 of them in part; 0 pieces compared, worst height 0.00 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 0, worst cover 0.000
+== crash, 4e54d2746, start 03:58
+Play 1 (Survival_Loop): 1846 redraws, 1467 of them in part; 14608 pieces compared, worst height 8.92 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 4803, worst cover 0.223

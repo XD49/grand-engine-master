@@ -1,0 +1,15 @@
+sha 4e54d2746, 12-24, SiegeGate in a window
+LOOPC ok: 0: the start: 35 m from sleeper A (bank), 35 m from sleeper B (open); pack 12 stones, 60 sticks, 16 magazines, 20 shells; 6 loose stones, 20 loose sticks by the start
+LOOPC ok: 0: both asleep, nothing alive (0); fires laid unlit
+LOOPC ok: 1: walked 35 m to sleeper A's fire in 14 s
+LOOPC ok: 2: the slab set in front of the fire: 49 cells (49 flat); stones 12 -> 9
+LOOPC ok: 2: 6 stick walls set on the open side (6 edges chosen), sticks 60 -> 42
+LOOPC ok: 2: the ammo box set inside the ring and filled from the pack: it holds 16 magazines, 20 shells; 'from the box: +1 rifle magazine (1 / 12); it has 57 left'
+LOOPC ok: 3: a match (C) at the lay lights the fire: 0.3 kW after 1 matches; heard match_strike
+LOOPC ok: 4: the thaw: thawed after 122 s (game); face 65 C average; fed 2 logs (0 feeds failed); 9 pulses, waves 2 3 5 8 10 12 13 11 5; spawned 69, most alive 40
+LOOPC ok: 4: sleeper B stayed asleep (pulses 0, thaw 0.00); the swarm answered Sleeper A (bank)
+LOOPC ok: 5: hold F takes the core: taken True, in the pack 1
+LOOPC ok: 5: the run: escaped True in 44 s, 150 m from the sleeper; died on the way 0
+LOOPC SIEGE BENCH by swarm size (hold only): 100-149 alive none; 150-199 alive none; 200 alive none
+LOOPC SIEGE BENCH (real frame time, windowed): the whole siege 17.1 ms mean, 29.5 p95, 112.3 max over 4790 frames (4 hitches over 1 s left out: the stills and the wake); with 15+ alive 14.9 ms mean, 23.3 p95, 78.0 max over 684 frames (1 hitches over 1 s left out: the stills and the wake); most alive 40
+LOOPC GATE PASSED
