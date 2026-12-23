@@ -51,7 +51,7 @@ Listed worst first. "On / off" uses two values, so a sign never flickers at the 
 | **Too heavy** | Slow walk, no run, jump or dodge. Climbing costs double. At 600 nothing more goes in | Decided |
 | | No stamina comes back | Decided |
 | | Walk at 60% | Mine |
-| **Fed, cold** | Stamina and health, both weaker, and no warmth. Tin: +1 stamina and 0.4 health a second for 45 s, so 18 health | Decided in kind, numbers mine (SYS-FOOD-2) |
+| **Fed, cold** | Weaker stamina, and no warmth. It heals at the same speed as hot food, but for half as long. Tin: +1 stamina and 0.4 health a second for 45 s, so 18 health | Decided in kind, numbers mine (SYS-FOOD-2) |
 | **Fed, hot** | Warmth, stamina and health. Tin: +4 degrees, +2 stamina and 0.4 health a second for 90 s, so 36 health | The same |
 | **Wet** | Up to -15 degrees when soaked. River 0.6 m: -7.5. Hole 0.9 m: -11 | Code |
 | **Heated** | Adds degrees: about +8 at a weak fire, +17 at a good one | SYS-FOOD-2 |

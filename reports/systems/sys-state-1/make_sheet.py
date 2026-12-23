@@ -22,7 +22,7 @@ row("burning","Burning",RED,"In a fire: up to 10 health a second.","Oiled and li
 row("frost","Frostbite",RED,"Warmth is empty. Health falls: 2.3 a second at -15.","Fire and food cannot heal him.","Ends: warm again. No lasting injury.")
 row("oiled","Oiled",INK,"He stood in an oil pool.","One touch of flame, or one spark, sets him on fire.","Ends: after 90 s. Water does not wash it off.")
 row("heavy","Too heavy",INK,"Over 500. No run, jump or dodge.","No stamina comes back. Climbing costs double.","Ends: at 500 or less.")
-row("fed","Fed, hot or cold",WARM,"Hot tin: +4 degrees, stamina and health, 90 s.","Cold tin: stamina and less health, no warmth, 45 s.","Ends: with its clock. Steam on the sign = hot.")
+row("fed","Fed, hot or cold",WARM,"Hot tin: +4 degrees, stamina and health, 90 s.","Cold tin: no warmth, heals half as long, 45 s.","Ends: with its clock. Steam on the sign = hot.")
 y+=8
 H1("They explain the feels-like number")
 row("wet","Wet",COLD,"River: -7.5 degrees. Fallen in a hole: -11.","Dry at a good fire: river 19 s, hole 28 s. In the open: minutes.","Ends: dry.")
