@@ -5,7 +5,7 @@ Picture: `SYS-VEHICLE-1_sheet.png`. Sums: `sys_vehicle1_sim.py`. Code facts are 
 
 ## 1. Cons first
 
-- **Vehicles do not solve the climb.** The goal is up, and a sled stops at about 16-21°. On foot he walks up to 42° and climbs to 60° with bare hands. Climbing gear takes him higher. The director's need for faster repeat climbs (12-16: a hanging line up the mountain) stays open and needs its own job.
+- **The first three vehicles do not solve the climb.** The goal is up, and a sled stops at about 16-21°. On foot he walks up to 42° and climbs to 60° with bare hands. Climbing gear takes him higher. The director's need for faster repeat climbs (12-16: a hanging line up the mountain) is answered only by the monorail (section 3c), and that comes late.
 - **A ride can delete the walk.** If it comes early, he drives past everything we placed. So it comes after the second base, on ground he has already walked.
 - **Weapon mods can make him "broken". Vehicle modules must not.** Too much damage is fun. Too much speed skips the cold, the machines and the map.
 - **The base systems cannot carry this yet.** Today's sledge holds only logs, there can be only one, and I found no storage box in the code. Section 7 has the list.
@@ -25,14 +25,14 @@ Picture: `SYS-VEHICLE-1_sheet.png`. Sums: `sys_vehicle1_sim.py`. Code facts are 
 **What they must not remove**
 
 1. **The cold.** Riding makes its own wind. On a calm day that feels -4° standing still, 8 m/s feels like -11.5°. In made clothes he walks that day for free, but on an open sled he shivers after about 700 m.
-2. **The climb.** Every vehicle stops at the foot of steep ground. The last part is always on foot.
+2. **The climb.** Sleds and crawlers stop at the foot of steep ground. A monorail goes up, but only where he has climbed first to build it.
 3. **Walking exploration.** Finds lie off the drivable ground: in forest, gullies and high places. The vehicle is the camp he walks out from.
 
 ## 3. The ladder
 
 Each frame needs a **base part** found by exploring. That part is too heavy to carry, so **each vehicle brings home the part for the next one.**
 
-| | 1. Sledge | 2. Motor sled | 3. Crawler | 4. Train |
+| | 1. Sledge | 2. Motor sled | 3. Crawler | 4. Train (or monorail, 3c) |
 |---|---|---|---|---|
 | **Need it answers** | Logs, one at a time | The long road between two bases | A load and a night away from home | Outposts that never stop |
 | **Base part** | None: 4 logs + 6 reeds, as built today | **Track drive**, from a buried army sled. Comes home on the sledge | **Heavy engine**, from a wreck on higher ground. Comes home behind the motor sled | **Rail wheels**, from a dead train. Come home on the crawler. (My addition; not in the approved design) |
@@ -47,7 +47,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 | **Forest** | Yes | Only through gaps | No, unless he cuts a lane | No |
 
 - **The sledge breaks the "found base part" rule on purpose.** It already works, and its search is finding the big tree.
-- **The train design was approved on 12-05 and stays as it is.** It does not set speed, load, cost or fuel.
+- **The train design was approved on 12-05.** It does not set speed, load, cost or fuel. The director has since raised a hanging monorail in its place; section 3c compares them.
 
 ## 3b. Fuel: logs, coal, oil
 
@@ -89,6 +89,64 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 - **The first coal comes home on logs.** A sled with a rack brings 4 crates from 2.2 km away and burns 2.2 logs doing it. After that, coal can fetch coal: 4 crates home for 1.1 burned.
 - **Only whole loads go in the tank:** no sticks and no loose lumps. Both weigh nothing in the pack, so they would give endless range.
 - **He can mix loads.** The engine burns them in the order he put them in.
+
+## 3c. The top step: ground train or hanging monorail?
+
+**Not decided.** The director, 12-23: "The train for vehicle. It can be a hanging monorail." The ground train was approved on 12-05. This section sets the two side by side. All numbers are mine unless a source is named.
+
+**Cons of the monorail first**
+- **It can be too safe.** Machines cannot reach a car hanging 5 m up. The approved train had a fight in it: they attack the wagon he rides. That fight is lost unless the pylons are in danger.
+- **Two things he approved are lost.** A train runs over the enemy, and rides out to mow them down. A hung car does neither at ground level.
+- **Every span costs a pylon.** At one pylon each 30 m, 2.2 km needs about 74. At one load of stone and one of steel each, that is 148 loads, or 13 crawler trips.
+- **Heavy things must be lifted.** A ground wagon is loaded from the snow. A hung car needs a platform or a hoist.
+- **It is slow on steep ground:** about 2 m/s.
+- **One broken pylon stops the whole line.**
+- **It removes repeat climbs.** That is its purpose, but if it comes early it also removes the mountain.
+
+**What it gains**
+- **It climbs.** This is the biggest gain. The director asked for a faster way up on 12-16 and named a hanging monorail then. No other vehicle on this page can do it.
+- **Real ones do this.** Suspended rails in mines work on 30° slopes, and on 40° with a toothed rail ([Mining Technology](https://www.mining-technology.com/sponsored/exploring-the-technical-side-of-the-monorail-system-benefits-of-suspended-transport-for-mining/)). A mine railway also suits a world that runs on coal.
+- **It ignores the ground.** Deep snow, drifts, rivers and boulders pass below. Nothing has to be cleared.
+- **It needs no flat corridors.** The ground train did, and this map is mostly slopes.
+- **It looks right.** A lamp moving through fog, high above the snow, on a line he built himself.
+
+| | **Ground train** | **Hanging monorail** |
+|---|---|---|
+| **Steepest** | Nearly flat | 30°, or 40° with a toothed rail |
+| **Speed** | Fast on the flat | About 8 m/s on the flat, 2 m/s on steep ground |
+| **600 m of height** | Cannot | About 8 min at 40°. On foot at least 17 min, on an even 20° path |
+| **Deep snow** | Track must be kept clear | Hangs above it |
+| **River** | Needs a bridge | One long span |
+| **Building cost** | Track on every metre, plus flat ground | One pylon each 30 m, plus rail. On a cliff, a bracket in the rock and no stone |
+| **Load** | Large; many wagons | Small: 12 loads a car, two or three cars |
+| **Enemies** | Hit the wagon he rides | Cannot reach the car; can break a pylon |
+| **Best at** | Moving a lot across low ground | Moving some things up a mountain |
+
+### How the hard parts would work
+
+- **Loading:** the car has a hoist. It can lower its hook anywhere on the line and lift one load at a time, slowly. At a station he builds a platform at car height from the floor and stair blocks, and loads at walking level.
+- **Slopes:** plain rail up to 15°. Toothed rail up to 40°, at double the steel. Steeper than that, the line must zigzag or go round.
+- **He must climb it first.** Each pylon is placed by hand, on the spot. So the first climb is always on foot, and the line is his reward. The car carries the parts for the next span to the end of the line.
+- **Signals:** unchanged. The game places them, one car per stretch between them.
+- **Junctions:** a piece of rail swings from one line to the other, on a pylon with a frame. It is slower and dearer than a ground switch, so there should be few. Two lines can cross without a junction, one above the other.
+- **Fuel:** coal, as for the other engines.
+- **A pylon breaks:** the two spans beside it fall, by the same rule as the floors he builds. The car stops at the last whole pylon by itself. If it hangs on that span, it falls with it. He takes normal fall damage, and the car lies there until he repairs it. It is never lost.
+- **What breaks a pylon:** machines do not hunt an empty line. But when players ride, they go for the pylons near the car. A wood pylon is cheap and weak, stone and steel hold longer. This keeps a fight in it.
+
+### What carries over from the approved train
+
+| Unchanged | Changed | Lost |
+|---|---|---|
+| Built late | "Track anywhere" becomes pylons anywhere | Running over the enemy |
+| The game places the signals; he may edit them | Enemies never target track: true until players ride | Very long trains |
+| No car stops inside a junction | They attack the pylons, not the wagon | |
+| Machines do not hunt it | The gun wagon becomes a gun car that shoots down | |
+| Losing the gun car costs only that car | A wreck falls clear of the line, but the rail above must be repaired | |
+| | The map needs pylon spots, not flat corridors | |
+
+**My pick: the monorail instead of the ground train, not both.** Hauling across low ground already has the sled and the crawler. Nothing yet solves the climb. Two rail systems would be double the work for one late step.
+
+**Start with the smallest one:** one line, two ends, one car, no junctions and no signals. If one line up a mountain is not worth building, a network will not be either.
 
 ## 4. Modules: the weapon system on a vehicle
 
@@ -272,6 +330,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 ## 8. Not checked
 
 - How much of the map a sled can reach. This matters most, and the land tool could measure ground under 16° and 21°.
+- The monorail's 30° and 40° come from a mining supplier's article. The 2 m/s matches one real mine locomotive (7.2 km/h). Its other numbers are guesses.
 - Three crawler numbers are guesses with no sum behind them: 4 m/s, about 25°, and 8 logs a night.
 - The fuel numbers follow real heat per kilogram (wood 1, coal about 2, oil about 3). The 70% pull on logs is my pick.
 - The driving numbers are simple sums of weight, drag and engine power. They show which way things go, not how it feels.
@@ -295,6 +354,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 6. **Does a turret fire at a quarter speed by itself, and at full speed when someone holds it?** My answer: yes. It helps him, but he is still the best gunner.
 7. **Do guns fire by themselves only at home, never on a vehicle?** My answer: yes. Driving and shooting stay two jobs.
 8. **When a mount is wrecked, does the gun lie there unhurt?** My answer: yes. Guns do not wear out, and a good gun is too much to lose to one bad raid.
+9. **Is the top step a hanging monorail instead of the ground train?** My answer: yes. It is the only one that climbs. It would replace the design approved on 12-05, so the choice is his.
 
 ### Open: rules he was never asked
 
@@ -329,5 +389,6 @@ These are my rules. None is approved, wherever they stand on this page.
 | 18 | Coal opens together with stone, and fires at home want it too | 3b |
 | 19 | What a mount changes: aim, reach, recoil, magazines, a core each, a fire close by | 4b |
 | 20 | The changes to the turret ladder and the answers to the weapon clashes | 4b |
+| 21 | If he picks the monorail: its slopes, speed, pylon cost, hoist, and that machines go for the pylons when players ride | 3c |
 
 **Most worth asking first:** 1, 7 and 10. They shape everything after them. The rest can wait until he has driven a grey sled.

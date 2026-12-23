@@ -1,5 +1,5 @@
 import math
-src=open("../sys-food-2/make_sheet.py",encoding="utf-8").read(); exec(src[:src.index("def tin(")].replace("H=3900","H=7400"))
+src=open("../sys-food-2/make_sheet.py",encoding="utf-8").read(); exec(src[:src.index("def tin(")].replace("H=3900","H=8200"))
 def W2(x,y,r,c=GREY): E(x-r,y-r,x+r,y+r,c)
 def logs(x,y,n,r=11):
     for i in range(n): row=0 if i<(n+1)//2 else 1; k=i if row==0 else i-(n+1)//2; cx=x+k*(2*r+2)+row*(r+1); cy=y-row*(2*r-2); W2(cx,cy,r,(150,108,72)); W2(cx,cy,r*.5,(205,164,120))
@@ -12,7 +12,7 @@ def train(x,y): L([(x-4,y+96),(x+224,y+96)],5,DIM); R(x+88,y+26,x+212,y+72,INK,8
 T(40,26,"Vehicles",52,INK,True)
 y=P(40,96,"A proposal. Built like the guns: a frame with slots. All numbers can change.",29,1000,DIM)+14
 R(30,y,1050,y+196,TILE); T(56,y+12,"The limits first",32,RED,True)
-yy=P(56,y+58,"No vehicle climbs the mountain. It stops at 16-25°; he climbs to 60°.",28,960)
+yy=P(56,y+58,"Sleds and crawlers stop at 16-25°. He climbs to 60°.",28,960)
 P(56,yy+6,"It comes late enough that he walked the road first. No module adds speed.",28,960); y+=222
 T(40,y,"Four steps",38,WARM,True); y+=50
 y=P(40,y,"Each one brings home the heavy part for the next.",28,1000,DIM)+10
@@ -25,6 +25,21 @@ for fn,n,part,job,a in ((sledge,"1. Sledge","Built today: 4 logs, 6 reeds","Brin
     for x,t in zip((310,480,740),a): T(x,y+152,t,28,WARM,True)
     y+=h+12
 y+=20
+T(40,y,"Or a hanging monorail on top?",38,WARM,True); y+=52
+y=P(40,y,"Not decided. It would replace the ground train approved on 5 December.",28,1000,DIM)+10
+R(30,y,1050,y+330,TILE)
+hill=[(50,y+300),(200,y+292),(330,y+270),(440,y+296),(560,y+270),(690,y+190),(800,y+110),(880,y+92),(1030,y+84),(1030,y+312),(50,y+312)]; G(hill,GREY)
+G([(372,y+284),(440,y+298),(500,y+286),(500,y+296),(372,y+296)],COLD)
+top=[(110,y+206),(330,y+188),(560,y+186),(690,y+106),(800,y+30),(960,y+24)]; base=[y+298,y+270,y+270,y+190,y+110,y+90]
+for (px,py),b in zip(top,base): L([(px,py-6),(px,b)],9,INK); L([(px-14,py),(px+14,py)],7,INK)
+L(top,6,WARM)
+cx,cy=445,y+187; L([(cx-24,cy),(cx-24,cy+20)],5,INK); L([(cx+24,cy),(cx+24,cy+20)],5,INK); R(cx-48,cy+18,cx+48,cy+62,INK,8); R(cx+14,cy+28,cx+38,cy+44,WARM,3); R(cx-36,cy+28,cx-12,cy+44,BG,3)
+T(56,y+16,"30-40° up, over snow and rivers",28,INK,True); y+=342
+for h,c,ls in (("Cons",RED,("A pylon each 30 m: about 74 for 2.2 km.","Heavy loads need a hoist or a platform.","Machines cannot reach him, so it may be too safe.","One broken pylon stops the line.")),("Gains",COLD,("The only vehicle that gets up the mountain.","He climbs once to build it, then rides.","Keeps the approved automatic signals."))):
+    R(30,y,1050,y+66+len(ls)*42,TILE); T(56,y+12,h,32,c,True)
+    for i,t in enumerate(ls): W2(66,y+80+i*42,5,c); T(86,y+60+i*42,t,28)
+    y+=78+len(ls)*42
+y+=18
 T(40,y,"Fuel",38,WARM,True); y+=52
 y=P(40,y,"Decided: logs work, but coal or better is the real fuel. The numbers are proposals. One load is about 35 kg.",28,1000,DIM)+10
 def crate(x,y): R(x,y+34,x+130,y+92,(120,92,64),4); [W2(x+20+i*22,y+30-(i%2)*8,14,(70,74,80)) for i in range(5)]; L([(x+4,y+62),(x+126,y+62)],3,(80,60,42))
@@ -92,7 +107,7 @@ T(40,y,"Decided",38,WARM,True); y+=56
 for t in ("First engine vehicle after the second base.","Logs work, but coal or better is the real fuel.","Modules never add speed.","A broken vehicle waits where it stopped.","Sleep in the crawler, but no crafting in it."): W2(52,y+20,5,WARM); T(76,y,t,28); y+=44
 y+=22
 T(40,y,"Still to decide",38,WARM,True); y+=56
-for q,a in (("6. A turret by itself fires at a quarter speed?","Yes. He stays the best gunner."),("7. No gun fires by itself on a vehicle?","Yes. Driving and shooting stay two jobs."),("8. A wrecked mount leaves the gun unhurt?","Yes. Only the mount is lost.")):
+for q,a in (("6. A turret by itself fires at a quarter speed?","Yes. He stays the best gunner."),("7. No gun fires by itself on a vehicle?","Yes. Driving and shooting stay two jobs."),("8. A wrecked mount leaves the gun unhurt?","Yes. Only the mount is lost."),("9. A hanging monorail instead of the ground train?","Yes. Only it climbs the mountain.")):
     T(40,y,q,30,INK,True); T(40,y+40,"My answer: "+a[0].lower()+a[1:],28,DIM); y+=92
-y=P(40,y,"Every other rule here is still only a proposal. The page lists 20.",28,1000,DIM)+20
+y=P(40,y,"Every other rule here is still only a proposal. The page lists 21.",28,1000,DIM)+20
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("SYS-VEHICLE-1_sheet.png"); print(y,H)

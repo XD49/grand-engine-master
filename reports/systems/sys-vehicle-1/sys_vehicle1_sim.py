@@ -32,6 +32,7 @@ if __name__ == "__main__":
         for h in (0, 6): f, d, t, r = ride(v, 6 + h); print("      made clothes, heater +%d: feels %.1f, shiver after %s" % (h, f, "never" if d == 0 else "%.0f s, %.0f m" % (t, r)))
     for nm, m in (("Raider", A), ("Hauler 4 logs", B + 140)): print(nm, "up 10 / 15 deg in 0.3 m loose: %.1f / %.1f m/s" % (sled(KW, m, loose=.3, up=10), sled(KW, m, loose=.3, up=15)))
     for deg in (10, 15): print("up %d deg: swarm %.1f m/s, loaded Hauler with the sledge in tow %.1f" % (deg, 1.5 * 1.45 * (1 - .8 * math.tan(math.radians(deg))), sled(KW, B + 140, 155, .3, up=deg)))
+    print("monorail: 2.2 km = %d pylons, %d loads, %.1f crawler trips; 600 m of height: rail at 40 deg, 2 m/s %.1f min; on foot on an even 20 deg path %.1f min" % (math.ceil(2200 / 30), 2 * math.ceil(2200 / 30), 2 * math.ceil(2200 / 30) / 12, 600 / math.sin(math.radians(40)) / 2 / 60, 600 / math.sin(math.radians(20)) / WALK / 60))
     mag, rps, dmg, rel, box = 45, 10, 10, 2, 10  # LoopGun rifle; box = magazines in one ammo box
     for nm, share, k in (("rifle in hand", 1, 1), ("turret by itself", .25, 1), ("turret, 4x mods", .25, 4)):
         t = mag / (rps * share) + rel
