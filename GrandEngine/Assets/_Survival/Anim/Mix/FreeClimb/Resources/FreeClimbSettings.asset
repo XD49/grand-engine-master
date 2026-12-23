@@ -10359,7 +10359,7 @@ MonoBehaviour:
   startPhase: 0.42
   handAirS: 0.2
   topBlendS: 0.35
-  topTakeS: 0.3
+  topTakeS: 0.37
   topRate: 1.2
   catchCamMs: 6
   overLean: 62

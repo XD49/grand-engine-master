@@ -97,7 +97,12 @@ namespace GE.Survival.Playground.EditorTools
                     float yHeld = H.Player.transform.position.y;
                     Mv(0f, 0f);
                     yield return Frames(3);
-                    Mv(0f, -1f);
+                    // B31: his back to it is no hold: he looks at it, and W
+                    yawFor = 0f;
+                    H.Player.Yaw = 0f;
+                    H.Camera.Yaw = 0f;
+                    yield return Go(0.8f);
+                    Mv(0f, 1f);
                     bool after = false;
                     yield return Go(2.5f, () =>
                     {
@@ -108,7 +113,7 @@ namespace GE.Survival.Playground.EditorTools
                     Tap(Key.LeftCtrl);
                     yield return Go(2f, () => Settled(0.4f));
                     F.Gear = gear;
-                    Log($"   gear on, block {h:0.0} m, W held over the edge: {(took ? "the free climb took the edge itself" : "the body's own climb down")}; held back {F.DownHolds - d0} time(s); S toward the block at once: {(held ? "TOOK HOLD" : "no hold")} (feet at {yHeld:0.00} m); keys up, S again: {(after ? "took hold" : "no hold")}");
+                    Log($"   gear on, block {h:0.0} m, W held over the edge: {(took ? "the free climb took the edge itself" : "the body's own climb down")}; held back {F.DownHolds - d0} time(s); S toward the block at once: {(held ? "TOOK HOLD" : "no hold")} (feet at {yHeld:0.00} m); keys up, W at it: {(after ? "took hold" : "no hold")}");
                     if (took) continue;
                     if (held) Fail($"gear on, block {h:0.0} m: a new hold after the climb down with a key still held");
                     if (F.DownHolds == d0) Fail($"gear on, block {h:0.0} m: the climb down did not hold the next hold back");
@@ -119,7 +124,7 @@ namespace GE.Survival.Playground.EditorTools
             {
                 Log("-- catching a face in the air"); foreach (var f in new[] { f75, f90 }) foreach (float wait in new[] { 0.1f, 0.25f, 0.4f, 0.55f, 0.7f })
                 {   if (named != "" && !$"{f.Name} {wait:0.00}".Contains(named)) continue;   // off the edge with W, then S back toward the face
-                    yield return PutTop(Edge(f, f.Gap > 0f ? -2.6f : 0f) + Vector3.forward * 1f, Vector3.back); F.Gear = false; /* with the gear, walking at the edge takes the face: he walks off without it and has it on in the air */ /* B19: without the gear the body now turns and hangs on an edge this high at a walk: he runs off it (Shift) */ if (f.Gap <= 0f) FreeClimbKeys.Hold(Key.LeftShift, true); Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z < TopZ(f) + 0.1f && !H.Player.Grounded); FreeClimbKeys.Hold(Key.LeftShift, false); F.Gear = true; Mv(0f, 0f); yield return Go(wait); int c0 = F.Catches; float fell = 6f - H.Player.transform.position.y; Mv(0f, -1f); feetT = 0f; yield return Go(2f, () => F.OnWall || Settled(0.3f)); bool got = F.Catches > c0; if (!got && F.OnWall) { Log($"   {f.Name}: S after {wait:0.00} s: fell to the ground, S still held took the face from there"); } Log($"   {f.Name}: walked off, S after {wait:0.00} s ({fell:0.0} m down): {(got ? "caught" : "missed")} ({F.CatchNote}), {rec.CamJerk:0.0} cm camera"); if (!got) { Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); if (F.OnWall) { Tap(Key.LeftCtrl); yield return Go(3f, () => Settled(0.5f)); } yield return Go(0.7f); Check($"{f.Name}: missed after {wait:0.00} s", rec, float.NaN); continue; }
+                    yield return PutTop(Edge(f, f.Gap > 0f ? -2.6f : 0f) + Vector3.forward * 1f, Vector3.back); F.Gear = false; /* with the gear, walking at the edge takes the face: he walks off without it and has it on in the air */ /* B19: without the gear the body now turns and hangs on an edge this high at a walk: he runs off it (Shift) */ if (f.Gap <= 0f) FreeClimbKeys.Hold(Key.LeftShift, true); Mv(0f, 1f); yield return Go(3f, () => H.Player.transform.position.z < TopZ(f) + 0.1f && !H.Player.Grounded); FreeClimbKeys.Hold(Key.LeftShift, false); F.Gear = true; Mv(0f, 0f); yield return Go(wait); int c0 = F.Catches; float fell = 6f - H.Player.transform.position.y; Mv(0f, -1f); feetT = 0f; yield return Go(2f, () => F.OnWall || Settled(0.3f)); bool got = F.Catches > c0; if (!got && F.OnWall) { Log($"   {f.Name}: S after {wait:0.00} s: fell to the ground, S still held took the face from there"); } Log($"   {f.Name}: walked off, S after {wait:0.00} s ({fell:0.0} m down): {(got ? "caught" : "missed")} ({F.CatchNote}), {rec.CamJerk:0.0} cm camera"); if (!got) { Mv(0f, 0f); yield return Go(3f, () => Settled(0.5f)); if (F.OnWall) { Tap(Key.LeftCtrl); yield return Go(3f, () => Settled(0.5f)); } yield return Go(0.7f); Check($"{f.Name}: missed after {wait:0.00} s", rec, float.NaN, false); if (f.Gap <= 0f && wait < 0.5f) Fail($"{f.Name}: S after {wait:0.00} s did not catch the face"); continue; }
                     Mv(0f, 0f); yield return Go(1f); Tap(Key.LeftCtrl); yield return Go(5f, () => Settled(0.5f)); yield return Go(0.7f); Check($"{f.Name}: caught after {wait:0.00} s", rec, float.NaN);
                 }
                 foreach (var (how, wait, stam, want) in new[] { ("let go, W again", 0.15f, 100f, true), ("let go, W again", 0.35f, 100f, true), ("let go, W again", 0.55f, 100f, true), ("let go, W again, tired", 0.25f, 6f, false), ("let go, W kept down", 0f, 100f, false), ("pushed off, W", 0.1f, 100f, false) })

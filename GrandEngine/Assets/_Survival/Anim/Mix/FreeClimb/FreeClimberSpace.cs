@@ -9,7 +9,7 @@ namespace GE.Survival.AnimMix
         const float EdgeCancelS = 0.25f;
         // from where he has got to back over the walker and into the jump, s
         // the further he had got the longer
-        const float EdgeBlendLeast = 0.2f, EdgeBlendMost = 0.4f;
+        const float EdgeBlendLeast = 0.2f, EdgeBlendMost = 0.7f;
         // the walker stands again a frame or two after the hold is dropped: so long the jump is asked for, s
         const float EdgeJumpS = 0.12f;
         float edgeJumpT, edgeBack, edgeBackS;

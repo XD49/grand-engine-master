@@ -51,15 +51,28 @@ namespace GE.Survival.AnimMix
             if (!Able || groundT < 0.12f || needRelease || dir == Vector3.zero || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy || Player.Rules == null && edgeRules == null) return false;
             if (EdgeComes(dir)) return false;
             float reach = S.attachReach; S.attachReach = S.catchReach; inAir = true; bool ok = Look(dir, out var p, out var n, out var why) || (Player.Grounded && Under(ref p, ref n, ref why)); inAir = false; S.attachReach = reach; if (!ok) { if (why != null) CatchNote = Note = "no catch: " + why; return false; }
-            float v = fallV, cost = v < 1.5f || (Player.Grounded && Deg(n) <= S.bareTo + 1f) ? 0f : S.catchCost + S.catchPerMs * v;
-            if (v > S.catchMaxMs) { CatchNote = Note = $"no catch: falling too fast ({v:0.0} m/s)"; return false; } if (Body && (Body.Exhausted || Body.Stamina < cost)) { CatchNote = Note = "no catch: too tired"; return false; }
-            // caught, he still skids down the face for v x 0.09 s: with the ground nearer than that under his feet he lands instead (his hips went 0.3 m into it)
-            if (v > 4f && !Player.Grounded && LedgeFind.Down(Q, Hips, 0.9f + v * 0.09f, out _, out var fn, out _) && Deg(fn) < WalkTop)
+            // in his own jump there is no time to turn: only what he faces (as Coder 5's catch). Falling, he may still save himself
+            if (Climber.Act && Climber.Act.InJump && BackTo(n, dir))
             {
-                CatchNote = Note = "no catch: the ground is too near";
+                CatchNote = Note = "no catch: he does not face it";
                 return false;
             }
-            var vel = v0; clearT = 9f; caughtNow = true; Attach(p, n); caughtNow = false; caught = true; v0 = vel; skid = v; Drain(cost); Catches++; CatchNote = Note = $"caught the face at {v:0.0} m/s for {cost:0} stamina"; return true;
+            float v = fallV, cost = v < 1.5f || (Player.Grounded && Deg(n) <= S.bareTo + 1f) ? 0f : S.catchCost + S.catchPerMs * v;
+            if (v > S.catchMaxMs) { CatchNote = Note = $"no catch: falling too fast ({v:0.0} m/s)"; return false; } if (Body && (Body.Exhausted || Body.Stamina < cost)) { CatchNote = Note = "no catch: too tired"; return false; }
+            // caught, he still skids down the face for v x 0.09 s: with the ground nearer than that he skids only as far as there is room, and with none he lands
+            float slip = v;
+            // (asked from the new hold: Hips is still where his last hold was, and after one near the ground no fall could be caught any more)
+            if (v > 4f && !Player.Grounded && LedgeFind.Down(Q, p + n * 0.48f, 0.9f + v * 0.09f, out var gp, out var fn, out _) && Deg(fn) < WalkTop)
+            {
+                float room = (p + n * 0.48f).y - gp.y - 0.9f;
+                if (room < 0.1f)
+                {
+                    CatchNote = Note = "no catch: the ground is too near";
+                    return false;
+                }
+                slip = Mathf.Min(v, room / 0.09f);
+            }
+            var vel = v0; clearT = 9f; caughtNow = true; Attach(p, n); caughtNow = false; caught = true; v0 = vel; skid = slip; Drain(cost); Catches++; CatchNote = Note = $"caught the face at {v:0.0} m/s for {cost:0} stamina"; return true;
         }
         // Coder 5's gap catch: a jump that falls short ends with his hands on the far edge, with the gear on too. While that edge can still come into his reach the face under it is left alone
         bool EdgeComes(Vector3 dir)
@@ -202,10 +215,20 @@ namespace GE.Survival.AnimMix
         const float EdgeSpaceS = 0.5f;
         // over the edge he hangs too far out for one arm: he comes in this fast, m/s
         const float EdgeNearMs = 0.6f;
+        // speeds up over the first 0.2 of the way, then even, then slows down
+        static float EvenOut(float u)
+        {
+            const float a = 0.2f;
+            float v = 1f / (1f - a);
+            if (u < a) return v * u * u / (2f * a);
+            if (u > 1f - a) return 1f - v * (1f - u) * (1f - u) / (2f * a);
+            return v * (u - a * 0.5f);
+        }
         Vector3 OverEdge()
         {
             float o = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.6f, outW));
-            float d = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.24f, 1f, outW));
+            // down at an even speed for most of the way: with a peak in the middle his hips went 20 cm in one frame
+            float d = EvenOut(Mathf.InverseLerp(0.24f, 1f, outW));
             var go = Hips - hips0;
             return hips0 + MixClimber.Flat(go) * o + Vector3.up * (go.y * d);
         }

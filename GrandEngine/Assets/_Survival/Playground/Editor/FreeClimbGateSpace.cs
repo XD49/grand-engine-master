@@ -33,7 +33,7 @@ namespace GE.Survival.Playground.EditorTools
             FreeClimbKeys.Hold(Key.LeftShift, run);
             Mv(0f, 1f);
             float took = -1f, pressed = -1f, t = 0f, takeD = -1f, pressD = 0f;
-            float most = 0f, yawMost = 0f, turned = 0f;
+            float most = 0f, before = 0f, yawMost = 0f, turned = 0f;
             var was = hips.position;
             float yaw0 = H.Camera.Yaw, yawWas = yaw0;
             bool over = false;
@@ -59,7 +59,8 @@ namespace GE.Survival.Playground.EditorTools
                 yawWas = H.Camera.Yaw;
                 if (pressed > 0f && t < pressed + 0.5f)
                 {
-                    most = Mathf.Max(most, step);
+                    if (F.EdgeJumps == drops && at < 0f) before = Mathf.Max(before, step);
+                    else most = Mathf.Max(most, step);
                     yawMost = Mathf.Max(yawMost, yawStep);
                     turned = Mathf.Max(turned, Mathf.Abs(Mathf.DeltaAngle(yaw0, H.Camera.Yaw)));
                 }
@@ -69,11 +70,13 @@ namespace GE.Survival.Playground.EditorTools
             FreeClimbKeys.Hold(Key.LeftShift, false);
             Mv(0f, 0f);
             int jumped = H.Climber.Act.Jumps - jumps;
-            Log($"   {nm}: pressed {pressD:0.00} m before the edge, went over it at {takeD:0.00} m, jumps {jumped} ({F.EdgeJumps - drops} out of the hold), across {over}, could not {F.NoGos - noGos}; most in a frame: hips {most * 100f:0.0} cm, view {yawMost:0.0} deg; the view was {turned:0.0} deg off; {Where()} ({F.Note})");
+            Log($"   {nm}: pressed {pressD:0.00} m before the edge, went over it at {takeD:0.00} m, jumps {jumped} ({F.EdgeJumps - drops} out of the hold), across {over}, could not {F.NoGos - noGos}; most in a frame: hips {most * 100f:0.0} cm ({before * 100f:0.0} on the way over the edge), view {yawMost:0.0} deg; the view was {turned:0.0} deg off; {Where()} ({F.Note})");
             bool jumpWanted = at > 0f || at > -0.25f;
             if (jumpWanted && (jumped != 1 || !over)) Fail($"{nm}: Space is not the jump across (jumps {jumped}, across {over}, {Where()})");
             // W is still down: he climbs on down from here
             if (!jumpWanted && (jumped > 0 || H.Player.transform.position.y > topY - 0.5f)) Fail($"{nm}: he is not in the hold any more ({Where()})");
+            if (before > 0.15f) Fail($"{nm}: his hips go {before * 100f:0.0} cm in a frame on the way over the edge (limit 15)");
+            if (jumpWanted && most > 0.15f) Fail($"{nm}: his hips go {most * 100f:0.0} cm in a frame (limit 15)");
             if (!jumpWanted && F.NoGos == noGos) Fail($"{nm}: Space does nothing to be seen");
             if (F.OnWall) Tap(Key.LeftCtrl);
             yield return Go(5f, () => Settled(0.4f));
