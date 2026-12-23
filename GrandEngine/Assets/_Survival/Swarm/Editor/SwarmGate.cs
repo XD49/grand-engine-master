@@ -85,7 +85,7 @@ namespace GE.Survival.Swarm.EditorTools
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "W") { yield return WakeLoop(rig, Object.FindAnyObjectByType<ColdBody>()); yield break; }
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "K") { var kcb = Object.FindAnyObjectByType<ColdBody>(); yield return KnockLoop(rig, kcb); yield return WakeLoop(rig, kcb); yield break; } // KNOCK-FIX + WAKE-LOOP alone
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "4") { yield return Health(rig, gun, pl, fc); yield break; } // SWARM-4 alone
-            if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "F") { yield return DeathLoop(rig); yield break; } // a quick run of F alone
+            if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "F") { yield return SwarmDeath(rig); yield return DeathLoop(rig); yield break; } // a quick run of FS + F alone
             if (System.Environment.GetEnvironmentVariable("SWARM_GATE_ONLY") == "G")
             {   // a quick run: the dust by day (two looks) and G, the core dropped at a death
                 var gSlp = Object.FindAnyObjectByType<SwarmSleeper>(); var gDust = rig.GetComponent<SwarmDust>();
@@ -260,7 +260,7 @@ namespace GE.Survival.Swarm.EditorTools
             if (slp) yield return Sleeper(rig, slp, W, cb, life);
             yield return Breaker(rig, cb);
             yield return TwoSleepers(rig);
-            yield return DeathLoop(rig);
+            yield return SwarmDeath(rig); yield return DeathLoop(rig);
         }
 
         // F. SIEGE-DEATH (Lead 12-20, Coder 2's joined scene): three deaths in a row to a breaker, two sleepers, the wake spot 35 m from
@@ -1108,6 +1108,45 @@ namespace GE.Survival.Swarm.EditorTools
             rig.Clear();
         }
 
+        // FS (Lead 12-23): the SWARM kills him with a breaker hunting him close by: does the breaker drop him as after its own kill?
+        // Six deaths: the breaker walking up / winding up / charging, him waking 35 m off or right where he fell.
+        static IEnumerator SwarmDeath(SwarmRig rig)
+        {
+            var cb = Object.FindAnyObjectByType<ColdBody>(); var life = rig.GetComponent<SwarmLife>(); if (!cb) { Check(false, "FS: no cold body"); yield break; }
+            var pl = rig.Host.Player; var start = rig.Host.StartPoint; var oldWake = cb.WakeAt; float bite0 = life.settings.biteHurt; int good = 0; string all = "";
+            holdCold = false; holdHealth = false; cb.Hold = false;
+            for (int c = 0; c < 6; c++)
+            {
+                var want = c % 3 == 0 ? SwarmBreaker.State.Walk : c % 3 == 1 ? SwarmBreaker.State.WindUp : SwarmBreaker.State.Charge; bool here = c >= 3;
+                rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) if (o) Object.Destroy(o.gameObject);
+                yield return Frames(2); cb.Health = 100f; cb.Warmth = 100f; var at = OnGround(rig, start.x + 30f, start.z + 20f); pl.Place(at + Vector3.up * 0.1f, 0f);
+                float t = Time.time; while (Time.time - life.WokeT < life.settings.wokeGraceS + 0.5f && Time.time - t < 12f) { cb.Health = 100f; cb.Warmth = 100f; yield return null; }
+                cb.WakeAt = () => (here ? at : OnGround(rig, at.x - 35f, at.z), 0f); life.settings.biteHurt = 0f; // no bite counts till the breaker is where the case wants it
+                rig.SpawnGroup(OnGround(rig, at.x - 5f, at.z), Vector3.right, 8, SwarmRig.Shape.Clump);
+                var br = SwarmBreaker.Make(OnGround(rig, at.x, at.z + (want == SwarmBreaker.State.Walk ? 24f : 19f)), Vector3.back);
+                t = Time.time; bool ready = false; while (Time.time - t < 20f && !ready) { cb.Health = 100f; cb.Warmth = 100f; ready = br.Hunting && br.Now == want && rig.Chasers > 0; if (!ready) yield return null; }
+                int hits0 = br.PlayerHits, deaths0 = cb.Deaths; life.settings.biteHurt = 1000f; t = Time.time; // the next bite kills
+                while (!cb.Dying && Time.time - t < 6f) { cb.Warmth = 100f; yield return null; }
+                bool fell = cb.Dying; string cause = fell ? cb.Cause : "nobody"; var atFall = br.Now; bool hunting = br.Hunting; life.settings.biteHurt = bite0; yield return Frames(3);
+                bool lost = !br.Hunting && br.LostDown, calm = br.Now != SwarmBreaker.State.WindUp && br.Now != SwarmBreaker.State.Charge; int chasers = rig.Chasers, bad = 0; float upAt = -1f, wound = -1f;
+                t = Time.time;
+                while (Time.time - t < 20f)
+                {
+                    cb.Warmth = 100f; if (upAt < 0f && fell && !cb.Dying) upAt = Time.time;
+                    bool threat = br.Now == SwarmBreaker.State.WindUp || br.Now == SwarmBreaker.State.Charge;
+                    if (cb.Dying && (br.Hunting || threat)) bad++;
+                    if (upAt > 0f) { if (threat && wound < 0f) wound = Time.time - upAt; if (Time.time - upAt > br.settings.wokeGraceS) break; }
+                    yield return null;
+                }
+                bool ok = ready && fell && cause == "the machines tore you down" && lost && calm && chasers == 0 && bad == 0 && upAt > 0f && wound < 0f && cb.Deaths == deaths0 + 1 && br.PlayerHits == hits0;
+                if (ok) good++;
+                all += $" [{want}, wakes {(here ? "where he fell" : "35 m off")}: {(ok ? "ok" : "NOT")}: ready {ready}, killed by \"{cause}\", at the fall {atFall} hunting {hunting}; 3 frames on: lost him {lost}, {br.Now}, swarm chasing {chasers}; hunting or charging while he lay {bad} frames; up {upAt > 0f}, wound up {(wound < 0f ? "no" : $"{wound:0.0} s after")} in {br.settings.wokeGraceS:0} s; breaker hits {br.PlayerHits - hits0}, deaths {cb.Deaths - deaths0}]";
+                Log("FS" + all.Substring(all.LastIndexOf(" [")));
+            }
+            Check(good == 6, $"FS: the swarm kills him with a breaker on him: it drops him in {good} of 6");
+            rig.Clear(); foreach (var o in SwarmBreaker.All.ToArray()) if (o) Object.Destroy(o.gameObject); life.settings.biteHurt = bite0; cb.WakeAt = oldWake; holdCold = true; cb.Hold = true; cb.Health = 100f; cb.Warmth = 100f; pl.Place(start + Vector3.up * 0.1f, 0f); yield return Frames(3);
+        }
+
         static IEnumerator DeathLoop(SwarmRig rig)
         {
             var a = Object.FindAnyObjectByType<SwarmSleeper>(); var cb = Object.FindAnyObjectByType<ColdBody>(); var W = Object.FindAnyObjectByType<WoodFireRig>();
@@ -1139,6 +1178,7 @@ namespace GE.Survival.Swarm.EditorTools
                 yield return Frames(2); cb.Warmth = 100f; if (cb.Cold.healthOn) cb.Health = 30f; else cb.Warmth = 30f;
                 int d0 = cb.Deaths, hits0 = br.PlayerHits; string said0 = W ? W.LastSay : "";
                 t = Time.time; while (!cb.Dying && Time.time - t < 30f) { if (cb.Cold.healthOn) cb.Warmth = 100f; yield return null; }
+                bool fell = cb.Dying; string causeThen = fell ? cb.Cause : "nobody killed him in 30 s"; // at the fall: a later death must not lend this one its words
                 bool killedByIt = cb.Dying && br && br.Now != SwarmBreaker.State.Dead && cb.Cause == "a breaker ran you down";
                 yield return Frames(3);
                 bool lostHim = br && !br.Hunting; int chasers = rig.Chasers;
@@ -1152,7 +1192,7 @@ namespace GE.Survival.Swarm.EditorTools
                 float rch = SwarmLife.I ? SwarmLife.I.settings.reachM : 25f, fromWake = br ? Flat(br.transform.position - woke) : 0f;
                 bool ok = killedByIt && lostHim && chasers == 0 && woken && safe && br && fromWake >= rch + 5f - 0.5f; // past the reach (still leaving or standing)
                 if (ok) deaths++; else allOk = false;
-                Log($"F round {round}: killed by the breaker {killedByIt} (cause \"{cb.Cause}\", breaker alive {br && br.Now != SwarmBreaker.State.Dead}); at the fall it lost him {lostHim}, swarm chasing {chasers}; woke {woken} {Flat(woke - bp):0} m from B; the next 14 s: wound up {wound}{(wound ? $" at {woundAt:0.0} s, {woundD:0} m from him, {(woundEarly ? "TOO EARLY (still lost or in the grace)" : "after the grace, home again, him in reach: the SWARM-2 rule")}" : "")}, hits {(br ? br.PlayerHits - hitsAfter : -1)}, deaths {cb.Deaths - d0}; breaker to the lit fire {d0Fire:0} -> {d1Fire:0} m, from the wake spot {fromWake:0} m (reach {rch:0}), clear {(br && br.ClearOfWake)}");
+                Log($"F round {round}: killed by the breaker {killedByIt} (cause \"{causeThen}\", breaker alive {br && br.Now != SwarmBreaker.State.Dead}); at the fall it lost him {lostHim}, swarm chasing {chasers}; woke {woken} {Flat(woke - bp):0} m from B; the next 14 s: wound up {wound}{(wound ? $" at {woundAt:0.0} s, {woundD:0} m from him, {(woundEarly ? "TOO EARLY (still lost or in the grace)" : "after the grace, home again, him in reach: the SWARM-2 rule")}" : "")}, hits {(br ? br.PlayerHits - hitsAfter : -1)}, deaths {cb.Deaths - d0}; breaker to the lit fire {d0Fire:0} -> {d1Fire:0} m, from the wake spot {fromWake:0} m (reach {rch:0}), clear {(br && br.ClearOfWake)}");
             }
             bool oneLine = !lines.Exists(l => l.Contains("froze"));
             Check(allOk && deaths == 3 && oneLine, $"F: three breaker deaths in a row, two sleepers: {deaths} of 3 clean; lines said after the wakes: {string.Join(" / ", lines)}");
