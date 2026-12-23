@@ -63,7 +63,7 @@ namespace GE.Survival.AnimMix
             Mix.AfterPose += AfterPose; CamBind(); gameObject.AddComponent<FreeClimbUndo>().Of = this;
             held = new MixSettings.Climb { name = "climb wall up", into = Vector3.forward, face = -99f, top = -99f, length = 2f }; bound = true; return true;
         }
-        void OnDisable() { HideHands(false); CamBack(); EdgeBack(); TopOver(); CamFree(); }
+        void OnDisable() { BodyWaits(false); PushedOffEnd(); HideHands(false); CamBack(); EdgeBack(); TopOver(); CamFree(); }
         void OnDestroy() { LieDestroy(); if (graph.IsValid()) graph.Destroy(); if (bound && Mix) Mix.AfterPose -= AfterPose; }
 
         // ---- the surface ----
@@ -124,6 +124,7 @@ namespace GE.Survival.AnimMix
         // ---- every frame ----
         void Update()
         {
+            BodyWaits(false);
             if (!bound && !Able) return; if (!Bind()) return; float dt = Time.deltaTime; // nothing is made before the gear is first put on
             // B17: he was put somewhere by something that is not this climb (a respawn, a lane key, a test): no hold is left on the face he was on
             if (Player.Teleports != tpSeen)
@@ -147,7 +148,10 @@ namespace GE.Survival.AnimMix
                 DownHolds++;
             }
             theirsWas = theirs;
-            if (dt <= 0f) return; overT = Now == Mode.Over ? 0f : overT + dt; NoCrawl(); Stow(dt); TumbleStep(dt); LieStep(dt); WarnStep(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
+            if (dt <= 0f) return;
+            PushedOffStep(dt);
+            EdgeJumpStep(dt);
+            overT = Now == Mode.Over ? 0f : overT + dt; NoCrawl(); Stow(dt); TumbleStep(dt); LieStep(dt); WarnStep(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
             if (Now == Mode.Off)
             {
                 if (fade > 0f) { fade = Mathf.Max(0f, fade - dt / Mathf.Max(0.02f, fadeDur)); UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); }
@@ -155,12 +159,28 @@ namespace GE.Survival.AnimMix
             }
             var kb = Keyboard.current; bool keys = Climber.Input && Climber.Input.enabled && kb != null; var m = Vector2.ClampMagnitude(Player.Move, 1f); if (m.magnitude < 0.3f) m = Vector2.zero;
             if (Mathf.Abs(m.x) < 0.25f * Mathf.Abs(m.y)) m.x = 0f; if (Mathf.Abs(m.y) < 0.25f * Mathf.Abs(m.x)) m.y = 0f;
-            bool lunge = TestLunge || (keys && kb.spaceKey.wasPressedThisFrame), drop = TestLetGo || (keys && kb.leftCtrlKey.wasPressedThisFrame); TestLunge = TestLetGo = false; Early(ref m, ref lunge, dt);
+            bool lunge = TestLunge || (keys && kb.spaceKey.wasPressedThisFrame), drop = TestLetGo || (keys && kb.leftCtrlKey.wasPressedThisFrame); TestLunge = TestLetGo = false;
+            // a Space a moment too late at the edge was meant as the jump: it is the jump
+            if (lunge && edgeTake && inT < EdgeCancelS && Now == Mode.On)
+            {
+                EdgeJump();
+                return;
+            }
+            // later still it is no push-off from the hold (W is still down, and means down here): he shows that he cannot
+            if (lunge && edgeTake && inT < EdgeSpaceS)
+            {
+                lunge = false;
+                noGoWaits = true;
+            }
+            NoGoStep(dt);
+            BackKey(ref m);
+            Early(ref m, ref lunge, dt);
             if (inT < 0.12f && Now == Mode.On) { var g = (caught ? v0 : MixClimber.Flat(v0)) * (dt * (1f - inT / 0.12f)); hips0 += g; walk0 += g; } // he comes in with the speed he had
             inT += dt; outW = Mathf.Clamp01(inT / Mathf.Max(0.05f, takeS));
             bool offNow = gearWas && !Gear; gearWas = Gear; if (!Able || (offNow && FaceDeg > S.bareTo + 3f)) { LetGo(Able ? "the gear was taken off: too steep for bare hands" : S.slope ? "the gear was taken off" : "no gear on, and climbing slopes is switched off"); return; }
             if (drop) { if (OnSlope && StandHere("stands up on the slope", S.bareTo + 2f)) return; LetGo("let go (Left Ctrl)"); return; }
-            TurnKeys(ref m); if (LowDrain(m, dt)) { } else if (Body && Now != Mode.Push) Drain((m != Vector2.zero && Now != Mode.Slide ? S.drainMove : S.drainHold) * dt);
+            TurnKeys(ref m);
+            if (LowDrain(m, dt)) { } else if (Body && Now != Mode.Push) Drain((m != Vector2.zero && Now != Mode.Slide ? S.drainMove : S.drainHold) * dt);
             if (lunge && Now == Mode.On && outW >= 1f) Lunge(m);
             // the director, 12-23: out of stamina he falls, and the fall hurts by its height. No slide, no grace
             if (Now == Mode.On && Body && Body.Exhausted)
@@ -202,7 +222,14 @@ namespace GE.Survival.AnimMix
         Vector3 Held() { var m = Vector2.ClampMagnitude(Player.Move, 1f); if (m.magnitude < 0.3f) return Vector3.zero; return MixClimber.Flat(Quaternion.Euler(0f, Player.Yaw, 0f) * new Vector3(m.x, 0f, m.y)).normalized; }
         void TryAttach(float dt)
         {
-            v0 = Vector3.ClampMagnitude((hips.position - lastHips) / dt, 6f); { float y = Player.transform.position.y; fallV = Mathf.Lerp(fallV, Mathf.Max(0f, (lastY - y) / dt), 0.6f); lastY = y; } lastHips = hips.position; var dir = Held(); groundT = Player.Grounded && !OnSteep() ? 0f : groundT + dt; Released(dir, dt); EdgeStep(); if (Catch(dir)) return;
+            v0 = Vector3.ClampMagnitude((hips.position - lastHips) / dt, 6f); { float y = Player.transform.position.y; fallV = Mathf.Lerp(fallV, Mathf.Max(0f, (lastY - y) / dt), 0.6f); lastY = y; } lastHips = hips.position; var dir = Held(); groundT = Player.Grounded && !OnSteep() ? 0f : groundT + dt; Released(dir, dt); EdgeStep();
+            if (pushedOff)
+            {
+                holdT = 0f;
+                return;
+            }
+            if (BackAttach(dir)) return;
+            if (Catch(dir)) return;
             if (!Able || needRelease || dir == Vector3.zero || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy || groundT > 0.12f || fade > 0f || (Body && Body.Exhausted)) { holdT = 0f; return; }
             bool brink = false;
             bool held = Look(dir, out var p, out var n, out var why) || Under(ref p, ref n, ref why);
@@ -212,6 +239,13 @@ namespace GE.Survival.AnimMix
             {
                 brink = Brink(dir, ref p, ref n);
                 if (!brink) { holdT = 0f; if (why != null) Note = "no hold: " + why; return; }
+            }
+            // his back or his side to it: only Space turns him round to it
+            if (held && BackTo(n, dir))
+            {
+                holdT = 0f;
+                Note = "no hold: he does not face it (Space turns him round)";
+                return;
             }
             holdT += dt; if (holdT < (brink ? 0.05f : S.attachHoldS)) return;
             holdT = 0f; Attach(p, n);
@@ -236,12 +270,23 @@ namespace GE.Survival.AnimMix
             if (!Gear && Deg(n) > S.bareTo + 1f) { why = $"too steep for bare hands ({Deg(n):0} deg)"; return false; } return true;
         }
         public static bool Trace;
+        // Play starts without a domain reload: a static lives into the next Play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Trace = false;
+            FeetHold = true;
+        }
         void Attach(Vector3 p, Vector3 n)
         {
+            PushedOffEnd();
+            edgeTake = false;
+            noGoWaits = false;
+            noGoT = 9f;
             // taken near its top (a catch, a step back onto it from the edge): his hips came to the edge and both hands hung in the air over it. He takes it as far down as his hands need, if the ground is not in the way
             if (!topView && !Probe(p + UpOn(n) * 0.62f, n, out _)) for (int i = 1; i < 12; i++) { var q = p - UpOn(n) * (0.1f * i); var qn = n; if (LedgeFind.Down(Q, q + n * 0.48f, 1.15f, out _, out _, out _)) break; if (!HoldAt(ref q, ref qn, out _)) continue; p = q; n = qn; break; }
             if (Trace) Debug.Log($"   at {p} n {n} full {full} hand {Probe(p + UpOn(n) * 0.62f, n, out _)} feet {Player.transform.position} low {LedgeFind.Down(Q, p - UpOn(n) * 0.1f + n * 0.48f, 1.15f, out _, out _, out _)}");
-            P = p; N = nSoft = n; aSoft = 0f; hips0 = shown = hips.position; walk0 = Player.transform.position; TopOver(); yaw0 = Mix.transform.eulerAngles.y; yaw = MixClimber.Heading(-MixClimber.Flat(n)); takeS = S.attachS * (1f + S.slopeTurn * Mathf.Abs(Mathf.DeltaAngle(yaw0, yaw)) / 180f); if (topView || inAir || caughtNow) takeS = S.attachS; SteepSlide(false); phV = S.startPhase; /* both hands and feet are down there: at 0 the clip begins with a reach, and his left hand went out 37 cm and back before it first held */ phH = 0f; for (int i = 0; i < 5; i++) w[i] = wTo[i] = i == Left ? 1f : 0f;
+            P = p; N = nSoft = n; aSoft = 0f; hips0 = shown = hips.position; walk0 = Player.transform.position; TopOver(); yaw0 = Mix.transform.eulerAngles.y; yaw = MixClimber.Heading(-MixClimber.Flat(n)); takeS = S.attachS * (1f + S.slopeTurn * Mathf.Abs(Mathf.DeltaAngle(yaw0, yaw)) / 180f); if (topView || inAir || caughtNow) takeS = topView ? S.topTakeS : S.attachS; if (backTake) takeS = BackTakeS; SteepSlide(false); phV = S.startPhase; /* both hands and feet are down there: at 0 the clip begins with a reach, and his left hand went out 37 cm and back before it first held */ phH = 0f; for (int i = 0; i < 5; i++) w[i] = wTo[i] = i == Left ? 1f : 0f;
             caught = full = flip = false; skid = 0f; NoTopEnd(); bufS = playT = 0f; tapM = Vector2.zero; lastM = Vector2.one * 9f; need = 0f; pull = S.slope && Deg(n) <= S.bareTo + 1f ? S.slopePull : 0f; dist = Dist() - pull; inT = 0f; outW = 0f; fade = 0f; Spent = 0f; LimbErrCm = 0f; LimbErrAt = ""; NoSurface = 0; foreach (var l in limb) { l.Have = l.Planted = false; l.ET = 9f; l.Wait = takeS * 0.7f; l.Air = 0.05f; l.Keep = 0f; l.Fix = Vector3.zero; }
             Freeze(takeS); PushEnd();
             EdgeBack(); rules = Player.Rules is FromHere fh ? fh.Inner : Player.Rules; Player.Rules = null; Climber.Query(); handFn = Mix.HandSurface; floorFn = Mix.ClimbFloor; Mix.HandSurface = null; Mix.ClimbFloor = null;
@@ -421,9 +466,8 @@ namespace GE.Survival.AnimMix
         }
         void GiveBack() { if (rules != null) Player.Rules = new FromHere { Inner = rules }; rules = null; Mix.HandSurface = handFn; Mix.ClimbFloor = floorFn; }
         void Freeze(float s) { for (int i = 0; i < bone.Length; i++) pose0[i] = bone[i].localRotation; poseT = 0f; poseDur = Mathf.Max(0.02f, s); }
-        void Leave(float s, string how) { Now = Mode.Off; SteepSlide(true); viewIn = topView = false; /* the turn of the view ends with the hold: left on, the next fall in front of a face had the camera stopped by it */ fadeDur = Mathf.Max(0.02f, s); fade = 1f - Time.deltaTime / fadeDur; UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); // in step with MixBody's own blend, which starts this frame
-            // a push-off is his own jump: W pressed in its flight and kept down takes the wall again (it was read as the W he left with, and never caught)
-            needRelease = how != "pushed off";
+        void Leave(float s, string how) { Now = Mode.Off; backTake = false; backKey = Vector2.zero; SteepSlide(true); viewIn = topView = false; /* the turn of the view ends with the hold: left on, the next fall in front of a face had the camera stopped by it */ fadeDur = Mathf.Max(0.02f, s); fade = 1f - Time.deltaTime / fadeDur; UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, outW * fade); // in step with MixBody's own blend, which starts this frame
+            needRelease = true;
             leftAt = Player.transform.position; leftDir = Held(); leftT = 0f; NoTopEnd(); LastExit = how; Note = how; }
         public void LetGo(string how)
         {
@@ -431,11 +475,12 @@ namespace GE.Survival.AnimMix
             if (LedgeFind.Down(Q, h, 1.2f, out var g, out var gn, out _) && Deg(gn) < Mathf.Max(WalkTop, HandsTop)) p.y = Mathf.Max(p.y, g.y + 0.02f);
             var rot = Mix.transform.rotation;
             // on a face that leans back he goes into the low slide pose, hips half a metre lower than the fall's: that takes longer
-            float blend = FaceDeg < 75f ? S.dropS * 1.5f : S.dropS;
+            float blend = how == "pushed off" ? S.pushAirS : FaceDeg < 75f ? S.dropS * 1.5f : S.dropS;
             GiveBack();
             Tp(p, yw);
             Mix.ReleaseClimb(h, yw, blend, rot);
             LetGos++;
+            DropBegin(h, how);
             clearT = 0f;
             Leave(blend, how);
         }
@@ -464,7 +509,7 @@ namespace GE.Survival.AnimMix
             if (side) { for (float d = own; d <= S.lungeSideMax + 0.01f; d += 0.06f) if (Land(d)) break; if (found < 0f) for (float d = own - 0.1f; d >= 0.5f; d -= 0.1f) if (Land(d)) break; }
             else for (float d = S.lungeUp; d >= 0.35f; d -= 0.08f) if (Land(d)) break;
             if (found > 0f && Physics.SphereCast(Hips, 0.22f, dir, out var hit, found, ~0, QueryTriggerInteraction.Ignore) && !LedgeFind.Own(Q, hit.collider) && Vector3.Angle(hit.normal, N) > 50f) { found = -1f; why = "something in the way"; }
-            if (found < 0f) { Note = "no lunge: " + why; return; }
+            if (found < 0f) { Note = "no lunge: " + why; NoGo(); return; }
             Drain(S.lungeCost); Lunges++; hop = c; hopIn = !side ? 4 : m.x < 0f ? 5 : 6; hopT = c == hopU ? S.hopUpFrom : 0f; crT = 0f; hopEnd = c == hopU ? 0.86f : 0.88f; hopA = c == hopU ? 0.27f : c == hopL ? 0.27f : 0.2f; hopB = c == hopU ? 0.5f : c == hopL ? 0.5f : 0.42f;
             aP = P; aN = N; bP = lp; bN = ln; Now = Mode.Hop; Note = $"lunge {(side ? m.x < 0f ? "left" : "right" : "up")} {found:0.00} m";
         }
@@ -493,7 +538,7 @@ namespace GE.Survival.AnimMix
         void Weights(float dt)
         {
             float s = 0f; for (int i = 0; i < 5; i++) { w[i] = Mathf.MoveTowards(w[i], wTo[i], dt / Mathf.Max(0.02f, i == HopC && wTo[i] > 0f ? 0.1f : S.blendS)); s += w[i]; }
-            if (s < 1e-4f) { w[Left] = s = 1f; } for (int i = 0; i < 5; i++) w[i] /= s; pull = Mathf.MoveTowards(pull, Mathf.Clamp(pull + (need > 0f ? need : -0.02f), OnSlope ? S.slopePull : 0f, 0.12f + (OnSlope ? S.slopePull * 0.5f : 0f)), (need > 0f && inT < NearFor ? S.nearMs : 0.15f) * dt); need = 0f; dist = Dist() - pull; // a hand that cannot reach its hold brings him nearer to the face
+            if (s < 1e-4f) { w[Left] = s = 1f; } for (int i = 0; i < 5; i++) w[i] /= s; pull = Mathf.MoveTowards(pull, Mathf.Clamp(pull + (need > 0f ? need : -0.02f), OnSlope ? S.slopePull : 0f, 0.12f + (OnSlope ? S.slopePull * 0.5f : 0f)), (need > 0f && inT < NearFor ? (edgeTake ? EdgeNearMs : S.nearMs) : 0.15f) * dt); need = 0f; dist = Dist() - pull; // a hand that cannot reach its hold brings him nearer to the face
         }
         Vector3 HipsLocal() { var h = Vector3.zero; for (int i = 0; i < 5; i++) if (w[i] > 0f) h += w[i] * HipsOf(i); return h; }
         void Place()
@@ -501,14 +546,14 @@ namespace GE.Survival.AnimMix
             for (int i = 0; i < 4; i++) { UnityEngine.Playables.PlayableExtensions.SetInputWeight(mixer, i, w[i]); Set(i, TimeOf(i) * clip[i].length); }
             for (int i = 4; i < 7; i++) { bool on = w[HopC] > 0f && hop != null && i == hopIn; UnityEngine.Playables.PlayableExtensions.SetInputWeight(mixer, i, on ? w[HopC] : 0f); if (on) Set(i, hopT * hop.length); }
             void Set(int i, float t) { var p = play[i]; UnityEngine.Playables.PlayableExtensions.SetTime(p, Mathf.Min(t, (float)p.GetAnimationClip().length - 1e-3f)); UnityEngine.Playables.PlayableExtensions.SetTime(p, Mathf.Min(t, (float)p.GetAnimationClip().length - 1e-3f)); }
-            UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, full ? 1f : outW);
-            float e = Ease; var rot = Quaternion.Euler(0f, Mathf.LerpAngle(yaw0, yaw, e), 0f); var c = Want(); var loc = Vector3.Lerp(Climber.S.idleHips, HipsLocal(), outW);
+            UnityEngine.Playables.PlayableOutputExtensions.SetWeight(output, full ? 1f : BodyW);
+            float e = Ease; var rot = Quaternion.Euler(0f, Mathf.LerpAngle(yaw0, yaw, TurnEase), 0f); var c = Want(); var loc = Vector3.Lerp(Climber.S.idleHips, HipsLocal(), BodyW);
             var at = c - rot * loc; wantRot = rot; Mix.transform.SetPositionAndRotation(at, rot);
             // the climb state under this layer comes in over the same time as the layer (it was cut in: a pop of 30 cm); once the layer covers it, it is only held
             if (inT <= 0f) Mix.Climb(held, 1000, at, 0f, takeS, 0f, rot.eulerAngles.y); else if (outW >= 1f) Mix.Climb(held, 1000, at, 0f, 1e6f, 0f, rot.eulerAngles.y);
             Tp(Vector3.Lerp(walk0, c - Vector3.up * Climber.S.idleHips.y, e), yaw); Mix.transform.SetPositionAndRotation(at, rot); // the body hangs under the walker: moved with him
         }
-        float Ease => Mathf.SmoothStep(0f, 1f, outW); Vector3 Want() => Vector3.Lerp(hips0, Hips, Ease) + Crouched() + Lifted() + (full ? MixClimber.Flat(N).normalized * (0.08f * Mathf.Sin(Mathf.PI * Ease)) : Vector3.zero); // from the top he comes round the edge, not through it
+        float Ease => Mathf.SmoothStep(0f, 1f, BodyW); Vector3 Want() => (edgeTake ? OverEdge() : Vector3.Lerp(hips0, Hips, Ease)) + Crouched() + NoGoBy() + Lifted() + (full ? MixClimber.Flat(N).normalized * (0.08f * Mathf.Sin(Mathf.PI * Ease)) : Vector3.zero); // from the top he comes round the edge, not through it
         Quaternion Tilt() { var u = U; return Quaternion.LookRotation(-N, u) * Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)); }
         Quaternion lastTilt = Quaternion.identity; float limbW, footW, poseT = 1f, poseDur;
         internal void Undo() { if (!tilted || !Mix) return; Mix.transform.SetPositionAndRotation(plainP, plainR); tilted = false; }
@@ -518,13 +563,13 @@ namespace GE.Survival.AnimMix
         // the fall after a let-go: the picture keeps up with him (at 0.12 s behind he is 35 cm under it by the time he lands, and his hips leave it)
         float downT; void CamFall() { if (clearT > 1.2f || camS >= 0f || Mix.Climbing) return; camS = Climber.S.climbCamS; camB = Climber.S.climbCamBackS; downT = Player.Grounded && clearT > 0.1f ? downT + Time.deltaTime : 0f; float k = Mathf.SmoothStep(0f, 1f, clearT / 0.25f) * (downT > 0f ? 0f : 1f); /* feet down: soft again, so the stop is eased */ Climber.S.climbCamS = Mathf.Lerp(camS, Mathf.Min(camS, 0.075f), k); Climber.S.climbCamBackS = Mathf.Lerp(camB, Mathf.Min(camB, 0.10f), k); }
         float camS = -1f, camB = -1f; void CamBack() { if (Climber != null && Climber.S) { if (camS >= 0f) Climber.S.climbCamS = camS; if (camB >= 0f) Climber.S.climbCamBackS = camB; } camS = camB = -1f; }
-        void AfterPose() { CamBack(); StowBack(); /* B18: the hold's own pose runs under the fall's clips too (it was skipped while he lay, and came back for a frame at the end of the get-up) */ Pose(); bool lies = LiePose(); if (!lies) { WarnPose(); Head(); } LieIn(Mathf.Max(1e-4f, Time.deltaTime)); RifleOnBack(); LegsOut(Mathf.Max(1e-4f, Time.deltaTime)); Seen(); Seams(Mathf.Max(1e-4f, Time.deltaTime)); }
+        void AfterPose() { CamBack(); StowBack(); /* B18: the hold's own pose runs under the fall's clips too (it was skipped while he lay, and came back for a frame at the end of the get-up) */ Pose(); FeetIn(Mathf.Max(1e-4f, Time.deltaTime)); bool lies = LiePose(); if (!lies) { WarnPose(); Head(); } LieIn(Mathf.Max(1e-4f, Time.deltaTime)); RifleOnBack(); LegsOut(Mathf.Max(1e-4f, Time.deltaTime)); Seen(); Seams(Mathf.Max(1e-4f, Time.deltaTime)); }
         // the last word on every limb, on the wall and 1.5 s after it: it follows the pose exactly as long as that asks for no more than this change of step (and this step) against the body in one frame.
         // A foot set on ground half a metre higher as a way out ends, a pin that comes on at once, the first frame of taking hold: those are caught up with in 2 to 4 frames
         const float SeamStep = 0.16f, SeamChange = 0.09f; float seamT; bool seamHave; readonly Vector3[] sO = new Vector3[4], sV = new Vector3[4];
         void Seams(float dt)
         {
-            seamT = Now != Mode.Off ? 0f : seamT + dt; bool only = seamT > 1.5f; if (only && !Able) { seamHave = false; return; } // off the wall it only watches, so the first frame of taking hold is known too
+            seamT = Now != Mode.Off ? 0f : seamT + dt; /* B22: down on the ground the fall's clips turn his whole body 10 to 16 degrees a frame: a toe held to 16 cm a frame threw his knee 75 cm (the knee whip of the roll). There it only watches */ bool only = seamT > 1.5f || lieK > 0f; if (only && !Able) { seamHave = false; return; } // off the wall it only watches, so the first frame of taking hold is known too
             float f = Mathf.Clamp(dt * 60f, 0.5f, 3f);
             for (int i = 0; i < 4; i++)
             {
@@ -536,11 +581,11 @@ namespace GE.Survival.AnimMix
         }
         void Pose()
         {
-            float dt = Mathf.Max(1e-4f, Time.deltaTime); if (topping && !(Now == Mode.Off && Mix.Climbing && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb braced to crouch")) TopOver(); footW = topping ? 1f : Mathf.MoveTowards(footW, 0f, dt / 0.2f); if (Now == Mode.Off && sprT >= 9f && fade <= 0f && footW <= 0f && limbW <= 0f && poseT >= poseDur && !taking) return; var T = Mix.transform; plainP = T.position; plainR = T.rotation; tilted = true;
+            float dt = Mathf.Max(1e-4f, Time.deltaTime); if (topping && !(Now == Mode.Off && Mix.Climbing && Mix.ClimbNow != null && Mix.ClimbNow.name == "climb braced to crouch")) TopOver(); footW = topping ? 1f : Mathf.MoveTowards(footW, 0f, dt / 0.2f); if (Now == Mode.Off && sprT >= 9f && fade <= 0f && footW <= 0f && limbW <= 0f && poseT >= poseDur && !taking && !dropping) return; var T = Mix.transform; plainP = T.position; plainR = T.rotation; tilted = true;
             // taking hold: every joint goes from how it was last drawn (the aim's bend and the hands on the rifle end in one frame under this) to the clip's pose
             if (poseT < poseDur) { float k = Mathf.SmoothStep(0f, 1f, poseT / poseDur); poseT += dt; for (int i = 0; i < bone.Length; i++) bone[i].localRotation = Quaternion.Slerp(pose0[i], bone[i].localRotation, k); }
             if (Now != Mode.Off) { lastTilt = full ? Quaternion.Slerp(Lean(), Tilt(), Ease) : Quaternion.Slerp(Quaternion.identity, Tilt(), Ease); if (pitch != 0f) lastTilt = Quaternion.AngleAxis(pitch, Vector3.Cross(U, N)) * lastTilt; T.rotation = lastTilt * wantRot; T.position += Want() - hips.position; if (full && (upBy > 0f || nodA > 0f || eW[1] > 0f)) { var lift = LiftBy(); T.position += lift; } shown = hips.position; limbW = Ease; Bow(); }
-            else { if (taking) EdgeRead(); var h = StepOff(hips.position, dt); T.rotation = (taking ? Lean() : Quaternion.Slerp(Quaternion.identity, lastTilt, Mathf.SmoothStep(0f, 1f, fade))) * T.rotation; T.position += h - hips.position + (taking ? OutOf() : Vector3.zero); if (taking) { var lift = LiftBy(); T.position += lift; } /* LiftBy turns him too: its place is read after it */ shown = h; limbW = Mathf.MoveTowards(limbW, 0f, dt / 0.15f); if (limbW <= 0f && footW <= 0f && sprT >= 9f) { EdgeHands(); return; } }
+            else { if (taking) EdgeRead(); var h = DropSoft(StepOff(hips.position, dt), dt); T.rotation = (taking ? Lean() : Quaternion.Slerp(Quaternion.identity, lastTilt, Mathf.SmoothStep(0f, 1f, fade))) * T.rotation; T.position += h - hips.position + (taking ? OutOf() : Vector3.zero); if (taking) { var lift = LiftBy(); T.position += lift; } /* LiftBy turns him too: its place is read after it */ shown = h; limbW = Mathf.MoveTowards(limbW, 0f, dt / 0.15f); if (limbW <= 0f && footW <= 0f && sprT >= 9f) { EdgeHands(); return; } }
             for (int i = 0; i < 4; i++) Limbs(limb[i], dt); EdgeHands();
         }
         // just after taking hold he may be too far out for both arms, s

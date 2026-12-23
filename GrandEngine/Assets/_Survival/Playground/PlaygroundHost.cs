@@ -40,6 +40,7 @@ namespace GE.Survival.Playground
         public float ClimbRate { get; private set; }   // m/min, smoothed
         public float GroundSpeed { get; private set; } // m/s along the ground (3D), smoothed
         public bool ShowReadout = true;
+        [Tooltip("The camera against the world, live in Play (7 = the slot rule; slotOn off = the old tight spot)")] public CamClip camClip = new CamClip(); // ANIM-3
         float lastY, lastT; Vector3 lastP;
 
         void Awake()
@@ -47,7 +48,7 @@ namespace GE.Survival.Playground
             if (!settings) { Debug.LogError("PlaygroundHost: no ValleySettings asset"); enabled = false; return; }
             var camGo = new GameObject("Camera"); camGo.transform.SetParent(transform, false); camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<UnityEngine.Camera>(); cam.farClipPlane = 1500f;
-            Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = settings.camera; Camera.Clip = new CamClip(); // CAM-CLIP on, as the loop has it
+            Camera = camGo.AddComponent<FollowCamera>(); Camera.Settings = settings.camera; Camera.Clip = camClip; // CAM-CLIP on, as the loop has it
             camGo.AddComponent<AudioListener>();
             var look = new GameObject("Look").AddComponent<SurvivalLook>(); look.transform.SetParent(transform, false);
             look.Settings = JsonUtility.FromJson<LookSettings>(JsonUtility.ToJson(Look)); look.Cam = cam; look.Sun = SurvivalLook.MakeSun(look.transform); look.Apply();
@@ -71,6 +72,7 @@ namespace GE.Survival.Playground
             Chunks.Build(Ground, settings.generation.chunkSize, Look, settings.groundMaterial);
             Signs(root);
             PlaygroundYard.Build(root, (s, at, rot, h) => Text(root, s, at, rot, h));
+            { int gl = Course.Lanes.FindIndex(l => l.Name == FirstLane); if (gl >= 0) PlaygroundYard.Gaps(root, Course.Lanes[gl].X, (x, z) => Course.Data.SurfaceHeight(x, z), (s, at, rot, h) => Text(root, s, at, rot, h)); }
             Fence(root);
             signMat.SetTexture("_BaseMap", font.material.mainTexture);
             Player.Ground = Ground; Camera.SnowTop = (x, z) => Ground.SurfaceHeight(x, z);
@@ -181,6 +183,8 @@ namespace GE.Survival.Playground
                 if (!Climber.Act) Climber.Act = Player.GetComponent<MoveAct>(); if (!Climber.Body) Climber.Body = Body;
                 if (!Climber.Tick()) { }
             }
+            // ANIM-3 (Lead 12-23, Coder 2): the right mouse button aims, as on the ANIM-1 bench (nothing set Mix.Aiming here)
+            { var ms = UnityEngine.InputSystem.Mouse.current; if (Mix) Mix.Aiming = Input.enabled && ms != null && ms.rightButton.isPressed; }
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null && Input.enabled)
             {

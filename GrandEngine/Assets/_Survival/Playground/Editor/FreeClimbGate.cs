@@ -37,12 +37,12 @@ namespace GE.Survival.Playground.EditorTools
         static void Step()
         {
             if (!running) return; if (EditorApplication.timeSinceStartup - t0 > 5400) { Log("FAILED: timeout"); Done(1); return; }
-            if (over >= 0) { Done(over); return; } if (!EditorApplication.isPlaying || jobs.Count == 0 || looped) return;
+            if (over >= 0) { if (more != null && more()) return; Done(over); return; } if (!EditorApplication.isPlaying || jobs.Count == 0 || looped) return;
             // the bot runs in the player loop, once a game frame, after every LateUpdate and before the picture
-            looped = true; var loop = UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop(); for (int i = 0; i < loop.subSystemList.Length; i++) if (loop.subSystemList[i].type == typeof(UnityEngine.PlayerLoop.PreLateUpdate)) { var l = loop.subSystemList[i].subSystemList.ToList(); l.Add(new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(FreeClimbGate), updateDelegate = Tick }); loop.subSystemList[i].subSystemList = l.ToArray(); }
+            looped = true; var loop = UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop(); for (int i = 0; i < loop.subSystemList.Length; i++) if (loop.subSystemList[i].type == typeof(UnityEngine.PlayerLoop.PreLateUpdate)) { var l = loop.subSystemList[i].subSystemList.ToList(); l.RemoveAll(x => x.type == typeof(FreeClimbGate)); /* the loop of the Play before is kept */ l.Add(new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(FreeClimbGate), updateDelegate = Tick }); loop.subSystemList[i].subSystemList = l.ToArray(); }
             UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(loop);
         }
-        static bool looped; static int over = -1;
+        static bool looped; static int over = -1; static System.Func<bool> more; // a gate of more than one Play (FreeClimbGateTwice)
         static void Tick()
         {
             if (!running || over >= 0 || jobs.Count == 0) return;
@@ -70,7 +70,7 @@ namespace GE.Survival.Playground.EditorTools
                     bool drop = H.Mix.Climbing && H.Mix.ClimbNow != null && H.Mix.ClimbNow.name == "climb drop to freehang"; edgeT = drop ? 0f : edgeT + dt; if (edgeT < 0.8f && (drop || on)) { int off = 0; for (int i = 0; i < 2; i++) { float d = Near(bones[i].position); if (d < 0.1f) onEdge[i] = true; if (!onEdge[i]) continue; if (d > HandFar) { HandFar = d; HandAt = $"{names[i]} at {T:0.00} s, {(drop ? $"clip {H.Mix.ClimbClipS:0.00}" : "on the face")}"; } if (d > 0.12f) off++; if (d > 0.12f && drop) HandAir += dt; } if (off == 2) HandBoth += dt; if (only.Contains("hands") && n % 3 == 0) Log($"   hands {T:0.00} {(drop ? $"clip {H.Mix.ClimbClipS:0.00}" : "on")} left {Near(bones[0].position) * 100f:0} right {Near(bones[1].position) * 100f:0} cm, plants {H.Mix.PlantL:0.0} {H.Mix.PlantR:0.0} edge {F.EdgeW(0):0.0} {F.EdgeW(1):0.0} held {F.Dbg.Substring(0, 7)}, hips {hips.position} lh {bones[0].position} rh {bones[1].position}"); } }
                 Touch(dt);
                 {   // CLIMB-1e: is there rock between him and the camera (drawn see-through: the camera stands in the block)
-                    bool drop = H.Mix.Climbing && H.Mix.ClimbNow != null && H.Mix.ClimbNow.name == "climb drop to freehang"; bool hid = false; if (drop || on) { var a = headTop(); var d = cam.transform.position - a; foreach (var h in Physics.RaycastAll(a, d.normalized, d.magnitude, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(H.Player.transform) && !h.collider.transform.IsChildOf(H.Mix.transform)) hid = true; if (hid) Hid += dt; } Vector3 headTop() => head.position;
+                    bool drop = H.Mix.Climbing && H.Mix.ClimbNow != null && H.Mix.ClimbNow.name == "climb drop to freehang"; bool hid = false; if (drop || on) { var a = headTop(); var d = cam.transform.position - a; foreach (var h in Physics.RaycastAll(a, d.normalized, d.magnitude, ~0, QueryTriggerInteraction.Ignore)) if (!h.collider.transform.IsChildOf(H.Player.transform) && !h.collider.transform.IsChildOf(H.Mix.transform) && !Faded(h.collider)) hid = true; if (hid) Hid += dt; } Vector3 headTop() => head.position;
                     if (only.Contains("take") && (drop || (on && F.InT < 1.5f))) Log($"   tk {T:0.00} {(drop ? $"clip {H.Mix.ClimbClipS:0.00}" : $"on {F.InT:0.00}")} yaw {H.Camera.Yaw:0} cam {(cam.transform.position - cp).magnitude * 100f:0.0} boom {H.Camera.DistNow:0.00} thr {F.Through} {(hid ? "HID" : "")} head {cam.WorldToViewportPoint(head.position)} hipy {hips.position.y:0.00} edge {F.EdgeW(0):0.0} {F.EdgeW(1):0.0} camy {cam.transform.position.y:0.0} z {cam.transform.position.z - hips.position.z:0.00} | hipz {hips.position.z:0.00} tgt-hips {(H.Mix.CamTarget - hips.position).z:0.00} walker {H.Player.transform.position.z:0.00} root {H.Mix.transform.position.z:0.00} off {F.CamOff.z:0.00} outP {(H.Camera.Follow() - hips.position).z:0.00}");
                 }
                 framedT = on || H.Mix.Climbing ? framedT + dt : 0f; if (framedT > 0.6f) /* the camera shows him to the thighs when he stands, as it always did: the first 0.6 s of the climb it goes back for the feet */ { if (!In(bones[2].position) || !In(bones[3].position)) { FeetOut += dt; if (FeetAt == "") FeetAt = $" (from {T:0.0} s, {F.Now}, {F.Note}, left {cam.WorldToViewportPoint(bones[2].position)} right {cam.WorldToViewportPoint(bones[3].position)}, offset {F.CamOff})"; } if (!In(bones[0].position) || !In(bones[1].position)) HandsOut += dt; }
@@ -134,7 +134,7 @@ namespace GE.Survival.Playground.EditorTools
             void Touch(float dt)
             {
                 if (knee == null) knee = new[] { H.Mix.Anim.GetBoneTransform(HumanBodyBones.LeftLowerLeg), H.Mix.Anim.GetBoneTransform(HumanBodyBones.RightLowerLeg), bones[2], bones[3] };
-                bool on = F.OnWall, hop = F.Now == FreeClimber.Mode.Hop || F.Now == FreeClimber.Mode.Push || F.Now == FreeClimber.Mode.Slide || F.StandingUp || F.Feeling /* the hand that feels for a hold at a sign is meant to be off it */; for (int i = 0; i < 2; i++) { if (!on || hop || Near(bones[i].position) < 0.12f) { airT[i] = 0f; continue; } airT[i] += dt; if (airT[i] > AirOne) { AirOne = airT[i]; AirAt = $"{names[i]} till {T:0.00} s, {F.Now} {F.InT:0.0} s after taking hold, {F.FaceDeg:0} deg, {Near(bones[i].position) * 100f:0} cm"; } }
+                bool on = F.OnWall, hop = F.Now == FreeClimber.Mode.Hop || F.Now == FreeClimber.Mode.Push || F.Now == FreeClimber.Mode.Slide || F.GoingOver || F.StandingUp || F.Feeling /* the hand that feels for a hold at a sign is meant to be off it */; for (int i = 0; i < 2; i++) { if (!on || hop || Near(bones[i].position) < 0.12f) { airT[i] = 0f; continue; } airT[i] += dt; if (airT[i] > AirOne) { AirOne = airT[i]; AirAt = $"{names[i]} till {T:0.00} s, {F.Now} {F.InT:0.0} s after taking hold, {F.FaceDeg:0} deg, {Near(bones[i].position) * 100f:0} cm"; } }
                 FreeClimber.Trace = only.Contains("air"); if (only.Contains("air") && on && n % 3 == 0) Log($"   air {T:0.00} {F.Now} {F.InT:0.00} {F.FaceDeg:0} near {Near(bones[0].position) * 100f:0} {Near(bones[1].position) * 100f:0} | {F.Dbg} | hips {hips.position}");
                 if (!Attached && !H.Mix.Climbing) return; string ph = on ? F.Now == FreeClimber.Mode.On ? F.InT < 0.6f ? "taking hold" : "on the wall" : F.Now.ToString() : H.Mix.Climbing ? "'" + H.Mix.ClimbNow.name + "'" : H.Mix.ClimbExiting ? "way out" : H.Player.Grounded ? "on his feet" : "falling"; if (ph == "on his feet" && LateT > 0.3f) return;
                 for (int i = 0; i < 4; i++) { float d = Deep(knee[i].position); if (d < 0.06f) continue; string k = dipN[i] + " " + ph; if (!dips.TryGetValue(k, out var x)) dips[k] = x = new Dip(); x.S += dt; if (d > x.Max) { x.Max = d; x.At = T; } }
@@ -156,6 +156,16 @@ namespace GE.Survival.Playground.EditorTools
         {
             var l = shots; shots = null; if (l == null || l.Count == 0) return; if (l.Count > max) l = Enumerable.Range(0, max).Select(i => l[i * (l.Count - 1) / (max - 1)]).ToList();
             int w = l[0].width, h = l[0].height, rows = (l.Count + cols - 1) / cols; var t = new Texture2D(w * cols, h * rows, TextureFormat.RGB24, false); for (int i = 0; i < l.Count; i++) t.SetPixels32(i % cols * w, (rows - 1 - i / cols) * h, w, h, l[i].GetPixels32()); t.Apply(); File.WriteAllBytes(Out + name + ".png", t.EncodeToPNG());
+        }
+        // rock the camera has faded away hides nobody
+        static MaterialPropertyBlock fadeRead;
+        static bool Faded(Collider c)
+        {
+            var rd = c.GetComponentInChildren<MeshRenderer>();
+            if (!rd) return false;
+            fadeRead ??= new MaterialPropertyBlock();
+            rd.GetPropertyBlock(fadeRead);
+            return fadeRead.GetFloat("_Fade") > 0.5f;
         }
         static Vector3 side, sideAt; // the camera of a sheet put to the side of him (zero: the game's own)
         static void Film(float every) { shots = new List<Texture2D>(); shotEvery = every; shotT = every; }
@@ -333,6 +343,7 @@ namespace GE.Survival.Playground.EditorTools
                 yield return Attach(Foot(fc[0]), Vector3.forward); yield return Go(20f, () => F.Hips.y > 4.6f); rec = null; Film(0.25f); yield return Go(12f, () => !F.OnWall); Mv(0f, 0f); yield return Go(1.2f); Sheet("sheet5_laid_back_crest");
             }
             yield return More(fc);
+            yield return FilmPart();
             Log($"live settings: {JsonUtility.ToJson(Trim(F.S))}");
         }
         static FreeClimbSettings Trim(FreeClimbSettings s) { var c = Object.Instantiate(s); c.clips = new List<FreeClimbSettings.Clip>(); return c; }

@@ -55,14 +55,16 @@ namespace GE.Survival.AnimMix
         {
             SlipNowM = 0f;
             if (!bound || Now != Mode.On) return;
-            if (swayM > 0.0005f)
+            // B24: one strength over the sway and the shake (the panel's 'warning shake')
+            float sway = swayM * S.warnShake;
+            if (sway > 0.0005f)
             {
                 for (int i = 0; i < 4; i++) swayTip[i] = limb[i].C.position;
                 var across = Vector3.Cross(U, N).normalized;
                 float w = warnT * 2f * Mathf.PI;
-                var by = across * (swayM * (0.7f * Mathf.Sin(w * 1.1f) + 0.3f * Mathf.Sin(w * 2.7f + 1f)));
-                by += N * (swayM * 0.5f * Mathf.Sin(w * 0.8f + 2f));
-                by += U * (swayM * 0.4f * Mathf.Sin(w * 1.7f + 0.4f));
+                var by = across * (sway * (0.7f * Mathf.Sin(w * 1.1f) + 0.3f * Mathf.Sin(w * 2.7f + 1f)));
+                by += N * (sway * 0.5f * Mathf.Sin(w * 0.8f + 2f));
+                by += U * (sway * 0.4f * Mathf.Sin(w * 1.7f + 0.4f));
                 hips.position += by;
                 // his arms are near their full length on a hold: where a hand would come off it, his body stays that much nearer
                 for (int pass = 0; pass < 2; pass++)
@@ -85,7 +87,9 @@ namespace GE.Survival.AnimMix
                     l.C.rotation = keep;
                 }
             }
-            if (warnDeg > 0.01f)
+            // past 90 degrees an elbow goes through his chest
+            float swing = Mathf.Min(90f, warnDeg * S.warnShake);
+            if (swing > 0.01f)
             {
                 for (int i = 0; i < 4; i++)
                 {
@@ -96,7 +100,7 @@ namespace GE.Survival.AnimMix
                     var axis = l.C.position - l.A.position;
                     if (axis.sqrMagnitude < 1e-6f) continue;
                     float ph = warnT * S.warnHz * 2f * Mathf.PI + i * 1.9f;
-                    float a = warnDeg * share * (0.65f * Mathf.Sin(ph) + 0.35f * Mathf.Sin(ph * 1.73f + 0.7f));
+                    float a = swing * share * (0.65f * Mathf.Sin(ph) + 0.35f * Mathf.Sin(ph * 1.73f + 0.7f));
                     var keep = l.C.rotation;
                     l.A.rotation = Quaternion.AngleAxis(a, axis.normalized) * l.A.rotation;
                     l.C.rotation = keep;

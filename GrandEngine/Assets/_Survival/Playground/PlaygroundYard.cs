@@ -22,6 +22,18 @@ namespace GE.Survival.Playground
         public static int Heights => Mathf.RoundToInt((3.2f - 0.4f) / 0.2f) + 1;
         public static float RowZ(int row) => Row0Z + RowPitch * row;
 
+        // ANIM-3 (director 12-23: 'jump from one ground to another ledge and catch'): beside the lane Play begins on, to his left and a few steps back: a 2.2 m block to jump from (Space at its side takes him up), across 2.5 m
+        // a block as high (ahead) and one 0.5 m higher (behind)
+        public const float GapX = -3.5f, GapW = 2f, GapH = 2.2f, GapM = 2.5f, GapUpM = 0.5f; public static readonly Vector2 GapFromZ = new Vector2(-9.5f, -6.5f), GapLevelZ = new Vector2(-4f, -2f), GapUpZ = new Vector2(-14f, -12f);
+        public static float GapAtX { get; private set; } public static float GapGroundY { get; private set; }
+        public static void Gaps(Transform root, float laneX, System.Func<float, float, float> ground, System.Action<string, Vector3, Quaternion, float> sign)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "gap block" }; m.SetColor("_BaseColor", new Color(0.36f, 0.4f, 0.44f)); m.SetFloat("_Smoothness", 0.1f); float x = GapAtX = laneX + GapX, g = GapGroundY = ground(laneX - 1.5f, -8f);
+            void Box(string n, Vector2 z, float h) { var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = n; go.transform.SetParent(root, false); go.transform.localScale = new Vector3(GapW, h + 0.5f, z.y - z.x); go.transform.position = new Vector3(x, g + (h - 0.5f) * 0.5f, (z.x + z.y) * 0.5f); go.GetComponent<Renderer>().sharedMaterial = m; sign($"{h:0.0} m", new Vector3(x + GapW * 0.5f + 0.45f, g + 0.04f, (z.x + z.y) * 0.5f), Quaternion.Euler(90f, 0f, 0f), 0.45f); }
+            Box("gap, jump from here", GapFromZ, GapH); Box("gap, far block level", GapLevelZ, GapH); Box("gap, far block higher", GapUpZ, GapH + GapUpM);
+            foreach (float z in new[] { (GapFromZ.y + GapLevelZ.x) * 0.5f, (GapFromZ.x + GapUpZ.y) * 0.5f }) sign($"gap {GapM:0.0} m", new Vector3(x, g + 0.04f, z), Quaternion.Euler(90f, 0f, 0f), 0.4f);
+        }
+
         public static void Build(Transform root, System.Action<string, Vector3, Quaternion, float> sign)
         {
             Blocks.Clear(); Shapes.Clear(); Missing.Clear();

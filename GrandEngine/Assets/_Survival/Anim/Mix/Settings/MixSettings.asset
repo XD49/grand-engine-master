@@ -523,7 +523,9 @@ MonoBehaviour:
     downAtDeg: 30
     downHoldS: 0.2
     downNearM: 0.45
-    downCancelS: 0.6
+    downCancelS: 0.25
+    downOutS: 0.2
+    downCancelBlendS: 0.25
     downClearM: 1.5
     downSeeM: 12
     downFallTopDeg: 20
@@ -597,6 +599,7 @@ MonoBehaviour:
   climbCamBackS: 0.2
   climbCutBlendS: 0.22
   climbDropS: 0.26
+  climbDropTurnDegS: 360
   crouchRelease: 1
   crouchSwingShare: 0.15
   groundFeet: 1

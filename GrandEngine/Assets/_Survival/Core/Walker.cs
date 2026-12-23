@@ -60,8 +60,28 @@ namespace GE.Survival.Core
         public float SprintShare; // 0..1 how much of a sprint we are in (the camera reads it)
 
         CharacterController cc; Vector3 flatVel; float vy;
+        /// <summary>ANIM-3: he hangs or climbs over a gap: the body stays where it is (no walk, no gravity). Without it the hidden body fell on under a climb begun in the air</summary>
+        public bool Held; public int HeldFrames { get; private set; }
         public Vector3 FlatVelocity => flatVel; // the walked velocity before gravity
-        public void Jump(float up) { vy = up; }
+        public void Jump(float up) { vy = up; arc = false; }
+        // ANIM-3 (director 12-23, a jump that hangs): this jump has its own gravity while he goes slower up or down than softV: softG
+        // instead of the walk's. Faster than that (the take-off, the way down, a long fall) it is the walk's own. The step is exact, so
+        // the height and the time are the same at any frame rate. It ends on the ground, at a ceiling and on a teleport
+        /// <summary>ANIM-3: in the air of a jump with no move key held he keeps his speed and loses only this much of it, m/s each second (under 0: he stops as he does on the ground). The jump sets it</summary>
+        public float AirBrake { get; set; } = -1f;
+        bool arc; float arcV, arcG;
+        public void Jump(float up, float softV, float softG) { vy = up; arc = true; arcV = Mathf.Max(0f, softV); arcG = Mathf.Max(0.1f, softG); }
+        /// <summary>One step of the jump: v is the speed up, m/s, and goes on to the end of the step; returns the way up, m (pure; tested)</summary>
+        public static float ArcStep(ref float v, float gravity, float softV, float softG, float dt)
+        {
+            float up = 0f;
+            for (int i = 0; i < 3 && dt > 0f; i++)
+            {
+                bool fast = v > softV, soft = !fast && v > -softV; float a = soft ? softG : gravity, t = fast ? (v - softV) / a : soft ? (v + softV) / a : dt;
+                bool whole = t >= dt; if (whole) t = dt; up += v * t - 0.5f * a * t * t; v = whole ? v - a * t : fast ? softV : -softV; dt -= t;
+            }
+            return up;
+        }
         public CharacterController Controller => cc ? cc : cc = GetComponent<CharacterController>();
         public bool Grounded => Controller.isGrounded || riding;
         bool Sinks => SinkInLooseSnow && Ground is IFirmGround;
@@ -102,7 +122,7 @@ namespace GE.Survival.Core
             var c = Controller; c.enabled = false;
             transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f)); Yaw = yaw;
             Physics.SyncTransforms(); // else the controller moves on from where physics last saw it
-            c.enabled = true; flatVel = Vector3.zero; vy = 0f;
+            c.enabled = true; flatVel = Vector3.zero; vy = 0f; arc = false;
         }
 
         // the speed share in snow of this depth: 1 up to the knee, down to deepFactor at the waist and deeper (pure; tested)
@@ -141,6 +161,7 @@ namespace GE.Survival.Core
             bool sprinting = Sprint && m.y > 0.1f;
             float top = (sprinting ? s.sprintSpeed : s.walkSpeed) * SpeedFactor;
             var want = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(m.x, 0f, m.y) * top;
+            if (Held) { HeldFrames++; flatVel = Vector3.zero; vy = 0f; arc = false; Speed = 0f; return; }
             float rate = Mathf.Max(s.walkSpeed, s.sprintSpeed) / Mathf.Max(0.01f, s.accelTime);
             float turn = s.turnSpeedDeg;
             if (Rules != null)
@@ -151,14 +172,20 @@ namespace GE.Survival.Core
                 want = st.Target; rate = st.Rate; turn = st.TurnDeg; sprinting = st.Sprinting;
             }
             if (speedShares.Count > 0) want *= HeldSpeedShare;
+            if (AirBrake >= 0f && !Controller.isGrounded && !riding && m.sqrMagnitude < 1e-4f && HeldSpeedShare > 0.99f) { rate = AirBrake; want = Vector3.zero; }
             flatVel = Vector3.MoveTowards(flatVel, want, rate * Time.deltaTime);
             SprintShare = Mathf.MoveTowards(SprintShare, sprinting ? 1f : 0f, Time.deltaTime * 3f);
 
             var c = Controller;
             // on the ground: press down hard enough to follow the slope at this speed (else isGrounded flickers going downhill)
+            if (arc && vy < 0f && (c.isGrounded || riding)) arc = false;
             if (c.isGrounded && vy < 0f) vy = -Mathf.Max(4f, flatVel.magnitude * 1.2f);
-            vy -= s.gravity * Time.deltaTime;
-            c.Move((flatVel + Vector3.up * vy) * Time.deltaTime);
+            if (arc)
+            {
+                float up = ArcStep(ref vy, s.gravity, arcV, arcG, Time.deltaTime);
+                if ((c.Move(flatVel * Time.deltaTime + Vector3.up * up) & CollisionFlags.Above) != 0 && vy > 0f) { vy = 0f; arc = false; } // his head at a ceiling: down at once, no hanging under it
+            }
+            else { vy -= s.gravity * Time.deltaTime; c.Move((flatVel + Vector3.up * vy) * Time.deltaTime); }
             var v = c.velocity; v.y = 0f; Speed = v.magnitude;
             // riding on loose snow: the collider is the firm support below, so the snow's bearing holds the body here instead
             riding = false;

@@ -203,10 +203,12 @@ namespace GE.Survival.Move
         // starts where it is drawn.
         /* FALL-1: the highest point since the feet left the ground; on landing the drop goes out through Fell. A teleport (3 m in a
            frame) or a dive or a climb (MoveAct busy) is not a fall */
+        int heldSeen;
         void FallStep(Walker w, Vector3 p)
         {
             bool jump = !float.IsNaN(fallLastP.x) && (p - fallLastP).sqrMagnitude > 9f; fallLastP = p;
-            if (jump || MoveAct.Busy) { fallTop = fallGround = float.NaN; return; }
+            bool hung = w.HeldFrames != heldSeen; heldSeen = w.HeldFrames;
+            if (jump || MoveAct.Busy || hung /* he hangs on an edge: a let-go falls from there, not from the top of the jump */) { fallTop = fallGround = float.NaN; return; }
             // FALL-1b (Coder 2's gate: a 2 m floor read 1.85): the drop starts at the last height he stood at, not at his first frame in the
             // air (the walker's push down onto the ground has already taken him ~0.12 m lower by then)
             if (!w.Grounded) { float top0 = float.IsNaN(fallGround) ? p.y : Mathf.Max(p.y, fallGround); fallTop = float.IsNaN(fallTop) ? top0 : Mathf.Max(fallTop, p.y); return; }
