@@ -1,0 +1,103 @@
+# Decision list (QA)
+
+Built from `reports/shared-memory/` at `a4c38b51d`, 23 Dec 2026. Newest first.
+The source file wins over this list. File names are without `.md`.
+Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
+I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
+
+## 23 December
+
+| Decision | Source |
+|---|---|
+| Gun block at the far right edge. Injector square above it. Its countdown above the square. | ui-ammo-and-stamina-picks |
+| Only the heater stays on his body. Gun, ammo and injectors go on the right of the screen. Replaces 2A and the glowing magazine line. | ui-ammo-and-stamina-picks |
+| State row first, plain like Valheim: Fed, Heated, Sheltered. Countdown only, no names. Names and detail go in the inventory. | food-and-healing-system |
+| A familiar UI first when it is practical. "On the body" is an idea, not a rule. | practical-ui-first |
+| Every body-UI page must include the heat pack. | ui-ammo-and-stamina-picks |
+| After any hurt, fire and food healing wait 5 s. The injector does not. | food-and-healing-system |
+| Carry 2 injectors, 15 s apart, 50 health in 2.5 s. | food-and-healing-system |
+| No natural healing at feels-like 0 or colder. | food-and-healing-system |
+| Hot food: warmth, stamina, health. Cold food: stamina and health only, less effective. | food-and-healing-system, wreck-finds-decisions |
+| The meal's time counts from when he eats. No hunger bar. No heat tracking on carried food. | food-and-healing-system |
+| Food is found first. Fishing, picking and farming later. | food-and-healing-system |
+| A dead man's coat can be worn at once (+3). The bench makes it full clothes (+6). | wreck-finds-decisions |
+| A thrown flare pulls machines. Scarf, gloves and goggles are cut for now. | wreck-finds-decisions |
+| Metal look = the Frontier v01 pictures. "Metal Slug" is withdrawn. | military-painted-metal |
+| Material Maker for walls, not props. | military-painted-metal |
+| Wall by day: not too much contrast. Check the scale. Columns get their own texture. | military-painted-metal |
+| Grey-box crash props approved. The textured ones have no recorded answer. | story-v5-rebel-crash |
+| Climb stamina = 1A, a thin line beside him. | ui-ammo-and-stamina-picks |
+| Jump height stays 0.51 m, more air time first. Gap catch with bare hands. | climb-play-verdict-12-22 |
+| Space at an edge jumps. Walking off climbs down. No push-off into another ledge for now. | climb-play-verdict-12-22 |
+| Out of stamina = he falls and takes fall damage. | free-climb-by-gear |
+
+## 22 December
+
+| Decision | Source |
+|---|---|
+| Bare hands climb to 60 degrees. Gear is needed above that. The crawl is removed. | free-climb-by-gear |
+| Dodge on Ctrl only. Jump on Space. | climb-play-verdict-12-22 |
+| First night: wake at 20:00 with the rifle and about two magazines. A patrol of 3 to 5 comes. Nothing attacks after midnight. | story-v5-rebel-crash |
+| Crash fires last long but not all night, and go out at different times. | story-v5-rebel-crash |
+| No tree to fell near the crash. The axe may cut wreck pieces into sticks. | story-v5-rebel-crash |
+| The hull and fire night needs about 5 to 6 wood trips. | first-night-fire-and-shelter |
+
+## 18 to 20 December
+
+| Decision | Source |
+|---|---|
+| Rebel mechanic, plane crash start, goal = open the Dome shield. No Engine. | story-v5-rebel-crash |
+| The game starts at night, fully dark. | story-v5-rebel-crash |
+| Hull alone freezes, fire alone freezes, hull and fed fire survives. | first-night-fire-and-shelter |
+| The flash stuns everyone 2 s, the Watcher longer. 1 core = about 4 flashbangs. | flashbang-escape-idea |
+| The Watcher has the one-eye face. | the-watcher-idea |
+| Player animation comes from Mixamo. | animation-redo-mixamo |
+| Floors on any wall height, 3 m cantilever, fall hurt 10 per 2 m. | floor-and-structure-decisions-12-20 |
+| A placed ammo box refills his magazines when he stands near it. | first-raid-one-fun |
+| Six gun types, eight levels, guns are found. Two guns and one melee tool carried. No wear. | weapon-loot-decisions-12-19 |
+| The first sieges send one breaker. | balance-tiers-coop-decisions |
+| Building is one grid-block system. Fences are the Minecraft wall shape, in wood. | build-grid-block-idea |
+| Each enemy type drops exactly one named part. | thaw-siege-design |
+| No cold by day on low ground (once clothed). Cold by height, night and storm. | free-day-hard-night, frozen-soldiers-first-clothes |
+| First clothes come from frozen soldiers. | frozen-soldiers-first-clothes |
+| Every playground uses the game's own code and settings. No playground-only copies. | playground-standard |
+| Every player action has a seen or heard answer. | every-action-answers |
+
+## 9 to 17 December
+
+| Decision | Source |
+|---|---|
+| 8 km world, rough circle, blizzard ring at the edge. | island-world-idea |
+| Full inventory: 10 on the bar, about 20 above it. Bulk only by hauling. | inventory-direction-12-16 |
+| No unexplained pale patches on metal. | texture-every-light-area-explains-itself |
+| Life and warmth must be two separate reads. | exploration-and-cold-pillars |
+| Bots prove no bugs. Balance is the director's. | bots-check-bugs-only |
+| Dark is wanted. Add or tune lights, never ambient light. | dark-world-light-is-the-tool |
+| No dial faces with needles. | no-comic-gauges |
+
+## Standing rules
+
+| Rule | Source |
+|---|---|
+| Frank, cons first, no praise. | always-frank |
+| One point per sentence. | one-point-per-sentence |
+| No build before his yes to the plan. | plan-needs-approval |
+| Pictures for every visual choice, one for each item he approves. | cards-need-visuals |
+| No casino words in player text. | hide-casino-words |
+| Low poly, 128 px textures. | ps2-art-style |
+| No mp4 in commits. | no-videos-in-commits |
+
+## Open: do not treat as decided
+
+- Heater ring = warmth, and orange = heat only (food-and-healing-system: "he did not answer those two").
+- The font. B612 Bold is a stand-in (park-12-12-early, updates 354 and 355).
+- Verdict on the textured crash props (park-12-12-early, update 354).
+- Food details he was not asked about: eating time, heating time, injector crafting, berries.
+- Stone wall: built by the player, or world only (park-12-12-early, update 355).
+- Gun mod sequence, gun building from parts, leagues, swarm boss.
+
+## Records that clash
+
+- `food-and-healing-system` still puts the injector square bottom left. `ui-ammo-and-stamina-picks` is later and puts it on the right. I use the later one.
+- The description line of `ui-ammo-and-stamina-picks` still names 2A and the glowing line. Its own text replaces them.
+- `gathering-rules-12-16` says trees never come back. `thaw-siege-design` (18 Dec) says "at the end trees have to grow back too".
