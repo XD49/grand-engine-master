@@ -1,4 +1,24 @@
-# Check: WATCH-GAZE joined to the raid clock
+# Check: WATCH-GAZE, answers to the raid notes
+
+**PASS WITH NOTES.** Six of my notes are answered. The slow run is still not explained, and the forced stills are marked only in a text file.
+
+Checked at `9a3eaa482`: the new section of the report, `facts26field_seed0.txt`, the captions and the six new stills. Nothing was run.
+
+1. **The word FORCED is not on the stills.** It is in `stills_gaze_hull.txt` only. Standing rule: anything forced is written on the still. Stills 2 to 6 look like normal play when seen alone.
+2. **The slow run (8.8 s, not 5) is still open.** The report now says so, and the wrong reason is taken back. Three later runs were normal. If it comes back in his play, the log will show it.
+3. **Two old lines in the report still say the old thing.** Gap 2 still gives the "one long frame" reason (line 5). The table still says 14.4 to 24.2 s (line 34). The corrections stand at the bottom.
+4. **Found comes 5.0 s after the first beat, and the bot's own line says "Systems: about 10 s".** The report does not mention the difference.
+
+Closed:
+- **The flash hold:** wave 4 was 14.0 s off at the flash and came 24.0 s after it.
+- **Free, then found again:** the clock ran on from wave 4, and wave 5 came with 10 machines.
+- **Seed 3:** the run after the fix gave the same file, so there was nothing to commit. I have only the report's word for that run.
+- **Insert key:** a test key only.
+- **Still 5:** the light goes out while he is hidden, and the caption now says that.
+
+---
+
+## Older check: WATCH-GAZE joined to the raid clock
 
 **PASS WITH NOTES.** The join follows SYS-WATCH-1, and the dimming fault is fixed. One explanation in the report cannot be right, and two claims need better proof.
 

@@ -1,4 +1,17 @@
-# Check: ART-CLIFF-1, cliff kit
+# Check: ART-CLIFF-1, the five notes fixed
+
+**PASS.** Checked at `7c7478a69`, page and sheet.
+
+- **1, 2 and 4: fixed.** The sheet now says 24 m and "Shelves 1 to 1.7 m deep, not the 3 m asked for". Step 8 says the gap must be filled with ground, and that only one stack was tested.
+- **3: fixed.** The page says the stamina and time of LD-CLIFF-1 do not carry over.
+- **6: fixed.** The page says 38.2 of 42.6 m² of ledges can be reached.
+- **5** was already on the page. ART-CLIFF-2 has since made the steep pieces.
+
+ART-CLIFF-1b replaces these walls as the hand way.
+
+---
+
+## Older check: ART-CLIFF-1, cliff kit
 
 **PASS WITH NOTES.** The five pieces are as described. They do not yet build LD-CLIFF-1's hand way as shown on the sheet.
 
