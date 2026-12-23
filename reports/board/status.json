@@ -39,8 +39,8 @@
     },
     {
       "dept": "ui",
-      "doing": "The screen, the map and the open pack as layered Photoshop files he can move about, and a script that reads his changes back (reports/ui/ui-psd-1)",
-      "waiting": "Director: his edited Photoshop file, and which map (1 sweep or 2 steady)",
+      "doing": "Photoshop files v2 with the rendered metal, flush on the edges (reports/ui/ui-psd-1). The worn, glitchy radar map (reports/ui/ui-map-2)",
+      "waiting": "Director: his edited Photoshop file, and his word on the worn radar",
       "blocked": ""
     }
   ]

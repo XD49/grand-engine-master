@@ -1,6 +1,6 @@
 """Reads the Photoshop file the director saved and prints where every layer is now, and what changed.
-   python ui_psd_read.py <his file.psd> [1_screen.psd | 2_map_on_M.psd | 3_open_pack.psd]
-   The second name says which of our files it started as. Left out: the one with the most layer names in common.
+   python ui_psd_read.py <his file.psd> [1_screen_v2.psd | 2_map_on_M_v2.psd | 3_open_pack_v2.psd | the first ones, without _v2]
+   The second name says which of our files it started as. Left out: the one whose layer names fit best.
    Writes <his file>_spec.json and <his file>_changes.md beside his file. Layers are matched by name."""
 import json
 import os
@@ -38,7 +38,7 @@ def main(file, base=None):
     psd = PSDImage.open(file)
     now, all_ = rows(psd), json.load(open(BASE, encoding='utf8'))
     names = {r['name'] for r in now}
-    base = base or max(all_, key=lambda k: len(names & {r['name'] for r in all_[k]}))
+    base = base or max(all_, key=lambda k: len(names & {r['name'] for r in all_[k]}) / (len(names) + len(all_[k])))
     was = {r['name']: r for r in all_[base]}
     seen, lines, same = set(), [], 0
     if (psd.width, psd.height) != (1920, 1080):

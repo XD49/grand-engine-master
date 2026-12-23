@@ -1,6 +1,78 @@
 # UI-PSD-1: the screen as Photoshop files
 
+**Use the v2 files.** They have Art's rendered 3D metal, and every edge part touches its screen edge.
+
 ## Cons and gaps first
+- **v2 has not been opened in Photoshop.** The first files opened there. v2 is written by the same code and checked only in code.
+- **There was a dialog in Photoshop that I could not read.** It was open after the first three files. It may be a warning about the file or an ordinary Photoshop message.
+- **I have not read back a file that Photoshop saved.** The script is tested only on a copy I edited in code.
+- **The rendered item bar is one strip.** He can move the whole bar and each picture, but not one slot. Moved slots need a new render from Art.
+- **Item pictures and the rifle now look plainer than the metal.** The waiting injector is hard to make out.
+- **The parts are lit for the white day.** On the other backgrounds they look too bright.
+- **Text is a picture.** He can move and scale it, but not type in it. Any part made bigger goes soft.
+- **The blizzard is my drawing.** The climbing background is a composite.
+
+## The v2 files
+| File | What is in it | Layers | Size |
+|---|---|---|---|
+| `1_screen_v2.psd` | Playing screen. Climb line and pick-up prompt are there, hidden | 103 | 13.0 MB |
+| `2_map_on_M_v2.psd` | The map open, four versions as four groups, the first one shown | 156 | 14.0 MB |
+| `3_open_pack_v2.psd` | Pack, made by hand, state list | 136 | 13.8 MB |
+
+- Every part has two metal groups: `metal, rendered` is shown, `metal, drawn` is hidden.
+- Pictures, numbers, the red, the map and the text are my own layers on top.
+- Every layer with its position and size: [LAYERS_v2.md](LAYERS_v2.md).
+
+## Pixels moved, so nothing floats off the edge
+From the UI-FRAME-1 places, at 1920 x 1080:
+
+| Part | Sideways | Down | Now |
+|---|---|---|---|
+| Item bar | 0 | 83 | Metal on the bottom edge |
+| Gun block | 33 right | 33 | Metal on the right and bottom edges |
+| Injector | 35 right | 33 | Metal on the right edge, on top of the gun block |
+| Injector countdown | 36 right | 33 | Metal on the right edge |
+| Life bar and healing plus | 40 left | 33 | Metal on the left edge. Its lower ice touches the bottom edge |
+| State row | 37 left | 33 | Metal on the left edge |
+| Fed clock | 31 left | 33 | Metal on the left edge, so it sits 6 px off the middle of its tile |
+| State list, pack open | 31 left | 0 | Metal on the left edge |
+
+- **One exception:** the life bar's metal is 7 px above the bottom edge. Lower, the screen would cut off the ice that shows the cold.
+- No safe-area reason stops this on a PC monitor. A TV can crop the picture edge, so a TV version would need a margin setting.
+- The pack and the made-by-hand panel have not moved. The space between them and the item bar is now 83 px bigger.
+- The drawn metal is a few pixels smaller, so it shows a small gap at the edge if he turns it on.
+
+## What I need from Art
+Everything already works with today's sprites. To let a new set drop in by itself:
+1. **Names:** keep the 16 file names as they are. A second look gets an ending, as `_light` has now.
+2. **Table:** keep `positions.csv` with `png_width`, `png_height` and `margin`. The writer stops if a picture does not fit the table.
+3. **Boxes:** keep each piece's box size. My numbers and pictures sit at fixed places inside it.
+4. **Padding:** a clear margin of at least 10 px on all sides, with the soft shadow inside it.
+5. **Overhang:** tell us if the metal grows past its box by more or less than today. The moves above depend on it: 7 px for the item bar and gun, 3 for the tile, 4 for the clock, 5 for the injector, 9 for the panels.
+6. **Edge sides:** the item bar and gun block now sit on the screen edge, so their bottom corners should be square. Rounded ones leave small notches.
+7. **Not in the sprites:** text, item pictures, the red, the map glass. This is right today.
+
+A new set then takes one command: `python tools/ui-mockups/ui_psd_1.py`, or with `_light` after it for the light set.
+
+## What I checked in v2
+- I opened each saved file again and compared ten flattened views with the same screens put together by Art's own code.
+- All ten match, except the row of key numbers on the item bar. It sits up to 1 px apart, because the two programs round differently. You cannot see it.
+- The check found one real fault: the drawn map feet lay on top of the map glass. I fixed it and ran the check again.
+- Each layer in the final files has the same pixels as in the compared ones. Only the moves in the table differ.
+- The script tells all six files apart and reports no change on an untouched one.
+- Checked against locks: same layout and no minimap. The edge places follow the director's newest word.
+
+## What I need back
+1. The saved `.psd`, with layers kept, not flattened.
+2. Layer names left as they are. The script finds each part by its name.
+
+---
+
+# The first files (drawn metal, old places)
+
+Kept because he may already have opened them. The read-back script knows both sets.
+
+### Cons and gaps first
 - **There was a dialog in Photoshop that I could not read.** All three files opened in Photoshop 2026 on this PC, and it showed my group names. After the third file a dialog box was open. I could not see it, because nobody was there to allow me to look. It may be a warning about the file or an ordinary Photoshop message.
 - **I have not saved a file from Photoshop.** The script that reads his changes is tested on a copy I edited in code, not on a file Photoshop saved.
 - **The metal is still the drawn one he called cheap.** Art has since rendered the same parts in 3D (`reports/art/art-hud-1`). That metal is not in these files.
@@ -10,7 +82,7 @@
 - **Making a part bigger makes it soft.** Every part is at true screen size. Large changes need a new drawing.
 - **The blizzard is my drawing**, not a game picture. The other three are game stills. The climbing background is a composite.
 
-## The files
+### The files
 | File | What is in it | Layers | Size |
 |---|---|---|---|
 | `1_screen.psd` | Playing screen. Climb line and pick-up prompt are there, hidden | 85 | 12.5 MB |
@@ -22,20 +94,20 @@
 - Things that change have a hidden second layer: rounds 9 and 32, injector waiting and ready, healing plus dark and lit.
 - Every layer with its position and size: [LAYERS.md](LAYERS.md).
 
-## What I checked
+### What I checked
 - I opened each saved file again in code and flattened it in ten states. Each was compared with the picture the sheet is made from.
 - All ten match, except 8 pixels under the key number 1 on the axe slot. They are off by at most 13 of 255.
 - My first version stored the see-through parts as masks. The first comparison did not catch it. It is fixed, and the check now refuses such a file.
 - Checked against locks: layout, positions and no minimap are as approved on 12-23.
 
-## What I need back
+### What I need back
 1. The saved `.psd`, with layers kept, not flattened.
 2. Layer names left as they are. The script finds each part by its name.
 3. New parts may have any name. They are listed as new.
 
 Then I run `python tools/ui-mockups/ui_psd_read.py <his file>`. It prints every layer's position and size, and lists what moved, changed size, was hidden, added or deleted. In the test I moved the gun, enlarged the marker, hid the red and renamed the aim cross. It reported those changes and nothing else.
 
-## Font
+### Font
 B612 Bold, free to use, in `fonts/` with its licence. Sizes in px at 1920 x 1080:
 
 | Text | Size |
@@ -50,13 +122,13 @@ B612 Bold, free to use, in `fonts/` with its licence. Sizes in px at 1920 x 1080
 | Key number | 16 |
 | N on the near map | 32 |
 
-## Why it looks cheap, my honest read
+### Why it looks cheap, my honest read
 1. **The steel is flat noise.** It has no dents, chips or wear where hands and bolts would make them.
 2. **Every edge has the same thin bevel.** That reads as a button on a web page, not a part someone made.
 3. **It is drawn, not lit.** No shadow falls into the slots, and nothing on the metal answers a light.
 4. **The type sits on top.** Clean white letters with a soft shadow do not look printed, cut or glowing in the metal.
 5. **The proper fix is to render the housings from real 3D models**, with our steel and frost, and to seat the numbers in them. Art's try does the housings. The numbers and the grey-box rifle picture are still the weak part.
 
-## Kindling
+### Kindling
 - The picture is now a loose crumbled heap, no cord. The UI-FRAME-1 sheets are made again with it.
 - It is my stand-in. Art's real heap is darker and has bark curls. The final picture should be made from that model.

@@ -1,6 +1,9 @@
 """UI-PSD-1: the UI-FRAME-1 screen as layered Photoshop files, for the director to move about.
-   python ui_psd_1.py        -> reports/ui/ui-psd-1/*.psd, then reopens each one, checks it and writes the lists
+   python ui_psd_1.py          -> reports/ui/ui-psd-1/*_v2.psd, then reopens each one, checks it and writes the lists
+   python ui_psd_1.py _light   -> the same with another set of Art's sprites (the ending of the file names)
+   v2: every part has two metal groups, 'metal, drawn' (hidden) and 'metal, rendered' (shown, Art's sprites, found by name).
    Read his file back with:  python ui_psd_read.py <his file.psd>"""
+import csv
 import json
 import os
 import sys
@@ -15,6 +18,8 @@ import ui_hud_1 as H
 import ui_look_1 as L
 import ui_tube_1 as T
 import ui_frame_1 as F
+sys.path.insert(0, os.path.join(N.ROOT, 'ArtSource/UI/Hud3D/v01'))
+import compose as C                                     # Art's own way of putting the sprites on: only used to check mine
 from ui_state_1 import WHITE, HOT, HEAT, ROOF, shape, clock, OR
 
 OUT = os.path.join(N.ROOT, 'reports/ui/ui-psd-1')
@@ -49,15 +54,55 @@ def clear(parent, im, name, x, y):
     return l
 
 
+ART = os.path.join(N.ROOT, 'ArtSource/UI/Hud3D/v01')
+SET = next((a for a in sys.argv[1:] if a.startswith('_')), '')
+SPRITES = {r['piece']: r for r in csv.DictReader(open(os.path.join(ART, 'positions.csv'), encoding='utf8'))}
+DRAWN, REND = 'metal, drawn', 'metal, rendered'
+OLDMETAL = (' frame', ' metal', ' tube', 'bar steel', 'life bar slot', 'picture well', 'selection marker', 'map feet', 'map ring', 'ice on the metal')
+
+# flush to the screen edges (director, 12-23): px each part moves from its UI-FRAME-1 place. The first line that fits counts
+FLUSH = (('item bar', 0, 83), ('gun block/gun', 33, 33), ('gun block/injector/injector countdown', 36, 33), ('gun block/injector', 35, 33),
+         ('life bar', -40, 33), ('state row/fed/fed clock', -31, 33), ('state row', -37, 33), ('state list', -31, 0))
+MOVE = [True]
+
+
+def moved(path):
+    for p, dx, dy in FLUSH if MOVE[0] else ():
+        if path == p or path.startswith(p + '/'):
+            return dx, dy
+    return (0, 83) if path.startswith('item bar') else (0, 0)
+
+
 class Tree:
-    """groups and layers, lowest first"""
+    """groups and layers, lowest first. A # in a path keeps two groups of one name apart"""
     def __init__(self):
         self.items, self.names = [], set()
 
-    def add(self, path, name, fn, show=True):
+    def put(self, path, name, im, x, y, show):
         assert name not in self.names, name
         self.names.add(name)
-        self.items.append((path, name, *(solve(fn) if callable(fn) else (fn, 0, 0)), show))
+        dx, dy = moved(path)
+        self.items.append((path, name, im, x + dx, y + dy, show))
+
+    def add(self, path, name, fn, show=True):
+        if name.endswith(OLDMETAL) and 'rendered' not in name:
+            top = path.split('/')[0]
+            g = top if top in ('item bar', 'pack', 'made by hand') else path
+            over = '#2' if name.endswith(('count tube', 'selection marker', 'ice on the metal', 'hold bar metal')) else '#0' if name == 'map feet' else ''
+            path = f'{g}/{DRAWN}{over}'
+        self.put(path, name, *(solve(fn) if callable(fn) else (fn, 0, 0)), show)
+
+    def art(self, path, piece, x, y, what='', over='', left=None):
+        """one of Art's sprites, its box at x, y. left: show only this many px of the box, from the left"""
+        f = os.path.join(ART, 'png', piece + SET + '.png')
+        f = f if os.path.exists(f) else os.path.join(ART, 'png', piece + '.png')
+        r_, v = SPRITES[piece], np.array(Image.open(f).convert('RGBA'))
+        m = int(r_['margin'])
+        assert v.shape[:2] == (int(r_['png_height']), int(r_['png_width'])), piece
+        if left is not None:
+            v[:, m + left:] = 0
+        im, cx, cy = cut(v)
+        self.put(f'{path}/{REND}{over}', f'rendered {piece}' + (f', {what}' if what else ''), im, x - m + cx, y - m + cy, True)
 
     def save(self, file, hidden=()):
         psd = PSDImage.new('RGB', (W, HT))
@@ -66,17 +111,17 @@ class Tree:
         def group(path):
             if path not in made:
                 up, _, n = path.rpartition('/')
-                g = psd.create_group(name=n)
+                g = psd.create_group(name=n.split('#')[0])
                 if up:
                     group(up).append(g)
-                g.visible = path not in hidden
+                g.visible = path not in hidden and n.split('#')[0] != DRAWN
                 made[path] = g
             return made[path]
         for path, name, im, x, y, show in self.items:
             g = group(path)
             l = clear(g, im, name, x, y)
             l.visible = show
-        psd.save(os.path.join(OUT, file))
+        psd.save(file if os.path.isabs(file) else os.path.join(OUT, file))
 
 
 # ---------------------------------------------------------------- the parts
@@ -88,24 +133,30 @@ def backs(t, pics):
 
 def life(t, hp, ice, plus):
     g = 'life bar'
-    for n, k in (('life bar metal', 'metal'), ('life bar slot', 'back'), ('life red', 'fill'), ('life slot shadow', 'shadow'), ('ice in the slot', 'frost'), ('ice on the metal', 'rim')):
+    t.art(g, 'life_housing', 40, 1016)
+    t.art(g, 'plus_plate', 401, 1016)
+    for n, k in (('life bar metal', 'metal'), ('life bar slot', 'back'), ('life red', 'fill'), ('life slot shade', 'shadow'), ('ice in the slot', 'frost'), ('ice on the metal', 'rim')):
         def fn(im, k=k):
             a = np.asarray(F.v05(hp, ice, 1, k), float)
             F.put(im, 36, 1016 - 24, a[..., :3], a[..., 3] / 255)
         t.add(g, n, fn)
+    t.art(g, 'life_ice', 40, 1016, over='#2', left=int(358 * ice))
     t.add(g, 'healing plus metal', lambda im: F.bracket(im, 401, 1016, 24, 24, D, 8, None))
     m = H.mask([H.R(35, 4, 65, 96), H.R(4, 35, 96, 65)], 14, 14, 100, 100)
-    t.add(g, 'healing plus dark', lambda im: F.paint(im, m, 406, 1021, (62, 66, 72), D), not plus)
+    t.add(g, 'healing plus dark', lambda im: F.paint(im, m, 406, 1021, (92, 97, 104), D), not plus)
     t.add(g, 'healing plus lit', lambda im: F.paint(im, m, 406, 1021, WHITE, D), plus)
 
 
 def clockparts(t, g, n, cx, cy, s, seed, show=True):
+    g = f'{g}/{n} clock' if g.startswith('state') else g
+    t.art(g, 'clock_tab', cx - 37, cy - 14, n)
     t.add(g, n + ' clock metal', lambda im: F.bracket(im, cx - 37, cy - 14, 74, 28, D, seed, None, 4))
     t.add(g, n + ' clock tube', lambda im: F.glass(im, cx - 32, cy - 9, 64, 19, D, seed))
     t.add(g, n + ' clock number', lambda im: T.words(im, cx, cy + .5, s, 19, WHITE, D))
 
 
 def state(t, path, n, x, y, b, seed, time=True):
+    t.art(path, 'tile_frame', x, y, n)
     t.add(path, n + ' metal', lambda im: (F.bracket(im, x, y, 64, 64, D, 40 + seed, 'corners'), F.well(im, x + 9, y + 9, 46, 46, D, 44 + seed))[0])
     t.add(path, n + ' picture', lambda im: F.paint(im, shape(b[1], 38, 64, 64, 13, 13), x, y, (240, 150, 58) if b[2] == OR else (222, 230, 238), D))
     if b[3] and time:
@@ -131,8 +182,12 @@ def slot(t, g, n, x, y, it, seed, key='', on=False):
 
 def itembar(t):
     g = 'item bar'
-    t.add(g, 'item bar steel', lambda im: F.bracket(im, S.BARX - 9, S.BARY - 6, S.SP * 10 - 6 + 18, S.SL + 12, D, 11))
+    t.art(g, 'item_bar', S.BARX - 9, S.BARY - 6)
     for i, it in enumerate(F.BAR):
+        if not it:
+            t.put(f'{g}/{REND}', f'slot {i + 1} shade', Image.new('RGBA', (S.SL - 2, S.SL - 2), (0, 0, 0, round(255 * (.12 if SET else .26)))), S.BARX + i * S.SP + 1, S.BARY + 1, True)
+    t.add(g, 'item bar steel', lambda im: F.bracket(im, S.BARX - 9, S.BARY - 6, S.SP * 10 - 6 + 18, S.SL + 12, D, 11))
+    for i, it in enumerate(F.BAR):                      # all the drawn frames first, so they lie under the pictures
         slot(t, f'{g}/slot {i + 1}' + (f', {it[0]}' if it else ', empty'), f'slot {i + 1}', S.BARX + i * S.SP, S.BARY, it, i, str((i + 1) % 10), i == 0)
 
     def sel(im):
@@ -141,10 +196,12 @@ def itembar(t):
         m[:3], m[-3:], m[:, :3], m[:, -3:] = 1, 1, 1, 1
         F.put(im, S.BARX, S.BARY, np.ones((q, q, 3)) * np.array((226, 233, 240)), m * F.box(q, q, 3))
     t.add(g, 'selection marker', sel)
+    t.art(g, 'slot_selected', S.BARX, S.BARY, over='#2')
 
 
 def injector(t, n, wait):
     x, y, g = H.IX, H.IY, 'gun block/injector'
+    t.art(g, 'injector_frame', x, y)
     t.add(g, 'injector metal', lambda im: (F.bracket(im, x, y, 64, 64, D, 51, None), F.well(im, x + 5, y + 5, 54, 54, D, 52))[0])
     t.add(g, 'injector picture, waiting', lambda im: F.place(im, 'injector', x + 4, y + 5, 46, D, faint=.45), bool(wait))
     t.add(g, 'injector picture, ready', lambda im: F.place(im, 'injector', x + 4, y + 5, 46, D), not wait)
@@ -155,6 +212,7 @@ def injector(t, n, wait):
 
 def gun(t, n, spare):
     x, y, g = H.GX, H.GY, 'gun block/gun'
+    t.art(g, 'gun_housing', x, y)
     t.add(g, 'gun metal', lambda im: F.bracket(im, x, y, H.GW, H.GH, D, 23, 'corners'))
     t.add(g, 'gun picture well', lambda im: F.well(im, x + 12, y + 10, 172, 84, D, 24))
     t.add(g, 'rifle picture', lambda im: F.place(im, 'rifle_side', x + 18, y + 14, 160, D, True))
@@ -168,6 +226,7 @@ def gun(t, n, spare):
 def climb(t):
     g = 'climb stamina line, only while he climbs'
     x, y, w, h = 1022, 620, 5, 150
+    t.art(g, 'climb_line', x - 4, y - 4)
     t.add(g, 'climb line metal', lambda im: (F.bracket(im, x - 4, y - 4, w + 8, h + 8, D, 9, None, 3), F.well(im, x, y, w, h, D, 10, F.DEEP, 1))[0])
     for n, s, c, on in (('climb line fill', .62, WHITE, True), ('climb line fill, low', .2, (226, 70, 56), False)):
         t.add(g, n, lambda im, s=s, c=c: F.put(im, x, y + h - int(h * s), np.ones((int(h * s), w, 3)) * np.array(c), np.ones((int(h * s), w))), on)
@@ -178,10 +237,12 @@ def prompt(t):
     x, y, s = 1180, 560, 'search'
     w = int(F.ImageFont.truetype(S.B612, 26).getlength(s)) + 80
     a = int(x - w / 2)
+    t.art(g, 'prompt_plate', x - 81, y - 24)
     t.add(g, 'prompt metal', lambda im: (F.bracket(im, a, y - 24, w, 48, D, 31, None), F.well(im, a + 5, y - 19, w - 10, 38, D, 32))[0])
     t.add(g, 'prompt key metal', lambda im: F.bracket(im, a + 10, y - 15, 30, 30, D, 33, None, 4))
     t.add(g, 'prompt key letter', lambda im: F.say(im, a + 25, y, 'F', 20, WHITE, D))
     t.add(g, 'prompt word', lambda im: F.say(im, a + 52, y, s, 26, WHITE, D, 'l'))
+    t.art(g, 'hold_bar', a + 1, y + 26, over='#2')
     t.add(g, 'prompt hold bar metal', lambda im: (F.bracket(im, a + 1, y + 26, w - 2, 13, D, 9, None, 3), F.well(im, a + 5, y + 30, w - 10, 5, D, 10, F.DEEP, 1))[0])
     t.add(g, 'prompt hold bar fill', lambda im: F.put(im, a + 5, y + 30, np.ones((5, int((w - 10) * .6), 3)) * np.array(WHITE), np.ones((5, int((w - 10) * .6)))))
 
@@ -236,6 +297,8 @@ def mapparts(t):
     c = (T.RCX, T.RCY, T.RR, T.TUBE, D, 3)
     t.add('map on M', 'map feet', lambda im: F.bezel(im, *c, 'feet'))
     t.add('map on M', 'map glass', lambda im: F.bezel(im, *c, 'glass'))
+    t.add('map on M', 'map ring', lambda im: F.bezel(im, *c, 'ring'))
+    t.art('map on M', 'map_ring', T.RCX - T.RR, T.RCY - T.RR)
     near = [f'{k}' for k in ('map fire', 'map wreck', 'map metal', 'map sled', 'map warm thing', 'map raider', 'map him', 'map north')]
     # his own list of things, in the order the drawing code has them
     k1 = {'fire': 'fire', 'wreck': 'wreck', 'metal': 'metal', 'sled': 'sled', 'warm': 'warm thing', 'raider': 'raider', 'mast': 'mast'}
@@ -249,7 +312,6 @@ def mapparts(t):
     tail = ['map him', 'map north letter', 'map scale line', 'map scale text']
     mapview(t, MAPS[2], lambda im: T.bigmap(im, D, 'sweep'), ['map ground', 'map what he hears'], far[:-2] + tail)
     mapview(t, MAPS[3], lambda im: T.bigmap(im, D, 'steady'), ['map ground'], far + tail)
-    t.add('map on M', 'map ring', lambda im: F.bezel(im, *c, 'ring'))
 
 
 # ---------------------------------------------------------------- the open pack
@@ -259,11 +321,13 @@ def panelpart(t, g, n, *b):
 
 def packparts(t):
     g = 'pack'
+    t.art(g, 'pack_panel', S.PX, S.PY)
     panelpart(t, g, 'pack metal', S.PX, S.PY, S.PW, S.PH, D, 71)
     t.add(g, 'pack title', lambda im: F.say(im, S.PX + 18, S.PY + 25, 'pack', 20, WHITE, D, 'l'))
     for i, it in enumerate(F.PACK):
         slot(t, f'{g}/place {i + 1}' + (f', {it[0]}' if it else ', empty'), f'place {i + 1}', S.PX + 12 + i % 5 * S.SP, S.PY + 42 + i // 5 * S.SP, it, 20 + i)
     g = 'made by hand'
+    t.art(g, 'hand_panel', 1179, 687)
     panelpart(t, g, 'by hand metal', 1179, 687, 405, 183, D, 73)
     t.add(g, 'by hand title', lambda im: F.say(im, 1197, 710, 'by hand', 20, WHITE, D, 'l'))
     for i, k in enumerate(('axe', 'bench')):
@@ -272,6 +336,7 @@ def packparts(t):
         t.add(f'{g}/make {k}', f'make {k} word', lambda im: F.say(im, 1268, 759 + i * 66, k, 22, WHITE, D, 'l'))
     g = 'state list'
     ts = (HOT, HEAT, ROOF)
+    t.art(g, 'list_panel', S.LX, S.PY)
     panelpart(t, g, 'state list metal', S.LX, S.PY, S.LW, S.ROWH * 3, D, 78)
     for i, (b, k) in enumerate(zip(ts, ('fed', 'heated', 'sheltered'))):
         Y, p = S.PY + 12 + i * S.ROWH, f'{g}/{k} row'
@@ -288,27 +353,27 @@ BN = {'day': 'white day', 'bliz': 'blizzard, drawn by UI', 'fire': 'night by a f
 CL, PR = 'climb stamina line, only while he climbs', 'pick-up prompt, only near a thing'
 
 
-def build():
-    F.metal()
+def build(out=OUT):
+    C.use('drawn')
     four = [(BN[l], L.back(l)) for l, _ in F.LIGHTS]
     t = Tree()
     backs(t, four + [('he climbs, white day', S.body(D, 'climb', True, .55))])
     hudparts(t, .62, .5, False, 9, 2, 9)
     climb(t), prompt(t)
     t.add('aim', 'aim cross', lambda im: N.cross(im))
-    t.save('1_screen.psd', (CL, PR))
+    t.save(os.path.join(out, '1_screen_v2.psd'), (CL, PR))
 
     t = Tree()
     backs(t, four)
     hudparts(t, .8, .5, True, 32, 2, None)
     mapparts(t)
-    t.save('2_map_on_M.psd', MAPS[1:] + ('gun block/injector/injector countdown',))
+    t.save(os.path.join(out, '2_map_on_M_v2.psd'), MAPS[1:] + ('gun block/injector/injector countdown',))
 
     t = Tree()
     backs(t, [(BN[l], L.back(l) if l == 'bliz' else S.body(l, 'low', True, .55)) for l, _ in F.LIGHTS])
     hudparts(t, .8, .55, True, 32, 3, 9, False)
     packparts(t)
-    t.save('3_open_pack.psd')
+    t.save(os.path.join(out, '3_open_pack_v2.psd'))
 
 
 def rows(psd):
@@ -337,9 +402,11 @@ def flat(psd, swap=()):
     return im
 
 
-def check():
-    F.metal()
+def views():
+    """the same screens put together the other way: by Art's compose.py, straight on the picture"""
     wd = BN['day']
+    near = [m.split('/')[-1] for m in MAPS]
+    sw = (DRAWN, REND)
 
     def climbing():
         im = S.body(D, 'climb', True, .55)
@@ -349,43 +416,62 @@ def check():
         F.injector(im, D, 1, 9), F.gun(im, D, 9, 2)
         F.thin(im, D, .62, WHITE, 1022, 620, 5, 150)
         return im
-    near = [m.split('/')[-1] for m in MAPS]
-    prompted = T.hud(D, cross=False)
-    F.prompt(prompted, D, 1180, 560, 'search', .6)
-    tests = {'1_screen.psd': [('as saved: white day', (), lambda: T.hud(D)), ('blizzard', (wd, BN['bliz']), lambda: T.hud('bliz')),
-                              ('climbing', (wd, 'he climbs, white day', CL, 'aim'), climbing), ('with the prompt', (PR, 'aim'), lambda: prompted)],
-             '2_map_on_M.psd': [('as saved: near, the sweep', (), lambda: T.mapped(D))] + [
-                 (n[2:], (near[0], n), lambda k=k: T.hud(D, n=32, wait=None, hp=.8, plus=True, **k)) for n, k in zip(near[1:], (dict(near='steady'), dict(far='sweep'), dict(far='steady')))],
-             '3_open_pack.psd': [('as saved: white day', (), lambda: T.opened(D, [HOT, HEAT, ROOF]))]}
-    md = ['# Every layer in the three files', '', 'Made by opening each saved file again in code. Lowest layer first. Left and top are in px on a 1920 x 1080 screen.', '']
-    spec = {}
-    for f, ts in tests.items():
+
+    def prompted():
+        im = T.hud(D, cross=False)
+        F.prompt(im, D, 1180, 560, 'search', .6)
+        return im
+    m = dict(n=32, wait=None, hp=.8, plus=True)
+    return {'1_screen_v2.psd': [('playing', SET, (), lambda: T.hud(D)), ('climbing', SET, (wd, 'he climbs, white day', CL, 'aim'), climbing), ('with the prompt', SET, (PR, 'aim'), prompted)],
+            '2_map_on_M_v2.psd': [('map near, the sweep', SET, (), lambda: T.mapped(D)), ('map near, steady', SET, (near[0], near[1]), lambda: T.hud(D, near='steady', **m)),
+                                  ('map far, the sweep', SET, (near[0], near[2]), lambda: T.hud(D, far='sweep', **m)), ('map far, steady', SET, (near[0], near[3]), lambda: T.hud(D, far='steady', **m)),
+                                  ('map near, drawn metal', 'drawn', sw, lambda: T.mapped(D))],
+            '3_open_pack_v2.psd': [('pack', SET, (), lambda: T.opened(D, [HOT, HEAT, ROOF])), ('pack, drawn metal', 'drawn', sw, lambda: T.opened(D, [HOT, HEAT, ROOF]))]}
+
+
+def check(tmp):
+    """tmp holds the same files with only the item bar moved, as Art's screens have it. Those are compared with Art's; the real ones must be those plus the moves"""
+    md = ['# Every layer in the v2 files', '', 'Made by opening each saved file again in code. Lowest layer first. Left and top are in px on a 1920 x 1080 screen.', '']
+    pj = os.path.join(OUT, 'positions.json')
+    spec = json.load(open(pj, encoding='utf8'))
+    for f, ts in views().items():
         p = os.path.join(OUT, f)
-        psd = PSDImage.open(p)
-        r = rows(psd)
+        psd, base = PSDImage.open(p), PSDImage.open(os.path.join(tmp, f))
+        r, r0 = rows(psd), rows(base)
         spec[f] = r
         names = [q['name'] for q in r]
-        for l in psd.descendants():
-            if not l.is_group():
-                ids = [c.id for c in l._record.channel_info]
-                assert not l.has_mask() and ChannelID.TRANSPARENCY_MASK in ids, (l.name, ids)
         assert len(set(names)) == len(names)
-        md += [f'## {f}', '', f'{psd.width} x {psd.height}, {len(r)} layers, {os.path.getsize(p) / 1e6:.1f} MB', '', '| Flattened, against the picture the sheet is made from | Biggest difference, of 255 | Pixels off by more than 3 |', '|---|---|---|']
-        for n, swap, want in ts:
-            a, b = np.asarray(flat(psd, swap), int), np.asarray(want(), int)
+        for a, b, la, lb in zip(r, r0, [l for l in psd.descendants() if not l.is_group()], [l for l in base.descendants() if not l.is_group()]):
+            MOVE[0] = True
+            u = moved(a['group'])
+            MOVE[0] = False
+            v = moved(a['group'])
+            assert a['name'] == b['name'] and (a['left'] - b['left'], a['top'] - b['top']) == (u[0] - v[0], u[1] - v[1]), (a, b)
+            assert np.array_equal(np.asarray(la.topil()), np.asarray(lb.topil())), a
+            assert not la.has_mask() and ChannelID.TRANSPARENCY_MASK in [c.id for c in la._record.channel_info], a
+        md += [f'## {f}', '', f'{psd.width} x {psd.height}, {len(r)} layers, {os.path.getsize(p) / 1e6:.1f} MB', '', '| Flattened, against the same screen put together by the other code | Biggest difference, of 255 | Pixels off by more than 3 |', '|---|---|---|']
+        for n, kind, swap, want in ts:
+            C.use(kind)
+            if kind == 'drawn':
+                S.BARY += 83
+            a, b = np.asarray(flat(base, swap), int), np.asarray(want(), int)
+            C.use('drawn')
             d = np.abs(a - b).max(-1)
             md.append(f'| {n} | {d.max()} | {(d > 3).sum()} |')
-            print(f, n, 'max', d.max(), 'over 3:', (d > 3).sum(), np.argwhere(d > 3)[:3].tolist())
+            y, x = np.where(d > 3)
+            print(f, n, 'max', d.max(), 'over 3:', len(y), (x.min(), y.min(), x.max(), y.max()) if len(y) else '', flush=True)
         md += ['', '| Group | Layer | Left | Top | Width | Height | Shown |', '|---|---|---|---|---|---|---|']
         md += [f"| {q['group']} | {q['name']} | {q['left']} | {q['top']} | {q['width']} | {q['height']} | {'yes' if q['shown'] else 'hidden'} |" for q in r] + ['']
         flat(psd).save(os.path.join(OUT, f.replace('.psd', '_flattened.png')))
-        print(f, len(r), 'layers', os.path.getsize(p) / 1e6)
-    open(os.path.join(OUT, 'LAYERS.md'), 'w', encoding='utf8').write('\n'.join(md))
-    json.dump(spec, open(os.path.join(OUT, 'positions.json'), 'w', encoding='utf8'), indent=1)
+        print(f, len(r), 'layers', os.path.getsize(p) / 1e6, flush=True)
+    open(os.path.join(OUT, 'LAYERS_v2.md'), 'w', encoding='utf8').write('\n'.join(md))
+    json.dump(spec, open(pj, 'w', encoding='utf8'), indent=1)
 
 
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True)
-    if 'check' not in sys.argv:
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
         build()
-    check()
+        MOVE[0] = False
+        build(tmp)
+        check(tmp)
