@@ -18,7 +18,7 @@ def q(n,ask,ans,cost,h,draw):
     y=P(40,y,n+". "+ask,31,1000,INK,True)+6; R(30,y,1050,y+h,TILE); draw(y); y+=h+10
     y=P(40,y,"My answer: "+ans,29,1000,WARM,True); y=P(40,y,"The price: "+cost,27,1000,DIM)+26
 T(40,26,"Vehicles: what is left to decide",50,INK,True)
-y=P(40,96,"Five questions now. The rest can wait, or follows from what you decided.",29,1000,DIM)+14
+y=P(40,96,"Five questions now. The rest can wait, or I would just do it.",29,1000,DIM)+14
 R(30,y,1050,y+302,TILE); T(56,y+12,"The risks",32,RED,True); y+=60
 bl(("You have not driven anything yet. The answers come without feel.","The hauler gets stuck pulling the sledge up 12 degrees. It needs more pull.","Most answers need coal, and coal mining is not designed.","Before the monorail, no vehicle climbs a mountain.","How much of the map a sled can reach is not measured."),RED); y+=36
 H1("Decide now")
@@ -31,14 +31,14 @@ def d1(t):
         s=g-(x-560)*(g-t-150)/400; L([(x,s),(x,s-66)],7,GREY); pts.append((x,s-66))
     L(pts,4,INK); car(780,(pts[1][1]+pts[2][1])/2+36)
     T(560,t+16,"Hanging monorail",29,INK,True); T(560,t+54,"600 m up in 3 min",26,DIM)
-q("1","Is the last step a hanging monorail, not the ground train?","yes. It is the only one that climbs.","no driving over the enemy. One pylon each 30 m, and he climbs the line on foot first.",312,d1)
+q("1","Is the last step a hanging monorail, not the ground train?","yes. It is the only one that climbs.","no driving over the enemy, no long trains, small loads. 2.2 km takes 148 loads to build. One broken pylon stops the line. He climbs it on foot first.",312,d1)
 def d2(t):
     g=t+120
     for x,f in ((110,sledge),(360,sled),(630,crawler),(920,car)): f(x,g if f is not car else g-26)
     for a in (195,455,745): L([(a,g-24),(a+50,g-24)],6,WARM); G([(a+48,g-38),(a+72,g-24),(a+48,g-10)],WARM)
     for x,s in ((60,"sledge"),(300,"motor sled"),(585,"crawler"),(860,"monorail")): T(x,t+134,s,27,INK,True)
     for x,s in ((160,"track drive"),(420,"heavy engine"),(706,"rail wheels")): T(x,t+20,s,25,WARM)
-q("2","Does each vehicle bring home the part for the next one?","yes. Every vehicle then has a job from its first day.","he cannot skip a step.",184,d2)
+q("2","Does each vehicle bring home the part for the next one?","yes. Every vehicle then has a job from its first day.","each engine vehicle also takes metal and a core. He cannot skip a step.",184,d2)
 def d3(t):
     g=t+150; G([(70,g-62),(150,g-112),(230,g-62)],INK); R(86,g-64,214,g,INK,2); sled(330,g); 
     for i,(s,c) in enumerate((("heat",WARM),("rack",COLD),("gun",RED))): R(420+i*98,g-60,508+i*98,g-10,c,6); T(432+i*98,g-54,s,26,BG,True)
@@ -55,15 +55,19 @@ def d5(t):
         T(x+110,t+20,h,30,INK,True); T(x+110,t+62,s,27,DIM)
         if n==2: L([(x-40,g-6),(x+40,g-20)],12,GREY); L([(x-40,g-20),(x+40,g-6)],12,GREY); flame(x,g-18,1.1)
         else: R(x-36,g-90,x+36,g,GREY,6); R(x-20,g-52,x+20,g-18,WARM,3); R(x-8,g-116,x+8,g-88,GREY,2)
-q("5","Do fires at home want coal too?","yes, as a comfort only. The wood fire stays as it is.","a coal heater ends the night feeding, and its tension.",170,d5)
+q("5","Do fires at home want coal too?","yes, as a comfort only. The wood fire keeps the plan you approved to try.","a coal heater ends the night feeding, and its tension.",170,d5)
 H1("Decide after you have driven")
-R(30,y,1050,y+26+5*76,TILE); y+=14
-for a,b in (("6. Does a cold engine need time to start?","Start with yes: cold 25 s, warm 5 s."),("7. How many seats?","Start with sled 2, crawler 4."),("8. What does each module take from him?","Rack, plating, gun: weight. Heater, light: he is noticed."),("9. How many free places for modules?","Start with 1 to 4, by rarity."),("10. Is there a truck on wheels?","No. It has no grip in snow.")):
+R(30,y,1050,y+26+6*76,TILE); y+=14
+for a,b in (("6. Does a cold engine need time to start?","Start with yes: cold 25 s, warm 5 s."),("7. How many seats?","Start with sled 2, crawler 4."),("8. What does each module take from him?","Rack, plating, gun: weight. Heater, light: he is noticed."),("9. How many free places for modules?","Start with 1 to 4, by rarity."),("10. Is there a truck on wheels?","Not yet. Fast on packed snow, stuck in deep snow and on loose slopes."),("11. Does a skill level limit what he may drive, as with guns?","No. This leaves your weapon system. The heavy part is already the lock.")):
     T(56,y,a,28,INK,True); T(56,y+36,b,27,DIM); y+=76
 y+=30
 H1("I would just do these. Say no to stop one.")
-R(30,y,1050,y+26+8*44,TILE); y+=14
-bl(("A higher level gives pull, never speed.","Machines never drop a vehicle or a module.","The crawler breaks pond ice. The sled crosses.","It never breaks down by chance. He sees the cause.","No skill level is needed to drive.","Only whole loads go in the tank, no sticks.","Oil is the third fuel: goes farthest, burns if hit.","When something falls short, the game shows why.")); y+=30
+T(40,y,"From what is decided",30,INK,True); y+=46
+R(30,y,1050,y+26+4*44,TILE); y+=14
+bl(("A higher level gives pull. The top speed never rises.","Machines never drop a vehicle or a module.","The crawler breaks pond ice. The sled crosses, if it is alone.","When something falls short, the game shows why.")); y+=28
+T(40,y,"My own small rules, to try",30,INK,True); y+=46
+R(30,y,1050,y+26+3*44,TILE); y+=14
+bl(("It never breaks down by chance. He sees the cause.","Only whole loads go in the tank, no sticks.","Oil is the third fuel: goes farthest, burns if hit.")); y+=30
 y=P(40,y,"Turret numbers wait until the first turret is built. All numbers here are first tries.",26,1000,DIM)+10
 im=im.crop((0,0,W*S,int(y+16)*S)).resize((W,int(y+16)),Image.LANCZOS); im.save("VEHICLE-QUESTIONS-1_sheet.png"); print(y,H)
 import sys
