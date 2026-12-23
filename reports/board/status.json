@@ -33,14 +33,14 @@
     },
     {
       "dept": "level",
-      "doing": "LD-GEN-2 done (3d3d612d1): what the land generator should do next, rocks to hide behind first. LD-CRASH-4 done (a7cf453cc): first sleeper about 400 m from the crash, first scout on the way. Waiting on the director",
+      "doing": "LD-ROCK-1 done (abac0d082): rule for rocks to hide behind. LD-CLIFF-1 done (1ef72e45e): first cliff line on three seeds, bare-hand and gear ways up. Waiting on the director",
       "waiting": "Director comments on update 5",
       "blocked": ""
     },
     {
       "dept": "ui",
-      "doing": "The wanted line made strong by day, the top on four real backgrounds (reports/ui/ui-top-4)",
-      "waiting": "Director: which layout at the top, how thick the wanted line, times as a line or numbers (reports/ui/ui-top-3); dark shade or steel gutter behind the line (reports/ui/ui-top-4); the worn radar and its three steps (reports/ui/ui-map-2)",
+      "doing": "The build sheet and sprites for the top of the screen (reports/ui/ui-top-build-1)",
+      "waiting": "Director: dark shade or steel gutter behind the line (reports/ui/ui-top-4); the worn radar and its three steps (reports/ui/ui-map-2)",
       "blocked": ""
     }
   ]

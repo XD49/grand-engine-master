@@ -96,3 +96,12 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - LD-CRASH-4: reports/level/ld-crash-4/README.md, crash4_seed1.png, crash4_seeds2_3.png (sites.py, crash4.py). Sleeper 359-402 m out, first scout's line at 236-249 m, second scout about 380 m beyond the sleeper. Seed 2 needs one placed rock.
 - Two questions each for the director at the end of the pages.
 - Git: do not use --autostash in the shared folder while another session has open edits. It took Systems' vehicle files away for some seconds (nothing lost, they rewrote them; the copy is still in the stash as 7b814e904).
+
+
+## 2026-12-24 LD-ROCK-1 cover rocks (abac0d082) and LD-CLIFF-1 (1ef72e45e)
+- LD-ROCK-1: reports/level/ld-rock-1/README.md. tools/level/ld_gen2/rocks.py (rule), rocks_draw.py. Cover 22/20/27 -> 69/69/74% within 1 km. Every group needs a rock of 3 m or more; low rocks hide nobody (sight points 1.6 and 0.9 m, not lowered by crouch). One hand rock does not fix seed 2; a mending step (3-4 groups) does it on all seeds. 2.5 days (guess).
+- LD-CLIFF-1: reports/level/ld-cliff-1/README.md. cliff.py (rule), cliff_more.py, cliff_draw.py, cliff_patch.py + cliff_still.py + cliff_still_label.py (Eevee still). Line round the lowest eighth of the land, 109-187 m from the crash, 25 m high, 3 gates, hand ways each 450 m. Gear hardly matters there; it matters at a second line (quarter of the land).
+- Corrections to LD-GEN-2: climbing is 0.84 m/s (measured in CLIMB-1c), falls cost 10 at 2 m and +10 a metre, so shelves 6 m apart.
+- If both are built, rocks are placed after the cliffs, so the rock numbers must be run again.
+- Older job with the same name LD-ROCK-1 = the three climbing rocks (70ec6ef08).
+- Questions for the director stand at the end of both pages.
