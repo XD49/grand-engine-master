@@ -164,7 +164,7 @@ A vehicle is a **frame with slots**, like a gun. It has a level (1-8) and a rari
 |---|---|---|
 | **Heater** | +6° for everyone aboard | Machines notice it from 60 m, not 40 m; more fuel |
 | **Cargo rack** | 4 logs or crates | Weight; the load can fall off if it tips |
-| **Gun mount** | Holds any gun, with its mods (section 4b). The driver fires only straight ahead; a passenger can turn it. | One of the few free slots; weight; three magazines at a time |
+| **Gun mount** | Holds any gun, with its mods (section 4b). Costs a core. The driver fires only straight ahead; a passenger can turn it. | One of the few free slots; weight; three magazines at a time |
 | **Plating** | +100 health | 50 kg, so slower |
 | **Light** | Sees the ground at night | Machines see it too |
 | **Winch** | Pulls it up one steep bank, or out of a hole | Slow, and he must stand still |
@@ -212,12 +212,19 @@ Both are the same Rare motor sled with 3 free slots, in made clothes, on coal, i
 
 **Decided by the director, 12-23:** the gun he carries, the turret at home and the gun on a vehicle are one system. Same guns, slots, mods, levels and rarities. A gun can move between all three. On 12-07 the director had already agreed that a turret is a weapon plus a mount.
 
-The numbers and the rules below are my proposal.
+**Also decided, 12-23:**
+- By itself, a turret fires at a quarter of the gun's speed. Held by a player, it fires at full speed. The quarter is a number to tune in play.
+- Guns fire by themselves only at home, never on a vehicle.
+- A wrecked mount leaves the gun unhurt.
+- Each mount costs a core.
+- An automatic turret needs burning fuel.
+
+Every other rule and number below is my proposal.
 
 ### Cons first
 
 - **A strong gun can play the siege for him.** The best mods reach about 4 times the damage in our simulator. In an automatic turret at a quarter of its speed, that gun still does more than a plain rifle in his hands (90 against 69 damage a second).
-- **Every spare gun can become a turret.** That gives old guns a use, but ten old guns could become ten turrets. The limit has to be the mount: each one costs a core.
+- **Every spare gun can become a turret.** That gives old guns a use, but ten old guns could become ten turrets. The limit is the mount: each one costs a core (decided).
 - **Every mod must now work in three places.** That is more to test, and a mod can be fine in the hand and too strong in a turret.
 - **Today's gun cannot be put down.** The code has one gun, tied to the player and aimed by the camera. "The gun" and "who aims it" must be split first.
 - **The old turret does not help much.** Its code belongs to the old game: its own gun, its own clips, a warm zone we no longer have.
@@ -234,12 +241,16 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 | **Speed of fire** | Full | Manned: full. By itself: a quarter | Full |
 | **Recoil** | As today | No kick; the aim spreads half as much | Parked: like the turret. Moving: like the hand |
 | **Ammo** | His magazines | 3 of the same magazines, loaded by hand. Later from an ammo box beside it | 3 of the same magazines, loaded by hand |
-| **Power** | None | Manned: none. By itself: a burning fire close by | None |
+| **Power** | None | Manned: none. By itself: its own burning fuel | None |
 | **What it costs him** | One of two gun places | He stands still and cannot dodge | A free slot on the vehicle |
 
 - **Moving a gun takes a few seconds, anywhere.** The mount itself is only fitted at home.
 - **A gun in a mount does not count as one of his two.** It cannot follow him, so it is not a third gun in his hands.
 - **No gun heat.** Guns have none today, and I do not add it here.
+- **By itself, a turret runs only while it burns fuel.** It uses the engines' fuels: logs are poor, coal or better is proper (section 3b).
+  - **How this differs from my first idea:** a "fire close by" let one camp fire run every turret around it for free; now each turret has its own burner and tank.
+  - **Which I would build:** the burner, as the director worded it. A turret can then stand on a wall far from the fire, and each extra one costs fuel. The bad side is one more thing to feed. The Lead is confirming this reading.
+  - **My numbers:** one log runs it 4 game hours, one crate of coal 8, one can of oil 12. On logs it also turns slower (70%). It burns only while switched on. A held turret needs no fuel.
 - **By itself, a rifle turret** does about 22 damage a second. It kills one swarm body (40 health) in about 2 s. Ten magazines last it a little over 3 minutes.
 
 ### What does not move freely, and why
@@ -249,7 +260,7 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 | **The axe: hands only** | It needs his swing, his legs and his timing. |
 | **The launcher, by itself** | Its blast hurts the player. It must hold fire while a player is inside the blast. Manned is fine. |
 | **The sniper, by itself** | Allowed, but poor: the first mount sees only 14 m. A better mount fixes that. |
-| **No gun fires by itself on a vehicle** | He would drive through the swarm and never shoot. It would also need heat and a machine eye on board. |
+| **No gun fires by itself on a vehicle** | He would drive through the swarm and never shoot. Decided by the director. |
 
 ### Clashes with the turret ladder (12-09)
 
@@ -259,11 +270,11 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 | A better turret is an upgrade | There are now two things to improve | Better gun, or better mount. "Bigger gun" (stage 4) is a machine gun or launcher in the same mount |
 | Loaded with pistol clips | Each gun has its own magazines | The magazines of the gun inside. Stage 1 stays loaded by hand |
 | Belt-fed clips (stage 3) | There are no belts now; the ammo box came later (12-20) | An ammo box beside the mount. Belts can come with automation |
-| Works only in the warm area; freezes outside | That warm area came from the Engine, which is gone | By itself it needs a burning fire close by. Fire out, turret stops |
-| Slow to turn, slow to fire, "not that good" | Fixed 1 shot a second would make every gun the same | Keep the idea: a quarter of the gun's own speed |
-| Price 24 iron bars + 12 scrap, after raid 2 (never confirmed) | No iron bars now; cores open machines | Metal, components and one core |
+| Works only in the warm area; freezes outside | That warm area came from the Engine, which is gone | By itself it burns its own fuel. Fuel out, turret stops. It can stand anywhere at home |
+| Slow to turn, slow to fire, "not that good" | Fixed 1 shot a second would make every gun the same | A quarter of the gun's own speed (decided; tune in play) |
+| Price 24 iron bars + 12 scrap, after raid 2 (never confirmed) | No iron bars now; cores open machines | One core (decided), plus metal and components |
 | Expensive, "we can only afford one" | A cheap mount and spare guns would break this | The core keeps it rare |
-| A wreck is rebuilt at half price | It does not say what happens to the gun | The mount is the loss. The gun lies in the wreck, unhurt |
+| A wreck is rebuilt at half price | It does not say what happens to the gun | The mount is the loss. The gun lies in the wreck, unhurt (decided) |
 | Raiders turn on what shoots them | The swarm now hunts the player first, with a fixed number | Bodies not hunting him go for the turret when it hits them. It never takes hunters off him, or it becomes a decoy |
 | Raids grow to three raiders once it stands | A raid is now 40-80 bodies and one breaker | A second breaker once an automatic turret stands. Your balance call |
 
@@ -348,12 +359,14 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 - A broken vehicle stays where it stopped and is never lost.
 - He can spend a night in the crawler, but not craft in it.
 - Guns are one system in the hand, the turret and the vehicle (section 4b).
+- A turret fires at a quarter speed by itself, and at full speed when held. The quarter is tuned in play.
+- Guns fire by themselves only at home, never on a vehicle.
+- A wrecked mount leaves the gun unhurt.
+- Each mount costs a core.
+- An automatic turret needs burning fuel. (I read this as its own burner and tank. The Lead is confirming.)
 
 ### Asked, no answer yet
 
-6. **Does a turret fire at a quarter speed by itself, and at full speed when someone holds it?** My answer: yes. It helps him, but he is still the best gunner.
-7. **Do guns fire by themselves only at home, never on a vehicle?** My answer: yes. Driving and shooting stay two jobs.
-8. **When a mount is wrecked, does the gun lie there unhurt?** My answer: yes. Guns do not wear out, and a good gun is too much to lose to one bad raid.
 9. **Is the top step a hanging monorail instead of the ground train?** My answer: yes. It is the only one that climbs. It would replace the design approved on 12-05, so the choice is his.
 
 ### Open: rules he was never asked
@@ -387,8 +400,9 @@ These are my rules. None is approved, wherever they stand on this page.
 | 16 | Each module has its own level, raised like a gun's | 4 |
 | 17 | Oil is the third fuel, with the numbers for all three | 3b |
 | 18 | Coal opens together with stone, and fires at home want it too | 3b |
-| 19 | What a mount changes: aim, reach, recoil, magazines, a core each, a fire close by | 4b |
-| 20 | The changes to the turret ladder and the answers to the weapon clashes | 4b |
+| 19 | What a mount changes: aim, reach, recoil, magazines | 4b |
+| 20 | The other changes to the turret ladder and the answers to the weapon clashes | 4b |
 | 21 | If he picks the monorail: its slopes, speed, pylon cost, hoist, and that machines go for the pylons when players ride | 3c |
+| 22 | Turret fuel: hours per load, slower turning on logs, no fuel when held | 4b |
 
 **Most worth asking first:** 1, 7 and 10. They shape everything after them. The rest can wait until he has driven a grey sled.
