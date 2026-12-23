@@ -1,19 +1,17 @@
 # Check: UI-MAP-2, the map as an old, nearly broken radar
 
-**SEND BACK.** The radar itself follows his decisions. The whole-screen page shows an old layout, and in the new layout the map and the ring overlap.
+**PASS.** Second version (`b877cc9e6`). All four notes are answered. The three questions can go to the director.
 
-Checked: the page and all four pictures at `fcd00f4a9` (23 Dec), against the decisions of 23 and 24 December, UI-TUBE-1 and UI-TOP-4. I did not run its contrast numbers again.
+Checked: the page and the new `4_whole_screen.png`. I measured the heights from the script, and ran the contrast table again at both heights.
 
-1. **The map covers the ring and the wanted line.**
-   - In `4_whole_screen.png` the steel ring of the map starts about 60 px from the top of a 1080 screen.
-   - In UI-TOP-4 the feels-like ring and the wanted line reach down to about 150 px, in the same middle.
-   - So about 90 px overlap. The page does not say what gives way.
-2. **`4_whole_screen.png` shows the layout from before 24 Dec.** The state signs are at the bottom left, and times are numbers (1:12, 0:09). Decided since: signs at the top, a shorter line for their time, and warmth and life bars at the bottom left.
-3. **"Near the Watcher" is a hint about the Watcher on the map.**
-   - The notes of 23 Dec say the map never shows the Watcher (`fog-and-crt-map`, from UI-TUBE-1).
-   - The page's tear shows no place, and the picture page calls it a hint. The notes do not say if a hint is allowed, so it is his to decide. The page does not ask him.
-4. **The page has no list of questions for the director.** Open are the tear near the Watcher, false echoes, and the scale line that was left out.
+- **The map and the wanted line no longer overlap.** I measured the line down to y 156 and the map from about 167 to 992, by day and at night. The page says 157 and 166 to 993. The gap is about 10 px, and the page says it is tight.
+- **The whole screen has the 24 Dec layout:** signs at the top, no time numbers, only the bars at the bottom left.
+- **The contrast numbers did not change.** The first tube gives the same values at the old and the new height, and they match the page.
+- **The questions are listed:** the tear near the Watcher, false echoes, the scale line.
+- The screen with the light on him says that the light itself is missing.
 
-Matches the decisions: the sweep, old and worn, low resolution, M only. Better tubes have fewer faults, and the best one is still not clean.
+Small points, nothing to wait for:
+1. The picture labelled "23 Dec: it covers the line" shows the old map height under the new 24 Dec top. It is not the screen of 23 Dec.
+2. The Photoshop files of UI-PSD-1 still have the map at the old height. The page says so.
 
-Holds up: cons come first, and the guesses are marked as guesses.
+For the director: the page's three questions. The first touches the note of 23 Dec that the map never shows the Watcher.
