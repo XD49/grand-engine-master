@@ -1,9 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GE.Survival.Hud
 {
-    public enum FedKind { No, Cold, Hot }
-
     // HUD-1: what the one HUD is told, plain values only. Whoever knows a value writes it every frame, in Update; GameHud draws in LateUpdate and then forgets it all.
     // So a value nobody gives is not drawn, and nothing stays on the screen after its giver is gone.
     public sealed class HudState
@@ -16,15 +15,32 @@ namespace GE.Survival.Hud
         /// <summary>Life, or warmth, goes up now: its sign is lit</summary>
         public bool Healing, Warming;
 
-        // ---- the line beside him, 0 to 1, only while he climbs ----
+        // ---- the glass beside him, 0 to 1: while he climbs, and on the ground when it is not full ----
         public float Climb = None;
         /// <summary>The middle of the line on the screen, px from the bottom left; not given: the look's own place</summary>
         public Vector2? ClimbAt;
+        /// <summary>Out of breath, and where the breath is back; not told: the glass warns when it is low</summary>
+        public bool? Tired;
+        public float TiredBack = None;
 
-        // ---- the state row ----
-        public FedKind Fed;
-        public float FedLeftS = None;
-        public bool Heated, Sheltered;
+        // ---- the ring: what he feels, degrees; the wind in the open, and where it comes from: 0 ahead of the camera, 90 its right ----
+        public float? Felt;
+        public float WindMs = None, WindFromDeg;
+        /// <summary>Daylight, 0 to 1; not given: day</summary>
+        public float Light = None;
+
+        // ---- the states he is in, by the names in HudSigns; the look says which are drawn, where and how ----
+        public struct SignNow
+        {
+            public string Name;
+            public float LeftS, FullS;
+        }
+        public readonly List<SignNow> Signs = new List<SignNow>();
+        public void Sign(string name, float leftS = None, float fullS = None) => Signs.Add(new SignNow { Name = name, LeftS = leftS, FullS = fullS });
+
+        // ---- the Watcher: how much he is wanted, 0 to 1; its light is on him; it is blind ----
+        public float Wanted = None;
+        public bool LockedOn, Blind;
 
         // ---- the gun, no name: he holds none ----
         public string Gun;
@@ -61,10 +77,12 @@ namespace GE.Survival.Hud
 
         public void Clear()
         {
-            Life = Warmth = Climb = FedLeftS = Reload = InjectorWaitS = PromptHold = None;
-            Healing = Warming = Heated = Sheltered = Aim = MessageLoud = false;
+            Life = Warmth = Climb = TiredBack = WindMs = Light = Wanted = Reload = InjectorWaitS = PromptHold = None;
+            Healing = Warming = LockedOn = Blind = Aim = MessageLoud = false;
+            Felt = null;
+            Tired = null;
+            Signs.Clear();
             ClimbAt = null;
-            Fed = FedKind.No;
             Gun = PromptKey = PromptWord = Message = null;
             Rounds = Magazine = Spare = Injectors = -1;
         }

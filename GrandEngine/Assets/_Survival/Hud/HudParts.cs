@@ -8,11 +8,9 @@ namespace GE.Survival.Hud
         public const string BarPlate = "bar plate";
         public const string LifePlate = "life plate", LifeGlass = "life glass", LifeRed = "life liquid", Plus = "healing sign";
         public const string WarmGlass = "warmth glass", Warm = "warmth liquid", Frost = "warmth frost", Flame = "warming sign";
-        public const string FedPlate = "fed plate", FedHot = "fed hot", FedCold = "fed cold", FedClockPlate = "fed clock plate", FedClock = "fed clock";
-        public const string HeatedPlate = "heated plate", Heated = "heated", ShelteredPlate = "sheltered plate", Sheltered = "sheltered";
         public const string InjectorPlate = "injector plate", InjectorFeet = "injector feet", Injector = "injector", InjectorCount = "injector count", InjectorClockPlate = "injector clock plate", InjectorClock = "injector clock";
         public const string GunPlate = "gun plate", GunName = "gun name", GunRounds = "gun rounds", GunSpare = "gun spare", GunReload = "gun reload";
-        public const string ClimbPlate = "climb plate", ClimbGlass = "climb glass", ClimbFill = "climb fill";
+        public const string ClimbPlate = "climb plate", ClimbGlass = "climb glass", ClimbFill = "climb fill", ClimbMark = "climb mark";
         public const string PromptPlate = "prompt plate", PromptKey = "prompt key", PromptWord = "prompt word", PromptHoldPlate = "prompt hold plate", PromptHold = "prompt hold";
         public const string Aim = "aim", Message = "message";
     }
@@ -23,7 +21,6 @@ namespace GE.Survival.Hud
         {
             if (Pack && Pack.IsVisible) Show(HudParts.BarPlate);
             DrawLife(s);
-            DrawRow(s);
             DrawGun(s);
             DrawInjector(s);
             // the middle of the screen is the pack's while it is open
@@ -58,33 +55,6 @@ namespace GE.Survival.Hud
             var frost = Show(HudParts.Frost);
             if (frost == null) return;
             frost.Now.xMin = frost.P.at.xMin + frost.P.at.width * Mathf.Clamp01(s.Warmth);
-        }
-
-        // the tiles stand from the left with no hole: the second is where 'heated' is in the look, the third where 'sheltered' is
-        static readonly string[] tilePlates = { HudParts.FedPlate, HudParts.HeatedPlate, HudParts.ShelteredPlate };
-        int tiles;
-        void DrawRow(HudState s)
-        {
-            tiles = 0;
-            if (s.Fed != FedKind.No)
-            {
-                Tile(0, s.Fed == FedKind.Hot ? HudParts.FedHot : HudParts.FedCold);
-                if (s.FedLeftS >= 0f)
-                {
-                    Show(HudParts.FedClockPlate);
-                    Write(HudParts.FedClock, Clock(s.FedLeftS));
-                }
-            }
-            if (s.Heated) Tile(1, HudParts.Heated);
-            if (s.Sheltered) Tile(2, HudParts.Sheltered);
-        }
-        void Tile(int own, string picture)
-        {
-            var plate = Show(tilePlates[own]);
-            Show(picture);
-            if (plate == null || !byName.TryGetValue(tilePlates[tiles], out var place)) return;
-            plate.Now.x = place.P.at.x;
-            tiles++;
         }
 
         void DrawGun(HudState s)
@@ -125,7 +95,10 @@ namespace GE.Survival.Hud
             }
             // it empties from its top
             fill.Now.yMin = fill.P.at.yMax - fill.P.at.height * Mathf.Clamp01(s.Climb);
-            fill.Face.color = s.Climb < look.climbLow ? fill.P.warn : fill.P.color;
+            fill.Face.color = (s.Tired ?? s.Climb < look.climbLow) ? fill.P.warn : fill.P.color;
+            if (s.TiredBack < 0f) return;
+            var mark = Show(HudParts.ClimbMark);
+            if (mark != null) mark.Now.y = fill.P.at.yMax - fill.P.at.height * Mathf.Clamp01(s.TiredBack) - mark.P.at.height * 0.5f;
         }
 
         void DrawPrompt(HudState s)

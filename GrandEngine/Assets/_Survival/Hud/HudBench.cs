@@ -9,9 +9,18 @@ namespace GE.Survival.Hud
         public GameHud hud;
         [Range(-0.01f, 1f)] public float life = 0.62f, warmth = 0.5f, climb = 0.8f;
         public bool healing = true, warming = false;
-        public FedKind fed = FedKind.Hot;
-        public float fedLeftS = 245f;
-        public bool heated = true, sheltered = true;
+        [Tooltip("Out of breath")] public bool tired;
+        [Header("The top")]
+        [Tooltip("Felt temperature, degrees; under -90: not given")] public float felt = -18f;
+        [Range(-0.01f, 20f)] public float windMs = 8f;
+        [Tooltip("Where the wind comes from: 0 ahead, 90 right")] [Range(-180f, 180f)] public float windFrom = -90f;
+        public bool burning, frostbite, wet = true, oiled, tooHeavy, heated = true, sheltered = true, fedHot = true, fedCold;
+        [Range(0f, 90f)] public float oilLeftS = 45f;
+        public float fedLeftS = 240f, fedFullS = 300f;
+        [Range(-0.01f, 1f)] public float wanted = 0.35f;
+        public bool lockedOn, blind;
+        [Tooltip("Daylight")] [Range(0f, 1f)] public float light = 1f;
+        [Header("The rest")]
         public string gun = "Rifle";
         public int rounds = 32, magazine = 45, spare = 3;
         [Range(-0.01f, 1f)] public float reload = -0.01f;
@@ -27,9 +36,10 @@ namespace GE.Survival.Hud
         /// <summary>Nothing given at all</summary>
         public void Nothing()
         {
-            life = warmth = climb = reload = promptHold = fedLeftS = injectorWaitS = -1f;
-            healing = warming = heated = sheltered = aim = false;
-            fed = FedKind.No;
+            life = warmth = climb = reload = promptHold = injectorWaitS = windMs = wanted = -1f;
+            felt = -100f;
+            healing = warming = aim = tired = lockedOn = blind = false;
+            burning = frostbite = wet = oiled = tooHeavy = heated = sheltered = fedHot = fedCold = false;
             gun = promptKey = promptWord = message = "";
             rounds = magazine = spare = injectors = -1;
         }
@@ -52,10 +62,24 @@ namespace GE.Survival.Hud
             s.Healing = healing;
             s.Warming = warming;
             s.Climb = climb;
-            s.Fed = fed;
-            s.FedLeftS = fedLeftS;
-            s.Heated = heated;
-            s.Sheltered = sheltered;
+            if (tired) s.Tired = true;
+            if (tired) s.TiredBack = 0.3f;
+            if (felt > -90f) s.Felt = felt;
+            s.WindMs = windMs;
+            s.WindFromDeg = windFrom;
+            if (burning) s.Sign(HudSigns.Burning);
+            if (frostbite) s.Sign(HudSigns.Frostbite);
+            if (wet) s.Sign(HudSigns.Wet);
+            if (oiled) s.Sign(HudSigns.Oiled, oilLeftS, 90f);
+            if (tooHeavy) s.Sign(HudSigns.TooHeavy);
+            if (heated) s.Sign(HudSigns.Heated);
+            if (sheltered) s.Sign(HudSigns.Sheltered);
+            if (fedHot) s.Sign(HudSigns.FedHot, fedLeftS, fedFullS);
+            if (fedCold) s.Sign(HudSigns.FedCold, fedLeftS, fedFullS);
+            s.Light = light;
+            s.Wanted = wanted;
+            s.LockedOn = lockedOn;
+            s.Blind = blind;
             s.Gun = gun;
             s.Rounds = rounds;
             s.Magazine = magazine;

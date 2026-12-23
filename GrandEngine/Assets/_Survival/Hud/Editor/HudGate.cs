@@ -163,7 +163,7 @@ namespace GE.Survival.Hud.EditorTools
             H = UnityEngine.Object.FindAnyObjectByType<GameHud>();
             B = UnityEngine.Object.FindAnyObjectByType<HudBench>();
         }
-        static readonly string[] plates = { HudParts.BarPlate, HudParts.LifePlate, HudParts.FedPlate, HudParts.HeatedPlate, HudParts.ShelteredPlate, HudParts.FedClockPlate, HudParts.InjectorPlate, HudParts.InjectorClockPlate, HudParts.GunPlate, HudParts.PromptPlate, HudParts.PromptHoldPlate, HudParts.ClimbPlate };
+        static readonly string[] plates = { HudParts.BarPlate, HudParts.LifePlate, HudParts.InjectorPlate, HudParts.InjectorClockPlate, HudParts.GunPlate, HudParts.PromptPlate, HudParts.PromptHoldPlate, HudParts.ClimbPlate };
 
         static IEnumerator RunHud()
         {
@@ -247,15 +247,14 @@ namespace GE.Survival.Hud.EditorTools
             yield return Alone("life at 0", () => B.life = 0f, HudParts.LifePlate, HudParts.LifeGlass, HudParts.Plus);
             yield return Alone("warm", () => B.warmth = 1f, HudParts.LifePlate, HudParts.WarmGlass, HudParts.Warm, HudParts.Flame);
             yield return Alone("no warmth", () => B.warmth = 0f, HudParts.LifePlate, HudParts.WarmGlass, HudParts.Frost, HudParts.Flame);
-            yield return Alone("sheltered", () => B.sheltered = true, HudParts.ShelteredPlate, HudParts.Sheltered);
-            Say(Mathf.Abs(H.Drawn(HudParts.ShelteredPlate).x - look.Full(look.Of(HudParts.FedPlate)).x) < 0.6f, "alone, 'sheltered' stands first in the row");
-            yield return Alone("cold food", () => { B.fed = FedKind.Cold; B.fedLeftS = 61f; }, HudParts.FedPlate, HudParts.FedCold, HudParts.FedClockPlate, HudParts.FedClock);
-            Say(H.Written(HudParts.FedClock) == "1:01", "61 s is written 1:01");
             yield return Alone("a tool with no rounds", () => B.gun = "Axe", HudParts.GunPlate, HudParts.GunName);
             yield return Alone("the last rounds", () => { B.gun = "Rifle"; B.rounds = 9; B.magazine = 45; }, HudParts.GunPlate, HudParts.GunName, HudParts.GunRounds);
             yield return Alone("no injector left", () => B.injectors = 0, HudParts.InjectorPlate, HudParts.Injector, HudParts.InjectorCount);
             yield return Alone("climb line", () => B.climb = 0.2f, HudParts.ClimbPlate, HudParts.ClimbGlass, HudParts.ClimbFill);
             Say(Mathf.Abs(H.Drawn(HudParts.ClimbFill).yMax - look.Full(look.Of(HudParts.ClimbFill)).yMax) < 0.6f, "the line empties from its top");
+            yield return Alone("out of breath", () => { B.climb = 0.1f; B.tired = true; }, HudParts.ClimbPlate, HudParts.ClimbGlass, HudParts.ClimbFill, HudParts.ClimbMark);
+            var glass = H.Drawn(HudParts.ClimbGlass);
+            Say(Mathf.Abs(H.Drawn(HudParts.ClimbMark).center.y - (glass.yMax - 0.3f * glass.height)) < 1f, "the mark stands where the breath is back, at 30 of 100");
             yield return Alone("a long prompt", () => { B.promptKey = "F"; B.promptWord = "hold to search the frozen soldier"; }, HudParts.PromptPlate, HudParts.PromptKey, HudParts.PromptWord);
             Say(H.Drawn(HudParts.PromptPlate).width > 300f, $"the plate goes on behind a long word ({H.Drawn(HudParts.PromptPlate).width:0} px)");
             yield return Alone("aim", () => B.aim = true, HudParts.Aim);
@@ -333,6 +332,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return Frames(4);
             yield return Shot();
             Save(shot, "all_dark");
+            yield return RunTop();
             yield return Play(false);
             EditorUtility.SetDirty(HudImport.Look());
             AssetDatabase.SaveAssets();
@@ -355,10 +355,9 @@ namespace GE.Survival.Hud.EditorTools
             float u = Screen.height / 1080f;
             var bar = H.Drawn(HudParts.BarPlate);
             var gun = H.Drawn(HudParts.GunPlate);
-            var tile = H.Drawn(HudParts.FedPlate);
             Say(Mathf.Abs(bar.yMax - Screen.height) < 0.6f && Mathf.Abs(bar.center.x - Screen.width * 0.5f) < 2f * u, $"{screen}: the item bar is on the bottom edge ({Screen.height - bar.yMax:0.0} px), in the middle");
             Say(Mathf.Abs(gun.xMax - Screen.width) < 0.6f && Mathf.Abs(gun.yMax - Screen.height) < 0.6f, $"{screen}: the gun block is in its corner");
-            Say(Mathf.Abs(tile.xMin) < 0.6f && Mathf.Abs(H.Drawn(HudParts.LifePlate).xMin) < 0.6f, $"{screen}: life and the state row are on the left edge");
+            Say(Mathf.Abs(H.Drawn(HudParts.LifePlate).xMin) < 0.6f, $"{screen}: life is on the left edge");
             foreach (var n in H.OnScreen)
             {
                 var r = H.Drawn(n);

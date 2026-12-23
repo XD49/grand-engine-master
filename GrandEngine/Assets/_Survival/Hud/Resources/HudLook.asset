@@ -27,6 +27,11 @@ MonoBehaviour:
   packPad: 6
   packFoot: 4
   messageOverPack: 40.5
+  top: {fileID: 11400000, guid: 4b48532a1e666824cb58c645b6f1ed10, type: 2}
+  groundGlass: 1
+  groundSide: 0.63
+  groundUp: 0.26
+  hipsUp: 0.95
   parts:
   - name: bar plate
     layer: item bar metal
@@ -196,177 +201,6 @@ MonoBehaviour:
     up: 0
     color: {r: 0.9098039, g: 0.5411765, b: 0.15686275, a: 1}
     warn: {r: 0.36078432, g: 0.3764706, b: 0.4, a: 1}
-    fontPx: 0
-    align: 4
-    shown: 1
-  - name: fed plate
-    layer: fed metal
-    inside: {x: 0, y: 2, z: 4, w: 14}
-    picture: {fileID: 0}
-    parent: 
-    with: 0
-    at:
-      serializedVersion: 2
-      x: 0
-      y: 930
-      width: 69
-      height: 69
-    across: 0
-    up: 0
-    color: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    warn: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    fontPx: 0
-    align: 4
-    shown: 1
-  - name: fed hot
-    layer: fed picture
-    inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 2800000, guid: 7921cc98ef3557449a735d7de8d9ae6a, type: 3}
-    parent: fed plate
-    with: 2
-    at:
-      serializedVersion: 2
-      x: 10
-      y: 9
-      width: 48
-      height: 51
-    across: 0
-    up: 0
-    color: {r: 0.9098039, g: 0.5411765, b: 0.15686275, a: 1}
-    warn: {r: 0.9098039, g: 0.5411765, b: 0.15686275, a: 1}
-    fontPx: 0
-    align: 4
-    shown: 1
-  - name: fed cold
-    layer: fed picture
-    inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 2800000, guid: 5d78b0821b0f0c541af8b681d60d5f78, type: 3}
-    parent: fed plate
-    with: 2
-    at:
-      serializedVersion: 2
-      x: 10
-      y: 9
-      width: 48
-      height: 51
-    across: 0
-    up: 0
-    color: {r: 0.74509805, g: 0.8156863, b: 0.8784314, a: 1}
-    warn: {r: 0.74509805, g: 0.8156863, b: 0.8784314, a: 1}
-    fontPx: 0
-    align: 4
-    shown: 1
-  - name: fed clock plate
-    layer: fed clock metal
-    inside: {x: 0, y: 3, z: 5, w: 14}
-    picture: {fileID: 0}
-    parent: fed plate
-    with: 2
-    at:
-      serializedVersion: 2
-      x: 0
-      y: -36
-      width: 69
-      height: 30
-    across: 0
-    up: 0
-    color: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
-    warn: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
-    fontPx: 0
-    align: 4
-    shown: 1
-  - name: fed clock
-    layer: fed clock number
-    inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 0}
-    parent: fed plate
-    with: 2
-    at:
-      serializedVersion: 2
-      x: 9
-      y: -33
-      width: 50
-      height: 24
-    across: 0
-    up: 0
-    color: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
-    warn: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
-    fontPx: 20
-    align: 4
-    shown: 1
-  - name: heated plate
-    layer: heated metal
-    inside: {x: 14, y: 3, z: 5, w: 14}
-    picture: {fileID: 0}
-    parent: 
-    with: 0
-    at:
-      serializedVersion: 2
-      x: 75
-      y: 930
-      width: 69
-      height: 69
-    across: 0
-    up: 0
-    color: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    warn: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    fontPx: 0
-    align: 4
-    shown: 1
-  - name: heated
-    layer: heated picture
-    inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 2800000, guid: 1c31379f1f5518a40a0ac294fd64dcb2, type: 3}
-    parent: heated plate
-    with: 2
-    at:
-      serializedVersion: 2
-      x: 14
-      y: 9
-      width: 41
-      height: 51
-    across: 0
-    up: 0
-    color: {r: 0.9098039, g: 0.5411765, b: 0.15686275, a: 1}
-    warn: {r: 0.9098039, g: 0.5411765, b: 0.15686275, a: 1}
-    fontPx: 0
-    align: 4
-    shown: 1
-  - name: sheltered plate
-    layer: sheltered metal
-    inside: {x: 14, y: 2, z: 5, w: 14}
-    picture: {fileID: 0}
-    parent: 
-    with: 0
-    at:
-      serializedVersion: 2
-      x: 150
-      y: 930
-      width: 69
-      height: 69
-    across: 0
-    up: 0
-    color: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    warn: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    fontPx: 0
-    align: 4
-    shown: 1
-  - name: sheltered
-    layer: sheltered picture
-    inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 2800000, guid: 455c9f022d769224e84b5638da0b823a, type: 3}
-    parent: sheltered plate
-    with: 2
-    at:
-      serializedVersion: 2
-      x: 9
-      y: 11
-      width: 50
-      height: 47
-    across: 0
-    up: 0
-    color: {r: 0.74509805, g: 0.8156863, b: 0.8784314, a: 1}
-    warn: {r: 0.74509805, g: 0.8156863, b: 0.8784314, a: 1}
     fontPx: 0
     align: 4
     shown: 1
@@ -633,6 +467,25 @@ MonoBehaviour:
     up: 1
     color: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
     warn: {r: 0.8392157, g: 0.22745098, b: 0.17254902, a: 1}
+    fontPx: 0
+    align: 4
+    shown: 1
+  - name: climb mark
+    layer: stamina hand glass
+    inside: {x: -3, y: 0, z: -3, w: 135}
+    picture: {fileID: 0}
+    parent: climb plate
+    with: 2
+    at:
+      serializedVersion: 2
+      x: 0
+      y: 10
+      width: 20
+      height: 3
+    across: 1
+    up: 1
+    color: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
+    warn: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
     fontPx: 0
     align: 4
     shown: 1

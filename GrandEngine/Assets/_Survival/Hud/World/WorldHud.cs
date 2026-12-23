@@ -61,6 +61,9 @@ namespace GE.Survival.Hud
         float lookT;
         int weighed = -1;
         float kg, lifeWas = -1f, healT;
+        readonly HudBody body = new HudBody();
+        readonly HudGround ground = new HudGround();
+        NightHealth night;
 
         void OnDisable() => OldHud.Off = false;
 
@@ -74,6 +77,7 @@ namespace GE.Survival.Hud
             if (!haul) haul = GetComponent<LoopHaul>();
             if (!fire) fire = GetComponent<WoodFireRig>();
             if (!cold) cold = GetComponent<ColdBody>();
+            if (!night) night = FindAnyObjectByType<NightHealth>();
             if (!one) one = FindAnyObjectByType<OneRig>();
             if (!gun) gun = FindAnyObjectByType<LoopGun>();
             if (!grid) grid = FindAnyObjectByType<GridBuild>();
@@ -104,6 +108,8 @@ namespace GE.Survival.Hud
             OldHud.Help = fire && fire.FullHelp;
             Pack();
             Life();
+            Air();
+            Breath();
             Gun();
             Prompt();
             Message();
@@ -143,7 +149,6 @@ namespace GE.Survival.Hud
                 s.Life = cold.Health / 100f;
                 s.Warmth = cold.Warmth / 100f;
                 s.Warming = cold.HeatNow > 0.5f;
-                s.Heated = s.Warming;
             }
             // the guns' own damage has its own count: the bar shows whichever is nearer to the end
             if (gun && gun.Ready)
@@ -154,7 +159,45 @@ namespace GE.Survival.Hud
             if (s.Life > lifeWas + 1e-5f && lifeWas >= 0f) healT = Time.time + 0.5f;
             lifeWas = s.Life;
             s.Healing = Time.time < healT;
-            if (one != null && one.Snow) s.Sheltered = one.Snow.Now.Shelter >= 0.5f;
+        }
+
+        // the ring and the signs of his states
+        void Air()
+        {
+            var s = hud.State;
+            var snow = one != null ? one.Snow : null;
+            var top = hud.look.top;
+            if (!top) return;
+            if (snow)
+            {
+                float felt = snow.ShownFeltC;
+                if (!float.IsNaN(felt)) s.Felt = felt;
+                s.WindMs = snow.ShownOpenMs;
+                var eye = Eye;
+                // told is where it blows to; shown is where it comes from
+                if (eye) s.WindFromDeg = Mathf.DeltaAngle(eye.transform.eulerAngles.y, snow.WindDeg + 180f);
+                body.HeatC = snow.Now.HeatC;
+                body.Blocked = snow.Now.Shelter;
+                if (one.Clock != null) s.Light = Mathf.Clamp01(one.Clock.Light);
+            }
+            if (cold) body.Warmth = cold.Warmth / 100f;
+            var w = Him;
+            if (w) body.Wet = w.Wet;
+            if (w) body.Burns = w.Env.HurtPerS > 0f;
+            if (night && night.BurnPerS > 0f) body.Burns = true;
+            body.TooHeavy = carry && kg > carry.limitKg + 0.001f;
+            body.Tell(s, top, Mathf.Min(Time.unscaledDeltaTime, 0.1f));
+        }
+        Walker Him => one != null && one.Valley != null ? one.Valley.Player : null;
+
+        void Breath()
+        {
+            var b = one != null && one.Move ? one.Move.PlayerBody : null;
+            var w = Him;
+            if (!b || !b.Settings || !w) return;
+            var r = b.Settings.stamina;
+            float max = Mathf.Max(1f, r.max);
+            ground.Tell(hud.State, hud.look, Eye, w.transform.position + Vector3.up * hud.look.hipsUp, b.Stamina / max, b.Top / max, b.Exhausted, r.recoverAt / max, Time.deltaTime);
         }
 
         void Gun()

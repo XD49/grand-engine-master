@@ -132,6 +132,10 @@ namespace GE.Survival.Hud.EditorTools
             if (!look.font) look.font = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Survival/Hud/Fonts/B612-Bold.ttf");
             foreach (var p in First())
                 if (look.Of(p.name) == null) look.parts.Add(p);
+            // what is no part any more goes
+            var names = First().Select(p => p.name).ToList();
+            look.parts.RemoveAll(p => !names.Contains(p.name));
+            if (!look.top) look.top = HudTopMake.Look();
             // drawn in the order of First, whatever was added later
             var order = First().Select(p => p.name).ToList();
             look.parts = look.parts.OrderBy(p => order.IndexOf(p.name)).ToList();
@@ -175,17 +179,6 @@ namespace GE.Survival.Hud.EditorTools
             yield return P(HudParts.Frost, "warmth glass", L, L, C(196, 224, 240, 0.4f), parent: on);
             yield return P(HudParts.Flame, "warming sign, lit", L, L, amber, warn: dark, picture: "glyph_flame", parent: on);
 
-            on = HudParts.FedPlate;
-            yield return P(on, "fed metal", L, L, plate, inside: V(0f, 2f, 4f, 14f));
-            yield return P(HudParts.FedHot, "fed picture", L, L, amber, picture: "glyph_fed_hot", parent: on);
-            yield return P(HudParts.FedCold, "fed picture", L, L, pale, picture: "glyph_fed_cold", parent: on);
-            yield return P(HudParts.FedClockPlate, "fed clock metal", L, L, well, inside: V(0f, 3f, 5f, 14f), parent: on);
-            yield return P(HudParts.FedClock, "fed clock number", L, L, ink, 20, parent: on);
-            yield return P(HudParts.HeatedPlate, "heated metal", L, L, plate, inside: V(14f, 3f, 5f, 14f));
-            yield return P(HudParts.Heated, "heated picture", L, L, amber, picture: "glyph_flame", parent: HudParts.HeatedPlate);
-            yield return P(HudParts.ShelteredPlate, "sheltered metal", L, L, plate, inside: V(14f, 2f, 5f, 14f));
-            yield return P(HudParts.Sheltered, "sheltered picture", L, L, pale, picture: "glyph_roof", parent: HudParts.ShelteredPlate);
-
             on = HudParts.GunPlate;
             yield return P(on, "gun block metal", H, L, plate, inside: V(3f, 3f, 0f, 0f));
             yield return P(HudParts.InjectorFeet, "injector feet", H, L, well, parent: on);
@@ -208,6 +201,8 @@ namespace GE.Survival.Hud.EditorTools
             yield return P(on, "stamina hand metal", M, M, plate, inside: V(2f, -2f, 4f, 2f));
             yield return P(HudParts.ClimbGlass, "stamina hand glass", M, M, well, parent: on);
             yield return P(HudParts.ClimbFill, "stamina hand glass", M, M, ink, warn: red, inside: V(2f, 0f, 2f, 0f), parent: on);
+            // out of breath: here it is back
+            yield return P(HudParts.ClimbMark, "stamina hand glass", M, M, ink, inside: V(-3f, 0f, -3f, 135f), parent: on);
 
             on = HudParts.PromptPlate;
             yield return P(on, "prompt plate metal", M, M, plate, inside: V(2f, 3f, 5f, 6f));

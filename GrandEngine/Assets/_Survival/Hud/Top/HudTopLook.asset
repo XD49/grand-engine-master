@@ -1,0 +1,172 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab58b01d2c5a6b040a779f29d2418a4c, type: 3}
+  m_Name: HudTopLook
+  m_EditorClassIdentifier: GE.Survival.Hud::GE.Survival.Hud.HudTopLook
+  signs:
+  - name: burning
+    good: 0
+    hurts: 1
+    plate: {fileID: 2800000, guid: 740d7de1fba5e1947a7bbe2ed5816d18, type: 3}
+    picture: {fileID: 2800000, guid: 747ff2178a310aa4a98e8af8be520555, type: 3}
+    timed: 0
+    shown: 1
+  - name: frostbite
+    good: 0
+    hurts: 1
+    plate: {fileID: 2800000, guid: a48f3b878e2ae3942a8166e4a699b303, type: 3}
+    picture: {fileID: 2800000, guid: 82c8f96bac332d742b66866ad7ab7572, type: 3}
+    timed: 0
+    shown: 1
+  - name: wet
+    good: 0
+    hurts: 0
+    plate: {fileID: 2800000, guid: 7c72b3007d129d341a0c0cd8abe38333, type: 3}
+    picture: {fileID: 2800000, guid: 5ab7e69ea767f7142aad612322b8b85e, type: 3}
+    timed: 0
+    shown: 1
+  - name: oiled
+    good: 0
+    hurts: 0
+    plate: {fileID: 2800000, guid: 8fa0b34c2db398347a655df8ba647422, type: 3}
+    picture: {fileID: 2800000, guid: 67f4f357d6026ab44926625a65070afc, type: 3}
+    timed: 1
+    shown: 1
+  - name: too heavy
+    good: 0
+    hurts: 0
+    plate: {fileID: 2800000, guid: 199b3f760e2ed354abc94d33f3d34406, type: 3}
+    picture: {fileID: 2800000, guid: a62ca36e58a4aff42b22a943e3a9e09e, type: 3}
+    timed: 0
+    shown: 1
+  - name: heated
+    good: 1
+    hurts: 0
+    plate: {fileID: 2800000, guid: 199b3f760e2ed354abc94d33f3d34406, type: 3}
+    picture: {fileID: 2800000, guid: f501ea7786985854f9e3fdcbf4226ad4, type: 3}
+    timed: 0
+    shown: 1
+  - name: sheltered
+    good: 1
+    hurts: 0
+    plate: {fileID: 2800000, guid: 7c72b3007d129d341a0c0cd8abe38333, type: 3}
+    picture: {fileID: 2800000, guid: 797fd8154ce084f4a8e1dec39013c53e, type: 3}
+    timed: 0
+    shown: 1
+  - name: fed hot
+    good: 1
+    hurts: 0
+    plate: {fileID: 2800000, guid: 8fa0b34c2db398347a655df8ba647422, type: 3}
+    picture: {fileID: 2800000, guid: d9f8e60d416aaa84ba434c77782804c4, type: 3}
+    timed: 1
+    shown: 1
+  - name: fed cold
+    good: 1
+    hurts: 0
+    plate: {fileID: 2800000, guid: 8fa0b34c2db398347a655df8ba647422, type: 3}
+    picture: {fileID: 2800000, guid: 85aa37d36625deb42bbedcbcde646666, type: 3}
+    timed: 1
+    shown: 1
+  ringMiddle: {x: 960, y: 60}
+  ringAt:
+    serializedVersion: 2
+    x: 864
+    y: -24
+    width: 192
+    height: 174
+  numberMiddle: {x: 961, y: 61}
+  numberPx: 27
+  firstSign: 96
+  signTop: 3
+  signGap: 3
+  signSize: 36
+  hurtSize: 45
+  signAir: 14
+  railTop: -9
+  railHigh: 18
+  railPast: 6
+  railIn: 66
+  cold: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
+  warm: {r: 0.95686275, g: 0.6901961, b: 0.3764706, a: 1}
+  badTime: {r: 0.87058824, g: 0.9019608, b: 0.93333334, a: 1}
+  timeStrip: {r: 0.03137255, g: 0.03137255, b: 0.03137255, a: 0.8509804}
+  hurtLight: {r: 0.93333334, g: 0.34509805, b: 0.27450982, a: 0.9019608}
+  hurtDark: {r: 0.05490196, g: 0.05490196, b: 0.05490196, a: 1}
+  metal: {r: 1, g: 1, b: 1, a: 1}
+  ink: {r: 1, g: 1, b: 1, a: 1}
+  numberHold: 0.7
+  windSteps:
+  - 0.75
+  - 3
+  - 7
+  - 11
+  windHold: 0.5
+  wetOn: 0.1
+  wetOff: 0.05
+  heatedOnC: 5
+  heatedOffC: 4
+  shelteredOn: 0.5
+  shelteredOff: 0.4
+  frostbiteOff: 0.05
+  burningHoldS: 0.3
+  hurtComesPx: 72
+  hurtRedS: 0.3
+  hurtBigS: 0.9
+  hurtSmallS: 1.1
+  badComesPx: 54
+  badBigS: 0.3
+  badSmallS: 0.6
+  goesS: 0.2
+  slideS: 0.2
+  behind: 0
+  shade: 0.72
+  lineFrom: 83
+  lineWide: 8
+  lineLeast: 12
+  lineMost: 130
+  lineS: 1
+  haloAt:
+    serializedVersion: 2
+    x: 510
+    y: 0
+    width: 900
+    height: 560
+  haloNoiseAt:
+    serializedVersion: 2
+    x: 840
+    y: 0
+    width: 240
+    height: 180
+  behindDay: 0.65
+  behindNight: 0.2
+  ring: {fileID: 2800000, guid: 26a72da4aac764244b8f88c42fa05ac6, type: 3}
+  ringGlass: {fileID: 2800000, guid: da5a9f74fb0e3b6498102b4616c3caee, type: 3}
+  rail: {fileID: 2800000, guid: 21d57aa8a37cb1f44b62a846da37d7e7, type: 3}
+  plateLit: {fileID: 2800000, guid: 06e2354925a6c85439e86924e8b6dc43, type: 3}
+  markHolds: {fileID: 2800000, guid: 2fc5567c96793b6439015d65d0054133, type: 3}
+  markHurts: {fileID: 2800000, guid: fc0cf976b6cdddc4aa3c41515e3169e7, type: 3}
+  haloBlind: {fileID: 2800000, guid: 465be01e13e6ad6448fcc8579a0faf34, type: 3}
+  haloNoise: {fileID: 2800000, guid: 87dd3ade86c0dd6448834ef2cdb28e71, type: 3}
+  haloRays: {fileID: 2800000, guid: ccbfb04652d89b74a870b860c9cad052, type: 3}
+  gutter: {fileID: 2800000, guid: 5af6c7d88b552454f8dfbb694b341232, type: 3}
+  wind:
+  - {fileID: 2800000, guid: 3043ebbd209e29848b994bf7a5b0c8ef, type: 3}
+  - {fileID: 2800000, guid: 356d44b9fd77502479bb978563b21a21, type: 3}
+  - {fileID: 2800000, guid: f2eaf911856722d419c2ff28bffa881c, type: 3}
+  - {fileID: 2800000, guid: 13e0eb8ac2e32f34cb1d9785efbd5e93, type: 3}
+  windLee:
+  - {fileID: 2800000, guid: 6ce732a6875191d42b83d1b0f279b428, type: 3}
+  - {fileID: 2800000, guid: b7d6d058c809e3f4482bcc81d2d9a6f7, type: 3}
+  - {fileID: 2800000, guid: c8184c597b1a9284e815ee5587125977, type: 3}
+  - {fileID: 2800000, guid: 221e4ef919f70c54faef011a894a4cc9, type: 3}
+  spriteShader: {fileID: 4800000, guid: eddcffca032ab3f4b9cc91659f6c7577, type: 3}
+  haloShader: {fileID: 4800000, guid: b9095999edcd7d54288efbd7275e4742, type: 3}

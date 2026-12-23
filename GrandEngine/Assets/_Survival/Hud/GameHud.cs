@@ -51,6 +51,7 @@ namespace GE.Survival.Hud
         Canvas canvas;
         RectTransform root;
         int laid = -1;
+        public HudTop Top { get; private set; }
 
         void OnEnable()
         {
@@ -192,6 +193,7 @@ namespace GE.Survival.Hud
                 s.Now = s.P.at;
             }
             Draw(State);
+            DrawTop();
             foreach (var s in all)
                 if (s.On && s.P.with == HudWith.ShowsIt && s.In != null) s.In.On = true;
             foreach (var s in all)
@@ -202,6 +204,19 @@ namespace GE.Survival.Hud
             }
             State.Clear();
         }
+        void DrawTop()
+        {
+            if (!look.top || !look.top.spriteShader || !look.top.haloShader) return;
+            if (Top == null || Top.Old)
+            {
+                var was = Top;
+                Top = new HudTop(look.top, root, look.font);
+                if (was != null) Top.TakeFrom(was);
+                was?.Remove();
+            }
+            Top.Draw(State, Mathf.Min(Time.unscaledDeltaTime, 0.1f));
+        }
+        void OnDestroy() => Top?.Remove();
         bool still;
         void Canvas()
         {

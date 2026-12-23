@@ -223,6 +223,8 @@ namespace GE.Survival.FireScene
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || !EdgeShown || !cold) return;
+            // HUD-1: the one HUD's warmth bar says it
+            if (GE.Survival.Core.OldHud.Off) return;
             if (!figure) figure = BakeFigure();
             float h = Screen.height * edgeSize, w = h * 0.5f; var r = new Rect(Screen.height * 0.03f, Screen.height - h - Screen.height * edgeBottom, w, h);
             float near = read == Read.EdgeD ? 1f : Mathf.Clamp01((edgeUnder - cold.Warmth) / 5f);

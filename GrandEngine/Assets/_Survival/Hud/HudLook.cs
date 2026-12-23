@@ -40,6 +40,10 @@ namespace GE.Survival.Hud
         [Tooltip("The open pack: one place and from one to the next, the top of its plate without the row of handmade things, from there to its first row, the plate's rim at the sides and below, px at 1080")]
         public float packCell = 69f, packPitch = 75f, packTop = 732f, packHead = 48f, packPad = 6f, packFoot = 4f;
         [Tooltip("With the pack open the message's middle is this far over the pack's plate, px at 1080")] public float messageOverPack = 40.5f;
+        [Tooltip("The top of the screen: ring, signs, wanted line")] public HudTopLook top;
+        [Tooltip("The stamina glass shows on the ground too, whenever the stamina is not full")] public bool groundGlass = true;
+        [Tooltip("On the ground the glass' middle is this far beside and over his hips, metres")] public float groundSide = 0.63f, groundUp = 0.26f;
+        [Tooltip("His hips over his feet, metres")] public float hipsUp = 0.95f;
         public List<Part> parts = new List<Part>();
 
         /// <summary>Goes up with every change: GameHud lays itself out again</summary>

@@ -28,6 +28,8 @@ namespace GE.Survival.Playground
         PlaygroundFreeClimb climb;
         PlaygroundFood food;
         FreeClimbLine line;
+        readonly HudBody body = new HudBody();
+        readonly HudGround ground = new HudGround();
 
         void OnDisable() => OldHud.Off = false;
 
@@ -44,14 +46,24 @@ namespace GE.Survival.Playground
             bool camp = food && food.Camp != null;
             if (camp) Food(s);
             else if (climb) s.Life = climb.Health / 100f;
-            Climb(s);
+            if (!Climb(s)) Breath(s);
             if (host.Mix && host.Mix.RifleOn && !(camp && (food.Man.OnWall || food.Dead)))
             {
                 // the playground's rifle has no rounds
                 s.Gun = "RIFLE";
                 s.Aim = host.Mix.Aiming;
             }
+            body.TooHeavy = pack && pack.On && pack.TooHeavy;
+            if (Hud.look.top) body.Tell(s, Hud.look.top, Mathf.Min(Time.unscaledDeltaTime, 0.1f));
             Words(s, camp);
+        }
+        void Breath(HudState s)
+        {
+            var b = host.Body;
+            if (!b || !b.Settings || !host.Camera || food && food.Dead) return;
+            var r = b.Settings.stamina;
+            float max = Mathf.Max(1f, r.max);
+            ground.Tell(s, Hud.look, host.Camera.Cam, host.Player.transform.position + Vector3.up * Hud.look.hipsUp, b.Stamina / max, b.Top / max, b.Exhausted, r.recoverAt / max, Time.deltaTime);
         }
         void Food(HudState s)
         {
@@ -60,24 +72,27 @@ namespace GE.Survival.Playground
             s.Life = man.Health / 100f;
             s.Warmth = man.Warmth;
             s.Healing = r.WarmHeal + r.FoodHeal + r.InjectorHeal > 0f && man.Health < 100f;
-            s.Heated = s.Warming = man.FireC >= 1f;
-            s.Sheltered = food.Camp.UnderRoof(host.Player.transform.position);
+            s.Warming = man.FireC >= 1f;
+            s.Felt = r.FeltC;
+            body.HeatC = man.FireC;
+            body.Blocked = food.Camp.UnderRoof(host.Player.transform.position) ? 1f : 0f;
+            body.Warmth = man.Warmth;
             if (r.Fed)
             {
-                s.Fed = r.Hot ? FedKind.Hot : FedKind.Cold;
-                s.FedLeftS = r.Left;
+                s.Sign(r.Hot ? HudSigns.FedHot : HudSigns.FedCold, r.Left, r.Total);
             }
             bool gun = host.Mix.RifleOn && !man.OnWall && !food.Dead;
             if (!gun && !(climb && climb.Health < 99.5f) && r.Wait <= 0f && r.FlowShare <= 0f) return;
             s.Injectors = r.Injectors;
             s.InjectorWaitS = r.Wait > 0f ? r.Wait : HudState.None;
         }
-        void Climb(HudState s)
+        bool Climb(HudState s)
         {
-            if (!line || !line.Climb || !line.Climb.Cam) return;
-            if (!line.Place(line.Climb.Cam.Cam, Screen.width, Screen.height, out var back, out _, out _, out _)) return;
+            if (!line || !line.Climb || !line.Climb.Cam) return false;
+            if (!line.Place(line.Climb.Cam.Cam, Screen.width, Screen.height, out var back, out _, out _, out _)) return false;
             s.Climb = line.Share;
             s.ClimbAt = new Vector2(back.center.x, Screen.height - back.center.y);
+            return true;
         }
         void Words(HudState s, bool camp)
         {

@@ -1,4 +1,4 @@
    ok   the HUD and its feeder are there
-the old drawing: 2782 frames, middle 12.38 ms, one in a hundred over 28.9 ms, 2 over 50 ms, worst 62 ms, memory asked for 271.6 KB a frame
-the one HUD    : 2616 frames, middle 13.12 ms, one in a hundred over 30.8 ms, 3 over 50 ms, worst 95 ms, memory asked for 272.0 KB a frame
+the old drawing: 2506 frames, middle 13.30 ms, one in a hundred over 37.0 ms, 7 over 50 ms, worst 79 ms, memory asked for 271.6 KB a frame
+the one HUD    : 2644 frames, middle 12.44 ms, one in a hundred over 34.8 ms, 15 over 50 ms, worst 85 ms, memory asked for 272.0 KB a frame
 GATE PASSED

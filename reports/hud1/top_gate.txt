@@ -1,0 +1,32 @@
+-- the top: places, 1920 x 1080
+   ok   nothing told: no ring
+   ok   only the felt temperature told: the ring and '+4°', no rail, no wind, no line
+   ok   left, from the ring outwards: burning 819 (45) frostbite 771 (45) wet 732 (36) oiled 693 (36) too heavy 654 (36)
+   ok   right: heated 1056 (36) sheltered 1095 (36) fed hot 1134 (36)
+   ok   the number is '−18°'
+-- coming and going
+   ok   burning comes at 72 px next to the ring and moves 'wet' out to 753, then: burning 819 (45) wet 780 (36)
+   ok   two states ten times on and off: burning 819 (45) frostbite 771 (45) wet 732 (36)
+   ok   both gone, no hole: wet 828 (36)
+-- the wind and the number
+   ok   blocks at 0.5 0.8 0.4 0.2 3.1 2.6 2.4 7 11.2 10.6 10.4 0 m/s: 0 1 1 0 2 2 1 3 4 4 3 0
+   ok   wind from behind: its blocks are under the ring's middle, at (960.28, 95.58) (4992 points)
+   ok   from his right: on the right, at (995.58, 59.72)
+   ok   felt -18 -17.6 -17.4 -17.2 -17.6 -0.6 0.4 0.8: −18° −18° −18° −17° −17° −1° 0° +1°
+-- the wanted line
+   ok   it comes at 0.20, is at 0.45 a quarter of a second after 0.70 is told, then at 0.70
+   ok   blind: no line
+-- when a sign comes and when it goes
+   ok   wet at 0 0.09 0.1 0.06 0.05 0.09: 001100
+   ok   heated at 0 4.9 5 4.1 4 4.9: 001100
+   ok   sheltered at 0 0.49 0.5 0.41 0.4 0.49: 001100
+   ok   frostbite at 1 0.01 0 0.04 0.05 0.04: 001100
+   ok   burning at 0 1 0 1: 0101
+   ok   too heavy at 500 501 500: 010
+-- other screens
+   ok   2560 x 1080: the ring's middle is at 1280.0, 60.0 from the top
+   ok   1280 x 720: the ring's middle is at 640.0, 40.0 from the top
+-- the page's eight cases, over a light and a dark grey
+   ok   sixteen pictures are written
+   ok   errors logged: 0
+GATE PASSED

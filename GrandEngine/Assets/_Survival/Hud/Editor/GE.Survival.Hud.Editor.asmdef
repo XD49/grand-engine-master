@@ -4,6 +4,12 @@
     "references": [
         "GE.Survival.Hud",
         "GE.Survival.Core",
+        "GE.Survival.Move",
+        "GE.Survival.Fire",
+        "GE.Survival.FireScene",
+        "GE.Survival.Snow",
+        "GE.Survival.Terrain",
+        "GE.Survival.One",
         "GE.Survival.Loop",
         "GE.Survival.Inventory",
         "GE.Survival.Inventory.View",
