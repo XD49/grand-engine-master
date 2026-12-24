@@ -1,0 +1,216 @@
+SLEEPER start: 4 of 4 switches on for this Play
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE a tinder lay, the wood beside it, ten matches
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+CWPROBE === SLEEPER-1 the walk gate, seed 1: from the start line, real keys and the mouse, nothing keeps him alive ===
+CWPROBE   ok   the start line's one player is up (the new body)
+CWPROBE   ok   the crash world and the Watcher's gaze are up
+CWPROBE   ok   the rifle is in his hands
+CWPROBE   ok   3 sleepers stand (3)
+CWPROBE   FORCED: the clock set from 20:00 to 12:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate
+CWPROBE   he wakes 1.3 m from the wake spot; it is 12:01; warmth 100, health 100; the rifle 43 + 1 magazines; the pack holds 3 things, 3 matches
+CWPROBE   sleeper 1 is 361 m from the crash (20 east, 360 north), easy
+CWPROBE   axe try 1: he is 1.1 m from AxeAt (); bundles 1 (1 with a body), nearest 1.1 m, 2 deg off the view; aimed True; dragged False, hands 0
+WOODFIRE took the bundle back (1)
+CWPROBE   ok   1: F takes the axe by the wake spot (taken True, bar place 2; 'took the bundle back (1)')
+WOODFIRE found: a coat, put on (+3 warmer)
+CWPROBE   the coat: 'seat row: crewman', 7 m from the wake spot; the search took 6 s; found: 'a coat, put on (+3 warmer)'
+CWPROBE   ok   2: hold F on the crewman in the seat row gives the coat, worn at once (+3 C; 'a coat, put on (+3 warmer)')
+WOODFIRE found: matches x2, cloth
+CWPROBE   the matches: 'hold: crewman 2', 17 m from the wake spot; the search took 12 s; found: 'matches x2, cloth'
+CWPROBE   the wreck's matches: 3 in the pack before the search, 5 after
+WOODFIRE took 1 rifle magazine, powder tin (2 spare)
+CWPROBE   ok   2: a tap of F at the nearest ammunition case ('the hold', 5 m off) gives magazines (1 to 2 spare; 'took 1 rifle magazine, powder tin (2 spare)')
+CWPROBE   ok   2: hold F on the crewman gives the matches (5 in the pack)
+CWPROBE   walk 30 s: 75 m from the crash, 285 m to go; warmth 87, health 100, stamina 50; wet 0.00, speed 2.7 m/s; it is 12:34
+WOODFIRE the fire is down to embers: feed it
+CWPROBE   walk 60 s: 150 m from the crash, 210 m to go; warmth 83, health 100, stamina 22; wet 0.00, speed 1.8 m/s; it is 12:52
+CWPROBE   74 s: on ice at (2, 41), 171 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.00, warmth 78
+CWPROBE   76 s: in open water at (1, 46), 175 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.02, warmth 78
+CWPROBE   76 s: on ice at (0, 46), 176 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.05, warmth 78
+CWPROBE   78 s: in open water at (1, 55), 185 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.05, warmth 77
+CWPROBE   79 s: on ice at (1, 56), 185 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.05, warmth 77
+CWPROBE   79 s: on land at (1, 57), 186 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: in open water at (1, 57), 186 m from the crash: water 0.04 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: on ice at (1, 57), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: on land at (2, 58), 187 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: in open water at (2, 58), 187 m from the crash: water 0.02 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: on ice at (2, 58), 188 m from the crash: water 0.01 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   79 s: on land at (2, 58), 188 m from the crash: water 0.00 m deep, ice 0.05 m thick, wet 0.05, warmth 76
+CWPROBE   80 s: in open water at (2, 58), 188 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.05, warmth 76
+CWPROBE   80 s: on land at (3, 59), 189 m from the crash: water 0.02 m deep, ice 0.03 m thick, wet 0.05, warmth 76
+SLEEPER-1: sleeper 1 is set on the snow and its fire laid (he is 168 m away)
+SLEEPER laid the fire: 19 pieces at 30.3,233.1
+CWPROBE   walk 90 s: 209 m from the crash, 151 m to go; warmth 72, health 100, stamina 15; wet 0.03, speed 2.2 m/s; it is 13:10
+CWPROBE   walk 120 s: 242 m from the crash, 119 m to go; warmth 62, health 100, stamina 30; wet 0.00, speed 1.1 m/s; it is 13:28
+CWPROBE   walk 150 s: 286 m from the crash, 75 m to go; warmth 50, health 100, stamina 12; wet 0.00, speed 0.9 m/s; it is 13:46
+CWPROBE   walk 180 s: 299 m from the crash, 62 m to go; warmth 37, health 100, stamina 6; wet 0.00, speed 6.8 m/s; it is 14:04
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE the fire is dead
+CWPROBE   walk 210 s: 325 m from the crash, 35 m to go; warmth 20, health 100, stamina 21; wet 0.00, speed 1.9 m/s; it is 14:22
+WOODFIRE from the box: a rifle magazine (3 spare); it has 9 left
+WOODFIRE from the box: a rifle magazine (4 spare); it has 8 left
+CWPROBE   ok   3: he walks from the crash to sleeper 1: 401 m in 229 s (1.7 m/s), stuck 0 times, 0 fights on the way; warmth 96 to 11, health 100; the deepest water he waded 0.06 m, wettest 0.05; it is 14:33
+CWPROBE   the Watcher's gaze on the way: state Wandering, in its light False; the patrol: 3 alive; the raid clock is not running
+CWPROBE still walk_seed1_1_at_the_sleeper: the walk gate: he reached sleeper 1 on foot
+CWPROBE   ok   4: a tree he can fell stands within 150 m of the sleeper (27 m from it, 31 cm thick, 8.5 m tall, 14 strikes)
+WOODFIRE from the box: a rifle magazine (5 spare); it has 7 left
+WOODFIRE from the box: a rifle magazine (6 spare); it has 6 left
+WOODFIRE axe in the hand (1)
+WOODFIRE hands empty
+WOODFIRE axe in the hand (1)
+WOODFIRE out of breath
+WOODFIRE hands empty
+WOODFIRE axe in the hand (1)
+WOODFIRE timber: it falls away from you
+CWPROBE   ok   4: the axe from the bar and the left mouse fell it: 14 strikes in 46 s, 2 fights meanwhile; it left 39 pieces (13 kindling, 24 stick, 1 trunk, 1 thin tree)
+WOODFIRE hands empty
+CWPROBE still walk_seed1_2_tree_felled: the walk gate: one dead tree by the sleeper felled with the axe
+CWPROBE   STUCK (1) in 'carrying wood to the fire' at (13.5, 208.1), 8.3 m from the point: touching [Chunk 7,8/Chunk 7,8 ground | Hold (hosted)/stick | Hold (hosted)/body keep-out | Hold (hosted)/twig]; rise ahead at 0.5/1/2 m 0.20/0.33/0.57 m
+WOODFIRE took the thin tree
+CWPROBE   ok   5: F takes a piece of the felled tree (a thin tree, 2.1 m, 12.9 kg, in his arms)
+WOODFIRE set the thin tree down
+WOODFIRE took the thin tree
+WOODFIRE set the thin tree down
+CWPROBE   ok   5: he carries it 38 m to the sleeper's fire in 42 s and sets it down there (still his at the fire True; it lies 0.1 m from the fire spot; the rifle was on his back meanwhile True; 'set the thin tree down')
+WOODFIRE nothing under the crosshair
+CWPROBE   ok   6: with the ice on, hold F at the core takes nothing (taken False, thaw 0.00, 1.8 m from its face)
+WOODFIRE the kindling caught (4 matches left)
+CWPROBE   ok   7: a match (C) on the laid twigs lights the sleeper's fire (1 of 5 matches; the fire 0.3 kW after 7 s; 'the kindling caught (4 matches left)')
+SLEEPER pulse 1: thaw 0.08, face 69 C, wave 0, alive 0, spawned 0
+CWPROBE   climb try 1: from the back, he is ON TOP: feet 2.22 m over the block's foot (its top 2.2 m), 1.2 m from its middle
+CWPROBE   ok   8: he climbs onto the sleeper's block by W and Space (1 tries, 16 s); thaw 0.11, face 69 C, fire 30.4 kW (lit True); raid clock off, wave 0/9; alive 0, killed 0, nearest none; he is on top (+2.24 m); health 28, warmth 25; rifle 35+6, the box 6 left; bites 0; gaze Holding; it is 15:57
+RAIDCLOCK begins at Sleeper 1 (crash world), wave 1 next in 0.0 s
+RAIDCLOCK wave 1 of 9: 2 of 2 machines, alive 2
+WOODFIRE from the box: a rifle magazine (6 spare); it has 5 left
+SLEEPER pulse 2: thaw 0.26, face 69 C, wave 0, alive 0, spawned 0
+CWPROBE   raid 36 s: thaw 0.28, face 69 C, fire 47.1 kW (lit True); raid clock on, wave 1/9; alive 0, killed 2, nearest none; he is on top (+2.24 m); health 35, warmth 77; rifle 37+6, the box 5 left; bites 0; gaze Locked; it is 16:09
+RAIDCLOCK wave 2 of 9: 3 of 3 machines, alive 3
+WOODFIRE from the box: a rifle magazine (6 spare); it has 4 left
+SLEEPER pulse 3: thaw 0.43, face 69 C, wave 0, alive 0, spawned 0
+CWPROBE   raid 56 s: thaw 0.45, face 69 C, fire 44.9 kW (lit True); raid clock on, wave 2/9; alive 0, killed 5, nearest none; he is on top (+2.24 m); health 48, warmth 100; rifle 39+6, the box 4 left; bites 0; gaze Locked; it is 16:21
+RAIDCLOCK wave 3 of 9: 5 of 5 machines, alive 5
+WOODFIRE from the box: a rifle magazine (6 spare); it has 3 left
+SLEEPER pulse 4: thaw 0.58, face 69 C, wave 0, alive 0, spawned 0
+CWPROBE   raid 76 s: thaw 0.61, face 69 C, fire 40.4 kW (lit True); raid clock on, wave 3/9; alive 0, killed 10, nearest none; he is on top (+2.24 m); health 62, warmth 100; rifle 41+6, the box 3 left; bites 0; gaze Locked; it is 16:33
+RAIDCLOCK wave 4 of 9: 8 of 8 machines, alive 8
+SLEEPER pulse 5: thaw 0.70, face 69 C, wave 0, alive 6, spawned 0
+WOODFIRE from the box: a rifle magazine (6 spare); it has 2 left
+CWPROBE   raid 96 s: thaw 0.78, face 69 C, fire 38.7 kW (lit True); raid clock on, wave 4/9; alive 1, killed 17, nearest 26.5 m; he is on top (+2.24 m); health 75, warmth 100; rifle 0+6, the box 2 left; bites 0; gaze Locked; it is 16:45
+WOODFIRE from the box: a rifle magazine (6 spare); it has 1 left
+RAIDCLOCK wave 5 of 9: 10 of 10 machines, alive 10
+SLEEPER pulse 6: thaw 0.80, face 69 C, wave 0, alive 9, spawned 0
+WOODFIRE from the box: a rifle magazine (6 spare); it has 0 left
+SLEEPER pulse 7: thaw 0.88, face 69 C, wave 0, alive 6, spawned 0
+RAIDCLOCK wave 6 of 9: 12 of 12 machines, alive 18
+SLEEPER pulse 8: thaw 0.94, face 69 C, wave 0, alive 17, spawned 0
+CWPROBE   raid 116 s: thaw 0.95, face 69 C, fire 37.2 kW (lit True); raid clock on, wave 6/9; alive 17, killed 23, nearest 23.7 m; he is on top (+2.24 m); health 89, warmth 100; rifle 0+5, the box 0 left; bites 0; gaze Locked; it is 16:57
+RAIDCLOCK wave 7 of 9: 13 of 13 machines, alive 27
+SLEEPER pulse 9: thaw 0.98, face 69 C, wave 0, alive 26, spawned 0
+SLEEPER thawed: the ice cracks off
+SLEEPER last pulse blast: killed 0 within 8 m, threw 0 out to 16 m back 6 m (down 2.0 s), breakers thrown 0; 26 alive after
+CWPROBE   the raid: found 22 s after the climb began; most alive 27; killed 27 with 395 rounds; bites 0; magazines from the box 6; lowest health 28, lowest warmth 25; off the top 0 times
+CWPROBE   ok   8: he holds on the block until the ice is off: 122 s; thaw 1.00, face 69 C, fire 36.8 kW (lit True); raid clock on, wave 7/9; alive 26, killed 27, nearest 17.9 m; he is on top (+2.24 m); health 93, warmth 100; rifle 0+4, the box 0 left; bites 0; gaze Blind; it is 17:01
+CWPROBE   ok   8: the last pulse is the blast (killed 0, thrown 0); gaze Blind; 26 alive after it
+SLEEPER the quiet after the blast is over (10.0 s): the pulses go on
+SLEEPER pulse 10: thaw 1.00, face 69 C, wave 0, alive 16, spawned 0
+RAIDCLOCK wave 8 of 9: 15 of 15 machines and a wall breaker, alive 26
+SLEEPER pulse 11: thaw 1.00, face 69 C, wave 0, alive 26, spawned 0
+SLEEPER pulse 12: thaw 1.00, face 69 C, wave 0, alive 21, spawned 0
+RAIDCLOCK wave 9 of 9: 16 of 16 machines, alive 36
+CWPROBE   clearing 20 s: thaw 1.00, face 69 C, fire 35.1 kW (lit True); raid clock on, wave 9/9; alive 31, killed 53, nearest 29.4 m; he is on top (+2.24 m); health 100, warmth 100; rifle 7+1, the box 0 left; bites 0; gaze Locked; it is 17:13
+SLEEPER pulse 13: thaw 1.00, face 69 C, wave 0, alive 31, spawned 0
+SLEEPER pulse 14: thaw 1.00, face 69 C, wave 0, alive 29, spawned 0
+SLEEPER pulse 15: thaw 1.00, face 69 C, wave 0, alive 24, spawned 0
+SLEEPER pulse 16: thaw 1.00, face 69 C, wave 0, alive 20, spawned 0
+SLEEPER pulse 17: thaw 1.00, face 69 C, wave 0, alive 20, spawned 0
+SLEEPER first body back within 5 m of the core 35.3 s after the thaw (blast on: killed 0, thrown 0, breakers 0, quiet 10.0 s)
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 15.6 m charge: stunned 2.5 s
+SLEEPER pulse 18: thaw 1.00, face 69 C, wave 0, alive 20, spawned 0
+CWPROBE   clearing 40 s: thaw 1.00, face 69 C, fire 33.8 kW (lit True); raid clock on, wave 9/9; alive 20, killed 64, nearest 3.5 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 17:25
+SLEEPER pulse 19: thaw 1.00, face 69 C, wave 0, alive 20, spawned 0
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+SLEEPER pulse 20: thaw 1.00, face 69 C, wave 0, alive 20, spawned 0
+SLEEPER pulse 21: thaw 1.00, face 69 C, wave 0, alive 20, spawned 0
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+SLEEPER pulse 22: thaw 1.00, face 69 C, wave 0, alive 20, spawned 0
+WOODFIRE the fire catches
+WOODFIRE the fire is down to embers: feed it
+SLEEPER pulse 23: thaw 1.00, face 69 C, wave 0, alive 20, spawned 0
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+SLEEPER pulse 24: thaw 1.00, face 69 C, wave 0, alive 20, spawned 0
+CWPROBE   clearing 60 s: thaw 1.00, face 69 C, fire 13.5 kW (lit True); raid clock on, wave 9/9; alive 20, killed 64, nearest 1.2 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 17:37
+SLEEPER pulse 25: thaw 1.00, face 69 C, wave 0, alive 20, spawned 0
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+SLEEPER pulse 26: thaw 1.00, face 69 C, wave 0, alive 20, spawned 0
+WOODFIRE the fire is down to embers: feed it
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   clearing 80 s: thaw 1.00, face 69 C, fire 7.6 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 1.2 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 17:49
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   clearing 100 s: thaw 1.00, face 69 C, fire 7.3 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 2.3 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 18:01
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   clearing 120 s: thaw 1.00, face 69 C, fire 6.9 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 0.9 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 18:13
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   clearing 140 s: thaw 1.00, face 69 C, fire 6.5 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 0.9 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 18:25
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   clearing 160 s: thaw 1.00, face 69 C, fire 6.2 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 0.7 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 18:37
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   clearing 180 s: thaw 1.00, face 69 C, fire 6.0 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 1.6 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 18:49
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   clearing 200 s: thaw 1.00, face 69 C, fire 5.8 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 1.0 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 19:03
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   clearing 220 s: thaw 1.00, face 69 C, fire 5.7 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 0.9 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 19:27
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   clearing 240 s: thaw 1.00, face 69 C, fire 5.5 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 1.7 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 19:51
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   clearing 260 s: thaw 1.00, face 69 C, fire 5.2 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 1.2 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 20:15
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   clearing 280 s: thaw 1.00, face 69 C, fire 5.1 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 1.7 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 20:39
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   cleared in 300 s: thaw 1.00, face 69 C, fire 5.0 kW (lit False); raid clock on, wave 9/9; alive 20, killed 64, nearest 0.9 m; he is on top (+2.24 m); health 100, warmth 100; rifle 0+0, the box 0 left; bites 0; gaze Locked; it is 21:03
+CWPROBE   warmed at the fire 0 s: warmth 100, fire 5.0 kW, it is 21:03
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+CWPROBE   STUCK (2) in 'taking the core' at (28.8, 229.6), 0.8 m from the point: touching [Sleeper 1 (crash world)/sleeper part | /Sleeper 1 (crash world) | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m -2.13/-2.11/-2.20 m
+WOODFIRE nothing under the crosshair
+SLEEPER core taken 305.7 s after the thaw into the pack
+CWPROBE   ok   9: hold F takes the core from the top of the block (6 s; 1 row in the pack, on his back True)
+CWPROBE still walk_seed1_4_core_taken: FORCED: the clock set to 12:00 (the first night is not in this gate). COREHOME: the core taken, on his back
+BREAKER crashed into a sleeper (Sleeper 1 (crash world)) after a 0.0 m charge: stunned 2.5 s
+WOODFIRE the machines tore you down
+SLEEPER the core dropped where he fell (25.8,227.7); the swarm goes to it
+RAIDCLOCK he died: he is free
+RAIDCLOCK ends after wave 9: 84 sent
+CWPROBE   on the walk home: 3 m in 8 s; warmth 100 at the start
+WOODFIRE you wake at the first camp, in the morning
+WOODFIRE you lost what you carried; 1 match left
+WOODFIRE the fire is down to embers: feed it
+WOODFIRE the fire catches
+CWPROBE DIED in 'the walk home with the core': cause 'the machines tore you down'; where: (26, 228), 358 m from the crash, 4 m from the sleeper; the nearest machine was 1.5 m, 20 alive; warmth 100 after the wake
+CWPROBE   after the wake: he stands 0 m from the crash; the raid clock is not running; the sleeper: thaw 1.00, taken False, the core on the snow True; core rows in the pack 0; the pack holds 1 things
+CWPROBE   ok   his death ends the raid clock
+CWPROBE   ok   he died carrying the core: it lies on the snow (True) and the pack row is gone (0 left)
+CWPROBE RESULT cw30 seed 1 run 2: DEAD (in 'the walk home with the core': the machines tore you down); 0 FAILED; stuck 2 times; walked 528 m
+SLEEPER start: 4 of 4 switches off again
+CWPROBE seed 1 done, exit 0
