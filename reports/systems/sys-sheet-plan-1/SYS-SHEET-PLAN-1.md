@@ -1,6 +1,6 @@
 # SYS-SHEET-PLAN-1: one spreadsheet that runs the balance
 
-Systems, 25 Dec 2026, version 2. A plan, for the director's yes. **No sheet is built.** Picture: `SYS-SHEET-PLAN-1_sheet.png`. Sums: `plan_sums.py`. Today's numbers were read in the code of the build he played (`survival/sleeper-1`, 923aeb373). Nothing was run.
+Systems, 25 Dec 2026, version 3, after the Checker's notes. A plan, for the director's yes. **No sheet is built.** Picture: `SYS-SHEET-PLAN-1_sheet.png`. Sums: `plan_sums.py`. Today's numbers were read in the code of the build he played (`survival/sleeper-1`, 923aeb373). Nothing was run.
 
 **The plan in one line:** he changes a number in a Google Sheet, the formulas update the rest, one file goes into the game, and the game reads its numbers from that file.
 
@@ -37,7 +37,7 @@ Yellow cells are his to change. White cells are formulas. Each row is one thing.
 |---|---|---|
 | World | one fact about day, night or weather | Night: **10 min** |
 | Cold | one piece of clothing, or one place and hour | Flat ground by day, no clothes: feels **-6**. Loses 0.104 x 6 = 0.62 warmth a second. A full bar of 100 lasts **160 s** |
-| Fire | one fuel | Log: **7 min** in still air. In the hull on a 6 m/s night: 7 / (1 + 0.25 x 0.9) = **5.7 min**, so 2 logs for the night |
+| Fire | one fuel | Log: **7 min** in still air. In the hull on a 6 m/s night the walls stop 85% of the wind, so 0.9 m/s is left: 7 / (1 + 0.25 x 0.9) = **5.7 min**, so 2 logs for the night. (7 is the approved number, not today's: see the order of work) |
 | Guns | one gun | Rifle: damage **10**, magazine **45**, **5** magazines in a pack slot (stand-in, his to set). No cap on how many he carries |
 | Finds | one place or one recipe | Ammo case at the crash: **5** cases, 1 magazine each. All rounds: 43 + (1 + 5) x 45 = **313**. The 6 spare take 2 slots |
 | Enemies | one enemy | Swarm machine: health **20** on tier 1 |
@@ -55,7 +55,7 @@ Yellow cells are his to change. White cells are formulas. Each row is one thing.
 | Hits, with the gun he arrives with | 2 | 3 | 2 | 3 | 2 | 3 | 2 | 3 |
 | Hits, once he has the tier's own gun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 3 |
 
-**This already shows something.** Both growth numbers were agreed on 19 December as a first try. Together they nearly cancel: a machine takes 2 or 3 body hits on every tier. He would hardly feel the tiers through machine health. That is for later, not for now.
+**This already shows something.** Both growth numbers were agreed on 19 December as a first try, for six tiers. Tiers 7 and 8 are my own stretch of the same rule. Together they nearly cancel: a machine takes 2 or 3 body hits on every tier. If health starts at 40 it is 4 to 6 hits, and just as flat. He would hardly feel the tiers through machine health. That is for later, not for now.
 
 ## 3. Where the sheet lives
 
@@ -107,27 +107,27 @@ A copy of the exported file is kept in the project. So every build has its own n
 
 | Group | Where it lives now (under `_Survival/`) |
 |---|---|
-| World | `One/Settings/OneDaySettings.asset`, `One/Settings/OneSnowSettings.asset` |
-| Cold | `Loop/Settings/LoopNight.asset` (day air 0.5), `Camp/CampSettings.cs` and `Camp/FrozenDead.cs` (6.5 colder, clothes +6), `Fire/Cold.cs` (0.104), `CrashWatchSettings.cs` (coat +3) |
+| World | `FireScene/Settings/NightDaySettings.asset` (day 20, night 10), `Loop/Settings/LoopNight.asset` (wind, night air). `One/Settings/OneDaySettings.asset` holds a copy that the sleeper world does not use |
+| Cold | `Loop/Settings/LoopNight.asset` (day air 0.5, and 0.104, which overrides the start value in `Fire/Cold.cs`), `Camp/CampSettings.cs` and `Camp/FrozenDead.cs` (6.5 colder, clothes +6), `CrashWatchSettings.cs` (coat +3) |
 | Fire and wood | `Fire/WoodFire.cs`, `Camp/CampSettings.cs` (wood lasts x3), `Camp/WindShelter.cs`, and copies saved in scenes |
 | Rifle and ammo | `Loop/GunPlay/LoopGun.cs`, `CrashWatchSettings.cs`, `Swarm/FirstRaid.cs`, `Loop/Grid/GridBuild.cs` (the ammo box) |
 | Raid and sleeper | `Swarm/RaidClock.cs`, `Swarm/SwarmSleeper.cs` (the older waves), `Swarm/FirstRaid.cs`, `CrashWatchSettings.cs` |
 | Enemies | `Swarm/SwarmRig.cs`, `Swarm/SwarmBreaker.cs`, `CrashWatchSettings.cs` |
 | Finds | `CrashWatchSettings.cs`, `Camp/FrozenDead.cs`, `Items/Resources/ItemTable.asset` |
+| An old test scene | `Survival_IcePlay.unity` saves its own health, damage, magazine and spares. It matters only if that scene is still used |
 | Papers | My pages, `sys-carry-1/weights.csv`, `tools/balance/tiersim/tiers_draft1.json` |
 
 **The rule:** when a number moves into the sheet, its other homes are removed or read the sheet's value. My pages then point to the sheet and are only history.
 
 ## Order of work, after his yes
 
-1. I build the sheet with the eight groups and fill in today's numbers.
+1. I build the sheet with the eight groups and fill in today's numbers, also where a newer number is approved. A log starts at about 50 minutes. Approved numbers that are not in the game yet stand beside them in their own column.
 2. A coder loads **one** number, machine health, from the sheet to Play. This proves the road.
 3. The other groups move over, one at a time. After each, a check shows the game plays with the same numbers as before.
-4. Only then does he start to change them.
-
-**One thing I need settled while filling it in:** tier 1 machine health is 40 in the table of 19 December and 20 in the raid he liked. I would use 20.
+4. Only then do the approved numbers go in, such as 7 minutes for a log. After that he changes what he likes.
 
 ## Questions for the director
 
 1. **Google Sheet, private, with one download and one button?** My pick: yes.
 2. **Is this first list right (section 1)?** My pick: yes, and nothing more until he has changed one number and seen it in Play.
+3. **Machine health on tier 1: 20 or 40?** The table he agreed on 19 December starts at 40. The raid he liked has 20. My pick: 20, because that is the raid he played.

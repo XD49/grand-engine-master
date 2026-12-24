@@ -40,7 +40,7 @@ for i,r in enumerate(rows):
     for j,v in enumerate(r):
         C(x,y,w0 if j==0 else cw,v,HEAD if i==0 or j==0 else PAPER if j==1 else (205,210,214),i==0 or j==0,25); x+=w0 if j==0 else cw
     y+=46
-y=P(40,y+12,"Only tier 1 goes to the game now. The table already shows something: the two growth numbers nearly cancel. A machine takes 2 or 3 body hits on every tier.",27,1000,DIM)+36
+y=P(40,y+12,"Only tier 1 goes to the game now. The table already shows something: the two growth numbers nearly cancel. A machine takes 2 or 3 body hits on every tier. Health 20 is not settled, see question 3. Tiers 7 and 8 are my own stretch.",27,1000,DIM)+36
 H1("What goes in first")
 for a,t,add in (("World","day, night, wind",1),("Cold","clothes, air, warmth",0),("Fire","how long a log burns",0),("Guns","damage, magazines in a pack slot",0),("Finds","magazines in a case, clothes recipe",1),("Enemies","health, bite",0),("Raid","nine waves",0),("Sleeper","thaw time",0),("Tiers","growth, 1 to 8",1)):
     R(40,y,250,y+44,GRN if not add else COLD,8); T(56,y+4,a,26,DK,True); T(272,y+4,t,27); y+=52
@@ -58,7 +58,7 @@ for x,t,c,pro,con in ((40,"Google Sheet, my pick",GRN,("Home, office and phone",
     for s in pro: T(x+20,q,"+",28,GRN,True); T(x+50,q,s,26); q+=44
     for s in con: T(x+22,q,"\u2013",28,RED,True); T(x+50,q,s,26); q+=44
 y=yy+316; y=P(40,y,"The sheet stays private.",27,1000,DIM)+36
-H1("Two questions")
-for i,t in enumerate(("A private Google Sheet, with one download and one button? My pick: yes.","Is the first list right? My pick: yes, and nothing more until you have changed one number and seen it in Play.")):
+H1("Three questions")
+for i,t in enumerate(("A private Google Sheet, with one download and one button? My pick: yes.","Is the first list right? My pick: yes, and nothing more until you have changed one number and seen it in Play.","Machine health on tier 1: 20 or 40? Your table of 19 December starts at 40, the raid you liked has 20. My pick: 20.")):
     T(40,y,f"{i+1}.",30,WARM,True); y=P(84,y,t,30,950)+12
 im=im.crop((0,0,W*S,int((y+24)*S))); im.resize((W,int(y+24)),Image.LANCZOS).save("SYS-SHEET-PLAN-1_sheet.png"); print(y)
