@@ -33,7 +33,7 @@
     },
     {
       "dept": "level",
-      "doing": "LD-MARK-1 version 2 (77df54e04, replaces 4c84a5017) and LD-ABOVE-1 (f70f5f4ce, two stops above the cliff) done. Both with the Checker. Queue empty",
+      "doing": "LD-MARK-2 (5df39cfa9, crash places on seeds 1-12) and LD-CLIFF-TEST-2 (be5558a7c, test stretch with 15 degree turns) done. Both with the Checker. LD-ABOVE-1 passed. Queue empty",
       "waiting": "Director: closed cliff line or open foot; a slow blinking lamp on a mast for the first way up (LD-MARK-1); the first trip by the marked way straight to the wreck (LD-ABOVE-1)",
       "blocked": ""
     },

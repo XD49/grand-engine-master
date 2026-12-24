@@ -161,3 +161,12 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Open conflict: SYS-WRECK-2 version 5 puts the flight suit at the last gate. The marked way does not pass it. My pick: move the suit to the marked way. The cold on my way is not counted, that is for Systems.
 - SYS-WRECK-2 version 5 asks the Level Designer, through the Lead: a lower way on seed 2, a shorter one on seed 1, and the torn wing seen from the gate. The marked way may answer the first two. The third is not started.
 - Queue empty. Not verified in the game: all sight lines and walking times.
+
+## 2026-12-24 LD-MARK-2 and LD-CLIFF-TEST-2
+- LD-MARK-2 (5df39cfa9): the crash is chosen by the mast. Today's crash rules leave no place on seeds 2, 10, 11, 12. A little wider leaves only seed 11 without. Seed 2 passes on paper, but the walk to the Watcher grows from 30 to 41-44 min. My proposal: also at most 45 min in all.
+- To repeat: spots.diff.txt (generator lines), mark2.py (13 min on 8 cores), mark2_read.py, mark2_draw.py in tools/level/ld_gen8.
+- LD-CLIFF-TEST-2 (be5558a7c) replaces LD-CLIFF-TEST-1, whose ground had an opening at the step piece. Always run holes.py after a change to the ground or the pieces: thin rock needs the jump 0.7 m further back.
+- Piece turns now differ (194 and 179). Read them from pieces.csv.
+- LD-ABOVE-1 version 2 (cc37b1a1c) passed with notes. LD-ABOVE-2 is in the Lead's queue, not sent yet.
+- Open for the director: closed cliff line or open slope (my pick closed), lamp on a mast (yes), build the test stretch first (yes).
+- Queue empty. Nothing was checked in the game.
