@@ -1,6 +1,7 @@
 # blender -b --factory-startup -P render_band.py -- <out> <picture ...>      the v02 stills on the v03 band, and pictures on the paths. Blender, not the game
 import os, sys; H3 = os.path.dirname(os.path.abspath(__file__)); P2 = H3+"/../v02"; s = open(P2+"/render_band.py", encoding="utf-8").read(); s, tail = s.split('if __name__ == "__main__":')
 for a, b in (('HBAND = os.path.dirname(os.path.abspath(__file__))', 'HBAND = H3'), ('HBAND+"/Lumps_v02.blend"', 'P2+"/Lumps_v02.blend"'), ('else ""; M = Matrix', 'else o["mesh"]; M = Matrix')): assert s.count(a) == 1, a; s = s.replace(a, b)
+s = s.replace('LP = {o.name: o for o in b.objects}', 'LP = {o.name: o for o in b.objects}\nwith bpy.data.libraries.load(HBAND+"/PathRocks.blend") as (a, b): b.objects = [n for n in a.objects if n.startswith("Rock_")]\nLP.update({o.name: o for o in b.objects})')
 exec(s); PA = np.load(H3+"/paths.npy"); VIEW["wide"] = ((95, 300, 0), (225, 100, 112), 74, (118, 283, .5)); VIEW["path"] = ((250, 205, 0), (250, 100, 108), 62, (244, 193, .4))
 def foot(i, f, up=0.): L = PA[PA[:, 2] == i]; k = int(len(L)*f); return L[k, 0], L[k, 1]
 if __name__ == "__main__":

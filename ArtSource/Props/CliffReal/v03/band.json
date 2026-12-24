@@ -228,18 +228,6 @@
 "kind": "giant"
 },
 {
-"lump": "Tower",
-"x": 200.01,
-"y": 132.1,
-"z": 92.96,
-"turn": 2.219,
-"size": 0.55,
-"down": 0.86,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Low",
 "x": 202.97,
 "y": 137.51,
@@ -276,18 +264,6 @@
 "kind": "path"
 },
 {
-"lump": "Tower",
-"x": 214.12,
-"y": 113.1,
-"z": 105.27,
-"turn": 3.003,
-"size": 1.15,
-"down": -0.75,
-"south": true,
-"mesh": "",
-"kind": "path"
-},
-{
 "lump": "Knob",
 "x": 217.81,
 "y": 121.03,
@@ -295,18 +271,6 @@
 "turn": 2.979,
 "size": 0.32,
 "down": -0.47,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Fin",
-"x": 222.28,
-"y": 105.65,
-"z": 108.33,
-"turn": 3.167,
-"size": 0.7,
-"down": 0.19,
 "south": true,
 "mesh": "_Mid",
 "kind": "path"
@@ -384,18 +348,6 @@
 "kind": "path"
 },
 {
-"lump": "Step",
-"x": 247.1,
-"y": 88.17,
-"z": 118.62,
-"turn": 2.992,
-"size": 0.55,
-"down": 0.45,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Low",
 "x": 248.91,
 "y": 95.59,
@@ -408,18 +360,6 @@
 "kind": "path"
 },
 {
-"lump": "Fin",
-"x": 250.1,
-"y": 86.06,
-"z": 120.56,
-"turn": 3.314,
-"size": 0.7,
-"down": 0.13,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Knob",
 "x": 252.22,
 "y": 95.44,
@@ -427,18 +367,6 @@
 "turn": 2.574,
 "size": 0.53,
 "down": -0.97,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Fin",
-"x": 253.84,
-"y": 82.63,
-"z": 125.73,
-"turn": 3.008,
-"size": 0.7,
-"down": -2.12,
 "south": true,
 "mesh": "_Mid",
 "kind": "path"
@@ -468,18 +396,6 @@
 "kind": "path"
 },
 {
-"lump": "Tower",
-"x": 265.55,
-"y": 79.33,
-"z": 124.89,
-"turn": 2.966,
-"size": 0.55,
-"down": -0.23,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Knob",
 "x": 266.6,
 "y": 87.12,
@@ -487,30 +403,6 @@
 "turn": 2.71,
 "size": 0.49,
 "down": -1.01,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Tower",
-"x": 269.67,
-"y": 77.31,
-"z": 125.19,
-"turn": 3.302,
-"size": 0.4,
-"down": 1.0,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Knob",
-"x": 273.36,
-"y": 74.71,
-"z": 129.02,
-"turn": 3.539,
-"size": 0.7,
-"down": -0.55,
 "south": true,
 "mesh": "_Mid",
 "kind": "path"
@@ -528,42 +420,6 @@
 "kind": "path"
 },
 {
-"lump": "Tower",
-"x": 276.25,
-"y": 74.12,
-"z": 128.95,
-"turn": 2.856,
-"size": 0.9,
-"down": -0.01,
-"south": true,
-"mesh": "",
-"kind": "path"
-},
-{
-"lump": "Corner",
-"x": 286.69,
-"y": 70.17,
-"z": 134.68,
-"turn": -2.661,
-"size": 0.9,
-"down": -1.21,
-"south": true,
-"mesh": "",
-"kind": "path"
-},
-{
-"lump": "Step",
-"x": 291.93,
-"y": 68.53,
-"z": 134.69,
-"turn": -2.633,
-"size": 0.4,
-"down": 1.33,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Low",
 "x": 295.03,
 "y": 75.25,
@@ -576,30 +432,6 @@
 "kind": "path"
 },
 {
-"lump": "Fin",
-"x": 302.15,
-"y": 69.11,
-"z": 136.79,
-"turn": -3.327,
-"size": 0.7,
-"down": 1.56,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Step",
-"x": 308.94,
-"y": 66.93,
-"z": 142.69,
-"turn": -2.697,
-"size": 0.55,
-"down": -0.11,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Step",
 "x": 311.49,
 "y": 74.55,
@@ -607,18 +439,6 @@
 "turn": -3.408,
 "size": 0.28,
 "down": 1.25,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Low",
-"x": 316.97,
-"y": 68.79,
-"z": 144.73,
-"turn": -2.921,
-"size": 0.7,
-"down": -0.79,
 "south": true,
 "mesh": "_Mid",
 "kind": "path"
@@ -637,48 +457,12 @@
 },
 {
 "lump": "Knob",
-"x": 328.27,
-"y": 69.62,
-"z": 149.56,
-"turn": -2.695,
-"size": 0.7,
-"down": -1.25,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Knob",
 "x": 324.25,
 "y": 76.78,
 "z": 139.82,
 "turn": -3.231,
 "size": 0.5,
 "down": -0.1,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Corner",
-"x": 332.95,
-"y": 70.12,
-"z": 150.93,
-"turn": -2.557,
-"size": 0.55,
-"down": -0.62,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Step",
-"x": 339.41,
-"y": 70.63,
-"z": 153.34,
-"turn": -2.469,
-"size": 0.55,
-"down": 0.08,
 "south": true,
 "mesh": "_Mid",
 "kind": "path"
@@ -708,18 +492,6 @@
 "kind": "path"
 },
 {
-"lump": "Step",
-"x": 364.85,
-"y": 76.92,
-"z": 162.41,
-"turn": -2.664,
-"size": 0.55,
-"down": -0.54,
-"south": false,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Knob",
 "x": 360.56,
 "y": 84.3,
@@ -744,18 +516,6 @@
 "kind": "path"
 },
 {
-"lump": "Fin",
-"x": 371.26,
-"y": 78.73,
-"z": 162.71,
-"turn": -2.702,
-"size": 0.4,
-"down": 0.39,
-"south": false,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Knob",
 "x": 367.42,
 "y": 85.72,
@@ -768,18 +528,6 @@
 "kind": "path"
 },
 {
-"lump": "Step",
-"x": 373.96,
-"y": 77.64,
-"z": 164.68,
-"turn": -2.694,
-"size": 0.7,
-"down": 0.13,
-"south": false,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Low",
 "x": 369.94,
 "y": 85.01,
@@ -788,18 +536,6 @@
 "size": 0.31,
 "down": -0.43,
 "south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Fin",
-"x": 376.72,
-"y": 77.35,
-"z": 162.92,
-"turn": -2.431,
-"size": 0.7,
-"down": 2.95,
-"south": false,
 "mesh": "_Mid",
 "kind": "path"
 },
@@ -825,42 +561,6 @@
 "down": 0.02,
 "south": false,
 "mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Low",
-"x": 388.56,
-"y": 77.71,
-"z": 167.02,
-"turn": -2.645,
-"size": 0.55,
-"down": 1.18,
-"south": false,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Low",
-"x": 163.39,
-"y": 147.12,
-"z": 102.45,
-"turn": 2.685,
-"size": 1.15,
-"down": -0.42,
-"south": false,
-"mesh": "",
-"kind": "path"
-},
-{
-"lump": "Tower",
-"x": 162.35,
-"y": 148.44,
-"z": 99.77,
-"turn": 2.838,
-"size": 1.15,
-"down": 1.5,
-"south": false,
-"mesh": "",
 "kind": "path"
 },
 {
@@ -897,30 +597,6 @@
 "down": 1.06,
 "south": false,
 "mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Step",
-"x": 147.25,
-"y": 138.67,
-"z": 106.78,
-"turn": -2.722,
-"size": 0.55,
-"down": 1.14,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Step",
-"x": 146.87,
-"y": 135.62,
-"z": 106.98,
-"turn": -2.293,
-"size": 1.15,
-"down": 3.48,
-"south": true,
-"mesh": "",
 "kind": "path"
 },
 {
@@ -972,18 +648,6 @@
 "kind": "path"
 },
 {
-"lump": "Knob",
-"x": 136.5,
-"y": 123.84,
-"z": 111.92,
-"turn": -2.386,
-"size": 0.4,
-"down": 0.96,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Step",
 "x": 131.01,
 "y": 128.75,
@@ -991,18 +655,6 @@
 "turn": -2.297,
 "size": 0.38,
 "down": -1.36,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Fin",
-"x": 133.77,
-"y": 118.52,
-"z": 114.98,
-"turn": -2.394,
-"size": 0.55,
-"down": 0.06,
 "south": true,
 "mesh": "_Mid",
 "kind": "path"
@@ -1020,18 +672,6 @@
 "kind": "path"
 },
 {
-"lump": "Corner",
-"x": 134.2,
-"y": 114.26,
-"z": 118.44,
-"turn": -2.607,
-"size": 0.7,
-"down": 1.28,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Step",
 "x": 133.67,
 "y": 108.84,
@@ -1039,18 +679,6 @@
 "turn": -2.17,
 "size": 0.9,
 "down": -2.01,
-"south": true,
-"mesh": "",
-"kind": "path"
-},
-{
-"lump": "Corner",
-"x": 127.12,
-"y": 104.14,
-"z": 123.4,
-"turn": -2.158,
-"size": 0.9,
-"down": -1.26,
 "south": true,
 "mesh": "",
 "kind": "path"
@@ -1068,18 +696,6 @@
 "kind": "path"
 },
 {
-"lump": "Step",
-"x": 123.7,
-"y": 96.51,
-"z": 126.23,
-"turn": -2.502,
-"size": 0.7,
-"down": 0.1,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Knob",
 "x": 117.18,
 "y": 102.94,
@@ -1089,18 +705,6 @@
 "down": -1.4,
 "south": true,
 "mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Tower",
-"x": 120.77,
-"y": 93.91,
-"z": 126.2,
-"turn": -2.506,
-"size": 0.9,
-"down": -0.34,
-"south": true,
-"mesh": "",
 "kind": "path"
 },
 {
@@ -1135,18 +739,6 @@
 "turn": -1.822,
 "size": 0.31,
 "down": 0.07,
-"south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Step",
-"x": 113.98,
-"y": 83.01,
-"z": 128.62,
-"turn": -2.289,
-"size": 0.4,
-"down": 0.6,
 "south": true,
 "mesh": "_Mid",
 "kind": "path"
@@ -1200,18 +792,6 @@
 "kind": "path"
 },
 {
-"lump": "Step",
-"x": 109.57,
-"y": 73.61,
-"z": 130.68,
-"turn": -1.925,
-"size": 0.4,
-"down": 0.48,
-"south": false,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Knob",
 "x": 103.87,
 "y": 77.22,
@@ -1224,18 +804,6 @@
 "kind": "path"
 },
 {
-"lump": "Tower",
-"x": 109.43,
-"y": 71.72,
-"z": 130.84,
-"turn": -2.076,
-"size": 0.4,
-"down": 0.89,
-"south": false,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
 "lump": "Knob",
 "x": 102.87,
 "y": 75.19,
@@ -1244,18 +812,6 @@
 "size": 0.35,
 "down": -0.62,
 "south": true,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Low",
-"x": 112.89,
-"y": 67.57,
-"z": 134.7,
-"turn": -1.356,
-"size": 0.7,
-"down": 0.35,
-"south": false,
 "mesh": "_Mid",
 "kind": "path"
 },
@@ -1273,36 +829,12 @@
 },
 {
 "lump": "Knob",
-"x": 110.36,
-"y": 66.17,
-"z": 132.49,
-"turn": -1.857,
-"size": 0.9,
-"down": 0.79,
-"south": false,
-"mesh": "",
-"kind": "path"
-},
-{
-"lump": "Knob",
 "x": 101.36,
 "y": 67.33,
 "z": 125.6,
 "turn": -0.935,
 "size": 0.45,
 "down": 1.14,
-"south": false,
-"mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Tower",
-"x": 111.29,
-"y": 62.14,
-"z": 132.89,
-"turn": -1.382,
-"size": 0.4,
-"down": 0.81,
 "south": false,
 "mesh": "_Mid",
 "kind": "path"
@@ -1317,18 +849,6 @@
 "down": -0.02,
 "south": false,
 "mesh": "_Mid",
-"kind": "path"
-},
-{
-"lump": "Fin",
-"x": 114.05,
-"y": 61.34,
-"z": 132.93,
-"turn": -1.158,
-"size": 1.15,
-"down": 2.47,
-"south": false,
-"mesh": "",
 "kind": "path"
 },
 {
@@ -2796,18 +2316,6 @@
 "kind": "middle"
 },
 {
-"lump": "Fin",
-"x": 191.26,
-"y": 141.39,
-"z": 89.22,
-"turn": 2.005,
-"size": 1.15,
-"down": 1.92,
-"south": false,
-"mesh": "",
-"kind": "middle"
-},
-{
 "lump": "Tower",
 "x": 168.8,
 "y": 133.77,
@@ -2852,18 +2360,6 @@
 "size": 0.91,
 "down": 4.93,
 "south": true,
-"mesh": "",
-"kind": "middle"
-},
-{
-"lump": "Fin",
-"x": 181.14,
-"y": 147.89,
-"z": 94.56,
-"turn": 2.453,
-"size": 1.03,
-"down": -2.12,
-"south": false,
 "mesh": "",
 "kind": "middle"
 },
@@ -4087,18 +3583,6 @@
 "turn": 2.163,
 "size": 0.28,
 "down": -0.54,
-"south": true,
-"mesh": "_Mid",
-"kind": "small"
-},
-{
-"lump": "Corner",
-"x": 138.7,
-"y": 121.92,
-"z": 117.53,
-"turn": -2.145,
-"size": 0.2,
-"down": -0.67,
 "south": true,
 "mesh": "_Mid",
 "kind": "small"
@@ -5928,30 +5412,6 @@
 "kind": "small"
 },
 {
-"lump": "Fin",
-"x": 169.15,
-"y": 148.52,
-"z": 96.55,
-"turn": 3.518,
-"size": 0.33,
-"down": 2.07,
-"south": false,
-"mesh": "_Mid",
-"kind": "small"
-},
-{
-"lump": "Knob",
-"x": 150.48,
-"y": 144.35,
-"z": 104.26,
-"turn": -2.951,
-"size": 0.41,
-"down": 0.1,
-"south": true,
-"mesh": "_Mid",
-"kind": "small"
-},
-{
 "lump": "Knob",
 "x": 145.64,
 "y": 154.51,
@@ -6154,5 +5614,365 @@
 "south": false,
 "mesh": "_Mid",
 "kind": "small"
+},
+{
+"lump": "PathLow",
+"x": 200.42,
+"y": 131.38,
+"z": 92.18,
+"turn": 2.394,
+"size": 1.04,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 211.31,
+"y": 118.94,
+"z": 97.67,
+"turn": 2.322,
+"size": 1.13,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLow",
+"x": 220.43,
+"y": 109.47,
+"z": 102.37,
+"turn": 2.246,
+"size": 1.06,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 227.24,
+"y": 103.38,
+"z": 105.66,
+"turn": 2.448,
+"size": 1.06,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLow",
+"x": 234.15,
+"y": 98.19,
+"z": 108.9,
+"turn": 2.58,
+"size": 0.78,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 241.55,
+"y": 92.82,
+"z": 112.08,
+"turn": 2.414,
+"size": 1.19,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLow",
+"x": 251.04,
+"y": 87.02,
+"z": 116.06,
+"turn": 2.526,
+"size": 1.23,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathTall",
+"x": 257.19,
+"y": 83.54,
+"z": 118.68,
+"turn": 2.601,
+"size": 1.05,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 267.98,
+"y": 78.06,
+"z": 122.9,
+"turn": 2.617,
+"size": 1.2,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLow",
+"x": 276.83,
+"y": 74.14,
+"z": 126.42,
+"turn": 2.85,
+"size": 1.18,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 285.64,
+"y": 71.29,
+"z": 129.93,
+"turn": 2.85,
+"size": 1.02,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathTall",
+"x": 296.28,
+"y": 69.38,
+"z": 133.94,
+"turn": 3.0,
+"size": 1.08,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLow",
+"x": 311.53,
+"y": 68.52,
+"z": 139.5,
+"turn": -3.169,
+"size": 1.08,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 323.72,
+"y": 69.22,
+"z": 143.96,
+"turn": -2.991,
+"size": 0.97,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLow",
+"x": 331.29,
+"y": 70.41,
+"z": 146.66,
+"turn": -2.919,
+"size": 1.19,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 341.74,
+"y": 72.49,
+"z": 150.48,
+"turn": -2.852,
+"size": 1.21,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLow",
+"x": 357.67,
+"y": 76.56,
+"z": 156.17,
+"turn": -2.883,
+"size": 1.13,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 366.86,
+"y": 78.24,
+"z": 159.24,
+"turn": -2.997,
+"size": 1.12,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLow",
+"x": 375.59,
+"y": 79.5,
+"z": 162.21,
+"turn": -3.1,
+"size": 0.92,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 160.35,
+"y": 150.07,
+"z": 98.08,
+"turn": -2.949,
+"size": 1.14,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathTall",
+"x": 147.69,
+"y": 142.27,
+"z": 102.33,
+"turn": -2.302,
+"size": 0.92,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLow",
+"x": 143.79,
+"y": 137.41,
+"z": 104.07,
+"turn": -2.213,
+"size": 1.08,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 139.8,
+"y": 130.67,
+"z": 106.6,
+"turn": -2.044,
+"size": 0.9,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathTall",
+"x": 133.91,
+"y": 119.75,
+"z": 110.55,
+"turn": -1.963,
+"size": 1.11,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 128.92,
+"y": 109.9,
+"z": 114.38,
+"turn": -2.059,
+"size": 1.17,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLow",
+"x": 123.81,
+"y": 100.64,
+"z": 118.2,
+"turn": -2.121,
+"size": 1.06,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 119.0,
+"y": 92.98,
+"z": 121.44,
+"turn": -2.128,
+"size": 1.03,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathTall",
+"x": 114.28,
+"y": 84.81,
+"z": 124.64,
+"turn": -2.194,
+"size": 1.09,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLow",
+"x": 111.32,
+"y": 79.24,
+"z": 126.66,
+"turn": -2.045,
+"size": 1.03,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
+},
+{
+"lump": "PathLong",
+"x": 108.85,
+"y": 72.21,
+"z": 128.84,
+"turn": -1.763,
+"size": 0.88,
+"down": 0,
+"south": true,
+"mesh": "",
+"kind": "wall"
 }
 ]

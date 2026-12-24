@@ -1,7 +1,7 @@
 # python band.py [seed]     ART-CLIFF-REAL-3: the same eight lumps as v02, laid as a composition: a few giants, middle ones leaning on them, many small ones spilling down, and two snow paths through the band.
 # Writes band.json (lump, place, turn, size, mesh) and heap.npy (what the land must add or take away, 0.5 m a point: heaped snow, fans and the benches of the paths). Reads the lumps' edges from ../v02/rims.json
 import json, math, os, random, sys, numpy as np; from scipy import ndimage as nd; from scipy.spatial import cKDTree
-H = os.path.dirname(os.path.abspath(__file__)); LD = H+"/../../../../reports/level/ld-cliff-patch-1/"; J = json.load(open(LD+"patch.json")); R = json.load(open(H+"/../v02/rims.json")); SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 5; r = random.Random(SEED); S = .5
+H = os.path.dirname(os.path.abspath(__file__)); LD = H+"/../../../../reports/level/ld-cliff-patch-1/"; J = json.load(open(LD+"patch.json")); R = json.load(open(H+"/../v02/rims.json")); R.update(json.load(open(H+"/rims_path.json"))); SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 5; r = random.Random(SEED); S = .5
 h = np.load(LD+"patch_height.npy").astype(float); sm = nd.gaussian_filter(h, 12); gy, gx = np.gradient(nd.gaussian_filter(h, 6), S); st = np.degrees(np.arctan(np.hypot(*np.gradient(h, S)))); lab, _ = nd.label(st > 42); SOUTH = lab == lab[200, 500]; ridge = -nd.gaussian_laplace(h, 16); ridge /= ridge.std(); Y, X = np.mgrid[0:801, 0:801]*S
 at = lambda a, x, y: nd.map_coordinates(a, [np.atleast_1d(np.asarray(y, float)/S), np.atleast_1d(np.asarray(x, float)/S)], order=1, mode="nearest"); on = lambda a, x, y: a[min(800, max(0, int(y/S))), min(800, max(0, int(x/S)))]
 def up(x, y): g = np.array([at(gx, x, y)[0], at(gy, x, y)[0]]); s = np.hypot(*g)+1e-9; return g/s, s
@@ -87,8 +87,30 @@ for x, y, n0, k0 in GI+ME:
     for _ in range(int((16 if k0 > 1.6 else 4)*r.uniform(.5, 1.6))):
         g, _s = up(x, y); t = np.array([-g[1], g[0]]); q = np.array([x, y])+t*r.gauss(0, .42)*W-g*(r.expovariate(1/(3.5+4*k0))-1.); k = min(.7, .16+r.expovariate(1/.16))
         if 5 < q[0] < 395 and 5 < q[1] < 395: tryput(r.choice(("Knob", "Low", "Knob", "Fin", "Step", "Corner")), *q, k, r.gauss(0, 32), .5, .4, .5, 27, "small")
+# ---- 6. beside the paths: a lump whose foot stood on the slope just over the path showed that foot as hanging points. Those lumps go (never a giant, never one at a find), and rocks with a level foot stand on the path's flat instead
+r2 = random.Random(SEED+100); FOOT = np.zeros(h.shape); gone = []; KEEP = np.zeros(h.shape, bool)
+def wp(o):
+    q = max(1, math.ceil(o["size"]*2)); u = (np.arange(q)+.5)/q-.5; P = (np.array(R[o["lump"]]["plan"], float)[:, None, None, :]+np.stack(np.meshgrid(u, u), -1)[None]).reshape(-1, 2)*o["size"]; c, s = math.cos(o["turn"]), math.sin(o["turn"]); return o["x"]+P[:, 0]*c-P[:, 1]*s, o["y"]+P[:, 0]*s+P[:, 1]*c
+for o in OUT:
+    x, y = wp(o); i, j = (y/S).astype(int), (x/S).astype(int); over_ = h[i, j] > PZ[i, j]
+    if o["kind"] not in ("giant", "find") and over_.mean() > .5 and D[i, j].min() < 5.5: gone.append(o)
+OUT[:] = [o for o in OUT if not any(o is q for q in gone)]; new = 0
+BIG[:] = SMALL[:] = False; KM[:] = 0
+for o in OUT: x, y = wp(o); i, j = (y/S).astype(int), (x/S).astype(int); (BIG if o["size"] > .7 else SMALL)[i, j] = True; KM[i, j] = np.maximum(KM[i, j], o["size"]); KEEP[i, j] |= o["kind"] in ("giant", "find")
+KEEP = nd.binary_dilation(KEEP, iterations=5)
+for L in PATH:
+    s_ = 5.; last = None; z = nd.gaussian_filter1d(at(h, L[:, 0], L[:, 1]), 8, mode="nearest")
+    while True:
+        n = r2.choice([q for q in ("PathLong", "PathTall", "PathLow", "PathLong") if q != last]); k = r2.uniform(.75, 1.25); half = R[n]["w"]*k/2; i = int((s_+half)/S)
+        if i+int(half/S) >= len(L)-4: break
+        t = L[min(i+4, len(L)-1)]-L[i-4]; t /= np.hypot(*t); g, _ = up(*L[i]); m = np.array([-t[1], t[0]]); m = m if m @ g > 0 else -m; e = 2.15+r2.uniform(0, .3); x, y = L[i]+m*e
+        if at(h, *(L[i]+m*7))[0]-z[i] > 3.2:                                 # only where the hill does stand over the path
+            a = math.atan2(-m[0], m[1])+math.radians(r2.gauss(0, 4)); o = dict(lump=n, x=round(x, 2), y=round(y, 2), z=round(float(z[i])-.4*k, 2), turn=round(a, 3), size=round(k, 2), down=0, south=True, mesh="", kind="wall"); OUT.append(o); new += 1; last = n
+            u = (X-x)*t[0]+(Y-y)*t[1]; v = (X-x)*m[0]+(Y-y)*m[1]; FOOT = np.maximum(FOOT, np.clip((half-.2-np.abs(u))/1., 0, 1)*np.clip((1.3-v)/.8, 0, 1)*(v > -3)*(D < 5))
+        s_ += 2*half*r2.uniform(.86, 1.)+(r2.uniform(2.5, 8) if r2.random() < .4 else 0)
+FOOT[KEEP] = 0; print("BESIDE THE PATHS", len(gone), "lumps with a foot on the slope taken away,", new, "rocks with a level foot put in")
 # the snow drifts higher and wider against a bigger rock, so its foot is buried and not seen as hanging points
-dB, (iB, jB) = nd.distance_transform_edt(~BIG, return_indices=True); KS = nd.gaussian_filter(KM[iB, jB], 3); A = (.25+1.15*KS)*np.exp(-(dB*S/(1.6+2.*KS))**2)*np.clip(1.05+.35*fine, .45, 1.8); B = .3*np.exp(-(nd.distance_transform_edt(~SMALL)*S/.9)**2); HEAP = nd.gaussian_filter(np.maximum(np.maximum(A, B)+FAN*(1+.12*fine), 0), 1.6); FIN = bench(h+HEAP); np.save(H+"/heap.npy", (FIN-h).astype("f2")); np.save(H+"/paths.npy", np.concatenate([np.c_[L, np.full(len(L), i)] for i, L in enumerate(PATH)]))
+dB, (iB, jB) = nd.distance_transform_edt(~BIG, return_indices=True); KS = nd.gaussian_filter(KM[iB, jB], 3); A = (.25+1.15*KS)*np.exp(-(dB*S/(1.6+2.*KS))**2)*np.clip(1.05+.35*fine, .45, 1.8); B = .3*np.exp(-(nd.distance_transform_edt(~SMALL)*S/.9)**2); HEAP = nd.gaussian_filter(np.maximum(np.maximum(A, B)+FAN*(1+.12*fine), 0), 1.6); FIN = bench(h+HEAP); FIN = np.where(h > PZ, FIN*(1-FOOT)+PZ*FOOT, FIN); np.save(H+"/heap.npy", (FIN-h).astype("f2")); np.save(H+"/paths.npy", np.concatenate([np.c_[L, np.full(len(L), i)] for i, L in enumerate(PATH)]))
 for i, L in enumerate(PATH):
     z = at(FIN, L[:, 0], L[:, 1]); al = np.degrees(np.arctan(np.abs(np.diff(nd.uniform_filter1d(z, 5)))/S)); n = np.gradient(L, axis=0); n = np.c_[-n[:, 1], n[:, 0]]/np.hypot(*n.T)[:, None]; cr = np.degrees(np.arctan(np.abs(at(FIN, *(L+n*1.2).T)-at(FIN, *(L-n*1.2).T))/2.4)); print("PATH", i+1, "steepest along %.0f deg, half %.0f, worst tilt sideways %.0f deg, half %.0f" % (al.max(), np.median(al), cr.max(), np.median(cr)))
 print("CUT deepest %.1f m, fill highest %.1f m" % ((FIN-h).min(), (FIN-h)[D < 4].max()))

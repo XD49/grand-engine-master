@@ -1,9 +1,11 @@
 # blender -b --factory-startup -P check.py      walks both paths and looks under every rock.
 # Path: every 0.5 m, over 1.2 m of width, is there rock within 2.2 m over the snow, how steep is the step, how wide is the flat floor?   Rock: does the open lower edge of any rock show over the snow?
 import bpy, os, json, math, numpy as np; from mathutils import Vector as V, Matrix; from mathutils.bvhtree import BVHTree
-H = os.path.dirname(os.path.abspath(__file__)); h = np.load(H+"/../../../../reports/level/ld-cliff-patch-1/patch_height.npy")+np.load(H+"/heap.npy"); B = json.load(open(H+"/band.json")); P = np.load(H+"/paths.npy"); RI = json.load(open(H+"/../v02/rims.json"))
+H = os.path.dirname(os.path.abspath(__file__)); h = np.load(H+"/../../../../reports/level/ld-cliff-patch-1/patch_height.npy")+np.load(H+"/heap.npy"); B = json.load(open(H+"/band.json")); P = np.load(H+"/paths.npy"); RI = json.load(open(H+"/../v02/rims.json")); RI.update(json.load(open(H+"/rims_path.json")))
 with bpy.data.libraries.load(H+"/../v02/Lumps_v02.blend") as (a, b): b.objects = [n for n in a.objects if n.startswith("Rock_") and not n.endswith("_Far")]
-D = {o.name: ([v.co.copy() for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) for o in b.objects}
+LO_ = list(b.objects)
+with bpy.data.libraries.load(H+"/PathRocks.blend") as (a, b): b.objects = [n for n in a.objects if n.startswith("Rock_") and not n.endswith("_Far")]
+D = {o.name: ([v.co.copy() for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) for o in LO_+list(b.objects)}
 def hh(x, y): u, v = x/.5, y/.5; i, j = min(max(int(v), 0), 799), min(max(int(u), 0), 799); p, q = u-j, v-i; return float((h[i, j]*(1-p)+h[i, j+1]*p)*(1-q)+(h[i+1, j]*(1-p)+h[i+1, j+1]*p)*q)
 vs, fs, bad = [], [], []
 for o in B:
@@ -26,4 +28,4 @@ for k in (0, 1):
                 if abs(hh(*q)-z[i]) > .25*max(1, m*.1) or T.ray_cast(V((*q, hh(*q)-.3)), V((0, 0, 1)), 2.4)[0]: break
                 w[s] = m*.1
         wide.append(sum(w))
-    print("PATH", k+1, "%.0f m, climbs %.0f m," % (len(L)*.5, z[-1]-z[0]), "rock in the way at", blocked, "steepest over 1 m %.0f deg" % max(math.degrees(math.atan(abs(z[i+2]-z[i]))) for i in range(len(z)-2)), "floor narrowest %.1f, half %.1f m wide" % (min(wide), np.median(wide)), "rocks within 4 m:", sum(o["kind"] == "path" and min(np.hypot(*(L-[o["x"], o["y"]]).T)) < 6 for o in B))
+    print("PATH", k+1, "%.0f m, climbs %.0f m," % (len(L)*.5, z[-1]-z[0]), "rock in the way at", blocked, "steepest over 1 m %.0f deg" % max(math.degrees(math.atan(abs(z[i+2]-z[i]))) for i in range(len(z)-2)), "floor narrowest %.1f, half %.1f m wide" % (min(wide), np.median(wide)), "rocks within 4 m:", sum(o["kind"] in ("path", "wall") and min(np.hypot(*(L-[o["x"], o["y"]]).T)) < 6 for o in B))
