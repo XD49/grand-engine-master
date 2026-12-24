@@ -1,27 +1,35 @@
 # UI-MAP-3: warm ground on the map, and machines as dots
 
-**All of this is a proposal.** The tube itself is the approved one from [UI-MAP-2](../ui-map-2/UI-MAP-2.md). I changed nothing in it.
+**Version 2, 25 Dec.** The director said yes to machines as dots. He asked for warmth like a thermal camera over the whole ground. The thermal picture is a proposal. The tube is the approved one from [UI-MAP-2](../ui-map-2/UI-MAP-2.md), unchanged.
 
-![How warm the ground is](1_warmth.png)
+![Warmth like a thermal camera](4_thermal.png)
 
-## 1. How warm the ground is
+## 1. Warmth like a thermal camera
 
 ### Cons first
 - **Not in the game today:** the whole map tube, this warm picture, and the click that turns it over.
-- **On a calm day the low ground is all the same.** With clothes he is not cold there. The picture then tells him only about hills and fires.
-- **A small fire keeps him warm to about 6 m by day.** In the open, in the deep night wind, it is 1.5 m at most. On a map of 80 m that is a small spot.
-- Deep in the night everything is hatched but the warm places. That is true, but it is one simple message for a whole picture.
-- He loses the wrecks and the metal while he looks at it.
+- **The blues only compare.** Dark blue is colder than the rest of this ground. It does not say how cold.
+- So the hatch of version 1 is gone, and with it "his warmth is gone in under 5 minutes". The number at the top of the screen says how cold it is where he stands, but not where he wants to go.
+- **The open ground on this glass differs by about 1 degree.** I stretched the colours, as a real thermal camera does. Without that it is all one blue. So a hill can look worse than it is.
+- **Colour everywhere is busier.** The height lines and the wreck are fainter than before.
+
+### Does it stay readable? My frank view
+- **Yes for fires, machines, him and home.** Every mark keeps its dark gap, so the colour never touches it.
+- **Yes for hills by day.** They now show as a dark blue shape. That is better than the thin lines.
+- **Only just for hills at night on the old tube.** It is dark, and the dead side and the coarse dots eat part of it.
+- **It is clearest in look 1 of the radar study.** The last two pictures on the sheet show that.
+- It tells him little new on flat ground. The picture earns its place through fires and hills.
 
 ### What he sees
 | On the glass | What it means |
 |---|---|
-| **Amber ground** | It warms him. Brighter is warmer |
-| **Plain ground, with the height lines** | He can stay 20 minutes and more. On most of it, as long as he likes |
-| **Thin lines, far apart** | Slowly colder. He has more than 5 minutes |
-| **Thick hatch** | He should not stand there. His warmth is gone in under 5 minutes |
+| **Amber to yellow** | It warms him. Yellow is warmer. This always means the same |
+| **Green-blue** | It cools him. The warmest of the open ground |
+| **Dark blue to violet** | The coldest ground on the glass, mostly high and windy |
 | **Amber at the rim** | Something warm, farther than the map hears. Only the side |
 
+- **No red and no white in the heat.** Red stays for machines, and white light for the Watcher.
+- The arm does not make the ground brighter as it passes, except a little. A bright strip would look like warmth.
 - **The fire has a new mark:** the warm ground itself, with the flame cut out of it. He sees how far it warms.
 - When the wind makes that spot smaller than the sign, the flame sign comes back. His home must always read.
 - He, his home, machines and north are in both pictures.
@@ -47,13 +55,14 @@
 
 In a blizzard it reaches half as far, as in UI-MAP-2, and the amber at the rim goes.
 
-### Cold ground: hatch or black
-- **A, hatch: my pick.** He already knows a hatch as "you cannot" from the build ghost.
-- B, black, is calmer. But black already means "too far to hear".
+### With the radar study
+The colours and the red dots are the same in the tube and in look 1. Look 1 adds rings, metres and a box on the nearest machine.
+
+Version 1, for comparison: [1_warmth.png](1_warmth.png).
 
 ![Machines as dots](2_machines.png)
 
-## 2. Machines as dots
+## 2. Machines as dots (the director said yes)
 
 ### Cons first
 - **Not in the game today:** the map, its line and the dots.
@@ -75,20 +84,20 @@ In a blizzard it reaches half as far, as in UI-MAP-2, and the amber at the rim g
 
 With the old sign, 30 machines are one red heap in each place. See the picture.
 
-## Questions for the director
-1. **Do we take the warm picture?** My pick: yes, with the hatch. It gives a reason to walk somewhere at night.
-2. **May the rim show a warm place far away?** My pick: yes, the side only.
-3. **The dots: do they shrink but stay?** My pick: yes. The other way is that they go out before the next pass. That is more frightening, but he could miss a machine.
+## Question for the director
+**Is this the thermal picture you meant?** My pick: yes. If he also wants to see "too cold to stay" on the map, I can put one thin line round that ground. Reasoned, not drawn.
 
 ## What is real, and what is a guess
 - **Real, from the game:** how far a fire warms (12 kW reaches 7 m, `Burn.cs`), and what wind does to it (`BurnSettings.cs`: 0.45 kW lost for each m/s). **Corrected after the Checker's note:** the warm spots at night were a little too big. The air and the wind come from Systems' `cold_rules.py`.
-- **"5 minutes"** is my line. The rule under it is real: he loses 0.104 warmth a second for each degree.
+- **The stretch of the blues is my choice.** The degrees under it come from the rules above.
 - **My guesses:** the burning wreck (40 kW), the shelter behind it and behind his camp, the warm places at the rim, and how far the rim may see. I also guessed how many metres one step of the height picture is, that the lowest ground on the glass is height zero, and where the wind comes from.
 - He wears the first clothes in all pictures (+6 degrees).
 - The ground is the real height picture of seed 1. I placed every mark on it.
 - Stills only. I have not seen it move, not even as a small film.
 - The day and night worlds are real game stills. He is pasted in.
-- **Contrast,** the lowest of six moments in four lights: a machine alone 3.6, his home 6.2, he 12.2. The new fire mark: 4.8 in one day picture. My floor is 3.
+- **Contrast,** the lowest of six moments in four lights: a machine alone 3.6, his home 6.2, he 12.2. The new fire mark: 4.8 in one day picture. My floor is 3. That is version 1.
+- **Version 2:** in the day and night pictures a machine alone is 3.5 to 3.7, his home 4.7 by day, his flame 6.3 at night, he 12.3. The weakest dot of six moments, day and night, is 2.8, a little under my floor. That is just before the arm comes back.
+- I did not measure look 1 with the thermal ground. By eye it is clear.
 - In the picture with 30, single dots measure down to 2.3, because their neighbours are red too.
 
-Whole screen: [night, eight machines](3_whole_screen_1080p.png). Scripts: `tools/ui-mockups/ui_map_3.py`, and two small openings in `ui_map_2.py` for it. I compared one old picture: it comes out the same.
+Whole screen, still with the warmth of version 1: [night, eight machines](3_whole_screen_1080p.png). Scripts: `tools/ui-mockups/ui_map_4.py` (thermal), `ui_map_3.py`, and two small openings in `ui_map_2.py` for it. I compared one old picture: it comes out the same.

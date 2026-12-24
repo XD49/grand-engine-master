@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-DROP-1 has the director's four colours. Next: warmth on the map as a thermal picture.",
+      "doing": "Drop colours and the thermal map are drawn. Waiting for the director.",
       "waiting": "Director: closed cliff line or one open mountain foot (LD-CLIFF-1); what waits above the cliff (LD-FIRST-8); how he finds the first way up (LD-FAR-1)",
       "blocked": ""
     }
