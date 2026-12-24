@@ -529,3 +529,41 @@ AXEW blow 16: pose -25.0, 12.4 ms after the hit moment, contact frame 19.2 ms (u
 AXEW blow 17: pose -25.0, 4.4 ms after the hit moment, contact frame 20.9 ms (unscaled 20.9), t 563.765
 AXEW blow 18: pose -25.0, 24.4 ms after the hit moment, contact frame 25.3 ms (unscaled 25.3), t 565.304
 LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.79m side -25/90deg 0.79m side -25/90deg 0.81m
+
+film new_slow2:
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.81m side -25/90deg 0.79m side -25/90deg 0.79m
+AXEF saved 44 frames of 4 blows
+film old_slow2:
+LOOPA NOT: SWING axe on a thin dead tree: 0 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -36/90deg 0.79m side -54/90deg 0.80m side -31/90deg 0.80m
+AXEF saved 44 frames of 4 blows
+film new_plain:
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.80m side -25/90deg 0.79m side -25/90deg 0.80m
+AXEF saved 44 frames of 4 blows
+
+== second step 6adb2b769, nothing forced, run 1
+AXEW blow 15: pose -25.0, 19.5 ms after the hit moment, contact frame 19.5 ms (unscaled 19.5), t 561.238; frames before, ms(pose): 19.9(61.6deg) 26.7(69.5deg) 22.7(73.5deg) 21.0(77.4deg) 23.0(81.7deg) 31.2(87.0deg) 21.1(88.0deg) 24.1(89.7deg) 18.9(90.0deg) 18.
+AXEW blow 16: pose -25.0, 27.4 ms after the hit moment, contact frame 28.8 ms (unscaled 28.8), t 562.750; frames before, ms(pose): 30.6(77.4deg) 49.5(82.1deg) 31.3(84.7deg) 32.1(86.8deg) 26.9(88.2deg) 31.0(89.3deg) 31.1(89.9deg) 38.2(86.3deg) 31.3(67.8deg) 28.
+AXEW blow 17: pose -25.0, 0.2 ms after the hit moment, contact frame 22.3 ms (unscaled 22.3), t 564.259; frames before, ms(pose): 22.5(86.2deg) 20.6(87.4deg) 19.5(88.3deg) 19.3(89.0deg) 31.5(89.8deg) 19.6(90.0deg) 19.2(88.5deg) 19.5(81.1deg) 24.6(63.2deg) 18.9
+AXEW blow 18: pose -25.0, 10.5 ms after the hit moment, contact frame 20.0 ms (unscaled 20.0), t 565.770; frames before, ms(pose): 61.2(86.4deg) 19.9(87.5deg) 17.5(88.3deg) 25.0(89.2deg) 19.5(89.7deg) 21.0(90.0deg) 23.1(88.6deg) 18.8(81.7deg) 27.0(62.0deg) 29.
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.79m side -25/90deg 0.81m side -25/90deg 0.80m
+
+== second step 6adb2b769, hit forced late, run 1
+AXEW blow 15: pose -25.0, 39.8 ms after the hit moment, contact frame 39.8 ms (unscaled 39.8), t 560.751; frames before, ms(pose): 20.6(67.6deg) 27.0(74.8deg) 18.6(76.9deg) 18.4(80.2deg) 18.5(83.1deg) 18.9(85.7deg) 34.2(89.7deg) 21.4(90.0deg) 18.4(89.1deg) 22.
+AXEW blow 16: pose -25.0, 6.5 ms after the hit moment, contact frame 59.9 ms (unscaled 59.9), t 562.228; frames before, ms(pose): 20.0(82.4deg) 19.7(84.0deg) 20.7(85.5deg) 25.2(87.1deg) 26.0(88.4deg) 24.8(89.3deg) 19.2(89.7deg) 27.8(90.0deg) 23.2(86.5deg) 25.6
+AXEW blow 17: pose -25.0, 33.8 ms after the hit moment, contact frame 52.1 ms (unscaled 52.1), t 563.778; frames before, ms(pose): 18.9(83.5deg) 26.5(85.4deg) 18.0(86.6deg) 22.3(87.8deg) 20.5(88.7deg) 18.6(89.3deg) 58.1(89.1deg) 22.6(81.2deg) 18.6(68.6deg) 26.
+AXEW blow 18: pose -25.0, 80.4 ms after the hit moment, contact frame 95.1 ms (unscaled 95.1), t 565.352; frames before, ms(pose): 21.0(85.5deg) 21.6(86.9deg) 22.2(88.1deg) 25.6(89.1deg) 19.6(89.6deg) 18.7(89.9deg) 19.1(90.0deg) 18.5(86.8deg) 41.0(60.3deg) 24.
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.80m side -25/89deg 0.79m side -25/90deg 0.80m
+
+== second step 6adb2b769, hit forced late, run 2
+AXEW blow 15: pose -25.0, 38.5 ms after the hit moment, contact frame 38.5 ms (unscaled 38.5), t 560.946; frames before, ms(pose): 24.5(60.4deg) 19.7(64.0deg) 19.2(68.4deg) 47.1(82.9deg) 22.8(84.6deg) 21.4(86.1deg) 25.4(88.4deg) 24.1(89.7deg) 18.8(90.0deg) 31.
+AXEW blow 16: pose -25.0, 82.3 ms after the hit moment, contact frame 92.9 ms (unscaled 92.9), t 562.503; frames before, ms(pose): 27.9(84.3deg) 25.2(86.1deg) 29.1(87.8deg) 25.6(88.9deg) 20.3(89.5deg) 19.5(89.8deg) 28.3(89.7deg) 25.8(81.9deg) 25.3(64.0deg) 21.
+AXEW blow 17: pose -25.0, 56.2 ms after the hit moment, contact frame 71.3 ms (unscaled 71.3), t 563.987; frames before, ms(pose): 21.4(84.1deg) 20.2(85.5deg) 26.9(87.2deg) 25.0(88.4deg) 20.5(89.2deg) 20.9(89.7deg) 37.3(89.8deg) 25.8(82.4deg) 24.0(66.0deg) 22.
+AXEW blow 18: pose -25.0, 40.1 ms after the hit moment, contact frame 67.2 ms (unscaled 67.2), t 565.488; frames before, ms(pose): 75.1(82.8deg) 29.3(85.1deg) 28.0(86.9deg) 21.8(88.0deg) 20.4(88.9deg) 21.5(89.5deg) 27.7(90.0deg) 22.9(89.1deg) 22.8(81.1deg) 23.
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.79m side -25/90deg 0.81m side -25/90deg 0.81m
+
+== second step 6adb2b769, hit forced late, run 3
+AXEW blow 15: pose -25.0, 47.2 ms after the hit moment, contact frame 47.2 ms (unscaled 47.2), t 560.908; frames before, ms(pose): 19.6(67.6deg) 30.4(76.4deg) 23.4(79.4deg) 18.8(81.8deg) 19.1(84.6deg) 26.1(88.2deg) 19.8(89.1deg) 21.1(89.9deg) 21.3(84.7deg) 22.
+AXEW blow 16: pose -25.0, 83.9 ms after the hit moment, contact frame 96.5 ms (unscaled 96.5), t 562.446; frames before, ms(pose): 28.8(75.1deg) 28.5(78.1deg) 37.1(81.7deg) 25.5(83.8deg) 27.5(85.8deg) 39.1(88.0deg) 25.3(89.0deg) 28.1(89.7deg) 69.5(76.9deg) 34.
+AXEW blow 17: pose -25.0, 53.1 ms after the hit moment, contact frame 75.4 ms (unscaled 75.4), t 563.933; frames before, ms(pose): 21.3(84.9deg) 26.1(86.6deg) 22.1(87.8deg) 22.4(88.8deg) 22.2(89.5deg) 27.3(89.9deg) 20.3(89.7deg) 18.5(85.4deg) 18.3(75.7deg) 20.
+AXEW blow 18: pose -25.0, 34.5 ms after the hit moment, contact frame 62.1 ms (unscaled 62.1), t 565.436; frames before, ms(pose): 25.9(84.2deg) 44.4(87.1deg) 22.4(88.2deg) 19.8(89.0deg) 25.4(89.7deg) 18.1(89.9deg) 18.2(89.9deg) 18.5(85.9deg) 20.2(75.4deg) 28.
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.79m side -25/90deg 0.80m side -25/90deg 0.81m
