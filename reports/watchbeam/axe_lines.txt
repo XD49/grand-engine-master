@@ -1,0 +1,531 @@
+AXE-1, 2026-12-24. Loop gate, the thin dead tree check. Late frame = ms after the hit moment. 5fb45019b slow=1 run 1 appears twice: a trial first, then the five.
+== 2c3a48e94 slow=1, compile errors 0
+#### 2c3a48e94 slow=1 run 1
+AXEW blow 15: pose -30.9, 44.7 ms after the hit moment, contact frame 71.8 ms (unscaled 71.8), t 560.865
+AXEW blow 16: pose -25.0, 0.2 ms after the hit moment, contact frame 30.6 ms (unscaled 30.6), t 562.325
+AXEW blow 17: pose -33.3, 54.4 ms after the hit moment, contact frame 75.1 ms (unscaled 75.1), t 563.890
+AXEW blow 18: pose -38.5, 73.6 ms after the hit moment, contact frame 101.3 ms (unscaled 101.3), t 565.419
+LOOPA NOT: SWING axe on a thin dead tree: 1 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.79m side -33/90deg 0.79m side -39/90deg 0.80m
+#### 2c3a48e94 slow=1 run 2
+AXEW blow 15: pose -27.4, 27.2 ms after the hit moment, contact frame 63.3 ms (unscaled 63.3), t 560.785
+AXEW blow 16: pose -30.1, 41.3 ms after the hit moment, contact frame 44.8 ms (unscaled 44.8), t 562.309
+AXEW blow 17: pose -33.3, 54.7 ms after the hit moment, contact frame 71.6 ms (unscaled 71.6), t 563.827
+AXEW blow 18: pose -39.6, 77.3 ms after the hit moment, contact frame 99.9 ms (unscaled 99.9), t 565.366
+LOOPA NOT: SWING axe on a thin dead tree: 0 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -30/90deg 0.79m side -33/90deg 0.79m side -40/90deg 0.80m
+== 423851b45 slow=1, compile errors 0
+#### 423851b45 slow=1 run 1
+AXEW blow 15: pose -25.0, 36.3 ms after the hit moment, contact frame 51.5 ms (unscaled 51.5), t 560.710
+AXEW blow 16: pose -25.0, 119.4 ms after the hit moment, contact frame 83.1 ms (unscaled 83.1), t 560.793
+AXEW blow 17: pose -25.0, 209.1 ms after the hit moment, contact frame 89.7 ms (unscaled 89.7), t 560.882
+AXEW blow 18: pose -25.0, 267.4 ms after the hit moment, contact frame 58.3 ms (unscaled 58.3), t 560.941
+AXEW blow 19: pose -25.0, 328.2 ms after the hit moment, contact frame 60.8 ms (unscaled 60.8), t 561.002
+AXEW blow 20: pose -25.0, 37.0 ms after the hit moment, contact frame 53.2 ms (unscaled 53.2), t 562.229
+AXEW blow 21: pose -25.0, 105.4 ms after the hit moment, contact frame 68.3 ms (unscaled 68.3), t 562.297
+AXEW blow 22: pose -25.0, 195.4 ms after the hit moment, contact frame 90.1 ms (unscaled 90.1), t 562.388
+AXEW blow 23: pose -25.0, 250.9 ms after the hit moment, contact frame 55.4 ms (unscaled 55.4), t 562.443
+AXEW blow 24: pose -25.0, 318.8 ms after the hit moment, contact frame 68.0 ms (unscaled 68.0), t 562.511
+AXEW blow 25: pose -25.0, 428.2 ms after the hit moment, contact frame 109.4 ms (unscaled 109.4), t 562.620
+AXEW blow 26: pose -25.0, 55.8 ms after the hit moment, contact frame 67.3 ms (unscaled 67.3), t 563.788
+AXEW blow 27: pose -25.0, 145.5 ms after the hit moment, contact frame 89.7 ms (unscaled 89.7), t 563.878
+AXEW blow 28: pose -25.0, 192.9 ms after the hit moment, contact frame 47.4 ms (unscaled 47.4), t 563.925
+AXEW blow 29: pose -25.0, 250.0 ms after the hit moment, contact frame 57.0 ms (unscaled 57.0), t 563.982
+AXEW blow 30: pose -25.0, 337.7 ms after the hit moment, contact frame 87.8 ms (unscaled 87.8), t 564.070
+AXEW blow 31: pose -25.0, 379.0 ms after the hit moment, contact frame 41.3 ms (unscaled 41.3), t 564.111
+AXEW blow 32: pose -25.0, 446.8 ms after the hit moment, contact frame 67.8 ms (unscaled 67.8), t 564.179
+AXEW blow 33: pose -25.0, 40.5 ms after the hit moment, contact frame 48.8 ms (unscaled 48.8), t 565.358
+AXEW blow 34: pose -25.0, 109.2 ms after the hit moment, contact frame 68.6 ms (unscaled 68.6), t 565.426
+AXEW blow 35: pose -25.0, 198.3 ms after the hit moment, contact frame 89.2 ms (unscaled 89.2), t 565.516
+AXEW blow 36: pose -25.0, 245.4 ms after the hit moment, contact frame 47.0 ms (unscaled 47.0), t 565.563
+AXEW blow 37: pose -25.0, 305.6 ms after the hit moment, contact frame 60.2 ms (unscaled 60.2), t 565.623
+AXEW blow 38: pose -25.0, 388.6 ms after the hit moment, contact frame 83.0 ms (unscaled 83.0), t 565.706
+AXEW blow 39: pose -25.0, 434.9 ms after the hit moment, contact frame 46.4 ms (unscaled 46.4), t 565.752
+LOOPA NOT: SWING axe on a thin dead tree: 3 of 24 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m
+#### 423851b45 slow=1 run 2
+AXEW blow 15: pose -25.0, 37.7 ms after the hit moment, contact frame 46.7 ms (unscaled 46.7), t 560.640
+AXEW blow 16: pose -25.0, 108.4 ms after the hit moment, contact frame 70.7 ms (unscaled 70.7), t 560.711
+AXEW blow 17: pose -25.0, 203.7 ms after the hit moment, contact frame 95.3 ms (unscaled 95.3), t 560.806
+AXEW blow 18: pose -25.0, 300.0 ms after the hit moment, contact frame 96.3 ms (unscaled 96.3), t 560.902
+AXEW blow 19: pose -25.0, 373.3 ms after the hit moment, contact frame 73.2 ms (unscaled 73.2), t 560.975
+AXEW blow 20: pose -25.0, 36.4 ms after the hit moment, contact frame 61.5 ms (unscaled 61.5), t 562.157
+AXEW blow 21: pose -25.0, 107.8 ms after the hit moment, contact frame 71.3 ms (unscaled 71.3), t 562.228
+AXEW blow 22: pose -25.0, 190.6 ms after the hit moment, contact frame 82.8 ms (unscaled 82.8), t 562.311
+AXEW blow 23: pose -25.0, 242.1 ms after the hit moment, contact frame 51.5 ms (unscaled 51.5), t 562.362
+AXEW blow 24: pose -25.0, 311.9 ms after the hit moment, contact frame 69.8 ms (unscaled 69.8), t 562.432
+AXEW blow 25: pose -25.0, 390.4 ms after the hit moment, contact frame 78.4 ms (unscaled 78.4), t 562.510
+AXEW blow 26: pose -25.0, 449.1 ms after the hit moment, contact frame 58.7 ms (unscaled 58.7), t 562.569
+AXEW blow 27: pose -25.0, 86.5 ms after the hit moment, contact frame 110.4 ms (unscaled 110.4), t 563.779
+AXEW blow 28: pose -25.0, 138.0 ms after the hit moment, contact frame 51.5 ms (unscaled 51.5), t 563.830
+AXEW blow 29: pose -25.0, 194.8 ms after the hit moment, contact frame 56.8 ms (unscaled 56.8), t 563.887
+AXEW blow 30: pose -25.0, 290.5 ms after the hit moment, contact frame 95.7 ms (unscaled 95.7), t 563.983
+AXEW blow 31: pose -25.0, 336.2 ms after the hit moment, contact frame 45.7 ms (unscaled 45.7), t 564.028
+AXEW blow 32: pose -25.0, 391.5 ms after the hit moment, contact frame 55.3 ms (unscaled 55.3), t 564.084
+AXEW blow 33: pose -25.0, 38.0 ms after the hit moment, contact frame 58.0 ms (unscaled 58.0), t 565.262
+AXEW blow 34: pose -25.0, 104.7 ms after the hit moment, contact frame 66.7 ms (unscaled 66.7), t 565.329
+AXEW blow 35: pose -25.0, 188.4 ms after the hit moment, contact frame 83.6 ms (unscaled 83.6), t 565.412
+AXEW blow 36: pose -25.0, 237.6 ms after the hit moment, contact frame 49.2 ms (unscaled 49.2), t 565.462
+AXEW blow 37: pose -25.0, 305.5 ms after the hit moment, contact frame 67.9 ms (unscaled 67.9), t 565.529
+AXEW blow 38: pose -25.0, 384.3 ms after the hit moment, contact frame 78.9 ms (unscaled 78.9), t 565.608
+AXEW blow 39: pose -25.0, 434.4 ms after the hit moment, contact frame 50.1 ms (unscaled 50.1), t 565.658
+LOOPA NOT: SWING axe on a thin dead tree: 3 of 24 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m
+#### 423851b45 slow=1 run 3
+AXEW blow 15: pose -25.0, 40.1 ms after the hit moment, contact frame 40.1 ms (unscaled 40.1), t 560.537
+AXEW blow 16: pose -25.0, 110.7 ms after the hit moment, contact frame 70.6 ms (unscaled 70.6), t 560.608
+AXEW blow 17: pose -25.0, 211.7 ms after the hit moment, contact frame 101.0 ms (unscaled 101.0), t 560.709
+AXEW blow 18: pose -25.0, 270.9 ms after the hit moment, contact frame 59.2 ms (unscaled 59.2), t 560.768
+AXEW blow 19: pose -25.0, 338.8 ms after the hit moment, contact frame 67.8 ms (unscaled 67.8), t 560.836
+AXEW blow 20: pose -25.0, 419.3 ms after the hit moment, contact frame 80.6 ms (unscaled 80.6), t 560.916
+AXEW blow 21: pose -25.0, 53.3 ms after the hit moment, contact frame 68.9 ms (unscaled 68.9), t 562.078
+AXEW blow 22: pose -25.0, 152.3 ms after the hit moment, contact frame 99.1 ms (unscaled 99.1), t 562.177
+AXEW blow 23: pose -25.0, 218.1 ms after the hit moment, contact frame 65.7 ms (unscaled 65.7), t 562.243
+AXEW blow 24: pose -25.0, 278.6 ms after the hit moment, contact frame 60.5 ms (unscaled 60.5), t 562.303
+AXEW blow 25: pose -25.0, 367.6 ms after the hit moment, contact frame 89.0 ms (unscaled 89.0), t 562.392
+AXEW blow 26: pose -25.0, 432.9 ms after the hit moment, contact frame 65.3 ms (unscaled 65.3), t 562.457
+AXEW blow 27: pose -25.0, 84.0 ms after the hit moment, contact frame 106.9 ms (unscaled 106.9), t 563.662
+AXEW blow 28: pose -25.0, 156.0 ms after the hit moment, contact frame 72.0 ms (unscaled 72.0), t 563.734
+AXEW blow 29: pose -25.0, 215.2 ms after the hit moment, contact frame 59.2 ms (unscaled 59.2), t 563.793
+AXEW blow 30: pose -25.0, 303.1 ms after the hit moment, contact frame 87.9 ms (unscaled 87.9), t 563.881
+AXEW blow 31: pose -25.0, 353.3 ms after the hit moment, contact frame 50.2 ms (unscaled 50.2), t 563.931
+AXEW blow 32: pose -25.0, 408.5 ms after the hit moment, contact frame 55.2 ms (unscaled 55.2), t 563.986
+AXEW blow 33: pose -25.0, 45.9 ms after the hit moment, contact frame 62.2 ms (unscaled 62.2), t 565.170
+AXEW blow 34: pose -25.0, 115.4 ms after the hit moment, contact frame 69.4 ms (unscaled 69.4), t 565.239
+AXEW blow 35: pose -25.0, 193.7 ms after the hit moment, contact frame 78.3 ms (unscaled 78.3), t 565.317
+AXEW blow 36: pose -25.0, 261.9 ms after the hit moment, contact frame 68.2 ms (unscaled 68.2), t 565.386
+AXEW blow 37: pose -25.0, 342.3 ms after the hit moment, contact frame 80.4 ms (unscaled 80.4), t 565.466
+AXEW blow 38: pose -25.0, 430.5 ms after the hit moment, contact frame 88.2 ms (unscaled 88.2), t 565.554
+LOOPA NOT: SWING axe on a thin dead tree: 3 of 23 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m
+#### 423851b45 slow=1 run 4
+AXEW blow 15: pose -25.0, 34.0 ms after the hit moment, contact frame 51.7 ms (unscaled 51.7), t 560.607
+AXEW blow 16: pose -25.0, 121.1 ms after the hit moment, contact frame 87.1 ms (unscaled 87.1), t 560.694
+AXEW blow 17: pose -25.0, 224.1 ms after the hit moment, contact frame 103.0 ms (unscaled 103.0), t 560.797
+AXEW blow 18: pose -25.0, 291.8 ms after the hit moment, contact frame 67.7 ms (unscaled 67.7), t 560.864
+AXEW blow 19: pose -25.0, 359.9 ms after the hit moment, contact frame 68.1 ms (unscaled 68.1), t 560.932
+AXEW blow 20: pose -25.0, 441.0 ms after the hit moment, contact frame 81.1 ms (unscaled 81.1), t 561.014
+AXEW blow 21: pose -25.0, 56.7 ms after the hit moment, contact frame 86.2 ms (unscaled 86.2), t 562.184
+AXEW blow 22: pose -25.0, 166.8 ms after the hit moment, contact frame 110.0 ms (unscaled 110.0), t 562.294
+AXEW blow 23: pose -25.0, 219.0 ms after the hit moment, contact frame 52.2 ms (unscaled 52.2), t 562.346
+AXEW blow 24: pose -25.0, 281.5 ms after the hit moment, contact frame 62.5 ms (unscaled 62.5), t 562.409
+AXEW blow 25: pose -25.0, 366.9 ms after the hit moment, contact frame 85.4 ms (unscaled 85.4), t 562.494
+AXEW blow 26: pose -25.0, 416.8 ms after the hit moment, contact frame 49.9 ms (unscaled 49.9), t 562.544
+AXEW blow 27: pose -25.0, 90.1 ms after the hit moment, contact frame 106.8 ms (unscaled 106.8), t 563.748
+AXEW blow 28: pose -25.0, 152.3 ms after the hit moment, contact frame 62.2 ms (unscaled 62.2), t 563.810
+AXEW blow 29: pose -25.0, 226.3 ms after the hit moment, contact frame 74.0 ms (unscaled 74.0), t 563.884
+AXEW blow 30: pose -25.0, 314.8 ms after the hit moment, contact frame 88.5 ms (unscaled 88.5), t 563.973
+AXEW blow 31: pose -25.0, 365.8 ms after the hit moment, contact frame 51.0 ms (unscaled 51.0), t 564.024
+AXEW blow 32: pose -25.0, 427.3 ms after the hit moment, contact frame 61.5 ms (unscaled 61.5), t 564.085
+AXEW blow 33: pose -25.0, 37.2 ms after the hit moment, contact frame 54.6 ms (unscaled 54.6), t 565.259
+AXEW blow 34: pose -25.0, 101.8 ms after the hit moment, contact frame 64.7 ms (unscaled 64.7), t 565.324
+AXEW blow 35: pose -25.0, 181.8 ms after the hit moment, contact frame 80.0 ms (unscaled 80.0), t 565.404
+AXEW blow 36: pose -25.0, 253.7 ms after the hit moment, contact frame 71.9 ms (unscaled 71.9), t 565.476
+AXEW blow 37: pose -25.0, 321.3 ms after the hit moment, contact frame 67.7 ms (unscaled 67.7), t 565.544
+AXEW blow 38: pose -25.0, 401.4 ms after the hit moment, contact frame 80.1 ms (unscaled 80.1), t 565.624
+LOOPA NOT: SWING axe on a thin dead tree: 3 of 23 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m
+#### 423851b45 slow=1 run 5
+AXEW blow 15: pose -25.0, 38.4 ms after the hit moment, contact frame 48.4 ms (unscaled 48.4), t 560.540
+AXEW blow 16: pose -25.0, 120.9 ms after the hit moment, contact frame 82.5 ms (unscaled 82.5), t 560.623
+AXEW blow 17: pose -25.0, 213.7 ms after the hit moment, contact frame 92.8 ms (unscaled 92.8), t 560.716
+AXEW blow 18: pose -25.0, 273.3 ms after the hit moment, contact frame 59.6 ms (unscaled 59.6), t 560.775
+AXEW blow 19: pose -25.0, 347.4 ms after the hit moment, contact frame 74.0 ms (unscaled 74.0), t 560.849
+AXEW blow 20: pose -25.0, 431.2 ms after the hit moment, contact frame 83.9 ms (unscaled 83.9), t 560.933
+AXEW blow 21: pose -25.0, 53.5 ms after the hit moment, contact frame 72.3 ms (unscaled 72.3), t 562.095
+AXEW blow 22: pose -25.0, 151.0 ms after the hit moment, contact frame 97.5 ms (unscaled 97.5), t 562.193
+AXEW blow 23: pose -25.0, 208.3 ms after the hit moment, contact frame 57.4 ms (unscaled 57.4), t 562.250
+AXEW blow 24: pose -25.0, 272.3 ms after the hit moment, contact frame 63.9 ms (unscaled 63.9), t 562.314
+AXEW blow 25: pose -25.0, 371.8 ms after the hit moment, contact frame 99.5 ms (unscaled 99.5), t 562.414
+AXEW blow 26: pose -25.0, 422.3 ms after the hit moment, contact frame 50.5 ms (unscaled 50.5), t 562.464
+AXEW blow 27: pose -25.0, 82.4 ms after the hit moment, contact frame 108.5 ms (unscaled 108.5), t 563.664
+AXEW blow 28: pose -25.0, 137.4 ms after the hit moment, contact frame 55.0 ms (unscaled 55.0), t 563.718
+AXEW blow 29: pose -25.0, 197.2 ms after the hit moment, contact frame 59.9 ms (unscaled 59.9), t 563.778
+AXEW blow 30: pose -25.0, 307.2 ms after the hit moment, contact frame 110.0 ms (unscaled 110.0), t 563.888
+AXEW blow 31: pose -25.0, 363.8 ms after the hit moment, contact frame 56.6 ms (unscaled 56.6), t 563.945
+AXEW blow 32: pose -25.0, 422.5 ms after the hit moment, contact frame 58.6 ms (unscaled 58.6), t 564.004
+AXEW blow 33: pose -25.0, 36.7 ms after the hit moment, contact frame 56.0 ms (unscaled 56.0), t 565.181
+AXEW blow 34: pose -25.0, 117.2 ms after the hit moment, contact frame 80.5 ms (unscaled 80.5), t 565.261
+AXEW blow 35: pose -25.0, 217.3 ms after the hit moment, contact frame 100.1 ms (unscaled 100.1), t 565.361
+AXEW blow 36: pose -25.0, 306.8 ms after the hit moment, contact frame 89.5 ms (unscaled 89.5), t 565.451
+AXEW blow 37: pose -25.0, 370.6 ms after the hit moment, contact frame 63.8 ms (unscaled 63.8), t 565.515
+LOOPA NOT: SWING axe on a thin dead tree: 3 of 22 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m
+== 423851b45 slow=0, compile errors 0
+#### 423851b45 slow=0 run 1
+AXEW blow 15: pose -25.0, 22.4 ms after the hit moment, contact frame 22.4 ms (unscaled 22.4), t 560.745
+AXEW blow 16: pose -25.0, 50.6 ms after the hit moment, contact frame 28.3 ms (unscaled 28.3), t 560.773
+AXEW blow 17: pose -25.0, 72.2 ms after the hit moment, contact frame 21.5 ms (unscaled 21.5), t 560.795
+AXEW blow 18: pose -25.0, 108.3 ms after the hit moment, contact frame 36.1 ms (unscaled 36.1), t 560.831
+AXEW blow 19: pose -25.0, 133.4 ms after the hit moment, contact frame 25.1 ms (unscaled 25.1), t 560.856
+AXEW blow 20: pose -25.0, 152.6 ms after the hit moment, contact frame 19.2 ms (unscaled 19.2), t 560.875
+AXEW blow 21: pose -25.0, 172.2 ms after the hit moment, contact frame 19.6 ms (unscaled 19.6), t 560.895
+AXEW blow 22: pose -25.0, 202.0 ms after the hit moment, contact frame 29.7 ms (unscaled 29.7), t 560.924
+AXEW blow 23: pose -25.0, 227.1 ms after the hit moment, contact frame 25.1 ms (unscaled 25.1), t 560.950
+AXEW blow 24: pose -25.0, 245.7 ms after the hit moment, contact frame 18.6 ms (unscaled 18.6), t 560.968
+AXEW blow 25: pose -25.0, 265.5 ms after the hit moment, contact frame 19.8 ms (unscaled 19.8), t 560.988
+AXEW blow 26: pose -25.0, 319.3 ms after the hit moment, contact frame 53.9 ms (unscaled 53.9), t 561.042
+AXEW blow 27: pose -25.0, 343.8 ms after the hit moment, contact frame 24.5 ms (unscaled 24.5), t 561.066
+AXEW blow 28: pose -25.0, 362.1 ms after the hit moment, contact frame 18.3 ms (unscaled 18.3), t 561.085
+AXEW blow 29: pose -25.0, 380.9 ms after the hit moment, contact frame 18.8 ms (unscaled 18.8), t 561.103
+AXEW blow 30: pose -25.0, 418.0 ms after the hit moment, contact frame 37.1 ms (unscaled 37.1), t 561.140
+AXEW blow 31: pose -25.0, 439.3 ms after the hit moment, contact frame 21.2 ms (unscaled 21.2), t 561.162
+AXEW blow 32: pose -25.0, 12.4 ms after the hit moment, contact frame 24.5 ms (unscaled 24.5), t 562.245
+AXEW blow 33: pose -25.0, 42.9 ms after the hit moment, contact frame 30.4 ms (unscaled 30.4), t 562.276
+AXEW blow 34: pose -25.0, 71.1 ms after the hit moment, contact frame 28.2 ms (unscaled 28.2), t 562.304
+AXEW blow 35: pose -25.0, 100.1 ms after the hit moment, contact frame 29.0 ms (unscaled 29.0), t 562.333
+AXEW blow 36: pose -25.0, 118.8 ms after the hit moment, contact frame 18.7 ms (unscaled 18.7), t 562.352
+AXEW blow 37: pose -25.0, 138.4 ms after the hit moment, contact frame 19.6 ms (unscaled 19.6), t 562.371
+AXEW blow 38: pose -25.0, 158.7 ms after the hit moment, contact frame 20.3 ms (unscaled 20.3), t 562.392
+AXEW blow 39: pose -25.0, 184.5 ms after the hit moment, contact frame 25.8 ms (unscaled 25.8), t 562.418
+AXEW blow 40: pose -25.0, 203.5 ms after the hit moment, contact frame 19.1 ms (unscaled 19.1), t 562.437
+AXEW blow 41: pose -25.0, 223.3 ms after the hit moment, contact frame 19.7 ms (unscaled 19.7), t 562.456
+AXEW blow 42: pose -25.0, 245.3 ms after the hit moment, contact frame 22.1 ms (unscaled 22.1), t 562.478
+AXEW blow 43: pose -25.0, 266.8 ms after the hit moment, contact frame 21.5 ms (unscaled 21.5), t 562.500
+AXEW blow 44: pose -25.0, 300.3 ms after the hit moment, contact frame 33.5 ms (unscaled 33.5), t 562.533
+AXEW blow 45: pose -25.0, 318.5 ms after the hit moment, contact frame 18.2 ms (unscaled 18.2), t 562.552
+AXEW blow 46: pose -25.0, 337.9 ms after the hit moment, contact frame 19.4 ms (unscaled 19.4), t 562.571
+AXEW blow 47: pose -25.0, 357.0 ms after the hit moment, contact frame 19.0 ms (unscaled 19.0), t 562.590
+AXEW blow 48: pose -25.0, 382.7 ms after the hit moment, contact frame 25.7 ms (unscaled 25.7), t 562.616
+AXEW blow 49: pose -25.0, 403.0 ms after the hit moment, contact frame 20.3 ms (unscaled 20.3), t 562.636
+AXEW blow 50: pose -25.0, 429.4 ms after the hit moment, contact frame 26.5 ms (unscaled 26.5), t 562.662
+AXEW blow 51: pose -25.0, 5.2 ms after the hit moment, contact frame 18.9 ms (unscaled 18.9), t 563.739
+AXEW blow 52: pose -25.0, 28.1 ms after the hit moment, contact frame 22.9 ms (unscaled 22.9), t 563.762
+AXEW blow 53: pose -25.0, 52.3 ms after the hit moment, contact frame 24.2 ms (unscaled 24.2), t 563.786
+AXEW blow 54: pose -25.0, 71.2 ms after the hit moment, contact frame 18.9 ms (unscaled 18.9), t 563.805
+AXEW blow 55: pose -25.0, 118.9 ms after the hit moment, contact frame 47.8 ms (unscaled 47.8), t 563.852
+AXEW blow 56: pose -25.0, 142.2 ms after the hit moment, contact frame 23.3 ms (unscaled 23.3), t 563.876
+AXEW blow 57: pose -25.0, 164.0 ms after the hit moment, contact frame 21.8 ms (unscaled 21.8), t 563.898
+AXEW blow 58: pose -25.0, 195.4 ms after the hit moment, contact frame 31.4 ms (unscaled 31.4), t 563.929
+AXEW blow 59: pose -25.0, 219.7 ms after the hit moment, contact frame 24.2 ms (unscaled 24.2), t 563.953
+AXEW blow 60: pose -25.0, 241.9 ms after the hit moment, contact frame 22.2 ms (unscaled 22.2), t 563.975
+AXEW blow 61: pose -25.0, 263.4 ms after the hit moment, contact frame 21.5 ms (unscaled 21.5), t 563.997
+AXEW blow 62: pose -25.0, 288.8 ms after the hit moment, contact frame 25.4 ms (unscaled 25.4), t 564.022
+AXEW blow 63: pose -25.0, 308.9 ms after the hit moment, contact frame 20.1 ms (unscaled 20.1), t 564.042
+AXEW blow 64: pose -25.0, 327.8 ms after the hit moment, contact frame 18.9 ms (unscaled 18.9), t 564.061
+AXEW blow 65: pose -25.0, 348.4 ms after the hit moment, contact frame 20.6 ms (unscaled 20.6), t 564.082
+AXEW blow 66: pose -25.0, 377.6 ms after the hit moment, contact frame 29.2 ms (unscaled 29.2), t 564.111
+AXEW blow 67: pose -25.0, 409.1 ms after the hit moment, contact frame 31.4 ms (unscaled 31.4), t 564.143
+AXEW blow 68: pose -25.0, 433.3 ms after the hit moment, contact frame 24.2 ms (unscaled 24.2), t 564.167
+AXEW blow 69: pose -25.0, 13.4 ms after the hit moment, contact frame 20.3 ms (unscaled 20.3), t 565.251
+AXEW blow 70: pose -25.0, 33.7 ms after the hit moment, contact frame 20.3 ms (unscaled 20.3), t 565.271
+AXEW blow 71: pose -25.0, 52.8 ms after the hit moment, contact frame 19.0 ms (unscaled 19.0), t 565.290
+AXEW blow 72: pose -25.0, 77.4 ms after the hit moment, contact frame 24.6 ms (unscaled 24.6), t 565.314
+AXEW blow 73: pose -25.0, 96.9 ms after the hit moment, contact frame 19.5 ms (unscaled 19.5), t 565.334
+AXEW blow 74: pose -25.0, 115.5 ms after the hit moment, contact frame 18.6 ms (unscaled 18.6), t 565.353
+AXEW blow 75: pose -25.0, 133.9 ms after the hit moment, contact frame 18.5 ms (unscaled 18.5), t 565.371
+LOOPA NOT: SWING axe on a thin dead tree: 3 of 60 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m
+AXEW blow 76: pose -25.0, 153.9 ms after the hit moment, contact frame 20.0 ms (unscaled 20.0), t 565.391
+#### 423851b45 slow=0 run 2
+AXEW blow 15: pose -25.0, 19.8 ms after the hit moment, contact frame 19.8 ms (unscaled 19.8), t 560.819
+AXEW blow 16: pose -25.0, 67.2 ms after the hit moment, contact frame 47.4 ms (unscaled 47.4), t 560.866
+AXEW blow 17: pose -25.0, 134.5 ms after the hit moment, contact frame 67.3 ms (unscaled 67.3), t 560.934
+AXEW blow 18: pose -25.0, 165.4 ms after the hit moment, contact frame 30.9 ms (unscaled 30.9), t 560.965
+AXEW blow 19: pose -25.0, 187.2 ms after the hit moment, contact frame 21.7 ms (unscaled 21.7), t 560.986
+AXEW blow 20: pose -25.0, 219.8 ms after the hit moment, contact frame 32.7 ms (unscaled 32.7), t 561.019
+AXEW blow 21: pose -25.0, 247.8 ms after the hit moment, contact frame 28.0 ms (unscaled 28.0), t 561.047
+AXEW blow 22: pose -25.0, 270.4 ms after the hit moment, contact frame 22.5 ms (unscaled 22.5), t 561.070
+AXEW blow 23: pose -25.0, 296.4 ms after the hit moment, contact frame 26.0 ms (unscaled 26.0), t 561.096
+AXEW blow 24: pose -25.0, 315.5 ms after the hit moment, contact frame 19.1 ms (unscaled 19.1), t 561.115
+AXEW blow 25: pose -25.0, 337.2 ms after the hit moment, contact frame 21.7 ms (unscaled 21.7), t 561.136
+AXEW blow 26: pose -25.0, 359.9 ms after the hit moment, contact frame 22.7 ms (unscaled 22.7), t 561.159
+AXEW blow 27: pose -25.0, 383.2 ms after the hit moment, contact frame 23.3 ms (unscaled 23.3), t 561.182
+AXEW blow 28: pose -25.0, 434.7 ms after the hit moment, contact frame 51.6 ms (unscaled 51.6), t 561.234
+AXEW blow 29: pose -25.0, 14.2 ms after the hit moment, contact frame 25.8 ms (unscaled 25.8), t 562.323
+AXEW blow 30: pose -25.0, 39.9 ms after the hit moment, contact frame 25.7 ms (unscaled 25.7), t 562.348
+AXEW blow 31: pose -25.0, 59.0 ms after the hit moment, contact frame 19.1 ms (unscaled 19.1), t 562.368
+AXEW blow 32: pose -25.0, 93.9 ms after the hit moment, contact frame 34.9 ms (unscaled 34.9), t 562.403
+AXEW blow 33: pose -25.0, 117.8 ms after the hit moment, contact frame 23.9 ms (unscaled 23.9), t 562.426
+AXEW blow 34: pose -25.0, 143.1 ms after the hit moment, contact frame 25.3 ms (unscaled 25.3), t 562.452
+AXEW blow 35: pose -25.0, 168.2 ms after the hit moment, contact frame 25.0 ms (unscaled 25.0), t 562.477
+AXEW blow 36: pose -25.0, 195.4 ms after the hit moment, contact frame 27.2 ms (unscaled 27.2), t 562.504
+AXEW blow 37: pose -25.0, 217.8 ms after the hit moment, contact frame 22.4 ms (unscaled 22.4), t 562.526
+AXEW blow 38: pose -25.0, 245.9 ms after the hit moment, contact frame 28.1 ms (unscaled 28.1), t 562.554
+AXEW blow 39: pose -25.0, 266.4 ms after the hit moment, contact frame 20.6 ms (unscaled 20.6), t 562.575
+AXEW blow 40: pose -25.0, 293.0 ms after the hit moment, contact frame 26.6 ms (unscaled 26.6), t 562.602
+AXEW blow 41: pose -25.0, 313.6 ms after the hit moment, contact frame 20.6 ms (unscaled 20.6), t 562.622
+AXEW blow 42: pose -25.0, 334.1 ms after the hit moment, contact frame 20.5 ms (unscaled 20.5), t 562.643
+AXEW blow 43: pose -25.0, 353.8 ms after the hit moment, contact frame 19.7 ms (unscaled 19.7), t 562.662
+AXEW blow 44: pose -25.0, 376.2 ms after the hit moment, contact frame 22.4 ms (unscaled 22.4), t 562.685
+AXEW blow 45: pose -25.0, 408.0 ms after the hit moment, contact frame 31.9 ms (unscaled 31.9), t 562.717
+AXEW blow 46: pose -25.0, 428.5 ms after the hit moment, contact frame 20.5 ms (unscaled 20.5), t 562.737
+AXEW blow 47: pose -25.0, 449.0 ms after the hit moment, contact frame 20.5 ms (unscaled 20.5), t 562.758
+AXEW blow 48: pose -25.0, 3.1 ms after the hit moment, contact frame 19.7 ms (unscaled 19.7), t 563.831
+AXEW blow 49: pose -25.0, 25.9 ms after the hit moment, contact frame 22.8 ms (unscaled 22.8), t 563.854
+AXEW blow 50: pose -25.0, 50.1 ms after the hit moment, contact frame 24.2 ms (unscaled 24.2), t 563.878
+AXEW blow 51: pose -25.0, 85.2 ms after the hit moment, contact frame 35.1 ms (unscaled 35.1), t 563.913
+AXEW blow 52: pose -25.0, 108.3 ms after the hit moment, contact frame 23.1 ms (unscaled 23.1), t 563.936
+AXEW blow 53: pose -25.0, 127.5 ms after the hit moment, contact frame 19.2 ms (unscaled 19.2), t 563.955
+AXEW blow 54: pose -25.0, 149.7 ms after the hit moment, contact frame 22.2 ms (unscaled 22.2), t 563.978
+AXEW blow 55: pose -25.0, 196.3 ms after the hit moment, contact frame 46.6 ms (unscaled 46.6), t 564.024
+AXEW blow 56: pose -25.0, 238.0 ms after the hit moment, contact frame 41.7 ms (unscaled 41.7), t 564.066
+AXEW blow 57: pose -25.0, 263.6 ms after the hit moment, contact frame 25.6 ms (unscaled 25.6), t 564.092
+AXEW blow 58: pose -25.0, 296.6 ms after the hit moment, contact frame 33.0 ms (unscaled 33.0), t 564.125
+AXEW blow 59: pose -25.0, 321.8 ms after the hit moment, contact frame 25.3 ms (unscaled 25.3), t 564.150
+AXEW blow 60: pose -25.0, 346.0 ms after the hit moment, contact frame 24.2 ms (unscaled 24.2), t 564.174
+AXEW blow 61: pose -25.0, 377.7 ms after the hit moment, contact frame 31.7 ms (unscaled 31.7), t 564.206
+AXEW blow 62: pose -25.0, 400.5 ms after the hit moment, contact frame 22.7 ms (unscaled 22.7), t 564.228
+AXEW blow 63: pose -25.0, 422.4 ms after the hit moment, contact frame 21.9 ms (unscaled 21.9), t 564.250
+AXEW blow 64: pose -25.0, 442.3 ms after the hit moment, contact frame 19.9 ms (unscaled 19.9), t 564.270
+AXEW blow 65: pose -25.0, 14.9 ms after the hit moment, contact frame 22.2 ms (unscaled 22.2), t 565.366
+AXEW blow 66: pose -25.0, 41.5 ms after the hit moment, contact frame 26.6 ms (unscaled 26.6), t 565.392
+AXEW blow 67: pose -25.0, 76.4 ms after the hit moment, contact frame 34.9 ms (unscaled 34.9), t 565.427
+AXEW blow 68: pose -25.0, 97.2 ms after the hit moment, contact frame 20.8 ms (unscaled 20.8), t 565.448
+AXEW blow 69: pose -25.0, 121.2 ms after the hit moment, contact frame 23.9 ms (unscaled 23.9), t 565.472
+AXEW blow 70: pose -25.0, 151.7 ms after the hit moment, contact frame 30.6 ms (unscaled 30.6), t 565.503
+AXEW blow 71: pose -25.0, 175.3 ms after the hit moment, contact frame 23.5 ms (unscaled 23.5), t 565.526
+LOOPA NOT: SWING axe on a thin dead tree: 3 of 56 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m
+AXEW blow 72: pose -25.0, 195.9 ms after the hit moment, contact frame 20.7 ms (unscaled 20.7), t 565.547
+#### 423851b45 slow=0 run 3
+AXEW blow 15: pose -25.0, 25.1 ms after the hit moment, contact frame 25.1 ms (unscaled 25.1), t 560.722
+AXEW blow 16: pose -25.0, 69.9 ms after the hit moment, contact frame 44.9 ms (unscaled 44.9), t 560.767
+AXEW blow 17: pose -25.0, 99.7 ms after the hit moment, contact frame 29.7 ms (unscaled 29.7), t 560.797
+AXEW blow 18: pose -25.0, 120.2 ms after the hit moment, contact frame 20.5 ms (unscaled 20.5), t 560.817
+AXEW blow 19: pose -25.0, 140.0 ms after the hit moment, contact frame 19.8 ms (unscaled 19.8), t 560.837
+AXEW blow 20: pose -25.0, 160.0 ms after the hit moment, contact frame 20.0 ms (unscaled 20.0), t 560.857
+AXEW blow 21: pose -25.0, 188.2 ms after the hit moment, contact frame 28.3 ms (unscaled 28.3), t 560.885
+AXEW blow 22: pose -25.0, 235.1 ms after the hit moment, contact frame 46.9 ms (unscaled 46.9), t 560.932
+AXEW blow 23: pose -25.0, 265.2 ms after the hit moment, contact frame 30.1 ms (unscaled 30.1), t 560.962
+AXEW blow 24: pose -25.0, 292.8 ms after the hit moment, contact frame 27.6 ms (unscaled 27.6), t 560.990
+AXEW blow 25: pose -25.0, 314.8 ms after the hit moment, contact frame 22.0 ms (unscaled 22.0), t 561.012
+AXEW blow 26: pose -25.0, 337.1 ms after the hit moment, contact frame 22.3 ms (unscaled 22.3), t 561.034
+AXEW blow 27: pose -25.0, 360.8 ms after the hit moment, contact frame 23.8 ms (unscaled 23.8), t 561.058
+AXEW blow 28: pose -25.0, 382.2 ms after the hit moment, contact frame 21.3 ms (unscaled 21.3), t 561.079
+AXEW blow 29: pose -25.0, 414.1 ms after the hit moment, contact frame 31.9 ms (unscaled 31.9), t 561.111
+AXEW blow 30: pose -25.0, 439.4 ms after the hit moment, contact frame 25.3 ms (unscaled 25.3), t 561.136
+AXEW blow 31: pose -25.0, 23.8 ms after the hit moment, contact frame 55.0 ms (unscaled 55.0), t 562.230
+AXEW blow 32: pose -25.0, 49.1 ms after the hit moment, contact frame 25.3 ms (unscaled 25.3), t 562.255
+AXEW blow 33: pose -25.0, 69.9 ms after the hit moment, contact frame 20.8 ms (unscaled 20.8), t 562.276
+AXEW blow 34: pose -25.0, 98.5 ms after the hit moment, contact frame 28.7 ms (unscaled 28.7), t 562.305
+AXEW blow 35: pose -25.0, 122.1 ms after the hit moment, contact frame 23.6 ms (unscaled 23.6), t 562.328
+AXEW blow 36: pose -25.0, 141.7 ms after the hit moment, contact frame 19.7 ms (unscaled 19.7), t 562.348
+AXEW blow 37: pose -25.0, 160.4 ms after the hit moment, contact frame 18.7 ms (unscaled 18.7), t 562.367
+AXEW blow 38: pose -25.0, 185.3 ms after the hit moment, contact frame 24.9 ms (unscaled 24.9), t 562.392
+AXEW blow 39: pose -25.0, 206.0 ms after the hit moment, contact frame 20.7 ms (unscaled 20.7), t 562.412
+AXEW blow 40: pose -25.0, 226.7 ms after the hit moment, contact frame 20.7 ms (unscaled 20.7), t 562.433
+AXEW blow 41: pose -25.0, 255.8 ms after the hit moment, contact frame 29.0 ms (unscaled 29.0), t 562.462
+AXEW blow 42: pose -25.0, 287.9 ms after the hit moment, contact frame 32.1 ms (unscaled 32.1), t 562.494
+AXEW blow 43: pose -25.0, 308.2 ms after the hit moment, contact frame 20.3 ms (unscaled 20.3), t 562.514
+AXEW blow 44: pose -25.0, 331.5 ms after the hit moment, contact frame 23.3 ms (unscaled 23.3), t 562.538
+AXEW blow 45: pose -25.0, 351.2 ms after the hit moment, contact frame 19.6 ms (unscaled 19.6), t 562.557
+AXEW blow 46: pose -25.0, 371.3 ms after the hit moment, contact frame 20.1 ms (unscaled 20.1), t 562.578
+AXEW blow 47: pose -25.0, 401.5 ms after the hit moment, contact frame 30.3 ms (unscaled 30.3), t 562.608
+AXEW blow 48: pose -25.0, 424.7 ms after the hit moment, contact frame 23.1 ms (unscaled 23.1), t 562.631
+AXEW blow 49: pose -25.0, 444.6 ms after the hit moment, contact frame 19.9 ms (unscaled 19.9), t 562.651
+AXEW blow 50: pose -25.0, 10.1 ms after the hit moment, contact frame 20.5 ms (unscaled 20.5), t 563.733
+AXEW blow 51: pose -25.0, 35.1 ms after the hit moment, contact frame 25.0 ms (unscaled 25.0), t 563.758
+AXEW blow 52: pose -25.0, 54.8 ms after the hit moment, contact frame 19.6 ms (unscaled 19.6), t 563.777
+AXEW blow 53: pose -25.0, 80.8 ms after the hit moment, contact frame 26.0 ms (unscaled 26.0), t 563.803
+AXEW blow 54: pose -25.0, 101.3 ms after the hit moment, contact frame 20.5 ms (unscaled 20.5), t 563.824
+AXEW blow 55: pose -25.0, 120.3 ms after the hit moment, contact frame 19.0 ms (unscaled 19.0), t 563.843
+AXEW blow 56: pose -25.0, 141.6 ms after the hit moment, contact frame 21.3 ms (unscaled 21.3), t 563.864
+AXEW blow 57: pose -25.0, 170.2 ms after the hit moment, contact frame 28.5 ms (unscaled 28.5), t 563.893
+AXEW blow 58: pose -25.0, 193.2 ms after the hit moment, contact frame 23.1 ms (unscaled 23.1), t 563.916
+AXEW blow 59: pose -25.0, 215.3 ms after the hit moment, contact frame 22.1 ms (unscaled 22.1), t 563.938
+AXEW blow 60: pose -25.0, 237.4 ms after the hit moment, contact frame 22.0 ms (unscaled 22.0), t 563.960
+AXEW blow 61: pose -25.0, 271.3 ms after the hit moment, contact frame 33.9 ms (unscaled 33.9), t 563.994
+AXEW blow 62: pose -25.0, 315.3 ms after the hit moment, contact frame 44.1 ms (unscaled 44.1), t 564.038
+AXEW blow 63: pose -25.0, 336.8 ms after the hit moment, contact frame 21.5 ms (unscaled 21.5), t 564.059
+AXEW blow 64: pose -25.0, 357.8 ms after the hit moment, contact frame 21.0 ms (unscaled 21.0), t 564.080
+AXEW blow 65: pose -25.0, 393.5 ms after the hit moment, contact frame 35.7 ms (unscaled 35.7), t 564.116
+AXEW blow 66: pose -25.0, 424.6 ms after the hit moment, contact frame 31.1 ms (unscaled 31.1), t 564.147
+AXEW blow 67: pose -25.0, 0.1 ms after the hit moment, contact frame 20.8 ms (unscaled 20.8), t 565.225
+AXEW blow 68: pose -25.0, 22.1 ms after the hit moment, contact frame 22.0 ms (unscaled 22.0), t 565.247
+AXEW blow 69: pose -25.0, 41.7 ms after the hit moment, contact frame 19.6 ms (unscaled 19.6), t 565.267
+AXEW blow 70: pose -25.0, 75.3 ms after the hit moment, contact frame 33.6 ms (unscaled 33.6), t 565.301
+AXEW blow 71: pose -25.0, 101.4 ms after the hit moment, contact frame 26.1 ms (unscaled 26.1), t 565.327
+AXEW blow 72: pose -25.0, 129.3 ms after the hit moment, contact frame 27.9 ms (unscaled 27.9), t 565.355
+AXEW blow 73: pose -25.0, 151.6 ms after the hit moment, contact frame 22.4 ms (unscaled 22.4), t 565.377
+LOOPA NOT: SWING axe on a thin dead tree: 3 of 58 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m
+AXEW blow 74: pose -25.0, 185.6 ms after the hit moment, contact frame 34.0 ms (unscaled 34.0), t 565.411
+#### 423851b45 slow=0 run 4
+AXEW blow 15: pose -25.0, 36.9 ms after the hit moment, contact frame 43.1 ms (unscaled 43.1), t 560.730
+AXEW blow 16: pose -25.0, 73.5 ms after the hit moment, contact frame 36.6 ms (unscaled 36.6), t 560.767
+AXEW blow 17: pose -25.0, 98.1 ms after the hit moment, contact frame 24.6 ms (unscaled 24.6), t 560.791
+AXEW blow 18: pose -25.0, 150.2 ms after the hit moment, contact frame 52.0 ms (unscaled 52.0), t 560.843
+AXEW blow 19: pose -25.0, 181.8 ms after the hit moment, contact frame 31.7 ms (unscaled 31.7), t 560.875
+AXEW blow 20: pose -25.0, 206.5 ms after the hit moment, contact frame 24.6 ms (unscaled 24.6), t 560.900
+AXEW blow 21: pose -25.0, 248.2 ms after the hit moment, contact frame 41.8 ms (unscaled 41.8), t 560.942
+AXEW blow 22: pose -25.0, 278.6 ms after the hit moment, contact frame 30.4 ms (unscaled 30.4), t 560.972
+AXEW blow 23: pose -25.0, 303.4 ms after the hit moment, contact frame 24.8 ms (unscaled 24.8), t 560.997
+AXEW blow 24: pose -25.0, 338.1 ms after the hit moment, contact frame 34.7 ms (unscaled 34.7), t 561.031
+AXEW blow 25: pose -25.0, 364.6 ms after the hit moment, contact frame 26.5 ms (unscaled 26.5), t 561.058
+AXEW blow 26: pose -25.0, 392.4 ms after the hit moment, contact frame 27.8 ms (unscaled 27.8), t 561.086
+AXEW blow 27: pose -25.0, 429.3 ms after the hit moment, contact frame 36.9 ms (unscaled 36.9), t 561.123
+AXEW blow 28: pose -25.0, 13.3 ms after the hit moment, contact frame 26.9 ms (unscaled 26.9), t 562.217
+AXEW blow 29: pose -25.0, 39.9 ms after the hit moment, contact frame 26.6 ms (unscaled 26.6), t 562.243
+AXEW blow 30: pose -25.0, 72.2 ms after the hit moment, contact frame 32.3 ms (unscaled 32.3), t 562.276
+AXEW blow 31: pose -25.0, 93.1 ms after the hit moment, contact frame 20.9 ms (unscaled 20.9), t 562.296
+AXEW blow 32: pose -25.0, 124.9 ms after the hit moment, contact frame 31.9 ms (unscaled 31.9), t 562.328
+AXEW blow 33: pose -25.0, 146.4 ms after the hit moment, contact frame 21.4 ms (unscaled 21.4), t 562.350
+AXEW blow 34: pose -25.0, 167.6 ms after the hit moment, contact frame 21.2 ms (unscaled 21.2), t 562.371
+AXEW blow 35: pose -25.0, 187.4 ms after the hit moment, contact frame 19.7 ms (unscaled 19.7), t 562.391
+AXEW blow 36: pose -25.0, 220.4 ms after the hit moment, contact frame 33.0 ms (unscaled 33.0), t 562.424
+AXEW blow 37: pose -25.0, 243.3 ms after the hit moment, contact frame 22.9 ms (unscaled 22.9), t 562.447
+AXEW blow 38: pose -25.0, 263.4 ms after the hit moment, contact frame 20.2 ms (unscaled 20.2), t 562.467
+AXEW blow 39: pose -25.0, 286.2 ms after the hit moment, contact frame 22.8 ms (unscaled 22.8), t 562.489
+AXEW blow 40: pose -25.0, 315.6 ms after the hit moment, contact frame 29.4 ms (unscaled 29.4), t 562.519
+AXEW blow 41: pose -25.0, 335.3 ms after the hit moment, contact frame 19.7 ms (unscaled 19.7), t 562.539
+AXEW blow 42: pose -25.0, 354.9 ms after the hit moment, contact frame 19.6 ms (unscaled 19.6), t 562.558
+AXEW blow 43: pose -25.0, 377.8 ms after the hit moment, contact frame 22.9 ms (unscaled 22.9), t 562.581
+AXEW blow 44: pose -25.0, 408.3 ms after the hit moment, contact frame 30.5 ms (unscaled 30.5), t 562.612
+AXEW blow 45: pose -25.0, 429.3 ms after the hit moment, contact frame 20.9 ms (unscaled 20.9), t 562.633
+AXEW blow 46: pose -25.0, 449.7 ms after the hit moment, contact frame 20.4 ms (unscaled 20.4), t 562.653
+AXEW blow 47: pose -25.0, 6.7 ms after the hit moment, contact frame 18.4 ms (unscaled 18.4), t 563.738
+AXEW blow 48: pose -25.0, 26.2 ms after the hit moment, contact frame 19.5 ms (unscaled 19.5), t 563.757
+AXEW blow 49: pose -25.0, 44.9 ms after the hit moment, contact frame 18.6 ms (unscaled 18.6), t 563.776
+AXEW blow 50: pose -25.0, 62.5 ms after the hit moment, contact frame 17.7 ms (unscaled 17.7), t 563.794
+AXEW blow 51: pose -25.0, 88.4 ms after the hit moment, contact frame 25.8 ms (unscaled 25.8), t 563.820
+AXEW blow 52: pose -25.0, 109.9 ms after the hit moment, contact frame 21.5 ms (unscaled 21.5), t 563.841
+AXEW blow 53: pose -25.0, 142.4 ms after the hit moment, contact frame 32.5 ms (unscaled 32.5), t 563.874
+AXEW blow 54: pose -25.0, 161.3 ms after the hit moment, contact frame 18.9 ms (unscaled 18.9), t 563.893
+AXEW blow 55: pose -25.0, 185.9 ms after the hit moment, contact frame 24.7 ms (unscaled 24.7), t 563.917
+AXEW blow 56: pose -25.0, 204.8 ms after the hit moment, contact frame 18.9 ms (unscaled 18.9), t 563.936
+AXEW blow 57: pose -25.0, 225.2 ms after the hit moment, contact frame 20.4 ms (unscaled 20.4), t 563.956
+AXEW blow 58: pose -25.0, 245.4 ms after the hit moment, contact frame 20.2 ms (unscaled 20.2), t 563.977
+AXEW blow 59: pose -25.0, 264.9 ms after the hit moment, contact frame 19.5 ms (unscaled 19.5), t 563.996
+AXEW blow 60: pose -25.0, 293.2 ms after the hit moment, contact frame 28.3 ms (unscaled 28.3), t 564.024
+AXEW blow 61: pose -25.0, 314.2 ms after the hit moment, contact frame 21.0 ms (unscaled 21.0), t 564.045
+AXEW blow 62: pose -25.0, 336.1 ms after the hit moment, contact frame 21.9 ms (unscaled 21.9), t 564.067
+AXEW blow 63: pose -25.0, 356.9 ms after the hit moment, contact frame 20.8 ms (unscaled 20.8), t 564.088
+AXEW blow 64: pose -25.0, 383.4 ms after the hit moment, contact frame 26.5 ms (unscaled 26.5), t 564.115
+AXEW blow 65: pose -25.0, 401.7 ms after the hit moment, contact frame 18.3 ms (unscaled 18.3), t 564.133
+AXEW blow 66: pose -25.0, 419.8 ms after the hit moment, contact frame 18.1 ms (unscaled 18.1), t 564.151
+AXEW blow 67: pose -25.0, 438.3 ms after the hit moment, contact frame 18.4 ms (unscaled 18.4), t 564.169
+AXEW blow 68: pose -25.0, 16.0 ms after the hit moment, contact frame 17.5 ms (unscaled 17.5), t 565.254
+AXEW blow 69: pose -25.0, 38.8 ms after the hit moment, contact frame 22.8 ms (unscaled 22.8), t 565.277
+AXEW blow 70: pose -25.0, 63.5 ms after the hit moment, contact frame 24.7 ms (unscaled 24.7), t 565.302
+AXEW blow 71: pose -25.0, 146.3 ms after the hit moment, contact frame 82.8 ms (unscaled 82.8), t 565.385
+AXEW blow 72: pose -25.0, 186.6 ms after the hit moment, contact frame 40.3 ms (unscaled 40.3), t 565.425
+AXEW blow 73: pose -25.0, 208.4 ms after the hit moment, contact frame 21.8 ms (unscaled 21.8), t 565.447
+AXEW blow 74: pose -25.0, 227.6 ms after the hit moment, contact frame 19.2 ms (unscaled 19.2), t 565.466
+LOOPA NOT: SWING axe on a thin dead tree: 3 of 59 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m
+AXEW blow 75: pose -25.0, 246.2 ms after the hit moment, contact frame 18.6 ms (unscaled 18.6), t 565.485
+#### 423851b45 slow=0 run 5
+AXEW blow 15: pose -25.0, 19.6 ms after the hit moment, contact frame 22.7 ms (unscaled 22.7), t 560.414
+AXEW blow 16: pose -25.0, 59.6 ms after the hit moment, contact frame 40.0 ms (unscaled 40.0), t 560.455
+AXEW blow 17: pose -25.0, 97.0 ms after the hit moment, contact frame 37.3 ms (unscaled 37.3), t 560.492
+AXEW blow 18: pose -25.0, 122.0 ms after the hit moment, contact frame 25.0 ms (unscaled 25.0), t 560.517
+AXEW blow 19: pose -25.0, 143.6 ms after the hit moment, contact frame 21.7 ms (unscaled 21.7), t 560.539
+AXEW blow 20: pose -25.0, 175.1 ms after the hit moment, contact frame 31.5 ms (unscaled 31.5), t 560.570
+AXEW blow 21: pose -25.0, 198.8 ms after the hit moment, contact frame 23.7 ms (unscaled 23.7), t 560.594
+AXEW blow 22: pose -25.0, 219.6 ms after the hit moment, contact frame 20.8 ms (unscaled 20.8), t 560.614
+AXEW blow 23: pose -25.0, 240.2 ms after the hit moment, contact frame 20.6 ms (unscaled 20.6), t 560.635
+AXEW blow 24: pose -25.0, 273.2 ms after the hit moment, contact frame 33.1 ms (unscaled 33.1), t 560.668
+AXEW blow 25: pose -25.0, 296.0 ms after the hit moment, contact frame 22.8 ms (unscaled 22.8), t 560.691
+AXEW blow 26: pose -25.0, 317.2 ms after the hit moment, contact frame 21.2 ms (unscaled 21.2), t 560.712
+AXEW blow 27: pose -25.0, 347.2 ms after the hit moment, contact frame 30.0 ms (unscaled 30.0), t 560.742
+AXEW blow 28: pose -25.0, 379.1 ms after the hit moment, contact frame 31.9 ms (unscaled 31.9), t 560.774
+AXEW blow 29: pose -25.0, 398.9 ms after the hit moment, contact frame 19.9 ms (unscaled 19.9), t 560.794
+AXEW blow 30: pose -25.0, 419.9 ms after the hit moment, contact frame 20.9 ms (unscaled 20.9), t 560.815
+AXEW blow 31: pose -25.0, 441.7 ms after the hit moment, contact frame 21.8 ms (unscaled 21.8), t 560.837
+AXEW blow 32: pose -25.0, 2.6 ms after the hit moment, contact frame 15.3 ms (unscaled 15.3), t 561.915
+AXEW blow 33: pose -25.0, 24.6 ms after the hit moment, contact frame 22.0 ms (unscaled 22.0), t 561.937
+AXEW blow 34: pose -25.0, 49.7 ms after the hit moment, contact frame 25.1 ms (unscaled 25.1), t 561.962
+AXEW blow 35: pose -25.0, 70.2 ms after the hit moment, contact frame 20.4 ms (unscaled 20.4), t 561.983
+AXEW blow 36: pose -25.0, 90.5 ms after the hit moment, contact frame 20.3 ms (unscaled 20.3), t 562.003
+AXEW blow 37: pose -25.0, 111.3 ms after the hit moment, contact frame 20.8 ms (unscaled 20.8), t 562.024
+AXEW blow 38: pose -25.0, 139.8 ms after the hit moment, contact frame 28.5 ms (unscaled 28.5), t 562.052
+AXEW blow 39: pose -25.0, 159.5 ms after the hit moment, contact frame 19.8 ms (unscaled 19.8), t 562.072
+AXEW blow 40: pose -25.0, 186.8 ms after the hit moment, contact frame 27.2 ms (unscaled 27.2), t 562.099
+AXEW blow 41: pose -25.0, 205.3 ms after the hit moment, contact frame 18.5 ms (unscaled 18.5), t 562.118
+AXEW blow 42: pose -25.0, 225.0 ms after the hit moment, contact frame 19.7 ms (unscaled 19.7), t 562.137
+AXEW blow 43: pose -25.0, 291.6 ms after the hit moment, contact frame 66.6 ms (unscaled 66.6), t 562.204
+AXEW blow 44: pose -25.0, 327.8 ms after the hit moment, contact frame 36.3 ms (unscaled 36.3), t 562.240
+AXEW blow 45: pose -25.0, 365.3 ms after the hit moment, contact frame 37.5 ms (unscaled 37.5), t 562.278
+AXEW blow 46: pose -25.0, 385.7 ms after the hit moment, contact frame 20.3 ms (unscaled 20.3), t 562.298
+AXEW blow 47: pose -25.0, 407.7 ms after the hit moment, contact frame 22.1 ms (unscaled 22.1), t 562.320
+AXEW blow 48: pose -25.0, 430.9 ms after the hit moment, contact frame 23.2 ms (unscaled 23.2), t 562.343
+AXEW blow 49: pose -25.0, 10.6 ms after the hit moment, contact frame 20.1 ms (unscaled 20.1), t 563.433
+AXEW blow 50: pose -25.0, 38.8 ms after the hit moment, contact frame 28.1 ms (unscaled 28.1), t 563.462
+AXEW blow 51: pose -25.0, 60.6 ms after the hit moment, contact frame 21.9 ms (unscaled 21.9), t 563.483
+AXEW blow 52: pose -25.0, 82.2 ms after the hit moment, contact frame 21.6 ms (unscaled 21.6), t 563.505
+AXEW blow 53: pose -25.0, 102.5 ms after the hit moment, contact frame 20.3 ms (unscaled 20.3), t 563.525
+AXEW blow 54: pose -25.0, 151.2 ms after the hit moment, contact frame 48.6 ms (unscaled 48.6), t 563.574
+AXEW blow 55: pose -25.0, 175.3 ms after the hit moment, contact frame 24.1 ms (unscaled 24.1), t 563.598
+AXEW blow 56: pose -25.0, 198.1 ms after the hit moment, contact frame 22.9 ms (unscaled 22.9), t 563.621
+AXEW blow 57: pose -25.0, 222.1 ms after the hit moment, contact frame 24.0 ms (unscaled 24.0), t 563.645
+AXEW blow 58: pose -25.0, 250.4 ms after the hit moment, contact frame 28.2 ms (unscaled 28.2), t 563.673
+AXEW blow 59: pose -25.0, 269.7 ms after the hit moment, contact frame 19.3 ms (unscaled 19.3), t 563.692
+AXEW blow 60: pose -25.0, 292.9 ms after the hit moment, contact frame 23.2 ms (unscaled 23.2), t 563.716
+AXEW blow 61: pose -25.0, 314.0 ms after the hit moment, contact frame 21.1 ms (unscaled 21.1), t 563.737
+AXEW blow 62: pose -25.0, 339.6 ms after the hit moment, contact frame 25.5 ms (unscaled 25.5), t 563.762
+AXEW blow 63: pose -25.0, 361.3 ms after the hit moment, contact frame 21.8 ms (unscaled 21.8), t 563.784
+AXEW blow 64: pose -25.0, 381.3 ms after the hit moment, contact frame 19.9 ms (unscaled 19.9), t 563.804
+AXEW blow 65: pose -25.0, 401.5 ms after the hit moment, contact frame 20.2 ms (unscaled 20.2), t 563.824
+AXEW blow 66: pose -25.0, 427.2 ms after the hit moment, contact frame 25.7 ms (unscaled 25.7), t 563.850
+AXEW blow 67: pose -25.0, 447.2 ms after the hit moment, contact frame 20.0 ms (unscaled 20.0), t 563.870
+AXEW blow 68: pose -25.0, 1.3 ms after the hit moment, contact frame 18.5 ms (unscaled 18.5), t 564.940
+AXEW blow 69: pose -25.0, 31.4 ms after the hit moment, contact frame 30.1 ms (unscaled 30.1), t 564.970
+AXEW blow 70: pose -25.0, 50.0 ms after the hit moment, contact frame 18.6 ms (unscaled 18.6), t 564.989
+AXEW blow 71: pose -25.0, 69.3 ms after the hit moment, contact frame 19.4 ms (unscaled 19.4), t 565.008
+AXEW blow 72: pose -25.0, 88.7 ms after the hit moment, contact frame 19.3 ms (unscaled 19.3), t 565.028
+AXEW blow 73: pose -25.0, 119.5 ms after the hit moment, contact frame 30.9 ms (unscaled 30.9), t 565.059
+AXEW blow 74: pose -25.0, 143.1 ms after the hit moment, contact frame 23.6 ms (unscaled 23.6), t 565.082
+LOOPA NOT: SWING axe on a thin dead tree: 3 of 59 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m side -25/-25deg 0.00m
+AXEW blow 75: pose -25.0, 178.5 ms after the hit moment, contact frame 35.3 ms (unscaled 35.3), t 565.117
+== 5fb45019b slow=1, compile errors 0
+#### 5fb45019b slow=1 run 1
+AXEW blow 15: pose -25.0, 38.3 ms after the hit moment, contact frame 38.3 ms (unscaled 38.3), t 560.844
+AXEW blow 16: pose -25.0, 79.7 ms after the hit moment, contact frame 94.9 ms (unscaled 94.9), t 562.392
+AXEW blow 17: pose -25.0, 55.7 ms after the hit moment, contact frame 76.7 ms (unscaled 76.7), t 563.875
+AXEW blow 18: pose -25.0, 39.2 ms after the hit moment, contact frame 39.8 ms (unscaled 39.8), t 565.360
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.80m side -25/90deg 0.79m side -25/90deg 0.79m
+== 5fb45019b slow=0, compile errors 0
+#### 5fb45019b slow=0 run 1
+AXEW blow 15: pose -25.0, 29.0 ms after the hit moment, contact frame 46.0 ms (unscaled 46.0), t 560.682
+AXEW blow 16: pose -25.0, 26.4 ms after the hit moment, contact frame 48.1 ms (unscaled 48.1), t 562.192
+AXEW blow 17: pose -25.0, 0.7 ms after the hit moment, contact frame 34.9 ms (unscaled 34.9), t 563.668
+AXEW blow 18: pose -25.0, 8.9 ms after the hit moment, contact frame 30.0 ms (unscaled 30.0), t 565.193
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.80m side -25/90deg 0.79m side -25/90deg 0.80m
+#### 5fb45019b slow=0 run 2
+AXEW blow 15: pose -25.0, 23.9 ms after the hit moment, contact frame 23.9 ms (unscaled 23.9), t 560.638
+AXEW blow 16: pose -25.0, 12.5 ms after the hit moment, contact frame 20.1 ms (unscaled 20.1), t 562.138
+AXEW blow 17: pose -25.0, 10.3 ms after the hit moment, contact frame 18.8 ms (unscaled 18.8), t 563.640
+AXEW blow 18: pose -25.0, 4.6 ms after the hit moment, contact frame 24.6 ms (unscaled 24.6), t 565.148
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.80m side -25/90deg 0.79m side -25/90deg 0.79m
+#### 5fb45019b slow=0 run 3
+AXEW blow 15: pose -25.0, 27.6 ms after the hit moment, contact frame 27.6 ms (unscaled 27.6), t 560.453
+AXEW blow 16: pose -25.0, 1.5 ms after the hit moment, contact frame 20.4 ms (unscaled 20.4), t 561.945
+AXEW blow 17: pose -25.0, 13.8 ms after the hit moment, contact frame 21.3 ms (unscaled 21.3), t 563.475
+AXEW blow 18: pose -25.0, 8.3 ms after the hit moment, contact frame 20.5 ms (unscaled 20.5), t 564.976
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.81m side -25/90deg 0.80m side -25/90deg 0.79m
+#### 5fb45019b slow=0 run 4
+AXEW blow 15: pose -25.0, 22.5 ms after the hit moment, contact frame 22.5 ms (unscaled 22.5), t 560.754
+AXEW blow 16: pose -25.0, 17.2 ms after the hit moment, contact frame 26.5 ms (unscaled 26.5), t 562.253
+AXEW blow 17: pose -25.0, 20.3 ms after the hit moment, contact frame 23.6 ms (unscaled 23.6), t 563.776
+AXEW blow 18: pose -25.0, 18.9 ms after the hit moment, contact frame 28.3 ms (unscaled 28.3), t 565.294
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.80m side -25/90deg 0.79m side -25/90deg 0.80m
+#### 5fb45019b slow=0 run 5
+== 5fb45019b slow=1, compile errors 0
+#### 5fb45019b slow=1 run 1
+AXEW blow 15: pose -25.0, 34.4 ms after the hit moment, contact frame 38.2 ms (unscaled 38.2), t 560.634
+AXEW blow 16: pose -25.0, 78.5 ms after the hit moment, contact frame 104.9 ms (unscaled 104.9), t 562.192
+AXEW blow 17: pose -25.0, 60.6 ms after the hit moment, contact frame 75.3 ms (unscaled 75.3), t 563.677
+AXEW blow 18: pose -25.0, 40.1 ms after the hit moment, contact frame 61.3 ms (unscaled 61.3), t 565.170
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.80m side -25/90deg 0.79m side -25/90deg 0.79m
+#### 5fb45019b slow=1 run 2
+AXEW blow 15: pose -25.0, 36.9 ms after the hit moment, contact frame 36.9 ms (unscaled 36.9), t 560.548
+AXEW blow 16: pose -25.0, 84.1 ms after the hit moment, contact frame 113.5 ms (unscaled 113.5), t 562.106
+AXEW blow 17: pose -25.0, 55.8 ms after the hit moment, contact frame 66.7 ms (unscaled 66.7), t 563.587
+AXEW blow 18: pose -25.0, 36.9 ms after the hit moment, contact frame 53.4 ms (unscaled 53.4), t 565.080
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.80m side -25/90deg 0.79m side -25/90deg 0.80m
+#### 5fb45019b slow=1 run 3
+AXEW blow 15: pose -25.0, 40.9 ms after the hit moment, contact frame 66.7 ms (unscaled 66.7), t 560.509
+AXEW blow 16: pose -25.0, 78.9 ms after the hit moment, contact frame 101.8 ms (unscaled 101.8), t 562.054
+AXEW blow 17: pose -25.0, 55.5 ms after the hit moment, contact frame 72.0 ms (unscaled 72.0), t 563.536
+AXEW blow 18: pose -25.0, 36.8 ms after the hit moment, contact frame 45.7 ms (unscaled 45.7), t 565.021
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.81m side -25/90deg 0.80m side -25/90deg 0.79m
+#### 5fb45019b slow=1 run 4
+AXEW blow 15: pose -25.0, 42.3 ms after the hit moment, contact frame 42.3 ms (unscaled 42.3), t 560.850
+AXEW blow 16: pose -25.0, 79.0 ms after the hit moment, contact frame 85.1 ms (unscaled 85.1), t 562.392
+AXEW blow 17: pose -25.0, 59.3 ms after the hit moment, contact frame 77.9 ms (unscaled 77.9), t 563.884
+AXEW blow 18: pose -25.0, 31.9 ms after the hit moment, contact frame 49.4 ms (unscaled 49.4), t 565.376
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.79m side -25/90deg 0.79m side -25/90deg 0.81m
+#### 5fb45019b slow=1 run 5
+AXEW blow 15: pose -25.0, 36.4 ms after the hit moment, contact frame 46.2 ms (unscaled 46.2), t 560.954
+AXEW blow 16: pose -25.0, 74.2 ms after the hit moment, contact frame 86.7 ms (unscaled 86.7), t 562.520
+AXEW blow 17: pose -25.0, 58.0 ms after the hit moment, contact frame 75.5 ms (unscaled 75.5), t 564.009
+AXEW blow 18: pose -25.0, 46.5 ms after the hit moment, contact frame 61.4 ms (unscaled 61.4), t 565.513
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.79m side -25/90deg 0.80m side -25/90deg 0.80m
+(5fb45019b slow=0 run 5: the editor hung while starting, closed after 30 minutes, the game never began; run 6 below is in its place)
+== 5fb45019b slow=0, compile errors 0
+#### 5fb45019b slow=0 run 6
+AXEW blow 15: pose -25.0, 22.8 ms after the hit moment, contact frame 22.8 ms (unscaled 22.8), t 560.760
+AXEW blow 16: pose -25.0, 12.4 ms after the hit moment, contact frame 19.2 ms (unscaled 19.2), t 562.257
+AXEW blow 17: pose -25.0, 4.4 ms after the hit moment, contact frame 20.9 ms (unscaled 20.9), t 563.765
+AXEW blow 18: pose -25.0, 24.4 ms after the hit moment, contact frame 25.3 ms (unscaled 25.3), t 565.304
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.79m side -25/90deg 0.79m side -25/90deg 0.81m
