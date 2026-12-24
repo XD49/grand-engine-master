@@ -208,3 +208,10 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - v3.1 sleeper places were checked on 9.8 m cells and miss creeks and banks. Check places on 1 m ground.
 - Pick: seed 1, place 1 (20, 360 from the crash). Reserve seed 2, place 1 (-290, 220).
 - Next: LD-TRIP-UP-1, after the director's answers on the mast and the low finds.
+
+## 2026-12-24 LD-TRIP-UP-1 and LD-LAND-GAP-1
+- LD-TRIP-UP-1: crash, pilot, small wreck on the 8 km land. One day is enough on 8 of 40 seeds, seed 1 among them. With two pieces of wood on arrival and eight at 20:00 he lives through the night on all 36 seeds that work.
+- Run trip1.py on the f3 finds (they match finds.json), not on f2 or f260.
+- LD-LAND-GAP-1: what the 8 km land needs in the game. make_round.py still fits Coder 3's ValleyNet.cs of today.
+- Corrected: "crash places 4,413 m apart" was wrong (two coordinate systems). LD-CLIFF-FREE-1 has the Checker's seven notes.
+- Next: ask the Lead.

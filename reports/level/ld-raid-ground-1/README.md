@@ -1,5 +1,7 @@
 # LD-RAID-GROUND-1: the ground for the first fight
 
+**The first table and the pick are counted on the land the game has today. The second table is on the 8 km land, which is not in the game yet.**
+
 **My pick for the first play: seed 1, place 1, on the land the game has today.** It is 20 m east and 360 m north of the crash.
 Reserve: seed 2, place 1, 290 m west and 220 m north.
 
@@ -7,7 +9,7 @@ Everything here is counted from numbers. Nobody has played it, and nothing is bu
 
 ## Faults first
 
-1. **My sleeper list was for a land the game does not have.** LD-SLEEPER-1 used the new round 8 km land. The crash world still runs the old land. The two crash places are 4,413 m apart. On the old land, 6 of the 9 listed places fail the game's own check even after its 20 m move.
+1. **My sleeper list was for a land the game does not have.** LD-SLEEPER-1 used the new round 8 km land. The crash world still runs the old land. (An earlier version of this page said that the two crash places are 4,413 m apart. That number was wrong and means nothing: I compared positions from two different systems.) On the old land, 6 of the 9 listed places fail the game's own check even after its 20 m move.
 2. **Five of the nine listed places are poor even on the 8 km land.** I had checked them on 9.8 m cells, which hide creeks and banks. On 1 m ground, seed 1 places 2 and 3 stand 1 m from water and cannot be moved clear within 20 m. Seed 2 place 1 and seed 3 place 3 have banks of about 30°. The listed way to seed 2 place 2 crosses 91 m of open water; the best way I find now still crosses 9 m. Seed 1 place 1, seed 2 place 3 and seed 3 place 2 fail only by a little: the check moves them 5 to 10 m. Only seed 2 place 2 and seed 3 place 1 pass as listed. If the 8 km land goes in, the sleeper list must be made again on 1 m ground.
 3. **The ice numbers in LD-SLEEPER-1 were too low.** It counted lakes only, not creeks.
 4. **The wood is not certain.** The trees here are the land's lone dead trees. Coder 3's log calls them "drawn only", and the axe's list held 0 trees. If that is still so, he cannot cut them.
@@ -76,6 +78,10 @@ Sheets: [seed 1](new_8km_seed1.png), [seed 2](new_8km_seed2.png), [seed 3](new_8
 - [first_sleepers_game_today.txt](first_sleepers_game_today.txt) has the nine places in the same columns as `first_sleepers.txt`. The crash is the scene's (8, -130).
 - **Why the coder's own rule finds no place on seed 1:** it wants a straight way from the crash with nothing over 25° and no water. On a 10 m grid that leaves 2 of 846 good spots on seed 1, 92 of 857 on seed 2 and 0 of 440 on seed 3. He does not walk straight, he goes round. My ways go round: on seed 1 place 1 the steepest is 18°, where the straight line has 50°.
 - The coder's rule also wants 60° between sleepers as seen from the crash. Mine are 150 m apart, not 60°: seed 1 places 1 and 2 are 37° apart.
+
+## What differs between the two lands
+
+That list, and the job of putting the 8 km land into the game, are in [LD-LAND-GAP-1](../ld-land-gap-1/README.md).
 
 ## What the game must check
 
