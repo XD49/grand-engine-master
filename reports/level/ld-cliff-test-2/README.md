@@ -2,6 +2,8 @@
 
 Level Designer, 24 Dec 2026. For the Lead, the Checker, and the coder who builds it. **Planning only. Nothing is built.** Building it waits for the director's yes on the cliff lines card.
 
+**The mast's place on this stretch is in [LD-CLIFF-TEST-3](../ld-cliff-test-3/README.md).**
+
 **This replaces LD-CLIFF-TEST-1.** Do not use that page's ground or piece list.
 
 **What it is:** two walls, 24 m high, with one gate between them, north of the crash. Hand way A is 182 m from the crash, hand way B 188 m.
@@ -18,7 +20,8 @@ Level Designer, 24 Dec 2026. For the Lead, the Checker, and the coder who builds
 4. **He can walk round it.** From the foot of A to the top takes 2.7 minutes by the gate, 4.3 round the end. From B it takes 2.9 either way. It says nothing about how closed the full line feels.
 5. **It is not a piece of the final line.** Take it out when the full line comes.
 6. **From the crash it will be faint** in the day fog. Judge the look from about 100 m.
-7. **Not tested by anyone:** climbing where a turn piece stands beside a ledge.
+7. **It cannot test a turn beside a ledge.** No turn stands next to a ledge here: the ledges are East 2 and 16, the turns are East 6 and 8 and West 2 and 4. That climb stays untested.
+8. **The wall ends look made.** The banks are smooth and round. Art is making drifted shapes to lay over them (ART-CLIFF-11).
 
 ## What to build, in this order
 
@@ -59,7 +62,7 @@ What the file contains, if you need to rebuild it (`y` = metres behind the front
 | Banks at the wall ends | 46°, round. He walks up to 42° |
 | Gate | A ramp from (-78, 160) to (-60, 250). 92 m long, 14 m wide, 16° |
 
-About 2.8 hectares change. It is 204,000 m³ up and 4,000 m³ down, and only numbers in a file.
+About 2.8 hectares change. It is 204,000 m³ up and 4,000 m³ down, and only numbers in a file. 22 m² of it lie on the frozen lake.
 
 ## 2. The pieces
 
@@ -114,11 +117,11 @@ About 2.8 hectares change. It is 204,000 m³ up and 4,000 m³ down, and only num
 ## What I checked, and what I did not
 
 - **Checked by script:** foot level, cone room, dips, bank cover at all row ends, file names. With the gate and both ends shut, no walk under 42° leads up.
-- **Checked with rays against Art's real files:** no opening in the wall, and no pit behind its edge.
+- **Checked with rays against Art's real files:** no opening in the wall, and no real pit behind its edge. `above_gap.py` prints three PIT lines (19 points). They lie exactly on a join between two pieces, and 5 mm to either side there is none. Its 85 other hits are all on the end banks.
+- **Still open:** which way the raw files' front looks. The coder settles it with the one-piece test above.
 - **Seen in Blender:** the views above. No fog in them.
 - **Not checked in Unity:** nothing at all. Climbing is not tested on this ground.
 - **Guesses:** the gate's 14 m. The walking minutes come from a formula, without snow depth, wind or load.
-- **The banks look very even.** If that shows in the game, they need rocks or drifts from Art.
 
 ## For the director
 
