@@ -1,6 +1,6 @@
 # SYS-FINDS-2: the wood and the gun in the small wreck
 
-Systems, 24 Dec 2026, version 9. **Approved on 24 Dec: 10 pieces stay and the fire warns him. The gun is a pistol with today's numbers; the gun gets its own talk later.** Before that: **Approved by the director today, as the Lead reported it: 10 pieces of wood in the small wreck, then we play it. And a worn light gun there as the prize of the first trip up, if a coder confirms that gun exists in that world.**
+Systems, 24 Dec 2026, version 10: section 3b is new, "Can he sleep there?". **Approved on 24 Dec: 10 pieces stay and the fire warns him. The gun is a pistol with today's numbers; the gun gets its own talk later.** Before that: **Approved by the director today, as the Lead reported it: 10 pieces of wood in the small wreck, then we play it. And a worn light gun there as the prize of the first trip up, if a coder confirms that gun exists in that world.**
 
 Version 6 counts again on version 2 of LD-TRIP-UP-1, with its finer ground. The wrecks stand higher now, and all 40 seeds have one. The fire's words are approved too, so one question is gone. **Counted, not played. Nothing is built.**
 
@@ -20,7 +20,7 @@ Version 8: the fire counts the wind as it is now, by the newest decision (sectio
 ## Weak points first
 
 1. **Every night here is counted with wood fed one piece after another.** My earlier versions did not say so clearly. Wood that lies together burns together. By a rough count, eight pieces thrown on together at 20:00 are gone before midnight, and he is dead by about 02:00, on all three seeds. More wood does not cure that.
-2. **So he is busy at night.** Eight pieces mean a new one about every 75 seconds. He cannot sleep through. **That goes against a decision of 12 December: keeping the fire up must not be the hard part.** Section 3a has a way out.
+2. **So he is busy at night.** Eight pieces mean a new one about every 75 seconds. **With the approved ten thin pieces the first night up is a night awake by the fire.** If he sleeps he dies (section 3b). **That goes against a decision of 12 December: keeping the fire up must not be the hard part.** Section 3a has a way out.
 3. **The words may be missed or not believed.** Then seeds 1 and 3 kill him in the first wreck he ever reaches.
 4. **A blizzard night kills him there, however much wood he has.** Section 2a.
 5. **There is less room for a mistake than on the old trips.** On seed 3, 105 m up, four pieces before dusk leave him 1 health on the worst wind side.
@@ -141,6 +141,27 @@ If he burns everything from his arrival on:
 - **Not shown:** that four logs fit under the bed, and that they give the same heat as the thin pieces.
 - **The weak point:** it changes the approved "10 pieces" to 2 pieces and 4 logs. All four logs at once still burn out too early.
 
+## 3b. Can he sleep there?
+
+**No, not with the approved thin pieces. The first night up is then a night awake by the fire.** Both numbers are right, but they are for different wood: 75 seconds for one thin piece, 7 minutes for a load of two logs.
+
+From 20:00 to 07:00 is 9 real minutes. Usual / worst wind side, seeds 1 to 3:
+
+| In the wreck he burns | One lasts, still air | He must lay wood every | Times in the night | If he sleeps from 20:00 |
+|---|---|---|---|---|
+| **Thin pieces, one by one (approved)** | 106 s | **78 s / 65 s** | 7 or 8 / 9 | **Dead by 02:00 / 01:47, on all 40 seeds** |
+| Thin pieces, if he feeds as well as possible | 188 s | 138 s / 114 s | 4 or 5 / 5 | The same |
+| **Two logs a load (my proposal, 3a)** | 7 min | **5.4 min / 4.8 min** | 2 / 2 | Dead by 04:56 / 04:07 |
+
+- **With eight pieces on the worst side** the ninth is missing: the fire is out by 06:07 to 06:20, and he lives.
+- **With logs he can sleep in two parts.** He wakes once, by about 02:30, or 01:45 on the worst side. Who does not wake dies too.
+- **Throwing all eight thin pieces on does not let him sleep.** They burn together and are gone by 23:20.
+- **Do the two pages use the same burn time? The same wind rule, but not the same wood.** The thin piece is measured in the crash world as it is today. The 7 minutes for logs are decided but not in the code, where a log burns about 50 minutes.
+- **A trap for the coder:** if all wood is made to burn faster until a log lasts 7 minutes, a thin piece lasts only about 13 seconds. Then ten pieces are gone in about two minutes. So the 7 minutes must be set for logs alone.
+- **I found no sleep in the code of the play branch.** So in the first play he sits awake in any case. The question is how often he must get up to feed.
+
+Sums: `feed.py`, `feed_out.txt`.
+
 ## 4. Open, for the Lead: where do the eight lie?
 
 The Lead's order to Art says 2 loose, 4 under the bed and 4 outside. If he finds all ten, nothing changes. **If he misses the four outside, he has 2 and then 4.** Then he dies on every seed, unless he waits until 22:00 and comes late:
@@ -201,6 +222,6 @@ What the director decided on 19 Dec: six types, and the pistol is one. Eight lev
 
 The third answer of the fire is asked in SYS-COAL-2, not here.
 
-**Four thick logs in the bundle, so that he feeds the fire once in the night?** My pick: yes. Other choice: eight thin pieces, as approved. Then he adds one about every 75 seconds.
+**Four thick logs in the bundle, so that he feeds the fire once in the night?** My pick: yes. Other choice: eight thin pieces, as approved. Then he adds one about every 75 seconds, he cannot sleep, and the first night up is a night awake by the fire.
 
 Sums: `storm.py` (the blizzard, and the logs), `trip.py` (every way of burning, on the arrivals in LD-TRIP-UP-1), `now.py` (the words by the wind of the moment), `line.py` (the words by the ordinary night's wind, and the heap), `gun.py`, each with its `_out.txt`. `tall.py` holds the old, lower places of version 4. The older ones (`wood2.py`, `more.py`, `all15.py`, `badday.py`) count with the old wind of the cliff edge.
