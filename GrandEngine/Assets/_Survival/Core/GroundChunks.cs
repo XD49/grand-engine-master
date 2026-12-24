@@ -78,7 +78,7 @@ namespace GE.Survival.Core
             if (filters[n].sharedMesh) Gone(filters[n].sharedMesh);
             if (firmMeshes[n]) Gone(firmMeshes[n]);
             Gone(filters[n].gameObject);
-            filters[n] = null; colliders[n] = null; firmMeshes[n] = null; shownTop[n] = shownCover[n] = shownPacked[n] = null; bakedFirm[n] = null;
+            filters[n] = null; colliders[n] = null; firmMeshes[n] = null; shownTop[n] = shownCover[n] = shownPacked[n] = null; bakedFirm[n] = null; kept[n] = null;
             dirty.Remove(n); stale.Remove(n); tracked.Remove(n); shown.Remove(n);
         }
         static void Gone(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); } // the edit-mode tests drive the ring too
@@ -118,6 +118,7 @@ namespace GE.Survival.Core
             ChunksX = Mathf.CeilToInt((data.Nx - 1) / (float)CellsPerChunk); ChunksZ = Mathf.CeilToInt((data.Nz - 1) / (float)CellsPerChunk);
             filters = new MeshFilter[ChunksX * ChunksZ]; colliders = new MeshCollider[ChunksX * ChunksZ]; firmMeshes = new Mesh[ChunksX * ChunksZ];
             bakedFirm = new float[ChunksX * ChunksZ][]; stale.Clear();
+            kept = new KeptColour[ChunksX * ChunksZ];
             shownTop = new float[ChunksX * ChunksZ][]; shownCover = new float[ChunksX * ChunksZ][]; shownPacked = new float[ChunksX * ChunksZ][];
             block = new MaterialPropertyBlock(); if (look != null) block.SetColor(SnowColorId, look.snow); // SetColor takes sRGB and makes it linear itself
             shown.Clear();
@@ -148,16 +149,16 @@ namespace GE.Survival.Core
             foreach (var n in leaving) Hide(n);
             // the rest move slot (one pass into fresh arrays: no order to get wrong); ONE-WORLD-1 1b: their meshes stay where they are
             var nf = new MeshFilter[total]; var nc = new MeshCollider[total]; var nm = new Mesh[total]; var nb = new float[total][];
-            var nt = new float[total][]; var ncv = new float[total][]; var np = new float[total][];
+            var nt = new float[total][]; var ncv = new float[total][]; var np = new float[total][]; var nk = new KeptColour[total];
             var ns = new HashSet<int>(); var nd = new HashSet<int>(); var ntr = new HashSet<int>(); var nst = new Dictionary<int, float>();
             foreach (var n in shown)
             {
                 int cx = n % ChunksX - dcx, cz = n / ChunksX - dcz, m = cz * ChunksX + cx;
-                nf[m] = filters[n]; nc[m] = colliders[n]; nm[m] = firmMeshes[n]; nb[m] = bakedFirm[n]; nt[m] = shownTop[n]; ncv[m] = shownCover[n]; np[m] = shownPacked[n];
+                nf[m] = filters[n]; nc[m] = colliders[n]; nm[m] = firmMeshes[n]; nb[m] = bakedFirm[n]; nt[m] = shownTop[n]; ncv[m] = shownCover[n]; np[m] = shownPacked[n]; nk[m] = kept[n];
                 ns.Add(m); if (dirty.Contains(n)) nd.Add(m); if (tracked.Contains(n)) ntr.Add(m); if (stale.TryGetValue(n, out var t)) nst[m] = t;
                 if (nf[m]) { nf[m].name = $"Chunk {cx},{cz}"; if (nc[m]) nc[m].name = $"Chunk {cx},{cz} ground"; }
             }
-            filters = nf; colliders = nc; firmMeshes = nm; bakedFirm = nb; shownTop = nt; shownCover = ncv; shownPacked = np;
+            filters = nf; colliders = nc; firmMeshes = nm; bakedFirm = nb; shownTop = nt; shownCover = ncv; shownPacked = np; kept = nk;
             shown.Clear(); shown.UnionWith(ns); dirty.Clear(); dirty.UnionWith(nd); tracked.Clear(); tracked.UnionWith(ntr); stale.Clear(); foreach (var kv in nst) stale[kv.Key] = kv.Value;
             RingChanged?.Invoke();
         }
@@ -274,8 +275,10 @@ namespace GE.Survival.Core
         // share NearBudgetMs with the ring this frame (the nearest one always); the rest wait a frame (redraws only: new ring chunks are still
         // all made at once, so no missing faces)
         public float NearBudgetMs = 10f; float tickT0 = -1f;
+        public int LastWaiting { get; private set; } // chunks waiting as this frame's redraws began (TimeParts only): at MaxRebuildsPerFrame or fewer no time budget is asked
         public void FlushBudget()
         {
+            if (TimeParts) LastWaiting = dirty.Count;
             if (MaxRebuildsPerFrame <= 0 || dirty.Count <= MaxRebuildsPerFrame) { RebuildAll(false); return; }
             float t0 = Time.realtimeSinceStartup;
             order.Clear(); order.AddRange(dirty);
@@ -430,6 +433,7 @@ namespace GE.Survival.Core
         void Bake(int n)
         {
             if (colliders[n] == null) { stale.Remove(n); return; }
+            if (TimeParts) pCollider.Begin();
             int cx = n % ChunksX, cz = n / ChunksX;
             // the mesh baked here is in today's frame: cancel any shift offset the chunk still carries (moved, not yet redrawn)
             colliders[n].sharedMesh = null; colliders[n].transform.localPosition = -filters[n].transform.localPosition;
@@ -442,6 +446,7 @@ namespace GE.Survival.Core
                 for (int k = 0; k < len; k++) bakedFirm[n][k] = buf.Firm[k].y;
             }
             else { colliders[n].sharedMesh = filters[n].sharedMesh; colliders[n].transform.localPosition = Vector3.zero; }
+            if (TimeParts) pCollider.End();
             stale.Remove(n); Bakes++;
             if (Baked != null) { float cs = CellsPerChunk * Data.Cell, bx = Data.Origin.x + cx * cs, bz = Data.Origin.y + cz * cs; Baked(bx, bz, bx + cs, bz + cs); }
         }
@@ -459,6 +464,9 @@ namespace GE.Survival.Core
             for (int k = 0; k < bakeList.Count; k++) Bake(bakeList[k]);
         }
 
+        // SNOW-GROUND-1: four timers inside a redraw, for the raid's measuring run only. Off (the game) = one test of a bool each
+        [System.NonSerialized] public bool TimeParts;
+        static readonly Unity.Profiling.ProfilerMarker pSums = new("GE.Chunks.Sums"), pHide = new("GE.Chunks.Hide"), pSend = new("GE.Chunks.Send"), pCollider = new("GE.Chunks.Collider");
         void Rebuild(int cx, int cz, bool bakeNow)
         {
             int n = cz * ChunksX + cx;
@@ -467,7 +475,9 @@ namespace GE.Survival.Core
             if (!mesh) { mesh = new Mesh { name = $"Ground {cx},{cz}" }; filters[n].sharedMesh = mesh; }
             // PERF-1 (c): one set of arrays reused for every chunk (was ~450 KB of new arrays per chunk)
             int ci0 = cx * CellsPerChunk, cj0 = cz * CellsPerChunk;
-            var a = FillChunkArrays(Data, look, ci0, cj0, CellsPerChunk, buf);
+            if (TimeParts) pSums.Begin();
+            var a = FillChunkArrays(Data, look, ci0, cj0, CellsPerChunk, buf, kept[n] ??= new KeptColour());
+            if (TimeParts) { pSums.End(); pHide.Begin(); }
             if (HideUnder != null)
             {
                 int w = Mathf.Min(ci0 + CellsPerChunk, Data.Nx - 1) - ci0 + 1;
@@ -477,9 +487,11 @@ namespace GE.Survival.Core
                     if (HideUnder(gi, gj)) a.Vertices[v].y = Mathf.Min(Data.FirmAt(gi, gj), Data.GroundAt(gi, gj)) - HiddenDrop;
                 }
             }
+            if (TimeParts) { pHide.End(); pSend.Begin(); }
             // the drawn mesh is made in today's frame: back to zero; the collider keeps the offset its own (older) mesh needs
             var was = filters[n].transform.localPosition;
             a.ApplyTo(mesh); filters[n].transform.localPosition = Vector3.zero;
+            if (TimeParts) pSend.End();
             if (was != Vector3.zero && colliders[n]) colliders[n].transform.localPosition += was;
             // SNOW-EDGE: the wider normals redraw a chunk for a change beside it; its own heights (the drawn collider) may be the same
             bool ownMoved = HideUnder != null || OwnMoved(cx, cz);
@@ -558,6 +570,7 @@ namespace GE.Survival.Core
             public Vector3[] Vertices, Normals; public Color[] Colors; public Vector2[] Cover, Bend; public int[] Triangles;
             // PERF-1 (c): the arrays may be longer than the chunk (a reused buffer); these say how much is used
             public int VertexCount, IndexCount;
+            internal float[] Heights;   // the fill's own: the heights it read
             internal Vector3[] Firm; internal int[] FirmTris; internal int FirmCount;   // the firm collider's reused buffer
             public void ApplyTo(Mesh mesh)
             {
@@ -570,42 +583,96 @@ namespace GE.Survival.Core
 
         public static MeshArrays ChunkArrays(GroundData d, LookSettings look, int i0, int j0, int n) => FillChunkArrays(d, look, i0, j0, n, new MeshArrays());
         // PERF-1 (c): the same into `a`, growing its arrays only when too short (a new MeshArrays gets them exactly sized)
-        public static MeshArrays FillChunkArrays(GroundData d, LookSettings look, int i0, int j0, int n, MeshArrays a)
+        // SNOW-GROUND-1 (way A): the same mesh from cheaper sums. Every height the chunk needs is read once into a flat grid (it was
+        // read 14 times a point), and the bare ground's colour, which snow and tracks never change, is taken from `kept` while the
+        // kinds of ground it was made from are the same. No `kept` (the worker threads, the tests) = the colour is made each time.
+        public static MeshArrays FillChunkArrays(GroundData d, LookSettings look, int i0, int j0, int n, MeshArrays a, KeptColour kept = null)
         {
             int i1 = Mathf.Min(i0 + n, d.Nx - 1), j1 = Mathf.Min(j0 + n, d.Nz - 1), w = i1 - i0 + 1, h = j1 - j0 + 1, nv = w * h, ni = (w - 1) * (h - 1) * 6;
             if (a.Vertices == null || a.Vertices.Length < nv) { a.Vertices = new Vector3[nv]; a.Normals = new Vector3[nv]; a.Colors = new Color[nv]; a.Cover = new Vector2[nv]; }
             if (a.Bend == null || a.Bend.Length < a.Vertices.Length) a.Bend = new Vector2[a.Vertices.Length];
             if (a.Triangles == null || a.Triangles.Length < ni) a.Triangles = new int[ni];
             a.VertexCount = nv; a.IndexCount = ni;
-            var vs = a.Vertices; var ns = a.Normals; var cs = a.Colors; var uv = a.Cover;
+            var vs = a.Vertices; var ns = a.Normals; var cs = a.Colors; var uv = a.Cover; var bend = a.Bend;
+            // the heights: the chunk's points and k rings round them, a point past the grid's edge = the edge's
+            bool edge = !OldEdge && !OldDrawing; int k = edge ? Mathf.Max(1, EdgeWide) : 1, W = w + 2 * k, need = W * (h + 2 * k);
+            if (a.Heights == null || a.Heights.Length < need) a.Heights = new float[need];
+            var hs = a.Heights; int nx1 = d.Nx - 1, nz1 = d.Nz - 1;
+            for (int y = 0, p = 0; y < h + 2 * k; y++)
+            {
+                int gj = Mathf.Clamp(j0 + y - k, 0, nz1);
+                for (int x = 0; x < W; x++, p++) hs[p] = d.SurfaceAt(Mathf.Clamp(i0 + x - k, 0, nx1), gj);
+            }
+            bool keep = kept != null && look != null && !OldDrawing; if (keep) kept.Check(d, look, i0, j0, w, h);
+            float cell = d.Cell, ox = d.Origin.x, oz = d.Origin.y;
             for (int j = 0; j < h; j++) for (int i = 0; i < w; i++)
             {
-                int gi = i0 + i, gj = j0 + j, v = j * w + i;
-                vs[v] = d.PointAt(gi, gj);
-                float l = d.SurfaceAt(Mathf.Max(gi - 1, 0), gj), r = d.SurfaceAt(Mathf.Min(gi + 1, d.Nx - 1), gj);
-                float b = d.SurfaceAt(gi, Mathf.Max(gj - 1, 0)), f = d.SurfaceAt(gi, Mathf.Min(gj + 1, d.Nz - 1));
-                float sx = (Mathf.Min(gi + 1, d.Nx - 1) - Mathf.Max(gi - 1, 0)) * d.Cell, sz = (Mathf.Min(gj + 1, d.Nz - 1) - Mathf.Max(gj - 1, 0)) * d.Cell;
-                ns[v] = new Vector3(-(r - l) / sx, 1f, -(f - b) / sz).normalized;
-                a.Bend[v] = default;
-                if (!OldEdge && !OldDrawing)
+                int gi = i0 + i, gj = j0 + j, v = j * w + i, p = (j + k) * W + i + k; float c0 = hs[p];
+                vs[v] = new Vector3(ox + gi * cell, c0, oz + gj * cell);
+                float l = hs[p - 1], r = hs[p + 1], b = hs[p - W], f = hs[p + W];
+                float sx = (Mathf.Min(gi + 1, nx1) - Mathf.Max(gi - 1, 0)) * cell, sz = (Mathf.Min(gj + 1, nz1) - Mathf.Max(gj - 1, 0)) * cell;
+                var nm = new Vector3(-(r - l) / sx, 1f, -(f - b) / sz).normalized;
+                if (edge)
                 {
-                    int k = Mathf.Max(1, EdgeWide), il = Mathf.Max(gi - k, 0), ir = Mathf.Min(gi + k, d.Nx - 1), jb = Mathf.Max(gj - k, 0), jf = Mathf.Min(gj + k, d.Nz - 1);
-                    var wide = new Vector3(-(d.SurfaceAt(ir, gj) - d.SurfaceAt(il, gj)) / ((ir - il) * d.Cell), 1f, -(d.SurfaceAt(gi, jf) - d.SurfaceAt(gi, jb)) / ((jf - jb) * d.Cell)).normalized;
-                    ns[v] = Vector3.Slerp(ns[v], wide, EdgeBlend);
+                    int il = Mathf.Max(gi - k, 0), ir = Mathf.Min(gi + k, nx1), jb = Mathf.Max(gj - k, 0), jf = Mathf.Min(gj + k, nz1);
+                    var wide = new Vector3(-(hs[p + k] - hs[p - k]) / ((ir - il) * cell), 1f, -(hs[p + k * W] - hs[p - k * W]) / ((jf - jb) * cell)).normalized;
+                    ns[v] = Vector3.Slerp(nm, wide, EdgeBlend);
                     // the bend, m of height per m: + = a hollow's foot (concave), - = a lip (convex); four sides and the diagonals
-                    float c0 = d.SurfaceAt(gi, gj), dg = 0.5f * (d.SurfaceAt(Mathf.Max(gi - 1, 0), Mathf.Max(gj - 1, 0)) + d.SurfaceAt(Mathf.Min(gi + 1, d.Nx - 1), Mathf.Max(gj - 1, 0)) + d.SurfaceAt(Mathf.Max(gi - 1, 0), Mathf.Min(gj + 1, d.Nz - 1)) + d.SurfaceAt(Mathf.Min(gi + 1, d.Nx - 1), Mathf.Min(gj + 1, d.Nz - 1)));
-                    float lap = (l + r + b + f + dg - 6f * c0) / (6f * d.Cell);
-                    a.Bend[v] = new Vector2(Mathf.Clamp(lap, -1f, 1f), 0f);
+                    float dg = 0.5f * (hs[p - W - 1] + hs[p - W + 1] + hs[p + W - 1] + hs[p + W + 1]);
+                    float lap = (l + r + b + f + dg - 6f * c0) / (6f * cell);
+                    bend[v] = new Vector2(Mathf.Clamp(lap, -1f, 1f), 0f);
                 }
+                else { ns[v] = nm; bend[v] = default; }
                 // the shader reads vertex colour as linear; the bare ground here, the snow cover in uv0 (the shader cuts the edge)
                 if (look != null && OldDrawing) cs[v] = ToLinear(ColourAt(d, look, gi, gj));
-                else if (look != null) { cs[v] = ToLinear(GroundColourAt(d, look, gi, gj)); uv[v] = new Vector2(CoverAt(d, look, gi, gj), 1f + PackedTopAt(d, gi, gj)); }
+                else if (look != null) { cs[v] = keep ? kept.Linear[v] : ToLinear(GroundColourAt(d, look, gi, gj)); uv[v] = new Vector2(CoverAt(d, look, gi, gj), 1f + PackedTopAt(d, gi, gj)); }
                 else cs[v] = Color.white;
                 if (look == null || OldDrawing) uv[v] = default; // a reused buffer: clear what this path does not write
             }
-            TrianglesInto(d, i0, j0, w, h, a.Triangles);
+            // the triangles, as TrianglesInto splits them, from the heights already read
+            var tris = a.Triangles; int t = 0;
+            for (int j = 0; j < h - 1; j++) for (int i = 0; i < w - 1; i++)
+            {
+                int q = j * w + i, p = (j + k) * W + i + k; float h00 = hs[p], h10 = hs[p + 1], h01 = hs[p + W], h11 = hs[p + W + 1];
+                if (!OldDrawing && Mathf.Abs(h00 - h11) < Mathf.Abs(h10 - h01) - 1e-4f)
+                {
+                    tris[t++] = q; tris[t++] = q + w; tris[t++] = q + w + 1;
+                    tris[t++] = q; tris[t++] = q + w + 1; tris[t++] = q + 1;
+                }
+                else
+                {
+                    tris[t++] = q; tris[t++] = q + w; tris[t++] = q + 1;
+                    tris[t++] = q + 1; tris[t++] = q + w; tris[t++] = q + w + 1;
+                }
+            }
             return a;
         }
+
+        // SNOW-GROUND-1: a chunk's bare ground colour as last made, with what it was made from: the kinds of its points and one ring
+        // (a point past the grid's edge has its own mark), and the four colours of the look. Every redraw compares them, so nobody has
+        // to tell it that the land shifted or a kind changed (the generator writes kinds without an event).
+        public sealed class KeptColour
+        {
+            const byte Off = 255; byte[] kinds; internal Color[] Linear; int w, h; Color soil, rubble, rock, ice;
+            public int Made { get; private set; } // times the colour was made (the tests read it)
+            internal void Check(GroundData d, LookSettings look, int i0, int j0, int cw, int ch)
+            {
+                int kw = cw + 2, len = kw * (ch + 2);
+                bool same = Linear != null && w == cw && h == ch && soil.Equals(look.frozenSoil) && rubble.Equals(look.rubble) && rock.Equals(look.rock) && ice.Equals(look.ice);
+                if (kinds == null || kinds.Length != len) { kinds = new byte[len]; same = false; }
+                for (int y = 0, p = 0; y < ch + 2; y++) for (int x = 0; x < kw; x++, p++)
+                {
+                    int gi = i0 + x - 1, gj = j0 + y - 1; byte now = d.InRange(gi, gj) ? (byte)d.KindAt(gi, gj) : Off;
+                    if (kinds[p] != now) { kinds[p] = now; same = false; }
+                }
+                if (same) return;
+                w = cw; h = ch; soil = look.frozenSoil; rubble = look.rubble; rock = look.rock; ice = look.ice; Made++;
+                if (Linear == null || Linear.Length != cw * ch) Linear = new Color[cw * ch];
+                for (int y = 0; y < ch; y++) for (int x = 0; x < cw; x++) Linear[y * cw + x] = ToLinear(GroundColourAt(d, look, i0 + x, j0 + y));
+            }
+        }
+        KeptColour[] kept; // per chunk
+        public int ColoursMade(int cx, int cz) => kept?[cz * ChunksX + cx]?.Made ?? 0; // the tests
 
         // sRGB to linear in plain C# (Color.linear calls into the engine; this runs on any thread)
         public static Color ToLinear(Color c) => new Color(Lin(c.r), Lin(c.g), Lin(c.b), c.a);
@@ -654,7 +721,7 @@ namespace GE.Survival.Core
             if (firmMeshes != null) foreach (var m in firmMeshes) if (m) Destroy(m);
             firmMeshes = null;
             for (int c = transform.childCount - 1; c >= 0; c--) Destroy(transform.GetChild(c).gameObject);
-            filters = null; colliders = null; Data = null; shownTop = shownCover = shownPacked = null; bakedFirm = null; stale.Clear(); shown.Clear();
+            filters = null; colliders = null; Data = null; shownTop = shownCover = shownPacked = null; bakedFirm = null; kept = null; stale.Clear(); shown.Clear();
         }
         void OnDestroy() => Clear();
     }
