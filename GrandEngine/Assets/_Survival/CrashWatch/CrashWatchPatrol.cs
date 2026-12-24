@@ -416,7 +416,7 @@ namespace GE.Survival.CrashWatch
 
         void OnGUI()
         {
-            if (!Armed || !inv) return;
+            if (!Armed || !inv || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 15 }; st.normal.textColor = new Color(1f, 1f, 1f, 0.8f);
             var c = CaseInReach(); if (c != null) GUI.Label(new Rect(0f, Screen.height * 0.5f + 40f, Screen.width, 24f), "an ammo case: F to take", st);
             if (!Gun.enabled) GUI.Label(new Rect(0f, Screen.height - 44f, Screen.width, 22f), "the same number key again: hands empty, the rifle out", st);

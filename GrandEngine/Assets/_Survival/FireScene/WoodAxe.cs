@@ -560,7 +560,7 @@ namespace GE.Survival.FireScene
         }
         void OnGUI()
         {
-            if (string.IsNullOrEmpty(Label)) return;
+            if (string.IsNullOrEmpty(Label) || GE.Survival.Core.OldHud.Off) return;
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = 15 }; st.normal.textColor = new Color(0.92f, 0.92f, 0.9f, 0.85f);
             GUI.Label(new Rect(Screen.width * 0.5f - 100f, Screen.height * 0.5f + 44f, 200f, 24f), Label, st); // under the rig's aim text (+7..+37 px)
         }

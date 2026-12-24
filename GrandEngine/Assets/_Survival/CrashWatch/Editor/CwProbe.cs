@@ -209,7 +209,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (r == null || !r.Built) { Say("the Watcher did not build"); Done(2); yield break; }
             yield return Seconds(2f); var P = r.GetComponent<CrashWatchPanel>();
             Say($"=== WORLD-CW-5, seed {T.Seed}, screen {Screen.width} x {Screen.height} ===");
-            In5.Begin(); int bad = 0;
+            In5.Begin(); int bad = 0; GE.Survival.Core.OldHud.ShowTests = true;
             System.Func<Key, IEnumerator> tap = k => Tap5(k);
             System.Action<bool, string> chk = (ok, what) => { if (!ok) bad++; Say($"{(ok ? "ok  " : "FAIL")} {what}"); };
             yield return tap(Key.Period); chk(P.Open, "'.' opens the sliders");
@@ -222,7 +222,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return tap(Key.Period); chk(P.Open, "Alt+. still opens the sliders"); yield return tap(Key.Period); chk(!P.Open, "Alt+. still closes them");
             In5.Hold(Key.LeftAlt, false); In5.Tick(); yield return null; yield return null;
             // the mouse: Esc frees the cursor, then a click on the button
-            yield return tap(Key.Escape); var br = CrashWatchPanel.ButtonRect; var at = new Vector2(br.center.x, Screen.height - br.center.y);
+            GE.Survival.Core.OldHud.ShowTests = true; yield return tap(Key.Escape); var br = CrashWatchPanel.ButtonRect; var at = new Vector2(br.center.x, Screen.height - br.center.y);
             Say($"after Esc the cursor is {Cursor.lockState}");
             yield return Click5(at); chk(P.Open, "a click on the 'Watcher' button opens the sliders");
             yield return Click5(at); chk(!P.Open, "a click on it again closes them");

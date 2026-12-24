@@ -155,7 +155,7 @@ namespace GE.Survival.FireScene
         // ---------------- the bar (IMGUI: drawn in the screen captures too) ----------------
         void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint || Alpha <= 0.01f || visible.Count == 0) return;
+            if (Event.current.type != EventType.Repaint || Alpha <= 0.01f || visible.Count == 0 || GE.Survival.Core.OldHud.Off) return;
             if (!white) { white = new Texture2D(1, 1); white.SetPixel(0, 0, Color.white); white.Apply(); }
             var s = Settings; float sz = s.slotPx, gap = s.gapPx, w = visible.Count * sz + (visible.Count - 1) * gap;
             float x = (Screen.width - w) * 0.5f, y = Screen.height - s.bottomPx - sz; var c0 = GUI.color;

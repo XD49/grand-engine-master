@@ -1,0 +1,8 @@
+FreeClimbGate, part linescreen (Coder 6, 12-24): the lines of its log. Code: e050abeda, uncommitted then, the same files.
+A wrong or missing glass prints FAIL (FreeClimbGateLine.cs 278-285). 'drawn 0 times' is the OLD line.
+CLIMB1 -- the game's own screen 1920 x 1080, panel True, stamina 60: the line 60 %, red False; drawn 0 times in 0.5 s; settings kept 0
+CLIMB1 -- the game's own screen 1920 x 1080, panel True, stamina 15: the line 15 %, red True; drawn 0 times in 0.5 s; settings kept 0
+CLIMB1 -- the game's own screen 1920 x 1080, panel False, stamina 60: the line 60 %, red False; drawn 0 times in 0.5 s; settings kept 0
+CLIMB1 -- the game's own screen 1920 x 1080, panel False, stamina 15: the line 15 %, red True; drawn 0 times in 0.5 s; settings kept 0
+CLIMB1 errors logged: 0
+CLIMB1 GATE PASSED

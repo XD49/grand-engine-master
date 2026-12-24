@@ -102,12 +102,25 @@ namespace GE.Survival.Playground
         public void Switch(bool on)
         {
             if (on == On) return;
+            Turn(on);
+            Keep();
+        }
+        /// <summary>Off for this Play and not kept: the world's own pack is in the scene (ONE-1). May be asked before this one wakes</summary>
+        public void StandDown()
+        {
+            if (stoodDown) return;
+            stoodDown = true;
+            wasOn = On;
+            if (On) Turn(false);
+        }
+        bool stoodDown, wasOn;
+        void Turn(bool on)
+        {
             On = on;
-            if (!on) Close();
+            if (!on && View) Close();
             fDownAt = -1f;
             Hint = "";
             if (ground) ground.gameObject.SetActive(on);
-            Keep();
         }
         /// <summary>The test panel's row: another limit, another rule</summary>
         public void SetCarry(float limitKg, OverLimit over)
@@ -127,7 +140,7 @@ namespace GE.Survival.Playground
         void Keep()
         {
             if (UsePath == null) return;
-            string s = On ? "on=1" : "on=0";
+            string s = (stoodDown ? wasOn : On) ? "on=1" : "on=0";
             if (!Mathf.Approximately(LimitKg, Carry.limitKg)) s += "\nlimit=" + LimitKg.ToString("R", CultureInfo.InvariantCulture);
             if (Over != Carry.over) s += "\nover=" + (int)Over;
             if (HoldAll != Carry.holdTakesAll) s += "\nhold=" + (HoldAll ? 1 : 0);
@@ -163,13 +176,24 @@ namespace GE.Survival.Playground
                 return;
             }
             Recall();
+            if (stoodDown)
+            {
+                wasOn = On;
+                On = false;
+            }
             load = new PackLoad { Pack = this };
             Inv = new Inv(Numbers.barSlots, Carry.packPlaces) { StackOf = StackOf };
             // nothing in the hand, as the game begins
             Inv.Selected = -1;
             font = Resources.Load<Font>("Food/B612-Bold");
-            View = gameObject.AddComponent<InventoryView>();
-            View.Begin(Inv, font);
+            // in the one HUD; its own canvas only where that has no look
+            var hud = GE.Survival.Hud.GameHud.Get();
+            if (hud) View = hud.ShowPack(Inv);
+            else
+            {
+                View = gameObject.AddComponent<InventoryView>();
+                View.Begin(Inv, font);
+            }
             View.NameOf = NameOf;
             View.IconOf = id => Kinds.TryGetValue(id, out var k) ? k.Icon : null;
             View.Dropped += DropFrom;
@@ -650,12 +674,13 @@ namespace GE.Survival.Playground
                 GUI.Box(new Rect(680f, 218f, 560f, 28f), "");
                 if (GUI.Button(new Rect(690f, 221f, 542f, 22f), "F held takes: " + (HoldAll ? "everything in reach, small things first" : "all of the nearest kind"))) SetHoldAll(!HoldAll);
             }
-            if (!On || Event.current.type != EventType.Repaint) return;
+            if (!On || OldHud.Off || Event.current.type != EventType.Repaint) return;
             float u = Screen.height / 1080f;
             if (Hint != "") Line(Hint, 760f, 22f, u, 1f);
-            if (TooHeavy) Line($"too heavy: {Kg:0.0} / {LimitKg:0} kg      {Rules[(int)Over]}", 934f - View.LiftPx / u, 20f, u, 1f, heavy);
+            if (TooHeavy) Line(HeavyLine, 934f - View.LiftPx / u, 20f, u, 1f, heavy);
             if (Note != "") Line(Note, Open ? 900f : 728f, 20f, u, Mathf.Clamp01(noteT / 0.3f));
         }
+        public string HeavyLine => $"too heavy: {Kg:0.0} / {LimitKg:0} kg      {Rules[(int)Over]}";
         static readonly string[] Rules = { "nothing happens", "no run", "no run, no stamina back", "slow: no run, jump or dodge" };
         static readonly Color ink = new Color(0.89f, 0.92f, 0.94f), heavy = new Color(0.91f, 0.54f, 0.16f);
         void Line(string s, float y, float px, float u, float a) => Line(s, y, px, u, a, ink);
