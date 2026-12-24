@@ -172,6 +172,9 @@ namespace GE.Survival.WeatherLook
                 float camD = Vector3.Distance(cam.transform.position, rig.Valley.Player.transform.position);
                 float nEnd = Sample(s.nightFogM, fv), dEnd = camD + Sample(s.daySightM, fv);
                 FogEnd = Mathf.Lerp(nEnd, dEnd, d); float st = Mathf.Lerp(FogEnd * s.fogStartShare, Mathf.Lerp(s.dayFogStartM.x, s.dayFogStartM.y, fv), d);
+                // FOG-CLEAR-1: under a clear sky the weather's own sight stays (DayLook gives a clear sky no day share, so the ladder read it as night)
+                float clear = Mathf.Clamp01(w.ClearSky);
+                st = Mathf.Lerp(st, RenderSettings.fogStartDistance, clear); FogEnd = Mathf.Lerp(FogEnd, RenderSettings.fogEndDistance, clear);
                 RenderSettings.fogStartDistance = Mathf.Min(st, FogEnd - 1f); RenderSettings.fogEndDistance = FogEnd;
                 cam.farClipPlane = Mathf.Max(FogEnd + 5f, 30f, GE.Survival.Core.ViewOptions.FarClipMinM);
             }
