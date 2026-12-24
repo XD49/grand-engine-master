@@ -129,6 +129,37 @@ def fresh(x, y, t):
     return .78 + .22 * np.exp(-past / 70)
 
 
+def seen(t, who=None):
+    """where the arm last found each machine. It stays there until the arm passes again. Adds how many degrees ago"""
+    o = []
+    for q in contacts(t):
+        if q[0] == 'sleeper' or (who and q[3] != who):
+            continue
+        past = 0
+        for _ in range(4):
+            q = [z for z in contacts(t - past / 90) if z[0] == q[0] and z[3] == q[3]][0]
+            past = (spin(t) - np.degrees(np.arctan2(q[1], q[2]))) % 360
+        o.append((*q, past))
+    return o
+
+
+def blobs(p, c, m, ms):
+    """the dots of UI-MAP-3 in fine lines: bright and big when the arm passes, then smaller, never out. Closer than about 6 m they run together, so a crowd is one shape"""
+    y, x = np.mgrid[0:p.h, 0:p.w].astype(float)
+    k = 8
+    on, col = np.zeros((p.h, p.w), bool), np.zeros((p.h, p.w, 3))
+    far = np.full((p.h, p.w), 1e9)
+    for u, v, past in ms:
+        z = 12 if past < 60 else 9 if past < 170 else 7.5
+        d = np.hypot(x - c - u * m, y - c + v * m)
+        on |= d < z + k
+        w = d < far
+        far[w] = d[w]
+        col[w] = np.array((255, 158, 142) if past < 60 else HOT if past < 170 else k_(HOT, .86))
+    a = np.clip(ND.distance_transform_edt(np.pad(on, 1))[1:-1, 1:-1] - k + .5, 0, 1)
+    return a, col
+
+
 def way(x, y):
     return (np.degrees(np.arctan2(x, y)) + 180) % 360               # toward him
 
@@ -139,7 +170,11 @@ def near(c, n):
 
 
 # ---------------------------------------------------------------- look 1: fine lines in the approved round glass
-def look1(im, light, t=.9, bad=0):
+FLAME = [[q == '#' for q in w] for w in M.BITS['fire']]
+HOME = (-12, -34)                                                 # my place for his fire, in metres
+
+
+def look1(im, light, t=.9, bad=0, crowd=None):
     R, X, Y = 376, 960, M.LOW
     n = 2 * R + 1
     p, c, m = Pen(n, n), R, R / 80
@@ -155,6 +190,7 @@ def look1(im, light, t=.9, bad=0):
         p.arc(c, c, r * m, 0, 360, DIM, 1.6)
     s = spin(t)
     a = p.done()
+    a += M.T.ground(n, n, m, M.AT[0], M.AT[1], 2.6)[..., None] * np.array(DIM) * .62      # height lines of the real ground
     y, x = np.mgrid[0:n, 0:n] - float(c)
     past = (s - np.degrees(np.arctan2(x, -y))) % 360
     d = np.hypot(x, y)
@@ -179,29 +215,26 @@ def look1(im, light, t=.9, bad=0):
     for r in (20, 40, 60):                                          # metres, on the empty side
         g = np.radians(236)
         p.text(c + r * m * np.sin(g), c - r * m * np.cos(g), f'{r} m' if r == 60 else str(r), ICE, 20, 'mm')
-    cs = contacts(t)
-    for k, u, v, i in cs:                                           # where they were
-        if k != 'sleeper':
-            for j in range(1, 6):
-                q = [z for z in contacts(t - j * .8) if z[0] == k and z[3] == i][0]
-                p.dot(c + q[1] * m, c - q[2] * m, 1.5, k_(HOT, .62 - .09 * j))
-    tag = near(cs, 1)
-    for k, u, v, i in cs:
-        q = 36 / np.hypot(u, v) if k == 'sleeper' and np.hypot(u, v) * m < 52 else 0
-        X_, Y_ = (c - 38, c - 38) if q else (c + u * m, c - v * m)
-        f = 1 if k == 'sleeper' else fresh(u, v, t)
-        sz = {'small': 11, 'big': 14, 'sleeper': 14}[k]
-        mark(p, k, X_, Y_, sz, f, way(u, v))
-        if k != 'sleeper':
-            corners(p, X_, Y_, 27 if k == 'big' else 18, k_(HOT, f), 1.7)
-        if (k, u, v, i) in tag:
-            D = np.hypot(u, v)
-            col = BLUE if k == 'sleeper' else HOT
-            ex, ey, an = (X_ - 34, Y_ - 40, 'rm') if k == 'sleeper' else (X_ + 30, Y_ - 46, 'lm') if k == 'big' else (X_ - 36, Y_ - 22, 'rm')
-            o = 1 if an == 'lm' else -1
-            z = 27 if k == 'big' else 18 if k == 'small' else 14
-            p.line([(X_ + o * z, Y_ - (z if k != 'small' else 8)), (ex, ey), (ex + o * 8, ey)], col, 1.5)
-            p.text(ex + o * 12, ey, f'{D:.0f} m', col, 24, an)
+    ms = [(u, v, (s - np.degrees(np.arctan2(u, v))) % 360) for u, v in crowd] if crowd else [(q[1], q[2], q[4]) for q in seen(t)]
+    al, col = blobs(p, c, m, ms)
+    halo = ND.binary_dilation(al > .3, iterations=5)
+    a = np.where(halo[..., None], a * .15, a) * (1 - al[..., None]) + col * al[..., None]
+    u, v, _ = min(ms, key=lambda q: np.hypot(q[0], q[1]))           # only the nearest: a box and its metres, both from the last pass
+    X_, Y_ = c + u * m, c - v * m
+    o = 1 if u < 0 else -1
+    corners(p, X_, Y_, 21, HOT, 1.8)
+    p.line([(X_ + o * 21, Y_ - 12), (X_ + o * 38, Y_ - 26), (X_ + o * 44, Y_ - 26)], HOT, 1.6)
+    p.text(X_ + o * 48, Y_ - 26, f'{np.hypot(u, v):.0f} m', HOT, 24, 'lm' if o > 0 else 'rm')
+    if not crowd:
+        mark(p, 'sleeper', c - 38, c - 38, 14)
+        p.line([(c - 38 - 14, c - 38 - 14), (c - 72, c - 78), (c - 80, c - 78)], BLUE, 1.5)
+        p.text(c - 84, c - 78, f'{np.hypot(SLEEP[1], SLEEP[2]):.0f} m', BLUE, 24, 'rm')
+    for j, w in enumerate(FLAME):                                   # his home
+        for i, q in enumerate(w):
+            if q:
+                g = 28 / len(FLAME)
+                p.poly([(c + HOME[0] * m - 14 + i * g + e, c - HOME[1] * m - 14 + j * g + f) for e, f in ((0, 0), (g, 0), (g, g), (0, g))], AMBER)
+    p.text(c, 36, 'N', ICE, 34, 'mm')
     held(p, c, c, t, s0=66, s1=22)
     mark(p, 'him', c, c, 13)
     q = p.done()
@@ -444,7 +477,7 @@ def base(l):
 
 
 def note(im, i, l):
-    return label(im, *AT_[i], NOTE[l], 18)
+    return label(im, *AT_[i], NOTE[l] + (['A LATE radar, with good parts. The first one is nearly broken.'] if i == 0 else []), 18)
 
 
 def clip_(folder):
@@ -462,6 +495,9 @@ def page():
     d1 = {(l, i): note(k(base(l), l), i, l) for l in ('day', 'night') for i, k in enumerate(LOOKS)}
     for (l, i), v in d1.items():
         v.save(f'{OUT_}/{NAMES_[i]}_{l}_1080p.png')
+    import ui_map_3 as W3
+    N.OUT = OUT_
+    many = look1(base('day'), 'day', .9, crowd=W3.THIRTY)
     bad = look1(base('day'), 'day', .9, 1)
     ring, slate, corner = (548, 168, 1372, 992), (1100, 370, 1890, 1000), (0, 0, 396, 396)
     fr = strip([look1(base('day'), 'day', t).crop(ring).resize((356, 356), LS) for t in (.9, 2.2, 3.5)], ['0.9 s', '2.2 s', '3.5 s'], 6)
@@ -477,21 +513,22 @@ def page():
     fr_ = label(fr_, 12, fr_.height - 34, ['Mock-up, not the game. The radar is drawn on a real still that does not move.'], 16)
     fr_.save(OUT_ + '/5_look_1_in_motion.png')
     rows = [
-        ('Weak points first', NO(), ['Look 3 breaks your rule: no small map on the screen. I drew it so you can compare.', 'Look 2 needs a radar in his hand. The game has no such thing, and his rifle must go down.', 'Look 1 changes a picture you approved: the map on M was made of coarse dots.', 'No radar shows machines like this in the game yet. The raid, its places and its speed are mine.', 'The scan and the binoculars do not exist in the game.']),
-        ('How to read all three', NO(), ['He is the pale arrow in the middle. Ahead is up.', 'Red dart: a small machine. Red diamond: a big one. Blue: the sleeper. Each kind has its own shape, so it works without colour.', 'White box closing on him: the Watcher holds him. White is only for the Watcher.', 'It never says where the Watcher is. The radar does not know.', 'It never gives a number of machines.']),
-        ('1  Fine lines, in the map on M   (my pick)', full_(0), ['A thin arm turns once in 4 s. Each machine has a box, and only the nearest has a number.', '+ No new thing to carry and no new key.', '+ It is the largest, so it reads best.', '- I left out the paths, his fire and the wreck, which your approved map shows. They must come back in, and that will be fuller.', '- It covers the fight while it is open. He walks at half speed, as you approved.']),
+        ('Weak points first', NO(), ['Look 3 breaks your rule: no small map on the screen. I drew it so you can compare.', 'Look 2 needs a radar in his hand. The game has no such thing, and his rifle must go down.', 'Look 1 changes a picture you approved: the map on M was made of coarse dots.', 'In look 1 a machine is where the arm last passed it, up to 4 s ago. Looks 2 and 3 follow machines live, so they tell him more than you approved.', 'Machines far apart can still be counted, in every look. Only close ones run together.', 'Blue is the sleeper here, and blue is now also your colour for rare drops. One should change.', 'No radar shows machines like this in the game yet. The raid, its places and its speed are mine.', 'The scan and the binoculars do not exist in the game.']),
+        ('How to read all three', NO(), ['He is the pale arrow. In look 1 north is up, as on your map, and he happens to face north. In looks 2 and 3 ahead is up.', 'Red: machines. Dots in look 1, as you liked them on the map. In look 2 a dart is small and a diamond is big. Blue: the sleeper.', 'White box closing on him: the Watcher holds him. White is only for the Watcher.', 'It never says where the Watcher is. The radar does not know.', 'It never writes a number of machines.']),
+        ('1  Fine lines, in the map on M   (my pick)', full_(0), ['A thin arm turns once in 4 s. It lights each dot as it passes. Then the dot waits there, smaller, until the next pass. So does its number.', 'Only the nearest has a box and a number. This is a late radar, with good parts.', '+ No new thing to carry and no new key.', '+ It is the largest, so it reads best.', '- I left out the paths and the wreck, which your approved map shows. They must come back in, and that will be fuller.', '- It covers the fight while it is open. He walks at half speed, as you approved.']),
         ('', pair(0, ring), ['The night still is on open ground, without the sleeper. The radar shows the same moment.']),
-        ('Look 1 on a nearly broken radar', bad.crop(ring).resize((700, 700), LS), ['You asked for an old, worn, almost broken radar. This keeps that: coarse, slipping, one side dead.', 'The marks and numbers stay sharp, so he can still trust them. Better parts would bring the fine lines.']),
+        ('Look 1 with 30 machines', many.crop(ring).resize((700, 700), LS), ['Close ones run together. He sees big groups, and the gaps between them. The places are the ones from UI-MAP-3.']),
+        ('Look 1 on a nearly broken radar: where he starts', bad.crop(ring).resize((700, 700), LS), ['You asked for an old, worn, almost broken radar. This keeps that: coarse, slipping, one side dead.', 'The marks and numbers stay sharp, so he can still trust them. You decided that better tubes glitch less and are never clean. New here: they would also turn coarse dots into fine lines.']),
         ('2  A slate in his hand', full_(1), ['It shows only what is ahead. Rings of light run outward. On the right: the nearest of each kind.', '+ He still sees the world. It feels most like a machine he carries.', '- Nothing behind him is shown, and a raid at the side is pushed to the edge.', '- The box is my stand-in and floats. Hands and a way to hold it are not made.']),
         ('', pair(1, slate), []),
         ('3  Dots in the corner', full_(2), ['Bodies are clouds of dots, like print in an old newspaper.', '+ Always there. Nothing to open.', '- It breaks your rule about small maps.', '- It is small: a raid becomes one red cloud.', '- He would watch the corner and not the fog.']),
         ('', pair(2, corner), []),
-        ('Look 1 in motion', fr_, ['Six moments from the 8 s clip. The arm turns, the raid walks in, the numbers fall, the white box closes.']),
+        ('Look 1 in motion', fr_, ['Six moments from the 8 s clip. The arm turns. A dot jumps nearer only when the arm passes it, and the number changes with it.']),
         ('Rough: the Watcher locks on', op('6_lock_on_sketch'), ['The box closes on him in the world, not on a screen he holds. The still is real and he is held in it.', 'It is new on the approved screen. The white line at the top already says he is held, so this may say it twice.']),
         ('Rough: binoculars', op('7_binoculars_sketch'), ['One box, one mark, one distance. The still is real, enlarged. The 42 m is an example.', 'They would let him see a machine before it hears him, but not count the raid for him.']),
-        ('Rough: a scan of a sleeper before the thaw', op('8_scan_sketch'), ['How tall it is, how thick the ice is, and where its core sits. The numbers are examples.', 'It should not say how many machines will come. That is the risk he takes.'])]
+        ('Rough: a scan of a sleeper before the thaw', op('8_scan_sketch'), ['How tall it is, how thick the ice is, and where its core sits. The numbers are examples.', 'You agreed to a scan of sleepers and loot. Only the sleeper is drawn.', 'It should not say how many machines will come. That is the risk he takes.'])]
     N.sheet('0_radar_looks', 'Three looks for the radar', 'Mock-up, not the game. The world and the HUD are real test stills, the radar is drawn on them. The method comes from NOMIAD. The colours, letters and marks do not.', rows, [])
-    for w, i, b in (('raid number 44 m', 0, (930, 356, 1000, 380)), ('ring number 40', 0, (788, 674, 820, 696)), ('slate 44 m', 1, (1616, 696, 1694, 728)), ('corner 44 m', 2, (165, 64, 216, 84))):
+    for w, i, b in (('raid number 53 m', 0, (936, 308, 1002, 334)), ('ring number 40', 0, (788, 674, 820, 696)), ('slate 44 m', 1, (1616, 696, 1694, 728)), ('corner 44 m', 2, (165, 64, 216, 84))):
         print(w, 'day', con(d1['day', i], b), 'night', con(d1['night', i], b))
 
 
