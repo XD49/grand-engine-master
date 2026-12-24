@@ -23,7 +23,7 @@ namespace GE.Survival.AnimMix.EditorTools
         // A plain gate run leaves the repo as it was: its log and stills go to %TEMP%/anim1_gate. They go into reports/anim/anim1/
         // only when asked: -executeMethod ...MixPlayTools.GateReport (or Clip), or the environment variable ANIM1_REPORT=1.
         static bool toReport; public static string TempOut => Path.Combine(Path.GetTempPath(), "anim1_gate") + "/";
-        static string Out => toReport ? Report : TempOut;
+        static string Out => plainMode ? PlainOut : toReport ? Report : TempOut;
         public static void GateReport() { toReport = true; Gate(); }
 
         [MenuItem("Survival/ANIM-1 bench scene (make and open)")]
@@ -150,6 +150,76 @@ namespace GE.Survival.AnimMix.EditorTools
             if (worst > 0.03f) fails.Add("left wrist leaves its place walking");
         }
         // ANIM-1i: the dodge in all 8 directions, from a stand and from a run: distance, the clip, the left hand, the facing after
+        // WALK-UNARMED-1 (director 12-24: without the gun in his hands he walks turned a bit to the right): the same walk with the rifle
+        // in his hands and on his back: how far his shoulders and hips are turned from the way he goes, and stills from behind and the side
+        static bool plainMode; public static void PlainGate() { plainMode = true; Gate(); }
+        static string PlainOut => Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/anim/walk-unarmed-1")).Replace((char)92, '/') + "/";
+        static IEnumerator RunPlain()
+        {
+            float tw = Time.realtimeSinceStartup;
+            while ((H = Object.FindAnyObjectByType<MixPlayHost>()) == null || H.Tune == null) { if (Time.realtimeSinceStartup - tw > 120f) { fails.Add("host never hooked"); yield break; } yield return null; }
+            M = H.Mix; yield return Seconds(1f); Time.captureFramerate = 60; CursorGate.Driven = true; GateInput.Begin(); yield return null; yield return GateInput.Click();
+            yield return Home(); yield return Seconds(0.8f);
+            var A = M.Anim; Transform B(HumanBodyBones b) => A.GetBoneTransform(b);
+            Transform shL = B(HumanBodyBones.LeftUpperArm), shR = B(HumanBodyBones.RightUpperArm), hpL = B(HumanBodyBones.LeftUpperLeg), hpR = B(HumanBodyBones.RightUpperLeg), head = B(HumanBodyBones.Head), tl = B(HumanBodyBones.LeftToes), tr = B(HumanBodyBones.RightToes), hl = B(HumanBodyBones.LeftHand), hr = B(HumanBodyBones.RightHand);
+            Log($"WALK-UNARMED-1. plain clips in the set: {H.MixCopy.plainClips}; plainWalk {H.MixCopy.plainWalk:0.00}. Turned = degrees to his right of the way he goes (the line through the shoulders, the line through the hips, the head's front), mean over 2 s; (least to most)");
+            var rows = new List<string>(); var bind = new Dictionary<HumanBodyBones, Quaternion>(); { var q0 = Quaternion.Inverse(M.transform.rotation); var fresh = Object.Instantiate(H.MixCopy.body); fresh.transform.rotation = Quaternion.identity; var fa = fresh.GetComponentInChildren<Animator>(); foreach (var b in new[] { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Head }) { var t = fa.GetBoneTransform(b); if (t) bind[b] = t.rotation; } Object.DestroyImmediate(fresh); }
+            IEnumerator Measure(string tag, bool moving, System.Action<float, float> got)
+            {
+                float sS = 0f, sH = 0f, sHd = 0f, loS = 999f, hiS = -999f, loH = 999f, hiH = -999f, worst = 0f; int n = 0; Vector3 pl = tl.position, pr = tr.position, phl = hl.position, phr = hr.position, was = M.transform.position; float sp = 0f, pw = 0f;
+                for (int i = 0; i < 120; i++)
+                {
+                    yield return null; var v = Flat(M.transform.position - was); was = M.transform.position; var way = moving && v.sqrMagnitude > 1e-8f ? v.normalized : Flat(M.transform.forward).normalized; sp += v.magnitude * 60f;
+                    float Turn(Vector3 line) => Vector3.SignedAngle(Vector3.Cross(Vector3.up, way), Flat(line), Vector3.up);
+                    float a = Turn(shR.position - shL.position), b = Turn(hpR.position - hpL.position), c = Vector3.SignedAngle(way, Flat(head.forward), Vector3.up);
+                    sS += a; sH += b; sHd += c; loS = Mathf.Min(loS, a); hiS = Mathf.Max(hiS, a); loH = Mathf.Min(loH, b); hiH = Mathf.Max(hiH, b); n++; pw += M.PlainW;
+                    Vector3 mv = M.transform.position - was; // limbs against the body: the most a toe or a hand goes in one frame
+                    foreach (var (t, p) in new[] { (tl, pl), (tr, pr), (hl, phl), (hr, phr) }) worst = Mathf.Max(worst, (t.position - p - v).magnitude);
+                    pl = tl.position; pr = tr.position; phl = hl.position; phr = hr.position;
+                }
+                string row = $"  {tag,-34} speed {sp / n:0.00} m/s  shoulders {sS / n:+0.0;-0.0} ({loS:+0;-0} to {hiS:+0;-0})  hips {sH / n:+0.0;-0.0} ({loH:+0;-0} to {hiH:+0;-0})  head {sHd / n:+0.0;-0.0}  plain {pw / n:0.00}  gait {M.Gait:0.00} rate x{M.Rate:0.00}  most a toe or hand went in a frame {worst * 100f:0.0} cm";
+                Log(row); rows.Add(row); got?.Invoke(sS / n, sH / n);
+                { var wy = Flat(M.transform.forward).normalized; string Y(HumanBodyBones b) { var t = B(b); return t ? $"{b} {Vector3.SignedAngle(wy, Flat(t.rotation * Quaternion.Inverse(bind[b]) * Vector3.forward), Vector3.up):+0;-0}" : ""; }
+                  Log($"      now, against his own front: {Y(HumanBodyBones.Hips)}, {Y(HumanBodyBones.Spine)}, {Y(HumanBodyBones.Chest)}, {Y(HumanBodyBones.UpperChest)}, {Y(HumanBodyBones.Head)}; spine twist to the aim {M.Twist:+0.0;-0.0}; body yaw against the walker {Mathf.DeltaAngle(M.Walker.transform.eulerAngles.y, M.transform.eulerAngles.y):+0.0;-0.0}"); }
+            }
+            IEnumerator Go(string tag, Key[] keys, bool stills, System.Action<float, float> got = null)
+            {
+                foreach (var k in keys) GateInput.Hold(k, true); yield return Seconds(keys.Length > 0 ? 1.8f : 1.2f);
+                if (stills) { yield return Shot("wu_" + tag + "_behind", 11); yield return Shot("wu_" + tag + "_side", 1); }
+                yield return Measure(tag.Replace('_', ' '), keys.Length > 0, got);
+                foreach (var k in keys) GateInput.Hold(k, false); yield return Seconds(0.7f); yield return Home(); yield return Seconds(0.3f);
+            }
+            float aS = 0f, aH = 0f, uS = 0f, uH = 0f, urS = 0f, urH = 0f, uiS = 0f, uiH = 0f;
+            Log("the rifle in his hands (the rifle set, as before):");
+            yield return Go("armed_idle", new Key[0], true);
+            yield return Go("armed_walk", new[] { Key.W }, true, (a, b) => { aS = a; aH = b; });
+            yield return Go("armed_run", new[] { Key.W, Key.LeftShift }, true);
+            Log("the rifle on his back, his arms hang (the plain set):");
+            M.StowKeepUntil = Time.time + 1e6f; yield return Seconds(2.2f);
+            yield return Go("unarmed_idle", new Key[0], true, (a, b) => { uiS = a; uiH = b; });
+            yield return Go("unarmed_walk", new[] { Key.W }, true, (a, b) => { uS = a; uH = b; });
+            yield return Go("unarmed_run", new[] { Key.W, Key.LeftShift }, true, (a, b) => { urS = a; urH = b; });
+            yield return Go("unarmed_walk_right", new[] { Key.D }, true);
+            yield return Go("unarmed_walk_left", new[] { Key.A }, false);
+            yield return Go("unarmed_walk_forward_right", new[] { Key.W, Key.D }, true);
+            yield return Go("unarmed_walk_back", new[] { Key.S }, true);
+            { float keep = H.MixCopy.plainWalk; H.MixCopy.plainWalk = 0f; Log("the rifle on his back, the rifle set (plainWalk 0: as it was before this change):"); yield return Seconds(0.6f);
+              yield return Go("before_unarmed_idle", new Key[0], true); yield return Go("before_unarmed_walk", new[] { Key.W }, true); yield return Go("before_unarmed_run", new[] { Key.W, Key.LeftShift }, false); H.MixCopy.plainWalk = keep; yield return Seconds(0.6f); }
+            // the change of set under way: he takes the rifle while walking, and puts it back
+            GateInput.Hold(Key.W, true); yield return Seconds(1.2f);
+            { float worst = 0f; Vector3 pl = tl.position, pr = tr.position, was = M.transform.position; M.StowKeepUntil = 0f; yield return GateInput.Tap(Key.V); pl = tl.position; pr = tr.position; was = M.transform.position;
+              for (int i = 0; i < 240; i++) { yield return null; var v = M.transform.position - was; was = M.transform.position; worst = Mathf.Max(worst, Mathf.Max((tl.position - pl - v).magnitude, (tr.position - pr - v).magnitude)); pl = tl.position; pr = tr.position; }
+              Log($"  walking, he takes the rifle (aim): most a toe went in one frame through the change of set {worst * 100f:0.0} cm (plain now {M.PlainW:0.00})"); if (worst > 0.15f) fails.Add($"a toe went {worst * 100f:0.0} cm in one frame as he took the rifle walking (limit 15)");
+              yield return GateInput.Tap(Key.V); worst = 0f; M.StowKeepUntil = Time.time + 1e6f; pl = tl.position; pr = tr.position; was = M.transform.position;
+              for (int i = 0; i < 240; i++) { yield return null; var v = M.transform.position - was; was = M.transform.position; worst = Mathf.Max(worst, Mathf.Max((tl.position - pl - v).magnitude, (tr.position - pr - v).magnitude)); pl = tl.position; pr = tr.position; }
+              Log($"  walking, the rifle goes on his back again: most a toe went in one frame {worst * 100f:0.0} cm (plain now {M.PlainW:0.00})"); if (worst > 0.15f) fails.Add($"a toe went {worst * 100f:0.0} cm in one frame as the rifle went back, walking (limit 15)"); }
+            GateInput.Hold(Key.W, false); yield return Seconds(0.5f); M.StowKeepUntil = 0f;
+            Log($"armed walk: shoulders {aS:+0.0;-0.0}, hips {aH:+0.0;-0.0}. unarmed walk: shoulders {uS:+0.0;-0.0}, hips {uH:+0.0;-0.0}; run: {urS:+0.0;-0.0}, {urH:+0.0;-0.0}; idle: {uiS:+0.0;-0.0}, {uiH:+0.0;-0.0}");
+            if (!H.MixCopy.plainClips) fails.Add("the plain clips are not in the set");
+            if (Mathf.Abs(uS) > 5f || Mathf.Abs(uH) > 5f) fails.Add($"unarmed walk: shoulders {uS:+0.0;-0.0}, hips {uH:+0.0;-0.0} deg off the way he goes (limit 5)");
+            if (Mathf.Abs(urS) > 5f || Mathf.Abs(urH) > 5f) fails.Add($"unarmed run: shoulders {urS:+0.0;-0.0}, hips {urH:+0.0;-0.0} deg off the way he goes (limit 5)");
+            if (Mathf.Abs(uiS) > 8f || Mathf.Abs(uiH) > 8f) fails.Add($"unarmed idle: shoulders {uiS:+0.0;-0.0}, hips {uiH:+0.0;-0.0} deg off his front (limit 8: the plain idle clip itself stands 5.6 deg turned)");
+        }
         static bool dodgeMode; public static void DodgeGate() { dodgeMode = true; toReport = true; Gate(); }
         static IEnumerator RunDodge()
         {
@@ -437,7 +507,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Application.logMessageReceived += OnLog;
             if (!File.Exists(ScenePath)) Make(); // the scene is made by its own method (menu or MakeAndQuit), not rewritten by every gate
             EditorSceneManager.OpenScene(ScenePath);
-            jobs.Clear(); jobs.Push(crouchMode ? RunCrouch() : exitMode ? RunExit() : dodgeMode ? RunDodge() : climbMode ? RunClimb() : handMode ? RunHand() : lookMode ? RunLook() : clipMode ? RunClip() : Run());
+            jobs.Clear(); jobs.Push(plainMode ? RunPlain() : crouchMode ? RunCrouch() : exitMode ? RunExit() : dodgeMode ? RunDodge() : climbMode ? RunClimb() : handMode ? RunHand() : lookMode ? RunLook() : clipMode ? RunClip() : Run());
             EditorApplication.update += Step;
             EditorApplication.delayCall += () => EditorApplication.isPlaying = true;
         }
@@ -468,7 +538,7 @@ namespace GE.Survival.AnimMix.EditorTools
             Log($"errors {errors}{(errors > 0 ? " first: " + firstError : "")}");
             Log(over.Count == 0 ? "foot slide: every walk and run row is within 10%" : "foot slide OVER 10%: " + string.Join("; ", over));
             Log(fails.Count == 0 ? "GATE PASSED" : "GATE FAILED: " + string.Join("; ", fails));
-            File.WriteAllText(Out + (crouchMode ? "anim1i_crouch.txt" : exitMode ? "anim1i_climb_exits.txt" : dodgeMode ? "anim1i_dodge.txt" : climbMode ? "anim1e_climb_gate.txt" : handMode ? "anim1f_hand_gate.txt" : lookMode ? "anim1_look.txt" : clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
+            File.WriteAllText(Out + (plainMode ? "walk_unarmed_gate.txt" : crouchMode ? "anim1i_crouch.txt" : exitMode ? "anim1i_climb_exits.txt" : dodgeMode ? "anim1i_dodge.txt" : climbMode ? "anim1e_climb_gate.txt" : handMode ? "anim1f_hand_gate.txt" : lookMode ? "anim1_look.txt" : clipMode ? "anim1_clip.txt" : "anim1_gate.txt"), log.ToString()); Debug.Log("ANIM1 gate files in " + Path.GetFullPath(Out));
             Time.captureFramerate = 0;
             EditorApplication.isPlaying = false;
             EditorApplication.delayCall += () => EditorApplication.Exit(fails.Count == 0 && errors == 0 ? 0 : 1);
@@ -808,7 +878,7 @@ namespace GE.Survival.AnimMix.EditorTools
             {
                 temp = new GameObject("Still cam"); cam = temp.AddComponent<Camera>(); cam.CopyFrom(src); cam.fieldOfView = 40f;
                 var body = M.transform; var at = body.position + Vector3.up * 1.0f;
-                var dir = view == 1 ? body.right : body.forward;
+                var dir = view == 1 ? body.right : view == 11 ? -body.forward /* WALK-UNARMED-1: from behind */ : body.forward;
                 if (view == 6) { temp.transform.position = spinCam; temp.transform.LookAt(spinAt); cam.fieldOfView = 34f; } else
                 temp.transform.position = at + dir * 3.6f + Vector3.up * 0.25f; temp.transform.LookAt(at);
                 if (view >= 7 && view <= 10 && M.Rifle) // ANIM-1f: the left hand on the handguard, square on: 7 near side, 8 far side, 9 from below, 10 down the barrel

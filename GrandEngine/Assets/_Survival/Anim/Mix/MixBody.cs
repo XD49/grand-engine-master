@@ -26,6 +26,8 @@ namespace GE.Survival.AnimMix
         // read (bench readout, gates)
         public float Speed { get; private set; } public float HandsClipSpeed { get; private set; }
         public float Gait { get; private set; }
+        /// <summary>WALK-UNARMED-1: how far he walks and stands in the plain set, 0 to 1 (1 = the rifle is on his back)</summary>
+        public float PlainW { get; private set; } float plainT, plainHold;
         public float Rate { get; private set; } = 1f;
         public float Natural { get; private set; }
         public float DirDeg { get; private set; }
@@ -58,7 +60,7 @@ namespace GE.Survival.AnimMix
         public GE.Survival.Anim.FootSlideMeter Meter; public System.Func<float, float, float> MeterGround; // sampled after the pose is final
         public void Snap(float yaw) { lockL.MinToe = lockR.MinToe = 1f; lockL.Planted = lockR.Planted = false; lockL.HavePrev = lockR.HavePrev = false; lockL.W = lockR.W = 0f; BodyYaw = yaw; twistC = 0f; turnT = -1f; haveY = false; dir = new Vector2(0f, 1f); transform.rotation = Quaternion.Euler(0f, yaw, 0f); }
 
-        static readonly int pDirX = Animator.StringToHash("DirX"), pDirY = Animator.StringToHash("DirY"), pGait = Animator.StringToHash("Gait"), pRate = Animator.StringToHash("Rate"), pAim = Animator.StringToHash("Aim"), pGripL = Animator.StringToHash("GripL"), pGripR = Animator.StringToHash("GripR");
+        static readonly int pDirX = Animator.StringToHash("DirX"), pDirY = Animator.StringToHash("DirY"), pGait = Animator.StringToHash("Gait"), pRate = Animator.StringToHash("Rate"), pAim = Animator.StringToHash("Aim"), pPlain = Animator.StringToHash("Plain"), pGripL = Animator.StringToHash("GripL"), pGripR = Animator.StringToHash("GripR");
         Transform spine, chest, upper, handR, handL, armL, foreL, hips, upL, loL, ftL, toeL, upR, loR, ftR, toeR;
         readonly Transform[] thL = new Transform[3], thR = new Transform[3]; Transform tipIndexL, tipThumbL;
         struct FootLock { public int Sw; public bool Planted, HavePrev, Pulled; public Vector3 Toe, Prev, Off; public float W, Speed, MinToe; }
@@ -696,11 +698,14 @@ namespace GE.Survival.AnimMix
                 dir = new Vector2(Mathf.Sin(ang), Mathf.Cos(ang));
             }
             DirDeg = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;
-            float gaitWant = Crouched ? 0f : s.GaitFor(Speed, DirDeg);
+            { // it waits till his arms have hung for 0.5 s, then comes in over 0.4 s: straight off a climb the arms hang for a moment only, and the plain set coming in through the climb's last blend moved a knee 51 cm in a frame
+                bool hang = s.plainClips && !Crouched && Kept && relaxW > 0.99f && study == null && !exiting; plainHold = hang ? plainHold + Time.deltaTime : 0f;
+                plainT = Mathf.MoveTowards(plainT, hang && plainHold > 0.5f ? 1f : 0f, Time.deltaTime / (hang ? 0.4f : 0.2f)); PlainW = Mathf.SmoothStep(0f, 1f, plainT) * s.plainWalk; } // WALK-UNARMED-1: his arms hang (the rifle is on his back): the plain walk, not the rifle set's turned stance
+            float gaitWant = Crouched ? 0f : s.GaitFor(Speed, DirDeg, PlainW);
             gaitNow = Mathf.Lerp(gaitNow, gaitWant, 1f - Mathf.Exp(-dt / Mathf.Max(0.01f, s.gaitSmoothS))); Gait = gaitNow;
-            Natural = s.Natural(Crouched ? 3f : gaitNow, DirDeg);
+            Natural = s.Natural(Crouched ? 3f : gaitNow, DirDeg, PlainW);
             Rate = moving && Natural > 0.05f ? Mathf.Clamp(Speed / Natural, s.minRate, s.maxRate) : 1f;
-            Anim.SetFloat(pDirX, dir.x); Anim.SetFloat(pDirY, dir.y); Anim.SetFloat(pGait, gaitNow); Anim.SetFloat(pRate, Rate);
+            Anim.SetFloat(pDirX, dir.x); Anim.SetFloat(pDirY, dir.y); Anim.SetFloat(pGait, gaitNow); Anim.SetFloat(pRate, Rate); if (s.plainClips) Anim.SetFloat(pPlain, PlainW);
 
             // ---- the state ----
             if (jumpSlow && (State != "JumpUp" || study != null || jumpT < 0f)) { jumpSlow = false; if (climb == null) Anim.speed = 1f; }
@@ -775,7 +780,7 @@ namespace GE.Survival.AnimMix
                 float aimYaw = Cam ? Cam.Yaw : BodyYaw; float bw = Mathf.SmoothStep(0f, 1f, bendW) * (1f - Mathf.SmoothStep(0f, 1f, HandsLayerW)); // ANIM-2d: on his hands the torso does not bend to the view
                 float pitch = (Cam ? Cam.Pitch : 0f) * Mathf.Lerp(s.pitchRelaxed, 1f, AimW) * (FaceAim ? 1f : AimW) * bw;
                 float follow = Twist * s.twistShare * Mathf.Lerp(s.twistRelaxed, 1f, AimW); // RMB up: the torso does not follow the camera
-                float yaw = (follow + Mathf.Lerp(RifleOn ? s.restYawFix * s.restYawShare : 0f, s.aimYawFix, AimW)) * bw;
+                float yaw = (follow + Mathf.Lerp(RifleOn ? s.restYawFix * s.restYawShare * (1f - PlainW) /* WALK-UNARMED-1: that turn squares the rifle in his hands; with his arms hanging in the plain set it turned his chest 13 deg to the right */ : 0f, s.aimYawFix, AimW)) * bw;
                 var right = Quaternion.Euler(0f, BodyYaw + follow, 0f) * Vector3.right; PitchApplied = pitch;
                 Bends(yaw, pitch, right); bentYaw = yaw; bentPitch = pitch; bentRight = right; bendOut = 1f;
                 AimKeep(aimYaw);

@@ -14,6 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: GE.Survival.AnimMix::GE.Survival.AnimMix.MixSettings
   body: {fileID: 2280938508616854352, guid: 39c51eea9f632e845b8667d6cbb31ebb, type: 3}
   clips:
+  - name: act eat
+    vx: 0.000061952975
+    vz: -0.00019167416
+    length: 8.866667
+  - name: act pick up
+    vx: -0.000061299936
+    vz: -0.0004821276
+    length: 9.566668
+  - name: act search high
+    vx: -0.00025809967
+    vz: 0.000028132634
+    length: 4.8333335
+  - name: act search low
+    vx: 0.0000328249
+    vz: 0.0008210321
+    length: 8.933333
+  - name: act set down
+    vx: 0.00064932136
+    vz: 0.0006991085
+    length: 10.333334
   - name: climb box
     vx: -0.0077878614
     vz: 0.0010518975
@@ -166,6 +186,10 @@ MonoBehaviour:
     vx: 2.425319e-10
     vz: -2.134281e-10
     length: 2.0666668
+  - name: idle plain
+    vx: -0.00023576982
+    vz: -0.00013143264
+    length: 8.233334
   - name: jump down
     vx: -0.18164496
     vz: -0.07638939
@@ -226,6 +250,18 @@ MonoBehaviour:
     vx: -4.674423
     vz: 0.12224778
     length: 0.5
+  - name: run plain forward
+    vx: 0.029598309
+    vz: 3.6411254
+    length: 0.73333335
+  - name: run plain left
+    vx: -4.3135743
+    vz: -0.004171682
+    length: 0.6666667
+  - name: run plain right
+    vx: 4.318251
+    vz: -0.031970635
+    length: 0.6666667
   - name: run right
     vx: 4.8717675
     vz: 0.018406618
@@ -291,8 +327,8 @@ MonoBehaviour:
     vz: 0.5181023
     length: 1.9666668
   - name: walk backward
-    vx: 0.0061012227
-    vz: -1.9770844
+    vx: 0.109310195
+    vz: -1.821046
     length: 0.9666667
   - name: walk backward left
     vx: -1.3496364
@@ -311,8 +347,8 @@ MonoBehaviour:
     vz: -1.2912716
     length: 1
   - name: walk crouching backward right
-    vx: 1.4314697
-    vz: -1.3215094
+    vx: 1.3899883
+    vz: -1.2832146
     length: 1
   - name: walk crouching forward
     vx: 0.010604654
@@ -350,6 +386,18 @@ MonoBehaviour:
     vx: -1.8866401
     vz: 0.0014419261
     length: 1
+  - name: walk plain forward
+    vx: -0.014141515
+    vz: 1.6657513
+    length: 1.0333334
+  - name: walk plain left
+    vx: -1.709411
+    vz: 0.016889993
+    length: 1.0333334
+  - name: walk plain right
+    vx: 1.7069156
+    vz: 0.014615326
+    length: 1.0333334
   - name: walk right
     vx: 1.8515927
     vz: -0.01396608
@@ -434,9 +482,10 @@ MonoBehaviour:
   climbTopTilt: 1
   climbHoldInJoin: 1
   climbKneeKeep: 1
-  climbLegsOut: 1
   climbHipsUp: 1
   handsClips: 1
+  plainClips: 1
+  plainWalk: 1
   handsRunSpeed: 0.51961374
   handsCrawlSpeed: 0.35046926
   handsBackSpeed: 0.47421244
@@ -516,30 +565,37 @@ MonoBehaviour:
     holdCheck: 1
     standDrop: 0.3
     boxTo: 0.85
+    topTo: 1.9
+    hangTo: 2.6
     jumpTo: 0.7
     jumpClearM: 0.2
     jumpPushMs: 2.2
     downFromM: 1.5
+    mantleMinS: 1
+    downFallTopDeg: 20
+    downSeeM: 12
+    downRateTall: 1.15
+    downRate: 1.5
+    downClearM: 1.5
+    downOutS: 0.2
+    downCancelBlendS: 0.25
+    downCancelS: 0.25
     downAtDeg: 30
     downHoldS: 0.2
     downNearM: 0.45
-    downCancelS: 0.25
-    downOutS: 0.2
-    downCancelBlendS: 0.25
-    downClearM: 1.5
-    downSeeM: 12
-    downFallTopDeg: 20
-    mantleMinS: 1
-    downRate: 1.5
-    downRateTall: 1.15
     catchJump: 1
     airTopTo: 2.15
     catchAtM: 1.75
     catchTo: 2.5
-    topTo: 1.9
-    hangTo: 2.6
     startS: 0.3
     startSpeed: 2.2
+    faceDeg: 60
+    turnRoundS: 0.4
+    turnMinS: 0.15
+    turnBackS: 1.1
+    downBackFromS: 1.05
+    downBackFadeS: 0.55
+    downBackRate: 1
     quickRate: 2
     quickFromS: 0.3
     quickBodyBack: 0
@@ -572,24 +628,95 @@ MonoBehaviour:
     hangTailCutS: 0.5
     hangDropBlendS: 0.2
     hangFallShift: {x: 0.25, y: 0.62}
-    hangViewTurn: 180
-    viewBackS: 0.2
-    viewBackDegS: 420
-    viewBackTapDegS: 240
-    viewBackEndS: 0.6
-    viewBackDownAt: 0.5
     hangLandOut: 0
-    hangViewS: {x: 0.1, y: 2.3}
-    hangViewRestDegS: 150
     handsBlendDeg: 6
     handsS: 0.25
     steepSlideOverDeg: 2
+    hangAwayM: 0.2
+    hangAwayS: 0.35
+    gapCatch: 1
+    gapFaceDeg: 45
+    gapFromM: 1
+    gapToM: 2.15
+    gapArmM: 0.8
+    gapClearM: 1.9
+    gapMaxMs: 12
+    gapBrakeS: 0.06
+    gapLetGoS: 0.25
+    mantleLegM: 0.35
+    mantleLegShare: 0.4
+    hangPullFromS: 1.6
+    hangPullFadeS: 0.35
+    hangStaminaS: 0
     tapS: 0.4
     airCatch: 1
     handsState: 1
   stowS: 0.25
+  fallFaceS: 1.6
+  restArmS: 0.3
+  restArmOut: 14
+  restElbow: 18
+  restArmSwing: 0.7
+  reachS: 0.5
+  reachAimS: 0.46
+  reachFarM: 0.75
+  reachHigh: 2.2
+  reachExit: 2
+  reachOut: 0.18
   stowPos: {x: 0.03, y: 0.02, z: -0.17}
   stowLean: 25
+  nearRaise: 1
+  nearGapM: 0.04
+  nearLeadS: 0.15
+  nearTurnLeadS: 0.2
+  nearUpS: 0.07
+  nearDownS: 0.14
+  nearPos: {x: 0.14, y: -0.24, z: 0.22}
+  nearBarrel: {x: -0.6, y: 0.78, z: 0.05}
+  nearTop: {x: 0.78, y: 0.6, z: 0}
+  act:
+    eatS: 3
+    injS: 1
+    searchS: 3
+    reachS: 0
+    inS: 0.22
+    outS: 0.35
+    stopS: 0.15
+    stopWholeS: 0.3
+    stopClipS: 0.24
+    walkOffS: 0.4
+    touchAt: 0.45
+    eatTouch: 0.35
+    searchInS: 0.7
+    eatClip: {x: 0.22, y: 0.66}
+    searchClip: {x: 0.08, y: 0.25}
+    pickClip: {x: 0.05, y: 0.25, z: 0.46}
+    downClip: {x: 0.3, y: 0.55, z: 0.76}
+    mouthIn: {x: 0.12, y: 0.3}
+    mouthOut: {x: 0.72, y: 0.9}
+    mouth: {x: 0, y: 0.03, z: 0.155}
+    reachM: 1
+    leanM: 0.3
+    turnS: 0.3
+    highM: 0.7
+    rummage: {x: 0.05, y: 0.05, z: 0.07}
+    beltOff: 0.3
+    jabGo: 0.5
+    jabAt: 0.6
+    jabEnd: 0.8
+    belt: {x: -0.21, y: 0.02, z: 0.08}
+    jab: {x: 0.03, y: 0.08, z: 0.13}
+    needle: 0.07
+    jabFrom: 0.1
+    bow: 0.08
+    palmOff: 0.03
+    needleDown: 28
+    elbow: {x: -0.6, y: -1, z: 0}
+    lowPos: {x: 0.24, y: -0.36, z: 0.16}
+    lowBarrel: {x: -0.1, y: -0.5, z: 0.85}
+    sidePos: {x: 0.36, y: -0.22, z: -0.02}
+    sideBarrel: {x: 0.2, y: 0.1, z: 1}
+  landOnGround: 1
   climbTopAt: 0.45
   climbTopOutFrom: 0.18
   climbHangAt: 0.35
@@ -671,6 +798,7 @@ MonoBehaviour:
   climbHandOverM: 0.05
   climbPinToMs: 3.5
   climbKneeDegS: 480
+  climbLegsOut: 1
   climbNarrowM: 1
   climbCutViewDeg: 60
   climbs:
@@ -885,13 +1013,20 @@ MonoBehaviour:
     h0: {x: 0.008014921, y: 1.0768008, z: 0.022560164}
     endFace: -83.01929
   crouchShare: 0.8
-  crouchSpeed: 1.9482024
-  crouchNatural: 1.9482024
+  aimKeep: 1
+  crouchSpeed: 1.8917471
+  crouchNatural: 1.8917471
   hopM: 0.45
   hopS: 0.6
   ySmoothS: 0.07
   fallAfterS: 0.18
   groundGraceS: 0.1
   jumpUpS: 0.22
+  jumpFromS: 0.3
+  jumpFadeS: 0.08
+  idleHipYaw: 56
+  jumpUpShare: 1
+  jumpFoldShare: 0.95
+  landJumpM: 0.5
   landFromM: 1
   landFadeS: 0.3

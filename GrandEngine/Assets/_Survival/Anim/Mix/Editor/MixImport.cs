@@ -44,7 +44,7 @@ namespace GE.Survival.AnimMix.EditorTools
             { float lo = float.MaxValue; foreach (var c in table) if (c.name.StartsWith("walk crouching")) lo = Mathf.Min(lo, c.Speed); if (lo < 100f) { set.crouchNatural = lo; set.crouchSpeed = lo; Log($"crouch: the clips' own speed, slowest of the 8 directions: {lo:0.00} m/s; the bench crouch speed is set to it"); } }
             {   // ANIM-2: the hands state's clips and their own speeds
                 float Sp(string n, float def) { if (!clips.TryGetValue(n, out var c)) return def; var t = table.FirstOrDefault(x => x.name == n); float v = t != null && t.Speed > 0.05f ? t.Speed : c.averageSpeed.magnitude; Log($"hands: '{n}' {c.length:0.00} s, {v:0.00} m/s"); return v > 0.05f ? v : def; }
-                set.handsClips = clips.ContainsKey("crawl run") && clips.ContainsKey("crawl") && clips.ContainsKey("crawl back");
+                set.handsClips = clips.ContainsKey("crawl run") && clips.ContainsKey("crawl") && clips.ContainsKey("crawl back"); set.plainClips = clips.ContainsKey("idle plain") && clips.ContainsKey("walk plain forward") && clips.ContainsKey("run plain forward");
                 set.handsRunSpeed = Sp("crawl run", set.handsRunSpeed); set.handsCrawlSpeed = Sp("crawl", set.handsCrawlSpeed); set.handsBackSpeed = Sp("crawl back", set.handsBackSpeed);
             }
             HandsStance(set, clips);
@@ -466,7 +466,7 @@ namespace GE.Survival.AnimMix.EditorTools
         {
             AssetDatabase.DeleteAsset(Controller);
             var ctl = AnimatorController.CreateAnimatorControllerAtPath(Controller);
-            foreach (var p in new[] { "DirX", "DirY", "Gait", "Rate", "Aim", "GripL", "GripR", "RollRate", "ClimbRate" }) ctl.AddParameter(p, AnimatorControllerParameterType.Float);
+            foreach (var p in new[] { "DirX", "DirY", "Gait", "Rate", "Aim", "Plain", "GripL", "GripR", "RollRate", "ClimbRate" }) ctl.AddParameter(p, AnimatorControllerParameterType.Float);
             var ps = ctl.parameters; foreach (var p in ps) if (p.name == "Rate" || p.name == "DirY" || p.name == "RollRate" || p.name == "ClimbRate") p.defaultFloat = 1f; ctl.parameters = ps;
             int missing = 0;
             AnimationClip C(string n) { if (clips.TryGetValue(n, out var c)) return c; missing++; Log("  controller: clip missing: " + n); return null; }
@@ -481,9 +481,51 @@ namespace GE.Survival.AnimMix.EditorTools
                 t.blendType = BlendTreeType.SimpleDirectional2D; t.blendParameter = "DirX"; t.blendParameterY = "DirY";
                 for (int d = 0; d < 8; d++) t.AddChild(C(gait + " " + MixSettings.Dirs[d]), MixSettings.DirPos(d));
             }
-            Pair("Idle", "idle", "idle aiming"); // the first state is the default
-            var move = ctl.CreateBlendTreeInController("Move", out var gaits, 0); gaits.blendType = BlendTreeType.Simple1D; gaits.blendParameter = "Gait"; gaits.useAutomaticThresholds = false;
+            // WALK-UNARMED-1: with the rifle on his back (Plain 1) he stands, walks and runs in the plain set. Each plain child starts its
+            // stride where the rifle set's walk forward does (cycleOffset, from the left foot's swing), so a change of set keeps his feet in step
+            bool plain = clips.ContainsKey("idle plain") && clips.ContainsKey("walk plain forward") && clips.ContainsKey("run plain forward");
+            float Phase(AnimationClip c)
+            {   // the part of the cycle where the left toe is highest over the right
+                if (!c) return 0f; using (var sm2 = new Sampler())
+                {
+                    var tl = sm2.Anim.GetBoneTransform(HumanBodyBones.LeftToes); var tr = sm2.Anim.GetBoneTransform(HumanBodyBones.RightToes); float best = float.MinValue, at = 0f;
+                    for (int i = 0; i < 120; i++) { sm2.Pose(c, c.length * i / 120f); float d = tl.position.y - tr.position.y; if (d > best) { best = d; at = i / 120f; } }
+                    return at;
+                }
+            }
+            void Four(BlendTree t, string gait)
+            {
+                t.blendType = BlendTreeType.SimpleDirectional2D; t.blendParameter = "DirX"; t.blendParameterY = "DirY"; float refP = Phase(C(gait + " forward"));
+                for (int q = 0; q < 4; q++) t.AddChild(C(MixSettings.PlainName(gait == "walk" ? 0 : 1, q)), MixSettings.DirPos(q * 2));
+                var ch = t.children; for (int q = 0; q < 4; q++) { float ph = Phase(ch[q].motion as AnimationClip); ch[q].cycleOffset = Mathf.Repeat(ph - refP, 1f); Log($"  plain {gait} {q}: {(ch[q].motion ? ch[q].motion.name : "MISSING")}: left foot's swing at {ph:0.00} of the cycle (rifle {gait} forward {refP:0.00}); starts {ch[q].cycleOffset:0.00} on"); } t.children = ch;
+            }
+            if (plain) using (var sq = new Sampler())
+            {   // how square each clip stands by itself (no body code): the line through the shoulders and through the hips against the clip's own front, mean over the cycle
+                Transform Bn(HumanBodyBones b) => sq.Anim.GetBoneTransform(b); Transform sl = Bn(HumanBodyBones.LeftUpperArm), sr = Bn(HumanBodyBones.RightUpperArm), pl2 = Bn(HumanBodyBones.LeftUpperLeg), pr2 = Bn(HumanBodyBones.RightUpperLeg);
+                foreach (var n in new[] { "idle", "walk forward", "run forward", "idle plain", "walk plain forward", "run plain forward", "walk plain right", "walk plain left" })
+                {
+                    if (!clips.TryGetValue(n, out var c)) continue; float a1 = 0f, b1 = 0f;
+                    for (int i = 0; i < 60; i++) { sq.Pose(c, c.length * i / 60f); Vector3 u = sr.position - sl.position, w = pr2.position - pl2.position; u.y = 0f; w.y = 0f; a1 += Vector3.SignedAngle(Vector3.right, u, Vector3.up); b1 += Vector3.SignedAngle(Vector3.right, w, Vector3.up); }
+                    Log($"  square check, the clip alone: {n,-20} shoulders {a1 / 60f:+0.0;-0.0} deg to the right, hips {b1 / 60f:+0.0;-0.0}");
+                }
+            }
+            if (plain)
+            {
+                ctl.CreateBlendTreeInController("Idle", out var it, 0); it.blendType = BlendTreeType.Simple1D; it.blendParameter = "Plain"; it.useAutomaticThresholds = false; // the first state is the default
+                var ir = it.CreateBlendTreeChild(0f); ir.name = "idle rifle"; ir.blendType = BlendTreeType.Simple1D; ir.blendParameter = "Aim"; ir.useAutomaticThresholds = false; ir.AddChild(C("idle"), 0f); ir.AddChild(C("idle aiming"), 1f);
+                it.AddChild(C("idle plain"), 1f);
+            }
+            else Pair("Idle", "idle", "idle aiming"); // the first state is the default
+            var move = ctl.CreateBlendTreeInController("Move", out var top, 0); BlendTree gaits = top;
+            if (plain) { top.blendType = BlendTreeType.Simple1D; top.blendParameter = "Plain"; top.useAutomaticThresholds = false; gaits = top.CreateBlendTreeChild(0f); gaits.name = "rifle"; }
+            gaits.blendType = BlendTreeType.Simple1D; gaits.blendParameter = "Gait"; gaits.useAutomaticThresholds = false;
             for (int g = 0; g < 3; g++) { var t = gaits.CreateBlendTreeChild(g); t.name = MixSettings.Gaits[g] + " 8-way"; Eight(t, MixSettings.Gaits[g]); }
+            if (plain)
+            {
+                var pg = top.CreateBlendTreeChild(1f); pg.name = "plain"; pg.blendType = BlendTreeType.Simple1D; pg.blendParameter = "Gait"; pg.useAutomaticThresholds = false;
+                for (int g = 0; g < 2; g++) { var t = pg.CreateBlendTreeChild(g); t.name = MixSettings.Gaits[g] + " plain 4-way"; Four(t, MixSettings.Gaits[g]); }
+                { var t = pg.CreateBlendTreeChild(2f); t.name = "sprint 8-way (the rifle set: the plain set has no sprint)"; Eight(t, "sprint"); }
+            }
             move.speedParameter = "Rate"; move.speedParameterActive = true;
             Pair("CrouchIdle", "idle crouching", "idle crouching aiming");
             var cmove = ctl.CreateBlendTreeInController("CrouchMove", out var ct, 0); Eight(ct, "walk crouching"); cmove.speedParameter = "Rate"; cmove.speedParameterActive = true;
