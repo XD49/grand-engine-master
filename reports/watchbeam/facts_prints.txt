@@ -1,0 +1,125 @@
+the approved search look: CrashWatchSettings.asset (blob 64567ed5) with its code defaults: end width 160 m, landing glow 1, white 0.86 / 0.93 / 1
+he walked 5.3 m along the view line, then was put back
+--- day: 13:00, Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 86, health 100
+RAID day: ground from TerrainOne, size x1.5
+shadow picture 1024, smooth True; 21 trodden pieces, 20 in 3 sheets, 1 by themselves
+LOOK p_day_alone_close approved: on him 0 of 23214 pixels differ from the approved (over 6 steps: 0, most 0), elsewhere 0, in the text rows at the top 0; his brightness of 255: average 169, darkest quarter up to 133, middle 179, brightest quarter from 214
+LOOK p_day_alone_close approved again: on him 0 of 23214 pixels differ from the approved (over 6 steps: 0, most 0), elsewhere 0, in the text rows at the top 0; his brightness of 255: average 169, darkest quarter up to 133, middle 179, brightest quarter from 214
+LOOK p_day_alone_close today: on him 20459 of 23214 pixels differ from the approved (over 6 steps: 7133, most 127), elsewhere 211593, in the text rows at the top 2846; his brightness of 255: average 158, darkest quarter up to 108, middle 156, brightest quarter from 214
+LOOK p_day_alone_close prints only 1024: on him 20204 of 23214 pixels differ from the approved (over 6 steps: 5145, most 121), elsewhere 145105, in the text rows at the top 1609; his brightness of 255: average 172, darkest quarter up to 136, middle 187, brightest quarter from 217
+LOOK p_day_alone_close prints only 2048: on him 6426 of 23214 pixels differ from the approved (over 6 steps: 22, most 34), elsewhere 124745, in the text rows at the top 172; his brightness of 255: average 169, darkest quarter up to 133, middle 179, brightest quarter from 214
+   trodden snow changes 17285 pixels of this view
+LOOK p_day_alone_wide approved: on him 0 of 5530 pixels differ from the approved (over 6 steps: 0, most 0), elsewhere 0, in the text rows at the top 0; his brightness of 255: average 170, darkest quarter up to 138, middle 172, brightest quarter from 207
+LOOK p_day_alone_wide approved again: on him 0 of 5530 pixels differ from the approved (over 6 steps: 0, most 0), elsewhere 0, in the text rows at the top 0; his brightness of 255: average 170, darkest quarter up to 138, middle 172, brightest quarter from 207
+LOOK p_day_alone_wide today: on him 5288 of 5530 pixels differ from the approved (over 6 steps: 2126, most 125), elsewhere 97004, in the text rows at the top 19; his brightness of 255: average 158, darkest quarter up to 120, middle 156, brightest quarter from 196
+LOOK p_day_alone_wide prints only 1024: on him 4967 of 5530 pixels differ from the approved (over 6 steps: 1496, most 117), elsewhere 49912, in the text rows at the top 30; his brightness of 255: average 174, darkest quarter up to 142, middle 176, brightest quarter from 211
+LOOK p_day_alone_wide prints only 2048: on him 2922 of 5530 pixels differ from the approved (over 6 steps: 7, most 33), elsewhere 45850, in the text rows at the top 7; his brightness of 255: average 170, darkest quarter up to 138, middle 172, brightest quarter from 207
+   trodden snow changes 5540 pixels of this view
+COST day he alone, as approved 2048, turn 1 2560x1440: frame 8.35 ms with one light, 24.99 ms with 20 more -> 0.832 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day he alone, as approved 1024, turn 1 2560x1440: frame 7.89 ms with one light, 21.42 ms with 20 more -> 0.676 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day he alone, all smoothed 1024, turn 1 2560x1440: frame 7.88 ms with one light, 20.97 ms with 20 more -> 0.654 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day he alone, prints only 1024, turn 1 2560x1440: frame 7.98 ms with one light, 22.61 ms with 20 more -> 0.732 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day he alone, prints only 2048, turn 1 2560x1440: frame 8.13 ms with one light, 26.03 ms with 20 more -> 0.895 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day he alone, as approved 2048, turn 2 2560x1440: frame 8.63 ms with one light, 24.82 ms with 20 more -> 0.810 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day he alone, as approved 1024, turn 2 2560x1440: frame 8.48 ms with one light, 22.08 ms with 20 more -> 0.680 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day he alone, all smoothed 1024, turn 2 2560x1440: frame 8.50 ms with one light, 22.97 ms with 20 more -> 0.724 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day he alone, prints only 1024, turn 2 2560x1440: frame 8.32 ms with one light, 23.46 ms with 20 more -> 0.757 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day he alone, prints only 2048, turn 2 2560x1440: frame 8.65 ms with one light, 26.74 ms with 20 more -> 0.905 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+LOOK p_day_raid6_wide approved: on him 0 of 5462 pixels differ from the approved (over 6 steps: 0, most 0), elsewhere 0, in the text rows at the top 0; his brightness of 255: average 171, darkest quarter up to 138, middle 172, brightest quarter from 208
+LOOK p_day_raid6_wide approved again: on him 0 of 5462 pixels differ from the approved (over 6 steps: 0, most 0), elsewhere 0, in the text rows at the top 0; his brightness of 255: average 171, darkest quarter up to 138, middle 172, brightest quarter from 208
+LOOK p_day_raid6_wide today: on him 5093 of 5462 pixels differ from the approved (over 6 steps: 2067, most 120), elsewhere 96301, in the text rows at the top 13; his brightness of 255: average 158, darkest quarter up to 122, middle 157, brightest quarter from 195
+LOOK p_day_raid6_wide prints only 1024: on him 4924 of 5462 pixels differ from the approved (over 6 steps: 1425, most 112), elsewhere 49843, in the text rows at the top 28; his brightness of 255: average 175, darkest quarter up to 144, middle 178, brightest quarter from 212
+LOOK p_day_raid6_wide prints only 2048: on him 2732 of 5462 pixels differ from the approved (over 6 steps: 3, most 14), elsewhere 45476, in the text rows at the top 7; his brightness of 255: average 171, darkest quarter up to 138, middle 173, brightest quarter from 209
+   trodden snow changes 5531 pixels of this view
+SLOW day, 80 machines, ONE charge left to itself:
+      0-6 s: middle 35.9 ms, 1748 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      6-12 s: middle 34.7 ms, 1823 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 0.9 ms
+      12-18 s: middle 37.1 ms, 1837 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      18-24 s: middle 37.4 ms, 1553 pieces drawn anew, 61 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      24-30 s: middle 37.9 ms, 1474 pieces drawn anew, 54 of 80 machines moved over 1 m, swarm's own processor time 1.1 ms
+      30-36 s: middle 32.8 ms, 823 pieces drawn anew, 65 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      36-42 s: middle 30.5 ms, 725 pieces drawn anew, 49 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      42-48 s: middle 27.2 ms, 543 pieces drawn anew, 60 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+SLOW day, 80 machines, a new charge before each block:
+      0-6 s: middle 37.2 ms, 1282 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      6-12 s: middle 36.3 ms, 1099 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      12-18 s: middle 36.0 ms, 1055 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      18-24 s: middle 34.7 ms, 1009 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 0.9 ms
+      24-30 s: middle 34.4 ms, 995 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      30-36 s: middle 34.6 ms, 955 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 0.9 ms
+      36-42 s: middle 34.6 ms, 989 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 0.9 ms
+      42-48 s: middle 34.9 ms, 939 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 0.9 ms
+SLOW day, 80 machines, ONE charge left to itself:
+      0-6 s: middle 34.2 ms, 975 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 0.9 ms
+      6-12 s: middle 33.6 ms, 1387 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 0.9 ms
+      12-18 s: middle 34.9 ms, 1362 pieces drawn anew, 80 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      18-24 s: middle 28.7 ms, 1236 pieces drawn anew, 67 of 80 machines moved over 1 m, swarm's own processor time 1.1 ms
+      24-30 s: middle 26.3 ms, 1502 pieces drawn anew, 55 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      30-36 s: middle 16.7 ms, 288 pieces drawn anew, 58 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      36-42 s: middle 17.5 ms, 275 pieces drawn anew, 48 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+      42-48 s: middle 17.2 ms, 240 pieces drawn anew, 45 of 80 machines moved over 1 m, swarm's own processor time 1.0 ms
+COST day 80 machines, as approved 2048, turn 1 2560x1440: frame 9.65 ms with one light, 30.92 ms with 20 more -> 1.063 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day 80 machines, as approved 1024, turn 1 2560x1440: frame 9.36 ms with one light, 25.86 ms with 20 more -> 0.825 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day 80 machines, all smoothed 1024, turn 1 2560x1440: frame 9.23 ms with one light, 27.75 ms with 20 more -> 0.926 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day 80 machines, prints only 1024, turn 1 2560x1440: frame 9.41 ms with one light, 27.41 ms with 20 more -> 0.900 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day 80 machines, prints only 2048, turn 1 2560x1440: frame 9.74 ms with one light, 32.33 ms with 20 more -> 1.130 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day 80 machines, as approved 2048, turn 2 2560x1440: frame 9.65 ms with one light, 31.19 ms with 20 more -> 1.077 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day 80 machines, as approved 1024, turn 2 2560x1440: frame 9.41 ms with one light, 25.76 ms with 20 more -> 0.818 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day 80 machines, all smoothed 1024, turn 2 2560x1440: frame 9.60 ms with one light, 28.50 ms with 20 more -> 0.945 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day 80 machines, prints only 1024, turn 2 2560x1440: frame 9.64 ms with one light, 27.84 ms with 20 more -> 0.910 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day 80 machines, prints only 2048, turn 2 2560x1440: frame 9.74 ms with one light, 32.72 ms with 20 more -> 1.149 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+SAVE day: saved (debug, world): 1704 KB, 32 pages; 109 pressed points, 6982 hidden, 3332 trodden pieces, 3332 in 75 sheets, 0 by themselves, window moved 1 times
+   20 more machines trod: 109 pressed points, 7019 hidden, 3335 trodden pieces, 3335 in 75 sheets, 0 by themselves, window moved 1 times; 0 of 90601 places changed
+   600 m off: 0 pressed points, 0 hidden, 0 trodden pieces, 0 in 0 sheets, 0 by themselves, window moved 2 times
+LOAD day: loaded (debug save); 109 pressed points, 6982 hidden, 0 trodden pieces, 0 in 0 sheets, 0 by themselves, window moved 4 times; pressed points 109 -> 109, hidden 6982 -> 6982; press depth of 90601 places round him: 59 differ by more than 1 mm, most 134.7 mm; he is 0.02 m from where he saved
+   3 s after the load: 109 pressed points, 6982 hidden, 918 trodden pieces, 718 in 21 sheets, 200 by themselves, window moved 4 times; picture before the save against after the load: 10642 pixels differ by more than 6 (flakes, breath and his pose count too), most 147
+ALIKE day after the load: joined against itself 0 pixels differ (most 0); joined against one by one 9 (most 3) of 921600
+he walked 5.3 m along the view line, then was put back
+--- night: 00:00, Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 81, health 100
+RAID night: ground from TerrainOne, size x1.5
+shadow picture 1024, smooth True; 3332 trodden pieces, 3332 in 75 sheets, 0 by themselves
+LOOK p_night_alone_close approved: on him 0 of 26478 pixels differ from the approved (over 6 steps: 0, most 0), elsewhere 0, in the text rows at the top 0; his brightness of 255: average 117, darkest quarter up to 42, middle 102, brightest quarter from 189
+LOOK p_night_alone_close approved again: on him 20 of 26478 pixels differ from the approved (over 6 steps: 0, most 1), elsewhere 655, in the text rows at the top 13761; his brightness of 255: average 117, darkest quarter up to 42, middle 102, brightest quarter from 189
+LOOK p_night_alone_close today: on him 20202 of 26478 pixels differ from the approved (over 6 steps: 7991, most 180), elsewhere 321896, in the text rows at the top 15057; his brightness of 255: average 99, darkest quarter up to 35, middle 56, brightest quarter from 185
+LOOK p_night_alone_close prints only 1024: on him 20293 of 26478 pixels differ from the approved (over 6 steps: 5961, most 159), elsewhere 312958, in the text rows at the top 14438; his brightness of 255: average 121, darkest quarter up to 44, middle 122, brightest quarter from 193
+LOOK p_night_alone_close prints only 2048: on him 5524 of 26478 pixels differ from the approved (over 6 steps: 13, most 115), elsewhere 296294, in the text rows at the top 13801; his brightness of 255: average 117, darkest quarter up to 43, middle 102, brightest quarter from 189
+   trodden snow changes 927 pixels of this view
+LOOK p_night_alone_wide approved: on him 0 of 5599 pixels differ from the approved (over 6 steps: 0, most 0), elsewhere 0, in the text rows at the top 0; his brightness of 255: average 114, darkest quarter up to 48, middle 105, brightest quarter from 174
+LOOK p_night_alone_wide approved again: on him 0 of 5599 pixels differ from the approved (over 6 steps: 0, most 0), elsewhere 251, in the text rows at the top 13429; his brightness of 255: average 114, darkest quarter up to 48, middle 105, brightest quarter from 174
+LOOK p_night_alone_wide today: on him 4767 of 5599 pixels differ from the approved (over 6 steps: 2326, most 171), elsewhere 183247, in the text rows at the top 13439; his brightness of 255: average 94, darkest quarter up to 43, middle 56, brightest quarter from 156
+LOOK p_night_alone_wide prints only 1024: on him 4705 of 5599 pixels differ from the approved (over 6 steps: 1846, most 144), elsewhere 181873, in the text rows at the top 13438; his brightness of 255: average 118, darkest quarter up to 51, middle 117, brightest quarter from 180
+LOOK p_night_alone_wide prints only 2048: on him 1655 of 5599 pixels differ from the approved (over 6 steps: 0, most 4), elsewhere 179135, in the text rows at the top 13431; his brightness of 255: average 114, darkest quarter up to 49, middle 106, brightest quarter from 174
+   trodden snow changes 2750 pixels of this view
+COST night he alone, as approved 2048, turn 1 2560x1440: frame 12.53 ms with one light, 38.91 ms with 20 more -> 1.319 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night he alone, as approved 1024, turn 1 2560x1440: frame 11.69 ms with one light, 25.72 ms with 20 more -> 0.701 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night he alone, all smoothed 1024, turn 1 2560x1440: frame 12.08 ms with one light, 27.40 ms with 20 more -> 0.766 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night he alone, prints only 1024, turn 1 2560x1440: frame 11.70 ms with one light, 27.91 ms with 20 more -> 0.811 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night he alone, prints only 2048, turn 1 2560x1440: frame 12.31 ms with one light, 41.29 ms with 20 more -> 1.449 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night he alone, as approved 2048, turn 2 2560x1440: frame 12.33 ms with one light, 38.70 ms with 20 more -> 1.318 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night he alone, as approved 1024, turn 2 2560x1440: frame 11.55 ms with one light, 25.48 ms with 20 more -> 0.697 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night he alone, all smoothed 1024, turn 2 2560x1440: frame 11.63 ms with one light, 27.33 ms with 20 more -> 0.785 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night he alone, prints only 1024, turn 2 2560x1440: frame 11.78 ms with one light, 27.82 ms with 20 more -> 0.802 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night he alone, prints only 2048, turn 2 2560x1440: frame 12.47 ms with one light, 41.49 ms with 20 more -> 1.451 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+LOOK p_night_raid6_wide approved: on him 0 of 7520 pixels differ from the approved (over 6 steps: 0, most 0), elsewhere 0, in the text rows at the top 0; his brightness of 255: average 120, darkest quarter up to 87, middle 116, brightest quarter from 160
+LOOK p_night_raid6_wide approved again: on him 0 of 7520 pixels differ from the approved (over 6 steps: 0, most 0), elsewhere 0, in the text rows at the top 0; his brightness of 255: average 120, darkest quarter up to 87, middle 116, brightest quarter from 160
+LOOK p_night_raid6_wide today: on him 5230 of 7520 pixels differ from the approved (over 6 steps: 2305, most 155), elsewhere 181007, in the text rows at the top 11; his brightness of 255: average 100, darkest quarter up to 52, middle 88, brightest quarter from 118
+LOOK p_night_raid6_wide prints only 1024: on him 4773 of 7520 pixels differ from the approved (over 6 steps: 926, most 136), elsewhere 185557, in the text rows at the top 39; his brightness of 255: average 123, darkest quarter up to 87, middle 117, brightest quarter from 174
+LOOK p_night_raid6_wide prints only 2048: on him 731 of 7520 pixels differ from the approved (over 6 steps: 0, most 3), elsewhere 138301, in the text rows at the top 0; his brightness of 255: average 120, darkest quarter up to 87, middle 116, brightest quarter from 160
+   trodden snow changes 9373 pixels of this view
+COST night 80 machines, as approved 2048, turn 1 2560x1440: frame 13.12 ms with one light, 41.37 ms with 20 more -> 1.412 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night 80 machines, as approved 1024, turn 1 2560x1440: frame 11.85 ms with one light, 27.68 ms with 20 more -> 0.792 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night 80 machines, all smoothed 1024, turn 1 2560x1440: frame 12.14 ms with one light, 31.34 ms with 20 more -> 0.960 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night 80 machines, prints only 1024, turn 1 2560x1440: frame 12.13 ms with one light, 30.23 ms with 20 more -> 0.905 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night 80 machines, prints only 2048, turn 1 2560x1440: frame 12.94 ms with one light, 44.04 ms with 20 more -> 1.555 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night 80 machines, as approved 2048, turn 2 2560x1440: frame 13.03 ms with one light, 41.49 ms with 20 more -> 1.423 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night 80 machines, as approved 1024, turn 2 2560x1440: frame 12.42 ms with one light, 27.74 ms with 20 more -> 0.766 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night 80 machines, all smoothed 1024, turn 2 2560x1440: frame 12.68 ms with one light, 31.84 ms with 20 more -> 0.958 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night 80 machines, prints only 1024, turn 2 2560x1440: frame 12.24 ms with one light, 30.17 ms with 20 more -> 0.896 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night 80 machines, prints only 2048, turn 2 2560x1440: frame 13.00 ms with one light, 44.29 ms with 20 more -> 1.564 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+SAVE night: saved (debug, world): 8936 KB, 206 pages; 146 pressed points, 7564 hidden, 3370 trodden pieces, 3370 in 75 sheets, 0 by themselves, window moved 4 times
+   20 more machines trod: 146 pressed points, 7593 hidden, 3374 trodden pieces, 3374 in 75 sheets, 0 by themselves, window moved 4 times; 0 of 90601 places changed
+   600 m off: 0 pressed points, 0 hidden, 0 trodden pieces, 0 in 0 sheets, 0 by themselves, window moved 5 times
+LOAD night: loaded (debug save); 146 pressed points, 7564 hidden, 0 trodden pieces, 0 in 0 sheets, 0 by themselves, window moved 7 times; pressed points 146 -> 146, hidden 7564 -> 7564; press depth of 90601 places round him: 28 differ by more than 1 mm, most 94.4 mm; he is 0.01 m from where he saved
+   3 s after the load: 146 pressed points, 7564 hidden, 951 trodden pieces, 738 in 21 sheets, 213 by themselves, window moved 7 times; picture before the save against after the load: 4902 pixels differ by more than 6 (flakes, breath and his pose count too), most 51
+ALIKE night after the load: joined against itself 0 pixels differ (most 0); joined against one by one 0 (most 0) of 921600
+exit 0

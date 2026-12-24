@@ -10,6 +10,7 @@ using GE.Survival.Loop.EditorTools;
 using GE.Survival.LoopScene.EditorTools;
 using GE.Survival.One;
 using GE.Survival.Snow;
+using GE.Survival.Swarm;
 using GE.Survival.Terrain;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -30,8 +31,8 @@ namespace GE.Survival.WatchBeam.EditorTools
         }
         public static void PrepareAndQuit()
         {   // the import does not compile the passes for the card: do it here, so a broken one never reaches a window (it draws magenta)
-            Prepare(); var sh = Resources.Load<Shader>("WatchBeam/WatchBeamLight"); int bad = 0; if (!sh) { Debug.LogError("Shader error: WatchBeamLight is missing"); bad++; }
-            else { var m = new Material(sh); for (int i = 0; i < sh.passCount; i++) ShaderUtil.CompilePass(m, i, true); foreach (var x in ShaderUtil.GetShaderMessages(sh)) if (x.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error) { Debug.LogError($"Shader error in WatchBeamLight: {x.message} line {x.line}"); bad++; } Debug.Log($"WATCHBEAM: {sh.passCount} shader passes compiled, {bad} errors"); }
+            Prepare(); int bad = 0; foreach (var one in new[] { "WatchBeamLight" }) { var sh = Resources.Load<Shader>("WatchBeam/" + one); if (!sh) { Debug.LogError("Shader error: " + one + " is missing"); bad++; }
+            else { var m = new Material(sh); for (int i = 0; i < sh.passCount; i++) ShaderUtil.CompilePass(m, i, true); foreach (var x in ShaderUtil.GetShaderMessages(sh)) if (x.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error) { Debug.LogError($"Shader error in {one}: {x.message} line {x.line}"); bad++; } Debug.Log($"WATCHBEAM: {one}: {sh.passCount} shader passes compiled, {bad} errors"); } }
             EditorApplication.Exit(bad == 0 ? 0 : 3);
         }
         [MenuItem("GE/WatchBeam/Switch ON (the gaze lights the snow)")] static void On() => Switch(true);
@@ -40,6 +41,10 @@ namespace GE.Survival.WatchBeam.EditorTools
 
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>(); static bool running; static double t0; static string dir; static int seedWas;
         static TerrainOne T; static OneRig O; static CrashWatchRig R; static WatchBeamRig B => WatchBeamRig.I;
+        static bool raid; public static void RaidAndQuit() { raid = true; ProbeAndQuit(); } // the swarm in the light: cost, count, look
+        static bool tracks; public static void TracksAndQuit() { raid = tracks = true; ProbeAndQuit(); } // what trodden snow costs every camera, and the moving shadows
+        static bool live; public static void LiveAndQuit() { live = true; TracksAndQuit(); } // the frames while machines tread the snow, the sheets' memory, the shadow check put to the test
+        static bool prints, saveOnly; public static void PrintsAndQuit() { prints = true; TracksAndQuit(); } public static void SaveAndQuit() { saveOnly = true; PrintsAndQuit(); } static bool load; public static void LoadAndQuit() { load = true; SaveAndQuit(); } static bool back; public static void BackAndQuit() { back = true; LoadAndQuit(); } static bool split; public static void SplitAndQuit() { split = true; LoadAndQuit(); } // LOAD-1 and the split of a walking raid's frame // the footprints smoothed alone; save and load with joined snow; why a raid's frames slow down
         public static void ProbeAndQuit()
         {
             dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/watchbeam/")); Directory.CreateDirectory(dir); File.WriteAllText(dir + "facts.txt", "");
@@ -57,7 +62,7 @@ namespace GE.Survival.WatchBeam.EditorTools
                 beatAt = rt; if (Time.time != beatT || movedAt < t0) movedAt = rt; beatT = Time.time; Debug.Log($"WBBEAT real {rt - t0:0} s, game {Time.time:0.0} s, frame {Time.frameCount}, scale {Time.timeScale}, paused {EditorApplication.isPaused}, focused {Application.isFocused}, in background {Application.runInBackground}, jobs {jobs.Count}");
                 if (rt - movedAt > 120) { Say("FROZEN: the game clock stood still for 120 s"); Done(4); return; }
             }
-            if (EditorApplication.timeSinceStartup - t0 > 1200) { Say("TIMEOUT"); Done(2); return; } if (!EditorApplication.isPlaying || jobs.Count == 0) return;
+            if (EditorApplication.timeSinceStartup - t0 > (raid ? 3000 : 1200)) { Say("TIMEOUT"); Done(2); return; } if (!EditorApplication.isPlaying || jobs.Count == 0) return;
             GateInput.Tick(); try { var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); } catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static void Say(string s) { Debug.Log("WBPROBE " + s); File.AppendAllText(dir + "facts.txt", s + "\n"); }
@@ -81,14 +86,14 @@ namespace GE.Survival.WatchBeam.EditorTools
             Say($"{name}: {note}; pixels changed by more than 6/255: {100f * n / on.Length:0.0}% (flakes and fire count too), strongest {mx}; day {B.Day:0.00}, blizzard {B.Blizzard:0.00}, fog share at 18 m {B.FogShare(18f):0.00}, at the light {B.FogShare(Vector3.Distance(at, look)):0.00}");
         }
         // ms a drawn frame with N more copies of both passes on top: the slope is the cost of one light (the rest of the frame cancels)
-        static IEnumerator Cost(string name, int w, int h, Vector3 at, Vector3 look, System.Action aim)
+        static IEnumerator Cost(string name, int w, int h, Vector3 at, Vector3 look, System.Action aim, int part = 6, bool pools = true)
         {
-            var fc = T.Camera; if (fc) fc.enabled = false; aim(); yield return null; aim(); yield return null; const int N = 20; var extra = new List<GameObject>();
-            foreach (var r in B.GetComponentsInChildren<MeshRenderer>()) for (int i = 0; i < N; i++) { var g = Object.Instantiate(r.gameObject, r.transform.position, r.transform.rotation); g.transform.localScale = r.transform.lossyScale; extra.Add(g); }
+            var fc = T.Camera; if (fc) fc.enabled = false; aim(); yield return null; aim(); yield return null; WatchBeamRig.ProbePart = part; const int N = 20; var extra = new List<GameObject>();
+            if (pools) foreach (var r in B.GetComponentsInChildren<MeshRenderer>()) for (int i = 0; i < N; i++) { var g = Object.Instantiate(r.gameObject, r.transform.position, r.transform.rotation); g.transform.localScale = r.transform.lossyScale; extra.Add(g); }
             var cam = Cam(); cam.transform.position = at; cam.transform.LookAt(look); var rt = RenderTexture.GetTemporary(w, h, 24); var old = cam.targetTexture; cam.targetTexture = rt; var tex = new Texture2D(1, 1, TextureFormat.RGB24, false);
             var ms = new[] { new List<double>(), new List<double>() };
-            for (int i = 0; i < 90; i++) { int k = i & 1; foreach (var g in extra) g.SetActive(k == 1); WatchBeamRig.ProbeCopies = k == 1 ? N : 0; Machine?.Invoke(); var sw = System.Diagnostics.Stopwatch.StartNew(); cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = null; sw.Stop(); if (i >= 10) ms[k].Add(sw.Elapsed.TotalMilliseconds); }
-            WatchBeamRig.ProbeCopies = 0; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(tex); foreach (var g in extra) Object.DestroyImmediate(g); if (fc) fc.enabled = true; ms[0].Sort(); ms[1].Sort(); double a = ms[0][ms[0].Count / 2], b = ms[1][ms[1].Count / 2];
+            for (int i = 0; i < 90; i++) { int k = i & 1; yield return null; aim(); cam.transform.position = at; cam.transform.LookAt(look); foreach (var g in extra) g.SetActive(k == 1); WatchBeamRig.ProbeCopies = k == 1 ? N : 0; Machine?.Invoke(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); /* one swarm a frame, and the frame before is done */ var sw = System.Diagnostics.Stopwatch.StartNew(); cam.Render(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = null; sw.Stop(); if (i >= 10) ms[k].Add(sw.Elapsed.TotalMilliseconds); foreach (var g in extra) g.SetActive(false); WatchBeamRig.ProbeCopies = 0; }
+            WatchBeamRig.ProbeCopies = 0; WatchBeamRig.ProbePart = 6; cam.targetTexture = old; RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(tex); foreach (var g in extra) Object.DestroyImmediate(g); if (fc) fc.enabled = true; ms[0].Sort(); ms[1].Sort(); double a = ms[0][ms[0].Count / 2], b = ms[1][ms[1].Count / 2];
             Say($"COST {name} {w}x{h}: frame {a:0.00} ms with one light, {b:0.00} ms with {N} more -> {(b - a) / N:0.000} ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)");
         }
         // a click on the virtual mouse (Input System), no OS input
@@ -181,6 +186,323 @@ namespace GE.Survival.WatchBeam.EditorTools
                 Machine = null; Object.Destroy(mm);
                 S.litInside = l0; foreach (var g in made) Object.Destroy(g);
             }
+            // ---- the game's own swarm (SwarmRig + SwarmLife, drawn by its own Draw) round him while he is locked on ----
+            IEnumerator Raid(string k)
+            {
+                var go = new GameObject("probe swarm"); var rig = go.AddComponent<SwarmRig>(); go.AddComponent<SwarmLife>(); rig.SetSite(body.position); rig.FollowPlayer = true; if (cb) cb.Hold = true; string keep = forced; forced += "swarm sent at him, he cannot be hurt, lock pressed; ";
+                for (int i = 0; i < 200 && (rig.Host == null || !rig.Host.Ready); i++) yield return null; Say($"RAID {k}: ground from {rig.Host?.GetType().Name}, size x{rig.SizeK}"); if (rig.Host == null) yield break;
+                var draw = typeof(SwarmRig).GetMethod("Draw", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); Machine = () => draw.Invoke(rig, null); // a still is taken outside the game's own frame: its draw calls are put again
+                float Off(Vector3 p) { var q = p - B.LandAt; q -= B.Rays * Vector3.Dot(q, B.Rays); return q.magnitude; }
+                (int pool, int box) In() { int a = 0, b = 0; for (int i = 0; i < rig.Count; i++) if (rig.IsAlive(i)) { if (Flat(rig.Pos[i] - B.LandAt).magnitude < 6f) a++; if (Off(rig.Pos[i] + Vector3.up * 0.8f) < 8f) b++; } return (a, b); }
+                IEnumerator Send(int n, float from, float sec)
+                {   // as the sleeper sends a wave: groups of six at most, clumps and lines, from four sides
+                    rig.Frozen = false; rig.Clear(); int left = n, gi = 0; while (left > 0) { int m = Mathf.Min(6, left); left -= m; float a = 30f + gi * 90f + (gi / 4) * 23f, r = from + (gi / 4) * 4f; var p = Ground(body.position + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r); rig.SpawnGroup(p, body.position - p, m, gi % 3 == 0 ? SwarmRig.Shape.Line : SwarmRig.Shape.Clump); gi++; }
+                    Time.timeScale = 3f; yield return Pass(sec); Time.timeScale = 1f; yield return Pass(1f);
+                }
+                // real frames of the running game, the view drawn at this size
+                IEnumerator Frames(string n, int w, int h, float sec)
+                {
+                    var c = Cam(); c.transform.position = cam; c.transform.LookAt(look); var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.DefaultHDR); var old = c.targetTexture; c.targetTexture = rt; yield return Pass(0.5f); var fts = new[] { new List<float>(), new List<float>() }; float upd = 0f; int turn = 0, tf = 0, f0 = Time.frameCount; float u = Time.unscaledTime + sec;
+                    while (Time.unscaledTime < u) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); if (Time.frameCount != f0) { f0 = Time.frameCount; if (++tf > 8) { fts[turn].Add(Time.unscaledDeltaTime * 1000f); upd += rig.UpdateMs; } if (tf >= 28) { tf = 0; turn ^= 1; WatchBeamRig.Hide = turn == 1; } } yield return null; } WatchBeamRig.Hide = false;
+                    c.targetTexture = old; RenderTexture.ReleaseTemporary(rt); string L1(List<float> ft) { ft.Sort(); float P(float q) => ft[Mathf.Clamp((int)(ft.Count * q), 0, ft.Count - 1)]; return $"middle {P(0.5f):0.0} ms, average {ft.Average():0.0}, 95% {P(0.95f):0.0}, 99% {P(0.99f):0.0}"; } Say($"FRAME {k} {n} {w}x{h}: light ON {L1(fts[0])} | light OFF {L1(fts[1])} ({fts[0].Count}+{fts[1].Count} frames by turns of 20; swarm's own CPU {upd / Mathf.Max(1, fts[0].Count + fts[1].Count):0.00} ms)");
+                }
+                IEnumerator Verts(string n)
+                {
+                    var rec = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Vertices Count"); var dc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); double[] v = new double[2], d = new double[2];
+                    for (int m = 0; m < 2; m++) { WatchBeamRig.ProbeCopies = m * 10; WatchBeamRig.ProbePart = 2; yield return Pass(0.3f); int c = 0, f0 = Time.frameCount; while (c < 20) { if (Time.frameCount != f0) { f0 = Time.frameCount; v[m] += rec.LastValue; d[m] += dc.LastValue; c++; } yield return null; } }
+                    WatchBeamRig.ProbeCopies = 0; WatchBeamRig.ProbePart = 6; rec.Dispose(); dc.Dispose(); Say($"PICTURE {k} {n}: one shadow picture draws {(v[1] - v[0]) / 200:0} vertices in {(d[1] - d[0]) / 200:0.0} draw calls");
+                }
+                var pr = O.Move.Prints; string J() { var j = pr.JoinState; return $"{pr.Tiles} trodden pieces, {j.joined} in {j.sheets} sheets, {j.loose} by themselves"; }
+                // moving: 48 frames in a row, 1/30 s apart, each drawn four times in the same moment: as it is, with nothing throwing a shadow, with no
+                // light, and with ONE machine taken away. Two readings of how much of the light a shadow takes: BESIDE = against lit snow as far from the
+                // pool's middle and in no shadow, and the unlit snow outside; SAME PLACE = the same pixels without the shadows and without the light
+                IEnumerator Moving()
+                {
+                    const int Sends = 3; float dt0 = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f; var top = body.position + Vector3.up * 14f - side * 2f; const int F = 48 * Sends; float reach = new Vector3(rig.BodyM.x, rig.BodyM.y, rig.BodyM.z).magnitude * 0.5f + 0.15f; int covered = 0; int seen = 0, noRef = 0, faint = 0, faint2 = 0, tries = 0, caughtB = 0, caughtS = 0, triesB = 0, falseB = 0, falseS = 0; var last = new Dictionary<int, (int fr, float b, float s, string how)>(); var jumps = new List<string>();
+                    var beside = new List<float>(); var same = new List<float>(); var bare = new List<float>(); int lostB = 0, lostS = 0, jumpB = 0, jumpS = 0, bareLost = 0;
+                    bool Hits(Vector3 from, out Vector3 at) { at = from; for (float t = 0.2f; t < 12f; t += 0.05f) { at = from + B.Rays * t; if (rig.Host.Ground.SurfaceHeight(at.x, at.z) >= at.y) return true; } return false; }
+                    for (int fr = 0; fr < F; fr++)
+                    {
+                        if (fr % 48 == 0) { Time.captureDeltaTime = dt0; rig.Clear(); yield return Send(6, 22f, 12f + fr / 48); rig.Frozen = false; Time.captureDeltaTime = 1f / 30f; last.Clear(); }
+                        // the game runs one frame, then one more in which the swarm neither moves nor draws itself: what is drawn below is all there is of it
+                        IEnumerator Next() { int f0 = Time.frameCount; while (Time.frameCount == f0) yield return null; } yield return Next(); rig.enabled = false; yield return Next(); string n = $"move_{k}_{fr:00}"; var mid = Flat(B.LandAt); var mats = B.GetComponentsInChildren<MeshRenderer>().Select(x => x.sharedMaterial).ToArray();
+                        var feet2 = new List<(Vector3 a, Vector3 b)>(); for (int i = 0; i < rig.Count; i++) if (rig.IsAlive(i)) { var c = rig.Pos[i] + Vector3.up * (rig.BellyM + rig.BodyM.z * 0.5f); if (Hits(c, out var g)) feet2.Add((Flat(rig.Pos[i]), Flat(rig.Pos[i]) + Flat(g - rig.Pos[i]) * 1.5f)); } { if (Hits(body.position + Vector3.up * 1.7f, out var g)) feet2.Add((Flat(body.position), Flat(g))); }
+                        bool Free(Vector3 p) { p = Flat(p); foreach (var (a, b) in feet2) { var d = b - a; float t = Mathf.Clamp01(Vector3.Dot(p - a, d) / Mathf.Max(0.01f, d.sqrMagnitude)); if ((a + d * t - p).magnitude < 1.1f) return false; } return true; }
+                        var them = new List<(int i, Vector3 g)>();
+                        for (int i = 0; i < rig.Count; i++) if (rig.IsAlive(i))
+                        {
+                            var c = rig.Pos[i] + Vector3.up * (rig.BellyM + rig.BodyM.z * 0.5f); if (!Hits(c, out var g0) || Flat(g0 - B.LandAt).magnitude > 4f || Flat(g0 - rig.Pos[i]).magnitude < 0.9f) continue; bool clear = true; for (int j = 0; j < rig.Count; j++) if (rig.IsAlive(j) && Flat(rig.Pos[j] - g0).magnitude < 0.9f) clear = false; if (Flat(body.position - g0).magnitude < 0.7f) clear = false; if (clear) them.Add((i, g0));
+                        }
+                        // the one taken away is drawn first: what is drawn later in this moment may not lend it its shadow
+                        int gone = them.Count > 0 ? them[fr % them.Count].i : -1; Color32[] pGone = null; if (gone >= 0) { var keepP = rig.Pos[gone]; rig.Pos[gone] = keepP + Vector3.down * 400f; if (fr % 12 == 0) Tag(n + "_gone", $"PROOF, frame {fr}: one machine and its shadow taken away on purpose"); pGone = Grab(top, body.position, n + "_gone"); rig.Pos[gone] = keepP; }
+                        if (fr % 8 == 0) Tag(n, $"Moving, frame {fr} (1/15 s each)"); var px = Grab(top, body.position, n); WatchBeamRig.ProbeNoCast = true; if (fr % 12 == 0) Tag(n + "_none", $"PROOF, frame {fr}: every shadow taken away on purpose"); var pNone = Grab(top, body.position, n + "_none"); WatchBeamRig.ProbeNoCast = false;
+                        foreach (var m in mats) { var c = m.GetVector("_WbCol"); m.SetVector("_WbCol", new Vector4(c.x, c.y, c.z, 0f)); } var pOff = Grab(top, body.position, n + "_off"); rig.enabled = true; // put back by the light itself in its next frame
+                        var ct = Quaternion.Inverse(Cam().transform.rotation); float fl = 360f / Mathf.Tan(Cam().fieldOfView * 0.5f * Mathf.Deg2Rad);
+                        bool Px(Vector3 p, out int x, out int y) { x = y = 0; p.y = rig.Host.Ground.SurfaceHeight(p.x, p.z) + 0.02f; var z = ct * (p - top); if (z.z < 0.5f) return false; x = (int)(640f + z.x / z.z * fl); y = (int)(360f + z.y / z.z * fl); return x >= 2 && y >= 2 && x <= 1277 && y <= 717; }
+                        float At(Color32[] q, Vector3 p) { if (!Px(p, out int x, out int y)) return -1f; double t = 0; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { var o = q[(y + j) * 1280 + x + i]; t += 0.2126 * o.r + 0.7152 * o.g + 0.0722 * o.b; } return (float)(t / 9); }
+                        // BESIDE: -2 no free lit snow at its distance, -3 too faint there
+                        float Beside(Color32[] q, Vector3 g0, out string how) { var arm = Flat(g0) - mid; double lit = 0; int nl = 0; for (int a = 1; a <= 6; a++) foreach (float sg in new[] { 1f, -1f }) { if (nl >= 2) break; var p = mid + Quaternion.Euler(0f, sg * a * 15f, 0f) * arm; float v = Free(p) ? At(q, p) : -1f; if (v > 0f) { lit += v; nl++; } } how = ""; if (nl == 0) return -2f; float sn = (float)(lit / nl), ou = At(q, mid + arm.normalized * 8.5f), sh = At(q, g0); if (ou < 0f) ou = At(q, mid - arm.normalized * 8.5f); how = $"shadow {sh:0}, lit snow beside {sn:0} ({nl} places), unlit {ou:0}"; return ou < 0f || sn - ou < 12f ? -3f : (sn - sh) / (sn - ou); }
+                        float SameAt(Color32[] q, Vector3 g0, out string how) { float sh = At(q, g0), no = At(pNone, g0), of = At(pOff, g0); how = $"same place {sh:0}, without shadows {no:0}, without light {of:0}"; return no - of < 12f ? -3f : (no - sh) / (no - of); }
+                        foreach (var (i, g0) in them)
+                        {
+                            if (!Px(g0, out int sx, out int sy)) continue; bool hid = false; for (int j = 0; j < rig.Count; j++) if (rig.IsAlive(j)) { var c = rig.Pos[j] + Vector3.up * (rig.BellyM + rig.BodyM.z * 0.5f); var d = g0 - top; float t = Mathf.Clamp01(Vector3.Dot(c - top, d) / d.sqrMagnitude); if ((top + d * t - c).magnitude < reach) hid = true; } if (hid) { covered++; continue; } // a machine's body stands before the place: no snow to read
+                            if (i == gone) { tries++; float s1 = SameAt(pGone, g0, out _), b1 = Beside(pGone, g0, out _); if (s1 > -1.5f && s1 < 0.35f) caughtS++; if (b1 > -1.5f) { triesB++; if (b1 < 0.35f) caughtB++; } } else { float s1 = SameAt(pGone, g0, out _), b1 = Beside(pGone, g0, out _); if (s1 > -1.5f && s1 < 0.35f) falseS++; if (b1 > -1.5f && b1 < 0.35f) falseB++; }
+                            seen++; float vb = Beside(px, g0, out string hb), vs = SameAt(px, g0, out string hs), v0 = Beside(pNone, g0, out _); float near = 99f; for (int j = 0; j < rig.Count; j++) if (j != i && rig.IsAlive(j)) near = Mathf.Min(near, Flat(rig.Pos[j] - g0).magnitude);
+                            string how = $"frame {fr}: beside {vb * 100f:0}% same place {vs * 100f:0}% | {hb} | {hs} | pixel {sx},{719 - sy}, {(Flat(g0) - mid).magnitude:0.0} m out, next machine {near:0.0} m off, him {Flat(body.position - g0).magnitude:0.0} m off, it stands at {rig.Pos[i].x:0.00} {rig.Pos[i].z:0.00}";
+                            if (vb == -2f) noRef++; else if (vb == -3f) faint++; else { beside.Add(vb); if (vb < 0.35f) { lostB++; jumps.Add($"LOST beside, machine {i}: {how}"); } if (v0 > -1.5f) { bare.Add(v0); if (v0 < 0.35f) bareLost++; } }
+                            if (vs == -3f) faint2++; else { same.Add(vs); if (vs < 0.35f) { lostS++; jumps.Add($"LOST same place, machine {i}: {how}"); } }
+                            if (last.TryGetValue(i, out var w) && w.fr == fr - 1) { bool jb = vb > -1.5f && w.b > -1.5f && Mathf.Abs(vb - w.b) > 0.35f, js = vs > -1.5f && w.s > -1.5f && Mathf.Abs(vs - w.s) > 0.35f; if (jb) jumpB++; if (js) jumpS++; if (jb || js) jumps.Add($"JUMP {(jb ? "beside " : "")}{(js ? "same place" : "")}, machine {i}:\n      {w.how}\n      {how}"); } last[i] = (fr, vb, vs, how);
+                        }
+                    }
+                    Time.captureDeltaTime = dt0; string L(List<float> l) { l.Sort(); return l.Count == 0 ? "none" : $"middle {l[l.Count / 2] * 100f:0}%, least {l[0] * 100f:0}%, most {l[l.Count - 1] * 100f:0}%"; }
+                    Say($"MOVING {k}: {seen} shadows in {F} frames, {covered} more lay behind a machine's body. BESIDE: {beside.Count} judged ({noRef} had no free lit snow at their distance, {faint} too faint), {lostB} lost, {jumpB} jumps, {L(beside)}. SAME PLACE: {same.Count} judged ({faint2} too faint), {lostS} lost, {jumpS} jumps, {L(same)}");
+                    Say($"PROOF {k}, every shadow taken away: BESIDE calls {bareLost} of {bare.Count} lost ({L(bare)}). One machine's taken away: BESIDE catches {caughtB} of {triesB} it could judge ({tries} tries), SAME PLACE {caughtS} of {tries}; wrongly calls another one lost: beside {falseB}, same place {falseS}");
+                    foreach (var j in jumps.Take(30)) Say("   " + j);
+                }
+                // frames of the running game while machines tread the snow: no sheets made at all (as before) and sheets, by turns A B B A
+                IEnumerator Treading(int n, bool lit)
+                {
+                    WatchBeamRig.Hide = !lit; var c = Cam(); c.transform.position = cam; c.transform.LookAt(look); var rt = RenderTexture.GetTemporary(2560, 1440, 24, RenderTextureFormat.DefaultHDR); var old = c.targetTexture; c.targetTexture = rt; var ft = new[] { new List<float>(), new List<float>() }; var late = new[] { new List<float>(), new List<float>() }; var jn = new List<float>(); int[] slow = new int[2]; var bad = new List<(float j, float f, float m)>(); int built = 0; var blocks = "";
+                    var rl = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Scripts, "GE.Prints.Late");
+                    foreach (int q in new[] { 0, 1, 1, 0, 0, 1, 1, 0 })
+                    {
+                        pr.ProbeJoin(q == 1); yield return Send(n, 30f, 3f); rig.Frozen = false; var fs = new List<float>(); var js = new List<float>(); int f0 = Time.frameCount, r0 = pr.Rebuilds; float u = Time.time + 12f;
+                        while (Time.time < u) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); if (cb) { cb.Health = 100f; if (cb.Warmth < cb.Cold.shiverAt + 5f) cb.Warmth = 100f; } if (Time.frameCount != f0) { f0 = Time.frameCount; fs.Add(Time.unscaledDeltaTime * 1000f); js.Add(pr.JoinState.ms); late[q].Add(rl.LastValue * 1e-6f); } yield return null; }
+                        built += pr.Rebuilds - r0; var o = fs.OrderBy(x => x).ToList(); float md = o[o.Count / 2]; blocks += $" {(q == 1 ? "sheets" : "none")} {md:0.0}/{o[(int)(o.Count * 0.99f)]:0.0} ({pr.Rebuilds - r0})"; ft[q].AddRange(fs); foreach (float x in fs) if (x > md * 1.5f) slow[q]++;
+                        if (q == 1) for (int i = 1; i < fs.Count - 1; i++) if (js[i] > 0f) { jn.Add(js[i]); if (js[i] > 1.5f) bad.Add((js[i], Mathf.Max(fs[i], fs[i + 1]), md)); }
+                    }
+                    pr.ProbeJoin(true); rl.Dispose(); c.targetTexture = old; RenderTexture.ReleaseTemporary(rt); WatchBeamRig.Hide = false;
+                    string P(List<float> l) { l.Sort(); float Q(float x) => l[Mathf.Clamp((int)(l.Count * x), 0, l.Count - 1)]; return $"middle {Q(0.5f):0.00}, average {l.Average():0.00}, 95% {Q(0.95f):0.00}, 99% {Q(0.99f):0.00}, worst {l[l.Count - 1]:0.00}"; }
+                    Say($"TREAD {k}, {n} machines, lock light {(lit ? "ON" : "OFF")}, 2560x1440, ms a frame: NO SHEETS {P(ft[0])} ({ft[0].Count} frames, {slow[0]} over 1.5 x the middle) | SHEETS {P(ft[1])} ({ft[1].Count} frames, {slow[1]} over 1.5 x the middle); a new charge each turn (middle/99%, pieces drawn anew):{blocks}; {built} pieces drawn anew in all");
+                    if (late[0].Count > 0) Say($"   all of the snow drawing's processor time a frame, ms: no sheets {P(late[0])} | sheets {P(late[1])}"); if (jn.Count > 0) Say($"   joining, ms, in the {jn.Count} frames that made a sheet: {P(jn)}; {bad.Count} over 1.5 ms:{string.Join(";", bad.OrderByDescending(x => x.j).Take(12).Select(x => $" {x.j:0.0} in a frame of {x.f:0.0} (middle {x.m:0.0})"))}");
+                }
+                void Memory(string n)
+                {
+                    long tm = 0, sm = 0, tv = 0, sv = 0; int tn = 0, sn = 0; foreach (var mf in pr.GetComponentsInChildren<MeshFilter>(true)) { var m = mf.sharedMesh; if (!m) continue; long by = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(m), raw = 0; for (int i = 0; i < m.vertexBufferCount; i++) raw += (long)m.vertexCount * m.GetVertexBufferStride(i); if (m.subMeshCount > 0) raw += m.GetIndexCount(0) * 2; if (mf.name.StartsWith("Snow prints sheet")) { sm += by; sv += raw; sn++; } else { tm += by; tv += raw; tn++; } }
+                    Say($"MEMORY {k} {n}: {tn} pieces {tm / 1048576f:0.0} MB (their points and corners alone {tv / 1048576f:0.0}), {sn} sheets on top {sm / 1048576f:0.0} MB ({sv / 1048576f:0.0}); {J()}; the editor's meshes and all {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576f:0} MB");
+                }
+                // ---- trodden snow: its pieces drawn one by one (before) and joined in sheets (now), the same snow in the same moment ----
+                IEnumerator Counts(string n)
+                {
+                    foreach (bool lit in new[] { false, true })
+                    {
+                        string o = ""; foreach (bool one1 in new[] { true, false })
+                        {
+                            WatchBeamRig.Hide = !lit; pr.ProbeApart(one1); var c = Cam(); c.transform.position = cam; c.transform.LookAt(look); yield return Pass(0.3f); var rs = new[] { "Draw Calls Count", "SetPass Calls Count", "Vertices Count" }.Select(q => Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, q)).ToArray(); var v = new double[3]; int m = 0, f0 = Time.frameCount;
+                            while (m < 30) { if (Time.frameCount != f0) { f0 = Time.frameCount; for (int q = 0; q < 3; q++) v[q] += rs[q].LastValue; m++; } yield return null; } foreach (var q in rs) q.Dispose(); o += $"{(one1 ? " one by one" : " | joined")}: {v[0] / m:0} draw calls, {v[1] / m:0} set-ups, {v[2] / m / 1000:0}k vertices";
+                        }
+                        Say($"DRAWS {k} {n}, lock light {(lit ? "ON" : "OFF")}, the whole frame:{o}");
+                    }
+                    pr.ProbeApart(false); WatchBeamRig.Hide = false; Say($"   {J()}");
+                    foreach (bool one1 in new[] { true, false }) { pr.ProbeApart(one1); yield return Verts($"{n}, snow {(one1 ? "one by one" : "joined")}"); yield return Cost($"{k}, {n}, snow {(one1 ? "one by one" : "joined")}: the lock light", 2560, 1440, cam, look, () => { }); if (fc) fc.enabled = false; } pr.ProbeApart(false);
+                    foreach (bool lit in new[] { false, true }) yield return Weigh(n, lit);
+                }
+                // the whole view drawn, by turns one by one and joined; the clock stops when the picture is done
+                IEnumerator Weigh(string n, bool lit)
+                {
+                    WatchBeamRig.Hide = !lit; yield return Pass(0.3f); var c = Cam(); var rt = RenderTexture.GetTemporary(2560, 1440, 24, RenderTextureFormat.DefaultHDR); var old = c.targetTexture; c.targetTexture = rt; var tex = new Texture2D(1, 1, TextureFormat.RGBAHalf, false); var ms = new[] { new List<double>(), new List<double>() }; var cpu = new[] { new List<double>(), new List<double>() };
+                    for (int i = 0; i < 170; i++) { int q = i & 1; yield return null; O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); pr.ProbeApart(q == 0); c.transform.position = cam; c.transform.LookAt(look); Machine?.Invoke(); RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); var sw = System.Diagnostics.Stopwatch.StartNew(); c.Render(); double t = sw.Elapsed.TotalMilliseconds; RenderTexture.active = rt; tex.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = null; if (i >= 10) { ms[q].Add(sw.Elapsed.TotalMilliseconds); cpu[q].Add(t); } }
+                    pr.ProbeApart(false); c.targetTexture = old; RenderTexture.ReleaseTemporary(rt); Object.DestroyImmediate(tex); WatchBeamRig.Hide = false; double Md(List<double> l) { l.Sort(); return l[l.Count / 2]; } double a0 = Md(ms[0]), a1 = Md(ms[1]); Say($"VIEW {k} {n}, lock light {(lit ? "ON" : "OFF")}, 2560x1440: one by one {a0:0.00} ms (processor {Md(cpu[0]):0.00}), joined {a1:0.00} ms (processor {Md(cpu[1]):0.00}): {a0 - a1:0.00} ms saved (median of 80 each, by turns)");
+                }
+                void Alike(string n)
+                {
+                    var a = Grab(cam, look, $"x_{k}_join1"); var b = Grab(cam, look, $"x_{k}_join2"); pr.ProbeApart(true); var c = Grab(cam, look, $"x_{k}_apart"); pr.ProbeApart(false); int d0 = Differ(a, b, out int m0), d1 = Differ(b, c, out int m1); Say($"ALIKE {k} {n}: joined against itself {d0} pixels differ (most {m0}); joined against one by one {d1} (most {m1}) of {a.Length}");
+                }
+                // three looks of one frozen moment: as approved, all smoothed, footprints alone. HIM = the pixels that are his (they change when he is not drawn)
+                IEnumerator Looks(string n, bool body2)
+                {
+                    IEnumerator W() { for (int i = 0; i < 12; i++) yield return null; } Time.timeScale = 0f; int px0 = S.shadowPx; bool sb = S.smoothBody; yield return W(); var eye2 = body.position + side * 2.4f + Vector3.up * 1.7f; var at2 = body.position + Vector3.up * 0.8f;
+                    foreach (var (v, a, b) in body2 ? new[] { ("close", eye2, at2), ("wide", cam, look) } : new[] { ("wide", cam, look) })
+                    {
+                        string id = $"p_{k}_{n}_{v}"; var g = new List<Color32[]>(); foreach (var (nm, sm, bo, sz, what) in new[] { ("approved", false, false, 2048, "AS APPROVED 12-24, shadow picture 2048"), ("again", false, false, 2048, "the same again"), ("today", true, true, 1024, "TODAY: all smoothed, 1024"), ("prints", true, false, 1024, "FOOTPRINTS ALONE smoothed, 1024"), ("prints2048", true, false, 2048, "FOOTPRINTS ALONE smoothed, 2048") })
+                        { S.smooth = sm; S.smoothBody = bo; S.shadowPx = sz; yield return W(); Tag($"{id}_{nm}", what); g.Add(Grab(a, b, $"{id}_{nm}")); }
+                        // whose pixels: him, and trodden snow, each found by not drawing it
+                        var rs = body.GetComponentsInChildren<Renderer>().Where(q => q.enabled).ToArray(); var cast = rs.Select(q => q.shadowCastingMode).ToArray(); WatchBeamRig.Hide = true; foreach (var q in rs) q.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; yield return W(); var with = Grab(a, b, "x1"); foreach (var q in rs) q.enabled = false; yield return W(); var gone = Grab(a, b, "x2"); for (int i = 0; i < rs.Length; i++) { rs[i].enabled = true; rs[i].shadowCastingMode = cast[i]; }
+                        pr.SetDrawn(false); yield return W(); var bare = Grab(a, b, "x3"); pr.SetDrawn(true); WatchBeamRig.Hide = false; yield return W();
+                        int D1(Color32 x, Color32 y) => Mathf.Max(Mathf.Abs(x.r - y.r), Mathf.Max(Mathf.Abs(x.g - y.g), Mathf.Abs(x.b - y.b))); float L(Color32 c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+                        var him = new bool[with.Length]; int hn = 0; for (int i = 0; i < him.Length; i++) if (D1(with[i], gone[i]) > 3) { him[i] = true; hn++; }
+                        string Line(Color32[] q) { int inHim = 0, inHimBig = 0, most = 0, out0 = 0, text = 0; for (int i = 0; i < q.Length; i++) { int d = D1(q[i], g[0][i]); if (d == 0) continue; if (i / 1280 >= 620) { text++; continue; } if (him[i]) { inHim++; if (d > 6) inHimBig++; most = Mathf.Max(most, d); } else out0++; } var hs = new List<float>(); for (int i = 0; i < q.Length; i++) if (him[i] && i / 1280 < 620) hs.Add(L(q[i])); hs.Sort(); float P(float f) => hs.Count == 0 ? -1f : hs[(int)((hs.Count - 1) * f)];
+                            return $"on him {inHim} of {hn} pixels differ from the approved (over 6 steps: {inHimBig}, most {most}), elsewhere {out0}, in the text rows at the top {text}; his brightness of 255: average {(hs.Count > 0 ? hs.Average() : -1f):0}, darkest quarter up to {P(0.25f):0}, middle {P(0.5f):0}, brightest quarter from {P(0.75f):0}"; }
+                        for (int i = 0; i < g.Count; i++) Say($"LOOK {id} {new[] { "approved", "approved again", "today", "prints only 1024", "prints only 2048" }[i]}: {Line(g[i])}"); int bn = 0; for (int i = 0; i < bare.Length; i++) if (D1(bare[i], with[i]) > 3) bn++; Say($"   trodden snow changes {bn} pixels of this view");
+                    }
+                    S.smooth = true; S.smoothBody = sb; S.shadowPx = px0; Time.timeScale = 1f; yield return Pass(0.5f);
+                }
+                IEnumerator Prices(string n)
+                {
+                    bool sb = S.smoothBody; int px0 = S.shadowPx; foreach (int turn in new[] { 0, 1 }) foreach (var (nm, sm, bo, sz) in new[] { ("as approved 2048", false, false, 2048), ("as approved 1024", false, false, 1024), ("all smoothed 1024", true, true, 1024), ("prints only 1024", true, false, 1024), ("prints only 2048", true, false, 2048) }) { S.smooth = sm; S.smoothBody = bo; S.shadowPx = sz; yield return Pass(0.3f); yield return Cost($"{k} {n}, {nm}, turn {turn + 1}", 2560, 1440, cam, look, () => { }); if (fc) fc.enabled = false; }
+                    S.smooth = true; S.smoothBody = sb; S.shadowPx = px0;
+                }
+                // the debug save and load (F5 / F9's own calls, another file) with the snow joined: he goes 600 m off, more snow is trodden, then it is loaded
+                IEnumerator SaveLoad()
+                {
+                    string file = Path.Combine(Path.GetTempPath(), "watchbeam_probe.sav"); rig.Clear(); yield return Pass(4f); var at = body.position; float[] Depths() { var o = new float[301 * 301]; for (int j = 0; j < 301; j++) for (int i = 0; i < 301; i++) o[j * 301 + i] = O.Move.Prints.PressDepth(at.x - 15f + i * 0.1f, at.z - 15f + j * 0.1f); return o; } string St() => $"{pr.PressedPoints} pressed points, {pr.HiddenPoints} hidden, {J()}, window moved {pr.ShiftsTaken} times"; IEnumerator W() { for (int i = 0; i < 12; i++) yield return null; }
+                    S.onHim = false; yield return Pass(4f); Time.timeScale = 0f; yield return W(); var d0 = Depths(); string s0 = St(); int p0 = pr.PressedPoints, h0 = pr.HiddenPoints; Tag($"save_{k}_before", "Before the save"); var g0 = Grab(cam, look, $"save_{k}_before"); string said = O.SaveDebug(file); Time.timeScale = 1f; Say($"SAVE {k}: {said}; {s0}");
+                    S.onHim = true; yield return Send(20, 14f, 8f); rig.Clear(); yield return Pass(2f); var dm = Depths(); int ch = 0; for (int i = 0; i < d0.Length; i++) if (Mathf.Abs(d0[i] - dm[i]) > 0.001f) ch++; Say($"   20 more machines trod: {St()}; {ch} of {d0.Length} places changed"); S.onHim = false;
+                    O.Move.Place(Ground(at + side * 600f), 0f); yield return Pass(6f); Say($"   600 m off: {St()}"); said = O.LoadDebug(file); var d1 = Depths(); int bad = 0; float most = 0f; for (int i = 0; i < d0.Length; i++) { float e = Mathf.Abs(d0[i] - d1[i]); if (e > 0.001f) bad++; most = Mathf.Max(most, e); }
+                    Say($"LOAD {k}: {said}; {St()}; pressed points {p0} -> {pr.PressedPoints}, hidden {h0} -> {pr.HiddenPoints}; press depth of {d0.Length} places round him: {bad} differ by more than 1 mm, most {most * 1000f:0.0} mm; he is {Vector3.Distance(at, body.position):0.00} m from where he saved");
+                    if (fc) fc.enabled = false; yield return Pass(3f); Time.timeScale = 0f; yield return W(); Tag($"save_{k}_after", "After the load"); var g1 = Grab(cam, look, $"save_{k}_after"); int n1 = 0, m1 = 0; for (int i = 0; i < 620 * 1280; i++) { int e = Mathf.Max(Mathf.Abs(g0[i].r - g1[i].r), Mathf.Max(Mathf.Abs(g0[i].g - g1[i].g), Mathf.Abs(g0[i].b - g1[i].b))); if (e > 6) n1++; m1 = Mathf.Max(m1, e); } Say($"   3 s after the load: {St()}; picture before the save against after the load: {n1} pixels differ by more than 6 (flakes, breath and his pose count too), most {m1}"); Alike("after the load"); Time.timeScale = 1f; yield return Heal(file, side, at, g0); File.Delete(file); S.onHim = true; yield return Pass(3f);
+                }
+                // after a load the trodden pieces are drawn a few a frame: how long until the snow is whole, joined and one by one (as before there were sheets)
+                IEnumerator Heal(string file, Vector3 side, Vector3 at, Color32[] g0)
+                {
+                    IEnumerator W() { for (int i = 0; i < 12; i++) yield return null; }
+                    foreach (bool join in new[] { true, false, true, false })
+                    {
+                        pr.ProbeJoin(join); O.Move.Place(Ground(at + side * 600f), 0f); yield return Pass(6f); O.LoadDebug(file); float t1 = Time.realtimeSinceStartup, last = t1; int r0 = pr.Rebuilds, r1 = r0, fr = 0, f0 = Time.frameCount; string at3 = "";
+                        while (Time.realtimeSinceStartup - last < 2f && Time.realtimeSinceStartup - t1 < 90f) { yield return null; fr = Time.frameCount - f0; if (pr.Rebuilds != r1) { r1 = pr.Rebuilds; last = Time.realtimeSinceStartup; } if (at3 == "" && Time.realtimeSinceStartup - t1 > 3f) at3 = $"{pr.Tiles} pieces after 3 s"; }
+                        Time.timeScale = 0f; yield return W(); string nm = $"heal_{k}_{(join ? "joined" : "single")}"; Tag(nm, $"After the load, when the last piece is drawn; {(join ? "joined" : "one by one")}"); var g1 = Grab(cam, look, nm); int n1 = 0; for (int i = 0; i < 620 * 1280; i++) if (Mathf.Max(Mathf.Abs(g0[i].r - g1[i].r), Mathf.Max(Mathf.Abs(g0[i].g - g1[i].g), Mathf.Abs(g0[i].b - g1[i].b))) > 6) n1++; Time.timeScale = 1f;
+                        Say($"HEAL {k}, {(join ? "joined" : "one by one, as before there were sheets")}: {at3}; the last piece drawn {last - t1:0.0} s after the load, {r1 - r0} drawn in all, {fr} frames watched; then {n1} pixels differ by more than 6 from the picture before the save");
+                    }
+                    pr.ProbeJoin(true);
+                }
+                // where a walking raid's frame goes: as it is; the machines leave no tracks; the machines neither walk nor are drawn. A new charge each time
+                IEnumerator Split(int n)
+                {
+                    WatchBeamRig.Hide = true; var life = Object.FindFirstObjectByType<GE.Survival.Swarm.SwarmLife>(); var c = Cam(); c.transform.position = cam; c.transform.LookAt(look); var rt = RenderTexture.GetTemporary(2560, 1440, 24, RenderTextureFormat.DefaultHDR); var old = c.targetTexture; c.targetTexture = rt; int st = life.settings.stampsPerFrame;
+                    var names = new[] { "GE.Chunks.Ring", "GE.Chunks.Recheck", "GE.Chunks.Flush", "GE.Chunks.Bake", "GE.Chunks.Sums", "GE.Chunks.Hide", "GE.Chunks.Send", "GE.Chunks.Collider", "GE.Prints.Late", "GE.Prints.Join", "GE.SnowRig.Late" }; string[] ms = { "as it is", "no tracks left", "machines off (not walking, not drawn, no tracks)", "no machines sent" };
+                    // by name, so the probe also builds on a ground without them (before 0b4eb5815)
+                    var gc = O.Valley.Chunks; var tg = gc.GetType(); var fT = tg.GetField("TimeParts"); var fW = tg.GetProperty("LastWaiting"); var fDi = tg.GetField("dirty", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); if (fT != null) fT.SetValue(gc, true); Say($"SPLIT {k}: the ground's own part timers {(fT != null ? "on" : "not in this code")}; MaxRebuildsPerFrame {tg.GetField("MaxRebuildsPerFrame")?.GetValue(gc) ?? tg.GetProperty("MaxRebuildsPerFrame")?.GetValue(gc)}"); void Mem(string w) => Say($"SPLIT {k}, memory {w}: scripts {System.GC.GetTotalMemory(true) / 1048576f:0.0} MB after a clean-up, engine {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576f:0.0} MB"); Mem("before the raids");
+                    for (int turn = 0; turn < 3; turn++) for (int m = 0; m < 4; m++)
+                    {
+                        if (m == 3) { rig.Clear(); yield return Pass(1f); } else yield return Send(n, 30f, 3f); life.settings.stampsPerFrame = m == 0 ? st : 0; if (m == 2) rig.enabled = false; yield return Pass(1f);
+                        var rs = names.Select(q => Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Scripts, q)).ToArray(); var mt = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, "Main Thread"); var rth = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, "Render Thread"); var gp = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "GPU Frame Time"); var dc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+                        var v = new double[names.Length]; double M = 0, R = 0, G = 0, D = 0, sw = 0, lf = 0; int fn = 0, f0 = Time.frameCount, r0 = pr.Rebuilds, c0 = O.Valley.Chunks.Rebuilds, b0 = O.Valley.Chunks.Bakes; var fs = new List<float>(); var wq = new List<int>(); var wl = new List<int>(); float u = Time.time + 6f; int fx = 0; float ft0 = Time.fixedTime;
+                        while (Time.time < u) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); if (cb) { cb.Health = 100f; if (cb.Warmth < cb.Cold.shiverAt + 5f) cb.Warmth = 100f; } if (Time.frameCount != f0) { f0 = Time.frameCount; fn++; fs.Add(Time.unscaledDeltaTime * 1000f); wq.Add(((HashSet<int>)fDi.GetValue(gc)).Count); if (fW != null) wl.Add((int)fW.GetValue(gc)); for (int i = 0; i < v.Length; i++) v[i] += rs[i].LastValue * 1e-6; M += mt.LastValue * 1e-6; R += rth.LastValue * 1e-6; G += gp.LastValue * 1e-6; D += dc.LastValue; if (m < 2) { sw += rig.UpdateMs; lf += life.LifeMs; } } yield return null; }
+                        fx = Mathf.RoundToInt((Time.fixedTime - ft0) / Time.fixedDeltaTime); fs.Sort(); string Wait(List<int> w) => w.Count == 0 ? "not in this code" : $"average {w.Average():0.0}, most {w.Max()}, over 2 in {w.Count(x => x > 2) * 100f / w.Count:0}% of frames"; double N = System.Math.Max(1, fn);
+                        Say($"SPLIT {k} turn {turn + 1}, {(m == 3 ? 0 : n)} machines, {ms[m]}: frame middle {fs[fs.Count / 2]:0.0} ms, average {fs.Average():0.0}; main thread {M / N:0.0}, render thread {R / N:0.0}, graphics card {G / N:0.0} (0 = not measured); draw calls {D / N:0}; averages a frame: {string.Join(", ", names.Select((q, i) => $"{q.Substring(3)} {v[i] / N:0.00}"))}, swarm walk and draw lists {sw / N:0.00}, swarm life {lf / N:0.00}; {(pr.Rebuilds - r0) / N:0.0} snow pieces, {(O.Valley.Chunks.Rebuilds - c0) / N:0.0} ground chunks, {(O.Valley.Chunks.Bakes - b0) / N:0.0} colliders, {fx / N:0.0} physics steps a frame; {fn} frames; chunks waiting before the late step: {Wait(wq)}; LastWaiting: {Wait(wl)}; worst frame {fs[fs.Count - 1]:0.0}");
+                        foreach (var q in rs) q.Dispose(); mt.Dispose(); rth.Dispose(); gp.Dispose(); dc.Dispose(); rig.enabled = true; life.settings.stampsPerFrame = st;
+                    }
+                    if (fT != null) fT.SetValue(gc, false); Mem("after the raids"); c.targetTexture = old; RenderTexture.ReleaseTemporary(rt); WatchBeamRig.Hide = false; rig.Clear(); yield return Pass(1f);
+                }
+                // LOAD-1: the slabs timed to the end after a big raid, what drawing them sooner costs, and which snow points differ
+                IEnumerator BigLoad(int n)
+                {
+                    const System.Reflection.BindingFlags P = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var tp = typeof(GE.Survival.Core.SnowPrints); var fD = tp.GetField("dirty", P); var fP = tp.GetField("press", P); var key = tp.GetMethod("Key", P); var cD = typeof(GE.Survival.Core.GroundChunks).GetField("dirty", P);
+                    int Left() => ((HashSet<int>)fD.GetValue(pr)).Count; int LeftC() => ((HashSet<int>)cD.GetValue(O.Valley.Chunks)).Count; var blocks = (GE.Survival.Core.PrintBlocks)fP.GetValue(pr); string file = Path.Combine(Path.GetTempPath(), "watchbeam_probe.sav");
+                    for (int i = 0; i < 4; i++) yield return Send(n, 22f + 6f * i, 16f); rig.Clear(); yield return Pass(4f); var at = body.position; S.onHim = false; yield return Pass(2f); Time.timeScale = 0f; yield return Pass(0f); for (int i = 0; i < 12; i++) yield return null;
+                    int Q = 301 * 301; (float[] raw, bool[] rim, float[] said) Read() { var a = new float[Q]; var b = new bool[Q]; var d = new float[Q]; var D = pr.Data; for (int j = 0; j < 301; j++) for (int i = 0; i < 301; i++) { float x = at.x - 15f + i * 0.1f, z = at.z - 15f + j * 0.1f; int fi = Mathf.RoundToInt((x - D.Origin.x) / pr.Fine), fj = Mathf.RoundToInt((z - D.Origin.y) / pr.Fine), q = j * 301 + i; a[q] = pr.PressAt(fi, fj); b[q] = blocks.IsRim((long)key.Invoke(pr, new object[] { fi, fj })); d[q] = pr.PressDepth(x, z); } return (a, b, d); }
+                    var r0 = Read(); int rims0 = blocks.Rims; Tag($"big_{k}_before", "Before the save, four raids' tracks"); Grab(cam, look, $"big_{k}_before"); Say($"BIG {k}: {O.SaveDebug(file)}; {pr.PressedPoints} pressed points of which {rims0} soft edge, {pr.HiddenPoints} hidden, {pr.Tiles} trodden pieces"); Time.timeScale = 1f; float keep3 = pr.BudgetMs;
+                    foreach (var (nm, bud, all) in new[] { ("as it is, 3 ms a frame", keep3, false), ("8 ms a frame", 8f, false), ("16 ms a frame", 16f, false), ("all in the loading frame", keep3, true), ("as it is, 3 ms a frame, again", keep3, false) })
+                    {
+                        O.Move.Place(Ground(at + side * 600f), 0f); yield return Pass(6f); pr.BudgetMs = bud; float w0 = Time.realtimeSinceStartup; O.LoadDebug(file); float wl = (Time.realtimeSinceStartup - w0) * 1000f; int left0 = Left(), leftc0 = LeftC(); float full = 0f; if (all) { var sw = System.Diagnostics.Stopwatch.StartNew(); pr.Flush(); full = (float)sw.Elapsed.TotalMilliseconds; }
+                        if (nm.EndsWith("a frame") && bud == keep3) { var r1 = Read(); int dif = 0, were = 0, raw = 0; float most = 0f; for (int i = 0; i < Q; i++) { if (Mathf.Abs(r1.raw[i] - r0.raw[i]) > 0.001f) raw++; float e = Mathf.Abs(r1.said[i] - r0.said[i]); if (e > 0.001f) { dif++; if (r0.rim[i]) were++; most = Mathf.Max(most, e); } } Say($"POINTS {k}: right after the load {dif} of {Q} points differ, most {most * 1000f:0.0} mm; {were} of them were soft edge before the save; the stored depth itself differs at {raw}; soft edge points {rims0} -> {blocks.Rims}"); }
+                        float t1 = Time.realtimeSinceStartup, tw = -1f, tc = -1f; var fr = new List<float>(); int f0 = Time.frameCount; bool shot = false; var o = new List<string>(); float next = 0f;
+                        while (Time.realtimeSinceStartup - t1 < 60f && (tw < 0f || Time.realtimeSinceStartup - t1 < tw + 1f)) { yield return null; float t = Time.realtimeSinceStartup - t1; if (tw < 0f && Time.frameCount - f0 > 1) fr.Add(Time.unscaledDeltaTime * 1000f); if (t >= next && tw < 0f) { o.Add($"{t:0.0} s {Left()}"); next += 1f; } if (tc < 0f && LeftC() == 0) tc = t; if (tw < 0f && Left() == 0) tw = t; if (!shot && t > 1f && bud == keep3 && !all) { shot = true; Tag($"big_{k}_1s", "1 s after the load"); Grab(cam, look, $"big_{k}_1s"); } }
+                        fr.Sort(); Say($"BIGLOAD {k}, {nm}: the load itself {wl:0} ms; {left0} snow pieces and {leftc0} ground chunks waiting{(all ? $", drawn at once in {full:0} ms" : "")}; the last piece drawn {tw:0.0} s after the load (ground chunks {tc:0.0} s); frames until then middle {(fr.Count > 0 ? fr[fr.Count / 2] : 0f):0.0} ms, worst {(fr.Count > 0 ? fr[fr.Count - 1] : 0f):0.0}, {fr.Count} frames; still waiting: {string.Join(", ", o)}");
+                    }
+                    pr.BudgetMs = keep3; Tag($"big_{k}_whole", "After the load, every piece drawn"); Grab(cam, look, $"big_{k}_whole"); File.Delete(file); S.onHim = true;
+                }
+                // LOAD-1 item 3: he walks off until the tracks' land has left, and walks back at 5 m/s: soft edges, waiting pieces, frames
+                IEnumerator WalkBack(int n)
+                {
+                    const System.Reflection.BindingFlags P = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var tp = typeof(GE.Survival.Core.SnowPrints); var blocks = (GE.Survival.Core.PrintBlocks)tp.GetField("press", P).GetValue(pr); var key = tp.GetMethod("Key", P);
+                    for (int i = 0; i < 4; i++) yield return Send(n, 22f + 6f * i, 16f); rig.Clear(); yield return Pass(4f); var at = body.position; S.onHim = false; yield return Pass(2f); int Q = 301 * 301;
+                    (bool[] rim, float[] raw, float[] said) Read() { var b = new bool[Q]; var a = new float[Q]; var d = new float[Q]; var D = pr.Data; for (int q = 0; q < Q; q++) { float x = at.x - 15f + q % 301 * 0.1f, z = at.z - 15f + q / 301 * 0.1f; int fi = Mathf.RoundToInt((x - D.Origin.x) / pr.Fine), fj = Mathf.RoundToInt((z - D.Origin.y) / pr.Fine); b[q] = blocks.IsRim((long)key.Invoke(pr, new object[] { fi, fj })); a[q] = pr.PressAt(fi, fj); d[q] = pr.PressDepth(x, z); } return (b, a, d); }
+                    var r0 = Read(); int rims0 = blocks.Rims, pts0 = pr.PressedPoints, hid0 = pr.HiddenPoints; float gone = 0f, m = 0f; int pLast = pts0, hLast = hid0; var o = new List<string>();
+                    while (m < 700f && (gone == 0f || m < gone + 40f)) { m += 20f * Mathf.Min(Time.deltaTime, 0.05f); O.Move.Place(Ground(at + side * m), 0f); yield return null; if (pr.HiddenPoints != hLast) { o.Add($"{m:0} m {pr.HiddenPoints}"); hLast = pr.HiddenPoints; } if (gone == 0f && pr.HiddenPoints == 0) gone = m; }
+                    Say($"WALKBACK {k}: {pts0} pressed points of which {rims0} soft edge, {hid0} hidden; he walks off, hidden points left at: {string.Join(", ", o)}; all gone at {gone:0} m (0 = never)");
+                    o.Clear(); var fr = new List<float>(); int most = 0; float mostAt = 0f, since = -1f, lastAt = 0f, t0 = Time.realtimeSinceStartup; bool shot = false; hLast = pr.HiddenPoints;
+                    while (m > 0f)
+                    {
+                        m = Mathf.Max(0f, m - 5f * Mathf.Min(Time.deltaTime, 0.05f)); O.Move.Place(Ground(at + side * m), 0f); yield return null; int w = pr.Waiting; fr.Add(Time.unscaledDeltaTime * 1000f);
+                        if (pr.HiddenPoints != hLast) { o.Add($"{m:0} m {pr.HiddenPoints - hLast:+0;-0} hidden, {w} waiting"); hLast = pr.HiddenPoints; }
+                        if (w > most) { most = w; mostAt = m; } if (w > 0) { if (since < 0f) since = Time.realtimeSinceStartup; lastAt = m; } else if (since >= 0f) { o.Add($"drawn after {Time.realtimeSinceStartup - since:0.0} s, at {m:0} m"); since = -1f; }
+                        if (!shot && w > 200) { shot = true; var eye = Ground(at + side * m) + Vector3.up * 2f + side * 3f; Tag($"back_{k}_waiting", $"Walking back, {m:0} m from the tracks' middle, {w} pieces waiting"); Grab(eye, at, $"back_{k}_waiting"); }
+                    }
+                    fr.Sort(); Say($"WALKBACK {k}: back at 5 m/s: {string.Join("; ", o)}; most waiting {most} at {mostAt:0} m, the last waiting piece at {lastAt:0} m from the middle; frames middle {fr[fr.Count / 2]:0.0} ms, worst {fr[fr.Count - 1]:0.0}, {fr.Count} frames in {Time.realtimeSinceStartup - t0:0} s");
+                    var r1 = Read(); int dif = 0, were = 0, raw = 0; float far = 0f; for (int q = 0; q < Q; q++) { if (Mathf.Abs(r1.raw[q] - r0.raw[q]) > 0.001f) raw++; float e = Mathf.Abs(r1.said[q] - r0.said[q]); if (e > 0.001f) { dif++; if (r0.rim[q]) were++; far = Mathf.Max(far, e); } }
+                    Say($"WALKBACK {k}: soft edge points {rims0} -> {blocks.Rims}, pressed {pts0} -> {pr.PressedPoints}, hidden {hid0} -> {pr.HiddenPoints}; {dif} of {Q} points read another trodden depth, most {far * 1000f:0.0} mm; {were} of them were soft edge; the stored depth differs at {raw}");
+                    yield return Pass(2f); Tag($"back_{k}_whole", "Back at the tracks, every piece drawn"); Grab(cam, look, $"back_{k}_whole"); S.onHim = true;
+                }
+                // one charge left to itself, then charge after charge: the frame against how much snow is trodden anew and how many machines still walk
+                IEnumerator Slow(int n)
+                {
+                    WatchBeamRig.Hide = true; var c = Cam(); c.transform.position = cam; c.transform.LookAt(look); var rt = RenderTexture.GetTemporary(2560, 1440, 24, RenderTextureFormat.DefaultHDR); var old = c.targetTexture; c.targetTexture = rt; var was = new Vector3[rig.Pos.Length];
+                    foreach (bool again in new[] { false, true, false })
+                    {
+                        string o = ""; yield return Send(n, 30f, 3f); rig.Frozen = false; for (int b = 0; b < 8; b++)
+                        {
+                            if (again && b > 0) { yield return Send(n, 30f, 3f); rig.Frozen = false; } var fs = new List<float>(); int f0 = Time.frameCount, r0 = pr.Rebuilds; float t1 = Time.time, u = t1 + 6f, sw = 0f; System.Array.Copy(rig.Pos, was, was.Length);
+                            while (Time.time < u) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); if (cb) { cb.Health = 100f; if (cb.Warmth < cb.Cold.shiverAt + 5f) cb.Warmth = 100f; } if (Time.frameCount != f0) { f0 = Time.frameCount; fs.Add(Time.unscaledDeltaTime * 1000f); sw += rig.UpdateMs; } yield return null; }
+                            int go2 = 0, al = 0; for (int i = 0; i < rig.Count; i++) if (rig.IsAlive(i)) { al++; if (Flat(rig.Pos[i] - was[i]).magnitude > 1f) go2++; } fs.Sort(); o += $"\n      {b * 6}-{b * 6 + 6} s: middle {fs[fs.Count / 2]:0.0} ms, {pr.Rebuilds - r0} pieces drawn anew, {go2} of {al} machines moved over 1 m, swarm's own processor time {sw / Mathf.Max(1, fs.Count):0.0} ms";
+                        }
+                        Say($"SLOW {k}, {n} machines, {(again ? "a new charge before each block" : "ONE charge left to itself")}:{o}");
+                    }
+                    c.targetTexture = old; RenderTexture.ReleaseTemporary(rt); WatchBeamRig.Hide = false; rig.Clear(); yield return Pass(1f);
+                }
+                if (tracks)
+                {
+                    QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; int most = new SleeperSettings().maxAlive; S.onHim = true; yield return Pass(5f); Say($"shadow picture {S.shadowPx}, smooth {S.smooth}; {J()}");
+                    if (prints)
+                    {
+                        if (load) { if (back) yield return WalkBack(most); else { yield return Split(most); if (!split) yield return BigLoad(most); } S.onHim = false; Machine = null; rig.Clear(); yield return Pass(4f); Object.Destroy(go); if (cb) cb.Hold = false; forced = keep; yield break; }
+                        if (saveOnly) { yield return Send(most, 22f, 20f); yield return SaveLoad(); S.onHim = false; Machine = null; rig.Clear(); yield return Pass(4f); Object.Destroy(go); if (cb) cb.Hold = false; forced = keep; yield break; }
+                        yield return Looks("alone", true); yield return Prices("he alone"); yield return Send(6, 22f, 14f); rig.Frozen = true; yield return Looks("raid6", false); rig.Frozen = false; if (k == "day") yield return Slow(most); else yield return Send(most, 22f, 20f);
+                        yield return Send(most, 22f, 16f); rig.Frozen = true; yield return Pass(2f); yield return Prices($"{most} machines"); rig.Frozen = false; yield return SaveLoad();
+                        S.onHim = false; Machine = null; rig.Clear(); yield return Pass(4f); Object.Destroy(go); if (cb) cb.Hold = false; forced = keep; yield break;
+                    }
+                    if (live)
+                    {
+                        Memory("before the raid"); rig.Frozen = false; yield return Send(most, 22f, 20f); foreach (bool lit in new[] { false, true }) yield return Treading(most, lit); yield return Pass(3f); Memory("after it");
+                        rig.Clear(); yield return Pass(2f); yield return Moving(); S.onHim = false; Machine = null; rig.Clear(); yield return Pass(4f); Object.Destroy(go); if (cb) cb.Hold = false; forced = keep; yield break;
+                    }
+                    yield return Counts("0 machines, before the raid");
+                    {   // the raid while it runs: how much is joined then, and what joining costs
+                        rig.Frozen = false; rig.Clear(); yield return Send(most, 22f, 20f); float u = Time.time + 20f; double lo = 0; int m = 0, f0 = Time.frameCount, most2 = 0; var js = new List<float>(); while (Time.time < u) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); if (cb) cb.Health = 100f; if (Time.frameCount != f0) { f0 = Time.frameCount; var j = pr.JoinState; lo += j.loose; most2 = Mathf.Max(most2, j.loose); if (j.ms > 0f) js.Add(j.ms); m++; } yield return null; }
+                        js.Sort(); Say($"LIVE {k}, {most} machines treading: {J()}; by themselves on average {lo / m:0}, at most {most2}; a sheet was made in {js.Count} of {m} frames, middle {(js.Count > 0 ? js[js.Count / 2] : 0f):0.00} ms, worst {(js.Count > 0 ? js[js.Count - 1] : 0f):0.00} ms");
+                    }
+                    rig.Frozen = true; yield return Pass(3f); yield return Counts($"{most} machines"); Time.timeScale = 0f; for (int i = 0; i < 6; i++) yield return null; Alike($"{most} machines"); Time.timeScale = 1f;
+                    rig.Clear(); yield return Pass(2f); yield return Counts("0 machines, the raid's tracks left"); Time.timeScale = 0f; for (int i = 0; i < 6; i++) yield return null; Alike("tracks left"); Time.timeScale = 1f;
+                    yield return Moving(); S.onHim = false; Machine = null; rig.Clear(); yield return Pass(4f); Object.Destroy(go); if (cb) cb.Hold = false; forced = keep; yield break;
+                }
+                QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; S.onHim = false; yield return Pass(4f);
+                int max = new SleeperSettings().maxAlive, wave = Mathf.RoundToInt(new SleeperSettings().wave.y); Say($"RAID: a wave is at most {wave}, alive at once at most {max}; first raid {40}");
+                foreach (int n in new[] { 0, wave, 20, 60, max })
+                {
+                    yield return Send(n, 22f, n == 0 ? 1f : 16f); S.onHim = true; yield return Pass(4f); var (a, b) = In(); Say($"--- {k}, {n} alive: {a} within 6 m of him, {b} in the shadow picture's box; blocked {B.Blocked}, hunters {rig.Chasers}");
+                    if (n != wave) foreach (var (w, h) in new[] { (1920, 1080), (2560, 1440) }) yield return Cost($"{k}, {n} machines", w, h, cam, look, () => { });
+                    else yield return Cost($"{k}, {n} machines", 2560, 1440, cam, look, () => { });
+                    yield return Verts($"{n} machines");
+                    foreach (var (w, h) in new[] { (1920, 1080), (2560, 1440) }) yield return Frames($"{n} machines", w, h, 10f);
+                }
+                // all of them far out of the pool: what the picture still pays for them
+                yield return Send(max, 45f, 0.1f); rig.Frozen = true; S.onHim = true; yield return Pass(3f); { var (a, b) = In(); Say($"--- {k}, {max} held 45 m off: {a} within 6 m, {b} in the box"); } yield return Verts($"{max} machines far off"); yield return Cost($"{k}, {max} machines far off", 2560, 1440, cam, look, () => { });
+                rig.Clear(); yield return Pass(1f); yield return Verts("machines gone, their tracks left"); yield return Cost($"{k}, machines gone, their tracks left", 2560, 1440, cam, look, () => { }); yield return Frames("machines gone, their tracks left", 2560, 1440, 10f);
+                {   // the same frozen moment through the wide and the close-cut picture
+                    yield return Send(20, 22f, 16f); rig.Frozen = true; Time.timeScale = 0f; for (int i = 0; i < 4; i++) yield return null; WatchBeamRig.ProbeWide = true; for (int i = 0; i < 4; i++) yield return null; var w1 = Grab(cam, look, "x1"); for (int i = 0; i < 4; i++) yield return null; var w2 = Grab(cam, look, "x2"); WatchBeamRig.ProbeWide = false; for (int i = 0; i < 4; i++) yield return null; var c1 = Grab(cam, look, "x3"); Time.timeScale = 1f;
+                    int Big(Color32[] p, Color32[] q) { int c = 0; for (int i = 0; i < p.Length; i++) if (Mathf.Max(Mathf.Abs(p[i].r - q[i].r), Mathf.Abs(p[i].g - q[i].g)) > 6) c++; return c; } int d0 = Differ(w1, w2, out int m0), d1 = Differ(w2, c1, out int m1); Say($"CUT {k}: wide against itself {d0} pixels differ (most {m0}, over 6: {Big(w1, w2)}); wide against close-cut {d1} (most {m1}, over 6: {Big(w2, c1)}) of {w1.Length}");
+                }
+                // the picture's size: alone and in the raid, and what each part weighs
+                int px0 = S.shadowPx;
+                foreach (int n in new[] { 0, 60 })
+                {
+                    yield return Send(n, 22f, n == 0 ? 1f : 16f); rig.Frozen = true; yield return Pass(1f); yield return Verts($"{n} machines, before the sizes"); yield return Cost($"SIZE {k} {n} machines: only the pool on the screen", 2560, 1440, cam, look, () => { }, 0); yield return Cost($"SIZE {k} {n} machines: only the surface directions", 2560, 1440, cam, look, () => { }, 4, false);
+                    foreach (int s in new[] { 2048, 1024, 512, 256 }) { S.shadowPx = s; yield return Pass(0.3f); yield return Cost($"SIZE {k} {n} machines, {s}: all", 2560, 1440, cam, look, () => { }); yield return Cost($"SIZE {k} {n} machines, {s}: the empty picture", 2560, 1440, cam, look, () => { }, 1, false); yield return Cost($"SIZE {k} {n} machines, {s}: the picture with all in it", 2560, 1440, cam, look, () => { }, 2, false); }
+                    S.shadowPx = px0;
+                }
+                // his shadow close up at each size, alone, then with some machines
+                var f = Flat(B.Rays).normalized; var ac = Vector3.Cross(Vector3.up, f); if (Vector3.Dot(ac, cam - body.position) < 0f) ac = -ac; float len = 1.8f * new Vector2(B.Rays.x, B.Rays.z).magnitude / Mathf.Max(0.05f, -B.Rays.y); Vector3 mid = body.position + f * Mathf.Min(len * 0.55f, 3.5f); mid.y = rig.Host.Ground.SurfaceHeight(mid.x, mid.z);
+                rig.Clear(); yield return Pass(1f); Say($"his shadow is {len:0.0} m long");
+                foreach (int s in new[] { 2048, 1024, 512, 256 }) { S.shadowPx = s; yield return Pass(0.4f); Tag($"size_{k}_{s}", $"Shadow picture {s} x {s}"); Grab(mid + ac * 2.6f + Vector3.up * 2.1f, mid + Vector3.up * 0.25f, $"size_{k}_{s}"); }
+                yield return Send(20, 22f, 16f); rig.Frozen = true; yield return Pass(0.5f);
+                foreach (int s in new[] { 2048, 1024, 512, 256 }) { S.shadowPx = s; yield return Pass(0.4f); Tag($"sizeraid_{k}_{s}", $"20 machines, shadow picture {s} x {s}"); Grab(cam, look, $"sizeraid_{k}_{s}"); } S.shadowPx = px0;
+                // the raid itself: 20 and the largest number, and each machine's lit and dark faces
+                foreach (int n in new[] { 20, max })
+                {
+                    yield return Send(n, 22f, n > 20 ? 45f : 20f); rig.Frozen = true; yield return Pass(0.3f); var (a, b) = In(); foreach (var (v, at, lk) in new[] { ("a", cam, look), ("b", body.position + side * 7f + Vector3.up * 3f, body.position + Vector3.up * 0.4f), ("c", body.position + f * 10f + ac * 3f + Vector3.up * 5.5f, body.position) })
+                    {
+                        Tag($"raid_{k}_{n}_{v}", $"{n} machines, {a} within 6 m of him"); var px = Grab(at, lk, $"raid_{k}_{n}_{v}"); double[] sum = new double[2]; int[] cnt = new int[2]; var ct = Quaternion.Inverse(Quaternion.LookRotation(lk - at)); float fl = 360f / Mathf.Tan(Cam().fieldOfView * 0.5f * Mathf.Deg2Rad);
+                        for (int i = 0; i < rig.Count; i++) if (rig.IsAlive(i) && Off(rig.Pos[i]) < 4f)
+                        {
+                            var bm = rig.BodyM; var q = Quaternion.Euler(0f, rig.Yaw(i), 0f); var c = rig.Pos[i] + Vector3.up * (rig.BellyM + bm.z * 0.5f); foreach (var (d, e) in new[] { (Vector3.forward, bm.x), (Vector3.back, bm.x), (Vector3.left, bm.y), (Vector3.right, bm.y), (Vector3.up, bm.z) })
+                            { var nn = q * d; var p = c + nn * e * 0.5f; if (Vector3.Dot(nn, at - p) < 0.3f) continue; float g = -Vector3.Dot(nn, B.Rays); int s = g > 0.35f ? 0 : g < -0.1f ? 1 : -1; if (s < 0) continue; var z = ct * (p - at); if (z.z < 0.5f) continue; int x = (int)(640f + z.x / z.z * fl), y = (int)(360f + z.y / z.z * fl); if (x < 1 || y < 1 || x > 1278 || y > 718) continue; var o = px[y * 1280 + x]; sum[s] += 0.2126 * o.r + 0.7152 * o.g + 0.0722 * o.b; cnt[s]++; }
+                        }
+                        Say($"FACES {k} {n} view {v}: toward the eye {(cnt[0] > 0 ? sum[0] / cnt[0] : -1):0} ({cnt[0]} faces), away {(cnt[1] > 0 ? sum[1] / cnt[1] : -1):0} ({cnt[1]}) of 255");
+                    }
+                }
+                yield return Moving();
+                S.onHim = false; Machine = null; rig.Clear(); yield return Pass(4f); Say($"after release: picture held {B.Pictured}, drawn {WatchBeamRig.ProbeCopies}"); Object.Destroy(go); if (cb) cb.Hold = false; forced = keep;
+            }
             // the self-lock: how long a pass of the search light is on him, then the test itself with real walking and sprinting
             IEnumerator Self()
             {
@@ -211,7 +533,7 @@ namespace GE.Survival.WatchBeam.EditorTools
             {
                 hour = k == "day" ? 13f : 0f; yield return Stand(k == "day");
                 if (k == "night") { Time.timeScale = 4f; float w0 = Time.time; while (Time.time - w0 < 400f && !(O.Snow.Weather.Kind != WeatherKind.Clear && Time.time - w0 > 230f)) yield return Pass(0.5f); Time.timeScale = 1f; forced = "time (night wait at 4x), camera, place; "; yield return Pass(8f); yield return Stand(true); }
-                Say($"--- {k}: {O.Clock.Face}, {Sky()}"); if (fc) fc.enabled = false; Search(k, "before any lock-on");
+                Say($"--- {k}: {O.Clock.Face}, {Sky()}"); if (fc) fc.enabled = false; if (raid) { yield return Raid(k); if (fc) fc.enabled = true; continue; } Search(k, "before any lock-on");
                 if (k == "day")
                 {
                     if (fc) fc.enabled = true; string St() => $"open {B.PanelOpen}, locked {S.onHim}, blocker {(S.blocker ? "ON" : "off")}, self-lock {(S.autoLock ? "ON" : "off")}"; GateInput.Begin(); yield return null; yield return null; yield return Seconds(0.5f); yield return GateInput.Tap(UnityEngine.InputSystem.Key.Escape); Say($"after Esc the cursor is {Cursor.lockState}");

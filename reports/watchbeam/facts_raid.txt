@@ -1,0 +1,160 @@
+the approved search look: CrashWatchSettings.asset (blob 64567ed5) with its code defaults: end width 160 m, landing glow 1, white 0.86 / 0.93 / 1
+he walked 5.3 m along the view line, then was put back
+--- day: 13:00, Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 86, health 100
+RAID day: ground from TerrainOne, size x1.5
+RAID: a wave is at most 16, alive at once at most 80; first raid 40
+--- day, 0 alive: 0 within 6 m of him, 0 in the shadow picture's box; blocked False, hunters 0
+COST day, 0 machines 1920x1080: frame 7.74 ms with one light, 21.01 ms with 20 more -> 0.664 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day, 0 machines 2560x1440: frame 7.78 ms with one light, 21.78 ms with 20 more -> 0.700 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE day 0 machines: one shadow picture draws 149630 vertices in 29.0 draw calls
+FRAME day 0 machines 1920x1080: light ON middle 13.9 ms, average 15.7, 95% 25.5, 99% 32.1 | light OFF middle 13.6 ms, average 15.4, 95% 24.3, 99% 30.9 (233+220 frames by turns of 20; swarm's own CPU 0.08 ms)
+FRAME day 0 machines 2560x1440: light ON middle 14.1 ms, average 15.8, 95% 25.0, 99% 32.1 | light OFF middle 13.5 ms, average 15.0, 95% 22.8, 99% 31.3 (236+220 frames by turns of 20; swarm's own CPU 0.08 ms)
+--- day, 16 alive: 16 within 6 m of him, 16 in the shadow picture's box; blocked False, hunters 16
+COST day, 16 machines 2560x1440: frame 9.72 ms with one light, 31.60 ms with 20 more -> 1.094 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE day 16 machines: one shadow picture draws 173235 vertices in 148.1 draw calls
+FRAME day 16 machines 1920x1080: light ON middle 17.5 ms, average 20.7, 95% 33.7, 99% 48.4 | light OFF middle 16.8 ms, average 19.4, 95% 33.5, 99% 40.6 (180+173 frames by turns of 20; swarm's own CPU 0.27 ms)
+FRAME day 16 machines 2560x1440: light ON middle 16.3 ms, average 19.8, 95% 34.4, 99% 41.2 | light OFF middle 14.4 ms, average 18.5, 95% 36.3, 99% 62.5 (180+180 frames by turns of 20; swarm's own CPU 0.26 ms)
+--- day, 20 alive: 20 within 6 m of him, 20 in the shadow picture's box; blocked False, hunters 20
+COST day, 20 machines 1920x1080: frame 8.60 ms with one light, 26.28 ms with 20 more -> 0.884 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day, 20 machines 2560x1440: frame 9.02 ms with one light, 28.63 ms with 20 more -> 0.981 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE day 20 machines: one shadow picture draws 181294 vertices in 164.1 draw calls
+FRAME day 20 machines 1920x1080: light ON middle 16.3 ms, average 20.5, 95% 36.0, 99% 53.6 | light OFF middle 15.1 ms, average 17.9, 95% 28.7, 99% 33.2 (199+180 frames by turns of 20; swarm's own CPU 0.30 ms)
+FRAME day 20 machines 2560x1440: light ON middle 15.5 ms, average 18.9, 95% 34.2, 99% 50.5 | light OFF middle 14.1 ms, average 17.7, 95% 30.9, 99% 39.4 (200+200 frames by turns of 20; swarm's own CPU 0.31 ms)
+--- day, 60 alive: 33 within 6 m of him, 53 in the shadow picture's box; blocked False, hunters 20
+COST day, 60 machines 1920x1080: frame 11.11 ms with one light, 39.65 ms with 20 more -> 1.427 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day, 60 machines 2560x1440: frame 11.19 ms with one light, 38.41 ms with 20 more -> 1.361 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE day 60 machines: one shadow picture draws 223623 vertices in 223.7 draw calls
+FRAME day 60 machines 1920x1080: light ON middle 17.8 ms, average 21.4, 95% 35.1, 99% 42.3 | light OFF middle 16.4 ms, average 19.5, 95% 34.2, 99% 44.7 (180+160 frames by turns of 20; swarm's own CPU 0.77 ms)
+FRAME day 60 machines 2560x1440: light ON middle 17.4 ms, average 21.3, 95% 34.8, 99% 43.8 | light OFF middle 16.7 ms, average 19.7, 95% 33.9, 99% 42.3 (180+171 frames by turns of 20; swarm's own CPU 0.74 ms)
+--- day, 80 alive: 43 within 6 m of him, 67 in the shadow picture's box; blocked False, hunters 20
+COST day, 80 machines 1920x1080: frame 13.05 ms with one light, 46.83 ms with 20 more -> 1.689 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST day, 80 machines 2560x1440: frame 12.09 ms with one light, 42.30 ms with 20 more -> 1.510 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE day 80 machines: one shadow picture draws 242657 vertices in 245.9 draw calls
+FRAME day 80 machines 1920x1080: light ON middle 18.8 ms, average 22.5, 95% 36.6, 99% 51.0 | light OFF middle 18.8 ms, average 22.0, 95% 36.6, 99% 41.9 (160+145 frames by turns of 20; swarm's own CPU 0.97 ms)
+FRAME day 80 machines 2560x1440: light ON middle 18.6 ms, average 22.4, 95% 39.1, 99% 44.6 | light OFF middle 17.1 ms, average 22.0, 95% 41.1, 99% 53.8 (160+160 frames by turns of 20; swarm's own CPU 0.96 ms)
+--- day, 80 held 45 m off: 0 within 6 m, 0 in the box
+PICTURE day 80 machines far off: one shadow picture draws 241281 vertices in 233.1 draw calls
+COST day, 80 machines far off 2560x1440: frame 11.58 ms with one light, 34.91 ms with 20 more -> 1.167 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE day machines gone, their tracks left: one shadow picture draws 182799 vertices in 229.0 draw calls
+COST day, machines gone, their tracks left 2560x1440: frame 11.34 ms with one light, 32.79 ms with 20 more -> 1.072 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+FRAME day machines gone, their tracks left 2560x1440: light ON middle 14.6 ms, average 16.1, 95% 25.3, 99% 31.8 | light OFF middle 13.5 ms, average 14.7, 95% 21.4, 99% 26.9 (240+220 frames by turns of 20; swarm's own CPU 0.05 ms)
+CUT day: wide against itself 0 pixels differ (most 0, over 6: 0); wide against close-cut 32485 (most 25, over 6: 1135) of 921600
+PICTURE day 0 machines, before the sizes: one shadow picture draws 182835 vertices in 229.0 draw calls
+COST SIZE day 0 machines: only the pool on the screen 2560x1440: frame 11.17 ms with one light, 20.84 ms with 20 more -> 0.483 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines: only the surface directions 2560x1440: frame 11.72 ms with one light, 17.17 ms with 20 more -> 0.272 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 2048: all 2560x1440: frame 11.27 ms with one light, 32.22 ms with 20 more -> 1.048 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 2048: the empty picture 2560x1440: frame 12.15 ms with one light, 12.57 ms with 20 more -> 0.021 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 2048: the picture with all in it 2560x1440: frame 12.70 ms with one light, 19.26 ms with 20 more -> 0.328 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 1024: all 2560x1440: frame 11.55 ms with one light, 30.25 ms with 20 more -> 0.935 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 1024: the empty picture 2560x1440: frame 11.50 ms with one light, 11.81 ms with 20 more -> 0.015 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 1024: the picture with all in it 2560x1440: frame 12.61 ms with one light, 16.98 ms with 20 more -> 0.219 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 512: all 2560x1440: frame 11.16 ms with one light, 29.99 ms with 20 more -> 0.941 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 512: the empty picture 2560x1440: frame 11.57 ms with one light, 11.80 ms with 20 more -> 0.012 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 512: the picture with all in it 2560x1440: frame 12.76 ms with one light, 16.14 ms with 20 more -> 0.169 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 256: all 2560x1440: frame 11.14 ms with one light, 29.17 ms with 20 more -> 0.902 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 256: the empty picture 2560x1440: frame 11.32 ms with one light, 11.52 ms with 20 more -> 0.010 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 0 machines, 256: the picture with all in it 2560x1440: frame 12.69 ms with one light, 15.95 ms with 20 more -> 0.163 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE day 60 machines, before the sizes: one shadow picture draws 226841 vertices in 233.1 draw calls
+COST SIZE day 60 machines: only the pool on the screen 2560x1440: frame 11.96 ms with one light, 21.41 ms with 20 more -> 0.472 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines: only the surface directions 2560x1440: frame 12.39 ms with one light, 18.84 ms with 20 more -> 0.323 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 2048: all 2560x1440: frame 11.64 ms with one light, 36.14 ms with 20 more -> 1.225 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 2048: the empty picture 2560x1440: frame 12.08 ms with one light, 12.20 ms with 20 more -> 0.006 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 2048: the picture with all in it 2560x1440: frame 12.81 ms with one light, 21.53 ms with 20 more -> 0.436 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 1024: all 2560x1440: frame 11.58 ms with one light, 33.34 ms with 20 more -> 1.088 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 1024: the empty picture 2560x1440: frame 12.31 ms with one light, 12.48 ms with 20 more -> 0.009 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 1024: the picture with all in it 2560x1440: frame 13.23 ms with one light, 18.87 ms with 20 more -> 0.282 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 512: all 2560x1440: frame 11.84 ms with one light, 33.64 ms with 20 more -> 1.090 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 512: the empty picture 2560x1440: frame 12.55 ms with one light, 12.75 ms with 20 more -> 0.010 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 512: the picture with all in it 2560x1440: frame 13.54 ms with one light, 18.24 ms with 20 more -> 0.235 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 256: all 2560x1440: frame 11.80 ms with one light, 32.38 ms with 20 more -> 1.029 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 256: the empty picture 2560x1440: frame 12.33 ms with one light, 12.34 ms with 20 more -> 0.001 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE day 60 machines, 256: the picture with all in it 2560x1440: frame 13.18 ms with one light, 17.87 ms with 20 more -> 0.234 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+his shadow is 3.3 m long
+FACES day 20 view a: toward the eye 179 (30 faces), away 111 (14) of 255
+FACES day 20 view b: toward the eye 168 (31 faces), away 102 (18) of 255
+FACES day 20 view c: toward the eye 174 (21 faces), away 97 (31) of 255
+FACES day 80 view a: toward the eye 154 (71 faces), away 144 (31) of 255
+FACES day 80 view b: toward the eye 144 (98 faces), away 121 (50) of 255
+FACES day 80 view c: toward the eye 141 (59 faces), away 89 (93) of 255
+MOVING day: 71 shadows looked for in 24 frames: 0 not darker than 85% of the snow beside them, 0 changed by more than a quarter from one frame to the next; palest 0.75
+after release: picture held False, drawn 0
+he walked 5.3 m along the view line, then was put back
+--- night: 00:00, Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 65, health 100
+RAID night: ground from TerrainOne, size x1.5
+RAID: a wave is at most 16, alive at once at most 80; first raid 40
+--- night, 0 alive: 0 within 6 m of him, 0 in the shadow picture's box; blocked False, hunters 0
+COST night, 0 machines 1920x1080: frame 15.00 ms with one light, 33.33 ms with 20 more -> 0.917 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night, 0 machines 2560x1440: frame 14.92 ms with one light, 33.95 ms with 20 more -> 0.951 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE night 0 machines: one shadow picture draws 183292 vertices in 230.0 draw calls
+FRAME night 0 machines 1920x1080: light ON middle 17.0 ms, average 18.8, 95% 28.7, 99% 48.7 | light OFF middle 15.4 ms, average 16.2, 95% 22.3, 99% 28.3 (202+200 frames by turns of 20; swarm's own CPU 0.10 ms)
+FRAME night 0 machines 2560x1440: light ON middle 16.7 ms, average 17.7, 95% 24.8, 99% 28.0 | light OFF middle 15.2 ms, average 16.3, 95% 22.3, 99% 37.3 (208+200 frames by turns of 20; swarm's own CPU 0.10 ms)
+--- night, 16 alive: 16 within 6 m of him, 16 in the shadow picture's box; blocked False, hunters 16
+COST night, 16 machines 2560x1440: frame 15.47 ms with one light, 36.34 ms with 20 more -> 1.043 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE night 16 machines: one shadow picture draws 194995 vertices in 233.1 draw calls
+FRAME night 16 machines 1920x1080: light ON middle 18.2 ms, average 20.7, 95% 30.6, 99% 45.6 | light OFF middle 16.4 ms, average 18.5, 95% 28.1, 99% 34.2 (180+180 frames by turns of 20; swarm's own CPU 0.28 ms)
+FRAME night 16 machines 2560x1440: light ON middle 17.4 ms, average 18.7, 95% 27.2, 99% 31.3 | light OFF middle 15.6 ms, average 17.0, 95% 24.9, 99% 45.0 (200+196 frames by turns of 20; swarm's own CPU 0.27 ms)
+--- night, 20 alive: 20 within 6 m of him, 20 in the shadow picture's box; blocked False, hunters 20
+COST night, 20 machines 1920x1080: frame 14.47 ms with one light, 34.04 ms with 20 more -> 0.978 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night, 20 machines 2560x1440: frame 14.80 ms with one light, 34.41 ms with 20 more -> 0.981 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE night 20 machines: one shadow picture draws 197884 vertices in 233.0 draw calls
+FRAME night 20 machines 1920x1080: light ON middle 17.3 ms, average 18.6, 95% 27.4, 99% 31.4 | light OFF middle 15.7 ms, average 17.2, 95% 27.2, 99% 34.3 (200+194 frames by turns of 20; swarm's own CPU 0.32 ms)
+FRAME night 20 machines 2560x1440: light ON middle 17.4 ms, average 18.8, 95% 28.0, 99% 44.7 | light OFF middle 15.7 ms, average 16.9, 95% 25.8, 99% 31.7 (200+196 frames by turns of 20; swarm's own CPU 0.31 ms)
+--- night, 60 alive: 47 within 6 m of him, 55 in the shadow picture's box; blocked False, hunters 20
+COST night, 60 machines 1920x1080: frame 15.16 ms with one light, 37.85 ms with 20 more -> 1.134 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night, 60 machines 2560x1440: frame 15.44 ms with one light, 38.07 ms with 20 more -> 1.131 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE night 60 machines: one shadow picture draws 227231 vertices in 234.0 draw calls
+FRAME night 60 machines 1920x1080: light ON middle 19.3 ms, average 22.9, 95% 36.5, 99% 40.6 | light OFF middle 20.8 ms, average 22.8, 95% 35.5, 99% 44.4 (160+146 frames by turns of 20; swarm's own CPU 0.75 ms)
+FRAME night 60 machines 2560x1440: light ON middle 18.8 ms, average 21.5, 95% 33.7, 99% 59.1 | light OFF middle 16.6 ms, average 18.2, 95% 28.0, 99% 38.0 (180+172 frames by turns of 20; swarm's own CPU 0.74 ms)
+--- night, 80 alive: 47 within 6 m of him, 70 in the shadow picture's box; blocked False, hunters 20
+COST night, 80 machines 1920x1080: frame 15.98 ms with one light, 41.01 ms with 20 more -> 1.251 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST night, 80 machines 2560x1440: frame 16.16 ms with one light, 41.11 ms with 20 more -> 1.247 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE night 80 machines: one shadow picture draws 241887 vertices in 235.0 draw calls
+FRAME night 80 machines 1920x1080: light ON middle 18.6 ms, average 20.7, 95% 31.2, 99% 44.1 | light OFF middle 16.8 ms, average 18.7, 95% 30.3, 99% 39.6 (180+180 frames by turns of 20; swarm's own CPU 1.00 ms)
+FRAME night 80 machines 2560x1440: light ON middle 18.8 ms, average 20.3, 95% 30.0, 99% 47.3 | light OFF middle 17.5 ms, average 19.1, 95% 29.7, 99% 37.6 (180+180 frames by turns of 20; swarm's own CPU 0.99 ms)
+--- night, 80 held 45 m off: 0 within 6 m, 0 in the box
+PICTURE night 80 machines far off: one shadow picture draws 241894 vertices in 234.1 draw calls
+COST night, 80 machines far off 2560x1440: frame 14.96 ms with one light, 35.86 ms with 20 more -> 1.045 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE night machines gone, their tracks left: one shadow picture draws 183369 vertices in 230.1 draw calls
+COST night, machines gone, their tracks left 2560x1440: frame 14.12 ms with one light, 31.93 ms with 20 more -> 0.891 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+FRAME night machines gone, their tracks left 2560x1440: light ON middle 16.9 ms, average 18.0, 95% 24.5, 99% 39.6 | light OFF middle 15.3 ms, average 16.2, 95% 22.8, 99% 27.8 (213+200 frames by turns of 20; swarm's own CPU 0.06 ms)
+CUT night: wide against itself 0 pixels differ (most 0, over 6: 0); wide against close-cut 23609 (most 45, over 6: 1813) of 921600
+PICTURE night 0 machines, before the sizes: one shadow picture draws 183414 vertices in 230.1 draw calls
+COST SIZE night 0 machines: only the pool on the screen 2560x1440: frame 15.33 ms with one light, 23.48 ms with 20 more -> 0.407 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines: only the surface directions 2560x1440: frame 15.78 ms with one light, 22.02 ms with 20 more -> 0.312 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 2048: all 2560x1440: frame 15.48 ms with one light, 36.43 ms with 20 more -> 1.048 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 2048: the empty picture 2560x1440: frame 15.78 ms with one light, 16.09 ms with 20 more -> 0.016 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 2048: the picture with all in it 2560x1440: frame 15.77 ms with one light, 22.23 ms with 20 more -> 0.323 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 1024: all 2560x1440: frame 14.99 ms with one light, 32.99 ms with 20 more -> 0.900 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 1024: the empty picture 2560x1440: frame 15.65 ms with one light, 15.94 ms with 20 more -> 0.014 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 1024: the picture with all in it 2560x1440: frame 16.31 ms with one light, 20.52 ms with 20 more -> 0.211 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 512: all 2560x1440: frame 15.00 ms with one light, 32.45 ms with 20 more -> 0.872 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 512: the empty picture 2560x1440: frame 15.71 ms with one light, 15.98 ms with 20 more -> 0.013 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 512: the picture with all in it 2560x1440: frame 16.40 ms with one light, 20.07 ms with 20 more -> 0.184 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 256: all 2560x1440: frame 14.78 ms with one light, 32.43 ms with 20 more -> 0.883 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 256: the empty picture 2560x1440: frame 15.70 ms with one light, 15.84 ms with 20 more -> 0.007 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 0 machines, 256: the picture with all in it 2560x1440: frame 15.97 ms with one light, 19.05 ms with 20 more -> 0.154 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+PICTURE night 60 machines, before the sizes: one shadow picture draws 227265 vertices in 233.9 draw calls
+COST SIZE night 60 machines: only the pool on the screen 2560x1440: frame 15.40 ms with one light, 22.71 ms with 20 more -> 0.366 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines: only the surface directions 2560x1440: frame 16.45 ms with one light, 23.81 ms with 20 more -> 0.368 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 2048: all 2560x1440: frame 15.40 ms with one light, 36.30 ms with 20 more -> 1.045 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 2048: the empty picture 2560x1440: frame 15.83 ms with one light, 16.26 ms with 20 more -> 0.022 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 2048: the picture with all in it 2560x1440: frame 16.62 ms with one light, 25.65 ms with 20 more -> 0.451 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 1024: all 2560x1440: frame 15.51 ms with one light, 35.71 ms with 20 more -> 1.010 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 1024: the empty picture 2560x1440: frame 16.66 ms with one light, 16.89 ms with 20 more -> 0.011 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 1024: the picture with all in it 2560x1440: frame 17.01 ms with one light, 22.60 ms with 20 more -> 0.279 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 512: all 2560x1440: frame 15.60 ms with one light, 34.80 ms with 20 more -> 0.960 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 512: the empty picture 2560x1440: frame 16.23 ms with one light, 16.30 ms with 20 more -> 0.004 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 512: the picture with all in it 2560x1440: frame 18.33 ms with one light, 23.27 ms with 20 more -> 0.247 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 256: all 2560x1440: frame 15.62 ms with one light, 34.93 ms with 20 more -> 0.966 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 256: the empty picture 2560x1440: frame 16.38 ms with one light, 16.53 ms with 20 more -> 0.007 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+COST SIZE night 60 machines, 256: the picture with all in it 2560x1440: frame 17.45 ms with one light, 22.53 ms with 20 more -> 0.254 ms for one light (median of 40, wall clock with a GPU read-back; the shadow picture is in it)
+his shadow is 3.3 m long
+FACES night 20 view a: toward the eye 173 (30 faces), away 139 (14) of 255
+FACES night 20 view b: toward the eye 161 (35 faces), away 131 (18) of 255
+FACES night 20 view c: toward the eye 121 (20 faces), away 94 (33) of 255
+FACES night 80 view a: toward the eye 174 (85 faces), away 170 (47) of 255
+FACES night 80 view b: toward the eye 167 (95 faces), away 156 (51) of 255
+FACES night 80 view c: toward the eye 113 (61 faces), away 109 (106) of 255
+MOVING night: 79 shadows looked for in 24 frames: 39 not darker than 85% of the snow beside them, 3 changed by more than a quarter from one frame to the next; palest 1.00
+after release: picture held False, drawn 0
+exit 0

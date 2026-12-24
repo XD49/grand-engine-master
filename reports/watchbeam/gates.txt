@@ -1,0 +1,135 @@
+Scene gates. NEW = the code of 38cf2adab (its panel says 066c5b099: not committed yet when run). OLD = 14ab78a70, before any of the light or joined snow. Same laptop, 2026-12-24.
+== NEW free
+CLIMB1 errors logged: 0
+CLIMB1 GATE FAILED (8 lines)
+== NEW move
+MOVE errors logged: 0
+MOVE CHECK PASSED
+== NEW snow
+SNOW errors logged: 0
+SNOW CHECK PASSED
+== NEW one
+ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 11204 game frames measured, drift p99 3.10 ms, max 7.09 ms, 329 frames at 2 ms or more
+ONE FAIL CLEAR midday: a deep blue sky, a strong sun, the fog far back
+ONE errors logged: 0, rule fails: 2
+ONE CHECK FAILED
+== NEW mix
+ANIM1 GATE FAILED: climb to top: a foot jumps 3.9 cm at a hand-over (limit 3 cm); climb low b: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb hop: a hand goes 12.4 cm in a frame in the last blend (limit 10); climb hop: a foot jumps 3.7 cm at a hand-over (limit 3 cm); climb freehang: a foot jumps 4.1 cm at a hand-over (limit 3 cm); climb wall up: a foot jumps 3.5 cm at a hand-over (limit 3 cm); climb drop to freehang: a foot jumps 5.7 cm at a hand-over (limit 3 cm); climb drop to freehang: left toe at 1.93 s (a change of clip) jumps 5.7 cm at a hand-over (knee limit 5 cm); climb down: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb down: a foot slides 8.3 cm in a blend; climb drop to freehang, drop 2.53: right hand at 2.72 s goes 19.5 cm in a frame after the out (limit 15)
+== NEW grid
+LOOPC errors logged: 0
+LOOPC GATE PASSED
+== NEW loop
+LOOPA NOT: hands only: kit [], matches 3
+LOOPA NOT: FOG (site): far ridges tinted, not gone (100.0 % at 1.5 km)
+LOOPA NOT: REAL: the twig set down (Q) rests on the snow top (its bottom -3 cm against it)
+LOOPA NOT: REAL: the stick thrown (G) rests on the snow top (its bottom -4 cm against it)
+LOOPA NOT: SOFT-RIM: no full-depth step at the pit edge: biggest 27 cm of 31 cm
+LOOPA NOT: CATCH [0]: 4 sticks fed first (15.1 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 3.05 m from the mark at the let-go, 3.05 m after (no slide), camp 9.43 kW
+LOOPA NOT: CATCH [110]: 4 sticks fed first (15.3 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 16.09 m from the mark at the let-go, 16.09 m after (no slide), camp 9.55 kW
+LOOPA NOT: CATCH [-110]: F on the tree's end takes it to drag
+LOOPA NOT: CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)
+LOOPA NOT: COBBLE-OPEN: cobbles lie on open ground round the start: 0 within 80 m, nearest 1000000000 m
+LOOPA errors logged: 0
+LOOPA FAIL timeout
+LOOPA GATE seed 1 FAILED
+== NEW swarm
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+== OLD free
+CLIMB1 errors logged: 0
+CLIMB1 GATE FAILED (8 lines)
+== OLD move: not run
+== OLD snow: not run
+== OLD one
+ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 9623 game frames measured, drift p99 3.37 ms, max 17.99 ms, 347 frames at 2 ms or more
+ONE FAIL CLEAR midday: a deep blue sky, a strong sun, the fog far back
+ONE errors logged: 0, rule fails: 2
+ONE CHECK FAILED
+== OLD mix
+ANIM1 GATE FAILED: climb to top: a foot jumps 3.9 cm at a hand-over (limit 3 cm); climb low b: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb hop: a hand goes 12.4 cm in a frame in the last blend (limit 10); climb hop: a foot jumps 3.7 cm at a hand-over (limit 3 cm); climb freehang: a foot jumps 4.1 cm at a hand-over (limit 3 cm); climb wall up: a foot jumps 3.5 cm at a hand-over (limit 3 cm); climb drop to freehang: a foot jumps 5.7 cm at a hand-over (limit 3 cm); climb drop to freehang: left toe at 1.93 s (a change of clip) jumps 5.7 cm at a hand-over (knee limit 5 cm); climb down: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb down: a foot slides 8.3 cm in a blend; climb drop to freehang, drop 2.53: right hand at 2.72 s goes 19.5 cm in a frame after the out (limit 15)
+== OLD grid: not run
+== OLD loop
+LOOPA NOT: hands only: kit [], matches 3
+LOOPA NOT: FOG (site): far ridges tinted, not gone (100.0 % at 1.5 km)
+LOOPA NOT: REAL: the twig set down (Q) rests on the snow top (its bottom -4 cm against it)
+LOOPA NOT: REAL: the stick thrown (G) rests on the snow top (its bottom -4 cm against it)
+LOOPA NOT: SOFT-RIM: no full-depth step at the pit edge: biggest 27 cm of 31 cm
+LOOPA NOT: CATCH [0]: 4 sticks fed first (15.1 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 3.05 m from the mark at the let-go, 3.05 m after (no slide), camp 9.43 kW
+LOOPA NOT: CATCH [110]: 4 sticks fed first (15.3 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 16.14 m from the mark at the let-go, 16.14 m after (no slide), camp 9.63 kW
+LOOPA NOT: CATCH [-110]: F on the tree's end takes it to drag
+LOOPA NOT: CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)
+LOOPA NOT: COBBLE-OPEN: cobbles lie on open ground round the start: 0 within 80 m, nearest 1000000000 m
+LOOPA errors logged: 0
+LOOPA FAIL timeout
+LOOPA GATE seed 1 FAILED
+== OLD swarm (run later the same day)
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 28 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+
+WB-11, the code of ea8d7330b (reports-only commits after it). Same laptop, 2026-12-24, one run each.
+== WB-11 free
+CLIMB1 errors logged: 0
+CLIMB1 GATE FAILED (8 lines)
+CLIMB1    FAIL face 65: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 65 deg, 12 cm)
+CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 75 deg, 12 cm)
+CLIMB1    FAIL face 85: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 85 deg, 12 cm)
+CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+CLIMB1    FAIL top of 55 rock, over the edge and down: the body's step changed by 26.1 cm in a frame (5.57 s, Off, stands up on the slope)
+CLIMB1    FAIL top of 60 rock, over the edge and down: the body's step changed by 29.0 cm in a frame (5.60 s, Off, stands up on the slope)
+CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+== WB-11 move
+MOVE errors logged: 0
+MOVE CHECK PASSED
+== WB-11 snow
+SNOW errors logged: 0
+SNOW CHECK PASSED
+== WB-11 one
+ONE FAIL the 60 m drift window spread over frames (budget 1.5 ms): 11225 game frames measured, drift p99 3.12 ms, max 6.54 ms, 345 frames at 2 ms or more
+ONE FAIL CLEAR midday: a deep blue sky, a strong sun, the fog far back
+ONE errors logged: 0, rule fails: 2
+ONE CHECK FAILED
+== WB-11 mix
+ANIM1 GATE FAILED: climb to top: a foot jumps 3.9 cm at a hand-over (limit 3 cm); climb low b: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb hop: a hand goes 12.4 cm in a frame in the last blend (limit 10); climb hop: a foot jumps 3.7 cm at a hand-over (limit 3 cm); climb freehang: a foot jumps 4.1 cm at a hand-over (limit 3 cm); climb wall up: a foot jumps 3.5 cm at a hand-over (limit 3 cm); climb drop to freehang: a foot jumps 5.7 cm at a hand-over (limit 3 cm); climb drop to freehang: left toe at 1.93 s (a change of clip) jumps 5.7 cm at a hand-over (knee limit 5 cm); climb down: a foot jumps 3.6 cm at a hand-over (limit 3 cm); climb down: a foot slides 8.3 cm in a blend; climb drop to freehang, drop 2.53: right hand at 2.72 s goes 19.5 cm in a frame after the out (limit 15)
+== WB-11 grid
+LOOPC errors logged: 0
+LOOPC GATE PASSED
+== WB-11 loop
+LOOPA NOT: hands only: kit [], matches 3
+LOOPA NOT: FOG (site): far ridges tinted, not gone (100.0 % at 1.5 km)
+LOOPA NOT: REAL: the stick thrown (G) rests on the snow top (its bottom -4 cm against it)
+LOOPA NOT: SWING axe on a thin dead tree: 2 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -27/90deg 0.80m side -26/90deg 0.79m side -30/90deg 0.80m
+LOOPA NOT: SOFT-RIM: no full-depth step at the pit edge: biggest 27 cm of 31 cm
+LOOPA NOT: CATCH [0]: 4 sticks fed first (15.2 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 3.04 m from the mark at the let-go, 3.04 m after (no slide), camp 9.47 kW
+LOOPA NOT: CATCH [110]: 4 sticks fed first (15.3 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 16.14 m from the mark at the let-go, 16.14 m after (no slide), camp 9.60 kW
+LOOPA NOT: CATCH [-110]: F on the tree's end takes it to drag
+LOOPA NOT: CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)
+LOOPA NOT: COBBLE-OPEN: cobbles lie on open ground round the start: 0 within 80 m, nearest 1000000000 m
+LOOPA errors logged: 0
+LOOPA FAIL timeout
+LOOPA GATE seed 1 FAILED
+== WB-11 swarm
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 30 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 2c: every one seen answers a shot: 200 alive, 96 colliders; of 31 far ones aimed at (beyond the nearest 96, out to 87 m) 28 hit, 2 hit one in front, 1 passed through (68 m); 9 hidden by the ground; choosing the pool at 200 took at most 0.059 ms a frame
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+
+FreeClimb, the lines behind the "8 lines" of the two earlier codes
+== NEW free (38cf2adab)
+CLIMB1    FAIL face 65: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 65 deg, 12 cm)
+CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 75 deg, 12 cm)
+CLIMB1    FAIL face 85: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 85 deg, 12 cm)
+CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+CLIMB1    FAIL top of 55 rock, over the edge and down: the body's step changed by 26.1 cm in a frame (5.57 s, Off, stands up on the slope)
+CLIMB1    FAIL top of 60 rock, over the edge and down: the body's step changed by 29.0 cm in a frame (5.60 s, Off, stands up on the slope)
+CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+== OLD free (14ab78a70)
+CLIMB1    FAIL face 65: from the top, down, up again: a hand off the rock 0.63 s (right hand till 2.43 s, On 1.8 s after taking hold, 65 deg, 12 cm)
+CLIMB1    FAIL face 75 with a 1 m gap: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 75 deg, 12 cm)
+CLIMB1    FAIL face 85: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 85 deg, 12 cm)
+CLIMB1    FAIL face 90: from the top, down, up again: a hand off the rock 0.62 s (right hand till 2.43 s, On 1.8 s after taking hold, 90 deg, 12 cm)
+CLIMB1    FAIL 50 rock, jump 0.75 m from 2.4 m before it: a hand off the rock 0.92 s (right hand till 2.63 s, On 0.9 s after taking hold, 50 deg, 13 cm)
+CLIMB1    FAIL top of 55 rock, over the edge and down: the body's step changed by 26.1 cm in a frame (5.57 s, Off, stands up on the slope)
+CLIMB1    FAIL top of 60 rock, over the edge and down: the body's step changed by 29.0 cm in a frame (5.60 s, Off, stands up on the slope)
+CLIMB1    FAIL face 90: run at it with W and Shift, S down to the ground: a hand off the rock 0.60 s (right hand till 3.45 s, On 2.6 s after taking hold, 90 deg, 12 cm)
+
+Loop stops at its 1500 s limit on every code here: what comes after that point was tested on none of them.

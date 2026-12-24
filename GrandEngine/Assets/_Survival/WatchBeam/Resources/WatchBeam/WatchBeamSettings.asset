@@ -31,6 +31,9 @@ MonoBehaviour:
   nightLight: 0.5
   shadowDark: 0.3
   shadowSoftM: 0.04
+  shadowPx: 1024
+  smooth: 1
+  smoothBody: 1
   foundDim: 0.45
   foundInS: 0.8
   foundOutS: 2.5
