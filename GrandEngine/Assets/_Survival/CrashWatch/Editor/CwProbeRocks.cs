@@ -96,6 +96,24 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Shot(name + "_noon_behind", at - toEye * 9f + side * 7f + Vector3.up * 3f, at + Vector3.up * 1.2f, $"FORCED: the hour is set to 12:00. {name} from behind, {how}"); yield return null;
                 Shot(name + "_noon_watcher_side", at + toEye * 12f + Vector3.up * (12f * Mathf.Tan(down * Mathf.Deg2Rad)), at + Vector3.up * 1f, $"FORCED: the hour is set to 12:00. {name} from the Watcher's side, along its own line of sight, 12 m off"); yield return null;
             }
+            // ---- OFFICE-TRACE-1: CoverRock_Low_B from the Watcher's real eye, the body painted bright (after every check: nothing checked is changed) ----
+            foreach (var (name, at, hide, how, te, dn) in shots)
+            {
+                if (name != "CoverRock_Low_B") continue;
+                O.Move.Place(hide, 0f); yield return Wait(0.4f);
+                foreach (var line in ($"TRACE {name} at its hidden place ({how}): his feet {TrV(pt.position)}, the place {TrV(hide)}; the eye {TrV(r.EyeAt)} ({Vector3.Distance(r.EyeAt, pt.position):0} m)\n          the sight check aims at {(g.IsCrouched ? $"{S.crouchHeadM:0.00} and {S.crouchBodyM:0.00}" : "1.60 and 0.90")} m over his feet (GazeRig.SightFree):{TrSight(g, r, pt)}").Split('\n')) Say(line);
+                var cam = Cam(); float fov0 = cam.fieldOfView, far0 = cam.farClipPlane, near0 = cam.nearClipPlane;
+                var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color"); var hot = new Material(sh); hot.color = Color.magenta; if (hot.HasProperty("_BaseColor")) hot.SetColor("_BaseColor", Color.magenta);
+                var rends = pt.GetComponentsInChildren<Renderer>(); var mats0 = new Material[rends.Length][]; for (int i = 0; i < rends.Length; i++) { mats0[i] = rends[i].sharedMaterials; var m = new Material[mats0[i].Length]; for (int k = 0; k < m.Length; k++) m[k] = hot; rends[i].sharedMaterials = m; }
+                var aim = pt.position + Vector3.up * 1.2f; float dEye = Vector3.Distance(r.EyeAt, aim);
+                cam.farClipPlane = dEye + 50f; cam.nearClipPlane = 1f; cam.fieldOfView = 2f * Mathf.Atan(2.5f / dEye) * Mathf.Rad2Deg;
+                Shot(name + "_TRACE_from_the_eye", r.EyeAt, aim, $"FORCED: the hour is set to 12:00, his body painted magenta. {name} from the Watcher's real eye, {dEye:0} m off, a 5 m wide view (fog as the world has it)"); yield return null;
+                var dir = (r.EyeAt - aim).normalized; cam.nearClipPlane = 0.1f; cam.farClipPlane = far0; cam.fieldOfView = 2f * Mathf.Atan(2.5f / 30f) * Mathf.Rad2Deg;
+                Shot(name + "_TRACE_eye_line_30m", aim + dir * 30f, aim, $"FORCED: the hour is set to 12:00, his body painted magenta. {name} on the eye's own line 30 m from him, a 5 m wide view"); yield return null;
+                cam.fieldOfView = 2f * Mathf.Atan(1.2f / 30f) * Mathf.Rad2Deg;
+                Shot(name + "_TRACE_eye_line_30m_zoom", aim + dir * 30f, aim, $"FORCED: the hour is set to 12:00, his body painted magenta. {name} on the eye's own line 30 m from him, a 2.4 m wide view"); yield return null;
+                cam.fieldOfView = fov0; cam.farClipPlane = far0; cam.nearClipPlane = near0; for (int i = 0; i < rends.Length; i++) rends[i].sharedMaterials = mats0[i]; Object.DestroyImmediate(hot);
+            }
             Say($"RESULT cw28 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
         }
     }

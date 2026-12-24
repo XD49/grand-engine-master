@@ -1,0 +1,16 @@
+cw24_seed7_gfx | exit 1 | 239 s | result: CWPROBE RESULT cw24 seed 7: 5 FAILED | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+    CWPROBE   FAIL 4 s into the wait on the lost spot the pool is still drawn (strength 0.00) and the dimming is off (its share 0.00)
+    CWPROBE   FAIL he stood in the open: locked again 45.0 s after it lost him; wanted 71.8 -> 0.0 (a new lock adds 10)
+    CWPROBE   FAIL the second lock lands 1153.24 m from his feet (state Wandering, something solid came between; narrowed 5.0 s after the lock; in the 1 s wait he moved 0.00 m, the light was at most 1346.09 m off, 261 frames, the longest 13 ms)
+    CWPROBE   FAIL a flash: blind for 0.3 s, the lock broken, wanted fell by 0.0; a second flash at once was refused
+    CWPROBE   FAIL after the blind time it waited on the lost spot, searched and locked again in the open (40.3 s after the flash; Systems: 18); a flash inside the 20 s rest was refused
+cw24_seed13_gfx | exit 1 | 166 s | result: CWPROBE RESULT cw24 seed 13: 3 FAILED | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+    CWPROBE   FAIL lost: the small light stayed 19.0 s on the spot, then opened
+    CWPROBE   FAIL 4 s into the wait on the lost spot the pool is still drawn (strength 1.00) and the dimming is off (its share 1.00)
+    CWPROBE   FAIL he stood in the open: locked again 19.0 s after it lost him; wanted 79.5 -> 79.5 (a new lock adds 10)
+cw24_seed2_gfx | exit 1 | 171 s | result: CWPROBE RESULT cw24 seed 2: 1 FAILED | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+    CWPROBE   FAIL after the blind time it waited on the lost spot, searched and locked again in the open (19.5 s after the flash; Systems: 18); a flash inside the 20 s rest was refused
+TRACE RUNS DONE
+cw28_seed3_gfx | exit 1 | 186 s | result: CWPROBE RESULT cw28 seed 3: 1 FAILED | crash False | rtFail False | others 0 | dev:     Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488) | refused: 
+    CWPROBE   FAIL CoverRock_Low_B, standing: called to him behind the rock it settles and does not lock (Locked; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 0.0 s
+CW28 STILL DONE
