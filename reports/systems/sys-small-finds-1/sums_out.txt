@@ -1,0 +1,7 @@
+finds x1: 13 man-made; {'metal': 48, 'powder': 6.0, 'matches': 8, 'magazine': 3, 'tin': 4.0, 'cloth': 11, 'suit': 1, 'wood': 10, 'injector': 1, 'ration': 1, 'pistol': 1} | rifle rounds in magazines: 9.0
+finds x2: 24 man-made; {'metal': 56, 'powder': 10.0, 'matches': 14, 'magazine': 6, 'tin': 8.0, 'cloth': 22, 'suit': 1, 'wood': 10, 'injector': 1, 'ration': 1, 'pistol': 1} | rifle rounds in magazines: 16.0
+finds x3: 35 man-made; {'metal': 64, 'powder': 14.0, 'matches': 20, 'magazine': 9, 'tin': 12.0, 'cloth': 33, 'suit': 1, 'wood': 10, 'injector': 1, 'ration': 1, 'pistol': 1} | rifle rounds in magazines: 23.0
+the crash itself (CrashWatchSettings.finds): 5 magazines + 5 powder tins = 10; cloth 4, tins 2, matches 2
+the raid by SYS-RAID-DAY-1: 362 rounds at 25% hits = 8.0 magazines; at most about 440 = 9.8
+a detour: 60 m aside and 60 m back at 100 m a minute (SYS-COST-1) = 1.2 min = 6% of the light
+sticks by chopping a big tree: 48 in 3.9 min = 12.3 a minute; 15 in the time of that detour

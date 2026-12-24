@@ -1,6 +1,6 @@
 # SYS-COAL-2: coal is a better fuel, and that is it
 
-Systems, 24 Dec 2026, version 4. Section 5 now follows the newest decision: the fire counts the wind as it is now, and tonight's weather waits for the sleeper verdict. A crate is 100 minutes, not 90, because some wind always gets into a hut. **Approved by the director on 24 Dec: a crate lasts three nights, and the pickaxe needs one part from a machine.** It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
+Systems, 24 Dec 2026, version 5. **New: section 5a, the exact count for the coder (FIRE-STATUS-1).** The Lead settled the wind on 24 Dec: one input for tonight's wind, and it is the wind as it is now until a forecast exists. A crate is 100 minutes, not 90, because some wind always gets into a hut. **Approved by the director on 24 Dec: a crate lasts three nights, and the pickaxe needs one part from a machine.** It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
 
 **Decided, 24 Dec:** a log burns 7 minutes, so he feeds a wood fire once in the night. Coal is only a better fuel: it burns longer and gives more heat. The end of feeding the fire every night is progress.
 
@@ -115,17 +115,16 @@ So the feeding does not leave the game. It moves out to where he goes next.
 | Or he adds coal | Lasts the night |
 | A machine breaks the wall again | Will not last the night |
 
-**For the Lead: what does "the wind as it is now" mean?** Fuel the fire needs at dusk on an ordinary night, in minutes of still air:
+**How wrong is the wind of now?** Fuel the fire needs at dusk on an ordinary night, in minutes of still air:
 
-| Walls keep out | By the wind of the moment | By the ordinary night's known wind | If he has just enough by the first, the fire goes out at |
+| Walls keep out | What the count asks for | What the night really takes | If he has just enough by the count, the fire goes out at |
 |---|---|---|---|
 | 85%, no gap | 10.4 | 11.2 | 06:07 |
 | 76%, as the crashed hull | 10.7 | 12.0 | 05:40 |
 | 59%, a small gap | 11.2 | 13.4 | 05:02 |
 | 25%, bad walls | 12.2 | 16.1 | 04:17 |
 
-- **My pick: the wind of the moment.** It is what the director said, and it is the simplest to build. In a good hut it misses by less than an hour of game time.
-- **The other choice: the ordinary night's wind.** Then it is right every ordinary night. But it already looks ahead, and that was put off.
+In a good hut it misses by less than an hour of game time. A forecast repairs it later, without a new count.
 
 **After the verdict: tonight's weather.** This part waits. It is kept here so that it need not be counted again:
 
@@ -141,11 +140,65 @@ So the feeding does not leave the game. It moves out to where he goes next.
 
 **My proposal for wood: a third answer, "Lasts the night if you feed it".** It counts the wood that he carries or that lies beside the fire, fed piece by piece. If that is not enough either, it says "Will not last the night". "Lasts the night" alone always means that he may sleep. SYS-FINDS-2 needs this answer too: the thin wood in the small wreck never lasts the night by itself.
 
+## 5a. The exact count, for FIRE-STATUS-1
+
+Read in `WoodFire.cs`, `WoodFireAway.cs` and `WindShelter.cs` at `survival/one-1`. I did not run it.
+
+**The weak points of this first:**
+
+1. **A log burns about 50 minutes in the code I read.** The approved 7 minutes are not in it. Until they are, one log "Lasts the night" always, and the words cannot be tested with logs. Test with thin pieces.
+2. **The game already counts when a fire dies, but without the wind.** `SetDeath` in `WoodFireAway.cs` does it for a fire far from him. The rule that wind eats the wood came later, and is missing there. So a fire he leaves burns longer than one he sits beside. Repair it in the same step.
+3. **That count waits for the last glow, not the last flame.** A single piece can glow about as long as it flamed. The words must go by the flame.
+4. **The game's wind also feeds a big fire,** and burns it faster still: up to 7% in a good hut at midnight, 34% behind bad walls. My tables leave this out. The code's own number is the right one.
+
+**The count, step by step:**
+
+1. **One input:** `TonightWind(t)`, the open wind in m/s at time t. For now it gives the mean wind of the last 60 seconds for every t. A forecast replaces only this function.
+2. **The wind at each piece:** `TonightWind(t) x (1 - ShelterAt(piece))`, with the walls as they stand now.
+3. **What is counted:** each part of the fire that flames or glows. Also a cold part that will catch: `CanCatch` is true, and it is drier than `smotherWet`. Count that one as burning from now. Not the pile beside the fire, and not wood in his hands.
+4. **Move the pile on in steps of 2 seconds,** with `Run` and `SegStep` as they are, but with this burning speed:
+
+   `alone x (1 + windFeed x min(1, w / 8) x fed) x (1 + windEatPerMs x min(w, 12))`
+
+   Here w is the wind at the piece from step 2. `alone` and `fed` are the live fire's own terms. The last bracket is the part that `SegStep` lacks today.
+5. **Stop** when no part flames any more, or at 15 seconds past 07:00 (see "Against flicker").
+6. **The answer:** a part still flames at 07:00: "Lasts the night". If not: "Will not last the night".
+
+**Check the pile by hand with this.** One part that flames to its end, with M kg left of M0:
+
+`seconds left = life x (sqrt(M / M0) - sqrt(emberShare)) x fuelLastsMul / (burnSpeed x speed from step 4)`
+
+**The time to 07:00:** 50 real seconds for a night hour, 100 for a day hour. From 19:00 that is 600 seconds.
+
+**When to count again:** once a second, but only while the words are on the screen. Then every change is in it: fuel, a wall, a door, the wind. No list of events is needed, and nothing can be forgotten.
+
+**Against flicker:** "Will not last" turns to "Lasts" only when the flame reaches 15 seconds past 07:00. It turns back as soon as the flame falls short of 07:00. The 15 seconds are my guess.
+
+**Test cases.** Fuel is given in minutes of still air. The wind that feeds a big fire is left out (`windFeed` 0), so that the sums can be done by hand:
+
+| Clock | Fuel | Open wind | Walls keep out | Flames for | Needs | It must say |
+|---|---|---|---|---|---|---|
+| 19:00 | 12 min | 0 | any | 720 s | 600 s | Lasts the night |
+| 19:00 | 12 min | 1.2 m/s | 85% | 689 s | 600 s | Lasts the night |
+| 19:00 | 12 min | 1.2 m/s | 25% | 588 s | 600 s | Will not last the night |
+| 19:00 | 12 min | 6 m/s | 85% | 588 s | 600 s | Will not last the night |
+| 00:00 | 8 min | 6 m/s | 85% | 392 s | 350 s | Lasts the night |
+| 00:00 | 8 min | 6 m/s | 25% | 226 s | 350 s | Will not last the night |
+| 12:00 | 20 min | 1.2 m/s | 85% | 1148 s | 1300 s | Will not last the night |
+
+- **Row 2 to row 3 is the wall opened.** It must change within a second, and back again.
+- **One more test, against the game itself:** still air, a fire that says "Lasts the night" by 30 seconds or more, left alone. A flame must be there at 07:00.
+- **And one for the far fire:** the same fire, watched and left, must die at the same time, within 10%.
+
+**Not in the count:** snow that falls into the fire, wet wood that dries, a machine that drags wood away, and coal, which does not exist yet. When coal exists it is a piece with its own `life`, and nothing here changes.
+
+**The third answer** ("Lasts the night if you feed it") is not to be built until the director says yes.
+
 ## 6. What a coder would need
 
 - A lump as a piece of fuel with its own burning time and heat. Not a change to the wood settings: forest fires use those.
-- The far-away fire must use the same time (`WoodFireAway.cs`).
-- The line on the fire, counted as in section 5, for wood and for coal. In the last 10 minutes the flames sink as well.
+- The far-away fire must use the same time (`WoodFireAway.cs`), and the wind too (section 5a).
+- The line on the fire, counted as in section 5a. In the last 10 minutes the flames sink as well.
 
 ## Not checked
 

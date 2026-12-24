@@ -62,11 +62,11 @@ On the bed, fed piece by piece. Usual wind side / worst wind side. "Lives" with 
 - **What it counts:** the wood on the fire as it burns now, and then the wood he carries or that lies beside it, fed piece by piece, until 07:00.
 - **It also shows on a cold fireplace,** for a fire lit now. So he can look before he strikes the match.
 
-**Which wind it counts.** Until the sleeper verdict it is the wind as it is now. The Checker asked the Lead if that means the wind of the moment, or the ordinary night's known wind. I counted both.
+**Which wind it counts.** **Settled by the Lead on 24 Dec: the wind of the moment, until a forecast exists.** The second table shows what a forecast would change.
 
 When it turns from "Will not last the night" to "Lasts the night if you feed it", usual / worst wind side.
 
-**By the wind of the moment (my pick):**
+**By the wind of the moment (this is the rule):**
 
 | He has | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|
