@@ -21,7 +21,7 @@ Level Designer, 24 Dec 2026. For the Lead, the Checker, and the coder who builds
 5. **It is not a piece of the final line.** Take it out when the full line comes.
 6. **From the crash it will be faint** in the day fog. Judge the look from about 100 m.
 7. **It cannot test a turn beside a ledge.** No turn stands next to a ledge here: the ledges are East 2 and 16, the turns are East 6 and 8 and West 2 and 4. That climb stays untested.
-8. **The wall ends look made.** The banks are smooth and round. Art is making drifted shapes to lay over them (ART-CLIFF-11).
+8. **The wall ends look made.** The banks are smooth and round. Lay the drifts of [ART-CLIFF-11](../../art/art-cliff-11/ART-CLIFF-11.md) over them.
 
 ## What to build, in this order
 

@@ -5,8 +5,8 @@ Level Designer, 24 Dec 2026. For the Lead and the Checker. **Planning only. Noth
 ## Faults first
 
 1. **No place at hand way A puts the mast against the sky from the crash.** The hill behind is 7 to 10 m higher than the mast's top there. A mast of about 26 m would be needed.
-2. **The drifted banks are not on this page.** Art is making them now on this same ground (ART-CLIFF-11, not pushed when I wrote this). I stopped, so that there are not two sets. Art's page must carry the before and after picture.
-3. **Art's drifts lie over my round bank.** I have not checked that he cannot walk up them. My file stays at 46 degrees underneath.
+2. **The before and after picture of the banks is Art's, not mine.** Art made the drifts on this same ground while I worked on this: [ART-CLIFF-11](../../art/art-cliff-11/ART-CLIFF-11.md). I made no second set.
+3. **The banks are still big mounds.** They must hide the wall's ends and stay too steep to walk up. Art tested walking on all four: he gets 8.4 m up at most, of 24 m. A jump and grab onto the new rocks was not tried.
 4. **My old place for the mast was wrong: 5.5 m to the side and 8 m behind the front.** Its snow foot hangs over the notch there, and one side of its steel stands where the ground jumps. The new place is below.
 5. **Nothing here has run in Unity.** The steel in the picture is a plain dark grey, not Art's material.
 
@@ -31,6 +31,10 @@ Level Designer, 24 Dec 2026. For the Lead and the Checker. **Planning only. Noth
 - **The best ground is at the right end of the East wall**, columns 14 to 16. The top 7 m stand on the sky there. That is beside way B, not A.
 
 **My pick:** put the mast at way B for the test, on its right side. It is just as far from the crash, and it works on a clear day too.
+
+## The drifts at the four wall ends
+
+They lie over my round banks, so the ground file does not change. Place them as Art's page says, on the row 1 end walls. **The sheltered shape (S) goes on each wall's left end and the windy shape (W) on each right end,** as in Art's picture. Which side the wind really comes from is not decided.
 
 ## Checked, and not checked
 
