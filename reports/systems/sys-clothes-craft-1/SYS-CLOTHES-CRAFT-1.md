@@ -15,7 +15,7 @@ The director's note: "The progression should still consider crafting too. So not
 1. **On the same day it is a trap.** Pilot, home, then the wreck works only for a fast player. If he walks 30% slower, he dies before the wreck on 18 of 40 seeds, also on seeds 2 and 3. On the other 22 he comes after dark. On a windy day he dies on 3 of 40 even at full speed.
 2. **It pulls against LD-WRECK-SEEN-1.** That page puts the wreck near the pilot, so farther from home. The walk home then costs 8.5 minutes more on a middle seed, not 3.1. A player only 20% slower dies on 15 of 40.
 3. **So the first trip gets one more day.** Day one: the pilot, home, the bench. Day two: the wreck. See "The trip" below.
-4. **All these walks use an even slope, and that sum failed its test.** On the straight way it gives 36, 0 and 28 warmth on seeds 1 to 3. The Level Designer has 92, 81 and 76 on the real ground. So every number on this page about a walk to the wreck can be far off. The Level Designer must count it before a card goes up.
+4. **All these walks use an even slope, and that sum failed its test.** On the straight way it gives 36, 0 and 28 warmth on seeds 1 to 3. The Level Designer has 92, 81 and 76 on the real ground. For the wreck near the pilot it gives 36, 34 and 52 against 92, 35 and 62: far off on seed 1, close on the other two. On these seeds it is always too cold, never too warm. But that is only three seeds, and not the walk from home. So every number on this page about a walk to the wreck can be far off. The Level Designer must count it before a card goes up.
 5. **A player can miss that the suit is torn.** If he goes straight on, it should fail him on the way. The game must show the tear on the suit, and say it in words.
 6. **Both made pieces cost only cloth.** That is simple, but the second time is no new kind of work.
 7. **Who searches many soldiers can make a suit without the pilot.** I let him, but see the rule in the price table.
@@ -67,17 +67,18 @@ The heights are for a slope of 1 in 4, a calm day, one minute there, no fire. On
 
 He starts warm at 07:00 in the mended suit, walks up, stays 3 minutes and walks home. No fire.
 
-| Of 40 seeds | Wreck where it is today | Wreck near the pilot |
+| Of 40 seeds, calm day / windy day | Wreck where it is today | Wreck near the pilot |
 |---|---|---|
 | One way from home, middle seed | 6.4 min | 8.1 min |
-| **He dies on the way up** | **0** | **0** |
-| He dies on the way up, 30% slower | 0 | 0 |
-| Up and home before dark | 34 | 25 |
-| Up and home before dark, 30% slower | 16 | 7 |
-| He dies on the way home, if he does not stay | 4 | 4 |
-| The same, 30% slower | 12 | 30 |
+| **He dies on the way up** | **0 / 0** | **0 / 0** |
+| He dies on the way up, 30% slower | 0 / 0 | 0 / 0 |
+| Up and home before dark | 34 / 32 | 25 / **21** |
+| Up and home before dark, 30% slower | 16 / 16 | 7 / 7 |
+| He dies on the way home, if he does not stay | 4 / 6 | 4 / **12** |
+| The same, 30% slower | 12 / 14 | 30 / 30 |
 
-- **The way up is safe with both places, also for a slow player.** That is why the next morning is my advice.
+- **With the wreck near the pilot, the way home is the danger.** On a windy day even a fast player dies on 12 of 40, if he does not stay the night.
+- **The way up is safe with both places, also for a slow player on a windy day.** That is why the next morning is my advice.
 - **The night in the wreck stays in the game.** A slow player cannot come home the same day, so he needs the wood and the fire there. A fast one can skip it.
 - **It fits the nearer wreck too:** he sees the wreck from the pilot, cannot live up there yet, goes home and mends the suit. Then he comes back for it.
 - **The con:** the first trip is one day longer than the approved two days, if he also stays the night.

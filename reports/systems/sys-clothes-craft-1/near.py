@@ -13,5 +13,5 @@ def morning(r,wind=1.2,slow=1.):
     c=r['walk_min'][2]; w=r['wreck']['up']; z=mk(1,wind,*P); z.w=100.; z.ch=K['suit'][1]; leg(z,c,0,w,9,slow); there=(z.t/60,z.w,z.dead); z.stand(180,w,9); leg(z,c,w,0,9,slow); return z,there
 for name,L in(('old place',W40),('near the pilot',N)):
     c=sorted(r['walk_min'][2] for r in L); print(' ',name,'one way min, lowest/middle/highest',c[0],c[len(c)//2],c[-1])
-    for n,kw in(('calm',{}),('windy',dict(wind=2.)),('30% slower',dict(slow=1/.7))):
+    for n,kw in(('calm',{}),('windy',dict(wind=2.)),('30% slower',dict(slow=1/.7)),('windy and 30% slower',dict(wind=2.,slow=1/.7))):
         q=[morning(r,**kw) for r in L]; print(f'    {n}: dies on the way up',sum(t[2] is not None for z,t in q),'| dies on the way home',sum(z.dead is not None and t[2] is None for z,t in q),'| minutes in all, seeds 1-3',[round(z.t/60,1) for z,t in q[:3]],'| home before dark and alive',sum(z.dead is None and z.t<=1200 for z,t in q),'| seeds 1-3 warmth there',[round(t[1]) for z,t in q[:3]])
