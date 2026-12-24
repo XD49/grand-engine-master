@@ -27,11 +27,11 @@ The rule can be run again with a list of places to avoid:
 2. The ground, the water, the Watcher's sight and the walk from the crash must be good, as in the game's own check.
 3. Prefer more dead trees near it, a shorter and flatter way, and open sight round it.
 4. If fewer than three are left, look out to 540 m. Then accept one tree, then none.
-5. Then look farther out. **I have not counted beyond 540 m:** my piece of land ends there. The rule has no upper limit in itself.
+5. Then look farther out. This is now counted out to 1,400 m in [LD-SLEEPER-FAR-1](../ld-sleeper-far-1/README.md): 20 to 63 more places on every seed.
 
 - I tried it on seed 1 with its three places on the list. It gave three new ones, 385, 375 and 443 m from the crash. None is easy.
 - The later places are harder: on most seeds only a few of them are easy. That fits "not easy to find".
-- The extra places have not been through the game's own check. Only the first 120 have.
+- The extra places in `more_places.json` were for the old crash point and have not been through the game's own check. Use the list of LD-SLEEPER-FAR-1, which has, and which gives the ice too.
 - How many sleepers a world has, and when they come back, is not decided here.
 
 ## Which seeds to play
