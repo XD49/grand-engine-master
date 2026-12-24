@@ -12,11 +12,12 @@ Checked at `ec8c160c3` on `coder4/water-look-1`. I opened all the stills, compar
    | From 150 m: all in view | 24 m | `5_ld_spot.png`: a clear pale blue patch |
 
    So the 150 m line is not contradicted: water shows there. The 100 m line is not tested. The page's red line "At his own camera I found none" must go.
-2. **At 74 m before the water the question is open.** At 50 m before it the water is only a thin strip of 372 pixels. That makes an early sight unlikely, but no still shows it.
+2. **At 74 m before the water the question is open.** At 50 m before it the water is only a thin strip. That makes an early sight unlikely, but no still shows it.
 3. **"In view" and "can be told apart" are two things.** The Level Designer counted free sight lines. Coder 4 judged the look. Both can be true.
 4. **The turning point is not known.** It lies between 50 m and 24 m. The page says so. "Roughly the last 25 m" is the safe reading, not a measured one.
 5. **He stands in front of the water.** In the 24 m and 10 m stills his body covers part of it, because the camera points at the sleeper. The pixel counts are therefore low. The page does not say so.
 6. **The ice colour is a mean over all ice in the picture,** near and far. The page calls it approximate. At 50 m the strip and the ice differ by 10 in red and blue.
+7. **The water count at 50 m does not match its own test picture.** The page says 372 pixels, about 120 x 5. In `3_50m_test.png` I count 805 red pixels, in a field of 136 x 12. The answer "no" can stay, the number needs a look.
 
 Holds up: the 0 pixels at 150 m and 100 m fit the test pictures. The forced things are written on each still. The water is one flat colour (0.28, 0.42, 0.52), smoothness 0.85, no texture, and the code calls it a stand-in. The yes and no answers are marked as the coder's own judgment.
 
