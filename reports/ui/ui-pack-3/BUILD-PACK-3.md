@@ -28,7 +28,7 @@ The panel is approved and stays: place 69, step 75, ten across, three rows and t
 | Place in his hand | The frame, as today |
 | **Stack picked up** | Its picture, 72 px, and its number hang on the mouse. Its own place goes dark (40, 42, 45 at 62%) with a thin 2 px frame. If only a part was taken, the place shows the rest and its number **(mine)** |
 | Over 500 | The weight's number turns red: 250, 146, 132. Today it is orange |
-| Pack full | No word and no sign. A thing he already has still goes on its stack. A new small thing goes into his arms, as today |
+| Pack full | No word and no sign. A thing he already has still goes on its stack. A new small thing he takes **with F** goes into his arms, as today. Things he walks over, and gear, stay on the ground: see [Taking it](#taking-it) |
 | Mouse over a thing | The word "pack" turns into `metal, 6 x 20 = 120` |
 | Mouse outside, stack picked up | The word "pack" turns into `drop 50 sticks` |
 
@@ -90,7 +90,9 @@ The director approved the drop card in full. The looks and the measurements are 
 ### Gaps first
 - **The game has none of this.** Nothing drops gear and there are no grades. A searched body puts its things straight in the pack.
 - **The light was never seen moving,** nor beside the Watcher's beam. White is weak on bright snow.
-- **The list and other panels want the same place.** An open bench covers it (x 1464 to 1920, down to y 888). So does the data column of the full map in UI-RADAR-2, which is not approved yet. The list is drawn on top of both **(mine)**.
+- **The list and other panels want the same place.** An open bench covers it (x 1464 to 1920, down to y 888). So does the data column of the full map in UI-RADAR-2, which is not approved yet. What is lost is written under the list.
+- **No sound was made for taking gear.** Everything taken uses today's pick-up rustle until Sound has more.
+- **The dead man's coat goes on by itself today,** as the search ends. With drops it lies on the snow first, so this changes how he gets it.
 - The item names in the pictures are examples.
 
 ### The light: A, in the frost
@@ -117,11 +119,30 @@ The director approved the drop card in full. The looks and the measurements are 
 - While he aims, the names fade and the lights stay.
 
 ### Taking it
-| Thing | How | When it does not fit |
-|---|---|---|
-| Ammo, materials | He walks over it | It takes what fits up to 500, the rest stays with its light. No sound, or it would repeat at every step **(mine)** |
-| Gear | F | Refused: it stays, and `LoopSound.Refused` plays **(mine)** |
-| Anything he dropped himself | Only F | As above. It keeps the light of its kind **(mine)** |
+| Thing | How | He sees | He hears |
+|---|---|---|---|
+| Ammo, materials | He walks over it | The light goes out, a line in the list | `LoopSound.PickUp`, the rustle of today, once for a heap **(mine)** |
+| Gear | F | The same, with its name | The same rustle **(mine)** |
+| A thing he dropped himself | Only F | As its kind | As its kind |
+
+**When it does not fit.** Two limits count: the weight, 500, and the places.
+
+| Thing | What happens | He sees | He hears |
+|---|---|---|---|
+| Ammo, materials, walked over | What fits goes onto its own stack, then into free places. The rest stays. It never goes into his arms | The light stays. Its small sign gets the grey hatch of "cannot", for 1 s | `LoopSound.Refused`, once as he steps on it. Again only after he has been 2 m away |
+| Gear, F | It stays | The light and the name stay. The name gets the hatch, for 1 s | `LoopSound.Refused` |
+| A small thing he dropped, F | Weight is free, places are not: into his arms, as today. Too heavy: it stays | As above | As above |
+
+This second table is all **(mine)**, and the hatch on a drop is not drawn.
+
+**The dead man's coat (mine):**
+- It is gear: a name, F, and the Normal grade, so white with one cut.
+- **F puts it on at once,** +3, if he wears no coat and no made clothes. It takes no place in the pack. That is the director's rule.
+- If he already wears one, F puts it in the pack. It counts for the clothes at the bench.
+
+**The light of a thing he dropped (mine):**
+- One drop from the pack is always one kind, so it gets the light of that kind.
+- If a bundle ever holds several kinds, it gets the light of the best thing in it. Any gear beats teal.
 
 A searched body drops its things beside it. They do not go into the pack.
 
@@ -131,7 +152,10 @@ A searched body drops its things beside it. They do not go into the pack.
 - Gear shows its name, colour and cuts. Ammo and materials show their sign and "+2".
 - The same thing adds up in its line, and its time starts again.
 - A line fades after about 3 s.
-- Five lines at most. The oldest goes first **(mine)**.
+- Five lines at most, y 664 to 888. The oldest goes first **(mine)**.
+- **With the bench or the full map open: one line only,** the newest, y 848 to 888 **(mine)**. It is on top, and gone after 3 s.
+  - On the bench it hides the lower half of the last row, at the right end.
+  - On the full map it hides the lowest two running lines. Those are the machines farthest away. The ones that close in stand higher and stay.
 - Only things from the ground show here. Moving things in the pack or from a box does not **(mine)**.
 
 ### The thermal map
@@ -157,3 +181,6 @@ Build Shift + left, right click for one, and Q first. That was my pick on the ca
 - Each grade shows its own light and height by day, at night and in 60 m fog.
 - He walks over ammo and it is taken. He walks over a thing he dropped and it is not.
 - Two of the same thing taken within 3 s make one line in the list.
+- Every way of taking, and every refusal, is seen and heard. Standing on a heap that does not fit does not repeat the sound.
+- With 40 full places and little weight, walking over a new kind leaves it on the ground.
+- F on the coat makes him 3 degrees warmer.
