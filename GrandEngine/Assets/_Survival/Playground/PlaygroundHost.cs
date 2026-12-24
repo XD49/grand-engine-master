@@ -46,6 +46,8 @@ namespace GE.Survival.Playground
         public bool ShowReadout = true;
         /// <summary>PLAY-INV-1: the number keys are the pack's bar; they jump to the lanes only while the test panel is open</summary>
         [System.NonSerialized] public bool DigitsTaken;
+        /// <summary>ONE-1 sha 3: the world's rigs stand here: 1 to 0 are the item bar's, G throws, C strikes a match; the lane keys need the readout (backquote)</summary>
+        [System.NonSerialized] public bool WorldKeys;
         float lastY, lastT; Vector3 lastP;
 
         void Awake()
@@ -169,15 +171,16 @@ namespace GE.Survival.Playground
                 if (kb.rightBracketKey.wasPressedThisFrame) GoToLane(LaneAt + 1);
                 if (kb.leftBracketKey.wasPressedThisFrame) GoToLane(LaneAt - 1);
                 if (kb.homeKey.wasPressedThisFrame) GoToLane(0);
-                if (kb.cKey.wasPressedThisFrame && !(Mix && Mix.Climbing)) GoTo(StartPoint);
-                bool lanes = ShowReadout || !DigitsTaken;
+                bool tests = ShowReadout || !WorldKeys; // with the world's rigs in the test keys need the readout
+                if (!WorldKeys && kb.cKey.wasPressedThisFrame && !(Mix && Mix.Climbing)) GoTo(StartPoint);
+                bool lanes = !WorldKeys && (ShowReadout || !DigitsTaken); // with the world's rigs in C strikes a match and 1-0 are the bar: lanes by [ ] and Home
                 for (int n = 1; lanes && n <= 9; n++)
                 {
                     if (!kb[UnityEngine.InputSystem.Key.Digit1 + (n - 1)].wasPressedThisFrame) continue;
                     int to = Course.Lanes.FindIndex(l => l.Name == NumberLanes[n - 1]);
                     if (to >= 0) GoToLane(to, -3f);
                 }
-                if (kb.gKey.wasPressedThisFrame && Body) Body.Snowshoes = !Body.Snowshoes; // PLAY-1: snowshoes test key
+                if (tests && kb.gKey.wasPressedThisFrame && Body) Body.Snowshoes = !Body.Snowshoes; // PLAY-1: snowshoes test key
             if (lanes && kb.digit0Key.wasPressedThisFrame) GoToLane(Course.Lanes.Count - PlaygroundCourse.LongAngles.Length);
                 // PLAY-INV-1 (Lead 12-23): Tab is the pack, as in the game; the test panel has the key it has on the animation bench
                 if (kb.backquoteKey.wasPressedThisFrame) ShowReadout = !ShowReadout;

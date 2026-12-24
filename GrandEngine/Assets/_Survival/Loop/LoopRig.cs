@@ -59,7 +59,7 @@ namespace GE.Survival.Loop
             if (!body) body = one.Valley.Player.GetComponent<MoveBody>();
             // CAM-CLIP: the camera's clip rules and the snow top under it, always on here
             var fcam = one.Valley.Camera;
-            if (fcam)
+            if (fcam && !fcam.GetComponentInParent<GE.Survival.Rig.PlayerRig>()) // ONE-1: on the one player the camera's numbers are his settings asset's alone
             {
                 var want = settings.camClip ? settings.camClipSettings ?? new GE.Survival.Core.CamClip() : null; if (fcam.Clip != want) fcam.Clip = want;
                 if (settings.camClip && fcam.SnowTop == null && one.Valley.Ground != null) { var gr = one.Valley.Ground; fcam.SnowTop = (x, z) => gr.SurfaceHeight(x, z); }

@@ -14,8 +14,9 @@ namespace GE.Survival.Loop.BuildPlay
     //   - an axe and a few matches in the pack at the start (the bench and the axe recipe are still there to try)
     //   - the wind switch: F11 (or the panel) 0 <-> 6 m/s; backquote opens the slider panel (the cursor is free while it is open)
     [DefaultExecutionOrder(-300)]
-    public sealed class BuildPlayRules : MonoBehaviour
+    public sealed class BuildPlayRules : MonoBehaviour, IPlayPiles
     {
+        LoopSettings IPlayPiles.Asset => settings; float IPlayPiles.PileEveryS => pileEveryS;
         public LoopSettings settings;     // the real asset (the scene maker sets it); the rigs get a copy
         public float pileEveryS = 3f;
         public int logsKept = 3, sticksKept = 12, kindlingKept = 12;
