@@ -79,12 +79,13 @@ namespace GE.Survival.Swarm
         public static SwarmBreaker Make(Vector3 at, Vector3 face)
         {
             var go = new GameObject("wall breaker"); go.transform.position = at;
-            var b = go.AddComponent<SwarmBreaker>(); b.Born = at; b.settings.stunS = SwarmTune.BreakerStunS; face.y = 0f; b.yaw = face.sqrMagnitude > 1e-4f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : 0f; return b;
+            var b = go.AddComponent<SwarmBreaker>(); b.Born = at; b.settings.stunS = SwarmTune.BreakerStunS; face.y = 0f; b.yaw = face.sqrMagnitude > 1e-4f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : 0f; OnMade?.Invoke(b.settings); return b;
         }
+        public static event System.Action<object> OnMade; // SHEET-LOAD-1: told of its numbers before its Start (none listening: as before)
 
         // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { HuntsHim = null; Deferred = 0; Died = null; All.Clear(); System.Array.Clear(near, 0, near.Length); }
+        static void ResetStatics() { OnMade = null; HuntsHim = null; Deferred = 0; Died = null; All.Clear(); System.Array.Clear(near, 0, near.Length); }
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
 
@@ -329,11 +330,12 @@ namespace GE.Survival.Swarm
             Debug.Log($"BREAKER hit the player: -{S.hurt:0}, thrown {S.throwM:0} m, down {S.downS:0.0} s");
         }
 
+        public static float Takes(BreakerSettings S, float dmg, bool open) => open ? dmg : dmg * S.armourX; // the health one hit costs it
         public void Hit(float dmg, Vector3 point, bool weakPoint)
         {
             if (Now == State.Dead) return; var S = settings;
             bool open = weakPoint && (Now == State.WindUp || Now == State.Stunned); Hunting = true; clearOfWake = true; holding = false; lostDown = false; huntTo = Mathf.Max(huntTo, Time.time + 8f); // shot: it has him again (8 s, then reach decides)
-            Hp -= open ? dmg : dmg * S.armourX;
+            Hp -= Takes(S, dmg, open);
             // the hit sound is the gun's (bullet_hit_b); the breaker adds none (Lead 12-19)
             if (Hp <= 0f) Die();
         }

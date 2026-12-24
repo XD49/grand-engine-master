@@ -30,7 +30,7 @@ namespace GE.Survival.CrashWatch
             if (!hooked) { hooked = true; SceneManager.sceneLoaded += (s, m) => Attach(); }
             Attach();
         }
-        public static float DayStartHour = 12f; bool dayStartDone;
+        public const float DayStartHour0 = 12f; public static float DayStartHour = DayStartHour0; bool dayStartDone;
         public static bool PlayOn;                  // WORLD-CW-4: on for one Play only (the editor menu 'Play the Watcher walk'); the asset on disk stays off
         public static bool SwitchedOn(CrashWatchSettings s) => ForceOn || PlayOn || (s && s.on) || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashWatch") >= 0;
         static void Attach()
@@ -40,7 +40,7 @@ namespace GE.Survival.CrashWatch
             if (I) return;
             var t = FindAnyObjectByType<TerrainOne>(); if (!t) return;
             if (!s) s = ScriptableObject.CreateInstance<CrashWatchSettings>();
-            var go = new GameObject("CrashWatch (WORLD-CW-1)"); var r = go.AddComponent<CrashWatchRig>(); r.Defaults = s; r.S = Instantiate(s); r.S.name = "CrashWatchSettings (Play copy)"; r.T = t; I = r; go.AddComponent<CrashWatchPanel>().R = r; // the sliders change the Play copy only
+            var go = new GameObject("CrashWatch (WORLD-CW-1)"); var r = go.AddComponent<CrashWatchRig>(); r.Defaults = s; r.S = Instantiate(s); r.S.name = "CrashWatchSettings (Play copy)"; r.T = t; I = r; CrashWatchSheet.Begin(r); /* SHEET-LOAD-1: the balance sheet's numbers, before anything copies them */ go.AddComponent<CrashWatchPanel>().R = r; // the sliders change the Play copy only
             Debug.Log("CW: the switch is ON - crash site + Watcher (WORLD-CW-1)");
         }
 

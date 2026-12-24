@@ -1,0 +1,98 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using GE.Survival.FireScene;
+using GE.Survival.Loop.GunPlay;
+using GE.Survival.Swarm;
+using UnityEngine;
+
+namespace GE.Survival.CrashWatch.EditorTools
+{
+    // SHEET-LOAD-1 (Lead 12-25): the balance sheet's file in the game. -cw41 -cw19 -cwSeed N, then one of:
+    //   (nothing)      today's file: every home, the check rows, the faults, then a real raid: hits to kill
+    //   -sheetOff      the game without the file: every home, and the same hits
+    //   -sheetFile F   another file (its numbers are what every home must read)
+    //   -cwSheetTag X  a name for the facts; -cwSheetHomes: the homes only, no raid
+    public static partial class CwProbe
+    {
+        static bool Cw41 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw41") >= 0;
+        static string Tag41 { get { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-cwSheetTag"); return i >= 0 && i + 1 < a.Length ? "_" + a[i + 1] : ""; } }
+
+        static IEnumerator Run41()
+        {
+            fails22 = 0; yield return Up6(); var r = CrashWatchRig.I; var pat = CrashWatchPatrol.I; if (r == null || pat == null) { Say("no crash world"); Done(2); yield break; }
+            var sh = CrashWatchSheet.I; bool offS = CrashWatchSheet.SwitchedOff; var cb = Object.FindAnyObjectByType<ColdBody>(); pre = $"sheet{Tag41}_seed{seed}_"; CrashWatchPatrol.ProbeHold = true;
+            Say($"=== SHEET-LOAD-1, seed {T.Seed}: {(offS ? "WITHOUT the file" : sh ? sh.From : "no loader")} ===");
+            void Keep() { if (cb) { cb.Warmth = 100f; cb.Health = 100f; } }
+            IEnumerator Until(System.Func<bool> ok, float max) { float until = Time.time + max; while (Time.time < until && !ok()) { Keep(); yield return null; } }
+            yield return Until(() => pat.Armed && CrashWatchSleepers.Made.Count > 0, 90f); pat.EnsureSwarm(); RaidClock.Ensure();
+            // a charger, far from him, so its numbers can be read and its open spot shot (Blast stuns it: the spot is open)
+            var pt = O.Valley.Player.transform; var at = pt.position + pt.forward * 60f; at.y = r.GroundY(at.x, at.z); var br = SwarmBreaker.Make(at, Vector3.forward); br.enabled = true; yield return Until(() => false, 1.5f);
+            var snap = CrashWatchSheet.Snapshot(); Say($"--- the homes: {CrashWatchSheet.NameCount} numbers in {CrashWatchSheet.HomeCount} homes ---"); foreach (var k in snap) Say($"HOME {k.Key} = {k.Value}");
+            if (!offS)
+            {
+                Check22(sh && !sh.Data.Refused, "the file is taken" + (sh && sh.Data.Refused ? ": " + string.Join("; ", sh.Data.Faults) : "")); if (!sh || sh.Data.Refused) { Say($"RESULT cw41: {fails22} FAILED"); Done(1); yield break; }
+                yield return Until(() => sh.ChecksDone, 120f);
+                Say($"  {sh.Data.Numbers.Count} numbers in the file, {sh.Written} written over another value, {sh.ReadAs.Count} read back, waiting: {string.Join(", ", sh.Waiting())}");
+                foreach (var k in sh.Off) Say($"  NOT THE FILE'S {k.Key}: {k.Value}");
+                Check22(sh.Off.Count == 0 && sh.ReadAs.Count == sh.Data.Numbers.Count, $"every number reads as the file says where the game uses it ({sh.ReadAs.Count - sh.Off.Count} of {sh.Data.Numbers.Count})");
+                foreach (var k in sh.Results) Say($"{k.Key},{k.Value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)}{(sh.Wrong.ContainsKey(k.Key) ? "   NOT AS THE SHEET: " + sh.Wrong[k.Key] : "")}"); Say("  the log flame: " + sh.LogLine);
+                Say($"  {sh.Results.Count} of 21 results worked out, {sh.Wrong.Count} not as the sheet says (a difference is a fact for Systems, not a fault of the loader)"); Check22(sh.ChecksDone && sh.Results.Count == 21, "all 21 results are worked out");
+                if (Tag41.Length == 0) Faults41(File.ReadAllText(sh.From));
+            }
+            // -cwSheetBite: the time between one machine's bites, on patrol and in the raid (LOADER-FORMAT's test by hand); the others are shot down, he stands by it, kept alive
+            bool bite34 = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetBite") >= 0;
+            IEnumerator Bites34(SwarmRig rg, int k, string where)
+            {
+                var L = pat.Life; float want = sh && !offS ? sh.Data.Numbers["swarm.bite_every_s"].Value : L.settings.biteEveryS; var f = T.Player.transform.position - rg.Pos[k]; f.y = 0f; f = f.sqrMagnitude > 0.01f ? f.normalized : Vector3.forward; var by = rg.Pos[k] + f * 5f; by.y = r.GroundY(by.x, by.z); T.Player.Teleport(by + Vector3.up * 0.3f, T.Player.Yaw);
+                int seen = L.Bites; var at = new List<float>(); float until = Time.time + 90f; while (Time.time < until && at.Count < 4 && rg.IsAlive(k)) { Keep(); for (int i = 0; i < rg.Count; i++) if (i != k && rg.IsAlive(i)) rg.HitAgent(i, 1e6f, rg.Pos[i], false); if (L.Bites != seen) { seen = L.Bites; at.Add(Time.time); } yield return null; }
+                float least = 1e9f; string gaps = ""; for (int i = 1; i < at.Count; i++) { least = Mathf.Min(least, at[i] - at[i - 1]); gaps += $"{at[i] - at[i - 1]:0.00} "; }
+                Check22(at.Count >= 3 && least >= want - 0.02f, $"{where}: {at.Count} bites by one machine, {gaps.Trim()} s apart (the file's {want:0.##} s is the least)");
+            }
+            var gun = pat.Gun; float dmg = gun ? gun.rifleDamage : 10f;
+            { br.Blast(Vector3.zero, 30f); yield return Until(() => false, 0.3f); int n = 0; while (br && br.Now != SwarmBreaker.State.Dead && n < 500) { br.Hit(dmg, br.transform.position, true); n++; } Say($"  LIVE a charger with its spot open: {n} rounds of {dmg:0.#}"); }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cwSheetHomes") < 0)
+            {
+                // one machine on patrol first (the patrol's own numbers are on the swarm), then the same in a raid
+                {
+                    var rg = pat.Swarm; int had = rg.Count, made = pat.SpawnPatrol(1, 0), q = -1; for (int i = 0; i < rg.Count; i++) if (rg.IsAlive(i) && !rg.FromRaid[i]) q = i; Check22(made == 1 && q >= 0 && !pat.Aside, $"one machine on patrol stands ({made} made, {had} before)");
+                    if (q >= 0)
+                    {
+                        if (bite34) yield return Bites34(rg, q, "on patrol");
+                        var p = rg.Pos[q]; float hp0 = rg.Hp[q], every = pat.Life.settings.biteEveryS; int n = 0; while (rg.IsAlive(q) && n < 500) { rg.HitAgent(q, dmg, p + Vector3.up * 0.4f, false); n++; }
+                        Say($"  LIVE a machine on patrol: {hp0:0.#} health, a bite every {every:0.##} s, dead after {n} body hits of {dmg:0.#}");
+                        if (sh) Check22(sh.Results.TryGetValue("check.hits_small", out float want) && want == n, $"on patrol it takes the hits the check row worked out ({n})");
+                    }
+                }
+                // a real raid at the first sleeper: its fire counts as lit and hot, the gaze finds him, the clock sends the waves
+                var sl = CrashWatchSleepers.Made[0]; var stand = sl.FireSpot + sl.transform.forward * 3.5f; stand.y = r.GroundY(stand.x, stand.z); T.Player.Teleport(stand + Vector3.up * 0.5f, T.Player.Yaw); yield return Until(() => false, 3f);
+                sl.GateFaceC = 80f; sl.GateLit = 1; var rig = pat.Swarm; int k = -1;
+                yield return Until(() => { for (int i = 0; i < rig.Count; i++) if (rig.IsAlive(i) && rig.FromRaid[i]) { k = i; return true; } return false; }, 120f);
+                Check22(k >= 0 && pat.Aside, "the raid runs and its first machine stands");
+                if (k >= 0)
+                {
+                    yield return Until(() => false, 1.5f); if (sh) Check22(sh.AgainN > 0 && !sh.Off.ContainsKey("swarm.bite") && !sh.Off.ContainsKey("swarm.bite_every_s"), $"the raid's bite read back again with the raid on: {pat.Life.settings.biteHurt:0.##} health, every {pat.Life.settings.biteEveryS:0.##} s");
+                    if (!rig.IsAlive(k)) for (int i = 0; i < rig.Count; i++) if (rig.IsAlive(i) && rig.FromRaid[i]) k = i;
+                    if (bite34) yield return Bites34(rig, k, "in the raid");
+                    var p = rig.Pos[k]; float hp0 = rig.Hp[k]; int n = 0; while (rig.IsAlive(k) && n < 500) { rig.HitAgent(k, dmg, p + Vector3.up * 0.4f, false); n++; }
+                    Say($"  LIVE the first machine of the raid: {hp0:0.#} health, a bite every {pat.Life.settings.biteEveryS:0.##} s, dead after {n} body hits of {dmg:0.#}");
+                    if (sh) Check22(sh.Results.TryGetValue("check.hits_small", out float want) && want == n, $"in the raid it takes the hits the check row worked out ({n})");
+                }
+            }
+            if (sh) { sh.Open = true; yield return Until(() => false, 1f); sh.Open = true; ScreenCapture.CaptureScreenshot(outDir + pre + "panel.png"); yield return Until(() => false, 1f); Say("PANEL\n" + sh.Text()); }
+            Say($"RESULT cw41 seed {T.Seed}{Tag41}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
+        }
+        // every fault of the format page, on the text of a good file (judged only: the running game's numbers do not move)
+        static void Faults41(string good)
+        {
+            void Bad(string what, string text, bool refused, string names) { var s = CrashWatchSheet.Parse(text); string why = string.Join("; ", refused ? s.Faults : s.Unknown); Check22(s.Refused == refused && why.Contains(names), $"{what}: {(s.Refused ? "refused" : "taken")}, says \"{why}\""); }
+            const string row = "swarm.health,20,health,1,500"; Check22(good.Contains(row), "the test row is in the file");
+            { var s = CrashWatchSheet.Parse(good); Check22(!s.Refused && s.Numbers.Count == 100 && s.Checks.Count == 21 && s.Unknown.Count == 0, $"the good file: {s.Numbers.Count} numbers, {s.Checks.Count} results, date {s.Date}"); }
+            Bad("MISSING", good.Replace(row, "swarm.health,MISSING,health,1,500"), true, "swarm.health is MISSING"); Bad("WRONG", good.Replace(row, "swarm.health,WRONG,health,1,500"), true, "swarm.health is WRONG");
+            Bad("a word", good.Replace(row, "swarm.health,many,health,1,500"), true, "swarm.health is many"); Bad("a decimal comma", good.Replace(row, "swarm.health,20,5,health,1,500"), true, "6 cells");
+            Bad("too high", good.Replace(row, "swarm.health,501,health,1,500"), true, "swarm.health 501 is outside 1 to 500"); Bad("too low", good.Replace(row, "swarm.health,0,health,1,500"), true, "swarm.health 0 is outside");
+            Bad("twice", good + "\n" + row + "\n", true, "swarm.health is there twice"); Bad("gone", good.Replace(row + "\r\n", "").Replace(row + "\n", ""), true, "swarm.health is gone");
+            Bad("a name the game does not know", good + "\nswarm.wings,2,wings,0,4\n", false, "swarm.wings"); Bad("an empty file", "", true, "first line");
+        }
+    }
+}

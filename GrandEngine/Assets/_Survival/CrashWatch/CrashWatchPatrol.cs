@@ -127,7 +127,7 @@ namespace GE.Survival.CrashWatch
         // (tag first-raid-fun-12-20, Loop/Grid/GridBuild BOX-1). The three values are that box's own, copied, not new: it comes FULL with 10 rifle magazines (boxFullMags),
         // standing within 1.4 m (boxTakeM) tops his spares up one magazine every 0.4 s (boxBeatS) while he is below the most he carries; empty it gives nothing and clicks dry.
         // Not copied: that box is one he builds on his own floor from 2 sticks. This one stands there from the start. Live switch SleeperBoxOn, ON
-        public static bool SleeperBoxOn = true; public static Color BoxGlow = new Color(0.25f, 0.85f, 0.8f); public static float BoxGlowIntensity = 1.2f, BoxGlowRangeM = 3.5f; public const int BoxFullMags = 10; public const float BoxTakeM = 1.4f, BoxBeatS = 0.4f;
+        public static bool SleeperBoxOn = true; public static Color BoxGlow = new Color(0.25f, 0.85f, 0.8f); public static float BoxGlowIntensity = 1.2f, BoxGlowRangeM = 3.5f; public static int BoxFullMags => CrashWatchRig.I && CrashWatchRig.I.S ? CrashWatchRig.I.S.sleeperBoxMags : 10; public const float BoxTakeM = 1.4f, BoxBeatS = 0.4f;
         public sealed class SleeperBox { public SwarmSleeper By; public Transform Root; public GameObject Closed, Open; public int Rifle; public bool In, Seated; public float BeatT = -9f; }
         public readonly List<SleeperBox> Boxes = new List<SleeperBox>(); public int BoxBeats { get; private set; } public int BoxDryClicks { get; private set; }
         void SleeperBoxTick()
@@ -185,12 +185,12 @@ namespace GE.Survival.CrashWatch
         void GunTick()
         {
             if (!inv || inv.Inv == null) { if (!inv) inv = FindAnyObjectByType<LoopInventory>(); return; }
-            if (!Gun) { LoopGun.RifleOnly = true; Gun = inv.GetComponent<LoopGun>(); if (!Gun) { Gun = inv.gameObject.AddComponent<LoopGun>(); Gun.makeRange = false; } return; }
+            if (!Gun) { LoopGun.RifleOnly = true; Gun = inv.GetComponent<LoopGun>(); if (!Gun) { Gun = inv.gameObject.AddComponent<LoopGun>(); Gun.makeRange = false; } CrashWatchSheet.Made(Gun); return; }
             if (!Gun.Ready) return;
             if (!Armed)
             {
                 Armed = true; LoopGun.RifleOnly = true; Gun.rifleSpareMax = Mathf.Max(1, S.spareMagsMax); Gun.SetFrame(GunFrame.Rifle, true);
-                Gun.HandOverRifle(); Gun.TopUpRifle(S.startSpareMags); if (!Gun.AmmoOn) Gun.SetAmmo(true);
+                Gun.HandOverRifle(); Gun.TopUpRifle(S.startSpareMags); if (!Gun.AmmoOn) Gun.SetAmmo(true); CrashWatchSheet.RifleGiven(Gun);
                 Debug.Log($"CW-17 rifle: in his hands, {Gun.InMag} in the magazine + {Gun.RifleMags} spare");
             }
             Gun.rifleSpareMax = Mathf.Max(1, S.spareMagsMax);
@@ -218,6 +218,7 @@ namespace GE.Survival.CrashWatch
         // aside: no steering, no patrol numbers on the machines, no new patrol. The raid runs on the swarm's own numbers with the 20 Dec
         // first-raid health and tickets; the patrol's numbers come back when the raid is over
         public bool EnsureSwarm() { if (!Swarm) { if (r == null || r.T == null || !r.T.Ready) return false; MakeSwarm(); } return Swarm; }
+        public float RaidBiteHurt => Aside || !Life || hpWas <= 0f /* not remembered yet: it is being made */ ? (Life ? Life.settings.biteHurt : 0f) : biteHurtWas; public float RaidBiteEveryS => Aside || !Life || hpWas <= 0f ? (Life ? Life.settings.biteEveryS : 0f) : biteEveryWas; // SHEET-LOAD-1 read-outs: the raid's bite, also while the patrol's is on
         void StepAside(bool on)
         {
             if (on == Aside) return; Aside = on; if (!Swarm) return;
@@ -226,7 +227,7 @@ namespace GE.Survival.CrashWatch
                 Asides++; Swarm.settings.hp = Mathf.Max(1f, S.raidHp); Life.settings.huntTickets = S.raidHuntTickets; Life.settings.biteTickets = S.raidBiteTickets;
                 Life.settings.biteHurt = biteHurtWas; Life.settings.biteEveryS = biteEveryWas; Life.settings.reachM = reachWas; Life.settings.dragsMax = dragsWas; Life.settings.bedFullAt = bedFullWas; Life.settings.farFullAt = farFullWas; Life.settings.bedNearM = bedNearWas; Life.settings.bedVol = bedVolWas;
                 var lit = CrashWatchSleepers.Lit(); if (lit) lit.Arm(); // the swarm's map and goal: the sleeper's (its own claim at the start was taken back, below)
-                Life.Lost = false; Debug.Log($"CW-17 patrol steps aside: a raid is on ({Swarm.Alive} alive; body health {Swarm.settings.hp:0}, bite {Life.settings.biteHurt:0}, fire role {(Life.settings.dragsMax > 0 ? "on" : "off")})");
+                CrashWatchSheet.Again(Life); Life.Lost = false; Debug.Log($"CW-17 patrol steps aside: a raid is on ({Swarm.Alive} alive; body health {Swarm.settings.hp:0}, bite {Life.settings.biteHurt:0}, fire role {(Life.settings.dragsMax > 0 ? "on" : "off")})");
             }
             else { Swarm.settings.hp = hpWas; Life.settings.huntTickets = huntWas; Life.settings.biteTickets = biteTicketsWas; Swarm.FollowPlayer = false; Debug.Log($"CW-17 patrol is back: the raid is over ({Swarm.Alive} alive)"); }
         }
@@ -260,7 +261,7 @@ namespace GE.Survival.CrashWatch
         }
         void MakeSwarm()
         {
-            var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>();
+            var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>(); CrashWatchSheet.Made(Swarm); CrashWatchSheet.Made(Life);
             Swarm.Host = r.T; Swarm.Blocked = RockAt; RocksOnMap = -1; Swarm.FollowPlayer = false; Swarm.SetSite(r.SpawnAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
             hpWas = Swarm.settings.hp; biteHurtWas = Life.settings.biteHurt; biteEveryWas = Life.settings.biteEveryS; reachWas = Life.settings.reachM; bedFullWas = Life.settings.bedFullAt; farFullWas = Life.settings.farFullAt; bedNearWas = Life.settings.bedNearM; huntWas = Life.settings.huntTickets; biteTicketsWas = Life.settings.biteTickets;
         }
