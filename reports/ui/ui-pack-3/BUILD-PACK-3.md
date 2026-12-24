@@ -155,7 +155,7 @@ A searched body drops its things beside it. They do not go into the pack.
 - Five lines at most, y 664 to 888. The oldest goes first **(mine)**.
 - **With the bench or the full map open: one line only,** the newest, y 848 to 888 **(mine)**. It is on top, and gone after 3 s.
   - On the bench it hides the lower half of the last row, at the right end.
-  - On the full map it hides the lowest two running lines. Those are the machines farthest away. The ones that close in stand higher and stay.
+  - On the full map it hides the second lowest running line and cuts the edges of the lines above and below it. Those are machines far away. The ones that close in stand higher and stay.
 - Only things from the ground show here. Moving things in the pack or from a box does not **(mine)**.
 
 ### The thermal map
