@@ -95,3 +95,33 @@ AXEW blow 17: pose -25.7, 14.4 ms after the hit moment, contact frame 19.8 ms (u
 AXEW blow 18: pose -25.0, 1.9 ms after the hit moment, contact frame 19.9 ms (unscaled 19.9), t 565.172; frames before, ms(pose): 28.2(85.8deg) 19.9(87.0deg) 22.0(88.1deg) 20.7(89.0deg) 40.3(89.9deg) 20.1(90.0deg) 18.8(86.7deg) 18.1(78.2deg) 24.5(58.4deg) 19.2(36.2deg) 19.9(6.9deg) 19.9(-25.0deg)
 LOOPA swing axe, real mouse held: 4 contacts, tree 15 cm falling True; unfocused 0 of 220 frames
 LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.81m side -26/90deg 0.79m side -25/90deg 0.79m
+
+== Swarm, every failed line in full
+#### 14ab78a70 run 1: 1 failed
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+#### 14ab78a70 run 2: 2 failed
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB NOT: F: three breaker deaths in a row, two sleepers: 2 of 3 clean; lines said after the wakes: the fire catches / you wake at the first camp, in the morning
+#### 14ab78a70 run 3: 2 failed
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 26 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+#### 14ab78a70 run 4: 1 failed
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+#### 14ab78a70 run 5: 3 failed
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 40 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB NOT: F: three breaker deaths in a row, two sleepers: 2 of 3 clean; lines said after the wakes: you wake at the first camp, in the morning
+#### ec9ca0f22 run 1: 2 failed
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 30 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+#### ec9ca0f22 run 2: 1 failed
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+#### ec9ca0f22 run 3: 3 failed
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 34 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+SWARMB NOT: F: three breaker deaths in a row, two sleepers: 2 of 3 clean; lines said after the wakes: the fire catches / you wake at the first camp, in the morning / the fire is down to embers: feed it
+#### ec9ca0f22 run 4: 2 failed
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 32 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
+#### ec9ca0f22 run 5: 1 failed
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
