@@ -2,7 +2,7 @@
 
 Sound Designer, 24 Dec 2026. For the director, the Checker and the coders. Rules from `SYS-STATE-1.md`.
 16 clips and 1 demo in `ArtSource/Sound/snd_state_1/`.
-**Do not wire these files.** SND-STATE-2 replaces the clips. The rules on this page stay.
+**Do not wire these files.** The director sent them back: several voices, and a squelch (516643) that sounds like a radio. SND-STATE-2 replaces the clips. The rules on this page stay.
 
 **Hear this first:** `demo_states.wav` (42 s). The five bad states play in a blizzard. Then the wind drops and the three good ones play.
 

@@ -1,34 +1,77 @@
-# SND-STATE-2: more versions, and one man's breath
+# SND-STATE-2: one man's voice, and no radio
 
-Sound Designer, 24 Dec 2026. For the Lead, the Checker and the coders. Follows SND-STATE-1.
-**Version 2, same day.** The ticking metal in the heated cues came from a file built in music software (539514). It is replaced by a real wood stove warming up.
-24 clips and 1 demo in `ArtSource/Sound/snd_state_2/`. **This folder replaces `snd_state_1` whole.** The four wet and oiled clips are the same files.
+Sound Designer, 24 Dec 2026. For the director, the Lead, the Checker and the coders. Follows SND-STATE-1.
+**Version 3.** The director heard SND-STATE-1 and sent it back: the breaths came from different people, and something at second 10 sounded like a radio.
+24 clips and 1 demo in `ArtSource/Sound/snd_state_2/`. **This folder replaces `snd_state_1` whole.**
 
-**Hear this first:** `demo_states_2.wav` (54 s). It has three parts:
-1. 0 to 25 s, light wind: sheltered and heated come and go three times, a new version each time.
-2. 26 to 42 s, blizzard: burning, frostbite, heavy and fed, with the new breath.
-3. 42 s to the end: five cues while the Watcher holds him (sound family A).
+**Hear this:** `demo_states_old_new.wav` (47 s). Each cue plays twice, old first, then new. The time list is below.
 
 ## Cons first
 
 1. **Nobody has listened to these.** Shapes and loudness only.
-2. **The director's card holds SND-STATE-1.** If he judges that one, he has not heard the new breath or the new versions.
-3. **The breath is one man inside this set only.** Climbing breaths, fall gasps and hurt grunts in other sets are other men. Recutting those is a separate job.
-4. **The swallow and the dry gulp are still two other people.** I found no free set where one man does all four. A swallow has no voice in it, so I expect nobody to notice.
-5. **The new breath was recorded very close and is hissy.** I took the hiss out of the quick breaths. They may sound a little dull.
+2. **The radio is found by measuring, not by ear.** I am fairly sure, because only one recording in that clip behaves like speech. His ears decide.
+3. **The breath is one man inside this set only.** The climbing breaths and fall gasps (SND-NIGHT-1) come from three other people. The hurt grunts, the effort breath and the snow dive are others again. In the game he will still hear several throats until those are recut.
+4. **Fed is harder to recognise now.** The swallow and the gulp are gone. What is left is a breath in and a slow breath out.
+5. **The teeth are another person's.** There is no voice in them, only clicks. This man's recording has no teeth in it.
 6. **The gasp is not a real gasp.** It is the first part of a loud, fast breath in.
-7. **The three sheltered versions are close to each other.** All come from one recording of flapping cloth, at different moments.
-8. **While the Watcher holds him, comfort cues are partly covered.** Most sit below its tone. See the last two columns, and rule 12.
+7. **The breath was recorded very close and is hissy.** I took the hiss out of the quick breaths. They may sound a little dull.
+8. **The new oil is thinner than the old one.** It has less body in the low range. It is still 24 dB over a blizzard in the high range.
+9. **The three sheltered versions are close to each other.** All come from one recording of flapping cloth.
 
-## What changed
+## 1. One voice
 
-| Cue | Before | Now |
+The old set mixed **six people**. Everything he breathes now comes from one recording of one man: **444726**.
+
+| Old voice | Where he heard it | Now |
 |---|---|---|
-| Sheltered on, sheltered off | 1 version each | 3 each. `_01` is the old one |
-| Heated on | 1 | 3. All with the new man's breath out. `_03` also has his coat opening |
-| Heated off | 1 | 3. `_01` is the old one with new ticks. `_02` has other ticks and teeth. `_03` has a quick breath in instead of teeth |
-| Burning, frostbite, heavy, fed: on and off | Five people | One man, 444726. Swallow and gulp excepted |
-| Oiled, wet | 1 | Same files |
+| Our `fall_gasp_01` (509880) | burning on, frostbite on | 444726 |
+| Our `effort_breath_01` | heavy on | 444726 |
+| 398944, an exhale | burning off, heavy off, fed on, heated on | 444726 |
+| 519201, a sigh | frostbite off, fed off | 444726 |
+| 368711, a swallow | fed on | **Dropped** |
+| 570878, a dry gulp | fed off | **Dropped** |
+| A quiet exhale hidden inside our snow-dive clip (`effort_breath_01` again) | burning off | The plain snow recording, 675895 |
+
+- **He covers every state except the swallow and the gulp.** So I dropped those two and did not borrow another throat.
+- The breaths were already changed in version 2. The director's card held SND-STATE-1, so he had not heard that.
+- Oiled, wet and sheltered have no voice at all.
+
+## 2. The radio at second 10
+
+- In the old demo, `state_oiled_on` starts at second 10.2.
+- The cause is **516643, "Squelch"**. It holds one gliding note with others above it, as a voice does. I had slowed it down, and that made it sound like muffled talk.
+- By my meter, 37% of the old clip has a voice-like pitch. The new clip has 4%.
+- **516643 is out.** The new clip uses the two other wet recordings that were already in it, 560953 and 207142.
+
+## 3. The rest
+
+Every other sound is as he heard it, with one exception. The ticking metal in heated on and off was replaced in version 2, because its file was made in music software.
+
+## What plays when
+
+`demo_states_old_new.wav`. Blizzard until about 32 s, then light wind.
+
+| Cue | Old at | New at |
+|---|---|---|
+| Burning on | 1.0 s | 3.0 s |
+| Burning off | 5.8 s | 7.6 s |
+| Frostbite on | 10.2 s | 12.1 s |
+| Frostbite off | 14.7 s | 16.4 s |
+| **Oiled on (the radio)** | **18.9 s** | **20.9 s** |
+| Too heavy on | 23.8 s | 25.5 s |
+| Too heavy off | 27.9 s | 29.7 s |
+| Fed on | 33.4 s | 35.5 s |
+| Fed off | 38.3 s | 39.6 s |
+| Heated on | 41.5 s | 43.8 s |
+
+## More versions, from version 2
+
+| Cue | Versions |
+|---|---|
+| Sheltered on, sheltered off | 3 each. `_01` is the old one |
+| Heated on | 3. `_03` also has his coat opening |
+| Heated off | 3. `_03` has a quick breath in instead of teeth |
+| Everything else | 1 |
 
 ## Loudness against wind and Watcher
 
@@ -37,17 +80,17 @@ Decibels. Loudest 0.4 s of each clip, **at its volume in the game**. Four column
 | Clip | Volume | Wind 60-200 Hz | 200-600 | 600-2k | 2-8k | Watcher 200-600 | 600-2k |
 |---|---|---|---|---|---|---|---|
 | `state_burning_on` | 1.0 | +15 | +16 | +20 | +27 | +8 | +13 |
-| `state_burning_off` | 0.8 | -4 | +2 | +6 | +21 | -6 | -2 |
+| `state_burning_off` | 0.8 | -4 | +2 | +6 | +21 | -6 | -1 |
 | `state_frostbite_on` | 1.0 | -21 | +7 | +13 | +19 | -1 | +6 |
 | `state_frostbite_off` | 0.8 | -23 | +2 | +13 | +21 | -6 | +6 |
-| `state_oiled_on` | 1.0 | -8 | +5 | +23 | +26 | -3 | +15 |
+| `state_oiled_on` | 1.0 | -11 | -5 | +12 | +24 | -12 | +5 |
 | `state_oiled_off` | 0.7 | -13 | +1 | +1 | +12 | -7 | -7 |
 | `state_heavy_on` | 1.0 | +9 | +17 | +21 | +20 | +9 | +14 |
 | `state_heavy_off` | 0.7 | -15 | -1 | +14 | +15 | -9 | +7 |
 | `state_wet_on` | 1.0 | -9 | -4 | +7 | +18 | -12 | 0 |
 | `state_wet_off` | 0.7 | -11 | -3 | -4 | -1 | -11 | -12 |
-| `state_fed_on` | 0.6 | -34 | -5 | +6 | +9 | -12 | -2 |
-| `state_fed_off` | 0.6 | -29 | -20 | -11 | -10 | -27 | -19 |
+| `state_fed_on` | 0.6 | -35 | -4 | +9 | +11 | -12 | +1 |
+| `state_fed_off` | 0.6 | -42 | -12 | +3 | +8 | -20 | -4 |
 | `state_heated_on_01` | 0.6 | -10 | 0 | +10 | +13 | -8 | +3 |
 | `state_heated_on_02` | 0.6 | -10 | -2 | +13 | +10 | -10 | +5 |
 | `state_heated_on_03` | 0.6 | -9 | -3 | +9 | +15 | -11 | +2 |
@@ -75,12 +118,13 @@ All rules of SND-STATE-1 stay. Two notes:
 
 ## Sources
 
-The sources of SND-STATE-1, without 519201, 398944 and 539514, and without our `fall_gasp_01` and `effort_breath_01`. New:
+The sources of SND-STATE-1, without 516643, 368711, 570878, 519201, 398944 and 539514, and without our `fall_gasp_01` and `effort_breath_01`. New:
 
 | Freesound | Title, by | Used in |
 |---|---|---|
 | 444726 | Male Breathing Exhale Grunts, gtrempe | all breaths, gasps and grunts here |
 | 624429 | closed_wood_stove_heating_up_01, wwstudioswastaken | ticks in heated on and off |
+| 675895 | S29-30 Body falls in hard snow, craigsmith | snow in burning off. It was in our mixed clip before |
 
 CC0, page opened today. "Studio recording of a male breathing, in/out, grunting." No synthesis: cutting, layering, slowing and filtering only.
 
@@ -90,10 +134,10 @@ From the saved files.
 
 | File | Seconds | Peak | RMS | Centre | Below 200 Hz | Above 3 kHz | Fastest rise in 10 ms | Gap at the loop |
 |---|---|---|---|---|---|---|---|---|
-| `state_burning_off` | 1.400 | 0.50 | 0.083 | 1899 Hz | 16% | 24% | 24 dB | - |
+| `state_burning_off` | 1.400 | 0.50 | 0.084 | 1866 Hz | 17% | 23% | 23 dB | - |
 | `state_burning_on` | 1.500 | 0.71 | 0.207 | 1179 Hz | 32% | 7% | 15 dB | - |
-| `state_fed_off` | 0.900 | 0.28 | 0.022 | 886 Hz | 4% | 4% | 31 dB | - |
-| `state_fed_on` | 1.550 | 0.40 | 0.051 | 973 Hz | 9% | 0% | 30 dB | - |
+| `state_fed_off` | 0.650 | 0.16 | 0.031 | 1576 Hz | 0% | 9% | 22 dB | - |
+| `state_fed_on` | 1.570 | 0.22 | 0.040 | 1302 Hz | 0% | 0% | 12 dB | - |
 | `state_frostbite_off` | 1.260 | 0.42 | 0.061 | 1667 Hz | 0% | 8% | 21 dB | - |
 | `state_frostbite_on` | 1.350 | 0.71 | 0.071 | 4583 Hz | 0% | 37% | 38 dB | - |
 | `state_heated_off_01` | 0.770 | 0.28 | 0.034 | 1431 Hz | 10% | 11% | 36 dB | - |
@@ -105,7 +149,7 @@ From the saved files.
 | `state_heavy_off` | 1.280 | 0.40 | 0.066 | 1706 Hz | 0% | 9% | 38 dB | - |
 | `state_heavy_on` | 1.190 | 0.71 | 0.165 | 1243 Hz | 8% | 7% | 32 dB | - |
 | `state_oiled_off` | 0.700 | 0.40 | 0.036 | 1680 Hz | 5% | 19% | 30 dB | - |
-| `state_oiled_on` | 1.450 | 0.65 | 0.162 | 1248 Hz | 0% | 5% | 23 dB | - |
+| `state_oiled_on` | 1.566 | 0.65 | 0.097 | 1763 Hz | 8% | 12% | 18 dB | - |
 | `state_sheltered_off_01` | 1.100 | 0.36 | 0.048 | 665 Hz | 12% | 2% | 34 dB | - |
 | `state_sheltered_off_02` | 1.050 | 0.36 | 0.048 | 551 Hz | 22% | 2% | 24 dB | - |
 | `state_sheltered_off_03` | 1.100 | 0.36 | 0.047 | 725 Hz | 15% | 2% | 23 dB | - |
