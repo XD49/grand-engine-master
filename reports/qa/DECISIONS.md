@@ -9,6 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Ten pieces of wood at the small wreck. A worn light gun there as the prize of the first trip up, if a coder confirms that it exists in that world. "Yes to both lead pick". | park-12-12-early (add 83), card sys-finds-1, in chat |
 | Clothes keep out light wind: made clothes up to 2 m/s, the flight suit up to 4. The wind grows with height, gradually, with no step at a cliff edge. High ground needs the suit. "Yes to both." The curve itself is Systems' proposal. | park-12-12-early (add 82), card sys-wreck-3, in chat |
 | A crate of coal lasts three nights, and the pickaxe needs a machine part. "yes yes yes to both". | park-12-12-early (add 81), card sys-coal-2, in chat |
 | No closed cliff line, no gates and no hand ways planned into the land. "This is too hand made." Cliffs come freely, where the land makes them. | cliffs-free-loot-on-cliffs, card ld-cliff-1 |

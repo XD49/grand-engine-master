@@ -1,12 +1,14 @@
 # Check: SYS-RAID-DAY-1, version 2, day, dusk and night
 
-**PASS WITH NOTES.** The new dusk and night sums repeat line for line. The notes on version 1 were closed at `77624398c`. Notes 3 to 5 below are open.
+**PASS.** The new dusk and night sums repeat line for line. The notes on version 1 were closed at `77624398c`. Notes 3 to 5 were closed at `e486b2e19`.
 
 Checked at `5d31a2256`, and the text again at `77624398c`: the page, the sheet, `dusk_night.py` run again in a copy, the code at `1e017d397`. I ran no Unity.
 
 **Closed at `77624398c`,** page and sheet read:
 1. New waves come if the core stays in the ice.
 2. The bots are counted apart, pick 3 is reworded, and the logs have names.
+
+**Closed at `e486b2e19`:** notes 3 to 5 below. The page now says that there is no room in the coat in deep snow at 19:00, and that the camp fire has about 2 minutes left.
 
 **New:**
 

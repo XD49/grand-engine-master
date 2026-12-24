@@ -1,4 +1,29 @@
-# Check: ART-SIGN-3, torn cloth for the camp, the chute and the mast
+# Check: ART-SIGN-3 again, with the solid snow
+
+**PASS WITH NOTES.** The heaps are solid, and the camp stands on 12 degrees. The chute was left out of the slope work.
+
+Checked at `8e44ae0b7`: the pages, `slope.jpg`, the fbx files, Art's slope test and far counts run again, and my own count of the snow's edge. I ran no Unity.
+
+1. **The chute's snow still stands in the air on a slope, and the page does not say so.** Its edge lies only 12 cm under level ground. On 5 degrees it stands up to 0.20 m over the ground, on 12 degrees up to 0.66 m. The new edge changes only the camp and the wing (`signs3.py`, `deep`). The page speaks of the camp and the wing, and gives no slope for the chute. LD-ABOVE-2 has finds on up to 29 degrees.
+2. **The camp's limit is 12 degrees, and the page gives none.** On 15 degrees its edge stands 0.20 to 0.50 m over the ground. The wing holds to 12 too, and is up to 0.22 m off on 15.
+3. **"Tested across the wind only" can be closed.** On 12 degrees I counted all four ways. The worst is 0.10 m, when the hill falls away on the wind side.
+4. **The soldier still touches the camp's cloth** by up to 2 cm. Nothing changed there.
+
+**Holds up:**
+- Solid snow in all three files: camp 286 triangles, chute 196, wing 144.
+- Art's slope test: the camp's edge is under the ground on 5, 8 and 12 degrees.
+- **The far swaps hold with the new snow, on level ground.** I counted them again: camp 2.4 at 120 m, chute 2.3 at 100 m.
+- My notes on ART-SIGN-2 are on its page.
+
+**For the Lead:** somebody must give the finds a steepest slope. Today that is 12 degrees for camp and wing, and level ground for the chute.
+
+**Not proved:** the cut-out material and the solid snow in the game.
+
+---
+
+## Older check: version `df71bc3fc`
+
+### Check: ART-SIGN-3, torn cloth for the camp, the chute and the mast
 
 **PASS WITH NOTES.** The triangles, the clearances and the counts for the two small finds repeat.
 

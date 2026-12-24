@@ -1,8 +1,10 @@
 # Check: SYS-COLD-GATE-1, version 2, with the approved wind
 
-**PASS WITH NOTES.** All three new sums repeat line for line. Both approved rules are in, and the two sets of clothes rules are now one.
+**PASS.** All three new sums repeat line for line. Both approved rules are in, and the two sets of clothes rules are now one.
 
 Checked at `c5030e643`: the page, the sheet, `curve.py`, `curve2.py` and `curve3.py` run again in a copy, and the claims with lost health counted once more. I ran no Unity.
+
+**Closed at `e486b2e19`: all four notes below.** `hands.py` repeats. A last part climbed by hand costs the suit up to 20 m, by three guessed speeds. Nights are given with the minute at the top. The question to the director names the 50 m. The land places nothing for a fire any more.
 
 1. **Climbing by hand is no longer mentioned at all.** Version 1 named it as not counted. Since today the loot goes on the cliffs. So every height for loot is counted for a way he does not take there, and the page does not say so.
 2. **The curve stops growing at 50 m.** The approved rule is "the wind grows with height". The page explains why it stops. But the one question to the director does not tell him, and he sees it only on the drawing.

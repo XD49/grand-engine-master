@@ -1,4 +1,20 @@
-# Check: SYS-PRICE-1 again, the notes
+# Check: coal and pickaxe after the director's yes
+
+**PASS WITH ONE NOTE.** Checked at `7a2673711`: the changed lines of SYS-PRICE-1, SYS-DEMAND-1, SYS-VEHICLE-1, VEHICLE-QUESTIONS-1 and SYS-COAL-2.
+
+- A crate for three nights, and one machine part in the pickaxe, are in all of them.
+- The old "comfort only" is marked as replaced.
+- The page says that the machine part is not an item in the game yet, and that the pickaxe now waits for a fight.
+
+1. **SYS-VEHICLE-1's cold for riding is an old number.** The page now says so itself: -4 instead of -6, not counted again. Do not use its 700 m on an open sled.
+
+**In another department:** UI-BENCH-1 (line 51) still calls the pickaxe not decided, with 4 metal and 2 sticks.
+
+---
+
+## Older check: the notes at `69e0f4cd3`
+
+### Check: SYS-PRICE-1 again, the notes
 
 **PASS.** The three notes are in.
 

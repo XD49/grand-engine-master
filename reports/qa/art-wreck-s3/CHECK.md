@@ -25,4 +25,6 @@ Checked at `62cd17e7b`: the page, the sheet, the fbx files, and Art's own tests 
 - The pistol breaks the rifle-only rule (first-raid-one-fun). You already lean to dropping it.
 - The wood plan: your order to Art takes 2 loose and 8 under the bed. The file has places for 4 loose and 8 under the bed, so two loose places are over.
 
+**After the director's answer (24 Dec, card sys-finds-1):** ten pieces of wood are approved, so 2 loose and 8 under the bed stands. A worn light gun in this wreck is approved too, if a coder confirms that it exists in that world. The pistol itself was not named.
+
 **Not proved:** smoke and snowfall in the game. The page says so.
