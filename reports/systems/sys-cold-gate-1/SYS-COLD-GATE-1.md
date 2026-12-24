@@ -1,13 +1,14 @@
 # SYS-COLD-GATE-1: how far up the cold lets him go
 
 Systems, 24 Dec 2026, **version 2**. For the Level Designer, to place loot. Sheet: `SYS-COLD-GATE-1_sheet.png`.
+**Approved by the director on 24 Dec: the curve, and the small wreck at 80 to 110 m.** The note, "many some are crafts", is answered in SYS-CLOTHES-CRAFT-1.
 **Counted, not played. The new wind and clothes rules are not in the game yet.** Height is always metres above the crash.
 
 **New in version 2.** The director approved two rules on 24 Dec:
 1. Made clothes keep out a wind up to 2 m/s, the flight suit up to 4 m/s.
 2. The wind grows with height, gradually as he climbs. The step at the cliff edge is gone.
 
-**My curve: up to 20 m the wind is as today. From there it gets 0.05 m/s stronger with every metre, until it is 1.5 m/s stronger at 50 m. Higher up that extra stays the same.**
+**The curve: up to 20 m the wind is as today. From there it gets 0.05 m/s stronger with every metre, until it is 1.5 m/s stronger at 50 m. Higher up that extra stays the same.**
 
 **What it gives,** on a slope of 1 in 4, up, one minute there and back, on a calm day: **coat 25 m, made clothes 50 m, suit 125 m.** Without the two rules it was 30, 55 and 80. So the suit is now the ticket.
 
@@ -118,7 +119,7 @@ For a slope of about 1 in 4, from his last warm place near the crash.
 
 ## What is a guess
 
-- **All of the curve:** 20 m, 0.05 and 1.5. The two clothes rules are decided, the curve is mine.
+- **All of the curve:** 20 m, 0.05 and 1.5. The two clothes rules and the curve are approved, but no one has played them.
 - **Half bites:** the wind's chill comes in over 1 m/s above what the clothes keep out. So made clothes feel it whole at 3 m/s.
 - **The slopes, the straight way, one minute at the top, full warmth at the start.**
 - **His speed:** 2.18 m/s, his walk on firm ground. Deep snow is slower, and then every height is lower.
@@ -131,4 +132,4 @@ For a slope of about 1 in 4, from his last warm place near the crash.
 
 **For the Lead:** SYS-WRECK-4, SYS-WRECK-5 and LD-ABOVE-2 count with the wind of the cliff edge. With this curve that rule is replaced. I have not rewritten them, as you asked.
 
-**One question for the director:** may the place that needs the suit stand 80 to 110 m above the crash, with a wind that grows up to 50 m and then stays the same? My pick: yes. If it grew on and on, the suit would fail too, at about 75 m on a windy day. The other choice is a curve twice as steep or more, with the place at 70 m. It saves only 10 m of height, and the wind changes almost at once again, as at the old edge.
+**No question is open.** The director approved the curve, and that the small wreck may move up to 80 to 110 m.

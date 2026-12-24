@@ -39,22 +39,20 @@ y=P(40,y,"All burned from his arrival on, fed piece by piece. Seeds 1, 2 and 3:"
 rows(tuple((f"{n} pieces",n,-99,None) for n in(10,12,14)))
 y=P(40,y+6,"Ten is right, because the fire will tell him. Until that is built, put 14 there.",30,1000,WARM,True)+30
 H1("The light gun beside the rifle")
-y=P(40,y,"The first raid's machines have 20 health. My name for the light gun: the pistol.",27,1000,DIM)+14
+y=P(40,y,"Decided: a pistol with today's numbers. The last column is kept for the gun talk later.",27,1000,DIM)+14
 X=(40,440,640,840)
 def gun(x,y,k):
     if k: R(x,y+14,x+150,y+30,GREY,3); R(x+20,y+28,x+62,y+42,GREY,3); G([(x+22,y+40),(x+36,y+40),(x+30,y+64),(x+16,y+64)],GREY); G([(x+58,y+40),(x+74,y+40),(x+82,y+70),(x+66,y+70)],WARM); G([(x-24,y+16),(x+4,y+16),(x+4,y+32),(x-24,y+44)],GREY)
     else: R(x+20,y+14,x+92,y+32,GREY,3); G([(x+22,y+30),(x+42,y+30),(x+36,y+64),(x+16,y+64)],GREY)
 gun(X[1]+24,y,1); gun(X[2],y,0); gun(X[3],y,0); y+=78
-for x,t,c in zip(X[1:],("Rifle","Pistol today","My proposal"),(INK,INK,WARM)): T(x,y,t,27,c,True)
+for x,t,c in zip(X[1:],("Rifle","Pistol today","For later"),(INK,INK,DIM)): T(x,y,t,27,c,True)
 y+=44
 for i,row in enumerate((("Damage a shot","10","10","20"),("Shots for one machine","2","2","1"),("Shots a second","10","4 (guess)","4 (guess)"),("Magazine","45","14","14"),("Machines a magazine","22","7","14"),("Reload","2.0 s","1.4 s","1.4 s"),("Damage a second, with reloads","69","29","57"),("Spread","grows as he fires","none","none"))):
     R(30,y,1050,y+50,TILE,6)
-    for j,(x,t) in enumerate(zip(X,row)): T(x+(10 if j==0 else 0),y+10,t,24 if len(t)<14 or j==0 else 20,DIM if j==0 else WARM if j==3 else INK,j==3)
+    for j,(x,t) in enumerate(zip(X,row)): T(x+(10 if j==0 else 0),y+10,t,24 if len(t)<14 or j==0 else 20,DIM if j==0 else DIM if j==3 else INK)
     y+=56
-y=P(40,y+10,"One clean shot, one machine. The rifle still does more in every fight I counted.",29,1000,INK,True)+26
+y=P(40,y+10,"With today's numbers he lives in none of the raids I counted with the pistol alone.",29,1000,INK,True)+26
 H1("To decide")
-y=P(40,y,"1. Should the worn pistol fell a small machine with one shot?",30,1000,INK,True)+4
-y=P(74,y,"My pick: yes. Other choice: two shots, as in the code. Then it is worse than the rifle in everything but the reload and the spread.",27,960,WARM)+20
-y=P(40,y,"2. Four thick logs in the bundle, not eight thin pieces?",30,1000,INK,True)+4
+y=P(40,y,"Four thick logs in the bundle, not eight thin pieces?",30,1000,INK,True)+4
 y=P(74,y,"My pick: yes. The same amount of fire, but he feeds it once in the night. Other choice: eight thin pieces, one about every 75 seconds.",27,960,WARM)+20
 im=im.crop((0,0,1080*S,int(y+20)*S)).resize((1080,int(y+20)),Image.LANCZOS); im.save("SYS-FINDS-2_sheet.png"); print(im.size)

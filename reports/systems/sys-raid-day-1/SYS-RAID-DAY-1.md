@@ -4,7 +4,9 @@ Systems, 24 Dec 2026. Tier 1 only. Sheet: `SYS-RAID-DAY-1_sheet.png`. Sums: `sum
 Setup: the raid of 20 Dec, a sleeper 400 m from home, its own fire, the rifle, 12 spare magazines and one ammo box.
 **Nothing was played or run for this page.** The code is `survival/one-1` at `1e017d397`. The bot runs quoted are other people's.
 
-**Version 2, after the director's answer:** day and dusk must be survivable. Night is not forbidden, but very hard.
+**Approved on 24 Dec, all three:** he takes the core and runs, and that is the right end. The ammo stays as it is for the first play. The first play is by day, and dusk is left hard.
+
+**Version 2, after an earlier answer of the director:** day and dusk must be survivable. Night is not forbidden, but very hard.
 
 **Short answer**
 - **By day: yes,** if he takes the core at once and runs. If he stays to shoot the last machines, he dies.
@@ -130,7 +132,7 @@ Now he leaves a warm home, walks out, fights and walks back, all in the dark. **
 3. **Look at the run out first when it is played,** and at the breaker in it. The first 10 to 20 s are the most dangerous part.
 4. **For dusk: his own camp (A).** Nothing to build for the proof, if the walls are in.
 
-**One question for the director, when dusk is tested:** may dusk ask him to prepare a camp first? My pick: yes. The other choice is a sleeper at 200 m.
+**No question is open.** Dusk stays hard. His own camp (A) is then the player's own answer, and nothing is built for it.
 
 ## What is a guess
 

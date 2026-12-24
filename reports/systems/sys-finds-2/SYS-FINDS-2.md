@@ -1,6 +1,6 @@
 # SYS-FINDS-2: the wood and the gun in the small wreck
 
-Systems, 24 Dec 2026, version 8. **Approved by the director today, as the Lead reported it: 10 pieces of wood in the small wreck, then we play it. And a worn light gun there as the prize of the first trip up, if a coder confirms that gun exists in that world.**
+Systems, 24 Dec 2026, version 9. **Approved on 24 Dec: 10 pieces stay and the fire warns him. The gun is a pistol with today's numbers; the gun gets its own talk later.** Before that: **Approved by the director today, as the Lead reported it: 10 pieces of wood in the small wreck, then we play it. And a worn light gun there as the prize of the first trip up, if a coder confirms that gun exists in that world.**
 
 Version 6 counts again on version 2 of LD-TRIP-UP-1, with its finer ground. The wrecks stand higher now, and all 40 seeds have one. The fire's words are approved too, so one question is gone. **Counted, not played. Nothing is built.**
 
@@ -155,7 +155,9 @@ The Lead's order to Art says 2 loose, 4 under the bed and 4 outside. If he finds
 
 ## 5. The light gun beside the rifle
 
-**My proposal: the pistol, level 1, worn. One shot fells one of the first raid's small machines.**
+**Decided: a pistol, with today's numbers. No tuning now.** The director: "Just have him have a pistol first is okay. We can change the pistol spec later". So the last column below is only kept for that talk.
+
+**My proposal, set aside: the pistol, level 1, worn. One shot fells one of the first raid's small machines.**
 
 What the director decided on 19 Dec: six types, and the pistol is one. Eight levels. Five rarities, and worn is the lowest. He carries two guns. Guns do not wear out.
 
@@ -199,8 +201,6 @@ What the director decided on 19 Dec: six types, and the pistol is one. Eight lev
 
 The third answer of the fire is asked in SYS-COAL-2, not here.
 
-1. **Should the worn pistol fell a small machine with one shot?** My pick: yes. Other choice: two shots, as in the code. Then it is worse than the rifle in everything but the reload and the spread.
-
-2. **Four thick logs in the bundle, so that he feeds the fire once in the night?** My pick: yes. Other choice: eight thin pieces, as approved. Then he adds one about every 75 seconds.
+**Four thick logs in the bundle, so that he feeds the fire once in the night?** My pick: yes. Other choice: eight thin pieces, as approved. Then he adds one about every 75 seconds.
 
 Sums: `storm.py` (the blizzard, and the logs), `trip.py` (every way of burning, on the arrivals in LD-TRIP-UP-1), `now.py` (the words by the wind of the moment), `line.py` (the words by the ordinary night's wind, and the heap), `gun.py`, each with its `_out.txt`. `tall.py` holds the old, lower places of version 4. The older ones (`wood2.py`, `more.py`, `all15.py`, `badday.py`) count with the old wind of the cliff edge.

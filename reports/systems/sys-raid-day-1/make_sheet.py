@@ -52,5 +52,5 @@ for a,v in (("Leaves 17:48","225 m"),("Leaves 19:00","150 m"),("Leaves 21:00","5
 y=P(40,y+4,"In the dark he also sees them later. If he first shoots at 15 m, 30% hits no longer give 100% but 45%. That distance is a guess.",26,1000,DIM)+36
 H1("My picks for the first test")
 for t in ("Start in the morning. Then the test is about the raid only.","Leave the raid's numbers alone until you have played it.","Watch the run out first. Its first 20 seconds are the most dangerous."): E(45,y+13,57,y+25,GRN); y=P(74,y,t,28,950)+10
-y+=30; H1("To decide, when dusk is tested"); y=P(40,y,"May dusk ask him to prepare a camp first?",29,1000,INK,True)+4; y=P(74,y,"My pick: yes. Other choice: the sleeper 200 m from the crash.",28,950,WARM)
+y+=30; H1("Decided, 24 Dec"); y=P(40,y,"Take the core and run is the right end. The ammo stays for the first play. The first play is by day, and dusk is left hard.",29,1000,INK,True)+4
 im=im.crop((0,0,im.width,int(y+26)*S)).resize((1080,int(y+26)),Image.LANCZOS); im.save("SYS-RAID-DAY-1_sheet.png")
