@@ -2,12 +2,12 @@
 
 25 December 2026. For the loader coder and the Lead. Read from the code of `survival/sleeper-1` at 1f88dd04e and `survival/sheet-load-1` at 948b4c29f.
 
-**Yes, at 20 it is safe. It is the right home. It is not safe at every hour: use 19 to 21 only.**
+**Yes, at 20 it is safe. It is the right home. It is not safe at every hour, so the sheet takes 19 to 21 only.**
 
 ## Weak points first
 
 - **I read the code. I did not run the game.** The hours below are worked out, without wind.
-- **The sheet's limits are still 0 to 24.** So the sheet and the loader accept 12, and 12 breaks the crash fires. I was told to change no other number.
+- **The sheet's limits are now 19 to 21**, by the Lead's order. It is a safety limit, not a balance choice. The director can ask to widen it, but the game must change first, [see below](#before-a-wider-range-is-safe).
 - **A new hour also fails the night gate.** cw34 wants a start between 19:54 and 20:36.
 
 ## The sums that use it
@@ -31,7 +31,13 @@ One more thing follows the clock, though it does not read this setting: `CrashWa
 | 22:00 | Two are out at once | Come |
 | 23:30 | Six of nine are out at once | None until the next noon |
 
-If a day start is ever wanted from the sheet, line 906 needs the real time between the two hours: `HourToT` of the fire's hour less `HourToT` of the start. At 20 that gives the same wood as today.
+## Before a wider range is safe
+
+- **Line 906** must use the real time between the two hours: `HourToT` of the fire's hour less `HourToT` of the start. At 20 that gives the same wood as today.
+- **The fires' own hours** (21:30 to 24:00) must move with a later start. Otherwise the first ones are already past.
+- **Line 429** must not read a morning start as the next day.
+- **The patrols** need a rule for a start from 23:30 to noon.
+- **cw34** must take its hour from the setting.
 
 ## What the loader coder changes
 
@@ -44,7 +50,3 @@ If a day start is ever wanted from the sheet, line 906 needs the real time betwe
 **The noon switch still works**, because it sets the clock after line 217. The crash fires are then laid for 20:00 but burn from noon, so they are out by about 14:00. That is so today too.
 
 **One trap for all numbers in `CrashWatchSettings`:** the test panel's button "back to defaults" (`CrashWatchPanel.cs`, line 88) copies the asset over the Play copy. The sheet's numbers there are lost without a sign.
-
-## For the Lead
-
-**Shall I set the sheet's limits for this number to 19 and 21?** My pick: yes. Then a wrong hour is refused, and no code changes.

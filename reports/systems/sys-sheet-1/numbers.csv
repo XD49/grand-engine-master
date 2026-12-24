@@ -3,7 +3,7 @@ sheet.date,2026-12-25,,,
 world.day_min,20,minutes,1,120
 world.night_min,10,minutes,1,60
 world.turn_min,2,minutes,0.1,10
-world.start_hour,20,clock hour,0,24
+world.start_hour,20,clock hour,19,21
 world.day_air_c,0.5,°C,-40,20
 world.dusk_air_c,-4,°C,-60,20
 world.dawn_air_c,-14,°C,-60,20

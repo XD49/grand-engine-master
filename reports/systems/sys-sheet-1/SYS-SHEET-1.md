@@ -11,7 +11,7 @@
 
 **Version 4, 25 December.** The director decided: **one number.** A machine on patrol has the same health and the same time between bites as in the raid. See [below](#one-machine-one-health).
 
-**The start hour, 25 December.** The play now starts at 20:00, by the director's ruling. `world.start_hour` is 20, it was 12. [START-HOUR.md](START-HOUR.md) says where it lives and which hours are safe.
+**The start hour, 25 December.** The play now starts at 20:00, by the director's ruling. `world.start_hour` is 20, it was 12. The sheet takes 19 to 21 only: a safety limit, not a balance choice. [START-HOUR.md](START-HOUR.md) says where it lives and which hours are safe.
 
 ## One machine, one health
 
