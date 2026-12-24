@@ -14,3 +14,5 @@ His answer: "I agree with lead suggestion. That we can add the status on the fir
 **Idea, not started:** a weather forecast tool; with it, blizzards may be extremely brutal because he can prepare. He first wished for a forecast on 12-19 ([[pull1-play-verdict-12-19]], [[night-loop-and-matches-idea]]).
 
 **How to apply:** no mock-up may show a key or system the game does not have without a line saying so; the Lead checks this before a card goes up. The forecast is not built before the sleeper verdict ([[more-to-do-than-cores]]); the fire status may be built for tier 1 without it and take the forecast as an input later.
+
+**12-24 later, director:** the forecast proposal comes "After the verdict" (the sleeper verdict). Until then the fire status counts the wind as it is now.
