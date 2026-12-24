@@ -1,3 +1,19 @@
+# Check: UI-RADAR-1, the three last notes
+
+**PASS.** All three are repaired.
+
+Checked at `21d2588fe`: the page, the sheet, the large day still of look 1, and the script. Newest park note: add 171.
+
+- The sheet now says at the picture of 30 machines that about 11 stand alone, so he can still count many. It is called a weak point.
+- The page says 53, 44, 36.
+- The stills are taken at 1.1 s, after the jump. The dot is lit where the machine is now, with 44 m beside it.
+
+**Still open, for the Lead:** the sleeper and rare drops are both blue.
+
+**Not proved:** the new contrast numbers, and anything in the game. I did not see the clip made again; the page and the older clip agree.
+
+## Older check
+
 # Check: UI-RADAR-1 v2, three looks for the radar
 
 **PASS WITH NOTES.** Six of the seven old notes are answered, and the seventh, the blue, waits for the Lead. Three small notes are left.

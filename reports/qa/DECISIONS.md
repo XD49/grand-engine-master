@@ -9,6 +9,10 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The first gun is the rifle, found at the crash site: "we can have first gun as rifle right away in the crash site so it is fun because we can start with more overwhelming enemy more than pistol". It lies in the hull to pick up, not in his hands. No pistol is built. The first raid is sized for a rifle. Replaces the pistol of 24 Dec. | first-gun-rifle-and-restart, park-12-12-early (add 171) |
+| Death in the sleeper world: back at the wake-up spot, same world, everything fresh, nothing carried. Alt+R does the same. | first-gun-rifle-and-restart, park-12-12-early (add 171) |
+| The three test keys Alt+R, Alt+F5 and Alt+F9 stay live. The director's yes to the Lead's ruling below. | first-gun-rifle-and-restart, park-12-12-early (add 171) |
+| Running uphill does not outrun the Watcher's light (1.8 against 2.3 m/s). It stays. | first-gun-rifle-and-restart, park-12-12-early (add 171) |
 | The balance spreadsheet plan (SYS-SHEET-PLAN-1) is approved. Systems makes the sheet only. A coder makes the loader later. | park-12-12-early (add 168) |
 | The bench screen (UI-BENCH-3): the bench on the right. | park-12-12-early (add 168) |
 | The pack screen (UI-PACK-3): clicks. | park-12-12-early (add 168) |
@@ -35,7 +39,7 @@ I read the newest files in full. For older files I read the description and the 
 | The big swarm machine (SYS-BRUTE-1) is approved, both questions yes. | board-answers-12-24-night, park-12-12-early (add 167) |
 | The raid sounds (SND-RAID-2): no to all four. The core must be an intense sci-fi energy pulse with a bass drop. The siren idea is liked but too clean. | board-answers-12-24-night, park-12-12-early (add 167) |
 | A night siege is hard only because more enemies patrol and because of the cold: "Only that". No bigger waves, no other night rule. How many more patrols is his number, still open. | night-siege-rule, park-12-12-early (add 163) |
-| The first gun stays the rifle for now: "No rifle is okay for now". That it means "the rifle stays" is the Lead's reading. The pistol waits for the gun talk. | night-siege-rule, park-12-12-early (add 163) |
+| The first gun stays the rifle for now: "No rifle is okay for now". That it means "the rifle stays" is the Lead's reading. The pistol waits for the gun talk. Settled on 25 Dec, see above. | night-siege-rule, park-12-12-early (add 163) |
 | Sound goes to him as one sound per short clip over a picture of its moment: "Second way now". No long files with many sounds. | sound-judged-by-clips, park-12-12-early (add 162) |
 | The sleeper loop is played: "I played it. and I think it was fun". | sleeper-play-1-12-24, park-12-12-early (add 149) |
 | One spreadsheet runs the balance, and the game loads it: "a way to load the sheet into the game, not putting in by hand one by one". How: approved with SYS-SHEET-PLAN-1 on 25 Dec. | one-balance-spreadsheet |
@@ -50,7 +54,7 @@ I read the newest files in full. For older files I read the description and the 
 | The sleeper's ice melts in four steps. The core may be taken only when the ice is fully off. | board-answers-12-24-afternoon, card art-sleeper-ice-1 |
 | The wind curve: as today to 20 m, +0.05 m/s for each metre to 50 m, then flat. The small wreck may lie at 80 to 110 m. | board-answers-12-24-afternoon, card sys-cold-gate-1 |
 | Crafting stays part of the progress: "not all cloths are given but many some are crafts". How is not decided. | board-answers-12-24-afternoon, card sys-cold-gate-1 |
-| Ten pieces of wood stay in the small wreck, and the fire warns him. The gun there is a pistol for now; its numbers can change later. A separate gun talk comes later. | board-answers-12-24-afternoon, card sys-finds-2 |
+| Ten pieces of wood stay in the small wreck, and the fire warns him. The gun there is a pistol for now (**replaced** on 25 Dec: no pistol is built). A separate gun talk comes later. | board-answers-12-24-afternoon, card sys-finds-2 |
 | The fire shows in words if it lasts: "Lasts the night" / "Will not last the night". No feed key, he feeds by hand. It counts again when the surroundings change. Until the sleeper verdict it counts the wind as it is now (the newest word; earlier the same day he wanted tonight's weather). | fire-status-and-forecast |
 | Idea only, not started: a weather forecast tool, and with it very hard blizzards. It waits for the sleeper verdict. | fire-status-and-forecast |
 | Idea only: the sleeper of one zone is the enemy of the next zone, and cores have eight tiers. Waits for the sleeper verdict. | sleeper-hints-next-zone |

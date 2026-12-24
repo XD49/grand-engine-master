@@ -2,7 +2,7 @@
 
 **PASS.** All six points from the last check are on the page and on the clips.
 
-Checked at `8672f4d3b`: the page, and a picture and the peak of all 19 clips in the folder on the home PC (00:18). Newest park note: add 169.
+Checked at `8672f4d3b`: the page, and a picture and the peak of all 19 clips in the folder on the home PC (00:18). Newest park note: add 171.
 
 - The four siren clips say "together with its pulse". Clip `both` says the later siren is a proposal.
 - "You got away" says it is not in the Watcher raid.
@@ -10,7 +10,7 @@ Checked at `8672f4d3b`: the page, and a picture and the peak of all 19 clips in 
 - The thaw and ice-off clips name the Knocker, and say that the first sleeper is now the charger.
 - The slow and fast thaw forms, and the source of the quote, are on the page.
 
-**For the Lead:** the board card still needs the corrected clips. Sound says you have the list of 8.
+**For the Lead:** nothing open. The park says the 8 corrected clips are on the board card (add 170).
 
 **Not proved:** how it sounds. I measured and did not listen. I did not look at the board.
 

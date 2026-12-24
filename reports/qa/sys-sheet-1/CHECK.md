@@ -2,7 +2,7 @@
 
 **PASS WITH NOTES.** Today's numbers in it are right wherever I looked, and it follows the approved plan. Notes 1 to 3 must be settled before a coder builds the loader.
 
-Checked at `c370af886`: both pages, the picture, `sheet_v1.xlsx`, `numbers.csv`, `homes.csv` and the scripts. I ran `test.py`: 27 checks pass, with the same output as theirs. I also ran five cases of my own. Newest park note: add 169.
+Checked at `c370af886`: both pages, the picture, `sheet_v1.xlsx`, `numbers.csv`, `homes.csv` and the scripts. I ran `test.py`: 27 checks pass, with the same output as theirs. I also ran five cases of my own. Newest park note: add 171.
 
 1. **The time between a patrol machine's bites is not in the sheet.** The row "Small machine: seconds between bites" (1.1) reaches only the raid. On patrol the game uses its own number, `patrolBiteEveryS` in `CrashWatchSettings.cs:137`, set in `CrashWatchPatrol.cs` `Live()`. `homes.csv` marks it `used` = no, and LOADER-FORMAT calls all such rows "old copies". So he changes 1.1, and the patrol does not follow. Health and bite do have a patrol row of their own.
 2. **The sheet allows ammo cases that the game must refuse.** I typed 8 cases. The sheet said OK, and the export said highest 20. LOADER-FORMAT says "more than five: refuse", and a refused file loads nothing. The highest should be 5 until there are more places.
@@ -10,6 +10,7 @@ Checked at `c370af886`: both pages, the picture, `sheet_v1.xlsx`, `numbers.csv`,
 4. **Pairs of least and most are not checked.** Cloth at least 4 and at most 2, and machines at least 80 m and at most 55 m out, both show OK.
 5. **The blue column is headed "Approved, not in the game", but one number in it is not approved.** Patrols at night, times 2, is the page's own stand-in. How many more patrols is the director's number, still open. Its note says so, the header does not. The big one's numbers are approved with SYS-BRUTE-1, as stand-ins he can tune.
 6. **The drift check already misses a coming change.** On Coder 2's RAID-LIGHT-1 branch (`b913298cf`) all machines of a wave come from one side, 30 degrees apart. The sheet's "at most 4 sides" then means something else. The check names only the ammo box there, and that is because the branch is older. The page states this limit in general. This is a real case, to add when RAID-LIGHT-1 merges.
+7. **One row is overtaken by a decision made after the page.** The director decided on 25 December (add 171) that the rifle lies in the hull to pick up, not in his hands. The sheet counts "Rounds when he wakes, a full rifle and the spares". The sum can stay, the words cannot.
 
 **Holds up:**
 - 174 places and 24 rules agree with `70c76666c`, and also with the newest play build, `d4b4285d2`.

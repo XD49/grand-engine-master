@@ -1,3 +1,17 @@
+# Check: UI-MAP-3 version 2, the three last notes
+
+**PASS.** All three are repaired.
+
+Checked at `6d738dac2`: the page and `4_thermal.png`. Newest park note: add 171.
+
+- The legend on the picture says "warmest open ground". The words "cools him slowly" are gone.
+- The page and the picture give 1 degree by day and 2.3 at night.
+- The question to the director now says that nothing on this map shows which ground kills him.
+
+**Not proved:** the contrast numbers, and anything in the game.
+
+## Older check
+
 # Check: UI-MAP-3 version 2, warmth as a thermal picture
 
 **PASS WITH NOTES.** One line on the picture makes the night look safer than it is.
