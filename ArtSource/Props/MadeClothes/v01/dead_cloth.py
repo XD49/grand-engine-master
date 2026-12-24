@@ -75,6 +75,12 @@ def make(kind, pose, body):
         # hung on him first (his chest, or his side), then it falls
         if sl: X = M.Translation((-.02, .08, .90)) @ M.Rotation(math.radians(8), 4, "Z"); O = [drape(body, X, 1.55, 1.55, pin=lambda j, i: 6 <= j <= 7 and 9 <= i <= 12, seed=4, onto=True)]
         else: O = [lay(body, M.Translation((-.10, .02, 0)) @ M.Rotation(math.radians(62), 4, "Z"), 1.25, 1.45)]
+    if kind == "D":                                                  # after the search: the body lies bare, the cloth lies beside him as a crumpled roll
+        c = V((-.74, -.42, 0)) if sl else V((.16, -.74, 0)); n, m = 9, 6; P = []; r = random.Random(9); A_ = M.Rotation(-1.0 if sl else -.9, 4, "Z")
+        for j in range(m+1):
+            for i in range(n+1): a = 2*math.pi*i/n; e = (0, .72, 1., .90, 1.04, .74, 0)[j]; q = 1+.13*math.sin(i*2.7+j*1.9); P.append(c+A_ @ V(((j/m-.5)*.62, .140*e*q*math.cos(a), max(.0, .075+.085*e*q*math.sin(a)))))
+        for j in range(m+1): P[j*(n+1)+n] = P[j*(n+1)].copy()
+        O = [sheet("Cloth_Drop", P, "blanket", n, m, lambda u, v: (.05+.5*u, .55+.38*v))]
     if kind == "B":
         at = (-.62, .32, 0) if sl else (-.25, .62, 0); s, X = strut(1.62, math.radians(9), math.radians(200 if sl else 160), at); hard = [s]; O = [flag(X, 1.56, .86, 1.12)]
         O += [tail([X @ V((.03, .03, 1.50)), X @ V((-.035, .03, 1.44)), X @ V((-.03, -.035, 1.40)), X @ V((.035, -.03, 1.36))], .07, X.to_3x3() @ V((0, 0, 1)), u0=.2)]

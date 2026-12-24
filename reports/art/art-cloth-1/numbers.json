@@ -80,15 +80,79 @@
   "high": 11
  },
  "behind him, 0": {
-  "ochre_pixels": 2053
+  "ochre_pixels": 2054
  },
  "behind him, 1": {
   "ochre_pixels": 20882
  },
  "behind him, 2": {
-  "ochre_pixels": 32254
+  "ochre_pixels": 32251
  },
  "behind him, 3": {
-  "ochre_pixels": 39991
+  "ochre_pixels": 39998
+ },
+ "night 0 10 m": {
+  "ochre_pixels": 0,
+  "any_change": 219
+ },
+ "night A 10 m": {
+  "ochre_pixels": 0,
+  "any_change": 527
+ },
+ "night B 10 m": {
+  "ochre_pixels": 0,
+  "any_change": 1620
+ },
+ "night C 10 m": {
+  "ochre_pixels": 0,
+  "any_change": 46
+ },
+ "night 0 30 m": {
+  "ochre_pixels": 0,
+  "any_change": 0
+ },
+ "night A 30 m": {
+  "ochre_pixels": 0,
+  "any_change": 0
+ },
+ "night B 30 m": {
+  "ochre_pixels": 0,
+  "any_change": 0
+ },
+ "night C 30 m": {
+  "ochre_pixels": 0,
+  "any_change": 0
+ },
+ "lamp 0 4 m": {
+  "ochre_pixels": 0,
+  "any_change": 0
+ },
+ "lamp A 4 m": {
+  "ochre_pixels": 2908,
+  "any_change": 5881
+ },
+ "lamp B 4 m": {
+  "ochre_pixels": 2795,
+  "any_change": 5061
+ },
+ "lamp C 4 m": {
+  "ochre_pixels": 1198,
+  "any_change": 1564
+ },
+ "lamp 0 10 m": {
+  "ochre_pixels": 0,
+  "any_change": 219
+ },
+ "lamp A 10 m": {
+  "ochre_pixels": 0,
+  "any_change": 527
+ },
+ "lamp B 10 m": {
+  "ochre_pixels": 0,
+  "any_change": 1620
+ },
+ "lamp C 10 m": {
+  "ochre_pixels": 0,
+  "any_change": 46
  }
 }
