@@ -1,0 +1,79 @@
+﻿    Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488)
+CWPROBE === WATCH-GAZE step 1, the crash world, seed 1 ===
+CWPROBE   ok   switched on and not called: the old slow search runs alone (state Wandering, the pool's strength 0.00)
+CWPROBE       the run: 100 m with both points free all the way; the ground falls 8.7 m over its first 60 m
+CWPROBE       he stands in the open 30 m from the wake spot; the eye is 2449 m off and looks down at 27 degrees
+WATCHGAZE Wandering -> Turning at 4.02 s, frame 418 (wanted 0; it lands 734 m from the called place)
+WATCHGAZE Turning -> Holding at 5.17 s, frame 655 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Locked at 14.02 s, frame 2449 (wanted 60; it lands 0 m from the called place)
+CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+CWPROBE   ok   it turned 17.2 degrees in 1.1 s (15 a second), wide all the way, and he was not found yet
+CWPROBE   ok   it held 8.9 s, then he was found, 10.0 s after the call (Systems: about 10 s): wanted 60, state Locked
+CWPROBE   ok   locked: the light is 12 m wide and lands 0.00 m from his feet, +0.00 m in height (his feet -0.15 m from the snow's top; the generator's land there is -0.4 m off)
+CWPROBE   ok   Coder 2's light is set there at full strength, and the ribbon runs to the same place (the day dims to 1.00, daylight 0.00)
+CWPROBE   ok   seen well for 5 s: wanted 61.0 -> 63.0
+CWPROBE   ok   a 15 s walk (1.87 m a second): locked all the way, he was never more than 0.0 m from its middle
+WATCHGAZE Locked -> Lost at 45.33 s, frame 8448 (wanted 73; it lands 49 m from the called place)
+CWPROBE TRACE the loss: t 45.33 s, frame 8448; state Lost (last lost by: he left the pool); locks 1; wanted 72.5; found True; line free (its last check) True; light 12.0 m, narrow 1.00
+CWPROBE           since the first loss 0.00 s; since the last lock 31.30 s
+CWPROBE           his feet (-76.09, 8.82, -129.54); the Watcher's body (1798.18, -152.25, 1192.07); its eye (1745.84, 1125.85, 1153.43); the light spot (-70.08, 8.86, -129.54); the lost spot (-70.08, 8.86, -129.54); the slow search (674.83, 14.42, -529.78)
+CWPROBE           the spot is 6.00 m from his feet, to the E (90 deg; +z taken as north); the spot lies on 'Chunk 7,7 ground' [Terrain1b/World/Ground/Chunk 7,7/Chunk 7,7 ground] layer Default, top at y 8.79; he stands on 'body keep-out' [WoodFireRig/Hold (hosted)/body keep-out] layer Default, top at y 10.62
+CWPROBE           sight eye -> him (2493 m):
+CWPROBE           point 1.60 m (standing): free
+CWPROBE   ok   a sprint (2.98 m a second against its 2.3) left the light after 8.8 s (he left the pool)
+CWPROBE   ok   where he stopped, both of the gaze's points (1.6 and 0.9 m) are free
+CWPROBE TRACE 4 s into the wait on the lost spot: t 49.34 s, frame 9308; state Lost (last lost by: he left the pool); locks 1; wanted 64.5; found True; line free (its last check) True; light 12.0 m, narrow 1.00
+CWPROBE           since the first loss 4.01 s; since the last lock 35.31 s
+CWPROBE           his feet (-76.45, 8.83, -129.54); the Watcher's body (1798.18, -152.25, 1192.07); its eye (1745.84, 1125.85, 1153.43); the light spot (-70.08, 8.86, -129.54); the lost spot (-70.08, 8.86, -129.54); the slow search (307.93, 23.57, -35.85)
+CWPROBE           the spot is 6.37 m from his feet, to the E (90 deg; +z taken as north); the spot lies on 'Chunk 7,7 ground' [Terrain1b/World/Ground/Chunk 7,7/Chunk 7,7 ground] layer Default, top at y 8.79; he stands on 'body keep-out' [WoodFireRig/Hold (hosted)/body keep-out] layer Default, top at y 10.63
+CWPROBE           sight eye -> him (2493 m):
+CWPROBE           point 1.60 m (standing): free
+WATCHGAZE Lost -> Searching at 50.33 s, frame 9531 (wanted 63; it lands 49 m from the called place)
+WATCHGAZE Searching -> Locked at 53.33 s, frame 10170 (wanted 74; it lands 38 m from the called place)
+CWPROBE TRACE lock 2 is made: t 53.33 s, frame 10170; state Locked (last lost by: he left the pool); locks 2; wanted 73.6; found True; line free (its last check) True; light 160.0 m, narrow 0.00
+CWPROBE           since the first loss 8.00 s; since the last lock 0.00 s
+CWPROBE           his feet (-76.45, 8.83, -129.54); the Watcher's body (1798.18, -152.25, 1192.07); its eye (1745.84, 1125.85, 1153.43); the light spot (-52.72, 9.96, -149.63); the lost spot (-70.08, 8.86, -129.54); the slow search (256.70, 128.97, 580.90)
+CWPROBE           the spot is 31.10 m from his feet, to the SE (130 deg; +z taken as north); the spot lies on 'Chunk 8,7 ground' [Terrain1b/World/Ground/Chunk 8,7/Chunk 8,7 ground] layer Default, top at y 9.76; he stands on 'body keep-out' [WoodFireRig/Hold (hosted)/body keep-out] layer Default, top at y 10.63
+CWPROBE           sight eye -> him (2493 m):
+CWPROBE           point 1.60 m (standing): free
+CWPROBE   ok   lost: the small light stayed 5.0 s on the spot, then opened
+CWPROBE   ok   4 s into the wait on the lost spot the pool is still drawn (strength 1.00) and the dimming is off (its share 0.00)
+CWPROBE   ok   he stood in the open: locked again 8.0 s after it lost him (a new lock, locks 1 -> 2); wanted 62.5 -> 73.6 (a new lock adds 10)
+CWPROBE TRACE the second-lock check measures: t 55.34 s, frame 10613; state Locked (last lost by: he left the pool); locks 2; wanted 74.4; found True; line free (its last check) True; light 12.0 m, narrow 1.00
+CWPROBE           since the first loss 10.01 s; since the last lock 2.01 s
+CWPROBE           his feet (-76.45, 8.83, -129.54); the Watcher's body (1798.18, -152.25, 1192.07); its eye (1745.84, 1125.85, 1153.43); the light spot (-76.45, 8.83, -129.54); the lost spot (-70.08, 8.86, -129.54); the slow search (338.52, 199.47, 833.24)
+CWPROBE           the spot is 0.00 m from his feet, to the N (0 deg; +z taken as north); the spot lies on 'body keep-out' [WoodFireRig/Hold (hosted)/body keep-out] layer Default, top at y 10.63; he stands on 'body keep-out' [WoodFireRig/Hold (hosted)/body keep-out] layer Default, top at y 10.63
+CWPROBE           sight eye -> him (2493 m):
+CWPROBE           point 1.60 m (standing): free
+CWPROBE   ok   the second lock lands 0.00 m from his feet (state Locked; narrowed 1.0 s after the lock; in the 1 s wait he moved 0.00 m, the light was at most 0.00 m off, 213 frames, the longest 12 ms)
+WATCHGAZE Locked -> Blind at 55.34 s, frame 10613 (wanted 74; it lands 55 m from the called place)
+WATCHGAZE Blind -> Lost at 65.34 s, frame 12551 (wanted 54; it lands 55 m from the called place)
+CWPROBE   ok   a flash: blind for 10.0 s, the lock broken, wanted fell by 20.0; a second flash at once was refused
+WATCHGAZE Lost -> Searching at 70.34 s, frame 13519 (wanted 45; it lands 55 m from the called place)
+WATCHGAZE Searching -> Locked at 73.35 s, frame 14076 (wanted 55; it lands 43 m from the called place)
+CWPROBE TRACE lock 3 is made: t 73.35 s, frame 14076; state Locked (last lost by: he left the pool); locks 3; wanted 55.1; found True; line free (its last check) True; light 160.0 m, narrow 0.00
+CWPROBE           since the first loss 28.02 s; since the last lock 0.00 s
+CWPROBE           his feet (-21.80, 17.43, -129.54); the Watcher's body (1798.18, -152.25, 1192.07); its eye (1745.84, 1125.85, 1153.43); the light spot (-59.01, 9.23, -149.69); the lost spot (-76.45, 8.83, -129.54); the slow search (518.24, 100.98, 484.98)
+CWPROBE           the spot is 42.32 m from his feet, to the SW (242 deg; +z taken as north); the spot lies on 'Chunk 8,7 ground' [Terrain1b/World/Ground/Chunk 8,7/Chunk 8,7 ground] layer Default, top at y 9.03; he stands on 'body keep-out' [WoodFireRig/Hold (hosted)/body keep-out] layer Default, top at y 19.23
+CWPROBE           sight eye -> him (2449 m):
+CWPROBE           point 1.60 m (standing): free
+CWPROBE   ok   after the blind time it waited on the lost spot, searched 3.0 s (at most 11.0: its reach 80 m at 10 m a second, then 3 s in the open) and locked again in the open (18.0 s after the flash; expected 18.0); a flash inside the 20 s rest was refused
+WATCHGAZE Locked -> Returning at 73.35 s, frame 14077 (wanted 0; it lands 43 m from the called place)
+WATCHGAZE Returning -> Wandering at 74.12 s, frame 14217 (wanted 0; it lands 874 m from the called place)
+CWPROBE   ok   let go: it turned back and the old slow search runs alone again, its ribbon as before (the pool's strength 0.00)
+WATCHGAZE Wandering -> Turning at 75.64 s, frame 14514 (wanted 0; it lands 725 m from the called place)
+WATCHGAZE Turning -> Holding at 76.29 s, frame 14636 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Returning at 77.31 s, frame 14827 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Returning -> Wandering at 78.19 s, frame 14996 (wanted 0; it lands 1016 m from the called place)
+CWPROBE   ok   the call taken back while it held (the fire out): it turned away and he was never found
+WATCHGAZE Wandering -> Turning at 79.04 s, frame 15102 (wanted 0; it lands 1073 m from the called place)
+WATCHGAZE Turning -> Holding at 80.25 s, frame 15373 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Searching at 89.04 s, frame 17295 (wanted 60; it lands 0 m from the called place)
+WATCHGAZE Searching -> Returning at 119.04 s, frame 24130 (wanted 0; it lands 33 m from the called place)
+CWPROBE   ok   under the roof 44 m from the wake spot: found (wanted 60), and it went straight to the wide search
+CWPROBE   ok   it never saw him and never locked; wanted ran down and he was free after 30.0 s (60 at 2 a second)
+WATCHGAZE Returning -> Wandering at 120.64 s, frame 24511 (wanted 0; it lands 778 m from the called place)
+CWPROBE   ok   free: it turned back to the old slow search
+CWPROBE       told: found 2, locked 3, lost him 1, freed 2, blinded 1
+CWPROBE RESULT cw24 seed 1: PASS
+CWPROBE seed 1 done, exit 0

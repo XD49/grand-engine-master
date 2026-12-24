@@ -1,0 +1,122 @@
+﻿    Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488)
+CWPROBE === ART-ROCK-1 by LD-ROCK-1, seed 2: 33 groups, 79 rocks laid; the eye looks down at 27 degrees; standing and crouching are FORCED by the gate (points 1.6/0.9 m and 1.1/0.6 m) ===
+CWPROBE       LD-ROCK-1 within 500 m: 1600 spots tried, 240 allowed, 33 groups laid (79 rocks); refused: near the start 31, over 25 degrees 515, bare field 119, not seen by the Watcher 62, cover within 45 m 64, near water 164, something stands there 1 (last: dead tree); the rule took 3859 ms, all of it 3901 ms
+CWPROBE   groups: 14 Lone rock, 13 Two stones, 6 Long wall; nearest to the start 116 m; nearest two groups 63 m apart; 25 of 33 have a neighbour within 80 m; steepest spot 24 degrees
+CWPROBE   ok   groups of all three kinds were laid (33 groups)
+CWPROBE   ok   no group within 100 m of the start (nearest 116 m)
+CWPROBE   ok   no two groups nearer than 62 m (nearest 63 m)
+CWPROBE   ok   every group stands on 25 degrees or less (24) where the Watcher sees the land (0 not seen)
+CWPROBE   the sled road: the crash world has no sled road, so the rule's 12 m limit is NOT applied and NOT checked
+CWPROBE   the gate's Lone rock: 198 m from the wake spot
+CWPROBE   the gate's Two stones: 116 m from the wake spot
+CWPROBE   the gate's Long wall: 270 m from the wake spot
+CWPROBE   ok   a drift lies at the foot of every rock (79 of 79)
+CWPROBE       CoverRock_B: hidden cells with all neighbours hidden too: standing 20 of 37, crouching 30 of 52
+CWPROBE   CoverRock_B: 197 m from the wake spot; shows 3.7 m over the snow; hidden ground behind it: standing 9.3 m2, crouching 13.0 m2; under its overhang 1.3 m2 with room for a body, seen there standing on 0.1 m2, crouching on 0.1 m2
+CWPROBE       seen under the overhang: 0.1 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+CWPROBE   ok   CoverRock_B: a standing man has a hidden place behind it (with all its neighbours hidden too)
+CWPROBE   FOR ART (not in the Lead's gate): CoverRock_B, pressed under its overhang: SEEN on 0.1 m2 of 1.3 m2 tried, standing
+CWPROBE       CoverRock_B: he settled at 0.5 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+WATCHGAZE Wandering -> Turning at 2.34 s, frame 52 (wanted 0; it lands 635 m from the called place)
+WATCHGAZE Turning -> Holding at 2.99 s, frame 173 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Searching at 12.35 s, frame 2212 (wanted 60; it lands 0 m from the called place)
+WATCHGAZE Searching -> Locked at 20.40 s, frame 3960 (wanted 61; it lands 29 m from the called place)
+CWPROBE   ok   CoverRock_B, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+WATCHGAZE Locked -> Returning at 20.40 s, frame 3961 (wanted 0; it lands 29 m from the called place)
+CWPROBE       CoverRock_Low_B: hidden cells with all neighbours hidden too: standing 17 of 29, crouching 25 of 44
+CWPROBE   CoverRock_Low_B: 200 m from the wake spot; shows 1.9 m over the snow; hidden ground behind it: standing 7.3 m2, crouching 11.0 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+WATCHGAZE Returning -> Wandering at 21.47 s, frame 4144 (wanted 0; it lands 529 m from the called place)
+CWPROBE       CoverRock_Low_B: he settled at 3.8 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+WATCHGAZE Wandering -> Turning at 22.49 s, frame 4347 (wanted 0; it lands 494 m from the called place)
+WATCHGAZE Turning -> Holding at 23.11 s, frame 4486 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Searching at 32.49 s, frame 6477 (wanted 60; it lands 0 m from the called place)
+WATCHGAZE Searching -> Locked at 40.53 s, frame 8179 (wanted 61; it lands 29 m from the called place)
+CWPROBE   ok   CoverRock_Low_B, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+WATCHGAZE Locked -> Returning at 40.54 s, frame 8180 (wanted 0; it lands 29 m from the called place)
+CWPROBE       CoverRock_C: hidden cells with all neighbours hidden too: standing 18 of 31, crouching 31 of 55
+CWPROBE   CoverRock_C: 112 m from the wake spot; shows 3.3 m over the snow; hidden ground behind it: standing 7.8 m2, crouching 13.8 m2; under its overhang 0.3 m2 with room for a body, seen there standing on 0.1 m2, crouching on 0.1 m2
+CWPROBE       seen under the overhang: 0.1 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+CWPROBE   ok   CoverRock_C: a standing man has a hidden place behind it (with all its neighbours hidden too)
+WATCHGAZE Returning -> Wandering at 42.86 s, frame 8677 (wanted 0; it lands 1136 m from the called place)
+CWPROBE       CoverRock_C: he settled at 0.9 m from the rock's middle, his feet +0.02 m from the ground the grid tests; hidden by the game's check there
+WATCHGAZE Wandering -> Turning at 43.88 s, frame 8783 (wanted 0; it lands 1119 m from the called place)
+WATCHGAZE Turning -> Holding at 45.61 s, frame 9133 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Searching at 53.88 s, frame 10725 (wanted 60; it lands 0 m from the called place)
+WATCHGAZE Searching -> Locked at 61.95 s, frame 12238 (wanted 61; it lands 29 m from the called place)
+CWPROBE   ok   CoverRock_C, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+WATCHGAZE Locked -> Returning at 61.95 s, frame 12239 (wanted 0; it lands 29 m from the called place)
+CWPROBE       CoverRock_E: hidden cells with all neighbours hidden too: standing 11 of 24, crouching 22 of 52
+CWPROBE   CoverRock_E: 117 m from the wake spot; shows 2.8 m over the snow; hidden ground behind it: standing 6.0 m2, crouching 13.0 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+WATCHGAZE Returning -> Wandering at 63.98 s, frame 12590 (wanted 0; it lands 1343 m from the called place)
+CWPROBE       CoverRock_E: he settled at 0.7 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+WATCHGAZE Wandering -> Turning at 64.99 s, frame 12794 (wanted 0; it lands 1324 m from the called place)
+WATCHGAZE Turning -> Holding at 66.94 s, frame 13172 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Searching at 75.00 s, frame 14708 (wanted 60; it lands 0 m from the called place)
+WATCHGAZE Searching -> Locked at 83.05 s, frame 16224 (wanted 61; it lands 29 m from the called place)
+CWPROBE   ok   CoverRock_E, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+WATCHGAZE Locked -> Returning at 83.05 s, frame 16225 (wanted 0; it lands 29 m from the called place)
+CWPROBE       CoverRock_Low_A: hidden cells with all neighbours hidden too: standing 3 of 7, crouching 8 of 28
+CWPROBE   CoverRock_Low_A: 121 m from the wake spot; shows 1.9 m over the snow; hidden ground behind it: standing 1.8 m2, crouching 7.0 m2; under its overhang 0.0 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+WATCHGAZE Returning -> Wandering at 85.15 s, frame 16599 (wanted 0; it lands 1380 m from the called place)
+CWPROBE       CoverRock_Low_A: he settled at 2.4 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+WATCHGAZE Wandering -> Turning at 86.17 s, frame 16810 (wanted 0; it lands 1403 m from the called place)
+WATCHGAZE Turning -> Holding at 88.52 s, frame 17297 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Searching at 96.17 s, frame 18788 (wanted 60; it lands 0 m from the called place)
+WATCHGAZE Searching -> Locked at 104.22 s, frame 20353 (wanted 61; it lands 29 m from the called place)
+CWPROBE   ok   CoverRock_Low_A, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.2 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+WATCHGAZE Locked -> Returning at 104.23 s, frame 20354 (wanted 0; it lands 29 m from the called place)
+CWPROBE       CoverRock_A: hidden cells with all neighbours hidden too: standing 34 of 50, crouching 44 of 68
+CWPROBE   CoverRock_A: 268 m from the wake spot; shows 3.8 m over the snow; hidden ground behind it: standing 12.5 m2, crouching 17.0 m2; under its overhang 1.2 m2 with room for a body, seen there standing on 0.2 m2, crouching on 0.0 m2
+CWPROBE       seen under the overhang: 0.2 m2 on the Watcher's side of the rock, 0.0 m2 on the far side; the rock over him is lower than his head (1.6 m) on 0.0 m2
+CWPROBE   ok   CoverRock_A: a standing man has a hidden place behind it (with all its neighbours hidden too)
+CWPROBE   FOR ART (not in the Lead's gate): CoverRock_A, pressed under its overhang: SEEN on 0.2 m2 of 1.2 m2 tried, standing
+WATCHGAZE Returning -> Wandering at 105.16 s, frame 20500 (wanted 0; it lands 722 m from the called place)
+CWPROBE       CoverRock_A: he settled at 1.0 m from the rock's middle, his feet -0.16 m from the ground the grid tests; hidden by the game's check there
+WATCHGAZE Wandering -> Turning at 106.17 s, frame 20601 (wanted 0; it lands 792 m from the called place)
+WATCHGAZE Turning -> Holding at 107.51 s, frame 20895 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Searching at 116.18 s, frame 22996 (wanted 60; it lands 0 m from the called place)
+WATCHGAZE Searching -> Locked at 124.21 s, frame 24972 (wanted 61; it lands 29 m from the called place)
+CWPROBE   ok   CoverRock_A, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.0 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+WATCHGAZE Locked -> Returning at 124.21 s, frame 24973 (wanted 0; it lands 29 m from the called place)
+WATCHGAZE Returning -> Wandering at 124.67 s, frame 25077 (wanted 0; it lands 742 m from the called place)
+CWPROBE       CoverRock_D: hidden cells with all neighbours hidden too: standing 23 of 45, crouching 39 of 70
+CWPROBE   CoverRock_D: 271 m from the wake spot; shows 3.3 m over the snow; hidden ground behind it: standing 11.3 m2, crouching 17.5 m2; under its overhang 0.1 m2 with room for a body, seen there standing on 0.0 m2, crouching on 0.0 m2
+CWPROBE   ok   CoverRock_D: a standing man has a hidden place behind it (with all its neighbours hidden too)
+CWPROBE       CoverRock_D: he settled at 0.4 m from the rock's middle, his feet -0.04 m from the ground the grid tests; hidden by the game's check there
+WATCHGAZE Wandering -> Turning at 125.91 s, frame 25324 (wanted 0; it lands 832 m from the called place)
+WATCHGAZE Turning -> Holding at 126.62 s, frame 25489 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Searching at 135.91 s, frame 27673 (wanted 60; it lands 0 m from the called place)
+WATCHGAZE Searching -> Locked at 143.95 s, frame 29566 (wanted 61; it lands 29 m from the called place)
+CWPROBE   ok   CoverRock_D, standing: called to him behind the rock it settles and does not lock (Searching; he moved 0.1 m from his place while he waited); 4 m out to the side it locks after 2.7 s
+WATCHGAZE Locked -> Returning at 143.96 s, frame 29567 (wanted 0; it lands 29 m from the called place)
+CWPROBE still rock_seed2_CoverRock_B_own_light: CoverRock_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_Low_B_own_light: CoverRock_Low_B in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+WATCHGAZE Returning -> Wandering at 146.06 s, frame 29802 (wanted 0; it lands 982 m from the called place)
+CWPROBE still rock_seed2_CoverRock_C_own_light: CoverRock_C in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_E_own_light: CoverRock_E in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_Low_A_own_light: CoverRock_Low_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_A_own_light: CoverRock_A in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_D_own_light: CoverRock_D in the world's own light (the crash night, nothing forced but his place): from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_B_noon_behind: FORCED: the hour is set to 12:00. CoverRock_B from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_B_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_B from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_Low_B_noon_behind: FORCED: the hour is set to 12:00. CoverRock_Low_B from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_Low_B_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_Low_B from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_C_noon_behind: FORCED: the hour is set to 12:00. CoverRock_C from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_C_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_C from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_E_noon_behind: FORCED: the hour is set to 12:00. CoverRock_E from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_E_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_E from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_Low_A_noon_behind: FORCED: the hour is set to 12:00. CoverRock_Low_A from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_Low_A_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_Low_A from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_A_noon_behind: FORCED: the hour is set to 12:00. CoverRock_A from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_A_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_A from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE still rock_seed2_CoverRock_D_noon_behind: FORCED: the hour is set to 12:00. CoverRock_D from behind, he stands at its best hidden place
+CWPROBE still rock_seed2_CoverRock_D_noon_watcher_side: FORCED: the hour is set to 12:00. CoverRock_D from the Watcher's side, along its own line of sight, 12 m off
+CWPROBE TRACE CoverRock_Low_B at its hidden place (he stands at its best hidden place): his feet (36.52, -24.61, 64.44), the place (36.59, -24.45, 64.48); the eye (1727.17, 1076.66, 1149.10) (2291 m)
+CWPROBE           the sight check aims at 1.60 and 0.90 m over his feet (GazeRig.SightFree):
+CWPROBE           point 1.60 m (standing): BLOCKED near (first 400 m toward the eye): 'CoverRock_B' [Crash site (LD grey box CrashSite_v02)/CW cover rocks/CoverRock_B] layer Default (MeshCollider), hit (36.88, -22.78, 64.68), 2289.5 m from the eye
+CWPROBE           point 0.90 m (standing): BLOCKED near (first 400 m toward the eye): 'CoverRock_B' [Crash site (LD grey box CrashSite_v02)/CW cover rocks/CoverRock_B] layer Default (MeshCollider), hit (36.86, -23.49, 64.66), 2289.9 m from the eye
+CWPROBE still rock_seed2_CoverRock_Low_B_TRACE_from_the_eye: FORCED: the hour is set to 12:00, his body painted magenta. CoverRock_Low_B from the Watcher's real eye, 2290 m off, a 5 m wide view (fog as the world has it)
+CWPROBE still rock_seed2_CoverRock_Low_B_TRACE_eye_line_30m: FORCED: the hour is set to 12:00, his body painted magenta. CoverRock_Low_B on the eye's own line 30 m from him, a 5 m wide view
+CWPROBE still rock_seed2_CoverRock_Low_B_TRACE_eye_line_30m_zoom: FORCED: the hour is set to 12:00, his body painted magenta. CoverRock_Low_B on the eye's own line 30 m from him, a 2.4 m wide view
+CWPROBE RESULT cw28 seed 2: PASS
+CWPROBE seed 2 done, exit 0

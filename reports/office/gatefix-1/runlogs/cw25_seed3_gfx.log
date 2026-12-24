@@ -1,0 +1,35 @@
+﻿    Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488)
+CWPROBE === WATCH-GAZE step 2, the crash world, seed 3 (no core here: the beat is given by hand) ===
+CWPROBE   ok   switched on, no beat yet: the old slow search runs alone
+CWPROBE still gaze_seed3_1_searching: before any beat: the approved slow search, he stands free
+WATCHGAZE Wandering -> Turning at 3.10 s, frame 83 (wanted 0; it lands 863 m from the called place)
+WATCHGAZE Turning -> Holding at 4.12 s, frame 144 (wanted 0; it lands 0 m from the called place)
+CWPROBE still gaze_seed3_2_wide_light_on_him: FORCED: the beat was given by hand (no core here), the hour is the crash night. The beat called it: the wide light stands on the place, not locked yet
+WATCHGAZE Holding -> Locked at 13.10 s, frame 1344 (wanted 60; it lands 0 m from the called place)
+CWPROBE   ok   a beat while he is free calls the gaze; a second beat while it is coming does nothing
+CWPROBE   ok   found 10.0 s after the beat (a turn of 15 degrees, then held to 10 s after the call; the game's own count 10.01 s, the probe saw it at 10.01 s)
+CWPROBE   ok   he stood 15 m from the beat in the open: it locked on him (state Locked)
+CWPROBE   ok   the pool is 12 m wide and lands 0.00 m from his feet
+CWPROBE still gaze_seed3_3_locked_his_view: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool on him, seen from behind him toward the eye
+CWPROBE still gaze_seed3_4_locked_from_the_side: FORCED: the beat was given by hand (no core here), the hour is the crash night. Locked: the pool and the shaft from the side, 26 m off
+CWPROBE   ok   three beats while he is found: nothing changed
+CWPROBE   ok   the fire out after he is found: he is still found and still locked
+CWPROBE       NOT CHECKED on this seed: no hiding place from the eye outside the wreck within 110 m (1204 places tried); the wreck's roof is the only cover here
+WATCHGAZE Locked -> Returning at 22.50 s, frame 2592 (wanted 0; it lands 15 m from the called place)
+WATCHGAZE Returning -> Wandering at 23.31 s, frame 2712 (wanted 0; it lands 618 m from the called place)
+WATCHGAZE Wandering -> Turning at 24.33 s, frame 2858 (wanted 0; it lands 363 m from the called place)
+WATCHGAZE Turning -> Holding at 24.70 s, frame 2915 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Returning at 26.72 s, frame 3211 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Returning -> Wandering at 27.21 s, frame 3282 (wanted 0; it lands 615 m from the called place)
+CWPROBE   ok   the fire out 2 s into the hold: the call is taken back, it turns away and he is never found (beat taken True, turned back True, taken back 1, found 0 more, state Wandering)
+WATCHGAZE Wandering -> Turning at 33.23 s, frame 4167 (wanted 0; it lands 1323 m from the called place)
+WATCHGAZE Turning -> Holding at 35.13 s, frame 4467 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Blind at 37.16 s, frame 4774 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Blind -> Returning at 47.16 s, frame 6349 (wanted 0; it lands 40 m from the called place)
+WATCHGAZE Returning -> Wandering at 47.84 s, frame 6450 (wanted 0; it lands 499 m from the called place)
+CWPROBE       the pale share after the turn home: 1.00, waited 0.01 s of at most 0.43
+CWPROBE   ok   a flash 2 s into the hold: the call is stopped, he is not found, and it turns back after the blind time
+CWPROBE   ok   blind: the wide light went pale (1.00 -> 0.35 of its strength) and is back at 1.00 after
+CWPROBE       beats 7: called 3, did nothing 4, taken back 1; told: found 1, locked 1, lost him 0, freed 1
+CWPROBE RESULT cw25 seed 3: PASS
+CWPROBE seed 3 done, exit 0

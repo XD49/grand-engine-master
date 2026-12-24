@@ -1,0 +1,36 @@
+﻿    Renderer:        NVIDIA GeForce RTX 3070 (ID=0x2488)
+CWPROBE === WATCH-GAZE step 1, the crash world, seed 13 ===
+CWPROBE   ok   switched on and not called: the old slow search runs alone (state Wandering, the pool's strength 0.00)
+CWPROBE       the run: 100 m with both points free all the way; the ground falls 3.1 m over its first 60 m
+CWPROBE       he stands in the open 40 m from the wake spot; the eye is 3024 m off and looks down at 21 degrees
+WATCHGAZE Wandering -> Turning at 4.23 s, frame 289 (wanted 0; it lands 1340 m from the called place)
+WATCHGAZE Turning -> Holding at 5.48 s, frame 454 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Locked at 14.24 s, frame 1745 (wanted 60; it lands 0 m from the called place)
+CWPROBE   ok   a call is taken once; a second call while it is coming is refused
+CWPROBE   ok   it turned 18.5 degrees in 1.2 s (15 a second), wide all the way, and he was not found yet
+CWPROBE   ok   it held 8.8 s, then he was found, 10.0 s after the call (Systems: about 10 s): wanted 60, state Locked
+CWPROBE   ok   locked: the light is 12 m wide and lands 0.00 m from his feet, +0.00 m in height (his feet -0.16 m from the snow's top; the generator's land there is -0.4 m off)
+CWPROBE   ok   Coder 2's light is set there at full strength, and the ribbon runs to the same place (the day dims to 1.00, daylight 0.00)
+CWPROBE   ok   seen well for 5 s: wanted 61.0 -> 63.0
+CWPROBE   ok   a 15 s walk (1.86 m a second): locked all the way, he was never more than 0.1 m from its middle
+CWPROBE   FAIL a sprint (0.27 m a second against its 2.3) left the light after 40.0 s (); NO clean loss (state Locked; he stopped 38.8 m along the run, in front of him: body keep-out; the ground 1 m ahead +0.85 m from his feet)
+CWPROBE   NOT TESTED (no clean loss to an open place, or no second lock): the second lock's place, the flash, the relock after the flash
+WATCHGAZE Locked -> Returning at 76.79 s, frame 10693 (wanted 0; it lands 39 m from the called place)
+WATCHGAZE Returning -> Wandering at 77.51 s, frame 10802 (wanted 0; it lands 1242 m from the called place)
+CWPROBE   ok   let go: it turned back and the old slow search runs alone again, its ribbon as before (the pool's strength 0.00)
+WATCHGAZE Wandering -> Turning at 79.05 s, frame 11030 (wanted 0; it lands 1303 m from the called place)
+WATCHGAZE Turning -> Holding at 80.29 s, frame 11220 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Returning at 81.32 s, frame 11361 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Returning -> Wandering at 83.05 s, frame 11626 (wanted 0; it lands 1658 m from the called place)
+CWPROBE   ok   the call taken back while it held (the fire out): it turned away and he was never found
+WATCHGAZE Wandering -> Turning at 86.51 s, frame 12028 (wanted 0; it lands 1875 m from the called place)
+WATCHGAZE Turning -> Holding at 88.87 s, frame 12355 (wanted 0; it lands 0 m from the called place)
+WATCHGAZE Holding -> Searching at 96.51 s, frame 13412 (wanted 60; it lands 0 m from the called place)
+WATCHGAZE Searching -> Returning at 126.51 s, frame 17605 (wanted 0; it lands 33 m from the called place)
+CWPROBE   ok   under the roof 48 m from the wake spot: found (wanted 60), and it went straight to the wide search
+CWPROBE   ok   it never saw him and never locked; wanted ran down and he was free after 30.0 s (60 at 2 a second)
+WATCHGAZE Returning -> Wandering at 127.02 s, frame 17676 (wanted 0; it lands 727 m from the called place)
+CWPROBE   ok   free: it turned back to the old slow search
+CWPROBE       told: found 2, locked 1, lost him 0, freed 2, blinded 0
+CWPROBE RESULT cw24 seed 13: 1 FAILED
+CWPROBE seed 13 done, exit 1
