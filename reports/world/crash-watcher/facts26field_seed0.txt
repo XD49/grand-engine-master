@@ -9,8 +9,8 @@
   ok   2 more beats while he is found: none called it again
   ok   the fire out after he is found: he is still found (state Locked, wanted 76); the beats stopped
   ok   the fire is out and the raid goes on: wave 2 (3 machines) came 22.0 s after wave 1 (Systems: 22)
-  ok   a flash: the next wave was 0.9 s off and is now 10.7 s off (held for the 10 s blind time)
-  ok   the wave after the flash really came late: wave 3 was 0.9 s off at the flash and came 10.9 s after it (the 10 s hold); he is still found (Lost)
+  ok   a flash: the next wave was 1.0 s off and is now 10.7 s off (held for the 10 s blind time)
+  ok   the wave after the flash really came late: wave 3 was 1.0 s off at the flash and came 10.9 s after it (the 10 s hold); he is still found (Lost)
   ok   free: the raid clock stopped (the living machines stay)
   ok   lit again: the next beat called it; the fire out 1.5 s into the hold: the call is taken back and he is never found
   ok   free, then found again by the same sleeper: the clock runs again from wave 3 (not from wave 1); wave 4 was 18.0 s off at found and came 18.0 s after it, 8 machines
