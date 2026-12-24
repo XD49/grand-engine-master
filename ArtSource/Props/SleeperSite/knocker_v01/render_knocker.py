@@ -56,7 +56,8 @@ if __name__ == "__main__":
         cams = lambda: persp((4.4, c.y-7.6, 2.0), (-.35, .1, 1.35 if k != "C" else 1.75), 52)
         for st in ("whole", "half"):
             scene(st); man(3.15, c.y-1.0, -2.2); light(); lamp(V((fx.x, fx.y, .75)) if st == "whole" else f+V((0, -.1, -.05)), 60 if st == "whole" else 28); R(1200, 1000); cams(); shoot(f"{OUT}/{k}_{st}.png")
-        scene("half"); man(3.15, c.y-1.0, -2.2); air("game"); fogsync(); lamp(f, 25); R(1200, 600); persp((9, c.y-28, 1.75), (0, 0, 1.6), 26); shoot(f"{OUT}/{k}_30.png")
+        for st in ("whole", "half"):
+            scene(st); man(3.15, c.y-1.0, -2.2); air("game"); fogsync(); lamp(f if st == "half" else V((fx.x, fx.y, .75)), 25 if st == "half" else 60); R(1200, 600); persp((9, c.y-28, 1.75), (0, 0, 1.6), 26); shoot(f"{OUT}/{k}_30{'w' if st == 'whole' else ''}.png")
         scene("off"); man(.62 if k != 'B' else -.55, c.y-.92, 3.05); light(); lamp(f, 22); R(1200, 1000); persp((-2.9 if k != 'B' else 2.9, c.y-3.9, 1.9), (.1, c.y+.1, 1.3), 55); shoot(f"{OUT}/{k}_take.png")
         if not FAST: scene("half"); man(2.4, 3.6, -2.6); light(); lamp(f, 25); R(1200, 1000); persp((6.2, 7.6, 2.6), (0, .4, 1.3), 48); shoot(f"{OUT}/{k}_back.png")
     if "U" in KL:
