@@ -1,3 +1,17 @@
+# Check: SYS-RAID-DAY-2, second read
+
+**PASS.** All six notes are corrected at `1ba467949`: walls, the patrol's rounds, the six bot numbers, the warmth of the case round, the source of the 24 m, and the wind step as an open point.
+
+The new numbers fit mine: with 251 rounds 83% at 20% hits and 100% at 25%; I had 84% and 100% with 253. I read the page only and did not run the sums again.
+
+You are right that my first check left out the commit: `facts29sleepers_seed1.txt` is at `8ca10b18a` on the play branch, not on `main`.
+
+**Still open:** whether made clothes keep out the wind of the 34 m step, whether the coat alone counts as "clothed", and how much ammo the first play has.
+
+---
+
+## Older check
+
 # Check: SYS-RAID-DAY-2, the raid count beside the ten bot runs
 
 **PASS WITH NOTES.** The count holds, and it explains the runs better than my own walk check did. The notes are about things the page leaves out.

@@ -1,3 +1,70 @@
+# Check: WALLS-CW-2, second read
+
+**Update at `43f7f6095`: PASS.** The three text fixes below are on the page, and nothing else changed. The attack with the crash patrol on is still open.
+
+**PASS WITH NOTES.** All six notes are corrected. The new runs show three small points; none of them stops the job.
+
+Checked at `9d8a23518` (coder4/walls-cw-1): the page, the gate change, the six new stills and the five new logs. All numbers in the gate table match the logs. The five runs used a merge with `8ca10b18a`, as the page says. I did not run Unity.
+
+1. **On 20 degrees the uphill box has an open gap inside.** The upper floor lies 1.41 m above the lower one, and nothing closes the space between them (`s3_20deg_up_slope_box_downhill.png`). The page gives the step, but not the gap. Whether machines or wind come in there is not tested on its own.
+2. **What the feet do changes from run to run.** The page says they add nothing for his body from 1 to 3 m, which I also wrote. In the new logs that is not always so:
+   - Seed 1, 10 degrees, uphill run, 2 m: his body has 0.84 without feet and 0.96 with them.
+   - Seed 3, 20 degrees, uphill run: a fire below the box gets nothing from the feet at 1, 2 or 3 m, though the page says they help it.
+   - So "mostly nothing for his body, often a little for a fire" is as far as the numbers go.
+3. **The walk over the floors was measured uphill only.** Con 3 does not say so. Walking down over the steps is not tested.
+
+**Holds up:**
+- The uphill box has now been climbed and attacked on all three slopes: 25 of 25 floors, up the stair with W only, 0 errors logged.
+- On 10 degrees it is level, and he crosses the floor in 3 s.
+- The walk is logged as a measure and not as a check. The page lists the failed walks as a con, so nothing is hidden behind "passed".
+- The stills with the patrol off say so on the picture.
+
+**For the Lead, as before:** the two rules added without an order (the grid grows 4 m, joins within 8 m), and whether a bare 10 degree slope should stop 80 to 90 % of a wind that blows down it.
+
+**Not proved:** the attack with the crash patrol on (it waits for Coder 3), jumping over the steps, building by a person, the panel by mouse, and seed 2 beyond the flat-ground count.
+
+---
+
+## Older check
+
+# Check: WALLS-CW-2, the first wall starts the grid
+
+**PASS WITH NOTES.** The send-back point is fixed and tested, and the numbers on the page match the logs. The main note: the box the page would ship was never climbed or attacked.
+
+Checked at `a573faf8b` (coder4/walls-cw-1): the page, all 18 stills, the code, the gate, and the logs of the three building runs, the two-Plays run, the three old gates and the flat-ground probes. I did not run Unity.
+
+1. **The box "I would ship" was not tested in use.** The page picks the box begun uphill. In the gate that box has walls only: no floor, no stair, no attack. The stair, the floor and the attack all ran on the box begun **downhill** (`WallsWorldGate.cs`, section 5b starts after the attack). The page does not say this. Its table rows "Attack" do not name the box.
+2. **On 20 degrees the reason for the pick falls away.** "It is level, so the floor has no steps" is true at 10 degrees only. At 20 degrees that box is 1.44 m from highest to lowest. Con 4 says that it steps down, but the pick does not repeat it, and no biggest step is given for it.
+3. **"Its feet also stop wind" holds for a fire, hardly for him.** From 1 to 3 m the feet add nothing for his body, in all three runs and all three winds. The logs have these numbers. The table shows "no feet" for the fire only.
+4. **The three building runs used an older play branch.** They ran on a merge with `b3becce2b`, before Coder 3's step 3 (`8ca10b18a`). Only the two-Plays run used `8ca10b18a`. The page names no commit.
+5. **The flat-ground table leaves out the crash, where he lives.** By the new rule a 5 x 5 box fits at 17, 26 and 26 of 50 places there on seeds 1, 2 and 3 (`wp_1` to `wp_3.log`). At the sleeper it is 40, 46 and 46.
+6. **Walls are not saved.** The Lead's note on WALLS-CW-1 lists this as a con (park, add 121). I found no saving code for them on this branch, and the page does not say it.
+
+**The changed wind check: fair, but weak on one side.**
+- The reason is true. With the wind coming down the slope, the bare ground stops 78 to 96 % within 3 m, so 0.05 more is often not possible.
+- The change is stated openly in con 5, and all the measured numbers are on the page.
+- Below the box the new check asks for almost nothing: any gain from the feet over 0.005 passes. So for that wind, read the table and not the word "passed". At 20 degrees and 3 m the box adds nothing for a fire.
+- The two other winds have a real check: a quarter more at 1 m.
+
+**The changed two-Plays test: fair.** It only turns him to another side if the slab is refused. It still needs the slab set, 3 stones paid and the wall held next. The log of the failed run is gone, so I could not check its cause.
+
+**Holds up:**
+- B holds the wood wall at once, 3 sticks and no stone. The next wall joins without a new B. Old scenes keep the slab, and the three old gates pass.
+- 20 degrees on seed 3: 0 of 49 cells flat by the old rule, 16 of 16 walls, 25 of 25 floors, and he walks up the stair with W only.
+- First wall down after 16 to 17 s, first bite at 18 to 22 s. Every run logged 0 errors.
+- The forced states are written on `machines` and `snow_gone`. 55 of 55 and 77 of 77 are now with the right seeds.
+- It merges with the play branch without a conflict.
+
+**For the Lead:**
+- Two rules were added without an order, and the page says so: the grid grows 4 m round each wall, and a wall within 8 m joins the old rows. They are yours to keep or drop.
+- The game counts a bare 10 degree slope as stopping about 80 to 90 % of a wind that blows down it. This is the old shelter rule (`SnowRig.cs`, `Rays`), not Coder 4's work. It decides how much a wall is worth on a slope. Whether that is right for a realistic wind is not checked anywhere I found.
+
+**Not proved:** the attack with the crash patrol on (it waits for Coder 3), a raid while the sleeper wakes, building by a person, the panel by mouse, walking over stepped floors, and seed 2 beyond the flat-ground count.
+
+---
+
+## Older check
+
 # Check: WALLS-CW-1, building in the crash world
 
 **SEND BACK, for one thing: the first wall must start the grid.** The rest holds up, and the measured numbers match the logs.
