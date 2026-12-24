@@ -1,4 +1,25 @@
-# Check: ART-WRECK-FOOT-1, the snow edge closed
+# Check: ART-WRECK-FOOT-1, the snow foot after the second fix
+
+**PASS WITH NOTES.** Both faults are fixed in the exported files. One sentence on the page is a little too strong.
+
+Checked at `d3093ae70`: the page, the sheet, and the four snow files. I ran `check5.py` and `chk_edge.py` again in Blender, and wrote my own test for which way the solid snow faces.
+
+1. **"Every face looks up" is not exact.** In the four solid snow files 9 to 11 triangles of 856 still look down, about 0.3 m² in each. On even ground all of them lie under the ground, so nobody meets them there. I did not test them on the 40 real places.
+
+**Holds up:**
+- `check5.py` gives 0 of 40 places with a gap. `chk_edge.py` gives 0 of 40, and marks none of the 24 made grounds. My 15 degree case is closed.
+- The fault with the ramp was real. In the old 15 degree file 123 triangles of the solid snow looked down. Seen from above, that was 9% of its area. In the new file it is 0.04%.
+- The snow is 856 triangles.
+- The solid snow of the camp, the chute, the wing and the mast looks up everywhere, as Art says in the message. The page does not say this.
+- No small wreck file is in the game on any branch on the server.
+
+**Not proved:** walking on the snow in Unity. The page says so.
+
+---
+
+## Older check
+
+### Check: ART-WRECK-FOOT-1, the snow edge closed
 
 **PASS WITH NOTES.** The open edge is closed on all 40 real places. One made case is missing on the page, and it is the worse one.
 
