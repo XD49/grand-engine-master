@@ -19,6 +19,7 @@ namespace GE.Survival.Vehicle.EditorTools
     public static class EngineHeatGate
     {
         const string Out = "../reports/vehicle/veh2/";
+        const string OnlyRaiders = " All 24 machines are raiders (the game's own mix: 8 of 24)";
         const int Many = 24;
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>();
         static readonly StringBuilder log = new StringBuilder();
@@ -107,9 +108,11 @@ namespace GE.Survival.Vehicle.EditorTools
         static readonly Vector2 Spot = new Vector2(110f, 0f);
         static readonly Vector3 Goal = new Vector3(70f, 0f, -70f);
 
-        static IEnumerator Shot(string name, Vector3 from, Vector3 look)
+        static IEnumerator Shot(string name, Vector3 from, Vector3 look, string says)
         {
             if (play != 1) yield break;
+            var label = car.gameObject.AddComponent<BuildLabel>();
+            label.Says = says;
             var fc = rig.Host.Camera;
             var cam = fc.GetComponent<Camera>();
             fc.enabled = false;
@@ -118,6 +121,7 @@ namespace GE.Survival.Vehicle.EditorTools
             yield return null;
             ScreenCapture.CaptureScreenshot(Path.GetFullPath(Out + name + ".png"));
             yield return Frames(2);
+            Object.Destroy(label);
             fc.enabled = true;
         }
 
@@ -207,7 +211,7 @@ namespace GE.Survival.Vehicle.EditorTools
             yield return Test(off, 25f, 22f);
             Log($"engine off, 25 m away: {off}");
             Check(off.Came == 0 && off.Aimed == 0, "off and cold it draws nobody");
-            yield return Shot("1_engine_off", G(Spot.x - 9f, Spot.y + 9f) + Vector3.up * 6f, G(Spot.x + 4f, Spot.y - 2f));
+            yield return Shot("1_engine_off", G(Spot.x - 9f, Spot.y + 9f) + Vector3.up * 6f, G(Spot.x + 4f, Spot.y - 2f), "engine off." + OnlyRaiders);
 
             float tw = Time.time;
             engine.Switch(true);
@@ -225,7 +229,7 @@ namespace GE.Survival.Vehicle.EditorTools
                 // from here their own way passes it 37 m off, so some come within its distance by themselves
                 Check(r.Far <= engine.NoticeM + 0.5f, $"nobody is drawn from further than its distance ({r.Far:0.0} of {engine.NoticeM:0} m)");
                 Check(r.Inside == 0, "none stands inside the hull");
-                if (m == 25f) yield return Shot("2_engine_hot", G(Spot.x - 9f, Spot.y + 9f) + Vector3.up * 6f, G(Spot.x + 1f, Spot.y));
+                if (m == 25f) yield return Shot("2_engine_hot", G(Spot.x - 9f, Spot.y + 9f) + Vector3.up * 6f, G(Spot.x + 1f, Spot.y), "engine hot, they came from 25 m." + OnlyRaiders);
             }
             // switched off while they stand at it: it cools, and they leave
             {
@@ -265,7 +269,7 @@ namespace GE.Survival.Vehicle.EditorTools
                 for (int k = 0; k < rig.Count; k++) if (life.DrawnBy(k, engine)) behind = Mathf.Max(behind, FromHull(rig.Pos[k]));
                 Log($"it drives {end - z0:0} m in {Time.time - t1:0.0} s: {most} after it at most, {still} at the end, the furthest {behind:0} m behind; frames x bodies inside the hull {inside}");
                 Check(end - z0 > 15f && still >= Many / 2, "it drives with its engine on and they run after it");
-                yield return Shot("3_driving", G(Spot.x - 14f, end + 6f) + Vector3.up * 9f, G(Spot.x + 4f, end - 8f));
+                yield return Shot("3_driving", G(Spot.x - 14f, end + 6f) + Vector3.up * 9f, G(Spot.x + 4f, end - 8f), "driving, engine hot." + OnlyRaiders);
                 // off, W does nothing
                 car.Brake = true;
                 t1 = Time.time;
@@ -293,7 +297,7 @@ namespace GE.Survival.Vehicle.EditorTools
                 yield return Test(near, 11f, 12f, false);
                 Log($"a wood fire of {burning} burning pieces, 11 m away: {near}; pieces dragged off {near.Drags}");
                 Check(burning > 0 && near.Drags > 0, "burning wood still draws them and is dragged off, as before");
-                yield return Shot("4_wood_fire", G(Spot.x - 7f, Spot.y - 8f) + Vector3.up * 5f, G(Spot.x + 1f, Spot.y));
+                yield return Shot("4_wood_fire", G(Spot.x - 7f, Spot.y - 8f) + Vector3.up * 5f, G(Spot.x + 1f, Spot.y), "a small wood fire, 11 m from them." + OnlyRaiders);
                 Douse();
                 yield return Kindle();
                 var far = new Seen();

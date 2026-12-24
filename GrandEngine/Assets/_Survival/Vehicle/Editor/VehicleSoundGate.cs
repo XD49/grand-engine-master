@@ -103,10 +103,17 @@ namespace GE.Survival.Vehicle.EditorTools
                 m = heard.Count;
                 H.GoTo(H.Course.Lanes.Find(o => o.SlopeDeg == 15f && o.Loose == 0f));
                 Keys(1f, 0f);
-                yield return Listen(8f);
+                // two seconds on the slope itself: a fast one is over the top soon
+                float onHill = 0f;
+                for (float t = 0f; t < 12f && onHill < 2f; t += 0.25f)
+                {
+                    yield return Listen(0.25f);
+                    onHill = C.SlopeDeg > 12f ? onHill + 0.25f : 0f;
+                }
                 string hill = Level(m);
                 float hillPitch = S.Pitch, hillShare = C.Speed / H.Spec.topMs;
-                Want(C.SlopeDeg < 8f || hillPitch < Mathf.Lerp(VehicleSound.SlowPitch, VehicleSound.TopPitch, hillShare) - 0.05f, $"uphill it does not sound heavier (pitch {hillPitch:0.00})");
+                Want(onHill >= 2f, $"it was not on the slope for 2 s (slope now {C.SlopeDeg:0} deg)");
+                Want(hillPitch < Mathf.Lerp(VehicleSound.SlowPitch, VehicleSound.TopPitch, hillShare) - 0.05f, $"uphill it does not sound heavier (pitch {hillPitch:0.00})");
                 m = heard.Count;
                 H.GoTo(H.Course.Lanes[0]);
                 H.SetTow(true);

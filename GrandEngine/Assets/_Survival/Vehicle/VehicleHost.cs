@@ -96,6 +96,7 @@ namespace GE.Survival.Vehicle
             Camera.Target = Player;
             Camera.SnowTop = (x, z) => Ground.SurfaceHeight(x, z);
             Input = gameObject.AddComponent<WalkerInput>();
+            gameObject.AddComponent<BuildLabel>();
             Input.Walker = Player;
             Input.Cam = Camera;
             StartPoint = new Vector3(Course.Lanes[0].X + 3f, 0f, -10f);

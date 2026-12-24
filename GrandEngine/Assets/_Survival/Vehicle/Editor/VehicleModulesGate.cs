@@ -45,6 +45,8 @@ namespace GE.Survival.Vehicle.EditorTools
                 float plain = H.Engine.NoticeM;
                 Want(Mathf.Approximately(plain, H.Spec.noticeM), $"without a heater it is noticed from {plain:0} m");
                 H.Swap(0, "heater");
+                int had = H.Spec.slots;
+                Want(H.SetSlots(had + 1) && H.Spec.slots == had + 1 && H.SetSlots(had) && H.Spec.slots == had, "at home the number of slots does not change: " + H.Note);
 
                 // moving, at home
                 yield return In();
@@ -70,6 +72,8 @@ namespace GE.Survival.Vehicle.EditorTools
                         Want(M.In(0) == "heater" && M.In(1) == was, "the locked slot was changed");
                         Want(H.Note.Contains("only at home"), "the locked slot does not say why: " + H.Note);
                         Want(!H.Swap(0, ""), "away from home a module comes out");
+                        int slots = H.Spec.slots;
+                        Want(!H.SetSlots(0) && H.Spec.slots == slots && VehicleModules.Has(H.Spec, "heater"), "away from home fewer slots take a module out");
                         far = H.Note;
                     }
                 }

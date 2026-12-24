@@ -56,6 +56,18 @@ namespace GE.Survival.Vehicle
             Touch();
             return true;
         }
+        /// <summary>Changes how many slots it has, or says why not</summary>
+        public bool SetSlots(int n)
+        {
+            if (!Modules.Open(out var why))
+            {
+                Say(why);
+                return false;
+            }
+            Spec.slots = Mathf.Clamp(n, 0, VehicleModules.MostSlots);
+            Changed(true);
+            return true;
+        }
         void ModuleRows()
         {
             Title("Modules (changed only at home)");
@@ -63,8 +75,10 @@ namespace GE.Survival.Vehicle
             GUILayout.Label(why);
             GUILayout.BeginHorizontal();
             GUILayout.Label($"free slots: {Spec.slots}", GUILayout.Width(100f));
-            // how many slots it has is the test's choice, not his in the game
-            for (int k = 0; k <= VehicleModules.MostSlots; k++) if (GUILayout.Toggle(Spec.slots == k, k.ToString(), GUI.skin.button, GUILayout.Width(40f)) && Spec.slots != k) { Spec.slots = k; Changed(true); }
+            // how many slots it has is the test's choice, not his in the game; but fewer slots take a module out, so it is locked away from home too
+            GUI.enabled = open;
+            for (int k = 0; k <= VehicleModules.MostSlots; k++) if (GUILayout.Toggle(Spec.slots == k, k.ToString(), GUI.skin.button, GUILayout.Width(40f)) && Spec.slots != k) SetSlots(k);
+            GUI.enabled = true;
             GUILayout.EndHorizontal();
             for (int k = 0; k < Spec.slots; k++)
             {
