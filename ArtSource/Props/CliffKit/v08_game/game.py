@@ -3,7 +3,7 @@
 # Snow pieces carry no texture: uv 0 = (1, 1) and uv 1 x = bend, for the game's own snow shader (GE/Survival/GroundVertexLit), the same as the crash drifts of ART-BANK-1.
 import sys, os; H8 = os.path.dirname(os.path.abspath(__file__)); K0 = H8+"/.."; sys.path[:0] = [K0+"/v02", K0+"/v03_hand", K0+"/v04_ledge", K0+"/v05_way", K0+"/v06_top", K0+"/v07_read"]
 import bpy, bmesh, math, numpy as np; from mathutils import Vector as V
-import cliff2 as C, face as F, ledge as LG, top as TP; S0 = dict(C.KIT); import way7 as W; sm = F.sm; FBX = os.environ.get("OUTF", H8+"/fbx"); os.makedirs(FBX, exist_ok=True)
+import cliff2 as C, face as F, ledge as LG, top as TP; S0 = dict(C.KIT); import way7 as W; sys.path.insert(0, K0+"/../../Levels/CrashSite/v03_drifts"); from keep_snow import mark; sm = F.sm; FBX = os.environ.get("OUTF", H8+"/fbx"); os.makedirs(FBX, exist_ok=True)
 bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(); bpy.context.preferences.filepaths.save_version = 0
 RET = ("Shelf_",)                                                         # replaced pieces stay in their old folders
 SRC = [("v02/CliffSteep_v02.blend",), ("v04_ledge/CliffLedge_v04.blend",), ("v06_top/CliffTop_v06.blend",), ("v07_read/CliffRead_v07.blend",)]; ROCK = []
@@ -32,6 +32,7 @@ def finish(name, vs, FC, bd, bend=None, row=0, drop=.55):
     if sum(f.normal.z*f.calc_area() for f in b.faces) < 0: bmesh.ops.reverse_faces(b, faces=b.faces)
     b.to_mesh(me); b.free(); me.polygons.foreach_set("use_smooth", [True]*len(me.polygons)); u0, u1 = me.uv_layers.new(name="cover"), me.uv_layers.new(name="bend")
     for l in me.loops: u0.data[l.index].uv = (1, 1); u1.data[l.index].uv = (bd[l.vertex_index], 0)
+    me.update(); mark(me, -1, all="Skirt" in name)      # the ends stand on steep banks: all of a drift is marked
     m = bpy.data.materials.get("Snow_GroundShader") or bpy.data.materials.new("Snow_GroundShader"); m.diffuse_color = (.8, .82, .85, 1); me.materials.append(m)
     c = me.copy(); b = bmesh.new(); b.from_mesh(c); g = bmesh.ops.extrude_edge_only(b, edges=[e for e in b.edges if e.is_boundary]); bmesh.ops.translate(b, verts=[v for v in g["geom"] if isinstance(v, bmesh.types.BMVert)], vec=(0, 0, -drop))
     bmesh.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0); bmesh.ops.triangulate(b, faces=b.faces); bmesh.ops.recalc_face_normals(b, faces=b.faces)      # solid: the drawn snow, sides going down, a plain bottom

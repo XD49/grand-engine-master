@@ -63,7 +63,7 @@ Places to rest, counting only floor with 1.2 m of free room above it (`depth5.py
 | B, sloping | 13.0 to 14.2 m | 1.7 m | 5.1 m |
 | B, sloping | 16.3 to 17.2 m | 1.6 m | 3.2 m |
 
-- Way B also has a shelf at about 19.4 m that this table left out.
+- Way B also has a place at about 19.3 m that this table left out: 2.8 m wide, 1.5 m deep at most.
 - Those are the deepest spots. Typical depths of way A are 1.0, 1.5 and 1.9 m going up, so its first shelf is shallower than in ART-CLIFF-1b. Way B is shallower than those.
 - Nobody has tested if a shelf stops a fall, at any depth.
 
@@ -73,7 +73,7 @@ Places to rest, counting only floor with 1.2 m of free room above it (`depth5.py
 2. Keep one letter together: A1, A2, A3 straight above each other, each 8 m up and 2 m back. I did not test A mixed with B.
 3. Put Cone_A at the foot of A1 and Cone_B at the foot of B1, at the same place and height as the piece.
 4. Nothing may stand on A3 or B3.
-5. Let the ground behind the notch dip about 2 m over about 3.5 m width.
+5. Let the ground behind the notch dip about 2 m. The width of 3.5 m given here before is only halfway up. A: 2.2 m at the bottom, 5 m at the top, its middle 0.5 m left of the piece's middle, seen from the front. B: 2.5 m and 4.5 m, its middle 0.8 m right.
 6. Do not scale and do not mirror. Use a mesh collider that is not convex, on the cones too.
 
 ## Checked

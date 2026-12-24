@@ -2,7 +2,8 @@
 #   blender -b --factory-startup -P drifts.py       reads ../v02b_faces/CrashSite_v02.blend, writes CrashSite_v03.fbx (whole site), CrashDrifts_col.fbx (solid shapes) + CrashSite_v03.blend here
 # The game lays every BERM_ part on the ground: z here = height over the snow. It cuts faces with an edge over 2 m and that breaks smooth shading, so no edge here is over 1.9 m.
 # uv 0 = (1, 1): the snow shader draws full fresh snow. uv 1 x = bend: crest under 0 (catches light), steep lee face 0.25 (keeps the shader's bare rock off it).
-import bpy, bmesh, os, math, numpy as np; from mathutils import Vector as V
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from keep_snow import mark
+import bpy, bmesh, math, numpy as np; from mathutils import Vector as V
 H = os.path.dirname(os.path.abspath(__file__)); bpy.ops.wm.open_mainfile(filepath=H+"/../v02b_faces/CrashSite_v02.blend"); D = bpy.data.objects; SINK = .25; STAT = {}
 sm = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((np.asarray(x, float)-a)/(b-a), 0, 1))
 # nothing may be buried: the model's points and the game's own fires, bodies and cases (CrashWatchSettings.cs)
@@ -18,6 +19,7 @@ def put(name, vs, F, bend, col):
     if not col:
         a, c = me.uv_layers.new(name="cover"), me.uv_layers.new(name="bend")
         for l in me.loops: a.data[l.index].uv = (1, 1); c.data[l.index].uv = (bend[l.vertex_index], 0)
+        me.update(); mark(me, 1)
     me.materials.append(bpy.data.materials["M_dfe3e6"]); o = bpy.data.objects.new(name, me); (COL if col else bpy.data.collections["Geo"]).objects.link(o); return o
 def solid(name, vs, F, zb=-.6):                                        # closed: the top, a bottom under the snow, sides all round
     used = sorted({i for f in F for i in f}); k = {i: n for n, i in enumerate(used)}; vs = [vs[i] for i in used]; F = [tuple(k[i] for i in f) for f in F]; n = len(vs); E = {}

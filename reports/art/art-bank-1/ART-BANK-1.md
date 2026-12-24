@@ -2,6 +2,8 @@
 
 Sheet: `ART-BANK-1_sheet.png`. Models: `ArtSource/Levels/CrashSite/v03_drifts/`.
 
+**Changed after the Checker's note:** `CrashSite_v03.fbx` was exported again on 24 Dec. The shapes are the same. Only the marks in UV set 2 changed, because the first version left steep faces that could turn to rock. Take the new file.
+
 ## Cons and gaps
 1. Not seen in Unity. The pictures are Blender (Eevee), on flat ground.
 2. **A new model alone will not make them white.** The game paints the banks with a plain material, not with its snow. That is most of the grey. The coder must do steps 2 and 3 below.
@@ -17,16 +19,17 @@ Sheet: `ART-BANK-1_sheet.png`. Models: `ArtSource/Levels/CrashSite/v03_drifts/`.
 - Six new parts, two for each hull. The hold has two open ends, so it has one wedge at each. The nose and the tail have only one open end, so their second wedge closes the gap under the closed end.
 
 ## What he can still do
-- Walk in at all four open ends. The snow there is at most 0.5 m high, and at most 30 degrees steep. The high part leans on one wall.
-- Find everything. No drift covers a fire, a body, a log, the axe, the bench or a loot point. I tested the model's points and the places in `CrashWatchSettings.cs`. Around a fire the snow has sunk away.
+- Walk in at all four open ends. A part about 2.1 m wide has snow of 0.5 m or less, at most about 30 degrees steep. The opening is 4.4 m wide. On the rest the snow rises to 1.5-1.65 m against one wall.
+- Find everything. No drift covers a fire, a body, a log, the axe, the bench or a loot point. I tested the model's points and all fires, bodies, cases and the locker in `CrashWatchSettings.cs`. Around a fire the snow has sunk away.
 
 ## For Coder 3
 1. Replace `CrashSite_v02.fbx` in `Resources/CrashWatch/` with `CrashSite_v03.fbx`. Keep the old file name and the `.meta`. All other parts are the same. The wedges are named `BERM_Wedge_...`, so your code lays them on the ground like the banks.
 2. Give the `BERM_` parts the ground's own material (`GE/Survival/GroundVertexLit`), with the same `_SnowColor` as the ground.
-3. **Keep both UV sets when you lay a bank on the ground.** Today the new mesh gets only corners and triangles. Copy `uv` and `uv2` too. Set 1 tells the shader "full snow". Set 2 keeps it from painting the steep sides as bare rock.
+3. **Keep both UV sets when you lay a bank on the ground.** Today the new mesh gets only corners and triangles. Copy `uv` and `uv2` too. Set 1 tells the shader "full snow". Set 2 keeps it from painting the steep sides as bare rock. By the shader's rule no face is at risk now, even on ground 6 degrees steeper. Only Unity can prove it.
 4. Do not let a bank be cut into smaller faces. The cutting breaks the smooth shading. It starts at edges over 2 m, and my longest is 1.83 m, so it should not start.
 5. Solid shapes: `CrashDrifts_col.fbx`, one `COL_` part for each `BERM_` part, in the same place. Lay them on the ground in the same way. Do not draw them. If that is too much work, the drawn mesh works as a collider too.
 6. Look at: each hull end on seeds 1 to 3, the nose bank (walk up it from the west), and the hull shelter check, if the wedges are made solid.
+7. The game places three things itself: the small fire in the nose, his place beside it, and the wood pile. Check that the nose wedges do not cover them. I could not test those.
 
 ## Numbers
 | | Triangles |

@@ -41,8 +41,8 @@ Page: `ART-CLIFF-4_sheet.png`. For the board: `cliff_A_day_70deg.png`, `cliff_B_
 
 7. Any wall, top or ledge may stand beside any other in its row.
 8. **Two plain pieces on each side of a hand way in row 1.** Otherwise he steps from the cone onto a ledge.
-9. Never put two hand ways side by side.
-10. Keep one letter together: A1, A2, A3 straight above each other. The same for B.
+9. Never put two hand ways side by side. Nobody has tested that.
+10. Keep one letter together: A1, A2, A3 straight above each other. The same for B. The Checker found that mixing worked on the older way B. The new one is not tested mixed.
 11. Nothing stands on a row 3 piece.
 12. Use Ledge_4b only where the ground meets its foot. From about 0.9 m of snow he can get onto it. Where snow gets deep, use Ledge_6.
 
@@ -69,7 +69,7 @@ Page: `ART-CLIFF-4_sheet.png`. For the board: `cliff_A_day_70deg.png`, `cliff_B_
 25. Match the names: Top_A takes Cap_A, and so on to E. Top_End_L takes Cap_End_L. Hand_A3 takes Cap_Hand_A. Out_Row3 takes Cap_Out. Ledge_2 takes Cap_Plain.
 26. A drift goes at the same place and turn as the end piece it leans on, in every row.
 27. Lay each drift on the ground: add the ground's height to each point's height, as for the crash drifts of ART-BANK-1. Lay its `COL_` mesh the same way.
-28. Snow pieces have no picture. Give them the game's snow material, `GE/Survival/GroundVertexLit`. The two UV sets are filled for it, as in ART-BANK-1.
+28. Snow pieces have no picture. Give them the game's snow material, `GE/Survival/GroundVertexLit`. Keep both UV sets when you lay a piece on the ground. They are filled as in ART-BANK-1, so the steep sides should not turn to bare rock.
 
 **Solid shapes**
 
@@ -107,6 +107,7 @@ Page: `ART-CLIFF-4_sheet.png`. For the board: `cliff_A_day_70deg.png`, `cliff_B_
 | Sides of neighbouring rocks meet, solid shapes | worst gap 0.000 m |
 | Sides of neighbouring caps meet | worst gap 0.000 m |
 | Rock showing through a cap | none on straight and end pieces, up to 0.4% of the area on the two corners |
+| Snow faces the shader could turn to rock, by its own rule | none |
 | Solids closed and the right way out | all, except the two cones, which are open underneath |
 
 - "Any bare-hand way" was tested without snow lying at the foot, without drifts and without his jump.

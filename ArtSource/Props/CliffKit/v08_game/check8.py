@@ -1,7 +1,7 @@
 # reads the game FBX files back and tests their SOLID shapes. blender -b --factory-startup -P check8.py -- <out blend>
 # Writes a blend with the solids under the rocks' own names (the cap of a hand way joined to its top piece), so check2, check5 and check6 can run on what the game will really use.
 import bpy, bmesh, sys, os, glob, numpy as np; from mathutils import Vector as V; from mathutils.bvhtree import BVHTree
-H = os.path.dirname(os.path.abspath(__file__)); BAD = []; R = {}; bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete()
+H = os.path.dirname(os.path.abspath(__file__)); BAD = []; R = {}; sys.path.insert(0, H+"/../../../Levels/CrashSite/v03_drifts"); from keep_snow import risk; bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete()
 for f in sorted(glob.glob(os.environ.get("OUTF", H+"/fbx")+"/*.fbx")):
     n = os.path.basename(f)[:-4]; bpy.ops.object.select_all(action="DESELECT"); bpy.ops.import_scene.fbx(filepath=f); q = {o.name: o for o in bpy.context.selected_objects}
     if sorted(q) != sorted([n, "COL_"+n]): BAD.append((n, sorted(q))); continue
@@ -13,6 +13,7 @@ for f in sorted(glob.glob(os.environ.get("OUTF", H+"/fbx")+"/*.fbx")):
     e = max((o.data.vertices[k.vertices[0]].co-o.data.vertices[k.vertices[1]].co).length for k in o.data.edges)
     if snow and e > 1.95: BAD.append((n, "edge", round(e, 2)))
     if snow and any((l.uv-V((1, 1))).length > 1e-4 for l in o.data.uv_layers[0].data): BAD.append((n, "uv 0"))
+Q = {n: risk(o.data, 5, 15)[1] if "Skirt" in n else risk(o.data, 30, 40)[1] for n, (o, c) in R.items() if "Snow" in n}; w = max(Q.values()); print("ROCK RISK on snow, worst piece %.2f m2" % w); BAD += [("rock risk", w)] if w > .02 else []
 E = {}                                                                     # do the caps meet?
 for n, (o, c) in R.items():
     if "_Cap_" in n and "_In" not in n and "_Out" not in n:
