@@ -2,7 +2,7 @@
 
 **PASS WITH NOTES.** All eight faults of version 1 are repaired. The first card, `raid_01` to `raid_07`, has no fault left that I can see.
 
-Checked at `3554329ac`, with the clips on this PC (written 24 Dec 22:46 to 22:47). I looked at one frame of 58 clips: every sound's new or only clip, except the 19 vehicle clips, and the first four old raid clips. I measured all 76. I cannot hear them. Newest park note: add 164.
+Checked at `3554329ac`, with the clips on this PC (written 24 Dec 22:46 to 22:47). I looked at one frame of 42 clips: every sound's new or only clip, except the 19 vehicle clips, and the first four old raid clips. I measured all 76. I cannot hear them. Newest park note: add 164.
 
 ## Notes, none on the first card
 
