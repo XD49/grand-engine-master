@@ -132,6 +132,11 @@ def items(h):
     return [('stick', 50), ('kindling', 7), ('cobble', 5), ('coat', 1)]
 
 
+def weight(h, spare):
+    """SYS-CARRY-1's weights: the bar 71, 2 injectors, the magazines, then the pack"""
+    return round(71 + 2 + spare + 100 + 3.5 + 10 + 5 + h['powder'] * .5 + h['metal'] * 20 + h['cloth'] + h['reeds'] * .5)
+
+
 def flatpack(im, light, h):
     """things without a picture yet, put into the approved places"""
     for j, n in enumerate(('powder', 'metal', 'cloth', 'reeds')):
@@ -162,7 +167,9 @@ def scene(sel, light='day', have=HAVE, going=None, spare=3, glow=False, kind='pa
     w = world() if light == 'day' else dusk(world())
     if glow:
         w = edge(w, light)
+    K.kg_[0] = weight(have, spare)
     im = around(w, light, kind, spare, items(have))
+    K.kg_[0] = K.KG
     if kind == 'pack':
         flatpack(im, light, have)
         panel(im, sel, light, have, going)
@@ -171,7 +178,9 @@ def scene(sel, light='day', have=HAVE, going=None, spare=3, glow=False, kind='pa
 
 def small(light='day'):
     """the other way: the recipes on the pack's own ten columns, one more row on top of the approved panel"""
+    K.kg_[0] = weight(HAVE, 3)
     im = around(world(), light, 'pack', 3, items(HAVE))
+    K.kg_[0] = K.KG
     flatpack(im, light, HAVE)
     p = A3.PAD['pack_panel']
     c, a = A3.sprite('pack_panel')
