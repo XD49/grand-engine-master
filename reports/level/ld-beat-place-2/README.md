@@ -8,8 +8,8 @@ Counted with the game's 70 degree camera and Art's real sizes. **The glow of K17
 
 1. **"65 % in sight" is all round him.** In front of him only, it is 43 to 49 %.
 2. **If the glow does cut the fog, he sees more than 65 %:** 70 to 75 %. So look first whether K17 to K20 show from 150 m.
-3. **Long empty stretches stay.** On 1 km walks the longest is 14 to 16 minutes, on every seed. The middle one is about 3 minutes.
-4. **He will often see one kind twice.** That happens on 70 to 81 % of the 1 km walks, and on 4 to 34 % of the walks of 600 m from the crash. Two of one kind lie 375 m apart or more, but there are only 20 kinds.
+3. **Long empty stretches stay.** On my 1 km walks the longest is 14 to 16 minutes. On 800 other walks per seed the Checker found up to 17, 16 and 19 minutes on seeds 1, 2 and 3. The middle one is about 3 minutes.
+4. **He will often see one kind twice.** That happens on 68 to 81 % of the 1 km walks, and on 4 to 34 % of the walks of 600 m from the crash. Two of one kind lie 375 m apart or more, but there are only 20 kinds.
 5. **Things stand along the valleys.** They need ground up to 25°, so steep land stays empty. On seed 2 the land south-east of the crash has almost nothing.
 6. **Single walks differ a lot.** Of ten walks from the crash, one has less than 31 to 44 % and one more than 86 to 92 %.
 7. **"He notices it" is a guess:** 15 lines tall on a 1080 screen, with 40 % of its darkness left in my model of the day fog. The bright colours are not in the count, so he may notice more. This walk is the test of that.
@@ -17,7 +17,9 @@ Counted with the game's 70 degree camera and Art's real sizes. **The glow of K17
 
 ## The numbers
 
-I chose the places on one set of walks and counted them on another, 200 walks of each kind.
+I chose the places on one set of walks and counted them on another, 200 walks of each kind. The Checker's 800 new walks per seed give 61 to 66 % from the crash and 63 to 67 % on 1 km.
+
+**Seeds 1 and 3 are thinner near the crash:** within 650 m I kept only 80 % of the things. Otherwise he sees too much there and too little farther out.
 
 | | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|
@@ -43,7 +45,7 @@ Maps: [seed 1](places_seed1.png), [seed 2](places_seed2.png), [seed 3](places_se
 ## What is kept clear
 
 - 80 m round the crash, for today's crash and the new one of LD-CRASH-PLACE-1.
-- 70 m round every sleeper place, which holds the raid ground. The farther places of LD-SLEEPER-FAR-1 are **not** kept clear.
+- 70 m round every sleeper place, which holds the raid ground. The farther places of LD-SLEEPER-FAR-1 are **not** kept clear: 35 of 61, 15 of 28 and 23 of 41 on seeds 1, 2 and 3 have a thing within 70 m. This matters only when that list goes into the game.
 - 6 m from water and ice, 60 m from the west and south edge of the land.
 - Under K09 and K10, which are 7 m wide, the ground falls 1.3 m at most. Art allows 2 m.
 - Rocks, trees and wreck parts of the game are **not** checked. A thing may touch one.
