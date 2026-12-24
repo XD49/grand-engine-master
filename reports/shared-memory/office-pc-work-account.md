@@ -26,3 +26,6 @@ Related: [[approval-board]], [[team-agents-proposal]], [[lead-token-management]]
 
 
 **12-04:** the director handed every office dept except the Coder back to home (index office/lead 'reports/Office Lead - Handoff to home 2026-12-04.md'; Sound is on branch office-sound). The office now runs the Coder only, until 22:00 12-04 (brief 12).
+
+**2026-12-24 evening:** the director told the home Lead "Yes this is another computer to use. It is from my office". The Office Lead (bridge:session_01YRMHyd1CvgiyE8x6zm6Pbt, sessions: Office Lead + "GE coder and tester") then relayed his words there: "you always get full approval from dopamine factory.. I wont be at this computer the whole 2 weeks" (away until about 2027-01-07). This is the Office Lead's report of his words, not said to me directly. Office Lead's reading: it starts the home Lead's game briefs without asking him; holds permission/security settings, money, private details, permanent deletion; company-first, 40 % weekly token cap and no-GPU-without-OK stay.
+**How to apply:** use the office PC for unattended, non-urgent work (test runs first: OFFICE-GATES-1). Nobody is there to click or restart, so nothing urgent may depend on it. Ask the director himself before changing the GPU or token rules.
