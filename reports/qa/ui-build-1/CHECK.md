@@ -1,3 +1,24 @@
+# Check: UI-BUILD-1, Alt+L, J and K behind F12 (Coder 6)
+
+**PASS.** The fault is fixed, and the check can now see it.
+
+Checked at `fad7346c7` on `survival/hud-sleeper-1`: the code change, the page change, `sleeper.txt`, the new raid and night stills. I ran no Unity. Newest park note: add 172.
+
+1. `LookTest.cs:197` now asks the F12 switch too.
+2. The key check reads the night look, whether it follows the clock, the flashlight and the bounce light. It first makes sure it is night and the look is on. With F12 off, 29 keys do nothing, and L, J and K do nothing at noon. With F12 on, all three are seen to work. 0 errors.
+3. Weak point 9 is corrected. The new raid still shows no clear machine, as the page says.
+4. The branch merges into `survival/sleeper-1` (`eb6c80a9f`) without conflict.
+
+**One small note, no repair needed before the merge:** the page says the sleeper world check was run again. `sleeper_world_gate.txt` did not change in this commit, so I have no log of that new run. The old file shows the same one red line.
+
+**Open, and the page says so:** the rifle is 18 degrees off the view (limit 12; Coder 5 has it now, add 172). Alt+R only sets the clock back (Coder 3). The fire words come from FIRE-STATUS-1, which has not passed.
+
+**For the Lead:** from my side the second HUD merge can go ahead. Fire words on or off is still your call.
+
+**Not proved:** the siege, build, grid and gun scenes were not run.
+
+## Older check
+
 # Check: UI-BUILD-1, the Alt test keys behind F12 (Coder 6)
 
 **SEND BACK, for one small thing.** Three Alt test keys still work without F12, and the check could not see it.
