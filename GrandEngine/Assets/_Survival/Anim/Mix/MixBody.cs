@@ -751,7 +751,7 @@ namespace GE.Survival.AnimMix
             bool can = s.aimKeep > 0f && AimW > 0.99f && stowW <= 0f && relaxW <= 0f && reachT < 0f && HandsLayerW <= 0f && haveHandR && handR && chestB;
             if (!can) { aimKeepW = 0f; return; }
             var f = handR.rotation * s.gripRot * Vector3.forward; f.y = 0f; if (f.sqrMagnitude < 0.04f) return;
-            float err = Mathf.DeltaAngle(aimYaw, Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg); bool mv = State == "Move" || State == "CrouchMove";
+            float err = Mathf.DeltaAngle(aimYaw, Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg); bool mv = State == "Move" || State == "CrouchMove" || turnT >= 0f /* TURN-AIM: a turn step swings his chest too: the rifle went 15 to 18 deg off the view in it */;
             if (!mv && aimKeepW <= 0f && turnT < 0f) aimStandErr = Mathf.Clamp(Mathf.Lerp(aimStandErr, err, 1f - Mathf.Exp(-dt / 0.15f)), -10f, 10f);
             aimKeepW = Mathf.MoveTowards(aimKeepW, mv ? 1f : 0f, dt / 0.2f);
             float corr = Mathf.Clamp(aimStandErr - err, -35f, 35f) * Mathf.SmoothStep(0f, 1f, aimKeepW) * s.aimKeep;
