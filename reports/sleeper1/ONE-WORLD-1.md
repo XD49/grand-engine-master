@@ -193,3 +193,15 @@ Owed notes from the Checker's pass on the clothes merge:
 - 20:00 start, seed 1. He did not reach his place in the hull on his own feet: 26 m off after 90 s, about 0.09 m/s for 80 s near (1.5, -135.7). Cause not found yet. FORCED: placed at the hull.
 - After that he lived to the morning: fed 5 of 5 laths himself, lowest warmth 7, lowest health 35. FORCED: the probe shot the 3 patrol machines.
 - The start hour is a menu tick, noon by default until this gate passes.
+
+### Corrections to the walk gate series, after the Checker's pass (12-25)
+
+- The bot changed at aefe24ade: since then `CwProbeWalk.cs` always searches the wreck for matches, 12 s more. The Checker counted: before that edit 6 of 9 runs passed the carrying step, since then 1 of 13. So the series compares the game with a slower bot, not with the bot of the earlier green runs.
+- The Checker's count over the 20 runs with a log: with 2 fights while he fells the tree he reached the raid, 6 of 6. With 0 or 1 he died carrying wood, 14 of 14. Likely he now meets the patrol at another moment. Not proved: other game code changed too. One run with the match search off, same commit, is owed.
+- "Cold first, then the patrol" is NOT split by number. The play log has no health column. It rests on warmth 0 from about 280 s and on the cause line the game prints. Health by cause is being added.
+- The lines those claims rest on are pushed now: `reports/sleeper1/walk/series/log_lines.txt` (patrol lines, fights, the game's own words, compile count, exception kinds, warmth rows) and the ten play logs beside it (`*_playlog.csv`).
+- The patrol "following the whole 360 m" rests on: 0 fights on the way, "3 alive" at the sleeper, and the nearest machine 3.0 m off at the death. No line logs their path. Marked as read from those three, not seen.
+- Exceptions in the ten runs, read now: only the UIElements render lines (UIRenderDevice / RenderChainCommand), as in earlier runs.
+- e8fe272f2 is 6 deaths of 6, not 5 of 5: the 02:31 run on the clothes merge died at the same step.
+- The full log of the one 4488e786a run that passed this step is gone: the next run 1 wrote over `cw30_1_1.log`. Nobody can count its fights.
+- "No fire first": the Office's five day walks light the sleeper's fire first, and all five got home with the core (eb6c80a9f). The Lead has now said the gate's bot may do the same, and shoot the patrol inside 10 m, with the old bot kept behind a switch.
