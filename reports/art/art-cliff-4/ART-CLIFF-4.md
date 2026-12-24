@@ -3,6 +3,8 @@
 Page: `ART-CLIFF-4_sheet.png`. For the board: `cliff_A_day_70deg.png`, `cliff_B_day_70deg.png`, `cliff_night_70deg.png`.
 **Take everything from one folder: `ArtSource/Props/CliffKit/v08_game/`.** `fbx/` holds 44 pieces and `tex/` holds 7 pictures. I wrote nothing into Unity.
 
+**Changed by ART-CLIFF-4b on 24 Dec:** way B has a third level rest, and both hand ways have calmer paint. Take the new `Cliff_Hand_` files and the new `CliffRest_` pictures. The old `CliffRead_` pictures are gone. See `reports/art/art-cliff-4b/`.
+
 ## Cons and gaps first
 
 1. Nothing has run in Unity. All pictures are Blender.

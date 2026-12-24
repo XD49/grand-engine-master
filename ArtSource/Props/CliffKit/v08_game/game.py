@@ -1,14 +1,14 @@
 # ART-CLIFF-4: the cliff kit ready for the game. blender -b --factory-startup -P game.py
-# Reads the finished pieces (v02, v04, v06, v07), writes one FBX for each into fbx/ with its solid shape as COL_<name>, plus new snow pieces: a cap for every top piece and a skirt for each end.
+# Reads the finished pieces (v02, v04, v06, v09), writes one FBX for each into fbx/ with its solid shape as COL_<name>, plus new snow pieces: a cap for every top piece and a skirt for each end.
 # Snow pieces carry no texture: uv 0 = (1, 1) and uv 1 x = bend, for the game's own snow shader (GE/Survival/GroundVertexLit), the same as the crash drifts of ART-BANK-1.
-import sys, os; H8 = os.path.dirname(os.path.abspath(__file__)); K0 = H8+"/.."; sys.path[:0] = [K0+"/v02", K0+"/v03_hand", K0+"/v04_ledge", K0+"/v05_way", K0+"/v06_top", K0+"/v07_read"]
+import sys, os; H8 = os.path.dirname(os.path.abspath(__file__)); K0 = H8+"/.."; sys.path[:0] = [K0+"/v02", K0+"/v03_hand", K0+"/v04_ledge", K0+"/v05_way", K0+"/v06_top", K0+"/v07_read", K0+"/v09_rest"]
 import bpy, bmesh, math, numpy as np; from mathutils import Vector as V
-import cliff2 as C, face as F, ledge as LG, top as TP; S0 = dict(C.KIT); import way7 as W; sys.path.insert(0, K0+"/../../Levels/CrashSite/v03_drifts"); from keep_snow import mark; sm = F.sm; FBX = os.environ.get("OUTF", H8+"/fbx"); os.makedirs(FBX, exist_ok=True)
+import cliff2 as C, face as F, ledge as LG, top as TP; S0 = dict(C.KIT); import way9 as W; sys.path.insert(0, K0+"/../../Levels/CrashSite/v03_drifts"); from keep_snow import mark; sm = F.sm; FBX = os.environ.get("OUTF", H8+"/fbx"); os.makedirs(FBX, exist_ok=True)
 bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(); bpy.context.preferences.filepaths.save_version = 0
 RET = ("Shelf_",)                                                         # replaced pieces stay in their old folders
-SRC = [("v02/CliffSteep_v02.blend",), ("v04_ledge/CliffLedge_v04.blend",), ("v06_top/CliffTop_v06.blend",), ("v07_read/CliffRead_v07.blend",)]; ROCK = []
+SRC = [("v02/CliffSteep_v02.blend",), ("v04_ledge/CliffLedge_v04.blend",), ("v06_top/CliffTop_v06.blend",), ("v09_rest/CliffRest_v09.blend",)]; ROCK = []
 for (f,) in SRC:
-    with bpy.data.libraries.load(os.environ.get("WAY") if "v07" in f and "WAY" in os.environ else K0+"/"+f) as (s, d): d.objects = [n for n in s.objects if not any(q in n for q in RET)]
+    with bpy.data.libraries.load(os.environ.get("WAY") if "v09" in f and "WAY" in os.environ else K0+"/"+f) as (s, d): d.objects = [n for n in s.objects if not any(q in n for q in RET)]
     for o in d.objects: bpy.context.scene.collection.objects.link(o); ROCK.append(o)
 def noise(x, y): return .5*np.sin(1.3*x+.8*y+1)+.3*np.sin(2.7*x-1.9*y+2)+.2*np.sin(4.3*x+3.1*y)
 #        t = metres back from the rock's edge, u = height over the snow's own level there, b = bend
