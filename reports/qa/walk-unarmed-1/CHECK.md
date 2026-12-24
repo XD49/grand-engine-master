@@ -1,3 +1,25 @@
+# Check: WALK-UNARMED-1, the crash-world proof and the crouch speed
+
+**PASS.** Both orders of the Lead are met, and every number on the page is in the gate's own lines.
+
+Checked at `ea3c65c75` (`survival/walk-unarmed-1`), 24 Dec 2026. Replaces the check at `ef5d6083d`.
+
+1. **The crouch speed is protected by code, not by a run.** `MixImport.cs` no longer writes `crouchSpeed`, and the asset reads 1.948. No import was run afterwards to show it stays. The page says so.
+2. **The proof is flat ground, forward only.** Sideways, backward, sprint, crouch, slopes, deep snow and wood in the arms were not run in the crash world. The page says so.
+
+Holds up:
+- The gate used real keys in the sleeper scene and passed with 0 errors.
+- Unarmed, the body stays square: +3.5 to +5.8 degrees standing, about +4.7 on average walking, about +3.8 running. Armed it is +38.8 to +40.7, as before.
+- The same key brings the rifle back.
+- The eight crash-world stills show it from behind and from the side, with the rifle on his back.
+- It merges with `survival/sleeper-1` at `70c76666c` without a text clash.
+
+For the Lead: ready for Coder 3 to merge on your word.
+
+Not proved: the two notes above. No gate has run on the merged result.
+
+## Older check
+
 # Check: WALK-UNARMED-1, the walk with the rifle on his back
 
 **Update at `ef5d6083d`: PASS WITH NOTES.** All four repairs are on the page. The new table of sideways and backward steps matches the gate file.
