@@ -1,0 +1,47 @@
+UP, one minute there, and back with warmth left. slope 1 in 10 / 4 / 2, calm (windy 2 m/s)
+coat     20 (5)  25 (15)  35 (25)
+made     40 (30)  50 (40)  60 (45)
+torn     55 (40)  70 (55)  80 (70)
+suit     100 (95)  125 (110)  145 (125)
+cape25   45 (35)  60 (45)  75 (50)
+cape3    50 (40)  75 (50)  95 (55)
+MINUTES until his warmth is empty / until he is dead, standing there, calm day
+   0 m  coat 5.3/8.9  made 22.5/23.4  torn 23.2/24.2  suit 23.2/24.3
+  20 m  coat 3.8/6.4  made 13.4/20.9  torn 22.9/23.9  suit 22.9/23.9
+  30 m  coat 1.9/3.2  made 8.9/14.9  torn 22.8/23.8  suit 22.8/23.8
+  40 m  coat 1.6/2.8  made 4.0/6.7  torn 16.4/21.7  suit 22.6/23.6
+  50 m  coat 1.4/2.4  made 2.1/3.5  torn 3.4/5.7  suit 22.5/23.4
+  60 m  coat 1.4/2.2  made 1.9/3.1  torn 2.9/4.8  suit 21.2/22.3
+  75 m  coat 1.2/2.0  made 1.6/2.7  torn 2.3/3.8  suit 10.7/17.8
+  80 m  coat 1.2/2.0  made 1.5/2.5  torn 2.1/3.6  suit 8.9/14.9
+  90 m  coat 1.1/1.9  made 1.4/2.4  torn 1.9/3.2  suit 6.7/11.2
+ 100 m  coat 1.1/1.8  made 1.3/2.2  torn 1.8/3.0  suit 5.3/8.9
+ 110 m  coat 1.0/1.7  made 1.2/2.1  torn 1.6/2.7  suit 4.5/7.5
+== OLD PLACE (LD-TRIP-UP-1) 40 seeds
+  seed 1 wreck 81 m | home first there at 16.0 min, warmth 87, health 100 | windy there at 16.0 min, warmth 86, health 100 | 30% slower there at 22.0 min, warmth 17, health 100 | straight on, torn DEAD at 9.8 min, warmth 0, health 0
+  seed 2 wreck 89 m | home first there at 18.0 min, warmth 80, health 100 | windy there at 18.0 min, warmth 79, health 100 | 30% slower DEAD at 23.3 min, warmth 0, health 0 | straight on, torn DEAD at 10.8 min, warmth 0, health 0
+  seed 3 wreck 105 m | home first there at 18.1 min, warmth 60, health 100 | windy there at 18.1 min, warmth 51, health 100 | 30% slower DEAD at 23.1 min, warmth 0, health 0 | straight on, torn DEAD at 10.9 min, warmth 0, health 0
+  calm: home first dies on [] | there after dark, or dead 4 | after dark [19, 24, 32, 38] | torn straight on alive 3 | extra min [1.0, 3.1, 9.3]
+  windy: home first dies on [10, 22, 39] | there after dark, or dead 7 | after dark [19, 24, 32, 38] | torn straight on alive 0 | extra min [1.0, 3.9, 9.3]
+  10% slower: home first dies on [24, 32, 38] | there after dark, or dead 7 | after dark [6, 14, 19, 26] | torn straight on alive 1 | extra min [1.0, 2.5, 9.0]
+  20% slower: home first dies on [19, 24, 26, 32, 38] | there after dark, or dead 22 | after dark [2, 3, 4, 6, 8, 10, 14, 17, 20, 21, 22, 23, 25, 28, 30, 35, 37] | torn straight on alive 1 | extra min [1.0, 3.1, 10.0]
+  30% slower: home first dies on [2, 3, 6, 8, 14, 17, 19, 20, 21, 22, 24, 25, 26, 28, 30, 32, 37, 38] | there after dark, or dead 40 | after dark [1, 4, 5, 7, 9, 10, 11, 12, 13, 15, 16, 18, 23, 27, 29, 31, 33, 34, 35, 36, 39, 40] | torn straight on alive 0 | extra min [1.0, 4.0, 10.0]
+== NEAR THE PILOT (LD-WRECK-SEEN-1) 40 seeds
+  my even slope against LD, straight on, whole suit: (seed, mine, LD) [(1, 36, 92), (2, 34, 35), (3, 52, 62)]
+  seed 1 wreck 81 m | home first there at 16.0 min, warmth 87, health 100 | windy there at 16.0 min, warmth 86, health 100 | 30% slower there at 22.0 min, warmth 17, health 100 | straight on, torn DEAD at 9.8 min, warmth 0, health 0
+  seed 2 wreck 83 m | home first there at 19.2 min, warmth 82, health 100 | windy there at 19.2 min, warmth 81, health 100 | 30% slower DEAD at 23.5 min, warmth 0, health 0 | straight on, torn there at 9.1 min, warmth 0, health 16
+  seed 3 wreck 94 m | home first there at 20.0 min, warmth 64, health 100 | windy there at 20.0 min, warmth 59, health 100 | 30% slower DEAD at 23.4 min, warmth 0, health 0 | straight on, torn DEAD at 10.4 min, warmth 0, health 0
+  calm: home first dies on [] | there after dark, or dead 5 | after dark [19, 24, 31, 32, 38] | torn straight on alive 10 | extra min [1.0, 8.5, 10.1]
+  windy: home first dies on [10, 22, 39] | there after dark, or dead 8 | after dark [19, 24, 31, 32, 38] | torn straight on alive 0 | extra min [1.0, 8.3, 10.1]
+  10% slower: home first dies on [32, 38] | there after dark, or dead 20 | after dark [2, 3, 4, 6, 11, 13, 14, 17, 19, 20, 24, 26, 29, 31, 35, 36, 39, 40] | torn straight on alive 4 | extra min [1.0, 9.3, 11.1]
+  20% slower: home first dies on [2, 3, 4, 13, 19, 20, 24, 26, 29, 31, 32, 36, 38, 39, 40] | there after dark, or dead 31 | after dark [6, 7, 8, 10, 11, 14, 17, 21, 22, 23, 25, 28, 30, 34, 35, 37] | torn straight on alive 1 | extra min [1.0, 9.0, 11.1]
+  30% slower: home first dies on [2, 3, 4, 6, 7, 8, 10, 11, 13, 14, 17, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40] | there after dark, or dead 40 | after dark [1, 5, 9, 12, 15, 16, 18, 27, 33] | torn straight on alive 0 | extra min [1.0, 6.8, 10.2]
+== THE NEXT MORNING: home to the wreck in the mended suit, 3 minutes there with no fire, and home
+  old place one way min, lowest/middle/highest 4.6 6.4 11.3
+    calm: dies on the way up 0 | dies on the way home 4 | minutes in all, seeds 1-3 [15.0, 15.4, 18.0] | home before dark and alive 34 | seeds 1-3 warmth there [87, 80, 60]
+    windy: dies on the way up 0 | dies on the way home 6 | minutes in all, seeds 1-3 [15.0, 15.4, 11.8] | home before dark and alive 32 | seeds 1-3 warmth there [86, 79, 51]
+    30% slower: dies on the way up 0 | dies on the way home 12 | minutes in all, seeds 1-3 [20.1, 20.7, 16.9] | home before dark and alive 16 | seeds 1-3 warmth there [81, 72, 42]
+  near the pilot one way min, lowest/middle/highest 4.7 8.1 11.1
+    calm: dies on the way up 0 | dies on the way home 4 | minutes in all, seeds 1-3 [15.0, 17.8, 21.8] | home before dark and alive 25 | seeds 1-3 warmth there [87, 82, 64]
+    windy: dies on the way up 0 | dies on the way home 12 | minutes in all, seeds 1-3 [15.0, 17.8, 21.8] | home before dark and alive 21 | seeds 1-3 warmth there [86, 81, 59]
+    30% slower: dies on the way up 0 | dies on the way home 30 | minutes in all, seeds 1-3 [20.1, 22.7, 21.1] | home before dark and alive 7 | seeds 1-3 warmth there [81, 74, 48]

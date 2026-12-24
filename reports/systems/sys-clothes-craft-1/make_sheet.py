@@ -10,7 +10,7 @@ def man(x,y,c,torn=False,patch=False,legs=True):
 def cloth(x,y,n):
     for i in range(n): G([(x+i*16,y+i*12),(x+52+i*16,y+5+i*12),(x+46+i*16,y+36+i*12),(x+4+i*16,y+30+i*12)],(168-14*i,156-14*i,132-12*i))
 T(40,26,"Warm clothes: found or made",50,INK,True); y=P(40,96,"Tier 1. Counted, not played. It does not change the first sleeper play.",28,1000,DIM)+16
-bad=("It adds a walk home to the trip up: about 3 minutes.","On 4 of 40 worlds he then comes to the wreck after dark.","He may not notice that the suit is torn.","It is still only two made pieces.")
+bad=("All in one day is a trap: a slow player dies on 18 of 40 worlds.","So the first trip takes one more day.","The walks are a rough sum. The Level Designer must count them.","He may not notice that the suit is torn.","It is still only two made pieces.")
 R(30,y,1050,y+62+len(bad)*44+14,TILE); T(56,y+12,"Weak points",30,RED,True); y+=62
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+8
 y+=44; H1("One rule: found is half, the bench makes it whole")
@@ -29,7 +29,10 @@ L([(X(80),hy(80)),(X(110),hy(110))],14,WARM); T(X(80)+50,hy(80)-24,"Small wreck"
 R(60,hy(0)-26,150,hy(0)-2,(92,100,108),10); T(160,hy(0)-34,"Crash",25,BLK,True)
 y=top+HH+36; H1("The prices")
 for a,b in (("Warm clothes","The coat + 3 cloth. No coat: 6 cloth"),("Mended suit","The torn suit + 3 cloth. No suit: 12 cloth")): R(30,y,1050,y+62,TILE); T(56,y+13,a,29,INK,True); T(330,y+14,b,28,DIM); y+=70
+y+=8
+H1("The trip")
+for a,b in (("Day 1","The pilot, home, mend the suit at the bench"),("Day 2","Up to the wreck, in the light. Alive on all 40 worlds"),("Then","Fast: home before dark. Slow: the night there, by a fire")): R(30,y,1050,y+62,TILE); T(56,y+13,a,29,WARM,True); T(200,y+14,b,28,INK); y+=70
 y=P(40,y+6,"After a death he loses what he wears. Then cloth alone is the way back.",27,1000,DIM)+36
-H1("To decide"); y=P(40,y,"Is the pilot's suit torn, so that he must mend it at the bench before it opens the high ground?",29,1000,INK,True)+4; y=P(74,y,"My pick: yes. Then the ticket to the high ground is something he made. Other choice: the suit is whole, the trip stays as it is, and the warm clothes are the only made piece.",28,940,WARM)
+H1("To decide"); y=P(40,y,"Is the pilot's suit torn, so that he must mend it at the bench before it opens the high ground?",29,1000,INK,True)+4; y=P(74,y,"My pick: yes. Then the ticket to the high ground is something he made. It costs one more day, and the parachute gives the cloth, which is new. Other choice: the suit is whole, the trip stays as it is, and the warm clothes are the only made piece.",28,940,WARM)
 y+=10; y=P(40,y,"Guesses: the 3 and 12 cloth, the +9, the tear. The walk uses an even slope.",26,1000,DIM)
 im=im.crop((0,0,im.width,int(y+26)*S)).resize((1080,int(y+26)),Image.LANCZOS); im.save("SYS-CLOTHES-CRAFT-1_sheet.png"); print(im.size)

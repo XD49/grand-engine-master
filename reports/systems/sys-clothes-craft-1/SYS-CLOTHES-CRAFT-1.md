@@ -1,6 +1,7 @@
 # SYS-CLOTHES-CRAFT-1: which warm clothes he finds, and which he makes
 
-Systems, 24 Dec 2026. Sheet: `SYS-CLOTHES-CRAFT-1_sheet.png`. Sums: `sums.py`, `sums_out.txt`.
+Systems, 24 Dec 2026. Sheet: `SYS-CLOTHES-CRAFT-1_sheet.png`. Sums: `sums.py`, `near.py`, each with its `_out.txt`.
+**Version 2, after the Checker's notes. The danger was told too mildly, and my advice changes: he should go to the wreck the next morning, not on the same day.**
 **Counted, not played. Tier 1 only. Nothing here changes the first sleeper play.** Heights are metres above the crash.
 
 The director's note: "The progression should still consider crafting too. So not all cloths are given but many some are crafts".
@@ -11,13 +12,14 @@ The director's note: "The progression should still consider crafting too. So not
 
 ## Weak points first
 
-1. **It adds a walk home to the approved trip up.** Pilot, home, then the wreck takes 1 to 9.3 minutes longer, 3.1 on a middle seed. On seeds 1 to 3 it is 4.7, 1.8 and 5.2.
-2. **It makes the day tight.** He still gets to the wreck before dark on 36 of 40 seeds. On 19, 24, 32 and 38 he does not. If he walks 30% slower, he is too late on all 40, and must go the next morning.
-3. **A player can miss that the suit is torn.** If he goes straight on, it should fail him on the way. The game must show the tear on the suit, and say it in words.
-4. **I could not count that straight walk well.** I have only the two ends of each way, not the ground between. The Level Designer must count it.
-5. **Both made pieces cost only cloth.** That is simple, but the second time is no new kind of work.
-6. **Who searches many soldiers can make a suit without the pilot.** I let him, but see the rule in the price table.
-7. **It is still only two made pieces in tier 1.** The rest of this page says why not three.
+1. **On the same day it is a trap.** Pilot, home, then the wreck works only for a fast player. If he walks 30% slower, he dies before the wreck on 18 of 40 seeds, also on seeds 2 and 3. On the other 22 he comes after dark. On a windy day he dies on 3 of 40 even at full speed.
+2. **It pulls against LD-WRECK-SEEN-1.** That page puts the wreck near the pilot, so farther from home. The walk home then costs 8.5 minutes more on a middle seed, not 3.1. A player only 20% slower dies on 15 of 40.
+3. **So the first trip gets one more day.** Day one: the pilot, home, the bench. Day two: the wreck. See "The trip" below.
+4. **All these walks use an even slope, and that sum failed its test.** On the straight way it gives 36, 0 and 28 warmth on seeds 1 to 3. The Level Designer has 92, 81 and 76 on the real ground. So every number on this page about a walk to the wreck can be far off. The Level Designer must count it before a card goes up.
+5. **A player can miss that the suit is torn.** If he goes straight on, it should fail him on the way. The game must show the tear on the suit, and say it in words.
+6. **Both made pieces cost only cloth.** That is simple, but the second time is no new kind of work.
+7. **Who searches many soldiers can make a suit without the pilot.** I let him, but see the rule in the price table.
+8. **It is still only two made pieces in tier 1.** The rest of this page says why not three.
 
 ## The pieces
 
@@ -61,7 +63,29 @@ The heights are for a slope of 1 in 4, a calm day, one minute there, no fire. On
 - **On a steep way (1 in 2) the torn suit gets to 80 m and back.** There the wreck must stand at 100 m or more, as SYS-COLD-GATE-1 already says.
 - **What a whole suit is worth at 80 m:** he stays warm 8.9 minutes, not 2.1.
 
-**The walk home also helps him.** He starts the second way warm. On seeds 1 to 3 he comes to the wreck at minute 16, 18 and 18.1 of the 20 minutes of light, with 87, 80 and 60 warmth. On all 40 seeds he gets there alive on a calm day, and on 37 on a windy one. This takes an even slope from the crash to the wreck. The real ground differs.
+## The trip: the wreck on the next morning
+
+He starts warm at 07:00 in the mended suit, walks up, stays 3 minutes and walks home. No fire.
+
+| Of 40 seeds | Wreck where it is today | Wreck near the pilot |
+|---|---|---|
+| One way from home, middle seed | 6.4 min | 8.1 min |
+| **He dies on the way up** | **0** | **0** |
+| He dies on the way up, 30% slower | 0 | 0 |
+| Up and home before dark | 34 | 25 |
+| Up and home before dark, 30% slower | 16 | 7 |
+| He dies on the way home, if he does not stay | 4 | 4 |
+| The same, 30% slower | 12 | 30 |
+
+- **The way up is safe with both places, also for a slow player.** That is why the next morning is my advice.
+- **The night in the wreck stays in the game.** A slow player cannot come home the same day, so he needs the wood and the fire there. A fast one can skip it.
+- **It fits the nearer wreck too:** he sees the wreck from the pilot, cannot live up there yet, goes home and mends the suit. Then he comes back for it.
+- **The con:** the first trip is one day longer than the approved two days, if he also stays the night.
+- **The game must hold him back on day one.** If he comes home in the afternoon and leaves again at once, he can die. The light and the cold tell him, but no rule stops him.
+
+**On the same day,** at full speed on a calm day, he reaches the wreck alive on all 40 seeds, after dark on 4 (5 with the nearer wreck). Seeds 1 to 3: minute 16, 18 and 18.1 of the 20 minutes of light, with 87, 80 and 60 warmth. By the same weak sum as in weak point 4.
+
+**Straight on in the torn suit** he dies on 37 of 40 seeds, on 30 with the nearer wreck. The same weak sum again. So he must see the tear before he goes.
 
 ## Why not more pieces
 
@@ -78,12 +102,14 @@ The heights are for a slope of 1 in 4, a calm day, one minute there, no fire. On
 
 ## For the others, only if it is approved
 
-- **Level Designer:** the trip with the walk home, the torn suit straight on, and the parachute at 25 to 45 m.
+- **Level Designer:** the walk from home to the wreck on the real ground, for both places of the wreck, the torn suit straight on, and the parachute at 25 to 45 m.
 - **Art:** a tear on the approved suit, and the same suit mended.
 - **SYS-FINDS-2:** he comes to the wreck later, so the wood must be counted again.
 
 ## One question for the director
 
 **Is the pilot's suit torn, so that he must mend it at the bench before it opens the high ground?**
-- **Yes (my pick).** Then the ticket to the high ground is something he made. The price is a walk home of about 3 minutes.
+- **Yes (my pick).** Then the ticket to the high ground is something he made. The price is one more day: pilot and bench first, the wreck the next morning. It also makes the parachute give 3 cloth, which is new.
 - **No, the suit is whole.** The trip stays as approved. Then the warm clothes are the only made piece in tier 1.
+
+**This card should wait until the Level Designer has counted the walk from home.**
