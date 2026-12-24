@@ -1,3 +1,15 @@
+# Check: RAID-LIGHT-1, the page fixes for the equal-start pair (Coder 2)
+
+**PASS WITH NOTES.** All three notes are on the page. One new sentence compares two different kinds of speed.
+
+Checked at `1d209a73c` (`survival/raidlight-1`): the page only; nothing else changed. I ran no Unity.
+
+1. **"Slower than the machines (2.0 to 2.35 m/s), so they catch him" is not shown.** His 1.5 m/s is measured, with snow and slope in it. The range 2.0 to 2.35 has no log line; it looks like the machines' speed before snow and slope. The code slows them too: by the snow share (`SwarmRig.cs:491`, the same rule as his, so about x0.75 in 0.20 m of snow) and uphill (`:571`). That gives about 1.5 to 1.8 m/s on flat snow, before any slope. The page should call the range their speed without snow, or leave out "so they catch him". No run measured their real speed.
+
+**Closed:** his speed is in the table, with the slope of each log (14, and 14 to 17 degrees). The drop in "held by others (the cold)" and the 8 hits against 7 bites are named as not looked into.
+
+## Older check
+
 # Check: RAID-LIGHT-1, the pair with an equal start (Coder 2)
 
 **PASS WITH NOTES.** The start is equal where it matters, the numbers match both logs, and the page draws no more from one pair than it can.
