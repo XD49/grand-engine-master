@@ -1,4 +1,4 @@
-# blender -b --factory-startup -P lumps.py -- [name ...]      ART-CLIFF-REAL-2: ten lumps for a whole valley side. The rock is made by ../v01/crag.py (beds, cracks, fallen blocks), nothing in its look is changed.
+# blender -b --factory-startup -P lumps.py -- [name ...]      ART-CLIFF-REAL-2: eight lumps for a whole valley side. The rock is made by ../v01/crag.py (beds, cracks, fallen blocks), nothing in its look is changed.
 # New here: every lump is made for a hill of 48 degrees, not for a gentle one. Its foot goes 4 m under the snow in front, its back runs into the hill, and it is open underneath.   Metres, Z up, looks to -Y, pivot on the hill's surface at the middle of its foot
 import sys, os, math, bpy, random, numpy as np; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H+"/../v01"); import crag; from mathutils import Vector as V
 SL = math.tan(math.radians(48)); crag.ground = lambda x, y: np.asarray(y, float)*SL+0*np.asarray(x, float)

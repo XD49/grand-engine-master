@@ -14,7 +14,7 @@
 4. **Much of the rock is equally dark and equally broken.** From 150 m the eye finds few large calm faces. Snow dust helps a little.
 5. **The row of small rocks under the foot looks scattered by hand,** best seen in the first picture.
 6. **From above the lumps lie in rows, like scales.** From the ground I do not see it.
-7. **Some ledges lie behind other blocks.** He does not see the find from below at place 1 or 4.
+7. **Some ledges lie behind other blocks.** At places 1 and 4 I found no open spot close by from which to show the ledge, so there is no close picture of them. I did not test what he sees from the valley floor.
 8. **The climbing check is on paper only.** It looks for ledges and for free air over him. It does not test whether the game's climbing finds a hold. My earlier test of this kind was wrong in the game.
 9. **Not checked:** anything in Unity, the speed, the other seeds, and whether this land is the same as in the running game.
 
