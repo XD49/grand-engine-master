@@ -1,8 +1,8 @@
 # ART-CLIFF-7: walls that turn 15 degrees
 
-Two new wall columns are ready: one turns away from the player (Out), one turns towards the player (In). Each has three rows, a snow cap, solid shapes and `_Far` pieces. They meet every other piece at 0.000 m.
+Two new wall columns are ready: one turns away from the player (Out), one turns towards the player (In). Each has three rows, a snow cap, solid shapes and `_Far` pieces. The near pieces meet every other piece at 0.000 m.
 
-**Changed on approved pieces:** nothing. **A fault found in an older piece:** see the end of this page.
+**Changed on approved pieces:** nothing. **A fault found in an older piece:** fixed in ART-CLIFF-9.
 
 ![sheet](ART-CLIFF-7_sheet.png)
 
@@ -12,14 +12,14 @@ Two new wall columns are ready: one turns away from the player (Out), one turns 
 
 1. **They carry the same rock as the straight walls.** I bent finished walls, so no new picture is needed. Out uses C, A and Top_D; In uses B, C and Top_E. Do not put the same letter right beside or above them.
 2. **There is one look for each way.** In a long bow made only of 15 degree pieces the repeat will show. One more look needs no new picture.
-3. **15 cannot replace 45.** With 15 alone the wall line runs away from the cliff in all three worlds tested.
+3. **15 cannot replace 45.** With 15 alone the wall line runs away from the cliff by kilometres on seeds 2 and 3. On seed 1 it is milder: 1.2 m off in the middle, 23 m in the worst twentieth.
 4. **The ground still steps.** With 15 and 45 together, 28 to 35% of the joints still step more than 0.5 m.
 5. The snow and hill behind the wall in the pictures are my test ground.
 6. Nothing was tried in the game.
 
 ## Which angles does the line need?
 
-I ran the Level Designer's own line and laying rule on three 8 km worlds (m 1, 2, 3), with a cost of 6 for each turn. The tool was the current `ld_gen8` as it stands on this PC, which has a change in `mark1.py` that is not committed.
+I ran the Level Designer's own line and laying rule on three 8 km worlds (m 1, 2, 3), with a cost of 6 for each turn.
 
 | Angles in the kit | Off the line, middle | Off the line, worst twentieth | Pieces that turn | Ground steps over 0.5 m |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ I ran the Level Designer's own line and laying rule on three 8 km worlds (m 1, 2
 - **My advice: stop at 15 and 45.** That is the big step.
 - 30 and 90 add almost nothing.
 - If the ground steps still look bad after this, the next piece to make is 7.5. It is the same script with another number.
-- These numbers differ from the Checker's (0.8 m, 18 to 20%, 39 to 48%). I did not trace why. Both show the same direction.
+- The Checker's older numbers (0.8 m, 18 to 20%, 39 to 48%) came from the old 4 km land. On the 8 km worlds the Checker gets these numbers too.
 
 ## How to place them
 
@@ -43,17 +43,19 @@ I ran the Level Designer's own line and laying rule on three 8 km worlds (m 1, 2
 
 ## Checked
 
-- Sides read back from the game files: walls, solid shapes, caps and far pieces, 0.000 m to the others.
+- Sides read back from the game files: walls, near caps, their solid shapes (the Checker tested the caps' ones) and far walls, 0.000 m to the others.
+- The far caps are up to 0.04 m off, depending on the neighbour. The older far caps differ from each other in the same way.
 - All solid shapes are closed.
 - Bare hands: no hold off the shelves, on drawn and solid shapes. Tried one turn alone, and two in a row in all four orders, between straight walls. My first Out top failed here (12 holds under a dip), so I changed it to Top_D.
 - Snow caps: rock shows on 0.0% (Out) and 0.1% (In) of the top. The In spots are at places where my test ray found no snow at all; I see no bare rock in the picture from the top.
 - Swap at 210 m in day fog, worst patch, limit 3: 1.0 to 1.6 with the foot 30 m up, 1.3 to 2.0 with it 40 m up.
-- Not tested: next to the notch or the ledge pieces in a climb, the swap without fog, the frame cost in the game.
+- Beside hand ways A and B, tested by the Checker in all four mixes: the top is reached, and no floor outside the hand column.
+- Not tested: next to the ledge pieces in a climb, the swap without fog, the frame cost in the game.
 
 Triangles, one column with cap: Out 3,020, In 2,996. Far: 215 each.
 
-## Fault in an older piece, not fixed
+## Fault in an older piece, fixed in ART-CLIFF-9
 
-**The solid shape of the 45 degree In corner is up to 0.19 m off on its turned side, in all three rows.** The Out corner is 0.006 m off. The drawn rock is right, so nobody sees it. A bullet or a hand could meet a small step there. I can cure it the way these new pieces were made; it changes only the solid shapes of approved pieces, so I ask first.
+The solid shape of the 45 degree In corner was up to 0.19 m off on its turned side. See `reports/art/art-cliff-9/`.
 
 Files: `ArtSource/Props/CliffKit/v14_turn15/fbx/` (16 files), scripts beside it.

@@ -62,8 +62,9 @@ def solid(o):
     """the solid shape of a rock piece: the drawn rock itself without paint. RATIO < 1 thins it out inside, its border stays"""
     k = float(os.environ.get("RATIO", .75)); c = o.data.copy(); c.name = "COL_"+o.name; c.materials.clear()
     b = bmesh.new(); b.from_mesh(c); bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4); b.to_mesh(c); b.free(); [c.uv_layers.remove(q) for q in list(c.uv_layers)]; [c.attributes.remove(c.attributes[n]) for n in ("hid", "custom_normal") if n in c.attributes]
+    t = math.radians(45 if "_Out_" in o.name else -45 if "_In_" in o.name else 0); r = 2*(int(o.name[-1])-1) if t else 0; border = lambda p: abs(p.x+4) < .01 or abs(p.x*math.cos(t)+(p.y+r)*math.sin(t)-4) < .01      # ART-CLIFF-9: a corner's right side is turned, so it is looked for in the neighbour's own frame
     if k < 1:
-        q = bpy.data.objects.new("t", c); bpy.context.scene.collection.objects.link(q); g = q.vertex_groups.new(name="in"); g.add([v.index for v in c.vertices if abs(abs(v.co.x)-4) > .01 and .9 < v.co.z < 7.2], 1, "REPLACE"); m = q.modifiers.new("d", "DECIMATE"); m.ratio = k; m.vertex_group = "in"; m.vertex_group_factor = 1000; bpy.context.view_layer.objects.active = q; q.select_set(True); bpy.ops.object.modifier_apply(modifier="d"); c = q.data; bpy.data.objects.remove(q)
+        q = bpy.data.objects.new("t", c); bpy.context.scene.collection.objects.link(q); g = q.vertex_groups.new(name="in"); g.add([v.index for v in c.vertices if not border(v.co) and .9 < v.co.z < 7.2], 1, "REPLACE"); m = q.modifiers.new("d", "DECIMATE"); m.ratio = k; m.vertex_group = "in"; m.vertex_group_factor = 1000; bpy.context.view_layer.objects.active = q; q.select_set(True); bpy.ops.object.modifier_apply(modifier="d"); c = q.data; bpy.data.objects.remove(q)
     COL[o.name] = c
 for o in ROCK: solid(o)
 if "RATIO" in os.environ:                                                  # test only: the thinned solids under the rocks' own names
