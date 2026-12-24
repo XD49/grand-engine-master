@@ -4,7 +4,7 @@
 
 **Every one of the 40 seeds has three places. No seed has none.** All 120 pass the game's own check exactly as listed, and the Watcher sees all 120. (I ran a copy of Coder 3's check outside Unity.)
 
-**Overtaken by LD-CRASH-PLACE-1 (56cef4b60).** The crash now moves on 31 seeds, and 19 of these 120 places change. Use `crash_and_sleepers_game_40.txt` from that page. The numbers below are for the old crash point.
+**Overtaken by LD-CRASH-PLACE-1 version 2.** The crash now moves on 32 seeds, and 20 of these 120 places change. Use `crash_and_sleepers_game_40.txt` from that page. The numbers below are for the old crash point.
 
 ## Weak points first
 
