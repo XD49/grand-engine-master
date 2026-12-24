@@ -76,11 +76,12 @@ namespace GE.Survival.Loop
             if (one.Dig && AxeClock(one.Dig, out float t, out float up, out float strike, out float back))
             {
                 // the hit lands in the first frame past up + strike. A slow frame comes late, with the swing already in its follow-through
-                // (45 ms late: -31 deg, not -25), so that one frame shows the hit pose itself; the next goes on by the clock. LoopGrip
+                // (45 ms late: -31 deg, not -25), so that one frame shows the hit pose itself, and the follow-through starts from there (After). LoopGrip
                 // reads SwingT, so the axe in the hands is held back with the arms. lastAxeT keeps the real clock, or the hit would count again
-                float clock = t; bool hit = lastAxeT >= 0f && lastAxeT < up + strike && t >= up + strike; late = hit ? t - up - strike : 0f; if (hit) t = up + strike;
+                float clock = t; bool hit = lastAxeT >= 0f && lastAxeT < up + strike && t >= up + strike; late = hit ? t - up - strike : 0f; if (hit) { t = up + strike; shown = 0f; }
+                else if (lastAxeT < 0f || clock < lastAxeT) shown = -1f; else if (shown >= 0f) t = up + strike + After(clock - lastAxeT, lastAxeT - up - strike, back);
                 SwingT = t; SwingUp = up; SwingStrike = strike; SwingBack = back;
-                if (lastAxeT < 0f || t < lastAxeT) // a new swing: standing tree or lying wood
+                if (lastAxeT < 0f || clock < lastAxeT) // a new swing: standing tree or lying wood
                     side = axeC && ((axeC.GateTree != null && !axeC.GateTree.Falling) || (axeC.OnTree != null && !axeC.OnTree.Falling));
                 SideSwing = side;
                 if (side)
@@ -131,6 +132,15 @@ namespace GE.Survival.Loop
             if (shR) Turn(shR, upAx, -arm / fistOut * fistShoulder);
             Turn(uaR, right, -arm);
             Track(arm, false, landed);
+        }
+        // the swing shown after the hit, s past it (AXE-1, the Lead 12-25): through the wood it goes on from the contact pose at the clock's pace and
+        // takes two frames at least; what a late hit frame cost is made up on the way back, so the swing ends when the rig's does. No lag = the clock itself
+        float shown = -1f;
+        float After(float dt, float was, float back)
+        {
+            float cut = back * sideFollowShare;
+            if (shown < cut) shown += Mathf.Min(dt, cut * 0.5f); else shown += dt * (back - shown) / Mathf.Max(0.001f, back - was);
+            return shown = Mathf.Clamp(shown, 0f, back);
         }
         void Track(float pose, bool axe, bool contact)
         {
