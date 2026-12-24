@@ -68,7 +68,7 @@ The ring itself stays as decided. I propose new steps for the blocks and one mor
 In made clothes on a normal day, in this order:
 
 1. **On the climb:** the howl grows. The ring is still grey.
-2. **At the edge:** the first snow comes at him and the hem of his coat starts to move. Still one grey block. After about 9 m it flaps, together with Sound's cloth.
+2. **At the edge:** the first snow comes at him and his coat flaps softly, together with Sound's cloth. Still one grey block. The flapping grows over the 40 m.
 3. **About 25 m on:** three white blocks. The wind bites through.
 4. **About 40 m on:** three red blocks. The number is about -7.
 5. **After about half a minute:** he pulls his shoulders up, his arms in and his head down. This is the picture.
