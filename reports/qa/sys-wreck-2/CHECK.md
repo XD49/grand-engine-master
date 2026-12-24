@@ -6,7 +6,7 @@ Checked at `408a36f96`: the page, the sheet and `cold.py`, run again. I also rea
 
 1. **He dies at an open fire in all four runs of the game** (page lines 106 and 113, and the sheet's row "A fire, but no wreck").
    - `facts10open_seed1`: dead at 02:30. `facts11open_seed1`, `2` and `3`: dead at 02:14, 01:26 and 01:51.
-   - He wore no clothes there. The page's crash column has made clothes, which no open-fire run has tested.
+   - He wore no clothes there. The page's crash column has made clothes, which none of these four runs has.
 2. **The sums use the best open fire of the four runs, +21.** The wind also eats the fire, and the sums leave that out.
    - In 6 m/s of wind the newer runs show +18, +9 and +16 on average. All four together give +17.
    - The change is small and the result is not. Always at the fire, one whole night:
