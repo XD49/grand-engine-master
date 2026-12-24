@@ -158,18 +158,18 @@ def pad(r, z, m):
 
 
 def coal(left):
-    """a crate, 20 lumps, with this many minutes of its 90 left. The last black lump goes red when one night (10 min) is left"""
-    size = .62 + .38 * left / 90
+    """a crate, 20 lumps, with this many of its 100 still-air minutes left. The last black lump goes red at 17: a night takes 16.1 behind walls that stop a quarter of the wind"""
+    size = .62 + .38 * left / 100
     o = [pad(.50, .05, ASH)]
     r = np.random.default_rng(11)
     lay = [(i * 2 * math.pi / 11 + .1, .335, .085) for i in range(11)] + [(i * 2 * math.pi / 6 + .4, .185, .20) for i in range(6)] + [(i * 2 * math.pi / 3 + .9, .085, .315) for i in range(3)]
     lay = [(a, q + r.normal(0, .012), z, r.uniform(.098, .125)) for a, q, z in lay]
     order = [int(i) for i in np.argsort([-z + r.normal(0, .035) for a, q, z, s in lay])]    # the top is the last to burn
-    nb = math.ceil(17 * (left - 10) / 80) if left > 10 else 0
+    nb = math.ceil(17 * (left - 17) / 83) if left > 17 else 0
     kind = {}
     for j, i in enumerate(order):
-        kind[i] = COAL if j < nb else HALF if j < nb + 2 and left > 10 else RED if left >= 5 else ASH
-    if 5 <= left <= 10:
+        kind[i] = COAL if j < nb else HALF if j < nb + 2 and left > 17 else RED if left >= 5 else ASH
+    if 5 <= left <= 12:
         for j, i in enumerate(order):
             kind[i] = (ASH, ASH, ASHR, ASH, RED, ASH, ASH)[j % 7]
     if 0 < left < 5:
@@ -179,7 +179,7 @@ def coal(left):
         k = {COAL: 1, HALF: .97, RED: .90, ASHR: .72, ASH: .58}[kind[i]]
         o.append(lump((math.cos(a) * q, math.sin(a) * q, .03 + z * size), s * k, kind[i], i, .85))
     if left:
-        o.append(pad(.33, .21 * size, RED if left > 10 else ASH))
+        o.append(pad(.33, .21 * size, RED if left > 12 else ASH))
     return o
 
 
@@ -290,7 +290,7 @@ FILL.data.energy = 9
 G_ = ground(EARTH)
 RING = stones()
 STATES = [('wood_full', lambda: wood('full'), 150, .55), ('wood_half', lambda: wood('half'), 95, .45), ('wood_low', lambda: wood('embers'), 22, .2)] + \
-         [(f'coal_{t}', (lambda t: lambda: coal(t))(t), {90: 170, 60: 170, 31: 165, 9: 45, 0: 0}[t], .5 if t > 9 else .3) for t in (90, 60, 31, 9, 0)]
+         [(f'coal_{t}', (lambda t: lambda: coal(t))(t), {100: 170, 66: 170, 33: 165, 10: 45, 0: 0}[t], .5 if t > 12 else .3) for t in (100, 66, 33, 10, 0)]
 for name, make, watt, z in STATES:
     if not want(name):
         continue
