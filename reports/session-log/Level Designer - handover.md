@@ -152,5 +152,5 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - Banks must be round and 46 degrees. Two flat 45 degree faces meet in a ridge of 35 degrees, and he can walk up that.
 - Raw FBX: the front looks to +Z, Art's page says -Z. The page has a one-piece test for the coder.
 - If Art doubles the notch (ART-CLIFF-1e): only the dips change in shape() of test1.py; make a new ground.bin.
-- LD-FIRST-8 was sent back and is corrected (7d61f040e): the body was seen in the game's log at 300 m on seed 3 only, never at 820 m. 28-31 min to 300 m, 16-20 of them empty. New pick: a small wreck with a roof half way between the last gate and the Watcher. The old pick (3-5 min past the first gate) is withdrawn.
+- LD-FIRST-8 was sent back and is corrected (53e16f2a2): the body was seen in the game's log at 300 m on seed 3 only, never at 820 m. 28-31 min to 300 m, 16-20 of them empty. New pick: a small wreck with a roof half way between the last gate and the Watcher. The old pick (3-5 min past the first gate) is withdrawn.
 - LD-FAR-1: the mast is a test for Art first, not yet a question for the director.
