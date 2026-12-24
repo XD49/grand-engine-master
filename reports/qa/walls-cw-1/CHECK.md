@@ -1,3 +1,30 @@
+# Check: WALLS-CW-2, second read
+
+**PASS WITH NOTES.** All six notes are corrected. The new runs show three small points; none of them stops the job.
+
+Checked at `9d8a23518` (coder4/walls-cw-1): the page, the gate change, the six new stills and the five new logs. All numbers in the gate table match the logs. The five runs used a merge with `8ca10b18a`, as the page says. I did not run Unity.
+
+1. **On 20 degrees the uphill box has an open gap inside.** The upper floor lies 1.41 m above the lower one, and nothing closes the space between them (`s3_20deg_up_slope_box_downhill.png`). The page gives the step, but not the gap. Whether machines or wind come in there is not tested on its own.
+2. **What the feet do changes from run to run.** The page says they add nothing for his body from 1 to 3 m, which I also wrote. In the new logs that is not always so:
+   - Seed 1, 10 degrees, uphill run, 2 m: his body has 0.84 without feet and 0.96 with them.
+   - Seed 3, 20 degrees, uphill run: a fire below the box gets nothing from the feet at 1, 2 or 3 m, though the page says they help it.
+   - So "mostly nothing for his body, often a little for a fire" is as far as the numbers go.
+3. **The walk over the floors was measured uphill only.** Con 3 does not say so. Walking down over the steps is not tested.
+
+**Holds up:**
+- The uphill box has now been climbed and attacked on all three slopes: 25 of 25 floors, up the stair with W only, 0 errors logged.
+- On 10 degrees it is level, and he crosses the floor in 3 s.
+- The walk is logged as a measure and not as a check. The page lists the failed walks as a con, so nothing is hidden behind "passed".
+- The stills with the patrol off say so on the picture.
+
+**For the Lead, as before:** the two rules added without an order (the grid grows 4 m, joins within 8 m), and whether a bare 10 degree slope should stop 80 to 90 % of a wind that blows down it.
+
+**Not proved:** the attack with the crash patrol on (it waits for Coder 3), jumping over the steps, building by a person, the panel by mouse, and seed 2 beyond the flat-ground count.
+
+---
+
+## Older check
+
 # Check: WALLS-CW-2, the first wall starts the grid
 
 **PASS WITH NOTES.** The send-back point is fixed and tested, and the numbers on the page match the logs. The main note: the box the page would ship was never climbed or attacked.
