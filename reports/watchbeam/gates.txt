@@ -61,4 +61,6 @@ LOOPA NOT: COBBLE-OPEN: cobbles lie on open ground round the start: 0 within 80 
 LOOPA errors logged: 0
 LOOPA FAIL timeout
 LOOPA GATE seed 1 FAILED
-== OLD swarm: not run
+== OLD swarm (run later the same day)
+SWARMB NOT: 2: the rifle (pierce x2, bounce, burst) into the clump + line: 14 shots, 28 hits, 0 killed, best one shot 0 killed; colliders on 22
+SWARMB NOT: 5: the wall row (ends closed): gnawed 0 frames, cells broken 0, first after -1.0 s; 10 of 10 through
