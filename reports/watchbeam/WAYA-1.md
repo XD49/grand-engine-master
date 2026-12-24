@@ -1,6 +1,6 @@
 # WAYA-1: the faster ground redraw (way A) in a big raid, before and after
 
-Coder 2, 2026-12-24. Before: 0b81a409f. After: the same code with 0b4eb5815 on top, commit 9734d79dd. That very commit is the head of survival/waya-1, so the code there is the code of these runs. It is merged nowhere. Three good launches each, 80 machines walking, three turns by day and three by night in each launch: 9 raids a cell. This laptop, in the editor. All lines: facts_waya.txt.
+Coder 2, 2026-12-24. Before: 0b81a409f. After: the same code with 0b4eb5815 on top, commit 9734d79dd. That very commit is the head of survival/waya-1, so the code there is the code of these runs. That commit is merged nowhere, but the same code is already in survival/sleeper-1: it came through survival/env-1 (743a63cc7). GroundChunks.cs and GroundFillTests.cs are the same on both branches, so no merge is needed. Three good launches each, 80 machines walking, three turns by day and three by night in each launch: 9 raids a cell. This laptop, in the editor. All lines: facts_waya.txt.
 
 ## Weak points first
 - By day it passes the 8 ms limit in 9 of 9 raids, but by at most 1.3 ms. By night it goes over in 4 of 9, worst 8.16 ms. OPEN: no limit was set for night.
@@ -48,4 +48,4 @@ So yes: part of the gain goes into drawing more chunks. One chunk costs 2.6-2.7 
 Scripts, after a clean-up, before the raids: 128.4-128.7 MB before, 134.8 MB after, so 6.1-6.4 MB more. Inside the author's 5-8.5 MB. After the day raids: 129.5-129.7 against 135.8-135.9 MB. The engine's own memory shows no difference larger than its spread.
 
 ## The author's own tests
-Run on 9734d79dd, in the editor without a window: GroundFillTests 13 of 13 pass, the whole Core set 80 of 80. They check that the new fill gives the old mesh at every point, in six setups, and that the part timers change nothing.
+Run on 9734d79dd, in the editor without a window: GroundFillTests 13 of 13 pass, the whole Core set 80 of 80 (tests_waya.txt). They check that the new fill gives the old mesh at every point, in six setups, and that the part timers change nothing.

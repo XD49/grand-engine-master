@@ -1,0 +1,85 @@
+Unity EditMode tests, assembly GE.Survival.Core.Tests, on 9734d79dd (survival/waya-1), 2026-12-24.
+All: total 80, passed 80, failed 0, skipped 0.
+
+GroundFillTests come first, then the rest.
+
+Passed  GE.Survival.Core.Tests.GroundFillTests.PrintTheCost
+Passed  GE.Survival.Core.Tests.GroundFillTests.TheDrawnChunksStayTheOldOnesThroughMarksAndShifts(False)
+Passed  GE.Survival.Core.Tests.GroundFillTests.TheDrawnChunksStayTheOldOnesThroughMarksAndShifts(True)
+Passed  GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint("game")
+Passed  GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint("no look")
+Passed  GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint("old drawing")
+Passed  GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint("old edge")
+Passed  GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint("reach 1")
+Passed  GE.Survival.Core.Tests.GroundFillTests.TheFillGivesTheOldMeshAtEveryPoint("reach 3")
+Passed  GE.Survival.Core.Tests.GroundFillTests.TheKeptColourFollowsAShift
+Passed  GE.Survival.Core.Tests.GroundFillTests.TheKeptColourIsMadeAgainWhenTheKindChanges
+Passed  GE.Survival.Core.Tests.GroundFillTests.TheKeptColourIsMadeAgainWhenTheLookChanges
+Passed  GE.Survival.Core.Tests.GroundFillTests.ThePartTimersAreOffAndChangeNothing
+Passed  GE.Survival.Core.Tests.FirmGroundTests.FreshSnowIsAllLooseAndTheFirmTopIsTheGround
+Passed  GE.Survival.Core.Tests.FirmGroundTests.LakeIceIsFirmOpenWaterIsTheBed
+Passed  GE.Survival.Core.Tests.FirmGroundTests.PackedSnowIsFirmAndNeverMoreThanTheSnow
+Passed  GE.Survival.Core.Tests.FirmGroundTests.TheFirmMeshFollowsTheFirmHeights
+Passed  GE.Survival.Core.Tests.FirmGroundTests.WalkersAndChunksStayAsBeforeUnlessTheyOptIn
+Passed  GE.Survival.Core.Tests.GeneratedPackedTests.BornValleyStartsOnAPackedBase
+Passed  GE.Survival.Core.Tests.GeneratedPackedTests.EditsRoundTripAndClearGoesBackToTheCrust
+Passed  GE.Survival.Core.Tests.GeneratedPackedTests.TheGeneratedPackedBaseIsFirmSnowButNotAnEdit
+Passed  GE.Survival.Core.Tests.GroundDataTests.EditsAreASeparateLayer
+Passed  GE.Survival.Core.Tests.GroundDataTests.EditsOutsideTheGridAreIgnored
+Passed  GE.Survival.Core.Tests.GroundDataTests.HeightsAreRealWorldYAndBilinear
+Passed  GE.Survival.Core.Tests.GroundDataTests.KindIsTheNearestPoint
+Passed  GE.Survival.Core.Tests.GroundDataTests.SlopeOfAPlane
+Passed  GE.Survival.Core.Tests.PerfChunkTests.AFarFirmChangeWaitsUntilABodyComesOrTheTimer
+Passed  GE.Survival.Core.Tests.PerfChunkTests.AStrikeBakesAtOnceAndTheDrawnColliderFollowsTheMesh
+Passed  GE.Survival.Core.Tests.PerfChunkTests.FarChunksInTheFogRedrawCoarserAndSharpenWhenNear
+Passed  GE.Survival.Core.Tests.PerfChunkTests.LooseSnowRedrawsDoNotBakeTheFirmCollider
+Passed  GE.Survival.Core.Tests.PerfChunkTests.ReusedArraysDrawTheSameAsFreshOnes
+Passed  GE.Survival.Core.Tests.RestRuleTests.AWokenPieceWakesWhatRestsOnItOnceItMoves
+Passed  GE.Survival.Core.Tests.RestRuleTests.BenchGroundRisenIntoItWakesIt
+Passed  GE.Survival.Core.Tests.RestRuleTests.Fire2BuriedPieceStaysTillDugFreeThenDrops
+Passed  GE.Survival.Core.Tests.RestRuleTests.Fire2SnowBuildingUpBuriesIt
+Passed  GE.Survival.Core.Tests.RestRuleTests.GroundDugAwayWakesIt
+Passed  GE.Survival.Core.Tests.RestRuleTests.HeldPiecesAreLeftAlone
+Passed  GE.Survival.Core.Tests.RestRuleTests.SmallChangeOrOutsideTheBoxLeavesItFrozen
+Passed  GE.Survival.Core.Tests.SmoothDrawTests.AStrikeRebuildsOnlyTheChunksItChanged
+Passed  GE.Survival.Core.Tests.SmoothDrawTests.CoverRidesInUvAndTheColourIsTheGround
+Passed  GE.Survival.Core.Tests.SmoothDrawTests.PackedTopRidesInUvY
+Passed  GE.Survival.Core.Tests.SmoothDrawTests.QuadsSplitAlongADiagonalStep
+Passed  GE.Survival.Core.Tests.SmoothDrawTests.TrianglesFaceUp
+Passed  GE.Survival.Core.Tests.SnowLayerTests.MovesKeepTheSnow
+Passed  GE.Survival.Core.Tests.SnowLayerTests.NewSnowIsLooseAndTakingTakesLooseFirst
+Passed  GE.Survival.Core.Tests.SnowLayerTests.RawLayerWritesAreSeenAndMarked
+Passed  GE.Survival.Core.Tests.SnowLayerTests.TheEditViewReportsSnowAgainstTheGenerated
+Passed  GE.Survival.Core.Tests.ValleyGenTests.CellSizeOneMetreGivesTheSameValleyShape
+Passed  GE.Survival.Core.Tests.ValleyGenTests.NeighbouringSeedsPutTheGentleSideOnOppositeSides
+Passed  GE.Survival.Core.Tests.ValleyGenTests.SameSeedSameValley_OtherSeedOther
+Passed  GE.Survival.Core.Tests.ValleyGenTests.SnowIsThinOnRockAndDeeperInHollowsThanOnTheFloor(1)
+Passed  GE.Survival.Core.Tests.ValleyGenTests.SnowIsThinOnRockAndDeeperInHollowsThanOnTheFloor(2)
+Passed  GE.Survival.Core.Tests.ValleyGenTests.TheGullyIsWalkable(1)
+Passed  GE.Survival.Core.Tests.ValleyGenTests.TheGullyIsWalkable(2)
+Passed  GE.Survival.Core.Tests.ValleyGenTests.TheGullyIsWalkable(3)
+Passed  GE.Survival.Core.Tests.WalkerAndMeshTests.ChunkMeshesMeetWithoutASeam
+Passed  GE.Survival.Core.Tests.WalkerAndMeshTests.LastChunkIsClampedToTheData
+Passed  GE.Survival.Core.Tests.WalkerAndMeshTests.SnowSlowsOnlyPastTheKnee
+Passed  GE.Survival.Core.Tests.WindowShiftTests.ABoxMarkRebuildsOnlyPrintsWhoseSnowChanged
+Passed  GE.Survival.Core.Tests.WindowShiftTests.ChunksFollowAWholeChunkShift(-20,10)
+Passed  GE.Survival.Core.Tests.WindowShiftTests.ChunksFollowAWholeChunkShift(0,-10)
+Passed  GE.Survival.Core.Tests.WindowShiftTests.ChunksFollowAWholeChunkShift(10,0)
+Passed  GE.Survival.Core.Tests.WindowShiftTests.NoShiftIsTheOldGrid
+Passed  GE.Survival.Core.Tests.WindowShiftTests.PageCarriesChangesOutAndBack
+Passed  GE.Survival.Core.Tests.WindowShiftTests.PrintsFollowAShiftAndComeBackWithTheirPage
+Passed  GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(-2,7)
+Passed  GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(-3,0)
+Passed  GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(0,-4)
+Passed  GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(0,4)
+Passed  GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(3,0)
+Passed  GE.Survival.Core.Tests.WindowShiftTests.ShiftKeepsEachPointOverItsLand(5,-2)
+Passed  GE.Survival.Core.Tests.WorldDriftTests.ADayGivesTheSameRipplesAtAnyTimeScale
+Passed  GE.Survival.Core.Tests.WorldDriftTests.APassIsSpreadOverFramesInsideTheBudget
+Passed  GE.Survival.Core.Tests.WorldDriftTests.CalmShareIsPerGameHour
+Passed  GE.Survival.Core.Tests.WorldDriftTests.FlatNoisySnowGrowsNoRipples
+Passed  GE.Survival.Core.Tests.WorldDriftTests.TheLeeOfTheRidgeGainsAndTheCrestLoses
+Passed  GE.Survival.Core.Tests.WorldDriftTests.ThePackedCrustStaysAndAPlayersChangeIsKept
+Passed  GE.Survival.Core.Tests.WorldDriftTests.TheTotalIsKeptAndTheSnowMoves
+Passed  GE.Survival.Core.Tests.WorldDriftTests.TheViewShowsTheBornSnowAtFirstAndKeepsTheVolumeOnThePoints
+Passed  GE.Survival.Core.Tests.WorldDriftTests.WithTheWorldsShelterRuleTheLeeStillGains
