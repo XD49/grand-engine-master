@@ -1,0 +1,29 @@
+# Check: SYS-RAID-DAY-3, the raid count with the ammo box
+
+**PASS WITH NOTES.** The numbers are right. The page misses two things that matter for where the box goes and for how much ammo he can have.
+
+Checked at `ebfe71991`: the page, the sheet, the script, the box code at `first-raid-fun-12-20` (`1ee9fd5a1`) and on the play branch (`8ca10b18a`). I ran `sums3.py` again: the output is the same, line for line. I did not run Unity.
+
+1. **He can already build this box for 2 sticks, once the walls branch is in.** The build menu there has the ammo box (`GridBuild.cs`: `boxSticks` 2, and a new box comes with 10 magazines). `GridWorld.cs` on `coder4/walls-cw-1` puts that menu in the crash world, behind a switch that is off by default. I read this in the code; nobody has tested it there. Then ammo has no limit but sticks. The page does not say it, though it says that walls are allowed. I missed it too in my two walls checks.
+2. **One fill before the fight is as good as standing by the box.** The page says the count takes him as standing by the box the whole fight, and its place for the box rests on that. I ran the same count with 315 rounds and no box, which is what he carries after one fill:
+
+| Shots that hit | One fill, 315 rounds | Box all through (the page) |
+|---|---|---|
+| 15% | 47% | 51% |
+| 20% | 93% | 93% |
+| 25% | 100% | 100% |
+| 25%, 1 s to the next machine | 80% | 80% |
+
+   So the fight does not decide where the box stands. From 128 rounds, a fill takes about 2 s. He needs the box again only to leave with a full load.
+3. **"100%" needs quick hands.** The short answer and the main table use 0.4 s to aim at the next machine. The page gives the 80% for 1 s, but not the 0.4 s behind the 100%.
+
+**Your three questions:**
+- **The box's numbers:** right. 10 magazines, 1.4 m (also in `Survival_SiegePlay.unity`), one magazine every 0.4 s. The play branch has the same three numbers.
+- **6 spare, not 12:** the recorded decision is "Yes, ammo box at the sleeper", and it does not name the spares. So 6 is a fair base. 6 or 12 stays open.
+- **The answer:** right as a count: 93% at 20%, 100% and 230 rounds at 25%, 80% with 1 s.
+
+**For the Lead:**
+- **Tension.** The page says that with the box, ammo gives none. The director named tension as part of the fun of that raid (`first-raid-verdict-12-20`: "I did feel the tension"), and also "ammo nearby". Whether the box takes too much away is for the director to feel.
+- **The box in the build menu.** Should it stay there, full, for 2 sticks? No decision that I found covers the crash world.
+
+**Not proved:** that a person hits one in four, the run home, the patrol, walls, and the place of the box. The page says all five.
