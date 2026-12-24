@@ -31,14 +31,30 @@ function Invoke-Bell([string]$text) {
          "(New-Object -ComObject WScript.Shell).Popup(`$t, 0, 'Grand Engine: the Lead has something for you', 0x40 + 0x1000) | Out-Null"
   Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', $cmd | Out-Null
 
-  $wav = 'C:\Windows\Media\Alarm01.wav'
+  # One short chime, then the line is read aloud.
+  $wav = 'C:\Windows\Media\Windows Notify System Generic.wav'
   if (-not (Test-Path $wav)) { $wav = 'C:\Windows\Media\notify.wav' }
-  for ($i = 0; $i -lt 2; $i++) {
-    try {
-      $p = New-Object System.Media.SoundPlayer $wav
-      $p.PlaySync()
-    } catch {
-      [console]::Beep(880, 400); [console]::Beep(660, 400); [console]::Beep(880, 600)
+  try {
+    $p = New-Object System.Media.SoundPlayer $wav
+    $p.PlaySync()
+  } catch {
+    [console]::Beep(880, 300); [console]::Beep(660, 400)
+  }
+
+  # Read only the message, not the date line in brackets at the end.
+  $say = ($text -split "`n" | Where-Object { $_.Trim() -and $_ -notmatch '^\(\d{4}-\d\d-\d\d' }) -join ' '
+  try {
+    Add-Type -AssemblyName System.Speech
+    $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+    $en = $voice.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.Name -like 'en-*' } | Select-Object -First 1
+    if ($en) { $voice.SelectVoice($en.VoiceInfo.Name) }
+    $voice.Rate = -1
+    $voice.Speak("Message from the Lead. " + $say)
+    $voice.Dispose()
+  } catch {
+    # No voice on this PC: fall back to the alarm, twice.
+    for ($i = 0; $i -lt 2; $i++) {
+      try { (New-Object System.Media.SoundPlayer 'C:\Windows\Media\Alarm01.wav').PlaySync() } catch { [console]::Beep(880, 600) }
     }
   }
 }
