@@ -9,6 +9,13 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The three small finds above the cliff are approved. His note: "make the fabric tear a bit more realistic". | park-12-12-early (add 68), ART-SIGN-1 |
+| The Watcher's light: "All smoothed, small shadow". | park-12-12-early (add 68), watch-beam-light |
+| The Watcher's gaze is approved (card watch-gaze-2). The Watcher has already shot the aircraft down, so it does not come to finish him. | park-12-12-early (add 68), watch-gaze-2 |
+| The 8 km map card is approved (ld-map8-1). | park-12-12-early (add 68), ld-map8-1 |
+| A log burns 7 minutes: yes. Coal is just a better fuel, longer and hotter. The end of feeding the fire every night is progress. The coal page must be done again. | park-12-12-early (add 68), SYS-COAL-1 |
+| His breath and voice sounds must be done again: they sound like different voice actors. | park-12-12-early (add 68), SND-STATE-1 |
+| Every tier repeats the loop of sleeper and raid, so sleepers get eight tiers too. Only after tier 1 is proven fun. | watcher-is-not-a-destination |
 | The Watcher and the top come last: about eight tiers of progress unlock them. He called it "like the last boss". No trip is planned to it. | watcher-is-not-a-destination |
 | Crouching helps him hide from the Watcher. The code does not do it yet. | Approval Board, 24 Dec, relayed by the Lead, LD-ROCK-1 |
 | Fields may stay fully bare, up to about 170 m from cover. About 30% of the ground is bare on purpose. | Approval Board, 24 Dec, relayed by the Lead, LD-ROCK-1 |

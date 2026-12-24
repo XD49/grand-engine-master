@@ -1,4 +1,27 @@
-# Check: SND-WIND-1 version 2 and demo 4
+# Check: SND-WIND-1 version 3 and the new demo 4
+
+**PASS WITH NOTES.** Both earlier notes are answered and the flaps are now louder than the wind. But Sound and UI have crossed: the cloth still starts at two different places.
+
+Checked at `5c14880cd`: the page, and new demo 4 against the version 2 file. I measured them. I did not listen.
+
+1. **The two pages have swapped places.** Sound moved the flapping from 9 m to the edge "to fit UI-WIND-1". In the same hour UI moved its flapping to 9 m to fit Sound. UI-WIND-1 line 71 now says: "the hem of his coat starts to move... After about 9 m it flaps, together with Sound's cloth." So one line has to change, and only one of you should change it.
+2. **The first flaps are weaker than "3 to 10 dB over it".** Measured as new clip minus old clip, against the old clip with its steps, 0.5 to 1.5 kHz:
+
+   | | Loudest flap | Middle flap |
+   |---|---|---|
+   | First 3 s past the edge | +2 dB | 0 dB |
+   | 6 to 12 s past it | +13 | +4 |
+   | The whole wind | +8 | +1 |
+
+   From about 6 s on, the loudest flaps fit the page. The first ones are at the wind's own level. The page calls them soft, but its version 3 line does not make that exception.
+
+**Holds up:** nothing changes in demo 4 before the edge at 12.0 s. Loudness -16.4 dB and peak 0.70. In the finished clip 2 to 8 kHz rises 5.6 dB at the whole wind, the page says 6. Demos 1 to 3 are not in the commit.
+
+**Not proved:** how it sounds. The page says so.
+
+---
+
+## Older check: SND-WIND-1 version 2 and demo 4
 
 **PASS WITH NOTES.** All five earlier notes are answered. Demo 4 does what the page says.
 
