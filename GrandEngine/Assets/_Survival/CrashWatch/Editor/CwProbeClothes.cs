@@ -14,7 +14,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.CrashWatch.EditorTools
 {
     // CLOTHES-CW-1 (Office Coder, Lead 12-24): can he make the warm clothes in the crash world, and does the dry way to sleeper 1 then stay warm?
-    // BATCH:  Unity.exe -batchmode -nographics -projectPath GrandEngine -executeMethod GE.Survival.CrashWatch.EditorTools.CwProbe.RunAndQuit -cw34 -cwSeed 1 [-cwClothes 0] [-cwRun N]
+    // BATCH:  Unity.exe -batchmode -nographics -projectPath GrandEngine -executeMethod GE.Survival.CrashWatch.EditorTools.CwProbe.RunAndQuit -cw40 -cwSeed 1 [-cwClothes 0] [-cwRun N]
     // From the director's start line (the switches thrown as cw30 does), 12:00. Real keys and the mouse only, nothing keeps him alive.
     // -cwClothes 1 (default): the coat (hold F), the axe (F), three cloth scraps (hold F on the dead), one thin tree felled (the axe, the left mouse),
     //   the bench (Tab, a click on BENCH, F), four pieces of thin dead wood into it (F), F on the bench makes the clothes, then the dry way.
@@ -25,7 +25,7 @@ namespace GE.Survival.CrashWatch.EditorTools
     // mouse, with stills, and following the teaching: the ghost the world sets, the tree that wears the cloth. -cwWalk 1: the dry way after it.
     public static partial class CwProbe
     {
-        static bool Cw34 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw34") >= 0;
+        static bool Cw40 => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cw40") >= 0;
         static bool Make32 => ArgF(System.Environment.GetCommandLineArgs(), "-cwClothes", 1f) > 0.5f;
         static readonly Vector2[] dry32 = { new Vector2(8, -130), new Vector2(-14, 43), new Vector2(-14, 61), new Vector2(2, 98), new Vector2(17, 124), new Vector2(59, 167), new Vector2(64, 189), new Vector2(28, 230) };
         static bool Fell32Asked => ArgF(System.Environment.GetCommandLineArgs(), "-cwFell", 0f) > 0.5f; // 1 = the gate takes the lying tree away: the far, standing tree
@@ -34,10 +34,10 @@ namespace GE.Survival.CrashWatch.EditorTools
         static void See32(string name) { ScreenCapture.CaptureScreenshot(outDir + $"seed{seed}_{name}.png"); Say($"  still {name}: said '{W.LastSay}'; asks {Ask32()}"); }
         static string Ask32() => $"open {CraftAsk.Open} done {CraftAsk.Done} [{string.Join(", ", CraftAsk.Needs.Select(n => $"{n.Id} {n.Have}/{n.Want}"))}] bench {CraftAsk.Bench}/{CraftAsk.BenchBuilt} {CraftAsk.Wood.Id} {CraftAsk.Wood.Have}/{CraftAsk.Wood.Want}; next {(CraftAsk.Next ? $"{Flat(CraftAsk.NextAt - T.Player.transform.position).magnitude:0} m off" : "none")}; verb '{(CraftAsk.Verb ? CraftAsk.Key + " " + CraftAsk.Word : "")}'";
         // everything the gate forced, written on every still by the game's own screen (Checker 12-25)
-        static string forced34 = "";
-        sealed class ForcedNote34 : MonoBehaviour { void OnGUI() { if (forced34.Length == 0) return; var st = new GUIStyle(GUI.skin.box) { fontSize = Mathf.Max(13, Screen.height / 52), wordWrap = true, alignment = TextAnchor.MiddleCenter }; st.normal.textColor = Color.white; var c = new GUIContent(forced34); float w = Screen.width * 0.6f, h = st.CalcHeight(c, w); var box = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.2f, w, h); GUI.color = new Color(0f, 0f, 0f, 0.8f); GUI.DrawTexture(box, Texture2D.whiteTexture); GUI.color = Color.white; GUI.Label(box, c, st); } }
-        static void Forced34(string what) { if (what.Length > 0 && forced34.Length == 0) new GameObject("what the gate forced (cw34)").AddComponent<ForcedNote34>(); forced34 = what; }
-        static string Tag34 => Make32 ? "clothes" : "coat";
+        static string forced40 = "";
+        sealed class ForcedNote40 : MonoBehaviour { void OnGUI() { if (forced40.Length == 0) return; var st = new GUIStyle(GUI.skin.box) { fontSize = Mathf.Max(13, Screen.height / 52), wordWrap = true, alignment = TextAnchor.MiddleCenter }; st.normal.textColor = Color.white; var c = new GUIContent(forced40); float w = Screen.width * 0.6f, h = st.CalcHeight(c, w); var box = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.2f, w, h); GUI.color = new Color(0f, 0f, 0f, 0.8f); GUI.DrawTexture(box, Texture2D.whiteTexture); GUI.color = Color.white; GUI.Label(box, c, st); } }
+        static void Forced40(string what) { if (what.Length > 0 && forced40.Length == 0) new GameObject("what the gate forced (cw40)").AddComponent<ForcedNote40>(); forced40 = what; }
+        static string Tag40 => Make32 ? "clothes" : "coat";
 
         static void End32(string how, string detail, string arrival)
         {
@@ -45,8 +45,8 @@ namespace GE.Survival.CrashWatch.EditorTools
             GateInput.Mouse(false); foreach (var k in new[] { Key.W, Key.LeftShift, Key.F, Key.R }) GateInput.Hold(k, false);
             int run = (int)ArgF(System.Environment.GetCommandLineArgs(), "-cwRun", 0f);
             Say($"  batch stand-in use: {InputPump32.Chops} frames of the axe, {InputPump32.Shots} frames of the rifle trigger by the left mouse");
-            Say($"RESULT cw34 {Tag34} seed {T.Seed}{(run > 0 ? $" run {run}" : "")}: {how}{(detail.Length > 0 ? " (" + detail + ")" : "")}; {fails22} FAILED; stuck {stuck30} times; walked {walked30:0} m");
-            System.IO.File.AppendAllText(outDir + "runs.txt", $"{System.DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)} | {Tag34} | seed {T.Seed} run {run} | {how} | {detail} | {arrival} | red lines {fails22} | stuck {stuck30} | walked {walked30:0} m\n");
+            Say($"RESULT cw40 {Tag40} seed {T.Seed}{(run > 0 ? $" run {run}" : "")}: {how}{(detail.Length > 0 ? " (" + detail + ")" : "")}; {fails22} FAILED; stuck {stuck30} times; walked {walked30:0} m");
+            System.IO.File.AppendAllText(outDir + "runs.txt", $"{System.DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)} | {Tag40} | seed {T.Seed} run {run} | {how} | {detail} | {arrival} | red lines {fails22} | stuck {stuck30} | walked {walked30:0} m\n");
             GateInput.End(); Pump32(false); Done(fails22 > 0 ? 1 : 0);
         }
         // batch mode (-nographics, no game view): the editor's own input update does not run, so the gate's queued key and mouse events
@@ -167,18 +167,18 @@ namespace GE.Survival.CrashWatch.EditorTools
             }
         }
 
-        static IEnumerator Run34()
+        static IEnumerator Run40()
         {
             fails22 = 0; stuck30 = 0; walked30 = 0f; fights32 = 0; sides32 = 0; phase30 = "the start";
             yield return Up6(); var r = CrashWatchRig.I; var g = GazeRig.I;
             { float t = Time.time; while ((g == null || !g.Ready) && Time.time - t < 60f) { g = GazeRig.I; yield return null; } }
             { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed || CrashWatchSleepers.Made.Count == 0 || !r.AxeLaid) && Time.time - t < 240f) yield return null; }
             var wp = WorldPlayer.I; var pat = CrashWatchPatrol.I; var inv = Object.FindAnyObjectByType<LoopInventory>(); var craft = Object.FindAnyObjectByType<LoopCraft>(); var axe = Object.FindAnyObjectByType<WoodAxe>(); cb30 = Object.FindAnyObjectByType<ColdBody>();
-            Say($"=== CLOTHES-CW-1 ({Tag34}), seed {(T ? T.Seed : -1)}: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode {Application.isBatchMode}, screen {Screen.width}x{Screen.height} ===");
+            Say($"=== CLOTHES-CW-1 ({Tag40}), seed {(T ? T.Seed : -1)}: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode {Application.isBatchMode}, screen {Screen.width}x{Screen.height} ===");
             if (wp == null || !wp.Rig || r == null || !r.CrashLaid || !pat || !pat.Gun || inv == null || inv.Inv == null || !craft || !axe || !cb30 || CrashWatchSleepers.Made.Count == 0) { Say($"the world did not come up whole: no run (player {wp != null}, crash {r != null && r.CrashLaid}, rifle {pat && pat.Gun}, pack {inv != null}, craft {craft != null}, axe {axe != null}, body {cb30 != null}, sleepers {CrashWatchSleepers.Made.Count})"); fails22++; End32("FAULT", "the world did not come up", ""); yield break; }
             var gun = pat.Gun; var cam = T.Camera; var pl = T.Player.transform; var S = r.S; var sp = r.SpawnAt; deaths30 = cb30.Deaths;
             var sl = CrashWatchSleepers.Made[0]; var fz = Object.FindAnyObjectByType<FrozenDead>();
-            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); forced34 = ""; Forced34("FORCED by the gate: the clock set to 12:00 at the start (the director's start line does the same)"); Say("  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)");
+            O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 12f)); forced40 = ""; Forced40("FORCED by the gate: the clock set to 12:00 at the start (the director's start line does the same)"); Say("  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)");
             Time.captureFramerate = 30; yield return Seconds(2f);
             Pump32(true); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return null;
             { GateInput.Hold(Key.W, true); yield return null; yield return null; yield return null; bool wDown = Keyboard.current != null && Keyboard.current.wKey.isPressed; GateInput.Hold(Key.W, false); yield return null; yield return null;
@@ -206,7 +206,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (coat != null) { yield return Search32(coat, "the coat"); Check22(FrozenDead.CoatC > 0f, $"1: hold F on the crewman in the seat row gives the coat (+{FrozenDead.CoatC:0} C) at {Time.time - tStart:0} s"); }
             else { Say("  no place in the wreck holds a coat"); fails22++; }
             if (Dead30) { yield return Died32(); yield break; }
-            if (Fell32Asked) { var gone = W.W.Pieces.Where(p => p.Len > 2f && !p.AnyHot && Flat(p.Mid - sp).magnitude < 40f).ToList(); foreach (var p in gone) W.W.Pieces.Remove(p); Forced34(forced34 + "; the dead tree lying by the camp taken away"); Say($"  FORCED: {gone.Count} lying trees taken away by the gate (-cwFell): the standing tree is the only wood"); }
+            if (Fell32Asked) { var gone = W.W.Pieces.Where(p => p.Len > 2f && !p.AnyHot && Flat(p.Mid - sp).magnitude < 40f).ToList(); foreach (var p in gone) W.W.Pieces.Remove(p); Forced40(forced40 + "; the dead tree lying by the camp taken away"); Say($"  FORCED: {gone.Count} lying trees taken away by the gate (-cwFell): the standing tree is the only wood"); }
             string made = "coat only"; string felt0 = Cold32(sp); See32("1_coat_on"); yield return null; var teach = ClothesTeach.I;
             Check22(teach != null, "the teaching is in the world");
 
@@ -402,7 +402,7 @@ namespace GE.Survival.CrashWatch.EditorTools
                 { var open = sp + new Vector3(45f, 0f, 0f); open.y = r.GroundY(open.x, open.z); // the way out to the trees: low, flat, walked in every run
                   yield return Go32(open, 2f, 90f); yield return Seconds(6f); float felt = cb30.FeltNow; string on = Cold32(sp); See32("10_open_flat"); yield return null; Check22(felt >= -0.5f && Flat(pl.position - sp).magnitude > 30f, $"8: on the open flat {Flat(pl.position - sp).magnitude:0} m from the wake spot and its fire, clothes on, it feels {felt:0.0} C (wants 0 or better; red below -0.5): {on}");
                   // the night is still hard with them on: the same spot, the clock set by the gate
-                  O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 23f)); Forced34(forced34 + "; then the clock set to 23:00"); yield return Seconds(8f); float dark = cb30.FeltNow; Say($"  FORCED: the clock set to 23:00 by the gate. The same spot at night, clothes on: {Cold32(sp)}"); See32("11_same_spot_at_night"); yield return null; Check22(dark < -0.5f, $"8: the night stays hard with the clothes on: {dark:0.0} C (it was {felt:0.0} C by day)"); }
+                  O.Clock.Set(CrashWatchRig.HourToT(O.DaySettings.clock, 23f)); Forced40(forced40 + "; then the clock set to 23:00"); yield return Seconds(8f); float dark = cb30.FeltNow; Say($"  FORCED: the clock set to 23:00 by the gate. The same spot at night, clothes on: {Cold32(sp)}"); See32("11_same_spot_at_night"); yield return null; Check22(dark < -0.5f, $"8: the night stays hard with the clothes on: {dark:0.0} C (it was {felt:0.0} C by day)"); }
             }
             if (W.Hands.Count > 0) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.3f); }
             if (inv.Inv.Selected >= 0) { yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); yield return Seconds(0.3f); } // hands empty: the rifle

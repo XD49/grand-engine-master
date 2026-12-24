@@ -1,12 +1,14 @@
 # CLOTHES-CRAFT-1: the first craft is the clothes that make the day free
 
-Branch `coder4/clothes-craft-1`, code at eda5a1258, from survival/sleeper-1 70c76666c. Not merged. Bot runs on seed 1, real keys and mouse.
+Branch `coder4/clothes-craft-1`, from survival/sleeper-1. Not merged. Bot runs on seed 1, real keys and mouse.
+
+The runs were made at a645c16d7, when the gate was called cw34. It is cw40 now; Coder 3 has 32 to 39. Only the name and test code of other gates changed after the runs; cw40 is compiled, not run again.
 
 ## Weak points first
 
-1. **The runs do not start at the real wake hour.** The game starts at 20:00. The gate sets the clock to 12:00. The first night, and the morning after it, are not run.
-2. **The easy case may not be the usual one.** The wood is the one dead tree lying 7.5 m from the camp fire. If he burns it in the first night, the next tree is 102 m off.
-3. **The far tree is tight.** That run ends at 6.3 min with warmth 26, and it needs the whole tree dragged. Four earlier attempts failed: three froze with other ways of carrying, one stopped at the bench.
+1. **The first night is not run.** The runs start at 12:00, as the director's sleeper play does by its own start line. (An earlier version of this page called 12:00 a weak point because the game starts at 20:00. That was wrong for his play.) If the first night comes into the play, it must be run again from there.
+2. **The easy case may not be the usual one.** The wood is the one dead tree lying 7.5 m from the camp fire. If he burns it, the next tree is 102 m off.
+3. **The far tree is tight.** That run ends at 5.9 to 6.3 min with warmth 26 to 31, and it needs the whole tree dragged. Four earlier attempts failed: three froze with other ways of carrying, one stopped at the bench.
 4. **The day reads exactly 0.0, with no spare.** Warmth holds and does not come back. Wind, wet or height takes it below 0 (not run).
 5. **One seed.** Only seed 1 was run.
 6. **The far tree is lost in the fog from the bench.** The pieces of cloth on the way are what lead to it.
@@ -15,19 +17,23 @@ Branch `coder4/clothes-craft-1`, code at eda5a1258, from survival/sleeper-1 70c7
 9. **The coat is not seen to be used up** when the clothes are made; the number goes from +3 to +6.
 10. **Two texts can show at once** until Coder 6's HUD takes over my lines and the old search line.
 
+11. **Without the coat the marks run out.** The price is then 6 cloth, the dead at the crash hold 4, and the soldiers farther out wear no mark. Neither run tried it.
+
 ## The runs
 
-| | Run 7, tree by the camp | Run 8, that tree taken away by the gate |
+| | Run 9, tree by the camp | Run 10, that tree taken away by the gate |
 |---|---|---|
 | 3 cloth in the pack | 94 s | 94 s |
-| Clothes on | 217 s (3.6 min) | 376 s (6.3 min) |
-| Warmth when made | 71 | 26 |
+| Clothes on | 219 s (3.6 min) | 354 s (5.9 min) |
+| Warmth when made | 71 | 31 |
 | Feels-like at the bench, before / after | -3.0 / 0.0 | -3.0 / 0.0 |
 | Open flat, 43 m from the fire, day | 0.0 | 0.0 |
 | The same spot at 23:00 (clock set by the gate) | -12.7 | -12.7 |
 | Failed checks | 0 | 0 |
 
 Air -6 by day, wind 1.2 m/s, coat +3, clothes +6.
+
+Runs 7 and 8 were the same two cases on the older base: 217 s with warmth 71, and 376 s with warmth 26, 0 failed.
 
 Runs 1-6 came before: 1, 2 and 3 froze to death, 4 stopped at the cutting, 5 and 6 made the clothes (6 with one failed check: a second tree was marked while the first fell; repaired).
 
@@ -57,6 +63,10 @@ As read: the craft was in the build he played (8ca10b18a is in 923aeb373), but t
 
 ## The older search gate
 
-cw22 (search, pack weight, the coat, three Plays) passes on seed 1 with this code: 32 checks, 0 failed. The older loop bench gate was not run; its repair is on hold.
+cw22 (search, pack weight, the coat, three Plays; it needs `-cw19 -cw22`) passes on seed 1 with this code: 32 checks, 0 failed. Its output is `facts22_search_gate_seed1.txt`. The older loop bench gate was not run; its repair is on hold.
 
-Stills and the full facts: `run7_lying_tree/`, `run8_far_tree/`.
+## The files
+
+- `run9_lying_tree/` and `run10_far_tree/`: stills and facts. What the gate forced is written on every still.
+- The facts file of run 10 also holds run 9; run 10 is the last block.
+- Runs 1 to 8 are in the facts files of the commit before (4b51f6b6f).
