@@ -16,13 +16,14 @@ Raid coder, 24 Dec 2026. Read from the traces of 24 runs of 23 and 24 Dec: `../r
 | Bot | Killed by | How far out he got | What stopped him |
 |---|---|---|---|
 | Blind | The breaker | at least 44 m | Ran in one straight line. The trace stops at 19 s with 36 health; he died after that |
-| Sees machines | Machines, 8 bites | 14.8 m | **A steep bank.** He stood there for 8 s |
-| Sees machines | Machines, 8 bites | 14.8 m | **The bank** |
+| Sees machines | Machines, 8 bites | 14.8 m | **A steep bank.** He stood there for 10 s, from 6 s until he was dead at 16 s |
+| Sees machines | Machines, 8 bites | 14.8 m | Slowed at 10.7 m, where the bites began: 5 bites before he reached **the bank** |
 | Sees machines | Machines, 3 bites, after a breaker hit of 45 | 14.8 m | **The bank** |
 | Sees machines | Machines, 7 bites | 14.8 m | **The bank.** Logged: 3.3 m up within 2 m, W held |
 | Sees machines and banks | The breaker | 21 m | Two breaker hits (45 and 27) and one bite. A fair death |
 
-- **Four of the six are one place:** the same bank, 14 to 15 m out. He held W against it until they came. A man would walk round it.
+- **The bank was logged in one of the four runs** (the one with 7 bites). In the other three I read it from the same distance, 13 to 15 m out.
+- **Four of the six end at one place:** the same bank, 14 to 15 m out. He held W against it until they came. A man would walk round it.
 - The gate prints "35 m from the sleeper" for each death. That is where he woke, not where he died.
 
 ## How often, by bot
@@ -37,7 +38,7 @@ Raid coder, 24 Dec 2026. Read from the traces of 24 runs of 23 and 24 Dec: `../r
 
 - **The first 10 to 20 s decide it.** Five of the six died within 18 s and within 22 m. Only the blind bot died further out. Machines stand 8 to 18 m from him when he takes the core.
 - **He starts the run hurt:** health 82 to 99 before the first step.
-- **One bite costs 14, one breaker hit 45.** So a hit and three bites kill him from full health.
+- **One bite costs 14, one breaker hit 45.** So a hit and three bites (87) kill him from 82, where that run started. From full health he has 13 left.
 - **If the director holds W against that bank with machines behind him, he dies too.** It is a place on the siege field, not a rule. In the crash world, look at the ground round the sleeper: a steep bank on the way out does the same.
 
 ## What to do
