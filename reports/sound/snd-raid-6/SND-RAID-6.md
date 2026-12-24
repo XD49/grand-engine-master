@@ -66,14 +66,14 @@ The times come from `SwarmSleeper.cs` and `CrashWatchSettings.cs` on `origin/sur
 
 - **Volumes:** the boom plays at 1.0 and the pulse at 0.80, so the boom is about 4 dB louder. The siren is still 0.42 of the pulse, which gives 0.34.
 - **Start the pulse file early** when the next beat is known, by 2.12 or 0.60 s, so that the blow lands on the beat and on the flash. If the file starts on the beat instead, the blow comes late, and by a different amount in each form.
-- **The first beat has no draw-in** (the Lead's ruling, so that the first wave does not move). It comes when the thaw passes 0.08, or when the fire is lit again, and nothing knows that time before. Play `snd_raid_6/pulse_a_first_beat.wav` on the beat: its blow is at 0 s. The siren starts 2.60 s later, long or short by the 12 s rule, because a fire lit again late can have fast beats at once. Every later beat has the draw-in.
+- **The first beat has no draw-in** (the Lead's ruling, because this beat also calls the Watcher's gaze: a wait would move the gaze and the raid too, not only the first wave). It comes when the thaw passes 0.08, or when the fire is lit again, and nothing knows that time before. Play `snd_raid_6/pulse_a_first_beat.wav` on the beat: its blow is at 0 s. The siren starts 2.60 s later, long or short by the 12 s rule, because a fire lit again late can have fast beats at once. Every later beat has the draw-in.
 - **If the beat is called off while the pulse draws in,** because the fire goes out or he takes the core, fade the pulse out in 0.2 s.
 - The siren is always 2.6 s after the blow.
 - Let the siren ring out over the next pulse. Do not cut it.
 - **The boom** is `snd_raid_6/core_blast_boom_new.wav`. It hits at 0 s, so play it at the moment of the blast. The old `core_blast_boom` stays under its own name until the director has heard the new one.
 - **At the blast, drop a siren that is still waiting.** With a full fire the last siren would start 0.2 s after the boom, in the quiet that is meant to be his chance. If a siren is already sounding, fade it out in 0.5 s under the boom.
 - **After the blast it is quiet for 10 s.** Then a beat comes every 3.5 s until he takes the core, if the fire still burns. Use the short files. Whether the siren is on every beat or every second one is question 2.
-- When he carries the core, the gaps go from 6 s to 20 s. The same 12 s rule works there.
+- **When he takes the core, the beats stop.** His Play button starts the world with the Watcher's raid on, and then a taken or dropped core is silent. Drop a siren that is still waiting, and fade a sounding one out in 0.5 s. Only with the Watcher's raid off does a carried core go on beating, with gaps from 6 to 20 s. The same 12 s rule works there.
 - If the fire goes out, no new beat comes. A siren already waiting for its 2.6 s should still play: the core did call.
 - At these volumes a siren and the next blow together stay under 0.75 of full volume, before any other sound.
 
