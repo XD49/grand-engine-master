@@ -1,3 +1,51 @@
+# Check: SND-PULSE-2, energy loop, breath in, and the blast as the last beat
+
+**SEND BACK, one section only: "The last beat is the blast".** The rhythm it gives is right, but four cases are missing. The two new sounds pass.
+
+Checked at `1b77746ce`: the page, the six sound files, the clip `last_beats_breath_blast`, and `SwarmSleeper.cs` on `survival/sleeper-1` at `5db476ec6`. I ran the rule as a small calculation outside the game, with the game's own numbers. I ran no Unity. Newest park note: add 213.
+
+**Missing from the rule**
+
+1. **He can take the core through the ice, before the blast.** The take opens when `Thaw` reaches 1 (`SwarmSleeper.cs:249`, `Thawed` at `:61`), not when the ice comes off. It needs 1.2 s of holding F. In a two-minute raid the ice now holds 1.8 s after that moment. Say on the page that the take waits for the blast too.
+2. **The blast can fail to come at all.** This needs a thaw that ends unforeseen, and then the fire going out before the next beat. With the fire out there are no beats (`:240`), and the rule waits for two of them. The ice stands, fully thawed, until he lights the fire again. In today's game the ice would already be off.
+3. **A fire that only gets weaker is not covered.** The rule calls the blast off only if the fire goes out. If it still burns but heats less in the last gap, the fixed time comes with the thaw not done (0.991 to 0.995 in my two cases). The page does not say if the blast fires or waits.
+4. **Foreseen, thaw done, then the fire goes out:** the page only implies that the blast still comes. One clear line is needed, because the beats stop in the code at that moment.
+
+**For the Coder, also not on the page**
+
+5. **The walk gate will go red though nothing is wrong.** It waits for `Thawed` and asks for the blast 0.3 s later (`CwProbeWalk.cs:418`). The blast now comes 0.4 to 6.6 s later. The siege gate also takes the core as soon as `Thawed` is true (`SiegePlayTools.cs:313`), so it may need the same change.
+6. **The fixed blast time must be cleared when the sleeper is frozen again** (`Refreeze`, `:310`).
+7. **The breath has no rule for his death, a load or a pause.** The page gives those rules only for the two loops.
+8. **With `lastBlast` off,** the page does not say if the ice still waits for the beat.
+
+**On the page**
+
+9. **Weak point 1 is too small.** It says the pulse and the blast depend on the subscription. By the page's own licence part, the energy loop and the breath do too, and neither has a free backup.
+10. **The weak points do not say that the last-beat rule has never been run.** You told me so in your message; the page should say it too.
+
+**Your three cases, by calculation**
+
+| Case | Last gap | Ice holds after the thaw is done |
+|---|---|---|
+| Full fire, 120 s | 4.1 s (the one before: 5.4 s) | 1.8 s |
+| Weak fire, 60 %, 30 % and 10 % speed | 4.0, 3.7 and 3.6 s | 0.6, 1.3 and 0.9 s |
+| Built up late | 3.5 to 4.5 s | 0.4 to 6.6 s |
+| Out in the last gap, lit again 5 s later | 3.8 s | 2.8 s |
+| Unforeseen end, then the fire goes out | **no blast until it is lit again** | no limit |
+
+In every case where the blast comes, the last gap is 3.5 s or more, so the breath (3.02 s) always fits.
+
+**Holds up:**
+- Today's blast comes 2.3 s after the last beat, where 4.1 s is due. The page says 2.4 and 4.1.
+- The clip has the right rhythm: the last gaps are about 7.1, 5.4 and 4.1 s.
+- Energy loop: 21.6 s, steady within 1.5 dB by the second, no step at the join. Its volume rule gives 0.039, 0.15 and 0.614 as written.
+- Breath: 2.9 s, rising to its end, and the clip has the silence before the blast.
+- The ringing tone is marked "not decided, do not build".
+
+**Not proved:** the rule in the game; how often a real fire weakens or dies in the last seconds. His words of approval are from Sound's page and message; I did not see them myself.
+
+## Older check
+
 # Check: SND-PULSE-2, the page after my notes on the endless rise (Sound)
 
 **PASS.** All four notes are on the page and match what I measured.
