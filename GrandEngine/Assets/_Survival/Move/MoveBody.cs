@@ -184,7 +184,7 @@ namespace GE.Survival.Move
         // ---- CLIMB-ROCK: the surface he stands on ----
         // A rock or a floor laid over the land hides the land under it: up there the slope rules read what is under his feet, not the hidden land (it held him in a rock's notch at "78 degrees").
         // On the land itself nothing changes: the height comes from SupportHeight as before
-        const float OverLand = 0.05f, ProbeUp = 0.6f, ProbeDown = 1.4f;
+        const float OverLand = 0.05f, ProbeUp = 0.6f, ProbeDown = 1.4f, EdgePiece = 0.2f, EdgeRise = 1.73f;
         static readonly RaycastHit[] under = new RaycastHit[16];
         Walker standW;
         Vector3 standAt;
@@ -218,10 +218,17 @@ namespace GE.Survival.Move
             // rock in the way: a wall stops his body by itself, a steep slope is read as that steep
             if (Nearest(standW, from, way / far, far, out var wall))
                 return Vector3.Angle(wall.normal, Vector3.up) > 75f ? standAt.y : standAt.y + ProbeUp * far / Mathf.Max(0.05f, wall.distance);
-            bool found = Under(standW, from + way, out var hit);
-            // past an edge there is no slope: he walks off it
-            if (standDeg < 50f && (!found || standAt.y - hit.point.y > far * 1.73f)) return standAt.y;
-            return found ? hit.point.y : standAt.y - ProbeDown;
+            // a ground ends at an edge or a step: read in short pieces, or the 1.2 m down from a flat block is a slope of 50 degrees a metre on and he slides off it
+            int pieces = Mathf.CeilToInt(far / EdgePiece);
+            float y = standAt.y;
+            for (int i = 1; i <= pieces; i++)
+            {
+                bool found = Under(standW, from + way * i / pieces, out var hit);
+                if (standDeg < 50f && (!found || Mathf.Abs(hit.point.y - y) > far / pieces * EdgeRise)) return y;
+                if (!found) return standAt.y - ProbeDown;
+                y = hit.point.y;
+            }
+            return y;
         }
 
         static bool Under(Walker w, Vector3 from, out RaycastHit hit) => Nearest(w, from, Vector3.down, ProbeUp + ProbeDown, out hit);
