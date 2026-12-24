@@ -1,0 +1,342 @@
+{
+ "seed": 2,
+ "crash_height_m": 13.94,
+ "patch": {
+  "metres_per_pixel": 0.5,
+  "pixels": 801,
+  "side_m": 400.0,
+  "lowest_m": 45.903,
+  "highest_m": 182.629,
+  "range_m": 136.727,
+  "low_corner_from_crash_xz": [
+   400.0,
+   -190.0
+  ],
+  "share_over_42": 0.181,
+  "steepest_deg": 57.6,
+  "water_share": 0.0,
+  "places_xy_height": {
+   "small_wreck": [
+    384.0,
+    229.0,
+    94.67
+   ]
+  },
+  "finds": [
+   {
+    "from_crash_xz": [
+     637,
+     -98
+    ],
+    "up": 103,
+    "climb": 23.1,
+    "bare_hands": true,
+    "minutes": 9.4,
+    "made": false,
+    "suit": true,
+    "patch_xy": [
+     237.0,
+     92.0
+    ],
+    "height_m": 117.98,
+    "slope_here": 51,
+    "steepest_within_15m": 54
+   },
+   {
+    "from_crash_xz": [
+     735,
+     -108
+    ],
+    "up": 126,
+    "climb": 8.8,
+    "bare_hands": true,
+    "minutes": 10.7,
+    "made": false,
+    "suit": false,
+    "patch_xy": [
+     335.0,
+     82.0
+    ],
+    "height_m": 140.4,
+    "slope_here": 51,
+    "steepest_within_15m": 56
+   },
+   {
+    "from_crash_xz": [
+     441,
+     137
+    ],
+    "up": 73,
+    "climb": 13.8,
+    "bare_hands": true,
+    "minutes": 6.9,
+    "made": false,
+    "suit": true,
+    "patch_xy": [
+     41.0,
+     327.0
+    ],
+    "height_m": 88.8,
+    "slope_here": 47,
+    "steepest_within_15m": 52
+   },
+   {
+    "from_crash_xz": [
+     510,
+     196
+    ],
+    "up": 100,
+    "climb": 12.1,
+    "bare_hands": true,
+    "minutes": 8.4,
+    "made": false,
+    "suit": true,
+    "patch_xy": [
+     110.0,
+     386.0
+    ],
+    "height_m": 114.28,
+    "slope_here": 55,
+    "steepest_within_15m": 56
+   },
+   {
+    "from_crash_xz": [
+     549,
+     186
+    ],
+    "up": 79,
+    "climb": 13.1,
+    "bare_hands": true,
+    "minutes": 8.2,
+    "made": false,
+    "suit": true,
+    "patch_xy": [
+     149.0,
+     376.0
+    ],
+    "height_m": 94.69,
+    "slope_here": 49,
+    "steepest_within_15m": 53
+   }
+  ]
+ },
+ "wide": {
+  "metres_per_pixel": 2.0,
+  "pixels": 801,
+  "side_m": 1600.0,
+  "lowest_m": 1.02,
+  "highest_m": 295.988,
+  "range_m": 294.968,
+  "low_corner_from_crash_xz": [
+   -180.0,
+   -760.0
+  ],
+  "share_over_42": 0.034,
+  "steepest_deg": 71.6,
+  "water_share": 0.041,
+  "places_xy_height": {
+   "small_wreck": [
+    964.0,
+    799.0,
+    94.09
+   ],
+   "crash": [
+    180.0,
+    760.0,
+    13.94
+   ]
+  },
+  "finds": [
+   {
+    "from_crash_xz": [
+     392,
+     -735
+    ],
+    "up": 56,
+    "climb": 12.2,
+    "bare_hands": true,
+    "minutes": 10.3,
+    "made": false,
+    "suit": true,
+    "patch_xy": [
+     572.0,
+     25.0
+    ],
+    "height_m": 71.84,
+    "slope_here": 49,
+    "steepest_within_15m": 49
+   },
+   {
+    "from_crash_xz": [
+     598,
+     -725
+    ],
+    "up": 64,
+    "climb": 17.7,
+    "bare_hands": true,
+    "minutes": 12.3,
+    "made": false,
+    "suit": false,
+    "patch_xy": [
+     778.0,
+     35.0
+    ],
+    "height_m": 76.75,
+    "slope_here": 51,
+    "steepest_within_15m": 52
+   },
+   {
+    "from_crash_xz": [
+     431,
+     -549
+    ],
+    "up": 46,
+    "climb": 9.7,
+    "bare_hands": true,
+    "minutes": 9.6,
+    "made": false,
+    "suit": true,
+    "patch_xy": [
+     611.0,
+     211.0
+    ],
+    "height_m": 62.52,
+    "slope_here": 53,
+    "steepest_within_15m": 56
+   },
+   {
+    "from_crash_xz": [
+     451,
+     -539
+    ],
+    "up": 65,
+    "climb": 14.9,
+    "bare_hands": true,
+    "minutes": 10.2,
+    "made": false,
+    "suit": true,
+    "patch_xy": [
+     631.0,
+     221.0
+    ],
+    "height_m": 78.89,
+    "slope_here": 54,
+    "steepest_within_15m": 56
+   },
+   {
+    "from_crash_xz": [
+     725,
+     -402
+    ],
+    "up": 56,
+    "climb": 6.2,
+    "bare_hands": true,
+    "minutes": 13.1,
+    "made": false,
+    "suit": false,
+    "patch_xy": [
+     905.0,
+     358.0
+    ],
+    "height_m": 71.85,
+    "slope_here": 44,
+    "steepest_within_15m": 49
+   },
+   {
+    "from_crash_xz": [
+     637,
+     -98
+    ],
+    "up": 103,
+    "climb": 23.1,
+    "bare_hands": true,
+    "minutes": 9.4,
+    "made": false,
+    "suit": true,
+    "patch_xy": [
+     817.0,
+     662.0
+    ],
+    "height_m": 118.37,
+    "slope_here": 51,
+    "steepest_within_15m": 54
+   },
+   {
+    "from_crash_xz": [
+     735,
+     -108
+    ],
+    "up": 126,
+    "climb": 8.8,
+    "bare_hands": true,
+    "minutes": 10.7,
+    "made": false,
+    "suit": false,
+    "patch_xy": [
+     915.0,
+     652.0
+    ],
+    "height_m": 141.0,
+    "slope_here": 51,
+    "steepest_within_15m": 55
+   },
+   {
+    "from_crash_xz": [
+     441,
+     137
+    ],
+    "up": 73,
+    "climb": 13.8,
+    "bare_hands": true,
+    "minutes": 6.9,
+    "made": false,
+    "suit": true,
+    "patch_xy": [
+     621.0,
+     897.0
+    ],
+    "height_m": 88.46,
+    "slope_here": 47,
+    "steepest_within_15m": 51
+   },
+   {
+    "from_crash_xz": [
+     510,
+     196
+    ],
+    "up": 100,
+    "climb": 12.1,
+    "bare_hands": true,
+    "minutes": 8.4,
+    "made": false,
+    "suit": true,
+    "patch_xy": [
+     690.0,
+     956.0
+    ],
+    "height_m": 114.28,
+    "slope_here": 55,
+    "steepest_within_15m": 56
+   },
+   {
+    "from_crash_xz": [
+     549,
+     186
+    ],
+    "up": 79,
+    "climb": 13.1,
+    "bare_hands": true,
+    "minutes": 8.2,
+    "made": false,
+    "suit": true,
+    "patch_xy": [
+     729.0,
+     946.0
+    ],
+    "height_m": 94.74,
+    "slope_here": 49,
+    "steepest_within_15m": 53
+   }
+  ]
+ }
+}

@@ -1,0 +1,4 @@
+# bash build.sh <_Survival folder> <out.dll>
+U="C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/DotNetSdk"; H=$(cd "$(dirname "$0")"; pwd -W); REF=$(ls -d "$U"/packs/Microsoft.NETCore.App.Ref/*/ref/net8.0 | head -1); A=(); for f in "$REF"/*.dll; do A+=("-r:$f"); done; V=$(ls "$U/shared/Microsoft.NETCore.App" | head -1)
+"$U/dotnet.exe" "$U/sdk/8.0.318/Roslyn/bincore/csc.dll" -nologo -nostdlib -langversion:9 -optimize+ -nowarn:0649,0414,0169,0108,0660,0661 -out:"$2" "${A[@]}" "$H/stub.cs" "$H/main.cs" "$1"/Terrain/{ValleyMap,ValleyMapNet,ValleyNet,TerrainGen,TerrainSettings}.cs "$1/World/Noise.cs" "$1/Core/GroundData.cs" 2>&1 | grep -v ": warning"
+echo "{\"runtimeOptions\":{\"tfm\":\"net8.0\",\"framework\":{\"name\":\"Microsoft.NETCore.App\",\"version\":\"$V\"}}}" > "${2%.dll}.runtimeconfig.json"

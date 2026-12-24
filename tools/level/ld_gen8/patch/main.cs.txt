@@ -1,0 +1,14 @@
+// LD-CLIFF-PATCH-1: the game's own terrain code outside Unity. patch <settings.asset> <seed> <x0> <z0> <n> <step> <out.bin>   x0,z0 = the patch's low corner in map metres
+using System; using System.IO; using System.Globalization; using System.Threading.Tasks; using GE.Survival.Terrain; using UnityEngine;
+static class P { static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
+  static void Main(string[] a) {
+    var v = new ValleyShape(); bool on = false; int n = 0;
+    foreach (var l in File.ReadAllLines(a[0])) { if (l == "    valley:") { on = true; continue; } if (!on) continue; if (!l.StartsWith("      ")) break; if (l[6] == ' ' || l[6] == '-') continue;
+      int c = l.IndexOf(':'); string k = l.Substring(6, c - 6), q = l.Substring(c + 1).Trim(); var f = typeof(ValleyShape).GetField(k); if (f == null || q == "") { if (q != "") Console.WriteLine("skip " + k); continue; }
+      if (f.FieldType == typeof(float)) f.SetValue(v, F(q)); else if (f.FieldType == typeof(int)) f.SetValue(v, int.Parse(q)); else if (f.FieldType == typeof(bool)) f.SetValue(v, q == "1"); else if (f.FieldType == typeof(Vector2)) { var p = q.Trim('{', '}').Split(','); f.SetValue(v, new Vector2(F(p[0].Split(':')[1]), F(p[1].Split(':')[1]))); } else { Console.WriteLine("not set " + k + " = " + q); continue; } n++; }
+    int seed = int.Parse(a[1]); var ci = CultureInfo.InvariantCulture; double an = GE.Survival.World.Noise.Hash01(seed, 5, 7, 3) * Math.PI * 2; float r0 = 1700f / 8000f; float gx = 0.5f + r0 * (float)Math.Cos(an), gz = 0.5f + r0 * (float)Math.Sin(an);
+    v.netJson = "roundR=3200;worldM=8000;cells=816;startGiantMinM=2900;startGiantMaxM=3500;deepenK=0.5;giant=" + gx.ToString("R", ci) + "," + gz.ToString("R", ci) + ",750,1410"; var m = new ValleyMap(seed, v); Console.WriteLine($"set {n} numbers; spawn {m.SpawnM.x:F2},{m.SpawnM.y:F2}");
+    float x0 = F(a[2]), z0 = F(a[3]), st = F(a[5]); int N = int.Parse(a[4]); var h = new float[N * N]; var w = new float[N * N];
+    for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { float x = x0 + i * st - m.SpawnM.x, z = z0 + j * st - m.SpawnM.y; h[j * N + i] = m.Height(x, z); w[j * N + i] = m.WaterLevel(x, z); }
+    using (var o = new BinaryWriter(File.Create(a[6]))) { foreach (var q in h) o.Write(q); foreach (var q in w) o.Write(q); }
+  } }
