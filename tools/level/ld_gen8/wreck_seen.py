@@ -3,7 +3,7 @@
 import sys; _t2=sys.argv; sys.argv=[_t2[0],_t2[1],'x']
 from trip1 import *; import trip1 as T1, land1m as LM, free2 as F2
 from scipy.ndimage import map_coordinates
-PX=1080/2/np.tan(np.radians(30)); TALL_W=4.5; MINPX,CLEAR=15,.4   # 4.5: the hull on its snow; its fin is thin and stands about 7.6. guesses: 60 degree view, 1080 lines; he notices a dark thing that is 15 lines tall and keeps 40 % of its darkness in the day fog
+PX=1080/2/np.tan(np.radians(35)); TALL_W=4.5; MINPX,CLEAR=15,.4   # 4.5: the hull on its snow; its fin is thin and stands about 7.6. 70 degrees is the game (OneValleySettings, fov). guesses, 1080 lines; he notices a dark thing that is 15 lines tall and keeps 40 % of its darkness in the day fog
 KIND=[('wing',3.7),('chute',5.)]; STRIP=40.; ART=.15
 def see(d,e,p,tall,eye=1.7,part=.5):   # e, p: metres from the crash. True when the upper half of the thing is in free sight on the 1 m ground
     h=d['raw']; at=lambda x,z: map_coordinates(h,[np.atleast_1d(z)+1000,np.atleast_1d(x)+1000],order=1,mode='nearest'); a=float(at(*e)[0])+eye; b=float(at(*p)[0])+tall*part; D=float(np.hypot(p[0]-e[0],p[1]-e[1])); u=np.arange(2,max(3,D-2))/max(D,3); return bool((at(e[0]+(p[0]-e[0])*u,e[1]+(p[1]-e[1])*u)<=a+(b-a)*u).all())

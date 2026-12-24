@@ -3,7 +3,7 @@
 # FINE=<folder with gN_0.bin> python beat4.py count <out.json> <seed>   (also: kinds, show)              the new 8 km land
 import sys,json,os,re,numpy as np
 from scipy.ndimage import map_coordinates,distance_transform_edt as edt,maximum_filter
-PX=1080/2/np.tan(np.radians(30)); EYE=1.7; R=1000
+PX=1080/2/np.tan(np.radians(35)); EYE=1.7; R=1000
 # id: what it could be, made by, metres high, tall or lit. The ids are the fact; the names are candidates, no design
 KIND={'K01':('hull slice, standing','man',4.,0),'K02':('wing piece','man',2.3,0),'K03':('parachute in a tree, crate under it','man',5.,0),'K04':('old camp','man',1.9,0),'K05':('dead soldier with a flag pole','man',2.2,0),'K06':('engine in its own hole','man',3.4,0),'K07':('broken walker, frozen','man',3.5,0),'K08':('stone cairn with a rag','man',2.,0),
  'K09':('radio mast with a lamp','man',14.,1),'K10':('tail fin with a burning flare','man',12.,1),

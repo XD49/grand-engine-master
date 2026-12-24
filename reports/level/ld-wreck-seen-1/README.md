@@ -2,15 +2,14 @@
 
 **Counted on the new 8 km land, on 1 m ground. It is not in the game yet.** A proposal. Nobody has played it.
 
-**The director sent this page back, and LD-BEAT-3 (ef0cd5d83) takes its place.** Agreed: the wreck lies soonest from the pilot. No trail is made for one wreck; the whole land carries things to see.
+**The director sent this page back, and LD-BEAT-4 (things to see over the whole land) takes its place.** Agreed: the wreck lies soonest from the pilot. No trail is made for one wreck; the whole land carries things to see.
 
-**Version 2.** I drew each way from his eyes, and that changed my pick: the footprints now come before the torn pieces.
+**Version 3: counted again with the game's camera of 70 degrees.** Version 2 used 60, so things looked about a fifth too large. All 40 places stay the same, but he sees the wreck later: at once from the pilot on 4 seeds, not 9.
 
-**My pick, in this order:**
+**What stands: the wreck lies soonest from the pilot, and nothing leads to it.** Footprints, smoke and torn pieces may be small things among the others in LD-BEAT-4. They must not form a trail to one place. The three ways below stay only as a record of what was compared.
 
-1. **Change the place rule.** The wreck lies at the good place he reaches soonest **from the pilot**, not from the crash. This costs no art. On seed 2 the walk from the pilot drops from 10 to 3 minutes, and the wreck stands in sight against the sky.
-2. **Let the dead gunner's footprints start at the pilot.** They only have to lead him about 150 m. From there he sees the wreck itself, on 27 of 40 seeds. On nine of those he sees it from the pilot at once.
-3. **If he still misses it, let thin smoke rise from the wreck on the first day.** It is the clearest of the three, and the nearest to a marker.
+1. **The place rule (approved).** The wreck lies at the good place he reaches soonest **from the pilot**, not from the crash. This costs no art. On seed 2 the walk from the pilot drops from 10 to 3 minutes, and the wreck stands in sight against the sky.
+2. **He must look for it.** After 150 m of the way from the pilot he sees the wreck on 17 of 40 seeds. On seeds 2, 7, 12 and 23 he sees it from the pilot at once.
 
 ![three ways](three_ways.png)
 
@@ -18,13 +17,17 @@
 
 ## Weak points first
 
+- **This changes an approved trip.** The director approved a trip of two days. With today's place he can be home before dark in one go on 12 seeds, with this place on 25 (LD-TRIP-UP-3). Whether the trip must take two days on every seed is a question for the Lead.
+- **Without a trail he can miss the wreck.** On 23 seeds he must walk more than 150 m the right way before it shows.
+- **The three pictures were drawn with 60 degrees.** In the game everything on them looks about a fifth smaller.
+
 1. **Humps under the wreck are solved by Art.** Version 5 of the snow foot (ART-WRECK-FOOT-1, 0d8fa9dfd) allows humps up to 0.6 m, and leaves no gap at any of my 40 places. I measured the humps on points 2 m apart, so small ones can be missed. The snow at 15° is 14.3 x 16.3 m: 2.9 m to one side of the zero point and 13.4 m to the other.
 2. **He gets there earlier and colder.** On seed 2 he reaches the wreck with 35 warmth, before 81. On seed 3 with 62, before 76. In a wind of 2 m/s he arrives on seed 2 with no warmth and 42 health.
 3. **He must wait longer for the night.** With two pieces of wood on arrival and eight from 20:00, fed one at a time, he lives through the night on seeds 1 to 3. He cannot sleep through it. On seeds 22 and 23 he freezes before 20:00. There he must go home the same day, or bring more wood.
-4. **The wreck lies farther from the crash:** 8.1 minutes in the middle of 40 seeds, before 6.4. This counts more if the pilot's suit is torn (SYS-CLOTHES-CRAFT-1, not decided). Then he goes home first and walks to the wreck from the crash.
+4. **The wreck lies farther from the crash:** 8.0 minutes in the middle of 40 seeds, before 6.3. This counts more if the pilot's suit is torn (SYS-CLOTHES-CRAFT-1, not decided). Then he goes home first and walks to the wreck from the crash.
 5. **Seeds 24 and 38 get worse.** There the old place must stay.
 6. **"He notices it" is my guess:** 15 lines tall on a 1080-line screen, with 40 % of its darkness left in the fog. The fog is my model, not measured in the game.
-7. **Seeds 1 and 3 are close to that line.** The hull is 10 lines tall and about 40 % clear. A careful player may find it without help, but it could pass for a rock.
+7. **Seeds 1 and 3 are close to that line.** The hull is 8 lines tall and about 40 % clear. A careful player may find it without help, but it could pass for a rock.
 8. **Trees, rocks and falling snow are not in the count.** They can hide the wreck and the prints.
 
 ![view](view_from_pilot.png)
@@ -50,10 +53,11 @@ A day has 20 minutes of light. A strict "same side" rule (within 45°) would lea
 
 | | Today's rule | Soonest from the pilot |
 |---|---|---|
-| Pilot to wreck, the middle one | 9.0 min | 5.1 min |
+| Pilot to wreck, the middle one | 8.65 min | 5.05 min |
 | Wreck more than 120° round from the pilot | 16 seeds | 3 seeds (19, 27, 38) |
-| He notices the wreck from the pilot | 2 seeds | 9 seeds |
-| Home before dark in one go | 14 seeds | 27 seeds |
+| He notices the wreck from the pilot | 0 seeds | 4 seeds |
+| He notices it within 150 m of the way | 3 seeds | 17 seeds |
+| Home before dark in one go (LD-TRIP-UP-3) | 12 seeds | 25 seeds |
 | Dies on the way home in one go | 8 seeds | 4 seeds (19, 24, 32, 38) |
 
 ## The three ways
@@ -72,12 +76,12 @@ A day has 20 minutes of light. A strict "same side" rule (within 45°) would lea
 - Strong: seen at once from the pilot on seeds 2 and 3. A warm fire place also tells him that a man can stay here.
 - Cost: one smoke effect, 60 m high in my picture. The darkness of the smoke is my guess.
 
-**C. The gunner's footprints (my pick)**
+**C. The gunner's footprints**
 - Weak: falling snow and wind fill prints in the game. They must be kept open until he has been there, and I have not tested that.
 - Weak: he sees them only from beside the pilot. His own prints and bad weather can confuse them.
-- Weak: on 13 of 40 seeds 150 m is not enough. There the prints must go on, up to the whole way.
+- Weak: on 23 of 40 seeds 150 m is not enough. There the prints must go on, up to the whole way.
 - Strong: a man walked away from here. That is a story, and the player chooses to follow it.
-- Length: 445 m on seed 1, 241 m on seed 2, 430 m on seed 3, if they go the whole way. The wreck comes into sight after 132, 0 and 136 m.
+- Length: 445 m on seed 1, 241 m on seed 2, 430 m on seed 3, if they go the whole way. The wreck comes into sight after 182, 0 and 187 m.
 - Cost: prints laid when the world is made, about 200 for 150 m.
 
 **What I left out**
@@ -95,7 +99,7 @@ My proposal: he sees three things from the door. A black fire place, a bed besid
 
 1. The wreck lies soonest from the pilot: yes.
 2. A deeper snow foot: done by Art, version 5.
-3. Footprints: not now, as the Lead reads the answer.
+3. No trail to the wreck. That is the Lead's reading of the director's answer ("Around 60%-70% of the time is okay").
 
 ## Files
 
