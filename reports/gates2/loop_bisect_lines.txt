@@ -438,3 +438,24 @@ bc15b655ea
 ONE PROBE frames 14653, of them step ends 235; whole p50 0.00 p99 2.08; WITHOUT the marks p99 1.90; step-end frames p50 2.10 p99 4.55, marks in them p50 1.08 p99 3.23 (cells p50 2600 max 7086), fire melt p50 0.04; other frames p50 0.00 p99 1.90; catch-up p99 0.11; coarse p99 0.33; frames at 2 ms or more 169, of them step ends 136, left without the marks 33
 bc15b655eb
 ONE PROBE frames 7096, of them step ends 170; whole p50 0.00 p99 2.64; WITHOUT the marks p99 1.91; step-end frames p50 2.37 p99 3.97, marks in them p50 1.77 p99 2.81 (cells p50 2520 max 7348), fire melt p50 0.03; other frames p50 0.00 p99 1.91; catch-up p99 0.13; coarse p99 0.33; frames at 2 ms or more 151, of them step ends 131, left without the marks 20
+
+# Added after the Checker's notes (12-24): lines that stood only on the page
+=== the three old checks, in the full run g2_loop_now_new
+05:28:22 LOOPA ok: hands only, but for his matches (CAMP-ANYWHERE-1): kit [], matches 3 of 3
+05:28:22 LOOPA ok: FOG (site): near things readable to 60 m (27 % at 60 m)
+05:28:22 LOOPA ok: FOG (site): the haze closes at the far land's edge, not before: 98.7 % at 425 m, 100.0 % at 850 m
+05:53:20 LOOPA cobbles on open ground: 0 within 80 m of home (0.00 per 100 m2 of the disc), 0 in all, nearest 1000000000 m
+05:53:20 LOOPA ok: WOOD-PLENTY-1: no cobbles on open ground: 0 within 80 m, 0 in all
+=== the other two red lines of the same run, not named on the first page
+05:37:52 LOOPA NOT: SWING axe on a thin dead tree: 1 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -28/90deg 0.71m side -29/90deg 0.80m side -53/86deg 0.81m
+05:54:20 LOOPA NOT: 45 s of night at the fire: 87 of 1435 frames over 50 ms (worst 207 ms)
+=== times. The whole run: Unity up at 05:27:38, the last gate line at 05:56:07 = 1710 s. The catch part with the wrong key: 05:41:05 to 05:53:11 = 726 s
+05:41:05 LOOPA catch, no sticks fed: CATCHES in 31 s (not expected); 5.5 kW at the push
+05:53:11 LOOPA NOT: CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)
+05:56:07 LOOPA GATE seed 1 FAILED
+=== the catch part when it works (g2_quick_503da6119_c1_b0): 06:27:05 to 06:31:15 = 250 s
+06:27:05 LOOPA catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 5.3 kW at the push
+06:31:15 LOOPA NOT: CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+=== the One gate, CLEAR midday: g2_one_A before the fix, g2_one_B after it
+A: ONE FAIL CLEAR midday: a deep blue sky, a strong sun, the fog far back
+B: ONE OK   CLEAR midday: a deep blue sky, a strong sun, the fog far back
