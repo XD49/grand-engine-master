@@ -4,7 +4,7 @@ Branch `coder4/walls-cw-patrol`. Not in `survival/sleeper-1`. The Checker checke
 
 ## Weak points first
 
-- **On 20 degrees, a box begun downhill gives his body almost no shelter when the wind blows up the slope.** Inside, standing on the snow, 4 of 5 places give 0.00. 1 m above the box it is 0.00 too. Seed 3 and seed 1 are the same. The old gate never measured this box. See the next part. Not repaired.
+- **On 20 degrees, a box begun downhill gives his body almost no shelter when the wind blows up the slope.** Inside, standing on the snow, 4 of 5 places give 0.00. 1 m above the box it is 0.00 too. Seed 3 and seed 1 are the same. **A fire fails there too:** inside it gets 0.11, 0.23, 0.12, 0.59 and 0.00, and 1 m above the box 0.00 (0.59 without the cap). The old gate never measured this box. See the next part. Not repaired.
 - **Machines can climb these walls.** By their rule they climb any wall up to 1.5 m (`SwarmRig.cs:35`). The lowest wall top is 0.55 to 0.60 m over the snow, and 0.79 to 0.81 m without the cap. Both can be climbed.
 - **He walks on something he cannot see.** Hidden ramps lie at each step between floors. Without them he slid along a 0.3 m step when he came at it slantwise, and fell off.
 - **Begun uphill on 20 degrees, the stair looks odd.** It stands on a tall block, its lowest step 2.10 m over the snow. He gets up on an unseen ramp in the air.
@@ -15,7 +15,7 @@ Branch `coder4/walls-cw-patrol`. Not in `survival/sleeper-1`. The Checker checke
 
 ## The lost shelter
 
-The numbers are the share of the wind stopped for his body. The wind blows up the slope, which is the worst way. The bare slope gives 0.00. Everything here is measured on the first box, on snow nobody has touched, before the floor is laid.
+The numbers are the share of the wind stopped for his body. The wind blows up the slope. It is the only wind measured on this first box. The bare slope gives 0.00. Everything here is measured on the first box, on snow nobody has touched, before the floor is laid.
 
 | Slope, begun | Seed | Wall top over his snow, 1 m above the box | Shelter there | Shelter in five places inside |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ The numbers are the share of the wind stopped for his body. The wind blows up th
 | 10 deg, downhill | 1 | 0.65 m | 0.59 | **0.00**, 0.11, 0.57, 0.58, 0.59 |
 | 10 deg, uphill | 3 | 0.69 m | 0.59 | 0.56 to 0.98 |
 
-**Why.** His body has a low wind ray 0.5 m over his feet and a high one at 1.3 m. A wall counts only if its top is higher than a ray. The gate moved the low ray up and down, and the shelter ends at the height of the wall top. So the Checker's reading is right. A fire's low ray is at 0.25 m, so a fire is sheltered more often.
+**Why.** His body has a low wind ray 0.5 m over his feet and a high one at 1.3 m. A wall counts only if its top is higher than a ray. The gate moved the low ray up and down, and the shelter ends at the height of the wall top. So the Checker's reading is right. A fire's low ray is at 0.25 m, so it meets lower walls, but on 20 degrees begun downhill that is not enough either (first weak point).
 
 **Two things make a box begun downhill low:**
 
@@ -36,7 +36,7 @@ The numbers are the share of the wind stopped for his body. The wind blows up th
 
 **For a box begun uphill the cap helps inside.** On seed 3 four of the five places give 0.00 to 0.20 without it, and 0.56 to 0.98 with it.
 
-**The red line in the gate** (5c, wind 1) is a box begun uphill that the gate builds a second time, after the walks, the digging and the attack. Its wall top is 0.47 m (seed 3) and 0.49 m (seed 1), just under the ray. On untouched snow the same box gives 0.59, by 2 and 6 cm. I did not trace what takes those centimetres.
+**The red line in the gate** (5c, wind 1) is a box begun uphill that the gate builds a second time, after the walks, the digging and the attack. Its wall top is 0.47 m (seed 3) and 0.49 m (seed 1), just under the ray. On untouched snow the same box gives 0.59, by 2 and 6 cm. The centimetres go only with the cap on: with the cap off both boxes have the same top (seed 3: 0.52 and 0.52 m), with the cap at 0.3 or 0.4 m the second one has 0.47 m, and on 10 degrees it goes from 0.69 to 0.63 m. So the walks, the digging and the attack alone do not take them. How the cap takes them is not traced.
 
 ## Two repairs tried, in the gate only
 
@@ -46,7 +46,9 @@ The numbers are the share of the wind stopped for his body. The wind blows up th
 | Low ray at 0.35 m | still 0.00 | 0.00, 0.00, 0.12, 0.12, 0.59 | the cold changes everywhere in the game |
 | Both | 0.59 | 0.00, 0.00, 0.12, 0.12, 0.59 | both costs |
 
-With the cap at 0.4 m the gate marks one downhill walk red (seed 3, begun uphill): he reached the last floor's middle within 0.25 m, still on the ramp, 0.25 m over it. My limit is 0.2 m.
+With the cap at 0.4 m the red line 5c stays red in all three runs. With the low ray at 0.35 m that place gets 0.59 in the trace.
+
+With the cap at 0.4 m the gate also marks one downhill walk red (seed 3, begun uphill): he reached the last floor's middle within 0.25 m, still on the ramp, 0.25 m over it. My limit is 0.2 m.
 
 Neither helps inside. Not tried: a rule that a closed box always shelters him, a second row of walls on top, levelling the ground with the dig.
 
