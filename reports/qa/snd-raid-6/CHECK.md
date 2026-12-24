@@ -1,3 +1,28 @@
+# Check: SND-RAID-6, the new boom and the first beat (third look)
+
+**PASS WITH NOTES.** The new boom is the loudest sound of the raid, as ordered. Note 1 matters when he listens.
+
+Checked at `1af3b4bb2`: the page, all nine wavs measured, all ten Freesound pages opened. I also read the later page change `e529a8ff7`. Newest park note: add 191.
+
+1. **The boom is clipped flat in its first half second.** 640 samples there sit at the top level, often three or more in a row. The biggest jump between two samples is 0.50, 3 ms after the start. In the pulse it is 0.18. After the first second nothing like it is left. The page says "very dense" and "may sound rough", but not that the tops are flat. The message to me says there is "no click inside it"; I cannot confirm that by numbers for the first quarter second.
+2. **`change`, `pulse_short` and `siren_short` play at the old, louder level.** In `change` the pulse is at 1.0 and the siren at 0.42. In `ending` and the after-blast clips it is 0.80 and 0.34. So the same pulse is about 2 dB louder in `change`. The page does not say so.
+
+**Holds up:**
+- Loudest 0.4 s: new boom -6.8 dB, pulse -9.0, old boom -13.0. Without the part below 250 Hz my filter gives -12.9, -15.5 and -22.3. The order and the gaps are as on the page.
+- The boom starts and ends at zero and is silent from about 9 s, before the next draw-in at 9.4 s.
+- The first beat is the locked pulse from 2.12 s. Only its first 19 samples differ. The pulse is near silent there, so the cut is in a quiet place.
+- All beats, sirens and booms in the four demos sit where the page says, at 0.80, 0.34 and 1.0. `ending` as a whole is about 0.3 dB lower.
+- A siren and the next blow together reached 0.71 in my count, with gaps from 3.5 to 8 s. That is under the 0.75 on the page.
+- All ten sources show Creative Commons 0 on their own page. 231765 does say it is synthesised.
+- The old boom is untouched under its own name.
+- The wrong line about the carried core is corrected in `e529a8ff7`: the beats stop when he takes the core.
+
+**For the director:** the four points on the open card snd-raid-6 (add 191).
+
+**Not proved:** nobody has listened. No beats were timed in a running game. The boom has not been heard with the game's own ice crack, which plays at the same moment.
+
+## Older check
+
 # Check: SND-RAID-6, the short pulse and the short siren (second look)
 
 **PASS WITH NOTES.** All three faults are put right. Note 1 is a wrong line for the Coder, and I passed it myself the first time.
