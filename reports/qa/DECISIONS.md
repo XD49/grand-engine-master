@@ -1,6 +1,6 @@
 # Decision list (QA)
 
-Built from `reports/shared-memory/` at `c83e09b7f`, 24 Dec 2026. Newest first.
+Built from `reports/shared-memory/` at `0b52d7d3a`, 24 Dec 2026. Newest first.
 The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
@@ -9,6 +9,17 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The fire shows in words if it lasts: "Lasts the night" / "Will not last the night". No feed key, he feeds by hand. It counts again when the surroundings change, and it counts tonight's weather. | fire-status-and-forecast |
+| Idea only, not started: a weather forecast tool, and with it very hard blizzards. It waits for the sleeper verdict. | fire-status-and-forecast |
+| Idea only: the sleeper of one zone is the enemy of the next zone, and cores have eight tiers. Waits for the sleeper verdict. | sleeper-hints-next-zone |
+| Free cliffs approved: the mast stands beside the pilot, the first finds lie on low open ground, finds on rock start with the suit, and a world with no rock near the crash is fine. | board-answers-12-24-afternoon, card ld-cliff-free-1 |
+| The dead pilot: look B, in his torn-out seat, with the suit look and the dull amber light. Also approved: kindling stages and torn cloth (ART-SIGN-3). | board-answers-12-24-afternoon |
+| The wanted line is settled: the old version, thick, with no shade and no gutter. | board-answers-12-24-afternoon, card UI-TOP-4 |
+| The bench: yes to UI-BENCH-1's four questions. With many things: pictures in several tabs, and more information on pointing. | board-answers-12-24-afternoon |
+| Approved: UI signs (eight states, white mark at 30 stamina), the build cost by the ghost with a grey hatch, and the pack (name line, "by hand" on top, keys 1 to 0). | board-answers-12-24-afternoon |
+| The map is approved. He asks to explore a warmth mode, and enemy dots that show when the radar line passes. | board-answers-12-24-afternoon, card UI-MAP-2 |
+| The vehicle UI: yes to both questions. He asks if the engine can show its state on the vehicle, where he also refuels. | board-answers-12-24-afternoon, card UI-VEH-1 |
+| The small wreck's art waits: design the whole plane first. | board-answers-12-24-afternoon, card art-wreck-s1 |
 | Found weapons, clothes and armour can carry random modifiers, so the same find can still be an upgrade. Recorded only. The first play's finds stay fixed (the Lead's reading). | loot-modifiers-on-finds |
 | The stand-in sleeper is "good enough for first play". | park-12-12-early (add 86), card art-sleeper-site-1 |
 | There are many sleepers, and they come back, never at the same place. They need no marker and need not be easy to find. How many and how often is open. | sleepers-many-and-respawn |

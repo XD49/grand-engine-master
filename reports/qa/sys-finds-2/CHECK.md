@@ -1,3 +1,39 @@
+# Check: SYS-FINDS-2 version 5, the wood and the gun in the small wreck
+
+**SEND BACK.** The sums are right, but they stand on trip list version 1. The Level Designer replaced it five minutes later, and several answers change.
+
+Checked at `f59c979df`. I ran `trip.py` and `line.py` again: on the old list `trip.py` gives your file exactly. The new numbers below are your own scripts on the list of `67c1f4512`.
+
+1. **Every table is out of date.** He now arrives at 13:47, 16:43 and 14:44, at 81, 89 and 105 m. There are 40 seeds with a wreck, not 36.
+
+| | Page, version 1 | On the new list |
+|---|---|---|
+| Ten from arrival on | Only seed 1 dies. 13 / 21 of 36 | **Seeds 1 and 3 die.** 16 / 30 of 40 |
+| No fire until 20:00, then ten | Seeds 1 to 3 live | **Seed 3 is dead at 18:55** |
+| 2 now, 8 at 20:00 | 0 / 0 | 0 / 0, still holds |
+| 2 now, 8 at 21:00 | 2 / 4 | 1 / 3. Seed 3 has 18 and 9 health left |
+| 4 now, 6 at 20:00 | 0 / 0 | 0 / 1. Seed 3, worst side: 1 health |
+| Two pieces, then six | Lives on 1 to 3, 41 health at worst | **Seed 3, worst side, dead 06:58** |
+| 14 from arrival on | Seeds 1 to 3 live. 0 / 3 | The same |
+
+2. **"Two of the ten are spare" is no longer true** (section 3). One is.
+3. **"Up to four pieces are safe" barely holds** (section 1). On the worst side 34 seeds end under 60 health and one dies.
+4. **The missed wood is worse than written** (section 4). Two and then four, at 20:00 or 21:00, kills him on all 40 seeds, not on 33.
+5. **Obeying the line is less safe.** With two pieces first he dies on seeds 30 and 32, worst side, and seed 3 has 11 health left. With one piece first he lives on all 40.
+6. **The words are decided now, after this version:** "Lasts the night" / "Will not last the night" (memory `fire-status-and-forecast`). The page and its sheet show "Goes out tonight".
+7. **The line must also count tonight's weather and change when the surroundings change** (the same decision). The page counts one calm-day wind curve and does not name bad weather.
+8. **Question 1 is half answered.** The line is decided. What is left is only: ten pieces, or 14 until the line is built.
+9. **A heap that always kills goes against a decision, if it is true.** On 12 December he asked for a fire that answers and is not the hard part (memory `fire-easy-juggling-hard`). A piece every 75 seconds all night does the same. The page names both as weak points, but not the clash. This one is for the director.
+10. **The burning time of one piece needs a line.** `line.py` prints 106 s for a piece that is fed, and 188 s for a piece alone. The page does not explain why the two differ, and both the heap and the 75 seconds rest on them.
+
+**Holds up:** the heap, on the new list too: all four ways kill him on all 40 seeds. The code gives each piece its own life (`WoodFire.cs`, line 423), so wood lit together does burn together. The world's setting of 3 for longer wood is in the code's tests.
+
+**For the Lead:** card sys-finds-2 shows the old numbers. Seed 3 is now a second seed that dies.
+
+**Not proved:** the heap in the running game, and the gun fight counts, which I did not run again.
+
+---
+
 # Check: SYS-FINDS-2 version 4, ten pieces with the new wind, and the light gun
 
 **PASS WITH NOTES.** Every night and every gun number on the page repeats.
