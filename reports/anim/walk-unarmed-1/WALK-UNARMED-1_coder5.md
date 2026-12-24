@@ -18,10 +18,10 @@ Branch `survival/walk-unarmed-1`, cut from `survival/sleeper-1` at 923aeb373. No
 3. **Running sideways unarmed was not tested.** My key hold (Shift + D) did not make him run, so that row was dropped.
 4. **The shoulders swing a lot in the plain clips.** Walk: mean +3.4 deg, but -10 to +19 through the step. Run: mean +0.8, -22 to +18. That is the clip's own arm-and-shoulder swing, not a lean; I did not damp it.
 5. **The plain set comes in late on purpose.** It waits until his arms have hung for 0.5 s, then blends over 0.4 s. Without the wait it came in through a climb's last blend and added four red lines to the bench gate (a knee 51 cm in a frame). With the wait the bench gate's red list is the same 21 lines with the plain set on and off (files beside this page). Those 21 are the climb lines already open.
-6. **The settings file was rebuilt, and that moved two old numbers.** The file on sleeper-1 was older than the ANIM-4 clip repair. The rebuild re-measured: crouch speed 1.948 to 1.892 m/s, walk backward 1.977 to 1.821 m/s. These are the right numbers for the clips now in the repo, but they are a change nobody asked for. Say the word and I put the two old numbers back.
+6. **Crouch speed is back at 1.95 m/s (Lead's ruling).** What moved it: the clip import wrote the crouch clips' own speed (the slowest of the 8 directions) over his crouch speed at every rebuild. ANIM-4 repaired two walk clips, so the next rebuild, mine, measured 1.89 and wrote it. The import no longer touches his crouch speed. The clips' own speed stays recorded as 1.89, so crouched the clips now play x1.03. The walk backward clip's own speed row (1.977 to 1.821 m/s) is a measure of the clip, not his speed, and stays.
 7. **The plain idle clip itself stands 5.6 deg turned at the hips** (measured on the clip alone). I raised the idle limit in my gate from 5 to 8 for that. Idle now: shoulders +2.5, hips +5.2.
 8. **Walking with wood in his arms was not tested.** He often walks that way without the rifle. I do not know which set his legs play then, or how the carry pose sits on the plain clips.
-9. **Tested on the bench and by the crash-world gate only.** Nobody has walked it by hand in the crash world. The walker gate was not run.
+9. **The crash-world proof is forward only, and short.** One run, seed as the start line gives it. Standing, walking and running forward with the rifle on his back; 2 s each, the run 1.2 s, because the crash site is ringed with boulders (in the first try he ran into one and climbed it). Sideways, backward, wood in his arms, slopes and deep snow were not walked there. The walker gate was not run.
 10. The plain walk clip's own speed is 1.67 m/s against his 2.18 m/s walk. That would be x1.31 on the walk clip alone. The gate line shows x1.17 because 13% of the plain run (3.64 m/s) is mixed in at that speed (gait 0.13). Foot slide is within 10% on every row.
 
 ## What was wrong
@@ -52,6 +52,22 @@ Yes: with the rifle on his back he played the rifle set. Only his arms were repl
 Taking the rifle while walking: a toe moves at most 9.7 cm in a frame. Putting it back: 9.8 cm. Limit 15.
 
 Gates: my `PlainGate` passed, 0 errors (`walk_unarmed_gate.txt`). Crash-world gate passed, 0 errors, 0 exceptions (`crash_world_gate_lines.txt`). Bench gate red on the same 21 climb lines as with the switch off. Batch compile clean.
+
+## In the crash world (the Lead's item 2)
+
+Gate `LoopTools.WalkUnarmedWorldGate` (new file `Loop/Editor/WalkUnarmedWorldGate.cs`), by real keys on the start line's scene: passed, 0 errors, 0 exceptions. Lines: `crash_world_walk_gate_lines.txt`.
+
+| in the crash world | speed | shoulders | hips |
+|---|---|---|---|
+| rifle in hands, standing | 0 | +66.3 | +55.0 |
+| rifle in hands, walking | 1.81 m/s | +38.8 | +40.7 |
+| rifle on back, standing | 0 | +3.5 | +5.8 |
+| rifle on back, walking | 1.57 m/s | +4.7 (-8 to +19) | -1.2 |
+| rifle on back, running | 2.93 m/s | +3.8 (-16 to +18) | +1.1 |
+
+The same key again: the rifle comes back to his hands and the rifle set plays. Two rows say "open way NOT found": no 10 m clear line near the way asked, so he walked the way he faced; he was not blocked (3.1 m in 2 s).
+
+Stills, from behind and from the side, in `reports/loop/`: `walk_unarmed_world_armed_walk_*`, `walk_unarmed_world_unarmed_idle_*`, `walk_unarmed_world_unarmed_walk_*`, `walk_unarmed_world_unarmed_run_*`.
 
 ## What the director would see
 
