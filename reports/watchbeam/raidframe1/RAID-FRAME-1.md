@@ -2,7 +2,7 @@
 
 Coder 2, 24 Dec 2026. To the Checker and the Lead together. Code measured: 4a89f59e5 (survival/sleeper-1, the build the director plays). Branch survival/raidframe-1 adds a probe and this page only. No game code or settings file is changed; the cuts were set in memory for the test.
 
-**Short answer:** at 40 machines a frame takes 22 ms, not 30. It is 14 ms before the raid. Of the 8 ms the raid adds, about 5.5 ms is trodden snow: the ground redraw and the footprints. The machines' own code is under 1 ms.
+**Short answer:** at 40 machines a frame takes 22 ms, not 30. It is 14 ms before the raid. Of the 8 ms the raid adds, about 5.5 ms is trodden snow: the ground redraw and the footprints (wave 6, from the profiler). The machines' own code is under 1 ms.
 
 ## Weak points first
 
@@ -14,7 +14,7 @@ Coder 2, 24 Dec 2026. To the Checker and the Lead together. Code measured: 4a89f
 6. **The split comes from Unity's profiler, which makes the frame longer** (25.6 ms against 22.3 in the same wave). Read it as shares. The frame times and the cuts are from launches without it.
 7. **The machines' legs have no number of their own.** They are worked out inside "swarm walk and draw lists" and drawn with the bodies.
 8. **Both cuts change something he could see. Nobody has looked at them.**
-9. **Single long frames of 40 to 60 ms stay with every cut.** Their causes vary: ground redraw with colliders, the fire's update (up to 10 ms), memory clean-up (3 to 5 ms).
+9. **Single long frames stay with every cut.** The worst in a raid: 103.5 ms as it is (wave 1), 67.4 with fewer footprints (wave 9), 62.1 with both cuts (wave 6). Their causes vary: ground redraw with colliders, the fire's update (up to 10 ms), memory clean-up (3 to 5 ms).
 10. **The cuts were run in two sets**, each taking turns with "as it is": fewer footprints and one ground piece in the first, the snow drift and both together in the second.
 
 ## The frame through the raid (average ms, 6 launches, lowest to highest)
@@ -42,7 +42,7 @@ The graphics card is not the limit. The main thread is.
 
 The rest you asked about: machines walking, legs and draw lists 0.5; the swarm's life code about 0.1; physics 0.5; the player's body 0.9; the on-screen text 1.0.
 
-Whole machines left out after the raid (3 turns, one launch): 3.2 to 4.9 ms less. Without footprints only: 0.9 to 3.6 less. So most of what a machine costs is the snow it treads.
+Left out after wave 9, not at the peak (3 turns, one launch): whole machines: 3.2 to 4.9 ms less. Without footprints only: 0.9 to 3.6 less. So the snow they tread is a large part of what the machines cost, from about a quarter to three quarters in the three turns (0.9 of 3.2, 2.8 of 4.1, 3.6 of 4.9 ms).
 
 ## The two cuts I would try
 
@@ -57,7 +57,8 @@ Average ms, 3 launches each ("as it is": 6).
 | Tried and dropped: 1 ground piece a frame, not 2 | 19.7 | 22.3 | 22.1 | 4.3% |
 
 - **Cut 1 saves about 3 ms at 40 alive.** One number in the swarm's settings (`stampEveryM`). Price: half as many prints in a machine's trail. It needs the director's eye.
-- **Cut 2 saves about 1.5 ms, in quiet play too.** One number in the snow settings (`sliceBudgetMs`). Price: the drift moves in larger steps, 2.6 a second in place of 4.5 in wave 6 (3.7 in place of 5.7 in wave 1). By the code each step covers the time that passed, so the amount of snow moved should be the same; I did not measure that.
+- **Cut 2 saves about 1.5 ms at 40 alive**, and about 0.6 ms in wave 1 with 2 machines. Quiet play was not measured: the probe sets the cut after the "before the raid" frames. One number in the snow settings (`sliceBudgetMs`). Price: the drift moves in larger steps, 2.6 a second in place of 4.5 in wave 6 (3.7 in place of 5.7 in wave 1). By the code each step covers the time that passed, so the amount of snow moved should be the same; I did not measure that.
+- **The two savings do not add up.** On top of cut 1, cut 2 gives only about 0.6 ms more in wave 6 (19.3 to 18.7) and 0.2 ms in wave 7.
 - **The dropped one does nothing** because ground pieces hardly ever wait: 0 to 0.1 on average, 4 at most.
 - Both settings are Coder 4's side, not mine. I changed neither.
 
