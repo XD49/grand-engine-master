@@ -107,7 +107,7 @@ namespace GE.Survival.Hud
             if (!view) MakePack();
             hud.Hidden = loop && loop.RunOver;
             hud.StillCam = LoopInventory.StillMode ? LoopInventory.StillCam ? LoopInventory.StillCam : Eye : null;
-            OldHud.Help = fire && fire.FullHelp;
+            OldHud.Help = OldHud.ShowTests && fire && fire.FullHelp;
             Pack();
             Life();
             Air();
@@ -233,7 +233,7 @@ namespace GE.Survival.Hud
             if (!eye) return;
             var s = hud.State;
             s.FireWords = fire.LastWords;
-            s.FireWordsAt = OnScreen(fire.LastFire.At + Vector3.up * 0.35f + eye.transform.right * (fire.LastFire.Radius + hud.look.fireWordsSide));
+            s.FireWordsAt = OnScreen(fire.LastFire.At + eye.transform.right * fire.LastFire.Radius);
         }
         // null: behind the camera, or there is none
         Vector2? OnScreen(Vector3 at)

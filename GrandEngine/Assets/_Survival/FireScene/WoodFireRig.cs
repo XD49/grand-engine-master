@@ -680,7 +680,7 @@ namespace GE.Survival.FireScene
         Canvas hudCanvas;
         void Hud()
         {
-            hudCanvas.enabled = !GE.Survival.Core.OldHud.Off || DebugShown || !string.IsNullOrEmpty(Note);
+            hudCanvas.enabled = !GE.Survival.Core.OldHud.Off || DebugShown && GE.Survival.Core.OldHud.Tests || !string.IsNullOrEmpty(Note);
             cross.enabled = aimText.enabled = sayText.enabled = handsText.enabled = !GE.Survival.Core.OldHud.Off;
             sayText.text = Time.unscaledTime < sayUntil ? LastSay : ""; noteText.text = Note;
             // FIRE2-HOLD: with a piece in the hand F sets it down (beyond the hands' reach: a toss onto the crosshair), Z adds a light piece to the armful
@@ -689,7 +689,7 @@ namespace GE.Survival.FireScene
             else aimText.text = a == null ? held.TrimStart() : $"{a.Name}, {State(a)}" + (Matches > 0 ? NoMatch(a) : "") + (Live == null ? (CanTake(a, out _) ? "     F take" : "") : held);
             if (Hands.Count == 0) handsText.text = $"matches {Matches}";
             else { handsText.text = (Hands.Count > 1 || ArmOk(Hands[0]) ? $"arms {ArmLoad}/{ArmfulSettings.Live.budget}, " : "") + $"{KgWords(HandsKg)}: {ArmWords()}     matches {Matches}"; }
-            if (!DebugShown) { debugText.text = ""; return; }
+            if (!DebugShown || !GE.Survival.Core.OldHud.Tests) { debugText.text = ""; return; }
             var o = new System.Text.StringBuilder($"FIRE-WOOD-1  {SceneS:0} s real   wind {WindMs:0.0} m/s   snow {FallCmH:0} cm/h   step {StepMs:0.000} ms   pieces {W.Pieces.Count}\n");
             foreach (var g in W.Groups) o.Append(g.Held ? "torch: " : "fire: ").Append($"{g.Kw:0.0} kW  flame {g.FlameM:0.00} m  {g.Pieces} pieces, {g.Burning}/{g.Segs} burning  wood {g.WoodKg:0.0} kg  r {g.Radius:0.00} m\n");
             if (a != null)

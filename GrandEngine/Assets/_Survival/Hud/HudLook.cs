@@ -75,7 +75,7 @@ namespace GE.Survival.Hud
 
         [Header("The prompt")]
         [Tooltip("The prompt stands this far right of the thing it is about, and its middle this far over it, px at 1080")] public Vector2 promptBeside = new Vector2(46f, 8f);
-        [Tooltip("The words of a fire stand this far right of the fire's middle, metres")] public float fireWordsSide = 0.75f;
+        [Tooltip("The words of a fire stand this far right of its stones, and their middle this far over the ground there, px at 1080 (UI-COAL-1: 24 and 28)")] public Vector2 fireWordsBeside = new Vector2(24f, 28f);
 
         /// <summary>Goes up with every change: GameHud lays itself out again</summary>
         public int Version { get; private set; }

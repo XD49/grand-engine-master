@@ -123,7 +123,7 @@ namespace GE.Survival.WatchGaze
             }
             if (!Host.Ready) return;
             float dt = Time.deltaTime; var feet = Host.Him.position; var eye = Host.Eye; float wide = SearchW;
-            if (S.testKeys && Keyboard.current != null) { var kb = Keyboard.current; if (kb.insertKey.wasPressedThisFrame) { if (Calls) Calls.Beat(feet); else Call(feet); } if (kb.deleteKey.wasPressedThisFrame) Blind(); if (kb.pageDownKey.wasPressedThisFrame) LetGo(); }
+            if (S.testKeys && GE.Survival.Core.OldHud.Tests && Keyboard.current != null) { var kb = Keyboard.current; if (kb.insertKey.wasPressedThisFrame) { if (Calls) Calls.Beat(feet); else Call(feet); } if (kb.deleteKey.wasPressedThisFrame) Blind(); if (kb.pageDownKey.wasPressedThisFrame) LetGo(); }
             if (Time.time - sightT >= 1f / Mathf.Max(1f, S.sightHz)) { sightT = Time.time; LineFree = State != GazeState.Wandering && SightFree(feet); }
 
             // the light's width: the pool when locked or waiting on the lost spot, wide otherwise

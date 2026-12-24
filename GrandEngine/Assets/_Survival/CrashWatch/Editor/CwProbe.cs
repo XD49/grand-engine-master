@@ -207,7 +207,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (r == null || !r.Built) { Say("the Watcher did not build"); Done(2); yield break; }
             yield return Seconds(2f); var P = r.GetComponent<CrashWatchPanel>();
             Say($"=== WORLD-CW-5, seed {T.Seed}, screen {Screen.width} x {Screen.height} ===");
-            In5.Begin(); int bad = 0;
+            In5.Begin(); int bad = 0; GE.Survival.Core.OldHud.ShowTests = true;
             System.Func<Key, IEnumerator> tap = k => Tap5(k);
             System.Action<bool, string> chk = (ok, what) => { if (!ok) bad++; Say($"{(ok ? "ok  " : "FAIL")} {what}"); };
             yield return tap(Key.Period); chk(P.Open, "'.' opens the sliders");

@@ -80,6 +80,52 @@ namespace GE.Survival.Hud.EditorTools
                 yield return Kept(0.25);
             }
         }
+        // every key that some rig uses for tests or help (U is the hand light, a part of the game): in a play none may write on the screen, move him, turn the Watcher or change the pace of time
+        static readonly Key[] testKeys =
+        {
+            Key.H, Key.I, Key.Backquote, Key.Period, Key.Comma, Key.Semicolon, Key.Slash, Key.LeftBracket, Key.RightBracket, Key.Insert, Key.Delete, Key.PageDown, Key.PageUp, Key.Home, Key.End,
+            Key.F1, Key.F2, Key.F3, Key.F4, Key.F6, Key.F7, Key.F8, Key.F9, Key.F10, Key.F11, Key.T, Key.M, Key.N, Key.K, Key.L, Key.O, Key.J, Key.Y, Key.V, Key.B
+        };
+        static IEnumerator OthersText()
+        {
+            H.enabled = false;
+            yield return OverTheWorld();
+            H.enabled = true;
+        }
+        static IEnumerator TestKeys(Transform him)
+        {
+            yield return OthersText();
+            int before = seen.Count;
+            Say(before == 0, $"nobody else draws in the sleeper world ({before} points)");
+            int bad = 0;
+            foreach (var k in testKeys)
+            {
+                var at = him.position;
+                float fog = RenderSettings.fogDensity + RenderSettings.fogEndDistance, pace = Time.timeScale, wind = O.Snow.WindDeg;
+                var state = GazeRig.I.State;
+                yield return GateInput.Tap(k);
+                yield return Wait(0.3);
+                yield return OthersText();
+                string did = "";
+                if (seen.Count > before + 50)
+                {
+                    did += $" writes on the screen ({seen.Count} points)";
+                    File.WriteAllBytes(sleeperTo + $"key_{k}.png", seen.Picture.EncodeToPNG());
+                }
+                if (Vector3.Distance(at, him.position) > 3f) did += $" moves him {Vector3.Distance(at, him.position):0} m";
+                if (Time.timeScale != pace) did += $" time runs x{Time.timeScale:0.0}";
+                if (O.Snow.WindDeg != wind) did += $" turns the wind to {O.Snow.WindDeg:0}";
+                if (GazeRig.I.State != state) did += $" the Watcher: {state} to {GazeRig.I.State}";
+                if (Mathf.Abs(RenderSettings.fogDensity + RenderSettings.fogEndDistance - fog) > 20f) did += " changes the fog";
+                if (did == "") continue;
+                bad++;
+                Log($"   test key {k}:{did}");
+                // most of them turn back by a second press
+                yield return GateInput.Tap(k);
+                yield return Wait(0.3);
+            }
+            Say(bad == 0, $"{testKeys.Length} test and help keys pressed in the play, {bad} do something");
+        }
         static IEnumerator RunSleeper()
         {
             sleeperTo = Out + "sleeper/";
@@ -115,6 +161,8 @@ namespace GE.Survival.Hud.EditorTools
             O.Clock.Set(night);
             yield return Wait(8);
             yield return Still("2_night", "the clock set to the middle of the night");
+
+            yield return TestKeys(him);
 
             // away from the fires, to an open place the eye sees
             keepWell = true;
@@ -221,8 +269,10 @@ namespace GE.Survival.Hud.EditorTools
             yield return GateInput.Tap(Key.Tab);
             yield return Kept(0.5);
             yield return Still("8_pack", "the pack opened by its key in the raid");
-            yield return GateInput.Tap(Key.Tab);
+            // the clicks bring a mouse of their own
             GateInput.End();
+            yield return Frames(3);
+            yield return WorldClicks("the sleeper world", H);
             yield return Play(false);
             SleeperStart.Set(false);
             Say(errors.Count == 0, $"errors logged: {errors.Count}{(errors.Count > 0 ? " (" + errors[0] + ")" : "")}");

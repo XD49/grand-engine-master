@@ -215,10 +215,10 @@ namespace GE.Survival.Hud.EditorTools
             yield return P(HudParts.PromptHoldPlate, "hold bar metal", M, M, well, inside: V(3f, 2f, 5f, 6f), parent: on);
             yield return P(HudParts.PromptHold, "hold bar metal", M, M, amber, inside: V(9f, 7f, 11f, 11f), parent: on);
 
-            // UI-COAL-1, 2_coal_second_dusk_1080p.png: 189 x 37 at 1113, 554; the letters 22 px
+            // UI-COAL-1, 2_coal_second_dusk_1080p.png: 190 x 38 at 1113, 555; the letters 21 px (the UI Designer, 24 Dec)
             on = HudParts.FirePlate;
-            yield return P(on, "", M, M, plate, at: new Rect(1113f, 554f, 189f, 37f));
-            yield return P(HudParts.FireWords, "", M, M, ink, 22, align: TextAnchor.MiddleLeft, at: new Rect(19f, 2f, 151f, 32f), parent: on);
+            yield return P(on, "", M, M, plate, at: new Rect(1113f, 555f, 190f, 38f));
+            yield return P(HudParts.FireWords, "", M, M, ink, 21, align: TextAnchor.MiddleLeft, at: new Rect(19f, 3f, 152f, 32f), parent: on);
 
             yield return P(HudParts.Aim, "aim cross", M, M, C(236, 240, 244, 0.9f));
             yield return P(HudParts.Message, "", M, L, ink, 24, amber, at: new Rect(588f, 944.5f, 744f, 40f));

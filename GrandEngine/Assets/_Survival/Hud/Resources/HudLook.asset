@@ -843,9 +843,9 @@ MonoBehaviour:
     at:
       serializedVersion: 2
       x: 1113
-      y: 554
-      width: 189
-      height: 37
+      y: 555
+      width: 190
+      height: 38
     across: 1
     up: 1
     color: {r: 1, g: 1, b: 1, a: 1}
@@ -868,14 +868,14 @@ MonoBehaviour:
     at:
       serializedVersion: 2
       x: 19
-      y: 2
-      width: 151
+      y: 3
+      width: 152
       height: 32
     across: 1
     up: 1
     color: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
     warn: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
-    fontPx: 22
+    fontPx: 21
     align: 3
     shown: 1
     warnPicture: {fileID: 0}
@@ -970,4 +970,4 @@ MonoBehaviour:
   glassFire: {r: 1, g: 0.95, b: 0.92, a: 1}
   lightS: 1.5
   promptBeside: {x: 46, y: 8}
-  fireWordsSide: 0.75
+  fireWordsBeside: {x: 24, y: 28}

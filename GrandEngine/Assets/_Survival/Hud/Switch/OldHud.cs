@@ -7,11 +7,11 @@ namespace GE.Survival.Core
     public static class OldHud
     {
         public static bool Off;
-        /// <summary>The key help was asked for (H): the old line at the bottom left comes back for as long</summary>
+        /// <summary>The key help was asked for (H), and test text may be seen at all: the old lines come back for as long</summary>
         public static bool Help;
-        /// <summary>A gate wants the test panels' buttons and lines, whatever is on the screen</summary>
+        /// <summary>Test text and test keys are wanted over the one HUD: a gate, or the menu GE/HUD. Never in a play</summary>
         public static bool ShowTests;
-        /// <summary>The test panels' own buttons and lines are drawn: never over the one HUD, unless help or a gate asks</summary>
+        /// <summary>The test panels' own buttons and lines are drawn: never over the one HUD, unless asked for</summary>
         public static bool Tests => !Off || Help || ShowTests;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

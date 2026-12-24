@@ -376,7 +376,7 @@ namespace GE.Survival.Terrain
         public static bool DebugHud = true; // FAST-1: a human play of Survival_Loop hides the debug lines (Insert shows them)
         void OnGUI()
         {
-            if (!Ready || !DebugHud) return;
+            if (!Ready || !DebugHud || !GE.Survival.Core.OldHud.Tests) return;
             var p = Player.transform.position; float slope = Ground.Slope(p.x, p.z);
             string fog = FogMode == 0 ? "haze" : FogMode == 1 ? "game fog" : "no fog";
             GUI.Label(new Rect(10, 10, 900, 22), $"seed {Seed}   {WorldPos(p).x:0} / {WorldPos(p).z:0}{(Window != null ? $" (window shifts {Window.Shifts}, kept pages {Window.KeptPages})" : "")}   height {p.y:0.0} m   slope {slope:0} deg   {Ground.KindAt(Mathf.Clamp(Mathf.RoundToInt((p.x - Ground.Origin.x) / Ground.Cell), 0, Ground.Nx - 1), Mathf.Clamp(Mathf.RoundToInt((p.z - Ground.Origin.y) / Ground.Cell), 0, Ground.Nz - 1))}   {(Gen.Valley != null ? TerrainMap.SubNames[(int)Gen.Valley.Sub(WorldPos(p).x, WorldPos(p).z)] + (Player.WaterHere > 0f ? $"   wading {Player.WaterHere:0.00} m" : "") : Gen.Sample(WorldPos(p).x, WorldPos(p).z).Id.ToString())}");

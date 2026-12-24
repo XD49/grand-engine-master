@@ -160,7 +160,7 @@ namespace GE.Survival.Hud
             plate.Now.width = word.Now.x * 2f + word.Words.preferredWidth;
             if (!s.FireWordsAt.HasValue) return;
             float u = 1080f / Screen.height, half = Screen.width * 0.5f * u;
-            var at = new Vector2((s.FireWordsAt.Value.x - Screen.width * 0.5f) * u + 960f, (Screen.height - s.FireWordsAt.Value.y) * u - plate.Now.height * 0.5f);
+            var at = new Vector2((s.FireWordsAt.Value.x - Screen.width * 0.5f) * u + 960f, (Screen.height - s.FireWordsAt.Value.y) * u - plate.Now.height * 0.5f) + new Vector2(look.fireWordsBeside.x, -look.fireWordsBeside.y);
             at.x = Mathf.Clamp(at.x, 960f - half + 12f, 960f + half - plate.Now.width - 12f);
             at.y = Mathf.Clamp(at.y, 190f, 940f);
             // the prompt for the wood in the same fire goes under them
