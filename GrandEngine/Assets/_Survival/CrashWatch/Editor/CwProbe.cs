@@ -54,7 +54,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (EditorApplication.timeSinceStartup - t0 > (Cw30 || Cw40 ? 3000 : 1500)) { Say("TIMEOUT"); Done(2); return; }
             if (stop22) { if (EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode) return; stop22 = false; Next22(); return; }
             if (!EditorApplication.isPlaying || jobs.Count == 0) return;
-            try { if (Cw30 || Cw40) GE.Survival.Loop.EditorTools.GateInput.Tick(); if (PatrolNight || Cw34) Guard(); var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
+            try { if (Cw30 || Cw40) GE.Survival.Loop.EditorTools.GateInput.Tick(); if (PatrolNight || Cw34 || Cw35) Guard(); if (Cw35) Keep35(); var top = jobs.Peek(); if (top.MoveNext()) { if (top.Current is IEnumerator inner) jobs.Push(inner); } else jobs.Pop(); }
             catch (System.Exception e) { Say("EXCEPTION " + e); Done(3); }
         }
         static IEnumerator Seconds(float s) { float until = Time.time + s; while (Time.time < until) yield return null; }

@@ -20,11 +20,11 @@ namespace GE.Survival.CrashWatch.EditorTools
         [MenuItem(Menu, true)] static bool ToggleShown() { UnityEditor.Menu.SetChecked(Menu, On); return true; }
         // ONE-WORLD-1 item 2 (Lead 12-25): the start hour as a switch. Ticked: the crash's own 20:00 wake, the first night at the hull. Not ticked: the noon start of the director's first play.
         // One editor's choice (EditorPrefs); the gates and probes set the hour themselves and are not touched. Noon stays the default until the night gate (cw34) has passed and the Lead says so.
-        const string NightPref = "GE.CwPlainPlay.NightStart", NightMenu = "GE/Sleeper world starts at night (20:00)";
-        public static bool NightStart { get => EditorPrefs.GetBool(NightPref, false); set => EditorPrefs.SetBool(NightPref, value); }
-        static void ApplyHour() { if (!UnderAGate) CrashWatchRig.DayStartHour = NightStart ? 0f : 12f; }
-        [MenuItem(NightMenu, priority = -98)] static void ToggleNight() { NightStart = !NightStart; ApplyHour(); Debug.Log($"SLEEPER start: the next Play begins at {(NightStart ? "20:00, the first night at the crash" : "noon")}"); }
-        [MenuItem(NightMenu, true)] static bool ToggleNightShown() { UnityEditor.Menu.SetChecked(NightMenu, NightStart); return true; }
+        const string NightPref = "GE.CwPlainPlay.NoonStart", NightMenu = "GE/Sleeper world starts at noon (tests)"; // Lead 12-25: 20:00 is the default start; the tick is noon, for tests
+        public static bool NoonStart { get => EditorPrefs.GetBool(NightPref, false); set => EditorPrefs.SetBool(NightPref, value); }
+        static void ApplyHour() { if (!UnderAGate) CrashWatchRig.DayStartHour = NoonStart ? 12f : 0f; }
+        [MenuItem(NightMenu, priority = -98)] static void ToggleNight() { NoonStart = !NoonStart; ApplyHour(); Debug.Log($"SLEEPER start: the next Play begins at {(NoonStart ? "noon (tests)" : "20:00, the first night at the crash")}"); }
+        [MenuItem(NightMenu, true)] static bool ToggleNightShown() { UnityEditor.Menu.SetChecked(NightMenu, NoonStart); return true; }
         static void Changed(PlayModeStateChange st)
         {
             if (st == PlayModeStateChange.ExitingEditMode) ApplyHour();
