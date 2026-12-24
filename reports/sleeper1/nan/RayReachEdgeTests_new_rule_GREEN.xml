@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-24 15:54:16Z" end-time="2026-12-24 15:54:16Z" duration="0.0908611">
+  <test-suite type="TestSuite" id="1000" name="Grand Engine (graybox)" fullname="Grand Engine (graybox)" runstate="Runnable" testcasecount="605" result="Passed" start-time="2026-12-24 15:54:16Z" end-time="2026-12-24 15:54:16Z" duration="0.090861" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1718" name="GE.Survival.Snow.Tests.dll" fullname="D:/Game Dev/Dopamine Factory/.claude/worktrees/coder3-crash-watcher-460f05/GrandEngine/Library/ScriptAssemblies/GE.Survival.Snow.Tests.dll" runstate="Runnable" testcasecount="47" result="Passed" start-time="2026-12-24 15:54:16Z" end-time="2026-12-24 15:54:16Z" duration="0.068156" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33932" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1719" name="GE" fullname="GE" runstate="Runnable" testcasecount="47" result="Passed" start-time="2026-12-24 15:54:16Z" end-time="2026-12-24 15:54:16Z" duration="0.067369" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1720" name="Survival" fullname="GE.Survival" runstate="Runnable" testcasecount="47" result="Passed" start-time="2026-12-24 15:54:16Z" end-time="2026-12-24 15:54:16Z" duration="0.066970" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1721" name="Snow" fullname="GE.Survival.Snow" runstate="Runnable" testcasecount="47" result="Passed" start-time="2026-12-24 15:54:16Z" end-time="2026-12-24 15:54:16Z" duration="0.066655" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1722" name="Tests" fullname="GE.Survival.Snow.Tests" runstate="Runnable" testcasecount="47" result="Passed" start-time="2026-12-24 15:54:16Z" end-time="2026-12-24 15:54:16Z" duration="0.066319" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1677" name="RayReachEdgeTests" fullname="GE.Survival.Snow.Tests.RayReachEdgeTests" classname="GE.Survival.Snow.Tests.RayReachEdgeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-24 15:54:16Z" end-time="2026-12-24 15:54:16Z" duration="0.064446" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1678" name="A_hit_a_hair_past_the_reach_shelters_nothing_and_is_never_NaN" fullname="GE.Survival.Snow.Tests.RayReachEdgeTests.A_hit_a_hair_past_the_reach_shelters_nothing_and_is_never_NaN" methodname="A_hit_a_hair_past_the_reach_shelters_nothing_and_is_never_NaN" classname="GE.Survival.Snow.Tests.RayReachEdgeTests" runstate="Runnable" seed="1861928424" result="Passed" start-time="2026-12-24 15:54:16Z" end-time="2026-12-24 15:54:16Z" duration="0.048749" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[RayReachEdge: 7200 asked, 838 hits past the reach (the farthest 0.1469 mm past), NaN 0
+Saving results to: C:/Users/User/AppData/LocalLow/DefaultCompany/Grand Engine (graybox)\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -134,7 +134,7 @@ namespace GE.Survival.CrashWatch
         }
         void OnDestroy() { if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
         OneRig one; NightScene ns; WoodFireRig fire;
-        WoodFire laidW; int laidRestarts = -1;
+        WoodFire laidW; int laidRestarts = -1; Vector3 pinAt; int pinSeed = int.MinValue;
 
         // ---- facts for the probe ----
         public readonly Dictionary<string, float> HullTiltDeg = new Dictionary<string, float>(), HullSlopeDeg = new Dictionary<string, float>(); // how far each hull leans with the ground
@@ -190,7 +190,7 @@ namespace GE.Survival.CrashWatch
             // Lead 12-24 (the director's first play): the start line begins by day. The decided first night (the hull with a fed fire) is not in this play: at 20:00 the walk to the sleeper freezes him 190 m out. Once per start (SLEEPER-FIX-1: also after Alt+R), live switch DayStartHour (0 = the 20:00 wake as before)
             if (PlayOn && DayStartHour > 0f && !dayStartDone && one.Clock != null && one.DaySettings) { dayStartDone = true; one.Clock.Set(HourToT(one.DaySettings.clock, DayStartHour)); Debug.Log($"CW crash: the start line begins by day, the clock set to {one.Clock.Face} (CrashWatchRig.DayStartHour {DayStartHour:0.#})"); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
-            CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); // the cover rocks need the crash laid and the Watcher's eye placed
+            CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); CrashWatchRocks.Late(this); // the cover rocks need the crash laid and the Watcher's eye placed
             HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
@@ -208,7 +208,10 @@ namespace GE.Survival.CrashWatch
         }
         void LayStart()
         {
-            SpawnAt = ns.StartAt; CrashLaid = false; HullNightLaid = false; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
+            // ONE-WORLD-1: a new start in the same world lays the SAME crash world. The night scene takes its start place from where he stands at that moment;
+            // 1.33 m off his first place gave a world 1.33 m off and 69 cover rocks for 73 (cw31, check 7). The crash world keeps the first start place of its seed.
+            if (pinSeed != T.Seed) { pinSeed = T.Seed; pinAt = ns.StartAt; }
+            SpawnAt = pinAt; CrashLaid = false; HullNightLaid = false; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
             if (charRoot) Destroy(charRoot.gameObject); charRoot = null; TreesCleared = CharredStumps = CharredSnags = CharredTrunks = 0;
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
@@ -636,6 +639,18 @@ namespace GE.Survival.CrashWatch
             }
             return res;
         }
+        // ONE-WORLD-1: where a body stands at (x, z) about the wreck, and whether it has room there: HullCells' own rule, for every way search.
+        // A solid drift bank or wedge (COL_ / BERM_) is ground he walks over; the steel floor bare over the snow is floor; every other part of the wreck is in his way.
+        // (WayOnFoot took the banks for walls and stood him on the bare ground under them: after the banks were made solid it found no way out of the nose, and the night bot walked into the hull wall.)
+        public static bool WalkBank(Collider c) => c && (c.name.StartsWith("COL_") || c.name.StartsWith("BERM_"));
+        bool WalkHit(Collider c) => c && !c.isTrigger && crashRoot && c.transform.IsChildOf(crashRoot) && !WalkBank(c);
+        public float StandY(float x, float z)
+        {
+            float y = T.Gen.Height(x, z), wy = y; foreach (var hit in Physics.RaycastAll(new Vector3(x, y + 6f, z), Vector3.down, 7f, ~0, QueryTriggerInteraction.Ignore)) if (WalkBank(hit.collider) && hit.point.y > wy) wy = hit.point.y; y = wy;
+            if (Physics.Raycast(new Vector3(x, y + 1f, z), Vector3.down, out var fl, 1.3f, ~0, QueryTriggerInteraction.Ignore) && WalkHit(fl.collider) && fl.normal.y > 0.7f && fl.point.y > y) y = fl.point.y;
+            return y;
+        }
+        public bool StandFree(float x, float y, float z, float head, out Collider by) { by = null; foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + head - 0.3f, z), 0.3f)) if (WalkHit(c)) { by = c; return false; } return true; }
         // WORLD-CW-12: a way on foot between two points round the wreck's own colliders (0.25 m cells, a standing body: head room `head`, radius 0.3 m), or null
         public List<Vector3> WayOnFoot(Vector3 from, Vector3 to, float head = 1.8f)
         {
@@ -643,9 +658,7 @@ namespace GE.Survival.CrashWatch
             var free = new bool[nx * nz]; var hy = new float[nx * nz];
             for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
             {
-                float x = x0 + i * cell, z = z0 + j * cell, y = T.Gen.Height(x, z); hy[j * nx + i] = y; bool ok = true;
-                foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + head - 0.3f, z), 0.3f)) if (c && !c.isTrigger && crashRoot && c.transform.IsChildOf(crashRoot)) { ok = false; break; }
-                free[j * nx + i] = ok;
+                float x = x0 + i * cell, z = z0 + j * cell, y = StandY(x, z); hy[j * nx + i] = y; free[j * nx + i] = StandFree(x, y, z, head, out _);
             }
             int Near(Vector3 p) { int best = -1; float bd = 0.75f * 0.75f; for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) { if (!free[j * nx + i]) continue; float dx = x0 + i * cell - p.x, dz = z0 + j * cell - p.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = j * nx + i; } } return best; }
             int a = Near(from), b = Near(to); if (a < 0 || b < 0) return null;
@@ -670,10 +683,13 @@ namespace GE.Survival.CrashWatch
             // WORLD-CW-12: the way out = toward the site fire point nearest the nose (where the pile is laid)
             Vector3 mid = Vector3.zero; foreach (var c in cells) mid += c.at; if (cells.Count > 0) mid /= cells.Count; Vector3 outAt = mid; float od = 1e9f; foreach (var fp in ModelFires) { float d2 = Flat(fp - mid).magnitude; if (d2 < od) { od = d2; outAt = fp; } } var shOf = new float[cells.Count];
             for (int i = 0; i < cells.Count; i++) { shOf[i] = cells[i].tall ? (sn ? sn.ShelterAt(cells[i].at, 1f) /* 12-24: the body's own rays (the second number is his height over 1.8 m, not metres) */ : 1f) : -1f; bestSh = Mathf.Max(bestSh, shOf[i]); }
+            // ONE-WORLD-1 (the night of 12-25: his place was a 3.6 m2 pocket shut in by the rack, the bulkhead and the hull wall; the bot stuck 3.2 m short of the pile and froze): his place must be one a standing body can WALK to from the way out, by the same rule as WayOnFoot
+            var walk = WalkReach(outAt, all); int shut = 0;
             var disc = new int[cells.Count]; for (int i = 0; i < cells.Count; i++) disc[i] = -1;
             for (int i = 0; i < cells.Count; i++)
             {
                 if (shOf[i] < bestSh - 0.15f) continue;
+                if (HullSpotMustBeWalked && !walk(cells[i].at)) { shut++; continue; }
                 for (int f = 0; f < cells.Count; f++)
                 {
                     if (cells[f].part != cells[i].part) continue; float d = Flat(cells[f].at - cells[i].at).magnitude; if (d < 1.15f || d > 1.45f) continue;
@@ -695,7 +711,33 @@ namespace GE.Survival.CrashWatch
             // WORLD-CW-12, measure only: the most level 0.5 m disc of roofed floor in each hull part, whatever its shelter (is there a level floor anywhere?)
             var flat = new Dictionary<string, float>(); foreach (var c in all) { int n = 0; float lo2 = 1e9f, hi2 = -1e9f; foreach (var o in all) if (o.part == c.part && Flat(o.at - c.at).sqrMagnitude <= 0.2501f) { n++; lo2 = Mathf.Min(lo2, o.at.y); hi2 = Mathf.Max(hi2, o.at.y); } if (n < 13) continue; if (!flat.TryGetValue(c.part, out float b) || hi2 - lo2 < b) flat[c.part] = hi2 - lo2; }
             string flats = ""; foreach (var kv in flat) flats += (flats.Length > 0 ? ", " : "") + $"{kv.Key} {kv.Value * 100f:0} cm";
-            HullFloorTiltM = pickTilt; HullFloorNote = $"the most level 1 m disc of roofed floor in each hull part: {flats}; his way out passes {pickClear:0.00} m from the fire; the fire lies {(pickBelow <= 0f ? $"{-pickBelow * 100f:0} cm below" : $"{pickBelow * 100f:0} cm ABOVE")} his feet; his shelter {pickSh:0.00} (best in the nose {bestSh:0.00}); most level spot among the well sheltered {bandTilt * 100f:0} cm"; return pick >= 0f || pickLevel || pickOk;
+            HullSpotsShut = shut;             HullFloorTiltM = pickTilt; HullFloorNote = $"the most level 1 m disc of roofed floor in each hull part: {flats}; his way out passes {pickClear:0.00} m from the fire; the fire lies {(pickBelow <= 0f ? $"{-pickBelow * 100f:0} cm below" : $"{pickBelow * 100f:0} cm ABOVE")} his feet; his shelter {pickSh:0.00} (best in the nose {bestSh:0.00}); most level spot among the well sheltered {bandTilt * 100f:0} cm"; return pick >= 0f || pickLevel || pickOk;
+        }
+        // live switch (ON): his hull place is only taken where a standing body can walk to it from the way out. HullSpotsShut: well sheltered spots passed over for that
+        public static bool HullSpotMustBeWalked = true; public int HullSpotsShut { get; private set; }
+        // the ground a standing body can walk to from a point, about the given cells (+8 m): WayOnFoot's own test (0.25 m cells, a 0.3 m wide body with 1.8 m of head room clear of the wreck's colliders, a step of at most 0.3 m)
+        System.Func<Vector3, bool> WalkReach(Vector3 from, List<(string part, Vector3 at, bool tall)> about)
+        {
+            float xa = from.x, xb = from.x, za = from.z, zb = from.z; foreach (var c in about) { xa = Mathf.Min(xa, c.at.x); xb = Mathf.Max(xb, c.at.x); za = Mathf.Min(za, c.at.z); zb = Mathf.Max(zb, c.at.z); }
+            const float cell = 0.25f; float x0 = xa - 8f, z0 = za - 8f; int nx = Mathf.Min(400, Mathf.CeilToInt((xb - xa + 16f) / cell)), nz = Mathf.Min(400, Mathf.CeilToInt((zb - za + 16f) / cell));
+            var free = new bool[nx * nz]; var hy = new float[nx * nz]; var got = new bool[nx * nz];
+            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+            {
+                float x = x0 + i * cell, z = z0 + j * cell, y = StandY(x, z); hy[j * nx + i] = y; free[j * nx + i] = StandFree(x, y, z, 1.8f, out _);
+            }
+            int Near(Vector3 p) { int best = -1; float bd = 0.75f * 0.75f; int ci = Mathf.RoundToInt((p.x - x0) / cell), cj = Mathf.RoundToInt((p.z - z0) / cell); for (int j = Mathf.Max(0, cj - 3); j <= Mathf.Min(nz - 1, cj + 3); j++) for (int i = Mathf.Max(0, ci - 3); i <= Mathf.Min(nx - 1, ci + 3); i++) { if (!free[j * nx + i]) continue; float dx = x0 + i * cell - p.x, dz = z0 + j * cell - p.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = j * nx + i; } } return best; }
+            int a = Near(from); var q = new Queue<int>(); if (a >= 0) { got[a] = true; q.Enqueue(a); }
+            while (q.Count > 0)
+            {
+                int k = q.Dequeue(), ki = k % nx, kj = k / nx;
+                for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
+                {
+                    if (di == 0 && dj == 0) continue; int ni = ki + di, nj = kj + dj; if (ni < 0 || nj < 0 || ni >= nx || nj >= nz) continue; int n = nj * nx + ni;
+                    if (got[n] || !free[n] || Mathf.Abs(hy[n] - hy[k]) > 0.3f) continue; if (di != 0 && dj != 0 && (!free[kj * nx + ni] || !free[nj * nx + ki])) continue;
+                    got[n] = true; q.Enqueue(n);
+                }
+            }
+            return p => { int k = Near(p); return k >= 0 && got[k]; };
         }
         public float HullFloorTiltM { get; private set; }
         public string HullFloorNote { get; private set; } = "";

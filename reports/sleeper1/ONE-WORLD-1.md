@@ -1,0 +1,107 @@
+# ONE-WORLD-1, step a: the build the combined world is merged onto
+
+Branch `survival/sleeper-1`. Coder 3. 2026-12-25. Seed 1. Gate results are at the end.
+Nothing here is merged from another coder yet. The HUD merge (UI-BUILD-1) is the next step, by the Lead's word.
+
+## Weak points first
+
+1. **Debug text is NOT hidden by this push.** Item 1 of the job is not done here. Coder 6's HUD branch already has the one switch (`OldHud.Tests`, key F12, off at the start) on the same lines the Lead granted me. The Lead ruled: one switch, Coder 6's. So I took my own switch out again. `Core/ViewOptions.cs`, `Loop/GunPlay/LoopGun.cs`, `WatchBeam/WatchBeamRig.cs`, `WatchGaze/GazeRig.cs`, `CrashWatch/CrashWatchPanel.cs` are untouched by this push. Until the HUD merge the rifle line, the GAZE line and the Watcher button still show.
+2. **The restart key does not restart the sleeper world.** Measured in cw31: `OneRig.StartOver` (what Alt+R calls) lays no new start in this world. It only sets the clock back: 13:40 became 08:57. He does not move. So a director who presses it gets a morning and nothing else, and my noon start is not applied again. I changed nothing: the call is in `One/OneRig.cs`, not mine. The Lead must say what a restart should be here.
+3. **"A new start gives the same world" passes only with two FORCED steps.** The gate's new start is the gate's own `Relay`, not a key. And the gate sets him on his start place first. Reason: the night scene takes the new start place from where he stands (`FireScene/Night/NightScene.cs` line 91). 1.33 m off his place gave a start fire 1.33 m off. I did not touch that file. No path in real play calls it today (see point 2), so it costs nothing now. It will, the day a real restart exists.
+4. **The hull alone gives almost nothing on a calm evening.** Hull alone and fire alone die within one minute of each other (22:06 and 22:05), at -11 to -17 C, before any blizzard; the wind is 0.5 m/s that evening. That is the rule as decided on 12-20. I only name it.
+5. **The first hull + fire night was a weak pass, and it is on this page on purpose.** Warmth at 0 for 27 game minutes, lowest health 33, the bot stuck 27 times and was put home twice. The cause was the bot. The clean run is below. The first run's own file was overwritten by the second; its numbers stand here and in my message to the Lead.
+6. **The NaN guard in ColdBody is a guard, not a cure.** (My local commit title says "cure". It is wrong.) If a bad number came every frame, his cold would stand still: he would neither cool nor warm. One red log line would say so every 5 s. The real cure is the SnowRig fix below. The guard stays as the second line, as the Lead ordered.
+7. **The cover rocks look again 2, 6 and 15 s after the lay.** A group on whose spot something of the world now stands is taken away. On seed 1 that is one group of 3 rocks that lay on a dead tree. So seed 1 now has 70 cover rocks, not 73. A thing that comes later than 15 s is not seen. Bodies and things with a rigid body are not counted, so he or a machine cannot delete a rock group by standing there.
+8. **Plain Play starting the sleeper world is compiled, not tried in a windowed editor by hand.**
+9. **Not done from the Checker's notes on SLEEPER-FIX-1:** the frame time for reading rocks onto the swarm's map (note 5); a real-key walk that uses the ammo box and a still of the box clear of the ice (note 7). Still owed.
+10. **Alt test keys ask no switch** (the Checker's list: `OneRig.cs` 170-190, `TerrainOne.cs` 202-212, `LoopGun.cs` 415-416, `ColdBody.cs` 100). Not my files. A gap for the HUD merge.
+
+## What was found
+
+### The NaN's source (the black screen of the first play)
+
+- File: `Snow/SnowRig.cs`, `Rays()`, lines 343 and 349. Both took `Mathf.Sqrt(1f - hit / f.rayReach)`.
+- The physics can give a hit on a mesh wall a hair PAST the 24 m reach. Then the number under the root is negative and the root is NaN. Max, Clamp01, the wind, the chill and the felt number all pass it on. The warmth kept it for good.
+- Probe cw32, seed 1 (`reports/sleeper1/nan/facts32nan_seed1.txt`):
+  - one ray at one hull wall from a ray's length away: 20606 of 88733 hits lie past the reach; each gives NaN.
+  - the game's own shelter rule at those places: NaN 363 of 400.
+  - plain places he can walk (every 0.25 m within 30 m of the wake spot, 12 winds each): NaN 6 of 696972.
+- So it is rare, one frame long, and needs a hull wall just 24 m upwind. That fits his log.
+- The cure (Lead grant, two lines): `Mathf.Sqrt(Mathf.Max(0f, …))` on both. No number changes: a hit at the very end of the reach shelters 0.
+- Test `Snow/Tests/RayReachEdgeTests.cs`: 7200 asks at a leaning, scaled mesh wall; 838 hits past the reach (the farthest 0.147 mm); NaN 0. GREEN on the new rule, RED with NaN on the old rule. Both results: `reports/sleeper1/nan/`.
+- cw31 check 3 now forces NaN through the cold rule itself for 3 frames (FORCED) and reads the guard's own count.
+
+### The hull night without the camp's rock bank (seed 1)
+
+| night | result | lowest warmth | lowest health | file |
+|---|---|---|---|---|
+| hull + fed fire, first run (bot stuck) | alive, WEAK | 0 for 27 min (from 03:34) | 33 | overwritten; numbers here |
+| hull + fed fire, clean run | alive at 07:12 | 85 (at 04:08) | 100 | `night/night_nobank_worked.txt` |
+| hull alone, no fire | DEAD 22:06 | 0 at 21:22 | - | `night/night_nobank_alone.txt` |
+| fire alone, open ground | DEAD 22:05 | 0 at 21:21 | - | `night/night_nobank_open.txt` |
+
+- Clean run: 5 trips of 9 to 10 s (11 to 12 game minutes), stuck 0 times, helped 0 times. The worst trip cost 15 warmth at -29.4 felt in the blizzard. 5 of 5 laths on the fire and caught. 3 of 8 left at morning. Never shivering.
+- The bank held nothing up: it stood 40 m from the hull spot. His shelter in the hull is 0.89 without it.
+- No balance number changed. 0 exceptions and 0 NaN lines in every night.
+- Before any of these, with the way search still broken (no way found at all), the very first hull + fire night ended DEAD at 05:25: `night/night_bank_off_worked.txt` (and `night_bank_off_open.txt`, fire alone, dead 22:05). So three hull + fire runs in all: dead (bot found no way), weak (bot stuck on the way home), clean.
+- The bank-kept nights were not run. With the bank 40 m off there is nothing to compare.
+
+### Why the bot stuck (the Checker asked for this by itself)
+
+- Probe cw33, `reports/world/crash-watcher/facts33way_seed1.txt`, stills `way_seed1_*.png`.
+- The straight line from his hull place to the pile (5.9 m) goes through `HULL_Nose_Rack`, `HULL_Nose_BulkR` and the hull wall `HULL_Nose`.
+- My way search (`CrashWatchRig.WayOnFoot`) took the solid snow banks (`COL_BERM_*`, solid since the art fix) for walls, and stood him on the bare ground under them. It found no way and the bot walked the straight line into the wall.
+- With the hull cells' own standing rule (a bank is ground, the steel floor is floor) a way exists: 11.7 m.
+- Second fault: on the way home the bot started from the nearest point of the way out. That point could lie behind the hull wall. Now it plans the way home from where it took the lath.
+- All of this is the bot and the probe. Nothing in the game moved him or the pile.
+- New live switch `CrashWatchRig.HullSpotMustBeWalked` (ON): his hull place is only taken where a standing body can walk to it from the way out. On seed 1 it picks the same place as before.
+
+### A new start that was not the same world (69 rocks for 73, sleepers 1.2 m off)
+
+Two causes, both shown by cw31 check 7:
+1. The night scene takes the start place from where he stands. The crash world hung on that place. Now the crash world keeps the first start place of its seed (`CrashWatchRig.LayStart`): the wake spot and the sleepers moved 0.00 m.
+2. The first lay put its rocks down before the dead trees stood; a new start saw a tree and refused one group. Now the first lay looks again (weak point 7): 70 for 70.
+
+## Every file this push changes outside my folders
+
+| file | lines | what |
+|---|---|---|
+| `FireScene/ColdBody.cs` | 96, 121 | `NanSeen`; a rate that is not a number is not taken (Lead grant) |
+| `Snow/SnowRig.cs` | 343, 349 | `Mathf.Max(0f, …)` under the two roots (Lead grant) |
+| `Snow/Tests/RayReachEdgeTests.cs` | new | the test the Lead ordered |
+
+Granted and NOT used (withdrawn by the Lead): `Core/ViewOptions.cs`, `Loop/GunPlay/LoopGun.cs`, `WatchBeam/WatchBeamRig.cs`.
+
+In my folders: `CrashWatch/CrashWatchRig.cs` (NanGuard without reflection, the standing rule, WayOnFoot, the hull place must be walked, the pinned start place, a probe switch to keep the bank), `CrashWatch/CrashWatchRocks.cs` (the late look), `CrashWatch/CrashWatchPatrol.cs` (the ammo box's teal stand-in light, where the box is made; not OnGUI), `CrashWatch/Editor/CwPlainPlay.cs` (new), `CrashWatch/Editor/CwProbe*.cs` (cw31 check 3 and 7, cw32, cw33, the night bot's way).
+
+## For the other coders
+
+- **Plain Play starts the sleeper world** from `CrashWatch/Editor/CwPlainPlay.cs`. Menu tick: **GE / Plain Play starts the sleeper world**. Untick it to get the scene's own start back. It does nothing in batch mode or with `-executeMethod`, so gates are not touched.
+- **The test-panels key is F12** and it is Coder 6's switch (`OldHud.Tests`), after the HUD merge. Not F8: F8 is the fog step in `Terrain/TerrainOne.cs`.
+- **The ammo box at a sleeper** has a low teal light, the same stand-in as other finds. No new art.
+
+## Gates on seed 1
+
+Run on the working tree of this commit, 12-25, one Unity at a time. Full output: `reports/sleeper1/gates_one_world_1a.txt`.
+
+| gate | result | note |
+|---|---|---|
+| cw31 (SLEEPER-FIX-1, now 7 checks) | PASS | check 7 new; check 3 rewritten; 0 exceptions. `reports/world/crash-watcher/facts31fix1_seed1.txt` |
+| cw22 | PASS | |
+| cw24 | PASS | |
+| cw25, cw26 (siege field) | PASS, PASS | |
+| cw28 | PASS | |
+| cw29 | PASS | |
+| cw32 (the NaN's source) | source SHOWN | run BEFORE the fix, on purpose, with the bank kept (FORCED) |
+| cw33 (his way to the pile) | measured | |
+| EditMode, all | 595 pass, 1 FAIL, 9 skipped of 605 | the fail is `ForestStandTests.CostOfABurningStand` |
+| SleeperWorldGate | RED, 1 check | the rifle 18 deg off the view walking and aiming (limit 12). Known; with Coder 5 through the Lead |
+| walk gate cw30, 1 run | RED: DEAD | the machines tore him down while he carried wood to the sleeper's fire; and "F takes a piece of the felled tree" failed. Noted, not tuned, as the Lead ruled |
+
+Three reds, said plainly:
+- **The burning-stand cost test is still red when run alone: 0.206 ms against the limit 0.200** (0.212 in the full run). The Lead asked me to run it once alone to see if it was the load. I ran it alone from my side, but 7 other Unity processes of other sessions were open on this PC, so I cannot say it was the load and I cannot say it was not. I did not touch the forest code. `reports/sleeper1/editmode_burning_stand_alone.xml`.
+- **The rifle line** is not from this push; it was red on 70c76666c.
+- **The walk gate** died to the patrol as before. This run also failed "F takes a piece of the felled tree"; I have not looked at why.
+
+Not run for this push: the bank-kept nights; any seed but 1; a windowed hand try of plain Play; a director-build still.
+The "exceptions" counts 4 and 12 in the two windowed runs are the editor's own UI render lines (`UIElements.UIR`), not game code.

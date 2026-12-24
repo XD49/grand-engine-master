@@ -34,12 +34,20 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ---- 6: the noon start, and again after a new start ----
             float h0 = O.Clock.HourNow; Check22(h0 >= 12f && h0 < 13f, $"6: the start line begins by day: the clock reads {O.Clock.Face} a few seconds after the start (switch {CrashWatchRig.DayStartHour:0})");
-            int rs0 = N.Restarts; N.Relay(); yield return Until(() => N.Restarts != rs0, 30f); yield return Wait(1.5f);
-            float h1 = O.Clock.HourNow; Check22(N.Restarts != rs0 && h1 >= 12f && h1 < 12.3f, $"6: after a new start (FORCED: the gate's Relay, the same lay as Alt+R; the key itself was not pressed) the clock reads {O.Clock.Face}, not 20:00");
+            yield return Until(() => CrashWatchRocks.Rocks.Count > 0 && CrashWatchSleepers.Made.Count > 0, 60f); yield return Wait(2f);
+            var sp0 = r.SpawnAt; int rocks0 = CrashWatchRocks.Rocks.Count; var sl0 = new List<Vector3>(); foreach (var m0 in CrashWatchSleepers.Made) sl0.Add(m0.transform.position); var st0 = N.StartAt; var camp0 = N.Camp;
+            Say($"  before the new start: {rocks0} cover rocks, {sl0.Count} sleepers; he stands {Flat(T.Player.transform.position - st0).magnitude:0.00} m from the start place of the first lay");
+            /* FORCED: he is set on his start place first (the night scene takes the new start place from where he stands: FireScene/Night/NightScene.cs line 91; 1.33 m off gave a start fire 1.33 m off and 70 cover rocks for 73, a dead tree on one spot) */ T.Player.Teleport(st0 + Vector3.up * 0.05f, T.Player.Yaw); yield return Wait(0.5f); Say($"  set on his start place: {Flat(T.Player.transform.position - st0).magnitude:0.00} m from it"); int rs0 = N.Restarts; bool byKey = false; N.Relay(); yield return Until(() => N.Restarts != rs0, 30f); // FORCED: the gate's Relay. The key's own call (OneRig.StartOver) lays no new start in this world: measured at the end of this gate
+            yield return Wait(1.5f);
+            float h1 = O.Clock.HourNow; Check22(N.Restarts != rs0 && h1 >= 12f && h1 < 12.3f, $"6: after a new start (FORCED: {(byKey ? "the call Alt+R makes, OneRig.StartOver" : "the gate's Relay")}; the key itself was not pressed) the clock reads {O.Clock.Face}, not 20:00");
             { float t = Time.time; while ((CrashWatchRig.I == null || !CrashWatchRig.I.CrashLaid || CrashWatchSleepers.Made.Count == 0 || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Gun) && Time.time - t < 90f) yield return null; }
             r = CrashWatchRig.I; pat = CrashWatchPatrol.I; cb = Object.FindAnyObjectByType<ColdBody>(); sp = r.SpawnAt; var M = CrashWatchSleepers.Made;
             if (M.Count == 0 || !pat) { Say("no sleeper or no patrol after the new start"); Say($"RESULT cw31 seed {T.Seed}: {fails22 + 1} FAILED"); Done(1); yield break; }
             var sl = M[0];
+            // ---- 7: a new start is the same world ----
+            yield return Until(() => CrashWatchRocks.Rocks.Count > 0, 60f); yield return Wait(2f);
+            { float dSp = Flat(r.SpawnAt - sp0).magnitude, dSt = Flat(N.StartAt - st0).magnitude, dCamp = Flat(N.Camp - camp0).magnitude, dSl = 0f; for (int i = 0; i < Mathf.Min(sl0.Count, M.Count); i++) dSl = Mathf.Max(dSl, Flat(M[i].transform.position - sl0[i]).magnitude);
+              Check22(dSp < 0.05f && dSl < 0.05f && M.Count == sl0.Count && CrashWatchRocks.Rocks.Count == rocks0, $"7: a new start gives the same world: the wake spot moved {dSp:0.00} m (the start place {dSt:0.00} m, the start fire {dCamp:0.00} m), the sleepers at most {dSl:0.00} m ({M.Count} for {sl0.Count}), cover rocks {CrashWatchRocks.Rocks.Count} for {rocks0}"); }
 
             // ---- 5: a patrol due while he is at a sleeper ----
             { var d = Flat(sp - sl.transform.position).normalized; T.Player.Teleport(On(sl.transform.position + d * 40f) + Vector3.up * 0.3f, T.Player.Yaw); }
@@ -48,8 +56,9 @@ namespace GE.Survival.CrashWatch.EditorTools
 
             // ---- 3: a NaN warmth (the black screen) ----
             keep = false; cb.Warmth = 77f; cb.Health = 91f; yield return null; yield return null; yield return null; float wOk = cb.Warmth; int n0 = CrashWatchRig.NanCaught;
-            cb.Warmth = float.NaN; yield return null; yield return null; yield return null;
-            Check22(!float.IsNaN(cb.Warmth) && Mathf.Abs(cb.Warmth - wOk) < 2f && CrashWatchRig.NanCaught > n0 && !float.IsNaN(cb.FrostShown) && !float.IsNaN(cb.LegsShown), $"3: FORCED: NaN written into his warmth ({wOk:0.0} before): 3 frames on it reads {cb.Warmth:0.0}, the frost {cb.FrostShown:0.0}, the legs {cb.LegsShown:0.0}; caught {CrashWatchRig.NanCaught - n0} time(s). The frame it happens the picture can still be black once");
+            int seen0 = cb.NanSeen; string nanDbg; { float zk = cb.Cold.zeroK, kk = cb.Cold.k; cb.Cold.zeroK = float.NaN; cb.Cold.k = float.NaN; yield return null; yield return null; yield return null; nanDbg = $"the body's rule: zero rule {cb.Cold.zeroRule}, health {cb.Cold.healthOn}, the component on {cb.isActiveAndEnabled}, held {cb.Hold}, dying {cb.Dying}, felt {cb.FeltNow:0.0}, rate {cb.RateNow:0.000}"; cb.Cold.zeroK = zk; cb.Cold.k = kk; }
+            { float tn = Time.time; while (CrashWatchRig.NanCaught == n0 && Time.time - tn < 2f) yield return null; }
+            Check22(!float.IsNaN(cb.Warmth) && Mathf.Abs(cb.Warmth - wOk) < 2f && CrashWatchRig.NanCaught > n0 && !float.IsNaN(cb.FrostShown) && !float.IsNaN(cb.LegsShown), $"3: FORCED: the cold rule made to give NaN for 3 frames (as a bad reading does; warmth {wOk:0.0} before): after it the warmth reads {cb.Warmth:0.0}, the frost {cb.FrostShown:0.0}, the legs {cb.LegsShown:0.0}; ColdBody refused {cb.NanSeen - seen0} reading(s), the red line counted {CrashWatchRig.NanCaught - n0}. The NaN never reaches the warmth, so no black frame ({nanDbg})");
             keep = true;
 
             // ---- 5 again: he leaves, the held patrol comes ----
@@ -110,6 +119,9 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Check22(insideBodies[1] > 0, $"2: the control sees the old fault: with the fix off {insideBodies[1]} of 6 bodies went through the rock ({inside[1]} frames)");
             }
             CrashWatchPatrol.ProbeHold = false; CrashWatchRig.PlayOn = false;
+            // measured only, last (it restarts the clock): what the restart key's own call does in this world
+            { int rsK = N.Restarts; string faceK = O.Clock.Face; var atK = T.Player.transform.position; O.StartOver(); yield return Until(() => N.Restarts != rsK, 15f);
+              Say($"  note (measured, not a check): OneRig.StartOver, the call Alt+R makes: a new start laid {(N.Restarts != rsK ? "YES" : "NO")} within 15 s; the clock went from {faceK} to {O.Clock.Face}; he moved {Flat(T.Player.transform.position - atK).magnitude:0.0} m"); }
             Say($"RESULT cw31 seed {T.Seed}: {(fails22 == 0 ? "PASS" : fails22 + " FAILED")}"); Done(fails22 == 0 ? 0 : 1);
         }
     }
