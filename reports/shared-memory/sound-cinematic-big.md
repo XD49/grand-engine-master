@@ -11,3 +11,5 @@ Earlier notes that fit: the thaw sounded "like stick breaking", the core "like e
 
 **Why:** our sounds were small, close and literal. He wants scale and weight, as in a film.
 **How to apply:** treat it as the direction for all sound, not one card (that width is the Lead's reading). Scale first: sub weight, long tails, huge space. Built from real material, pitched and layered; never a plain synth tone. Dune is a reference for scale only; copy none of its sounds or music. Sound is judged one clip per sound, see [[sound-judged-by-clips]]. The Watcher's Family A stays approved.
+
+**25 Dec night, director:** "ill talk to sound straight... sound need alot of back and forth now". He works with the Sound session directly on the raid sounds. The Lead does not card or relay those passes; Sound reports accepted results to the Lead, who passes the wiring to Coder 3.
