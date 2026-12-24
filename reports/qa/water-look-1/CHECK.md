@@ -1,4 +1,20 @@
-# Check: WATER-LOOK-1, corrected page
+# Check: WATER-LOOK-1 with the still at 74 m
+
+**PASS.** The missing still is in, and its count is right.
+
+Checked at `d9b7a6914` on `coder4/water-look-1`. I opened the three new pictures and counted the painted water again.
+
+1. **236 pixels, the same as the page.** They lie in a field 100 wide and 7 high. In any one column the strip is at most 4 pixels high; the page says up to 5. That changes nothing.
+2. **The answer "no" fits the picture.** In the plain still the water is a faint pale line, right of the pole. The yes and no answers stay the coder's own judgment.
+3. **The Level Designer's "two thirds from 100 m" is neither proved nor disproved.** Some water shows there. The page says so.
+4. The forced things are written on the still. The test script is not in the repo, and the page says so.
+
+Not proved: the turning point between 50 m and 24 m, dusk, night, falling snow, other seeds, and a person's eye.
+
+---
+
+## Older check, of `70d0a4e8b`
+
 
 **PASS.** All three notes are repaired, and the new far counts are right.
 

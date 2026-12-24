@@ -1,3 +1,29 @@
+# Check: PATROL-ON, the attack on the box with the crash patrol on
+
+**PASS WITH NOTES.** The attack works with the patrol on, in two runs. The second half of both runs had the wrong goal, and the page does not say what that does to its numbers.
+
+Checked at `0c32f100c` on `coder4/walls-cw-patrol`: the page, both stills, the test change, the patrol's code and both logs (`wp1.log`, `wp3.log`). I did not run Unity.
+
+1. **Bites and "pieces down" were mostly measured after the goal had jumped.** The late patrol came about 22 s into the attack, in both runs. From then on the swarm's goal was the crash, 371 m and 402 m away. The time of the first broken wall (21 s and 18 s) is from before the jump. Seed 1's first bite (26 s) and its count of broken pieces are not. The page should say so.
+2. **The patrol fault is in tonight's play build too, but he can hardly reach it.** `CrashWatchPatrol.cs` is the same file on `4a89f59e5`.
+   - The first patrol comes 75 s after waking, or sooner if he takes the axe.
+   - He must then be within 90 m of a sleeper. On seed 1 the first sleeper is 364 m from the crash, so he must cover 274 m in 75 s, about 3.7 m a second. His walk is set to about 1.7.
+   - During a raid this code does not run. The page has both points right, without the numbers.
+3. **"Works" means 16 machines by day on 10 degrees.** The uphill box, 20 degrees, night and a real sleeper raid were not run. The page says so first.
+
+**Holds up:**
+- Every number in the "patrol ON" columns matches the logs. The OFF columns match WALLS-CW-2.
+- The game itself put the swarm's map round the sleeper. With the new switch the test sets neither map nor goal.
+- Nobody bit him before a wall was down, and no machine sank. 0 errors logged in both runs.
+- Only the test file changed. The stills say what was forced.
+- "0 of 3" is in both logs, and the code does count that patrol as sent.
+
+**The point I left open in WALLS-CW-2, the attack with the patrol on, is closed for the downhill box on 10 degrees.**
+
+**Not proved:** a real raid with a fire, a breaker and up to 40 machines, and play by a person.
+
+---
+
 # Check: WALLS-CW-2, second read
 
 **Update at `43f7f6095`: PASS.** The three text fixes below are on the page, and nothing else changed. The attack with the crash patrol on is still open.
