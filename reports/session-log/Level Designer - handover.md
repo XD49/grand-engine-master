@@ -191,3 +191,11 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The snow drift at a marked way is stopped, so the LD-MARK-4 correction was not made.
 - LD-SLEEPER-1 version 2 is on plain seeds: all 40 have a place, seed 37 a poor one. List: reports/level/ld-sleeper-1/sleepers.json.
 - Next: LD-CLIFF-FREE-1 (cliffs where the land is steep, loot on cliffs, cold as gate, three seeds). Art's ART-CLIFF-FREE-1 waits for it. Then ask the Lead.
+
+## 2026-12-24 LD-SLEEPER-1 version 3 and LD-CLIFF-FREE-1
+- Director's answers: the sleeper may stand in the open, the Watcher may see him in the first raid, no marker, many sleepers, and they come back at a new place.
+- LD-SLEEPER-1 version 3 (e5662d1ae): sleeper2.py gives all places on a seed. sleepers.json has proof_places, three per seed. Numbers per world and return times wait for the director.
+- LD-CLIFF-FREE-1 (fa8f2efdd): free1.py (SQ=60), free2.py, free3.py, free1_draw.py. Rock is any land over 42 degrees. Three questions are with the Lead for the director: mast beside the pilot, first finds on open ground, seeds without near rock.
+- Tried and dropped: breaking slopes into steps by noise. No more finds near the crash.
+- For sight between two points use sees() in free3.py. seen() looks at the whole land and is slow.
+- Next: ask the Lead.
