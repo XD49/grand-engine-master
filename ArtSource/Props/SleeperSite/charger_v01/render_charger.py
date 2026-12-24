@@ -1,5 +1,5 @@
-# blender -b --factory-startup -P render_charger.py -- <out folder> [A B C U]     concept stills, Blender, not the game
-import sys, os; H = os.path.dirname(os.path.abspath(__file__)); L = H+"/../look_v01"; KL = [a for a in sys.argv[sys.argv.index("--")+2:] if a in "ABCU"] or list("ABCU"); FAST = "fast" in sys.argv; sys.argv = sys.argv[:sys.argv.index("--")+2]; sys.path[:0] = [H, L]
+# blender -b --factory-startup -P render_charger.py -- <out folder> [A B C U] [extra]     extra: only whole ice from behind, from the side, and from 30 m without a fire.   concept stills, Blender, not the game
+import sys, os; H = os.path.dirname(os.path.abspath(__file__)); L = H+"/../look_v01"; KL = [a for a in sys.argv[sys.argv.index("--")+2:] if a in "ABCU"] or list("ABCU"); FAST = "fast" in sys.argv; EXTRA = "extra" in sys.argv; sys.argv = sys.argv[:sys.argv.index("--")+2]; sys.path[:0] = [H, L]
 src = open(L+"/render_looks.py", encoding="utf-8").read().split("for k in KL:")[0].split("\n", 2)[2].replace("KL = ", "KL_ = "); HL = L; sys.path[:0] = [L+"/../../../Vehicles/Plane1/v01"]; import render_plane as RP; from render_plane import *; import looks
 exec("\n".join(l for l in src.split("\n") if not l.startswith("import render_plane")))
 import charger as CH, knocker as KN, bmesh, random; from mathutils import noise
@@ -48,12 +48,16 @@ if __name__ == "__main__":
     for k in KL:
         if k == "U": continue
         s, c, ax, J = CH.build(CH.POSES[k]); P = base(body_pts(k, s)); f = c+ax*.35; fx = V((.15, c.y-1.75, 0))
-        def scene(stage, core=True):
-            clear(); frost(1); drift(k); put(s); put(KN.icicles(s, SEEDS[k], .35, 34)); fire_at(fx.x, fx.y)
+        def scene(stage, fire=True):
+            clear(); frost(1); drift(k); put(s); put(KN.icicles(s, SEEDS[k], .35, 34)); fire and fire_at(fx.x, fx.y)
             if stage == "whole": o = ice(P, PRE[k], "ice", seed=SEEDS[k])
             elif stage == "half": o = ice(P, HALF[k], "ice", seed=SEEDS[k]); chips(V((0, c.y-.2, 0)), SEEDS[k])
             else: o = None; chips(V((0, c.y-.2, 0)), SEEDS[k], 26)
             return o
+        for q, e, t in (("wback", (6.2, 7.6, 2.6), (0, .4, 1.0)), ("wside", (8.6, c.y+1.6, 2.0), (0, c.y+1.2, 1.0))):      # whole ice from behind and from the side
+            scene("whole"); man(2.4, 3.6, -2.6) if q == "wback" else man(1.2, c.y-2.6, -2.6); light(); lamp(V((fx.x, fx.y, .75)), 60); R(1200, 1000); persp(e, t, 42); shoot(f"{OUT}/{k}_{q}.png")
+        scene("whole", False); man(2.75, c.y-.6, -2.2); air("game"); fogsync(); lamp(f, 6); R(1200, 600); persp((9, c.y-28, 1.75), (0, 0, 1.6), 26); shoot(f"{OUT}/{k}_30n.png")          # no fire yet, only the core's own light
+        if EXTRA: continue
         cams = lambda: persp((4.4, c.y-7.6, 2.0), (-.1, .1, .95), 40)
         for st in ("whole", "half"):
             scene(st); man(2.75, c.y-.6, -2.2); light(); lamp(V((fx.x, fx.y, .75)) if st == "whole" else f+V((0, -.1, -.05)), 60 if st == "whole" else 28); R(1200, 1000); cams(); shoot(f"{OUT}/{k}_{st}.png")
