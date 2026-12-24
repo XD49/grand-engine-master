@@ -1,3 +1,25 @@
+# Check: SYS-SHEET-2, "One number" (page SYS-SHEET-1, version 4)
+
+**PASS WITH NOTES.** The director's answer is done in the sheet: one health and one time between bites, for the raid and for the patrol. The game does not do it yet, and the page says so first. Notes 1 and 2 are for the loader's page.
+
+Checked at `d7663e8a4`: both pages, the picture, the csv files, the spare copy read cell by cell, `test_out.txt`. I ran the drift check myself. The order: "One number" (board-answers-12-25-night). Newest park note: add 184.
+
+1. **Nothing proves the time between bites.** The page names `check.hits_small` as the proof. That covers the health only. No result says that the time between bites is the same in the raid and on patrol.
+2. **The raid's time between bites can be lost without a sign.** The patrol makes the swarm itself, remembers its time at once (`CrashWatchPatrol.cs:265`), and puts that old time back when the raid starts (line 227). So a loader that writes into `SwarmLife` later changes nothing in the raid. `swarm.bite` (14) goes the same way (`biteHurtWas`). LOADER-FORMAT says "before the first copy", but does not name this one. Its example is the health.
+3. **The sheet says that play starts at 12.** Coder 3 is changing the start to 20:00 now. The drift check will show it when that is in, if the change is made in one of the two places it reads. `world.start_hour` must follow then.
+
+**Holds up:**
+- `numbers.csv`: three rows gone, nothing else changed. 100 numbers and 21 results.
+- `homes.csv`: 168 places, the same values. Only the two patrol rows have new names.
+- "To game" in the spare copy equals `numbers.csv`. The three gone names are on no tab.
+- The drift check finds 0 differences at the newest play branch, `e8fe272f2`. On RAID-LIGHT-1 (`b913298cf`) it finds the two that belong to that branch.
+- My three old notes are repaired: the card is gone, the drift rule names the tab Patrol, and the page says 54 minutes for the crash hull.
+- The bite stays apart, 8 and 14. The page says that a change to the raid's health now also changes the first machines he meets.
+
+**Not proved:** I cannot open the Google Sheet, so its match and the live try are Systems' own tests. I read `test_out.txt` (38 lines pass) and did not run `test.py`. Nothing was run in the game.
+
+## Older check
+
 # Check: SYS-SHEET-2, the repeated rows (page SYS-SHEET-1, version 3)
 
 **PASS WITH NOTES.** The director's order is done in the file: one row for each number on the tabs he opens. Three small lines are left.
