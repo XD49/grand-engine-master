@@ -1,3 +1,24 @@
+# Check: BUILD-BENCH-3, the build page for the bench
+
+**PASS WITH NOTES.** The page follows what the director approved, but note 1 goes against a newer decision. Settle it before a coder starts.
+
+Checked at `5b440559e`: the page, both pictures, the 21 sprites, and the code it names on `survival/hud-sleeper-1` (`3d7343f1c`). Newest park note: add 171.
+
+1. **The magazine row uses the old limit of 6.** The page says: "His spares, the number goes up by one", and with 6 spare "it lies on the bench". The director decided on 25 December that magazines live in the pack and stack, "as many as the stack can take", with no cap (`magazines-in-the-pack`). So it goes into the pack, and only a full pack leaves it on the bench. The game still has the old counter. The page should say which of the two the coder builds against. The row comes from SYS-PRICE-1, which is older than the decision.
+2. **The list of code changes is too short.** The page removes `ListShown` and `BenchList()` in `LoopCraft` and `InventoryView`. They are also read in `LoopInventory.cs` (lines 121, 518, 588, 634), `LoopRig.cs`, `WorldHud.cs`, and five test files, among them `LoopFixPlay.cs` and `LoopPlay.cs`. Those tests press F at the bench and look for the list, so they need new steps.
+3. **Two rows have no "(mine)", but were not asked of the director.** 5 m for all materials is Systems' number (SYS-PRICE-1). "With the gun up to his eye it still fires" is called "my proposal" in UI-BENCH-1.
+
+**Holds up:**
+- Bench on the right, and a click on the picture makes it with no button, as approved (add 168).
+- Reach 2.8 m, 1.5 m more to walk away, logs within 4.5 m, clothes made at once by F, and the mouse freed only for the sledge: all as the code says.
+- The sprite sizes fit the page: 456 wide with 24 of shadow on each side.
+- The four prices in the pictures are those of SYS-PRICE-1. The page says the clothes' price is not settled.
+- That nothing was tried in Unity stands first.
+
+**Not proved:** the look in the game, and any screen that is not 16:9.
+
+## Older check
+
 # Check: UI-BENCH-3, after the corrections
 
 **PASS.** All six notes are answered.

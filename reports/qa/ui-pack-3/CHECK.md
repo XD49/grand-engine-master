@@ -1,3 +1,22 @@
+# Check: BUILD-PACK-3, the build page for the clicks in the pack
+
+**PASS WITH NOTES.** The two tables match the one the director approved. Two newer decisions are missing.
+
+Checked at `5b440559e`: the page, UI-PACK-3, and the code it names on `survival/hud-sleeper-1` (`3d7343f1c`). Newest park note: add 171.
+
+1. **Dropped things may jump straight back into the pack.** The page lets Q and a click outside drop things right before him, "as today". The director agreed on 25 December that materials and ammo are picked up by walking over them (`raid-fog-brute-drops`, add 159). Then he takes back what he just dropped at his next step. UI-PACK-3 still says a dropped thing lies there "until he takes it with F". The page must name this clash. Who settles it is the Lead's word.
+2. **Magazines are not on the page.** They become a pack item, 6 to a place (`magazines-in-the-pack`). The only stack limit named is "50 sticks". Double left and Shift + left both need the limit of 6.
+
+**Holds up:**
+- Every click of the approved table is there, with the same meaning.
+- Five things it says about today's code are right: right click takes the stack back, half is rounded up, half a stack on another thing goes back, a click on "by hand" makes the thing also with a stack on the mouse, and `Refused` has no listener in `WorldHud`.
+- The keys 1 to 4 in `LoopGun` do not ask if the pack is open. In the crash world they are off anyway (`RifleOnly`), so there the fault does not show.
+- The stop at 600, the slow walk and the box are named as missing.
+
+**Not proved:** nobody has played these clicks.
+
+## Older check
+
 # Check: UI-PACK-3, after the corrections
 
 **PASS.** All seven notes are answered.
