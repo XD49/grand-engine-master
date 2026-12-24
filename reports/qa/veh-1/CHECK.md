@@ -1,4 +1,19 @@
-# Check: VEH-1 and PART-REDRAW
+# Check: VEH-1, the points left open, `ebca7d513`
+
+**PASS WITH NOTES.** The main open point is answered: VEH-1 did not bring the freeze.
+
+Checked: the report and the new rows in `final/audit.txt` and `final/walk.txt`. I ran nothing.
+
+1. **He freezes about as often before VEH-1 as after it.** Before (`14ab78a70`): 4 of 16 walks came short. After: 3 of 16, both ways together. The cause is still unknown, and it may be a real fault in the game.
+2. **The long walk is proved by one run of two.** One went 377 m with no height past the limit. The other stopped after 9 m.
+3. **57 folded squares are past the limit on that walk.** The worst is 76.1 mm off, 121.4 m from him, where 13.1 mm is allowed. Before, the worst was 44.8 mm. Not fixed, and the report says so.
+4. **The rows I missed are saved now:** vehicle, climb, both sieges and the ground he stands on. They match the report.
+
+For the Lead: may the new redraw go into every scene with these folded squares, or must they be fixed first? The hauler that stops with its sledge is still without a decision.
+
+---
+
+## Older check: VEH-1 and PART-REDRAW
 
 ## Last part of the third delivery, `19b8e1c69`
 
