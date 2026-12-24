@@ -30,6 +30,7 @@ namespace GE.Survival.Vehicle
             }
         }
 
+        static readonly string[] sounds = { "scout", "hauler", "crawler", "truck" };
         bool panel, typing;
         public bool PanelOpen => panel;
         Vector2 scroll;
@@ -72,12 +73,12 @@ namespace GE.Survival.Vehicle
 
         void Small()
         {
-            float w = 560f, x = (Screen.width - w) * 0.5f, y = Screen.height - 74f;
+            float w = 700f, x = (Screen.width - w) * 0.5f, y = Screen.height - 74f;
             GUI.Box(new Rect(x, y, w, 64f), GUIContent.none);
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
             string state = (Car.Spinning ? "   NO GRIP" : "") + (Car.Sliding ? "   SLIDING" : "") + (Car.Upright ? "" : "   ON ITS SIDE (R)");
-            GUI.Label(new Rect(x, y + 2f, w, 20f), $"{Spec.name}   {Car.Rb.linearVelocity.magnitude:0.0} m/s   {Car.On}   slope {Car.SlopeDeg:0} deg{state}", st);
-            GUI.Label(new Rect(x, y + 21f, w, 20f), Time.time - noteT < 3f ? Note : Riding ? "W S drive   A D steer   Space brake   E out   R upright   Tab panel" : Near() ? "E get in   R upright   Tab panel" : "walk to the vehicle   Tab panel", st);
+            GUI.Label(new Rect(x, y + 2f, w, 20f), $"{Spec.name}   {Car.Rb.linearVelocity.magnitude:0.0} m/s   {Car.On}   slope {Car.SlopeDeg:0} deg   engine {(Engine.On ? "on" : "OFF")}, machines notice it from {Engine.NoticeM:0} m{state}", st);
+            GUI.Label(new Rect(x, y + 21f, w, 20f), Time.time - noteT < 3f ? Note : Riding ? "W S drive   A D steer   Space brake   T engine   E out   R upright   Tab panel" : Near() ? "E get in   T engine   R upright   Tab panel" : "walk to the vehicle   Tab panel", st);
             GUI.Label(new Rect(x, y + 40f, w, 20f), "PLACEHOLDER hull, stand-in rider pose" + (Tow != null ? ", stand-in sledge" : ""), st);
         }
 
@@ -141,9 +142,14 @@ namespace GE.Survival.Vehicle
             VehicleTracks.Ruts = GUILayout.Toggle(VehicleTracks.Ruts, "it draws ruts");
             GUILayout.EndHorizontal();
 
+            ModuleRows();
+
             Title("It runs on");
             var runs = (Runs)GUILayout.SelectionGrid((int)Spec.runs, new[] { "wheels", "tracks", "skis + track", "runners" }, 4);
             if (runs != Spec.runs) { Spec.runs = runs; Changed(true); }
+            Title("It sounds like");
+            int had = System.Array.IndexOf(sounds, VehicleSound.SetOf(Spec)), to2 = GUILayout.SelectionGrid(had, sounds, 4);
+            if (to2 != had) { Spec.sound = sounds[to2]; Changed(false); }
 
             GUILayout.BeginHorizontal();
             GUILayout.Label("find", GUILayout.Width(40f));

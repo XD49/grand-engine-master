@@ -38,6 +38,8 @@ namespace GE.Survival.Vehicle
         public bool Parked = true;
         /// <summary>It rolls freely, whoever drives (the towed sledge)</summary>
         public bool Free;
+        /// <summary>Off, W and S do nothing: it only rolls, steers and brakes (VehicleEngine switches it)</summary>
+        public bool EngineOn = true;
 
         // read-outs
         public float Speed { get; private set; }        // along the way it points, m/s
@@ -228,7 +230,7 @@ namespace GE.Survival.Vehicle
             Spinning = Sliding = false;
 
             // ---- what the driver asks for ----
-            float gas = Parked ? 0f : Mathf.Clamp(Throttle, -1f, 1f);
+            float gas = Parked || !EngineOn ? 0f : Mathf.Clamp(Throttle, -1f, 1f);
             bool against = gas * Speed < 0f && Mathf.Abs(Speed) > 0.6f; // S while it rolls forward is the brake
             bool still = Mathf.Abs(gas) < 0.05f && Mathf.Abs(Speed) < 0.35f && Mathf.Abs(steerNow * S.turnOnSpot) < 0.05f;
             bool hold = !Free && (Brake || Parked || against || still);

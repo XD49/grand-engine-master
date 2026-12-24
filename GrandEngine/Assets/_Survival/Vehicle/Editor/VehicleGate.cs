@@ -14,7 +14,7 @@ namespace GE.Survival.Vehicle.EditorTools
 {
     // VEH-1: the gate. It looks for bugs only; how it drives is for the director. Two Plays in one Unity (domain reload off, as he plays), real key presses.
     //   VEH_ONLY=timing: the snow redraw at 10 m/s alone. VEH_ONLY=speed: what the presets settle at in fresh snow. VEH_ONLY=panel: pictures of the panel (in a window). VEH_ONLY=quick: one preset. VEH_STILLS=<folder>: pictures on the way.
-    public static class VehicleGate
+    public static partial class VehicleGate
     {
         const string Out = "../reports/vehicle/veh1/";
         static readonly Stack<IEnumerator> jobs = new Stack<IEnumerator>();
@@ -70,12 +70,13 @@ namespace GE.Survival.Vehicle.EditorTools
             FreeClimbKeys.Begin();
             CursorGate.Driven = true;
             jobs.Clear();
-            jobs.Push(only == "timing" ? TimingOnly() : only == "speed" ? Speeds() : only == "panel" ? PanelShots() : only == "tow" ? TowOnly() : only == "short" ? Short() : Whole());
+            jobs.Push(only == "timing" ? TimingOnly() : only == "speed" ? Speeds() : only == "panel" ? PanelShots() : only == "tow" ? TowOnly() : only == "short" ? Short() : only == "sound" ? Sounds() : only == "modules" ? Modules() : Whole());
             H.FrameDone += Tick;
         }
         static void Tick()
         {
             if (jobs.Count == 0) return;
+            if (hearing) Hear();
             try
             {
                 while (jobs.Count > 0)
@@ -111,7 +112,7 @@ namespace GE.Survival.Vehicle.EditorTools
             if (errors > 0) fails.Add($"{errors} errors in the log, the first: {firstError}");
             Log($"==== {(fails.Count == 0 ? "PASSED" : $"FAILED: {fails.Count}")}, {EditorApplication.timeSinceStartup - t0:0} s");
             foreach (var f in fails) log.AppendLine("  " + f);
-            File.WriteAllText(Out + (only == "timing" ? "timing.txt" : only == "" ? "gate.txt" : only + ".txt"), log.ToString());
+            File.WriteAllText((only is "sound" or "modules" ? "../reports/vehicle/veh2/" : Out) + (only == "timing" ? "timing.txt" : only == "" ? "gate.txt" : only + ".txt"), log.ToString());
             EditorApplication.Exit(fails.Count == 0 ? 0 : 1);
         }
 

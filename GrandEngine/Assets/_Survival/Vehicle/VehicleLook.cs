@@ -36,6 +36,7 @@ namespace GE.Survival.Vehicle
             }
             void Part(Transform t, float up, bool turns, bool rolls, float r, params VehicleBody.Place[] on) => parts.Add((t, on, up, turns, rolls, r));
             var P = b.Places;
+            Fitted(s, kit);
             if (Art(s, P, kit)) return;
             switch (s.runs)
             {
@@ -131,15 +132,36 @@ namespace GE.Survival.Vehicle
             }
             return FromArt = true;
         }
-        void Sign(Kit kit, Vector3 at, Quaternion rot, float high)
+        // VEH-2: a box with its name for every module it carries, along its back edge. A stand-in: each module needs its own model
+        Transform fitted;
+        void Fitted(VehicleSpec s, Kit kit)
+        {
+            if (fitted) Destroy(fitted.gameObject);
+            fitted = new GameObject("PLACEHOLDER modules").transform;
+            fitted.SetParent(transform, false);
+            const float size = 0.34f;
+            for (int k = 0; k < Mathf.Min(s.slots, s.modules.Count); k++)
+            {
+                if (string.IsNullOrEmpty(s.modules[k])) continue;
+                var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                g.name = "module " + s.modules[k];
+                Destroy(g.GetComponent<Collider>());
+                g.transform.SetParent(fitted, false);
+                g.transform.localPosition = new Vector3((k - (s.slots - 1) * 0.5f) * (size + 0.04f), s.heightM * 0.75f, -s.lengthM * 0.5f - size * 0.5f);
+                g.transform.localScale = Vector3.one * size;
+                g.GetComponent<Renderer>().sharedMaterial = kit.Run;
+                Sign(kit, g.transform.localPosition + new Vector3(0f, 0f, -size * 0.51f), Quaternion.identity, 0.06f, s.modules[k].Replace(' ', '\n'), fitted);
+            }
+        }
+        void Sign(Kit kit, Vector3 at, Quaternion rot, float high, string text = "PLACEHOLDER", Transform on = null)
         {
             if (!kit.Font) return;
             var go = new GameObject("sign");
-            go.transform.SetParent(root, false);
+            go.transform.SetParent(on ? on : root, false);
             go.transform.localPosition = at;
             go.transform.localRotation = rot;
             var t = go.AddComponent<TextMesh>();
-            t.text = "PLACEHOLDER";
+            t.text = text;
             t.font = kit.Font;
             t.fontSize = 64;
             t.characterSize = high / 6.4f;

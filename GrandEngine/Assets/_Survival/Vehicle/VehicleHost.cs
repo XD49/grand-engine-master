@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 namespace GE.Survival.Vehicle
 {
     // VEH-1: Survival_VehiclePlay. The game's own ground, snow, look, walker and camera (as the climbing playground has them), one vehicle, a towed stand-in sledge and the panel.
-    // Keys: E in and out; W S A D; Space brake; R set upright; Tab panel; Esc frees the mouse.
+    // Keys: E in and out; W S A D; Space brake; T engine on and off; R set upright; Tab panel; Esc frees the mouse.
     public sealed partial class VehicleHost : MonoBehaviour, IGroundHost
     {
         [SerializeField] ValleySettings settings;
@@ -38,6 +38,8 @@ namespace GE.Survival.Vehicle
 
         public VehicleBody Car { get; private set; }
         public VehicleTracks Tracks { get; private set; }
+        public VehicleEngine Engine { get; private set; }
+        public VehicleSound Sound { get; private set; }
         public VehicleTow Tow { get; private set; }
         public VehiclePresets Presets { get; private set; }
         /// <summary>The numbers in use: the vehicle reads these</summary>
@@ -118,6 +120,7 @@ namespace GE.Survival.Vehicle
 
             Presets = new VehiclePresets();
             Spec = Presets.Kept(out towOn) ?? Presets.Get(FirstPreset) ?? new VehicleSpec();
+            MakeHome();
             Ready = true;
             Debug.Log($"VEH ground {Ground.Nx}x{Ground.Nz} points, {Course.Lanes.Count} places, land {(land ? land.note : "NOT BAKED")}, built in {(Time.realtimeSinceStartup - t0) * 1000f:0} ms");
         }
@@ -220,6 +223,10 @@ namespace GE.Survival.Vehicle
             Car = go.AddComponent<VehicleBody>();
             Car.Ground = Ground;
             Car.Set(Spec);
+            Modules = new VehicleModules(Car);
+            Engine = go.AddComponent<VehicleEngine>();
+            Sound = go.AddComponent<VehicleSound>();
+            Sound.Towed = () => Tow?.Sled;
             Tracks = go.AddComponent<VehicleTracks>();
             Tracks.Rig = rig;
             look = go.AddComponent<VehicleLook>();
@@ -318,6 +325,7 @@ namespace GE.Survival.Vehicle
             string pose = Spec.runs == Runs.SkisAndTrack ? "straddle" : "sit";
             Rider.Ride(seat, pose);
             Car.Parked = false;
+            Engine.Switch(true); // it stays running when he gets out: T switches it off
             footFollow = Camera.Follow;
             rideCam = JsonUtility.FromJson<CameraSettings>(JsonUtility.ToJson(settings.camera));
             rideCam.right = 0f;
@@ -398,6 +406,7 @@ namespace GE.Survival.Vehicle
                 Tracks.Forget();
                 if (Tow != null) Tow.Behind();
             }
+            if (kb.tKey.wasPressedThisFrame && (Riding || Near())) { Engine.Switch(!Engine.On); Say(Engine.On ? "engine on" : "engine off: it cools down"); }
             if (!Riding) return;
             float Axis(UnityEngine.InputSystem.Controls.KeyControl up, UnityEngine.InputSystem.Controls.KeyControl down) => (up.isPressed ? 1f : 0f) - (down.isPressed ? 1f : 0f);
             Drive(Axis(kb.wKey, kb.sKey), Axis(kb.dKey, kb.aKey), kb.spaceKey.isPressed);
@@ -436,6 +445,7 @@ namespace GE.Survival.Vehicle
         void OnDestroy()
         {
             Font.textureRebuilt -= OnFont;
+            if (Home != null) HomeAreas.Remove(Home);
             if (keepT >= 0f && Presets != null) Presets.Keep(Spec, towOn);
         }
     }

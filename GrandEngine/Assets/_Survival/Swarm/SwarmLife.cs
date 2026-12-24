@@ -404,25 +404,40 @@ namespace GE.Survival.Swarm
 
         // ---- the fire: biters drag burning wood off it ----
         float fireScanT;
-        readonly List<WoodPiece> burning = new List<WoodPiece>();
+        // VEH-2: heat of any kind (HeatSources), not wood alone. The one that feels strongest where it stands draws it: near, or noticed from far. Loose wood it drags off;
+        // anything else (a running engine) it runs up to and stands at. Nobody can hurt that yet.
+        readonly List<IHeatSource> hot = new List<IHeatSource>(); readonly IHeatSource[] heatOf = new IHeatSource[SwarmRig.Max]; readonly int[] heatGen = new int[SwarmRig.Max];
+        public int AtHeat { get; private set; } // read-out (gates): the ones on their way to or at heat that is not loose wood
+        public bool DrawnBy(int k, IHeatSource h) => h != null && heatOf[k] == h && heatGen[k] == rig.Gen[k];
         void Fire(float now, float dt)
         {
-            var S = settings; if (!fire || !fire.Ready || fire.W == null) return;
+            var S = settings;
             if (now - fireScanT > 0.25f)
             {
-                fireScanT = now; burning.Clear();
-                foreach (var p in fire.W.Pieces) if (p != null && p.AnyBurning && !p.Held && !p.Carried && !p.Fixed && !taken.Contains(p)) burning.Add(p);
-                if (taken.Count < S.dragsMax && burning.Count > 0)
-                    for (int k = 0; k < rig.Count; k++)
+                fireScanT = now; HeatSources.HotNow(hot); hot.RemoveAll(h => h is WoodPiece p && taken.Contains(p));
+                for (int k = 0; k < rig.Count; k++)
+                {
+                    heatOf[k] = null; if (hot.Count == 0) continue;
+                    if (!rig.IsAlive(k) || RoleOf(k) != 0 || rig.Doing[k] != SwarmRig.Mode.Run || now < restT[k] || rig.Downed(k)) continue;
+                    IHeatSource best = null; float bs = 1f; bool hands = fire && fire.Ready && taken.Count < S.dragsMax; // so many drag at once at most
+                    foreach (var h in hot)
                     {
-                        if (!rig.IsAlive(k) || RoleOf(k) != 0 || rig.Doing[k] != SwarmRig.Mode.Run || now < restT[k] || rig.Downed(k)) continue;
-                        WoodPiece best = null; float bd = S.fireNoticeM * S.fireNoticeM;
-                        foreach (var p in burning) { float d = (End(p, rig.Pos[k]) - rig.Pos[k]).sqrMagnitude; if (d < bd) { bd = d; best = p; } }
-                        if (best == null) continue;
-                        rig.Doing[k] = SwarmRig.Mode.Go; dragging[k] = best; taken.Add(best); burning.Remove(best);
-                        if (taken.Count >= S.dragsMax || burning.Count == 0) break;
+                        if (h is WoodPiece && !hands) continue; float n = h.NoticeM > 0f ? h.NoticeM : S.fireNoticeM; if (n <= 0f) continue;
+                        float s = (h.HotPlace(rig.Pos[k]) - rig.Pos[k]).sqrMagnitude / (n * n); if (s < bs) { bs = s; best = h; }
                     }
+                    if (best is WoodPiece w) { rig.Doing[k] = SwarmRig.Mode.Go; dragging[k] = w; taken.Add(w); hot.Remove(w); }
+                    else if (best != null) { heatOf[k] = best; heatGen[k] = rig.Gen[k]; }
+                }
             }
+            AtHeat = 0;
+            for (int k = 0; k < rig.Count; k++)
+            {
+                var h = heatOf[k]; if (h == null) continue;
+                if (heatGen[k] != rig.Gen[k] || !rig.IsAlive(k) || rig.Doing[k] != SwarmRig.Mode.Run || (h is Object o && !o)) { heatOf[k] = null; continue; }
+                var hp = h.HotPlace(rig.Pos[k]); var off = rig.Pos[k] - hp; off.y = 0f; // its shell stops at the hot place, not its middle
+                rig.RunTo[k] = off.sqrMagnitude > 1e-4f ? hp + off.normalized * (rig.BodyM.x * 0.5f + 0.15f) : rig.Pos[k]; rig.HasRunTo[k] = 1; AtHeat++;
+            }
+            if (!fire || !fire.Ready || fire.W == null) return;
             for (int k = 0; k < rig.Count; k++)
             {
                 var p = dragging[k]; if (p == null) continue;

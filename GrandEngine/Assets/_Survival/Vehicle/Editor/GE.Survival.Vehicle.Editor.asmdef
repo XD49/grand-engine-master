@@ -1,7 +1,7 @@
 {
     "name": "GE.Survival.Vehicle.Editor",
     "rootNamespace": "GE.Survival.Vehicle.EditorTools",
-    "references": ["GE.Survival.Vehicle", "GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Anim", "GE.Survival.AnimMix", "GE.Survival.Terrain", "GE.Survival.Playground.Editor", "Unity.InputSystem"],
+    "references": ["GE.Survival.Vehicle", "GE.Survival.Core", "GE.Survival.Move", "GE.Survival.Anim", "GE.Survival.AnimMix", "GE.Survival.Terrain", "GE.Survival.Playground.Editor", "GE.Survival.Fire", "GE.Survival.FireScene", "GE.Survival.Swarm", "GE.Survival.Swarm.Editor", "Unity.InputSystem"],
     "includePlatforms": ["Editor"],
     "autoReferenced": false
 }
