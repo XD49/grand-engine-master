@@ -231,6 +231,17 @@ namespace GE.Survival.Loop.EditorTools
             foreach (var k in wallsUphill ? ring.OrderByDescending(k => Vector3.Dot(g.CellWorld(slab, k) - spot, up)) : ring.OrderBy(k => Vector2Int.Distance(k, first))) if (!g.PieceAt(slab, k, 0)) { if (g.PieceOk(slab, k, 0, out var why)) g.SetWall(slab, k, 0); else { refusedWalls++; whyW = why; } }
             yield return Seconds(1f);
             Check(refusedWalls == 0, $"3: the 5 x 5 box closes on the slope: {ring.Count(k => g.PieceAt(slab, k, 0))} of 16 walls ({whyW})");
+            // the trace (Lead 12-24): at which height over his feet a ray still meets the wall, by moving the low ray for a moment (the set height is put back at once), and what he gets inside the box
+            void Trace(int wayN, Vector3 from, Vector3 dirN, string box)
+            {
+                var sn = O.Snow; var ft = sn.Settings.felt; float low0 = ft.bodyRayLowM; string tag = $"LOOPC WALLS trace, box {box} ({slab.Walls.Count(w => w && w.Blocking)} of 16 walls), wind {wayN}";
+                string Scan(Vector3 at) { string z = ""; foreach (float h in new[] { 0.15f, 0.25f, 0.35f, 0.4f, 0.45f, 0.48f, 0.5f, 0.52f, 0.55f, 0.6f }) { ft.bodyRayLowM = h; z += $" {h:0.00}:{sn.ShelterAt(at, 1f):0.00}"; } ft.bodyRayLowM = low0; return z; }
+                foreach (float m in new[] { 0.6f, 0.8f, 1f, 1.25f, 1.5f }) { var q = from + dirN * m; q.y = Gy(q); var bw = g.PieceAt(slab, new Vector2Int(0, 4), 0); Debug.Log($"{tag}, {m:0.00} m behind{(wayN == 1 && bw ? $", the wall's top {bw.Top.y - q.y:0.00} m over his snow" : "")}: body with the low ray at (m):{Scan(q)}; fire {sn.FireShelterAt(q):0.00}"); }
+                string ins = ""; foreach (var kI in new[] { new Vector2Int(0, 0), new Vector2Int(-1, 0), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(0, 1) }) { var q = g.CellWorld(slab, mid + kI); q.y = Gy(q); float b1 = sn.ShelterAt(q, 1f), f1 = sn.FireShelterAt(q); ft.bodyRayLowM = 0.35f; float b35 = sn.ShelterAt(q, 1f); ft.bodyRayLowM = low0; var keep = new List<Collider>(sn.ExtraWalls); sn.ExtraWalls.Clear(); ins += $" {kI}: body {sn.ShelterAt(q, 1f):0.00} -> {b1:0.00} (ray at 0.35: {b35:0.00}), fire {sn.FireShelterAt(q):0.00} -> {f1:0.00};"; sn.ExtraWalls.AddRange(keep); }
+                Debug.Log($"{tag}, INSIDE on the snow, cell from the middle (no wall -> wall):{ins}");
+            }
+            // the first box, on snow nobody has touched yet: the wind up the slope, then as it was
+            { float wasT = O.Snow.WindDeg; O.Snow.WindDeg = Mathf.Repeat(Quaternion.LookRotation(-up).eulerAngles.y + 180f, 360f); yield return Seconds(1f); var tw = O.Snow.WindToward; Trace(1, g.CellWorld(slab, new Vector2Int(0, 4)), new Vector3(tw.x, 0f, tw.y).normalized, $"1 begun {(wallsUphill ? "UPHILL" : "DOWNHILL")}, untouched snow"); O.Snow.WindDeg = wasT; yield return Seconds(0.3f); }
             float gapMost = 0f, stepMost = 0f, footMost = 0f, legMost = 0f; int joints = 0, steps = 0;
             foreach (var w in slab.Walls)
             {
@@ -266,9 +277,9 @@ namespace GE.Survival.Loop.EditorTools
             foreach (var (way, kA, kB) in new[] { ("uphill", first, first + new Vector2Int(0, 4)), ("downhill", first + new Vector2Int(0, 4), first), ("across", first + new Vector2Int(-2, 2), first + new Vector2Int(2, 2)), ("corner to corner, up", first + new Vector2Int(-2, 0), first + new Vector2Int(2, 4)) })
             {
                 var a0 = g.CellWorld(slab, kA); var f0 = g.FloorAt(slab, kA, 1); a0.y = (f0 ? f0.TopY : Gy(a0)) + 0.1f; var b0 = g.CellWorld(slab, kB); var f1 = g.FloorAt(slab, kB, 1); b0.y = f1 ? f1.TopY : Gy(b0); pl.Teleport(a0, 0f); yield return Frames(20);
-                pl.Teleport(a0, 0f); cam.ResetView(Quaternion.LookRotation(new Vector3(b0.x - a0.x, 0f, b0.z - a0.z)).eulerAngles.y); yield return Frames(10); GateInput.Hold(Key.W, true); float t9 = Time.time, best9 = 99f; while (Time.time - t9 < 10f && best9 > 0.5f) { KeepHim(); var q9 = pl.transform.position; best9 = Mathf.Min(best9, Vector2.Distance(new Vector2(q9.x, q9.z), new Vector2(b0.x, b0.z))); yield return null; }
+                pl.Teleport(a0, 0f); cam.ResetView(Quaternion.LookRotation(new Vector3(b0.x - a0.x, 0f, b0.z - a0.z)).eulerAngles.y); yield return Frames(10); GateInput.Hold(Key.W, true); float t9 = Time.time, best9 = 99f; while (Time.time - t9 < 10f && best9 > 0.25f) { KeepHim(); var q9 = pl.transform.position; best9 = Mathf.Min(best9, Vector2.Distance(new Vector2(q9.x, q9.z), new Vector2(b0.x, b0.z))); yield return null; }
                 float took = Time.time - t9, off9 = pl.transform.position.y - b0.y; GateInput.Hold(Key.W, false);
-                Check(best9 <= 0.5f && Mathf.Abs(off9) < 0.35f, $"4: WALLS-STEP-1: W only over the floors, {way}: {(best9 <= 0.5f ? "he gets there" : $"he stops {best9:0.0} m short")} in {took:0.0} s, {off9:+0.00;-0.00} m from that floor's top"); yield return Frames(5);
+                Check(best9 <= 0.25f && Mathf.Abs(off9) < 0.2f, $"4: WALLS-STEP-1: W only over the floors, {way}: {(best9 <= 0.25f ? "he gets to the middle of the last floor" : $"he stops {best9:0.0} m short")} in {took:0.0} s, {off9:+0.00;-0.00} m from that floor's top"); yield return Frames(5);
             }
             var side = Vector3.Cross(Vector3.up, up); Shot(pic + "slope_box", spot + side * 9f + Vector3.up * 2.2f, spot + Vector3.up * 0.7f, $"WALLS-CW-1: the 5 x 5 box with its floor and stair on a {deg:0} degree slope, from the side"); cam.enabled = true;
             Shot(pic + "slope_box_downhill", spot - up * 9f + side * 3f + Vector3.up * 1.7f, spot + Vector3.up * 0.7f, "WALLS-CW-1: the same box from downhill: the feet"); cam.enabled = true; yield return Frames(4);
@@ -317,7 +328,7 @@ namespace GE.Survival.Loop.EditorTools
 
             // ===== 5b. the same box begun at its uphill side: every top at one height =====
             void Bare() { foreach (var w in slab.Walls.ToList()) if (w) Object.DestroyImmediate(w.gameObject); slab.Walls.Clear(); foreach (var f in slab.Floors.ToList()) if (f) Object.DestroyImmediate(f.gameObject); slab.Floors.Clear(); }
-            Bare(); yield return Seconds(1f);
+            Bare(); pl.Place(stand, 0f); yield return Seconds(1f);
             foreach (var k in ring.OrderByDescending(k => Vector3.Dot(g.CellWorld(slab, k) - spot, up))) { if (g.PieceOk(slab, k, 0, out var whyU)) g.SetWall(slab, k, 0); else Debug.Log($"LOOPC WALLS begun uphill, cell {k} refused: {whyU}"); }
             yield return Seconds(1f);
             { float lo = 1e9f, hi = -1e9f, leg = 0f; int n = 0; foreach (var w in slab.Walls) if (w && w.Blocking) { n++; lo = Mathf.Min(lo, w.transform.position.y); hi = Mathf.Max(hi, w.transform.position.y); leg = Mathf.Max(leg, w.LegM); }
@@ -343,6 +354,7 @@ namespace GE.Survival.Loop.EditorTools
                         if (body < body0 - 0.001f || fire < fire0 - 0.001f) less = true; if (m == 1f && body > body0 + 0.25f && fire > fire0 + 0.25f) much = true; if (fire > fireF + 0.005f || body > bodyF + 0.005f) feetTell = true;
                     }
                     { var bw = g.PieceAt(slab, new Vector2Int(0, 4), 0); var p1 = behind + way; if (way3 == 1 && bw) Debug.Log($"LOOPC WALLS above the box: 1 m behind the wall its top stands {bw.Top.y - Gy(p1):0.00} m over the snow he stands on"); }
+                    Trace(way3, behind, way, "2 begun UPHILL");
                     Debug.Log($"LOOPC WALLS wind {(way3 == 0 ? "down the slope, he is below the box" : way3 == 1 ? "up the slope, he is above the box" : "across the slope, he is beside the box")} (the share of the wind stopped, no wall -> wall):{line}");
                     Check(!less, $"5c: wind {way3}: the walls never stop less of it than the bare slope does"); if (way3 == 0) Check(feetTell, "5c: below the box the feet stop some of it themselves"); else Check(much, $"5c: wind {way3}: 1 m behind the wall it stops a quarter more, for his body and for a fire");
                 }

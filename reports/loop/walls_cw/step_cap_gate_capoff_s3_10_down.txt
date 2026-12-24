@@ -1,0 +1,71 @@
+Gate lines from the log Logs/w2_3_10.log (WallsWorldGate). Cap OFF. Seed 3, 10 degrees, begun downhill. Older run.
+LOOPC ok: 0: the crash world is up with the one player and the grid (1 s, seed 3)
+LOOPC ok: 0: the land rules are on and nothing is given (0 sticks, 0 stones)
+LOOPC ok: 1: at the crash 77 cells lie in a hull part or a rock, 77 refused (edge_rock: a rock, a tree or a wreck stands there)
+LOOPC ok: 1: of the 3730 other cells not too steep, 3476 take a wall
+LOOPC WALLS drifts: 219 cells read a solid drift as their ground, 208 of them take a wall
+LOOPC ok: 2: the slope: 10.1 degrees over 10 m, 34 m from the sleeper's place, 0.35 m of snow (seed 3)
+LOOPC WALLS the clock: 13.0
+LOOPC ok: 3: the real B key holds the wood wall at once, no slab (Wall: 'build: WOOD WALL (3 sticks, you have 30)   left mouse: set   right mouse: take back   B: next piece')
+LOOPC ok: 3: B did not also start the old post wall
+LOOPC still walls_cw/s3_10deg_first_ghost: WALLS-CW-2: his view: B, and the first wall's ghost, no slab
+LOOPC ok: 3: the first wall by the real aim and left mouse starts the grid: 1 grid, 3 sticks (3), no stone ('' 'a wood wall piece set: alone (27 sticks left)')
+LOOPC WALLS the TEST sets the step cap to 0.00 m
+LOOPC WALLS grid: 49 of 49 cells flat by the old rule, 49 by the land rule; its rows run 7 deg off the slope
+LOOPC ok: 3: the build mode stays on after the first piece (Wall)
+LOOPC ok: 3: the second wall joins it by the real aim, B not pressed again: set, end, 3 sticks (3)
+LOOPC ok: 3: a wall 6 m along joins the same rows: cell (6, 0), 1 grid, 95 cells now
+LOOPC ok: 3: right mouse takes it back, 3 sticks (3)
+LOOPC ok: 3: a wall 23 m off starts its own grid: 2 grids ('' 'a wood wall piece set: alone (21 sticks left)')
+LOOPC ok: 3: its only wall taken back, that grid is gone and the next wall starts a new one (2 grids)
+LOOPC WALLS the box that gets the floor, the stair and the attack is begun DOWNHILL
+LOOPC ok: 3: the 5 x 5 box closes on the slope: 16 of 16 walls ()
+LOOPC ok: 3: no piece's foot ends over the firm ground (the worst +0.00 m; the longest foot 0.52 m, the most over the snow 0.01 m)
+LOOPC WALLS tops: 12 of 16 joints level, the biggest step 0.41 m
+LOOPC ok: 3: WALLS-STEP-1: no step between two walls over the cap: the biggest 0.41 m (0.00 at most)
+LOOPC STEP walls: the biggest step 0.41 m, the longest foot in sight 0.01 m, the deepest in the snow 0.23 m, the lowest wall top 0.64 m over the snow at its middle
+LOOPC still walls_cw/s3_10deg_begun_downhill: WALLS-CW-2: the box begun DOWNHILL, from his eye height, 7 m off
+LOOPC still walls_cw/s3_10deg_begun_downhill_side: WALLS-CW-2: the box begun DOWNHILL, from his eye height, 7 m off, from its side
+LOOPC ok: 4: a floor on the wall by the real aim and left mouse: set, 2 sticks (2)
+LOOPC ok: 4: the floor across the box: 25 of 25 units ()
+LOOPC ok: 4: a stair by the real aim and left mouse: set, 3 sticks (3)
+LOOPC WALLS the stair: its bottom +0.36 m from the snow where he stands, his feet -0.16 m, 4 steps
+LOOPC     up the stair: -1.66 m off the floor, 4.0 m from its middle
+LOOPC     up the stair: -1.48 m off the floor, 2.7 m from its middle
+LOOPC     up the stair: -0.51 m off the floor, 1.3 m from its middle
+LOOPC ok: 4: he walks up the stair with W only onto the floor (-0.11 m off it)
+LOOPC ok: 4: WALLS-STEP-1: no step between two floors over the cap: the biggest 0.41 m over 40 joints
+LOOPC NOT: 4: WALLS-STEP-1: W only over the floors, uphill: he stops 0.9 m short in 10.0 s, -0.37 m from that floor's top
+LOOPC ok: 4: WALLS-STEP-1: W only over the floors, downhill: he gets there in 2.0 s, +0.04 m from that floor's top
+LOOPC ok: 4: WALLS-STEP-1: W only over the floors, across: he gets there in 2.3 s, +0.04 m from that floor's top
+LOOPC NOT: 4: WALLS-STEP-1: W only over the floors, corner to corner, up: he stops 1.1 m short in 10.0 s, -0.37 m from that floor's top
+LOOPC still walls_cw/s3_10deg_slope_box: WALLS-CW-1: the 5 x 5 box with its floor and stair on a 10 degree slope, from the side
+LOOPC still walls_cw/s3_10deg_slope_box_downhill: WALLS-CW-1: the same box from downhill: the feet
+LOOPC ok: 4: the snow round the downhill wall taken away: 0.08 to 0.36 m of foot in sight, the gap under it -0.05 m
+LOOPC still walls_cw/s3_10deg_snow_gone: the TEST took the snow away here: the wall's feet stand on the ground
+LOOPC WALLS he stands on the box, +0.03 m over the snow under him
+LOOPC still walls_cw/s3_10deg_machines: 16 machines at the box, 12 s in; the crash patrol is OFF for this test
+LOOPC ok: 5: 16 machines came up the slope to the box (the nearest 0.3 m from its middle)
+LOOPC ok: 5: they gnaw it: the first wall broke after 17 s, 4 of 17 pieces down in 37 s
+LOOPC ok: 5: nobody bit him through a whole box (the first bite at 22 s, -1 = none)
+LOOPC ok: 5: none sank under the snow top (the lowest -0.12 m)
+LOOPC ok: 5: the crumble: 21 units fell, 4 stand round the one wall left (standing), 0 of them out of its reach
+LOOPC still walls_cw/s3_10deg_begun_uphill: WALLS-CW-2: the same box begun UPHILL, from his eye height, 7 m off
+LOOPC still walls_cw/s3_10deg_begun_uphill_side: WALLS-CW-2: the same box begun UPHILL, from his eye height, 7 m off, from its side
+LOOPC ok: 5b: begun uphill, the box is level: 16 of 16 walls, 0.00 m between the highest and the lowest, 1.10 m of foot in sight downhill
+LOOPC still walls_cw/s3_10deg_slope_box_level: WALLS-CW-1: the same box begun at its uphill side: level
+LOOPC WALLS wind down the slope, he is below the box (the share of the wind stopped, no wall -> wall):  1 m: body 0.80 -> 0.98 (no feet 0.98), fire 0.89 -> 0.98 (no feet 0.89);  2 m: body 0.81 -> 0.96 (no feet 0.96), fire 0.89 -> 0.96 (no feet 0.89);  3 m: body 0.79 -> 0.90 (no feet 0.90), fire 0.88 -> 0.92 (no feet 0.88);  5 m: body 0.77 -> 0.83 (no feet 0.77), fire 0.87 -> 0.88 (no feet 0.87);
+LOOPC ok: 5c: wind 0: the walls never stop less of it than the bare slope does
+LOOPC ok: 5c: below the box the feet stop some of it themselves
+LOOPC WALLS above the box: 1 m behind the wall its top stands 0.69 m over the snow he stands on
+LOOPC WALLS wind up the slope, he is above the box (the share of the wind stopped, no wall -> wall):  1 m: body 0.00 -> 0.59 (no feet 0.59), fire 0.00 -> 0.98 (no feet 0.98);  2 m: body 0.00 -> 0.11 (no feet 0.11), fire 0.00 -> 0.57 (no feet 0.57);  3 m: body 0.00 -> 0.00 (no feet 0.00), fire 0.00 -> 0.21 (no feet 0.21);  5 m: body 0.00 -> 0.00 (no feet 0.00), fire 0.00 -> 0.00 (no feet 0.00);
+LOOPC ok: 5c: wind 1: the walls never stop less of it than the bare slope does
+LOOPC ok: 5c: wind 1: 1 m behind the wall it stops a quarter more, for his body and for a fire
+LOOPC WALLS wind across the slope, he is beside the box (the share of the wind stopped, no wall -> wall):  1 m: body 0.24 -> 0.74 (no feet 0.74), fire 0.31 -> 0.98 (no feet 0.98);  2 m: body 0.24 -> 0.61 (no feet 0.61), fire 0.30 -> 0.96 (no feet 0.96);  3 m: body 0.23 -> 0.48 (no feet 0.48), fire 0.30 -> 0.73 (no feet 0.73);  5 m: body 0.23 -> 0.47 (no feet 0.47), fire 0.30 -> 0.70 (no feet 0.70);
+LOOPC ok: 5c: wind 2: the walls never stop less of it than the bare slope does
+LOOPC ok: 5c: wind 2: 1 m behind the wall it stops a quarter more, for his body and for a fire
+LOOPC ok: 6: a wall breaker breaks the row on the slope: 1 of 5 pieces after 5 s
+LOOPC errors logged: 0
+LOOPC FAIL 4: WALLS-STEP-1: W only over the floors, uphill: he stops 0.9 m short in 10.0 s, -0.37 m from that floor's top
+LOOPC FAIL 4: WALLS-STEP-1: W only over the floors, corner to corner, up: he stops 1.1 m short in 10.0 s, -0.37 m from that floor's top
+LOOPC GATE FAILED
