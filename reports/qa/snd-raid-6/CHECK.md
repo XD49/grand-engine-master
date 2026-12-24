@@ -1,3 +1,30 @@
+# Check: SND-RAID-6, the short pulse and the short siren (second look)
+
+**PASS WITH NOTES.** All three faults are put right. Note 1 is a wrong line for the Coder, and I passed it myself the first time.
+
+Checked at `5c1049be0`: the page, all six wavs measured, the spectrograms, and the code on `survival/sleeper-1` (`e8fe272f2`). Newest park note: add 189.
+
+1. **The carried core makes no beat in his play.** The page says the gaps go from 6 to 20 s when he carries the core. That is the old raid. His Play button starts the sleeper world with the Watcher's raid on (`CwPlainPlay.cs:26`, `SleeperStart.cs:24`, `raidAtSleepers` in `WatchGazeSettings.cs:46`). Then "a pulled or dropped core is silent: no beat" (`SwarmSleeper.cs:49` to `51`, `55`, `240`). So the beats stop when he takes the core. My first check said the 6 to 20 s was right "in the code too". That was true only for the old raid.
+2. **The drawn-in first beat delays more than the sound.** The same beat calls the Watcher's gaze (`GazeCalls.cs`, `OnSleeperBeat`). If the whole beat waits 2.12 s, the gaze and the raid come later too. The page asks the Lead about the first wave only.
+
+**Holds up:**
+- `ending`: gaps 9.2, 7.1 and 5.4 s, the boom 2.4 s after the last blow, and no siren on that beat.
+- `after_every` and `after_second`: 10.0 s of quiet, then five beats 3.5 s apart, with sirens as named and 2.6 s after the blow.
+- `change`: long, then short 12.0 s later.
+- The quiet, the 3.5 s and the drop of a waiting siren fit the code.
+- The two short sounds are unchanged since the first look.
+- The new fault is real. `core_blast_boom.wav` in the game starts and ends at 0.139. Its loudest 0.4 s is 4.0 dB under the pulse, and 6.8 dB under without the part below 250 Hz.
+- The second boom (`core_blast_boom_alt`, behind Alt+T) has clean ends, but it is quieter still: 5.2 dB under the pulse.
+
+**For the Lead:**
+- Whether the first beat waits 2.12 s or starts at the blow is your call.
+- A repair of the boom is not ordered yet.
+- A siren on every beat or every second one is question 2 for the director.
+
+**Not proved:** nobody has listened. No beats were timed in a running game.
+
+## Older check
+
 # Check: SND-RAID-6, the short pulse and the short siren
 
 **SEND BACK, for one clip and the numbers behind it.** The two short sounds are as the page says. But the clip `fast` is not at the speed of the game he plays.
