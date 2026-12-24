@@ -58,7 +58,7 @@ All 120 places are in [table.md](table.md).
 - **The right side has little to spare.** With a full pack he needs 7.2 cm. If the pond edge becomes 6 cm, as SYS-ENV-1 plans, the right side may no longer carry him. I did not count that.
 - **What I do not know:** if ice and open water look different enough. In the game the water is a flat blue-grey stand-in, and the ice is drawn as ground with snow. Fog, dusk and falling snow are not in my count. I found no picture from the game taken at this bank.
 
-**My proposal, for the Lead to decide:** ask QA for one picture from the game at scene (14, 20), looking north. That is 150 m along the straight line. If the water does not stand out there, he needs a sign on the bank.
+**My proposal, for the Lead to decide:** ask QA for one picture from the game at scene (16, 20), looking north. That is 150 m along the straight line. If the water does not stand out there, he needs a sign on the bank.
 
 ## Maps
 

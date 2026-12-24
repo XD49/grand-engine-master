@@ -263,4 +263,4 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - New list: reports/level/ld-sleeper-list-3/crash_and_sleepers_game_40_v3.txt (game land, new crash places; '#' lines are skipped by the game). Replaces the sleeper places of LD-CRASH-PLACE-1.
 - Rules now: dry way at most 50 m longer (8 m from open water, ice 7.2 cm or more); place 1's straight line clear of open water; the game takes easy places first, so an easy place must not stand behind a place 1 that is not easy. Seed 1 never moves.
 - LD-PLAY-MAP-3: the Checker's five notes are worked in (dry_far.py holds the far and beat check).
-- Open with the Lead: a game picture at the bank of seed 1, scene (14, 20) looking north; 12 far places to leave out.
+- Open with the Lead: a game picture at the bank of seed 1, scene (16, 20) looking north; 12 far places to leave out.
