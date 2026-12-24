@@ -1,3 +1,20 @@
+# Check: SND-RAID-5, the repairs
+
+**PASS.** All three notes are answered, and the page can go to the director.
+
+Checked at `f068dedca`: the page's changes, and the three `whole` clips measured against the pulse and siren files.
+
+- **The distance question** is now about the `whole` clips only, and says why.
+- **The Coder's times are right:** the blow at 2.1 s, the siren 4.7 s after the pulse file starts. I measure the siren at 0.43 of the pulse's volume; the page says 0.42. Nobody will hear that.
+- **Sirens A and C have their own whole moment.** In all three clips the pulse, the start and the siren's level are the same, so he compares only the sirens.
+- No sound file in the repo changed.
+
+**For the Lead:** the card needs the two new clips and the new wording of question 2. I did not open the board.
+
+**Not proved:** nobody has listened.
+
+## Older check
+
 # Check: SND-RAID-5, the siren higher and far away
 
 **PASS WITH NOTES.** The director's answer is followed, and the measured claims hold. The notes are two lines for the page; they do not stop the card.
