@@ -1,4 +1,19 @@
-# Check: ART-SLEEPER-ICE-1, the thaw in four models and the far version
+# Check: ART-SLEEPER-ICE-1, second read
+
+**PASS.** All four notes are answered at `e9f1f5a72`.
+
+- Con 5 now names the code line, and the sheet says "core in sight, he cannot take it yet".
+- Con 2 gives the sides on which the far version fails at 100 m.
+- Con 8 gives the size of the drift, 10.2 x 7.5 m.
+- Con 6 already says that climbing by hand is not tested.
+
+**Still for the Lead:** may the core be seen from the second stage, and who writes the lines for the model swap? If it may not, stages 2 to 4 are made again.
+
+---
+
+## Older check
+
+### Check: ART-SLEEPER-ICE-1, the thaw in four models and the far version
 
 **PASS WITH NOTES.** Every number I measured again is the same. One question on the page already has an answer in the code, and it goes against the look.
 
