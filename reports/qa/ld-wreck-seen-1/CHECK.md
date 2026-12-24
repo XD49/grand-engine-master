@@ -1,4 +1,28 @@
-# Check: LD-WRECK-SEEN-1 version 2, how he finds the small wreck
+# Check: LD-WRECK-SEEN-1 version 3, how he finds the small wreck
+
+**PASS WITH NOTES.** The trail is gone and the changed trip is named, so the two reasons for sending it back are solved. The pictures now say something that is not true.
+
+Checked at `f7c168947`: the page, `three_ways.png`, `view_from_pilot.png`, `wreck_places.json` and the script change. I counted the 40 worlds again from the file. I did not run the land or Unity.
+
+1. **Two pictures say "true size on a 1080-line screen", and that is wrong with the game's camera.** `view_from_pilot.png` also gives the hull 19 and 10 lines. With 70 degrees it is 15 and 8. The page says that the pictures use 60 degrees, but the pictures do not. The director has asked that a still says itself what is not as in the game.
+2. **Seed 2 is only just "in sight".** The hull is 15.5 lines tall there, and the limit is 15. The page calls it in sight against the sky, and warns only for seeds 1 and 3.
+3. **One old number is left.** Under way A the page needs "3, 5 and 2" pieces for today's wreck place. In the new data no chain of pieces works on seed 3. This way is only a record now.
+4. **The question about two days is already answered.** The Lead: the first trip need not take two days (`park-12-12-early`, add 115). The page still asks it, and so does LD-TRIP-UP-3.
+5. **The data file gives 27 seeds home within 20 minutes, the page 25.** The page's 25 is from LD-TRIP-UP-3. Say in the file or on the page which one counts.
+
+**Holds up:**
+- He sees the wreck from the pilot at once on 4 seeds (2, 7, 12 and 23), and within 150 m on 17. With today's place it is none and 3.
+- All 40 places are the same as in version 2.
+- The walks: 5.05 against 8.65 minutes from the pilot, 8.0 against 6.3 from the crash.
+- The ways of 445, 241 and 430 m, and the wreck in sight after 182, 0 and 187 m.
+
+**Not proved:** the fog, "he notices it", and trees or snowfall in the way. The page says so.
+
+---
+
+## Older check
+
+### Check: LD-WRECK-SEEN-1 version 2, how he finds the small wreck
 
 **SEND BACK.** The counts are right, but the pick goes against two answers of 24 December, and the page names neither.
 

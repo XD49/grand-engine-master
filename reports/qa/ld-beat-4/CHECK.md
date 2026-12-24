@@ -1,4 +1,24 @@
-# Check: LD-BEAT-4, how many interesting things are needed
+# Check: LD-BEAT-4 version 2, how many interesting things are needed
+
+**PASS.** All six notes are worked in, and the new numbers agree with the new data.
+
+Checked at `6d16efea0`: the page, the picture, `count.json`, `kinds.json`, `land.json` and the script change. I worked out every table again from the data. I did not run the land again for this version, and I did not run Unity.
+
+**One small point:** the picture still says "1 in 5 is tall or lit". The page says that tall alone does not work, and that K19 and K20 would need a glow. If the picture goes out alone, that line must go with it.
+
+**Holds up:**
+- 34 per square km with no light and 29 with 1 in 5 lit, both for things 3 m high. The other rows, the front half, the walks, the repeats and the stretches agree too.
+- The longest single stretch near 65% is 27 minutes, on seed 3.
+- The whole-land numbers now rest on a file.
+- The numbers for Art's real sizes, 34 and 39, are the ones from my count.
+
+**Still open, and the page says so:** all round him or only in front, who carries the light, and the cost of 1,400 to 1,650 things. Nothing was tried in the game.
+
+---
+
+## Older check
+
+### Check: LD-BEAT-4, how many interesting things are needed
 
 **PASS WITH NOTES.** The tables are right and answer the director's question. But "about 28 per square km" holds only if 1 in 5 things is lit and the rest are 3 m high.
 
