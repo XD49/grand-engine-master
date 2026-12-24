@@ -74,7 +74,7 @@ From full warmth, no fire, no shelter. **First number: his warmth is empty. Seco
 | 50 m | 1.7 / 2.5 | 2.5 / 3.4 | 1.1 / 1.8 | 1.5 / 2.3 | 0.6 / 0.9 | 0.6 / 1.0 |
 | 100 m | 1.3 / 1.9 | 2.0 / 2.7 | 0.9 / 1.5 | 1.2 / 1.9 | 0.5 / 0.8 | 0.5 / 0.9 |
 
-**At night there is no "up".** Even in the suit he comes back only from 40 m at 19:00, 25 m at 21:00 and 10 m at midnight.
+**At night there is no "up".** With one minute there, as in the day numbers, he comes back in the suit from 25 m at 19:00, 10 m at 21:00 and from nowhere at midnight. If he turns at once: 40, 25 and 10 m.
 
 ## How high he can go and come back, by day
 
@@ -88,6 +88,18 @@ One minute there, some warmth left. In brackets: the same on a windy day.
 
 If he spends health too, made clothes just live to 65 m and the suit to 150 m, at 1 in 4 on a calm day.
 
+**If the last part is a cliff he climbs by hand:** it changes little. I counted 10 to 30 m of wall at the end of the 1 in 4 way, up and down.
+
+| He climbs at | Made clothes | Suit |
+|---|---|---|
+| 0.25 m/s | 45 m | 105 to 115 m |
+| 0.5 m/s | 50 m | 125 m |
+| 1 m/s | 55 to 60 m | 130 to 135 m |
+
+- **The three speeds are guesses.** I did not find his climbing speed written down in the game's settings.
+- Not counted: rests on a shelf, stamina, and a wall that keeps the wind off him.
+- **For a slow climber the bands below move down by 5 to 20 m.** So loot on a cliff is safest at 80 to 100 m.
+
 ## My pick for placing loot
 
 For a slope of about 1 in 4, from his last warm place near the crash.
@@ -98,7 +110,7 @@ For a slope of about 1 in 4, from his last warm place near the crash.
 | **25 to 45 m** | Made clothes | A reason to make clothes. **The suit itself** |
 | 50 to 75 m | The suit. Made clothes with luck and lost health | Nothing he must have. A good place for a bold player's bonus |
 | **80 to 110 m** | **The suit only** | The better finds |
-| **Above 125 m** | Nobody without a fire on the way | The best finds, with a sheltered place for a fire on the way up |
+| **Above 125 m** | Nobody without a fire on the way | The best finds. He must build his own fire on the way. The land places nothing for it |
 
 - **On a steep way the suit's band starts at 100 m.** On a gentle one it ends at 100 m.
 - **A cliff may stand anywhere.** Nothing here needs to know where an edge is.
@@ -112,10 +124,11 @@ For a slope of about 1 in 4, from his last warm place near the crash.
 - **His speed:** 2.18 m/s, his walk on firm ground. Deep snow is slower, and then every height is lower.
 - **The suit's +9** is from SYS-WRECK-2 and not decided.
 - **The windy day of 2 m/s.** In the game the day wind is always 1.2.
+- **How fast he climbs by hand.**
 - **Not counted:** the bad mornings of SYS-WRECK-4, and the way on the Level Designer's new land.
 
-**For the game as it is today,** without the two rules, the minutes are in `sums_out.txt`. The new sums are in `curve.py`, `curve2.py` and `curve3.py`, each with its `_out.txt`.
+**For the game as it is today,** without the two rules, the minutes are in `sums_out.txt`. The new sums are in `curve.py`, `curve2.py`, `curve3.py` and `hands.py`, each with its `_out.txt`.
 
-**For the Lead:** SYS-WRECK-4 and 5 count with the cliff edge. With this curve their rule for the wind is replaced. I have not rewritten them, as you asked.
+**For the Lead:** SYS-WRECK-4, SYS-WRECK-5 and LD-ABOVE-2 count with the wind of the cliff edge. With this curve that rule is replaced. I have not rewritten them, as you asked.
 
-**One question for the director:** may the place that needs the suit stand 80 to 110 m above the crash? My pick: yes. The other choice is a curve twice as steep or more, with the place at 70 m. It saves only 10 m of height, and the wind changes almost at once again, as at the old edge.
+**One question for the director:** may the place that needs the suit stand 80 to 110 m above the crash, with a wind that grows up to 50 m and then stays the same? My pick: yes. If it grew on and on, the suit would fail too, at about 75 m on a windy day. The other choice is a curve twice as steep or more, with the place at 70 m. It saves only 10 m of height, and the wind changes almost at once again, as at the old edge.

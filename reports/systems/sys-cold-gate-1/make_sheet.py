@@ -20,7 +20,7 @@ for h,n,c in ((25,"Coat: 25 m",(196,96,60)),(50,"Made clothes: 50 m",(150,104,20
     L([(60,hy(h)),(X(h),hy(h))],3,c); E(X(h)-10,hy(h)-24,X(h)+10,hy(h)-4,c); T(62,hy(h)-42,n,29,BLK,True)
 T(62,hy(155),"Higher: only with a fire on the way",27,BLK,True)
 R(60,hy(0)-30,150,hy(0)-2,(92,100,108),12); T(160,hy(0)-36,"Crash",25,BLK,True)
-y=top+HH+14; y=P(40,y,"A steeper way takes him higher: 35, 60 and 145 m at 1 in 2. A gentle one lower: 20, 40 and 100 m at 1 in 10.",26,1000,DIM)+36
+y=top+HH+14; y=P(40,y,"A steeper way takes him higher: 35, 60 and 145 m at 1 in 2. A gentle one lower: 20, 40 and 100 m at 1 in 10. A last cliff climbed by hand changes it by 20 m at most. His climbing speed is a guess.",26,1000,DIM)+36
 H1("How long his warmth lasts"); y=P(40,y,"Minutes, on a calm day, no fire. After that he loses health and dies.",27,1000,DIM)+12
 cols=(300,540,800)
 for x,t in zip(cols,("Coat","Made","Suit")): T(x,y,t,27,DIM,True)
@@ -29,10 +29,10 @@ for h,*v in ((0,"5.3","until dark","until dark"),(20,"3.8","13","until dark"),(3
     R(30,y,1050,y+50,TILE); T(56,y+8,f"{h} m",28,INK,True)
     for x,t in zip(cols,v): T(x,y+8,t,28,GRN if t=="until dark" or float(t)>=5 else WARM if float(t)>=2 else RED,True)
     y+=57
-y+=30; H1("Night"); y=P(40,y,"Even in the suit there is no way up at night. He comes back from 40 m at 19:00, 25 m at 21:00 and 10 m at midnight.",28,1000,INK)+36
+y+=30; H1("Night"); y=P(40,y,"Even in the suit there is no way up at night. With one minute there he comes back from 25 m at 19:00, 10 m at 21:00 and nowhere at midnight.",28,1000,INK)+36
 H1("Where loot could go"); y=P(40,y,"Slope about 1 in 4, from a warm place near the crash.",27,1000,DIM)+12
-for a,b,c in (("0 to 20 m","Common finds. Anyone.",GRN),("25 to 45 m","For made clothes. The suit lies here.",WARM),("50 to 75 m","Only a bonus for the bold.",GREY),("80 to 110 m","Better finds. The suit only.",COLD),("Above 125 m","The best. Needs a fire on the way.",RED)):
+for a,b,c in (("0 to 20 m","Common finds. Anyone.",GRN),("25 to 45 m","For made clothes. The suit lies here.",WARM),("50 to 75 m","Only a bonus for the bold.",GREY),("80 to 110 m","Better finds. The suit only.",COLD),("Above 125 m","The best. He builds a fire on the way.",RED)):
     R(30,y,1050,y+62,TILE); R(30,y,40,y+62,c,0); T(62,y+12,a,30,INK,True); T(330,y+13,b,28,DIM); y+=70
-y+=36; H1("To decide"); y=P(40,y,"May the place that needs the suit stand 80 to 110 m above the crash?",29,1000,INK,True)+4; y=P(74,y,"My pick: yes. Other choice: a curve twice as steep and the place at 70 m. That is nearly the old sudden edge again.",28,940,WARM)
+y+=36; H1("To decide"); y=P(40,y,"May the place that needs the suit stand 80 to 110 m up? The wind grows up to 50 m, then stays the same.",29,1000,INK,True)+4; y=P(74,y,"My pick: yes. Other choice: a curve twice as steep and the place at 70 m. That is nearly the old sudden edge again.",28,940,WARM)
 y+=10; y=P(40,y,"Guesses: the curve, straight ways, the slope, one minute at the top, full warmth at the start, the suit's +9.",26,1000,DIM)
 im=im.crop((0,0,im.width,int(y+26)*S)).resize((1080,int(y+26)),Image.LANCZOS); im.save("SYS-COLD-GATE-1_sheet.png")

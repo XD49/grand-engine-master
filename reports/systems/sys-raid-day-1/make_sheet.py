@@ -44,7 +44,7 @@ R(xc-46,gy-52,xc+46,gy-4,(140,104,70),0); G([(xc-56,gy-52),(xc,gy-92),(xc+56,gy-
 R(xh-60,gy-44,xh+60,gy-4,(92,100,108),20)
 for x,t in ((xs,"Sleeper"),(xc,"His camp, lit"),(xh,"Crash")): w=d.textlength(t,font=f(28,True))/S; T(x-w/2,gy+12,t,28,(30,36,42),True)
 T(xs+110,gy-44,"150 to 200 m",27,(30,36,42),True); T(xc+150,gy-44,"tomorrow",27,(30,36,42),True)
-y=m0+286; y=P(40,y,"He runs there with the core and stays the night. Nearer than 150 m the machines still follow him.",27,1000,DIM)+36
+y=m0+286; y=P(40,y,"He runs there with the core and stays the night. Nearer than 150 m the machines still follow him. At 19:00 in the coat, in deep snow, no camp is near enough.",27,1000,DIM)+36
 H1("Night: very hard, with no extra rule")
 y=P(40,y,"The farthest sleeper he can go for and come home safe, in made clothes.",27,1000,DIM)+14
 for a,v in (("Leaves 17:48","225 m"),("Leaves 19:00","150 m"),("Leaves 21:00","50 m"),("22:00 and later","none")):

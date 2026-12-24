@@ -85,7 +85,8 @@ In deep snow the two dusk rows are 200, 225, 275 and 150, 175, 200.
 
 **A changes no number in the game.** It also gives his walls a use.
 - Not nearer than 150 m: inside that the machines still follow him.
-- Two logs burn about 7 minutes in still air. He is back in about 3.5. So the camp fire is still alive.
+- **How far at most: the table above.** At 17:48 there is room in every row, 200 m or more. At 19:00 the room is small: up to 175 m in the coat and 200 m in made clothes, and in deep snow up to 175 m in made clothes. **In the coat, in deep snow, at 19:00 there is no room at all:** 150 is both the nearest and the farthest.
+- Two logs burn about 7 minutes in still air. From the camp and back he is gone 4.5 to 5.3 minutes: the walk there, the fight and the run home. So the camp fire is still alive, but with only about 2 minutes left, and less in wind. If he is slow it is out.
 - Walls that stop 42% of the wind are enough for the night, in the coat too, if he sits close to a fed fire. The coat is then down to 17 warmth.
 - **He cannot stay at the sleeper's own fire.** The machines that lose him go back there.
 
@@ -142,6 +143,7 @@ Now he leaves a warm home, walks out, fights and walks back, all in the dark. **
 - Health comes back as if he is warm.
 - The stand falls when three pieces are broken.
 - He stands where half of the fire's warmth reaches him during the fight.
+- **The suit's +9.** It is my proposal from SYS-WRECK-2, not decided.
 - 0.5 minutes for the fire to catch.
 - His health after the bites is not carried into the cold. So "just lives" is too kind.
 - Flat, low ground. Hills, trees and the real 400 m are not in it.
