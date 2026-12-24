@@ -63,7 +63,7 @@
 
 ## Tests
 
-[test.py](test.py), results in [test_out.txt](test_out.txt): 28 checks, all pass.
+[test.py](test.py), results in [test_out.txt](test_out.txt): 27 checks, all pass.
 
 - 13 results counted again a second way. The cold and the log are stepped through time as the game does it, not by the sheet's formula.
 - Health 20 to 30 gives 3 hits. An empty cell, a number too high and waves out of order all turn red by name.
