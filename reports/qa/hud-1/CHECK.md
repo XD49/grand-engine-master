@@ -1,4 +1,18 @@
-# Check: HUD-1, third look (wind blocks, four answers)
+# Check: HUD-1, fourth look
+
+**PASS.** The small points are done and proved.
+
+Checked at `349f60e4b`: the page, the three night stills and `reports/hud1/strike_times.txt`. No game code changed.
+
+- The three dark night stills now carry "OPEN FAULT: near snow stays pale at night, cause unknown".
+- The page says the cause is not known, and the stills stay off the board.
+- Three runs give the first strike at 0.46 to 0.52 s and the window's end at 2.09 to 2.11 s. The page says the same.
+
+For the Lead: the pale near snow at night is still open and has no owner.
+
+---
+
+## Older check: HUD-1, third look (wind blocks, four answers)
 
 **PASS WITH NOTES.** The wind change and the four answers hold. Keep the three dark night stills off the board: they show broken night snow.
 
