@@ -1,5 +1,16 @@
 # Check: ART-SLEEPER-KNOCKER-1, the Knocker as the first sleeper
 
+**Update at `b66ffdfcd`: PASS.** All five notes to Art are repaired, and I opened the new sheet. It can go to the director.
+
+- The new row shows whole ice from 30 m. C's raised hammer stands over the ice there. A and B are low heaps.
+- Both 30 m rows now name their ice stage. The page says that his fire is lit in them. A first sight without a fire is not drawn.
+- The old size, 5.0 x 4.2 m, is on the page, and the three comparisons with it are right.
+- B's hammer, the arm out of the ground and "Elden Ring cyberpunk" are each named.
+
+**Still open for the Lead:** note 1 below. Today a charger already comes in the first raid.
+
+## Older check
+
 **PASS WITH NOTES.** The sizes and the source hold. One problem outside Art's work decides whether the idea can do its job, and one claim for C is shown on the wrong picture.
 
 Checked at `d66922cb8` (page, sheet, scripts), the code at `923aeb373`. I ran `knocker.py` in Blender.
