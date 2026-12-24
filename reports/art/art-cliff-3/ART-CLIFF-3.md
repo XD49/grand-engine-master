@@ -2,6 +2,7 @@
 
 Page: `ART-CLIFF-3_sheet.png`. For the board: `hill_day_line48_60deg.png` and `hill_night_line48_60deg.png`.
 Models: `ArtSource/Props/CliffKit/v06_top/`.
+**The game files are in ART-CLIFF-4 now.** Correction: the pictures here use a 60 degree view. The game's true view is 70 degrees.
 **Ledge_4b replaces Ledge_6 of ART-CLIFF-2b as the lowest ledge.** The old file stays.
 
 ## Cons and gaps first
@@ -51,6 +52,7 @@ All six share one picture of 2048, at 64 px per metre.
 3. Hide the ends: raise the ground against them, starting about 17 m from the middle of a 48 m line, and closed by about 23 m.
 4. Hide the top: ground at 24 m, starting about 7 m behind the front of row 1, and about 9 m behind it at the hand way and at a ledge in row 3.
 5. Dip that ground about 2 m behind the notch of the hand way.
+   Keep two plain pieces on each side of a hand way in row 1. Ledge_4b can be reached from its cone, or from about 0.9 m of snow.
 6. Do not scale and do not mirror. Use a mesh collider that is not convex.
 
 ## Checked

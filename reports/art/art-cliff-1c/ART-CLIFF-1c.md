@@ -1,6 +1,7 @@
 # ART-CLIFF-1c: two hand ways he can see from far
 
 Page: `ART-CLIFF-1c_sheet.png`. For the board: `far150_wayA_60deg.png` and `far150_wayB_60deg.png`, the whole view from 150 m, not zoomed.
+**Replaced by ART-CLIFF-1d.** Correction: the pictures here use a 60 degree view. The game's true view is 70 degrees, so everything looks smaller there.
 Models: `ArtSource/Props/CliffKit/v05_way/`.
 **These replace Hand_1, Hand_2 and Hand_3 of ART-CLIFF-1b, which the Lead took.** The old files stay.
 
@@ -23,7 +24,7 @@ Models: `ArtSource/Props/CliffKit/v05_way/`.
 - The top line is cut by a notch above the way.
 - **Way A** has broken blocks: uneven widths, some slanting, two missing.
 - **Way B** has long slanting ramps that turn back and forth. It looks different from A from close. At 75 m and more the two look much alike.
-- The view is the game's own 60 degrees now. I found it in `knobs.csv`, `fight_cam_fov`. It is no longer my guess.
+- The view is 60 degrees, from `knobs.csv`, `fight_cam_fov`. That was the wrong number: the game's true view is 70 degrees.
 
 | Piece | Row | Triangles |
 |---|---|---|
@@ -60,7 +61,8 @@ Places to rest, counting only floor with 1.2 m of free room above it (`depth5.py
 | B, sloping | 13.0 to 14.2 m | 1.7 m | 5.1 m |
 | B, sloping | 16.3 to 17.2 m | 1.6 m | 3.2 m |
 
-- Way A is much like the ART-CLIFF-1b shelves, which LD-CLIFF-2 takes for now. Way B is shallower than those.
+- Way B also has a shelf at about 19.4 m that this table left out.
+- Those are the deepest spots. Typical depths of way A are 1.0, 1.5 and 1.9 m going up, so its first shelf is shallower than in ART-CLIFF-1b. Way B is shallower than those.
 - Nobody has tested if a shelf stops a fall, at any depth.
 
 ## For the Level Designer and the coder
