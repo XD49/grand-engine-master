@@ -14,7 +14,7 @@ Checked at `d5aecaff1` and `ee38544c9`: the page, all five pictures and the FBX 
 
    - Tall + cloth passes at 260 m from both sides (2.4 and 2.7). Today's passes at 320 m. Tall passes at 400 m, not at 320.
    - From behind, on the upper land, all four pass (0.4 at most).
-   - Art's front number is a little lower because its 210 m is measured to the cliff, and the mast stands 11 m further back.
+   - My front numbers are not the same as Art's (three higher, one lower). Art stands 210 m from the cliff and 20 m to the side. I stand 210 m from the mast, which is 11 m further back. Small moves change the number.
    - So the line "Swap at 210 m, the same as the cliff" does not hold yet.
 2. **"Seen from the end it is a thin line" now has a number.** I turned tall + cloth in the 300 m still. Up to 45 degrees it keeps 399 to 445 changed pixels. At 90 degrees it has 239, which is the tall mast alone (230). The page gives no such number.
 3. **"Five times as much of the picture" is summed darkness.** By changed pixels it is 3.8 times (445 against 118). The page does not say which one it means ("My pick").
