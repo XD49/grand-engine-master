@@ -37,6 +37,16 @@ namespace GE.Survival.Loop.Grid
             return f;
         }
         static Material seam; static Material Seam { get { if (!seam) { seam = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "floor seams" }; seam.SetColor("_BaseColor", new Color(0.18f, 0.13f, 0.08f)); } return seam; } }
+        // WALLS-STEP-1: a hidden ramp up to a higher floor beside it. Straight at a 0.3 m step he walks up, slantwise he slid along it and
+        // off the floor's edge. No picture; the aim does not see it (it holds no GridFloor). rise 0: none
+        readonly BoxCollider[] lips = new BoxCollider[4]; const float LipDeg = 40f;
+        public void Lip(int side, float rise, float cellM)
+        {
+            var c = lips[side]; bool on = rise > 0.05f && Standing; if (!on) { if (c) c.enabled = false; return; }
+            if (!c) { var g = new GameObject("col lip " + side); g.transform.SetParent(transform, false); c = lips[side] = g.AddComponent<BoxCollider>(); }
+            var d = new Vector3(GridWall.D4[side].x, 0f, GridWall.D4[side].y); var rot = Quaternion.LookRotation(d) * Quaternion.Euler(-LipDeg, 0f, 0f); float len = rise / Mathf.Sin(LipDeg * Mathf.Deg2Rad), thick = 0.04f;
+            c.transform.localRotation = rot; c.transform.localPosition = d * (cellM * 0.5f) + Vector3.up * rise - rot * Vector3.forward * (len * 0.5f) - rot * Vector3.up * (thick * 0.5f); c.size = new Vector3(cellM, thick, len); c.enabled = true;
+        }
         public bool Standing => !Falling && !Down;
         public void Ride(Transform t) { if (t && !riders.Contains(t)) { riders.Add(t); t.SetParent(transform, true); } }
         public void Unride(Transform t) { riders.Remove(t); }
@@ -48,7 +58,7 @@ namespace GE.Survival.Loop.Grid
         public void Fall(float landY)
         {
             if (Falling || Down) return;
-            Falling = true; FellAtT = Time.time; LandY = landY; Col.enabled = false; // at once: he drops with it, nothing to catch on
+            Falling = true; FellAtT = Time.time; LandY = landY; foreach (var l in lips) if (l) l.enabled = false; Col.enabled = false; // at once: he drops with it, nothing to catch on
             if (plank) { plank.localPosition = plankHome; plank.localRotation = Quaternion.identity; }
             fromPos = transform.position; fromRot = transform.rotation; vy = 0f; fallT0 = Time.time;
             var axis = Vector3.Cross(Vector3.up, GapDir.sqrMagnitude > 0.01f ? GapDir.normalized : Vector3.forward);

@@ -64,7 +64,7 @@ namespace GE.Survival.Loop.EditorTools
             if (wtPlay == 1) wtFirst = now;
             else { string left = ""; foreach (var k in now) if (!wtFirst.TryGetValue(k.Key, out var w) || (w != k.Value && !(w == "null" && k.Value == "an object"))) left += $" {k.Key}: {w} -> {k.Value};"; Check(left == "", $"T2: the grid's {now.Count} statics start both Plays the same{left}"); }
             var tune = g.GetComponent<WallsTune>(); Check(tune, $"T{wtPlay}: the Walls panel is there"); if (!tune) yield break; var asMade = tune.Take();
-            if (wtPlay == 2) { Check(!g.wallStarts && Mathf.Approximately(g.joinM, 6f), $"T2: what the panel was set to in Play 1 is kept: the slab first {!g.wallStarts}, joins within {g.joinM:0.0} m"); asMade.wallStarts = true; asMade.joinM = 8f; tune.Put(asMade); yield return Frames(3); }
+            if (wtPlay == 2) { Check(Mathf.Approximately(g.stepCapM, 0.2f), $"T2: WALLS-STEP-1: the biggest step set in Play 1 is kept: {g.stepCapM:0.00} m"); asMade.stepCapM = 0.3f; Check(!g.wallStarts && Mathf.Approximately(g.joinM, 6f), $"T2: what the panel was set to in Play 1 is kept: the slab first {!g.wallStarts}, joins within {g.joinM:0.0} m"); asMade.wallStarts = true; asMade.joinM = 8f; tune.Put(asMade); yield return Frames(3); }
             var o = firstSleeper.TryGetValue(wallsSeed, out var v) ? v : new Vector2(0f, 400f); yield return WallsGoTo(O.Valley.Player.transform.position + new Vector3(o.x, 0f, o.y));
             var pl = O.Valley.Player; var at = pl.transform.position + Vector3.forward * 6f; at.y = Gy(at); Check(g.wallStarts, $"T{wtPlay}: Play {wtPlay}: the first wall starts the grid"); var s = g.StartGrid(at, 0f); yield return Frames(5); int walls = 0, floors = 0; string why, said = "";
             for (int x = -1; x <= 1; x++) { var k = new Vector2Int(x, 2); if (g.PieceOk(s, k, 0, out why)) { g.SetWall(s, k, 0); walls++; } else said += $" {k}: {why};"; }
@@ -73,7 +73,7 @@ namespace GE.Survival.Loop.EditorTools
             string did = $"{walls} walls, {floors} floors, a machine can find the wall: {cell}, broken: {!w0 || !w0.Blocking}, floors left {s.Floors.Count(f => f && f.Standing)}{said}";
             {   // the slab turned back on, live, in the crash world: B holds the slab, 3 stones set it, B stays on and goes to the wall
                 foreach (var q in g.Slabs.ToList()) { foreach (var w in q.Walls.ToList()) if (w) Object.Destroy(w.gameObject); foreach (var f in q.Floors.ToList()) if (f) Object.Destroy(f.gameObject); g.Slabs.Remove(q); if (q.View) Object.Destroy(q.View.gameObject); }
-                var k = tune.Take(); k.wallStarts = false; k.joinM = 6f; tune.Put(k); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return Frames(3); for (int i = 0; i < 3; i++) I.Inv.Add("cobble", null); int st = I.Inv.CountOf("cobble");
+                var k = tune.Take(); k.wallStarts = false; k.joinM = 6f; k.stepCapM = 0.2f; tune.Put(k); GateInput.Begin(); yield return null; yield return null; yield return GateInput.Click(); yield return Frames(3); for (int i = 0; i < 3; i++) I.Inv.Add("cobble", null); int st = I.Inv.CountOf("cobble");
                 g.Hold(GridBuild.Piece.None); yield return GateInput.Tap(Key.B); yield return Frames(4); var held = g.Holding; string why2 = "";
                 foreach (var way in new[] { Vector3.right, Vector3.back, Vector3.left, Vector3.forward }) // as he would: something stands there, he looks another way
                 {
@@ -200,6 +200,7 @@ namespace GE.Survival.Loop.EditorTools
             Check(g.Slabs.Count == n0 + 1 && g.Slabs[g.Slabs.Count - 1].Free && g.Slabs[g.Slabs.Count - 1].Walls.Count == 1 && st - Sticks() == 3 && I.Inv.CountOf("cobble") == 0, $"3: the first wall by the real aim and left mouse starts the grid: {g.Slabs.Count - n0} grid, {st - Sticks()} sticks (3), no stone ('{aimW}' '{g.LastLine}')");
             if (g.Slabs.Count == n0) { var fs0 = g.StartGrid(low, Quaternion.LookRotation(up).eulerAngles.y); g.SetWall(fs0, Vector2Int.zero, 0); }
             var slab = g.Slabs[g.Slabs.Count - 1]; yield return Frames(4);
+            { var ca = System.Environment.GetCommandLineArgs(); int ci = System.Array.IndexOf(ca, "-wallsCap"); if (ci >= 0) { g.stepCapM = float.Parse(ca[ci + 1], System.Globalization.CultureInfo.InvariantCulture); Debug.Log($"LOOPC WALLS the TEST sets the step cap to {g.stepCapM:0.00} m"); } }
             Debug.Log($"LOOPC WALLS grid: {slab.Cells.Values.Count(q => q.Valid)} of {slab.Cells.Count} cells flat by the old rule, {slab.Cells.Values.Count(q => g.WallGround(q))} by the land rule; its rows run {Mathf.Abs(Mathf.DeltaAngle(slab.Yaw, Quaternion.LookRotation(up).eulerAngles.y)):0} deg off the slope");
             Check(g.Holding == GridBuild.Piece.Wall, $"3: the build mode stays on after the first piece ({g.Holding})");
             // the box: 5 x 5, the first wall in the middle of its downhill side
@@ -238,7 +239,11 @@ namespace GE.Survival.Loop.EditorTools
                 foreach (var d in new[] { Vector2Int.right, Vector2Int.up }) { var q = g.PieceAt(slab, w.K + d, 0); if (!q) continue; joints++; float dy = Mathf.Abs(q.transform.position.y - w.transform.position.y); stepMost = Mathf.Max(stepMost, dy); if (dy > 0.02f) steps++; }
             }
             Check(gapMost <= 0f, $"3: no piece's foot ends over the firm ground (the worst {gapMost:+0.00;-0.00} m; the longest foot {footMost:0.00} m, the most over the snow {legMost:0.00} m)");
-            Debug.Log($"LOOPC WALLS tops: {joints - steps} of {joints} joints level, the biggest step {stepMost:0.00} m"); if (!wallsUphill) HisEye("begun_downhill", "WALLS-CW-2: the box begun DOWNHILL, from his eye height, 7 m off");
+            Debug.Log($"LOOPC WALLS tops: {joints - steps} of {joints} joints level, the biggest step {stepMost:0.00} m");
+            float buriedMost = 0f, lowTop = 99f; foreach (var w in slab.Walls) { float sn = Gy(w.transform.position); buriedMost = Mathf.Max(buriedMost, sn - w.transform.position.y); lowTop = Mathf.Min(lowTop, w.Top.y - sn); }
+            Check(g.stepCapM <= 0f || stepMost <= g.stepCapM + 0.005f, $"3: WALLS-STEP-1: no step between two walls over the cap: the biggest {stepMost:0.00} m ({g.stepCapM:0.00} at most)");
+            Debug.Log($"LOOPC STEP walls: the biggest step {stepMost:0.00} m, the longest foot in sight {legMost:0.00} m, the deepest in the snow {buriedMost:0.00} m, the lowest wall top {lowTop:0.00} m over the snow at its middle");
+            if (!wallsUphill) HisEye("begun_downhill", "WALLS-CW-2: the box begun DOWNHILL, from his eye height, 7 m off");
 
             // ===== 4. a floor and a stair by hand; the floor across the box; the crumble =====
             // the floor from the uphill side, close (from downhill he sees no wall top: the wall is at his eyes)
@@ -246,7 +251,7 @@ namespace GE.Survival.Loop.EditorTools
             g.Hold(GridBuild.Piece.Floor); st = Sticks(); yield return GateInput.LookAt(cam, (fw ? fw.Top : spot) - Vector3.up * 0.01f, 0.3f); yield return Frames(4); aimW = g.AimWhy; yield return GateInput.Click(); yield return Frames(6);
             Check(g.FloorAt(slab, fk, 1) && st - Sticks() == 2, $"4: a floor on the wall by the real aim and left mouse: {(g.FloorAt(slab, fk, 1) ? "set" : "NOT set: " + aimW)}, {st - Sticks()} sticks (2)");
             var all = new List<Vector2Int>(); for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) all.Add(mid + new Vector2Int(a, b));
-            string whyF = ""; for (int pass = 0; pass < 6; pass++) foreach (var k in all) if (!g.FloorAt(slab, k, 1)) { float top = g.PieceAt(slab, k, 0) ? g.BaseY(slab, k, 1) : float.NaN; if (float.IsNaN(top)) foreach (var d in GridWall.D4) { var f = g.FloorAt(slab, k + d, 1); if (f) { top = f.TopY; break; } } if (float.IsNaN(top)) continue; if (g.FloorOk(slab, k, 1, top, out var why)) g.SetFloor(slab, k, 1, top); else whyF = why; }
+            string whyF = ""; for (int pass = 0; pass < 6; pass++) foreach (var k in all) if (!g.FloorAt(slab, k, 1)) { float top = g.PieceAt(slab, k, 0) ? g.BaseY(slab, k, 1) : float.NaN; if (float.IsNaN(top)) foreach (var d in GridWall.D4) { var f = g.FloorAt(slab, k + d, 1); if (f) { top = f.TopY; break; } } if (float.IsNaN(top)) continue; top = g.FloorTop(slab, k, 1, top); if (g.FloorOk(slab, k, 1, top, out var why)) g.SetFloor(slab, k, 1, top); else whyF = why; }
             int floors = slab.Floors.Count(f => f && f.Standing); Check(floors == 25, $"4: the floor across the box: {floors} of 25 units ({whyF})");
             var outK = first + Vector2Int.down;
             g.Hold(GridBuild.Piece.Stair); stand = g.CellWorld(slab, outK + (outK - first) * 3); stand.y = Gy(stand) + 0.2f; pl.Place(stand, 0f); yield return Frames(20);
@@ -255,10 +260,15 @@ namespace GE.Survival.Loop.EditorTools
             g.Hold(GridBuild.Piece.None);
             if (stair) Debug.Log($"LOOPC WALLS the stair: its bottom {stair.transform.position.y - Gy(stand):+0.00;-0.00} m from the snow where he stands, his feet {pl.transform.position.y - Gy(pl.transform.position):+0.00;-0.00} m, {stair.Steps} steps");
             if (stair) { var goal = g.CellWorld(slab, first); var ff = g.FloorAt(slab, first, 1); goal.y = ff ? ff.TopY : goal.y; yield return GateInput.LookAt(cam, goal + Vector3.up * 1.4f, 2f); GateInput.Hold(Key.W, true); float tw = Time.time; float nextS = 0f; while (Time.time - tw < 8f && Mathf.Abs(pl.transform.position.y - goal.y) > 0.15f) { KeepHim(); if (Time.time > nextS) { nextS = Time.time + 1f; Debug.Log($"LOOPC     up the stair: {pl.transform.position.y - goal.y:+0.00;-0.00} m off the floor, {Vector2.Distance(new Vector2(pl.transform.position.x, pl.transform.position.z), new Vector2(goal.x, goal.z)):0.0} m from its middle"); } yield return null; } GateInput.Hold(Key.W, false); yield return Frames(10); Check(Mathf.Abs(pl.transform.position.y - goal.y) < 0.3f, $"4: he walks up the stair with W only onto the floor ({pl.transform.position.y - goal.y:+0.00;-0.00} m off it)"); }
-            {   // a measure, no check: he walks with W only over the floors to the uphill edge, from the downhill one
-                var a0 = g.CellWorld(slab, first); var f0 = g.FloorAt(slab, first, 1); a0.y = (f0 ? f0.TopY : Gy(a0)) + 0.1f; var b0 = g.CellWorld(slab, first + new Vector2Int(0, 4)); var f1 = g.FloorAt(slab, first + new Vector2Int(0, 4), 1); b0.y = f1 ? f1.TopY : Gy(b0); pl.Teleport(a0, 0f); yield return Frames(20);
-                yield return GateInput.LookAt(cam, b0 + Vector3.up * 1.4f, 2f); GateInput.Hold(Key.W, true); float t9 = Time.time, best9 = 99f; while (Time.time - t9 < 10f && best9 > 0.5f) { KeepHim(); var q9 = pl.transform.position; best9 = Mathf.Min(best9, Vector2.Distance(new Vector2(q9.x, q9.z), new Vector2(b0.x, b0.z))); yield return null; } GateInput.Hold(Key.W, false);
-                Debug.Log($"LOOPC WALLS walking over the floors, W only, 4 m uphill: {(best9 <= 0.5f ? "he gets across" : $"he stops {best9:0.0} m short")} in {Time.time - t9:0.0} s, he ends {pl.transform.position.y - b0.y:+0.00;-0.00} m from the last floor's top"); yield return Frames(5);
+            float fStep = 0f; int fJoints = 0; foreach (var f in slab.Floors) if (f && f.Standing) foreach (var d in new[] { Vector2Int.right, Vector2Int.up }) { var q = g.FloorAt(slab, f.K + d, f.Level); if (!q) continue; fJoints++; fStep = Mathf.Max(fStep, Mathf.Abs(q.TopY - f.TopY)); }
+            Check(g.stepCapM <= 0f || fStep <= g.stepCapM + 0.005f, $"4: WALLS-STEP-1: no step between two floors over the cap: the biggest {fStep:0.00} m over {fJoints} joints");
+            // he walks with W only over the floors, each way: straight up, straight down, across, corner to corner
+            foreach (var (way, kA, kB) in new[] { ("uphill", first, first + new Vector2Int(0, 4)), ("downhill", first + new Vector2Int(0, 4), first), ("across", first + new Vector2Int(-2, 2), first + new Vector2Int(2, 2)), ("corner to corner, up", first + new Vector2Int(-2, 0), first + new Vector2Int(2, 4)) })
+            {
+                var a0 = g.CellWorld(slab, kA); var f0 = g.FloorAt(slab, kA, 1); a0.y = (f0 ? f0.TopY : Gy(a0)) + 0.1f; var b0 = g.CellWorld(slab, kB); var f1 = g.FloorAt(slab, kB, 1); b0.y = f1 ? f1.TopY : Gy(b0); pl.Teleport(a0, 0f); yield return Frames(20);
+                pl.Teleport(a0, 0f); cam.ResetView(Quaternion.LookRotation(new Vector3(b0.x - a0.x, 0f, b0.z - a0.z)).eulerAngles.y); yield return Frames(10); GateInput.Hold(Key.W, true); float t9 = Time.time, best9 = 99f; while (Time.time - t9 < 10f && best9 > 0.5f) { KeepHim(); var q9 = pl.transform.position; best9 = Mathf.Min(best9, Vector2.Distance(new Vector2(q9.x, q9.z), new Vector2(b0.x, b0.z))); yield return null; }
+                float took = Time.time - t9, off9 = pl.transform.position.y - b0.y; GateInput.Hold(Key.W, false);
+                Check(best9 <= 0.5f && Mathf.Abs(off9) < 0.35f, $"4: WALLS-STEP-1: W only over the floors, {way}: {(best9 <= 0.5f ? "he gets there" : $"he stops {best9:0.0} m short")} in {took:0.0} s, {off9:+0.00;-0.00} m from that floor's top"); yield return Frames(5);
             }
             var side = Vector3.Cross(Vector3.up, up); Shot(pic + "slope_box", spot + side * 9f + Vector3.up * 2.2f, spot + Vector3.up * 0.7f, $"WALLS-CW-1: the 5 x 5 box with its floor and stair on a {deg:0} degree slope, from the side"); cam.enabled = true;
             Shot(pic + "slope_box_downhill", spot - up * 9f + side * 3f + Vector3.up * 1.7f, spot + Vector3.up * 0.7f, "WALLS-CW-1: the same box from downhill: the feet"); cam.enabled = true; yield return Frames(4);
@@ -308,7 +318,7 @@ namespace GE.Survival.Loop.EditorTools
             // ===== 5b. the same box begun at its uphill side: every top at one height =====
             void Bare() { foreach (var w in slab.Walls.ToList()) if (w) Object.DestroyImmediate(w.gameObject); slab.Walls.Clear(); foreach (var f in slab.Floors.ToList()) if (f) Object.DestroyImmediate(f.gameObject); slab.Floors.Clear(); }
             Bare(); yield return Seconds(1f);
-            foreach (var k in ring.OrderByDescending(k => Vector3.Dot(g.CellWorld(slab, k) - spot, up))) if (g.PieceOk(slab, k, 0, out _)) g.SetWall(slab, k, 0);
+            foreach (var k in ring.OrderByDescending(k => Vector3.Dot(g.CellWorld(slab, k) - spot, up))) { if (g.PieceOk(slab, k, 0, out var whyU)) g.SetWall(slab, k, 0); else Debug.Log($"LOOPC WALLS begun uphill, cell {k} refused: {whyU}"); }
             yield return Seconds(1f);
             { float lo = 1e9f, hi = -1e9f, leg = 0f; int n = 0; foreach (var w in slab.Walls) if (w && w.Blocking) { n++; lo = Mathf.Min(lo, w.transform.position.y); hi = Mathf.Max(hi, w.transform.position.y); leg = Mathf.Max(leg, w.LegM); }
               HisEye("begun_uphill", "WALLS-CW-2: the same box begun UPHILL, from his eye height, 7 m off");
@@ -332,6 +342,7 @@ namespace GE.Survival.Loop.EditorTools
                         line += $"  {m:0} m: body {body0:0.00} -> {body:0.00} (no feet {bodyF:0.00}), fire {fire0:0.00} -> {fire:0.00} (no feet {fireF:0.00});";
                         if (body < body0 - 0.001f || fire < fire0 - 0.001f) less = true; if (m == 1f && body > body0 + 0.25f && fire > fire0 + 0.25f) much = true; if (fire > fireF + 0.005f || body > bodyF + 0.005f) feetTell = true;
                     }
+                    { var bw = g.PieceAt(slab, new Vector2Int(0, 4), 0); var p1 = behind + way; if (way3 == 1 && bw) Debug.Log($"LOOPC WALLS above the box: 1 m behind the wall its top stands {bw.Top.y - Gy(p1):0.00} m over the snow he stands on"); }
                     Debug.Log($"LOOPC WALLS wind {(way3 == 0 ? "down the slope, he is below the box" : way3 == 1 ? "up the slope, he is above the box" : "across the slope, he is beside the box")} (the share of the wind stopped, no wall -> wall):{line}");
                     Check(!less, $"5c: wind {way3}: the walls never stop less of it than the bare slope does"); if (way3 == 0) Check(feetTell, "5c: below the box the feet stop some of it themselves"); else Check(much, $"5c: wind {way3}: 1 m behind the wall it stops a quarter more, for his body and for a fire");
                 }

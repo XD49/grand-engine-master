@@ -106,6 +106,8 @@ namespace GE.Survival.Loop.Grid
         [Tooltip("Land: a wall, floor post or stair goes on a cell whose 5 heights lie within this, m (0.7 = about 27 degrees)")] public float landSpreadM = 0.7f;
         [Tooltip("Land: a piece takes the height of the standing piece beside it (level tops) while its bottom is at most this far over the snow, m; beyond it steps down to its own ground")] public float legM = 1.2f;
         [Tooltip("Land: ... and while the snow stands at most this far up its foot, m; beyond it steps up")] public float buryM = 0.25f;
+        [Tooltip("Land: the biggest step between two pieces side by side, wall tops and floors, m (his walk steps up 0.3 at most). It goes before the two rules above: on a steep slope a foot gets longer or a wall stands deeper in the snow. 0 = off")] public float stepCapM = 0.3f;
+        [Tooltip("Land: ... a piece that touches nothing keeps to it too when others of its grid stand this near, cells (so they can still be joined)")] public int stepNearN = 4;
         [Tooltip("Land: a stair's bottom stands at most this far over the lowest snow at its edges, m, so he can walk onto its first step (0.25 m; he steps 0.3). Its top may then end this much under the floor")] public float stairLegM = 0.04f;
         [Tooltip("Land: ... but on a steep slope its top ends at most this much under the wall or floor beside it, m (he steps up 0.3); its ramp goes on down to the snow")] public float stairDropM = 0.25f;
         public int FeetDeepened; // read-out (gates)
@@ -375,13 +377,38 @@ namespace GE.Survival.Loop.Grid
             float gy; if (CellAt(s, k, out var c)) gy = c.At.y; else { var m = CellWorld(s, k); gy = G(m.x, m.z); }
             if (onLand)
             {   // level tops: the height of the standing column beside it, while its bottom stays near the snow (the nearest one, if they differ)
-                float best = float.MaxValue, by = 0f;
-                foreach (var d in GridWall.D4) { var q = PieceAt(s, k + d, 0); if (!q || (q.Stair && !stair)) continue; float y = q.transform.position.y, off = y - gy; if (off > legM || off < -buryM || Mathf.Abs(off) >= best) continue; best = Mathf.Abs(off); by = y; }
+                float best = float.MaxValue, by = 0f, over1 = float.MaxValue;
+                foreach (var d in GridWall.D4) { var q = PieceAt(s, k + d, 0); if (!q || (q.Stair && !stair)) continue; float y = q.transform.position.y, off = y - gy; if (stair && stepCapM > 0f && off > legM && off < over1) over1 = off; if (off > legM || off < -buryM || Mathf.Abs(off) >= best) continue; best = Mathf.Abs(off); by = y; }
+                if (stair && best == float.MaxValue && over1 < float.MaxValue) { best = over1; by = gy + over1; } // WALLS-STEP-1: the cap keeps a wall higher than legM: its stair still reaches it
                 if (stair) { float y = Mathf.Min(best < float.MaxValue ? by : gy - 0.03f, EdgeLow(s, k) + stairLegM); if (best < float.MaxValue) y = Mathf.Max(y, by - stairDropM); return y + lv * GridWall.LevelH; }
-                if (best < float.MaxValue) return by + lv * GridWall.LevelH;
+                return Capped(s, k, best < float.MaxValue ? by : gy - 0.03f) + lv * GridWall.LevelH;
             }
             return gy - 0.03f + lv * GridWall.LevelH;
         }
+        // WALLS-STEP-1 (Lead 12-24, "he must be able to walk across his own floor holding W only"): the foot height nearest to `want` that
+        // leaves no step over stepCapM. It looks at every standing wall and floor joined to the cell, not only the ones beside it: y may
+        // differ by the cap for each cell between them. So a ring built round and closed again closes within the cap too
+        readonly Dictionary<Vector2Int, float> capY = new Dictionary<Vector2Int, float>(); readonly HashSet<Vector2Int> capSeen = new HashSet<Vector2Int>(); readonly Queue<Vector2Int> capOpen = new Queue<Vector2Int>();
+        float Capped(Slab s, Vector2Int k, float want)
+        {
+            if (!onLand || stepCapM <= 0f || s == null) return want;
+            capY.Clear(); capSeen.Clear(); capOpen.Clear();
+            foreach (var w in s.Walls) if (w && w.Blocking && w.Level == 0 && !w.Stair) capY[w.K] = w.transform.position.y;
+            foreach (var f in s.Floors) if (f && f.Standing && !capY.ContainsKey(f.K)) capY[f.K] = f.TopY - f.Level * GridWall.LevelH;
+            if (capY.TryGetValue(k, out float own)) return own;
+            capOpen.Enqueue(k); while (capOpen.Count > 0) { var c = capOpen.Dequeue(); foreach (var d in GridWall.D4) { var n = c + d; if (capY.ContainsKey(n) && capSeen.Add(n)) capOpen.Enqueue(n); } }
+            float lo = float.MinValue, hi = float.MaxValue;
+            foreach (var kv in capY)
+            {
+                int n = Mathf.Abs(kv.Key.x - k.x) + Mathf.Abs(kv.Key.y - k.y); if (n > stepNearN && !capSeen.Contains(kv.Key)) continue;
+                lo = Mathf.Max(lo, kv.Value - stepCapM * n); hi = Mathf.Min(hi, kv.Value + stepCapM * n);
+            }
+            return lo > hi ? (lo + hi) * 0.5f : Mathf.Clamp(want, lo, hi);
+        }
+        /// <summary>The height a floor unit gets: on the wall under it, else the height it was aimed from, kept within the step cap</summary>
+        public float FloorTop(Slab s, Vector2Int k, int lv, float from) => PieceAt(s, k, lv - 1) ? BaseY(s, k, lv) : Capped(s, k, from - lv * GridWall.LevelH) + lv * GridWall.LevelH;
+        // floors side by side carry each other over a step of the cap, no more
+        bool Joined(float a, float b) => Mathf.Abs(a - b) < (onLand ? Mathf.Max(0.3f, stepCapM + 0.01f) : 0.3f);
         public Vector3 PieceBase(Slab s, Vector2Int k, int lv, bool stair = false) { var m = CellWorld(s, k); m.y = BaseY(s, k, lv, stair); return m; }
         bool[] Nb(Slab s, Vector2Int k, int lv, GridWall without = null)
         {
@@ -530,7 +557,7 @@ namespace GE.Survival.Loop.Grid
             var held0 = Held(s, null); var w = PieceAt(s, k, lv - 1); if (w && !w.Stair && held0.ContainsValue(w)) return 0;
             if (StairCap(s, k, lv, held0) != null) return 0; // STAIR-1: beside a held stair's high side, at its top
             int best = -1;
-            foreach (var d in GridWall.D4) { var f = FloorAt(s, k + d, lv); if (f && f.Dist >= 0 && f.FallAt < 0f && Mathf.Abs(f.TopY - top) < 0.3f && f.Dist + 1 <= floorReachN && (best < 0 || f.Dist + 1 < best)) best = f.Dist + 1; }
+            foreach (var d in GridWall.D4) { var f = FloorAt(s, k + d, lv); if (f && f.Dist >= 0 && f.FallAt < 0f && Joined(f.TopY, top) && f.Dist + 1 <= floorReachN && (best < 0 || f.Dist + 1 < best)) best = f.Dist + 1; }
             return best;
         }
         public bool FloorOk(Slab s, Vector2Int k, int lv, float top, out string why)
@@ -566,7 +593,7 @@ namespace GE.Survival.Loop.Grid
             while (open.Count > 0)
             {
                 var c = open.Dequeue(); var fc = at[c]; int dc = res[fc]; if (dc >= floorReachN) continue;
-                foreach (var d in GridWall.D4) { var n = new Vector3Int(c.x + d.x, c.y, c.z + d.y); if (at.TryGetValue(n, out var fn) && res[fn] < 0 && Mathf.Abs(fn.TopY - fc.TopY) < 0.3f) { res[fn] = dc + 1; open.Enqueue(n); } }
+                foreach (var d in GridWall.D4) { var n = new Vector3Int(c.x + d.x, c.y, c.z + d.y); if (at.TryGetValue(n, out var fn) && res[fn] < 0 && Joined(fn.TopY, fc.TopY)) { res[fn] = dc + 1; open.Enqueue(n); } }
             }
             return res;
         }
@@ -579,9 +606,15 @@ namespace GE.Survival.Loop.Grid
         // after any change of the grid: which units hold; the ones that lost it are booked to fall one at a time, outward from
         // the change (the nearest first), each creaking floorCreakS first; a unit held again before its turn is saved
         public int FloorsSaved;
+        // a hidden ramp at each step between two floors side by side (only on land: elsewhere the floors of a level are one height)
+        void Lips(Slab s)
+        {
+            if (!onLand) return;
+            foreach (var f in s.Floors) if (f && f.Standing) for (int i = 0; i < 4; i++) { var q = FloorAt(s, f.K + GridWall.D4[i], f.Level); f.Lip(i, q && q.Standing && Joined(q.TopY, f.TopY) ? q.TopY - f.TopY : 0f, cellM); }
+        }
         public void Support(Slab s, Vector3 from)
         {
-            if (s == null) return;
+            if (s == null) return; Lips(s);
             var hold = FloorHold(s, null); var lost = new List<GridFloor>(); int saved = 0;
             foreach (var q in s.Walls) if (q) q.Capped = false;
             foreach (var kv in hold)
@@ -637,7 +670,7 @@ namespace GE.Survival.Loop.Grid
                     if (f.Down) { foreach (var b in Boxes) if (b.On == f) { b.On = null; BoxesRodeDown++; if (b.C != null && b.C.Box == null && Mathf.Abs(b.Root.position.y - b.C.At.y) < 0.3f) b.C.Box = b; } continue; }
                     if (f.Falling || f.FallAt < 0f) continue;
                     if (f.CreakedAtT < 0f && Time.time >= f.CreakFrom) f.Creak(f.GapDir);
-                    if (Time.time >= f.FallAt) { f.Fall(LandY(s, f)); FloorsFallen++; Reshape(s, f.K, f.Level - 1); }
+                    if (Time.time >= f.FallAt) { f.Fall(LandY(s, f)); FloorsFallen++; Lips(s); Reshape(s, f.K, f.Level - 1); }
                 }
             }
         }
@@ -677,7 +710,7 @@ namespace GE.Survival.Loop.Grid
                         }
                 if (s == null) { aimWhy = "aim at the top of a wall piece, or past a floor's edge"; return; }
             }
-            if (PieceAt(s, k, lv - 1)) top = BaseY(s, k, lv); // a wall right under it: on its top
+            top = FloorTop(s, k, lv, top); // a wall right under it: on its top
             aimHas = true; aimAt = at; aimSlab = s; aimK = k; aimLv = lv; aimTopY = top;
             if (Vector3.Distance(Flat(CellWorld(s, k)), Flat(Me)) > reachM) { aimWhy = $"too far (within {reachM:0} m)"; return; }
             aimOk = FloorOk(s, k, lv, top, out aimWhy);
