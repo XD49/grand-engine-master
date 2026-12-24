@@ -14,10 +14,10 @@ S = OUT + '/_stills/'
 still = lambda n: Image.open(S + n + '.jpg').convert('RGB')
 META = lambda n: json.load(open(S + n + '.json'))
 FOGC = 170.                                                       # the grey of the sky in the render
-# ---------------------------------------------------------------- the numbers: SYS-WRECK-4 version 2
+# ---------------------------------------------------------------- the numbers: SYS-WRECK-4 version 2, and SYS-WRECK-5 for the wind that grows past the top
 MADE, SUIT, NONE = (2., 6.), (4., 9.), (0., 0.)                   # wind kept out, warmth
 SOLDIER = (0., 3.)
-DAYS = [('normal day', 1.2, 1.6), ('windy day', 2.0, 1.6), ('bad day', 2.0, 3.0)]
+DAYS = [('normal day', 1.2, 1.7), ('windy day', 2.0, 1.7), ('bad morning', 2.0, 3.0)]
 
 
 def feels(v, wear, h=0.):
@@ -225,7 +225,7 @@ def rings(cs, w=250):
 
 
 ANG = -38
-HEAD = ['MOCK-UP, not a game screen. Rendered in Blender in the game\'s day fog.', "Art's cliff piece and mast. Smoke, flame, snow in the air, coat and loose cloth: mine.", 'The numbers are proposals of SYS-WRECK-4, version 2.']
+HEAD = ['MOCK-UP, not a game screen. Rendered in Blender in the game\'s day fog.', "Art's cliff piece and mast. Smoke, flame, snow in the air, coat and loose cloth: mine.", 'The numbers are proposals of SYS-WRECK-4 and 5.']
 
 
 def home(day, bare=False):
@@ -249,19 +249,19 @@ TOPH = 26                                                         # the lowest o
 def main():
     D = ('normal', 'windy', 'bad')
     nm = [f'{a}\n{b:g} m/s here, {b + c:.1f} on top' for a, b, c in DAYS]
-    nm2 = ['normal day', 'windy day', 'bad day']
+    nm2 = ['normal day', 'windy day', 'bad morning']
     H = [hud(home(d), DAYS[i][1], MADE) for i, d in enumerate(D)]
     N1, N2 = [[near(w, d) for d in D] for w in ('near110', 'near60')]
     b = (735, 0, 1375, 1080)
     third = lambda ims, box, names: strip([i.crop(box).resize(((PW - 10) // 3, round((box[3] - box[1]) * ((PW - 10) // 3) / (box[2] - box[0]))), LS) for i in ims], names, 5)
     cl = lambda ims, box: [i.crop(box) for i in ims]
     ed = (780, 430, 1130, 640)
-    t_made = hud(top('hug', 2.9), 2.9, MADE, TOPH, warm=.55, ang=-52)
-    t_suit = hud(top('up', 2.9), 2.9, SUIT, TOPH, warm=.80, ang=-52)
-    t_bad = hud(top('hug', 5.1), 5.1, SUIT, TOPH, warm=.55, ang=-52)
+    t_made = hud(top('hug', 3.0), 3.0, MADE, TOPH, warm=.55, ang=-52)
+    t_suit = hud(top('up', 3.0), 3.0, SUIT, TOPH, warm=.80, ang=-52)
+    t_bad = hud(top('hug', 5.2), 5.2, SUIT, TOPH, warm=.55, ang=-52)
     # the moment, in steps
-    st = [(1.2, MADE, 0), (1.3, MADE, 22), (2.9, MADE, TOPH), (2.9, SUIT, TOPH), (5.1, SUIT, TOPH)]
-    sn = ['at home,\nmade clothes', 'on the wall,\nmade clothes', 'on top,\nmade clothes', 'on top,\nflight suit', 'bad day on top,\nflight suit']
+    st = [(1.3, MADE, TOPH), (2.4, MADE, TOPH), (3.0, MADE, TOPH), (3.0, SUIT, TOPH), (5.2, SUIT, TOPH)]
+    sn = ['at the edge,\nmade clothes', '25 m on,\nmade clothes', '40 m on,\nmade clothes', '40 m on,\nflight suit', 'bad morning,\nflight suit']
     three = strip(rings([(1.2, MADE, 0), (2.0, MADE, 0), (3.0, MADE, 0)]), ['1.2 m/s', '2 m/s', '3 m/s, made clothes'], 8)
     three_c = strip(rings([(1.2, SOLDIER, 0), (2.0, SOLDIER, 0), (3.0, SOLDIER, 0)]), ["1.2 m/s", '2 m/s', "3 m/s, soldier's coat"], 8)
     three_s = strip(rings([(1.2, SUIT, 0), (2.0, SUIT, 0), (3.0, SUIT, 0)]), ['1.2 m/s', '2 m/s', '3 m/s, flight suit'], 8)
@@ -275,10 +275,10 @@ def main():
     sysr = strip([sysway(v, w, h) for v, w, h in st], sn, 6)
     old = strip([ring(Image.new('RGB', (1920, 1080), (170, 172, 176)), feels(v, MADE)[0], ANG, 1, 'white').crop((CX - 125, 0, CX + 125, 150)) for v in (1.2, 2.0, 2.9)], ['1.2 m/s', '2 m/s', '2.9 m/s'], 8)
     rows = [
-        ('Cons first', NO(), ['Nothing at home warns him clearly. The cliff is the only thing that shows a bad day, and from home it is faint. The rock is only 13 steps of 255 darker than the sky there. He must walk about 70 m towards it to be sure.',
-                              'His fire and the ring are the same on a windy day and a bad day. At home the wind is the same on both.',
+        ('Cons first', NO(), ['Nothing at home warns him clearly. The cliff is the only thing that shows a bad morning, and from home it is faint. The rock is only 13 steps of 255 darker than the sky there. He must walk about 70 m towards it to be sure.',
+                              'His fire and the ring are the same on a windy day and a bad morning. At home the wind is the same on both.',
                               'Snow hardly drifts at 3 m/s in the real world. The veil is drawn stronger than nature.',
-                              'If fog is thicker, or it is night, the cliff shows nothing.',
+                              'On a normal day nothing at home warns him that the top kills in made clothes. Quiet does not mean safe.', 'If fog is thicker, or it is night, the cliff shows nothing.',
                               'He must learn the blocks. Nothing on the screen explains them.',
                               'All of it needs a day wind that changes. In the game it is always 1.2 today.',
                               'I know what to look for. Nobody else has looked at these pictures yet.']),
@@ -291,16 +291,16 @@ def main():
         ('2  The ring says if his clothes hold', three, ['PROPOSAL. It changes the block steps of UI-TOP-BUILD-1 and gives red a job. The ring itself stays as decided. No new meter.',
                                                                            'Grey blocks: this wind takes nothing from him.',
                                                                            'White blocks: it bites through.',
-                                                                           'Red blocks: the wind alone takes 4 degrees or more. He must get out of it.',
+                                                                           'Red blocks: the wind alone takes 4 degrees or more. He must get out of it. Snowfall does that on low ground too.',
                                                                            'He can learn one rule: made clothes hold two blocks, the flight suit three, nothing holds four.', 'It costs one thing: snowfall and a blizzard both show four blocks.']),
         ('The same three winds in the soldier\'s coat', three_c, ['The coat keeps no wind out. At 1.2 the ring is grey, because in the game so weak a wind chills nobody.', 'The 3 m/s on low ground never comes by day. It is here only because you asked for three strengths.']),
         ('The same three winds in the flight suit', three_s, []),
-        ('3  The moment on top: normal day, made clothes', full(t_made), ['Three things change in the same second. The world: snow comes at him and his coat flies. He: shoulders up, arms tight. The ring: grey to red, about 0 to about -6.',
-                                                                            'On a normal day he dies here after about three minutes. If he turns back within 60 seconds he lives.',
+        ('3  40 m past the top: normal day, made clothes', full(t_made), ['The wind grows over the first 40 m, about 25 seconds. First snow comes at him and his coat flies. Then the ring goes grey, white, red and the number falls to about -7. Then he pulls his shoulders up and his arms in.',
+                                                                            'The picture is about half a minute past the top. By Systems\' sums he must turn back by 70 to 90 seconds past the top.',
                                                                             'All pictures here: ' + ' '.join(HEAD)]),
         ('The same wind in the flight suit', full(t_suit), ['The snow and the coat are the same as before. He stands upright. The blocks are grey.', 'The pose is what tells him that his clothes hold.']),
-        ('A bad day, even in the flight suit', full(t_bad), ['Four blocks, red. Nothing he owns holds this wind.']),
-        ('The ring on the way up', step, ['Between the wall and the top nothing comes in between. That is why the snow over the edge must warn him while he still hangs below it. On a normal day there is no snow. Then only the howl can warn him.']),
+        ('A bad morning, even in the flight suit', full(t_bad), ['Four blocks, red. Nothing he owns holds this wind.']),
+        ('The ring past the top', step, ['White comes only for a few seconds. It is the step between "fine" and "get out".', 'On the climb the ring is still grey. A howl that grows while he climbs is the only warning there.']),
         ('4  The other way: the wind as a number', sysr, ["Systems' idea, drawn fairly. White, amber above 2, red from 2.5.",
                                                           '- In the flight suit on a normal day it is red, but the suit holds that wind. It lies.',
                                                           '- Amber on this ring already means "he gets warmer".',
@@ -309,9 +309,9 @@ def main():
         ('Why the steps must change', old, ['With the first steps all three winds show one white block. He would see no difference at all.']),
         ('If he never looks at the bar', NO(), ['Before he leaves: he misses nothing. The ring cannot warn him of the cliff. Only the cliff can.',
                                                'On top: he still has the snow, the coat, the pose and the howl.',
-                                               'He misses how bad it is, and that the suit fails on a bad day a little before he does.',
+                                               'He misses how bad it is, and that the suit fails on a bad morning a little before he does.',
                                                'He also misses how long he has. The warmth bar says that, not the ring.',
-                                               'Sound is the only sign that works in fog and at night. I cannot show it here.'])]
+                                               'Sound is the only sign that works in thick fog. I cannot show it here. A blizzard at night hides that too.'])]
     N.sheet('1_the_wind', 'Reading the wind before he leaves home', 'Mock-ups. World first: smoke, snow over the cliff, his coat. The ring comes second.', rows, [])
     for n, im in (('2_home_normal', H[0]), ('3_home_windy', H[1]), ('4_home_bad', H[2]), ('5_top_made_clothes', t_made), ('6_top_flight_suit', t_suit), ('7_top_bad_day', t_bad)):
         label(im, 24, 180, HEAD).save(f'{OUT}/{n}.png')
