@@ -1,12 +1,12 @@
 # Check: SYS-RAID-DAY-1, version 2, day, dusk and night
 
-**PASS WITH NOTES.** The new dusk and night sums repeat line for line. The two main notes on version 1 are still open.
+**PASS WITH NOTES.** The new dusk and night sums repeat line for line. The notes on version 1 were closed at `77624398c`. Notes 3 to 5 below are open.
 
-Checked at `5d31a2256`: the page, the sheet, `dusk_night.py` run again in a copy, the code at `1e017d397`. I ran no Unity.
+Checked at `5d31a2256`, and the text again at `77624398c`: the page, the sheet, `dusk_night.py` run again in a copy, the code at `1e017d397`. I ran no Unity.
 
-**Still open from version 1:**
-1. **"If he then stays and shoots": 46% is wrong unless he has taken the core.** New waves of 16 come from 130 s on. With them it is 0%. The new page and sheet keep the old number or its advice; the advice itself gets stronger.
-2. **"18 of 24 got away" still mixes four bots,** and pick 3 still says "that is where the bot dies". The newest bot got away 9 times in 10. ESCAPE-1 (`94b29e665`) now says it is mostly the bot.
+**Closed at `77624398c`,** page and sheet read:
+1. New waves come if the core stays in the ice.
+2. The bots are counted apart, pick 3 is reworded, and the logs have names.
 
 **New:**
 
