@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "Three done: the driving screen (reports/ui/ui-veh-1), build costs at the ghost (reports/ui/ui-build-cost-1), the eight signs without out of breath (reports/ui/ui-signs-1)",
+      "doing": "The climbing screen is done (reports/ui/ui-climb-1). Now: crafting at the bench, then the pack screen",
       "waiting": "Director: dark shade or steel gutter behind the line (reports/ui/ui-top-4); the worn radar and its three steps, and three questions on it (reports/ui/ui-map-2); engine block left of the gun; price by the ghost",
       "blocked": ""
     }
