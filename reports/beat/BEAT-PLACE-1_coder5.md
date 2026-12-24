@@ -43,3 +43,14 @@ Also ok: the 20 kinds read with their 20 files; near ones stand (10 of 10 within
 ## Files
 
 `Beat/BeatRig.cs`, `Beat/GE.Survival.Beat.asmdef`, `Beat/Resources/Beat/` (Art's 20 FBX and `kinds.json` copied from `ArtSource/Props/BeatKinds/v01`, the Level Designer's places as `beat_places.json`), `Loop/Editor/BeatPlaceGate.cs`, one row in `Loop/Editor/SleeperStart.cs`, one reference in the Loop editor assembly.
+
+## 12-24, 19:17: the Level Designer's second places file (LD-BEAT-PLACE-2, main aa7b31f62)
+
+Only the places file changed. Gate passed again on seeds 1 to 3. The numbers above are the first file's; these replace them.
+
+- Things: 155, 137 and 121 on seeds 1, 2 and 3. Every place has its thing, none hangs, none in water, none in the hull, none within 80 m of the crash.
+- Lowered more than 0.3 m for a slope: 14, 9 and 9 (most 1.1, 1.1 and 1.2 m).
+- The same walk toward 120 deg: a thing within 100 m in front for 280 of 948 s, 30% (before 3%). The longest stretch with nothing in front: 504 s. Two things met.
+- By sum over 12 headings: 34% to 76%, mean 57% (before 15% to 74%, mean 45%). The weakest sides are 120 deg (34%) and 300 deg (36%).
+- Frame cost still inside the noise: none 14.9 ms, all 155 standing 16.6 ms.
+- Still not checked: the raid ground; whether land or fog hides a thing; whether K17 to K20 show from 150 m in day fog, which the Level Designer's count assumes. At 45 m by day the tall one is washed but clear (`beat_3_day_tall.png`).
