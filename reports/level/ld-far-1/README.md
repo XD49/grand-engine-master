@@ -1,6 +1,6 @@
 # LD-FAR-1: what he sees of the cliff line from the crash and from first coal
 
-Level Designer, 24 Dec 2026. For the Lead and the Checker. Seeds 1 to 3 on the round 8 km land, by day, with the closed line of LD-CLIFF-3. **Calculated, not looked at in the game. Nothing is built.**
+Level Designer, 24 Dec 2026. For the Lead and the Checker. Seeds 1 to 3 on the round 8 km land, by day, with the closed line of LD-CLIFF-3. **Calculated, not looked at in the game. Nothing is built.** The closed line is not decided yet. The day fog's height rule is on Coder 3's branch only, not on main.
 
 **Two answers**
 
@@ -58,11 +58,13 @@ The Coder's numbers say 90% gone at 135 m and 99% at 515 m. That is right for th
 | 400 m | 2% | 18% | 24% |
 | 600 m | 1% | 9% | 13% |
 
-Here the foot of the cliff is 25 m over the crash. **Art's 150 m pictures use a plain fade by distance, and it gives the same 31% there.** So their verdict "findable but faint" holds. Farther out Art's fade would make the cliff too faint: 15% at 250 m, where the game's rule gives 24%.
+Here the foot of the cliff is 25 m over the crash. The table can be up to 3 points too kind near 150 m, because the game joins the fog's points with a curve and I use straight lines. No answer changes. **Art's 150 m pictures use a plain fade by distance, and it gives the same 31% there.** So their verdict "findable but faint" holds. Farther out Art's fade would make the cliff too faint: 15% at 250 m, where the game's rule gives 24%.
 
 ## For the director
 
-**How does he find his first way up?** My pick: **a tall broken mast from the crash, stuck in the cliff's top beside the nearest hand way.** 10 m is enough to stand against the sky on seeds 1 and 2. On seed 3 no hand way faces the crash, so there it needs a second sign on the way, or another place. Whether a thin mast reads in the fog, I do not know. Art would have to test it.
+**How does he find his first way up?** My pick: **a tall broken mast from the crash, stuck in the cliff's top beside the nearest hand way.** 10 m is enough to stand against the sky for the one way on seed 1. On seed 2 it is enough for the way at 346 m (it needs about 8.5 m), not for the one at 405 m (about 18 m). On seed 3 no hand way faces the crash, so there it needs a second sign on the way, or another place.
+
+**This is not ready to decide.** I did not calculate the mast through the fog. Only 20-22% of the wall behind it comes through. Art should test a thin mast in the fog first.
 
 ## What I guessed, and what is not checked
 

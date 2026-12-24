@@ -20,8 +20,8 @@ def plan8(name,s):
     foot=(edt(~d['up'])*c<25)&d['home']&(d['W']<=0); far=np.ones((N,N),bool)
     for z,x in [q[:2] for q in A['b']]+list(A['g'])+[B['og']]: far&=np.hypot(X-X[z,x],Z-Z[z,x])>80
     q=foot&far&(ts>=500)&(ts<=1500)&(np.hypot(X-sl['x'],Z-sl['z'])>350); n=q.sum(); co=np.where(q,ts,np.inf).argmin()
-    E=np.array(d['E'][:2]); eh=d['E'][2]+TALL*bool((d['up'])[int(E[1]/c),int(E[0]/c)]); de=np.hypot(X-E[0],Z-E[1]); body=np.where((de<=820)&d['up'],T0,np.inf).argmin(); near=np.where((de<=515),T0,np.inf).argmin()
-    g=A['g'][0]; gi=g[0]*N+g[1]; P=dict(Crash=d['i0'],Stand=st,Sleeper=sl['i'],Coal=co,Gate=gi,Body=body,Near=near)
+    E=np.array(d['E'][:2]); eh=d['E'][2]+TALL*bool((d['up'])[int(E[1]/c),int(E[0]/c)]); de=np.hypot(X-E[0],Z-E[1]); edge=np.where((de<=820)&d['up'],T0,np.inf).argmin(); body=np.where((de<=300)&d['up'],T0,np.inf).argmin(); near=np.where((de<=515),T0,np.inf).argmin()
+    g=A['g'][0]; gi=g[0]*N+g[1]; P=dict(Crash=d['i0'],Stand=st,Sleeper=sl['i'],Coal=co,Gate=gi,Edge=edge,Near=near,Body=body)   # Body: 300 m, the farthest the game's log WORLD-CW-3 ever saw the body, and on seed 3 only
     return dict(d=d,A=A,B=B,p=p,T0=T0,t0=t0,pr=pr,ts=ts,ps=ps,P=P,H=H,eye=(E,eh),ncoal=n,xy=xy)
 def things(q):   # what is planned on this land: everything he can walk to and do something with
     d,A,B=q['d'],q['A'],q['B']; N=d['N']; T=[q['P'][k] for k in('Crash','Stand','Sleeper','Coal')]+[z*N+x for z,x in A['g']]+[k[0]*N+k[1] for k in A['b']]+[q['p']['cross'],q['p']['two'][0]]; return T
@@ -38,10 +38,14 @@ def tell8(q,s):
     for k,i in P.items():
         a=xy(i); ok,an,r=los(d,q['H'],a,q['eye'][0],hb=('abs',q['eye'][1])); see=[]
         for k2,j in P.items():
-            if j==i or k2 in('Body','Near'): continue
+            if j==i or k2 in('Edge','Body','Near'): continue
             o,_,r2=los(d,q['H'],a,xy(j),hb=3.); see.append(f"{k2} {r2:.0f} m {'open' if o else 'hidden'} fog {float(fog(r2,d['H'].flat[j]-h0+1.5))*100:.0f}%")
         e=edge8(d); de=np.where(e,np.hypot(d['X']-a[0],d['Z']-a[1]),1e9); pa=path(q['pr'],i); G=gaps(q,pa); Lm=C4.L_(d,pa)
         print(f"  {k}: straight {np.hypot(*(a-xy(P['Crash']))):.0f} m, walk {Lm:.0f} m {q['T0'].flat[i]:.1f} min, {d['H'].flat[i]-h0:+.0f} m; eye {'seen' if ok else 'HIDDEN'} at {an:.0f} deg, {r:.0f} m; cliff {de.min():.0f} m; empty stretch on the way {G[0]:.1f} min; sees: {'; '.join(see)}")
+    gs=[z*d['N']+x for z,x in q['A']['g']]; pb=path(q['pr'],P['Body']); last=[i for i in pb if min(np.hypot(d['X'].flat[i]-d['X'].flat[g],d['Z'].flat[i]-d['Z'].flat[g]) for g in gs)<=30]; last=last[-1] if len(last) else P['Gate']
+    for n,g in(('first gate',P['Gate']),('last gate on the way',last)):
+        tt=dijkstra(graph(d,cost(d,gate=q['A']['G'])),indices=g)/60; print(f"  from the {n} ({q['T0'].flat[g]:.1f} min from the crash): 820 m {tt[P['Edge']]:.1f} min, 500 m {tt[P['Near']]:.1f}, 300 m {tt[P['Body']]:.1f}")
+    pi=path(q['pr'],P['Body']); print('  metres on lake ice on the way: Watcher',*[f"{k} {(d['W'].ravel()[path(q['pr'],P[k])]>0).sum()*c:.0f}" for k in('Body','Sleeper','Coal','Gate')])
     print(f"  coal by sledge {q['ts'].flat[P['Coal']]:.0f} m; first scout line {C4.L_(d,q['p']['line']):.0f} m; open slope {q['T0'][q['B']['og']]:.1f} min; sleeper {q['p']['q']['D']:.0f} m, hide {q['p']['hide'][2]:.0f} m")
     f=dijkstra(graph(d,cost(d,gate=q['A']['G'])),indices=things(q),min_only=True).reshape(d['up'].shape)/60; w=d['home']&(d['E8']>STORM)&(d['sl']<=42)&(d['W']<=0); u=d['up']&(d['D']<2000)&(d['sl']<=42)&(d['E8']>STORM); q['f']=f
     print(f"  first land {w.sum()*c*c/1e6:.2f} km2: more than 5 min from anything planned {(f[w]>5).mean()*100:.0f}%, farthest {f[w][np.isfinite(f[w])].max():.0f} min; land above within 2 km: {(f[u]>5).mean()*100:.0f}%",flush=True)
@@ -64,9 +68,9 @@ def draw8(q,s,out):
         if 15<a<SZ-15 and 15<b<SZ-15: m.g.polygon([(a,b-14),(a+13,b+10),(a-13,b+10)],fill=HAND,outline=(255,255,255)); m.keep(d['X'][z,x],d['Z'][z,x],13)
     scale(m); start(m,'Crash + hull'); m.tag(X[P['Stand']],Z[P['Stand']],'First trees, 1-2 min',22); m.tag(X[P['Sleeper']],Z[P['Sleeper']],'First sleeper, '+T(P['Sleeper']),22); m.tag(X[P['Coal']],Z[P['Coal']],'First coal, '+T(P['Coal']),22); m.tag(X[P['Gate']],Z[P['Gate']],'First gate, '+T(P['Gate']),22)
     o.append((m.im,'1. Near the crash',[('dot',WOOD,'First trees'),('dot',SLP,'First sleeper'),('dot',COAL,'First coal'),('dot',GATE,'Gate: he can walk up here'),('tri',HAND,'Way up with bare hands'),('dash',GATE,'His way on foot'),('line',LINE,'Cliff line, closed'),('box',(196,172,150),'Over 5 min from anything'),('box',ICE,'Lake'),('box',(128,132,140),'Above the line')]))
-    pts=np.array([cr,E]); h=np.ptp(pts,0).max()/2+650; m=view(pts.mean(0),h,True); way(m,P['Body']); a,b=m.p(*E); r=820/(m.b[2]-m.b[0])*SZ; m.g.ellipse((a-r,b-r,a+r,b+r),outline=INK,width=4)
-    m.g.ellipse((a-22,b-22,a+22,b+22),fill=(255,255,255),outline=INK,width=5); m.g.ellipse((a-7,b-7,a+7,b+7),fill=INK); m.keep(*E,24); inb=lambda x,z:m.b[0]+60<x<m.b[2]-60 and m.b[1]+60<z<m.b[3]-60; gs=[z*d['N']+x for z,x in q['A']['g'] if inb(d['X'][z,x],d['Z'][z,x])]; [dot(m,i,GATE) for i in gs]; dot(m,P['Body'],VIEWC); scale(m); start(m,'Crash'); m.tag(*E,'Watcher, 1000 m tall',24); [m.tag(X[i],Z[i],'Gate, '+T(i),22) for i in gs]; m.tag(X[P['Body']],Z[P['Body']],'Body can first show, '+T(P['Body']),22)
-    o.append((m.im,'2. The way to the Watcher',[('line',INK,'820 m from it: the day fog ends'),('dash',GATE,'Shortest way on foot'),('line',LINE,'Cliff line, closed'),('dot',VIEWC,'Its body can first show'),('dot',GATE,'Gate')]))
+    pts=np.array([cr,E]); h=np.ptp(pts,0).max()/2+650; m=view(pts.mean(0),h,True); way(m,P['Body']); a,b=m.p(*E); r=300/(m.b[2]-m.b[0])*SZ; m.g.ellipse((a-r,b-r,a+r,b+r),outline=INK,width=4)
+    m.g.ellipse((a-22,b-22,a+22,b+22),fill=(255,255,255),outline=INK,width=5); m.g.ellipse((a-7,b-7,a+7,b+7),fill=INK); m.keep(*E,24); inb=lambda x,z:m.b[0]+60<x<m.b[2]-60 and m.b[1]+60<z<m.b[3]-60; gs=[z*d['N']+x for z,x in q['A']['g'] if inb(d['X'][z,x],d['Z'][z,x])]; [dot(m,i,GATE) for i in gs]; dot(m,P['Body'],VIEWC); scale(m); start(m,'Crash'); m.tag(*E,'Watcher, 1000 m tall',24); [m.tag(X[i],Z[i],'Gate, '+T(i),22) for i in gs]; m.tag(X[P['Body']],Z[P['Body']],'300 m from it, '+T(P['Body']),22)
+    o.append((m.im,'2. The way to the Watcher',[('line',INK,'300 m from it'),('dash',GATE,'Shortest way on foot'),('line',LINE,'Cliff line, closed'),('dot',VIEWC,'He gets to 300 m'),('dot',GATE,'Gate')]))
     sheet(f'The first two hours, seed {s}',['Walking times by day, one way. A day is 20 minutes, a night is 10.','Real generator land. The places are picked by my rules. Nothing is built.'],o,f'{out}/first8_seed{s}.png')
 if __name__=='__main__':
     for s in _c[3:]: q=plan8(_c[1],s); tell8(q,s); draw8(q,s,_c[2])
