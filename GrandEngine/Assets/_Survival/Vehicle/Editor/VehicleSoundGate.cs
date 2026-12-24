@@ -1,7 +1,6 @@
 using System.Collections;
 using System.IO;
 using GE.Survival.Playground.EditorTools;
-using Unity.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,15 +12,29 @@ namespace GE.Survival.Vehicle.EditorTools
     {
         const string SoundOut = "../reports/vehicle/veh2/";
         static System.Collections.Generic.List<float> heard;
-        static int chans, rate;
+        static int chans, rate, lost;
         static bool hearing;
+        // AudioRenderer gives no samples in this editor and stops the sound's clock (12-24), so it listens to what the ear gets, in real time:
+        // each frame the newest samples since the last one
+        static double clock;
+        static readonly float[] ear = new float[8192];
         static void Hear()
         {
-            int n = AudioRenderer.GetSampleCountForCaptureFrame();
-            if (n <= 0) return;
-            using var buf = new NativeArray<float>(n * chans, Allocator.Temp);
-            if (!AudioRenderer.Render(buf) || heard == null) return;
-            for (int i = 0; i < n; i++) { float s = 0f; for (int c = 0; c < chans; c++) s += buf[i * chans + c]; heard.Add(s / chans); }
+            double now = AudioSettings.dspTime;
+            int n = Mathf.Min(ear.Length, Mathf.RoundToInt((float)((now - clock) * rate)));
+            clock = now;
+            if (n <= 0 || heard == null) return;
+            if (n == ear.Length) lost++;
+            int from = heard.Count;
+            for (int c = 0; c < chans; c++)
+            {
+                AudioListener.GetOutputData(ear, c);
+                for (int i = 0; i < n; i++)
+                {
+                    float v = ear[ear.Length - n + i] / chans;
+                    if (c == 0) heard.Add(v); else heard[from + i] += v;
+                }
+            }
         }
         static IEnumerator Listen(float s) { for (float t = 0f; t < s; t += Time.deltaTime) { Watch(6f); yield return null; } }
         static string Level(int from)
@@ -45,11 +58,12 @@ namespace GE.Survival.Vehicle.EditorTools
         {
             yield return Ready();
             Directory.CreateDirectory(SoundOut);
-            Time.captureFramerate = 60;
+            Time.captureFramerate = 0; // the sound runs in real time
             rate = AudioSettings.outputSampleRate;
             chans = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2;
-            hearing = AudioRenderer.Start();
-            if (!hearing) Fail("the sound cannot be recorded here");
+            clock = AudioSettings.dspTime;
+            lost = 0;
+            hearing = true;
             heard = new System.Collections.Generic.List<float>();
             foreach (var n in four)
             {
@@ -122,8 +136,8 @@ namespace GE.Survival.Vehicle.EditorTools
                 else if (play == 1) WriteWav(SoundOut + "sound_" + want + ".wav");
                 H.SetTow(false);
             }
-            if (hearing) AudioRenderer.Stop();
             hearing = false;
+            Log($"frames too long to hear all of: {lost}");
         }
     }
 }

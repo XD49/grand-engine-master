@@ -83,6 +83,7 @@ namespace GE.Survival.Vehicle
             {
                 Hull = gameObject.AddComponent<BoxCollider>();
                 Hull.sharedMaterial = new PhysicsMaterial("vehicle hull") { dynamicFriction = 0.15f, staticFriction = 0.15f, bounciness = 0f, frictionCombine = PhysicsMaterialCombine.Minimum, bounceCombine = PhysicsMaterialCombine.Minimum };
+                SolidBodies.Add(Hull);
             }
             float top = Mathf.Max(spec.heightM, spec.bellyM + 0.2f);
             Hull.size = new Vector3(spec.widthM, top - spec.bellyM, spec.lengthM);
@@ -90,6 +91,8 @@ namespace GE.Survival.Vehicle
             MakePlaces();
         }
 
+        void OnEnable() { if (Hull) SolidBodies.Add(Hull); }
+        void OnDisable() => SolidBodies.Remove(Hull);
         void MakePlaces()
         {
             var old = Places.Count;

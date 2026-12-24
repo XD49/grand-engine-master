@@ -325,6 +325,36 @@ namespace GE.Survival.Swarm
             if (wallCol.TryGetValue(col, out var w)) return w;
             w = col.GetComponentInParent<IBreakCell>(); if (w is SwarmBreaker) w = null; wallCol[col] = w; return w;
         }
+        // VEH-2: out of the big moving bodies too (a vehicle), by the same rule. It shoves them aside as it drives; it does not hurt them
+        public int BodyPushes; // read-out (gates)
+        void OutOfBodies()
+        {
+            if (SolidBodies.All.Count == 0) return; float r = BodyM.x * 0.5f, up = BodyM.y * 0.5f;
+            foreach (var b in SolidBodies.All)
+            {
+                if (!b || !b.enabled) continue; var at = b.bounds; float far = at.extents.x + at.extents.z + r;
+                for (int k = 0; k < Count; k++)
+                {
+                    if (alive[k] == 0 || Air(k) || Doing[k] == Mode.Drag) continue;
+                    var c = Pos[k] + Vector3.up * up; if (Mathf.Abs(c.x - at.center.x) > far || Mathf.Abs(c.z - at.center.z) > far || Mathf.Abs(c.y - at.center.y) > at.extents.y + up) continue;
+                    if (!OutOf(b, c, r, out var push)) continue;
+                    var q = Pos[k] + push; q.y = Host.Ground.SurfaceHeight(q.x, q.z); Pos[k] = q; BodyPushes++;
+                }
+            }
+        }
+        // how far a shell of this half width at c has to go to be out of this collider, flat, by the nearest side
+        static bool OutOf(Collider col, Vector3 c, float r, out Vector3 push)
+        {
+            push = Vector3.zero; var cp = col.ClosestPoint(c); var d = c - cp; d.y = 0f;
+            if (d.sqrMagnitude > 1e-6f) { float dl = d.magnitude; if (dl >= r) return false; push = d / dl * (r - dl); return true; }
+            if (!(col is BoxCollider bx)) return false;
+            // the centre inside the box: out by the nearer long side (or end), plus the half width
+            var t = bx.transform; var ls = t.lossyScale; var cw = t.TransformPoint(bx.center); var ax = t.right; ax.y = 0f; ax.Normalize(); var az = t.forward; az.y = 0f; az.Normalize();
+            float ex = Mathf.Abs(bx.size.x * ls.x) * 0.5f, ez = Mathf.Abs(bx.size.z * ls.z) * 0.5f; var o = c - cw; float px = Vector3.Dot(o, ax), pz = Vector3.Dot(o, az);
+            float penX = ex - Mathf.Abs(px) + r, penZ = ez - Mathf.Abs(pz) + r;
+            push = penX < penZ ? ax * (px >= 0f ? penX : -penX) : az * (pz >= 0f ? penZ : -penZ);
+            return true;
+        }
         void OutOfWalls()
         {
             if (BreakCells.All.Count == 0) return; float r = BodyM.x * 0.5f, up = BodyM.y * 0.5f;
@@ -336,16 +366,7 @@ namespace GE.Survival.Swarm
                 {
                     var col = wallHits[i]; var w = WallOfCol(col); if (w == null || !w.Blocking) continue;
                     if (col is MeshCollider mc && !mc.convex) continue;
-                    Vector3 push; var cp = col.ClosestPoint(c); var d = c - cp; d.y = 0f;
-                    if (d.sqrMagnitude > 1e-6f) { float dl = d.magnitude; if (dl >= r) continue; push = d / dl * (r - dl); }
-                    else if (col is BoxCollider bx)
-                    {   // the centre inside the box: out by the nearer long side (or end), plus the half width
-                        var t = bx.transform; var ls = t.lossyScale; var cw = t.TransformPoint(bx.center); var ax = t.right; ax.y = 0f; ax.Normalize(); var az = t.forward; az.y = 0f; az.Normalize();
-                        float ex = Mathf.Abs(bx.size.x * ls.x) * 0.5f, ez = Mathf.Abs(bx.size.z * ls.z) * 0.5f; var o = c - cw; float px = Vector3.Dot(o, ax), pz = Vector3.Dot(o, az);
-                        float penX = ex - Mathf.Abs(px) + r, penZ = ez - Mathf.Abs(pz) + r;
-                        push = penX < penZ ? ax * (px >= 0f ? penX : -penX) : az * (pz >= 0f ? penZ : -penZ);
-                    }
-                    else continue;
+                    if (!OutOf(col, c, r, out var push)) continue;
                     var q = Pos[k] + push; q.y = Pos[k].y; Pos[k] = q; c += push; WallPushes++;
                 }
             }
@@ -573,7 +594,7 @@ namespace GE.Survival.Swarm
                 else if (m == Mode.Chase && dist > 0.1f) yaw[k] = Mathf.MoveTowardsAngle(yaw[k], Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, turn);
                 gait[k] += hs * dt * S.stepsPerM * Mathf.PI * 2f;
             }
-            if (!Frozen) { Relax(me, hardM, hn, g); OutOfWalls(); }
+            if (!Frozen) { Relax(me, hardM, hn, g); OutOfBodies(); OutOfWalls(); }
             Colliders();
             Dead(dt);
             Draw();

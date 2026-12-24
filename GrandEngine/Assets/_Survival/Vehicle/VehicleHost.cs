@@ -291,6 +291,8 @@ namespace GE.Survival.Vehicle
         public void GoTo(VehicleCourse.Lane l) => GoTo(Course.Start(l), Course.StartYaw(l));
         public void GoTo(Vector3 at, float yaw)
         {
+            Note = ""; // it was said about the place he left
+            noteT = -99f;
             Car.Put(at, yaw);
             Tracks.Forget();
             if (Tow != null) Tow.Behind();

@@ -121,16 +121,21 @@ namespace GE.Survival.Vehicle.EditorTools
             fc.enabled = true;
         }
 
-        sealed class Seen { public int Came, Aimed, Inside, Drags; public float First = -1f, Near = 999f; public override string ToString() => $"{Came} of {Many} came to it{(First >= 0f ? $", the first after {First:0.0} s" : "")}; most drawn at once {Aimed}; nearest {Near:0.0} m from it"; }
-        static readonly bool[] came = new bool[SwarmRig.Max];
+        sealed class Seen { public int Came, Aimed, Inside, Drags; public float First = -1f, Near = 999f, Far; public override string ToString() => $"{Came} of {Many} came to it{(First >= 0f ? $", the first after {First:0.0} s" : "")}; most drawn at once {Aimed}; nearest {Near:0.0} m from it"; }
+        static readonly bool[] came = new bool[SwarmRig.Max], drawn = new bool[SwarmRig.Max];
         static void Look(Seen r, float t0, Vector3 at, bool hull)
         {
             int aimed = 0;
             for (int k = 0; k < rig.Count; k++)
             {
                 if (!rig.IsAlive(k)) continue;
-                if (life.DrawnBy(k, engine)) aimed++;
                 float d = hull ? FromHull(rig.Pos[k]) : Flat(rig.Pos[k] - at);
+                if (life.DrawnBy(k, engine))
+                {
+                    aimed++;
+                    if (!drawn[k]) r.Far = Mathf.Max(r.Far, d);
+                    drawn[k] = true;
+                }
                 r.Near = Mathf.Min(r.Near, d);
                 if (hull && d < 0.02f) r.Inside++;
                 if (d > 2.5f || came[k]) continue;
@@ -145,6 +150,7 @@ namespace GE.Survival.Vehicle.EditorTools
             Random.InitState(seed);
             rig.Clear();
             System.Array.Clear(came, 0, came.Length);
+            System.Array.Clear(drawn, 0, drawn.Length);
             // from the south-east; metres from the hull's near side to the middle of the group
             var dir = new Vector3(1f, 0f, -0.3f).normalized;
             var at = new Vector3(Spot.x, 0f, Spot.y) + dir * (metres + car.S.widthM * 0.5f);
@@ -214,9 +220,10 @@ namespace GE.Survival.Vehicle.EditorTools
             {
                 var r = new Seen();
                 yield return Test(r, m, m < 30f ? 22f : 28f);
-                Log($"engine hot, {m:0} m away: {r}; frames x bodies inside the hull {r.Inside}");
+                Log($"engine hot, {m:0} m away: {r}; the furthest was {r.Far:0.0} m away when drawn; frames x bodies inside the hull {r.Inside}");
                 if (m < 40f) Check(r.Came >= Many * 0.75f, $"hot it draws them from {m:0} m");
-                else Check(r.Aimed <= Many / 4 && r.Came <= Many / 4, $"past its distance ({m:0} m) it draws at most a few on the near side");
+                // from here their own way passes it 37 m off, so some come within its distance by themselves
+                Check(r.Far <= engine.NoticeM + 0.5f, $"nobody is drawn from further than its distance ({r.Far:0.0} of {engine.NoticeM:0} m)");
                 Check(r.Inside == 0, "none stands inside the hull");
                 if (m == 25f) yield return Shot("2_engine_hot", G(Spot.x - 9f, Spot.y + 9f) + Vector3.up * 6f, G(Spot.x + 1f, Spot.y));
             }
