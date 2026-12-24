@@ -100,9 +100,9 @@ Line numbers are from `survival/sleeper-1`.
 - `Thaw` may reach 1 before that. **The ice holds until the blast:** `IceOff` and `Blast` both wait for the fixed time.
 - **He cannot take the core before the blast.** The take opens at `Thawed` today (`:249`, `:61`). It must wait for the blast too, or he can take it through the ice.
 - **Once `Thaw` is 1, the beats and the blast no longer need the fire** (`go`, `:240`), until the blast has come. So a fire that goes out after that changes nothing, and the blast always comes. After the blast the rule is as today.
-- **Thaw done but not foreseen** (he built up the fire late): the ice holds, the next beat is a normal pulse, and the one after it is the blast. The ice can then hold for 5 to 7 s.
-- **The fire only gets weaker in the last gap:** the blast still comes at the fixed time. Set `Thaw` to 1 there. At most 2.5 % was missing in my cases.
-- **The fire goes out in the last gap before `Thaw` is 1:** call off the blast, clear the fixed time, fade the breath out in 0.3 s, and bring the rise and the energy back in 2 s if they had stopped. Look ahead again at the first beat after he lights it.
+- **Thaw done but not foreseen** (he built up the fire late): the ice holds, the next beat is a normal pulse, and the one after it is the blast. The ice can then hold for 3.5 to 6.6 s.
+- **The fire only gets weaker in the last gap:** the blast still comes at the fixed time. Set `Thaw` to 1 there. At most 3.2 % was missing in the cases we calculated.
+- **The fire goes out in the last gap before `Thaw` is 1:** call off the blast, clear the fixed time, fade the breath out in 0.3 s, and bring the rise, the energy and the world (wind, steps, fire) back in 2 s if they had stopped. Look ahead again at the first beat after he lights it.
 - **`lastBlast` off:** all as today. The ice breaks at `Thaw` 1, with no waiting and no breath, and the energy stops there in 0.5 s.
 - `Refreeze` (`:310`) must clear the fixed time. A load or a restart too.
 - `GateThaw` may still blast at once. The breath is then left out.
@@ -127,6 +127,8 @@ Line numbers are from `survival/sleeper-1`.
   - It stops with the breath, 0.12 s before the blast (fade 0.05 s), and stays silent for 8 s after the blast.
   - From 8 to 13.5 s after the blast the volume comes back: `((t - 8) / 5.5)^1.5` of normal.
   - It comes back muffled: a low-pass at 350 Hz until 8.5 s, opening evenly in pitch to 16 kHz at 13.5 s. Then take the filter off.
+- **Do not silence the world with `Sfx.Master`.** The players on this page follow it, so the ringing and the beats would go silent too. The game has no audio mixer, so the world needs its own volume factor.
+- **Two sounds do not go through `Sfx`:** the wall breaker's whine (`SwarmBreaker.cs:116`) counts as a machine, see P5. His gasps when his health falls (`ColdBody.cs:244`) stay as they are: they are inside his own head, and they warn him. He has not heard that.
 - **P5, one switch:** his own gun and the machines stay at a quarter of their volume, with the same low-pass, so a shot never feels broken. Switch off = they are silent like the wind.
 - The beats start again at 10 s, as today, at full volume and not muffled. He has not heard that together with the ringing.
 - Only for a player within 40 m of the core. Farther away there is no ringing and the world stays. My number, not heard.
