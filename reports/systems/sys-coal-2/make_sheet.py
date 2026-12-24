@@ -14,7 +14,7 @@ T(40,26,"Coal is a better fuel",52,INK,True); y=P(40,96,"Version 2. A proposal. 
 y0=y; y+=62; bad=("Coal lies near. He could have it on day two.","A calm night at home then asks nothing of him.","A clever player gets a week from one crate.","A fire that goes out unseen at dusk kills in 3.4 minutes.","Mining is not designed. The sledge takes only logs today."); R(30,y0,1050,y0+62+len(bad)*42+14,TILE); T(56,y0+12,"The weak points",32,RED,True)
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+6
 y=y0+62+len(bad)*42+50; H1("The two fuels")
-for i,(n,p,h,rows) in enumerate((("Wood, 2 logs",logs,84,(("Burns","7 min"),("Heat","+29"),("Feed it","Dusk and once more"))),("Coal, 1 crate",crate,102,(("Burns","89 min in a good hut"),("Heat","+35"),("Feed it","Every 3 days"))))):
+for i,(n,p,h,rows) in enumerate((("Wood, 2 logs",logs,84,(("Burns","6 min in a good hut"),("Heat","+29"),("Feed it","Dusk and once more"))),("Coal, 1 crate",crate,102,(("Burns","89 min in a good hut"),("Heat","+35"),("Feed it","Every 3 days"))))):
     x=30+i*518; R(x,y,x+502,y+330,TILE); T(x+24,y+14,n,31,INK,True); p(x+130,y+160); flame(x+330,y+160,h)
     for j,(a,b) in enumerate(rows): T(x+24,y+186+j*44,a,28,DIM); T(x+160,y+184+j*44,b,30,WARM if i else INK,True)
 y+=366; H1("Three days and nights"); y=P(40,y,"Each mark is one time he feeds the fire.",27,1000,DIM)+14
