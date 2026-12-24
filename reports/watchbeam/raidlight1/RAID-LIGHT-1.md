@@ -33,6 +33,7 @@ the raid follows the light (`RaidLight.follow`, on in this branch) and the view 
 | machines alive at the take: by itself / forced to | 12 / 12 | 14 / 12 |
 | wave at the take, next wave in | 7, 7.0 s | 7, 7.0 s |
 | **does he get home** | **no, dead after 20 s, 31 m** | **no, dead after 22 s, 33 m** |
+| his speed: average / from the 15th second | 1.5 m/s / 0.9 to 1.2 m/s, slope 14 degrees | 1.5 m/s / 0.9 to 1.2 m/s, slope 14 to 17 degrees |
 | came within 25 m | **22** | **6** |
 | reached him (4 m) | 8 | 3 |
 | bites | 7 | 7 |
@@ -47,6 +48,9 @@ the raid follows the light (`RaidLight.follow`, on in this branch) and the view 
 - **Not forced:** where the Watcher looks (22 m from him at the take, in both), and the bot's own steps.
 - About 5 points of health go in the first 5 s without a bite, in both. Probably the jump off the block; not looked into.
 - Waves 8 and 9 came during the run in both, 28 machines in all in each trip. With the light on they are made on the light's side.
+- **He is slow.** 1.5 m/s on average is slower than the machines (2.0 to 2.35 m/s), so they catch him.
+- **Not looked into:** the log's share "held by others (the cold)" drops from 1.00 to 0.64-0.70 from the 15th second in both trips, with his warmth at 90 to 94.
+- With the light off the log counts 8 hits by small machines against 7 bites; not looked into.
 - He got 33 m at most, so these trips say nothing about the ground near the crash.
 
 ![same start, light on](samestart_on.jpg)
