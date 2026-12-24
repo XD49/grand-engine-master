@@ -15,6 +15,14 @@ Pictures: `above1_seed1.png`, `above1_seed2.png`, `above1_seed3.png`.
 
 ## Faults first
 
+*Notes of the Checker, 24 Dec, added on top. LD-ABOVE-2 replaces the rule for the generator.*
+
+- **He walks by day, and by day the lamp is off today.** Every line here about the wreck's lamp needs a yes to the weak day lamp.
+- **The rule for the generator fails on seeds 4, 5 and 6.** No place there gives 820 m and back in 19 minutes. The best is 28, 55 and 23 minutes.
+- **SYS-WRECK-3 wants the wreck nearer:** at most about 14 minutes from the crash. My rule 3 cannot hold with that on seed 3. The nearer wreck wins.
+- **I counted no time for taking the suit.** Systems counts 30 seconds. On seed 2 he then arrives with no warmth and 65 health, not 1 and 100.
+- **The night needs 6 pieces of wood** (SYS-WRECK-2): 2 lie in the wreck, he carries 4 from the crash.
+
 1. **In made clothes (+6) he dies just before the wreck:** after 10.3, 13.0 and 12.3 minutes.
 2. **A little more wind kills him, also with the suit.** The game's day has 1.2 m/s. At 1.4 m/s he dies on all three seeds. Systems found the same on its way.
 3. **Seed 2 is on the edge.** With the suit he arrives with 1 warmth. If he walks 10% slower he loses 14 health.
@@ -77,7 +85,7 @@ So the rule of the crash holds here too. He does not arrive with full warmth, so
 | Clothing for that | **More than +20** | **More than +20** | **+20** |
 
 - **300 m and back does not fit in a day** from this wreck. It takes a second place to sleep nearer, or a faster way to move.
-- Systems counts +14 from its own wreck, which stands nearer to the Watcher.
+- Systems now counts from the cold camp (SYS-WRECK-3): +13, +21 and +14 with today's rules.
 
 ## The places, in metres from the crash
 
