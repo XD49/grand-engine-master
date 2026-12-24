@@ -1,3 +1,39 @@
+# Check: ONE-WORLD-1 step a, the repairs
+
+**PASS WITH NOTES.** The fire-alone night is explained and run again, and it now proves what it should. Two lines on the page still carry the old result.
+
+Checked at `eb6c80a9f` (`survival/sleeper-1`), 25 Dec 2026. Newest park note: add 171. I ran no Unity.
+
+1. **The page still says "DEAD 22:05" for the fire alone in two places.** The night table (line 41) names the void file, and so does the line below it about `night_bank_off_open.txt` (line 46). Weak point 4 says 02:02. Put the new time and the new file in the table, and "void" in the other line.
+2. **The new run was made with other probe code than the commit.** Its warmth lines have a longer trace ("the wood's own felt heat ...") that the pushed probe cannot print. The page does not say so. It does not change the result.
+3. **The repaired office gates ran on seed 1 only.** cw24, cw25, cw26 and cw28 read PASS there with 0 exceptions. I had asked for seeds 1, 2, 3, 7 and 13 for cw24, cw25 and cw28 (`office-gatefix-1`). The other four seeds are owed.
+
+**The cause holds up:**
+- `HearthTick` puts every piece of the hull fire back where it was laid, unless he holds it. The rule came on 23 Dec, after the good run of 22 Dec.
+- With the rule off, the fire stays within 0.1 m of where it was laid, 1.3 m from him, and the heat is there.
+- The switch is off in play. Only the probe sets it, and the facts file says FORCED.
+
+**The three nights on seed 1:**
+
+| Night | Result |
+|---|---|
+| Hull alone | dead 22:06 |
+| Fire alone | dead 02:02 (22 Dec: 02:14) |
+| Hull and a fed fire | alive at 07:12, lowest warmth 85 |
+
+That is the decision of 12-20: either one alone freezes, both together live (`first-night-fire-and-shelter`).
+
+**My other notes:**
+- 73 or 70 rocks: explained on the page. cw28 has not been run in the sleeper start.
+- Rocks that vanish: still not measured. The rule lays no group within 100 m of the start (`coverRockStartM`), so that group stood at least that far away.
+- The name cw32: settled, the clothes gate is cw40.
+
+**For the Lead:** what a restart does is decided (add 170), but it is not in this build. Alt+R still only sets the clock back here.
+
+**Not proved:** no gate has run since this last commit. Other seeds, and plain Play by hand.
+
+## Older check
+
 # Check: ONE-WORLD-1 step a, the build the combined world is merged onto
 
 **PASS WITH NOTES.** The black screen's source is found and cured. One of the three nights does not prove what the page says.
