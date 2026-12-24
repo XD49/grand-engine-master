@@ -31,7 +31,7 @@ Line numbers are from `survival/sleeper-1`.
 - **The same two files play on every beat,** slow or fast. The 12 s rule stays only for the siren: long siren when the next beat is 12 s away or more, short siren when it is less.
 - **Pitch exactly 1.0.** `Sfx` changes every sound by up to 6 % (`Sfx.cs:44`), so the pulse must not go through that change.
 - **Play it flat (2D) at every distance,** because he approved it in stereo. The price: near the core, the ear no longer tells him where it is.
-- **Volume 1.0 near the core, falling with distance on the same curve as the blast boom.** Then the boom stays 3 dB louder than the pulse everywhere. The siren follows the same curve, so it keeps its place behind the pulse at every distance. **The siren's own volume is open:** the director finds 0.34 too loud and is choosing a lower one. This curve is my proposal; the director has not heard it.
+- **Volume 1.0 near the core, falling with distance on the same curve as the blast boom.** Then the boom stays 3 dB louder than the pulse everywhere. The siren follows the same curve, so it keeps its place behind the pulse at every distance. **The siren's own volume is 0.23, long and short** (it was 0.34; the director found that too loud and chose a third quieter). This curve is my proposal; the director has not heard it.
 - **Give it its own two sound players,** one for each file. The shared 16 cut the oldest sound when all are busy, and in a fight that could cut the 8.5 s tail. Two are enough: with beats every 3.5 s, a file comes back after 7 s, when it is almost silent. **These two players must still follow `Sfx.Master`** (0.6, `Sfx.cs:12` and `:44`). Without it the pulse is 4.4 dB too loud, louder than the boom.
 - **Start the file before the beat,** 0.12 s for `pulse_3_big` and 0.25 s for `pulse_1_big`, so the blow lands on it.
 - **The first beat cannot be known early,** so its file starts on the beat and the blow lands 0.12 s late. That is why `pulse_3_big` goes first. **The same after a fire is lit again:** that beat is not known early either, so start the turns again with `pulse_3_big`.
@@ -41,8 +41,8 @@ Line numbers are from `survival/sleeper-1`.
 
 ## Checked by measuring
 
-- Beats every 3.5 s, as after the blast, with the short siren on each: the sum peaks at 0.82, so nothing clips. The old echo is about 15 dB under the next blow.
-- The last four beats with sirens and the new boom: the sum peaks at 0.92.
+- Beats every 3.5 s, as after the blast, with the short siren on each, still at 0.34: the sum peaks at 0.82, so nothing clips. The old echo is about 15 dB under the next blow.
+- The last four beats with sirens at 0.34 and the new boom: the sum peaks at 0.92.
 - Not tested: how it sounds in the game with guns, wind and machines.
 
 ## Licence
