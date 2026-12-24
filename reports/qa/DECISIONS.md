@@ -9,7 +9,11 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
-| The full map is a new window over the whole screen, like holding the map device to his face. He cannot walk while he looks at it, and the game does not pause. A full round radar, not a fan, with less information. The small radar sits at the top right. A try: no fire icon, only the heat map and enemy marks. A sleeper in ash colour: yes. Replaces "a full-screen map he can walk under". | board-answers-12-25-night, park-12-12-early (add 184) |
+| No small radar on the play screen until he asks again: "it start to crowd the play screen now". Only the full map is worked on. | board-answers-12-25-night, park-12-12-early (add 188) |
+| The mantle card (art-cloth-2) is approved, both points yes. | board-answers-12-25-night, park-12-12-early (add 188) |
+| Radar round 3 (ui-radar-3): "No, wrong direction". Back to "the latest circle version before we move to fan version". Which round he means is open. | board-answers-12-25-night, park-12-12-early (add 187) |
+| Raid sounds, round 5 (snd-raid-5) approved: pulse A and siren A, "one siren behind the mountains", 2.6 s after the blow. No thaw sound. | board-answers-12-25-night, park-12-12-early (add 187) |
+| The full map is a new window over the whole screen, like holding the map device to his face. He cannot walk while he looks at it, and the game does not pause. A full round radar, not a fan, with less information. The small radar sits at the top right (**dropped for now**, add 188). A try: no fire icon, only the heat map and enemy marks. A sleeper in ash colour: yes. Replaces "a full-screen map he can walk under". | board-answers-12-25-night, park-12-12-early (add 184) |
 | Raid sounds, round 4: core pulse A is locked. The siren: all three takes no; higher, and like a distant siren. The thaw has no sound for now. The siren 2.6 s after the blow: yes. | board-answers-12-25-night, park-12-12-early (add 184) |
 | The clothes (ART-CLOTH-1) are approved. The dead: A, a blanket over him. The player: 2, the mantle, trousers included, feet bare until boots. Ochre means cloth. To fix: the cloth over the mouth has no hole. | board-answers-12-25-night, park-12-12-early (add 184) |
 | The balance sheet (SYS-SHEET-2) is approved. "One number": a machine has the same health and bite time on patrol and in the raid. | board-answers-12-25-night, park-12-12-early (add 184) |
@@ -178,7 +182,7 @@ I read the newest files in full. For older files I read the description and the 
 | Always create demand. An early material works but falls short on purpose. Wood in a turret is not enough; coal is the answer. | game-concept-12-23 |
 | Carry limit about 500, on Valheim's weight scale (Valheim: 300). It need not be realistic. | inventory-direction-12-16 |
 | HUD look: the full cold tube (B) is superseded. | ui-ammo-and-stamina-picks |
-| No minimap. The full map opens on M only, and it is the CRT radar. (Changed on 25 Dec: a small radar in the toolbar, and a full-screen map he can walk under.) | ui-ammo-and-stamina-picks |
+| No minimap. The full map opens on M only, and it is the CRT radar. (Changed twice on 25 Dec; since add 188 there is again no small radar, and he cannot walk under the full map.) | ui-ammo-and-stamina-picks |
 | Pack = places, stacks and a weight limit, like Valheim but generous. Everyday items never feel tight. Only bulk (logs, stone, metal, heavy base parts) hits the limit. | inventory-direction-12-16 |
 | The first engine vehicle comes after the second base. | game-concept-12-23 |
 | Engines can burn logs, but coal or better is the proper fuel. | game-concept-12-23 |
