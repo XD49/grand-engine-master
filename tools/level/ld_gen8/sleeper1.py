@@ -21,8 +21,9 @@ def search(q,**k):
     L={**RULE,**k}; d=q['d']; c=d['cell']; X,Z,D=d['X'],d['Z'],d['D']; sl,off,_=q['pl']; T0=q['T0']; m=int(np.ceil(L['bankm']/c)); y,x=np.mgrid[-m:m+1,-m:m+1]; disc=np.hypot(x,y)*c<=L['bankm']; bank=maximum_filter(d['sl'],footprint=disc); q['bank']=bank
     grow=((d['sl']<=30)&(d['W']<=0)&d['land']).astype(float); r=int(100/c); y,x=np.mgrid[-r:r+1,-r:r+1]; K=(np.hypot(x,y)*c<=100).astype(float); from scipy.signal import fftconvolve; q['trees']=fftconvolve(grow,K,'same')*c*c/1600*.35   # expected standing dead trees within 100 m: one chance of 35% per 40 m cell, on ground up to 30 degrees (TerrainTrees)
     t=dict(distance=(D>=L['near'])&(D<=L['far']),walk=d['home']&(T0<=L['walk']),flat=(sl<=L['flat'])&(off<=L['off']),bank=bank<=L['bank'],water=q['dw']>L['water'],trees=q['trees']>=L['trees'],seen=q['vis']); return t,np.flatnonzero(np.logical_and.reduce(list(t.values())))
-def plain(s):   # the world as the generator makes it today: its own crash place, no closed cliff line, no marked way
-    d,_=pickle.load(open(f'{DATA}/mark2_base_{s}.pkl','rb')); N=d['N']; d['up']=np.zeros((N,N),bool); GR=graph(d,cost(d)); t0,pr=dijkstra(GR,indices=d['i0'],return_predecessors=True); T0=t0.reshape(N,N)/60; d['home']=d['land']&np.isfinite(T0); q=dict(d=d,t0=t0,pr=pr,T0=T0); q['xy']=lambda k:np.array((d['X'].flat[k],d['Z'].flat[k]))
+def plain(s,d=None):   # the world as the generator makes it today: its own crash place, no closed cliff line, no marked way
+    if d is None: d,_=pickle.load(open(f'{DATA}/mark2_base_{s}.pkl','rb'))
+    N=d['N']; d['up']=np.zeros((N,N),bool); GR=graph(d,cost(d)); t0,pr=dijkstra(GR,indices=d['i0'],return_predecessors=True); T0=t0.reshape(N,N)/60; d['home']=d['land']&np.isfinite(T0); q=dict(d=d,t0=t0,pr=pr,T0=T0); q['xy']=lambda k:np.array((d['X'].flat[k],d['Z'].flat[k]))
     E=d['E']; q['eye']=(np.array(E[:2]),E[2]); q['vis']=seen(d,E)[0]; q['dw']=edt(d['W']<=0)*d['cell']; return q
 def one(s):
     q=plain(s); i=q['d']['i0']; q['pl']=slopes(q); d=q['d']; X,Z=d['X'],d['Z']; t,ix=search(q); r=dict(seed=s,crash_spot=int(i),crash=[float(v) for v in d['start']],left={n:0 for n in t}); base=np.ones(X.shape,bool)
