@@ -105,7 +105,7 @@ namespace GE.Survival.CrashWatch
         bool SoldierFinds(FrozenDead.Body b, out int got, out string say)
         {
             var left = HeldBy(b); string s = Give(left, inv, null, out got);
-            say = left.Count == 0 ? $"found: {s}" : got > 0 ? $"found: {s} ({Left(left, inv)}: the rest stays on him)" : $"{Left(left, inv)}: it stays on him"; return left.Count == 0;
+            say = left.Count == 0 ? $"found: {s}" : got > 0 ? $"found: {s} ({Left(left, inv)}: the rest stays on him)" : $"{Left(left, inv)}: it stays on him"; if (s.Contains("cloth")) say += FrozenDead.I.ClothHint(); return left.Count == 0;
         }
 
         void Begin()
@@ -113,6 +113,7 @@ namespace GE.Survival.CrashWatch
             Clear(); I = this; one = FindAnyObjectByType<OneRig>(); fire = FindAnyObjectByType<WoodFireRig>(); inv = FindAnyObjectByType<LoopInventory>();
             if (!fHooked) { fHooked = true; fPrev = LoopInventory.FClaimed; LoopInventory.FClaimed = () => (fPrev != null && fPrev()) || Aimed != null || tookFrame == Time.frameCount; }
             laid = false; beganAt = Time.time; FrozenDead.CoatC = 0f; FrozenDead.Finds = SoldierFinds;
+            if (!GetComponent<ClothesTeach>()) gameObject.AddComponent<ClothesTeach>(); // CLOTHES-CRAFT-1
         }
         // laid once the hull night is (its fire, his place and the pile must be known), or after a short wait
         public bool Laid => laid;
@@ -188,6 +189,7 @@ namespace GE.Survival.CrashWatch
             if (s.Left.Count == 0) { s.Searched = true; Searches++; foreach (var mr in s.Look) if (mr) mr.sharedMaterial = done; } // seen: it goes dark, searched
             Sfx.Play("pickup_rustle", s.At, 1f, 0.8f);
             LastSaid = empty ? $"{WordOf(s.Row.model)}: nothing" : s.Left.Count == 0 ? $"found: {got}" : n > 0 ? $"found: {got} ({Left(s.Left, inv)}: the rest stays here)" : $"{Left(s.Left, inv)}: it stays here";
+            if (got.Contains("cloth") && FrozenDead.I) LastSaid += FrozenDead.I.ClothHint(); // CLOTHES-CRAFT-1
             if (fire) fire.Say(LastSaid, 4f);
             return got;
         }

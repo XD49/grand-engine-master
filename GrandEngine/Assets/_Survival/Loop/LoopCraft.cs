@@ -30,9 +30,10 @@ namespace GE.Survival.Loop
         public void Needed(Vector3 near, float radiusM, List<NeededPiece> into)
         {
             var b = TheBench; if (b == null || b.Built || PlacingBench || !settings || SticksBench) return; // BUILD-PLAY-1: a bench of sticks guides no cuts
-            if (Vector3.Distance(Flat(near), Flat(b.At)) > radiusM) return;
+            if (Vector3.Distance(Flat(near), Flat(b.At)) > radiusM && !(GuideAway && Vector3.Distance(Flat(near), Flat(GuideAt)) < 12f)) return;
             into.Add(new NeededPiece(settings.benchPieceLenM, settings.benchPieceCm.x));
         }
+        [System.NonSerialized] public bool GuideAway; [System.NonSerialized] public Vector3 GuideAt; // CLOTHES-CRAFT-1: the ghost guides the cut at the tree marked for it too, however far off that stands
         public LoopSettings settings;
         public ItemsRig Items { get; private set; }
         public Transform Stream { get; private set; }
@@ -221,8 +222,15 @@ namespace GE.Survival.Loop
         public void StartBench()
         {
             if (TheBench != null && TheBench.Built) { Note("the bench is built"); return; }
+            if (TheBench != null && TheBench.Filled == 0 && !PlacingBench) { PlacingBench = true; placedFrom = Time.frameCount; Note(PlaceNote, 1f); return; } // CLOTHES-CRAFT-1: an empty ghost can be moved
             if (TheBench != null) { Note("the bench ghost is set: carry thin dead wood to it"); return; }
             PlacingBench = true; placedFrom = Time.frameCount; Note(PlaceNote, 1f);
+        }
+        // CLOTHES-CRAFT-1: the world sets the ghost for him (he has the cloth and no bench yet); Tab, BENCH moves it while it is empty
+        public bool OfferBench(Vector3 at, float yaw)
+        {
+            if (TheBench != null || PlacingBench || !settings) return false;
+            TheBench = MakeBench(); TheBench.At = at; TheBench.Yaw = yaw; Pose(TheBench); LoopSound.Play(LoopSound.BenchSet, at); Debug.Log($"CLOTHES-CRAFT-1 bench ghost offered at {at}"); return true;
         }
         void Placing()
         {
@@ -343,7 +351,7 @@ namespace GE.Survival.Loop
             b.Built = true; LoopSound.Play(LoopSound.BenchBuilt, b.At); foreach (var t in b.Laid) if (t) Destroy(t.gameObject); b.Laid.Clear(); if (b.Ghost) Destroy(b.Ghost.gameObject);
             b.Seat = Part(b.Root, PrimitiveType.Cube, new Vector3(0f, 0.45f, 0f), new Vector3(1.6f, 0.1f, 0.5f), woodMat).transform;
             Part(b.Root, PrimitiveType.Cube, new Vector3(-0.65f, 0.2f, 0f), new Vector3(0.12f, 0.4f, 0.45f), woodMat); Part(b.Root, PrimitiveType.Cube, new Vector3(0.65f, 0.2f, 0f), new Vector3(0.12f, 0.4f, 0.45f), woodMat);
-            Note("the bench is built: F on it shows what it can make next", 6f); Debug.Log("LOOP-E bench built");
+            Note(GE.Survival.Core.CraftAsk.Ready ? "the bench is built: F on it makes the warm clothes" : "the bench is built: F on it shows what it can make next", 6f); Debug.Log("LOOP-E bench built");
         }
         void ClearBench() { if (TheBench != null && TheBench.Root) Destroy(TheBench.Root.gameObject); TheBench = null; PlacingBench = false; ListShown = false; SledgeMade = false; if (Haul) Haul.ClearSledge(); }
 

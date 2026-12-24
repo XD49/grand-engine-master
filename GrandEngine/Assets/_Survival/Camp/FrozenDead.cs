@@ -21,6 +21,7 @@ namespace GE.Survival.Camp
         [Tooltip("The whole world's air, day and night, moved by this, deg C (the cold start). PLAY-FIX 12-19 (director): -6.5, so the unclothed flat day by the camp feels about -6 (was -4: -3.5)")] public float coldShiftC = -6.5f;
         [Tooltip("Clothes worn: feels-like + this at all hours, deg C. PLAY-FIX 12-19 (director): +6 (was +4), so the clothed flat day is about 0")] public float clothesC = 6f;
         [Tooltip("Scraps the bench takes for the clothes")] public int scrapsForClothes = 3;
+        [Tooltip("CLOTHES-CRAFT-1 (Systems' price, not yet seen by the director): scraps without the dead man's coat worn. Crash world only; elsewhere there is no coat and the price above stands")] public int scrapsNoCoat = 6;
         [Tooltip("Scraps one dead soldier gives (min, max)")] public Vector2Int scrapsPerBody = new Vector2Int(1, 2);
         [Tooltip("Hold F this long on a dead soldier to search it, s")] public float searchHoldS = 1.5f;
         [Tooltip("Search reach from the body, m, and the aim cone, deg")] public float reachM = 2.4f, aimDeg = 20f;
@@ -143,16 +144,21 @@ namespace GE.Survival.Camp
         }
 
         // ---------------- clothes ----------------
+        // what the bench takes now: fewer scraps with the dead man's coat on him (crash world only: no other world has a coat)
+        public int ClothPrice => Finds != null && CoatC <= 0f ? S.scrapsNoCoat : S.scrapsForClothes;
+        public int ClothHave => inv && inv.Inv != null ? inv.Inv.CountOf("scrap") : 0;
+        // after a find of cloth: what it is for and how much is still missing (the line the crash world's own search had lost)
+        public string ClothHint() => ClothesOn ? "" : ClothHave >= ClothPrice ? " (enough for warm clothes: a bench makes them)" : $" (warm clothes: {ClothHave} / {ClothPrice})";
         string BenchLine()
         {
             if (ClothesOn) return "CLOTHES   worn\n\n";
-            int c = inv && inv.Inv != null ? inv.Inv.CountOf("scrap") : 0;
-            return c >= S.scrapsForClothes ? $"CLOTHES   cloth scrap {c} / {S.scrapsForClothes}   READY: F here makes them\n\n" : $"CLOTHES   cloth scrap {c} / {S.scrapsForClothes} (from the frozen soldiers)\n\n";
+            int c = ClothHave, k = ClothPrice; string coat = k != S.scrapsForClothes ? $", or {S.scrapsForClothes} with a coat worn" : "";
+            return c >= k ? $"CLOTHES   cloth scrap {c} / {k}   READY: F here makes them\n\n" : $"CLOTHES   cloth scrap {c} / {k}{coat} (from the dead)\n\n";
         }
         public bool MakeClothes()
         {
-            if (ClothesOn || !inv || inv.Inv == null || inv.Inv.CountOf("scrap") < S.scrapsForClothes) return false;
-            for (int i = 0; i < S.scrapsForClothes; i++) inv.TakeOne("scrap");
+            if (ClothesOn || !inv || inv.Inv == null || inv.Inv.CountOf("scrap") < ClothPrice) return false;
+            for (int i = 0, k = ClothPrice; i < k; i++) inv.TakeOne("scrap");
             SetClothes(true); ClothesMade++;
             Sfx.Play("pickup_rustle", one.Valley.Player.transform.position, 1f, 0.7f);
             if (rig) rig.Say($"made clothes from the scraps: worn (+{S.clothesC:0} warmer)", 4f);
