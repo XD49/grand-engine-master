@@ -84,9 +84,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             var inv = Object.FindAnyObjectByType<LoopInventory>();
             if (W.Hands.Count > 0) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.3f); }
             if (inv && inv.Inv.Selected >= 0) { yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); yield return Seconds(0.4f); }
-            fights31++; yield return Fight30(14f, 25f);
+            Nearest30(T.Player.transform.position, out float bd0); Say($"    a machine {bd0:0.0} m off in '{phase30}': the rifle out (hands {W.Hands.Count}), a fight"); fights31++; yield return Fight30(14f, 25f);
         }
-        static int fights31, trees31;
+        static int fights31, trees31, sides31;
         // hold F on a place in the wreck (Search30's way), by Go31: it fights and goes round
         static IEnumerator Search31(CrashWatchSearch.Spot ms, string what)
         {
@@ -149,13 +149,14 @@ namespace GE.Survival.CrashWatch.EditorTools
                 yield return GateInput.LookAt(cam, mid, 1.5f, 200); yield return Seconds(0.15f);
                 bool on = craft.BenchOnCrosshair(out _), aimed = craft.BenchAimed();
                 if (!on || !aimed) { Say($"  bench try {tries + 1}: the crosshair on it {on}, in reach and looked at {aimed}; {Flat(pl.position - b.At).magnitude:0.0} m from it; wood aimed {(W.Aimed != null ? W.Aimed.Name : "none")}"); continue; }
-                yield return GateInput.Tap(Key.F); yield return Seconds(0.3f); yield break;
+                int h0 = W.Hands.Count; string live = W.Hands.Count > 0 ? W.Hands[W.Hands.Count - 1].Name : "nothing"; yield return GateInput.Tap(Key.F); yield return Seconds(0.3f);
+                if (craft.TheBench != null && !craft.TheBench.Built && W.Hands.Count >= h0 && h0 > 0) Say($"    F on the bench with {h0} in the hands (top: {live}): still {W.Hands.Count}; '{craft.Hint}'"); yield break;
             }
         }
 
         static IEnumerator Run31()
         {
-            fails22 = 0; stuck30 = 0; walked30 = 0f; fights31 = 0; phase30 = "the start";
+            fails22 = 0; stuck30 = 0; walked30 = 0f; fights31 = 0; sides31 = 0; phase30 = "the start";
             yield return Up6(); var r = CrashWatchRig.I; var g = GazeRig.I;
             { float t = Time.time; while ((g == null || !g.Ready) && Time.time - t < 60f) { g = GazeRig.I; yield return null; } }
             { float t = Time.time; while ((WorldPlayer.I == null || !WorldPlayer.I.Rig || !WorldPlayer.I.Rig.Mix || CrashWatchPatrol.I == null || !CrashWatchPatrol.I.Armed || CrashWatchSleepers.Made.Count == 0 || !r.AxeLaid) && Time.time - t < 240f) yield return null; }
@@ -313,24 +314,27 @@ namespace GE.Survival.CrashWatch.EditorTools
                 // ===== 6. four pieces of thin dead wood into it: F takes each (the pack or the arms), F on the bench lays it =====
                 phase30 = "building the bench"; var b = craft.TheBench; int laidTries = 0; string notes = "";
                 var order = fit.OrderBy(p => p.Len <= 1.0f && p.Kg <= 1.5f ? 0 : 1).ThenBy(p => Flat(p.Mid - b.At).magnitude).ToList();
-                foreach (var p in order)
+                var queue = new Queue<WoodPiece>(order); var tried = new Dictionary<WoodPiece, int>();
+                while (queue.Count > 0)
                 {
+                    var p = queue.Dequeue(); tried[p] = tried.TryGetValue(p, out int tn) ? tn + 1 : 1;
                     if (Dead30 || b.Built || laidTries > 14) break;
+                    if (!W.W.Pieces.Contains(p) && !W.Hands.Contains(p) && inv.Inv.Slots.All(sl2 => sl2.Empty || !sl2.Things.Contains(p))) continue; // gone (laid, or burnt)
                     int stored = inv.Inv.Total; yield return Take30(p);
                     bool inHands = W.Hands.Contains(p), inPack = !inHands && W.Dragged != p && !W.W.Pieces.Contains(p) && inv.Inv.Total > stored;
                     if (W.Dragged != null) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.3f); notes += $"[{p.Name} dragged, let go] "; continue; }
-                    if (!inHands && !inPack) { notes += $"[{p.Name}: not taken: {take30Note}] "; continue; }
+                    if (!inHands && !inPack) { notes += $"[{p.Name}: not taken: {take30Note}] "; if (tried[p] < 3 && W.W.Pieces.Contains(p)) queue.Enqueue(p); continue; }
                     if (inPack)
                     {   // from the bar into the hand: its bar place
                         int slot = -1; for (int i = 0; i < inv.Inv.BarSlots; i++) if (inv.Inv.Slots[i].Id == LoopInventory.IdOf(p) && !inv.Inv.Slots[i].Empty) slot = i;
                         if (slot < 0) { notes += $"[{p.Name} went into the pack, not on the bar] "; continue; }
                         if (inv.Inv.Selected != slot) yield return GateInput.Tap(GateInput.Digit(slot));
                         float t = Time.time; while (W.Hands.Count == 0 && Time.time - t < 2f) yield return null;
-                        if (W.Hands.Count == 0) { notes += $"[bar place {slot + 1}: no wood came into the hand] "; continue; }
+                        if (W.Hands.Count == 0) { notes += $"[bar place {slot + 1}: no wood came into the hand (selected {inv.Inv.Selected + 1}, number keys taken by the gun {LoopInventory.DigitsTaken})] "; continue; }
                     }
                     int f0 = b.Filled; laidTries++; yield return BenchF31(craft);
                     if (b.Filled > f0 || b.Built) Say($"    the bench {b.Filled} / {craft.BenchNeed}: a {p.Name} {p.Cm:0} cm x {p.Len:0.0} m ({(inPack ? "from the bar" : "in the arms")}); '{craft.Hint}'");
-                    else { notes += $"[{p.Name}: F on the bench laid nothing; '{craft.Hint}' '{W.LastSay}'] "; if (W.Hands.Count > 0) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.3f); } }
+                    else { notes += $"[{p.Name} (try {tried[p]}, {(inPack ? "from the bar" : "in the arms")}): F on the bench laid nothing; hands {W.Hands.Count}; '{craft.Hint}' '{W.LastSay}'] "; if (W.Hands.Count > 0) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.3f); } if (tried[p] < 3) queue.Enqueue(p); }
                     yield return Seconds(0.2f); // the bar brings its next piece up by itself: the same number key puts it back, then the hands are empty for the next F
                     if (inv.Inv.Selected >= 0) { yield return GateInput.Tap(GateInput.Digit(inv.Inv.Selected)); yield return Seconds(0.3f); }
                     if (W.Hands.Count > 0) { yield return GateInput.Tap(Key.Q); yield return Seconds(0.3f); }
@@ -370,6 +374,11 @@ namespace GE.Survival.CrashWatch.EditorTools
                 {
                     yield return Go30(pts[i], i == pts.Count - 1 ? 2.5f : 4f, 900f - (Time.time - tWalk), true, false, watch);
                     if (go30Why == "stopped") { fights++; yield return Fight30(14f, 25f); continue; }
+                    if (go30Why.StartsWith("stuck") && sides31 < 6)
+                    {   // a hull, a bank: a step 12 m to one side, then the point again
+                        sides31++; var me = pl.position; var via = me + Vector3.Cross(Vector3.up, Flat(pts[i] - me).normalized) * (sides31 % 2 == 1 ? 12f : -12f) - Flat(pts[i] - me).normalized * 3f; via.y = r.GroundY(via.x, via.z);
+                        Say($"    stuck on the way to point {i + 2}: a side step to ({via.x:0}, {via.z:0})"); yield return Go30(via, 1.5f, 30f, false, false, watch); continue;
+                    }
                     break;
                 }
                 if (Dead30) break;
