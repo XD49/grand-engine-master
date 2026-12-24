@@ -36,6 +36,7 @@ namespace GE.Survival.Core
         public int PressedPoints => press.Count;
         public int HiddenPoints => hidden.Count;
         public int Tiles => meshes.Count;
+        public const uint LayerBit = 1u << 7; // on every piece's renderer (and its sheet's) besides the usual one: a pass can draw trodden snow alone
 
         readonly PrintBlocks press = new PrintBlocks(); // fine point (steady key) -> metres below the untouched top; also the rim-only flags
         readonly HashSet<int> hidden = new HashSet<int>();                       // ground points drawn by the fine mesh
@@ -528,7 +529,7 @@ namespace GE.Survival.Core
             {
                 var g = new GameObject($"Snow prints {tx},{tz}"); g.transform.SetParent(transform, false);
                 mf = g.AddComponent<MeshFilter>(); mf.sharedMesh = new Mesh { name = $"Snow prints {tx},{tz}" };
-                var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; meshes[key] = mf;
+                var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = material; mr.renderingLayerMask |= LayerBit; meshes[key] = mf;
                 if (look != null) { var block = new MaterialPropertyBlock(); block.SetColor("_SnowColor", look.snow); mr.SetPropertyBlock(block); } // as the chunks: the look's snow
             }
             mf.gameObject.SetActive(Drawn);

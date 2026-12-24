@@ -68,7 +68,7 @@ namespace GE.Survival.Core
             {
                 s = new Sheet { Go = new GameObject($"Snow prints sheet {at.x},{at.y}"), Mesh = new Mesh { name = "Snow prints sheet" } }; s.Go.transform.SetParent(home, false); s.Go.SetActive(drawn);
                 s.Go.AddComponent<MeshFilter>().sharedMesh = s.Mesh; s.Mr = s.Go.AddComponent<MeshRenderer>(); var r0 = put[0].GetComponent<MeshRenderer>(); s.Mr.sharedMaterial = r0.sharedMaterial;
-                if (r0.HasPropertyBlock()) { var b = new MaterialPropertyBlock(); r0.GetPropertyBlock(b); s.Mr.SetPropertyBlock(b); } s.Mr.enabled = !apart; s.Go.layer = r0.gameObject.layer; sheets[at] = s;
+                if (r0.HasPropertyBlock()) { var b = new MaterialPropertyBlock(); r0.GetPropertyBlock(b); s.Mr.SetPropertyBlock(b); } s.Mr.enabled = !apart; s.Go.layer = r0.gameObject.layer; s.Mr.renderingLayerMask = r0.renderingLayerMask; sheets[at] = s;
             }
             var bytes = new NativeArray<byte>(nv * stride, Allocator.Temp, NativeArrayOptions.UninitializedMemory); var ix = new NativeArray<ushort>(ni, Allocator.Temp, NativeArrayOptions.UninitializedMemory); var box = src[0].bounds; int v0 = 0, i0 = 0;
             s.In.Clear();

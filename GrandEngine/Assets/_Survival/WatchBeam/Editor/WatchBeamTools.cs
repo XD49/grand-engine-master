@@ -44,6 +44,7 @@ namespace GE.Survival.WatchBeam.EditorTools
         static bool raid; public static void RaidAndQuit() { raid = true; ProbeAndQuit(); } // the swarm in the light: cost, count, look
         static bool tracks; public static void TracksAndQuit() { raid = tracks = true; ProbeAndQuit(); } // what trodden snow costs every camera, and the moving shadows
         static bool live; public static void LiveAndQuit() { live = true; TracksAndQuit(); } // the frames while machines tread the snow, the sheets' memory, the shadow check put to the test
+        static bool prints, saveOnly; public static void PrintsAndQuit() { prints = true; TracksAndQuit(); } public static void SaveAndQuit() { saveOnly = true; PrintsAndQuit(); } // the footprints smoothed alone; save and load with joined snow; why a raid's frames slow down
         public static void ProbeAndQuit()
         {
             dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../reports/watchbeam/")); Directory.CreateDirectory(dir); File.WriteAllText(dir + "facts.txt", "");
@@ -307,9 +308,79 @@ namespace GE.Survival.WatchBeam.EditorTools
                 {
                     var a = Grab(cam, look, $"x_{k}_join1"); var b = Grab(cam, look, $"x_{k}_join2"); pr.ProbeApart(true); var c = Grab(cam, look, $"x_{k}_apart"); pr.ProbeApart(false); int d0 = Differ(a, b, out int m0), d1 = Differ(b, c, out int m1); Say($"ALIKE {k} {n}: joined against itself {d0} pixels differ (most {m0}); joined against one by one {d1} (most {m1}) of {a.Length}");
                 }
+                // three looks of one frozen moment: as approved, all smoothed, footprints alone. HIM = the pixels that are his (they change when he is not drawn)
+                IEnumerator Looks(string n, bool body2)
+                {
+                    IEnumerator W() { for (int i = 0; i < 12; i++) yield return null; } Time.timeScale = 0f; int px0 = S.shadowPx; bool sb = S.smoothBody; yield return W(); var eye2 = body.position + side * 2.4f + Vector3.up * 1.7f; var at2 = body.position + Vector3.up * 0.8f;
+                    foreach (var (v, a, b) in body2 ? new[] { ("close", eye2, at2), ("wide", cam, look) } : new[] { ("wide", cam, look) })
+                    {
+                        string id = $"p_{k}_{n}_{v}"; var g = new List<Color32[]>(); foreach (var (nm, sm, bo, sz, what) in new[] { ("approved", false, false, 2048, "AS APPROVED 12-24, shadow picture 2048"), ("again", false, false, 2048, "the same again"), ("today", true, true, 1024, "TODAY: all smoothed, 1024"), ("prints", true, false, 1024, "FOOTPRINTS ALONE smoothed, 1024"), ("prints2048", true, false, 2048, "FOOTPRINTS ALONE smoothed, 2048") })
+                        { S.smooth = sm; S.smoothBody = bo; S.shadowPx = sz; yield return W(); Tag($"{id}_{nm}", what); g.Add(Grab(a, b, $"{id}_{nm}")); }
+                        // whose pixels: him, and trodden snow, each found by not drawing it
+                        var rs = body.GetComponentsInChildren<Renderer>().Where(q => q.enabled).ToArray(); var cast = rs.Select(q => q.shadowCastingMode).ToArray(); WatchBeamRig.Hide = true; foreach (var q in rs) q.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; yield return W(); var with = Grab(a, b, "x1"); foreach (var q in rs) q.enabled = false; yield return W(); var gone = Grab(a, b, "x2"); for (int i = 0; i < rs.Length; i++) { rs[i].enabled = true; rs[i].shadowCastingMode = cast[i]; }
+                        pr.SetDrawn(false); yield return W(); var bare = Grab(a, b, "x3"); pr.SetDrawn(true); WatchBeamRig.Hide = false; yield return W();
+                        int D1(Color32 x, Color32 y) => Mathf.Max(Mathf.Abs(x.r - y.r), Mathf.Max(Mathf.Abs(x.g - y.g), Mathf.Abs(x.b - y.b))); float L(Color32 c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+                        var him = new bool[with.Length]; int hn = 0; for (int i = 0; i < him.Length; i++) if (D1(with[i], gone[i]) > 3) { him[i] = true; hn++; }
+                        string Line(Color32[] q) { int inHim = 0, inHimBig = 0, most = 0, out0 = 0, text = 0; for (int i = 0; i < q.Length; i++) { int d = D1(q[i], g[0][i]); if (d == 0) continue; if (i / 1280 >= 620) { text++; continue; } if (him[i]) { inHim++; if (d > 6) inHimBig++; most = Mathf.Max(most, d); } else out0++; } var hs = new List<float>(); for (int i = 0; i < q.Length; i++) if (him[i] && i / 1280 < 620) hs.Add(L(q[i])); hs.Sort(); float P(float f) => hs.Count == 0 ? -1f : hs[(int)((hs.Count - 1) * f)];
+                            return $"on him {inHim} of {hn} pixels differ from the approved (over 6 steps: {inHimBig}, most {most}), elsewhere {out0}, in the text rows at the top {text}; his brightness of 255: average {(hs.Count > 0 ? hs.Average() : -1f):0}, darkest quarter up to {P(0.25f):0}, middle {P(0.5f):0}, brightest quarter from {P(0.75f):0}"; }
+                        for (int i = 0; i < g.Count; i++) Say($"LOOK {id} {new[] { "approved", "approved again", "today", "prints only 1024", "prints only 2048" }[i]}: {Line(g[i])}"); int bn = 0; for (int i = 0; i < bare.Length; i++) if (D1(bare[i], with[i]) > 3) bn++; Say($"   trodden snow changes {bn} pixels of this view");
+                    }
+                    S.smooth = true; S.smoothBody = sb; S.shadowPx = px0; Time.timeScale = 1f; yield return Pass(0.5f);
+                }
+                IEnumerator Prices(string n)
+                {
+                    bool sb = S.smoothBody; int px0 = S.shadowPx; foreach (int turn in new[] { 0, 1 }) foreach (var (nm, sm, bo, sz) in new[] { ("as approved 2048", false, false, 2048), ("as approved 1024", false, false, 1024), ("all smoothed 1024", true, true, 1024), ("prints only 1024", true, false, 1024), ("prints only 2048", true, false, 2048) }) { S.smooth = sm; S.smoothBody = bo; S.shadowPx = sz; yield return Pass(0.3f); yield return Cost($"{k} {n}, {nm}, turn {turn + 1}", 2560, 1440, cam, look, () => { }); if (fc) fc.enabled = false; }
+                    S.smooth = true; S.smoothBody = sb; S.shadowPx = px0;
+                }
+                // the debug save and load (F5 / F9's own calls, another file) with the snow joined: he goes 600 m off, more snow is trodden, then it is loaded
+                IEnumerator SaveLoad()
+                {
+                    string file = Path.Combine(Path.GetTempPath(), "watchbeam_probe.sav"); rig.Clear(); yield return Pass(4f); var at = body.position; float[] Depths() { var o = new float[301 * 301]; for (int j = 0; j < 301; j++) for (int i = 0; i < 301; i++) o[j * 301 + i] = O.Move.Prints.PressDepth(at.x - 15f + i * 0.1f, at.z - 15f + j * 0.1f); return o; } string St() => $"{pr.PressedPoints} pressed points, {pr.HiddenPoints} hidden, {J()}, window moved {pr.ShiftsTaken} times"; IEnumerator W() { for (int i = 0; i < 12; i++) yield return null; }
+                    S.onHim = false; yield return Pass(4f); Time.timeScale = 0f; yield return W(); var d0 = Depths(); string s0 = St(); int p0 = pr.PressedPoints, h0 = pr.HiddenPoints; Tag($"save_{k}_before", "Before the save"); var g0 = Grab(cam, look, $"save_{k}_before"); string said = O.SaveDebug(file); Time.timeScale = 1f; Say($"SAVE {k}: {said}; {s0}");
+                    S.onHim = true; yield return Send(20, 14f, 8f); rig.Clear(); yield return Pass(2f); var dm = Depths(); int ch = 0; for (int i = 0; i < d0.Length; i++) if (Mathf.Abs(d0[i] - dm[i]) > 0.001f) ch++; Say($"   20 more machines trod: {St()}; {ch} of {d0.Length} places changed"); S.onHim = false;
+                    O.Move.Place(Ground(at + side * 600f), 0f); yield return Pass(6f); Say($"   600 m off: {St()}"); said = O.LoadDebug(file); var d1 = Depths(); int bad = 0; float most = 0f; for (int i = 0; i < d0.Length; i++) { float e = Mathf.Abs(d0[i] - d1[i]); if (e > 0.001f) bad++; most = Mathf.Max(most, e); }
+                    Say($"LOAD {k}: {said}; {St()}; pressed points {p0} -> {pr.PressedPoints}, hidden {h0} -> {pr.HiddenPoints}; press depth of {d0.Length} places round him: {bad} differ by more than 1 mm, most {most * 1000f:0.0} mm; he is {Vector3.Distance(at, body.position):0.00} m from where he saved");
+                    if (fc) fc.enabled = false; yield return Pass(3f); Time.timeScale = 0f; yield return W(); Tag($"save_{k}_after", "After the load"); var g1 = Grab(cam, look, $"save_{k}_after"); int n1 = 0, m1 = 0; for (int i = 0; i < 620 * 1280; i++) { int e = Mathf.Max(Mathf.Abs(g0[i].r - g1[i].r), Mathf.Max(Mathf.Abs(g0[i].g - g1[i].g), Mathf.Abs(g0[i].b - g1[i].b))); if (e > 6) n1++; m1 = Mathf.Max(m1, e); } Say($"   3 s after the load: {St()}; picture before the save against after the load: {n1} pixels differ by more than 6 (flakes, breath and his pose count too), most {m1}"); Alike("after the load"); Time.timeScale = 1f; yield return Heal(file, side, at, g0); File.Delete(file); S.onHim = true; yield return Pass(3f);
+                }
+                // after a load the trodden pieces are drawn a few a frame: how long until the snow is whole, joined and one by one (as before there were sheets)
+                IEnumerator Heal(string file, Vector3 side, Vector3 at, Color32[] g0)
+                {
+                    IEnumerator W() { for (int i = 0; i < 12; i++) yield return null; }
+                    foreach (bool join in new[] { true, false, true, false })
+                    {
+                        pr.ProbeJoin(join); O.Move.Place(Ground(at + side * 600f), 0f); yield return Pass(6f); O.LoadDebug(file); float t1 = Time.realtimeSinceStartup, last = t1; int r0 = pr.Rebuilds, r1 = r0, fr = 0, f0 = Time.frameCount; string at3 = "";
+                        while (Time.realtimeSinceStartup - last < 2f && Time.realtimeSinceStartup - t1 < 90f) { yield return null; fr = Time.frameCount - f0; if (pr.Rebuilds != r1) { r1 = pr.Rebuilds; last = Time.realtimeSinceStartup; } if (at3 == "" && Time.realtimeSinceStartup - t1 > 3f) at3 = $"{pr.Tiles} pieces after 3 s"; }
+                        Time.timeScale = 0f; yield return W(); string nm = $"heal_{k}_{(join ? "joined" : "single")}"; Tag(nm, $"After the load, when the last piece is drawn; {(join ? "joined" : "one by one")}"); var g1 = Grab(cam, look, nm); int n1 = 0; for (int i = 0; i < 620 * 1280; i++) if (Mathf.Max(Mathf.Abs(g0[i].r - g1[i].r), Mathf.Max(Mathf.Abs(g0[i].g - g1[i].g), Mathf.Abs(g0[i].b - g1[i].b))) > 6) n1++; Time.timeScale = 1f;
+                        Say($"HEAL {k}, {(join ? "joined" : "one by one, as before there were sheets")}: {at3}; the last piece drawn {last - t1:0.0} s after the load, {r1 - r0} drawn in all, {fr} frames watched; then {n1} pixels differ by more than 6 from the picture before the save");
+                    }
+                    pr.ProbeJoin(true);
+                }
+                // one charge left to itself, then charge after charge: the frame against how much snow is trodden anew and how many machines still walk
+                IEnumerator Slow(int n)
+                {
+                    WatchBeamRig.Hide = true; var c = Cam(); c.transform.position = cam; c.transform.LookAt(look); var rt = RenderTexture.GetTemporary(2560, 1440, 24, RenderTextureFormat.DefaultHDR); var old = c.targetTexture; c.targetTexture = rt; var was = new Vector3[rig.Pos.Length];
+                    foreach (bool again in new[] { false, true, false })
+                    {
+                        string o = ""; yield return Send(n, 30f, 3f); rig.Frozen = false; for (int b = 0; b < 8; b++)
+                        {
+                            if (again && b > 0) { yield return Send(n, 30f, 3f); rig.Frozen = false; } var fs = new List<float>(); int f0 = Time.frameCount, r0 = pr.Rebuilds; float t1 = Time.time, u = t1 + 6f, sw = 0f; System.Array.Copy(rig.Pos, was, was.Length);
+                            while (Time.time < u) { O.Clock.Set(CrashWatchRig.HourToT(ck, hour)); if (cb) { cb.Health = 100f; if (cb.Warmth < cb.Cold.shiverAt + 5f) cb.Warmth = 100f; } if (Time.frameCount != f0) { f0 = Time.frameCount; fs.Add(Time.unscaledDeltaTime * 1000f); sw += rig.UpdateMs; } yield return null; }
+                            int go2 = 0, al = 0; for (int i = 0; i < rig.Count; i++) if (rig.IsAlive(i)) { al++; if (Flat(rig.Pos[i] - was[i]).magnitude > 1f) go2++; } fs.Sort(); o += $"\n      {b * 6}-{b * 6 + 6} s: middle {fs[fs.Count / 2]:0.0} ms, {pr.Rebuilds - r0} pieces drawn anew, {go2} of {al} machines moved over 1 m, swarm's own processor time {sw / Mathf.Max(1, fs.Count):0.0} ms";
+                        }
+                        Say($"SLOW {k}, {n} machines, {(again ? "a new charge before each block" : "ONE charge left to itself")}:{o}");
+                    }
+                    c.targetTexture = old; RenderTexture.ReleaseTemporary(rt); WatchBeamRig.Hide = false; rig.Clear(); yield return Pass(1f);
+                }
                 if (tracks)
                 {
                     QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; int most = new SleeperSettings().maxAlive; S.onHim = true; yield return Pass(5f); Say($"shadow picture {S.shadowPx}, smooth {S.smooth}; {J()}");
+                    if (prints)
+                    {
+                        if (saveOnly) { yield return Send(most, 22f, 20f); yield return SaveLoad(); S.onHim = false; Machine = null; rig.Clear(); yield return Pass(4f); Object.Destroy(go); if (cb) cb.Hold = false; forced = keep; yield break; }
+                        yield return Looks("alone", true); yield return Prices("he alone"); yield return Send(6, 22f, 14f); rig.Frozen = true; yield return Looks("raid6", false); rig.Frozen = false; if (k == "day") yield return Slow(most); else yield return Send(most, 22f, 20f);
+                        yield return Send(most, 22f, 16f); rig.Frozen = true; yield return Pass(2f); yield return Prices($"{most} machines"); rig.Frozen = false; yield return SaveLoad();
+                        S.onHim = false; Machine = null; rig.Clear(); yield return Pass(4f); Object.Destroy(go); if (cb) cb.Hold = false; forced = keep; yield break;
+                    }
                     if (live)
                     {
                         Memory("before the raid"); rig.Frozen = false; yield return Send(most, 22f, 20f); foreach (bool lit in new[] { false, true }) yield return Treading(most, lit); yield return Pass(3f); Memory("after it");

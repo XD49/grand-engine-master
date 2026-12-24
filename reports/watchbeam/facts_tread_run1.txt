@@ -1,0 +1,38 @@
+the approved search look: CrashWatchSettings.asset (blob 64567ed5) with its code defaults: end width 160 m, landing glow 1, white 0.86 / 0.93 / 1
+he walked 5.3 m along the view line, then was put back
+--- day: 13:00, Snowfall, fog Linear density 0.050, wind 1.2 m/s, fall 0.20 cm/h, sun 0.25, warmth 86, health 100
+RAID day: ground from TerrainOne, size x1.5
+shadow picture 1024, smooth True; 21 trodden pieces, 20 in 3 sheets, 1 by themselves
+AS APPROVED day close: switch off, 2048, against the approved code: 3 pixels differ (most 1); against itself 0 (most 0); smooth against the approved 232148 (most 128) of 921600
+AS APPROVED day wide: switch off, 2048, against the approved code: 0 pixels differ (most 0); against itself 0 (most 0); smooth against the approved 101942 (most 122) of 921600
+MEMORY day before the raid: 21 pieces 0.3 MB (their points and corners alone 0.1), 3 sheets on top 0.3 MB (0.1); 21 trodden pieces, 20 in 3 sheets, 1 by themselves; the editor's meshes and all 797 MB
+TREAD day, 80 machines, lock light OFF, 2560x1440, ms a frame: NO SHEETS middle 27.05, average 26.93, 95% 43.62, 99% 54.65, worst 80.26 (1187 frames, 166 over 1.5 x the middle) | SHEETS middle 23.94, average 25.23, 95% 42.27, 99% 52.84, worst 74.44 (1266 frames, 198 over 1.5 x the middle); turns (middle/99%): none 37.6/69.3 sheets 30.3/58.4 sheets 28.2/61.7 none 27.2/52.5 none 19.6/51.5 sheets 18.7/46.7 sheets 19.5/43.4 none 21.0/50.0; 6698 pieces drawn anew in all
+   all of the snow drawing's processor time a frame, ms: no sheets middle 0.00, average 1.42, 95% 5.33, 99% 9.09, worst 13.16 | sheets middle 0.68, average 1.31, 95% 4.43, 99% 6.78, worst 16.26
+   joining, ms, in the 335 frames that made a sheet: middle 0.67, average 0.64, 95% 1.02, 99% 1.20, worst 1.26; 0 over 1.5 ms:
+TREAD day, 80 machines, lock light ON, 2560x1440, ms a frame: NO SHEETS middle 17.88, average 20.84, 95% 34.61, 99% 44.11, worst 64.63 (1534 frames, 286 over 1.5 x the middle) | SHEETS middle 16.37, average 19.06, 95% 32.46, 99% 43.96, worst 76.55 (1676 frames, 308 over 1.5 x the middle); turns (middle/99%): none 19.2/47.3 sheets 16.7/46.0 sheets 16.0/38.6 none 17.2/44.1 none 17.3/39.1 sheets 16.3/48.7 sheets 16.5/41.9 none 17.6/54.6; 1560 pieces drawn anew in all
+   all of the snow drawing's processor time a frame, ms: no sheets middle 0.00, average 0.23, 95% 1.87, 99% 2.86, worst 4.90 | sheets middle 0.02, average 0.35, 95% 1.96, 99% 3.05, worst 6.42
+   joining, ms, in the 173 frames that made a sheet: middle 0.83, average 0.84, 95% 1.18, 99% 1.29, worst 1.33; 0 over 1.5 ms:
+MEMORY day after it: 1613 pieces 21.5 MB (their points and corners alone 9.5), 50 sheets on top 16.7 MB (9.5); 1613 trodden pieces, 1606 in 50 sheets, 7 by themselves; the editor's meshes and all 842 MB
+MOVING day: 144 shadows in 48 frames. BESIDE: 58 judged (86 had no free lit snow at their distance, 0 too faint), 0 lost, 0 jumps, middle 83%, least 59%, most 105%. SAME PLACE: 144 judged (0 too faint), 0 lost, 0 jumps, middle 84%, least 55%, most 98%
+PROOF day, every shadow taken away: BESIDE calls 58 of 58 lost (middle 0%, least -2%, most 8%). One machine's taken away: BESIDE catches 0 of 19 it could judge (48 tries), SAME PLACE 0 of 48; wrongly calls another one lost: beside 0, same place 0
+he walked 5.3 m along the view line, then was put back
+--- night: 00:00, Blizzard, fog ExponentialSquared density 0.100, wind 6.0 m/s, fall 1.50 cm/h, sun 0.02, warmth 65, health 100
+RAID night: ground from TerrainOne, size x1.5
+shadow picture 1024, smooth True; 1636 trodden pieces, 1636 in 50 sheets, 0 by themselves
+AS APPROVED night close: switch off, 2048, against the approved code: 14513 pixels differ (most 167); against itself 0 (most 0); smooth against the approved 324990 (most 171) of 921600
+AS APPROVED night wide: switch off, 2048, against the approved code: 13774 pixels differ (most 171); against itself 0 (most 0); smooth against the approved 180015 (most 162) of 921600
+MEMORY night before the raid: 1636 pieces 22.0 MB (their points and corners alone 9.7), 50 sheets on top 19.6 MB (9.7); 1636 trodden pieces, 1636 in 50 sheets, 0 by themselves; the editor's meshes and all 852 MB
+TREAD night, 80 machines, lock light OFF, 2560x1440, ms a frame: NO SHEETS middle 17.85, average 20.49, 95% 33.97, 99% 43.24, worst 60.02 (1560 frames, 178 over 1.5 x the middle) | SHEETS middle 16.62, average 18.98, 95% 31.19, 99% 41.80, worst 63.11 (1684 frames, 194 over 1.5 x the middle); turns (middle/99%): none 22.4/47.4 sheets 16.3/41.8 sheets 19.6/43.6 none 17.0/38.3 none 17.5/37.6 sheets 15.8/39.1 sheets 16.4/40.7 none 17.3/37.6; 2328 pieces drawn anew in all
+   all of the snow drawing's processor time a frame, ms: no sheets middle 0.00, average 0.51, 95% 3.28, 99% 3.54, worst 5.78 | sheets middle 0.02, average 0.23, 95% 1.85, 99% 2.69, worst 6.78
+   joining, ms, in the 117 frames that made a sheet: middle 0.92, average 0.95, 95% 1.32, 99% 1.39, worst 1.50; 0 over 1.5 ms:
+TREAD night, 80 machines, lock light ON, 2560x1440, ms a frame: NO SHEETS middle 18.84, average 20.85, 95% 32.03, 99% 42.67, worst 65.86 (1533 frames, 145 over 1.5 x the middle) | SHEETS middle 17.83, average 20.18, 95% 32.41, 99% 41.41, worst 58.09 (1584 frames, 150 over 1.5 x the middle); turns (middle/99%): none 19.2/44.0 sheets 17.4/37.9 sheets 17.4/41.0 none 18.8/44.2 none 19.1/42.5 sheets 21.5/47.0 sheets 17.5/40.7 none 18.5/40.5; 696 pieces drawn anew in all
+   all of the snow drawing's processor time a frame, ms: no sheets middle 0.00, average 0.10, 95% 1.66, 99% 1.93, worst 2.93 | sheets middle 0.01, average 0.18, 95% 1.75, 99% 2.41, worst 4.65
+   joining, ms, in the 99 frames that made a sheet: middle 0.90, average 0.93, 95% 1.24, 99% 1.59, worst 1.59; 1 over 1.5 ms: 1.6 in a frame of 41.0 (middle 17.4)
+MEMORY night after it: 1922 pieces 29.0 MB (their points and corners alone 13.0), 50 sheets on top 22.6 MB (13.0); 1922 trodden pieces, 1922 in 50 sheets, 0 by themselves; the editor's meshes and all 864 MB
+MOVING night: 194 shadows in 48 frames. BESIDE: 153 judged (38 had no free lit snow at their distance, 3 too faint), 0 lost, 0 jumps, middle 79%, least 51%, most 97%. SAME PLACE: 194 judged (0 too faint), 1 lost, 1 jumps, middle 93%, least 0%, most 99%
+PROOF night, every shadow taken away: BESIDE calls 152 of 153 lost (middle 1%, least -15%, most 69%). One machine's taken away: BESIDE catches 0 of 35 it could judge (48 tries), SAME PLACE 0 of 48; wrongly calls another one lost: beside 0, same place 0
+   LOST same place, machine 3: frame 3: beside 69% same place 0% | shadow 89, lit snow beside 147 (2 places), unlit 64 | same place 89, without shadows 89, without light 63 | pixel 719,259, 3.7 m out, next machine 0.5 m off, him 3.7 m off
+   JUMP same place, machine 3:
+      frame 2: beside -200% same place 95% |  | same place 67, without shadows 111, without light 65 | pixel 697,344, 1.6 m out, next machine 2.1 m off, him 1.6 m off
+      frame 3: beside 69% same place 0% | shadow 89, lit snow beside 147 (2 places), unlit 64 | same place 89, without shadows 89, without light 63 | pixel 719,259, 3.7 m out, next machine 0.5 m off, him 3.7 m off
+exit 0
