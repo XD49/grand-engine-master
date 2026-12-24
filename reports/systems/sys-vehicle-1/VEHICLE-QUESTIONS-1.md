@@ -66,7 +66,7 @@ SYS-VEHICLE-1 lists 23 rules he was never asked about. This page sorts them:
 
 **Decided: yes, as a comfort only.** The wood fire keeps the plan he approved to try: about two feedings a night.
 
-- **Changed after his yes:** the card and its picture showed a coal heater that burns until morning. SYS-COAL-1 now proposes less: coal only keeps the fire alive. He has not seen that yet.
+- **Changed after his yes:** the card and its picture showed a coal heater that burns until morning. SYS-COAL-1 then proposed less. **Approved on 24 Dec instead: one crate of coal burns three nights (SYS-COAL-2).** That replaces the answer above.
 - **Today in the code a log burns 50 minutes,** so the night feeding is already gone.
 
 - **What a yes costs:** a heater that burns until morning would end the night feeding. That small job is part of the tension.

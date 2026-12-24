@@ -3,8 +3,12 @@
 For the Lead, UI and the coders. It replaces the guesses in `reports/ui/ui-bench-1/UI-BENCH-1.md`.
 Picture: `SYS-PRICE-1_sheet.png`. "In the game" means branch `survival/one-1` at `1e017d397`.
 
+**Changed 24 Dec:** the director approved the pickaxe, and that it needs one part that a machine drops (SYS-COAL-2). So it is now 4 metal, 2 sticks and 1 machine part.
+
 ## 1. Gaps and cons first
 
+- **The pickaxe now waits for a fight.** A player who avoids every machine never gets stone or coal.
+- **The machine part is not an item in the game yet.** Machines drop only scrap, and that counts as cloth today.
 - **No price has been felt in play.** Even the decided one is a number to tune.
 - **Only two of the four recipes exist in the game:** the clothes and the sledge. The magazine and the pickaxe do not.
 - **Powder runs out, not metal.** The crash site holds one powder. So he makes one magazine there, and no more until the next wreck. If that is too tight, the fix is more powder in wrecks, not a lower price.
@@ -19,7 +23,7 @@ Picture: `SYS-PRICE-1_sheet.png`. "In the game" means branch `survival/one-1` at
 | **Magazine** | **1 powder + 1 metal** | 45 rounds | The recipe, and that it is the first thing he makes. The numbers are to be tuned | Nothing | - |
 | **Warm clothes, with a coat** | **The coat + 3 cloth** | +6 degrees, worn at once | The coat gives +3 as found. The bench makes it +6 | 3 cloth, no coat, +6 | The 3 cloth |
 | **Warm clothes, without a coat** | **6 cloth** | The same | Nothing | 3 cloth | All of it |
-| **Pickaxe** | **4 metal + 2 sticks** | Opens stone and coal | Nothing. The pickaxe itself is my proposal | Nothing | The materials. The 4 and 2 are UI's guess, and I keep them |
+| **Pickaxe** | **4 metal + 2 sticks + 1 machine part** | Opens stone and coal | The pickaxe, and the 1 part from a machine | Nothing | The 4 and 2. They were UI's guess, and I keep them |
 | **Sledge** | **4 logs + 6 reeds** | 800 of load | Not found as decided | The same price | Nothing. Keep it |
 
 **For all of them**
@@ -48,6 +52,10 @@ Picture: `SYS-PRICE-1_sheet.png`. "In the game" means branch `survival/one-1` at
 - At 8 metal it would eat the whole first trip. At 2 he would not notice it.
 - It must never need coal, or he cannot get coal.
 
+**Pickaxe: 1 machine part.**
+- He must win a fight first. So coal does not come on day two, before wood has asked anything of him.
+- **Every machine he can meet early must be able to give it.** How often it drops is not set. My pick: the first machine he kills always drops one.
+
 **Sledge: 4 logs and 6 reeds.** The price is the work. He carries four logs home in his arms, and that is the reason to want a sledge.
 
 **Does the first day pay for all of it?**
@@ -61,14 +69,15 @@ Picture: `SYS-PRICE-1_sheet.png`. "In the game" means branch `survival/one-1` at
 | Reeds | 6 | 6 |
 | Logs | 4 | From the axe, one at a time |
 
-Everything fits. **Reeds and powder have nothing to spare,** so the Level Designer should not lower them. These amounts are my own plan and not measured on the land.
+Everything fits, except the machine part. The first day gives none unless he kills a machine. So the pickaxe comes after his first fight, on purpose. **Reeds and powder have nothing to spare,** so the Level Designer should not lower them. These amounts are my own plan and not measured on the land.
 
 ## 4. What the coders change
 
-1. **Magazine:** a new recipe. **The pickaxe waits.** Do not build its recipe before the director says yes to the pickaxe.
-2. **Clothes:** 6 cloth, a coat counts as 3. With the coat, not before.
-3. **Reach:** 5 m for every material (`benchLogReachM` is 4.5, logs only).
-4. **Merge the fix that parts cloth from scrap first.**
+1. **Magazine:** a new recipe.
+2. **Pickaxe:** a new recipe, approved. It needs the machine part as an item first, and stone or coal to mine. It is not part of the first sleeper proof.
+3. **Clothes:** 6 cloth, a coat counts as 3. With the coat, not before.
+4. **Reach:** 5 m for every material (`benchLogReachM` is 4.5, logs only).
+5. **Merge the fix that parts cloth from scrap first.**
 
 ## 5. Not verified
 
@@ -78,4 +87,4 @@ Everything fits. **Reeds and powder have nothing to spare,** so the Level Design
 
 ## 6. For the director
 
-Nothing must be asked now. These are numbers to try. **The pickaxe itself still needs his yes** when stone and coal come up. My pick: yes.
+Nothing. The pickaxe and its machine part are approved. The other numbers are to try.

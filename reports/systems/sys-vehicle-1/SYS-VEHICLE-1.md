@@ -26,7 +26,7 @@ Picture: `SYS-VEHICLE-1_sheet.png`. Sums: `sys_vehicle1_sim.py`. Code facts are 
 
 **What they must not remove**
 
-1. **The cold.** Riding makes its own wind. On a calm day that feels -4° standing still, 8 m/s feels like -11.5°. In made clothes he walks that day for free, but on an open sled he shivers after about 700 m.
+1. **The cold.** Riding makes its own wind. On a calm day that feels -4° standing still, 8 m/s feels like -11.5°. (Old number: the day is -6 since 19 Dec, so riding is colder than this page says. Not counted again yet.) In made clothes he walks that day for free, but on an open sled he shivers after about 700 m.
 2. **The climb.** Sleds and crawlers stop at the foot of steep ground. A monorail goes up, but only where he has climbed first to build it.
 3. **Walking exploration.** Finds lie off the drivable ground: in forest, gullies and high places. The vehicle is the camp he walks out from.
 
@@ -76,7 +76,7 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 | **Turret fuel** | Logs: half the fight, 5 of the 10 night minutes | Coal | Decided. Numbers are mine (4b) |
 | **Engine fuel** | Logs: half the distance, and the swarm catches him uphill | Coal | Decided. Numbers are mine (3b) |
 | **Walls** | Wood: should hold small machines but not a wall breaker | Stone, then steel | The three tiers are decided. Where wood fails is my proposal |
-| **Heat at home** | Wood fire: fed at dusk and about once more in the night, as approved to try. **In the code a log burns 50 minutes, so he feeds only at dusk** | Coal in the same fire. It keeps the fire alive, and wood keeps him warm | Decided, 24 Dec: coal allowed, as a comfort. What comfort means is my proposal: SYS-COAL-1 |
+| **Heat at home** | Wood fire: fed at dusk and once more in the night. A log burns 7 minutes (decided). **In the code it still burns about 50** | Coal in the same fire. One crate lasts three nights and is 1.2 times as hot. Wood only lights it | Decided, 24 Dec: SYS-COAL-2 |
 | **Hauling** | Arms: 1 log a trip. Sledge: 4 loads, at his walk | Sledge, then motor sled, then crawler | Fits already (SYS-CARRY-1) |
 | **Pack** | Holds 24 metal or 24 stone blocks | Sledge and crates | Fits already, for metal and stone only |
 | **Clothes** | A dead man's coat: +3 | Made clothes, then layers for height | Fits already |
@@ -84,10 +84,10 @@ Each frame needs a **base part** found by exploring. That part is too heavy to c
 
 **The wood fire at home is not made hungrier.**
 - Approved to try on 12-11: a steady fire of big rounds is fed about every 7 real minutes, on a day of 30 minutes.
-- **The code does not do this today.** A log flames about 50 minutes in shelter, so one load at dusk is enough. SYS-COAL-1 asks for shorter logs.
+- **The code does not do this today.** A log flames about 50 minutes in shelter, so one load at dusk is enough. The director decided on 24 Dec: 7 minutes a log.
 - The plan: the night is 10 minutes, so he feeds it at dusk and about once more before morning: two feedings. An earlier version of this page said "several times", which was hungrier than approved. That was wrong.
 - The crash night stays as decided on 12-20 and 12-22: hull and a fed fire together, 5 to 6 trips for thin wreck wood. That is the crash site only.
-- **The bad side:** with only two feedings, coal at home is a comfort and not a need. The need for coal must come from the turret and the engines.
+- **The bad side:** with only two feedings, coal at home is a comfort and not a need. With coal, a calm night asks nothing of him (decided: that is progress). The need for coal must come from the turret and the engines.
 
 **The two that need work first are walls and heat.** Both wait for the same thing: mining stone and coal.
 
@@ -435,7 +435,8 @@ A mount has no mods and adds no damage. Otherwise mods would stack twice. A bett
 2. **Each vehicle brings home the part for the next.**
 3. **Modules are changed only at home.**
 4. **A running engine draws machines, as a fire does.**
-5. **Fires at home may burn coal, as a comfort only.** The Lead's worry stays on record: a coal heater can end the night feeding and its tension. SYS-COAL-1 answers it.
+5. **Coal is a better fuel for fires at home: one crate lasts three nights** (24 Dec, SYS-COAL-2). It ends the night feeding, and that is progress. It replaces "as a comfort only".
+6. **The pickaxe needs one part that a machine drops** (24 Dec).
 
 ### Open: rules he was never asked
 
@@ -467,7 +468,7 @@ These are my rules. Those marked **decided** got his yes on 24 Dec. No other is 
 | 15 | The monorail needs rail wheels, found on a dead train | 3 |
 | 16 | Each module has its own level, raised like a gun's | 4 |
 | 17 | Oil is the third fuel, with the numbers for all three | 3b |
-| 18 | Coal opens together with stone. **Decided:** fires at home may burn it, as a comfort | 3b |
+| 18 | Coal opens together with stone. **Decided:** fires at home burn it, one crate for three nights | 3b |
 | 19 | What a mount changes: aim, reach, recoil, magazines | 4b |
 | 20 | The other changes to the turret ladder and the answers to the weapon clashes | 4b |
 | 21 | The monorail's slopes, speed, pylon cost, hoist, and that machines go for the pylons when players ride | 3c |

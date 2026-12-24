@@ -1,6 +1,6 @@
 # SYS-COAL-2: coal is a better fuel, and that is it
 
-Systems, 24 Dec 2026, version 2, after the Checker's notes: a crate is 100 minutes, not 90, because some wind always gets into a hut. A proposal. It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
+Systems, 24 Dec 2026, version 2, after the Checker's notes: a crate is 100 minutes, not 90, because some wind always gets into a hut. **Approved by the director on 24 Dec: a crate lasts three nights, and the pickaxe needs one part from a machine.** It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
 
 **Decided, 24 Dec:** a log burns 7 minutes, so he feeds a wood fire once in the night. Coal is only a better fuel: it burns longer and gives more heat. The end of feeding the fire every night is progress.
 
