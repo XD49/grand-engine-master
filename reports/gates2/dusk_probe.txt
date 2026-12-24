@@ -1,0 +1,53 @@
+Survival_Loop, from the start fire to the far light 200 m away. ladder fog on = today, off = the weather's own fog, as before 2352dc6b6
+
+-12 s from the start of dusk: clock 18:20, day, weather Snowfall, night look 0.87, far light 0.00 of full, ladder 0.01
+  today  ladder asks 36 m; drawn fog 24-136 m, far clip 171 m, veil on, scale 1.00; the far light 55 of 255 over 70 round it
+  before ladder asks nothing; drawn fog 24-136 m, far clip 171 m, veil on, scale 1.00; the far light 55 of 255 over 70 round it
+  the two pictures differ by 0.00 of 255 on average, 0 at most
+
++3 s from the start of dusk: clock 18:27, dusk, weather Clear, night look 0.97, far light 0.23 of full, ladder 0.00
+  today  ladder asks 25 m; drawn fog 9-55 m, far clip 75 m, veil on, scale 1.00; the far light 87 of 255 over 29 round it
+  before ladder asks nothing; drawn fog 9-55 m, far clip 75 m, veil on, scale 1.00; the far light 87 of 255 over 29 round it
+  the two pictures differ by 0.00 of 255 on average, 0 at most
+
++10 s from the start of dusk: clock 18:33, dusk, weather Clear, night look 1.00, far light 0.57 of full, ladder 0.00
+  today  ladder asks 25 m; drawn fog ExponentialSquared 0.0500 (half gone at 17 m), far clip 45 m, veil on, scale 1.00; the far light 133 of 255 over 27 round it
+  before ladder asks nothing; drawn fog ExponentialSquared 0.0500 (half gone at 17 m), far clip 45 m, veil on, scale 1.00; the far light 133 of 255 over 27 round it
+  the two pictures differ by 0.00 of 255 on average, 0 at most
+
++20 s from the start of dusk: clock 18:39, dusk, weather Clear, night look 1.00, far light 0.91 of full, ladder 0.00
+  today  ladder asks 25 m; drawn fog ExponentialSquared 0.0500 (half gone at 17 m), far clip 45 m, veil on, scale 1.00; the far light 164 of 255 over 27 round it
+  before ladder asks nothing; drawn fog ExponentialSquared 0.0500 (half gone at 17 m), far clip 45 m, veil on, scale 1.00; the far light 164 of 255 over 27 round it
+  the two pictures differ by 0.00 of 255 on average, 0 at most
+
++60 s from the start of dusk: clock 19:07, dusk, weather Clear, night look 1.00, far light 1.00 of full, ladder 0.00
+  today  ladder asks 25 m; drawn fog ExponentialSquared 0.0500 (half gone at 17 m), far clip 45 m, veil on, scale 1.00; the far light 170 of 255 over 27 round it
+  before ladder asks nothing; drawn fog ExponentialSquared 0.0500 (half gone at 17 m), far clip 45 m, veil on, scale 1.00; the far light 170 of 255 over 27 round it
+  the two pictures differ by 0.00 of 255 on average, 0 at most
+
++120 s from the start of dusk: clock 20:19, dusk, weather Clear, night look 1.00, far light 0.99 of full, ladder 0.00
+  today  ladder asks 25 m; drawn fog ExponentialSquared 0.0500 (half gone at 17 m), far clip 45 m, veil on, scale 1.00; the far light 170 of 255 over 27 round it
+  before ladder asks nothing; drawn fog ExponentialSquared 0.0500 (half gone at 17 m), far clip 45 m, veil on, scale 1.00; the far light 170 of 255 over 27 round it
+  the two pictures differ by 0.00 of 255 on average, 0 at most
+
++170 s from the start of dusk: clock 21:19, dusk, weather Clear, night look 1.00, far light 0.99 of full, ladder 0.00
+  today  ladder asks 25 m; drawn fog ExponentialSquared 0.0500 (half gone at 17 m), far clip 45 m, veil on, scale 1.00; the far light 170 of 255 over 27 round it
+  before ladder asks nothing; drawn fog ExponentialSquared 0.0500 (half gone at 17 m), far clip 45 m, veil on, scale 1.00; the far light 170 of 255 over 27 round it
+  the two pictures differ by 0.00 of 255 on average, 0 at most
+
++230 s from the start of dusk: clock 22:31, night, weather Blizzard, night look 1.00, far light 0.99 of full, ladder 0.32
+  today  ladder asks 25 m; drawn fog ExponentialSquared 0.1000 (half gone at 8 m), far clip 45 m, veil on, scale 0.32; the far light 181 of 255 over 71 round it
+  before ladder asks nothing; drawn fog ExponentialSquared 0.1000 (half gone at 8 m), far clip 45 m, veil on, scale 0.32; the far light 181 of 255 over 71 round it
+  the two pictures differ by 0.00 of 255 on average, 0 at most
+clear midday by the debug key: 3 frames after the key the weather is Snowfall
+
+clear midday, at once after the key: clock 13:04, day, weather Snowfall, night look 0.00, far light 0.00 of full, ladder 0.04
+  today  ladder asks 25 m; drawn fog 150-850 m, far clip 1010 m, veil on, scale 0.75; the far light 195 of 255 over 182 round it
+  before ladder asks nothing; drawn fog 150-850 m, far clip 1010 m, veil on, scale 0.75; the far light 195 of 255 over 182 round it
+  the two pictures differ by 0.00 of 255 on average, 0 at most
+20 s after the key the weather is Snowfall
+
+clear midday, 20 s after the key: clock 13:16, day, weather Snowfall, night look 0.00, far light 0.00 of full, ladder 0.00
+  today  ladder asks 43 m; drawn fog 176-850 m, far clip 1010 m, veil on, scale 0.98; the far light 191 of 255 over 175 round it
+  before ladder asks nothing; drawn fog 176-850 m, far clip 1010 m, veil on, scale 0.98; the far light 191 of 255 over 175 round it
+  the two pictures differ by 0.00 of 255 on average, 0 at most

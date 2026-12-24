@@ -1,0 +1,440 @@
+Loop gate lines, 12-24, UTC times. full = the whole gate, limit off. cN: catch 0 none / 1 with Q / 2 as written; b0 = the bank off. 5a487ae8e^ = 3afb2d90a, 3eb619156^ = c885ae32b.
+
+=== g2_loop_now_new
+05:35:39PA ok: PLAY: walked to the stones (3 m from the fire) and back in 247 s
+05:37:11PA real: twig #59 1.0 cm x 0.57 m set down (Q): held False, its bottom -3 cm and its top 4 cm against the snow top (snow 23 cm, firm under it at 0 cm)
+05:37:11PA NOT: REAL: the twig set down (Q) rests on the snow top (its bottom -3 cm against it)
+05:37:16PA real: stick #60 2.0 cm x 0.81 m thrown (G): held False, its bottom -4 cm and its top 8 cm against the snow top (snow 24 cm, firm under it at -1 cm)
+05:37:16PA NOT: REAL: the stick thrown (G) rests on the snow top (its bottom -4 cm against it)
+05:37:26PA swing: the held mouse was NOT counted (LoopRig needs the editor focused): the gate holds the strike instead, for the pose check
+05:37:52PA NOT: SWING axe on a thin dead tree: 1 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -28/90deg 0.71m side -29/90deg 0.80m side -53/86deg 0.81m
+05:38:00PA pit before walking: pit r 0.91 m (2.7 kW, 575 s): 10 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+05:38:00PA rim: pitRimM 1.0 m, snow outside 32 cm, biggest step between 0.5 m neighbours 27 cm (84 % of it)
+05:38:00PA NOT: SOFT-RIM: no full-depth step at the pit edge: biggest 27 cm of 32 cm
+05:41:05PA catch, no sticks fed: CATCHES in 31 s (not expected); 5.5 kW at the push
+05:41:14PA catch take [0]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+05:41:18PA catch take [30]: body 1.21 m from the end, aimed thin tree (it), hands 0, dragged -
+05:41:22PA catch take [-30]: body 1.27 m from the end, aimed thin tree (it), hands 0, dragged -
+05:41:29PA catch take [60]: body 1.24 m from the end, aimed thin tree (it), hands 0, dragged -
+05:41:36PA catch take [-60]: body 1.08 m from the end, aimed thin tree (it), hands 0, dragged -
+05:41:44PA catch take [90]: body 1.27 m from the end, aimed thin tree (it), hands 0, dragged -
+05:41:52PA catch take [-90]: body 0.84 m from the end, aimed thin tree (it), hands 0, dragged -
+05:42:03PA catch take [0]: body 0.82 m from the end, aimed nothing, hands 0, dragged thin tree
+05:42:07PA catch take [30]: body 0.93 m from the end, aimed nothing, hands 0, dragged thin tree
+05:42:12PA catch take [-30]: body 0.92 m from the end, aimed nothing, hands 0, dragged thin tree
+05:42:17PA catch take [60]: body 1.10 m from the end, aimed nothing, hands 0, dragged thin tree
+05:42:23PA catch take [-60]: body 1.08 m from the end, aimed nothing, hands 0, dragged thin tree
+05:42:27PA catch take [90]: body 1.37 m from the end, aimed nothing, hands 0, dragged thin tree
+05:42:31PA catch take [-90]: body 1.36 m from the end, aimed nothing, hands 0, dragged thin tree
+05:43:01PA catch push: 25.6 s, inner end 3.06 m from the mark (stop at 0.67), body 2.51 m, still dragged True
+05:45:03PA NOT: CATCH [0]: 4 sticks fed first (13.6 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 3.06 m from the mark at the let-go, 3.06 m after (no slide), camp 5.06 kW
+05:45:09PA catch take [0]: body 1.62 m from the end, aimed thin tree (it), hands 0, dragged -
+05:45:10PA catch take [30]: body 1.44 m from the end, aimed thin tree (it), hands 0, dragged -
+05:45:11PA catch take [-30]: body 1.42 m from the end, aimed thin tree (it), hands 0, dragged -
+05:45:13PA catch take [60]: body 1.31 m from the end, aimed thin tree (it), hands 0, dragged -
+05:45:15PA catch take [-60]: body 1.10 m from the end, aimed thin tree (it), hands 0, dragged -
+05:45:17PA catch take [90]: body 1.01 m from the end, aimed thin tree (it), hands 0, dragged -
+05:45:19PA catch take [-90]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+05:45:28PA catch take [0]: body 0.87 m from the end, aimed nothing, hands 0, dragged thin tree
+05:45:31PA catch take [30]: body 0.97 m from the end, aimed nothing, hands 0, dragged thin tree
+05:45:34PA catch take [-30]: body 0.90 m from the end, aimed nothing, hands 0, dragged thin tree
+05:45:37PA catch take [60]: body 1.09 m from the end, aimed nothing, hands 0, dragged thin tree
+05:45:41PA catch take [-60]: body 1.08 m from the end, aimed nothing, hands 0, dragged thin tree
+05:45:44PA catch take [90]: body 1.37 m from the end, aimed nothing, hands 0, dragged thin tree
+05:45:47PA catch take [-90]: body 1.36 m from the end, aimed nothing, hands 0, dragged thin tree
+05:46:17PA catch push: 25.1 s, inner end 16.03 m from the mark (stop at 0.78), body 15.50 m, still dragged True
+05:48:17PA NOT: CATCH [110]: 4 sticks fed first (15.3 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 16.03 m from the mark at the let-go, 16.03 m after (no slide), camp 9.63 kW
+05:49:01PA catch take [0]: body 20.74 m from the end, aimed nothing, hands 0, dragged -
+05:49:43PA catch take [30]: body 20.74 m from the end, aimed nothing, hands 0, dragged -
+05:50:26PA catch take [-30]: body 20.74 m from the end, aimed nothing, hands 0, dragged -
+05:51:08PA catch take [60]: body 20.74 m from the end, aimed nothing, hands 0, dragged -
+05:51:50PA catch take [-60]: body 20.74 m from the end, aimed nothing, hands 0, dragged -
+05:52:31PA catch take [90]: body 20.74 m from the end, aimed nothing, hands 0, dragged -
+05:53:11PA catch take [-90]: body 20.74 m from the end, aimed nothing, hands 0, dragged -
+05:53:11PA NOT: CATCH [-110]: F on the tree's end takes it to drag
+05:53:11PA NOT: CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)
+05:54:20PA NOT: 45 s of night at the fire: 87 of 1435 frames over 50 ms (worst 207 ms)
+05:56:07PA GATE seed 1 FAILED
+
+=== g2_quick_503da6119_0_0
+06:03:44PA real: twig #148 1.0 cm x 0.52 m set down (Q): held False, its bottom -1 cm and its top 2 cm against the snow top (snow 28 cm, firm under it at -9 cm)
+06:03:50PA real: stick #147 2.0 cm x 0.77 m thrown (G): held False, its bottom -1 cm and its top 3 cm against the snow top (snow 35 cm, firm under it at -19 cm)
+06:05:48PA pit before walking: pit r 0.85 m (5.9 kW, 180 s): 9 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+06:05:48PA rim: pitRimM 1.0 m, snow outside 35 cm, biggest step between 0.5 m neighbours 28 cm (80 % of it)
+06:05:54PA GATE seed 1 PASSED
+
+=== g2_quick_503da6119_1_1
+06:10:13PA real: twig #59 1.0 cm x 0.57 m set down (Q): held False, its bottom -1 cm and its top 2 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+06:10:19PA real: stick #64 2.0 cm x 0.77 m thrown (G): held False, its bottom 0 cm and its top 3 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+06:12:07PA pit before walking: pit r 0.83 m (5.5 kW, 180 s): 8 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+06:12:07PA rim: pitRimM 1.0 m, snow outside 34 cm, biggest step between 0.5 m neighbours 30 cm (87 % of it)
+06:12:07PA NOT: SOFT-RIM: no full-depth step at the pit edge: biggest 30 cm of 34 cm
+06:15:13PA catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 5.5 kW at the push
+06:15:56PA catch take [0]: body 5.36 m from the end, aimed nothing, hands 0, dragged -
+06:16:36PA catch take [30]: body 5.36 m from the end, aimed nothing, hands 0, dragged -
+06:17:17PA catch take [-30]: body 5.36 m from the end, aimed nothing, hands 0, dragged -
+06:17:57PA catch take [60]: body 5.36 m from the end, aimed nothing, hands 0, dragged -
+
+=== g2_quick_1575c8ac7_c0_b1
+07:21:59PA NOT: FOG: the near fade (half at 30 m, 90 % at 45 m): 10 % / 17 % (weather scale 1.00)
+07:21:59PA NOT: FOG: low drift: gone by 100 m (58.8 %)
+07:21:59PA NOT: FOG: the body keeps a light fog: 1.0 % at 3 m, 3.3 % at 10 m (fogLowShare 0.10 at 30 m)
+07:21:59PA NOT: FOG: high drift: a faint tail at 100 / 200 m (58.8 / 98.0 %)
+07:23:46PA NOT: PLAY: crosshair on the fire, Q held: 0 pieces laid on it, the fire 4.1 -> peak 4.1 kW in 60 s
+07:23:55PA ok: PLAY: walked to the stones (3 m from the fire) and back in 9 s
+07:24:12PA real: twig #88 1.0 cm x 0.56 m set down (Q): held False, its bottom -4 cm and its top 5 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+07:24:12PA NOT: REAL: the twig set down (Q) rests on the snow top (its bottom -4 cm against it)
+07:24:12PA ends set down (Q): gap under end A -0.3 cm, under end B -0.3 cm, middle 0.0 cm; snow surface end to end 7.6 cm; he stands 2.3 m from the fire
+07:24:17PA real: stick #117 2.0 cm x 0.77 m thrown (G): held False, its bottom -3 cm and its top 6 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+07:24:17PA ends thrown (G): gap under end A 0.2 cm, under end B 0.2 cm, middle 0.6 cm; snow surface end to end 6.7 cm; he stands 2.3 m from the fire
+07:24:56PA pit before walking: pit r 0.65 m (0.7 kW, 180 s): 5 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+07:24:56PA rim: pitRimM 1.0 m, snow outside 33 cm, biggest step between 0.5 m neighbours 25 cm (74 % of it)
+07:25:22PA GATE seed 1 FAILED
+
+=== g2_quick_5a487ae8e^_c2_b1
+07:40:28PA ok: PLAY: walked to the stones (3 m from the fire) and back in 7 s
+07:40:45PA real: twig #94 1.0 cm x 0.51 m set down (Q): held False, its bottom -1 cm and its top 1 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+07:40:45PA ends set down (Q): gap under end A -0.3 cm, under end B -0.3 cm, middle -0.3 cm; snow surface end to end -1.5 cm; he stands 2.3 m from the fire
+07:40:50PA real: stick #115 2.0 cm x 0.63 m thrown (G): held False, its bottom -1 cm and its top 3 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+07:40:50PA ends thrown (G): gap under end A 0.2 cm, under end B 0.2 cm, middle 0.2 cm; snow surface end to end -1.7 cm; he stands 2.3 m from the fire
+07:41:30PA pit before walking: pit r 0.70 m (0.9 kW, 180 s): 7 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+07:41:30PA rim: pitRimM 1.0 m, snow outside 33 cm, biggest step between 0.5 m neighbours 28 cm (84 % of it)
+07:41:30PA NOT: SOFT-RIM: no full-depth step at the pit edge: biggest 28 cm of 33 cm
+07:44:54PA catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 3.7 kW at the push
+07:45:01PA catch take [0]: body 1.45 m from the end, aimed thin tree (it), hands 0, dragged -
+07:45:11PA catch take [0]: body 0.87 m from the end, aimed thin tree (it), hands 0, dragged -
+07:45:40PA catch push: 25.2 s, inner end 0.61 m from the mark (stop at 0.50), body 4.04 m, still dragged True
+07:47:42PA NOT: CATCH [0]: 4 sticks fed first (12.9 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.33); inner end 0.61 m from the mark at the let-go, 0.61 m after (no slide), camp 0.63 kW
+07:47:53PA catch take [0]: body 1.38 m from the end, aimed thin tree (it), hands 0, dragged -
+07:48:03PA catch take [0]: body 0.81 m from the end, aimed thin tree (it), hands 0, dragged -
+07:48:32PA catch push: 25.3 s, inner end 0.61 m from the mark (stop at 0.60), body 4.04 m, still dragged True
+07:48:33PA ok: CATCH [110]: 4 sticks fed first (15.3 kW at the let-go), dragged in and let go, it lights: flame 0 s after the let-go; inner end 0.61 m from the mark at the let-go, 0.61 m after (no slide), camp 14.94 kW
+07:48:43PA catch take [0]: body 1.52 m from the end, aimed thin tree (it), hands 0, dragged -
+07:48:52PA catch take [0]: body 0.84 m from the end, aimed thin tree (it), hands 0, dragged -
+07:48:53PA catch take [30]: body 0.97 m from the end, aimed thin tree (it), hands 0, dragged -
+07:49:07PA catch push: 11.9 s, inner end 0.64 m from the mark (stop at 0.64), body 4.03 m, still dragged True
+07:49:17PA ok: CATCH [-110]: 4 sticks fed first (14.6 kW at the let-go), dragged in and let go, it lights: flame 9 s after the let-go; inner end 0.64 m from the mark at the let-go, 0.64 m after (no slide), camp 13.14 kW
+07:49:17PA NOT: CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+07:49:17PA GATE seed 1 FAILED
+
+=== g2_quick_5a487ae8e_c2_b1
+07:53:13PA ok: PLAY: walked to the stones (3 m from the fire) and back in 7 s
+07:53:30PA real: twig #94 1.0 cm x 0.51 m set down (Q): held False, its bottom -1 cm and its top 1 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+07:53:30PA ends set down (Q): gap under end A -0.3 cm, under end B -0.3 cm, middle -0.3 cm; snow surface end to end -1.5 cm; he stands 2.3 m from the fire
+07:53:35PA real: stick #115 2.0 cm x 0.63 m thrown (G): held False, its bottom -1 cm and its top 3 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+07:53:35PA ends thrown (G): gap under end A 0.2 cm, under end B 0.2 cm, middle 0.2 cm; snow surface end to end -1.7 cm; he stands 2.3 m from the fire
+07:54:15PA pit before walking: pit r 0.70 m (0.9 kW, 180 s): 7 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+07:54:15PA rim: pitRimM 1.0 m, snow outside 33 cm, biggest step between 0.5 m neighbours 28 cm (83 % of it)
+07:54:15PA NOT: SOFT-RIM: no full-depth step at the pit edge: biggest 28 cm of 33 cm
+07:57:39PA catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 3.7 kW at the push
+07:57:46PA catch take [0]: body 1.46 m from the end, aimed thin tree (it), hands 0, dragged -
+07:57:46PA catch take [30]: body 1.46 m from the end, aimed thin tree (it), hands 0, dragged -
+07:57:48PA catch take [-30]: body 1.34 m from the end, aimed thin tree (it), hands 0, dragged -
+07:57:49PA catch take [60]: body 1.27 m from the end, aimed thin tree (it), hands 0, dragged -
+07:57:52PA catch take [-60]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+07:57:54PA catch take [90]: body 0.96 m from the end, aimed thin tree (it), hands 0, dragged -
+07:57:56PA catch take [-90]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+07:58:06PA catch take [0]: body 0.83 m from the end, aimed thin tree (it), hands 0, dragged -
+07:58:12PA catch push: 3.1 s, inner end 0.45 m from the mark (stop at 0.51), body 3.81 m, still dragged True
+07:58:34PA ok: CATCH [0]: 4 sticks fed first (14.5 kW at the let-go), dragged in and let go, it lights: flame 21 s after the let-go; inner end 0.45 m from the mark at the let-go, 0.43 m after (no slide), camp 11.46 kW
+07:58:41PA catch take [0]: body 1.75 m from the end, aimed thin tree (it), hands 0, dragged -
+07:58:42PA catch take [30]: body 1.49 m from the end, aimed thin tree (it), hands 0, dragged -
+07:58:43PA catch take [-30]: body 1.47 m from the end, aimed thin tree (it), hands 0, dragged -
+07:58:44PA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+07:58:46PA catch take [-60]: body 1.13 m from the end, aimed thin tree (it), hands 0, dragged -
+07:58:48PA catch take [90]: body 0.98 m from the end, aimed thin tree (it), hands 0, dragged -
+07:58:50PA catch take [-90]: body 0.89 m from the end, aimed thin tree (it), hands 0, dragged -
+07:58:58PA catch take [0]: body 0.85 m from the end, aimed thin tree (it), hands 0, dragged -
+07:59:04PA catch push: 3.2 s, inner end 0.51 m from the mark (stop at 0.58), body 3.92 m, still dragged True
+07:59:19PA ok: CATCH [110]: 4 sticks fed first (15.0 kW at the let-go), dragged in and let go, it lights: flame 15 s after the let-go; inner end 0.51 m from the mark at the let-go, 0.15 m after (slid 0.49 m onto the hot wood), camp 12.80 kW
+07:59:28PA catch take [0]: body 1.65 m from the end, aimed thin tree (it), hands 0, dragged -
+07:59:30PA catch take [30]: body 1.43 m from the end, aimed thin tree (it), hands 0, dragged -
+07:59:32PA catch take [-30]: body 1.42 m from the end, aimed thin tree (it), hands 0, dragged -
+07:59:34PA catch take [60]: body 1.29 m from the end, aimed thin tree (it), hands 0, dragged -
+07:59:36PA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+07:59:38PA catch take [90]: body 0.98 m from the end, aimed thin tree (it), hands 0, dragged -
+07:59:41PA catch take [-90]: body 0.86 m from the end, aimed thin tree (it), hands 0, dragged -
+07:59:49PA catch take [0]: body 0.85 m from the end, aimed thin tree (it), hands 0, dragged -
+07:59:56PA catch push: 3.1 s, inner end 0.58 m from the mark (stop at 0.63), body 3.98 m, still dragged True
+08:00:11PA ok: CATCH [-110]: 4 sticks fed first (14.2 kW at the let-go), dragged in and let go, it lights: flame 15 s after the let-go; inner end 0.58 m from the mark at the let-go, 0.14 m after (slid 0.54 m onto the hot wood), camp 11.91 kW
+08:00:11PA ok: CATCH: the lying tree catches 3 / 3 bearings (Lead: three of three)
+08:00:11PA GATE seed 1 FAILED
+
+=== g2_quick_7abc8ed3c_c2_b1
+06:33:01PA NOT: hands only: kit [], matches 3
+06:34:57PA ok: PLAY: walked to the stones (3 m from the fire) and back in 9 s
+06:36:01PA real: twig #112 1.0 cm x 0.57 m set down (Q): held False, its bottom -1 cm and its top 1 cm against the snow top (snow 0 cm, firm under it at 0 cm)
+06:36:01PA ends set down (Q): gap under end A -0.3 cm, under end B -0.3 cm, middle -0.3 cm; snow surface end to end -1.3 cm; he stands 2.3 m from the fire
+06:36:06PA real: stick #113 2.0 cm x 0.60 m thrown (G): held False, its bottom -1 cm and its top 4 cm against the snow top (snow 0 cm, firm under it at 0 cm)
+06:36:06PA ends thrown (G): gap under end A -0.4 cm, under end B 0.2 cm, middle 0.8 cm; snow surface end to end 3.8 cm; he stands 2.3 m from the fire
+06:36:19PA swing: the held mouse was NOT counted (LoopRig needs the editor focused): the gate holds the strike instead, for the pose check
+06:36:47PA pit before walking: pit r 0.91 m (6.6 kW, 229 s): 10 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+06:36:47PA rim: pitRimM 1.0 m, snow outside 34 cm, biggest step between 0.5 m neighbours 25 cm (76 % of it)
+06:40:14PA catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 5.6 kW at the push
+06:40:25PA catch take [0]: body 1.22 m from the end, aimed thin tree (it), hands 0, dragged -
+06:40:32PA catch take [30]: body 1.23 m from the end, aimed thin tree (it), hands 0, dragged -
+06:40:38PA catch take [-30]: body 1.27 m from the end, aimed thin tree (it), hands 0, dragged -
+06:40:44PA catch take [60]: body 1.22 m from the end, aimed thin tree (it), hands 0, dragged -
+06:40:51PA catch take [-60]: body 1.18 m from the end, aimed thin tree (it), hands 0, dragged -
+06:40:58PA catch take [90]: body 1.19 m from the end, aimed thin tree (it), hands 0, dragged -
+06:41:03PA catch take [-90]: body 0.82 m from the end, aimed stick, hands 0, dragged -
+06:41:03PA NOT: CATCH [0]: F on the tree's end takes it to drag
+06:41:14PA catch take [0]: body 1.76 m from the end, aimed thin tree (it), hands 0, dragged -
+06:41:18PA catch take [30]: body 1.50 m from the end, aimed thin tree (it), hands 0, dragged -
+06:41:25PA catch take [-30]: body 1.46 m from the end, aimed thin tree (it), hands 0, dragged -
+06:41:30PA catch take [60]: body 1.31 m from the end, aimed thin tree (it), hands 0, dragged -
+06:41:35PA catch take [-60]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+06:41:40PA catch take [90]: body 1.02 m from the end, aimed thin tree (it), hands 0, dragged -
+06:41:44PA catch take [-90]: body 0.85 m from the end, aimed thin tree (it), hands 0, dragged -
+06:41:57PA catch take [0]: body 0.85 m from the end, aimed nothing, hands 0, dragged thin tree
+06:42:02PA catch take [30]: body 0.92 m from the end, aimed nothing, hands 0, dragged thin tree
+06:42:05PA catch take [-30]: body 0.84 m from the end, aimed nothing, hands 0, dragged thin tree
+06:42:09PA catch take [60]: body 1.09 m from the end, aimed nothing, hands 0, dragged thin tree
+06:42:13PA catch take [-60]: body 1.08 m from the end, aimed nothing, hands 0, dragged thin tree
+06:42:17PA catch take [90]: body 1.37 m from the end, aimed nothing, hands 0, dragged thin tree
+06:42:22PA catch take [-90]: body 1.36 m from the end, aimed nothing, hands 0, dragged thin tree
+06:42:54PA catch push: 25.5 s, inner end 15.80 m from the mark (stop at 0.72), body 15.26 m, still dragged True
+06:44:56PA NOT: CATCH [110]: 4 sticks fed first (14.2 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 15.80 m from the mark at the let-go, 15.80 m after (no slide), camp 5.28 kW
+06:45:23PA catch take [0]: body 1.13 m from the end, aimed thin tree (it), hands 0, dragged -
+06:45:24PA catch take [30]: body 1.13 m from the end, aimed thin tree (it), hands 0, dragged -
+06:45:25PA catch take [-30]: body 1.19 m from the end, aimed thin tree (it), hands 0, dragged -
+06:45:27PA catch take [60]: body 1.21 m from the end, aimed thin tree (it), hands 0, dragged -
+06:45:30PA catch take [-60]: body 1.07 m from the end, aimed thin tree (it), hands 0, dragged -
+06:45:32PA catch take [90]: body 0.98 m from the end, aimed thin tree (it), hands 0, dragged -
+06:45:35PA catch take [-90]: body 0.85 m from the end, aimed thin tree (it), hands 0, dragged -
+06:45:44PA catch take [0]: body 0.80 m from the end, aimed thin tree (it), hands 0, dragged -
+06:45:51PA catch push: 2.7 s, inner end 0.70 m from the mark (stop at 0.82), body 4.08 m, still dragged True
+06:47:51PA NOT: CATCH [-110]: 4 sticks fed first (16.9 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.70 m from the mark at the let-go, 0.15 m after (slid 0.68 m onto the hot wood), camp 10.55 kW
+06:47:51PA NOT: CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)
+06:47:51PA GATE seed 1 FAILED
+
+=== g2_quick_f42a4cd4e_c2_b1
+08:19:38PA NOT: hands only: kit [], matches 3
+08:19:38PA NOT: FOG (site): far ridges tinted, not gone (100.0 % at 1.5 km)
+08:21:35PA ok: PLAY: walked to the stones (3 m from the fire) and back in 9 s
+08:22:42PA real: twig #112 1.0 cm x 0.57 m set down (Q): held False, its bottom -1 cm and its top 1 cm against the snow top (snow 0 cm, firm under it at 0 cm)
+08:22:42PA ends set down (Q): gap under end A -0.3 cm, under end B -0.3 cm, middle -0.3 cm; snow surface end to end -1.2 cm; he stands 2.3 m from the fire
+08:22:47PA real: stick #113 2.0 cm x 0.60 m thrown (G): held False, its bottom 0 cm and its top 3 cm against the snow top (snow 0 cm, firm under it at 0 cm)
+08:22:47PA ends thrown (G): gap under end A 0.1 cm, under end B 0.2 cm, middle 0.3 cm; snow surface end to end 1.6 cm; he stands 2.3 m from the fire
+08:24:17PA walk STUCK 'to a burnt tree for the fist' 90 s: body (8.20, 17.36, -126.04) , 8.9 m short, touching: bank wall; Chunk 8,8 ground; body keep-out; 
+08:24:24PA swing: the held mouse was NOT counted (LoopRig needs the editor focused): the gate holds the strike instead, for the pose check
+08:24:29PA NOT: SWING fist on a burnt tree: 0 of 0 contacts at the fist fully out (95 deg):
+08:25:00PA NOT: SWING axe on a thin dead tree: 1 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -26/89deg 0.78m side -43/75deg 0.78m side -41/90deg 0.77m
+08:25:05PA pit before walking: pit r 0.95 m (3.3 kW, 326 s): 10 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+08:25:05PA rim: pitRimM 1.0 m, snow outside 34 cm, biggest step between 0.5 m neighbours 27 cm (79 % of it)
+08:28:33PA catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 5.5 kW at the push
+08:28:44PA catch take [0]: body 1.56 m from the end, aimed thin tree (it), hands 0, dragged -
+08:28:46PA catch take [30]: body 1.40 m from the end, aimed thin tree (it), hands 0, dragged -
+08:28:47PA catch take [-30]: body 1.40 m from the end, aimed thin tree (it), hands 0, dragged -
+08:28:49PA catch take [60]: body 1.30 m from the end, aimed thin tree (it), hands 0, dragged -
+08:28:51PA catch take [-60]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+08:28:53PA catch take [90]: body 0.97 m from the end, aimed thin tree (it), hands 0, dragged -
+08:28:55PA catch take [-90]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+08:29:56PA walk STUCK 'drag home' 60 s: body (7.27, 17.41, -124.28) , 1.5 m short, touching: bank wall; Chunk 8,8 ground; body keep-out; 
+08:30:00PA catch take [0]: body 0.90 m from the end, aimed thin tree (it), hands 0, dragged -
+08:30:07PA catch push: 3.5 s, inner end 0.64 m from the mark (stop at 0.70), body 4.04 m, still dragged True
+08:30:23PA ok: CATCH [0]: 4 sticks fed first (14.3 kW at the let-go), dragged in and let go, it lights: flame 15 s after the let-go; inner end 0.64 m from the mark at the let-go, 0.08 m after (slid 0.54 m onto the hot wood), camp 13.52 kW
+08:30:30PA catch take [0]: body 1.78 m from the end, aimed thin tree (it), hands 0, dragged -
+08:30:31PA catch take [30]: body 1.50 m from the end, aimed thin tree (it), hands 0, dragged -
+08:30:33PA catch take [-30]: body 1.48 m from the end, aimed thin tree (it), hands 0, dragged -
+08:30:34PA catch take [60]: body 1.32 m from the end, aimed thin tree (it), hands 0, dragged -
+08:30:37PA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+08:30:39PA catch take [90]: body 0.97 m from the end, aimed thin tree (it), hands 0, dragged -
+08:30:42PA catch take [-90]: body 0.87 m from the end, aimed thin tree (it), hands 0, dragged -
+08:30:50PA catch take [0]: body 0.84 m from the end, aimed thin tree (it), hands 0, dragged -
+08:30:58PA catch push: 3.9 s, inner end 0.69 m from the mark (stop at 0.74), body 4.09 m, still dragged True
+08:31:11PA ok: CATCH [110]: 4 sticks fed first (17.1 kW at the let-go), dragged in and let go, it lights: flame 13 s after the let-go; inner end 0.69 m from the mark at the let-go, 0.14 m after (slid 0.64 m onto the hot wood), camp 16.58 kW
+08:31:22PA catch take [0]: body 1.37 m from the end, aimed thin tree (it), hands 0, dragged -
+08:31:23PA catch take [30]: body 1.37 m from the end, aimed thin tree (it), hands 0, dragged -
+08:31:25PA catch take [-30]: body 1.31 m from the end, aimed thin tree (it), hands 0, dragged -
+08:31:27PA catch take [60]: body 1.24 m from the end, aimed thin tree (it), hands 0, dragged -
+08:31:29PA catch take [-60]: body 1.09 m from the end, aimed thin tree (it), hands 0, dragged -
+08:31:32PA catch take [90]: body 0.96 m from the end, aimed thin tree (it), hands 0, dragged -
+08:31:34PA catch take [-90]: body 0.87 m from the end, aimed thin tree (it), hands 0, dragged -
+08:31:45PA catch take [0]: body 0.80 m from the end, aimed thin tree (it), hands 0, dragged -
+08:31:51PA catch push: 2.8 s, inner end 0.71 m from the mark (stop at 0.77), body 4.08 m, still dragged True
+08:33:52PA NOT: CATCH [-110]: 4 sticks fed first (16.9 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.89); inner end 0.71 m from the mark at the let-go, 0.69 m after (no slide), camp 10.90 kW
+08:33:52PA NOT: CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+08:33:52PA GATE seed 1 FAILED
+
+=== g2_quick_3eb619156^_c2_b0
+08:35:49PA NOT: hands only: kit [], matches 3
+08:37:44PA ok: PLAY: walked to the stones (3 m from the fire) and back in 9 s
+08:38:47PA NOT: REAL: the twig set down (Q) rests on the snow top (its bottom 0 cm against it)
+08:38:47PA ends set down (Q): gap under end A 0.4 cm, under end B 0.9 cm, middle 1.5 cm; snow surface end to end -2.7 cm; he stands 2.3 m from the fire
+08:38:53PA real: twig #89 1.0 cm x 0.58 m thrown (G): held False, its bottom -1 cm and its top 1 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+08:38:53PA ends thrown (G): gap under end A -0.3 cm, under end B -0.3 cm, middle -0.3 cm; snow surface end to end 0.8 cm; he stands 2.3 m from the fire
+08:39:28PA pit before walking: pit r 0.74 m (1.2 kW, 222 s): 7 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+08:39:28PA rim: pitRimM 1.0 m, snow outside 34 cm, biggest step between 0.5 m neighbours 27 cm (81 % of it)
+08:39:28PA NOT: SOFT-RIM: no full-depth step at the pit edge: biggest 27 cm of 34 cm
+08:42:55PA catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 3.7 kW at the push
+08:43:02PA catch take [0]: body 1.24 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:04PA catch take [30]: body 1.25 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:05PA catch take [-30]: body 1.27 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:06PA catch take [60]: body 1.24 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:08PA catch take [-60]: body 1.09 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:10PA catch take [90]: body 0.97 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:12PA catch take [-90]: body 0.87 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:19PA catch take [0]: body 0.83 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:26PA catch push: 3.0 s, inner end 0.45 m from the mark (stop at 0.53), body 3.85 m, still dragged True
+08:43:41PA ok: CATCH [0]: 4 sticks fed first (15.1 kW at the let-go), dragged in and let go, it lights: flame 15 s after the let-go; inner end 0.45 m from the mark at the let-go, 0.16 m after (slid 0.44 m onto the hot wood), camp 12.77 kW
+08:43:48PA catch take [0]: body 1.74 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:49PA catch take [30]: body 1.48 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:50PA catch take [-30]: body 1.47 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:52PA catch take [60]: body 1.33 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:54PA catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:56PA catch take [90]: body 0.97 m from the end, aimed thin tree (it), hands 0, dragged -
+08:43:58PA catch take [-90]: body 0.85 m from the end, aimed thin tree (it), hands 0, dragged -
+08:44:07PA catch take [0]: body 0.85 m from the end, aimed thin tree (it), hands 0, dragged -
+08:44:14PA catch push: 4.1 s, inner end 0.53 m from the mark (stop at 0.59), body 3.93 m, still dragged True
+08:44:29PA ok: CATCH [110]: 4 sticks fed first (14.9 kW at the let-go), dragged in and let go, it lights: flame 15 s after the let-go; inner end 0.53 m from the mark at the let-go, 0.15 m after (slid 0.50 m onto the hot wood), camp 12.58 kW
+08:44:39PA catch take [0]: body 1.38 m from the end, aimed thin tree (it), hands 0, dragged -
+08:44:40PA catch take [30]: body 1.38 m from the end, aimed thin tree (it), hands 0, dragged -
+08:44:41PA catch take [-30]: body 1.30 m from the end, aimed thin tree (it), hands 0, dragged -
+08:44:43PA catch take [60]: body 1.26 m from the end, aimed thin tree (it), hands 0, dragged -
+08:44:44PA catch take [-60]: body 1.09 m from the end, aimed thin tree (it), hands 0, dragged -
+08:44:46PA catch take [90]: body 0.96 m from the end, aimed thin tree (it), hands 0, dragged -
+08:44:49PA catch take [-90]: body 0.85 m from the end, aimed thin tree (it), hands 0, dragged -
+08:44:58PA catch take [0]: body 0.79 m from the end, aimed thin tree (it), hands 0, dragged -
+08:45:04PA catch push: 2.8 s, inner end 0.56 m from the mark (stop at 0.64), body 3.93 m, still dragged True
+08:47:05PA NOT: CATCH [-110]: 4 sticks fed first (14.5 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.32); inner end 0.56 m from the mark at the let-go, 0.54 m after (no slide), camp 0.70 kW
+08:47:05PA NOT: CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+08:47:05PA GATE seed 1 FAILED
+
+=== g2_quick_3eb619156_c2_b0
+08:48:13PA NOT: hands only: kit [], matches 3
+08:50:07PA ok: PLAY: walked to the stones (3 m from the fire) and back in 9 s
+08:51:11PA NOT: REAL: the twig set down (Q) rests on the snow top (its bottom 0 cm against it)
+08:51:11PA ends set down (Q): gap under end A 0.5 cm, under end B 0.7 cm, middle 1.9 cm; snow surface end to end -3.7 cm; he stands 2.3 m from the fire
+08:51:17PA real: twig #89 1.0 cm x 0.58 m thrown (G): held False, its bottom -1 cm and its top 1 cm against the snow top (snow 35 cm, firm under it at -20 cm)
+08:51:17PA ends thrown (G): gap under end A -0.3 cm, under end B -0.3 cm, middle -0.3 cm; snow surface end to end 0.8 cm; he stands 2.3 m from the fire
+08:51:32PA swing: the held mouse was NOT counted (LoopRig needs the editor focused): the gate holds the strike instead, for the pose check
+08:51:59PA pit before walking: pit r 0.75 m (1.0 kW, 228 s): 7 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+08:51:59PA rim: pitRimM 1.0 m, snow outside 34 cm, biggest step between 0.5 m neighbours 27 cm (81 % of it)
+08:51:59PA NOT: SOFT-RIM: no full-depth step at the pit edge: biggest 27 cm of 34 cm
+08:55:26PA catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 3.7 kW at the push
+08:55:33PA catch take [0]: body 1.25 m from the end, aimed thin tree (it), hands 0, dragged -
+08:55:34PA catch take [30]: body 1.25 m from the end, aimed thin tree (it), hands 0, dragged -
+08:55:36PA catch take [-30]: body 1.28 m from the end, aimed thin tree (it), hands 0, dragged -
+08:55:37PA catch take [60]: body 1.24 m from the end, aimed thin tree (it), hands 0, dragged -
+08:55:39PA catch take [-60]: body 1.09 m from the end, aimed thin tree (it), hands 0, dragged -
+08:55:40PA catch take [90]: body 0.97 m from the end, aimed thin tree (it), hands 0, dragged -
+08:55:42PA catch take [-90]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+08:55:51PA catch take [0]: body 0.89 m from the end, aimed nothing, hands 0, dragged thin tree
+08:55:54PA catch take [30]: body 0.91 m from the end, aimed nothing, hands 0, dragged thin tree
+08:55:58PA catch take [-30]: body 0.87 m from the end, aimed nothing, hands 0, dragged thin tree
+08:56:02PA catch take [60]: body 1.09 m from the end, aimed nothing, hands 0, dragged thin tree
+08:56:06PA catch take [-60]: body 1.07 m from the end, aimed nothing, hands 0, dragged thin tree
+08:56:09PA catch take [90]: body 1.37 m from the end, aimed nothing, hands 0, dragged thin tree
+08:56:13PA catch take [-90]: body 1.36 m from the end, aimed nothing, hands 0, dragged thin tree
+08:56:43PA catch push: 25.1 s, inner end 8.13 m from the mark (stop at 0.56), body 7.58 m, still dragged True
+08:58:43PA NOT: CATCH [0]: 4 sticks fed first (5.7 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 8.13 m from the mark at the let-go, 8.13 m after (no slide), camp 0.45 kW
+08:58:50PA catch take [0]: body 2.09 m from the end, aimed thin tree (it), hands 0, dragged -
+08:58:51PA catch take [30]: body 1.68 m from the end, aimed thin tree (it), hands 0, dragged -
+08:58:52PA catch take [-30]: body 1.61 m from the end, aimed thin tree (it), hands 0, dragged -
+08:58:54PA catch take [60]: body 1.38 m from the end, aimed thin tree (it), hands 0, dragged -
+08:58:55PA catch take [-60]: body 1.12 m from the end, aimed thin tree (it), hands 0, dragged -
+08:58:57PA catch take [90]: body 0.98 m from the end, aimed thin tree (it), hands 0, dragged -
+08:58:59PA catch take [-90]: body 0.85 m from the end, aimed thin tree (it), hands 0, dragged -
+08:59:08PA catch take [0]: body 0.81 m from the end, aimed nothing, hands 0, dragged thin tree
+08:59:12PA catch take [30]: body 0.90 m from the end, aimed nothing, hands 0, dragged thin tree
+08:59:15PA catch take [-30]: body 0.89 m from the end, aimed stick, hands 0, dragged thin tree
+08:59:19PA catch take [60]: body 1.09 m from the end, aimed nothing, hands 0, dragged thin tree
+08:59:22PA catch take [-60]: body 1.07 m from the end, aimed nothing, hands 0, dragged thin tree
+08:59:25PA catch take [90]: body 1.37 m from the end, aimed nothing, hands 0, dragged thin tree
+08:59:29PA catch take [-90]: body 1.36 m from the end, aimed nothing, hands 0, dragged thin tree
+08:59:59PA catch push: 25.1 s, inner end 16.19 m from the mark (stop at 0.63), body 15.79 m, still dragged True
+09:02:00PA NOT: CATCH [110]: 4 sticks fed first (7.4 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 16.19 m from the mark at the let-go, 16.19 m after (no slide), camp 0.48 kW
+09:02:43PA walk STUCK 'to an end' 40 s: body (21.59, 14.17, -135.01) , 22.1 m short, touching: Chunk 8,7 ground; body keep-out; 
+09:02:44PA catch take [0]: body 20.88 m from the end, aimed nothing, hands 0, dragged -
+09:03:24PA walk STUCK 'to an end' 40 s: body (21.56, 14.22, -135.00) , 21.4 m short, touching: Chunk 8,7 ground; body keep-out; 
+09:03:24PA catch take [30]: body 20.85 m from the end, aimed nothing, hands 0, dragged -
+09:04:04PA walk STUCK 'to an end' 40 s: body (21.56, 14.22, -135.00) , 22.4 m short, touching: Chunk 8,7 ground; body keep-out; 
+09:04:05PA catch take [-30]: body 20.85 m from the end, aimed nothing, hands 0, dragged -
+09:04:45PA walk STUCK 'to an end' 40 s: body (21.55, 14.23, -135.00) , 20.5 m short, touching: Chunk 8,7 ground; body keep-out; 
+09:04:46PA catch take [60]: body 20.84 m from the end, aimed nothing, hands 0, dragged -
+09:05:26PA walk STUCK 'to an end' 40 s: body (21.55, 14.23, -135.00) , 22.4 m short, touching: Chunk 8,7 ground; body keep-out; 
+09:05:27PA catch take [-60]: body 20.84 m from the end, aimed nothing, hands 0, dragged -
+09:06:07PA walk STUCK 'to an end' 40 s: body (21.55, 14.23, -135.00) , 19.8 m short, touching: Chunk 8,7 ground; body keep-out; 
+09:06:07PA catch take [90]: body 20.84 m from the end, aimed nothing, hands 0, dragged -
+09:06:47PA walk STUCK 'to an end' 40 s: body (21.55, 14.23, -135.00) , 22.0 m short, touching: Chunk 8,7 ground; body keep-out; 
+09:06:48PA catch take [-90]: body 20.84 m from the end, aimed nothing, hands 0, dragged -
+09:06:48PA NOT: CATCH [-110]: F on the tree's end takes it to drag
+09:06:48PA NOT: CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)
+09:06:48PA GATE seed 1 FAILED
+
+=== g2_quick_503da6119_c1_b0
+06:21:56A ok: PLAY: walked to the stones (3 m from the fire) and back in 8 s
+06:22:59A real: twig #59 1.0 cm x 0.57 m set down (Q): held False, its bottom -2 cm and its top 7 cm against the snow top (snow 3 cm, firm under it at 0 cm)
+06:22:59A ends set down (Q): gap under end A -0.3 cm, under end B -1.0 cm, middle 2.3 cm; snow surface end to end 7.7 cm; he stands 2.3 m from the fire
+06:23:05A real: stick #64 2.0 cm x 0.77 m thrown (G): held False, its bottom -1 cm and its top 6 cm against the snow top (snow 27 cm, firm under it at -6 cm)
+06:23:05A ends thrown (G): gap under end A 0.0 cm, under end B 0.3 cm, middle 1.8 cm; snow surface end to end -4.5 cm; he stands 2.3 m from the fire
+06:23:17A swing: the held mouse was NOT counted (LoopRig needs the editor focused): the gate holds the strike instead, for the pose check
+06:23:43A pit before walking: pit r 0.89 m (5.4 kW, 222 s): 10 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+06:23:43A rim: pitRimM 1.0 m, snow outside 34 cm, biggest step between 0.5 m neighbours 26 cm (78 % of it)
+06:27:05A catch, no sticks fed: does not catch in 120 s (expected: feed it sticks first); 5.3 kW at the push
+06:27:13A catch take [0]: body 1.25 m from the end, aimed thin tree (it), hands 0, dragged -
+06:27:15A catch take [30]: body 1.33 m from the end, aimed thin tree (it), hands 0, dragged -
+06:27:16A catch take [-30]: body 1.33 m from the end, aimed thin tree (it), hands 0, dragged -
+06:27:18A catch take [60]: body 1.27 m from the end, aimed thin tree (it), hands 0, dragged -
+06:27:20A catch take [-60]: body 1.11 m from the end, aimed thin tree (it), hands 0, dragged -
+06:27:22A catch take [90]: body 1.01 m from the end, aimed thin tree (it), hands 0, dragged -
+06:27:25A catch take [-90]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+06:27:32A catch take [0]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+06:27:39A catch push: 2.7 s, inner end 0.50 m from the mark (stop at 0.63), body 3.90 m, still dragged True
+06:27:51A ok: CATCH [0]: 4 sticks fed first (17.6 kW at the let-go), dragged in and let go, it lights: flame 12 s after the let-go; inner end 0.50 m from the mark at the let-go, 0.15 m after (slid 0.48 m onto the hot wood), camp 16.89 kW
+06:27:58A catch take [0]: body 1.72 m from the end, aimed thin tree (it), hands 0, dragged -
+06:27:59A catch take [30]: body 1.48 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:01A catch take [-30]: body 1.46 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:02A catch take [60]: body 1.33 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:05A catch take [-60]: body 1.10 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:07A catch take [90]: body 0.99 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:09A catch take [-90]: body 0.87 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:18A catch take [0]: body 0.86 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:25A catch push: 3.4 s, inner end 0.59 m from the mark (stop at 0.67), body 3.99 m, still dragged True
+06:28:37A ok: CATCH [110]: 4 sticks fed first (17.6 kW at the let-go), dragged in and let go, it lights: flame 12 s after the let-go; inner end 0.59 m from the mark at the let-go, 0.15 m after (slid 0.57 m onto the hot wood), camp 16.87 kW
+06:28:47A catch take [0]: body 1.38 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:48A catch take [30]: body 1.38 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:50A catch take [-30]: body 1.31 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:52A catch take [60]: body 1.28 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:54A catch take [-60]: body 1.09 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:56A catch take [90]: body 1.04 m from the end, aimed thin tree (it), hands 0, dragged -
+06:28:59A catch take [-90]: body 0.88 m from the end, aimed thin tree (it), hands 0, dragged -
+06:29:08A catch take [0]: body 0.80 m from the end, aimed thin tree (it), hands 0, dragged -
+06:29:13A catch push: 2.3 s, inner end 0.59 m from the mark (stop at 0.71), body 3.97 m, still dragged True
+06:31:15A NOT: CATCH [-110]: 4 sticks fed first (17.6 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.95); inner end 0.59 m from the mark at the let-go, 0.57 m after (no slide), camp 9.87 kW
+06:31:15A NOT: CATCH: the lying tree catches 2 / 3 bearings (Lead: three of three)
+06:31:15A GATE seed 1 FAILED
+
+=== g2_quick_503da6119_c0_b1
+08:05:25PA walk STUCK 'back to the fire' 90 s: body (9.11, 17.28, -125.15) , 1.2 m short, touching: bank wall 4; bank wall 5; bank wall 6; Chunk 8,8 ground; stick; body keep-out; 
+08:08:26PA walk STUCK 'to the stones' 120 s: body (6.07, 17.56, -125.64) , 2.2 m short, touching: bank wall 1; bank wall 2; Chunk 8,8 ground; body keep-out; 
+08:10:30PA walk STUCK 'back to the fire' 120 s: body (8.86, 17.31, -125.14) , 1.2 m short, touching: bank wall 4; bank wall 5; Chunk 8,8 ground; body keep-out; 
+08:10:33PA ok: PLAY: walked to the stones (3 m from the fire) and back in 247 s
+08:11:03PA walk STUCK 'to the bench spot' 30 s: body (8.35, 17.35, -125.15) , 5.4 m short, touching: bank wall 4; bank wall 5; bank wall 3; Chunk 8,8 ground; body keep-out; 
+08:12:04PA real: twig #59 1.0 cm x 0.57 m set down (Q): held False, its bottom -1 cm and its top 2 cm against the snow top (snow 34 cm, firm under it at -19 cm)
+08:12:04PA ends set down (Q): gap under end A 5.3 cm, under end B 3.8 cm, middle -0.2 cm; snow surface end to end 0.1 cm; he stands 2.5 m from the fire
+08:12:10PA real: stick #60 2.0 cm x 0.81 m thrown (G): held False, its bottom -5 cm and its top 7 cm against the snow top (snow 24 cm, firm under it at -2 cm)
+08:12:10PA NOT: REAL: the stick thrown (G) rests on the snow top (its bottom -5 cm against it)
+08:12:10PA ends thrown (G): gap under end A 0.4 cm, under end B 0.0 cm, middle 0.4 cm; snow surface end to end 9.9 cm; he stands 2.5 m from the fire
+08:12:21PA swing: the held mouse was NOT counted (LoopRig needs the editor focused): the gate holds the strike instead, for the pose check
+08:12:47PA pit before walking: pit r 0.91 m (2.7 kW, 573 s): 10 cells, 0 with snow over 1 cm (most 0.0 cm; mean loose 0.0 cm, packed 0.0 cm); snowy nodes:; drawn cover 0.00 (0 = bare ground look), bare colour (0.66,0.60,0.53)
+08:12:47PA rim: pitRimM 1.0 m, snow outside 31 cm, biggest step between 0.5 m neighbours 27 cm (84 % of it)
+08:12:47PA NOT: SOFT-RIM: no full-depth step at the pit edge: biggest 27 cm of 31 cm
+08:13:18PA walk STUCK 'to the pit's side' 30 s: body (10.27, 17.17, -125.41) , 1.4 m short, touching: bank wall 5; bank wall 6; Chunk 8,8 ground; body keep-out; 
+08:13:48PA walk STUCK 'through the pit' 30 s: body (4.82, 17.68, -126.39) , 1.3 m short, touching: bank wall 0; bank wall 1; Chunk 8,8 ground; body keep-out; 
+08:14:18PA walk STUCK 'back through the pit' 30 s: body (10.27, 17.18, -125.42) , 1.3 m short, touching: bank wall 5; bank wall 6; Chunk 8,8 ground; body keep-out; 
+08:14:18PA GATE seed 1 FAILED
+
+=== drift split
+######## 503da6119 12-24 10:21 GATES-2: the Loop gate's three old checks follow today's rules (3 matches, no cobbles in
+ONE PROBE frames 8787, of them step ends 224; whole p50 0.00 p99 3.28; WITHOUT the marks p99 1.93; step-end frames p50 3.04 p99 5.67, marks in them p50 2.01 p99 4.57 (cells p50 2550 max 7352), fire melt p50 0.03; other frames p50 0.00 p99 1.93; catch-up p99 0.12; coarse p99 0.35; frames at 2 ms or more 209, of them step ends 188, left without the marks 22
+ONE PROBE frames 5354, of them step ends 210; whole p50 0.30 p99 3.80; WITHOUT the marks p99 1.94; step-end frames p50 3.17 p99 5.94, marks in them p50 2.65 p99 5.04 (cells p50 2600 max 7538), fire melt p50 0.03; other frames p50 0.23 p99 1.94; catch-up p99 0.17; coarse p99 0.36; frames at 2 ms or more 211, of them step ends 182, left without the marks 29
+8448382e2a
+ONE PROBE frames 2180, of them step ends 112; whole p50 1.32 p99 2.06; WITHOUT the marks p99 2.06; step-end frames p50 0.97 p99 1.94, marks in them p50 0.00 p99 0.00 (cells p50 0 max 0), fire melt p50 0.04; other frames p50 1.35 p99 2.06; catch-up p99 0.21; coarse p99 0.34; frames at 2 ms or more 53, of them step ends 0, left without the marks 53
+8448382e2b
+ONE PROBE frames 2187, of them step ends 121; whole p50 1.39 p99 2.06; WITHOUT the marks p99 2.06; step-end frames p50 0.98 p99 1.95, marks in them p50 0.00 p99 0.00 (cells p50 0 max 0), fire melt p50 0.04; other frames p50 1.42 p99 2.06; catch-up p99 0.20; coarse p99 0.33; frames at 2 ms or more 46, of them step ends 1, left without the marks 46
+bc15b655ea
+ONE PROBE frames 14653, of them step ends 235; whole p50 0.00 p99 2.08; WITHOUT the marks p99 1.90; step-end frames p50 2.10 p99 4.55, marks in them p50 1.08 p99 3.23 (cells p50 2600 max 7086), fire melt p50 0.04; other frames p50 0.00 p99 1.90; catch-up p99 0.11; coarse p99 0.33; frames at 2 ms or more 169, of them step ends 136, left without the marks 33
+bc15b655eb
+ONE PROBE frames 7096, of them step ends 170; whole p50 0.00 p99 2.64; WITHOUT the marks p99 1.91; step-end frames p50 2.37 p99 3.97, marks in them p50 1.77 p99 2.81 (cells p50 2520 max 7348), fire melt p50 0.03; other frames p50 0.00 p99 1.91; catch-up p99 0.13; coarse p99 0.33; frames at 2 ms or more 151, of them step ends 131, left without the marks 20
