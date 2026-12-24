@@ -28,10 +28,13 @@
 |---|---|---|---|---|
 | First build, 1.0 m | 0.40 m | 1.93 m | 89 % / 71 % | 92 % / 75 % |
 | **1.3 m, this one** | **0.58 m** | **2.22 m** | **89 % / 71 %** | **89 % / 68 %** |
-| 1.5 m | 0.65 m | 2.22 m | 86 % / 55 % | 87 % / 55 % |
+| 1.5 m | 0.65 m | 2.22 m | 86 % / 55 % | 86 % / 55 % |
 | 1.8 m | 0.65 m | 2.22 m | 85 % / 49 % | 85 % / 55 % |
 
-- The look holds up to about 1.5 m. At 1.8 m it reads as a cargo hatch, not a door.
+![doors](doors.jpg)
+
+- The look holds at all four widths. What stops it is the shelter, not the look. At 1.8 m his fire also shows through the door.
+- The first build's fire stood 30 cm nearer the door, so its fire column is not quite the same spot.
 - The pack reaches about 35 cm behind his middle. That is inside the game's round body, so it does not need more room. The game does not test the pack against walls.
 - Standing beside the fire, the walls stop 87 % on average and 56 % at worst.
 - Look N is wide enough for the real body too: its mouth and floor leave far more than 39 cm.
