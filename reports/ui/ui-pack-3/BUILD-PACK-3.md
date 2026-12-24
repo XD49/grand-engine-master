@@ -7,6 +7,8 @@ UI Designer, 25 Dec 2026. For the coder. The director locked the table on 24 Dec
 ## Gaps first
 - **Nothing here was tried in Unity.** Code facts are read from `origin/survival/hud-sleeper-1`, not played.
 - **The stop at 600 and the slow walk over 500 are not in the world.** Only the playground has them (`PlaygroundPack.Room`). The clicks work without them, but he can then carry any weight.
+- **A clash, not settled: dropped things may jump straight back.** Q and a click outside drop things right before him. The director also agreed on 25 December that materials and ammo are taken by walking over them. The Lead has to settle it. My pick: what he dropped himself is not taken by walking. He takes it with F. **Do not build the walk-over and these drops together before that answer.**
+- **Magazines are not a pack item in the game yet.** The director decided it on 25 December: 6 to a place, no other cap. The clicks must read the limit from the thing, so magazines work when they come.
 - **There is no storage box yet.** Shift + left goes between pack and bar until then.
 - **"No" has no answer today.** `InventoryView` sends `Refused`, but `WorldHud` does not listen. So he hears nothing.
 - **The number keys clash with the guns** in the gun scenes. With the pack closed this is still open. With it open, this page settles it.
@@ -22,7 +24,7 @@ The panel is approved and stays: place 69, step 75, ten across, three rows and t
 | Empty place | Dark metal, nothing on it |
 | One thing | Its picture, no number |
 | Two or more | Picture and number |
-| Stack full (50 sticks) | The same. No sign |
+| Stack full (50 sticks, 6 magazines) | The same. No sign |
 | Place in his hand | The frame, as today |
 | **Stack picked up** | Its picture, 72 px, and its number hang on the mouse. Its own place goes dark (40, 42, 45 at 62%) with a thin 2 px frame. If only a part was taken, the place shows the rest and its number **(mine)** |
 | Over 500 | The weight's number turns red: 250, 146, 132. Today it is orange |
@@ -40,8 +42,8 @@ Today the picked-up place only gets an orange frame, and the title turns into a 
 |---|---|---|
 | **Left** on a stack | Picks up all of it | Empty place: nothing |
 | **Right** on a stack | Picks up half, rounded up | One thing: picks that one up |
-| **Shift + left** | The stack jumps to the other side: pack to bar, bar to pack. With a box open: to the box and back. First onto its own kind, then into the first free place | Part fits: the rest stays. Nothing fits: refused |
-| **Double left**, second click within 0.3 s **(mine)** | Gathers the same thing from all places into this one, up to the stack limit. It then hangs on the mouse | Already full: just picked up |
+| **Shift + left** | The stack jumps to the other side: pack to bar, bar to pack. With a box open: to the box and back. First onto its own kind up to the stack limit, then into the first free place | Part fits: the rest stays. Nothing fits: refused |
+| **Double left**, second click within 0.3 s **(mine)** | Gathers the same thing from all places into this one, up to the stack limit (6 for magazines). It then hangs on the mouse | Already full: just picked up |
 | **1 to 0** over a thing | It changes places with that bar place. The same thing there: it fills up | Bar place empty: it moves there |
 | **1 to 0** over nothing | Nothing. The weapon and the hand do not change **(mine)** | |
 | **Q** over a thing, tap | One falls out before him | Last one: the place is empty |

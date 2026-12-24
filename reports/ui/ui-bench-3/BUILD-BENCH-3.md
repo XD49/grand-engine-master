@@ -8,6 +8,7 @@ UI Designer, 25 Dec 2026. For the coder. The director locked it on 24 December: 
 ## Gaps first
 - **Nothing here was tried in Unity.** Sizes come from my Python drawing. Code facts are read from `origin/survival/hud-sleeper-1`, not played.
 - **The game has only two of the four things:** clothes and sledge. Magazine and pickaxe have no code. The machine part is not an item yet. Build from a list, so each can come later.
+- **Magazines: build against the new rule, not the old counter.** The director decided on 25 December that they lie in the pack, 6 to a place, with no other cap. The game still counts them on the gun (`Gun.RifleMags`, `spareMagsMax`). If the magazine is not a pack item yet when you start, leave it out of the list.
 - **The clothes' price is not settled.** Systems says coat + 3 cloth, or 6 cloth without a coat. The director has not seen the 6. Show what the code asks.
 - **Pictures that are stand-ins:** magazine, clothes, pickaxe, sledge, and the flat signs for powder, metal, cloth, reeds, log, machine part.
 - **Narrow screens:** at 16:10 it fits. At 4:3 the bench lies over the pack by 120 px. Not solved.
@@ -54,7 +55,7 @@ Px at 1920 x 1080, from the top left. Pinned to the **right** edge, scaled with 
 
 | He does | What happens |
 |---|---|
-| Left click or F at the built bench, 2.8 m as today | Pack and bench open. The mouse is free. The click never swings the axe. With the gun up to his eye it still fires |
+| Left click or F at the built bench, 2.8 m as today | Pack and bench open. The mouse is free. The click never swings the axe. With the gun up to his eye it still fires **(mine, from UI-BENCH-1)** |
 | Left on a thing he can make | It starts, 3 s |
 | Left on it again while it is made | It stops. Nothing is lost |
 | Left on another thing while one is made | The first stops, the other starts **(mine)** |
@@ -68,7 +69,7 @@ Px at 1920 x 1080, from the top left. Pinned to the **right** edge, scaled with 
 **Materials leave at the end of the 3 s, not at the start (mine).** Count them again then. If one is gone, it stops with the refused sound.
 
 ## What counts
-- The pack and the bar, and what lies within **5 m** of the bench. Today only logs count, within 4.5 m (`benchLogReachM`).
+- The pack and the bar, and what lies within **5 m** of the bench. The 5 is Systems' number (SYS-PRICE-1), the director has not seen it. Today only logs count, within 4.5 m (`benchLogReachM`).
 - A home box counts once there is one. That is still a proposal.
 - Wood in a fire never counts.
 - The coat counts when he wears it, and when it is in the pack.
@@ -78,7 +79,7 @@ Px at 1920 x 1080, from the top left. Pinned to the **right** edge, scaled with 
 
 | Thing | Where it goes | If that is full |
 |---|---|---|
-| Magazine | His spares, the number goes up by one | 6 spare: it lies on the bench |
+| Magazine | Pack: onto a place with fewer than 6, else into a free place | No such place: it lies on the bench |
 | Warm clothes | On him at once | He wears them already: grey and hatched **(mine)** |
 | Pickaxe | Pack. Its place has the frame for 1 s | It lies on the bench |
 | Sledge | Beside the bench, as today | He has one: grey and hatched **(mine)** |
@@ -87,7 +88,10 @@ Sounds: work on the bench for the 3 s, then the thing's own sound. `SledgeMade` 
 
 ## What changes in the code
 1. **`LoopCraft.UseBench`: F must no longer make the clothes.** Today `BenchHook` makes them at once when he has the cloth. F should only open the panel, and the clothes become one thing in the list. Coder 4's branch `coder4/clothes-craft-1` says "F on it makes the warm clothes". That line changes too.
-2. `ListShown`, `BenchList()` and the text box in `InventoryView` (`List`, `listAt`) go away.
+2. `ListShown`, `BenchList()` and the text box in `InventoryView` (`List`, `listAt`) go away. They are also used in:
+   - `LoopInventory.cs` 121 (F closes it), 518 (`ListText`), 567 (`ListRect`), 588 and 589 (the old box), 634 (the click for the sledge)
+   - `LoopRig.cs` 293 (when the mouse is free), `WorldHud.cs` 134 (through `ListText`)
+   - five tests: `LoopFixPlay`, `LoopPlay`, `LoopPlayF`, `LoopTools`, `PlaygroundWorldGate`. They press F and look for the list, or read its words. They need new steps: open the panel, click the picture, wait 3 s.
 3. `FreeForList` frees the mouse only when the sledge is ready. Now it is free whenever the bench is open.
 4. **`InventoryView.At`: a point on the bench or card must not count as `Outside`.** Otherwise a click there drops the stack he moves.
 5. `WorldHud.Prompt` has no line for the bench. Add the key and "make".
