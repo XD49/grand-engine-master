@@ -6,11 +6,11 @@ Version 2, on 1 m ground. Version 1 stood on 9.8 m cells, and its numbers are re
 
 Crash, then the pilot with the suit and the mast, then the small wreck with ten pieces of wood and a worn light gun. Counted with Systems' cold rules and their wind that grows with height. Nobody has played it.
 
-**The Lead's picks. The director has not answered yet:**
+**Decided by the director on 24 December (LD-CLIFF-FREE-1, approved on the board):**
 
-- The mast stands beside the pilot: **assumed, not decided.**
-- The first finds lie on open low ground: **assumed, not decided.**
-- A world with no rock near the crash is all right: **assumed, not decided.**
+- The mast stands beside the pilot.
+- The first finds lie on open low ground. Finds on rock start with the suit.
+- A world with no rock near the crash is all right.
 
 ## Faults first
 
