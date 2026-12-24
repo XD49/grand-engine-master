@@ -1,18 +1,23 @@
 # SYS-RAID-DAY-1: can he live through the first sleeper raid?
 
-Systems, 24 Dec 2026. Tier 1 only. Sheet: `SYS-RAID-DAY-1_sheet.png`. Sums: `sums.py`, `sums_out.txt`.
+Systems, 24 Dec 2026. Tier 1 only. Sheet: `SYS-RAID-DAY-1_sheet.png`. Sums: `sums.py`, `dusk_night.py`, with their `_out.txt`.
 Setup: the raid of 20 Dec, a sleeper 400 m from home, its own fire, the rifle, 12 spare magazines and one ammo box.
 **Nothing was played or run for this page.** The code is `survival/one-1` at `1e017d397`. The bot runs quoted are other people's.
 
+**Version 2, after the director's answer:** day and dusk must be survivable. Night is not forbidden, but very hard.
+
 **Short answer**
 - **By day: yes,** if he takes the core at once and runs. If he stays to shoot the last machines, he dies.
-- **At dusk: he can win the fight, but he freezes on the way home.** The night kills him, not the raid.
+- **At dusk: yes, but not with home 400 m away.** The fight can be won beside the fire. Then the walk home kills him. He needs a warm place within about 200 m.
+- **At night: very hard, with no extra rule.** After 22:00 no sleeper is near enough to go out for and come back safely.
 
 ## Weak points first
 
+**The new one: the sleeper stands 400 m from the crash (approved), and at dusk he can walk only 300 m in made clothes.** So today a dusk raid is won and then lost on the way home.
+
 1. **The end is the dangerous part, not the middle.** Waves 8 and 9 start 7 and 2 seconds before the thaw is done. They need about 20 s to walk in. So up to 40 machines are alive when the core comes free.
 2. **Standing still after the thaw is death in my count.** That is true at every hit share up to 50%. With 20% to 50% hits he dies 8 to 19 s after the thaw.
-3. **The run out is not safe either.** In the logged bot runs, 18 of 24 got away. The other 6 died between 11 and 29 s into the run, two of them to the breaker. A bot runs worse than a player, or better: I do not know.
+3. **The run out is not safe either.** In the bot runs on file, 18 of 24 got away. The other 6 died between 11 and 29 s into the run, two of them to the breaker. A bot runs worse than a player, or better: I do not know.
 4. **A wall one piece high does not stop them.** They climb anything up to 1.5 m in 1 s. A piece is 1 m high.
 5. **A wall two pieces high costs a lot.** Three sides of 5 m are 30 pieces, so 90 sticks. That is about two big trees.
 6. **He cannot shoot over a two-high wall from the ground.** He needs a floor or a gap.
@@ -53,39 +58,77 @@ He stands beside the fire on the snow, with no wall. 300 counted fights for each
 - **Three machines can bite at once, 14 health a bite.** From full health that is death in about 3 to 4 s.
 - **A stand two pieces high** helps while it holds. At 20% hits it lifts 56% to 97%. In my count it falls 10 to 20 s after the thaw. So it is no place to stay.
 
-## The cold
+## Dusk: what makes it survivable
 
-A day is 20 minutes, a night 10. **The clock below is the moment he lights the fire.** 3 minutes for the fight and the core, then 400 m home with no fire.
+**The clock is the moment he lights the sleeper's fire.** Then 2.6 minutes for the fight and the core, 45 s for the first 150 m, and a walk on firm snow with no fire.
 
-**By day**
-- Made clothes: he loses no warmth, standing or walking.
-- The coat only: 400 m of firm snow takes 57 of 100 warmth. The fire fills it again. **In deep snow the coat is empty just as he arrives.**
+**How far away may his next warm place be, in metres?** Safe means he arrives with warmth left.
 
-**The latest light that still brings him home**
-
-| | Firm snow, 3 min walk | | Deep snow, 5.6 min walk | |
+| Lit at | Coat | Made clothes | Suit | |
 |---|---|---|---|---|
-| | **Safe** (warmth left) | **He just lives** | **Safe** | **He just lives** |
-| Coat | 16:18 | 16:54 | never | 14:57 |
-| Made clothes | **16:45** | 17:21 | **15:15** | 15:51 |
-| Suit | 17:12 | 17:48 | 15:42 | 16:18 |
+| 15:24 | 625 | 800 | 900 | day |
+| 16:36 | 425 | 550 | 650 | day |
+| **17:48, the light begins to turn** | 250 | **300** | 375 | dusk |
+| **19:00, night begins** | 175 | **200** | 225 | dusk |
+| 21:00 | 75 | 100 | 125 | night |
+| 22:00 | none | none | 25 | night |
 
-- The light turns in the last 2 minutes of the day, from 17:48. **So a raid lit when it looks like dusk is already too late in all but the suit, and there he only just lives.**
-- Lit at 19:00, he dies on the way home in all three.
-- Sprinting home would help. I did not count it.
+In deep snow the two dusk rows are 200, 225, 275 and 150, 175, 200.
 
-**Staying at the sleeper's fire all night instead**
-- In the open he dies in the coat and in made clothes, when the wind rises.
-- With half the wind cut off (59%) and a fed fire, he lives in all three. That needs good walls, and wood through the night. He must also stand close: at half the fire's warmth he dies in the coat and in made clothes.
+**Two ways to fix dusk**
+
+| | What he does | Cons |
+|---|---|---|
+| **A. A camp of his own** (my pick) | Before the raid he builds a small hut 150 to 200 m from the sleeper, on the way home, and lights its fire. After the raid he runs there and stays the night | He must think of it. A player who does not will die once. It costs walls and about 6 logs |
+| **B. The sleeper stands nearer** | Nothing | The approved 400 m must become 200 m. Then 150 m of escape ends almost at his door, and the raid is near the crash |
+
+**A changes no number in the game.** It also gives his walls a use.
+- Not nearer than 150 m: inside that the machines still follow him.
+- Two logs burn about 7 minutes in still air. He is back in about 3.5. So the camp fire is still alive.
+- Walls that stop 42% of the wind are enough for the night, in the coat too, if he sits close to a fed fire. The coat is then down to 17 warmth.
+- **He cannot stay at the sleeper's own fire.** The machines that lose him go back there.
+
+**The latest he can light it and still walk the whole 400 m home**
+
+| | Firm snow: safe | He just lives | Deep snow: safe | He just lives |
+|---|---|---|---|---|
+| Coat | 16:45 | 17:21 | 15:33 | 16:09 |
+| Made clothes | 17:12 | 17:48 | 16:18 | 16:54 |
+| Suit | 17:39 | 18:24 | 16:45 | 17:21 |
+
+## Night: how much harder
+
+Now he leaves a warm home, walks out, fights and walks back, all in the dark. **The farthest sleeper he can go for and come home safe, on firm snow:**
+
+| He leaves at | Coat | Made clothes | Suit |
+|---|---|---|---|
+| By day | no limit by the cold on firm snow until the afternoon | no limit | no limit |
+| 17:48 | 175 m | 225 m | 250 m |
+| 19:00 | 125 m | 150 m | 150 m |
+| 21:00 | 25 m | 50 m | 50 m |
+| 22:00 and later | none | none | none |
+
+- **For a sleeper 400 m out he dies on the way there.** Leaving at 21:00 in made clothes: dead after 2.3 minutes. At midnight: 1.1.
+- **The sleeper's fire is no shelter after 23:00.** The wind takes its heat. In made clothes, close to it, he feels 31 at dusk, 21 at 21:00 and 0 at midnight. A little farther away he loses warmth while he fights.
+- **The dark makes the fight itself harder.** How far he sees a machine at night is a guess:
+
+| He starts to shoot at | Alive when the core is free, 25% hits | 30% hits | 40% hits |
+|---|---|---|---|
+| 35 m (day) | 95% | 100% | 100% |
+| 25 m | 65% | 94% | 100% |
+| 15 m | 11% | 45% | 93% |
+| 10 m | 0% | 7% | 50% |
+
+**So night needs no rule that forbids it, and no new number.** With a warm camp close by he can still try in the first hours. After 22:00 the cold says no.
 
 ## My picks for the first proof
 
-1. **Start the test in the morning.** Then the cold does not decide anything, and the test is about the raid only.
-2. **Leave the raid's numbers alone until the director has played it.** They liked it as it was on 20 Dec, and the balance is theirs.
-3. **Put the breaker and the run out first on the bug list,** because that is where the bot dies.
-4. **Keep the frozen way home.** It follows the night rule. But he must see dusk coming: the light turns too late to warn him.
+1. **Start the test in the morning.** Then it is about the raid only.
+2. **Leave the raid's numbers alone until the director has played it.** They liked it as it was on 20 Dec.
+3. **Put the run out and the breaker first on the bug list,** because that is where the bot dies.
+4. **For dusk: his own camp (A).** Nothing to build for the proof, if the walls are in.
 
-**No question for the director now.** Pick 4 can wait until the sleeper is proved fun.
+**One question for the director, when dusk is tested:** may dusk ask him to prepare a camp first? My pick: yes. The other choice is a sleeper at 200 m.
 
 ## What is a guess
 
@@ -98,6 +141,8 @@ A day is 20 minutes, a night 10. **The clock below is the moment he lights the f
 - Health comes back as if he is warm.
 - The stand falls when three pieces are broken.
 - He stands where half of the fire's warmth reaches him during the fight.
+- 0.5 minutes for the fire to catch.
+- His health after the bites is not carried into the cold. So "just lives" is too kind.
 - Flat, low ground. Hills, trees and the real 400 m are not in it.
 
 **If the Watcher's own raid clock is used instead,** the first wave comes later, but the core still needs 120 s. So more waves are still to come when the core is free. This page does not count that raid.

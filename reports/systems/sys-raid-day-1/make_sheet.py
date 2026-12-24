@@ -3,10 +3,10 @@ GRN=(120,176,140); DK=(44,50,57)
 def H1(t):
     global y; T(40,y,t,38,WARM,True); y+=58
 T(40,26,"The first sleeper raid",52,INK,True); y=P(40,96,"Can he live through it? Counted from the code, setup of 20 Dec. Not played.",28,1000,DIM)+14
-for x,c,a,b in ((30,GRN,"By day: yes","Take the core and run. Staying to shoot is death."),(550,RED,"At dusk: no","He can win the fight. He freezes on the way home.")):
+for x,c,a,b in ((30,GRN,"By day: yes","Take the core and run. Staying to shoot is death."),(550,WARM,"At dusk: with a camp","The fight can be won. Then he needs warmth within 200 m.")):
     R(x,y,x+500,y+150,TILE); R(x,y,x+10,y+150,c,0); T(x+32,y+14,a,36,c,True); P(x+32,y+66,b,27,440)
 y+=180
-bad=("Up to 40 machines are alive when the core comes free.","In the bot's runs out, 6 of 24 died.","A wall one piece high does not stop them.","Two high, on three sides: 90 sticks.","The rifle and this raid exist in one test scene only.")
+bad=("At dusk 400 m is too far to walk home.","Up to 40 machines are alive when the core comes free.","In the bot's runs out, 6 of 24 died.","A wall one piece high does not stop them.","Two high, on three sides: 90 sticks.","The rifle and this raid exist in one test scene only.")
 R(30,y,1050,y+62+len(bad)*44+14,TILE); T(56,y+12,"Weak points",30,RED,True); y+=62
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+8
 y+=44; H1("The fight"); 
@@ -26,19 +26,31 @@ for n,v,t in (("10% hit",0,"overrun at 101 s"),("20% hit",56,"56% see the core f
     if v: R(200,y,200+5*v,y+42,GRN if v>90 else WARM,6)
     T(720,y+4,t,27,DIM); y+=56
 y=P(40,y+6,"About one shot in four must hit. The hit share is a guess, so there is a row for each. He stands still, with no wall. The breaker is not counted.",26,1000,DIM)+36
-H1("Latest hour to light the fire")
-y=P(40,y,"To be home, 400 m away, with some warmth left.",27,1000,DIM)+16
-cx=lambda h:300+(1020-300)*(h-14)/6; top=y
-rows=(("Coat","firm",16.3,16.9),("Coat","deep",None,14.95),("Made","firm",16.75,17.35),("Made","deep",15.25,15.85),("Suit","firm",17.2,17.8),("Suit","deep",15.7,16.3))
-R(cx(17.8),top,cx(19),top+6*58,(66,62,70),0); R(cx(19),top,cx(20),top+6*58,(52,66,104),0)
-for a,b,s,l in rows:
-    T(40,y+8,f"{a}, {b} snow",26,INK,True)
-    if s: R(cx(14),y+8,cx(s),y+46,GRN,0)
-    R(cx(s or 14),y+8,cx(l),y+46,WARM,0); y+=58
-for h in range(14,21): T(cx(h)-26,y+8,f"{h}:00",22,DIM)
-y+=50
-for c,t,x in ((GRN,"safe",40),(WARM,"just lives",190),((66,62,70),"it looks like dusk",400),((52,66,104),"night",720)): R(x,y+4,x+28,y+32,c,4); T(x+38,y+2,t,25,DIM)
-y+=52; y=P(40,y,"When it looks like dusk, it is already too late to start.",29,1000,INK,True)+36
+H1("How far can his next warm place be?")
+y=P(40,y,"In made clothes, on firm snow, after the raid. By the hour he lights the fire.",27,1000,DIM)+16
+top=y; px=lambda v:330+680*v/800
+rows=(("15:24","day",800,GRN),("16:36","day",550,GRN),("17:48","dusk",300,WARM),("19:00","dusk",200,WARM),("21:00","night",100,RED),("22:00","night",0,RED))
+for a,b,v,c in rows:
+    T(40,y+6,a,28,INK,True); T(140,y+6,b,28,DIM); R(330,y,1010,y+44,DK,6)
+    if v: R(330,y,px(v),y+44,c,6)
+    T(px(v)+12 if v not in (800,300) else px(v)-90,y+6,f"{v} m" if v else "none",27,INK,True); y+=56
+L([(px(400),top-6),(px(400),y)],4,INK); T(px(400)-150,y+4,"The crash is 400 m away",25,INK,True); y+=52
+H1("The fix for dusk: his own camp")
+m0=y; R(30,m0,1050,m0+270,(196,206,216),12); gy=m0+180
+xs,xc,xh=140,490,900
+L([(xs,gy),(xh,gy)],5,(60,110,170))
+R(xs-34,gy-60,xs+34,gy-6,(92,100,108),6); E(xs-10,gy-44,xs+10,gy-24,WARM); G([(xs+48,gy-6),(xs+60,gy-44),(xs+72,gy-6)],WARM)
+R(xc-46,gy-52,xc+46,gy-4,(140,104,70),0); G([(xc-56,gy-52),(xc,gy-92),(xc+56,gy-52)],(96,72,50)); R(xc-12,gy-34,xc+12,gy-4,WARM,0)
+R(xh-60,gy-44,xh+60,gy-4,(92,100,108),20)
+for x,t in ((xs,"Sleeper"),(xc,"His camp, lit"),(xh,"Crash")): w=d.textlength(t,font=f(28,True))/S; T(x-w/2,gy+12,t,28,(30,36,42),True)
+T(xs+110,gy-44,"150 to 200 m",27,(30,36,42),True); T(xc+150,gy-44,"tomorrow",27,(30,36,42),True)
+y=m0+286; y=P(40,y,"He runs there with the core and stays the night. Nearer than 150 m the machines still follow him.",27,1000,DIM)+36
+H1("Night: very hard, with no extra rule")
+y=P(40,y,"The farthest sleeper he can go for and come home safe, in made clothes.",27,1000,DIM)+14
+for a,v in (("Leaves 17:48","225 m"),("Leaves 19:00","150 m"),("Leaves 21:00","50 m"),("22:00 and later","none")):
+    R(30,y,1050,y+52,TILE); T(56,y+9,a,28,INK,True); T(560,y+9,v,28,RED if v in("none","50 m") else WARM,True); y+=60
+y=P(40,y+4,"In the dark he also sees them later. If he first shoots at 15 m, 30% hits no longer give 100% but 45%. That distance is a guess.",26,1000,DIM)+36
 H1("My picks for the first test")
 for t in ("Start in the morning. Then the test is about the raid only.","Leave the raid's numbers alone until you have played it.","Fix the run out and the breaker first. That is where the bot dies."): E(45,y+13,57,y+25,GRN); y=P(74,y,t,28,950)+10
+y+=30; H1("To decide, when dusk is tested"); y=P(40,y,"May dusk ask him to prepare a camp first?",29,1000,INK,True)+4; y=P(74,y,"My pick: yes. Other choice: the sleeper 200 m from the crash.",28,950,WARM)
 im=im.crop((0,0,im.width,int(y+26)*S)).resize((1080,int(y+26)),Image.LANCZOS); im.save("SYS-RAID-DAY-1_sheet.png")
