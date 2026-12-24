@@ -1,15 +1,17 @@
 # The cold in the game, for every sums script of Systems. Read on origin/survival/one-1, 1e017d397. Nothing here is a guess unless it says so.
 # Air: LoopNight.asset (day 0.5, night -4 to -14) + coldShiftC -6.5 (FrozenDead.cs) = -6 by day (the director's number, 19 Dec), -10.5 to -20.5 at night.
-# Night: the log reports/world/crash-watcher/facts10worked_seed1.txt, hour by hour. 1 game hour of the night = about 1 minute. Minute 0 = 19:00.
+# Night: the log reports/world/crash-watcher/facts10worked_seed1.txt, hour by hour. 1 game hour = 50 seconds, the night = 10 minutes. Minute 0 = 19:00.
 # Felt.cs: 0.06 colder a metre up, wind +3.3% per 10 m up (x2 at most), a full shelter cuts 85% of the wind, wind chill from 4.8 km/h.
 # Cold.cs: warmth moves 0.104 a second x the felt degrees; when it is empty, health falls 1.5 times as fast.
 import numpy as np
 K=.104; HX=1.5; COAT=3; CLOTHES=6; DAY=-6.; DAYWIND=1.2
-_T=[0,1.07,2,3,4,5,6,7,8,9,10,10.5,11,12]; _A=[-6,-9.4,-15.5,-17.3,-18.5,-19.4,-20,-20.3,-20.5,-20.5,-19.4,-15.9,-11.5,-6]
-_W=[1.2,.7,.5,.5,.5,3.9,6,6,6,6,6,6,1.2,1.2]
-def nair(t): return float(np.interp(t,_T,_A))
-def nwind(t): return float(np.interp(t,_T,_W))
-NIGHT=11.0        # minutes, 19:00 to 06:00
+_T=[0,1.07,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12]   # game hours after 19:00
+_A=[-6,-9.4,-14.5,-15.5,-16.5,-17.3,-17.9,-18.5,-19,-19.4,-19.7,-20,-20.2,-20.3,-20.4,-20.5,-20.5,-20.5,-20.5,-19.4,-15.9,-11.5,-7.6,-6]
+_W=[1.2,.7,.5,.5,.5,.5,.5,.5,.5,3.9,6,6,6,6,6,6,6,6,6,6,6,1.2,1.2,1.2]
+HOUR=50/60.       # a game hour of the night in real minutes: 10 minutes for 19:00 to 07:00 (DayClock.cs, and the first line of the log)
+def nair(t): return float(np.interp(t/HOUR,_T,_A))     # t = real minutes after 19:00
+def nwind(t): return float(np.interp(t/HOUR,_T,_W))
+NIGHT=10.0        # minutes, 19:00 to 07:00
 HULL=.89          # shelter the log shows in the crashed hull
 FIRE=29.; OPENFIRE=21.; EMBER=.5   # fed fire of 6 to 9 kW: in the hull, and in the open at 6 m/s (log); embers half of it for 0.55 min (guess)
 def chill(a,v):

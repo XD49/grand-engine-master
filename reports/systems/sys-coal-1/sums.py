@@ -19,7 +19,8 @@ def night(fed,burn,bed,cloth=CLOTH):   # fed = minutes he feeds, bed = degrees o
 if __name__=="__main__":
     show("IN THE GAME NOW"); show("MY PROPOSAL: no piece flames over 7 min (only the burning away, heat as today)",cap=7); show("WITHOUT THE x3 OF 17 DEC",mul=1)
     print("unchanged up to %.1f cm"%((7/FL/life(1))**(1/1.6)))
-    b=7.0
-    for nm,f in (("both feedings",(0,b)),("second one missed",(0,)),("second one 1 min late",(0,b+1)),("both missed",())):
-        for c in BED: print("%-22s bed %+3d"%(nm,c),night(f,b,c), "| no clothes:",night(f,b,c,0))
-    print("felt at the coldest: good fire %+.0f, no fire %+.0f, beds"%(C.nair(8)+CLOTH+C.FIRE,C.nair(8)+CLOTH),[round(C.nair(8)+CLOTH+c,1) for c in BED[1:]])
+    for b in (7.0,6.5):
+     print('logs of',b,'min')
+     for nm,f in (("both feedings",(0,b)),("second one missed",(0,)),("second one 1 min late",(0,b+1)),("both missed",())):
+         for c in BED: print("%-22s bed %+3d"%(nm,c),night(f,b,c), "| no clothes:",night(f,b,c,0))
+    print("felt at the coldest: good fire %+.0f, no fire %+.0f, beds"%(C.nair(8*C.HOUR)+CLOTH+C.FIRE,C.nair(8*C.HOUR)+CLOTH),[round(C.nair(8*C.HOUR)+CLOTH+c,1) for c in BED[1:]])

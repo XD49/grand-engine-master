@@ -14,7 +14,7 @@ def lake(D,s,k):
 def wet(dep,cloth,night):
     wt=min(1,dep/1.2); w=hp=100.; t=0; e=None
     while t<900:
-        a=C.DAY if not night else C.nair(t/60+5); x=a+cloth-15*wt; wt=max(0,wt-.0015)
+        a=C.DAY if not night else C.nair(t/60+5*C.HOUR); x=a+cloth-15*wt; wt=max(0,wt-.0015)
         if w<=0 and x<0: hp+=K*x*HX
         else: w=min(100,max(0,w+K*x))
         if w<=0 and e is None: e=t

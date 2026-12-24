@@ -80,7 +80,7 @@ The second line is also about 25 m of wall. The table gives stamina for one 6 m 
 | **Foot of the second line** | Feels -8. 2 min | Feels -12. 1.4 min | Feels -8. 2 min |
 | **Top of the second line** | Feels -10. 1.6 min | Feels -14. 1.2 min | Feels -10. 1.6 min |
 
-In the dead man's coat (+3) the foot of the second line gives him only 1.1 to 1.4 minutes. **Made clothes are not enough for the second line either.** He needs something warmer first, or a fire at every stop.
+In the dead man's coat (+3) the foot of the second line gives him only 1.1 to 1.4 minutes. **Made clothes are not enough for the second line either.** **A flight suit of +9 (SYS-WRECK-2) is not enough either:** 3.1, 1.8 and 3.1 minutes at its foot. He needs a fire at every stop, or something warmer than anything in the game.
 
 **Seed 2 is the hard one.** Its lines lie 50 m higher over the crash than on the other seeds. The Level Designer may want to look at it.
 

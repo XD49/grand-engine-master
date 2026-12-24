@@ -27,7 +27,7 @@ if __name__=="__main__":
         def gap(a,m): return lambda t:FIRE if t<a or t>=a+m else FIRE*EMBER if t<a+.55 else 0
         for c in (6,9): print(f"  night in the wreck +{c}: fed {say(night(c,on,h))} | out 1 min {say(night(c,gap(5,1),h))} | 2 min {say(night(c,gap(5,2),h))} | 3 min {say(night(c,gap(5,3),h))} | no fire {say(night(c,lambda t:0,h))} || open fire {say(night(c,lambda t:32 if nwind(t)<1.3 else OPENFIRE,h,0))}")
     print("crash +6: out 1, 2, 3 min",[say(night(6,gap(5,m))) for m in(1,2,3)],"no fire",say(night(6,lambda t:0)),"open",say(night(6,lambda t:32 if nwind(t)<1.3 else OPENFIRE,0,0)))
-    print("THE PLAN: made clothes to the wing, the flight suit from there")
+    print("THE PLAN: made clothes to the last gate, the flight suit from there")
     for s,q in D.items():
         L=legs(q)
         def go(ls,cs):
@@ -40,7 +40,36 @@ if __name__=="__main__":
                         if hp<=0: return r+[f"dead {t/60:.1f}"]
                 r.append(f"warmth {w:.0f} health {hp:.0f} at {t/60:.1f}")
             return r
-        print(f"  seed {s}: gate, wing, wreck:",go(L[:3],(6,6,9)),"| suit, and home from the wing instead:",go([L[0],L[1],L[1][::-1],L[0][::-1]],(6,6,9,9))[2:],"| day two, home from the wreck in the suit:",go([L[2][::-1],L[1][::-1],L[0][::-1]],(9,9,9))[-1])
+        print(f"  seed {s}: gate, wing, wreck:",go(L[:3],(6,9,9)),"| home from the gate in the suit:",go([L[0],L[0][::-1]],(6,9))[1:],"| home from the wing in the suit:",go([L[0],L[1],L[1][::-1],L[0][::-1]],(6,9,9,9))[2:],"| day two, home from the wreck in the suit:",go([L[2][::-1],L[1][::-1],L[0][::-1]],(9,9,9))[-1])
         for c in (12,13,14,15,16,20,22,24): print(f"     the last walk and back at +{c}:",walk([L[3],L[4],L[4][::-1],L[3][::-1]],c))
     print("wood for one night: 6 pieces (Coder 3 measured 5 to 6 at the crash), 2 lie in the wreck, he brings 4 x 5 = 20 of 500")
     print("the wind chill starts at 4.8 km/h: at 1.2 m/s that is at 34 m up. Felt in clothes at 33 m %.1f, at 34 m %.1f"%(felt(DAY,DAYWIND,33,0,6),felt(DAY,DAYWIND,34,0,6)))
+    print("HOW THIN IT IS: the first day and the night after it, with the suit found at the wing or already at the gate")
+    def trip(ls,cs,slow=1.,wind=DAYWIND,w=100.,hp=100.,rest=()):   # rest: seconds lost at a stop, in the open
+        t=0; r=[]
+        for n,(l,c) in enumerate(zip(ls,cs)):
+            for h,sec in l+([(l[-1][0],rest[n])] if n<len(rest) else []):
+                sec*=slow; k=max(1,int(np.ceil(sec)))
+                for _ in range(k):
+                    T=t/60; a,v=(DAY,wind) if T<20 else (nair(T-20),nwind(T-20)*(wind/DAYWIND if T<21 else 1)); w,hp=step(w,hp,felt(a,v,h,0,c),sec/k); t+=sec/k
+                    if hp<=0: return None,0,t/60,r
+            r.append((round(w),round(hp),round(t/60,1)))
+        return w,hp,t/60,r
+    sh=lambda x: f"dead {x[2]:.1f}" if x[0] is None else f"warmth {x[0]:.0f} health {x[1]:.0f} at {x[2]:.1f}"
+    def stay(w,hp,t0,h,heat,c=9):
+        t=max(0,t0-20); b=t
+        while t<NIGHT:
+            w,hp=step(w,hp,felt(nair(t),nwind(t),h,HULL,c,heat(t)),1); t+=1/60
+            if hp<=0: return f"dead after {t-b:.1f} min"
+        return f"warmth {w:.0f} health {hp:.0f}"
+    for s,q in D.items():
+        L=legs(q)[:3]; h=q['H'].flat[q['st']['wreck']]-q['h0']
+        for nm,cs in (("wing",(6,6,9)),("gate",(6,9,9))):
+            a=trip(L,cs); print(f"  seed {s}, suit at the {nm}:",a[3],"|",sh(a))
+            print("     slower by 4, 8, 12, 16, 20, 30%:",[sh(trip(L,cs,1+x/100)) for x in (4,8,12,16,20,30)])
+            print("     a minute lost at the gate:",sh(trip(L,cs,rest=(60,))),"| wind 1.3, 1.4, 2, 3 m/s:",[sh(trip(L,cs,1,v)) for v in(1.3,1.4,2,3)])
+            if a[0] is not None: print("     no fire, as he arrives:",stay(a[0],a[1],a[2],h,lambda t:0),"| lit after 1, 2 min:",[stay(a[0],a[1],a[2],h,lambda t,m=m:FIRE if t>=max(0,a[2]-20)+m else 0) for m in(1,2)])
+        print("     gear +9 from the crash:",sh(trip(L,(9,9,9))),"at 1.4 m/s",sh(trip(L,(9,9,9),1,1.4)))
+        on=[(5,2),(7,2)]
+        print("     fire out 2 min at minute 5, 7, +9:",[say(night(9,lambda t,a=a,m=m:FIRE if t<a or t>=a+m else FIRE*EMBER if t<a+.55 else 0,h)) for a,m in on])
+        g=[round(float(L[0][-1][0])),max(round(float(x)) for x,_ in L[0])]; print("     height of the gate, highest before it:",g,"| +6 to the gate at 1.4:",sh(trip(L[:1],(6,),1,1.4)))

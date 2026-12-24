@@ -1,20 +1,21 @@
-# SYS-WRECK-2: the wreck half way to the Watcher (proposal, version 3)
+# SYS-WRECK-2: the wreck half way to the Watcher (proposal, version 4)
 
 **The director has not said yes to any of this.** Nothing is built.
 Picture: `SYS-WRECK-2_sheet.png`. Land and stops: `stops.py`. Cold: `cold.py`, with the game's own air from `../cold_rules.py`.
 
-**What was wrong in version 2:** I used air of -4 by day and -4 to -14 at night. The game has **-6 by day and down to -20.5 at night** (the director's own number of 19 December). So the +9 suit did not open the last walk. The Checker found it.
+**What was wrong before:** version 2 used air that was too warm. Version 3 ran the night too slowly: a night hour is 50 seconds, and the night is 10 minutes, 19:00 to 07:00. The Checker found both. It also showed how thin the plan was, so **the suit moved from the wing to the last gate.**
 
-**Short version:** the trip becomes two trips. **First: two days, one night,** to a torn wing with a warmer suit and to the wreck where he sleeps. **The Watcher comes later,** when he has something much warmer.
+**Short version:** the trip becomes two trips. **First: two days, one night.** At the last gate he finds a warmer suit. Then he goes on to a wreck and sleeps there. **The Watcher comes later,** when he has something much warmer.
 
 ## 1. Gaps and cons first
 
 - **He cannot reach the Watcher on this trip.** In the flight suit (+9) he dies 8, 4 and 7 minutes after leaving the wreck. The last walk needs +14 on seeds 1 and 3. Nothing in the game gives that.
-- **He gets to the wing almost frozen:** 8 of 100 warmth on seed 1, 2 on seed 3. One long stop on the way and he starts to lose health.
-- **Seed 2 does not work at all.** In made clothes he reaches its last gate with 7 warmth and dies before the wing. The land there climbs too fast. That is for the Level Designer.
-- **The first day is full.** The wreck is 19 to 21 minutes away and a day has 20. Load and deep snow are not in these times.
-- **If he turns back at the wing, he dies** in the dark, 4 minutes into the night, also with the suit. That is good pressure, but he must be able to see it coming.
-- **The wreck itself gives less than before.** The big find now lies at the wing.
+- **Seed 2 does not work at all.** He reaches its last gate with 7 warmth and dies before the wreck, also in the suit. The land there climbs too fast. That is for the Level Designer.
+- **Seed 1 forgives little.** A walk 8% slower costs 16 health. At 12% slower he dies before the wreck. Seed 3 forgives 20%. Load and deep snow are not in these times.
+- **A little more wind ends the trip.** The game's day has 1.2 m/s, every day. At 1.4 m/s he dies in made clothes after 8.4 to 8.8 minutes, before the gate, on all three seeds.
+- **The first day is full.** The wreck is 19 to 21 minutes away and a day has 20.
+- **If he turns back at the wing, he dies** in the dark, 4 minutes into the night. He must turn at the gate or not at all.
+- **The wreck itself gives less than before.** The big find now lies at the gate.
 - **It needs one new thing to wear,** a step beside coat and clothes, and a look for the body.
 
 ## 2. The way in minutes
@@ -39,27 +40,35 @@ Calm day, the game's ordinary wind of 1.2 m/s, open ground:
 | | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|
 | Made clothes (+6), warmth at the gate | 56 | 7 | 68 |
-| **At the wing** | **8** | **Dead before it** | **2** |
-| In the suit (+9) from there, at the wreck | 42 | - | 0, health 97 |
+| **In the suit (+9) from the gate, at the wreck** | **86** | **Dead before it** | **74** |
+| The same, 8% slower | 0, health 84 | Dead | 77 |
+| The same, 12% slower | Dead | Dead | 66 |
+| The same, 20% slower | Dead | Dead | 0, health 83 |
 | Made clothes all the way | Dead just before the wreck | Dead | Dead just before the wreck |
-| Suit, but home from the wing | Dead at minute 24 | - | Dead at minute 24 |
+| In the suit, home from the gate | Alive | Dead | Alive |
+| In the suit, home from the wing | Dead at minute 24 | Dead | Dead at minute 24 |
 | Day two, home in the suit | Warm | Health 47 | Warm |
 | *Later:* clothing for the last walk and back | **+14** | More than +20 | **+14** |
 
+(8% slower can end warmer than on time on seed 3, because in the first minute of the dark the wind drops.)
+
+**Why the gate and not the wing?** With the suit at the wing he gets there with 8 and 2 warmth. On seed 1 a walk 8% slower then kills him.
+
 **So the story of the trip tells itself:**
-1. He sees the wing and wants it, **but** he gets there half frozen.
-2. **Therefore** he puts on the dead pilot's suit at once. **But** it is minute 14, and home is 14 minutes back.
-3. **Therefore** he goes on to the blinking lamp, five minutes further, and sleeps there.
+1. He climbs through the last gate half frozen, **but** a dead pilot lies there in a warm suit.
+2. **Therefore** he can go on. **But** the day is half gone: from here he can still get home, from the wing he cannot.
+3. He sees the torn wing and chooses. **Therefore** he follows the blinking lamp behind it and sleeps in the wreck.
 4. In the morning he looks up to the Watcher. A few minutes that way, even the suit is not enough. **Therefore** he goes home and knows what he needs.
 
 ## 4. What he finds
 
-**The torn wing**
+**The last gate**
 
 | What | Why there | In the game? |
 |---|---|---|
-| **The pilot's fur-lined flight suit, +9** | He was thrown out with the wing. Worn at once, instead of the clothes. Steps: +3, +6, +9 | No |
-| 1 powder | One magazine | No |
+| **The pilot's fur-lined flight suit, +9** | He was thrown out as the plane broke up. Worn at once, instead of the clothes. Steps: +3, +6, +9 | No |
+
+**The torn wing** shows the way to the wreck. It holds 1 powder.
 
 **The wreck,** an older rebel plane on the same mission
 
@@ -88,41 +97,43 @@ Calm day, the game's ordinary wind of 1.2 m/s, open ground:
 | Kindling | A handful | Little |
 | The blanket | 1 | In his long-trip pack |
 
-**Does the rule hold up there?** In the suit, night one:
+**Does the rule hold up there?** One whole night, from full warmth. The fire goes out at minute 5:
 
-| | Crash, clothes | Seed 1 | Seed 2 | Seed 3 |
+| | Crash, clothes | Seed 1, suit | Seed 2, suit | Seed 3, suit |
 |---|---|---|---|---|
 | **Wreck and a fed fire** | Warm | Warm | Warm | Warm |
-| **Wreck, no fire** | Dead after 3.7 min | After 4.0 | After 3.4 | After 3.9 |
-| **Fed fire, no wreck** | 65 health | 51 health | Dead after 8.6 min | 17 health |
+| **Wreck, no fire** | Dead after 3.4 min | After 3.6 | After 3.1 | After 3.5 |
+| **Fed fire, no wreck** | 89 health | 77 health | Dead after 7.8 min | 50 health |
 | Fire out for 1 minute | No health lost | No health lost | No health lost | No health lost |
-| **Fire out for 2 minutes** | 9 health | **1 health** | **Dead** | **Dead** |
-| Fire out for 3 minutes | Dead | Dead | Dead | Dead |
+| **Fire out for 2 minutes** | **Dead** | **Dead** | **Dead** | **Dead** |
 
 - **Without a fire he dies.** That half of the rule holds everywhere.
-- **With a fire but no wreck he may just live** on seeds 1 and 3, badly hurt. In made clothes he dies on all three. These sums do not count his trips for wood, so in play it is worse.
-- **He must light the fire in the first minutes of the dark.** He arrives as the night begins.
+- **He does not arrive with full warmth.** With no fire he then lives only **2.5 minutes on seed 1 and 3.2 on seed 3.** One minute without a fire costs him no health. Two minutes cost him 52 on seed 1.
+- **When the fire goes out matters.** At minute 7, not 5, he lives through 2 minutes on seeds 1 and 3, with 11 and 1 health.
+- **The other half of the rule is weak in my sums, also at the crash:** a fire that never goes out keeps him alive in the open on seeds 1 and 3. These sums do not count his trips for wood, so in play it is worse.
+- **He must light the fire as he arrives.** He comes with the dark.
 
 ## 6. Is he safe there?
 
 - **The Watcher** sees the wreck from about 900 m. It comes only for a beating core. So he must not carry one here.
 - **Decided on 24 December: a scout may find an open camp fire and bring a raid,** never on the first night. I say this rule counts here too.
 - **The blanket is the answer.** A scout who sees no fire and no warm body calls nobody (SYS-WATCH-1). With the open side closed he is hidden. Without it he is not.
-- **Also decided: at old wrecks a scout, never a siege.** So a scout's call here should bring the scout's few friends, not a raid with waves. That is my reading of two rules together. The Lead should check it.
+- **At old wrecks** the record of 20 December says: "sometimes a scout or a few machines wait there; never a siege". That is about who waits there. It does not say what a scout may call.
+- **So one thing is open:** does a scout's call at an old wreck bring a full raid or only a few machines? No decision says. The Checker has asked the Lead. My pick: a few machines, because he has no walls there.
 
 ## 7. Not verified
 
 - **Nobody has walked it in the game.** Times are the Level Designer's formula. The cold is the game's own rule, worked out outside the game.
 - **The whole way counts as open ground.** Valleys and rocks would shelter him, so the way may be a little kinder.
-- **The wind chill starts with a jump.** At 1.2 m/s it is nothing up to 33 m above the crash, and 2.6 degrees colder at 34 m. That comes from the real formula, which only starts at 4.8 km/h. The heights here lie on both sides of that jump, so a small change in wind or height moves these results a lot.
+- **The wind chill starts with a jump.** At 1.2 m/s it is nothing up to 33 m above the crash, and 2.6 degrees colder at 34 m. That comes from the real formula, which only starts at 4.8 km/h. The heights here lie on both sides of that jump, so a small change in wind or height moves these results a lot. In made clothes, 1.4 m/s starts it on the flat ground at home too.
 - **I take the wreck to be as closed as the crash hull** (89% shelter in the log). Half a roof and a blanket must be tested.
 - **The heat of a fire** is read from the crash logs: +29 in the hull, +21 in the open in 6 m/s of wind.
-- **Can he see the wing from the gate?** Not checked. He must, or he turns back too early.
+- **Can he see the wing from the gate?** Not checked. He must, or he has no reason to go on.
 - **The closed cliff line** is not decided. Every time here counts on it.
 
 ## 8. Questions for the director
 
-1. **Two trips instead of one: first two days to the wing and the wreck, and the Watcher later with warmer gear?** My pick: yes. The cold makes it so, and height as the gate is already decided.
-2. **A warmer flight suit (+9) at the torn wing as the reason to climb?** My pick: yes. Without it he does not live to see the wreck.
+1. **Two trips instead of one: first two days to the wreck and home, and the Watcher later with warmer gear?** My pick: yes. The cold makes it so, and height as the gate is already decided.
+2. **A warmer flight suit (+9) at the last gate?** My pick: yes. Without it he does not live to see the wreck.
 
-**For the Level Designer, through the Lead:** seed 2 needs a lower way, already before its last gate. The wing must be seen from the gate.
+**For the Level Designer, through the Lead:** seed 2 needs a lower way, already before its last gate. Seed 1 needs a shorter one, or it forgives too little. The wing must be seen from the gate.

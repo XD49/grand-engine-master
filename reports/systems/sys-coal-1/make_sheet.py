@@ -12,7 +12,7 @@ def lumps(x,y,n=5): [G([(x+i*26+a,y+b) for a,b in ((0,12),(8,0),(20,2),(24,14),(
 T(40,26,"Coal at home",52,INK,True)
 y=P(40,96,"A proposal. Coal keeps the fire alive. Wood keeps him warm.",29,1000,DIM)+14
 R(30,y,1050,y+376,TILE); T(56,y+12,"The weak points",32,RED,True); y+=62
-bl(("The night feeding is already gone in the game: logs burn too long.","Coal only means something if logs burn shorter.","Shorter logs take back more than your wish of 17 December gave: 17 minutes before it, 50 now, 7 with my pick.","In the open night wind a log would last 3 minutes, not 20.","The card you approved showed a heater that burns until morning. This does less.","With 7-minute logs and no coal, one missed feeding kills him."),RED,27,60)
+bl(("The night feeding is already gone in the game: logs burn too long.","Coal only means something if logs burn shorter.","Shorter logs take back more than your wish of 17 December gave: 17 minutes before it, 50 now, 7 with my pick.","In the open night wind a log would last 3 minutes, not 20.","The card you approved showed a heater that burns until morning. This does less.","Without coal, one missed feeding costs almost half his health."),RED,27,60)
 y+=28; H1("How long wood burns")
 y=P(40,y,"In shelter. The blue line is one whole night, 10 minutes.",27,1000,DIM)+12
 top=y
@@ -29,10 +29,10 @@ def night(title,seg,note,nc,sm):
     T(56,y+142,note,28,nc,True); y+=210
 EMB=(126,66,52)
 night("Wood, fed at dusk and once more",((0,7,WARM),(7,10,WARM)),"Warm all night",INK,(0,7))
-night("Wood, second feeding missed",((0,7,WARM),(7,10,(60,68,78))),"Dead after 9.4 minutes, just before dawn",RED,(0,))
-night("Coal bed, second feeding missed",((0,7,WARM),(7,10,EMB)),"He shivers at dawn. 12 health lost",COLD,(0,))
-night("Coal bed, no wood at all",((0,7.5,EMB),(7.5,10,(60,68,78))),"Dead after 7.5 minutes. Without coal: 3.7",RED,())
-for x,c,t in ((56,WARM,"good fire +29°"),(330,EMB,"coal bed +8°"),(580,(60,68,78),"no heat")): R(x,y+6,x+34,y+30,c,4); T(x+46,y,t,26,DIM)
+night("Wood, second feeding missed",((0,7,WARM),(7,10,(60,68,78))),"45 health lost by dawn. With 6.5-minute logs: dead",RED,(0,))
+night("Coal bed, second feeding missed",((0,7,WARM),(7,10,EMB)),"Warmth falls to 20. No health lost",COLD,(0,))
+night("Coal bed, no wood at all",((0,4.6,EMB),(4.6,10,(60,68,78))),"Dead after 4.6 minutes. Without coal: 3.4",RED,())
+for x,c,t in ((56,WARM,"good fire +29°"),(330,EMB,"coal bed +4°"),(580,(60,68,78),"no heat")): R(x,y+6,x+34,y+30,c,4); T(x+46,y,t,26,DIM)
 y+=60; H1("The coal rule")
 R(30,y,1050,y+262,TILE); lumps(62,y+38); T(56,y+76,"5 lumps",30,WARM,True); T(56,y+114,"one night,",26,DIM); T(56,y+146,"one pack place",26,DIM)
 yy=y; y+=22
@@ -42,7 +42,7 @@ y=yy+290
 H1("Why not a heater that burns until morning?")
 bl(("Anything with full heat for over 10 minutes ends the feeding.","On coal, the turret needs no refill at night.","So the fire is the last thing he must get up for.","Later, a machine at home may do the feeding."),COLD); y+=22
 H1("To decide")
-for q,a in (("1. Should a log burn 7 minutes, so he feeds the fire once in the night?","My pick: yes. A log flamed 17 minutes before your wish of 17 December, and 50 now. Sticks keep your three times longer. But without coal, one missed feeding then kills him. Today a load laid at dusk still burns the next night."),("2. Does coal only hold the fire, with wood still needed for warmth?","My pick: yes. It is less than the heater on the card you approved. It forgives one mistake, not two, and keeps the feeding.")):
+for q,a in (("1. Should a log burn 7 minutes, so he feeds the fire once in the night?","My pick: yes. A log flamed 17 minutes before your wish of 17 December, and 50 now. Sticks keep your three times longer. But without coal, one missed feeding then costs almost half his health. Today a load laid at dusk still burns the next night."),("2. Does coal only hold the fire, with wood still needed for warmth?","My pick: yes. It is less than the heater on the card you approved. It forgives one mistake, not two, and keeps the feeding.")):
     y=P(40,y,q,30,1000,INK,True)+2; y=P(40,y,a,28,1000,WARM)+16
 y=P(40,y+4,"Sums from the game's own fire and cold rules, in a closed hut and made clothes. No wind or blizzard counted. Not played.",24,1000,DIM)+20
 assert y<4200; im=im.crop((0,0,W*S,int(y)*S)).resize((W,int(y)),Image.LANCZOS); im.save("SYS-COAL-1_sheet.png"); print(im.size)
