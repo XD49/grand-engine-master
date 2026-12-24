@@ -37,7 +37,7 @@ Last round's three sirens had their main tone between 75 and 450 Hz. The Watcher
 
 ## In the whole moment
 
-The blow is 10 dB louder than the siren on full-range speakers, and about 3 dB louder on a phone. On a phone the sirens lose almost nothing, because nearly all of their sound is above 300 Hz. The siren is loudest about 7 s after the blow.
+The blow is 9 dB louder than the siren on full-range speakers, and about 2 dB louder on a phone. On a phone the sirens lose almost nothing, because nearly all of their sound is above 300 Hz. The siren is loudest about 7 s after the blow.
 
 ## Questions for him
 
