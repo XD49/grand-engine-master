@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "Nothing open; radar, drops and thermal map wait for the director on the board",
+      "doing": "UI-RADAR-2 sent: small dot radar in the bar, full-screen map, three steps with the same dots",
       "waiting": "Director: closed cliff line or one open mountain foot (LD-CLIFF-1); what waits above the cliff (LD-FIRST-8); how he finds the first way up (LD-FAR-1)",
       "blocked": ""
     }
