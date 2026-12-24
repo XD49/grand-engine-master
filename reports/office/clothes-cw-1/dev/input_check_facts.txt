@@ -1,0 +1,10 @@
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode True, screen 640x480 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  input: batch True, update mode ProcessEventsManually, pumped True (20 pump frames), focused False, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 2 devices)
+  input trials: queue + Update(): W True; InputState.Change: W True; next frame: W False
+RESULT cw31 clothes seed 1: INPUT CHECK; 0 FAILED; stuck 0 times; walked 0 m
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode True, screen 640x480 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  input: batch True, update mode ProcessEventsManually, pumped True (20 pump frames), focused False, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 2 devices)
+  input trials: queue + Update(): W True; InputState.Change: W True; next frame: W False; W held 2 s by the gate: walked 2.96 m, the pump saw W on 61 of 62 frames; mouse turned the camera 144.0 deg; cursor gate True
+RESULT cw31 clothes seed 1: INPUT CHECK; 0 FAILED; stuck 0 times; walked 0 m

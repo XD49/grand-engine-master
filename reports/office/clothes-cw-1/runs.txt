@@ -1,0 +1,28 @@
+2026-12-24 18:53 | clothes | seed 1 run 1 | DEAD | in 'the coat': the machines tore you down | did not arrive | red lines 1 | stuck 0 | walked 1 m
+  ^ INVALID: batch mode, the gate's keys never reached the game (no input pump yet); not counted
+2026-12-24 18:55 | clothes | seed 1 run 1 | DEAD | in 'the coat': you burned | did not arrive | red lines 1 | stuck 1 | walked 2 m
+  ^ INVALID: batch mode, still no input with the pump; not counted
+2026-12-24 18:56 | clothes | seed 1 run 0 | INPUT CHECK |  |  | red lines 0 | stuck 0 | walked 0 m
+2026-12-24 18:58 | clothes | seed 1 run 0 | INPUT CHECK |  |  | red lines 0 | stuck 0 | walked 0 m
+2026-12-24 18:59 | clothes | seed 1 run 1 | DEAD | in 'searching for cloth': the machines tore you down | did not arrive | red lines 0 | stuck 16 | walked 45 m
+  ^ DEV: the bot (not the game) stuck in the hull and did not fight at the crash; bot fixed, run not counted
+2026-12-24 19:02 | clothes | seed 1 run 1 | FAULT | the tree did not fall |  | red lines 1 | stuck 1 | walked 242 m
+  ^ DEV: batch mode, the axe needs a locked cursor; not counted
+2026-12-24 19:03 | clothes | seed 1 run 0 | INPUT CHECK |  |  | red lines 0 | stuck 0 | walked 0 m
+2026-12-24 19:05 | clothes | seed 1 run 1 | FAULT | the tree left 1 bench pieces, 4 needed |  | red lines 0 | stuck 2 | walked 242 m
+  ^ DEV: the bot did not cut the trunk to the bench's length; not counted
+2026-12-24 19:08 | clothes | seed 1 run 1 | FAULT | 2 bench pieces of 4 |  | red lines 1 | stuck 1 | walked 250 m
+  ^ DEV: the bot left the 1.6 m rest uncut; not counted
+2026-12-24 19:13 | clothes | seed 1 run 1 | ARRIVED | clothes made at 204 s (3.4 min), 14:03 | warmth 65 -> 54 on arrival (lowest 54), health 100, feels -1.5 C (lowest -1.7) | red lines 0 | stuck 2 | walked 688 m
+2026-12-24 19:15 | clothes | seed 1 run 2 | FAULT | the bench was not built |  | red lines 1 | stuck 2 | walked 259 m
+2026-12-24 19:17 | clothes | seed 1 run 3 | FAULT | the bench was not built |  | red lines 1 | stuck 2 | walked 259 m
+2026-12-24 19:18 | coat | seed 1 run 1 | FAULT | the walk: stuck 9 times on the way, 127.6 m off | warmth 100 -> 89 on arrival (lowest 89), health 100, feels -3.0 C (lowest -3.0) | red lines 1 | stuck 9 | walked 65 m
+2026-12-24 19:19 | coat | seed 1 run 2 | FAULT | the walk: stuck 9 times on the way, 127.6 m off | warmth 100 -> 89 on arrival (lowest 89), health 100, feels -3.0 C (lowest -3.0) | red lines 1 | stuck 9 | walked 65 m
+2026-12-24 19:20 | coat | seed 1 run 3 | FAULT | the walk: stuck 9 times on the way, 127.6 m off | warmth 100 -> 89 on arrival (lowest 89), health 100, feels -3.0 C (lowest -3.0) | red lines 1 | stuck 9 | walked 64 m
+  ^ DEV (the 5 above + run 1 before them): gate code a3b1d1f8b; clothes 1 ARRIVED, clothes 2-3 the bot lost the bar piece at the bench, coat 1-3 the bot stuck on the hull tail; bot fixed; all rerun
+2026-12-24 19:25 | clothes | seed 1 run 1 | ARRIVED | clothes made at 204 s (3.4 min), 14:03 | warmth 65 -> 54 on arrival (lowest 54), health 100, feels -1.5 C (lowest -1.7) | red lines 0 | stuck 2 | walked 688 m
+2026-12-24 19:29 | clothes | seed 1 run 2 | ARRIVED | clothes made at 203 s (3.4 min), 14:03 | warmth 65 -> 54 on arrival (lowest 54), health 100, feels -1.5 C (lowest -1.7) | red lines 0 | stuck 2 | walked 688 m
+2026-12-24 19:33 | clothes | seed 1 run 3 | ARRIVED | clothes made at 220 s (3.7 min), 14:13 | warmth 60 -> 49 on arrival (lowest 49), health 100, feels -1.5 C (lowest -1.7) | red lines 0 | stuck 2 | walked 694 m
+2026-12-24 19:36 | coat | seed 1 run 1 | ARRIVED | coat only | warmth 100 -> 0 on arrival (lowest 0), health 52, feels -4.5 C (lowest -4.7) | red lines 0 | stuck 31 | walked 539 m
+2026-12-24 19:40 | coat | seed 1 run 2 | ARRIVED | coat only | warmth 100 -> 0 on arrival (lowest 0), health 31, feels -4.5 C (lowest -4.7) | red lines 0 | stuck 38 | walked 576 m
+2026-12-24 19:44 | coat | seed 1 run 3 | ARRIVED | coat only | warmth 100 -> 0 on arrival (lowest 0), health 43, feels -4.5 C (lowest -4.7) | red lines 0 | stuck 38 | walked 580 m

@@ -1,0 +1,34 @@
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode True, screen 640x480 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  input: batch True, update mode ProcessEventsManually, pumped True (20 pump frames), focused False, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 2 devices)
+  BATCH STAND-IN (not a window): the Input System pumped once a frame; the cursor-lock check passed by CursorGate.Driven (the walker's look), LoopCraft.GateChop (the axe) and LoopGun.GateHold/GateTrigger (the rifle), each set only while the gate's own left mouse is down. Keys, the mouse movement and the mouse button are the gate's real device input.
+  he wakes 1.3 m from the wake spot at (8, -130); the Level Designer's first point (8, -130) is 1 m from it; sleeper 1 at (28, 230), 361 m
+  at the start: warmth 100, health 100, feels 27.7 C (air -6.3, clothes +0, wet +0.0), warmth rate +2.88/s; wind open -1.0 m/s, on him 0.0 m/s (shelter 0.59); height 17.6 m (+0.4 on the crash); at (7, -130) on land, wet 0.00; 12:01; the pack holds 3 things; scraps 0; the bench rule 4 pieces of thin dead wood; the clothes +6 C for 3 scraps
+  ok   0: the clothes rule is in the crash world (FrozenDead True, the bench makes clothes True)
+  the coat: 'seat row: crewman', 7 m from the wake spot; the search took 7 s; found: 'a coat, put on (+3 warmer)'
+  ok   1: hold F on the crewman in the seat row gives the coat (+3 C) at 7 s
+  STUCK (1) in 'taking the axe' at (8.5, -125.1), 1.8 m from the point: touching [start rock bank (WIND-1)/bank wall 4 | start rock bank (WIND-1)/bank wall 5 | start rock bank (WIND-1)/bank wall 3 | Chunk 8,8/Chunk 8,8 ground | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m 0.09/0.13/-0.07 m
+  ok   2: F takes the axe (bar place 2) at 17 s
+  cloth is held by 4 places in the wreck: 'hold: crewman 2' 17 m from the wake spot; 'nose: pilot' 43 m from the wake spot; 'under the wing: crewman' 32 m from the wake spot; 'by the engine: crewman' 34 m from the wake spot
+  STUCK (2) in 'searching for cloth' at (-5.6, -127.8), 1.8 m from the point: touching [CrashSite_v02/DEB_Mid_SeatsR | CrashSite_v02/DEB_Mid_Crate1 | CrashSite_v02/HULL_Mid | Chunk 7,8/Chunk 7,8 ground | Chunk 7,7/Chunk 7,7 ground]; rise ahead at 0.5/1/2 m -0.03/-0.03/-0.02 m
+  cloth: 'hold: crewman 2', 17 m from the wake spot; the search took 19 s; found: 'matches x2, cloth'
+    scraps 0 -> 1; the pack holds 7 things; 'found: matches x2, cloth'
+  cloth: 'under the wing: crewman', 32 m from the wake spot; the search took 20 s; found: 'cloth, injector'
+    scraps 1 -> 2; the pack holds 9 things; 'found: cloth, injector'
+  cloth: 'by the engine: crewman', 34 m from the wake spot; the search took 22 s; found: 'cloth'
+    scraps 2 -> 3; the pack holds 10 things; 'found: cloth'
+  ok   3: hold F on the dead gives 3 cloth scraps (needs 3) from 3 searches in 90 s (at 107 s)
+  ok   4: a tree he can fell stands within 120 m (107 m off, 14 cm thick, 3.6 m tall, 4 strikes)
+  ok   4: the axe and the left mouse fell it: 4 strikes in 45 s, 0 fights; 40 pieces, 1 fit the bench (1 thin tree) (at 152 s)
+  ok   5: Tab opens the pack (True) and a click on the BENCH row starts the ghost (True; row found, cursor None, note 'left mouse or F: set the bench here')
+  ok   5: F sets the bench ghost (2.6 m ahead; 'the bench: carry 4 pieces of thin dead wood to it (F on it)')
+    cut 1: the thin tree 3.6 m x 10 cm, the axe's guide on it True, 2 strikes: cut; 1 pieces now fit the bench (1.0 m x 13 cm); 'a length off'
+    cut 2: the thin tree 2.6 m x 9 cm, the axe's guide on it True, 2 strikes: cut; 2 pieces now fit the bench (1.0 m x 13 cm, 1.0 m x 11 cm); 'a length off'
+    cut 3: the split log 1.6 m x 8 cm, the axe's guide on it True, 2 strikes: cut; 4 pieces now fit the bench (1.0 m x 13 cm, 1.0 m x 11 cm, 0.9 m x 9 cm, 0.7 m x 7 cm); 'a length off'
+  ok   5: the axe cuts the trunk to the ghost's length: 3 cuts in 17 s; 4 pieces fit the bench, 4 needed; 1 trees felled (at 174 s)
+    the bench 1 / 4: a split log 13 cm x 1.0 m (in the arms); 'the bench: 1 / 4'
+    the bench 2 / 4: a split log 11 cm x 1.0 m (in the arms); 'the bench: 2 / 4'
+    the bench 3 / 4: a split log 9 cm x 0.9 m (in the arms); 'the bench: 3 / 4'
+  FAIL 6: the bench is built from 3 pieces carried to it by F in 49 s (at 202 s); [split log: F on the bench laid nothing; 'the bench needs thin dead wood carried to it (0 / 4)' 'the bench needs thin dead wood carried to it (0 / 4)'] 
+  batch stand-in use: 352 frames of the axe, 14 frames of the rifle trigger by the left mouse
+RESULT cw31 clothes seed 1 run 3: FAULT (the bench was not built); 1 FAILED; stuck 2 times; walked 259 m

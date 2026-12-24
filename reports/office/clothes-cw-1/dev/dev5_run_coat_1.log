@@ -1,0 +1,2199 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 44436)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 24764)
+VBCSCompiler prewarm took 13.96 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.10f1 (40e81493c67d) revision 4253716'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) Professional' Language: 'en' Physical Memory: 65224 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-tansk" at "2026-12-24T12:17:50.6395117Z"
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-24T12:17:50Z
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Unity.exe
+-batchmode
+-nographics
+-projectPath
+D:/Game Dev/Grand Engine Master/GE-clothes-office/GrandEngine
+-executeMethod
+GE.Survival.CrashWatch.EditorTools.CwProbe.RunAndQuit
+-cw31
+-cwSeed
+1
+-cwClothes
+0
+-cwRun
+1
+-logFile
+D:/Game Dev/Grand Engine Master/GE-clothes-office/reports/office/clothes-cw-1/run_coat_1.log
+Successfully changed project path to: D:/Game Dev/Grand Engine Master/GE-clothes-office/GrandEngine
+D:/Game Dev/Grand Engine Master/GE-clothes-office/GrandEngine
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [39280]  Target information:
+
+Player connection [39280]  * "[IP] 192.168.1.33 [Port] 55505 [Flags] 2 [Guid] 2995324813 [EditorId] 2995324813 [Version] 1048832 [Id] WindowsEditor(7,TANSKUL_XD49) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [39280]  * "[IP] 192.168.1.42 [Port] 55505 [Flags] 2 [Guid] 2995324813 [EditorId] 2995324813 [Version] 1048832 [Id] WindowsEditor(7,TANSKUL_XD49) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [39280] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [39280] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 24632, path: "C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              fef3ba27eaa04bddbe5f93bfeb73c986
+  Correlation Id:          99dc476347b8763e4c71079d66a33138
+  External correlation Id: 2498249310544033975
+  Machine Id:              i1zftkpM8f/KQoKJcudxk2WS+hs=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-tansk" (connect: 0.00s, validation: 0.00s, handshake: 0.08s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-tansk-notifications" at "2026-12-24T12:17:50.7245208Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 18968553760087-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.10s
+[Package Manager] Connected to IPC stream "Upm-41824" after 0.3 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Initialising UDS system complete:
+  - System type: Client
+  - Resource namespace: 367a4e585d0c1bd417d297fecc8166b9
+  - Shared memory size: 1073741824
+  - Command buffer id: 1052576
+  - Command buffer size: 8192
+  - Hashmap size: 4194304
+  - Service connected: false
+Launching Unity Data Store - C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/Game Dev/Grand Engine Master/GE-clothes-office/GrandEngineUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.10f1 (40e81493c67d)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/Game Dev/Grand Engine Master/GE-clothes-office/GrandEngine/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56824
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002028 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.728 seconds
+Domain Reload Profiling: 1267ms
+	BeginReloadAssembly (130ms)
+		CreateAndSetChildDomain (6ms)
+	RebuildCommonClasses (5ms)
+	RebuildNativeTypeToScriptingClass (15ms)
+	initialDomainReloadingComplete (67ms)
+	LoadAllAssembliesAndSetupDomain (322ms)
+		LoadAssemblies (120ms)
+		TypeCache.Refresh (221ms)
+			TypeCache.ScanAssembly (207ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (728ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (120ms)
+			ProcessInitializeOnLoadAttributes (132ms)
+			ProcessInitializeOnLoadMethodAttributes (281ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 62 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.collab-proxy@2.14.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.collab-proxy@ac5a9def1e96)
+    com.unity.ide.rider@3.1.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.ide.rider@570989d4a882)
+    com.unity.ide.visualstudio@2.0.28 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.ide.visualstudio@b5edea5f33f4)
+    com.unity.inputsystem@1.20.1 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.inputsystem@2436e68c60c4)
+    com.unity.pipeline@1.0.1 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.pipeline@c0af79690db1)
+    com.unity.splines@2.9.2 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.splines@c3dd4719f1ee)
+    com.unity.nuget.mono-cecil@1.11.6 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.nuget.newtonsoft-json@3.2.2 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.nuget.newtonsoft-json@4dfd81071c64)
+    com.unity.settings-manager@2.1.1 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.searcher@4.9.5 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.searcher@a463122f2c00)
+    com.unity.profiling.core@1.0.3 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.profiling.core@8a49f7027d06)
+  Built-in packages:
+    com.unity.render-pipelines.universal@17.6.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.render-pipelines.universal@bb605c4bc710)
+    com.unity.ugui@2.6.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.ugui@e13c0366db78)
+    com.unity.modules.accessibility@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.physicscore2d)
+    com.unity.modules.screencapture@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tetgen@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.tetgen)
+    com.unity.modules.tilemap@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.timelinefoundation@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.timelinefoundation)
+    com.unity.modules.ui@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.wind@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.xr)
+    com.unity.cinemachine@6.6.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.cinemachine@39083c3c55f9)
+    com.unity.test-framework@1.8.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.test-framework@01a8b42f9cf6)
+    com.unity.modules.subsystems@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.render-pipelines.core@17.6.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.render-pipelines.core@edeb2f5104db)
+    com.unity.shadergraph@17.6.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.shadergraph@807b608040c3)
+    com.unity.render-pipelines.universal-config@17.6.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.render-pipelines.universal-config@561422b74439)
+    com.unity.mathematics@1.4.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.mathematics@8306a64d0cd6)
+    com.unity.ext.nunit@2.1.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.ext.nunit@0198eae3b53e)
+    com.unity.graph-authoring@1.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.graph-authoring@cfd2588851ee)
+    com.unity.burst@2.0.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.burst@626e66ab421b)
+    com.unity.collections@6.6.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.collections@c70d71c1212e)
+    com.unity.test-framework.performance@6.6.0 (location: D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\PackageCache\com.unity.test-framework.performance@816c370aad5b)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.04 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Starting: C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/Game Dev/Grand Engine Master/GE-clothes-office/GrandEngine
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.runtime.interopservices.windowsruntime has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\NetStandard\Extensions\2.0.0\System.Runtime.InteropServices.WindowsRuntime.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.InteropServices.WindowsRuntime.dll"
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.componentmodel.composition has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\NetStandard\compat\2.1.0\shims\netfx\System.ComponentModel.Composition.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.ComponentModel.Composition.dll"
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s307ms
+[1198/1607  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.28 seconds), 1 items updated, 1607 evaluated
+AssetDatabase: script compilation time: 0.837741s
+Begin MonoManager ReloadAssembly
+Total cache size 234530644
+Total cache size after purge 234530644, took 00:00:00.1969670
+Symbol file LoadedFromMemory is not a mono symbol file
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Native extension for WindowsStandalone target not found
+Start HTTP server: port:7801
+Pipeline: Descriptor written to D:\Game Dev\Grand Engine Master\GE-clothes-office\GrandEngine\Library\Pipeline\.unity-pipeline-port
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.111 seconds
+Domain Reload Profiling: 2207ms
+	BeginReloadAssembly (241ms)
+		DisableScriptedObjects (28ms)
+		CreateAndSetChildDomain (35ms)
+	RebuildCommonClasses (9ms)
+	RebuildNativeTypeToScriptingClass (15ms)
+	initialDomainReloadingComplete (87ms)
+	LoadAllAssembliesAndSetupDomain (743ms)
+		LoadAssemblies (357ms)
+		TypeCache.Refresh (246ms)
+			TypeCache.ScanAssembly (230ms)
+		AnalyzeDomain (87ms)
+			BuildScriptInfoCaches (81ms)
+			ResolveRequiredComponents (4ms)
+	FinalizeReload (1112ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (96ms)
+			ProcessInitializeOnLoadAttributes (424ms)
+			ProcessInitializeOnLoadMethodAttributes (97ms)
+			AfterProcessingInitializeOnLoad (12ms)
+		AwakeInstancesAfterBackupRestoration (24ms)
+Starting new worker id: 0 with log in D:/Game Dev/Grand Engine Master/GE-clothes-office/GrandEngine/Logs/AssetImportWorkerHW0.log
+
+Asset Pipeline Refresh (id=a7a1801364dd83e4b90ee490507b121d): Total: 3.715 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1571 ms
+		Asset DB Callback time: managed=37 ms, native=43 ms
+		Scripting: domain reloads=1, domain reload time=1164 ms, compile time=840 ms, other=58 ms
+		Project Asset Count: scripts=1459, non-scripts=2763
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 45.089ms
+	ApplyChangesToAssetFolders: 0.725ms
+	Scan: 78.070ms
+	Collect global state as custom dependencies: 19.387ms
+	CategorizeScriptCompilationAssets: 32.026ms
+	ProcessAssetsWithTransientArtifactChanges: 74.543ms
+	CategorizeAssets: 51.887ms
+	CompileScripts: 839.968ms
+	ImportOutOfDateAssets: 1125.756ms (1116.421ms without children)
+		UnloadImportedAssets: 0.833ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.545ms
+		ImportSchedulerStart: 7.914ms
+	PostProcessAllAssets: 37.294ms
+		MonoPostProcessAllAssets: 37.242ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 15.746ms
+			SyncVS.PostprocessSyncProject 2.954ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 1.615ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.572ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 0.862ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.683ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.648ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.251ms
+			CinemachineSettings.OnPostprocessAllAssets 0.249ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.246ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.196ms
+			DomainReloadProcessor.OnPostprocessAllAssets 0.187ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.161ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.154ms
+	UnloadStreamsBegin: 1.299ms
+	PersistCurrentRevisions: 0.121ms
+	GenerateScriptTypeHashes: 1.242ms
+	GenerateScriptTypeSerializationHashes: 2.355ms
+	Untracked: 1352.924ms
+
+Application.AssetDatabase Initial Refresh End
+Shader Hidden/ChartRasterizerHardware is not supported: GPU does not support conservative rasterization
+Shader Hidden/ChartRasterizerHardware is not supported: GPU does not support conservative rasterization
+Scanning for USB devices : 9.213ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Grand Engine (graybox)
+Unloading 89 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 5996 unused Assets / (9.0 MB). Loaded Objects now: 6891.
+Memory consumption went from 435.4 MB to 426.4 MB.
+Total: 10.092200 ms (FindLiveObjects: 1.031100 ms CreateObjectMapping: 0.333800 ms MarkObjects: 5.691200 ms  DeleteObjects: 2.801100 ms)
+
+SLEEPER start: 4 of 4 switches on for this Play
+   on: the one player (new body, crouch, climbs)
+   on: the crash site and the Watcher
+   on: the Watcher's light on him
+   on: the Watcher's gaze (found, locked, lost)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Loop.EditorTools.SleeperStart:Set (bool,bool) (at Assets/_Survival/Loop/Editor/SleeperStart.cs:37)
+GE.Survival.CrashWatch.EditorTools.CwProbe:RunAndQuit () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:35)
+
+(Filename: Assets/_Survival/Loop/Editor/SleeperStart.cs Line: 37)
+
+Opening scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity'
+Unloading 91 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/_Survival/LoopScene/Scenes/Survival_Loop.unity'
+	Deserialize:            63.160 ms
+	Integration:            6.463 ms
+	Integration of assets:  13.128 ms
+	Thread Wait Time:       0.058 ms
+	Total Operation Time:   82.809 ms
+Unloading 3 unused Assets / (27.6 KB). Loaded Objects now: 8111.
+Memory consumption went from 458.7 MB to 458.7 MB.
+Total: 6.246700 ms (FindLiveObjects: 0.675200 ms CreateObjectMapping: 0.157000 ms MarkObjects: 5.161200 ms  DeleteObjects: 0.026500 ms)
+
+Microsoft Media Foundation video decoding to texture disabled: graphics device is Null, only Direct3D 11 and Direct3D 12 (only on desktop) are supported for hardware-accelerated video decoding.
+[Project] Loading completed in 7.009 seconds
+	Project init time: 				6.361 seconds
+		Template init time: 		0.000 seconds
+		Package Manager init time: 		0.273 seconds
+		Asset Database init time: 		0.277 seconds
+		Global illumination init time: 	0.002 seconds
+		Assemblies load time: 			1.313 seconds
+		Unity extensions init time: 	0.029 seconds
+		Asset Database refresh time: 	3.715 seconds
+	Scene opening time: 			0.262 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1798114677281,"processId":41824,"projectLoad":7.0088985,"projectInit":6.3609833,"templateInit":0.0,"packageManagerInit":0.2730925,"assetDatabaseInit":0.2765494,"globalIlluminationInit":0.0022885,"assembliesLoad":1.313135,"unityExtensionsInit":0.0292718,"assetDatabaseRefresh":3.7153013,"sceneOpening":0.2622614}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1798114677281,"processId":41824,"editorVersion":"6000.6.10f1 (40e81493c67d)","branch":"6000.6/staging","buildType":"Release","platform":"Windows"}
+[Licensing::Client] Successfully resolved entitlement details
+Start Indexing on Editor startup
+[Indexing] Starting Initial Indexing for Assets
+Entering Playmode with Reload Domain disabled.
+If you experience any issues, please disable "Enter Play Mode Options" in Editor Settings
+ONE player: the PlayerRig is this world's player (1 old body switched off)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Loop.WorldPlayer:Make (UnityEngine.GameObject) (at Assets/_Survival/Loop/WorldPlayer.cs:36)
+GE.Survival.Terrain.TerrainOne:Awake () (at Assets/_Survival/Terrain/TerrainOne.cs:61)
+
+(Filename: Assets/_Survival/Loop/WorldPlayer.cs Line: 36)
+
+Worker ready: AssetImportWorkerHW0 0
+WATER river surface from the field: 192372 nodes sampled, 112332 cells drawn, 1228 ms; open pools in the ice under 4 m 0 (8-way, ice all round; slivers under 4 m where a seam meets the bank 2, deepest 0.03 m); wet nodes not drawn 0; edge vertices over dry ground by 5 cm+ 0 (worst 0.00 m)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Terrain.WaterSurfaces:RiverFromField (GE.Survival.Terrain.ValleyMap,UnityEngine.Transform,UnityEngine.Material,single) (at Assets/_Survival/Terrain/WaterSurfaces.cs:176)
+GE.Survival.Terrain.WaterSurfaces:Build (GE.Survival.Terrain.ValleyMap,UnityEngine.Transform,single) (at Assets/_Survival/Terrain/WaterSurfaces.cs:63)
+GE.Survival.Terrain.TerrainOne:Rebuild (bool) (at Assets/_Survival/Terrain/TerrainOne.cs:173)
+GE.Survival.Terrain.TerrainOne:Awake () (at Assets/_Survival/Terrain/TerrainOne.cs:95)
+
+(Filename: Assets/_Survival/Terrain/WaterSurfaces.cs Line: 176)
+
+BIOME valley seed 1: axis 23 deg, no pond, 0 oxbows, beaver yes, wind 258 deg; map 512x512 at 4 m in 6900 ms; Burned 20%, Side 66%, Spruce 7%, Open 3%, Wet 1%, River 0%, Ravine 0%, Water 3%
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Terrain.TerrainOne:Rebuild (bool) (at Assets/_Survival/Terrain/TerrainOne.cs:180)
+GE.Survival.Terrain.TerrainOne:Awake () (at Assets/_Survival/Terrain/TerrainOne.cs:95)
+
+(Filename: Assets/_Survival/Terrain/TerrainOne.cs Line: 180)
+
+TERRAIN seed 1: 1024x1024 points (1024 m at 0.5 m) generated in 8923 ms; ring 66 of 256 chunks drawn in 281 ms; far land 76 tiles in 846 ms
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Terrain.TerrainOne:Rebuild (bool) (at Assets/_Survival/Terrain/TerrainOne.cs:181)
+GE.Survival.Terrain.TerrainOne:Awake () (at Assets/_Survival/Terrain/TerrainOne.cs:95)
+
+(Filename: Assets/_Survival/Terrain/TerrainOne.cs Line: 181)
+
+CW: the switch is ON - crash site + Watcher (WORLD-CW-1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchRig:Attach () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:42)
+GE.Survival.CrashWatch.CrashWatchRig:Install () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:30)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchRig.cs Line: 42)
+
+WATCHBEAM: the switch is ON
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.WatchBeam.WatchBeamRig:Attach () (at Assets/_Survival/WatchBeam/WatchBeamRig.cs:33)
+GE.Survival.WatchBeam.WatchBeamRig:Install () (at Assets/_Survival/WatchBeam/WatchBeamRig.cs:25)
+
+(Filename: Assets/_Survival/WatchBeam/WatchBeamRig.cs Line: 33)
+
+WATCHGAZE: the switch is ON
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.WatchGaze.GazeRig:Attach () (at Assets/_Survival/WatchGaze/GazeRig.cs:36)
+GE.Survival.WatchGaze.GazeRig:Install () (at Assets/_Survival/WatchGaze/GazeRig.cs:30)
+
+(Filename: Assets/_Survival/WatchGaze/GazeRig.cs Line: 36)
+
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            1.935 ms
+	Integration:            12239.817 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       20.235 ms
+	Total Operation Time:   12261.989 ms
+CAMP land side: bearing 350 deg, dry and walkable 160 m out (of 160)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Camp.CampRig:Land () (at Assets/_Survival/Camp/CampRig.cs:146)
+GE.Survival.Camp.CampRig:Update () (at Assets/_Survival/Camp/CampRig.cs:67)
+
+(Filename: Assets/_Survival/Camp/CampRig.cs Line: 146)
+
+MOVE bound for the one scene (no course)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Move.MoveRig:Bind () (at Assets/_Survival/Move/MoveRig.cs:111)
+GE.Survival.Move.MoveRig:Update () (at Assets/_Survival/Move/MoveRig.cs:59)
+
+(Filename: Assets/_Survival/Move/MoveRig.cs Line: 111)
+
+DIG2 option A: cell 0.5 m, fine 0.500 m (owns ground False), 0 ops done again in 0 ms
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Dig2.Dig2Rig:Bind () (at Assets/_Survival/Dig2/Dig2Rig.cs:188)
+GE.Survival.Dig2.Dig2Rig:Update () (at Assets/_Survival/Dig2/Dig2Rig.cs:209)
+
+(Filename: Assets/_Survival/Dig2/Dig2Rig.cs Line: 188)
+
+Created GICache directory at C:/Users/tansk/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.006s, timestamps: [7.012 - 7.017]
+[Licensing::Client] Successfully resolved entitlement details
+WOODFIRE a tinder lay, the wood beside it, ten matches
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Say (string,single) (at Assets/_Survival/FireScene/WoodFireRig.cs:649)
+GE.Survival.FireScene.WoodFireRig:Say (string) (at Assets/_Survival/FireScene/WoodFireRig.cs:648)
+GE.Survival.FireScene.WoodFireRig:Setup () (at Assets/_Survival/FireScene/WoodFireRig.cs:195)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:248)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 649)
+
+WOODFIRE a tinder lay, the wood beside it, ten matches
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Say (string,single) (at Assets/_Survival/FireScene/WoodFireRig.cs:649)
+GE.Survival.FireScene.WoodFireRig:Say (string) (at Assets/_Survival/FireScene/WoodFireRig.cs:648)
+GE.Survival.FireScene.WoodFireRig:Setup () (at Assets/_Survival/FireScene/WoodFireRig.cs:195)
+GE.Survival.FireScene.NightScene:Lay () (at Assets/_Survival/FireScene/Night/NightScene.cs:93)
+GE.Survival.FireScene.NightScene:Update () (at Assets/_Survival/FireScene/Night/NightScene.cs:52)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 649)
+
+WOODFIRE (test caption) a dying fire and an axe: no matches, keep it alive; the dead wood stands upwind
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Say (string,single) (at Assets/_Survival/FireScene/WoodFireRig.cs:649)
+GE.Survival.FireScene.WoodFireRig:Say (string) (at Assets/_Survival/FireScene/WoodFireRig.cs:648)
+GE.Survival.FireScene.NightScene:Lay () (at Assets/_Survival/FireScene/Night/NightScene.cs:116)
+GE.Survival.FireScene.NightScene:Update () (at Assets/_Survival/FireScene/Night/NightScene.cs:52)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 649)
+
+NIGHT-1 laid: camp (7.85, 17.57, -127.57), upwind (-0.17, 0.00, 0.98), lighthouse (73.63, 13.20, -151.51), snags 0, stand 0, deadfall trees 0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.NightScene:Lay () (at Assets/_Survival/FireScene/Night/NightScene.cs:117)
+GE.Survival.FireScene.NightScene:Update () (at Assets/_Survival/FireScene/Night/NightScene.cs:52)
+
+(Filename: Assets/_Survival/FireScene/Night/NightScene.cs Line: 117)
+
+CW-17 ammo case (thrown, south-west): the plan's place lies in 5.4 m of snow; laid 14 m aside
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchPatrol:LayCases () (at Assets/_Survival/CrashWatch/CrashWatchPatrol.cs:107)
+GE.Survival.CrashWatch.CrashWatchPatrol:Begin () (at Assets/_Survival/CrashWatch/CrashWatchPatrol.cs:76)
+GE.Survival.CrashWatch.CrashWatchPatrol:Lay (GE.Survival.CrashWatch.CrashWatchRig) (at Assets/_Survival/CrashWatch/CrashWatchPatrol.cs:64)
+GE.Survival.CrashWatch.CrashWatchRig:LayStart () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:198)
+GE.Survival.CrashWatch.CrashWatchRig:Update () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:174)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchPatrol.cs Line: 107)
+
+CW-17 patrol: on; 5 ammo cases; the first patrol 45 s after the axe or 75 s after waking; the second group off
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchPatrol:Begin () (at Assets/_Survival/CrashWatch/CrashWatchPatrol.cs:77)
+GE.Survival.CrashWatch.CrashWatchPatrol:Lay (GE.Survival.CrashWatch.CrashWatchRig) (at Assets/_Survival/CrashWatch/CrashWatchPatrol.cs:64)
+GE.Survival.CrashWatch.CrashWatchRig:LayStart () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:198)
+GE.Survival.CrashWatch.CrashWatchRig:Update () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:174)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchPatrol.cs Line: 77)
+
+CW start: the clock 20:00, spawn (8.2, 17.5, -129.5), crash laid at yaw 15, 9 fires
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchRig:LayStart () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:200)
+GE.Survival.CrashWatch.CrashWatchRig:Update () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:174)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchRig.cs Line: 200)
+
+SLEEPER-1 seed 1: 3 places; the list's crash is at (8, -130), the game's at (8, -130): 1 m apart
+  place 1: 361 m from the crash (20 east, 360 north), +24 m in height; easy; steepest within 25 m on the game's ground 14.5 degrees; the straight way there: 18.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+  place 2: 447 m from the crash (290 east, 340 north), +14 m in height; easy; steepest within 25 m on the game's ground 13.9 degrees; the straight way there: 11.0 degrees at its steepest, lake ice 33 m (CROSSES ICE); as listed
+  place 3: 379 m from the crash (-360 east, -120 north), -14 m in height; NOT easy; steepest within 25 m on the game's ground 18.7 degrees; the straight way there: 12.0 degrees at its steepest, lake ice 19 m (CROSSES ICE); as listed
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchSleepers:Tick (GE.Survival.CrashWatch.CrashWatchRig) (at Assets/_Survival/CrashWatch/CrashWatchSleepers.cs:117)
+GE.Survival.CrashWatch.CrashWatchRig:Update () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:176)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchSleepers.cs Line: 117)
+
+SLEEPER-1: 3 sleepers stand (thaw 120 s, at most 40 alive, 1 breaker from 0.75)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchSleepers:Tick (GE.Survival.CrashWatch.CrashWatchRig) (at Assets/_Survival/CrashWatch/CrashWatchSleepers.cs:144)
+GE.Survival.CrashWatch.CrashWatchRig:Update () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:176)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchSleepers.cs Line: 144)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: kindling 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: kindling 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: kindling 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: kindling 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: kindling 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: kindling 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: kindling 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: kindling 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: kindling 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: kindling 1 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+SWARM-5 bodies walk at his walk 2.18 m/s x 0.92-1.08 = 2.00-2.35 m/s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Swarm.SwarmRig:ReadWalk () (at Assets/_Survival/Swarm/SwarmRig.cs:602)
+GE.Survival.Swarm.SwarmRig:Update () (at Assets/_Survival/Swarm/SwarmRig.cs:444)
+
+(Filename: Assets/_Survival/Swarm/SwarmRig.cs Line: 602)
+
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchRig:AxeTick () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:769)
+GE.Survival.CrashWatch.CrashWatchRig:Update () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:177)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchRig.cs Line: 769)
+
+CW hull night: hull fire in HULL_Nose (floor under it and the step to his place: 23 cm; the most level 1 m disc of roofed floor in each hull part: HULL_Mid 3 cm, HULL_Nose 23 cm, HULL_Tail 3 cm; his way out passes 1.25 m from the fire; the fire lies 20 cm below his feet; his shelter 0.91 (best in the nose 0.96); most level spot among the well sheltered 23 cm): 2 lit pieces of 1.8 cm x 1.1 m; pile of 8 at 6.5 m from the hull fire, 5.9 m from his place (the model's fire point 7, 8.9 m from the hull fire; turned -30 degrees about the hull fire to stay 4 m clear of a burning site fire); 0 site fires within 3 m not laid
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchRig/<LayHullNight>d__299:MoveNext () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:734)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchRig.cs Line: 734)
+
+CW-17 patrol: the swarm's map is round the crash again
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchPatrol:PatrolTick () (at Assets/_Survival/CrashWatch/CrashWatchPatrol.cs:266)
+GE.Survival.CrashWatch.CrashWatchPatrol:Update () (at Assets/_Survival/CrashWatch/CrashWatchPatrol.cs:335)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchPatrol.cs Line: 266)
+
+CW-17 stand: 6 thin dead trees (15 cm at the butt, 4.0 m) around a spot 115 m from the wake spot, 115 m from the nearest crash fire; ground rise over 10 m there 0.0 m; 93 places looked at
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchPatrol:StandTick () (at Assets/_Survival/CrashWatch/CrashWatchPatrol.cs:327)
+GE.Survival.CrashWatch.CrashWatchPatrol:Update () (at Assets/_Survival/CrashWatch/CrashWatchPatrol.cs:335)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchPatrol.cs Line: 327)
+
+CW-18 search: 8 places to search laid; 9 of the model's markers put away
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchSearch:LaySpots () (at Assets/_Survival/CrashWatch/CrashWatchSearch.cs:165)
+GE.Survival.CrashWatch.CrashWatchSearch:Update () (at Assets/_Survival/CrashWatch/CrashWatchSearch.cs:198)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchSearch.cs Line: 165)
+
+WOODFIRE caught: stick 4 cm after 0.6 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+WOODFIRE caught: stick 2 cm after 0.3 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Update () (at Assets/_Survival/FireScene/WoodFireRig.cs:266)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 266)
+
+GUNPLAY start: pistol 14 rounds, launcher 1 in the tube, the axe, the rifle 45 + 6 magazines (315 rounds); ammo ON; 0 dummies (0 rushers); the pile at (0.00, 0.00, 0.00)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Loop.GunPlay.LoopGun:Begin () (at Assets/_Survival/Loop/GunPlay/LoopGun.cs:271)
+GE.Survival.Loop.GunPlay.LoopGun:Update () (at Assets/_Survival/Loop/GunPlay/LoopGun.cs:411)
+
+(Filename: Assets/_Survival/Loop/GunPlay/LoopGun.cs Line: 271)
+
+CAMP lying tree: 15/6 cm x 4.0 m (18 kg, as 11 cm), 7.5 m from the fire at 90 deg off upwind
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Camp.CampRig:Plant () (at Assets/_Survival/Camp/CampRig.cs:204)
+GE.Survival.Camp.CampRig:LateUpdate () (at Assets/_Survival/Camp/CampRig.cs:105)
+
+(Filename: Assets/_Survival/Camp/CampRig.cs Line: 204)
+
+CAMP planted: land side -10 deg, burnt 3/3, big trees 2/2 at 21 m, 35 m from the fire
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Camp.CampRig:Plant () (at Assets/_Survival/Camp/CampRig.cs:220)
+GE.Survival.Camp.CampRig:LateUpdate () (at Assets/_Survival/Camp/CampRig.cs:105)
+
+(Filename: Assets/_Survival/Camp/CampRig.cs Line: 220)
+
+CAMP stones: 7 laid by home
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Camp.CampRig:LayStones () (at Assets/_Survival/Camp/CampRig.cs:250)
+GE.Survival.Camp.CampRig:LateUpdate () (at Assets/_Survival/Camp/CampRig.cs:106)
+
+(Filename: Assets/_Survival/Camp/CampRig.cs Line: 250)
+
+PULL-1 hum: hum_buried_loop
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Camp.Expedition:Box (UnityEngine.Vector3) (at Assets/_Survival/Camp/Expedition.cs:322)
+GE.Survival.Camp.Expedition:Lay () (at Assets/_Survival/Camp/Expedition.cs:166)
+GE.Survival.Camp.Expedition:LateUpdate () (at Assets/_Survival/Camp/Expedition.cs:53)
+
+(Filename: Assets/_Survival/Camp/Expedition.cs Line: 322)
+
+PULL-1 laid: wall at 191 deg; maze 14 boulders at 22 m; far light 200 m at 0 deg; box 70 m at 235 deg under 41 cm of snow
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Camp.Expedition:Lay () (at Assets/_Survival/Camp/Expedition.cs:167)
+GE.Survival.Camp.Expedition:LateUpdate () (at Assets/_Survival/Camp/Expedition.cs:53)
+
+(Filename: Assets/_Survival/Camp/Expedition.cs Line: 167)
+
+CW-17 rifle: in his hands, 45 in the magazine + 1 spare
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchPatrol:GunTick () (at Assets/_Survival/CrashWatch/CrashWatchPatrol.cs:153)
+GE.Survival.CrashWatch.CrashWatchPatrol:Update () (at Assets/_Survival/CrashWatch/CrashWatchPatrol.cs:333)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchPatrol.cs Line: 153)
+
+FROZEN-1 laid 35 dead in 12 places: near x1 at 40 m; fire ring x4 at 126 m; fire ring x3 at 166 m; fire ring x3 at 267 m; low route x6 at 137 m; low route x8 at 199 m; lee x1 at 258 m; lee x1 at 371 m; lee x1 at 419 m; lee x2 at 385 m; lee x3 at 439 m; lee x2 at 319 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Camp.FrozenDead:Lay () (at Assets/_Survival/Camp/FrozenDead.cs:265)
+GE.Survival.Camp.FrozenDead:Update () (at Assets/_Survival/Camp/FrozenDead.cs:90)
+
+(Filename: Assets/_Survival/Camp/FrozenDead.cs Line: 265)
+
+CW axe: the axe (120 strikes) lies 2.2 m from where he wakes, 85 deg off his first view (brought in: the model's axe point is 4.1 m from the wake spot); F takes it (the Loop's dropped bundle, reach 2.5 m)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchRig:AxeTick () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:769)
+GE.Survival.CrashWatch.CrashWatchRig:Update () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:177)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchRig.cs Line: 769)
+
+CW seat: height 1000 m (x3.29), seat 344 m below the peak (wanted 965), 808 m out from it, 2225 m from the spawn; head top +656 m against the peak, 1184 m above the spawn; from the spawn it stands 24.2 deg tall
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchRig:Seat () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:978)
+GE.Survival.CrashWatch.CrashWatchRig/<BuildWatcher>d__366:MoveNext () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:918)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchRig.cs Line: 978)
+
+CW Watcher: seed 1, peak (2448, 545, 1672) = 528 m above the spawn, 3033 m away; far land 157x155 cells of 64 m, 37108 tris, built in 0.9 s. Model: figure 304 m feet to head top, seat base at 108 m, eye 5.2 m, faces (0.00, 0.00, 1.00); MODEL FAULT: head/halo/eye came in on the wrong axis, turned upright in code
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchRig/<BuildWatcher>d__366:MoveNext () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:919)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchRig.cs Line: 919)
+
+CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 275 allowed, 31 groups laid (73 rocks); refused: near the start 29, over 25 degrees 501, bare field 195, not seen by the Watcher 56, cover within 45 m 80, near water 68, something stands there 1 (last: snag 21 m); the rule took 2813 ms, all of it 2853 ms
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.CrashWatchRocks:Lay (GE.Survival.CrashWatch.CrashWatchRig) (at Assets/_Survival/CrashWatch/CrashWatchRocks.cs:144)
+GE.Survival.CrashWatch.CrashWatchRocks:Tick (GE.Survival.CrashWatch.CrashWatchRig) (at Assets/_Survival/CrashWatch/CrashWatchRocks.cs:47)
+GE.Survival.CrashWatch.CrashWatchRig:Update () (at Assets/_Survival/CrashWatch/CrashWatchRig.cs:176)
+
+(Filename: Assets/_Survival/CrashWatch/CrashWatchRocks.cs Line: 144)
+
+CWPROBE === CLOTHES-CW-1 (coat), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode True, screen 640x480 ===
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:163)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:167)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   input: batch True, update mode ProcessEventsManually, pumped True (20 pump frames), focused False, background IgnoreFocus, editor play AllDeviceInputAlwaysGoesToGameView; the gate's W reads down in the game's keyboard: False (current keyboard 'GateKeyboard', enabled True, 2 devices)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:171)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   BATCH STAND-IN (not a window): the Input System pumped once a frame; the cursor-lock check passed by CursorGate.Driven (the walker's look), LoopCraft.GateChop (the axe) and LoopGun.GateHold/GateTrigger (the rifle), each set only while the gate's own left mouse is down. Keys, the mouse movement and the mouse button are the gate's real device input.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:183)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   he wakes 1.3 m from the wake spot at (8, -130); the Level Designer's first point (8, -130) is 1 m from it; sleeper 1 at (28, 230), 361 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:184)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   at the start: warmth 100, health 100, feels 27.7 C (air -6.3, clothes +0, wet +0.0), warmth rate +2.88/s; wind open -1.0 m/s, on him 0.0 m/s (shelter 0.59); height 17.6 m (+0.4 on the crash); at (7, -130) on land, wet 0.00; 12:01; the pack holds 3 things; scraps 0; the bench rule 4 pieces of thin dead wood; the clothes +6 C for 3 scraps
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:185)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   ok   0: the clothes rule is in the crash world (FrozenDead True, the bench makes clothes True)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Check22 (bool,string) (at Assets/_Survival/CrashWatch/Editor/CwProbeFind.cs:23)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:186)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+WOODFIRE found: a coat, put on (+3 warmer)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.FireScene.WoodFireRig:Say (string,single) (at Assets/_Survival/FireScene/WoodFireRig.cs:649)
+GE.Survival.CrashWatch.CrashWatchSearch:Search (GE.Survival.CrashWatch.CrashWatchSearch/Spot) (at Assets/_Survival/CrashWatch/CrashWatchSearch.cs:191)
+GE.Survival.CrashWatch.CrashWatchSearch:Update () (at Assets/_Survival/CrashWatch/CrashWatchSearch.cs:204)
+
+(Filename: Assets/_Survival/FireScene/WoodFireRig.cs Line: 649)
+
+CWPROBE   the coat: 'seat row: crewman', 7 m from the wake spot; the search took 7 s; found: 'a coat, put on (+3 warmer)'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Search31>d__135:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:102)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   ok   1: hold F on the crewman in the seat row gives the coat (+3 C) at 7 s
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Check22 (bool,string) (at Assets/_Survival/CrashWatch/Editor/CwProbeFind.cs:23)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:192)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   the walk starts at 12:06, 6 m from the wake spot, wearing the coat (+3 C)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:358)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   walk 0 s, 355 m to sleeper 1: warmth 100, health 100, feels 27.0 C (air -6.0, clothes +3, wet +0.0), warmth rate +2.80/s; wind open 1.2 m/s, on him 1.2 m/s (shelter 0.00); height 17.5 m (+0.2 on the crash); at (6, -124) on land, wet 0.00; 12:06
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<>c__DisplayClass142_0:<Run31>b__1 () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:363)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:87)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   walk 10 s, 328 m to sleeper 1: warmth 100, health 100, feels 27.7 C (air -6.0, clothes +3, wet +0.0), warmth rate +2.89/s; wind open 1.2 m/s, on him 0.7 m/s (shelter 0.48); height 16.6 m (-0.7 on the crash); at (1, -97) on land, wet 0.00; 12:12
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<>c__DisplayClass142_0:<Run31>b__1 () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:363)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:87)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   STUCK (1) in 'the dry way to sleeper 1' at (3.4, -85.7), 129.8 m from the point: touching [CrashDrifts_col/COL_BERM_Wedge_Tail_Tip | CrashSite_v02/HULL_Tail | Chunk 8,9/Chunk 8,9 ground | Hold (hosted)/stick | Hold (hosted)/body keep-out]; rise ahead at 0.5/1/2 m 0.06/0.11/0.12 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:105)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   walk 20 s, 315 m to sleeper 1: warmth 98, health 100, feels -3.0 C (air -6.0, clothes +3, wet +0.0), warmth rate -0.31/s; wind open 1.2 m/s, on him 0.2 m/s (shelter 0.98); height 15.9 m (-1.3 on the crash); at (5, -84) on land, wet 0.00; 12:18
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<>c__DisplayClass142_0:<Run31>b__1 () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:363)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:87)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   STUCK (2) in 'the dry way to sleeper 1' at (4.2, -83.3), 127.6 m from the point: touching [CrashSite_v02/HULL_Tail_StabL | CrashSite_v02/HULL_Tail_Fin | CrashDrifts_col/COL_BERM_Wedge_Tail_Tip | CrashSite_v02/HULL_Tail | Chunk 8,9/Chunk 8,9 ground]; rise ahead at 0.5/1/2 m -0.11/-0.08/-0.10 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:105)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   STUCK (3) in 'the dry way to sleeper 1' at (4.1, -83.3), 127.6 m from the point: touching [CrashSite_v02/HULL_Tail_StabL | CrashSite_v02/HULL_Tail_Fin | CrashDrifts_col/COL_BERM_Wedge_Tail_Tip | CrashSite_v02/HULL_Tail | Chunk 8,9/Chunk 8,9 ground]; rise ahead at 0.5/1/2 m -0.17/-0.12/-0.14 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:105)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   walk 30 s, 315 m to sleeper 1: warmth 95, health 100, feels -3.0 C (air -6.0, clothes +3, wet +0.0), warmth rate -0.31/s; wind open 1.2 m/s, on him 0.2 m/s (shelter 0.98); height 16.0 m (-1.3 on the crash); at (5, -84) on land, wet 0.00; 12:24
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<>c__DisplayClass142_0:<Run31>b__1 () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:363)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:87)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   STUCK (4) in 'the dry way to sleeper 1' at (4.2, -83.3), 127.6 m from the point: touching [CrashSite_v02/HULL_Tail_StabL | CrashSite_v02/HULL_Tail_Fin | CrashDrifts_col/COL_BERM_Wedge_Tail_Tip | CrashSite_v02/HULL_Tail | Chunk 8,9/Chunk 8,9 ground]; rise ahead at 0.5/1/2 m -0.13/-0.08/-0.10 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:105)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   STUCK (5) in 'the dry way to sleeper 1' at (4.1, -83.3), 127.6 m from the point: touching [CrashSite_v02/HULL_Tail_StabL | CrashSite_v02/HULL_Tail_Fin | CrashDrifts_col/COL_BERM_Wedge_Tail_Tip | CrashSite_v02/HULL_Tail | Chunk 8,9/Chunk 8,9 ground]; rise ahead at 0.5/1/2 m -0.17/-0.12/-0.14 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:105)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   STUCK (6) in 'the dry way to sleeper 1' at (4.2, -83.3), 127.6 m from the point: touching [CrashSite_v02/HULL_Tail_StabL | CrashSite_v02/HULL_Tail_Fin | CrashDrifts_col/COL_BERM_Wedge_Tail_Tip | CrashSite_v02/HULL_Tail | Chunk 8,9/Chunk 8,9 ground]; rise ahead at 0.5/1/2 m -0.14/-0.08/-0.10 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:105)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+TrimDiskCacheJob: Current cache size 0mb
+CWPROBE   walk 40 s, 315 m to sleeper 1: warmth 91, health 100, feels -3.0 C (air -6.0, clothes +3, wet +0.0), warmth rate -0.31/s; wind open 1.2 m/s, on him 0.2 m/s (shelter 0.99); height 15.9 m (-1.3 on the crash); at (4, -84) on land, wet 0.00; 12:30
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<>c__DisplayClass142_0:<Run31>b__1 () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:363)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:87)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   STUCK (7) in 'the dry way to sleeper 1' at (4.1, -83.3), 127.6 m from the point: touching [CrashSite_v02/HULL_Tail_StabL | CrashSite_v02/HULL_Tail_Fin | CrashDrifts_col/COL_BERM_Wedge_Tail_Tip | CrashSite_v02/HULL_Tail | Chunk 8,9/Chunk 8,9 ground]; rise ahead at 0.5/1/2 m -0.18/-0.12/-0.14 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:105)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   STUCK (8) in 'the dry way to sleeper 1' at (4.2, -83.3), 127.6 m from the point: touching [CrashSite_v02/HULL_Tail_StabL | CrashSite_v02/HULL_Tail_Fin | CrashDrifts_col/COL_BERM_Wedge_Tail_Tip | CrashSite_v02/HULL_Tail | Chunk 8,9/Chunk 8,9 ground]; rise ahead at 0.5/1/2 m -0.14/-0.08/-0.10 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:105)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   STUCK (9) in 'the dry way to sleeper 1' at (4.1, -83.3), 127.6 m from the point: touching [CrashSite_v02/HULL_Tail_StabL | CrashSite_v02/HULL_Tail_Fin | CrashDrifts_col/COL_BERM_Wedge_Tail_Tip | CrashSite_v02/HULL_Tail | Chunk 8,9/Chunk 8,9 ground]; rise ahead at 0.5/1/2 m -0.18/-0.12/-0.14 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Go30>d__195:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeWalk.cs:105)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   point 2 of the dry way NOT reached: stuck 9 times on the way, 127.6 m off at 49 s: warmth 89, health 100, feels -3.0 C (air -6.0, clothes +3, wet +0.0), warmth rate -0.31/s; wind open 1.2 m/s, on him 0.2 m/s (shelter 0.99); height 15.9 m (-1.3 on the crash); at (4, -83) on land, wet 0.00; 12:35
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:376)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   FAIL 8: he walks the dry way to sleeper 1: 57 m in 49 s, stuck 9 times, 0 fights; warmth 100 -> 89 on arrival (lowest 89), health 100, feels -3.0 C (lowest -3.0); deepest water 0.00 m, wettest 0.00; it is 12:35; NOT there: 315 m off; stuck 9 times on the way, 127.6 m off
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Check22 (bool,string) (at Assets/_Survival/CrashWatch/Editor/CwProbeFind.cs:23)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:382)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   the whole run: 56 s of play (0.9 min); coat only; 0 fights at the crash
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:383)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE   batch stand-in use: 0 frames of the axe, 5 frames of the rifle trigger by the left mouse
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe:End31 (string,string,string) (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:34)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:384)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+CWPROBE RESULT cw31 coat seed 1 run 1: FAULT (the walk: stuck 9 times on the way, 127.6 m off); 1 FAILED; stuck 9 times; walked 65 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Say (string) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:58)
+GE.Survival.CrashWatch.EditorTools.CwProbe:End31 (string,string,string) (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:35)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:384)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 58)
+
+SLEEPER start: 4 of 4 switches off again
+   off: the one player (new body, crouch, climbs)
+   off: the crash site and the Watcher
+   off: the Watcher's light on him
+   off: the Watcher's gaze (found, locked, lost)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Loop.EditorTools.SleeperStart:Set (bool,bool) (at Assets/_Survival/Loop/Editor/SleeperStart.cs:37)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Done (int) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:45)
+GE.Survival.CrashWatch.EditorTools.CwProbe:End31 (string,string,string) (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:37)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:384)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/Loop/Editor/SleeperStart.cs Line: 37)
+
+CWPROBE seed 1 done, exit 1
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Done (int) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:46)
+GE.Survival.CrashWatch.EditorTools.CwProbe:End31 (string,string,string) (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:37)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:384)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/CrashWatch/Editor/CwProbe.cs Line: 46)
+
+MonoPathRemapper: Attempts to remap: 35500; Successful remaps: 16348
+Serialized file version minimum: 23, current 23
+Pipeline Server stopped
+ITEMS rig: 47 cells made, worker slowest cell 449.1 ms, point calls 303 (6.4 a cell made, most in one cell 55), main thread most in a frame 3.09 ms at frame 39: asking 0.00 ms (dropped 0), made 14 things in 3.03 ms, slowest step 2.31 ms (reeds), new cell holder 0.04 ms, GC in the frame yes, busy frames 27 (over 1 ms 4), slowest single step 2.31 ms (reeds, a GC ran in it), steps a GC ran in 1 (slowest 2.31 ms)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+GE.Survival.Items.ItemsRig:OnDestroy () (at Assets/_Survival/Items/ItemsRig.cs:99)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Done (int) (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:46)
+GE.Survival.CrashWatch.EditorTools.CwProbe:End31 (string,string,string) (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:37)
+GE.Survival.CrashWatch.EditorTools.CwProbe/<Run31>d__142:MoveNext () (at Assets/_Survival/CrashWatch/Editor/CwProbeClothes.cs:384)
+GE.Survival.CrashWatch.EditorTools.CwProbe:Step () (at Assets/_Survival/CrashWatch/Editor/CwProbe.cs:54)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+(Filename: Assets/_Survival/Items/ItemsRig.cs Line: 99)
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-tansk-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-tansk channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+Shut down UDS service system complete
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+abort_threads: Failed aborting id: 00000000000009AC, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000008D44, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 00000000000009AC, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000008D44, mono_thread_manage will ignore it
+
+debugger-agent: Unable to listen on 3460
+VBCSCompilerPreWarmer: requested VBCSCompiler shutdown
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1798114727413,"processId":41824,"allocatedMemory":16179787,"memoryLabels":[{"Default":214393},{"Permanent":15516},{"NewDelete":70191},{"Thread":4198024},{"Manager":37949},{"VertexData":8},{"Geometry":824},{"Texture":24},{"Shader":850839},{"Material":132},{"GfxDevice":55968},{"FreeType":8},{"FontEngine":736},{"Physics":1970},{"Physics2D":16},{"Serialization":38336},{"Input":42840},{"JobScheduler":264},{"TextLib":336},{"Mono":48},{"MonoCode":64},{"ScriptingNativeRuntime":1292664},{"BaseObject":91568},{"Resource":1444},{"Renderer":2512},{"Transform":4781},{"File":7401},{"WebCam":616},{"Culling":32},{"Terrain":11442},{"Wind":24},{"STL":40},{"String":807689},{"StaticString":3808},{"Utility":2675926},{"Curl":2696},{"PoolAlloc":2264},{"AI":80},{"TypeTree":14869},{"ScriptManager":12688},{"CodeReload":448},{"RuntimeInitializeOnLoadManager":64},{"Sprites":102},{"SpriteAtlas":120},{"GI":7816},{"Director":7552},{"CloudService":7296},{"WebRequest":4519},{"VR":49650},{"SceneManager":608},{"Video":64},{"LazyScriptCache":32},{"Camera":729},{"Secure":2377},{"SerializationCache":9256},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":592},{"Hierarchy":1188},{"UIElements":40},{"CoreStats":14536},{"Identifiers":7152},{"EntityIdStore":33088},{"Gui":128},{"EditorUtility":275410},{"VersionControl":8},{"Undo":931},{"AssetDatabase":4935136},{"AssetImporter":40},{"EditorGi":328},{"UnityConnect":40512},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":96},{"DrivenProperties":72},{"LocalIPC":211},{"ProfilerEditor":9746},{"CoreBusinessMetrics":3622},{"Windowing":456},{"Licensing":840},{"AssetReference":32},{"IPCStream":32}]}

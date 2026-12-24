@@ -1,0 +1,12 @@
+=== CLOTHES-CW-1 (clothes), seed 1: from the start line at 12:00, real keys and the mouse, nothing keeps him alive; batch mode True, screen 640x480 ===
+  FORCED: the clock set from 20:00 to 12:00 by the gate, as the cw30 walk gate does (the brief: from the start line at 12:00)
+  he wakes 1.3 m from the wake spot at (8, -130); the Level Designer's first point (8, -130) is 1 m from it; sleeper 1 at (28, 230), 361 m
+  at the start: warmth 100, health 100, feels 27.6 C (air -6.4, clothes +0, wet +0.0), warmth rate +2.87/s; wind open -1.1 m/s, on him 0.0 m/s (shelter 0.52); height 17.6 m (+0.3 on the crash); at (7, -130) on land, wet 0.00; 12:01; the pack holds 3 things; scraps 0; the bench rule 4 pieces of thin dead wood; the clothes +6 C for 3 scraps
+  ok   0: the clothes rule is in the crash world (FrozenDead True, the bench makes clothes True)
+  search try 1 for the coat: not searched; he is 7.4 m from it (-0.3 m in height), reach 2.0 m; aimed no; not there after 45 s, 6.2 m off
+  search try 2 for the coat: not searched; he is 7.4 m from it (-0.3 m in height), reach 2.0 m; aimed no; not there after 45 s, 7.5 m off
+  search try 3 for the coat: not searched; he is 7.2 m from it (-0.4 m in height), reach 2.0 m; aimed no; he died
+  the coat: 'seat row: crewman', 7 m from the wake spot; the search took 138 s; found: ''
+  FAIL 1: hold F on the crewman in the seat row gives the coat (+0 C) at 138 s
+DIED in 'the coat': cause 'the machines tore you down'; where (8, -130), 0 m from the crash; the nearest machine 9.4 m; it is 08:52
+RESULT cw31 clothes seed 1 run 1: DEAD (in 'the coat': the machines tore you down); 1 FAILED; stuck 0 times; walked 1 m
