@@ -53,11 +53,4 @@ for s in '123':
 T(40,y,"Red: today.",25,RED,True); T(190,y,"Green: with the changes.",25,GREEN,True); T(510,y,"Orange: the wreck.",25,WARM,True); y+=62
 H1("What does not help")
 for t in ("A stronger suit alone. A slow man dies before he finds it.","Fires on the way. Even four of them save him only on seed 1.","A wreck nearer on seeds 1 and 2. The wind is the killer there."): E(41,y+13,51,y+23,DIM); y=P(66,y,t,28,960)+6
-y+=30; H1("The Watcher, much later")
-y=P(40,y,"Degrees he must wear to go from the cold camp to 300 m and back in one day. Nothing here is decided.",27,1000,DIM)+16
-for s,n in zip('123',(10,16,11)):
-    T(40,y+4,"Seed "+s,26,INK,True); k=46; R(170,y,170+9*k,y+38,WARM,5); T(184,y+3,"Suit 9",25,BG,True); R(170+9*k+3,y,170+n*k,y+38,COLD,5); T(170+n*k+12,y+3,f"needs {n}",25,INK,True); y+=54
-y=P(40,y+4,"Blue is what he must still earn:",28,1000,INK,True)+6
-for a,b_ in (("Warmer layers","the next clothes, already the plan for height"),("Heat pack on his back","it must come from somewhere first"),("Hot meal at the camp","+4, but 4 minutes at most"),("A wall and a fire at the camp","without it he dies there at night"),("A nearer camp","he walks 19 of 20 minutes on seeds 1 and 2")):
-    E(41,y+13,51,y+23,COLD); T(66,y,a,27,INK,True); T(450,y,b_,25,DIM); y+=44
 im=im.crop((0,0,im.width,int(y+30)*S)).resize((1080,int(y+30)),Image.LANCZOS); im.save("SYS-WRECK-3_sheet.png"); print(im.size)

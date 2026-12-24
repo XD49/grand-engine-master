@@ -142,6 +142,6 @@ The rule "clothes keep out a light wind" is already the Lead's card. With this p
 
 - **Guesses:** 30 seconds to take the suit, and the width of the step, 1 m/s.
 - **The stronger wind starts in one step at the top of the climb.** SYS-WRECK-5 counts a wind that grows. My pick there is 1.7 m/s over the first 40 m past the top.
-- **The Watcher, much later:** the 10, 16 and 11 degrees of SYS-WRECK-3 come out as 10, 16 and 10 with this rule. The camp and the way beyond the wreck count as above the cliff.
+- **The suit is only the step from tier 1 to tier 2.** The steps after it are in SYS-LADDER-1.
 - **Not counted:** machines, stamina, a gust, a wrong turn, seeds 4 to 6.
 - **Fire and wood** use the burn time from SYS-FINDS-1. The coal card may change it.

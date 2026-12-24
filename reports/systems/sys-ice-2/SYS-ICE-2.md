@@ -36,7 +36,7 @@ A day-one pack of 315 makes him 143 kg on the ice.
 | **With an empty pack,** the same edge | 2 / 0 | 14 / 0 | 7 / 0 |
 
 - **The sleeper's 56 m** is a line that runs along the shore, on the thin edge the whole time.
-- **On seed 2** the way to the first gate has no lake. The way to the Watcher has one: 112 m of ice, 11 m of open water, and no time saved.
+- **On seed 2** the way to the first gate has no lake. Higher up there is one with 112 m of ice and 11 m of open water. Crossing it saves no time.
 
 ## 3. What it does to him
 

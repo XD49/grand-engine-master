@@ -1,15 +1,18 @@
-# SYS-WRECK-2: the wreck half way to the Watcher (proposal, version 5)
+# SYS-WRECK-2: the first wreck above the cliff (OLD, version 6)
+
+**Old page. SYS-WRECK-3, 4, 5 and SYS-FINDS-1, 2 replace it.** Do not build from it.
+**The Watcher is not a place he walks to** (the director, 24 Dec). It is the guard he avoids. All sums for a trip to it are taken out of this page. The steps higher up are in SYS-LADDER-1.
 
 **The director has not said yes to any of this.** Nothing is built.
 Picture: `SYS-WRECK-2_sheet.png`. Land and stops: `stops.py`. Cold: `cold.py`, with the game's own air from `../cold_rules.py`.
 
 **What was wrong before:** version 2 used air that was too warm. Version 3 ran the night too slowly: a night hour is 50 seconds, and the night is 10 minutes, 19:00 to 07:00. The Checker found both. It also showed how thin the plan was, so **the suit moved from the wing to the last gate.**
 
-**Short version:** the trip becomes two trips. **First: two days, one night.** At the last gate he finds a warmer suit. Then he goes on to a wreck and sleeps there. **The Watcher comes later,** when he has something much warmer.
+**Short version: two days, one night.** At the last gate he finds a warmer suit. Then he goes on to a wreck and sleeps there.
 
 ## 1. Gaps and cons first
 
-- **He cannot reach the Watcher on this trip.** In the flight suit (+9) he dies 8, 4 and 7 minutes after leaving the wreck. The last walk needs +14 on seeds 1 and 3. Nothing in the game gives that.
+- **The wreck is as far as the suit takes him.** In the flight suit (+9) he dies 8, 4 and 7 minutes after he goes on from there.
 - **Seed 2 does not work at all.** He reaches its last gate with 7 warmth and dies before the wreck, also in the suit. The land there climbs too fast. That is for the Level Designer.
 - **Seed 1 forgives little.** A walk 8% slower costs 16 health. At 12% slower he dies before the wreck. Seed 3 forgives 20%. Load and deep snow are not in these times.
 - **A little more wind ends the trip.** The game's day has 1.2 m/s, every day. At **1.3 m/s** he already dies, after 10.3, 11.7 and 18.0 minutes. At 1.4 m/s he dies before the gate, after 8.4 to 8.8 minutes.
@@ -27,9 +30,6 @@ Picture: `SYS-WRECK-2_sheet.png`. Land and stops: `stops.py`. Cold: `cold.py`, w
 | Gate to the **torn wing** | 4.6 | 3.7 | 4.9 |
 | Wing to the **wreck** | 6.5 | 3.2 | 4.9 |
 | **Crash to wreck** | **21** | **20** | **19** |
-| *Later:* wreck to the cold camp | 5.2 | 5.1 | 3.6 |
-| *Later:* cold camp to 300 m from the Watcher | 5.2 | 4.8 | 5.5 |
-| *Later:* wreck to 300 m and back | 21 | 20 | 18 |
 
 - **The wreck stands 11, 7 and 10 minutes past the last gate.** That is the half-way place of the Level Designer and the Lead, with seed 2 one minute nearer.
 - **No leg after the gate is longer than 6.5 minutes.**
@@ -49,7 +49,6 @@ Calm day, the game's ordinary wind of 1.2 m/s, open ground:
 | In the suit, home from the gate | Alive | Dead | Alive |
 | In the suit, home from the wing | Dead at minute 24 | Dead | Dead at minute 24 |
 | Day two, home in the suit | Warm | Health 47 | Warm |
-| *Later:* clothing for the last walk and back | **+14** | More than +20 | **+14** |
 
 (8% slower can end warmer than on time on seed 3, because in the first minute of the dark the wind drops.)
 
@@ -59,7 +58,7 @@ Calm day, the game's ordinary wind of 1.2 m/s, open ground:
 1. He climbs through the last gate half frozen, **but** a dead pilot lies there in a warm suit.
 2. **Therefore** he can go on. **But** the day is half gone: from here he can still get home, from the wing he cannot.
 3. He sees the torn wing and chooses. **Therefore** he follows the blinking lamp behind it and sleeps in the wreck.
-4. In the morning he looks up to the Watcher. A few minutes that way, even the suit is not enough. **Therefore** he goes home and knows what he needs.
+4. In the morning he looks higher up. A few minutes that way, even the suit is not enough. **Therefore** he goes home and knows that he needs warmer things.
 
 ## 4. What he finds
 
@@ -75,7 +74,7 @@ Calm day, the game's ordinary wind of 1.2 m/s, open ground:
 
 | What | Why there | In the game? |
 |---|---|---|
-| **Half a roof, a bed for the night** | The blanket from the crash closes the open side. It is also his camp for the later trip to the Watcher | Part |
+| **Half a roof, a bed for the night** | The blanket from the crash closes the open side. | Part |
 | **One officer's ration** | Hot, +4 for 4 minutes | No. Food is not built |
 | **2 powder** | Two magazines | No |
 | **40 metal,** like every wreck | He can take about 17. The rest is a reason to come back | Yes |
@@ -83,9 +82,6 @@ Calm day, the game's ordinary wind of 1.2 m/s, open ground:
 
 - **The wreck must not hold:** a coat, cloth, injectors, matches or the suit.
 - **Guard:** one sleeping scout at most.
-- **The cold camp** (three frozen soldiers, 2 cloth, a flare) belongs to the later trip. It need not be built now.
-
-**What opens the last walk later?** It needs 5 degrees or more on top of the suit. My first thought is the heat pack on his back: the director likes its design, and where it comes from is still open. I do not ask for that here.
 
 ## 5. What he must carry for the night
 
@@ -134,7 +130,8 @@ Calm day, the game's ordinary wind of 1.2 m/s, open ground:
 
 ## 8. Questions for the director
 
-1. **Two trips instead of one: first two days to the wreck and home, and the Watcher later with warmer gear?** My pick: yes. The cold makes it so, and height as the gate is already decided.
-2. **A warmer flight suit (+9) at the last gate?** My pick: yes. Without it he does not live to see the wreck.
+**None from this page any more.** The suit question stands in SYS-WRECK-4.
+
+- **A warmer flight suit (+9) at the last gate?** My pick: yes. Without it he does not live to see the wreck.
 
 **For the Level Designer, through the Lead:** seed 2 needs a lower way, already before its last gate. Seed 1 needs a shorter one, or it forgives too little. The wing must be seen from the gate.

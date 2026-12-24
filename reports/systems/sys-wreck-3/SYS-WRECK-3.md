@@ -15,7 +15,7 @@ Picture sheet: `SYS-WRECK-3_sheet.png`. Sums: `cold.py`, full output in `cold_ou
 5. **Seed 2 stays the tight one.** The suit is 9 minutes away. A slow man reaches the wreck 40 seconds after dark.
 6. **Too much in the pack is not covered on seed 2.** Over 500 kg he walks 40% slower and dies there.
 7. **Nights behind walls get milder too.** Inside the wreck the night's 6 m/s is only 1.46, and today that still bites. In made clothes or the suit the bite goes away, up to 4.5 degrees. The Checker's example: a shelter 70% closed with a small fire (+15). Today he ends the night with no warmth and 12 health. With the change he is warm all night.
-8. **The nearer wreck on seed 3 is not agreed with the Level Designer.** From there to 820 m from the Watcher and back is 26 minutes, longer than a day. It works only because the Watcher trip now starts at the cold camp.
+8. **The nearer wreck on seed 3 is not agreed with the Level Designer.**
 
 ## 1. The cold on the marked way, as the game is today
 
@@ -70,42 +70,19 @@ How change 1 works:
 - **A soft start of the wind chill in place of the jump.** The public formula has a line for light winds. It takes 2 degrees already at 1.2 m/s, so it kills him on calm days too.
 - **If the day wind may never leave 1.2:** then no rule changes, but the suit must be +9, +11 and +12, or +9, +11 and +7 with the nearer wreck. It is cheap. It also means that wind by day can never be a danger we use.
 
-## 3. The Watcher, much later
+## 3. Later steps
 
-**The +14 is no longer the right number.** It counted the old way from the old wreck. This is from the cold camp to 300 m from the Watcher and back, in one day:
-
-| Total warmth he must wear | Seed 1 | Seed 2 | Seed 3 |
-|---|---|---|---|
-| Today's rules | 13 | 21 | 14 |
-| **With clothes that keep out 2 m/s** | **10** | **16** | **11** |
-| Above the suit's 9 | 1 | 7 | 2 |
-| Minutes of a 20 minute day | 19.4 | 19.0 | 12.5 |
-
-- **Seed 2 is colder because its 300 m point is 213 m up.** The other two are about 112 m up.
-- **The day is the harder lock on seeds 1 and 2.** At 30% slower no clothing in this list saves him, because he walks into the night. That needs a nearer camp or a stop on the way.
-
-Things he could earn. **None is decided.**
-
-| Thing | What it gives | What is open |
-|---|---|---|
-| Warmer layers | Each step +3, my guess | Clothes as the way to unlock height is already the plan. The steps are not set |
-| The heat pack on his back | +5, my guess | Where it comes from. What it burns |
-| Hot officer's ration at the camp | +4 for 4 minutes | Too short to carry the trip alone |
-| A wall and a fed fire at the camp | He can sleep there in made clothes | In the open by a fed fire he needs +12 to +15 to live the night |
-| An outer layer against stronger wind | He may go on windier days | Up to what wind |
-| A camp nearer the Watcher | Time, not warmth | The Level Designer's map |
-
-**Suit, one warmer layer and the heat pack make 17.** That covers all three seeds, with 1 degree to spare on seed 2.
+**The Watcher is not a place he walks to** (the director, 24 Dec). It is the guard he avoids. All sums for a trip to it are taken out of this page. The steps higher up are in SYS-LADDER-1.
 
 ## For the director
 
 **Do made clothes keep out a light wind, up to 2 m/s?** My pick: yes. Without it, the first windy day kills him at his own crash. The price: nights behind walls get milder too, up to 4.5 degrees.
 
-The flight suit under the mast and "the Watcher comes later" are already on the card "Your first trip above the cliff".
+The flight suit under the mast is already on the card "Your first trip above the cliff".
 
 ## What I guessed and did not check
 
-- **Guesses:** 30 seconds for the suit, 90 seconds for a fire, +3 for a layer, +5 for the heat pack.
+- **Guesses:** 30 seconds for the suit, 90 seconds for a fire.
 - **The way:** the Level Designer's committed script (f70f5f4ce). Its newer version (cc37b1a1c) gives exactly the same ways. 9.8 m between points, no rocks or trees. The climb is 1.5 minutes.
 - **Nobody has walked it in the game.** The measured walk at the crash is 1.6 to 1.85 m/s. The sums use 1.75.
 - **How deep the loose snow lies up there** is not measured. The world's setting is about 20 cm on flat ground.
