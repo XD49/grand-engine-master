@@ -12,7 +12,7 @@ Cons:
 - Half-clear parts match the sheet exactly for one brightness behind them only: 0.65 by day, 0.2 at night.
 - Shade or gutter behind the wanted line: open, one switch (HudTopLook.asset, `behind`).
 - Every still says on it what is set by hand. HudGate.Stills makes them bare: run tools/hud/label_stills.py after it.
-- FAULT, not the HUD: on the dark night stills the near snow stays pale while the rest goes dark. Cause open, and not known if a normal night shows it. The stills say so.
+- OPEN FAULT: on the dark night stills the near snow stays pale while the rest goes dark. Cause not known. The still script jumps the clock, so it could be the cause; a night reached by playing would show it. Keep these three stills off the board.
 
 The wind blocks, corrected (UI's sheet a33318f89; HudGate.Wind, wind.txt):
 - The first block goes off under 0.6 m/s, the others under 2.5, 6.5 and 10.5.
@@ -31,7 +31,7 @@ World gates run again on this code. The red lines of the base and of now are bot
 | LoopTools.Gate | 20 red, 19 the same on the base. The other: the first strike on a burnt tree counts 2 for 1. It is the check, not the HUD (below) |
 | LoopGate | not finished: stopped at 25 min, as every time. 9 red so far, 8 the same on the base. The other: the twig at -3 cm, on the check's limit, where the base passes. The check of slow frames was not reached |
 
-The double first strike, timed in three runs: the first strike lands at 0.46 to 0.52 s, the next one about 1.6 s later. The check stops counting at 2.09 to 2.11 s and wants one. Run 3 had its second strike at 2.081 s and was red; runs 1 and 2 stopped just before it and passed. The game is right. The check's window (LoopTools.cs 297) should end sooner; I have not changed it.
+The double first strike, timed in three runs (strike_times.txt): the first strike lands at 0.46 to 0.52 s, the next one about 1.6 s later. The check stops counting at 2.09 to 2.11 s and wants one. Run 3 had its second strike at 2.081 s and was red; runs 1 and 2 stopped just before it and passed. The game is right. The check's window (LoopTools.cs 297) should end sooner; I have not changed it.
 Slow frames are OPEN: it is not known if the HUD adds them. In step 2, 22 of 3154 frames were over 50 ms. The base run and the last run stopped before that check.
 LoopGate, 9 red the same in step 2 and 8 now: the one that is gone is "the stick thrown (G) rests on the snow top". It was reached and passed: 0 cm now, -4 cm before.
 

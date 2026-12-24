@@ -16,7 +16,7 @@ def lines(name):
         world += ", the fire"
     out = [SKY[n] + ". SET BY HAND for this still:", "- " + world]
     if n == "3":
-        out.insert(1, "FAULT, not the HUD: the near snow stays pale at night")
+        out.insert(1, "OPEN FAULT: the near snow stays pale at night, cause not known")
     if n in "26":
         out.append("- the night script (NightScene) is off")
     if n == "5":
