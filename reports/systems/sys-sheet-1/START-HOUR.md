@@ -20,7 +20,7 @@ All are in `CrashWatchRig.cs`.
 | 906 | Picks how thick a crash fire's wood is, so its flame dies at its own hour | Yes | **Before 19:** it counts day hours as night hours, and a day hour is twice as long. **After 21:30:** the first fire's hour is already past |
 | 429 | Puts a crash fire out when its hour has passed | Yes | **Before 12:** it reads the morning as the next day, so all nine fires go out at once |
 
-One more thing follows the clock, though it does not read this setting: `CrashWatchPatrol.cs`, lines 344 to 353. No patrol comes from 23:30 on. At a start between midnight and noon none comes until the clock passes noon.
+One more thing follows the clock, though it does not read this setting: `CrashWatchPatrol.cs`, lines 344 to 353. At a start from 23:30 on, or in the morning, no patrol comes until the clock passes noon.
 
 | Start | The crash fires | The patrols |
 |---|---|---|
@@ -29,13 +29,13 @@ One more thing follows the clock, though it does not read this setting: `CrashWa
 | 18:00 | One hour too early | Come |
 | **19:00 to 21:00** | **At their own hours** | **Come** |
 | 22:00 | Two are out at once | Come |
-| 23:30 | Six of nine are out at once | None |
+| 23:30 | Six of nine are out at once | None until the next noon |
 
 If a day start is ever wanted from the sheet, line 906 needs the real time between the two hours: `HourToT` of the fire's hour less `HourToT` of the start. At 20 that gives the same wood as today.
 
 ## What the loader coder changes
 
-1. **Take the new [numbers.csv](numbers.csv) first.** The old one says 12. Written into `startHour`, it breaks the fires.
+1. **Take the new [numbers.csv](numbers.csv) first.** The loader branch still has the old one: `GrandEngine/Assets/StreamingAssets/Balance/numbers.csv`, line 6, says 12. Written into `startHour`, it breaks the fires.
 2. **Write `world.start_hour` into `S.startHour`, the Play copy.** `CrashWatchSheet.Begin` runs before the start is laid, so it is in time.
 3. **Do not write `DayStartHour` any more.** It is only the noon switch for tests now, and 0 means off. Take out `startWrote` and the line that puts it back.
 4. **In the merge, keep the `DayStartHour` line of `survival/sleeper-1`.** Yours has `DayStartHour0 = 12f`, and that brings noon back as the default.
