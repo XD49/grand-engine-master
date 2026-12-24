@@ -17,6 +17,7 @@ namespace GE.Survival.CrashWatch
     [DefaultExecutionOrder(7000)]
     public sealed class CrashWatchRig : MonoBehaviour
     {
+        public static bool ProbeKeepBank; public static bool ProbeHearthOff; /* a probe (the fire-alone night): the hull fire's wood is carried into the open, so the rule that holds it where it lies in the hull must let go (it pulled the wood back 58 m every step: the Checker's find, 12-25) */
         public static bool ForceOn;                 // a probe's switch (the asset on disk stays off)
         public static bool ProbeClearAir;            // a probe: a truly clear day (the land's own fog pushed out past the far clip)
         public static float ShowOverride = -1f;     // a probe: the body's show share, whatever the hour (-1 = the settings)
@@ -133,7 +134,7 @@ namespace GE.Survival.CrashWatch
         }
         void OnDestroy() { if (ClearAirOn) ProbeClearAir = false; DropHullWalls(); if (heldW) heldW.enabled = true; }
         OneRig one; NightScene ns; WoodFireRig fire;
-        WoodFire laidW; int laidRestarts = -1;
+        WoodFire laidW; int laidRestarts = -1; Vector3 pinAt; int pinSeed = int.MinValue;
 
         // ---- facts for the probe ----
         public readonly Dictionary<string, float> HullTiltDeg = new Dictionary<string, float>(), HullSlopeDeg = new Dictionary<string, float>(); // how far each hull leans with the ground
@@ -171,7 +172,7 @@ namespace GE.Survival.CrashWatch
         // does not stand in the crash world. Taken out here, the camp's own code is not touched: its pieces leave the snow rig's shelter walls and the bank is switched off
         GE.Survival.Camp.WindShelter bankWs; public static int BanksRemoved { get; private set; }
         void BankOffTick()
-        {
+        { if (ProbeKeepBank) return; /* a probe: the night with the bank standing, to compare */
             if (!S.startBankOff) return; if (!bankWs) { if (Time.frameCount % 30 != 0) return; bankWs = FindAnyObjectByType<GE.Survival.Camp.WindShelter>(); if (!bankWs) return; }
             var b = bankWs.Bank; if (!b || !b.gameObject.activeSelf) return;
             foreach (var c in b.GetComponentsInChildren<Collider>(true)) { one.Snow.ExtraWalls.Remove(c); one.Snow.ExtraShare.Remove(c); }
@@ -189,7 +190,7 @@ namespace GE.Survival.CrashWatch
             // Lead 12-24 (the director's first play): the start line begins by day. The decided first night (the hull with a fed fire) is not in this play: at 20:00 the walk to the sleeper freezes him 190 m out. Once per start (SLEEPER-FIX-1: also after Alt+R), live switch DayStartHour (0 = the 20:00 wake as before)
             if (PlayOn && DayStartHour > 0f && !dayStartDone && one.Clock != null && one.DaySettings) { dayStartDone = true; one.Clock.Set(HourToT(one.DaySettings.clock, DayStartHour)); Debug.Log($"CW crash: the start line begins by day, the clock set to {one.Clock.Face} (CrashWatchRig.DayStartHour {DayStartHour:0.#})"); }
             if (S.watcherOn && builtFor != T.Gen && !building) StartCoroutine(BuildWatcher());
-            CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); // the cover rocks need the crash laid and the Watcher's eye placed
+            CrashWatchSleepers.Tick(this); CrashWatchRocks.Tick(this); CrashWatchRocks.Late(this); // the cover rocks need the crash laid and the Watcher's eye placed
             HullNightTick(); AxeTick(); TreeZoneTick(); FireHourTick(); FeedTick(); BankOffTick();
             if (Built && (!Mathf.Approximately(seatedH, S.heightM) || seatedArt != S.artSeat || !Mathf.Approximately(seatedDrop, S.seatDrop))) Seat();
         }
@@ -207,7 +208,10 @@ namespace GE.Survival.CrashWatch
         }
         void LayStart()
         {
-            SpawnAt = ns.StartAt; CrashLaid = false; HullNightLaid = false; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
+            // ONE-WORLD-1: a new start in the same world lays the SAME crash world. The night scene takes its start place from where he stands at that moment;
+            // 1.33 m off his first place gave a world 1.33 m off and 69 cover rocks for 73 (cw31, check 7). The crash world keeps the first start place of its seed.
+            if (pinSeed != T.Seed) { pinSeed = T.Seed; pinAt = ns.StartAt; }
+            SpawnAt = pinAt; CrashLaid = false; HullNightLaid = false; axeBundle = null; axeNone = false; AxeLaid = false; AxeNote = ""; HullFireWood.Clear(); PileWood.Clear(); FirePoints.Clear(); myWood.Clear(); FireWood.Clear(); DropHullWalls();
             if (charRoot) Destroy(charRoot.gameObject); charRoot = null; TreesCleared = CharredStumps = CharredSnags = CharredTrunks = 0;
             if (crashRoot) Destroy(crashRoot.gameObject);
             if (one.Clock != null && one.DaySettings) one.Clock.Set(HourToT(one.DaySettings.clock, S.startHour));
@@ -450,7 +454,7 @@ namespace GE.Survival.CrashWatch
         readonly Dictionary<WoodPiece, (Vector3 a, Vector3 b)> hearth = new Dictionary<WoodPiece, (Vector3, Vector3)>(); readonly List<WoodPiece> hearthGone = new List<WoodPiece>(), hearthMoved = new List<WoodPiece>(); bool hearthSeen; public int HearthHolds { get; private set; }
         void HearthTick()
         {
-            if (!S.feedLays || !HullNightLaid) return;
+            if (!S.feedLays || !HullNightLaid || ProbeHearthOff) return;
             if (!hearthSeen) { hearthSeen = true; for (int pass = 0; pass < 2; pass++) foreach (var p in HullFireWood) { if (pass == 1 && p == HullFireWood[0]) continue; Vector3 a = p.A, b = p.B; if (pass == 0) a.y = b.y = -1e6f; /* first all on the bare floor, then each over the ones before */ RestLine(p, ref a, ref b, pass == 0); LayStill(p, a, b); hearth[p] = (a, b); } }
             hearthGone.Clear(); hearthMoved.Clear();
             foreach (var kv in hearth)
@@ -635,6 +639,29 @@ namespace GE.Survival.CrashWatch
             }
             return res;
         }
+        // ONE-WORLD-1: where a body stands at (x, z) about the wreck, and whether it has room there: HullCells' own rule, for every way search.
+        // A solid drift bank or wedge (COL_ / BERM_) is ground he walks over; the steel floor bare over the snow is floor; every other part of the wreck is in his way.
+        // (WayOnFoot took the banks for walls and stood him on the bare ground under them: after the banks were made solid it found no way out of the nose, and the night bot walked into the hull wall.)
+        public static bool WalkBank(Collider c) => c && (c.name.StartsWith("COL_") || c.name.StartsWith("BERM_"));
+        bool WalkHit(Collider c) => c && !c.isTrigger && crashRoot && c.transform.IsChildOf(crashRoot) && !WalkBank(c);
+        public float StandY(float x, float z)
+        {
+            float y = T.Gen.Height(x, z), wy = y; foreach (var hit in Physics.RaycastAll(new Vector3(x, y + 6f, z), Vector3.down, 7f, ~0, QueryTriggerInteraction.Ignore)) if (WalkBank(hit.collider) && hit.point.y > wy) wy = hit.point.y; y = wy;
+            if (Physics.Raycast(new Vector3(x, y + 1f, z), Vector3.down, out var fl, 1.3f, ~0, QueryTriggerInteraction.Ignore) && WalkHit(fl.collider) && fl.normal.y > 0.7f && fl.point.y > y) y = fl.point.y;
+            return y;
+        }
+        public bool StandFree(float x, float y, float z, float head, out Collider by) { by = null; foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + head - 0.3f, z), 0.3f)) if (WalkHit(c)) { by = c; return false; } return true; }
+        // ONE-WORLD-1 (12-25, the night gate): the way ran through a lone boulder of the world 8 m from the wake spot (seed 1, at (1.5, -135.7)) and the bot pushed against it for 80 s. The way now also goes round the world's own fixed things (rocks, trees); loose wood, the ground and his own body are not things
+        bool WorldThing(float x, float y, float z, float head)
+        {
+            foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.6f, z), new Vector3(x, y + head - 0.3f, z), 0.3f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (c is CharacterController || c.GetComponentInParent<CharacterController>() || c.name == "body keep-out" || c.attachedRigidbody && !c.attachedRigidbody.isKinematic && c.attachedRigidbody.mass < 200f || c.name.StartsWith("Chunk") || c.GetComponentInParent<GE.Survival.Core.GroundChunks>()) continue; // (the world's rocks are MeshColliders under the terrain too: only the ground itself is left out)
+                if (crashRoot && c.transform.IsChildOf(crashRoot)) continue; // the wreck's own: StandFree's rule
+                return true;
+            }
+            return false;
+        }
         // WORLD-CW-12: a way on foot between two points round the wreck's own colliders (0.25 m cells, a standing body: head room `head`, radius 0.3 m), or null
         public List<Vector3> WayOnFoot(Vector3 from, Vector3 to, float head = 1.8f)
         {
@@ -642,9 +669,7 @@ namespace GE.Survival.CrashWatch
             var free = new bool[nx * nz]; var hy = new float[nx * nz];
             for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
             {
-                float x = x0 + i * cell, z = z0 + j * cell, y = T.Gen.Height(x, z); hy[j * nx + i] = y; bool ok = true;
-                foreach (var c in Physics.OverlapCapsule(new Vector3(x, y + 0.45f, z), new Vector3(x, y + head - 0.3f, z), 0.3f)) if (c && !c.isTrigger && crashRoot && c.transform.IsChildOf(crashRoot)) { ok = false; break; }
-                free[j * nx + i] = ok;
+                float x = x0 + i * cell, z = z0 + j * cell, y = StandY(x, z); hy[j * nx + i] = y; free[j * nx + i] = StandFree(x, y, z, head, out _) && !WorldThing(x, y, z, head);
             }
             int Near(Vector3 p) { int best = -1; float bd = 0.75f * 0.75f; for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++) { if (!free[j * nx + i]) continue; float dx = x0 + i * cell - p.x, dz = z0 + j * cell - p.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = j * nx + i; } } return best; }
             int a = Near(from), b = Near(to); if (a < 0 || b < 0) return null;
@@ -669,10 +694,13 @@ namespace GE.Survival.CrashWatch
             // WORLD-CW-12: the way out = toward the site fire point nearest the nose (where the pile is laid)
             Vector3 mid = Vector3.zero; foreach (var c in cells) mid += c.at; if (cells.Count > 0) mid /= cells.Count; Vector3 outAt = mid; float od = 1e9f; foreach (var fp in ModelFires) { float d2 = Flat(fp - mid).magnitude; if (d2 < od) { od = d2; outAt = fp; } } var shOf = new float[cells.Count];
             for (int i = 0; i < cells.Count; i++) { shOf[i] = cells[i].tall ? (sn ? sn.ShelterAt(cells[i].at, 1f) /* 12-24: the body's own rays (the second number is his height over 1.8 m, not metres) */ : 1f) : -1f; bestSh = Mathf.Max(bestSh, shOf[i]); }
+            // ONE-WORLD-1 (the night of 12-25: his place was a 3.6 m2 pocket shut in by the rack, the bulkhead and the hull wall; the bot stuck 3.2 m short of the pile and froze): his place must be one a standing body can WALK to from the way out, by the same rule as WayOnFoot
+            var walk = WalkReach(outAt, all); int shut = 0;
             var disc = new int[cells.Count]; for (int i = 0; i < cells.Count; i++) disc[i] = -1;
             for (int i = 0; i < cells.Count; i++)
             {
                 if (shOf[i] < bestSh - 0.15f) continue;
+                if (HullSpotMustBeWalked && !walk(cells[i].at)) { shut++; continue; }
                 for (int f = 0; f < cells.Count; f++)
                 {
                     if (cells[f].part != cells[i].part) continue; float d = Flat(cells[f].at - cells[i].at).magnitude; if (d < 1.15f || d > 1.45f) continue;
@@ -694,7 +722,33 @@ namespace GE.Survival.CrashWatch
             // WORLD-CW-12, measure only: the most level 0.5 m disc of roofed floor in each hull part, whatever its shelter (is there a level floor anywhere?)
             var flat = new Dictionary<string, float>(); foreach (var c in all) { int n = 0; float lo2 = 1e9f, hi2 = -1e9f; foreach (var o in all) if (o.part == c.part && Flat(o.at - c.at).sqrMagnitude <= 0.2501f) { n++; lo2 = Mathf.Min(lo2, o.at.y); hi2 = Mathf.Max(hi2, o.at.y); } if (n < 13) continue; if (!flat.TryGetValue(c.part, out float b) || hi2 - lo2 < b) flat[c.part] = hi2 - lo2; }
             string flats = ""; foreach (var kv in flat) flats += (flats.Length > 0 ? ", " : "") + $"{kv.Key} {kv.Value * 100f:0} cm";
-            HullFloorTiltM = pickTilt; HullFloorNote = $"the most level 1 m disc of roofed floor in each hull part: {flats}; his way out passes {pickClear:0.00} m from the fire; the fire lies {(pickBelow <= 0f ? $"{-pickBelow * 100f:0} cm below" : $"{pickBelow * 100f:0} cm ABOVE")} his feet; his shelter {pickSh:0.00} (best in the nose {bestSh:0.00}); most level spot among the well sheltered {bandTilt * 100f:0} cm"; return pick >= 0f || pickLevel || pickOk;
+            HullSpotsShut = shut;             HullFloorTiltM = pickTilt; HullFloorNote = $"the most level 1 m disc of roofed floor in each hull part: {flats}; his way out passes {pickClear:0.00} m from the fire; the fire lies {(pickBelow <= 0f ? $"{-pickBelow * 100f:0} cm below" : $"{pickBelow * 100f:0} cm ABOVE")} his feet; his shelter {pickSh:0.00} (best in the nose {bestSh:0.00}); most level spot among the well sheltered {bandTilt * 100f:0} cm"; return pick >= 0f || pickLevel || pickOk;
+        }
+        // live switch (ON): his hull place is only taken where a standing body can walk to it from the way out. HullSpotsShut: well sheltered spots passed over for that
+        public static bool HullSpotMustBeWalked = true; public int HullSpotsShut { get; private set; }
+        // the ground a standing body can walk to from a point, about the given cells (+8 m): WayOnFoot's own test (0.25 m cells, a 0.3 m wide body with 1.8 m of head room clear of the wreck's colliders, a step of at most 0.3 m)
+        System.Func<Vector3, bool> WalkReach(Vector3 from, List<(string part, Vector3 at, bool tall)> about)
+        {
+            float xa = from.x, xb = from.x, za = from.z, zb = from.z; foreach (var c in about) { xa = Mathf.Min(xa, c.at.x); xb = Mathf.Max(xb, c.at.x); za = Mathf.Min(za, c.at.z); zb = Mathf.Max(zb, c.at.z); }
+            const float cell = 0.25f; float x0 = xa - 8f, z0 = za - 8f; int nx = Mathf.Min(400, Mathf.CeilToInt((xb - xa + 16f) / cell)), nz = Mathf.Min(400, Mathf.CeilToInt((zb - za + 16f) / cell));
+            var free = new bool[nx * nz]; var hy = new float[nx * nz]; var got = new bool[nx * nz];
+            for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
+            {
+                float x = x0 + i * cell, z = z0 + j * cell, y = StandY(x, z); hy[j * nx + i] = y; free[j * nx + i] = StandFree(x, y, z, 1.8f, out _);
+            }
+            int Near(Vector3 p) { int best = -1; float bd = 0.75f * 0.75f; int ci = Mathf.RoundToInt((p.x - x0) / cell), cj = Mathf.RoundToInt((p.z - z0) / cell); for (int j = Mathf.Max(0, cj - 3); j <= Mathf.Min(nz - 1, cj + 3); j++) for (int i = Mathf.Max(0, ci - 3); i <= Mathf.Min(nx - 1, ci + 3); i++) { if (!free[j * nx + i]) continue; float dx = x0 + i * cell - p.x, dz = z0 + j * cell - p.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = j * nx + i; } } return best; }
+            int a = Near(from); var q = new Queue<int>(); if (a >= 0) { got[a] = true; q.Enqueue(a); }
+            while (q.Count > 0)
+            {
+                int k = q.Dequeue(), ki = k % nx, kj = k / nx;
+                for (int dj = -1; dj <= 1; dj++) for (int di = -1; di <= 1; di++)
+                {
+                    if (di == 0 && dj == 0) continue; int ni = ki + di, nj = kj + dj; if (ni < 0 || nj < 0 || ni >= nx || nj >= nz) continue; int n = nj * nx + ni;
+                    if (got[n] || !free[n] || Mathf.Abs(hy[n] - hy[k]) > 0.3f) continue; if (di != 0 && dj != 0 && (!free[kj * nx + ni] || !free[nj * nx + ki])) continue;
+                    got[n] = true; q.Enqueue(n);
+                }
+            }
+            return p => { int k = Near(p); return k >= 0 && got[k]; };
         }
         public float HullFloorTiltM { get; private set; }
         public string HullFloorNote { get; private set; } = "";
@@ -1036,23 +1090,17 @@ namespace GE.Survival.CrashWatch
         // SLEEPER-FIX-1 (director 12-24: "the whole screen turned black"): in his first Play the body's warmth became NaN (the play log: 84, then NaN, 17.7 m from a fire
         // that had just gone down to embers). A NaN warmth makes the cold look's colour strength NaN and the whole picture goes black, and it never comes back.
         // Where the bad number is made is NOT found yet. Until it is: the last good warmth and health are kept here and put back the same frame, and every input is written once to the log
-        GE.Survival.FireScene.ColdBody nanBody; float okWarmth = 100f, okHealth = 100f, nanSaidT = -99f; public static int NanCaught { get; private set; }
+        GE.Survival.FireScene.ColdBody nanBody; float nanSaidT = -99f; int nanSeenWas; public static int NanCaught { get; private set; }
+        // the NaN's cure is in ColdBody (it does not take a reading that is not a number, and counts it); here only the one red log line, with every reading, so the source can be named
         void NanGuard()
         {
-            if (!nanBody) { if (Time.frameCount % 30 != 0) return; nanBody = FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); if (!nanBody) return; }
-            bool bw = float.IsNaN(nanBody.Warmth) || float.IsInfinity(nanBody.Warmth), bh = float.IsNaN(nanBody.Health) || float.IsInfinity(nanBody.Health);
-            if (!bw && !bh) { okWarmth = nanBody.Warmth; okHealth = nanBody.Health; return; }
-            NanCaught++;
-            if (Time.time - nanSaidT > 5f)
-            {
-                nanSaidT = Time.time; var pl = one != null && one.Valley != null ? one.Valley.Player : null; var w = pl ? pl.GetComponent<GE.Survival.Core.Walker>() : null; var p = pl ? pl.transform.position : nanBody.transform.position;
-                Debug.LogError($"CW NaN guard: warmth {nanBody.Warmth} health {nanBody.Health} at ({p.x:0.0}, {p.y:0.0}, {p.z:0.0}), frame {Time.frameCount}, dt {Time.deltaTime}; felt {nanBody.FeltNow}, eff {nanBody.EffNow}, heat {nanBody.HeatNow}, rate {nanBody.RateNow}, health rate {nanBody.HealthRateNow}"
-                    + (w ? $"; walker: fed {w.Env.Fed}, air {w.Env.AirC}, chill {w.Env.ChillC}, heat {w.Env.HeatC}, felt {w.Env.FeltC}, wind {w.Env.WindMs}, shelter {w.Env.Shelter}, wet {w.Wet}, speed {w.Speed}" : "; no walker on the body")
-                    + $". Put back: warmth {okWarmth:0.0}, health {okHealth:0.0} ({NanCaught} times so far)");
-            }
-            if (bw) nanBody.Warmth = okWarmth; if (bh) nanBody.Health = okHealth;
-            // the frost and the legs follow the warmth and would stay NaN: their setters are private (FireScene/ColdBody.cs is not this folder's), so they are put back by name. The proper place for all of this is one line in ColdBody itself
-            if (bw) foreach (var n in new[] { "FrostShown", "LegsShown" }) { var pi = typeof(GE.Survival.FireScene.ColdBody).GetProperty(n); if (pi != null && pi.CanWrite && pi.GetValue(nanBody) is float f && (float.IsNaN(f) || float.IsInfinity(f))) pi.SetValue(nanBody, okWarmth); }
+            if (!nanBody) { if (Time.frameCount % 30 != 0) return; nanBody = FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); if (!nanBody) return; nanSeenWas = nanBody.NanSeen; }
+            if (nanBody.NanSeen == nanSeenWas) return; NanCaught += nanBody.NanSeen - nanSeenWas; nanSeenWas = nanBody.NanSeen;
+            if (Time.time - nanSaidT < 5f) return; nanSaidT = Time.time;
+            var pl = one != null && one.Valley != null ? one.Valley.Player : null; var w = pl ? pl.GetComponent<GE.Survival.Core.Walker>() : null; var p = pl ? pl.transform.position : nanBody.transform.position;
+            Debug.LogError($"CW NaN: a cold reading was not a number and was not taken (warmth stays {nanBody.Warmth:0.0}, health {nanBody.Health:0.0}) at ({p.x:0.0}, {p.y:0.0}, {p.z:0.0}), frame {Time.frameCount}, dt {Time.deltaTime}; felt {nanBody.FeltNow}, eff {nanBody.EffNow}, heat {nanBody.HeatNow}"
+                + (w ? $"; walker: fed {w.Env.Fed}, air {w.Env.AirC}, chill {w.Env.ChillC}, heat {w.Env.HeatC}, felt {w.Env.FeltC}, wind {w.Env.WindMs}, shelter {w.Env.Shelter}, wet {w.Wet}, speed {w.Speed}" : "; no walker on the body")
+                + $" ({NanCaught} times so far)");
         }
         void LateUpdate()
         {

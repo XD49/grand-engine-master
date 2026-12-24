@@ -2,7 +2,7 @@
       he stands 12 m from sleeper B; the eye is 2417 m off, 1000 m up; a free line to it: True
   ok   no fire lit: no beat, the gaze wanders (state Wandering, beats 0)
   ok   the raid switch is on with the gaze: the beat made no machine (0 alive) and the clock stands
-  ok   the fire lit: the sleeper's first beat called the gaze (state Turning, 1 degrees to turn)
+  ok   the fire lit: the sleeper's first beat called the gaze (state Holding, 1 degrees to turn)
   ok   found 10.0 s after the first beat (Systems: about 10 s)
   ok   he stood in the open by the fire: locked, the pool 12 m wide, 0.00 m from his feet on the field's own ground; Coder 2's light is set there (strength 1.00, the view drawn times 0.55)
   ok   found started the raid clock: wave 1 (2 machines) came 0.0 s after found; wave 2 in 19 s
@@ -13,6 +13,6 @@
   ok   the wave after the flash really came late: wave 3 was 1.0 s off at the flash and came 11.0 s after it (the 10 s hold); he is still found (Lost)
   ok   free: the raid clock stopped (the living machines stay)
   ok   lit again: the next beat called it; the fire out 1.5 s into the hold: the call is taken back and he is never found
-  ok   free, then found again by the same sleeper: the clock runs again from wave 3 (not from wave 1); wave 4 was 18.0 s off at found and came 18.3 s after it, 8 machines
+  ok   free, then found again by the same sleeper: the clock runs again from wave 3 (not from wave 1); wave 4 was 18.0 s off at found and came 18.0 s after it, 8 machines
       beats 6: called 3, did nothing 3, silent 0, taken back 1; machines alive 18 (the raid clock sent them; a beat itself makes none)
 RESULT cw26 the siege field: PASS

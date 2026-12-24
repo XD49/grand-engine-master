@@ -1,0 +1,15 @@
+##### sl_SleeperWorldGate.log: every line with 'Exception', counted
+      2 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System.Exception&)
+      2 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEngine.Material,UnityEngine.Texture,UnityEngine.UIElements.UIR.ShaderInfoAllocator,System.Nullable`1<UnityEngine.Rect>,UnityEngine.Rect,single,bool,UnityEngine.UIElements.TextureSlotCo
+##### cw30_1_1.log: every line with 'Exception', counted
+      6 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System.Exception&)
+      6 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEngine.Material,UnityEngine.Texture,UnityEngine.UIElements.UIR.ShaderInfoAllocator,System.Nullable`1<UnityEngine.Rect>,UnityEngine.Rect,single,bool,UnityEngine.UIElements.TextureSlotCo
+##### sl_Sleeper.log: every line with 'Exception', counted
+      4 UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,System.Exception&)
+      4 UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEngine.Material,UnityEngine.Texture,UnityEngine.UIElements.UIR.ShaderInfoAllocator,System.Nullable`1<UnityEngine.Rect>,UnityEngine.Rect,single,bool,UnityEngine.UIElements.TextureSlotCo
+##### cw31_1.log: the rocks' lines
+CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 275 allowed, 31 groups laid (73 rocks); refused: near the start 29, over 25 degrees 501, bare field 195, not seen by the Watcher 56, cover within 45 m 80, near water 68, something stands there 1 (last: snag 21 m); the rule took 3191 ms, all of it 3241 ms
+CRASHWATCH cover rocks: a group of 3 taken away 2 s after the lay: dead tree stands on its spot (it came after the rocks); the group stood 410 m from the wake spot; 70 rocks stand
+CRASHWATCH cover rocks: LD-ROCK-1 within 500 m: 1600 spots tried, 275 allowed, 30 groups laid (70 rocks); refused: near the start 29, over 25 degrees 501, bare field 195, not seen by the Watcher 56, cover within 45 m 80, near water 68, something stands there 2 (last: dead tree); the rule took 3129 ms, all of it 3163 ms
+##### cw30_1_1.log: the forced clock
+CWPROBE   FORCED: the clock set from 20:00 to 12:00 by the gate: at night he freezes on the way (run with -cwNight to see it); the first night at the crash is not part of this gate

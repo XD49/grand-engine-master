@@ -882,7 +882,7 @@ namespace GE.Survival.Dig2
         GUIStyle st, hi, big;
         void OnGUI()
         {
-            if (!Ready || HideHud) return;
+            if (!Ready || HideHud || !GE.Survival.Core.OldHud.Tests) return;
             if (st == null)
             {
                 st = new GUIStyle(GUI.skin.label) { fontSize = 15 }; st.normal.textColor = new Color(0.1f, 0.1f, 0.12f);

@@ -163,6 +163,8 @@ namespace GE.Survival.Swarm
             if (!rig) return; if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15 };
             if (Tune) Sliders();
             if (Overlay) Marks();
+            // HUD-1 step 2: a test line, not the player's: with H, or with the sliders or the marks up
+            if (GE.Survival.Core.OldHud.Off && !GE.Survival.Core.OldHud.Help && !Tune && !Overlay) return;
             string l = $"Alt+1 clump   Alt+2 line   Alt+3 wave   Alt+4 breaker   Alt+T siege sliders   Alt+0 clear      alive {rig.Alive}   killed {rig.Kills}";
             if (life) l += $"   bites {life.Bites}   drags {life.Drags}   scrap {life.ScrapsTaken}";
             GUI.color = new Color(1f, 1f, 1f, 0.75f); GUI.Label(new Rect(16f, Screen.height - 34f, Screen.width - 32f, 26f), l, st); GUI.color = Color.white;

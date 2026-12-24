@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-24 17:07:05Z" end-time="2026-12-24 17:07:05Z" duration="0.180672">
+  <test-suite type="TestSuite" id="1000" name="Grand Engine (graybox)" fullname="Grand Engine (graybox)" runstate="Runnable" testcasecount="605" result="Failed" site="Child" start-time="2026-12-24 17:07:05Z" end-time="2026-12-24 17:07:05Z" duration="0.180672" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1295" name="GE.Survival.Fire.Tests.dll" fullname="D:/Game Dev/Dopamine Factory/.claude/worktrees/coder3-crash-watcher-460f05/GrandEngine/Library/ScriptAssemblies/GE.Survival.Fire.Tests.dll" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-12-24 17:07:05Z" end-time="2026-12-24 17:07:05Z" duration="0.160217" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="27812" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1296" name="GE" fullname="GE" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-12-24 17:07:05Z" end-time="2026-12-24 17:07:05Z" duration="0.158640" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1297" name="Survival" fullname="GE.Survival" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-12-24 17:07:05Z" end-time="2026-12-24 17:07:05Z" duration="0.155987" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1298" name="Fire" fullname="GE.Survival.Fire" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-12-24 17:07:05Z" end-time="2026-12-24 17:07:05Z" duration="0.148039" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="1299" name="Tests" fullname="GE.Survival.Fire.Tests" runstate="Runnable" testcasecount="79" result="Failed" site="Child" start-time="2026-12-24 17:07:05Z" end-time="2026-12-24 17:07:05Z" duration="0.147314" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1234" name="ForestStandTests" fullname="GE.Survival.Fire.Tests.ForestStandTests" classname="GE.Survival.Fire.Tests.ForestStandTests" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2026-12-24 17:07:05Z" end-time="2026-12-24 17:07:05Z" duration="0.144501" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1239" name="CostOfABurningStand" fullname="GE.Survival.Fire.Tests.ForestStandTests.CostOfABurningStand" methodname="CostOfABurningStand" classname="GE.Survival.Fire.Tests.ForestStandTests" runstate="Runnable" seed="504746931" result="Failed" start-time="2026-12-24 17:07:05Z" end-time="2026-12-24 17:07:05Z" duration="0.126331" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  100 of 100 burning: 0.206 ms a tick; 1000 trees, 171 burning: 0.545 ms a tick
+  Expected: less than 0.20000000000000001d
+  But was:  0.20624833333333337d
+]]></message>
+                    <stack-trace><![CDATA[at GE.Survival.Fire.Tests.ForestStandTests.CostOfABurningStand () [0x00222] in D:\Game Dev\Dopamine Factory\.claude\worktrees\coder3-crash-watcher-460f05\GrandEngine\Assets\_Survival\Fire\Tests\ForestStandTests.cs:102
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[FOREST cost: 100 of 100 burning: 0.206 ms a tick; 1000 trees, 171 burning: 0.545 ms a tick
+Saving results to: C:/Users/User/AppData/LocalLow/DefaultCompany/Grand Engine (graybox)\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
