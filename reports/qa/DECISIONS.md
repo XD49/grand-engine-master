@@ -5,10 +5,20 @@ The source file wins over this list. File names are without `.md`.
 Not covered: decisions from before 9 Dec about the old factory and Engine game, unless they still apply.
 I read the newest files in full. For older files I read the description and the lines marked decided, so an older decision can be missing.
 
+## 25 December
+
+| Decision | Source |
+|---|---|
+| Spare magazines live in the pack and stack, with no fixed cap: "as many as the stack can take". How many he carries is his own trade. Replaces 6 or 12. Magazines per slot is open; 5 is the Lead's stand-in. | magazines-in-the-pack, park-12-12-early (add 156) |
+| One proper combined world: "we should have one proper combine world. I expect more proper than this. UI is still not correct." The Lead's reading: no debug text in a build he plays, and the approved UI gets built. | one-proper-world, park-12-12-early (add 153) |
+| The regroup order is agreed ("I agree to all 1/2/3/4"): the order of work, a try of swarm piling, the Knocker as the first sleeper. The Lead put the piling behind a switch, off. | park-12-12-early (add 153, 154), REGROUP-12-25 |
+
 ## 24 December
 
 | Decision | Source |
 |---|---|
+| The sleeper loop is played: "I played it. and I think it was fun". | sleeper-play-1-12-24, park-12-12-early (add 149) |
+| One spreadsheet runs the balance, and the game loads it: "a way to load the sheet into the game, not putting in by hand one by one". How is open, it waits for his yes on SYS-SHEET-PLAN-1. | one-balance-spreadsheet |
 | The three near sleepers lie at least 30° apart, seen from the crash. Seeds 8, 9 and 35 stay below it. Seeds 8 and 35 are marked "not for a first play", because the first sleeper has little wood. The Lead's decisions. | park-12-12-early (add 135, 137, 139) |
 | The first sleeper raid gets the ammo box of the 20 Dec raid: "Yes, ammo box at the sleeper". Behind a live switch. The five cases at the crash stay. Replaces "ammo stays" for the first play. | first-raid-verdict-12-20, park-12-12-early (add 128) |
 | Only interesting things count for the 60 to 70%: made by people, or one-off nature. "Normal scattered rocks and trees shouldnt count in this." How many things that needs is being counted (LD-BEAT-4). | beat-rule-and-terrain-v2-12-14, on LD-BEAT-3 |
