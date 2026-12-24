@@ -1,3 +1,27 @@
+# Check: SND-PULSE-2, the closed last-beat rule and the ringing
+
+**PASS WITH NOTES.** All ten notes of my last check are on the page. The rule now ends in a blast in every case I calculated. The notes below are lines for the Coder, not faults in the sounds.
+
+Checked at `5485e22c2`, which is newer than the `5981af06a` I was sent. I read the page against `SwarmSleeper.cs` and `Sfx.cs` on `survival/sleeper-1` at `5db476ec6`, and measured the new file and its clip. I ran no Unity. Newest park note: add 213.
+
+1. **Silencing the world must not be done with `Sfx.Master`.** The page's own players must follow `Sfx.Master`, so turning it down would also silence the ringing and the beats. The game has no audio mixer. The page does not warn about this.
+2. **Two sounds do not go through `Sfx`, so they are easy to miss.** They are the wall breaker's whine (`SwarmBreaker.cs:116`) and his gasps when his health falls (`ColdBody.cs:244`). The page does not say if the gasps go silent.
+3. **If the blast is called off in its last 0.12 s, the world has already gone silent.** The page brings back the rise and the energy, but does not name the wind, steps and fire.
+4. **"The ice can then hold for 5 to 7 s" is too narrow.** In my cases it was 3.5 to 6.6 s.
+5. **"At most 2.5 % was missing" is for Sound's cases.** Mine reached 3.2 %. The rule still works the same.
+
+**Holds up:**
+- My own calculation of the new rule, 400 random fires that weaken, stop, go out and are lit again: the blast came 400 times, 3.5 to 4.7 s after the last beat. The page gives the same numbers.
+- The take waits for the blast, the beats no longer need the fire once the thaw is done, and both gates are named.
+- The code has the stun at 2 s and the quiet at 10 s, as the page says. The page marks the stun as unanswered.
+- Ringing: 12.6 s, starts and ends at zero, at -31 dB until 8 s and gone at 12.5 s. Its main tone is near 4850 Hz. With the blast the sum peaks at 0.996.
+- The clip `blast_ringing_world_back` has the same ringing level, and the world comes back in it.
+- P5, P6, the 40 m limit and the beats during the ringing are marked as not heard by him.
+
+**Not proved:** the rule and the silence in the game, and the sounds together with guns and machines. His words are from Sound's page and message; I did not see them myself.
+
+## Older check
+
 # Check: SND-PULSE-2, energy loop, breath in, and the blast as the last beat
 
 **SEND BACK, one section only: "The last beat is the blast".** The rhythm it gives is right, but four cases are missing. The two new sounds pass.
