@@ -44,7 +44,7 @@ namespace GE.Survival.Loop.Grid
         public void Feet(float down, float leg) { FootM = down; LegM = leg; if (stump) stump.transform.localPosition = new Vector3(0f, 0.12f - LegM, 0f); ShapeFeet(); }
         void ShapeFeet()
         {
-            if (FootM <= 0.001f) return; bool live = Stage < 3;
+            if (FootM <= 0.001f) return; bool live = Stage < 3; ShapeToe();
             for (int i = 0; i < 5; i++)
             {
                 bool on = Stair ? i == 4 : i == 4 ? HasPole : nbNow[i];
@@ -54,6 +54,16 @@ namespace GE.Survival.Loop.Grid
                 var size = Stair ? new Vector3(0.96f, FootM, 0.96f) : i == 4 ? new Vector3(Pole, FootM, Pole) : D4[i].x != 0 ? new Vector3(0.5f, FootM, Arm) : new Vector3(Arm, FootM, 0.5f);
                 feet[i].gameObject.SetActive(on && live); feet[i].localPosition = colFeet[i].center = d + Vector3.down * (FootM * 0.5f); feet[i].localScale = colFeet[i].size = size; colFeet[i].enabled = live && on;
             }
+        }
+        // a stair on real land: he sinks into the loose snow, so its first step is higher for him than he can step. Its ramp goes on down
+        // under the snow, from the first nose to the firm ground (not in Bounds: machines and the build rules do not see it)
+        BoxCollider colToe; const float ToeDeg = 40f;
+        void ShapeToe()
+        {
+            if (!Stair) return; if (!colToe) { var g = new GameObject("col toe"); g.transform.SetParent(transform, false); colToe = g.AddComponent<BoxCollider>(); }
+            float rise = PoleH / Mathf.Max(1, Steps), len = (rise + FootM + 0.3f) / Mathf.Sin(ToeDeg * Mathf.Deg2Rad), thick = 0.06f; var d = new Vector3(D4[Face].x, 0f, D4[Face].y);
+            var rot = Quaternion.LookRotation(d) * Quaternion.Euler(-ToeDeg, 0f, 0f); colToe.enabled = Stage < 3; colToe.transform.localRotation = rot;
+            colToe.transform.localPosition = d * -0.5f + Vector3.up * rise - rot * Vector3.forward * (len * 0.5f) - rot * Vector3.up * (thick * 0.5f); colToe.size = new Vector3(0.96f, thick, len);
         }
         public bool Blocking => Stage < 3;
         public bool Solid { get { if (colPole && colPole.enabled) return true; foreach (var c in colArms) if (c && c.enabled) return true; return false; } }

@@ -103,7 +103,7 @@ namespace GE.Survival.Loop.Grid
         [Tooltip("Land: a wall, floor post or stair goes on a cell whose 5 heights lie within this, m (0.7 = about 27 degrees)")] public float landSpreadM = 0.7f;
         [Tooltip("Land: a piece takes the height of the standing piece beside it (level tops) while its bottom is at most this far over the snow, m; beyond it steps down to its own ground")] public float legM = 1.2f;
         [Tooltip("Land: ... and while the snow stands at most this far up its foot, m; beyond it steps up")] public float buryM = 0.25f;
-        [Tooltip("Land: a stair joins its neighbour's height only when its first step is at most this far over the snow, m")] public float stairLegM = 0.15f;
+        [Tooltip("Land: a stair's bottom stands at most this far over the lowest snow at its edges, m, so he can walk onto its first step (0.25 m; he steps 0.3). Its top may then end this much under the floor")] public float stairLegM = 0.04f;
         public int FeetDeepened; // read-out (gates)
         bool stocked; float stonesDueT; System.Func<string> hintPrev, hintMine;
         public int StockedStones, StockedSticks, LooseStonesLaid, LooseSticksLaid; public Vector3 LooseAt;
@@ -266,6 +266,7 @@ namespace GE.Survival.Loop.Grid
             foreach (var o in new[] { new Vector2(-0.5f, -0.5f), new Vector2(0.5f, -0.5f), new Vector2(-0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero }) { var p = CellWorld(s, k + o); lo = Mathf.Min(lo, FirmG(p.x, p.z)); }
             return lo;
         }
+        float EdgeLow(Slab s, Vector2Int k) { float lo = float.MaxValue; foreach (var d in GridWall.D4) { var p = CellWorld(s, k + (Vector2)d * 0.5f); lo = Mathf.Min(lo, Land(s, p.x, p.z)); } return lo; }
         void SetFeet(GridWall w)
         {
             if (!onLand || w.Level != 0) return; var p = w.transform.position; float d = p.y - (FirmLow(w.S, w.K) - 0.05f); float snow = p.y - Land(w.S, p.x, p.z);
@@ -318,8 +319,9 @@ namespace GE.Survival.Loop.Grid
             float gy; if (s.Cells.TryGetValue(k, out var c)) gy = c.At.y; else { var m = CellWorld(s, k); gy = G(m.x, m.z); }
             if (onLand)
             {   // level tops: the height of the standing column beside it, while its bottom stays near the snow (the nearest one, if they differ)
-                float best = float.MaxValue, by = 0f, leg = stair ? stairLegM : legM;
-                foreach (var d in GridWall.D4) { var q = PieceAt(s, k + d, 0); if (!q || (q.Stair && !stair)) continue; float y = q.transform.position.y, off = y - gy; if (off > leg || off < -buryM || Mathf.Abs(off) >= best) continue; best = Mathf.Abs(off); by = y; }
+                float best = float.MaxValue, by = 0f;
+                foreach (var d in GridWall.D4) { var q = PieceAt(s, k + d, 0); if (!q || (q.Stair && !stair)) continue; float y = q.transform.position.y, off = y - gy; if (off > legM || off < -buryM || Mathf.Abs(off) >= best) continue; best = Mathf.Abs(off); by = y; }
+                if (stair) { float y = Mathf.Min(best < float.MaxValue ? by : gy - 0.03f, EdgeLow(s, k) + stairLegM); return y + lv * GridWall.LevelH; }
                 if (best < float.MaxValue) return by + lv * GridWall.LevelH;
             }
             return gy - 0.03f + lv * GridWall.LevelH;
