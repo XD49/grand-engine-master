@@ -1,4 +1,26 @@
-# Check: SYS-COAL-1 version 3, the night clock
+# Check: SYS-COAL-1 version 4, the bed at +4 again
+
+**PASS WITH NOTES.** The clock is right and every number on the page came out the same.
+
+Checked at `408a36f96`: the page, the sheet and `sums.py`, run again. I ran no Unity.
+
+1. **The flight suit of SYS-WRECK-2 takes away most of what coal gives.** Neither page says so. Closed hut, 7-minute logs, one missed feeding:
+
+| | No coal | Coal bed +4 |
+|---|---|---|
+| Made clothes, +6 (the page) | 45 health lost | Warmth 20, no health lost |
+| **Flight suit, +9** | **Warmth 9, no health lost** | Warmth 51, no health lost |
+
+   So once he has the suit, one missed feeding costs no health with or without coal. With 6.5-minute logs it costs 39 without coal, and none with it. The director is asked about both pages, so he should know this.
+2. **With coal and 6.5-minute logs he still loses 18 health.** The page gives only the death without coal.
+
+Holds up: 45 health lost without coal, none with it. No wood at all: dead after 3.4 and 4.6 minutes. Dead after 9.3 minutes with 6.5-minute logs. The page now says that the +8 came from the slow clock.
+
+Not proved: the bed's heat, the 5 lumps, and a hut with wind. The page says so.
+
+---
+
+## Older check: SYS-COAL-1 version 3, the night clock
 
 **SEND BACK, for one number that both questions lean on.** The new cold file runs the night too slowly. At the game's own speed, one missed feeding does not kill him.
 

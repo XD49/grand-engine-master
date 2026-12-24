@@ -1,4 +1,42 @@
-# Check: SYS-WRECK-2 version 3, two days to the wing and the wreck
+# Check: SYS-WRECK-2 version 4, the suit at the last gate
+
+**SEND BACK, for one statement to the director.** The page says his rule "a fire alone freezes him" is weak. The game's own runs say it holds. The new plan's other numbers are right.
+
+Checked at `408a36f96`: the page, the sheet and `cold.py`, run again. I also read the four open-fire runs in the game's logs (`origin/survival/one-1`, `reports/world/crash-watcher/`). I ran no Unity.
+
+1. **He dies at an open fire in all four runs of the game** (page lines 106 and 113, and the sheet's row "A fire, but no wreck").
+   - `facts10open_seed1`: dead at 02:30. `facts11open_seed1`, `2` and `3`: dead at 02:14, 01:26 and 01:51.
+   - He wore no clothes there. The page's crash column has made clothes, which no open-fire run has tested.
+2. **The sums use the best open fire of the four runs, +21.** The wind also eats the fire, and the sums leave that out.
+   - In 6 m/s of wind the newer runs show +18, +9 and +16 on average. All four together give +17.
+   - The change is small and the result is not. Always at the fire, one whole night:
+
+| Heat of the open fire in the gale | Crash, clothes | Seed 1, suit | Seed 2, suit | Seed 3, suit |
+|---|---|---|---|---|
+| +21, as on the page | 89 health | 79 | Dead 7.7 min | 51 |
+| +18 | Dead 7.9 min | Dead 7.8 | Dead 6.7 | Dead 7.5 |
+| +17, the mean of the logs | Dead 7.4 min | Dead 7.3 | Dead 6.4 | Dead 7.1 |
+
+   (All rows have +31 in the calm hours, as in the logs. The page has +21 there too, so its 77 and 50 are 79 and 51 here.)
+
+   - So the row and the bullet should say: he dies in the game's runs without clothes, and with clothes in sums that use the logs' mean heat.
+3. **1.3 m/s already ends the trip, not only 1.4** (con 5). At 1.3 he dies after 10.3, 11.7 and 18.0 minutes on seeds 1, 2 and 3. That is a tenth more wind than today. `cold.py` prints it. The page leaves it out.
+4. **The suit also reaches SYS-COAL-1,** and neither page says so. See that check.
+
+Holds up:
+- The clock is right now: 50 seconds an hour, a night of 10 minutes.
+- The way: 86 and 74 warmth at the wreck. 8% slower costs 16 health on seed 1, 12% kills him. Seed 3 forgives 20%. Seed 2 fails.
+- The turn at the gate or the wing, the way home on day two, and +14 for the last walk.
+- As he arrives with no fire: 2.5 and 3.2 minutes. Two minutes without fire cost 52 health on seed 1.
+- The scout decision now stands in its full words.
+
+For the Lead: does a scout's call at an old wreck bring a full raid or a few machines? Still open.
+
+Not proved: any of the walk in the game, load and deep snow, the shelter of half a roof and a blanket, the wing seen from the gate.
+
+---
+
+## Older check: SYS-WRECK-2 version 3, two days to the wing and the wreck
 
 **SEND BACK, for the night table and for how thin the plan is.** The new plan stands on its own times. The page does not say how little it takes to break it.
 
