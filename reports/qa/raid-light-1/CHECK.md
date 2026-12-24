@@ -1,3 +1,22 @@
+# Check: RAID-LIGHT-1, the raid clock and the slow walk (Coder 2)
+
+**PASS WITH NOTES.** Both traces are right. The raid clock has one more effect, which looks like a real bug.
+
+Checked at `d8aa806d0` (`survival/raidlight-1`), read against the code there and the saved trip logs. I ran no Unity. Newest park note: add 202.
+
+1. **A second sleeper stays without a raid while the first one's clock is on (read from code, not run).** The clock is on as long as the Watcher has him (`Found`). In that time `GazeRig.Call` refuses every new call (`GazeRig.cs:75`). So if he lights another sleeper's fire, its beats call nobody. The Watcher's raid also stops a beat from making machines itself (`SwarmSleeper.cs`, `Pulse`). He could thaw that core with no wave coming.
+2. **"About 50 s out of sight" needs him to get out of sight first.** In the open the light stays locked on him and wanted rises by 0.4 a second. In both trips home after clearing it was still on him at the last lines, 250 to 260 s after he left. So walking home does not end the raid.
+
+**Holds up, the clock:** after the last wave `RaidClock.Update` returns and stays on. Only "free", his death, the raid switch or a test reset ends it. The core's last blast only blinds the Watcher; it does not free him. The logs show "raid on wave 9, alive 0" all the way home. The patrol steps aside for it (`CrashWatchSleepers.RaidBusy`), and the raid's leftovers do not leave (`SwarmLeave.cs:30`).
+
+**Holds up, the slow walk:** with health on, the walk share comes from health alone: 0.7 under 60, down to 0.53 with a stumble, 0.3 under 25 (`FireScene/ColdBody.cs:136-137`). It is not the cold and not a bug. The page is corrected.
+
+**For the Lead:** Coder 2's question stands: does a won raid end the clock, and does the Watcher then let him go? Note 1 is one more reason to settle it.
+
+**Not proved:** note 1 needs one short run with two sleepers.
+
+## Older check
+
 # Check: RAID-LIGHT-1, the speed line (Coder 2)
 
 **PASS.** Checked at `d32cea520` (`survival/raidlight-1`), one line changed. The page now calls 2.0 to 2.35 m/s the machines' set speed without snow, says that their real speed was not measured, and no longer says that this is why they catch him.
