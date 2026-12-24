@@ -94,6 +94,8 @@ video{width:100%;max-height:70vh;border-radius:8px;background:#000}
 .item p{margin:0}
 .item .pick{font-size:14px;color:var(--muted)}
 .yn{display:flex;gap:8px}
+.inote{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--sunk);color:var(--ink);font:400 14px/1.3 var(--body);padding:8px 10px;min-height:40px}
+.inote:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .yn button{flex:1 1 0;max-width:160px;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:none}
 .yn button[aria-pressed="true"]{font-weight:700;box-shadow:inset 0 0 0 1px currentColor}
 .yn button,.opt{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-size:14px;font-weight:500;min-height:40px}
@@ -255,7 +257,9 @@ function needModelViewer(){
   sc.src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js";
   document.head.appendChild(sc);
 }
-function draft(id){return S.drafts[id]||(S.drafts[id]={note:"",opt:"",items:{}});}
+function draft(id){var d=S.drafts[id]||(S.drafts[id]={note:"",opt:"",items:{},inotes:{}});if(!d.inotes)d.inotes={};return d;}
+function inotesOf(c,d){return arr(c.items).map(function(_,ix){return str(d.inotes[ix]).trim();});}
+function verdictOf(c,d){return arr(c.items).some(function(_,ix){return d.items[ix]==="no";})?"revise":"approve";}
 
 /* ---------- decisions ---------- */
 function sortedCards(){
@@ -380,20 +384,24 @@ function cardEl(c){
     }
     var items=arr(c.items);
     if(items.length){
-      kids.push(h("p",{class:"label",text:"Each question · Yes takes the pick shown"}));
+      kids.push(h("p",{class:"label",text:"Each point · Approve takes the pick shown"}));
       kids.push(h("div",{class:"items"},items.map(function(it,ix){
         var cur=d.items[ix]||"yes";
         var by,bn;
         function set(v){return function(){d.items[ix]=v;snap();
           by.setAttribute("aria-pressed",v==="yes"?"true":"false");
           bn.setAttribute("aria-pressed",v==="no"?"true":"false");};}
-        by=h("button",{class:"y",type:"button","aria-pressed":cur==="yes"?"true":"false",on:{click:set("yes")},text:"Yes"});
-        bn=h("button",{class:"n",type:"button","aria-pressed":cur==="no"?"true":"false",on:{click:set("no")},text:"No"});
+        by=h("button",{class:"y",type:"button","aria-pressed":cur==="yes"?"true":"false",on:{click:set("yes")},text:"Approve"});
+        bn=h("button",{class:"n",type:"button","aria-pressed":cur==="no"?"true":"false",on:{click:set("no")},text:"Revise"});
+        var pin=h("input",{class:"inote",type:"text",autocomplete:"off",placeholder:"Note for this point","aria-label":"Note for point "+(ix+1)});
+        pin.value=d.inotes[ix]||"";
+        pin.addEventListener("input",function(){d.inotes[ix]=pin.value;snap();});
+        pin.addEventListener("blur",function(){if(S.pending){setTimeout(function(){if(S.pending){S.pending=false;render();}},400);}});
         var ki=tk();
         return h("div",{class:tcls(ki,"item"),"data-tts":ki},[
           h("p",{text:(ix+1)+". "+str(it.q)}),
           it.pick?h("p",{class:"pick",text:full?str(it.pick):firstSentence(str(it.pick))}):null,
-          h("div",{class:"yn"},[by,bn])
+          h("div",{class:"yn"},[by,bn]),pin
         ]);
       })));
     }
@@ -412,7 +420,8 @@ function cardEl(c){
     var lines=[h("p",null,[h("b",{text:STATUS_LABEL[st]}),document.createTextNode(an.at?" · "+ago(an.at):"")])];
     if(an.optionLabel)lines.push(h("p",{text:"Picked: "+str(an.optionLabel)}));
     var no=arr(an.items).map(function(v,ix){return v==="no"?ix+1:0;}).filter(Boolean);
-    if(arr(c.items).length)lines.push(h("p",{text:no.length?"No to question "+no.join(", ")+". Yes to the rest.":"Yes to every question."}));
+    if(arr(c.items).length)lines.push(h("p",{text:no.length?"Revise point "+no.join(", ")+". The rest approved.":"Every point approved."}));
+    arr(an.itemNotes).forEach(function(t,ix){if(str(t).trim())lines.push(h("p",{text:"Point "+(ix+1)+": "+str(t)}));});
     if(an.note)lines.push(h("p",{text:"Note: "+str(an.note)}));
     kids.push(h("div",{class:"answer"},lines));
     if(!open)kids.push(h("button",{class:"link",text:"Change this answer",on:{click:function(){d.editing=true;render();}}}));
@@ -423,7 +432,8 @@ function cardEl(c){
 
 function answer(c,a,done){
   var d=draft(c.id),note=(d.note||"").trim();
-  if(a[0]==="revise"&&!note){toast("Write a note first, so the department knows what to change.");var t=document.getElementById("note-"+c.id);if(t)t.focus();return;}
+  var pn=inotesOf(c,d),anyPn=pn.some(Boolean);
+  if(a[0]==="revise"&&!note&&!anyPn){toast("Write a note first, so the department knows what to change.");var t=document.getElementById("note-"+c.id);if(t)t.focus();return;}
   if(!S.db){toast("Not connected, so nothing was saved. Reload the page and try again.");return;}
   var ans={action:a[0],note:note,at:Date.now()};
   var opts=optsOf(c);
@@ -433,6 +443,7 @@ function answer(c,a,done){
     if(pick){ans.option=str(pick.id);ans.optionLabel=str(pick.label);}
   }
   if(arr(c.items).length)ans.items=arr(c.items).map(function(_,ix){return d.items[ix]==="no"?"no":"yes";});
+  if(anyPn)ans.itemNotes=pn;
   S.db.doc("cards/"+c.id).update({status:a[1],answer:ans}).then(function(){
     delete S.drafts[c.id];snap();toast(a[2]+" saved: "+str(c.title));if(done)done();
   }).catch(function(e){toast("Could not save. "+(e&&e.message?e.message:"Try again."));});
@@ -519,7 +530,7 @@ var T=(function(){
 /* ---------- shell ---------- */
 function render(){
   var f=document.activeElement;
-  if(f&&f.tagName==="TEXTAREA"&&view.contains(f)){S.pending=true;return;}
+  if(f&&(f.tagName==="TEXTAREA"||f.tagName==="INPUT")&&view.contains(f)){S.pending=true;return;}
   var y=window.scrollY;
   view.replaceChildren(S.tab==="studio"?renderStudio():renderDecisions());
   ["decisions","studio"].forEach(function(t){document.getElementById("tab-"+t).setAttribute("aria-selected",S.tab===t?"true":"false");});
@@ -656,8 +667,10 @@ var W=(function(){
       return out;
     }
     if(st.kind==="opt"){var o=["Pick one."];optsOf(c).forEach(function(x,i){o.push((i+1)+". "+str(x.label)+".");});return o;}
-    if(st.kind==="item"){var it=items[st.i];return ["Question "+(st.i+1)+" of "+items.length+". "+str(it.q),it.pick?"My pick: "+str(it.pick)+".":"","Yes takes my pick. Yes, or no?"];}
-    return ["Approve, revise, hold, or discard?"];
+    if(st.kind==="item"){var it=items[st.i];return ["Point "+(st.i+1)+" of "+items.length+". "+str(it.q),it.pick?"My pick: "+str(it.pick)+".":"","Approve, or revise? You can add a note."];}
+    var d=draft(c.id),nn=items.filter(function(_,i){return d.items[i]==="no";}).length;
+    if(!items.length)return ["Approve, revise, hold, or discard?"];
+    return [nn?(nn+(nn===1?" point":" points")+" to revise, "+(items.length-nn)+" approved. Press Enter to send it back for those points."):"Every point approved. Press Enter to approve the card."];
   }
   function speakStep(){var c=card();if(!c)return;say(words(c,steps(c)[w.step]));}
   function recap(c){
@@ -665,7 +678,7 @@ var W=(function(){
     if(o)bits.push("Picked: "+str(o.label)+".");
     var items=arr(c.items);
     if(items.length){var no=items.map(function(_,i){return d.items[i]==="no"?i+1:0;}).filter(Boolean);
-      bits.push(no.length?"No to question "+no.join(", ")+". Yes to the rest.":"Yes to every question.");}
+      bits.push(no.length?"Revise point "+no.join(", ")+". The rest approved.":"Every point approved.");}
     return bits.join(" ");
   }
   function go(d){
@@ -690,7 +703,7 @@ var W=(function(){
     var a=ACTIONS.filter(function(x){return x[0]===action;})[0];if(!a)return;
     var d=draft(c.id);
     if(note!=null&&note!=="")d.note=note;
-    if(action==="revise"&&!(d.note||"").trim()){
+    if(action==="revise"&&!(d.note||"").trim()&&!inotesOf(c,d).some(Boolean)){
       say(["Tell me what to change. Type it, then press Enter."]);
       var t=document.getElementById("wtype");if(t){t.value="revise: ";t.focus();}
       return;
@@ -702,7 +715,9 @@ var W=(function(){
   }
   function typed(v){
     var m=/^\s*(approved?|ok|okay|yes|revise|hold|discard)\b[\s:,.\-]*([\s\S]*)$/i.exec(v||"");
-    if(!m){toast("Type approve, revise, hold or discard. A note can follow it.");return;}
+    if(!m){var c0=card();if(!c0)return;var t0=str(v).trim();
+      if(!t0&&!arr(c0.items).length){toast("Type approve, revise, hold or discard. A note can follow it.");return;}
+      send(t0&&!arr(c0.items).length?"revise":verdictOf(c0,draft(c0.id)),t0);return;}
     var k=m[1].toLowerCase();if(/^(approved|ok|okay|yes)$/.test(k))k="approve";
     send(k,m[2].trim());
   }
@@ -739,17 +754,34 @@ var W=(function(){
       })));
     }else if(st.kind==="item"){
       var it=arr(c.items)[st.i];
-      kids.push(h("p",{class:"label",text:"Question "+(st.i+1)+" of "+arr(c.items).length}));
+      kids.push(h("p",{class:"label",text:"Point "+(st.i+1)+" of "+arr(c.items).length}));
       kids.push(h("p",{class:"big",text:str(it.q)}));
       if(it.pick)kids.push(h("p",{class:"pick",text:"My pick: "+str(it.pick)}));
+      var nb=h("input",{class:"wtype",id:"wnote",type:"text",autocomplete:"off",placeholder:"Note for this point. Enter alone sends it as Revise.","aria-label":"Note for this point"});
+      nb.value=d.inotes[st.i]||"";
+      var setPt=function(v,txt){d.items[st.i]=v;d.inotes[st.i]=str(txt).trim();snap();go(1);};
+      nb.addEventListener("input",function(){d.inotes[st.i]=nb.value;snap();});
+      nb.addEventListener("keydown",function(e){
+        e.stopPropagation();
+        if(e.key==="Escape"){nb.blur();return;}
+        if(e.key!=="Enter")return;e.preventDefault();
+        var m=/^\s*(yes|y|approved?|ok|okay|no|n|revise)\b[\s:,.\-]*([\s\S]*)$/i.exec(nb.value);
+        if(m)setPt(/^(no|n|revise)$/i.test(m[1])?"no":"yes",m[2]);
+        else if(nb.value.trim())setPt("no",nb.value);
+        else toast("Press Approve or Revise, or type a note first.");
+      });
+      kids.push(nb);
       kids.push(h("div",{class:"wbtns"},[
-        h("button",{class:"y",on:{click:function(){d.items[st.i]="yes";snap();go(1);}}},[document.createTextNode("Yes"),h("kbd",{text:"Y"})]),
-        h("button",{class:"n",on:{click:function(){d.items[st.i]="no";snap();go(1);}}},[document.createTextNode("No"),h("kbd",{text:"N"})])]));
+        h("button",{class:"y",on:{click:function(){setPt("yes",nb.value);}}},[document.createTextNode("Approve"),h("kbd",{text:"Y"})]),
+        h("button",{class:"n",on:{click:function(){setPt("no",nb.value);}}},[document.createTextNode("Revise"),h("kbd",{text:"N"})])]));
+      kids.push(h("p",{class:"sub",text:"Press T to type a note. A note can go with Approve too."}));
     }else{
       var r=recap(c);if(r)kids.push(h("p",{class:"pick",text:r}));
-      kids.push(h("p",{class:"big",text:"Approve, revise, hold or discard?"}));
-      var ta=h("input",{class:"wtype",id:"wtype",type:"text",autocomplete:"off",placeholder:"Type approve, revise, hold or discard. A note can follow, then Enter.","aria-label":"Your answer"});
-      ta.value=d.note?("revise: "+d.note):"";
+      var hasPts=arr(c.items).length>0,dv=verdictOf(c,d);
+      inotesOf(c,d).forEach(function(t,ix){if(t)kids.push(h("p",{class:"pick",text:"Point "+(ix+1)+": "+t}));});
+      kids.push(h("p",{class:"big",text:hasPts?(dv==="revise"?"Send it back for the points marked Revise?":"Approve the card?"):"Approve, revise, hold or discard?"}));
+      var ta=h("input",{class:"wtype",id:"wtype",type:"text",autocomplete:"off",placeholder:hasPts?"Enter sends it. A note for the whole card can go here first.":"Type approve, revise, hold or discard. A note can follow, then Enter.","aria-label":"Your answer"});
+      ta.value=d.note||"";
       ta.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();typed(ta.value);}e.stopPropagation();if(e.key==="Escape")ta.blur();});
       kids.push(ta);
       kids.push(h("div",{class:"acts"},ACTIONS.map(function(a){
@@ -791,7 +823,7 @@ var W=(function(){
     el.replaceChildren(h("div",{class:"wgate"},[
       h("h2",{text:ids.length+(ids.length===1?" card waits for you":" cards wait for you")}),
       h("ol",null,ids.map(function(id){var c=S.cards[id];return h("li",{text:(str(c.dept)?str(c.dept)+": ":"")+str(c.title)});})),
-      h("p",{class:"sub",text:"I read each card aloud and wait for your answer. Space is Next, Y and N answer a question, and you can type approve, revise, hold or discard. Keep this page open and new cards are read to you as they arrive."}),
+      h("p",{class:"sub",text:"I read each card aloud and wait at every point. Space is Next, Y approves a point, N sends it back, T types a note for it. Keep this page open and new cards are read to you as they arrive."}),
       b,
       h("button",{class:"link",on:{click:function(){close(true);}},text:"Open the full board instead"})]));
     try{b.focus();}catch(e){}
@@ -818,6 +850,7 @@ var W=(function(){
     else if(k==="r"||k==="R"){e.preventDefault();speakStep();}
     else if(st.kind==="intro"&&(k===" "||k==="Enter"||k==="ArrowRight")){e.preventDefault();go(1);}
     else if(st.kind==="item"&&/^[yn]$/i.test(k)){e.preventDefault();d.items[st.i]=/y/i.test(k)?"yes":"no";snap();go(1);}
+    else if(st.kind==="item"&&/^t$/i.test(k)){e.preventDefault();var nb=document.getElementById("wnote");if(nb)nb.focus();}
     else if(st.kind==="opt"&&/^[1-9]$/.test(k)){e.preventDefault();var o=optsOf(c)[+k-1];if(o){d.opt=str(o.id);snap();go(1);}}
   });
   ["pointerdown","keydown"].forEach(function(ev){window.addEventListener(ev,function(){w.touched=true;},true);});

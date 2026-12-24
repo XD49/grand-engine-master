@@ -226,3 +226,4 @@
 - [Radar + charger answers 12-25](radar-and-charger-answers-12-25.md) — radar stays pixelated, upgrades = range + data, full-screen map walkable; charger core at the back; cliff path rule; clothes = coat + 3 cloth
 - [Sound: cinematic and big](sound-cinematic-big.md) — 25 Dec: all sound cinematic, huge scale (Dune as reference), not clean synth or literal; raid sounds redone whole
 - [Notify when a decision is needed](notify-when-decision-needed.md) — 25 Dec: PushNotification when cards/questions/builds wait on him; one per batch, never for progress
+- [Board answers 12-25 night](board-answers-12-25-night.md) — pulse A locked, siren higher+distant, no thaw sound; map = full window, no walking, no pause; mini radar top right; Mantle mouth closed; one number per machine
