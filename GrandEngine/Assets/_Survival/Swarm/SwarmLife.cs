@@ -270,7 +270,7 @@ namespace GE.Survival.Swarm
             var S = settings; var site = rig.Target; RoleCount[0] = RoleCount[1] = RoleCount[2] = 0; var all = BreakCells.All;
             for (int k = 0; k < rig.Count; k++)
             {
-                if (!rig.IsAlive(k)) continue; int r = RoleOf(k); rig.HasRunTo[k] = 0;
+                if (!rig.IsAlive(k) || rig.Leaving[k]) continue; int r = RoleOf(k); rig.HasRunTo[k] = 0; // one that leaves: SwarmLeave says where
                 if (rig.Doing[k] != SwarmRig.Mode.Run || Holds(k)) continue;
                 if (r == 1)
                 {
@@ -415,7 +415,7 @@ namespace GE.Survival.Swarm
                 if (taken.Count < S.dragsMax && burning.Count > 0)
                     for (int k = 0; k < rig.Count; k++)
                     {
-                        if (!rig.IsAlive(k) || RoleOf(k) != 0 || rig.Doing[k] != SwarmRig.Mode.Run || now < restT[k] || rig.Downed(k)) continue;
+                        if (!rig.IsAlive(k) || rig.Leaving[k] || RoleOf(k) != 0 || rig.Doing[k] != SwarmRig.Mode.Run || now < restT[k] || rig.Downed(k)) continue;
                         WoodPiece best = null; float bd = S.fireNoticeM * S.fireNoticeM;
                         foreach (var p in burning) { float d = (End(p, rig.Pos[k]) - rig.Pos[k]).sqrMagnitude; if (d < bd) { bd = d; best = p; } }
                         if (best == null) continue;

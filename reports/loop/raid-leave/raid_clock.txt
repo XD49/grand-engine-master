@@ -1,0 +1,50 @@
+SWARMB ok: RC0: the clock is there once a sleeper has armed
+SWARMB ok: RC1: the switch is off by default
+RAIDCLOCK not started: the switch (SwarmSleeper.WatcherRaid) is off
+SWARMB ok: RC1: switch off: a beat made a wave of 10, 2 beat event(s) for 2 beats, raised before the wave True, fire lit True; Begin refused True
+SWARMB ok: RC2: switch on: 6 beats in 50 s at thaw 0.85, 0 machines, 0 breakers
+RAIDCLOCK begins at Sleeper B (open), wave 1 next in 0.0 s
+RAIDCLOCK wave 1 of 9: 2 of 2 machines, alive 2
+RAIDCLOCK wave 2 of 9: 3 of 3 machines, alive 5
+RAIDCLOCK wave 3 of 9: 5 of 5 machines, alive 10
+RAIDCLOCK wave 4 of 9: 8 of 8 machines, alive 18
+RAIDCLOCK ends after wave 4: 18 sent
+SWARMB RC5: free for 20 s: wave still 4, alive 18 -> 18, killed 0
+RAIDCLOCK begins at Sleeper B (open), wave 5 next in 12.0 s
+RAIDCLOCK wave 5 of 9: 10 of 10 machines, alive 28
+RAIDCLOCK wave 6 of 9: 12 of 12 machines, alive 40
+RAIDCLOCK wave 7 of 9: 0 of 13 machines, alive 40
+RAIDCLOCK wave 8 of 9: 15 of 15 machines and a wall breaker, alive 15
+RAIDCLOCK wave 9 of 9: 16 of 16 machines, alive 31
+SWARMB ok: RC3: the fire out from the start: 9 waves of 9 came, the worst 0.03 s off the table; at 0,22,52,70,105,116,126,133,138 s
+SWARMB ok: RC3: sizes 2,3,5,8,10,12,0,15,16 (room for 2,3,5,8,10,12,0,15,16); most alive 40 of 40; 1 wave(s) met the limit
+SWARMB ok: RC3: one breaker, with wave 8: 1 sent, 1 there
+SWARMB ok: RC4: the last blast told 1 time(s); the raid waited 10 s (in the times above); beats with the fire out 0
+SWARMB ok: RC5: End: no new wave, nobody taken away; Begin again went on with wave 5
+SWARMB ok: RC5: after the table: next wave -1 (-1 = none)
+SWARMB RC: swarm code worst 10.5 ms, whole frame worst 46 ms
+RAIDCLOCK begins at Sleeper A (bank), wave 1 next in 0.0 s
+RAIDCLOCK wave 1 of 9: 2 of 2 machines, alive 2
+RAIDCLOCK wave 2 of 9: 3 of 3 machines, alive 5
+SWARMB ok: RC10: a flash holds the clock 5 s (a shorter one on top adds nothing): wave 2 came 27.0 s after wave 1 (22 + 5); next wave read 23.9 s, 19.4 s after 4.5 s
+RAIDCLOCK begins at Sleeper B (open), wave 10 next in -1.0 s
+RAIDCLOCK begins at Sleeper A (bank), wave 3 next in 20.0 s
+RAIDCLOCK wave 3 of 9: 5 of 5 machines, alive 10
+SWARMB ok: RC11: two sleepers: B again: wave 9 of 9, none new (9); A again went on after wave 2, then sent wave 3
+RAIDCLOCK ends after wave 3: 5 sent
+SWARMB ok: RC6: core carried 9 s: beats 0, the swarm led to him False, escaped False, breakers' home at the fire True
+SWARMB ok: RC6: core dropped 9 s: beats 0, the swarm's target is 32 m from it
+SWARMB ok: RC7: switched off with the core on the snow: beats 1, the swarm's target 0.0 m from it
+SWARMB ok: RC7: carried with the switch off: the swarm led to him True
+RAIDCLOCK begins at Sleeper B (open), wave 1 next in 0.0 s
+SWARMB ok: RC11: B frozen again starts over: wave 0
+RAIDCLOCK ends after wave 0: 0 sent
+RAIDCLOCK begins at (-18.07, 0.33, -3.75), wave 1 next in 0.0 s
+RAIDCLOCK wave 1 of 9: 2 of 2 machines, alive 2
+SWARMB ok: RC8: with no sleeper: wave 1 after 0.09 s, 2 machines 49-49 m from the place, led to him True
+RAIDCLOCK ends after wave 1: 2 sent
+SWARMB ok: RC8: the switch off stops the clock
+SWARMB ok: RC9: a crowd: 40 of 40 stood, the farthest 5.9 m from the middle, gone after Clear: 0 left
+SWARMB RC9: mean frame 15.5 ms with none, 15.9 ms with 40; the swarm's code 0.12 -> 0.58 ms
+SWARMB ok: X: no exception while it played: 0, of them from the swarm's code 0
+SWARMB DONE: all ok
