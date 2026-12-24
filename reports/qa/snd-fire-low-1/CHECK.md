@@ -1,4 +1,22 @@
-# Check: SND-FIRE-LOW-1, a dying fire he can hear
+# Check: SND-FIRE-LOW-1 version 2, a dying fire he can hear
+
+**PASS.** All four notes are in, and the new rule holds together.
+
+Checked at `b31852a96`, against SYS-COAL-2 and `LoopSfx.cs` and `LoopFeedback.cs` on `survival/sleeper-1`. The two loops did not change. I did not listen.
+
+- **The dying loop ends with the last flame.** The rule uses fire state 2, as in the code. Then `FireEmbers` plays, then silence, then `FireDies`.
+- **One rule for wood, coal and both:** the last 30% after he last laid something on, at most 10 minutes. The table follows from it: 2.1, 1.8, 0.9, 10 and 10 minutes.
+- **The count needs two changes, and the page names both:** it must run past 07:00, and also when the words are not on screen.
+
+**Only a guess, and the page says so:** the 30%.
+
+**Not proved:** how it sounds, and anything in the game. With logs it cannot be tested yet, because a log still burns about 50 minutes in the code.
+
+---
+
+## Older check
+
+### Check: SND-FIRE-LOW-1, a dying fire he can hear
 
 **SEND BACK, for the wiring only.** The two loops are as measured. But as written, a dead fire can go on sounding, and wood in the open sounds dying from the start.
 

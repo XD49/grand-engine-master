@@ -1,4 +1,14 @@
-# Check: SND-THAW-STEPS-1, the ice comes off in four steps
+# Check: SND-THAW-STEPS-1, corrected
+
+**PASS.** My three notes are in, at `b31852a96`. Step 3 is now the loudest by its volume: 0.8, 0.85 and 1.0. The old crack goes in both places, lines 397 and 415. I read the changes only. The files did not change.
+
+**Not proved:** how it sounds, and anything in the game.
+
+---
+
+## Older check
+
+### Check: SND-THAW-STEPS-1, the ice comes off in four steps
 
 **PASS WITH NOTES.** The four moments fit Art's four ice models, and none of the clips is a crack.
 

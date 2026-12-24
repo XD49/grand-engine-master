@@ -1,4 +1,30 @@
-# Check: LD-WRECK-SEEN-1, how he finds the small wreck
+# Check: LD-WRECK-SEEN-1 version 2, how he finds the small wreck
+
+**SEND BACK.** The counts are right, but the pick goes against two answers of 24 December, and the page names neither.
+
+Checked at `be1b9d1ad`: the page, `three_ways.png`, `maps.png`'s data and `wreck_places.json`. I counted the 40 worlds again from the file. I did not run the land.
+
+1. **The footprints are a trail made for one place.** The director sent this card back with the beat rule: something to explore in sight "Around 60%-70% of the time is okay" (`beat-rule-and-terrain-v2-12-14`). The Lead reads it as "No special trail is built for a single place". That reading is the Lead's, not the director's words. The page does not mention the answer, the 60 to 70%, or that the card came back. The smoke and the torn pieces fall under the same reading.
+2. **The new place turns the approved two-day trip into a one-day trip on most seeds.** The director approved "two-day trip, wreck unmarked" (`board-answers-12-24-afternoon`). With today's place he gets home before dark in one go on 14 seeds. With the new place it is 27. The page gives both numbers, but not that this changes an approved trip.
+3. **Weak point 1 and question 2 are out of date.** They ask Art for a snow foot 0.6 m deep. Art has built the deeper foot for the 1 m ground, humps of 0.71 to 0.96 m (ART-WRECK-FOOT-1).
+4. **The torn suit is still not on the page.** If SYS-CLOTHES-CRAFT-1 is approved, he goes home from the pilot first. Then the walk from the crash counts, and the new place is farther from it: 8.0 minutes against 6.3 in the middle of 40 seeds. It is a proposal, not a decision.
+5. **"27 of 40" is 26.** With 150 m of prints the wreck comes into sight on 26 seeds. Seed 20 needs 151 m. So 14 seeds need more, not 13.
+6. **The middle walks are rounded up a little.** The file gives 5.05 and 8.65 minutes from the pilot. The page says 5.1 and 9.0. From the crash it gives 8.0 and 6.3. The page says 8.1 and 6.4.
+
+**Holds up:**
+- Seen from the pilot at once on nine seeds, before two.
+- The wreck comes into sight after 132, 0 and 136 m, on ways of 445, 241 and 430 m.
+- All 40 new places lie 80 to 107 m up.
+- `three_ways.png` says "Not the game" and "True size on a 1080-line screen". It shows no trees and no snowfall, and says so.
+- On seed 3 the torn pieces are specks in the picture, as the page says.
+
+**Not proved:** the fog, "he notices it", and that prints stay open in snow and wind. The page says so.
+
+---
+
+## Older check
+
+### Check: LD-WRECK-SEEN-1, how he finds the small wreck
 
 **PASS WITH NOTES, but the director has already sent the card back.** The counts agree with the data file. His beat rule now decides the way to find it.
 
