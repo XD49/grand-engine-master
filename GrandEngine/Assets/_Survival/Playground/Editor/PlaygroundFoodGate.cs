@@ -211,7 +211,10 @@ namespace GE.Survival.Playground.EditorTools
             float u = Screen.height / 1080f;
             var pack = E.Pack.View.PlateRect;
             Say(E.Pack.Open && E.Hud.ListHigh == 176f && room.height == 176f && room.x == 40f && Mathf.Abs(room.y * u - pack.y) < 1f && room.xMax * u <= pack.x, $"the pack open: two states listed left of it, level with it, {room}: '{E.Hud.Line(FoodHud.Tile.FedHot)}'");
-            foreach (var (shape, wide, least) in new[] { ("16:9", 565f, 20f), ("16:10", 469f, 15f) })
+            // the room left of the pack follows from the pack's own width, by the same sum as the game's
+            float Room(float screen) => Mathf.Clamp(screen * 0.5f - pack.width / u * 0.5f - 12f - 40f, 0f, 565f);
+            Say(Mathf.Abs(Room(Screen.width / u) - room.width) < 1f, $"this window's room by that sum: {Room(Screen.width / u):0} (the game's {room.width:0})");
+            foreach (var (shape, wide, least) in new[] { ("16:9", Room(1920f), 20f), ("16:10", Room(1728f), 15f), ("this window", room.width, 8f) })
                 foreach (FoodHud.Tile tile in System.Enum.GetValues(typeof(FoodHud.Tile)))
                 {
                     float px = E.Hud.LinePx(tile, wide, 1f), end = FoodHud.ListTextX + E.Hud.TextWide(E.Hud.Line(tile), px, 1f);
