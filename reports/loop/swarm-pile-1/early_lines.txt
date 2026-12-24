@@ -1,0 +1,23 @@
+# A machine through a standing wall without a pile: the early runs, 24 Dec, before the bench was final
+## bench run 2
+SWARMB NOT: wall ON, him inside a wall that holds, 2.0 m, 40 machines, 25 s for 2 m (so 25.0 s): first press 2.9 s, first one over/up 16.3 s (13.5 s after the press), over from a pile 0, most over/up at once 1, first bite 17.5 s, bites 2; swarm code 0.44 ms a frame (worst 5.08), frame 10.8 ms (p95 14.4); on the ground, they can walk to him
+SWARMB NOT: wall OFF, the same: first press never, first one over/up 18.8 s, over from a pile 0, most over/up at once 1, first bite 20.1 s, bites 2; swarm code 0.47 ms a frame (worst 7.68), frame 10.7 ms (p95 14.6)
+## bench run 3
+SWARMB ok: wall ON, him inside a wall that holds, 1.0 m thick, 2.0 m, 40 machines, 25 s for 2 m (so 25.0 s): first press 3.0 s, first one over/up 31.8 s (28.8 s after the press), over from a pile 5, most over/up at once 4, first bite 32.3 s, bites 9; swarm code 0.57 ms a frame (worst 8.90), frame 14.7 ms (p95 22.5); on the ground, they can walk to him
+SWARMB NOT: wall OFF, the same: first press never, first one over/up never, over from a pile 0, most over/up at once 1, first bite 35.9 s, bites 1; swarm code 0.52 ms a frame (worst 4.66), frame 12.1 ms (p95 17.9); NOT by a pile or a gap: 1 inside from 35.1 s
+## bench run 4
+SWARMB ok: wall ON, him inside a wall that holds, 1.0 m thick, 2.0 m, 40 machines, 25 s for 2 m (so 25.0 s): first press 2.9 s, first one over/up 30.8 s (27.9 s after the press), over from a pile 5, most over/up at once 5, first bite 31.5 s, bites 12; swarm code 0.54 ms a frame (worst 5.14), frame 12.0 ms (p95 15.9); on the ground, they can walk to him
+SWARMB   LEAK t 19.7 body 6: (4.03,-0.02,-2.04) > (4.03,-0.02,-2.00) > (4.03,-0.02,-2.02) > (4.42,-0.02,-2.83) > (4.24,-0.02,-2.71) > (4.05,-0.02,-2.60) > (4.03,-0.02,-2.47) > (4.03,-0.02,-2.35) > (4.03,-0.02,-2.24) > (4.03,-0.02,-2.14) > (4.03,-0.02,-2.03) > (4.03,-0.02,-2.32) > (4.03,-0.02,-2.21) > (4.03,-0.02,-2.10) > (4.03,-0.02,-2.00) > (4.03,-0.02,-2.20) > (4.03,-0.02,-2.10) > (4.03,-0.01,-1.97) > (4.03,-0.02,-2.08) > (4.03,-0.02,-2.02) last climb never
+SWARMB NOT: wall OFF, the same: first press never, first one over/up never, over from a pile 0, most over/up at once 1, first bite 20.4 s, bites 4; swarm code 0.55 ms a frame (worst 4.35), frame 12.3 ms (p95 16.4); NOT by a pile or a gap: 1 inside from 19.7 s
+
+# LifeGate, the red D3, 25 Dec: the long frames during that charge
+SWARMB D3: wall cells down before it: 40 (mended)
+SWARM-SPIKE 175 ms frame 33224 t 640.1: swarm rig 0.07 ms (flow slice 0.85), life 0.12 ms, alive 0, gc0 +0, calls 8, refills 18, bites 297
+SWARM-SPIKE 264 ms frame 33298 t 641.2: swarm rig 0.09 ms (flow slice 0.85), life 0.13 ms, alive 0, gc0 +0, calls 8, refills 18, bites 297
+SWARM-SPIKE 392 ms frame 33299 t 641.6: swarm rig 0.09 ms (flow slice 0.85), life 0.18 ms, alive 0, gc0 +0, calls 8, refills 18, bites 297
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+SWARM-SPIKE 468 ms frame 33592 t 645.4: swarm rig 0.07 ms (flow slice 0.85), life 0.13 ms, alive 0, gc0 +0, calls 8, refills 18, bites 297
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+BREAKER hit the player: -45, thrown 4 m, down 1.8 s
+SWARMB NOT: D3: him behind the wall row: the breaker smashed 0 cell (wall cells broken by the charge -1), stopped at z 0.0 (wall at -16.0), him not hit False; still False
