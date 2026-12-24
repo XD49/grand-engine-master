@@ -18,3 +18,5 @@ Checked at `db69f44b0`: the page, the picture, both data files, the script and t
 - It fits the director's words: many sleepers, never at the same place, not easy to find. The page leaves "how many and how often" open, as it is.
 
 **Not proved:** the places in the game itself, the walking minutes, ice crossings, rocks, and machines that walk 1 km. The page says so.
+
+**Second look (24 December, 9e4ec0d41):** all four notes are on the page, and the numbers are right. Beyond 1,000 m none fits in one day, as the page now says. Nothing is left open from this check.
