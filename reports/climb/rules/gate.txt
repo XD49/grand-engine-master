@@ -1,0 +1,39 @@
+-- plain ground: nothing may change
+0 packed: frames that took the new way 0 of 420; the two walks apart by 0.0 cm and 0.0 degrees at most; the highest 0.3 m
+20 packed: frames that took the new way 0 of 420; the two walks apart by 0.0 cm and 0.0 degrees at most; the highest 1.6 m
+35 deep 45: frames that took the new way 0 of 420; the two walks apart by 69.0 cm and 17.5 degrees at most; the highest 0.5 m
+40 rock: frames that took the new way 0 of 420; the two walks apart by 0.0 cm and 0.0 degrees at most; the highest 1.5 m
+45 packed: frames that took the new way 0 of 420; the two walks apart by 0.0 cm and 0.0 degrees at most; the highest 1.1 m
+45 rock: frames that took the new way 0 of 420; the two walks apart by 0.0 cm and 0.0 degrees at most; the highest 1.7 m
+55 packed: frames that took the new way 0 of 420; the two walks apart by 0.0 cm and 0.0 degrees at most; the highest 0.4 m
+20 ice: frames that took the new way 0 of 420; the two walks apart by 0.0 cm and 0.0 degrees at most; the highest 0.3 m
+36 scree: frames that took the new way 0 of 420; the two walks apart by 0.0 cm and 0.0 degrees at most; the highest 0.9 m
+-- a level floor laid over a slope
+floor, the fix: 3.1 m in 1.5 s, the rules read up to 0 degrees, held or sliding 0 frames
+floor, without it (test only): 0.3 m in 1.5 s, the rules read up to 43 degrees, held or sliding 0 frames
+-- the rock's notch (the Lead's case)
+notch A, the fix, from 5.2 m behind: stops at 5.7 m behind, 17.9 m up; the rules read 3 there; at most 7 degrees, refused 0 frames
+      under him Cliff_Hand_A3 0.04 m under his feet, 7 deg; the land 17.87 m under his feet; ahead 0.1 m: Cliff_Hand_A3 0.43 m off, 91 deg, 0.3 m: Cliff_Hand_A3 0.43 m off, 91 deg, 0.6 m: Cliff_Hand_A3 0.42 m off, 91 deg, 1.0 m: Cliff_Hand_A3 0.41 m off, 91 deg, 1.5 m: Cliff_Hand_A3 0.40 m off, 91 deg
+      NOT the rules: see what is ahead of him (an upright wall is climbed with Space)
+notch A, the fix, from 7.5 m behind: OUT; at most 26 degrees, refused 0 frames
+notch A, the fix, from 8.5 m behind: OUT; at most 26 degrees, refused 0 frames
+notch A, the fix, from 9.5 m behind: OUT; at most 26 degrees, refused 0 frames
+notch A, the fix, from 11.0 m behind: OUT; at most 26 degrees, refused 0 frames
+notch A, without it, from 5.2 m behind: stops at 5.7 m behind, 17.9 m up; the rules read 0 there; at most 0 degrees, refused 0 frames
+notch A, without it, from 7.5 m behind: stops at 7.0 m behind, 20.2 m up; the rules read 0 there, SLIDING; at most 81 degrees, refused 227 frames
+notch A, without it, from 8.5 m behind: stops at 7.3 m behind, 20.2 m up; the rules read 0 there, SLIDING; at most 86 degrees, refused 219 frames
+notch A, without it, from 9.5 m behind: OUT; at most 26 degrees, refused 0 frames
+notch A, without it, from 11.0 m behind: OUT; at most 26 degrees, refused 0 frames
+notch B, the fix, from 5.2 m behind: stops at 6.2 m behind, 18.4 m up; the rules read 4 there; at most 6 degrees, refused 0 frames
+      under him Cliff_Hand_B3 0.06 m under his feet, 17 deg; the land 18.44 m under his feet; ahead 0.1 m: Cliff_Hand_B3 0.39 m off, 90 deg, 0.3 m: Cliff_Hand_B3 0.39 m off, 90 deg, 0.6 m: Cliff_Hand_B3 0.39 m off, 90 deg, 1.0 m: Cliff_Hand_B3 0.39 m off, 90 deg, 1.5 m: Cliff_Hand_B3 0.39 m off, 90 deg
+      NOT the rules: see what is ahead of him (an upright wall is climbed with Space)
+notch B, the fix, from 7.5 m behind: OUT; at most 26 degrees, refused 0 frames
+notch B, the fix, from 8.5 m behind: OUT; at most 26 degrees, refused 0 frames
+notch B, the fix, from 9.5 m behind: OUT; at most 26 degrees, refused 0 frames
+notch B, the fix, from 11.0 m behind: OUT; at most 26 degrees, refused 0 frames
+notch B, without it, from 5.2 m behind: stops at 6.2 m behind, 18.4 m up; the rules read 0 there; at most 0 degrees, refused 0 frames
+notch B, without it, from 7.5 m behind: stops at 7.0 m behind, 20.1 m up; the rules read 0 there, SLIDING; at most 81 degrees, refused 227 frames
+notch B, without it, from 8.5 m behind: stops at 7.2 m behind, 20.2 m up; the rules read 0 there, SLIDING; at most 86 degrees, refused 219 frames
+notch B, without it, from 9.5 m behind: OUT; at most 26 degrees, refused 0 frames
+notch B, without it, from 11.0 m behind: OUT; at most 26 degrees, refused 0 frames
+
