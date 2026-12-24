@@ -54,3 +54,7 @@ Only the places file changed. Gate passed again on seeds 1 to 3. The numbers abo
 - By sum over 12 headings: 34% to 76%, mean 57% (before 15% to 74%, mean 45%). The weakest sides are 120 deg (34%) and 300 deg (36%).
 - Frame cost still inside the noise: none 14.9 ms, all 155 standing 16.6 ms.
 - Still not checked: the raid ground; whether land or fog hides a thing; whether K17 to K20 show from 150 m in day fog, which the Level Designer's count assumes. At 45 m by day the tall one is washed but clear (`beat_3_day_tall.png`).
+
+## The gate's own lines
+
+`reports/beat/BEAT-PLACE-1_gate_lines.txt` (run b4, 12-24 19:17, the second places file). Seed 2 and 3 have no walk and no count by sum in the gate: both run on seed 1 only.
