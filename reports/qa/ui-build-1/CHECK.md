@@ -1,0 +1,33 @@
+# Check: UI-BUILD-1, the approved HUD in the sleeper world
+
+**PASS WITH NOTES.** The HUD matches the approved drawings. Notes 1 to 4 should be settled before it goes into the play branch.
+
+Checked at `1374e4882` on `survival/hud-sleeper-1`: the page, all 18 stills in `reports/hud1/sleeper/`, the gate files, and the code against `923aeb373`. I ran no Unity.
+
+1. **It brings FIRE-STATUS-1 with it, and that job is still sent back.** The branch contains `956fc5fa8`.
+   - No fire that said "Lasts the night" has been left alone until dawn.
+   - Its count is 14% off, and the limit is 10%.
+   - The page does not say this. Merging the HUD puts those words in the play build.
+2. **The frost hides life and warmth when the cold hurts.** You name it. In `3_cold_hurting.png` the life bar and the empty warmth bar are almost the same grey. The amber bar was approved to show the cold (24 Dec, `ui-ammo-and-stamina-picks`), and here it cannot be read. Over or under the frost is the director's choice.
+3. **The ` key does not bring the test panels back in the sleeper world.** The page says it does (lines 25 and 37). In the code the ` key opens panels only in the playground and some benches. In this world **H** does it (`WorldHud.cs` 110, `OldHud.cs` 15), together with the old help text. So one press of H puts the debug text back on his screen. Decision, add 153, as the Lead reads it: no debug text in a build he plays.
+4. **The Watcher's test keys still work, now with nothing on the screen about them** (`CrashWatchPanel.cs` 34 to 38). A comma moves him to another spot, a semicolon to the crash site, a full stop opens the sliders. The keys are older than this job.
+5. **Approved parts that no sleeper still shows:** the stamina glass, a chosen slot, the red signs except cold, the build cost, the hold bar while he searches or takes a core, and the reload strip. Say on the page that they were not seen in this world.
+6. **The pack has no drawing beside it.** `8_pack.png` stands alone, although the pack is approved (DECISIONS, 24 Dec).
+7. **Three forced stills say it only in the text file.** `6`, `7` and `8_pack` have no labelled copy at all. The unlabelled `1` to `5b` and `7b` lie next to their labelled ones. Rule: anything forced is written on the still.
+8. **Weak point 5 says "the fire that is nearest". The code takes the fire he looks at** (`LastLookedAt`, smallest angle within 4.5 m). The code follows the decision, the page does not.
+9. **Two gate results have no file for this build.** `SleeperWorldGate` has no log in the commit. `HudGate.Top` writes sixteen pictures, but those in `reports/hud1/top/` are from `e050abeda`, before the thicker wanted line.
+10. **The pack clicks passed in Survival_Loop without the sleeper's switches.** In the sleeper world itself only opening the pack was tested. "Not in the sleeper world" (line 36) is a conclusion, not a test.
+
+Holds up:
+- One canvas in every still, 0 errors, and no old text, bar or panel on any of them.
+- The wanted line is 8 px. I measured it by day and at night.
+- Ring, halo, signs at the top, ten slots on the bottom edge, gun at the far right, amber bar under the red one: as approved.
+- The merge into `923aeb373` has no conflict. I tried it without changing anything.
+- The fire words are the two approved sentences, with no feed key.
+- The weak points stand first and are honest.
+
+For the Lead:
+- **The fire words:** merge the HUD with them switched off (`FireLastSettings.on`), or wait for Coder 5's owed runs?
+- **For the director:** frost over or under the HUD? It has been open since HUD-1.
+
+Not proved: the Watcher's and crash's button tests after their panels were changed, and the siege, build, grid and gun scenes. The page says so. The frame time was last measured in HUD-1, not in this world.
