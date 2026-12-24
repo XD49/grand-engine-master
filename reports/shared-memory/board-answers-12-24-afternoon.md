@@ -25,3 +25,4 @@ metadata:
 - Wind curve (as today to 20 m, +0.05 m/s per metre to 50 m, then flat): approved; the small wreck may move up to 80-110 m. His note: "Agree all. The progression should still consider crafting too. So not all cloths are given but many some are crafts".
 - Wood + gun: keep 10 pieces, the fire warns. Gun: "We will have separate gun design talk later. Just have him have a pistol first is okay. We can change the pistol spec later".
 - Owed to him: a separate gun design talk (after the sleeper verdict unless he raises it).
+- Third read (about 16:00): first trip up APPROVED (two-day trip, wreck unmarked); mast foot APPROVED; wreck-finding card SENT BACK with the beat rule and the 60-70 % number, see [[beat-rule-and-terrain-v2-12-14]].
