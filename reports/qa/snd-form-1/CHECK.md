@@ -1,3 +1,32 @@
+# Check: SND-FORM-1 version 2, one sound, one clip, one picture
+
+**PASS WITH NOTES.** All eight faults of version 1 are repaired. The first card, `raid_01` to `raid_07`, has no fault left that I can see.
+
+Checked at `3554329ac`, with the clips on this PC (written 24 Dec 22:46 to 22:47). I looked at one frame of 58 clips: every sound's new or only clip, except the 19 vehicle clips, and the first four old raid clips. I measured all 76. I cannot hear them. Newest park note: add 164.
+
+## Notes, none on the first card
+
+1. **One line on the page is not true for every clip.** It says each clip tells when the HUD is not in his world yet. Three do not: `state_01a` and `wind_03` show the new dial, and `state_02a` shows it dim behind the frost. All three are on hold.
+2. **`state_03b` is already repaired.** The Sound Designer's message says the note is missing. The clip has it: "The HUD and the words on the fire are not in your world yet."
+3. **The picture column on the page is behind the clips.** For `raid_03`, `raid_04` and `state_03b` it says only "test still from the game".
+4. **`raid_09` and `raid_15` still share one picture.** The page says so. Both are marked as stand-ins.
+5. **The burning sound was made for burning clothes.** The page says so and holds it back.
+
+## Holds up
+
+- `raid_02`: ice in the picture, and the line now fits the sound's own rule (from a quarter of the thaw to the end). `raid_03` and `raid_04`: first half and last half.
+- `state_01a` and `01b`: the lines now fit when the sign comes and goes in `WorldHud.cs`.
+- 18 stand-ins are marked, in the page's table and in its list. 15 Blender pictures.
+- The test's own text is gone from the raid, state and wind pictures. The playground's signs remain on "too heavy", marked as playground.
+- 76 files, the same names as the page, 3 to 8 s, 1280 x 720, H.264 and AAC, 11.1 MB.
+- The page names one first card, 7 sounds as 11 clips. The Lead has put it on the board as snd-raid-2 (park add 164).
+
+## Not proved
+
+How any clip sounds. How they play on the board or on a phone. That the sound is unchanged since version 1 is the Sound Designer's word; I did not compare. The vehicle clips were not looked at again.
+
+## Older check
+
 # Check: SND-FORM-1, one sound, one clip, one picture
 
 **SEND BACK, small.** The form is right and the counts are right. Four lines on the clips do not match the game or the sound's own rule, and some stand-in pictures are not marked.
