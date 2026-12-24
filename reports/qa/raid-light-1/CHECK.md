@@ -1,3 +1,9 @@
+# Check: RAID-LIGHT-1, the speed line (Coder 2)
+
+**PASS.** Checked at `d32cea520` (`survival/raidlight-1`), one line changed. The page now calls 2.0 to 2.35 m/s the machines' set speed without snow, says that their real speed was not measured, and no longer says that this is why they catch him.
+
+## Older check
+
 # Check: RAID-LIGHT-1, the page fixes for the equal-start pair (Coder 2)
 
 **PASS WITH NOTES.** All three notes are on the page. One new sentence compares two different kinds of speed.
