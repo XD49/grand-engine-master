@@ -72,7 +72,14 @@ I guess that he arrives at 14:00 with 80 warmth and 100 health. On the bed, usua
 **Open, for the Lead: where do the eight lie?** The Lead's order to Art says 2 loose, 4 under the bed and 4 outside. This page has all eight under the bed.
 
 - If he finds all ten, both work the same.
-- **If he misses the four outside, he has 2 and then 4, and that is not enough.** Lit at 20:00, he dies on seeds 1 and 2 on both wind sides, and on seed 3 on the worst side. On the 15 worlds he dies on 9 of 15, and on all 15 on the worst side.
+- **If he misses the four outside, he has 2 and then 4. That is not safe.** On the bed, usual / worst wind side:
+
+| The 4 lit at | Seed 1 | Seed 2 | Seed 3 | The 15 worlds |
+|---|---|---|---|---|
+| 20:00 | dead / dead | dead / dead | lives, 34 health / dead | dies on 9 / 15 |
+| 21:00 | lives, 36 health / dead | lives, 80 health / dead | lives, 100 / 21 health | dies on 0 / 12 |
+
+- So on the usual wind side he can still live, if he waits until 21:00. On the worst side mostly not.
 - **My pick: all eight inside.** Snow and dark can hide wood outside, and then a missed find kills him. The other choice keeps a small job outside. Then the four must be seen from the door.
 
 **What else tells him, for free:** by day there is no frost on his screen and no shiver. If the planned weather piece shows the felt number, it reads about 0 by day and starts to fall at 19:30.
