@@ -1,3 +1,22 @@
+# Check: UI-MAP-3 version 2, warmth as a thermal picture
+
+**PASS WITH NOTES.** One line on the picture makes the night look safer than it is.
+
+Checked at `aa5873be7`, 25 Dec 2026. I ran the page's own warmth rule.
+
+1. **The legend says "cools him slowly" for the green-blue ground.** By day that is right. At night the same colour is about -24 felt, and that empties him fast. It is drawn on `4_thermal.png`, so he will read it there. Say "the warmest of the open ground", as the page's table does.
+2. **"About 1 degree" between the blues holds only by day.** By day the open ground runs from -0.96 to -0.09 felt. At night it runs from -26.8 to -24.5, which is 2.3 degrees, and up to -19 in shelter.
+3. **The old mark for "gone in under 5 minutes" is dropped.** The page says the blues only compare. So nothing on this map now says which ground kills him. That belongs in the question to the director.
+
+Holds up:
+- Amber starts at +0.75 felt in the script, so amber does mean "warms him".
+- Dots for machines match his yes (`board-answers-12-24-night`).
+- The page says the thermal picture is a proposal and that `3_whole_screen` is still version 1.
+
+Not proved: the corrected contrast numbers. I did not measure them again.
+
+## Older check
+
 # Check: UI-MAP-3, after the corrections
 
 **PASS.** The notes are answered.
