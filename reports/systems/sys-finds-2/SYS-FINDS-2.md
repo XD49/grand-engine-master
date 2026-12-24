@@ -1,8 +1,10 @@
 # SYS-FINDS-2: the wood and the gun in the small wreck
 
-Systems, 24 Dec 2026, version 6. **Approved by the director today, as the Lead reported it: 10 pieces of wood in the small wreck, then we play it. And a worn light gun there as the prize of the first trip up, if a coder confirms that gun exists in that world.**
+Systems, 24 Dec 2026, version 7. **Approved by the director today, as the Lead reported it: 10 pieces of wood in the small wreck, then we play it. And a worn light gun there as the prize of the first trip up, if a coder confirms that gun exists in that world.**
 
 Version 6 counts again on version 2 of LD-TRIP-UP-1, with its finer ground. The wrecks stand higher now, and all 40 seeds have one. The fire's words are approved too, so one question is gone. **Counted, not played. Nothing is built.**
+
+Version 7 answers the Checker's notes: a blizzard night (section 2a), the clash with the easy fire (section 3a), and how long one piece burns (section 6).
 
 ![sheet](SYS-FINDS-2_sheet.png)
 
@@ -16,12 +18,13 @@ Version 6 counts again on version 2 of LD-TRIP-UP-1, with its finer ground. The 
 ## Weak points first
 
 1. **Every night here is counted with wood fed one piece after another.** My earlier versions did not say so clearly. Wood that lies together burns together. By a rough count, eight pieces thrown on together at 20:00 are gone before midnight, and he is dead by about 02:00, on all three seeds. More wood does not cure that.
-2. **So he is busy at night.** Eight pieces mean a new one about every 75 seconds. He cannot sleep through.
+2. **So he is busy at night.** Eight pieces mean a new one about every 75 seconds. He cannot sleep through. **That goes against a decision of 12 December: keeping the fire up must not be the hard part.** Section 3a has a way out.
 3. **The words may be missed or not believed.** Then seeds 1 and 3 kill him in the first wreck he ever reaches.
-4. **There is less room for a mistake than on the old trips.** On seed 3, 105 m up, four pieces before dusk leave him 1 health on the worst wind side.
-5. **The light gun is weaker than the rifle he already has.** As it is, it is a poor prize.
-6. **The crash world does not allow it today.** The code there switches every other gun back to the rifle. I only read the code.
-7. **"Light gun" is not one of the six decided gun types.** I take it to mean the pistol.
+4. **A blizzard night kills him there, however much wood he has.** Section 2a.
+5. **There is less room for a mistake than on the old trips.** On seed 3, 105 m up, four pieces before dusk leave him 1 health on the worst wind side.
+6. **The light gun is weaker than the rifle he already has.** As it is, it is a poor prize.
+7. **The crash world does not allow it today.** The code there switches every other gun back to the rifle. I only read the code.
+8. **"Light gun" is not one of the six decided gun types.** I take it to mean the pistol.
 
 ## 1. Which ways of burning ten pieces carry him to morning
 
@@ -78,6 +81,16 @@ When it turns from "Will not last the night" to "Lasts the night if you feed it"
 - **The second match and the second kindling lie in the bundle.** Without them there is no second fire.
 - **Untied, it must give single pieces.** If the bundle goes on the fire as one thing, it burns as one.
 
+## 2a. If a blizzard comes tonight
+
+The fire counts tonight's wind, as the director wants. I took the blizzard of SYS-COAL-2, all night long.
+
+- **The words turn much later.** With 8 pieces on seed 1 it is 22:58 / 01:04, not 18:38 / 20:41. So at dusk they say "Will not last the night".
+- **More wood does not save him.** Two now and the rest at 20:00, with 10 to 20 pieces: he dies on all 40 seeds, while the fire still burns. On seed 1 at 01:23 / 21:04.
+- **So the right answer is to go home, or not to climb that day.** The words can warn him only when he is already there, at the fireplace.
+- **It does not touch the first play.** The crash world has the same ordinary night every time. But if changing weather comes, no blizzard should fall on the first trip up. That is my proposal.
+- The start of the blizzard and its air are my guesses.
+
 ## 3. Is 10 still right?
 
 If he burns everything from his arrival on:
@@ -93,6 +106,15 @@ If he burns everything from his arrival on:
 - **One of the ten is spare.** Two pieces and then seven save him on all 40 seeds. With six he dies at 06:58 on seed 3, worst side.
 - **14 is only for a play before the words are built.** Then he learns nothing about keeping wood.
 - **What the director was told changes.** "He lights the fire on arrival" is still right. "And that lasts the night" is not, on 16 of 40 seeds, and on 30 with the wind on the worst side.
+
+## 3a. A fire that is not the hard part
+
+**My proposal: the tied bundle is four thick logs, not eight thin pieces.** The two loose pieces stay thin.
+
+- **It is the same amount of fire.** Eight thin pieces fed one by one burn 14 minutes in still air. Four logs, two at a time, burn 14 too. That uses the approved 7 minutes for a load of two logs.
+- **He feeds once in the night, not eight times.** Two logs at 20:00, and two more by about 02:30, or 01:45 on the worst wind side. That is the same rule as at home.
+- **He lives on all 40 seeds,** on both wind sides.
+- **The weak point:** it changes the approved "10 pieces" to 2 pieces and 4 logs. All four logs at once still burn out too early.
 
 ## 4. Open, for the Lead: where do the eight lie?
 
@@ -141,15 +163,19 @@ What the director decided on 19 Dec: six types, and the pistol is one. Eight lev
 
 - **Guess: the wind.** It grows by my curve, 1.5 m/s more from 50 m up. Approved is only that it grows gradually.
 - **Guess: the suit** (+9, and it keeps out 4 m/s).
-- **Guess: how long a heap burns.** I took the burning time of one piece from the code. It has not been run in the game. A coder can measure it: eight pieces laid together, and eight fed one by one.
+- **Two burning times for one piece, 106 s and 188 s, and why.** The 106 s is measured: in a log of the crash world, 6.1 pieces burned from 20:00 to 07:12, with the wind taken out. The 188 s is the rule in the code for one piece alone that flames to its end. In a fed fire the next piece catches before the last one is done, so the flames overlap and each piece gives less. I use 106 s for a fed fire and 188 s for a heap.
+- **What if he feeds better than in that log?** Then a piece gives up to 188 s, he feeds less often, and ten pieces last longer. So my numbers are on the strict side.
+- **Guess: how long a heap burns.** It follows from the 188 s. It has not been run in the game. A coder can measure it: eight pieces laid together, and eight fed one by one.
 - **Guess: his arrival.** The Level Designer's walking speed, a start at 07:00 with full warmth, in made clothes. A slower man comes later, and then the wood lasts more easily.
 - **Not checked:** whether a player reads the words, "loose" and "tied" as meant. Whether eight pieces fit under Art's bed: a piece is 1.1 m long.
 - **Not checked:** how fast a player really shoots the pistol, how often he hits, and how long changing guns takes.
 
-## Question for the director
+## Questions for the director
 
 The third answer of the fire is asked in SYS-COAL-2, not here.
 
 1. **Should the worn pistol fell a small machine with one shot?** My pick: yes. Other choice: two shots, as in the code. Then it is worse than the rifle in everything but the reload and the spread.
 
-Sums: `trip.py` (every way of burning, on the arrivals in LD-TRIP-UP-1), `line.py` (the words on the fire, and the heap), `gun.py`, each with its `_out.txt`. `tall.py` holds the old, lower places of version 4. The older ones (`wood2.py`, `more.py`, `all15.py`, `badday.py`) count with the old wind of the cliff edge.
+2. **Four thick logs in the bundle, so that he feeds the fire once in the night?** My pick: yes. Other choice: eight thin pieces, as approved. Then he adds one about every 75 seconds.
+
+Sums: `storm.py` (the blizzard, and the logs), `trip.py` (every way of burning, on the arrivals in LD-TRIP-UP-1), `line.py` (the words on the fire, and the heap), `gun.py`, each with its `_out.txt`. `tall.py` holds the old, lower places of version 4. The older ones (`wood2.py`, `more.py`, `all15.py`, `badday.py`) count with the old wind of the cliff edge.

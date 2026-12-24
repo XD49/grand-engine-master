@@ -5,7 +5,7 @@ W=WAYS; ROCK=(92,100,110); SNOW=(214,222,230); GREEN=(120,176,140); AMB=(214,168
 def H1(t):
     global y; T(40,y,t,38,WARM,True); y+=56
 T(40,26,"The small wreck: wood and gun",48,INK,True); y=P(40,92,"The night is counted again at the wrecks of the new land, 81 to 105 m up. Not played.",29,1000,DIM)+14
-y0=y; y+=62; bad=("Ten pieces burned from his arrival on kill him on seeds 1 and 3.","Thrown on all at once, the wood is gone before midnight. He must feed it.","So he is busy all night. About every 75 seconds he adds a piece.","The light gun is weaker than his rifle, and the crash world blocks it.")
+y0=y; y+=62; bad=("Ten pieces burned from his arrival on kill him on seeds 1 and 3.","Thrown on all at once, the wood is gone before midnight. He must feed it.","So he adds a piece about every 75 seconds. That is a chore all night.","A blizzard kills him there, however much wood he has.","The light gun is weaker than his rifle, and the crash world blocks it.")
 hh=62+sum(42 if d.textlength(t,font=f(28,False))/S<930 else 78 for t in bad)+40; R(30,y0,1050,y0+hh,TILE); T(56,y0+12,"The weak points",32,RED,True)
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+6
 y=y0+hh+36; H1("Which ways carry him to morning")
@@ -53,6 +53,8 @@ for i,row in enumerate((("Damage a shot","10","10","20"),("Shots for one machine
     y+=56
 y=P(40,y+10,"One clean shot, one machine. The rifle still does more in every fight I counted.",29,1000,INK,True)+26
 H1("To decide")
-y=P(40,y,"Should the worn pistol fell a small machine with one shot?",30,1000,INK,True)+4
+y=P(40,y,"1. Should the worn pistol fell a small machine with one shot?",30,1000,INK,True)+4
 y=P(74,y,"My pick: yes. Other choice: two shots, as in the code. Then it is worse than the rifle in everything but the reload and the spread.",27,960,WARM)+20
+y=P(40,y,"2. Four thick logs in the bundle, not eight thin pieces?",30,1000,INK,True)+4
+y=P(74,y,"My pick: yes. The same amount of fire, but he feeds it once in the night. Other choice: eight thin pieces, one about every 75 seconds.",27,960,WARM)+20
 im=im.crop((0,0,1080*S,int(y+20)*S)).resize((1080,int(y+20)),Image.LANCZOS); im.save("SYS-FINDS-2_sheet.png"); print(im.size)

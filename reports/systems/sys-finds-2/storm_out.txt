@@ -1,0 +1,20 @@
+ordinary
+  2 now, 8 at 20:00 {'1': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out 06:20)'], '2': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out 06:18)'], '3': ['lives, health 100 (fire out -)', 'lives, health 92 (fire out 06:07)']} dead of 40 [0, 0]
+  2 now, 10 at 20:00 {'1': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out -)'], '2': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out -)'], '3': ['lives, health 100 (fire out -)', 'lives, health 92 (fire out -)']} dead of 40 [0, 0]
+  2 now, 12 at 20:00 {'1': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out -)'], '2': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out -)'], '3': ['lives, health 100 (fire out -)', 'lives, health 92 (fire out -)']} dead of 40 [0, 0]
+  2 now, 14 at 20:00 {'1': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out -)'], '2': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out -)'], '3': ['lives, health 100 (fire out -)', 'lives, health 92 (fire out -)']} dead of 40 [0, 0]
+  2 now, 16 at 20:00 {'1': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out -)'], '2': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out -)'], '3': ['lives, health 100 (fire out -)', 'lives, health 92 (fire out -)']} dead of 40 [0, 0]
+  2 now, 18 at 20:00 {'1': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out -)'], '2': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out -)'], '3': ['lives, health 100 (fire out -)', 'lives, health 92 (fire out -)']} dead of 40 [0, 0]
+   the line turns to yes, 8 pieces {'1': ['18:38', '20:41'], '2': ['18:40', '20:48'], '3': ['18:42', '20:59']}
+   a load of 2 logs (7 min still air) lit at 20:00 is gone at {'1': ['02:30', '01:47'], '2': ['02:29', '01:46'], '3': ['02:26', '01:43']} ; the second load {'1': ['07:00', '06:12'], '2': ['07:00', '06:07'], '3': ['07:00', '05:58']}
+blizzard
+  2 now, 8 at 20:00 {'1': ['DEAD 01:23 (fire out -)', 'DEAD 21:04 (fire out -)'], '2': ['DEAD 01:13 (fire out -)', 'DEAD 21:41 (fire out -)'], '3': ['DEAD 23:34 (fire out -)', 'DEAD 20:25 (fire out -)']} dead of 40 [40, 40]
+  2 now, 10 at 20:00 {'1': ['DEAD 01:23 (fire out -)', 'DEAD 21:04 (fire out -)'], '2': ['DEAD 01:13 (fire out -)', 'DEAD 21:41 (fire out -)'], '3': ['DEAD 23:34 (fire out -)', 'DEAD 20:25 (fire out -)']} dead of 40 [40, 40]
+  2 now, 12 at 20:00 {'1': ['DEAD 01:23 (fire out -)', 'DEAD 21:04 (fire out -)'], '2': ['DEAD 01:13 (fire out -)', 'DEAD 21:41 (fire out -)'], '3': ['DEAD 23:34 (fire out -)', 'DEAD 20:25 (fire out -)']} dead of 40 [40, 40]
+  2 now, 14 at 20:00 {'1': ['DEAD 01:23 (fire out -)', 'DEAD 21:04 (fire out -)'], '2': ['DEAD 01:13 (fire out -)', 'DEAD 21:41 (fire out -)'], '3': ['DEAD 23:34 (fire out -)', 'DEAD 20:25 (fire out -)']} dead of 40 [40, 40]
+  2 now, 16 at 20:00 {'1': ['DEAD 01:23 (fire out -)', 'DEAD 21:04 (fire out -)'], '2': ['DEAD 01:13 (fire out -)', 'DEAD 21:41 (fire out -)'], '3': ['DEAD 23:34 (fire out -)', 'DEAD 20:25 (fire out -)']} dead of 40 [40, 40]
+  2 now, 18 at 20:00 {'1': ['DEAD 01:23 (fire out -)', 'DEAD 21:04 (fire out -)'], '2': ['DEAD 01:13 (fire out -)', 'DEAD 21:41 (fire out -)'], '3': ['DEAD 23:34 (fire out -)', 'DEAD 20:25 (fire out -)']} dead of 40 [40, 40]
+   the line turns to yes, 8 pieces {'1': ['22:58', '01:04'], '2': ['23:05', '01:07'], '3': ['23:12', '01:18']}
+   a load of 2 logs (7 min still air) lit at 20:00 is gone at {'1': ['00:01', '22:59'], '2': ['23:59', '22:56'], '3': ['23:54', '22:53']} ; the second load {'1': ['03:48', '01:40'], '2': ['03:43', '01:35'], '3': ['03:34', '01:28']}
+8 pieces = 14.2 min in still air
+2 thin now, 4 logs from 20:00 in two loads {'1': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out 06:11)'], '2': ['lives, health 100 (fire out -)', 'lives, health 100 (fire out 06:08)'], '3': ['lives, health 100 (fire out -)', 'lives, health 92 (fire out 05:58)']} dead of 40 [0, 0]
