@@ -44,12 +44,19 @@ for t,a,b in (("No big ones, as today",100,100),("Every sixth (my pick)",76,97),
     for x0,v in ((430,a),(745,b)):
         R(x0,y,x0+200,y+42,DK,6); R(x0,y,x0+2*v,y+42,GRN if v>=90 else WARM if v>=50 else RED,4); T(x0+212,y+4,f"{v}%",27)
     y+=56
-y=P(40,y+4,"Health is the number to turn first. At one hit in four: 40 gives 96%, 60 gives 76%, 80 gives 37%.",27,1000,DIM)+36
+y=P(40,y+4,"Machines sent: 53, 53, 54 and 63.",27,1000,DIM)+36
+H1("Health 60 or 40? He holds"); T(430,y,"one hit in five",26,DIM); T(745,y,"one hit in four",26,DIM); y+=40
+for t,a,b in (("No big ones",93,100),("Health 40",63,96),("Health 60 (my pick)",25,76)):
+    T(40,y+4,t,28,INK,"pick" in t)
+    for x0,v in ((430,a),(745,b)):
+        R(x0,y,x0+200,y+42,DK,6); R(x0,y,x0+2*v,y+42,GRN if v>=90 else WARM if v>=50 else RED,4); T(x0+212,y+4,f"{v}%",27)
+    y+=56
+y+=36
 H1("What it drops: four big ones")
 for i in range(4):
     X=40+i*255; q=i==2; R(X,y,X+235,y+190,TILE); E(X+100,y+18,X+136,y+54,(255,196,70) if q else GREY)
     T(X+20,y+66,"Gear" if q else "Supplies",28,(255,196,70) if q else INK,True); P(X+20,y+104,"a gun, clothes or an injector" if q else "1 magazine* and its part",25,200,DIM)
-y+=206; y=P(40,y,"One in four* carries gear, and which one changes. If it leaves alive, it takes its load with it. Small ones still drop only ammo and scrap.",27,1000,DIM)+36
+y+=206; y=P(40,y,"Always one of every four* carries gear; which one changes. He walks over supplies to take them. Only gear needs his hand. If it leaves alive, it takes its load with it. Small ones still drop only ammo and scrap.",27,1000,DIM)+36
 H1("Questions, with my pick")
 for t in ("1. How often? Every sixth machine (my pick), or one in every five waves.","2. Does every big one drop something? My pick: yes, and one in four carries gear.","3. How tough at first? Health 60 (my pick), or 40."): y=P(40,y,t,28,1000)+10
 im=im.crop((0,0,W*S,int((y+30)*S))); im.resize((W,int(y+30)),Image.LANCZOS).save("SYS-BRUTE-1_sheet.png"); print(y)

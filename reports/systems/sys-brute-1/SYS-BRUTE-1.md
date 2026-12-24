@@ -11,7 +11,7 @@ Every number marked * is a stand-in. They go into the balance sheet later.
 2. **A person who hits less falls off fast.** At one hit in five, he holds in 25 of 100. Without big ones it was 93.
 3. **How often a person hits is still a guess.** My count is a man who stands still, shoots the nearest and never aims at the eye. Nothing was run in Unity.
 4. **There is little for it to drop today.** Finds with different stats are not built. Nothing uses a machine's named part yet. At first it can only drop magazines and gear that exists.
-5. **The charger is in the same raid.** It comes with wave 8, about 4 s after the ice is off, and the director likes it. It is a third body beside the big one and the Knocker. The Lead must say if it stays in the first zone.
+5. **The charger is in the same raid.** It comes with wave 8, about 14 s after the ice is off if he takes the core, and the director likes it. It is a third body beside the big one and the Knocker. The Lead must say if it stays in the first zone.
 6. **The body is only a sketch.** Art has not drawn it. A body this wide may get stuck where small ones pass.
 
 ## What it is
@@ -52,7 +52,7 @@ If the director picks 40 for a small one in the balance sheet, the big one is st
 - The first big one comes with wave 3, about a minute after he lights the fire. The first two waves are small ones only.
 - He kills about 4 big ones before the ice is off. The others are still on their way or still alive.
 
-**The other ways I counted.** All rows have health 60, 578 rounds with the box, and hits of 25% and 30%.
+**The other ways I counted.** All rows have health 60, 578 rounds with the box, and hits of 25% and 30%. The raids are not one size: 53 machines in the first two rows, 63 in the third, 54 in the last.
 
 | Way | Big before the ice is off | He holds at 25% | at 30% |
 |---|---|---|---|
@@ -61,14 +61,23 @@ If the director picks 40 for a small one in the balance sheet, the big one is st
 | One big one is added to every five small | 10 | 40% | 77% |
 | One big one in every five waves | 1 | 96% | 99% |
 
-**Health is the number to turn first.** With 40 he holds in 96 of 100 at one hit in four. With 80 he holds in 37. The bite changes almost nothing in my count, because he shoots the nearest one first.
+**Health is the number to turn first.** The same raid of 53, with three healths:
+
+| Health of the big one | One hit in five | One hit in four |
+|---|---|---|
+| No big ones | 93% | 100% |
+| **40** | 63% | 96% |
+| **60 (my pick)** | 25% | 76% |
+| 80 | 3% | 37% |
+
+The bite changes almost nothing in my count, because he shoots the nearest one first.
 
 ## What it drops
 
-- **Every big one drops what it carries.** It falls where the machine dies, and he picks it up by hand.
+- **Every big one drops what it carries.** It falls where the machine dies. He walks over a magazine or a part to take it. Only gear needs his hand (agreed on 25 Dec).
 - **Three of every four\* carry supplies:** 1 magazine* and its own named part. The part waits until something uses it.
-- **One of every four\* carries gear:** a gun, clothes or an injector. Which of the four it is changes each time.
-- **So the first raid gives about one piece of gear,** if he kills about four.
+- **Always one of every four\* carries gear:** a gun, clothes or an injector. It is counted, not a chance. Which of the four it is changes each time.
+- **So the first four big ones hold exactly one piece of gear.** He gets it if he kills that one. With a plain chance of one in four, 32 of 100 raids with four kills would give none.
 - **If it leaves alive, it takes its load with it.**
 - Small ones still drop only ammo and scrap. The colour and the light of a drop are on the UI Designer's page, UI-DROP-1.
 
@@ -85,10 +94,10 @@ A big one costs about 24 rounds at one hit in four. One magazine gives back 45.
 
 1. **How often?** Every sixth machine (my pick), or one big one in every five waves. Your words can be read both ways. The second gives one rare big one in a raid.
 2. **Does every big one drop something?** My pick: yes, and one in four carries gear.
-3. **How tough at first?** 60 (my pick) or 40. With 60 the first raid is clearly harder than the one you played. With 40 it is a little harder.
+3. **How tough at first?** 60 (my pick) or 40. At one hit in four he holds 76 or 96 of 100 raids. At one hit in five he holds 25 or 63, against 93 without big ones. So 40 is also clearly harder for a weaker shot.
 
 ## What I checked, and what I did not
 
 - The count is [sums.py](sums.py), with the results in [sums_out.txt](sums_out.txt). It uses the waves and bites of SYS-RAID-DAY-2 and 3. Each row is 300 raids.
-- I read the size, health, bite and waves of the small ones in the code (`survival/sleeper-1`, 923aeb373). I ran nothing there.
+- I read the size, health, bite and waves of the small ones in the code (`survival/sleeper-1`, 923aeb373). His run of 4.0 m/s is `sprintSpeed` in `Move/MoveSettings.cs`. I ran nothing there.
 - Not counted: the charger, the run home, the axe, eye hits, his steps out of the way, and the swarm climbing on each other.

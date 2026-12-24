@@ -73,7 +73,7 @@ The runs: `survival/sleeper-1` at `8ca10b18a`, `reports/sleeper1/STEP-3_walk_gat
 ## What a careful person needs to win it once
 
 **1. Before he goes**
-- **All five cases at the crash.** They lie up to 63 m from where he wakes. The round is about 225 m, or 2 minutes. Then he carries 6 spare magazines, all there are at the crash. (Decided 25 Dec, not built yet: no cap, magazines stack in the pack, 6 in a slot. An ammo case fills him up to 6.) He wakes with 43 in the rifle, so that is 313 rounds.
+- **All five cases at the crash.** They lie up to 63 m from where he wakes. The round is about 225 m, or 2 minutes. Then he carries 6 spare magazines, all there are at the crash. (Decided 25 Dec, not built yet: no cap, magazines stack in the pack, 6 in a slot. An ammo case fills him up to 6. If he holds F, he takes more.) He wakes with 43 in the rifle, so that is 313 rounds.
 - **In the coat that round costs 32 to 41 warmth, and the walk costs 86 more.** So with only the coat he must warm up before the walk, and again before the fight.
 - **Made clothes, not only the coat.** In them the round costs nothing on low ground.
 - **He shoots the patrol's three machines first, before he takes wood in his arms.** They killed two of the ten. In the six raids 4 to 62 rounds were gone before the fire was lit.

@@ -24,7 +24,7 @@ The Lead's list, with three things added. About 80 numbers (my estimate).
 | First raid | nine waves, their times and sizes | Lead's list |
 | First sleeper | thaw 120 s, breaker, most alive at once | Lead's list |
 | **World** | day 20 min, night 10 min, wind | **Added:** cold and fire both need them |
-| **Finds and recipes** | five ammo cases, **magazines in a case 1, a case fills him up to 6**, 3 cloth for the clothes | **Added:** they decide his ammo, and the clothes are the next craft |
+| **Finds and recipes** | five ammo cases, **magazines in a case 1, a case fills him up to 6** (more if he holds F), 3 cloth for the clothes | **Added:** they decide his ammo, and the clothes are the next craft |
 | **Tiers** | x1.3 health a tier | **Added:** only tier 1 goes to the game now; tiers 2 to 8 are shown in grey |
 
 **Left out for now:** walking, climbing, the Watcher, looks, sound, walls, food, vehicles. They move in later, one group at a time.
