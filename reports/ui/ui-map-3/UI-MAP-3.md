@@ -1,6 +1,6 @@
 # UI-MAP-3: warm ground on the map, and machines as dots
 
-**Version 2, 25 Dec.** The director said yes to machines as dots. He asked for warmth like a thermal camera over the whole ground. The thermal picture is a proposal. The tube is the approved one from [UI-MAP-2](../ui-map-2/UI-MAP-2.md), unchanged.
+**Version 2, 25 Dec.** The director said yes to machines as dots. He asked for warmth like a thermal camera over the whole ground. **He approved the thermal picture on 25 Dec: it is the one he meant.** The tube is the approved one from [UI-MAP-2](../ui-map-2/UI-MAP-2.md), unchanged.
 
 ![Warmth like a thermal camera](4_thermal.png)
 
@@ -85,7 +85,7 @@ Version 1, for comparison: [1_warmth.png](1_warmth.png).
 With the old sign, 30 machines are one red heap in each place. See the picture.
 
 ## Question for the director
-**Is this the thermal picture you meant?** My pick: yes. Without the old hatch, nothing on the map says which ground kills him. If he wants that back, I can put one thin line round that ground. Reasoned, not drawn.
+**Answered on 25 Dec: yes, this is the thermal picture he meant.** Without the old hatch, nothing on the map says which ground kills him. If he wants that back, I can put one thin line round that ground. Reasoned, not drawn.
 
 ## What is real, and what is a guess
 - **Real, from the game:** how far a fire warms (12 kW reaches 7 m, `Burn.cs`), and what wind does to it (`BurnSettings.cs`: 0.45 kW lost for each m/s). **Corrected after the Checker's note:** the warm spots at night were a little too big. The air and the wind come from Systems' `cold_rules.py`.

@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-RADAR-2 sent: small dot radar in the bar, full-screen map, three steps with the same dots",
+      "doing": "Drop look, thermal map and pick-up list locked and written into the pack build page; UI-RADAR-2 waits for the director",
       "waiting": "Director: closed cliff line or one open mountain foot (LD-CLIFF-1); what waits above the cliff (LD-FIRST-8); how he finds the first way up (LD-FAR-1)",
       "blocked": ""
     }

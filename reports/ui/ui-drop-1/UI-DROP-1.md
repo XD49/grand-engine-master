@@ -11,7 +11,7 @@
 - **Gold is safe from amber** for normal eyes (difference 38). I made it yellow, not orange.
 - Ammo and materials have no grade, so they keep the low teal light.
 
-Drawings only. The look is not approved yet.
+**APPROVED by the director, 25 Dec, in full:** direction A, low teal for ammo and materials only, and the small list at the right edge for about 3 s. Build facts: [BUILD-PACK-3](../ui-pack-3/BUILD-PACK-3.md). Still drawings only.
 
 Two rules are the director's (24 Dec), and everything here follows them:
 - Materials and ammo are picked up by walking over them. Only gear needs a hand and gets the coloured name.
@@ -103,14 +103,16 @@ He takes it: the light goes out and the name moves to the right edge, over the i
 
 ![taken](7_taken_night_1080p.png)
 
-- This small list is **new on the approved HUD**, so it is a proposal. Nothing approved is moved or changed.
+- This small list was **new on the approved HUD**. It is approved now. Nothing approved before is moved or changed.
 - By day: [searched](8_searched_day_1080p.png), [taken](9_taken_day_1080p.png).
 
 ## For the director
 
-1. Which direction: A light in the frost (my pick), B lamp, or C smoke?
+All answered on 25 Dec.
+
+1. Direction: **A, light in the frost.**
 2. The colours: answered, and drawn here.
-3. Low teal for ammo and materials only: yes (my pick) or no?
-4. The small list on the right edge when he takes something: yes (my pick) or no?
+3. Low teal for ammo and materials only: **yes.**
+4. The small list on the right edge: **yes.**
 
 Made by `tools/ui-mockups/ui_drop_1_render.py` and `ui_drop_1.py`.

@@ -1,4 +1,4 @@
-# BUILD-PACK-3: the clicks in the pack, build page
+# BUILD-PACK-3: the clicks in the pack, and drops, build page
 
 UI Designer, 25 Dec 2026. For the coder. The director locked the table on 24 December: "Yes, build these clicks". Why each one: [UI-PACK-3](UI-PACK-3.md).
 
@@ -81,6 +81,62 @@ Not built: sweeping with a held button. Later, with the box: Shift + double left
 - **Dropped things** land as today (`DropOut`): wood as itself, the rest as one bundle.
 - Nothing ever jumps to "by hand".
 
+## Drops and picking up (locked 25 December)
+
+The director approved the drop card in full. The looks and the measurements are in [UI-DROP-1](../ui-drop-1/UI-DROP-1.md).
+
+![Taken: the light is out, the list is on the right](../ui-drop-1/7_taken_night_1080p.png)
+
+### Gaps first
+- **The game has none of this.** Nothing drops gear and there are no grades. A searched body puts its things straight in the pack.
+- **The light was never seen moving,** nor beside the Watcher's beam. White is weak on bright snow.
+- **The list and other panels want the same place.** An open bench covers it (x 1464 to 1920, down to y 888). So does the data column of the full map in UI-RADAR-2, which is not approved yet. The list is drawn on top of both **(mine)**.
+- The item names in the pictures are examples.
+
+### The light: A, in the frost
+| What | Light at night | Tint on snow by day | Height | Cuts |
+|---|---|---|---|---|
+| Ammo, materials | teal 112, 206, 214 | 16, 104, 116 | 0.35 m | no name |
+| Normal | white 240, 244, 248 | 255, 255, 255 | 0.9 m | 1 |
+| Rare | blue 72, 146, 250 | 22, 74, 214 | 1.5 m | 2 |
+| Special | gold 255, 214, 64 | 214, 158, 0 | 2.4 m | 3 |
+| Unique | orange-red 255, 92, 40 | 214, 44, 4 | 3.8 m | 4 |
+
+- **Teal is only for ammo and materials.** Nothing else uses it.
+- A column of lit frost grains, brightest at the foot, with a soft pool on the snow.
+- At night it adds light. By day it tints the snow darker, because nothing is brighter than snow. White is the exception: a brighter spot.
+- In fog, gear keeps at least 55% of its strength, teal and white at least 90%.
+- On a 1080p screen teal is never lower than 14 px, and white never lower than 22 px.
+- One light for a heap of the same thing. Falling snow never buries a drop.
+
+### Names and signs
+- **Gear:** a dark steel plate, 40 px high, with the name in its colour (20 px) and the cuts under it. It shows within about 12 m. Plates stack and never cover each other.
+- Farther away there is no name, only a small mark in the grade colour, 12 x 10 px.
+- **Ammo and materials:** a small grey sign, close by only. No name.
+- F sits on the nearest name, within 2.4 m.
+- While he aims, the names fade and the lights stay.
+
+### Taking it
+| Thing | How | When it does not fit |
+|---|---|---|
+| Ammo, materials | He walks over it | It takes what fits up to 500, the rest stays with its light. No sound, or it would repeat at every step **(mine)** |
+| Gear | F | Refused: it stays, and `LoopSound.Refused` plays **(mine)** |
+| Anything he dropped himself | Only F | As above. It keeps the light of its kind **(mine)** |
+
+A searched body drops its things beside it. They do not go into the pack.
+
+### The small list, right edge
+- One line for each thing taken. 40 px high, a line every 46 px, flush to the right edge. The lowest line ends at y 888, above the injector.
+- The newest is lowest.
+- Gear shows its name, colour and cuts. Ammo and materials show their sign and "+2".
+- The same thing adds up in its line, and its time starts again.
+- A line fades after about 3 s.
+- Five lines at most. The oldest goes first **(mine)**.
+- Only things from the ground show here. Moving things in the pack or from a box does not **(mine)**.
+
+### The thermal map
+**Locked too: it is the picture he meant.** It belongs to the map and not to the pack, so its build facts stay in [UI-MAP-3](../ui-map-3/UI-MAP-3.md). It was drawn on the old tube. If UI-RADAR-2 is approved, it still has to be drawn on that map.
+
 ## What changes in the code
 1. `InventoryView.Press`: the right button puts one down. Today it takes the stack back. It also needs Shift, the double click, and the check for "by hand" with a stack on the mouse.
 2. `InventoryView`: draw the stack at the mouse, its place dark, and the new title words. `moving` (orange) goes, also for the weight.
@@ -89,6 +145,7 @@ Not built: sweeping with a held button. Later, with the box: Shift + double left
 5. `WorldHud.MakePack`: listen to `Refused` and play the sound.
 6. `InventoryView.Move` already does "one down": call it with 1.
 7. Copy the stop at 600 from `PlaygroundPack.Room` when the world gets it. That is a separate job.
+8. Drops, their light, the names and the small list are new. They can be built after the clicks, as their own job.
 
 ## If it is too much at once
 Build Shift + left, right click for one, and Q first. That was my pick on the card.
@@ -97,3 +154,6 @@ Build Shift + left, right click for one, and Q first. That was my pick on the ca
 - Each row of the two tables gives what it says, with an empty, a half full and a full pack.
 - The count of all things is the same before and after any click that does not drop.
 - With the pack open, no number key changes the weapon.
+- Each grade shows its own light and height by day, at night and in 60 m fog.
+- He walks over ammo and it is taken. He walks over a thing he dropped and it is not.
+- Two of the same thing taken within 3 s make one line in the list.
