@@ -63,3 +63,5 @@ A pixel counts when it is 3 or more grey steps off the same still without the si
 - **Con 5:** the coat is decided. The director said on 23 December that a dead man's coat can be worn at once, +3. Open is only whether this soldier has one.
 - **The windbreak's cloth is not solid in this file,** so it stops no wind in the game.
 - **The order fits seed 3 only.** Signs on the way: one on seed 1, none on seed 2, two on seed 3.
+- **The campfire was drawn without fog.** Counted again, the camp has 2,562 / 1,056 pixels at 40 m, 667 / 250 at 80 m and 294 / 106 at 120 m. The table above is off by 3 or less.
+- **The wing and the camp are replaced** by [ART-SIGN-2](../art-sign-2/ART-SIGN-2.md).
