@@ -1,6 +1,6 @@
 # LD-BEAT-PLACE-1 and LD-BEAT-4: only interesting things count (made by people, or one-off nature). Ordinary rocks and trees do not.
 # python beat4.py place <folder with liveN_0.bin, 2000x2000 round the crash> <out.json> <seeds...>     the land the game has today
-# FINE=<folder with gN_0.bin> python beat4.py count <out.json> <seeds...>                              the new 8 km land
+# FINE=<folder with gN_0.bin> python beat4.py count <out.json> <seed>   (also: kinds, show)              the new 8 km land
 import sys,json,os,re,numpy as np
 from scipy.ndimage import map_coordinates,distance_transform_edt as edt,maximum_filter
 PX=1080/2/np.tan(np.radians(30)); EYE=1.7; R=1000
@@ -112,3 +112,38 @@ if __name__=='__main__' and sys.argv[1]=='draw':   # draw <folder with liveN_0.b
     for w in json.load(open(sys.argv[3]))['worlds']:
         s=w['seed']; L=Land(f'{sys.argv[2]}/live{s}_0.bin',2*R); P=[p['from_crash_xz'] for p in w['places']]; K=[p['kind'] for p in w['places']]; W=lines(L,s); V=look(L,W,things(P,K)); t=[l.split() for l in open('reports/level/ld-sleeper-game-2/first_sleepers_game_40.txt') if l.startswith(f'{s} ')][0]; assert abs(total(V)['share']-w['in_sight'])<.001
         picture(L,W,V,P,K,f"Seed {s}: {w['count']} placeholders, {round(100*w['in_sight'])} % in sight",'The land the game has today, 2 km across. Counted, not played. Not the game.',[f"Each number is a kind: K01 to K20. The same number is the same colour and shape.",f"The lines are 20 straight walks of 600 m. The longest empty stretch is {w['longest_empty_min']:.1f} minutes.",f"Ordinary rocks and trees do not count. Two things of one kind lie {w['nearest_same_kind_m'][0]} m apart or more.",'"In sight" counts all round him, in day fog.'],f'{sys.argv[4]}/places_seed{s}.png',[((0,0),'Crash')]+[((float(t[3+6*i]),float(t[4+6*i])),'Sleeper') for i in range((len(t)-3)//6)])
+def rows(L,W,M,s,share_tall,cells,n=8):   # LD-BEAT-4: how much is in sight against how many things, 8 arrangements each. Every ordinary thing 3 m high; share_tall of them 14 m and seen from FAR
+    O=[]
+    for c in cells:
+        for v in range(n):
+            P=scatter(L,(s,60,v),c,.8); u=np.random.default_rng([s,61,v,int(c)]).permutation(len(P)); k=round(len(P)*share_tall); T=[(p[0],p[1],14. if u[i]<k else 3.,int(u[i]<k)) for i,p in enumerate(P)]; r=dict(cell=c,d=len(P)/L.km2,n=len(P))
+            for nm,w in(('crash',W),('far',M)):
+                X=np.concatenate([q['x'] for q in w]); Z=np.concatenate([q['z'] for q in w]); V=sight(L,X,Z,T)
+                for h,a in((180.,'all'),(90.,'front')): t=total(look(L,w,T,h,V)); r[nm+'_'+a]=t['share']; r[nm+'_'+a+'_empty']=t['empty_longest']; r[nm+'_'+a+'_mid']=t['empty_middle']
+            O.append(r)
+    return O
+if __name__=='__main__' and sys.argv[1]=='count':   # count <out.json> <seed>
+    s=int(sys.argv[3]); L=Land(f"{os.environ['FINE']}/g{s}_0.bin",2*R+1); W=lines(L,s); M=long_lines(L,s); C=[70,80,90,100,110,120,130,140,155,170,190]; D=dict(seed=s,dry_km2=L.km2,wet_share=L.wet_share,walk_min=float(np.mean([w['t'][-1] for w in W])),long_walk_min=float(np.mean([w['t'][-1] for w in M])),rows={f'{q:.2f}@{f:.0f}':rows(L,W,M,s,q,C) for q,f in((0,150),(.2,150),(1/3,150))})
+    FAR0=FAR
+    _s=sight; sight=lambda L,X,Z,T,far=200.: _s(L,X,Z,T,far); D['rows'].update({f'{q:.2f}@200':rows(L,W,M,s,q,C) for q in(.2,1/3)}); json.dump(D,open(sys.argv[2],'w'),default=float); print(s,'done',L.km2,L.wet_share,D['walk_min'],D['long_walk_min'])
+if __name__=='__main__' and sys.argv[1]=='kinds':   # kinds <out.json> <seed> <cell of 60> <65> <70 %>: how many things he sees in a walk of 680 m, about ten minutes, and how often he sees one kind twice, dealt with care or by chance
+    s=int(sys.argv[3]); L=Land(f"{os.environ['FINE']}/g{s}_0.bin",2*R+1); M=long_lines(L,s,60,680); D=[]
+    for c in map(float,sys.argv[4:]):
+        seen=[]; A=[]
+        for v in range(8):
+            P=scatter(L,(s,60,v),c,.8); u=np.random.default_rng([s,61,v,int(c)]).permutation(len(P)); k=round(len(P)*.2); T=[(p[0],p[1],14. if u[i]<k else 3.,int(u[i]<k)) for i,p in enumerate(P)]; O=look(L,M,T); seen+=[len(o['seen']) for o in O]; A.append((P,O))
+        r=dict(cell=c,seen_middle=float(np.median(seen)),seen_9_of_10=float(np.percentile(seen,90)),seen_most=max(seen),dealt={},chance={})
+        for n in(4,6,8,10,12,14,16,18,20,24,28,32,40):
+            ids=[str(i) for i in range(n)]; a=[]; b=[]; g=[]
+            for v,(P,O) in enumerate(A):
+                K=deal(P,(s,62,v),ids); C=[ids[i] for i in np.random.default_rng([s,63,v]).integers(0,n,len(P))]; t=lambda Q:[len({Q[i] for i in o['seen']})<len(o['seen']) for o in O]; a+=t(K); b+=t(C); q=np.array(P); d=np.hypot(*(q[:,None]-q[None]).transpose(2,0,1)); K=np.array(K); d[(K[:,None]!=K[None])|np.eye(len(K),dtype=bool)]=9e9; g+=[x for x in d.min(1) if x<9e8]
+            r['dealt'][n]=round(float(np.mean(a)),3); r['chance'][n]=round(float(np.mean(b)),3); r.setdefault('nearest_twin_m',{})[n]=round(float(np.median(g))) if g else None
+        D.append(r)
+    json.dump(dict(seed=s,walk_min=float(np.mean([w['t'][-1] for w in M])),rows=D),open(sys.argv[2],'w')); print(s,D,flush=True)
+if __name__=='__main__' and sys.argv[1]=='show':   # show <out.png> <seed> <cell>: of 8 arrangements the one nearest to their average, 1 in 5 tall or lit
+    s=int(sys.argv[3]); L=Land(f"{os.environ['FINE']}/g{s}_0.bin",2*R+1); M=long_lines(L,s); A=[]
+    for v in range(8):
+        P=scatter(L,(s,60,v),float(sys.argv[4]),.8); K=deal(P,(s,62,v)); T=[(p[0],p[1],14. if KIND[k][3] else 3.,KIND[k][3]) for p,k in zip(P,K)]; O=look(L,M,T); A.append((total(O),P,K,O))
+    m=np.mean([a[0]['share'] for a in A]); t,P,K,O=min(A,key=lambda a:abs(a[0]['share']-m)); one=np.array([o['sec']/o['min'] for o in O]); far=sorted(range(len(M)),key=lambda i:O[i]['empty'])[-1]; pick=list(range(16))+([far] if far>15 else [])
+    print(s,len(P),round(len(P)/L.km2,1),t,'average',m,'single walks',one.min(),one.max(),np.median(one),'tall',sum(KIND[k][3] for k in K),'spread of 8',[round(a[0]['share'],2) for a in A],'gentle share',float((L.rough<=25).mean()))
+    picture(L,[M[i] for i in pick],[O[i] for i in pick],P,K,f"Seed {s}: {len(P)} interesting things, {round(100*t['share'])} % in sight",'The 8 km land, the 2 km round the crash. Counted, not played. Not the game.',[f"{len(P)/L.km2:.0f} things on each square km. 1 in 5 is tall or lit (stars).",f"Lines: {len(pick)} of 60 straight walks of 1 km. The longest empty stretch is {t['empty_longest']:.0f} minutes.","Each number is one of 20 kinds. The names are in the text. Ordinary rocks and trees do not count.",'"In sight" counts all round him, in day fog. In front of him only, it is less.'],sys.argv[2],[((0,0),'Crash')])
