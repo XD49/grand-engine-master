@@ -1,3 +1,24 @@
+# Check: GATES-1, second read (944a10f78)
+
+**PASS WITH NOTES.** All six notes are answered. One thing in the game is still unmeasured: how far he sees at dusk.
+
+Checked at `944a10f78` on `survival/watch-beam-1`: the page, the new `GATES-1_lines.txt`, and the weather code at `14ab78a70`. I ran no Unity.
+
+1. **Dusk may hide the far light, and nobody has measured it.** `NightSettings.cs` line 26 gives three minutes of clear air "so the far light is seen". `SnowIntensity.asset` puts the fog at 45 m by night with no snow. Clear weather itself says 80-650 m. The page says the effect on screen is not measured.
+
+Holds up:
+- The file holds 26 runs, as the page says. The "since" rows marked "run" agree with it.
+- The fog goes from 80-650 m at `e5b6f7cc1` to 5-41 m at `2352dc6b6`.
+- The drift times are as stated: 1.91, 2.11, 3.57, then 3.22 to 3.76 ms.
+- No code sets a weather sim live.
+- In the game code, only the debug key and dusk ask for clear weather. A loaded save can also bring back the kind it was saved with.
+
+Not proved: the first failing commits of the open Loop lines. The page says so, and Coder 4 has them.
+
+For the Lead: the clear-sky exception touches dusk in the world he plays, so a dusk still with the fog distance written on it would settle note 1.
+
+---
+
 # Check: GATES-1, why four scene gates fail on 14ab78a70
 
 **PASS WITH NOTES.** The page is a fair diagnosis and says what it does not know. Its "run" rows have no saved proof yet, and two swarm questions it leaves open are partly answered elsewhere.
