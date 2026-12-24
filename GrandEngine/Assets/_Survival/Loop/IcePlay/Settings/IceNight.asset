@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c19bf9ee5bda1e64aab5e9101832a611, type: 3}
+  m_Name: IceNight
+  m_EditorClassIdentifier: GE.Survival.FireScene::GE.Survival.FireScene.NightSettings
+  startKit:
+  - axe
+  - matches
+  startMatches: 0
+  wakeMatches: 0
+  seed: 1
+  startMinAfterDawn: 8
+  startWindMs: 3
+  hardWeather: 0
+  mild:
+    kind: 1
+    windMs: 1
+    fallCmH: 0
+    dayAirC: 0.5
+    nightAirC: -2
+    nightArc: 1
+    nightDuskC: -4
+    nightDawnC: -14
+    nightArcPow: 3
+    gustMs: 0
+    gustPeriodS: 7
+    nearSnow: 0
+    fogFallCmH: 3
+    fogWindMs: 8
+    flatAir: 1
+  freeDay: 0
+  duskCalmMin: 3
+  duskKind: 3
+  duskWindMs: 0.5
+  nightKind: 2
+  nightWindMs: 6
+  windRiseS: 32
+  nightFallCmH: 1.5
+  deathLosesCarried: 1
+  startWeather: 1
+  gustMs: 3
+  gustPeriodS: 7
+  fog: {x: 3, y: 27}
+  airShiftC: -5
+  fireWindStripPerMs: 0.03
+  fireWindKeepMin: 0.3
+  footPrints: 1
+  freshFromM: 2.5
+  freshFadeM: 1.5
+  printMinLooseM: 0.01
+  freshToM: 60
+  freshLooseM: 0
+  emberKgShare: 0.35
+  emberHeat: 0.7
+  torchKind: stick
+  torchCm: 0
+  forestM: 40
+  forestDepthM: 12
+  forestArcDeg: 110
+  standTrees: 0
+  standButtCm: {x: 24, y: 40}
+  standTopCm: {x: 8, y: 12}
+  standH: {x: 6, y: 9}
+  snagM: []
+  snagCm: 15
+  snagTopCm: 6
+  snagH: 4
+  snagSpreadDeg: 25
+  lighthouseM: 70
+  lighthouseDeg: 120
+  deadfall:
+    snagPieces: {x: 5, y: 4, z: 2}
+    standPieces: {x: 6, y: 6, z: 4}
+    snagRadius: 2
+    standRadius: 3.5
+    wet: 0.12
+    perDay: 3
+    windFromMs: 14
+    windPerMs: 6
+    landAwayM: 15
+    realM: 30
+  healthBar: 1
+  warmthBar: 0
+  lifeBar: 1
+  lifeBarScale: 1
+  oldBars: 0
+  lifeBarFade: 0
+  fireBurnHpPerS: 10
+  fireBurnMinKw: 3
+  fireBurnFullKw: 8
+  fireBurnTouchM: 0.3
+  fireBurnNearM: 1
+  emberBurnHpPerS: 1
+  cold:
+    neutralC: 10
+    k: 0.0627
+    pow: 0.9
+    gainX: 5
+    walkC: 5
+    workC: 0
+    sunC: 2
+    walkMs: 0.6
+    heavyKg: 10
+    coldAt: 70
+    shiverAt: 45
+    freezeAt: 25
+    collapseAt: 10
+    freezeSpeed: 0.7
+    collapseSpeed: 0.3
+    aimSway: 1
+    swayDeg: 0.45
+    wakeWarmth: 30
+    frostMeltPerS: 5
+    legsBackPerS: 10
+    healthOn: 1
+    healthDrainX: 1.5
+    healthBackPerS: 0.67
+    healthBackFromW: 50
+    workDrainX: 0.5
+    rewarmPerS: 6
+    fullRewarmC: 14
+    insulation: 1
+    carriedHeatC: 0
+    firstFrostAt: 83
+    stumbleHealth: 60
+    crawlHealth: 25
+    wakeHealth: 50
+    rewarmAlways: 1
+    runDrainX: 1.25
+    runMs: 2.2
+    zeroRule: 1
+    zeroK: 0.104

@@ -23,10 +23,12 @@ namespace GE.Survival.Swarm
         [Tooltip("Charge speed, m/s; turn rate in the charge, deg/s (it turns badly); the charge ends after this far, m")] public float chargeMs = 12f, turnDeg = 14f, chargeM = 34f;
         [Tooltip("After the charge (or a smash) it stands this long, s")] public float recoverS = 2.2f;
         [Tooltip("Health; a shot on the shell does this share of its damage (the vent: all)")] public float hp = 100f, armourX = 0.08f;
+        [Tooltip("ENV-1: in open water it wades: this share of its speed (walk and charge)")] public float wadeX = 0.35f;
         [Tooltip("A hit on the player: health (or warmth) points; thrown back this far, m; down for this long, s")] public float hurt = 45f, throwM = 4f, downS = 1.8f;
         [Tooltip("SIEGE-DEATH: after it lost him (he went down) it picks him up again within this, m, or when shot; it never winds up on him for this long after he wakes, s; it stands this near the lit fire, m")] public float noticeM = 20f, wokeGraceS = 8f, homeM = 8f;
         [Tooltip("MOVE-1: the charge keeps the line it had at the end of the wind-up (off: it turns turnDeg a second toward him)")] public bool lockLine = true;
         [Tooltip("MOVE-1: a charge that runs into a wall, a rock face or a sleeper crashes: stunned this long, s, the vent open (eye exposed); a rise of half this within half a metre ahead is a rock face, m")] public float stunS = 2.5f, crashRiseM = 0.9f;
+        [Tooltip("A charge knocks a standing tree down and runs on if its trunk is thinner than this, cm; a thicker one stops it like a rock (Lead 12-23)")] public float treeSmashCm = 15f;
         [Tooltip("WAKE-LOOP: after he wakes it walks this far past the swarm's reach from the wake spot, then stands, m")] public float wakeClearM = 10f;
         [Tooltip("The body (x across, y up, z long), m")] public Vector3 bodyM = new Vector3(2.0f, 1.3f, 3.0f);
     }
@@ -166,8 +168,8 @@ namespace GE.Survival.Swarm
                         if (to == Vector3.zero) break;
                         float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, 60f * dt);
                         if (Hunting && !fresh && dist <= S.chargeFromM) { Go(State.WindUp); WindT = now; if (Whine.clip) { Whine.pitch = 1f; Whine.volume = 1f; Whine.Play(); } break; }
-                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * dt;
-                        if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { Move(next); Steps(S.walkMs * dt, 0.55f); }
+                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; var next = transform.position + fwd * S.walkMs * Wade * dt;
+                        if (CellAt(next + fwd * (S.bodyM.z * 0.5f)) == null) { Move(next); Steps(S.walkMs * Wade * dt, 0.55f); }
                         else if (Hunting && !fresh && dist <= S.chargeFromM * 1.6f) { Go(State.WindUp); WindT = now; if (Whine.clip) Whine.Play(); } // a wall in the way: it winds up to smash it
                         break;
                     }
@@ -188,7 +190,7 @@ namespace GE.Survival.Swarm
                         Lowered = Mathf.MoveTowards(Lowered, 0.5f, dt * 3f); Glow = Mathf.MoveTowards(Glow, 0.6f, dt);
                         if (!S.lockLine) { float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; yaw = Mathf.MoveTowardsAngle(yaw, want, S.turnDeg * dt); } // MOVE-1: the line is locked at the end of the wind-up
                         ChargeTurned = Mathf.Abs(Mathf.DeltaAngle(chargeYaw0, yaw));
-                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float step = S.chargeMs * dt;
+                        var fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; float step = S.chargeMs * Wade * dt;
                         var nose = transform.position + fwd * (S.bodyM.z * 0.5f + 0.4f + step);
                         var cell = CellAt(nose);
                         if (cell != null)
@@ -250,21 +252,37 @@ namespace GE.Survival.Swarm
             foreach (var sl in SwarmSleeper.All) if (sl) for (int k = -1; k <= 1; k++) if (sl.Blocks(nose + side * half * k)) { at = sl.Front; return "a sleeper"; }
             if (host.Ground != null) for (int k = -1; k <= 1; k++)
             {   // a face, not a slope: this much rise within the last half metre
-                var n = nose + side * half * 0.8f * k; var b = n - fwd * 0.5f;
+                var n = nose + side * half * 0.8f * k; var b = n - fwd * 0.5f; if (host.Ground.WaterDepth(b.x, b.z) > 0.05f || Wade < 1f) continue; // ENV-1: the edge of a hole in the ice, from the water, is no rock face
                 if (host.Ground.SurfaceHeight(n.x, n.z) - host.Ground.SurfaceHeight(b.x, b.z) > S.crashRiseM * 0.5f) { at = n; return "a rock face"; }
             }
             float gy = host.Ground != null ? host.Ground.SurfaceHeight(nose.x, nose.z) : transform.position.y; // a solid thing: a rock, a block, a crate, at its chest height
             var c = new Vector3(nose.x, gy + 0.85f, nose.z); int hits = Physics.OverlapBoxNonAlloc(c, new Vector3(half * 0.9f, 0.4f, 0.25f), near, Quaternion.LookRotation(fwd), ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < hits; i++)
             {
-                var h = near[i]; if (!h || h.attachedRigidbody || h.transform.IsChildOf(transform) || h is CharacterController || h is TerrainCollider || h.GetComponentInParent<Walker>()) continue;
+                var h = near[i]; if (!h || h.attachedRigidbody || h.transform.IsChildOf(transform) || h is CharacterController || h is TerrainCollider || h.GetComponentInParent<GroundChunks>() || h.GetComponentInParent<Walker>()) continue; // the ground itself is no rock (a side slope reaches into this box): its faces are found above
                 if (SwarmRig.I && h.transform.IsChildOf(SwarmRig.I.transform)) continue;
+                var tr = TreeOf(h); if (tr != null && (tr.Falling || tr.ButtCm < S.treeSmashCm)) { if (!tr.Falling) SmashTree(tr, fwd); continue; } // 12-23: a thin tree goes down, it charges on
                 if (h.GetComponentInParent<SwarmWallCell>()) continue; // (anything with a rigidbody is skipped above: loose wood, a held piece, the hold's body keep-out that follows him) // wall cells: smashed (above), not crashed into whole
-                at = h.ClosestPoint(transform.position); LastCrashOn = h.name;
+                at = h is MeshCollider mc && !mc.convex ? c : h.ClosestPoint(transform.position); /* ClosestPoint takes no non-convex mesh */ LastCrashOn = h.name;
                 if (h.GetComponentInParent<SwarmSleeper>()) return "a sleeper";
-                return h.name.ToLower().Contains("tree") || h.name.ToLower().Contains("trunk") ? "a tree" : "a rock";
+                return tr != null || h.name.ToLower().Contains("tree") || h.name.ToLower().Contains("trunk") ? "a tree" : "a rock";
             }
             return null;
+        }
+        // the standing tree (the axe's own list) this collider is the trunk of, or null
+        GE.Survival.FireScene.WoodAxe axe; public int TreesSmashed { get; private set; }
+        GE.Survival.FireScene.WoodAxe.Standing TreeOf(Collider h)
+        {
+            if (!(h is CapsuleCollider)) return null; if (!axe) axe = FindAnyObjectByType<GE.Survival.FireScene.WoodAxe>(); if (!axe) return null;
+            foreach (var t in axe.Trees) if (t.Go && t.Go == h.transform) return t;
+            return null;
+        }
+        // it falls the way he charges, by the axe's own fall: the wood it leaves is the wood a felled one leaves
+        void SmashTree(GE.Survival.FireScene.WoodAxe.Standing t, Vector3 fwd)
+        {
+            t.Falling = true; t.FallT = 0f; t.FallDir = fwd; TreesSmashed++; var at = t.At + Vector3.up * 0.8f;
+            Sfx.Play("wall_smash_wood", at, 1f, 1.1f); if (SwarmRig.I) SwarmRig.I.Debris(at, 8, fwd * 4f + Vector3.up * 2f, 2.5f);
+            Debug.Log($"BREAKER smashed a tree ({t.Name}, {t.ButtCm:0} cm) after a {ChargeRan:0.0} m charge");
         }
         // MOVE-1: the charge ran into something hard: impact, snow and debris, a crash sound, then stunned with the eye open
         void Crash(string what, Vector3 at, Vector3 fwd, bool hard)
@@ -275,6 +293,7 @@ namespace GE.Survival.Swarm
             Debug.Log($"BREAKER crashed into {what} ({LastCrashOn}) after a {ChargeRan:0.0} m charge: stunned {settings.stunS:0.0} s");
             Go(State.Stunned);
         }
+        float Wade { get { var p = transform.position; return host.Ground != null && host.Ground.WaterDepth(p.x, p.z) > 0.2f ? settings.wadeX : 1f; } } // ENV-1: open water only slows it
         void Move(Vector3 p) { if (host.Ground != null) p.y = host.Ground.SurfaceHeight(p.x, p.z); transform.position = p; }
         void Steps(float m, float loud)
         {

@@ -20,6 +20,12 @@ namespace GE.Survival.CrashWatch
         [Tooltip("WORLD-CW-6: the other fires are thinner wood. Each one's flames die at about this clock hour (in order along the fire points; reused if there are more fires than hours). Wind burns wood faster, so a windy night is earlier")] public float[] smallOutHours = { 22f, 23.5f, 1f, 2.5f, 4.5f };
         [Tooltip("WORLD-CW-6: a trim on those hours (1 = the wood fire's own burn rule; above 1 = thicker wood, later)")] [Range(0.5f, 2f)] public float smallBurnTrim = 1.06f; // CW-18: 1.06, so no fire ends more than 20 game minutes early on seeds 1-3 (the hour hold catches the late side)
         [Tooltip("Hull parts sink this far into the snow, m")] public float hullSinkM = 0.25f;
+        [Tooltip("Each hull leans with the ground under it, at most this many degrees (0 = level, as before 12-24)")] [Range(0f, 30f)] public float hullTiltMaxDeg = 28f;
+        [Tooltip("More sink for the hold / the nose / the tail, m (their floors sit at different heights in the model)")] public Vector3 hullMoreSinkM = Vector3.zero;
+        [Tooltip("The Lead 12-24: each end of a hull's floor lies this far under the snow outside, m (0 = no fitting). The hull pitches along its length and sinks until it does")] [Range(0f, 0.3f)] public float hullEndUnderM = 0.2f;
+        [Tooltip("The most a hull pitches in one fitting pass, degrees")] [Range(0f, 20f)] public float hullFitMaxDeg = 12f;
+        [Tooltip("ART-BANK-1: the snow banks and hull-end wedges take the ground's own snow material and keep the model's faces")] public bool banksAsSnow = true;
+        [Tooltip("Every snow bank and wedge is solid (off: only the parts named in solidParts)")] public bool banksSolid = true;
         [Tooltip("WORLD-CW-6: the hull parts stop the wind for the game's own shelter rays (as a built wall does: SnowRig.ExtraWalls, share 1)")] public bool hullShelter = true;
 
         [Header("WORLD-CW-11: the hull night (director 12-22: the hull + fire night asks for 5-6 wood trips)")]
@@ -93,11 +99,16 @@ namespace GE.Survival.CrashWatch
         [Tooltip("CW-19: a piece set down on a fire at the crash lies across its hot wood and stays there (off: the hand lets it fall beside the wood, and on the sloped hull floor it rolls away)")] public bool feedLays = true;
         [Tooltip("... when the crosshair is this near hot wood, m (further off he is only putting it down near the fire)")] public float feedOnM = 0.8f;
         [Tooltip("... or when he looks at it: the crosshair's line passes this near hot wood, m (a hump of the sloped floor in between can hold the crosshair's point short of the fire)")] public float feedLookM = 0.4f;
+        [Tooltip("CW-20: a piece lying against embers that has not caught after this, s: the game says so (fresh dry wood on an ember catches within about 40 s)")] public float noCatchSayS = 45f;
         [Tooltip("WORLD-CW-18: model parts whose names start like this are made solid, so he can stand on them (the Level Designer's two fight spots: the bench stack by the hold, the snow bank at the nose). The other banks and markers stay walk-through")] public string[] solidParts = { "MRK_Bench_", "BERM_NoseBank" };
         [Tooltip("The axe never lies nearer a crash fire than this, m")] public float axeFromFireM = 1.5f;
         [Tooltip("THE search switch. Off: nothing at the crash can be searched (the ammo cases stay)")] public bool searchOn = true;
         [Tooltip("Hold F this long to search, s (the frozen soldier's time) / within this, m / aimed within this, degrees")] public float searchHoldS = 1.5f; public float searchReachM = 2f, searchAimDeg = 30f;
         [Tooltip("A thing to search is never laid nearer a fire, his place in the hull or the pile than this, m / the model's own orange marker within this of one is put away, m")] public float findClearM = 1.5f, findHidesMarkerM = 2f;
+        [Tooltip("CW-20: this many injectors lie in the wreck, each on a crewman the seed picks")] public int wreckInjectors = 1;
+        [Tooltip("CW-20: the frozen soldiers: this share of them has an injector / a ration bar as well as the cloth (which ones: the seed)")] [Range(0f, 1f)] public float soldierInjector = 0.125f; [Range(0f, 1f)] public float soldierBar = 0.25f;
+        [Tooltip("CW-20: he carries at most this many injectors; one more stays where it lies")] public int injectorsMost = 2;
+        [Tooltip("CW-20: a dead man's coat is put on at once: feels-like + this, deg C. Not on top of the made clothes. Lost on death")] public float coatC = 3f;
         [Tooltip("THE TABLE (director's choice = an edit here): every place at the crash that holds something. Stand-in contents after the Systems proposal SYS-WRECK-1 (not decided). What a thing DOES is not built: it only enters the pack")]
         public Find[] finds =
         {
@@ -109,12 +120,6 @@ namespace GE.Survival.CrashWatch
             new Find { name = "under the wing: crewman", model = FindModel.CrewSide, at = new Vector2(31f, -8f), holds = "cloth" },
             new Find { name = "by the engine: crewman", model = FindModel.CrewSlumped, at = new Vector2(8.3f, -32.5f), holds = "cloth" },
             new Find { name = "galley: locker", model = FindModel.LockerDown, at = new Vector2(-7f, -34.5f), holds = "blanket" },
-            new Find { name = "kit bag, south-east", model = FindModel.KitBag, at = new Vector2(33f, -27f), holds = "cloth" },
-            new Find { name = "kit bag, south-west", model = FindModel.KitBag, at = new Vector2(-31f, -40f), holds = "cloth" },
-            new Find { name = "kit bag, east", model = FindModel.KitBag, at = new Vector2(46f, -5f), holds = "cloth" },
-            new Find { name = "kit bag, far south", model = FindModel.KitBag, at = new Vector2(5f, -84f), holds = "cloth" },
-            new Find { name = "kit bag, west", model = FindModel.KitBag, at = new Vector2(-46f, -20f), holds = "cloth" },
-            new Find { name = "kit bag, north-east", model = FindModel.KitBag, at = new Vector2(59f, 27f), holds = "cloth" },
             new Find { name = "the hold", model = FindModel.AmmoCase, at = new Vector2(17.5f, 6.5f), holds = "magazine, powder tin" },
             new Find { name = "the tail", model = FindModel.AmmoCase, at = new Vector2(15.6f, -43.2f), holds = "magazine, powder tin" },
             new Find { name = "thrown, north-east", model = FindModel.AmmoCase, at = new Vector2(40f, 24f), holds = "magazine, powder tin" },
@@ -151,5 +156,18 @@ namespace GE.Survival.CrashWatch
         [Tooltip("The stand lies this far from every crash fire and the wake spot, m (min, max)")] public Vector2 standM = new Vector2(100f, 130f);
         [Tooltip("Trees in the stand, and how far apart they stand, m (min, max): lone and thin")] [Range(1, 20)] public int standN = 6; public Vector2 standGapM = new Vector2(8f, 16f);
         [Tooltip("A stand tree: thickness at the butt / the top, cm; height, m (0 = the night scene's own snag sizes)")] public float standButtCm = 0f, standTopCm = 0f, standH = 0f;
+
+        [Header("Cover rocks (ART-ROCK-1): a test placing, one of each of Art's seven")]
+        [Tooltip("Lay the seven rocks round the wake spot, a long side to the Watcher")] public bool coverRocks = true;
+        [Tooltip("LD-ROCK-1: groups are laid by the Level Designer's rule within this many metres of the wake spot (the rule itself covers the whole map; cells are not streamed yet)")] [Range(150f, 1200f)] public float coverRockRuleM = 500f;
+        [Tooltip("LD-ROCK-1: no group within this many metres of the start")] public float coverRockStartM = 100f;
+        [Tooltip("LD-ROCK-1 slider: groups stand at least this far apart, m")] public float coverRockSpaceM = 62f;
+        [Tooltip("LD-ROCK-1 slider: bare fields: the noise's wavelength, m")] public float coverRockFieldM = 140f;
+        [Tooltip("LD-ROCK-1 slider: bare where the noise is over this")] [Range(0f, 1f)] public float coverRockBare = 0.70f;
+        [Tooltip("LD-ROCK-1 slider: the shares of Lone rock and Two stones (the rest is Long wall)")] public Vector2 coverRockShares = new Vector2(0.4f, 0.4f);
+        [Tooltip("Rocks A to E sink this deep into the snow, m (LD-ROCK-1: 0.2 to 0.4)")] [Range(0f, 0.4f)] public float coverRockSinkM = 0.25f;
+        [Tooltip("The two low rocks sink this deep, m (the Lead 12-24: every rock 0.1 to 0.3)")] [Range(0f, 0.3f)] public float coverRockLowSinkM = 0.1f;
+        [Tooltip("A rock leans with the ground under it, at most this many degrees")] [Range(0f, 15f)] public float coverRockLeanDeg = 8f;
+        [Tooltip("A snow drift at each rock's foot, on the Watcher's side (one of Art's v03 trail banks)")] public bool coverRockDrift = true;
     }
 }

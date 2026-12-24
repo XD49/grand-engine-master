@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 235c425b051fd2f47aca536368d2493b, type: 3}
+  m_Name: WatchBeamSettings
+  m_EditorClassIdentifier: GE.Survival.WatchBeam::GE.Survival.WatchBeam.WatchBeamSettings
+  on: 0
+  radiusM: 6
+  onHim: 0
+  white: {r: 0.86, g: 0.93, b: 1, a: 1}
+  litInside: 4
+  litDay: 0.35
+  litNight: 0.25
+  edge: 0.45
+  core: 0.55
+  rim: 0.22
+  relief: 1
+  dayTint: 0.75
+  daySurround: 0.1
+  surroundReach: 1.7
+  dayGain: 1.7
+  dayLift: 0.45
+  nightLight: 0.5
+  shadowDark: 0.3
+  shadowSoftM: 0.04
+  foundDim: 0.45
+  foundInS: 0.8
+  foundOutS: 2.5
+  cutDay: 0.6
+  cutNight: 0.6
+  airDay: 0.03
+  airNight: 0.12
+  airBlizzard: 0.55
+  airBlizzardNear: 0.12
+  shaftDay: 0.6
+  shaftNight: 0.5
+  shaftMinDeg: 1.8
+  farDay: 1.5
+  farNight: 2
+  airUpM: 2500
+  lockInS: 1
+  lockOutS: 1
+  blocker: 1
+  blockS: 0.4
+  roofM: 30
+  autoLock: 0
+  autoInS: 0.3
+  autoShare: 0.7
+  autoOutS: 3
+  followMps: 2.3

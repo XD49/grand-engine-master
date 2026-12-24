@@ -120,7 +120,7 @@ namespace GE.Survival.Swarm.EditorTools
             if (play != 1) yield break;
             // Play 1 stops in the middle of the raid, with everything a player or a gate can leave behind
             rig.SpawnGroup(OnGround(rig, me.x + fwd.x * 25f, me.z + fwd.z * 25f), -fwd, 8, SwarmRig.Shape.Clump);
-            SwarmTune.BreakerStunS = 5f; SwarmSleeper.WaveHorn = true; SwarmSleeper.BoomAlt = true; SwarmSleeper.GateTake = true; SwarmSleeper.GateBlastOff = true;
+            SwarmTune.BreakerStunS = 5f; SwarmSleeper.WatcherRaid = true; SwarmSleeper.Beat += (s, p, l) => { }; SwarmSleeper.Blasted += s => { }; RaidClock.Ensure().Begin(null, me); SwarmSleeper.WaveHorn = true; SwarmSleeper.BoomAlt = true; SwarmSleeper.GateTake = true; SwarmSleeper.GateBlastOff = true;
             SwarmRig.RelaxPasses = 1; SwarmRig.GateOldMove = true; SwarmRig.PileWhy = true; SwarmRig.PressN[1] = 1; SwarmRig.PressSaid[1] = "left"; SwarmLife.Players.Add(pl.transform); LoopGun.HeavyShot = false;
             var kd = pl.GetComponent<KnockDown>(); if (!kd) kd = pl.gameObject.AddComponent<KnockDown>(); kd.Begin(-fwd, 2f, 2f); SwarmBreaker.Deferred = 5; yield return Seconds(0.3f);
             LoopGun.GateTrigger = LoopGun.GateAim = LoopGun.GateReload = true; GridBuild.GateTurn = GridBuild.GateB = GridBuild.GateLeft = GridBuild.GateRight = true; LoopCraft.ExtraStrikes = 7; // the loop's own (AUDIT-STATICS-1)

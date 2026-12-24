@@ -1,0 +1,27 @@
+ICE scene written: Assets/_Survival/Loop/IcePlay/Scenes/Survival_IcePlay.unity
+ICE pad 140 x 104 m, 281 x 209 points; pond 6-30 cm, river 15 cm
+ICE slow 5.2 ms: snow off 0.4, weighing 0.9, cracks and holes 2.1 (all holes: picture 0.0, the swarm's ground 0.0, slabs 0.0), drowned 0.2, climb/blocks/fire 1.6, picture to the card 0.0, lines 0.0; in those: new crack lines 0.0, sounds 0.0, log lines 0.0
+ICE start: the camp fire lit at (27.00, 0.12, 33.50), 37 m from the pond's mouth
+LOOPC ok: 0: the scene came up after 0 s
+LOOPC still ice_fire_0: ENV-1: a fire on 15 cm of ice, stage 0 at 0.0 min
+LOOPC measure fire on ice 90 s: 13.6 cm, 16.6 kW, stage 0
+LOOPC measure fire on ice 180 s: 12.5 cm, 17.4 kW, stage 0
+LOOPC measure fire on ice 270 s: 11.3 cm, 20.5 kW, stage 0
+ICE a fire on the ice: the dark pool, 10.0 of 15 cm left, 24 kW
+LOOPC still ice_fire_1: ENV-1: a fire on 15 cm of ice, stage 1 at 5.9 min
+LOOPC measure fire on ice 360 s: 9.9 cm, 23.5 kW, stage 1
+LOOPC measure fire on ice 450 s: 8.3 cm, 26.1 kW, stage 1
+LOOPC measure fire on ice 540 s: 6.5 cm, 28.5 kW, stage 1
+ICE a fire on the ice: hiss and steam, 5.0 of 15 cm left, 31 kW
+LOOPC still ice_fire_2: ENV-1: a fire on 15 cm of ice, stage 2 at 10.2 min
+LOOPC measure fire on ice 630 s: 4.6 cm, 30.8 kW, stage 2
+LOOPC measure fire on ice 720 s: 2.6 cm, 32.5 kW, stage 2
+LOOPC measure fire on ice 810 s: 0.5 cm, 34.0 kW, stage 2
+ICE a fire on the ice: through: the wood drops in, 0.0 of 15 cm left, 37 kW
+ICE a hole of 2.3 m2 at -26.0,-26.0: a fire thawed through it
+ICE slow 8.1 ms: snow off 0.0, weighing 0.0, cracks and holes 0.0 (all holes: picture 0.1, the swarm's ground 0.0, slabs 1.6), drowned 0.0, climb/blocks/fire 5.5, picture to the card 0.2, lines 2.3; in those: new crack lines 0.0, sounds 0.4, log lines 0.5
+LOOPC still ice_fire_3: ENV-1: a fire on 15 cm of ice, stage 3 at 13.9 min
+LOOPC ok: 7: the fire (a log every 90 s, 9 logs): dark pool 5.9 min, steam 10.2 min, through 13.9 min (the page says 5, 10, 15)
+LOOPC ok: 7: and it is out: 0.0 kW there
+LOOPC errors logged: 0
+LOOPC GATE PASSED

@@ -1,0 +1,8 @@
+=== SOLDIERS-GROUND, the new start site, seed 3, the crash off ===
+  ok   the world asked for: start site new, no crash
+      37 soldiers, 19 of them past the loaded ground; there the old height was over 1.5 m wrong for 13 (worst 31.5 m)
+  ok   nothing is shown where the ground is not loaded yet (29 things wait for their ground)
+  ok   all 67 things laid (soldiers, rings, logs) lie on their ground, the worst 0.35 m off; 25 moves made
+  ok   where the game looks for him is where he lies
+  ok   back at the start: nothing is moved again
+RESULT cw23 seed 3: PASS
