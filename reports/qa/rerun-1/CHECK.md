@@ -1,4 +1,20 @@
-# Check: RERUN-1, the three red lines run again
+# Check: RERUN-1, the three red lines run again (second read)
+
+**PASS.** All my notes are worked in.
+
+Checked at `a189cec89` on `survival/watch-beam-1`: the page, the new lines in `rerun_lines.txt`, and the files that `0b81a409f` changes. I ran no Unity.
+
+1. **Swarm F is on the page:** 2 of 5 failed on the old code, 1 of 5 on the new. The lines agree. It was the third red line that had been cut off.
+2. **The earlier axe runs are counted:** 1 of 4 on `38cf2adab`, 1 of 4 on the new code. The page says that the cause of the earlier blow is likely, not shown.
+3. **`0b81a409f` changes one file, in an Editor folder** (`WatchBeam/Editor/WatchBeamTools.cs`). No game code changed.
+
+**Still open, and the page says so:** why the rifle line and Swarm F flip, and the one far shot that passed through.
+
+---
+
+## Older check
+
+### Check: RERUN-1, the three red lines run again
 
 **PASS WITH NOTES.** The counts follow from the runs. The rifle and axe lines fail on the old code too. The far shot that passed through is not explained.
 
