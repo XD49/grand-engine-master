@@ -14,7 +14,8 @@
 ## One machine, one health
 
 - **The game does not do it yet.** It still holds two numbers each, today equal. The loader must write the one number to both places. Its coder was told before the file changed.
-- **Nobody has run it.** The proof is `check.hits_small`, run once in the raid and once on patrol.
+- **Nobody has run it.** `check.hits_small`, run once in the raid and once on patrol, proves the health only.
+- **No result proves the time between bites.** The raid's can even be lost without a sign, because the patrol puts an old value back when the raid starts. The Checker found it. The format page now names the trap and a test by hand.
 
 | | Raid | Patrol | Names now |
 |---|---|---|---|

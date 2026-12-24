@@ -46,7 +46,10 @@ Four are not plain settings:
 
 - At the start of Play, before the first machine and before the first copy. Some homes copy into others: `CrashWatchPatrol` copies its health and spares into the swarm and the rifle.
 - One second into Play, read all numbers back from where the game uses them. List every one that is not the file's. That finds a home that writes over the sheet.
+- Read the raid's two bite numbers back once more after the raid has begun. Before that, `SwarmLife` holds the patrol's.
 - Do not save into the assets or scenes.
+
+**The trap: `swarm.bite_every_s` and `swarm.bite` can be lost without a sign.** The swarm does not exist at the start of Play. `CrashWatchPatrol` makes it (line 263 on e8fe272f2) and at once remembers the bite and the bite time of `SwarmLife` (line 265). When the raid starts it puts those back (line 227). So a value written into `SwarmLife` after line 265 changes nothing in the raid. Write both between those two lines, or into what it remembers (`biteEveryWas`, `biteHurtWas`).
 
 ## Faults
 
@@ -77,6 +80,7 @@ All on flat ground, height 0, full warmth and health 100, no fire. "Hull" in a n
 | `check.warm_edge_10kw_m` | `WoodFire.WarmEdgeM` at 10 kW |
 | `check.rounds_start`, `check.rounds_crash` | Rounds in the rifle and pack once he has the rifle, and after all cases |
 | `check.hits_small` | Body hits with `SwarmRig.HitAgent` until one is dead. Run it in a raid and on patrol: both must give the same |
+| No result, so test it by hand: `swarm.bite_every_s` | Set it to 3 in the file. Bites by one machine must come at least 3 seconds apart, on patrol and in the raid. Then put 1.1 back |
 | `check.charger_hits_open` | Rounds on the charger's open weak spot until it is dead |
 | `check.walk_ms`, `check.run_ms`, `check.swarm_fast_ms` | His walk and run on flat hard ground, and the swarm's top speed |
 | `check.raid_total`, `check.raid_last_s` | The sum of the waves, and the time of the last one |
