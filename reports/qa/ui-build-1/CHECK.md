@@ -1,3 +1,35 @@
+# Check: UI-BUILD-1, the Alt test keys behind F12 (Coder 6)
+
+**SEND BACK, for one small thing.** Three Alt test keys still work without F12, and the check could not see it.
+
+Checked at `e53a6ebc1` on `survival/hud-sleeper-1` (`eb6c80a9f` inside): the code change, every use of the Alt key in the game code, `sleeper.txt`, `sleeper_world_gate.txt`, the 11 changed stills. I ran no Unity. Newest park note: add 171.
+
+1. **Alt+L, Alt+J and Alt+K still work with F12 off.** `FireScene/LookTest.cs:197` has its own Alt test and does not ask the switch. `NightScene` puts that look test into this world.
+   - Alt+L turns the night look on or off and also stops it from following the clock (`AutoNight = false`). Pressed at night, the approved night picture goes away; pressed by day, the night picture comes on.
+   - Alt+J is the test flashlight and Alt+K the test bounce light. Both work whenever the night look is on, so at night.
+   - The director's decision: "all other test keys need F12 first" (`first-gun-rifle-and-restart`, 25 December).
+   - This is from reading the code. I did not see it in a run.
+2. **The key check presses L, J and K and passes, because it does not read the look.** Its list (weather, wind, clock, frost, pace, fog, snow, map, land, ammo, rush, machines) has no night look and no flashlight. The page's sentence "Every other test key does nothing until you press F12" is therefore not true yet.
+3. **Weak point 9 is out of date.** It says the raid still shows no machine that can be named, with 4 alive. The new `beside_4_raid.png` shows two machines on the slope, and the log says 5 alive.
+
+**Holds up:**
+- Alt+5 to 8, the wind, fog, map, frost, body, ammo and rush keys now ask F12, by the code and by the run.
+- Alt+R, Alt+F5 and Alt+F9 work with F12 off (`sleeper.txt`). Alt+R no longer turns the rush, and Alt+F9 no longer steps the snow.
+- The `TerrainOne.cs` line is needed for that, and the page says it is outside the two files the Lead named.
+- `eb6c80a9f` adds to the game code one test switch, off by default, and a longer log line, as the page says.
+- The branch merges into `survival/sleeper-1` without conflict.
+
+**Open, and the page says so:**
+- The rifle is 18 degrees off the view as he starts to walk while aiming (limit 12). It still has no owner that I can find.
+- Alt+R only sets the clock back. The decided fresh start is Coder 3's. In one run, after Alt+R in the middle, the Watcher did not lock on and the raid did not run; the cause is not known.
+- The fire words come from FIRE-STATUS-1, which has not passed.
+
+**For the Lead:** my pick is to hold the HUD merge for this one line. It is small.
+
+**Not proved:** nothing was run after `eb6c80a9f` came in. The siege, build, grid and gun scenes were not run.
+
+## Older check
+
 # Check: UI-BUILD-1, the page after four notes
 
 **PASS WITH NOTES.** The page now tells the truth on all four points. The Alt keys still need a change in the code.

@@ -1,3 +1,16 @@
+# Check: CLIMB-ROCK-1, two small page notes (Coder 6)
+
+**PASS.** Both notes are repaired.
+
+Checked at `ffc1f0686` on `claude/coder6-freeclimb-0f9443`: the page only; no code changed. I ran no Unity.
+
+1. The two good tries that read "caught in the air 0" are explained: that number counts only the jump's own catch. So that catch worked 1 time in 20. `gate_catch.txt` agrees: three tries say UP, and one of them reads 1. Which other start got him up is not measured, and the page says so.
+2. "Up to 0.3 m closer" is now "up to 0.44 m closer".
+
+**For the Lead:** the open question stays: who repairs the catch.
+
+## Older check
+
 # Check: CLIMB-ROCK-1, the repairs
 
 **PASS WITH NOTES.** My three notes on the page are answered, and the missed catch has a tested cause. The fault itself is not repaired, and the page says so.
