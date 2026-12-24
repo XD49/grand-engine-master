@@ -2,12 +2,15 @@
 
 ![Climbing with bare hands](1_climbing.png)
 
+**New on 24 December:** the views from the foot and from far are redone with the bigger notch of ART-CLIFF-1e. The pictures on the wall are redone with Art's calmer paint.
+
 ## Cons first
 - The glass is 14 px wide. A player who looks up for the next hold can miss it. The shaking arms should say it first. But the shake is turned down to 0.22 of full, and nobody has tested if a player notices it.
 - With no marker, a new player may never learn that pale broken rock is a way up.
 - Snow lies pale on other rock too. After a blizzard the difference gets smaller. I did not draw that.
-- From 150 m the way is still faint. The Checker measured 5.6 grey steps against the rock. I show it from 13 and 26 m only.
-- At night without a fire at the foot he will not see the way.
+- "No marker" now hangs on the bigger notch. It is a shape test, not built. Without it the way is hard to find beyond about 90 m.
+- At night he does not see the way. With a fire at the foot he sees only the heap and the lower steps.
+- I know where the way is. Nobody who does not know it has looked for it yet. That needs a play test.
 - Nothing tells him before the climb if his stamina is enough.
 - His life drops at once, so he does not see how much he lost.
 
@@ -31,8 +34,18 @@ The order says "stamina line, pick 1A". On 23 December he replaced it with **the
 I add no words, no flash and no red screen edge.
 
 ## The hand way from its foot
-- **My pick: no marker.** The pale strip and the snow heap tell him.
-- The strip is 1.7 times as bright as the rock beside it by day from 13 m, 1.5 times from 26 m and by a fire at night. It is easy to see, but not glaring.
+- **My pick stays: no marker.** The check, by day in the game's own fog as copied by Art:
+
+| From | What tells him | Notch today | Notch twice as big | Normal bumps |
+|---|---|---|---|---|
+| 150 m | Only the notch, faint: rock and sky are 8 grey steps apart | 10 px | **18 px** | 5 px |
+| 120 m | The notch, 16 grey steps | 13 px | **23 px** | 6 to 7 px |
+| 90 m | The notch, 37 grey steps | 17 px | **29 px** | 9 to 10 px |
+| 60 m | The notch and the white steps, one above the other | 23 px | **38 px** | 12 to 16 px |
+| 26 and 13 m | Notch, steps and snow heap on one line | | | |
+
+- The white steps are 2.1 times as bright as the dark rock. The way as a whole is only 1.1 to 1.2 times brighter, because Art's paint is calmer now. My older 1.7 is no longer true.
+- **At night the check fails.** At 25 m with no fire he sees nothing. I would keep it so: he finds a way by day and remembers it. If a way must be found at night, it needs a light in the world, not a sign on the screen. That is for the Lead or the director.
 - The other way is a small plate with two arrows, only when he looks at the foot from close by. Nobody misses the first way then. But he stops reading the rock and looks for arrows.
 - Middle way: no marker, and the first hand way he meets stands right on his path.
 
@@ -44,9 +57,10 @@ I add no words, no flash and no red screen edge.
 
 ## What is real
 - Only way A of the cliff is drawn. Way B has another shape. The cliff's lines are not decided.
-- The rock is Art's cliff kit v08, rendered by me in Blender from the game's camera distance. It is not the game.
+- The rock is Art's cliff kit v08 with the paint of ART-CLIFF-4b, rendered by me in Blender from the game's camera distance. It is not the game.
 - The climber is cut out of a real game still of 23 December and put on the rock. The rest and foot pictures show a plain test body.
+- The bigger notch is Art's old piece, bent. The snow heap has its size of today, as Art suggests. With the bigger notch the way is 2 m shorter; the stamina numbers here are still for 25 m.
 - The picture of him letting go is the last moment on the wall. I have no good still of the fall.
-- Glass against the rock: 7.1 to 9.5 by day, 5.2 to 8.3 at night.
+- Glass against the rock: 9.0 to 12.5 by day, 6.1 to 10.0 at night.
 
-Whole screens: [strain](2_strain_1080p.png), [about to fall, night](3_about_to_fall_night_1080p.png), [a rest](4_rest_1080p.png), [after the fall](5_fell_1080p.png), [from the foot](6_foot_no_marker_1080p.png). Scripts: `tools/ui-mockups/ui_climb_1.py`, `ui_climb_1_render.py`.
+Whole screens: [strain](2_strain_1080p.png), [about to fall, night](3_about_to_fall_night_1080p.png), [a rest](4_rest_1080p.png), [after the fall](5_fell_1080p.png), [from the foot](6_foot_no_marker_1080p.png), [from 120 m](7_far_no_marker_1080p.png), [the foot at night](8_foot_night_1080p.png). Scripts: `tools/ui-mockups/ui_climb_1.py`, `ui_climb_1_render.py`, `ui_climb_2_render.py`.

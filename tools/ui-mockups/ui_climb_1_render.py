@@ -59,13 +59,4 @@ print('FOOT', top)
 look(top + V((.9, -3.1, 2.1)), top + V((.2, 1.2, .55)))
 shoot(OUT + '/fell_day.png')
 bpy.data.objects.remove(b)
-# 4 he looks at the hand way from the foot, 12 m and 25 m away
-for n, (bx, by) in dict(near=(-6.4, -13.), mid=(-3., -26.)).items():
-    b, top = man(bx, by, math.pi)
-    d = (V((-8, 4, 12)) - top).normalized()
-    look(top + V((.9, -4.0, 2.2)), top + V((-.35 if n == 'near' else -.6, 6, 5.2 if n == 'near' else 3.6)))
-    shoot(f'{OUT}/foot_{n}_day.png')
-    if n == 'near':
-        light('night'); K.fire.location = top + V((-1.0, 1.4, 1.1)); light('night', 700)
-        shoot(OUT + '/foot_near_night.png'); light('day')
-    bpy.data.objects.remove(b)
+# the views from the foot and from far: ui_climb_2_render.py

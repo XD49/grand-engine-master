@@ -1,6 +1,6 @@
 """UI-CLIMB-1: what the screen shows on a hand way, with bare hands and with gear, and the hand way seen from its foot. Pictures only.
    python ui_climb_1.py   -> reports/ui/ui-climb-1/
-   The rock is rendered by ui_climb_1_render.py from Art's kit (its png kept as jpg). The climber is cut out of a real game still."""
+   The rock is rendered by ui_climb_1_render.py (on the wall) and ui_climb_2_render.py (from the foot and from far) out of Art's kit, png kept as jpg. The climber is cut out of a real game still."""
 from ui_scene_1 import *
 import ui_signs_1 as SG
 
@@ -125,12 +125,14 @@ def main():
         r = rest0.copy()
         glass(r, GX, GY, v, 'day')
         tops.append(r.crop((GX - 100, 600, GX + 100, 800)))
-    near, mid, dark = still('foot_near_day'), still('foot_mid_day'), still('foot_near_night')
+    near, mid, dark, dark2 = still('foot13_day'), still('foot26_day'), still('foot13_night'), still('foot25_night')
     foot = lambda im, li: whole(im, li, [], 4 if li == 'day' else -14, (0, 1, 0), .55, .92)
-    fn, fm, fd = foot(near, 'day'), foot(mid, 'day'), foot(dark, 'dark')
-    marked = mark(fn, 930, 700)
+    fn, fm, fd, fe = foot(near, 'day'), foot(mid, 'day'), foot(dark, 'dark'), foot(dark2, 'dark')
+    far = {(d, t): foot(still(f'far{d}_{t}'), 'day') for d in (60, 90, 120, 150) for t in ('old', 'new')}
+    pair = lambda d: strip([far[d, t].crop((640, 330, 1177, 630)) for t in ('old', 'new')], ['the notch today', 'twice as big'], 5)
+    marked = mark(fn, 940, 850)
     rows = [
-        ('Cons first', NO(), ['The glass is 14 px wide. A player who looks up for the next hold can miss it. The shaking arms should say it first. But the shake is turned down to 0.22, and nobody has tested if he notices.', 'With no marker, a new player may never learn that pale broken rock is a way up.', 'Snow lies pale on other rock too. After a blizzard the difference gets smaller.', 'Nothing tells him before the climb if his stamina is enough.', 'At night without a fire at the foot he will not see the way at all.', 'From 150 m the way is still faint. I show it from 13 and 26 m only.']),
+        ('Cons first', NO(), ['The glass is 14 px wide. A player who looks up for the next hold can miss it. The shaking arms should say it first. But the shake is turned down to 0.22, and nobody has tested if he notices.', 'With no marker, a new player may never learn that pale broken rock is a way up.', 'Snow lies pale on other rock too. After a blizzard the difference gets smaller.', 'Nothing tells him before the climb if his stamina is enough.', '"No marker" now hangs on a notch twice as big. Without it the way is hard to find beyond about 90 m.', 'At night he does not see the way, only its foot, and only with a fire there.', 'I know where the way is. Nobody who does not know it has looked for it yet.']),
         ('On the wall', full(day[1]), ['Decided on 23 Dec: the glass by his hands. It replaced the thin line 1A.', 'Nothing else is added to the screen.']),
         ('It runs out', four(day, bx, nm), ['Under 50 his arms shake. Under 30 the level is red and his knees shake. Under 14 a boot slips.', 'The shaking is in the game already. It does not show in a still.']),
         ('The same at night, fire below', four(night, bx, nm), []),
@@ -141,10 +143,15 @@ def main():
         ('He lands, hard ground', full(fell), ['A 4 m fall on hard ground or thin snow costs 30 health in the game today. In loose snow over 30 cm it costs 15.', 'The empty glass shows on the ground too (decided 24 Dec). He is out of breath until the level is over 30.', 'The game already dips the view and plays a thud and a grunt.', 'I add nothing. No red screen edge.']),
         ('His life, true size', strip([before.crop((0, 990, 537, 1080)), fell.crop((0, 990, 537, 1080))], ['before, 92', 'after, 62'], 5), ['Con: a bar that drops at once does not show how much he lost.']),
         ('What is left at the top, bare hands', strip(tops, ['light', 'light, new number', 'over 500', 'over 500, blizzard'], 5), ['After a 25 m hand way with no rest. 87 is the game today. 75, 50 and 28 are proposals in SYS-CLIMB-1.', 'With climbing gear: the same glass, and the level falls half as fast (also a proposal).', 'He wears the gear, so no pack place and no sign for it.']),
-        ('From the foot of way A, 13 m away', full(fn), ['My pick: no marker. The rock tells.', 'The way is a pale broken strip in dark rock, with a snow heap at its foot.']),
-        ('From 26 m', full(fm), []),
-        ('At night, by a fire', full(fd), []),
-        ('The other way: a small mark', marked.crop((540, 400, 1340, 850)).resize((PW, 607), LS), ['Two arrows up, only when he looks at the foot from close by.', 'For it: nobody misses the first way. Against it: he stops reading the rock and looks for arrows.']),
+        ('The way without a marker, from 120 m', full(far[120, 'new']), ['My pick stays: no marker. By day the notch in the top line says "up here".', 'The notch is a shape test from Art (ART-CLIFF-1e), twice as big as today. It is not built yet.', "The fog is Art's copy of the game's own day fog."]),
+        ('120 m, true size', pair(120), ['Today the notch is 13 px deep, and the normal bumps are 6. Twice as big: 23 px.']),
+        ('150 m, true size', pair(150), ['18 px deep, but the rock is only 8 grey steps darker than the sky. He must look for it.']),
+        ('60 m, true size', pair(60), ['From here the white steps show too, one above the other.']),
+        ('From 26 m', full(fm), ['The notch, the white steps and the snow heap all lie on one line.']),
+        ('From the foot, 13 m', full(fn), ['The steps are white on dark rock. Some white ledges beside the way are too, so the heap has to help.']),
+        ('At night, his fire beside him, 13 m', full(fd), ['He sees the heap and the lower steps. The top is gone.']),
+        ('At night with no fire, 25 m', full(fe), ['He sees nothing. A way up is something he finds by day.', 'I would keep it so. A marker at night would show ways he has never seen.']),
+        ('The other way: a small mark', marked.crop((540, 400, 1340, 1000)).resize((PW, 810), LS), ['Two arrows up, only when he looks at the foot from close by.', 'For it: nobody misses the first way. Against it: he stops reading the rock and looks for arrows.']),
     ]
     N.sheet('1_climbing', 'Climbing with bare hands', "Pictures only. The rock is Art's kit in Blender, not the game. The climber is cut out of a game still. The dark standing and lying body is a plain test body.", rows, [])
     label(day[2], 24, 180, REAL + [CUT, 'Stamina 26: red.']).save(OUT + '/2_strain_1080p.png')
@@ -152,10 +159,14 @@ def main():
     label(rests[0], 24, 180, REAL + ['Plain test body. He rests at 11.9 m. Stamina 40, it fills.']).save(OUT + '/4_rest_1080p.png')
     label(fell, 24, 180, REAL + ['Plain test body. He fell 4 m on hard ground. Life went from 92 to 62.', 'Out of breath: the empty glass stays. White mark at 30: my proposal.']).save(OUT + '/5_fell_1080p.png')
     label(fn, 24, 180, REAL + ['Plain test body, 13 m from the foot. No marker.']).save(OUT + '/6_foot_no_marker_1080p.png')
+    label(far[120, 'new'], 24, 180, REAL + ["The game's own day fog, copied by Art. Plain test body, 120 m away.", 'The notch is a shape test, twice as big as today.']).save(OUT + '/7_far_no_marker_1080p.png')
+    label(fd, 24, 180, REAL + ['Plain test body, 13 m from the foot, a fire beside him. No marker.']).save(OUT + '/8_foot_night_1080p.png')
     g = (GX - 13, GY + 4, GX + 13, GY + 134)
     print('glass contrast day', [con(i, g) for i in day], 'night', [con(i, g) for i in night], 'rest', [con(i, g) for i in rests])
-    st, rk = (880, 480, 1060, 780), (1250, 480, 1700, 780)
-    print('pale strip : dark rock  near', lumratio(near, st, rk), 'night', lumratio(dark, st, rk), 'mid', lumratio(mid, (890, 330, 990, 620), (1150, 330, 1600, 620)))
+    g = lambda im, b: L.lum(np.asarray(im, float))[b[1]:b[3], b[0]:b[2]]
+    for n, im, w, r in (('13 m', near, (840, 400, 1030, 840), (1200, 400, 1700, 840)), ('26 m', mid, (885, 360, 1030, 660), (1150, 360, 1600, 660)), ('night 13 m, lower half', dark, (840, 620, 1030, 840), (1200, 620, 1700, 840))):
+        p, q = g(im, w), g(im, r)
+        print(n, 'white steps : dark rock', round(float((np.quantile(p, .9) + .05) / (np.median(q) + .05)), 2), 'whole way : dark rock', round(float((p.mean() + .05) / (q.mean() + .05)), 2))
 
 
 if __name__ == '__main__':
