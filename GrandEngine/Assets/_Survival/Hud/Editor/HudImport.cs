@@ -174,7 +174,7 @@ namespace GE.Survival.Hud.EditorTools
             yield return P(HudParts.LifeRed, "life glass", L, L, C(158, 38, 32), warn: C(236, 60, 46), inside: V(0f, 3f, 0f, 2f), parent: on);
             yield return P(HudParts.LifeGlass, "life glass", L, L, well, parent: on);
             yield return P(HudParts.LifeFrost, "life glass", L, L, C(196, 224, 240, 0.4f), parent: on);
-            yield return P(HudParts.Plus, "healing sign, lit", L, L, ink, warn: dark, inside: V(6f, 6f, 6f, 6f), parent: on);
+            yield return P(HudParts.Plus, "healing sign, lit", L, L, ink, 0, warn: dark, inside: V(6f, 6f, 6f, 6f), parent: on);
             yield return P(HudParts.Warm, "warmth glass", L, L, amber, warn: C(222, 190, 150), inside: V(0f, 3f, 0f, 2f), parent: on);
             yield return P(HudParts.WarmGlass, "warmth glass", L, L, well, parent: on);
             yield return P(HudParts.Frost, "warmth glass", L, L, C(196, 224, 240, 0.4f), parent: on);

@@ -62,6 +62,7 @@ namespace GE.Survival.Hud.EditorTools
             int code = -1;
             try
             {
+                Loop.EditorTools.GateInput.Tick();
                 if (EditorApplication.timeSinceStartup - t0 > 3000) throw new Exception("timeout");
                 while (jobs.Count > 0)
                 {
@@ -163,7 +164,7 @@ namespace GE.Survival.Hud.EditorTools
             H = UnityEngine.Object.FindAnyObjectByType<GameHud>();
             B = UnityEngine.Object.FindAnyObjectByType<HudBench>();
         }
-        static readonly string[] plates = { HudParts.BarPlate, HudParts.LifePlate, HudParts.InjectorPlate, HudParts.InjectorClockPlate, HudParts.GunPlate, HudParts.PromptPlate, HudParts.PromptHoldPlate, HudParts.ClimbPlate };
+        static readonly string[] plates = { HudParts.BarPlate, HudParts.LifePlate, HudParts.InjectorPlate, HudParts.InjectorClockPlate, HudParts.GunPlate, HudParts.PromptPlate, HudParts.PromptHoldPlate, HudParts.FirePlate, HudParts.ClimbPlate };
 
         static IEnumerator RunHud()
         {
@@ -247,8 +248,10 @@ namespace GE.Survival.Hud.EditorTools
             yield return Alone("life at 0", () => B.life = 0f, HudParts.LifePlate, HudParts.LifeGlass, HudParts.Plus);
             yield return Alone("warm", () => B.warmth = 1f, HudParts.LifePlate, HudParts.WarmGlass, HudParts.Warm, HudParts.Flame);
             yield return Alone("no warmth", () => B.warmth = 0f, HudParts.LifePlate, HudParts.WarmGlass, HudParts.Frost, HudParts.Flame);
+            yield return Alone("no warmth, with life: the frost is on both", () => { B.life = 0.8f; B.warmth = 0f; }, HudParts.LifePlate, HudParts.LifeGlass, HudParts.LifeRed, HudParts.LifeFrost, HudParts.Plus, HudParts.WarmGlass, HudParts.Frost, HudParts.Flame);
             yield return Alone("a tool with no rounds", () => B.gun = "Axe", HudParts.GunPlate, HudParts.GunName);
-            yield return Alone("the last rounds", () => { B.gun = "Rifle"; B.rounds = 9; B.magazine = 45; }, HudParts.GunPlate, HudParts.GunName, HudParts.GunRounds);
+            yield return Alone("the last rounds", () => { B.gun = "Rifle"; B.rounds = 9; B.magazine = 45; }, HudParts.GunPlate, HudParts.GunPicture, HudParts.GunRounds);
+            yield return Alone("spare magazines, a gun without a picture", () => { B.gun = "Pistol"; B.spare = 3; }, HudParts.GunPlate, HudParts.GunName, HudParts.GunMark, HudParts.GunSpare);
             yield return Alone("no injector left", () => B.injectors = 0, HudParts.InjectorPlate, HudParts.Injector, HudParts.InjectorCount);
             yield return Alone("climb line", () => B.climb = 0.2f, HudParts.ClimbPlate, HudParts.ClimbGlass, HudParts.ClimbFill);
             Say(Mathf.Abs(H.Drawn(HudParts.ClimbFill).yMax - look.Full(look.Of(HudParts.ClimbFill)).yMax) < 0.6f, "the line empties from its top");
@@ -257,6 +260,8 @@ namespace GE.Survival.Hud.EditorTools
             Say(Mathf.Abs(H.Drawn(HudParts.ClimbMark).center.y - (glass.yMax - 0.3f * glass.height)) < 1f, "the mark stands where the breath is back, at 30 of 100");
             yield return Alone("a long prompt", () => { B.promptKey = "F"; B.promptWord = "hold to search the frozen soldier"; }, HudParts.PromptPlate, HudParts.PromptKey, HudParts.PromptWord);
             Say(H.Drawn(HudParts.PromptPlate).width > 300f, $"the plate goes on behind a long word ({H.Drawn(HudParts.PromptPlate).width:0} px)");
+            yield return Alone("the fire's words", () => B.fireWords = "Will not last the night", HudParts.FirePlate, HudParts.FireWords);
+            Say(H.Drawn(HudParts.FirePlate).width > H.Drawn(HudParts.FireWords).width, "their plate is as wide as they are");
             yield return Alone("aim", () => B.aim = true, HudParts.Aim);
             yield return Alone("message", () => B.message = "too heavy", HudParts.Message);
 

@@ -1,0 +1,33 @@
+scene | Play | inputs | cameras of the player | new body | old body | ears | one HUD | lit by others, with test panels | without (` pressed) | where | canvases | OnGUI
+Survival_Loop | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 0 | 0 | (x:0, y:0, width:0, height:0) |  | AnimRig, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, HoldRig, LoopRig, MoveRig, NightHealth, PlayLog, TerrainOne, WoodAxe
+   FAIL Survival_Loop, Play 1: one player with the new body
+   ok   Survival_Loop, Play 1: one HUD and nobody else draws over the world
+   ok   Survival_Loop: Tab opens the one pack screen, Pack|0.0 / 500 kg
+   ok   Survival_Loop: 10 places in the bar and 30 in the pack (10 and 30)
+   ok   Survival_Loop: a click on the axe makes one: axes 0 to 1, sticks 1 to 0, stones 1 to 0
+   ok   Survival_Loop: two clicks move a stack of 6 from place 3 to 40, 10 things before and 10 after
+   ok   Survival_Loop: the right button takes half: 3 stay and 3 move
+   ok   Survival_Loop: a click outside drops the 3: 3 left, bundles on the ground 0 to 1, 3 places in use
+   ok   Survival_Loop: Tab closes it
+Survival_Loop | 2 | 1 | 1 | 0 | 1 | 1 | 1 | 0 | 0 | (x:0, y:0, width:0, height:0) |  | AnimRig, ColdBody, ColdBodyFrost, Dig2Rig, FloorTune, HoldRig, LoopRig, MoveRig, NightHealth, PlayLog, TerrainOne, WoodAxe
+   FAIL Survival_Loop, Play 2: one player with the new body
+   ok   Survival_Loop, Play 2: one HUD and nobody else draws over the world
+Survival_Playground | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 148646 | 0 | (x:0, y:0, width:0, height:0) |  | ColdBody, Dig2Rig, FloorTune, FreeClimbLine, GridBuild, HoldRig, LoopRig, MoveRig, NightHealth, PlaygroundFood, PlaygroundFreeClimb, PlaygroundHost, PlaygroundPack, ToolBar, TrunkRig, WoodAxe
+   ok   Survival_Playground, Play 1: one player with the new body
+   ok   Survival_Playground, Play 1: one HUD and nobody else draws over the world
+   ok   Survival_Playground: Tab opens the one pack screen, Pack|0.0 / 500 kg
+   ok   Survival_Playground: 10 places in the bar and 30 in the pack (10 and 30)
+   ok   Survival_Playground: a click on the axe makes one: axes 1 to 2, sticks 1 to 0, stones 13 to 12
+   FAIL Survival_Playground: two clicks move a stack of 6 from place 5 to 40, 25 things before and 25 after
+   FAIL Survival_Playground: the right button takes half: 0 stay and 0 move
+   FAIL Survival_Playground: a click outside drops the 3: 6 left, bundles on the ground 0 to 0, 5 places in use
+   ok   Survival_Playground: Tab closes it
+Survival_Playground | 2 | 1 | 1 | 1 | 0 | 1 | 1 | 148646 | 0 | (x:0, y:0, width:0, height:0) |  | ColdBody, Dig2Rig, FloorTune, FreeClimbLine, GridBuild, HoldRig, LoopRig, MoveRig, NightHealth, PlaygroundFood, PlaygroundFreeClimb, PlaygroundHost, PlaygroundPack, ToolBar, TrunkRig, WoodAxe
+   ok   Survival_Playground, Play 2: one player with the new body
+   ok   Survival_Playground, Play 2: one HUD and nobody else draws over the world
+GATE FAILED (5 lines)
+   FAIL Survival_Loop, Play 1: one player with the new body
+   FAIL Survival_Loop, Play 2: one player with the new body
+   FAIL Survival_Playground: two clicks move a stack of 6 from place 5 to 40, 25 things before and 25 after
+   FAIL Survival_Playground: the right button takes half: 0 stay and 0 move
+   FAIL Survival_Playground: a click outside drops the 3: 6 left, bundles on the ground 0 to 0, 5 places in use

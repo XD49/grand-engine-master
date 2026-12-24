@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &94511515
+--- !u!1 &129866180
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,92 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 94511517}
-  - component: {fileID: 94511516}
-  m_Layer: 0
-  m_Name: Values
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &94511516
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 94511515}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a2ecf628a8ddcdf40af91b02d08dd17d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: GE.Survival.Hud::GE.Survival.Hud.HudBench
-  hud: {fileID: 959423115}
-  life: 0.62
-  warmth: 0.5
-  climb: 0.8
-  healing: 1
-  warming: 0
-  tired: 0
-  felt: -18
-  windMs: 8
-  windFrom: -90
-  burning: 0
-  frostbite: 0
-  wet: 1
-  oiled: 0
-  tooHeavy: 0
-  heated: 1
-  sheltered: 1
-  fedHot: 1
-  fedCold: 0
-  oilLeftS: 45
-  fedLeftS: 240
-  fedFullS: 300
-  wanted: 0.35
-  lockedOn: 0
-  blind: 0
-  light: 1
-  gun: Rifle
-  rounds: 32
-  magazine: 45
-  spare: 3
-  reload: -0.01
-  aim: 1
-  injectors: 2
-  injectorWaitS: 38
-  promptKey: F
-  promptWord: take
-  promptHold: 0.55
-  message: too heavy to jump
-  pack: 1
---- !u!4 &94511517
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 94511515}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &683564881
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 683564884}
-  - component: {fileID: 683564883}
-  - component: {fileID: 683564882}
+  - component: {fileID: 129866183}
+  - component: {fileID: 129866182}
+  - component: {fileID: 129866181}
   m_Layer: 0
   m_Name: Camera
   m_TagString: Untagged
@@ -220,21 +137,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &683564882
+--- !u!81 &129866181
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 683564881}
+  m_GameObject: {fileID: 129866180}
   m_Enabled: 1
---- !u!20 &683564883
+--- !u!20 &129866182
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 683564881}
+  m_GameObject: {fileID: 129866180}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -279,13 +196,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &683564884
+--- !u!4 &129866183
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 683564881}
+  m_GameObject: {fileID: 129866180}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -294,7 +211,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &959423114
+--- !u!1 &145262664
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -302,8 +219,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 959423116}
-  - component: {fileID: 959423115}
+  - component: {fileID: 145262666}
+  - component: {fileID: 145262665}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -311,13 +228,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &959423115
+--- !u!114 &145262665
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 959423114}
+  m_GameObject: {fileID: 145262664}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3e7eabc323d96af4bbed0f19c2884744, type: 3}
@@ -327,13 +244,97 @@ MonoBehaviour:
   LiftPx: 0
   Hidden: 0
   StillCam: {fileID: 0}
---- !u!4 &959423116
+--- !u!4 &145262666
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 959423114}
+  m_GameObject: {fileID: 145262664}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &219262906
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 219262908}
+  - component: {fileID: 219262907}
+  m_Layer: 0
+  m_Name: Values
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &219262907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219262906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2ecf628a8ddcdf40af91b02d08dd17d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GE.Survival.Hud::GE.Survival.Hud.HudBench
+  hud: {fileID: 145262665}
+  life: 0.62
+  warmth: 0.5
+  climb: 0.8
+  healing: 1
+  warming: 0
+  tired: 0
+  felt: -18
+  windMs: 8
+  windFrom: -90
+  burning: 0
+  frostbite: 0
+  wet: 1
+  oiled: 0
+  tooHeavy: 0
+  heated: 1
+  sheltered: 1
+  fedHot: 1
+  fedCold: 0
+  oilLeftS: 45
+  fedLeftS: 240
+  fedFullS: 300
+  wanted: 0.35
+  lockedOn: 0
+  blind: 0
+  light: 1
+  gun: Rifle
+  rounds: 32
+  magazine: 45
+  spare: 3
+  reload: -0.01
+  aim: 1
+  injectors: 2
+  injectorWaitS: 38
+  promptKey: F
+  promptWord: take
+  promptHold: 0.55
+  message: too heavy to jump
+  fireWords: 
+  pack: 1
+--- !u!4 &219262908
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219262906}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -346,6 +347,6 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 683564884}
-  - {fileID: 959423116}
-  - {fileID: 94511517}
+  - {fileID: 129866183}
+  - {fileID: 145262666}
+  - {fileID: 219262908}

@@ -275,7 +275,9 @@ namespace GE.Survival.Hud
             }
             if (loop && loop.TreeLine != "")
             {
-                Say(s, null, loop.TreeLine);
+                // the old line ends in its key: here the key has its own place
+                int at = loop.TreeLine.IndexOf("   hold left mouse", System.StringComparison.Ordinal);
+                Say(s, at < 0 ? null : "LMB", at < 0 ? loop.TreeLine : "hold: " + loop.TreeLine.Substring(0, at));
                 if (loop.Working != null) s.PromptAt = OnScreen(loop.Working.At + Vector3.up * 1.3f);
                 return;
             }

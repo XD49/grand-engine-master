@@ -67,6 +67,7 @@ namespace GE.Survival.Hud.EditorTools
 
             // the picture is square and smaller than the layer it stands in
             l.Of(HudParts.Plus).inside = new Vector4(6f, 6f, 6f, 6f);
+            l.Of(HudParts.Plus).fontPx = 0;
             l.Of(HudParts.Injector).inside = new Vector4(0f, 0f, 2f, 5f);
             l.roundsLow = 0.5f;
             // the panel ends on the lowest slots

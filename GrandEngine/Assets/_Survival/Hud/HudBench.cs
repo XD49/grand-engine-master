@@ -29,7 +29,7 @@ namespace GE.Survival.Hud
         public float injectorWaitS = 38f;
         public string promptKey = "F", promptWord = "take";
         [Range(-0.01f, 1f)] public float promptHold = 0.55f;
-        public string message = "too heavy to jump";
+        public string message = "too heavy to jump", fireWords = "";
         [Tooltip("Off: no item bar and no pack")] public bool pack = true;
         public Inv Inv { get; private set; }
 
@@ -40,7 +40,7 @@ namespace GE.Survival.Hud
             felt = -100f;
             healing = warming = aim = tired = lockedOn = blind = false;
             burning = frostbite = wet = oiled = tooHeavy = heated = sheltered = fedHot = fedCold = false;
-            gun = promptKey = promptWord = message = "";
+            gun = promptKey = promptWord = message = fireWords = "";
             rounds = magazine = spare = injectors = -1;
         }
         void Start()
@@ -92,6 +92,7 @@ namespace GE.Survival.Hud
             s.PromptWord = promptWord;
             s.PromptHold = promptHold;
             s.Message = message;
+            s.FireWords = fireWords;
         }
     }
 }

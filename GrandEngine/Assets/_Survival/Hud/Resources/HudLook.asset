@@ -175,7 +175,7 @@ MonoBehaviour:
     up: 0
     color: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
     warn: {r: 0.36078432, g: 0.38039216, b: 0.40784314, a: 1}
-    fontPx: 26
+    fontPx: 0
     align: 4
     shown: 1
     warnPicture: {fileID: 0}
