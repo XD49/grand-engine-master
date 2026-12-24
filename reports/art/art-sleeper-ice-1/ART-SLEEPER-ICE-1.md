@@ -4,6 +4,8 @@
 
 *Blender, not the game. The fire is a flat stand-in flame. The last four pictures are enlarged.*
 
+**Corrected on 24 December, after the Checker:** cons 2 and 5, a new con 8, and the label of picture 3. The models are the same.
+
 ## Changed on the approved stand-in
 
 - The long drift behind it is gone. A low one is left, 0.62 m at its highest.
@@ -14,12 +16,13 @@
 ## Cons first
 
 1. **It needs a few lines of new code.** The game resizes one box today. Swapping models cannot be done with no code at all.
-2. **The far version is good from 130 m, not from 100 m.** At 100 m the change can be seen: up to 10.5 grey steps in the worst spot, and my limit is 3. At 130 m it is 2.3 or less, in all four stages, from 16 sides.
+2. **The far version is good from 130 m, not from 100 m.** At 100 m the change can be seen: up to 10.5 grey steps in the worst spot, and my limit is 3. In the first three stages it is over the limit from all 16 sides, in the last from 12 of 16. At 130 m it is 2.3 or less, in all four stages, from 16 sides.
 3. **At 200 m in day fog he hardly sees it.** Both models are a faint smudge there. The dead trees show better.
 4. **Four stages are four jumps.** The ice changes shape in one frame. Steam or a crack sound at each change would hide it. I made none.
-5. **The core is free early.** It looks out from the second stage on. If he may take it only at the end, the look and the rule do not agree.
+5. **The core shows too early for the rule.** It looks out from the second stage on. The game lets him take it only when the thaw is complete (`SwarmSleeper.cs` line 249). The Lead decides whether it may be seen before that. If not, the ice of stages 2 to 4 must be made again to cover it.
 6. **I tested walking only,** with steps of 0.3 and 0.5 m. Climbing by hand and jumping onto the roof are not tested.
 7. **The ground is flat in my pictures.** Nothing was tried in Unity.
+8. **It needs more free ground.** The drift's solid is 10.2 x 7.5 m. The old box is 3.6 x 2.8 m. The place needs that much free, even ground.
 
 ## The roof
 
