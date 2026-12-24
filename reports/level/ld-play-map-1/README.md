@@ -2,6 +2,8 @@
 
 **Counted on the land the game has today, seed 1. Not the 8 km land.** Nobody has played it.
 
+**Newer: [LD-PLAY-MAP-3](../ld-play-map-3/README.md)** has the way on finer ground: 400 m, with its crossing marked. The straight line from the crash crosses 19 to 24 m of open water, and a bank too steep to climb stands just north of the flat ground. Go round its right-hand end.
+
 ## Weak points first
 
 1. **The minutes are my guess.** They use 1.7 m/s on flat ground and count no deep snow.

@@ -7,6 +7,8 @@ Reserve: seed 2, place 1, 290 m west and 220 m north.
 
 Everything here is counted from numbers. Nobody has played it, and nothing is built.
 
+**Correction, LD-PLAY-MAP-3:** "ice on the way" and "no open water" are counted on the easiest way round, not on the straight line. On seed 1, places 1 and 2, the straight line crosses open water. See [LD-PLAY-MAP-3](../ld-play-map-3/README.md).
+
 ## Faults first
 
 1. **My sleeper list was for a land the game does not have.** LD-SLEEPER-1 used the new round 8 km land. The crash world still runs the old land. (An earlier version of this page said that the two crash places are 4,413 m apart. That number was wrong and means nothing: I compared positions from two different systems.) On the old land, 6 of the 9 listed places fail the game's own check even after its 20 m move.

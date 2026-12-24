@@ -6,6 +6,8 @@
 
 This is what the land can hold. It says nothing about how many sleepers a world should have or when they return.
 
+**Correction, LD-PLAY-MAP-3:** "ice on the way" and "no open water" are counted on the easiest way round, not on the straight line. On seeds 1 to 3, 13 of the 91 places I could check have open water on the straight line. See [LD-PLAY-MAP-3](../ld-play-map-3/README.md).
+
 ## Weak points first
 
 1. **They do run out in the end if a used place is never used again.** Seed 8 holds 20 more, seed 5 holds 25 and seed 26 holds 27. I did not count beyond 1,400 m. The land goes on there on every seed.

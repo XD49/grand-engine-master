@@ -6,6 +6,8 @@
 
 **Overtaken by LD-CRASH-PLACE-1 version 2.** The crash now moves on 32 seeds, and 20 of these 120 places change. Use `crash_and_sleepers_game_40.txt` from that page. The numbers below are for the old crash point.
 
+**Correction, LD-PLAY-MAP-3:** "ice on the way" and "no open water" are counted on the easiest way round, not on the straight line. On 46 of the 120 places the straight line crosses open water. See [LD-PLAY-MAP-3](../ld-play-map-3/README.md).
+
 ## Weak points first
 
 1. **Five seeds have no easy place: 6, 8, 12, 20 and 35.** Do not use them for a first play.

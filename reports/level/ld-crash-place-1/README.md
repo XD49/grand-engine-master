@@ -6,6 +6,8 @@
 
 **The rule finds a dry, gentle crash place on 39 seeds. Seed 1 stays by order, though it breaks two limits.** Its three sleeper places are the same. Eight seeds stay (1, 5, 11, 13, 24, 27, 34, 39). The other 32 move 5 to 84 m, most of them about 31 m.
 
+**Correction, LD-PLAY-MAP-3:** "ice on the way" and "no open water" are counted on the easiest way round, not on the straight line. On 46 of the 120 places the straight line crosses open water. See [LD-PLAY-MAP-3](../ld-play-map-3/README.md).
+
 ## Weak points first
 
 1. **Seed 1 is not a good place by my own limits.** One small part stands on 24° (limit 20), and two things lie on ice (limit one). The hull parts and the place where he wakes are fine. It stays because the first play is set there.

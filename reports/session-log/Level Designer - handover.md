@@ -255,3 +255,4 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The queue is empty. Resume with: "Read the Level Designer handover, then ask the Lead for the next job."
 - LD-BEAT-PLACE-2 takes the place of LD-BEAT-PLACE-1: 155/137/121 things on seeds 1 to 3, 64 to 69 % in sight with 70 degrees, no glow counted. Script `beat_place2.py`; chosen on one set of walks, counted on another.
 - The soldiers of LD-CRAFT-CLOTHES-1 are laid again only after the director's answers on 'in sight' and the cloth (Lead).
+- LD-PLAY-MAP-3 (game land): the land files agree with the game; my list's 'ice on the way' is for the easiest way, not the straight line. 46 of 120 near places have open water on the straight line, 5 fail a 50 m dry-detour rule (10 in the list the game has today). Scripts dry1.py, dry_draw.py. Open with the Lead: new places for the five failing ones (seeds 2, 23, 26, 29, 33)?
