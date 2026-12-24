@@ -2,7 +2,7 @@
 
 **PASS WITH NOTES.** All seven notes are answered. The 100 minutes come out the same in my own count. The page can go to the director.
 
-Checked at `ea2133886`: the changes, the sheet, `sums.py` run again, and `wind_out.txt` against my own count with the same wind rule. I ran no Unity.
+Checked at `8ad8629b3`: the changes, the sheet, `sums.py` run again, and `wind_out.txt` against my own count with the same wind rule. I ran no Unity.
 
 1. **In a leaky hut one wood feeding in the night is not enough.** The page now counts wind for wood as well ("about 6 minutes" in the hull). Two feedings, the first at dusk, then last:
 
