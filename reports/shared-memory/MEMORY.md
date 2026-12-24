@@ -227,3 +227,5 @@
 - [Sound: cinematic and big](sound-cinematic-big.md) — 25 Dec: all sound cinematic, huge scale (Dune as reference), not clean synth or literal; raid sounds redone whole
 - [Notify when a decision is needed](notify-when-decision-needed.md) — 25 Dec: PushNotification when cards/questions/builds wait on him; one per batch, never for progress
 - [Board answers 12-25 night](board-answers-12-25-night.md) — pulse A locked, siren higher+distant, no thaw sound; map = full window, no walking, no pause; mini radar top right; Mantle mouth closed; one number per machine
+- [Envato needs the subscription](envato-sounds-need-subscription.md) — 12-25: core pulse is Envato; keep the subscription until the game is finished; raw packs out of git
+- [Raid never ends, escape gym](raid-never-ends-escape-gym.md) — 25 Dec DECIDED: raid ends only by escape; siege+escape gym proposed, waits for his yes
