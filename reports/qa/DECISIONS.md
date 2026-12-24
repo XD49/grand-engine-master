@@ -9,9 +9,14 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The full map is a new window over the whole screen, like holding the map device to his face. He cannot walk while he looks at it, and the game does not pause. A full round radar, not a fan, with less information. The small radar sits at the top right. A try: no fire icon, only the heat map and enemy marks. A sleeper in ash colour: yes. Replaces "a full-screen map he can walk under". | board-answers-12-25-night, park-12-12-early (add 184) |
+| Raid sounds, round 4: core pulse A is locked. The siren: all three takes no; higher, and like a distant siren. The thaw has no sound for now. The siren 2.6 s after the blow: yes. | board-answers-12-25-night, park-12-12-early (add 184) |
+| The clothes (ART-CLOTH-1) are approved. The dead: A, a blanket over him. The player: 2, the mantle, trousers included, feet bare until boots. Ochre means cloth. To fix: the cloth over the mouth has no hole. | board-answers-12-25-night, park-12-12-early (add 184) |
+| The balance sheet (SYS-SHEET-2) is approved. "One number": a machine has the same health and bite time on patrol and in the raid. | board-answers-12-25-night, park-12-12-early (add 184) |
+| The fire's words stay off in his play, behind F12, until FIRE-STATUS-1 passes. The Lead's ruling. | park-12-12-early (add 181) |
 | Sound: the raid sounds go back whole. "I want the sound to sound cinematic. Imagine Dune. Something big." That this holds for all sound is the Lead's reading. The Watcher's Family A stays approved. | sound-cinematic-big, park-12-12-early (add 175) |
 | The drop card (UI-DROP-MAP-2) is approved in full: light in frost, thermal map, teal, pick-up list. | park-12-12-early (add 175) |
-| The radar stays pixelated and glitchy at every level. Upgrades give range and more data, never a higher resolution. A full-screen map he can walk under, and a small radar in the toolbar. Left or right is open. | radar-and-charger-answers-12-25, park-12-12-early (add 174) |
+| The radar stays pixelated and glitchy at every level. Upgrades give range and more data, never a higher resolution. A full-screen map he can walk under, and a small radar in the toolbar (**both replaced** by his answers above, add 184). | radar-and-charger-answers-12-25, park-12-12-early (add 174) |
 | The charger's core goes to the back, so he must dodge first and then shoot. He plays it before the design goes on. Art holds the charger. | radar-and-charger-answers-12-25, park-12-12-early (add 174) |
 | The first clothes cost the coat and 3 cloth, as built. | radar-and-charger-answers-12-25, park-12-12-early (add 174) |
 | The balance sheet: one row for each number on the tabs he opens. The doubles go to their own tab. | radar-and-charger-answers-12-25, park-12-12-early (add 174) |

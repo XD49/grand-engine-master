@@ -1,3 +1,26 @@
+# Check: ONE-WORLD-1 step 2, the clothes merged into the sleeper world (Coder 3)
+
+**PASS WITH NOTES.** The merge is clean, all my page repairs are done, and the seed 1 results read as the page says. The notes are for the page and for the next runs.
+
+Checked at `e8fe272f2` on `survival/sleeper-1`: the merge, the two lines on top, the page, `gates_clothes_merge.txt`, the new log lines file, the walk gate's facts, EditMode. I ran no Unity. Newest park note: add 184.
+
+1. **Nobody has walked to the sleeper in the new clothes.** The clothes gate makes them and stops. The walk gate wears the coat only. In this run he left at 12:01 with warmth 100 and reached the sleeper at 14:33 with warmth 11. The page does not give that number. Put it on the page. Without a run that does both, nothing shows that the clothes and the walk work together.
+2. **The rule for the fire's words is in the code, but no gate checks it.** With F12 off no words are made (`WoodFireLast.cs` 159). HudGate.Sleeper only writes down what the fire says; it does not fail if words are there. So "PASSED" does not prove this line.
+3. **The burning-stand cost is now 0.292 ms, and the page gives no number.** On the HUD merge it was 0.230, the limit is 0.200. That is three reds on a busy machine, and the last is the highest. One run on a quiet machine is owed.
+
+**Holds up:**
+- I made the merge again with git: the same result, no hand work.
+- Two lines of game code on top. Both hide test text behind F12. The cloth marks and the bench's ghost in the world stay.
+- cw40, cw31, cw22, cw24, cw25, cw26, cw28 and cw29 read as on the page. HudGate.Sleeper passes. The rifle is still 18 degrees off.
+- The walk gate: dead while carrying wood, check 5 failed, 33 m short, 3 machines alive. Run 11, before both merges, died in the same place. So the page is right not to blame the clothes.
+- **The 410 m line is there now,** and the exception lines are only the editor's drawing lines, as the page said. Both of my open notes are closed.
+
+**For the Lead:** `FireStatusGate.cs` must switch the test text on before FIRE-STATUS-1 can be run again. That is Coder 5's to know.
+
+**Not proved, and the page says so:** the hull nights, other seeds, F12, plain Play and making the clothes by hand.
+
+## Older check
+
 # Check: ONE-WORLD-1 step 1, the HUD merged into the sleeper world (Coder 3)
 
 **PASS WITH NOTES.** Both merges are clean and the seed 1 gates read as the page says. One thing that came in with the merge is not on the page.
