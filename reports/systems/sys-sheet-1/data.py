@@ -91,7 +91,7 @@ r("Raid","raid.group","Machines in one group, at most","machines",6,1,50,(SL,cs(
 r("Raid","raid.sides","They come from at most this many sides","sides",4,1,8,(SL,cs("sidesMax")))
 r("Raid","raid.spawn_near_m","They appear this far out, at least","m",40,10,200,(SL,v2("spawnM",0)))
 r("Raid","raid.spawn_far_m","... at most","m",55,10,300,(SL,v2("spawnM",1)))
-r("Raid","patrol.machines","Patrol: machines","machines",3,0,40,(CW,cs("patrolN")))
+r("Raid","patrol.machines","Patrol: machines","machines",3,0,40,(CW,cs("patrolN")),"Above 5, only 5 bite him at the same time. Above 20, only 20 hunt him. Those two limits are in the game, not in this sheet.")
 r("Raid","patrol.after_wake_s","Patrol: comes this long after he wakes","seconds",75,0,1800,(CW,cs("patrolAfterWakeS")))
 r("Raid","patrol.after_axe_s","... or this long after he takes the axe","seconds",45,0,1800,(CW,cs("patrolAfterAxeS")))
 r("Raid",None,"Patrols at night, times day","times",None,0,20,None,"Decided: more patrols at night. How many more is open: the 2 is only my stand-in. The game has one patrol, no count by day and night yet.",new=2)

@@ -90,7 +90,7 @@
 | The raid from one side was not watched | The drift check now watches the code that picks the sides. I ran it on RAID-LIGHT-1 (b913298cf) and it names it. The sheet's row must be reworded when that merges |
 | "Rounds when he wakes" | "Rounds with the rifle". The count is the same |
 
-**One more of the same kind, found while fixing the first:** on patrol the game still uses its start values for how many hunt (20) and bite (5) at once. The sheet's 12 and 3 are only for the raid, and now say so. A patrol of 3 never reaches either.
+**One more of the same kind, found while fixing the first:** on patrol the game still uses its start values for how many hunt (20) and bite (5) at once. The sheet's 12 and 3 are only for the raid, and now say so. A patrol of 3 never reaches either, and the note in the row "Patrol: machines" says what happens above that.
 
 ## What version 1 does not cover
 
