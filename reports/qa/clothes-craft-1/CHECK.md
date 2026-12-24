@@ -1,3 +1,28 @@
+# Check: CLOTHES-CRAFT-1, the repairs
+
+**PASS.** All five notes are answered, and I see nothing left that blocks the merge.
+
+Checked at `94999654f` (`coder4/clothes-craft-1`), 25 Dec 2026. Newest park note: add 171. I opened all 18 stills.
+
+**One small thing:** each run has one fight with a machine on the search for cloth, and the page does not say so. In run 9 he has 88 rounds when he wakes and 47 after it, in run 10 he has 80. One line on the page would do.
+
+**Holds up:**
+- Every still says that the clock was set. The night still also names 23:00, and the stills of run 10 name the tree that was taken away.
+- The newest `survival/sleeper-1` (`d4b4285d2`) is inside. A trial merge with `survival/hud-sleeper-1` and `survival/raidlight-1` also shows no conflict.
+- The runs were made at `a645c16d7`. I compared it with the tip: only gate code changed after it, no game code.
+- Run 9: clothes at 219 s, warmth 71. Run 10: 354 s, warmth 31. The logs agree with the page, with 0 failed in both.
+- Feels like -3.0 before and 0.0 after, by day. At 23:00 it is -12.7.
+- cw22 now has its file: 32 ok, PASS.
+- The director's play does start at 12:00 (`CrashWatchRig.cs:33` and `:191`). My older line about "the real 20:00 start" fell with that.
+
+**At the merge (Coder 3):** `ClothesTeach.OnGUI` needs one line once the HUD is in, or two texts show at once. The page gives the line. Git will not warn about it.
+
+**For the Lead:** is the price approved, coat and 3 cloth or 6 cloth without the coat? Without the coat the marks run out at 4 of 6.
+
+**Not proved:** cw40 under its new name is compiled, not run. Other seeds and the first night are not run. I ran no Unity.
+
+## Older check
+
 # Check: CLOTHES-CRAFT-1, the first craft
 
 **PASS WITH NOTES.** On seed 1 the clothes are made in both runs, and the page is open about its weak points. Fix points 1 and 2 before the merge.
