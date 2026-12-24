@@ -9,6 +9,11 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| The balance spreadsheet plan (SYS-SHEET-PLAN-1) is approved. Systems makes the sheet only. A coder makes the loader later. | park-12-12-early (add 168) |
+| The bench screen (UI-BENCH-3): the bench on the right. | park-12-12-early (add 168) |
+| The pack screen (UI-PACK-3): clicks. | park-12-12-early (add 168) |
+| The vehicle design (UI-VEH-2): the firebox at the tail. Design only, vehicles are not built. | park-12-12-early (add 168) |
+| Test keys with Alt go behind F12, except Alt+R, Alt+F5 and Alt+F9. The Lead's ruling, not the director's. | park-12-12-early (add 168) |
 | Loot drops to the ground first, shiny, with colour and name like Path of Exile, also when he searches a corpse: "the item should drop to the ground first, so we see it as certain shiny objects and we pick it up." Drawings come before code. | raid-fog-brute-drops, park-12-12-early (add 158) |
 | Materials and ammo are picked up by walking over them. Only gear needs a hand, and only gear gets the coloured name. Every drop has a light that reads through fog. Agreed. | raid-fog-brute-drops, park-12-12-early (add 159) |
 | A bigger, faster and tougher swarm one, "one off that come in every 5 small swarm", that drops an item. Agreed ("Agree to all."): it is the marked body that carries the prize, not a small Knocker. The numbers were agreed on the board on 24 Dec (SYS-BRUTE-1). | raid-fog-brute-drops, park-12-12-early (add 158, 159) |
@@ -33,7 +38,7 @@ I read the newest files in full. For older files I read the description and the 
 | The first gun stays the rifle for now: "No rifle is okay for now". That it means "the rifle stays" is the Lead's reading. The pistol waits for the gun talk. | night-siege-rule, park-12-12-early (add 163) |
 | Sound goes to him as one sound per short clip over a picture of its moment: "Second way now". No long files with many sounds. | sound-judged-by-clips, park-12-12-early (add 162) |
 | The sleeper loop is played: "I played it. and I think it was fun". | sleeper-play-1-12-24, park-12-12-early (add 149) |
-| One spreadsheet runs the balance, and the game loads it: "a way to load the sheet into the game, not putting in by hand one by one". How is open, it waits for his yes on SYS-SHEET-PLAN-1. | one-balance-spreadsheet |
+| One spreadsheet runs the balance, and the game loads it: "a way to load the sheet into the game, not putting in by hand one by one". How: approved with SYS-SHEET-PLAN-1 on 25 Dec. | one-balance-spreadsheet |
 | The three near sleepers lie at least 30° apart, seen from the crash. Seeds 8, 9 and 35 stay below it. Seeds 8 and 35 are marked "not for a first play", because the first sleeper has little wood. The Lead's decisions. | park-12-12-early (add 135, 137, 139) |
 | The first sleeper raid gets the ammo box of the 20 Dec raid: "Yes, ammo box at the sleeper". Behind a live switch. The five cases at the crash stay. Replaces "ammo stays" for the first play. | first-raid-verdict-12-20, park-12-12-early (add 128) |
 | Only interesting things count for the 60 to 70%: made by people, or one-off nature. "Normal scattered rocks and trees shouldnt count in this." How many things that needs is being counted (LD-BEAT-4). | beat-rule-and-terrain-v2-12-14, on LD-BEAT-3 |
