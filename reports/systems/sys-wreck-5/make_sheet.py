@@ -4,8 +4,8 @@ W=WAYS; ROCK=(92,100,110); SNOW=(214,222,230); GREEN=(120,176,140); AMB=(214,168
 def H1(t):
     global y; T(40,y,t,38,WARM,True); y+=56
 T(40,26,"Time to turn back",52,INK,True); y=P(40,96,"The wind above the cliff grows as he walks. A proposal. Counted, not played.",29,1000,DIM)+14
-y0=y; y+=62; bad=("If it grows before the top, he loses time and one to three suit walks fail.","On a windy day seed 2 still gives him only 40 seconds.","The howl, the snow at the edge and the bent walk are new work.","Seeds 4 to 6 are not counted.")
-hh=62+len(bad)*42+16; R(30,y0,1050,y0+hh,TILE); T(56,y0+12,"The weak points",32,RED,True)
+y0=y; y+=62; bad=("If it grows before the top, he loses time and one to three suit walks fail.","On a windy day seed 2 still gives him only 40 seconds.","The howl, the snow at the edge and the bent walk are new work.","On 2 of 15 new worlds the wreck is so near that he gets there without the suit. It must stand 4.5 minutes past the top.")
+hh=62+len(bad)*42+52; R(30,y0,1050,y0+hh,TILE); T(56,y0+12,"The weak points",32,RED,True)
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+6
 y=y0+hh+36; H1("The rule")
 R(30,y,1050,y+480,TILE); b=y+430; e=y+230
@@ -29,15 +29,15 @@ for s in '123':
     if g['w70']>0: bx=g['w70']; L([(X(bx),ye-8),(X(bx),ye+58)],4,WARM); T(X(bx)-64,ye-38,f"Bends {bx}",25,WARM,True)
     else: T(X(0)-64,ye-38,"Bends 0",25,WARM,True); L([(X(0),ye-8),(X(0),ye+58)],4,WARM)
     y+=164
-y=P(40,y+4,"If he turns back at the first shiver he lives, on every seed and at every day wind up to 2 m/s. He comes down hurt, with 75 health or more.",29,1000,COLD,True)+30
+y=P(40,y+4,"If he turns back at the first shiver he lives, on all 15 new worlds too, at every day wind up to 2 m/s. He comes down hurt, with 70 health or more.",29,1000,COLD,True)+30
 H1("Seconds he has past the top")
-y=P(40,y,"The last moment he can turn and live.",27,1000,DIM)+10
+y=P(40,y,"The last moment he can turn and live. The old ways of seeds 1 to 3.",27,1000,DIM)+10
 T(46,y,"The wind grows over",25,DIM); T(330,y,"Seed 1",25,DIM); T(480,y,"Seed 2",25,DIM); T(630,y,"Seed 3",25,DIM); T(780,y,"Suit walks lived",25,DIM); y+=40
 for nm,p,gg in(("40 m before the top",(40,0),1.6),("20 m before the top",(20,0),1.6),("10 m before the top",(10,0),1.6),("One step at the top",(0,0),1.6),("40 m past the top",PR,GG)):
     pick=p==PR; R(30,y,1050,y+54,TILE if pick else BG); T(46,y+9,nm,27,WARM if pick else INK,pick)
     for i,s in enumerate('123'): v=latest(s,p,G=gg); T(345+i*150,y+9,str(v),29,GREEN if v>=60 else AMB if v>=45 else RED,True)
     n=sum(walkY(s,x,v,p,True,gg).dead is None for s in W for x,v in CASES); T(800,y+9,f"{n} of 36",29,GREEN if n==36 else RED,True); y+=58
-y=P(40,y+10,"Nobody lives without the suit in any row, on the marked walks. My row uses 1.7 m/s, the others 1.6.",27,1000,DIM)+20
+y=P(40,y+10,"Nobody lives without the suit in any row, on the old walks. My row uses 1.7 m/s, the others 1.6.",27,1000,DIM)+20
 y+=16; H1("On a windy day, 2 m/s")
 for i,s in enumerate('123'):
     v=latest(s,PR,wind=2.,G=GG); T(40+i*340,y,f"Seed {s}",27,DIM); T(40+i*340,y+34,f"{v} s",44,GREEN if v>=60 else RED,True)

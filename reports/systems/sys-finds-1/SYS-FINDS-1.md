@@ -5,7 +5,7 @@ Picture: `SYS-FINDS-1_sheet.png`. Sums: `night.py`, `wood.py`.
 
 **My answer**
 1. **Look T passes the first-night rule.** Wreck and a fed fire: he lives on all three seeds, also in the worst wind direction. Either one alone: he dies.
-2. **The night takes 6 pieces of wood** if he lights the fire at dark. Kept burning from his arrival it takes 8 to 13. Two fires are the way: 2 pieces on arrival, 6 at dark.
+2. **The night takes 6 pieces of wood** if he lights the fire at dark. Kept burning from his arrival it takes 8 to 13. Two fires are the way. **The numbers for wood on this page are for the old door and today's wind. SYS-FINDS-2 replaces them: 10 pieces, 2 on arrival and 8 at dark.**
 3. **8 pieces lie at the wreck:** 4 inside, 4 just outside. He does not have to bring any. 4 from the crash are his room for error.
 4. **The wreck must also hold matches and kindling.** Without a fire he is dead before midnight.
 5. **The soldier's coat stays on him.**
@@ -82,7 +82,7 @@ Pieces he needs to end the night alive with at least 60 health. On seed 2 he arr
 | **The same, nearer wreck on seed 3** | | | 12 / **13** |
 
 - **At the crash it was 7 pieces:** 2 burning at the start and 5 fetched. My count is set on that night's log. One was left at the end.
-- **A cold man does not need the long fire.** Two pieces fill his warmth in under 30 seconds. Then he can let it go out, and light a second one at dark. That is why there are 2 matches: 2 pieces and then 6 make 8. **The Checker counted this: enough on all three seeds, in the worst wind too, and with the stronger cliff wind of SYS-WRECK-4.**
+- **A cold man does not need the long fire.** Two pieces fill his warmth in under 30 seconds. Then he can let it go out, and light a second one at dark. That is why there are 2 matches: 2 pieces and then 6 make 8. **With Art's new 1.3 m door and the cliff wind, 6 at dark are too few beside the fire. See SYS-FINDS-2: 2 and then 8.**
 - **With that cliff wind** a fire kept from his arrival needs 13 to 14 on seed 3.
 - **The 4 outside are the work.** A trip of 8 seconds costs 2 to 3 warmth at 20:00 and about 20 in the storm. Even five trips in the storm do not kill him. In the worst wind on seed 1 that leaves 10 warmth.
 - **What he carries up:** none to live. I would have him find out that 4 more, 20 of his 500, make the night easy. A piece is 1.1 m long and goes one at a time. Two swings of the axe make sticks that fit in the pack.

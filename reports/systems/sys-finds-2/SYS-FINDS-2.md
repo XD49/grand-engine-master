@@ -1,6 +1,6 @@
 # SYS-FINDS-2: the wood in the small wreck
 
-Systems, 24 Dec 2026. A proposal. **Counted from the game's own cold rules, in the flight suit, with the stronger wind (1.7 m/s, SYS-WRECK-5). Shelter numbers from Art's 1.3 m door (ART-WRECK-S2). Not played. Nothing is built.**
+Systems, 24 Dec 2026, version 2 (section 3b, the 15 new worlds). A proposal. **Counted from the game's own cold rules, in the flight suit, with the stronger wind (1.7 m/s, SYS-WRECK-5). Shelter numbers from Art's 1.3 m door (ART-WRECK-S2). Not played. Nothing is built.**
 
 **My answer: the Lead's 10 is the right number, but only if the wreck splits it. Two pieces lie loose by old ashes. Eight are tied in a bundle under the bed. More wood alone does not help.**
 
@@ -8,7 +8,7 @@ Systems, 24 Dec 2026. A proposal. **Counted from the game's own cold rules, in t
 
 ## Weak points first
 
-1. **Ten pieces do not save a player who burns them all on arrival.** He dies on seeds 1 and 3. Twelve still fail on seed 3. He would need 14, 11 and 15.
+1. **Ten pieces do not save a player who burns them all on arrival.** He dies on seeds 1 and 3. Twelve still fail on seed 3. He would need 14, 11 and 15. **On the 15 new worlds ten fail on 12 worlds, and in the worst wind on all 15.**
 2. **Nothing makes him wait.** The bundle is a hint. If he unties it at once, he is back at point 1.
 3. **If he never sees the bundle he dies** at about 23:00 to 23:30. So it must be in plain sight from the fire, not in the dark locker.
 4. **He must light a second fire at about 20:00.** At 22:00 seed 1 already costs him a little health. After that it goes fast.
@@ -54,6 +54,20 @@ Dead at, or lives. Usual wind side / worst wind side, on the bed. Seed 3 is the 
 - *Hiding eight in the locker.* It sits in the dark corner. If he misses it he dies.
 - *A written note.* He should learn it from the place.
 
+## 3b. The 15 new worlds
+
+The same count on every world of LD-ABOVE-2. He arrives between 11:33 and 15:19, with 64 to 100 warmth.
+
+| Wood | On the bed, usual / worst wind | Beside the fire, worst wind |
+|---|---|---|
+| 8, all on arrival | dies on all 15 / 15 | dies on 15 |
+| 10, all on arrival | dies on 12 / 15 | dies on 15 |
+| 12, all on arrival | dies on 5 / 9 | dies on 13 |
+| 2 and then 6 | lives on all | **dies on 4** (seeds 1, 5, 6, 40) |
+| **2 and then 8, at 20:00 or 21:00** | **lives on all, 100 health** | **lives on all, 100 health** |
+
+**The way home** in the suit is safe on all 15, also 30% slower and at 2 m/s. He must leave by 10:59 on seed 21 to be home at 19:00, later on all others.
+
 ## 4. Is there a light gun in the crash world?
 
 **No. The code has a pistol, but the crash world does not allow it.** I only read the code, on `origin/survival/one-1`.
@@ -67,11 +81,11 @@ Dead at, or lives. Usual wind side / worst wind side, on the bed. Seed 3 is the 
 
 - Whether a player reads "loose" and "tied" as "now" and "later".
 - Whether eight pieces fit under Art's bed. A piece is 1.1 m long.
-- Seeds 4 to 6, and the find half way on seed 2. Both wait for the Level Designer.
+- What the finds on the 15 new worlds hold. Five worlds have no find on the way. The page SYS-FINDS-1 is for the old ways.
 
 ## Questions for the director
 
-1. Ten pieces, two loose and eight tied? **My pick: yes.** The other choice is 15 loose pieces. That also works, but then the night asks nothing of him.
+1. Ten pieces, two loose and eight tied? **My pick: yes.** The other choice is 15 loose pieces. That worked on seeds 1 to 3 and is not counted on the new worlds, but then the night asks nothing of him.
 2. A pistol in the small wreck now, or later? **My pick: later.**
 
-Sums: `wood2.py`, `more.py`, each with its `_out.txt`.
+Sums: `wood2.py`, `more.py`, `all15.py`, `badday.py` (a bad morning in the wreck and the way home), each with its `_out.txt`.

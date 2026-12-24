@@ -1,8 +1,10 @@
 # SYS-WRECK-4: the suit is the ticket
 
-Systems, 24 Dec 2026, version 2, after the Checker's notes. A proposal. **Counted from the game's own cold rules on the Level Designer's land. Not played. Nothing is built.**
+Systems, 24 Dec 2026, version 3, after the Checker's second notes. A proposal. **Counted from the game's own cold rules on the Level Designer's land. Not played. Nothing is built.**
 
 **My answer: the two-step rule works, but not with 1.5 and 2.5, and not alone. Made clothes keep out 2 m/s, the suit keeps out 4 m/s, and the wind above the cliff is 1.6 m/s stronger.**
+
+**Changed in version 3:** the low ground is fully warm at the crash only, not on the whole low way. New rules for when the wind may change and how long a bad day lasts. The wood is now 10 pieces, see SYS-FINDS-2. The wind that grows is in SYS-WRECK-5.
 
 **Changed in version 2:** the extra wind is now one flat number, 1.6. Version 1 said 1.5 but the walks used 1.65 to 1.75. The low ground now never passes 2 m/s by day, because of a decision I had not named.
 
@@ -16,7 +18,7 @@ Picture sheet: `SYS-WRECK-4_sheet.png`. Sums: `two.py`, `flat.py`, `nights.py`, 
 4. **The line cannot be a height.** On seed 2 the low way already climbs to 26 m. By height alone 7 of the 36 walks fail. The game must know where the cliff edge is.
 5. **The step is sharp.** At 2 m/s he lives every walk. At 2.25 he reaches the seed 2 wreck with 37 health. At 2.5 he dies on seeds 1 and 2.
 6. **Without the suit he has about one minute above the cliff.** If he turns back after 90 seconds he is dead on two seeds. If he does not see the pilot from the top, he dies for a thing he could not know.
-7. **The small wreck burns a little more wood.** Lit at 20:00 it needs 6 pieces, in the worst wind 7. It holds 8. A fire lit on arrival needs far more, see section 3.
+7. **The small wreck burns a little more wood.** Lit at 20:00 it needs 6 pieces, in the worst wind 7. It should hold 10, see SYS-FINDS-2. A fire lit on arrival needs far more, see section 3.
 8. **The Lead asked for 3 m/s as a day to stay home. At the crash that breaks a decision:** "No cold by day on low ground (once clothed)". In made clothes 3 m/s kills him there in 6 minutes. My way out is in section 2.
 
 ## 1. The rule
@@ -66,9 +68,16 @@ This still needs the nearer wreck on seed 3 from SYS-WRECK-3. The old wreck ther
 |---|---|---|---|
 | Normal day | 1.2 m/s | 1.6 | lives |
 | Windy day | 2 | 1.6 | lives |
-| **Bad day** | **2** | **3** | **dead about 3 minutes past the top on every seed** |
+| **Bad day** | **2** | **3** | **dead 2.6 to 3.7 minutes past the top** |
 
-- **The low ground never passes 2 m/s by day.** So the decision holds: in made clothes he stays fully warm there.
+- **At the crash the wind never passes 2 m/s by day.** In made clothes he stays fully warm there.
+- **On the low way it is not fully warm at 2 m/s.** It feels like -0.8 at 10 m and -2.2 at 26 m. Walking he lives with full health. If he stands still in the open he dies after about 16 minutes at 20 m and 12 minutes at 26 m (the Checker's count). The decision does not say if those heights are "low ground". I read it as the crash and the flat land around it.
+- **Before he has made clothes a windy day is much harder.** In the coat he dies in the open after 4.2 minutes instead of 8.9, bare after 2.8 instead of 4.5. **So the first three days stay at 1.2 m/s, always.** Three is my guess. It must be longer than a normal player needs to make his clothes.
+- **A bad day is a bad morning.** It starts at dawn and is over by 10:00. That is 5 real minutes. Never two mornings in a row.
+- **Why 10:00:** the way home from the seed 2 wreck takes 14 minutes. If he leaves by 10:30 he is home at 19:00. If the wind held all day, he would need a second night there, and his wood is burnt. The Checker counted that night: dead in under 4 minutes.
+- **A player 30% slower does not make it home by dark on seed 2,** even if he leaves at 07:00.
+- **Waiting in the wreck is safe.** Three hours without fire in the suit cost him almost nothing.
+- **If he goes up on a bad morning in the suit,** he can turn back 30 seconds past the top on every seed. After 60 seconds he is dead on seed 2, after 90 on all three (one step at the top).
 - **On a bad day he is safe at home and cannot go up.** If it blows up while he sleeps in the wreck, he must wait. The way home would kill him on seeds 1 and 2.
 
 ## 3. The nights
@@ -93,12 +102,12 @@ This still needs the nearer wreck on seed 3 from SYS-WRECK-3. The old wreck ther
 | In the suit | lives, warm | lives, lowest warmth 89 | dead at 3.4 to 3.7 min | dead at 5.5 to 5.8 min |
 | In made clothes | lives, warm | **dead** beside the fire, at 7 to 8 min | not counted | not counted |
 
-The stronger wind up there is counted in this table. SYS-FINDS-1 was counted without it. From 20:00 its 8 pieces are still enough.
+The stronger wind up there is counted in this table. SYS-FINDS-1 was counted without it. Lit at 20:00, 8 pieces are still enough.
 
 - **"Worst wind" is Art's worst number beside the fire,** 57%. On the bed it is 71%, and warmer.
 - **A fire that burns from his arrival to the end of the storm eats 10 to 14 pieces,** in the worst wind 11 to 16. So 8 are not enough for that, least of all with the nearer wreck on seed 3.
-- **The answer is two fires:** 2 pieces when he arrives, 6 at dark. The Checker counted it with this wind: enough on all three seeds.
-- **T gets a wider door.** Its shelter numbers must then be measured again.
+- **The answer is two fires:** 2 pieces when he arrives, 6 at dark. With Art's new 1.3 m door that is too tight: beside the fire in the worst wind he dies on seed 1. **SYS-FINDS-2 makes it 2 and 8.**
+- **T has a wider door now,** 1.3 m. The table above is the old door. The new numbers are in SYS-FINDS-2.
 
 ## 4. How he reads the wind before he leaves
 
@@ -125,14 +134,14 @@ The stronger wind up there is counted in this table. SYS-FINDS-1 was counted wit
 
 **Is the wind above the cliff clearly stronger, so that he needs the flight suit there?** My pick: yes. Then the suit is the ticket. Without it, clothes that make home safe also make the wreck reachable without the suit.
 
-**Does the day wind change, with bad days only above the cliff?** My pick: yes. At home it stays at 2 m/s or less, so your rule "no cold by day on low ground" holds. The other choice is 3 m/s everywhere. Then he freezes at his own crash on such a day.
+**Does the day wind change, with bad days only above the cliff?** My pick: yes. At the crash it stays at 2 m/s or less, so your rule "no cold by day on low ground" holds there. The first three days stay calm, and a bad day is over by 10:00. The other choice is 3 m/s everywhere. Then he freezes at his own crash on such a day.
 
 The rule "clothes keep out a light wind" is already the Lead's card. With this page its numbers become 2 m/s for made clothes and 4 m/s for the suit.
 
 ## What I guessed and did not check
 
 - **Guesses:** 30 seconds to take the suit, and the width of the step, 1 m/s.
-- **The stronger wind starts in one step at the top of the climb.** In the game it should grow over the last metres. I did not count that.
+- **The stronger wind starts in one step at the top of the climb.** SYS-WRECK-5 counts a wind that grows. My pick there is 1.7 m/s over the first 40 m past the top.
 - **The Watcher, much later:** the 10, 16 and 11 degrees of SYS-WRECK-3 come out as 10, 16 and 10 with this rule. The camp and the way beyond the wreck count as above the cliff.
 - **Not counted:** machines, stamina, a gust, a wrong turn, seeds 4 to 6.
 - **Fire and wood** use the burn time from SYS-FINDS-1. The coal card may change it.

@@ -4,7 +4,7 @@ W=WAYS; ROCK=(92,100,110); SNOW=(214,222,230); GREEN=(120,176,140); AMB=(214,168
 def H1(t):
     global y; T(40,y,t,38,WARM,True); y+=56
 T(40,26,"Wood in the small wreck",52,INK,True); y=P(40,96,"The night in the flight suit, with the stronger wind. A proposal. Counted, not played.",29,1000,DIM)+14
-y0=y; y+=62; bad=("More wood does not save him if he lights it all on arrival. That needs up to 15 pieces.","If he finds only the two loose pieces, he dies before midnight.","Nothing can make him wait. The wreck can only show him.","He must tend a new fire at 20:00.")
+y0=y; y+=62; bad=("More wood does not save him if he lights it all on arrival. Ten fail on 12 of the 15 new worlds.","If he finds only the two loose pieces, he dies before midnight.","Nothing can make him wait. The wreck can only show him.","He must tend a new fire at 20:00.")
 hh=62+len(bad)*42+48; R(30,y0,1050,y0+hh,TILE); T(56,y0+12,"The weak points",32,RED,True)
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+6
 y=y0+hh+36; H1("When he lights it")
@@ -43,7 +43,7 @@ for k in range(9): a=k*math.pi*2/9; E(790+44*math.cos(a)-10,b-24+8*math.sin(a)-8
 T(210,y+128,"8 tied, under the bed",28,INK,True); T(210,y+168,"For the night",26,WARM); T(640,y+186,"2 loose, by old ashes",28,INK,True); T(640,y+226,"For now",26,WARM)
 P(56,b+26,"Untying the bundle takes a moment. It is a second choice, not a lock.",26,980,INK)
 y+=462; H1("Ten pieces, two fires")
-y=P(40,y,"Two on arrival, eight at 20:00. All seeds, both wind sides, on the bed or beside the fire.",27,1000,DIM)+10
+y=P(40,y,"Two on arrival, eight at 20:00. Seeds 1 to 3, both wind sides, on the bed or beside the fire.",27,1000,DIM)+10
 rs=[sim(s,10,-99,sh,(2,real(20)),tab=tb) for s in '123' for tb in(SH,SPOT) for sh in SH]; ok=sum(r['dead'] is None for r in rs)
-T(40,y,f"{ok} of {len(rs)} nights lived",44,GREEN,True); y+=66; T(40,y,f"Lowest health {min(r['lh'] for r in rs):.0f}",30,INK,True); y+=60
+T(40,y,f"{ok} of {len(rs)} nights lived",44,GREEN,True); y+=66; y=P(40,y,"He also lives on all 15 new worlds, with full health.",29,1000,INK,True)+20
 im=im.crop((0,0,1080*S,int(y+20)*S)).resize((1080,int(y+20)),Image.LANCZOS); im.save("SYS-FINDS-2_sheet.png"); print(im.size)
