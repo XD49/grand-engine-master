@@ -1,3 +1,16 @@
+# Check: TURN-AIM-1, the hole in the gate closed
+
+**PASS.** The gate now goes red if there is no rifle, no turn step, or less than 0.2 s in one. All my page notes are in.
+
+Checked at `f217a6bc5` on `survival/turn-aim-1`: only what changed since `6ef939f11`. I ran no Unity.
+
+- The new run: rifle there, 1 turn step of 0.77 s each way, at most 8 and 10 degrees off, 6 while walking. The gate passes with 0 errors.
+- Both bench lists are in the repo. They have the same 21 red lines, all about climbing. One differs by 0.01 s.
+
+**Not proved:** the new check was not seen going red. Crouching, slopes, other angles and slow frames were not run.
+
+## Older check
+
 # Check: TURN-AIM-1, the rifle stays on the view through a turn step
 
 **PASS WITH NOTES.** The cause and the fix hold, and the red line is green in the crash world. The new check has a hole that should be closed (note 1).

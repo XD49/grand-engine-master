@@ -1,3 +1,17 @@
+# Check: FOOT-PRINTS-1, the corrected page
+
+**PASS.** All seven page notes are in, and the gate passes again with 0 errors.
+
+Checked at `4d639d942` on `survival/foot-prints-1`: only what changed since `da9698d7e`. I ran no Unity.
+
+1. **One small thing in the gate, for later.** It wants at least one print on every pass. When less than 1 cm of loose snow is left, no print is pressed, and that is the rule. Pass 4 is already near it (17, 22 and 23 of about 32 in three runs), so a fifth pass or another line could go red with nothing wrong.
+
+**Holds up:** the landing speeds now come from the new body's settings, with the same numbers (0.45 and 0.35). Loose snow and speeds are the same as in the run before.
+
+**Still open:** the other crash-world gates have not run on this branch. The soft-edge line must become a real check in the same commit as Coder 2's fix.
+
+## Older check
+
 # Check: FOOT-PRINTS-1, his feet press prints again and his trail packs down
 
 **PASS WITH NOTES.** The prints are back, each pass packs the path further, and the old numbers are unchanged. It answers all the Lead asked for in park add 213. Before it goes to the director, the other crash-world gates should run on it (note 1).
