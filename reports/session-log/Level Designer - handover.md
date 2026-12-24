@@ -145,3 +145,12 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The cliff hides land from the Watcher: always work out its sight with the 24 m on top (raised() in first8.py).
 - Day fog is a low layer: it thins with height over the crash's ground. Use fog(distance, height) in first8.py, not the plain "90% at 135 m". Read from the Coder's branch, not on main, not measured.
 - Open for the director: closed line or open foot (my pick closed); what waits above the cliff (my pick one small wreck with a roof, 3-5 min past the first gate); how he finds the first way up (my pick a 10 m broken mast beside the nearest hand way; does not work on seed 3).
+
+## 2026-12-24 LD-CLIFF-TEST-1, and corrections to LD-FIRST-8 and LD-FAR-1
+- LD-CLIFF-TEST-1 (f7179b17c): reports/level/ld-cliff-test-1. Two walls north of the crash, seed 1, gate between them. Scripts test1_cut.py (needs LDGEN2_DATA), then test1.py, test1_check.py, test1_still.py (Blender), test1_draw.py.
+- Trick that saves earth: put the cliff's foot where the slope starts, not on the 25 m line.
+- Banks must be round and 46 degrees. Two flat 45 degree faces meet in a ridge of 35 degrees, and he can walk up that.
+- Raw FBX: the front looks to +Z, Art's page says -Z. The page has a one-piece test for the coder.
+- If Art doubles the notch (ART-CLIFF-1e): only the dips change in shape() of test1.py; make a new ground.bin.
+- LD-FIRST-8 was sent back and is corrected (7d61f040e): the body was seen in the game's log at 300 m on seed 3 only, never at 820 m. 28-31 min to 300 m, 16-20 of them empty. New pick: a small wreck with a roof half way between the last gate and the Watcher. The old pick (3-5 min past the first gate) is withdrawn.
+- LD-FAR-1: the mast is a test for Art first, not yet a question for the director.

@@ -33,8 +33,8 @@
     },
     {
       "dept": "level",
-      "doing": "Refit to the 8 km land done: LD-CLIFF-3 (77cb4f67e, cliff line on six seeds, closed and open), LD-FIRST-8 (379e4bc5f, the first two hours) and LD-FAR-1 (791ffe569, what he sees of the cliff). All three are with the Checker. Waiting for the next job",
-      "waiting": "Director comments on update 5",
+      "doing": "LD-CLIFF-TEST-1 done (f7179b17c, one test stretch near the crash, every piece and the ground under it). LD-FIRST-8 corrected after the send-back and LD-FAR-1 notes worked in (7d61f040e). All with the Checker. Queue empty",
+      "waiting": "Director: closed cliff line or open foot, and the test stretch first (cliff lines card); what waits on the way to the Watcher (LD-FIRST-8)",
       "blocked": ""
     },
     {
