@@ -39,7 +39,7 @@ namespace GE.Survival.Loop.EditorTools
             }
 
             // ===== 2. by the clock: a day changes nothing, a night gives 5 cm, three nights all of it =====
-            Normal(); yield return Put(20f, 8f, 0f); O.Clock.Set(1f); yield return null; yield return null; var spot = new Vector3(-30f, 0f, IceHost.RiverZ); var was = IceOf(spot, 4f); OpenAt(spot.x, spot.z, 1.6f); int hurt = F.Hurt;
+            Normal(); yield return Put(20f, 8f, 0f); O.Clock.Set(1f); yield return null; yield return null; var spot = new Vector3(-30f, 0f, IceHost.RiverZ); var was = IceOf(spot, 4f); OpenAt(spot.x, spot.z, 1.6f); int hurt = F.Hurt; yield return Seconds(1f); // the picture of the hole goes to the card a frame later
             Shot("ice_night_0_hole", new Vector3(-30f, 4f, -35f), spot, "ENV-1: the hole by day");
             yield return ClockOn(day - 30f); Check(F.Open(spot) && Cm(spot.x, spot.z) == 0f && hurt > 10, $"2: a whole day: still open, {Cm(spot.x, spot.z):0.0} cm, {hurt} points");
             yield return ClockOn(30f + night * 0.9f); float c9 = Cm(spot.x, spot.z); Check(F.Open(spot) && c9 > 4f, $"2: nine tenths of the night: {c9:0.0} cm, still open");
@@ -63,16 +63,28 @@ namespace GE.Survival.Loop.EditorTools
             yield return Put(20f, 8f, 0f); F.Freeze(1f); yield return Seconds(1f); Check(!F.Open(new Vector3(-26f, 0f, IceHost.RiverZ)), "3: he is gone: the next night shuts it");
 
             // ===== 4. a burning fire keeps its ice thin; a dead one lets it grow =====
-            Normal(); F.S.fireSpeed = 10f; var fa = new Vector3(-20f, 0f, IceHost.RiverZ); P.LayFire(fa, true); float tf = Time.time; while (Time.time - tf < 120f && !(F.Melts.Count > 0 && F.Melts[0].Stage >= 1)) { C.Health = 100f; C.Warmth = 100f; yield return null; }
-            F.S.fireSpeed = 1f; float under = Cm(fa.x, fa.z); F.Freeze(1f); yield return Seconds(0.5f); float after = Cm(fa.x, fa.z); Check(under < 11f && after <= under + 0.05f && after > 5f && F.Melts.Count == 1, $"4: a fire thinned 15 cm to {under:0.0}; a night with it burning: {after:0.0} cm");
+            Normal(); F.S.fireSpeed = 10f; float Left() => F.Melts.Count > 0 ? F.Melts[0].Cm0 - F.Melts[0].Gone : -1f; /* what the fire has left, cm; the ice itself follows in steps of 1 cm, so reading it at 10.0 left gave 10 or 11 by the frame: read it at 9.5 */ var fa = new Vector3(-20f, 0f, IceHost.RiverZ); P.LayFire(fa, true); float tf = Time.time; while (Time.time - tf < 120f && !(F.Melts.Count > 0 && F.Melts[0].Stage >= 1 && Left() < 9.5f)) { C.Health = 100f; C.Warmth = 100f; yield return null; }
+            F.S.fireSpeed = 1f; float under = Cm(fa.x, fa.z), count = Left(); F.Freeze(1f); yield return Seconds(0.5f); float after = Cm(fa.x, fa.z); Check(under < 11f && under - count < 1.01f && after <= under + 0.05f && after > 5f && F.Melts.Count == 1, $"4: a fire thinned 15 cm to {under:0.00}, by the fire's own count {count:0.00}; a night with it burning: {after:0.0} cm");
             foreach (var p in W.W.Pieces.Where(q => FlatD(q.Mid, fa) < 2f).ToArray()) for (int i = 0; i < p.S.Length; i++) { var q = p.S[i]; q.S = GE.Survival.Fire.SegState.Cold; q.Heat = 0f; q.Water = q.Kg; p.S[i] = q; }
             yield return Seconds(8f); F.Freeze(1f); yield return Seconds(0.5f); float dead = Cm(fa.x, fa.z); Check(dead > under + 3f && F.Melts.Count == 0, $"4: the fire out, one more night: {dead:0.0} cm, the pool is gone");
 
             // ===== 5. the save: holes come back the same, and go on freezing =====
             Normal(); OpenAt(-30f, IceHost.RiverZ, 1.6f); F.Freeze(1f); yield return Seconds(0.5f); OpenAt(-26f, 16f, 1.3f); OpenAt(-40f, IceHost.RiverZ, 1f); yield return null; var all = IceOf(Vector3.zero, 999f); int n0 = F.SaveHoles(); long size = new System.IO.FileInfo(IceField.SavePath).Length;
             F.NewIce(); yield return null; bool gone = !F.Open(new Vector3(-26f, 0f, 16f)); int n1 = F.LoadHoles(); yield return null; var back = IceOf(Vector3.zero, 999f); float diff = 0f; for (int k = 0; k < all.Count; k++) diff = Mathf.Max(diff, Mathf.Abs(all[k].t - back[k].t));
-            Check(gone && n0 == n1 && n0 > 20 && diff < 1e-6f && F.Open(new Vector3(-26f, 0f, 16f)) && F.Open(new Vector3(-40f, 0f, IceHost.RiverZ)) && !F.Open(new Vector3(-30f, 0f, IceHost.RiverZ)), $"5: saved {n0} points ({size} bytes), new ice, loaded {n1}: most any point differs {diff * 100f:0.0000} cm; two open, one with its night-old skin ({Cm(-30f, IceHost.RiverZ):0.0} cm)"); Shot("ice_night_2_loaded", new Vector3(-34f, 7f, -38f), new Vector3(-34f, 0f, -26f), "ENV-1: loaded: an open hole and a night-old one");
+            Check(gone && n0 == n1 && n0 > 20 && diff < 1e-6f && F.Open(new Vector3(-26f, 0f, 16f)) && F.Open(new Vector3(-40f, 0f, IceHost.RiverZ)) && !F.Open(new Vector3(-30f, 0f, IceHost.RiverZ)), $"5: saved {n0} points ({size} bytes), new ice, loaded {n1}: most any point differs {diff * 100f:0.0000} cm; two open, one with its night-old skin ({Cm(-30f, IceHost.RiverZ):0.0} cm)"); yield return Seconds(1f); /* the ground over the loaded holes is redrawn over some frames */ Shot("ice_night_2_loaded", new Vector3(-34f, 7f, -38f), new Vector3(-34f, 0f, -26f), "ENV-1: loaded: an open hole and a night-old one");
             F.Freeze(1f); yield return Seconds(0.5f); Check(!F.Open(new Vector3(-26f, 0f, 16f)) && Mathf.Abs(Cm(-30f, IceHost.RiverZ) - 10f) < 0.1f, $"5: one night after the load: the open one shut, the older one {Cm(-30f, IceHost.RiverZ):0.0} cm");
+            // saved and loaded in the middle of a night, between two of the ice's ten steps: the hole must still be shut at dawn
+            foreach (float at in new[] { 0.19f, 0.47f, 0.95f })
+            {
+                Normal(); O.Clock.Set(day - 60f); yield return null; yield return null; OpenAt(spot.x, spot.z, 1.6f); yield return ClockOn(60f + night * at); float b0 = Cm(spot.x, spot.z); int a0 = F.SaveHoles(); F.NewIce(); yield return null; int a1 = F.LoadHoles(); float b1 = Cm(spot.x, spot.z);
+                yield return ClockOn(night * (1f - at) + 5f); Check(a0 == a1 && !F.Open(spot), $"5: saved and loaded {at * 100f:0}% into the night ({b0:0.00} cm, in the save {b1:0.00}): at dawn {Cm(spot.x, spot.z):0.00} cm, {(F.Open(spot) ? "OPEN" : "shut")}");
+            }
+            // a hole made after dusk has not had a whole night at dawn: it stays open that day and shuts in the next night
+            foreach (float at in new[] { 0.05f, 0.5f })
+            {
+                Normal(); O.Clock.Set(day + night * at); yield return null; yield return null; OpenAt(spot.x, spot.z, 1.6f); yield return ClockOn(night * (1f - at) + 5f); float dawn = Cm(spot.x, spot.z); bool openDawn = F.Open(spot); yield return ClockOn(day + night);
+                Check(openDawn && !F.Open(spot), $"5: a hole made {at * 100f:0}% into the night: {dawn:0.0} cm at dawn, {(openDawn ? "open" : "shut")}; after the next night {Cm(spot.x, spot.z):0.0} cm");
+            }
             System.IO.File.Delete(IceField.SavePath);
 
             // ===== 6. what it costs: 24 holes freeze over in one night =====

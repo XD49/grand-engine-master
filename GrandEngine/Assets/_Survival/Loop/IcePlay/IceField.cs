@@ -292,6 +292,7 @@ namespace GE.Survival.Loop.IcePlay
         // the world's own save format (WorldSave), which already carries the ice change of a point
         public WorldSave.Data Capture()
         {
+            if (owed > 0f) { Freeze(owed); owed = 0f; } // the part of the night not yet given to the ice (up to a tenth) goes in first, or the load would lose it
             while (toFreeze.Count > 0) { var (n, k) = toFreeze.Dequeue(); FreezeSquare(n, k); }
             var d = new WorldSave.Data { Cell = g.Cell, Player = host.Player.transform.position };
             foreach (int n in hurt) { float e = g.EditAt(n % g.Nx, n / g.Nx).Ice; if (e != 0f) d.Edits.Add(new WorldSave.Edit { Gx = n % g.Nx, Gz = n / g.Nx, Value = new CellEdit { Ice = e } }); }
@@ -299,7 +300,7 @@ namespace GE.Survival.Loop.IcePlay
         }
         public void Restore(WorldSave.Data d)
         {
-            NewIce(); foreach (var e in d.Edits) { if (!g.InRange(e.Gx, e.Gz) || !g.HasWater(e.Gx, e.Gz)) continue; g.ChangeIce(e.Gx, e.Gz, e.Value.Ice); hurt.Add(e.Gz * g.Nx + e.Gx); }
+            NewIce(); clockT = -1f; foreach (var e in d.Edits) { if (!g.InRange(e.Gx, e.Gz) || !g.HasWater(e.Gx, e.Gz)) continue; g.ChangeIce(e.Gx, e.Gz, e.Value.Ice); hurt.Add(e.Gz * g.Nx + e.Gx); }
             Changed(0, 0, g.Nx - 1, g.Nz - 1);
         }
         public static string SavePath => WorldSave.PathFor("iceplay");

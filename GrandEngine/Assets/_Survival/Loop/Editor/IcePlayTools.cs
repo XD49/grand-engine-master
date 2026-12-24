@@ -234,7 +234,7 @@ namespace GE.Survival.Loop.EditorTools
         }
 
         // two Plays in one editor session: the second must start like the first
-        static int iceRunN; static string iceFirst;
+        static int iceRunN, iceSaved; static string iceFirst;
         public static void IceTwo()
         {
             running = true; errors = 0; firstError = ""; fails.Clear(); iceRunN = 0; Application.logMessageReceived += OnLog; MakeIcePlay(); EditorSceneManager.OpenScene(IceScenePath); jobs.Clear(); jobs.Push(IceTwoRun()); t0 = EditorApplication.timeSinceStartup;
@@ -244,8 +244,10 @@ namespace GE.Survival.Loop.EditorTools
         static IEnumerator IceTwoRun()
         {
             yield return IceUp(); string start = $"creaks {F.Creaks}, cracks {F.Cracks}, breaks {F.Breaks}, holes {F.Holes}, drowned {F.Drowned}, patches {F.Patches.Count}, blocks {F.Blocks.Count}, machines {SwarmRig.I.Alive}, breakers {SwarmBreaker.All.Count}";
+            if (iceRunN == 1) { int ln = F.LoadHoles(); Check(ln == iceSaved && ln > 20 && F.Open(new Vector3(-30f, 0f, IceHost.RiverZ)), $"8: Play 2 loads the holes that Play 1 saved: {ln} of {iceSaved} points, the hole is {(F.Open(new Vector3(-30f, 0f, IceHost.RiverZ)) ? "open" : "SHUT")}"); System.IO.File.Delete(IceField.SavePath); }
             Flat(6f); F.S.packFill = 500f; yield return Put(-26f, 16f, 0f); yield return Seconds(3f); Check(F.Breaks == 1, $"8: Play {iceRunN + 1}: he breaks 6 cm with a full pack once ({F.Breaks})");
             LoopGun.TellBlast(On(-20f, 16f), 3f); yield return null; Check(F.BlastHoles == 1, $"8: Play {iceRunN + 1}: one blast, one hole ({F.BlastHoles}: more = a listener left from the last Play)");
+            if (iceRunN == 0) { Normal(); OpenAt(-30f, IceHost.RiverZ, 1.6f); iceSaved = F.SaveHoles(); }
             if (iceRunN == 0) { iceFirst = start; iceRunN = 1; GateInput.End(); Time.captureFramerate = 0; EditorApplication.isPlaying = false; yield break; }
             Check(start == iceFirst, $"8: Play 2 starts like Play 1: [{start}] / [{iceFirst}]"); EditorApplication.playModeStateChanged -= IceTwoState; Done();
         }
