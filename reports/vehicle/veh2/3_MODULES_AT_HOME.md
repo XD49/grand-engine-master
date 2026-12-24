@@ -1,6 +1,6 @@
 # VEH-2, job 3: modules are changed only at home
 
-Branch `coder4/veh-1`, code `1cedc228a`. Test: `modules.txt`, two Plays, passed. Stills `5` and `6`.
+Branch `coder4/veh-1`, code `98421ce5d`. Test: `modules.txt`, two Plays, passed. Stills `5` and `6`.
 
 ## Not good, or not decided
 - **What "home" is in the game is not decided.** Here it is a stand-in: a ring of posts round the start, 15 m, a slider.

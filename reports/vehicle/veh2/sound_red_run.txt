@@ -1,0 +1,16 @@
+VEH-1 gate; domain reload is off, as he plays; only sound
+---- Play 1
+light scout (scout): start -28.4 dB, peak 0.17; idle -31.2 dB, peak 0.09; flat -25.8 dB, peak 0.17, pitch 1.12 at 87 % of its top speed; 15 deg -26.0 dB, peak 0.16, pitch 0.95 at 58 %; with the sledge -24.8 dB, peak 0.25 (packed: firm 0.48; loose snow: loose 0.48); stop -31.0 dB, peak 0.15
+sledge hauler (hauler): start -30.2 dB, peak 0.19; idle -33.6 dB, peak 0.09; flat -26.7 dB, peak 0.21, pitch 1.12 at 87 % of its top speed; 15 deg -26.8 dB, peak 0.21, pitch 0.94 at 57 %; with the sledge -25.6 dB, peak 0.25 (packed: firm 0.48; loose snow: loose 0.48); stop -31.5 dB, peak 0.18
+heavy crawler (crawler): start -25.5 dB, peak 0.28; idle -32.7 dB, peak 0.10; flat -21.3 dB, peak 0.29, pitch 1.12 at 89 % of its top speed; 15 deg -21.3 dB, peak 0.29, pitch 0.96 at 65 %; with the sledge -20.9 dB, peak 0.35 (packed: firm 0.47; loose snow: loose 0.44); stop -26.7 dB, peak 0.24
+wheeled truck (truck): start -24.8 dB, peak 0.19; idle -28.5 dB, peak 0.11; flat -21.5 dB, peak 0.20, pitch 1.14 at 94 % of its top speed; 15 deg -21.5 dB, peak 0.20, pitch 0.97 at 67 %; with the sledge -21.2 dB, peak 0.27 (packed: firm 0.48; loose snow: loose 0.48); stop -26.4 dB, peak 0.21
+frames too long to hear all of: 0
+---- Play 2
+light scout (scout): start -28.4 dB, peak 0.17; idle -31.2 dB, peak 0.09; flat -25.9 dB, peak 0.17, pitch 1.12 at 87 % of its top speed; 15 deg -25.9 dB, peak 0.17, pitch 0.95 at 58 %; with the sledge -24.9 dB, peak 0.24 (packed: firm 0.48; loose snow: loose 0.48); stop -31.0 dB, peak 0.15
+sledge hauler (hauler): start -30.2 dB, peak 0.19; idle -33.6 dB, peak 0.09; flat -26.7 dB, peak 0.21, pitch 1.12 at 87 % of its top speed; 15 deg -26.8 dB, peak 0.23, pitch 0.94 at 57 %; with the sledge -25.6 dB, peak 0.25 (packed: firm 0.48; loose snow: loose 0.48); stop -31.5 dB, peak 0.17
+heavy crawler (crawler): start -25.5 dB, peak 0.28; idle -32.7 dB, peak 0.10; flat -21.2 dB, peak 0.30, pitch 1.12 at 89 % of its top speed; 15 deg -21.2 dB, peak 0.28, pitch 0.96 at 65 %; with the sledge -20.9 dB, peak 0.34 (packed: firm 0.47; loose snow: loose 0.44); stop -26.7 dB, peak 0.24
+FAILED: wheeled truck: driving it does not work harder (idle 0.38, load 0.09)
+wheeled truck (truck): start -24.7 dB, peak 0.19; idle -28.5 dB, peak 0.11; flat -24.3 dB, peak 0.20, pitch 0.96 at 22 % of its top speed; 15 deg -21.5 dB, peak 0.20, pitch 0.97 at 67 %; with the sledge -21.2 dB, peak 0.27 (packed: firm 0.48; loose snow: loose 0.48); stop -26.4 dB, peak 0.20
+frames too long to hear all of: 3
+==== FAILED: 1, 569 s
+  Play 2: wheeled truck: driving it does not work harder (idle 0.38, load 0.09)

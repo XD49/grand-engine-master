@@ -7,42 +7,42 @@ ok   off and cold it draws nobody
 ok   just started it is noticed from 0.2 m only
 warm after 5.0 s: noticed from 40 m
 ok   it warms in the time the slider says, to the distance the slider says
-engine hot, 25 m away: 24 of 24 came to it, the first after 8.0 s; most drawn at once 24; nearest 0.5 m from it; the furthest was 28.3 m away when drawn; frames x bodies inside the hull 0
+engine hot, 25 m away: 24 of 24 came to it, the first after 8.1 s; most drawn at once 24; nearest 0.5 m from it; the furthest was 28.3 m away when drawn; frames x bodies inside the hull 0
 ok   hot it draws them from 25 m
 ok   nobody is drawn from further than its distance (28.3 of 40 m)
 ok   none stands inside the hull
-engine hot, 35 m away: 24 of 24 came to it, the first after 12.4 s; most drawn at once 24; nearest 0.5 m from it; the furthest was 38.3 m away when drawn; frames x bodies inside the hull 0
+engine hot, 35 m away: 24 of 24 came to it, the first after 13.5 s; most drawn at once 24; nearest 0.5 m from it; the furthest was 38.2 m away when drawn; frames x bodies inside the hull 0
 ok   hot it draws them from 35 m
-ok   nobody is drawn from further than its distance (38.3 of 40 m)
+ok   nobody is drawn from further than its distance (38.2 of 40 m)
 ok   none stands inside the hull
-engine hot, 48 m away: 17 of 24 came to it, the first after 19.6 s; most drawn at once 19; nearest 0.5 m from it; the furthest was 40.0 m away when drawn; frames x bodies inside the hull 0
+engine hot, 48 m away: 17 of 24 came to it, the first after 19.7 s; most drawn at once 19; nearest 0.5 m from it; the furthest was 40.0 m away when drawn; frames x bodies inside the hull 0
 ok   nobody is drawn from further than its distance (40.0 of 40 m)
 ok   none stands inside the hull
-switched off with 24 at it: the last lets go after 19.8 s (cold after 20); 12 s later 0 are within 6 m
+switched off with 24 at it: the last lets go after 19.9 s (cold after 20); 12 s later 0 are within 6 m
 ok   off, it cools and they leave
-it drives 24 m in 4.3 s: 24 after it at most, 24 at the end, the furthest 26 m behind; frames x bodies inside the hull 0
+it drives 24 m in 4.4 s: 24 after it at most, 24 at the end, the furthest 26 m behind; frames x bodies inside the hull 0
 ok   it drives with its engine on and they run after it
 ok   with the engine off W does not drive it (0.00 m)
-a wood fire of 8 burning pieces, 11 m away: 4 of 24 came to it, the first after 4.3 s; most drawn at once 0; nearest 0.3 m from it; pieces dragged off 4
+a wood fire of 8 burning pieces, 11 m away: 4 of 24 came to it, the first after 4.4 s; most drawn at once 0; nearest 0.3 m from it; pieces dragged off 4
 ok   burning wood still draws them and is dragged off, as before
 the same fire from 25 m: 0 of 24 came to it; most drawn at once 0; nearest 17.9 m from it; pieces dragged off 0
 ok   a small fire is not noticed from 25 m (its number is 14)
-the fire at 11 m and a hot engine 20 m behind it: pieces dragged off 3; at the engine at the end 24
+the fire at 11 m and a hot engine 20 m behind it: pieces dragged off 3; at the engine at the end 22
 ok   with both, somebody is drawn
-with the game's own shares, hot, 25 m away: 8 of 24 came to it, the first after 9.6 s; most drawn at once 8; nearest 0.5 m from it
+with the game's own shares, hot, 25 m away: 8 of 24 came to it, the first after 10.5 s; most drawn at once 8; nearest 0.5 m from it
 ok   only the raiders among them go for it
 ok   the vehicle is gone and so is its heat (1 giver)
-the swarm's own script: 0.02 ms in the last frame
+the swarm's own script: 0.09 ms in the last frame
 ---- Play 2
 the machines' numbers: raiders 0.45, wall 0.35, guards 0.20; a small fire is noticed from 14 m
 ok   one giver of heat before there is a vehicle: 1
 ok   the vehicle gives heat too (2 givers); cold and off it is noticed from 0 m
 engine off, 25 m away: 0 of 24 came to it; most drawn at once 0; nearest 16.5 m from it
 ok   off and cold it draws nobody
-ok   just started it is noticed from 0.1 m only
+ok   just started it is noticed from 0.3 m only
 warm after 5.0 s: noticed from 40 m
 ok   it warms in the time the slider says, to the distance the slider says
-engine hot, 25 m away: 24 of 24 came to it, the first after 8.1 s; most drawn at once 24; nearest 0.5 m from it; the furthest was 28.3 m away when drawn; frames x bodies inside the hull 0
+engine hot, 25 m away: 24 of 24 came to it, the first after 7.9 s; most drawn at once 24; nearest 0.5 m from it; the furthest was 28.3 m away when drawn; frames x bodies inside the hull 0
 ok   hot it draws them from 25 m
 ok   nobody is drawn from further than its distance (28.3 of 40 m)
 ok   none stands inside the hull
@@ -62,10 +62,10 @@ a wood fire of 8 burning pieces, 11 m away: 4 of 24 came to it, the first after 
 ok   burning wood still draws them and is dragged off, as before
 the same fire from 25 m: 0 of 24 came to it; most drawn at once 0; nearest 17.9 m from it; pieces dragged off 0
 ok   a small fire is not noticed from 25 m (its number is 14)
-the fire at 11 m and a hot engine 20 m behind it: pieces dragged off 3; at the engine at the end 22
+the fire at 11 m and a hot engine 20 m behind it: pieces dragged off 3; at the engine at the end 23
 ok   with both, somebody is drawn
 with the game's own shares, hot, 25 m away: 8 of 24 came to it, the first after 9.6 s; most drawn at once 8; nearest 0.5 m from it
 ok   only the raiders among them go for it
 ok   the vehicle is gone and so is its heat (1 giver)
-the swarm's own script: 0.02 ms in the last frame
-==== PASSED, 589 s
+the swarm's own script: 0.07 ms in the last frame
+==== PASSED, 591 s
