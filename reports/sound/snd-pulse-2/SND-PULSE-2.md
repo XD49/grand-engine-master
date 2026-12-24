@@ -11,7 +11,7 @@
 1. **The pulse and the blast depend on a subscription.** See "Licence".
 2. **The blast is only 2 dB louder than the pulse.** It is much brighter (about 9 dB louder above 250 Hz) and lasts longer, but if it does not feel like the biggest sound, turn the pulse and the rise down. The blast has no room left.
 3. **The pulse is almost all deep bass.** On a phone or small speaker most of its weight is lost.
-4. **The rise is very quiet,** 19 dB under the pulse, as he asked. Wind and guns may cover it. It is one number to turn up.
+4. **The rise is very quiet,** 20 dB under the pulse, as he asked. Wind and guns may cover it. It is one number to turn up.
 5. Not tested in the game with guns, wind and machines.
 
 ## What he has approved, and what he has not heard
@@ -70,6 +70,11 @@ Line numbers are from `survival/sleeper-1`.
   - At the blast it stops in 0.15 s. The sudden silence should make the blast feel bigger.
   - After the 10 quiet seconds it comes back with the beats, fading in over 6 s.
   - When he takes the core it fades out in 0.5 s.
+- **Always, with the switch on or off, the loop must stop:**
+  - When he dies: fade out in 0.5 s.
+  - When a save is loaded or the world restarts: stop at once. If the loaded raid is running, it fades in again after the next beat.
+  - When he goes so far that the beats no longer play: fade out in 2 s. It fades in again after the next beat he can hear.
+  - When the game is paused, it pauses too.
 
 **The blast**
 - Its own name, played where `core_blast_boom` plays now (`SwarmSleeper.cs:397`).
@@ -87,7 +92,8 @@ Line numbers are from `survival/sleeper-1`.
 | Pulse | -10.6 dB | -20.8 dB |
 
 - The blast file is the same, byte for byte, as the one in the clip he chose. Peak 0.95, no flat tops. At 9.2 s it is at -66 dB, before the first beat after the quiet.
-- Rise: loudness steady within 1 dB, and the step where it loops (0.010) is smaller than the normal steps around it (0.041). In game it is at -29.7 dB, half of the last siren (-23.7).
+- Rise: loudness steady within 0.6 dB over 3 s (over 0.4 s it moves 4.2 dB), and the step where it loops (0.010) is smaller than the normal steps around it (0.041). At volume 0.20 it is at -30.8 dB, 7 dB under the last siren (-23.7), so slightly less than half. The clip he chose has this same level.
+- The join of the rise has a very small kink above 6 kHz, near -81 dB at volume 0.20 (found by the Checker). Nobody should hear it. Fix it if the file is ever made again.
 - Peaks before Master: pulse and rise 0.80 at most, blast and a fading rise 1.05 at most (0.63 after Master).
 - Pulse and blast together, with the blast at any moment up to 3.5 s after a hit: 1.62 at worst without the 0.1 s fade, 0.95 with it. In the clip he heard, the pulse was not faded, but it was already far below the blast there. This does not count the ice cracks, a dying machine or guns.
 
