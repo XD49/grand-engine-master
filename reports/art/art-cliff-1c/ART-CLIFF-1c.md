@@ -32,6 +32,8 @@ Models: `ArtSource/Props/CliffKit/v05_way/`.
 | Cliff_Hand_B1, B2, B3 | 1, 2, 3 | 924, 924, 948 |
 | Cliff_Hand_Cone_A, Cone_B | ground | 650, 615 |
 
+Cone_A is 14.6 m wide and 3.0 m high. Cone_B is 11.2 m wide and 2.7 m high.
+
 A, B and the cones have one picture of 2048 each, at 64 px per metre.
 
 ## My test: he can climb both, and nothing beside them
