@@ -9,6 +9,9 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
+| Loot drops to the ground first, shiny, with colour and name like Path of Exile, also when he searches a corpse: "the item should drop to the ground first, so we see it as certain shiny objects and we pick it up." Drawings come before code. | raid-fog-brute-drops, park-12-12-early (add 158) |
+| Asked for, not designed: a bigger, faster and tougher swarm one, "one off that come in every 5 small swarm", that drops an item. | raid-fog-brute-drops, park-12-12-early (add 158) |
+| A try, asked by the director as a question: less visibility only while he is being watched, so he does not see where the swarm comes from. Behind a switch. 60 m is the Lead's stand-in. | raid-fog-brute-drops, park-12-12-early (add 158) |
 | Proposed by the director, with a "maybe" and a question mark: "Ammo cases can maybe fill the magazine into the pack until 6 ? So we dont over fill the pack." The Lead's reading, not yet confirmed: a tap fills up to 6, which is one slot; holding F takes more. | magazines-in-the-pack, park-12-12-early (add 157) |
 | Spare magazines live in the pack and stack, with no fixed cap: "as many as the stack can take". How many he carries is his own trade. Replaces 6 or 12. Magazines per slot is open; the Lead's stand-in was 5, now 6. | magazines-in-the-pack, park-12-12-early (add 156) |
 | One proper combined world: "we should have one proper combine world. I expect more proper than this. UI is still not correct." The Lead's reading: no debug text in a build he plays, and the approved UI gets built. | one-proper-world, park-12-12-early (add 153) |
