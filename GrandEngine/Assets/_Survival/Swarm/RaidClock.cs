@@ -5,7 +5,7 @@ namespace GE.Survival.Swarm
 {
     // WATCH-PLAY-1 step 2 (Lead 12-24, Systems' build order): the Watcher's raid has its own clock, outside the sleeper, so the fire going
     // out does not stop it. The gaze calls Begin on "found" and End on "free" (or his death). It works only with SwarmSleeper.WatcherRaid on.
-    // The chase waves after the table, and machines that leave, are step 3: not here.
+    // The machines it sent leave when he is free: SwarmLeave. The chase waves after the table are not here.
     [System.Serializable]
     public sealed class RaidClockSettings
     {
@@ -14,21 +14,26 @@ namespace GE.Survival.Swarm
         [Tooltip("A wall breaker comes with this wave (0 = none); at most the sleeper's own number alive")] public int breakerWave = 8;
         [Tooltip("At most this many alive at once: a late wave may be smaller")] public int maxAlive = 40;
         [Tooltip("1 = the table; 2 = twice as fast / as big")] public float speed = 1f, size = 1f;
+        [Tooltip("Leftover machines leave after, s, with no player and no standing wall in their reach")] [Range(10f, 300f)] public float leaveAfterS = 90f;
+        [Tooltip("One that leaves is taken away this far from him if it is not in his picture, m; in his picture only this far, m")] public float goneM = 40f, farM = 150f;
     }
 
     public sealed class RaidClock : MonoBehaviour
     {
         public static RaidClock I { get; private set; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; plain = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; plain = null; DiedInRaid = null; }
         // made on the swarm's own object the first time (a sleeper that arms does it); null while the scene has no swarm
         public static RaidClock Ensure()
         {
             if (I) return I; var rig = SwarmRig.I; if (!rig) return null;
-            I = rig.gameObject.AddComponent<RaidClock>(); return I;
+            I = rig.gameObject.AddComponent<RaidClock>(); rig.gameObject.AddComponent<SwarmLeave>(); return I;
         }
         void OnDestroy() { if (I == this) I = null; }
 
         public RaidClockSettings settings = new RaidClockSettings();
+        public static event System.Action DiedInRaid; // he died while it ran: the clock has ended, the call is over (the gaze lets him go)
+        GE.Survival.FireScene.ColdBody body; float lookT = -9f;
+        bool Dead { get { if (!body && Time.time - lookT > 1f) { lookT = Time.time; body = FindAnyObjectByType<GE.Survival.FireScene.ColdBody>(); } return body && body.Dying; } }
         public bool Running { get; private set; }
         public int Wave { get; private set; }              // waves sent so far
         public int Waves => Mathf.Min(settings.atS.Length, settings.machines.Length);
@@ -46,6 +51,7 @@ namespace GE.Survival.Swarm
         public void Begin(SwarmSleeper source, Vector3 calledAt)
         {
             if (!SwarmSleeper.WatcherRaid) { Debug.Log("RAIDCLOCK not started: the switch (SwarmSleeper.WatcherRaid) is off"); return; }
+            if (Dead) { Debug.Log("RAIDCLOCK not started: he is dead"); return; }
             if (Running && source == Source) return;
             if (!source || source != Source)
             {
@@ -56,8 +62,8 @@ namespace GE.Survival.Swarm
             if (!source) { var rig = SwarmRig.I; if (rig) { rig.SetSite(calledAt); rig.FollowPlayer = true; } } // no fire to run at: they come for him
             Debug.Log($"RAIDCLOCK begins at {(source ? source.name : calledAt.ToString())}, wave {Wave + 1} next in {NextWaveS:0.0} s");
         }
-        // on "free": no new wave; the living machines stay
-        public void End() { if (!Running) return; Running = false; Debug.Log($"RAIDCLOCK ends after wave {Wave}: {Sent} sent"); }
+        // on "free": no new wave; the living machines hunt what is near, and leave when nothing is (SwarmLeave)
+        public void End() { if (!Running) return; Running = false; if (!Source && SwarmRig.I) SwarmRig.I.FollowPlayer = false; /* they go for where he was last, not for him */ Debug.Log($"RAIDCLOCK ends after wave {Wave}: {Sent} sent"); }
         // no wave for this long, and the table waits with it. Counts also while the clock stands
         public void Hold(float seconds) { holdUntil = Mathf.Max(holdUntil, Time.time + seconds); }
         public void Forget(SwarmSleeper s) { been.Remove(s); if (Source == s) { Running = false; Source = null; Zero(); holdUntil = -99f; } } // gates: the sleeper is frozen again
@@ -66,6 +72,7 @@ namespace GE.Survival.Swarm
         void Update()
         {
             if (!Running) return; if (!SwarmSleeper.WatcherRaid) { End(); return; }
+            if (Dead) { Debug.Log("RAIDCLOCK he died: he is free"); End(); DiedInRaid?.Invoke(); return; }
             var rig = SwarmRig.I; if (!rig || rig.Host == null || !rig.Host.Ready || !rig.Host.Player) return;
             if (Time.time < holdUntil || Wave >= Waves) return;
             if (t < settings.atS[Wave]) t += Time.deltaTime * Speed;
@@ -77,12 +84,12 @@ namespace GE.Survival.Swarm
             var S = Source ? Source.settings : plain ??= new SleeperSettings(); var centre = Source ? Source.transform.position : CalledAt; var goal = Source ? Source.FireSpot : him;
             int want = Mathf.RoundToInt(settings.machines[Wave] * settings.size), n = Mathf.Min(want, settings.maxAlive - rig.Alive), made = 0;
             Wave++;
-            if (n > 0) made = SwarmWaves.Send(rig, S, centre, goal, n, him, Wave, SwarmSleeper.CueAt);
-            Sent += made; WaveTimes.Add(Time.time); WaveSizes.Add(made); bool br = false;
+            rig.RaidSpawn = true; if (n > 0) made = SwarmWaves.Send(rig, S, centre, goal, n, him, Wave, SwarmSleeper.CueAt);
+            rig.RaidSpawn = false; Sent += made; WaveTimes.Add(Time.time); WaveSizes.Add(made); bool br = false;
             if (Wave == settings.breakerWave && SwarmBreaker.All.Count < S.breakersMax)
             {
                 var p = SwarmWaves.Spot(rig, S, centre, Random.value * 360f, 8f, him);
-                if (p != null) { SwarmBreaker.Make(p.Value, him - p.Value); Breakers++; br = true; }
+                if (p != null) { SwarmBreaker.Make(p.Value, him - p.Value).FromRaid = true; Breakers++; br = true; }
             }
             Debug.Log($"RAIDCLOCK wave {Wave} of {Waves}: {made} of {want} machines{(br ? " and a wall breaker" : "")}, alive {rig.Alive}");
         }

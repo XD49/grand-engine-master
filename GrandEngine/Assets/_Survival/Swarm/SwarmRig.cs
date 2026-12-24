@@ -103,6 +103,8 @@ namespace GE.Survival.Swarm
         public float FlowMs => main != null ? (float)main.BuildMs : 0f;          // one whole rebuild, ms (spread over frames)
         public float FlowSliceMs => main != null ? (float)main.SliceMaxMs : 0f;  // the most one frame spent on it, ms
         int stuck; public int StuckNow => stuck; // agents in the window with no reachable cell near them
+        // SYS-WATCH-1, machines that leave: sent by the raid clock (it sets RaidSpawn round its spawns), where it was born, on its way out (SwarmLeave)
+        public bool RaidSpawn; public readonly bool[] FromRaid = new bool[Max], Leaving = new bool[Max]; public readonly Vector3[] Born = new Vector3[Max];
         public Vector3 Target;                         // where the flow leads (the player, the pulse source)
         public bool FollowPlayer = true;
         public Vector3 Site;              // the flow window's centre (the sleeper); unset = the player's start
@@ -117,7 +119,7 @@ namespace GE.Survival.Swarm
         {
             int k = -1; for (int i = 0; i < Count; i++) if (alive[i] == 0) { k = i; break; }
             if (k < 0) { if (Count >= Max) return -1; k = Count++; }
-            PileReset(k);
+            PileReset(k); FromRaid[k] = RaidSpawn; Leaving[k] = false; Born[k] = at;
             Pos[k] = at; Vel[k] = Vector3.zero; yaw[k] = yawDeg; gait[k] = Random.value * 10f; speed[k] = Random.Range(settings.speedMs.x, settings.speedMs.y);
             Hp[k] = Mathf.Max(1f, settings.hp); DownUntil[k] = 0f; Gen[k]++; climbT0[k] = 0f; climbPitch[k] = 0f; aimCell[k] = -1; Ring[k] = 0f; Look[k] = 0; Wind[k] = 0f; BackUntil[k] = 0f; HasRunTo[k] = 0; snowK[k] = 1f; RingDir[k] = (sbyte)(Random.value < 0.5f ? -1 : 1); hitT[k] = -9f; flinchK[k] = 0f; LungeT[k] = -9f; Doing[k] = Mode.Run; alive[k] = 1; Alive++; Lane[k] = Random.Range(-0.5f, 0.5f);
             return k;
@@ -466,7 +468,7 @@ namespace GE.Survival.Swarm
                 // other side of a sleeper's block: the straight line ran them into the block and they stood there)
                 // SWARM-5: a hunter heads for its own place on the ring (its bearing) once the line there is clear: they come in from
                 // all sides, not down one file; one backing off, and a raider near its own target (a wall, a guard place), the same
-                else if (back || (ring && dist < 25f && Mathf.Abs(tgt.y - p.y) < 2f && LineOpen(p, tgt)) || (own && OwnLine(k, p, tgt, to, dist))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
+                else if (back || (ring && dist < 25f && Mathf.Abs(tgt.y - p.y) < 2f && LineOpen(p, tgt)) || (own && (Leaving[k] || OwnLine(k, p, tgt, to, dist)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else if (m == Mode.Go || m == Mode.Drag || (dist < 6f && Mathf.Abs(tgt.y - p.y) < 1f && (GateOldMove || LineOpen(p, tgt)))) f = new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist);
                 else
                 {
@@ -485,7 +487,7 @@ namespace GE.Survival.Swarm
                     else if (tf.magnitude < 0.35f) { if (StartClimb(k, p, aimDir[k], ac)) { Vel[k] = Vector3.zero; continue; } aimCell[k] = -1; }
                     else { f = new Vector2(tf.x, tf.z).normalized; dist = Mathf.Max(dist, 1f); scramble = false; }
                 }
-                if (S.fanShare > 0f && aimCell[k] < 0 && !ring && !back && (m == Mode.Run || m == Mode.Chase) && dist > S.fanFadeM.x && f != Vector2.zero && !scramble) f = Fan(k, p, f, new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist), dist, S);
+                if (S.fanShare > 0f && !Leaving[k] && aimCell[k] < 0 && !ring && !back && (m == Mode.Run || m == Mode.Chase) && dist > S.fanFadeM.x && f != Vector2.zero && !scramble) f = Fan(k, p, f, new Vector2(to.x, to.z) / Mathf.Max(0.01f, dist), dist, S);
                 float run = speed[k] * (m == Mode.Drag ? 0.45f : back ? 1f : 1f) * snowK[k];
                 if (ring) run = Mathf.Min(run, 0.6f + dist * 2.5f); // eases onto its place on the ring, then walks round with it (never stands)
                 Vector3 want = new Vector3(f.x, 0f, f.y) * (dist > stopAt ? run : 0f);

@@ -69,6 +69,7 @@ namespace GE.Survival.Swarm
         public static readonly List<SwarmBreaker> All = new List<SwarmBreaker>();
         ColdBody cbody; Vector3 wakeSpot, holdAt; bool clearOfWake = true, holding; public int Wakes { get; private set; } public bool ClearOfWake => clearOfWake; int deathsSeen = -1; float wokeT = -99f, huntTo; bool lostDown; // lostDown: it lost him when he fell: it walks home and only a shot turns it before it is there (the SIEGE-DEATH rule kept)
         public static System.Action<SwarmBreaker> Died;
+        public bool FromRaid; public Vector3 Born { get; private set; } public Vector3? LeaveTo; // SYS-WATCH-1 (SwarmLeave): sent by the raid clock; where it was born; on its way out
 
         IGroundHost host; Transform body, vent; Collider ventCol; Material shellMat, ventMat; Light ventLight, groundLight;
         readonly List<Transform> legs = new List<Transform>();
@@ -78,7 +79,7 @@ namespace GE.Survival.Swarm
         public static SwarmBreaker Make(Vector3 at, Vector3 face)
         {
             var go = new GameObject("wall breaker"); go.transform.position = at;
-            var b = go.AddComponent<SwarmBreaker>(); b.settings.stunS = SwarmTune.BreakerStunS; face.y = 0f; b.yaw = face.sqrMagnitude > 1e-4f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : 0f; return b;
+            var b = go.AddComponent<SwarmBreaker>(); b.Born = at; b.settings.stunS = SwarmTune.BreakerStunS; face.y = 0f; b.yaw = face.sqrMagnitude > 1e-4f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : 0f; return b;
         }
 
         // TWO-PLAYS (12-23): Play starts without a domain reload: a static lives into the next Play
@@ -160,6 +161,7 @@ namespace GE.Survival.Swarm
             }
             if (Hunting) holding = false;
             else if (holding && clearOfWake) { to = holdAt - transform.position; to.y = 0f; if (to.magnitude < 1f) to = Vector3.zero; dist = to.magnitude; }
+            if (!Hunting && clearOfWake && LeaveTo != null) { to = LeaveTo.Value - transform.position; to.y = 0f; dist = to.magnitude; }
             switch (Now)
             {
                 case State.Walk:

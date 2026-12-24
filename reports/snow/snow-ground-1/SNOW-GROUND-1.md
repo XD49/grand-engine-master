@@ -1,11 +1,11 @@
 # SNOW-GROUND-1: why a track redraws a whole piece of ground, and how to cut it
 
-Coder (raider), 24 Dec 2026. Diagnosis and proposal only. No game code changed, Unity not opened for this.
+Coder (raider), 24 Dec 2026. Diagnosis and proposal first; **way A is now built** (0b4eb5815, section 5). Way B is not.
 Code read: `Core/GroundChunks.cs`, `Core/SnowPrints.cs`, `Swarm/SwarmLife.cs`, at ec9ca0f22. Frame numbers: Coder 2's LOAD-1.
 
 ## Cons first
 
-- **No fix is built.** The two faster ways ran only in a test program outside Unity, on the home PC, not the laptop.
+- **Way A is built but not measured in the game.** 8 ms is close, not safe: with the batch numbers, 13.7 ms becomes about 7.8 to 8.5. Way B ran only in a test program outside Unity, on the home PC.
 - **I could not measure two parts of the 8 ms:** sending the mesh to the engine, and making the collider.
 - **Every saving in game milliseconds below is an estimate.** Only the test-program numbers are measured.
 - **None of this touches the fine footprints** (3.5 to 4 ms a frame) or the machines.
@@ -76,3 +76,17 @@ Now: 13.7 ms a frame by day for the ground redraw, 1.7 chunks at about 8 ms.
 - **Measured by me, test program, home PC with other Unity runs open:** all numbers in `bench_out.txt`. The program is `bench.cs.txt`.
 - **Read in the code:** section 1, and the risks.
 - **Estimated:** every "after" number, the 2 ms for colliders, and the 30 and 26 ms frames. The laptop may not have the same shares as this PC.
+
+## 5. Way A, built (0b4eb5815 on survival/env-1)
+
+Gaps first:
+- **It costs memory.** The kept colour is about 72 KB for each drawn chunk, 5 to 8.5 MB in all.
+- **The timers exist only in the new code.** So the run before has the whole redraw's time, but not its four parts.
+- **The four parts do not add up to the whole redraw.** The small steps between sending and the collider have no timer. The rest = whole redraw minus the four.
+- **The home PC's numbers are not the laptop's.**
+
+Run 1, batch: 80 of 80 tests pass. Same mesh at every point checked: tracks, dug points, water, hidden points, chunk edges, a land shift. One chunk's sums: 4.51 ms before, 1.05 ms now. With the kept-colour check broken on purpose, 4 tests go red.
+
+Run 2, laptop, Coder 2:
+- **Both halves on survival/watch-beam-1,** where the raid probe is. Before = the branch as it is. After = the same with only 0b4eb5815 on top. `GroundChunks.cs` was the same file on both branches.
+- **Print `MaxRebuildsPerFrame` beside `LastWaiting`.** From the code it should be 2: TerrainOne sets 4 once when the ground is made, then SnowRig sets its own setting, 2, every frame.
