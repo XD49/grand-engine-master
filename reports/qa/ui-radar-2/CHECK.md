@@ -1,3 +1,21 @@
+# Check: UI-RADAR-2, the repairs
+
+**PASS.** All seven notes are answered. The page can go to the director.
+
+Checked at `bfd64649e`: the page, the five changed pictures and the script's changes. I did not run the script again. Newest park note: add 177.
+
+- The page says he can count the machines on the full map, 11 in the late picture.
+- Part 6 says what happens to the approved thermal picture, that it is not drawn on this map, and that it would show warm things ahead only.
+- No machine stands still in the pictures. The sleeper says "FOUND BEFORE". The bars are the way home. In the script the ground is drawn only within 30 m of the ways he walked.
+- The column says -6 by day and -19 at night, like the ring.
+- The near box is about its nearest machine, and "BIG ONE 58 M" stands on its own line. The seconds fit the metres and speeds in every box.
+- The table is right for the early radar. Pictures 8 and 9 say MOCK-UP.
+- Pictures 6 and 7, compared with the old ones: 0 pixels changed on the bars, item bar, gun and ring.
+
+**Not proved:** motion, a real raid, a blizzard, and anything in the game. The glass and contrast numbers after the change are the UI Designer's own.
+
+## Older check
+
 # Check: UI-RADAR-2, small dot radar and full-screen map
 
 **PASS WITH NOTES.** The order is answered and the measured claims hold. Notes 1 to 4 should be settled before the card goes to the director.

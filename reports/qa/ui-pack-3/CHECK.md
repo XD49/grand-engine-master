@@ -1,3 +1,24 @@
+# Check: BUILD-PACK-3, the repairs to the drops section
+
+**PASS WITH ONE NOTE.** All six notes are answered. The note is small and stops nobody.
+
+Checked at `d059580f8`: the page's changes, `DropOut` in `LoopInventory.cs` on `survival/hud-sleeper-1`, and picture 6 of UI-RADAR-2. Newest park note: add 177.
+
+1. **The one-line list hides other running lines than the page says.** The page gives it y 848 to 888 and says it hides the lowest two. In `6_full_day_late.png` the lines stand at y 838 to 851, 862 to 875 and 886 to 903. So it covers the second lowest whole and cuts the edge of the ones above and below. The lowest stays readable.
+
+- Every way of taking has what he sees and what he hears. That no gear sound exists is under the gaps.
+- Ammo that does not fit now answers with a sound and a sign. The hatch is marked as not drawn.
+- One rule for a full pack, with weight and places both named.
+- The coat is placed: gear, white, F puts it on at once, +3.
+- One drop from the pack is one kind. `DropOut` takes from one place, so that is true.
+- `status.json` no longer names the void cliff line.
+
+**The Lead should know:** the coat's grade, the sounds and the full-pack answers are the UI Designer's own picks, marked "(mine)". The director has not seen them.
+
+**Not proved:** anything in Unity.
+
+## Older check
+
 # Check: BUILD-PACK-3, the new section on drops
 
 **PASS WITH NOTES.** The approved looks and numbers are copied right. Notes 1 to 4 are gaps the coder will meet.
