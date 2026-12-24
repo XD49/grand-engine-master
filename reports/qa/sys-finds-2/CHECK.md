@@ -4,6 +4,15 @@
 
 Checked at `248da8c67`: the page, the sheet, `tall.py` and `gun.py` run again in a copy. Nothing was played.
 
+**Closed at `c3a860be5`: notes 1 and 2.** `tall.py` makes the day lines now and repeats fully. Page and sheet both say 80 m. Note 3 is marked open for the Lead.
+
+**The new count, if he misses the four pieces outside:** it repeats. The page gives only the second fire lit at 20:00. The same output has 21:00 too, and that is milder:
+
+| 2 pieces, then 4, on the bed | Dies, usual wind side | Dies, worst wind side |
+|---|---|---|
+| Lit at 20:00 | 9 of 15 worlds | 15 of 15 |
+| Lit at 21:00 (not on the page) | 0 of 15 | 12 of 15 |
+
 1. **"By day the wreck needs no fire" has no script.** The three lines for 19:00 and 20:00 stand at the end of `tall_out.txt`, but `tall.py` does not make them, and no other file in the folder does. The page needs them for a claim.
 2. **The page and the sheet give a different height for "tight".** The page says from about 80 m he needs a fire by day too. The sheet says ten get tight at 95 m or more.
 3. **The wood places differ from the Lead's last order.** Here all ten lie inside, 2 loose and 8 tied. The park note (add 84) tells Art 2 loose, 4 under the bed and 4 outside. The Lead must settle it.
