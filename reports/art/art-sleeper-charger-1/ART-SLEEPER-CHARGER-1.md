@@ -2,6 +2,12 @@
 
 **All three are meant to be used, so that two sleepers do not look the same.** The core sits behind the vent, the place he shoots in the fight.
 
+**On hold since 25 December, by the director.**
+
+- He wants the core more at the back, so that the player must dodge the charge first and then shoot it from behind.
+- He will play that fight before the design goes on. A coder builds the try.
+- The drawings below still have the core behind the front vent.
+
 **Corrected on 25 December, after the Checker:** the size line, weak point 2, the note on pose A, three labels and the file list. New on the sheet: whole ice from 30 m without a fire, from the side and from behind. The machine and the poses are the same.
 
 ![sheet](sheet.jpg)

@@ -1,0 +1,94 @@
+{
+ "Slumped 0 10 m": {
+  "pixels": 277,
+  "warmth": 54.0,
+  "high": 11
+ },
+ "Slumped A 10 m": {
+  "pixels": 1614,
+  "warmth": 35.5,
+  "high": 63
+ },
+ "Slumped B 10 m": {
+  "pixels": 1081,
+  "warmth": 38.0,
+  "high": 83
+ },
+ "Slumped C 10 m": {
+  "pixels": 633,
+  "warmth": 36.4,
+  "high": 53
+ },
+ "Slumped 0 30 m": {
+  "pixels": 22,
+  "warmth": 35.0,
+  "high": 2
+ },
+ "Slumped A 30 m": {
+  "pixels": 198,
+  "warmth": 26.6,
+  "high": 20
+ },
+ "Slumped B 30 m": {
+  "pixels": 132,
+  "warmth": 25.3,
+  "high": 30
+ },
+ "Slumped C 30 m": {
+  "pixels": 85,
+  "warmth": 24.0,
+  "high": 16
+ },
+ "Side 0 10 m": {
+  "pixels": 181,
+  "warmth": 52.3,
+  "high": 10
+ },
+ "Side A 10 m": {
+  "pixels": 1901,
+  "warmth": 40.1,
+  "high": 40
+ },
+ "Side B 10 m": {
+  "pixels": 1174,
+  "warmth": 36.8,
+  "high": 75
+ },
+ "Side C 10 m": {
+  "pixels": 518,
+  "warmth": 33.2,
+  "high": 32
+ },
+ "Side 0 30 m": {
+  "pixels": 11,
+  "warmth": 30.7,
+  "high": 1
+ },
+ "Side A 30 m": {
+  "pixels": 217,
+  "warmth": 30.3,
+  "high": 12
+ },
+ "Side B 30 m": {
+  "pixels": 161,
+  "warmth": 25.8,
+  "high": 28
+ },
+ "Side C 30 m": {
+  "pixels": 57,
+  "warmth": 22.9,
+  "high": 11
+ },
+ "behind him, 0": {
+  "ochre_pixels": 2053
+ },
+ "behind him, 1": {
+  "ochre_pixels": 20882
+ },
+ "behind him, 2": {
+  "ochre_pixels": 32254
+ },
+ "behind him, 3": {
+  "ochre_pixels": 39991
+ }
+}

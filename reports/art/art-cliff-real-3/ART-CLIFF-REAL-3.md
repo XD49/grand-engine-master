@@ -2,6 +2,10 @@
 
 **This land, the 8 km land, is not in the game yet. All pictures are from Blender, not the game.**
 
+**The director approved the cliff on 25 December.**
+
+- His rule now: every cliff keeps a path he can walk barefoot.
+- Cliff work is closed until the land is built.
 **Changed on 25 December, after the Lead's rulings. The sheet is new too:**
 
 - 45 rocks just above the paths are gone. Their feet ended in hanging points.

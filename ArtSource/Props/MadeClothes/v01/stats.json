@@ -1,0 +1,50 @@
+{
+ "0": {
+  "Coat": 528,
+  "Collar": 72,
+  "Rope": 280,
+  "PackStraps": 48,
+  "Pack": 4992
+ },
+ "1": {
+  "Coat": 552,
+  "Collar": 72,
+  "Rope": 280,
+  "Trousers": 252,
+  "FootRags": 380,
+  "FootTies": 336,
+  "Bound": 148,
+  "BoundLegs": 144,
+  "FaceWrap": 278,
+  "PackStraps": 48,
+  "Pack": 4992
+ },
+ "2": {
+  "Coat": 576,
+  "Collar": 72,
+  "Rope": 280,
+  "Trousers": 252,
+  "FootRags": 380,
+  "FootTies": 336,
+  "FaceCloth": 96,
+  "Hood": 180,
+  "Mantle": 288,
+  "PackStraps": 48,
+  "Pack": 4992
+ },
+ "3": {
+  "Coat": 528,
+  "Collar": 72,
+  "Trousers": 252,
+  "FootRags": 380,
+  "FootTies": 336,
+  "Blanket": 176,
+  "Elbows": 60,
+  "Rope": 280,
+  "NeckStrip": 56,
+  "NeckEnd": 6,
+  "Cap": 120,
+  "PackStraps": 48,
+  "Pack": 4992
+ }
+}
