@@ -219,3 +219,4 @@
 - [Magazines in the pack](magazines-in-the-pack.md) — 12-25 DECIDED: no cap on spares; magazines stack in the pack, carried ammo = how prepared he is; per-slot number open (stand-in 5)
 - [Raid fog, brute, drops](raid-fog-brute-drops.md) — 12-25: fog closes in while watched (try), a big swarm one every 5 that drops an item, loot drops to the ground with colour + name
 - [Sound judged by clips](sound-judged-by-clips.md) — 12-24: one sound per short clip over its moment; no long audio-only demos
+- [Night siege rule](night-siege-rule.md) — 12-24 DECIDED: night is hard only by more patrols + cold; rifle stays the first gun for now
