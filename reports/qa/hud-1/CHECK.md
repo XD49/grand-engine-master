@@ -1,4 +1,32 @@
-# Check: HUD-1, the top of the screen (UI-TOP-BUILD-1, step 1)
+# Check: HUD-1, second look (labels, cons, world gates)
+
+**PASS WITH NOTES.** The 14 stills may go on the director's board. All the changes I asked for are done.
+
+Checked at `dfbef6fb5` on `claude/coder6-freeclimb-0f9443`: all 14 stills, the label script against `HudStills.cs`, `world_gates.txt`, `linescreen.txt`, and the page. No game code changed since `e050abeda`. I ran no Unity.
+
+1. **The double first strike is most likely the test, not the HUD.** I worked it out from the code.
+   - The first strike of a hold is quick: it lands after about 0.45-0.55 s (`LoopRig.cs` 308-316). The next one lands 1.6 s later, at about 2.05-2.15 s.
+   - The test looks after 2.08 s and wants exactly one strike (`LoopTools.cs` 297-298). So the second strike falls on the test's own limit.
+   - Whether it falls before or after changes with the frame time. In my sum with uneven frames it came before in about 3 runs of 4, at 12.4 ms and at 13.1 ms alike.
+   - So one green run on the base proves little. In the loop scripts, this branch changes only the text in `LoopRig.cs` and the pack size in `LoopSettings.cs`, not the strike.
+   - To prove it, log the time of each strike in one run.
+2. **Slow frames are still open.** Step 2 had 22 of 3154 frames over 50 ms. LoopGate stops at 25 minutes before that check, here and on the base. So nobody knows if the HUD adds them.
+3. **The base results are not in the commit.** "The same on the base" is on the page for 19, 4, 1 and 8 red lines, with no file to compare. Add the base's red lines to `world_gates.txt`.
+4. **One LoopGate line is not explained.** Step 2 had 9 red the same as the base. Now it is 8. The page does not say which one is gone, or if the run stopped before it.
+
+Holds up:
+- Every still says on the picture what is set by hand, and the words match the code. The fire and shelter signs by the fire are the game's own.
+- The labels hide no part of the HUD.
+- The climbing glass test fails on a wrong or missing glass, as said. It passed at 60 and at 15 stamina.
+- The cons are on the page, first in the new block.
+
+**For the Lead:**
+- LoopTools.Gate has 19 red lines on the base too, among them "made the axe" and "R resets all". While that is so, it cannot show that a new change is safe.
+- Still open for the director: frost over or under the HUD, and shade or gutter.
+
+---
+
+## Older check: HUD-1, the top of the screen (UI-TOP-BUILD-1, step 1)
 
 **PASS WITH NOTES.** The build matches the sheet. The stills must be labelled before the director sees them.
 
