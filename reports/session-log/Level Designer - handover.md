@@ -184,4 +184,9 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - The pilot must sit on the dip's floor straight ahead of the climb. Beside the mast the notch hides him.
 - To repeat: mark4b.py, then above3.py <mark4b.pkl> <outdir> <seeds> (STEEP=15 TRY=12 for seeds 5 26 29 31 36 40), then above3_draw.py. About 1 min a crash spot.
 - The Watcher is never the goal of a trip (director, 24 Dec). Trips aim at the next thing higher up; its gaze is a danger on the way.
-- Next: LD-UP-1, when the Lead sends it.
+- LD-UP-1 and LD-WATCH-WAY-1 are cancelled: the first sleeper must be proven fun first.
+
+## 2026-12-24 LD-SLEEPER-1
+- 31 of 32 worlds have a place at 340-460 m; seed 32 has one at 310 m. List for the coder: reports/level/ld-sleeper-1/sleepers.json.
+- Seeds 2 and 3 have other crash places in today's game than in LD-ABOVE-2, so they have two answers.
+- Next: LD-MARK-4 page (the Checker's five notes, one picture of the drift), then the cliff-test leftovers, then ask the Lead.

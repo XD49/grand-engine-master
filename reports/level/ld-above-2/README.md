@@ -123,7 +123,7 @@ Systems' sums (SYS-WRECK-5) on these ways: made clothes keep out 2 m/s, the suit
 6. If a crash spot has no such place, take the world's next good crash spot.
 7. Then small finds, as few as possible, so that he is at most 3 minutes without the next thing in sight. If he needs none, one still stands about half way.
 
-**The trip's goal is the wreck, and nothing after it.** The way to the Watcher, the cold camp and the old 1 minute rule are gone. The next step higher up is LD-UP-1.
+**The trip's goal is the wreck, and nothing after it.** The way to the Watcher, the cold camp and the old 1 minute rule are gone. Nothing higher up is planned until the first sleeper is proven fun.
 
 ## The mast here
 
