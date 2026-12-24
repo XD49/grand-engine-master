@@ -1,3 +1,30 @@
+# Check: BUILD-PACK-3, the new section on drops
+
+**PASS WITH NOTES.** The approved looks and numbers are copied right. Notes 1 to 4 are gaps the coder will meet.
+
+Checked at `18e282935`: the new section, the marks on UI-DROP-1 and UI-MAP-3, and `ui_drop_1.py`. Newest park note: add 176.
+
+1. **Taking a thing has no sound on the page.** The director's rule: "every player action must have a clear visual or sound response" (every-action-answers), and orders name what is seen and what is heard. The page names the list and the light going out, and a sound only for a refused F. It must say what is heard, or that nothing is.
+2. **Walking over ammo with a full pack gives no answer.** The page chooses silence (mine). The light that stays is then the only sign. The same rule names refused actions "too heavy" as needing an answer. This is a gap to show, not to hide behind "(mine)".
+3. **A full pack has two rules.** Above, "Pack full: a new small thing goes into his arms, as today". In the new table, what does not fit stays on the ground. The table speaks of the weight of 500 only. It does not say what happens when the places are full and the weight is not.
+4. **The dead man's coat is not placed.** The director's rule: he may wear it at once, +3 (wreck-finds-decisions). Now a searched body drops its things beside it. The page does not say if the coat is gear with F and a name, which grade it has, or if F puts it on.
+5. **A bundle he dropped has no light rule.** "It keeps the light of its kind", but his own dropped things land "as one bundle" of mixed kinds.
+6. **The list covers working parts, and the page says only that it is on top (mine).** Five lines take y 664 to 888 at the right edge. On the UI-RADAR-2 picture that is where the running lines stand, with the machines that close in. On the bench it is the lower part of the panel.
+
+**Holds up:**
+- All colours, heights, cuts, the 55% and 90% in fog, and the 14 and 22 px agree with the script.
+- The list ends at y 888 with a line every 46 px, as in the script.
+- "Only F for what he dropped himself" is the Lead's ruling (add 172). `LoopSound.Refused` exists in the game's code.
+- The approval marks agree with park add 175: approved in full.
+- The thermal map is said to be not drawn yet on the full-screen map. UI-RADAR-2 itself still needs that line.
+
+**For the Lead:**
+- `reports/board/status.json` still says the UI waits for the director on "closed cliff line or one open mountain foot". That line is void since 24 December.
+
+**Not proved:** anything in Unity.
+
+## Older check
+
 # Check: BUILD-PACK-3, the repairs
 
 **PASS.** Both notes are answered.
