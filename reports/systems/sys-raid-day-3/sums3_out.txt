@@ -1,0 +1,52 @@
+the box 450 rounds; the most he carries 315
+run 2, the worst: 71 carried no box
+  hits 0.15: holds   0%  of those who hold: rounds nan (9 of 10 use under 0), kills  nan, health nan, machines left  nan, rounds left nan, he can carry nan
+  hits 0.20: holds   0%  of those who hold: rounds nan (9 of 10 use under 0), kills  nan, health nan, machines left  nan, rounds left nan, he can carry nan
+  hits 0.25: holds   0%  of those who hold: rounds nan (9 of 10 use under 0), kills  nan, health nan, machines left  nan, rounds left nan, he can carry nan
+  hits 0.30: holds   0%  of those who hold: rounds nan (9 of 10 use under 0), kills  nan, health nan, machines left  nan, rounds left nan, he can carry nan
+  hits 0.40: holds   0%  of those who hold: rounds nan (9 of 10 use under 0), kills  nan, health nan, machines left  nan, rounds left nan, he can carry nan
+run 2, the worst: 71 carried + box
+  hits 0.15: holds  51%  of those who hold: rounds 308 (9 of 10 use under 346), kills 24.6, health  60, machines left 28.4, rounds left 213, he can carry 213
+  hits 0.20: holds  93%  of those who hold: rounds 266 (9 of 10 use under 296), kills 26.7, health  87, machines left 26.3, rounds left 255, he can carry 255
+  hits 0.25: holds 100%  of those who hold: rounds 230 (9 of 10 use under 258), kills 28.6, health  97, machines left 24.4, rounds left 291, he can carry 291
+  hits 0.30: holds 100%  of those who hold: rounds 202 (9 of 10 use under 225), kills 30.2, health 100, machines left 22.8, rounds left 319, he can carry 315
+  hits 0.40: holds 100%  of those who hold: rounds 164 (9 of 10 use under 180), kills 32.6, health 100, machines left 20.4, rounds left 357, he can carry 315
+run 1: 128 carried no box
+  hits 0.15: holds   0%  of those who hold: rounds nan (9 of 10 use under 0), kills  nan, health nan, machines left  nan, rounds left nan, he can carry nan
+  hits 0.20: holds   0%  of those who hold: rounds nan (9 of 10 use under 0), kills  nan, health nan, machines left  nan, rounds left nan, he can carry nan
+  hits 0.25: holds   3%  of those who hold: rounds 128 (9 of 10 use under 128), kills 19.9, health  21, machines left 33.1, rounds left   0, he can carry   0
+  hits 0.30: holds  24%  of those who hold: rounds 128 (9 of 10 use under 128), kills 21.7, health  29, machines left 31.3, rounds left   0, he can carry   0
+  hits 0.40: holds  92%  of those who hold: rounds 128 (9 of 10 use under 128), kills 25.8, health  78, machines left 27.2, rounds left   0, he can carry   0
+run 1: 128 carried + box
+  hits 0.15: holds  51%  of those who hold: rounds 308 (9 of 10 use under 346), kills 24.6, health  60, machines left 28.4, rounds left 270, he can carry 270
+  hits 0.20: holds  93%  of those who hold: rounds 266 (9 of 10 use under 296), kills 26.7, health  87, machines left 26.3, rounds left 312, he can carry 312
+  hits 0.25: holds 100%  of those who hold: rounds 230 (9 of 10 use under 258), kills 28.6, health  97, machines left 24.4, rounds left 348, he can carry 315
+  hits 0.30: holds 100%  of those who hold: rounds 202 (9 of 10 use under 225), kills 30.2, health 100, machines left 22.8, rounds left 376, he can carry 315
+  hits 0.40: holds 100%  of those who hold: rounds 164 (9 of 10 use under 180), kills 32.6, health 100, machines left 20.4, rounds left 414, he can carry 315
+all five cases: 313 carried no box
+  hits 0.15: holds  47%  of those who hold: rounds 298 (9 of 10 use under 313), kills 24.2, health  59, machines left 28.8, rounds left  15, he can carry  15
+  hits 0.20: holds  93%  of those who hold: rounds 265 (9 of 10 use under 296), kills 26.6, health  86, machines left 26.4, rounds left  48, he can carry  48
+  hits 0.25: holds 100%  of those who hold: rounds 230 (9 of 10 use under 258), kills 28.6, health  97, machines left 24.4, rounds left  83, he can carry  83
+  hits 0.30: holds 100%  of those who hold: rounds 202 (9 of 10 use under 225), kills 30.2, health 100, machines left 22.8, rounds left 111, he can carry 111
+  hits 0.40: holds 100%  of those who hold: rounds 164 (9 of 10 use under 180), kills 32.6, health 100, machines left 20.4, rounds left 149, he can carry 149
+all five cases: 313 carried + box
+  hits 0.15: holds  51%  of those who hold: rounds 308 (9 of 10 use under 346), kills 24.6, health  60, machines left 28.4, rounds left 455, he can carry 315
+  hits 0.20: holds  93%  of those who hold: rounds 266 (9 of 10 use under 296), kills 26.7, health  87, machines left 26.3, rounds left 497, he can carry 315
+  hits 0.25: holds 100%  of those who hold: rounds 230 (9 of 10 use under 258), kills 28.6, health  97, machines left 24.4, rounds left 533, he can carry 315
+  hits 0.30: holds 100%  of those who hold: rounds 202 (9 of 10 use under 225), kills 30.2, health 100, machines left 22.8, rounds left 561, he can carry 315
+  hits 0.40: holds 100%  of those who hold: rounds 164 (9 of 10 use under 180), kills 32.6, health 100, machines left 20.4, rounds left 599, he can carry 315
+128 + box, 1 s to the next machine
+  hits 0.15: holds   8%  of those who hold: rounds 268 (9 of 10 use under 312), kills 22.5, health  38, machines left 30.5, rounds left 310, he can carry 310
+  hits 0.20: holds  49%  of those who hold: rounds 225 (9 of 10 use under 259), kills 23.8, health  47, machines left 29.2, rounds left 353, he can carry 315
+  hits 0.25: holds  80%  of those who hold: rounds 197 (9 of 10 use under 225), kills 25.1, health  67, machines left 27.9, rounds left 381, he can carry 315
+  hits 0.30: holds  97%  of those who hold: rounds 175 (9 of 10 use under 189), kills 26.3, health  87, machines left 26.7, rounds left 403, he can carry 315
+128 + box, starts with health 35
+  hits 0.20: holds  93%  of those who hold: rounds 266 (9 of 10 use under 296), kills 26.7, health  87, machines left 26.3, rounds left 312, he can carry 312
+  hits 0.25: holds 100%  of those who hold: rounds 230 (9 of 10 use under 258), kills 28.6, health  97, machines left 24.4, rounds left 348, he can carry 315
+the smallest stock at hits 0.25 (carried and box together)
+  180: holds  66%  of those who hold: rounds 180 (9 of 10 use under 180), kills 23.8, health  57, machines left 29.2, rounds left   0, he can carry   0
+  200: holds  88%  of those who hold: rounds 200 (9 of 10 use under 200), kills 25.4, health  73, machines left 27.6, rounds left   0, he can carry   0
+  215: holds  96%  of those who hold: rounds 213 (9 of 10 use under 215), kills 26.7, health  84, machines left 26.3, rounds left   2, he can carry   2
+  230: holds  98%  of those who hold: rounds 222 (9 of 10 use under 230), kills 27.8, health  92, machines left 25.2, rounds left   8, he can carry   8
+  245: holds 100%  of those who hold: rounds 227 (9 of 10 use under 245), kills 28.3, health  95, machines left 24.7, rounds left  18, he can carry  18
+  260: holds 100%  of those who hold: rounds 229 (9 of 10 use under 258), kills 28.5, health  96, machines left 24.5, rounds left  31, he can carry  31
