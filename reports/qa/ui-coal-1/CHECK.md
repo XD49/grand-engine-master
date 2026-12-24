@@ -12,7 +12,7 @@ Checked at `81d5d2282`: the page, the sheet and the screen with the third answer
 
 **For the Lead:** the third answer for wood is one open question on two pages, UI-COAL-1 and SYS-COAL-2. The director should get it once.
 
-**Not proved:** nothing is built. SYS-COAL-2's count is sent back for its wind rule. That does not change this page.
+**Not proved:** nothing is built. The count behind the words is SYS-COAL-2, version 6. It passed my check, but it has not run in the game.
 
 ---
 
