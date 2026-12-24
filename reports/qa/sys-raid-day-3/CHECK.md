@@ -1,5 +1,11 @@
 # Check: SYS-RAID-DAY-3, the raid count with the ammo box
 
+**Update at `9fabc8a5a`: PASS.** All three notes are corrected on the page and the sheet, and the new rows are the ones I counted.
+
+- **The new place for the box, beside the ice block, fits the numbers.** One fill covers the fight, and the second fill is where he waits for the last blast. By SYS-RAID-DAY-2 he has about 14 s from the ice off to the next wave. Taking the core took the bot 4 s, and a full fill takes about 2.4 s. It stays a pick; nobody has tried it.
+- **The blast does not break the box.** The code kills or throws machines and opens ice on water (`SwarmSleeper.cs`, `Blast`). It does not touch the box.
+- **I found no code on the play branch (`8ca10b18a`) that lets machines attack the box.** The swarm code names it only on a test panel. Read, not tried.
+
 **PASS WITH NOTES.** The numbers are right. The page misses two things that matter for where the box goes and for how much ammo he can have.
 
 Checked at `ebfe71991`: the page, the sheet, the script, the box code at `first-raid-fun-12-20` (`1ee9fd5a1`) and on the play branch (`8ca10b18a`). I ran `sums3.py` again: the output is the same, line for line. I did not run Unity.
