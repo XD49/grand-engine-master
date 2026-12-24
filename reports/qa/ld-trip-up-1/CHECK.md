@@ -1,4 +1,25 @@
-# Check: LD-TRIP-UP-1 version 2, with LD-LAND-GAP-1, LD-RAID-GROUND-1 and LD-CLIFF-FREE-1
+# Check: LD-TRIP-UP-1, corrected page
+
+**PASS WITH NOTES.** My six notes are in and the three sheets are redrawn. Newer answers have made two lines wrong.
+
+Checked at `be1b9d1ad`: the changes and `trip_seed1.png`, `trip_seed2.png` and `trip_seed3.png`.
+
+1. **"Not decided" is out of date.** The director approved both on 24 December: the wind curve, and the wreck at 80 to 110 m (`board-answers-12-24-afternoon`).
+2. **"The director has not said whether that is wanted" is out of date.** The director approved the first trip up as a two-day trip with the wreck unmarked (same file). The page counts two days on 26 of 40 seeds and one day on 14. So on 14 seeds the trip is not the approved one. The page should say that.
+
+**Holds up:**
+- The sheets now say "a night by the fire in the wreck, home the next day". Nothing says that he sleeps.
+- "He cannot sleep through the night there" agrees with SYS-FINDS-2 version 10, section 3b, for the approved thin pieces.
+- Seeds 6 and 37 are named as having no time left.
+- The missing land files are named.
+
+**Not proved:** the walking speed, and anything in the game. The page says so.
+
+---
+
+## Older check
+
+### Check: LD-TRIP-UP-1 version 2, with LD-LAND-GAP-1, LD-RAID-GROUND-1 and LD-CLIFF-FREE-1
 
 **PASS WITH NOTES.** The counts match the published list, and the three older pages have my earlier notes worked in.
 

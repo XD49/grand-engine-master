@@ -1,4 +1,21 @@
-# Check: LD-PLAY-MAP-1, the map for the first sleeper play
+# Check: LD-PLAY-MAP-1, corrected map
+
+**PASS.** My notes are in.
+
+Checked at `be1b9d1ad`: the page and `play_map_seed1.png`.
+
+- The untested ice is weak point 2, and the map says "Cross the creek on the ice".
+- The key now says "Dead tree (cutting not tested)".
+- The weak points come first.
+- The first line and the map name seed 1 and today's land.
+
+**Not proved:** the walk, the wood and the fight. The page says that the minutes, the ice and the cutting are not tested.
+
+---
+
+## Older check
+
+### Check: LD-PLAY-MAP-1, the map for the first sleeper play
 
 **PASS WITH NOTES.** The first line names today's land and seed 1. The numbers fit the data.
 
