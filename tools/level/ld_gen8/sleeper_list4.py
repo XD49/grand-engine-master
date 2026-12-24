@@ -3,11 +3,14 @@
 # 4. place 1's straight line: at most 35 degrees along it and at most 39 degrees of ground under it. The game (MoveSettings.asset): walks up to 42 in loose snow (hands from 42, refused over 50); packed snow slides from 39 (33 x 50/42).
 #    Seeds 14 and 21: a place 1 whose line is 20 m clear of open water, at most 50 m farther and 110 m nearer than the old one, if there is one.
 # 5. a new place: 60 degrees away from the others seen from the crash if it can be, else 30, else any (a wish, not a rule).
+#    LD-SLEEPER-LIST-5: TURN=30 in the environment makes it a rule: no two places of a seed nearer than that in direction.
+#    PLACES='x,z;x,z;x,z' sets the three places by hand (LD-SLEEPER-LIST-5: seeds 8, 9 and 35, where no three are 30 degrees apart); every number and the game's check still run.
 # The game takes the easy places first, so place 1 must be easy unless no place of the seed is.
 import sys,json,os,re,math,subprocess,numpy as np; sys.path.insert(0,'tools/level/ld_gen8'); import dry1 as d
 D_,LIST,OUT=sys.argv[1:4]; SEEDS=list(map(int,sys.argv[4:])); S=os.environ['S']; T={int(l.split()[0]):l.split() for l in open(LIST) if l[0].isdigit()}; SRC=open('tools/level/ld_gen8/sleeper_game2.py',encoding='utf8').read(); SRC=SRC[:SRC.index("ALL='all'")]
 def game(s,x,z,lst):
     e=dict(os.environ,EDGE='5000',SCALE='0.75',SLEEPERS=lst,OX=str(x),OZ=str(z)); return subprocess.run(["C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/DotNetSdk/dotnet.exe","exec",S+"/patch/M/raid.dll",".claude/worktrees/coder3-crash-watcher-460f05/GrandEngine/Assets/_Survival/LoopScene/Settings/LoopTerrainSettings.asset",str(s),f"{OUT}/live{s}",str(x-600),str(z-600),"1200","1200"],env=e,capture_output=True,text=True).stdout
+turn=lambda a,b:abs((math.degrees(math.atan2(*a)-math.atan2(*b))+180)%360-180); TURN=float(os.environ.get('TURN',0)); TRS=[v for v in(60,30,0) if v>=TURN]
 for s in SEEDS:
     t=T[s]; cx,cz=float(t[1]),float(t[2]); os.environ['OXZ']=f'{cx},{cz}'; g={}; sys.argv=['x',D_,'',str(s)]; exec(SRC,g); G=d.ground(f'{D_}/live{s}_0.bin'); H=G['h']; GR=np.degrees(np.arctan(np.hypot(*np.gradient(H)))); CLEAR=20 if s in(14,21) else 5; OK=G['ok']=G['walk']&((d.edt(~G['open'])>=8) if G['open'].any() else True)&(~G['ice']|(G['cm']>=7.2)); OK[592:609,592:609]|=~G['open'][592:609,592:609]; _,pB=d.solve(H,G['ok'],0)
     def facts(x,z):
@@ -23,8 +26,7 @@ for s in SEEDS:
                 if (r[1],r[2]) in seen: continue
                 seen.add((r[1],r[2])); C.append(r)
         F={}
-        turn=lambda a,b:abs((math.degrees(math.atan2(*a)-math.atan2(*b))+180)%360-180)
-        TG=[(tr,ti,ga) for ti in tiers for tr in(60,30,0) for ga in(250,150)] if first else [(tr,ti,ga) for tr in(60,30,0) for ti in tiers for ga in(250,150)]
+        TG=[(tr,ti,ga) for ti in tiers for tr in TRS for ga in(250,150)] if first else [(tr,ti,ga) for tr in TRS for ti in tiers for ga in(250,150)]
         for tr,tier,gap in TG:
             if 1:
                 for r in C:
@@ -52,6 +54,11 @@ for s in SEEDS:
                 else: note.append('NO PLACE 1 FOUND: kept'); head=P[0]
             elif head['was']!=1: note.append(f"old {head['was']} is now place 1")
             if head: P=[head]+[p for p in P if p is not head]
+            q=[]
+            for p in P:
+                if all(turn(p['xz'],a['xz'])>=TURN for a in q): q.append(p)
+                else: note.append(f"place {p['was']} dropped: direction")
+            P=q
             while len(P)<3:
                 q=new(P,False)
                 if not q: note.append('ONLY %d'%len(P)); break
@@ -59,6 +66,10 @@ for s in SEEDS:
             if head and not head['easy']:
                 e=[p for p in P if p['easy'] and dry(p) and flat(p)]
                 if e: P=e[:1]+[p for p in P if p is not e[0]]; note.append('the easy one goes first')
+        if os.environ.get('PLACES'):
+            C={(r[1],r[2]):r[3] for lo,hi,need in((300,460,2),(300,540,2),(300,540,1),(300,540,0)) for r in g['search'](lo,hi,need)[0]}; P=[]; note=['places set by hand']
+            for q in os.environ['PLACES'].split(';'):
+                x,z=map(float,q.split(',')); o=next((p for p in P0 if p['xz']==[x,z]),None); P.append(o or dict(was=0,xz=[x,z],easy=bool(g['easy'](C[(x,z)])),o=C[(x,z)],**facts(x,z)))
         f=f'{OUT}/list{s}.txt'; open(f,'w',newline='\n').write(' '.join(t[:3]+sum([row(p) for p in P],[]))+'\n'); l=game(s,int(cx),int(cz),f); no=re.findall(r'SEEN (\S+) (\S+) .*False',l)
         if not no: break
         g['BAD']+=[(float(a),float(b)) for a,b in no]

@@ -272,3 +272,10 @@ The seat is parked for the new Milestone 1 (ROADMAP.md, re-plan of 6-7 Dec). Lay
 - New rule for place 1: at most 35 degrees along the straight line, 39 under it (game: hands from 42, refused over 50, packed snow slides from 39).
 - Ice: the crash world carries him on 5 cm or more whatever he weighs; the weight rule (IceField.cs) runs only in the ice test scene.
 - Open with the Lead: a least angle between the sleepers (seeds 15 and 35 are under 10 degrees); seed 1 after WATER-LOOK-1.
+
+
+## 24 Dec 2026: LD-SLEEPER-LIST-5 done, queue empty
+
+- List: reports/level/ld-sleeper-list-5/crash_and_sleepers_game_40_v5.txt. Not in the game; the Lead says when.
+- Rule: the three sleepers at least 30 degrees apart. Seeds 8, 9 and 35 cannot (25, 24, 14 degrees). 21 far places drop out.
+- The Lead sends the next job after the director's play tonight. Start nothing new.

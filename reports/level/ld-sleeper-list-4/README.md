@@ -1,5 +1,7 @@
 # LD-SLEEPER-LIST-4: the first walk has no open water and no ground too steep to walk
 
+**The list here is replaced by [LD-SLEEPER-LIST-5](../ld-sleeper-list-5/README.md): 6 seeds change, for the direction. The walk limit, the ice and the play map of seed 1 stay right.**
+
 **Land: the one the game's crash world runs on 24 December 2026 (5 km), with the new crash places of LD-CRASH-PLACE-1. Not the 8 km land.** The list is not in the game, and goes in only on the Lead's word, together with the crash places.
 
 **The list:** [crash_and_sleepers_game_40_v4.txt](crash_and_sleepers_game_40_v4.txt). It replaces the one of LD-SLEEPER-LIST-3. The columns are the same.
