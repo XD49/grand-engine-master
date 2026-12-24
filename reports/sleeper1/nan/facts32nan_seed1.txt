@@ -1,0 +1,9 @@
+=== ONE-WORLD-1 the NaN's source, seed 1: the shelter rays against the game's walls. Measured only ===
+  the shelter rule: 5 rays, spread 40 deg, reach 24 m; body rays at 0.5 and 1.3 m; walls the rays meet: 14 (14 extra walls, the scene's wall none); the rock bank KEPT (FORCED, as in his play)
+  the chain, by the game's own rule: shelter NaN, air -10, wind 6 -> wind NaN, chill NaN, felt NaN
+  A, one ray at one wall, started a ray's length (x 1 to 0.999995) before the wall: 88733 hits; the hit lies PAST the reach 20606 times; the number under the root is negative 20606 times (the lowest -4.13258858E-05); the root is NaN 20606 times
+    MeshCollider: 88733 hits, past the reach 20606, negative under the root 20606
+    the first: HULL_Mid (MeshCollider) under Crash site (LD grey box CrashSite_v02)/CrashSite_v02/HULL_Mid: hit at 24.0000229 m with the reach 24 m; 1 - hit / reach = -9.536743E-07; its root = NaN
+  B, the game's own shelter rule (SnowRig.Rays, the body's rays) at the places of A: 400 asked, NaN 363 times; the first: feet at (-30.21, 18.76, -126.98), 38.5 m from the wake spot, the wind toward (-1.00, -0.01), the wall HULL_Mid: shelter NaN, felt NaN
+  C, plain places (every 0.25 m within 30 m of the wake spot, 12 winds each, feet on the snow): 696972 asked, NaN 6 times; the first: feet at (-3.30, 20.11, -155.54), the wind toward 130 deg
+RESULT cw32 seed 1: the source is SHOWN: Snow/SnowRig.cs Rays(), the root of a negative number (20606 single rays, 363 asks of the rule, 6 plain places)

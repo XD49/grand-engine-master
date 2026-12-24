@@ -340,13 +340,13 @@ namespace GE.Survival.Snow
                     }
                     if (wall && wall.Raycast(new Ray(o, dir), out var rh, f.rayReach) && (hit < 0f || rh.distance < hit)) hit = rh.distance;
                     float hw = hi == 1 ? 1f : 0.6f;
-                    if (hit >= 0f) best = Mathf.Max(best, Mathf.Sqrt(1f - hit / f.rayReach) * hw);
+                    if (hit >= 0f) best = Mathf.Max(best, Mathf.Sqrt(Mathf.Max(0f, 1f - hit / f.rayReach)) * hw);
                     // LEAN-TO 1: an extra wall counts at its share (the first one the ray meets, if nearer than the ground or the wall)
                     if (extra != null)
                     {
                         float near = hit >= 0f ? hit : float.MaxValue, sv = 0f;
                         foreach (var x in extra) if (x && x.enabled && x.Raycast(new Ray(o, dir), out var rx, f.rayReach) && rx.distance < near) { near = rx.distance; sv = share != null && share.TryGetValue(x, out var w) ? Mathf.Clamp01(w) : 1f; }
-                        if (sv > 0f) best = Mathf.Max(best, Mathf.Sqrt(1f - near / f.rayReach) * hw * sv);
+                        if (sv > 0f) best = Mathf.Max(best, Mathf.Sqrt(Mathf.Max(0f, 1f - near / f.rayReach)) * hw * sv);
                     }
                 }
                 sum += best;

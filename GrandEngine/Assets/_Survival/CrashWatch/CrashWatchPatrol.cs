@@ -127,7 +127,7 @@ namespace GE.Survival.CrashWatch
         // (tag first-raid-fun-12-20, Loop/Grid/GridBuild BOX-1). The three values are that box's own, copied, not new: it comes FULL with 10 rifle magazines (boxFullMags),
         // standing within 1.4 m (boxTakeM) tops his spares up one magazine every 0.4 s (boxBeatS) while he is below the most he carries; empty it gives nothing and clicks dry.
         // Not copied: that box is one he builds on his own floor from 2 sticks. This one stands there from the start. Live switch SleeperBoxOn, ON
-        public static bool SleeperBoxOn = true; public const int BoxFullMags = 10; public const float BoxTakeM = 1.4f, BoxBeatS = 0.4f;
+        public static bool SleeperBoxOn = true; public static Color BoxGlow = new Color(0.25f, 0.85f, 0.8f); public static float BoxGlowIntensity = 1.2f, BoxGlowRangeM = 3.5f; public const int BoxFullMags = 10; public const float BoxTakeM = 1.4f, BoxBeatS = 0.4f;
         public sealed class SleeperBox { public SwarmSleeper By; public Transform Root; public GameObject Closed, Open; public int Rifle; public bool In, Seated; public float BeatT = -9f; }
         public readonly List<SleeperBox> Boxes = new List<SleeperBox>(); public int BoxBeats { get; private set; } public int BoxDryClicks { get; private set; }
         void SleeperBoxTick()
@@ -142,6 +142,7 @@ namespace GE.Survival.CrashWatch
                 if (!caseMat) { var sh = Shader.Find("Universal Render Pipeline/Lit"); caseMat = new Material(sh) { name = "Ammo case (grey-box)", color = new Color(0.33f, 0.36f, 0.24f) }; }
                 var root = new GameObject("Ammo box (sleeper)").transform; root.SetPositionAndRotation(p, Quaternion.Euler(0f, sl.transform.eulerAngles.y + 90f, 0f));
                 var nb = new SleeperBox { By = sl, Root = root, Rifle = BoxFullMags, Closed = Prop("CF_AmmoCase_Closed", root), Open = Prop("CF_AmmoCase_Open", root) }; if (nb.Open) nb.Open.SetActive(false);
+                { var lg = new GameObject("find light (stand-in, teal)"); lg.transform.SetParent(root, false); lg.transform.localPosition = Vector3.up * 0.5f; var li = lg.AddComponent<Light>(); li.type = LightType.Point; li.color = BoxGlow; li.intensity = BoxGlowIntensity; li.range = BoxGlowRangeM; li.shadows = LightShadows.None; } // the Lead 12-25: the same stand-in light other finds will get, a low teal glow, nothing more
                 Boxes.Add(nb); Debug.Log($"CW ammo box: at a sleeper, ({p.x:0.0}, {p.z:0.0}), {Flat(p - sl.FireSpot).magnitude:0.0} m from its fire spot, {nb.Rifle} rifle magazines (first-raid-fun-12-20: full {BoxFullMags}, within {BoxTakeM} m, one every {BoxBeatS} s)");
             }
             if (!one || one.Valley == null || !one.Valley.Player) return; var me = one.Valley.Player.transform.position;

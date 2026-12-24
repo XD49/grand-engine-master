@@ -93,6 +93,7 @@ namespace GE.Survival.FireScene
             t.SetPixels32(px); t.Apply(); return t;
         }
 
+        public int NanSeen { get; private set; }
         void Update()
         {
             // COLD-1 (4): O (plain, Lead 12-13: Ctrl+O is the editor's open scene) steps the overlay softness 0 / 25 / 50 / 75 / 100 live, so the director can pick
@@ -117,6 +118,7 @@ namespace GE.Survival.FireScene
             // COLD-ZERO-1: the felt number alone (the HUD shows a 3 s average of this same number)
             if (Cold.zeroRule) { EffNow = FeltNow; RateNow = GE.Survival.Fire.Cold.ZeroRate(Cold, FeltNow); }
             HealthRateNow = Cold.healthOn ? GE.Survival.Fire.Cold.HealthRate(Cold, Warmth, RateNow) : 0f;
+            if (!float.IsFinite(RateNow) || !float.IsFinite(HealthRateNow)) { NanSeen++; if (!float.IsFinite(RateNow)) RateNow = 0f; if (!float.IsFinite(HealthRateNow)) HealthRateNow = 0f; } // SLEEPER-FIX-1 (Lead grant 12-25): a reading that is not a number is not taken: it made the warmth NaN and the picture black for good (the director's play 12-24). FeltNow / HeatNow keep the bad reading for the log; NanSeen counts
             if (!Hold && !Dying)
             {
                 Warmth = Mathf.Clamp(Warmth + RateNow * dt, 0f, 100f);

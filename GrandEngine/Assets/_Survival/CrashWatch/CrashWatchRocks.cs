@@ -45,9 +45,24 @@ namespace GE.Survival.CrashWatch
         public static int BySleeper; // refused: within the sleeper's free ground (LD-ROCK-1: 28 m, room for the raid)
         static Transform laidRoot;
         public static void Tick(CrashWatchRig r) { if (!r.CrashLaid || !r.Built || !r.CrashRoot || laidRoot == r.CrashRoot) return; if (r.S.sleepersOn && !CrashWatchSleepers.Picked) return; laidRoot = r.CrashRoot; BySleeper = 0; Lay(r); }
+        // ONE-WORLD-1: the first start laid its rocks before the world's dead trees stood, so one group (3 rocks) lay ON a tree; a new start saw the tree and refused it (73 rocks, then 70: cw31 check 7).
+        // The lay looks again 2, 6 and 15 s later: a group where something of the world now stands is taken away, as the rule would have refused it. Things that move (a body, a machine, wood) do not count.
+        public static int LateOut { get; private set; } static float laidT; static int looked; static Transform rocksRoot;
+        public static void Late(CrashWatchRig r)
+        {
+            if (!rocksRoot || looked >= 3 || Time.time - laidT < (looked == 0 ? 2f : looked == 1 ? 6f : 15f)) return; looked++;
+            for (int k = Groups.Count - 1; k >= 0; k--)
+            {
+                var gr = Groups[k]; string by = null;
+                foreach (var c in Physics.OverlapSphere(gr.Spot + Vector3.up * 1.5f, 8f, ~0, QueryTriggerInteraction.Ignore)) if (!c.name.StartsWith("Chunk") && !c.transform.IsChildOf(rocksRoot) && !c.attachedRigidbody && !(c is CharacterController) && !c.GetComponentInParent<CharacterController>()) { by = c.name; break; }
+                if (by == null) continue;
+                foreach (var t in gr.Rocks) Rocks.Remove(t); foreach (var g in gr.Made) if (g) Object.Destroy(g); Groups.RemoveAt(k); LateOut += gr.Rocks.Count; why[6]++;
+                Debug.Log($"CRASHWATCH cover rocks: a group of {gr.Rocks.Count} taken away {Time.time - laidT:0} s after the lay: {by} stands on its spot (it came after the rocks); {Rocks.Count} rocks stand");
+            }
+        }
 
         // ---- LD-ROCK-1 (Level Designer, approved 12-24): the rule for rocks to hide behind, from the seed alone ----
-        public sealed class Group { public int Kind, Cx, Cz, K; public Vector3 Spot; public float Rank; public readonly List<Transform> Rocks = new List<Transform>(); }
+        public sealed class Group { public int Kind, Cx, Cz, K; public Vector3 Spot; public float Rank; public readonly List<Transform> Rocks = new List<Transform>(); public readonly List<GameObject> Made = new List<GameObject>(); }
         public static readonly string[] KindName = { "Lone rock", "Two stones", "Long wall" };
         // rock (index in Names), along the wall, away from the Watcher, turn in degrees: the Level Designer's groups (rock_groups.py)
         static readonly (int rock, float x, float y, float turn)[][] Kinds =
@@ -77,7 +92,7 @@ namespace GE.Survival.CrashWatch
         public static void Lay(CrashWatchRig r)
         {
             Rocks.Clear(); Groups.Clear(); Drifts = 0; Note = ""; System.Array.Clear(why, 0, why.Length); Tried = Allowed = 0; var S = r.S; if (!S.coverRocks || !r.CrashRoot) return;
-            var sw = System.Diagnostics.Stopwatch.StartNew(); var root = new GameObject("CW cover rocks").transform; root.SetParent(r.CrashRoot, true);
+            var sw = System.Diagnostics.Stopwatch.StartNew(); var root = new GameObject("CW cover rocks").transform; root.SetParent(r.CrashRoot, true); rocksRoot = root; laidT = Time.time; looked = 0; LateOut = 0;
             var sp = r.SpawnAt; int seed = r.T.Seed; float R = S.coverRockRuleM, reach = R + 2f * CellM;
             // the land the Watcher sees, on a 15 m grid: "cover within one sprint (45 m)" is unseen ground that near
             const float g = 15f; int n = Mathf.CeilToInt((reach + 60f) * 2f / g) + 1; float x0 = sp.x - (n - 1) * g * 0.5f, z0 = sp.z - (n - 1) * g * 0.5f; var seen = new bool[n * n];
@@ -121,7 +136,7 @@ namespace GE.Survival.CrashWatch
                 toEye = Quaternion.Euler(0f, (H01(seed, gr.Cx, gr.Cz, gr.K, 5) * 2f - 1f) * 30f, 0f) * toEye; // a long side to the Watcher, plus or minus 30 degrees
                 var away = -toEye; var along = Vector3.Cross(Vector3.up, away); var set = Kinds[gr.Kind]; float mx = 0f, my = 0f; foreach (var m in set) { mx += m.x; my += m.y; } mx /= set.Length; my /= set.Length; // the middle of the whole group on the spot
                 bool clear = true; foreach (var c in Physics.OverlapSphere(gr.Spot + Vector3.up * 1.5f, 8f, ~0, QueryTriggerInteraction.Ignore)) if (!c.name.StartsWith("Chunk") && !(c.name.StartsWith("CoverRock") && !c.transform.IsChildOf(root)) /* SLEEPER-FIX-1: the last lay's rocks, going away this frame, are not "something standing" (a new start laid 5 rocks for 73) */) { clear = false; whyName = c.name; break; }
-                if (!clear) { why[6]++; continue; } // something of the world already stands here (a tree, a find): the rule does not know them
+                if (!clear) { why[6]++; continue; } int child0 = root.childCount; // something of the world already stands here (a tree, a find): the rule does not know them
                 foreach (var m in set)
                 {
                     int i = m.rock; var at = gr.Spot + along * (m.x - mx) + away * (m.y - my); at.y = r.GroundY(at.x, at.z);
@@ -138,6 +153,7 @@ namespace GE.Survival.CrashWatch
                     foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh) { var mc = mf.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; mc.convex = false; }
                     Rocks.Add(go.transform); gr.Rocks.Add(go.transform);
                 }
+                for (int c2 = child0; c2 < root.childCount; c2++) gr.Made.Add(root.GetChild(c2).gameObject);
                 Groups.Add(gr);
             }
             Note = $"LD-ROCK-1 within {R:0} m: {Tried} spots tried, {Allowed} allowed, {Groups.Count} groups laid ({Rocks.Count} rocks); refused: near the start {why[0]}, over 25 degrees {why[1]}, bare field {why[2]}, not seen by the Watcher {why[3]}, cover within 45 m {why[4]}, near water {why[5]}, something stands there {why[6]}{(why[6] > 0 ? " (last: " + whyName + ")" : "")}; the rule took {RuleMs:0} ms, all of it {sw.Elapsed.TotalMilliseconds:0} ms";

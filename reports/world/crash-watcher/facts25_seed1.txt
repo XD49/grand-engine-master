@@ -1,7 +1,7 @@
 === WATCH-GAZE step 2, the crash world, seed 1 (no core here: the beat is given by hand) ===
   ok   switched on, no beat yet: the old slow search runs alone
   ok   a beat while he is free calls the gaze; a second beat while it is coming does nothing
-  ok   found 10.0 s after the beat (a turn of 17 degrees, then held to 10 s after the call; the game's own count 10.00 s, the probe saw it at 10.01 s)
+  ok   found 10.0 s after the beat (a turn of 16 degrees, then held to 10 s after the call; the game's own count 10.01 s, the probe saw it at 10.02 s)
   ok   he stood 15 m from the beat in the open: it locked on him (state Locked)
   ok   the pool is 12 m wide and lands 0.00 m from his feet
   ok   three beats while he is found: nothing changed
