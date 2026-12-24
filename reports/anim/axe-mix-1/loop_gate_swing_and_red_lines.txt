@@ -1,0 +1,17 @@
+LOOPA ok: SWING: the swing, the pack, the bench and the trees are on the rig (True/True/True/True)
+LOOPA ok: SWING fist: a held real mouse swings (0 contacts) or the editor was unfocused (362 frames)
+LOOPA ok: SWING fist on a burnt tree: 2 of 2 contacts at the fist fully out (95 deg): 95/95deg 1.46m 95/95deg 1.45m
+LOOPA ok: SWING axe: given and picked by its bar key (2): in the hand
+LOOPA ok: SWING axe on a thin dead tree: 3 of 3 contacts at the hit pose (overhead 70 deg after the top 150, or sideways -25 deg after the wind 90): side -25/90deg 0.80m side -25/90deg 0.79m side -25/90deg 0.80m
+LOOPA FAIL hands only: kit [], matches 3
+LOOPA FAIL FOG (site): far ridges tinted, not gone (100.0 % at 1.5 km)
+LOOPA FAIL REAL: the twig set down (Q) rests on the snow top (its bottom -3 cm against it)
+LOOPA FAIL REAL: the stick thrown (G) rests on the snow top (its bottom -4 cm against it)
+LOOPA FAIL SOFT-RIM: no full-depth step at the pit edge: biggest 27 cm of 31 cm
+LOOPA FAIL CATCH [0]: 4 sticks fed first (15.4 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 3.05 m from the mark at the let-go, 3.05 m after (no slide), camp 9.69 kW
+LOOPA FAIL CATCH [110]: 4 sticks fed first (15.5 kW at the let-go), dragged in and let go, it lights: not in 120 s (hottest seg heat 0.00); inner end 16.06 m from the mark at the let-go, 16.06 m after (no slide), camp 9.81 kW
+LOOPA FAIL CATCH [-110]: F on the tree's end takes it to drag
+LOOPA FAIL CATCH: the lying tree catches 0 / 3 bearings (Lead: three of three)
+LOOPA FAIL COBBLE-OPEN: cobbles lie on open ground round the start: 0 within 80 m, nearest 1000000000 m
+LOOPA FAIL timeout
+LOOPA GATE seed 1 FAILED
