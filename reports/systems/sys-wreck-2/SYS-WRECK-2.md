@@ -29,7 +29,7 @@ Picture: `SYS-WRECK-2_sheet.png`. Sums: `sums.py`. Land, stops and cold on the w
 | **Wreck to 300 m and back** | **21** | **20** | **18** |
 | Wreck past the last gate | 11 | 7 | 10 |
 
-- **The place is set by the light.** Both the day before and the day after must fit into 20 minutes. Only a wreck about 20 minutes from the crash does that. It is 7 to 11 minutes past the gate, close to the Lead's 8 to 10.
+- **The place is set by the light.** Both the day before and the day after must fit into 20 minutes. Only a wreck about 20 minutes from the crash does that. It is 7 to 11 minutes past the gate, close to the 8 to 10 of the Level Designer and the Lead. On seed 2 it must stand at 7, or the first day gets longer than 20 minutes.
 - **No leg after the gate is longer than 6.5 minutes.** Without the two small stops the longest is 11.
 - **Before the gate** seed 2 has its own 13 minutes. That is not solved here.
 
@@ -75,6 +75,17 @@ An older rebel plane that tried the same mission. The machines shot it down too.
 
 **The rule** (decided for the crash): the hull alone freezes him, a fire alone freezes him, the hull and a fed fire save him.
 
+**A fed fire up there without the wreck,** in the night wind of 6 m/s:
+
+| | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| Clothes, +6 | Dead after 8 min | After 6 min | After 7 min |
+| Flight suit, +9 | Lives, 70 health | Dead after 8 min | Lives, 25 health |
+
+- **So on night one the rule holds on all three seeds.** He needs the roof.
+- **With the suit it does not hold on seeds 1 and 3.** He gets through, hurt. But an open fire burns a wreck piece in 1.3 minutes, not 3.1, so it takes more than twice the wood.
+- **On a still night** (1 m/s) a fed fire alone keeps him warm. The rule needs wind.
+
 | For two nights | How many | Weight, of 500 |
 |---|---|---|
 | **Wreck pieces** from the crash | 12 in all. 2 lie in the wreck. **He brings 10** | **50** |
@@ -96,7 +107,7 @@ An older rebel plane that tried the same mission. The machines shot it down too.
 | **Night two, suit (+9): out for 3 minutes** | - | 3 lost | 49 lost | 13 lost |
 | No fire at all | - | Dead after 7 min | After 5.6 min | After 6.7 min |
 
-**So night one is the hard one, and night two shows him what the suit is worth.** Without a fire the suit still does not save him, so the first-night rule holds.
+**So night one is the hard one, and night two shows him what the suit is worth.** Without a fire the suit still does not save him.
 
 ## 6. The small stops
 

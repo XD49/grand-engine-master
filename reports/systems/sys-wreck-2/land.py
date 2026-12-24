@@ -29,6 +29,9 @@ for s in '123':
     g1=q['P']['Gate']; f1=dijkstra(graph(d,cost(d,gate=q['A']['G'])),indices=g1).reshape(N,N)/60; print('  first gate at',round(q['T0'].flat[g1],1),'to this gate',round(f1.flat[pa[j]],1),'to Body',round(f1.flat[q['P']['Body']],1))
     for m in range(1,13):
         i=int(np.abs(t-(t0+m)).argmin()); near=(np.hypot(d['X']-X[pa[i]],d['Z']-Z[pa[i]])<100)&d['up']&(dw>20); flat=(near&(sl9<=8)).sum(); ok,an,r=los(d,q['H'],xy(pa[i]),E,hb=('abs',q['eye'][1])); print(f"  +{m} min: height {H[pa[i]]-h0:+.0f} m, felt day clothed {-4-.06*(H[pa[i]]-h0)+6:+.1f}, night dawn {-14-.06*(H[pa[i]]-h0)+6:+.1f}; flat cells within 100 m {flat}; eye {'seen' if ok else 'hidden'} {r:.0f} m {an:.0f} deg; lake {dw.flat[pa[i]]:.0f} m; up {d['up'].flat[pa[i]]}")
+    # time saved by the ice: the same walk with every wet cell closed
+    f0=cost(d,gate=q['A']['G']); wet=(W>0).ravel(); dry=dijkstra(graph(d,lambda a,b,Le:np.where(wet[a]|wet[b],np.inf,f0(a,b,Le))),indices=d['i0'])
+    print('  the ice saves, in seconds:',{k_:round(float(dry[q['P'][k_]]-q['T0'].flat[q['P'][k_]]*60),1) for k_ in('Gate','Sleeper')})
     # mouths on the crossed lakes
     lk={'1':[('Gate',26)],'2':[('Body',14)],'3':[('Sleeper',29),('Gate',36)]}[s]; M={}
     for key,l in lk:

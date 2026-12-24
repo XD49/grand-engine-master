@@ -56,16 +56,16 @@ Picture: `SYS-PRICE-1_sheet.png`. "In the game" means branch `survival/one-1` at
 |---|---|---|
 | Metal | 5 (magazine 1, pickaxe 4) | 8 |
 | Powder | 1 | 1 |
-| Cloth, with the coat | 3 | 4 on the crash site, and only 1 of them on the first evening |
+| Cloth, with the coat | 3 | 4 on the crash site. On the first evening the careful player has 2, the greedy one 1 |
 | Sticks | 15 (bench 12, axe 1, pickaxe 2) | 40 |
 | Reeds | 6 | 6 |
 | Logs | 4 | From the axe, one at a time |
 
-Everything fits. **Reeds and powder have nothing to spare,** so the Level Designer should not lower them.
+Everything fits. **Reeds and powder have nothing to spare,** so the Level Designer should not lower them. These amounts are my own plan and not measured on the land.
 
 ## 4. What the coders change
 
-1. **Magazine and pickaxe:** two new recipes.
+1. **Magazine:** a new recipe. **The pickaxe waits.** Do not build its recipe before the director says yes to the pickaxe.
 2. **Clothes:** 6 cloth, a coat counts as 3. With the coat, not before.
 3. **Reach:** 5 m for every material (`benchLogReachM` is 4.5, logs only).
 4. **Merge the fix that parts cloth from scrap first.**

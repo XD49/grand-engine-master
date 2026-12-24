@@ -15,6 +15,16 @@ def night(h,cloth,fire):            # fire(t) -> degrees
         t+=dt
     return f"lives, lowest warmth {low:.0f}, health {hp:.0f}, feels {x:+.0f} at dawn"
 on=lambda t:17
+def open_(h,cloth,v0,dt=1/60):   # a fed fire with no wreck: the game's wind chill (Felt.cs), wind +3.3% per 10 m up, the fire's heat stripped 3% per m/s (LoopNight.asset)
+    v=v0*(1+.0033*h); w=hp=100.; t=0; low=100; k=(v*3.6)**.16
+    while t<10:
+        a=-4-10*(1-(1-t/10)**3)-.06*h; c=13.12+.6215*a-11.37*k+.3965*a*k if v*3.6>=4.8 else a; x=c+cloth+17*(1-.03*v)
+        if w<=0 and x<0: hp+=K*x*HX
+        else: w=min(100,max(0,w+K*x))
+        low=min(low,w)
+        if hp<=0: return f"dead after {t:.1f} min, felt {x:+.0f}"
+        t+=dt
+    return f"lives, lowest warmth {low:.0f}, health {hp:.0f}, feels {x:+.0f} at dawn"
 def gap(a,m): return lambda t:17 if t<a or t>=a+m else 8.5 if t<a+.55 else 0
 if __name__=="__main__":
     for s,v in SEEDS.items():
@@ -24,3 +34,5 @@ if __name__=="__main__":
     print("at the crash, clothes: out 3 min:",night(0,6,gap(5,3)),"| no fire:",night(0,6,lambda t:0))
     print("wood: a night is",round(10/P,1),"pieces end to end; the crash nights took 5 to 6 (Coder 3, measured). Two nights 12, 2 lie in the wreck, so 10 x 5 =",10*5,"of 500")
     print("free after a 132 long-trip pack and the wood:",500-132-50,"=",(500-132-50)//20,"metal")
+    for n,h in (("crash",0),("seed 1",35),("seed 2",68),("seed 3",42)):
+        for v in (1,6,9): print(f"fed fire, no wreck, {n}, wind {v} m/s: clothes {open_(h,6,v)} | suit {open_(h,9,v)}")

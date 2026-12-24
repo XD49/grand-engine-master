@@ -21,7 +21,7 @@ A day-one pack of 315 makes him 143 kg on the ice.
 | | Seed 1, first gate | Seed 3, first gate | Seed 3, first sleeper |
 |---|---|---|---|
 | On the ice | 206 m | 159 m | 192 m |
-| Time saved against walking round | **5 s** | **19 s** | **8 s** |
+| Time saved against walking round | **5 s** | **19 s** | **7 s** |
 | Nearest river mouth to his line | 24 m | **4 m** | 14 m |
 | Deepest point of the lake | 3.7 m | 1.7 m | 3.6 m |
 | Middle of the lake, 30 cm | Holds 3,150 kg. Never breaks under him | The same | The same |
@@ -51,7 +51,9 @@ Falling in does not kill him. He climbs out soaked, as decided. The cold does th
 | **Midnight,** 1 m | 50 s | 1.4 min |
 | **Midnight,** 1.2 m or deeper | 44 s | 1.3 min |
 
-In the dead man's coat (+3) every time is about a quarter shorter.
+In the dead man's coat (+3) these times are about a quarter shorter. **The first row changes more:** by day, knee deep, his warmth is empty after 10.8 minutes, and after 15 minutes he has 61 health left. So in the coat even a wet leg needs a fire.
+
+The seconds saved on the ice are printed by `../sys-wreck-2/land.py`.
 
 **The way home** is 1.5 minutes from the near shore, and 3 to 4 from the far one.
 
@@ -80,7 +82,7 @@ Five small things, in this order. The first is a fault. The rest make it fair.
 2. **Dark ice from 20 cm down, not 10.** One number (`iceThinBareM`, 0.05 to 0.15). The dark ring round a mouth grows from 3 to 9 m: five seconds of walking instead of two.
 3. **He hears the river under the ice** within 30 m of a mouth. This is the sign that works at night. One new sound.
 4. **The thin edge 2 m wide, not 4.** On seed 1 he then goes in 1 m deep, not 1.4. The sleeper's 56 m become 6.
-5. **The Level Designer keeps ways and finds 35 m from any river mouth.** Then the line he is led along is safe, and the mouths punish only the curious.
+5. **The Level Designer keeps ways and finds 35 m from any river mouth.** Then the line he is led along is safe, and the mouths punish only the curious. **Only this change removes seed 3's 14 m of open water.** Changes 1 to 4 do not.
 
 **What it does not mend:** the lake is still no short cut. To make it one, the way round must cost a minute or more. That is a job for the land, and I would not do it now.
 

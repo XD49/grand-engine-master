@@ -26,7 +26,7 @@ def lk(s,k,name,h):
     T(48,y+8,name,28,INK,True); L([(840,y+H0-20),(840+50/sc,y+H0-20)],4,INK); T(846,y+H0-54,"50 m",22,INK,True); y+=H0+10
 lk('1','Gate',"Seed 1, to the gate",430); y=P(40,y,"206 m of ice, 5 s saved. He breaks through at the shore and goes in up to 1.4 m.",27,1000)+18
 lk('3','Gate',"Seed 3, to the gate",430); y=P(40,y,"159 m of ice, 19 s saved. 14 m of it is open water, up to 1.5 m deep.",27,1000)+18
-lk('3','Sleeper',"Seed 3, to the sleeper",430); y=P(40,y,"192 m of ice, 8 s saved. The line follows the thin shore: 56 m of it breaks under him.",27,1000)+14
+lk('3','Sleeper',"Seed 3, to the sleeper",430); y=P(40,y,"192 m of ice, 7 s saved. The line follows the thin shore: 56 m of it breaks under him.",27,1000)+14
 for c,t,x in ((WARM,"His way",40),(OPEN,"Open water",230),(BREAK,"Breaks under him",460),(DARK,"Under 20 cm",770)): R(x,y+4,x+26,y+30,c,4); T(x+36,y,t,25,INK)
 y+=62; H1("If he falls in")
 y=P(40,y,"He always climbs out. The cold does the rest. Minutes to live without a fire, in made clothes:",28,1000)+10
@@ -40,7 +40,7 @@ R(30,y,1050,y+318,TILE); T(500,y+12,"By day",27,DIM,True); T(790,y+12,"At night"
 for i,(n,a,b,c1,c2) in enumerate((("Open water","yes, dark","only close",WARM,INK),("Dark, thin ice","barely, 3 m wide","no",INK,RED),("The creak","too late","too late",RED,RED),("The crack","1.2 s to step back","the only sign",WARM,INK),("The shore under snow","hard to see","no",INK,RED))):
     T(56,y+60+i*50,n,27,INK,True); T(500,y+60+i*50,a,27,c1); T(790,y+60+i*50,b,27,c2)
 y+=344; H1("What I would change")
-for i,(n,t) in enumerate((("No lake deeper than 1.2 m","One number. He can never go under."),("Dark ice from 20 cm down, not 10","The dark ring round open water grows from 3 to 9 m."),("He hears the river under the ice","Within 30 m of open water. The one sign for the night."),("The thin edge 2 m wide, not 4","He goes in less deep. The 56 m become 6."),("Ways and finds stay 35 m from a river mouth","For the Level Designer."))):
+for i,(n,t) in enumerate((("No lake deeper than 1.2 m","One number. He can never go under."),("Dark ice from 20 cm down, not 10","The dark ring round open water grows from 3 to 9 m."),("He hears the river under the ice","Within 30 m of open water. The one sign for the night."),("The thin edge 2 m wide, not 4","He goes in less deep. The 56 m become 6."),("Ways and finds stay 35 m from a river mouth","For the Level Designer. Only this one takes away the 14 m of open water."))):
     T(48,y+6,str(i+1),40,COLD,True); T(104,y,n,30,INK,True); T(104,y+38,t,26,DIM); y+=84
 y+=12; H1("To decide")
 y=P(40,y,"May lakes be 1.2 m deep at most, so he can never go under?",30,1000,INK,True)+2; y=P(40,y,"My pick: yes. Falling in never kills him. The cold does.",28,1000,WARM)+16
