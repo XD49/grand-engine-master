@@ -35,8 +35,8 @@ No rule asks what a thing is. It only asks what reaches it.
 
 | | Gives off | Reacts to |
 |---|---|---|
-| **Ice** | A slippery road. Creaks and cracks | Weight: cracks, then breaks. Heat: thins. A blast: breaks. Cold: grows back |
-| **Water** | Wet. A push, where it flows | Cold: freezes over. Fire beside it: dries what it wetted |
+| **Ice** | A slippery road. Creaks and cracks | Weight: cracks, then breaks. Heat: thins. A blast: breaks. Cold: grows back, at night only (section 3, rule 6) |
+| **Water** | Wet. A push, where it flows | Cold: freezes over, at night only. Fire beside it: dries what it wetted |
 | **Falling stone** | A hard hit. Noise. A shake that can start more stones | A blast, a heavy body, a charge: starts. Slope: keeps it going. Deep snow: slows it |
 | **Oil** | Nothing until lit. Then strong heat and light | Flame or spark: burns. Slope: runs down. Snow: soaks it up. Water: carries it |
 | **Fire** (exists) | Heat, light | Wet: weaker. Wind: blows out a small one, feeds a big one (below). Oil: flares |
@@ -91,6 +91,13 @@ Wind also pushes the spread downwind at every size.
 4. **Fire and hot things thin it.** A camp fire opens river ice in about 15 minutes of play, a big fire in 5 (*start*). It warns first (section 4, rule 5). A fire on a base of stones or green logs does not thin the ice.
 5. **A blast, an axe or a shovel breaks it at once.**
 6. **A hole freezes over in one night** to 5 cm: enough for him with an empty pack only. It is full again after three nights (*start*).
+   - **Ice grows at night only** (*start*, Systems' ruling of 24 Dec). By day it keeps the thickness it has.
+   - **The bad side: this is not realistic.** At -12 degrees real water freezes by day too.
+   - **Why anyway:** a hole he opens by day must still be open when the night's fight starts. If ice also grew by day, a hole from the morning could be closing before dusk.
+   - **"One night" means one whole night of growing,** 10 minutes, at an even speed. A hole made before dusk has 5 cm at dawn.
+   - **A hole made during the night is late.** Made at midnight, it has 2.5 cm at dawn, stays like that all day, and reaches 5 cm at the middle of the second night.
+   - **One small machine alone can cross at 4.1 cm,** about 8 minutes into the night. Two within 8 m still break 5 cm.
+   - **Saving and loading must not cost any growth.**
 
 | Ice | Holds | | Who | Weight for ice | Needs |
 |---|---|---|---|---|---|
