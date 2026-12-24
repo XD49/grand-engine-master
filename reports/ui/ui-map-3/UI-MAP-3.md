@@ -9,7 +9,7 @@
 ### Cons first
 - **Not in the game today:** the whole map tube, this warm picture, and the click that turns it over.
 - **On a calm day the low ground is all the same.** With clothes he is not cold there. The picture then tells him only about hills and fires.
-- **A fire warms 7 m, and no more.** On a map of 80 m that is a small spot. In the night wind it is smaller still.
+- **A small fire keeps him warm to about 6 m by day.** In the open, in the deep night wind, it is 1.5 m at most. On a map of 80 m that is a small spot.
 - Deep in the night everything is hatched but the warm places. That is true, but it is one simple message for a whole picture.
 - He loses the wrecks and the metal while he looks at it.
 
@@ -17,7 +17,7 @@
 | On the glass | What it means |
 |---|---|
 | **Amber ground** | It warms him. Brighter is warmer |
-| **Plain ground, with the height lines** | He can stay as long as he likes |
+| **Plain ground, with the height lines** | He can stay 20 minutes and more. On most of it, as long as he likes |
 | **Thin lines, far apart** | Slowly colder. He has more than 5 minutes |
 | **Thick hatch** | He should not stand there. His warmth is gone in under 5 minutes |
 | **Amber at the rim** | Something warm, farther than the map hears. Only the side |
@@ -81,9 +81,9 @@ With the old sign, 30 machines are one red heap in each place. See the picture.
 3. **The dots: do they shrink but stay?** My pick: yes. The other way is that they go out before the next pass. That is more frightening, but he could miss a machine.
 
 ## What is real, and what is a guess
-- **Real, from the game:** how far a fire warms (12 kW reaches 7 m, `Burn.cs`), and what wind does to it. The air and the wind come from Systems' `cold_rules.py`.
+- **Real, from the game:** how far a fire warms (12 kW reaches 7 m, `Burn.cs`), and what wind does to it (`BurnSettings.cs`: 0.45 kW lost for each m/s). **Corrected after the Checker's note:** the warm spots at night were a little too big. The air and the wind come from Systems' `cold_rules.py`.
 - **"5 minutes"** is my line. The rule under it is real: he loses 0.104 warmth a second for each degree.
-- **My guesses:** the burning wreck (40 kW), the shelter behind it and behind his camp, the warm places at the rim, and how far the rim may see. I also guessed how many metres one step of the height picture is.
+- **My guesses:** the burning wreck (40 kW), the shelter behind it and behind his camp, the warm places at the rim, and how far the rim may see. I also guessed how many metres one step of the height picture is, that the lowest ground on the glass is height zero, and where the wind comes from.
 - He wears the first clothes in all pictures (+6 degrees).
 - The ground is the real height picture of seed 1. I placed every mark on it.
 - Stills only. I have not seen it move, not even as a small film.
@@ -91,4 +91,4 @@ With the old sign, 30 machines are one red heap in each place. See the picture.
 - **Contrast,** the lowest of six moments in four lights: a machine alone 3.6, his home 6.2, he 12.2. The new fire mark: 4.8 in one day picture. My floor is 3.
 - In the picture with 30, single dots measure down to 2.3, because their neighbours are red too.
 
-Whole screen: [night, eight machines](3_whole_screen_1080p.png). Scripts: `tools/ui-mockups/ui_map_3.py`, and two small openings in `ui_map_2.py` for it. The old pictures come out the same.
+Whole screen: [night, eight machines](3_whole_screen_1080p.png). Scripts: `tools/ui-mockups/ui_map_3.py`, and two small openings in `ui_map_2.py` for it. I compared one old picture: it comes out the same.

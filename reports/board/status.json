@@ -39,7 +39,7 @@
     },
     {
       "dept": "ui",
-      "doing": "UI-COAL-1 v4 and corrections on VEH-2, PACK-3, BENCH-3, MAP-3 with the Checker",
+      "doing": "COAL-1 v4, VEH-2, MAP-3, PACK-3, BENCH-3 corrected, with the Checker",
       "waiting": "Director: closed cliff line or one open mountain foot (LD-CLIFF-1); what waits above the cliff (LD-FIRST-8); how he finds the first way up (LD-FAR-1)",
       "blocked": ""
     }

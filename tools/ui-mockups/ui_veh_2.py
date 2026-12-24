@@ -65,7 +65,7 @@ def main():
             ('What is still on the screen: the last load', full(last), []), ('', corner2(last), ['The fuel shows next to the gun only when the last load burns. That is my addition.', 'Top left: a machine has noticed the engine. Only then, as approved.']),
             ('And: nearly broken', full(hurt), []), ('', corner2(hurt), ['The engine with the red bar, as approved. At all other times this place is empty.', 'The block of three from UI-VEH-1 goes. What he carries, he sees on the rack.']),
             ('The other look: a ring, as on his back', strip([st('day_ring').crop((760, 400, 1160, 780)), st('night_ring').crop((760, 400, 1160, 780))], ['by day', 'at night'], 6), ['+ The same shape as his own heater, which is what you named.', '- Two rings, one above the other. Which one is him, which one is the engine?', '- From the home heater he knows slots as fuel.']),
-            ('Towing a loaded sledge', full(tow), ['Two layers of logs, and the lower slots are gone. With three layers he sees nothing.', 'That is the main reason for the sign of the last load.']),
+            ('Towing a loaded sledge', full(tow), ['Two layers of logs, and the lower slots are gone. With three layers I expect none is left. Not drawn.', 'That is the main reason for the sign of the last load.']),
             ('The heavy crawler', full(crawl), ['The same box, 1.7 times as large, between the tracks.'])]
     N.sheet('1_on_the_vehicle', 'The engine shows its own heat', 'A proposal, not decided. The world is my own Blender scene, not the game. Sled and body: Art\'s grey hulls, coloured by me. The box is mine.', rows, [])
     base = ['MOCK-UP, not a game screen.', 'World: my Blender scene. Hull and body: Art\'s. The firebox is mine.']

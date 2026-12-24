@@ -7,9 +7,10 @@
 ## Cons first
 - **Not in the game today:** the firebox, fuel for the engine, and the three small signs. I show no new key.
 - **He sees it only while the camera looks at the back.** When he turns the camera, it is gone.
-- **A loaded sledge behind hides it.** With two layers of logs the lower slots are gone. With three layers I expect all of them gone.
+- **A loaded sledge behind hides it.** With two layers of logs the lower slots are gone. With three layers I expect all of them gone. I did not draw that.
 - It is a new part. Art has to build it, and the sled gets 16 cm longer.
 - Logs and coal glow alike. He does not see which one burns.
+- **At riding distance he cannot tell 4 slots from 5.** Full, half and last are easy to tell.
 - When the engine is cold, all is black. Then he must walk up and look in at the door to see the fuel.
 
 ## My pick: a firebox at the tail
