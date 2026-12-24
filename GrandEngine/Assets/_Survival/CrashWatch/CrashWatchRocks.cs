@@ -57,7 +57,7 @@ namespace GE.Survival.CrashWatch
                 foreach (var c in Physics.OverlapSphere(gr.Spot + Vector3.up * 1.5f, 8f, ~0, QueryTriggerInteraction.Ignore)) if (!c.name.StartsWith("Chunk") && !c.transform.IsChildOf(rocksRoot) && !c.attachedRigidbody && !(c is CharacterController) && !c.GetComponentInParent<CharacterController>()) { by = c.name; break; }
                 if (by == null) continue;
                 foreach (var t in gr.Rocks) Rocks.Remove(t); foreach (var g in gr.Made) if (g) Object.Destroy(g); Groups.RemoveAt(k); LateOut += gr.Rocks.Count; why[6]++;
-                Debug.Log($"CRASHWATCH cover rocks: a group of {gr.Rocks.Count} taken away {Time.time - laidT:0} s after the lay: {by} stands on its spot (it came after the rocks); {Rocks.Count} rocks stand");
+                Debug.Log($"CRASHWATCH cover rocks: a group of {gr.Rocks.Count} taken away {Time.time - laidT:0} s after the lay: {by} stands on its spot (it came after the rocks); the group stood {(r.SpawnAt - gr.Spot).magnitude:0} m from the wake spot; {Rocks.Count} rocks stand");
             }
         }
 
