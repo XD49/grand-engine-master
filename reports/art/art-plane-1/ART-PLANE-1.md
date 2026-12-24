@@ -34,7 +34,7 @@
 
 ## One answer for the Level Designer
 
-**May the ground under the small wreck have humps up to 0.6 m? No, it needs flatter ground.** The edge of its snow foot goes only 0.15 m below the level it stands on. A dip of 0.6 m would show that edge in the air, and a hump of 0.6 m would block the ramp. Keep it within about 0.15 m under the snow foot. A new small wreck can get a deeper foot, if you want rougher ground.
+**May the ground under the small wreck have humps up to 0.6 m? Yes, with version 5 of its snow.** This changed on 24 December. Version 4 allowed only 0.15 m. The new foot is in [ART-WRECK-FOOT-1](../art-wreck-foot-1/ART-WRECK-FOOT-1.md), with a rule for the height.
 
 ## Files
 
