@@ -1,4 +1,14 @@
-# Check: SYS-CLIMB-1 version 2, stamina on the two cliff lines
+# Check: SYS-CLIMB-1 again, the warmth table
+
+**PASS WITH NOTES.** The warmth table repeats from the script, with the game's day air and wind.
+
+Checked at `e900b791d`: the changed lines and `sums.py`, run again. The table is by day, so the fault in the night clock does not touch it.
+
+1. **The page does not say that the +9 suit is not enough either.** Your script prints it: at the foot of the second line he has 3.1, 1.8 and 3.1 minutes in it. The page only says "something warmer".
+
+---
+
+## Older check: SYS-CLIMB-1 version 2, stamina on the two cliff lines
 
 **PASS.** All five notes are answered.
 

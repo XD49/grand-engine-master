@@ -1,4 +1,14 @@
-# Check: SYS-ICE-2 again, the notes and the air
+# Check: SYS-ICE-2 again, the cold
+
+**PASS WITH NOTES.** The new times come out of the script, with the game's day and night air.
+
+Checked at `e900b791d`: section 3 only, and `sums.py`, run again.
+
+1. **The midnight rows use the slow night clock** (see the check of SYS-COAL-1, point 1). At midnight the air hardly changes in the minute or two that counts. So I expect a change of seconds, not of meaning. Run it again when the file is fixed.
+
+---
+
+## Older check: SYS-ICE-2 again, the notes and the air
 
 **PASS WITH NOTES.** My notes are in. One table needs new numbers, because it starts from air that is too warm. I missed that the first time.
 

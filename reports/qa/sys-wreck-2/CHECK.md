@@ -1,4 +1,45 @@
-# Check: SYS-WRECK-2 version 2, the wreck half way to the Watcher
+# Check: SYS-WRECK-2 version 3, two days to the wing and the wreck
+
+**SEND BACK, for the night table and for how thin the plan is.** The new plan stands on its own times. The page does not say how little it takes to break it.
+
+Checked at `e900b791d` as a new page: the page, the sheet and `cold.py`, run as it is and again with slower walks, other winds and the game's own clock.
+
+1. **On seed 1, a walk 8% slower kills him before the wreck.**
+   - At 4% slower he arrives with 87 health and no warmth. At 6% slower, with 43 health. At 8% slower he is dead at minute 22.9.
+   - On seed 3 he dies when he is 20% slower.
+   - The page says load and deep snow are not in the times. It only says that a long stop costs health. The sheet says "Lives".
+2. **A little more wind kills him before the gate.** At 1.4 m/s instead of 1.2 he dies after 8.4 to 8.8 minutes on all three seeds.
+   - Section 7 says the wind chill starts with a jump. It does not say that the jump ends the trip on day one.
+3. **"With no fire he lives about 4 minutes" counts from full warmth** (section 5 and the sheet). He does not arrive warm. From the state the plan leaves him in, he lives 1.8 minutes on seed 1 and 3.2 on seed 3.
+4. **The night runs too slowly in the sums** (`cold_rules.py`, lines 3 and 11 to 16). A night hour is 50 seconds and the night is 10 minutes, 19:00 to 07:00 (`DayClock.cs`, lines 14, 15 and 77). With the game's clock:
+
+| In the suit | Seed 1, page / game clock | Seed 2 | Seed 3 |
+|---|---|---|---|
+| Wreck, no fire | 4.0 / 3.7 min | 3.4 / 3.2 | 3.9 / 3.6 |
+| **Fire out for 2 minutes** | 1 health / **dead** | Dead / dead | Dead / dead |
+| Fed fire, no wreck | 51 / 85 health | Dead at 8.6 / 7.7 | 17 / 57 health |
+
+   - At the crash, in clothes, 2 minutes without fire then kill him too. The page says 9 health.
+   - The walks hardly change: seed 1 reaches the wreck with 38 warmth, not 42.
+5. **The fire goes out at minute 5 in that table, and the page does not say so.** At minute 7 he lives through 2 minutes on seeds 1 and 3, with 14 and 4 health.
+6. **"A scout, never a siege" is shortened** (section 6). The decision reads: "sometimes a scout or a few machines wait there; never a siege" (`scrap-and-raw-materials-talk`, 20 Dec).
+   - It speaks of what waits at a wreck. It does not speak of what a scout may call.
+   - So the two rules do not settle it. The page rightly says that this is your reading and that the Lead should check it.
+
+Holds up:
+- Every number on the page repeats from your script. The air, the wind and both fire heats match the logs.
+- The +9 suit does not open the last walk, and +14 does on seeds 1 and 3. So two trips follow from the cold.
+- Seed 2, the full first day and the death on the way back from the wing are said openly.
+- All points of my last check are answered.
+
+For the Lead:
+- Does a scout's call at an old wreck bring a full raid, or only a few machines? No decision says.
+
+Not proved: the walk itself, the shelter of half a roof, and whether the wing can be seen from the gate. The page says so.
+
+---
+
+## Older check: SYS-WRECK-2 version 2, the wreck half way to the Watcher
 
 **SEND BACK.** The sums start from air 2 degrees too warm by day and 6.5 too warm at night. With the game's air the +9 suit does not open the last walk.
 

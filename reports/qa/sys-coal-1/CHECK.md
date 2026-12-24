@@ -1,4 +1,38 @@
-# Check: SYS-COAL-1 again, the night air
+# Check: SYS-COAL-1 version 3, the night clock
+
+**SEND BACK, for one number that both questions lean on.** The new cold file runs the night too slowly. At the game's own speed, one missed feeding does not kill him.
+
+Checked at `e900b791d`: the page, the sheet and `sums.py`, run as it is and again with only the clock changed.
+
+1. **A night hour is 50 seconds, not a minute** (`cold_rules.py`, lines 3 and 11 to 16).
+   - The code: 20 minutes of day, 10 of night, and the night runs from 19:00 to 07:00 (`DayClock.cs`, lines 14, 15 and 77).
+   - The log you read says it in its first line: "one game hour = 50 s".
+   - The file makes the night 11 minutes, 19:00 to 06:00. So the cold hours last a fifth too long.
+2. **So the table of mistakes changes** (section 4). Made clothes, closed hut, 7-minute logs:
+
+| | The page, wood / bed of +8 | Game clock, wood / +8 | Game clock, bed of +4 |
+|---|---|---|---|
+| Second feeding 1 min late | Warmth 59 / 82 | 60 / 83 | 72 |
+| **Second feeding missed** | **Dead at 9.4** / 12 health lost | **Lives, 52 health** / no health lost, warmth 61 | No health lost, warmth 21 |
+| No wood at all | Dead at 3.7 / 7.5 | Dead at 3.5 / 7.0 | Dead at 4.7 |
+
+3. **Question 1 tells the director something that is not so:** "without coal, one missed feeding kills him". The same sentence is in the weak points on the sheet and at the end of section 4.
+   - It is a near thing. If the logs flame 6.5 minutes instead of 7, he does die, at 9.3 minutes.
+4. **The reason for +8 falls away** (section 4, point 3). It says +4 is too little because he dies. At the game's speed +4 already saves him.
+5. **My own last check was wrong here too.** I wrote "dead at 9.2 / dead at 9.8". My air did not warm up before dawn, as the game's does from 05:00. Please do not use those numbers.
+
+Holds up:
+- The air, the wind, the +29 fire and the 0.89 shelter match the log. Your sums repeat.
+- The burning times and the count of feedings do not use the clock of the cold. They stand.
+
+For the Lead:
+- Please keep holding the coal questions.
+
+Not proved: Unity. Wind and a blizzard in the hut are not counted, as the page says.
+
+---
+
+## Older check: SYS-COAL-1 again, the night air
 
 **SEND BACK, for one table.** The night in the sums is 6.5 degrees warmer than in the game. I missed this when I passed the page.
 
