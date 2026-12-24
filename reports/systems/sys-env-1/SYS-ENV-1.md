@@ -140,7 +140,7 @@ Wind also pushes the spread downwind at every size.
 
 **Cons**
 - **Being wet is a wait, not a choice,** if a fire is far away. In the open he needs 8 minutes to dry from a pond.
-- **Nothing is deep.** River 0.6 m, ponds 0.9 m. So he cannot drown or swim, and water is only cold.
+- **Nothing was deep on the old land.** River 0.6 m, ponds 0.9 m. **The lakes on the 8 km land go down to 3.7 m,** and the game has no rule for that. My pick is no lake over 1.2 m, and a thin edge 2 m wide instead of 4 (`../sys-ice-2/SYS-ICE-2.md`).
 - **A current that pushes him can feel like lost control.** It must be weak where he can choose to wade.
 
 **Decided:** wading or falling in makes him wet, and wet makes the cold much stronger. Fire dries him. The same rule holds for every body. Rivers are partly open. The river family was agreed on 12-16: smooth slow water, rapids, jump, current, waterfall.
