@@ -221,3 +221,4 @@
 - [Sound judged by clips](sound-judged-by-clips.md) — 12-24: one sound per short clip over its moment; no long audio-only demos
 - [Night siege rule](night-siege-rule.md) — 12-24 DECIDED: night is hard only by more patrols + cold; rifle stays the first gun for now
 - [Nomiad interface reference](nomiad-interface-reference.md) — 12-24: data-art tracking look (Ikeda/TouchDesigner) for radar + many places; PS2 res, cold; method not copy
+- [Board answers 12-24 night](board-answers-12-24-night.md) — first sleeper = four-legged CHARGER (Knocker = 2nd idea); drop colours white/blue/gold/orange-red; map warmth thermal; raid sounds rejected
