@@ -1,3 +1,39 @@
+# Check: OFFICE-COREHOME-1, corrections, the snow trace and the night in the hull
+
+**PASS WITH NOTES.** All nine older points are corrected, and the snow jump is proved by the logs. One claim about his trail is not proved by the way it was measured.
+
+Checked at `04a702d40` on `office/corehome-1`: the page, all eleven traces, the test code and the game code it quotes. I ran no Unity. Newest park note: add 196.
+
+1. **"His own trail never counts as trail" is not proved.** The trace asks the fine prints at each stored point of his way (`CwProbeSnow.cs`, `SnowPath30`). That point is the middle of his body. The fine grid is 0.1 m, and the night scene sets `FootPrintsOnly`, so only the soles press, not the body's middle (`MoveBody.cs:179`, `AnimRig.cs:174`). A point between two footprints reads 0 even on a good trail. The trace must ask at the prints themselves. **This matters because the Lead keeps "his trail as trodden" as a question for the director.**
+2. **The page's top still gives the warmth and health at home without the fault.** "He gets home frozen on seed 1" stands there with 29, 24 and 27 health. The Office's message says to treat these as affected by the likely fault. The page should say it at that line. The Lead has ruled the same (park add 194).
+3. **The night run met the same deep snow, and its section does not say so.** `hullnight_seed1`: loose 0.58 m from about 172 s, speed 0.7 to the end of the 260 s. So "warmth 0, health 99" is affected too.
+4. **"The other two are the same" says more than the traces hold.** The number "pressed by walking" was printed in `snowtrace_eb6` only. What the feet read at the points was printed in two of three. The first run shows the jump by its slow-walk lines. All three are seed 1.
+5. **The night's trips cost more than they would without the bot's snag.** He was stuck 14 times in that run. On trips 1 to 6 he was stuck once each time at the hull's nose, for at least 3 s. The page names only the one on the walk out.
+6. **"He regains about 20 to 70 warmth per game hour" is too high at the low end.** From 02:01 to 02:25 he went from 44 to 47, about 7 an hour, with the fire at 3.7 kW.
+7. **Small:** the page dates my check and the trace 12-26. It is 25 December.
+
+**The snow, what holds:**
+- The jump comes with ground window move 6, 258 m from the crash, in all three runs. 1 s after it, 16 stored points (3 to 23) read 0.45 m or more. Before it, none.
+- The snow itself stays 0.09 loose, 0.19 packed, 0.28 in all. "Pressed by walking" goes from 0.044 to 0.194, exactly the 0.150 m of born crust.
+- The code agrees: `PressedAt` is packed snow less the born crust (`GroundData.cs:163`). With the crust's record lost, the crust counts as his own pressing. The page's last guess is to be corrected in the next push, as the Office said.
+- The sum 0.09 + 0.194 / 0.4 = 0.58 is right. It also happens on `eb6c80a9f`.
+
+**The night, what holds:**
+- The clock was never set, and the log has no FORCED line. He got home with the core.
+- 6 trips out, which fits the decision "about 5-6 wood trips through the night" (memory `first-night-fire-and-shelter`).
+- Hull and a fed fire carried him through, as decided. His warmth fell to 4 at 03:07. The same memory asks for "a visible margin", so this one run is near the edge, with the bot's snags in it.
+- He left by the light he saw, 0.705 against 0.239 at the darkest.
+
+**The older nine:** closed. I checked the warmth rates, the 74 s, the 87 machines, the logs fed, the 5 bites and the gaze losses (1, 1, 1, 3, 3) against the traces.
+
+**For the Lead:**
+- Hold the question about the trail for the director until point 1 is measured at the prints.
+- After the snow fix, the five day walks and the night walk home need a rerun before anyone judges the cold.
+
+**Not proved:** why the crust's record is lost, any seed but 1 for the snow and the night, a night with machines (none came), the older points this check did not reopen.
+
+## Older check
+
 # Check: OFFICE-COREHOME-1, the bot that brings a core home
 
 **PASS WITH NOTES.** The core came home in 5 of 5 daytime runs, and the logs show it. The page gives a wrong number for the cold, and the approved way to end the raid was not tested.
