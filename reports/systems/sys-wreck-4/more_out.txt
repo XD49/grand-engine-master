@@ -1,0 +1,32 @@
+lowest health ON the way, 36 walks 100 | walks that lose health []
+warmth at the wreck, lowest 30 | latest at the wreck, minute 20.7
+extra 1.0 lives 36 lowest health 100 no suit, normal ['DEAD 9.9', 'DEAD 13.4', 'w0 h93 @7.9'] hurried ['DEAD 9.2', 'DEAD 12.4', 'w9 h100 @6.8']
+extra 1.25 lives 36 lowest health 100 no suit, normal ['DEAD 8.2', 'DEAD 12.1', 'w0 h33 @8.0'] hurried ['DEAD 7.9', 'DEAD 11.2', 'w0 h70 @6.8']
+extra 1.5 lives 36 lowest health 100 no suit, normal ['DEAD 7.5', 'DEAD 11.5', 'DEAD 7.6'] hurried ['DEAD 6.9', 'DEAD 10.4', 'DEAD 7.2']
+extra 2.0 lives 30 lowest health 0 no suit, normal ['DEAD 7.2', 'DEAD 11.3', 'DEAD 7.3'] hurried ['DEAD 6.7', 'DEAD 10.2', 'DEAD 6.8']
+day winds, normal speed {1.2: ['w94 h100 @11.0 low 100', 'w65 h100 @14.6 low 100', 'w91 h100 @8.4 low 100'], 1.5: ['w92 h100 @11.0 low 100', 'w64 h100 @14.6 low 100', 'w88 h100 @8.4 low 100'], 2.0: ['w81 h100 @11.0 low 100', 'w47 h100 @14.6 low 100', 'w79 h100 @8.4 low 100'], 2.25: ['w0 h100 @11.0 low 100', 'DEAD 15.7 low -0', 'w32 h100 @8.4 low 100'], 2.5: ['DEAD 9.1 low -0', 'DEAD 8.4 low -1', 'w0 h23 @9.4 low 23'], 3.0: ['DEAD 4.6 low -0', 'DEAD 5.4 low -1', 'DEAD 4.6 low -1']}
+--- the other way: no extra wind, the air above the cliff D colder, suit warmer
+ colder by 2 suit 9 lives 35 lowest health 0 no suit ['DEAD 10.0', 'DEAD 13.6', 'w0 h88 @7.9']
+ colder by 2 suit 10 lives 36 lowest health 87 no suit ['DEAD 10.0', 'DEAD 13.6', 'w0 h88 @7.9']
+ colder by 2 suit 12 lives 36 lowest health 100 no suit ['DEAD 10.0', 'DEAD 13.6', 'w0 h88 @7.9']
+ colder by 3 suit 9 lives 22 lowest health 0 no suit ['DEAD 8.8', 'DEAD 12.6', 'w0 h48 @7.9']
+ colder by 3 suit 10 lives 35 lowest health 0 no suit ['DEAD 8.8', 'DEAD 12.6', 'w0 h48 @7.9']
+ colder by 3 suit 12 lives 36 lowest health 100 no suit ['DEAD 8.8', 'DEAD 12.6', 'w0 h48 @7.9']
+ colder by 4 suit 9 lives 11 lowest health 0 no suit ['DEAD 8.0', 'DEAD 12.0', 'DEAD 8.2']
+ colder by 4 suit 10 lives 22 lowest health 0 no suit ['DEAD 8.0', 'DEAD 12.0', 'DEAD 8.2']
+ colder by 4 suit 12 lives 36 lowest health 78 no suit ['DEAD 8.0', 'DEAD 12.0', 'DEAD 8.2']
+ colder by 5 suit 9 lives 4 lowest health 0 no suit ['DEAD 7.5', 'DEAD 11.5', 'DEAD 7.6']
+ colder by 5 suit 10 lives 11 lowest health 0 no suit ['DEAD 7.5', 'DEAD 11.5', 'DEAD 7.6']
+ colder by 5 suit 12 lives 32 lowest health 0 no suit ['DEAD 7.5', 'DEAD 11.5', 'DEAD 7.6']
+ colder by 6 suit 9 lives 0 lowest health 0 no suit ['DEAD 7.1', 'DEAD 11.2', 'DEAD 7.1']
+ colder by 6 suit 10 lives 4 lowest health 0 no suit ['DEAD 7.1', 'DEAD 11.2', 'DEAD 7.1']
+ colder by 6 suit 12 lives 19 lowest health 0 no suit ['DEAD 7.1', 'DEAD 11.2', 'DEAD 7.1']
+--- weak point 7: a shelter 70% closed, a small fire (+15), low ground, whole night
+  made today w78 h25 lowest warmth 0 | no fire dead 3.4
+  made new w100 h100 lowest warmth 49 | no fire dead 3.4
+  suit today w100 h100 lowest warmth 27 | no fire dead 4.2
+  suit new w100 h100 lowest warmth 100 | no fire dead 4.3
+--- wood in T, pieces burnt until 04:30 plus, lit on arrival / at 20:00, average and worst wind
+  1 {('average', 0): [11.5, 5.5], ('average', 1.5): [12.3, 5.9], ('worst', 0): [12.5, 6.2], ('worst', 1.5): [13.8, 6.8]}
+  2 {('average', 0): [9.3, 5.5], ('average', 1.5): [9.9, 5.9], ('worst', 0): [10.1, 6.2], ('worst', 1.5): [11.2, 6.8]}
+  3 {('average', 0): [13.0, 5.5], ('average', 1.5): [13.9, 5.8], ('worst', 0): [14.0, 6.1], ('worst', 1.5): [15.6, 6.7]}
