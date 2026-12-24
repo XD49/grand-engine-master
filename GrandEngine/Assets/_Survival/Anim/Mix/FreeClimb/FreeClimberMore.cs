@@ -102,7 +102,7 @@ namespace GE.Survival.AnimMix
                 return;
             }
             var dir = Held();
-            if (dir == Vector3.zero || !Player.Grounded || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy)
+            if (topKey || dir == Vector3.zero || !Player.Grounded || Mix.Climbing || Mix.ClimbExiting || MoveAct.Busy)
             {
                 edgeT = 0f;
                 return;

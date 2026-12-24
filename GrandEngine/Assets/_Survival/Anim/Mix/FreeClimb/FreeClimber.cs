@@ -69,7 +69,7 @@ namespace GE.Survival.AnimMix
             Mix.AfterPose += AfterPose; CamBind(); gameObject.AddComponent<FreeClimbUndo>().Of = this;
             held = new MixSettings.Climb { name = "climb wall up", into = Vector3.forward, face = -99f, top = -99f, length = 2f }; bound = true; return true;
         }
-        void OnDisable() { BodyWaits(false); PushedOffEnd(); HideHands(false); CamBack(); EdgeBack(); TopOver(); CamFree(); }
+        void OnDisable() { TopKeyEnd(); BodyWaits(false); PushedOffEnd(); HideHands(false); CamBack(); EdgeBack(); TopOver(); CamFree(); }
         void OnDestroy() { LieDestroy(); if (graph.IsValid()) graph.Destroy(); if (bound && Mix) Mix.AfterPose -= AfterPose; }
 
         // ---- the surface ----
@@ -155,6 +155,7 @@ namespace GE.Survival.AnimMix
             }
             theirsWas = theirs;
             if (dt <= 0f) return;
+            TopKeyStep();
             PushedOffStep(dt);
             EdgeJumpStep(dt);
             overT = Now == Mode.Over ? 0f : overT + dt; NoCrawl(); Stow(dt); TumbleStep(dt); LieStep(dt); WarnStep(dt); if (Now == Mode.Off) { Clear(dt); CamFall(); if (Taking()) return; }
@@ -624,7 +625,7 @@ namespace GE.Survival.AnimMix
             {   // a hold he cannot reach is no hold: it is looked for nearer to the shoulder (or hip)
                 var at = on; for (int i = 0; i < 4; i++) { var d = on + heel - l.A.position; float far = d.magnitude - arm; if (far <= 0.005f) break; at -= Vector3.ProjectOnPlane(d, N).normalized * Mathf.Min(0.12f, far * 1.6f); if (!Probe(at, N, out var hr, S.reachMax)) break; h = hr; on = hr.point + hr.normal * off; }
             }
-            else if (l.Planted && (l.Pt + heel - l.A.position).magnitude > arm + 0.05f) { want = false; l.Wait = S.plantS; if (l.Keep > 0f) { l.Keep = 0f; l.Air = -0.2f; } }
+            else if (l.Planted && (l.Pt + heel - l.A.position).magnitude > arm + 0.05f) { want = false; l.Wait = S.plantS; if (l.Keep > 0f) { l.Keep = 0f; l.Air = 0f; } } // B32: it waited 0.2 s more here: 0.6 s off the rock in all
             if (Now == Mode.Off) want = l.Planted && !topping; drag &= real;
             var way = (want == l.Planted && drag == l.Real) ? F() - m : Vector3.zero; // the place asked for may itself jump (an edge, a ray that misses): that is eased too
             if (want != l.Planted || drag != l.Real || (!want && (way - l.Was).magnitude > 0.05f)) { l.Planted = want; l.Real = drag; if (want) l.Pt = on; l.E0 = l.Out - F(); l.ET = 0f; }

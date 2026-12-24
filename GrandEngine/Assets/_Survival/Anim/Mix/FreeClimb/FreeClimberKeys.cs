@@ -11,6 +11,8 @@ namespace GE.Survival.AnimMix
         // quarter turns from the key to the way on the face, for the keys he took hold with
         int keyTurn;
         bool keyKept, keyNew, slopeWas;
+        // B32: a key is held that began on a wall. Just under an edge the eased angle of a 65 deg face dips to 61: for a moment it was a slope, where W goes where he looks, and W held turned into down
+        bool keyWall;
         // which way D goes along the face while a side key is down: 1 = the face's right, -1 = its left (he looks away from it)
         float keySide;
         // the view this far off the face before left and right change places, deg
@@ -18,7 +20,9 @@ namespace GE.Survival.AnimMix
 
         void KeepKeys(ref Vector2 m)
         {
-            bool slope = OnSlope, came = keyNew || slopeWas;
+            if (m == Vector2.zero || keyNew) keyWall = false;
+            bool slope = OnSlope && !keyWall, came = keyNew || slopeWas;
+            if (m != Vector2.zero && !slope) keyWall = true;
             keyNew = false;
             slopeWas = slope;
             if (m == Vector2.zero)
