@@ -49,3 +49,5 @@ body through day fog 0.01, body at night 0.00, far mountains 0.60, eye glow day 
 **12-24 APPROVED (wb7 stills, Coder 2 63fb1f1ad on survival/watch-beam-1): "Yes this is the light I want. And strength 4 is ok. Look nice."** Lock light = white, 6 m pool, one-sided from the Watcher's eye with cast shadows, strength 4, only while locked. This look is now approved: only he changes it. Open: his question "with a swarm raider will this break the game?" (cost with a real raid in the pool not measured; ordered from Coder 2).
 
 **25 Dec DECIDED (director agreed the Lead pick):** fog does NOT hide the player from the Watcher; it sees through fog.
+
+**12-24, director on the gaze card (approved, note found late by the Lead):** "From the story perspective the watcher already terminate the aircraft. So it didnt try to follow up by killing us". Story reason why the Watcher looks but does not finish him at the crash.
