@@ -20,7 +20,7 @@ def hill(sl):
     """rough snow on a slope. The ground is NOT lowered under the hull"""
     RW.ground_(); g = tail3.rise(sl)
     for v in OBJ[-1].data.vertices: v.co.z += g(v.co.y)
-def put(sl=3., far=False, shut=False, fire=True, things=True, turn=0, bed=False):
+def put(sl=3., far=False, shut=False, fire=True, things=True, turn=0, bed=True):
     clear(); hill(sl); G_ = OBJ[-1]; T, li, f = tail3.make3(MT, sc.collection.objects.link, sl, far=far)
     if not shut: bpy.data.objects.remove(T.pop())
     OBJ.extend(T); bpy.context.view_layer.update()
@@ -30,7 +30,7 @@ def put(sl=3., far=False, shut=False, fire=True, things=True, turn=0, bed=False)
             M = Matrix.Translation(p) @ Matrix.Rotation(t, 4, "Z")
             if n == "Pistol": [add(o.copy(), M @ Matrix.Translation((0, 0, .0)) @ Matrix.Rotation(math.pi/2, 4, "Y") @ Matrix([o["w"][i*4:i*4+4] for i in range(4)])) for o in PG]
             else: add(SRC[n].copy(), M)
-        for i, (p, t) in enumerate([] if bed else tail3.WOOD_IN): piece(p, t, seed=i)
+        for i, (p, t) in enumerate(tail3.WOOD_LOOSE if bed else tail3.WOOD_IN): piece(p, t, seed=i)
         for i, p in enumerate(tail3.WOOD_BED if bed else []): piece(p, math.pi/2, seed=i)
     if not far:
         for i, (x, y, t) in enumerate([] if bed else tail3.WOOD_OUT):
@@ -47,10 +47,10 @@ if W == "slope":
         g = tail3.rise(sl); put(sl, shut=True, fire=False, things=False); man(-5.6, 2.4, 1.6, g(2.4)); air2("clear"); z0 = g(2.4)
         for n, c, t, l in (("side", (-13.5, 1.5, z0+2.6), (0, 4.6, 1.6+z0*.5), 62), ("low", (9.5, 13.5, g(13.5)+2.0), (0, 4.4, z0*.4+1.2), 66), ("top", (5.5, -6.5, g(-6.5)+2.2), (0, 3.4, 1.4), 62), ("tail", (-9.5, 12.5, g(12.5)+1.8), (0, 5.5, z0*.4+1.0), 66)): aim(c, t, l); shoot(f"{OUT}/s{sl}_{n}.png")
         put(sl); man(-1.95, 2.4, 1.57, -.02); air2("clear"); fl.color = (1, .55, .25); RW.lampon((-.30, 4.05, .65), 45); aim((-7.6, .4, g(.4)+1.8), (-.6, 3.0, .7), 60); shoot(f"{OUT}/s{sl}_door.png")
-if W == "in":
+if W in ("in", "wood"):
     [setattr(o, "hide_render", False) for o in HIDE]; li, f = put(3); air2("clear"); fl.color = (1, .55, .25); RW.lampon((*f["fire"], .65), 80)
-    for n, c, t, l in (("bed", (-.55, .55, 1.75), (.35, 4.6, .75), 78), ("door", (-2.5, 2.35, 1.72), (.6, 3.2, .45), 72), ("fire", (-.9, 4.9, 1.75), (.85, 1.4, .55), 78), ("hole", (-1.05, 2.5, 1.55), (1.0, 3.9, 1.9), 80), ("roof", (6.0, -1.2, 4.6), (.9, 3.6, 2.2), 50), ("broken", (-4.6, -3.6, tail3.rise(3)(-3.6)+1.8), (-.2, .1, .5), 66), ("locker", (-1.0, 2.9, 1.6), (.65, 4.7, .75), 58), ("wood", (.6, 3.4, 1.7), (-1.0, .9, .2), 62)): aim(c, t, l); shoot(f"{OUT}/i_{n}.png")
-    put(3, bed=True); air2("clear"); RW.lampon((-.30, 4.05, .65), 80); aim((-1.0, 4.3, 1.45), (.75, 1.7, .25), 52); shoot(f"{OUT}/i_under.png")
+    for n, c, t, l in () if W == "wood" else (("bed", (-.55, .55, 1.75), (.35, 4.6, .75), 78), ("door", (-2.5, 2.35, 1.72), (.6, 3.2, .45), 72), ("fire", (-.9, 4.9, 1.75), (.85, 1.4, .55), 78), ("hole", (-1.05, 2.5, 1.55), (1.0, 3.9, 1.9), 80), ("roof", (6.0, -1.2, 4.6), (.9, 3.6, 2.2), 50), ("broken", (-4.6, -3.6, tail3.rise(3)(-3.6)+1.8), (-.2, .1, .5), 66), ("locker", (-1.0, 2.9, 1.6), (.65, 4.7, .75), 58), ("wood", (.6, 3.4, 1.7), (-1.0, .9, .2), 62)): aim(c, t, l); shoot(f"{OUT}/i_{n}.png")
+    put(3); air2("clear"); RW.lampon((-.30, 4.05, .65), 80); aim((-1.0, 4.3, 1.45), (.75, 1.7, .25), 52); shoot(f"{OUT}/i_under.png"); put(3, fire=False); air2("clear"); RW.lampon((-.30, 3.6, 1.6), 60); aim((-1.0, 4.95, 1.7), (-.2, 2.7, .2), 72); shoot(f"{OUT}/i_loose.png")
 if W == "far":
     R(1920, 1080); op = "open" in A6
     for y in [22.5*i for i in range(16)]:

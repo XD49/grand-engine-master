@@ -1,14 +1,15 @@
 # ART-WRECK-S3: look T (the tail) again. ../v02 is kept.
 # 1. the hole is no longer over the fire: it is in the slanted side of the roof, its skin peeled up like a lid, so the smoke goes out under the lid and snow does not fall straight in
 # 2. the hill is not cut any more: the level hull is LIFTED until its front end lies on the snow; the low end is filled with drift, and a snow ramp goes up to the door
-# 3. places for a dead crewman with a pistol, four pieces of wood inside and four at the broken end
+# 3. places for a dead crewman with a pistol, four pieces of wood inside and four at the broken end (the other plan; the main one is two loose by the ashes and eight under the bed)
 # Export: blender -b --factory-startup -P tail3.py -- <folder>
 import sys, os, math, random; H5 = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H5+"/../v02", H5+"/../v01"]; import wreck, tail2 as T2_; from wreck import *; from tail2 import bank2
 DOOR_W, MID = 1.3, 2.40; SLOPES = (3, 11, 15, 20)
 FINDS = [("CF_Locker_Standing", (.80, 4.98, .05), -.12), ("CF_AmmoCase_Closed", (.98, 4.22, .05), 1.45), ("CF_KitBag", (.82, .78, .47), 1.7), ("CF_Crewman_Slumped", (.92, 3.12, .05), -1.45), ("Pistol", (.10, 2.78, .07), .6)]
 WOOD_IN = [((-1.22, 1.05, .10), 1.52), ((-1.09, 1.07, .10), 1.60), ((-1.15, 1.05, .19), 1.55), ((-.92, 1.10, .10), 1.72)]          # the middle of each piece, 1.1 m long, and its turn; 3 m from the fire, so that it does not catch
 WOOD_OUT = [(.95, -1.30, .3), (1.25, -1.55, 1.1), (.70, -1.75, -.2), (1.45, -1.15, .7)]                                                # x, y, turn; they lie on the snow
-WOOD_BED = [(.53+.105*(i % 5)+.05*(i//5), 2.05, .10+.09*(i//5)) for i in range(8)]                                                    # Systems' other plan: eight under the bed, their ends out at the foot, where the fire lights them
+WOOD_LOOSE = [((-.68, 3.02, .10), .35), ((-.45, 2.74, .10), -.25)]                                                                # the main plan (SYS-FINDS-2): these two by the old ashes, and the eight under the bed
+WOOD_BED = [(.53+.105*(i % 5)+.05*(i//5), 2.05, .10+.09*(i//5)) for i in range(8)]                                                    # the main plan: eight under the bed, their ends out at the foot, where the fire lights them
 def lift(slope): return math.tan(math.radians(slope))*MID+.35                             # so that the hull's bottom at the front end just lies on the hill
 def rise(slope): t, L = math.tan(math.radians(slope)), lift(slope); return lambda y: (MID-y)*t-L        # the hill's height along the hull, seen from the hull: his floor is .05
 def tail3(slope=0., door=DOOR_W, far=False):
@@ -59,9 +60,9 @@ if __name__ == "__main__":
         for o in T:
             if o.type == "MESH": o.data.calc_loop_triangles(); print("WRECK", f, o.name, "tris", len(o.data.loop_triangles), "size", [round(q, 1) for q in o.dimensions])
         bpy.ops.export_scene.fbx(filepath=f"{O}/{f}.fbx", use_selection=True, object_types={"MESH", "EMPTY"}, axis_forward="-Z", axis_up="Y", bake_space_transform=True, apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
-    T, li, f = make3(ms, Lk, 3); E = [col(tail3(3)[0], n), pt("LIGHT_"+n, li), pt("FIRE_"+n, (*f["fire"], .05)), pt("BED_"+n, (*f["bed"], .47)), pt("SMOKE_"+n, (1.35, 3.78, 2.60))]+[pt("PLACE_"+a, p, r_) for a, p, r_ in FINDS]+[pt(f"PLACE_Wood_In_{i+1}", p, r_) for i, (p, r_) in enumerate(WOOD_IN)]+[pt(f"PLACE_Wood_UnderBed_{i+1}", p, math.pi/2) for i, p in enumerate(WOOD_BED)]
+    T, li, f = make3(ms, Lk, 3); E = [col(tail3(3)[0], n), pt("LIGHT_"+n, li), pt("FIRE_"+n, (*f["fire"], .05)), pt("BED_"+n, (*f["bed"], .47)), pt("SMOKE_"+n, (1.35, 3.78, 2.60))]+[pt("PLACE_"+a, p, r_) for a, p, r_ in FINDS]+[pt(f"PLACE_Wood_Loose_{i+1}", p, r_) for i, (p, r_) in enumerate(WOOD_LOOSE)]+[pt(f"PLACE_WoodOther_In_{i+1}", p, r_) for i, (p, r_) in enumerate(WOOD_IN)]+[pt(f"PLACE_Wood_UnderBed_{i+1}", p, math.pi/2) for i, p in enumerate(WOOD_BED)]
     out([T[0]]+E, n); [bpy.data.objects.remove(o) for o in T[1:]]
     for sl in SLOPES:
         w = tail3(sl)[1]; X = make3(ms, Lk, sl)[0][1:]; t = BVHTree.FromPolygons(w.v, w.F); nm = f"{n}_Snow_{sl}deg"; gz = rise(sl)
-        out(X+[col(w, nm), pt("GROUND_"+nm, (0, 0, gz(0)))]+[pt(f"PLACE_Wood_Out_{i+1}_{sl}deg", (x, y, max((t.ray_cast(V((x, y, 6)), V((0, 0, -1)))[0] or V((0, 0, -9))).z, gz(y))+.04), a) for i, (x, y, a) in enumerate(WOOD_OUT)], nm)
+        out(X+[col(w, nm), pt("GROUND_"+nm, (0, 0, gz(0)))]+[pt(f"PLACE_WoodOther_Out_{i+1}_{sl}deg", (x, y, max((t.ray_cast(V((x, y, 6)), V((0, 0, -1)))[0] or V((0, 0, -9))).z, gz(y))+.04), a) for i, (x, y, a) in enumerate(WOOD_OUT)], nm)
     out(make3(ms, Lk, 3, far=True)[0][:1], n+"_Far")

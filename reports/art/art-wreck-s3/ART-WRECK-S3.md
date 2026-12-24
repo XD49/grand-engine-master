@@ -67,3 +67,14 @@ The ramp's steepest part is 27 degrees. He walks up to 42.
 - `Small_Wreck_T3_Snow_3deg`, `_11deg`, `_15deg`, `_20deg`: the snow for each slope, 412 triangles, and 32 in the door that he digs away. Use the nearest file; the `GROUND_` point sits on the hill.
 - `Small_Wreck_T3_Far`: 632 triangles.
 - `tail3.py` builds, `render3.py` draws and `check3.py` measures.
+
+## The wood, changed on 24 December
+
+**Two pieces lie loose by the old ashes and eight lie under the bed** (SYS-FINDS-2). This is the main version now.
+
+- The marks in the files are `PLACE_Wood_Loose_1` to `2` and `PLACE_Wood_UnderBed_1` to `8`.
+- My older plan, four inside and four outside, is still there as `PLACE_WoodOther_...`. **Use only one of the two.**
+- The loose pieces lie about 1.1 m from the middle of the fire. I did not test whether they catch if he lights it first.
+- The bundle is not tied in the picture, and the ashes still glow there. In the game they must be cold.
+
+![wood](wood.jpg)
