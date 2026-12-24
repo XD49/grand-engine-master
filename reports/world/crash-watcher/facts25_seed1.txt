@@ -10,7 +10,7 @@
   ok   he walked behind ENG_Stub (2.2 m off): lost after 2.0 s (something solid came between)
   ok   he stayed hidden: never locked again, wanted ran down from 63 and he was free after 29 s
   ok   the fire out 2 s into the hold: the call is taken back, it turns away and he is never found (beat taken True, turned back True, taken back 1, found 0 more, state Wandering)
-      the pale share after the turn home: 1.00, waited 0.03 s of at most 0.43
+      the pale share after the turn home: 1.00, waited 0.04 s of at most 0.43
   ok   a flash 2 s into the hold: the call is stopped, he is not found, and it turns back after the blind time
   ok   blind: the wide light went pale (1.00 -> 0.35 of its strength) and is back at 1.00 after
       beats 7: called 3, did nothing 4, taken back 1; told: found 1, locked 2, lost him 2, freed 1

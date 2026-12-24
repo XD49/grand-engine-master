@@ -131,9 +131,37 @@ Weak points first:
 | cw29 | PASS |
 | EditMode, all | 595 pass, 1 FAIL (burning-stand cost 0.230 ms), 9 skipped of 605 |
 | SleeperWorldGate | RED, the rifle line only |
-| walk gate cw30, 1 run | DEAD on the run home with the core; 0 checks failed |
+| walk gate cw30, 1 run (the clock FORCED from 20:00 to 12:00 by the gate) | DEAD on the run home with the core; 0 checks failed |
 | HudGate.Sleeper | PASSED |
 
 Full output: `reports/sleeper1/gates_hud_merge.txt`, `reports/sleeper1/editmode_hud_merge.xml`.
 
 The rock group that goes 2 s after the start (the Checker's note 4): it stood **410 m from the wake spot** (cw31 log). The fog and the distance hide it; I did not take a still to prove that.
+
+Repairs after the Checker's read of 4488e786a (12-25):
+- **The fire's words came in with the HUD merge and were ON** (`FireLastSettings.on = true`), while FIRE-STATUS-1 is still sent back by the Checker. I did not say so above. Lead ruling 12-25: off in the director's play, behind F12, until FIRE-STATUS-1 passes. Done in the next push: one line, `FireScene/WoodFireLast.cs` 159 (not my file; on the Lead's word). The setting itself is untouched.
+- The 410 m line and every "Exception" line of the windowed runs are now in a pushed file: `reports/sleeper1/gates_clothes_merge_log_lines.txt` (from the clothes-merge runs; the same lines).
+- The Checker has since read fad7346c7: pass.
+
+## Step 2: CLOTHES-CRAFT-1 is merged (12-25)
+
+Coder 4's `coder4/clothes-craft-1` at 3b6b05bcb, on the Lead's word after the Checker's pass. No conflict. The price (coat + 3 cloth) is as built. One line of mine on top, as Coder 4 asked: `CrashWatch/ClothesTeach.cs` OnGUI draws only behind F12.
+
+Weak points first:
+- **The walk gate is red again in the old place**: DEAD while carrying wood to the sleeper's fire, and check 5 failed ("he carries it 38 m to the sleeper's fire ... it lies 33.0 m from the fire spot": he died with the tree 33 m short). In the run on the HUD merge the same gate got through that part and died later. One run each time; I cannot say the clothes merge changed anything. The clock is FORCED from 20:00 to 12:00 by the gate.
+- **With the fire's words behind F12, `Loop/Editor/FireStatusGate.cs` will read no words** unless it switches the test text on. Not my file; not run; told to the Lead.
+- Burning-stand cost red in the full EditMode run, machine not quiet. Rifle line red as known.
+- After the fire-words line only HudGate.Sleeper was run again (PASSED). The other gates below ran just before that line.
+- Not run: the hull nights, any seed but 1. Not tried by hand: F12, plain Play, making the clothes.
+
+| gate, seed 1, on the clothes merge | result |
+|---|---|
+| cw40 (Coder 4's clothes gate) | clothes made at 235 s, red lines 0, stuck 0 |
+| cw31 | PASS |
+| cw22, cw24, cw25, cw26, cw28, cw29 | PASS, all six |
+| EditMode, all | 595 pass, 1 FAIL (burning-stand cost), 9 skipped of 605 |
+| SleeperWorldGate | RED, the rifle line only |
+| walk gate cw30, 1 run (clock FORCED to 12:00) | DEAD carrying wood to the fire; 1 check failed (5) |
+| HudGate.Sleeper (before and after the fire-words line) | PASSED, PASSED |
+
+Full output: `reports/sleeper1/gates_clothes_merge.txt`, `editmode_clothes_merge.xml`, `gates_clothes_merge_log_lines.txt`.

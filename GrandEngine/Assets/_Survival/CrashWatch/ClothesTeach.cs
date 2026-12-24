@@ -215,6 +215,7 @@ namespace GE.Survival.CrashWatch
         }
         void OnGUI()
         {
+            if (!GE.Survival.Core.OldHud.Tests) return; // the HUD merge (Coder 4's word): test text only behind F12
             if (!panel) panel = FindAnyObjectByType<CrashWatchPanel>(); if (!panel || !panel.Open || !loaded || !FrozenDead.I) return;
             if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15 }; var z = FrozenDead.I.settings.frozen; float y = 180f; GUI.Box(new Rect(12f, y - 6f, 500f, 222f), GUIContent.none);
             string row = CraftAsk.Done ? "warm clothes: made" : !CraftAsk.Open ? "warm clothes: no cloth yet" : "warm clothes: " + string.Join("   ", CraftAsk.Needs.ConvertAll(n => $"{n.Id} {n.Have}/{n.Want}")) + (CraftAsk.Bench && !CraftAsk.BenchBuilt ? $"   {CraftAsk.Wood.Id} {CraftAsk.Wood.Have}/{CraftAsk.Wood.Want}" : CraftAsk.BenchBuilt ? "   bench" : "");

@@ -2,7 +2,7 @@
       he stands 12 m from sleeper B; the eye is 2417 m off, 1000 m up; a free line to it: True
   ok   no fire lit: no beat, the gaze wanders (state Wandering, beats 0)
   ok   the raid switch is on with the gaze: the beat made no machine (0 alive) and the clock stands
-  ok   the fire lit: the sleeper's first beat called the gaze (state Turning, 1 degrees to turn)
+  ok   the fire lit: the sleeper's first beat called the gaze (state Holding, 1 degrees to turn)
   ok   found 10.0 s after the first beat (Systems: about 10 s)
   ok   he stood in the open by the fire: locked, the pool 12 m wide, 0.00 m from his feet on the field's own ground; Coder 2's light is set there (strength 1.00, the view drawn times 0.55)
   ok   found started the raid clock: wave 1 (2 machines) came 0.0 s after found; wave 2 in 19 s

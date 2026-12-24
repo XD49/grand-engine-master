@@ -156,7 +156,7 @@ namespace GE.Survival.FireScene
         {
             if (W == null || one == null || one.Clock == null) return;
             LastWindSample();
-            var g = Last.on ? LastLookedAt() : null;
+            var g = Last.on && GE.Survival.Core.OldHud.Tests ? LastLookedAt() : null; // Lead 12-25: the fire's words only behind F12 until FIRE-STATUS-1 passes the Checker
             if (g == null) { LastFire = null; LastWords = ""; lastSim = null; lastHas = false; lastDirty = false; if (lastText) lastText.text = ""; return; }
             string why = null;
             if (g != LastFire && (LastFire == null || (g.At - lastSigAt).sqrMagnitude > 1f)) { why = "he looks at it"; lastHas = false; lastSim = null; }
