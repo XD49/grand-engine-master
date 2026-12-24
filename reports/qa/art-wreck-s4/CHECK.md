@@ -1,4 +1,15 @@
-# Check: ART-WRECK-S4, the small wreck with 10 pieces of wood and the light gun
+# Check: ART-WRECK-S4, the small wreck (second look)
+
+**STILL SEND BACK.** Nothing has changed since my first read.
+
+Art's message says that the corrections were pushed earlier in `6f9d8b891`. That is the version I sent back. No later commit touches the wreck or its page.
+
+1. **The gun and its rag still float about 8 cm over the ammo case.** `tail4.py` line 7 still says `LID = .335`. The case's top is 0.26 m over the floor.
+2. **The still with glowing ashes still does not say that this look is forced.**
+
+---
+
+## Older check: ART-WRECK-S4, the small wreck with 10 pieces of wood and the light gun (first read)
 
 **SEND BACK, for one number: the gun and its rag hang in the air.** The rest passes.
 

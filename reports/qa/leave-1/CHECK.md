@@ -1,4 +1,31 @@
-# Check: LEAVE-1, the machines that leave and his death in the raid
+# Check: LEAVE-1, the machines that leave and his death in the raid (second read)
+
+**PASS WITH NOTES.** Six of my eight notes are answered. The new runs say what the page says. Three small things are missing on the page.
+
+Checked at `b8d614c4f` on `survival/env-1`: the page, the code change, leaving runs 10 to 14, death runs 3 and 4, and the last raid clock run. I ran no Unity.
+
+1. **The fix for two players does nothing yet in the game.** The new line reads the list `SwarmLife.Players`. In this branch only a gate puts anybody in that list (`SwarmGateTwoPlays.cs` line 124). The rule reads right, and it knows only the host's own death. The page says that no test has two players. It does not say that the list is empty in play.
+2. **"All five were taken away within 25 s" of his death is partly the test's doing.** At 25 s the test turns his view away, and the last machine went in that same second. How long they stay while he looks at them after his death is not measured.
+3. **L8 and L9 are set up by hand, and the page does not say how.** The test gives the machine a new home. For both tests it switches the scene's look off and holds the camera at 500 m. So L9 proves the 150 m rule, not that the crash world's camera behaves so.
+4. **Meeting him on the way home is common.** It happened in runs 8, 10, 12 and 13, to 2, 2, 3 and 5 machines. The bot stood 80 m from the sleeper each time.
+
+**Holds up:**
+- L9: taken away at 150.0 m in runs 13 and 14, from 110 m on, with 0 frames out of his picture.
+- L8: he waits 45 m off. It walks 10 s, turns on him at 24 m, and is 12 m from him 6 s later. The same in both runs.
+- Run 13: 36 of 41 taken away and 5 hunt him. Run 14: 41 of 41. No kills counted, none left over.
+- Runs 10 to 12: red in L8 and L9 only, and run 11 also at 6 of 7 nearer to home. In run 11 the log shows the camera at 46 m, which fits the cause on the page.
+- Death gate, run 4: 5 were there, he is up after 4.5 s, the first leaves 8.0 s after his death. Run 3 was red because it counted too late, as the page says.
+- The raid clock gate is green again.
+
+**Closed:** my notes 1, 2, 4, 5, 6 and the code part of 8.
+
+**Still open:** the 90 s wait (tested with 8 s), and the crash world's land.
+
+**For the Lead, asked before:** do only walls hold the machines at home, or any building? The code counts walls only.
+
+---
+
+## Older check: LEAVE-1, the machines that leave and his death in the raid (first read)
 
 **PASS WITH NOTES.** The rule is built as SYS-WATCH-1 writes it, and the page is honest about its red runs. But two of its rules have never been tested, and in the crash world the machines will behave differently from the test.
 
