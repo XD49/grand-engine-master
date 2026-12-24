@@ -9,7 +9,7 @@ The director sent the whole SND-RAID-3 card back. His words, as the Lead passed 
 
 1. **Nobody has listened to any of this.** I worked from measurements and pictures of the sound. They show that a blow is loud, falls and rings. They cannot show that it feels big.
 2. **The deepest bass is lost on a phone.** See the table below. Pulse A dives to about 55 Hz, and a phone does not play that. I gave each hit short overtones, so the blow is still the loudest thing on a phone, but there it is a hit and not a drop.
-3. **The pulses are too long for the end of the thaw.** They last 8 to 9 s. The game starts with 22 s between beats and ends with 3.5 s. A picked pulse needs a short form for the end.
+3. **The pulses and the sirens are too long for the end of the thaw.** The pulses last 8 to 9 s and the sirens about 9.3 s. The game starts with 22 s between beats and ends with 3.5 s. A picked pulse needs a short form for the end. A picked siren needs one too, or it must not play on every beat.
 4. **Pulses A and B begin before the blow.** A draws in for 2.1 s and B for 1.1 s. In the game the blow would come that much after the beat, unless a Coder starts the sound early.
 5. **The thaws repeat every 10 s,** and each has big moments he will learn to recognise. For the game I would split a picked thaw into a quiet bed and separate breaks at random times.
 6. **Siren C is the closest to the Watcher.** Both are long, bending tones. If he picks it, compare the two before it goes in the game.
@@ -40,14 +40,14 @@ The director sent the whole SND-RAID-3 card back. His words, as the Lead passed 
 | `thaw_b` | the frozen lake sings: cracks that dive, icicles slowed into bells |
 | `thaw_c` | something breathes under the ice, and the steel groans |
 
-**My pick, unheard:** pulse A, siren A, thaw A. That is why they are in the scene. Pulse B is closest to "energy". Siren A keeps the siren he said he liked, without the clean sound.
+**My pick, unheard:** pulse A, siren A, thaw A. That is why they are in the scene. But **pulse B is closest to his own words**, so judge B as seriously as A. If he picks B, I make the scene again with it. Siren A keeps the siren he said he liked, without the clean sound.
 
-**In the scene the siren comes about 2.6 s after the blow. That is my proposal.** Today the game starts both at the same moment.
+**In the scene the siren starts 2.6 s after the blow and fades in.** The sound still gets quieter until about 4.5 s after the blow, and the siren is loudest at about 7 to 8 s. That timing is my proposal. Today the game starts both at the same moment.
 
 ## Questions for him
 
 1. Is this the right direction: yes or no?
-2. Which pulse: A, B, C or none?
+2. Which pulse: A, B, C or none? His words for it, on the round before last, as the Lead passed them on: "It should be more like energy with bass drop feeling, intense energy pulse instead. I think the pulse needs to have a very scifi energy bass drop pulse."
 3. Which siren: A, B, C or none?
 4. Which thaw: A, B, C or none?
 
@@ -72,7 +72,7 @@ In the scene the blow is louder than the siren everywhere: by 6 dB on full-range
 
 ## Files
 
-`ArtSource/Sound/snd_raid_4/`, 10 files: mono, 44.1 kHz, 16 bit, peak 0.70. Pulses 8 to 9 s, sirens about 9.3 s, thaws 10 s loops, the scene 24 s. The step at each loop join is smaller than the sound's own steps, so no click is expected. Nothing is in Unity and nothing is wired.
+`ArtSource/Sound/snd_raid_4/`, 10 files: mono, 44.1 kHz, 16 bit, peak 0.70. Pulses 8 to 9 s, sirens about 9.3 s, thaws 10 s loops, the scene 24 s. The first version of thaw A and C was likely to click where the loop joins (a jump of 1126 and 1425). That is mended: the jumps are now 1, 66 and 61 for A, B and C, and the sound's own steps in the 50 ms around them reach 259 to 395. Nothing is in Unity and nothing is wired.
 
 ![Spectrograms](spectrograms.jpg)
 
