@@ -1,4 +1,36 @@
-# Check: SYS-COAL-2 version 2, a crate of 100 minutes
+# Check: SYS-COAL-2, version 3, coal and the fire's words
+
+**PASS WITH NOTES.** The sums repeat. Section 5 and question 2 go against the newest decision.
+
+Checked at `81f72395e`. I ran `line.py` again: every line came out the same. I opened both sheets and ran no Unity.
+
+1. **"Tonight's wind, hour by hour" (line 105) must wait.** The newest line in `fire-status-and-forecast`, from the director: the forecast proposal comes "After the verdict", and "Until then the fire status counts the wind as it is now".
+2. **Question 2, "The wind will rise tonight", is a forecast.** It should wait too.
+3. **The page does not show what the decision does on an ordinary night.** I counted it. Minutes of fire needed at dusk:
+
+| Walls closed | 85% | 76% | 59% | 25% |
+|---|---|---|---|---|
+| By the wind at dusk, 1.2 m/s | 10.5 | 10.7 | 11.2 | 12.2 |
+| By the real night | 11.2 | 12.0 | 13.4 | 16.1 |
+
+   Between the two rows the fire says "Lasts the night" and goes out before morning.
+4. **That meets the page's own line 139:** "If it lies once, he stops believing it."
+
+**Holds up:**
+- All tables in section 5, and the example with 17 minutes at 59%.
+- The blizzard is 15 m/s for 10 to 14 minutes (`WeatherSim.cs` line 103), and the fire's wind stops at 12 m/s (`WoodFire.cs` line 363).
+- The third answer is marked as a proposal and asked.
+- The approved words and the coal decisions are quoted right.
+
+**For the Lead:** does "the wind as it is now" mean the wind of that moment, or the ordinary night's known curve? With the first, the words are wrong near the limit every night.
+
+**Not proved:** nothing was run in Unity.
+
+---
+
+## Older check
+
+### Check: SYS-COAL-2 version 2, a crate of 100 minutes
 
 **PASS WITH NOTES.** All seven notes are answered. The 100 minutes come out the same in my own count. The page can go to the director.
 

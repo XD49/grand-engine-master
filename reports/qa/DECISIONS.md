@@ -9,7 +9,7 @@ I read the newest files in full. For older files I read the description and the 
 
 | Decision | Source |
 |---|---|
-| The fire shows in words if it lasts: "Lasts the night" / "Will not last the night". No feed key, he feeds by hand. It counts again when the surroundings change, and it counts tonight's weather. | fire-status-and-forecast |
+| The fire shows in words if it lasts: "Lasts the night" / "Will not last the night". No feed key, he feeds by hand. It counts again when the surroundings change. Until the sleeper verdict it counts the wind as it is now (the newest word; earlier the same day he wanted tonight's weather). | fire-status-and-forecast |
 | Idea only, not started: a weather forecast tool, and with it very hard blizzards. It waits for the sleeper verdict. | fire-status-and-forecast |
 | Idea only: the sleeper of one zone is the enemy of the next zone, and cores have eight tiers. Waits for the sleeper verdict. | sleeper-hints-next-zone |
 | Free cliffs approved: the mast stands beside the pilot, the first finds lie on low open ground, finds on rock start with the suit, and a world with no rock near the crash is fine. | board-answers-12-24-afternoon, card ld-cliff-free-1 |

@@ -1,4 +1,19 @@
-# Check: ART-WRECK-S4, the small wreck (second look)
+# Check: ART-WRECK-S4, the small wreck (third look)
+
+**PASS.** Both faults are corrected.
+
+Checked at `9acacfbf7`: `tail4.py`, the sheet and the page. I did not measure the new FBX files again.
+
+1. **The gun and its rag lie on the case.** The lid went from 0.335 to 0.250 m. That is the 8.5 cm I had measured. The sheet shows no gap.
+2. **The dark still now says "FORCED: ashes are cold in the game".**
+3. **The page says that the director has sent this wreck back** until the whole plane is designed (ART-PLANE-1). So nothing here goes into the game yet.
+4. **ART-CLOTH-2:** my two notes (0.46 m on steeper ground, far cloth with the same triangles) are on its page as points 8 and 9. That job is closed.
+
+---
+
+## Older check
+
+### Check: ART-WRECK-S4, the small wreck (second look)
 
 **STILL SEND BACK.** Nothing has changed since my first read.
 

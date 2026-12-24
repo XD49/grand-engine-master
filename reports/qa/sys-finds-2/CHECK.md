@@ -1,4 +1,33 @@
-# Check: SYS-FINDS-2 version 5, the wood and the gun in the small wreck
+# Check: SYS-FINDS-2, version 7, the ten pieces and the first night
+
+**PASS WITH NOTES.** The sums repeat and all ten of my notes on version 5 are answered. One basis is overtaken by a newer decision.
+
+Checked at `2f6be35ba`. I ran `trip.py`, `line.py` and `storm.py` again: every line came out the same. I ran no Unity.
+
+1. **"The fire counts tonight's wind, as the director wants" (line 86) is out of date.** The newest line in `fire-status-and-forecast`: "Until then the fire status counts the wind as it is now." Until then means until the sleeper verdict.
+2. **I counted the words again with the wind of the moment.** They change earlier than in the page's table:
+
+| Pieces | Page, seed 1 usual / worst side | Wind of the moment |
+|---|---|---|
+| 10 | 16:50 / 18:11 | 16:02 / 16:56 |
+| 9 | 17:44 / 19:00 | 16:56 / 17:44 |
+| 8 | 18:38 / 20:41 | 17:50 / 18:33 |
+| 7 | 20:05 / 22:25 | 18:44 / 19:29 |
+
+3. **Then the words are wrong about the fire, but he lives.** The wind rises after midnight. The fire goes out at about 05:25 (usual) or 04:40 (worst side), not at 07:00. If he follows the words, he dies on 0 of 40 seeds, also with one, two or three pieces burned first.
+4. **Four logs instead of eight thin pieces (section 3a) changes the decided 10 pieces.** The page asks, so it is a question and not a decision. That four logs fit under the bed and give the same heat is not shown.
+5. **The counts are for the 8 km land.** The first sleeper play is on today's land. The page does not say this plainly at the top.
+6. **Where the wood lies will change.** The director sent the small wreck back until the whole plane is designed.
+
+**Holds up:** all tables; 106 s and 188 s are explained; the clash with "fire is easy" is named.
+
+**Not proved:** the burning in a heap and the gun fight. The page says so. Nothing was run in Unity.
+
+---
+
+## Older check
+
+### Check: SYS-FINDS-2 version 5, the wood and the gun in the small wreck
 
 **SEND BACK.** The sums are right, but they stand on trip list version 1. The Level Designer replaced it five minutes later, and several answers change.
 
@@ -34,7 +63,7 @@ Checked at `f59c979df`. I ran `trip.py` and `line.py` again: on the old list `tr
 
 ---
 
-# Check: SYS-FINDS-2 version 4, ten pieces with the new wind, and the light gun
+### Check: SYS-FINDS-2 version 4, ten pieces with the new wind, and the light gun
 
 **PASS WITH NOTES.** Every night and every gun number on the page repeats.
 
