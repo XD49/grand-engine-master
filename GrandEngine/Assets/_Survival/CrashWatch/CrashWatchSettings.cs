@@ -159,6 +159,18 @@ namespace GE.Survival.CrashWatch
 
         [Header("Cover rocks (ART-ROCK-1): a test placing, one of each of Art's seven")]
         [Tooltip("Lay the seven rocks round the wake spot, a long side to the Watcher")] public bool coverRocks = true;
+        [Header("SLEEPER-1: the first sleepers (Lead 12-24)")]
+        [Tooltip("Sleepers stand in the crash world (the raider coder's SwarmSleeper, placed from the Level Designer's list)")] public bool sleepersOn = true;
+        [Tooltip("How many per world (Lead: three)")] [Range(0, 3)] public int sleeperN = 3;
+        [Tooltip("At least this far from the next sleeper and from the crash, m (Level Designer: 150)")] public float sleeperApartM = 150f;
+        [Tooltip("The check on the game's ground: rays this long, m; nothing steeper than this, degrees; move the sleeper up to this, m")] public float sleeperRayM = 25f, sleeperRayDeg = 20f, sleeperMoveM = 20f;
+        [Tooltip("No water within this of a sleeper, m")] public float sleeperWaterM = 25f;
+        [Tooltip("Only when the list has no place left: flat dry ground this far from the crash, m")] public Vector2 sleeperRingM = new Vector2(300f, 600f);
+        [Tooltip("Use the Level Designer's list (Resources/CrashWatch/first_sleepers.txt). Since LD-RAID-GROUND-1 (main f5351c4f8) it is counted on the land the game runs today; off = the rule places them")] public bool sleeperUseList = true;
+        [Tooltip("The rule: the straight way from the crash has nothing steeper than this, degrees; sleepers lie at least this many degrees apart as seen from the crash")] public float sleeperWayDeg = 25f, sleeperTurnDeg = 60f;
+        [Tooltip("WOOD (Lead 12-24): the land's drawn dead trees within this of a sleeper become trees he can fell, m (0 = off)")] public float sleeperTreesM = 150f;
+        [Tooltip("No cover rock within this of a sleeper, m (LD-ROCK-1: room for the raid)")] public float sleeperRockFreeM = 28f;
+        [Tooltip("The 20 Dec first raid (Swarm/FirstRaid's start values): thaw s, breaker from this thaw, at most alive, breakers, body health, hunt and bite tickets")] public float sleeperThawS = 120f, sleeperBreakerFrom = 0.75f; public int sleeperMaxAlive = 40, sleeperBreakersMax = 1; public float raidHp = 20f; public int raidHuntTickets = 12, raidBiteTickets = 3;
         [Tooltip("LD-ROCK-1: groups are laid by the Level Designer's rule within this many metres of the wake spot (the rule itself covers the whole map; cells are not streamed yet)")] [Range(150f, 1200f)] public float coverRockRuleM = 500f;
         [Tooltip("LD-ROCK-1: no group within this many metres of the start")] public float coverRockStartM = 100f;
         [Tooltip("LD-ROCK-1 slider: groups stand at least this far apart, m")] public float coverRockSpaceM = 62f;

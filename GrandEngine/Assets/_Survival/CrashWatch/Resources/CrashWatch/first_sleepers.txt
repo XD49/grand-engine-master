@@ -1,0 +1,4 @@
+# LD-RAID-GROUND-1: places on the land the crash world runs TODAY (not the 8 km land). Same columns as first_sleepers.txt: seed, crash scene x z, then three places, each: from the crash x z, faces degrees (+z towards +x), easy 1/0, steepest degrees on the way, ice on the way m. The first place of seed 1 is the pick for the first play
+1 8 -130 20.0 360.0 39 1 18 19 290.0 340.0 173 1 11 33 -360.0 -120.0 219 0 12 19
+2 8 -130 -290.0 220.0 175 1 12 30 100.0 350.0 179 1 11 14 -270.0 -320.0 190 0 12 0
+3 8 -130 20.0 -400.0 63 1 10 10 210.0 380.0 87 1 7 7 -40.0 420.0 356 0 25 7

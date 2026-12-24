@@ -43,5 +43,6 @@ namespace GE.Survival.WatchGaze
         [Tooltip("One line: the state, wanted, how well he is seen")] public bool readout = true;
         [Tooltip("The raid clock (the raider coder's RaidClock): found starts Systems' nine waves, free ends them, a flash holds them; a beat itself makes no machines (SwarmSleeper.WatcherRaid). On a field with sleepers (the siege)")] public bool raidOnField = true;
         [Tooltip("The same in the crash world, where there is no sleeper: the waves come round the place it was called to. OFF: never run there, and the crash night has its own rules")] public bool raidInCrash = false;
+        [Tooltip("SLEEPER-1 (Lead 12-24): in the crash world a sleeper that calls the Watcher starts the raid clock there (the Watcher's raid: the core is silent, no 150 m escape). raidInCrash stays for a call with no sleeper")] public bool raidAtSleepers = true;
     }
 }

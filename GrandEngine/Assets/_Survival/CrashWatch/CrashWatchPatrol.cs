@@ -172,10 +172,28 @@ namespace GE.Survival.CrashWatch
 
         // ---------------- the patrol ----------------
         static float Evening(float hour) => hour < 12f ? hour + 24f : hour; // 19:00..07:00 as 19..31
+        float hpWas, biteHurtWas, biteEveryWas, reachWas, bedFullWas, farFullWas, bedNearWas; int huntWas, biteTicketsWas; public bool Aside { get; private set; } public int Asides { get; private set; } public int SiteBacks { get; private set; }
+        // SLEEPER-1 (Lead 12-24): one swarm rig in the crash world, shared with the sleepers' raid. While a raid is on the patrol steps
+        // aside: no steering, no patrol numbers on the machines, no new patrol. The raid runs on the swarm's own numbers with the 20 Dec
+        // first-raid health and tickets; the patrol's numbers come back when the raid is over
+        public bool EnsureSwarm() { if (!Swarm) { if (r == null || r.T == null || !r.T.Ready) return false; MakeSwarm(); } return Swarm; }
+        void StepAside(bool on)
+        {
+            if (on == Aside) return; Aside = on; if (!Swarm) return;
+            if (on)
+            {
+                Asides++; Swarm.settings.hp = Mathf.Max(1f, S.raidHp); Life.settings.huntTickets = S.raidHuntTickets; Life.settings.biteTickets = S.raidBiteTickets;
+                Life.settings.biteHurt = biteHurtWas; Life.settings.biteEveryS = biteEveryWas; Life.settings.reachM = reachWas; Life.settings.dragsMax = dragsWas; Life.settings.bedFullAt = bedFullWas; Life.settings.farFullAt = farFullWas; Life.settings.bedNearM = bedNearWas; Life.settings.bedVol = bedVolWas;
+                var lit = CrashWatchSleepers.Lit(); if (lit) lit.Arm(); // the swarm's map and goal: the sleeper's (its own claim at the start was taken back, below)
+                Life.Lost = false; Debug.Log($"CW-17 patrol steps aside: a raid is on ({Swarm.Alive} alive; body health {Swarm.settings.hp:0}, bite {Life.settings.biteHurt:0}, fire role {(Life.settings.dragsMax > 0 ? "on" : "off")})");
+            }
+            else { Swarm.settings.hp = hpWas; Life.settings.huntTickets = huntWas; Life.settings.biteTickets = biteTicketsWas; Swarm.FollowPlayer = false; Debug.Log($"CW-17 patrol is back: the raid is over ({Swarm.Alive} alive)"); }
+        }
         void MakeSwarm()
         {
             var go = new GameObject("Swarm (CW-17 patrol)"); Swarm = go.AddComponent<SwarmRig>(); Life = go.AddComponent<SwarmLife>();
             Swarm.Host = r.T; Swarm.FollowPlayer = false; Swarm.SetSite(r.SpawnAt); Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; dragsWas = Life.settings.dragsMax; bedVolWas = Life.settings.bedVol;
+            hpWas = Swarm.settings.hp; biteHurtWas = Life.settings.biteHurt; biteEveryWas = Life.settings.biteEveryS; reachWas = Life.settings.reachM; bedFullWas = Life.settings.bedFullAt; farFullWas = Life.settings.farFullAt; bedNearWas = Life.settings.bedNearM; huntWas = Life.settings.huntTickets; biteTicketsWas = Life.settings.biteTickets;
         }
         void Live()
         {
@@ -243,6 +261,9 @@ namespace GE.Survival.CrashWatch
         void PatrolTick()
         {
             if (one == null || one.Clock == null || !LdOk) return;
+            { bool busy = Swarm && CrashWatchSleepers.RaidBusy(Swarm); StepAside(busy); if (busy) return; }
+            // a sleeper takes the swarm's map to itself when it is set up (Swarm/SwarmSleeper.Arm). No raid: the map is the crash's again
+            if (Swarm && (Swarm.Site - r.SpawnAt).sqrMagnitude > 1f) { Swarm.SetSite(r.SpawnAt); Swarm.FollowPlayer = false; Swarm.Target = r.FirePoints.Count > 0 ? r.FirePoints[0] : r.SpawnAt; SiteBacks++; Debug.Log("CW-17 patrol: the swarm's map is round the crash again"); }
             float now = Time.time - WokeAt, hour = Evening(one.Clock.HourNow);
             if (AxeAtS < 0f && r.AxeTaken) AxeAtS = now;
             bool late = hour >= Evening(S.noSpawnAfterHour);

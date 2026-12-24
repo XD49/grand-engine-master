@@ -42,8 +42,9 @@ namespace GE.Survival.CrashWatch
             m.SetColor("_BaseColor", Color.white); m.SetFloat("_Smoothness", 0.05f); m.SetFloat("_Metallic", 0f); mats[pic] = m; return m;
         }
 
+        public static int BySleeper; // refused: within the sleeper's free ground (LD-ROCK-1: 28 m, room for the raid)
         static Transform laidRoot;
-        public static void Tick(CrashWatchRig r) { if (!r.CrashLaid || !r.Built || !r.CrashRoot || laidRoot == r.CrashRoot) return; laidRoot = r.CrashRoot; Lay(r); }
+        public static void Tick(CrashWatchRig r) { if (!r.CrashLaid || !r.Built || !r.CrashRoot || laidRoot == r.CrashRoot) return; if (r.S.sleepersOn && !CrashWatchSleepers.Picked) return; laidRoot = r.CrashRoot; BySleeper = 0; Lay(r); }
 
         // ---- LD-ROCK-1 (Level Designer, approved 12-24): the rule for rocks to hide behind, from the seed alone ----
         public sealed class Group { public int Kind, Cx, Cz, K; public Vector3 Spot; public float Rank; public readonly List<Transform> Rocks = new List<Transform>(); }
@@ -95,6 +96,7 @@ namespace GE.Survival.CrashWatch
                 float x = (cx + H01(seed, cx, cz, k, 1)) * CellM, z = (cz + H01(seed, cx, cz, k, 2)) * CellM; Tried++;
                 float ds = new Vector2(x - sp.x, z - sp.z).magnitude; if (ds > reach) continue;
                 if (ds <= S.coverRockStartM) { why[0]++; continue; }
+                { bool bySleeper = false; foreach (var sl in CrashWatchSleepers.Spots) if (new Vector2(x - sl.At.x, z - sl.At.z).magnitude < S.sleeperRockFreeM) bySleeper = true; if (bySleeper) { BySleeper++; continue; } }
                 if (SlopeDeg(r, x, z) > 25f) { why[1]++; continue; }
                 if (Field(seed, x, z, S.coverRockFieldM) >= S.coverRockBare) { why[2]++; continue; }
                 if (!LandSeen(r, x, z)) { why[3]++; continue; }
