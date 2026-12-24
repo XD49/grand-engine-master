@@ -1,9 +1,9 @@
 # ART-CLIFF-7: far twins of the 15 degree pieces, by the code of v10_far, on the far kit's own picture. blender -b --factory-startup -P far14.py
-import sys, os; H14 = os.path.dirname(os.path.abspath(__file__)); sys.argv = sys.argv[:1]; sys.path[:0] = [H14, H14+"/../v10_far"]; os.environ["OUTF"] = H14+"/fbx"
+import sys, os; H14 = os.path.dirname(os.path.abspath(__file__)); OUT14 = os.environ.get("OUT15", H14); BL14 = os.environ.get("BL15", H14+"/CliffTurn15_v14"); sys.argv = sys.argv[:1]; sys.path[:0] = [H14, H14+"/../v10_far"]; os.environ["OUTF"] = OUT14+"/fbx"
 import turn14 as TN, bpy
 bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete()
 import far as FR; from far import *
-with bpy.data.libraries.load(H14+"/CliffTurn15_v14.blend") as (s, d): n = [q for q in s.objects if not q.startswith("COL_")]; d.objects = n[:]
+with bpy.data.libraries.load(BL14+".blend") as (s, d): n = [q for q in s.objects if not q.startswith("COL_")]; d.objects = n[:]
 G = dict(zip(n, d.objects)); rocks = sorted(n for n in NEAR if "Snow" not in n and "Cone" not in n); png = HF+"/CliffFar_1024x512.png"; m = material("CliffFar", png); L = []      # the same order as far.main, so the same place in the picture
 for tag, (a, looks) in TN.LOOKS.items():
     for row, src in enumerate(looks):
@@ -16,5 +16,5 @@ for tag, (a, looks) in TN.LOOKS.items():
     for i in range(len(rim)-1):
         for j in range(2): p, q = i*3+j, i*3+j+3; fs += [(p, q, q+1), (p, q+1, p+1)]
     o = mesh(n+"_Far", vs, fs, [(1, 1)]*len(vs)); u = o.data.uv_layers.new(name="bend"); [u.data[l.index].__setattr__("uv", (bd[l.vertex_index], 0)) for l in o.data.loops]; o.data.uv_layers[0].name = "cover"; o.data.polygons.foreach_set("use_smooth", [True]*len(fs)); o.data.materials.append(bpy.data.materials["Snow_GroundShader"]); L.append(o); print("FAR", n, "tris", len(fs))
-for o in L: bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.export_scene.fbx(filepath=f"{H14}/fbx/{o.name}.fbx", use_selection=True, object_types={"MESH"}, axis_forward="-Z", axis_up="Y", bake_space_transform=True, apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
-[bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o not in L]; bpy.ops.wm.save_as_mainfile(filepath=H14+"/CliffTurn15Far_v14.blend")
+for o in L: bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.export_scene.fbx(filepath=f"{OUT14}/fbx/{o.name}.fbx", use_selection=True, object_types={"MESH"}, axis_forward="-Z", axis_up="Y", bake_space_transform=True, apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False)
+[bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o not in L]; bpy.ops.wm.save_as_mainfile(filepath=BL14.replace("Turn15", "Turn15Far")+".blend")

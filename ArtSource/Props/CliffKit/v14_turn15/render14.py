@@ -1,7 +1,7 @@
 # blender -b --factory-startup -P render14.py -- <out folder> [far]      walls that bend softly with the 15 degree pieces; "far" = near pieces against far pieces at the swap
 import sys, os, math, numpy as np; H14 = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H14+"/../v08_game", H14+"/../v10_far"]; A14 = sys.argv[sys.argv.index("--")+1:]; sys.argv = sys.argv[:sys.argv.index("--")+1]+[A14[0]]
 import render8 as R8, bpy
-for p in ("CliffTurn15_v14.blend", "CliffTurn15Far_v14.blend"):
+for p in ("CliffTurn15_v14.blend", "CliffTurn15Far_v14.blend", *os.environ.get("MORE14", "").split()):      # MORE14: further pieces, they must be here before render10 gives every paint its fog
     with bpy.data.libraries.load(H14+"/"+p) as (s, d): names = [n for n in s.objects if not n.startswith("COL_")]; d.objects = names[:]
     for n, o in zip(names, d.objects):
         R8.D[n] = o; m = o.data.materials[0]

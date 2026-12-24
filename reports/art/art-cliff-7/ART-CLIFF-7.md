@@ -11,7 +11,7 @@ Two new wall columns are ready: one turns away from the player (Out), one turns 
 ## Cons first
 
 1. **They carry the same rock as the straight walls.** I bent finished walls, so no new picture is needed. Out uses C, A and Top_D; In uses B, C and Top_E. Do not put the same letter right beside or above them.
-2. **There is one look for each way.** In a long bow made only of 15 degree pieces the repeat will show. One more look needs no new picture.
+2. **There is one look for each way.** In a long bow made only of 15 degree pieces the repeat will show. A second look came with ART-CLIFF-10.
 3. **15 cannot replace 45.** With 15 alone the wall line runs away from the cliff by kilometres on seeds 2 and 3. On seed 1 it is milder: 1.2 m off in the middle, 23 m in the worst twentieth.
 4. **The ground still steps.** With 15 and 45 together, 28 to 35% of the joints still step more than 0.5 m.
 5. The snow and hill behind the wall in the pictures are my test ground.
