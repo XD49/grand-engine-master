@@ -12,32 +12,3 @@
 14_bench_built.png: the bench, built where it was set (fixed, not carried)
 05_fire_dead_run_over.png: the fire is cold ash: RUN OVER (the grey screen is drawn by OnGUI over the game; not in a camera still)
 06_woke_by_fire.png: woke by the fire after dying of cold (2.0 m from it)
-ice_night_0_hole.png: ENV-1: the hole by day
-ice_night_1_skin.png: ENV-1: the same place after one night, 5 cm
-ice_night_2_loaded.png: ENV-1: loaded: an open hole and a night-old one
-ice_night_0_hole.png: ENV-1: the hole by day
-ice_night_1_skin.png: ENV-1: the same place after one night, 5 cm
-ice_night_2_loaded.png: ENV-1: loaded: an open hole and a night-old one
-ice_machines_crack_0.png: ENV-1: twenty machines on the river ice, cracking (adds up over 8 m)
-ice_machines_hole_0.png: ENV-1: the hole after them
-ice_machines_crack_0.png: ENV-1: twenty machines on the river ice, cracking (adds up over 8 m)
-ice_machines_hole_0.png: ENV-1: the hole after them
-ice_machines_crack_1.png: ENV-1: twenty machines on the river ice, cracking (adds up over 8 m)
-ice_machines_hole_1.png: ENV-1: the hole after them
-ice_machines_crack_1.png: ENV-1: twenty machines on the river ice, cracking (adds up over 8 m)
-ice_machines_hole_1.png: ENV-1: the hole after them
-ice_fire_0.png: ENV-1: a fire on 15 cm of ice, stage 0 at 0.0 min
-ice_fire_1.png: ENV-1: a fire on 15 cm of ice, stage 1 at 5.8 min
-ice_fire_2.png: ENV-1: a fire on 15 cm of ice, stage 2 at 10.1 min
-ice_fire_3.png: ENV-1: a fire on 15 cm of ice, stage 3 at 13.8 min
-ice_night_0_hole.png: ENV-1: the hole by day
-ice_night_1_skin.png: ENV-1: the same place after one night, 5 cm
-ice_night_2_loaded.png: ENV-1: loaded: an open hole and a night-old one
-siege_0_start.png: SIEGE: the start, the pack and the loose piles; the two sleepers far off
-siege_0_sleepers.png: SIEGE: sleeper A against the rock face (top), sleeper B on the open flat (bottom), the start between
-siege_2_built.png: SIEGE: the slab, six wood wall pieces on the open side, the ammo box, the laid fire, sleeper A against the rock
-siege_4_mid_thaw.png: SIEGE: half thawed: 5 alive, the walls, the fire
-siege_4_first_wave.png: SIEGE: the first wave comes at the lit sleeper
-siege_4_end_waves.png: SIEGE: the end waves: 21 alive
-siege_5_core_taken.png: SIEGE: the core on his back, glowing
-siege_5_escaped.png: SIEGE: escaped: the core dark, the swarm loses him
