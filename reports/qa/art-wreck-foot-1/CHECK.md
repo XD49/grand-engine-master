@@ -1,4 +1,25 @@
-# Check: ART-WRECK-FOOT-1, a deep snow foot for the small wreck
+# Check: ART-WRECK-FOOT-1, the snow edge closed
+
+**PASS WITH NOTES.** The open edge is closed on all 40 real places. One made case is missing on the page, and it is the worse one.
+
+Checked at `cd1d60da9`: the page, the sheet and the scripts. I ran `check5.py` and `chk_edge.py` in Blender, and `chk_edge.py`'s count once more with every mark printed.
+
+1. **The page says "One made case on a 20 degree hill still shows a gap: 0.17 m". There are two.** `chk_edge.py` itself also prints the 15 degree hill that leans toward the door, with 0.37 m. It is marked at six points, on the last 0.4 m of the edge from (-5.08, 3.35, -2.44) to (-4.83, 3.30, -1.24). That is not only the last 4 cm. The 15 degree file is the one that most real places use.
+2. **`check5.py` does not see these two cases.** It gives no gap for either. So "0 of 40" must come from both scripts together.
+
+**Holds up:**
+- 0 of 40 places with 21 points on each edge.
+- 15 places still marked, by up to 0.21 m, only on the last 3% of one edge. That is 4 cm at most, as the page says.
+- 854 triangles in each file, lift from -0.15 to 0.37 m, no ground through the floor, steepest ramp 40 degrees.
+- ART-PLANE-1 now says on which ground the humps were counted, and calls the engine a small change.
+
+**Not proved:** the game. I did not open Art's close pictures of seeds 7, 10 and 31. The page says that slopes of 3 and 20 degrees were only tried on made ground.
+
+---
+
+## Older check
+
+### Check: ART-WRECK-FOOT-1, a deep snow foot for the small wreck
 
 **PASS WITH NOTES.** The foot works. "0 of 40" is not exact: a small corner stays open at 14 places.
 

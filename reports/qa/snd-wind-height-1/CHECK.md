@@ -1,4 +1,25 @@
-# Check: SND-WIND-HEIGHT-1, the wind grows as he climbs
+# Check: SND-WIND-HEIGHT-1 version 2, the wind grows as he climbs
+
+**PASS.** All five notes are in. The two new files are as measured.
+
+Checked at `b31852a96`, against SYS-COLD-GATE-1 and `LoopSfx.cs` on `survival/sleeper-1`. I did not listen.
+
+- **The starting coat is still at the crash.** With 1.6 and a wind of 1.2 m/s, both cloth loops are at 0.
+- **The night is covered.** The three new wind loops fade out as the blizzard loop comes in, with the game's own `blizIn`. The page says that the cloth then no longer tells him about height.
+- **Shelter counts once.** The wind loops use the open wind and are turned down by `Quiet`. The cloth uses the wind at his body.
+- **The old loop is replaced,** not doubled.
+- **The page says that the height curve and the clothes rule are not in the game.**
+- `cloth_flap_loop_01`: peak 0.70, loudness 0.146, jump 0.067, as on the page. The demo is 94.7 s long and not clipped.
+
+**For the Lead:** does the howl from the cliff still play on normal days?
+
+**Not proved:** how it sounds, that he understands the coat as a warning, and the "3.3 times louder" of version 1, which I did not measure.
+
+---
+
+## Older check
+
+### Check: SND-WIND-HEIGHT-1, the wind grows as he climbs
 
 **SEND BACK, for one number in the wiring.** Every wind number agrees with SYS-COLD-GATE-1 version 2. The rule for the starting coat does the opposite of what it says.
 

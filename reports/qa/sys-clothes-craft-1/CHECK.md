@@ -1,4 +1,22 @@
-# Check: SYS-CLOTHES-CRAFT-1, version 2
+# Check: SYS-CLOTHES-CRAFT-1, corrected
+
+**PASS.** Both notes are in, and the new numbers are right.
+
+Checked at `aa53f41d1`: the changes and `near.py`. I ran it again: the same output.
+
+- The windy day is in the table: home before dark on 32 and 21 of 40, dead on the way home on 6 and 12. A slow player on a windy day was counted too: 14 and 30.
+- The weak sum is told for both wreck places: 36, 34 and 52 against 92, 35 and 62.
+- The page now says that the way home is the danger with the wreck near the pilot.
+
+**Still open, and on the page:** the Level Designer must count the walk from home before a card goes up.
+
+**Not proved:** anything in the game.
+
+---
+
+## Older check
+
+### Check: SYS-CLOTHES-CRAFT-1, version 2
 
 **PASS WITH NOTES.** All five notes on version 1 are answered, and the advice changed for a good reason. Two small gaps are left.
 

@@ -1,4 +1,30 @@
-# Check: SYS-FINDS-2, version 9
+# Check: SYS-FINDS-2 version 10, can he sleep in the small wreck?
+
+**PASS WITH NOTES.** The answer holds: with the thin pieces he cannot sleep. A few times in the table fit seed 1 only.
+
+Checked at `7f43e9e4d`: section 3b, the sheet, the new line in SYS-COAL-2, and `feed.py`. I ran it again: the same output. Then I counted the hours of death on all 40 seeds.
+
+1. **"Dead by 02:00 / 01:47, on all 40 seeds" is not right for the hours.** All 40 die, but these are the hours of seed 1.
+
+| Asleep from 20:00 | Page | All 40, usual side | All 40, worst side |
+|---|---|---|---|
+| Thin pieces | 02:00 / 01:47 | 01:47 to 02:26 | 01:31 to 01:55 |
+| Two logs | 04:56 / 04:07 | 04:41 to 05:25 | 03:50 to 04:13 |
+
+2. **"4.8 min" for logs on the worst side is only the first load.** The second lasts less, because the night wind grows. In the middle it is 4.2 minutes.
+3. **With four logs on the worst side the fire is also out before morning,** between 05:58 and 06:11 on seeds 1 to 3. He lives, with 92 health or more. The page says this for the thin pieces, but not for the logs.
+
+**Holds up:** a new thin piece every 78 or 65 s, on all 40 seeds 78 and 64 to 66 s. 7 or 8 and 9 pieces in the night. Eight pieces on the worst side go out from 06:07 to 06:20 on seeds 1 to 3, and nobody dies on any of the 40. I found no sleep in the code of the play branch either. The sheet and the page agree.
+
+**For the Lead:** the page says itself that the approved thin pieces go against "keeping the fire up must not be the hard part". Eight thin pieces or four logs is a question for the director.
+
+**Not proved:** that a log gives the heat of the thin pieces, and anything in the game. The page says the first.
+
+---
+
+## Older check
+
+### Check: SYS-FINDS-2, version 9
 
 **PASS.** All notes on version 7 are answered. I ran `now.py` again and every line came out the same.
 

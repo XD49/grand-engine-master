@@ -1,4 +1,16 @@
-# Check: SND-RUN-1, the run home with the core
+# Check: SND-RUN-1, corrected
+
+**PASS.** My four notes are in, at `b31852a96`: the small change to `SwarmLife.Call`, the longer gap before he is free, step 7 of SND-RAID-1, and that the beats are not in the game yet. I read the changes only. The files did not change.
+
+**For the Lead:** the steady beat of about 7 s in the run belongs to Systems.
+
+**Not proved:** how it sounds, and anything in the game.
+
+---
+
+## Older check
+
+### Check: SND-RUN-1, the run home with the core
 
 **PASS WITH NOTES.** The wiring fits the code on `survival/sleeper-1`.
 
