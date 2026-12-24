@@ -1,3 +1,24 @@
+# Check: SND-RAID-6, the boom without clipping and the level clips (fourth look)
+
+**PASS.** Both notes from the third look are repaired in the sound itself.
+
+Checked at `f6cbc4a3c`: all nine wavs and all eight mp4 clips measured, the page and the spectrograms read. Newest park note: add 192.
+
+1. **For the Lead: the open card may still play the old boom.** Add 191 put the card up with the clips of `1af3b4bb2`, and the new clips were made after that. I did not open the board. `ending`, `boom`, `after_every`, `after_second` and `change` need the new files before he listens.
+2. **Small: `ending` as a whole is still 0.3 dB lower than the other clips.** The balance inside it is right.
+
+**Holds up:**
+- The longest flat run in the boom is 2 samples. The biggest step is 0.152, against 0.50 before and 0.178 in the pulse. In the mp4 it is 0.150.
+- Loudest 0.4 s: boom -8.0 dB, pulse -9.0. At game volumes the boom is 3.0 dB louder. Without the part below 250 Hz my filter gives 4.2 dB; the page says about 4.
+- The boom still starts and ends at zero, and is near silent from 8 s.
+- In the clips the pulse is at 0.80, the siren at 0.32 to 0.34 and the boom at 1.0. The pulse blow is -10.9 dB in `change`, `pulse_short` and `first_beat`. The siren alone is -20.4.
+- All beat, siren and boom times are the same as in the third look.
+- The four files named as unchanged are unchanged.
+
+**Not proved:** nobody has listened. The boom has not been heard with the game's own ice crack, which plays at the same moment.
+
+## Older check
+
 # Check: SND-RAID-6, the new boom and the first beat (third look)
 
 **PASS WITH NOTES.** The new boom is the loudest sound of the raid, as ordered. Note 1 matters when he listens.
