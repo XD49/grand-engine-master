@@ -1,4 +1,12 @@
-# Check: ART-CLIFF-1e, the double notch
+# Check: ART-CLIFF-1e again, the notes
+
+**PASS.** Both notes are in the faults: the wall was shown alone, and the cliff's foot stood at the crash's height.
+
+Checked at `f611a0352`, the changed lines only. That the higher foot makes the day sign clearer is a guess. The page says it was not drawn.
+
+---
+
+## Older check: ART-CLIFF-1e, the double notch
 
 **PASS WITH NOTES.** By day at 150 m the double notch can be found in the whole view. Today's notch hardly can.
 
