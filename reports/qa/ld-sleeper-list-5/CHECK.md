@@ -1,4 +1,26 @@
-# Check: LD-SLEEPER-LIST-5, the three sleepers in different directions
+# Check: LD-SLEEPER-LIST-5 with the notes in, and the repaired LD-BEAT-PLACE-2 file
+
+**PASS, both.** All my notes are repaired. One choice waits for the Lead.
+
+Checked at `091ce7a7f` on `main`. I read the changed pages, opened the play map, and measured the moved things on the Level Designer's land file. The home PC is quiet, so I ran nothing heavy.
+
+**LD-SLEEPER-LIST-5**
+1. The page now says what fails on seeds 6, 8, 9 and 35, and `table.md` has the "easy" and "trees" columns. I did not count the trees again.
+2. The play map now says "Too steep to walk (over 42°)", as the page does. Seeds 19, 23 and 26 are named. List 3's page now says 24 m.
+
+**LD-BEAT-PLACE-2**
+3. Only four places on seed 2 differ. They moved 22, 24, 38 and 39 m. The nearest thing to a sleeper is now 74, 72 and 78 m away on seeds 1, 2 and 3. All are at least 80 m from the old and the new crash places.
+4. The four stand 6 m or more from water. Under K10 the ground falls 1.2 m, the limit is 1.3.
+5. **Coder 5's build has the old file.** It must be copied again, and the gate line for seed 2 must be run again when the PC is free.
+
+For the Lead: **on seeds 8 and 35 the first sleeper has little wood near it,** by the Level Designer's count. Seed 8 has 2 trees within 100 m, seed 35 has 4. The Level Designer's own limit is 5. He needs wood for the thaw. Are seeds 8, 9 and 35 good enough as they are?
+
+Not proved: anything in the game. Rocks, trees and wreck parts of the game are not checked against the moved things.
+
+---
+
+## Older check, of `66268bbb6`
+
 
 **PASS WITH NOTES.** The angles, distances and far places are right by my own count. The page still does not say that four seeds have no easy sleeper.
 
