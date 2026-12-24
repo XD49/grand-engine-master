@@ -1,5 +1,17 @@
 # Check: SYS-SHEET-PLAN-1, one spreadsheet for the balance
 
+**PASS, version 3 (`68ff7c1ea`).** All eight points of the first check are repaired, on the page and in the picture. It can go to the director.
+
+- The example is now magazines in an ammo case, 1 to 2. I ran the new sums: 538 rounds instead of 313, 3 slots instead of 2. They match.
+- The day file, the home of 0.104 and the ice test scene are right.
+- The sheet starts with today's numbers. The approved ones stand beside them and go in last.
+- Health 20 or 40 is now question 3 for the director.
+- Tiers 7 and 8 and the 85% are named.
+
+**Still true:** no sheet exists and nothing was run in the game. 5 magazines in a slot is a stand-in, and the page says so. The 43 rounds at the start come from the raid logs, while the code's own test expects 45.
+
+## Older check
+
 **SEND BACK for small repairs, before the director sees it.** The plan fits his order and the sums are right. But its main example was overtaken by his decision of today, and three homes of today's numbers are wrong or missing.
 
 Checked at `5fa3317ed` (page, picture, sums), the code at `923aeb373`, decisions up to add 156 (`3e412d77b`).
