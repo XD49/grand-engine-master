@@ -11,6 +11,8 @@ All pictures on one sheet: [1_the_fire_shows_it.png](1_the_fire_shows_it.png)
 - They are words to read, on a screen that has almost none.
 - He gets the answer only when he looks at the fire from close by. If he never looks, only the sinking flame and the dark tell him, in the last 10 minutes.
 - Red coal cannot turn black again. If he closes a gap, the words can say yes while the coal still looks like no. That is the safe way round.
+- The flame can sink while the words say "Lasts the night". The flame says "10 minutes or less", the words say "until dawn or not". Example in the hull: 15 minutes of fuel at dusk last 12.8 minutes, so the words say yes, and the flame sinks from 2.8 minutes into the night. Wood fed again at minute 6 does the same.
+- The answer jumps at dawn, because the count then asks about the next night. In the hull a crate has 21 minutes of fuel on its last morning: yes just before dawn, no just after.
 - Coal on the fire has no model from Art yet. That is new work.
 
 ## The answer
@@ -38,11 +40,11 @@ The last row is wood in a bad hut: he must feed it a third time, and the sign sa
 - For it: no words, and smaller.
 - Against: he must learn it. A grey moon can also mean "it is not night".
 
-**I changed one of Systems' words.** "Goes out tonight" is not true for wood by day: laid at noon, it goes out in 6 minutes. "Will not last the night" is true at any hour.
+**I changed one of Systems' words, and asked Systems to do the same.** "Goes out tonight" is not true for wood by day: laid at noon, it goes out in 6 minutes. "Will not last the night" is true at any hour.
 
 ## What the fire itself does, from the same count
 
-- **Coal:** black on top while the answer is yes, all red when it is no. It burns from below and the heap sinks. This is Systems' rule. So the coal and the words come from one sum. The words are the sign; nobody has to learn the coal.
+- **Coal:** black on top while the answer is yes, all red when it is no. It burns from below and the heap sinks. Systems sent me this rule in a message today; SYS-COAL-2 does not have it, so it is proposed here. The coal and the words come from one sum. The words are the sign; nobody has to learn the coal. When the answer turns to no at dawn, I would let the last black lumps go red one by one over the first minutes of the day, so that he does not see them all change at once.
 - **The last 10 minutes:** the flame sinks, grey ash, the hut gets darker. Before that the flame and the heat stay the same.
 - **Wood:** Art's fire already has full, half and embers. Two logs last less than 10 minutes, so wood sinks all the time. It gets no black or red mark. The words are its sign.
 - **Smoke over the roof:** thin when the flame sinks, gone when it is out. It needs a hole in the roof or a chimney. He does not see it at night or in thick fog.

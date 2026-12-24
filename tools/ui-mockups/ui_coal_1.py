@@ -187,6 +187,8 @@ def main():
                               'They are words to read, on a screen that has almost none.',
                               'He gets the answer only when he looks at the fire from close by.',
                               'Red coal cannot turn black again. If he closes a gap, the words can say yes while the coal still looks like no.',
+                              'The flame can sink while the words say yes. It says "10 minutes or less", the words say "until dawn or not".',
+                              'At dawn the count asks about the next night. So a yes can turn to no at that moment.',
                               'If he never looks, only the sinking flame and the dark tell him. That is the last ten minutes.',
                               'The coal here is not modelled by Art. I built it to show the idea.']),
         ('One answer, counted by the game', full(A1), ['The answer is the one in SYS-COAL-2: does the fuel that is left reach the next dawn, with the wind that gets in?', 'It stands under "F feed", only while he looks at the fire from close by. Second dusk on coal: yes.']),
