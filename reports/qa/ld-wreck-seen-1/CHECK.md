@@ -17,6 +17,8 @@ Checked at `c2e498fbd`: the page, both pictures, the data file and both scripts.
 4. **A foot of 0.6 m has nearly no room to spare.** The picks have humps of 0.58, 0.56 and 0.54 m, and the rule allows 0.60. With notes 2 and 3 the real number can be higher.
 5. **The torn suit would undo the gain.** SYS-CLOTHES-CRAFT-1 sends him home from the pilot before he climbs. Then the walk from the crash counts: 7.4 and 9.4 minutes on seeds 2 and 3, against 6.2 and 7.5 today.
 
+**Update, 24 Dec:** Art's new foot (ART-WRECK-FOOT-1, `0d8fa9dfd`) deals with notes 2 to 4. Art measured the 1 m ground: 0.71 to 0.96 m of humps at the 40 places, and the foot is sized for that. By Art's own check no place has a gap. I have not checked that count.
+
 **Holds up:**
 - The three seeds in all tables.
 - More than 120 degrees round: 16 seeds before, 3 after (19, 27, 38). Noticed from the pilot: 2 before, 9 after.

@@ -1,4 +1,36 @@
-# Check: SYS-COAL-2, version 4
+# Check: SYS-COAL-2, version 5, section 5a (the exact fire count)
+
+**SEND BACK, for one step of the count.** As written, it can call a sheltered fire dead too early on a windy night. The rest of the section holds.
+
+Checked at `be6a69b62`, against `WoodFire.cs` and `WoodFireAway.cs` on `survival/sleeper-1`. I read the code and ran nothing in Unity.
+
+1. **"`SegStep` as they are" brings in a wrong wind rule.** Wind also decides if a flame stays on its wood, not only how fast the wood burns.
+
+| | Heat a flame needs to stay alive |
+|---|---|
+| Fire beside him (`WoodFire.cs:362` and `:424`) | Wind counts after the walls. Inside a fire of 1 kW or more it does not count at all |
+| Far fire (`SegStep`) | The **open** wind always counts, walls or not: `1 + windKeep x WindNow` |
+
+   At 6 m/s the far fire needs 1.9 times as much heat, at 1.2 m/s 1.18 times. So the count can turn flames to glow that still burn beside him. Then the words say "Will not last the night" when it does.
+2. **The page says that only the burning speed is missing in `SegStep`.** Weak point 2 needs this second difference as well.
+3. **The new speed must not raise the fire's heat.** In the live fire the last bracket eats wood only ("burn-away only"). `SegKw` multiplies the heat by `Rate`. If the coder puts the whole speed of step 4 into `Rate`, wind makes the fire hotter. The page does not say so.
+4. **The test cases do not catch note 1.** They are sums by hand. The two tests against the game are not for a sheltered fire in strong wind.
+5. **Glowing wood has its own speed** in the live fire: `1 + emberFan x wind`. Step 4 gives one speed for flame and glow.
+
+**Your three readings:**
+- `SegStep` has no `windEatPerMs`. Right.
+- `LifeS` has no cap of 7 minutes. Right. The game's own line gives a log of 11 cm 57 minutes, so "about 50" is fair.
+- For the third, see SYS-SMALL-FINDS-1. Right by search.
+
+**Holds up:** all seven test rows, the 600, 350 and 1300 seconds, and 7% and 34% for the wind that feeds a fire. The third answer is marked as not to be built. The wind of now follows the director's decision. That the Lead settled it as an input I know only from this page.
+
+**Not proved:** how often note 1 changes the words. That needs a run.
+
+---
+
+## Older check
+
+### Check: SYS-COAL-2, version 4
 
 **PASS.** All four notes on version 3 are answered at `31ebab2c2`.
 

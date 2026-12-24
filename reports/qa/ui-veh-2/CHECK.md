@@ -1,5 +1,21 @@
 # Check: UI-VEH-2, the engine shows its heat and fuel on the vehicle
 
+**PASS.** The corrected page answers all my notes.
+
+Checked at `78cc07bee`: the page and what changed. The sheet and the feeding picture I opened one step earlier, at `81d5d2282`.
+
+- **The "F feed" key is gone** from the page, the sheet and the picture. He lays the log in by hand, as decided.
+- The page, the sheet and the picture say what is not in the game: the firebox, fuel for the engine and the three signs.
+- **My "send back" was late.** I checked `fb6eea2cc`, and the key had been gone from main since 15:17.
+
+**Not proved:** the contrast numbers, and how it reads while the sled moves.
+
+---
+
+## Older check
+
+### Check: UI-VEH-2, the engine shows its heat and fuel on the vehicle
+
 **SEND BACK, for one thing: the feed key.** The rest holds.
 
 Checked at `fb6eea2cc`: the page, the sheet, two of the four whole screens, and the vehicle code on `coder4/veh-2`.
