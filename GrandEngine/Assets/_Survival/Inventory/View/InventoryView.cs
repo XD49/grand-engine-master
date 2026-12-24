@@ -31,6 +31,13 @@ namespace GE.Survival.Inventory
         public float PackCell = Cell, PackPitch = Pitch, PackTop = PlateTop, PackHead = Head, PackPad = Pad, PackFoot = Pad;
         /// <summary>The "made by hand" row over the pack: its title and one row of two, px at 1080</summary>
         public float HandHead = 42f, HandHigh = 75f;
+        /// <summary>The one HUD's rendered metal, set before Begin: the pack's panel and the frame of the place in his hand, and how far they go past their boxes. The bar's own metal is the HUD's part. None: plain plates</summary>
+        public Texture PackPicture, SlotPicture;
+        public float PackBleed, SlotBleed;
+        public Material Art;
+        /// <summary>The light on the metal now</summary>
+        public Color Metal = Color.white;
+        bool Skinned => PackPicture && SlotPicture;
 
         /// <summary>One thing he can make with his bare hands</summary>
         public sealed class Handmade
@@ -67,7 +74,7 @@ namespace GE.Survival.Inventory
             public RectTransform Rt;
             public Image Edge, Back;
             public Text Name, Count;
-            public RawImage Icon;
+            public RawImage Icon, Frame;
             public RectTransform Wear, Left;
         }
         readonly List<Place> places = new List<Place>();
@@ -76,6 +83,7 @@ namespace GE.Survival.Inventory
         RectTransform root;
         RectTransform barRoot, packRoot, dim, handRoot, listRoot, edgeRt, plateRt;
         Text title, aside, handTitle, listText;
+        RawImage panel;
         sealed class HandCell
         {
             public RectTransform Rt;
@@ -279,6 +287,12 @@ namespace GE.Survival.Inventory
             barRoot = Group("bar");
             edgeRt = Box(packRoot, "edge", edge).rectTransform;
             plateRt = Box(packRoot, "plate", plate).rectTransform;
+            if (Skinned)
+            {
+                panel = Picture(packRoot, "panel", PackPicture);
+                edgeRt.gameObject.SetActive(false);
+                plateRt.gameObject.SetActive(false);
+            }
             LayPlate();
             title = Write(packRoot, 24, TextAnchor.MiddleLeft, ink);
             Put(title.rectTransform, new Rect(-Wide * 0.5f, PackTop + 8f, Wide, 34f));
@@ -302,16 +316,33 @@ namespace GE.Survival.Inventory
             var p = PlateAt;
             Put(edgeRt, p);
             Put(plateRt, new Rect(p.x + 1f, p.y + 1f, p.width - 2f, p.height - 2f));
+            if (!panel) return;
+            // the picture has the row of handmade things; without that row its lower part is taken, from the pack's own title on
+            float all = PanelHigh + 2f * PackBleed, cut = Mathf.Max(0f, PanelHigh - p.height), over = cut > 0f ? 0f : PackBleed;
+            float high = p.height + PackBleed + over;
+            Put(panel.rectTransform, new Rect(p.x - PackBleed, p.y - over, p.width + 2f * PackBleed, high));
+            panel.uvRect = new Rect(0f, 0f, 1f, high / all);
+        }
+        // the box of the panel's picture, px at 1080
+        float PanelHigh => HandHead + HandHigh + PackHead + 3f * PackPitch - (PackPitch - PackCell) + PackFoot;
+        RawImage Picture(Transform parent, string n, Texture t)
+        {
+            var r = new GameObject(n).AddComponent<RawImage>();
+            r.transform.SetParent(parent, false);
+            r.texture = t;
+            r.material = Art;
+            r.raycastTarget = false;
+            return r;
         }
         HandCell MakeHand(int i)
         {
             var o = new HandCell();
             o.Edge = Box(handRoot, "by hand " + (i + 1), edge);
             o.Rt = o.Edge.rectTransform;
-            Stretch(Box(o.Rt, "back", plate).rectTransform, 1f);
-            o.Icon = new GameObject("icon").AddComponent<RawImage>();
-            o.Icon.transform.SetParent(o.Rt, false);
-            o.Icon.raycastTarget = false;
+            var back = Box(o.Rt, "back", plate);
+            Stretch(back.rectTransform, 1f);
+            if (Skinned) back.enabled = false;
+            o.Icon = Picture(o.Rt, "icon", null);
             var ic = o.Icon.rectTransform;
             ic.anchorMin = ic.anchorMax = ic.pivot = new Vector2(0f, 0.5f);
             ic.anchoredPosition = new Vector2(8f, 0f);
@@ -344,8 +375,8 @@ namespace GE.Survival.Inventory
                 Inside(c.Name.rectTransform, left, 7f);
                 Inside(c.Needs.rectTransform, left, 32f);
                 float a = h.Can ? 1f : 0.45f;
-                c.Edge.color = h.Can ? chosen : edge;
-                c.Icon.color = new Color(pale.r, pale.g, pale.b, a);
+                c.Edge.color = Skinned ? Color.clear : h.Can ? chosen : edge;
+                c.Icon.color = Skinned ? new Color(Metal.r, Metal.g, Metal.b, a) : new Color(pale.r, pale.g, pale.b, a);
                 c.Name.color = new Color(ink.r, ink.g, ink.b, a);
                 c.Needs.color = new Color(pale.r, pale.g, pale.b, a);
                 c.Name.text = h.Name;
@@ -378,27 +409,49 @@ namespace GE.Survival.Inventory
             Put(o.Rt, at);
             o.Back = Box(o.Rt, "back", plate);
             Stretch(o.Back.rectTransform, 1f);
-            o.Icon = new GameObject("icon").AddComponent<RawImage>();
-            o.Icon.transform.SetParent(o.Rt, false);
+            o.Icon = Picture(o.Rt, "icon", null);
             o.Icon.color = pale;
-            o.Icon.raycastTarget = false;
             Stretch(o.Icon.rectTransform, 4f);
+            if (Skinned)
+            {
+                // the frame goes past the place, its glow over the neighbours
+                o.Frame = Picture(o.Rt, "in his hand", SlotPicture);
+                o.Frame.transform.SetSiblingIndex(1);
+                Stretch(o.Frame.rectTransform, -SlotBleed);
+                o.Frame.enabled = false;
+                o.Edge.color = Color.clear;
+            }
             o.Name = Write(o.Rt, 14, TextAnchor.MiddleCenter, pale);
             Stretch(o.Name.rectTransform, 3f);
             o.Name.horizontalOverflow = HorizontalWrapMode.Wrap;
-            o.Count = Write(o.Rt, 18, TextAnchor.LowerRight, ink);
-            Stretch(o.Count.rectTransform, 4f);
+            o.Count = Write(o.Rt, Skinned ? 20 : 18, Skinned ? TextAnchor.MiddleRight : TextAnchor.LowerRight, ink);
+            if (Skinned) Spot(o.Count.rectTransform, 23f, 44f, 40f, 24f);
+            else Stretch(o.Count.rectTransform, 4f);
             if (bar)
             {
-                var key = Write(o.Rt, 12, TextAnchor.UpperLeft, C(140, 150, 160));
-                Stretch(key.rectTransform, 4f);
+                var key = Write(o.Rt, Skinned ? 16 : 12, Skinned ? TextAnchor.MiddleLeft : TextAnchor.UpperLeft, Skinned ? C(222, 228, 234) : C(140, 150, 160));
+                if (Skinned) Spot(key.rectTransform, 7f, 3f, 20f, 20f);
+                else Stretch(key.rectTransform, 4f);
                 key.text = ((i + 1) % 10).ToString();
             }
             o.Wear = Box(o.Rt, "wear", C(20, 20, 20, 0.9f)).rectTransform;
             Low(o.Wear, at.width - 8f);
             o.Left = Box(o.Rt, "left", ink).rectTransform;
             Low(o.Left, at.width - 8f);
+            if (!Skinned) return o;
+            // UI-GRID-1: a dark line from 6 to 62, 60 to 64 down, and the light in it
+            Spot(o.Wear, 6f, 60f, 56f, 4f);
+            o.Wear.GetComponent<Image>().color = C(22, 24, 27);
+            Spot(o.Left, 6f, 61f, 56f, 2f);
             return o;
+        }
+        // px from the place's own top left
+        static void Spot(RectTransform r, float x, float y, float wide, float high)
+        {
+            r.anchorMin = r.anchorMax = new Vector2(0f, 1f);
+            r.pivot = new Vector2(0f, 1f);
+            r.anchoredPosition = new Vector2(x, -y);
+            r.sizeDelta = new Vector2(wide, high);
         }
         static void Low(RectTransform r, float wide)
         {
@@ -464,6 +517,18 @@ namespace GE.Survival.Inventory
             return Vector2.Distance(new Vector2(c[1].x, Screen.height - c[1].y), r.position) + Mathf.Abs(c[2].x - c[1].x - r.width);
         }
 
+        void Light()
+        {
+            if (!Skinned) return;
+            panel.color = Metal;
+            for (int i = 0; i < places.Count; i++)
+            {
+                var o = places[i];
+                o.Icon.color = Metal;
+                o.Frame.color = i == Picked ? moving : Metal;
+            }
+        }
+
         void LateUpdate()
         {
             if (Inv == null || !root) return;
@@ -471,6 +536,7 @@ namespace GE.Survival.Inventory
             aside.color = AsideLoud ? moving : ink;
             barRoot.anchoredPosition = new Vector2(0f, LiftPx / U);
             DrawHands();
+            Light();
             if (listRoot.gameObject.activeSelf != (List != "")) listRoot.gameObject.SetActive(List != "");
             if (listText.text != List) listText.text = List;
             if (Picked >= 0 && Inv.Slots[Picked].Count < PickedN) Unpick();
@@ -485,8 +551,16 @@ namespace GE.Survival.Inventory
                 var s = Inv.Slots[i];
                 var o = places[i];
                 bool sel = i == Inv.Selected, pick = i == Picked;
-                o.Edge.color = pick ? moving : sel ? chosen : edge;
-                Stretch(o.Back.rectTransform, pick || sel ? 3f : 1f);
+                if (Skinned)
+                {
+                    o.Frame.enabled = pick || sel;
+                    o.Back.color = s.Empty ? C(0, 0, 0, 0.26f) : Color.clear;
+                }
+                else
+                {
+                    o.Edge.color = pick ? moving : sel ? chosen : edge;
+                    Stretch(o.Back.rectTransform, pick || sel ? 3f : 1f);
+                }
                 var icon = s.Empty ? null : IconOf(s.Id);
                 o.Icon.enabled = icon;
                 o.Icon.texture = icon;
@@ -496,7 +570,13 @@ namespace GE.Survival.Inventory
                 bool worn = w != null && !w.Full;
                 o.Wear.gameObject.SetActive(worn);
                 o.Left.gameObject.SetActive(worn);
-                if (worn) Low(o.Left, (CellAt(i).width - 8f) * w.Share);
+                if (Skinned)
+                {
+                    // a worn tool stands 2 px higher: the line is under it
+                    Spot(o.Icon.rectTransform, 5f, worn ? 3f : 5f, 59f, 59f);
+                    if (worn) Spot(o.Left, 6f, 61f, 56f * w.Share, 2f);
+                }
+                else if (worn) Low(o.Left, (CellAt(i).width - 8f) * w.Share);
             }
         }
     }

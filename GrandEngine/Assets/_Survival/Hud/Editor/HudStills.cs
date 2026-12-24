@@ -126,16 +126,6 @@ namespace GE.Survival.Hud.EditorTools
                 yield return Wait(0.6);
                 yield return Shot();
                 File.WriteAllBytes($"{to}{s.name}_forced.png", shot.EncodeToPNG());
-                // the other choice behind the wanted line, for his board
-                var top = H.look.top;
-                var was = top.behind;
-                top.behind = BehindLine.Gutter;
-                top.Touch();
-                yield return Wait(0.5);
-                yield return Shot();
-                File.WriteAllBytes($"{to}{s.name}_gutter.png", shot.EncodeToPNG());
-                top.behind = was;
-                top.Touch();
                 bench.enabled = false;
                 yield return Wait(1);
             }

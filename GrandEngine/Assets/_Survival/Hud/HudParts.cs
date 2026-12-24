@@ -7,11 +7,12 @@ namespace GE.Survival.Hud
     {
         public const string BarPlate = "bar plate";
         public const string LifePlate = "life plate", LifeGlass = "life glass", LifeRed = "life liquid", Plus = "healing sign";
-        public const string WarmGlass = "warmth glass", Warm = "warmth liquid", Frost = "warmth frost", Flame = "warming sign";
+        public const string WarmGlass = "warmth glass", Warm = "warmth liquid", Frost = "warmth frost", LifeFrost = "life frost", Flame = "warming sign";
         public const string InjectorPlate = "injector plate", InjectorFeet = "injector feet", Injector = "injector", InjectorCount = "injector count", InjectorClockPlate = "injector clock plate", InjectorClock = "injector clock";
-        public const string GunPlate = "gun plate", GunName = "gun name", GunRounds = "gun rounds", GunSpare = "gun spare", GunReload = "gun reload";
+        public const string GunPlate = "gun plate", GunName = "gun name", GunPicture = "gun picture", GunMark = "gun spare sign", GunRounds = "gun rounds", GunSpare = "gun spare", GunReload = "gun reload";
         public const string ClimbPlate = "climb plate", ClimbGlass = "climb glass", ClimbFill = "climb fill", ClimbMark = "climb mark";
         public const string PromptPlate = "prompt plate", PromptKey = "prompt key", PromptWord = "prompt word", PromptHoldPlate = "prompt hold plate", PromptHold = "prompt hold";
+        public const string FirePlate = "fire words plate", FireWords = "fire words";
         public const string Aim = "aim", Message = "message";
     }
 
@@ -28,6 +29,7 @@ namespace GE.Survival.Hud
             {
                 DrawClimb(s);
                 DrawPrompt(s);
+                DrawFireWords(s);
                 if (s.Aim) Show(HudParts.Aim);
             }
             if (string.IsNullOrEmpty(s.Message)) return;
@@ -44,6 +46,8 @@ namespace GE.Survival.Hud
             {
                 Show(HudParts.LifeGlass);
                 if (s.Life > 0f) Fill(HudParts.LifeRed, s.Life, s.Life <= look.lifeLow);
+                // no warmth left: the frost goes on over his life
+                if (s.Warmth >= 0f && s.Warmth <= 0f) Show(HudParts.LifeFrost);
                 Sign(HudParts.Plus, s.Healing);
             }
             if (s.Warmth < 0f) return;
@@ -61,9 +65,16 @@ namespace GE.Survival.Hud
         {
             if (string.IsNullOrEmpty(s.Gun)) return;
             Show(HudParts.GunPlate);
-            Write(HudParts.GunName, s.Gun);
-            if (s.Spare >= 0) Write(HudParts.GunSpare, Number(s.Spare));
-            if (s.Rounds >= 0) Write(HudParts.GunRounds, Number(s.Rounds), s.Magazine > 0 && s.Rounds < s.Magazine * look.roundsLow);
+            var gun = look.GunPicture(s.Gun);
+            var face = gun ? Show(HudParts.GunPicture) : null;
+            if (face != null) face.Face.texture = gun;
+            else Write(HudParts.GunName, s.Gun);
+            if (s.Spare >= 0)
+            {
+                Write(HudParts.GunSpare, Number(s.Spare));
+                Show(HudParts.GunMark);
+            }
+            if (s.Rounds >= 0) Write(HudParts.GunRounds, Number(s.Rounds), s.Rounds <= look.roundsFew && s.Magazine > 0 && s.Rounds < s.Magazine * look.roundsLow);
             if (s.Reload >= 0f) Fill(HudParts.GunReload, s.Reload);
         }
         void DrawInjector(HudState s)
@@ -74,7 +85,7 @@ namespace GE.Survival.Hud
             Show(HudParts.InjectorFeet);
             bool wait = s.InjectorWaitS > 0f;
             var pic = Show(HudParts.Injector);
-            if (pic != null && pic.Face) pic.Face.color = wait || s.Injectors == 0 ? pic.P.warn : pic.P.color;
+            if (pic != null) pic.Tone = wait || s.Injectors == 0 ? pic.P.warn : pic.P.color;
             Write(HudParts.InjectorCount, Number(s.Injectors));
             if (!wait) return;
             Show(HudParts.InjectorClockPlate);
@@ -95,7 +106,7 @@ namespace GE.Survival.Hud
             }
             // it empties from its top
             fill.Now.yMin = fill.P.at.yMax - fill.P.at.height * Mathf.Clamp01(s.Climb);
-            fill.Face.color = (s.Tired ?? s.Climb < look.climbLow) ? fill.P.warn : fill.P.color;
+            Warn(fill, s.Tired ?? s.Climb < look.climbLow);
             if (s.TiredBack < 0f) return;
             var mark = Show(HudParts.ClimbMark);
             if (mark != null) mark.Now.y = fill.P.at.yMax - fill.P.at.height * Mathf.Clamp01(s.TiredBack) - mark.P.at.height * 0.5f;
@@ -106,19 +117,59 @@ namespace GE.Survival.Hud
             if (string.IsNullOrEmpty(s.PromptWord)) return;
             var plate = Show(HudParts.PromptPlate);
             Write(HudParts.PromptWord, s.PromptWord);
-            if (!string.IsNullOrEmpty(s.PromptKey))
+            bool key = !string.IsNullOrEmpty(s.PromptKey);
+            if (key)
             {
                 Write(HudParts.PromptKey, s.PromptKey);
+                var k = byName[HudParts.PromptKey];
+                // the mouse's button has three letters in a place for one
+                if (k.Words) k.Words.fontSize = s.PromptKey.Length > 1 ? Mathf.RoundToInt(k.P.fontPx * 0.6f) : k.P.fontPx;
             }
+            if (plate == null || !byName.TryGetValue(HudParts.PromptWord, out var word) || !word.Words) return;
+            const float edge = 18f;
+            if (!key) word.Now.x = edge;
             // the plate grows to the right with a longer word
-            if (plate != null && byName.TryGetValue(HudParts.PromptWord, out var word) && word.Words)
-            {
-                float need = look.Full(word.P).x + word.Words.preferredWidth + 14f - look.Full(plate.P).x;
-                plate.Now.width = Mathf.Max(plate.P.at.width, need);
-            }
+            float need = word.Now.x + word.Words.preferredWidth + edge;
+            plate.Now.width = key ? Mathf.Max(plate.P.at.width, need) : need;
+            plate.NoKey = !key;
+            if (s.PromptAt.HasValue) plate.Now.position = Beside(s.PromptAt.Value, plate.Now.size, s.PromptHold >= 0f ? 20f : 0f);
             if (s.PromptHold < 0f) return;
             Show(HudParts.PromptHoldPlate);
             if (s.PromptHold > 0f) Fill(HudParts.PromptHold, s.PromptHold);
+        }
+        // right of the thing; never on the aim mark, on the bar, or out of the screen
+        Vector2 Beside(Vector2 thing, Vector2 size, float below)
+        {
+            float u = 1080f / Screen.height, half = Screen.width * 0.5f * u;
+            var at = new Vector2((thing.x - Screen.width * 0.5f) * u + 960f, (Screen.height - thing.y) * u);
+            at += new Vector2(look.promptBeside.x, -look.promptBeside.y - size.y * 0.5f);
+            // the aim mark's own room is 40 px to each side of the middle
+            if (at.x < 1000f && at.x + size.x > 920f && at.y < 580f && at.y + size.y > 500f) at.x = 1000f;
+            at.x = Mathf.Clamp(at.x, 960f - half + 12f, 960f + half - size.x - 12f);
+            at.y = Mathf.Clamp(at.y, 190f, 985f - size.y - below);
+            return at;
+        }
+        // UI-COAL-1: what the fire says of the night, words alone on a small plate beside the flames
+        void DrawFireWords(HudState s)
+        {
+            if (string.IsNullOrEmpty(s.FireWords)) return;
+            var plate = Show(HudParts.FirePlate);
+            Write(HudParts.FireWords, s.FireWords);
+            if (plate == null || !byName.TryGetValue(HudParts.FireWords, out var word) || !word.Words) return;
+            plate.NoKey = true;
+            plate.Now.width = word.Now.x * 2f + word.Words.preferredWidth;
+            if (!s.FireWordsAt.HasValue) return;
+            float u = 1080f / Screen.height, half = Screen.width * 0.5f * u;
+            var at = new Vector2((s.FireWordsAt.Value.x - Screen.width * 0.5f) * u + 960f, (Screen.height - s.FireWordsAt.Value.y) * u - plate.Now.height * 0.5f);
+            at.x = Mathf.Clamp(at.x, 960f - half + 12f, 960f + half - plate.Now.width - 12f);
+            at.y = Mathf.Clamp(at.y, 190f, 940f);
+            // the prompt for the wood in the same fire goes under them
+            if (byName.TryGetValue(HudParts.PromptPlate, out var prompt) && prompt.On)
+            {
+                var q = prompt.Now;
+                if (at.x < q.xMax + 6f && at.x + plate.Now.width > q.xMin - 6f && at.y < q.yMax + 6f && at.y + plate.Now.height > q.yMin - 6f) at.y = q.yMin - plate.Now.height - 8f;
+            }
+            plate.Now.position = at;
         }
     }
 }

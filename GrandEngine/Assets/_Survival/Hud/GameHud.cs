@@ -38,7 +38,10 @@ namespace GE.Survival.Hud
         {
             public HudLook.Part P;
             public RectTransform Rt;
-            public RawImage Face;
+            public HudStrip Face;
+            // its colour before the light of the place
+            public Color Tone;
+            public bool NoKey;
             public Text Words;
             public bool On;
             public Shown In;
@@ -51,6 +54,10 @@ namespace GE.Survival.Hud
         Canvas canvas;
         RectTransform root;
         int laid = -1;
+        // pictures and plates are mixed as the UI Designer's were: on the screen's own values
+        Material art;
+        Color metal = Color.white, glass = Color.white;
+        bool lit;
         public HudTop Top { get; private set; }
 
         void OnEnable()
@@ -84,6 +91,12 @@ namespace GE.Survival.Hud
             Pack.PackHead = look.packHead;
             Pack.PackPad = look.packPad;
             Pack.PackFoot = look.packFoot;
+            Pack.Art = Art;
+            Pack.PackPicture = look.packPicture;
+            Pack.PackBleed = look.packBleed;
+            Pack.SlotPicture = look.slotPicture;
+            Pack.SlotBleed = look.slotBleed;
+            Pack.IconOf = id => look.ThingPicture(id);
             Pack.Begin(inv, look.font, root);
             return Pack;
         }
@@ -114,7 +127,18 @@ namespace GE.Survival.Hud
                 s.Rt.SetParent(root, false);
                 if (p.fontPx > 0) s.Words = Letters(s.Rt.gameObject, p);
                 else if (p.name == HudParts.Aim && !p.picture) Cross(s.Rt, p);
-                else s.Face = Plain(s.Rt.gameObject, p.picture, p.color);
+                else
+                {
+                    s.Face = s.Rt.gameObject.AddComponent<HudStrip>();
+                    s.Face.texture = p.picture;
+                    s.Face.material = Art;
+                    s.Face.raycastTarget = false;
+                    s.Face.Cut = p.cut;
+                    s.Face.Bleed = p.bleed;
+                    s.Face.Cap = p.cap;
+                    s.Face.EndLeft = p.ends.x;
+                    s.Face.EndRight = p.ends.y;
+                }
                 s.Now = p.at;
                 s.Rt.gameObject.SetActive(false);
                 all.Add(s);
@@ -125,6 +149,14 @@ namespace GE.Survival.Hud
             if (!Pack) return;
             // the pack and the bar's things over the plates
             Pack.ToFront();
+        }
+        Material Art
+        {
+            get
+            {
+                if (!art && look.top && look.top.spriteShader) art = new Material(look.top.spriteShader) { hideFlags = HideFlags.HideAndDontSave };
+                return art;
+            }
         }
         static RawImage Plain(GameObject g, Texture picture, Color c)
         {
@@ -191,7 +223,10 @@ namespace GE.Survival.Hud
             {
                 s.On = false;
                 s.Now = s.P.at;
+                s.Tone = s.P.color;
+                s.NoKey = false;
             }
+            Light(State);
             Draw(State);
             DrawTop();
             foreach (var s in all)
@@ -200,9 +235,26 @@ namespace GE.Survival.Hud
             {
                 bool on = Seen(s, 0);
                 if (s.Rt.gameObject.activeSelf != on) s.Rt.gameObject.SetActive(on);
-                if (on) Place(s);
+                if (!on) continue;
+                Place(s);
+                if (!s.Face) continue;
+                s.Face.Again(s.P.at.size, s.NoKey);
+                s.Face.color = s.P.ink == HudInk.Metal ? s.Tone * metal : s.P.ink == HudInk.Glass ? s.Tone * glass : s.Tone;
             }
             State.Clear();
+        }
+        // day, night, and a fire near him: the metal is lit by what lights him
+        void Light(HudState s)
+        {
+            float day = s.Light < 0f ? 1f : s.Light;
+            var m = Color.Lerp(s.Warming ? look.metalFire : look.metalNight, Color.white, day);
+            var g = Color.Lerp(s.Warming ? look.glassFire : look.glassNight, Color.white, day);
+            float k = lit ? 1f - Mathf.Exp(-3f * Mathf.Min(Time.unscaledDeltaTime, 0.1f) / Mathf.Max(0.01f, look.lightS)) : 1f;
+            lit = true;
+            metal = Color.Lerp(metal, m, k);
+            glass = Color.Lerp(glass, g, k);
+            if (Pack) Pack.Metal = metal;
+            if (Art && look.top) art.SetFloat("_Behind", Mathf.Lerp(look.top.behindNight, look.top.behindDay, day));
         }
         void DrawTop()
         {
@@ -214,9 +266,14 @@ namespace GE.Survival.Hud
                 if (was != null) Top.TakeFrom(was);
                 was?.Remove();
             }
+            Top.Metal = metal;
             Top.Draw(State, Mathf.Min(Time.unscaledDeltaTime, 0.1f));
         }
-        void OnDestroy() => Top?.Remove();
+        void OnDestroy()
+        {
+            Top?.Remove();
+            if (art) Destroy(art);
+        }
         bool still;
         void Canvas()
         {
@@ -251,10 +308,7 @@ namespace GE.Survival.Hud
             var s = Show(name);
             if (s == null) return;
             var c = lit ? s.P.color : s.P.warn;
-            if (s.Face) s.Face.color = c;
-            if (!s.Words) return;
-            s.Words.text = "+";
-            s.Words.color = c;
+            s.Tone = c;
         }
         // a part that fills from its left
         void Fill(string name, float share, bool warn = false)
@@ -262,7 +316,13 @@ namespace GE.Survival.Hud
             var s = Show(name);
             if (s == null) return;
             s.Now.width = s.P.at.width * Mathf.Clamp01(share);
-            if (s.Face) s.Face.color = warn ? s.P.warn : s.P.color;
+            Warn(s, warn);
+        }
+        // the picture made for it, else the warning colour
+        static void Warn(Shown s, bool warn)
+        {
+            if (s.P.warnPicture) s.Face.texture = warn ? s.P.warnPicture : s.P.picture;
+            else s.Tone = warn ? s.P.warn : s.P.color;
         }
         string Number(int n)
         {

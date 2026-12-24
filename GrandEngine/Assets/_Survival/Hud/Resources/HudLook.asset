@@ -16,7 +16,8 @@ MonoBehaviour:
   outline: {r: 0.02, g: 0.02, b: 0.03, a: 0.85}
   climbLow: 0.3
   lifeLow: 0.25
-  roundsLow: 0.25
+  roundsFew: 10
+  roundsLow: 0.5
   barCell: 69
   barPitch: 75
   barTop: 1011
@@ -25,7 +26,7 @@ MonoBehaviour:
   packTop: 732
   packHead: 48
   packPad: 6
-  packFoot: 4
+  packFoot: 0
   messageOverPack: 40.5
   top: {fileID: 11400000, guid: 4b48532a1e666824cb58c645b6f1ed10, type: 2}
   groundGlass: 1
@@ -36,7 +37,7 @@ MonoBehaviour:
   - name: bar plate
     layer: item bar metal
     inside: {x: 3, y: 3, z: 5, w: 0}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: f837a1b17ce9bb444b13bf28e7b3ae32, type: 3}
     parent: 
     with: 0
     at:
@@ -47,15 +48,21 @@ MonoBehaviour:
       height: 75
     across: 1
     up: 0
-    color: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    warn: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 24
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 1
   - name: life plate
     layer: life block metal
     inside: {x: 0, y: 3, z: 5, w: 0}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: 29b9f8ddcef0cdd41b5702491890a671, type: 3}
     parent: 
     with: 0
     at:
@@ -66,34 +73,21 @@ MonoBehaviour:
       height: 75
     across: 0
     up: 0
-    color: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    warn: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
-  - name: life glass
-    layer: life glass
-    inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 0}
-    parent: life plate
-    with: 2
-    at:
-      serializedVersion: 2
-      x: 12
-      y: 12
-      width: 243
-      height: 21
-    across: 0
-    up: 0
-    color: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
-    warn: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
-    fontPx: 0
-    align: 4
-    shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 24
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 1
   - name: life liquid
     layer: life glass
     inside: {x: 0, y: 3, z: 0, w: 2}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: c051165131c8d054ea8104bb512122d4, type: 3}
     parent: life plate
     with: 2
     at:
@@ -104,53 +98,96 @@ MonoBehaviour:
       height: 16
     across: 0
     up: 0
-    color: {r: 0.61960787, g: 0.14901961, b: 0.1254902, a: 1}
-    warn: {r: 0.9254902, g: 0.23529412, b: 0.18039216, a: 1}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
-  - name: healing sign
-    layer: healing sign, lit
+    warnPicture: {fileID: 2800000, guid: 1cb1c67d34f6c7e45adf7d19e7f8feff, type: 3}
+    bleed: 6
+    cut: 1
+    cap: 9
+    ends: {x: 0, y: 0}
+    ink: 2
+  - name: life glass
+    layer: life glass
     inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 0}
-    parent: life plate
-    with: 2
-    at:
-      serializedVersion: 2
-      x: 258
-      y: 9
-      width: 27
-      height: 27
-    across: 0
-    up: 0
-    color: {r: 0.9254902, g: 0.76862746, b: 0.47058824, a: 1}
-    warn: {r: 0.36078432, g: 0.3764706, b: 0.4, a: 1}
-    fontPx: 26
-    align: 4
-    shown: 1
-  - name: warmth glass
-    layer: warmth glass
-    inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: 5057dacc83687dd4f8bb88af772e679a, type: 3}
     parent: life plate
     with: 2
     at:
       serializedVersion: 2
       x: 12
-      y: 42
+      y: 12
       width: 243
       height: 21
     across: 0
     up: 0
-    color: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
-    warn: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 6
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 2
+  - name: life frost
+    layer: life glass
+    inside: {x: 0, y: 0, z: 0, w: 0}
+    picture: {fileID: 2800000, guid: 87cdac725feb43541a4ea016e140dedf, type: 3}
+    parent: life plate
+    with: 2
+    at:
+      serializedVersion: 2
+      x: 12
+      y: 12
+      width: 243
+      height: 21
+    across: 0
+    up: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
+    fontPx: 0
+    align: 4
+    shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 8
+    cut: 3
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 2
+  - name: healing sign
+    layer: healing sign, lit
+    inside: {x: 6, y: 6, z: 6, w: 6}
+    picture: {fileID: 2800000, guid: 6b37aef25d049f94e9e995bca2e32a21, type: 3}
+    parent: life plate
+    with: 2
+    at:
+      serializedVersion: 2
+      x: 264
+      y: 15
+      width: 15
+      height: 15
+    across: 0
+    up: 0
+    color: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
+    warn: {r: 0.36078432, g: 0.38039216, b: 0.40784314, a: 1}
+    fontPx: 26
+    align: 4
+    shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: warmth liquid
     layer: warmth glass
     inside: {x: 0, y: 3, z: 0, w: 2}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: 57924ea1d272d6c4cab5cf0d2913edfb, type: 3}
     parent: life plate
     with: 2
     at:
@@ -161,15 +198,21 @@ MonoBehaviour:
       height: 16
     across: 0
     up: 0
-    color: {r: 0.9098039, g: 0.5411765, b: 0.15686275, a: 1}
-    warn: {r: 0.87058824, g: 0.74509805, b: 0.5882353, a: 1}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
-  - name: warmth frost
+    warnPicture: {fileID: 2800000, guid: 7dfb099e59514c74d90214844f428a8b, type: 3}
+    bleed: 6
+    cut: 1
+    cap: 9
+    ends: {x: 0, y: 0}
+    ink: 2
+  - name: warmth glass
     layer: warmth glass
     inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: 93732052cf3fb9240ac3838e51778870, type: 3}
     parent: life plate
     with: 2
     at:
@@ -180,11 +223,42 @@ MonoBehaviour:
       height: 21
     across: 0
     up: 0
-    color: {r: 0.76862746, g: 0.8784314, b: 0.9411765, a: 0.4}
-    warn: {r: 0.76862746, g: 0.8784314, b: 0.9411765, a: 0.4}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 6
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 2
+  - name: warmth frost
+    layer: warmth glass
+    inside: {x: 0, y: 0, z: 0, w: 0}
+    picture: {fileID: 2800000, guid: 87cdac725feb43541a4ea016e140dedf, type: 3}
+    parent: life plate
+    with: 2
+    at:
+      serializedVersion: 2
+      x: 12
+      y: 42
+      width: 243
+      height: 21
+    across: 0
+    up: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
+    fontPx: 0
+    align: 4
+    shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 8
+    cut: 3
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 2
   - name: warming sign
     layer: warming sign, lit
     inside: {x: 0, y: 0, z: 0, w: 0}
@@ -199,15 +273,21 @@ MonoBehaviour:
       height: 28
     across: 0
     up: 0
-    color: {r: 0.9098039, g: 0.5411765, b: 0.15686275, a: 1}
-    warn: {r: 0.36078432, g: 0.3764706, b: 0.4, a: 1}
+    color: {r: 0.9411765, g: 0.5882353, b: 0.22745098, a: 1}
+    warn: {r: 0.36078432, g: 0.38039216, b: 0.40784314, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: gun plate
     layer: gun block metal
     inside: {x: 3, y: 3, z: 0, w: 0}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: 1220349d495a14b488e587cb408a8933, type: 3}
     parent: 
     with: 0
     at:
@@ -218,15 +298,21 @@ MonoBehaviour:
       height: 75
     across: 2
     up: 0
-    color: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    warn: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 24
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 1
   - name: injector feet
     layer: injector feet
     inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: d5a6fbf5a2bd9ad47bcf502c67333be0, type: 3}
     parent: gun plate
     with: 2
     at:
@@ -237,11 +323,17 @@ MonoBehaviour:
       height: 24
     across: 2
     up: 0
-    color: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
-    warn: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 14
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 1
   - name: gun name
     layer: rifle picture
     inside: {x: 0, y: 0, z: 24, w: 0}
@@ -261,6 +353,62 @@ MonoBehaviour:
     fontPx: 24
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
+  - name: gun picture
+    layer: 
+    inside: {x: 0, y: 0, z: 0, w: 0}
+    picture: {fileID: 2800000, guid: c7de82900b35bd546b7bc36c21699c35, type: 3}
+    parent: gun plate
+    with: 2
+    at:
+      serializedVersion: 2
+      x: 18
+      y: 15
+      width: 118
+      height: 35
+    across: 2
+    up: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
+    fontPx: 0
+    align: 4
+    shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 1
+  - name: gun spare sign
+    layer: 
+    inside: {x: 0, y: 0, z: 0, w: 0}
+    picture: {fileID: 2800000, guid: f6e97844aa351ab43840f894cbb7c299, type: 3}
+    parent: gun plate
+    with: 2
+    at:
+      serializedVersion: 2
+      x: 110
+      y: 40
+      width: 15
+      height: 16
+    across: 2
+    up: 0
+    color: {r: 0.87058824, g: 0.9019608, b: 0.93333334, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
+    fontPx: 0
+    align: 4
+    shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: gun spare
     layer: spare magazine number
     inside: {x: 0, y: 0, z: 0, w: 0}
@@ -280,6 +428,12 @@ MonoBehaviour:
     fontPx: 20
     align: 5
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: gun rounds
     layer: rounds number 32
     inside: {x: 0, y: 0, z: 0, w: 0}
@@ -296,9 +450,15 @@ MonoBehaviour:
     up: 0
     color: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
     warn: {r: 0.8392157, g: 0.22745098, b: 0.17254902, a: 1}
-    fontPx: 48
+    fontPx: 60
     align: 5
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: gun reload
     layer: gun block metal
     inside: {x: 13, y: 70, z: 12, w: 4}
@@ -318,10 +478,16 @@ MonoBehaviour:
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: injector plate
     layer: injector tile metal
     inside: {x: 3, y: 3, z: 0, w: 6}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: 696a181afe1ee0a45b28e7045b4633f1, type: 3}
     parent: 
     with: 0
     at:
@@ -332,30 +498,42 @@ MonoBehaviour:
       height: 69
     across: 2
     up: 0
-    color: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    warn: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 14
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 1
   - name: injector
     layer: injector picture, ready
-    inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 2800000, guid: dfd379f80cb8755488c87e3848608440, type: 3}
+    inside: {x: 0, y: 0, z: 2, w: 5}
+    picture: {fileID: 2800000, guid: bfa5e73d627d60c48a9ed41b7f2a05b2, type: 3}
     parent: injector plate
     with: 2
     at:
       serializedVersion: 2
       x: 9
       y: 9
-      width: 52
-      height: 55
+      width: 50
+      height: 50
     across: 2
     up: 0
-    color: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
-    warn: {r: 0.43137255, g: 0.45490196, b: 0.4862745, a: 1}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 0.6, g: 0.6, b: 0.6, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 1
   - name: injector count
     layer: injector count
     inside: {x: 0, y: 0, z: 0, w: 0}
@@ -375,10 +553,16 @@ MonoBehaviour:
     fontPx: 20
     align: 5
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: injector clock plate
     layer: injector clock metal
     inside: {x: 2, y: 3, z: 0, w: 14}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: 24ed573d73e50fb499ac0e6283fbaa83, type: 3}
     parent: injector plate
     with: 2
     at:
@@ -389,11 +573,17 @@ MonoBehaviour:
       height: 30
     across: 2
     up: 0
-    color: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
-    warn: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 14
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 1
   - name: injector clock
     layer: injector clock number
     inside: {x: 0, y: 0, z: 0, w: 0}
@@ -413,10 +603,16 @@ MonoBehaviour:
     fontPx: 20
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: climb plate
     layer: stamina hand metal
     inside: {x: 2, y: -2, z: 4, w: 2}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: 5d82bc63ea03bf24cabc11b17af93c38, type: 3}
     parent: 
     with: 0
     at:
@@ -427,34 +623,21 @@ MonoBehaviour:
       height: 158
     across: 1
     up: 1
-    color: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    warn: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
-  - name: climb glass
-    layer: stamina hand glass
-    inside: {x: 0, y: 0, z: 0, w: 0}
-    picture: {fileID: 0}
-    parent: climb plate
-    with: 2
-    at:
-      serializedVersion: 2
-      x: 3
-      y: 10
-      width: 14
-      height: 138
-    across: 1
-    up: 1
-    color: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
-    warn: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
-    fontPx: 0
-    align: 4
-    shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 12
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 1
   - name: climb fill
     layer: stamina hand glass
     inside: {x: 2, y: 0, z: 2, w: 0}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: e119a7a5d425a90469f826943fba4609, type: 3}
     parent: climb plate
     with: 2
     at:
@@ -465,11 +648,42 @@ MonoBehaviour:
       height: 138
     across: 1
     up: 1
-    color: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
-    warn: {r: 0.8392157, g: 0.22745098, b: 0.17254902, a: 1}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 2800000, guid: 154f59ab0d720c947906aae40a3a8535, type: 3}
+    bleed: 6
+    cut: 2
+    cap: 9
+    ends: {x: 0, y: 0}
+    ink: 2
+  - name: climb glass
+    layer: stamina hand glass
+    inside: {x: 0, y: 0, z: 0, w: 0}
+    picture: {fileID: 2800000, guid: bfa8e8fdc7ec2d44d80f952492d70efd, type: 3}
+    parent: climb plate
+    with: 2
+    at:
+      serializedVersion: 2
+      x: 3
+      y: 10
+      width: 14
+      height: 138
+    across: 1
+    up: 1
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
+    fontPx: 0
+    align: 4
+    shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 6
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 2
   - name: climb mark
     layer: stamina hand glass
     inside: {x: -3, y: 0, z: -3, w: 135}
@@ -489,10 +703,16 @@ MonoBehaviour:
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: prompt plate
     layer: prompt plate metal
     inside: {x: 2, y: 3, z: 5, w: 6}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: 045ea92d408bfa5438083d8c0ad3e1f4, type: 3}
     parent: 
     with: 0
     at:
@@ -503,11 +723,17 @@ MonoBehaviour:
       height: 48
     across: 1
     up: 1
-    color: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
-    warn: {r: 0.08627451, g: 0.09803922, b: 0.11372549, a: 0.88}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 14
+    cut: 4
+    cap: 0
+    ends: {x: 44, y: 20}
+    ink: 1
   - name: prompt key
     layer: prompt key letter
     inside: {x: 0, y: 0, z: 0, w: 0}
@@ -527,6 +753,12 @@ MonoBehaviour:
     fontPx: 22
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: prompt word
     layer: prompt word
     inside: {x: 0, y: 0, z: 0, w: 0}
@@ -546,10 +778,16 @@ MonoBehaviour:
     fontPx: 24
     align: 3
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: prompt hold plate
     layer: hold bar metal
     inside: {x: 3, y: 2, z: 5, w: 6}
-    picture: {fileID: 0}
+    picture: {fileID: 2800000, guid: 80964e5e80e679a408f3d89c1b73b76f, type: 3}
     parent: prompt plate
     with: 2
     at:
@@ -560,11 +798,17 @@ MonoBehaviour:
       height: 15
     across: 1
     up: 1
-    color: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
-    warn: {r: 0.03137255, g: 0.03529412, b: 0.043137256, a: 0.9}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 10
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 1
   - name: prompt hold
     layer: hold bar metal
     inside: {x: 9, y: 7, z: 11, w: 11}
@@ -584,6 +828,62 @@ MonoBehaviour:
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
+  - name: fire words plate
+    layer: 
+    inside: {x: 0, y: 0, z: 0, w: 0}
+    picture: {fileID: 2800000, guid: 045ea92d408bfa5438083d8c0ad3e1f4, type: 3}
+    parent: 
+    with: 0
+    at:
+      serializedVersion: 2
+      x: 1113
+      y: 554
+      width: 189
+      height: 37
+    across: 1
+    up: 1
+    color: {r: 1, g: 1, b: 1, a: 1}
+    warn: {r: 1, g: 1, b: 1, a: 1}
+    fontPx: 0
+    align: 4
+    shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 14
+    cut: 4
+    cap: 0
+    ends: {x: 44, y: 20}
+    ink: 1
+  - name: fire words
+    layer: 
+    inside: {x: 0, y: 0, z: 0, w: 0}
+    picture: {fileID: 0}
+    parent: fire words plate
+    with: 2
+    at:
+      serializedVersion: 2
+      x: 19
+      y: 2
+      width: 151
+      height: 32
+    across: 1
+    up: 1
+    color: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
+    warn: {r: 0.89411765, g: 0.91764706, b: 0.9411765, a: 1}
+    fontPx: 22
+    align: 3
+    shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: aim
     layer: aim cross
     inside: {x: 0, y: 0, z: 0, w: 0}
@@ -603,6 +903,12 @@ MonoBehaviour:
     fontPx: 0
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
   - name: message
     layer: 
     inside: {x: 0, y: 0, z: 0, w: 0}
@@ -622,3 +928,46 @@ MonoBehaviour:
     fontPx: 24
     align: 4
     shown: 1
+    warnPicture: {fileID: 0}
+    bleed: 0
+    cut: 0
+    cap: 0
+    ends: {x: 0, y: 0}
+    ink: 0
+  things:
+  - id: stick
+    picture: {fileID: 2800000, guid: d8b632c6d2334d849aeb12743c4065ee, type: 3}
+  - id: kindling
+    picture: {fileID: 2800000, guid: 62a689bab94a8064db556fae55e5b416, type: 3}
+  - id: cobble
+    picture: {fileID: 2800000, guid: c186c7783241d334f855f8c510895955, type: 3}
+  - id: flake
+    picture: {fileID: 2800000, guid: a961d72bc555d484c8f5cf5474f15935, type: 3}
+  - id: axe
+    picture: {fileID: 2800000, guid: fbcfd049fcb05804bad73b28f4b8d26e, type: 3}
+  - id: bench
+    picture: {fileID: 2800000, guid: 4fe26263adad84643a385a1a8c07e4e9, type: 3}
+  - id: matches
+    picture: {fileID: 2800000, guid: dad712e40e04db643b15c6e557533d30, type: 3}
+  - id: tin
+    picture: {fileID: 2800000, guid: cfc32f9739077ad45b637874f6428337, type: 3}
+  - id: coat
+    picture: {fileID: 2800000, guid: 1df73f8a443f1ab418b342ce732c2a49, type: 3}
+  - id: flare
+    picture: {fileID: 2800000, guid: c2a21cc24dcb2594d8a6548d6d19d5d2, type: 3}
+  - id: injector
+    picture: {fileID: 2800000, guid: bfa5e73d627d60c48a9ed41b7f2a05b2, type: 3}
+  guns:
+  - id: rifle
+    picture: {fileID: 2800000, guid: c7de82900b35bd546b7bc36c21699c35, type: 3}
+  packPicture: {fileID: 2800000, guid: 7c3474e80581dfa4299f05182e4f9f9c, type: 3}
+  slotPicture: {fileID: 2800000, guid: efe728f28b936d249b169ea4ae25b745, type: 3}
+  packBleed: 24
+  slotBleed: 10
+  metalNight: {r: 0.72, g: 0.75, b: 0.8, a: 1}
+  metalFire: {r: 0.9, g: 0.85, b: 0.81, a: 1}
+  glassNight: {r: 0.92, g: 0.92, b: 0.92, a: 1}
+  glassFire: {r: 1, g: 0.95, b: 0.92, a: 1}
+  lightS: 1.5
+  promptBeside: {x: 46, y: 8}
+  fireWordsSide: 0.75

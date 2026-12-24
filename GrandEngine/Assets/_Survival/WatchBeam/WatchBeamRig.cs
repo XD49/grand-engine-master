@@ -266,6 +266,11 @@ namespace GE.Survival.WatchBeam
         void OnGUI()
         {
             if (!S) return; var b = new Rect(Screen.width - 112f, 74f, 100f, 26f);
+            if (!open && !GE.Survival.Core.OldHud.Tests)
+            {
+                ButtonAt.Clear();
+                return;
+            }
             ScreenH = Screen.height; ButtonAt["panel"] = b; GUI.Box(b, open ? "Light: close" : "Beam light", GUI.skin.button); if (!open) return;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             var r = new Rect(Screen.width - 400f, 172f, 388f, Mathf.Min(430f, Screen.height - 190f)); GUI.Box(r, ""); areaAt = new Vector2(r.x + 8f, r.y + 6f); GUILayout.BeginArea(new Rect(r.x + 8f, r.y + 6f, r.width - 16f, r.height - 12f)); scroll = GUILayout.BeginScrollView(scroll);

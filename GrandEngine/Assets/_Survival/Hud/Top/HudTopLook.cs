@@ -10,7 +10,6 @@ namespace GE.Survival.Hud
         public const string Burning = "burning", Frostbite = "frostbite", Wet = "wet", Oiled = "oiled", TooHeavy = "too heavy";
         public const string Heated = "heated", Sheltered = "sheltered", FedHot = "fed hot", FedCold = "fed cold";
     }
-    public enum BehindLine { Shade, Gutter }
 
     // UI-TOP-BUILD-1: the top of the screen. Px on a 1920 x 1080 screen. A change here shows at once, in Play too, and stays after Play.
     [CreateAssetMenu(menuName = "GE/Survival/HUD top")]
@@ -68,8 +67,6 @@ namespace GE.Survival.Hud
         public float goesS = 0.2f, slideS = 0.2f;
 
         [Header("The wanted line")]
-        [Tooltip("What lies behind the line: the soot, or the steel gutter")] public BehindLine behind = BehindLine.Shade;
-        [Range(0f, 1f)] public float shade = 0.72f;
         public float lineFrom = 83f, lineWide = 8f;
         [Tooltip("It covers this many degrees to each side at 0 and at 100")] public float lineLeast = 12f, lineMost = 130f;
         [Tooltip("The line goes its full length in this time, s")] public float lineS = 1f;
@@ -79,7 +76,7 @@ namespace GE.Survival.Hud
 
         [Header("Pictures")]
         public Texture2D ring;
-        public Texture2D ringGlass, rail, plateLit, markHolds, markHurts, haloBlind, haloNoise, haloRays, gutter;
+        public Texture2D ringGlass, rail, plateLit, markHolds, markHurts, haloBlind, haloNoise, haloRays;
         public Texture2D[] wind = new Texture2D[4], windLee = new Texture2D[4];
         public Shader spriteShader, haloShader;
 

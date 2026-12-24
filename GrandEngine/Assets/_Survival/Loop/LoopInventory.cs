@@ -217,7 +217,7 @@ namespace GE.Survival.Loop
             return n;
         }
 
-        ItemThing ItemAimed(out float cost)
+        public ItemThing ItemAimed(out float cost)
         {
             cost = float.MaxValue; if (!items || items.Table == null) return null;
             var cam = one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main; if (!cam) return null;

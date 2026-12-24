@@ -131,8 +131,6 @@ MonoBehaviour:
   badSmallS: 0.6
   goesS: 0.2
   slideS: 0.2
-  behind: 0
-  shade: 0.72
   lineFrom: 83
   lineWide: 8
   lineLeast: 12
@@ -161,7 +159,6 @@ MonoBehaviour:
   haloBlind: {fileID: 2800000, guid: 465be01e13e6ad6448fcc8579a0faf34, type: 3}
   haloNoise: {fileID: 2800000, guid: 87dd3ade86c0dd6448834ef2cdb28e71, type: 3}
   haloRays: {fileID: 2800000, guid: ccbfb04652d89b74a870b860c9cad052, type: 3}
-  gutter: {fileID: 2800000, guid: 5af6c7d88b552454f8dfbb694b341232, type: 3}
   wind:
   - {fileID: 2800000, guid: 3043ebbd209e29848b994bf7a5b0c8ef, type: 3}
   - {fileID: 2800000, guid: 356d44b9fd77502479bb978563b21a21, type: 3}

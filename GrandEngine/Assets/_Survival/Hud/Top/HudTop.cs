@@ -31,6 +31,10 @@ namespace GE.Survival.Hud
         readonly Text number;
         int degrees = int.MinValue, blocks;
         float level, locked, blindNow;
+        // the metal here, and the light that is on it now
+        readonly List<Graphic> metals = new List<Graphic>();
+        /// <summary>The light on the metal: white by day</summary>
+        public Color Metal = Color.white;
 
         public bool Old => version != look.Version;
 
@@ -48,9 +52,6 @@ namespace GE.Survival.Hud
             line = new Material(l.haloShader) { hideFlags = HideFlags.HideAndDontSave };
             line.SetTexture("_Noise", l.haloNoise);
             line.SetTexture("_Rays", l.haloRays);
-            if (l.gutter) line.SetTexture("_Steel", l.gutter);
-            line.SetFloat("_Gutter", l.behind == BehindLine.Gutter && l.gutter ? 1f : 0f);
-            line.SetFloat("_Shade", l.shade);
             line.SetVector("_Line", new Vector4(l.lineFrom, l.lineWide * 0.5f, l.lineLeast, l.lineMost));
             line.SetVector("_Box", From(l.haloAt));
             line.SetVector("_NoiseBox", From(l.haloNoiseAt));
@@ -68,6 +69,7 @@ namespace GE.Survival.Hud
                 rails[i].material = sprites;
                 rails[i].color = l.metal;
                 rails[i].raycastTarget = false;
+                metals.Add(rails[i]);
             }
             // the nearest to the ring lies on top of its neighbours while they make room
             for (int i = l.signs.Count - 1; i >= 0; i--) all.Insert(0, Make(l.signs[i]));
@@ -77,6 +79,8 @@ namespace GE.Survival.Hud
             w.pivot = new Vector2((l.ringMiddle.x - l.ringAt.x) / l.ringAt.width, 1f - (l.ringMiddle.y - l.ringAt.y) / l.ringAt.height);
             w.anchoredPosition = new Vector2(l.ringMiddle.x - 960f, -l.ringMiddle.y);
             glass = Picture("ring glass", root, l.ringGlass, l.ringAt, l.metal);
+            metals.Add(ring);
+            metals.Add(wind);
             number = Rect("felt temperature", root).gameObject.AddComponent<Text>();
             Put(number.rectTransform, new Rect(l.numberMiddle.x - 60f, l.numberMiddle.y - 30f, 120f, 60f));
             number.font = font;
@@ -146,7 +150,7 @@ namespace GE.Survival.Hud
             s.Clear = s.Rt.gameObject.AddComponent<CanvasGroup>();
             float px = Size(row), rim = row.hurts ? 5f : 4f, air = look.signAir, wide = px - 2f * rim;
             Put(s.Rt, new Rect(0f, look.signTop, px, px));
-            Picture("plate", s.Rt, row.plate, new Rect(0f, 0f, px, px), look.metal);
+            metals.Add(Picture("plate", s.Rt, row.plate, new Rect(0f, 0f, px, px), look.metal));
             if (row.hurts) s.Lit = Picture("red light", s.Rt, look.plateLit, new Rect(0f, 0f, px, px), look.hurtLight);
             s.Picture = Picture("sign", s.Rt, row.picture, new Rect(-air, -air, px + 2f * air, px + 2f * air), look.ink);
             if (!row.good) s.Mark = Picture("mark", s.Rt, row.hurts ? look.markHurts : look.markHolds, new Rect(rim, rim, wide, row.hurts ? 9f : 7f), look.ink);
@@ -167,6 +171,9 @@ namespace GE.Survival.Hud
             sprites.SetFloat("_Behind", behind);
             line.SetFloat("_Behind", behind);
             line.SetFloat("_K", Screen.height / 1080f);
+            line.SetFloat("_Bright", s.Light < 0f ? 1f : s.Light);
+            var c = look.metal * Metal;
+            foreach (var g in metals) g.color = c;
             foreach (var x in all) x.Told = false;
             foreach (var n in s.Signs)
             {

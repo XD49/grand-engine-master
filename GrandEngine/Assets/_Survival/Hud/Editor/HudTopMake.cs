@@ -11,10 +11,10 @@ namespace GE.Survival.Hud.EditorTools
         const string Folder = "Assets/_Survival/Hud/Top/", Art = Folder + "Art/", LookPath = Folder + "HudTopLook.asset";
 
         // up by one when the rules here change: Unity reads the pictures again
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
         void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(Art)) return;
+            if (!assetPath.StartsWith(Art) && !assetPath.StartsWith(HudArt.Folder)) return;
             var t = (TextureImporter)assetImporter;
             string n = Path.GetFileNameWithoutExtension(assetPath);
             bool numbers = n == "halo_noise" || n == "halo_rays";
@@ -26,7 +26,7 @@ namespace GE.Survival.Hud.EditorTools
             t.npotScale = TextureImporterNPOTScale.None;
             t.textureCompression = TextureImporterCompression.Uncompressed;
             t.filterMode = FilterMode.Bilinear;
-            t.wrapMode = n == "halo_rays" ? TextureWrapMode.Repeat : n == "gutter" ? TextureWrapMode.Mirror : TextureWrapMode.Clamp;
+            t.wrapMode = n == "halo_rays" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             t.maxTextureSize = 2048;
         }
 
@@ -45,7 +45,6 @@ namespace GE.Survival.Hud.EditorTools
             l.haloBlind = T("halo_blind");
             l.haloNoise = T("halo_noise");
             l.haloRays = T("halo_rays");
-            l.gutter = T("gutter");
             for (int i = 0; i < 4; i++)
             {
                 l.wind[i] = T($"wind_{i + 1}");

@@ -220,7 +220,7 @@ namespace GE.Survival.CrashWatch.EditorTools
             yield return tap(Key.Period); chk(P.Open, "Alt+. still opens the sliders"); yield return tap(Key.Period); chk(!P.Open, "Alt+. still closes them");
             In5.Hold(Key.LeftAlt, false); In5.Tick(); yield return null; yield return null;
             // the mouse: Esc frees the cursor, then a click on the button
-            yield return tap(Key.Escape); var br = CrashWatchPanel.ButtonRect; var at = new Vector2(br.center.x, Screen.height - br.center.y);
+            GE.Survival.Core.OldHud.ShowTests = true; yield return tap(Key.Escape); var br = CrashWatchPanel.ButtonRect; var at = new Vector2(br.center.x, Screen.height - br.center.y);
             Say($"after Esc the cursor is {Cursor.lockState}");
             yield return Click5(at); chk(P.Open, "a click on the 'Watcher' button opens the sliders");
             yield return Click5(at); chk(!P.Open, "a click on it again closes them");

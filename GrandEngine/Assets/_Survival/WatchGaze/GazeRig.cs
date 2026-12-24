@@ -211,7 +211,7 @@ namespace GE.Survival.WatchGaze
         void OnDestroy() { if (Host != null) { Host.Wide(null); Host.Pale(1f); } if (!released) WatchBeamRig.Release(); if (I == this) I = null; }
         void OnGUI()
         {
-            if (!S || !S.readout || !Ready) return;
+            if (!S || !S.readout || !Ready || !GE.Survival.Core.OldHud.Tests) return;
             GUI.Label(new Rect(12f, Screen.height - 54f, 700f, 22f), $"GAZE {State} | wanted {Wanted:0} | sees him {Sees} | light {WidthM:0} m{(Calls ? $" | beats {Calls.Beats}, called {Calls.Taken}" : "")}" + (S.testKeys ? "   [Insert = a core beat where he stands, Delete flash, PgDn let go]" : ""));
         }
     }

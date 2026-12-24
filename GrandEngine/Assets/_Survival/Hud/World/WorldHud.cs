@@ -7,6 +7,8 @@ using GE.Survival.Loop;
 using GE.Survival.Loop.Grid;
 using GE.Survival.Loop.GunPlay;
 using GE.Survival.One;
+using GE.Survival.Swarm;
+using GE.Survival.WatchGaze;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -93,8 +95,8 @@ namespace GE.Survival.Hud
             view.Dropped += bag.DropOut;
             view.Made += bag.ByHand;
             view.ListClicked += bag.ListClick;
-            view.Hands.Add(new InventoryView.Handmade { Name = "Axe" });
-            view.Hands.Add(new InventoryView.Handmade { Name = "Bench" });
+            view.Hands.Add(new InventoryView.Handmade { Name = "Axe", Icon = hud.look.ThingPicture("axe") });
+            view.Hands.Add(new InventoryView.Handmade { Name = "Bench", Icon = hud.look.ThingPicture("bench") });
             bag.Pack = this;
         }
 
@@ -109,9 +111,11 @@ namespace GE.Survival.Hud
             Pack();
             Life();
             Air();
+            Watcher();
             Breath();
             Gun();
             Prompt();
+            FireWords();
             Message();
         }
         Camera Eye => one != null && one.Valley != null && one.Valley.Camera ? one.Valley.Camera.Cam : Camera.main;
@@ -212,10 +216,45 @@ namespace GE.Survival.Hud
             s.Aim = !gun.PanelOpen;
         }
 
+        void Watcher()
+        {
+            var g = GazeRig.I;
+            if (!g || !g.Ready) return;
+            var s = hud.State;
+            s.Wanted = g.Wanted / 100f;
+            s.LockedOn = g.State == GazeState.Locked;
+            s.Blind = g.State == GazeState.Blind;
+        }
+        // what the fire he looks at says of the night, beside its flames
+        void FireWords()
+        {
+            if (!fire || !fire.Ready || fire.LastFire == null || fire.LastWords == "") return;
+            var eye = Eye;
+            if (!eye) return;
+            var s = hud.State;
+            s.FireWords = fire.LastWords;
+            s.FireWordsAt = OnScreen(fire.LastFire.At + Vector3.up * 0.35f + eye.transform.right * (fire.LastFire.Radius + hud.look.fireWordsSide));
+        }
+        // null: behind the camera, or there is none
+        Vector2? OnScreen(Vector3 at)
+        {
+            var eye = Eye;
+            if (!eye) return null;
+            var v = eye.WorldToScreenPoint(at);
+            return v.z > 0.1f ? new Vector2(v.x, v.y) : (Vector2?)null;
+        }
+
         // one prompt: what the next press does, the nearest claim first
         void Prompt()
         {
             var s = hud.State;
+            foreach (var z in SwarmSleeper.All)
+            {
+                if (!z || !z.Aimed || z.Taken) continue;
+                Say(s, "F", "hold to take the core", z.TakeHold > 0f ? Mathf.Clamp01(z.TakeHold / Mathf.Max(0.1f, z.settings.takeHoldS)) : HudState.None);
+                s.PromptAt = OnScreen(z.CorePos);
+                return;
+            }
             if (grid && grid.BuildWord != "")
             {
                 Say(s, grid.AimOk ? "LMB" : null, grid.BuildWord);
@@ -224,36 +263,69 @@ namespace GE.Survival.Hud
             if (search && search.Aimed != null)
             {
                 Say(s, "F", search.SearchWord, search.SearchShare);
+                s.PromptAt = OnScreen(search.Aimed.At + Vector3.up * 0.4f);
                 return;
             }
-            if (patrol && patrol.Armed && patrol.CaseInReach() != null)
+            var ammo = patrol && patrol.Armed ? patrol.CaseInReach() : null;
+            if (ammo != null)
             {
                 Say(s, "F", "take the ammo case");
+                s.PromptAt = OnScreen(ammo.At + Vector3.up * 0.2f);
                 return;
             }
             if (loop && loop.TreeLine != "")
             {
                 Say(s, null, loop.TreeLine);
+                if (loop.Working != null) s.PromptAt = OnScreen(loop.Working.At + Vector3.up * 1.3f);
                 return;
             }
             if (!fire || !fire.Ready) return;
-            if (bag.BundleAimed(out _))
+            if (bag.BundleAimed(out var bundle))
             {
                 Say(s, "F", "take the bundle");
+                if (bundle.Go) s.PromptAt = OnScreen(bundle.Go.position);
                 return;
             }
             var a = fire.Aimed;
+            // a stone or the like is on the ground: it is what F takes when no wood is aimed at
+            var thing = a == null ? bag.ItemAimed(out _) : null;
+            if (thing)
+            {
+                Say(s, "F", "take " + bag.ShownName(thing.Id).ToLowerInvariant());
+                s.PromptAt = OnScreen(thing.transform.position);
+                return;
+            }
             var match = fire.Matches > 0 ? fire.MatchPick : null;
             if (match != null)
             {
                 Say(s, "C", $"match to the {match.Name}, {WoodFireRig.State(match)}");
+                s.PromptAt = OnScreen((match.A + match.B) * 0.5f);
                 return;
             }
-            if (a == null) return;
+            if (a == null)
+            {
+                Carried(s);
+                return;
+            }
             string what = $"{a.Name}, {WoodFireRig.State(a)}";
             bool take = bag.OneHand(a, out _) && bag.Inv.HasRoom(LoopInventory.IdOf(a)) || fire.CanTake(a, out _);
             Say(s, take ? "F" : null, take ? "take " + what : what);
+            s.PromptAt = OnScreen((a.A + a.B) * 0.5f);
         }
+        // wood in his arms: the key that lets go of it, while he stands at a fire, and for the first seconds after a take
+        void Carried(HudState s)
+        {
+            int n = fire.Hands.Count;
+            if (n > carried) carriedT = Time.time + 4f;
+            carried = n;
+            if (n == 0) return;
+            bool atFire = fire.LastFire != null;
+            if (!atFire && Time.time > carriedT) return;
+            Say(s, "Q", atFire ? n > 1 ? "lay on the fire, hold for all" : "lay on the fire" : n > 1 ? "set down, hold for all" : "set down");
+            if (atFire) s.PromptAt = OnScreen(fire.LastFire.At + Vector3.up * 0.1f);
+        }
+        int carried;
+        float carriedT;
         static void Say(HudState s, string key, string word, float hold = HudState.None)
         {
             s.PromptKey = key;
@@ -267,11 +339,22 @@ namespace GE.Survival.Hud
             var s = hud.State;
             string m = fire ? fire.SayNow : "";
             if (m == "" && gun && gun.Ready && gun.isActiveAndEnabled) m = gun.LineNow;
-            if (m == "" && grid) m = grid.BuildLine;
+            // the building keys come with the help (H): only the cost stands here
+            if (m == "" && grid) m = OldHud.Help ? grid.BuildLine : Cost(grid.BuildLine);
             if (m == "" && craft) m = craft.Hint;
-            if (m == "" && patrol && patrol.Armed && patrol.Gun && !patrol.Gun.enabled) m = "the same number key again: hands empty, the rifle out";
-            if (m == "" && fire && fire.Hands.Count > 0) m = "in the arms: " + fire.ArmWords() + (fire.Hands.Count > 1 ? "     Q down, hold Q all" : "     Q down");
+            if (m == "" && OldHud.Help && patrol && patrol.Armed && patrol.Gun && !patrol.Gun.enabled) m = "the same number key again: hands empty, the rifle out";
+            if (m == "" && OldHud.Help && fire && fire.Hands.Count > 0) m = "in the arms: " + fire.ArmWords() + (fire.Hands.Count > 1 ? "     Q down, hold Q all" : "     Q down");
             s.Message = m;
+        }
+        string built, cost = "";
+        // what stands before the first wide gap
+        string Cost(string line)
+        {
+            if (line == built) return cost;
+            built = line;
+            int gap = line.IndexOf("     ", System.StringComparison.Ordinal);
+            cost = gap < 0 ? line : line.Substring(0, gap);
+            return cost;
         }
 
         // ---- LoopInventory's gates ask for these ----

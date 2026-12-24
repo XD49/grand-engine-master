@@ -57,6 +57,12 @@ namespace GE.Survival.Hud
         public string PromptKey, PromptWord;
         /// <summary>How much of a held key is done, 0 to 1; under 0: a tap</summary>
         public float PromptHold = None;
+        /// <summary>The thing it is about, on the screen, px from the bottom left; not given: the look's own place</summary>
+        public Vector2? PromptAt;
+
+        // ---- the words of a fire he looks at, and where they start on the screen, px from the bottom left ----
+        public string FireWords;
+        public Vector2? FireWordsAt;
 
         // ---- the one line of words ----
         public string Message;
@@ -82,8 +88,8 @@ namespace GE.Survival.Hud
             Felt = null;
             Tired = null;
             Signs.Clear();
-            ClimbAt = null;
-            Gun = PromptKey = PromptWord = Message = null;
+            ClimbAt = PromptAt = FireWordsAt = null;
+            Gun = PromptKey = PromptWord = Message = FireWords = null;
             Rounds = Magazine = Spare = Injectors = -1;
         }
     }

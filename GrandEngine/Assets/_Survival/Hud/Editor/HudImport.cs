@@ -170,12 +170,13 @@ namespace GE.Survival.Hud.EditorTools
 
             string on = HudParts.LifePlate;
             yield return P(on, "life block metal", L, L, plate, inside: V(0f, 3f, 5f, 0f));
-            yield return P(HudParts.LifeGlass, "life glass", L, L, well, parent: on);
-            // the layers of the liquids are drawn part full, so the glass says how long they get
+            // the layers of the liquids are drawn part full, so the glass says how long they get. The glass lies over them, the frost over the glass
             yield return P(HudParts.LifeRed, "life glass", L, L, C(158, 38, 32), warn: C(236, 60, 46), inside: V(0f, 3f, 0f, 2f), parent: on);
-            yield return P(HudParts.Plus, "healing sign, lit", L, L, C(236, 196, 120), 26, dark, parent: on);
-            yield return P(HudParts.WarmGlass, "warmth glass", L, L, well, parent: on);
+            yield return P(HudParts.LifeGlass, "life glass", L, L, well, parent: on);
+            yield return P(HudParts.LifeFrost, "life glass", L, L, C(196, 224, 240, 0.4f), parent: on);
+            yield return P(HudParts.Plus, "healing sign, lit", L, L, ink, warn: dark, inside: V(6f, 6f, 6f, 6f), parent: on);
             yield return P(HudParts.Warm, "warmth glass", L, L, amber, warn: C(222, 190, 150), inside: V(0f, 3f, 0f, 2f), parent: on);
+            yield return P(HudParts.WarmGlass, "warmth glass", L, L, well, parent: on);
             yield return P(HudParts.Frost, "warmth glass", L, L, C(196, 224, 240, 0.4f), parent: on);
             yield return P(HudParts.Flame, "warming sign, lit", L, L, amber, warn: dark, picture: "glyph_flame", parent: on);
 
@@ -184,6 +185,9 @@ namespace GE.Survival.Hud.EditorTools
             yield return P(HudParts.InjectorFeet, "injector feet", H, L, well, parent: on);
             // the names stand where the rifle's picture was, 24 px less wide: PISTOL ran into a spare count of two figures
             yield return P(HudParts.GunName, "rifle picture", H, L, pale, 24, inside: V(0f, 0f, 24f, 0f), parent: on);
+            // 118 x 35 at 1644, 1020; and the sign of the magazines he has
+            yield return P(HudParts.GunPicture, "", H, L, ink, at: new Rect(18f, 15f, 118f, 35f), parent: on);
+            yield return P(HudParts.GunMark, "", H, L, ink, at: new Rect(110f, 40f, 15f, 16f), parent: on);
             yield return P(HudParts.GunSpare, "spare magazine number", H, L, ink, 20, align: TextAnchor.MiddleRight, parent: on);
             yield return P(HudParts.GunRounds, "rounds number 32", H, L, ink, 48, red, TextAnchor.MiddleRight, parent: on);
             yield return P(HudParts.GunReload, "gun block metal", H, L, amber, inside: V(13f, 70f, 12f, 4f), parent: on);
@@ -191,7 +195,7 @@ namespace GE.Survival.Hud.EditorTools
             // to put it in the gun block: parent 'gun plate', with 'ShowsIt', and read the positions again
             on = HudParts.InjectorPlate;
             yield return P(on, "injector tile metal", H, L, plate, inside: V(3f, 3f, 0f, 6f));
-            yield return P(HudParts.Injector, "injector picture, ready", H, L, ink, warn: C(110, 116, 124), picture: "glyph_injector", parent: on);
+            yield return P(HudParts.Injector, "injector picture, ready", H, L, ink, warn: C(110, 116, 124), picture: "glyph_injector", inside: V(0f, 0f, 2f, 5f), parent: on);
             yield return P(HudParts.InjectorCount, "injector count", H, L, ink, 20, align: TextAnchor.MiddleRight, parent: on);
             yield return P(HudParts.InjectorClockPlate, "injector clock metal", H, L, well, inside: V(2f, 3f, 0f, 14f), parent: on);
             yield return P(HudParts.InjectorClock, "injector clock number", H, L, ink, 20, parent: on);
@@ -199,8 +203,8 @@ namespace GE.Survival.Hud.EditorTools
             // option B, the glass by his hands
             on = HudParts.ClimbPlate;
             yield return P(on, "stamina hand metal", M, M, plate, inside: V(2f, -2f, 4f, 2f));
-            yield return P(HudParts.ClimbGlass, "stamina hand glass", M, M, well, parent: on);
             yield return P(HudParts.ClimbFill, "stamina hand glass", M, M, ink, warn: red, inside: V(2f, 0f, 2f, 0f), parent: on);
+            yield return P(HudParts.ClimbGlass, "stamina hand glass", M, M, well, parent: on);
             // out of breath: here it is back
             yield return P(HudParts.ClimbMark, "stamina hand glass", M, M, ink, inside: V(-3f, 0f, -3f, 135f), parent: on);
 
@@ -210,6 +214,11 @@ namespace GE.Survival.Hud.EditorTools
             yield return P(HudParts.PromptWord, "prompt word", M, M, ink, 24, align: TextAnchor.MiddleLeft, parent: on);
             yield return P(HudParts.PromptHoldPlate, "hold bar metal", M, M, well, inside: V(3f, 2f, 5f, 6f), parent: on);
             yield return P(HudParts.PromptHold, "hold bar metal", M, M, amber, inside: V(9f, 7f, 11f, 11f), parent: on);
+
+            // UI-COAL-1, 2_coal_second_dusk_1080p.png: 189 x 37 at 1113, 554; the letters 22 px
+            on = HudParts.FirePlate;
+            yield return P(on, "", M, M, plate, at: new Rect(1113f, 554f, 189f, 37f));
+            yield return P(HudParts.FireWords, "", M, M, ink, 22, align: TextAnchor.MiddleLeft, at: new Rect(19f, 2f, 151f, 32f), parent: on);
 
             yield return P(HudParts.Aim, "aim cross", M, M, C(236, 240, 244, 0.9f));
             yield return P(HudParts.Message, "", M, L, ink, 24, amber, at: new Rect(588f, 944.5f, 744f, 40f));
