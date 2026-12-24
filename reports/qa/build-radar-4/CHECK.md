@@ -1,3 +1,24 @@
+# Check: BUILD-RADAR-4 v2 (second look)
+
+**PASS WITH NOTES.** All points of the first look are repaired. Note 1 is one more line for the coder.
+
+Checked at `d2e0606d9` on main, against `origin/survival/sleeper-1` (`e8fe272f2`). Newest park note: add 192. Nothing was run in Unity.
+
+1. **With a log in his arms he would still walk under the map.** The page warns that `LoopHaul` and the map must not switch `WalkerInput` back on for each other. That is not the whole clash. While he hauls, `WalkerInput` is already off, and `LoopHaul.Keys` moves him and turns the view itself every frame (`Loop/LoopHaul.cs:145`, `:150` to `:166`). So `LoopHaul` must also stop its own keys while the map is up. The page's checks do not try this case.
+2. **For the Lead: the open fire on a windy night is a point for the director.** The page and picture 10 now show it: in 6 m/s of open wind neither fire has amber. The UI Designer's pick is to keep it so. He approved heat 1, but his pictures showed both fires glowing at night.
+
+**Holds up:**
+- **The hit:** `SwarmLife.Bites` and `SwarmBreaker.PlayerHits` count every bite and every charger hit. Health is not watched, so cold cannot knock the map away. His own blast is marked (mine).
+- **The fire:** I ran the page's script. It gives 7.9 to 8.8 m at night in shelter, 9.9 m by day and nothing in the open, for the 12 kW fire. My own count was 8.2, 9.9 and nothing. The 40 kW wreck also has nothing in the open.
+- The 89% shelter is on the page as the crash hull's value.
+- `LoopHaul.cs:144` does what the page says: input off, mouse locked again in the same frame.
+- The F3 key is named. Pictures 8 and 9 say on the still that unwalked ground stays dark.
+- The approved pictures 2 to 5 are not touched.
+
+**Not proved:** the camp's wind rule was read and worked out, not watched running.
+
+## Older check
+
 # Check: BUILD-RADAR-4, the build page of the full map
 
 **SEND BACK.** The locked look is kept, but two code facts would build the wrong thing: a bite would not knock the map away, and the fire widths at night leave out the camp's wind rule.
