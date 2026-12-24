@@ -11,6 +11,10 @@ def man(ps, k, x, y, D):
     yaw, hx, hy, _ = YAW[ps]; X = Matrix.Translation((x, y, top(x, y))) @ Matrix.Rotation(math.atan2(D.x, -D.y)-yaw, 4, "Z") @ Matrix.Translation((-hx, -hy, 0))
     for s in W[ps, k]: o = s.copy(); sc.collection.objects.link(o); OBJ.append(o); o.matrix_world = X
 R(1920, 1080); D = V((*WAY, 0)).normalized(); x, y = AT0
+if "mantle" in AD[1:]:                                               # the approved one alone: the play camera, then the same camera with him turned to it
+    for t, turn in (("play", -1), ("play_turned", 1)):
+        p = field("A", "Slumped"); mx, my = x+D.x*10, y+D.y*10; mz = top(mx, my); man("idle", 2, mx, my, D*turn); bpy.context.view_layer.update(); air("game"); sync(); aim_(V((mx, my, mz)), p); shoot(f"{AD[0]}/mantle_{t}.png")
+    sys.exit()
 for ps in ("idle", "run"):
     for k in range(4):
         p = field("A", "Slumped"); mx, my = x+D.x*10, y+D.y*10; mz = top(mx, my); man(ps, k, mx, my, -D); bpy.context.view_layer.update(); air("game"); sync(); aim_(V((mx, my, mz)), p); shoot(f"{AD[0]}/fog_{ps}_{k}.png")

@@ -1,6 +1,36 @@
 # ART-CLOTH-1: the cloth on the dead, and the clothes made from it
 
-Blender, not the game. Three directions for each half. Nothing here is final.
+**APPROVED by the director with one fix.** His picks: the dead = **A**, the blanket over him. The clothes = **2 Mantle**, trousers included at the same cost. His feet stay bare until he finds boots. Ochre always means cloth; the real blanket is grey and never lies on a body.
+
+## The fix: the Mantle's face cloth
+
+His note: "please make cloth that cover the mouth not have any hole.. now it is like the mouth or chin is showing"
+
+![front](mantle_front.jpg)
+
+![play camera](mantle_play.jpg)
+
+Still weak:
+- The strip round his eyes is open, and the grey there is the test body. What his eyes look like is still an open question.
+- A few ragged bits of the hood stick through the cape at his right shoulder.
+- From the play camera he is seen from behind. The face shows only when he turns to the camera, so that is cut in beside it.
+- I looked at standing, aiming and running. Climbing, crouching and swinging were not looked at. Nothing was tried in the game.
+
+What was wrong: his nose tip came through the cloth, and a dark sewn patch sat on the chin and looked like a mouth.
+
+What I changed on 2:
+1. The face cloth is one closed piece now. It goes from the neck, over chin, mouth and nose, to under the eyes.
+2. It is the ochre cloth now. It was dark grey wool, which read as a hole.
+3. The hood is turned so that no patch sits on the chin.
+4. The cape stands a little wider, because the grey sleeve came through it at the left shoulder.
+5. The foot rags are gone, as he picked.
+6. It has 1 856 triangles without the pack (it had 2 508).
+
+**Everything below is the card as he saw it, with the old Mantle.** The model file has the new one.
+
+---
+
+Three directions for each half. Blender, not the game.
 
 ![sheet](sheet.jpg)
 
@@ -95,4 +125,4 @@ Running, 1 2 3 from the front, then 1 2 3 from behind:
 4. Do they cover his feet? Bare feet are his harsh start on purpose, and only gear takes that away. My rags are **only a look**; they do not help him walk. Rags that change nothing would mislead him. My pick: feet stay bare until he finds boots.
 5. Does ochre always mean cloth, with the real blanket grey and kept off the bodies? My pick: yes.
 
-Files: `ArtSource/Props/MadeClothes/v01/` (`made_clothes.py`, `dead_cloth.py`, `paint_wear.py`, `paint_cloth.py`, `render_dead.py`, `render_wear.py`, `render_extra.py`, `sheet_cloth.py`), numbers in `numbers.json`.
+Files: `ArtSource/Props/MadeClothes/v01/` (`made_clothes.py`, `dead_cloth.py`, `paint_wear.py`, `paint_cloth.py`, `render_dead.py`, `render_wear.py`, `render_extra.py`, `render_face.py`, `sheet_cloth.py`), numbers in `numbers.json`.

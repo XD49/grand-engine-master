@@ -81,9 +81,12 @@ class Shell:
         s.t = BVHTree.FromPolygons(v, f)
     def r(s, c, a, off, lo=.03, far=.6):
         d = V((cos(a), sin(a), 0)); h = s.t.ray_cast(V(c)+d*far, -d, far)[0]; return max(lo, (h-V(c)).dot(d) if h else lo)+off
-def headwrap(sh, s, zs, off, c=(0, -.05), n=12, rows=O_PLAIN, u0=0., seed=1, smooth=1, skip=None, top=None):
+def wide(sh, c, a, off, lo=.03, far=.6, da=.26, dz=.028):
+    """the farthest of a small patch of rays: nothing narrow, like a nose, can stand through between two columns"""
+    return max(sh.r((c[0], c[1], c[2]+z), a+x, 0, lo, far) for x in (-da, -da/2, 0, da/2, da) for z in (-dz, 0, dz))+off
+def headwrap(sh, s, zs, off, c=(0, -.05), n=12, rows=O_PLAIN, u0=0., seed=1, smooth=1, skip=None, top=None, ray=None):
     R = []; rd = random.Random(seed)
-    for z in zs: q = [sh.r((c[0], c[1], z), 2*pi*(j+.5)/n, off, .05) for j in range(n)]; [q.__setitem__(slice(None), [max(q[j], (q[j-1]+q[(j+1) % n])/2) for j in range(n)]) for _ in range(smooth)]; R.append([(c[0]+(x+rd.uniform(0, .006))*cos(2*pi*(j+.5)/n), c[1]+(x+rd.uniform(0, .006))*sin(2*pi*(j+.5)/n), z+.010*sin(j*1.1+z*40)) for j, x in enumerate(q)])
+    for z in zs: q = [ray(sh, (c[0], c[1], z), 2*pi*(j+.5)/n, off, .05) if ray else sh.r((c[0], c[1], z), 2*pi*(j+.5)/n, off, .05) for j in range(n)]; [q.__setitem__(slice(None), [max(q[j], (q[j-1]+q[(j+1) % n])/2) for j in range(n)]) for _ in range(smooth)]; R.append([(c[0]+(x+rd.uniform(0, .006))*cos(2*pi*(j+.5)/n), c[1]+(x+rd.uniform(0, .006))*sin(2*pi*(j+.5)/n), z+.010*sin(j*1.1+z*40)) for j, x in enumerate(q)])
     if top: R.append([(c[0], c[1], top)]*n)
     s.loft(R[::-1] if zs[0] < zs[-1] else R, rows, u0, skip=skip); return R
 # ---- the player
@@ -174,7 +177,8 @@ def straps(obs):
     return build(s, TI, True)
 def clothes(k):
     pose(None); parts = coat({0: .80, 1: .74, 2: .60, 3: .86}[k], 1.0)+(rope() if k != 3 else [])
-    if k: parts += legs(k > 1)+feet()
+    if k: parts += legs(k > 1)+(feet() if k != 2 else [])          # 2 is the approved one: his feet stay bare until he finds boots
+   
     if k == 1:
         s = G("Bound", "Ochre"); s2 = G("BoundLegs", "Ochre", "legs")
         for q in (-1, 1):
@@ -189,17 +193,18 @@ def clothes(k):
         s = G("FaceWrap", "Ochre", "head"); headwrap(hs, s, (1.500, 1.545, 1.60, 1.656, 1.700, 1.735, 1.772, 1.792), .015, seed=1, rows=O_PLAIN, top=1.815, skip=lambda i, j: i == 4 and abs((2*pi*(j+1)/12) % (2*pi)-1.5*pi) < .9); s.wind((0, -.062, 1.545), (0, -.075, 1.640), .108, .108, 2.0, .062, O_S2, 12, seed=4); s.wind((0, -.060, 1.725), (0, -.066, 1.760), .112, .104, 1.6, .055, O_S1, 12, seed=6)
         P = [(.085, .035, 1.53), (.100, .075, 1.47), (.118, .110, 1.40), (.120, .150, 1.33)]; s.strip(P, .085, [(0, 1, .3)]*4, O_S2, .2); O.append(build(s, TT))
     if k == 2:
-        s = G("FaceCloth", "Wool", "head"); headwrap(hs, s, (1.50, 1.55, 1.60, 1.645, 1.688), .014, rows=(20, 62), seed=3); O.append(build(s, TT))
+        # the face cloth: one closed piece from the collar to under the eyes, over the nose
+        s = G("FaceCloth", "Ochre", "head"); headwrap(hs, s, (1.535, 1.57, 1.605, 1.645, 1.680, 1.716), .010, n=16, rows=(174, 236), u0=.95, seed=3, smooth=0, ray=lambda q, c, a, off, lo: q.r(c, a, .007, lo) if c[2] > 1.70 else wide(q, c, a, off, lo)); O.append(build(s, TT))
         s = G("Hood", "Ochre", "head"); n = 14; op = lambda i, j: abs((2*pi*(j+1)/n) % (2*pi)-1.5*pi) < .70 and 3 <= i <= 4
         zs = (1.835, 1.815, 1.760, 1.690, 1.620, 1.560, 1.500); R = []
         for z, off in zip(zs, (0, .012, .030, .042, .044, .048, .060)):
             R.append([(lambda a, x: (x*cos(a), -.045+x*sin(a), z+(.012 if sin(a) < -.5 else 0)))(2*pi*(j+.5)/n, (hs.r((0, -.045, min(z, 1.78)), 2*pi*(j+.5)/n, off, .06) if i else .058)) for j in range(n)]) if (i := len(R)) or True else 0
-        s.loft([[(0, -.04, 1.842)]*n]+R, O_PLAIN, .2, skip=op); O.append(build(s, TT))
+        s.loft([[(0, -.04, 1.842)]*n]+R, O_PLAIN, .35, skip=op); O.append(build(s, TT))
         pose("idle"); sh = Shell([o for o in O if not o.name.startswith(("Hood", "Face", "Rope"))]+[Z["Body_Torso"]]); c = SK[mx+"Spine2"] @ V((0, -.010, 1.40)); F = SK[mx+"Spine2"].to_3x3() @ V((0, -1, 0)); f0 = math.atan2(F.y, F.x); n = 18; m = 9; Q = [[0]*n for _ in range(m)]; s = G("Mantle", "Ochre", "cape")
         for j in range(n):
             a = 2*pi*(j+.5)/n; fr = cos(a); low = 1.10+.10*max(0, fr)**2-.04*max(0, -fr); r0 = .085
             for i in range(m):
-                z = 1.555+(low-1.555)*(i/(m-1)); h = sh.r((c.x, c.y, z), a+f0, .020, .05, .42); r1 = max(r0+.004, min(h, r0+(.115 if i < 4 else .040))); Q[i][j] = [r1, z]; r0 = r1
+                z = 1.555+(low-1.555)*(i/(m-1)); h = wide(sh, (c.x, c.y, z), a+f0, .020, .05, .42, .17, .03); r1 = max(r0+.004, min(h, r0+(.115 if i < 4 else .040))); Q[i][j] = [r1, z]; r0 = r1
         for i in range(m):
             for _ in range(2): q = [x[0] for x in Q[i]]; [Q[i][j].__setitem__(0, max(q[j], (q[j-1]+q[(j+1) % n])/2)) for j in range(n)]
         s.loft([[(c.x+(x+(.012 if j % 2 else -.006)*i/m*1.6)*cos(2*pi*(j+.5)/n+f0), c.y+(x+(.012 if j % 2 else -.006)*i/m*1.6)*sin(2*pi*(j+.5)/n+f0), z+(.015*sin(j*2.1) if i == m-1 else 0)) for j, (x, z) in enumerate(q)] for i, q in enumerate(Q)], O_BIG, .0, vs=[4, 14, 26, 40, 54, 68, 82, 96, 111]); O.append(build(s, TI, True))
@@ -208,7 +213,7 @@ def clothes(k):
         s = G("Cap", "Wool", "head"); headwrap(hs, s, (1.700, 1.735, 1.772, 1.792), .016, rows=(16, 60), seed=5, top=1.818); headwrap(hs, s, (1.690, 1.735), .028, rows=W_FLEECE, seed=6); O.append(build(s, TT))
     p = pack([o for o in O if not o.name.startswith(("Rope", "Face", "Hood", "Neck", "Cap"))]); st_ = straps([o for o in O if not o.name.startswith(("Rope", "Face", "Hood", "Neck", "Cap"))]); O += [st_, p]; D[k] = O; [setattr(o, "name", f"W{k}_{o.name.split('.')[0]}") for o in O]
 for k in range(4): clothes(k)
-HIDE = {0: ("Torso", "Hips", "UpperArm", "ForeArm"), 1: ("Torso", "Hips", "UpperArm", "ForeArm", "UpperLeg", "LowerLeg", "Foot")}; hidden = lambda k, n: any(h in n for h in HIDE[min(k, 1)])
+HIDE = {0: ("Torso", "Hips", "UpperArm", "ForeArm"), 1: ("Torso", "Hips", "UpperArm", "ForeArm", "UpperLeg", "LowerLeg", "Foot")}; HIDE[2] = HIDE[1][:-1]; HIDE[3] = HIDE[1]; hidden = lambda k, n: any(h in n for h in HIDE[k])
 def show(k): [setattr(o, "hide_render", hidden(k, n)) for n, o in Z.items()]; [setattr(o, "hide_render", q != k) for q in D for o in D[q]]
 PACK.hide_render = True; tris = {k: {o.name[3:]: sum(len(p.vertices)-2 for p in o.data.polygons) for o in D[k]} for k in D}; json.dump(tris, open(HM+"/stats.json", "w"), indent=1); print("TRIS", {k: sum(v for n, v in t.items() if n != "Pack") for k, t in tris.items()})
 if __name__ == "__main__":
