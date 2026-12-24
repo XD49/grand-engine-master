@@ -1,6 +1,6 @@
 # SYS-COAL-2: coal is a better fuel, and that is it
 
-Systems, 24 Dec 2026, version 5. **New: section 5a, the exact count for the coder (FIRE-STATUS-1).** The Lead settled the wind on 24 Dec: one input for tonight's wind, and it is the wind as it is now until a forecast exists. A crate is 100 minutes, not 90, because some wind always gets into a hut. **Approved by the director on 24 Dec: a crate lasts three nights, and the pickaxe needs one part from a machine.** It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
+Systems, 24 Dec 2026, version 6. **New: section 5a, the exact count for the coder (FIRE-STATUS-1). Version 6 corrects its wind rule: version 5 could call a sheltered fire dead too early.** The Lead settled the wind on 24 Dec: one input for tonight's wind, and it is the wind as it is now until a forecast exists. A crate is 100 minutes, not 90, because some wind always gets into a hut. **Approved by the director on 24 Dec: a crate lasts three nights, and the pickaxe needs one part from a machine.** It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
 
 **Decided, 24 Dec:** a log burns 7 minutes, so he feeds a wood fire once in the night. Coal is only a better fuel: it burns longer and gives more heat. The end of feeding the fire every night is progress.
 
@@ -147,7 +147,7 @@ Read in `WoodFire.cs`, `WoodFireAway.cs` and `WindShelter.cs` at `survival/one-1
 **The weak points of this first:**
 
 1. **A log burns about 50 minutes in the code I read.** The approved 7 minutes are not in it. Until they are, one log "Lasts the night" always, and the words cannot be tested with logs. Test with thin pieces.
-2. **The game already counts when a fire dies, but without the wind.** `SetDeath` in `WoodFireAway.cs` does it for a fire far from him. The rule that wind eats the wood came later, and is missing there. So a fire he leaves burns longer than one he sits beside. Repair it in the same step.
+2. **The game already counts when a fire dies, but without the wind.** `SetDeath` in `WoodFireAway.cs` does it for a fire far from him. The rule that wind eats the wood came later, and is missing there. So a fire he leaves burns longer than one he sits beside. **It is also wrong the other way:** it blows flames out by the open wind, as if there were no walls. At 6 m/s a flame there needs 1.9 times the heat. Repair both in the same step.
 3. **That count waits for the last glow, not the last flame.** A single piece can glow about as long as it flamed. The words must go by the flame.
 4. **The game's wind also feeds a big fire,** and burns it faster still: up to 7% in a good hut at midnight, 34% behind bad walls. My tables leave this out. The code's own number is the right one.
 
@@ -156,17 +156,25 @@ Read in `WoodFire.cs`, `WoodFireAway.cs` and `WindShelter.cs` at `survival/one-1
 1. **One input:** `TonightWind(t)`, the open wind in m/s at time t. For now it gives the mean wind of the last 60 seconds for every t. A forecast replaces only this function.
 2. **The wind at each piece:** `TonightWind(t) x (1 - ShelterAt(piece))`, with the walls as they stand now.
 3. **What is counted:** each part of the fire that flames or glows. Also a cold part that will catch: `CanCatch` is true, and it is drier than `smotherWet`. Count that one as burning from now. Not the pile beside the fire, and not wood in his hands.
-4. **Move the pile on in steps of 2 seconds,** with `Run` and `SegStep` as they are, but with this burning speed:
+4. **Move the pile on in steps of 2 seconds,** with `Run` and `SegStep`, **but not as they are. Four changes.** Here w is the wind at the piece from step 2.
 
-   `alone x (1 + windFeed x min(1, w / 8) x fed) x (1 + windEatPerMs x min(w, 12))`
+   | What | In `SegStep` today | It must be, as in the live fire |
+   |---|---|---|
+   | **Speed and heat** (`Rate`) | Frozen | Flame: `alone x (1 + windFeed x min(1, w / 8) x fed)`. Glow: `1 + emberFan x min(1, w / 8)` |
+   | **Wood eaten by wind** | Missing | `1 + windEatPerMs x min(w, 12)`. **Multiply `bs` with it, never `Rate`** |
+   | **Heat a flame needs** (`need`) | `x (1 + windKeep x WindNow)` | `x (1 + windKeep x w)`. When the fire has 1 kW or more: no wind at all, to stay a flame. A glow that turns back to a flame always uses w |
+   | **Cooling of a glow** (`cool`) | `WindNow` | w |
 
-   Here w is the wind at the piece from step 2. `alone` and `fed` are the live fire's own terms. The last bracket is the part that `SegStep` lacks today.
+   - **Why `bs`:** `SegKw` makes heat from `Rate`. If the eaten wood goes into `Rate`, wind makes the fire hotter.
+   - `alone` and `fed` are the live fire's own terms, from the heat of the other pieces (`qo`).
+   - "1 kW or more" is the sum of the fire at that step, so a fire that burns down can be blown out at its end. The live fire has the same rule (`InBigFire`).
+   - `Run` moves only parts that were hot at the start. So a cold part from step 3 must be set to burning and added to that list.
 5. **Stop** when no part flames any more, or at 15 seconds past 07:00 (see "Against flicker").
 6. **The answer:** a part still flames at 07:00: "Lasts the night". If not: "Will not last the night".
 
 **Check the pile by hand with this.** One part that flames to its end, with M kg left of M0:
 
-`seconds left = life x (sqrt(M / M0) - sqrt(emberShare)) x fuelLastsMul / (burnSpeed x speed from step 4)`
+`seconds left = life x (sqrt(M / M0) - sqrt(emberShare)) x fuelLastsMul / (burnSpeed x Rate x wood eaten by wind)`
 
 **The time to 07:00:** 50 real seconds for a night hour, 100 for a day hour. From 19:00 that is 600 seconds.
 
@@ -187,6 +195,10 @@ Read in `WoodFire.cs`, `WoodFireAway.cs` and `WindShelter.cs` at `survival/one-1
 | 12:00 | 20 min | 1.2 m/s | 85% | 1148 s | 1300 s | Will not last the night |
 
 - **Row 2 to row 3 is the wall opened.** It must change within a second, and back again.
+- **These rows do not test the wind rule for flames. These three do:**
+  - **Full walls.** The same pile with walls that keep out 100%, once at 0 and once at 6 m/s open wind. The count must give the same seconds.
+  - **No extra heat.** The same pile with `windEatPerMs` at 0 and at its set value, w at 6. The kW at the first step must be the same. Only the wood goes faster.
+  - **Against the game, in strong wind.** A fire of more than 1 kW, walls that keep out 85%, 6 m/s, left alone. The last flame must go out within 10% of the time that the count gave.
 - **One more test, against the game itself:** still air, a fire that says "Lasts the night" by 30 seconds or more, left alone. A flame must be there at 07:00.
 - **And one for the far fire:** the same fire, watched and left, must die at the same time, within 10%.
 
