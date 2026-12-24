@@ -8,7 +8,7 @@ Branch `coder4/walls-cw-1`. All gates ran on a local test merge with `survival/s
 2. **Above the box he gets little shelter.** With the wind blowing up the slope, a wall helps him for 1 m. On 20 degrees there is nothing from 2 m on.
 3. **He cannot walk across a box that has steps.** With W only he stopped 0.9 m short on 10 degrees (steps of 0.40 m) and 1.9 m short on 20 degrees (0.44 m). Jumping was not tried.
 4. **On 20 degrees the uphill box is worse than the downhill one.** It is not level: one step of 1.41 m, and he gets no farther than the first floor.
-5. **I changed one check after it failed.** It asked for 0.05 more shelter out to 3 m below the box. The bare slope already stops 80 to 90 % there, so it could not be met. The checks now are: walls never make it worse in any wind, feet add something below the box, and a quarter more 1 m behind the wall in the other two winds.
+5. **I changed one check after it failed.** It asked for 0.05 more shelter out to 3 m below the box. The bare slope already stops 78 to 96 % there, so it could not be met. The checks now are: walls never make it worse in any wind, feet add something below the box, and a quarter more 1 m behind the wall in the other two winds.
    For the wind below the box the feet check now passes on any gain over 0.005, so read the wind table there, not "passed".
 6. **Walls are not saved.** There is no saving code for walls, floors, stairs or the grid. A loaded game has none of them.
 7. **At the crash itself space is tight.** A 5 x 5 box fits at 17, 26 and 26 of 50 places on seeds 1, 2 and 3.
