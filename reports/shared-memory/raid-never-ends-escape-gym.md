@@ -14,3 +14,7 @@ metadata:
 **How to apply:** do not add a "raid won" end. Waves must keep coming until escape (how fast is his number). The gym must use the same code and the same settings as the combined world, so tuning is numbers only. Lead's proposal 25 Dec is in the park note; wait for his yes before ordering. See [[bots-check-bugs-only]], [[lab-gym-game-workflow]], [[the-watcher-idea]].
 
 **25 Dec later:** director and Lead agree the gym WAITS until the combined world is finished and he has played it. Do not order it before. Under "raid never ends", the wave pace after wave 9 is also left for the gym; no code change to the raid end now.
+
+**25 Dec, director, the raid curve (direction, to tune in the gym):** "I think I want the raid to always have the same curve.... so the longer we stay the same monster we see... however first tier is quite fast... but the later tier might need us to stay very long so we encounter harder enemey".
+**Lead's reading (told to him, not yet confirmed):** ONE raid curve for the whole game: the same order of machines by time stayed, every raid. Tier 1's thaw is short, so he leaves early on the curve and sees only the first machines. Later tiers need a longer stay (longer thaw), so he climbs further up the same curve and meets the harder machines. Difficulty per tier = how long he must stay, not a different raid.
+**Lead's cons, told to him:** every raid opens the same way (early minutes may get dull by tier 5+); staying long on purpose must never be the best way to farm drops. Numbers are his, in the gym, after the combined world.
