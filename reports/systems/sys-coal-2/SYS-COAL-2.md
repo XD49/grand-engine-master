@@ -1,6 +1,6 @@
 # SYS-COAL-2: coal is a better fuel, and that is it
 
-Systems, 24 Dec 2026, version 3. New: section 5, how the fire counts whether it lasts the night. A crate is 100 minutes, not 90, because some wind always gets into a hut. **Approved by the director on 24 Dec: a crate lasts three nights, and the pickaxe needs one part from a machine.** It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
+Systems, 24 Dec 2026, version 4. Section 5 now follows the newest decision: the fire counts the wind as it is now, and tonight's weather waits for the sleeper verdict. A crate is 100 minutes, not 90, because some wind always gets into a hut. **Approved by the director on 24 Dec: a crate lasts three nights, and the pickaxe needs one part from a machine.** It replaces SYS-COAL-1. Counted from the game's own cold rules. Not run in Unity, not played.
 
 **Decided, 24 Dec:** a log burns 7 minutes, so he feeds a wood fire once in the night. Coal is only a better fuel: it burns longer and gives more heat. The end of feeding the fire every night is progress.
 
@@ -88,26 +88,46 @@ So the feeding does not leave the game. It moves out to where he goes next.
 
 ## 5. How the fire counts whether it lasts the night
 
-**Decided by the director, as the Lead reported it:** the words show when he looks at the fire from close by. Feeding stays by hand. The answer can change when something around the fire changes. And he must be able to plan for a blizzard tonight.
+**Decided by the director:** the words show when he looks at the fire from close by. Feeding stays by hand. The answer changes when something around the fire changes. **Until the sleeper verdict it counts the wind as it is now.** Tonight's weather and a forecast come after the verdict.
 
 **The weak points of this first:**
 
-1. **"Lasts the night" speaks about the fire, not about him.** Behind walls that keep out only a quarter of the wind, he dies in a blizzard before 03:00, beside a wood fire that burns all night.
-2. **It tells him tonight's weather for nothing.** Whoever looks at the fire at noon learns that the night will be bad. A later forecast tool must then give more than that.
+1. **Counting only the wind of now, it says yes too easily.** The wind rises at midnight, so near the limit "Lasts the night" is wrong. The table below shows by how much.
+2. **"Lasts the night" speaks about the fire, not about him.** Behind bad walls he can freeze beside a burning fire.
 3. **Two answers are not enough for wood.** Two logs burn about 6 minutes in a good hut, and the night is 10. So a wood fire would say "Will not last the night" every evening.
 
-**What the count takes:**
+**What the count takes now:**
 
 | | What exactly |
 |---|---|
 | **The fuel on the fire** | How long the pieces that burn now, or that will catch, still last. Not the pile beside it |
-| **The wind that reaches the fire** | Through the walls and the roof as they stand now |
-| **Tonight's wind, hour by hour** | From now to 07:00. Not only the wind of this moment |
-| **The time** | By day it counts the rest of the day too |
+| **The wind that reaches the fire** | The wind of now, through the walls and the roof as they stand now |
+| **The time** | From now to 07:00. By day it counts the rest of the day too |
 
-**When it counts again:** fuel laid on or taken off, a wall, door or roof opened, closed or broken, and when the weather to come changes. Nothing else moves it, so it does not flicker with every gust.
+**When it counts again:** fuel laid on or taken off, a wall, door or roof opened, closed or broken, and when the wind changes. It takes the mean wind of the last minute, so it does not flicker with every gust.
 
-**What tonight's weather does.** Fuel the fire needs at dusk to reach the morning, in minutes of still air:
+**One evening as an example.** Coal with 12 minutes left at dusk:
+
+| What happens | What the fire says |
+|---|---|
+| A wall stands open, the walls keep out 25% | Will not last the night |
+| He closes it, to 85% | Lasts the night |
+| Or he adds coal | Lasts the night |
+| A machine breaks the wall again | Will not last the night |
+
+**For the Lead: what does "the wind as it is now" mean?** Fuel the fire needs at dusk on an ordinary night, in minutes of still air:
+
+| Walls keep out | By the wind of the moment | By the ordinary night's known wind | If he has just enough by the first, the fire goes out at |
+|---|---|---|---|
+| 85%, no gap | 10.4 | 11.2 | 06:07 |
+| 76%, as the crashed hull | 10.7 | 12.0 | 05:40 |
+| 59%, a small gap | 11.2 | 13.4 | 05:02 |
+| 25%, bad walls | 12.2 | 16.1 | 04:17 |
+
+- **My pick: the wind of the moment.** It is what the director said, and it is the simplest to build. In a good hut it misses by less than an hour of game time.
+- **The other choice: the ordinary night's wind.** Then it is right every ordinary night. But it already looks ahead, and that was put off.
+
+**After the verdict: tonight's weather.** This part waits. It is kept here so that it need not be counted again:
 
 | Walls keep out | Ordinary night | Late blizzard, from 01:00 | Blizzard all night |
 |---|---|---|---|
@@ -116,27 +136,10 @@ So the feeding does not leave the game. It moves out to where he goes next.
 | 59%, a small gap | 13 | 18 | 23 |
 | 25%, bad walls | 16 | 24 | 34 |
 
-- **In a good hut a blizzard costs little.** Behind bad walls it doubles the fuel. So closing the wall is worth more than fuel.
-
-**One evening as an example.** Coal with 17 minutes left at dusk, walls that keep out 59%, a blizzard comes and blows all night:
-
-| What happens | What the fire says |
-|---|---|
-| The same evening before an ordinary night | Lasts the night |
-| A blizzard is coming, the air is still calm | **Will not last the night** (it would go out at 03:38) |
-| He closes the gap, to 85% | Lasts the night |
-| Or he adds coal | Lasts the night |
-| A machine breaks the wall again | Will not last the night |
-
-**When tonight is worse than now, it says the truth about tonight.** It says so while the air is still calm. **My proposal: then a second line gives the reason, "The wind will rise tonight".** It shows only if the same fuel would last an ordinary night. Otherwise he looks for a fault in his hut that is not there.
+- **In a good hut a blizzard costs little.** Behind bad walls it doubles the fuel.
+- By the code, the game can know the coming wind. I only read that.
 
 **My proposal for wood: a third answer, "Lasts the night if you feed it".** It counts the wood that he carries or that lies beside the fire, fed piece by piece. If that is not enough either, it says "Will not last the night". "Lasts the night" alone always means that he may sleep. SYS-FINDS-2 needs this answer too: the thin wood in the small wreck never lasts the night by itself.
-
-**Can the game know the coming wind?** I read the code, I did not run it.
-
-- **In the crash world: yes.** Every night has the same wind there. It rises to 6 m/s at about midnight.
-- **With the changing weather that is written but not used there: also yes.** One seed always gives the same weather (`WeatherSim.cs`). A copy can run ahead to the morning. A coder must confirm that.
-- **Then no answer turns out wrong because of the weather.** That is a must. If it lies once, he stops believing it.
 
 ## 6. What a coder would need
 
@@ -156,4 +159,5 @@ So the feeding does not leave the game. It moves out to where he goes next.
 Decided on 24 Dec: a crate lasts three nights, the pickaxe needs a part from a machine, and the fire says in words if it lasts the night.
 
 1. **May the fire give a third answer, "Lasts the night if you feed it"?** My pick: yes. The other choice is the two answers alone. Then either a wood fire says "Will not last the night" every evening, or "Lasts the night" counts the wood beside it too, and he sleeps while the fire goes out.
-2. **When only tonight's weather is the reason, does the fire say so: "The wind will rise tonight"?** My pick: yes. The other choice is the two answers alone. Then he sees that it will not last, but not why.
+
+The second question, "The wind will rise tonight", is taken back. It is a forecast, and that waits for the verdict.

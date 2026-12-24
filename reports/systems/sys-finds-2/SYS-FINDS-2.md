@@ -1,10 +1,12 @@
 # SYS-FINDS-2: the wood and the gun in the small wreck
 
-Systems, 24 Dec 2026, version 7. **Approved by the director today, as the Lead reported it: 10 pieces of wood in the small wreck, then we play it. And a worn light gun there as the prize of the first trip up, if a coder confirms that gun exists in that world.**
+Systems, 24 Dec 2026, version 8. **Approved by the director today, as the Lead reported it: 10 pieces of wood in the small wreck, then we play it. And a worn light gun there as the prize of the first trip up, if a coder confirms that gun exists in that world.**
 
 Version 6 counts again on version 2 of LD-TRIP-UP-1, with its finer ground. The wrecks stand higher now, and all 40 seeds have one. The fire's words are approved too, so one question is gone. **Counted, not played. Nothing is built.**
 
-Version 7 answers the Checker's notes: a blizzard night (section 2a), the clash with the easy fire (section 3a), and how long one piece burns (section 6).
+**All nights are counted on the new 8 km land. The first sleeper play is on today's land, so these numbers do not hold there.** And the director sent the small wreck back until the whole plane is designed, so the places of the wood can still change.
+
+Version 8: the fire counts the wind as it is now, by the newest decision (section 2). Version 7 answered the Checker's notes: a blizzard night (section 2a), the clash with the easy fire (section 3a), and how long one piece burns (section 6).
 
 ![sheet](SYS-FINDS-2_sheet.png)
 
@@ -60,7 +62,24 @@ On the bed, fed piece by piece. Usual wind side / worst wind side. "Lives" with 
 - **What it counts:** the wood on the fire as it burns now, and then the wood he carries or that lies beside it, fed piece by piece, until 07:00.
 - **It also shows on a cold fireplace,** for a fire lit now. So he can look before he strikes the match.
 
-When it turns from "Will not last the night" to "Lasts the night if you feed it", usual / worst wind side:
+**Which wind it counts.** Until the sleeper verdict it is the wind as it is now. The Checker asked the Lead if that means the wind of the moment, or the ordinary night's known wind. I counted both.
+
+When it turns from "Will not last the night" to "Lasts the night if you feed it", usual / worst wind side.
+
+**By the wind of the moment (my pick):**
+
+| He has | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| 10 pieces | 16:02 / 16:58 | 16:43 / 16:58 | 16:04 / 17:01 |
+| 9 pieces | 16:56 / 17:46 | 16:56 / 17:46 | 16:58 / 17:48 |
+| 8 pieces | 17:50 / 18:33 | 17:50 / 18:35 | 17:52 / 18:37 |
+| 7 pieces | 18:44 / 19:29 | 18:44 / 19:29 | 18:46 / 19:32 |
+
+- **It is wrong about the fire.** The wind rises at midnight, and the fire goes out at about 05:30, or 04:40 to 04:55 on the worst wind side.
+- **But he lives.** If he burns one, two or three pieces first and then obeys the words, he lives on all 40 seeds, with 60 health or more.
+- **If he burns nothing until the words turn,** he dies on two of the 40, seeds 30 and 32, worst side.
+
+**By the ordinary night's known wind:**
 
 | He has | Seed 1 | Seed 2 | Seed 3 |
 |---|---|---|---|
@@ -69,11 +88,16 @@ When it turns from "Will not last the night" to "Lasts the night if you feed it"
 | 8 pieces | 18:38 / 20:41 | 18:40 / 20:48 | 18:42 / 20:59 |
 | 7 pieces | 20:05 / 22:25 | 20:08 / 22:32 | 20:16 / 22:40 |
 
+For both:
+
 - **When he arrives it says "Will not last the night".** He learns it while he still holds the wood. That is the moment that matters.
 - **If he throws on too much at once, it changes back at once.** In the code he can take a burning piece this thin out again (I read that, I did not try it).
+
+The next three points hold for this second table only:
+
 - **If he burns two pieces and lights the rest when the words turn, he lives on seeds 1 to 3.** But on seed 3, worst side, only 11 health are left. On all 40 seeds he dies twice, on seeds 30 and 32, worst side. With one piece first he never dies.
 - **The words speak about the wood, not about him.** After three pieces they can turn too late: on seed 1, worst side, at 22:25, and he is dead at 21:52. That happens on 32 of the 40 seeds. So the shiver and the frost must still tell him when to light.
-- **They are stricter than they must be.** If the fire goes out near dawn he can still live. That happened in 201 of the 449 nights in which the fire went out. I would leave it strict.
+- **Counted this way they are stricter than they must be.** If the fire goes out near dawn he can still live. That happened in 201 of the 449 nights in which the fire went out. I would leave it strict.
 
 **The wreck helps him too: two loose pieces by old ashes, the rest tied under the bed.**
 
@@ -81,11 +105,11 @@ When it turns from "Will not last the night" to "Lasts the night if you feed it"
 - **The second match and the second kindling lie in the bundle.** Without them there is no second fire.
 - **Untied, it must give single pieces.** If the bundle goes on the fire as one thing, it burns as one.
 
-## 2a. If a blizzard comes tonight
+## 2a. Later: if a blizzard comes at night
 
-The fire counts tonight's wind, as the director wants. I took the blizzard of SYS-COAL-2, all night long.
+This waits until after the sleeper verdict, like the forecast. I took the blizzard of SYS-COAL-2, all night long.
 
-- **The words turn much later.** With 8 pieces on seed 1 it is 22:58 / 01:04, not 18:38 / 20:41. So at dusk they say "Will not last the night".
+- **If the words then count tonight's wind, they turn much later.** With 8 pieces on seed 1 it is 22:58 / 01:04, not 18:38 / 20:41. So at dusk they say "Will not last the night".
 - **More wood does not save him.** Two now and the rest at 20:00, with 10 to 20 pieces: he dies on all 40 seeds, while the fire still burns. On seed 1 at 01:23 / 21:04.
 - **So the right answer is to go home, or not to climb that day.** The words can warn him only when he is already there, at the fireplace.
 - **It does not touch the first play.** The crash world has the same ordinary night every time. But if changing weather comes, no blizzard should fall on the first trip up. That is my proposal.
@@ -114,6 +138,7 @@ If he burns everything from his arrival on:
 - **It is the same amount of fire.** Eight thin pieces fed one by one burn 14 minutes in still air. Four logs, two at a time, burn 14 too. That uses the approved 7 minutes for a load of two logs.
 - **He feeds once in the night, not eight times.** Two logs at 20:00, and two more by about 02:30, or 01:45 on the worst wind side. That is the same rule as at home.
 - **He lives on all 40 seeds,** on both wind sides.
+- **Not shown:** that four logs fit under the bed, and that they give the same heat as the thin pieces.
 - **The weak point:** it changes the approved "10 pieces" to 2 pieces and 4 logs. All four logs at once still burn out too early.
 
 ## 4. Open, for the Lead: where do the eight lie?
@@ -178,4 +203,4 @@ The third answer of the fire is asked in SYS-COAL-2, not here.
 
 2. **Four thick logs in the bundle, so that he feeds the fire once in the night?** My pick: yes. Other choice: eight thin pieces, as approved. Then he adds one about every 75 seconds.
 
-Sums: `storm.py` (the blizzard, and the logs), `trip.py` (every way of burning, on the arrivals in LD-TRIP-UP-1), `line.py` (the words on the fire, and the heap), `gun.py`, each with its `_out.txt`. `tall.py` holds the old, lower places of version 4. The older ones (`wood2.py`, `more.py`, `all15.py`, `badday.py`) count with the old wind of the cliff edge.
+Sums: `storm.py` (the blizzard, and the logs), `trip.py` (every way of burning, on the arrivals in LD-TRIP-UP-1), `now.py` (the words by the wind of the moment), `line.py` (the words by the ordinary night's wind, and the heap), `gun.py`, each with its `_out.txt`. `tall.py` holds the old, lower places of version 4. The older ones (`wood2.py`, `more.py`, `all15.py`, `badday.py`) count with the old wind of the cliff edge.

@@ -10,7 +10,7 @@ def logs(x,yb):
 def crate(x,yb):
     for i,(dx,dy) in enumerate(((-44,-58),(-18,-66),(10,-62),(36,-57))): G([(x+dx-17,yb+dy+12),(x+dx-12,yb+dy-9),(x+dx+5,yb+dy-15),(x+dx+18,yb+dy-3),(x+dx+13,yb+dy+14)],COALC); L([(x+dx-12,yb+dy-9),(x+dx+5,yb+dy-15)],2,GREY)
     R(x-66,yb-54,x+66,yb,WOODC,4); L([(x-66,yb-36),(x+66,yb-36)],3,(120,84,52)); L([(x-66,yb-18),(x+66,yb-18)],3,(120,84,52))
-T(40,26,"Coal is a better fuel",52,INK,True); y=P(40,96,"Version 3. Counted, not played.",29,1000,DIM)+14
+T(40,26,"Coal is a better fuel",52,INK,True); y=P(40,96,"Version 4. Counted, not played.",29,1000,DIM)+14
 y0=y; y+=62; bad=("Coal lies near. He could have it on day two.","A calm night at home then asks nothing of him.","A clever player gets a week from one crate.","A fire that goes out unseen at dusk kills in 3.4 minutes.","Mining is not designed. The sledge takes only logs today."); R(30,y0,1050,y0+62+len(bad)*42+14,TILE); T(56,y0+12,"The weak points",32,RED,True)
 for t in bad: E(57,y+13,67,y+23,RED); y=P(82,y,t,28,940)+6
 y=y0+62+len(bad)*42+50; H1("The two fuels")
@@ -29,15 +29,16 @@ for n,marks,c in (("Wood",[20,27,50,57,80,87],WOODC),("Coal",[18],WARM)):
     y+=100
 for q in range(3): T(x0+(q*30+6)*k,y,f"Day {q+1}",25,DIM); T(x0+(q*30+21.5)*k,y,"Night",25,DIM)
 y+=48; y=P(40,y,"That is for a hut as tight as the crashed hull. Walls with gaps burn it faster. Then it can go out in the third night.",27,1000,DIM)+30
-H1("The fire tells him"); y=P(40,y,"Example: coal with 17 minutes left at dusk, and a small gap in the wall.",27,1000,DIM)+14
+H1("The fire tells him"); y=P(40,y,"Example: coal with 12 minutes left at dusk.",27,1000,DIM)+14
 def hut(x,yb,gap,storm):
     R(x+8,yb-88,x+20,yb,WOODC,2); R(x+150,yb-88,x+162,yb-52 if gap else yb,WOODC,2); G([(x-6,yb-86),(x+85,yb-136),(x+176,yb-86)],WOODC); flame(x+85,yb,56)
     if storm:
         for i,q in enumerate((-66,-44,-22)): L([(x+200+i*8,yb+q),(x+256+i*8,yb+q)],5,(150,190,215)); G([(x+196+i*8,yb+q),(x+208+i*8,yb+q-8),(x+208+i*8,yb+q+8)],(150,190,215))
     L([(x-10,yb+3),(x+270,yb+3)],4,GREY)
-for i,(t,g,s,w,c) in enumerate((("An ordinary night comes",1,0,"Lasts the night",GRN),("A blizzard comes tonight",1,1,"Will not last the night",RED),("He closes the gap",0,1,"Lasts the night",GRN))):
+for i,(t,g,s,w,c) in enumerate((("A wall stands open",1,1,"Will not last the night",RED),("He closes it",0,1,"Lasts the night",GRN),("Or he adds coal",1,1,"Lasts the night",GRN))):
     x=30+i*344; R(x,y,x+332,y+290,TILE); T(x+18,y+14,t,25,INK,True); hut(x+34,y+212,g,s); T(x+18,y+238,w,26,c,True)
-y+=306; y=P(40,y,"It counts the fuel on the fire, the walls, and tonight's wind. It counts again when one of them changes.",28,1000,INK)+10
+y+=306; y=P(40,y,"It counts the fuel on the fire, the walls, and the wind of now. It counts again when one of them changes.",28,1000,INK)+10
+y=P(40,y,"The wind rises at midnight. So near the limit it can be wrong.",27,1000,RED)+6
 y=P(40,y,"\"Lasts the night\" is about the fire, not about him. Behind bad walls he can still freeze.",27,1000,RED)+30
 H1("What the extra heat gives"); T(560,y,"Wood",26,DIM); T(810,y,"Coal",26,DIM); y+=40
 for a,b,c,cb,cc in (("Closed hut","Warm","Warm",GRN,GRN),("Bad walls","Warmth 24","Stays full",WARM,GRN),("No walls","Dead, 7.6 min","Loses 28 health",RED,WARM),("Highest safe camp","150 m","225 m",INK,INK)):
@@ -50,5 +51,5 @@ for i,(a,b) in enumerate((("Wood nights","He feeds the fire"),("First raid","A p
 y+=184; H1("What the night asks then")
 for a,b in (("A calm night","Nothing. He earned it."),("Some nights","A raid, a scout at an open fire, or a blizzard through a gap in the wall."),("Away from home","Wood, walls and feeding, all over again.")): T(40,y,a,28,INK,True); y=P(330,y,b,28,710,DIM)+10
 y+=28; H1("To decide")
-for i,(q,a) in enumerate((("A third answer for wood: \"Lasts the night if you feed it\"?","My pick: yes. Without it a wood fire says \"Will not last\" every evening."),("If the weather is the reason, a second line: \"The wind will rise tonight\"?","My pick: yes. Other choice: the answer alone, without the reason."))): y=P(40,y,f"{i+1}. {q}",30,1000,INK,True)+2; y=P(76,y,a,28,960,WARM)+14
+for i,(q,a) in enumerate((("A third answer for wood: \"Lasts the night if you feed it\"?","My pick: yes. Without it a wood fire says \"Will not last\" every evening."),)): y=P(40,y,q,30,1000,INK,True)+2; y=P(76,y,a,28,960,WARM)+14
 im=im.crop((0,0,im.width,int(y+26)*S)).resize((1080,int(y+26)),Image.LANCZOS); im.save(HERE+"/SYS-COAL-2_sheet.png"); print(im.size)

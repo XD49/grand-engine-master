@@ -25,3 +25,5 @@ if __name__=="__main__":
         C.nwind=w
         for s in(.89,.7,.5,.3): print('  ',n+',',f'{s*85:.0f}%',*[C.say(C.night(6,lambda t:k*(C.openfire(w(t))+(WOOD-C.openfire(w(t)))*s),shelter=s)) for k in(1,UP)],sep=' | ')
     C.nwind=_NW
+    print('THE WIND OF DUSK KEPT ALL NIGHT (1.2 m/s): fuel needed',[round(10*(1+.25*1.2*(1-c)),1) for c in CUT])
+    for c in(.85,.76,.59,.25): f=10*(1+.25*1.2*(1-c)); print('  ',c,'just enough by that count, really out at',clock(go(NIGHTS['ordinary night'],c,f)),'; 12 min out at',clock(go(NIGHTS['ordinary night'],c,12)))

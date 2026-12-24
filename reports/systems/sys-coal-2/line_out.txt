@@ -54,3 +54,8 @@ does he stay warm if the fire lasts? made clothes, wood / coal, same air as an o
    | as calm as at dusk all night, | 59% | warmth 100, health 100 | warmth 100, health 100
    | as calm as at dusk all night, | 42% | warmth 100, health 100 | warmth 100, health 100
    | as calm as at dusk all night, | 26% | warmth 100, health 100 | warmth 100, health 100
+THE WIND OF DUSK KEPT ALL NIGHT (1.2 m/s): fuel needed [10.4, 10.7, 11.2, 11.7, 12.2, 13.0]
+   0.85 just enough by that count, really out at 06:07 ; 12 min out at morning
+   0.76 just enough by that count, really out at 05:40 ; 12 min out at morning
+   0.59 just enough by that count, really out at 05:02 ; 12 min out at 05:37
+   0.25 just enough by that count, really out at 04:17 ; 12 min out at 04:08
