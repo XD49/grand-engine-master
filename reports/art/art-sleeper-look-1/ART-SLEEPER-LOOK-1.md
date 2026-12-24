@@ -18,7 +18,7 @@
 ## Why C
 
 - Its outline is the clearest of the three at 30 m, because nothing in nature is a toothed circle.
-- He has met that circle before: it is the raiders' saw, five metres high.
+- It is the raiders' saw made 5.8 m wide. **Nothing yet makes sure that he meets the raiders' saw first.** If he does not, this reason falls away.
 - The core sits in the middle of the wheel, 1.6 m up, where the eye goes and the hand reaches.
 
 ## What makes all three one family

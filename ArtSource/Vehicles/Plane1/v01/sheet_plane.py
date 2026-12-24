@@ -18,7 +18,7 @@ def block(d, x, y, w, head, lines, s=25):
 D = dict(
  A=("A   THE HAULER", "36.6 m long, 44 m across the wings, 11.3 m high on its skis", (36.6, 44.2, 11.3, 38.8, 2.2),
     ["Cons", "It is the plainest of the three: at first sight an old cargo plane.", "Little in its outline says machines, war or the future.", "It is the biggest, so its wrecks take the most room."],
-    ["What it carried", "Crates, tools and fuel for a raid. Crew of 8: two pilots, one on the radio, five in the hold, and he is one of the five."],
+    ["What it carried", "Crates, tools and fuel for a raid. Crew of 9: two pilots, one on the radio, six in the hold, and he is one of the six."],
     ["How it breaks", "Nose with the flight deck, hold with the wing stub, tail with the fin. Both outer wings, two engines, their blades and the skis come off on their own. The pilot's seat is torn out through the nose."],
     ["What it says about the rebels", "They fly what they can keep alive: every plate on it has been changed at least once."]),
  B=("B   THE CRANE", "27 m long, 34 m across the wings, 10.5 m high on its skis", (27.1, 34.2, 10.5, 28.3, 1.2),
@@ -46,14 +46,14 @@ s.paste(crop(im("map_field"), 1390, 832), (0, y)); tag(d, 20, y+18, "New aircraf
 s.paste(crop(im("map_tail"), 1390, 622), (0, y)); tag(d, 20, y+18, "Left: today's small wreck. Right: the tail it should be"); s.paste(crop(im("map_wing"), 1000, 622), (1400, y)); tag(d, 1420, y+18, "Left: today's torn wing. Right: the new wing's end"); y += 645
 G, Y, RD = (120, 200, 130), AMB, (225, 110, 95)
 for n, v, c, t in (
-  ("Small wreck", "CHANGE MOST", RD, "Its hull is 3.8 x 3.2 m; the real tail is 4.4 x 4.2 m. Remake it as the tail of a sister ship: bigger hull, longer taper, door 1.3 x 2 m in the side, fin 1.6 m taller."),
-  ("Crash field hulls", "KEEP", G, "Nose 10.6 m, hold 15 m and tail 11 m are used as they lie. The nose gets the chin eye and radio hump. The fin gets its slope."),
+  ("Small wreck", "CHANGE MOST", RD, "Its hull is 3.8 x 3.2 m; the real tail is 4.4 x 4.2 m. Remake it with a bigger hull, a longer taper, a door 1.3 x 2 m in the side and a fin 1.3 to 1.4 m taller. This aircraft has only one tail, so it would be a sister ship's: OPEN, the director's choice."),
+  ("Crash field hulls", "KEEP", G, "Nose 10.6 m, hold 15 m and tail 11 m are used as they lie. The nose gets the chin eye and radio hump, and loses one of its two seats. The fin gets its slope."),
   ("Wing in the crash field", "SMALL CHANGE", Y, "The 14 m piece is right. The stub on the hold grows from 3.6 to 4.4 m deep and gets its two struts."),
-  ("Engine, blades, wheels", "SMALL CHANGE", Y, "Sizes are right. The wheels stay but now stand in skis, so add one torn ski."),
+  ("Engine, blades, wheels", "SMALL CHANGE", Y, "The blades and wheels are right. The engine body gets shorter and thinner: 8.0 to 6.4 m long, 2.0 to 1.75 m wide. The wheels stay but now stand in skis, so add one torn ski."),
   ("Torn wing sign", "KEEP", G, "It is as deep as the last few metres of this wing. Only the square end cap is missing."),
-  ("Pilot's seat", "KEEP", G, "It is the left one of two seats on the flight deck. Its place in the snow is not touched."),
+  ("Pilot's seat", "KEEP", G, "It is the left one of two seats on the flight deck, so that seat must go from today's nose. Its place in the snow is not touched."),
   ("Supply crate, chute", "KEEP", G, "The crate goes through the 1.3 m door, so it can be thrown out by hand."),
-  ("Mast beside the pilot", "NEEDS A STORY", Y, "It is no part of this aircraft, and at 17.7 m it is longer than the hold. It must be a rebel radio mast, flown in as two halves. (In B it would be the tail girder.)")):
+  ("Mast beside the pilot", "OPEN: STORY", Y, "It is no part of this aircraft, and at 17.7 m it is longer than the hold. My idea, not decided: a rebel radio mast, flown in as two halves. (In B it would be the tail girder.)")):
     d.text((30, y), n, font=F(27, True), fill=FG); d.text((420, y), v, font=F(27, True), fill=c); e = block_y = y
     f = F(26); cur = ""; yy = y
     for q in t.split()+[None]:

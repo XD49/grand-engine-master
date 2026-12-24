@@ -52,6 +52,7 @@ At the 40 places this moves the wreck between 0.15 m down and 0.37 m up. The exa
 | Steepest ramp | 37 degrees | 40 degrees |
 
 - The ground is the Level Designer's 1 m land for seeds 1 to 40, at the places in LD-WRECK-SEEN-1.
+- The snow is wider than the 14 x 14 m on which humps are measured. The gap check does not use that square. It follows the snow's own edge, on 41 x 41 m of land round each place.
 - I also tried six made grounds on each slope: flat, hump, hollow, leaning to the door, leaning away, and a saddle.
 - Not tested: the wind in the room, how he fits inside, and what he sees from far. The hull did not change, so the older numbers should hold.
 - The drift under the fin was not walked. It is outside the way to the door.

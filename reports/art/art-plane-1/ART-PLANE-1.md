@@ -1,6 +1,6 @@
 # ART-PLANE-1: the whole aircraft first
 
-**Three directions for the machine he crashes in. My pick is A, the hauler.** The wrecks are pieces of it or of its sister ships.
+**Three directions for the machine he crashes in. My pick is A, the hauler.** The big wrecks are pieces of it. This aircraft has only one tail, so the small wreck would be a sister ship's. That is my idea and still **open**.
 
 *All pictures are block-outs drawn in Blender. They are not the game and not finished models.*
 
@@ -8,9 +8,14 @@
 
 1. **A is the plainest of the three.** At first sight it is an old cargo plane. Little in its outline says machines, war or the future.
 2. **With A the small wreck must be made again.** Its hull is too small for this aircraft: 3.8 x 3.2 m against 4.4 x 4.2 m.
-3. **With A the mast is not part of the aircraft.** It must be a rebel radio mast that was flown in as two halves. The hold is 15 m long and the mast is 17.7 m.
+3. **With A the mast is not part of the aircraft.** Where it comes from is **open**. My idea, not decided: a rebel radio mast, flown in as two halves. The hold is 15 m long and the mast is 17.7 m.
 4. **These are shapes to choose from.** Nobody worked out whether they could fly. The doors are 1.8 m above the snow on A, so it needs a ladder.
 5. **The inside is not drawn.** Only the outside is new here.
+
+6. **Today's nose must lose a seat.** It has two, and the pilot's torn-out seat makes a third.
+7. **The engine must be made again:** its body is 6.4 m long here, against 8.0 m today.
+
+*Corrected on 24 December, after the Checker: the crew, the seats, the fin and the engine.*
 
 ## A, the hauler
 
@@ -28,7 +33,7 @@
 
 ![pick](plane_pick.jpg)
 
-**Why A:** the three grey hulls of the crash field fit it as they lie, 36.6 m in all. Its crew of eight is the seven dead of today and him. The torn wing, the seat and the crate stay as they are.
+**Why A:** the three grey hulls of the crash field fit it as they lie, 36.6 m in all. Its crew would be nine: the seven dead of the crash field, the dead pilot at the mast, and him. The torn wing, the seat and the crate stay as they are.
 
 **What would make me change my mind:** if he should feel from the first minute that this is not our world, take B. Its open tail girders would be the masts in the snow, and its box is already the size of today's small wreck.
 
@@ -36,29 +41,40 @@
 
 **May the ground under the small wreck have humps up to 0.6 m? Yes, with version 5 of its snow.** This changed on 24 December. Version 4 allowed only 0.15 m. The new foot is in [ART-WRECK-FOOT-1](../art-wreck-foot-1/ART-WRECK-FOOT-1.md), with a rule for the height.
 
-## Torn pieces for a trail to the wreck
+## Torn pieces to scatter
 
-*Added on 24 December, for the Level Designer's trail. Block-outs, drawn for aircraft A only.*
+*Changed on 24 December. This set of ten replaces my first six. Block-outs, drawn for aircraft A only.*
 
-![trail pieces](trail_pieces.jpg)
+![scatter](scatter_pieces.jpg)
 
-**My pick: the engine front with its propeller, then the ribs. The torn wing we already have is the third.**
+**Six of the ten are good enough: tail end, nose, engine, hull slice, propeller and fin.** Two of the six work from one side only.
 
-| Piece | Over the snow | Does it say "aircraft" at 50 m? My reading |
-|---|---|---|
-| 1. Engine front with propeller | 3.7 m | Yes, the clearest of all |
-| 2. End of a wing | 5.5 m | Seen best, but it can also be a slab. We already have a torn wing |
-| 3. Bare ribs of the hull | 3.9 m | It says "wreck". With the propeller near, it says "aircraft" |
-| 4. Hull wall with windows | 3.7 m | No. At 50 m it looks like a small house |
-| 5. Half of the tailplane | 4.8 m | The same as the wing |
-| 6. Landing ski with wheels | 2.7 m | No. Too small, and it looks like a machine |
+Another agent looked at unlabelled pictures of each piece from 60 m in clear air, from two sides, and said what it saw.
 
-- **At 50 m every piece is small.** The two far pictures are enlarged three times. On his screen they are a third of that.
-- **The propeller must face him.** Seen from the side it is only a thin bar.
-- **Only I judged them.** Nobody else has said what they see at 50 m.
-- **They stand on flat snow with no drift.** The real ones need a snow foot like the small wreck's.
-- **With B the pieces change.** With C I have not looked. I will not build any before the aircraft is chosen.
+| Piece | Over the snow, width | What the reader saw, front / other side | Verdict |
+|---|---|---|---|
+| Tail end with both small wings | 6.3 m, 12 m | tail of a plane / the same, sure both times | Use |
+| Nose with its windows | 4.1 m, 6 m | cockpit / cockpit, or a boulder at first | Use |
+| Whole engine | 3.4 m, 7 m | engine pod / engine pod, or a small plane | Use |
+| Slice of the hull | 4.0 m, 6 m | slice of a cabin / cabin, or a bus | Use |
+| Propeller alone | 3.3 m, 4 m | propeller, sure / a twig | Use, facing him |
+| Tail fin | 5.5 m, 5 m | tail fin, sure / a post | Use, side facing him |
+| Landing leg, upside down | 3.4 m, 5 m | landing gear, or a pickaxe / landing gear, or a mushroom | Weak |
+| Broken wing, lying | 3.0 m, 9 m | a plank / a tub | No |
+| End of a wing, on end | 5.5 m, 4 m | a slab of stone / a pole | No |
+| Bare ribs | 3.9 m, 6 m | a tent frame / a cage | No |
+
+**Cons:**
+
+- **The reading was not blind.** The reader had seen the job's name, so it already expected an aircraft. Take "aircraft" as a hint, and the failures as the surer half.
+- **80 m was not read by anyone but me.** The reader saw only 60 m.
+- **They are small on the screen.** The far pictures on the sheet are enlarged three times.
+- **The tail end is not small.** With its small wings it is 12 m wide.
+- **The torn wing we already have may fail too.** It was not in this test, but the same kind of piece read as a stone slab. A piece of wing should lie near another piece.
+- **The snow is flat and there is no drift.** The real ones need a snow foot for rough ground.
+- **They belong to A.** I build none before the aircraft is chosen.
+- A hull wall with windows was tried first. It looked like a ruined house, so it is out.
 
 ## Files
 
-The shapes: `ArtSource/Vehicles/Plane1/v01/plane.py`. The stills: `render_plane.py`. The sheets: `sheet_plane.py`. The torn pieces: `trail.py`, `render_trail.py`, `sheet_trail.py`.
+The shapes: `ArtSource/Vehicles/Plane1/v01/plane.py`. The stills: `render_plane.py`. The sheets: `sheet_plane.py`. The torn pieces: `trail.py`, `render_trail.py`, `sheet_scatter.py`.
