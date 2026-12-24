@@ -26,7 +26,7 @@ CL, CR = 588, 780
 
 
 def kg(items):
-    return round(KIT + sum(KG[q[0]] * q[1] for q in items if q))
+    return int(KIT + sum(KG[q[0]] * q[1] for q in items if q) + .5)
 
 
 def world():
@@ -151,10 +151,10 @@ def main():
         ('Cons first', NO(), ['With the pack open he cannot see his own feet, and the world does not stop.', 'Most places show a picture and no name. He must point at a thing to read it.', 'With a stack picked up, a click outside throws it on the ground. A wrong click does that too.', 'Ten things here have no picture yet. I drew flat white stand-ins.']),
         ('Today in the game', full(now), ['A real screen, with nothing drawn on it. The places and clicks already work.']),
         ('Our look on it', full(a), ['Nothing in the panel is changed since UI-PSD-1 v5. 10 places on the bar and 30 in the pack, as decided.', 'The approved picture had 20 places, with "by hand" on the right. We have no recorded yes for "by hand" on top.']),
-        ('Moving a stack', two([m0, m1], ['one click picks it up', 'the next click puts it down']), ['Its old place goes dark until he puts it down. If he closes the pack, it is still there.', 'On the same thing: the stack fills up to 50. On another thing: the two change places.', 'A thing on the bar is a key: 3 takes a stick in his hand.']),
-        ('Half of it', two([h0, h1], ['right click takes half', 'left click puts it down']), ['Half a stack cannot change places with another thing: refused sound.']),
+        ('Moving a stack', two([m0, m1], ['one click picks it up', 'the next click puts it down']), ['Its old place goes dark until he puts it down. If he closes the pack, it is still there.', 'On the same thing: the stack fills up to 50. On another thing: the two change places.', 'New: the stack follows the mouse. Outside the pack the title says "drop 50 sticks".', 'A thing on the bar is a key: 3 takes a stick in his hand. In the gun scenes the same keys choose the weapon: a clash, not solved here.']),
+        ('Half of it', two([h0, h1], ['right click takes half', 'left click puts it down']), ['Half a stack cannot change places with another thing. He should hear the refused sound: today there is no answer at all.']),
         ('What is it, and how heavy', pt.crop(box).resize((1080, 576), LS), ['New: he points at a thing, and the word "pack" turns into its name and weight.', 'It needs no new box. Here: 6 metal of 20 each are 120. So he sees why metal is the heavy one.']),
-        ('Too heavy', over.crop(box).resize((1080, 576), LS), ['Over 500 the number turns red. He walks slowly: no run, no jump, no dodge, and his stamina does not come back.', 'At 600 nothing more goes in, and he hears the refused sound.']),
+        ('Too heavy', over.crop(box).resize((1080, 576), LS), ['Over 500 the number turns red. He walks slowly: no run, no jump, no dodge, and his stamina does not come back.', 'At 600 nothing more goes in. In the world today only the red number and the sign work. The slow walk and the stop at 600 are in the playground only.']),
         ('Too heavy, pack closed', shut.crop((600, 0, 1320, 240)).resize((1080, 360), LS), ['The weight sign on the left says it. Whether this state gets a sign is still an open question on the board.']),
         ('Full: 30 of 30', full(f), ['Every gun mod takes its own place, so mods fill the pack before the weight does.', 'A thing he already has still goes on its stack. A new small thing goes into his arms, as in the code today.', 'I drew no "full" word: he sees no dark place left.']),
         ('What he wears', full(wn), ['A proposal, not approved. One column beside the pack: body, face, back, feet.', 'My pick: do not build it yet. Today only the coat can be worn, so three places would stay empty.', 'It comes with the second thing he can wear.']),

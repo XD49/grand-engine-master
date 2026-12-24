@@ -21,20 +21,29 @@ Tab opens and closes the pack. These clicks are in the code today.
 | Left, on an empty place | He puts it down |
 | Left, on the same thing | The stack fills up to its limit, 50 for sticks |
 | Left, on another thing | The two change places |
+| Left, half a stack on another thing | Refused. In the world he gets no answer today |
+| Left, on the metal of the panel | Nothing |
 | Right, on a stack | He takes half |
+| Right, with a stack picked up | It goes back to its place |
 | Left, outside, with a stack picked up | It lands on the ground by him |
 | Closing the pack | Nothing is lost. What he picked up is back in its place |
 
 **The keys 1 to 0** take the thing on the bar in his hand. With sticks it is one stick in the hand.
 
+**A clash:** in the gun, siege, swarm and grid scenes the number keys choose the weapon, and the bar gets none (`LoopGun.cs`). The same key cannot do both. The Checker has put this question to the Lead.
+
 ## New from me
+- **The stack follows the mouse** while he moves it.
+- **The title while he moves a stack.** Today it says "stick x50: a place, or outside = drop". I would drop that line. With the mouse outside the pack it says `drop 50 sticks`, so a wrong click is less likely. I did not draw this.
+- **A refused sound in the pack.** The pack code has none today.
 1. **A name line.** He points at a thing, and the word "pack" turns into `metal, 6 x 20 = 120`. It needs no new box. He then sees why metal is the heavy one.
 2. **A dark old place while he moves a stack.** So he sees where it came from.
 3. **What he wears, as one column on the left:** body, face, back, feet. The list is agreed since 16 December, the look is not.
 
 ## Too heavy
 - Over 500 the number turns red. He walks slowly, with no run, no jump and no dodge. His stamina does not come back. This is decided.
-- At 600 nothing more goes in, with the refused sound.
+- At 600 nothing more goes in. This is decided too.
+- **Not built in the world.** The slow walk and the stop at 600 work only in the playground. In the world only the red number and the sign work.
 - With the pack closed, the weight sign by the ring says it. Which states get a sign is still open on the board.
 
 ## Full
@@ -47,6 +56,8 @@ Tab opens and closes the pack. These clicks are in the code today.
 - **The column for clothes: not yet.** Today only the coat can be worn. Three places would stay empty. It should come with the second thing he can wear.
 
 ## What is real
+- **Corrected 24 December** after the Checker's notes.
+- Half weights are rounded up: 336.5 shows as 337.
 - The world is one real game still, not cut. The old grey body is in it. "Today in the game" is a real screen, with nothing drawn on it.
 - The panel, the bar and the signs lie on top. The mouse arrow is drawn.
 - The warmth and the states are example numbers.
