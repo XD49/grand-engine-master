@@ -69,3 +69,8 @@ All three are models we already have from the crash. What they hold is for Syste
 - `Small_Wreck_T2_Snow_3deg.fbx` and `_Snow_11deg.fbx`: 378 triangles each, plus 32 for the snow in the door, as its own object.
 - `Small_Wreck_T2_Far.fbx`: 626 triangles. It uses the same snow files.
 - `tail2.py` builds, `check2.py` measures, `render2.py` draws and counts, `sheet2.py` makes the sheets. The amber light is in `ArtSource/Props/CrashPilot/v02_light/render_light.py`.
+
+## Added after the Checker's read (24 December)
+
+- **Snow on the fire:** the wind rule ignores roofs, but the fire has a roof rule: no snow lands on a fire under a roof (`WoodFire.cs`, lines 232 and 373). The Coder must enter the wreck's roof as a box, or snow will fall on the fire inside.
+- **"Stops 92 %" is the game's shelter number.** The game counts 85 % of it, so he feels 78 % less wind.

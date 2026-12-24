@@ -78,3 +78,9 @@ The lamp's glow is drawn over the fog, as the game's no-fog glow does. Its size 
 - Each has a `COL_` solid shape, and points `LIGHT_`, `FIRE_` and `BED_`.
 - Paint: the steel of the mast and cliff, 64 pixels per metre. The floor uses it without snow.
 - `wreck.py` builds, `check_wreck.py` measures, `render_wreck.py` draws, `sheet_wreck.py` makes the sheets.
+
+## Corrections after the Checker's read (24 December)
+
+- **Snow on the fire:** the wind rule ignores roofs, but the fire has a roof rule: no snow lands on a fire under a roof (`WoodFire.cs`, lines 232 and 373). The Coder must enter the wreck's roof as a box, or snow will fall on the fire inside.
+- **"Stops 92 %" is the game's shelter number.** The game counts 85 % of it, so he feels 78 % less wind.
+- T's sill is 0.34 m at its highest point, not 0.30. Version 2 has no sill.

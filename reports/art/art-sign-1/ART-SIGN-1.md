@@ -55,3 +55,11 @@ A pixel counts when it is 3 or more grey steps off the same still without the si
 - Each has a `COL_` solid shape. The cloth is not solid.
 - The bag, soldier, ammo case and campfire are not in the files. `PLACE_` points show where the existing models go.
 - `signs.py` builds, `render_signs.py` draws and counts, `sheet_signs.py` makes the sheet.
+
+## Corrections after the Checker's read (24 December)
+
+- **Con 2:** the camp is the lowest of the three, but from the side the wing changes fewer pixels: 858 against 1,058.
+- **Con 3:** the crate also shrinks to less than half when it is seen from the side at 40 m.
+- **Con 5:** the coat is decided. The director said on 23 December that a dead man's coat can be worn at once, +3. Open is only whether this soldier has one.
+- **The windbreak's cloth is not solid in this file,** so it stops no wind in the game.
+- **The order fits seed 3 only.** Signs on the way: one on seed 1, none on seed 2, two on seed 3.
