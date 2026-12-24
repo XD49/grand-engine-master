@@ -1,0 +1,38 @@
+{
+ "name": "Tmp.RifleWatch.Editor",
+ "rootNamespace": "GE.Survival.LoopScene.EditorTools",
+ "references": [
+  "GE.Survival.Loop",
+  "GE.Survival.Loop.Editor",
+  "GE.Survival.Camp",
+  "GE.Survival.Items",
+  "GE.Survival.Inventory",
+  "GE.Survival.Core",
+  "GE.Survival.Move",
+  "GE.Survival.Fire",
+  "GE.Survival.FireScene",
+  "GE.Survival.FireScene.Editor",
+  "GE.Survival.One",
+  "GE.Survival.Dig2",
+  "GE.Survival.Snow",
+  "GE.Survival.Anim",
+  "GE.Survival.Terrain",
+  "GE.Survival.Terrain.Editor",
+  "Unity.InputSystem",
+  "Unity.RenderPipelines.Core.Runtime",
+  "Unity.RenderPipelines.Universal.Runtime",
+  "GE.Survival.Swarm",
+  "GE.Survival.Swarm.Editor"
+ ],
+ "includePlatforms": [
+  "Editor"
+ ],
+ "excludePlatforms": [],
+ "allowUnsafeCode": false,
+ "overrideReferences": false,
+ "precompiledReferences": [],
+ "autoReferenced": false,
+ "defineConstraints": [],
+ "versionDefines": [],
+ "noEngineReferences": false
+}

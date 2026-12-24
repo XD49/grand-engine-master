@@ -1,0 +1,40 @@
+using System.Collections.Generic; using System.Linq; using UnityEditor; using UnityEngine; using GE.Survival.Swarm; using GE.Survival.Loop; using GE.Survival.Loop.GunPlay;
+// temporary, never committed: runs the Swarm gate, logs who each rifle hit lands on in check 2, quits after that line
+public static class RifleWatch
+{
+    static SwarmRig rig; static LoopGun gun; static bool end; static int last = -1, s0 = -1, shots; static readonly List<float> dt = new List<float>();
+    static readonly List<(int shot, int k, bool weak, bool dead, float hp, float dist)> hits = new List<(int, int, bool, bool, float, float)>(); static Vector3 me; static readonly List<string> aims = new List<string>();
+    public static void Run()
+    {
+        Application.logMessageReceived += (m, s, t) => { if (m.StartsWith("SWARMB") && m.Contains(" 2: the rifle")) { Report(); end = true; } };
+        EditorApplication.update += Tick; GE.Survival.Swarm.EditorTools.SwarmGate.LifeGate();
+    }
+    static void Tick()
+    {
+        if (!EditorApplication.isPlaying) return;
+        if (Time.frameCount != last)
+        {
+            last = Time.frameCount;
+            if (!rig) { rig = Object.FindAnyObjectByType<SwarmRig>(); if (rig) rig.OnHit += (k, p, weak, dead) => hits.Add((gun ? gun.Shots - s0 : 0, k, weak, dead, rig.Hp[k], Vector3.Distance(p, me))); }
+            if (!gun) { gun = Object.FindAnyObjectByType<LoopGun>(); if (gun) { s0 = gun.Shots; shots = s0; } }
+            if (rig && gun)
+            {
+                me = rig.Host.Player.transform.position; if (gun.Shots > s0) dt.Add(Time.deltaTime * 1000f);
+                if (gun.Shots != shots)
+                {
+                    if (shots == s0) Debug.Log("RIFLEW first shot: " + string.Join(" ", Enumerable.Range(0, rig.Count).Select(k => $"{k}:{(rig.Pos[k] - me).x:0.0},{(rig.Pos[k] - me).z:0.0}")));
+                    shots = gun.Shots; int near = -1; float bd = 1e9f; for (int k = 0; k < rig.Count; k++) if (rig.IsAlive(k)) { float d = (rig.Pos[k] - me).sqrMagnitude; if (d < bd) { bd = d; near = k; } }
+                    aims.Add($"{shots - s0}:{near}@{Mathf.Sqrt(bd):0.0}m");
+                }
+            }
+        }
+        if (end) { EditorApplication.update -= Tick; EditorApplication.Exit(0); }
+    }
+    static void Report()
+    {
+        var by = hits.GroupBy(h => h.k).OrderByDescending(g => g.Count());
+        dt.Sort(); Debug.Log($"RIFLEW health {rig.settings.hp:0} each; {hits.Count} hits (blasts too), {hits.Count(h => h.weak)} in the eye, {hits.Count(h => h.dead)} killed ({hits.Count(h => h.dead && h.weak)} by the eye); on {by.Count()} machines; lowest health left {string.Join(" ", by.Select(g => (g.Key, g.Last())).OrderBy(x => x.Item2.hp).Take(5).Select(x => $"{x.Key}:{x.Item2.hp:0.0}"))}; frames middle {(dt.Count > 0 ? dt[dt.Count / 2] : 0f):0.0} ms, worst {(dt.Count > 0 ? dt[dt.Count - 1] : 0f):0.0}");
+        Debug.Log("RIFLEW nearest at each shot: " + string.Join(" ", aims));
+        Debug.Log("RIFLEW hits shot:machine(health left): " + string.Join(" ", hits.Select(h => $"{h.shot}:{h.k}({h.hp:0.0}{(h.weak ? " eye" : "")}{(h.dead ? " DEAD" : "")})")));
+    }
+}
