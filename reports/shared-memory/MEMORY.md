@@ -229,3 +229,4 @@
 - [Board answers 12-25 night](board-answers-12-25-night.md) — pulse A locked, siren higher+distant, no thaw sound; map = full window, no walking, no pause; mini radar top right; Mantle mouth closed; one number per machine
 - [Envato needs the subscription](envato-sounds-need-subscription.md) — 12-25: core pulse is Envato; keep the subscription until the game is finished; raw packs out of git
 - [Raid never ends, escape gym](raid-never-ends-escape-gym.md) — 25 Dec DECIDED: raid ends only by escape; siege+escape gym proposed, waits for his yes
+- [Trail packs each pass](trail-packs-each-pass.md) — 25 Dec: own trail easier (approved, was lost with the new body); every pass packs deeper; Coder 5 first in queue
