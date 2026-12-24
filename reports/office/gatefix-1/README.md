@@ -144,6 +144,41 @@ Each statement is marked **read** (read in code or a log) or **guessed**.
 
 **Conclusion:** the idea was right: the check measured a moment early. The fix is the wait (bounded by the fade time from the game's own `blindPale`). The 0.01 tolerance is unchanged. This is not a game fault.
 
+## Relock rule, Lead ruling 12-25: the gate follows the game
+
+**Ruling:** a relock at any time within the whole wait on the lost spot (`S.lostStayS`, 5 s now, read from the setting) is the same lock: no new count, no +10. A clean loss means the wait ran out and it began to search. Test code only (`CwProbeGaze.cs`); no game change.
+
+| check | old rule | new rule |
+|---|---|---|
+| quick relock | relock <= 1 s after the loss is the same lock | relock at any time <= `S.lostStayS` after the loss is the same lock: `Locks` unchanged, wanted <= +1; then he sprints again |
+| clean loss | state Lost right after the 1 s run-on | the wait ran out: state Searching, `S.lostStayS` after the loss (checked +-0.3 s against the setting) |
+| sprints | up to 3, back to back | up to 4; before each new sprint he stands in the light until his stamina is back to 95% (at most 30 s), and every other sprint runs back the way he came, over his packed track |
+| the full path | second lock, +10, flash, flash relock | unchanged, still run after the clean loss |
+| **come-back case (new)** | none | after the flash relock: he sprints out of the light, stands until 1.2 s after the loss, then walks back to where it lost him. It must lock again between 1 s and `S.lostStayS` after the loss, with `Locks` unchanged and no +10. Up to 3 tries; if it never gets a loss he can walk back from, one FAIL "NOT TESTED: the come-back case" |
+
+Why the come-back case runs at the end: placed straight after the first loss (first version), seed 1's open run was used up by the walk back, and the later sprints kept clipping something solid (relocks at 0.75, 0.76, 1.01 s, all the same lock, correctly). The clean loss and the full path were never reached. At the end of the gate the full path is already done, so the come-back case cannot take it away.
+
+**Red checks** (`-gfBad 3` and `-gfBad 4`, test switches only, as before): one lock count, or +10, added to the come-back reading. Both go red, seed 1:
+
+```
+CWPROBE       GFBAD 3: one lock count added to the come-back reading
+CWPROBE   FAIL he came back into the light 1.55 s after the loss (he left the pool; the wait on the lost spot is 5.0 s): locked, the same lock, no new count (locks 3 -> 4), no +10 (wanted 58.5 -> 55.4)
+CWPROBE       GFBAD 4: +10 added to the come-back reading
+CWPROBE   FAIL he came back into the light 1.56 s after the loss (he left the pool; the wait on the lost spot is 5.0 s): locked, the same lock, no new count (locks 3 -> 3), no +10 (wanted 58.5 -> 65.4)
+```
+
+**cw24, graphics on, all PASS:**
+
+| seed | clean loss (wait on the spot) | second lock, +10, flash, flash relock | come-back | locks | wanted |
+|---|---|---|---|---|---|
+| 1 | 5.0 s, then search | ok (flash relock 18.0 s, expected 18.0) | 1.55 s | 3 -> 3 | 58.5 -> 55.4 |
+| 2 | 5.0 s | ok | 1.54 s | 3 -> 3 | 61.9 -> 58.8 |
+| 3 | 5.0 s | ok | 1.46 s | 3 -> 3 | 60.5 -> 57.6 |
+| 7 | 5.0 s | ok | 1.49 s | 3 -> 3 | 59.6 -> 56.6 |
+| 13 | 5.0 s | ok | 1.44 s | 3 -> 3 | 55.9 -> 53.0 |
+
+Logs: `runlogs/cw24relock_seed{1,2,3,7,13}_gfx.log`, `runlogs/cw24bad3_seed1_gfx.log`, `runlogs/cw24bad4_seed1_gfx.log`. The come-back lands at about 1.5 s on every seed: he turns at 1.2 s and is back in the pool a few tenths later. The probe does not test a come-back near the 5 s end of the wait.
+
 ## Files
 
 - `runlogs/`: trimmed and scrubbed (CWPROBE, WATCHGAZE changes, errors, the renderer line; user paths replaced with `<user>`).
@@ -151,4 +186,5 @@ Each statement is marked **read** (read in code or a log) or **guessed**.
   - **Gate-only commit:** `*gateonly_seed1_gfx.log`.
   - **Bad cases:** `cw24bad1_seed7`, `cw24bad2_seed7`, `cw28bad_seed3`.
   - **Forced quick relock:** `cw24pole_seed1`.
+  - **Relock rule 12-25:** `cw24relock_seed*`, `cw24bad3_seed1`, `cw24bad4_seed1`.
   - **Seed 13 diagnosis:** `cw24noroom_seed13`. This was the probe with the room check turned off and before the step limit, which is why it stuck.

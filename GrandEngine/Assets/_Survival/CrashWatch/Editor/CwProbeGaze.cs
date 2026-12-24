@@ -70,25 +70,42 @@ namespace GE.Survival.CrashWatch.EditorTools
             float walkMs = Flat(pt.position - from).magnitude / 15f;
             Check22(notLocked == 0 && far < S.lockedWidthM * 0.5f, $"a 15 s walk ({walkMs:0.00} m a second): locked all the way, he was never more than {far:0.0} m from its middle{(notLocked > 0 ? $"; LOST: {g.LostBy}" : "")}");
             // ---- a sprint leaves it ----
-            // GATEFIX-1: a relock inside 1 s of the loss (something thin passed between) is the SAME lock (Home Lead's ruling): no new count, no +10.
-            // It is checked as its own case, and he sprints again (3 tries at most) for a clean loss, so the full path below is still tested
-            float sprintS = 0f, sprintMs = 0f, tl = -1f; bool clean = false, stopOpen = false; string stopWhy = ""; int locksAtLoss = g.Locks;
-            for (int tryN = 0; tryN < 3 && !clean; tryN++)
+            // GATEFIX-1 (Lead 12-25, THE GATE FOLLOWS THE GAME): a relock at any time within the whole wait on the lost spot (S.lostStayS, read from the setting) is the SAME lock:
+            // no new count, no +lockAdds. A clean loss is one where that wait ran out and it began to search. Two same-lock cases are checked on the way:
+            // he comes back into the light between 1 s and S.lostStayS after the loss (at the end, after the flash), and any relock that happens by itself within the wait.
+            // -gfBad 3 / -gfBad 4 (test only): one lock count / +lockAdds added to the come-back reading, which must then go red
+            float stay = S.lostStayS; int gfBad = (int)ArgF(System.Environment.GetCommandLineArgs(), "-gfBad", 0f);
+            float sprintS = 0f, sprintMs = 0f, tl = -1f; bool clean = false, stopOpen = false, backDone = false; string stopWhy = ""; int locksAtLoss = g.Locks;
+            bool stillLost = false; float dimLost = -1f, strLost = -1f, stayS = -1f, smallOn = 0f, wS = 0f;
+            for (int tryN = 0; tryN < 4 && !clean; tryN++)
             {
-                from = pt.position; int l0 = lost; int lk0 = g.Locks; In5.Hold(Key.W, true); In5.Hold(Key.LeftShift, true); float ts = Time.time; while (lost == l0 && Time.time - ts < 40f) { if (T.Camera) T.Camera.Yaw = yaw; Keep(); yield return null; }
+                if (tryN > 0)
+                {   // he gets his breath back before he sprints again, as a player would (up to 30 s, standing in the light)
+                    var mb = Object.FindAnyObjectByType<GE.Survival.Move.MoveBody>(); float tr = Time.time; while (mb && mb.Stamina < mb.Top * 0.95f && Time.time - tr < 30f) { Keep(); yield return null; }
+                    Say($"      before sprint {tryN + 1}: he stood {Time.time - tr:0.0} s for his breath (stamina {(mb ? mb.Stamina : -1f):0} of {(mb ? mb.Top : -1f):0}); state {g.State}");
+                }
+                float yawS = tryN % 2 == 1 ? yaw + 180f : yaw; // every other sprint runs back over his own packed track, as a player picks the fast way
+                from = pt.position; int l0 = lost; int lk0 = g.Locks; In5.Hold(Key.W, true); In5.Hold(Key.LeftShift, true); float ts = Time.time; while (lost == l0 && Time.time - ts < 40f) { if (T.Camera) T.Camera.Yaw = yawS; Keep(); yield return null; }
                 sprintS = Time.time - ts; sprintMs = Flat(pt.position - from).magnitude / Mathf.Max(0.1f, sprintS);
-                float tq = Time.time, wq = g.Wanted; string by = g.LostBy;
+                float tq = Time.time, wq = g.Wanted; string by = g.LostBy; var lostAt = pt.position;
                 // something came between (GazeRig.cs:147, not "he left the pool"): he runs on, as a man running past a trunk does, for up to 1 s
-                if (lost != l0 && by != "he left the pool") while (g.State == GazeState.Lost && Time.time - tq < 1f) { if (T.Camera) T.Camera.Yaw = yaw; Keep(); yield return null; }
+                if (lost != l0 && by != "he left the pool") while (g.State == GazeState.Lost && Time.time - tq < 1f) { if (T.Camera) T.Camera.Yaw = yawS; Keep(); yield return null; }
                 In5.Hold(Key.LeftShift, false); In5.Hold(Key.W, false);
                 if (lost == l0) break;
-                yield return Until(() => g.State != GazeState.Lost, Mathf.Max(0f, tq + 1f - Time.time));
+                // ---- a relock by itself within the wait is the same lock; else the wait runs out and it searches: a clean loss ----
+                bool got4 = false; float at4 = Mathf.Max(1f, stay - 1f);
+                while (g.State == GazeState.Lost && Time.time - tq < stay + 1f)
+                {
+                    if (!got4 && Time.time - tq >= at4) { got4 = true; Trace24($"{at4:0} s into the wait on the lost spot", g, r, pt, trLoss, trLock); dimLost = wb ? wb.Found : -1f; strLost = wb ? wb.Strength : -1f; stillLost = g.State == GazeState.Lost; }
+                    Keep(); yield return null;
+                }
                 if (g.State == GazeState.Locked)
                 {
-                    float qs = Time.time - tq; Check22(qs <= 1f && g.Locks == lk0 && g.Wanted <= wq + 1f, $"a quick relock {qs:0.00} s after the loss ({by}): the same lock, no new count (locks {lk0} -> {g.Locks}), no +{S.lockAdds:0} (wanted {wq:0.0} -> {g.Wanted:0.0}); he sprints again for a clean loss");
+                    float qs = Time.time - tq; Check22(qs <= stay && g.Locks == lk0 && g.Wanted <= wq + 1f, $"a relock {qs:0.00} s after the loss ({by}), within the {stay:0.0} s wait: the same lock, no new count (locks {lk0} -> {g.Locks}), no +{S.lockAdds:0} (wanted {wq:0.0} -> {g.Wanted:0.0}); he sprints again for a clean loss");
                     yield return Wait(0.5f); continue;
                 }
-                clean = g.State == GazeState.Lost; tl = tq; locksAtLoss = lk0; stopOpen = GfBothFree(r, pt, pt.position, out stopWhy);
+                clean = g.State == GazeState.Searching; stayS = Time.time - tq; smallOn = g.Narrow; wS = g.Wanted; tl = tq; locksAtLoss = lk0; stopOpen = GfBothFree(r, pt, pt.position, out stopWhy);
+                if (!clean) Say($"      the wait ended in state {g.State}, not Searching ({stayS:0.0} s after the loss)");
             }
             Check22(clean, $"a sprint ({sprintMs:0.00} m a second against its {S.followMs:0.0}) left the light after {sprintS:0.0} s ({g.LostBy}){(clean ? "" : $"; NO clean loss (state {g.State}; he stopped {Flat(pt.position - open).magnitude:0.0} m along the run, in front of him: {GfRoom(pt.position + run * 0.6f, pt) ?? "nothing that takes up a body's room"}; the ground 1 m ahead {T.Ground.SurfaceHeight(pt.position.x + run.x, pt.position.z + run.z) - pt.position.y:+0.00;-0.00} m from his feet)")}");
             if (clean) Check22(stopOpen, $"where he stopped, both of the gaze's points (1.6 and 0.9 m) are free{(stopOpen ? "" : ": NOT: " + stopWhy)}");
@@ -96,10 +113,9 @@ namespace GE.Survival.CrashWatch.EditorTools
             if (clean && stopOpen)
             {
                 // ---- lost: it waits on the spot, opens, and in the open has him again ----
-                yield return Wait(Mathf.Max(0f, tl + 4f - Time.time)); Trace24("4 s into the wait on the lost spot", g, r, pt, trLoss, trLock); float dimLost = wb ? wb.Found : -1f, strLost = wb ? wb.Strength : -1f; bool stillLost = g.State == GazeState.Lost; yield return Until(() => g.State == GazeState.Searching, 15f); float stayS = Time.time - tl; float smallOn = g.Narrow; float wS = g.Wanted;
                 yield return Until(() => g.State == GazeState.Locked, 40f); float againS = Time.time - tl; float wL = g.Wanted; second = g.State == GazeState.Locked && g.Locks == locksAtLoss + 1;
-                Check22(Mathf.Abs(stayS - S.lostStayS) < 0.3f && smallOn > 0.9f, $"lost: the small light stayed {stayS:0.0} s on the spot, then opened");
-                Check22(stillLost && dimLost < 0.1f && strLost > 0.9f, $"4 s into the wait on the lost spot the pool is still drawn (strength {strLost:0.00}) and the dimming is off (its share {dimLost:0.00})");
+                Check22(Mathf.Abs(stayS - S.lostStayS) < 0.3f && smallOn > 0.9f, $"lost: the small light stayed {stayS:0.0} s on the spot (the setting: {S.lostStayS:0.0}), then opened: a clean loss");
+                Check22(stillLost && dimLost < 0.1f && strLost > 0.9f, $"{Mathf.Max(1f, stay - 1f):0} s into the wait on the lost spot the pool is still drawn (strength {strLost:0.00}) and the dimming is off (its share {dimLost:0.00})");
                 if (!second) { GfBothFree(r, pt, pt.position, out string why); Check22(false, $"NO SECOND LOCK: {againS:0.0} s after the loss the state is {g.State} (locks {locksAtLoss} -> {g.Locks}, wanted {g.Wanted:0.0}); the view to him: {(why == "" ? "both points free" : why)}"); }
                 else Check22(wL - wS > S.lockAdds - 9f && wL > wS, $"he stood in the open: locked again {againS:0.0} s after it lost him (a new lock, locks {locksAtLoss} -> {g.Locks}); wanted {wS:0.0} -> {wL:0.0} (a new lock adds {S.lockAdds:0})");
             }
@@ -119,6 +135,24 @@ namespace GE.Survival.CrashWatch.EditorTools
                 Check22(g.State == GazeState.Locked && !b3 && searchS <= searchMax && Mathf.Abs(Time.time - tb - (S.blindS + S.lostStayS + searchS)) < 1f, $"after the blind time it waited on the lost spot, searched {searchS:0.0} s (at most {searchMax:0.0}: its reach {S.searchReachM:0} m at {S.searchMs:0} m a second, then {S.relockS:0} s in the open) and locked again in the open ({Time.time - tb:0.0} s after the flash; expected {S.blindS + S.lostStayS + searchS:0.0}); a flash inside the {S.blindRestS:0} s rest was refused");
             }
             else Say("  NOT TESTED (no clean loss to an open place, or no second lock): the second lock's place, the flash, the relock after the flash");
+            // ---- the come-back case (Lead 12-25): a sprint out of the light, he stands until 1.2 s after the loss, then walks back to where it lost him ----
+            for (int tryB = 0; tryB < 3 && !backDone && g.State == GazeState.Locked; tryB++)
+            {
+                var mb = Object.FindAnyObjectByType<GE.Survival.Move.MoveBody>(); { float tr = Time.time; while (mb && mb.Stamina < mb.Top * 0.95f && Time.time - tr < 30f) { Keep(); yield return null; } }
+                float yawB = tryB % 2 == 1 ? yaw + 180f : yaw; int l0 = lost, lk0 = g.Locks; In5.Hold(Key.W, true); In5.Hold(Key.LeftShift, true); float ts = Time.time;
+                while (lost == l0 && Time.time - ts < 40f) { if (T.Camera) T.Camera.Yaw = yawB; Keep(); yield return null; }
+                In5.Hold(Key.LeftShift, false); In5.Hold(Key.W, false); if (lost == l0) { Say($"      come-back try {tryB + 1}: the sprint never left the light"); continue; }
+                float tq = Time.time, wq = g.Wanted; string by = g.LostBy;
+                while (g.State == GazeState.Lost && Time.time - tq < 1.2f) { Keep(); yield return null; }
+                if (g.State != GazeState.Lost) { Say($"      come-back try {tryB + 1}: it relocked by itself {Time.time - tq:0.00} s after the loss ({by}), before he turned"); yield return Until(() => g.State == GazeState.Locked, 10f); continue; }
+                backDone = true; if (T.Camera) T.Camera.Yaw = yawB + 180f; In5.Hold(Key.W, true);
+                while (g.State == GazeState.Lost && Time.time - tq < stay + 0.5f) { if (T.Camera) T.Camera.Yaw = yawB + 180f; Keep(); yield return null; }
+                In5.Hold(Key.W, false); if (T.Camera) T.Camera.Yaw = yaw; float qb = Time.time - tq;
+                int lkB = g.Locks + (gfBad == 3 ? 1 : 0); float wB = g.Wanted + (gfBad == 4 ? S.lockAdds : 0f);
+                if (gfBad == 3) Say("      GFBAD 3: one lock count added to the come-back reading"); if (gfBad == 4) Say($"      GFBAD 4: +{S.lockAdds:0} added to the come-back reading");
+                Check22(g.State == GazeState.Locked && qb >= 1f && qb <= stay && lkB == lk0 && wB <= wq + 1f, $"he came back into the light {qb:0.00} s after the loss ({by}; the wait on the lost spot is {stay:0.0} s): {(g.State == GazeState.Locked ? "locked" : "NOT locked, state " + g.State)}, the same lock, no new count (locks {lk0} -> {lkB}), no +{S.lockAdds:0} (wanted {wq:0.0} -> {wB:0.0})");
+            }
+            if (!backDone) Check22(false, $"NOT TESTED: the come-back case (no loss he could walk back from; state {g.State})");
 
             // ---- let go, and back to the old search ----
             g.LetGo(); yield return Until(() => g.State == GazeState.Wandering, 60f); yield return Wait(1.5f);
