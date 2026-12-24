@@ -9,7 +9,7 @@ namespace GE.Survival.Core
         public static bool Off;
         /// <summary>The key help was asked for (H), and test text may be seen at all: the old lines come back for as long</summary>
         public static bool Help;
-        /// <summary>Test text and test keys are wanted over the one HUD: a gate, or the menu GE/HUD. Never in a play</summary>
+        /// <summary>Test text and test keys are wanted over the one HUD: F12 in Play, the menu GE/HUD (on from the start) or a gate. Off at the start of a play</summary>
         public static bool ShowTests;
         /// <summary>The test panels' own buttons and lines are drawn: never over the one HUD, unless asked for</summary>
         public static bool Tests => !Off || Help || ShowTests;

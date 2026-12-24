@@ -27,7 +27,7 @@ What the test forced is written on every side-by-side and in `reports/hud1/sleep
 
 ## Gone from the picture
 The "feels like" text, the block of key hints, the red bar, the grey slot boxes and the tests' panels. The old code is switched off, not deleted.
-Test text and test keys work only when the menu "GE/HUD/Test text and test keys in Play" is ticked. It starts unticked. The first version of this page said the ` key brought them back; that was wrong, it was H, and H also brought the old help text.
+Test text and test keys work only after **F12** (the Lead's ruling: one switch, starts off; F12 again hides all of it). The menu "GE/HUD/Test text and test keys in Play" has them on from the start of a Play; it starts unticked. The first version of this page said the ` key brought them back; that was wrong, it was H, and H also brought the old help text.
 
 ## Not built, because not decided
 The blink in the last ten seconds; good signs fading while he aims; the new too-heavy sign; "Lasts the night if you feed it"; UI-PACK-1's extras.
@@ -44,3 +44,11 @@ The blink in the last ten seconds; good signs fading while he aims; the new too-
 - **An old error in the Watcher's light:** Unity logs that the shader `GE/WatchBeamLight` does not suit the batching (`_WbShX`). It is in the log of every run and older than this job. The check counted it in one run of five only. Not fixed; it belongs to the light.
 - `HudGate.Count`, two scenes (`count_sleeper_playground.txt`, before the notes): one HUD, nobody else draws in both. Red, 2 lines: Survival_Loop without the sleeper's switches has the old body (known). Red, 3 lines: the pack clicks in the playground (likely two packs hear one click; read in the code, not proven).
 - Not run: the siege, build, grid and gun scenes. Frame time is not measured in this world.
+
+## The merged world, seed 1 (24 December, 23:41)
+This branch with `survival/sleeper-1` at 70c76666c inside it. The merge had no conflicts.
+- **Red, not from the HUD:** in the sleeper world check, the rifle is 18 degrees off the view as he starts to walk while aiming (limit 12). Coder 3's own report has the same red line with the same number, from before this merge.
+- **Red, old:** the click on the Watcher's test button does not open its sliders. The `.` key does. It was red before this work too.
+- The HUD check passed, F12 on and off included (`sleeper.txt`).
+- Coder 3's check of the six fixes passed (`merged_fix1_gate.txt`).
+- One run of that check hung and was thrown away: the game pauses when its window loses focus. The run that counts has that pause switched off.

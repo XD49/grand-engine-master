@@ -266,7 +266,7 @@ namespace GE.Survival.WatchBeam
         void OnGUI()
         {
             if (!S) return; var b = new Rect(Screen.width - 112f, 74f, 100f, 26f);
-            if (!open && !GE.Survival.Core.OldHud.Tests)
+            if (!GE.Survival.Core.OldHud.Tests)
             {
                 ButtonAt.Clear();
                 return;

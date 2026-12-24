@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using GE.Survival.Core;
 using GE.Survival.CrashWatch;
 using GE.Survival.Fire;
 using GE.Survival.FireScene;
@@ -148,6 +149,22 @@ namespace GE.Survival.Hud.EditorTools
                 yield return Wait(0.3);
             }
             Say(bad == 0, $"{testKeys.Length} test and help keys pressed in the play, {bad} do something");
+
+            // F12 is the one switch: on, the Watcher's sliders open; off, nothing of it stays
+            var sliders = Object.FindAnyObjectByType<CrashWatchPanel>();
+            yield return GateInput.Tap(Key.F12);
+            yield return GateInput.Tap(Key.Period);
+            yield return Wait(0.3);
+            yield return OthersText();
+            Say(OldHud.ShowTests && sliders.Open && seen.Count > 1000, $"F12: test text comes on and the . key opens the Watcher's sliders ({seen.Count} points, sliders open {sliders.Open})");
+            yield return GateInput.Tap(Key.F12);
+            yield return Wait(0.3);
+            yield return OthersText();
+            Say(!OldHud.ShowTests && seen.Count == 0 && OthersCanvases() == canvases, $"F12 again: all of it is gone, the open sliders too ({seen.Count} points)");
+            yield return GateInput.Tap(Key.F12);
+            yield return GateInput.Tap(Key.Period);
+            yield return GateInput.Tap(Key.F12);
+            Say(!OldHud.ShowTests && !sliders.Open, "the sliders are closed again and the switch is off");
         }
         static IEnumerator RunSleeper()
         {

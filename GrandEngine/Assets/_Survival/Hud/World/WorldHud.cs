@@ -11,6 +11,7 @@ using GE.Survival.Swarm;
 using GE.Survival.WatchGaze;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace GE.Survival.Hud
@@ -107,6 +108,8 @@ namespace GE.Survival.Hud
             if (!view) MakePack();
             hud.Hidden = loop && loop.RunOver;
             hud.StillCam = LoopInventory.StillMode ? LoopInventory.StillCam ? LoopInventory.StillCam : Eye : null;
+            // the one key for test text and test keys; it starts off
+            if (Keyboard.current != null && Keyboard.current.f12Key.wasPressedThisFrame) OldHud.ShowTests = !OldHud.ShowTests;
             OldHud.Help = OldHud.ShowTests && fire && fire.FullHelp;
             Pack();
             Life();

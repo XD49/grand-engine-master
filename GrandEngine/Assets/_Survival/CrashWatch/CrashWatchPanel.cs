@@ -37,7 +37,7 @@ namespace GE.Survival.CrashWatch
             if (kb.semicolonKey.wasPressedThisFrame) R.Jump(0);
             if (kb.slashKey.wasPressedThisFrame) R.ClearAir(!R.ClearAirOn);
         }
-        void LateUpdate() { if (Open) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
+        void LateUpdate() { if (Open && GE.Survival.Core.OldHud.Tests) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
 
         float Row(ref float y, float x, float w, string name, float v, float min, float max, string fmt)
         {
@@ -48,7 +48,7 @@ namespace GE.Survival.CrashWatch
 
         void OnGUI()
         {
-            if (!R || !Open && !GE.Survival.Core.OldHud.Tests) return; if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15 };
+            if (!R || !GE.Survival.Core.OldHud.Tests) return; if (st == null) st = new GUIStyle(GUI.skin.label) { fontSize = 15 };
             if (btn == null) btn = new GUIStyle(GUI.skin.box) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
             GUI.Box(ButtonRect, GUIContent.none); GUI.Label(ButtonRect, Open ? "Watcher  x" : "Watcher", btn); // the click is read in Update
             if (ViewOptions.HelpShown)
