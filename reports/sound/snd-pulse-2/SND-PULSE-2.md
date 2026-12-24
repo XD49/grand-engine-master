@@ -8,11 +8,12 @@
 
 ## Weak points
 
-1. **The pulse and the blast depend on a subscription.** See "Licence".
+1. **The pulse, the energy, the breath and the blast depend on a subscription.** See "Licence". The energy and the breath have no free backup yet.
 2. **The blast is only 2 dB louder than the pulse.** It is much brighter (about 9 dB louder above 250 Hz) and lasts longer, but if it does not feel like the biggest sound, turn the pulse and the rise down. The blast has no room left.
 3. **The pulse is almost all deep bass.** On a phone or small speaker most of its weight is lost.
 4. **The rise is very quiet,** 20 dB under the pulse, as he asked. Wind and guns may cover it. It is one number to turn up.
 5. Not tested in the game with guns, wind and machines.
+6. **The last-beat rule has never been run in the game,** only as a calculation outside it.
 
 ## What he has approved, and what he has not heard
 
@@ -95,16 +96,23 @@ Line numbers are from `survival/sleeper-1`.
 
 **The last beat is the blast (this changes the rule in the game)**
 - Today the blast fires when `Thaw` reaches 1 (`SwarmSleeper.cs:233` and `IceOff`). In a two-minute raid that is 2.4 s after the last beat, but by the beat's own rule (`Every`, `:264`) 4.1 s is due. The ear hears that as a mistake.
-- **At each beat, look ahead:** if at the present speed the thaw will be done before the next beat, the next beat is the blast. Fix its time now: this beat plus `Every(now)`.
-- `Thaw` may reach 1 before that. The ice still holds, and `IceOff` and the blast wait for the fixed time.
-- **If the thaw is done but this was not foreseen** (he built up the fire late), the ice holds, the next beat is a normal pulse, and the one after it is the blast. So the breath always has room.
-- If the fire goes out in the last gap and the thaw is not done: call off the blast, fade the breath out in 0.3 s, and look ahead again at the next beat.
+- **At each beat, look ahead:** if at the present speed the thaw will be done before the next beat, or is done already, the next beat is the blast. Fix its time now: this beat plus `Every(now)`.
+- `Thaw` may reach 1 before that. **The ice holds until the blast:** `IceOff` and `Blast` both wait for the fixed time.
+- **He cannot take the core before the blast.** The take opens at `Thawed` today (`:249`, `:61`). It must wait for the blast too, or he can take it through the ice.
+- **Once `Thaw` is 1, the beats and the blast no longer need the fire** (`go`, `:240`), until the blast has come. So a fire that goes out after that changes nothing, and the blast always comes. After the blast the rule is as today.
+- **Thaw done but not foreseen** (he built up the fire late): the ice holds, the next beat is a normal pulse, and the one after it is the blast. The ice can then hold for 5 to 7 s.
+- **The fire only gets weaker in the last gap:** the blast still comes at the fixed time. Set `Thaw` to 1 there. At most 2.5 % was missing in my cases.
+- **The fire goes out in the last gap before `Thaw` is 1:** call off the blast, clear the fixed time, fade the breath out in 0.3 s, and bring the rise and the energy back in 2 s if they had stopped. Look ahead again at the first beat after he lights it.
+- **`lastBlast` off:** all as today. The ice breaks at `Thaw` 1, with no waiting and no breath, and the energy stops there in 0.5 s.
+- `Refreeze` (`:310`) must clear the fixed time. A load or a restart too.
 - `GateThaw` may still blast at once. The breath is then left out.
+- **Two gates read `Thawed` as "the blast has come".** The walk gate asks for the blast 0.3 s after it (`CwProbeWalk.cs:418`) and would go red falsely. The siege gate takes the core at it (`SiegePlayTools.cs:313`). Both must wait for the blast.
 
 **The breath in**
 - It starts 3.02 s before the blast, so it ends 0.12 s before it.
 - While it plays, the last pulse fades out evenly over the last 2.2 s before that end.
 - Then 0.12 s with none of these sounds, then the blast.
+- When he dies: fade out in 0.5 s. A load or a restart: stop at once. Pause: it pauses, and the blast's fixed time waits with it. Too far away to hear the beats: do not play it.
 
 **The blast**
 - Its own name, played where `core_blast_boom` plays now (`SwarmSleeper.cs:397`).
@@ -137,6 +145,7 @@ Line numbers are from `survival/sleeper-1`.
 - Peaks before Master: pulse and rise 0.80 at most, blast and a fading rise 1.05 at most (0.63 after Master).
 - `last_beats_breath_blast`: the sum peaks at 0.85 before the blast and 0.95 in it, before Master. This does not count a dying machine or guns.
 - Energy loop: 21.6 s, steady within 1.5 dB by the second, no step at its joins. At full thaw it is at -22 dB, 11 dB under the pulse. In the last 10 s it covers part of the rise (3 dB over it between 300 and 1500 Hz).
+- The last-beat rule, run as a calculation with the game's numbers: 8 chosen fires (full, weak, built up late, weaker, out, lit again) and 400 random ones. The blast came every time, 3.5 to 4.7 s after the last beat, so the breath (3.02 s) always fits.
 - Breath: swells from -43 to -14.5 dB, then stops.
 - Ringing: two tones close together near 4800 Hz and a weaker one near 3300 Hz, -31 dB for 8 s. Together with the blast the sum peaks at 0.996 before Master (0.60 after).
 
@@ -148,5 +157,5 @@ Line numbers are from `survival/sleeper-1`.
 - A game that is sold is allowed, with any number of copies, and the sounds may be changed and mixed.
 - **The licence becomes permanent only when the game is completed while the subscription is active.** If the subscription is cancelled before that, the sounds must come out. The director will keep it until the game is finished.
 - The page does not say if early access counts as completed, or what happens with updates after cancelling. Ask Envato before cancelling.
-- Envato can end a licence, for example after a claim on the sound. The free backups are pulse A (`snd_raid_4/pulse_take_a.wav`) and `snd_raid_6/core_blast_boom_new.wav`.
+- Envato can end a licence, for example after a claim on the sound. The free backups are pulse A (`snd_raid_4/pulse_take_a.wav`) and `snd_raid_6/core_blast_boom_new.wav`. The energy and the breath have none yet.
 - **The raw packs stay out of git.** Players must not be able to take a sound out and use it by itself.
