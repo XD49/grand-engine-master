@@ -15,6 +15,8 @@ What the test forced is written on every side-by-side and in `reports/hud1/sleep
 8. **No sleeper still shows these approved parts:** the stamina line, the chosen slot, the red signs other than cold, the build cost, the hold bar, the reload strip. They are shown only in the HUD's own scene (`HudGate.Hud`), not in this world.
 9. **The raid still shows no machine this time.** He faces the fire; the raid runs, the machines are out of the picture.
 
+10. **Some test keys still work in a play, with Alt held** (the Checker's note; read in the code, not pressed by my check). They are the weather, the clock, start over, save and load (OneRig), the fog, high view, map and new land (TerrainOne), endless ammo and the rush (LoopGun), and the frost's softness (ColdBody). They are behind Alt by an older ruling, not behind F12. The Lead decides.
+
 ## What differs from the drawings
 - The pack: its words are "Made by hand", "Pack", "Axe", "Bench" and "500 kg"; the drawing has small letters and no "kg". The game also writes what a thing needs. The drawing's plates that explain the signs are not built (UI-PACK-1's extras, not decided).
 - The round count has no fine lines through it (the drawing has).
@@ -27,7 +29,7 @@ What the test forced is written on every side-by-side and in `reports/hud1/sleep
 
 ## Gone from the picture
 The "feels like" text, the block of key hints, the red bar, the grey slot boxes and the tests' panels. The old code is switched off, not deleted.
-Test text and test keys work only after **F12** (the Lead's ruling: one switch, starts off; F12 again hides all of it). The menu "GE/HUD/Test text and test keys in Play" has them on from the start of a Play; it starts unticked. The first version of this page said the ` key brought them back; that was wrong, it was H, and H also brought the old help text.
+Test text, and the test keys that need no Alt, work only after **F12** (the Lead's ruling: one switch, starts off; F12 again hides all of it). The menu "GE/HUD/Test text and test keys in Play" has them on from the start of a Play; it starts unticked. The first version of this page said the ` key brought them back; that was wrong, it was H, and H also brought the old help text.
 
 ## Not built, because not decided
 The blink in the last ten seconds; good signs fading while he aims; the new too-heavy sign; "Lasts the night if you feed it"; UI-PACK-1's extras.
@@ -35,13 +37,13 @@ The blink in the last ten seconds; good signs fading while he aims; the new too-
 ## Checks
 - `HudGate.Sleeper` (new: this world, all stills, one canvas in each): PASSED, 0 errors. Its first run was void: the game had paused itself because its window was not in front.
 - `LoopTools.SleeperWorldGate`: PASSED, 0 errors.
-- `HudGate.Sleeper`: PASSED (`sleeper.txt`). New in it, after the Checker's notes: 35 test and help keys are pressed in the play and none does anything; no text from anyone else in any still; the pack's clicks (made by hand, moved, halved, dropped) pass in **this** world.
+- `HudGate.Sleeper`: PASSED (`sleeper.txt`). New in it, after the Checker's notes: 35 test and help keys are pressed in the play, without Alt, and none does anything that the check can see: text, a jump over 3 m, the pace of time, the wind, the Watcher, the fog. **It would miss a change of weather, clock, ammo, life or pack;** no text from anyone else in any still; the pack's clicks (made by hand, moved, halved, dropped) pass in **this** world.
 - What the new part found first: H, I, Insert, F3 and the Watcher's keys did things in a play. One of my own runs said PASSED while F3 had brought all the old text back; I saw it in the stills. The check now looks at every canvas.
 - `LoopTools.SleeperWorldGate`: PASSED, 0 errors (`sleeper_world_gate.txt`).
 - `HudGate.Hud` and `HudGate.Top`: PASSED with the new line; their pictures are from these runs.
 - The Watcher's light buttons (`WatchBeamTools`): all work with the test switch on.
-- The Watcher's own test (`CwProbe -cw5`): every key works with the switch on. **Red, 1 line: a click on its "Watcher" button does not open the sliders.** The same line is red on `survival/sleeper-1` 923aeb373 without my work. Not fixed; the . key opens the same sliders.
-- **An old error in the Watcher's light:** Unity logs that the shader `GE/WatchBeamLight` does not suit the batching (`_WbShX`). It is in the log of every run and older than this job. The check counted it in one run of five only. Not fixed; it belongs to the light.
+- The Watcher's own test (`CwProbe -cw5`): every key works with the switch on. **Red, 1 line: a click on its "Watcher" button does not open the sliders.** The same line is red on `survival/sleeper-1` 923aeb373 without my work (its log: `watcher_button_on_923aeb373.txt`). Not fixed; the . key opens the same sliders.
+- **An error in the Watcher's light:** Unity logs that the shader `GE/WatchBeamLight` does not suit the batching (`_WbShX`). It is in the logs of the HUD check and of the light's own test, not in the others; an earlier version of this page said every run. My branch does not change that shader. I have no log of it from before my work, so "older than this job" is not proven. Not fixed; it belongs to the light.
 - `HudGate.Count`, two scenes (`count_sleeper_playground.txt`, before the notes): one HUD, nobody else draws in both. Red, 2 lines: Survival_Loop without the sleeper's switches has the old body (known). Red, 3 lines: the pack clicks in the playground (likely two packs hear one click; read in the code, not proven).
 - Not run: the siege, build, grid and gun scenes. Frame time is not measured in this world.
 
