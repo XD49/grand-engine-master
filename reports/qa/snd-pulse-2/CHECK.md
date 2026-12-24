@@ -1,3 +1,22 @@
+# Check: SND-PULSE-2, the new blast and the one wiring page
+
+**PASS WITH NOTES.** The blast file is clean and the page's numbers hold. The Coder part misses a second ice crack that plays at the same moment.
+
+Checked at `22acb41df` (main). I measured all the sound files again and read the code on `survival/sleeper-1`. I ran no Unity. Newest park note: add 201.
+
+1. **Two ice cracks play at the blast, and the page names one.** Line 397 of `SwarmSleeper.cs` plays `ice_crack_big`, as the page says. `IceOff()` also plays it at full volume (line 415) and then calls the blast in the same frame (line 418). If the Coder removes only line 397, a crack still plays over the approved blast. P2 and its switch must say what happens to both.
+2. **A third sound can play there too.** When the blast kills a machine, line 398 plays `machine_die` at full volume. It is not in the sound he approved, and the page does not mention it.
+3. **1.11 is not the highest sum.** It is right for the timing in Sound's test. The thaw can finish at any time after a beat. With the blast 0.25 s after a hit, I measure 1.63 before `Sfx.Master` and 0.98 after it. That still does not clip, but nothing is left for guns and machines at that moment.
+4. **For the Lead:** the new blast is the director's choice as Sound reports it. I find it on Sound's page only, not in the park notes. It is in `DECISIONS.md` with that source.
+
+**Holds up:** blast 9.4 s, stereo, peak 0.95, no flat tops, starts and ends at zero, full after about 0.1 s. Loudest 0.4 s: blast -8.6 dB, pulse -10.6 dB. Without the part under 250 Hz: -12.0 and about -21 dB. Beats every 3.5 s with the siren: 0.80. The distance curve is the one the blast has today. The two proposals are marked as not heard by him.
+
+**Not proved:** the licence text (only Sound has read it), "byte for byte" (the clip is an mp4; its loudness over time matches the file), and how it all sounds in the game.
+
+**Open with the director:** after the blast, a siren on every beat or on every second beat.
+
+## Older check
+
 # Check: SND-PULSE-2, the last three lines and the quieter siren
 
 **PASS WITH NOTES.** The three missing lines are on the page: the master volume, the siren on the pulse's distance curve, and `pulse_3_big` first after a fire is lit again.
