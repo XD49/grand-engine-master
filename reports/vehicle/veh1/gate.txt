@@ -1,3 +1,4 @@
+sha 4e54d2746
 VEH-1 gate; domain reload is off, as he plays
 ---- Play 1
    light scout, packed: 107 m in 14.0 s, top 8.7 m/s, no grip 0.0 s, highest 0.0 m
@@ -6,36 +7,40 @@ VEH-1 gate; domain reload is off, as he plays
    light scout, rock: 107 m in 14.0 s, top 8.7 m/s, no grip 0.1 s, highest 0.2 m
    light scout, ice: 103 m in 14.0 s, top 8.7 m/s, no grip 5.9 s, highest 0.2 m
    light scout, 15 deg packed: UP in 11.2 s, top 8.5 m/s, no grip 0.3 s, highest 0.1 m
-   light scout, 15 deg loose: UP in 14.3 s, top 7.4 m/s, no grip 0.5 s, highest 0.3 m
+   light scout, 15 deg loose: UP in 14.3 s, top 7.4 m/s, no grip 0.4 s, highest 0.3 m
    light scout, 25 deg packed: does not get up (as far as 18 m of 27), top 8.5 m/s, no grip 21.5 s, highest 0.2 m
-   light scout, 25 deg loose: does not get up (as far as 9 m of 27), top 7.4 m/s, no grip 22.7 s, highest 0.3 m
-   light scout, 35 deg packed: does not get up (as far as 1 m of 25), top 8.5 m/s, no grip 19.5 s, highest 0.3 m
-   light scout, 35 deg loose: does not get up (as far as 1 m of 25), top 7.4 m/s, no grip 23.3 s, highest 0.5 m
-   light scout, bumps: 114 m in 16.5 s, top 8.6 m/s, no grip 1.0 s, highest 0.3 m
-   light scout, slalom: 186 m in 39.7 s, top 5.1 m/s, no grip 0.0 s, highest 0.0 m
-   light scout, the game's land: 195 m in 37.8 s, top 9.6 m/s, no grip 0.2 s, highest 0.3 m
+   light scout, 25 deg loose: does not get up (as far as 9 m of 27), top 7.4 m/s, no grip 22.8 s, highest 0.3 m
+   light scout, 35 deg packed: does not get up (as far as 1 m of 25), top 8.5 m/s, no grip 19.6 s, highest 0.3 m
+   light scout, 35 deg loose: does not get up (as far as 1 m of 25), top 7.4 m/s, no grip 23.9 s, highest 0.5 m
+   light scout, 21 deg packed: UP in 14.0 s, top 8.5 m/s, no grip 0.7 s, highest 0.1 m
+   light scout, 16 deg loose: UP in 15.4 s, top 7.4 m/s, no grip 0.8 s, highest 0.3 m
+   light scout, bumps: 114 m in 16.6 s, top 8.4 m/s, no grip 1.3 s, highest 0.3 m
+   light scout, slalom: 186 m in 39.8 s, top 5.1 m/s, no grip 0.0 s, highest 0.0 m
+   light scout, the game's land: 195 m in 37.9 s, top 9.6 m/s, no grip 0.2 s, highest 0.3 m
    light scout, parked on 15 packed, heading 0: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    light scout, parked on 15 packed, heading 90: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    light scout, parked on 15 packed, heading 180: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
-   light scout, on its roof: lay there, R, then 13.5 m in 3 s
+   light scout, on its roof: lay there, R, then 13.4 m in 3 s
    sledge hauler, packed: 79 m in 14.0 s, top 6.1 m/s, no grip 0.0 s, highest 0.0 m
    sledge hauler, 30 cm loose: 71 m in 14.0 s, top 5.4 m/s, no grip 0.0 s, highest 0.2 m
-   sledge hauler, 60 cm loose: 60 m in 14.0 s, top 5.2 m/s, no grip 0.1 s, highest 0.4 m
+   sledge hauler, 60 cm loose: 60 m in 14.0 s, top 5.2 m/s, no grip 0.1 s, highest 0.5 m
    sledge hauler, rock: 79 m in 14.0 s, top 6.1 m/s, no grip 0.0 s, highest 0.2 m
    sledge hauler, ice: 79 m in 14.0 s, top 6.1 m/s, no grip 0.7 s, highest 0.2 m
    sledge hauler, 15 deg packed: UP in 15.0 s, top 6.1 m/s, no grip 0.0 s, highest 0.1 m
    sledge hauler, 15 deg loose: UP in 19.7 s, top 5.4 m/s, no grip 0.1 s, highest 0.3 m
    sledge hauler, 25 deg packed: does not get up (as far as 14 m of 27), top 6.1 m/s, no grip 18.9 s, highest 0.2 m
-   sledge hauler, 25 deg loose: does not get up (as far as 7 m of 27), top 5.4 m/s, no grip 21.0 s, highest 0.4 m
+   sledge hauler, 25 deg loose: does not get up (as far as 7 m of 27), top 5.4 m/s, no grip 20.8 s, highest 0.4 m
    sledge hauler, 35 deg packed: does not get up (as far as 1 m of 25), top 6.1 m/s, no grip 19.3 s, highest 0.3 m
-   sledge hauler, 35 deg loose: does not get up (as far as 1 m of 25), top 5.4 m/s, no grip 22.5 s, highest 0.5 m
-   sledge hauler, bumps: 114 m in 21.1 s, top 6.1 m/s, no grip 0.5 s, highest 0.2 m
+   sledge hauler, 35 deg loose: does not get up (as far as 1 m of 25), top 5.4 m/s, no grip 22.4 s, highest 0.5 m
+   sledge hauler, 21 deg packed: UP in 19.9 s, top 6.1 m/s, no grip 0.3 s, highest 0.2 m
+   sledge hauler, 16 deg loose: UP in 21.4 s, top 5.4 m/s, no grip 0.1 s, highest 0.3 m
+   sledge hauler, bumps: 114 m in 21.2 s, top 6.1 m/s, no grip 0.5 s, highest 0.2 m
    sledge hauler, slalom: 186 m in 40.0 s, top 5.1 m/s, no grip 0.0 s, highest 0.0 m
    sledge hauler, the game's land: 171 m in 45.0 s, top 6.5 m/s, no grip 0.0 s, highest 0.2 m
    sledge hauler, parked on 15 packed, heading 0: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    sledge hauler, parked on 15 packed, heading 90: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    sledge hauler, parked on 15 packed, heading 180: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
-   sledge hauler, on its roof: lay there, R, then 11.9 m in 3 s
+   sledge hauler, on its roof: lay there, R, then 11.8 m in 3 s
    heavy crawler, packed: 54 m in 14.0 s, top 4.0 m/s, no grip 0.3 s, highest 0.1 m
    heavy crawler, 30 cm loose: 53 m in 14.0 s, top 3.9 m/s, no grip 0.3 s, highest 0.2 m
    heavy crawler, 60 cm loose: 51 m in 14.0 s, top 3.9 m/s, no grip 0.3 s, highest 0.4 m
@@ -43,104 +48,133 @@ VEH-1 gate; domain reload is off, as he plays
    heavy crawler, ice: 54 m in 14.0 s, top 4.1 m/s, no grip 0.3 s, highest 0.1 m
    heavy crawler, 15 deg packed: UP in 20.1 s, top 4.0 m/s, no grip 0.3 s, highest 0.2 m
    heavy crawler, 15 deg loose: UP in 20.7 s, top 3.9 m/s, no grip 0.3 s, highest 0.4 m
-   heavy crawler, 25 deg packed: UP in 24.6 s, top 4.0 m/s, no grip 0.8 s, highest 0.3 m
-   heavy crawler, 25 deg loose: UP in 26.3 s, top 3.9 m/s, no grip 9.7 s, highest 0.6 m
+   heavy crawler, 25 deg packed: UP in 24.6 s, top 4.0 m/s, no grip 0.7 s, highest 0.3 m
+   heavy crawler, 25 deg loose: UP in 26.2 s, top 3.9 m/s, no grip 9.5 s, highest 0.6 m
    heavy crawler, 35 deg packed: does not get up (as far as 2 m of 25), top 4.0 m/s, no grip 20.6 s, highest 0.6 m
-   heavy crawler, 35 deg loose: does not get up (as far as 2 m of 25), top 3.9 m/s, no grip 20.4 s, highest 0.8 m
+   heavy crawler, 35 deg loose: does not get up (as far as 2 m of 25), top 3.9 m/s, no grip 20.5 s, highest 0.8 m
+   heavy crawler, 21 deg packed: UP in 22.2 s, top 4.0 m/s, no grip 0.4 s, highest 0.3 m
+   heavy crawler, 16 deg loose: UP in 21.0 s, top 3.9 m/s, no grip 0.3 s, highest 0.4 m
    heavy crawler, bumps: 114 m in 30.0 s, top 4.0 m/s, no grip 0.4 s, highest 0.1 m
-   heavy crawler, slalom: 110 m in 40.0 s, top 4.0 m/s, no grip 7.3 s, highest 0.1 m
+   heavy crawler, slalom: 69 m in 40.0 s, top 4.0 m/s, no grip 20.2 s, highest 0.1 m
    heavy crawler, the game's land: 118 m in 45.0 s, top 4.4 m/s, no grip 0.3 s, highest 0.2 m
    heavy crawler, parked on 15 packed, heading 0: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    heavy crawler, parked on 15 packed, heading 90: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    heavy crawler, parked on 15 packed, heading 180: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    heavy crawler, on its roof: lay there, R, then 9.9 m in 3 s
    wheeled truck, packed: 154 m in 14.0 s, top 13.3 m/s, no grip 1.5 s, highest 0.0 m
-   wheeled truck, 30 cm loose: 93 m in 14.0 s, top 7.4 m/s, no grip 1.8 s, highest 0.1 m
-   wheeled truck, 60 cm loose: 20 m in 14.0 s, top 6.4 m/s, no grip 12.9 s, highest 0.2 m
+   wheeled truck, 30 cm loose: 90 m in 14.0 s, top 7.1 m/s, no grip 1.9 s, highest 0.1 m
+   wheeled truck, 60 cm loose: 19 m in 14.0 s, top 6.4 m/s, no grip 12.9 s, highest 0.2 m
    wheeled truck, rock: 153 m in 14.0 s, top 13.3 m/s, no grip 1.8 s, highest 0.1 m
    wheeled truck, ice: 138 m in 14.0 s, top 13.3 m/s, no grip 8.3 s, highest 0.1 m
    wheeled truck, 15 deg packed: UP in 8.3 s, top 11.5 m/s, no grip 2.0 s, highest 0.2 m
-   wheeled truck, 15 deg loose: does not get up (as far as 13 m of 29), top 7.1 m/s, no grip 25.7 s, highest 0.2 m
+   wheeled truck, 15 deg loose: does not get up (as far as 12 m of 29), top 6.9 m/s, no grip 25.6 s, highest 0.3 m
    wheeled truck, 25 deg packed: UP in 10.4 s, top 11.5 m/s, no grip 4.9 s, highest 0.3 m
-   wheeled truck, 25 deg loose: does not get up (as far as 2 m of 27), top 7.1 m/s, no grip 25.7 s, highest 0.4 m
+   wheeled truck, 25 deg loose: does not get up (as far as 2 m of 27), top 6.9 m/s, no grip 25.7 s, highest 0.4 m
    wheeled truck, 35 deg packed: does not get up (as far as 1 m of 25), top 11.5 m/s, no grip 20.6 s, highest 0.5 m
-   wheeled truck, 35 deg loose: does not get up (as far as 1 m of 25), top 7.2 m/s, no grip 24.9 s, highest 0.6 m
-   wheeled truck, bumps: 114 m in 11.7 s, top 12.9 m/s, no grip 1.8 s, highest 0.1 m
-   wheeled truck, slalom: 186 m in 40.0 s, top 5.3 m/s, no grip 9.4 s, highest 0.1 m
-   wheeled truck, the game's land: 195 m in 35.2 s, top 11.7 m/s, no grip 7.6 s, highest 0.2 m
+   wheeled truck, 35 deg loose: does not get up (as far as 1 m of 25), top 6.9 m/s, no grip 25.1 s, highest 0.6 m
+   wheeled truck, 21 deg packed: UP in 9.1 s, top 11.5 m/s, no grip 2.3 s, highest 0.2 m
+   wheeled truck, 16 deg loose: does not get up (as far as 11 m of 29), top 6.9 m/s, no grip 25.7 s, highest 0.3 m
+   wheeled truck, bumps: 114 m in 11.7 s, top 12.7 m/s, no grip 1.8 s, highest 0.1 m
+   wheeled truck, slalom: 185 m in 40.0 s, top 5.3 m/s, no grip 9.3 s, highest 0.0 m
+   wheeled truck, the game's land: 195 m in 36.5 s, top 11.5 m/s, no grip 8.5 s, highest 0.2 m
    wheeled truck, parked on 15 packed, heading 0: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    wheeled truck, parked on 15 packed, heading 90: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    wheeled truck, parked on 15 packed, heading 180: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
-   wheeled truck, on its roof: lay there, R, then 14.6 m in 3 s
+   wheeled truck, on its roof: lay there, R, then 14.7 m in 3 s
+   light scout hull: 3 moving parts in place, drawn 1.14 x 1.10 x 2.80 m, stretched (1.00, 1.00, 1.00)
+   sledge hauler hull: 3 moving parts in place, drawn 1.24 x 1.10 x 3.10 m, stretched (1.09, 1.00, 1.11)
+   heavy crawler hull: 2 moving parts in place, drawn 2.50 x 2.40 x 4.60 m, stretched (1.00, 1.00, 1.00)
+   wheeled truck hull: 4 moving parts in place, drawn 2.00 x 2.10 x 4.60 m, stretched (1.00, 1.00, 1.00)
    light scout towing, packed: 52 m in 9 s, then 8.2 m/s, hitch at most 0.1 cm apart
    light scout towing, 30 cm loose: 44 m in 9 s, then 6.4 m/s, hitch at most 0.0 cm apart
-   light scout towing, 60 cm loose: 33 m in 9 s, then 4.0 m/s, hitch at most 0.0 cm apart
+   light scout towing, 60 cm loose: 33 m in 9 s, then 3.9 m/s, hitch at most 0.0 cm apart
    light scout towing, rock: 52 m in 9 s, then 8.2 m/s, hitch at most 0.1 cm apart
    light scout towing, ice: 41 m in 9 s, then 5.3 m/s, hitch at most 0.0 cm apart
    light scout towing, 15 deg packed: 46 m in 9 s, then 3.0 m/s, hitch at most 0.5 cm apart
    light scout towing, 15 deg loose: 41 m in 9 s, then 1.1 m/s, hitch at most 0.3 cm apart
    light scout towing, 25 deg packed: 42 m in 9 s, then -0.4 m/s, hitch at most 0.6 cm apart
-   light scout towing, 25 deg loose: 38 m in 9 s, then -0.2 m/s, hitch at most 0.4 cm apart
+   light scout towing, 25 deg loose: 38 m in 9 s, then -0.2 m/s, hitch at most 0.5 cm apart
    light scout towing, 35 deg packed: 37 m in 9 s, then -1.6 m/s, hitch at most 0.6 cm apart
-   light scout towing, 35 deg loose: 36 m in 9 s, then -0.2 m/s, hitch at most 0.5 cm apart
+   light scout towing, 35 deg loose: 36 m in 9 s, then -0.2 m/s, hitch at most 0.6 cm apart
+   light scout towing, 21 deg packed: 44 m in 9 s, then 0.6 m/s, hitch at most 0.3 cm apart
+   light scout towing, 16 deg loose: 41 m in 9 s, then 0.8 m/s, hitch at most 0.3 cm apart
    light scout towing, bumps: 48 m in 9 s, then 5.2 m/s, hitch at most 0.2 cm apart
-   light scout towing, slalom: 38 m in 9 s, then 4.6 m/s, hitch at most 0.2 cm apart
-   light scout towing, the game's land: 32 m in 9 s, then 0.0 m/s, hitch at most 0.0 cm apart
+   light scout towing, slalom: 38 m in 9 s, then 4.5 m/s, hitch at most 0.2 cm apart
+   light scout towing, the game's land: 30 m of way in 9 s; 246 m of way and 172 m across in 45.0 s, 5.5 m/s at the end, top 7.6 m/s, no grip 2.0 s, longest stand 0.0 s, hitch at most 0.1 cm apart
    sledge hauler towing, packed: 37 m in 9 s, then 5.6 m/s, hitch at most 0.0 cm apart
    sledge hauler towing, 30 cm loose: 32 m in 9 s, then 4.0 m/s, hitch at most 0.0 cm apart
    sledge hauler towing, 60 cm loose: 22 m in 9 s, then 1.8 m/s, hitch at most 0.0 cm apart
    sledge hauler towing, rock: 37 m in 9 s, then 5.6 m/s, hitch at most 0.0 cm apart
    sledge hauler towing, ice: 31 m in 9 s, then 3.6 m/s, hitch at most 0.0 cm apart
    sledge hauler towing, 15 deg packed: 37 m in 9 s, then 2.4 m/s, hitch at most 0.2 cm apart
-   sledge hauler towing, 15 deg loose: 32 m in 9 s, then 2.3 m/s, hitch at most 0.7 cm apart
-   sledge hauler towing, 25 deg packed: 36 m in 9 s, then 0.5 m/s, hitch at most 0.4 cm apart
-   sledge hauler towing, 25 deg loose: 32 m in 9 s, then 1.5 m/s, hitch at most 0.2 cm apart
+   sledge hauler towing, 15 deg loose: 32 m in 9 s, then 2.3 m/s, hitch at most 0.1 cm apart
+   sledge hauler towing, 25 deg packed: 36 m in 9 s, then 0.5 m/s, hitch at most 0.7 cm apart
+   sledge hauler towing, 25 deg loose: 32 m in 9 s, then 1.6 m/s, hitch at most 0.2 cm apart
    sledge hauler towing, 35 deg packed: 35 m in 9 s, then 0.2 m/s, hitch at most 0.5 cm apart
-   sledge hauler towing, 35 deg loose: 32 m in 9 s, then 1.1 m/s, hitch at most 0.2 cm apart
+   sledge hauler towing, 35 deg loose: 32 m in 9 s, then 1.1 m/s, hitch at most 0.5 cm apart
+   sledge hauler towing, 21 deg packed: 36 m in 9 s, then 1.2 m/s, hitch at most 0.2 cm apart
+   sledge hauler towing, 16 deg loose: 32 m in 9 s, then 2.2 m/s, hitch at most 0.1 cm apart
    sledge hauler towing, bumps: 36 m in 9 s, then 4.0 m/s, hitch at most 0.2 cm apart
-   sledge hauler towing, slalom: 33 m in 9 s, then 5.1 m/s, hitch at most 0.1 cm apart
-   sledge hauler towing, the game's land: 13 m in 9 s, then 0.0 m/s, hitch at most 0.0 cm apart
+   sledge hauler towing, slalom: 33 m in 9 s, then 5.0 m/s, hitch at most 0.1 cm apart
+   sledge hauler towing, the game's land: 22 m of way in 9 s; 23 m of way and 18 m across in 45.0 s, 0.0 m/s at the end, top 4.2 m/s, no grip 15.7 s, longest stand 36.5 s, hitch at most 0.0 cm apart
+      TOO HEAVY FOR IT, not a fault of the hitch: stops for 36.5 s with W down at (244.34, 2.55, 122.95): it can push 1500 N, the slope, the snow and the sledge ask 1922 N
    heavy crawler towing, packed: 32 m in 9 s, then 3.9 m/s, hitch at most 1.2 cm apart
-   heavy crawler towing, 30 cm loose: 30 m in 9 s, then 3.6 m/s, hitch at most 1.2 cm apart
-   heavy crawler towing, 60 cm loose: 28 m in 9 s, then 3.3 m/s, hitch at most 1.5 cm apart
+   heavy crawler towing, 30 cm loose: 30 m in 9 s, then 3.6 m/s, hitch at most 1.1 cm apart
+   heavy crawler towing, 60 cm loose: 28 m in 9 s, then 3.3 m/s, hitch at most 1.4 cm apart
    heavy crawler towing, rock: 32 m in 9 s, then 3.9 m/s, hitch at most 0.4 cm apart
    heavy crawler towing, ice: 32 m in 9 s, then 3.9 m/s, hitch at most 0.0 cm apart
    heavy crawler towing, 15 deg packed: 32 m in 9 s, then 3.0 m/s, hitch at most 0.5 cm apart
-   heavy crawler towing, 15 deg loose: 30 m in 9 s, then 2.9 m/s, hitch at most 0.4 cm apart
+   heavy crawler towing, 15 deg loose: 30 m in 9 s, then 2.9 m/s, hitch at most 0.5 cm apart
    heavy crawler towing, 25 deg packed: 32 m in 9 s, then 2.3 m/s, hitch at most 1.0 cm apart
    heavy crawler towing, 25 deg loose: 30 m in 9 s, then 2.4 m/s, hitch at most 0.8 cm apart
    heavy crawler towing, 35 deg packed: 32 m in 9 s, then 1.6 m/s, hitch at most 0.8 cm apart
-   heavy crawler towing, 35 deg loose: 30 m in 9 s, then 1.8 m/s, hitch at most 0.7 cm apart
+   heavy crawler towing, 35 deg loose: 30 m in 9 s, then 1.8 m/s, hitch at most 0.8 cm apart
+   heavy crawler towing, 21 deg packed: 32 m in 9 s, then 2.6 m/s, hitch at most 0.5 cm apart
+   heavy crawler towing, 16 deg loose: 30 m in 9 s, then 2.9 m/s, hitch at most 0.5 cm apart
    heavy crawler towing, bumps: 31 m in 9 s, then 3.5 m/s, hitch at most 0.9 cm apart
-   heavy crawler towing, slalom: 29 m in 9 s, then 3.5 m/s, hitch at most 0.9 cm apart
-   heavy crawler towing, the game's land: 20 m in 9 s, then 0.0 m/s, hitch at most 1.1 cm apart
+   heavy crawler towing, slalom: 29 m in 9 s, then 3.5 m/s, hitch at most 1.1 cm apart
+   heavy crawler towing, the game's land: 26 m of way in 9 s; 157 m of way and 109 m across in 45.0 s, 3.7 m/s at the end, top 4.3 m/s, no grip 0.5 s, longest stand 0.0 s, hitch at most 0.0 cm apart
    wheeled truck towing, packed: 72 m in 9 s, then 12.6 m/s, hitch at most 0.0 cm apart
-   wheeled truck towing, 30 cm loose: 45 m in 9 s, then 6.0 m/s, hitch at most 0.0 cm apart
+   wheeled truck towing, 30 cm loose: 44 m in 9 s, then 5.7 m/s, hitch at most 0.0 cm apart
    wheeled truck towing, 60 cm loose: 17 m in 9 s, then 0.2 m/s, hitch at most 0.0 cm apart
    wheeled truck towing, rock: 71 m in 9 s, then 12.6 m/s, hitch at most 0.0 cm apart
    wheeled truck towing, ice: 53 m in 9 s, then 9.1 m/s, hitch at most 0.0 cm apart
    wheeled truck towing, 15 deg packed: 61 m in 9 s, then 8.2 m/s, hitch at most 0.1 cm apart
-   wheeled truck towing, 15 deg loose: 40 m in 9 s, then 0.1 m/s, hitch at most 0.3 cm apart
+   wheeled truck towing, 15 deg loose: 39 m in 9 s, then 0.1 m/s, hitch at most 1.0 cm apart
    wheeled truck towing, 25 deg packed: 51 m in 9 s, then -0.5 m/s, hitch at most 4.1 cm apart
-   wheeled truck towing, 25 deg loose: 37 m in 9 s, then -0.1 m/s, hitch at most 0.6 cm apart
+   wheeled truck towing, 25 deg loose: 36 m in 9 s, then -0.1 m/s, hitch at most 0.8 cm apart
    wheeled truck towing, 35 deg packed: 40 m in 9 s, then -3.3 m/s, hitch at most 0.5 cm apart
-   wheeled truck towing, 35 deg loose: 35 m in 9 s, then -0.2 m/s, hitch at most 0.6 cm apart
-   wheeled truck towing, bumps: 65 m in 9 s, then 10.5 m/s, hitch at most 3.3 cm apart
-   wheeled truck towing, slalom: 58 m in 9 s, then 10.8 m/s, hitch at most 0.4 cm apart
-   wheeled truck towing, the game's land: 13 m in 9 s, then 0.0 m/s, hitch at most 0.0 cm apart
-   out 120 times, "no room" 0 times; he walks after it
-   72 slider ends driven over the ridges with the sledge on
+   wheeled truck towing, 35 deg loose: 35 m in 9 s, then -0.2 m/s, hitch at most 0.7 cm apart
+   wheeled truck towing, 21 deg packed: 55 m in 9 s, then 2.8 m/s, hitch at most 0.1 cm apart
+   wheeled truck towing, 16 deg loose: 39 m in 9 s, then 0.1 m/s, hitch at most 0.9 cm apart
+   wheeled truck towing, bumps: 65 m in 9 s, then 8.4 m/s, hitch at most 2.8 cm apart
+   wheeled truck towing, slalom: 59 m in 9 s, then 10.8 m/s, hitch at most 0.3 cm apart
+   wheeled truck towing, the game's land: 24 m of way in 9 s; 24 m of way and 19 m across in 45.0 s, 0.0 m/s at the end, top 5.5 m/s, no grip 43.6 s, longest stand 37.9 s, hitch at most 0.0 cm apart
+      TOO HEAVY FOR IT, not a fault of the hitch: stops for 37.9 s with W down at (244.61, 2.53, 123.84): it can push 8048 N, the slope, the snow and the sledge ask 10033 N
+   getting in: his head is up to 0.00 m through the roof, the last of it 0.00 s after E
+   out 128 times, "no room" 0 times; he walks after it
+   74 slider ends driven over the ridges with the sledge on
    10 m/s in loose snow, ms:   frame mid / 95% / worst    the snow's own work, all of it: mid / 95% / worst    mean    its parts at 95%: marks, ground, ruts   frames
-   30 cm, no marks     at 10.3 m/s    16.7 /  16.9 /  17.6        0.0 /   0.0 /   0.0    0.0      0.0, 0.0, 0.0   897
-   30 cm, both at once at 10.3 m/s    16.7 /  21.5 /  25.3        8.1 /  11.4 /  21.9    7.6      4.5, 7.5, 3.7   894
-   30 cm, packs only   at 10.3 m/s    16.7 /  17.5 /  39.8        0.0 /   6.6 /  13.5    1.4      0.0, 6.6, 2.0   894
-   30 cm, ruts only    at 10.3 m/s    16.7 /  18.5 /  42.3        0.0 /  11.7 /  32.3    2.5      7.7, 4.0, 3.9   886
-   30 cm, both         at 10.3 m/s    16.7 /  18.9 /  24.5        1.6 /  12.0 /  19.3    3.8      7.5, 6.2, 3.8   890
-   60 cm, no marks     at 10.1 m/s    16.7 /  16.7 /  17.4        0.0 /   0.0 /   0.0    0.0      0.0, 0.0, 0.0   890
-   60 cm, both at once at 10.1 m/s    16.7 /  21.3 /  22.9        7.9 /  11.5 /  17.9    7.4      4.3, 7.4, 3.5   889
-   60 cm, packs only   at 10.1 m/s    16.7 /  16.7 /  21.6        0.0 /   5.9 /  11.3    1.3      0.0, 5.9, 2.0   890
-   60 cm, ruts only    at 10.1 m/s    16.7 /  19.3 /  28.1        0.0 /  12.5 /  21.5    2.6      8.3, 4.2, 3.9   876
-   60 cm, both         at 10.1 m/s    16.7 /  22.0 /  47.2        1.8 /  14.9 /  35.5    4.6      9.7, 6.8, 4.6   853
+   30 cm, no marks     at 10.3 m/s    16.7 /  49.6 /  73.4        0.0 /   0.0 /   0.0    0.0      0.0, 0.0, 0.0   648
+      its own work, all of the frame: 13.6 / 40.7 / 59.6; the worst frame: 73.4 on the clock, 40.1 its own work, snow 0.0 on the clock (marks 0.0, ground 0.0, ruts 0.0), memory clean-ups 1
+   30 cm, both at once at 10.3 m/s    16.6 /  58.3 /  85.8        6.4 /  15.4 /  34.7    7.6      10.6, 4.6, 5.0   626
+      its own work, all of the frame: 11.3 / 56.2 / 76.2; the worst frame: 85.8 on the clock, 71.2 its own work, snow 12.2 on the clock (marks 7.6, ground 0.2, ruts 4.3), memory clean-ups 1
+   30 cm, packs only   at 10.3 m/s    16.7 /  65.5 / 142.2        0.0 /   8.1 /  17.5    1.7      0.0, 4.6, 3.1   585
+      its own work, all of the frame: 13.0 / 46.0 / 61.3; the worst frame: 142.2 on the clock, 41.4 its own work, snow 0.0 on the clock (marks 0.0, ground 0.0, ruts 0.0), memory clean-ups 0
+   30 cm, ruts only    at 10.3 m/s    16.6 /  58.8 / 120.3        6.4 /  10.6 /  24.4    6.3      6.2, 0.7, 5.0   609
+      its own work, all of the frame: 13.1 / 50.0 / 78.5; the worst frame: 120.3 on the clock, 48.6 its own work, snow 9.7 on the clock (marks 5.0, ground 0.7, ruts 4.0), memory clean-ups 1
+   30 cm, both         at 10.3 m/s    16.6 /  66.7 / 202.3        7.2 /  13.8 /  81.4    8.5      7.7, 3.9, 5.9   553
+      its own work, all of the frame: 12.8 / 50.6 / 69.3; the worst frame: 202.3 on the clock, 55.2 its own work, snow 16.0 on the clock (marks 11.4, ground 0.2, ruts 4.3), memory clean-ups 2
+   60 cm, no marks     at 10.1 m/s    16.7 /  46.1 /  91.6        0.0 /   0.0 /   0.0    0.0      0.0, 0.0, 0.0   650
+      its own work, all of the frame: 15.1 / 40.7 / 54.5; the worst frame: 91.6 on the clock, 40.7 its own work, snow 0.0 on the clock (marks 0.0, ground 0.0, ruts 0.0), memory clean-ups 1
+   60 cm, both at once at 10.1 m/s    17.9 /  60.1 /  95.0        7.3 /  23.4 /  49.6    9.8      17.7, 4.9, 6.1   563
+      its own work, all of the frame: 10.7 / 59.9 / 87.4; the worst frame: 95.0 on the clock, 63.5 its own work, snow 25.2 on the clock (marks 18.1, ground 0.2, ruts 6.8), memory clean-ups 2
+   60 cm, packs only   at 10.1 m/s    16.7 /  52.8 /  93.7        0.0 /   6.9 /  49.6    1.4      0.0, 3.9, 2.9   636
+      its own work, all of the frame: 15.5 / 45.8 / 60.4; the worst frame: 93.7 on the clock, 41.2 its own work, snow 0.0 on the clock (marks 0.0, ground 0.0, ruts 0.0), memory clean-ups 1
+   60 cm, ruts only    at 10.1 m/s    16.7 /  68.4 / 493.4        6.9 /  13.8 / 371.0    8.7      8.0, 0.7, 5.6   524
+      its own work, all of the frame: 12.5 / 52.3 / 75.3; the worst frame: 493.4 on the clock, 67.4 its own work, snow 29.4 on the clock (marks 20.9, ground 1.7, ruts 6.8), memory clean-ups 2
+   60 cm, both         at 10.1 m/s    16.0 /  66.9 / 105.4        8.0 /  13.1 /  28.8    8.5      8.3, 4.4, 6.1   562
+      its own work, all of the frame: 12.3 / 54.8 / 78.1; the worst frame: 105.4 on the clock, 48.5 its own work, snow 12.1 on the clock (marks 5.2, ground 0.5, ruts 6.5), memory clean-ups 0
    Play 1 is stopped with him in the vehicle
 ---- Play 2
    light scout, packed: 107 m in 14.0 s, top 8.7 m/s, no grip 0.0 s, highest 0.0 m
@@ -151,34 +185,38 @@ VEH-1 gate; domain reload is off, as he plays
    light scout, 15 deg packed: UP in 11.2 s, top 8.5 m/s, no grip 0.3 s, highest 0.1 m
    light scout, 15 deg loose: UP in 14.3 s, top 7.4 m/s, no grip 0.5 s, highest 0.3 m
    light scout, 25 deg packed: does not get up (as far as 18 m of 27), top 8.5 m/s, no grip 21.5 s, highest 0.2 m
-   light scout, 25 deg loose: does not get up (as far as 9 m of 27), top 7.4 m/s, no grip 22.8 s, highest 0.3 m
+   light scout, 25 deg loose: does not get up (as far as 9 m of 27), top 7.4 m/s, no grip 22.7 s, highest 0.3 m
    light scout, 35 deg packed: does not get up (as far as 1 m of 25), top 8.5 m/s, no grip 19.5 s, highest 0.3 m
-   light scout, 35 deg loose: does not get up (as far as 1 m of 25), top 7.4 m/s, no grip 23.3 s, highest 0.5 m
-   light scout, bumps: 114 m in 16.5 s, top 8.4 m/s, no grip 1.2 s, highest 0.3 m
+   light scout, 35 deg loose: does not get up (as far as 1 m of 25), top 7.4 m/s, no grip 23.4 s, highest 0.5 m
+   light scout, 21 deg packed: UP in 14.0 s, top 8.5 m/s, no grip 0.7 s, highest 0.1 m
+   light scout, 16 deg loose: UP in 15.4 s, top 7.4 m/s, no grip 0.7 s, highest 0.3 m
+   light scout, bumps: 114 m in 16.5 s, top 8.6 m/s, no grip 1.0 s, highest 0.3 m
    light scout, slalom: 186 m in 39.7 s, top 5.1 m/s, no grip 0.0 s, highest 0.0 m
-   light scout, the game's land: 195 m in 37.8 s, top 9.6 m/s, no grip 0.2 s, highest 0.2 m
+   light scout, the game's land: 195 m in 37.9 s, top 9.6 m/s, no grip 0.2 s, highest 0.3 m
    light scout, parked on 15 packed, heading 0: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    light scout, parked on 15 packed, heading 90: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    light scout, parked on 15 packed, heading 180: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    light scout, on its roof: lay there, R, then 13.4 m in 3 s
    sledge hauler, packed: 79 m in 14.0 s, top 6.1 m/s, no grip 0.0 s, highest 0.0 m
    sledge hauler, 30 cm loose: 71 m in 14.0 s, top 5.4 m/s, no grip 0.0 s, highest 0.2 m
-   sledge hauler, 60 cm loose: 60 m in 14.0 s, top 5.2 m/s, no grip 0.1 s, highest 0.4 m
+   sledge hauler, 60 cm loose: 60 m in 14.0 s, top 5.2 m/s, no grip 0.1 s, highest 0.5 m
    sledge hauler, rock: 79 m in 14.0 s, top 6.1 m/s, no grip 0.0 s, highest 0.2 m
    sledge hauler, ice: 79 m in 14.0 s, top 6.1 m/s, no grip 0.7 s, highest 0.2 m
    sledge hauler, 15 deg packed: UP in 15.0 s, top 6.1 m/s, no grip 0.0 s, highest 0.1 m
    sledge hauler, 15 deg loose: UP in 19.7 s, top 5.4 m/s, no grip 0.1 s, highest 0.3 m
    sledge hauler, 25 deg packed: does not get up (as far as 14 m of 27), top 6.1 m/s, no grip 18.9 s, highest 0.2 m
-   sledge hauler, 25 deg loose: does not get up (as far as 7 m of 27), top 5.4 m/s, no grip 20.9 s, highest 0.4 m
+   sledge hauler, 25 deg loose: does not get up (as far as 7 m of 27), top 5.4 m/s, no grip 20.7 s, highest 0.4 m
    sledge hauler, 35 deg packed: does not get up (as far as 1 m of 25), top 6.1 m/s, no grip 19.3 s, highest 0.3 m
    sledge hauler, 35 deg loose: does not get up (as far as 1 m of 25), top 5.4 m/s, no grip 22.5 s, highest 0.5 m
-   sledge hauler, bumps: 114 m in 21.0 s, top 6.1 m/s, no grip 0.4 s, highest 0.2 m
-   sledge hauler, slalom: 186 m in 40.0 s, top 5.1 m/s, no grip 0.0 s, highest 0.0 m
+   sledge hauler, 21 deg packed: UP in 19.9 s, top 6.1 m/s, no grip 0.3 s, highest 0.2 m
+   sledge hauler, 16 deg loose: UP in 21.4 s, top 5.4 m/s, no grip 0.1 s, highest 0.3 m
+   sledge hauler, bumps: 114 m in 21.0 s, top 6.1 m/s, no grip 0.5 s, highest 0.2 m
+   sledge hauler, slalom: 186 m in 40.0 s, top 5.1 m/s, no grip 0.0 s, highest 0.1 m
    sledge hauler, the game's land: 171 m in 45.0 s, top 6.5 m/s, no grip 0.0 s, highest 0.2 m
    sledge hauler, parked on 15 packed, heading 0: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    sledge hauler, parked on 15 packed, heading 90: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    sledge hauler, parked on 15 packed, heading 180: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
-   sledge hauler, on its roof: lay there, R, then 11.9 m in 3 s
+   sledge hauler, on its roof: lay there, R, then 11.8 m in 3 s
    heavy crawler, packed: 54 m in 14.0 s, top 4.0 m/s, no grip 0.3 s, highest 0.1 m
    heavy crawler, 30 cm loose: 53 m in 14.0 s, top 3.9 m/s, no grip 0.3 s, highest 0.2 m
    heavy crawler, 60 cm loose: 51 m in 14.0 s, top 3.9 m/s, no grip 0.3 s, highest 0.4 m
@@ -186,10 +224,12 @@ VEH-1 gate; domain reload is off, as he plays
    heavy crawler, ice: 54 m in 14.0 s, top 4.1 m/s, no grip 0.3 s, highest 0.1 m
    heavy crawler, 15 deg packed: UP in 20.1 s, top 4.0 m/s, no grip 0.3 s, highest 0.2 m
    heavy crawler, 15 deg loose: UP in 20.7 s, top 3.9 m/s, no grip 0.3 s, highest 0.4 m
-   heavy crawler, 25 deg packed: UP in 24.6 s, top 4.0 m/s, no grip 0.8 s, highest 0.3 m
-   heavy crawler, 25 deg loose: UP in 26.3 s, top 3.9 m/s, no grip 9.7 s, highest 0.6 m
+   heavy crawler, 25 deg packed: UP in 24.6 s, top 4.0 m/s, no grip 0.7 s, highest 0.3 m
+   heavy crawler, 25 deg loose: UP in 26.2 s, top 3.9 m/s, no grip 9.5 s, highest 0.6 m
    heavy crawler, 35 deg packed: does not get up (as far as 2 m of 25), top 4.0 m/s, no grip 20.6 s, highest 0.6 m
-   heavy crawler, 35 deg loose: does not get up (as far as 2 m of 25), top 3.9 m/s, no grip 20.4 s, highest 0.8 m
+   heavy crawler, 35 deg loose: does not get up (as far as 2 m of 25), top 3.9 m/s, no grip 20.5 s, highest 0.8 m
+   heavy crawler, 21 deg packed: UP in 22.3 s, top 4.0 m/s, no grip 0.4 s, highest 0.3 m
+   heavy crawler, 16 deg loose: UP in 21.0 s, top 3.9 m/s, no grip 0.3 s, highest 0.4 m
    heavy crawler, bumps: 114 m in 30.0 s, top 4.0 m/s, no grip 0.4 s, highest 0.1 m
    heavy crawler, slalom: 110 m in 40.0 s, top 4.0 m/s, no grip 9.2 s, highest 0.1 m
    heavy crawler, the game's land: 118 m in 45.0 s, top 4.4 m/s, no grip 0.3 s, highest 0.2 m
@@ -197,91 +237,118 @@ VEH-1 gate; domain reload is off, as he plays
    heavy crawler, parked on 15 packed, heading 90: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    heavy crawler, parked on 15 packed, heading 180: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    heavy crawler, on its roof: lay there, R, then 9.9 m in 3 s
-   wheeled truck, packed: 154 m in 14.0 s, top 13.3 m/s, no grip 1.5 s, highest 0.0 m
-   wheeled truck, 30 cm loose: 93 m in 14.0 s, top 7.4 m/s, no grip 1.8 s, highest 0.1 m
-   wheeled truck, 60 cm loose: 20 m in 14.0 s, top 6.4 m/s, no grip 12.9 s, highest 0.2 m
+   wheeled truck, packed: 154 m in 14.0 s, top 13.3 m/s, no grip 1.6 s, highest 0.0 m
+   wheeled truck, 30 cm loose: 91 m in 14.0 s, top 7.1 m/s, no grip 1.8 s, highest 0.1 m
+   wheeled truck, 60 cm loose: 19 m in 14.0 s, top 6.4 m/s, no grip 12.9 s, highest 0.2 m
    wheeled truck, rock: 153 m in 14.0 s, top 13.3 m/s, no grip 1.8 s, highest 0.1 m
    wheeled truck, ice: 138 m in 14.0 s, top 13.3 m/s, no grip 8.3 s, highest 0.1 m
    wheeled truck, 15 deg packed: UP in 8.3 s, top 11.5 m/s, no grip 2.0 s, highest 0.2 m
-   wheeled truck, 15 deg loose: does not get up (as far as 13 m of 29), top 7.1 m/s, no grip 25.7 s, highest 0.2 m
+   wheeled truck, 15 deg loose: does not get up (as far as 12 m of 29), top 6.9 m/s, no grip 25.7 s, highest 0.3 m
    wheeled truck, 25 deg packed: UP in 10.4 s, top 11.5 m/s, no grip 4.9 s, highest 0.3 m
-   wheeled truck, 25 deg loose: does not get up (as far as 2 m of 27), top 7.1 m/s, no grip 25.7 s, highest 0.4 m
+   wheeled truck, 25 deg loose: does not get up (as far as 1 m of 27), top 6.9 m/s, no grip 25.7 s, highest 0.4 m
    wheeled truck, 35 deg packed: does not get up (as far as 1 m of 25), top 11.5 m/s, no grip 20.6 s, highest 0.5 m
-   wheeled truck, 35 deg loose: does not get up (as far as 1 m of 25), top 7.2 m/s, no grip 24.9 s, highest 0.6 m
-   wheeled truck, bumps: 114 m in 11.7 s, top 12.7 m/s, no grip 1.7 s, highest 0.1 m
-   wheeled truck, slalom: 185 m in 40.0 s, top 5.3 m/s, no grip 9.1 s, highest 0.0 m
-   wheeled truck, the game's land: 195 m in 35.3 s, top 11.7 m/s, no grip 7.6 s, highest 0.2 m
+   wheeled truck, 35 deg loose: does not get up (as far as 1 m of 25), top 7.0 m/s, no grip 25.2 s, highest 0.6 m
+   wheeled truck, 21 deg packed: UP in 9.1 s, top 11.5 m/s, no grip 2.3 s, highest 0.2 m
+   wheeled truck, 16 deg loose: does not get up (as far as 11 m of 29), top 7.0 m/s, no grip 25.6 s, highest 0.3 m
+   wheeled truck, bumps: 114 m in 11.7 s, top 12.7 m/s, no grip 1.8 s, highest 0.1 m
+   wheeled truck, slalom: 185 m in 40.0 s, top 5.3 m/s, no grip 8.9 s, highest 0.0 m
+   wheeled truck, the game's land: 195 m in 36.6 s, top 11.5 m/s, no grip 8.7 s, highest 0.2 m
    wheeled truck, parked on 15 packed, heading 0: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    wheeled truck, parked on 15 packed, heading 90: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    wheeled truck, parked on 15 packed, heading 180: 0.0 cm in 5 s with the brake, 0.0 cm in 4 s empty
    wheeled truck, on its roof: lay there, R, then 14.7 m in 3 s
+   light scout hull: 3 moving parts in place, drawn 1.14 x 1.10 x 2.80 m, stretched (1.00, 1.00, 1.00)
+   sledge hauler hull: 3 moving parts in place, drawn 1.24 x 1.10 x 3.10 m, stretched (1.09, 1.00, 1.11)
+   heavy crawler hull: 2 moving parts in place, drawn 2.50 x 2.40 x 4.60 m, stretched (1.00, 1.00, 1.00)
+   wheeled truck hull: 4 moving parts in place, drawn 2.00 x 2.10 x 4.60 m, stretched (1.00, 1.00, 1.00)
    light scout towing, packed: 52 m in 9 s, then 8.2 m/s, hitch at most 0.1 cm apart
    light scout towing, 30 cm loose: 44 m in 9 s, then 6.4 m/s, hitch at most 0.0 cm apart
-   light scout towing, 60 cm loose: 33 m in 9 s, then 4.0 m/s, hitch at most 0.0 cm apart
+   light scout towing, 60 cm loose: 33 m in 9 s, then 3.9 m/s, hitch at most 0.0 cm apart
    light scout towing, rock: 52 m in 9 s, then 8.2 m/s, hitch at most 0.1 cm apart
    light scout towing, ice: 41 m in 9 s, then 5.3 m/s, hitch at most 0.0 cm apart
    light scout towing, 15 deg packed: 46 m in 9 s, then 3.0 m/s, hitch at most 0.5 cm apart
    light scout towing, 15 deg loose: 41 m in 9 s, then 1.1 m/s, hitch at most 0.3 cm apart
-   light scout towing, 25 deg packed: 42 m in 9 s, then -0.4 m/s, hitch at most 0.7 cm apart
+   light scout towing, 25 deg packed: 42 m in 9 s, then -0.4 m/s, hitch at most 0.6 cm apart
    light scout towing, 25 deg loose: 38 m in 9 s, then -0.2 m/s, hitch at most 0.5 cm apart
-   light scout towing, 35 deg packed: 37 m in 9 s, then -1.6 m/s, hitch at most 0.3 cm apart
-   light scout towing, 35 deg loose: 36 m in 9 s, then -0.2 m/s, hitch at most 0.5 cm apart
-   light scout towing, bumps: 48 m in 9 s, then 5.1 m/s, hitch at most 0.9 cm apart
-   light scout towing, slalom: 38 m in 9 s, then 4.4 m/s, hitch at most 0.2 cm apart
-   light scout towing, the game's land: 32 m in 9 s, then 0.0 m/s, hitch at most 0.0 cm apart
+   light scout towing, 35 deg packed: 37 m in 9 s, then -1.6 m/s, hitch at most 0.6 cm apart
+   light scout towing, 35 deg loose: 36 m in 9 s, then -0.2 m/s, hitch at most 0.6 cm apart
+   light scout towing, 21 deg packed: 44 m in 9 s, then 0.6 m/s, hitch at most 0.3 cm apart
+   light scout towing, 16 deg loose: 41 m in 9 s, then 0.8 m/s, hitch at most 0.3 cm apart
+   light scout towing, bumps: 48 m in 9 s, then 5.2 m/s, hitch at most 0.2 cm apart
+   light scout towing, slalom: 38 m in 9 s, then 4.5 m/s, hitch at most 0.4 cm apart
+   light scout towing, the game's land: 30 m of way in 9 s; 241 m of way and 170 m across in 45.0 s, 5.6 m/s at the end, top 7.6 m/s, no grip 2.1 s, longest stand 0.0 s, hitch at most 0.1 cm apart
    sledge hauler towing, packed: 37 m in 9 s, then 5.6 m/s, hitch at most 0.0 cm apart
    sledge hauler towing, 30 cm loose: 32 m in 9 s, then 4.0 m/s, hitch at most 0.0 cm apart
-   sledge hauler towing, 60 cm loose: 22 m in 9 s, then 1.7 m/s, hitch at most 0.0 cm apart
+   sledge hauler towing, 60 cm loose: 22 m in 9 s, then 1.8 m/s, hitch at most 0.0 cm apart
    sledge hauler towing, rock: 37 m in 9 s, then 5.6 m/s, hitch at most 0.0 cm apart
    sledge hauler towing, ice: 31 m in 9 s, then 3.6 m/s, hitch at most 0.0 cm apart
    sledge hauler towing, 15 deg packed: 37 m in 9 s, then 2.4 m/s, hitch at most 0.2 cm apart
-   sledge hauler towing, 15 deg loose: 32 m in 9 s, then 2.3 m/s, hitch at most 0.5 cm apart
+   sledge hauler towing, 15 deg loose: 32 m in 9 s, then 2.3 m/s, hitch at most 0.1 cm apart
    sledge hauler towing, 25 deg packed: 36 m in 9 s, then 0.5 m/s, hitch at most 0.7 cm apart
    sledge hauler towing, 25 deg loose: 32 m in 9 s, then 1.6 m/s, hitch at most 0.2 cm apart
    sledge hauler towing, 35 deg packed: 35 m in 9 s, then 0.2 m/s, hitch at most 0.5 cm apart
    sledge hauler towing, 35 deg loose: 32 m in 9 s, then 1.1 m/s, hitch at most 0.2 cm apart
+   sledge hauler towing, 21 deg packed: 36 m in 9 s, then 1.2 m/s, hitch at most 0.2 cm apart
+   sledge hauler towing, 16 deg loose: 32 m in 9 s, then 2.2 m/s, hitch at most 0.2 cm apart
    sledge hauler towing, bumps: 36 m in 9 s, then 4.0 m/s, hitch at most 0.2 cm apart
    sledge hauler towing, slalom: 33 m in 9 s, then 5.0 m/s, hitch at most 0.1 cm apart
-   sledge hauler towing, the game's land: 14 m in 9 s, then 0.0 m/s, hitch at most 0.0 cm apart
+   sledge hauler towing, the game's land: 22 m of way in 9 s; 23 m of way and 18 m across in 45.0 s, 0.0 m/s at the end, top 4.2 m/s, no grip 15.7 s, longest stand 36.5 s, hitch at most 0.0 cm apart
+      TOO HEAVY FOR IT, not a fault of the hitch: stops for 36.5 s with W down at (244.38, 2.56, 123.07): it can push 1500 N, the slope, the snow and the sledge ask 1911 N
    heavy crawler towing, packed: 32 m in 9 s, then 3.9 m/s, hitch at most 1.2 cm apart
-   heavy crawler towing, 30 cm loose: 30 m in 9 s, then 3.6 m/s, hitch at most 1.1 cm apart
-   heavy crawler towing, 60 cm loose: 28 m in 9 s, then 3.3 m/s, hitch at most 1.6 cm apart
+   heavy crawler towing, 30 cm loose: 30 m in 9 s, then 3.6 m/s, hitch at most 0.6 cm apart
+   heavy crawler towing, 60 cm loose: 28 m in 9 s, then 3.3 m/s, hitch at most 1.1 cm apart
    heavy crawler towing, rock: 32 m in 9 s, then 3.9 m/s, hitch at most 0.4 cm apart
    heavy crawler towing, ice: 32 m in 9 s, then 3.9 m/s, hitch at most 0.0 cm apart
    heavy crawler towing, 15 deg packed: 32 m in 9 s, then 3.0 m/s, hitch at most 0.5 cm apart
-   heavy crawler towing, 15 deg loose: 30 m in 9 s, then 2.9 m/s, hitch at most 0.4 cm apart
-   heavy crawler towing, 25 deg packed: 32 m in 9 s, then 2.3 m/s, hitch at most 1.0 cm apart
+   heavy crawler towing, 15 deg loose: 30 m in 9 s, then 2.9 m/s, hitch at most 0.5 cm apart
+   heavy crawler towing, 25 deg packed: 32 m in 9 s, then 2.3 m/s, hitch at most 0.9 cm apart
    heavy crawler towing, 25 deg loose: 30 m in 9 s, then 2.4 m/s, hitch at most 0.8 cm apart
    heavy crawler towing, 35 deg packed: 32 m in 9 s, then 1.6 m/s, hitch at most 0.8 cm apart
-   heavy crawler towing, 35 deg loose: 30 m in 9 s, then 1.8 m/s, hitch at most 0.7 cm apart
-   heavy crawler towing, bumps: 31 m in 9 s, then 3.5 m/s, hitch at most 1.1 cm apart
-   heavy crawler towing, slalom: 29 m in 9 s, then 3.5 m/s, hitch at most 1.0 cm apart
-   heavy crawler towing, the game's land: 20 m in 9 s, then 0.0 m/s, hitch at most 1.0 cm apart
+   heavy crawler towing, 35 deg loose: 30 m in 9 s, then 1.8 m/s, hitch at most 0.8 cm apart
+   heavy crawler towing, 21 deg packed: 32 m in 9 s, then 2.6 m/s, hitch at most 0.5 cm apart
+   heavy crawler towing, 16 deg loose: 30 m in 9 s, then 2.9 m/s, hitch at most 0.5 cm apart
+   heavy crawler towing, bumps: 31 m in 9 s, then 3.5 m/s, hitch at most 0.7 cm apart
+   heavy crawler towing, slalom: 29 m in 9 s, then 3.5 m/s, hitch at most 0.4 cm apart
+   heavy crawler towing, the game's land: 26 m of way in 9 s; 157 m of way and 109 m across in 45.0 s, 3.7 m/s at the end, top 4.3 m/s, no grip 0.5 s, longest stand 0.0 s, hitch at most 0.0 cm apart
    wheeled truck towing, packed: 72 m in 9 s, then 12.6 m/s, hitch at most 0.0 cm apart
-   wheeled truck towing, 30 cm loose: 45 m in 9 s, then 6.0 m/s, hitch at most 0.0 cm apart
+   wheeled truck towing, 30 cm loose: 44 m in 9 s, then 5.7 m/s, hitch at most 0.0 cm apart
    wheeled truck towing, 60 cm loose: 17 m in 9 s, then 0.2 m/s, hitch at most 0.0 cm apart
    wheeled truck towing, rock: 72 m in 9 s, then 12.6 m/s, hitch at most 0.0 cm apart
    wheeled truck towing, ice: 53 m in 9 s, then 9.1 m/s, hitch at most 0.0 cm apart
-   wheeled truck towing, 15 deg packed: 61 m in 9 s, then 8.3 m/s, hitch at most 0.1 cm apart
-   wheeled truck towing, 15 deg loose: 40 m in 9 s, then 0.1 m/s, hitch at most 0.9 cm apart
-   wheeled truck towing, 25 deg packed: 51 m in 9 s, then -0.4 m/s, hitch at most 2.0 cm apart
-   wheeled truck towing, 25 deg loose: 37 m in 9 s, then -0.1 m/s, hitch at most 0.6 cm apart
+   wheeled truck towing, 15 deg packed: 61 m in 9 s, then 8.2 m/s, hitch at most 0.1 cm apart
+   wheeled truck towing, 15 deg loose: 39 m in 9 s, then 0.1 m/s, hitch at most 0.4 cm apart
+   wheeled truck towing, 25 deg packed: 51 m in 9 s, then -0.4 m/s, hitch at most 4.1 cm apart
+   wheeled truck towing, 25 deg loose: 36 m in 9 s, then -0.1 m/s, hitch at most 0.5 cm apart
    wheeled truck towing, 35 deg packed: 40 m in 9 s, then -3.2 m/s, hitch at most 1.4 cm apart
-   wheeled truck towing, 35 deg loose: 35 m in 9 s, then -0.2 m/s, hitch at most 1.2 cm apart
-   wheeled truck towing, bumps: 65 m in 9 s, then 8.5 m/s, hitch at most 2.8 cm apart
-   wheeled truck towing, slalom: 59 m in 9 s, then 10.8 m/s, hitch at most 0.3 cm apart
-   wheeled truck towing, the game's land: 13 m in 9 s, then 0.0 m/s, hitch at most 0.0 cm apart
-   out 120 times, "no room" 0 times; he walks after it
+   wheeled truck towing, 35 deg loose: 35 m in 9 s, then -0.2 m/s, hitch at most 0.7 cm apart
+   wheeled truck towing, 21 deg packed: 55 m in 9 s, then 2.8 m/s, hitch at most 0.1 cm apart
+   wheeled truck towing, 16 deg loose: 39 m in 9 s, then 0.1 m/s, hitch at most 0.5 cm apart
+   wheeled truck towing, bumps: 65 m in 9 s, then 8.2 m/s, hitch at most 2.7 cm apart
+   wheeled truck towing, slalom: 58 m in 9 s, then 10.8 m/s, hitch at most 0.5 cm apart
+   wheeled truck towing, the game's land: 24 m of way in 9 s; 24 m of way and 19 m across in 45.0 s, 0.0 m/s at the end, top 5.5 m/s, no grip 43.6 s, longest stand 37.9 s, hitch at most 0.0 cm apart
+      TOO HEAVY FOR IT, not a fault of the hitch: stops for 37.9 s with W down at (244.64, 2.53, 124.04): it can push 8063 N, the slope, the snow and the sledge ask 9060 N
+   getting in: his head is up to 0.00 m through the roof, the last of it 0.00 s after E
+   out 128 times, "no room" 0 times; he walks after it
    10 m/s in loose snow, ms:   frame mid / 95% / worst    the snow's own work, all of it: mid / 95% / worst    mean    its parts at 95%: marks, ground, ruts   frames
-   30 cm, no marks     at 10.3 m/s    16.7 /  16.8 / 135.8        0.0 /   0.0 /   0.0    0.0      0.0, 0.0, 0.0   873
-   30 cm, both at once at 10.3 m/s    16.7 /  22.2 / 108.3        8.3 /  14.2 / 106.7    9.1      4.8, 9.1, 3.9   831
-   30 cm, packs only   at 10.3 m/s    16.7 /  16.7 /  21.5        0.0 /   6.0 /  12.0    1.3      0.0, 6.0, 2.0   894
-   30 cm, ruts only    at 10.3 m/s    16.7 /  18.5 /  24.3        0.0 /  11.5 /  18.9    2.4      7.5, 4.0, 3.7   889
-   30 cm, both         at 10.3 m/s    16.7 /  19.3 /  26.7        1.5 /  12.1 /  20.1    3.9      7.6, 6.3, 3.8   888
-   60 cm, no marks     at 10.1 m/s    16.7 /  16.7 /  16.9        0.0 /   0.0 /   0.0    0.0      0.0, 0.0, 0.0   890
-   60 cm, both at once at 10.1 m/s    16.7 /  21.3 /  23.3        7.9 /  10.9 /  18.1    7.4      4.3, 7.3, 3.5   889
-   60 cm, packs only   at 10.1 m/s    16.7 /  16.7 /  20.8        0.0 /   6.0 /  11.9    1.4      0.0, 6.0, 2.1   889
-   60 cm, ruts only    at 10.1 m/s    16.7 /  20.5 / 272.9        0.0 /  13.2 /  99.3    3.0      8.8, 4.3, 4.2   825
-   60 cm, both         at 10.1 m/s    16.7 /  21.6 /  31.8        1.6 /  14.5 /  23.8    4.4      9.7, 6.5, 4.5   858
+   30 cm, no marks     at 10.3 m/s    16.7 /  38.2 / 440.8        0.0 /   0.0 /   0.0    0.0      0.0, 0.0, 0.0   688
+      its own work, all of the frame: 15.6 / 35.8 / 46.5; the worst frame: 440.8 on the clock, 3.8 its own work, snow 0.0 on the clock (marks 0.0, ground 0.0, ruts 0.0), memory clean-ups 0
+   30 cm, both at once at 10.3 m/s    16.7 /  42.1 /  54.1        5.0 /   9.2 /  18.6    5.5      5.4, 2.9, 3.8   720
+      its own work, all of the frame: 16.5 / 38.2 / 51.8; the worst frame: 54.1 on the clock, 51.8 its own work, snow 4.9 on the clock (marks 0.0, ground 2.7, ruts 2.2), memory clean-ups 1
+   30 cm, packs only   at 10.3 m/s    16.7 /  38.3 /  64.9        0.0 /   5.1 /  12.7    0.9      0.0, 2.9, 2.3   727
+      its own work, all of the frame: 15.9 / 35.6 / 44.2; the worst frame: 64.9 on the clock, 36.5 its own work, snow 0.0 on the clock (marks 0.0, ground 0.0, ruts 0.0), memory clean-ups 0
+   30 cm, ruts only    at 10.3 m/s    16.7 /  39.6 /  48.2        4.8 /   7.2 /  11.7    3.6      4.2, 0.5, 3.5   734
+      its own work, all of the frame: 15.9 / 38.3 / 44.8; the worst frame: 48.2 on the clock, 44.8 its own work, snow 3.7 on the clock (marks 1.3, ground 0.2, ruts 2.1), memory clean-ups 1
+   30 cm, both         at 10.3 m/s    16.7 /  40.5 /  50.9        5.2 /   7.3 /   9.9    4.6      4.1, 2.7, 3.7   732
+      its own work, all of the frame: 16.1 / 38.8 / 47.0; the worst frame: 50.9 on the clock, 47.0 its own work, snow 5.3 on the clock (marks 2.4, ground 0.2, ruts 2.7), memory clean-ups 1
+   60 cm, no marks     at 10.1 m/s    16.7 /  36.6 /  46.7        0.0 /   0.0 /   0.0    0.0      0.0, 0.0, 0.0   717
+      its own work, all of the frame: 15.5 / 34.5 / 43.9; the worst frame: 46.7 on the clock, 43.4 its own work, snow 0.0 on the clock (marks 0.0, ground 0.0, ruts 0.0), memory clean-ups 0
+   60 cm, both at once at 10.1 m/s    16.7 /  39.7 /  51.0        4.9 /  10.2 /  39.4    5.6      6.1, 3.2, 4.3   724
+      its own work, all of the frame: 14.9 / 42.5 / 64.0; the worst frame: 51.0 on the clock, 50.2 its own work, snow 10.9 on the clock (marks 4.5, ground 0.5, ruts 5.8), memory clean-ups 1
+   60 cm, packs only   at 10.1 m/s    16.7 /  48.6 / 210.1        0.0 /   6.5 /  12.2    1.3      0.0, 3.4, 2.8   639
+      its own work, all of the frame: 15.3 / 41.8 / 56.6; the worst frame: 210.1 on the clock, 45.1 its own work, snow 5.3 on the clock (marks 0.0, ground 2.9, ruts 2.3), memory clean-ups 1
+   60 cm, ruts only    at 10.1 m/s    16.7 /  51.9 / 131.0        5.9 /   9.3 /  48.6    5.4      5.3, 0.5, 4.4   641
+      its own work, all of the frame: 14.3 / 45.2 / 59.4; the worst frame: 131.0 on the clock, 48.8 its own work, snow 48.6 on the clock (marks 4.4, ground 0.5, ruts 43.7), memory clean-ups 1
+   60 cm, both         at 10.1 m/s    16.6 /  50.2 / 135.3        6.4 /  10.0 /  23.5    6.6      5.4, 3.7, 5.1   659
+      its own work, all of the frame: 14.5 / 45.0 / 54.3; the worst frame: 135.3 on the clock, 50.1 its own work, snow 12.0 on the clock (marks 7.3, ground 0.5, ruts 4.2), memory clean-ups 1
    Play 2 is stopped with him in the vehicle
-==== PASSED, 1125 s
+==== PASSED, 5345 s

@@ -1,0 +1,41 @@
+All of this file: sha 8970db18d (4e54d2746 plus the fuller audit, gate-only code), 12-24. Crash world seed 1, W and Shift held 160 s.
+== crash world, he walks
+Play 1 (Survival_Loop): 974 redraws, 526 of them in part; 12214 pieces compared, worst height 8.92 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 52, worst cover 0.223 | worst height was 39.8 m from him, allowed there 13.1 mm; worst cover 39.8 m from him, allowed there 0.301, points past it 0; quads split otherwise: worst middle 44.8 mm, 20.4 m from him, allowed there 13.1 mm, quads past it 48
+== siege
+Play 1 (Survival_SiegePlay): 1027 redraws, 937 of them in part; 11397 pieces compared, worst height 27.29 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 3789, worst cover 0.163 | worst height was 73.6 m from him, allowed there 40.1 mm; worst cover 74.0 m from him, allowed there 0.551, points past it 0; quads split otherwise: worst middle 0.1 mm, 73.2 m from him, allowed there 34.0 mm, quads past it 0
+== crash world, he walks, the OLD way (whole pieces, GROUND_OLD=1)
+Play 1 (Survival_Loop, old way): 2832 redraws, 0 of them in part; 0 pieces compared, worst height 0.00 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 0, worst cover 0.000 | worst height was 0.0 m from him, allowed there 0.0 mm; worst cover 0.0 m from him, allowed there 0.000, points past it 0; quads split otherwise: worst middle 0.0 mm, 0.0 m from him, allowed there 0.0 mm, quads past it 0
+== siege, again
+Play 1 (Survival_SiegePlay): 731 redraws, 640 of them in part; 7606 pieces compared, worst height 9.30 mm, points past the threshold and the drift's 10 mm: 0, quads split otherwise 1363, worst cover 0.083 | worst height was 31.9 m from him, allowed there 20.1 mm; worst cover 32.1 m from him, allowed there 0.228, points past it 0; quads split otherwise: worst middle 0.1 mm, 51.6 m from him, allowed there 30.6 mm, quads past it 0
+
+== three walks and three sieges each, no audit; old=1 is GROUND_OLD=1
+walk old=0 run 1: CWPROBE   walked 326 m exceptions 0
+siege old=0 run 1: LOOPC GATE FAILED | LOOPC NOT: 5: the run: escaped False in 21 s, 35 m from the sleeper; died on the way 1
+walk old=1 run 1: CWPROBE   walked 377 m exceptions 0
+siege old=1 run 1: LOOPC GATE PASSED | LOOPC ok: 5: the run: escaped True in 44 s, 150 m from the sleeper; died on the way 0
+walk old=0 run 2: CWPROBE   walked 17 m exceptions 0
+siege old=0 run 2: LOOPC GATE FAILED | LOOPC NOT: 5: the run: escaped False in 12 s, 35 m from the sleeper; died on the way 1
+walk old=1 run 2: CWPROBE   walked 377 m exceptions 0
+siege old=1 run 2: LOOPC GATE FAILED | LOOPC NOT: 5: the run: escaped False in 8 s, 35 m from the sleeper; died on the way 1
+walk old=0 run 3: CWPROBE   walked 377 m exceptions 0
+siege old=0 run 3: LOOPC GATE PASSED | LOOPC ok: 5: the run: escaped True in 54 s, 150 m from the sleeper; died on the way 0
+walk old=1 run 3: CWPROBE   walked 194 m exceptions 0
+siege old=1 run 3: LOOPC GATE FAILED | LOOPC NOT: 5: the run: escaped False in 12 s, 35 m from the sleeper; died on the way 1
+
+== eight walks of 50 s each, with a temporary probe (not committed)
+old=0 run 1: CWPROBE   walked 109 m
+old=1 run 1: CWPROBE   walked 109 m
+old=0 run 2: CWPROBE   walked 109 m
+old=1 run 2: CWPROBE   walked 62 m
+old=0 run 3: CWPROBE   walked 21 m
+old=1 run 3: CWPROBE   walked 109 m
+old=0 run 4: CWPROBE   walked 109 m
+old=1 run 4: CWPROBE   walked 109 m
+old=0 run 5: CWPROBE   walked 109 m
+old=1 run 5: CWPROBE   walked 109 m
+old=0 run 6: CWPROBE   walked 82 m
+old=1 run 6: CWPROBE   walked 109 m
+old=0 run 7: CWPROBE   walked 109 m
+old=1 run 7: CWPROBE   walked 109 m
+old=0 run 8: CWPROBE   walked 109 m
+old=1 run 8: CWPROBE   walked 109 m
