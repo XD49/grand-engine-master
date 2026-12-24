@@ -4,8 +4,8 @@
 
 Checked at `be5558a7c`: the README, all four pictures, the ground, the piece list and Art's piece files. I built the ground again: `ground.bin`, `ground.json` and `pieces.csv` are the same byte for byte. I ran all five scripts again. I ran no Unity.
 
-1. **The page does not mention the hits of its own scripts.** It says "no opening in the wall, and no pit behind its edge" (line 113). `holes.py` still lists 85 hits, and `above_gap.py` prints 19 lines as "PIT". Neither is a real fault:
-   - **All 85 hits are snow bank or gentle snow.** None is the steep hidden jump. 84 lie at the wall ends, 1 at East column 7.
+1. **The page does not mention the hits of its own scripts.** It says "no opening in the wall, and no pit behind its edge" (line 113). `holes.py` still lists 85 hits, and `above_gap.py` prints three "PIT" lines with 19 points. Neither is a real fault:
+   - **All 85 hits are end bank.** They all land at the ends of the two walls. None is the steep hidden jump.
    - **The "pits" are joins of zero width.** They stand exactly on the line between two pieces. A line dropped 5 mm to either side finds none.
 2. **This stretch cannot test fault 7.** That is the climb where a turn stands beside a ledge. The ledges are in East columns 2 and 16, and the turns in East 6 and 8 and West 2 and 4. So the open question stays open after the test, and the page does not say so.
 3. **Which way the front looks is still not settled.** I noted this for LD-CLIFF-TEST-1 too. The page gives a test with one piece, and that is enough to build.
